@@ -1,64 +1,26 @@
-// Drawing only – never mutates game state.
+// Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
+import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN } from './sim/map.js';
 import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
-import { capOf } from './sim/tech.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
+import { capOf } from './sim/tech.js';
 
-export const COLORS = {
-  bg: '#121a14',
-  ground: '#1f2b20',
-  grid: 'rgba(255,255,255,0.035)',
-  path: '#6e5b3f',
-  pathEdge: '#4d3f2b',
-  pathDash: 'rgba(255,230,180,0.10)',
-  forest: '#1d4a2a',
-  forestTree: '#2f6e3d',
-  ore: '#4a4d52',
-  oreDot: '#8d939b',
-  coal: '#1a1b1d',
-  coalDot: '#3f4246',
-  oil: '#191512',
-  oilDrop: '#5a4a3a',
-  copper: '#3e2a1f',
-  copperDot: '#c8743c',
-  brass: '#d4a24c',
-  brassDark: '#8a6a2e',
-  copperC: '#c8743c',
-  steam: 'rgba(240,240,232,0.55)',
-  steel: '#59616b',
-  steelDark: '#363b42',
-  wood: '#7a4f2c',
-  outline: 'rgba(0,0,0,0.45)',
-  enemy: '#d9604c',
-  enemyCore: '#f2a08f',
-  hpBack: 'rgba(0,0,0,0.6)',
-  hpFill: '#7fd18b',
-  ammoBack: 'rgba(0,0,0,0.65)',
-  danger: '#ff5a48',
-  warn: '#f2b84b',
-  ok: '#7fd18b',
-  net: 'rgba(212,162,76,0.10)',
-  netRing: 'rgba(212,162,76,0.55)',
-  valid: 'rgba(127,209,139,0.30)',
-  validEdge: 'rgba(127,209,139,0.75)',
-  range: 'rgba(240,240,232,0.10)',
-  rangeEdge: 'rgba(240,240,232,0.6)',
-  gold: '#ffd36b',
-  exit: '#c0392b',
-};
-
+const A = CONFIG.anim;
+const TAU = Math.PI * 2;
 const tmp = { x: 0, y: 0 };
-const LOAD_COLORS = { ok: '#7fd18b', busy: '#f2b84b', full: '#ff5a48' };
+const tmp2 = { x: 0, y: 0 };
 
-// --- Building shapes (also used for build-bar icons) ------------------------
+const easeOut = (t) => 1 - (1 - t) * (1 - t) * (1 - t);
 
-function gear(ctx, x, y, r, teeth, color) {
+// --- Shapes (shared by map and UI icons) -----------------------------------
+
+function gear(ctx, x, y, r, teeth, color, rot = 0) {
   ctx.fillStyle = color;
   ctx.beginPath();
   for (let i = 0; i < teeth * 2; i++) {
-    const a = (i / (teeth * 2)) * Math.PI * 2;
+    const a = rot + (i / (teeth * 2)) * TAU;
     const rr = i % 2 === 0 ? r : r * 0.78;
     const a2 = a + Math.PI / (teeth * 2);
     ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
@@ -73,85 +35,115 @@ function roundBox(ctx, x, y, w, h, r, fill, stroke) {
   ctx.roundRect(x, y, w, h, r);
   ctx.fillStyle = fill;
   ctx.fill();
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1, w * 0.04); ctx.stroke(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = THEME.lineWidth * (w / 40); ctx.stroke(); }
+}
+
+function chimney(ctx, x, y, s) {
+  ctx.fillStyle = THEME.steelDark;
+  ctx.fillRect(x, y, s * 0.12, s * 0.22);
 }
 
 /**
- * Draws a building silhouette into the box (x, y, s) in the current transform.
- * b may be null (icon), otherwise its state (aim, working) is used.
+ * Draws a building into the box (x, y, s). b may be null (icon); otherwise its state is shown
+ * (aim, working, level). time drives the slow idle animations.
  */
-export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0) {
+export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = null) {
   const m = s * 0.1;
   const cx = x + s / 2;
   const cy = y + s / 2;
+  const R = THEME.radius * (s / 48);
   switch (type) {
     case 'hq': {
-      roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, s * 0.12, COLORS.brassDark, COLORS.outline);
-      roundBox(ctx, x + m * 2, y + m * 2, s - 4 * m, s - 4 * m, s * 0.08, COLORS.brass);
-      ctx.fillStyle = COLORS.steelDark;
-      ctx.fillRect(x + s * 0.68, y + m * 0.4, s * 0.12, s * 0.22);
-      gear(ctx, cx, cy + s * 0.04, s * 0.24, 9, COLORS.brassDark);
-      ctx.fillStyle = COLORS.brass;
-      ctx.beginPath(); ctx.arc(cx, cy + s * 0.04, s * 0.08, 0, Math.PI * 2); ctx.fill();
+      roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R * 2, THEME.brassDark, THEME.outline);
+      roundBox(ctx, x + m * 2, y + m * 2, s - 4 * m, s - 4 * m, R * 1.4, THEME.brass);
+      chimney(ctx, x + s * 0.68, y + m * 0.4, s);
+      gear(ctx, cx, cy + s * 0.04, s * 0.24, 9, THEME.brassDark, time * 0.25);
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, cy + s * 0.04, s * 0.08, 0, TAU); ctx.fill();
       break;
     }
     case 'depot': {
-      roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, s * 0.2, COLORS.steelDark, COLORS.outline);
-      ctx.fillStyle = COLORS.copperC;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.26, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = COLORS.steelDark;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.13, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = COLORS.brass;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.06, 0, Math.PI * 2); ctx.fill();
+      const level = b?.level ?? 1;
+      roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R * 2, THEME.steelDark, THEME.outline);
+      // ring with spokes (ART.md), turning slowly with the traffic
+      const rot = time * (0.3 + Math.min(1, b?.load ?? 0) * 1.5);
+      ctx.strokeStyle = THEME.copper;
+      ctx.lineWidth = s * 0.07;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.24, 0, TAU); ctx.stroke();
+      ctx.lineWidth = s * 0.045;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = rot + (i / 6) * TAU;
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * s * 0.24, cy + Math.sin(a) * s * 0.24);
+      }
+      ctx.stroke();
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
+      // stages: one brass ring per level above I
+      ctx.strokeStyle = THEME.brass;
+      ctx.lineWidth = s * 0.03;
+      for (let i = 1; i < level; i++) {
+        ctx.beginPath(); ctx.arc(cx, cy, s * (0.31 + 0.06 * (i - 1)), 0, TAU); ctx.stroke();
+      }
       break;
     }
     case 'sawmill': {
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, s * 0.1, COLORS.wood, COLORS.outline);
-      const spin = b && b.working ? time * 6 : 0;
-      ctx.save();
-      ctx.translate(cx, cy + s * 0.05);
-      ctx.rotate(spin);
-      gear(ctx, 0, 0, s * 0.27, 10, '#c9cdd2');
-      ctx.restore();
-      ctx.fillStyle = COLORS.wood;
-      ctx.beginPath(); ctx.arc(cx, cy + s * 0.05, s * 0.07, 0, Math.PI * 2); ctx.fill();
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, THEME.buildings.wood, THEME.outline);
+      const spin = b && b.working ? time * 4 : 0;
+      gear(ctx, cx, cy + s * 0.05, s * 0.27, 12, THEME.steelLight, spin);
+      ctx.fillStyle = THEME.buildings.wood;
+      ctx.beginPath(); ctx.arc(cx, cy + s * 0.05, s * 0.07, 0, TAU); ctx.fill();
       break;
     }
     case 'boltshop': {
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, s * 0.1, COLORS.steel, COLORS.outline);
-      ctx.fillStyle = COLORS.steelDark;
-      ctx.fillRect(x + s * 0.18, y + m * 0.6, s * 0.12, s * 0.2);
-      // bolt glyph
-      ctx.strokeStyle = COLORS.brass;
-      ctx.lineWidth = s * 0.08;
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x + s * 0.28, y + s * 0.72); ctx.lineTo(x + s * 0.7, y + s * 0.38); ctx.stroke();
-      ctx.fillStyle = COLORS.brass;
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, THEME.steel, THEME.outline);
+      chimney(ctx, x + s * 0.18, y + m * 0.6, s);
+      // anvil (ART.md: Werkstatt = Amboss)
+      ctx.fillStyle = THEME.brass;
       ctx.beginPath();
-      ctx.moveTo(x + s * 0.78, y + s * 0.3);
-      ctx.lineTo(x + s * 0.58, y + s * 0.34);
-      ctx.lineTo(x + s * 0.72, y + s * 0.5);
-      ctx.closePath(); ctx.fill();
+      ctx.moveTo(x + s * 0.24, y + s * 0.42);
+      ctx.lineTo(x + s * 0.78, y + s * 0.42);
+      ctx.lineTo(x + s * 0.7, y + s * 0.52);
+      ctx.lineTo(x + s * 0.6, y + s * 0.52);
+      ctx.lineTo(x + s * 0.6, y + s * 0.64);
+      ctx.lineTo(x + s * 0.7, y + s * 0.72);
+      ctx.lineTo(x + s * 0.3, y + s * 0.72);
+      ctx.lineTo(x + s * 0.4, y + s * 0.64);
+      ctx.lineTo(x + s * 0.4, y + s * 0.52);
+      ctx.lineTo(x + s * 0.32, y + s * 0.52);
+      ctx.closePath();
+      ctx.fill();
+      // hammer tapping while working
+      const tap = b && b.working ? Math.abs(Math.sin(time * 5)) : 0.6;
+      ctx.strokeStyle = THEME.steelLight;
+      ctx.lineWidth = s * 0.05;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.62, y + s * (0.2 + tap * 0.08));
+      ctx.lineTo(x + s * 0.46, y + s * (0.32 + tap * 0.06));
+      ctx.stroke();
       ctx.lineCap = 'butt';
       break;
     }
     case 'crossbow': {
-      ctx.fillStyle = COLORS.steelDark;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = COLORS.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
-      ctx.fillStyle = COLORS.brassDark;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.28, 0, Math.PI * 2); ctx.fill();
-      const a = b ? b.aim : -Math.PI / 4;
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
+      ctx.fillStyle = THEME.brassDark;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.28, 0, TAU); ctx.fill();
+      const a = aim ?? (b ? b.aim : -Math.PI / 4);
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
-      ctx.strokeStyle = COLORS.brass;
+      ctx.strokeStyle = THEME.brass;
       ctx.lineCap = 'round';
       ctx.lineWidth = s * 0.1;
       ctx.beginPath(); ctx.moveTo(-s * 0.18, 0); ctx.lineTo(s * 0.36, 0); ctx.stroke(); // stock
       ctx.lineWidth = s * 0.07;
       ctx.beginPath(); ctx.arc(s * 0.02, 0, s * 0.26, -1.15, 1.15); ctx.stroke(); // bow
-      ctx.strokeStyle = 'rgba(240,240,232,0.7)';
+      ctx.strokeStyle = THEME.steam;
+      ctx.globalAlpha *= 0.7;
       ctx.lineWidth = s * 0.025;
       ctx.beginPath();
       ctx.moveTo(s * 0.02 + Math.cos(-1.15) * s * 0.26, Math.sin(-1.15) * s * 0.26);
@@ -163,9 +155,8 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0) {
       break;
     }
     case 'lab': {
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, s * 0.12, '#2c4a52', COLORS.outline);
-      // glass flask
-      ctx.fillStyle = 'rgba(240,240,232,0.85)';
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R * 1.2, THEME.buildings.lab, THEME.outline);
+      ctx.fillStyle = THEME.buildings.glass;
       ctx.beginPath();
       ctx.moveTo(cx - s * 0.06, y + s * 0.26);
       ctx.lineTo(cx + s * 0.06, y + s * 0.26);
@@ -175,48 +166,179 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0) {
       ctx.lineTo(cx - s * 0.06, y + s * 0.42);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#7fd1c4';
+      // liquid level breathes gently while researching
+      const lvl = b && b.working ? 0.54 + Math.sin(time * 2) * 0.03 : 0.58;
+      ctx.fillStyle = THEME.research;
       ctx.beginPath();
-      ctx.moveTo(cx + s * 0.14, y + s * 0.56);
+      ctx.moveTo(cx + s * (0.06 + (lvl - 0.42) * 0.53), y + s * lvl);
       ctx.lineTo(cx + s * 0.22, y + s * 0.72);
       ctx.lineTo(cx - s * 0.22, y + s * 0.72);
-      ctx.lineTo(cx - s * 0.14, y + s * 0.56);
+      ctx.lineTo(cx - s * (0.06 + (lvl - 0.42) * 0.53), y + s * lvl);
       ctx.closePath();
       ctx.fill();
       break;
     }
     default:
-      roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, 6, '#888');
+      roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R, THEME.steel);
   }
 }
 
 /** Enemy silhouette centred at (x, y) with radius r (also used for wave-preview icons). */
-export function drawEnemyShape(ctx, type, x, y, r, phase = 0) {
-  const d = CONFIG.enemies[type];
-  ctx.strokeStyle = COLORS.outline;
+export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
+  const c = THEME.enemies[type];
+  ctx.strokeStyle = THEME.outline;
   ctx.lineWidth = Math.max(1.5, r * 0.15);
   if (type === 'swarm') {
-    // small spiky diamond with fluttering wings
     const w = r * (1.1 + Math.sin(phase * 30) * 0.25);
-    ctx.fillStyle = 'rgba(240,240,232,0.45)';
-    ctx.beginPath(); ctx.ellipse(x, y - r * 0.2, w, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = d.color;
+    ctx.fillStyle = c.wing;
+    ctx.beginPath(); ctx.ellipse(x, y - r * 0.2, w, r * 0.45, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = c.body;
     ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.8, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.8, y);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    return;
+  } else {
+    // runner: round automaton with two little legs
+    const step = Math.sin(phase * 10) * r * 0.25;
+    ctx.strokeStyle = c.body;
+    ctx.lineWidth = Math.max(1.5, r * 0.22);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.35, y + r * 0.6); ctx.lineTo(x - r * 0.35 + step, y + r * 1.15);
+    ctx.moveTo(x + r * 0.35, y + r * 0.6); ctx.lineTo(x + r * 0.35 - step, y + r * 1.15);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = THEME.outline;
+    ctx.lineWidth = Math.max(1.5, r * 0.15);
+    ctx.fillStyle = c.body;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.core;
+    ctx.beginPath(); ctx.arc(x, y - r * 0.1, r * 0.38, 0, TAU); ctx.fill();
   }
-  ctx.fillStyle = d.color;
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = COLORS.enemyCore;
-  ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, Math.PI * 2); ctx.fill();
+  if (flash > 0) {
+    ctx.save();
+    ctx.globalAlpha = flash * 0.8;
+    ctx.fillStyle = THEME.flash;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.05, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
 }
 
-// --- Renderer --------------------------------------------------------------
+// --- Static terrain layer -----------------------------------------------------
+
+const TERRAIN_SCALE = 2; // offscreen pixels per world unit (sharp up to ~2× zoom on retina)
+
+function buildTerrainLayer(map, T) {
+  const W = map.cols * T;
+  const H = map.rows * T;
+  const c = document.createElement('canvas');
+  c.width = W * TERRAIN_SCALE;
+  c.height = H * TERRAIN_SCALE;
+  const g = c.getContext('2d');
+  g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
+  g.fillStyle = THEME.ground;
+  g.fillRect(0, 0, W, H);
+
+  const pattern = {
+    [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper',
+  };
+  for (let r = 0; r < map.rows; r++) {
+    for (let col = 0; col < map.cols; col++) {
+      const kind = pattern[map.terrainAt(col, r)];
+      if (!kind) continue;
+      const x = col * T;
+      const y = r * T;
+      const [base, mark] = THEME.terrain[kind];
+      g.fillStyle = base;
+      g.fillRect(x, y, T, T);
+      g.fillStyle = mark;
+      if (kind === 'forest') {
+        for (const [ox, oy] of [[0.28, 0.32], [0.72, 0.38], [0.5, 0.74]]) {
+          g.beginPath();
+          g.moveTo(x + ox * T, y + (oy - 0.2) * T);
+          g.lineTo(x + (ox + 0.15) * T, y + (oy + 0.12) * T);
+          g.lineTo(x + (ox - 0.15) * T, y + (oy + 0.12) * T);
+          g.closePath();
+          g.fill();
+        }
+      } else if (kind === 'oil') {
+        for (const [ox, oy] of [[0.3, 0.32], [0.7, 0.5], [0.38, 0.76]]) {
+          const px = x + ox * T;
+          const py = y + oy * T;
+          g.beginPath();
+          g.moveTo(px, py - T * 0.12);
+          g.quadraticCurveTo(px + T * 0.09, py + T * 0.02, px, py + T * 0.06);
+          g.quadraticCurveTo(px - T * 0.09, py + T * 0.02, px, py - T * 0.12);
+          g.fill();
+        }
+      } else if (kind === 'copper') {
+        for (const [ox, oy] of [[0.28, 0.3], [0.7, 0.28], [0.5, 0.62], [0.24, 0.8], [0.78, 0.78]]) {
+          const px = x + ox * T;
+          const py = y + oy * T;
+          g.beginPath();
+          g.moveTo(px, py - T * 0.08); g.lineTo(px + T * 0.06, py); g.lineTo(px, py + T * 0.08); g.lineTo(px - T * 0.06, py);
+          g.closePath(); g.fill();
+        }
+      } else {
+        for (const [ox, oy] of [[0.25, 0.3], [0.68, 0.24], [0.45, 0.62], [0.78, 0.72], [0.2, 0.8]]) {
+          g.beginPath(); g.arc(x + ox * T, y + oy * T, T * 0.07, 0, TAU); g.fill();
+        }
+      }
+    }
+  }
+
+  // Blueprint grid
+  g.strokeStyle = THEME.grid;
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let col = 0; col <= map.cols; col++) { g.moveTo(col * T, 0); g.lineTo(col * T, H); }
+  for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
+  g.stroke();
+
+  // Path
+  const pts = map.pathPts;
+  const line = (w, color, dash) => {
+    g.strokeStyle = color;
+    g.lineWidth = w;
+    g.lineJoin = 'round';
+    g.setLineDash(dash ?? []);
+    g.beginPath();
+    g.moveTo(pts[0][0] * T, pts[0][1] * T);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
+    g.stroke();
+  };
+  line(T * 0.96, THEME.pathEdge);
+  line(T * 0.82, THEME.path);
+  line(T * 0.06, THEME.pathDash, [T * 0.3, T * 0.3]);
+  g.setLineDash([]);
+
+  // Entrance arrow + exit gate
+  const [sx, sy] = pts[0];
+  g.fillStyle = THEME.danger;
+  g.beginPath();
+  g.moveTo((sx + 1.9) * T, sy * T);
+  g.lineTo((sx + 1.2) * T, (sy - 0.35) * T);
+  g.lineTo((sx + 1.2) * T, (sy + 0.35) * T);
+  g.closePath();
+  g.fill();
+  const [ex, ey] = pts[pts.length - 1];
+  g.fillStyle = THEME.danger;
+  g.fillRect((ex - 1.5) * T, (ey - 0.55) * T, T * 0.22, T * 1.1);
+  return c;
+}
+
+// --- Renderer ------------------------------------------------------------------
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let dpr = 1;
+  let terrain = null;
+  let terrainMap = null;
+  // Render-side memory (never saved): when a building appeared, displayed tower angles.
+  let knownState = null;
+  const appeared = new Map();
+  const shownAim = new Map();
+  const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
+  let lastNow = 0;
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -239,140 +361,25 @@ export function createRenderer(canvas) {
     };
   }
 
-  function drawTerrain(map, T, vr) {
-    const W = map.cols * T;
-    const H = map.rows * T;
-    ctx.fillStyle = COLORS.ground;
-    ctx.fillRect(0, 0, W, H);
-
-    for (let r = vr.r0; r <= vr.r1; r++) {
-      for (let c = vr.c0; c <= vr.c1; c++) {
-        const t = map.terrainAt(c, r);
-        if (t === TERRAIN.ground || t === TERRAIN.path) continue;
-        const x = c * T;
-        const y = r * T;
-        if (t === TERRAIN.forest) {
-          ctx.fillStyle = COLORS.forest;
-          ctx.fillRect(x, y, T, T);
-          ctx.fillStyle = COLORS.forestTree;
-          for (const [ox, oy] of [[0.28, 0.32], [0.72, 0.38], [0.5, 0.74]]) {
-            ctx.beginPath();
-            ctx.moveTo(x + ox * T, y + (oy - 0.2) * T);
-            ctx.lineTo(x + (ox + 0.15) * T, y + (oy + 0.12) * T);
-            ctx.lineTo(x + (ox - 0.15) * T, y + (oy + 0.12) * T);
-            ctx.closePath();
-            ctx.fill();
-          }
-        } else {
-          const look = {
-            [TERRAIN.ore]: [COLORS.ore, COLORS.oreDot],
-            [TERRAIN.coal]: [COLORS.coal, COLORS.coalDot],
-            [TERRAIN.oil]: [COLORS.oil, COLORS.oilDrop],
-            [TERRAIN.copper]: [COLORS.copper, COLORS.copperDot],
-          }[t];
-          ctx.fillStyle = look[0];
-          ctx.fillRect(x, y, T, T);
-          ctx.fillStyle = look[1];
-          for (const [ox, oy] of [[0.25, 0.3], [0.68, 0.24], [0.45, 0.62], [0.78, 0.72], [0.2, 0.8]]) {
-            ctx.beginPath();
-            ctx.arc(x + ox * T, y + oy * T, T * 0.07, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-    }
-
-    // Grid
-    ctx.strokeStyle = COLORS.grid;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let c = vr.c0; c <= vr.c1 + 1; c++) { ctx.moveTo(c * T, vr.r0 * T); ctx.lineTo(c * T, (vr.r1 + 1) * T); }
-    for (let r = vr.r0; r <= vr.r1 + 1; r++) { ctx.moveTo(vr.c0 * T, r * T); ctx.lineTo((vr.c1 + 1) * T, r * T); }
-    ctx.stroke();
-
-    // Path
-    const pts = map.pathPts;
-    const line = (w, color, dash) => {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = w;
-      ctx.lineJoin = 'miter';
-      ctx.setLineDash(dash ?? []);
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0] * T, pts[0][1] * T);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * T, pts[i][1] * T);
-      ctx.stroke();
-    };
-    line(T * 0.96, COLORS.pathEdge);
-    line(T * 0.8, COLORS.path);
-    line(T * 0.08, COLORS.pathDash, [T * 0.3, T * 0.3]);
-    ctx.setLineDash([]);
-
-    // Entrance arrow + exit gate
-    const [sx, sy] = pts[0];
-    ctx.fillStyle = COLORS.enemy;
-    ctx.beginPath();
-    ctx.moveTo((sx + 1.9) * T, sy * T);
-    ctx.lineTo((sx + 1.2) * T, (sy - 0.35) * T);
-    ctx.lineTo((sx + 1.2) * T, (sy + 0.35) * T);
-    ctx.closePath();
-    ctx.fill();
-    const [ex, ey] = pts[pts.length - 1];
-    ctx.fillStyle = COLORS.exit;
-    ctx.fillRect((ex - 1.5) * T, (ey - 0.55) * T, T * 0.22, T * 1.1);
-  }
-
-  function drawNetwork(state, net, view, T, vr, map) {
-    // Covered tiles
-    ctx.fillStyle = COLORS.net;
-    for (let r = vr.r0; r <= vr.r1; r++) {
-      for (let c = vr.c0; c <= vr.c1; c++) {
-        if (map.terrainAt(c, r) !== TERRAIN.path && net.covered(c, r)) ctx.fillRect(c * T, r * T, T, T);
-      }
-    }
-    // Depot radii, coloured by load (green / yellow / red)
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 6]);
-    for (const d of net.depots) {
-      const c = centerOf(d);
-      ctx.strokeStyle = view.valid ? COLORS.netRing : LOAD_COLORS[depotLoadLevel(d)];
-      ctx.beginPath();
-      ctx.arc(c.x * T, c.y * T, depotStats(d).radius * T, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    // Load badge on every depot (only in the pure network view)
-    if (!view.valid) {
-      for (const d of net.depots) {
-        const s = def(d.type).size * T;
-        const lvl = depotLoadLevel(d);
-        ctx.fillStyle = LOAD_COLORS[lvl];
-        ctx.beginPath();
-        ctx.roundRect(d.col * T + 4, d.row * T - 12, s - 8, 8, 4);
-        ctx.fill();
-        ctx.fillStyle = COLORS.ammoBack;
-        ctx.fillRect(d.col * T + 6 + (s - 12) * Math.min(1, d.load), d.row * T - 10, (s - 12) * (1 - Math.min(1, d.load)), 4);
-      }
-    }
-    // Valid tiles for the selected tool
-    if (view.valid) {
-      for (let r = vr.r0; r <= vr.r1; r++) {
-        for (let c = vr.c0; c <= vr.c1; c++) {
-          if (!view.valid[r * map.cols + c]) continue;
-          ctx.fillStyle = COLORS.valid;
-          ctx.fillRect(c * T + 3, r * T + 3, T - 6, T - 6);
-          ctx.strokeStyle = COLORS.validEdge;
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(c * T + 3, r * T + 3, T - 6, T - 6);
-        }
-      }
-    }
-  }
-
   function bar(x, y, w, h, frac, color) {
-    ctx.fillStyle = COLORS.ammoBack;
+    ctx.fillStyle = THEME.shade;
     ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w * Math.max(0, Math.min(1, frac)), h);
+  }
+
+  /** Status badge with a glyph, so the state is never shown by colour alone. */
+  function badge(x, y, color, glyph) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill();
+    ctx.strokeStyle = THEME.outline; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = THEME.ink;
+    ctx.fillStyle = THEME.ink;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    if (glyph === 'x') { ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke(); }
+    else if (glyph === 'wait') { for (let i = -1; i <= 1; i++) { ctx.moveTo(x + i * 3.2 + 1.1, y); ctx.arc(x + i * 3.2, y, 1.1, 0, TAU); } ctx.fill(); }
+    else if (glyph === 'full') { ctx.fillRect(x - 3.5, y - 3.5, 7, 7); }
   }
 
   function warnIcon(x, y, color) {
@@ -380,115 +387,203 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.moveTo(x, y - 6); ctx.lineTo(x + 8, y + 8); ctx.lineTo(x - 8, y + 8);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#1a1a1a';
+    ctx.strokeStyle = THEME.outline; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = THEME.ink;
     ctx.fillRect(x - 1, y - 1, 2, 5);
     ctx.fillRect(x - 1, y + 5, 2, 2);
   }
 
-  function drawBuildings(state, net, view, T, time) {
-    const blink = Math.floor(time * 3) % 2 === 0;
+  function puff(x, y, r, a) {
+    ctx.globalAlpha = a;
+    ctx.fillStyle = THEME.steam;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawNetwork(state, net, view, T, vr, map) {
+    ctx.fillStyle = THEME.netFill;
+    for (let r = vr.r0; r <= vr.r1; r++) {
+      for (let c = vr.c0; c <= vr.c1; c++) {
+        if (map.terrainAt(c, r) !== TERRAIN.path && net.covered(c, r)) ctx.fillRect(c * T, r * T, T, T);
+      }
+    }
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    for (const d of net.depots) {
+      const c = centerOf(d);
+      ctx.strokeStyle = view.valid ? THEME.netRing : THEME.load[depotLoadLevel(d)];
+      ctx.beginPath();
+      ctx.arc(c.x * T, c.y * T, depotStats(d).radius * T, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    if (!view.valid) {
+      for (const d of net.depots) {
+        const s = def(d.type).size * T;
+        const load = Math.min(1, d.load);
+        ctx.fillStyle = THEME.load[depotLoadLevel(d)];
+        ctx.beginPath();
+        ctx.roundRect(d.col * T + 4, d.row * T - 12, s - 8, 8, 4);
+        ctx.fill();
+        ctx.fillStyle = THEME.shade;
+        ctx.fillRect(d.col * T + 6 + (s - 12) * load, d.row * T - 10, (s - 12) * (1 - load), 4);
+      }
+    }
+    if (view.valid) {
+      for (let r = vr.r0; r <= vr.r1; r++) {
+        for (let c = vr.c0; c <= vr.c1; c++) {
+          if (!view.valid[r * map.cols + c]) continue;
+          ctx.fillStyle = THEME.valid;
+          ctx.fillRect(c * T + 3, r * T + 3, T - 6, T - 6);
+          ctx.strokeStyle = THEME.validEdge;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(c * T + 3, r * T + 3, T - 6, T - 6);
+        }
+      }
+    }
+  }
+
+  function towerAim(b, dt) {
+    let shown = shownAim.get(b.id);
+    if (shown === undefined) shown = b.aim;
+    let diff = b.aim - shown;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    const maxStep = A.turnSpeed * dt;
+    shown += Math.max(-maxStep, Math.min(maxStep, diff));
+    shownAim.set(b.id, shown);
+    return shown;
+  }
+
+  function drawBuildings(state, view, T, time, now, dt) {
+    const blink = Math.floor(now * 2.5) % 2 === 0;
     for (const b of state.buildings) {
       const d = def(b.type);
       const s = d.size * T;
       const x = b.col * T;
       const y = b.row * T;
-      drawBuildingShape(ctx, b.type, x, y, s, b, time);
 
-      // Steam puff while producing
+      // Build animation: grow 0.85 -> 1 with a little steam cloud.
+      if (!appeared.has(b.id)) appeared.set(b.id, now);
+      const age = now - appeared.get(b.id);
+      const grow = age < A.buildGrow ? 0.85 + 0.15 * easeOut(age / A.buildGrow) : 1;
+      const aim = d.tower ? towerAim(b, dt) : null;
+      if (grow < 1) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, 0.3 + age / A.buildGrow);
+        ctx.translate(x + s / 2, y + s);
+        ctx.scale(grow, grow);
+        ctx.translate(-(x + s / 2), -(y + s));
+        drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
+        ctx.restore();
+      } else {
+        drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
+      }
+      if (age < A.buildGrow * 3) {
+        const p = age / (A.buildGrow * 3);
+        puff(x + s * 0.3, y + s * (0.8 - p * 0.5), s * (0.12 + p * 0.12), 0.5 * (1 - p));
+        puff(x + s * 0.7, y + s * (0.85 - p * 0.45), s * (0.1 + p * 0.1), 0.4 * (1 - p));
+      }
+
+      // Production steam, every few seconds
       if (b.working) {
-        const ph = (time * 0.8 + b.id * 0.37) % 1;
-        ctx.fillStyle = `rgba(240,240,232,${0.5 * (1 - ph)})`;
-        ctx.beginPath();
-        ctx.arc(x + s * 0.24, y + s * (0.05 - ph * 0.3), s * (0.08 + ph * 0.08), 0, Math.PI * 2);
-        ctx.fill();
+        const ph = (time * 0.5 + b.id * 0.37) % 1;
+        puff(x + s * 0.24, y + s * (0.05 - ph * 0.3), s * (0.08 + ph * 0.08), 0.45 * (1 - ph));
       }
 
-      if (d.depot && (b.level ?? 1) > 1) {
-        ctx.fillStyle = COLORS.gold;
-        for (let i = 0; i < b.level; i++) {
-          ctx.beginPath(); ctx.arc(x + 9 + i * 9, y + s - 9, 3.5, 0, Math.PI * 2); ctx.fill();
-        }
-      }
       if (d.tower) {
         const cap = capOf(state, b, d.tower.ammo);
         const ammo = b.input[d.tower.ammo];
         const frac = ammo / cap;
-        const color = ammo < d.tower.ammoPerShot ? COLORS.danger : frac < CONFIG.logistics.lowAmmoAt ? COLORS.warn : CONFIG.goods[d.tower.ammo].color;
+        const empty = ammo < d.tower.ammoPerShot;
+        const color = empty ? THEME.danger : frac < CONFIG.logistics.lowAmmoAt ? THEME.warn : THEME.goods[d.tower.ammo];
         bar(x + 6, y + s - 7, s - 12, 5, frac, color);
-        if (ammo < d.tower.ammoPerShot && blink) {
-          ctx.strokeStyle = COLORS.danger;
+        if (empty && blink) {
+          ctx.strokeStyle = THEME.danger;
           ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * 0.44, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * 0.44, 0, TAU); ctx.stroke();
         }
-        if (frac < CONFIG.logistics.lowAmmoAt) warnIcon(x + s - 9, y + 2, ammo < d.tower.ammoPerShot ? COLORS.danger : COLORS.warn);
+        if (frac < CONFIG.logistics.lowAmmoAt) warnIcon(x + s - 9, y + 2, empty ? THEME.danger : THEME.warn);
         if (b.prio) {
-          ctx.fillStyle = COLORS.gold;
-          ctx.font = `700 ${Math.round(s * 0.3)}px -apple-system, system-ui, sans-serif`;
+          ctx.fillStyle = THEME.gold;
+          ctx.font = `700 ${Math.round(s * 0.3)}px ${THEME.font}`;
           ctx.textAlign = 'center';
           ctx.fillText('★', x + 9, y + s * 0.3);
         }
+        if (b.status === 'offline') badge(x + 8, y + s - 16, THEME.danger, 'x');
       } else if (d.fp) {
         const g = Object.keys(d.inCap)[0];
-        bar(x + 6, y + s - 7, s - 12, 4, b.input[g] / capOf(state, b, g), CONFIG.goods[g].color);
+        bar(x + 6, y + s - 7, s - 12, 4, b.input[g] / capOf(state, b, g), THEME.goods[g]);
       } else if (d.recipe) {
         let out = 0;
         for (const g in b.output) out += b.output[g];
-        bar(x + 6, y + s - 7, s - 12, 4, out / d.outCap, COLORS.steam);
+        bar(x + 6, y + s - 7, s - 12, 4, out / d.outCap, THEME.steam);
       }
 
-      // Status badge
-      let badge = null;
-      if (b.status === 'offline') badge = COLORS.danger;
-      else if (b.status === 'noInput' || b.status === 'outputFull') badge = COLORS.warn;
-      if (badge && (b.status !== 'noInput' || blink)) {
-        ctx.fillStyle = badge;
-        ctx.beginPath(); ctx.arc(x + s - 7, y + 7, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 1.5; ctx.stroke();
+      if (!d.tower) {
+        if (b.status === 'offline') badge(x + s - 8, y + 8, THEME.danger, 'x');
+        else if (b.status === 'noInput' && blink) badge(x + s - 8, y + 8, THEME.warn, 'wait');
+        else if (b.status === 'outputFull') badge(x + s - 8, y + 8, THEME.warn, 'full');
       }
 
       if (view.selectedId === b.id) {
-        ctx.strokeStyle = COLORS.gold;
+        ctx.strokeStyle = THEME.gold;
         ctx.lineWidth = 3;
-        ctx.strokeRect(x + 1.5, y + 1.5, s - 3, s - 3);
+        ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, THEME.radius); ctx.stroke();
+        const c = centerOf(b);
         if (d.tower) {
-          const c = centerOf(b);
-          ctx.fillStyle = COLORS.range;
-          ctx.strokeStyle = COLORS.rangeEdge;
+          ctx.fillStyle = THEME.range;
+          ctx.strokeStyle = THEME.rangeEdge;
           ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.tower.range * T, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.tower.range * T, 0, TAU); ctx.fill(); ctx.stroke();
         }
         if (d.depot) {
-          const c = centerOf(b);
-          ctx.strokeStyle = COLORS.netRing;
+          ctx.strokeStyle = THEME.netRing;
           ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, depotStats(b).radius * T, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, depotStats(b).radius * T, 0, TAU); ctx.stroke();
         }
       }
     }
   }
 
   function drawCarriers(state, T) {
+    ctx.lineCap = 'round';
     for (const k of state.carriers) {
       carrierPos(k, tmp);
-      ctx.fillStyle = CONFIG.goods[k.good].color;
-      ctx.beginPath();
-      ctx.arc(tmp.x * T, tmp.y * T, T * 0.13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = COLORS.outline;
+      const color = THEME.goods[k.good];
+      // short tail behind the dot
+      carrierPos(k, tmp2, Math.max(0, k.d - A.carrierTail));
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = T * 0.12;
+      ctx.beginPath(); ctx.moveTo(tmp2.x * T, tmp2.y * T); ctx.lineTo(tmp.x * T, tmp.y * T); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(tmp.x * T, tmp.y * T, T * 0.13, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.outline;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
+    ctx.lineCap = 'butt';
   }
 
   function drawEnemies(state, T, time) {
+    hitIds.clear();
+    for (const f of state.fx) {
+      if (f.kind === 'shot' && f.id !== undefined) {
+        const age = f.max - f.ttl;
+        if (age < A.hitFlash) hitIds.set(f.id, 1 - age / A.hitFlash);
+      }
+    }
     for (const e of state.enemies) {
       if (e.hp <= 0) continue;
       const r = CONFIG.enemies[e.type].radius * T;
       const x = e.x * T;
-      const y = e.y * T + Math.sin(time * 14 + e.id) * T * 0.03; // little walking bob
-      drawEnemyShape(ctx, e.type, x, y, r, time + e.id);
-      if (e.hp < e.maxHp) bar(x - Math.max(r, 10), y - r - 8, Math.max(r, 10) * 2, 4, e.hp / e.maxHp, COLORS.hpFill);
+      const y = e.y * T + Math.sin(time * 14 + e.id) * T * 0.03;
+      drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
+      if (e.hp < e.maxHp) {
+        const w = Math.max(r, 10);
+        bar(x - w, y - r - 8, w * 2, 4, e.hp / e.maxHp, THEME.hp);
+      }
     }
   }
 
@@ -497,35 +592,67 @@ export function createRenderer(canvas) {
     for (const f of state.fx) {
       const a = Math.max(0, f.ttl / f.max);
       if (f.kind === 'shot') {
-        ctx.strokeStyle = `rgba(232,196,138,${a})`;
-        ctx.lineWidth = 3;
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = THEME.goods.bolts;
+        ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(f.x * T, f.y * T); ctx.lineTo(f.x2 * T, f.y2 * T); ctx.stroke();
+      } else if (f.kind === 'death') {
+        const p = 1 - a;
+        const n = A.deathParticles;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = THEME.enemies[f.type]?.body ?? THEME.danger;
+        const r = CONFIG.enemies[f.type]?.radius ?? 0.25;
+        for (let i = 0; i < n; i++) {
+          const ang = (i / n) * TAU + f.seed;
+          const dist = (r + p * 0.45) * T;
+          ctx.beginPath();
+          ctx.arc(f.x * T + Math.cos(ang) * dist, f.y * T + Math.sin(ang) * dist, T * 0.05 * (1 - p * 0.5), 0, TAU);
+          ctx.fill();
+        }
       } else if (f.kind === 'gold') {
-        ctx.fillStyle = `rgba(255,211,107,${a})`;
-        ctx.font = `700 ${Math.round(T * 0.34)}px -apple-system, system-ui, sans-serif`;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = THEME.gold;
+        ctx.font = `700 ${Math.round(T * 0.3)}px ${THEME.font}`;
         ctx.textAlign = 'center';
-        ctx.fillText(f.text, f.x * T, (f.y - 0.4 - (1 - a) * 0.6) * T);
+        ctx.fillText(f.text, f.x * T, (f.y - 0.4 - (1 - a) * 0.5) * T);
       }
     }
+    ctx.globalAlpha = 1;
     ctx.lineCap = 'butt';
   }
 
-  /** view: { valid: Uint8Array|null, showNet: bool, selectedId, time } */
+  /** view: { valid: Uint8Array|null, showNet: bool, selectedId, time (sim), now (real seconds) } */
   function draw(state, cam, view) {
     const T = CONFIG.world.tile;
     const map = getMap(state.mapId);
-    const net = getNetwork(state);
     const time = view.time ?? 0;
+    const now = view.now ?? 0;
+    const dt = Math.min(0.1, Math.max(0, now - lastNow));
+    lastNow = now;
+
+    // New game / loaded save: existing buildings appear without animation.
+    if (state !== knownState) {
+      knownState = state;
+      appeared.clear();
+      shownAim.clear();
+      for (const b of state.buildings) appeared.set(b.id, -1e9);
+    }
+    if (appeared.size > state.buildings.length * 2 + 16) {
+      const alive = new Set(state.buildings.map((b) => b.id));
+      for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
+    }
+    if (terrainMap !== state.mapId) { terrain = buildTerrainLayer(map, T); terrainMap = state.mapId; }
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = COLORS.bg;
+    ctx.fillStyle = THEME.bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     applyCamera(ctx, cam, dpr);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(terrain, 0, 0, map.cols * T, map.rows * T);
 
     const vr = visibleRange(cam, map, T);
-    drawTerrain(map, T, vr);
-    if (view.showNet) drawNetwork(state, net, view, T, vr, map);
-    drawBuildings(state, net, view, T, time);
+    if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
+    drawBuildings(state, view, T, time, now, dt);
     drawCarriers(state, T);
     drawEnemies(state, T, time);
     drawFx(state, T);

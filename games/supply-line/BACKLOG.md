@@ -24,8 +24,19 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### SL-010 Bot-Balancing → v0.8.x
 - [ ] Skriptbarer Bot-Spieler in `tests/` (passiv / solide), Simulation aller 40 Wellen headless. Balancing-Werte anpassen, bis: passiv verliert vor Welle 12, solide gewinnt Normal knapp.
+- [ ] **Langlauf-Test** (STANDARDS §2): komplette 40-Wellen-Partie headless, Laufzeit < 10 s, keine Fehler.
+- [ ] **Performance-Budget messen** (STANDARDS §3): Endgame-Szenario, Simulation ≤ 4 ms, Rendering ≤ 8 ms pro Frame; Entitäten-Obergrenzen prüfen; Debug-Overlay (Menü → „Entwickler“: FPS, Frame-Zeit, Entitäten).
 
-### SL-011 Tutorial + Sound + Statistik-Endscreen → v0.9.0 (Release-Kandidat)
+### SL-016 Audio-Modul → v0.8.x
+- [ ] `src/audio.js` nach STANDARDS §6 und ART.md: WebAudio-Effekte (Zischen beim Bauen, Klacken der Armbrust, später Mörser/Tesla) + generative Ambient-Musik (tiefe Drones, ferne Maschinen).
+- [ ] Standardmäßig **aus**, Schalter im Menü (Effekte / Musik getrennt) + Lautstärke, im Meta-Speicher. Drosselung bei vielen Treffern, Start erst nach erster Geste.
+
+### SL-017 Geführtes Tutorial → v0.8.x
+- [ ] Geführte erste Partie laut ART.md (7 Schritte) mit Spotlight, ≤ 2 Sätze pro Schritt, weiter erst nach der verlangten Aktion. Überspringbar, im Menü neu startbar.
+- [ ] Schritte als Daten in `config.js`, Fortschritt im Meta-Speicher. Bestehende Tipps (`hintText` in `main.js`) zu einmaligen, abschaltbaren Kontext-Tipps umbauen.
+
+### SL-011 Statistik-Endscreen + Politur-Pass → v0.9.0 (Release-Kandidat)
+- [ ] Statistik-Endscreen ausbauen, Politur-Pass nach STANDARDS §9 (Texte, Icons, beide Formate, App-Icon/Startbild im Stil).
 
 ## Später
 
@@ -45,6 +56,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Stil- und Stabilitäts-Pass (CEO-Auftrag): `theme.js`, Look nach ART.md, dezente Animationen, Wellenbanner, Fehlerbehandlung, Backup-Spielstand, Auto-Pause, Abriss-Bestätigung, Fuzz- und Determinismus-Test – v0.4.1
 - SL-004 Technologiebaum v1 + Labor: Labor (Bolzen → FP), Baum mit 3 Ästen (Doppelschicht, Depot II/III, Lagerhaus, Munitionseffizienz, Notreserve; Kette B angekündigt), Depot-/HQ-Ausbau – v0.4.0
 - SL-003 Lesbarkeit der Logistik: Netz-Ansicht mit Depot-Auslastung, Raten pro Minute, Zielmodi, Nachschub-Priorität, Munitionswarnung – v0.3.0
 - SL-002 Wellenrhythmus: Früher rufen mit Bonus, Wellenvorschau, 40-Wellen-Gerüst, Schwarm; Sieg vorläufig nach Welle 15 (`victoryWave`) – v0.2.0

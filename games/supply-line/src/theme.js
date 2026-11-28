@@ -1,0 +1,98 @@
+// The one place for colours, fonts and line styles (ART.md "Industrie-Blaupause bei Nacht").
+// Canvas code reads THEME directly; the DOM gets the same values as CSS custom properties
+// (applyTheme), so style.css contains no colour literals either.
+
+export const THEME = {
+  // --- Palette (ART.md) ---------------------------------------------------
+  bg: '#121613', // outside the map, boot colour (index.html uses the same value)
+  ground: '#1b211d',
+  grid: 'rgba(232,239,233,0.06)',
+  path: '#5a4632',
+  pathEdge: '#6e573f',
+  pathDash: 'rgba(241,237,228,0.10)',
+  brass: '#d4a24c',
+  brassDark: '#8a6a2e',
+  copper: '#c8743c',
+  copperDark: '#7d4626',
+  steam: '#f1ede4',
+  ok: '#7fbf9a', // network / patina green
+  danger: '#e5604f',
+  warn: '#f2b84b',
+  gold: '#ffd36b',
+  research: '#7fd1c4',
+
+  // --- Neutrals -------------------------------------------------------------
+  steel: '#59616b',
+  steelDark: '#363b42',
+  steelLight: '#c9cdd2',
+  ink: '#1a1a1a',
+  outline: 'rgba(0,0,0,0.45)',
+  shade: 'rgba(0,0,0,0.65)',
+  panel: 'rgba(22,27,24,0.94)',
+  panelLine: '#2c342f',
+  text: '#f1ede4',
+  muted: '#9aa39c',
+  field: '#0b0e0c',
+
+  // --- Overlays ---------------------------------------------------------------
+  netFill: 'rgba(127,191,154,0.09)',
+  netRing: 'rgba(212,162,76,0.55)',
+  valid: 'rgba(127,191,154,0.28)',
+  validEdge: 'rgba(127,191,154,0.8)',
+  range: 'rgba(241,237,228,0.10)',
+  rangeEdge: 'rgba(241,237,228,0.6)',
+  load: { ok: '#7fbf9a', busy: '#f2b84b', full: '#e5604f' },
+
+  // --- Content colours --------------------------------------------------------
+  terrain: {
+    forest: ['#1d3a26', '#2f6440'],
+    ore: ['#3b3e43', '#8d8f96'],
+    coal: ['#17181a', '#3a3a3f'],
+    oil: ['#141416', '#4a4239'],
+    copper: ['#30231a', '#c8743c'],
+  },
+  goods: {
+    wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',
+    grenades: '#5b6068', oil: '#1e1e22', fireoil: '#f08a3c', copper: '#c8743c', coils: '#e0a06a',
+  },
+  buildings: {
+    wood: '#6e4a2c', // sawmill body
+    lab: '#2c4a52',
+    glass: 'rgba(241,237,228,0.85)',
+  },
+  enemies: {
+    runner: { body: '#d9604c', core: '#f2a08f' },
+    swarm: { body: '#e0a03c', core: '#f6d08a', wing: 'rgba(241,237,228,0.45)' },
+  },
+  hp: '#7fbf9a',
+  flash: '#ffffff',
+
+  // --- Type & lines -----------------------------------------------------------
+  font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+  lineWidth: 2, // world px (ART.md)
+  radius: 6, // world px
+
+  // --- DOM-only tints (CSS custom properties) -----------------------------------
+  css: {
+    'hud-fade': 'rgba(18,22,19,0.85)',
+    'hud-fade-end': 'rgba(18,22,19,0)',
+    scrim: 'rgba(0,0,0,0.5)',
+    subtle: 'rgba(255,255,255,0.04)',
+    hairline: 'rgba(255,255,255,0.06)',
+    'brass-tint': 'rgba(212,162,76,0.16)',
+    'brass-tint-strong': 'rgba(212,162,76,0.38)',
+    'research-tint': 'rgba(127,209,196,0.18)',
+    'gold-ring': '#b8862e',
+  },
+};
+
+/** Writes the theme as CSS custom properties (--bg, --panel, ...) onto an element. */
+export function applyTheme(el) {
+  const vars = {
+    bg: THEME.bg, panel: THEME.panel, line: THEME.panelLine, text: THEME.text, muted: THEME.muted,
+    accent: THEME.brass, brass: THEME.brass, copper: THEME.copper, good: THEME.ok, warn: THEME.warn,
+    danger: THEME.danger, gold: THEME.gold, research: THEME.research, field: THEME.field, font: THEME.font,
+    ...THEME.css,
+  };
+  for (const [k, v] of Object.entries(vars)) el.style.setProperty(`--${k}`, v);
+}

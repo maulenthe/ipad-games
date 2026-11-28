@@ -1,0 +1,160 @@
+// STANDARDS §2/§5: fuzzing, determinism, save backup, robust loop, colours only in theme.js.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { CONFIG } from '../src/config.js';
+import { createState, step } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { serialize, deserialize } from '../src/sim/save-format.js';
+import { random, randInt, pick } from '../src/engine/rng.js';
+import { createLoop } from '../src/engine/loop.js';
+import { THEME } from '../src/theme.js';
+import { DT } from './helpers.js';
+
+const BUILD_TYPES = [...CONFIG.buildMenu, 'hq', 'unknown'];
+const NODES = [...Object.keys(CONFIG.tech.nodes), 'unknown'];
+const MODES = [...CONFIG.targetModes, 'random'];
+
+/** One random player action, drawn from a separate seeded RNG ("driver"). */
+function randomAction(drv, s) {
+  const map = s.world;
+  const anyId = () => (s.buildings.length && random(drv) < 0.9 ? pick(drv, s.buildings).id : randInt(drv, -5, 999));
+  switch (randInt(drv, 0, 8)) {
+    case 0: case 1: case 2:
+      return { type: 'build', building: pick(drv, BUILD_TYPES), col: randInt(drv, -2, map.cols + 1), row: randInt(drv, -2, map.rows + 1) };
+    case 3: return random(drv) < 0.5
+      ? { type: 'demolish', id: anyId() }
+      : { type: 'demolish', col: randInt(drv, -1, map.cols), row: randInt(drv, -1, map.rows) };
+    case 4: return { type: 'startWave' };
+    case 5: return { type: 'setTarget', id: anyId(), mode: pick(drv, MODES) };
+    case 6: return { type: 'setPriority', id: anyId(), high: random(drv) < 0.5 };
+    case 7: return { type: 'research', node: pick(drv, NODES) };
+    default: return { type: 'upgradeDepot', id: anyId() };
+  }
+}
+
+function checkInvariants(s, where) {
+  assert.ok(s.gold >= 0, `${where}: gold ${s.gold}`);
+  assert.ok(s.lives >= 0, `${where}: lives ${s.lives}`);
+  assert.ok(s.fp >= 0, `${where}: fp ${s.fp}`);
+  for (const b of s.buildings) {
+    for (const bag of [b.input, b.output, b.store, b.incoming]) {
+      if (!bag) continue;
+      for (const [g, n] of Object.entries(bag)) assert.ok(n >= 0, `${where}: ${b.type}#${b.id} ${g}=${n}`);
+    }
+  }
+  // No NaN / Infinity anywhere in the state.
+  const walk = (v, path) => {
+    if (typeof v === 'number') assert.ok(Number.isFinite(v), `${where}: ${path} = ${v}`);
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
+  };
+  walk(s, 'state');
+}
+
+/** Plays `count` random actions with random amounts of simulation in between. */
+function fuzz(seed, count) {
+  const s = createState(seed);
+  s.gold = 1500; // enough to build a lot, so the actions actually change things
+  s.fp = 300;
+  const drv = { rng: seed * 7919 + 1 };
+  for (let i = 0; i < count; i++) {
+    const r = applyAction(s, randomAction(drv, s));
+    assert.equal(typeof r.ok, 'boolean');
+    if (!r.ok) assert.equal(typeof r.reason, 'string');
+    const ticks = randInt(drv, 0, 12);
+    for (let t = 0; t < ticks; t++) step(s, DT);
+    if (i % 250 === 0) checkInvariants(s, `action ${i}`);
+  }
+  checkInvariants(s, 'end');
+  return s;
+}
+
+test('fuzz: 2,000 random actions – no crash, no negatives, no NaN, still serialisable', () => {
+  for (const seed of [1, 2]) {
+    const s = fuzz(seed, 2000);
+    const back = deserialize(serialize(s));
+    assert.deepEqual(back, JSON.parse(serialize(s)));
+    for (let i = 0; i < 100; i++) step(back, DT); // a restored fuzz state keeps running
+  }
+});
+
+test('determinism: same seed + same actions = same final state', () => {
+  const a = fuzz(42, 600);
+  const b = fuzz(42, 600);
+  assert.equal(serialize(a), serialize(b));
+  const c = fuzz(43, 600);
+  assert.notEqual(serialize(a), serialize(c));
+});
+
+test('save: broken main save falls back to the backup slot', async () => {
+  const store = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    },
+  };
+  try {
+    const { createSaver } = await import('../src/engine/save.js');
+    const saver = createSaver('test');
+    const s1 = createState(1);
+    saver.save(s1);
+    const s2 = createState(1);
+    s2.gold = 777;
+    saver.save(s2);
+    assert.equal(saver.load().gold, 777);
+    store.set('test:save', '{kaputt');
+    const restored = saver.load();
+    assert.equal(restored.gold, s1.gold, 'backup = previous save');
+    store.clear();
+    assert.equal(saver.load(), null);
+  } finally {
+    delete globalThis.window;
+  }
+});
+
+test('loop: an exception goes to onError and the loop keeps running', () => {
+  const frames = [];
+  globalThis.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; };
+  globalThis.cancelAnimationFrame = () => {};
+  const perf = globalThis.performance;
+  try {
+    const errors = [];
+    let updates = 0;
+    const loop = createLoop({
+      tickRate: 20,
+      getSpeed: () => 1,
+      update: () => { updates++; if (updates === 1) throw new Error('boom'); },
+      render: () => {},
+      onError: (e) => errors.push(e.message),
+    });
+    loop.start();
+    let t = perf.now();
+    for (let i = 0; i < 5; i++) { t += 100; frames.shift()(t); }
+    assert.deepEqual(errors, ['boom']);
+    assert.ok(updates > 1, 'kept updating after the error');
+    loop.stop();
+  } finally {
+    delete globalThis.requestAnimationFrame;
+    delete globalThis.cancelAnimationFrame;
+  }
+});
+
+test('colours live only in theme.js (STANDARDS §5)', () => {
+  const colour = /#[0-9a-fA-F]{3,8}\b|rgba?\(/;
+  const files = [
+    ...readdirSync(new URL('../src/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => `../src/${f}`),
+    ...readdirSync(new URL('../src/sim/', import.meta.url)).map((f) => `../src/sim/${f}`),
+    ...readdirSync(new URL('../src/engine/', import.meta.url)).map((f) => `../src/engine/${f}`),
+    '../style.css',
+  ].filter((f) => !f.endsWith('theme.js'));
+  for (const f of files) {
+    const text = readFileSync(new URL(f, import.meta.url), 'utf8');
+    const line = text.split('\n').find((l) => colour.test(l));
+    assert.equal(line, undefined, `${f} contains a colour literal: ${line}`);
+  }
+  // index.html boot colour must match the theme background.
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes(THEME.bg), 'index.html boot colour = THEME.bg');
+});

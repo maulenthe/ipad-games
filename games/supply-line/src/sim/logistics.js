@@ -208,9 +208,9 @@ export function stepCarriers(state, dt) {
   list.length = w;
 }
 
-/** Position of a carrier along its polyline (tile units) into out. */
-export function carrierPos(k, out) {
-  let rest = k.d;
+/** Position of a carrier along its polyline (tile units) into out; d defaults to its progress. */
+export function carrierPos(k, out, d = k.d) {
+  let rest = d;
   const p = k.pts;
   for (let i = 2; i < p.length; i += 2) {
     const len = Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]);

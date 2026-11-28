@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.4.1 – 2026-11-29 · Stil- und Stabilitäts-Pass
+- **Neuer Look „Industrie-Blaupause bei Nacht“:** ruhigere Farben, Werkstatt mit Amboss und tippendem Hammer, Depots als Speichenrad, das sich mit dem Verkehr dreht, Ausbaustufen als Messingringe, Läufer mit kleinen Beinchen, Öl als Tropfen, Kupfer als Rauten, weicher Pfad mit runden Kurven.
+- **Dezente Bewegung:** Gebäude wachsen beim Bauen aus dem Boden (mit Dampfwolke), Armbrüste drehen sich weich zum Ziel, Gegner blitzen bei Treffern kurz auf und zerfallen in kleine Teile, Güterpunkte ziehen einen kurzen Schweif. Panels blenden sanft ein.
+- **Wellenbanner:** Beim Wellenstart erscheint kurz „Welle 5 · Läufer · Schwarm“.
+- **Zustände ohne Farbraten:** Status-Plaketten mit Symbol (× außerhalb des Netzes, … wartet auf Nachschub, ■ Lager voll).
+- **Sicherer Abriss:** Erst tippen, dann innerhalb von 3 s nochmal tippen.
+- **Zahlen im deutschen Format** (1.250 Gold).
+- **Stabilität:** Sollte doch einmal ein Fehler auftreten, pausiert das Spiel mit einer freundlichen Meldung („Weiterspielen“ oder „Letzten Stand laden“). Zusätzlich gibt es jetzt einen Backup-Spielstand. Das Spiel pausiert automatisch, wenn die App in den Hintergrund geht.
+- Die Karte wird jetzt einmal vorgezeichnet – das schont den Akku.
+
 ## v0.4.0 – 2026-11-29 · Labor und Forschung
 - **Labor (60 Gold):** verwandelt Bolzen in Forschungspunkte (FP). Es wird erst beliefert, wenn die Türme versorgt sind – Forschung und Munition konkurrieren also um dieselben Bolzen.
 - **Forschungsbaum** (Knopf „Forschung“ unten links, leuchtet, sobald etwas erforschbar ist) mit drei Ästen:

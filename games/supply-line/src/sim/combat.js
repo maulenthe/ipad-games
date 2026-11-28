@@ -67,6 +67,8 @@ export function damageEnemy(state, e, amount) {
     const d = CONFIG.enemies[e.type];
     state.gold += d.gold;
     state.stats.kills += 1;
+    const A = CONFIG.anim;
+    pushFx(state, { kind: 'death', type: e.type, x: e.x, y: e.y, seed: e.id, ttl: A.deathTime, max: A.deathTime });
     pushFx(state, { kind: 'gold', x: e.x, y: e.y, text: `+${d.gold}`, ttl: 0.9, max: 0.9 });
   }
 }
@@ -96,7 +98,7 @@ export function stepTowers(state, dt) {
     b.aim = Math.atan2(target.y - c.y, target.x - c.x);
     b.shots += 1;
     state.stats.shots += 1;
-    pushFx(state, { kind: 'shot', x: c.x, y: c.y, x2: target.x, y2: target.y, ttl: 0.12, max: 0.12 });
+    pushFx(state, { kind: 'shot', id: target.id, x: c.x, y: c.y, x2: target.x, y2: target.y, ttl: 0.12, max: 0.12 });
     damageEnemy(state, target, t.damage);
   }
 }

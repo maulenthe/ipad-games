@@ -4,17 +4,27 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.4.0',
+  version: '0.4.1',
 };
 
 export const CONFIG = {
   sim: {
     tickRate: 20, // simulation steps per second
     speeds: [0, 1, 2, 3],
-    maxFx: 120, // cap for short-lived visual effects kept in state
+    maxFx: 160, // cap for short-lived visual effects kept in state
   },
   world: {
     tile: 48, // px per tile (world units for rendering)
+  },
+  // Render-only motion values (ART.md "Bewegung"), seconds / radians per second.
+  anim: {
+    buildGrow: 0.25, // building grows from 0.85 to 1
+    turnSpeed: 9, // max tower turn speed
+    hitFlash: 0.08,
+    deathTime: 0.3,
+    deathParticles: 7,
+    carrierTail: 0.35, // tiles
+    bannerSeconds: 1.5,
   },
   camera: {
     minZoom: 0.45,
@@ -91,14 +101,14 @@ export const CONFIG = {
 
   // --- Enemies -------------------------------------------------------------
   enemies: {
-    runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, color: '#d9604c', hint: 'der Standardgegner' },
-    swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, color: '#e0a03c', hint: 'schnell und zahlreich, aber zerbrechlich. Frisst viele Bolzen!' },
+    runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, hint: 'der Standardgegner' },
+    swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, hint: 'schnell und zahlreich, aber zerbrechlich. Frisst viele Bolzen!' },
   },
 
   // --- Goods ---------------------------------------------------------------
   goods: {
-    wood: { name: 'Holz', color: '#8a5a33' },
-    bolts: { name: 'Bolzen', color: '#e8c48a' },
+    wood: { name: 'Holz' },
+    bolts: { name: 'Bolzen' },
   },
 
   // --- Logistics (VISION §4) -----------------------------------------------

@@ -33,6 +33,14 @@ function enemyIcon(type, size = 26) {
   return c;
 }
 
+const NUM = new Intl.NumberFormat('de-DE');
+/** German number format: 1.250 – large values compact (12,4 Tsd.). */
+export function fmt(n) {
+  if (typeof n !== 'number') return String(n);
+  if (Math.abs(n) >= 100000) return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(n / 1000)} Tsd.`;
+  return NUM.format(Math.round(n));
+}
+
 export function formatTime(sec) {
   const s = Math.max(0, Math.ceil(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -61,6 +69,20 @@ export function createUI(root, handlers) {
     lastHint = text;
     hint.textContent = text ?? '';
     hint.classList.toggle('hidden', !text);
+  }
+
+  // --- Wave banner (ART.md: 1,5 s, dezent) ------------------------------------
+  const bannerTitle = el('b', {});
+  const bannerSub = el('span', {});
+  const banner = el('div', { class: 'banner' }, bannerTitle, bannerSub);
+  root.append(banner);
+  let bannerTimer = 0;
+  function showBanner(title, sub, ms) {
+    bannerTitle.textContent = title;
+    bannerSub.textContent = sub ?? '';
+    banner.classList.add('show');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => banner.classList.remove('show'), ms);
   }
 
   // --- Build bar -----------------------------------------------------------
@@ -133,7 +155,17 @@ export function createUI(root, handlers) {
         if (model.upgrade.note) parts.push(el('div', { class: 'muted small' }, model.upgrade.note));
       }
       if (model.refund !== null) {
-        parts.push(el('button', { class: 'btn wide danger', onclick: () => handlers.onDemolish(model.id) }, `Abreißen (+${model.refund} Gold)`));
+        // Destructive: first tap arms, second tap within 3 s demolishes (STANDARDS §4).
+        const id = model.id;
+        const label = `Abreißen (+${fmt(model.refund)} Gold)`;
+        let armed = 0;
+        const btn = el('button', { class: 'btn wide danger', onclick: () => {
+          if (armed) { clearTimeout(armed); armed = 0; handlers.onDemolish(id); return; }
+          btn.textContent = 'Wirklich abreißen? Nochmal tippen';
+          btn.classList.add('armed');
+          armed = setTimeout(() => { armed = 0; btn.textContent = label; btn.classList.remove('armed'); }, 3000);
+        } }, label);
+        parts.push(btn);
       }
       info.replaceChildren(...parts);
       infoRefs = { status, values };
@@ -262,6 +294,16 @@ export function createUI(root, handlers) {
     );
   }
 
+  function openError(onContinue, onReload) {
+    openModal(
+      el('h2', {}, 'Etwas ist schiefgelaufen'),
+      el('p', {}, 'Keine Sorge – dein Spielstand ist gesichert. Du kannst einfach weiterspielen oder den letzten Stand laden.'),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); onContinue(); } }, 'Weiterspielen'),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); onReload(); } }, 'Letzten Stand laden'),
+    );
+    modalLocked = true;
+  }
+
   function openEnd(won, lines) {
     openModal(
       el('h2', { class: won ? 'win' : 'lose' }, won ? 'Sieg!' : 'Niederlage'),
@@ -282,6 +324,8 @@ export function createUI(root, handlers) {
     openModal,
     closeModal,
     openEnd,
+    openError,
+    showBanner,
     setHint,
     setInfo,
     isModalOpen: () => !modal.classList.contains('hidden'),
@@ -295,7 +339,7 @@ export function createUI(root, handlers) {
       if (key === lastResources) return; // called every frame – only touch the DOM on change
       lastResources = key;
       resources.replaceChildren(...items.map(([cls, label, value]) =>
-        el('span', { class: `res ${cls}` }, el('i', {}), label ? `${label} ` : '', el('b', {}, String(value)))));
+        el('span', { class: `res ${cls}` }, el('i', {}), label ? `${label} ` : '', el('b', {}, fmt(value)))));
     },
     setNetOverlay(on) { netBtn.classList.toggle('active', on); },
     setFp(fp, canResearch) {

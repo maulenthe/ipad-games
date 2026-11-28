@@ -11,10 +11,12 @@ import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
-import { createUI, formatTime } from './ui.js';
+import { createUI, formatTime, fmt } from './ui.js';
+import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
 import { depotLoadLevel } from './sim/logistics.js';
 
+applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
 let state = saver.load() ?? createState();
@@ -29,6 +31,7 @@ let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
 let netOverlay = false;
+let crashed = false; // after an unexpected error: autosave paused until the player decides
 const flow = createFlowSampler();
 
 const T = CONFIG.world.tile;
@@ -86,7 +89,7 @@ const ui = createUI(document.getElementById('ui'), {
   onDeselect() { selectedId = null; },
   onDemolish(id) {
     const r = dispatch({ type: 'demolish', id });
-    if (r.ok) { ui.showToast(`Abgerissen: +${r.refund} Gold`); selectedId = null; }
+    if (r.ok) { ui.showToast(`Abgerissen: +${fmt(r.refund)} Gold`); selectedId = null; }
   },
   onTarget(id, mode) { dispatch({ type: 'setTarget', id, mode }); },
   onPriority(id, high) {
@@ -107,7 +110,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onStartWave() {
     const r = dispatch({ type: 'startWave' });
-    if (r.ok && r.bonus) ui.showToast(`Früh gerufen: +${r.bonus} Gold`);
+    if (r.ok && r.bonus) ui.showToast(`Früh gerufen: +${fmt(r.bonus)} Gold`);
   },
 });
 ui.setSpeed(speed);
@@ -314,7 +317,7 @@ function updateUI() {
 
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
-    ui.setWave(`Welle ${state.wave + 1} rufen`, `+${bonus} Gold · sonst in ${formatTime(state.countdown)}`, true, state.countdown < 10);
+    ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · sonst in ${formatTime(state.countdown)}`, true, state.countdown < 10);
     ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1));
   } else if (state.phase === 'wave') {
     const left = state.enemies.filter((e) => e.hp > 0).length + state.spawnQueue.length;
@@ -326,7 +329,10 @@ function updateUI() {
   }
 
   if (state.phase !== prevPhase) {
-    if (state.phase === 'wave' && !ui.toastVisible()) ui.showToast(`Welle ${state.wave} kommt!`);
+    if (state.phase === 'wave') {
+      const names = wavePreview(state.wave).map((p) => CONFIG.enemies[p.type].name).join(' · ');
+      ui.showBanner(`Welle ${state.wave}`, names, CONFIG.anim.bannerSeconds * 1000);
+    }
     if (state.phase === 'build' && prevPhase === 'wave') ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
     prevPhase = state.phase;
   }
@@ -348,19 +354,47 @@ const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
   getSpeed: () => speed,
   update: (dt) => step(state, dt),
+  onError: (e) => handleCrash(e),
   render: () => {
     updateValidGrid();
     updateUI();
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, time: state.time });
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, time: state.time, now: performance.now() / 1000 });
   },
 });
 loop.start();
 
-// Autosave + save when the app goes to the background (important on iPad).
-setInterval(() => saver.save(state), CONFIG.save.autosaveSeconds * 1000);
+// Autosave (with backup slot) + save and pause when the app goes to the background (iPad).
+function autosave() {
+  if (!crashed) saver.save(state);
+}
+setInterval(autosave, CONFIG.save.autosaveSeconds * 1000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saver.save(state);
+  if (!document.hidden) return;
+  autosave();
+  if (speed !== 0 && !ui.isModalOpen()) { speed = 0; ui.setSpeed(speed); ui.showToast('Pausiert – tippe auf 1×, um weiterzuspielen', 3500); }
 });
+
+// --- Global error handling (STANDARDS §2) -----------------------------------------
+function handleCrash(err) {
+  console.warn('Unerwarteter Fehler', err);
+  if (crashed) return;
+  crashed = true;
+  speed = 0;
+  ui.setSpeed(speed);
+  ui.openError(
+    () => { crashed = false; speed = 1; ui.setSpeed(speed); },
+    () => {
+      crashed = false;
+      const saved = saver.load();
+      if (saved) { state = saved; flow.reset(); endShown = false; prevPhase = state.phase; selectedId = null; tool = null; ui.showToast('Letzter Stand geladen'); }
+      else ui.showToast('Kein gespeicherter Stand gefunden');
+      speed = 1;
+      ui.setSpeed(speed);
+    },
+  );
+}
+window.addEventListener('error', (e) => handleCrash(e.error ?? e.message));
+window.addEventListener('unhandledrejection', (e) => handleCrash(e.reason));
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
 window.__game = { get state() { return state; }, dispatch, cam };

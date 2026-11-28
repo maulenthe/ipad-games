@@ -6,27 +6,43 @@ import { serialize, deserialize } from '../sim/save-format.js';
 
 export function createSaver(slug) {
   const key = `${slug}:save`;
+  const backupKey = `${slug}:save-backup`; // previous autosave (STANDARDS §2)
   const metaKey = `${slug}:meta`;
+
+  function read(k) {
+    const raw = storage()?.getItem(k);
+    return raw ? deserialize(raw) : null;
+  }
 
   function storage() {
     try { return window.localStorage; } catch { return null; }
   }
 
   return {
+    /** Saves; the previous save moves to the backup slot first. */
     save(state) {
-      try { storage()?.setItem(key, serialize(state)); return true; } catch { return false; }
+      try {
+        const json = serialize(state);
+        const s = storage();
+        if (!s) return false;
+        const prev = s.getItem(key);
+        if (prev && prev !== json) s.setItem(backupKey, prev);
+        s.setItem(key, json);
+        return true;
+      } catch { return false; }
     },
+    /** Main save, or the backup if the main one is missing or broken. */
     load() {
       try {
-        const raw = storage()?.getItem(key);
-        return raw ? deserialize(raw) : null;
+        const main = read(key);
+        if (main) return main;
       } catch (e) {
-        console.warn('Spielstand konnte nicht geladen werden', e);
-        return null;
+        console.warn('Spielstand defekt, versuche Backup', e);
       }
+      try { return read(backupKey); } catch { return null; }
     },
     clear() {
-      try { storage()?.removeItem(key); } catch { /* ignore */ }
+      try { storage()?.removeItem(key); storage()?.removeItem(backupKey); } catch { /* ignore */ }
     },
     /** Persistent meta-progression (survives "Neues Spiel"). */
     loadMeta(fallback) {
