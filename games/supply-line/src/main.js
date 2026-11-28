@@ -11,6 +11,8 @@ import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engin
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, formatTime } from './ui.js';
+import { createFlowSampler } from './flow.js';
+import { depotLoadLevel } from './sim/logistics.js';
 
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
@@ -25,6 +27,8 @@ let validGrid = null;
 let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
+let netOverlay = false;
+const flow = createFlowSampler();
 
 const T = CONFIG.world.tile;
 const cam = createCamera({
@@ -54,6 +58,7 @@ function dispatch(action) {
 
 function newGame() {
   state = createState();
+  flow.reset();
   tool = null;
   selectedId = null;
   endShown = false;
@@ -70,7 +75,7 @@ const ui = createUI(document.getElementById('ui'), {
   onNewGame: newGame,
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); endShown = false; prevPhase = state.phase; return null; }
+    try { state = saver.importCode(code); saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onTool(type) {
@@ -82,6 +87,12 @@ const ui = createUI(document.getElementById('ui'), {
     const r = dispatch({ type: 'demolish', id });
     if (r.ok) { ui.showToast(`Abgerissen: +${r.refund} Gold`); selectedId = null; }
   },
+  onTarget(id, mode) { dispatch({ type: 'setTarget', id, mode }); },
+  onPriority(id, high) {
+    const r = dispatch({ type: 'setPriority', id, high });
+    if (r.ok) ui.showToast(high ? 'Dieser Turm wird zuerst beliefert' : 'Normale Nachschub-Priorität');
+  },
+  onToggleNet() { netOverlay = !netOverlay; },
   onStartWave() {
     const r = dispatch({ type: 'startWave' });
     if (r.ok && r.bonus) ui.showToast(`Früh gerufen: +${r.bonus} Gold`);
@@ -137,6 +148,13 @@ const STATUS_TEXT = {
 
 function goodName(g) { return CONFIG.goods[g].name; }
 
+function rate(b, which, g) {
+  const r = flow.perMinute(state, b, which, g);
+  return r === null ? 'misst …' : `${Math.round(r)} / min`;
+}
+
+const LOAD_TEXT = { ok: ['frei', 'good'], busy: ['gut ausgelastet', 'warn'], full: ['Engpass!', 'bad'] };
+
 function infoModel() {
   if (selectedId === null) return null;
   const b = state.buildings.find((x) => x.id === selectedId);
@@ -146,30 +164,49 @@ function infoModel() {
   const online = getNetwork(state).online(b);
   let status = ['', 'good'];
   const lines = [];
+  let tower = null;
+  const loadLine = () => {
+    const lvl = depotLoadLevel(b);
+    lines.push(['Auslastung', `${Math.round(Math.min(1, b.load) * 100)} % · ${LOAD_TEXT[lvl][0]}`]);
+    return lvl;
+  };
   if (kind === 'hq') {
-    status = ['Lager und Herz des Netzes', 'good'];
+    const lvl = loadLine();
+    status = lvl === 'full' ? ['Engpass: zu viele Lieferungen – Depots entlasten', 'bad'] : ['Lager und Herz des Netzes', 'good'];
     for (const g in b.store) lines.push([goodName(g), `${b.store[g]} / ${d.storageCap}`]);
     lines.push(['Netzradius', `${d.depot.radius} Felder`], ['Durchsatz', `${d.depot.throughput} Güter/s`]);
   } else if (kind === 'depot') {
-    status = online ? ['Verbunden', 'good'] : ['Nicht mit dem Netz verbunden', 'bad'];
+    if (!online) status = ['Nicht mit dem Netz verbunden', 'bad'];
+    else {
+      const lvl = loadLine();
+      status = lvl === 'full' ? ['Engpass: weiteres Depot daneben bauen', 'bad'] : ['Verbunden', 'good'];
+    }
     lines.push(['Netzradius', `${d.depot.radius} Felder`], ['Durchsatz', `${d.depot.throughput} Güter/s`]);
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
     if (kind === 'tower') {
       const t = d.tower;
       lines.push(['Munition', `${b.input[t.ammo]} / ${d.inCap[t.ammo]} ${goodName(t.ammo)}`]);
-      lines.push(['Schaden', `${t.damage} pro Bolzen`], ['Reichweite', `${t.range} Felder`], ['Schüsse', String(b.shots)]);
+      lines.push([`Verbrauch ${goodName(t.ammo)}`, rate(b, 'used', t.ammo)]);
+      lines.push(['Schaden', `${t.damage} pro Bolzen`], ['Reichweite', `${t.range} Felder`]);
+      tower = { target: b.target, prio: b.prio };
     } else {
-      for (const g in d.inCap ?? {}) lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${d.inCap[g]}`]);
-      for (const g in b.output) lines.push([`Lager ${goodName(g)}`, `${b.output[g]} / ${d.outCap}`]);
       const r = d.recipe;
+      for (const g in d.inCap ?? {}) {
+        lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${d.inCap[g]}`]);
+        lines.push([`Verbrauch ${goodName(g)}`, rate(b, 'used', g)]);
+      }
+      for (const g in b.output) {
+        lines.push([`Lager ${goodName(g)}`, `${b.output[g]} / ${d.outCap}`]);
+        lines.push([`Ausstoß ${goodName(g)}`, rate(b, 'made', g)]);
+      }
       const ins = Object.entries(r.in).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
       const outs = Object.entries(r.out).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
       lines.push(['Rezept', `${ins ? `${ins} → ` : ''}${outs} / ${r.time} s`]);
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines,
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower,
     refund: d.fixed ? null : refundFor(b.type),
   };
 }
@@ -196,6 +233,8 @@ function hintText() {
 }
 
 function updateUI() {
+  flow.sample(state);
+  ui.setNetOverlay(netOverlay);
   ui.setResources([
     ['gold', '', state.gold],
     ['lives', '', state.lives],
@@ -244,7 +283,7 @@ const loop = createLoop({
   render: () => {
     updateValidGrid();
     updateUI();
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool, selectedId, time: state.time });
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, time: state.time });
   },
 });
 loop.start();

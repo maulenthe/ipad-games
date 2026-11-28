@@ -12,10 +12,27 @@ function byId(state, id) {
 
 /** Refill depot throughput tokens (burst = one second of throughput). */
 export function refillTokens(state, dt) {
+  const k = Math.min(1, dt / L.loadSmoothing);
   for (const b of state.buildings) {
     const d = def(b.type).depot;
-    if (d) b.tokens = Math.min(d.throughput, b.tokens + d.throughput * dt);
+    if (!d) continue;
+    b.tokens = Math.min(d.throughput, b.tokens + d.throughput * dt);
+    // Load = moving average of deliveries per second relative to throughput.
+    b.load += ((b.sent / dt) / d.throughput - b.load) * k;
+    b.sent = 0;
+    b.blocked = Math.max(0, b.blocked - dt / L.blockedHold);
   }
+}
+
+/** 'ok' | 'busy' | 'full' – depot utilisation class for colours and the info panel. */
+export function depotLoadLevel(b) {
+  if (b.load >= L.loadFull) return 'full';
+  if (b.load >= L.loadWarn || b.blocked > 0) return 'busy';
+  return 'ok';
+}
+
+function count(map, g, n) {
+  map[g] = (map[g] ?? 0) + n;
 }
 
 function outTotal(b) {
@@ -37,7 +54,7 @@ export function stepProduction(state, dt) {
       for (const g in r.out) outAmount += r.out[g];
       const room = outTotal(b) + outAmount <= def(b.type).outCap;
       if (hasInput && room) {
-        for (const g in r.in) b.input[g] -= r.in[g];
+        for (const g in r.in) { b.input[g] -= r.in[g]; count(b.used, g, r.in[g]); }
         b.working = true;
         b.progress = 0;
       } else {
@@ -48,7 +65,7 @@ export function stepProduction(state, dt) {
       b.status = 'working';
       b.progress += dt;
       if (b.progress >= r.time - 1e-9) {
-        for (const g in r.out) b.output[g] += r.out[g];
+        for (const g in r.out) { b.output[g] += r.out[g]; count(b.made, g, r.out[g]); }
         b.working = false;
         b.progress = 0;
       }
@@ -80,8 +97,10 @@ export function send(state, src, dst, g) {
   const route = net.route(a, z);
   if (!route) return false;
   const depots = route.map((id) => byId(state, id));
-  for (const d of depots) if (d.tokens < 1) return false;
-  for (const d of depots) d.tokens -= 1;
+  let ok = true;
+  for (const d of depots) if (d.tokens < 1) { d.blocked = 1; ok = false; }
+  if (!ok) return false;
+  for (const d of depots) { d.tokens -= 1; d.sent += 1; }
   takeFrom(src, g);
   dst.incoming[g] = (dst.incoming[g] ?? 0) + 1;
 
@@ -117,12 +136,18 @@ function findSource(state, net, dst, g) {
   return best;
 }
 
+function rank(b) {
+  const kind = kindOf(b.type);
+  if (kind === 'tower' && b.prio) return CONFIG.priority.towerHigh;
+  return CONFIG.priority[kind] ?? 9;
+}
+
 function consumerOrder(state) {
   const list = [];
   for (const b of state.buildings) if (def(b.type).inCap) list.push(b);
   list.sort((p, q) => {
-    const pp = CONFIG.priority[kindOf(p.type)] ?? 9;
-    const qp = CONFIG.priority[kindOf(q.type)] ?? 9;
+    const pp = rank(p);
+    const qp = rank(q);
     return pp - qp || p.id - q.id;
   });
   return list;

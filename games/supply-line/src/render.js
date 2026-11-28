@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN } from './sim/map.js';
 import { getNetwork, def, centerOf } from './sim/network.js';
-import { carrierPos } from './sim/logistics.js';
+import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 
 export const COLORS = {
   bg: '#121a14',
@@ -49,6 +49,7 @@ export const COLORS = {
 };
 
 const tmp = { x: 0, y: 0 };
+const LOAD_COLORS = { ok: '#7fd18b', busy: '#f2b84b', full: '#ff5a48' };
 
 // --- Building shapes (also used for build-bar icons) ------------------------
 
@@ -304,17 +305,30 @@ export function createRenderer(canvas) {
         if (map.terrainAt(c, r) !== TERRAIN.path && net.covered(c, r)) ctx.fillRect(c * T, r * T, T, T);
       }
     }
-    // Depot radii
-    ctx.strokeStyle = COLORS.netRing;
+    // Depot radii, coloured by load (green / yellow / red)
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 6]);
     for (const d of net.depots) {
       const c = centerOf(d);
+      ctx.strokeStyle = view.valid ? COLORS.netRing : LOAD_COLORS[depotLoadLevel(d)];
       ctx.beginPath();
       ctx.arc(c.x * T, c.y * T, def(d.type).depot.radius * T, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.setLineDash([]);
+    // Load badge on every depot (only in the pure network view)
+    if (!view.valid) {
+      for (const d of net.depots) {
+        const s = def(d.type).size * T;
+        const lvl = depotLoadLevel(d);
+        ctx.fillStyle = LOAD_COLORS[lvl];
+        ctx.beginPath();
+        ctx.roundRect(d.col * T + 4, d.row * T - 12, s - 8, 8, 4);
+        ctx.fill();
+        ctx.fillStyle = COLORS.ammoBack;
+        ctx.fillRect(d.col * T + 6 + (s - 12) * Math.min(1, d.load), d.row * T - 10, (s - 12) * (1 - Math.min(1, d.load)), 4);
+      }
+    }
     // Valid tiles for the selected tool
     if (view.valid) {
       for (let r = vr.r0; r <= vr.r1; r++) {
@@ -335,6 +349,17 @@ export function createRenderer(canvas) {
     ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w * Math.max(0, Math.min(1, frac)), h);
+  }
+
+  function warnIcon(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 6); ctx.lineTo(x + 8, y + 8); ctx.lineTo(x - 8, y + 8);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(x - 1, y - 1, 2, 5);
+    ctx.fillRect(x - 1, y + 5, 2, 2);
   }
 
   function drawBuildings(state, net, view, T, time) {
@@ -365,6 +390,13 @@ export function createRenderer(canvas) {
           ctx.strokeStyle = COLORS.danger;
           ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * 0.44, 0, Math.PI * 2); ctx.stroke();
+        }
+        if (frac < CONFIG.logistics.lowAmmoAt) warnIcon(x + s - 9, y + 2, ammo < d.tower.ammoPerShot ? COLORS.danger : COLORS.warn);
+        if (b.prio) {
+          ctx.fillStyle = COLORS.gold;
+          ctx.font = `700 ${Math.round(s * 0.3)}px -apple-system, system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('★', x + 9, y + s * 0.3);
         }
       } else if (d.recipe) {
         let out = 0;

@@ -7,7 +7,7 @@ import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistic
 import { stepEnemies, stepTowers, stepFx } from './combat.js';
 import { stepWaves, checkWaveEnd } from './waves.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export function createState(seed = Date.now(), mapId = 'kohlental') {
   const map = getMap(mapId);

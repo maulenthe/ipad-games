@@ -7,16 +7,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### SL-003 Lesbarkeit der Logistik → v0.3.0
-- [ ] Infopanel bei Tap auf Gebäude: Status („Wartet auf Holz“), Ein-/Ausgang pro Minute, Lagerstand.
-- [ ] Netz-Overlay: Radien + Depot-Auslastung grün/gelb/rot. Warn-Icons bei Türmen < 20 % Munition.
-- [ ] Turm-Priorität „hoch“ und Zielmodus (Erster/Letzter/Stärkster/Nächster).
-- Hinweis: Ein kleines Infopanel (Status, Lager, Munition, Abriss) gibt es seit v0.1.0 in `ui.js`/`main.js` (`infoModel`) – erweitern, nicht neu bauen. Raten pro Minute fehlen noch.
-
-## Als Nächstes (Sprint-Reihenfolge)
-
 ### SL-004 Technologiebaum v1 + Labor → v0.4.0
 - [ ] Labor wandelt Güter in FP. Tech-Baum-Panel mit 3 Ästen (erst die Knoten, die bisher Inhalte haben: Depot II/III, Lagerhaus, Munitionseffizienz, Kette B).
+- Hinweis: Depot-Stufen brauchen Upgrade-Aktion auf Depots (Radius/Durchsatz aus config, `depotStats` in `network.js` ist schon der zentrale Zugriff). Labor = Verbraucher mit Priorität `lab` (nach Verarbeitern).
+
+## Als Nächstes (Sprint-Reihenfolge)
 
 ### SL-005 Kette B + Dampfmörser + Panzerkäfer → v0.5.0
 - [ ] Mine, Zeche, Schmelze (2 Eingänge!), Gießerei, Dampfmörser mit Flächenschaden, Gegner Panzerkäfer mit Rüstung.
@@ -53,6 +48,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-003 Lesbarkeit der Logistik: Netz-Ansicht mit Depot-Auslastung, Raten pro Minute, Zielmodi, Nachschub-Priorität, Munitionswarnung – v0.3.0
 - SL-002 Wellenrhythmus: Früher rufen mit Bonus, Wellenvorschau, 40-Wellen-Gerüst, Schwarm; Sieg vorläufig nach Welle 15 (`victoryWave`) – v0.2.0
 - SL-001 Spielbarer Kern-Loop: Karte Kohlental, Depot-Netz mit Durchsatz, Kette A, Armbrust mit Munition, Wellen 1–10, Sieg/Niederlage, Abriss 70 % – v0.1.0
 - SL-000 Fundament: Engine (Loop, Touch, Kamera, Speichern/Export), HUD, Tests, Smoke-Test – v0.0.1

@@ -35,15 +35,26 @@ export function stepEnemies(state, dt) {
   list.length = w;
 }
 
-/** Target selection: "first" = enemy furthest along the path within range. */
-function findTarget(state, x, y, range) {
+/**
+ * Target selection within range. Modes: first (furthest along the path), last (least far),
+ * strong (most HP), near (closest to the tower).
+ */
+export function findTarget(state, x, y, range, mode = 'first') {
   let best = null;
+  let bestScore = -Infinity;
   const r2 = range * range;
   for (const e of state.enemies) {
     if (e.hp <= 0) continue;
     const dx = e.x - x;
     const dy = e.y - y;
-    if (dx * dx + dy * dy <= r2 && (!best || e.pos > best.pos)) best = e;
+    const d2 = dx * dx + dy * dy;
+    if (d2 > r2) continue;
+    let score;
+    if (mode === 'last') score = -e.pos;
+    else if (mode === 'strong') score = e.hp + e.pos * 1e-3; // tie-break: further along
+    else if (mode === 'near') score = -d2;
+    else score = e.pos;
+    if (score > bestScore) { bestScore = score; best = e; }
   }
   return best;
 }
@@ -72,9 +83,10 @@ export function stepTowers(state, dt) {
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;
     const c = centerOf(b);
-    const target = findTarget(state, c.x, c.y, t.range);
+    const target = findTarget(state, c.x, c.y, t.range, b.target);
     if (!target) continue;
     b.input[t.ammo] -= t.ammoPerShot;
+    b.used[t.ammo] = (b.used[t.ammo] ?? 0) + t.ammoPerShot;
     b.cooldown = t.interval;
     b.aim = Math.atan2(target.y - c.y, target.x - c.x);
     b.shots += 1;

@@ -25,13 +25,15 @@ export function makeBuilding(state, type, col, row) {
     output: {},
   };
   for (const g of Object.keys(d.inCap ?? {})) { b.input[g] = 0; b.incoming[g] = 0; b.req[g] = false; }
+  b.used = {}; // cumulative consumption per good (for rates in the info panel)
+  b.made = {}; // cumulative production per good
   if (d.recipe) {
     for (const g of Object.keys(d.recipe.out)) b.output[g] = 0;
     b.working = false;
     b.progress = 0;
   }
-  if (d.depot) b.tokens = d.depot.throughput;
-  if (d.tower) { b.cooldown = 0; b.aim = -Math.PI / 2; b.shots = 0; }
+  if (d.depot) { b.tokens = d.depot.throughput; b.sent = 0; b.load = 0; b.blocked = 0; }
+  if (d.tower) { b.cooldown = 0; b.aim = -Math.PI / 2; b.shots = 0; b.target = CONFIG.targetModes[0]; b.prio = false; }
   if (type === 'hq') {
     b.store = {};
     for (const g of Object.keys(CONFIG.goods)) { b.store[g] = d.startStock?.[g] ?? 0; b.incoming[g] = 0; }

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.2.0',
+  version: '0.3.0',
 };
 
 export const CONFIG = {
@@ -108,6 +108,10 @@ export const CONFIG = {
     pushToHqAt: 0.75, // producers send surplus to the HQ when their output is this full
     maxCarriers: 400, // safety cap
     lowAmmoAt: 0.2, // towers below 20 % ammo show a warning
+    loadSmoothing: 3, // s – depot load is a moving average over roughly this time
+    blockedHold: 2, // s – a depot stays marked as bottleneck this long after a refused delivery
+    loadWarn: 0.5, // depot load colours: green below, yellow from here ...
+    loadFull: 0.85, // ... red from here (or when deliveries were refused)
   },
 
   // --- Buildings -----------------------------------------------------------
@@ -150,7 +154,9 @@ export const CONFIG = {
   // Order of the build bar.
   buildMenu: ['depot', 'sawmill', 'boltshop', 'crossbow'],
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
-  priority: { tower: 0, processor: 1, hq: 2 },
+  priority: { towerHigh: -1, tower: 0, processor: 1, hq: 2 },
+  // Tower targeting modes (VISION §6). First entry is the default.
+  targetModes: ['first', 'last', 'strong', 'near'],
 
   // --- Map 1 "Kohlental" (VISION §10) -----------------------------------------
   maps: {

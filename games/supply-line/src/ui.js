@@ -89,25 +89,56 @@ export function createUI(root, handlers) {
   let lastPreview = '';
 
   // --- Info panel ----------------------------------------------------------
+  // Rebuilt only when its structure changes; values are patched in place so that
+  // buttons survive the per-frame updates (taps would get lost otherwise).
   const info = el('div', { class: 'info hidden' });
   root.append(info);
-  let lastInfo = '';
+  let infoStruct = '';
+  let infoRefs = null;
+  const TARGET_LABELS = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', near: 'Nächster' };
   function setInfo(model) {
-    const key = JSON.stringify(model);
-    if (key === lastInfo) return;
-    lastInfo = key;
-    if (!model) { info.classList.add('hidden'); return; }
-    info.replaceChildren(
-      el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('b', {}, model.name),
-        el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
-      el('div', { class: `status ${model.statusClass}` }, model.status),
-      ...model.lines.map(([k, v]) => el('div', { class: 'line' }, el('span', {}, k), el('b', {}, v))),
-      model.refund !== null
-        ? el('button', { class: 'btn wide danger', onclick: () => handlers.onDemolish(model.id) }, `Abreißen (+${model.refund} Gold)`)
-        : el('span', {}),
-    );
-    info.classList.remove('hidden');
+    if (!model) {
+      if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; }
+      return;
+    }
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower]);
+    if (struct !== infoStruct) {
+      infoStruct = struct;
+      const status = el('div', { class: 'status' });
+      const values = model.lines.map(() => el('b', {}));
+      const parts = [
+        el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('b', {}, model.name),
+          el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
+        status,
+        ...model.lines.map(([k], i) => el('div', { class: 'line' }, el('span', {}, k), values[i])),
+      ];
+      if (model.tower) {
+        const id = model.id;
+        parts.push(el('div', { class: 'ctl-label' }, 'Ziel'),
+          el('div', { class: 'seg' }, ...CONFIG.targetModes.map((m) => el('button', {
+            class: `seg-btn${model.tower.target === m ? ' active' : ''}`,
+            onclick: () => handlers.onTarget(id, m),
+          }, TARGET_LABELS[m] ?? m))),
+          el('button', {
+            class: `btn wide prio${model.tower.prio ? ' active' : ''}`,
+            onclick: () => handlers.onPriority(id, !model.tower.prio),
+          }, model.tower.prio ? '★ Nachschub: Vorrang' : '☆ Nachschub: normal'));
+      }
+      if (model.refund !== null) {
+        parts.push(el('button', { class: 'btn wide danger', onclick: () => handlers.onDemolish(model.id) }, `Abreißen (+${model.refund} Gold)`));
+      }
+      info.replaceChildren(...parts);
+      infoRefs = { status, values };
+      info.classList.remove('hidden');
+    }
+    if (infoRefs.status.textContent !== model.status) infoRefs.status.textContent = model.status;
+    infoRefs.status.className = `status ${model.statusClass}`;
+    model.lines.forEach(([, v], i) => { if (infoRefs.values[i].textContent !== v) infoRefs.values[i].textContent = v; });
   }
+
+  // --- Network overlay toggle ------------------------------------------------
+  const netBtn = el('button', { class: 'net-btn', onclick: () => handlers.onToggleNet() }, iconCanvas('depot', 34), el('span', {}, 'Netz'));
+  root.append(netBtn);
 
   // --- Toast ---------------------------------------------------------------
   const toast = el('div', { class: 'toast' });
@@ -229,6 +260,7 @@ export function createUI(root, handlers) {
       resources.replaceChildren(...items.map(([cls, label, value]) =>
         el('span', { class: `res ${cls}` }, el('i', {}), label ? `${label} ` : '', el('b', {}, String(value)))));
     },
+    setNetOverlay(on) { netBtn.classList.toggle('active', on); },
     setTool(tool, gold) {
       if (tool === lastTool && gold === lastGold) return;
       lastTool = tool;

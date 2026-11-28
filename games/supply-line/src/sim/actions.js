@@ -43,6 +43,19 @@ export function applyAction(state, action) {
       const bonus = startWave(state, true);
       return bonus === false ? { ok: false, reason: 'Keine weitere Welle' } : { ok: true, bonus };
     }
+    case 'setTarget': {
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (!b || !def(b.type).tower) return { ok: false, reason: 'Nur für Türme' };
+      if (!CONFIG.targetModes.includes(action.mode)) return { ok: false, reason: 'Unbekannter Zielmodus' };
+      b.target = action.mode;
+      return { ok: true };
+    }
+    case 'setPriority': {
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (!b || !def(b.type).tower) return { ok: false, reason: 'Nur für Türme' };
+      b.prio = !!action.high;
+      return { ok: true };
+    }
     default:
       return { ok: false, reason: `Unbekannte Aktion: ${action.type}` };
   }

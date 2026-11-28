@@ -3,6 +3,7 @@
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
 import { SAVE_VERSION, createState } from './state.js';
+import { CONFIG } from '../config.js';
 
 const STEPS = {
   // v1 (foundation build, only tap markers) -> v2 (real game). Nothing worth keeping:
@@ -11,6 +12,18 @@ const STEPS = {
     const fresh = createState(s.seed ?? 1);
     fresh.saveVersion = 1;
     return fresh;
+  },
+  // v2 (v0.1/v0.2) -> v3: flow counters, depot load, tower target mode + priority.
+  2: (s) => {
+    for (const b of s.buildings) {
+      b.used ??= {};
+      b.made ??= {};
+      const d = CONFIG.buildings[b.type];
+      if (d?.depot) { b.sent ??= 0; b.load ??= 0; b.blocked ??= 0; }
+      if (d?.tower) { b.target ??= CONFIG.targetModes[0]; b.prio ??= false; }
+    }
+    s.stats.earlyGold ??= 0;
+    return s;
   },
 };
 

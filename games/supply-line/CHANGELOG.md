@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0 – 2026-11-29 · Lesbare Logistik
+- **Netz-Ansicht:** Neuer Knopf „Netz“ unten links zeigt alle Depot-Radien und die Auslastung jedes Depots: grün = frei, gelb = gut ausgelastet, rot = Engpass.
+- **Infopanel ausgebaut:** Sägewerk, Werkstatt und Türme zeigen jetzt Verbrauch und Ausstoß pro Minute, Depots ihre Auslastung mit Tipp bei Engpass.
+- **Zielmodus pro Armbrust:** Erster, Letzter, Stärkster oder Nächster – im Infopanel umschaltbar.
+- **Nachschub-Priorität „hoch“:** Wichtige Türme (z. B. an der Hauptfront) werden zuerst beliefert, erkennbar am ★.
+- Warndreieck an Türmen mit weniger als 20 % Munition.
+- Spielstände aus v0.1/v0.2 bleiben erhalten.
+
 ## v0.2.0 – 2026-11-29 · Wellenrhythmus
 - **Welle früher rufen:** Der Knopf unten rechts zeigt den Bonus live (10 % des Wellenwerts + 1 Gold pro gesparter Sekunde). Aber Achtung: Deine Fabriken haben dann weniger Zeit, Bolzen zu horten.
 - **Wellenvorschau:** Über dem Knopf siehst du, welche Gegner in der nächsten Welle kommen und wie viele.
