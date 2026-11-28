@@ -150,8 +150,13 @@
         <span class="who" style="color:${color};border:1px solid ${color}55">${i.tag}</span><span>${text}</span></li>`;
     }).join('');
   }
-  loadActivity();
-  setInterval(loadActivity, 120000);
+  // Only query GitHub on the live site – local tests (smoke) must not depend on the network.
+  if (location.hostname.endsWith('github.io')) {
+    loadActivity();
+    setInterval(loadActivity, 120000);
+  } else {
+    document.getElementById('act-sum').textContent = 'Aktivitäts-Feed nur auf der Live-Seite verfügbar.';
+  }
 </script>
 </body>
 </html>
