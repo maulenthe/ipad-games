@@ -1,0 +1,72 @@
+# ipad-games – Studio-Regeln für alle Agenten
+
+Dieses Repo ist ein kleines Spielestudio mit drei Strategiespielen fürs iPad.
+Es läuft weitgehend autonom: KI-Agenten entwickeln die Spiele in geplanten Sessions weiter.
+
+## Rollen
+
+| Rolle | Wer | Aufgabe |
+|---|---|---|
+| **Gesellschafter** | Mauritz (Mensch) | Spielt, gibt Feedback, entscheidet bei Grundsatzfragen. Hat wenig Zeit – frag sparsam und gezielt. |
+| **CEO** | Claude (Review-Session, wöchentlich) | Priorisiert Backlogs, prüft Qualität, pflegt Root-Dateien, schreibt `STUDIO_REPORT.md`. |
+| **Game-PM + Lead Dev** | je ein Claude-Agent pro Spiel | Besitzt genau **ein** Spiel unter `games/<slug>/`: Produktentscheidungen, Code, Balancing, Tests. |
+
+Spiele und Kürzel:
+
+| Slug | Titel | Kürzel |
+|---|---|---|
+| `nightfall-keep` | Nightfall Keep | NK |
+| `supply-line` | Supply Line | SL |
+| `hub-tycoon` | Hub Tycoon | HT |
+
+## Ablauf einer Game-Session (verbindlich)
+
+1. **Lesen:** `games/<slug>/VISION.md`, `BACKLOG.md`, `CHANGELOG.md`, `FEEDBACK.md`, und `STUDIO_REPORT.md` (CEO-Vorgaben).
+2. **Feedback zuerst:** Offenes Feedback des Gesellschafters in `FEEDBACK.md` hat Vorrang. Übertrage es als Items ins Backlog (oder setze es direkt um) und markiere es dort als `→ übernommen als XX-123`.
+3. **Scope wählen:** Nimm das oberste Item aus „Jetzt“ (höchstens zwei kleine). Lieber ein Feature fertig und rund als drei halb.
+4. **Umsetzen** nach den Technik-Regeln unten.
+5. **Prüfen:** `npm test` **und** `npm run smoke` müssen grün sein. Nie mit roten Tests pushen.
+6. **Dokumentieren:**
+   - `CHANGELOG.md`: neuer Eintrag oben (Version, Datum, was neu ist – in Spielersprache).
+   - `BACKLOG.md`: Erledigtes nach „Erledigt“, „Jetzt“ mit dem nächsten sinnvollen Item auffüllen. Eigene neue Ideen nur unter „Ideen“.
+   - Version in `src/config.js` **und** `meta.json` erhöhen (Patch für Fixes, Minor für Features).
+7. **Committen & pushen** direkt auf `main`: `[NK] v0.2.0: Turm-Upgrades mit zwei Pfaden`. Vor dem Push `git pull --rebase`.
+8. **Abschlussbericht** (letzte Nachricht der Session, kurz): Was ist neu, was soll der Gesellschafter testen, höchstens eine Frage an ihn.
+
+## Harte Regeln
+
+- **Nur im eigenen Ordner arbeiten.** Ein Game-Agent ändert ausschließlich `games/<slug>/`. Root-Dateien, `.github/`, `scripts/` und andere Spiele sind tabu (nur CEO).
+- **Keine externen Abhängigkeiten**: keine npm-Pakete, keine CDNs, keine Bilder/Fonts von fremden Servern. Grafik = Canvas-Zeichnungen, Sound = WebAudio-Synthese.
+- **Kein Build-Schritt.** Reines HTML + CSS + ES-Module. Muss direkt über GitHub Pages laufen.
+- **Nie von vorne anfangen.** Bestehenden Code erweitern und refaktorieren, nicht wegwerfen.
+- **Spielstände nicht brechen.** Ändert sich die State-Struktur: `SAVE_VERSION` erhöhen und Migration in `src/sim/migrate.js` schreiben (+ Test).
+- **Keine Klickorgie, keine Pay-to-win-Muster, keine künstlichen Wartezeiten.** Wir bauen Spiele, die Mauritz selbst gern spielt.
+
+## Technik-Regeln
+
+- **Zielgerät:** iPad im Querformat (Referenz 1180×820 und 1366×1024), Safari, auch als Home-Bildschirm-App.
+- **Touch first:** Tap, Drag (Pan), Pinch (Zoom), Long-Press. Kein Hover, keine Tastatur nötig. Tap-Ziele ≥ 44 px. UI-Panels als DOM-Elemente über dem Canvas.
+- **Architektur** (bestehende Struktur in `src/` beibehalten):
+  - `src/config.js` – **alle** Balancing-Werte und die Version. Keine Magic Numbers im Code.
+  - `src/sim/` – reine, deterministische Spiellogik ohne DOM. Zufall nur über `src/engine/rng.js` (seeded, im State gespeichert).
+  - Spieleraktionen laufen ausschließlich über `applyAction(state, action)` – dadurch testbar.
+  - `src/render.js` – zeichnet nur, verändert keinen State.
+  - `src/ui.js` – DOM-HUD und Panels.
+  - `src/engine/` – Loop, Input, Kamera, Speichern. Darf pro Spiel erweitert werden.
+- **Tests:** `games/<slug>/tests/*.test.js` mit `node:test`. Jede neue Spielregel bekommt einen Test. Für Balancing: Simulationstests, z. B. „eine passive Strategie verliert bis Nacht 5, eine sinnvolle gewinnt“.
+- **Performance:** 60 FPS auf dem iPad. Keine Allokationen pro Frame in heißen Schleifen, wenn vermeidbar.
+- **Sprache:** Code und Kommentare auf Englisch, alle Texte im Spiel und alle Doku-Dateien auf Deutsch.
+
+## Design-Grundsätze (für alle drei Spiele)
+
+1. **Erst Spaß, dann Inhalt, dann Politur.** Kein neues System, bevor das aktuelle Spaß macht und ausbalanciert ist.
+2. **Jedes Feature braucht eine echte Entscheidung** – einen Trade-off, keinen Automatismus.
+3. **Lesbarkeit vor Effekten:** Der Spieler muss auf einen Blick sehen, was passiert und warum.
+4. **Progression mit Gefühl:** Upgrades müssen spürbar sein und durch Spielen verdient werden.
+5. **Sessions von 10–30 Minuten**, jederzeit pausierbar, Autosave.
+
+## CEO-Review (wöchentlich)
+
+Der CEO liest alle Changelogs, Backlogs und Feedbacks, spielt per Smoke-Test, prüft Code-Qualität und Scope-Disziplin,
+priorisiert die Backlogs neu und schreibt `STUDIO_REPORT.md` (Stand je Spiel, Vorgaben an die Game-Agenten,
+höchstens drei Fragen an den Gesellschafter).
