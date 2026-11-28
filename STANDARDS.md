@@ -1,0 +1,80 @@
+# Studio-Qualitätsstandard
+
+Verbindlich für alle Spiele. Ziel: **durchdacht, stabil, umfangreich und liebevoll gestaltet.**
+Der CEO prüft jedes Review gegen diese Datei. Die gestalterischen Details je Spiel stehen in `games/<slug>/ART.md`.
+
+## 1. Definition of Done (für jedes Backlog-Item)
+
+Ein Item ist erst fertig, wenn **alles** erfüllt ist:
+
+- [ ] Alle Akzeptanzkriterien erfüllt, Verhalten passt zur VISION.md.
+- [ ] Neue Regeln haben Tests in `tests/`; `npm test` und `npm run smoke` grün.
+- [ ] Screenshots beider iPad-Formate angesehen: nichts abgeschnitten, nichts überlappt, alles lesbar.
+- [ ] Gestaltung entspricht `ART.md` (Farben nur aus `src/theme.js`, Typografie, Animationen).
+- [ ] Jede Spieleraktion hat sichtbares Feedback (≤ 100 ms), jeder Fehler eine verständliche deutsche Meldung.
+- [ ] Neue Inhalte sind im Tutorial/in den Tipps berücksichtigt, wenn Spieler sie verstehen müssen.
+- [ ] Spielstand-Kompatibilität: Migration + Test, wenn sich der State ändert.
+- [ ] CHANGELOG (Spielersprache), BACKLOG, Version gepflegt.
+
+## 2. Stabilität
+
+- **Keine unbehandelten Fehler.** Globale Fehlerbehandlung in `main.js` (`window.onerror`, `unhandledrejection`): Spiel pausieren,
+  freundliche Meldung „Etwas ist schiefgelaufen – dein Spielstand ist gesichert“ mit Knopf „Weiterspielen“ / „Letzten Stand laden“.
+- **Spielstand robust:** Autosave alle 15 s + bei `visibilitychange`; zusätzlich ein **Backup-Slot** (vorheriger Autosave).
+  Lädt der Hauptstand nicht, wird das Backup genommen. Speichern nie während eines halben Simulationsschritts.
+- **Invarianten-Tests:** Für jedes Spiel ein **Fuzz-Test**: 2.000 zufällige Aktionen (seeded) auf zufällige Ziele → kein Absturz,
+  keine negativen Ressourcen, keine NaN-Werte, State bleibt serialisierbar.
+- **Langlauf-Test:** Eine komplette Partie headless simulieren (Bot), Laufzeit < 10 s im Test, keine Fehler.
+- **Determinismus:** gleicher Seed + gleiche Aktionen = gleicher Endzustand (Test).
+
+## 3. Performance-Budget (iPad)
+
+- 60 FPS bei voller Endgame-Belastung. Budget: Simulation ≤ 4 ms, Rendering ≤ 8 ms pro Frame.
+- Feste Obergrenzen für Entitäten (Gegner, Projektile, Partikel, Güterpunkte) in `config.js`; **Object-Pooling** für Projektile/Partikel.
+- Statische Ebenen (Boden, Gitter, Karte) in einen Offscreen-Canvas vorrendern und nur bei Änderung neu zeichnen.
+- Kein DOM-Update pro Frame (HUD nur bei Wertänderung), keine Allokationen in heißen Schleifen.
+- Optionaler Debug-Overlay (über Menü → „Entwickler“): FPS, Frame-Zeit, Entitäten-Anzahl.
+
+## 4. Bedienung und Lesbarkeit
+
+- Tap-Ziele ≥ 44 px, Abstand zwischen Zielen ≥ 8 px. Kein Hover, keine Tastatur, keine Doppeltipps nötig.
+- Schriftgrößen: Fließtext in Panels ≥ 15 px, HUD-Zahlen ≥ 17 px, kleinste Beschriftung 13 px.
+- Kontrast Text/Hintergrund ≥ 4.5 : 1. Information nie **nur** über Farbe (zusätzlich Form/Icon/Text).
+- Zahlen im deutschen Format (1.250, 3,5 s). Große Zahlen kompakt (12,4 Tsd.).
+- Destruktive Aktionen (Abriss, Neues Spiel, Kredit) mit Bestätigung **oder** Rückgängig (5 s).
+- Spiel pausiert automatisch, wenn die App in den Hintergrund geht. Safe Areas beachten.
+- Jedes Panel schließt per ✕ **und** Tap daneben. Panels überdecken nie die gerade relevante Spielfläche (rechts/unten andocken).
+
+## 5. Gestaltung (für alle)
+
+- **Ein Thema pro Spiel** in `src/theme.js`: Farbpalette (max. 8 Farben + Neutraltöne), Schrift-Stack, Linienstärken, Radien, Schatten.
+  Keine Farb-Literale außerhalb von `theme.js`.
+- **Effekte: dezent.** Weiche Übergänge (ease-out, 150–300 ms), kurzes Aufleuchten bei Treffern, kleine Partikel beim Bauen/Zerstören,
+  sanftes Ein-/Ausblenden von Panels. **Kein Screen-Shake, keine fliegenden Schadenszahlen-Fluten**, keine blinkenden Elemente außer Warnungen.
+- Einheitliche Icon-Sprache je Spiel (gleiche Strichstärke, gleiche Größe, per Canvas/SVG-Pfad gezeichnet).
+- Leerlauf soll lebendig wirken: kleine, ruhige Animationen (Dampf, Lichtflackern, ziehende Wolken), nie ablenkend.
+- **Liebe zum Detail:** Gebäude haben Bau-Animation, Upgrades sind sichtbar am Modell, Zustände (wartet, arbeitet, beschädigt) sind am Objekt ablesbar.
+
+## 6. Audio
+
+- Gemeinsames Modul `src/audio.js` (WebAudio-Synthese, keine Dateien): Soundeffekte + generative Ambient-Musik je Spiel (siehe ART.md).
+- **Standardmäßig aus.** Schalter im Menü (Effekte / Musik getrennt) + Lautstärke; Einstellung dauerhaft gespeichert (Meta-Speicher).
+- Dezent: kurze, weiche Klänge, keine Dauerwiederholung desselben Sounds (Drosselung bei vielen Treffern).
+- Audio-Kontext erst nach erster Nutzer-Geste starten (iOS-Vorgabe).
+
+## 7. Einstieg: geführte erste Partie
+
+- Beim allerersten Start: **geführtes Tutorial** (5–10 Schritte) in der ersten Partie – Hervorhebung des Ziels (Spotlight),
+  kurzer Text (≤ 2 Sätze), Weiter erst nach der verlangten Aktion. Überspringbar, im Menü neu startbar.
+- Danach **Kontext-Tipps** beim ersten Auftreten neuer Mechaniken/Gegner (einmalig, abschaltbar).
+- Tutorial-Fortschritt im Meta-Speicher. Tutorial-Schritte sind Daten in `config.js`, nicht hartkodierte Abläufe.
+
+## 8. Umfang (Content-Ziele bis v1.0)
+
+Siehe VISION.md je Spiel. Grundsatz: **Tiefe vor Breite** – jedes neue Element muss eine neue Entscheidung schaffen,
+nicht nur eine größere Zahl. Jede Partie soll sich durch Karte/Zufall/Strategie anders anfühlen.
+
+## 9. Politur-Pass (vor v0.9 und v1.0, eigenes Backlog-Item)
+
+Konsistenz aller Texte (Duzen, kurze Sätze), Icon-Vollständigkeit, alle Panels in beiden Formaten, Ladeverhalten ohne Flackern,
+Endscreen mit Statistik, App-Icon und Startbildschirm im Stil des Spiels, Performance-Messung im Endgame, Fuzz- und Langlauf-Tests grün.

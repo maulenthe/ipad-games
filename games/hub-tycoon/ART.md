@@ -1,0 +1,48 @@
+# Hub Tycoon – Gestaltung (Art Direction)
+
+**Leitbild: „Streckennetz auf Kartenpapier“** (Richtung Mini Metro): heller, ruhiger Hintergrund, kräftige Routenfarben,
+viel Weißraum, perfekte Lesbarkeit. Elegant, aufgeräumt, fast wie ein Designplakat.
+
+## Palette (`src/theme.js`)
+
+| Rolle | Farbe | Hex |
+|---|---|---|
+| Meer / Hintergrund | warmes Kartenpapier | `#f4efe6` |
+| Land | etwas dunkler | `#e6dfd2` (Küstenlinie `#d3cabb`, 1.5 px) |
+| Text / Flughäfen | Anthrazit | `#2b2d31` |
+| Flughafen-Füllung | Weiß | `#ffffff` |
+| Routenfarben (Reihenfolge) | Rot `#e2483d`, Blau `#2f6fdb`, Gelb `#f2b632`, Grün `#3aa05a`, Violett `#8a4fd0`, Türkis `#1aa6a6`, Orange `#f07a2b`, Pink `#e05a9c` | |
+| Warnung (Überfüllung) | Ring wächst, Farbe `#e2483d` | |
+| Panels | Weiß `#ffffff`, Schatten weich, Text `#2b2d31` | |
+
+Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Release.
+
+## Formen und Details
+
+- Flughäfen: weiße Kreise mit Anthrazit-Rand (Größe nach Stadtgröße S/M/L), Name in kleinem, sauberem Label daneben.
+  Hubs bekommen einen doppelten Ring.
+- Routen: weiche Bögen (quadratische Kurven), Linienstärke 6 px, abgerundete Enden; mehrere Routen zwischen Gebieten nebeneinander versetzt.
+- Flugzeuge: kleine Dreiecke in Routenfarbe, drehen sich in Flugrichtung, gleiten weich (ease-in-out bei Start/Landung).
+- Passagiere: kleine Symbole am Flughafen (Kreis, Dreieck, Quadrat, Raute, Stern … je Zielstadt), in Warteschlange angeordnet.
+- Überfüllung: ein Timer-Ring um den Flughafen füllt sich sichtbar, bevor Reputation verloren geht (faire Warnung).
+
+## Bewegung (dezent)
+
+- Route ziehen: Linie folgt dem Finger, rastet beim Ziel weich ein (kurzes „Einschnappen“).
+- Neue Stadt: Kreis wächst mit einem sanften Puls auf, Name blendet ein.
+- Ein-/Aussteigen: Symbole gleiten ins Flugzeug, kleines Häkchen bei Ankunft.
+- Wochenwechsel: dezentes Band oben („Woche 14“), Monatsbilanz als ruhiges Panel.
+
+## Audio-Charakter (standardmäßig aus)
+
+Effekte: weiche Glockentöne beim Ziehen einer Route (Tonhöhe je Routenfarbe), leises „Ding“ bei Ankunft, sanftes Rauschen beim Start.
+Musik: minimalistische, generative Klavier-/Glockenspiel-Töne, die mit dem Netz dichter werden (wie Mini Metro).
+
+## Tutorial (geführte erste Partie)
+
+1. Willkommen: Passagiere wollen zu Städten mit ihrem Symbol.
+2. Erste Route Berlin–London ziehen.
+3. Flugzeug kaufen und der Route zuweisen.
+4. Zusehen, wie Passagiere einsteigen; Einnahmen erklären.
+5. Überfüllungs-Ring erklären.
+6. Ticketpreis/Bilanz-Panel zeigen (sobald verfügbar). Danach frei spielen.

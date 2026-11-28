@@ -1,0 +1,57 @@
+# Supply Line – Gestaltung (Art Direction)
+
+**Leitbild: „Industrie-Blaupause bei Nacht“.** Eine dunkle, ruhige Fläche, auf der warmes Messing und Kupfer leuchten.
+Klar wie Mini Metro, warm wie eine Werkstatt. Dezent animiert: Dampf steigt, Zahnräder drehen sich langsam, Güter gleiten.
+
+## Palette (`src/theme.js`)
+
+| Rolle | Farbe | Hex |
+|---|---|---|
+| Boden | dunkles Olivgrau | `#1b211d` |
+| Gitter/Blaupause-Linien | gedämpftes Graugrün, 6 % Deckkraft | `#e8efe9` @ 0.06 |
+| Pfad | warmes Lehmbraun | `#5a4632` (Rand `#6e573f`) |
+| Akzent 1 – Messing | Türme, Auswahl, Gold | `#d4a24c` |
+| Akzent 2 – Kupfer | Fabriken, Leitungen | `#c8743c` |
+| Dampfweiß | Texte, Dampf | `#f1ede4` |
+| Netz/OK | Patinagrün | `#7fbf9a` |
+| Gefahr | Signalrot | `#e5604f` |
+| Panels | `#161b18` @ 0.94, Rand `#2c342f` | |
+
+Güterfarben: Holz `#8b5e3c`, Bolzen `#d9b98a`, Erz `#8d8f96`, Kohle `#3a3a3f`, Eisen `#b8bcc4`, Granaten `#5b6068`,
+Öl `#1e1e22` (heller Rand), Brandöl `#f08a3c`, Kupfer `#c8743c`, Spulen `#e0a06a`.
+
+## Formen und Details
+
+- Gebäude: einfache geometrische Grundformen mit **einem** charakteristischen Detail (Sägewerk = Sägeblatt, Werkstatt = Amboss,
+  Schmelze = Schornstein mit Glut, Depot = Ring mit Speichen). Linienstärke einheitlich 2 px (Weltmaß), Radien 6 px.
+- Türme: rund, Lauf zeigt zum Ziel und dreht sich weich (max. Drehgeschwindigkeit in config). Upgrade-Stufen sichtbar (Ringe/Läufe).
+- Rohstofffelder: ruhige Muster (Wald = Dreiecke, Erz = Punkte, Kohle = dunkle Punkte, Öl = Tropfen, Kupfer = Rauten).
+- Gegner: Steampunk-Automaten als einfache Silhouetten (Läufer = Kreis mit Beinchen-Andeutung, Panzerkäfer = Halbkreis mit Panzerlinien,
+  Flieger = Propeller-Raute). Lebensbalken nur, wenn beschädigt.
+
+## Bewegung (dezent)
+
+- Bauen: Gebäude „wächst“ in 250 ms aus dem Boden (Skalierung 0.85 → 1, ease-out), kleine Dampfwolke.
+- Produktion: langsam drehendes Zahnrad/Sägeblatt, Dampfwölkchen alle paar Sekunden.
+- Güterpunkte: gleitende Bewegung mit leichter Verzögerung, kurzer Schweif.
+- Treffer: Gegner blitzt 80 ms hell auf. Tod: kurze Zerfall-Partikel (6–8 Stück, 300 ms). Kein Screen-Shake.
+- Wellenstart: dezentes Banner („Welle 12 – Panzerkäfer“), 1,5 s.
+
+## Typografie
+
+System-Schrift (`-apple-system`), Zahlen tabellarisch (`font-variant-numeric: tabular-nums`). Überschriften 600, Fließtext 400.
+
+## Audio-Charakter (standardmäßig aus)
+
+Effekte: Zischen beim Bauen, metallisches Klacken bei Armbrust, dumpfes Plopp beim Mörser, Knistern bei Tesla.
+Musik: ruhiger Industrie-Ambient (tiefe Drones, leiser Rhythmus wie ferne Maschinen, langsam wechselnde Akkorde).
+
+## Tutorial (geführte erste Partie)
+
+1. Willkommen: Ziel erklären (Gegner dürfen das Ende des Pfads nicht erreichen).
+2. Sägewerk auf Wald bauen (Spotlight auf Waldfeld).
+3. Bolzenwerkstatt bauen – Güterfluss zeigen.
+4. Armbrust am Pfad bauen – Munitionsbalken erklären.
+5. Welle starten.
+6. Depot bauen, um das Netz zu vergrößern.
+7. „Welle früher rufen“ erklären. Danach frei spielen.

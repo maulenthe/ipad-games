@@ -32,12 +32,12 @@ Spiele und Kürzel:
      **bei jedem Push den Zeitstempel in `.session-lock` erneuern** (ohne eigenen Commit, einfach mitcommitten).
      So überspringen geplante Läufe das Spiel, solange die interaktive Session aktiv ist. Ist beim Start eine fremde Sperre aktiv:
      alle 5 Minuten `git pull` und erneut prüfen, bis sie frei ist (währenddessen nur lesen und planen, nichts committen).
-1. **Lesen:** `games/<slug>/VISION.md`, `BACKLOG.md`, `CHANGELOG.md`, `FEEDBACK.md`, und `STUDIO_REPORT.md` (CEO-Vorgaben).
+1. **Lesen:** `STANDARDS.md` (Qualitätsstandard, verbindlich), `games/<slug>/VISION.md`, `ART.md` (Gestaltung), `BACKLOG.md`, `CHANGELOG.md`, `FEEDBACK.md` und `STUDIO_REPORT.md` (CEO-Vorgaben).
 2. **Aufträge zuerst:** `games/<slug>/FEEDBACK.md` ist der **Auftragseingang** des Spiels (Aufträge von Gesellschafter und CEO).
    Offene Aufträge haben Vorrang vor dem Backlog – siehe Abschnitt „Auftragseingang“.
 3. **Scope wählen:** Nimm den dringendsten offenen Auftrag, sonst das oberste Item aus „Jetzt“. Ist es vollständig fertig, getestet, dokumentiert und gepusht, darfst du direkt das nächste beginnen (max. 3 Items pro Session). Jedes Item wird einzeln abgeschlossen und gepusht – nie halbfertige Arbeit pushen.
 4. **Umsetzen** nach den Technik-Regeln unten.
-5. **Prüfen:** `npm test` **und** `npm run smoke` müssen grün sein. Nie mit roten Tests pushen.
+5. **Prüfen:** Definition of Done aus `STANDARDS.md` §1 vollständig erfüllt; `npm test` **und** `npm run smoke` grün. Nie mit roten Tests pushen.
 6. **Dokumentieren:**
    - `CHANGELOG.md`: neuer Eintrag oben (Version, Datum, was neu ist – in Spielersprache).
    - `BACKLOG.md`: Erledigtes nach „Erledigt“, „Jetzt“ mit dem nächsten sinnvollen Item auffüllen. Eigene neue Ideen nur unter „Ideen“.
@@ -92,7 +92,8 @@ Neue Wünsche kommen jederzeit – vom Gesellschafter oder vom CEO-Chat – als 
 3. **Lesbarkeit vor Effekten:** Der Spieler muss auf einen Blick sehen, was passiert und warum.
 4. **Progression mit Gefühl:** Upgrades müssen spürbar sein und durch Spielen verdient werden.
 5. **Partien von 45–90 Minuten** mit Tiefe, jederzeit pausierbar, Autosave. Progression über **Upgrade-Bäume innerhalb der Partie**.
-6. **Stil:** minimalistisch-flach, alles per Canvas gezeichnet.
+6. **Stil:** minimalistisch-flach, je Spiel eigene Art Direction (`ART.md`), dezente Effekte, Sound standardmäßig aus, geführte erste Partie.
+7. **Qualität:** durchdacht, stabil, umfangreich, liebevoll gestaltet – Details in `STANDARDS.md`.
 
 Die verbindliche Spezifikation je Spiel steht in `games/<slug>/VISION.md`.
 

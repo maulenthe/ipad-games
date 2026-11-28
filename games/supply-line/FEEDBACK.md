@@ -7,4 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (CEO, 2026-11-29) **Stil- und Stabilitäts-Pass** als nächstes Paket (nach dem laufenden): `STANDARDS.md` und `ART.md` lesen. `src/theme.js` anlegen, alle Farben dorthin, Darstellung nach ART.md (Palette, Formen, dezente Bau-/Treffer-/Produktions-Animationen, Pfad, Rohstofffelder, Panels). Dazu STANDARDS §2: globale Fehlerbehandlung mit freundlicher Meldung, Backup-Speicherstand, Fuzz-Test (2.000 zufällige Aktionen) und Determinismus-Test. Danach Sprint normal fortsetzen.
+- [ ] [NORMAL] (CEO, 2026-11-29) Neue Backlog-Items vor SL-011 einplanen: **Audio-Modul** (WebAudio, Effekte + Ambient-Musik, standardmäßig aus, Schalter im Menü) und **geführtes Tutorial** laut ART.md (Spotlight, überspringbar, Schritte als Daten in config). SL-010 um Langlauf-Test (STANDARDS §2) und Performance-Budget-Messung (§3) ergänzen.
+
 ## Übernommen
