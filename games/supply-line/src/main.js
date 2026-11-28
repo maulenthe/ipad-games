@@ -4,7 +4,7 @@ import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf } from './sim/buildings.js';
 import { getNetwork, def } from './sim/network.js';
-import { waveCount } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
@@ -82,7 +82,10 @@ const ui = createUI(document.getElementById('ui'), {
     const r = dispatch({ type: 'demolish', id });
     if (r.ok) { ui.showToast(`Abgerissen: +${r.refund} Gold`); selectedId = null; }
   },
-  onStartWave() { dispatch({ type: 'startWave' }); },
+  onStartWave() {
+    const r = dispatch({ type: 'startWave' });
+    if (r.ok && r.bonus) ui.showToast(`Früh gerufen: +${r.bonus} Gold`);
+  },
 });
 ui.setSpeed(speed);
 
@@ -177,11 +180,18 @@ function hintText() {
     const dry = state.buildings.filter((b) => b.status === 'noAmmo').length;
     if (dry) return `⚠ ${dry === 1 ? 'Eine Armbrust hat' : `${dry} Armbrüste haben`} keine Bolzen – mehr Sägewerke und Werkstätten bauen`;
   }
+  if (state.phase === 'build') {
+    const next = state.wave + 1;
+    const seen = new Set();
+    for (let n = 1; n < next; n++) for (const p of wavePreview(n)) seen.add(p.type);
+    const fresh = wavePreview(next).find((p) => !seen.has(p.type));
+    if (fresh && state.wave > 0) return `Neu in Welle ${next}: ${CONFIG.enemies[fresh.type].name} – ${CONFIG.enemies[fresh.type].hint}`;
+  }
   if (state.wave > 2) return null;
   if (!has('sawmill')) return 'Tipp: Baue ein Sägewerk auf Wald (dunkelgrüne Felder rechts neben dem HQ)';
   if (!has('boltshop')) return 'Tipp: Die Bolzenwerkstatt macht aus 1 Holz 3 Bolzen';
   if (!has('crossbow')) return 'Tipp: Stelle Armbrüste an den Pfad – Bolzen kommen automatisch über das Netz';
-  if (state.wave === 0 && !tool) return 'Bereit? Welle starten – oder weiter ausbauen';
+  if (state.phase === 'build' && state.wave < 2 && !tool) return 'Früher rufen bringt Bonusgold – aber deine Fabriken haben dann weniger Zeit, Bolzen zu horten';
   return null;
 }
 
@@ -196,16 +206,20 @@ function updateUI() {
   ui.setHint(hintText());
 
   if (state.phase === 'build') {
-    ui.setWave(`Welle ${state.wave + 1} starten`, `startet in ${formatTime(state.countdown)}`, true, state.countdown < 10);
+    const bonus = earlyBonus(state);
+    ui.setWave(`Welle ${state.wave + 1} rufen`, `+${bonus} Gold · sonst in ${formatTime(state.countdown)}`, true, state.countdown < 10);
+    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1));
   } else if (state.phase === 'wave') {
     const left = state.enemies.filter((e) => e.hp > 0).length + state.spawnQueue.length;
     ui.setWave(`Welle ${state.wave} läuft`, `${left} Gegner übrig`, false, false);
+    ui.setPreview(null, null);
   } else {
     ui.setWave(state.phase === 'won' ? 'Sieg' : 'Niederlage', '', false, false);
+    ui.setPreview(null, null);
   }
 
   if (state.phase !== prevPhase) {
-    if (state.phase === 'wave') ui.showToast(`Welle ${state.wave} kommt!`);
+    if (state.phase === 'wave' && !ui.toastVisible()) ui.showToast(`Welle ${state.wave} kommt!`);
     if (state.phase === 'build' && prevPhase === 'wave') ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
     prevPhase = state.phase;
   }
@@ -217,6 +231,7 @@ function updateUI() {
       ['Besiegte Gegner', String(state.stats.kills)],
       ['Durchgelassen', String(state.stats.leaked)],
       ['Gelieferte Güter', String(state.stats.delivered)],
+      ['Bonus fürs frühe Rufen', `${state.stats.earlyGold ?? 0} Gold`],
       ['Spielzeit', formatTime(state.time)],
     ]);
   }

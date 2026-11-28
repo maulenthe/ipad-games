@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.1.0',
+  version: '0.2.0',
 };
 
 export const CONFIG = {
@@ -33,30 +33,66 @@ export const CONFIG = {
     refundRate: 0.7, // demolish returns 70 % of the build cost
   },
 
-  // --- Waves (wave rhythm gets refined in SL-002) ----------------------------
+  // --- Waves (VISION §3) -------------------------------------------------------
   waves: {
     firstBuildSeconds: 75, // time before wave 1 starts on its own
     buildSeconds: 30, // break between waves (wave starts automatically afterwards)
     bonusBase: 15, // gold at the end of every wave ...
     bonusPerWave: 5, // ... plus this times the wave number
-    // Each wave: list of groups { type, count, interval, delay } and an HP multiplier.
+    // "Call early": share of the wave's kill value + gold per remaining countdown second.
+    earlyValueShare: 0.1,
+    earlyPerSecond: 1,
+    // Victory for now after this wave (rises to 40 as towers and enemies are added).
+    victoryWave: 15,
+    // 40-wave skeleton. Each wave: HP multiplier + groups [type, count, interval s, delay s].
     list: [
-      { hp: 1.0, groups: [{ type: 'runner', count: 8, interval: 1.6, delay: 0 }] },
-      { hp: 1.1, groups: [{ type: 'runner', count: 11, interval: 1.3, delay: 0 }] },
-      { hp: 1.25, groups: [{ type: 'runner', count: 14, interval: 1.1, delay: 0 }] },
-      { hp: 1.4, groups: [{ type: 'runner', count: 16, interval: 1.0, delay: 0 }] },
-      { hp: 1.6, groups: [{ type: 'runner', count: 12, interval: 0.8, delay: 0 }, { type: 'runner', count: 8, interval: 0.6, delay: 14 }] },
-      { hp: 1.8, groups: [{ type: 'runner', count: 22, interval: 0.85, delay: 0 }] },
-      { hp: 2.05, groups: [{ type: 'runner', count: 14, interval: 0.7, delay: 0 }, { type: 'runner', count: 12, interval: 0.55, delay: 13 }] },
-      { hp: 2.5, groups: [{ type: 'runner', count: 28, interval: 0.75, delay: 0 }] },
-      { hp: 2.95, groups: [{ type: 'runner', count: 18, interval: 0.6, delay: 0 }, { type: 'runner', count: 14, interval: 0.5, delay: 14 }] },
-      { hp: 3.5, groups: [{ type: 'runner', count: 36, interval: 0.6, delay: 0 }] },
+      { hp: 1.0, groups: [['runner', 8, 1.6, 0]] }, // 1
+      { hp: 1.1, groups: [['runner', 11, 1.3, 0]] }, // 2
+      { hp: 1.25, groups: [['runner', 14, 1.1, 0]] }, // 3
+      { hp: 1.4, groups: [['runner', 10, 1.0, 0], ['swarm', 8, 0.35, 12]] }, // 4
+      { hp: 1.6, groups: [['runner', 12, 0.8, 0], ['runner', 8, 0.6, 14]] }, // 5
+      { hp: 1.8, groups: [['runner', 22, 0.85, 0]] }, // 6
+      { hp: 2.05, groups: [['runner', 12, 0.8, 0], ['swarm', 14, 0.3, 10]] }, // 7
+      { hp: 2.5, groups: [['runner', 28, 0.75, 0]] }, // 8
+      { hp: 2.95, groups: [['runner', 18, 0.6, 0], ['swarm', 16, 0.3, 12]] }, // 9
+      { hp: 3.5, groups: [['runner', 36, 0.6, 0]] }, // 10
+      { hp: 3.8, groups: [['swarm', 24, 0.25, 0], ['runner', 16, 0.7, 8]] }, // 11
+      { hp: 4.2, groups: [['runner', 30, 0.55, 0], ['swarm', 12, 0.3, 18]] }, // 12
+      { hp: 4.6, groups: [['runner', 20, 0.5, 0], ['swarm', 20, 0.25, 12], ['runner', 10, 0.5, 24]] }, // 13
+      { hp: 5.1, groups: [['runner', 40, 0.5, 0]] }, // 14
+      { hp: 5.6, groups: [['swarm', 30, 0.22, 0], ['runner', 24, 0.5, 10]] }, // 15
+      { hp: 6.05, groups: [['runner', 31, 0.5, 0], ['swarm', 17, 0.25, 14]] }, // 16
+      { hp: 6.52, groups: [['swarm', 26, 0.22, 0], ['runner', 22, 0.45, 8], ['swarm', 14, 0.22, 22]] }, // 17
+      { hp: 7.01, groups: [['runner', 42, 0.45, 0]] }, // 18
+      { hp: 7.52, groups: [['runner', 34, 0.5, 0], ['swarm', 20, 0.25, 14]] }, // 19
+      { hp: 8.05, groups: [['swarm', 29, 0.22, 0], ['runner', 25, 0.45, 8], ['swarm', 17, 0.22, 22]] }, // 20
+      { hp: 8.6, groups: [['runner', 48, 0.45, 0]] }, // 21
+      { hp: 9.17, groups: [['runner', 37, 0.5, 0], ['swarm', 23, 0.25, 14]] }, // 22
+      { hp: 9.76, groups: [['swarm', 32, 0.22, 0], ['runner', 28, 0.45, 8], ['swarm', 20, 0.22, 22]] }, // 23
+      { hp: 10.37, groups: [['runner', 54, 0.45, 0]] }, // 24
+      { hp: 11.0, groups: [['runner', 40, 0.5, 0], ['swarm', 26, 0.25, 14]] }, // 25
+      { hp: 11.65, groups: [['swarm', 35, 0.22, 0], ['runner', 31, 0.45, 8], ['swarm', 23, 0.22, 22]] }, // 26
+      { hp: 12.32, groups: [['runner', 60, 0.45, 0]] }, // 27
+      { hp: 13.01, groups: [['runner', 43, 0.5, 0], ['swarm', 29, 0.25, 14]] }, // 28
+      { hp: 13.72, groups: [['swarm', 38, 0.22, 0], ['runner', 34, 0.45, 8], ['swarm', 26, 0.22, 22]] }, // 29
+      { hp: 14.45, groups: [['runner', 66, 0.45, 0]] }, // 30
+      { hp: 15.2, groups: [['runner', 46, 0.5, 0], ['swarm', 32, 0.25, 14]] }, // 31
+      { hp: 15.97, groups: [['swarm', 41, 0.22, 0], ['runner', 37, 0.45, 8], ['swarm', 29, 0.22, 22]] }, // 32
+      { hp: 16.76, groups: [['runner', 72, 0.45, 0]] }, // 33
+      { hp: 17.57, groups: [['runner', 49, 0.5, 0], ['swarm', 35, 0.25, 14]] }, // 34
+      { hp: 18.4, groups: [['swarm', 44, 0.22, 0], ['runner', 40, 0.45, 8], ['swarm', 32, 0.22, 22]] }, // 35
+      { hp: 19.25, groups: [['runner', 78, 0.45, 0]] }, // 36
+      { hp: 20.12, groups: [['runner', 52, 0.5, 0], ['swarm', 38, 0.25, 14]] }, // 37
+      { hp: 21.01, groups: [['swarm', 47, 0.22, 0], ['runner', 43, 0.45, 8], ['swarm', 35, 0.22, 22]] }, // 38
+      { hp: 21.92, groups: [['runner', 84, 0.45, 0]] }, // 39
+      { hp: 22.85, groups: [['runner', 55, 0.5, 0], ['swarm', 41, 0.25, 14]] }, // 40
     ],
   },
 
   // --- Enemies -------------------------------------------------------------
   enemies: {
-    runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, color: '#d9604c' },
+    runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, color: '#d9604c', hint: 'der Standardgegner' },
+    swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, color: '#e0a03c', hint: 'schnell und zahlreich, aber zerbrechlich. Frisst viele Bolzen!' },
   },
 
   // --- Goods ---------------------------------------------------------------

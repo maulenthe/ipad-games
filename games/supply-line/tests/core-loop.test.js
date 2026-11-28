@@ -10,6 +10,7 @@ import { send } from '../src/sim/logistics.js';
 import { spawnEnemy } from '../src/sim/combat.js';
 import { getMap, TERRAIN } from '../src/sim/map.js';
 import { deserialize } from '../src/sim/save-format.js';
+import { waveGroups } from '../src/sim/waves.js';
 import { run, playBot, PASSIVE, SOLID, DT } from './helpers.js';
 
 const build = (s, building, col, row) => applyAction(s, { type: 'build', building, col, row });
@@ -159,7 +160,7 @@ test('waves: kills give gold, wave end pays bonus, leaks cost lives', () => {
   for (let i = 0; i < 400 / DT && s.phase === 'wave'; i++) step(s, DT);
   assert.equal(s.phase, 'build');
   // No towers: every runner leaked, then the wave bonus was paid.
-  const count = CONFIG.waves.list[0].groups.reduce((n, g) => n + g.count, 0);
+  const count = waveGroups(1).reduce((n, g) => n + g.count, 0);
   assert.equal(s.lives, CONFIG.economy.startLives - count);
   assert.ok(s.gold >= goldBefore + CONFIG.waves.bonusBase + CONFIG.waves.bonusPerWave);
 });

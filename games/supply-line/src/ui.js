@@ -1,6 +1,6 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
-import { drawBuildingShape } from './render.js';
+import { drawBuildingShape, drawEnemyShape } from './render.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -20,6 +20,16 @@ function iconCanvas(type, size = 40) {
   const ctx = c.getContext('2d');
   ctx.scale(2, 2);
   drawBuildingShape(ctx, type, 0, 0, size);
+  return c;
+}
+
+function enemyIcon(type, size = 26) {
+  const c = el('canvas', { class: 'icon', width: size * 2, height: size * 2 });
+  c.style.width = `${size}px`;
+  c.style.height = `${size}px`;
+  const ctx = c.getContext('2d');
+  ctx.scale(2, 2);
+  drawEnemyShape(ctx, type, size / 2, size / 2, size * 0.36);
   return c;
 }
 
@@ -74,6 +84,9 @@ export function createUI(root, handlers) {
   const waveSub = el('span', {});
   const waveBtn = el('button', { class: 'wave-btn', onclick: () => handlers.onStartWave() }, waveTitle, waveSub);
   root.append(waveBtn);
+  const preview = el('div', { class: 'preview hidden' });
+  root.append(preview);
+  let lastPreview = '';
 
   // --- Info panel ----------------------------------------------------------
   const info = el('div', { class: 'info hidden' });
@@ -204,6 +217,7 @@ export function createUI(root, handlers) {
     setHint,
     setInfo,
     isModalOpen: () => !modal.classList.contains('hidden'),
+    toastVisible: () => toast.classList.contains('show'),
     setSpeed(speed) {
       for (const b of speedButtons) b.classList.toggle('active', Number(b.dataset.speed) === speed);
     },
@@ -228,6 +242,17 @@ export function createUI(root, handlers) {
         toolInfo.textContent = `${d.name}: ${d.hint} · grüne Felder antippen · nochmal auf das Symbol = fertig`;
         toolInfo.classList.remove('hidden');
       } else toolInfo.classList.add('hidden');
+    },
+    /** items: [{ type, count }] or null to hide. */
+    setPreview(label, items) {
+      const key = JSON.stringify([label, items]);
+      if (key === lastPreview) return;
+      lastPreview = key;
+      if (!items || !items.length) { preview.classList.add('hidden'); return; }
+      preview.replaceChildren(el('span', { class: 'preview-label' }, label),
+        ...items.map(({ type, count }) => el('span', { class: 'chip' }, enemyIcon(type),
+          el('span', {}, CONFIG.enemies[type].name), el('b', {}, `×${count}`))));
+      preview.classList.remove('hidden');
     },
     setWave(title, sub, enabled, urgent) {
       const key = `${title}|${sub}|${enabled}|${urgent}`;

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0 – 2026-11-29 · Wellenrhythmus
+- **Welle früher rufen:** Der Knopf unten rechts zeigt den Bonus live (10 % des Wellenwerts + 1 Gold pro gesparter Sekunde). Aber Achtung: Deine Fabriken haben dann weniger Zeit, Bolzen zu horten.
+- **Wellenvorschau:** Über dem Knopf siehst du, welche Gegner in der nächsten Welle kommen und wie viele.
+- **Neuer Gegner „Schwarm“:** klein, schnell, zahlreich – fällt mit einem Bolzen, frisst aber Munition. Erstmals in Welle 4, mit Vorwarnung.
+- **Längere Partie:** Sieg jetzt nach Welle 15 (ca. 25 Minuten). Im Hintergrund stehen schon alle 40 Wellen bereit, sie werden mit neuen Türmen freigeschaltet.
+- Endbildschirm zeigt zusätzlich das Gold fürs frühe Rufen.
+
 ## v0.1.0 – 2026-11-29 · Spielbarer Kern-Loop
 - **Echtes Spiel statt Platzhalter:** Karte „Kohlental“ mit langem S-Pfad, Hauptquartier, Wald, Erz, Kohle, Öl und Kupfer (die letzten vier noch ohne Nutzen).
 - **Nachschub-Kette:** Sägewerk (nur auf Wald) → Bolzenwerkstatt (1 Holz → 3 Bolzen) → Repetier-Armbrust. Ohne Bolzen schweigt der Turm (roter blinkender Ring).

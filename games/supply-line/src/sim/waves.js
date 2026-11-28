@@ -1,40 +1,75 @@
-// Wave flow: build phase (countdown) -> wave (spawns) -> bonus -> build phase ... -> victory.
+// Wave flow (VISION §3): build phase (countdown, production keeps running) -> wave (spawns)
+// -> bonus -> build phase ... -> victory. Calling a wave early pays bonus gold.
 import { CONFIG } from '../config.js';
 import { spawnEnemy } from './combat.js';
 
 const W = CONFIG.waves;
 
+/** Number of waves needed for victory. */
 export function waveCount() {
-  return W.list.length;
+  return Math.min(W.victoryWave, W.list.length);
+}
+
+/** Groups of a wave as objects. */
+export function waveGroups(num) {
+  const spec = W.list[num - 1];
+  if (!spec) return [];
+  return spec.groups.map(([type, count, interval, delay]) => ({ type, count, interval, delay }));
+}
+
+/** Enemy types and counts of a wave in order of first appearance: [{ type, count }]. */
+export function wavePreview(num) {
+  const out = [];
+  for (const g of waveGroups(num).sort((a, b) => a.delay - b.delay)) {
+    const e = out.find((x) => x.type === g.type);
+    if (e) e.count += g.count; else out.push({ type: g.type, count: g.count });
+  }
+  return out;
+}
+
+/** Total kill gold of a wave. */
+export function waveValue(num) {
+  return waveGroups(num).reduce((n, g) => n + g.count * CONFIG.enemies[g.type].gold, 0);
 }
 
 export function waveBonus(num) {
   return W.bonusBase + W.bonusPerWave * num;
 }
 
-export function startWave(state) {
+/** Gold for calling the next wave now (0 outside the build phase). */
+export function earlyBonus(state) {
+  if (state.phase !== 'build') return 0;
+  const value = waveValue(state.wave + 1);
+  return Math.floor(value * W.earlyValueShare) + Math.floor(Math.max(0, state.countdown) * W.earlyPerSecond);
+}
+
+/** Starts the next wave. early = called by the player (pays the early bonus). */
+export function startWave(state, early = false) {
   if (state.phase !== 'build') return false;
   const num = state.wave + 1;
   const spec = W.list[num - 1];
-  if (!spec) return false;
+  if (!spec || num > waveCount()) return false;
+  const bonus = early ? earlyBonus(state) : 0;
   const queue = [];
-  for (const g of spec.groups) {
+  for (const g of waveGroups(num)) {
     for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type });
   }
   queue.sort((a, b) => a.t - b.t);
+  state.gold += bonus;
+  state.stats.earlyGold = (state.stats.earlyGold ?? 0) + bonus;
   state.wave = num;
   state.phase = 'wave';
   state.waveTime = 0;
   state.spawnQueue = queue;
   state.waveHp = spec.hp;
   state.countdown = 0;
-  return true;
+  return bonus;
 }
 
 export function stepWaves(state, dt) {
   if (state.phase === 'build') {
     state.countdown -= dt;
-    if (state.countdown <= 0) startWave(state);
+    if (state.countdown <= 0) startWave(state, false);
     return;
   }
   if (state.phase !== 'wave') return;

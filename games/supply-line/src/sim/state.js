@@ -34,7 +34,7 @@ export function createState(seed = Date.now(), mapId = 'kohlental') {
     carriers: [],
     enemies: [],
     fx: [],
-    stats: { kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0 },
+    stats: { kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0, earlyGold: 0 },
   };
   state.buildings.push(makeBuilding(state, 'hq', map.hq.col, map.hq.row));
   return state;

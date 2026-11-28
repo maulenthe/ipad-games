@@ -165,6 +165,28 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0) {
   }
 }
 
+/** Enemy silhouette centred at (x, y) with radius r (also used for wave-preview icons). */
+export function drawEnemyShape(ctx, type, x, y, r, phase = 0) {
+  const d = CONFIG.enemies[type];
+  ctx.strokeStyle = COLORS.outline;
+  ctx.lineWidth = Math.max(1.5, r * 0.15);
+  if (type === 'swarm') {
+    // small spiky diamond with fluttering wings
+    const w = r * (1.1 + Math.sin(phase * 30) * 0.25);
+    ctx.fillStyle = 'rgba(240,240,232,0.45)';
+    ctx.beginPath(); ctx.ellipse(x, y - r * 0.2, w, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = d.color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.8, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.8, y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    return;
+  }
+  ctx.fillStyle = d.color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = COLORS.enemyCore;
+  ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, Math.PI * 2); ctx.fill();
+}
+
 // --- Renderer --------------------------------------------------------------
 
 export function createRenderer(canvas) {
@@ -397,16 +419,11 @@ export function createRenderer(canvas) {
   function drawEnemies(state, T, time) {
     for (const e of state.enemies) {
       if (e.hp <= 0) continue;
-      const d = CONFIG.enemies[e.type];
-      const r = d.radius * T;
+      const r = CONFIG.enemies[e.type].radius * T;
       const x = e.x * T;
       const y = e.y * T + Math.sin(time * 14 + e.id) * T * 0.03; // little walking bob
-      ctx.fillStyle = d.color;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = COLORS.enemyCore;
-      ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, Math.PI * 2); ctx.fill();
-      if (e.hp < e.maxHp) bar(x - r, y - r - 8, r * 2, 4, e.hp / e.maxHp, COLORS.hpFill);
+      drawEnemyShape(ctx, e.type, x, y, r, time + e.id);
+      if (e.hp < e.maxHp) bar(x - Math.max(r, 10), y - r - 8, Math.max(r, 10) * 2, 4, e.hp / e.maxHp, COLORS.hpFill);
     }
   }
 

@@ -143,6 +143,19 @@ textarea {
 .wave-btn.urgent { animation: pulse 1s infinite; }
 @keyframes pulse { 50% { background: rgba(212,162,76,.38); } }
 
+/* --- Wave preview --- */
+.preview {
+  position: absolute; right: calc(var(--safe-r) + 14px); bottom: calc(var(--safe-b) + 104px);
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+  min-width: 190px; padding: 8px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
+  pointer-events: none; font-size: 14px;
+}
+.preview.hidden { display: none; }
+.preview-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.chip { display: flex; align-items: center; gap: 8px; }
+.chip span { flex: 1; }
+.chip b { font-variant-numeric: tabular-nums; }
+
 /* --- Info panel --- */
 .info {
   position: absolute; right: calc(var(--safe-r) + 14px); top: calc(var(--safe-t) + 72px);

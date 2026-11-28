@@ -2,6 +2,7 @@
 import { CONFIG } from '../src/config.js';
 import { createState, step, isOver } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
+import { waveCount } from '../src/sim/waves.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 
@@ -15,7 +16,7 @@ export function run(state, seconds) {
  * Waves start on their own when the build countdown runs out.
  * Returns the final state after `untilWave` waves are over (or the game ended).
  */
-export function playBot(orders, { untilWave = CONFIG.waves.list.length, seed = 1, maxSeconds = 3600 } = {}) {
+export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds = 3600 } = {}) {
   const s = createState(seed);
   let next = 0;
   const maxTicks = Math.round(maxSeconds / DT);
@@ -64,4 +65,21 @@ export const SOLID = [
   ['crossbow', 5, 17],
   ['crossbow', 8, 19],
   ['crossbow', 6, 6],
+  ['crossbow', 5, 13],
+  ['crossbow', 9, 13],
+  ['depot', 10, 14],
+  ['crossbow', 10, 13],
+  ['depot', 13, 14],
+  ['sawmill', 14, 14],
+  ['boltshop', 12, 15],
+  ['crossbow', 12, 13],
+  ['crossbow', 13, 13],
+  ['sawmill', 14, 15],
+  ['boltshop', 13, 15],
+  ['crossbow', 9, 15],
+  ['crossbow', 5, 16],
+  ['crossbow', 7, 19],
+  ['crossbow', 9, 19],
+  ['crossbow', 6, 7],
+  ['crossbow', 7, 9],
 ];

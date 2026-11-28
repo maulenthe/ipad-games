@@ -40,7 +40,8 @@ export function applyAction(state, action) {
     }
     case 'startWave': {
       if (state.phase !== 'build') return { ok: false, reason: 'Die Welle läuft bereits' };
-      return startWave(state) ? { ok: true } : { ok: false, reason: 'Keine weitere Welle' };
+      const bonus = startWave(state, true);
+      return bonus === false ? { ok: false, reason: 'Keine weitere Welle' } : { ok: true, bonus };
     }
     default:
       return { ok: false, reason: `Unbekannte Aktion: ${action.type}` };
