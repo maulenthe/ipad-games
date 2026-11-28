@@ -33,8 +33,9 @@ Spiele und Kürzel:
      So überspringen geplante Läufe das Spiel, solange die interaktive Session aktiv ist. Ist beim Start eine fremde Sperre aktiv:
      alle 5 Minuten `git pull` und erneut prüfen, bis sie frei ist (währenddessen nur lesen und planen, nichts committen).
 1. **Lesen:** `games/<slug>/VISION.md`, `BACKLOG.md`, `CHANGELOG.md`, `FEEDBACK.md`, und `STUDIO_REPORT.md` (CEO-Vorgaben).
-2. **Feedback zuerst:** Offenes Feedback des Gesellschafters in `FEEDBACK.md` hat Vorrang. Übertrage es als Items ins Backlog (oder setze es direkt um) und markiere es dort als `→ übernommen als XX-123`.
-3. **Scope wählen:** Nimm das oberste Item aus „Jetzt“. Ist es vollständig fertig, getestet, dokumentiert und gepusht, darfst du direkt das nächste beginnen (max. 3 Items pro Session). Jedes Item wird einzeln abgeschlossen und gepusht – nie halbfertige Arbeit pushen.
+2. **Aufträge zuerst:** `games/<slug>/FEEDBACK.md` ist der **Auftragseingang** des Spiels (Aufträge von Gesellschafter und CEO).
+   Offene Aufträge haben Vorrang vor dem Backlog – siehe Abschnitt „Auftragseingang“.
+3. **Scope wählen:** Nimm den dringendsten offenen Auftrag, sonst das oberste Item aus „Jetzt“. Ist es vollständig fertig, getestet, dokumentiert und gepusht, darfst du direkt das nächste beginnen (max. 3 Items pro Session). Jedes Item wird einzeln abgeschlossen und gepusht – nie halbfertige Arbeit pushen.
 4. **Umsetzen** nach den Technik-Regeln unten.
 5. **Prüfen:** `npm test` **und** `npm run smoke` müssen grün sein. Nie mit roten Tests pushen.
 6. **Dokumentieren:**
@@ -43,6 +44,22 @@ Spiele und Kürzel:
    - Version in `src/config.js` **und** `meta.json` erhöhen (Patch für Fixes, Minor für Features).
 7. **Committen & pushen** direkt auf `main`: `[NK] v0.2.0: Turm-Upgrades mit zwei Pfaden`. Vor dem Push `git pull --rebase`.
 8. **Abschlussbericht** (letzte Nachricht der Session, kurz): Was ist neu, was soll der Gesellschafter testen, höchstens eine Frage an ihn.
+
+## Auftragseingang (flexible Anforderungen)
+
+Neue Wünsche kommen jederzeit – vom Gesellschafter oder vom CEO-Chat – als Einträge in `games/<slug>/FEEDBACK.md`
+(spielübergreifende Vorgaben in `STUDIO_REPORT.md`, Regeländerungen in dieser `CLAUDE.md`).
+
+- **Synchronisieren vor jedem Arbeitspaket und nach jedem Push:** `git pull --rebase`, dann `CLAUDE.md`, `STUDIO_REPORT.md`
+  und `FEEDBACK.md` **neu lesen**. Geänderte Regeln gelten ab sofort, auch in einer laufenden Session.
+- **Format eines Auftrags:** `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
+  - `SOFORT`: als Nächstes umsetzen (laufendes Paket sauber abschließen, nicht abbrechen). Widerspricht der Auftrag dem laufenden
+    Paket, das Paket verwerfen (`git stash`/zurücksetzen) und den Auftrag zuerst umsetzen.
+  - `NORMAL`: ins Backlog einsortieren (passende Priorität), dann normal weiterarbeiten.
+- **Erledigt markieren:** Auftrag nach „Übernommen“ verschieben, mit `→ erledigt in vX.Y.Z` oder `→ Backlog XX-123`.
+- **Unklare Aufträge:** nicht raten, wenn das Ergebnis schwer umkehrbar ist. Sonst sinnvollste Auslegung umsetzen und im Bericht
+  sagen, wie der Auftrag verstanden wurde.
+- Aufträge dürfen VISION.md ändern. Der Agent passt dann VISION.md und BACKLOG.md entsprechend an (die Vorgabe des Gesellschafters schlägt die alte Spezifikation).
 
 ## Harte Regeln
 

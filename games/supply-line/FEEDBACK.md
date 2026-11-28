@@ -1,8 +1,9 @@
-# Feedback vom Gesellschafter
+# Auftragseingang
 
-Hier einfach Stichpunkte reinschreiben (geht auch in der GitHub-App: Datei öffnen → Bearbeiten).
-Der Game-Agent liest das zu Beginn jeder Session, setzt es um oder überträgt es ins Backlog
-und markiert es mit `→ übernommen als XX-123`.
+Hier landen Wünsche und Anforderungen von Gesellschafter (Mauritz) und CEO – jederzeit, auch während eine Session läuft.
+Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → „Auftragseingang“).
+
+Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
