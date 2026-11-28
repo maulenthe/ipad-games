@@ -22,9 +22,14 @@ Spiele und Kürzel:
 ## Ablauf einer Game-Session (verbindlich)
 
 0. **Stopp-Prüfung:** Steht oben in `STUDIO_REPORT.md` ein aktiver **ENTWICKLUNGSSTOPP**, sofort ohne Änderungen beenden.
+0b. **Session-Sperre** (verhindert, dass zwei Sessions desselben Spiels gleichzeitig arbeiten):
+   - Existiert `games/<slug>/.session-lock` und ist der Zeitstempel darin **jünger als 3 Stunden** → sofort beenden mit „Andere Session aktiv“.
+   - Sonst: Datei mit aktuellem UTC-Zeitstempel schreiben, committen (`[XX] lock`) und **sofort pushen**. Scheitert der Push, weil jemand
+     anderes schneller war: `git pull --rebase`, Sperre erneut prüfen, ggf. beenden.
+   - Am Ende der Session (auch bei Abbruch) die Datei löschen und mitpushen.
 1. **Lesen:** `games/<slug>/VISION.md`, `BACKLOG.md`, `CHANGELOG.md`, `FEEDBACK.md`, und `STUDIO_REPORT.md` (CEO-Vorgaben).
 2. **Feedback zuerst:** Offenes Feedback des Gesellschafters in `FEEDBACK.md` hat Vorrang. Übertrage es als Items ins Backlog (oder setze es direkt um) und markiere es dort als `→ übernommen als XX-123`.
-3. **Scope wählen:** Nimm das oberste Item aus „Jetzt“ (höchstens zwei kleine). Lieber ein Feature fertig und rund als drei halb.
+3. **Scope wählen:** Nimm das oberste Item aus „Jetzt“. Ist es vollständig fertig, getestet, dokumentiert und gepusht, darfst du direkt das nächste beginnen (max. 3 Items pro Session). Jedes Item wird einzeln abgeschlossen und gepusht – nie halbfertige Arbeit pushen.
 4. **Umsetzen** nach den Technik-Regeln unten.
 5. **Prüfen:** `npm test` **und** `npm run smoke` müssen grün sein. Nie mit roten Tests pushen.
 6. **Dokumentieren:**
