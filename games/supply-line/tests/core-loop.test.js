@@ -52,7 +52,7 @@ test('placement: sawmill only on forest, nothing on the path, no double occupanc
   s.gold = 10000;
   assert.match(build(s, 'sawmill', 10, 10).reason, /Wald/);
   assert.equal(build(s, 'sawmill', 11, 7).ok, true);
-  assert.match(build(s, 'crossbow', 9, 4).reason, /pfad/);
+  assert.match(build(s, 'crossbow', 9, 4).reason, /Pfad/);
   assert.match(build(s, 'crossbow', 11, 7).reason, /belegt/);
   assert.match(build(s, 'crossbow', 12, 7).reason, /Rohstofffeld/);
 });

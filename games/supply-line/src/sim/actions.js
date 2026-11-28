@@ -33,7 +33,7 @@ export function applyAction(state, action) {
         ? state.buildings.find((x) => x.id === action.id)
         : buildingAt(state, action.col, action.row);
       if (!b) return { ok: false, reason: 'Hier steht nichts' };
-      if (def(b.type).fixed) return { ok: false, reason: 'Das Hauptquartier kann nicht abgerissen werden' };
+      if (def(b.type).fixed) return { ok: false, reason: 'Das HQ kannst du nicht abreißen' };
       const refund = refundFor(b);
       state.gold += refund;
       state.buildings.splice(state.buildings.indexOf(b), 1);

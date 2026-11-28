@@ -94,7 +94,7 @@ const ui = createUI(document.getElementById('ui'), {
   onTarget(id, mode) { dispatch({ type: 'setTarget', id, mode }); },
   onPriority(id, high) {
     const r = dispatch({ type: 'setPriority', id, high });
-    if (r.ok) ui.showToast(high ? 'Dieser Turm wird zuerst beliefert' : 'Normale Nachschub-Priorität');
+    if (r.ok) ui.showToast(high ? 'Dieser Turm bekommt jetzt zuerst Nachschub' : 'Vorrang aufgehoben');
   },
   onToggleNet() { netOverlay = !netOverlay; },
   getTechModel: techModel,
@@ -106,11 +106,11 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onUpgrade(id) {
     const r = dispatch({ type: 'upgradeDepot', id });
-    if (r.ok) ui.showToast(`Ausgebaut auf Stufe ${ROMAN[r.level]}`);
+    if (r.ok) ui.showToast(`Auf Stufe ${ROMAN[r.level]} ausgebaut`);
   },
   onStartWave() {
     const r = dispatch({ type: 'startWave' });
-    if (r.ok && r.bonus) ui.showToast(`Früh gerufen: +${fmt(r.bonus)} Gold`);
+    if (r.ok && r.bonus) ui.showToast(`Rufbonus: +${fmt(r.bonus)} Gold`);
   },
 });
 ui.setSpeed(speed);
@@ -156,7 +156,7 @@ function updateValidGrid() {
 }
 
 const STATUS_TEXT = {
-  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine Bolzen – Versorgung prüfen!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
+  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine Bolzen. Prüfe den Nachschub!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
   producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Bolzen (Türme haben Vorrang)', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf Holz', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
@@ -184,7 +184,7 @@ function techModel() {
         else if (n.soon) st = 'soon';
         else if (!c.ok && n.requires.some((r) => !hasTech(state, r))) st = 'locked';
         else if (!c.ok) st = 'poor';
-        return { id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason: st === 'locked' ? `braucht ${n.requires.map((r) => T.nodes[r].name).join(', ')}` : '' };
+        return { id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason: st === 'locked' ? `Erst: ${n.requires.map((r) => T.nodes[r].name).join(', ')}` : '' };
       }),
     })),
   };
@@ -203,8 +203,8 @@ function upgradeModel(b) {
     label: `Ausbau auf Stufe ${ROMAN[next.level]} (${next.cost} Gold)`,
     enabled: check.ok,
     note: needsTech
-      ? `Erfordert Forschung „${CONFIG.tech.nodes[next.tech].name}“`
-      : `Danach: Radius ${next.radius}, ${next.throughput} Güter/s`,
+      ? `Erforsche zuerst „${CONFIG.tech.nodes[next.tech].name}“.`
+      : `Danach: Netzradius ${next.radius} Felder, Durchsatz ${next.throughput} Güter/s`,
   };
 }
 
@@ -228,7 +228,7 @@ function infoModel() {
   };
   if (kind === 'hq') {
     const lvl = loadLine();
-    status = lvl === 'full' ? ['Engpass: zu viele Lieferungen – Depots entlasten', 'bad'] : ['Lager und Herz des Netzes', 'good'];
+    status = lvl === 'full' ? ['Engpass! Baue ein Depot daneben oder baue das HQ aus.', 'bad'] : ['Lager und Mitte des Netzes', 'good'];
     for (const g in b.store) lines.push([goodName(g), `${b.store[g]} / ${hqCap(state)}`]);
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
@@ -236,7 +236,7 @@ function infoModel() {
     if (!online) status = ['Nicht mit dem Netz verbunden', 'bad'];
     else {
       const lvl = loadLine();
-      status = lvl === 'full' ? ['Engpass: weiteres Depot daneben bauen', 'bad'] : ['Verbunden', 'good'];
+      status = lvl === 'full' ? ['Engpass! Baue ein Depot daneben oder baue dieses aus.', 'bad'] : ['Verbunden', 'good'];
     }
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
@@ -281,23 +281,23 @@ function hintText() {
   const has = (type) => state.buildings.some((b) => b.type === type);
   if (state.phase === 'wave') {
     const dry = state.buildings.filter((b) => b.status === 'noAmmo').length;
-    if (dry) return `⚠ ${dry === 1 ? 'Eine Armbrust hat' : `${dry} Armbrüste haben`} keine Bolzen – mehr Sägewerke und Werkstätten bauen`;
+    if (dry) return `⚠ ${dry === 1 ? 'Eine Armbrust hat' : `${dry} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`;
   }
   if (state.phase === 'build') {
     const next = state.wave + 1;
     const seen = new Set();
     for (let n = 1; n < next; n++) for (const p of wavePreview(n)) seen.add(p.type);
     const fresh = wavePreview(next).find((p) => !seen.has(p.type));
-    if (fresh && state.wave > 0) return `Neu in Welle ${next}: ${CONFIG.enemies[fresh.type].name} – ${CONFIG.enemies[fresh.type].hint}`;
+    if (fresh && state.wave > 0) return `Neu in Welle ${next}: ${CONFIG.enemies[fresh.type].name}. ${CONFIG.enemies[fresh.type].hint}`;
   }
   if (state.phase === 'build' && state.wave >= 3 && state.wave <= 6 && !has('lab') && !tool) {
-    return 'Tipp: Ein Labor macht aus Bolzen Forschungspunkte – z. B. für stärkere Depots oder sparsamere Türme';
+    return 'Tipp: Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.';
   }
   if (state.wave > 2) return null;
-  if (!has('sawmill')) return 'Tipp: Baue ein Sägewerk auf Wald (dunkelgrüne Felder rechts neben dem HQ)';
-  if (!has('boltshop')) return 'Tipp: Die Bolzenwerkstatt macht aus 1 Holz 3 Bolzen';
-  if (!has('crossbow')) return 'Tipp: Stelle Armbrüste an den Pfad – Bolzen kommen automatisch über das Netz';
-  if (state.phase === 'build' && state.wave < 2 && !tool) return 'Früher rufen bringt Bonusgold – aber deine Fabriken haben dann weniger Zeit, Bolzen zu horten';
+  if (!has('sawmill')) return 'Tipp: Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder rechts vom HQ.';
+  if (!has('boltshop')) return 'Tipp: Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.';
+  if (!has('crossbow')) return 'Tipp: Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.';
+  if (state.phase === 'build' && state.wave < 2 && !tool) return 'Tipp: Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.';
   return null;
 }
 
@@ -341,10 +341,10 @@ function updateUI() {
     saver.save(state);
     ui.openEnd(state.phase === 'won', [
       ['Wellen', `${state.wave} / ${waveCount()}`],
-      ['Besiegte Gegner', String(state.stats.kills)],
+      ['Besiegte Gegner', fmt(state.stats.kills)],
       ['Durchgelassen', String(state.stats.leaked)],
-      ['Gelieferte Güter', String(state.stats.delivered)],
-      ['Bonus fürs frühe Rufen', `${state.stats.earlyGold ?? 0} Gold`],
+      ['Lieferungen', fmt(state.stats.delivered)],
+      ['Rufbonus', `${fmt(state.stats.earlyGold ?? 0)} Gold`],
       ['Spielzeit', formatTime(state.time)],
     ]);
   }

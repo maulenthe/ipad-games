@@ -58,7 +58,7 @@ test('depot stages: upgrade needs research and gold, grows radius and throughput
   const s = quiet();
   build(s, 'depot', 7, 11);
   const depot = s.buildings[1];
-  assert.match(applyAction(s, { type: 'upgradeDepot', id: depot.id }).reason, /Forschung/);
+  assert.match(applyAction(s, { type: 'upgradeDepot', id: depot.id }).reason, /Erforsche zuerst „Depot II“/);
   s.fp = 1000;
   research(s, 'depot2');
   s.gold = 10;

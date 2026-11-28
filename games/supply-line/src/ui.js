@@ -144,7 +144,7 @@ export function createUI(root, handlers) {
           el('button', {
             class: `btn wide prio${model.tower.prio ? ' active' : ''}`,
             onclick: () => handlers.onPriority(id, !model.tower.prio),
-          }, model.tower.prio ? '★ Nachschub: Vorrang' : '☆ Nachschub: normal'));
+          }, model.tower.prio ? '★ Vorrang aufheben' : '☆ Vorrang beim Nachschub geben'));
       }
       if (model.upgrade) {
         const id = model.id;
@@ -161,7 +161,7 @@ export function createUI(root, handlers) {
         let armed = 0;
         const btn = el('button', { class: 'btn wide danger', onclick: () => {
           if (armed) { clearTimeout(armed); armed = 0; handlers.onDemolish(id); return; }
-          btn.textContent = 'Wirklich abreißen? Nochmal tippen';
+          btn.textContent = 'Tippe nochmal, um abzureißen';
           btn.classList.add('armed');
           armed = setTimeout(() => { armed = 0; btn.textContent = label; btn.classList.remove('armed'); }, 3000);
         } }, label);
@@ -216,11 +216,11 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Neues Spiel?'),
-        el('p', {}, 'Der aktuelle Spielstand geht verloren.'),
-        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Ja, neu starten'),
+        el('p', {}, 'Achtung: Dein aktueller Spielstand geht verloren.'),
+        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neu starten'),
         el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
-      ) }, 'Neues Spiel'),
-      el('button', { class: 'btn wide', onclick: openHelp }, 'Kurzanleitung'),
+      ) }, 'Neues Spiel starten'),
+      el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
       el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
       el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
       el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
@@ -229,12 +229,16 @@ export function createUI(root, handlers) {
 
   function openHelp() {
     openModal(
-      el('h2', {}, 'So funktioniert’s'),
-      el('p', {}, 'Deine Armbrüste feuern nur, solange sie Bolzen haben.'),
-      el('p', {}, '① Sägewerk auf Wald (dunkelgrün) → Holz.  ② Bolzenwerkstatt → 3 Bolzen pro Holz.  ③ Armbrust an den Pfad.'),
-      el('p', {}, 'Alles muss im Netz stehen: im Radius des Hauptquartiers oder eines Depots. Depots erweitern das Netz.'),
-      el('p', {}, 'Die farbigen Punkte sind Lieferungen. Jedes Depot schafft nur eine begrenzte Menge pro Sekunde – bei zu viel Verkehr entsteht ein Engpass.'),
-      el('p', {}, 'Gebäude antippen zeigt Infos und den Abriss-Knopf (70 % zurück).'),
+      el('h2', {}, 'So spielst du'),
+      el('p', {}, 'Halte die Gegner auf, bevor sie das Ende des Pfads erreichen. Armbrüste schießen nur mit Bolzen.'),
+      el('ol', { class: 'steps' },
+        el('li', {}, 'Baue ein Sägewerk auf Wald. Es macht Holz.'),
+        el('li', {}, 'Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.'),
+        el('li', {}, 'Baue Armbrüste am Pfad.'),
+        el('li', {}, 'Baue alles im Netz. Das Netz ist der Netzradius von HQ und Depots.'),
+        el('li', {}, 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen erzeugen einen Engpass.'),
+        el('li', {}, 'Tippe auf ein Gebäude für Infos. Abriss gibt 70 % zurück.'),
+      ),
       el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
     );
   }
@@ -244,7 +248,7 @@ export function createUI(root, handlers) {
     const STATE_LABEL = { done: '✓ erforscht', ok: 'erforschen', poor: 'zu wenig FP', locked: 'gesperrt', soon: 'bald' };
     openModal(
       el('div', { class: 'tech-head' }, el('h2', {}, 'Forschung'), el('span', { class: 'fp' }, `${m.fp} FP`)),
-      el('p', { class: 'muted' }, 'Labore verwandeln Bolzen in Forschungspunkte (FP). Jeder Punkt, den du hier ausgibst, fehlt deinen Türmen als Munition – wähle deinen Weg.'),
+      el('p', { class: 'muted' }, 'Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen. Wähle gut.'),
       el('div', { class: 'tech-grid' }, ...m.branches.map((br) => el('div', { class: 'tech-col' },
         el('h3', {}, br.name),
         ...br.nodes.map((n) => el('button', {
@@ -271,11 +275,11 @@ export function createUI(root, handlers) {
     ta.value = code;
     openModal(
       el('h2', {}, 'Spielstand exportieren'),
-      el('p', {}, 'Diesen Code sicher aufbewahren, z. B. in Notizen.'),
+      el('p', {}, 'Bewahre diesen Code sicher auf, zum Beispiel in Notizen.'),
       ta,
       el('button', { class: 'btn wide', onclick: async () => {
         try { await navigator.clipboard.writeText(code); showToast('Kopiert'); }
-        catch { ta.select(); showToast('Bitte manuell kopieren'); }
+        catch { ta.select(); showToast('Kopiere den Code bitte von Hand'); }
       } }, 'Kopieren'),
       el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
     );
@@ -297,7 +301,7 @@ export function createUI(root, handlers) {
   function openError(onContinue, onReload) {
     openModal(
       el('h2', {}, 'Etwas ist schiefgelaufen'),
-      el('p', {}, 'Keine Sorge – dein Spielstand ist gesichert. Du kannst einfach weiterspielen oder den letzten Stand laden.'),
+      el('p', {}, 'Dein Spielstand ist gesichert. Spiele weiter oder lade den letzten Stand.'),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); onContinue(); } }, 'Weiterspielen'),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); onReload(); } }, 'Letzten Stand laden'),
     );
@@ -307,7 +311,7 @@ export function createUI(root, handlers) {
   function openEnd(won, lines) {
     openModal(
       el('h2', { class: won ? 'win' : 'lose' }, won ? 'Sieg!' : 'Niederlage'),
-      el('p', {}, won ? 'Das Kohlental hält. Deine Nachschublinien haben gehalten.' : 'Die Automaten haben das Tal überrannt.'),
+      el('p', {}, won ? 'Das Kohlental hält. Dein Nachschub ist nie abgerissen.' : 'Die Automaten haben das Tal überrannt.'),
       ...lines.map(([k, v]) => el('div', { class: 'line' }, el('span', {}, k), el('b', {}, v))),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neue Partie'),
     );
@@ -357,7 +361,7 @@ export function createUI(root, handlers) {
       }
       if (tool) {
         const d = CONFIG.buildings[tool];
-        toolInfo.textContent = `${d.name}: ${d.hint} · grüne Felder antippen · nochmal auf das Symbol = fertig`;
+        toolInfo.textContent = `${d.name}: ${d.hint}. Tippe auf ein grünes Feld. Zum Beenden tippe erneut auf das Symbol.`;
         toolInfo.classList.remove('hidden');
       } else toolInfo.classList.add('hidden');
     },

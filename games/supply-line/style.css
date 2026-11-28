@@ -161,6 +161,8 @@ textarea {
 .btn.upgrade { border-color: var(--brass); color: var(--gold); }
 .btn.upgrade.locked { border-color: var(--line); color: var(--muted); }
 .muted.small { font-size: 13px; margin-top: 4px; }
+.steps { margin: 8px 0; padding-left: 22px; }
+.steps li { margin: 4px 0; font-size: 15px; }
 
 /* --- Tech tree --- */
 .panel.wide { width: min(940px, 94vw); }

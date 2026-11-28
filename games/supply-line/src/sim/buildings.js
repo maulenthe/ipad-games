@@ -62,15 +62,15 @@ export function checkPlacement(state, type, col, row) {
   const map = getMap(state.mapId);
   const t = map.terrainAt(col, row);
   if (t < 0) return { ok: false, reason: 'Außerhalb der Karte' };
-  if (t === TERRAIN.path) return { ok: false, reason: 'Nicht auf den Gegnerpfad bauen' };
-  if (buildingAt(state, col, row)) return { ok: false, reason: 'Feld ist belegt' };
+  if (t === TERRAIN.path) return { ok: false, reason: 'Auf dem Pfad kannst du nicht bauen' };
+  if (buildingAt(state, col, row)) return { ok: false, reason: 'Das Feld ist belegt' };
   if (d.terrain) {
     if (t !== TERRAIN[d.terrain]) return { ok: false, reason: `${d.name} nur auf ${terrainLabel(d.terrain)}` };
   } else if (t !== TERRAIN.ground) {
-    return { ok: false, reason: `Rohstofffeld (${terrainLabel(TERRAIN_NAMES[t])}) – hier nur Rohstoffgebäude` };
+    return { ok: false, reason: `Rohstofffeld (${terrainLabel(TERRAIN_NAMES[t])}). Baue hier nur das passende Rohstoffgebäude.` };
   }
   if (!getNetwork(state).covered(col, row)) {
-    return { ok: false, reason: 'Außerhalb des Netzes – baue zuerst ein Depot in der Nähe' };
+    return { ok: false, reason: 'Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.' };
   }
   return { ok: true };
 }

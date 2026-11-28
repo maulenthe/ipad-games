@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.2 – 2026-11-29 · Klare Texte
+- Alle Tipps, Meldungen und Knöpfe sind kürzer und klarer. Jeder Begriff hat jetzt genau eine Bedeutung (z. B. „Nachschub“, „Lieferung“, „Engpass“, „Rufbonus“).
+- Die Anleitung im Menü ist jetzt eine nummerierte Liste mit 6 Schritten.
+- Knöpfe sagen, was sie tun: „Neues Spiel starten“, „Anleitung zeigen“, „Vorrang beim Nachschub geben“.
+
 ## v0.4.1 – 2026-11-29 · Stil- und Stabilitäts-Pass
 - **Neuer Look „Industrie-Blaupause bei Nacht“:** ruhigere Farben, Werkstatt mit Amboss und tippendem Hammer, Depots als Speichenrad, das sich mit dem Verkehr dreht, Ausbaustufen als Messingringe, Läufer mit kleinen Beinchen, Öl als Tropfen, Kupfer als Rauten, weicher Pfad mit runden Kurven.
 - **Dezente Bewegung:** Gebäude wachsen beim Bauen aus dem Boden (mit Dampfwolke), Armbrüste drehen sich weich zum Ziel, Gegner blitzen bei Treffern kurz auf und zerfallen in kleine Teile, Güterpunkte ziehen einen kurzen Schweif. Panels blenden sanft ein.

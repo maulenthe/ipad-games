@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.4.1',
+  version: '0.4.2',
 };
 
 export const CONFIG = {
@@ -101,8 +101,8 @@ export const CONFIG = {
 
   // --- Enemies -------------------------------------------------------------
   enemies: {
-    runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, hint: 'der Standardgegner' },
-    swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, hint: 'schnell und zahlreich, aber zerbrechlich. Frisst viele Bolzen!' },
+    runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, hint: 'Der Standardgegner.' },
+    swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, hint: 'Schnell und zahlreich. Fällt mit 1 Bolzen, braucht aber viel Munition.' },
   },
 
   // --- Goods ---------------------------------------------------------------
@@ -148,14 +148,14 @@ export const CONFIG = {
         { radius: 4, throughput: 8, cost: 50, tech: 'depot2' },
         { radius: 5, throughput: 14, cost: 90, tech: 'depot3' },
       ],
-      hint: 'Erweitert das Netz (Radius 3)',
+      hint: 'Erweitert das Netz um 3 Felder',
     },
     sawmill: {
       name: 'Sägewerk', short: 'Sägewerk', size: 1, cost: 30, category: 'rohstoffe',
       terrain: 'forest',
       recipe: { in: {}, out: { wood: 1 }, time: 3 },
       outCap: 6,
-      hint: 'Nur auf Wald · 1 Holz / 3 s',
+      hint: 'Nur auf Wald. 1 Holz pro 3 s',
     },
     boltshop: {
       name: 'Bolzenwerkstatt', short: 'Werkstatt', size: 1, cost: 45, category: 'verarbeitung',
@@ -168,14 +168,14 @@ export const CONFIG = {
       name: 'Repetier-Armbrust', short: 'Armbrust', size: 1, cost: 50, category: 'tuerme',
       tower: { range: 3.2, interval: 0.55, damage: 7, ammo: 'bolts', ammoPerShot: 1 },
       inCap: { bolts: 20 },
-      hint: 'Verbraucht 1 Bolzen pro Schuss',
+      hint: '1 Bolzen pro Schuss',
     },
     lab: {
       name: 'Labor', short: 'Labor', size: 1, cost: 60, category: 'logistik',
       recipe: { in: { bolts: 1 }, out: {}, time: 3 },
       fp: 1, // research points per finished cycle
       inCap: { bolts: 10 },
-      hint: '1 Bolzen → 1 Forschungspunkt / 3 s',
+      hint: '1 Bolzen → 1 FP pro 3 s',
     },
   },
   // Order of the build bar.
@@ -197,9 +197,9 @@ export const CONFIG = {
     nodes: {
       doubleShift: { branch: 'industrie', name: 'Doppelschicht', cost: 120, requires: [], desc: 'Alle Fabriken arbeiten 25 % schneller.' },
       chainB: { branch: 'industrie', name: 'Kette B: Eisen & Granaten', cost: 100, requires: [], soon: 'v0.5', desc: 'Mine, Zeche, Schmelze, Gießerei und Dampfmörser.' },
-      depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Depots und HQ ausbaubar auf Stufe II: größerer Radius, doppelter Durchsatz.' },
+      depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Baue Depots und HQ auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.' },
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },
-      depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Stufe III: noch mehr Radius und Durchsatz.' },
+      depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Baue Depots und HQ auf Stufe III aus: noch mehr Netzradius und Durchsatz.' },
       ammoEff: { branch: 'feuerkraft', name: 'Munitionseffizienz', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
       reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
     },

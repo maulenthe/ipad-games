@@ -16,7 +16,7 @@ export function checkResearch(state, id) {
   if (hasTech(state, id)) return { ok: false, reason: 'Schon erforscht' };
   if (n.soon) return { ok: false, reason: `Kommt mit ${n.soon}` };
   const missing = n.requires.filter((r) => !hasTech(state, r));
-  if (missing.length) return { ok: false, reason: `Erst erforschen: ${missing.map((r) => TECH.nodes[r].name).join(', ')}` };
+  if (missing.length) return { ok: false, reason: `Erforsche zuerst: ${missing.map((r) => TECH.nodes[r].name).join(', ')}` };
   if (state.fp < n.cost) return { ok: false, reason: `Nicht genug Forschungspunkte (${n.cost} benötigt)` };
   return { ok: true };
 }
@@ -66,7 +66,7 @@ export function nextDepotStage(b) {
 export function checkDepotUpgrade(state, b) {
   const next = nextDepotStage(b);
   if (!next) return { ok: false, reason: 'Höchste Stufe erreicht' };
-  if (!hasTech(state, next.tech)) return { ok: false, reason: `Erfordert Forschung „${TECH.nodes[next.tech].name}“` };
+  if (!hasTech(state, next.tech)) return { ok: false, reason: `Erforsche zuerst „${TECH.nodes[next.tech].name}“` };
   if (state.gold < next.cost) return { ok: false, reason: `Nicht genug Gold (${next.cost} benötigt)` };
   return { ok: true };
 }
