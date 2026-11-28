@@ -78,3 +78,21 @@ nicht nur eine größere Zahl. Jede Partie soll sich durch Karte/Zufall/Strategi
 
 Konsistenz aller Texte (Duzen, kurze Sätze), Icon-Vollständigkeit, alle Panels in beiden Formaten, Ladeverhalten ohne Flackern,
 Endscreen mit Statistik, App-Icon und Startbildschirm im Stil des Spiels, Performance-Messung im Endgame, Fuzz- und Langlauf-Tests grün.
+
+## 10. Schreibregeln (an ASD-STE100 angelehnt, ca. 80 %)
+
+Gilt für: Regeln, Spezifikationen, Backlog-Items, Aufträge, Berichte, Tutorial- und UI-Texte.
+Nicht für: Story-, Flavor- und Stimmungstexte (dort darf die Sprache lebendig sein).
+
+1. **Ein Satz – eine Anweisung.** Anweisungen im Imperativ: „Baue …“, „Prüfe …“.
+2. **Kurze Sätze.** Anweisungen ≤ 20 Wörter, Beschreibungen ≤ 25 Wörter. Absätze ≤ 6 Sätze.
+3. **Aktiv statt Passiv.** „Der Turm verbraucht 1 Bolzen pro Schuss.“ – nicht „Es wird 1 Bolzen verbraucht.“
+4. **Ein Begriff – eine Bedeutung.** Begriffe aus dem Glossar (`games/<slug>/GLOSSAR.md`) immer gleich verwenden. Keine Synonyme.
+5. **Konkret statt vage.** Zahlen, Bedingungen und Grenzen nennen („bei < 20 % Munition“), keine Wörter wie „etwas“, „ziemlich“, „ggf.“.
+6. **Bedingung vor Handlung.** „Wenn die Sperre aktiv ist, beende die Session.“
+7. **Warnungen zuerst.** Sicherheits- oder Datenverlust-Hinweise stehen vor der Handlung, nicht danach.
+8. **Listen für Abläufe.** Schritte nummerieren, ein Schritt pro Zeile.
+9. **Im Spiel:** Tutorial-Texte ≤ 2 Sätze, ≤ 20 Wörter je Satz, Du-Form, aktive Verben. Buttons = Verb oder Verb + Objekt („Welle starten“).
+
+**Glossar:** Jedes Spiel führt `GLOSSAR.md` mit den festen Begriffen (z. B. Depot, Netz, Durchsatz, Welle, Bauphase).
+Neue Begriffe ergänzt der Agent dort, bevor er sie verwendet.

@@ -84,6 +84,7 @@ Neue Wünsche kommen jederzeit – vom Gesellschafter oder vom CEO-Chat – als 
 - **Tests:** `games/<slug>/tests/*.test.js` mit `node:test`. Jede neue Spielregel bekommt einen Test. Für Balancing: Simulationstests, z. B. „eine passive Strategie verliert bis Nacht 5, eine sinnvolle gewinnt“.
 - **Performance:** 60 FPS auf dem iPad. Keine Allokationen pro Frame in heißen Schleifen, wenn vermeidbar.
 - **Sprache:** Code und Kommentare auf Englisch, alle Texte im Spiel und alle Doku-Dateien auf Deutsch.
+- **Schreibregeln:** Anweisungen, Spezifikationen, Aufträge, Berichte und Tutorial-/UI-Texte folgen `STANDARDS.md` §10 (an ASD-STE100 angelehnt). Begriffe stehen im `GLOSSAR.md` des Spiels.
 
 ## Design-Grundsätze (für alle drei Spiele)
 
