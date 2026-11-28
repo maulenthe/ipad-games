@@ -28,6 +28,10 @@ Spiele und Kürzel:
      anderes schneller war: `git pull --rebase`, Sperre erneut prüfen, ggf. beenden.
    - Am Ende der Session (auch bei Abbruch) die Datei löschen und als **eigenen Commit `[XX] unlock`** pushen
      (die Studio-Startseite zeigt daran, ob ein Agent gerade arbeitet).
+   - **Interaktive Sessions** (vom Gesellschafter in Claude Code gestartet, laufen oft stundenlang): Sperre wie oben setzen und
+     **bei jedem Push den Zeitstempel in `.session-lock` erneuern** (ohne eigenen Commit, einfach mitcommitten).
+     So überspringen geplante Läufe das Spiel, solange die interaktive Session aktiv ist. Ist beim Start eine fremde Sperre aktiv:
+     alle 5 Minuten `git pull` und erneut prüfen, bis sie frei ist (währenddessen nur lesen und planen, nichts committen).
 1. **Lesen:** `games/<slug>/VISION.md`, `BACKLOG.md`, `CHANGELOG.md`, `FEEDBACK.md`, und `STUDIO_REPORT.md` (CEO-Vorgaben).
 2. **Feedback zuerst:** Offenes Feedback des Gesellschafters in `FEEDBACK.md` hat Vorrang. Übertrage es als Items ins Backlog (oder setze es direkt um) und markiere es dort als `→ übernommen als XX-123`.
 3. **Scope wählen:** Nimm das oberste Item aus „Jetzt“. Ist es vollständig fertig, getestet, dokumentiert und gepusht, darfst du direkt das nächste beginnen (max. 3 Items pro Session). Jedes Item wird einzeln abgeschlossen und gepusht – nie halbfertige Arbeit pushen.
