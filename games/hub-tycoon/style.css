@@ -90,3 +90,62 @@ textarea {
     background: var(--bg); color: var(--muted); font-size: 20px; text-align: center; padding: 40px;
   }
 }
+
+/* --- HUD resources --- */
+.res { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.res-icon:empty { display: none; }
+.res.small b { font-weight: 600; font-size: 14px; color: var(--muted); }
+.res.bad b { color: var(--danger); }
+.btn.accent { border-color: var(--accent); color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--muted); }
+
+/* --- Fleet bar (bottom left) --- */
+.fleet-bar {
+  position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 14px);
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 8px 8px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.fleet-info { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.fleet-icon { font-size: 20px; color: var(--accent); }
+
+/* --- Hint bubble --- */
+.hint {
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 74px); transform: translateX(-50%);
+  max-width: min(640px, 70vw); padding: 12px 18px; border-radius: 14px;
+  background: rgba(92, 200, 255, 0.14); border: 1px solid rgba(92, 200, 255, 0.5);
+  text-align: center; font-weight: 600; pointer-events: none;
+}
+.hint.hidden { display: none; }
+
+/* --- Side panel (right) --- */
+.side {
+  position: absolute; right: calc(var(--safe-r) + 14px); top: calc(var(--safe-t) + 72px);
+  width: 340px; max-height: calc(100% - var(--safe-t) - var(--safe-b) - 160px); overflow: auto;
+  padding: 14px 16px 16px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.side.left { right: auto; left: calc(var(--safe-l) + 14px); }
+.side.hidden { display: none; }
+.side-head { display: flex; align-items: center; gap: 10px; }
+.side-head h3 { flex: 1; margin: 0; font-size: 19px; }
+.side h4 { margin: 14px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.side p { margin: 4px 0 8px; }
+.btn.close { min-width: 44px; min-height: 44px; padding: 0; }
+.swatch { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.row.bad b { color: var(--danger); }
+.row.good b { color: #7bd88f; }
+.planes { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.plane-count .big { font-size: 30px; font-weight: 700; }
+.warn-text { color: var(--danger); font-weight: 600; }
+.meter { height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); overflow: hidden; margin: 8px 0 2px; }
+.meter-fill { height: 100%; background: var(--text); }
+.meter-fill.warn { background: #ffb347; }
+.meter-fill.bad { background: var(--danger); }
+
+/* City symbols (match the canvas shapes) */
+.sym { display: inline-block; width: 12px; height: 12px; background: var(--c); vertical-align: -1px; }
+.sym-circle { border-radius: 50%; }
+.sym-triangle { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.sym-diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }

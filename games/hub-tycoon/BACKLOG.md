@@ -5,19 +5,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### HT-001 Spielbarer Kern-Loop → v0.1.0
-Ersetzt den Fundament-Platzhalter. Kein Gitter mehr – freie Karte. Städte, Flugzeugtypen und Kosten **datengetrieben in `config.js`**.
-- [ ] Stilisierte Europakarte mit 6 Startstädten, alle 3 Wochen eine neue Stadt.
-- [ ] Passagier-Spawn mit Ziel (Symbol der Zielstadt), sichtbare Warteschlangen, Terminal-Kapazität.
-- [ ] Route per Drag anlegen (claimed drag in `onDragStart`), Route als Bogen, Eröffnungskosten.
-- [ ] Narrowbody kaufen und Route zuweisen; pendelt automatisch, lädt Direktpassagiere.
-- [ ] Einnahmen nach Distanz, Treibstoff pro Flug, Wartung pro Woche; Reputation sinkt bei Überfüllung; Game Over bei Reputation 0 oder Bankrott.
-- [ ] HUD: Kasse, Datum, Reputation, Passagiere.
-- [ ] Tests: deterministischer Spawn, Laden/Entladen, Bilanz, Simulation „ohne Routen Game Over, sinnvolles Netz überlebt 8 Wochen“.
+### HT-002 Ticketpreise + Routen-Panel + Monatsbilanz → v0.2.0
+- [ ] Preisstufe pro Route (günstig / normal / premium) im Routen-Panel: beeinflusst Nachfrage, Reputation und Marge.
+- [ ] Monatsbilanz-Panel: Gewinn pro Route, Auslastung, schwächste Route markiert.
+- [ ] Tests: Preisstufe ändert Nachfrage und Erlös; Bilanz summiert korrekt.
 
 ## Als Nächstes
-
-### HT-002 Ticketpreise + Routen-Panel + Monatsbilanz
 
 ### HT-003 Umsteigen + Hub-Status (Pfadsuche im Netz, Hub-Bonus)
 
@@ -39,6 +32,10 @@ Ersetzt den Fundament-Platzhalter. Kein Gitter mehr – freie Karte. Städte, Fl
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
+- Passive Strategie verliert bisher nur langsam Reputation (≈ 39 nach 2 Jahren). Mehr Druck über Nachfragewachstum in HT-008 (Bot-Balancing) prüfen.
+- Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
+
 ## Erledigt
 
+- HT-001 Spielbarer Kern-Loop: Europakarte, Routen per Drag, Narrowbody, Passagiere mit Zielsymbolen, Terminal-Kapazität, Wirtschaft, Reputation, Game Over – v0.1.0
 - HT-000 Fundament: Engine (Loop, Touch, Kamera, Speichern/Export), HUD, Tests, Smoke-Test – v0.0.1

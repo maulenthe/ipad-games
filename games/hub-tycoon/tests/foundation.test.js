@@ -5,7 +5,7 @@ import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { random } from '../src/engine/rng.js';
-import { GAME } from '../src/config.js';
+import { GAME, CONFIG } from '../src/config.js';
 import { readFileSync } from 'node:fs';
 
 test('same seed -> same random sequence (determinism)', () => {
@@ -20,7 +20,7 @@ test('simulation step advances time', () => {
   const s = createState(1);
   for (let i = 0; i < 20; i++) step(s, 0.05);
   assert.equal(s.tick, 20);
-  assert.ok(Math.abs(s.time - 1) < 1e-9);
+  assert.ok(Math.abs(s.day - 1 / CONFIG.time.secondsPerDay) < 1e-9);
 });
 
 test('save roundtrip preserves state', () => {

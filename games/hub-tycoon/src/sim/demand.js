@@ -1,0 +1,94 @@
+// Daily passenger demand, patience, terminal capacity and city unlocks.
+import { CONFIG } from '../config.js';
+import { random } from '../engine/rng.js';
+import { CITY, CITIES, distanceKm } from './geo.js';
+import { changeReputation, createAirport, pushEvent, waitingTotal } from './state.js';
+
+const D = CONFIG.demand;
+const R = CONFIG.reputation;
+
+/** Destinations a passenger at `from` can currently reach (direct routes only until HT-003). */
+export function reachable(state, from) {
+  const out = [];
+  for (const r of state.routes) {
+    if (r.a === from) out.push(r.b);
+    else if (r.b === from) out.push(r.a);
+  }
+  return out;
+}
+
+export function capacity(cityId) {
+  return CONFIG.airports.capacity[CITY[cityId].size];
+}
+
+/** Expected passengers per week from `a` to `b` (one direction) at the current moment. */
+export function weeklyDemand(state, a, b) {
+  const dist = Math.max(D.minDistKm, distanceKm(a, b));
+  const years = state.day / (CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear);
+  const growth = 1 + D.growthPerYear * years;
+  const rep = D.repFactorMin + (D.repFactorMax - D.repFactorMin) * (state.reputation / R.max);
+  const w = D.sizeWeight;
+  return D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep;
+}
+
+function spawn(state, from) {
+  const ap = state.airports[from];
+  const cap = capacity(from);
+  let total = waitingTotal(ap);
+  for (const dest of reachable(state, from)) {
+    const noise = 1 + D.dailyNoise * (2 * random(state) - 1);
+    const expected = (weeklyDemand(state, from, dest) / CONFIG.time.daysPerWeek) * noise;
+    const acc = (ap.acc[dest] ?? 0) + expected;
+    let n = Math.floor(acc);
+    ap.acc[dest] = acc - n;
+    if (n <= 0) continue;
+    const room = Math.max(0, cap - total);
+    const rejected = n - Math.min(n, room);
+    n -= rejected;
+    if (rejected > 0) {
+      state.stats.rejected += rejected;
+      state.week.rejected += rejected;
+      changeReputation(state, rejected * R.perRejected);
+    }
+    if (n <= 0) continue;
+    total += n;
+    const batch = ap.waiting.find((b) => b.dest === dest && b.day === state.lastDay);
+    if (batch) batch.n += n;
+    else ap.waiting.push({ dest, from, n, day: state.lastDay });
+  }
+  ap.full = total >= cap;
+  if (ap.full) changeReputation(state, R.perOvercrowdedDay);
+}
+
+function patience(state, ap) {
+  let gaveUp = 0;
+  ap.waiting = ap.waiting.filter((b) => {
+    if (state.lastDay - b.day < D.patienceDays) return true;
+    gaveUp += b.n;
+    return false;
+  });
+  if (gaveUp > 0) {
+    state.stats.gaveUp += gaveUp;
+    state.week.gaveUp += gaveUp;
+    changeReputation(state, gaveUp * R.perGaveUp);
+  }
+}
+
+function unlockNext(state) {
+  const next = CITIES.find((c) => !state.unlocked.includes(c.id));
+  state.nextUnlockDay += CONFIG.cities.unlockEveryDays;
+  if (!next) return;
+  state.unlocked.push(next.id);
+  state.airports[next.id] = createAirport(state.day);
+  pushEvent(state, `Neue Stadt: ${next.name}`);
+}
+
+export function dailyUpdate(state) {
+  for (const id of state.unlocked) {
+    const ap = state.airports[id];
+    patience(state, ap);
+    spawn(state, id);
+    if (state.over) return;
+  }
+  if (state.lastDay >= state.nextUnlockDay) unlockNext(state);
+}
