@@ -21,6 +21,7 @@ Spiele und Kürzel:
 
 ## Ablauf einer Game-Session (verbindlich)
 
+0. **Stopp-Prüfung:** Steht oben in `STUDIO_REPORT.md` ein aktiver **ENTWICKLUNGSSTOPP**, sofort ohne Änderungen beenden.
 1. **Lesen:** `games/<slug>/VISION.md`, `BACKLOG.md`, `CHANGELOG.md`, `FEEDBACK.md`, und `STUDIO_REPORT.md` (CEO-Vorgaben).
 2. **Feedback zuerst:** Offenes Feedback des Gesellschafters in `FEEDBACK.md` hat Vorrang. Übertrage es als Items ins Backlog (oder setze es direkt um) und markiere es dort als `→ übernommen als XX-123`.
 3. **Scope wählen:** Nimm das oberste Item aus „Jetzt“ (höchstens zwei kleine). Lieber ein Feature fertig und rund als drei halb.

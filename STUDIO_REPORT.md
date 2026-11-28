@@ -1,5 +1,10 @@
 # Studio-Report
 
+> ## ⛔ ENTWICKLUNGSSTOPP AKTIV (seit 2026-11-29)
+> CEO und Gesellschafter spezifizieren die drei Spiele gerade neu. **Game-Agenten: keine Änderungen vornehmen,
+> nichts committen.** Session sofort beenden mit dem Bericht „Entwicklungsstopp aktiv – keine Änderungen“.
+> Dieser Block wird vom CEO entfernt, sobald die neuen Spezifikationen im Repo sind.
+
 ## 2026-11-28 · Gründung
 
 **Stand:** Fundament für alle drei Spiele steht (v0.0.1): Engine, Touch-Steuerung, Speichern, Tests, automatisches Deployment.
