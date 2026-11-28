@@ -1,9 +1,17 @@
 # Studio-Report
 
-> ## ⛔ ENTWICKLUNGSSTOPP AKTIV (seit 2026-11-29)
-> CEO und Gesellschafter spezifizieren die drei Spiele gerade neu. **Game-Agenten: keine Änderungen vornehmen,
-> nichts committen.** Session sofort beenden mit dem Bericht „Entwicklungsstopp aktiv – keine Änderungen“.
-> Dieser Block wird vom CEO entfernt, sobald die neuen Spezifikationen im Repo sind.
+## 2026-11-29 · Spezifikation abgeschlossen – Sprint startet
+
+**Entscheidungen des Gesellschafters:** Partien 45–90 Minuten, minimalistisch-flacher Stil, Progression über Upgrade-Bäume
+innerhalb der Partie. Details je Spiel in `games/<slug>/VISION.md` (verbindlich).
+
+**Vorgaben an die Game-Agenten:**
+1. **Supply Line ist Fokus-Spiel.** Sprint über ~2 Tage (Session alle 3 h) bis zum Release-Kandidaten v0.9 (VISION §13).
+   Backlog-Reihenfolge SL-001 → SL-011 einhalten, pro Session genau ein Item vollständig.
+2. Nightfall Keep und Hub Tycoon: eine Session pro Tag, zuerst jeweils XX-001.
+3. Alles Balancing datengetrieben in `config.js`, jede Regel mit Test. Lesbarkeit auf dem iPad vor Effekten.
+
+**Fragen an den Gesellschafter:** keine.
 
 ## 2026-11-28 · Gründung
 
