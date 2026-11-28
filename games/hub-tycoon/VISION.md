@@ -1,48 +1,78 @@
-# Hub Tycoon – Vision
+# Hub Tycoon – Spezifikation
 
-**Pitch:** Baue eine Airline auf einer minimalistischen Europakarte. Ziehe Routen mit dem Finger, kaufe Flugzeuge,
-baue Flughäfen aus – und halte das Netz am Laufen, während die Nachfrage immer schneller wächst.
+> Festgelegt mit dem Gesellschafter am 2026-11-29. Entwicklungstempo: normal (Fokus des Studios liegt zuerst auf Supply Line).
 
-**Vorbilder:** Mini Metro (Linien ziehen, wachsender Druck, wöchentliche Upgrade-Wahl, Ästhetik),
-Airport/Airline Tycoon (Wirtschaft, Flotte, Ausbau), Transport Tycoon (Netz-Denken).
+## 1. Pitch
 
-## Kern-Loop
+**Baue eine Airline über Europa.** Ziehe Routen mit dem Finger, kaufe Flugzeuge, setze Preise, baue Flughäfen aus –
+und halte das Netz am Laufen, während die Nachfrage wächst. Mini-Metro-Eleganz mit echter Tycoon-Wirtschaft.
 
-1. **Passagiere** erscheinen an Flughäfen, jeder mit einem Zielflughafen (farbiges Symbol wie bei Mini Metro).
-2. **Routen** zieht man per Drag von Flughafen zu Flughafen; Flugzeuge pendeln darauf und nehmen passende Passagiere mit.
-3. **Geld** aus Tickets minus Treibstoff und Unterhalt → Flugzeuge kaufen, Routen eröffnen, Flughäfen ausbauen.
-4. **Druck:** Neue Städte und mehr Nachfrage. Überfüllte Terminals senken die **Zufriedenheit**; fällt sie auf 0, ist das Spiel vorbei.
-5. **Jede Woche (Spielzeit):** Wahl zwischen zwei Belohnungen (z. B. neues Flugzeug *oder* Terminal-Erweiterung).
+**Vorbilder:** Mini Metro (Linien ziehen, wachsender Druck, Ästhetik), Airport/Airline Tycoon (Flotte, Ausbau, Preise),
+Transport Tycoon (Netz-Denken).
 
-## Design-Säulen
+## 2. Eckdaten (vom Gesellschafter entschieden)
 
-1. **Netz-Design ist das Spiel.** Direktflüge vs. Hub-and-Spoke – mit Umsteigen (ab v0.2) entsteht echte Tiefe.
-2. **Elegante Einfachheit.** Mini-Metro-Klarheit: wenige Farben, klare Formen, alles auf einen Blick lesbar.
-3. **Wachsender Druck, faire Warnungen.** Engpässe kündigen sich an (Terminal füllt sich sichtbar), bevor sie bestrafen.
-4. **Tycoon-Befriedigung.** Zahlen wachsen, Flotte wächst, der eigene Hub wird zum Drehkreuz.
+| Thema | Entscheidung |
+|---|---|
+| Partiedauer | **45–90 Minuten** (≈ 5 Spieljahre), jederzeit pausierbar, Autosave |
+| Wirtschaftstiefe | **Mittelweg:** Netzdesign im Kern + Flotte, Ausbau, Ticketpreise. **Keine Konkurrenz-Airlines** |
+| Karte | **Europa** (~24 Städte, freigeschaltet über die Zeit) |
+| Progression | **Upgrade-Bäume im Spiel** (Flughafen-Ausbau + Airline-Entwicklungsbaum) |
+| Grafik | **Minimalistisch-flach**, Mini-Metro-Stil |
 
-## Wirtschaft (Ziel 1.0)
+## 3. Kern-Loop
 
-- Flugzeugtypen: Turboprop (klein, kurz, günstig), Narrowbody, Widebody (groß, nur Langstrecke rentabel).
-- Flughafen-Ausbau: Gates (Kapazität), Startbahn (Slots/Takt), Terminal (Warteplätze), Lounge (Zufriedenheit).
-- Kosten: Treibstoff pro Strecke, Leasing/Unterhalt pro Woche. Einnahmen: Ticketpreis nach Distanz.
-- Hub-Bonus: Umsteige-Passagiere an Hubs bringen Zusatzeinnahmen.
+1. **Passagiere** erscheinen an Flughäfen mit einem Ziel (Symbol in Farbe/Form der Zielstadt). Nachfrage hängt von Stadtgröße und Distanz ab.
+2. **Routen** per Drag zwischen zwei Flughäfen ziehen (Bogenlinie). Kosten: Eröffnungsgebühr + Slotgebühr pro Woche.
+3. **Flugzeuge** kaufen oder leasen und Routen zuweisen; sie pendeln automatisch, nehmen Direkt- und (ab v0.3) Umsteigepassagiere mit.
+4. **Ticketpreis pro Route** (Regler: günstig / normal / premium): beeinflusst Nachfrage, Zufriedenheit und Marge.
+5. **Druck:** Wachsende Nachfrage, neue Städte. Überfüllte Terminals senken die **Reputation**; Reputation 0 oder Bankrott = Game Over.
+6. **Ziel:** Nach 5 Jahren zählt der **Unternehmenswert** (Kasse + Flotte + Ausbauten − Schulden). Danach optional weiterspielen.
 
-## Modi
+## 4. Wirtschaft
 
-- **Endlos:** So lange wie möglich durchhalten, Highscore = beförderte Passagiere.
-- **Szenarien:** z. B. „Berlin wird Drehkreuz: 50.000 Passagiere in 3 Jahren“.
+- **Einnahmen:** Ticketpreis × Distanz-Faktor × Preisstufe. Umsteiger an einem **Hub** bringen Hub-Bonus.
+- **Kosten:** Treibstoff pro Flug (abhängig von Typ und Distanz), Wartung/Leasing pro Woche, Slotgebühren, Kreditzinsen.
+- **Kredit:** Bis zu einer Grenze aufnehmbar, Zinsen wöchentlich → Wachstum vs. Risiko.
+- **Monatsbilanz** (Panel): Gewinn pro Route, Auslastung, schwächste Route markiert.
 
-## Version 1.0 („fertig“)
+## 5. Flotte
 
-Europakarte mit ~20 Städten (Freischaltung über Zeit), 3 Flugzeugtypen, Umsteigen, 4 Ausbau-Arten, wöchentliche Wahl,
-Endlos + 4 Szenarien, Statistiken, Sound, saubere Balance (Partie 15–30 Minuten).
+| Typ | Sitze | Reichweite | Tempo | Rolle |
+|---|---|---|---|---|
+| Turboprop | 50 | kurz | langsam | günstige Zubringer |
+| Narrowbody | 150 | mittel | mittel | Arbeitspferd |
+| Widebody | 300 | lang | schnell | nur auf starken Hub-Routen rentabel |
 
-## Nicht-Ziele
+Flugzeuge können zwischen Routen verschoben werden (kurze Umrüstzeit).
 
-Keine realistische Flugsimulation, keine Echtkarten-Grafik, kein Personalmanagement, kein Multiplayer.
+## 6. Upgrade-Bäume
 
-## Look & Feel
+- **Flughafen-Ausbau** (pro Flughafen): Terminal (Warteplätze), Gates (gleichzeitige Abfertigung), Startbahn (Takt), Lounge (Reputation), **Hub-Status** (erst ab Stufe X, ermöglicht Umsteige-Bonus).
+- **Airline-Entwicklung** (global, Punkte durch Meilensteine: beförderte Passagiere, Jahresgewinn): Äste **Betrieb** (Treibstoffeffizienz, schnellere Abfertigung),
+  **Marketing** (mehr Nachfrage, Premium-Akzeptanz), **Flotte** (Widebody freischalten, günstigeres Leasing).
 
-Dunkler, ruhiger Hintergrund, stilisierte Küstenlinie, Flughäfen als weiße Kreise, Routen als farbige Bögen,
-Flugzeuge als kleine Dreiecke. Passagiere als Symbole am Flughafen (Ziel-Farbe/Form).
+## 7. Karte und Städte
+
+Stilisierte Europakarte (Küstenlinien als einfache Polygone). Start mit 6 Städten (Berlin, London, Paris, Rom, Madrid, Stockholm),
+alle paar Wochen kommt eine neue hinzu (Wien, Amsterdam, Warschau, Lissabon, Athen, Istanbul, Dublin, Prag, Kopenhagen, Zürich, Barcelona, München …).
+Stadtgröße (S/M/L) bestimmt Nachfrage und maximale Ausbaustufe.
+
+## 8. Bedienung (iPad)
+
+Drag von Flughafen zu Flughafen = Route. Tap auf Route = Panel (Flugzeuge, Preis, Bilanz, schließen). Tap auf Flughafen = Ausbau-Panel.
+Flotten-Leiste unten (Flugzeuge kaufen, per Tap einer Route zuweisen). Oben: Kasse, Datum, Reputation, Passagiere.
+
+## 9. Look & Feel
+
+Dunkler Hintergrund, Küstenlinien in gedecktem Blaugrau, Flughäfen als weiße Kreise (Größe = Stadtgröße), Routen als farbige Bögen,
+Flugzeuge als kleine Dreiecke, Passagiere als Ziel-Symbole am Flughafen. Ruhiger Ambient-Sound per WebAudio.
+
+## 10. Version 1.0
+
+24 Städte, 3 Flugzeugtypen, Umsteigen + Hubs, alle Ausbauten, Airline-Baum (3 Äste × ~6 Knoten), Ticketpreise, Kredite, Monatsbilanz,
+Ereignisse (Messe, Ferien, Streik), 5-Jahres-Modus + Endlos, Bot-Balancing, Sound, Statistiken.
+
+## 11. Nicht-Ziele
+
+Konkurrenz-Airlines, realistische Flugsimulation, Personalmanagement, echte Kartengrafik, Multiplayer.

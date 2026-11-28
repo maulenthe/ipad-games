@@ -1,47 +1,60 @@
 # Supply Line – Backlog
 
-Regeln: Oberstes Item in „Jetzt“ zuerst. Jedes Item hat Akzeptanzkriterien – erst wenn alle erfüllt sind, ist es erledigt.
-Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie).
+Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
+Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Spezifikation steht in `VISION.md` – sie ist verbindlich.
+
+**Sprint-Ziel (2 Tage, ~16 Sessions):** v0.9 Release-Kandidat laut VISION.md Abschnitt 13.
 
 ## Jetzt
 
-### SL-001 Spielbarer Kern-Loop (Ziel: v0.1.0)
-Ersetzt den Fundament-Platzhalter (Marker) durch das echte Spiel.
-- [ ] Karte auf Gitter mit festem, sichtbarem Gegnerpfad (Start → Ziel), Waldfeldern und einem vorgegebenen Start-Depot.
-- [ ] Bau-Leiste unten: **Holzfäller** (nur auf Wald, produziert Holz), **Pfeilmacher** (Holz → Pfeile), **Bogenturm** (verbraucht 1 Pfeil pro Schuss), **Depot** (Versorgungsradius).
-- [ ] Bauen nur im Versorgungsradius eines Depots; Radius wird beim Platzieren angezeigt. Bauen kostet Gold.
-- [ ] Güter fließen im Netz automatisch zu Verbrauchern (einfache Verteil-Logik mit Durchsatzlimit), sichtbar als kleine bewegte Punkte.
-- [ ] Turm zeigt Munitionsbalken; ohne Munition schießt er nicht (deutliches Signal).
-- [ ] 10 Wellen eines Gegnertyps mit steigender Stärke; Button „Welle starten“; Gold pro Kill.
-- [ ] Leben: Gegner im Ziel kosten Leben; 0 Leben → Niederlage, Welle 10 überstanden → Sieg (jeweils mit „Neues Spiel“).
-- [ ] HUD: Gold, Leben, Welle x/10, Lagerbestand Holz/Pfeile.
-- [ ] Tests: Produktion/Verbrauch, kein Schuss ohne Munition, Bauen außerhalb des Radius scheitert, Simulationstest „Türme ohne Versorgung verlieren, versorgte Türme halten Welle 3“.
+### SL-001 Spielbarer Kern-Loop → v0.1.0
+Ersetzt den Fundament-Platzhalter (Marker) durch das echte Spiel. Vorbereitung auf alle späteren Items: Datenmodell für Gebäude, Güter, Rezepte und Wellen **datengetrieben in `config.js`** anlegen.
+- [ ] Karte „Kohlental“ (40×26) mit festem S-Pfad, HQ, Waldfeldern (und schon platzierten, noch ungenutzten Erz-/Kohle-/Öl-/Kupferfeldern).
+- [ ] Depot-Netz nach VISION §4: HQ-Radius, Depot baubar nur im Netz, Bauen außerhalb des Netzes scheitert (mit Hinweis).
+- [ ] Kette A: Sägewerk (nur auf Wald) → Bolzenwerkstatt → Repetier-Armbrust (verbraucht Bolzen pro Schuss, Munitionsbalken).
+- [ ] Transport über das Netz mit Durchsatzlimit, sichtbar als bewegte farbige Punkte.
+- [ ] Gegner „Läufer“, Wellen 1–10 datengetrieben, Gold pro Kill, Wellenbonus, Leben, Niederlage- und Sieg-Screen (vorläufig Sieg nach Welle 10).
+- [ ] Bauleiste unten, Platzieren per Tap, gültige Felder hervorgehoben, Abriss mit 70 % Rückerstattung.
+- [ ] Tests: Netzregel, Rezept-Umwandlung, kein Schuss ohne Munition, Durchsatzlimit, Simulation „unversorgte Türme verlieren Welle 3, versorgte halten“.
 
-## Als Nächstes
+## Als Nächstes (Sprint-Reihenfolge)
 
-### SL-002 Engpass-Sichtbarkeit
-- [ ] Tap auf ein Gebäude zeigt Ein-/Ausgang pro Minute und ob es wartet („Wartet auf Holz“).
-- [ ] Warn-Icon über Türmen mit < 20 % Munition.
+### SL-002 Wellenrhythmus → v0.2.0
+- [ ] Bauphase/Welle nach VISION §3, Button „Welle starten / früher rufen (+N Gold)“ mit Bonusformel aus config.
+- [ ] Wellenvorschau (Icons der Gegnertypen der nächsten Welle). 40-Wellen-Gerüst in config (erst Läufer + Schwarm).
+- [ ] Gegner „Schwarm“.
 
-### SL-003 Zweite Kette: Erz → Eisen → Kanonenkugeln → Kanone
-- [ ] Erzfelder, Schmelze, Gießerei, Kanonenturm mit Flächenschaden.
-- [ ] Gepanzerter Gegnertyp, gegen den Pfeile schwach sind.
+### SL-003 Lesbarkeit der Logistik → v0.3.0
+- [ ] Infopanel bei Tap auf Gebäude: Status („Wartet auf Holz“), Ein-/Ausgang pro Minute, Lagerstand.
+- [ ] Netz-Overlay: Radien + Depot-Auslastung grün/gelb/rot. Warn-Icons bei Türmen < 20 % Munition.
+- [ ] Turm-Priorität „hoch“ und Zielmodus (Erster/Letzter/Stärkster/Nächster).
 
-### SL-004 Turm-Upgrade-Pfade (Bloons-Stil)
-- [ ] Bogen- und Kanonenturm mit je 2 Pfaden à 3 Stufen; nur ein Pfad über Stufe 2.
+### SL-004 Technologiebaum v1 + Labor → v0.4.0
+- [ ] Labor wandelt Güter in FP. Tech-Baum-Panel mit 3 Ästen (erst die Knoten, die bisher Inhalte haben: Depot II/III, Lagerhaus, Munitionseffizienz, Kette B).
 
-### SL-005 Meta-Progression v1 (Forschung)
-- [ ] Forschungspunkte am Run-Ende, Tech-Baum mit 6–8 Knoten (z. B. +Depot-Radius, schnellere Holzfäller), dauerhaft über `saver.saveMeta`.
+### SL-005 Kette B + Dampfmörser + Panzerkäfer → v0.5.0
+- [ ] Mine, Zeche, Schmelze (2 Eingänge!), Gießerei, Dampfmörser mit Flächenschaden, Gegner Panzerkäfer mit Rüstung.
+
+### SL-006 Upgrade-Pfade Armbrust + Mörser → v0.6.0
+- [ ] Je 2 Pfade à 3 Stufen nach VISION §6 inkl. Bloons-Regel, Stufe 3 erfordert Tech-Knoten „Feuerkraft“.
+
+### SL-007 Kette C + Flammenwerfer + Flieger/Schildträger → v0.7.0
+
+### SL-008 Kette D + Tesla-Spule + Heiler + Upgrade-Pfade Flamme/Tesla → v0.8.0
+
+### SL-009 Bosse, vollständige 40 Wellen, Signalturm → v0.8.x
+
+### SL-010 Bot-Balancing → v0.8.x
+- [ ] Skriptbarer Bot-Spieler in `tests/` (passiv / solide), Simulation aller 40 Wellen headless. Balancing-Werte anpassen, bis: passiv verliert vor Welle 12, solide gewinnt Normal knapp.
+
+### SL-011 Tutorial + Sound + Statistik-Endscreen → v0.9.0 (Release-Kandidat)
 
 ## Später
 
-- SL-006 Straßen zwischen Depots (mehr Durchsatz, sichtbarer Transport)
-- SL-007 Öl-Kette + Flammenwerfer
-- SL-008 Schild-Gegner + Kristall-Kette + Tesla
-- SL-009 Zweite und dritte Karte
-- SL-010 Endlos-Modus mit Bestenliste (lokal)
-- SL-011 Sound & Juice
-- SL-012 Balancing-Pass mit Simulationsläufen
+- SL-012 Karte 2 „Messingküste“ + Kartenauswahl
+- SL-013 Schwierigkeitsgrade, Endlos-Modus nach Sieg
+- SL-014 Reparaturwerkstatt, weitere Support-Gebäude
+- SL-015 Karte 3, v1.0-Politur
 
 ## Ideen
 

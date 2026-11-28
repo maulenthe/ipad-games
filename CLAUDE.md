@@ -64,7 +64,10 @@ Spiele und Kürzel:
 2. **Jedes Feature braucht eine echte Entscheidung** – einen Trade-off, keinen Automatismus.
 3. **Lesbarkeit vor Effekten:** Der Spieler muss auf einen Blick sehen, was passiert und warum.
 4. **Progression mit Gefühl:** Upgrades müssen spürbar sein und durch Spielen verdient werden.
-5. **Sessions von 10–30 Minuten**, jederzeit pausierbar, Autosave.
+5. **Partien von 45–90 Minuten** mit Tiefe, jederzeit pausierbar, Autosave. Progression über **Upgrade-Bäume innerhalb der Partie**.
+6. **Stil:** minimalistisch-flach, alles per Canvas gezeichnet.
+
+Die verbindliche Spezifikation je Spiel steht in `games/<slug>/VISION.md`.
 
 ## CEO-Review (wöchentlich)
 

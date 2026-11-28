@@ -1,45 +1,39 @@
 # Hub Tycoon – Backlog
 
-Regeln: Oberstes Item in „Jetzt“ zuerst. Jedes Item hat Akzeptanzkriterien – erst wenn alle erfüllt sind, ist es erledigt.
-Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie).
+Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
+Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Spezifikation steht in `VISION.md` – sie ist verbindlich.
 
 ## Jetzt
 
-### HT-001 Spielbarer Kern-Loop (Ziel: v0.1.0)
-Ersetzt den Fundament-Platzhalter (Marker) durch das echte Spiel. Kein Gitter mehr – freie Karte.
-- [ ] Stilisierte Europakarte (einfache Küstenlinie, dunkel) mit 6 Startflughäfen (u. a. Berlin, London, Paris, Rom, Madrid, Stockholm); weitere erscheinen über die Zeit.
-- [ ] Passagiere erscheinen an Flughäfen mit einem Ziel (Symbol in der Farbe/Form des Zielflughafens), sichtbar als Warteschlange.
-- [ ] Route anlegen per Drag von Flughafen A zu B (claimed drag in `onDragStart`); Route als Bogen gezeichnet. Kostet Gold.
-- [ ] Flugzeug kaufen und einer Route zuweisen; es pendelt automatisch, lädt passende Passagiere (nur Direktflüge in v0.1), Kapazität begrenzt.
-- [ ] Ticketeinnahmen nach Distanz, Treibstoffkosten pro Flug, Unterhalt pro Woche.
-- [ ] Terminal-Kapazität pro Flughafen: Überfüllung senkt die Zufriedenheit; Zufriedenheit 0 → Game Over mit Statistik und „Neues Spiel“.
-- [ ] HUD: Geld, Woche, Zufriedenheit, beförderte Passagiere.
-- [ ] Tests: Passagier-Spawn deterministisch, Laden/Entladen korrekt, Einnahmen/Kosten, Simulationstest „ohne Routen kommt Game Over, mit sinnvollem Netz überlebt man 4 Wochen“.
+### HT-001 Spielbarer Kern-Loop → v0.1.0
+Ersetzt den Fundament-Platzhalter. Kein Gitter mehr – freie Karte. Städte, Flugzeugtypen und Kosten **datengetrieben in `config.js`**.
+- [ ] Stilisierte Europakarte mit 6 Startstädten, alle 3 Wochen eine neue Stadt.
+- [ ] Passagier-Spawn mit Ziel (Symbol der Zielstadt), sichtbare Warteschlangen, Terminal-Kapazität.
+- [ ] Route per Drag anlegen (claimed drag in `onDragStart`), Route als Bogen, Eröffnungskosten.
+- [ ] Narrowbody kaufen und Route zuweisen; pendelt automatisch, lädt Direktpassagiere.
+- [ ] Einnahmen nach Distanz, Treibstoff pro Flug, Wartung pro Woche; Reputation sinkt bei Überfüllung; Game Over bei Reputation 0 oder Bankrott.
+- [ ] HUD: Kasse, Datum, Reputation, Passagiere.
+- [ ] Tests: deterministischer Spawn, Laden/Entladen, Bilanz, Simulation „ohne Routen Game Over, sinnvolles Netz überlebt 8 Wochen“.
 
 ## Als Nächstes
 
-### HT-002 Wöchentliche Wahl
-- [ ] Jede Woche pausiert das Spiel und bietet 2 Belohnungen (Flugzeug, Terminal-Erweiterung, Gratis-Route …).
+### HT-002 Ticketpreise + Routen-Panel + Monatsbilanz
 
-### HT-003 Umsteigen
-- [ ] Passagiere ohne Direktverbindung reisen über Umsteigeflughäfen (Pfadsuche im Routennetz).
-- [ ] Hub-Bonus für Umsteiger; Umsteiger belegen Terminal-Plätze.
+### HT-003 Umsteigen + Hub-Status (Pfadsuche im Netz, Hub-Bonus)
 
-### HT-004 Flugzeugtypen
-- [ ] Turboprop / Narrowbody / Widebody mit Kapazität, Reichweite, Geschwindigkeit, Kosten (alles in `config.js`).
+### HT-004 Flotte: Turboprop / Narrowbody / Widebody, Flugzeuge verschieben
 
-### HT-005 Flughafen-Ausbau
-- [ ] Gates, Terminal, Startbahn als Ausbaustufen pro Flughafen mit klaren Effekten.
+### HT-005 Flughafen-Ausbau (Terminal, Gates, Startbahn, Lounge)
+
+### HT-006 Airline-Entwicklungsbaum (VISION §6)
+
+### HT-007 Kredite, 5-Jahres-Ziel, Unternehmenswert, Endscreen
+
+### HT-008 Ereignisse, Bot-Balancing, Sound
 
 ## Später
 
-- HT-006 Szenario-Modus (Ziele, Zeitlimit) + erstes Szenario „Berlin wird Drehkreuz“
-- HT-007 Nachfrage-Events (Messe, Ferienbeginn, Streik)
-- HT-008 Statistik-Panel (Gewinn pro Route, Auslastung)
-- HT-009 Ticketpreise pro Route einstellen (Auslastung vs. Marge)
-- HT-010 Sound & Juice
-- HT-011 Meta-Progression (Freischaltungen über Partien hinweg)
-- HT-012 Balancing-Pass mit Simulationsläufen
+- HT-009 Alle 24 Städte, Endlos-Modus, Politur v1.0
 
 ## Ideen
 

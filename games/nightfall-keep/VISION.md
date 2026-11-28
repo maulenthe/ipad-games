@@ -1,51 +1,76 @@
-# Nightfall Keep – Vision
+# Nightfall Keep – Spezifikation
 
-**Pitch:** Bei Tag baust du dein kleines Königreich auf, bei Nacht verteidigst du es gegen Wellen aus der Dunkelheit.
-Jede Münze ist eine Entscheidung: Wirtschaft für morgen oder Mauern für heute Nacht?
+> Festgelegt mit dem Gesellschafter am 2026-11-29. Entwicklungstempo: normal (Fokus des Studios liegt zuerst auf Supply Line).
 
-**Vorbilder:** Thronefall (Kern-Loop, feste Bauplätze, Minimalismus), Kingdom Two Crowns (Tag/Nacht-Spannung),
-Bloons TD 6 (Upgrade-Pfade), Roguelite-Metaprogression (Freischaltungen zwischen Runs).
+## 1. Pitch
 
-## Kern-Loop
+**Bei Tag aufbauen, bei Nacht verteidigen – und das Reich Stück für Stück in die Dunkelheit hinein erweitern.**
+Jede Münze ist eine Entscheidung: Wirtschaft für morgen, Mauern für heute Nacht oder Truppen, um neues Land zu erobern?
 
-1. **Tag (Planung, Zeit pausiert):** Gold auf **feste Bauplätze** verteilen – Wirtschaft (Häuser, Höfe, Minen),
-   Verteidigung (Türme, Mauern, Kaserne) oder Upgrades. Die **Wellenvorschau** zeigt, aus welchen Richtungen
-   und mit welchen Gegnertypen die nächste Nacht kommt.
-2. **Nacht (Action):** Gegner greifen an. Der **Held** wird per Tap bewegt, kämpft automatisch und kann eine
-   Fähigkeit auslösen. Gebäude können beschädigt oder zerstört werden.
-3. **Morgen:** Einkommen aus Wirtschaftsgebäuden, Reparaturen, nächster Tag.
-4. **Run-Ende:** Nach Überleben aller Nächte (Sieg) oder Fall der Burg (Niederlage) gibt es **Kronen**
-   für dauerhafte Freischaltungen.
+**Vorbilder:** Thronefall (Kern-Loop, feste Bauplätze, Minimalismus), Kingdom Two Crowns (Expansion ins Unbekannte),
+Bloons TD 6 (Upgrade-Pfade), Civilization (Technologie-/Erlassbaum).
 
-## Design-Säulen
+## 2. Eckdaten (vom Gesellschafter entschieden)
 
-1. **Jede Münze ist eine Entscheidung.** Wirtschaft vs. Verteidigung, breit vs. tief ausbauen.
-2. **Lesbar auf einen Blick.** Feste Bauplätze, klare Silhouetten, Reichweiten sichtbar, Wellenvorschau.
-3. **Spannung in der Nacht, Ruhe am Tag.** Planen ohne Zeitdruck, dann zuschauen, ob der Plan hält – und eingreifen.
-4. **Spürbare Progression.** Im Run (Upgrade-Pfade) und zwischen Runs (Kronen-Baum, neue Karten, Mutatoren).
+| Thema | Entscheidung |
+|---|---|
+| Partiedauer | **45–90 Minuten** (ein „Reich“ ≈ 30 Nächte), jederzeit pausierbar, Autosave |
+| Held | **Kein Held.** Nachts steuerst du **Fähigkeiten** (z. B. Feuerregen), keine Einheit |
+| Bauen | **Wachsendes Reich:** feste Bauplätze, die Karte wächst durch Eroberung neuer Gebiete |
+| Progression | **Upgrade-Bäume im Spiel** (Gebäude-Pfade + Kronrat-Baum innerhalb der Partie) |
+| Grafik | **Minimalistisch-flach** |
 
-## Steuerung (iPad)
+## 3. Kern-Loop
 
-- Tap auf Bauplatz → Bau-/Upgrade-Menü als großes Panel. Tap auf Boden in der Nacht → Held läuft dorthin.
-- Drag = Kamera verschieben, Pinch = Zoom. Button „Nacht beginnen“ unten rechts.
+1. **Tag** (Zeit steht): Gold auf feste Bauplätze im eigenen Gebiet verteilen – Wirtschaft, Verteidigung, Upgrades.
+   **Wellenvorschau** zeigt, aus welchen Richtungen welche Gegner kommen.
+2. **Expansion** (am Tag): Angrenzende **Gebiete** (Hexfelder-Regionen der Karte) sind dunkel. Eine Region erobern kostet Gold + Truppen
+   (aus der Kaserne) und gibt neue Bauplätze, Rohstoffe (Wald, Steinbruch, Gold-Mine, Heiliger Hain) – aber verlängert die Front.
+3. **Nacht** (Action, 1×/2×/3×): Gegner greifen von den Rändern des Reichs an. Türme, Mauern und Truppen kämpfen automatisch.
+   Der Spieler setzt **Königsfähigkeiten** mit Abklingzeit ein (Feuerregen auf Zielgebiet, Sammelruf = Truppen-Buff, Leuchtfeuer = Gegner verlangsamen),
+   bezahlt mit **Mana** aus Heiligen Hainen.
+4. **Morgen:** Einkommen, Reparaturen. Zerstörte Gebäude bleiben Ruinen bis zum Wiederaufbau.
+5. **Ziel:** 30 Nächte überleben (Boss in Nacht 10, 20, 30). Niederlage, wenn die Burg fällt.
 
-## Progression
+## 4. Gebäude (feste Bauplätze, je 3 Stufen, ab Stufe 2 zwei Pfade)
 
-- **Im Run:** Jedes Gebäude hat 3 Stufen; ab Stufe 2 Wahl zwischen zwei Pfaden (z. B. Bogenturm → Langbogen *oder* Ballista).
-- **Meta (dauerhaft):** Kronen → Freischaltbaum (neue Gebäude, Helden, Start-Boni), neue Karten, **Mutatoren**
-  (freiwillige Schwierigkeitsmodifikatoren für mehr Kronen, wie Thronefalls Waffen/Mutatoren).
+| Gebäude | Rolle | Pfad A | Pfad B |
+|---|---|---|---|
+| Haus | Gold pro Morgen | Markt (mehr Gold) | Gilde (Rabatt auf Upgrades) |
+| Hof | Nahrung → Truppenunterhalt | Großhof | Vorratslager (Truppen heilen nachts) |
+| Bogenturm | Fernkampf | Langbogen (Reichweite) | Ballista (Durchschlag) |
+| Magierturm | Flächenschaden | Feuer (Brand) | Frost (Verlangsamung) |
+| Palisade → Mauer | Blockieren | Steinmauer (viel LP) | Stachelwall (Schaden bei Kontakt) |
+| Kaserne | Truppen (Verteidiger + Eroberung) | Ritter (zäh) | Speerträger (gegen Reiter/Bosse) |
+| Heiliger Hain (nur auf Hain-Feldern) | Mana für Fähigkeiten | Druidenkreis (mehr Mana) | Wächterbaum (verteidigt sich selbst) |
 
-## Version 1.0 („fertig“)
+## 5. Kronrat (Upgrade-Baum innerhalb der Partie)
 
-3 Karten, 8 Gebäudetypen mit Upgrade-Pfaden, 6 Gegnertypen inkl. Boss, 2 Helden, Kronen-Baum mit ~20 Knoten,
-6 Mutatoren, Statistiken, Sound, saubere Balance (Run dauert 15–25 Minuten).
+Jede überlebte Nacht gibt **1 Kronpunkt**, Bosse geben 3. Drei Äste: **Wirtschaft** (Steuern, Handelsrouten), **Militär**
+(Stufe-3-Upgrades, neue Truppen), **Magie** (neue Königsfähigkeiten, Mana-Regeneration). Ein voller Ast ist bis Nacht 30 möglich,
+alle drei nicht → echte Entscheidung.
 
-## Nicht-Ziele
+## 6. Gegner
 
-Kein freies Bauen auf beliebigen Feldern, kein Mikromanagement einzelner Soldaten, keine Echtzeit-Wirtschaft am Tag,
-kein Multiplayer.
+Plünderer (Standard), Wölfe (schnell, in Rudeln), Rammböcke (gegen Mauern), Fledermausschwärme (fliegen über Mauern),
+Schamanen (heilen), Oger (Elite), Bosse: Nachtkönig (10), Schattenhydra (20), Die Finsternis (30).
+Mit jeder eroberten Region wächst die Front → mehr Angriffsrichtungen.
 
-## Look & Feel
+## 7. Bedienung (iPad)
 
-Minimalistische 2D-Draufsicht, flache Formen, warme Farben am Tag, tiefes Blau mit Lichtkegeln in der Nacht.
-Alles mit Canvas gezeichnet, Sound per WebAudio-Synthese.
+Tap auf Bauplatz → Panel mit Bau-/Upgrade-Optionen. Tap auf dunkle Region → Eroberungs-Panel (Kosten, Belohnung, neue Front).
+Nachts: Fähigkeiten-Leiste unten, Fähigkeit wählen → Tap auf Ziel. Drag/Pinch für Kamera. Button „Nacht beginnen“ unten rechts.
+
+## 8. Look & Feel
+
+Flach-minimalistisch: Tag in warmen Grün-/Ockertönen, Nacht in tiefem Blau, Gebäude werfen Lichtkreise.
+Unerobertes Land ist dunkel mit Nebelrand. Sound per WebAudio.
+
+## 9. Version 1.0
+
+2 Karten, alle Gebäude mit Pfaden, Kronrat mit 3 Ästen (je ~6 Knoten), 3 Königsfähigkeiten + 3 freischaltbare, alle Gegner + 3 Bosse,
+Schwierigkeitsgrade, Statistik-Endscreen, Bot-Balancing (passiv verliert früh, solide gewinnt Normal).
+
+## 10. Nicht-Ziele
+
+Steuerbarer Held, freies Bauen, Mikromanagement einzelner Soldaten, Multiplayer, Meta-Progression zwischen Partien (vorerst).
