@@ -34,6 +34,19 @@
   .status { display:inline-block; font-size: 12px; padding: 3px 9px; border-radius: 99px;
     background: #222833; color: #b7c0cf; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+  h2.sec { font-size: 22px; margin: 44px 0 4px; }
+  .sub.small { font-size: 15px; margin-bottom: 14px; }
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:3px 9px; border-radius:99px;
+    background:#1f3a26; color:#8ee59c; margin-left:8px; }
+  .live::before { content:""; width:7px; height:7px; border-radius:50%; background:#8ee59c; animation: pulse 1.4s infinite; }
+  .idle { font-size:12px; padding:3px 9px; border-radius:99px; background:#222833; color:#8a93a3; margin-left:8px; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  ol.feed { list-style:none; padding:0; margin:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  ol.feed li { display:grid; grid-template-columns: 64px 44px 1fr; gap:12px; padding:12px 16px;
+    border-top:1px solid var(--line); background:var(--card); font-size:15px; }
+  ol.feed li:first-child { border-top:0; }
+  .t { color:var(--muted); font: 13px ui-monospace, Menlo, monospace; padding-top:2px; }
+  .who { font: 600 12px ui-monospace, Menlo, monospace; padding: 2px 0; text-align:center; border-radius:6px; height:fit-content; }
 </style>
 </head>
 <body>
@@ -41,6 +54,9 @@
   <h1>Spielestudio</h1>
   <p class="sub">Drei Strategiespiele fürs iPad – entwickelt von KI-Agenten, getestet vom Gesellschafter.</p>
   <div class="grid" id="games"></div>
+  <h2 class="sec">Agenten-Aktivität</h2>
+  <p class="sub small" id="act-sum">Lade Aktivität …</p>
+  <ol class="feed" id="feed"></ol>
   <footer>Tipp: Ein Spiel öffnen → Teilen → „Zum Home-Bildschirm“, dann startet es wie eine App im Vollbild.</footer>
 </main>
 <script type="module">
@@ -77,9 +93,65 @@
     a.href = `games/${g.slug}/`;
     a.innerHTML = `${art(g.colors, g.slug)}<div class="body">
       <div class="row"><h2>${meta.title}</h2><span class="ver">v${meta.version}</span></div>
-      <p class="tag">${meta.tagline}</p><span class="status">${meta.status}</span></div>`;
+      <p class="tag">${meta.tagline}</p><span class="status">${meta.status}</span>
+      <span class="agent" data-slug="${g.slug}"></span></div>`;
     root.append(a);
   }
+
+  // --- Agent activity feed (public GitHub API, no auth) ----------------------
+  const REPO = 'maulenthe/ipad-games';
+  const TAGS = {
+    NK: { slug: 'nightfall-keep', color: '#f2b84b' },
+    SL: { slug: 'supply-line', color: '#7fd18b' },
+    HT: { slug: 'hub-tycoon', color: '#5cc8ff' },
+    CEO: { slug: null, color: '#c9a7ff' },
+  };
+  const LOCK_MAX_MS = 3 * 3600 * 1000;
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  async function loadActivity() {
+    let commits;
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/commits?per_page=40`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      commits = await res.json();
+    } catch {
+      document.getElementById('act-sum').textContent = 'Aktivität gerade nicht abrufbar (GitHub-Limit) – in ein paar Minuten erneut laden.';
+      return;
+    }
+    const now = Date.now();
+    const items = commits.map((c) => {
+      const msg = c.commit.message.split('\n')[0];
+      const m = msg.match(/^\[(NK|SL|HT|CEO)\]\s*(.*)$/);
+      return { tag: m?.[1] ?? '–', text: m ? m[2] : msg, date: new Date(c.commit.author.date) };
+    });
+
+    // A game is "working" if its newest lock/unlock commit is a lock younger than 3 h.
+    for (const [tag, info] of Object.entries(TAGS)) {
+      if (!info.slug) continue;
+      const latest = items.find((i) => i.tag === tag && /^(un)?lock\b/i.test(i.text));
+      const working = latest && /^lock\b/i.test(latest.text) && now - latest.date < LOCK_MAX_MS;
+      const badge = document.querySelector(`.agent[data-slug="${info.slug}"]`);
+      if (badge) badge.outerHTML = working
+        ? `<span class="live">Agent arbeitet</span>`
+        : `<span class="idle">Agent wartet</span>`;
+    }
+
+    const today = items.filter((i) => now - i.date < 24 * 3600 * 1000 && i.tag !== '–' && !/^(un)?lock\b/i.test(i.text));
+    document.getElementById('act-sum').textContent =
+      `${today.length} Arbeitsschritte in den letzten 24 Stunden · aktualisiert ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+
+    const fmt = (d) => d.toLocaleString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('feed').innerHTML = items.slice(0, 25).map((i) => {
+      const color = TAGS[i.tag]?.color ?? '#8a93a3';
+      const text = /^lock\b/i.test(i.text) ? '▶ Session gestartet'
+        : /^unlock\b/i.test(i.text) ? '■ Session beendet' : esc(i.text);
+      return `<li><span class="t">${fmt(i.date)}</span>
+        <span class="who" style="color:${color};border:1px solid ${color}55">${i.tag}</span><span>${text}</span></li>`;
+    }).join('');
+  }
+  loadActivity();
+  setInterval(loadActivity, 120000);
 </script>
 </body>
 </html>
