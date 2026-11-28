@@ -1,5 +1,6 @@
 // DOM HUD + menus. Large touch targets, German texts.
-import { GAME } from './config.js';
+import { GAME, CONFIG } from './config.js';
+import { buildOptions, rebuildCost } from './sim/actions.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -57,7 +58,7 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Neues Spiel?'),
-        el('p', {}, 'Der aktuelle Spielstand geht verloren (dauerhafte Freischaltungen bleiben).'),
+        el('p', {}, 'Der aktuelle Spielstand geht verloren.'),
         el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Ja, neu starten'),
         el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
       ) }, 'Neues Spiel'),
@@ -96,12 +97,118 @@ export function createUI(root, handlers) {
     );
   }
 
+  // --- Bottom-right main action -------------------------------------------
+  const mainBtn = el('button', { class: 'btn main-action', onclick: () => handlers.onMainAction() }, '');
+  root.append(mainBtn);
+
+  // --- Ability bar (night) ---------------------------------------------------
+  const fr = CONFIG.abilities.fireRain;
+  const abilityBtn = el('button', { class: 'btn ability', onclick: () => handlers.onArmAbility('fireRain') },
+    el('span', { class: 'ab-icon' }, fr.icon), el('span', { class: 'ab-name' }, fr.name), el('span', { class: 'ab-cd' }, ''));
+  const abilityBar = el('div', { class: 'ability-bar hidden' }, abilityBtn);
+  root.append(abilityBar);
+
+  // --- Hint banner -------------------------------------------------------------
+  const hint = el('div', { class: 'hint hidden' });
+  root.append(hint);
+
+  // --- Slot sheet (day) ------------------------------------------------------
+  const sheet = el('div', { class: 'sheet hidden' });
+  root.append(sheet);
+
+  function statLine(def) {
+    const parts = [];
+    if (def.income) parts.push(`+${def.income} Gold/Morgen`);
+    if (def.range) parts.push(`${def.damage} Schaden alle ${def.interval} s · Reichweite ${def.range}`);
+    parts.push(`${def.hp} LP`);
+    return parts.join(' · ');
+  }
+
+  function openSlot(state, slot) {
+    const isWall = slot.kind === 'wall';
+    const title = isWall ? 'Straße' : 'Bauplatz';
+    const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
+    const body = [];
+    const b = slot.building;
+    if (!b) {
+      for (const type of buildOptions(slot)) {
+        const def = CONFIG.buildings[type];
+        const afford = state.gold >= def.cost;
+        body.push(el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onBuild(slot.id, type) },
+          el('span', { class: 'opt-icon' }, def.icon),
+          el('span', { class: 'opt-text' },
+            el('span', { class: 'opt-name' }, def.name),
+            el('span', { class: 'opt-desc' }, def.desc),
+            el('span', { class: 'opt-stat' }, statLine(def))),
+          el('span', { class: 'opt-cost' }, `🪙 ${def.cost}`)));
+      }
+    } else {
+      const def = CONFIG.buildings[b.type];
+      body.push(el('div', { class: 'info' },
+        el('div', { class: 'opt-name' }, `${def.icon} ${def.name}${b.ruined ? ' (Ruine)' : ''}`),
+        el('div', { class: 'opt-desc' }, def.desc),
+        el('div', { class: 'opt-stat' }, statLine(def))));
+      if (b.ruined) {
+        const cost = rebuildCost(b.type);
+        body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onRebuild(slot.id) },
+          el('span', { class: 'opt-icon' }, '⚒'),
+          el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Wiederaufbauen'),
+            el('span', { class: 'opt-desc' }, 'Ruinen bringen nichts, bis sie wieder stehen.')),
+          el('span', { class: 'opt-cost' }, `🪙 ${cost}`)));
+      } else {
+        body.push(el('p', { class: 'muted' }, 'Ausbaustufen folgen in einer späteren Version.'));
+      }
+    }
+    sheet.replaceChildren(el('div', { class: 'sheet-head' }, el('h3', {}, title), close), ...body);
+    sheet.classList.remove('hidden');
+  }
+
+  function closeSlot() { sheet.classList.add('hidden'); }
+
+  // --- End screen ----------------------------------------------------------
+  function showEnd(state) {
+    const won = state.phase === 'won';
+    const st = state.stats;
+    openModal(
+      el('h2', {}, won ? '👑 Das Reich hält stand!' : '🔥 Die Burg ist gefallen'),
+      el('p', {}, won
+        ? `Du hast alle ${CONFIG.nights.victoryNight} Nächte überstanden.`
+        : `In Nacht ${state.night} haben die Plünderer die Burg eingenommen.`),
+      el('p', { class: 'muted' }, `Besiegte Gegner: ${st.kills} · Gebaut: ${st.built} · Verlorene Gebäude: ${st.lost} · Gold verdient: ${st.goldEarned}`),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neues Spiel'),
+    );
+  }
+
   let lastResources = '';
+
+  let lastHud = '';
 
   return {
     showToast,
     openModal,
     closeModal,
+    openSlot,
+    closeSlot,
+    showEnd,
+    /** Per-frame HUD update; touches the DOM only when something changed. */
+    update(state, view) {
+      const day = state.phase === 'day';
+      const night = state.phase === 'night';
+      const ab = state.abilities.fireRain;
+      const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
+      const key = `${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
+      if (key === lastHud) return;
+      lastHud = key;
+      mainBtn.disabled = night;
+      mainBtn.textContent = day ? `🌙 Nacht ${state.night} beginnen` : night ? `⚔ Noch ${left} Gegner` : 'Neues Spiel';
+      mainBtn.classList.toggle('ended', !day && !night);
+      abilityBar.classList.toggle('hidden', !night);
+      abilityBtn.classList.toggle('armed', !!view.armed);
+      abilityBtn.disabled = ab.cd > 0;
+      abilityBtn.querySelector('.ab-cd').textContent = ab.cd > 0 ? `${Math.ceil(ab.cd)} s` : (view.armed ? 'Ziel antippen' : 'bereit');
+      hint.textContent = view.hint || '';
+      hint.classList.toggle('hidden', !view.hint);
+    },
     setSpeed(speed) {
       for (const b of speedButtons) b.classList.toggle('active', Number(b.dataset.speed) === speed);
     },

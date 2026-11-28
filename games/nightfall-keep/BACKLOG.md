@@ -5,20 +5,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### NK-001 Spielbarer Kern-Loop → v0.1.0
-Ersetzt den Fundament-Platzhalter. Datenmodell für Regionen, Bauplätze, Gebäude, Gegner und Nächte **datengetrieben in `config.js`**.
-- [ ] Karte mit Burg im Zentrum, Startregion mit 8 Bauplätzen, 6 angrenzende dunkle Regionen (noch nicht eroberbar).
-- [ ] Tag: Haus, Bogenturm, Palisade baubar (Tap auf Bauplatz → Panel). Wellenvorschau mit Pfeilen an den Rändern.
-- [ ] Nacht: Plünderer kommen über Pfade, greifen Gebäude auf dem Weg und dann die Burg an; Türme schießen automatisch.
-- [ ] Eine Königsfähigkeit: **Feuerregen** (Abklingzeit, Tap auf Zielgebiet).
-- [ ] Morgen: Einkommen. Sieg nach Nacht 5 (vorläufig), Niederlage wenn die Burg fällt; Endscreens mit „Neues Spiel“.
-- [ ] Tests: Bauen/Kosten, Einkommen, Fähigkeit-Abklingzeit, Simulation „ohne Bauen verliert man bis Nacht 5, sinnvolle Strategie gewinnt“.
-
-## Als Nächstes
-
-### NK-002 Expansion
+### NK-002 Expansion → v0.2.0
 - [ ] Angrenzende Regionen erobern (Gold + Truppen aus Kaserne), neue Bauplätze und Rohstofffelder, neue Angriffsrichtungen.
 - [ ] Kaserne + Truppen (verteidigen nachts automatisch an der nächsten Front).
+- [ ] Sieg weiterhin vorläufig; Wellen-Tabelle und Bot-Tests an die größere Karte anpassen.
+
+## Als Nächstes
 
 ### NK-003 Upgrade-Stufen und Pfade (VISION §4)
 
@@ -39,6 +31,11 @@ Ersetzt den Fundament-Platzhalter. Datenmodell für Regionen, Bauplätze, Gebäu
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
+- Reichweitenkreis schon im Bau-Panel als Vorschau zeigen, bevor man den Turm kauft.
+- Gegner-Info beim Antippen in der Nacht (LP, Ziel).
+
 ## Erledigt
+
+- NK-001 Spielbarer Kern-Loop: Burg, Bauplätze + Straßenplätze, Haus/Bogenturm/Palisade, Wellenvorschau, Plünderer, Feuerregen, Morgen mit Einkommen/Ruinen, Sieg nach Nacht 5, Bot-Balancing-Tests – v0.1.0
 
 - NK-000 Fundament: Engine (Loop, Touch, Kamera, Speichern/Export), HUD, Tests, Smoke-Test – v0.0.1

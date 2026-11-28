@@ -1,0 +1,50 @@
+// Day-side rules: morning income, repairs, night transitions.
+import { CONFIG } from '../config.js';
+import { planNight } from './waves.js';
+
+/** Gold the realm earns at the next morning. */
+export function morningIncome(state) {
+  let income = CONFIG.economy.castleIncome;
+  for (const s of state.slots) {
+    const b = s.building;
+    if (b && !b.ruined) income += CONFIG.buildings[b.type].income || 0;
+  }
+  return income;
+}
+
+export function startNight(state) {
+  state.phase = 'night';
+  state.nightTime = 0;
+  state.report = null;
+}
+
+/** Night survived: repairs, income, next plan or victory. */
+export function morning(state) {
+  const survived = state.night;
+  let ruins = 0;
+  for (const s of state.slots) {
+    const b = s.building;
+    if (!b) continue;
+    if (b.ruined) { ruins += 1; continue; }
+    b.hp = b.maxHp; b.cd = 0; b.hit = 0;
+  }
+  state.castle.hp = state.castle.maxHp;
+  state.castle.cd = 0;
+  state.projectiles.length = 0;
+  state.strikes.length = 0;
+  state.fx.length = 0;
+  state.abilities.fireRain.cd = 0;
+
+  if (survived >= CONFIG.nights.victoryNight) {
+    state.phase = 'won';
+    state.report = { night: survived, income: 0, ruins };
+    return;
+  }
+  const income = morningIncome(state);
+  state.gold += income;
+  state.stats.goldEarned += income;
+  state.night = survived + 1;
+  state.phase = 'day';
+  state.wave = planNight(state, state.night);
+  state.report = { night: survived, income, ruins };
+}

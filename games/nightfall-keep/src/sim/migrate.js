@@ -2,10 +2,16 @@
 //   1. bump SAVE_VERSION in state.js
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
-import { SAVE_VERSION } from './state.js';
+import { SAVE_VERSION, createState } from './state.js';
 
 const STEPS = {
-  // Example: 1: (s) => { s.newField = 0; return s; },  // upgrades v1 -> v2
+  // v1 was the foundation build without gameplay (only tile markers):
+  // start a fresh realm, keeping the seed.
+  1: (s) => {
+    const fresh = createState(s.seed ?? 1);
+    fresh.saveVersion = 1; // migrate() increments
+    return fresh;
+  },
 };
 
 export function migrate(data) {

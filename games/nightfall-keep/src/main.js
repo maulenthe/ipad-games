@@ -2,6 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { createState, step } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
+import { mapBounds, ownedBounds } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
@@ -14,16 +15,31 @@ const saver = createSaver(GAME.slug);
 let state = saver.load() ?? createState();
 let speed = 1;
 let speedBeforeModal = 1;
+let selectedSlot = null;
+let armed = null; // ability waiting for a target tap
+let lastPhase = state.phase;
 
-const T = CONFIG.world.tile;
+const mb = mapBounds(state.regions);
 const cam = createCamera({
-  x: (state.world.cols * T) / 2,
-  y: (state.world.rows * T) / 2,
-  zoom: CONFIG.camera.startZoom,
+  x: 0, y: 0,
   minZoom: CONFIG.camera.minZoom,
   maxZoom: CONFIG.camera.maxZoom,
-  bounds: { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T },
+  bounds: mb,
 });
+
+// HUD (top) and the action bar (bottom) cover part of the screen.
+const HUD_TOP = 70;
+const HUD_BOTTOM = 100;
+
+function fitCamera() {
+  const b = ownedBounds(state.regions);
+  const w = (b.maxX - b.minX) * CONFIG.camera.fitMargin;
+  const h = (b.maxY - b.minY) * CONFIG.camera.fitMargin;
+  cam.zoom = Math.max(cam.minZoom, Math.min(cam.maxZoom,
+    Math.min(cam.viewW / w, (cam.viewH - HUD_TOP - HUD_BOTTOM) / h)));
+  cam.x = (b.minX + b.maxX) / 2;
+  cam.y = (b.minY + b.maxY) / 2 - (HUD_TOP - HUD_BOTTOM) / 2 / cam.zoom;
+}
 
 const renderer = createRenderer(canvas);
 function resize() {
@@ -32,13 +48,28 @@ function resize() {
   renderer.resize(w, h);
   setViewport(cam, w, h);
 }
-window.addEventListener('resize', resize);
+window.addEventListener('resize', () => { resize(); fitCamera(); });
 resize();
+fitCamera();
 
 function dispatch(action) {
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
   return result;
+}
+
+function selectSlot(id) {
+  selectedSlot = id;
+  if (id == null) ui.closeSlot(); else ui.openSlot(state, state.slots[id]);
+}
+
+function newGame() {
+  state = createState();
+  lastPhase = state.phase;
+  selectSlot(null);
+  armed = null;
+  saver.save(state);
+  fitCamera();
 }
 
 const ui = createUI(document.getElementById('ui'), {
@@ -47,31 +78,93 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
-  onNewGame() { state = createState(); saver.save(state); },
+  onNewGame: newGame,
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); return null; }
+    try { state = saver.importCode(code); lastPhase = state.phase; selectSlot(null); saver.save(state); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
+  onMainAction() {
+    if (state.phase === 'day') {
+      if (dispatch({ type: 'startNight' }).ok) { selectSlot(null); saver.save(state); }
+    } else if (state.phase === 'won' || state.phase === 'lost') {
+      ui.showEnd(state);
+    }
+  },
+  onArmAbility(id) { armed = armed === id ? null : id; },
+  onBuild(slot, building) {
+    if (dispatch({ type: 'build', slot, building }).ok) { ui.openSlot(state, state.slots[slot]); saver.save(state); }
+  },
+  onRebuild(slot) {
+    if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); saver.save(state); }
+  },
+  onCloseSlot: () => selectSlot(null),
 });
 ui.setSpeed(speed);
+
+function slotAt(wx, wy) {
+  const r = CONFIG.map.tapRadius;
+  let best = null; let bestD = r * r;
+  for (const s of state.slots) {
+    const d = (s.x - wx) ** 2 + (s.y - wy) ** 2;
+    if (d <= bestD) { best = s; bestD = d; }
+  }
+  return best;
+}
 
 attachInput(canvas, {
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);
-    dispatch({ type: 'toggleMarker', col: Math.floor(w.x / T), row: Math.floor(w.y / T) });
+    if (state.phase === 'night') {
+      if (armed === 'fireRain') {
+        if (dispatch({ type: 'fireRain', x: w.x, y: w.y }).ok) armed = null;
+      }
+      return;
+    }
+    if (state.phase !== 'day') return;
+    const s = slotAt(w.x, w.y);
+    selectSlot(s && s.id !== selectedSlot ? s.id : null);
   },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
 });
 
+function currentHint() {
+  if (selectedSlot != null) return '';
+  if (state.phase === 'day' && state.night === 1 && !state.slots.some((s) => s.building)) {
+    return 'Tippe auf einen Bauplatz (+), um zu bauen. Rote Pfeile zeigen, woher heute Nacht Plünderer kommen.';
+  }
+  if (state.phase === 'night' && armed) return 'Tippe auf die Karte: Dort fällt der Feuerregen.';
+  if (state.phase === 'night' && state.night === 1 && state.abilities.fireRain.cd === 0 && state.enemies.length > 0) {
+    return 'Tipp: Feuerregen unten antippen, dann auf eine Gegnergruppe.';
+  }
+  return '';
+}
+
+function onPhaseChange(prev) {
+  if (prev === 'night' && state.phase === 'day' && state.report) {
+    const r = state.report;
+    ui.showToast(`☀ Nacht ${r.night} überstanden: +${r.income} Gold${r.ruins ? ` · ${r.ruins} Ruine${r.ruins > 1 ? 'n' : ''}` : ''}`);
+    armed = null;
+  }
+  if (state.phase === 'won' || state.phase === 'lost') {
+    armed = null;
+    ui.showEnd(state);
+  }
+  saver.save(state);
+}
+
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
   getSpeed: () => speed,
   update: (dt) => step(state, dt),
-  render: (alpha) => {
-    ui.setResources([['⏱', `${Math.floor(state.time)} s`], ['◆', state.markers.length]]);
-    renderer.draw(state, cam, alpha);
+  render: () => {
+    if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
+    const items = [['🪙', state.gold], ['🌙', `Nacht ${state.night}/${CONFIG.nights.victoryNight}`]];
+    if (state.phase === 'night') items.push(['🏰', `${Math.ceil(state.castle.hp)}/${state.castle.maxHp}`]);
+    ui.setResources(items);
+    ui.update(state, { armed, hint: currentHint() });
+    renderer.draw(state, cam, { selectedSlot, now: performance.now() / 1000 });
   },
 });
 loop.start();
@@ -83,4 +176,24 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
-window.__game = { get state() { return state; }, dispatch, cam };
+window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot };
+
+// Smoke run: on a fresh game build a small defence, start night 1 and fast-forward into the fight.
+window.__smoke = () => {
+  if (state.phase !== 'day' || state.night !== 1 || state.slots.some((s) => s.building)) return;
+  selectSlot(null);
+  const road = state.paths[state.wave.attacks[0].pathId];
+  const a = Math.atan2(road.sy, road.sx);
+  const builds = state.slots.filter((s) => s.kind === 'build')
+    .sort((p, q) => Math.abs(Math.atan2(Math.sin(Math.atan2(p.y, p.x) - a), Math.cos(Math.atan2(p.y, p.x) - a)))
+      - Math.abs(Math.atan2(Math.sin(Math.atan2(q.y, q.x) - a), Math.cos(Math.atan2(q.y, q.x) - a))));
+  dispatch({ type: 'build', slot: builds[0].id, building: 'archer' });
+  dispatch({ type: 'build', slot: builds[builds.length - 1].id, building: 'house' });
+  const wall = state.slots.find((s) => s.kind === 'wall' && s.pathId === road.id);
+  dispatch({ type: 'build', slot: wall.id, building: 'palisade' });
+  dispatch({ type: 'startNight' });
+  const dt = 1 / CONFIG.sim.tickRate;
+  for (let i = 0; i < 14 * CONFIG.sim.tickRate; i++) step(state, dt);
+  const e = state.enemies[0];
+  if (e) dispatch({ type: 'fireRain', x: e.x, y: e.y });
+};

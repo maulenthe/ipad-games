@@ -16,10 +16,13 @@ test('same seed -> same random sequence (determinism)', () => {
   assert.deepEqual(seqA, seqB);
 });
 
-test('simulation step advances time', () => {
+test('simulation step advances time at night only', () => {
   const s = createState(1);
   for (let i = 0; i < 20; i++) step(s, 0.05);
   assert.equal(s.tick, 20);
+  assert.equal(s.time, 0, 'time stands still by day');
+  applyAction(s, { type: 'startNight' });
+  for (let i = 0; i < 20; i++) step(s, 0.05);
   assert.ok(Math.abs(s.time - 1) < 1e-9);
 });
 

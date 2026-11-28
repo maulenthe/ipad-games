@@ -1,0 +1,47 @@
+// Night planning: which roads are attacked by what, and when each enemy appears.
+import { CONFIG } from '../config.js';
+import { random } from '../engine/rng.js';
+
+/** Waves definition of night n (1-based). Nights past the table reuse the last entry. */
+export function waveDef(n) {
+  const list = CONFIG.nights.waves;
+  return list[Math.min(n, list.length) - 1];
+}
+
+/**
+ * Plans night n. Called at the start of each day so the wave preview can show it.
+ * Returns { night, attacks: [{ pathId, counts: {type: n} }], queue: [{ t, pathId, type }], next }.
+ */
+export function planNight(state, n) {
+  const def = waveDef(n);
+  const N = CONFIG.nights;
+  // Pick `dirs` distinct roads (seeded shuffle).
+  const ids = state.paths.map((p) => p.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(random(state) * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  const roads = ids.slice(0, Math.min(def.dirs, ids.length)).sort((a, b) => a - b);
+
+  const attacks = [];
+  const queue = [];
+  for (const pathId of roads) {
+    const counts = {};
+    let t = 0;
+    for (const g of def.groups) {
+      counts[g.type] = (counts[g.type] || 0) + g.count;
+      for (let i = 0; i < g.count; i++) {
+        queue.push({ t, pathId, type: g.type });
+        t += N.spawnInterval;
+      }
+      t += N.groupGap - N.spawnInterval;
+    }
+    attacks.push({ pathId, counts });
+  }
+  queue.sort((a, b) => a.t - b.t || a.pathId - b.pathId);
+  return { night: n, attacks, queue, next: 0 };
+}
+
+export function waveTotal(wave) {
+  return wave.queue.length;
+}

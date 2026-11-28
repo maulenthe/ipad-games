@@ -1,25 +1,46 @@
 // Pure game state + simulation step. No DOM access in this folder.
 import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
+import { buildMap } from './map.js';
+import { planNight } from './waves.js';
+import { stepNight } from './combat.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export function createState(seed = Date.now()) {
-  return {
+  const map = buildMap();
+  const state = {
     saveVersion: SAVE_VERSION,
     seed,
     rng: seedRng(seed),
     tick: 0,
-    time: 0, // simulated seconds
-    world: { cols: CONFIG.world.cols, rows: CONFIG.world.rows },
-    // Placeholder content of the foundation build: tapped tiles get a marker.
-    // The game agent replaces this with the real game model in v0.1.
-    markers: [],
+    time: 0, // simulated seconds of night time (total)
+    nightTime: 0, // seconds since the current night began
+    phase: 'day', // day | night | won | lost
+    night: 1, // the upcoming (or running) night
+    gold: CONFIG.economy.startGold,
+    castle: { hp: CONFIG.castle.hp, maxHp: CONFIG.castle.hp, cd: 0 },
+    regions: map.regions,
+    paths: map.paths,
+    slots: map.slots,
+    wave: null, // plan of the upcoming/running night, see waves.js
+    enemies: [],
+    projectiles: [],
+    strikes: [], // pending fire rain impacts
+    fx: [],
+    abilities: { fireRain: { cd: 0 } },
+    nextId: 1,
+    report: null, // summary of the last morning
+    stats: { kills: 0, built: 0, lost: 0, goldEarned: 0 },
   };
+  state.wave = planNight(state, state.night);
+  return state;
 }
 
-/** Advance the simulation by dt seconds. Must stay deterministic. */
+/** Advance the simulation by dt seconds. Must stay deterministic. Time stands still by day. */
 export function step(state, dt) {
   state.tick += 1;
+  if (state.phase !== 'night') return;
   state.time += dt;
+  stepNight(state, dt);
 }
