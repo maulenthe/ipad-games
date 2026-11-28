@@ -13,9 +13,12 @@ export function centerOf(b) {
   return { x: b.col + s / 2, y: b.row + s / 2 };
 }
 
-/** Effective depot stats of a building (null if it is not a depot). */
+/** Effective depot stats of a building at its current stage (null if it is not a depot). */
 export function depotStats(b) {
-  return def(b.type).depot ?? null;
+  const d = def(b.type);
+  if (!d.depot) return null;
+  const level = b.level ?? 1;
+  return level > 1 ? d.upgrades[level - 2] : d.depot;
 }
 
 export function getNetwork(state) {

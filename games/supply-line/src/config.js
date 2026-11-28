@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.3.0',
+  version: '0.4.0',
 };
 
 export const CONFIG = {
@@ -122,12 +122,22 @@ export const CONFIG = {
     hq: {
       name: 'Hauptquartier', size: 2, cost: 0, fixed: true,
       depot: { radius: 4, throughput: 6 },
+      // Stage II / III (VISION §4), unlocked by research, paid in gold.
+      upgrades: [
+        { radius: 5, throughput: 10, cost: 80, tech: 'depot2' },
+        { radius: 6, throughput: 16, cost: 140, tech: 'depot3' },
+      ],
       storageCap: 200,
+      storageCapTech: 400, // with research "Lagerhaus"
       startStock: { wood: 0, bolts: 30 },
     },
     depot: {
       name: 'Depot', short: 'Depot', size: 1, cost: 40, category: 'logistik',
       depot: { radius: 3, throughput: 4 },
+      upgrades: [
+        { radius: 4, throughput: 8, cost: 50, tech: 'depot2' },
+        { radius: 5, throughput: 14, cost: 90, tech: 'depot3' },
+      ],
       hint: 'Erweitert das Netz (Radius 3)',
     },
     sawmill: {
@@ -150,13 +160,45 @@ export const CONFIG = {
       inCap: { bolts: 20 },
       hint: 'Verbraucht 1 Bolzen pro Schuss',
     },
+    lab: {
+      name: 'Labor', short: 'Labor', size: 1, cost: 60, category: 'logistik',
+      recipe: { in: { bolts: 1 }, out: {}, time: 3 },
+      fp: 1, // research points per finished cycle
+      inCap: { bolts: 10 },
+      hint: '1 Bolzen → 1 Forschungspunkt / 3 s',
+    },
   },
   // Order of the build bar.
-  buildMenu: ['depot', 'sawmill', 'boltshop', 'crossbow'],
+  buildMenu: ['depot', 'sawmill', 'boltshop', 'crossbow', 'lab'],
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
-  priority: { towerHigh: -1, tower: 0, processor: 1, hq: 2 },
+  priority: { towerHigh: -1, tower: 0, processor: 1, lab: 2, hq: 3 },
   // Tower targeting modes (VISION §6). First entry is the default.
   targetModes: ['first', 'last', 'strong', 'near'],
+
+  // --- Technology tree (VISION §8) ------------------------------------------
+  // Nodes cost research points (FP) and require their predecessors.
+  // soon: shown in the tree but not researchable yet (content arrives with a later version).
+  tech: {
+    branches: [
+      { id: 'industrie', name: 'Industrie' },
+      { id: 'logistik', name: 'Logistik' },
+      { id: 'feuerkraft', name: 'Feuerkraft' },
+    ],
+    nodes: {
+      doubleShift: { branch: 'industrie', name: 'Doppelschicht', cost: 120, requires: [], desc: 'Alle Fabriken arbeiten 25 % schneller.' },
+      chainB: { branch: 'industrie', name: 'Kette B: Eisen & Granaten', cost: 100, requires: [], soon: 'v0.5', desc: 'Mine, Zeche, Schmelze, Gießerei und Dampfmörser.' },
+      depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Depots und HQ ausbaubar auf Stufe II: größerer Radius, doppelter Durchsatz.' },
+      storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },
+      depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Stufe III: noch mehr Radius und Durchsatz.' },
+      ammoEff: { branch: 'feuerkraft', name: 'Munitionseffizienz', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
+      reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
+    },
+    effects: {
+      doubleShiftSpeed: 1.25, // production speed factor
+      ammoSaving: 0.2, // share of ammo saved per shot
+      reserveFactor: 1.5, // tower ammo capacity factor
+    },
+  },
 
   // --- Map 1 "Kohlental" (VISION §10) -----------------------------------------
   maps: {

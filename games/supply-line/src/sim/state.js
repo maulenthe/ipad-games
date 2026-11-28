@@ -7,7 +7,7 @@ import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistic
 import { stepEnemies, stepTowers, stepFx } from './combat.js';
 import { stepWaves, checkWaveEnd } from './waves.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export function createState(seed = Date.now(), mapId = 'kohlental') {
   const map = getMap(mapId);
@@ -23,6 +23,8 @@ export function createState(seed = Date.now(), mapId = 'kohlental') {
     netRev: 0, // bumped whenever buildings change (network cache key)
     gold: CONFIG.economy.startGold,
     lives: CONFIG.economy.startLives,
+    fp: 0, // research points
+    tech: {}, // researched nodes: { id: true }
     phase: 'build', // build | wave | won | lost
     wave: 0, // number of the current / last started wave
     countdown: CONFIG.waves.firstBuildSeconds,

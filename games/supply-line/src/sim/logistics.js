@@ -1,6 +1,7 @@
 // Production, delivery requests over the depot network, throughput limits and carriers.
 import { CONFIG } from '../config.js';
-import { getNetwork, def, centerOf } from './network.js';
+import { getNetwork, def, centerOf, depotStats } from './network.js';
+import { recipeTime, capOf, hqCap } from './tech.js';
 import { kindOf } from './buildings.js';
 
 const L = CONFIG.logistics;
@@ -14,7 +15,7 @@ function byId(state, id) {
 export function refillTokens(state, dt) {
   const k = Math.min(1, dt / L.loadSmoothing);
   for (const b of state.buildings) {
-    const d = def(b.type).depot;
+    const d = depotStats(b);
     if (!d) continue;
     b.tokens = Math.min(d.throughput, b.tokens + d.throughput * dt);
     // Load = moving average of deliveries per second relative to throughput.
@@ -52,7 +53,7 @@ export function stepProduction(state, dt) {
       for (const g in r.in) if ((b.input[g] ?? 0) < r.in[g]) hasInput = false;
       let outAmount = 0;
       for (const g in r.out) outAmount += r.out[g];
-      const room = outTotal(b) + outAmount <= def(b.type).outCap;
+      const room = outAmount === 0 || outTotal(b) + outAmount <= def(b.type).outCap;
       if (hasInput && room) {
         for (const g in r.in) { b.input[g] -= r.in[g]; count(b.used, g, r.in[g]); }
         b.working = true;
@@ -64,8 +65,10 @@ export function stepProduction(state, dt) {
     if (b.working) {
       b.status = 'working';
       b.progress += dt;
-      if (b.progress >= r.time - 1e-9) {
+      if (b.progress >= recipeTime(state, b) - 1e-9) {
         for (const g in r.out) { b.output[g] += r.out[g]; count(b.made, g, r.out[g]); }
+        const fp = def(b.type).fp;
+        if (fp) { state.fp += fp; count(b.made, 'fp', fp); }
         b.working = false;
         b.progress = 0;
       }
@@ -159,7 +162,7 @@ export function dispatch(state) {
     if (!net.online(c)) continue;
     const caps = def(c.type).inCap;
     for (const g in caps) {
-      const cap = caps[g];
+      const cap = capOf(state, c, g);
       let have = c.input[g] + c.incoming[g];
       if (have < cap * L.requestBelow) c.req[g] = true;
       while (c.req[g] && have < cap) {
@@ -173,7 +176,7 @@ export function dispatch(state) {
   // Surplus goes to the HQ storage.
   const hq = state.buildings.find((b) => b.type === 'hq');
   if (!hq) return;
-  const capHq = def('hq').storageCap;
+  const capHq = hqCap(state);
   for (const b of state.buildings) {
     const d = def(b.type);
     if (!d.recipe || !net.online(b)) continue;
@@ -195,7 +198,7 @@ export function stepCarriers(state, dt) {
       const dst = byId(state, k.to);
       if (dst) {
         dst.incoming[k.good] = Math.max(0, (dst.incoming[k.good] ?? 0) - 1);
-        if (dst.type === 'hq') dst.store[k.good] = Math.min(def('hq').storageCap, dst.store[k.good] + 1);
+        if (dst.type === 'hq') dst.store[k.good] = Math.min(hqCap(state), dst.store[k.good] + 1);
         else dst.input[k.good] += 1;
       }
       continue; // delivered (or lost if the target was demolished)

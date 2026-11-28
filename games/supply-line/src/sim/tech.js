@@ -1,0 +1,72 @@
+// Technology tree (VISION §8) and every effect it has on the rules. Other modules ask here
+// instead of reading raw config values, so research applies everywhere consistently.
+import { CONFIG } from '../config.js';
+import { def } from './network.js';
+
+const TECH = CONFIG.tech;
+
+export function hasTech(state, id) {
+  return !!state.tech?.[id];
+}
+
+/** { ok } or { ok: false, reason } – whether node id can be researched right now. */
+export function checkResearch(state, id) {
+  const n = TECH.nodes[id];
+  if (!n) return { ok: false, reason: 'Unbekannte Forschung' };
+  if (hasTech(state, id)) return { ok: false, reason: 'Schon erforscht' };
+  if (n.soon) return { ok: false, reason: `Kommt mit ${n.soon}` };
+  const missing = n.requires.filter((r) => !hasTech(state, r));
+  if (missing.length) return { ok: false, reason: `Erst erforschen: ${missing.map((r) => TECH.nodes[r].name).join(', ')}` };
+  if (state.fp < n.cost) return { ok: false, reason: `Nicht genug Forschungspunkte (${n.cost} benötigt)` };
+  return { ok: true };
+}
+
+export function research(state, id) {
+  const check = checkResearch(state, id);
+  if (!check.ok) return check;
+  state.fp -= TECH.nodes[id].cost;
+  state.tech[id] = true;
+  return { ok: true };
+}
+
+/** Seconds per production cycle, including "Doppelschicht". */
+export function recipeTime(state, b) {
+  const t = def(b.type).recipe.time;
+  return hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t;
+}
+
+/** Input capacity of building b for good g, including "Notreserve" for towers. */
+export function capOf(state, b, g) {
+  const d = def(b.type);
+  const base = d.inCap?.[g] ?? 0;
+  return d.tower && hasTech(state, 'reserve') ? Math.round(base * TECH.effects.reserveFactor) : base;
+}
+
+/** HQ storage capacity per good, including "Lagerhaus". */
+export function hqCap(state) {
+  const d = def('hq');
+  return hasTech(state, 'storage') ? d.storageCapTech : d.storageCap;
+}
+
+/** Ammo actually consumed per shot (fractional, see combat.js). */
+export function ammoPerShot(state, b) {
+  const t = def(b.type).tower;
+  return hasTech(state, 'ammoEff') ? t.ammoPerShot * (1 - TECH.effects.ammoSaving) : t.ammoPerShot;
+}
+
+/** Next depot stage of b: { level, radius, throughput, cost, tech } or null at max level. */
+export function nextDepotStage(b) {
+  const ups = def(b.type).upgrades;
+  if (!ups) return null;
+  const stage = ups[(b.level ?? 1) - 1];
+  return stage ? { level: (b.level ?? 1) + 1, ...stage } : null;
+}
+
+/** { ok } or { ok: false, reason } – whether depot b can be upgraded now (incl. gold). */
+export function checkDepotUpgrade(state, b) {
+  const next = nextDepotStage(b);
+  if (!next) return { ok: false, reason: 'Höchste Stufe erreicht' };
+  if (!hasTech(state, next.tech)) return { ok: false, reason: `Erfordert Forschung „${TECH.nodes[next.tech].name}“` };
+  if (state.gold < next.cost) return { ok: false, reason: `Nicht genug Gold (${next.cost} benötigt)` };
+  return { ok: true };
+}

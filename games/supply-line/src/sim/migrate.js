@@ -25,6 +25,18 @@ const STEPS = {
     s.stats.earlyGold ??= 0;
     return s;
   },
+  // v3 (v0.3) -> v4: research points, tech tree, depot stages, fractional ammo.
+  3: (s) => {
+    s.fp ??= 0;
+    s.tech ??= {};
+    for (const b of s.buildings) {
+      const d = CONFIG.buildings[b.type];
+      b.invested ??= d?.cost ?? 0;
+      if (d?.depot) b.level ??= 1;
+      if (d?.tower) b.ammoDebt ??= 0;
+    }
+    return s;
+  },
 };
 
 export function migrate(data) {

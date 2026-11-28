@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.4.0 – 2026-11-29 · Labor und Forschung
+- **Labor (60 Gold):** verwandelt Bolzen in Forschungspunkte (FP). Es wird erst beliefert, wenn die Türme versorgt sind – Forschung und Munition konkurrieren also um dieselben Bolzen.
+- **Forschungsbaum** (Knopf „Forschung“ unten links, leuchtet, sobald etwas erforschbar ist) mit drei Ästen:
+  - *Industrie:* Doppelschicht (+25 % Produktionstempo). Kette B (Eisen & Granaten) ist schon zu sehen und kommt mit v0.5.
+  - *Logistik:* Depot II und III, Lagerhaus (HQ lagert 400 statt 200).
+  - *Feuerkraft:* Munitionseffizienz (−20 % Verbrauch), Notreserve (+50 % Munition im Turm).
+- **Depots und HQ ausbauen:** Nach der Forschung im Infopanel auf Stufe II/III ausbauen – größerer Radius, mehr Durchsatz. Goldene Punkte zeigen die Stufe.
+- Ein Labor reicht in einer Partie für etwa die Hälfte des Baums – du musst dich entscheiden.
+- FP stehen oben in der Leiste. Spielstände bleiben erhalten.
+
 ## v0.3.0 – 2026-11-29 · Lesbare Logistik
 - **Netz-Ansicht:** Neuer Knopf „Netz“ unten links zeigt alle Depot-Radien und die Auslastung jedes Depots: grün = frei, gelb = gut ausgelastet, rot = Engpass.
 - **Infopanel ausgebaut:** Sägewerk, Werkstatt und Türme zeigen jetzt Verbrauch und Ausstoß pro Minute, Depots ihre Auslastung mit Tipp bei Engpass.

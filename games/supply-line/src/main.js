@@ -3,7 +3,8 @@ import { CONFIG, GAME } from './config.js';
 import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf } from './sim/buildings.js';
-import { getNetwork, def } from './sim/network.js';
+import { getNetwork, def, depotStats } from './sim/network.js';
+import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -93,6 +94,17 @@ const ui = createUI(document.getElementById('ui'), {
     if (r.ok) ui.showToast(high ? 'Dieser Turm wird zuerst beliefert' : 'Normale Nachschub-Priorität');
   },
   onToggleNet() { netOverlay = !netOverlay; },
+  getTechModel: techModel,
+  onResearch(node) {
+    const r = applyAction(state, { type: 'research', node });
+    if (!r.ok) return r.reason;
+    ui.showToast(`Erforscht: ${CONFIG.tech.nodes[node].name}`);
+    return null;
+  },
+  onUpgrade(id) {
+    const r = dispatch({ type: 'upgradeDepot', id });
+    if (r.ok) ui.showToast(`Ausgebaut auf Stufe ${ROMAN[r.level]}`);
+  },
   onStartWave() {
     const r = dispatch({ type: 'startWave' });
     if (r.ok && r.bonus) ui.showToast(`Früh gerufen: +${r.bonus} Gold`);
@@ -143,6 +155,7 @@ function updateValidGrid() {
 const STATUS_TEXT = {
   tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine Bolzen – Versorgung prüfen!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
   producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+  lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Bolzen (Türme haben Vorrang)', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf Holz', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
 };
 
@@ -151,6 +164,45 @@ function goodName(g) { return CONFIG.goods[g].name; }
 function rate(b, which, g) {
   const r = flow.perMinute(state, b, which, g);
   return r === null ? 'misst …' : `${Math.round(r)} / min`;
+}
+
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+
+function techModel() {
+  const T = CONFIG.tech;
+  return {
+    fp: Math.floor(state.fp),
+    branches: T.branches.map((br) => ({
+      name: br.name,
+      nodes: Object.entries(T.nodes).filter(([, n]) => n.branch === br.id).map(([id, n]) => {
+        const c = checkResearch(state, id);
+        let st = 'ok';
+        if (hasTech(state, id)) st = 'done';
+        else if (n.soon) st = 'soon';
+        else if (!c.ok && n.requires.some((r) => !hasTech(state, r))) st = 'locked';
+        else if (!c.ok) st = 'poor';
+        return { id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason: st === 'locked' ? `braucht ${n.requires.map((r) => T.nodes[r].name).join(', ')}` : '' };
+      }),
+    })),
+  };
+}
+
+function anyResearchable() {
+  return Object.keys(CONFIG.tech.nodes).some((id) => checkResearch(state, id).ok);
+}
+
+function upgradeModel(b) {
+  const next = nextDepotStage(b);
+  if (!next) return null;
+  const check = checkDepotUpgrade(state, b);
+  const needsTech = !hasTech(state, next.tech);
+  return {
+    label: `Ausbau auf Stufe ${ROMAN[next.level]} (${next.cost} Gold)`,
+    enabled: check.ok,
+    note: needsTech
+      ? `Erfordert Forschung „${CONFIG.tech.nodes[next.tech].name}“`
+      : `Danach: Radius ${next.radius}, ${next.throughput} Güter/s`,
+  };
 }
 
 const LOAD_TEXT = { ok: ['frei', 'good'], busy: ['gut ausgelastet', 'warn'], full: ['Engpass!', 'bad'] };
@@ -165,6 +217,7 @@ function infoModel() {
   let status = ['', 'good'];
   const lines = [];
   let tower = null;
+  let upgrade = null;
   const loadLine = () => {
     const lvl = depotLoadLevel(b);
     lines.push(['Auslastung', `${Math.round(Math.min(1, b.load) * 100)} % · ${LOAD_TEXT[lvl][0]}`]);
@@ -173,20 +226,30 @@ function infoModel() {
   if (kind === 'hq') {
     const lvl = loadLine();
     status = lvl === 'full' ? ['Engpass: zu viele Lieferungen – Depots entlasten', 'bad'] : ['Lager und Herz des Netzes', 'good'];
-    for (const g in b.store) lines.push([goodName(g), `${b.store[g]} / ${d.storageCap}`]);
-    lines.push(['Netzradius', `${d.depot.radius} Felder`], ['Durchsatz', `${d.depot.throughput} Güter/s`]);
+    for (const g in b.store) lines.push([goodName(g), `${b.store[g]} / ${hqCap(state)}`]);
+    lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
+    upgrade = upgradeModel(b);
   } else if (kind === 'depot') {
     if (!online) status = ['Nicht mit dem Netz verbunden', 'bad'];
     else {
       const lvl = loadLine();
       status = lvl === 'full' ? ['Engpass: weiteres Depot daneben bauen', 'bad'] : ['Verbunden', 'good'];
     }
-    lines.push(['Netzradius', `${d.depot.radius} Felder`], ['Durchsatz', `${d.depot.throughput} Güter/s`]);
+    lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
+    upgrade = upgradeModel(b);
+  } else if (kind === 'lab') {
+    status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
+    for (const g in d.inCap) {
+      lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${capOf(state, b, g)}`]);
+      lines.push([`Verbrauch ${goodName(g)}`, rate(b, 'used', g)]);
+    }
+    lines.push(['Forschung', rate(b, 'made', 'fp').replace('/ min', 'FP / min')]);
+    lines.push(['Rezept', `1 ${goodName(Object.keys(d.recipe.in)[0])} → ${d.fp} FP / ${+recipeTime(state, b).toFixed(2)} s`]);
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
     if (kind === 'tower') {
       const t = d.tower;
-      lines.push(['Munition', `${b.input[t.ammo]} / ${d.inCap[t.ammo]} ${goodName(t.ammo)}`]);
+      lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`]);
       lines.push([`Verbrauch ${goodName(t.ammo)}`, rate(b, 'used', t.ammo)]);
       lines.push(['Schaden', `${t.damage} pro Bolzen`], ['Reichweite', `${t.range} Felder`]);
       tower = { target: b.target, prio: b.prio };
@@ -202,12 +265,12 @@ function infoModel() {
       }
       const ins = Object.entries(r.in).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
       const outs = Object.entries(r.out).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
-      lines.push(['Rezept', `${ins ? `${ins} → ` : ''}${outs} / ${r.time} s`]);
+      lines.push(['Rezept', `${ins ? `${ins} → ` : ''}${outs} / ${+recipeTime(state, b).toFixed(2)} s`]);
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower,
-    refund: d.fixed ? null : refundFor(b.type),
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade,
+    refund: d.fixed ? null : refundFor(b),
   };
 }
 
@@ -224,6 +287,9 @@ function hintText() {
     const fresh = wavePreview(next).find((p) => !seen.has(p.type));
     if (fresh && state.wave > 0) return `Neu in Welle ${next}: ${CONFIG.enemies[fresh.type].name} – ${CONFIG.enemies[fresh.type].hint}`;
   }
+  if (state.phase === 'build' && state.wave >= 3 && state.wave <= 6 && !has('lab') && !tool) {
+    return 'Tipp: Ein Labor macht aus Bolzen Forschungspunkte – z. B. für stärkere Depots oder sparsamere Türme';
+  }
   if (state.wave > 2) return null;
   if (!has('sawmill')) return 'Tipp: Baue ein Sägewerk auf Wald (dunkelgrüne Felder rechts neben dem HQ)';
   if (!has('boltshop')) return 'Tipp: Die Bolzenwerkstatt macht aus 1 Holz 3 Bolzen';
@@ -235,10 +301,12 @@ function hintText() {
 function updateUI() {
   flow.sample(state);
   ui.setNetOverlay(netOverlay);
+  ui.setFp(Math.floor(state.fp), anyResearchable());
   ui.setResources([
     ['gold', '', state.gold],
     ['lives', '', state.lives],
     ['wave', 'Welle', `${state.wave}/${waveCount()}`],
+    ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
   ui.setTool(tool, state.gold);
   ui.setInfo(infoModel());

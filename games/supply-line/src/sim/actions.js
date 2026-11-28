@@ -4,10 +4,12 @@ import { CONFIG } from '../config.js';
 import { checkPlacement, makeBuilding, buildingAt } from './buildings.js';
 import { def } from './network.js';
 import { startWave } from './waves.js';
+import { research, checkDepotUpgrade, nextDepotStage } from './tech.js';
 import { isOver } from './state.js';
 
-export function refundFor(type) {
-  return Math.floor(def(type).cost * CONFIG.economy.refundRate);
+/** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
+export function refundFor(b) {
+  return Math.floor((b.invested ?? def(b.type).cost) * CONFIG.economy.refundRate);
 }
 
 export function applyAction(state, action) {
@@ -32,7 +34,7 @@ export function applyAction(state, action) {
         : buildingAt(state, action.col, action.row);
       if (!b) return { ok: false, reason: 'Hier steht nichts' };
       if (def(b.type).fixed) return { ok: false, reason: 'Das Hauptquartier kann nicht abgerissen werden' };
-      const refund = refundFor(b.type);
+      const refund = refundFor(b);
       state.gold += refund;
       state.buildings.splice(state.buildings.indexOf(b), 1);
       state.netRev += 1;
@@ -42,6 +44,20 @@ export function applyAction(state, action) {
       if (state.phase !== 'build') return { ok: false, reason: 'Die Welle läuft bereits' };
       const bonus = startWave(state, true);
       return bonus === false ? { ok: false, reason: 'Keine weitere Welle' } : { ok: true, bonus };
+    }
+    case 'research':
+      return research(state, action.node);
+    case 'upgradeDepot': {
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (!b || !def(b.type).depot) return { ok: false, reason: 'Nur für Depots und HQ' };
+      const check = checkDepotUpgrade(state, b);
+      if (!check.ok) return check;
+      const next = nextDepotStage(b);
+      state.gold -= next.cost;
+      b.invested = (b.invested ?? 0) + next.cost;
+      b.level = next.level;
+      state.netRev += 1; // radius changed
+      return { ok: true, level: b.level };
     }
     case 'setTarget': {
       const b = state.buildings.find((x) => x.id === action.id);

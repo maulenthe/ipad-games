@@ -2,7 +2,8 @@
 import { CONFIG } from './config.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN } from './sim/map.js';
-import { getNetwork, def, centerOf } from './sim/network.js';
+import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
+import { capOf } from './sim/tech.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 
 export const COLORS = {
@@ -161,6 +162,29 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0) {
       ctx.lineCap = 'butt';
       break;
     }
+    case 'lab': {
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, s * 0.12, '#2c4a52', COLORS.outline);
+      // glass flask
+      ctx.fillStyle = 'rgba(240,240,232,0.85)';
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.06, y + s * 0.26);
+      ctx.lineTo(cx + s * 0.06, y + s * 0.26);
+      ctx.lineTo(cx + s * 0.06, y + s * 0.42);
+      ctx.lineTo(cx + s * 0.22, y + s * 0.72);
+      ctx.lineTo(cx - s * 0.22, y + s * 0.72);
+      ctx.lineTo(cx - s * 0.06, y + s * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#7fd1c4';
+      ctx.beginPath();
+      ctx.moveTo(cx + s * 0.14, y + s * 0.56);
+      ctx.lineTo(cx + s * 0.22, y + s * 0.72);
+      ctx.lineTo(cx - s * 0.22, y + s * 0.72);
+      ctx.lineTo(cx - s * 0.14, y + s * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
     default:
       roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, 6, '#888');
   }
@@ -312,7 +336,7 @@ export function createRenderer(canvas) {
       const c = centerOf(d);
       ctx.strokeStyle = view.valid ? COLORS.netRing : LOAD_COLORS[depotLoadLevel(d)];
       ctx.beginPath();
-      ctx.arc(c.x * T, c.y * T, def(d.type).depot.radius * T, 0, Math.PI * 2);
+      ctx.arc(c.x * T, c.y * T, depotStats(d).radius * T, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.setLineDash([]);
@@ -380,8 +404,14 @@ export function createRenderer(canvas) {
         ctx.fill();
       }
 
+      if (d.depot && (b.level ?? 1) > 1) {
+        ctx.fillStyle = COLORS.gold;
+        for (let i = 0; i < b.level; i++) {
+          ctx.beginPath(); ctx.arc(x + 9 + i * 9, y + s - 9, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
       if (d.tower) {
-        const cap = d.inCap[d.tower.ammo];
+        const cap = capOf(state, b, d.tower.ammo);
         const ammo = b.input[d.tower.ammo];
         const frac = ammo / cap;
         const color = ammo < d.tower.ammoPerShot ? COLORS.danger : frac < CONFIG.logistics.lowAmmoAt ? COLORS.warn : CONFIG.goods[d.tower.ammo].color;
@@ -398,6 +428,9 @@ export function createRenderer(canvas) {
           ctx.textAlign = 'center';
           ctx.fillText('★', x + 9, y + s * 0.3);
         }
+      } else if (d.fp) {
+        const g = Object.keys(d.inCap)[0];
+        bar(x + 6, y + s - 7, s - 12, 4, b.input[g] / capOf(state, b, g), CONFIG.goods[g].color);
       } else if (d.recipe) {
         let out = 0;
         for (const g in b.output) out += b.output[g];
@@ -429,7 +462,7 @@ export function createRenderer(canvas) {
           const c = centerOf(b);
           ctx.strokeStyle = COLORS.netRing;
           ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.depot.radius * T, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, depotStats(b).radius * T, 0, Math.PI * 2); ctx.stroke();
         }
       }
     }

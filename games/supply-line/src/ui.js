@@ -101,7 +101,7 @@ export function createUI(root, handlers) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; }
       return;
     }
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower]);
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower, model.upgrade]);
     if (struct !== infoStruct) {
       infoStruct = struct;
       const status = el('div', { class: 'status' });
@@ -124,6 +124,14 @@ export function createUI(root, handlers) {
             onclick: () => handlers.onPriority(id, !model.tower.prio),
           }, model.tower.prio ? '★ Nachschub: Vorrang' : '☆ Nachschub: normal'));
       }
+      if (model.upgrade) {
+        const id = model.id;
+        parts.push(el('button', {
+          class: `btn wide upgrade${model.upgrade.enabled ? '' : ' locked'}`,
+          onclick: () => handlers.onUpgrade(id),
+        }, model.upgrade.label));
+        if (model.upgrade.note) parts.push(el('div', { class: 'muted small' }, model.upgrade.note));
+      }
       if (model.refund !== null) {
         parts.push(el('button', { class: 'btn wide danger', onclick: () => handlers.onDemolish(model.id) }, `Abreißen (+${model.refund} Gold)`));
       }
@@ -139,6 +147,9 @@ export function createUI(root, handlers) {
   // --- Network overlay toggle ------------------------------------------------
   const netBtn = el('button', { class: 'net-btn', onclick: () => handlers.onToggleNet() }, iconCanvas('depot', 34), el('span', {}, 'Netz'));
   root.append(netBtn);
+  const techFp = el('b', {}, '0');
+  const techBtn = el('button', { class: 'net-btn tech-btn', onclick: () => openTech() }, el('span', { class: 'flask' }, '⚗'), el('span', {}, 'Forschung'), techFp);
+  root.append(techBtn);
 
   // --- Toast ---------------------------------------------------------------
   const toast = el('div', { class: 'toast' });
@@ -194,6 +205,32 @@ export function createUI(root, handlers) {
       el('p', {}, 'Gebäude antippen zeigt Infos und den Abriss-Knopf (70 % zurück).'),
       el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
     );
+  }
+
+  function openTech() {
+    const m = handlers.getTechModel();
+    const STATE_LABEL = { done: '✓ erforscht', ok: 'erforschen', poor: 'zu wenig FP', locked: 'gesperrt', soon: 'bald' };
+    openModal(
+      el('div', { class: 'tech-head' }, el('h2', {}, 'Forschung'), el('span', { class: 'fp' }, `${m.fp} FP`)),
+      el('p', { class: 'muted' }, 'Labore verwandeln Bolzen in Forschungspunkte (FP). Jeder Punkt, den du hier ausgibst, fehlt deinen Türmen als Munition – wähle deinen Weg.'),
+      el('div', { class: 'tech-grid' }, ...m.branches.map((br) => el('div', { class: 'tech-col' },
+        el('h3', {}, br.name),
+        ...br.nodes.map((n) => el('button', {
+          class: `tech-node ${n.state}`,
+          onclick: () => {
+            const err = handlers.onResearch(n.id);
+            if (err) showToast(err); else openTech();
+          },
+        },
+        el('b', {}, n.name),
+        el('span', { class: 'desc' }, n.desc),
+        el('span', { class: 'foot' }, el('span', {}, n.state === 'done' ? '' : `${n.cost} FP`),
+          el('span', { class: 'tag' }, n.state === 'locked' ? n.reason : STATE_LABEL[n.state])),
+        )),
+      ))),
+      el('button', { class: 'btn wide', onclick: closeModal }, 'Zurück zum Spiel'),
+    );
+    modal.firstChild.classList.add('wide');
   }
 
   function openExport() {
@@ -261,6 +298,11 @@ export function createUI(root, handlers) {
         el('span', { class: `res ${cls}` }, el('i', {}), label ? `${label} ` : '', el('b', {}, String(value)))));
     },
     setNetOverlay(on) { netBtn.classList.toggle('active', on); },
+    setFp(fp, canResearch) {
+      const t = `${fp} FP`;
+      if (techFp.textContent !== t) techFp.textContent = t;
+      techBtn.classList.toggle('ready', canResearch);
+    },
     setTool(tool, gold) {
       if (tool === lastTool && gold === lastGold) return;
       lastTool = tool;

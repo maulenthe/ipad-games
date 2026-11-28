@@ -92,6 +92,7 @@ textarea {
 .res.gold i { background: #ffd36b; box-shadow: inset 0 0 0 3px #b8862e; }
 .res.lives i { background: #e5604f; border-radius: 4px 50% 50% 50%; transform: rotate(45deg) scale(.85); }
 .res.wave i { background: none; width: 0; }
+.res.fp i { background: #7fd1c4; border-radius: 3px; transform: rotate(45deg) scale(.8); }
 
 /* --- Hint banner --- */
 .hint {
@@ -162,6 +163,36 @@ textarea {
   font: 600 13px -apple-system, system-ui, sans-serif; touch-action: manipulation;
 }
 .net-btn.active { border-color: var(--brass); background: rgba(212,162,76,.16); }
+
+.tech-btn { left: calc(var(--safe-l) + 104px); width: 96px; gap: 0; }
+.tech-btn .flask { font-size: 22px; line-height: 1; }
+.tech-btn b { color: #7fd1c4; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tech-btn.ready { border-color: #7fd1c4; animation: glow 1.6s infinite; }
+@keyframes glow { 50% { background: rgba(127,209,196,.18); } }
+.btn.upgrade { border-color: var(--brass); color: #ffd36b; }
+.btn.upgrade.locked { border-color: var(--line); color: var(--muted); }
+.muted.small { font-size: 13px; margin-top: 4px; }
+
+/* --- Tech tree --- */
+.panel.wide { width: min(940px, 94vw); }
+.tech-head { display: flex; align-items: baseline; justify-content: space-between; }
+.tech-head .fp { color: #7fd1c4; font-weight: 700; font-size: 20px; }
+.tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.tech-col h3 { margin: 4px 0 8px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.tech-node {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 96px; margin-bottom: 8px; padding: 10px 12px;
+  border-radius: 14px; border: 2px solid var(--line); background: rgba(255,255,255,.03); color: var(--text);
+  text-align: left; font: 14px/1.3 -apple-system, system-ui, sans-serif; touch-action: manipulation;
+}
+.tech-node b { font-size: 15px; }
+.tech-node .desc { color: var(--muted); font-size: 13px; flex: 1; }
+.tech-node .foot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.tech-node.ok { border-color: #7fd1c4; }
+.tech-node.ok .tag { color: #7fd1c4; }
+.tech-node.done { border-color: var(--brass); background: rgba(212,162,76,.12); }
+.tech-node.done .tag { color: #ffd36b; }
+.tech-node.poor .tag { color: var(--warn); }
+.tech-node.locked, .tech-node.soon { opacity: .55; }
 
 /* --- Wave preview --- */
 .preview {

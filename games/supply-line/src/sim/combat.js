@@ -2,6 +2,7 @@
 import { CONFIG } from '../config.js';
 import { getMap, pointOnPath } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
+import { capOf, ammoPerShot } from './tech.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -78,15 +79,19 @@ export function stepTowers(state, dt) {
     const ammo = b.input[t.ammo];
     if (!net.online(b)) b.status = 'offline';
     else if (ammo < t.ammoPerShot) b.status = 'noAmmo';
-    else if (ammo < def(b.type).inCap[t.ammo] * CONFIG.logistics.lowAmmoAt) b.status = 'lowAmmo';
+    else if (ammo < capOf(state, b, t.ammo) * CONFIG.logistics.lowAmmoAt) b.status = 'lowAmmo';
     else b.status = 'ok';
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;
     const c = centerOf(b);
     const target = findTarget(state, c.x, c.y, t.range, b.target);
     if (!target) continue;
-    b.input[t.ammo] -= t.ammoPerShot;
-    b.used[t.ammo] = (b.used[t.ammo] ?? 0) + t.ammoPerShot;
+    // Fractional consumption ("Munitionseffizienz"): whole units are taken once the debt reaches 1.
+    b.ammoDebt += ammoPerShot(state, b);
+    const take = Math.floor(b.ammoDebt + 1e-9);
+    b.ammoDebt -= take;
+    b.input[t.ammo] -= take;
+    b.used[t.ammo] = (b.used[t.ammo] ?? 0) + take;
     b.cooldown = t.interval;
     b.aim = Math.atan2(target.y - c.y, target.x - c.x);
     b.shots += 1;
