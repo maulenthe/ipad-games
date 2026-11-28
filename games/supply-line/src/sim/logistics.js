@@ -1,0 +1,200 @@
+// Production, delivery requests over the depot network, throughput limits and carriers.
+import { CONFIG } from '../config.js';
+import { getNetwork, def, centerOf } from './network.js';
+import { kindOf } from './buildings.js';
+
+const L = CONFIG.logistics;
+
+function byId(state, id) {
+  for (const b of state.buildings) if (b.id === id) return b;
+  return null;
+}
+
+/** Refill depot throughput tokens (burst = one second of throughput). */
+export function refillTokens(state, dt) {
+  for (const b of state.buildings) {
+    const d = def(b.type).depot;
+    if (d) b.tokens = Math.min(d.throughput, b.tokens + d.throughput * dt);
+  }
+}
+
+function outTotal(b) {
+  let n = 0;
+  for (const g in b.output) n += b.output[g];
+  return n;
+}
+
+export function stepProduction(state, dt) {
+  const net = getNetwork(state);
+  for (const b of state.buildings) {
+    const r = def(b.type).recipe;
+    if (!r) continue;
+    if (!net.online(b)) { b.status = 'offline'; continue; }
+    if (!b.working) {
+      let hasInput = true;
+      for (const g in r.in) if ((b.input[g] ?? 0) < r.in[g]) hasInput = false;
+      let outAmount = 0;
+      for (const g in r.out) outAmount += r.out[g];
+      const room = outTotal(b) + outAmount <= def(b.type).outCap;
+      if (hasInput && room) {
+        for (const g in r.in) b.input[g] -= r.in[g];
+        b.working = true;
+        b.progress = 0;
+      } else {
+        b.status = hasInput ? 'outputFull' : 'noInput';
+      }
+    }
+    if (b.working) {
+      b.status = 'working';
+      b.progress += dt;
+      if (b.progress >= r.time - 1e-9) {
+        for (const g in r.out) b.output[g] += r.out[g];
+        b.working = false;
+        b.progress = 0;
+      }
+    }
+  }
+}
+
+/** Amount of good g a building can hand out right now. */
+function available(b, g) {
+  if (b.type === 'hq') return b.store[g] ?? 0;
+  return b.output[g] ?? 0;
+}
+
+function takeFrom(b, g) {
+  if (b.type === 'hq') b.store[g] -= 1;
+  else b.output[g] -= 1;
+}
+
+/**
+ * Try to send one unit of good g from src to dst. Consumes one throughput token on every
+ * depot along the route. Returns false if the route is missing or a depot is saturated.
+ */
+export function send(state, src, dst, g) {
+  if (state.carriers.length >= L.maxCarriers) return false;
+  const net = getNetwork(state);
+  const a = net.homeOf.get(src.id);
+  const z = net.homeOf.get(dst.id);
+  if (a === undefined || z === undefined) return false;
+  const route = net.route(a, z);
+  if (!route) return false;
+  const depots = route.map((id) => byId(state, id));
+  for (const d of depots) if (d.tokens < 1) return false;
+  for (const d of depots) d.tokens -= 1;
+  takeFrom(src, g);
+  dst.incoming[g] = (dst.incoming[g] ?? 0) + 1;
+
+  const pts = [];
+  const push = (p) => {
+    const n = pts.length;
+    if (n && Math.abs(pts[n - 2] - p.x) < 1e-6 && Math.abs(pts[n - 1] - p.y) < 1e-6) return;
+    pts.push(p.x, p.y);
+  };
+  push(centerOf(src));
+  for (const d of depots) push(centerOf(d));
+  push(centerOf(dst));
+  let len = 0;
+  for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+  state.carriers.push({ id: state.nextId++, good: g, to: dst.id, pts, len, d: 0 });
+  state.stats.delivered += 1;
+  return true;
+}
+
+function findSource(state, net, dst, g) {
+  const home = net.homeOf.get(dst.id);
+  const dc = centerOf(dst);
+  let best = null;
+  let bestCost = Infinity;
+  for (const b of state.buildings) {
+    if (b === dst || available(b, g) < 1 || !net.online(b)) continue;
+    const route = net.route(net.homeOf.get(b.id), home);
+    if (!route) continue;
+    const c = centerOf(b);
+    const cost = route.length * 100 + Math.hypot(c.x - dc.x, c.y - dc.y);
+    if (cost < bestCost) { bestCost = cost; best = b; }
+  }
+  return best;
+}
+
+function consumerOrder(state) {
+  const list = [];
+  for (const b of state.buildings) if (def(b.type).inCap) list.push(b);
+  list.sort((p, q) => {
+    const pp = CONFIG.priority[kindOf(p.type)] ?? 9;
+    const qp = CONFIG.priority[kindOf(q.type)] ?? 9;
+    return pp - qp || p.id - q.id;
+  });
+  return list;
+}
+
+export function dispatch(state) {
+  const net = getNetwork(state);
+  for (const c of consumerOrder(state)) {
+    if (!net.online(c)) continue;
+    const caps = def(c.type).inCap;
+    for (const g in caps) {
+      const cap = caps[g];
+      let have = c.input[g] + c.incoming[g];
+      if (have < cap * L.requestBelow) c.req[g] = true;
+      while (c.req[g] && have < cap) {
+        const src = findSource(state, net, c, g);
+        if (!src || !send(state, src, c, g)) break;
+        have += 1;
+      }
+      if (have >= cap) c.req[g] = false;
+    }
+  }
+  // Surplus goes to the HQ storage.
+  const hq = state.buildings.find((b) => b.type === 'hq');
+  if (!hq) return;
+  const capHq = def('hq').storageCap;
+  for (const b of state.buildings) {
+    const d = def(b.type);
+    if (!d.recipe || !net.online(b)) continue;
+    for (const g in b.output) {
+      if (b.output[g] >= d.outCap * L.pushToHqAt && hq.store[g] + hq.incoming[g] < capHq) {
+        send(state, b, hq, g);
+      }
+    }
+  }
+}
+
+export function stepCarriers(state, dt) {
+  const list = state.carriers;
+  let w = 0;
+  for (let i = 0; i < list.length; i++) {
+    const k = list[i];
+    k.d += L.carrierSpeed * dt;
+    if (k.d >= k.len) {
+      const dst = byId(state, k.to);
+      if (dst) {
+        dst.incoming[k.good] = Math.max(0, (dst.incoming[k.good] ?? 0) - 1);
+        if (dst.type === 'hq') dst.store[k.good] = Math.min(def('hq').storageCap, dst.store[k.good] + 1);
+        else dst.input[k.good] += 1;
+      }
+      continue; // delivered (or lost if the target was demolished)
+    }
+    list[w++] = k;
+  }
+  list.length = w;
+}
+
+/** Position of a carrier along its polyline (tile units) into out. */
+export function carrierPos(k, out) {
+  let rest = k.d;
+  const p = k.pts;
+  for (let i = 2; i < p.length; i += 2) {
+    const len = Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]);
+    if (rest <= len) {
+      const t = len > 0 ? rest / len : 1;
+      out.x = p[i - 2] + (p[i] - p[i - 2]) * t;
+      out.y = p[i - 1] + (p[i + 1] - p[i - 1]) * t;
+      return out;
+    }
+    rest -= len;
+  }
+  out.x = p[p.length - 2];
+  out.y = p[p.length - 1];
+  return out;
+}

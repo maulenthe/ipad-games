@@ -1,25 +1,61 @@
 // Pure game state + simulation step. No DOM access in this folder.
 import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
+import { getMap } from './map.js';
+import { makeBuilding } from './buildings.js';
+import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistics.js';
+import { stepEnemies, stepTowers, stepFx } from './combat.js';
+import { stepWaves, checkWaveEnd } from './waves.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
-export function createState(seed = Date.now()) {
-  return {
+export function createState(seed = Date.now(), mapId = 'kohlental') {
+  const map = getMap(mapId);
+  const state = {
     saveVersion: SAVE_VERSION,
     seed,
     rng: seedRng(seed),
     tick: 0,
     time: 0, // simulated seconds
-    world: { cols: CONFIG.world.cols, rows: CONFIG.world.rows },
-    // Placeholder content of the foundation build: tapped tiles get a marker.
-    // The game agent replaces this with the real game model in v0.1.
-    markers: [],
+    mapId,
+    world: { cols: map.cols, rows: map.rows },
+    nextId: 1,
+    netRev: 0, // bumped whenever buildings change (network cache key)
+    gold: CONFIG.economy.startGold,
+    lives: CONFIG.economy.startLives,
+    phase: 'build', // build | wave | won | lost
+    wave: 0, // number of the current / last started wave
+    countdown: CONFIG.waves.firstBuildSeconds,
+    waveTime: 0,
+    waveHp: 1,
+    spawnQueue: [],
+    lastBonus: 0,
+    buildings: [],
+    carriers: [],
+    enemies: [],
+    fx: [],
+    stats: { kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0 },
   };
+  state.buildings.push(makeBuilding(state, 'hq', map.hq.col, map.hq.row));
+  return state;
+}
+
+export function isOver(state) {
+  return state.phase === 'won' || state.phase === 'lost';
 }
 
 /** Advance the simulation by dt seconds. Must stay deterministic. */
 export function step(state, dt) {
+  if (isOver(state)) return;
   state.tick += 1;
   state.time += dt;
+  refillTokens(state, dt);
+  stepProduction(state, dt);
+  dispatch(state);
+  stepCarriers(state, dt);
+  stepWaves(state, dt);
+  stepEnemies(state, dt);
+  stepTowers(state, dt);
+  checkWaveEnd(state);
+  stepFx(state, dt);
 }

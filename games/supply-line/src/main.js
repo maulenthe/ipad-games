@@ -1,13 +1,16 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { CONFIG, GAME } from './config.js';
-import { createState, step } from './sim/state.js';
-import { applyAction } from './sim/actions.js';
+import { createState, step, isOver } from './sim/state.js';
+import { applyAction, refundFor } from './sim/actions.js';
+import { checkPlacement, buildingAt, kindOf } from './sim/buildings.js';
+import { getNetwork, def } from './sim/network.js';
+import { waveCount } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
-import { createUI } from './ui.js';
+import { createUI, formatTime } from './ui.js';
 
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
@@ -15,10 +18,18 @@ let state = saver.load() ?? createState();
 let speed = 1;
 let speedBeforeModal = 1;
 
+// UI-only state (not saved)
+let tool = null; // building type being placed
+let selectedId = null;
+let validGrid = null;
+let validKey = '';
+let prevPhase = state.phase;
+let endShown = false;
+
 const T = CONFIG.world.tile;
 const cam = createCamera({
-  x: (state.world.cols * T) / 2,
-  y: (state.world.rows * T) / 2,
+  x: (CONFIG.camera.start.col + 0.5) * T,
+  y: (CONFIG.camera.start.row + 0.5) * T,
   zoom: CONFIG.camera.startZoom,
   minZoom: CONFIG.camera.minZoom,
   maxZoom: CONFIG.camera.maxZoom,
@@ -41,37 +52,184 @@ function dispatch(action) {
   return result;
 }
 
+function newGame() {
+  state = createState();
+  tool = null;
+  selectedId = null;
+  endShown = false;
+  prevPhase = state.phase;
+  saver.save(state);
+}
+
 const ui = createUI(document.getElementById('ui'), {
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
   onModal(open) {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
-  onNewGame() { state = createState(); saver.save(state); },
+  onNewGame: newGame,
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); return null; }
+    try { state = saver.importCode(code); saver.save(state); endShown = false; prevPhase = state.phase; return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
+  onTool(type) {
+    tool = tool === type ? null : type;
+    selectedId = null;
+  },
+  onDeselect() { selectedId = null; },
+  onDemolish(id) {
+    const r = dispatch({ type: 'demolish', id });
+    if (r.ok) { ui.showToast(`Abgerissen: +${r.refund} Gold`); selectedId = null; }
+  },
+  onStartWave() { dispatch({ type: 'startWave' }); },
 });
 ui.setSpeed(speed);
 
+function tileAt(x, y) {
+  const w = screenToWorld(cam, x, y);
+  return { col: Math.floor(w.x / T), row: Math.floor(w.y / T) };
+}
+
+function select(x, y) {
+  const { col, row } = tileAt(x, y);
+  const b = buildingAt(state, col, row);
+  selectedId = b && b.id !== selectedId ? b.id : null;
+}
+
 attachInput(canvas, {
   onTap(x, y) {
-    const w = screenToWorld(cam, x, y);
-    dispatch({ type: 'toggleMarker', col: Math.floor(w.x / T), row: Math.floor(w.y / T) });
+    if (tool) {
+      const { col, row } = tileAt(x, y);
+      const r = dispatch({ type: 'build', building: tool, col, row });
+      if (r.ok && state.gold < def(tool).cost) tool = null; // out of money -> leave build mode
+      return;
+    }
+    select(x, y);
   },
+  onLongPress(x, y) { if (!tool) select(x, y); },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
 });
+
+// --- Derived view data -------------------------------------------------------
+
+function updateValidGrid() {
+  const key = tool ? `${tool}|${state.netRev}|${state.buildings.length}` : '';
+  if (key === validKey) return;
+  validKey = key;
+  if (!tool) { validGrid = null; return; }
+  const { cols, rows } = state.world;
+  validGrid = new Uint8Array(cols * rows);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) validGrid[r * cols + c] = checkPlacement(state, tool, c, r).ok ? 1 : 0;
+  }
+}
+
+const STATUS_TEXT = {
+  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine Bolzen – Versorgung prüfen!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
+  producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+  processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf Holz', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+};
+
+function goodName(g) { return CONFIG.goods[g].name; }
+
+function infoModel() {
+  if (selectedId === null) return null;
+  const b = state.buildings.find((x) => x.id === selectedId);
+  if (!b) { selectedId = null; return null; }
+  const d = def(b.type);
+  const kind = kindOf(b.type);
+  const online = getNetwork(state).online(b);
+  let status = ['', 'good'];
+  const lines = [];
+  if (kind === 'hq') {
+    status = ['Lager und Herz des Netzes', 'good'];
+    for (const g in b.store) lines.push([goodName(g), `${b.store[g]} / ${d.storageCap}`]);
+    lines.push(['Netzradius', `${d.depot.radius} Felder`], ['Durchsatz', `${d.depot.throughput} Güter/s`]);
+  } else if (kind === 'depot') {
+    status = online ? ['Verbunden', 'good'] : ['Nicht mit dem Netz verbunden', 'bad'];
+    lines.push(['Netzradius', `${d.depot.radius} Felder`], ['Durchsatz', `${d.depot.throughput} Güter/s`]);
+  } else {
+    status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
+    if (kind === 'tower') {
+      const t = d.tower;
+      lines.push(['Munition', `${b.input[t.ammo]} / ${d.inCap[t.ammo]} ${goodName(t.ammo)}`]);
+      lines.push(['Schaden', `${t.damage} pro Bolzen`], ['Reichweite', `${t.range} Felder`], ['Schüsse', String(b.shots)]);
+    } else {
+      for (const g in d.inCap ?? {}) lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${d.inCap[g]}`]);
+      for (const g in b.output) lines.push([`Lager ${goodName(g)}`, `${b.output[g]} / ${d.outCap}`]);
+      const r = d.recipe;
+      const ins = Object.entries(r.in).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
+      const outs = Object.entries(r.out).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
+      lines.push(['Rezept', `${ins ? `${ins} → ` : ''}${outs} / ${r.time} s`]);
+    }
+  }
+  return {
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines,
+    refund: d.fixed ? null : refundFor(b.type),
+  };
+}
+
+function hintText() {
+  const has = (type) => state.buildings.some((b) => b.type === type);
+  if (state.phase === 'wave') {
+    const dry = state.buildings.filter((b) => b.status === 'noAmmo').length;
+    if (dry) return `⚠ ${dry === 1 ? 'Eine Armbrust hat' : `${dry} Armbrüste haben`} keine Bolzen – mehr Sägewerke und Werkstätten bauen`;
+  }
+  if (state.wave > 2) return null;
+  if (!has('sawmill')) return 'Tipp: Baue ein Sägewerk auf Wald (dunkelgrüne Felder rechts neben dem HQ)';
+  if (!has('boltshop')) return 'Tipp: Die Bolzenwerkstatt macht aus 1 Holz 3 Bolzen';
+  if (!has('crossbow')) return 'Tipp: Stelle Armbrüste an den Pfad – Bolzen kommen automatisch über das Netz';
+  if (state.wave === 0 && !tool) return 'Bereit? Welle starten – oder weiter ausbauen';
+  return null;
+}
+
+function updateUI() {
+  ui.setResources([
+    ['gold', '', state.gold],
+    ['lives', '', state.lives],
+    ['wave', 'Welle', `${state.wave}/${waveCount()}`],
+  ]);
+  ui.setTool(tool, state.gold);
+  ui.setInfo(infoModel());
+  ui.setHint(hintText());
+
+  if (state.phase === 'build') {
+    ui.setWave(`Welle ${state.wave + 1} starten`, `startet in ${formatTime(state.countdown)}`, true, state.countdown < 10);
+  } else if (state.phase === 'wave') {
+    const left = state.enemies.filter((e) => e.hp > 0).length + state.spawnQueue.length;
+    ui.setWave(`Welle ${state.wave} läuft`, `${left} Gegner übrig`, false, false);
+  } else {
+    ui.setWave(state.phase === 'won' ? 'Sieg' : 'Niederlage', '', false, false);
+  }
+
+  if (state.phase !== prevPhase) {
+    if (state.phase === 'wave') ui.showToast(`Welle ${state.wave} kommt!`);
+    if (state.phase === 'build' && prevPhase === 'wave') ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
+    prevPhase = state.phase;
+  }
+  if (isOver(state) && !endShown && !ui.isModalOpen()) {
+    endShown = true;
+    saver.save(state);
+    ui.openEnd(state.phase === 'won', [
+      ['Wellen', `${state.wave} / ${waveCount()}`],
+      ['Besiegte Gegner', String(state.stats.kills)],
+      ['Durchgelassen', String(state.stats.leaked)],
+      ['Gelieferte Güter', String(state.stats.delivered)],
+      ['Spielzeit', formatTime(state.time)],
+    ]);
+  }
+}
 
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
   getSpeed: () => speed,
   update: (dt) => step(state, dt),
-  render: (alpha) => {
-    ui.setResources([['⏱', `${Math.floor(state.time)} s`], ['◆', state.markers.length]]);
-    renderer.draw(state, cam, alpha);
+  render: () => {
+    updateValidGrid();
+    updateUI();
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool, selectedId, time: state.time });
   },
 });
 loop.start();
@@ -84,3 +242,15 @@ document.addEventListener('visibilitychange', () => {
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
 window.__game = { get state() { return state; }, dispatch, cam };
+// Scripted smoke run: a small working defence, then fast-forward into wave 1.
+window.__smoke = () => {
+  if (state.buildings.length === 1 && state.wave === 0) {
+    for (const [building, col, row] of [['sawmill', 11, 7], ['boltshop', 10, 9], ['crossbow', 9, 5], ['crossbow', 8, 10], ['crossbow', 7, 6]]) {
+      dispatch({ type: 'build', building, col, row });
+    }
+    dispatch({ type: 'startWave' });
+    const dt = 1 / CONFIG.sim.tickRate;
+    for (let i = 0; i < 22 * CONFIG.sim.tickRate; i++) step(state, dt);
+    selectedId = state.buildings.find((b) => b.type === 'crossbow')?.id ?? null;
+  }
+};

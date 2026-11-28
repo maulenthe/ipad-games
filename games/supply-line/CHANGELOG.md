@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.0 – 2026-11-29 · Spielbarer Kern-Loop
+- **Echtes Spiel statt Platzhalter:** Karte „Kohlental“ mit langem S-Pfad, Hauptquartier, Wald, Erz, Kohle, Öl und Kupfer (die letzten vier noch ohne Nutzen).
+- **Nachschub-Kette:** Sägewerk (nur auf Wald) → Bolzenwerkstatt (1 Holz → 3 Bolzen) → Repetier-Armbrust. Ohne Bolzen schweigt der Turm (roter blinkender Ring).
+- **Depot-Netz:** Gebaut wird nur im Radius von HQ oder Depots. Beim Bauen werden Netz und gültige Felder grün angezeigt. Lieferungen fliegen als farbige Punkte über die Depots, jedes Depot schafft nur eine begrenzte Menge pro Sekunde.
+- **Wellen 1–10** mit Läufern, Gold pro Abschuss, Bonus am Wellenende, 20 Leben, Sieg- und Niederlage-Bildschirm mit Statistik.
+- Bauphase mit Countdown (Welle startet von selbst) und Knopf „Welle starten“.
+- Gebäude antippen: Infos (Status, Lager, Munition) und Abriss mit 70 % Rückerstattung.
+- Tipps für die ersten Schritte und Warnung, wenn Armbrüste ohne Bolzen dastehen.
+- Alte Spielstände aus v0.0.1 starten automatisch als neue Partie.
+
 ## v0.0.1 – 2026-11-28 · Fundament
 - Spiel-Gerüst steht: Touch-Steuerung (Tippen, Ziehen, Pinch-Zoom), Spielgeschwindigkeit (Pause, 1×–3×), Autosave, Spielstand-Export/-Import.
 - Läuft als Vollbild-App über „Zum Home-Bildschirm“.

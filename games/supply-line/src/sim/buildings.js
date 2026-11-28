@@ -1,0 +1,77 @@
+// Building creation and placement rules.
+import { CONFIG } from '../config.js';
+import { getMap, TERRAIN, TERRAIN_NAMES } from './map.js';
+import { getNetwork, def } from './network.js';
+
+export function kindOf(type) {
+  const d = def(type);
+  if (type === 'hq') return 'hq';
+  if (d.tower) return 'tower';
+  if (d.depot) return 'depot';
+  if (d.recipe && Object.keys(d.recipe.in).length === 0) return 'producer';
+  return 'processor';
+}
+
+export function makeBuilding(state, type, col, row) {
+  const d = def(type);
+  const b = {
+    id: state.nextId++,
+    type,
+    col,
+    row,
+    input: {},
+    incoming: {},
+    req: {},
+    output: {},
+  };
+  for (const g of Object.keys(d.inCap ?? {})) { b.input[g] = 0; b.incoming[g] = 0; b.req[g] = false; }
+  if (d.recipe) {
+    for (const g of Object.keys(d.recipe.out)) b.output[g] = 0;
+    b.working = false;
+    b.progress = 0;
+  }
+  if (d.depot) b.tokens = d.depot.throughput;
+  if (d.tower) { b.cooldown = 0; b.aim = -Math.PI / 2; b.shots = 0; }
+  if (type === 'hq') {
+    b.store = {};
+    for (const g of Object.keys(CONFIG.goods)) { b.store[g] = d.startStock?.[g] ?? 0; b.incoming[g] = 0; }
+  }
+  b.status = 'ok';
+  return b;
+}
+
+export function buildingAt(state, col, row) {
+  for (const b of state.buildings) {
+    const s = def(b.type).size;
+    if (col >= b.col && col < b.col + s && row >= b.row && row < b.row + s) return b;
+  }
+  return null;
+}
+
+/**
+ * Placement check without gold (used for highlighting valid tiles).
+ * Returns { ok: true } or { ok: false, reason }.
+ */
+export function checkPlacement(state, type, col, row) {
+  const d = def(type);
+  if (!d || d.fixed) return { ok: false, reason: 'Unbekanntes Gebäude' };
+  const map = getMap(state.mapId);
+  const t = map.terrainAt(col, row);
+  if (t < 0) return { ok: false, reason: 'Außerhalb der Karte' };
+  if (t === TERRAIN.path) return { ok: false, reason: 'Nicht auf den Gegnerpfad bauen' };
+  if (buildingAt(state, col, row)) return { ok: false, reason: 'Feld ist belegt' };
+  if (d.terrain) {
+    if (t !== TERRAIN[d.terrain]) return { ok: false, reason: `${d.name} nur auf ${terrainLabel(d.terrain)}` };
+  } else if (t !== TERRAIN.ground) {
+    return { ok: false, reason: `Rohstofffeld (${terrainLabel(TERRAIN_NAMES[t])}) – hier nur Rohstoffgebäude` };
+  }
+  if (!getNetwork(state).covered(col, row)) {
+    return { ok: false, reason: 'Außerhalb des Netzes – baue zuerst ein Depot in der Nähe' };
+  }
+  return { ok: true };
+}
+
+const TERRAIN_LABELS = { forest: 'Wald', ore: 'Erzader', coal: 'Kohleflöz', oil: 'Ölquelle', copper: 'Kupferader', ground: 'Boden' };
+export function terrainLabel(name) {
+  return TERRAIN_LABELS[name] ?? name;
+}

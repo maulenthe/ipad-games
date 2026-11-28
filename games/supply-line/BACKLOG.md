@@ -7,22 +7,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### SL-001 Spielbarer Kern-Loop → v0.1.0
-Ersetzt den Fundament-Platzhalter (Marker) durch das echte Spiel. Vorbereitung auf alle späteren Items: Datenmodell für Gebäude, Güter, Rezepte und Wellen **datengetrieben in `config.js`** anlegen.
-- [ ] Karte „Kohlental“ (40×26) mit festem S-Pfad, HQ, Waldfeldern (und schon platzierten, noch ungenutzten Erz-/Kohle-/Öl-/Kupferfeldern).
-- [ ] Depot-Netz nach VISION §4: HQ-Radius, Depot baubar nur im Netz, Bauen außerhalb des Netzes scheitert (mit Hinweis).
-- [ ] Kette A: Sägewerk (nur auf Wald) → Bolzenwerkstatt → Repetier-Armbrust (verbraucht Bolzen pro Schuss, Munitionsbalken).
-- [ ] Transport über das Netz mit Durchsatzlimit, sichtbar als bewegte farbige Punkte.
-- [ ] Gegner „Läufer“, Wellen 1–10 datengetrieben, Gold pro Kill, Wellenbonus, Leben, Niederlage- und Sieg-Screen (vorläufig Sieg nach Welle 10).
-- [ ] Bauleiste unten, Platzieren per Tap, gültige Felder hervorgehoben, Abriss mit 70 % Rückerstattung.
-- [ ] Tests: Netzregel, Rezept-Umwandlung, kein Schuss ohne Munition, Durchsatzlimit, Simulation „unversorgte Türme verlieren Welle 3, versorgte halten“.
-
-## Als Nächstes (Sprint-Reihenfolge)
-
 ### SL-002 Wellenrhythmus → v0.2.0
 - [ ] Bauphase/Welle nach VISION §3, Button „Welle starten / früher rufen (+N Gold)“ mit Bonusformel aus config.
 - [ ] Wellenvorschau (Icons der Gegnertypen der nächsten Welle). 40-Wellen-Gerüst in config (erst Läufer + Schwarm).
 - [ ] Gegner „Schwarm“.
+- Hinweis aus SL-001: Bauphase hat bereits Countdown (75 s vor Welle 1, 30 s danach) und Knopf „Welle starten“ (`startWave`). Produktion läuft in der Bauphase weiter → früher rufen = Gold gegen weniger Munitionsvorrat (echter Trade-off).
+
+## Als Nächstes (Sprint-Reihenfolge)
 
 ### SL-003 Lesbarkeit der Logistik → v0.3.0
 - [ ] Infopanel bei Tap auf Gebäude: Status („Wartet auf Holz“), Ein-/Ausgang pro Minute, Lagerstand.
@@ -60,6 +51,11 @@ Ersetzt den Fundament-Platzhalter (Marker) durch das echte Spiel. Vorbereitung a
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
+- **Platzierungs-Vorschau:** Beim Bauen eines Turms vor dem Antippen Reichweitenkreis zeigen (Ziehen + Loslassen = bauen), damit Fehl-Taps seltener werden.
+- **Lieferroute sichtbar machen:** Beim Antippen eines Turms kurz die Route seiner letzten Lieferung hervorheben.
+- **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
+
 ## Erledigt
 
+- SL-001 Spielbarer Kern-Loop: Karte Kohlental, Depot-Netz mit Durchsatz, Kette A, Armbrust mit Munition, Wellen 1–10, Sieg/Niederlage, Abriss 70 % – v0.1.0
 - SL-000 Fundament: Engine (Loop, Touch, Kamera, Speichern/Export), HUD, Tests, Smoke-Test – v0.0.1
