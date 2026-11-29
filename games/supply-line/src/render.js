@@ -8,7 +8,10 @@ import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 import { capOf } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
-import { goodToken } from './icons.js';
+import { goodToken, drawGoodIcon } from './icons.js';
+
+/** Resource terrain -> good icon (SL-023 suggestion markers). */
+const RES_GOOD = { forest: 'wood', ore: 'ore', coal: 'coal', oil: 'oil', copper: 'copper' };
 
 const A = CONFIG.anim;
 const TAU = Math.PI * 2;
@@ -1031,6 +1034,7 @@ export function createRenderer(canvas) {
     if (glyph === 'x') { ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke(); }
     else if (glyph === 'wait') { for (let i = -1; i <= 1; i++) { ctx.moveTo(x + i * 3.2 + 1.1, y); ctx.arc(x + i * 3.2, y, 1.1, 0, TAU); } ctx.fill(); }
     else if (glyph === 'full') { ctx.fillRect(x - 3.5, y - 3.5, 7, 7); }
+    else if (glyph === 'tick') { ctx.moveTo(x - 3.2, y + 0.2); ctx.lineTo(x - 0.8, y + 2.8); ctx.lineTo(x + 3.4, y - 2.8); ctx.stroke(); }
     else if (glyph === 'pause') { ctx.fillRect(x - 3.2, y - 3.5, 2.2, 7); ctx.fillRect(x + 1, y - 3.5, 2.2, 7); }
   }
 
@@ -1291,6 +1295,17 @@ export function createRenderer(canvas) {
         ctx.setLineDash([]);
       }
     }
+    if (g.gain) {
+      // SL-023: tiles the depot adds (green), buildings that come online (green ring with a tick).
+      ctx.fillStyle = THEME.netNew;
+      for (const [c, r] of g.gain.tiles) ctx.fillRect(c * T + 2, r * T + 2, T - 4, T - 4);
+      ctx.strokeStyle = THEME.ok;
+      ctx.lineWidth = 2.5;
+      for (const o of g.gain.online) {
+        ctx.beginPath(); ctx.arc(o.x * T, o.y * T, T * 0.5, 0, TAU); ctx.stroke();
+        badge(o.x * T + T * 0.38, o.y * T - T * 0.38, THEME.ok, 'tick');
+      }
+    }
     if (g.net) {
       ctx.strokeStyle = g.ok ? THEME.netRing : THEME.ghostBadEdge;
       ctx.lineWidth = 2.5;
@@ -1323,6 +1338,97 @@ export function createRenderer(canvas) {
       ctx.moveTo(x + s * 0.25, y + s * 0.25); ctx.lineTo(x + s * 0.75, y + s * 0.75);
       ctx.moveTo(x + s * 0.75, y + s * 0.25); ctx.lineTo(x + s * 0.25, y + s * 0.75);
       ctx.stroke();
+    }
+    if (g.label) pill(g.label, cx, y - T * 0.35, T, g.gain && g.gain.count ? THEME.ok : THEME.warn);
+  }
+
+  /** Text on a dark rounded plate (world coordinates, centred at x, bottom at y). */
+  function pill(text, x, y, T, edge) {
+    ctx.font = `700 ${Math.round(T * 0.27)}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const w = ctx.measureText(text).width + T * 0.36;
+    const h = T * 0.46;
+    ctx.fillStyle = THEME.panel;
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, h / 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = THEME.text;
+    ctx.fillText(text, x, y - h / 2 + 1);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  /** SL-023: pulsing markers where a depot extends the network well (while you place a depot). */
+  function drawSuggestions(list, T, now) {
+    if (!list || !list.length) return;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 3.2);
+    list.forEach((sg, i) => {
+      const x = sg.col * T;
+      const y = sg.row * T;
+      const cx = x + T / 2;
+      const cy = y + T / 2;
+      ctx.fillStyle = THEME.suggestFill;
+      ctx.beginPath(); ctx.arc(cx, cy, T * (0.62 + 0.1 * pulse), 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.suggest;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 5]);
+      ctx.lineDashOffset = -now * 12;
+      ctx.beginPath(); ctx.arc(cx, cy, T * (0.62 + 0.1 * pulse), 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
+      // Star with the rank (1 = best).
+      ctx.fillStyle = THEME.suggest;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const a = -Math.PI / 2 + (k * Math.PI) / 5;
+        const r = (k % 2 ? 0.11 : 0.25) * T;
+        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = THEME.ink;
+      ctx.font = `800 ${Math.round(T * 0.18)}px ${THEME.font}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), cx, cy + 1);
+      ctx.textBaseline = 'alphabetic';
+      if (sg.res) drawGoodIcon(ctx, RES_GOOD[sg.res] ?? sg.res, cx + T * 0.42, cy - T * 0.42, T * 0.36);
+      pill(sg.text, cx, y - T * 0.12, T, THEME.suggest);
+    });
+  }
+
+  /** SL-023: supply route of the selected tower: moving dashes from the source over the depots, bottleneck in red. */
+  function drawSupplyRoute(sr, T, now) {
+    if (!sr || sr.pts.length < 4) return;
+    const p = sr.pts;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = THEME.shade;
+    ctx.lineWidth = T * 0.16;
+    ctx.beginPath(); ctx.moveTo(p[0] * T, p[1] * T);
+    for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * T, p[i + 1] * T);
+    ctx.stroke();
+    ctx.strokeStyle = THEME.goods[sr.good] ?? THEME.route;
+    ctx.lineWidth = T * 0.08;
+    ctx.setLineDash([T * 0.22, T * 0.18]);
+    ctx.lineDashOffset = -now * T * 1.2; // flows towards the tower
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+    ctx.lineCap = 'butt';
+    // Source: ring with the good's icon.
+    ctx.strokeStyle = THEME.goods[sr.good] ?? THEME.route;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(p[0] * T, p[1] * T, T * 0.55, 0, TAU); ctx.stroke();
+    drawGoodIcon(ctx, sr.good, p[0] * T, p[1] * T - T * 0.75, T * 0.4);
+    if (sr.bottleneck) {
+      const c = centerOf(sr.bottleneck);
+      const col = THEME.load[sr.level];
+      const r = T * (0.6 + 0.08 * Math.sin(now * 6));
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(c.x * T, c.y * T, r, 0, TAU); ctx.stroke();
+      warnIcon(c.x * T + T * 0.45, c.y * T - T * 0.5, col);
     }
   }
 
@@ -1536,7 +1642,7 @@ export function createRenderer(canvas) {
     ctx.lineCap = 'butt';
   }
 
-  /** view: { valid: Uint8Array|null, showNet: bool, selectedId, ghost (placement preview|null), time (sim), now (real seconds) } */
+  /** view: { valid: Uint8Array|null, showNet: bool, selectedId, ghost (placement preview|null), suggest (SL-023), supply (SL-023), time (sim), now (real seconds) } */
   function draw(state, cam, view) {
     const T = CONFIG.world.tile;
     const map = getMap(state.mapId);
@@ -1571,6 +1677,8 @@ export function createRenderer(canvas) {
     const vr = visibleRange(cam, map, T);
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawBuildings(state, view, T, time, now, dt);
+    drawSupplyRoute(view.supply, T, now);
+    drawSuggestions(view.suggest, T, now);
     drawGhost(view.ghost, T, time);
     drawCarriers(state, T);
     drawPuddles(state, T, now);

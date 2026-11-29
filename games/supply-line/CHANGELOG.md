@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.22.0 – 2026-11-29 · Das Netz zeigt dir den Weg
+- **Depot-Vorschläge:** Wählst du ein Depot, markieren bis zu 3 goldene Sterne gute Plätze. Das Schild sagt, warum: „9 Turmplätze“ (neue Felder am Pfad), „Erz · +12 Felder“ (ein Rohstoff, den du noch nicht hast) oder „Verbindet 2 Gebäude“.
+- **Vorschau vor dem Bau:** Hältst du ein Depot über die Karte, leuchten die Felder grün, die neu ins Netz kommen. Ein Schild zählt sie: „+7 Felder · 5 am Pfad“. Gebäude, die das Depot wieder anschließt, bekommen einen grünen Ring mit Haken.
+- **Lieferweg eines Turms:** Tippe einen Turm an. Eine Linie zeigt, woher seine Munition kommt: vom Hersteller über die Depots bis zum Turm. Die Striche fließen zum Turm.
+- **Engpass auf einen Blick:** Ist ein Depot auf dem Weg voll, pulsiert es rot mit Warnzeichen. Das Infofeld nennt „Nachschub“ (Hersteller und Depots) und den „Engpass“.
+
 ## v0.21.1 – 2026-11-29 · Fehlerbehebung: Tippen geht wieder
 - **Wichtig:** Seit v0.21.0 lag der rote Alarm-Rand unsichtbar über dem ganzen Bildschirm. Er hat jedes Tippen auf Karte, Bauleiste und Knöpfe abgefangen. Jetzt gehen alle Taps wieder durch.
 

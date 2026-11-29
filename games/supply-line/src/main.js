@@ -25,6 +25,7 @@ import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, goalModel, livesForStars } from './campaign.js';
 import { placementPreview } from './placement.js';
+import { depotSuggestions, suggestionText, supplyRoute } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 
 applyTheme(document.documentElement);
@@ -386,6 +387,29 @@ attachInput(canvas, {
 
 // --- Derived view data -------------------------------------------------------
 
+// SL-023: depot suggestions while a depot is chosen; supply route of the selected tower (refreshed a few times per second).
+let suggest = null;
+let suggestKey = '';
+function updateSuggestions() {
+  const d = tool ? CONFIG.buildings[tool] : null;
+  const key = d?.depot ? `${tool}|${state.netRev}|${state.buildings.length}|${Object.keys(state.learned ?? {}).length}` : '';
+  if (key === suggestKey) return;
+  suggestKey = key;
+  suggest = key ? depotSuggestions(state, tool).map((sg) => ({ ...sg, text: suggestionText(sg) })) : null;
+}
+
+let supply = null;
+let supplyAt = -1;
+let supplyFor = null;
+function updateSupply(now) {
+  const b = selectedId === null || tool ? null : state.buildings.find((x) => x.id === selectedId);
+  if (!b || !CONFIG.buildings[b.type].tower) { supply = null; supplyFor = null; return; }
+  if (supplyFor === b.id && now - supplyAt < 0.25) return;
+  supplyFor = b.id;
+  supplyAt = now;
+  supply = supplyRoute(state, b);
+}
+
 function updateValidGrid() {
   const key = tool ? `${tool}|${state.netRev}|${state.buildings.length}` : '';
   if (key === validKey) return;
@@ -581,6 +605,13 @@ function infoModel() {
       const t = towerStats(b);
       const one = CONFIG.goods[t.ammo].one;
       lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`, [t.ammo]]);
+      // SL-023: where the ammo comes from (the map shows the route) and which depot slows it down.
+      const sr = supplyRoute(state, b);
+      if (sr && sr.online) {
+        const n = sr.depots.length;
+        lines.push(['Nachschub', sr.src ? `${def(sr.src.type).short ?? def(sr.src.type).name} · ${n} ${n === 1 ? 'Depot' : 'Depots'}` : `Kein Hersteller für ${goodName(t.ammo)}`, [t.ammo]]);
+        if (sr.bottleneck) lines.push(['Engpass', `${def(sr.bottleneck.type).short ?? 'Depot'} ${sr.level === 'full' ? 'voll' : 'ausgelastet'} · ausbauen`]);
+      }
       // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
       const fast = rateFactor(state, b);
       const thrift = ammoFactor(state, b);
@@ -901,9 +932,11 @@ const loop = createLoop({
     if (devOn) devFrame(t0);
     if (ui.isTitleOpen()) { driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); } else stepGlide(t0 / 1000);
     updateValidGrid();
+    updateSuggestions();
+    updateSupply(t0 / 1000);
     updateUI();
     if (ghost && ghost.type !== tool) ghost = null;
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, time: state.time, now: performance.now() / 1000 });
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

@@ -45,6 +45,12 @@ export const THEME = {
   ghostBad: 'rgba(229,96,79,0.16)',
   ghostBadEdge: 'rgba(229,96,79,0.85)',
   load: { ok: '#7fbf9a', busy: '#f2b84b', full: '#e5604f' },
+  // SL-023 network planning: tiles a new depot adds, suggestion markers, supply route of a tower.
+  netNew: 'rgba(127,191,154,0.30)',
+  netNewEdge: 'rgba(127,191,154,0.7)',
+  suggest: '#ffd36b',
+  suggestFill: 'rgba(255,211,107,0.16)',
+  route: 'rgba(241,237,228,0.85)',
 
   // --- Content colours --------------------------------------------------------
   terrain: {

@@ -8,15 +8,23 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.21.0:** Info-Pass komplett. Tor am Pfadende, Alarm-Pfeil und Überblick zum Start (QA-Befunde) fertig.
-> Nächster Schritt: SL-023 Netz-Bauvorschläge, SL-024 Teil 2 (Ursache der Niederlage), Rest von SL-025 (Boss-Auftritt, Front bricht), SL-026 Turmstufen.
-> Das Backlog folgt der v1.0-Checkliste (SL-020 bis SL-029).
-> Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten (der solide Bot stand vor Welle 38 auf der Kippe).
+> **Stand v0.22.0:** Netz-Vorschläge, Vorschau beim Depot-Bau und Lieferweg eines Turms fertig (SL-023).
+> **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: Bauen sicher → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
+> Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
-### SL-023 Netz-Bauvorschläge (Checkliste 4, enthält das frühere SL-019)
-- [ ] Beim Bau eines Depots zeigt die Vorschau, welche Felder neu ins Netz kommen und welche Türme dann versorgt sind.
-- [ ] Vorschläge: markiere 1–3 Felder, auf denen ein Depot das Netz sinnvoll erweitert (Rohstoffe, Pfad).
-- [ ] Tippst du einen Turm an, zeigt das Spiel die Route seiner Lieferungen und das Depot mit Engpass (rot mit Symbol).
+### SL-030 Bauen sicher machen (Checkliste 10)
+- [ ] Antippen im Baumodus zeigt erst die Vorschau am Feld. Ein Haken ✓ neben der Vorschau baut. Tippe ein anderes Feld, dann wandert die Vorschau.
+- [ ] Großer Knopf „Auswahl aufheben“ (X) neben der Bauleiste, solange ein Gebäude gewählt ist.
+- [ ] Ein Finger zieht die Karte, bis du bestätigst. Kein Bau aus Versehen beim Scrollen. Tutorial-Texte anpassen.
+
+### SL-031 QA-Befunde Forschung und Tutorial
+- [ ] Forschungs-Panel ohne Labor: Zeile „Baue ein Labor (Reiter Netz)“ mit Knopf, der das Labor zum Bauen wählt (vor der Freischaltung: ab wann).
+- [ ] Tutorial-Schritt „Welle früher rufen“ wartet, bis du die Welle rufst (`hold`, Ende nur durch frühen Ruf).
+
+### SL-026 Ausbau stärker als Neubau, Turmstufen sichtbar (Checkliste 7)
+- [ ] Jede Ausbaustufe ändert das Modell des Turms sichtbar (Läufe, Aufbauten, Farbe der Ringe).
+- [ ] Jede Stufe bringt etwa +60–80 % Wirkung und einen sichtbaren Spezialeffekt beim Ausbau.
+- [ ] Vorschau zeigt „Wirkung je Gold“ im Vergleich zum Neubau. Bot-Test: Ausbau lohnt sich mehr als ein weiterer Turm gleicher Art.
 
 ### SL-024 Erfolg spürbar machen (Checkliste 5)
 - [x] Wellenbilanz nach jeder Welle: Gold verdient, Leben verloren, Munition geliefert, bester Turm, Engpass. (v0.19.0)
@@ -27,19 +35,19 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - [ ] Sichtbare Gefahr, wenn die Front bricht (Türme ohne Munition, Gegner durch).
 - [ ] Boss-Auftritt mit Ankündigung und eigenem Banner.
 
-### SL-026 Turmstufen sichtbar, Ausbau als Wow-Moment (Checkliste 7)
-- [ ] Jede Ausbaustufe ändert das Modell des Turms sichtbar (Läufe, Aufbauten, Farbe der Ringe).
-- [ ] Ausbau mit Effekt (Funken, Ring, kurzer Glanz). Prüfe, ob die Wirkung je Stufe deutlich genug steigt.
+### SL-028 Klarheits-Pass (Checkliste 8)
+- [ ] Grafik klar und minimal (Richtung Mini Metro): ruhige Karte, Zustände am Objekt ablesbar, Zierrat nur, wo er nicht stört.
 
-### SL-028 Grafik-Pass (Checkliste 8)
-- [ ] Rauch, Zahnräder und Animationen an allen Gebäuden. Zustände am Objekt ablesbar.
+### SL-032 Karten 3–5 (Checkliste 2)
+- [ ] Drei weitere Kampagnenkarten. Jede bringt etwas Neues (Kette, Turm, Gegner oder Geländeregel). Karte 3 = früheres SL-015 (Kette D, Signalturm).
 
 ### SL-029 v1.0-Abschluss (Checkliste 9)
 - [ ] Balance aller Kampagnenkarten und Schwierigkeiten per Bot. Politur-Pass nach STANDARDS §9.
 
 ## Später
 
-- SL-015 Karte 3: bringt Kette D (Tesla-Spule) und den Signalturm (Zuteilung aus SL-021).
+- v1.1 Kommandant mit Talentbaum über alle Karten (Meta-Fortschritt).
+- v1.2 neue Ketten und Türme.
 
 ## Ideen
 
@@ -53,6 +61,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-023 Netz-Bauvorschläge (Checkliste 4): Bis zu 3 Sterne markieren gute Depot-Plätze (Rohstoffe, Turmplätze am Pfad, getrennte Gebäude), die Vorschau zeigt neue Felder und neu versorgte Gebäude mit Text („+11 Felder · 5 am Pfad“), ein angetippter Turm zeigt seinen Lieferweg und das Depot mit Engpass. `src/netplan.js`, `networkWith()` in `sim/network.js` (Tests) – v0.22.0
+- Fehlerbehebung: Der Alarm-Rand fing seit v0.21.0 alle Taps ab (CSS-Test) – v0.21.1
 - QA-Befunde + SL-025 Teil 1 (Alarm): Überblick zum Start (Kamera zeigt die ganze Karte, dann Fahrt zum Start), Tor am Pfadende (`gateSpot` in `sim/map.js`, Test), roter Rand bei Leben-Verlust, Pfeil zum Tor mit „−N ♥“ (tippen = Kamera zum Tor), „Netz-Ansicht“, Tutorial-Text „Werkstatt“ – v0.21.0
 - SL-027 Forschung als illustrierter Baum (Checkliste 7, Info-Pass Punkt 2): Äste als Spalten, eine Zeile je Tiefe, Linien (SVG) zu den Nachfolgern, Icon je Knoten (`drawTechIcon` in `icons.js`), Status-Farben, Detailkarte mit Wirkung, Kosten, Voraussetzung und Knopf „Erforschen“. `techDepth()` in `sim/tech.js` (Test) – v0.20.0
 - SL-024 Teil 1 Wellenbilanz (Checkliste 5, Info-Pass Punkt 5): Karte nach jeder Welle mit Gold, Leben, Lieferungen, Versorgung, bestem Turm, Balkendiagramm „Gold je Welle“ und Engpass-Hinweis. `waveReport()` in `stats.js` rechnet aus der Wellen-Historie (alte Einträge ohne neue Felder zählen als 0, daher ohne Migration) – v0.19.0

@@ -29,6 +29,14 @@ export function getNetwork(state) {
   return net;
 }
 
+/**
+ * SL-023: network as it would be with one extra building (a placement preview, never stored).
+ * `extra` = { id, type, col, row, level }.
+ */
+export function networkWith(state, extra) {
+  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1 });
+}
+
 function buildNetwork(state) {
   const all = state.buildings.filter((b) => depotStats(b));
   const nodes = all.map((b) => ({ b, c: centerOf(b), r: depotStats(b).radius }));

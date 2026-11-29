@@ -30,6 +30,8 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Durchsatz** | Lieferungen pro Sekunde, die ein Depot schafft. | Kapazität, Bandbreite |
 | **Auslastung** | Genutzter Anteil des Durchsatzes in %. | Last |
 | **Engpass** | Ein Depot schafft nicht alle Lieferungen. Anzeige rot. | Stau |
+| **Lieferweg** | Die Linie vom Hersteller über die Depots zu einem Turm. Erscheint, wenn du den Turm antippst. | Route |
+| **Depot-Vorschlag** | Goldener Stern auf einem guten Depot-Platz, solange du ein Depot wählst. | Tipp-Feld |
 | **Vorrang** | Ein Turm mit Vorrang bekommt Nachschub vor allen anderen. | Priorität „hoch“ |
 | **Lager** | Vorrat eines Gebäudes (HQ: je Gut; Fabrik: fertige Güter). | Speicher, Puffer |
 | **Eingang** | Vorrat an Gütern, die ein Gebäude verbraucht. | Input |

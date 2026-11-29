@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.21.1',
+  version: '0.22.0',
 };
 
 export const CONFIG = {
@@ -427,6 +427,14 @@ export const CONFIG = {
     { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
   ],
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
+  // SL-023 network planning: depot suggestions while placing, supply route of a selected tower.
+  netplan: {
+    suggestions: 3, // max. markers while you place a depot
+    minScore: 8, // weaker spots get no marker
+    // Score per tile that a new depot adds to the network.
+    weight: { ground: 1, pathSpot: 2, resource: 2, newResource: 5, offline: 10 },
+    pathNear: 2, // ground within this many tiles of the path counts as a tower spot
+  },
   priority: { towerHigh: -1, tower: 0, support: 1, processor: 1, lab: 2, hq: 3 }, // support = Wartungshalle (iron)
   // Tower targeting modes (VISION §6). First entry is the default.
   targetModes: ['first', 'last', 'strong', 'near'],

@@ -7,7 +7,12 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Richtungsentscheidungen für Supply Line** (Interview mit dem CEO). Passe VISION.md §0 und BACKLOG.md an.
+- [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
+  → Schritt 1 (SL-023) erledigt in v0.22.0. Neue Reihenfolge laut Richtungsentscheidung: SL-030, SL-026, SL-024/025.
+
+## Übernommen
+
+- [x] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Richtungsentscheidungen für Supply Line** (Interview mit dem CEO). Passe VISION.md §0 und BACKLOG.md an.
   - **Kern:** Das Nachschub-Puzzle. Alles dient dem Netz aus Fabriken, Depots und Lieferwegen. Das größte Problem beim Spielen: Netz und Lieferwege sind unklar.
   - **Netz:** Vorschläge + Vorschau (SL-023 zuerst). Das Spiel markiert gute Depot-Plätze und zeigt vorher, was neu versorgt wird. Die Lieferwege eines Turms sind beim Antippen sichtbar.
   - **Bauen sicher machen:** Großer Knopf „Auswahl aufheben“ (X). Antippen zeigt erst die Vorschau mit Haken ✓ zum Bestätigen. Ein Finger zieht die Karte, bis du bestätigst. Kein Bau aus Versehen beim Scrollen.
@@ -16,13 +21,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - **Grafik: klar und minimal** (Richtung Mini Metro). Lesbarkeit vor Details. Kein Zierrat, der die Karte unruhig macht. SL-028 wird ein Klarheits-Pass. Grafik-Dateien (Sprites) sind erlaubt, aber nicht nötig.
   - **Nach v1.0:** v1.1 Kommandant mit Talentbaum über alle Karten (Meta-Fortschritt). v1.2 neue Ketten und Türme.
   - **Audio bleibt gestrichen.**
-
-- [ ] [NORMAL] (QA, 2026-11-29) Das Forschungs-Panel zeigt „0 FP“ und „Dir fehlen 120 FP“. Es sagt nicht, wie ich FP bekomme: Ich habe kein Labor und weiß nicht, wo und ab wann ich es baue. Erwartung: Das Panel zeigt mir den nächsten Schritt. Vorschlag: Ohne Labor eine Zeile „Baue ein Labor (Reiter Netz, ab Welle 3)“ mit Knopf, der das Labor zum Bauen wählt.
-- [ ] [NORMAL] (QA, 2026-11-29) Tutorial 8/9 („Rufe die nächste Welle früher, dann bekommst du Rufbonus“) endet von selbst, wenn der Countdown abläuft (bei 3× nach wenigen Sekunden). Danach erscheint 9/9 „Das Tutorial ist fertig“ mitten in Welle 2. Ich habe den Rufbonus nie selbst ausgelöst. Erwartung: Der Schritt wartet, bis ich die Welle rufe. Vorschlag: Schritt `call` mit `hold: true` und Ende nur durch frühen Ruf.
-- [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
-
-
-## Übernommen
+  → VISION.md §0 (Richtungsentscheidungen, Punkte 2, 4, 7, 8, neu 10) und BACKLOG.md angepasst. Netz (SL-023) erledigt in v0.22.0. Rest: SL-030 Bauen sicher, SL-026 Ausbau stärker, SL-028 Klarheits-Pass, SL-032 Karten 3–5, „Später“ für v1.1/v1.2.
+- [x] [NORMAL] (QA, 2026-11-29) Das Forschungs-Panel zeigt „0 FP“ und „Dir fehlen 120 FP“. Es sagt nicht, wie ich FP bekomme: Ich habe kein Labor und weiß nicht, wo und ab wann ich es baue. Erwartung: Das Panel zeigt mir den nächsten Schritt. Vorschlag: Ohne Labor eine Zeile „Baue ein Labor (Reiter Netz, ab Welle 3)“ mit Knopf, der das Labor zum Bauen wählt. → Backlog SL-031
+- [x] [NORMAL] (QA, 2026-11-29) Tutorial 8/9 („Rufe die nächste Welle früher, dann bekommst du Rufbonus“) endet von selbst, wenn der Countdown abläuft (bei 3× nach wenigen Sekunden). Danach erscheint 9/9 „Das Tutorial ist fertig“ mitten in Welle 2. Ich habe den Rufbonus nie selbst ausgelöst. Erwartung: Der Schritt wartet, bis ich die Welle rufe. Vorschlag: Schritt `call` mit `hold: true` und Ende nur durch frühen Ruf. → Backlog SL-031
 
 - [x] [NORMAL] (QA, 2026-11-29) In Welle 2 und 3 verliere ich 8 Leben, aber ich sehe keinen Gegner. Die Startansicht zeigt nur den Anfang des Pfads, das Pfadende liegt außerhalb. Erwartung: Ich sehe, wo Gegner durchbrechen und warum ich Leben verliere. Vorschlag: Startansicht so wählen, dass der ganze Pfad sichtbar ist (Zoom 0,45 passt auf 1180×820), das Pfadende mit einem Tor-Icon markieren und bei Leben-Verlust einen roten Pfeil am Bildschirmrand zeigen. → erledigt in v0.21.0: Überblick über die ganze Karte zum Start (statt fester Zoom 0,45 – so bleiben die Felder beim Bauen groß genug), Tor-Icon mit Herz am Pfadende, roter Rand und Pfeil zum Tor bei Leben-Verlust und wenn Gegner kurz vor dem Tor sind.
 - [x] [NORMAL] (QA, 2026-11-29) Zwei Bedienelemente heißen „Netz“: der Reiter in der Bauleiste und der Knopf unten links. Erwartung: Jeder Name hat eine Bedeutung. Vorschlag: Den Knopf unten links „Netz-Ansicht“ nennen oder als Schalter mit Augen-Icon zeigen. → erledigt in v0.21.0: Der Knopf heißt jetzt „Netz-Ansicht“ (GLOSSAR ergänzt).

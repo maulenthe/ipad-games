@@ -10,19 +10,28 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
 
 **Grundsätze:** Baue keine neuen Systeme außerhalb dieser Liste. Jede Version bringt etwas für das **Spielgefühl** und etwas für die **Grafik**.
 
+**Richtungsentscheidungen (Gesellschafter, 2026-11-29 21:45)** – sie schlagen ältere Punkte:
+- **Kern = Nachschub-Puzzle.** Alles dient dem Netz aus Fabriken, Depots und Lieferwegen. Netz und Lieferwege müssen jederzeit klar sein.
+- **Bauen sicher:** Antippen zeigt erst die Vorschau, ein Haken ✓ bestätigt. Ein großer X-Knopf hebt die Auswahl auf. Ein Finger zieht die Karte, bis du bestätigst.
+- **Ausbau stärker als Neubau:** Jede Stufe bringt etwa +60–80 % Wirkung und einen sichtbaren Spezialeffekt. Die Vorschau zeigt „Wirkung je Gold“ im Vergleich zum Neubau.
+- **v1.0 = 5 Kampagnenkarten**, jede so lang, wie sie trägt. Jede Karte bringt etwas Neues (Kette, Turm, Gegner oder Geländeregel). Endlos bleibt.
+- **Grafik klar und minimal** (Richtung Mini Metro): Lesbarkeit vor Details, kein Zierrat, der die Karte unruhig macht.
+- **Nach v1.0:** v1.1 Kommandant mit Talentbaum über alle Karten, v1.2 neue Ketten und Türme. Audio bleibt gestrichen.
+
 | # | Punkt | Backlog |
 |---|---|---|
 | 1 | ✅ **Hauptmenü:** Neues Spiel, Weiterspielen, Kampagne, Schwierigkeit, Anleitung, Einstellungen. | SL-020 |
-| 2 | ✅ **Kampagne mit Karten:** Karten nacheinander freischalten, 1–3 Sterne je Karte. Kartenlänge 20–30 Minuten (weniger Wellen je Karte). Endlos bleibt optional. | SL-020 (Gerüst), SL-021 |
+| 2 | **Kampagne mit 5 Karten:** Karten nacheinander freischalten, 1–3 Sterne je Karte. Jede Karte so lang, wie sie trägt, und mit etwas Neuem. Endlos bleibt optional. (Gerüst und 2 Karten fertig.) | SL-020, SL-021, SL-015, SL-032 |
 | 3 | ✅ **Gestaffeltes Lernen in der ersten Karte:** Kette → Netz/Depot → Forschung → Turm-Ausbau. Jede Freischaltung erklärt kurz, wozu sie dient und wann sie sich lohnt. | SL-022 |
-| 4 | **Bau-Vorschläge für das Netz:** Beim Bauen zeigt das Spiel, wo ein Depot das Netz erweitert und welche Türme dann versorgt sind. Das HQ ist als Zentrum erkennbar. | SL-020 (HQ), SL-023 |
+| 4 | ✅ **Bau-Vorschläge für das Netz:** Beim Bauen zeigt das Spiel, wo ein Depot das Netz erweitert und welche Türme dann versorgt sind. Die Lieferwege eines Turms sind beim Antippen sichtbar. Das HQ ist als Zentrum erkennbar. | SL-020 (HQ), SL-023 |
 | 5 | **Erfolg spürbar:** Bilanz nach der Welle, klare Ursache bei Niederlage. | SL-024 |
 | 6 | **Mehr Druck und Drama:** Bosse, Alarm, sichtbare Gefahr, wenn die Front bricht. | SL-025 |
-| 7 | **Upgrades liebevoll:** Jede Turmstufe sieht anders aus. Ausbau ist ein Wow-Moment mit Effekt und deutlich mehr Wirkung. Forschung als illustrierter Baum mit Icons. | SL-026, SL-027 |
-| 8 | **Grafik:** flach, aber mit deutlich mehr Details: Rauch, Zahnräder, Schatten, Gelände, Animationen. | in jedem Item, Abschluss SL-028 |
-| 9 | **Balance** per Bot-Simulation für die kürzeren Karten. | SL-021 (Bot-Tests je Karte), SL-029 |
+| 7 | **Ausbau stärker als Neubau:** Jede Turmstufe sieht anders aus und bringt etwa +60–80 % Wirkung mit Spezialeffekt. Vorschau „Wirkung je Gold“ gegen Neubau, Bot-Test. Forschung als illustrierter Baum mit Icons (✅). | SL-026, SL-027 |
+| 8 | **Grafik klar und minimal** (Richtung Mini Metro): Zustände am Objekt ablesbar, ruhige Karte, dezente Animationen. | in jedem Item, Abschluss SL-028 (Klarheits-Pass) |
+| 9 | **Balance** per Bot-Simulation für alle Kampagnenkarten. | SL-021 (Bot-Tests je Karte), SL-029 |
+| 10 | **Bauen sicher:** Vorschau mit Haken ✓, X-Knopf, kein Bau aus Versehen beim Scrollen. | SL-030 |
 
-**Stand v0.20.0:** 3/9 erledigt (✅). Teilweise: 4 (HQ), 5 (Wellenbilanz, offen: Ursache der Niederlage), 7 (Ausbau als Baum mit Vorher/Nachher, Forschungsbaum mit Icons; offen: Turmstufen sichtbar), 8 (Schatten, Gelände, Güter-Icons), 9 (Bot-Tests je Karte).
+**Stand v0.22.0:** 3/10 erledigt (✅: 1, 3, 4). Teilweise: 2 (Gerüst, 2 von 5 Karten), 5 (Wellenbilanz; offen: Ursache der Niederlage), 6 (Alarm, Tor), 7 (Ausbau-Baum, Forschungsbaum; offen: Stufen sichtbar und stärker), 8, 9 (Bot-Tests je Karte).
 
 ### 0.1 Hauptmenü (SL-020)
 

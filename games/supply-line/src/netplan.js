@@ -1,0 +1,223 @@
+// Network planning (SL-023): what a new depot adds, where a depot pays off, and where a tower's ammo comes from.
+// Pure view data (no DOM, no state change). main.js feeds it to render.js and ui.js.
+import { CONFIG } from './config.js';
+import { getMap, TERRAIN, TERRAIN_NAMES } from './sim/map.js';
+import { def, centerOf, getNetwork, networkWith } from './sim/network.js';
+import { checkPlacement, isAvailable } from './sim/buildings.js';
+import { depotLoadLevel } from './sim/logistics.js';
+import { learnBlock } from './sim/learn.js';
+
+const P = CONFIG.netplan;
+
+/** Resource terrain -> the building that works it (first matching type in CONFIG.buildings). */
+const EXTRACTOR = {};
+for (const [type, d] of Object.entries(CONFIG.buildings)) if (d.terrain && !EXTRACTOR[d.terrain]) EXTRACTOR[d.terrain] = type;
+
+/** Per map: 1 = buildable ground within P.pathNear tiles of the path (a tower spot). */
+const pathNearCache = new Map();
+function pathNearGrid(map) {
+  let g = pathNearCache.get(map.id);
+  if (g) return g;
+  g = new Uint8Array(map.cols * map.rows);
+  const n = P.pathNear;
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) {
+      if (map.terrainAt(c, r) !== TERRAIN.ground) continue;
+      search: for (let dr = -n; dr <= n; dr++) {
+        for (let dc = -n; dc <= n; dc++) {
+          if (map.terrainAt(c + dc, r + dr) === TERRAIN.path) { g[r * map.cols + c] = 1; break search; }
+        }
+      }
+    }
+  }
+  pathNearCache.set(map.id, g);
+  return g;
+}
+
+/** Usable resource name of a tile (its extractor is offered on this map), or null. */
+function resourceOf(state, t) {
+  const name = TERRAIN_NAMES[t];
+  const ex = EXTRACTOR[name];
+  return ex && isAvailable(state, ex) && !learnBlock(state, ex) ? name : null;
+}
+
+/** Resource kinds the network covers now: Set of terrain names. */
+function coveredResources(state, map, net) {
+  const set = new Set();
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) {
+      const res = resourceOf(state, map.terrainAt(c, r));
+      if (res && !set.has(res) && net.covered(c, r)) set.add(res);
+    }
+  }
+  return set;
+}
+
+/**
+ * What a depot of `type` at (col, row) adds (SL-023):
+ * { connected, tiles: [[c, r]], count, pathSpots, resources: { name: n }, newResources: [name], online: [{ id, type, x, y, tower }] }
+ */
+export function depotGain(state, type, col, row) {
+  const map = getMap(state.mapId);
+  const before = getNetwork(state);
+  const after = networkWith(state, { id: -1, type, col, row, level: 1 });
+  const near = pathNearGrid(map);
+  const had = coveredResources(state, map, before);
+  const gain = { connected: after.depotById.has(-1), tiles: [], count: 0, pathSpots: 0, resources: {}, newResources: [], online: [] };
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) {
+      const t = map.terrainAt(c, r);
+      if (t === TERRAIN.path || t === TERRAIN.water) continue;
+      if (before.covered(c, r) || !after.covered(c, r)) continue;
+      gain.tiles.push([c, r]);
+      if (near[r * map.cols + c]) gain.pathSpots++;
+      const res = resourceOf(state, t);
+      if (res) gain.resources[res] = (gain.resources[res] ?? 0) + 1;
+    }
+  }
+  gain.count = gain.tiles.length;
+  gain.newResources = Object.keys(gain.resources).filter((n) => !had.has(n));
+  for (const b of state.buildings) {
+    if (b.type === 'hq' || before.online(b) || !after.online(b)) continue;
+    const c = centerOf(b);
+    gain.online.push({ id: b.id, type: b.type, x: c.x, y: c.y, tower: !!def(b.type).tower });
+  }
+  return gain;
+}
+
+/** Short text for the placement label: "+14 Felder · 3 am Pfad · Erz neu". */
+export function gainLabel(gain) {
+  if (!gain.connected) return 'Nicht mit dem HQ verbunden';
+  const parts = [`+${gain.count} Felder`];
+  if (gain.pathSpots) parts.push(`${gain.pathSpots} am Pfad`);
+  for (const n of gain.newResources) parts.push(`${RES_LABEL[n] ?? n} neu`);
+  const towers = gain.online.filter((o) => o.tower).length;
+  if (towers) parts.push(`${towers} ${towers === 1 ? 'Turm' : 'Türme'} versorgt`);
+  return parts.join(' · ');
+}
+
+const RES_LABEL = { forest: 'Wald', ore: 'Erz', coal: 'Kohle', oil: 'Öl', copper: 'Kupfer' };
+
+/**
+ * Up to P.suggestions good spots for a new depot (SL-023), best first:
+ * [{ col, row, score, reason: 'resource'|'path'|'room'|'online', res: name|null, tiles, spots, online }].
+ * Fast estimate: scores the tiles in the new radius that the network does not cover yet.
+ */
+export function depotSuggestions(state, type = 'depot') {
+  const d = def(type);
+  if (!d?.depot) return [];
+  const map = getMap(state.mapId);
+  const net = getNetwork(state);
+  const near = pathNearGrid(map);
+  const had = coveredResources(state, map, net);
+  const cols = map.cols;
+  const covered = new Uint8Array(cols * map.rows);
+  for (let r = 0; r < map.rows; r++) for (let c = 0; c < cols; c++) covered[r * cols + c] = net.covered(c, r) ? 1 : 0;
+  const offline = state.buildings.filter((b) => b.type !== 'hq' && !net.online(b)).map(centerOf);
+  const rad = d.depot.radius;
+  const R = Math.ceil(rad);
+  const W = P.weight;
+  const cand = [];
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      if (!checkPlacement(state, type, col, row).ok) continue;
+      const cx = col + 0.5;
+      const cy = row + 0.5;
+      let score = 0;
+      let path = 0;
+      let tiles = 0;
+      let spots = 0;
+      let resScore = 0;
+      let best = null;
+      for (let r = row - R; r <= row + R; r++) {
+        for (let c = col - R; c <= col + R; c++) {
+          if (c < 0 || r < 0 || c >= cols || r >= map.rows || covered[r * cols + c]) continue;
+          if (Math.hypot(c + 0.5 - cx, r + 0.5 - cy) > rad + 1e-9) continue;
+          const t = map.terrainAt(c, r);
+          if (t === TERRAIN.path || t === TERRAIN.water) continue;
+          tiles++;
+          const res = resourceOf(state, t);
+          if (res) {
+            const w = had.has(res) ? W.resource : W.newResource;
+            score += w; resScore += w;
+            if (!best || (!had.has(res) && had.has(best))) best = res;
+          } else if (near[r * cols + c]) { score += W.pathSpot; path += W.pathSpot; spots++; }
+          else score += W.ground;
+        }
+      }
+      let on = 0;
+      for (const o of offline) if (Math.hypot(o.x - cx, o.y - cy) <= rad + 1e-9) on++;
+      score += on * W.offline;
+      if (score < P.minScore) continue;
+      const reason = on ? 'online' : resScore >= path && best ? 'resource' : path ? 'path' : 'room';
+      cand.push({ col, row, score, reason, res: reason === 'resource' ? best : null, tiles, spots, online: on });
+    }
+  }
+  cand.sort((a, b) => b.score - a.score || a.row - b.row || a.col - b.col);
+  const out = [];
+  for (const c of cand) {
+    if (out.length >= P.suggestions) break;
+    if (out.some((o) => Math.hypot(o.col - c.col, o.row - c.row) <= rad)) continue; // distinct areas only
+    out.push(c);
+  }
+  return out;
+}
+
+/** Text for a suggestion marker. */
+export function suggestionText(s) {
+  if (s.reason === 'online') return `Verbindet ${s.online} Gebäude`;
+  if (s.reason === 'resource') return `${RES_LABEL[s.res] ?? s.res} · +${s.tiles} Felder`;
+  if (s.reason === 'path') return `${s.spots} Turmplätze`;
+  return `+${s.tiles} Felder`;
+}
+
+const LOAD_RANK = { ok: 0, busy: 1, full: 2 };
+
+/**
+ * Supply route of a tower (SL-023): where its ammo comes from and which depot slows it down.
+ * Returns null for buildings without inputs, else
+ * { good, online, src (building|null), pts: [x, y, ...] (tiles), depots: [building], bottleneck (depot|null), level }.
+ */
+export function supplyRoute(state, b) {
+  const d = def(b.type);
+  const goods = d.inCap ? Object.keys(d.inCap) : [];
+  if (!goods.length) return null;
+  const good = goods[0];
+  const net = getNetwork(state);
+  const res = { good, online: net.online(b), src: null, pts: [], depots: [], bottleneck: null, level: 'ok' };
+  if (!res.online) return res;
+  const home = net.homeOf.get(b.id);
+  const bc = centerOf(b);
+  let best = null;
+  let bestCost = Infinity;
+  let bestRoute = null;
+  for (const s of state.buildings) {
+    if (s === b || !net.online(s)) continue;
+    const sd = def(s.type);
+    const makes = s.type === 'hq' ? (s.store?.[good] ?? 0) >= 1 : !!sd.recipe?.out?.[good];
+    if (!makes) continue;
+    const route = net.route(net.homeOf.get(s.id), home);
+    if (!route) continue;
+    const c = centerOf(s);
+    const stock = s.type === 'hq' ? s.store[good] : (s.output?.[good] ?? 0);
+    // Same order as the dispatcher (fewest depots, then distance); empty sources rank behind.
+    const cost = route.length * 100 + Math.hypot(c.x - bc.x, c.y - bc.y) + (stock >= 1 ? 0 : 1000);
+    if (cost < bestCost) { bestCost = cost; best = s; bestRoute = route; }
+  }
+  if (!best) return res;
+  res.src = best;
+  res.depots = bestRoute.map((id) => net.depotById.get(id));
+  const push = (p) => {
+    const n = res.pts.length;
+    if (n && Math.abs(res.pts[n - 2] - p.x) < 1e-6 && Math.abs(res.pts[n - 1] - p.y) < 1e-6) return;
+    res.pts.push(p.x, p.y);
+  };
+  push(centerOf(best));
+  for (const dep of res.depots) push(centerOf(dep));
+  push(bc);
+  for (const dep of res.depots) {
+    const lvl = depotLoadLevel(dep);
+    if (LOAD_RANK[lvl] > LOAD_RANK[res.level]) { res.level = lvl; res.bottleneck = dep; }
+  }
+  return res;
+}
