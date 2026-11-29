@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.1 – 2026-11-29 · Klare Infopanels
+- **Verbrauch sofort lesbar:** Türme zeigen „1/Schuss · 109/min“. Statt „misst …“ steht in den ersten Sekunden der Sollwert (≈). Fabriken zeigen ebenso sofort ihren Sollwert.
+- **Warnungen und Tipps oben:** Das Banner sitzt jetzt unter der oberen Leiste. Es verdeckt nicht mehr die Kartenmitte und die Bauleiste.
+- **Kürzere Panels:** Das HQ zeigt seine Lager paarweise je Kette (nur freigeschaltete Ketten). Das Labor zeigt eine Zeile je Gut mit FP. Alle Panels passen ohne abgeschnittene Texte auf beide iPad-Formate.
+- Das Wellenbanner erscheint etwas tiefer, damit es keinen Tipp überdeckt.
+
 ## v0.8.0 – 2026-11-29 · Kette D: Spulen und Tesla-Spule – alle 40 Wellen
 - **Neue Forschung „Kette D“ (220 FP, nach Kette C):** Danach baust du Kupfermine (auf Kupferader links unten), Wickelei (1 Kupfer + 1 Kohle → 1 Spule) und Tesla-Spule. Achtung: Die Wickelei braucht Kohle, die Schmelze auch.
 - **Tesla-Spule (100 Gold):** Ihr Blitz springt vom Ziel auf 2 weitere Gegner. Er trifft auch Flieger und macht doppelten Schaden an Schilden. 1 Spule reicht für 6 Blitze.

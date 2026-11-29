@@ -88,8 +88,10 @@ textarea {
 
 /* --- Hint banner --- */
 .hint {
-  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 214px); transform: translateX(-50%);
-  max-width: min(560px, 50vw); padding: 10px 16px; border-radius: 12px;
+  /* Docked under the HUD (CEO, 2026-11-29): never covers the map centre or the build bar.
+     Narrow enough to stay clear of the info panel on the right. */
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translateX(-50%);
+  max-width: min(520px, calc(100vw - 720px)); padding: 10px 16px; border-radius: 12px;
   background: var(--panel); border: 1px solid var(--brass); color: var(--text);
   font-size: 15px; text-align: center; pointer-events: none;
 }
@@ -212,7 +214,7 @@ textarea {
 
 /* --- Wave banner --- */
 .banner {
-  position: absolute; left: 50%; top: calc(var(--safe-t) + 76px); transform: translate(-50%, -8px);
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 150px); transform: translate(-50%, -8px);
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 26px; border-radius: 14px;
   background: var(--panel); border: 1px solid var(--brass); pointer-events: none;
   opacity: 0; transition: opacity .25s ease-out, transform .25s ease-out;
