@@ -1,0 +1,6 @@
+[
+  { "name": "plane-turboprop", "prompt": "A small twin-engine turboprop regional airliner seen exactly from above (top view), nose pointing up, white fuselage with a thin red stripe, high wings, two propellers.", "size": "1024x1024", "background": "transparent" },
+  { "name": "plane-narrowbody", "prompt": "A modern single-aisle jet airliner seen exactly from above (top view), nose pointing up, white fuselage with a thin red stripe, two engines under swept wings.", "size": "1024x1024", "background": "transparent" },
+  { "name": "plane-widebody", "prompt": "A large twin-aisle long-haul jet airliner seen exactly from above (top view), nose pointing up, white fuselage with a thin red stripe, two big engines under long swept wings.", "size": "1024x1024", "background": "transparent" },
+  { "name": "airport-terminal-3", "prompt": "A fully expanded modern airport terminal seen from above in three-quarter view: curved glass terminal building, three gates with jet bridges, a control tower, a small parking apron.", "size": "1024x1024", "background": "transparent" }
+]

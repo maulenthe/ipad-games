@@ -1,0 +1,6 @@
+[
+  { "name": "keep-castle", "prompt": "The player's main castle keep: a sturdy square stone tower with four small corner turrets, terracotta conical roofs, a gold banner on top and a wooden door.", "size": "1024x1024", "background": "transparent" },
+  { "name": "wall-segment", "prompt": "One straight stone castle wall segment with crenellations on top, seen in three-quarter view, light stone with a few darker stones, seamless ends left and right so segments can be placed in a row.", "size": "1024x1024", "background": "transparent" },
+  { "name": "tower-archer", "prompt": "A round stone archer tower with an open wooden platform on top, a small terracotta roof and an arrow slit, a tiny bow rack on the platform.", "size": "1024x1024", "background": "transparent" },
+  { "name": "gatehouse", "prompt": "A stone gatehouse with two short towers and a wooden portcullis gate in the middle, terracotta roofs, gold trim.", "size": "1024x1024", "background": "transparent" }
+]
