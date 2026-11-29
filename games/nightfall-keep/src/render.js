@@ -1,7 +1,9 @@
 import { buildingDef, isFrontier } from './sim/rules.js';
+import { synergyBonus } from './sim/synergies.js';
+import { loadSprite, drawSprite } from './sprites.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
-import { oval, softLight, canopy, strikeLines } from './drawing.js';
+import { oval, softLight, canopy, strikeLines, synergyText, archerBow } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { hexCorners, pointOnPath, mapBounds } from './sim/map.js';
@@ -20,6 +22,8 @@ const FOG_LIFT = 0.9; // seconds: fog fades when a region is conquered
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
 export function createRenderer(canvas) {
+  const archerSprite = loadSprite('tower-archer');
+  const barracksSprite = loadSprite('barracks');
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
@@ -292,14 +296,14 @@ export function createRenderer(canvas) {
     ctx.fill();
   }
 
-  function drawBadge(x, y, text, z) {
+  function drawBadge(x, y, text, z, ink = A.previewText, fill = A.preview) {
     const fs = 17 / z;
     ctx.font = `700 ${fs}px ${THEME.font}`;
     const w = ctx.measureText(text).width + fs * 1.2;
     const h = fs * 1.8;
-    ctx.fillStyle = A.preview;
+    ctx.fillStyle = fill;
     ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
-    ctx.fillStyle = A.previewText;
+    ctx.fillStyle = ink;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(text, x, y + fs * 0.05);
   }
@@ -503,7 +507,13 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.ellipse(s.x, s.y + 8, 24, 16, 0, 0, TAU); ctx.stroke();
     }
     if (b.type === 'house') drawHouse(s.x, s.y, flash);
-    else if (b.type === 'archer') drawTower(s.x, s.y, flash);
+    else if (b.type === 'archer') {
+      if (!drawSprite(ctx, archerSprite, s.x, s.y - 5, 64)) {
+        drawTower(s.x, s.y, flash);
+        oval(ctx, s.x, s.y - 6, 11, 9, P.stone);
+        archerBow(ctx, s.x, s.y - 6, 10);
+      }
+    }
     else if (b.type === 'mage') {
       drawTower(s.x, s.y, flash, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
       ctx.fillStyle = A.grove;
@@ -516,7 +526,9 @@ export function createRenderer(canvas) {
       ctx.fillStyle = A.gold;
       for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
     } else if (b.type === 'palisade') drawPalisade(s, flash, b.path);
-    else if (b.type === 'barracks') drawBarracks(s.x, s.y, flash);
+    else if (b.type === 'barracks') {
+      if (!drawSprite(ctx, barracksSprite, s.x, s.y - 3, 66)) drawBarracks(s.x, s.y, flash);
+    }
     else if (b.type === 'mine') drawMine(s.x, s.y, flash);
     else if (b.type === 'lumber') drawLumber(s.x, s.y, flash);
     else if (b.type === 'mason') drawMason(s.x, s.y, flash);
@@ -712,14 +724,14 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
-  function drawRange(slot) {
+  function drawRange(state, slot) {
     const b = slot.building;
     const def = b && !b.ruined ? buildingDef(b.type, b.level, b.path) : null;
     if (!def?.range) return;
     ctx.fillStyle = alpha(A.select, 0.16);
     ctx.strokeStyle = alpha(A.select, 0.9);
     ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(slot.x, slot.y, def.range, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(slot.x, slot.y, def.range + synergyBonus(state, slot, 'range'), 0, TAU); ctx.fill(); ctx.stroke();
   }
 
   function onPhase(state, now) {
@@ -760,7 +772,7 @@ export function createRenderer(canvas) {
     drawPreview(state, z);
     drawFrontierLabels(state, cam, view.selectedRegion);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
-    if (sel) drawRange(sel);
+    if (sel) drawRange(state, sel);
     for (const s of state.slots) {
       if (view.guiding || s.kind === 'feature' || sel === s) drawSlot(state, s, z, sel === s,
         state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
@@ -769,7 +781,10 @@ export function createRenderer(canvas) {
     const preview = view.placement?.preview;
     if (preview) {
       const { x, y, kind, ux, uy } = preview;
-      const radius = CONFIG.buildings[view.placement.type].range ?? CONFIG.placement.spacing / 2;
+      const { type, links = [] } = view.placement;
+      const baseRange = CONFIG.buildings[type].range;
+      const bonus = links.find(({ beneficiary, rule }) => beneficiary === type && rule.effect === 'range')?.rule.amount ?? 0;
+      const radius = baseRange ? baseRange + bonus : CONFIG.placement.spacing / 2;
       ctx.strokeStyle = A.select;
       ctx.fillStyle = alpha(A.select, 0.14);
       ctx.lineWidth = 3 / z;
@@ -782,6 +797,15 @@ export function createRenderer(canvas) {
         ctx.arc(x, y, CONFIG.map.slotRadius, 0, TAU);
       }
       ctx.stroke();
+      ctx.strokeStyle = THEME.painted.groveDay;
+      ctx.lineWidth = 3 / z;
+      for (const { partner, rule } of links) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(partner.x, partner.y);
+        ctx.stroke();
+        drawBadge((x + partner.x) / 2, (y + partner.y) / 2, synergyText(rule, true), z, THEME.ui.text, THEME.ui.panel);
+      }
     }
     drawCastle(state);
     drawTroops(state);

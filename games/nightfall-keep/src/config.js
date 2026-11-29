@@ -3,13 +3,21 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.12.0',
+  version: '0.13.0',
 };
 
 export const CONFIG = {
   placement: {
     edgeMargin: 23, castleMargin: 31, spacing: 58, wallSnap: 36, roadJunctionMargin: 36,
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
+  },
+  synergies: {
+    distance: 132,
+    bonuses: {
+      house: { neighbor: 'farm', effect: 'income', amount: 3 },
+      archer: { neighbor: 'palisade', effect: 'range', amount: 28 },
+      palisade: { neighbor: 'barracks', effect: 'armor', amount: 0.2 },
+    },
   },
   difficulty: {
     easy: { name: 'Leicht', enemies: 0.8, desc: 'Weniger gewöhnliche Gegner pro Nacht.' },

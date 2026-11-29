@@ -4,6 +4,7 @@ import { random } from '../engine/rng.js';
 import { pointOnPath } from './map.js';
 import { buildingDef } from './rules.js';
 import { noteDamage } from './night-report.js';
+import { synergyBonus } from './synergies.js';
 import { morning } from './day.js';
 import { hasDecree } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
@@ -147,7 +148,7 @@ function stepEnemies(state, dt) {
           const b = slot.building;
           const thorns = buildingDef(b.type, b.level, b.path).thorns;
           const mult = slot.kind === 'wall' ? def.wallDamage ?? 1 : 1;
-          const damage = def.damage * mult;
+          const damage = def.damage * mult * (1 - synergyBonus(state, slot, 'armor'));
           noteDamage(state, e.pathId, Math.min(b.hp, damage));
           if (damageSlot(state, slot, damage) && slot.kind === 'wall') {
             state.nightReport.breaches.push(slot.id);
@@ -205,7 +206,9 @@ function stepShooters(state, dt) {
     if (!def.range) continue;
     b.cd -= dt;
     if (b.cd > 0) continue;
-    const t = pickTarget(state, s.x, s.y, def.range);
+    const t = state.enemies.length
+      ? pickTarget(state, s.x, s.y, def.range + synergyBonus(state, s, 'range'))
+      : null;
     if (!t) { b.cd = 0; continue; }
     b.cd = def.interval;
     if (def.splash) castSplash(state, t, def);

@@ -1,4 +1,10 @@
-import { alpha } from './theme.js';
+import { alpha, THEME } from './theme.js';
+
+export function synergyText({ effect, amount }, compact = false) {
+  if (effect === 'income') return '+' + amount + ' Gold am Morgen';
+  if (effect === 'range') return '+' + amount + ' Reichweite';
+  return '−' + Math.round(amount * 100) + (compact ? ' % Schaden' : ' % erlittener Schaden');
+}
 
 const TAU = Math.PI * 2;
 
@@ -36,4 +42,26 @@ export function strikeLines(ctx, x, y, progress, duration, color) {
   ctx.moveTo(x + radius, y - 4);
   ctx.lineTo(x + radius * 0.68, y);
   ctx.stroke();
+}
+
+export function archerBow(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 0.15;
+  ctx.strokeStyle = THEME.accent.woodDark;
+  ctx.beginPath();
+  ctx.moveTo(-0.47, -0.56);
+  ctx.quadraticCurveTo(0.39, 0, -0.47, 0.56);
+  ctx.lineTo(-0.47, -0.56);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-0.62, 0);
+  ctx.lineTo(0.64, 0);
+  ctx.lineTo(0.38, -0.22);
+  ctx.moveTo(0.64, 0);
+  ctx.lineTo(0.38, 0.22);
+  ctx.stroke();
+  ctx.restore();
 }

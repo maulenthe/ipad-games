@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.13.0 – 2026-11-29 · Baue dein Reich im Verbund
+
+- Prüfe vor der Eroberung markierte Bauplätze, Rohstoffe, Beute und neue Angriffsrichtungen.
+- Setze Häuser neben Höfe, Bogentürme neben Palisaden und Palisaden neben Kasernen. Die Linien auf der Karte zeigen den Bonus vor dem Bau.
+- Im Baumenü stehen Wirkung, Werte und Kosten direkt am Gebäude. Der Bogenturm zeigt auf der Karte und im Menü denselben Bogen.
+- Ein Kartentipp öffnet die Eroberungsvorschau. Die Eroberung startet erst mit dem Knopf.
+
 ## v0.12.0 – 2026-11-29 · Zehn Nächte bis zum Nachtkönig
 
 - Starte eine Kampagne mit zehn Nächten. Feinde wechseln im Lauf einer Nacht die Angriffsrichtung. Der Nachtkönig führt den letzten Angriff an.
