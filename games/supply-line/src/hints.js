@@ -27,6 +27,13 @@ export function warning(state) {
 /** All context tips that fit the moment, most important first: [{ id, text }]. */
 export function tipCandidates(state, tool = null) {
   const out = [];
+  const map = CONFIG.maps[state.mapId] ?? CONFIG.maps[CONFIG.defaultMap];
+  const where = map.where;
+  // Tips that name places exist once per map (Kohlental keeps its old ids).
+  const local = (id) => (state.mapId === CONFIG.defaultMap ? id : `${id}:${state.mapId}`);
+  if (map.branches?.length && state.wave <= 1 && state.phase === 'build') {
+    out.push({ id: local('routes'), text: `Hier kommen Gegner über ${map.branches.length + 1} Pfade. Wo sich die Pfade vereinen, treffen deine Türme alle Gegner.` });
+  }
   const has = (type) => state.buildings.some((b) => b.type === type);
   const build = state.phase === 'build';
   if (build && state.wave > 0) {
@@ -46,9 +53,9 @@ export function tipCandidates(state, tool = null) {
     if (!hasTech(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
       out.push({ id: 'researchB', text: 'Erforsche „Kette B“. Dann baust du Dampfmörser gegen Panzerkäfer.' });
     }
-    if (hasTech(state, 'chainB') && !has('mortar')) out.push({ id: 'chainB', text: 'Kette B ist frei. Baue Depots bis zu Erz und Kohle in der Kartenmitte.' });
-    if (hasTech(state, 'chainD') && !has('tesla')) out.push({ id: 'chainD', text: 'Kette D ist frei. Die Kupferader liegt links unten. Die Wickelei braucht auch Kohle.' });
-    if (hasTech(state, 'chainC') && !has('flamer')) out.push({ id: 'chainC', text: 'Kette C ist frei. Die Ölquelle liegt am rechten Kartenrand. Baue Depots bis dorthin.' });
+    if (hasTech(state, 'chainB') && !has('mortar')) out.push({ id: local('chainB'), text: `Kette B ist frei. ${where.chainB}` });
+    if (hasTech(state, 'chainD') && !has('tesla')) out.push({ id: local('chainD'), text: `Kette D ist frei. ${where.chainD}` });
+    if (hasTech(state, 'chainC') && !has('flamer')) out.push({ id: local('chainC'), text: `Kette C ist frei. ${where.chainC}` });
     if (state.wave >= 4 && state.wave <= 9) {
       const towers = state.buildings.filter((b) => def(b.type).tower);
       if (towers.length && !towers.some((b) => tiersOf(b)[0] + tiersOf(b)[1] > 0)) {
@@ -58,7 +65,7 @@ export function tipCandidates(state, tool = null) {
   }
   // First steps (for players who skipped the tutorial).
   if (state.wave <= 2) {
-    if (!has('sawmill')) out.push({ id: 'sawmill', text: 'Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder rechts vom HQ.' });
+    if (!has('sawmill')) out.push({ id: local('sawmill'), text: `Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder ${where.forest}.` });
     else if (!has('boltshop')) out.push({ id: 'boltshop', text: 'Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.' });
     else if (!has('crossbow')) out.push({ id: 'crossbow', text: 'Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.' });
     else if (build && state.wave < 2 && !tool) out.push({ id: 'call', text: 'Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.' });

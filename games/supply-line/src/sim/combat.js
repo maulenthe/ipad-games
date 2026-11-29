@@ -1,6 +1,6 @@
 // Enemies walking the path, towers shooting with ammo from their input store.
 import { CONFIG } from '../config.js';
-import { getMap, pointOnPath } from './map.js';
+import { getMap, pointOnPath, routeLen } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, signalFactor } from './towers.js';
@@ -8,13 +8,14 @@ import { recordKill, recordEarn } from './stats.js';
 
 const tmp = { x: 0, y: 0 };
 
-export function spawnEnemy(state, type, hpMul, pos = 0) {
+/** Spawns an enemy at distance pos along a route (route index into map.routes). */
+export function spawnEnemy(state, type, hpMul, pos = 0, route = 0) {
   if (state.enemies.length >= CONFIG.combat.maxEnemies) return;
   const e = CONFIG.enemies[type];
   const hp = Math.round(e.hp * hpMul);
   const map = getMap(state.mapId);
-  pointOnPath(map, pos, tmp);
-  const enemy = { id: state.nextId++, type, hp, maxHp: hp, pos, x: tmp.x, y: tmp.y };
+  pointOnPath(map, pos, tmp, route);
+  const enemy = { id: state.nextId++, type, hp, maxHp: hp, pos, route, x: tmp.x, y: tmp.y };
   if (e.shield) {
     enemy.shield = Math.round(e.shield * (1 + (hpMul - 1) * CONFIG.combat.shieldScale));
     enemy.maxShield = enemy.shield;
@@ -82,12 +83,12 @@ export function stepEnemies(state, dt) {
     if (e.stunT > 0) { e.stunT = Math.max(0, e.stunT - dt); speed = 0; }
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
     e.pos += speed * dt;
-    if (e.pos >= map.pathLen) {
+    if (e.pos >= routeLen(map, e.route)) {
       state.lives = Math.max(0, state.lives - d.leak);
       state.stats.leaked += 1;
       continue;
     }
-    pointOnPath(map, e.pos, tmp);
+    pointOnPath(map, e.pos, tmp, e.route);
     e.x = tmp.x;
     e.y = tmp.y;
     list[w++] = e;
@@ -96,10 +97,12 @@ export function stepEnemies(state, dt) {
 }
 
 /**
- * Target selection within range. Modes: first (furthest along the path), last (least far),
- * strong (most HP), near (closest to the tower).
+ * Target selection within range. Modes: first (closest to the exit), last (furthest from it),
+ * strong (most HP), near (closest to the tower). With two routes "first" compares the distance
+ * left to the exit, not the distance walked.
  */
 export function findTarget(state, x, y, range, mode = 'first', minRange = 0, groundOnly = false) {
+  const map = getMap(state.mapId);
   let best = null;
   let bestScore = -Infinity;
   const r2 = range * range;
@@ -110,11 +113,12 @@ export function findTarget(state, x, y, range, mode = 'first', minRange = 0, gro
     const dy = e.y - y;
     const d2 = dx * dx + dy * dy;
     if (d2 > r2 || d2 < min2) continue;
+    const ahead = e.pos - routeLen(map, e.route); // −(distance left): higher = closer to the exit
     let score;
-    if (mode === 'last') score = -e.pos;
-    else if (mode === 'strong') score = e.hp + e.pos * 1e-3; // tie-break: further along
+    if (mode === 'last') score = -ahead;
+    else if (mode === 'strong') score = e.hp + ahead * 1e-3; // tie-break: closer to the exit
     else if (mode === 'near') score = -d2;
-    else score = e.pos;
+    else score = ahead;
     if (score > bestScore) { bestScore = score; best = e; }
   }
   return best;
@@ -151,7 +155,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     pushFx(state, { kind: 'gold', x: e.x, y: e.y, text: `+${d.gold}`, ttl: 0.9, max: 0.9 });
     // Bosses release their brood around the spot where they fell (slightly behind and ahead).
     for (const [type, count] of d.spawnOnDeath ?? []) {
-      for (let i = 0; i < count; i++) spawnEnemy(state, type, state.waveHp, Math.max(0, e.pos - 0.6 + (1.2 * i) / count));
+      for (let i = 0; i < count; i++) spawnEnemy(state, type, state.waveHp, Math.max(0, e.pos - 0.6 + (1.2 * i) / count), e.route);
     }
   }
 }
@@ -207,7 +211,7 @@ export function stepTowers(state, dt) {
       // Lob a shell to where the target will be when it lands.
       const e = CONFIG.enemies[target.type];
       const ahead = target.pos + e.speed * (target.slowT > 0 ? target.slowF : 1) * t.flight;
-      pointOnPath(getMap(state.mapId), ahead, tmp);
+      pointOnPath(getMap(state.mapId), ahead, tmp, target.route);
       b.aim = Math.atan2(tmp.y - c.y, tmp.x - c.x);
       state.shells.push({ src: b.id, x0: c.x, y0: c.y, x: tmp.x, y: tmp.y, pos: ahead, t: 0, dur: t.flight });
       continue;

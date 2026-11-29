@@ -50,6 +50,7 @@ export const THEME = {
     coal: ['#17181a', '#3a3a3f'],
     oil: ['#141416', '#4a4239'],
     copper: ['#30231a', '#c8743c'],
+    water: ['#14262b', '#2b4a52'], // Messingküste: dark sea, muted wave strokes
   },
   goods: {
     wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',

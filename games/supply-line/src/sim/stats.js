@@ -92,7 +92,7 @@ export function summarize(state) {
 
   // One tip that explains the most likely reason for a defeat (or praises a clean win).
   let tip;
-  if (won) tip = state.lives >= CONFIG.economy.startLives ? C.tips.flawless : C.tips.won;
+  if (won) tip = state.lives >= CONFIG.economy.startLives ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;
   else if (ready < C.readyWarn * 100) tip = C.tips.ammo.replace('{n}', String(100 - ready));
   else if (spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow) tip = C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal)));
   else if (Object.keys(state.tech ?? {}).length < C.fewResearch) tip = C.tips.research;

@@ -3,6 +3,7 @@
 import { CONFIG } from '../config.js';
 import { spawnEnemy } from './combat.js';
 import { recordEarn, recordWave } from './stats.js';
+import { getMap } from './map.js';
 
 const W = CONFIG.waves;
 
@@ -44,6 +45,18 @@ export function earlyBonus(state) {
   return Math.floor(value * W.earlyValueShare) + Math.floor(Math.max(0, state.countdown) * W.earlyPerSecond);
 }
 
+/**
+ * Enemy HP factor of a map for a wave. hpRamp [from, to, max]: 1 up to wave `from`, then it grows
+ * linearly to `max` at wave `to` and stays there. Lets a map be hard late without a harder start.
+ */
+export function mapHpFactor(mapId, num) {
+  const ramp = CONFIG.maps[mapId]?.hpRamp;
+  if (!ramp) return 1;
+  const [from, to, max] = ramp;
+  const t = Math.min(1, Math.max(0, (num - from) / (to - from)));
+  return 1 + (max - 1) * t;
+}
+
 /** Starts the next wave. early = called by the player (pays the early bonus). */
 export function startWave(state, early = false) {
   if (state.phase !== 'build') return false;
@@ -52,9 +65,11 @@ export function startWave(state, early = false) {
   if (!spec || num > waveCount()) return false;
   const bonus = early ? earlyBonus(state) : 0;
   const queue = [];
-  for (const g of waveGroups(num)) {
-    for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type });
-  }
+  const routes = getMap(state.mapId).routes.length;
+  waveGroups(num).forEach((g, gi) => {
+    // Several routes: the enemies of a group take turns, each group starts on another route.
+    for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: (gi + i) % routes });
+  });
   queue.sort((a, b) => a.t - b.t);
   state.gold += bonus;
   recordEarn(state, bonus);
@@ -63,7 +78,7 @@ export function startWave(state, early = false) {
   state.phase = 'wave';
   state.waveTime = 0;
   state.spawnQueue = queue;
-  state.waveHp = spec.hp;
+  state.waveHp = spec.hp * mapHpFactor(state.mapId, num);
   state.countdown = 0;
   return bonus;
 }
@@ -78,7 +93,7 @@ export function stepWaves(state, dt) {
   state.waveTime += dt;
   const q = state.spawnQueue;
   let n = 0;
-  while (n < q.length && q[n].t <= state.waveTime) { spawnEnemy(state, q[n].type, state.waveHp); n++; }
+  while (n < q.length && q[n].t <= state.waveTime) { spawnEnemy(state, q[n].type, state.waveHp, 0, q[n].route ?? 0); n++; }
   if (n) q.splice(0, n);
 }
 

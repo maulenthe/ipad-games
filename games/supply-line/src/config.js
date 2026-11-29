@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.9.0',
+  version: '0.10.0',
 };
 
 export const CONFIG = {
@@ -33,7 +33,6 @@ export const CONFIG = {
     minZoom: 0.45,
     maxZoom: 2.5,
     startZoom: 1,
-    start: { col: 12, row: 9 }, // shows HQ and the path entrance
   },
   save: {
     autosaveSeconds: 15,
@@ -453,21 +452,26 @@ export const CONFIG = {
       fewTowers: 'Nur {n} % deines Golds gingen in Türme. Baue mehr Türme, sobald deine Fabriken genug liefern.',
       research: 'Du hast wenig erforscht. Baue früh ein Labor, dann bekommst du neue Ketten und stärkere Türme.',
       upgrade: 'Dein Nachschub hat gehalten. Baue deine besten Türme in einer Ausbaulinie bis Stufe 3 aus.',
-      won: 'Das Kohlental hält. Dein Nachschub ist nie ganz abgerissen.',
       flawless: 'Kein Gegner ist durchgekommen. Perfekte Verteidigung.',
     },
     chart: { width: 880, height: 116 }, // css px of the wave history chart
   },
 
-  // --- Map 1 "Kohlental" (VISION §10) -----------------------------------------
+  // --- Maps (VISION §10) ---------------------------------------------------------
+  // path: main route (waypoints in tile coordinates through tile centres, ends off-map).
+  // branches: further routes; each ends on a waypoint of the main path (the junction).
+  // where: places for the context tips. camera: start view (tile). The tutorial runs on tutorialMap.
+  defaultMap: 'kohlental',
+  tutorialMap: 'kohlental',
   maps: {
     kohlental: {
       name: 'Kohlental',
+      blurb: 'Ein langer Pfad, viel Wald am HQ. Gut für deine erste Partie.',
       cols: 40,
       rows: 26,
-      // Waypoints in tile coordinates; the path runs through tile centres. Ends lie off-map.
       path: [[-1, 4], [33, 4], [33, 12], [6, 12], [6, 20], [40, 20]],
       hq: { col: 8, row: 7 }, // top-left tile of the 2×2 HQ
+      camera: { col: 12, row: 9 }, // shows HQ and the path entrance
       // Resource fields as rectangles [col, row, w, h].
       resources: {
         forest: [[11, 7, 2, 3], [3, 6, 3, 4], [14, 14, 3, 3], [27, 6, 3, 3], [24, 22, 3, 2], [9, 23, 3, 2]],
@@ -476,6 +480,42 @@ export const CONFIG = {
         oil: [[36, 8, 2, 3]],
         copper: [[1, 22, 3, 2]],
       },
+      where: {
+        forest: 'rechts vom HQ',
+        chainB: 'Baue Depots bis zu Erz und Kohle in der Kartenmitte.',
+        chainC: 'Die Ölquelle liegt am rechten Kartenrand. Baue Depots bis dorthin.',
+        chainD: 'Die Kupferader liegt links unten. Die Wickelei braucht auch Kohle.',
+      },
+      wonTip: 'Das Kohlental hält. Dein Nachschub ist nie ganz abgerissen.',
+    },
+    messingkueste: {
+      name: 'Messingküste',
+      blurb: 'Gegner landen an 2 Stegen. Ihre Pfade vereinen sich am HQ. Kohle ist knapp.',
+      cols: 40,
+      rows: 26,
+      // Main route from the north pier, branch from the south pier; both meet at (22, 11).
+      path: [[40, 2], [10, 2], [10, 6], [31, 6], [31, 9], [22, 9], [22, 11], [-1, 11]],
+      branches: [[[40, 21], [10, 21], [10, 17], [31, 17], [31, 13], [22, 13], [22, 11]]],
+      hq: { col: 24, row: 10 },
+      camera: { col: 22, row: 11 },
+      // Every enemy passes the junction, so towers there hit all of them. From wave 20 on the
+      // enemies get tougher: +15 % HP from wave 36 on (waves.js mapHpFactor).
+      hpRamp: [20, 36, 1.15],
+      resources: {
+        water: [[37, 0, 3, 26], [36, 0, 1, 2], [35, 0, 1, 1], [36, 23, 1, 3], [33, 24, 3, 2], [36, 11, 1, 2]],
+        forest: [[26, 7, 3, 2], [26, 14, 3, 2], [14, 8, 3, 2], [3, 4, 3, 3], [4, 15, 3, 3], [33, 3, 2, 2]],
+        ore: [[14, 13, 3, 2]],
+        coal: [[19, 14, 1, 3]], // scarce: 3 fields for chain B and D together
+        oil: [[34, 10, 2, 3]],
+        copper: [[2, 22, 3, 2]],
+      },
+      where: {
+        forest: 'neben dem HQ',
+        chainB: 'Erz und Kohle liegen links vom HQ zwischen den Pfaden. Kohle gibt es nur auf 3 Feldern.',
+        chainC: 'Die Ölquelle liegt rechts vom HQ an der Küste. Baue Depots bis dorthin.',
+        chainD: 'Die Kupferader liegt links unten. Die Wickelei braucht auch Kohle, und Kohle ist knapp.',
+      },
+      wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
     },
   },
 };

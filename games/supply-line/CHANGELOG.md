@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.10.0 – 2026-11-29 · Karte 2: Messingküste
+- **Neue Karte „Messingküste“:** Die Gegner landen an 2 Stegen an der Küste. Ihre 2 Pfade vereinen sich direkt am HQ und laufen gemeinsam zum Ausgang links.
+- **Wo baust du deine Türme?** Türme an der Kreuzung am HQ treffen alle Gegner. Türme an den beiden Pfaden treffen nur jeden zweiten Gegner, halten sie aber länger auf. Die Gegner einer Welle wechseln sich auf den beiden Pfaden ab.
+- **Kohle ist knapp:** Auf der Messingküste gibt es nur 3 Kohlefelder. Die Schmelze (Kette B) und die Wickelei (Kette D) brauchen beide Kohle. Entscheide, wofür du sie nutzt.
+- **Wasser:** Im Wasser am Kartenrand kannst du nicht bauen. Die Ölquelle liegt direkt an der Küste.
+- **Kartenwahl:** Menü → „Neues Spiel starten“ zeigt beide Karten mit Vorschaubild, Kurztext und deinem Rekord. Nach einer Partie wählst du mit „Neue Partie“ ebenso.
+- **Rekord je Karte:** Jede Karte hat einen eigenen Rekord. Dein bisheriger Rekord zählt für das Kohlental.
+- Ab Welle 20 werden die Gegner auf der Messingküste zäher (bis +15 % Lebenspunkte ab Welle 36), weil alle Gegner an deiner Kreuzung vorbeimüssen.
+- Tipps nennen die Orte der aktuellen Karte (z. B. wo Wald, Erz und Kohle liegen). Das Tutorial läuft weiter auf dem Kohlental.
+- Korrektur: Nach dem Menü läuft das Spiel wieder mit der Geschwindigkeit von vorher weiter, auch wenn du dort ein zweites Fenster geöffnet hattest.
+- Spielstände aus v0.9 laufen weiter (auf dem Kohlental).
+
 ## v0.9.0 – 2026-11-29 · Release-Kandidat: Statistik nach der Partie
 - **Neue Statistik am Ende jeder Partie:** Du siehst Wellen, Leben übrig, besiegte Gegner und wie oft deine Türme feuerbereit waren (im Netz und mit Munition).
 - **Besiegt von:** Balken zeigen, wie viele Gegner jede Turmart besiegt hat. Darunter steht dein bester Turm mit seinem Ausbau.

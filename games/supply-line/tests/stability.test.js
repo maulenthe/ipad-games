@@ -53,8 +53,8 @@ function checkInvariants(s, where) {
 }
 
 /** Plays `count` random actions with random amounts of simulation in between. */
-function fuzz(seed, count) {
-  const s = createState(seed);
+function fuzz(seed, count, mapId = CONFIG.defaultMap) {
+  const s = createState(seed, mapId);
   s.gold = 1500; // enough to build a lot, so the actions actually change things
   s.fp = 300;
   const drv = { rng: seed * 7919 + 1 };
@@ -76,6 +76,15 @@ test('fuzz: 2,000 random actions – no crash, no negatives, no NaN, still seria
     const back = deserialize(serialize(s));
     assert.deepEqual(back, JSON.parse(serialize(s)));
     for (let i = 0; i < 100; i++) step(back, DT); // a restored fuzz state keeps running
+  }
+});
+
+test('fuzz on every map: 1,000 random actions keep the invariants', () => {
+  for (const mapId of Object.keys(CONFIG.maps)) {
+    const s = fuzz(5, 1000, mapId);
+    assert.equal(s.mapId, mapId);
+    const back = deserialize(serialize(s));
+    for (let i = 0; i < 100; i++) step(back, DT);
   }
 });
 

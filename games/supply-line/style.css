@@ -373,3 +373,19 @@ textarea {
 .end-buttons { display: flex; gap: 12px; margin-top: 14px; }
 .end-buttons .btn { flex: 1; }
 .btn.primary { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
+
+/* --- Map choice (SL-012) --- */
+.panel.maps { width: min(720px, 94vw); }
+.map-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 6px; }
+.map-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px; text-align: left; font: inherit; color: var(--text);
+  background: var(--subtle); border: 2px solid var(--line); border-radius: 14px; min-height: 44px;
+  transition: border-color .15s ease-out, background .15s ease-out;
+}
+.map-card.active { border-color: var(--brass); background: var(--brass-tint); }
+.map-card:active { transform: scale(.98); }
+.map-card .map-pic { width: 100%; height: auto; border-radius: 8px; display: block; }
+.map-card b { font-size: 18px; font-weight: 600; }
+.map-card .blurb { font-size: 15px; color: var(--muted); line-height: 1.35; }
+.map-card .rec { font-size: 14px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.warn-line { color: var(--warn); font-size: 15px; }

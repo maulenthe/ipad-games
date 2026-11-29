@@ -1,6 +1,6 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
-import { drawBuildingShape, drawEnemyShape } from './render.js';
+import { drawBuildingShape, drawEnemyShape, drawMapPreview } from './render.js';
 import { THEME } from './theme.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -333,9 +333,10 @@ export function createUI(root, handlers) {
   root.append(modal);
   let modalLocked = false;
   function openModal(...content) {
+    const wasOpen = !modal.classList.contains('hidden');
     modal.replaceChildren(el('div', { class: 'panel' }, ...content));
     modal.classList.remove('hidden');
-    handlers.onModal?.(true);
+    if (!wasOpen) handlers.onModal?.(true); // nested screens keep the speed from before the first one
   }
   function closeModal() {
     modal.classList.add('hidden');
@@ -348,12 +349,7 @@ export function createUI(root, handlers) {
     openModal(
       el('h2', {}, GAME.title),
       el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
-      el('button', { class: 'btn wide', onclick: () => openModal(
-        el('h2', {}, 'Neues Spiel?'),
-        el('p', {}, 'Achtung: Dein aktueller Spielstand geht verloren.'),
-        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neu starten'),
-        el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
-      ) }, 'Neues Spiel starten'),
+      el('button', { class: 'btn wide', onclick: () => openMapChoice(openMenu) }, 'Neues Spiel starten'),
       el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Tutorial neu starten?'),
@@ -367,6 +363,36 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDev(); closeModal(); } }, 'Entwickler-Anzeige ein/aus'),
       el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
     );
+  }
+
+  /**
+   * Map choice for a new match (SL-012): one card per map with picture, text and record.
+   * back() reopens the screen the player came from. Warns when a running match gets lost.
+   */
+  function openMapChoice(back) {
+    let pick = handlers.currentMap(); // the same map again is the most likely choice
+    const cards = handlers.maps().map((m) => {
+      const pic = el('canvas', { class: 'map-pic' });
+      drawMapPreview(pic, m.id, 300);
+      const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
+        pic, el('b', {}, m.name), el('span', { class: 'blurb' }, m.blurb), el('span', { class: 'rec' }, `Rekord: ${m.record}`));
+      return card;
+    });
+    const start = el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(pick); } }, '');
+    function select(id) {
+      pick = id;
+      for (const c of cards) c.classList.toggle('active', c.dataset.map === id);
+      start.textContent = `${handlers.maps().find((m) => m.id === id).name} starten`;
+    }
+    openModal(
+      el('h2', {}, 'Neue Partie'),
+      el('p', { class: 'muted' }, 'Wähle eine Karte. Jede Karte hat einen eigenen Rekord.'),
+      el('div', { class: 'map-cards' }, ...cards),
+      handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein aktueller Spielstand geht verloren.') : '',
+      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück'), start),
+    );
+    modal.firstChild.classList.add('maps');
+    select(pick);
   }
 
   function openHelp() {
@@ -479,7 +505,7 @@ export function createUI(root, handlers) {
       el('span', {}, el('i', { style: `background:${THEME.goods[g.good] ?? THEME.muted}` }), `${g.name} `, el('b', {}, fmt(g.n)))));
     const head = el('div', { class: 'end-head' },
       el('h2', { class: m.won ? 'win' : 'lose' }, m.won ? 'Sieg!' : 'Niederlage'),
-      el('span', { class: 'muted' }, `Welle ${m.wave} von ${opts.total} · ${formatTime(m.time)}`),
+      el('span', { class: 'muted' }, `${opts.mapName} · Welle ${m.wave} von ${opts.total} · ${formatTime(m.time)}`),
       opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? '★ Neuer Rekord' : `Rekord: ${opts.record.text}`) : '');
     openModal(
       head,
@@ -501,7 +527,7 @@ export function createUI(root, handlers) {
       livesChart(m.history, opts.total),
       el('div', { class: 'end-buttons' },
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
-        el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neue Partie')),
+        el('button', { class: 'btn primary', onclick: () => { modalLocked = false; openMapChoice(() => openEnd(m, opts)); } }, 'Neue Partie')),
     );
     modal.firstChild.classList.add('wide', 'end');
     modalLocked = true;

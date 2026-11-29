@@ -555,7 +555,12 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
 // zoomed-out views, where scaling the big layer down every frame would cost the most.
 const TERRAIN_SCALES = [1, 2];
 
-function buildTerrainLayer(map, T, TERRAIN_SCALE) {
+function isWaterNear(map, col, row) {
+  return map.terrainAt(col, row - 1) === TERRAIN.water || map.terrainAt(col, row + 1) === TERRAIN.water
+    || map.terrainAt(col - 1, row) === TERRAIN.water || map.terrainAt(col + 1, row) === TERRAIN.water;
+}
+
+export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -567,7 +572,7 @@ function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   g.fillRect(0, 0, W, H);
 
   const pattern = {
-    [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper',
+    [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water',
   };
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
@@ -579,6 +584,21 @@ function buildTerrainLayer(map, T, TERRAIN_SCALE) {
       g.fillStyle = base;
       g.fillRect(x, y, T, T);
       g.fillStyle = mark;
+      if (kind === 'water') {
+        // Calm water: two short wave strokes per tile, offset every other row.
+        g.strokeStyle = mark;
+        g.lineWidth = T * 0.04;
+        g.lineCap = 'round';
+        const off = r % 2 ? 0.25 : 0;
+        for (const [ox, oy] of [[0.15 + off, 0.3], [0.45 + off, 0.72]]) {
+          g.beginPath();
+          g.moveTo(x + ox * T, y + oy * T);
+          g.quadraticCurveTo(x + (ox + 0.1) * T, y + (oy - 0.08) * T, x + (ox + 0.2) * T, y + oy * T);
+          g.stroke();
+        }
+        g.lineCap = 'butt';
+        continue;
+      }
       if (kind === 'forest') {
         for (const [ox, oy] of [[0.28, 0.32], [0.72, 0.38], [0.5, 0.74]]) {
           g.beginPath();
@@ -622,9 +642,8 @@ function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
 
-  // Path
-  const pts = map.pathPts;
-  const line = (w, color, dash) => {
+  // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.
+  const line = (pts, w, color, dash) => {
     g.strokeStyle = color;
     g.lineWidth = w;
     g.lineJoin = 'round';
@@ -634,24 +653,70 @@ function buildTerrainLayer(map, T, TERRAIN_SCALE) {
     for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
     g.stroke();
   };
-  line(T * 0.96, THEME.pathEdge);
-  line(T * 0.82, THEME.path);
-  line(T * 0.06, THEME.pathDash, [T * 0.3, T * 0.3]);
+  for (const pts of map.lines) line(pts, T * 0.96, THEME.pathEdge);
+  for (const pts of map.lines) line(pts, T * 0.82, THEME.path);
+  for (const pts of map.lines) line(pts, T * 0.06, THEME.pathDash, [T * 0.3, T * 0.3]);
   g.setLineDash([]);
+  g.fillStyle = THEME.pathEdge;
+  for (let r = 0; r < map.rows; r++) {
+    for (let col = 0; col < map.cols; col++) {
+      if (map.terrainAt(col, r) !== TERRAIN.path || !isWaterNear(map, col, r)) continue;
+      // Pier posts stick out of the planks on the water side.
+      for (const [side, y0] of [[-1, r - 0.1], [1, r + 0.98]]) {
+        if (map.terrainAt(col, r + side) !== TERRAIN.water) continue;
+        for (const ox of [0.2, 0.7]) g.fillRect((col + ox) * T, y0 * T, T * 0.12, T * 0.12);
+      }
+    }
+  }
 
-  // Entrance arrow + exit gate
-  const [sx, sy] = pts[0];
+  // Entrance arrow per route (points along the first segment) + exit gate across the last one.
+  const dir = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const inside = (x, y, m) => x >= m && y >= m && x <= map.cols - m && y <= map.rows - m;
   g.fillStyle = THEME.danger;
-  g.beginPath();
-  g.moveTo((sx + 1.9) * T, sy * T);
-  g.lineTo((sx + 1.2) * T, (sy - 0.35) * T);
-  g.lineTo((sx + 1.2) * T, (sy + 0.35) * T);
-  g.closePath();
-  g.fill();
-  const [ex, ey] = pts[pts.length - 1];
-  g.fillStyle = THEME.danger;
-  g.fillRect((ex - 1.5) * T, (ey - 0.55) * T, T * 0.22, T * 1.1);
+  for (const route of map.routes) {
+    const p = route.pts;
+    const [dx, dy] = dir(p[0], p[1]);
+    // First on-map spot along the route: the arrow sits just inside the map edge.
+    let d = 0;
+    while (d < 4 && !inside(p[0][0] + dx * d, p[0][1] + dy * d, 0.6)) d += 0.25;
+    const ax = p[0][0] + dx * (d + 0.6);
+    const ay = p[0][1] + dy * (d + 0.6);
+    g.beginPath();
+    g.moveTo((ax + dx * 0.7) * T, (ay + dy * 0.7) * T);
+    g.lineTo((ax - dy * 0.35) * T, (ay + dx * 0.35) * T);
+    g.lineTo((ax + dy * 0.35) * T, (ay - dx * 0.35) * T);
+    g.closePath();
+    g.fill();
+  }
+  const end = map.routes[0].pts;
+  const e1 = end[end.length - 1];
+  const [ex, ey] = dir(end[end.length - 2], e1);
+  let d = 0;
+  while (d < 4 && !inside(e1[0] - ex * d, e1[1] - ey * d, 0.6)) d += 0.25;
+  const gx = e1[0] - ex * (d + 0.5);
+  const gy = e1[1] - ey * (d + 0.5);
+  g.save();
+  g.translate(gx * T, gy * T);
+  g.rotate(Math.atan2(ey, ex));
+  g.fillRect(-T * 0.11, -T * 0.55, T * 0.22, T * 1.1);
+  g.restore();
   return c;
+}
+
+/** Small map picture for the map choice: terrain, paths and the HQ, w css px wide (2× pixels). */
+export function drawMapPreview(canvas, mapId, w) {
+  const map = getMap(mapId);
+  const T = CONFIG.world.tile;
+  const scale = w / (map.cols * T);
+  const h = Math.round(map.rows * T * scale);
+  canvas.width = w * 2;
+  canvas.height = h * 2;
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  const g = canvas.getContext('2d');
+  g.drawImage(buildTerrainLayer(map, T, scale * 2), 0, 0);
+  g.scale(scale * 2, scale * 2);
+  drawBuildingShape(g, 'hq', map.hq.col * T, map.hq.row * T, T * 2);
 }
 
 // --- Renderer ------------------------------------------------------------------

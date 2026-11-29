@@ -81,6 +81,13 @@ const STEPS = {
     ensureStats(s);
     return s;
   },
+  // v10 (v0.9) -> v11: map choice (SL-012). Old matches ran on Kohlental, all enemies on route 0.
+  10: (s) => {
+    s.mapId ??= 'kohlental';
+    for (const e of s.enemies ?? []) e.route ??= 0;
+    for (const q of s.spawnQueue ?? []) q.route ??= 0;
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

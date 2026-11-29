@@ -19,6 +19,8 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold } from './tutorial.js';
 import { bannerFor } from './hints.js';
 import { summarize } from './sim/stats.js';
+import { getMap, mapIds } from './sim/map.js';
+import { normalizeBest, enterResult, recordText } from './records.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -43,15 +45,17 @@ const flow = createFlowSampler();
 
 // Meta save (survives "Neues Spiel"): tutorial progress and seen context tips (STANDARDS §7).
 // tutorial: index of the current step | 'done' | null (never decided).
-const meta = saver.loadMeta({ tutorial: null, tipsOn: true, tipsSeen: {}, best: null });
+const meta = saver.loadMeta({ tutorial: null, tipsOn: true, tipsSeen: {}, best: {} });
 meta.tutorial = initialProgress(meta.tutorial, state);
+meta.best = normalizeBest(meta.best); // v0.9 kept one record (Kohlental)
 saver.saveMeta(meta);
 let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
 
 const T = CONFIG.world.tile;
+const startView = () => getMap(state.mapId).camera;
 const cam = createCamera({
-  x: (CONFIG.camera.start.col + 0.5) * T,
-  y: (CONFIG.camera.start.row + 0.5) * T,
+  x: (startView().col + 0.5) * T,
+  y: (startView().row + 0.5) * T,
   zoom: CONFIG.camera.startZoom,
   minZoom: CONFIG.camera.minZoom,
   maxZoom: CONFIG.camera.maxZoom,
@@ -74,9 +78,22 @@ function dispatch(action) {
   return result;
 }
 
-function newGame(withTutorial = false) {
-  state = createState();
+/** Puts the camera on the start view of the current map. */
+function resetCamera() {
+  const v = startView();
+  cam.x = (v.col + 0.5) * T;
+  cam.y = (v.row + 0.5) * T;
+  cam.zoom = CONFIG.camera.startZoom;
+  cam.bounds = { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T };
+  setViewport(cam, cam.viewW, cam.viewH);
+}
+
+/** Starts a new match. The tutorial always runs on CONFIG.tutorialMap. */
+function newGame(withTutorial = false, mapId = state.mapId) {
+  const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
+  state = createState(Date.now(), id);
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; saver.saveMeta(meta); }
+  resetCamera();
   flow.reset();
   tool = null;
   selectedId = null;
@@ -92,7 +109,10 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
-  onNewGame: () => newGame(false),
+  onNewGame: (mapId) => newGame(false, mapId),
+  maps: () => mapIds().map((id) => ({ id, name: CONFIG.maps[id].name, blurb: CONFIG.maps[id].blurb, record: recordText(meta.best[id]) })),
+  currentMap: () => state.mapId,
+  matchRunning: () => !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
   onRestartTutorial: () => newGame(true),
   tipsOn: () => meta.tipsOn,
   onToggleTips() {
@@ -111,7 +131,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; return null; }
+    try { state = saver.importCode(code); saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; resetCamera(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onTool(type) {
@@ -398,9 +418,18 @@ function tileRect([c, r, w, h]) {
   return { x: a.x, y: a.y, w: w * T * cam.zoom, h: h * T * cam.zoom };
 }
 
+/** The tutorial runs only on its own map; on other maps it waits (and tips show). */
+function tutorialActive() {
+  return meta.tutorial !== 'done' && state.mapId === CONFIG.tutorialMap;
+}
+
 /** Advances finished steps, keeps the countdown hold in sync, feeds the coach card. */
 function updateTutorial() {
-  if (meta.tutorial === 'done') { ui.setCoach(null); return; }
+  if (!tutorialActive()) {
+    ui.setCoach(null);
+    if (state.hold) dispatch({ type: 'hold', on: false });
+    return;
+  }
   if (isOver(state)) { setTutorial('done'); ui.setCoach(null); return; }
   const i = settle(meta.tutorial, state);
   if (i !== meta.tutorial) {
@@ -429,7 +458,7 @@ function updateTutorial() {
 /** Banner: warnings always, else one unseen tip (hidden while the tutorial runs or a boss lives). */
 function updateBanner(bossAlive) {
   const model = bossAlive ? null : bannerFor(state, {
-    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: meta.tutorial !== 'done',
+    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive(),
   });
   const id = model?.kind === 'tip' ? model.id : null;
   const now = performance.now();
@@ -499,20 +528,18 @@ function updateUI() {
   }
 }
 
-/** Best result so far: more waves, or a win with more lives left. Returns the badge for the end screen. */
+/** Best result on this map so far (src/records.js). Returns the badge for the end screen. */
 function updateRecord() {
-  const prev = meta.best;
-  const cur = { wave: state.wave, won: state.phase === 'won', lives: state.lives };
-  const better = !prev || cur.wave > prev.wave || (cur.won && cur.wave === prev.wave && cur.lives > prev.lives);
-  if (better) { meta.best = cur; saver.saveMeta(meta); }
-  if (better && prev) return { isNew: true };
-  if (better) return null; // the first finished match is no record yet
-  return { isNew: false, text: prev.won ? `Sieg mit ${prev.lives} Leben` : `Welle ${prev.wave}` };
+  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won: state.phase === 'won', lives: state.lives });
+  meta.best = r.best;
+  saver.saveMeta(meta);
+  return r.badge;
 }
 
 function openEndScreen() {
   ui.openEnd(summarize(state), {
     total: waveCount(),
+    mapName: getMap(state.mapId).name,
     record: endRecord,
     onLook: () => ui.showToast('Rechts unten öffnest du die Statistik wieder.', 3000),
   });

@@ -8,9 +8,9 @@ import { stepEnemies, stepTowers, stepShells, stepMines, stepPuddles, stepFx } f
 import { stepWaves, checkWaveEnd } from './waves.js';
 import { newStats } from './stats.js';
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
-export function createState(seed = Date.now(), mapId = 'kohlental') {
+export function createState(seed = Date.now(), mapId = CONFIG.defaultMap) {
   const map = getMap(mapId);
   const state = {
     saveVersion: SAVE_VERSION,

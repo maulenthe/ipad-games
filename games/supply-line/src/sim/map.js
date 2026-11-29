@@ -1,16 +1,57 @@
 // Static map data derived from config (never stored in the save).
 import { CONFIG } from '../config.js';
 
-export const TERRAIN = { ground: 0, path: 1, forest: 2, ore: 3, coal: 4, oil: 5, copper: 6 };
-export const TERRAIN_NAMES = ['ground', 'path', 'forest', 'ore', 'coal', 'oil', 'copper'];
+export const TERRAIN = { ground: 0, path: 1, forest: 2, ore: 3, coal: 4, oil: 5, copper: 6, water: 7 };
+export const TERRAIN_NAMES = ['ground', 'path', 'forest', 'ore', 'coal', 'oil', 'copper', 'water'];
 
 const cache = new Map();
+
+/** Ids of all maps in menu order. */
+export function mapIds() {
+  return Object.keys(CONFIG.maps);
+}
 
 /** Returns the (cached) map model for a map id. */
 export function getMap(id) {
   let m = cache.get(id);
-  if (!m) { m = buildMap(CONFIG.maps[id]); cache.set(id, m); }
+  if (!m) {
+    const d = CONFIG.maps[id];
+    if (!d) throw new Error(`Unbekannte Karte: ${id}`);
+    m = buildMap({ id, ...d });
+    cache.set(id, m);
+  }
   return m;
+}
+
+/** Polyline through tile centres: { pts, segLen, len }. */
+function makeRoute(points) {
+  const pts = points.map(([c, r]) => [c + 0.5, r + 0.5]);
+  const segLen = [];
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    segLen.push(l);
+    len += l;
+  }
+  return { pts, segLen, len };
+}
+
+/**
+ * Routes: route 0 is the main path. Every branch ends on a waypoint of the main path
+ * (the junction) and continues along it to the exit. Enemies walk one route each.
+ */
+function buildRoutes(def) {
+  const main = def.path;
+  const routes = [makeRoute(main)];
+  const lines = [main]; // drawn polylines (shared parts only once)
+  for (const branch of def.branches ?? []) {
+    const [jc, jr] = branch[branch.length - 1];
+    const j = main.findIndex(([c, r]) => c === jc && r === jr);
+    if (j < 0) throw new Error(`Abzweig endet nicht auf dem Hauptpfad: ${jc},${jr}`);
+    routes.push({ ...makeRoute([...branch, ...main.slice(j + 1)]), junction: [jc + 0.5, jr + 0.5] });
+    lines.push(branch);
+  }
+  return { routes, lines };
 }
 
 function buildMap(def) {
@@ -20,37 +61,42 @@ function buildMap(def) {
   for (const [name, rects] of Object.entries(def.resources)) {
     const code = TERRAIN[name];
     for (const [c0, r0, w, h] of rects) {
-      for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) terrain[r * cols + c] = code;
+      for (let r = r0; r < r0 + h; r++) {
+        for (let c = c0; c < c0 + w; c++) if (c >= 0 && r >= 0 && c < cols && r < rows) terrain[r * cols + c] = code;
+      }
     }
   }
 
-  // Path: polyline through tile centres. Mark all in-bounds tiles on it.
-  const pts = def.path.map(([c, r]) => [c + 0.5, r + 0.5]);
-  const segLen = [];
-  let total = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const [ax, ay] = pts[i - 1];
-    const [bx, by] = pts[i];
-    const len = Math.hypot(bx - ax, by - ay);
-    segLen.push(len);
-    total += len;
-    const steps = Math.ceil(len);
-    for (let s = 0; s <= steps; s++) {
-      const c = Math.floor(ax + ((bx - ax) * s) / steps);
-      const r = Math.floor(ay + ((by - ay) * s) / steps);
-      if (c >= 0 && r >= 0 && c < cols && r < rows) terrain[r * cols + c] = TERRAIN.path;
+  // Paths: mark all in-bounds tiles on every polyline (paths may cross water as piers).
+  const { routes, lines } = buildRoutes(def);
+  for (const line of lines) {
+    const pts = line.map(([c, r]) => [c + 0.5, r + 0.5]);
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1];
+      const [bx, by] = pts[i];
+      const steps = Math.ceil(Math.hypot(bx - ax, by - ay));
+      for (let s = 0; s <= steps; s++) {
+        const c = Math.floor(ax + ((bx - ax) * s) / steps);
+        const r = Math.floor(ay + ((by - ay) * s) / steps);
+        if (c >= 0 && r >= 0 && c < cols && r < rows) terrain[r * cols + c] = TERRAIN.path;
+      }
     }
   }
 
   return {
+    id: def.id,
     name: def.name,
     cols,
     rows,
     terrain,
     hq: def.hq,
-    pathPts: pts,
-    segLen,
-    pathLen: total,
+    camera: def.camera,
+    routes,
+    lines: lines.map((l) => l.map(([c, r]) => [c + 0.5, r + 0.5])),
+    // Route 0 under the old names (single-path code and tests).
+    pathPts: routes[0].pts,
+    segLen: routes[0].segLen,
+    pathLen: routes[0].len,
     terrainAt(col, row) {
       if (col < 0 || row < 0 || col >= cols || row >= rows) return -1;
       return terrain[row * cols + col];
@@ -58,13 +104,19 @@ function buildMap(def) {
   };
 }
 
-/** Writes the position at distance d along the path into out = {x, y} (tile units). */
-export function pointOnPath(map, d, out) {
-  const pts = map.pathPts;
+/** Length of an enemy's route (route 0 for old saves without a route). */
+export function routeLen(map, route = 0) {
+  return (map.routes[route] ?? map.routes[0]).len;
+}
+
+/** Writes the position at distance d along a route into out = {x, y} (tile units). */
+export function pointOnPath(map, d, out, route = 0) {
+  const r = map.routes[route] ?? map.routes[0];
+  const pts = r.pts;
   let rest = d;
-  for (let i = 0; i < map.segLen.length; i++) {
-    const len = map.segLen[i];
-    if (rest <= len || i === map.segLen.length - 1) {
+  for (let i = 0; i < r.segLen.length; i++) {
+    const len = r.segLen[i];
+    if (rest <= len || i === r.segLen.length - 1) {
       const t = len > 0 ? Math.min(1, rest / len) : 0;
       out.x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t;
       out.y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t;

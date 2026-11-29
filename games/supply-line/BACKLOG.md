@@ -7,15 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Stand v0.9.0:** Release-Kandidat (VISION §13) erreicht. Sprint-Reihenfolge SL-001 → SL-011 abgeschlossen.
-> Nächster Schritt laut „Später“: SL-012 Karte 2 „Messingküste“. Der CEO kann die Reihenfolge nach dem Spieltest des Gesellschafters ändern.
-> Offene Beobachtung: Kette C ist ohne Kette D fast gleich stark (Bot gewinnt mit 2 Leben).
+> **Stand v0.10.0:** Karte 2 „Messingküste“ mit Kartenwahl ist fertig (SL-012).
+> Nächster Schritt laut „Später“: SL-013 Schwierigkeitsgrade und Endlos-Modus. Der CEO kann die Reihenfolge nach dem Spieltest des Gesellschafters ändern.
+> Offene Beobachtung: Auf der Messingküste ist der Engpass am HQ der Durchsatz (6/s). Der Bot gewinnt nur knapp, wenn er früh „Depot II“ erforscht.
 
-### SL-012 Karte 2 „Messingküste“ + Kartenauswahl
-- [ ] Zweite Karte laut VISION §10: zwei Pfade, die sich vereinen, knappe Kohle.
-- [ ] Kartenauswahl bei „Neue Partie“. Spielstand speichert die Karte (`mapId` gibt es schon).
-- [ ] Rekord je Karte (Meta-Speicher `best` pro `mapId`).
-- [ ] Bot-Test: Ein solider Bot gewinnt knapp, ein passiver verliert früh.
+### SL-013 Schwierigkeitsgrade + Endlos-Modus
+- [ ] Schwierigkeit „Leicht / Normal / Eisern“ bei „Neue Partie“ (VISION §10). Werte in `config.js` (z. B. Lebenspunkte der Gegner, Startgold, Leben).
+- [ ] Rekord je Karte und Schwierigkeit.
+- [ ] Nach dem Sieg: „Weiterspielen (Endlos)“. Die Wellen wachsen weiter. Rekord = erreichte Welle (VISION §3.5).
+- [ ] Bot-Test je Schwierigkeit: Leicht gewinnt der passive Start länger, Eisern gewinnt der solide Bot nicht ohne Ausbau.
 
 ## Als Nächstes (Sprint-Reihenfolge)
 
@@ -23,7 +23,6 @@ _(leer – nach SL-011 folgt „Später“ in der Reihenfolge des CEO)_
 
 ## Später
 
-- SL-013 Schwierigkeitsgrade, Endlos-Modus nach Sieg
 - SL-014 Reparaturwerkstatt, weitere Support-Gebäude
 - SL-015 Karte 3, v1.0-Politur
 
@@ -39,9 +38,12 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.
 - **Kette B näher ans HQ:** Kette B braucht 5 Depots bis zu Erz und Kohle (≈ 200 Gold). Prüfen, ob das als Hürde zu hoch ist, sobald der Gesellschafter gespielt hat.
 - **Genauerer Tipp nach Niederlage:** Gegnerart nennen, die am meisten Leben gekostet hat (z. B. „Flieger: 8 Leben – baue Armbrüste“). Dazu Leben-Verlust je Gegnerart zählen.
+- **Pfad-Anzeige in der Wellenvorschau:** Auf Karten mit 2 Pfaden zeigen, wie viele Gegner über welchen Steg kommen.
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-012 Karte 2 „Messingküste“: 2 Pfade von 2 Stegen, die sich am HQ vereinen, Wasser (nicht bebaubar), nur 3 Kohlefelder, Lebenspunkte-Anstieg ab Welle 20 (`hpRamp`). Kartenwahl mit Vorschaubild und Rekord je Karte, Tipps mit Orten der Karte, Zielmodus „Erster“ zählt die Reststrecke bis zum Ausgang. Bot `SOLID_M` gewinnt Welle 40 mit 8 Leben (≈ 82 min), `PASSIVE_M` verliert in Welle 3 – v0.10.0
 
 - SL-011 Statistik-Endscreen und Politur-Pass: Statistik mit Kennzahlen, Kills je Turmart, bestem Turm, Ausgaben je Bereich, Gütern, Lebenskurve, Tipp und Rekord; „Karte ansehen“; App-Icon, Startbilder und Startbildschirm im Spielstil; Boss-Tipps korrigiert; Politur-Tests (Texte ↔ Werte, Icons, Startbilder) – v0.9.0
 
