@@ -20,6 +20,7 @@ const ICONS = {
   date: '<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   rep: '<path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
   pax: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-4 3.4-6.3 7-6.3s6.4 2.3 7 6.3"/>',
+  chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
   plane: '<path d="M3 13.5l18-6-6 13-2.6-6.4z"/>',
 };
 
@@ -39,7 +40,9 @@ export function createUI(root, handlers) {
   const bar = el('div', { class: 'hud-bar' },
     el('div', { class: 'hud-title' }, GAME.title, el('span', { class: 'hud-ver' }, ` v${GAME.version}`)),
     el('div', { class: 'hud-resources' }, resources),
-    el('div', { class: 'hud-right' }, ...speedButtons,
+    el('div', { class: 'hud-right' },
+      el('button', { class: 'btn report-btn', id: 'report-btn', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
+      ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
   root.append(bar);
@@ -113,6 +116,7 @@ export function createUI(root, handlers) {
       line('4', 'Der dunkle Ring zeigt, wie voll das Terminal ist. Ist es voll, schließt sich ein roter Ring. Danach sinkt die Reputation.'),
       line('5', 'Bei Reputation 0 oder 2 Wochen mit negativem Kontostand ist das Spiel vorbei.'),
       line('6', 'Alle 3 Wochen erscheint eine neue Stadt.'),
+      line('7', 'Wähle pro Route einen Ticketpreis. Das Diagramm-Symbol oben öffnet die Monatsbilanz.'),
       el('button', { class: 'btn wide accent', onclick: closeModal }, 'Spiel starten'),
     );
   }
@@ -173,6 +177,9 @@ export function createUI(root, handlers) {
       if (key === lastFleet) return;
       lastFleet = key;
       fleet.replaceChildren(...build().filter(Boolean));
+    },
+    setReportBadge(on) {
+      bar.querySelector('#report-btn').classList.toggle('new', on);
     },
     showWeekBand(text) {
       weekBand.textContent = text;

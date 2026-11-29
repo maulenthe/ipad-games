@@ -14,6 +14,19 @@ const STEPS = {
     for (const ap of Object.values(s.airports)) ap.overload = 0;
     return s;
   },
+  // v3 -> v4: price tiers per route, monthly report.
+  3: (s) => {
+    const empty = () => ({ pax: 0, revenue: 0, fuel: 0, fixed: 0, seats: 0, boarded: 0 });
+    for (const r of s.routes) {
+      r.tier = 'normal';
+      r.week.fixed = 0;
+      r.month = empty();
+    }
+    s.month = { revenue: 0, fuel: 0, maintenance: 0, slots: 0, overhead: 0, delivered: 0, gaveUp: 0, rejected: 0 };
+    s.lastMonth = null;
+    s.monthNo = 0;
+    return s;
+  },
 };
 
 export function migrate(data) {

@@ -5,11 +5,21 @@ import { CITIES } from './geo.js';
 import { dailyUpdate } from './demand.js';
 import { updatePlanes } from './flights.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
   return { revenue: 0, fuel: 0, maintenance: 0, slots: 0, overhead: 0, delivered: 0, gaveUp: 0, rejected: 0 };
+}
+
+export function emptyRouteStats() {
+  return { pax: 0, revenue: 0, fuel: 0, fixed: 0, seats: 0, boarded: 0 };
+}
+
+/** Add to a route's weekly and monthly statistics. */
+export function routeAdd(route, key, n) {
+  route.week[key] += n;
+  route.month[key] += n;
 }
 
 export function createAirport(since = 0) {
@@ -37,6 +47,9 @@ export function createState(seed = Date.now()) {
     nextId: 1,
     week: emptyWeek(),
     lastWeek: null,
+    month: emptyWeek(),
+    lastMonth: null, // { totals, routes: [{ id, a, b, pax, revenue, costs, profit, load }] }
+    monthNo: 0,
     stats: { delivered: 0, gaveUp: 0, rejected: 0, flights: 0 },
     negativeWeeks: 0,
     over: null, // { reason, day } once the game has ended
@@ -71,7 +84,13 @@ export function waitingTotal(airport) {
 export function weekSettlement(state) {
   const E = CONFIG.economy;
   const w = state.week;
-  for (const p of state.planes) w.maintenance += CONFIG.planes[p.type].maintenancePerWeek;
+  for (const p of state.planes) {
+    const m = CONFIG.planes[p.type].maintenancePerWeek;
+    w.maintenance += m;
+    const r = p.route !== null ? routeById(state, p.route) : null;
+    if (r) routeAdd(r, 'fixed', m);
+  }
+  for (const r of state.routes) routeAdd(r, 'fixed', E.slotFeePerWeek);
   w.slots += state.routes.length * E.slotFeePerWeek;
   w.overhead += E.overheadPerWeek;
   state.cash -= w.maintenance + w.slots + w.overhead;
@@ -84,11 +103,13 @@ export function weekSettlement(state) {
 
   for (const r of state.routes) {
     r.lastWeek = r.week;
-    r.week = { pax: 0, revenue: 0, fuel: 0, seats: 0, boarded: 0 };
+    r.week = emptyRouteStats();
   }
   w.profit = w.revenue - w.fuel - w.maintenance - w.slots - w.overhead;
   state.lastWeek = w;
   state.week = emptyWeek();
+  for (const k of Object.keys(state.month)) state.month[k] += w[k] ?? 0;
+  if (weekNo % CONFIG.report.weeksPerMonth === 0) monthSettlement(state);
 
   if (state.cash < 0) {
     state.negativeWeeks += 1;
@@ -97,6 +118,27 @@ export function weekSettlement(state) {
   } else {
     state.negativeWeeks = 0;
   }
+}
+
+/** Close the month: snapshot per-route results for the report panel. */
+export function monthSettlement(state) {
+  const m = state.month;
+  m.profit = m.revenue - m.fuel - m.maintenance - m.slots - m.overhead;
+  const routes = state.routes.map((r) => {
+    const s = r.month;
+    const costs = s.fuel + s.fixed;
+    return {
+      id: r.id, a: r.a, b: r.b, colorIndex: r.colorIndex, tier: r.tier,
+      pax: s.pax, revenue: s.revenue, costs, profit: s.revenue - costs,
+      load: s.seats > 0 ? s.boarded / s.seats : 0,
+    };
+  });
+  for (const r of state.routes) r.month = emptyRouteStats();
+  state.monthNo += 1;
+  state.lastMonth = { no: state.monthNo, totals: m, routes };
+  state.month = emptyWeek();
+  const sign = m.profit >= 0 ? '+' : '−';
+  pushEvent(state, `Monatsbilanz ${state.monthNo}: ${sign}${Math.round(Math.abs(m.profit) / 1000).toLocaleString('de-DE')} Tsd. €`);
 }
 
 export function changeReputation(state, delta) {

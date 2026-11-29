@@ -12,7 +12,7 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport } from './panels.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
@@ -24,6 +24,7 @@ let lastEventId = state.events.at(-1)?.id ?? 0;
 let shownGameOver = false;
 let errored = false; // after an unexpected error: no autosave until the player decides
 let devOverlay = false;
+let seenMonth = state.lastMonth?.no ?? 0;
 let lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
 
 // View-only state (selection, drag preview) – never saved.
@@ -73,6 +74,7 @@ function select(sel) {
 function newGame() {
   state = createState();
   lastWeekShown = 0;
+  seenMonth = 0;
   lastEventId = 0;
   shownGameOver = false;
   select(null);
@@ -87,6 +89,11 @@ const ui = createUI(document.getElementById('ui'), {
     ui.setSpeed(speed);
   },
   onNewGame: newGame,
+  onReport() {
+    seenMonth = state.lastMonth?.no ?? 0;
+    ui.setReportBadge(false);
+    ui.openModal(...monthReport(state, { closeModal: () => ui.closeModal() }));
+  },
   onToggleDev() { devOverlay = !devOverlay; if (!devOverlay) ui.setDev(null); },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
@@ -210,6 +217,10 @@ function showGameOver() {
   );
 }
 
+function updateReportBadge() {
+  ui.setReportBadge((state.lastMonth?.no ?? 0) > seenMonth);
+}
+
 function showWeekChange() {
   const week = Math.floor(state.day / CONFIG.time.daysPerWeek);
   if (week === lastWeekShown) return;
@@ -248,6 +259,7 @@ const loop = createLoop({
       updatePanels();
       showEvents();
       showWeekChange();
+      updateReportBadge();
       showGameOver();
     }
     renderer.draw(state, cam, view, now);

@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { el, icon } from './ui.js';
 import { symbolIcon } from './shapes.js';
 import { routeColor } from './render.js';
+import { THEME } from './theme.js';
 import { CITY, distanceKm } from './sim/geo.js';
 import { capacity, weeklyDemand } from './sim/demand.js';
 import { fare } from './sim/flights.js';
@@ -23,6 +24,15 @@ function row(label, value, cls) {
   return el('div', { class: `row ${cls ?? ''}` }, el('span', {}, label), el('b', {}, value));
 }
 
+const P = CONFIG.pricing;
+const days = (d) => { const v = Math.round(d * 10) / 10; return `${v.toLocaleString('de-DE')} ${v === 1 ? 'Tag' : 'Tage'}`; };
+const pct = (f) => `${f > 1 ? '+' : '−'}${Math.round(Math.abs(f - 1) * 100)} %`;
+const TIER_HINT = {
+  low: `Nachfrage ${pct(P.low.demand)}, Reputation pro Passagier ${pct(P.low.rep)}.`,
+  normal: 'Ausgewogene Nachfrage und Marge.',
+  premium: `Nachfrage ${pct(P.premium.demand)}, Erlös pro Ticket ${pct(P.premium.fare)}. Entlastet volle Terminals.`,
+};
+
 /** Returns [key, buildFn] for the route panel. */
 export function routePanel(state, routeId, ctx) {
   const r = routeById(state, routeId);
@@ -35,10 +45,10 @@ export function routePanel(state, routeId, ctx) {
   const wBA = waitingFor(state, r.b, r.a);
   const lw = r.lastWeek;
   const load = lw && lw.seats > 0 ? Math.round((100 * lw.boarded) / lw.seats) : null;
-  const demand = Math.round(weeklyDemand(state, r.a, r.b) + weeklyDemand(state, r.b, r.a));
+  const demand = Math.round(weeklyDemand(state, r.a, r.b, r.tier) + weeklyDemand(state, r.b, r.a, r.tier));
   const legDays = dist / T.speed + T.turnaroundDays;
   const seatsPerWeek = Math.round((planes.length * T.seats * CONFIG.time.daysPerWeek) / legDays);
-  const key = JSON.stringify([r.id, planes.length, idle, wAB, wBA, lw, ctx.confirmClose, Math.floor(state.cash / 1e4), demand, seatsPerWeek]);
+  const key = JSON.stringify([r.id, planes.length, idle, wAB, wBA, lw, ctx.confirmClose, Math.floor(state.cash / 1e4), demand, seatsPerWeek, r.tier]);
   const build = () => {
     const addLabel = idle > 0 ? '＋ Flugzeug aus dem Hangar einsetzen' : `＋ Flugzeug kaufen · ${money(T.price)}`;
     return [
@@ -46,7 +56,13 @@ export function routePanel(state, routeId, ctx) {
         el('span', { class: 'swatch', style: `background:${routeColor(r)}` }),
         el('h3', {}, `${CITY[r.a].name} – ${CITY[r.b].name}`),
         el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
-      el('p', { class: 'muted' }, `${int(dist)} km · Ticket ${fare(dist)} € · Flug ${(dist / T.speed).toFixed(1).replace('.', ',')} Tage`),
+      el('p', { class: 'muted' }, `${int(dist)} km · Flugzeit ${days(dist / T.speed)}`),
+      el('h4', {}, 'Ticketpreis'),
+      el('div', { class: 'seg' }, ...P.tiers.map((t) => el('button', {
+        class: `btn seg-btn ${r.tier === t ? 'active' : ''}`,
+        onclick: () => ctx.dispatch({ type: 'setPriceTier', routeId: r.id, tier: t }),
+      }, el('span', {}, P[t].name), el('small', {}, `${fare(dist, t)} €`)))),
+      el('p', { class: 'muted' }, TIER_HINT[r.tier]),
       el('div', { class: 'planes' },
         el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
         el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'unassignPlane', routeId: r.id }), disabled: planes.length === 0 ? '' : null }, '－')),
@@ -63,7 +79,8 @@ export function routePanel(state, routeId, ctx) {
           row('Auslastung', load === null ? '–' : `${load} %`),
           row('Ticketumsatz', money(lw.revenue)),
           row('Treibstoff', `−${money(lw.fuel)}`),
-          row('Fixkosten', `−${money(planes.length * T.maintenancePerWeek + CONFIG.economy.slotFeePerWeek)}`))
+          row('Fixkosten', `−${money(lw.fixed)}`),
+          row('Gewinn', money(lw.revenue - lw.fuel - lw.fixed), lw.revenue - lw.fuel - lw.fixed < 0 ? 'bad' : 'good'))
         : el('p', { class: 'muted' }, 'Die erste volle Woche läuft noch.'),
       ctx.confirmClose
         ? el('button', { class: 'btn wide danger', onclick: () => ctx.dispatch({ type: 'closeRoute', routeId: r.id }) }, 'Ja, Route schließen')
@@ -119,4 +136,44 @@ export function fleetBar(state, ctx) {
       : null,
   ];
   return [key, build];
+}
+
+/** Monthly report (modal content). */
+export function monthReport(state, ctx) {
+  const m = state.lastMonth;
+  if (!m) {
+    return [
+      el('h2', {}, 'Monatsbilanz'),
+      el('p', {}, `Die erste Monatsbilanz erscheint nach ${CONFIG.report.weeksPerMonth} Wochen.`),
+      el('button', { class: 'btn wide', onclick: ctx.closeModal }, 'Schließen'),
+    ];
+  }
+  const t = m.totals;
+  const routes = [...m.routes].sort((a, b) => b.profit - a.profit);
+  const weakest = routes.length > 1 ? routes[routes.length - 1].id : null;
+  return [
+    el('h2', {}, `Monatsbilanz ${m.no}`),
+    el('p', { class: 'muted' }, `Letzte ${CONFIG.report.weeksPerMonth} Wochen · ${int(t.delivered)} Passagiere`),
+    row('Ticketumsatz', money(t.revenue)),
+    row('Treibstoff', `−${money(t.fuel)}`),
+    row('Wartung', `−${money(t.maintenance)}`),
+    row('Slotgebühren', `−${money(t.slots)}`),
+    row('Verwaltung', `−${money(t.overhead)}`),
+    row('Gewinn', money(t.profit), t.profit < 0 ? 'bad total' : 'good total'),
+    el('h4', { class: 'report-h' }, 'Routen nach Gewinn'),
+    el('div', { class: 'report' },
+      el('div', { class: 'report-row head' }, el('span', {}, 'Route'), el('span', {}, 'Pass.'), el('span', {}, 'Ausl.'), el('span', {}, 'Gewinn')),
+      ...routes.map((r) => el('div', { class: `report-row ${r.id === weakest ? 'weak' : ''}` },
+        el('span', { class: 'report-name' },
+          el('i', { class: 'swatch', style: `background:${THEME.routes[r.colorIndex % THEME.routes.length]}` }),
+          `${CITY[r.a].name} – ${CITY[r.b].name}`,
+          r.id === weakest ? el('em', {}, 'schwächste') : null),
+        el('span', {}, int(r.pax)),
+        el('span', {}, `${Math.round(r.load * 100)} %`),
+        el('b', { class: r.profit < 0 ? 'neg' : '' }, money(r.profit))))),
+    weakest !== null
+      ? el('p', { class: 'muted' }, 'Tipp: Setze bei der schwächsten Route weniger Flugzeuge ein oder ändere den Ticketpreis.')
+      : null,
+    el('button', { class: 'btn wide accent', onclick: ctx.closeModal }, 'Weiterspielen'),
+  ];
 }

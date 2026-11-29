@@ -2,7 +2,7 @@
 // Returns { ok: true, ... } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
 import { CONFIG } from '../config.js';
 import { distanceKm, pairKey } from './geo.js';
-import { planesOnRoute, routeById } from './state.js';
+import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
 
@@ -24,7 +24,7 @@ function openRoute(state, { a, b }) {
   colorIndex %= CONFIG.routeColorCount;
   const route = {
     id: state.nextId++, a, b, colorIndex, opened: state.day,
-    week: { pax: 0, revenue: 0, fuel: 0, seats: 0, boarded: 0 }, lastWeek: null, totalPax: 0,
+    tier: 'normal', week: emptyRouteStats(), month: emptyRouteStats(), lastWeek: null, totalPax: 0,
   };
   state.routes.push(route);
   return { ok: true, routeId: route.id };
@@ -112,7 +112,15 @@ function sellPlane(state, { planeId }) {
   return { ok: true };
 }
 
-const HANDLERS = { openRoute, closeRoute, buyPlane, assignPlane, addPlane, unassignPlane, sellPlane };
+function setPriceTier(state, { routeId, tier }) {
+  const route = routeById(state, routeId);
+  if (!route) return fail('Route nicht gefunden');
+  if (!CONFIG.pricing.tiers.includes(tier)) return fail('Unbekannte Preisstufe');
+  route.tier = tier;
+  return { ok: true };
+}
+
+const HANDLERS = { openRoute, closeRoute, buyPlane, assignPlane, addPlane, unassignPlane, sellPlane, setPriceTier };
 
 export function applyAction(state, action) {
   if (state.over) return fail('Die Partie ist vorbei');

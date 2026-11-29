@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.2.0',
+  version: '0.3.0',
 };
 
 export const CONFIG = {
@@ -43,6 +43,16 @@ export const CONFIG = {
     routeOpenCost: 100_000,
     slotFeePerWeek: 5_000, // per route
     bankruptWeeks: 2, // consecutive week-ends with negative cash -> bankrupt
+  },
+  // Ticket price tiers per route: fare multiplier, demand multiplier, reputation per delivered passenger.
+  pricing: {
+    tiers: ['low', 'normal', 'premium'],
+    low: { name: 'Günstig', fare: 0.75, demand: 1.35, rep: 1.6 },
+    normal: { name: 'Normal', fare: 1, demand: 1, rep: 1 },
+    premium: { name: 'Premium', fare: 1.4, demand: 0.65, rep: 0.5 },
+  },
+  report: {
+    weeksPerMonth: 4, // the monthly report covers this many weeks
   },
   planes: {
     narrow: {

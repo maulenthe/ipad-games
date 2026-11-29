@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0 – 2026-11-29 · Ticketpreise und Monatsbilanz
+- **Preisstufe pro Route:** Wähle im Routen-Panel Günstig, Normal oder Premium.
+  - Günstig bringt mehr Passagiere und mehr Reputation pro Passagier.
+  - Premium bringt mehr Geld pro Ticket und weniger Andrang. So entlastest du volle Terminals.
+- Passagiere zahlen den Preis, der beim Einsteigen galt.
+- **Monatsbilanz** alle 4 Wochen: Einnahmen, Kosten und Gewinn je Route. Die schwächste Route ist rot markiert. Öffne sie mit dem Diagramm-Knopf oben; ein roter Punkt zeigt eine neue Bilanz.
+- Das Routen-Panel zeigt jetzt auch den Wochengewinn der Route.
+
 ## v0.2.0 – 2026-11-29 · Kartenpapier und Stabilität
 - **Neuer Look:** helles Kartenpapier, kräftige Routenfarben, weiße Flughäfen mit Anthrazit-Rand – ruhig und klar wie ein Streckenplan.
 - **Städte-Symbole:** Jede Stadt hat eine eigene Form (Kreis, Quadrat, Dreieck, Stern …). Wartende Passagiere zeigen die Form ihrer Zielstadt.

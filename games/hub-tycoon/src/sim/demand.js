@@ -7,12 +7,12 @@ import { changeReputation, createAirport, pushEvent, waitingTotal } from './stat
 const D = CONFIG.demand;
 const R = CONFIG.reputation;
 
-/** Destinations a passenger at `from` can currently reach (direct routes only until HT-003). */
+/** Direct routes from `from`: [{ dest, route }] (transfers come with HT-003). */
 export function reachable(state, from) {
   const out = [];
   for (const r of state.routes) {
-    if (r.a === from) out.push(r.b);
-    else if (r.b === from) out.push(r.a);
+    if (r.a === from) out.push({ dest: r.b, route: r });
+    else if (r.b === from) out.push({ dest: r.a, route: r });
   }
   return out;
 }
@@ -22,22 +22,23 @@ export function capacity(cityId) {
 }
 
 /** Expected passengers per week from `a` to `b` (one direction) at the current moment. */
-export function weeklyDemand(state, a, b) {
+export function weeklyDemand(state, a, b, tier = 'normal') {
   const dist = Math.max(D.minDistKm, distanceKm(a, b));
   const years = state.day / (CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear);
   const growth = 1 + D.growthPerYear * years;
   const rep = D.repFactorMin + (D.repFactorMax - D.repFactorMin) * (state.reputation / R.max);
   const w = D.sizeWeight;
-  return D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep;
+  const price = CONFIG.pricing[tier].demand;
+  return D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep * price;
 }
 
 function spawn(state, from) {
   const ap = state.airports[from];
   const cap = capacity(from);
   let total = waitingTotal(ap);
-  for (const dest of reachable(state, from)) {
+  for (const { dest, route } of reachable(state, from)) {
     const noise = 1 + D.dailyNoise * (2 * random(state) - 1);
-    const expected = (weeklyDemand(state, from, dest) / CONFIG.time.daysPerWeek) * noise;
+    const expected = (weeklyDemand(state, from, dest, route.tier) / CONFIG.time.daysPerWeek) * noise;
     const acc = (ap.acc[dest] ?? 0) + expected;
     let n = Math.floor(acc);
     ap.acc[dest] = acc - n;

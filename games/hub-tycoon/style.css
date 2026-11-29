@@ -165,3 +165,27 @@ textarea {
   }
 }
 .dev.hidden { display: none; }
+
+/* --- Price tiers (segmented control) --- */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0; }
+.seg-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 6px; min-height: 54px; box-shadow: none; }
+.seg-btn small { font-weight: 500; font-size: 13px; color: var(--c-inkSoft); }
+.seg-btn.active { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-white); }
+.seg-btn.active small { color: var(--c-white); }
+
+/* --- Report button + monthly report --- */
+.report-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.report-btn .ico { color: var(--c-ink); }
+.report-btn .dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-danger); display: none; }
+.report-btn.new .dot { display: block; }
+.row.total { font-size: 17px; border-bottom: none; }
+.report-h { margin: 16px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--c-inkSoft); }
+.report { font-variant-numeric: tabular-nums; font-size: 15px; }
+.report-row { display: grid; grid-template-columns: 1fr 56px 52px 92px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--c-panelLine); }
+.report-row > :not(:first-child) { text-align: right; }
+.report-row.head { font-size: 13px; color: var(--c-inkSoft); }
+.report-row.weak { color: var(--c-danger); }
+.report-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.report-name .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.report-name em { font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--c-danger); }
+.neg { color: var(--c-danger); }

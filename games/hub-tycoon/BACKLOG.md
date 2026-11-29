@@ -5,14 +5,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### HT-002 Ticketpreise + Routen-Panel + Monatsbilanz → v0.3.0
-- [ ] Preisstufe pro Route (günstig / normal / premium) im Routen-Panel: beeinflusst Nachfrage, Reputation und Marge.
-- [ ] Monatsbilanz-Panel: Gewinn pro Route, Auslastung, schwächste Route markiert.
-- [ ] Tests: Preisstufe ändert Nachfrage und Erlös; Bilanz summiert korrekt.
+### HT-003 Umsteigen + Hub-Status → v0.4.0
+- [ ] Erzeuge Passagiere für alle Städte, die das Netz mit höchstens 1 Umstieg erreicht.
+- [ ] Berechne den Weg per Pfadsuche (kürzeste Strecke). Passagiere steigen am Umsteige-Flughafen aus und warten dort auf den Anschluss.
+- [ ] Hub-Status: Ernenne einen Flughafen zum Hub (Kosten, doppelter Ring). Umsteiger an einem Hub bringen einen Hub-Bonus.
+- [ ] Zeige Umsteiger lesbar an (Symbol des Endziels). Zeige im Routen-Panel den Anteil der Umsteiger.
+- [ ] Tests: Pfadsuche, Umstieg, Hub-Bonus, Determinismus.
 
 ## Als Nächstes
-
-### HT-003 Umsteigen + Hub-Status (Pfadsuche im Netz, Hub-Bonus)
 
 ### HT-004 Flotte: Turboprop / Narrowbody / Widebody, Flugzeuge verschieben
 
@@ -47,6 +47,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-002 Ticketpreise (3 Preisstufen pro Route), Routen-Gewinn, Monatsbilanz mit schwächster Route – v0.3.0
 - HT-010 Stil- und Stabilitäts-Pass: Kartenpapier-Look nach ART.md (`theme.js`), Städte-Symbole, Überlastungs-Ring, globale Fehlerbehandlung, Backup-Speicherstand, Fuzz-, Determinismus- und Langlauf-Test, Entwickler-Anzeige, Glossar – v0.2.0
 - HT-001 Spielbarer Kern-Loop: Europakarte, Routen per Drag, Narrowbody, Passagiere mit Zielsymbolen, Terminal-Kapazität, Wirtschaft, Reputation, Game Over – v0.1.0
 - HT-000 Fundament: Engine (Loop, Touch, Kamera, Speichern/Export), HUD, Tests, Smoke-Test – v0.0.1

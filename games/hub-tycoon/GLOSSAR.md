@@ -16,7 +16,9 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Nachfrage** | Passagiere pro Woche zwischen zwei verbundenen Städten. Hängt von Stadtgröße, Distanz, Reputation und Spielzeit ab. |
 | **Sitzplätze / Woche** | Angebot einer Route: Flugzeuge × Sitze × Flüge pro Woche. |
 | **Auslastung** | Besetzte Sitze ÷ angebotene Sitze der letzten Woche, in %. |
-| **Ticketpreis** | Erlös pro Passagier: Grundpreis + Preis pro km. |
+| **Ticketpreis** | Erlös pro Passagier: (Grundpreis + Preis pro km) × Faktor der Preisstufe. |
+| **Preisstufe** | Einstellung pro Route: **Günstig**, **Normal** oder **Premium**. Ändert Ticketpreis, Nachfrage und Reputation pro Passagier. |
+| **Monatsbilanz** | Abrechnung über 4 Wochen: Einnahmen, alle Kosten und Gewinn pro Route. Die Route mit dem kleinsten Gewinn heißt **schwächste Route**. |
 | **Treibstoff** | Kosten pro Abflug, abhängig von der Distanz. |
 | **Fixkosten** | Wöchentliche Kosten: Wartung pro Flugzeug, Slotgebühr pro Route, Verwaltung. |
 | **Kasse** | Verfügbares Geld der Airline. |
