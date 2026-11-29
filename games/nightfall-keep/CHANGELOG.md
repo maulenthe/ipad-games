@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.15.0 – 2026-11-29 · Wald oder Steinbruch
+
+- Vergleiche vor der Eroberung, was dein Reich gewinnt. Wald erschließt günstige Palisaden. Ein Steinmetz erhöht die LP von Burg und Sperren. Die Vorschau nennt die neuen Angriffswege.
+- Erobere einen Wald, um das Wachtor freizuschalten. Es hält weniger aus als eine Palisade und verstärkt jeden Treffer von Truppen im markierten Umkreis. Baue es zur Wachstube mit mehr Schaden oder zum verstärkten Tor mit mehr LP aus.
+- Ein bemaltes Wachtor zeigt auf der Karte, wo dieser Teil deiner Verteidigung steht.
+
 ## v0.14.0 – 2026-11-29 · Nacht in fünf Sekunden
 
 - Tippe während des Angriffs auf „Nacht überspringen“. Die Zusammenfassung zeigt in fünf Sekunden, wie viele Gegner du besiegt hast und wie viel Schaden deine Burg erlitt.

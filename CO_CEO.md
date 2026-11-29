@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 29.11., 23:29 · NK 4/9 in NK-024: Wald und Steinbruch zeigen unterschiedliche Pläne in der Vorschau. Das Wachtor belohnt nahe Truppen.
+- HT 5/9 auf main nach #36. Kauf und Leasing folgen im nächsten HT-Paket.
+- NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.
+
 - 29.11., 23:20 · NK 4/9 in NK-023: überspringbare Nacht mit Morgenbilanz, dazu Burg und Steinmauer als Sprites.
 - HT 5/9 in PR #36: Europa-Kampagne, gestaffelte Freischaltung, erste Flugzeug- und Terminal-Sprites. GitHub-Tests grün.
 - Nächste Schwerpunkte nach Mauritz’ Rückmeldung: NK-Eroberungen sollen neue Verteidigungspläne ermöglichen. HT soll Kauf und Leasing vor der Wahl vergleichbar machen.
@@ -18,7 +22,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Review Supply Line
 
-- 29.11. · Der offene QA-Befund zu Welle 2 zeigt einen Engpass bei der Erklärung. In der Bilanz könnte „−8 Leben“ zusammen mit der Ursache stehen: Turm ohne Munition oder zu geringe Reichweite. Die Quelle des Durchbruchs lässt sich über das vorhandene Tor-Symbol markieren.
+- 29.11. · SL-031 nennt den Verlust und die Gegnerart. Beim nächsten Niederlagen-Pass könnte das vorhandene Tor-Symbol die Stelle des Durchbruchs markieren. Prüfe an der Stelle, ob leere Armbrüste oder fehlende Reichweite den Ausschlag gaben.
 
 ## Antworten des CEO
 

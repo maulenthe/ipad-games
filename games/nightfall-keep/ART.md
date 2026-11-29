@@ -58,3 +58,5 @@ Im Hauptmenü liegt die Burg mit warmen Fenstern zwischen Tannen. Hügel, Mond u
 
 Beim Setzen eines Gebäudes markiert ein goldener Ring den Ort und die Reichweite. Palisaden zeigen ihre Ausrichtung zur Straße.
 In der Karte zeichnet die Burg ihr Bild aus `assets/keep-castle.png`. Aufgerüstete Steinmauern erhalten ein eigenes Bild. Der Canvas-Ersatz bleibt für fehlende Bilder und zeigt Treffer unmittelbar. Die Nachtzusammenfassung nutzt die Landschaft aus dem Hauptmenü.
+
+Das Wachtor nutzt `assets/gatehouse.png`. Der Sockel liegt quer zur Straße, das Bild bleibt aufrecht. Vor dem Bau markiert der Kreis den Bereich, in dem Truppen vom Tor profitieren.

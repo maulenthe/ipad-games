@@ -5,7 +5,7 @@ import { CONFIG } from '../config.js';
 import { startNight } from './day.js';
 import { buildPaths } from './map.js';
 import { planNight } from './waves.js';
-import { buildingDef, buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
+import { buildingDef, buildCostOf, buildRequirement, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
 import { councilReason, hasDecree } from './council.js';
 import { onBarracksBuilt, spendTroops, refreshTroopHp } from './troops.js';
 import { finishBattle } from './state.js';
@@ -32,9 +32,8 @@ export function buildOptions(slot) {
 /** What conquering a region would cost and bring; reason is set if it is not possible now. */
 export function conquestInfo(state, region) {
   const cost = conquestCost(region);
-  const info = { cost, loot: CONFIG.conquest.loot[region.ring] || 0, newFronts: 0, slots: 0, reason: null };
-  for (const g of state.regions) if (g.parent === region.id && !g.owned) info.newFronts++;
-  info.newFronts -= 1; // the region itself stops being a front
+  const nextApproaches = state.regions.filter((area) => area.parent === region.id && !area.owned).map((area) => area.name);
+  const info = { cost, loot: CONFIG.conquest.loot[region.ring] || 0, nextApproaches, newFronts: nextApproaches.length - 1, slots: 0, reason: null };
   for (const s of state.slots) if (s.regionId === region.id && s.kind === 'build') info.slots++;
   if (state.phase !== 'day') info.reason = 'Erobern geht nur bei Tag';
   else if (region.owned) info.reason = 'Diese Region gehört schon zu deinem Reich';
@@ -42,6 +41,22 @@ export function conquestInfo(state, region) {
   else if (state.troops.length < cost.troops) info.reason = `Du brauchst ${cost.troops} Truppen. Baue eine Kaserne.`;
   else if (state.gold < cost.gold) info.reason = 'Nicht genug Gold';
   return info;
+}
+
+export function conquestBenefits(state, region) {
+  if (!region.feature) return null;
+  const building = Object.keys(CONFIG.buildings).find((type) => CONFIG.buildings[type].feature === region.feature);
+  if (!building) return null;
+  const after = { ...state, slots: [...state.slots, { building: { type: building, level: 1, path: null, ruined: false } }] };
+  return {
+    building,
+    cost: buildCostOf(state, building),
+    income: buildingDef(building).income ?? 0,
+    palisadeCost: [buildCostOf(state, 'palisade'), buildCostOf(after, 'palisade')],
+    palisadeHp: [maxHpOf(state, 'palisade'), maxHpOf(after, 'palisade')],
+    castleHp: [castleMaxHp(state), castleMaxHp(after)],
+    unlocksGate: region.feature === CONFIG.buildings.gate.requiredFeature && Boolean(buildRequirement(state, 'gate')),
+  };
 }
 
 function slotFrom(state, id) {
@@ -130,8 +145,10 @@ export function applyAction(state, action) {
       if (!state.regions[slot.regionId].owned) return fail('Erobere zuerst diese Region');
       if (slot.building) return fail('Auf diesem Platz steht schon ein Gebäude');
       if (!buildOptions(slot).includes(action.building)) {
-        return fail(slot.kind === 'wall' ? 'Auf Straßenplätze passen nur Palisaden' : 'Dieses Gebäude passt nicht auf diesen Platz');
+        return fail(slot.kind === 'wall' ? 'Auf Straßenplätze passen nur Palisaden und Wachtore.' : 'Dieses Gebäude passt nicht auf diesen Platz.');
       }
+      const requirement = buildRequirement(state, action.building);
+      if (requirement) return fail(requirement);
       const cost = buildCostOf(state, action.building);
       if (state.gold < cost) return fail('Nicht genug Gold');
       state.gold -= cost;

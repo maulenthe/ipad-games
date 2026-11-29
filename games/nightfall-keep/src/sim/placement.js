@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { buildRequirement } from './rules.js';
 
 const P = CONFIG.placement;
 const ROOT3 = Math.sqrt(3);
@@ -39,6 +40,8 @@ export function inspectSite(state, type, x, y, ignoreId = null) {
     return { reason: 'Wähle einen Ort auf der Karte.' };
   }
   const kind = CONFIG.buildings[type].slot;
+  const requirement = buildRequirement(state, type);
+  if (requirement) return { reason: requirement };
   if (kind === 'feature') return { reason: 'Dieses Gebäude braucht sein Rohstofffeld.' };
   const road = kind === 'wall' ? roadNear(state.regions, x, y) : null;
   if (kind === 'wall' && !road) return { reason: 'Tippe näher an eine Straße.' };

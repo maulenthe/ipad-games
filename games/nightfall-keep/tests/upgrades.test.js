@@ -22,6 +22,7 @@ function act(state, action) {
 
 function build(state, type) {
   const def = CONFIG.buildings[type];
+  if (def.requiredFeature) state.regions.find((region) => region.feature === def.requiredFeature).owned = true;
   const slot = state.slots.find((s) => s.kind === def.slot && s.feature === def.feature && !s.building);
   state.regions[slot.regionId].owned = true;
   act(state, { type: 'build', slot: slot.id, building: type });

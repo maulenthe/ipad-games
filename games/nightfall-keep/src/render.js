@@ -26,6 +26,7 @@ export function createRenderer(canvas) {
   const barracksSprite = loadSprite('barracks');
   const castleSprite = loadSprite('keep-castle');
   const stoneWallSprite = loadSprite('wall-segment');
+  const gateSprite = loadSprite('gatehouse');
   const houseSprite = loadSprite('village-house');
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
@@ -412,6 +413,44 @@ export function createRenderer(canvas) {
     }
   }
 
+  function drawGate(slot, flash) {
+    const angle = Math.atan2(slot.ux, -slot.uy);
+    ctx.save();
+    ctx.translate(slot.x, slot.y);
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.strokeStyle = P.stone;
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-24, 0);
+    ctx.lineTo(24, 0);
+    ctx.stroke();
+    ctx.restore();
+    ctx.rotate(Math.sin(2 * angle) * 0.22);
+    if (flash || !drawSprite(ctx, gateSprite, 0, -7, 90)) {
+      shadow(2, 9, 35, 10);
+      ctx.fillStyle = flash ? A.flash : P.stone;
+      ctx.beginPath();
+      ctx.roundRect(-29, -15, 58, 29, 5);
+      ctx.fill();
+      ctx.fillStyle = A.woodDark;
+      ctx.beginPath();
+      ctx.roundRect(-12, -13, 24, 27, [10, 10, 0, 0]);
+      ctx.fill();
+      ctx.fillStyle = P.roof;
+      for (const x of [-24, 24]) {
+        ctx.beginPath();
+        ctx.moveTo(x - 11, -12);
+        ctx.lineTo(x, -28);
+        ctx.lineTo(x + 11, -12);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawBarracks(x, y, flash) {
     shadow(x + 3, y + 15, 26, 8);
     ctx.fillStyle = flash ? A.flash : P.stone;
@@ -510,7 +549,7 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(s.x, s.y + 10, 20 + 22 * e, 0, TAU); ctx.fill();
       ctx.translate(s.x, s.y); ctx.scale(e, e); ctx.translate(-s.x, -s.y);
     }
-    const baseScale = b.type === 'palisade' ? 1 : 1.12;
+    const baseScale = s.kind === 'wall' ? 1 : 1.12;
     const scale = baseScale * THEME.upgrade.scale[b.level];
     ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
     if (blend > 0.05) {
@@ -540,6 +579,7 @@ export function createRenderer(canvas) {
       ctx.fillStyle = A.gold;
       for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
     } else if (b.type === 'palisade') drawPalisade(s, flash, b.path);
+    else if (b.type === 'gate') drawGate(s, flash);
     else if (b.type === 'barracks') {
       if (!drawSprite(ctx, barracksSprite, s.x, s.y - 3, 66)) drawBarracks(s.x, s.y, flash);
     }
@@ -746,11 +786,12 @@ export function createRenderer(canvas) {
   function drawRange(state, slot) {
     const b = slot.building;
     const def = b && !b.ruined ? buildingDef(b.type, b.level, b.path) : null;
-    if (!def?.range) return;
+    const range = def?.range ?? def?.guardRange;
+    if (!range) return;
     ctx.fillStyle = alpha(A.select, 0.16);
     ctx.strokeStyle = alpha(A.select, 0.9);
     ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(slot.x, slot.y, def.range + synergyBonus(state, slot, 'range'), 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(slot.x, slot.y, range + synergyBonus(state, slot, 'range'), 0, TAU); ctx.fill(); ctx.stroke();
   }
 
   function onPhase(state, now) {
@@ -801,7 +842,7 @@ export function createRenderer(canvas) {
     if (preview) {
       const { x, y, kind, ux, uy } = preview;
       const { type, links = [] } = view.placement;
-      const baseRange = CONFIG.buildings[type].range;
+      const baseRange = CONFIG.buildings[type].range ?? CONFIG.buildings[type].guardRange;
       const bonus = links.find(({ beneficiary, rule }) => beneficiary === type && rule.effect === 'range')?.rule.amount ?? 0;
       const radius = baseRange ? baseRange + bonus : CONFIG.placement.spacing / 2;
       ctx.strokeStyle = A.select;

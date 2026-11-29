@@ -10,6 +10,10 @@ import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
+  12: (s) => {
+    if (s.phase === 'lost' && s.result) s.result.breachBuilding = s.result.breach ? 'palisade' : null;
+    return s;
+  },
   11: (s) => {
     if (s.report?.castleDamage !== undefined) {
       s.report.castleMaxHp = s.castle.maxHp;

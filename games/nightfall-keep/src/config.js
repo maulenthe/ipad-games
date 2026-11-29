@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.14.0',
+  version: '0.15.0',
 };
 
 export const CONFIG = {
@@ -185,6 +185,11 @@ export const CONFIG = {
       name: 'Palisade', icon: '▥', slot: 'wall', cost: 10, hp: 150,
       desc: 'Sperrt die Straße. Gegner müssen sie erst zerschlagen.',
     },
+    gate: {
+      name: 'Wachtor', icon: '▣', slot: 'wall', cost: 18, hp: 110,
+      requiredFeature: 'forest', guardRange: 90, guardDamage: 4,
+      desc: 'Sperrt die Straße. Truppen am Wachtor treffen härter.',
+    },
     mine: {
       name: 'Mine', icon: '⛏', slot: 'feature', feature: 'goldmine', cost: 30, hp: 80,
       income: 15,
@@ -193,12 +198,12 @@ export const CONFIG = {
     lumber: {
       name: 'Holzfäller', icon: '🪓', slot: 'feature', feature: 'forest', cost: 20, hp: 60,
       wallCostFactor: 0.5,
-      desc: 'Palisaden kosten nur noch die Hälfte.',
+      desc: 'Palisaden und Wachtore kosten nur noch die Hälfte.',
     },
     mason: {
       name: 'Steinmetz', icon: '⚒', slot: 'feature', feature: 'quarry', cost: 30, hp: 80,
       wallHpFactor: 1.5, castleHpFactor: 1.5,
-      desc: 'Palisaden und Burg haben 50 % mehr LP.',
+      desc: 'Palisaden, Wachtore und Burg haben 50 % mehr LP.',
     },
   },
 
@@ -252,6 +257,16 @@ export const CONFIG = {
       spikes: [
         { name: 'Stachelwall', cost: 12, hp: 220, thorns: 5, desc: 'Verletzt Gegner, wenn sie den Stachelwall angreifen.' },
         { cost: 20, hp: 310, thorns: 9 },
+      ],
+    },
+    gate: {
+      watch: [
+        { name: 'Wachstube', cost: 14, hp: 175, guardDamage: 6, desc: 'Verstärkt die Treffer naher Truppen.' },
+        { cost: 24, hp: 245, guardDamage: 8 },
+      ],
+      iron: [
+        { name: 'Verstärktes Tor', cost: 14, hp: 235, desc: 'Hält mehr Angriffe aus.' },
+        { cost: 24, hp: 350 },
       ],
     },
     barracks: {
