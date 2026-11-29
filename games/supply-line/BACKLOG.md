@@ -7,17 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### SL-008 Kette D + Tesla-Spule + Heiler → v0.8.0
-- [ ] Kupfermine (auf Kupferader links unten), Wickelei (1 Kupfer + 1 Kohle → 1 Spule; Konkurrenz um Kohle mit Kette B), Tesla-Spule (Kettenblitz, 1 Spule pro 6 Entladungen, doppelter Schaden an Schilden).
-- [ ] Ausbaulinien Tesla nach VISION §6 (Kette, Überladung). Flammenwerfer hat seine Ausbaulinien seit v0.7.0.
-- [ ] Gegner Heiler (heilt Gegner im Umkreis). Forschung „Kette D“ nach Kette C. `victoryWave` auf 40. Bot-Balance prüfen.
+### SL-009 Bosse und Signalturm → v0.8.1
+- [ ] Boss „Dampfkoloss“ in Welle 20 und „Eiserner Leviathan“ in Welle 40 (VISION §7): riesig, gepanzert, lässt beim Tod einen Schwarm frei. Bossbalken oben am Bildschirm.
+- [ ] Signalturm (Support): +15 % Reichweite für Türme im Umkreis. Forschung in Feuerkraft.
+- [ ] Bot `SOLID_D` (mit `spend: true`) muss danach weiter Welle 40 knapp gewinnen.
 
 ## Als Nächstes (Sprint-Reihenfolge)
 
-### SL-009 Bosse, vollständige 40 Wellen, Signalturm → v0.8.x
-
 ### SL-010 Bot-Balancing → v0.8.x
-- **Hinweis:** Jules (externer Agent) baut `tests/bot/` (Bot-Spieler + Balancing-Bericht) als Pull Request. Baue darauf auf. Schreibe keinen eigenen neuen Bot. Halte `createState`, `step` und `applyAction` stabil. Die Bau-Listen `PASSIVE`, `SOLID`, `SOLID_B` in `tests/helpers.js` bleiben als schnelle Regressionstests.
+- **Hinweis:** Jules entfällt (STUDIO_REPORT, 2026-11-29). Baue die Bots in `tests/helpers.js` aus (`PASSIVE`, `SOLID`, `SOLID_B`, `SOLID_C`, `playBot` mit Forschung und Ausbau). Halte `createState`, `step` und `applyAction` stabil.
 - [ ] Simulation aller 40 Wellen headless. Balancing-Werte anpassen, bis: passiv verliert vor Welle 12, solide gewinnt Normal knapp.
 - [ ] **Langlauf-Test** (STANDARDS §2): komplette 40-Wellen-Partie headless, Laufzeit < 10 s, keine Fehler.
 - [ ] **Performance-Budget messen** (STANDARDS §3): Endgame-Szenario, Simulation ≤ 4 ms, Rendering ≤ 8 ms pro Frame; Entitäten-Obergrenzen prüfen; Debug-Overlay (Menü → „Entwickler“: FPS, Frame-Zeit, Entitäten).
@@ -44,11 +42,14 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Lieferroute sichtbar machen:** Beim Antippen eines Turms kurz die Route seiner letzten Lieferung hervorheben.
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
 - **Labor nach der Forschung abschalten:** Schalter „Pause“ im Labor, damit es keine Bolzen frisst, wenn nichts mehr zu erforschen ist (der Bot verliert sonst viele Bolzen an das Labor).
-- **Gold-Überschuss im späten Spiel:** Der Bot `SOLID_C` endet mit ≈ 2.800 Gold. Prüfe in SL-010, ob späte Wellen härter oder der Wellenbonus kleiner werden muss.
+- **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
+- **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.
 - **Kette B näher ans HQ:** Kette B braucht 5 Depots bis zu Erz und Kohle (≈ 200 Gold). Prüfen, ob das als Hürde zu hoch ist, sobald der Gesellschafter gespielt hat.
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-008 Kette D: Kupfermine, Wickelei, Tesla-Spule (Kettenblitz, Ausbaulinien Kette/Überladung, Betäubung, Puls), Heiler, Labor mit Spulen, Sieg nach Welle 40. Bot `SOLID_D` (mit Ausgabe des Restgolds) gewinnt Welle 40 mit 4 Leben in ca. 80 min, ohne Kette D verliert er in Welle 36. Nachschub-Planung schneller (40-Wellen-Lauf ≈ 4 s statt 10 s) – v0.8.0
 
 - SL-007 Kette C: Ölpumpe, Raffinerie, Flammenwerfer (Kegel, Brand, Ausbaulinien Glut/Druck mit Brandpfütze und Panzerbrecher), Flieger, Schildträger, Labor mit Brandöl, Sieg nach Welle 30. Bot `SOLID_C` gewinnt Welle 30 mit 6 Leben, ohne Kette C verliert er vorher – v0.7.0
 

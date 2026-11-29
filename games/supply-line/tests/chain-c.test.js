@@ -181,11 +181,11 @@ test('migration v6 -> v7: puddles list, new goods in HQ and lab', () => {
   run(back, 2);
 });
 
-test('balance: without chain C the late waves break through, with it the bot wins wave 30', () => {
-  const noC = playBot(solidB(25, true));
+test('balance: without chain C the late waves break through, with it the bot holds wave 30', () => {
+  const noC = playBot(solidB(25, true), { untilWave: 30 });
   assert.equal(noC.phase, 'lost');
   assert.ok(noC.wave > 20, `holds to wave ${noC.wave}`);
-  const withC = playBot(SOLID_C);
-  assert.equal(withC.phase, 'won');
+  const withC = playBot(SOLID_C, { untilWave: 30, spend: true });
+  assert.equal(withC.phase, 'build', `survives wave 30 (lost in wave ${withC.wave})`);
   assert.ok(withC.buildings.some((b) => b.type === 'flamer'));
 });

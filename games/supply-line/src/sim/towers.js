@@ -28,7 +28,7 @@ export function towerStats(b) {
   if (!s) {
     s = {
       pierce: 0, multi: 1, slow: 0, slowTime: 0, mine: 0, minRange: 0, splash: 0, ground: false,
-      cone: 0, burnDps: 0, burnTime: 0, puddle: 0, ...d.tower,
+      cone: 0, burnDps: 0, burnTime: 0, puddle: 0, chain: 0, shieldMul: 1, stun: 0, pulse: 0, ...d.tower,
     };
     const paths = d.paths ?? [];
     // Within a path tiers apply in order; "set" values of a later tier win.

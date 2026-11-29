@@ -45,7 +45,29 @@ export function ignite(e, src, t) {
   e.burnT = Math.max(e.burnT ?? 0, t.burnTime);
 }
 
+/** Healers (VISION §7): every healTick they restore a share of max HP to enemies nearby. */
+function stepHealers(state, dt) {
+  const tick = CONFIG.combat.healTick;
+  for (const h of state.enemies) {
+    const d = CONFIG.enemies[h.type];
+    if (!d.heal || h.hp <= 0) continue;
+    h.healAcc = (h.healAcc ?? 0) + dt;
+    if (h.healAcc < tick - 1e-9) continue;
+    h.healAcc -= tick;
+    const r2 = d.healRange * d.healRange;
+    let healed = false;
+    for (const e of state.enemies) {
+      if (e === h || e.hp <= 0 || e.hp >= e.maxHp) continue;
+      if ((e.x - h.x) ** 2 + (e.y - h.y) ** 2 > r2) continue;
+      e.hp = Math.min(e.maxHp, e.hp + e.maxHp * d.heal * tick);
+      healed = true;
+    }
+    if (healed) pushFx(state, { kind: 'heal', x: h.x, y: h.y, r: d.healRange, ttl: 0.5, max: 0.5 });
+  }
+}
+
 export function stepEnemies(state, dt) {
+  stepHealers(state, dt);
   const map = getMap(state.mapId);
   const list = state.enemies;
   let w = 0;
@@ -55,6 +77,7 @@ export function stepEnemies(state, dt) {
     if (e.hp <= 0) continue; // killed this tick (reward already paid)
     if (e.burnT > 0) { stepBurn(state, e, dt); if (e.hp <= 0) continue; }
     let speed = d.speed;
+    if (e.stunT > 0) { e.stunT = Math.max(0, e.stunT - dt); speed = 0; }
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
     e.pos += speed * dt;
     if (e.pos >= map.pathLen) {
@@ -102,15 +125,16 @@ export function hitDamage(type, amount, pierce = 0) {
 }
 
 /** Applies a hit; src (a tower, optional) gets the dealt damage credited for its info panel. */
-export function damageEnemy(state, e, amount, src = null, pierce = 0) {
+export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul = 1) {
   if (e.hp <= 0) return;
   if (e.shield > 0) {
-    // The shield absorbs raw damage first (armour does not apply to it).
-    const absorbed = Math.min(e.shield, amount);
+    // The shield absorbs raw damage first (armour does not apply to it). Tesla hits it harder.
+    const vsShield = amount * shieldMul;
+    const absorbed = Math.min(e.shield, vsShield);
     e.shield -= absorbed;
     if (src) src.dealt = (src.dealt ?? 0) + absorbed;
-    amount -= absorbed;
-    if (amount <= 0) return;
+    amount = (vsShield - absorbed) / shieldMul;
+    if (amount <= 1e-9) return;
   }
   const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce));
   e.hp -= dmg;
@@ -160,6 +184,11 @@ export function stepTowers(state, dt) {
       fireCone(state, b, t, c, target);
       continue;
     }
+    if (t.chain) {
+      consumeAmmo(state, b, t.ammo, t.ammoPerShot);
+      fireChain(state, b, t, c, target);
+      continue;
+    }
     if (t.splash) {
       consumeAmmo(state, b, t.ammo, t.ammoPerShot);
       // Lob a shell to where the target will be when it lands.
@@ -185,6 +214,47 @@ export function stepTowers(state, dt) {
       damageEnemy(state, e, t.damage, b, t.pierce);
     }
   }
+}
+
+/** Tesla: lightning hits the target and jumps to the nearest unhit enemies (air included). */
+function fireChain(state, b, t, c, target) {
+  const C = CONFIG.combat;
+  b.aim = Math.atan2(target.y - c.y, target.x - c.x);
+  hitList.length = 0;
+  hitList.push(target);
+  const j2 = C.jumpRange * C.jumpRange;
+  let cur = target;
+  for (let k = 0; k < t.chain; k++) {
+    let best = null;
+    let bestD = Infinity;
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || hitList.includes(e)) continue;
+      const d2 = (e.x - cur.x) ** 2 + (e.y - cur.y) ** 2;
+      if (d2 <= j2 && d2 < bestD) { bestD = d2; best = e; }
+    }
+    if (!best) break;
+    hitList.push(best);
+    cur = best;
+  }
+  const pts = [c.x, c.y];
+  let dmg = t.damage;
+  for (const e of hitList) {
+    pts.push(e.x, e.y);
+    damageEnemy(state, e, dmg, b, t.pierce, t.shieldMul);
+    if (t.stun) e.stunT = Math.max(e.stunT ?? 0, t.stun);
+    dmg *= C.jumpFalloff;
+  }
+  if (t.pulse) {
+    const p2 = C.pulseRadius * C.pulseRadius;
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || hitList.includes(e)) continue;
+      if ((e.x - target.x) ** 2 + (e.y - target.y) ** 2 > p2) continue;
+      damageEnemy(state, e, t.damage * C.pulseShare, b, t.pierce, t.shieldMul);
+      if (t.stun) e.stunT = Math.max(e.stunT ?? 0, t.stun);
+    }
+    pushFx(state, { kind: 'pulse', x: target.x, y: target.y, r: C.pulseRadius, ttl: 0.3, max: 0.3 });
+  }
+  pushFx(state, { kind: 'bolt', pts, seed: state.tick, ttl: 0.16, max: 0.16 });
 }
 
 /** Flamethrower: hits every ground enemy in the cone towards the target and sets it on fire. */

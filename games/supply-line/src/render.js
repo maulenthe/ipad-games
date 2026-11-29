@@ -353,6 +353,64 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
       break;
     }
+    case 'coppermine': {
+      // small shaft with a copper-coloured head frame and copper rhombs on the heap
+      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, THEME.copperDark, THEME.outline);
+      ctx.strokeStyle = THEME.copper;
+      ctx.lineWidth = s * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.3, y + s * 0.62); ctx.lineTo(cx, y + s * 0.2); ctx.lineTo(x + s * 0.7, y + s * 0.62);
+      ctx.stroke();
+      const rot = b && b.working ? time * 2.5 : 0;
+      gear(ctx, cx, y + s * 0.22, s * 0.1, 8, THEME.brass, rot);
+      ctx.fillStyle = THEME.goods.copper;
+      for (const [ox, oy] of [[0.2, 0.8], [0.8, 0.78]]) {
+        const px = x + s * ox;
+        const py = y + s * oy;
+        ctx.beginPath(); ctx.moveTo(px, py - s * 0.07); ctx.lineTo(px + s * 0.05, py); ctx.lineTo(px, py + s * 0.07); ctx.lineTo(px - s * 0.05, py); ctx.fill();
+      }
+      break;
+    }
+    case 'winder': {
+      // hall with a spool that turns while working
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, THEME.steel, THEME.outline);
+      const turn = b && b.working ? time * 3 : 0;
+      ctx.fillStyle = THEME.buildings.coil;
+      ctx.fillRect(x + s * 0.3, y + s * 0.36, s * 0.4, s * 0.32);
+      ctx.strokeStyle = THEME.copperDark;
+      ctx.lineWidth = s * 0.025;
+      for (let i = 0; i < 4; i++) {
+        const yy = y + s * (0.4 + ((i * 0.08 + turn * 0.05) % 0.28));
+        ctx.beginPath(); ctx.moveTo(x + s * 0.3, yy); ctx.lineTo(x + s * 0.7, yy + s * 0.03); ctx.stroke();
+      }
+      ctx.fillStyle = THEME.steelDark;
+      ctx.fillRect(x + s * 0.24, y + s * 0.32, s * 0.06, s * 0.4);
+      ctx.fillRect(x + s * 0.7, y + s * 0.32, s * 0.06, s * 0.4);
+      break;
+    }
+    case 'tesla': {
+      // round base, copper coil column, brass sphere on top; Gewitterturm = larger sphere
+      const ups = b?.ups ?? [0, 0];
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
+      ctx.strokeStyle = THEME.buildings.coil;
+      ctx.lineWidth = s * 0.05;
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx, cy, s * (0.3 - i * 0.07), 0, TAU); ctx.stroke(); }
+      const glow = b && b.cooldown > 0 ? 0.5 + 0.5 * Math.sin(time * 18) : 1;
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, cy, s * (ups[0] === 3 ? 0.15 : 0.11), 0, TAU); ctx.fill();
+      ctx.globalAlpha *= glow;
+      ctx.fillStyle = THEME.bolt;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.05, 0, TAU); ctx.fill();
+      ctx.globalAlpha /= glow || 1;
+      if (ups[1] === 3) { // Überlast-Puls: a second ring
+        ctx.strokeStyle = THEME.bolt;
+        ctx.lineWidth = s * 0.025;
+        ctx.beginPath(); ctx.arc(cx, cy, s * 0.36, 0, TAU); ctx.stroke();
+      }
+      break;
+    }
     default:
       roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R, THEME.steel);
   }
@@ -386,6 +444,13 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
     ctx.beginPath(); ctx.ellipse(x, y - r * 1.05, r * 1.1 * Math.abs(spin) + r * 0.15, r * 0.14, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = c.core;
     ctx.beginPath(); ctx.arc(x, y - r * 0.05, r * 0.28, 0, TAU); ctx.fill();
+  } else if (type === 'healer') {
+    // healer: pale round body with a green cross
+    ctx.fillStyle = c.body;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.core;
+    ctx.fillRect(x - r * 0.14, y - r * 0.55, r * 0.28, r * 1.1);
+    ctx.fillRect(x - r * 0.55, y - r * 0.14, r * 1.1, r * 0.28);
   } else if (type === 'shield') {
     // shield bearer: runner body carrying a curved plate in front
     ctx.fillStyle = c.body;
@@ -827,6 +892,13 @@ export function createRenderer(canvas) {
         ctx.quadraticCurveTo(x, y - r * (0.6 + 1.1 * fl), x + r * 0.5, y - r * 0.6);
         ctx.fill();
       }
+      if (e.stunT > 0) { // stunned: small spark ring
+        ctx.strokeStyle = THEME.bolt;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(x, y, r * 1.35, 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+      }
       if (e.slowT > 0) { // smoke ("Rauch") around slowed enemies
         ctx.globalAlpha = 0.35;
         ctx.fillStyle = THEME.steam;
@@ -907,7 +979,29 @@ export function createRenderer(canvas) {
     ctx.lineCap = 'round';
     for (const f of state.fx) {
       const a = Math.max(0, f.ttl / f.max);
-      if (f.kind === 'flame') {
+      if (f.kind === 'bolt') {
+        // jagged lightning along the chain, deterministic jitter from the seed
+        ctx.globalAlpha = a;
+        for (const [color, width] of [[THEME.bolt, 4], [THEME.boltCore, 1.5]]) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(f.pts[0] * T, f.pts[1] * T);
+          for (let i = 2; i < f.pts.length; i += 2) {
+            const mx = (f.pts[i - 2] + f.pts[i]) / 2;
+            const my = (f.pts[i - 1] + f.pts[i + 1]) / 2;
+            const j = Math.sin((f.seed + i) * 12.9898) * 0.25;
+            ctx.lineTo((mx + j) * T, (my - j) * T);
+            ctx.lineTo(f.pts[i] * T, f.pts[i + 1] * T);
+          }
+          ctx.stroke();
+        }
+      } else if (f.kind === 'pulse' || f.kind === 'heal') {
+        ctx.globalAlpha = a * 0.7;
+        ctx.strokeStyle = f.kind === 'pulse' ? THEME.bolt : THEME.heal;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(f.x * T, f.y * T, f.r * T * (1 - a * 0.5), 0, TAU); ctx.stroke();
+      } else if (f.kind === 'flame') {
         // soft cone of fire that fades quickly
         ctx.globalAlpha = a * 0.55;
         ctx.fillStyle = THEME.fire;

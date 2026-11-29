@@ -5,6 +5,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { waveCount } from '../src/sim/waves.js';
 import { buildingAt } from '../src/sim/buildings.js';
 import { checkTowerUpgrade, nextTier } from '../src/sim/towers.js';
+import { checkDepotUpgrade } from '../src/sim/tech.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 
@@ -18,7 +19,7 @@ export function run(state, seconds) {
  * Waves start on their own when the build countdown runs out.
  * Returns the final state after `untilWave` waves are over (or the game ended).
  */
-export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds = 7200 } = {}) {
+export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds = 7200, spend = false } = {}) {
   const s = createState(seed);
   let next = 0;
   const pending = [];
@@ -48,6 +49,15 @@ export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds 
         next++;
         continue;
       }
+      if (building === 'upgradeDepot') {
+        // ['upgradeDepot', col, row]: waits for gold and research.
+        const b = buildingAt(s, col, row);
+        const check = checkDepotUpgrade(s, b);
+        if (!check.ok) break;
+        applyAction(s, { type: 'upgradeDepot', id: b.id });
+        next++;
+        continue;
+      }
       const need = CONFIG.buildings[building].tech;
       if (need && !s.tech[need]) break; // wait for the research
       if (s.gold < CONFIG.buildings[building].cost) break;
@@ -55,10 +65,33 @@ export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds 
       if (!r.ok) throw new Error(`Bot-Bau fehlgeschlagen: ${building} @${col},${row}: ${r.reason}`);
       next++;
     }
+    // spend: once the list is done, put spare gold into the cheapest possible tower upgrade
+    // (once per simulated second) – like a player who keeps improving the defence.
+    if (spend && next >= orders.length && i % Math.round(1 / DT) === 0) spendGold(s);
     step(s, DT);
     if (s.phase === 'build' && s.wave >= untilWave) break;
   }
   return s;
+}
+
+function spendGold(s) {
+  // First relieve bottlenecks: upgrade a busy depot (red in the network view).
+  for (const b of s.buildings) {
+    if (CONFIG.buildings[b.type].depot && b.load >= CONFIG.logistics.loadFull && checkDepotUpgrade(s, b).ok) {
+      applyAction(s, { type: 'upgradeDepot', id: b.id });
+      return;
+    }
+  }
+  let best = null;
+  for (const b of s.buildings) {
+    if (!CONFIG.buildings[b.type].tower) continue;
+    for (const path of [0, 1]) {
+      const n = nextTier(b, path);
+      if (!n || !checkTowerUpgrade(s, b, path).ok) continue;
+      if (!best || n.cost < best.cost) best = { id: b.id, path, cost: n.cost };
+    }
+  }
+  if (best) applyAction(s, { type: 'upgradeTower', id: best.id, path: best.path });
 }
 
 // Two crossbows covering both lanes next to the HQ, no supply chain at all.
@@ -166,6 +199,16 @@ export function solidC() {
   return [
     ...solidB(25, true),
     ['research', 'chainC'],
+    ['research', 'depot2'],
+    // more bolts: a second wood field west of the HQ
+    ['depot', 6, 8],
+    ['sawmill', 4, 7],
+    ['sawmill', 4, 8],
+    ['boltshop', 7, 7],
+    ['sawmill', 5, 7],
+    ['sawmill', 5, 8],
+    ['boltshop', 7, 8],
+    ['upgradeDepot', 8, 7],
     ['depot', 23, 14],
     ['depot', 26, 14],
     ['depot', 29, 14],
@@ -205,3 +248,43 @@ export function solidC() {
   ];
 }
 export const SOLID_C = solidC();
+
+// SOLID_C, then chain D: depots down the left side to the copper field (bottom left),
+// winders there (coal comes over the network) and Tesla coils at the lower-left bend.
+export function solidD() {
+  return [
+    ...solidC(),
+    ['research', 'chainD'],
+    ['research', 'depot3'],
+    ['upgradeDepot', 7, 11],
+    ['upgradeDepot', 13, 14],
+    ['upgradeDepot', 6, 8],
+    ['upgradeDepot', 20, 14],
+    ['colliery', 23, 15],
+    ['colliery', 23, 16],
+    ['depot', 5, 19],
+    ['depot', 3, 21],
+    ['coppermine', 1, 22],
+    ['winder', 4, 22],
+    ['tesla', 4, 18],
+    ['tesla', 5, 21],
+    ['coppermine', 2, 22],
+    ['winder', 4, 23],
+    ['tesla', 7, 21],
+    ['upgrade', 4, 18, 0],
+    ['upgrade', 5, 21, 1],
+    ['upgrade', 7, 21, 0],
+    ['tesla', 4, 19],
+    ['upgrade', 4, 18, 0],
+    ['upgrade', 5, 21, 1],
+    ['coppermine', 1, 23],
+    ['winder', 5, 23],
+    ['upgrade', 4, 19, 1],
+    ['upgrade', 7, 21, 0],
+    ['upgrade', 4, 18, 1],
+    ['upgrade', 4, 18, 0],
+    ['upgrade', 5, 21, 0],
+    ['upgrade', 4, 19, 1],
+  ];
+}
+export const SOLID_D = solidD();

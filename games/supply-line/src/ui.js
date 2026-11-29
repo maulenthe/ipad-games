@@ -288,7 +288,7 @@ export function createUI(root, handlers) {
         el('li', {}, 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen erzeugen einen Engpass.'),
         el('li', {}, 'Tippe auf ein Gebäude für Infos. Abriss gibt 70 % zurück.'),
         el('li', {}, 'Baue Türme aus. Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3.'),
-        el('li', {}, 'Baue ein Labor für Forschung. „Kette B“ bringt den Dampfmörser, „Kette C“ den Flammenwerfer.'),
+        el('li', {}, 'Baue ein Labor für Forschung. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
       ),
       el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
     );

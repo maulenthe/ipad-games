@@ -103,6 +103,7 @@ function buildNetwork(state) {
   return {
     rev: state.netRev,
     depots: live.map((n) => n.b),
+    depotById: new Map(live.map((n) => [n.b.id, n.b])),
     depotAt,
     covered: (col, row) => depotAt(col + 0.5, row + 0.5) !== null,
     homeOf,

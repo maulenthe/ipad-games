@@ -11,7 +11,7 @@ import { spawnEnemy } from '../src/sim/combat.js';
 import { getMap, TERRAIN } from '../src/sim/map.js';
 import { deserialize } from '../src/sim/save-format.js';
 import { waveGroups } from '../src/sim/waves.js';
-import { run, playBot, PASSIVE, SOLID, SOLID_C, DT } from './helpers.js';
+import { run, playBot, PASSIVE, SOLID, SOLID_D, DT } from './helpers.js';
 
 const build = (s, building, col, row) => applyAction(s, { type: 'build', building, col, row });
 
@@ -142,7 +142,7 @@ test('carriers are visible entities that deliver after travelling', () => {
   s.gold = 10000;
   s.countdown = 1e9;
   build(s, 'crossbow', 9, 5);
-  step(s, DT);
+  run(s, DT * CONFIG.logistics.dispatchEveryTicks);
   assert.ok(s.carriers.length > 0);
   assert.ok(s.carriers.every((k) => k.good === 'bolts'));
   run(s, 3);
@@ -184,10 +184,11 @@ test('simulation: unsupplied towers lose by wave 3, a supplied defence holds', (
 });
 
 test('simulation: a solid player wins all waves, too little industry does not', () => {
-  const solid = playBot(SOLID_C);
+  const solid = playBot(SOLID_D, { spend: true });
   assert.equal(solid.phase, 'won');
-  const oneChain = SOLID_C.filter((o, i) => i < 4 || !['sawmill', 'boltshop'].includes(o[0]));
-  const weak = playBot(oneChain);
+  assert.ok(solid.lives <= 12, `a close win, ${solid.lives} lives left`);
+  const oneChain = SOLID_D.filter((o, i) => i < 4 || !['sawmill', 'boltshop'].includes(o[0]));
+  const weak = playBot(oneChain, { spend: true });
   assert.equal(weak.phase, 'lost', 'same towers with one bolt chain must lose');
 });
 

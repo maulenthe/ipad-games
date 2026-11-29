@@ -50,6 +50,15 @@ const STEPS = {
     }
     return s;
   },
+  // v7 (v0.7) -> v8: chain D goods (HQ store, lab input).
+  7: (s) => {
+    for (const b of s.buildings) {
+      const d = CONFIG.buildings[b.type];
+      if (b.type === 'hq') for (const g of Object.keys(CONFIG.goods)) { b.store[g] ??= 0; b.incoming[g] ??= 0; }
+      for (const g of Object.keys(d?.inCap ?? {})) { b.input[g] ??= 0; b.incoming[g] ??= 0; b.req[g] ??= false; }
+    }
+    return s;
+  },
   // v6 (v0.6) -> v7: chain C goods (HQ store, lab input), burning puddles.
   6: (s) => {
     s.puddles ??= [];

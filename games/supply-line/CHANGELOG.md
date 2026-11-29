@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.8.0 – 2026-11-29 · Kette D: Spulen und Tesla-Spule – alle 40 Wellen
+- **Neue Forschung „Kette D“ (220 FP, nach Kette C):** Danach baust du Kupfermine (auf Kupferader links unten), Wickelei (1 Kupfer + 1 Kohle → 1 Spule) und Tesla-Spule. Achtung: Die Wickelei braucht Kohle, die Schmelze auch.
+- **Tesla-Spule (100 Gold):** Ihr Blitz springt vom Ziel auf 2 weitere Gegner. Er trifft auch Flieger und macht doppelten Schaden an Schilden. 1 Spule reicht für 6 Blitze.
+  - *Kette:* Weiter Sprung (+2 Sprünge) → Kettenreaktion (+2) → Gewitterturm (Schaden ×2, +4 Sprünge).
+  - *Überladung:* Betäubung (Gegner bleiben 0,4 s stehen) → Schildbrecher (4× an Schilden, Durchschlag 4) → Überlast-Puls (trifft alles um das Ziel).
+- **Neuer Gegner „Heiler“ ab Welle 22:** Er heilt Gegner in seiner Nähe. Schalte ihn zuerst aus.
+- **Die ganze Partie:** Sieg jetzt nach **Welle 40** (ca. 80 Minuten). Die Wellen 31–40 wachsen etwas langsamer, es kommen weniger Panzerkäfer als vorher geplant.
+- **Labor nimmt Spulen:** 1 Spule gibt 4 FP.
+- Schnellere Simulation: Der Nachschub plant seine Lieferungen jetzt effizienter. Das schont den iPad-Akku bei vollen Karten.
+- Spielstände aus v0.7 laufen weiter.
+
 ## v0.7.0 – 2026-11-29 · Kette C: Brandöl und Flammenwerfer
 - **Neue Forschung „Kette C“ (160 FP, nach Kette B):** Danach baust du Ölpumpe (auf Ölquelle am rechten Kartenrand), Raffinerie (1 Öl → 4 Brandöl) und Flammenwerfer.
 - **Flammenwerfer (75 Gold):** Er trifft alle Bodengegner im Kegel und setzt sie 2 s in Brand. Er hat eine kurze Reichweite und ist stark gegen Schwärme. 1 Brandöl reicht für 4 Stöße.

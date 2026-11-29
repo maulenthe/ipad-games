@@ -70,7 +70,7 @@ test('depot load rises with traffic and a saturated depot is flagged as bottlene
   assert.equal(depotLoadLevel(hq), 'ok');
   for (const [c, r] of [[9, 5], [8, 10], [7, 6], [10, 10], [6, 9], [10, 5]]) build(s, 'crossbow', c, r);
   hq.store.bolts = 200;
-  step(s, DT);
+  run(s, DT * CONFIG.logistics.dispatchEveryTicks);
   assert.ok(hq.blocked > 0, 'refused deliveries mark the depot');
   run(s, 3);
   assert.ok(hq.load > CONFIG.logistics.loadWarn, `load ${hq.load}`);

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.7.0',
+  version: '0.8.0',
 };
 
 export const CONFIG = {
@@ -54,8 +54,8 @@ export const CONFIG = {
     // "Call early": share of the wave's kill value + gold per remaining countdown second.
     earlyValueShare: 0.1,
     earlyPerSecond: 1,
-    // Victory for now after this wave (rises to 40 as towers and enemies are added; 30 since chain C).
-    victoryWave: 30,
+    // Victory for now after this wave (rises to 40 as towers and enemies are added; 40 since chain D).
+    victoryWave: 40,
     // 40-wave skeleton. Each wave: HP multiplier + groups [type, count, interval s, delay s].
     list: [
       { hp: 1.0, groups: [['runner', 8, 1.6, 0]] }, // 1
@@ -70,34 +70,34 @@ export const CONFIG = {
       { hp: 3.5, groups: [['runner', 36, 0.6, 0]] }, // 10
       { hp: 3.8, groups: [['swarm', 24, 0.25, 0], ['runner', 16, 0.7, 8], ['beetle', 3, 2.4, 6]] }, // 11
       { hp: 4.2, groups: [['runner', 30, 0.55, 0], ['swarm', 12, 0.3, 18], ['beetle', 4, 2.4, 6]] }, // 12
-      { hp: 4.6, groups: [['runner', 20, 0.5, 0], ['swarm', 20, 0.25, 12], ['runner', 10, 0.5, 24], ['beetle', 5, 2.4, 6]] }, // 13
-      { hp: 5.1, groups: [['runner', 40, 0.5, 0], ['beetle', 6, 2.4, 6], ['flyer', 6, 0.9, 4]] }, // 14
-      { hp: 5.6, groups: [['swarm', 30, 0.22, 0], ['runner', 24, 0.5, 10], ['beetle', 7, 2.4, 6]] }, // 15
-      { hp: 6.05, groups: [['runner', 31, 0.5, 0], ['swarm', 17, 0.25, 14], ['beetle', 8, 2.4, 6]] }, // 16
-      { hp: 6.52, groups: [['swarm', 26, 0.22, 0], ['runner', 22, 0.45, 8], ['swarm', 14, 0.22, 22], ['beetle', 8, 2.4, 6], ['flyer', 8, 0.9, 4], ['shield', 5, 1.4, 10]] }, // 17
-      { hp: 7.01, groups: [['runner', 42, 0.45, 0], ['beetle', 9, 2.4, 6], ['shield', 6, 1.4, 10]] }, // 18
-      { hp: 7.52, groups: [['runner', 34, 0.5, 0], ['swarm', 20, 0.25, 14], ['beetle', 10, 2.4, 6]] }, // 19
-      { hp: 8.05, groups: [['swarm', 29, 0.22, 0], ['runner', 25, 0.45, 8], ['swarm', 17, 0.22, 22], ['beetle', 11, 2.4, 6], ['flyer', 11, 0.9, 4], ['shield', 7, 1.4, 10]] }, // 20
-      { hp: 8.6, groups: [['runner', 48, 0.45, 0], ['beetle', 12, 2.4, 6], ['shield', 7, 1.4, 10]] }, // 21
-      { hp: 9.17, groups: [['runner', 37, 0.5, 0], ['swarm', 23, 0.25, 14], ['beetle', 13, 2.4, 6]] }, // 22
-      { hp: 9.76, groups: [['swarm', 32, 0.22, 0], ['runner', 28, 0.45, 8], ['swarm', 20, 0.22, 22], ['beetle', 14, 2.4, 6], ['flyer', 13, 0.9, 4], ['shield', 9, 1.4, 10]] }, // 23
-      { hp: 10.37, groups: [['runner', 54, 0.45, 0], ['beetle', 15, 2.4, 6], ['shield', 9, 1.4, 10]] }, // 24
-      { hp: 11.0, groups: [['runner', 40, 0.5, 0], ['swarm', 26, 0.25, 14], ['beetle', 16, 2.4, 6]] }, // 25
-      { hp: 11.65, groups: [['swarm', 35, 0.22, 0], ['runner', 31, 0.45, 8], ['swarm', 23, 0.22, 22], ['beetle', 16, 2.4, 6], ['flyer', 16, 0.9, 4], ['shield', 10, 1.4, 10]] }, // 26
-      { hp: 12.32, groups: [['runner', 60, 0.45, 0], ['beetle', 17, 2.4, 6], ['shield', 11, 1.4, 10]] }, // 27
-      { hp: 13.01, groups: [['runner', 43, 0.5, 0], ['swarm', 29, 0.25, 14], ['beetle', 18, 2.4, 6]] }, // 28
-      { hp: 13.72, groups: [['swarm', 38, 0.22, 0], ['runner', 34, 0.45, 8], ['swarm', 26, 0.22, 22], ['beetle', 19, 2.4, 6], ['flyer', 18, 0.9, 4], ['shield', 12, 1.4, 10]] }, // 29
-      { hp: 14.45, groups: [['runner', 66, 0.45, 0], ['beetle', 20, 2.4, 6], ['shield', 13, 1.4, 10]] }, // 30
-      { hp: 15.2, groups: [['runner', 46, 0.5, 0], ['swarm', 32, 0.25, 14], ['beetle', 21, 2.4, 6]] }, // 31
-      { hp: 15.97, groups: [['swarm', 41, 0.22, 0], ['runner', 37, 0.45, 8], ['swarm', 29, 0.22, 22], ['beetle', 22, 2.4, 6], ['flyer', 20, 0.9, 4], ['shield', 14, 1.4, 10]] }, // 32
-      { hp: 16.76, groups: [['runner', 72, 0.45, 0], ['beetle', 23, 2.4, 6], ['shield', 15, 1.4, 10]] }, // 33
-      { hp: 17.57, groups: [['runner', 49, 0.5, 0], ['swarm', 35, 0.25, 14], ['beetle', 24, 2.4, 6]] }, // 34
-      { hp: 18.4, groups: [['swarm', 44, 0.22, 0], ['runner', 40, 0.45, 8], ['swarm', 32, 0.22, 22], ['beetle', 25, 2.4, 6], ['flyer', 23, 0.9, 4], ['shield', 16, 1.4, 10]] }, // 35
-      { hp: 19.25, groups: [['runner', 78, 0.45, 0], ['beetle', 26, 2.4, 6], ['shield', 16, 1.4, 10]] }, // 36
-      { hp: 20.12, groups: [['runner', 52, 0.5, 0], ['swarm', 38, 0.25, 14], ['beetle', 26, 2.4, 6]] }, // 37
-      { hp: 21.01, groups: [['swarm', 47, 0.22, 0], ['runner', 43, 0.45, 8], ['swarm', 35, 0.22, 22], ['beetle', 27, 2.4, 6], ['flyer', 25, 0.9, 4], ['shield', 18, 1.4, 10]] }, // 38
-      { hp: 21.92, groups: [['runner', 84, 0.45, 0], ['beetle', 28, 2.4, 6], ['shield', 18, 1.4, 10]] }, // 39
-      { hp: 22.85, groups: [['runner', 55, 0.5, 0], ['swarm', 41, 0.25, 14], ['beetle', 29, 2.4, 6]] }, // 40
+      { hp: 4.6, groups: [['runner', 20, 0.5, 0], ['swarm', 20, 0.25, 12], ['runner', 10, 0.5, 24], ['beetle', 4, 2.4, 6]] }, // 13
+      { hp: 5.1, groups: [['runner', 40, 0.5, 0], ['beetle', 5, 2.4, 6], ['flyer', 6, 0.9, 4]] }, // 14
+      { hp: 5.6, groups: [['swarm', 30, 0.22, 0], ['runner', 24, 0.5, 10], ['beetle', 5, 2.4, 6]] }, // 15
+      { hp: 6.05, groups: [['runner', 31, 0.5, 0], ['swarm', 17, 0.25, 14], ['beetle', 6, 2.4, 6]] }, // 16
+      { hp: 6.52, groups: [['swarm', 26, 0.22, 0], ['runner', 22, 0.45, 8], ['swarm', 14, 0.22, 22], ['beetle', 6, 2.4, 6], ['flyer', 8, 0.9, 4], ['shield', 5, 1.4, 10]] }, // 17
+      { hp: 7.01, groups: [['runner', 42, 0.45, 0], ['beetle', 7, 2.4, 6], ['shield', 6, 1.4, 10]] }, // 18
+      { hp: 7.52, groups: [['runner', 34, 0.5, 0], ['swarm', 20, 0.25, 14], ['beetle', 7, 2.4, 6]] }, // 19
+      { hp: 8.05, groups: [['swarm', 29, 0.22, 0], ['runner', 25, 0.45, 8], ['swarm', 17, 0.22, 22], ['beetle', 8, 2.4, 6], ['flyer', 11, 0.9, 4], ['shield', 7, 1.4, 10]] }, // 20
+      { hp: 8.6, groups: [['runner', 48, 0.45, 0], ['beetle', 8, 2.4, 6], ['shield', 7, 1.4, 10]] }, // 21
+      { hp: 9.17, groups: [['runner', 37, 0.5, 0], ['swarm', 23, 0.25, 14], ['beetle', 9, 2.4, 6], ['healer', 3, 2.2, 8]] }, // 22
+      { hp: 9.76, groups: [['swarm', 32, 0.22, 0], ['runner', 28, 0.45, 8], ['swarm', 20, 0.22, 22], ['beetle', 10, 2.4, 6], ['flyer', 13, 0.9, 4], ['shield', 9, 1.4, 10]] }, // 23
+      { hp: 10.37, groups: [['runner', 54, 0.45, 0], ['beetle', 10, 2.4, 6], ['shield', 9, 1.4, 10], ['healer', 4, 2.2, 8]] }, // 24
+      { hp: 11.0, groups: [['runner', 40, 0.5, 0], ['swarm', 26, 0.25, 14], ['beetle', 11, 2.4, 6]] }, // 25
+      { hp: 11.65, groups: [['swarm', 35, 0.22, 0], ['runner', 31, 0.45, 8], ['swarm', 23, 0.22, 22], ['beetle', 11, 2.4, 6], ['flyer', 16, 0.9, 4], ['shield', 10, 1.4, 10], ['healer', 5, 2.2, 8]] }, // 26
+      { hp: 12.32, groups: [['runner', 60, 0.45, 0], ['beetle', 12, 2.4, 6], ['shield', 11, 1.4, 10]] }, // 27
+      { hp: 13.01, groups: [['runner', 43, 0.5, 0], ['swarm', 29, 0.25, 14], ['beetle', 12, 2.4, 6], ['healer', 5, 2.2, 8]] }, // 28
+      { hp: 13.72, groups: [['swarm', 38, 0.22, 0], ['runner', 34, 0.45, 8], ['swarm', 26, 0.22, 22], ['beetle', 13, 2.4, 6], ['flyer', 18, 0.9, 4], ['shield', 12, 1.4, 10]] }, // 29
+      { hp: 14.45, groups: [['runner', 66, 0.45, 0], ['beetle', 13, 2.4, 6], ['shield', 13, 1.4, 10], ['healer', 6, 2.2, 8]] }, // 30
+      { hp: 14.8, groups: [['runner', 46, 0.5, 0], ['swarm', 32, 0.25, 14], ['beetle', 14, 2.4, 6]] }, // 31
+      { hp: 15.25, groups: [['swarm', 41, 0.22, 0], ['runner', 37, 0.45, 8], ['swarm', 29, 0.22, 22], ['beetle', 15, 2.4, 6], ['flyer', 20, 0.9, 4], ['shield', 14, 1.4, 10], ['healer', 7, 2.2, 8]] }, // 32
+      { hp: 15.7, groups: [['runner', 72, 0.45, 0], ['beetle', 15, 2.4, 6], ['shield', 15, 1.4, 10]] }, // 33
+      { hp: 16.15, groups: [['runner', 49, 0.5, 0], ['swarm', 35, 0.25, 14], ['beetle', 16, 2.4, 6], ['healer', 8, 2.2, 8]] }, // 34
+      { hp: 16.6, groups: [['swarm', 44, 0.22, 0], ['runner', 40, 0.45, 8], ['swarm', 32, 0.22, 22], ['beetle', 16, 2.4, 6], ['flyer', 23, 0.9, 4], ['shield', 16, 1.4, 10]] }, // 35
+      { hp: 17.05, groups: [['runner', 78, 0.45, 0], ['beetle', 17, 2.4, 6], ['shield', 16, 1.4, 10], ['healer', 9, 2.2, 8]] }, // 36
+      { hp: 17.5, groups: [['runner', 52, 0.5, 0], ['swarm', 38, 0.25, 14], ['beetle', 17, 2.4, 6]] }, // 37
+      { hp: 17.95, groups: [['swarm', 47, 0.22, 0], ['runner', 43, 0.45, 8], ['swarm', 35, 0.22, 22], ['beetle', 18, 2.4, 6], ['flyer', 25, 0.9, 4], ['shield', 18, 1.4, 10], ['healer', 9, 2.2, 8]] }, // 38
+      { hp: 18.4, groups: [['runner', 84, 0.45, 0], ['beetle', 18, 2.4, 6], ['shield', 18, 1.4, 10]] }, // 39
+      { hp: 18.85, groups: [['runner', 55, 0.5, 0], ['swarm', 41, 0.25, 14], ['beetle', 19, 2.4, 6], ['healer', 10, 2.2, 8]] }, // 40
     ],
   },
 
@@ -108,6 +108,8 @@ export const CONFIG = {
     // armor: subtracted from every hit (VISION §7), at least combat.minDamage gets through.
     flyer: { name: 'Flieger', hp: 16, speed: 1.6, gold: 4, leak: 1, radius: 0.27, air: true, hint: 'Fliegt. Dampfmörser und Flammenwerfer treffen ihn nicht. Baue Armbrüste.' },
     shield: { name: 'Schildträger', hp: 24, speed: 1.1, gold: 6, leak: 1, radius: 0.3, shield: 30, hint: 'Sein Schild schluckt die ersten 30 Schaden (wächst mit der Welle).' },
+    // heal: share of max HP per second for every other enemy within healRange (not itself).
+    healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, hint: 'Heilt Gegner in seiner Nähe. Schalte ihn zuerst aus (Zielmodus „Stärkster“ oder Scharfschütze).' },
     beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben. Baue Dampfmörser.' },
   },
   combat: {
@@ -126,6 +128,11 @@ export const CONFIG = {
     puddleRadius: 0.7, // tiles
     puddleEvery: 1.5, // s – a flamer drops at most one puddle this often
     shieldScale: 0.5, // shields grow with the wave: shield × (1 + (hpMul − 1) × shieldScale)
+    jumpRange: 1.8, // tiles – a chain lightning jumps this far to the next enemy
+    jumpFalloff: 0.85, // damage factor per jump
+    pulseRadius: 1.5, // tiles – "Überlast-Puls" around the primary target
+    pulseShare: 0.5, // share of the bolt damage the pulse deals
+    healTick: 1, // s – healers heal in pulses
   },
   // Upgrade paths (VISION §6, Bloons rule): one path up to tier 3, the other at most tier 2.
   upgrades: {
@@ -144,6 +151,8 @@ export const CONFIG = {
     grenades: { name: 'Granaten', one: 'Granate' },
     oil: { name: 'Öl' },
     fireoil: { name: 'Brandöl', one: 'Brandöl' },
+    copper: { name: 'Kupfer' },
+    coils: { name: 'Spulen', one: 'Spule' },
   },
 
   // --- Logistics (VISION §4) -----------------------------------------------
@@ -152,6 +161,7 @@ export const CONFIG = {
     requestBelow: 0.5, // consumers start requesting when stock+incoming < 50 % of capacity
     pushToHqAt: 0.75, // producers send surplus to the HQ when their output is this full
     maxCarriers: 400, // safety cap
+    dispatchEveryTicks: 2, // delivery requests are handled every 2nd simulation tick
     lowAmmoAt: 0.2, // towers below 20 % ammo show a warning
     loadSmoothing: 3, // s – depot load is a moving average over roughly this time
     blockedHold: 2, // s – a depot stays marked as bottleneck this long after a refused delivery
@@ -306,20 +316,57 @@ export const CONFIG = {
         ] },
       ],
     },
+    // --- Chain D (VISION §5), unlocked by research "chainD" ---
+    coppermine: {
+      name: 'Kupfermine', short: 'Kupfermine', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainD',
+      terrain: 'copper',
+      recipe: { in: {}, out: { copper: 1 }, time: 3 },
+      outCap: 6,
+      hint: 'Nur auf Kupferader. 1 Kupfer pro 3 s',
+    },
+    winder: {
+      name: 'Wickelei', short: 'Wickelei', size: 1, cost: 60, category: 'verarbeitung', tech: 'chainD',
+      recipe: { in: { copper: 1, coal: 1 }, out: { coils: 1 }, time: 3 },
+      inCap: { copper: 4, coal: 4 },
+      outCap: 6,
+      hint: '1 Kupfer + 1 Kohle → 1 Spule',
+    },
+    tesla: {
+      name: 'Tesla-Spule', short: 'Tesla', size: 1, cost: 100, category: 'tuerme', tech: 'chainD',
+      // Chain lightning: hits the target, then jumps to `chain` more enemies (air too).
+      tower: {
+        range: 3.2, interval: 1, damage: 14, chain: 2, shieldMul: 2,
+        ammo: 'coils', ammoPerShot: 1 / 6,
+      },
+      inCap: { coils: 6 },
+      hint: '1 Spule pro 6 Entladungen. Kettenblitz, doppelter Schaden an Schilden',
+      paths: [
+        { name: 'Kette', tiers: [
+          { name: 'Weiter Sprung', cost: 60, desc: 'Der Blitz springt 2 Gegner weiter.', add: { chain: 2 } },
+          { name: 'Kettenreaktion', cost: 130, desc: 'Der Blitz springt noch 2 Gegner weiter.', add: { chain: 2 } },
+          { name: 'Gewitterturm', cost: 300, desc: 'Schaden ×2, Reichweite +1, noch 4 Sprünge mehr.', mul: { damage: 2 }, add: { range: 1, chain: 4 } },
+        ] },
+        { name: 'Überladung', tiers: [
+          { name: 'Betäubung', cost: 70, desc: 'Getroffene Gegner bleiben 0,4 s stehen.', set: { stun: 0.4 } },
+          { name: 'Schildbrecher', cost: 120, desc: 'Vierfacher Schaden an Schilden. Ignoriert 4 Panzerung.', set: { shieldMul: 4 }, add: { pierce: 4 } },
+          { name: 'Überlast-Puls', cost: 300, desc: 'Jede Entladung trifft auch alle Gegner um das Ziel (1,5 Felder).', set: { pulse: 1 } },
+        ] },
+      ],
+    },
     lab: {
       name: 'Labor', short: 'Labor', size: 1, cost: 60, category: 'logistik',
       // Consumes one unit per cycle; better goods give more research points (VISION §8).
       // Order = preference: the lab uses the best good it has in stock.
-      lab: { time: 3, fp: { iron: 3, fireoil: 2, bolts: 1 } },
-      inCap: { bolts: 10, iron: 4, fireoil: 6 },
-      hint: '1 Bolzen → 1 FP, 1 Brandöl → 2 FP, 1 Eisen → 3 FP, je 3 s',
+      lab: { time: 3, fp: { coils: 4, iron: 3, fireoil: 2, bolts: 1 } },
+      inCap: { bolts: 10, iron: 4, fireoil: 6, coils: 3 },
+      hint: '1 Bolzen → 1 FP, Brandöl → 2, Eisen → 3, Spule → 4, je 3 s',
     },
   },
   // Build bar: tabs (VISION §11) and their buildings in order.
   buildTabs: [
-    { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump'] },
-    { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery'] },
-    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer'] },
+    { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine'] },
+    { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder'] },
+    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla'] },
     { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
   ],
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
@@ -340,6 +387,7 @@ export const CONFIG = {
       doubleShift: { branch: 'industrie', name: 'Doppelschicht', cost: 120, requires: [], desc: 'Alle Fabriken arbeiten 25 % schneller.' },
       chainB: { branch: 'industrie', name: 'Kette B: Eisen & Granaten', cost: 100, requires: [], desc: 'Schaltet Erzmine, Zeche, Schmelze, Gießerei und Dampfmörser frei.' },
       chainC: { branch: 'industrie', name: 'Kette C: Brandöl', cost: 160, requires: ['chainB'], desc: 'Schaltet Ölpumpe, Raffinerie und Flammenwerfer frei.' },
+      chainD: { branch: 'industrie', name: 'Kette D: Spulen', cost: 220, requires: ['chainC'], desc: 'Schaltet Kupfermine, Wickelei und Tesla-Spule frei.' },
       depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Baue Depots und HQ auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.' },
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },
       depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Baue Depots und HQ auf Stufe III aus: noch mehr Netzradius und Durchsatz.' },

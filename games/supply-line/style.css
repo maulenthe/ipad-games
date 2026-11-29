@@ -254,8 +254,8 @@ textarea {
 .path { padding: 8px; border-radius: 12px; background: var(--subtle); }
 .path .btn.wide { margin-top: 6px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; font-size: 15px; line-height: 1.2; }
 .path .btn.wide .cost { font-size: 13px; font-weight: 600; }
-.path-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
-.pips { display: inline-flex; gap: 4px; }
+.path-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; }
+.pips { display: inline-flex; gap: 4px; flex-shrink: 0; }
 .pips i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--muted); }
 .pips.p0 i.on { background: var(--brass); border-color: var(--brass); }
 .pips.p1 i.on { background: var(--copper); border-color: var(--copper); }

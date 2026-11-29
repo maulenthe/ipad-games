@@ -66,6 +66,7 @@ export const THEME = {
     cast: '#3e434b', // foundry
     pump: '#2b2a2e',
     tank: '#8a4a2a', // refinery / flamer fuel tank
+    coil: '#e0a06a', // tesla winding
   },
   enemies: {
     runner: { body: '#d9604c', core: '#f2a08f' },
@@ -73,7 +74,11 @@ export const THEME = {
     beetle: { body: '#a8604f', core: '#5f3229', plate: '#d9a08f' },
     flyer: { body: '#c9a35a', core: '#6b5428', wing: 'rgba(241,237,228,0.55)' },
     shield: { body: '#b45f6e', core: '#f2b8c0' },
+    healer: { body: '#d8d2c4', core: '#7fbf9a' },
   },
+  bolt: '#bfe6ff',
+  boltCore: '#ffffff',
+  heal: 'rgba(127,191,154,0.5)',
   shieldRing: '#7fc4e8',
   shieldFill: 'rgba(127,196,232,0.18)',
   fire: '#f08a3c',

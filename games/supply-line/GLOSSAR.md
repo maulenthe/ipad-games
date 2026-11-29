@@ -32,19 +32,23 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 
 | Begriff | Bedeutung | Nicht verwenden |
 |---|---|---|
-| **Gut / Güter** | Holz, Bolzen, Erz, Kohle, Eisen, Granaten, Öl, Brandöl (später Kupfer, Spulen). | Ware, Ressource |
+| **Gut / Güter** | Holz, Bolzen, Erz, Kohle, Eisen, Granaten, Öl, Brandöl, Kupfer, Spulen. | Ware, Ressource |
 | **Fabrik** | Gebäude, das Güter herstellt: Sägewerk, Bolzenwerkstatt, Erzmine, Zeche, Schmelze, Gießerei. | Produktionsgebäude |
-| **Kette** | Fabriken, die nacheinander eine Munition herstellen. Kette A: Bolzen. Kette B: Granaten. Kette C: Brandöl. | Produktionskette (im Spieltext) |
+| **Kette** | Fabriken, die nacheinander eine Munition herstellen. Kette A: Bolzen. Kette B: Granaten. Kette C: Brandöl. Kette D: Spulen. | Produktionskette (im Spieltext) |
 | **Erzmine** | Fabrik auf Erzader. Macht Erz. Kurzname: **Mine**. | Bergwerk |
 | **Zeche** | Fabrik auf Kohleflöz. Macht Kohle. | Kohlemine |
 | **Schmelze** | Fabrik. Macht aus 1 Erz + 1 Kohle 1 Eisen. | Hochofen, Hütte |
 | **Gießerei** | Fabrik. Macht aus 1 Eisen 2 Granaten. | Granatenfabrik |
 | **Ölpumpe** | Fabrik auf Ölquelle. Macht Öl. Kurzname: **Pumpe**. | Bohrturm |
 | **Raffinerie** | Fabrik. Macht aus 1 Öl 4 Brandöl. | Destille |
+| **Kupfermine** | Fabrik auf Kupferader. Macht Kupfer. | Kupferbergwerk |
+| **Wickelei** | Fabrik. Macht aus 1 Kupfer + 1 Kohle 1 Spule. | Spulenfabrik |
 | **Sägewerk** | Fabrik auf Wald. Macht Holz. | |
 | **Bolzenwerkstatt** | Fabrik. Macht aus 1 Holz 3 Bolzen. Kurzname in der Bauleiste: **Werkstatt**. | Bolzenfabrik |
 | **Labor** | Macht aus Bolzen Forschungspunkte. Bekommt Nachschub nach Türmen und Fabriken. | Forschungszentrum |
-| **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**). | Geschütz |
+| **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**), Tesla-Spule (kurz **Tesla**). | Geschütz |
+| **Blitz** | Eine Entladung der Tesla-Spule. Springt vom Ziel zu weiteren Gegnern (**Sprünge**). | Strahl, Schuss (bei Tesla) |
+| **Betäubung** | Ein Gegner bleibt kurz stehen. | Stun |
 | **Stoß** | Ein Schuss des Flammenwerfers. Trifft alle Bodengegner im Kegel. | Strahl |
 | **Brand** | Schaden über Zeit nach einem Stoß. Panzerung zieht von jedem Brandschaden ab. | Feuer-DoT, Verbrennung |
 | **Brandpfütze** | Brennende Fläche auf dem Pfad (Flammenwerfer, Glut II). | Feuerfeld |
@@ -69,7 +73,8 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Welle rufen** | Die nächste Welle vor Ablauf des Countdowns starten. | Welle starten (im Spieltext) |
 | **Rufbonus** | Gold für das Rufen einer Welle: 10 % des Wellenwerts + 1 Gold je gesparte Sekunde. | Frühstartbonus |
 | **Wellenbonus** | Gold am Ende jeder Welle. | Rundenbonus |
-| **Gegner** | Alles, was den Pfad entlangläuft oder -fliegt: Läufer, Schwarm, Panzerkäfer, Flieger, Schildträger. | Feind, Monster |
+| **Gegner** | Alles, was den Pfad entlangläuft oder -fliegt: Läufer, Schwarm, Panzerkäfer, Flieger, Schildträger, Heiler. | Feind, Monster |
+| **Heiler** | Gegner, der andere Gegner in seiner Nähe heilt (nicht sich selbst). | Sanitäter |
 | **Flieger** | Gegner in der Luft. Mörser, Minen, Flammen und Brandpfützen treffen ihn nicht. | Flugzeug, Luftgegner |
 | **Schild** | Schluckt Schaden, bevor ein Schildträger Leben verliert. Panzerung gilt nicht für den Schild. | Barriere |
 | **Panzerung** | Wird von jedem Treffer abgezogen (Panzerkäfer: 4). Mindestens 1 Schaden kommt immer durch. | Rüstung |

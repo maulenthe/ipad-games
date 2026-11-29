@@ -126,7 +126,7 @@ export function send(state, src, dst, g) {
   if (a === undefined || z === undefined) return false;
   const route = net.route(a, z);
   if (!route) return false;
-  const depots = route.map((id) => byId(state, id));
+  const depots = route.map((id) => net.depotById.get(id));
   let ok = true;
   for (const d of depots) if (d.tokens < 1) { d.blocked = 1; ok = false; }
   if (!ok) return false;
@@ -150,13 +150,15 @@ export function send(state, src, dst, g) {
   return true;
 }
 
-function findSource(state, net, dst, g) {
+/** Cheapest source of good g for dst among `list` (online buildings that had g at dispatch start). */
+function findSource(net, dst, g, list) {
+  if (!list) return null;
   const home = net.homeOf.get(dst.id);
   const dc = centerOf(dst);
   let best = null;
   let bestCost = Infinity;
-  for (const b of state.buildings) {
-    if (b === dst || available(b, g) < 1 || !net.online(b)) continue;
+  for (const b of list) {
+    if (b === dst || available(b, g) < 1) continue;
     const route = net.route(net.homeOf.get(b.id), home);
     if (!route) continue;
     const c = centerOf(b);
@@ -172,7 +174,15 @@ function rank(b) {
   return CONFIG.priority[kind] ?? 9;
 }
 
+const orderCache = new WeakMap(); // state -> { key, list }
+
+/** Consumers sorted by delivery priority; cached until buildings or priorities change. */
 function consumerOrder(state) {
+  let prioKey = '';
+  for (const b of state.buildings) if (b.prio) prioKey += `${b.id},`;
+  const key = `${state.netRev}|${state.buildings.length}|${prioKey}`;
+  const cached = orderCache.get(state);
+  if (cached && cached.key === key) return cached.list;
   const list = [];
   for (const b of state.buildings) if (def(b.type).inCap) list.push(b);
   list.sort((p, q) => {
@@ -180,11 +190,31 @@ function consumerOrder(state) {
     const qp = rank(q);
     return pp - qp || p.id - q.id;
   });
+  orderCache.set(state, { key, list });
   return list;
 }
 
+/** Online buildings that can hand out each good right now: Map good -> [building]. */
+function sourcesByGood(state, net) {
+  const map = new Map();
+  for (const b of state.buildings) {
+    if (!net.online(b)) continue;
+    const bag = b.type === 'hq' ? b.store : b.output;
+    for (const g in bag) {
+      if (bag[g] < 1) continue;
+      let list = map.get(g);
+      if (!list) { list = []; map.set(g, list); }
+      list.push(b);
+    }
+  }
+  return map;
+}
+
 export function dispatch(state) {
+  // Requests are handled every few ticks – enough for the eye, much cheaper (STANDARDS §3).
+  if (state.tick % L.dispatchEveryTicks !== 0) return;
   const net = getNetwork(state);
+  const sources = sourcesByGood(state, net);
   for (const c of consumerOrder(state)) {
     if (!net.online(c)) continue;
     const caps = def(c.type).inCap;
@@ -193,7 +223,7 @@ export function dispatch(state) {
       let have = (c.input[g] ?? 0) + (c.incoming[g] ?? 0);
       if (have < cap * L.requestBelow) c.req[g] = true;
       while (c.req[g] && have < cap) {
-        const src = findSource(state, net, c, g);
+        const src = findSource(net, c, g, sources.get(g));
         if (!src || !send(state, src, c, g)) break;
         have += 1;
       }
