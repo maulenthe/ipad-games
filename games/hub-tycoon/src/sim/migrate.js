@@ -9,6 +9,17 @@ import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  12: (s) => {
+    s.profile = 'classic';
+    s.loanBalance = 0;
+    for (const report of [s.week, s.month, s.lastWeek, s.lastMonth?.totals]) {
+      if (report) {
+        report.loanInterest = 0;
+        report.loanPrincipal = 0;
+      }
+    }
+    return s;
+  },
   // Older monthly reports retained the combined route cost only.
   11: (s) => {
     for (const route of s.lastMonth?.routes ?? []) {

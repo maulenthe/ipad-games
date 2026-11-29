@@ -26,7 +26,7 @@ export function weeklyDemand(state, a, b, tier = 'normal') {
   const nodes = CONFIG.development.nodes;
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
   const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
-  const price = CONFIG.pricing[tier].demand * marketing * premium;
+  const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
   return D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep * price * demandFactor(state);
 }
 

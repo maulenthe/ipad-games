@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.15.0 – 2026-11-29 · Gib deiner Airline ein Profil
+
+- Wähle Billig oder Premium. Vergleiche beim Start Preis, Nachfrage und Reputation.
+- In den Finanzen siehst du, wie lange die Kasse bei gleichbleibendem Verlust reicht. Ein Kredit verschafft dir Zeit. Prüfe die Zinsen vor der Aufnahme.
+- Die Verwaltung wächst bei neuen Airlines mit der Flotte. In der Monatsbilanz siehst du Verwaltung, Kreditzinsen und Tilgung getrennt.
+
 ## v0.14.0 – 2026-11-29 · Ziele und Bilanzen auf einen Blick
 
 - Spiele Berlin–Paris, Europanetz und Alpenkreuz nacheinander frei. Ein Stern öffnet das nächste Szenario.

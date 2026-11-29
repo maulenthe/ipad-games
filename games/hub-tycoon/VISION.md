@@ -10,8 +10,8 @@ Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026
 - [x] **Langsamer Early Game:** Klein starten (2–3 Städte, 1 Flugzeug, wenige Passagiere). Die Karte öffnet sich langsam. Tempo im Start deutlich ruhiger.
 - [x] **Ziele als Wegweiser:** Kleine Aufträge führen durch den Start (z. B. „Verbinde Berlin–Paris“, „Kaufe das 2. Flugzeug“).
 - [x] **Klare Gewinnanzeige:** Im Routenpanel stehen Gewinn oder Verlust, Umsatz und Kosten des letzten Monats. → HT-015.
-- [ ] **Weichen für das Late Game im Early Game:** Hub-Wahl, Airline-Profil (z. B. Billig/Premium), Flotten-Strategie (klein vs. groß, Kauf vs. Leasing), Expansion vs. Dichte. Jede Wahl braucht einen echten Trade-off.
-- [ ] **Druck:** Überfüllte Terminals (wie Mini Metro) und Finanzen (Kredite, Fixkosten, Pleite-Gefahr). Keine weiteren Druckquellen für v1.0.
+- [ ] **Weichen für das Late Game im Early Game:** Hub-Wahl, Airline-Profil (z. B. Billig/Premium), Flotten-Strategie (klein vs. groß, Kauf vs. Leasing), Expansion vs. Dichte. Jede Wahl braucht einen echten Trade-off. → HT-016 ergänzt Billig- und Premium-Profile mit Auswirkungen auf Preis, Nachfrage und Reputation.
+- [x] **Druck:** Überfüllte Terminals (wie Mini Metro) und Finanzen (Kredite, Fixkosten, Pleite-Gefahr). Keine weiteren Druckquellen für v1.0. → HT-016 ergänzt Kredit, Flottenkosten und Pleite-Prognose.
 - [ ] **Struktur: Szenarien + Freies Spiel.** Kurze Szenarien mit Zielen und 1–3 Sternen. Dazu Highscore (Unternehmenswert), Jahresbilanz und Meilensteine. → HT-019 ergänzt Europanetz und den Bot-Referenzlauf. HT-020 ergänzt Alpenkreuz, schaltet drei Szenarien nacheinander frei und zeigt Sternziele, Restzeit und Ergebnis.
 - [x] **Grafik:** Gelände, Meer und Küsten sind neu gestaltet. Terminal, Gates, Startbahn und Lounge sind auf der Karte sichtbar. → HT-018.
 - [ ] **Priorität:** Erst Early Game, Tempo und Balance. Danach Grafik.

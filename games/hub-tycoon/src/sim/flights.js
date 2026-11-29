@@ -8,8 +8,9 @@ import { addWaiting } from './demand.js';
 import { placePlane } from './fleet.js';
 
 /** Ticket price for one passenger over distKm at a price tier. */
-export function fare(distKm, tier = 'normal') {
-  return Math.round((CONFIG.economy.fareBase + CONFIG.economy.farePerKm * distKm) * CONFIG.pricing[tier].fare);
+export function fare(distKm, tier = 'normal', profile = 'classic') {
+  const base = CONFIG.economy.fareBase + CONFIG.economy.farePerKm * distKm;
+  return Math.round(base * CONFIG.pricing[tier].fare * CONFIG.profiles[profile].fare);
 }
 
 export function onboard(plane) {
@@ -73,12 +74,12 @@ function arrive(state, plane) {
   let rep = 0;
   for (const l of plane.load) {
     const tier = l.tier ?? 'normal';
-    const legFare = fare(legKm, tier);
+    const legFare = fare(legKm, tier, state.profile);
     deplaned += l.n;
     revenue += l.n * legFare;
     if (l.dest === at) {
       delivered += l.n;
-      rep += l.n * CONFIG.pricing[tier].rep;
+      rep += l.n * CONFIG.pricing[tier].rep * CONFIG.profiles[state.profile].reputation;
       continue;
     }
     // Change planes here.
