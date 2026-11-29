@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.6.0',
+  version: '0.7.0',
 };
 
 export const CONFIG = {
@@ -288,19 +288,41 @@ export const CONFIG = {
   // --- Enemies ------------------------------------------------------------
   enemies: {
     raider: {
-      name: 'Plünderer', hp: 32, speed: 42, damage: 6, interval: 1.0,
+      name: 'Plünderer', desc: 'Greift Gebäude und die Burg an.', hp: 32, speed: 42, damage: 6, interval: 1.0,
       reach: 30, // attack distance to walls/castle edge
       aggroRadius: 42, // attacks buildings this close to the road
       laneSpread: 14, // random sideways offset on the road (looks like a crowd)
     },
+    wolf: { name: 'Wolf', desc: 'Läuft schnell und greift im Rudel an.', hp: 19, speed: 73,
+      damage: 4, interval: 0.75, reach: 22, aggroRadius: 28, laneSpread: 18 },
+    ram: { name: 'Rammbock', desc: 'Verursacht dreifachen Schaden an Mauern.', hp: 100, speed: 30,
+      damage: 8, wallDamage: 3, interval: 1.25, reach: 30, aggroRadius: 0, laneSpread: 8 },
+    bat: { name: 'Fledermausschwarm', desc: 'Fliegt über Mauern und Truppen.', hp: 23, speed: 65,
+      damage: 4, interval: 0.85, reach: 27, aggroRadius: 0, laneSpread: 21, flying: true },
+    shaman: { name: 'Schamane', desc: 'Heilt verwundete Gegner in seiner Nähe.', hp: 52, speed: 40,
+      damage: 5, interval: 1.1, reach: 28, aggroRadius: 20, laneSpread: 14,
+      support: { radius: 105, amount: 10, interval: 2 } },
+    ogre: { name: 'Oger', desc: 'Hält viel aus und trifft schwer.', hp: 155, speed: 35,
+      damage: 14, interval: 1.2, reach: 32, aggroRadius: 31, laneSpread: 10, mounted: true },
+    king: { name: 'Nachtkönig', desc: 'Greift in Nacht 10 an. Er schlägt Mauern schnell ein.', boss: true,
+      hp: 295, speed: 30, damage: 15, wallDamage: 2, interval: 1.2, reach: 35, aggroRadius: 35, laneSpread: 0 },
+    hydra: { name: 'Schattenhydra', desc: 'Greift in Nacht 20 an. Sie heilt Gegner in ihrer Nähe.', boss: true,
+      hp: 415, speed: 33, damage: 20, interval: 1.15, reach: 34, aggroRadius: 33, laneSpread: 0,
+      support: { radius: 125, amount: 18, interval: 2 } },
+    darkness: { name: 'Die Finsternis', desc: 'Greift in Nacht 30 an. Sie fliegt über Mauern und Truppen.', boss: true,
+      hp: 540, speed: 41, damage: 23, interval: 1.1, reach: 37, aggroRadius: 19, laneSpread: 0, flying: true },
   },
 
   // --- Nights -------------------------------------------------------------
   // dirs: number of different roads attacked; groups are sent along every chosen road.
   nights: {
-    victoryNight: 8, // provisional: win after surviving this night
+    victoryNight: 30,
     spawnInterval: 1.4, // seconds between enemies of a group
+    bossDelay: 4, // seconds after the escort starts
     groupGap: 6, // seconds between consecutive groups on the same road
+    nextActNight: 9,
+    laterPerRegion: 0.08,
+    laterGroupGap: 8,
     perRegion: 0.12, // every conquered region adds this share of enemies to each group
     dirsPerRegions: 3, // every 3 conquered regions add one more attacked road
     waves: [
@@ -312,6 +334,28 @@ export const CONFIG = {
       { dirs: 3, groups: [{ type: 'raider', count: 5 }, { type: 'raider', count: 3 }] },
       { dirs: 3, groups: [{ type: 'raider', count: 5 }, { type: 'raider', count: 4 }] },
       { dirs: 4, groups: [{ type: 'raider', count: 6 }, { type: 'raider', count: 4 }] },
+      { dirs: 4, groups: [{ type: 'wolf', count: 5 }, { type: 'raider', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 5 }, { type: 'ram', count: 1 }], boss: 'king' },
+      { dirs: 4, groups: [{ type: 'raider', count: 5 }, { type: 'ram', count: 2 }] },
+      { dirs: 4, groups: [{ type: 'wolf', count: 6 }, { type: 'raider', count: 5 }, { type: 'ram', count: 1 }] },
+      { dirs: 4, groups: [{ type: 'bat', count: 4 }, { type: 'raider', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 5 }, { type: 'ram', count: 2 }, { type: 'bat', count: 4 }] },
+      { dirs: 4, groups: [{ type: 'wolf', count: 6 }, { type: 'raider', count: 5 }, { type: 'shaman', count: 1 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 5 }, { type: 'shaman', count: 1 }, { type: 'bat', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 5 }, { type: 'ogre', count: 1 }, { type: 'wolf', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'wolf', count: 5 }, { type: 'ogre', count: 1 }, { type: 'shaman', count: 1 }, { type: 'raider', count: 4 }] },
+      { dirs: 4, groups: [{ type: 'ram', count: 2 }, { type: 'raider', count: 5 }, { type: 'bat', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 6 }, { type: 'shaman', count: 1 }, { type: 'ogre', count: 1 }], boss: 'hydra' },
+      { dirs: 4, groups: [{ type: 'wolf', count: 6 }, { type: 'ram', count: 2 }, { type: 'raider', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'bat', count: 5 }, { type: 'raider', count: 6 }, { type: 'shaman', count: 1 }] },
+      { dirs: 4, groups: [{ type: 'ogre', count: 2 }, { type: 'wolf', count: 6 }, { type: 'raider', count: 4 }] },
+      { dirs: 4, groups: [{ type: 'ram', count: 2 }, { type: 'raider', count: 6 }, { type: 'shaman', count: 1 }, { type: 'bat', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'wolf', count: 7 }, { type: 'ogre', count: 2 }, { type: 'raider', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 7 }, { type: 'shaman', count: 2 }, { type: 'bat', count: 6 }] },
+      { dirs: 4, groups: [{ type: 'ogre', count: 2 }, { type: 'ram', count: 2 }, { type: 'wolf', count: 6 }, { type: 'raider', count: 5 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 7 }, { type: 'ram', count: 2 }, { type: 'shaman', count: 2 }, { type: 'bat', count: 6 }] },
+      { dirs: 4, groups: [{ type: 'wolf', count: 7 }, { type: 'ogre', count: 2 }, { type: 'shaman', count: 2 }, { type: 'raider', count: 6 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 7 }, { type: 'ram', count: 2 }, { type: 'shaman', count: 2 }, { type: 'bat', count: 6 }, { type: 'ogre', count: 2 }], boss: 'darkness' },
     ],
   },
 

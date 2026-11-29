@@ -18,8 +18,8 @@ export function runNight(state, onTick) {
 }
 
 /** Plays a full game with the given bot. Returns { phase, night }. */
-export function playGame(state, bot) {
-  for (let guard = 0; guard < 100 && (state.phase === 'day'); guard++) {
+export function playGame(state, bot, throughNight = CONFIG.nights.victoryNight) {
+  while (state.phase === 'day' && state.night <= throughNight) {
     bot.day?.(state);
     runNight(state, bot.night);
   }
@@ -136,6 +136,26 @@ export const turtleBot = {
 
 const FEATURE_PRIO = { goldmine: 3, quarry: 2, forest: 1, grove: 0 };
 
+function developRealm(state) {
+  for (const id of ['armory', 'guard', 'volleys', 'tax', 'trade', 'blessing', 'spring', 'embers']) {
+    applyAction(state, { type: 'buyDecree', id });
+  }
+  const slots = freeBuildSlots(state).sort((a, b) => dist2(a, { x: 0, y: 0 }) - dist2(b, { x: 0, y: 0 }));
+  for (const slot of slots) {
+    const type = slot.regionId === 0 || slot.id % 2 === 0 ? 'mage' : 'archer';
+    if (state.gold >= buildCostOf(state, type)) build(state, slot, type);
+  }
+  const paths = { archer: 'longbow', mage: 'fire', palisade: 'stone', mine: 'deep', house: 'market', mason: 'keep' };
+  for (const slot of state.slots) {
+    const b = slot.building;
+    const path = paths[b?.type];
+    if (!b || b.ruined || !path) continue;
+    while (b.level < 3 && applyAction(state, { type: 'upgrade', slot: slot.id, path: b.path ?? path }).ok) {
+      // Keep upgrading while the budget permits.
+    }
+  }
+}
+
 /** A sensible player who also expands: barracks, conquers resource regions, then defends the longer front. */
 export const solidBot = {
   day(state) {
@@ -147,7 +167,7 @@ export const solidBot = {
       if (slot && state.gold >= buildCostOf(state, 'barracks')) build(state, slot, 'barracks');
     }
     // Expansion first when troops are ready: it pays for itself through resource fields.
-    if (state.night >= 3 && state.night <= 7) {
+    if ((state.night >= 3 && state.night <= 7) || (state.night > 8 && state.night % 3 === 0 && state.stats.conquered < 8)) {
       const g = state.regions.filter((r) => isFrontier(state, r))
         .sort((a, b) => (FEATURE_PRIO[b.feature] ?? -1) - (FEATURE_PRIO[a.feature] ?? -1) || a.id - b.id)[0];
       if (g && !conquestInfo(state, g).reason) applyAction(state, { type: 'conquer', region: g.id });
@@ -157,6 +177,12 @@ export const solidBot = {
     defend(state, 2);
     if (state.night >= 2) walls(state);
     defend(state, 3);
+    if (state.night > 8) developRealm(state);
   },
-  night: castFireRain,
+  night(state) {
+    castFireRain(state);
+    if (state.castle.hp <= state.castle.maxHp - CONFIG.council.nodes.blessing.heal) {
+      applyAction(state, { type: 'castleBlessing' });
+    }
+  },
 };

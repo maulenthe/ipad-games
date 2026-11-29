@@ -56,13 +56,13 @@ function targetValid(state, t) {
 }
 
 function findTarget(state, e, def, path) {
-  const wall = wallAhead(state, path, e.d);
+  const wall = def.flying ? null : wallAhead(state, path, e.d);
   if (wall && e.d >= wall.d - def.reach - 1) return { kind: 'slot', id: wall.slot };
-  const troop = troopNear(state, e, def.reach);
+  const troop = def.flying ? null : troopNear(state, e, def.reach);
   if (troop) return { kind: 'troop', id: troop.id };
-  const aggro = def.aggroRadius + CONFIG.map.slotRadius;
+  const aggro = def.aggroRadius > 0 ? def.aggroRadius + CONFIG.map.slotRadius : 0;
   for (const s of state.slots) {
-    if (s.kind === 'wall' || !isAlive(s.building)) continue;
+    if (!aggro || s.kind === 'wall' || !isAlive(s.building)) continue;
     const dx = s.x - e.x; const dy = s.y - e.y;
     if (dx * dx + dy * dy <= aggro * aggro) return { kind: 'slot', id: s.id };
   }
@@ -82,6 +82,23 @@ function damageSlot(state, slot, dmg) {
   }
 }
 
+function healAlly(state, healer, support, dt) {
+  healer.supportCd = Math.max(0, (healer.supportCd ?? 0) - dt);
+  if (healer.supportCd > 0) return;
+  healer.supportCd = support.interval;
+  let weakest = null;
+  for (const ally of state.enemies) {
+    if (ally === healer || ally.hp >= ally.maxHp) continue;
+    if ((ally.x - healer.x) ** 2 + (ally.y - healer.y) ** 2 > support.radius ** 2) continue;
+    if (!weakest || ally.hp / ally.maxHp < weakest.hp / weakest.maxHp) weakest = ally;
+  }
+  if (weakest) {
+    weakest.hp = Math.min(weakest.maxHp, weakest.hp + support.amount);
+    pushFx(state, { kind: 'magic', x: weakest.x, y: weakest.y, r: CONFIG.map.slotRadius,
+      t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
+  }
+}
+
 function stepEnemies(state, dt) {
   for (let i = 0; i < state.enemies.length; i++) {
     const e = state.enemies[i];
@@ -94,6 +111,7 @@ function stepEnemies(state, dt) {
     if (slowed) e.slowTime = Math.max(0, e.slowTime - dt);
     const def = CONFIG.enemies[e.type];
     const path = state.paths[e.pathId];
+    if (def.support) healAlly(state, e, def.support, dt);
     if (e.hit > 0) e.hit -= dt;
     if (!targetValid(state, e.target)) e.target = findTarget(state, e, def, path);
 
@@ -116,7 +134,8 @@ function stepEnemies(state, dt) {
           const slot = state.slots[e.target.id];
           const b = slot.building;
           const thorns = buildingDef(b.type, b.level, b.path).thorns;
-          damageSlot(state, slot, def.damage);
+          const mult = slot.kind === 'wall' ? def.wallDamage ?? 1 : 1;
+          damageSlot(state, slot, def.damage * mult);
           if (thorns) {
             damageEnemy(state, e, thorns);
             if (e.hp <= 0) i--;
@@ -128,7 +147,7 @@ function stepEnemies(state, dt) {
 
     // Walk on; a standing palisade stops the enemy right in front of it.
     let nd = e.d + def.speed * (dt - slowed * (e.slow ?? 0));
-    const wall = wallAhead(state, path, e.d);
+    const wall = def.flying ? null : wallAhead(state, path, e.d);
     if (wall) nd = Math.min(nd, wall.d - def.reach);
     e.d = Math.max(e.d, Math.min(nd, path.length - CONFIG.map.castle.radius - def.reach));
     e.cd = Math.min(e.cd, def.interval * 0.5); // first blow comes quickly after arriving

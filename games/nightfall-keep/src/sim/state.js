@@ -6,7 +6,7 @@ import { planNight } from './waves.js';
 import { stepNight } from './combat.js';
 import { createCouncil } from './council.js';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export function createState(seed = Date.now()) {
   const map = buildMap();

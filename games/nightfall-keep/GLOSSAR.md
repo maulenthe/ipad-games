@@ -48,3 +48,6 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Kronpunkt** | Währung für Beschlüsse im Kronrat. | Upgrade-Punkt |
 | **Kronwache** | Starke Truppe. Jede intakte Kaserne stellt nach dem Beschluss eine Kronwache. | Elitewache |
 | **Burgsegen** | Königsfähigkeit. Heilt die Burg in der Nacht und verbraucht Mana. | Heilzauber |
+| **Boss** | Starker Gegner in Nacht 10, 20 oder 30. Bringt beim Besiegen 3 Kronpunkte. | Endgegner |
+| **Rammbock** | Gegner, der Mauern besonders stark beschädigt. | Belagerungsramme |
+| **Schamane** | Gegner, der andere Gegner in seiner Nähe heilt. | Heiler |

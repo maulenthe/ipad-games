@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.0 – 2026-11-29 · 30 Nächte
+
+Wölfe, Rammböcke, Fledermausschwärme, Schamanen und Oger greifen dein Reich an.
+Der Nachtkönig kommt in Nacht 10, die Schattenhydra in Nacht 20 und die Finsternis in Nacht 30.
+Hast du die alte Kampagne bereits gewonnen, geht dein Reich in Nacht 9 weiter.
+
 ## v0.6.0 – 2026-11-29 · Kronrat
 
 Jede überlebte Nacht bringt einen Kronpunkt. Gib ihn im Kronrat für Wirtschaft, Militär oder Magie aus.

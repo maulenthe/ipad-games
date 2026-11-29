@@ -63,6 +63,7 @@ export function createUI(root, handlers) {
     openModal(
       el('h2', {}, GAME.title),
       el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
+      el('button', { class: 'btn wide', onclick: showEnemies }, 'Gegner anzeigen'),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Neues Spiel?'),
         el('p', {}, 'Der aktuelle Spielstand geht verloren.'),
@@ -80,6 +81,14 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDebug(); closeModal(); } }, 'Entwickler: FPS-Anzeige'),
       el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
     );
+  }
+
+  function showEnemies() {
+    const roster = Object.values(CONFIG.enemies).map((enemy) =>
+      el('article', { class: 'enemy-note' }, el('strong', {}, enemy.name), el('p', {}, enemy.desc)));
+    openModal(el('h2', {}, 'Gegner'), el('div', { class: 'enemy-list' }, ...roster),
+      el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'));
+    modal.firstElementChild.classList.add('enemy-panel');
   }
 
   function openExport() {
@@ -274,7 +283,7 @@ export function createUI(root, handlers) {
       el('h2', {}, won ? '👑 Das Reich hält stand!' : '🔥 Die Burg ist gefallen'),
       el('p', {}, won
         ? `Du hast alle ${CONFIG.nights.victoryNight} Nächte überstanden.`
-        : `Die Plünderer haben die Burg in Nacht ${state.night} eingenommen.`),
+        : `Die Gegner haben die Burg in Nacht ${state.night} eingenommen.`),
       el('div', { class: 'stats' },
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),

@@ -217,7 +217,10 @@ export function createRenderer(canvas) {
       const a = pointOnPath(p, p.entryD - 30, tmp);
       drawArrow(a, a.ux, a.uy, 34);
       const badge = pointOnPath(p, Math.max(60, p.entryD - R * 0.45), tmp);
-      drawBadge(badge.x, badge.y, `${n} ${CONFIG.enemies.raider.name}`, z);
+      const boss = CONFIG.nights.waves[state.night - 1]?.boss;
+      const label = boss && atk.counts[boss] ? CONFIG.enemies[boss].name
+        : atk.counts.raider === n ? n + ' ' + CONFIG.enemies.raider.name : n + ' Gegner';
+      drawBadge(badge.x, badge.y, label, z);
     }
   }
 
@@ -548,12 +551,30 @@ export function createRenderer(canvas) {
 
   function drawEnemies(state) {
     for (const e of state.enemies) {
-      const body = CONFIG.map.slotRadius;
-      shadow(e.x + 2, e.y + 10, 10, 4);
+      const def = CONFIG.enemies[e.type];
+      const body = CONFIG.map.slotRadius * (def.boss ? 1.55 : e.type === 'ogre' || e.type === 'ram' ? 1.2
+        : e.type === 'wolf' || e.type === 'bat' ? 0.7 : 1);
+      if (def.boss) {
+        ctx.strokeStyle = alpha(A.eye, 0.8);
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(e.x, e.y, body * 1.3, 0, TAU); ctx.stroke();
+      }
+      shadow(e.x + 2, e.y + 10, body * 0.5, 5);
       ctx.fillStyle = e.hit > 0 ? A.flash : P.enemy;
       ctx.strokeStyle = alpha(A.hostileOutline, 0.9 * blend);
       ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, body, body * 0.9, 0, 0, TAU);
+      ctx.beginPath();
+      if (def.flying) {
+        ctx.moveTo(e.x, e.y + body * 0.5);
+        ctx.lineTo(e.x - body * 1.4, e.y - body);
+        ctx.quadraticCurveTo(e.x - body * 0.5, e.y - body * 0.55, e.x, e.y - body * 0.13);
+        ctx.quadraticCurveTo(e.x + body * 0.5, e.y - body * 0.55, e.x + body * 1.4, e.y - body);
+        ctx.closePath();
+      } else if (e.type === 'ram') {
+        ctx.roundRect(e.x - body, e.y - body * 0.45, body * 2, body * 1.1, body * 0.2);
+      } else {
+        ctx.ellipse(e.x, e.y + 1, body, body * 0.9, 0, 0, TAU);
+      }
       ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(e.x, e.y - body * 0.67, body * 0.64, 0, TAU);
       ctx.fill(); ctx.stroke();
@@ -563,7 +584,22 @@ export function createRenderer(canvas) {
       ctx.arc(ex - e.uy * 4, ey + e.ux * 4, 2.5, 0, TAU);
       ctx.arc(ex + e.uy * 4, ey - e.ux * 4, 2.5, 0, TAU);
       ctx.fill();
-      hpBar(e.x, e.y - body * 1.6, 25, e.hp / e.maxHp);
+      if (e.type === 'wolf') {
+        ctx.fillStyle = P.enemy;
+        for (let side = -1; side <= 1; side += 2) {
+          ctx.beginPath();
+          ctx.moveTo(e.x + side * body * 0.2, e.y - body * 0.85);
+          ctx.lineTo(e.x + side * body * 0.72, e.y - body * 1.55);
+          ctx.lineTo(e.x + side * body * 0.82, e.y - body * 0.62);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      if (def.support) {
+        ctx.strokeStyle = A.eye;
+        ctx.beginPath(); ctx.moveTo(e.x + body, e.y + body * 0.5);
+        ctx.lineTo(e.x + body * 0.72, e.y - body * 1.05); ctx.stroke();
+      }
+      hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
     }
   }
 

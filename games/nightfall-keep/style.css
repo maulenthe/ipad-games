@@ -189,3 +189,8 @@ textarea {
   pointer-events: none; border: 3px solid var(--accent); border-radius: 50%; box-shadow: 0 0 0 2px var(--text); }
 .guide-focus { outline: 3px solid var(--accent-text); outline-offset: 1px; }
 .modal { z-index: 4; }
+
+.enemy-panel { width: min(760px, 92vw); }
+.enemy-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.enemy-note { border: 1px solid var(--line); border-radius: var(--r-button); padding: 10px; }
+.enemy-note p { margin: 4px 0 0; font-size: 15px; }
