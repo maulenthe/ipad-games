@@ -7,9 +7,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-29)
 
-**Stand:** v0.4.0 ergänzt Upgrade-Pfade, Hof und Magierturm. Audio ist gestrichen.
+**Stand:** v0.5.0 (Upgrade-Pfade, Hof, Magierturm, geführtes Tutorial). Audio ist gestrichen.
 
-**Nächster Schritt:** NK-004 Kronrat.
+**Nächster Schritt:** NK-013 Lesbarkeit (CEO-Review 2026-11-29: Lesbarkeit vor neuen Systemen), danach NK-004 Kronrat.
 
 **Architektur (kurz):**
 1. `src/config.js` enthält alle Zahlen: Karte (`map.ringRegions`), Gebäude, Truppen, Eroberung, Wellen (`nights.waves`), Grenzen (`limits`).
@@ -26,11 +26,22 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
 
-### NK-004 Kronrat-Baum (VISION §5)
+### NK-013 Regionen, Gebäude und Nachtlicht deutlicher zeigen (ART.md)
+- [ ] Nacht: Gegner, Truppen und Gebäude sind bei Zoom 1 auf 1180×820 klar vom Boden getrennt (Kontrast, Umriss oder Lichtkreis). Gegner sind mindestens so groß wie ein Bauplatz-Symbol.
+- [ ] Nacht: Jedes Gebäude im Kronland hat einen sichtbaren Lichtkreis. Die Burg ist der hellste Punkt der Karte.
+- [ ] Tag: Eroberbare Regionen zeigen Umriss, Name und Belohnungs-Symbol (Gold, Stein, Holz) im Nebel.
+- [ ] Gebäude größer und mit Details (Dach, Fenster, Pfad-/Stufenmarke). Ruhiges Leben: Bäume, Wege, Glühwürmchen nachts.
+- [ ] Alle neuen Farben in `src/theme.js`. Statische Ebene bleibt im Offscreen-Canvas (60 FPS).
 
 ## Als Nächstes
 
-### NK-013 Regionen, Gebäude und Nachtlicht deutlicher zeigen (ART.md)
+### NK-004 Kronrat-Baum (VISION §5)
+- [ ] Jede überlebte Nacht gibt 1 Kronpunkt, ein Boss gibt 3. Werte in `config.js`.
+- [ ] Drei Äste: Wirtschaft (Steuern, Handelsrouten), Militär (Stufe-3-Upgrades, neue Truppen), Magie (Königsfähigkeiten, Mana-Regeneration).
+- [ ] Ein voller Ast ist bis Nacht 30 möglich, alle drei Äste nicht. Test prüft die Punkte-Summe gegen die Kosten.
+- [ ] Panel „Kronrat“ am Morgen: Knoten mit Kosten, Wirkung in einem Satz, gesperrte Knoten grau. Tap-Ziele ≥ 44 px.
+- [ ] Bot-Test: Ein Bot mit Kronrat gewinnt häufiger als derselbe Bot ohne Kronrat.
+- [ ] `SAVE_VERSION` erhöhen, Migration mit Test.
 
 ### NK-005 Gegner-Roster + Bosse, 30 Nächte
 

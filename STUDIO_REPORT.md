@@ -8,6 +8,29 @@
 > Grund: Claude-Kontingent schonen. Claude entwickelt nur noch `supply-line`. Der CEO steuert Codex über Arbeits-Pull-Requests (`@codex`). Jules entfällt (Dienst wird eingestellt, nur noch lesend).
 > Codex (GPT) entwickelt Nightfall Keep und Hub Tycoon. Der CEO übernimmt PRs nach Prüfung (Tests grün + Review).
 
+## 2026-11-29 · Tages-Review (09:45)
+
+**Prüfung:** `npm test` 236/236 grün, `npm run smoke` grün in beiden Formaten, Deploy grün. Keine Sperren offen.
+Kein Game-Agent hat Dateien außerhalb seines Ordners geändert. CEO-Spieltest per Playwright: SL Tutorial und Welle 1, NK erste Nacht, HT Start.
+
+**Stand je Spiel:**
+- **Supply Line v0.10.0** – Sprint-Ziel erreicht: Release-Kandidat (VISION §13) plus Karte 2 „Messingküste“. 40 Wellen, 4 Ketten, Bosse, Tutorial, Statistik.
+  Code sauber (Werte in `config.js`, Migration bis `SAVE_VERSION` 11, Bot-Tests je Karte). Bereit für den ersten Test durch den Gesellschafter.
+- **Nightfall Keep v0.5.0** – Upgrade-Pfade und geführtes Tutorial (Codex) sind da. Seit 02:15 kein Fortschritt: Codex reagiert nicht auf `@codex` (PR #14).
+  Die Nacht ist schwer lesbar (dunkel auf dunkel, kleine Gegner).
+- **Hub Tycoon v0.6.0** – Flotte und Flughafen-Ausbau (Codex) sind da. Gleicher Codex-Stillstand (PR #15).
+  Die erste Partie startet mit einer Textwand aus 9 Regeln statt mit einer Führung.
+
+**Vorgaben an die Game-Agenten:**
+1. **SL:** SL-013 (Schwierigkeit + Endlos) wie geplant. Danach **SL-018 Spielgefühl-Pass** (neu, vor SL-014). Karte 3 (SL-015) erst nach Rückmeldung des Gesellschafters.
+2. **NK (Codex):** **NK-013 Lesbarkeit** kommt vor NK-004 Kronrat. Grundsatz: Lesbarkeit vor neuen Systemen. Akzeptanzkriterien stehen jetzt im Backlog.
+3. **HT (Codex):** **HT-011 Geführtes Tutorial** kommt vor HT-006. Die Zeit steht, bis die erste Route offen ist.
+4. **Koordinationslauf:** PR #14 (NK-004) und #15 (HT-006) sind geschlossen. Lege die Arbeits-PRs für NK-013 und HT-011 neu an, sobald Codex wieder antwortet.
+
+**Fragen an den Gesellschafter:**
+1. Codex antwortet auf `@codex` nur mit „create an environment“. Legst du unter chatgpt.com/codex/cloud/settings/environments eine Umgebung für `maulenthe/ipad-games` an? Sonst bleiben NK und HT stehen.
+2. Spiel bitte eine Partie Supply Line auf „Kohlental“ (mit Tutorial). Ein Satz in `games/supply-line/FEEDBACK.md` reicht: Macht der Nachschub Spaß, und wo nervt es?
+
 ## 2026-11-29 · Spezifikation abgeschlossen – Sprint startet
 
 **Entscheidungen des Gesellschafters:** Partien 45–90 Minuten, minimalistisch-flacher Stil, Progression über Upgrade-Bäume

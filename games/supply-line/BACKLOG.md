@@ -19,12 +19,19 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Als Nächstes (Sprint-Reihenfolge)
 
-_(leer – nach SL-011 folgt „Später“ in der Reihenfolge des CEO)_
+### SL-018 Spielgefühl-Pass (CEO-Review 2026-11-29, vor SL-014)
+Der Release-Kandidat steht. Vor neuen Inhalten (SL-014, SL-015) wird der Kern angenehmer. Grundlage: eigene Ideen des Agenten und CEO-Spieltest.
+- [ ] **Platzierungs-Vorschau:** Beim Bauen eines Turms zeigt das Spiel Reichweite und Netzradius am Finger. Ziehen und Loslassen baut, Wegziehen von der Karte bricht ab. Tippen bleibt möglich.
+- [ ] **Labor-Pause:** Schalter im Labor-Panel. Ein pausiertes Labor nimmt keine Güter.
+- [ ] **Tipp nach Niederlage nennt die Gegnerart**, die am meisten Leben gekostet hat (z. B. „Flieger: 8 Leben – baue Armbrüste“). Zähle den Leben-Verlust je Gegnerart in `stats`.
+- [ ] **Wellenvorschau auf Karten mit 2 Pfaden:** Zeige, wie viele Gegner über welchen Steg kommen.
+- [ ] **Tutorial:** Der Knopf „Welle 1 rufen“ leuchtet erst im Schritt „wave“. Vorher ist er gedämpft (CEO-Spieltest: Er lockt in Schritt 1–3, bevor eine Armbrust Bolzen hat).
+- [ ] Jede Regel mit Test. Bot-Ergebnisse auf beiden Karten unverändert.
 
 ## Später
 
 - SL-014 Reparaturwerkstatt, weitere Support-Gebäude
-- SL-015 Karte 3, v1.0-Politur
+- SL-015 Karte 3, v1.0-Politur (erst nach Rückmeldung des Gesellschafters zu Karte 1 und 2)
 
 ## Ideen
 
