@@ -21,6 +21,7 @@ const ICONS = {
   rep: '<path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
   pax: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-4 3.4-6.3 7-6.3s6.4 2.3 7 6.3"/>',
   chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
+  development: '<path d="M6 18v-5m6 5V9m6 9V5M5 9l5-4 4 1 5-4"/>',
   plane: '<path d="M3 13.5l18-6-6 13-2.6-6.4z"/>',
 };
 
@@ -42,6 +43,8 @@ export function createUI(root, handlers) {
     el('div', { class: 'hud-resources' }, resources),
     el('div', { class: 'hud-right' },
       el('button', { class: 'btn report-btn', id: 'report-btn', 'aria-label': 'Monatsbilanz', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
+      el('button', { class: 'btn report-btn', id: 'development-btn', 'aria-label': 'Airline-Entwicklung',
+        title: 'Airline-Entwicklung', onclick: handlers.onDevelopment }, icon('development'), el('span', { class: 'dot' })),
       ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
@@ -216,6 +219,9 @@ export function createUI(root, handlers) {
       if (key === lastFleet) return;
       lastFleet = key;
       fleet.replaceChildren(...build().filter(Boolean));
+    },
+    setDevelopmentBadge(on) {
+      bar.querySelector('#development-btn').classList.toggle('new', on);
     },
     setReportBadge(on) {
       bar.querySelector('#report-btn').classList.toggle('new', on);

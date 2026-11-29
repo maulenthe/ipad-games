@@ -12,7 +12,7 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, movePanel } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel } from './panels.js';
 import { advanceTutorial, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
@@ -144,6 +144,7 @@ const ui = createUI(document.getElementById('ui'), {
   onTutorialSkip() { resetTutorial(endTutorial); },
   onTutorialRestart() { select(null); fitToCities(); resetTutorial(0); },
   onNewGame: newGame,
+  onDevelopment: openDevelopment,
   onReport() {
     advance('report');
     seenMonth = state.lastMonth?.no ?? 0;
@@ -310,7 +311,21 @@ function showGameOver() {
   );
 }
 
+function openDevelopment() {
+  ui.openModal(...developmentPanel(state, {
+    close: ui.closeModal,
+    buy(id) {
+      if (dispatch({ type: 'buyDevelopment', id }).ok) {
+        saver.save(state);
+        updatePanels();
+        openDevelopment();
+      }
+    },
+  }));
+}
+
 function updateReportBadge() {
+  ui.setDevelopmentBadge(state.development.points > 0);
   ui.setReportBadge((state.lastMonth?.no ?? 0) > seenMonth);
 }
 

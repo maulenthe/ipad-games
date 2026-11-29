@@ -1,7 +1,8 @@
 // Aircraft movement, boarding and delivery.
 import { CONFIG } from '../config.js';
+import { hasDevelopment, recordPassengers } from './development.js';
 import { distanceKm } from './geo.js';
-import { noteHappy, noteUnhappy, routeAdd, routeById } from './state.js';
+import { noteHappy, noteUnhappy, pushEvent, routeAdd, routeById } from './state.js';
 import { isHub, nextHop } from './network.js';
 import { addWaiting } from './demand.js';
 import { placePlane } from './fleet.js';
@@ -40,7 +41,8 @@ function depart(state, plane) {
   board(state, plane, route0?.tier ?? 'normal');
   const T = CONFIG.planes[plane.type];
   const dist = distanceKm(plane.from, plane.to);
-  const fuel = Math.round(dist * T.fuelPerKm);
+  const factor = hasDevelopment(state, 'fuel') ? CONFIG.development.nodes.fuel.factor : 1;
+  const fuel = Math.round(dist * T.fuelPerKm * factor);
   state.cash -= fuel;
   state.week.fuel += fuel;
   const route = routeById(state, plane.route);
@@ -92,6 +94,8 @@ function arrive(state, plane) {
   state.week.delivered += delivered;
   state.week.transfers += transferred;
   state.stats.delivered += delivered;
+  const earned = delivered > 0 ? recordPassengers(state) : 0;
+  if (earned > 0) pushEvent(state, 'Passagier-Meilenstein: +' + earned + ' Entwicklungspunkt' + (earned > 1 ? 'e.' : '.'));
   if (route) {
     routeAdd(route, 'pax', deplaned);
     routeAdd(route, 'revenue', revenue);
@@ -145,7 +149,7 @@ export function updatePlanes(state, dDays) {
           }
         }
       } else if (served.has(plane.id)) {
-        plane.wait -= dDays / turnaroundFactor(state.airports[plane.from]);
+        plane.wait -= dDays / turnaroundFactor(state.airports[plane.from], state);
         if (plane.wait <= 0) depart(state, plane);
       }
     } else {

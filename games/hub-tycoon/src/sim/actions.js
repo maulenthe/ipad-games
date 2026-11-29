@@ -1,5 +1,6 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
 // Returns { ok: true, ... } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
+import { developmentReason } from './development.js';
 import { CONFIG } from '../config.js';
 import { pairKey } from './geo.js';
 import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
@@ -59,7 +60,7 @@ function parkPlane(plane) {
 function buyPlane(state, { planeType = 'narrow' }) {
   if (!Object.hasOwn(CONFIG.planes, planeType)) return fail('Unbekannter Flugzeugtyp');
   const T = CONFIG.planes[planeType];
-  if (!planeUnlocked(state, T)) return fail(`${T.name} ist ab Jahr ${T.unlockYear} verfügbar`);
+  if (!planeUnlocked(state, T)) return fail(`${T.name} ist über Airline-Entwicklung oder ab Jahr ${T.unlockYear} verfügbar`);
   if (state.cash < T.price) return fail(`Zu wenig Geld (${T.name} kostet ${money(T.price)})`);
   state.cash -= T.price;
   const plane = { groundSince: state.day, id: state.nextId++, type: planeType, route: null, from: null, to: null, mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
@@ -162,11 +163,19 @@ function makeHub(state, { city }) {
   return { ok: true };
 }
 
-const HANDLERS = { upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
+function buyDevelopment(state, { id }) {
+  const reason = developmentReason(state, id);
+  if (reason) return fail(reason);
+  state.development.points -= CONFIG.development.nodes[id].cost;
+  state.development.upgrades[id] = true;
+  return { ok: true };
+}
+
+const HANDLERS = { buyDevelopment, upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
 
 export function applyAction(state, action) {
   if (state.over) return fail('Die Partie ist vorbei');
-  const h = HANDLERS[action.type];
-  if (!h) return fail(`Unbekannte Aktion: ${action.type}`);
+  const h = action && Object.hasOwn(HANDLERS, action.type) ? HANDLERS[action.type] : null;
+  if (!h) return fail(`Unbekannte Aktion: ${action?.type}`);
   return h(state, action);
 }

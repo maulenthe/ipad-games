@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { hasDevelopment } from './development.js';
 import { CITY } from './geo.js';
 
 export function newUpgrades() {
@@ -11,6 +12,7 @@ export function upgradePrice(city, upgrades, kind) {
   return CONFIG.airports.upgrades[kind].price * (level + 1);
 }
 
-export function turnaroundFactor(airport) {
-  return 1 / (1 + airport.upgrades.runway * CONFIG.airports.runwaySpeed);
+export function turnaroundFactor(airport, state) {
+  const factor = state && hasDevelopment(state, 'turnaround') ? CONFIG.development.nodes.turnaround.factor : 1;
+  return factor / (1 + airport.upgrades.runway * CONFIG.airports.runwaySpeed);
 }

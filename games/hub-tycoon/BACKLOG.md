@@ -8,7 +8,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 > **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
 > - **Stand:** Das Tutorial führt durch die erste Route und speichert den Fortschritt im Meta-Speicher. Die Spielstände bleiben kompatibel.
 > - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-006 Airline-Entwicklung.
+> - **Nächster Schritt:** HT-007 Kredite und 5-Jahres-Ziel.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
@@ -16,11 +16,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 >   Farben stehen in `src/theme.js`, Symbole in `src/shapes.js` und Panels in `src/panels.js`.
 > - **Tests:** `tests/helpers.js` enthält den einfachen Test-Bot. Der Smoke-Hook `window.__smoke` baut drei Routen und simuliert zwölf Tage.
 
-### HT-006 Airline-Entwicklungsbaum (VISION §6)
+### HT-007 Kredite, 5-Jahres-Ziel, Unternehmenswert, Endscreen
 
 ## Als Nächstes
-
-### HT-007 Kredite, 5-Jahres-Ziel, Unternehmenswert, Endscreen
 
 ### HT-008 Ereignisse, Bot-Balancing, Langlauf und Performance
 - Ereignisse (Messe, Ferien, Streik). Balancing per Bot-Simulation: Baue auf Jules' `tests/bot/` auf (Pull Request). Halte `createState`, `step` und `applyAction` stabil. Kein Audio (Entscheidung des Gesellschafters).
@@ -38,6 +36,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-006 Airline-Entwicklung – v0.8.0
 
 - HT-011 Geführtes Tutorial – v0.7.0
 

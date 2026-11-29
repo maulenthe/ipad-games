@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.0 – 2026-11-29 · Airline-Entwicklung
+
+Befördere Passagiere oder erziele einen Jahresgewinn. Dafür erhältst du Entwicklungspunkte.
+Spare Treibstoff, gewinne mehr Passagiere oder schalte Widebodies früher frei.
+
 ## v0.7.0 – 2026-11-29 · Deine erste Route
 
 Das Tutorial führt dich von der ersten Route bis zur Monatsbilanz. Bis du eine Route öffnest, steht die Zeit. Im Menü kannst du das Tutorial neu starten oder die Anleitung lesen.

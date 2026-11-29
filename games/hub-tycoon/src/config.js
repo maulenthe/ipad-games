@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.7.0',
+  version: '0.8.0',
 };
 
 export const CONFIG = {
@@ -48,6 +48,24 @@ export const CONFIG = {
       { event: 'report', text: 'Warte auf die erste Monatsbilanz. Mit 3× läuft die Zeit schneller.',
         readyText: 'Die Monatsbilanz ist da. Tippe oben auf das Diagramm.' },
     ],
+  },
+  development: {
+    passengers: [1_000, 5_000, 20_000, 50_000, 100_000],
+    profitTarget: 100_000,
+    profitPoints: 2,
+    branches: [
+      { name: 'Betrieb', nodes: ['fuel', 'turnaround'] },
+      { name: 'Marketing', nodes: ['campaign', 'premium'] },
+      { name: 'Flotte', nodes: ['widebody', 'contract'] },
+    ],
+    nodes: {
+      fuel: { name: 'Sparflug', cost: 1, factor: 0.9, desc: 'Treibstoff kostet pro Flug 10 % weniger.' },
+      turnaround: { name: 'Schnelle Abfertigung', requires: 'fuel', cost: 2, factor: 0.8, desc: 'Die Abfertigung dauert 20 % kürzer.' },
+      campaign: { name: 'Werbekampagne', cost: 1, factor: 1.12, desc: 'Die Nachfrage wächst auf allen Routen um 12 %.' },
+      premium: { name: 'Premium-Service', requires: 'campaign', cost: 2, factor: 1.25, desc: 'Die Nachfrage nach Premium-Tickets wächst um weitere 25 %.' },
+      widebody: { name: 'Widebody-Zulassung', cost: 1, desc: 'Kaufe Widebodies bereits im ersten Jahr.' },
+      contract: { name: 'Flottenvertrag', requires: 'widebody', cost: 2, factor: 0.85, desc: 'Die wöchentlichen Flottenkosten sinken um 15 %.' },
+    },
   },
   economy: {
     startCash: 2_000_000,
