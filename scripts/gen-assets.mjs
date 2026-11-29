@@ -8,9 +8,10 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const KEY = process.env.IMAGE_API_KEY;
-const MODEL = process.env.IMAGE_MODEL || 'gpt-image-2';
-const QUALITY = process.env.IMAGE_QUALITY || 'medium';
-const MAX = Number(process.env.IMAGE_MAX || 12); // cost guard per run
+// Cheap by default (Gesellschafter): small model, low quality. The second model is the fallback if the first is gone.
+const MODELS = [process.env.IMAGE_MODEL || 'gpt-image-1-mini', 'gpt-image-2'];
+const QUALITY = process.env.IMAGE_QUALITY || 'low';
+const MAX = Number(process.env.IMAGE_MAX || 8); // cost guard per run
 const ROOT = new URL('../games/', import.meta.url).pathname;
 const NAME = /^[a-z0-9][a-z0-9-]{0,48}$/;
 
@@ -28,11 +29,20 @@ for (const slug of (await readdir(ROOT))) {
     if (!NAME.test(r.name ?? '')) { console.log(`skip ${slug}: ungültiger Name ${r.name}`); continue; }
     const out = join(dir, `${r.name}.png`);
     if (existsSync(out)) continue;
-    const body = { model: MODEL, prompt: [style, r.prompt].filter(Boolean).join('\n\n'), size: r.size || '1024x1024', quality: r.quality || QUALITY, n: 1 };
+    const body = { prompt: [style, r.prompt].filter(Boolean).join('\n\n'), size: r.size || '1024x1024', quality: r.quality || QUALITY, n: 1 };
     if (r.background) body.background = r.background;
-    const res = await fetch('https://api.openai.com/v1/images/generations', {
-      method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    });
+    let res = null;
+    let MODEL = '';
+    for (const m of MODELS) {
+      MODEL = m;
+      res = await fetch('https://api.openai.com/v1/images/generations', {
+        method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, model: m }),
+      });
+      if (res.ok || ![400, 404].includes(res.status)) break;
+      const t = await res.clone().text();
+      if (!/model/i.test(t)) break; // a real request error, not a missing model
+      console.log(`Modell ${m} nicht verfügbar, nehme das nächste.`);
+    }
     if (!res.ok) { console.log(`FEHLER ${slug}/${r.name}: ${res.status} ${(await res.text()).slice(0, 300)}`); process.exitCode = 1; continue; }
     const json = await res.json();
     const b64 = json.data?.[0]?.b64_json;
