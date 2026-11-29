@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.21.1 – 2026-11-29 · Fehlerbehebung: Tippen geht wieder
+- **Wichtig:** Seit v0.21.0 lag der rote Alarm-Rand unsichtbar über dem ganzen Bildschirm. Er hat jedes Tippen auf Karte, Bauleiste und Knöpfe abgefangen. Jetzt gehen alle Taps wieder durch.
+
 ## v0.21.0 – 2026-11-29 · Das Tor und der Alarm
 - **Überblick zum Start:** Eine neue Partie zeigt zuerst die ganze Karte mit dem ganzen Pfad. Dann fährt die Kamera zu deinem HQ. Wischst du vorher, hält die Kamera sofort an.
 - **Das Tor:** Am Ende des Pfads steht jetzt ein Tor mit zwei Türmen und einem roten Herz-Schild. Hier kosten Gegner deine Leben.
