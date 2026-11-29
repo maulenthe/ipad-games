@@ -189,7 +189,8 @@ export function createUI(root, handlers) {
   // --- Bottom-right main action -------------------------------------------
   const mainBtn = el('button', { class: 'btn main-action', onclick: () => handlers.onMainAction() }, '');
   const councilBtn = el('button', { class: 'btn council-open hidden', onclick: handlers.onCouncil }, 'Kronrat');
-  root.append(mainBtn, councilBtn);
+  const constructionBtn = el('button', { class: 'btn construction-open hidden', onclick: handlers.onConstruction }, 'Bauen');
+  root.append(mainBtn, councilBtn, constructionBtn);
 
   function showCouncil(state) {
     const branches = CONFIG.council.branches.map(({ name, nodes }) =>
@@ -260,6 +261,30 @@ export function createUI(root, handlers) {
     return parts.join(' · ');
   }
 
+  function buildSheet(title, ...body) {
+    const close = el('button', { class: 'btn sheet-close', onclick: handlers.onCloseSlot, 'aria-label': 'Schließen' }, '✕');
+    sheet.replaceChildren(el('div', { class: 'sheet-head' }, el('h3', {}, title), close), ...body);
+    sheet.classList.remove('hidden');
+  }
+
+  function openConstruction(state) {
+    const options = Object.entries(CONFIG.buildings).filter(([,def]) => def.slot !== 'feature');
+    buildSheet('Gebäude wählen',
+      ...options.map(([type,def]) => menuButton(def.icon + ' ' + def.name + ' · ' + buildCostOf(state,type) + ' Gold',
+        () => handlers.onPickBuilding(type))));
+  }
+
+  function openPlacement(state, placement) {
+    const { type, slotId, preview } = placement;
+    const def = CONFIG.buildings[type];
+    const base = buildCostOf(state,type);
+    const cost = slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor);
+    const instruction = def.slot === 'wall' ? 'Tippe auf eine Straße in deinem Reich.' : 'Tippe auf einen freien Ort in deinem Reich.';
+    buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
+      el('p', {}, preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
+      preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
+  }
+
   function openSlot(state, slot) {
     const title = slot.kind === 'wall' ? 'Straßenplatz'
       : slot.kind === 'feature' ? CONFIG.features[slot.feature].name : 'Bauplatz';
@@ -309,6 +334,25 @@ export function createUI(root, handlers) {
         }
       }
     }
+    if (b && state.phase === 'day' && !handlers.guiding()) {
+      if (!b.ruined && slot.kind !== 'feature') body.push(menuButton('Versetzen',
+        () => handlers.onPickBuilding(b.type, slot.id)));
+      if (!b.ruined && b.level > 1) {
+        const alternate = Object.keys(CONFIG.upgrades[b.type]).find(path => path !== b.path);
+        if (alternate) {
+          const def = buildingDef(b.type,b.level,alternate);
+          const cost = Math.ceil(def.cost * CONFIG.placement.refitFactor);
+          body.push(menuButton('Umrüsten · ' + def.name + ' · ' + cost + ' Gold', () => handlers.onRefit(slot.id,alternate)));
+        }
+      }
+      const refund = b.ruined ? 0 : Math.floor(CONFIG.buildings[b.type].cost * CONFIG.placement.refundFactor);
+      body.push(menuButton('Abreißen', () => showMenuPanel(
+        el('h2', {}, 'Gebäude abreißen?'),
+        el('p', {}, 'Du erhältst ' + refund + ' Gold.' + (b.type === 'barracks' ? ' Die Truppen verlassen dein Reich.' : '')),
+        menuButton('Abriss bestätigen', () => { closeModal(); handlers.onDemolish(slot.id); }, true),
+        menuButton('Abbrechen', closeModal),
+      )));
+    }
     sheet.replaceChildren(el('div', { class: 'sheet-head' }, el('h3', {}, title), close), ...body);
     sheet.classList.remove('hidden');
   }
@@ -319,7 +363,7 @@ export function createUI(root, handlers) {
     const info = conquestInfo(state, region);
     const f = region.feature ? CONFIG.features[region.feature] : null;
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
-    const gains = [`${info.slots - (f ? 1 : 0)} Bauplätze`];
+    const gains = ['Platz zum Bauen'];
     if (f) gains.push(`${f.icon} ${f.name}`);
     if (info.loot) gains.push(`${fmt(info.loot)} Gold Beute`);
     const front = info.newFronts > 0 ? `Die Front wird länger: +${info.newFronts} Angriffsrichtung${info.newFronts > 1 ? 'en' : ''}.`
@@ -407,6 +451,8 @@ export function createUI(root, handlers) {
     openModal,
     closeModal,
     openSlot,
+    openConstruction,
+    openPlacement,
     openRegion,
     closeSlot,
     showEnd,
@@ -429,6 +475,7 @@ export function createUI(root, handlers) {
       if (key === lastHud) return;
       lastHud = key;
       councilBtn.classList.toggle('hidden', !day || view.guiding);
+      constructionBtn.classList.toggle('hidden', !day || view.guiding);
       councilBtn.textContent = '👑 Kronrat · ' + fmt(state.council.points);
       blessingButton.classList.toggle('hidden', !blessingUnlocked);
       blessingButton.disabled = !blessingReady;

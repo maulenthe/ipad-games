@@ -73,7 +73,7 @@ export function buildMap() {
 
   const slots = [];
   const heart = regions[0];
-  const addSlot = (s) => { s.id = slots.length; s.building = null; slots.push(s); };
+  const addSlot = (s) => { s.id = slots.length; s.building = null; s.free = false; slots.push(s); };
   // Heart build slots first, then the heart's road slots (ids stay stable across versions).
   for (const s of m.buildSlots) {
     const a = (s.angle * Math.PI) / 180;
@@ -127,10 +127,11 @@ export function buildPaths(regions, slots) {
     // Road slots on this road: the one at every border the road crosses.
     const walls = [];
     for (let i = 0; i < chain.length - 1; i++) {
-      const wall = slots.find((s) => s.kind === 'wall' && s.edge === chain[i].id);
-      if (!wall) continue;
-      const d = cum[i + 1] + Math.hypot(wall.x - chain[i].x, wall.y - chain[i].y);
-      walls.push({ slot: wall.id, d });
+      for (const wall of slots) {
+        if (wall.kind !== 'wall' || wall.edge !== chain[i].id || (wall.free && !wall.building)) continue;
+        const d = cum[i + 1] + Math.hypot(wall.x - chain[i].x, wall.y - chain[i].y);
+        walls.push({ slot: wall.id, d });
+      }
     }
     walls.sort((a, b) => a.d - b.d);
     paths.push({

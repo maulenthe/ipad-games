@@ -745,8 +745,28 @@ export function createRenderer(canvas) {
     drawFrontierLabels(state, cam, view.selectedRegion);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(sel);
-    for (const s of state.slots) drawSlot(state, s, z, sel === s, state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
+    for (const s of state.slots) {
+      if (view.guiding || s.kind === 'feature' || sel === s) drawSlot(state, s, z, sel === s,
+        state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
+    }
     for (const s of state.slots) drawBuilding(s, now);
+    const preview = view.placement?.preview;
+    if (preview) {
+      const { x, y, kind, ux, uy } = preview;
+      const radius = CONFIG.buildings[view.placement.type].range ?? CONFIG.placement.spacing / 2;
+      ctx.strokeStyle = A.select;
+      ctx.fillStyle = alpha(A.select, 0.14);
+      ctx.lineWidth = 3 / z;
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      if (kind === 'wall') {
+        ctx.moveTo(x - uy * CONFIG.map.slotRadius, y + ux * CONFIG.map.slotRadius);
+        ctx.lineTo(x + uy * CONFIG.map.slotRadius, y - ux * CONFIG.map.slotRadius);
+      } else {
+        ctx.arc(x, y, CONFIG.map.slotRadius, 0, TAU);
+      }
+      ctx.stroke();
+    }
     drawCastle(state);
     drawTroops(state);
     drawEnemies(state);

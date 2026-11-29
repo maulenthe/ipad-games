@@ -6,7 +6,7 @@ import { planNight } from './waves.js';
 import { stepNight } from './combat.js';
 import { createCouncil } from './council.js';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export function createState(seed = Date.now(), difficulty = 'normal') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';

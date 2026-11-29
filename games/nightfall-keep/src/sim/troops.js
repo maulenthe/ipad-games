@@ -86,8 +86,9 @@ export function assignPosts(state) {
   const attacked = state.wave.attacks.map((a) => state.paths[a.pathId]);
   if (attacked.length === 0) return;
   const posts = attacked.map((p) => {
-    // Behind the outermost road slot on this road; without one, just inside the realm.
-    const d = (p.walls.length ? p.walls[0].d : p.entryD) + T.postBehindWall;
+    // Follow the closest standing wall to the front. Old anchors still mark a default post.
+    const wall = p.walls.find(({ slot }) => state.slots[slot].building && !state.slots[slot].building.ruined);
+    const d = (wall?.d ?? p.walls[0]?.d ?? p.entryD) + T.postBehindWall;
     const pt = pointOnPath(p, d, tmp);
     return { x: pt.x, y: pt.y, px: -pt.uy, py: pt.ux };
   });

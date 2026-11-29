@@ -9,7 +9,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 **Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.
 
-**Nächster Schritt:** NK-015 Freies Bauen mit Spielstand-Migration.
+**Nächster Schritt:** NK-016 Kurze Nacht und Bilanz am Morgen.
 
 **Stand v0.6.0:** Der Kronrat hat drei Äste. Käufe und Mana bleiben im Spielstand. Alte Spielstände behalten ihre überlebten Nächte als Kronpunkte.
 
@@ -27,13 +27,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 4. Ändert sich der Zustand: `SAVE_VERSION` in `state.js` erhöhen und eine Migration in `migrate.js` mit Test schreiben.
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
-
-### NK-015 Freies Bauen mit Spielstand-Migration
-
-- Platziere, versetze und entferne Gebäude frei im eigenen Gebiet.
-- Führe alte Bauplätze und laufende Spielstände in das neue Layout über.
-- Plane danach kurze Nacht, Morgenbilanz, kürzere Kampagne und Sternwertung gemäß VISION.md.
-
 
 ## Als Nächstes
 
@@ -72,6 +65,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-015 Freies Bauen – v0.9.0
 
 - NK-014 Hauptmenü und Schwierigkeit – v0.8.0
 

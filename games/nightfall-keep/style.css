@@ -218,3 +218,9 @@ textarea {
 }
 
 .home-art { display: block; width: 100%; height: auto; margin: 4px 0 14px; border-radius: 12px; }
+
+.construction-open {
+  position: absolute; bottom: calc(var(--safe-b) + 14px); left: calc(var(--safe-l) + 14px);
+  min-width: 96px; background: var(--accent); border-color: var(--accent);
+}
+.construction-open.hidden { display: none; }

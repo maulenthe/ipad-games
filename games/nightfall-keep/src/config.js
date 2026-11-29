@@ -3,10 +3,14 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.8.0',
+  version: '0.9.0',
 };
 
 export const CONFIG = {
+  placement: {
+    edgeMargin: 23, castleMargin: 31, spacing: 58, wallSnap: 36, roadJunctionMargin: 36,
+    refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
+  },
   difficulty: {
     easy: { name: 'Leicht', enemies: 0.8, desc: 'Weniger gewöhnliche Gegner pro Nacht.' },
     normal: { name: 'Normal', enemies: 1, desc: 'Gegnerzahl wie bisher.' },
