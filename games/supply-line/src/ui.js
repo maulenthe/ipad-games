@@ -458,7 +458,7 @@ export function createUI(root, handlers) {
     unlockCard.replaceChildren(
       el('div', { class: 'unlock-head' }, iconCanvas('hq', 36), el('b', {}, t.title)),
       el('p', {}, t.text),
-      el('p', { class: 'unlock-tip' }, el('b', {}, 'Sterne: '), t.stars),
+      el('div', { class: 'star-list' }, ...t.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
       el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
     unlockCard.classList.remove('hidden');
   }
@@ -590,6 +590,9 @@ export function createUI(root, handlers) {
   let titleOpen = false;
   const stars = (n, max = 3) => el('span', { class: 'stars', 'aria-label': `${n} von ${max} Sternen` },
     ...Array.from({ length: max }, (_, i) => el('i', { class: i < n ? 'on' : '' }, '★')));
+  // Stars of one map: victory, lives, challenge – in this order, each one on or off.
+  const markStars = (k = {}) => el('span', { class: 'stars', 'aria-label': `${(k.win ? 1 : 0) + (k.lives ? 1 : 0) + (k.challenge ? 1 : 0)} von 3 Sternen` },
+    el('i', { class: k.win ? 'on' : '' }, '★'), el('i', { class: k.lives ? 'on' : '' }, '★'), el('i', { class: k.challenge ? 'on' : '' }, '★'));
   const titleBtn = (label, sub, onclick, cls = '') =>
     el('button', { class: `title-btn ${cls}`, onclick }, el('b', {}, label), sub ? el('span', {}, sub) : '');
 
@@ -652,9 +655,11 @@ export function createUI(root, handlers) {
       drawMapPreview(pic, m.id, 300);
       const info = el('span', { class: 'rec' }, '');
       const st = el('span', { class: 'card-stars' });
+      // Third star: the map challenge is visible before the start (FEEDBACK Gesellschafter 2026-11-30).
+      const chal = el('span', { class: 'card-chal' });
       const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
-        el('span', { class: 'map-no' }, `Karte ${i + 1}`), pic, el('b', {}, m.name), st, el('span', { class: 'blurb' }, m.blurb), info);
-      return { card, info, st, m };
+        el('span', { class: 'map-no' }, `Karte ${i + 1}`), pic, el('b', {}, m.name), st, el('span', { class: 'blurb' }, m.blurb), chal, info);
+      return { card, info, st, chal, m };
     });
     const diffBtns = levels.map((l) => el('button', { class: 'seg-btn', 'data-diff': l.id, onclick: () => setDiff(l.id) }, l.name));
     const diffText = el('p', { class: 'diff-blurb' }, '');
@@ -679,16 +684,20 @@ export function createUI(root, handlers) {
       for (const b of diffBtns) b.classList.toggle('active', b.dataset.diff === id);
       const l = levels.find((x) => x.id === id);
       diffText.textContent = l.blurb;
-      for (const { card, info, st, m } of cards) {
+      for (const { card, info, st, chal, m } of cards) {
         card.classList.toggle('locked', !m.unlocked);
-        st.replaceChildren(m.unlocked ? stars(m.stars[id] ?? 0) : '');
+        st.replaceChildren(m.unlocked ? markStars(m.marks[id]) : '');
+        const k = m.marks[id] ?? {};
+        chal.replaceChildren(
+          el('span', { class: k.lives ? 'on' : '' }, `★ Sieg mit mindestens ${m.lives[id]} Leben`),
+          m.challenge ? el('span', { class: k.challenge ? 'on' : '' }, `★ Herausforderung: ${m.challenge}`) : '');
         info.textContent = m.unlocked ? `Rekord (${l.name}): ${m.records[id]}` : `Gesperrt: Gewinne zuerst ${m.lockedBy}.`;
       }
       label();
     }
     openModal(
       el('h2', {}, 'Kampagne'),
-      el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Mehr Leben am Ende bringen mehr Sterne.'),
+      el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Sterne: Sieg, wenig Leben verloren und die Herausforderung der Karte.'),
       el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
       el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
       diffText,
@@ -715,7 +724,7 @@ export function createUI(root, handlers) {
         el('li', {}, 'Die Wartungshalle (Forschung „Wartung“) braucht Eisen. Wähle Schnellfeuer für mehr Feuerrate oder Sparbetrieb für weniger Munition.'),
         el('li', {}, 'Baue ein Labor für Forschung. Pausiere es, wenn deine Türme die Bolzen brauchen. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
         el('li', {}, 'Halte alle Wellen der Karte. In der letzten Welle kommt ein Boss. Nach dem Sieg spielst du mit „Weiterspielen (Endlos)“ weiter, bis deine Leben aufgebraucht sind.'),
-        el('li', {}, 'Kampagne: Gewinne eine Karte, dann ist die nächste frei. Mit mindestens 50 % deiner Leben bekommst du 2 Sterne, mit 90 % 3 Sterne.'),
+        el('li', {}, 'Kampagne: Gewinne eine Karte, dann ist die nächste frei. Jede Karte hat 3 Sterne: Sieg, Sieg mit mindestens 75 % deiner Leben und die Herausforderung der Karte (z. B. „Höchstens 4 Depots“).'),
       ),
       el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
     );
@@ -914,9 +923,16 @@ export function createUI(root, handlers) {
       el('span', { class: 'muted' }, `${opts.mapName} · ${m.difficulty} · ${waves} · ${formatTime(m.time)}`),
       opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? '★ Neuer Rekord' : `Rekord: ${opts.record.text}`) : '');
     // SL-020: stars of this victory and maps it set free.
-    const camp = opts.stars ? el('div', { class: 'end-stars' }, stars(opts.stars.gained),
-      el('span', {}, opts.stars.gained > opts.stars.prev && opts.stars.prev > 0 ? `Mehr Sterne als bisher (${opts.stars.prev} → ${opts.stars.gained})`
-        : opts.stars.gained < 3 ? `Für ${opts.stars.gained + 1} Sterne: Gewinne mit mindestens ${opts.stars.need} Leben.` : 'Alle Sterne geholt.'),
+    // Each star with its reason; a star from an earlier match stays (stars of different matches add up).
+    const S = opts.stars;
+    const starRow = (on, before, text) => el('div', { class: `star-row${on ? ' on' : before ? ' kept' : ''}` }, el('i', {}, '★'),
+      el('span', {}, text, !on && before ? ' (schon früher geholt)' : ''));
+    const camp = S ? el('div', { class: 'end-stars' },
+      el('div', { class: 'star-list' },
+        starRow(true, true, 'Sieg'),
+        starRow(S.marks.lives, S.before.lives, S.marks.lives ? `Wenig Leben verloren (${m.lives} Leben)` : `Gewinne mit mindestens ${S.need} Leben`),
+        S.challenge ? starRow(S.marks.challenge, S.before.challenge, S.marks.challenge ? `Herausforderung: ${S.challenge}` : `Herausforderung verfehlt: ${S.challenge}`) : ''),
+      el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`),
       ...(opts.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`))) : '';
     openModal(
       head,
@@ -1078,7 +1094,7 @@ export function createUI(root, handlers) {
     showBossCard,
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
     setGoal(m) {
-      const key = JSON.stringify([m.done, m.total, m.endless, m.stars, m.segments.map((g) => g.state[0])]);
+      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.challenge?.broken, m.segments.map((g) => g.state[0])]);
       goal = m;
       if (key === goalKey) return;
       goalKey = key;
@@ -1086,7 +1102,10 @@ export function createUI(root, handlers) {
       goalLabel.textContent = endless ? `${m.done} · Endlos` : `${Math.min(m.total, m.done + (m.segments.some((g) => g.state === 'now') ? 1 : 0))}/${m.total}`;
       goalTrack.classList.toggle('hidden', endless);
       if (!endless) goalTrack.replaceChildren(...m.segments.map((g) => el('i', { class: `${g.state}${g.boss ? ' bw' : ''}` })));
-      goalStars.replaceChildren(...[1, 2, 3].map((n) => el('i', { class: n <= m.stars ? 'on' : '' }, '★')));
+      // ★ victory · ★ lives · ★ challenge (the third one has a ring; crossed out once missed).
+      const ch = m.challenge;
+      goalStars.replaceChildren(el('i', { class: m.marks.win ? 'on' : '' }, '★'), el('i', { class: m.marks.lives ? 'on' : '' }, '★'),
+        el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
       goalBtn.setAttribute('aria-label', `Welle ${m.done} von ${m.total}, ${m.stars} Sterne`);
     },
     setFp(fp, canResearch) {

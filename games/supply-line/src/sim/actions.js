@@ -9,6 +9,7 @@ import { upgradeTower } from './towers.js';
 import { isOver } from './state.js';
 import { recordSpend } from './stats.js';
 import { setMode } from './service.js';
+import { stepChallenge } from './challenge.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
 export function refundFor(b) {
@@ -16,6 +17,12 @@ export function refundFor(b) {
 }
 
 export function applyAction(state, action) {
+  const r = runAction(state, action);
+  if (r.ok) stepChallenge(state); // map challenge: a build or upgrade over the limit breaks it for good
+  return r;
+}
+
+function runAction(state, action) {
   if (action.type === 'endless') {
     return continueEndless(state) ? { ok: true } : { ok: false, reason: 'Endlos geht erst nach dem Sieg' };
   }

@@ -6,6 +6,7 @@ import { SAVE_VERSION, createState } from './state.js';
 import { CONFIG } from '../config.js';
 import { ensureStats } from './stats.js';
 import { stepLearn } from './learn.js';
+import { stepChallenge } from './challenge.js';
 
 const STEPS = {
   // v1 (foundation build, only tap markers) -> v2 (real game). Nothing worth keeping:
@@ -113,6 +114,12 @@ const STEPS = {
   14: (s) => {
     s.learned ??= {};
     stepLearn(s);
+    return s;
+  },
+  // v15 (v0.26) -> v16: map challenge (third star). A running match keeps it unless it is broken already.
+  15: (s) => {
+    s.challenge ??= { broken: false, wave: 0 };
+    stepChallenge(s);
     return s;
   },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.

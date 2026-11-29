@@ -139,6 +139,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Neues Spiel** | Startet die nächste Karte der Kampagne, die du auf dieser Schwierigkeit noch nicht gewonnen hast. | Neue Partie (als Knopf) |
 | **Kampagne** | Alle Karten in fester Reihenfolge. Gewinne eine Karte, dann ist die nächste frei. | Story, Feldzug, Karriere |
 | **frei / gesperrt** | Eine Karte ist frei, wenn du die Karte davor gewonnen hast (beliebige Schwierigkeit). Eine gesperrte Karte zeigt, welche Karte du zuerst gewinnen musst. | freigeschaltet (im Spieltext), verschlossen |
-| **Stern** | Bewertung eines Siegs je Karte und Schwierigkeit: 1 Stern = Sieg, 2 Sterne = mindestens 50 % der Start-Leben, 3 Sterne = mindestens 90 %. Es zählt der beste Sieg. | Punkte, Medaille, Wertung |
+| **Stern** | Bewertung je Karte und Schwierigkeit. 3 Sterne: Sieg, Sieg mit mindestens 75 % der Start-Leben, Sieg mit gehaltener Herausforderung. Sterne aus verschiedenen Partien zählen zusammen. | Punkte, Medaille, Wertung |
+| **Herausforderung** | Grenze einer Kampagnenkarte für die ganze Partie, z. B. „Höchstens 4 Depots“. Bringt den dritten Stern. Steht vor dem Start auf der Karte. Einmal verfehlt, bleibt sie verfehlt. | Challenge, Bonusziel, Aufgabe |
 | **Einstellungen** | Tipps, Tutorial neu starten, Spielstand exportieren/importieren, Entwickler-Anzeige. | Optionen |
 | **Neu-Karte** | Karte beim Öffnen eines Systems im Kohlental (Depot, Labor und Forschung, Turm-Ausbau). Sie sagt, wozu es dient und wann es sich lohnt. | Popup, Freischalt-Dialog |

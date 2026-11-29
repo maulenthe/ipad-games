@@ -641,3 +641,20 @@ textarea {
 .rp-top b { color: var(--text); }
 .rp-chart-box { display: flex; flex-direction: column; gap: 3px; }
 .rp-tip { font-size: 13px; color: var(--warn); line-height: 1.3; }
+
+/* Stars: ★ victory · ★ lives · ★ map challenge (FEEDBACK Gesellschafter 2026-11-30). */
+.goal-stars i.ch { position: relative; }
+.goal-stars i.ch::after { content: ''; position: absolute; inset: 1px -1px 0; border: 1.5px solid var(--brass); border-radius: 50%; opacity: .7; }
+.goal-stars i.ch.x { color: var(--danger); opacity: .55; text-decoration: line-through; }
+.goal-stars i.ch.x::after { border-color: var(--danger); }
+.star-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.star-row { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
+.star-row i { font-style: normal; font-size: 20px; color: var(--muted); opacity: .4; width: 22px; text-align: center; }
+.star-row.on, .star-row.kept { color: var(--text); }
+.star-row.on i { color: var(--gold); opacity: 1; }
+.star-row.kept i { color: var(--gold); opacity: .6; }
+.star-row.bad, .star-row.bad i { color: var(--danger); opacity: 1; }
+.end-stars .star-list { flex-basis: 100%; }
+.card-chal { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
+.card-chal .on { color: var(--gold); }
+.map-card.locked .card-chal { visibility: hidden; }

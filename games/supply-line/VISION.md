@@ -18,10 +18,18 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
 - **Grafik klar und minimal** (Richtung Mini Metro): Lesbarkeit vor Details, kein Zierrat, der die Karte unruhig macht.
 - **Nach v1.0:** v1.1 Kommandant mit Talentbaum über alle Karten, v1.2 neue Ketten und Türme. Audio bleibt gestrichen.
 
+**Fahrplan für langen Spielspaß (Gesellschafter, 2026-11-30 00:05)** – Supply Line ist das Lieblingsspiel. Breite vor Tiefe, jede Stufe einzeln rund:
+1. **v1.0 – Kampagne mit 5 Karten.** Jede Karte bringt genau **eine neue Idee**, die das Nachschub-Puzzle verändert (Karte 3: Kette D + Tesla, Karte 4: knappe Rohstoffe oder Flussquerung für Lieferwege, Karte 5: Finale mit zwei Fronten).
+   Jede Karte hat 3 Sterne: Sieg, wenig Leben verloren, **Karten-Herausforderung** (vor dem Start sichtbar). ✅ Sterne mit Herausforderung (v0.27.0).
+2. **v1.1 – Kommandant mit Talentbaum:** Sterne geben Talentpunkte. 3 Äste (Logistik, Industrie, Feuerkraft) mit je 4–5 Knoten, spürbar, aber fair. Jederzeit neu verteilbar. Neue Sterne auf alten Karten bringen neue Punkte.
+3. **v1.2 – Neue Ketten und Türme:** Jede Kette bringt ein neues Puzzle (anderes Gut, andere Lieferlogik) und einen Turm mit eigener Rolle.
+4. **v1.3 – Wiederspielwert:** Endlos mit Modifikatoren („Gegner schneller“, „Depots teurer“), Rekord je Karte und Schwierigkeit.
+Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt es nach 2 Stunden noch neue Ziele?
+
 | # | Punkt | Backlog |
 |---|---|---|
 | 1 | ✅ **Hauptmenü:** Neues Spiel, Weiterspielen, Kampagne, Schwierigkeit, Anleitung, Einstellungen. | SL-020 |
-| 2 | **Kampagne mit 5 Karten:** Karten nacheinander freischalten, 1–3 Sterne je Karte. Jede Karte so lang, wie sie trägt, und mit etwas Neuem. Endlos bleibt optional. (Gerüst und 2 Karten fertig.) | SL-020, SL-021, SL-015, SL-032 |
+| 2 | **Kampagne mit 5 Karten:** Karten nacheinander freischalten, 3 Sterne je Karte (Sieg, Leben, Herausforderung). Jede Karte so lang, wie sie trägt, und mit genau einer neuen Idee. Endlos bleibt optional. (Gerüst, Sterne mit Herausforderung und 2 Karten fertig.) | SL-020, SL-021, SL-033, SL-032 |
 | 3 | ✅ **Gestaffeltes Lernen in der ersten Karte:** Kette → Netz/Depot → Forschung → Turm-Ausbau. Jede Freischaltung erklärt kurz, wozu sie dient und wann sie sich lohnt. | SL-022 |
 | 4 | ✅ **Bau-Vorschläge für das Netz:** Beim Bauen zeigt das Spiel, wo ein Depot das Netz erweitert und welche Türme dann versorgt sind. Die Lieferwege eines Turms sind beim Antippen sichtbar. Das HQ ist als Zentrum erkennbar. | SL-020 (HQ), SL-023 |
 | 5 | **Erfolg spürbar:** Bilanz nach der Welle, klare Ursache bei Niederlage. | SL-024 |
@@ -47,16 +55,19 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
 
 - Die Karten bilden eine feste Reihenfolge (`CONFIG.campaign.order`). Karte 1 ist immer frei.
 - Eine Karte ist frei, wenn die Karte davor in **einer beliebigen** Schwierigkeit gewonnen ist. Gespielte Karten bleiben frei.
-- **Sterne je Karte und Schwierigkeit** (nur bei Sieg, Werte in `CONFIG.campaign.stars`):
-  - 1 Stern: Sieg.
-  - 2 Sterne: Sieg mit mindestens 50 % der Start-Leben.
-  - 3 Sterne: Sieg mit mindestens 90 % der Start-Leben.
-- Der Endlos-Modus nach dem Sieg ändert die Sterne nicht. Die Sterne zählen den besten Sieg.
+- **3 Sterne je Karte und Schwierigkeit** (nur bei Sieg, Werte in `CONFIG.campaign.stars`, Gesellschafter 2026-11-30):
+  - ★ Sieg.
+  - ★ Sieg mit mindestens 75 % der Start-Leben („wenig Leben verloren“).
+  - ★ Sieg mit gehaltener **Herausforderung** der Karte (`campaign.challenge`, `src/sim/challenge.js`). Die Herausforderung ist eine Grenze für die ganze Partie
+    (Arten: `maxBuilt` höchstens N Gebäude einer Art, `maxTier` kein Ausbau über Stufe N, `maxTowers` höchstens N Türme). Einmal verfehlt, bleibt sie verfehlt.
+    Sie steht vor dem Start in der Kampagne, beim Start oben und als Stern mit Ring in der Ziel-Leiste. Bau-Schild und Ausbau-Fenster warnen vorher.
+- Sterne aus verschiedenen Partien zählen zusammen (Leben-Stern in einer, Herausforderung in einer anderen). Der Endlos-Modus ändert die Sterne nicht.
+  Alte Sterne (v0.14–v0.26, Zahl 1–3) bleiben vollständig erhalten.
 - Jede Kampagnenkarte bringt höchstens 1–2 neue Systeme. Karte 1 lehrt die Grundlagen.
 - **Kartenlänge (SL-021, `CONFIG.maps[id].campaign`):** Jede Karte hat eigene Wellen (Auswahl aus dem Wellengerüst mit 40 Wellen) und eigene Forschung.
   Die letzte Welle jeder Karte bringt einen Boss. Nach dem Sieg geht Endlos mit dem Gerüst weiter.
-  - Karte 1 **Kohlental:** 14 Wellen, Gegner mit 90 % Lebenspunkten. Kette A, Netz, Forschung (ohne Ketten), Ausbau. Finale: Dampfkoloss.
-  - Karte 2 **Messingküste:** 15 Wellen. Neu: Kette B, Kette C, Wartungshalle. Finale: 2 Dampfkolosse.
+  - Karte 1 **Kohlental:** 14 Wellen, Gegner mit 90 % Lebenspunkten. Kette A, Netz, Forschung (ohne Ketten), Ausbau. Finale: Dampfkoloss. Herausforderung: Höchstens 4 Depots.
+  - Karte 2 **Messingküste:** 15 Wellen. Neu: Kette B, Kette C, Wartungshalle. Finale: 2 Dampfkolosse. Herausforderung: Kein Turm-Ausbau über Stufe 2.
   - Karte 3 (SL-015): Kette D (Tesla-Spule) und Signalturm.
 - **Gestaffeltes Lernen (SL-022, `campaign.learn`):** Im Kohlental öffnen sich die Systeme nacheinander: Depot nach der ersten Armbrust,
   Labor und Forschung nach Welle 2, Turm-Ausbau nach Welle 4. Jede Freischaltung zeigt eine Karte (Wozu? Wann lohnt es sich?).

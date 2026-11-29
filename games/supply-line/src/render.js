@@ -1419,7 +1419,7 @@ export function createRenderer(canvas) {
       ctx.moveTo(x + s * 0.75, y + s * 0.25); ctx.lineTo(x + s * 0.25, y + s * 0.75);
       ctx.stroke();
     }
-    if (g.label) pill(g.label, cx, y - T * 0.35, T, g.gain && g.gain.count ? THEME.ok : THEME.warn);
+    if (g.label) pill(g.label, cx, y - T * 0.35, T, !g.breaks && g.gain && g.gain.count ? THEME.ok : THEME.warn);
   }
 
   /** Text on a dark rounded plate (world coordinates, centred at x, bottom at y). */

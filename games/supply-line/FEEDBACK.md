@@ -13,6 +13,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   3. **v1.2 – Neue Ketten und Türme:** Jede neue Kette bringt ein neues Puzzle (anderes Gut, andere Lieferlogik) und einen Turm mit eigener Rolle.
   4. **v1.3 – Wiederspielwert:** Endlos mit Modifikatoren (z. B. „Gegner schneller“, „Depots teurer“) und Rekord je Karte und Schwierigkeit.
   Prüfe jede Stufe als Spieler: Will ich nach einer Karte sofort die nächste starten? Gibt es nach 2 Stunden noch neue Ziele?
+  → VISION.md §0 (Fahrplan) und BACKLOG.md (SL-032 Karten 3–5 mit je einer Idee, „Später“ v1.1–v1.3) angepasst. Stufe 1: Sterne mit Karten-Herausforderung erledigt in v0.27.0 (SL-033). Karten 3–5 folgen (SL-032).
 
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
   → Schritt 1 (SL-023) erledigt in v0.22.0. Neue Reihenfolge laut Richtungsentscheidung: SL-030, SL-026, SL-024/025.

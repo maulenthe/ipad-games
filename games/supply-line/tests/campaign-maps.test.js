@@ -105,7 +105,7 @@ test('records keep the wave count of their victory; a win beats a defeat at a la
   // A 40-wave victory from an older version stays a victory, with stars by its lives.
   const old = { [K]: { normal: { wave: 40, won: true, lives: 19 } } };
   assert.equal(recordText(old[K].normal), 'Sieg mit 19 Leben');
-  assert.equal(normalizeStars({}, old)[K].normal, 3);
+  assert.deepEqual(normalizeStars({}, old)[K].normal, { win: true, lives: true, challenge: false });
   assert.equal(isBetter({ wave: 3, won: true, lives: 1 }, { wave: 30, won: false, lives: 0 }), true);
 });
 
