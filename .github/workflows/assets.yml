@@ -5,7 +5,7 @@ name: Grafik-Pipeline (Bild-KI)
 on:
   push:
     branches: [main]
-    paths: ['games/*/assets/requests.json', 'games/*/assets/style.txt']
+    paths: ['games/*/assets/requests*.json', 'games/*/assets/style.txt']
   workflow_dispatch:
 
 permissions:

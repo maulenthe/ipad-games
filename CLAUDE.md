@@ -91,7 +91,7 @@ Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-B
   - `src/ui.js` – DOM-HUD und Panels.
   - `src/engine/` – Loop, Input, Kamera, Speichern. Darf pro Spiel erweitert werden.
 - **Grafik-Dateien per Bild-KI:** Trage Wünsche in `games/<slug>/assets/requests.json` ein (`[{ "name": "tower-archer", "prompt": "…", "size": "1024x1024", "background": "transparent" }]`, Name klein mit Bindestrich).
-  Den festen Stil des Spiels hält `assets/style.txt` (vor jeden Prompt gesetzt). Nach dem Merge auf `main` erzeugt die Action `assets.yml` die fehlenden PNGs und committet sie (`[ART]`).
+  Den festen Stil des Spiels hält `assets/style.txt` (vor jeden Prompt gesetzt). Der Art-Director bestellt über `assets/requests-art.json` (nicht anfassen). Nach dem Merge auf `main` erzeugt die Action `assets.yml` die fehlenden PNGs und committet sie (`[ART]`).
   Der Code lädt Bilder nur aus `assets/` und hat immer einen Canvas-Ersatz, solange ein Bild fehlt. Höchstens 8 neue Bilder pro Lauf (günstiges Modell, niedrige Qualität – der Gesellschafter zahlt pro Bild). Frag sparsam und gezielt: lieber ein Sprite-Blatt als viele Einzelbilder.
 - **Tests:** `games/<slug>/tests/*.test.js` mit `node:test`. Jede neue Spielregel bekommt einen Test. Für Balancing: Simulationstests, z. B. „eine passive Strategie verliert bis Nacht 5, eine sinnvolle gewinnt“.
 - **Token-sparsam arbeiten:** Smoke während der Arbeit nur fürs eigene Spiel (`npm run smoke -- <slug>`), Screenshots nur bei sichtbaren Änderungen ansehen (max. 2 pro Paket), Dateien abschnittsweise lesen, Logs mit `tail` kürzen.

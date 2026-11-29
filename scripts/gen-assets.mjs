@@ -20,9 +20,13 @@ if (!KEY) { console.log('IMAGE_API_KEY fehlt – nichts zu tun.'); process.exit(
 let made = 0;
 for (const slug of (await readdir(ROOT))) {
   const dir = join(ROOT, slug, 'assets');
-  const reqFile = join(dir, 'requests.json');
-  if (!existsSync(reqFile)) continue;
-  const reqs = JSON.parse(await readFile(reqFile, 'utf8'));
+  if (!existsSync(dir)) continue;
+  // requests.json (game agent) + requests-art.json (Art-Director) – separate files, so PRs do not collide.
+  const files = (await readdir(dir)).filter((f) => /^requests(-[a-z]+)?\.json$/.test(f));
+  const reqs = [];
+  for (const f of files) {
+    try { reqs.push(...JSON.parse(await readFile(join(dir, f), 'utf8'))); } catch (e) { console.log(`FEHLER ${slug}/${f}: ${e.message}`); process.exitCode = 1; }
+  }
   const style = existsSync(join(dir, 'style.txt')) ? (await readFile(join(dir, 'style.txt'), 'utf8')).trim() : '';
   for (const r of reqs) {
     if (made >= MAX) break;

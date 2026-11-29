@@ -1,5 +1,15 @@
 # Studio-Report
 
+> ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
+> | Agent | Wer | Takt (Berlin) | Aufgabe |
+> |---|---|---|---|
+> | NK + HT Entwicklung | Codex (Cloud) | je Spiel stündlich | Major Upgrades nach `FEEDBACK.md`, je Upgrade ein PR |
+> | SL Entwicklung | Claude | stündlich :13 | Supply Line nach `FEEDBACK.md`/BACKLOG |
+> | CEO Merge | Claude | stündlich :47 | Prüfen, mergen, Sperren, Deploy, Bild-Pipeline überwachen |
+> | Art-Director | Claude | alle 3 h :37 | Visuelle Prüfung aller Spiele, `style.txt`, Bildbestellung (`requests-art.json`), Grafik-Aufträge |
+> | QA Spieltest | Claude | alle 2 h :27 | Spielgefühl und Verständlichkeit, max. 3 Befunde je Spiel |
+> | CEO Tagesreview | Claude | täglich 9:41 | Bericht an Mauritz |
+
 > ## Gesellschafter-Entscheidungen (Stand 2026-11-29, 21:45, Interview mit dem CEO)
 > Details stehen als SOFORT-Auftrag oben in der `FEEDBACK.md` jedes Spiels. Sie schlagen ältere Vorgaben.
 > - **SL:** Kern = Nachschub-Puzzle. Netz-Vorschläge zuerst, Bauen mit Bestätigen und X-Knopf, Ausbau stärker als Neubau, v1.0 mit 5 Karten, Grafik klar und minimal. Danach Kommandant mit Talentbaum, dann neue Ketten.
