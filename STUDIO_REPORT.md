@@ -1,12 +1,14 @@
 # Studio-Report
 
-> ## Extern vergeben (seit 2026-11-29, 01:10)
-> - `nightfall-keep` → **Codex (GPT)**
-> - `hub-tycoon` → **Codex (GPT)** – Aufträge per `@codex` in Arbeits-Pull-Requests
+> ## Extern vergeben (seit 2026-11-29)
+> - `nightfall-keep` → **Codex (GPT), Co-CEO**
+> - `hub-tycoon` → **Codex (GPT), Co-CEO**
 >
 > Claude-Game-Agenten für diese Spiele: Session sofort beenden (CLAUDE.md Schritt 0a).
-> Grund: Claude-Kontingent schonen. Claude entwickelt nur noch `supply-line`. Der CEO steuert Codex über Arbeits-Pull-Requests (`@codex`). Jules entfällt (Dienst wird eingestellt, nur noch lesend).
-> Codex (GPT) entwickelt Nightfall Keep und Hub Tycoon. Der CEO übernimmt PRs nach Prüfung (Tests grün + Review).
+> Grund: Claude-Kontingent schonen. Claude entwickelt nur `supply-line`.
+> **Seit 2026-11-29 (Entscheidung des Gesellschafters):** Codex arbeitet als Co-CEO eigenständig und wählt seine Items selbst (`AGENTS.md`).
+> Lieferweg bleibt der Pull Request. Der CEO prüft stündlich (Tests, Smoke, Architektur) und macht den Squash-Merge.
+> `@codex`-Kommentare in PRs sind nur noch ein Zusatzweg, solange die GitHub-Verknüpfung von Codex fehlt.
 
 ## 2026-11-29 · Tages-Review (09:45)
 
