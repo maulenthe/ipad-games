@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.6.0',
+  version: '0.7.0',
 };
 
 export const CONFIG = {
@@ -34,6 +34,20 @@ export const CONFIG = {
   },
   save: {
     autosaveSeconds: 15,
+  },
+  tutorial: {
+    cities: ['BER', 'LON'],
+    steps: [
+      { event: 'start', text: 'Verbinde Städte. Passagiere wollen zur Stadt mit ihrem Symbol.' },
+      { event: 'route', text: 'Ziehe von Berlin nach London, um eine Route zu eröffnen.',
+        existingText: 'Sieh dir deine markierte Route auf der Karte an.' },
+      { event: 'selectRoute', text: 'Tippe auf die markierte Route.' },
+      { event: 'plane', text: 'Wähle ein verfügbares Flugzeug aus der Liste.' },
+      { event: 'price', text: 'Wähle im Routen-Panel eine Preisstufe.' },
+      { event: 'passengers', text: 'Tippe auf eine markierte Stadt. Das Flughafen-Panel listet wartende Passagiere nach Ziel.' },
+      { event: 'report', text: 'Warte auf die erste Monatsbilanz. Mit 3× läuft die Zeit schneller.',
+        readyText: 'Die Monatsbilanz ist da. Tippe oben auf das Diagramm.' },
+    ],
   },
   economy: {
     startCash: 2_000_000,

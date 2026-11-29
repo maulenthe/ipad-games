@@ -1,5 +1,5 @@
 // DOM HUD + menus + side panels. Large touch targets, German texts.
-import { GAME } from './config.js';
+import { CONFIG, GAME } from './config.js';
 
 export const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -41,7 +41,7 @@ export function createUI(root, handlers) {
     el('div', { class: 'hud-title' }, GAME.title, el('span', { class: 'hud-ver' }, ` v${GAME.version}`)),
     el('div', { class: 'hud-resources' }, resources),
     el('div', { class: 'hud-right' },
-      el('button', { class: 'btn report-btn', id: 'report-btn', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
+      el('button', { class: 'btn report-btn', id: 'report-btn', 'aria-label': 'Monatsbilanz', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
       ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
@@ -55,6 +55,16 @@ export function createUI(root, handlers) {
   // --- Side panel ------------------------------------------------------------
   const side = el('div', { class: 'side card hidden' });
   root.append(side);
+
+  const guideTitle = el('strong');
+  const guideText = el('p');
+  const guideNext = el('button', { class: 'btn accent', onclick: handlers.onTutorialContinue }, 'Weiter');
+  const guide = el('aside', { class: 'guide card', hidden: '', 'aria-live': 'polite' },
+    guideTitle, guideText, el('div', {}, guideNext,
+      el('button', { class: 'btn ghost', onclick: handlers.onTutorialSkip }, 'Tutorial überspringen')));
+  const markers = [0, 1].map(() => el('div', { class: 'guide-marker', hidden: '', 'aria-hidden': 'true' }));
+  root.append(...markers, guide);
+  let guideFocus = null;
   let sideKey = '';
 
   // --- Toast ---------------------------------------------------------------
@@ -93,6 +103,7 @@ export function createUI(root, handlers) {
       el('h2', {}, GAME.title),
       el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
       el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onTutorialRestart(); } }, 'Tutorial neu starten'),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Neues Spiel?'),
         el('p', {}, 'Achtung: Der aktuelle Spielstand geht verloren.'),
@@ -164,8 +175,33 @@ export function createUI(root, handlers) {
     openHelp,
     /** Modal that can't be dismissed by tapping the backdrop (e.g. game over). */
     openLockedModal(...content) { openModal(...content); modalLocked = true; },
-    setSpeed(speed) {
-      for (const b of speedButtons) b.classList.toggle('active', Number(b.dataset.speed) === speed);
+    setSpeed(speed, locked = false) {
+      for (const button of speedButtons) {
+        const value = Number(button.dataset.speed);
+        button.classList.toggle('active', value === speed);
+        button.disabled = locked && value !== 0;
+      }
+    },
+    showTutorial(text, index, selector, points, canContinue) {
+      const visible = Boolean(text) && modal.classList.contains('hidden');
+      const focus = visible && selector ? root.querySelector(selector) : null;
+      if (focus !== guideFocus) {
+        guideFocus?.classList.remove('guide-focus');
+        focus?.classList.add('guide-focus');
+        guideFocus = focus;
+        if (focus && side.contains(focus)) focus.scrollIntoView({ block: 'nearest' });
+      }
+      guide.hidden = !visible;
+      for (const [i, marker] of markers.entries()) {
+        const point = visible && points?.[i];
+        marker.hidden = !point;
+        if (point) marker.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, -50%)`;
+      }
+      if (!visible) return;
+      const heading = `Erste Route · ${index + 1} / ${CONFIG.tutorial.steps.length}`;
+      if (guideTitle.textContent !== heading) guideTitle.textContent = heading;
+      if (guideText.textContent !== text) guideText.textContent = text;
+      guideNext.hidden = !canContinue;
     },
     /** Items: [iconName, value, className?]. Only touches the DOM on change. */
     setResources(items) {

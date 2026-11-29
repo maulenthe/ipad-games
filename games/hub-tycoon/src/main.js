@@ -2,7 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { createState, step, isOver } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
-import { CITY, MAP_BOUNDS, distanceKm, pairKey } from './sim/geo.js';
+import { CITY, MAP_BOUNDS, arcPoint, distanceKm, pairKey } from './sim/geo.js';
 import { money, int } from './sim/format.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -13,11 +13,39 @@ import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, monthReport, movePanel } from './panels.js';
+import { advanceTutorial, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
-let state = saver.load() ?? createState();
+const loaded = saver.load();
+let state = loaded ?? createState();
+const endTutorial = CONFIG.tutorial.steps.length;
+const meta = saver.loadMeta({ step: loaded ? endTutorial : 0 });
+if (!Number.isInteger(meta.step) || meta.step < 0 || meta.step > endTutorial) meta.step = endTutorial;
+if (!loaded && meta.step < endTutorial) meta.step = 0;
+
+function tutorialPaused() {
+  return Boolean(tutorialStep(meta, state) && state.routes.length === 0);
+}
+
+function advance(event, routeId) {
+  if (!advanceTutorial(meta, state, event, routeId)) return;
+  saver.save(state);
+  saver.saveMeta(meta);
+  refreshSpeed();
+}
+
+function resetTutorial(step) {
+  meta.step = step;
+  saver.saveMeta(meta);
+  refreshSpeed();
+}
+
+function refreshSpeed() {
+  const paused = tutorialPaused();
+  ui.setSpeed(paused ? 0 : speed, paused);
+}
 let speed = 1;
 let speedBeforeModal = 1;
 let lastEventId = state.events.at(-1)?.id ?? 0;
@@ -59,9 +87,21 @@ resize();
 fitToCities();
 
 function dispatch(action) {
+  if (action.type === 'openRoute' && tutorialStep(meta, state) && !state.routes.length
+    && pairKey(action.a, action.b) !== pairKey(...CONFIG.tutorial.cities)) {
+    const reason = 'Ziehe für das Tutorial von Berlin nach London.';
+    ui.showToast(reason);
+    return { ok: false, reason };
+  }
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
-  if (result.ok && action.type === 'closeRoute') select(null);
+  if (result.ok && action.type === 'closeRoute') {
+    select(null);
+    if (!state.routes.length && tutorialStep(meta, state)) resetTutorial(1);
+  }
+  if (result.ok && action.type === 'openRoute') advance('route');
+  if (result.ok && action.type === 'addPlane') advance('plane', action.routeId);
+  if (result.ok && action.type === 'setPriceTier') advance('price', action.routeId);
   if (result.ok && action.type === 'upgradeAirport') {
     ui.showToast(CONFIG.airports.upgrades[action.kind].name + ' ausgebaut');
     updatePanels();
@@ -84,6 +124,7 @@ function select(sel) {
 
 function newGame() {
   state = createState();
+  if (meta.step < endTutorial) resetTutorial(0);
   lastWeekShown = 0;
   seenMonth = 0;
   lastEventId = 0;
@@ -94,13 +135,17 @@ function newGame() {
 }
 
 const ui = createUI(document.getElementById('ui'), {
-  onSpeed(s) { speed = s; ui.setSpeed(speed); },
+  onSpeed(s) { if (!tutorialPaused()) speed = s; refreshSpeed(); },
   onModal(open) {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
-    ui.setSpeed(speed);
+    refreshSpeed();
   },
+  onTutorialContinue() { advance(tutorialStep(meta, state)?.event, tutorialRoute(state)?.id); },
+  onTutorialSkip() { resetTutorial(endTutorial); },
+  onTutorialRestart() { select(null); fitToCities(); resetTutorial(0); },
   onNewGame: newGame,
   onReport() {
+    advance('report');
     seenMonth = state.lastMonth?.no ?? 0;
     ui.setReportBadge(false);
     ui.openModal(...monthReport(state, { closeModal: () => ui.closeModal() }));
@@ -108,18 +153,27 @@ const ui = createUI(document.getElementById('ui'), {
   onToggleDev() { devOverlay = !devOverlay; if (!devOverlay) ui.setDev(null); },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); select(null); fitToCities(); return null; }
+    try { state = saver.importCode(code); resetTutorial(endTutorial); saver.save(state); select(null); fitToCities(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
 });
-ui.setSpeed(speed);
+refreshSpeed();
 
 attachInput(canvas, {
   onTap(x, y) {
     const ap = pickAirport(state, cam, x, y);
-    if (ap) { select({ kind: 'airport', id: ap }); return; }
+    if (ap) {
+      select({ kind: 'airport', id: ap });
+      const route = tutorialRoute(state);
+      if (ap === route?.a || ap === route?.b) advance('passengers');
+      return;
+    }
     const r = pickRoute(state, cam, x, y);
-    if (r !== null) { select({ kind: 'route', id: r }); return; }
+    if (r !== null) {
+      select({ kind: 'route', id: r });
+      advance('selectRoute', r);
+      return;
+    }
     select(null);
   },
   onDragStart(x, y) {
@@ -143,7 +197,7 @@ attachInput(canvas, {
     view.drag = null;
     if (!d?.target) return;
     const r = dispatch({ type: 'openRoute', a: d.from, b: d.target });
-    if (r.ok) select({ kind: 'route', id: r.routeId });
+    if (r.ok && tutorialStep(meta, state)?.event !== 'selectRoute') select({ kind: 'route', id: r.routeId });
   },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
@@ -211,7 +265,26 @@ function updatePanels() {
   if (panel) ui.showSide(...panel, selectionScreenX(s) > cam.viewW * 0.55 ? 'left' : 'right');
   else if (s) select(null);
   ui.setFleet(...fleetBar(state, panelCtx));
-  ui.setHint(hintText());
+  ui.setHint(tutorialStep(meta, state) ? null : hintText());
+}
+
+function updateTutorial() {
+  const step = tutorialStep(meta, state);
+  const route = tutorialRoute(state);
+  const reselect = (step?.event === 'plane' || step?.event === 'price')
+    && (view.selected?.kind !== 'route' || view.selected.id !== route?.id);
+  const target = reselect ? { route } : tutorialTarget(meta, state);
+  const text = reselect ? 'Tippe auf die markierte Route, um weiterzumachen.'
+    : step?.event === 'route' && route ? step.existingText
+    : step?.event === 'report' && state.lastMonth ? step.readyText : step?.text;
+  let points = target?.cities?.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));
+  if (target?.route) {
+    const middle = {};
+    arcPoint(route.a, route.b, 0.5, middle);
+    points = [worldToScreen(cam, middle.x, middle.y)];
+  }
+  const canContinue = step?.event === 'start' || (step?.event === 'route' && Boolean(route));
+  ui.showTutorial(text, meta.step, target?.selector, points, canContinue);
 }
 
 function showEvents() {
@@ -265,7 +338,7 @@ function updateDev(now) {
 let uiTimer = 0;
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
-  getSpeed: () => speed,
+  getSpeed: () => tutorialPaused() ? 0 : speed,
   update: (dt) => {
     const t0 = performance.now();
     step(state, dt);
@@ -282,13 +355,13 @@ const loop = createLoop({
       updateReportBadge();
       showGameOver();
     }
+    updateTutorial();
     renderer.draw(state, cam, view, now);
     perf.renderMs = perf.renderMs * 0.9 + (performance.now() - now) * 0.1;
     updateDev(now);
   },
 });
 loop.start();
-if (state.day === 0 && state.routes.length === 0) ui.openHelp();
 
 // Autosave + save and pause when the app goes to the background (important on iPad).
 setInterval(() => { if (!errored) saver.save(state); }, CONFIG.save.autosaveSeconds * 1000);
@@ -297,7 +370,7 @@ document.addEventListener('visibilitychange', () => {
   if (!errored) saver.save(state);
   speed = 0;
   speedBeforeModal = 0;
-  ui.setSpeed(speed);
+  refreshSpeed();
 });
 
 // Global error handling: pause, keep the last good save, let the player decide.
@@ -313,7 +386,7 @@ function onFatal(err) {
     el('button', { class: 'btn wide accent', onclick: () => { errored = false; ui.closeModal(); } }, 'Weiterspielen'),
     el('button', { class: 'btn wide', onclick: () => {
       const restored = saver.load() ?? saver.loadBackup();
-      if (restored) { state = restored; select(null); fitToCities(); }
+      if (restored) { state = restored; resetTutorial(endTutorial); select(null); fitToCities(); }
       errored = false;
       ui.closeModal();
       ui.showToast(restored ? 'Letzter Stand geladen' : 'Kein gespeicherter Stand gefunden');
@@ -328,6 +401,7 @@ window.__game = { get state() { return state; }, dispatch, cam, view, select };
 window.__smoke = () => {
   ui.closeModal();
   if (state.routes.length > 0) return;
+  resetTutorial(endTutorial);
   for (const [a, b, n] of [['LON', 'PAR', 1], ['LON', 'MAD', 1], ['PAR', 'ROM', 1]]) {
     const r = dispatch({ type: 'openRoute', a, b });
     for (let i = 0; i < n; i++) dispatch({ type: 'addPlane', routeId: r.routeId });
