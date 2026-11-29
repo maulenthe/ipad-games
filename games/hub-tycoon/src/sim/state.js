@@ -7,9 +7,10 @@ import { updatePlanes } from './flights.js';
 
 import { createDevelopment, hasDevelopment, recordProfit } from './development.js';
 import { createPlane } from './fleet.js';
+import { scenarioFor } from './scenarios.js';
 import { newUpgrades } from './airport.js';
 
-export const SAVE_VERSION = 10; // v5 also introduced state.service (see migrate.js)
+export const SAVE_VERSION = 11; // v5 also introduced state.service (see migrate.js)
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -35,15 +36,15 @@ export function createNewGame(mode = 'free', seed = Date.now()) {
 }
 
 export function createState(seed = Date.now(), mode = 'free', quietStart = false) {
-  const scenario = mode === 'scenario';
-  const startingCities = scenario ? CONFIG.scenario.cities : quietStart ? CONFIG.earlyGame.cities : null;
+  const scenario = scenarioFor(mode);
+  const startingCities = scenario?.cities ?? (quietStart ? CONFIG.earlyGame.cities : null);
   const unlocked = startingCities ? [...startingCities] : CITIES.slice(0, CONFIG.cities.startCount).map(c => c.id);
-  const aircraft = scenario ? CONFIG.scenario.aircraft : quietStart ? CONFIG.earlyGame.aircraft : null;
+  const aircraft = scenario?.aircraft ?? (quietStart ? CONFIG.earlyGame.aircraft : null);
   const airports = {};
   for (const id of unlocked) airports[id] = createAirport();
   return {
     saveVersion: SAVE_VERSION,
-    mode: scenario ? 'scenario' : 'free',
+    mode: scenario ? mode : 'free',
     quietStart,
     seed,
     rng: seedRng(seed),
@@ -55,7 +56,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     reputation: CONFIG.reputation.start,
     service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
     unlocked,
-    nextUnlockDay: scenario ? CONFIG.scenario.days + 1 : quietStart ? CONFIG.earlyGame.firstUnlockDay : CONFIG.cities.unlockEveryDays,
+    nextUnlockDay: scenario?.firstUnlockDay ?? (quietStart ? CONFIG.earlyGame.firstUnlockDay : CONFIG.cities.unlockEveryDays),
     airports,
     routes: [],
     planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
@@ -202,7 +203,9 @@ export function endGame(state, reason) {
 export function step(state, dt) {
   if (state.over) return;
   state.tick += 1;
-  const dDays = dt / CONFIG.time.secondsPerDay;
+  const scenario = scenarioFor(state.mode);
+  const elapsed = dt / CONFIG.time.secondsPerDay;
+  const dDays = scenario ? Math.min(elapsed, Math.max(0, scenario.days - state.day)) : elapsed;
   state.day += dDays;
   updatePlanes(state, dDays);
   while (!state.over && state.day >= state.lastDay + 1 - DAY_EPS) {
@@ -210,9 +213,9 @@ export function step(state, dt) {
     dailyUpdate(state);
     if (!state.over) updateReputation(state);
     if (state.lastDay % CONFIG.time.daysPerWeek === 0) weekSettlement(state);
-    if (!state.over && state.mode === 'scenario' && state.lastDay >= CONFIG.scenario.days) {
-      const stars = CONFIG.scenario.passengers.filter((target) => state.stats.delivered >= target).length;
-      state.day = CONFIG.scenario.days;
+    if (!state.over && scenario && state.lastDay >= scenario.days) {
+      const stars = scenario.passengers.filter((target) => state.stats.delivered >= target).length;
+      state.day = scenario.days;
       state.over = { reason: 'scenario', day: state.day, stars };
     }
   }

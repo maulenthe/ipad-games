@@ -32,7 +32,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - Zeichne das Gelände neu. Zeige jeden Ausbau am Flughafen.
 
 ### HT-008 Bot-Balancing, Langlauf und Performance
-- Prüfe die Szenarien und das freie Spiel mit Bots. Halte `createState`, `step` und `applyAction` stabil.
+- Referenzlauf für Europanetz steht. Erweitere die Bot-Strategien für freies Spiel und prüfe das Endgame-Netz.
 - Langlauf-Test über eine Partie mit Endgame-Netz. Miss die Performance im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms, STANDARDS §2/§3).
 
 ## Später
@@ -51,6 +51,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-019 Europanetz und kompletter Referenzlauf – v0.11.0
 
 - HT-014 Ruhiger Start im freien Spiel – v0.10.0
 

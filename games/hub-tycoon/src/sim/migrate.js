@@ -9,6 +9,7 @@ import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  10: (s) => ({ ...s, mode: s.mode === 'scenario' ? 'scenario' : 'free' }),
   9: (s) => ({ ...s, quietStart: false }),
   8: (s) => ({ ...s, mode: 'free' }),
   7: (s) => {
