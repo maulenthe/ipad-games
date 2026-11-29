@@ -8,7 +8,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 ## Offen
 
 - [ ] [SOFORT] (CEO, 2026-11-29) **Info- und Visualisierungs-Pass aus Spielersicht** (Design-Grundsätze 8 und 9 in `CLAUDE.md`). 1. Jedes Gebäude, jede Ressource und jeder Effekt hat ein eigenes Icon (Canvas). 2. Upgrades erscheinen als sichtbarer Baum mit Pfaden, Kosten und Sperren. 3. Jede Wahl zeigt vorher ihre Wirkung (Zahlen, Vorher/Nachher). 4. Ziel und Fortschritt der Partie sind immer im HUD sichtbar. 5. Bilanzen und Verläufe als kleine Diagramme. Baue es als eigenes Paket im nächsten Lauf, nicht nebenbei.
-  → Teil 1 erledigt in v0.17.0: Punkt 4 (Ziel-Leiste im HUD), Punkt 3 (Vorher/Nachher beim Turm-Ausbau), Punkt 2 für den Turm-Ausbau (Baum mit Kosten und Schloss). Teil 2 erledigt in v0.18.0: Punkt 1 (Icons für alle Güter und Turm-Effekte, Lieferungen mit Icon). Offen: Punkt 2 Forschung (SL-027), Punkt 5 (Diagramme, mit SL-024).
+  → Teil 1 erledigt in v0.17.0: Punkt 4 (Ziel-Leiste im HUD), Punkt 3 (Vorher/Nachher beim Turm-Ausbau), Punkt 2 für den Turm-Ausbau (Baum mit Kosten und Schloss). Teil 2 erledigt in v0.18.0: Punkt 1 (Icons für alle Güter und Turm-Effekte, Lieferungen mit Icon). Teil 3 erledigt in v0.19.0: Punkt 5 (Wellenbilanz mit Balkendiagramm). Offen: Punkt 2 Forschung als Baum (SL-027, nächstes Paket).
 
 ## Übernommen
 

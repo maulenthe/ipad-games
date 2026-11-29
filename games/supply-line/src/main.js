@@ -19,7 +19,7 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
 import { bannerFor } from './hints.js';
-import { summarize } from './sim/stats.js';
+import { summarize, waveReport } from './sim/stats.js';
 import { getMap } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
@@ -734,7 +734,11 @@ function updateUI() {
       ui.showBanner(`Welle ${state.wave}`, names, CONFIG.anim.bannerSeconds * 1000);
     }
     if (state.phase === 'build' && prevPhase === 'wave') {
-      ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
+      // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
+      const rep = waveReport(state);
+      if (rep && !tutorialActive()) {
+        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '' });
+      } else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
     }
     prevPhase = state.phase;

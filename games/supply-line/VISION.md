@@ -22,7 +22,7 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
 | 8 | **Grafik:** flach, aber mit deutlich mehr Details: Rauch, Zahnräder, Schatten, Gelände, Animationen. | in jedem Item, Abschluss SL-028 |
 | 9 | **Balance** per Bot-Simulation für die kürzeren Karten. | SL-021 (Bot-Tests je Karte), SL-029 |
 
-**Stand v0.16.0:** 3/9 erledigt (✅). Teilweise: 4 (HQ), 8 (Schatten, Gelände), 9 (Bot-Tests je Karte).
+**Stand v0.19.0:** 3/9 erledigt (✅). Teilweise: 4 (HQ), 5 (Wellenbilanz, offen: Ursache der Niederlage), 7 (Ausbau als Baum mit Vorher/Nachher), 8 (Schatten, Gelände, Güter-Icons), 9 (Bot-Tests je Karte).
 
 ### 0.1 Hauptmenü (SL-020)
 

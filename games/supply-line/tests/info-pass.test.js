@@ -61,3 +61,33 @@ test('every good has its own icon, and so do the tower effects', async () => {
   for (const g of Object.keys(CONFIG.goods)) assert.ok(hasIcon(g), `icon for ${g}`);
   for (const k of ['damage', 'rate', 'range', 'splash', 'pierce', 'burn', 'chain']) assert.ok(hasIcon(k), `icon for ${k}`);
 });
+
+test('SL-024 wave report: numbers of the last wave are differences, not match totals', async () => {
+  const { playBot, SOLID_B } = await import('./helpers.js');
+  const { waveReport, summarize } = await import('../src/sim/stats.js');
+  const s = playBot(SOLID_B, { untilWave: 4, seed: 4 });
+  const r = waveReport(s);
+  const h = s.stats.history;
+  assert.equal(r.wave, h[h.length - 1].wave);
+  assert.equal(r.series.length, h.length);
+  assert.equal(r.series.reduce((a, x) => a + x.earned, 0), h[h.length - 1].earned, 'the bars add up to the gold earned so far');
+  assert.ok(r.earned > 0 && r.earned < s.stats.earned, 'one wave earns less than the whole match');
+  assert.ok(r.delivered > 0 && r.delivered <= s.stats.delivered);
+  assert.ok(r.supply >= 0 && r.supply <= 100);
+  assert.ok(r.top && CONFIG.buildings[r.top.type].tower, 'best tower of the wave');
+  assert.equal(r.lost, Math.max(0, h[h.length - 2].lives - h[h.length - 1].lives));
+  assert.ok(summarize(s), 'end screen still works');
+});
+
+test('SL-024 wave report: old history entries without the new fields count as 0', async () => {
+  const { createState } = await import('../src/sim/state.js');
+  const { waveReport } = await import('../src/sim/stats.js');
+  const s = createState(1, 'kohlental', 'normal');
+  assert.equal(waveReport(s), null);
+  s.stats.history = [{ wave: 1, lives: 20, gold: 100, leaked: 0, time: 30 }, { wave: 2, lives: 18, gold: 150, leaked: 2, time: 60, earned: 90 }];
+  const r = waveReport(s);
+  assert.equal(r.earned, 90);
+  assert.equal(r.lost, 2);
+  assert.equal(r.top, null);
+  assert.equal(r.supply, 100);
+});

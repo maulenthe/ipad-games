@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.18.0',
+  version: '0.19.0',
 };
 
 export const CONFIG = {
@@ -483,7 +483,8 @@ export const CONFIG = {
     // Build categories -> spending bucket (everything else counts as "Netz und Labor").
     buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },
     bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
-    readyWarn: 0.85, // below this share of wave time with ammo, the tip blames the supply
+    readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
+    reportSeconds: 9, // SL-024: the wave report stays this long (tap closes it earlier)
     towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers
     fewResearch: 4, // fewer researched nodes than this: the tip points to the lab
     // Tip texts (STANDARDS §10: ≤ 2 sentences, active, Du-Form). {n} = a percentage.

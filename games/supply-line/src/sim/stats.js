@@ -18,7 +18,8 @@ export function newStats() {
     fpMade: 0,
     towerTime: 0, // sum over towers of seconds alive during waves ...
     readyTime: 0, // ... of which they had ammo and were in the network
-    history: [], // per finished (or lost) wave: { wave, lives, gold, leaked, time }
+    history: [], // per finished (or lost) wave: { wave, lives, gold, leaked, time, earned, delivered, kills, towerTime, readyTime, top }
+    waveKills: {}, // tower id -> kills in the running wave (SL-024: best tower of the wave)
   };
 }
 
@@ -50,6 +51,7 @@ export function recordKill(state, src) {
   const s = state.stats;
   s.kills += 1;
   if (!src) return;
+  s.waveKills[src.id] = (s.waveKills[src.id] ?? 0) + 1;
   src.kills = (src.kills ?? 0) + 1;
   s.killsBy[src.type] = (s.killsBy[src.type] ?? 0) + 1;
   if (!s.best || src.kills > s.best.kills || s.best.id === src.id) {
@@ -85,7 +87,47 @@ export function recordWave(state) {
   const s = state.stats;
   const last = s.history[s.history.length - 1];
   if (last && last.wave === state.wave) return; // never twice for the same wave
-  s.history.push({ wave: state.wave, lives: state.lives, gold: state.gold, leaked: s.leaked, time: Math.round(state.time) });
+  // Best tower of this wave (most kills; ties: lower id).
+  let top = null;
+  for (const [id, kills] of Object.entries(s.waveKills ?? {})) {
+    const b = state.buildings.find((x) => x.id === Number(id));
+    if (b && (!top || kills > top.kills)) top = { type: b.type, kills };
+  }
+  s.waveKills = {};
+  s.history.push({
+    wave: state.wave, lives: state.lives, gold: state.gold, leaked: s.leaked, time: Math.round(state.time),
+    earned: s.earned, delivered: s.delivered, kills: s.kills, towerTime: s.towerTime, readyTime: s.readyTime, top,
+  });
+}
+
+/**
+ * Wave report (SL-024, Info-Pass Punkt 5): what the last finished wave brought, from the difference of two history
+ * entries. Old history entries without the new fields count as 0. Returns null before the first wave.
+ * series: gold earned and lives lost per wave so far (for the small bar chart).
+ */
+export function waveReport(state) {
+  const h = ensureStats(state).history;
+  if (!h.length) return null;
+  const series = h.map((e, i) => {
+    const p = i > 0 ? h[i - 1] : null;
+    return {
+      wave: e.wave,
+      earned: Math.max(0, (e.earned ?? 0) - (p?.earned ?? 0)),
+      lost: Math.max(0, (p ? p.lives : startLives(state)) - e.lives),
+    };
+  });
+  const e = h[h.length - 1];
+  const p = h.length > 1 ? h[h.length - 2] : null;
+  const towerTime = (e.towerTime ?? 0) - (p?.towerTime ?? 0);
+  const readyTime = (e.readyTime ?? 0) - (p?.readyTime ?? 0);
+  const supply = towerTime > 0 ? pct(readyTime, towerTime) : 100;
+  const last = series[series.length - 1];
+  return {
+    wave: e.wave, earned: last.earned, lost: last.lost, lives: e.lives,
+    delivered: Math.max(0, (e.delivered ?? 0) - (p?.delivered ?? 0)),
+    kills: Math.max(0, (e.kills ?? 0) - (p?.kills ?? 0)),
+    supply, short: supply < CONFIG.stats.readyWarn * 100, top: e.top ?? null, series,
+  };
 }
 
 const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);

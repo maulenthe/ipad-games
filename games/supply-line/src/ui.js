@@ -340,6 +340,59 @@ export function createUI(root, handlers) {
   root.append(techBtn);
   const unlockCard = el('div', { class: 'unlock-card hidden' });
   root.append(unlockCard);
+  // --- Wave report (SL-024, Info-Pass Punkt 5): numbers of the last wave and a small bar chart -------------
+  const report = el('div', { class: 'wave-report hidden', onclick: () => report.classList.add('hidden') });
+  root.append(report);
+  let reportTimer = 0;
+  function showWaveReport(m) {
+    const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
+    const dot = (cls) => el('i', { class: `res-dot ${cls}` });
+    const parts = [
+      el('div', { class: 'rp-head' }, el('b', {}, `Welle ${m.wave} geschafft`), el('span', { class: 'muted' }, 'Bilanz')),
+      el('div', { class: 'rp-grid' },
+        cell(dot('gold'), 'Gold verdient', `+${fmt(m.earned)}`, 'good'),
+        cell(dot('lives'), 'Leben verloren', m.lost ? `−${m.lost}` : '0', m.lost ? 'bad' : 'good'),
+        cell(iconCanvas('depot', 18), 'Lieferungen', fmt(m.delivered)),
+        cell(goodIcon('rate', 16), 'Versorgung', `${m.supply} %`, m.short ? 'bad' : 'good')),
+    ];
+    if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, 'Bester Turm: ', el('b', {}, m.topName), ` · ${m.top.kills} besiegt`)));
+    parts.push(reportChart(m.series, m.total));
+    if (m.short) parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. Baue mehr Fabriken oder ein Depot nahe der Front.`));
+    report.replaceChildren(...parts);
+    report.classList.remove('hidden');
+    clearTimeout(reportTimer);
+    reportTimer = setTimeout(() => report.classList.add('hidden'), CONFIG.stats.reportSeconds * 1000);
+  }
+
+  /** Bars: gold earned per wave (the last wave in gold), a red mark on waves that cost lives; empty slots for the waves to come. */
+  function reportChart(series, total = series.length) {
+    const W = 276;
+    const H = 46;
+    const c = el('canvas', { class: 'rp-chart', width: W * 2, height: H * 2 });
+    c.style.width = `${W}px`;
+    c.style.height = `${H}px`;
+    const ctx = c.getContext('2d');
+    ctx.scale(2, 2);
+    const n = Math.max(series.length, total, 1);
+    const slot = (W - 4) / n;
+    ctx.fillStyle = THEME.muted;
+    ctx.globalAlpha = 0.18;
+    for (let i = series.length; i < n; i++) { ctx.beginPath(); ctx.roundRect(2 + i * slot, H - 4, slot - 3, 2, 1); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    const max = Math.max(1, ...series.map((s) => s.earned));
+    const bw = slot - 3;
+    series.forEach((s, i) => {
+      const h = Math.max(2, ((H - 12) * s.earned) / max);
+      const x = 2 + i * slot;
+      ctx.fillStyle = i === series.length - 1 ? THEME.gold : THEME.brass;
+      ctx.globalAlpha = i === series.length - 1 ? 1 : 0.55;
+      ctx.beginPath(); ctx.roundRect(x, H - 2 - h, bw, h, 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      if (s.lost) { ctx.fillStyle = THEME.danger; ctx.beginPath(); ctx.arc(x + bw / 2, 5, 3, 0, Math.PI * 2); ctx.fill(); }
+    });
+    return el('div', { class: 'rp-chart-box' }, el('span', { class: 'muted small' }, 'Gold je Welle · rot: Leben verloren'), c);
+  }
+
   /** Tap on the HUD goal: what wins the map and what the stars need (texts from handlers.goalText). */
   function showGoalCard() {
     if (!goal) return;
@@ -866,6 +919,7 @@ export function createUI(root, handlers) {
       for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
       updateTabDots();
     },
+    showWaveReport,
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
     setGoal(m) {
       const key = JSON.stringify([m.done, m.total, m.endless, m.stars, m.segments.map((g) => g.state[0])]);

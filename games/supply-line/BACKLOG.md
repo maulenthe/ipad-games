@@ -8,8 +8,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.16.0:** Kurze Kampagnenkarten (SL-021) und gestaffeltes Lernen im Kohlental (SL-022) fertig.
-> Nächster Schritt: SL-023 Netz-Bauvorschläge, danach SL-025 Druck und Drama.
+> **Stand v0.19.0:** Info-Pass (Ziel-Leiste, Ausbau-Baum mit Vorher/Nachher, Güter-Icons) und Wellenbilanz fertig.
+> Nächster Schritt: SL-027 Forschungsbaum (letzter offener Punkt des Info-Passes), dann SL-023 Netz-Bauvorschläge, SL-024 Teil 2 (Ursache der Niederlage), SL-025 Druck und Drama.
 > Das Backlog folgt der v1.0-Checkliste (SL-020 bis SL-029).
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten (der solide Bot stand vor Welle 38 auf der Kippe).
 
@@ -19,7 +19,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - [ ] Tippst du einen Turm an, zeigt das Spiel die Route seiner Lieferungen und das Depot mit Engpass (rot mit Symbol).
 
 ### SL-024 Erfolg spürbar machen (Checkliste 5)
-- [ ] Wellenbilanz nach jeder Welle: Gold verdient, Leben verloren, Munition geliefert, bester Turm, Engpass.
+- [x] Wellenbilanz nach jeder Welle: Gold verdient, Leben verloren, Munition geliefert, bester Turm, Engpass. (v0.19.0)
 - [ ] Niederlage nennt die Ursache klar (Gegnerart, leere Türme, Engpass) und zeigt die Stelle auf der Karte.
 
 ### SL-025 Druck und Drama (Checkliste 6)
@@ -55,6 +55,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-024 Teil 1 Wellenbilanz (Checkliste 5, Info-Pass Punkt 5): Karte nach jeder Welle mit Gold, Leben, Lieferungen, Versorgung, bestem Turm, Balkendiagramm „Gold je Welle“ und Engpass-Hinweis. `waveReport()` in `stats.js` rechnet aus der Wellen-Historie (alte Einträge ohne neue Felder zählen als 0, daher ohne Migration) – v0.19.0
 
 - Info-Pass Teil 2 (FEEDBACK CEO, Punkt 1): Icons für alle 10 Güter und 7 Turm-Effekte (`src/icons.js`), Lieferungen als Marke mit Güter-Icon (Sprite je Gut, `drawImage`), Icons in den Zeilen des Infopanels. Test: jedes Gut hat ein Icon – v0.18.0
 

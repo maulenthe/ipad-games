@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.19.0 – 2026-11-29 · Bilanz nach jeder Welle
+- **Wellenbilanz:** Nach jeder Welle zeigt eine Karte oben links, was die Welle gebracht hat: Gold verdient, Leben verloren, Lieferungen und Versorgung (wie lange deine Türme Munition hatten).
+- **Bester Turm:** Die Bilanz nennt den Turm, der in dieser Welle die meisten Gegner besiegt hat.
+- **Kleines Diagramm:** Balken zeigen das Gold jeder Welle. Ein roter Punkt markiert Wellen, die Leben gekostet haben. Leere Plätze zeigen, wie viele Wellen noch kommen.
+- **Engpass klar benannt:** Hatten deine Türme zu oft keine Munition, sagt dir die Bilanz das und was du tun kannst.
+- Tippe auf die Karte, um sie zu schließen. Sonst verschwindet sie nach einigen Sekunden.
+
 ## v0.18.0 – 2026-11-29 · Jedes Gut hat sein Bild
 - **Güter mit Icons:** Holz, Bolzen, Erz, Kohle, Eisen, Granaten, Öl, Brandöl, Kupfer und Spulen haben jetzt ein eigenes Bild.
 - **Lieferungen auf der Karte:** Jede Lieferung ist eine runde Marke mit dem Bild ihres Guts. So siehst du sofort, was gerade wohin fährt.
