@@ -1,4 +1,5 @@
 // DOM HUD + menus. Large touch targets, German texts.
+import { menuArt } from './menu-art.js';
 import { GAME, CONFIG } from './config.js';
 import { buildOptions, conquestInfo } from './sim/actions.js';
 import { councilReason, hasDecree } from './sim/council.js';
@@ -79,12 +80,13 @@ export function createUI(root, handlers) {
       el('div', { class: 'home-layout' },
         el('div', { class: 'home-intro' },
           el('h1', {}, GAME.title),
-          el('p', {}, 'Verteidige die Burg, erobere neue Regionen und überstehe 30 Nächte.'),
+          menuArt(),
+          el('p', {}, 'Baue dein Reich am Tag. Sieh nachts, ob deine Verteidigung hält.'),
           ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
         el('div', { class: 'home-actions' },
-          canResume ? menuButton('Weiterspielen', closeModal, true) : el('p', { class: 'muted' }, 'Kein laufendes Spiel'),
-          menuButton('Neues Spiel', () => confirmNewGame(false), !canResume),
-          menuButton('Schwierigkeit · ' + CONFIG.difficulty[chosenDifficulty].name, openDifficulty),
+          ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
+          menuButton('Neues Spiel · ' + CONFIG.difficulty[chosenDifficulty].name, () => confirmNewGame(false), !canResume),
+          menuButton('Schwierigkeit wählen', openDifficulty),
           menuButton('Anleitung', openHelp),
           menuButton('Einstellungen', openSettings))),
     );
@@ -96,8 +98,8 @@ export function createUI(root, handlers) {
     const difficulty = chosenDifficulty;
     function launch() {
       closeModal();
-        if (restartGuide) handlers.onGuideRestart(difficulty);
-        else handlers.onNewGame(difficulty);
+      if (restartGuide) handlers.onGuideRestart(difficulty);
+      else handlers.onNewGame(difficulty);
     }
     if (!canResume) { launch(); return; }
     showMenuPanel(

@@ -48,3 +48,7 @@ Musik: Tag – leichte Laute/Harfe-artige Arpeggien; Nacht – tiefere, langsame
 4. Wellenvorschau erklären, Nacht beginnen.
 5. Feuerregen einsetzen.
 6. Morgen: Einkommen. Region erobern erklären (sobald verfügbar). Danach frei spielen.
+
+## Hauptmenü
+
+Im Hauptmenü liegt die Burg mit warmen Fenstern zwischen Tannen. Hügel, Mond und Straße bilden drei Tiefenebenen.

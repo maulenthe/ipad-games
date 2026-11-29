@@ -2,7 +2,7 @@
 
 > Festgelegt mit dem Gesellschafter am 2026-11-29. Entwicklungstempo: normal (Fokus des Studios liegt zuerst auf Supply Line).
 
-## v1.0-Checkliste
+## Version 1.0
 
 Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026. Sie geben den Stand für die erste v1.0 vor.
 
@@ -75,10 +75,10 @@ Starte die Nacht über den Spielknopf. Ziehen und Aufziehen bewegen die Karte.
 
 Bilderbuch-Märchen mit kräftigen Farben und gezeichneten Formen auf Canvas. Nachts zeigen Licht und Bewegung die Verteidigung.
 
-## 9. Version 1.0
+## 9. Weitere Inhalte
 
-Die verbindlichen Punkte stehen in der v1.0-Checkliste. Zweite Karte und neue aktive Königsfähigkeiten bleiben spätere Ausbaustufen.
+Eine zweite Karte folgt nach v1.0.
 
 ## 10. Nicht-Ziele
 
-Steuerbarer Held, freies Bauen, Mikromanagement einzelner Soldaten, Multiplayer, Meta-Progression zwischen Partien (vorerst).
+Steuerbarer Held, Mikromanagement einzelner Soldaten, Multiplayer, Meta-Progression zwischen Partien (vorerst).

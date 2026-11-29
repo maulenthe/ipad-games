@@ -2,6 +2,8 @@
 
 ## v0.8.0 – 2026-11-29 · Hauptmenü
 
+Das Hauptmenü zeigt die Burg im Mondlicht und nennt die gewählte Schwierigkeit am Startknopf.
+
 Starte ein neues Spiel, setze deinen Spielstand fort oder öffne die Anleitung.
 Wähle Leicht, Normal oder Anspruchsvoll für deine nächste Partie. In den Einstellungen findest du den Spielstand-Import und -Export.
 

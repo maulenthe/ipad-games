@@ -216,3 +216,5 @@ textarea {
 .home-panel .btn.accent, .panel .btn.accent {
   background: var(--accent); color: var(--accent-text); border-color: var(--accent);
 }
+
+.home-art { display: block; width: 100%; height: auto; margin: 4px 0 14px; border-radius: 12px; }

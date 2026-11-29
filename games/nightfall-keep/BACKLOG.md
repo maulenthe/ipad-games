@@ -37,15 +37,29 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Als Nächstes
 
+### NK-016 Kurze Nacht und Bilanz am Morgen
+- Ziele auf 30–60 Sekunden pro Nacht. Zeige Treffer und Schaden an Mauern.
+- Nenne am Morgen Verluste und die Angriffsrichtung mit dem meisten Schaden.
+
+### NK-017 Expansion und Strategien
+- Zeige Ertrag, Kosten und neue Angriffsrichtungen vor jeder Eroberung.
+- Prüfe Festung, Schützen und Magie mit Bots. Zeige Upgrades am Gebäude.
+
+### NK-018 Kürzere Kampagne und Sterne
+- Verteile die Bosse für Partien von 20–30 Minuten. Zeige Sterne im Endscreen.
+
+### NK-019 Bilderbuch-Grafik und Schlussprüfung
+- Prüfe Karte und Nacht in beiden iPad-Formaten. Miss die Bildrate und prüfe die Balance.
+
 ### NK-007 Bot-Balancing, Statistik-Endscreen, Langlauf und Performance
-- [ ] Bot-Balancing über 30 Nächte (passiv verliert früh, solide gewinnt Normal).
+- [ ] Bot-Balancing über die kürzere v1.0-Kampagne (passiv verliert früh, solide gewinnt Normal).
 - [ ] Langlauf-Test über eine volle Partie (< 10 s) und Performance-Messung im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms).
 
 ## Später
 
 - Zurückgestellt bis nach der ersten v1.0: NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
 
-- NK-008 Zweite Karte, Schwierigkeitsgrade
+- NK-008 Zweite Karte
 - NK-009 Politur v1.0
 
 ## Ideen

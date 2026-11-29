@@ -21,6 +21,7 @@ export const THEME = {
   },
   night: {
     bg: '#192436',
+    nightHorizon: '#747297',
     grass: '#2c3a4f',
     grassLight: '#33445c',
     grassEdge: '#26334a',
