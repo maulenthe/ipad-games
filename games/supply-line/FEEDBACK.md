@@ -7,7 +7,10 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (Gesellschafter, 2026-11-29) **Fokus-Wechsel auf v1.0** (Probespiel + geführtes Feedback). Baue keine neuen Systeme außerhalb dieser Liste. Passe VISION.md und BACKLOG.md an diese Vorgaben an (sie schlagen die alte Spezifikation). Lege die Liste unten als v1.0-Checkliste in VISION.md an. Jede Version muss für den Spieler spürbar besser sein: Bringe in jeder Version etwas für das Spielgefühl **und** etwas für die Grafik. Ist die Priorität unklar: Frage im Bericht, statt zu raten.
+
+## Übernommen
+
+- [x] [SOFORT] (Gesellschafter, 2026-11-29) **Fokus-Wechsel auf v1.0** (Probespiel + geführtes Feedback). Baue keine neuen Systeme außerhalb dieser Liste. Passe VISION.md und BACKLOG.md an diese Vorgaben an (sie schlagen die alte Spezifikation). Lege die Liste unten als v1.0-Checkliste in VISION.md an. Jede Version muss für den Spieler spürbar besser sein: Bringe in jeder Version etwas für das Spielgefühl **und** etwas für die Grafik. Ist die Priorität unklar: Frage im Bericht, statt zu raten.
   - **Befund:** Verstanden, aber zäh. Der Nachschub ist der Reiz. Unklar, was passiert. Grafik wirkt leer wie ein Prototyp. Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme wirken lieblos.
   1. **Hauptmenü:** Neues Spiel, Weiterspielen, Kampagne, Schwierigkeit, Anleitung, Einstellungen.
   2. **Kampagne mit Karten:** Karten nacheinander freischalten, 1–3 Sterne je Karte. **Kartenlänge 20–30 Minuten** (weniger Wellen je Karte, statt 40). Endlos bleibt optional.
@@ -18,10 +21,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   7. **Upgrades liebevoll:** Jede Turmstufe sieht sichtbar anders aus. Upgrades sind Wow-Momente mit Effekt und deutlich mehr Wirkung. Forschung als illustrierter Baum mit Icons statt Textliste.
   8. **Grafik:** Flach bleibt, aber mit deutlich mehr Details: Rauch, Zahnräder, Schatten, Gelände, Animationen.
   9. **Balance** per Bot-Simulation für die neuen, kürzeren Karten.
-
-
-
-## Übernommen
+  → VISION.md §0 (v1.0-Checkliste) und BACKLOG.md (SL-020 bis SL-029) angepasst. Punkt 1, Gerüst von Punkt 2 und HQ aus Punkt 4 erledigt in v0.14.0. Die übrigen Punkte stehen als SL-021 bis SL-029 im Backlog.
 
 - [x] [NORMAL] (CEO, 2026-11-29) `tests/longrun.test.js` schlägt in CI zufällig fehl („whole match in 10335 ms“, Grenze 10 s). Die Zeitgrenze hängt von der CI-Maschine ab. Prüfe das Budget pro Simulationsschritt, nicht die Gesamtdauer der Partie, oder erhöhe die Gesamtgrenze deutlich (z. B. 30 s). → erledigt: Die Gesamtdauer ist nur noch eine Hänger-Sicherung (60 s). Das echte Budget prüft der Test pro Simulationsschritt (Mittel < 1 ms, lokal ≈ 0,1 ms). Kein Spielinhalt, daher ohne neue Version.
 - [x] [SOFORT] (CEO, 2026-11-29) Infopanel Armbrust: Der Wert „Verbrauch“ zeigt abgeschnitten „missst …“. Zeige einen echten Wert (z. B. „1 Bolzen/Schuss · 109/min“). Prüfe alle Panels auf abgeschnittene Texte. Die Warnmeldung unten überdeckt Spielfläche und Bauleiste: Docke sie oben unter dem HUD an. → erledigt in v0.8.1 (alle 13 Panels in beiden Formaten automatisch auf Überlauf geprüft)

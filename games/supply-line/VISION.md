@@ -1,7 +1,47 @@
 # Supply Line – Spezifikation
 
-> **Status:** Fokus-Spiel des Studios. Ziel: in ~2 Tagen (≈16 Sessions) ein fast serienreifer Release-Kandidat (v0.9).
-> Festgelegt mit dem Gesellschafter am 2026-11-29.
+> **Status:** Fokus-Spiel des Studios. Release-Kandidat v0.9 erreicht. **Neues Ziel: v1.0** (Gesellschafter, 2026-11-29, nach dem ersten Probespiel).
+> Die v1.0-Checkliste in Abschnitt 0 schlägt ältere Angaben in diesem Dokument. Zielbild: v1.0 in 4–6 Tagen.
+
+## 0. v1.0-Checkliste (Gesellschafter, 2026-11-29)
+
+**Befund aus dem Probespiel:** Verstanden, aber zäh. Der Nachschub ist der Reiz. Unklar, was passiert. Die Grafik wirkt leer wie ein Prototyp.
+Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme wirken lieblos.
+
+**Grundsätze:** Baue keine neuen Systeme außerhalb dieser Liste. Jede Version bringt etwas für das **Spielgefühl** und etwas für die **Grafik**.
+
+| # | Punkt | Backlog |
+|---|---|---|
+| 1 | **Hauptmenü:** Neues Spiel, Weiterspielen, Kampagne, Schwierigkeit, Anleitung, Einstellungen. | SL-020 |
+| 2 | **Kampagne mit Karten:** Karten nacheinander freischalten, 1–3 Sterne je Karte. Kartenlänge 20–30 Minuten (weniger Wellen je Karte). Endlos bleibt optional. | SL-020 (Gerüst), SL-021 |
+| 3 | **Gestaffeltes Lernen in der ersten Karte:** Kette → Netz/Depot → Forschung → Turm-Ausbau. Jede Freischaltung erklärt kurz, wozu sie dient und wann sie sich lohnt. | SL-022 |
+| 4 | **Bau-Vorschläge für das Netz:** Beim Bauen zeigt das Spiel, wo ein Depot das Netz erweitert und welche Türme dann versorgt sind. Das HQ ist als Zentrum erkennbar. | SL-020 (HQ), SL-023 |
+| 5 | **Erfolg spürbar:** Bilanz nach der Welle, klare Ursache bei Niederlage. | SL-024 |
+| 6 | **Mehr Druck und Drama:** Bosse, Alarm, sichtbare Gefahr, wenn die Front bricht. | SL-025 |
+| 7 | **Upgrades liebevoll:** Jede Turmstufe sieht anders aus. Ausbau ist ein Wow-Moment mit Effekt und deutlich mehr Wirkung. Forschung als illustrierter Baum mit Icons. | SL-026, SL-027 |
+| 8 | **Grafik:** flach, aber mit deutlich mehr Details: Rauch, Zahnräder, Schatten, Gelände, Animationen. | in jedem Item, Abschluss SL-028 |
+| 9 | **Balance** per Bot-Simulation für die kürzeren Karten. | SL-021, SL-029 |
+
+### 0.1 Hauptmenü (SL-020)
+
+- Das Spiel startet immer im **Hauptmenü**. Hinter dem Menü zieht die Kamera langsam über die Karte des Spielstands. Die Partie steht still.
+- **Weiterspielen:** nur sichtbar, wenn eine Partie läuft. Zeigt Karte, Welle und Schwierigkeit.
+- **Neues Spiel:** startet die nächste Kampagnenkarte (die erste Karte ohne Sieg in der gewählten Schwierigkeit). Sind alle Karten gewonnen: die zuletzt gespielte Karte.
+- **Kampagne:** Übersicht aller Karten in Reihenfolge, mit Schloss, Sternen und Rekord. Tippe eine freie Karte an, um sie zu starten.
+- **Schwierigkeit:** Leicht / Normal / Eisern direkt im Hauptmenü. Die Wahl gilt für jede neue Partie und bleibt gespeichert.
+- **Anleitung** und **Einstellungen** (Tipps, Tutorial neu starten, Spielstand exportieren/importieren, Entwickler-Anzeige).
+- Das Menü ☰ im Spiel führt zurück ins Hauptmenü.
+
+### 0.2 Kampagne: Freischaltung und Sterne
+
+- Die Karten bilden eine feste Reihenfolge (`CONFIG.campaign.order`). Karte 1 ist immer frei.
+- Eine Karte ist frei, wenn die Karte davor in **einer beliebigen** Schwierigkeit gewonnen ist. Gespielte Karten bleiben frei.
+- **Sterne je Karte und Schwierigkeit** (nur bei Sieg, Werte in `CONFIG.campaign.stars`):
+  - 1 Stern: Sieg.
+  - 2 Sterne: Sieg mit mindestens 50 % der Start-Leben.
+  - 3 Sterne: Sieg mit mindestens 90 % der Start-Leben.
+- Der Endlos-Modus nach dem Sieg ändert die Sterne nicht. Die Sterne zählen den besten Sieg.
+- Jede Kampagnenkarte bringt höchstens 1–2 neue Systeme. Karte 1 lehrt die Grundlagen. Die Zuteilung der Ketten zu den Karten legt SL-021 fest.
 
 ## 1. Pitch
 
@@ -16,7 +56,7 @@ Factorio light (Ketten), Mini Metro / Thronefall (flacher Minimalismus).
 
 | Thema | Entscheidung |
 |---|---|
-| Partiedauer | **45–90 Minuten** pro Karte, jederzeit pausierbar, Autosave |
+| Partiedauer | **20–30 Minuten** pro Kampagnenkarte (v1.0, vorher 45–90), jederzeit pausierbar, Autosave |
 | Setting | **Industrie / Steampunk** – Messing, Kupfer, Dampf, Zahnräder |
 | Logistik | **Depot-Radius** – alles im Netz wird automatisch versorgt |
 | Gegnerpfad | **Fester Pfad** (Gegner laufen einen vorgegebenen Weg) |
@@ -32,6 +72,7 @@ Factorio light (Ketten), Mini Metro / Thronefall (flacher Minimalismus).
 3. **Welle vorbei** → Bauphase. Der Spieler kann die nächste Welle auch **früher rufen**: Bonusgold proportional zur verbleibenden Bauzeit-Ersparnis
    (Basis: 10 % des Wellenwerts + 1 Gold je verbleibender Sekunde des laufenden Wellentimers – genaue Werte in `config.js`).
 4. **40 Wellen** pro Karte (+ Boss in Welle 20 und 40). Sieg nach Welle 40, Niederlage bei 0 Leben.
+   **v1.0:** Kampagnenkarten haben weniger Wellen (Ziel 20–30 Minuten, Zahl je Karte in `config.js`, siehe SL-021).
 5. Nach dem Sieg optional **Endlos-Modus** auf derselben Karte (Highscore = erreichte Welle).
 
 ## 4. Logistik: Depot-Netz
@@ -130,6 +171,7 @@ die Gegnertypen der nächsten Welle als Icons.
 - **Karte 1 „Kohlental“** (v0.1–v0.9): langer S-Pfad, viel Wald nahe HQ, Erz/Kohle in der Mitte, Öl und Kupfer am Rand (Netz muss wachsen).
 - **Karte 2 „Messingküste“** (Release-Kandidat): zwei Pfade, die sich vereinen; knappe Kohle.
 - Karte 3 + Schwierigkeitsgrade (Leicht / Normal / Eisern) für v1.0.
+- **v1.0:** Die Karten bilden eine Kampagne (Abschnitt 0.2).
 - Kartengröße ca. 40×26 Felder à 48 px; Kamera mit Pan und Zoom, Startansicht zeigt HQ und Pfadanfang.
 
 ## 11. Bedienung (iPad)
@@ -149,6 +191,8 @@ Güterpunkte in Warenfarben (Holz braun, Bolzen hellbraun, Eisen grau, Granaten 
 Sound: gestrichen (Gesellschafter, 2026-11-29). Das Spiel bleibt stumm.
 
 ## 13. Definition „fast serienreif“ (v0.9, Ziel nach ~2 Tagen)
+
+> Erreicht mit v0.10. Die Definition für v1.0 steht in Abschnitt 0.
 
 - Karte 1 komplett spielbar über 40 Wellen inkl. 2 Bossen, Dauer 45–90 Minuten.
 - Alle 4 Ketten, 4 Türme mit vollständigen Pfaden, Signalturm, Labor + Technologiebaum.

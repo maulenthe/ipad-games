@@ -56,12 +56,46 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
   const R = THEME.radius * (s / 48);
   switch (type) {
     case 'hq': {
-      roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R * 2, THEME.brassDark, THEME.outline);
-      roundBox(ctx, x + m * 2, y + m * 2, s - 4 * m, s - 4 * m, R * 1.4, THEME.brass);
-      chimney(ctx, x + s * 0.68, y + m * 0.4, s);
-      gear(ctx, cx, cy + s * 0.04, s * 0.24, 9, THEME.brassDark, time * 0.25);
-      ctx.fillStyle = THEME.brass;
-      ctx.beginPath(); ctx.arc(cx, cy + s * 0.04, s * 0.08, 0, TAU); ctx.fill();
+      // SL-020: the HQ reads as the centre – a factory hall with a saw-tooth roof, two chimneys,
+      // lit windows, a big gear over the gate and a flag.
+      roundBox(ctx, x + m * 0.4, y + m * 0.4, s - m * 0.8, s - m * 0.8, R * 2, THEME.steelDark, THEME.outline);
+      chimney(ctx, x + s * 0.2, y + s * 0.02, s * 0.9);
+      chimney(ctx, x + s * 0.68, y + s * 0.06, s * 0.8);
+      // saw-tooth roof (3 teeth) above the hall
+      const rx = x + s * 0.14;
+      const rw = s * 0.72;
+      ctx.fillStyle = THEME.copperDark;
+      ctx.beginPath();
+      ctx.moveTo(rx, y + s * 0.4);
+      for (let i = 0; i < 3; i++) {
+        ctx.lineTo(rx + (rw / 3) * i, y + s * 0.2);
+        ctx.lineTo(rx + (rw / 3) * (i + 1), y + s * 0.34);
+      }
+      ctx.lineTo(rx + rw, y + s * 0.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = THEME.copper;
+      for (let i = 0; i < 3; i++) ctx.fillRect(rx + (rw / 3) * i, y + s * 0.2, s * 0.025, s * 0.15);
+      // hall
+      roundBox(ctx, rx, y + s * 0.38, rw, s * 0.48, R, THEME.brassDark, THEME.outline);
+      // lit windows left and right of the gate
+      ctx.fillStyle = THEME.window;
+      for (const wx of [0.2, 0.7]) ctx.fillRect(x + s * wx, y + s * 0.47, s * 0.1, s * 0.12);
+      gear(ctx, cx, y + s * 0.62, s * 0.17, 10, THEME.brass, time * 0.25);
+      ctx.fillStyle = THEME.brassDark;
+      ctx.beginPath(); ctx.arc(cx, y + s * 0.62, s * 0.06, 0, TAU); ctx.fill();
+      // flag on the right roof edge, waving slowly
+      const px = x + s * 0.88;
+      ctx.fillStyle = THEME.steelLight;
+      ctx.fillRect(px, y - s * 0.08, s * 0.02, s * 0.46);
+      const wave = Math.sin(time * 2.2) * s * 0.025;
+      ctx.fillStyle = THEME.gold;
+      ctx.beginPath();
+      ctx.moveTo(px + s * 0.02, y - s * 0.08);
+      ctx.quadraticCurveTo(px + s * 0.1, y - s * 0.06 + wave, px + s * 0.18, y - s * 0.02 + wave);
+      ctx.quadraticCurveTo(px + s * 0.1, y + s * 0.02 + wave, px + s * 0.02, y + s * 0.06);
+      ctx.closePath();
+      ctx.fill();
       break;
     }
     case 'depot': {
@@ -741,6 +775,48 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   return c;
 }
 
+/**
+ * Main menu emblem (SL-020): two meshing gears, a chimney with steam and a line of goods that
+ * runs from the small gear around the big one. size = canvas px, t = seconds.
+ */
+export function drawEmblem(ctx, size, t) {
+  const s = size;
+  ctx.save();
+  ctx.fillStyle = THEME.steelDark;
+  ctx.beginPath(); ctx.arc(s / 2, s / 2, s * 0.47, 0, TAU); ctx.fill();
+  ctx.strokeStyle = THEME.brassDark;
+  ctx.lineWidth = s * 0.02;
+  ctx.stroke();
+  // chimney with steam (behind the gears)
+  ctx.fillStyle = THEME.steel;
+  ctx.fillRect(s * 0.25, s * 0.17, s * 0.09, s * 0.3);
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * 0.25 + i / 3) % 1;
+    ctx.globalAlpha = 0.55 * (1 - ph);
+    ctx.fillStyle = THEME.steam;
+    ctx.beginPath(); ctx.arc(s * (0.3 + ph * 0.1), s * (0.15 - ph * 0.1), s * (0.03 + ph * 0.04), 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // meshing gears: the small one turns 12/8 as fast the other way
+  const rot = t * 0.4;
+  gear(ctx, s * 0.43, s * 0.58, s * 0.24, 12, THEME.brass, rot);
+  ctx.fillStyle = THEME.brassDark;
+  ctx.beginPath(); ctx.arc(s * 0.43, s * 0.58, s * 0.085, 0, TAU); ctx.fill();
+  gear(ctx, s * 0.7, s * 0.36, s * 0.15, 8, THEME.copper, -rot * 1.5 + 0.2);
+  ctx.fillStyle = THEME.copperDark;
+  ctx.beginPath(); ctx.arc(s * 0.7, s * 0.36, s * 0.05, 0, TAU); ctx.fill();
+  // goods line: dots in goods colours glide along an arc
+  const goods = [THEME.goods.wood, THEME.goods.bolts, THEME.goods.iron, THEME.goods.fireoil, THEME.goods.coils];
+  for (let i = 0; i < 7; i++) {
+    const ph = (t * 0.12 + i / 7) % 1;
+    const a = -0.2 + ph * 2.3;
+    ctx.globalAlpha = Math.min(1, Math.sin(ph * Math.PI) * 2);
+    ctx.fillStyle = goods[i % goods.length];
+    ctx.beginPath(); ctx.arc(s * 0.5 + Math.cos(a) * s * 0.38, s * 0.5 + Math.sin(a) * s * 0.38, s * 0.03, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
 /** Small map picture for the map choice: terrain, paths and the HQ, w css px wide (2× pixels). */
 export function drawMapPreview(canvas, mapId, w) {
   const map = getMap(mapId);
@@ -886,6 +962,25 @@ export function createRenderer(canvas) {
     return shown;
   }
 
+  /** SL-020: warm glow under the HQ and a slow pulse out to its network radius ("the network grows from here"). */
+  function drawHqAura(b, x, y, s, T, now) {
+    const cx = x + s / 2;
+    const cy = y + s / 2;
+    const g = ctx.createRadialGradient(cx, cy, s * 0.3, cx, cy, s * 1.1);
+    g.addColorStop(0, THEME.hqGlow);
+    g.addColorStop(1, THEME.hqGlowEnd);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, s * 1.1, 0, TAU); ctx.fill();
+    const H = CONFIG.anim.hqPulse;
+    const p = (now % H.period) / H.period;
+    const r = s * 0.6 + (depotStats(b).radius * T - s * 0.6) * easeOut(p);
+    ctx.globalAlpha = H.alpha * (1 - p);
+    ctx.strokeStyle = THEME.brass;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
   function drawBuildings(state, view, T, time, now, dt) {
     const blink = Math.floor(now * 2.5) % 2 === 0;
     for (const b of state.buildings) {
@@ -899,6 +994,15 @@ export function createRenderer(canvas) {
       const age = now - appeared.get(b.id);
       const grow = age < A.buildGrow ? 0.85 + 0.15 * easeOut(age / A.buildGrow) : 1;
       const aim = d.tower ? towerAim(b, dt) : null;
+      // SL-020: soft ground shadow (round for towers), the HQ also gets a warm glow.
+      ctx.globalAlpha = grow < 1 ? 0.4 : 1;
+      ctx.fillStyle = THEME.shadow;
+      ctx.beginPath();
+      if (d.tower) ctx.ellipse(x + s * 0.55, y + s * 0.6, s * 0.42, s * 0.38, 0, 0, TAU);
+      else ctx.roundRect(x + s * 0.1, y + s * 0.14, s * 0.92, s * 0.92, THEME.radius * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      if (b.type === 'hq') drawHqAura(b, x, y, s, T, now);
       if (grow < 1) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, 0.3 + age / A.buildGrow);
@@ -914,6 +1018,23 @@ export function createRenderer(canvas) {
         const p = age / (A.buildGrow * 3);
         puff(x + s * 0.3, y + s * (0.8 - p * 0.5), s * (0.12 + p * 0.12), 0.5 * (1 - p));
         puff(x + s * 0.7, y + s * (0.85 - p * 0.45), s * (0.1 + p * 0.1), 0.4 * (1 - p));
+      }
+
+      if (b.type === 'hq') {
+        // chimney smoke (always: the HQ is the heart of the network) and a name plate
+        for (let i = 0; i < 2; i++) {
+          const ph = (time * 0.32 + i * 0.5) % 1;
+          puff(x + s * (0.25 + i * 0.47) + ph * s * 0.12, y - ph * s * 0.38, s * (0.06 + ph * 0.09), 0.4 * (1 - ph));
+        }
+        ctx.fillStyle = THEME.panel;
+        ctx.beginPath(); ctx.roundRect(x + s * 0.34, y + s * 0.86, s * 0.32, s * 0.2, 5); ctx.fill();
+        ctx.strokeStyle = THEME.brass; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = THEME.gold;
+        ctx.font = `700 ${Math.round(s * 0.14)}px ${THEME.font}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('HQ', x + s / 2, y + s * 0.965);
+        ctx.textBaseline = 'alphabetic';
       }
 
       // Production steam, every few seconds

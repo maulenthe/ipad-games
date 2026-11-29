@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.13.0',
+  version: '0.14.0',
 };
 
 export const CONFIG = {
@@ -28,6 +28,7 @@ export const CONFIG = {
     bannerSeconds: 1.5,
     blastTime: 0.35, // mortar impact ring
     shellArc: 0.9, // tiles – peak height of a mortar shell
+    hqPulse: { period: 3.2, alpha: 0.35 }, // SL-020: ring from the HQ out to its network radius
   },
   camera: {
     minZoom: 0.45,
@@ -508,6 +509,19 @@ export const CONFIG = {
       leviathan: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.',
     },
     chart: { width: 880, height: 116 }, // css px of the wave history chart
+  },
+
+  // --- Campaign and main menu (VISION §0.1, §0.2, SL-020) ----------------------------
+  // order: maps in campaign order; map n is free once map n-1 is won on any difficulty.
+  // stars: share of the start lives left at the victory for 2 and 3 stars (1 star = victory).
+  campaign: {
+    order: ['kohlental', 'messingkueste'],
+    stars: { two: 0.5, three: 0.9 },
+  },
+  // Main menu background: the camera drifts slowly over the map of the save (render only).
+  menu: {
+    zoom: 1.05,
+    drift: { tilesX: 7, tilesY: 3.5, speed: 0.045 }, // amplitude in tiles, radians per second
   },
 
   // --- Maps (VISION §10) ---------------------------------------------------------

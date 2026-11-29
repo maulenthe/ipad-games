@@ -3,24 +3,58 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Spezifikation steht in `VISION.md` – sie ist verbindlich.
 
-**Sprint-Ziel (2 Tage, ~16 Sessions):** v0.9 Release-Kandidat laut VISION.md Abschnitt 13.
+**Ziel: v1.0** nach der Checkliste in `VISION.md` Abschnitt 0 (Gesellschafter, 2026-11-29). Zielbild: 4–6 Tage.
+Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas für das **Spielgefühl** und etwas für die **Grafik**.
 
 ## Jetzt
 
-> **Stand v0.13.0:** Wartungshalle fertig (SL-014). Karte 3 (SL-015) wartet auf die Rückmeldung des Gesellschafters.
-> Nächster Schritt: SL-019 Lieferroute sichtbar machen (aus den Ideen hochgezogen). Danach SL-015, sobald der Gesellschafter gespielt hat.
-> Offene Frage: Der solide Bot verliert auf „Eisern“ in Welle 12. Er verliert auch auf „Normal“ 9 Leben in Welle 10–12. Ob ein Mensch „Eisern“ gewinnt, zeigt erst ein Spieltest. Stelle sonst die Werte in `CONFIG.difficulty` nach.
-> Hinweis Balancing: Der solide Bot steht vor Welle 38 auf der Kippe. 90 Gold weniger in Welle 31 kosten ihn den Sieg. Prüfe Änderungen am Balancing deshalb immer mit mehreren Varianten.
+> **Stand v0.14.0:** Hauptmenü und Kampagnen-Gerüst fertig (SL-020). Nächster Schritt: SL-021 kurze Kampagnenkarten.
+> Das Backlog folgt der v1.0-Checkliste (SL-020 bis SL-029).
+> Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten (der solide Bot stand vor Welle 38 auf der Kippe).
 
-### SL-019 Lieferroute sichtbar machen
-Ziel: Der Spieler sieht, woher ein Turm seine Munition bekommt und wo der Nachschub hängt (Lesbarkeit vor Effekten).
-- [ ] Wenn du einen Turm oder eine Fabrik antippst, hebe die Route der letzten Lieferungen über die Depots hervor (dezent, 2 s).
-- [ ] Zeige auf der Route das Depot mit Engpass (rot, mit Symbol, nicht nur Farbe).
-- [ ] Test für die Routen-Daten (rein, ohne DOM). Kein Einfluss auf die Simulation.
+### SL-021 Kurze Kampagnenkarten (Checkliste 2, 9)
+Ziel: Jede Karte dauert 20–30 Minuten und bringt höchstens 1–2 neue Systeme.
+- [ ] Wellenzahl je Karte in `CONFIG.maps` (statt global 40). Sieg nach der letzten Welle der Karte. Endlos bleibt nach dem Sieg.
+- [ ] Ketten je Karte festlegen (Karte 1: Kette A, Netz, Forschung, Ausbau). Forschung zeigt nur die Knoten der Karte.
+- [ ] Bot-Simulation je Karte: passiver Bot verliert früh, solider Bot gewinnt knapp, Spieldauer 20–30 Minuten.
+- [ ] Spielstände mit 40 Wellen laufen weiter (Migration).
+- [ ] Grafik: Gelände mit mehr Details (Felsen, Gras, Wellen am Wasser).
+
+### SL-022 Gestaffeltes Lernen in Karte 1 (Checkliste 3)
+- [ ] Systeme nacheinander freischalten: Kette → Netz/Depot → Forschung → Turm-Ausbau (Auslöser als Daten in `config.js`).
+- [ ] Jede Freischaltung zeigt eine kurze Karte: Wozu dient es? Wann lohnt es sich? („Forsche jetzt, weil …“).
+- [ ] Grafik: Freischalt-Moment mit Effekt am Knopf der Bauleiste.
+
+### SL-023 Netz-Bauvorschläge (Checkliste 4, enthält das frühere SL-019)
+- [ ] Beim Bau eines Depots zeigt die Vorschau, welche Felder neu ins Netz kommen und welche Türme dann versorgt sind.
+- [ ] Vorschläge: markiere 1–3 Felder, auf denen ein Depot das Netz sinnvoll erweitert (Rohstoffe, Pfad).
+- [ ] Tippst du einen Turm an, zeigt das Spiel die Route seiner Lieferungen und das Depot mit Engpass (rot mit Symbol).
+
+### SL-024 Erfolg spürbar machen (Checkliste 5)
+- [ ] Wellenbilanz nach jeder Welle: Gold verdient, Leben verloren, Munition geliefert, bester Turm, Engpass.
+- [ ] Niederlage nennt die Ursache klar (Gegnerart, leere Türme, Engpass) und zeigt die Stelle auf der Karte.
+
+### SL-025 Druck und Drama (Checkliste 6)
+- [ ] Alarm, wenn Gegner nahe am Ausgang sind (Rand leuchtet rot, Pfeil zur Stelle).
+- [ ] Sichtbare Gefahr, wenn die Front bricht (Türme ohne Munition, Gegner durch).
+- [ ] Boss-Auftritt mit Ankündigung und eigenem Banner.
+
+### SL-026 Turmstufen sichtbar, Ausbau als Wow-Moment (Checkliste 7)
+- [ ] Jede Ausbaustufe ändert das Modell des Turms sichtbar (Läufe, Aufbauten, Farbe der Ringe).
+- [ ] Ausbau mit Effekt (Funken, Ring, kurzer Glanz). Prüfe, ob die Wirkung je Stufe deutlich genug steigt.
+
+### SL-027 Forschung als illustrierter Baum (Checkliste 7)
+- [ ] Forschung als Baum mit Icons und Verbindungslinien statt Textliste. Status je Knoten auf einen Blick.
+
+### SL-028 Grafik-Pass (Checkliste 8)
+- [ ] Rauch, Zahnräder und Animationen an allen Gebäuden. Zustände am Objekt ablesbar.
+
+### SL-029 v1.0-Abschluss (Checkliste 9)
+- [ ] Balance aller Kampagnenkarten und Schwierigkeiten per Bot. Politur-Pass nach STANDARDS §9.
 
 ## Später
 
-- SL-015 Karte 3, v1.0-Politur (erst nach Rückmeldung des Gesellschafters zu Karte 1 und 2)
+- SL-015 Karte 3 (wird Teil der Kampagne, Planung in SL-021)
 
 ## Ideen
 
@@ -33,6 +67,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-020 Hauptmenü und Kampagnen-Gerüst: Hauptmenü beim Start (Weiterspielen, Neues Spiel, Kampagne, Schwierigkeit, Anleitung, Einstellungen), Kamera zieht hinter dem Menü über die Karte, Emblem mit Zahnrädern. Kampagne mit Freischaltung und 1–3 Sternen je Karte und Schwierigkeit (`src/campaign.js`, Tests), Sterne und „Neue Karte frei“ in der Statistik, ältere Siege werden Sterne. HQ als Fabrikhalle mit Rauch, Licht, Fahne, Schild und Netz-Puls; Schatten unter allen Gebäuden – v0.14.0
 
 - SL-014 Wartungshalle (statt Reparaturwerkstatt, Regel in VISION §6): Forschung „Wartung“ (Logistik, nach Kette B), 90 Gold, Umkreis 3, nächste Halle zählt, 1 Eisen pro 30 s Welle, Modi Schnellfeuer (+25 % Feuerrate, gleiche Munition pro Minute) und Sparbetrieb (−30 % Munition). Infopanel mit Modus-Wahl, Linien zu gewarteten Türmen, Bauvorschau, Tipp. Bot mit 3 Hallen im Sparbetrieb gewinnt Welle 40 mit 7 statt 3 Leben (Schnellfeuer: 2 Leben) – v0.13.0
 

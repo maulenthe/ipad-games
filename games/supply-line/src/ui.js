@@ -1,6 +1,6 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
-import { drawBuildingShape, drawEnemyShape, drawMapPreview } from './render.js';
+import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from './render.js';
 import { THEME } from './theme.js';
 import { waveSpec } from './sim/waves.js';
 
@@ -370,69 +370,144 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
+  /** In-game menu (☰): the match stays paused behind it. */
   function openMenu() {
     openModal(
       el('h2', {}, GAME.title),
-      el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
-      el('button', { class: 'btn wide', onclick: () => openMapChoice(openMenu) }, 'Neues Spiel starten'),
-      el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
-      el('button', { class: 'btn wide', onclick: () => openModal(
-        el('h2', {}, 'Tutorial neu starten?'),
-        el('p', {}, 'Das Tutorial beginnt mit einer neuen Partie. Dein aktueller Spielstand geht verloren.'),
-        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onRestartTutorial(); } }, 'Neue Partie mit Tutorial'),
-        el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
-      ) }, 'Tutorial neu starten'),
-      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleTips(); openMenu(); } }, handlers.tipsOn() ? 'Tipps ausschalten' : 'Tipps einschalten'),
-      el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
-      el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
-      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDev(); closeModal(); } }, 'Entwickler-Anzeige ein/aus'),
+      el('button', { class: 'btn wide primary', onclick: closeModal }, 'Weiterspielen'),
+      el('button', { class: 'btn wide', onclick: () => openHelp(openMenu) }, 'Anleitung zeigen'),
+      el('button', { class: 'btn wide', onclick: () => openSettings(openMenu) }, 'Einstellungen'),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onMainMenu(); } }, 'Zum Hauptmenü'),
       el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
     );
   }
 
+  /** Settings (SL-020): tips, tutorial, save code, developer overlay. back() reopens the screen before. */
+  function openSettings(back) {
+    openModal(
+      el('h2', {}, 'Einstellungen'),
+      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleTips(); openSettings(back); } }, handlers.tipsOn() ? 'Tipps ausschalten' : 'Tipps einschalten'),
+      el('button', { class: 'btn wide', onclick: () => openModal(
+        el('h2', {}, 'Tutorial neu starten?'),
+        el('p', {}, 'Das Tutorial beginnt mit einer neuen Partie. Dein aktueller Spielstand geht verloren.'),
+        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onRestartTutorial(); } }, 'Neue Partie mit Tutorial'),
+        el('button', { class: 'btn wide', onclick: () => openSettings(back) }, 'Abbrechen'),
+      ) }, 'Tutorial neu starten'),
+      el('button', { class: 'btn wide', onclick: () => openExport(() => openSettings(back)) }, 'Spielstand exportieren'),
+      el('button', { class: 'btn wide', onclick: () => openImport(() => openSettings(back)) }, 'Spielstand importieren'),
+      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDev(); showToast(handlers.devOn() ? 'Entwickler-Anzeige an' : 'Entwickler-Anzeige aus'); } }, 'Entwickler-Anzeige ein/aus'),
+      el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
+    );
+  }
+
+  // --- Main menu (SL-020, VISION §0.1) ------------------------------------------
+  // A full-screen layer above the HUD and below modals. The map of the save drifts behind it.
+  const emblem = el('canvas', { class: 'title-emblem', width: 240, height: 240 });
+  const title = el('div', { class: 'title hidden' });
+  root.append(title);
+  let titleOpen = false;
+  const stars = (n, max = 3) => el('span', { class: 'stars', 'aria-label': `${n} von ${max} Sternen` },
+    ...Array.from({ length: max }, (_, i) => el('i', { class: i < n ? 'on' : '' }, '★')));
+  const titleBtn = (label, sub, onclick, cls = '') =>
+    el('button', { class: `title-btn ${cls}`, onclick }, el('b', {}, label), sub ? el('span', {}, sub) : '');
+
+  function renderTitle() {
+    const m = handlers.titleModel();
+    const diffBtns = m.levels.map((l) => el('button', {
+      class: `seg-btn${l.id === m.difficulty ? ' active' : ''}`,
+      onclick: () => { handlers.onDifficulty(l.id); renderTitle(); },
+    }, l.name));
+    const blurb = m.levels.find((l) => l.id === m.difficulty)?.blurb ?? '';
+    const newGame = () => {
+      if (!m.cont) { handlers.onNewGame(m.next.id, m.difficulty); return; }
+      openModal(
+        el('h2', {}, 'Neues Spiel starten?'),
+        el('p', {}, `Du startest ${m.next.name} auf ${m.diffName}.`),
+        el('p', { class: 'warn-line' }, '⚠ Dein aktueller Spielstand geht verloren.'),
+        el('div', { class: 'end-buttons' },
+          el('button', { class: 'btn', onclick: closeModal }, 'Abbrechen'),
+          el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(m.next.id, m.difficulty); } }, 'Neues Spiel')),
+      );
+    };
+    title.replaceChildren(el('div', { class: 'title-col' },
+      el('div', { class: 'title-head' }, emblem,
+        el('div', {}, el('h1', {}, GAME.title), el('p', { class: 'title-tag' }, 'Halte den Nachschub am Laufen.'))),
+      m.cont ? titleBtn('Weiterspielen', m.cont, () => handlers.onContinue(), 'primary') : '',
+      titleBtn('Neues Spiel', `${m.next.name} · ${m.diffName}`, newGame, m.cont ? '' : 'primary'),
+      el('button', { class: 'title-btn', onclick: () => openCampaign(() => closeModal()) },
+        el('b', {}, 'Kampagne'), el('span', { class: 'title-stars' }, stars(1, 1), ` ${m.stars.got} von ${m.stars.max} Sternen · ${m.diffName}`)),
+      el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
+      el('p', { class: 'diff-blurb' }, blurb),
+      el('div', { class: 'title-row' },
+        el('button', { class: 'btn', onclick: () => openHelp(closeModal) }, 'Anleitung'),
+        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, 'Einstellungen')),
+      el('p', { class: 'title-ver' }, `Version ${GAME.version}`),
+    ));
+  }
+  function openTitle() {
+    renderTitle();
+    title.classList.remove('hidden');
+    root.classList.add('in-title');
+    titleOpen = true;
+  }
+  function closeTitle() {
+    title.classList.add('hidden');
+    root.classList.remove('in-title');
+    titleOpen = false;
+  }
+
   /**
-   * Map choice for a new match (SL-012): one card per map with picture, text and record.
+   * Campaign (SL-020, VISION §0.2): maps in order with lock, stars and record, plus the difficulty.
    * back() reopens the screen the player came from. Warns when a running match gets lost.
    */
-  function openMapChoice(back) {
-    let pick = handlers.currentMap(); // the same map again is the most likely choice
-    let diff = handlers.currentDifficulty();
+  function openCampaign(back) {
+    const maps = handlers.maps();
     const levels = handlers.difficulties();
-    const recs = [];
-    const cards = handlers.maps().map((m) => {
+    let diff = handlers.currentDifficulty();
+    let pick = handlers.suggestMap(diff);
+    const cards = maps.map((m, i) => {
       const pic = el('canvas', { class: 'map-pic' });
       drawMapPreview(pic, m.id, 300);
-      const rec = el('span', { class: 'rec' }, '');
-      recs.push({ rec, m });
+      const info = el('span', { class: 'rec' }, '');
+      const st = el('span', { class: 'card-stars' });
       const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
-        pic, el('b', {}, m.name), el('span', { class: 'blurb' }, m.blurb), rec);
-      return card;
+        el('span', { class: 'map-no' }, `Karte ${i + 1}`), pic, el('b', {}, m.name), st, el('span', { class: 'blurb' }, m.blurb), info);
+      return { card, info, st, m };
     });
-    // Difficulty (SL-013): three buttons, the text below names the real values.
     const diffBtns = levels.map((l) => el('button', { class: 'seg-btn', 'data-diff': l.id, onclick: () => setDiff(l.id) }, l.name));
     const diffText = el('p', { class: 'diff-blurb' }, '');
-    const start = el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(pick, diff); } }, '');
+    const start = el('button', { class: 'btn primary', onclick: () => {
+      if (!maps.find((m) => m.id === pick)?.unlocked) return;
+      closeModal(); handlers.onNewGame(pick, diff);
+    } }, '');
     function label() {
       const l = levels.find((x) => x.id === diff);
-      start.textContent = `${handlers.maps().find((m) => m.id === pick).name} starten · ${l.name}`;
+      const m = maps.find((x) => x.id === pick);
+      start.disabled = !m.unlocked;
+      start.textContent = m.unlocked ? `${m.name} starten · ${l.name}` : `${m.name} ist gesperrt`;
     }
     function select(id) {
       pick = id;
-      for (const c of cards) c.classList.toggle('active', c.dataset.map === id);
+      for (const c of cards) c.card.classList.toggle('active', c.m.id === id);
       label();
     }
     function setDiff(id) {
       diff = id;
+      handlers.onDifficulty(id);
       for (const b of diffBtns) b.classList.toggle('active', b.dataset.diff === id);
       const l = levels.find((x) => x.id === id);
       diffText.textContent = l.blurb;
-      for (const { rec, m } of recs) rec.textContent = `Rekord (${l.name}): ${m.records[id]}`;
+      for (const { card, info, st, m } of cards) {
+        card.classList.toggle('locked', !m.unlocked);
+        st.replaceChildren(m.unlocked ? stars(m.stars[id] ?? 0) : '');
+        info.textContent = m.unlocked ? `Rekord (${l.name}): ${m.records[id]}` : `Gesperrt: Gewinne zuerst ${m.lockedBy}.`;
+      }
       label();
     }
     openModal(
-      el('h2', {}, 'Neue Partie'),
-      el('p', { class: 'muted' }, 'Wähle Karte und Schwierigkeit. Jede Kombination hat einen eigenen Rekord.'),
-      el('div', { class: 'map-cards' }, ...cards),
+      el('h2', {}, 'Kampagne'),
+      el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Mehr Leben am Ende bringen mehr Sterne.'),
+      el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
       el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
       diffText,
       handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein aktueller Spielstand geht verloren.') : '',
@@ -443,7 +518,7 @@ export function createUI(root, handlers) {
     select(pick);
   }
 
-  function openHelp() {
+  function openHelp(back) {
     openModal(
       el('h2', {}, 'So spielst du'),
       el('p', {}, 'Halte die Gegner auf, bevor sie das Ende des Pfads erreichen. Armbrüste schießen nur mit Bolzen.'),
@@ -458,8 +533,9 @@ export function createUI(root, handlers) {
         el('li', {}, 'Die Wartungshalle (Forschung „Wartung“) braucht Eisen. Wähle Schnellfeuer für mehr Feuerrate oder Sparbetrieb für weniger Munition.'),
         el('li', {}, 'Baue ein Labor für Forschung. Pausiere es, wenn deine Türme die Bolzen brauchen. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
         el('li', {}, 'Halte 40 Wellen. Nach dem Sieg spielst du mit „Weiterspielen (Endlos)“ weiter, bis deine Leben aufgebraucht sind.'),
+        el('li', {}, 'Kampagne: Gewinne eine Karte, dann ist die nächste frei. Mit mindestens 50 % deiner Leben bekommst du 2 Sterne, mit 90 % 3 Sterne.'),
       ),
-      el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
+      el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
     );
   }
 
@@ -489,7 +565,7 @@ export function createUI(root, handlers) {
     modal.firstChild.classList.add('wide');
   }
 
-  function openExport() {
+  function openExport(back) {
     const code = handlers.getExportCode();
     const ta = el('textarea', { readonly: '' });
     ta.value = code;
@@ -501,20 +577,20 @@ export function createUI(root, handlers) {
         try { await navigator.clipboard.writeText(code); showToast('Kopiert'); }
         catch { ta.select(); showToast('Kopiere den Code bitte von Hand'); }
       } }, 'Kopieren'),
-      el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
+      el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
     );
   }
 
-  function openImport() {
+  function openImport(back) {
     const ta = el('textarea', { placeholder: 'Code hier einfügen' });
     openModal(
       el('h2', {}, 'Spielstand importieren'),
       ta,
       el('button', { class: 'btn wide', onclick: () => {
         const err = handlers.onImport(ta.value);
-        if (err) showToast(err); else { closeModal(); showToast('Spielstand geladen'); }
+        if (err) showToast(err); else { closeModal(); handlers.onImported?.(); showToast('Spielstand geladen'); }
       } }, 'Laden'),
-      el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
+      el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
     );
   }
 
@@ -560,8 +636,14 @@ export function createUI(root, handlers) {
       el('h2', { class: m.won ? 'win' : 'lose' }, title),
       el('span', { class: 'muted' }, `${opts.mapName} · ${m.difficulty} · ${waves} · ${formatTime(m.time)}`),
       opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? '★ Neuer Rekord' : `Rekord: ${opts.record.text}`) : '');
+    // SL-020: stars of this victory and maps it set free.
+    const camp = opts.stars ? el('div', { class: 'end-stars' }, stars(opts.stars.gained),
+      el('span', {}, opts.stars.gained > opts.stars.prev && opts.stars.prev > 0 ? `Mehr Sterne als bisher (${opts.stars.prev} → ${opts.stars.gained})`
+        : opts.stars.gained < 3 ? `Für ${opts.stars.gained + 1} Sterne: Gewinne mit mindestens ${opts.stars.need} Leben.` : 'Alle Sterne geholt.'),
+      ...(opts.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`))) : '';
     openModal(
       head,
+      camp,
       el('p', { class: 'end-tip' }, m.tip),
       m.tip2 ? el('p', { class: 'end-tip second' }, m.tip2) : '',
       el('div', { class: 'end-tiles' },
@@ -582,7 +664,7 @@ export function createUI(root, handlers) {
       el('div', { class: 'end-buttons' },
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
         opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, 'Weiterspielen (Endlos)') : '',
-        el('button', { class: 'btn primary', onclick: () => { modalLocked = false; openMapChoice(() => openEnd(m, opts)); } }, 'Neue Partie')),
+        el('button', { class: 'btn primary', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.unlocked?.length ? 'Zur nächsten Karte' : 'Kampagne')),
     );
     modal.firstChild.classList.add('wide', 'end');
     modalLocked = true;
@@ -667,6 +749,18 @@ export function createUI(root, handlers) {
     setDev,
     setInfo,
     isModalOpen: () => !modal.classList.contains('hidden'),
+    openTitle,
+    closeTitle,
+    renderTitle,
+    isTitleOpen: () => titleOpen,
+    /** Main menu emblem: slow gears and a line of goods (render loop, only while the menu shows). */
+    tickTitle(t) {
+      if (!titleOpen) return;
+      const g = emblem.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, emblem.width, emblem.height);
+      drawEmblem(g, emblem.width, t);
+    },
     toastVisible: () => toast.classList.contains('show'),
     setSpeed(speed) {
       for (const b of speedButtons) b.classList.toggle('active', Number(b.dataset.speed) === speed);

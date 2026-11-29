@@ -408,3 +408,52 @@ textarea {
 .seg.diff { flex: 1; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 0; }
 .seg.diff .seg-btn { font-size: 16px; }
 .diff-blurb { font-size: 15px; color: var(--muted); margin: 8px 0 0; min-height: 1.4em; }
+
+/* --- Main menu (SL-020): full-screen layer above the HUD, below modals --- */
+.title {
+  position: absolute; inset: 0; z-index: 15; display: flex; align-items: stretch;
+  background: linear-gradient(90deg, var(--title-shade) 0%, var(--title-shade) 34%, var(--title-shade-end) 72%);
+  animation: fadein-plain .3s ease-out;
+}
+.title.hidden { display: none; }
+.title-col {
+  width: min(460px, 46vw); display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  padding: calc(var(--safe-t) + 24px) 28px calc(var(--safe-b) + 24px) calc(var(--safe-l) + 40px);
+}
+.title-head { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
+.title-emblem { width: 120px; height: 120px; flex: none; }
+.title h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.title-tag { margin: 6px 0 0; color: var(--brass); font-size: 16px; }
+.title-btn {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  min-height: 64px; padding: 8px 18px; text-align: left;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text);
+  font: 600 19px var(--font); touch-action: manipulation;
+}
+.title-btn:active { transform: scale(.98); }
+.title-btn span { font-size: 15px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.title-btn.primary { border-color: var(--brass); background: var(--brass-tint); }
+.title-btn.primary b { color: var(--gold); }
+.title-diff { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.title-diff .ctl-label { margin-top: 0; white-space: nowrap; }
+.title .diff-blurb { margin: 0; }
+.title-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.title-ver { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+/* Stars (campaign, SL-020): filled = gold, open = muted; the count is also in the aria label/text. */
+.stars { display: inline-flex; gap: 2px; letter-spacing: 0; }
+.stars i { font-style: normal; color: var(--muted); opacity: .4; }
+.stars i.on { opacity: 1; }
+.stars i.on { color: var(--gold); }
+.title-stars .stars { font-size: 15px; vertical-align: -1px; }
+.card-stars { font-size: 22px; line-height: 1; min-height: 22px; }
+.map-no { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.map-card.locked .map-pic { opacity: .35; filter: grayscale(1); }
+.map-card.locked b, .map-card.locked .blurb { color: var(--muted); }
+.map-card.locked .rec { color: var(--warn); }
+.end-stars { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 6px 0 2px; }
+.end-stars .stars { font-size: 30px; }
+.end-stars > span:not(.stars):not(.badge) { color: var(--muted); font-size: 15px; }
+.end-stars .badge { margin-left: 0; }
+/* While the main menu shows, the match HUD steps back (only menu, modals and toasts stay). */
+#ui.in-title > :not(.title):not(.modal):not(.toast) { visibility: hidden; }

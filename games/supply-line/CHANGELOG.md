@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.14.0 – 2026-11-29 · Hauptmenü und Kampagne
+- **Neues Hauptmenü:** Das Spiel startet jetzt im Hauptmenü. Hinter dem Menü zieht die Kamera langsam über deine Karte. Die Partie steht still, bis du weiterspielst.
+  - *Weiterspielen* zeigt Karte, Welle und Schwierigkeit deiner laufenden Partie.
+  - *Neues Spiel* startet die nächste Karte, die du auf deiner Schwierigkeit noch nicht gewonnen hast.
+  - *Schwierigkeit* wählst du direkt im Hauptmenü. Die Wahl bleibt gespeichert.
+  - *Anleitung* und *Einstellungen* (Tipps, Tutorial, Spielstand, Entwickler-Anzeige) findest du dort ebenfalls.
+  - Das Menü ☰ im Spiel führt mit „Zum Hauptmenü“ zurück.
+- **Kampagne:** Die Karten bilden eine Reihenfolge. Gewinne Kohlental, dann ist die Messingküste frei. Gesperrte Karten nennen die Karte, die du zuerst gewinnen musst.
+- **Sterne:** Jeder Sieg bringt Sterne, je Karte und Schwierigkeit. 1 Stern für den Sieg, 2 Sterne mit mindestens 50 % deiner Start-Leben, 3 Sterne mit mindestens 90 %. Die Statistik zeigt deine Sterne und wie viele Leben dir für den nächsten Stern fehlen. Gibt dein Sieg eine neue Karte frei, führt dich „Zur nächsten Karte“ direkt dorthin.
+- **Das HQ ist jetzt das Zentrum:** Es ist eine Fabrikhalle mit Sägezahndach, 2 rauchenden Schornsteinen, hellen Fenstern, Fahne und Namensschild „HQ“. Warmes Licht umgibt es. Ein ruhiger Ring läuft vom HQ bis an den Rand seines Netzradius: Von hier wächst dein Netz.
+- **Schatten:** Alle Gebäude und Türme werfen einen weichen Schatten. Die Karte wirkt dadurch plastischer.
+- Deine bisherigen Siege zählen: Ein Sieg aus älteren Versionen gibt Sterne nach den Leben im Rekord. Gespielte Karten bleiben frei. Spielstände aus v0.13 laufen weiter.
+
 ## v0.13.0 – 2026-11-29 · Wartungshalle: Eisen für Feuerkraft oder Munition
 - **Neues Gebäude „Wartungshalle“ (90 Gold, Reiter Türme):** Erforsche dazu „Wartung“ im Ast Logistik (110 FP, nach Kette B). Die Halle wirkt auf alle Türme im Umkreis von 3 Feldern.
 - **Wähle den Modus** im Infopanel der Halle:

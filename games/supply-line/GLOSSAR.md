@@ -117,6 +117,17 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Statistik** | Endbildschirm nach Sieg oder Niederlage. „Karte ansehen“ schließt sie, der Knopf rechts unten öffnet sie wieder. | Auswertung, Endscreen (im Spieltext) |
 | **feuerbereit** | Ein Turm ist feuerbereit, wenn er im Netz steht und Munition hat. Die Statistik zeigt den Anteil der Wellenzeit. | einsatzbereit, versorgt |
 | **Rekord** | Bestes Ergebnis aller Partien auf diesem Gerät, je Karte und Schwierigkeit: mehr Wellen, bei Sieg mehr Leben übrig. | Highscore, Bestleistung |
-| **Schwierigkeit** | Leicht, Normal oder Eisern. Ändert Lebenspunkte der Gegner und Start-Leben (Leicht auch Start-Gold). Wählbar bei „Neue Partie“. | Level, Modus, Stufe |
+| **Schwierigkeit** | Leicht, Normal oder Eisern. Ändert Lebenspunkte der Gegner und Start-Leben (Leicht auch Start-Gold). Wählbar im Hauptmenü und in der Kampagne. Die Wahl bleibt gespeichert. | Level, Modus, Stufe |
 | **Endlos-Modus** | Nach dem Sieg: „Weiterspielen (Endlos)“. Die Wellen wachsen weiter, bis deine Leben aufgebraucht sind. Der Rekord zählt die erreichte Welle. | Endlosspiel, Survival |
 | **Ausgaben-Bereiche** | Industrie (Rohstoffe und Verarbeitung), Türme (mit Ausbau, Signalturm und Wartungshalle), Netz und Labor (Depots, HQ-Ausbau, Labore). | Kategorien |
+
+## Hauptmenü und Kampagne
+
+| Begriff | Bedeutung | Nicht verwenden |
+|---|---|---|
+| **Hauptmenü** | Startbildschirm des Spiels: Weiterspielen, Neues Spiel, Kampagne, Schwierigkeit, Anleitung, Einstellungen. Das Menü ☰ im Spiel führt dorthin zurück. | Titelbildschirm, Startmenü |
+| **Neues Spiel** | Startet die nächste Karte der Kampagne, die du auf dieser Schwierigkeit noch nicht gewonnen hast. | Neue Partie (als Knopf) |
+| **Kampagne** | Alle Karten in fester Reihenfolge. Gewinne eine Karte, dann ist die nächste frei. | Story, Feldzug, Karriere |
+| **frei / gesperrt** | Eine Karte ist frei, wenn du die Karte davor gewonnen hast (beliebige Schwierigkeit). Eine gesperrte Karte zeigt, welche Karte du zuerst gewinnen musst. | freigeschaltet (im Spieltext), verschlossen |
+| **Stern** | Bewertung eines Siegs je Karte und Schwierigkeit: 1 Stern = Sieg, 2 Sterne = mindestens 50 % der Start-Leben, 3 Sterne = mindestens 90 %. Es zählt der beste Sieg. | Punkte, Medaille, Wertung |
+| **Einstellungen** | Tipps, Tutorial neu starten, Spielstand exportieren/importieren, Entwickler-Anzeige. | Optionen |

@@ -99,6 +99,10 @@ export const THEME = {
   locked: 'rgba(0,0,0,0.55)',
   hp: '#7fbf9a',
   flash: '#ffffff',
+  shadow: 'rgba(0,0,0,0.28)', // ground shadow under buildings (SL-020)
+  hqGlow: 'rgba(212,162,76,0.16)', // warm light around the HQ
+  hqGlowEnd: 'rgba(212,162,76,0)',
+  window: '#f6c878', // lit windows
 
   // --- Type & lines -----------------------------------------------------------
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
@@ -117,6 +121,8 @@ export const THEME = {
     'brass-tint-strong': 'rgba(212,162,76,0.38)',
     'research-tint': 'rgba(127,209,196,0.18)',
     'gold-ring': '#b8862e',
+    'title-shade': 'rgba(12,15,13,0.92)', // main menu: dark side behind the buttons
+    'title-shade-end': 'rgba(12,15,13,0)',
   },
 };
 

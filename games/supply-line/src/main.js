@@ -8,7 +8,7 @@ import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeT
 import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
@@ -19,9 +19,10 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
 import { bannerFor } from './hints.js';
 import { summarize } from './sim/stats.js';
-import { getMap, mapIds } from './sim/map.js';
+import { getMap } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
-import { level } from './sim/difficulty.js';
+import { level, difficultyId } from './sim/difficulty.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf } from './campaign.js';
 import { placementPreview } from './placement.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 
@@ -49,11 +50,17 @@ const flow = createFlowSampler();
 
 // Meta save (survives "Neues Spiel"): tutorial progress and seen context tips (STANDARDS §7).
 // tutorial: index of the current step | 'done' | null (never decided).
-const meta = saver.loadMeta({ tutorial: null, tipsOn: true, tipsSeen: {}, best: {} });
+// SL-020: stars per map and difficulty, the difficulty of the main menu, the last played map.
+const meta = saver.loadMeta({ tutorial: null, tipsOn: true, tipsSeen: {}, best: {}, stars: {} });
 meta.tutorial = initialProgress(meta.tutorial, state);
 meta.best = normalizeBest(meta.best); // v0.9 kept one record (Kohlental)
+meta.stars = normalizeStars(meta.stars, meta.best); // victories before v0.14 become stars
+meta.difficulty = difficultyId(meta.difficulty ?? state.difficulty);
+meta.lastMap ??= state.mapId;
 saver.saveMeta(meta);
 let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
+let endStars = null; // stars of the finished match for the end screen (SL-020)
+let camBeforeTitle = null; // camera of the match while the main menu shows
 
 const T = CONFIG.world.tile;
 const startView = () => getMap(state.mapId).camera;
@@ -96,15 +103,73 @@ function resetCamera() {
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty) {
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
   state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty);
-  if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; saver.saveMeta(meta); }
+  if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
+  meta.lastMap = id;
+  saver.saveMeta(meta);
+  camBeforeTitle = null;
+  closeTitle();
   resetCamera();
   flow.reset();
   tool = null;
   selectedId = null;
   endShown = false;
   endRecord = null;
+  endStars = null;
   prevPhase = state.phase;
   saver.save(state);
+}
+
+// --- Main menu (SL-020, VISION §0.1) -------------------------------------------------
+/** Shows the main menu. The match stands still; the camera drifts over its map. */
+function openTitle() {
+  if (ui.isTitleOpen()) { ui.renderTitle(); return; }
+  tool = null;
+  ghost = null;
+  selectedId = null;
+  camBeforeTitle = { x: cam.x, y: cam.y, zoom: cam.zoom };
+  speed = 0;
+  ui.setSpeed(speed);
+  ui.openTitle();
+}
+
+/** Hides the main menu and lets the match run (camera back where the player left it). */
+function closeTitle() {
+  if (!ui.isTitleOpen()) return;
+  ui.closeTitle();
+  if (camBeforeTitle) Object.assign(cam, camBeforeTitle);
+  camBeforeTitle = null;
+  clampCamera(cam);
+  speed = 1;
+  ui.setSpeed(speed);
+}
+
+/** Camera path behind the main menu: a slow figure around the HQ, which sits right of the buttons. */
+function driftCamera(t) {
+  const M = CONFIG.menu;
+  const hq = getMap(state.mapId).hq;
+  cam.zoom = M.zoom;
+  cam.x = (hq.col + 1) * T - (cam.viewW * 0.22) / cam.zoom + Math.sin(t * M.drift.speed) * M.drift.tilesX * T;
+  cam.y = (hq.row + 1) * T + Math.sin(t * M.drift.speed * 1.7) * M.drift.tilesY * T;
+  clampCamera(cam);
+}
+
+/** Map names for the campaign cards: who unlocks whom. */
+function mapName(id) { return CONFIG.maps[id]?.name ?? id; }
+
+function titleModel() {
+  const total = waveCount();
+  const l = level(meta.difficulty);
+  const running = !isOver(state) && (state.wave > 0 || state.buildings.length > 1);
+  const wave = state.endless ? `Welle ${state.wave}/∞` : state.wave > 0 ? `Welle ${state.wave}/${total}` : 'vor Welle 1';
+  const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap);
+  return {
+    cont: running ? `${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
+    next: { id: next, name: mapName(next) },
+    difficulty: l.id,
+    diffName: l.name,
+    levels: CONFIG.difficulty.order.map((d) => level(d)),
+    stars: starTotal(meta.stars, l.id),
+  };
 }
 
 const ui = createUI(document.getElementById('ui'), {
@@ -114,13 +179,22 @@ const ui = createUI(document.getElementById('ui'), {
     ui.setSpeed(speed);
   },
   onNewGame: (mapId, difficulty) => newGame(false, mapId, difficulty),
-  maps: () => mapIds().map((id) => ({
+  maps: () => campaignOrder().map((id, i, order) => ({
     id, name: CONFIG.maps[id].name, blurb: CONFIG.maps[id].blurb,
+    unlocked: isMapUnlocked(meta.stars, meta.best, id),
+    lockedBy: i > 0 ? mapName(order[i - 1]) : '',
+    stars: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, starsOf(meta.stars, id, d)])),
     records: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, recordText(recordOf(meta.best, id, d))])),
   })),
-  currentMap: () => state.mapId,
+  suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap),
   difficulties: () => CONFIG.difficulty.order.map((d) => level(d)),
-  currentDifficulty: () => level(state.difficulty).id,
+  currentDifficulty: () => meta.difficulty,
+  onDifficulty(id) { meta.difficulty = difficultyId(id); saver.saveMeta(meta); },
+  titleModel,
+  onContinue: () => closeTitle(),
+  onMainMenu: () => openTitle(),
+  onImported: () => { camBeforeTitle = null; closeTitle(); },
+  devOn: () => devOn,
   matchRunning: () => !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
   onRestartTutorial: () => newGame(true),
   tipsOn: () => meta.tipsOn,
@@ -140,7 +214,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; resetCamera(); return null; }
+    try { state = saver.importCode(code); saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; meta.lastMap = state.mapId; resetCamera(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onTool(type) {
@@ -611,8 +685,18 @@ function updateUI() {
 /** Best result on this map so far (src/records.js). Returns the badge for the end screen. */
 function updateRecord() {
   const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
-  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives }, level(state.difficulty).id);
+  const diff = level(state.difficulty);
+  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives }, diff.id);
   meta.best = r.best;
+  endStars = null;
+  if (state.phase === 'won' && !state.endless) {
+    // SL-020: stars for the victory; the endless mode afterwards never changes them.
+    const v = enterVictory(meta.stars, meta.best, state.mapId, diff.id, state.lives, diff.lives);
+    meta.stars = v.stars;
+    const S = CONFIG.campaign.stars;
+    const need = Math.ceil(diff.lives * (v.gained >= 2 ? S.three : S.two));
+    endStars = { gained: v.gained, prev: v.prev, need, unlocked: v.unlocked.map(mapName) };
+  }
   saver.saveMeta(meta);
   return r.badge;
 }
@@ -622,6 +706,8 @@ function openEndScreen() {
     total: waveCount(),
     mapName: getMap(state.mapId).name,
     record: endRecord,
+    stars: endStars,
+    unlocked: endStars?.unlocked ?? [],
     onLook: () => ui.showToast('Rechts unten öffnest du die Statistik wieder.', 3000),
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
   });
@@ -649,6 +735,7 @@ const loop = createLoop({
   render: () => {
     const t0 = performance.now();
     if (devOn) devFrame(t0);
+    if (ui.isTitleOpen()) { driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); }
     updateValidGrid();
     updateUI();
     if (ghost && ghost.type !== tool) ghost = null;
@@ -657,6 +744,9 @@ const loop = createLoop({
   },
 });
 loop.start();
+
+// SL-020: the game always starts in the main menu.
+openTitle();
 
 // Boot screen (index.html): fade out after the first frame is drawn, so the start never flickers.
 requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -722,6 +812,7 @@ window.addEventListener('unhandledrejection', (e) => handleCrash(e.reason));
 window.__game = { get state() { return state; }, dispatch, cam };
 // Scripted smoke run: a small working defence, then fast-forward into wave 1.
 window.__smoke = () => {
+  closeTitle(); // the scripted run plays the match behind the main menu
   if (state.buildings.length === 1 && state.wave === 0) {
     for (const [building, col, row] of [['sawmill', 11, 7], ['boltshop', 10, 9], ['crossbow', 9, 5], ['crossbow', 8, 10], ['crossbow', 7, 6]]) {
       dispatch({ type: 'build', building, col, row });
