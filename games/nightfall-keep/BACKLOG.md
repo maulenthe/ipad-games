@@ -5,6 +5,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
+- **NK-018 Kurze Kampagne (in Arbeit):** Zehn Nächte, Nachtkönig als Finale und Sternwertung sind im Arbeitsstand. Im Referenz-Seed gewinnen Mauerbau und Expansion. In weiteren Seeds verliert Mauerbau teils früh. Die Gesamtpartie soll 20–30 Minuten dauern. Die zehn Nächte messen derzeit rund 5–6 Kampfminuten.
+
 ### Übergabenotiz (2026-11-29)
 
 **Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.

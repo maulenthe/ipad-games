@@ -7,14 +7,16 @@ import { stepNight } from './combat.js';
 import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
-export function createState(seed = Date.now(), difficulty = 'normal') {
+export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'classic') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
   const map = buildMap();
   const state = {
     saveVersion: SAVE_VERSION,
     difficulty,
+    campaign,
+    result: null,
     seed,
     rng: seedRng(seed),
     tick: 0,

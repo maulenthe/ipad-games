@@ -126,6 +126,12 @@ function stepEnemies(state, dt) {
           state.castle.hit = CONFIG.fx.hitFlash;
           if (state.castle.hp <= 0) {
             state.castle.hp = 0;
+            const breach = path.walls.find(({ slot }) => state.slots[slot]?.building?.ruined);
+            state.result = {
+              direction: state.regions[path.sourceId]?.name ?? null,
+              enemy: def.name,
+              breach: breach ? state.regions[state.slots[breach.slot].regionId].name : null,
+            };
             state.phase = 'lost';
             return;
           }

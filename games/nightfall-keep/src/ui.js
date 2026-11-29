@@ -1,6 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
 import { GAME, CONFIG } from './config.js';
+import { lastNight } from './sim/campaign.js';
 import { buildOptions, conquestInfo } from './sim/actions.js';
 import { councilReason, hasDecree } from './sim/council.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
@@ -32,7 +33,8 @@ export function createUI(root, handlers) {
     el('div', { class: 'hud-right' }, ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
-  root.append(bar);
+  const progress = el('progress', { class: 'campaign-progress', 'aria-label': 'Überstandene Nächte' });
+  root.append(bar, progress);
 
   // --- Toast ---------------------------------------------------------------
   const toast = el('div', { class: 'toast' });
@@ -408,12 +410,19 @@ export function createUI(root, handlers) {
   function showEnd(state) {
     const won = state.phase === 'won';
     const st = state.stats;
+    const result = state.result;
     const row = (k, v) => [el('span', {}, k), el('b', {}, fmt(v))];
     openModal(
       el('h2', {}, won ? '👑 Das Reich hält stand!' : '🔥 Die Burg ist gefallen'),
       el('p', {}, won
-        ? `Du hast alle ${CONFIG.nights.victoryNight} Nächte überstanden.`
+        ? `Du hast alle ${lastNight(state)} Nächte überstanden.`
         : `Die Gegner haben die Burg in Nacht ${state.night} eingenommen.`),
+      won && result ? el('p', { class: 'campaign-stars', 'aria-label': result.stars + ' von 3 Sternen' },
+        ...Array.from({ length: 3 }, (_, i) => el('span', { 'aria-hidden': 'true' }, i < result.stars ? '★' : '☆'))) : '',
+      won && result ? el('p', {}, result.castle ? 'Die Burg hatte am Ende mindestens die Hälfte ihrer LP.' : 'Der Burg fehlte am Ende mehr als die Hälfte ihrer LP.') : '',
+      won && result ? el('p', {}, result.buildings ? 'Kein Gebäude ging verloren.' : 'In der Kampagne gingen Gebäude verloren.') : '',
+      !won && result?.direction ? el('p', {}, 'Letzter Angriff aus ' + result.direction + ' · ' + result.enemy + '.') : '',
+      !won && result?.breach ? el('p', {}, 'An dieser Straße lag eine zerstörte Palisade bei ' + result.breach + '.') : '',
       el('div', { class: 'stats' },
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
@@ -492,9 +501,11 @@ export function createUI(root, handlers) {
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
       const blessingUnlocked = hasDecree(state, 'blessing');
       const blessingReady = state.council.mana >= blessingCost && state.castle.hp < state.castle.maxHp;
-      const key = `${view.guiding}|${state.council.points}|${blessingUnlocked}|${blessingReady}|${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
+      const key = `${lastNight(state)}|${view.guiding}|${state.council.points}|${blessingUnlocked}|${blessingReady}|${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
       if (key === lastHud) return;
       lastHud = key;
+      progress.max = lastNight(state);
+      progress.value = state.phase === 'won' ? lastNight(state) : state.night - 1;
       councilBtn.classList.toggle('hidden', !day || view.guiding);
       constructionBtn.classList.toggle('hidden', !day || view.guiding);
       reportBtn.classList.toggle('hidden', !day || !state.report || view.guiding);

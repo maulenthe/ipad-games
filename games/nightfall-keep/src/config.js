@@ -326,6 +326,8 @@ export const CONFIG = {
   // dirs: number of different roads attacked; groups are sent along every chosen road.
   nights: {
     victoryNight: 30,
+    shortCampaign: 10,
+    starCastleShare: 0.5,
     fastTailAfter: 42,
     fastTailSteps: 2,
     spawnInterval: 1.4, // seconds between enemies of a group
