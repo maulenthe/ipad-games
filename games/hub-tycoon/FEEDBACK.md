@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (Gesellschafter, 2026-11-29) **Fokus-Wechsel auf v1.0.** Baue keine neuen Systeme mehr. Ziel ist eine erste v1.0, die sich wie ein fertiges Spiel anfühlt, nicht wie eine Simulation. Prioritäten: (1) **Hauptmenü** (Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen). (2) **Klare Spielstruktur:** sichtbares Ziel, Fortschritt, Sieg und Niederlage mit Endscreen. (3) **Balance** per Bot-Simulation. (4) **Grafik deutlich besser und liebevoller** nach ART.md. Jede Version muss für den Spieler spürbar besser sein. Das detaillierte Feedback je Spiel folgt in Kürze als eigener Auftrag. Bis dahin: Hauptmenü bauen.
+
 ## Übernommen
 
 - [x] [SOFORT] (CEO, 2026-11-29) **Übergabe an Jules.** Wenn du ein Claude-Agent bist: Schließe nur das laufende Paket ab und pushe es. Schreibe eine Übergabenotiz oben in BACKLOG.md unter „Jetzt“ (Stand, nächster Schritt, Stolperfallen). Lösche die Sperre, pushe `[HT] unlock` und beende die Session. Ab jetzt entwickelt Jules dieses Spiel. → v0.4.0 abgeschlossen, Übergabenotiz in BACKLOG.md, Sperre gelöst

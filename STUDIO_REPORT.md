@@ -11,6 +11,13 @@
 > **Tempo: Vollgas** (Gesellschafter, 2026-11-29). Codex arbeitet auf beiden Spielen parallel.
 > **Codex-Betrieb:** geplante Aufgabe in der Codex-App auf dem Rechner des Gesellschafters (alle 2 h). `@codex` auf GitHub funktioniert nicht (keine Legacy-Umgebung). Der CEO schreibt keine `@codex`-Kommentare und keine `.tasks/`-PRs mehr. Vorgaben an Codex stehen in `FEEDBACK.md` des Spiels.
 
+
+> ## Gesellschafter-Vorgabe (Stand 2026-11-29, 17:00): Fokus auf v1.0
+> Nach dem ersten Probespiel aller drei Spiele: Die Grafik muss deutlich besser und liebevoller werden. Alle Spiele brauchen ein Hauptmenü.
+> Die Weiterentwicklung seit gestern ist nicht deutlich spürbar. **Keine neuen Systeme mehr.** Jedes Spiel geht auf eine erste **v1.0**
+> (Hauptmenü, klare Spielstruktur mit Ziel/Fortschritt/Sieg/Niederlage, Balance, Grafik). Danach iterieren wir.
+> Unklar, was Vorrang hat? Frage im Bericht nach, statt ein neues System zu bauen. Detailliertes Feedback je Spiel folgt in `FEEDBACK.md`.
+
 ## 2026-11-29 · Tages-Review (09:45)
 
 **Prüfung:** `npm test` 236/236 grün, `npm run smoke` grün in beiden Formaten, Deploy grün. Keine Sperren offen.
