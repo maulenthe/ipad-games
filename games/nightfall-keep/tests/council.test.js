@@ -109,7 +109,7 @@ test('old mid-night saves get credit for completed nights and keep their current
   assert.deepEqual(deserialize(serialize(restored)), restored);
 });
 
-test('the same defensive bot wins more often when it uses the military branch', () => {
+test('the same defensive bot survives the opening act more often with the military branch', () => {
   const councilBot = {
     ...turtleBot,
     day(state) {
@@ -118,7 +118,8 @@ test('the same defensive bot wins more often when it uses the military branch', 
     },
   };
   const seeds = Array.from({ length: 12 }, (_, i) => i + 1);
-  const wins = (bot) => seeds.filter((seed) => playGame(createState(seed), bot).phase === 'won').length;
+  const opening = CONFIG.nights.nextActNight - 1;
+  const wins = (bot) => seeds.filter((seed) => playGame(createState(seed), bot, opening).night > opening).length;
   const baseline = wins(turtleBot);
   const withCouncil = wins(councilBot);
   assert.ok(withCouncil > baseline, `without: ${baseline}, with: ${withCouncil}`);

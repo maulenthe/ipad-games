@@ -9,7 +9,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 **Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.
 
-**Nächster Schritt:** NK-005 Gegner und Bosse für 30 Nächte.
+**Nächster Schritt:** NK-006 Mana und Heiliger Hain.
 
 **Stand v0.6.0:** Der Kronrat hat drei Äste. Käufe und Mana bleiben im Spielstand. Alte Spielstände behalten ihre überlebten Nächte als Kronpunkte.
 
@@ -28,11 +28,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
 
-### NK-005 Gegner-Roster + Bosse, 30 Nächte
+### NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
 
 ## Als Nächstes
-
-### NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
 
 ### NK-007 Bot-Balancing, Statistik-Endscreen, Langlauf und Performance
 - [ ] Bot-Balancing über 30 Nächte (passiv verliert früh, solide gewinnt Normal).
@@ -53,6 +51,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-005 Gegner und Bosse für 30 Nächte – v0.7.0
 
 - NK-004 Kronrat-Baum – v0.6.0
 

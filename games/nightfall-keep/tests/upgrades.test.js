@@ -295,7 +295,7 @@ test('a spike wall damages enemies on contact when they strike, including the fa
   assert.ok(b.d > d + 2, "the next enemy moves after the wall falls");
 });
 
-test('upgrading towers competes with building new towers over the same seeds', () => {
+test('upgrading towers competes with building new towers in the opening act', () => {
   function playStrategy(withUpgrades) {
     let wins = 0;
     let upgrades = 0;
@@ -312,7 +312,8 @@ test('upgrading towers competes with building new towers over the same seeds', (
     };
     for (let seed = 1; seed <= 20; seed++) {
       const state = createState(seed);
-      if (playGame(state, bot).phase === 'won') wins++;
+      const opening = CONFIG.nights.nextActNight - 1;
+      if (playGame(state, bot, opening).night > opening) wins++;
       towers += state.slots.filter((s) => s.building?.type === 'archer').length;
     }
     return { wins, upgrades, towers };

@@ -5,6 +5,7 @@
 import { CONFIG } from '../config.js';
 import { createCouncil } from './council.js';
 import { SAVE_VERSION, createState } from './state.js';
+import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
@@ -45,6 +46,15 @@ const STEPS = {
   4: (s) => {
     const survived = Math.max(0, s.report?.night ?? (s.phase === 'won' ? s.night : s.night - 1));
     s.council = createCouncil(survived * CONFIG.council.pointsPerNight);
+    return s;
+  },
+  // Continue victorious eight-night realms with the new ninth night.
+  5: (s) => {
+    if (s.phase === 'won' && s.night < CONFIG.nights.victoryNight) {
+      s.phase = 'day';
+      s.night += 1;
+      s.wave = planNight(s, s.night);
+    }
     return s;
   },
 };

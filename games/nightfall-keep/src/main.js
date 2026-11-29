@@ -282,6 +282,15 @@ function onPhaseChange(prev) {
     } else if (!guideStep(meta) && firstTip(meta, 'expansion')) {
       ui.showToast('Baue eine Kaserne. Mit Truppen eroberst du Regionen im Nebel.');
       saver.saveMeta(meta);
+    } else if (!guideStep(meta)) {
+      const wave = CONFIG.nights.waves[state.night - 1];
+      const types = wave.boss ? [wave.boss, ...wave.groups.map(({ type }) => type)] : wave.groups.map(({ type }) => type);
+      const introduced = types.find((type) => type !== 'raider' && firstTip(meta, 'enemy-' + type));
+      if (introduced) {
+        const { name, desc } = CONFIG.enemies[introduced];
+        ui.showToast(name + ' · ' + desc);
+        saver.saveMeta(meta);
+      }
     }
   }
   if (state.phase === 'won' || state.phase === 'lost') {

@@ -25,7 +25,10 @@ export function planNight(state, n) {
   // A larger realm means a longer front: more enemies and more attacked roads.
   const conquered = conqueredCount(state);
   const dirs = def.dirs + Math.floor(conquered / N.dirsPerRegions);
-  const scale = 1 + N.perRegion * conquered;
+  const early = n < N.nextActNight;
+  const scale = 1 + (early ? N.perRegion : N.laterPerRegion) * conquered;
+  const groupGap = early ? N.groupGap : N.laterGroupGap;
+  const bossRoad = ids[0];
   const roads = ids.slice(0, Math.min(dirs, ids.length)).sort((a, b) => a - b);
 
   const attacks = [];
@@ -40,7 +43,11 @@ export function planNight(state, n) {
         queue.push({ t, pathId, type: g.type });
         t += N.spawnInterval;
       }
-      t += N.groupGap - N.spawnInterval;
+      t += groupGap - N.spawnInterval;
+    }
+    if (def.boss && pathId === bossRoad) {
+      counts[def.boss] = 1;
+      queue.push({ t: N.bossDelay, pathId, type: def.boss });
     }
     attacks.push({ pathId, counts });
   }
