@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.1.0',
+  version: '0.2.0',
 };
 
 export const CONFIG = {
@@ -72,6 +72,8 @@ export const CONFIG = {
   },
   airports: {
     capacity: { 1: 120, 2: 200, 3: 320 }, // terminal seats by city size
+    overloadGraceDays: 3, // a full terminal may stay full this long before reputation suffers
+    overloadRecoverPerDay: 0.25, // timer drains this fast once there is room again
   },
   reputation: {
     start: 50,
@@ -85,35 +87,35 @@ export const CONFIG = {
   },
   cities: {
     unlockEveryDays: 21,
-    // size: 1 = S, 2 = M, 3 = L. Shapes × colors give every city a unique symbol.
+    // size: 1 = S, 2 = M, 3 = L. Shape (+ hollow) is the city's symbol – passengers show their destination's symbol.
     list: [
-      { id: 'LON', name: 'London', lon: -0.13, lat: 51.5, size: 3, color: '#ff6b6b', shape: 'circle' },
-      { id: 'PAR', name: 'Paris', lon: 2.35, lat: 48.86, size: 3, color: '#5cc8ff', shape: 'square' },
-      { id: 'BER', name: 'Berlin', lon: 13.4, lat: 52.52, size: 2, color: '#ffd166', shape: 'triangle' },
-      { id: 'MAD', name: 'Madrid', lon: -3.7, lat: 40.42, size: 2, color: '#7bd88f', shape: 'diamond' },
-      { id: 'ROM', name: 'Rom', lon: 12.5, lat: 41.9, size: 2, color: '#c792ea', shape: 'circle' },
-      { id: 'STO', name: 'Stockholm', lon: 18.07, lat: 59.33, size: 1, color: '#ff9f43', shape: 'square' },
+      { id: 'LON', name: 'London', lon: -0.13, lat: 51.5, size: 3, shape: 'circle' },
+      { id: 'PAR', name: 'Paris', lon: 2.35, lat: 48.86, size: 3, shape: 'square' },
+      { id: 'BER', name: 'Berlin', lon: 13.4, lat: 52.52, size: 2, shape: 'triangle' },
+      { id: 'MAD', name: 'Madrid', lon: -3.7, lat: 40.42, size: 2, shape: 'diamond' },
+      { id: 'ROM', name: 'Rom', lon: 12.5, lat: 41.9, size: 2, shape: 'star' },
+      { id: 'STO', name: 'Stockholm', lon: 18.07, lat: 59.33, size: 1, shape: 'pentagon' },
       // Unlocked over time, in this order:
-      { id: 'AMS', name: 'Amsterdam', lon: 4.9, lat: 52.37, size: 2, color: '#ff9f43', shape: 'triangle' },
-      { id: 'VIE', name: 'Wien', lon: 16.37, lat: 48.21, size: 2, color: '#5cc8ff', shape: 'diamond' },
-      { id: 'BCN', name: 'Barcelona', lon: 2.17, lat: 41.39, size: 2, color: '#ff6b6b', shape: 'square' },
-      { id: 'MUC', name: 'München', lon: 11.58, lat: 48.14, size: 2, color: '#7bd88f', shape: 'triangle' },
-      { id: 'IST', name: 'Istanbul', lon: 28.98, lat: 41.01, size: 3, color: '#ffd166', shape: 'circle' },
-      { id: 'WAW', name: 'Warschau', lon: 21.01, lat: 52.23, size: 2, color: '#c792ea', shape: 'square' },
-      { id: 'LIS', name: 'Lissabon', lon: -9.14, lat: 38.72, size: 1, color: '#5cc8ff', shape: 'triangle' },
-      { id: 'ATH', name: 'Athen', lon: 23.73, lat: 37.98, size: 2, color: '#ff9f43', shape: 'circle' },
-      { id: 'DUB', name: 'Dublin', lon: -6.26, lat: 53.35, size: 1, color: '#7bd88f', shape: 'square' },
-      { id: 'PRG', name: 'Prag', lon: 14.42, lat: 50.08, size: 1, color: '#ff6b6b', shape: 'diamond' },
-      { id: 'CPH', name: 'Kopenhagen', lon: 12.57, lat: 55.68, size: 1, color: '#ffd166', shape: 'diamond' },
-      { id: 'ZRH', name: 'Zürich', lon: 8.54, lat: 47.37, size: 1, color: '#c792ea', shape: 'triangle' },
+      { id: 'AMS', name: 'Amsterdam', lon: 4.9, lat: 52.37, size: 2, shape: 'hexagon' },
+      { id: 'VIE', name: 'Wien', lon: 16.37, lat: 48.21, size: 2, shape: 'cross' },
+      { id: 'BCN', name: 'Barcelona', lon: 2.17, lat: 41.39, size: 2, shape: 'triangleDown' },
+      { id: 'MUC', name: 'München', lon: 11.58, lat: 48.14, size: 2, shape: 'semicircle' },
+      { id: 'IST', name: 'Istanbul', lon: 28.98, lat: 41.01, size: 3, shape: 'circle', hollow: true },
+      { id: 'WAW', name: 'Warschau', lon: 21.01, lat: 52.23, size: 2, shape: 'square', hollow: true },
+      { id: 'LIS', name: 'Lissabon', lon: -9.14, lat: 38.72, size: 1, shape: 'triangle', hollow: true },
+      { id: 'ATH', name: 'Athen', lon: 23.73, lat: 37.98, size: 2, shape: 'diamond', hollow: true },
+      { id: 'DUB', name: 'Dublin', lon: -6.26, lat: 53.35, size: 1, shape: 'star', hollow: true },
+      { id: 'PRG', name: 'Prag', lon: 14.42, lat: 50.08, size: 1, shape: 'pentagon', hollow: true },
+      { id: 'CPH', name: 'Kopenhagen', lon: 12.57, lat: 55.68, size: 1, shape: 'hexagon', hollow: true },
+      { id: 'ZRH', name: 'Zürich', lon: 8.54, lat: 47.37, size: 1, shape: 'triangleDown', hollow: true },
     ],
     startCount: 6,
   },
-  routeColors: ['#ff6b6b', '#5cc8ff', '#ffd166', '#7bd88f', '#c792ea', '#ff9f43', '#4dd0c8', '#f78fb3'],
+  routeColorCount: 8, // route colours themselves live in theme.js
   ui: {
     airportHitPx: 34,
     routeHitPx: 22,
     paxPerIcon: 10,
-    maxIconsPerAirport: 24,
+    maxIconsPerAirport: 16,
   },
 };

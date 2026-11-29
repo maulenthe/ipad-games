@@ -5,7 +5,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### HT-002 Ticketpreise + Routen-Panel + Monatsbilanz → v0.2.0
+### HT-002 Ticketpreise + Routen-Panel + Monatsbilanz → v0.3.0
 - [ ] Preisstufe pro Route (günstig / normal / premium) im Routen-Panel: beeinflusst Nachfrage, Reputation und Marge.
 - [ ] Monatsbilanz-Panel: Gewinn pro Route, Auslastung, schwächste Route markiert.
 - [ ] Tests: Preisstufe ändert Nachfrage und Erlös; Bilanz summiert korrekt.
@@ -22,7 +22,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### HT-007 Kredite, 5-Jahres-Ziel, Unternehmenswert, Endscreen
 
-### HT-008 Ereignisse, Bot-Balancing, Sound
+### HT-011 Geführtes Tutorial (STANDARDS §7, ART.md)
+- Führe die erste Partie in 5–10 Schritten: Spotlight auf das Ziel, ≤ 2 Sätze, weiter erst nach der Aktion.
+- Speichere den Fortschritt im Meta-Speicher. Lege die Schritte als Daten in `config.js` ab. Ermögliche Überspringen und Neustart im Menü.
+
+### HT-012 Audio-Modul (STANDARDS §6, ART.md)
+- Baue `src/audio.js` mit WebAudio-Synthese. Standard: aus. Trenne Effekte und Musik, speichere die Einstellung dauerhaft.
+- Effekte: Glockenton beim Ziehen einer Route, „Ding“ bei Ankunft. Musik: generatives Glockenspiel, das mit dem Netz dichter wird.
+
+### HT-008 Ereignisse, Bot-Balancing, Langlauf und Performance
+- Ereignisse (Messe, Ferien, Streik). Balancing per Bot-Simulation.
+- Langlauf-Test über eine Partie mit Endgame-Netz. Miss die Performance im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms, STANDARDS §2/§3).
 
 ## Später
 
@@ -37,5 +47,6 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-010 Stil- und Stabilitäts-Pass: Kartenpapier-Look nach ART.md (`theme.js`), Städte-Symbole, Überlastungs-Ring, globale Fehlerbehandlung, Backup-Speicherstand, Fuzz-, Determinismus- und Langlauf-Test, Entwickler-Anzeige, Glossar – v0.2.0
 - HT-001 Spielbarer Kern-Loop: Europakarte, Routen per Drag, Narrowbody, Passagiere mit Zielsymbolen, Terminal-Kapazität, Wirtschaft, Reputation, Game Over – v0.1.0
 - HT-000 Fundament: Engine (Loop, Touch, Kamera, Speichern/Export), HUD, Tests, Smoke-Test – v0.0.1

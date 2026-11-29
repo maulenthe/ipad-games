@@ -1,0 +1,25 @@
+# Hub Tycoon – Glossar
+
+Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme.
+
+| Begriff | Bedeutung |
+|---|---|
+| **Stadt** | Ort auf der Karte mit Flughafen. Hat eine Größe (klein, mittel, Großstadt) und ein eigenes **Symbol**. |
+| **Symbol** | Form der Stadt (Kreis, Quadrat, Dreieck …, gefüllt oder hohl). Wartende Passagiere zeigen das Symbol ihrer Zielstadt. |
+| **Route** | Feste Verbindung zwischen zwei Städten. Du eröffnest sie per Ziehen. Kostet eine **Eröffnungsgebühr** und eine **Slotgebühr** pro Woche. |
+| **Flugzeug** | Fliegt eine Route hin und her. Typ in v0.1: **Narrowbody** (150 Sitze). |
+| **Hangar** | Hier stehen Flugzeuge ohne Route. Sie kosten weiter **Wartung**. |
+| **Terminal** | Wartebereich eines Flughafens. Hat eine feste **Kapazität** (Plätze). |
+| **Terminal voll** | Die Wartenden erreichen die Kapazität. Neue Passagiere werden **abgewiesen**. |
+| **Überlastung** | Zähler in Tagen, solange das Terminal voll ist. Sichtbar als roter Ring. Nach 3 Tagen ist der Ring geschlossen und die Reputation sinkt. |
+| **Aufgeben** | Ein Passagier wartet länger als 10 Tage und verlässt den Flughafen. Kostet Reputation. |
+| **Nachfrage** | Passagiere pro Woche zwischen zwei verbundenen Städten. Hängt von Stadtgröße, Distanz, Reputation und Spielzeit ab. |
+| **Sitzplätze / Woche** | Angebot einer Route: Flugzeuge × Sitze × Flüge pro Woche. |
+| **Auslastung** | Besetzte Sitze ÷ angebotene Sitze der letzten Woche, in %. |
+| **Ticketpreis** | Erlös pro Passagier: Grundpreis + Preis pro km. |
+| **Treibstoff** | Kosten pro Abflug, abhängig von der Distanz. |
+| **Fixkosten** | Wöchentliche Kosten: Wartung pro Flugzeug, Slotgebühr pro Route, Verwaltung. |
+| **Kasse** | Verfügbares Geld der Airline. |
+| **Wochenbilanz** | Einnahmen minus alle Kosten der letzten Woche. |
+| **Reputation** | Wert von 0 bis 100. Steigt mit beförderten Passagieren. Sinkt bei Überlastung, Aufgebern und Wochen ohne Flüge. |
+| **Pleite** | Die Kasse ist an 2 Wochenenden in Folge negativ. Das Spiel ist vorbei. |

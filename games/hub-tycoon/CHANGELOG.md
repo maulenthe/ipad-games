@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.0 – 2026-11-29 · Kartenpapier und Stabilität
+- **Neuer Look:** helles Kartenpapier, kräftige Routenfarben, weiße Flughäfen mit Anthrazit-Rand – ruhig und klar wie ein Streckenplan.
+- **Städte-Symbole:** Jede Stadt hat eine eigene Form (Kreis, Quadrat, Dreieck, Stern …). Wartende Passagiere zeigen die Form ihrer Zielstadt.
+- **Faire Warnung bei Überlastung:** Ist ein Terminal voll, schließt sich ein roter Ring. Die Reputation sinkt erst, wenn er nach 3 Tagen geschlossen ist.
+- Flugzeuge starten und landen weich. Ein Häkchen zeigt jede Ankunft. Neue Städte blenden mit einem Puls ein. Ein Band zeigt den Wochenwechsel.
+- Panels öffnen sich auf der Seite, die das gewählte Ziel nicht verdeckt.
+- **Stabil:** Bei einem Fehler pausiert das Spiel, und du wählst „Weiterspielen“ oder „Letzten Stand laden“. Ein zweiter Speicherstand dient als Backup.
+- Das Spiel pausiert automatisch, wenn du die App verlässt.
+- Menü → „Entwickler-Anzeige“ zeigt FPS und Rechenzeit.
+
 ## v0.1.0 – 2026-11-28 · Spielbarer Kern-Loop
 - **Europakarte** im flachen Mini-Metro-Stil mit 6 Startstädten (London, Paris, Berlin, Madrid, Rom, Stockholm). Alle 3 Wochen kommt eine neue Stadt dazu (Amsterdam, Wien, Barcelona …).
 - **Routen per Finger ziehen:** von Stadt zu Stadt wischen, die Vorschau zeigt Distanz und Eröffnungskosten.

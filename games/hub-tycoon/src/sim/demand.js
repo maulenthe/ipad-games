@@ -48,7 +48,7 @@ function spawn(state, from) {
     if (rejected > 0) {
       state.stats.rejected += rejected;
       state.week.rejected += rejected;
-      changeReputation(state, rejected * R.perRejected);
+      if (overloaded(ap)) changeReputation(state, rejected * R.perRejected);
     }
     if (n <= 0) continue;
     total += n;
@@ -57,7 +57,15 @@ function spawn(state, from) {
     else ap.waiting.push({ dest, from, n, day: state.lastDay });
   }
   ap.full = total >= cap;
-  if (ap.full) changeReputation(state, R.perOvercrowdedDay);
+  const A = CONFIG.airports;
+  if (ap.full) ap.overload = Math.min(A.overloadGraceDays, ap.overload + 1);
+  else ap.overload = Math.max(0, ap.overload - A.overloadRecoverPerDay);
+  if (ap.full && overloaded(ap)) changeReputation(state, R.perOvercrowdedDay);
+}
+
+/** True once a terminal has been full for the whole grace period (the red ring is closed). */
+export function overloaded(ap) {
+  return ap.overload >= CONFIG.airports.overloadGraceDays;
 }
 
 function patience(state, ap) {

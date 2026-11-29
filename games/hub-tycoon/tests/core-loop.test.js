@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, step, isOver, waitingTotal, weekSettlement } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { capacity, weeklyDemand } from '../src/sim/demand.js';
+import { capacity, overloaded, weeklyDemand } from '../src/sim/demand.js';
 import { fare } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
@@ -102,15 +102,30 @@ test('fuel is charged per departure, fixed costs at the end of the week', () => 
   assert.ok(s.lastWeek.profit < 0);
 });
 
-test('full terminal turns passengers away and costs reputation', () => {
+test('full terminal: passengers are turned away, reputation suffers only after the grace period', () => {
   const s = createState(9);
   act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
   s.airports.LON.waiting.push({ dest: 'PAR', from: 'LON', n: capacity('LON'), day: 0 });
   const rep = s.reputation;
-  runDays(s, 2);
+  runDays(s, 1);
   assert.ok(s.airports.LON.full);
   assert.ok(s.stats.rejected > 0);
+  assert.equal(s.reputation, rep, 'no penalty while the warning ring is still closing');
+  assert.ok(s.airports.LON.overload > 0);
+  runDays(s, CONFIG.airports.overloadGraceDays + 1);
+  assert.ok(overloaded(s.airports.LON));
   assert.ok(s.reputation < rep);
+});
+
+test('overload timer drains again once the terminal has room', () => {
+  const s = createState(9);
+  act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
+  s.airports.LON.waiting.push({ dest: 'PAR', from: 'LON', n: capacity('LON'), day: 0 });
+  runDays(s, 2);
+  const before = s.airports.LON.overload;
+  s.airports.LON.waiting = [];
+  runDays(s, 1);
+  assert.ok(s.airports.LON.overload < before);
 });
 
 test('passengers give up after their patience runs out', () => {

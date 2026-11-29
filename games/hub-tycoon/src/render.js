@@ -1,33 +1,21 @@
-// Drawing only – never mutates game state.
+// Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { CONFIG } from './config.js';
+import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { LAND, WATER } from './mapdata.js';
-import { CITY, project, arcControl, arcPoint, MAP_BOUNDS } from './sim/geo.js';
+import { CITY, project, arcControl, arcPoint } from './sim/geo.js';
 import { capacity } from './sim/demand.js';
 import { waitingTotal } from './sim/state.js';
+import { drawCitySymbol } from './shapes.js';
 
-const COLORS = {
-  sea: '#0d141a',
-  land: '#16212b',
-  coast: '#2a3b4b',
-  airport: '#f2f4f7',
-  airportLocked: 'rgba(242,244,247,0.12)',
-  ring: 'rgba(255,255,255,0.14)',
-  ok: '#e8ebf0',
-  warn: '#ffb347',
-  full: '#ff5a4f',
-  label: 'rgba(232,235,240,0.92)',
-  labelShadow: 'rgba(13,20,26,0.95)',
-  preview: 'rgba(255,255,255,0.75)',
-  previewBad: 'rgba(255,90,79,0.8)',
-  planeOutline: '#0d141a',
-};
-
-const RADIUS = { 1: 8, 2: 10.5, 3: 13 }; // screen px by city size
+const K = THEME.color;
+const L = THEME.line;
+const RADIUS = { 1: 9, 2: 11, 3: 13.5 }; // screen px by city size
 const WARN_SHARE = 0.7;
+const NEW_CITY_DAYS = 4; // pulse + fade-in duration of a new city
+const CHECK_DAYS = 0.4; // how long the arrival tick stays visible
 const tmp = { x: 0, y: 0, angle: 0 };
 
-// Pre-projected coastline paths (world coordinates).
 const landPaths = LAND.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
 const waterPaths = WATER.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
 
@@ -35,57 +23,61 @@ export function airportRadius(id) {
   return RADIUS[CITY[id].size];
 }
 
-export function drawShape(ctx, shape, x, y, r) {
-  ctx.beginPath();
-  if (shape === 'circle') ctx.arc(x, y, r, 0, Math.PI * 2);
-  else if (shape === 'square') ctx.rect(x - r * 0.88, y - r * 0.88, r * 1.76, r * 1.76);
-  else if (shape === 'triangle') {
-    ctx.moveTo(x, y - r * 1.1);
-    ctx.lineTo(x + r * 1.05, y + r * 0.8);
-    ctx.lineTo(x - r * 1.05, y + r * 0.8);
-    ctx.closePath();
-  } else if (shape === 'diamond') {
-    ctx.moveTo(x, y - r * 1.2);
-    ctx.lineTo(x + r * 1.0, y);
-    ctx.lineTo(x, y + r * 1.2);
-    ctx.lineTo(x - r * 1.0, y);
-    ctx.closePath();
-  }
-  ctx.fill();
+export function routeColor(route) {
+  return THEME.routes[route.colorIndex % THEME.routes.length];
+}
+
+/** Gentle ease-in-out for take-off and landing (render only). */
+function ease(t) {
+  return 0.5 * t + 0.5 * t * t * (3 - 2 * t);
 }
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
+  // Static map layer, re-rendered only when the camera or viewport changes.
+  const mapLayer = document.createElement('canvas');
+  const mctx = mapLayer.getContext('2d');
+  let mapKey = '';
   let dpr = 1;
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    canvas.width = mapLayer.width = Math.round(w * dpr);
+    canvas.height = mapLayer.height = Math.round(h * dpr);
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
+    mapKey = '';
   }
 
-  function polyPath(pts) {
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.closePath();
+  function polyPath(c, pts) {
+    c.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+    c.closePath();
   }
 
-  function drawMap(px) {
-    ctx.fillStyle = COLORS.land;
-    ctx.strokeStyle = COLORS.coast;
-    ctx.lineWidth = 1.5 * px;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    for (const p of landPaths) polyPath(p);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = COLORS.sea;
-    ctx.beginPath();
-    for (const p of waterPaths) polyPath(p);
-    ctx.fill();
-    ctx.stroke();
+  function renderMapLayer(cam) {
+    const key = `${cam.x}|${cam.y}|${cam.zoom}|${mapLayer.width}|${mapLayer.height}`;
+    if (key === mapKey) return;
+    mapKey = key;
+    const c = mctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = K.paper;
+    c.fillRect(0, 0, mapLayer.width, mapLayer.height);
+    applyCamera(c, cam, dpr);
+    const px = 1 / cam.zoom;
+    c.fillStyle = K.land;
+    c.strokeStyle = K.coast;
+    c.lineWidth = L.coast * px;
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (const p of landPaths) polyPath(c, p);
+    c.fill();
+    c.stroke();
+    c.fillStyle = K.paper;
+    c.beginPath();
+    for (const p of waterPaths) polyPath(c, p);
+    c.fill();
+    c.stroke();
   }
 
   function arcPath(a, b) {
@@ -102,26 +94,29 @@ export function createRenderer(canvas) {
     for (const r of state.routes) {
       const selected = view.selected?.kind === 'route' && view.selected.id === r.id;
       if (selected) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-        ctx.lineWidth = 12 * px;
+        ctx.strokeStyle = K.inkFaint;
+        ctx.lineWidth = L.routeSelectedHalo * px;
         arcPath(r.a, r.b);
         ctx.stroke();
       }
-      ctx.strokeStyle = r.color;
-      ctx.lineWidth = (selected ? 6 : 4.5) * px;
+      ctx.strokeStyle = routeColor(r);
+      ctx.lineWidth = L.route * px;
       arcPath(r.a, r.b);
       ctx.stroke();
     }
   }
 
-  function drawPreview(view, px) {
+  function drawPreview(state, view, px) {
     const d = view.drag;
     if (!d) return;
     const A = CITY[d.from];
-    ctx.setLineDash([10 * px, 8 * px]);
-    ctx.lineWidth = 4 * px;
-    ctx.strokeStyle = d.valid === false ? COLORS.previewBad : COLORS.preview;
+    ctx.setLineDash([10 * px, 9 * px]);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = L.route * px;
+    ctx.strokeStyle = d.valid === false ? K.danger : K.preview;
     if (d.target) {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = d.valid === false ? K.danger : THEME.routes[nextColorIndex(state)];
       arcPath(d.from, d.target);
     } else {
       ctx.beginPath();
@@ -132,23 +127,43 @@ export function createRenderer(canvas) {
     ctx.setLineDash([]);
   }
 
+  function nextColorIndex(state) {
+    const used = new Set(state.routes.map((r) => r.colorIndex));
+    for (let i = 0; i < THEME.routes.length; i++) if (!used.has(i)) return i;
+    return state.routes.length % THEME.routes.length;
+  }
+
   function drawPlane(x, y, angle, color, px, size = 1) {
-    const s = 11 * px * size;
+    const s = 10 * px * size;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.beginPath();
-    ctx.moveTo(s * 1.25, 0);
-    ctx.lineTo(-s * 0.8, s * 0.75);
-    ctx.lineTo(-s * 0.4, 0);
-    ctx.lineTo(-s * 0.8, -s * 0.75);
+    ctx.moveTo(s * 1.3, 0);
+    ctx.lineTo(-s * 0.85, s * 0.8);
+    ctx.lineTo(-s * 0.45, 0);
+    ctx.lineTo(-s * 0.85, -s * 0.8);
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.fill();
-    ctx.lineWidth = 1.5 * px;
-    ctx.strokeStyle = COLORS.planeOutline;
+    ctx.lineWidth = 2 * px;
+    ctx.strokeStyle = K.white;
     ctx.stroke();
     ctx.restore();
+  }
+
+  function drawCheck(x, y, color, px, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5 * px;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 5 * px, y);
+    ctx.lineTo(x - 1.5 * px, y + 3.5 * px);
+    ctx.lineTo(x + 5 * px, y - 4 * px);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   function drawPlanes(state, px) {
@@ -156,16 +171,20 @@ export function createRenderer(canvas) {
       if (p.route === null) continue;
       const r = state.routes.find((q) => q.id === p.route);
       if (!r) continue;
+      const color = routeColor(r);
       if (p.mode === 'air') {
-        arcPoint(p.from, p.to, p.t, tmp);
-        drawPlane(tmp.x, tmp.y, tmp.angle, r.color, px);
+        arcPoint(p.from, p.to, ease(p.t), tmp);
+        drawPlane(tmp.x, tmp.y, tmp.angle, color, px);
       } else {
-        // Parked at the gate: a little way out from the airport, pointing to the next destination.
-        const rad = (airportRadius(p.from) + 10) * px;
+        // Parked at the gate, pointing to the next destination.
+        const rad = (airportRadius(p.from) + 12) * px;
         arcPoint(p.from, p.to, 0, tmp);
         const x = CITY[p.from].x + Math.cos(tmp.angle) * rad;
         const y = CITY[p.from].y + Math.sin(tmp.angle) * rad;
-        drawPlane(x, y, tmp.angle, r.color, px, 0.8);
+        drawPlane(x, y, tmp.angle, color, px, 0.8);
+        const T = CONFIG.planes[p.type];
+        const since = T.turnaroundDays - p.wait;
+        if (p.lastRevenue > 0 && since < CHECK_DAYS) drawCheck(x, y - 14 * px, color, px, 1 - since / CHECK_DAYS);
       }
     }
   }
@@ -176,109 +195,121 @@ export function createRenderer(canvas) {
       const c = CITY[id];
       const ap = state.airports[id];
       const r = airportRadius(id) * px;
-      const total = waitingTotal(ap);
-      const cap = capacity(id);
-      const share = Math.min(1, total / cap);
-
-      // New-city pulse.
+      const share = Math.min(1, waitingTotal(ap) / capacity(id));
       const age = state.day - (ap.since ?? 0);
-      if (age < 4 && ap.since > 0) {
-        const k = (now / 900) % 1;
-        ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - k)})`;
+      const fresh = ap.since > 0 && age < NEW_CITY_DAYS;
+      const appear = fresh ? Math.min(1, age / 1.2) : 1;
+
+      if (fresh) {
+        const k = (now / 1100) % 1;
+        ctx.strokeStyle = K.ink;
+        ctx.globalAlpha = 0.45 * (1 - k);
         ctx.lineWidth = 2 * px;
         ctx.beginPath();
-        ctx.arc(c.x, c.y, r + (8 + 28 * k) * px, 0, Math.PI * 2);
+        ctx.arc(c.x, c.y, r + (8 + 30 * k) * px, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
-      // Terminal gauge ring.
-      const ringR = r + 5 * px;
-      ctx.lineWidth = 4 * px;
-      ctx.strokeStyle = COLORS.ring;
+      // Overload timer: a red ring closes while the terminal stays full (fair warning).
+      const grace = CONFIG.airports.overloadGraceDays;
+      if (ap.overload > 0) {
+        const ringR = r + 12 * px;
+        const closed = ap.overload >= grace;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 5 * px;
+        ctx.strokeStyle = K.danger;
+        ctx.globalAlpha = closed ? 0.55 + 0.45 * Math.abs(Math.sin(now / 260)) : 0.9;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, ringR, -Math.PI / 2, -Math.PI / 2 + (Math.min(grace, ap.overload) / grace) * Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Terminal gauge.
+      const gaugeR = r + 5.5 * px;
+      ctx.lineCap = 'butt';
+      ctx.lineWidth = L.ring * px;
+      ctx.strokeStyle = K.inkFaint;
       ctx.beginPath();
-      ctx.arc(c.x, c.y, ringR, 0, Math.PI * 2);
+      ctx.arc(c.x, c.y, gaugeR, 0, Math.PI * 2);
       ctx.stroke();
       if (share > 0) {
-        let col = COLORS.ok;
-        if (ap.full) col = (Math.floor(now / 400) % 2) ? COLORS.full : '#ff8a80';
-        else if (share >= WARN_SHARE) col = COLORS.warn;
-        ctx.strokeStyle = col;
-        ctx.lineCap = 'butt';
+        ctx.strokeStyle = ap.full ? K.danger : share >= WARN_SHARE ? K.warn : K.ink;
         ctx.beginPath();
-        ctx.arc(c.x, c.y, ringR, -Math.PI / 2, -Math.PI / 2 + share * Math.PI * 2);
+        ctx.arc(c.x, c.y, gaugeR, -Math.PI / 2, -Math.PI / 2 + share * Math.PI * 2);
         ctx.stroke();
       }
 
-      const selected = view.selected?.kind === 'airport' && view.selected.id === id;
-      const isTarget = view.drag && (view.drag.target === id || view.drag.from === id);
-      ctx.fillStyle = COLORS.airport;
+      // Airport disc with the city symbol.
+      const active = (view.selected?.kind === 'airport' && view.selected.id === id)
+        || (view.drag && (view.drag.target === id || view.drag.from === id));
+      const rr = r * (active ? 1.18 : 1) * (0.6 + 0.4 * appear);
+      ctx.globalAlpha = appear;
+      ctx.fillStyle = K.white;
+      ctx.strokeStyle = K.ink;
+      ctx.lineWidth = L.airportOutline * px;
       ctx.beginPath();
-      ctx.arc(c.x, c.y, r * (selected || isTarget ? 1.15 : 1), 0, Math.PI * 2);
+      ctx.arc(c.x, c.y, rr, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = c.color;
-      drawShape(ctx, c.shape, c.x, c.y, r * 0.42);
+      ctx.stroke();
+      drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45);
 
-      // Label.
-      const fs = (c.size === 3 ? 15 : 13.5) * px;
-      ctx.font = `600 ${fs}px -apple-system, system-ui, sans-serif`;
+      // Label with a paper halo.
+      const fs = (c.size === 3 ? 16 : 14) * px;
+      ctx.font = `600 ${fs}px ${THEME.font}`;
       ctx.textAlign = 'left';
-      const lx = c.x + ringR + 6 * px;
+      const lx = c.x + gaugeR + 7 * px;
       ctx.lineWidth = 4 * px;
-      ctx.strokeStyle = COLORS.labelShadow;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = K.labelHalo;
       ctx.strokeText(c.name, lx, c.y);
-      ctx.fillStyle = COLORS.label;
+      ctx.fillStyle = K.ink;
       ctx.fillText(c.name, lx, c.y);
+      ctx.globalAlpha = 1;
 
-      drawQueue(ap, c, lx, c.y + fs * 0.95, px);
+      drawQueue(ap, lx, c.y + fs * 1.0, px);
     }
   }
 
   // Waiting passengers as destination symbols, one icon per `paxPerIcon`.
-  function drawQueue(ap, c, x0, y0, px) {
+  const byDest = new Map();
+  function drawQueue(ap, x0, y0, px) {
     if (ap.waiting.length === 0) return;
     const U = CONFIG.ui;
-    const byDest = new Map();
+    byDest.clear();
     for (const b of ap.waiting) byDest.set(b.dest, (byDest.get(b.dest) ?? 0) + b.n);
-    const step = 11 * px;
+    const step = 12 * px;
     const perRow = 8;
     let i = 0;
-    let drawn = 0;
     let rest = 0;
     for (const [dest, n] of byDest) {
       const icons = Math.max(1, Math.round(n / U.paxPerIcon));
-      const D = CITY[dest];
-      ctx.fillStyle = D.color;
       for (let k = 0; k < icons; k++) {
-        if (drawn >= U.maxIconsPerAirport) { rest += n - k * U.paxPerIcon; break; }
-        const col = i % perRow;
-        const row = Math.floor(i / perRow);
-        drawShape(ctx, D.shape, x0 + 4 * px + col * step, y0 + 5 * px + row * step, 4 * px);
+        if (i >= U.maxIconsPerAirport) { rest += n - k * U.paxPerIcon; break; }
+        drawCitySymbol(ctx, dest, x0 + 5 * px + (i % perRow) * step, y0 + 6 * px + Math.floor(i / perRow) * step, 4.2 * px, K.ink, 0.8);
         i++;
-        drawn++;
       }
     }
     if (rest > 0) {
-      ctx.font = `600 ${11 * px}px -apple-system, system-ui, sans-serif`;
-      ctx.fillStyle = COLORS.label;
+      ctx.font = `700 ${13 * px}px ${THEME.font}`;
+      ctx.fillStyle = K.ink;
       const row = Math.floor((i - 1) / perRow);
-      ctx.fillText(`+${Math.round(rest)}`, x0 + perRow * step + 2 * px, y0 + 5 * px + row * step);
+      ctx.fillText(`+${Math.round(rest)}`, x0 + perRow * step + 2 * px, y0 + 6 * px + row * step);
     }
   }
 
   function draw(state, cam, view, now = 0) {
+    renderMapLayer(cam);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = COLORS.sea;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(mapLayer, 0, 0);
     applyCamera(ctx, cam, dpr);
     const px = 1 / cam.zoom;
-    drawMap(px);
     drawRoutes(state, view, px);
-    drawPreview(view, px);
+    drawPreview(state, view, px);
     drawPlanes(state, px);
     drawAirports(state, view, px, now);
   }
 
   return { resize, draw };
 }
-
-export { MAP_BOUNDS };

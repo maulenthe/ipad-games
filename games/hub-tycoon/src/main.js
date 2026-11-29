@@ -10,9 +10,11 @@ import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt 
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
+import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar } from './panels.js';
 
+applyCssTheme();
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
 let state = saver.load() ?? createState();
@@ -20,6 +22,9 @@ let speed = 1;
 let speedBeforeModal = 1;
 let lastEventId = state.events.at(-1)?.id ?? 0;
 let shownGameOver = false;
+let errored = false; // after an unexpected error: no autosave until the player decides
+let devOverlay = false;
+let lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
 
 // View-only state (selection, drag preview) – never saved.
 const view = { selected: null, drag: null, confirmClose: false };
@@ -67,6 +72,7 @@ function select(sel) {
 
 function newGame() {
   state = createState();
+  lastWeekShown = 0;
   lastEventId = 0;
   shownGameOver = false;
   select(null);
@@ -81,6 +87,7 @@ const ui = createUI(document.getElementById('ui'), {
     ui.setSpeed(speed);
   },
   onNewGame: newGame,
+  onToggleDev() { devOverlay = !devOverlay; if (!devOverlay) ui.setDev(null); },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
     try { state = saver.importCode(code); saver.save(state); select(null); fitToCities(); return null; }
@@ -135,23 +142,23 @@ function updateHud() {
   const lw = state.lastWeek;
   const rep = Math.round(state.reputation);
   ui.setResources([
-    ['💶', money(state.cash), state.cash < 0 ? 'bad' : ''],
+    ['cash', money(state.cash), state.cash < 0 ? 'bad' : ''],
     ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'bad small' : 'small'],
-    ['📅', dateText()],
-    ['★', `${rep}`, rep < 25 ? 'bad' : ''],
-    ['👥', int(state.stats.delivered)],
+    ['date', dateText()],
+    ['rep', `${rep}`, rep < 25 ? 'bad' : ''],
+    ['pax', int(state.stats.delivered)],
   ]);
 }
 
 function hintText() {
   const d = view.drag;
   if (d) {
-    if (!d.target) return `Route ab ${CITY[d.from].name}: zu einer anderen Stadt ziehen`;
+    if (!d.target) return `Route ab ${CITY[d.from].name}: Ziehe zu einer anderen Stadt.`;
     if (!d.valid) return 'Diese Route gibt es schon';
     return `${CITY[d.from].name} → ${CITY[d.target].name} · ${int(distanceKm(d.from, d.target))} km · Eröffnung ${money(CONFIG.economy.routeOpenCost)}`;
   }
-  if (state.routes.length === 0) return 'Ziehe mit dem Finger von einer Stadt zu einer anderen, um eine Route zu eröffnen.';
-  if (!state.planes.some((p) => p.route !== null)) return 'Tippe auf deine Route und setze ein Flugzeug ein.';
+  if (state.routes.length === 0) return 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.';
+  if (!state.planes.some((p) => p.route !== null)) return 'Tippe auf deine Route. Setze dort ein Flugzeug ein.';
   return null;
 }
 
@@ -193,8 +200,8 @@ function showGameOver() {
   shownGameOver = true;
   saver.save(state);
   const why = state.over.reason === 'bankrupt'
-    ? 'Die Airline ist pleite – zwei Wochen in Folge im Minus.'
-    : 'Die Reputation ist auf null gefallen – niemand will mehr mit uns fliegen.';
+    ? 'Deine Airline ist pleite. Die Kasse war an 2 Wochenenden in Folge negativ.'
+    : 'Die Reputation ist auf 0 gefallen. Niemand fliegt mehr mit dir.';
   ui.openLockedModal(
     el('h2', {}, 'Game Over'),
     el('p', {}, why),
@@ -203,11 +210,36 @@ function showGameOver() {
   );
 }
 
+function showWeekChange() {
+  const week = Math.floor(state.day / CONFIG.time.daysPerWeek);
+  if (week === lastWeekShown) return;
+  lastWeekShown = week;
+  ui.showWeekBand(`Woche ${(week % CONFIG.time.weeksPerYear) + 1}`);
+}
+
+// Developer overlay: FPS and frame time (simulation + rendering).
+const perf = { frames: 0, since: 0, fps: 0, simMs: 0, renderMs: 0 };
+function updateDev(now) {
+  perf.frames++;
+  if (now - perf.since < 500) return;
+  perf.fps = Math.round((perf.frames * 1000) / (now - perf.since));
+  perf.frames = 0;
+  perf.since = now;
+  if (!devOverlay) return;
+  const waiting = Object.values(state.airports).reduce((n, ap) => n + ap.waiting.length, 0);
+  ui.setDev(`${perf.fps} FPS · Sim ${perf.simMs.toFixed(2)} ms · Render ${perf.renderMs.toFixed(2)} ms · `
+    + `${state.planes.length} Flugzeuge · ${state.routes.length} Routen · ${waiting} Wartegruppen`);
+}
+
 let uiTimer = 0;
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
   getSpeed: () => speed,
-  update: (dt) => step(state, dt),
+  update: (dt) => {
+    const t0 = performance.now();
+    step(state, dt);
+    perf.simMs = perf.simMs * 0.9 + (performance.now() - t0) * 0.1;
+  },
   render: () => {
     const now = performance.now();
     if (now - uiTimer > 200) {
@@ -215,19 +247,49 @@ const loop = createLoop({
       updateHud();
       updatePanels();
       showEvents();
+      showWeekChange();
       showGameOver();
     }
     renderer.draw(state, cam, view, now);
+    perf.renderMs = perf.renderMs * 0.9 + (performance.now() - now) * 0.1;
+    updateDev(now);
   },
 });
 loop.start();
 if (state.day === 0 && state.routes.length === 0) ui.openHelp();
 
-// Autosave + save when the app goes to the background (important on iPad).
-setInterval(() => saver.save(state), CONFIG.save.autosaveSeconds * 1000);
+// Autosave + save and pause when the app goes to the background (important on iPad).
+setInterval(() => { if (!errored) saver.save(state); }, CONFIG.save.autosaveSeconds * 1000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saver.save(state);
+  if (!document.hidden) return;
+  if (!errored) saver.save(state);
+  speed = 0;
+  speedBeforeModal = 0;
+  ui.setSpeed(speed);
 });
+
+// Global error handling: pause, keep the last good save, let the player decide.
+function onFatal(err) {
+  console.error(err);
+  if (errored) return;
+  errored = true;
+  speed = 0;
+  ui.setSpeed(0);
+  ui.openLockedModal(
+    el('h2', {}, 'Etwas ist schiefgelaufen'),
+    el('p', {}, 'Dein Spielstand ist gesichert.'),
+    el('button', { class: 'btn wide accent', onclick: () => { errored = false; ui.closeModal(); } }, 'Weiterspielen'),
+    el('button', { class: 'btn wide', onclick: () => {
+      const restored = saver.load() ?? saver.loadBackup();
+      if (restored) { state = restored; select(null); fitToCities(); }
+      errored = false;
+      ui.closeModal();
+      ui.showToast(restored ? 'Letzter Stand geladen' : 'Kein gespeicherter Stand gefunden');
+    } }, 'Letzten Stand laden'),
+  );
+}
+window.addEventListener('error', (e) => onFatal(e.error ?? e.message));
+window.addEventListener('unhandledrejection', (e) => onFatal(e.reason));
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
 window.__game = { get state() { return state; }, dispatch, cam, view, select };

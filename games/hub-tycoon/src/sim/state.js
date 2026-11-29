@@ -5,7 +5,7 @@ import { CITIES } from './geo.js';
 import { dailyUpdate } from './demand.js';
 import { updatePlanes } from './flights.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -13,7 +13,7 @@ function emptyWeek() {
 }
 
 export function createAirport(since = 0) {
-  return { waiting: [], acc: {}, full: false, since };
+  return { waiting: [], acc: {}, full: false, overload: 0, since };
 }
 
 export function createState(seed = Date.now()) {
@@ -79,7 +79,7 @@ export function weekSettlement(state) {
   const weekNo = Math.round(state.day / CONFIG.time.daysPerWeek);
   if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks) {
     changeReputation(state, CONFIG.reputation.idleWeek);
-    pushEvent(state, 'Keine Passagiere diese Woche – die Reputation sinkt.');
+    pushEvent(state, `Diese Woche keine Passagiere. Die Reputation sinkt um ${-CONFIG.reputation.idleWeek}.`);
   }
 
   for (const r of state.routes) {
@@ -93,7 +93,7 @@ export function weekSettlement(state) {
   if (state.cash < 0) {
     state.negativeWeeks += 1;
     if (state.negativeWeeks >= E.bankruptWeeks) endGame(state, 'bankrupt');
-    else pushEvent(state, 'Konto im Minus! Noch eine Woche, dann droht die Pleite.');
+    else pushEvent(state, 'Die Kasse ist negativ. Ist sie nächste Woche noch negativ, bist du pleite.');
   } else {
     state.negativeWeeks = 0;
   }

@@ -1,6 +1,8 @@
 // Side-panel and fleet-bar content (DOM only, reads state, dispatches actions).
 import { CONFIG } from './config.js';
-import { el } from './ui.js';
+import { el, icon } from './ui.js';
+import { symbolIcon } from './shapes.js';
+import { routeColor } from './render.js';
 import { CITY, distanceKm } from './sim/geo.js';
 import { capacity, weeklyDemand } from './sim/demand.js';
 import { fare } from './sim/flights.js';
@@ -8,8 +10,7 @@ import { planesOnRoute, routeById, waitingTotal } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
 function symbol(cityId) {
-  const c = CITY[cityId];
-  return el('span', { class: `sym sym-${c.shape}`, style: `--c:${c.color}` });
+  return symbolIcon(cityId);
 }
 
 function waitingFor(state, at, dest) {
@@ -39,10 +40,10 @@ export function routePanel(state, routeId, ctx) {
   const seatsPerWeek = Math.round((planes.length * T.seats * CONFIG.time.daysPerWeek) / legDays);
   const key = JSON.stringify([r.id, planes.length, idle, wAB, wBA, lw, ctx.confirmClose, Math.floor(state.cash / 1e4), demand, seatsPerWeek]);
   const build = () => {
-    const addLabel = idle > 0 ? '＋ Flugzeug aus Hangar' : `＋ Flugzeug kaufen (${money(T.price)})`;
+    const addLabel = idle > 0 ? '＋ Flugzeug aus dem Hangar einsetzen' : `＋ Flugzeug kaufen · ${money(T.price)}`;
     return [
       el('div', { class: 'side-head' },
-        el('span', { class: 'swatch', style: `background:${r.color}` }),
+        el('span', { class: 'swatch', style: `background:${routeColor(r)}` }),
         el('h3', {}, `${CITY[r.a].name} – ${CITY[r.b].name}`),
         el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
       el('p', { class: 'muted' }, `${int(dist)} km · Ticket ${fare(dist)} € · Flug ${(dist / T.speed).toFixed(1).replace('.', ',')} Tage`),
@@ -63,9 +64,9 @@ export function routePanel(state, routeId, ctx) {
           row('Ticketumsatz', money(lw.revenue)),
           row('Treibstoff', `−${money(lw.fuel)}`),
           row('Fixkosten', `−${money(planes.length * T.maintenancePerWeek + CONFIG.economy.slotFeePerWeek)}`))
-        : el('p', { class: 'muted' }, 'Noch keine volle Woche geflogen.'),
+        : el('p', { class: 'muted' }, 'Die erste volle Woche läuft noch.'),
       ctx.confirmClose
-        ? el('button', { class: 'btn wide danger', onclick: () => ctx.dispatch({ type: 'closeRoute', routeId: r.id }) }, 'Wirklich schließen? Ja')
+        ? el('button', { class: 'btn wide danger', onclick: () => ctx.dispatch({ type: 'closeRoute', routeId: r.id }) }, 'Ja, Route schließen')
         : el('button', { class: 'btn wide ghost', onclick: ctx.askClose }, 'Route schließen'),
     ];
   };
@@ -81,7 +82,7 @@ export function airportPanel(state, id, ctx) {
   const byDest = new Map();
   for (const b of ap.waiting) byDest.set(b.dest, (byDest.get(b.dest) ?? 0) + b.n);
   const routes = state.routes.filter((r) => r.a === id || r.b === id);
-  const key = JSON.stringify([id, total, [...byDest], routes.length, ap.full]);
+  const key = JSON.stringify([id, total, [...byDest], routes.length, ap.full, ap.overload]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
@@ -91,7 +92,8 @@ export function airportPanel(state, id, ctx) {
     el('p', { class: 'muted' }, `${sizeName} · ${routes.length} ${routes.length === 1 ? 'Route' : 'Routen'}`),
     el('div', { class: 'meter' }, el('div', { class: `meter-fill ${ap.full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
     row('Terminal', `${int(total)} / ${int(cap)}`, ap.full ? 'bad' : ''),
-    ap.full ? el('p', { class: 'warn-text' }, 'Terminal voll! Neue Passagiere werden abgewiesen – setze mehr Flugzeuge ein.') : null,
+    ap.overload > 0 ? row('Überlastung', `${ap.overload.toLocaleString('de-DE', { maximumFractionDigits: 1 })} / ${CONFIG.airports.overloadGraceDays} Tage`, 'bad') : null,
+    ap.full ? el('p', { class: 'warn-text' }, `Das Terminal ist voll. Setze mehr Flugzeuge ein. Nach ${CONFIG.airports.overloadGraceDays} vollen Tagen sinkt die Reputation.`) : null,
     el('h4', {}, 'Wartend nach Ziel'),
     byDest.size === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
@@ -108,7 +110,7 @@ export function fleetBar(state, ctx) {
   const key = JSON.stringify([idle, flying, state.cash >= T.price]);
   const build = () => [
     el('div', { class: 'fleet-info' },
-      el('span', { class: 'fleet-icon' }, '✈'),
+      el('span', { class: 'fleet-icon' }, icon('plane', 22)),
       el('span', {}, el('b', {}, String(flying)), ' im Einsatz · ', el('b', {}, String(idle)), ' im Hangar')),
     el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'buyPlane', planeType: 'narrow' }), disabled: state.cash < T.price ? '' : null },
       `${T.name} kaufen · ${money(T.price)}`),

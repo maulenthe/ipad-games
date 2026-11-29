@@ -11,6 +11,8 @@ export function createLoop({ tickRate, update, render, getSpeed }) {
 
   function frame(now) {
     if (!running) return;
+    // Schedule first: an exception below must not stop the loop (the global error handler pauses the game).
+    rafId = requestAnimationFrame(frame);
     const elapsed = Math.min(0.25, (now - last) / 1000);
     last = now;
     acc += elapsed * getSpeed();
@@ -22,7 +24,6 @@ export function createLoop({ tickRate, update, render, getSpeed }) {
     }
     if (steps === maxStepsPerFrame) acc = 0;
     render(acc / dt);
-    rafId = requestAnimationFrame(frame);
   }
 
   return {

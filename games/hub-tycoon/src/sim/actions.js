@@ -18,10 +18,12 @@ function openRoute(state, { a, b }) {
   const cost = CONFIG.economy.routeOpenCost;
   if (state.cash < cost) return fail(`Zu wenig Geld (Route kostet ${money(cost)})`);
   state.cash -= cost;
-  const used = new Set(state.routes.map((r) => r.color));
-  const color = CONFIG.routeColors.find((c) => !used.has(c)) ?? CONFIG.routeColors[state.routes.length % CONFIG.routeColors.length];
+  const used = new Set(state.routes.map((r) => r.colorIndex));
+  let colorIndex = 0;
+  while (used.has(colorIndex) && colorIndex < CONFIG.routeColorCount) colorIndex++;
+  colorIndex %= CONFIG.routeColorCount;
   const route = {
-    id: state.nextId++, a, b, color, opened: state.day,
+    id: state.nextId++, a, b, colorIndex, opened: state.day,
     week: { pax: 0, revenue: 0, fuel: 0, seats: 0, boarded: 0 }, lastWeek: null, totalPax: 0,
   };
   state.routes.push(route);
