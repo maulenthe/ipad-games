@@ -2,11 +2,11 @@
 
 > ## Extern vergeben (seit 2026-11-29, 01:10)
 > - `nightfall-keep` → **Jules (Gemini)**
-> - `hub-tycoon` → **Jules (Gemini)**
+> - `hub-tycoon` → **Codex (GPT)** – Aufträge per `@codex` in Arbeits-Pull-Requests
 >
 > Claude-Game-Agenten für diese Spiele: Session sofort beenden (CLAUDE.md Schritt 0a).
 > Grund: Claude-Kontingent schonen. Claude entwickelt nur noch `supply-line`. Der CEO steuert Jules über GitHub-Issues.
-> Codex (GPT) prüft die Pull Requests. Der CEO übernimmt PRs nach Prüfung (Tests grün + Review).
+> Codex (GPT) entwickelt Hub Tycoon und prüft PRs von Jules. Der CEO übernimmt PRs nach Prüfung (Tests grün + Review).
 
 ## 2026-11-29 · Spezifikation abgeschlossen – Sprint startet
 

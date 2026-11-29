@@ -14,7 +14,7 @@ Beide gelten auch für dich. Zusätzlich gilt:
 
 ## Spiele in externer Verantwortung
 
-Für `nightfall-keep` und `hub-tycoon` bist du (Jules) der Entwickler. Dann gilt zusätzlich:
+Für `nightfall-keep` ist Jules der Entwickler, für `hub-tycoon` ist Codex der Entwickler. Dann gilt zusätzlich:
 
 1. Du darfst alle Dateien unter `games/<slug>/` ändern. Andere Ordner nicht.
 2. Ein Issue = ein Backlog-Item = ein Pull Request.
