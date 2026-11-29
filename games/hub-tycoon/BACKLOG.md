@@ -8,7 +8,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 > **Übergabenotiz (Codex, 2026-11-29, Stand v0.5.0)**
 > - **Stand:** HT-004 ist umgesetzt. Die Flotte hat drei Typen. Verschobene Flugzeuge fliegen zu Ende und rüsten einen Spieltag um.
 > - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-005 Terminal-Ausbau. Große Netze laufen ohne Terminal-Ausbau dauerhaft voll.
+> - **Nächster Schritt:** HT-006 Airline-Entwicklung.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
@@ -16,11 +16,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 >   Farben stehen in `src/theme.js`, Symbole in `src/shapes.js` und Panels in `src/panels.js`.
 > - **Tests:** `tests/helpers.js` enthält den einfachen Test-Bot. Der Smoke-Hook `window.__smoke` baut drei Routen und simuliert zwölf Tage.
 
-### HT-005 Flughafen-Ausbau (Terminal, Gates, Startbahn, Lounge)
+### HT-006 Airline-Entwicklungsbaum (VISION §6)
 
 ## Als Nächstes
-
-### HT-006 Airline-Entwicklungsbaum (VISION §6)
 
 ### HT-007 Kredite, 5-Jahres-Ziel, Unternehmenswert, Endscreen
 
@@ -44,6 +42,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-005 Flughäfen ausbauen – v0.6.0
 
 - HT-004 Flotte mit Turboprop, Narrowbody und Widebody, Reichweite, Routenwechsel und Sitzplätze pro Woche – v0.5.0
 - HT-003 Umsteigen (max. 1 Umstieg, Umweg-Grenze, Umbuchen), Hub-Status (Bonus, Kapazität, Gebühr), Reputation über Service-Quote – v0.4.0

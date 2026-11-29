@@ -7,6 +7,10 @@ import { money } from './format.js';
 import { onboard } from './flights.js';
 import { canServe, placePlane, planeUnlocked } from './fleet.js';
 
+import { upgradePrice } from './airport.js';
+import { capacity } from './demand.js';
+import { waitingTotal } from './state.js';
+
 const fail = (reason) => ({ ok: false, reason });
 
 
@@ -58,7 +62,7 @@ function buyPlane(state, { planeType = 'narrow' }) {
   if (!planeUnlocked(state, T)) return fail(`${T.name} ist ab Jahr ${T.unlockYear} verfügbar`);
   if (state.cash < T.price) return fail(`Zu wenig Geld (${T.name} kostet ${money(T.price)})`);
   state.cash -= T.price;
-  const plane = { id: state.nextId++, type: planeType, route: null, from: null, to: null, mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
+  const plane = { groundSince: state.day, id: state.nextId++, type: planeType, route: null, from: null, to: null, mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
   state.planes.push(plane);
   return { ok: true, planeId: plane.id };
 }
@@ -132,19 +136,33 @@ function setPriceTier(state, { routeId, tier }) {
   return { ok: true };
 }
 
+function upgradeAirport(state, { city, kind }) {
+  if (!state.unlocked.includes(city)) return fail('Stadt noch nicht erschlossen');
+  if (!Object.hasOwn(CONFIG.airports.upgrades, kind)) return fail('Unbekannter Ausbau');
+  const airport = state.airports[city];
+  const price = upgradePrice(city, airport.upgrades, kind);
+  if (price === null) return fail('Höchste Stufe erreicht');
+  if (price > state.cash) return fail('Zu wenig Geld für diesen Ausbau');
+  airport.upgrades[kind]++;
+  state.cash -= price;
+  airport.full = waitingTotal(airport) >= capacity(city, state);
+  return { ok: true };
+}
+
 function makeHub(state, { city }) {
   const N = CONFIG.network;
   if (!state.unlocked.includes(city)) return fail('Stadt noch nicht erschlossen');
   if (state.hubs.includes(city)) return fail('Diese Stadt ist schon ein Hub');
   const routes = state.routes.filter((r) => r.a === city || r.b === city).length;
   if (routes < N.hubMinRoutes) return fail(`Ein Hub braucht mindestens ${N.hubMinRoutes} Routen`);
+  if (state.airports[city].upgrades.terminal < CONFIG.airports.hubTerminalLevel) return fail('Baue zuerst das Terminal aus');
   if (state.cash < N.hubCost) return fail(`Zu wenig Geld (Hub kostet ${money(N.hubCost)})`);
   state.cash -= N.hubCost;
   state.hubs.push(city);
   return { ok: true };
 }
 
-const HANDLERS = { openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
+const HANDLERS = { upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
 
 export function applyAction(state, action) {
   if (state.over) return fail('Die Partie ist vorbei');

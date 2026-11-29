@@ -5,7 +5,17 @@
 import { CONFIG } from '../config.js';
 import { SAVE_VERSION, createState } from './state.js';
 
+import { newUpgrades } from './airport.js';
+
 const STEPS = {
+  6: (s) => {
+    for (const [id, airport] of Object.entries(s.airports)) {
+      airport.upgrades = newUpgrades();
+      if (s.hubs.includes(id)) airport.upgrades.terminal = CONFIG.airports.hubTerminalLevel;
+    }
+    for (const plane of s.planes) plane.groundSince = s.day;
+    return s;
+  },
   // v1 was the foundation placeholder (marker grid) without gameplay: start a real game with the same seed.
   1: (s) => ({ ...createState(s.seed ?? 1), saveVersion: 1 }),
   // v2 -> v3: route colours became theme indices, terminals got an overload timer.

@@ -9,7 +9,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 **Stand:** v0.4.0 ergänzt Upgrade-Pfade, Hof und Magierturm. Audio ist gestrichen.
 
-**Nächster Schritt:** NK-011 Tutorial.
+**Nächster Schritt:** NK-004 Kronrat.
 
 **Architektur (kurz):**
 1. `src/config.js` enthält alle Zahlen: Karte (`map.ringRegions`), Gebäude, Truppen, Eroberung, Wellen (`nights.waves`), Grenzen (`limits`).
@@ -26,14 +26,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
 
-### NK-011 Geführtes Tutorial (ART.md, STANDARDS §7)
-- [ ] Erste Partie mit 5–10 Schritten: Spotlight auf das Ziel, Text ≤ 2 Sätze, weiter erst nach der verlangten Aktion.
-- [ ] Schritte als Daten in `config.js`. Fortschritt im Meta-Speicher. Überspringbar, im Menü neu startbar.
-- [ ] Kontext-Tipps beim ersten Auftreten neuer Mechaniken (einmalig, abschaltbar).
+### NK-004 Kronrat-Baum (VISION §5)
 
 ## Als Nächstes
 
-### NK-004 Kronrat-Baum (VISION §5)
+### NK-013 Regionen, Gebäude und Nachtlicht deutlicher zeigen (ART.md)
 
 ### NK-005 Gegner-Roster + Bosse, 30 Nächte
 
@@ -58,6 +55,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-011 Die erste Nacht – v0.5.0
 
 - NK-003 Upgrade-Stufen und Pfade, sichtbare Ausbaustufen, Magierturm, Hof und Bot-Balancing – v0.4.0
 

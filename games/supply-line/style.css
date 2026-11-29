@@ -20,7 +20,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui > * { pointer-events: auto; }
 /* Pure display elements never swallow taps meant for the map. */
-#ui > .hint, #ui > .toast, #ui > .tool-info, #ui > .banner, #ui > .preview { pointer-events: none; }
+#ui > .hint, #ui > .toast, #ui > .tool-info, #ui > .banner, #ui > .preview, #ui > .boss, #ui > .dev { pointer-events: none; }
 
 /* --- HUD bar --- */
 .hud-bar {
@@ -96,6 +96,21 @@ textarea {
   font-size: 15px; text-align: center; pointer-events: none;
 }
 .hint.hidden { display: none; }
+.boss {
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translateX(-50%);
+  width: min(460px, calc(100vw - 720px)); padding: 8px 14px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--danger); display: flex; align-items: center; gap: 12px;
+}
+.boss.hidden { display: none; }
+.dev {
+  position: absolute; left: calc(var(--safe-l) + 14px); top: calc(var(--safe-t) + 60px);
+  padding: 6px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
+  font: 13px ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre;
+}
+.dev.hidden { display: none; }
+.boss b { color: var(--danger); font-size: 15px; white-space: nowrap; }
+.boss-track { flex: 1; height: 12px; border-radius: 6px; background: var(--field); overflow: hidden; }
+.boss-track i { display: block; height: 100%; background: var(--danger); transition: width .15s ease-out; }
 
 /* --- Build bar --- */
 .build-bar {

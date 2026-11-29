@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.0 – 2026-11-29 · Flughäfen ausbauen
+
+Tippe auf einen Flughafen. Wähle mehr Warteplätze, zusätzliche Gates, schnellere Abfertigung oder eine Lounge. Ein Hub braucht Terminal-Stufe 1 und drei Routen.
+
 ## v0.5.0 – 2026-11-29 · Flotte
 - Kaufe Turboprops mit 50 Sitzen, Narrowbodies mit 150 Sitzen oder Widebodies mit 300 Sitzen.
 - Turboprops kosten weniger und fliegen kurze Routen. Widebodies sind ab Jahr 2 verfügbar und kosten mehr im Betrieb.

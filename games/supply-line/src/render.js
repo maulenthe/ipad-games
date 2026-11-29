@@ -6,7 +6,7 @@ import { getMap, TERRAIN } from './sim/map.js';
 import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 import { capOf } from './sim/tech.js';
-import { towerStats, tiersOf } from './sim/towers.js';
+import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 
 const A = CONFIG.anim;
 const TAU = Math.PI * 2;
@@ -411,6 +411,23 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       }
       break;
     }
+    case 'signal': {
+      // slim mast with a brass lamp; rings pulse slowly
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.arc(cx, cy + s * 0.2, s * 0.24, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
+      ctx.fillStyle = THEME.steel;
+      ctx.fillRect(cx - s * 0.05, y + s * 0.2, s * 0.1, s * 0.5);
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, y + s * 0.2, s * 0.11, 0, TAU); ctx.fill();
+      const ph = (time * 0.5) % 1;
+      ctx.strokeStyle = THEME.research;
+      ctx.lineWidth = s * 0.03;
+      ctx.globalAlpha *= 1 - ph;
+      ctx.beginPath(); ctx.arc(cx, y + s * 0.2, s * (0.14 + ph * 0.25), 0, TAU); ctx.stroke();
+      ctx.globalAlpha /= (1 - ph) || 1;
+      break;
+    }
     default:
       roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R, THEME.steel);
   }
@@ -444,6 +461,28 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
     ctx.beginPath(); ctx.ellipse(x, y - r * 1.05, r * 1.1 * Math.abs(spin) + r * 0.15, r * 0.14, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = c.core;
     ctx.beginPath(); ctx.arc(x, y - r * 0.05, r * 0.28, 0, TAU); ctx.fill();
+  } else if (type === 'colossus' || type === 'leviathan') {
+    // bosses: big armoured dome with rivets and a glowing eye; leviathan has a crest
+    const step = Math.sin(phase * 5) * r * 0.08;
+    ctx.fillStyle = c.body;
+    ctx.beginPath(); ctx.ellipse(x, y + step, r * 1.05, r * 0.95, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = c.plate;
+    ctx.lineWidth = Math.max(1.5, r * 0.1);
+    ctx.beginPath(); ctx.arc(x, y + step, r * 0.7, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y + step, r * 0.45, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.fillStyle = c.plate;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU;
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.85, y + step + Math.sin(a) * r * 0.78, r * 0.07, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = c.core;
+    ctx.beginPath(); ctx.arc(x, y + step + r * 0.15, r * 0.2, 0, TAU); ctx.fill();
+    if (type === 'leviathan') {
+      ctx.fillStyle = c.plate;
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.35, y - r * 0.85 + step); ctx.lineTo(x, y - r * 1.35 + step); ctx.lineTo(x + r * 0.35, y - r * 0.85 + step);
+      ctx.closePath(); ctx.fill();
+    }
   } else if (type === 'healer') {
     // healer: pale round body with a green cross
     ctx.fillStyle = c.body;
@@ -512,9 +551,11 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
 
 // --- Static terrain layer -----------------------------------------------------
 
-const TERRAIN_SCALE = 2; // offscreen pixels per world unit (sharp up to ~2× zoom on retina)
+// Offscreen pixels per world unit. Two layers: sharp (2) for close views and light (1) for
+// zoomed-out views, where scaling the big layer down every frame would cost the most.
+const TERRAIN_SCALES = [1, 2];
 
-function buildTerrainLayer(map, T) {
+function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -618,7 +659,7 @@ function buildTerrainLayer(map, T) {
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let dpr = 1;
-  let terrain = null;
+  let terrain = {}; // scale -> canvas
   let terrainMap = null;
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
@@ -824,7 +865,7 @@ export function createRenderer(canvas) {
           ctx.fillStyle = THEME.range;
           ctx.strokeStyle = THEME.rangeEdge;
           ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, ts.range * T, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, ts.range * signalFactor(state, b) * T, 0, TAU); ctx.fill(); ctx.stroke();
           if (ts.minRange) {
             ctx.fillStyle = THEME.minRange;
             ctx.strokeStyle = THEME.minRangeEdge;
@@ -832,6 +873,13 @@ export function createRenderer(canvas) {
             ctx.beginPath(); ctx.arc(c.x * T, c.y * T, ts.minRange * T, 0, TAU); ctx.fill(); ctx.stroke();
             ctx.setLineDash([]);
           }
+        }
+        if (d.support) {
+          ctx.strokeStyle = THEME.signal;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.support.radius * T, 0, TAU); ctx.stroke();
+          ctx.setLineDash([]);
         }
         if (d.depot) {
           ctx.strokeStyle = THEME.netRing;
@@ -1074,14 +1122,17 @@ export function createRenderer(canvas) {
       const alive = new Set(state.buildings.map((b) => b.id));
       for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
     }
-    if (terrainMap !== state.mapId) { terrain = buildTerrainLayer(map, T); terrainMap = state.mapId; }
+    if (terrainMap !== state.mapId) { terrain = {}; terrainMap = state.mapId; }
+    const want = cam.zoom * dpr;
+    const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
+    terrain[scale] ??= buildTerrainLayer(map, T, scale);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = THEME.bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     applyCamera(ctx, cam, dpr);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(terrain, 0, 0, map.cols * T, map.rows * T);
+    ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
 
     const vr = visibleRange(cam, map, T);
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);

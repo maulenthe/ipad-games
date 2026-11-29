@@ -62,6 +62,11 @@ function dispatch(action) {
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
   if (result.ok && action.type === 'closeRoute') select(null);
+  if (result.ok && action.type === 'upgradeAirport') {
+    ui.showToast(CONFIG.airports.upgrades[action.kind].name + ' ausgebaut');
+    updatePanels();
+    saver.save(state);
+  }
   if (result.ok && action.type === 'movePlane') {
     ui.showToast(result.afterLanding ? 'Wechselt die Route nach der Landung.' : 'Flugzeug wird umgerüstet.');
   }
@@ -178,7 +183,7 @@ function hintText() {
     const count = new Map();
     for (const r of state.routes) for (const c of [r.a, r.b]) count.set(c, (count.get(c) ?? 0) + 1);
     const junction = [...count].find(([, n]) => n >= CONFIG.network.hubMinRoutes);
-    if (junction) return `Tipp: Tippe auf ${CITY[junction[0]].name}. Mit ${CONFIG.network.hubMinRoutes} Routen kann die Stadt ein Hub werden.`;
+    if (junction) return `Tipp: Tippe auf ${CITY[junction[0]].name}. Baue das Terminal aus, um einen Hub einzurichten.`;
   }
   return null;
 }

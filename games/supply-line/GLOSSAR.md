@@ -47,6 +47,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Bolzenwerkstatt** | Fabrik. Macht aus 1 Holz 3 Bolzen. Kurzname in der Bauleiste: **Werkstatt**. | Bolzenfabrik |
 | **Labor** | Macht aus Bolzen Forschungspunkte. Bekommt Nachschub nach Türmen und Fabriken. | Forschungszentrum |
 | **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**), Tesla-Spule (kurz **Tesla**). | Geschütz |
+| **Signalturm** | Gebäude ohne Munition. Türme im Umkreis von 3 Feldern bekommen +15 % Reichweite. Mehrere Signaltürme addieren sich nicht. | Radar, Funkturm |
 | **Blitz** | Eine Entladung der Tesla-Spule. Springt vom Ziel zu weiteren Gegnern (**Sprünge**). | Strahl, Schuss (bei Tesla) |
 | **Betäubung** | Ein Gegner bleibt kurz stehen. | Stun |
 | **Stoß** | Ein Schuss des Flammenwerfers. Trifft alle Bodengegner im Kegel. | Strahl |
@@ -74,6 +75,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Rufbonus** | Gold für das Rufen einer Welle: 10 % des Wellenwerts + 1 Gold je gesparte Sekunde. | Frühstartbonus |
 | **Wellenbonus** | Gold am Ende jeder Welle. | Rundenbonus |
 | **Gegner** | Alles, was den Pfad entlangläuft oder -fliegt: Läufer, Schwarm, Panzerkäfer, Flieger, Schildträger, Heiler. | Feind, Monster |
+| **Boss** | Sehr großer Gegner mit Panzerung: Dampfkoloss (Welle 20), Eiserner Leviathan (Welle 40). Lässt beim Tod kleinere Gegner frei. | Endgegner (außer im Flavor-Text) |
 | **Heiler** | Gegner, der andere Gegner in seiner Nähe heilt (nicht sich selbst). | Sanitäter |
 | **Flieger** | Gegner in der Luft. Mörser, Minen, Flammen und Brandpfützen treffen ihn nicht. | Flugzeug, Luftgegner |
 | **Schild** | Schluckt Schaden, bevor ein Schildträger Leben verliert. Panzerung gilt nicht für den Schild. | Barriere |
