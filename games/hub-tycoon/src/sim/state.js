@@ -5,17 +5,17 @@ import { CITIES } from './geo.js';
 import { dailyUpdate } from './demand.js';
 import { updatePlanes } from './flights.js';
 
-import { createDevelopment, hasDevelopment, recordProfit } from './development.js';
-import { createPlane } from './fleet.js';
+import { createDevelopment, recordProfit } from './development.js';
+import { createPlane, planeCosts } from './fleet.js';
 import { scenarioFor, scenarioOpeningMinute, scenarioOpeningSeconds, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
 import { loanPayment, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
-  return { revenue: 0, fuel: 0, maintenance: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
+  return { revenue: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
 }
 
 export function emptyRouteStats() {
@@ -112,12 +112,13 @@ export function waitingTotal(airport) {
 export function weekSettlement(state) {
   const E = CONFIG.economy;
   const w = state.week;
-  const factor = hasDevelopment(state, 'contract') ? CONFIG.development.nodes.contract.factor : 1;
   for (const p of state.planes) {
-    const m = Math.round(CONFIG.planes[p.type].maintenancePerWeek * factor);
-    w.maintenance += m;
+    const { maintenance, leaseWeek } = planeCosts(state, p.type);
+    const rent = p.leased ? leaseWeek : 0;
+    w.maintenance += maintenance;
+    w.leasing += rent;
     const r = p.route !== null ? routeById(state, p.route) : null;
-    if (r) routeAdd(r, 'fixed', m);
+    if (r) routeAdd(r, 'fixed', maintenance + rent);
   }
   for (const r of state.routes) routeAdd(r, 'fixed', E.slotFeePerWeek);
   w.slots += state.routes.length * E.slotFeePerWeek;
@@ -127,7 +128,7 @@ export function weekSettlement(state) {
   w.loanInterest = payment.interest;
   w.loanPrincipal = payment.principal;
   state.loanBalance -= w.loanPrincipal;
-  state.cash -= w.maintenance + w.slots + w.hubs + w.overhead + w.loanInterest + w.loanPrincipal;
+  state.cash -= w.maintenance + w.leasing + w.slots + w.hubs + w.overhead + w.loanInterest + w.loanPrincipal;
 
   const weekNo = Math.round(state.day / CONFIG.time.daysPerWeek);
   if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks && scenarioOpeningMinute(state) === null) {
@@ -139,7 +140,7 @@ export function weekSettlement(state) {
     r.lastWeek = r.week;
     r.week = emptyRouteStats();
   }
-  w.profit = w.revenue - w.fuel - w.maintenance - w.slots - w.hubs - w.overhead - w.loanInterest;
+  w.profit = w.revenue - w.fuel - w.maintenance - w.leasing - w.slots - w.hubs - w.overhead - w.loanInterest;
   const earned = recordProfit(state, w.profit, weekNo);
   if (earned) pushEvent(state, 'Jahresgewinn: +' + earned + ' Entwicklungspunkte.');
   state.lastWeek = w;
@@ -159,7 +160,7 @@ export function weekSettlement(state) {
 /** Close the month: snapshot per-route results for the report panel. */
 export function monthSettlement(state) {
   const m = state.month;
-  m.profit = m.revenue - m.fuel - m.maintenance - m.slots - m.hubs - m.overhead - m.loanInterest;
+  m.profit = m.revenue - m.fuel - m.maintenance - m.leasing - m.slots - m.hubs - m.overhead - m.loanInterest;
   const routes = state.routes.map((r) => {
     const s = r.month;
     const costs = s.fuel + s.fixed;

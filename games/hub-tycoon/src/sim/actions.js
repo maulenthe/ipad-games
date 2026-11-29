@@ -7,7 +7,7 @@ import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
 import { chapterIncludes, chapterRestriction } from './scenarios.js';
-import { canServe, createPlane, placePlane, planeUnlocked } from './fleet.js';
+import { canServe, createPlane, placePlane, planeCosts, planeUnlocked } from './fleet.js';
 
 import { upgradePrice } from './airport.js';
 import { capacity } from './demand.js';
@@ -59,15 +59,20 @@ function parkPlane(plane) {
   plane.load = []; // passengers on board are re-booked (lost to us)
 }
 
-function buyPlane(state, { planeType = 'narrow' }) {
+function buyPlane(state, { planeType = 'narrow', leased = false }) {
   if (!Object.hasOwn(CONFIG.planes, planeType)) return fail('Unbekannter Flugzeugtyp');
+  if (typeof leased !== 'boolean') return fail('Wähle Kauf oder Leasing.');
   const T = CONFIG.planes[planeType];
   const restriction = T === CONFIG.planes.turboprop ? null : chapterRestriction(state, 'jets');
   if (restriction) return fail(restriction);
+  const leaseRestriction = leased ? chapterRestriction(state, 'finance') : null;
+  if (leaseRestriction) return fail(leaseRestriction);
   if (!planeUnlocked(state, T)) return fail(`${T.name} ist über Airline-Entwicklung oder ab Jahr ${T.unlockYear} verfügbar`);
-  if (state.cash < T.price) return fail(`Zu wenig Geld (${T.name} kostet ${money(T.price)})`);
-  state.cash -= T.price;
-  const plane = createPlane(state.nextId++, planeType, state.day);
+  const { purchase, signing } = planeCosts(state, planeType);
+  const cost = leased ? signing : purchase;
+  if (state.cash < cost) return fail(`Zu wenig Geld (${T.name} kostet jetzt ${money(cost)})`);
+  state.cash -= cost;
+  const plane = createPlane(state.nextId++, planeType, state.day, leased);
   state.planes.push(plane);
   return { ok: true, planeId: plane.id };
 }
@@ -100,14 +105,14 @@ function movePlane(state, { planeId, routeId }) {
 }
 
 /** Convenience: use a free plane from the hangar, otherwise buy one – then assign it. */
-function addPlane(state, { routeId, planeType = 'narrow' }) {
+function addPlane(state, { routeId, planeType = 'narrow', leased = false }) {
   const route = routeById(state, routeId);
   if (!route) return fail('Route nicht gefunden');
   if (!Object.hasOwn(CONFIG.planes, planeType)) return fail('Unbekannter Flugzeugtyp');
   if (!canServe(route, CONFIG.planes[planeType])) return fail('Reichweite zu gering');
   const idle = state.planes.find((p) => p.route === null && p.type === planeType);
-  if (idle) return assignPlane(state, { routeId, planeId: idle.id });
-  const bought = buyPlane(state, { planeType });
+  if (!leased && idle) return assignPlane(state, { routeId, planeId: idle.id });
+  const bought = buyPlane(state, { planeType, leased });
   if (!bought.ok) return bought;
   return assignPlane(state, { routeId, planeId: bought.planeId });
 }
@@ -127,8 +132,7 @@ function sellPlane(state, { planeId }) {
     : state.planes.find((p) => p.route === null);
   if (!plane) return fail('Kein freies Flugzeug im Hangar');
   if (plane.route !== null) return fail('Erst von der Route abziehen');
-  const T = CONFIG.planes[plane.type];
-  state.cash += Math.round(T.price * T.resale);
+  if (!plane.leased) state.cash += planeCosts(state, plane.type).resale;
   state.planes = state.planes.filter((p) => p !== plane);
   return { ok: true };
 }

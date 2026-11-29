@@ -10,7 +10,7 @@ const NETWORKS = {
   alpine: [['BER', 'ZRH'], ['BER', 'VIE'], ['VIE', 'ROM']],
 };
 
-function play(mode, seed, profile, active) {
+function play(mode, seed, profile, active, leased = false) {
   const state = createNewGame(mode, seed, profile);
   const legs = NETWORKS[mode];
   const routeIds = [];
@@ -25,7 +25,7 @@ function play(mode, seed, profile, active) {
         const [a, b] = legs[chosen];
         const { routeId } = act(state, { type: 'openRoute', a, b });
         routeIds.push(routeId);
-        act(state, { type: 'addPlane', routeId, planeType: chosen === 0 ? 'turboprop' : 'narrow' });
+        act(state, { type: 'addPlane', routeId, planeType: chosen === 0 ? 'turboprop' : 'narrow', leased: leased && chosen === 1 });
         if (mode === 'alpine' && chosen === 1) {
           act(state, { type: 'setPriceTier', routeId: routeIds[0], tier: 'low' });
         }
@@ -56,6 +56,21 @@ test('Europanetz and Alpenkreuz reward a staged network in both profiles and idl
       assert.equal(idle.stats.delivered, 0);
       assert.ok(idle.tick * DT >= 5 * 60, 'opening grace precedes the loss');
       assert.ok(idle.day < idle.scenarioEndDay);
+    }
+  }
+});
+
+test('a selective leasing strategy in Alpenkreuz can win within 20–30 minutes', () => {
+  for (const profile of ['lowCost', 'premium']) {
+    for (const seed of [3, 17, 31]) {
+      const result = play('alpine', seed, profile, true, true);
+      const label = profile + ' · ' + seed;
+      assert.equal(result.over?.reason, 'scenario', label);
+      assert.ok(result.over.stars >= 2, label);
+      assert.ok(result.cash > 0, label);
+      assert.ok(result.tick * DT >= 20 * 60 && result.tick * DT <= 30 * 60, label);
+      assert.equal(result.planes.filter((plane) => plane.leased).length, 1);
+      assert.ok(result.lastWeek.leasing > 0, label);
     }
   }
 });

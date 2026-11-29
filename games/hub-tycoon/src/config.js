@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.17.0',
+  version: '0.18.0',
 };
 
 const BERLIN_PARIS = {
@@ -165,6 +165,7 @@ export const CONFIG = {
   },
   fleet: {
     refitDays: 1,
+    lease: { signingRate: 0.1, weeklyRate: 0.035, comparisonWeeks: 12 },
   },
   planes: {
     turboprop: {

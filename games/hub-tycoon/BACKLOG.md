@@ -5,22 +5,19 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
-> - **Stand:** Das Tutorial führt durch die erste Route und speichert den Fortschritt im Meta-Speicher. Die Spielstände bleiben kompatibel.
-> - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** Zeige die Wirkung der vier Kern-Entscheidungen vor der Wahl. Vervollständige Jahresbilanz und Unternehmenswert in HT-017.
-> - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
-> - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
->   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
-> - **Architektur:** `demand.js` regelt Nachfrage, Geduld, Überlastung und Freischaltung. `state.js` schließt Wochen und Monate ab.
->   Farben stehen in `src/theme.js`, Symbole in `src/shapes.js` und Panels in `src/panels.js`.
-> - **Tests:** `tests/helpers.js` enthält den einfachen Test-Bot. Der Smoke-Hook `window.__smoke` baut drei Routen und simuliert zwölf Tage.
+### Übergabenotiz (2026-11-29)
+
+- **Stand v0.18.0:** Die drei Europa-Kapitel stehen. Kauf und Leasing zeigen Vergleichskosten. Alle Terminal-Stufen haben Sprites.
+- **Nächster Schritt:** Wartende als Figuren nach Ziel und Überlastung anzeigen. Ergänze anschließend eine schlanke Konkurrenz-Airline und die weiteren Karten.
+- **Spielstand:** Version 16 ergänzt `leased` und Leasingraten. Alte Flugzeuge bleiben gekauft. Raten fließen in Firmen- und Routenbilanzen.
+- **Technik:** Alle Aktionen laufen über `src/sim/actions.js`. Nachfrage steht in `demand.js`, Vermittlung in `network.js`, Abflug und Umrüstung in `flights.js`.
+- **Tests:** `tests/scenario-balance.test.js` prüft Kauf und gezieltes Leasing mit beiden Profilen. Die ersten beiden Kapitel behalten ihren Einstieg.
 
 ## Als Nächstes
 
-1. **Vier Entscheidungen.** Zeige vorher die Wirkung von Hub, Profil, Route oder Takt und Kauf oder Leasing.
+1. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
 2. **Druck und Übersicht.** Zeige wartende Figuren nach Zielstadt und warne vor Überlastung. Ergänze eine Konkurrenz-Airline.
-3. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die neuen Terminal-Stufen und Bot-Balance auf beiden iPad-Formaten.
+3. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die Bot-Balance auf beiden iPad-Formaten.
 
 ## Später
 
@@ -38,6 +35,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-023 Kauf oder Leasing, Kostenvergleich, Rückgabe im Hangar und Terminal-Grafik – v0.18.0
 
 - HT-022 Europa-Kampagne, gestaffelte Freischaltung, Flugzeug-Sprites und gefüllte Ergebnissterne – v0.17.0
 

@@ -12,7 +12,7 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel, reputationPanel, scenarioResult, financePanel } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel } from './panels.js';
 import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyForecast } from './sim/finance.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
@@ -288,6 +288,33 @@ const panelCtx = {
   close: () => select(null),
   askClose: () => { view.confirmClose = true; },
   openMove: (planeId) => ui.openModal(...movePanel(state, planeId, { dispatch, closeModal: ui.closeModal })),
+  openAcquisition(action) {
+    ui.openModal(...acquisitionPanel(state, action, {
+      choose(leased) {
+        if (dispatch({ ...action, leased }).ok) {
+          saver.save(state);
+          ui.closeModal();
+          ui.showToast(leased ? 'Leasingvertrag abgeschlossen' : 'Flugzeug gekauft');
+        }
+      },
+      close: ui.closeModal,
+    }));
+  },
+  retirePlane(plane) {
+    const sell = () => {
+      if (!dispatch({ type: 'sellPlane', planeId: plane.id }).ok) return;
+      saver.save(state);
+      ui.closeModal();
+    };
+    if (!plane.leased) { sell(); return; }
+    ui.openModal(el('h2', {}, 'Leasingflugzeug zurückgeben?'),
+      el('p', {}, 'Die Wochenrate entfällt. Du erhältst bei der Rückgabe kein Geld.'),
+      el('button', { class: 'btn wide accent', onclick: sell }, 'Jetzt zurückgeben'),
+      el('button', { class: 'btn wide', onclick: ui.closeModal }, 'Abbrechen'));
+  },
+  openHangar() {
+    ui.openModal(...hangarPanel(state, panelCtx.retirePlane, ui.closeModal));
+  },
 };
 
 function updatePanels() {
