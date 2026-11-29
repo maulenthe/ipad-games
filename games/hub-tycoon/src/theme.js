@@ -23,6 +23,8 @@ export const THEME = {
     danger: '#e2483d',
     warn: '#f07a2b',
     gold: '#966217',
+    queuePaper: 'rgba(255,255,255,0.88)',
+    queueAlert: '#a32820',
     good: '#3aa05a',
     accent: '#2f6fdb',
     panel: '#ffffff',
@@ -44,7 +46,6 @@ export const THEME = {
     coastShelf: 6,
     runwayDash: [3, 3],
     airportOutline: 2.5,
-    ring: 4,
   },
   radius: { panel: 18, button: 12, terminalStep: 1.8 },
 };
