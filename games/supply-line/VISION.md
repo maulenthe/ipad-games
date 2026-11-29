@@ -29,9 +29,9 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
 | 7 | **Ausbau stärker als Neubau:** Jede Turmstufe sieht anders aus und bringt etwa +60–80 % Wirkung mit Spezialeffekt. Vorschau „Wirkung je Gold“ gegen Neubau, Bot-Test. Forschung als illustrierter Baum mit Icons (✅). | SL-026, SL-027 |
 | 8 | **Grafik klar und minimal** (Richtung Mini Metro): Zustände am Objekt ablesbar, ruhige Karte, dezente Animationen. | in jedem Item, Abschluss SL-028 (Klarheits-Pass) |
 | 9 | **Balance** per Bot-Simulation für alle Kampagnenkarten. | SL-021 (Bot-Tests je Karte), SL-029 |
-| 10 | **Bauen sicher:** Vorschau mit Haken ✓, X-Knopf, kein Bau aus Versehen beim Scrollen. | SL-030 |
+| 10 | ✅ **Bauen sicher:** Vorschau mit Haken ✓, X-Knopf, kein Bau aus Versehen beim Scrollen. | SL-030 |
 
-**Stand v0.22.0:** 3/10 erledigt (✅: 1, 3, 4). Teilweise: 2 (Gerüst, 2 von 5 Karten), 5 (Wellenbilanz; offen: Ursache der Niederlage), 6 (Alarm, Tor), 7 (Ausbau-Baum, Forschungsbaum; offen: Stufen sichtbar und stärker), 8, 9 (Bot-Tests je Karte).
+**Stand v0.23.0:** 4/10 erledigt (✅: 1, 3, 4, 10). Teilweise: 2 (Gerüst, 2 von 5 Karten), 5 (Wellenbilanz; offen: Ursache der Niederlage), 6 (Alarm, Tor), 7 (Ausbau-Baum, Forschungsbaum; offen: Stufen sichtbar und stärker), 8, 9 (Bot-Tests je Karte).
 
 ### 0.1 Hauptmenü (SL-020)
 

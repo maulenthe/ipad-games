@@ -1359,7 +1359,7 @@ export function createRenderer(canvas) {
   }
 
   /** SL-023: pulsing markers where a depot extends the network well (while you place a depot). */
-  function drawSuggestions(list, T, now) {
+  function drawSuggestions(list, T, now, ghost) {
     if (!list || !list.length) return;
     const pulse = 0.5 + 0.5 * Math.sin(now * 3.2);
     list.forEach((sg, i) => {
@@ -1393,7 +1393,7 @@ export function createRenderer(canvas) {
       ctx.fillText(String(i + 1), cx, cy + 1);
       ctx.textBaseline = 'alphabetic';
       if (sg.res) drawGoodIcon(ctx, RES_GOOD[sg.res] ?? sg.res, cx + T * 0.42, cy - T * 0.42, T * 0.36);
-      pill(sg.text, cx, y - T * 0.12, T, THEME.suggest);
+      if (!ghost || ghost.off || ghost.col !== sg.col || ghost.row !== sg.row) pill(sg.text, cx, y - T * 0.12, T, THEME.suggest); // the preview label wins
     });
   }
 
@@ -1678,7 +1678,7 @@ export function createRenderer(canvas) {
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawBuildings(state, view, T, time, now, dt);
     drawSupplyRoute(view.supply, T, now);
-    drawSuggestions(view.suggest, T, now);
+    drawSuggestions(view.suggest, T, now, view.ghost);
     drawGhost(view.ghost, T, time);
     drawCarriers(state, T);
     drawPuddles(state, T, now);

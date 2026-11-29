@@ -24,7 +24,7 @@ import { getMap, gateSpot, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, goalModel, livesForStars } from './campaign.js';
-import { placementPreview } from './placement.js';
+import { placementPreview, confirmPlace } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 
@@ -37,7 +37,7 @@ let speedBeforeModal = 1;
 
 // UI-only state (not saved)
 let tool = null; // building type being placed
-let ghost = null; // placement preview at the finger (src/placement.js) while placing
+let ghost = null; // placement preview (src/placement.js): follows the finger while dragging, pinned after a tap (SL-030)
 let selectedId = null;
 let validGrid = null;
 let validKey = '';
@@ -271,8 +271,11 @@ const ui = createUI(document.getElementById('ui'), {
       return;
     }
     tool = tool === type ? null : type;
+    ghost = null;
     selectedId = null;
   },
+  onToolCancel() { tool = null; ghost = null; },
+  onConfirm: confirmBuild,
   onDeselect() { selectedId = null; },
   onDemolish(id) {
     const r = dispatch({ type: 'demolish', id });
@@ -336,6 +339,7 @@ function select(x, y) {
 function build(col, row) {
   const r = dispatch({ type: 'build', building: tool, col, row });
   if (r.ok && state.gold < def(tool).cost) tool = null; // out of money -> leave build mode
+  return r;
 }
 
 /** Is the finger over the open map (not over the build bar, a panel or a button)? */
@@ -349,43 +353,69 @@ function setGhost(x, y) {
   if (!tool) { ghost = null; return; }
   const { col, row } = tileAt(x, y);
   const off = !overMap(x, y);
-  if (ghost && ghost.col === col && ghost.row === row && ghost.type === tool && ghost.rev === state.netRev && ghost.off === off) return;
-  ghost = { ...placementPreview(state, tool, col, row), off, rev: state.netRev };
+  if (ghost && !ghost.pinned && ghost.col === col && ghost.row === row && ghost.type === tool && ghost.rev === state.netRev && ghost.off === off) return;
+  ghost = { ...placementPreview(state, tool, col, row), off, rev: state.netRev, n: state.buildings.length };
 }
 
-// In build mode one finger places (tap, or drag and release); two fingers move and zoom the map.
+/** SL-030: pins the preview on a tile. Nothing is built until the player taps ✓. */
+function pinGhost(col, row) {
+  ghost = { ...placementPreview(state, tool, col, row), off: false, rev: state.netRev, n: state.buildings.length, pinned: true };
+  if (!ghost.ok && ghost.reason) ui.showToast(ghost.reason);
+}
+
+/** Keeps a pinned preview up to date (gold, network and buildings change while it waits). */
+function refreshGhost() {
+  if (ghost && ghost.type !== tool) ghost = null;
+  if (ghost?.pinned && (ghost.rev !== state.netRev || ghost.n !== state.buildings.length)) {
+    const { col, row } = ghost;
+    ghost = { ...placementPreview(state, tool, col, row), off: false, rev: state.netRev, n: state.buildings.length, pinned: true };
+  }
+}
+
+/** SL-030: the ✓ button builds the pinned preview. The tool stays chosen for the next building. */
+function confirmBuild() {
+  if (!tool || !ghost?.pinned) return;
+  if (!ghost.ok) { if (ghost.reason) ui.showToast(ghost.reason); return; }
+  const { col, row } = ghost;
+  const t = tool;
+  const r = build(col, row);
+  if (r.ok) { ghost = null; ui.showToast(`Gebaut: ${def(t).short ?? def(t).name}`, 1200); }
+}
+
+// SL-030 build mode: a tap pins the preview, ✓ builds. One finger always moves the map;
+// hold a finger still to pick up the preview and drag it. Two fingers move and zoom.
 attachInput(canvas, {
-  onPress(x, y) { if (tool) setGhost(x, y); },
   onTap(x, y) {
-    ghost = null;
-    if (tool) { const { col, row } = tileAt(x, y); build(col, row); return; }
+    if (tool) { const { col, row } = tileAt(x, y); pinGhost(col, row); return; }
     select(x, y);
   },
   onLongPress(x, y) {
-    if (tool) { setGhost(x, y); return true; } // hold still, then drag or release
+    if (tool) { setGhost(x, y); return true; } // hold still, then drag the preview
     select(x, y);
     return false;
   },
-  onDragStart(x, y) {
-    if (!tool) return false;
-    setGhost(x, y);
-    return true;
-  },
+  onDragStart() { return false; }, // one finger pans the map, also in build mode
   onDragMove(x, y) { setGhost(x, y); },
   onDragEnd(x, y) {
     if (!tool) { ghost = null; return; }
     setGhost(x, y);
-    const g = ghost;
-    ghost = null;
-    if (g.off) { ui.showToast('Bauen abgebrochen'); return; }
-    build(g.col, g.row);
+    if (ghost.off) { ghost = null; return; }
+    pinGhost(ghost.col, ghost.row);
   },
-  onCancel() { ghost = null; },
+  onCancel() { if (ghost && !ghost.pinned) ghost = null; },
   onPan: (dx, dy) => { glide = null; panBy(cam, dx, dy); },
   onZoom: (x, y, f) => { glide = null; zoomAt(cam, x, y, f); },
 });
 
 // --- Derived view data -------------------------------------------------------
+
+/** SL-030: where the ✓ button sits (screen px, next to the pinned preview), or null. */
+function confirmSpot() {
+  if (!tool || !ghost?.pinned || ui.isTitleOpen()) return null;
+  const a = worldToScreen(cam, ghost.col * T, ghost.row * T);
+  const b = worldToScreen(cam, (ghost.col + ghost.size) * T, (ghost.row + ghost.size) * T);
+  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, def(tool).cost);
+}
 
 // SL-023: depot suggestions while a depot is chosen; supply route of the selected tower (refreshed a few times per second).
 let suggest = null;
@@ -935,7 +965,8 @@ const loop = createLoop({
     updateSuggestions();
     updateSupply(t0 / 1000);
     updateUI();
-    if (ghost && ghost.type !== tool) ghost = null;
+    refreshGhost();
+    ui.setConfirm(confirmSpot());
     renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

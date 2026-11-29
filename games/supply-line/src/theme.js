@@ -157,6 +157,9 @@ export const THEME = {
     'gold-glow-soft': 'rgba(240,192,90,0.08)',
     'hurt-glow': 'rgba(229,96,79,0.35)', // alarm: red edge flash, marker halo
     'hurt-glow-soft': 'rgba(229,96,79,0.12)',
+    ink: '#1a1a1a', // SL-030: text and tick on the gold ✓ button
+    'ink-line': 'rgba(0,0,0,0.4)',
+    'drop-shadow': 'rgba(0,0,0,0.45)',
   },
 };
 

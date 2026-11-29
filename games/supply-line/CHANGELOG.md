@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.23.0 – 2026-11-29 · Bauen mit Bestätigen
+- **Erst ansehen, dann bauen:** Tippe im Baumodus auf ein Feld. Das Gebäude erscheint dort als Vorschau mit Reichweite und Netz. Ein goldener Knopf „✓ Bauen“ mit dem Preis steht daneben. Erst er baut.
+- **Kein Bau aus Versehen:** Ein Finger verschiebt jetzt immer die Karte, auch im Baumodus. Tippe ein anderes Feld an, dann wandert die Vorschau dorthin.
+- **Feinjustieren:** Halte den Finger still auf der Karte, dann ziehst du die Vorschau über die Felder.
+- **Auswahl aufheben:** Ein großer roter Knopf „✕ Auswahl aufheben“ steht links neben der Bauleiste, solange du ein Gebäude gewählt hast.
+- Nach dem Bau bleibt das Gebäude gewählt. So baust du mehrere hintereinander.
+
 ## v0.22.0 – 2026-11-29 · Das Netz zeigt dir den Weg
 - **Depot-Vorschläge:** Wählst du ein Depot, markieren bis zu 3 goldene Sterne gute Plätze. Das Schild sagt, warum: „9 Turmplätze“ (neue Felder am Pfad), „Erz · +12 Felder“ (ein Rohstoff, den du noch nicht hast) oder „Verbindet 2 Gebäude“.
 - **Vorschau vor dem Bau:** Hältst du ein Depot über die Karte, leuchten die Felder grün, die neu ins Netz kommen. Ein Schild zählt sie: „+7 Felder · 5 am Pfad“. Gebäude, die das Depot wieder anschließt, bekommen einen grünen Ring mit Haken.

@@ -234,9 +234,18 @@ export function createUI(root, handlers) {
   selectTab(activeTab);
   // Two lines: what the building does, then how to place it (SL-018: tap, or drag and release).
   const toolName = el('b', {});
-  const toolHow = el('span', {}, 'Tippe oder ziehe auf ein grünes Feld. Zwei Finger verschieben die Karte. Tippe erneut auf das Symbol, um zu beenden.');
+  const toolHow = el('span', {}, 'Tippe auf ein grünes Feld, dann baue mit ✓. Ein Finger verschiebt die Karte.');
   const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolHow);
   root.append(toolInfo);
+  // SL-030: big X left of the build bar (cancel the choice) and the ✓ button next to a pinned preview.
+  const cancelBtn = el('button', { class: 'tool-cancel hidden', 'aria-label': 'Auswahl aufheben', onclick: () => handlers.onToolCancel() },
+    el('span', { class: 'x' }, '✕'), el('span', { class: 'lbl' }, 'Auswahl aufheben'));
+  buildBar.append(cancelBtn);
+  const confirmCost = el('span', { class: 'cost' });
+  const confirmBtn = el('button', { class: 'confirm hidden', 'aria-label': 'Bauen', onclick: () => handlers.onConfirm() },
+    el('span', { class: 'tick' }, '✓'), el('span', { class: 'lbl' }, 'Bauen'), confirmCost);
+  root.append(confirmBtn);
+  let confirmKey = '';
 
   // --- Wave button ---------------------------------------------------------
   const waveTitle = el('b', {});
@@ -673,7 +682,7 @@ export function createUI(root, handlers) {
       el('ol', { class: 'steps' },
         el('li', {}, 'Baue ein Sägewerk auf Wald. Es macht Holz.'),
         el('li', {}, 'Baue eine Werkstatt (Bolzenwerkstatt). Sie macht aus 1 Holz 3 Bolzen.'),
-        el('li', {}, 'Baue Armbrüste am Pfad. Ziehe ein Gebäude über die Karte, dann siehst du seine Reichweite. Lass los, um zu bauen.'),
+        el('li', {}, 'Baue Armbrüste am Pfad. Tippe ein Feld an, dann siehst du die Reichweite. Baue mit ✓. Halte den Finger still, dann ziehst du die Vorschau.'),
         el('li', {}, 'Baue alles im Netz. Das Netz ist der Netzradius von HQ und Depots.'),
         el('li', {}, 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen erzeugen einen Engpass.'),
         el('li', {}, 'Tippe auf ein Gebäude für Infos. Abriss gibt 70 % zurück.'),
@@ -1056,6 +1065,16 @@ export function createUI(root, handlers) {
       techBtn.classList.toggle('ready', canResearch);
     },
     /** unlocked: Set of building types the player may build. */
+    /** SL-030: shows the ✓ button at spot = { x, y, ok, cost } (screen px) or hides it (null or not buildable). */
+    setConfirm(spot) {
+      const key = spot && spot.ok ? `${spot.x}|${spot.y}|${spot.cost}` : '';
+      if (key === confirmKey) return;
+      confirmKey = key;
+      confirmBtn.classList.toggle('hidden', !key);
+      if (!key) return;
+      confirmBtn.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+      confirmCost.textContent = String(spot.cost);
+    },
     setTool(tool, gold, unlocked, available = null) {
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
       if (tool === lastTool && gold === lastGold && ukey === lastUnlockedKey) return;
@@ -1081,6 +1100,7 @@ export function createUI(root, handlers) {
         const tab = CONFIG.buildTabs.find((t) => t.items.includes(tool));
         if (tab && tab.id !== activeTab) selectTab(tab.id);
       }
+      cancelBtn.classList.toggle('hidden', !tool);
       if (tool) {
         const d = CONFIG.buildings[tool];
         toolName.textContent = `${d.name}: ${d.hint}`;

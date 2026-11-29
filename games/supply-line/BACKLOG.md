@@ -8,14 +8,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.22.0:** Netz-Vorschläge, Vorschau beim Depot-Bau und Lieferweg eines Turms fertig (SL-023).
-> **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: Bauen sicher → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
+> **Stand v0.23.0:** Netz-Vorschläge und Lieferweg (SL-023), Bauen mit Bestätigen ✓ und X-Knopf (SL-030) fertig.
+> **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
-
-### SL-030 Bauen sicher machen (Checkliste 10)
-- [ ] Antippen im Baumodus zeigt erst die Vorschau am Feld. Ein Haken ✓ neben der Vorschau baut. Tippe ein anderes Feld, dann wandert die Vorschau.
-- [ ] Großer Knopf „Auswahl aufheben“ (X) neben der Bauleiste, solange ein Gebäude gewählt ist.
-- [ ] Ein Finger zieht die Karte, bis du bestätigst. Kein Bau aus Versehen beim Scrollen. Tutorial-Texte anpassen.
 
 ### SL-031 QA-Befunde Forschung und Tutorial
 - [ ] Forschungs-Panel ohne Labor: Zeile „Baue ein Labor (Reiter Netz)“ mit Knopf, der das Labor zum Bauen wählt (vor der Freischaltung: ab wann).
@@ -61,6 +56,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-030 Bauen sicher machen (Checkliste 10): Tippen setzt eine Vorschau, „✓ Bauen“ daneben baut (`confirmPlace()` in `placement.js`, Test), ein Finger verschiebt immer die Karte, Long-Press zieht die Vorschau, „✕ Auswahl aufheben“ links an der Bauleiste. Tutorial-Texte angepasst – v0.23.0
 - SL-023 Netz-Bauvorschläge (Checkliste 4): Bis zu 3 Sterne markieren gute Depot-Plätze (Rohstoffe, Turmplätze am Pfad, getrennte Gebäude), die Vorschau zeigt neue Felder und neu versorgte Gebäude mit Text („+11 Felder · 5 am Pfad“), ein angetippter Turm zeigt seinen Lieferweg und das Depot mit Engpass. `src/netplan.js`, `networkWith()` in `sim/network.js` (Tests) – v0.22.0
 - Fehlerbehebung: Der Alarm-Rand fing seit v0.21.0 alle Taps ab (CSS-Test) – v0.21.1
 - QA-Befunde + SL-025 Teil 1 (Alarm): Überblick zum Start (Kamera zeigt die ganze Karte, dann Fahrt zum Start), Tor am Pfadende (`gateSpot` in `sim/map.js`, Test), roter Rand bei Leben-Verlust, Pfeil zum Tor mit „−N ♥“ (tippen = Kamera zum Tor), „Netz-Ansicht“, Tutorial-Text „Werkstatt“ – v0.21.0

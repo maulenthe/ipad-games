@@ -192,6 +192,28 @@ textarea {
 .build-tabs .tab.active { color: var(--brass); background: var(--panel); box-shadow: inset 0 3px 0 var(--brass); }
 .build-tabs .tab .dot { display: none; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--research); }
 .build-tabs .tab.fresh .dot { display: block; }
+/* SL-030: cancel X sticks to the left edge of the build bar; ✓ sits next to the pinned preview. */
+.build-bar .tool-cancel {
+  position: absolute; right: 100%; top: 0; margin-right: 10px; width: 96px; height: 100%;
+  border-radius: 16px; border: 2px solid var(--danger); background: var(--panel); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font: 600 12px var(--font); touch-action: manipulation;
+}
+.build-bar .tool-cancel .x { font-size: 26px; line-height: 1; color: var(--danger); }
+.build-bar .tool-cancel.hidden { display: none; }
+.build-bar .tool-cancel:active { transform: scale(.96); }
+.confirm {
+  position: absolute; left: 0; top: 0; z-index: 3; width: 132px; height: 56px; padding: 0 12px;
+  display: flex; align-items: center; gap: 8px; border-radius: 28px; border: 2px solid var(--ink-line);
+  background: var(--gold); color: var(--ink); font: 700 16px var(--font); touch-action: manipulation;
+  box-shadow: 0 4px 14px var(--drop-shadow); animation: confirm-in .18s ease-out;
+}
+.confirm .tick { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--gold); font-size: 20px; }
+.confirm .cost { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.confirm .cost::before { content: '● '; font-size: 10px; vertical-align: 2px; }
+.confirm.hidden { display: none; }
+.confirm:active { filter: brightness(.92); }
+@keyframes confirm-in { from { opacity: 0; } to { opacity: 1; } }
 .tool-info {
   position: absolute; left: 50%; bottom: calc(var(--safe-b) + 162px); transform: translateX(-50%);
   padding: 8px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line);

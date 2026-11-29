@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.22.0',
+  version: '0.23.0',
 };
 
 export const CONFIG = {
@@ -427,6 +427,8 @@ export const CONFIG = {
     { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
   ],
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
+  // SL-030 safe building: the ✓ button next to a pinned preview (screen px). bottom = space kept free for the build bar.
+  buildConfirm: { w: 132, h: 56, gap: 12, margin: 12, top: 76, bottom: 190 },
   // SL-023 network planning: depot suggestions while placing, supply route of a selected tower.
   netplan: {
     suggestions: 3, // max. markers while you place a depot
@@ -482,8 +484,8 @@ export const CONFIG = {
     waveFrom: 'wave',
     steps: [
       { id: 'welcome', text: 'Gegner kommen links über den Pfad. Jeder Gegner, der das Tor am Pfadende erreicht, kostet Leben.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, hold: true },
-      { id: 'sawmill', text: 'Tippe auf „Sägewerk“ und dann auf ein Waldfeld. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },
-      { id: 'boltshop', text: 'Tippe auf „Werkstatt“ und baue sie neben das HQ. Die Bolzenwerkstatt macht aus 1 Holz 3 Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
+      { id: 'sawmill', text: 'Tippe auf „Sägewerk“, dann auf ein Waldfeld und auf ✓. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },
+      { id: 'boltshop', text: 'Tippe auf „Werkstatt“, dann auf ein Feld neben dem HQ und auf ✓. Die Werkstatt macht aus 1 Holz 3 Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
       { id: 'flow', text: 'Die Punkte sind Lieferungen. Das Netz bringt Holz zur Werkstatt und Bolzen ins HQ.', next: 'Weiter', focus: { tile: [8, 7, 5, 4] }, hold: true },
       { id: 'crossbow', text: 'Baue eine Armbrust direkt am Pfad. Der Balken unter dem Turm zeigt seine Bolzen.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
       { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
