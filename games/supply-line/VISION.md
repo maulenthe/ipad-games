@@ -46,6 +46,10 @@ Factorio light (Ketten), Mini Metro / Thronefall (flacher Minimalismus).
 - **Lager:** Das HQ puffert Güter (Kapazität 200 je Gut). Depot-Upgrade „Lagerhaus“ erhöht die Kapazität.
 - **Depot-Stufen:** I (Radius 3, 4 Güter/s) → II (Radius 4, 8/s) → III (Radius 5, 14/s).
 
+**Entscheidung von Mauritz, 29.11.2026.** Ein Depot zeigt einen Engpass, sobald sein Durchsatz eine angeforderte Lieferung verzögert.
+Die Karte markiert das betroffene Depot mit einem Warndreieck. Ein leerer Munitionsvorrat erscheint am Turm.
+Der Spieler prüft Vorräte und Durchsatz und wählt den Umbau selbst.
+
 ## 5. Rohstoffe und Ketten
 
 Rohstofffelder sind auf der Karte fest platziert (Wald, Erzader, Kohleflöz, Ölquelle, Kupferader).

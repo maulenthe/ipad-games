@@ -1,6 +1,7 @@
 // Wave flow (VISION §3): build phase (countdown, production keeps running) -> wave (spawns)
 // -> bonus -> build phase ... -> victory. Calling a wave early pays bonus gold.
 import { CONFIG } from '../config.js';
+import { beginReport } from './report.js';
 import { spawnEnemy } from './combat.js';
 
 const W = CONFIG.waves;
@@ -60,6 +61,7 @@ export function startWave(state, early = false) {
   state.wave = num;
   state.phase = 'wave';
   state.waveTime = 0;
+  beginReport(state);
   state.spawnQueue = queue;
   state.waveHp = spec.hp;
   state.countdown = 0;

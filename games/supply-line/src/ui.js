@@ -272,9 +272,10 @@ export function createUI(root, handlers) {
   root.append(modal);
   let modalLocked = false;
   function openModal(...content) {
+    const wasClosed = modal.classList.contains('hidden');
     modal.replaceChildren(el('div', { class: 'panel' }, ...content));
     modal.classList.remove('hidden');
-    handlers.onModal?.(true);
+    if (wasClosed) handlers.onModal?.(true);
   }
   function closeModal() {
     modal.classList.add('hidden');
@@ -293,6 +294,7 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neu starten'),
         el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
       ) }, 'Neues Spiel starten'),
+      el('button', { class: 'btn wide', onclick: () => openReport(handlers.getReports().length - 1, openMenu) }, 'Wellenbericht öffnen'),
       el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
       el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
       el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
@@ -384,10 +386,36 @@ export function createUI(root, handlers) {
     modalLocked = true;
   }
 
+  function openReport(index, back) {
+    const reports = handlers.getReports();
+    const report = reports[index];
+    const close = el('button', {class: 'btn', onclick: back, 'aria-label': 'Zurück'}, '✕');
+    const header = el('div', {class: 'report-head'}, el('h2', {}, 'Wellenbericht'), close);
+    if (!report) {
+      openModal(header, el('p', {}, 'Ab der nächsten Welle zeichnet dein Netz die Lieferungen auf.'));
+      return;
+    }
+    const earlier = el('button', {class:'btn', onclick: () => openReport(index - 1, back)}, '‹ Zurück');
+    const later = el('button', {class:'btn', onclick: () => openReport(index + 1, back)}, 'Weiter ›');
+    earlier.disabled = index === 0;
+    later.disabled = index === reports.length - 1;
+    const depots = Object.values(report.depots);
+    const seconds = CONFIG.logistics.reportWindowSeconds;
+    const rows = depots.map(d => el('div', {class:'report-row'},
+      el('b', {}, (d.type === 'hq' ? 'HQ' : 'Depot') + ' · Feld ' + (d.col + 1) + ' / ' + (d.row + 1)),
+      el('span', {}, d.windows.map(([a,b]) => formatTime(a * seconds) + '–' + formatTime((b + 1) * seconds - 1)).join(' · '))));
+    openModal(header, el('div', {class:'report-nav'}, earlier, el('strong', {}, 'Welle ' + report.wave), later),
+      el('p', {}, report.arrivals.toLocaleString('de-DE') + ' angekommene Lieferungen · ' + report.lostLives + ' verlorene Leben'),
+      el('h3', {}, 'Blockierte Lieferungen'),
+      el('p', {class:'muted'}, depots.length ? 'Zeit ab Wellenstart in Abschnitten von ' + seconds + ' Sekunden.' : 'Kein Depot hat eine Lieferung blockiert.'),
+      ...rows, ...(report.partial ? [el('p', {class:'muted'}, 'Diese Aufzeichnung beginnt mit dem Laden deines älteren Spielstands.')] : []));
+  }
+
   function openEnd(won, lines) {
     openModal(
       el('h2', { class: won ? 'win' : 'lose' }, won ? 'Sieg!' : 'Niederlage'),
-      el('p', {}, won ? 'Das Kohlental hält. Dein Nachschub ist nie abgerissen.' : 'Die Automaten haben das Tal überrannt.'),
+      el('p', {}, won ? 'Du hast beide Bosse im Kohlental aufgehalten.' : 'Die Automaten haben das Tal überrannt.'),
+      el('button', {class: 'btn wide', onclick: () => openReport(handlers.getReports().length - 1, () => openEnd(won, lines))}, 'Wellenbericht öffnen'),
       ...lines.map(([k, v]) => el('div', { class: 'line' }, el('span', {}, k), el('b', {}, v))),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neue Partie'),
     );

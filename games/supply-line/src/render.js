@@ -849,6 +849,7 @@ export function createRenderer(canvas) {
         bar(x + 6, y + s - 7, s - 12, 4, out / d.outCap, THEME.steam);
       }
 
+      if (d.depot && b.blocked > 0) warnIcon(x + s - 9, y + 2, THEME.warn);
       if (!d.tower) {
         if (b.status === 'offline') badge(x + s - 8, y + 8, THEME.danger, 'x');
         else if (b.status === 'noInput' && blink) badge(x + s - 8, y + 8, THEME.warn, 'wait');

@@ -162,6 +162,7 @@ export const CONFIG = {
 
   // --- Logistics (VISION §4) -----------------------------------------------
   logistics: {
+    reportWindowSeconds: 10,
     carrierSpeed: 6, // tiles per second
     requestBelow: 0.5, // consumers start requesting when stock+incoming < 50 % of capacity
     pushToHqAt: 0.75, // producers send surplus to the HQ when their output is this full

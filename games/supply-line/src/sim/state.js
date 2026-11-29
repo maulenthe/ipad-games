@@ -7,7 +7,7 @@ import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistic
 import { stepEnemies, stepTowers, stepShells, stepMines, stepPuddles, stepFx } from './combat.js';
 import { stepWaves, checkWaveEnd } from './waves.js';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export function createState(seed = Date.now(), mapId = 'kohlental') {
   const map = getMap(mapId);
@@ -39,6 +39,7 @@ export function createState(seed = Date.now(), mapId = 'kohlental') {
     mines: [], // sticky mines on the path
     puddles: [], // burning puddles on the path
     fx: [],
+    reports: [],
     stats: { kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0, earlyGold: 0 },
   };
   state.buildings.push(makeBuilding(state, 'hq', map.hq.col, map.hq.row));

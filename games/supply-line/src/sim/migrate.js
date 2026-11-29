@@ -5,7 +5,14 @@
 import { SAVE_VERSION, createState } from './state.js';
 import { CONFIG } from '../config.js';
 
+import { beginReport } from './report.js';
+
 const STEPS = {
+  8: (s) => {
+    s.reports = [];
+    if (s.phase === 'wave') beginReport(s, true);
+    return s;
+  },
   // v1 (foundation build, only tap markers) -> v2 (real game). Nothing worth keeping:
   // start a fresh match with the same seed.
   1: (s) => {

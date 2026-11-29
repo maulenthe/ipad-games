@@ -1,4 +1,5 @@
 // Enemies walking the path, towers shooting with ammo from their input store.
+import { currentReport } from './report.js';
 import { CONFIG } from '../config.js';
 import { getMap, pointOnPath } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
@@ -82,7 +83,10 @@ export function stepEnemies(state, dt) {
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
     e.pos += speed * dt;
     if (e.pos >= map.pathLen) {
-      state.lives = Math.max(0, state.lives - d.leak);
+      const lost = Math.min(state.lives, d.leak);
+      const report = currentReport(state);
+      if (report) report.lostLives += lost;
+      state.lives -= lost;
       state.stats.leaked += 1;
       continue;
     }

@@ -4,6 +4,8 @@ import { getNetwork, def, centerOf, depotStats } from './network.js';
 import { recipeTime, capOf, hqCap } from './tech.js';
 import { kindOf } from './buildings.js';
 
+import { markBlock, currentReport } from './report.js';
+
 const L = CONFIG.logistics;
 
 function byId(state, id) {
@@ -128,7 +130,12 @@ export function send(state, src, dst, g) {
   if (!route) return false;
   const depots = route.map((id) => net.depotById.get(id));
   let ok = true;
-  for (const d of depots) if (d.tokens < 1) { d.blocked = 1; ok = false; }
+  for (const d of depots) {
+    if (d.tokens >= 1) continue;
+    d.blocked = 1;
+    markBlock(state, d);
+    ok = false;
+  }
   if (!ok) return false;
   for (const d of depots) { d.tokens -= 1; d.sent += 1; }
   takeFrom(src, g);
@@ -254,6 +261,8 @@ export function stepCarriers(state, dt) {
     if (k.d >= k.len) {
       const dst = byId(state, k.to);
       if (dst) {
+        const report = currentReport(state);
+        if (report) report.arrivals++;
         dst.incoming[k.good] = Math.max(0, (dst.incoming[k.good] ?? 0) - 1);
         if (dst.type === 'hq') dst.store[k.good] = Math.min(hqCap(state), dst.store[k.good] + 1);
         else dst.input[k.good] += 1;

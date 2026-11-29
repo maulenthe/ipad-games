@@ -298,3 +298,8 @@ textarea {
     background: var(--bg); color: var(--muted); font-size: 20px; text-align: center; padding: 40px;
   }
 }
+
+.report-head, .report-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.report-nav { margin: 12px 0 14px; }
+.report-row { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--line);
+  font-size: 16px; font-variant-numeric: tabular-nums; }

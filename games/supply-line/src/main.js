@@ -106,6 +106,7 @@ const ui = createUI(document.getElementById('ui'), {
   onToggleNet() { netOverlay = !netOverlay; },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
+  getReports: () => state.reports,
   onResearch(node) {
     const r = applyAction(state, { type: 'research', node });
     if (!r.ok) return r.reason;
@@ -255,7 +256,7 @@ function pathModel(b) {
 // HQ store lines: [good, good, research needed].
 const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', 'grenades', 'chainB'], ['oil', 'fireoil', 'chainC'], ['copper', 'coils', 'chainD']];
 
-const LOAD_TEXT = { ok: ['frei', 'good'], busy: ['gut ausgelastet', 'warn'], full: ['Engpass!', 'bad'] };
+const LOAD_TEXT = { ok: ['frei', 'good'], busy: ['gut ausgelastet', 'warn'], full: ['stark ausgelastet', 'warn'] };
 
 function infoModel() {
   if (selectedId === null) return null;
@@ -272,17 +273,17 @@ function infoModel() {
   const loadLine = () => {
     const lvl = depotLoadLevel(b);
     lines.push(['Auslastung', `${Math.round(Math.min(1, b.load) * 100)} % · ${LOAD_TEXT[lvl][0]}`]);
-    return lvl;
   };
   if (kind === 'hq') {
-    const lvl = loadLine();
-    status = lvl === 'full' ? ['Engpass! Baue ein Depot daneben oder baue das HQ aus.', 'bad'] : ['Lager und Mitte des Netzes', 'good'];
+    loadLine();
+    status = b.blocked > 0 ? ['Engpass · Lieferung wartet', 'bad'] : ['Lager und Mitte des Netzes', 'good'];
     // Goods in pairs per chain (only chains the player has), so the panel stays short.
     lines.push(['Lager je Gut', `max. ${fmt(hqCap(state))}`]);
     for (const [a, z, tech] of HQ_PAIRS) {
       if (tech && !hasTech(state, tech)) continue;
       lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`]);
     }
+    lines.push(['Feld', (b.col + 1) + ' / ' + (b.row + 1)]);
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
   } else if (kind === 'support') {
@@ -292,9 +293,10 @@ function infoModel() {
   } else if (kind === 'depot') {
     if (!online) status = ['Nicht mit dem Netz verbunden', 'bad'];
     else {
-      const lvl = loadLine();
-      status = lvl === 'full' ? ['Engpass! Baue ein Depot daneben oder baue dieses aus.', 'bad'] : ['Verbunden', 'good'];
+      loadLine();
+      status = b.blocked > 0 ? ['Engpass · Lieferung wartet', 'bad'] : ['Verbunden', 'good'];
     }
+    lines.push(['Feld', (b.col + 1) + ' / ' + (b.row + 1)]);
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
   } else if (kind === 'lab') {
@@ -353,13 +355,13 @@ function hintText() {
   if (state.phase === 'wave') {
     const dry = (type) => state.buildings.filter((b) => b.type === type && b.status === 'noAmmo').length;
     const xb = dry('crossbow');
-    if (xb) return `⚠ ${xb === 1 ? 'Eine Armbrust hat' : `${xb} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`;
+    if (xb) return `⚠ ${xb === 1 ? 'Eine Armbrust hat' : `${xb} Armbrüste haben`} keine Bolzen.`;
     const mo = dry('mortar');
-    if (mo) return `⚠ ${mo === 1 ? 'Ein Dampfmörser hat' : `${mo} Dampfmörser haben`} keine Granaten. Baue mehr Minen, Zechen, Schmelzen und Gießereien.`;
+    if (mo) return `⚠ ${mo === 1 ? 'Ein Dampfmörser hat' : `${mo} Dampfmörser haben`} keine Granaten.`;
     const te = dry('tesla');
-    if (te) return `⚠ ${te === 1 ? 'Eine Tesla-Spule hat' : `${te} Tesla-Spulen haben`} keine Spulen. Baue mehr Kupferminen und Wickeleien.`;
+    if (te) return `⚠ ${te === 1 ? 'Eine Tesla-Spule hat' : `${te} Tesla-Spulen haben`} keine Spulen.`;
     const fl = dry('flamer');
-    if (fl) return `⚠ ${fl === 1 ? 'Ein Flammenwerfer hat' : `${fl} Flammenwerfer haben`} kein Brandöl. Baue mehr Ölpumpen und Raffinerien.`;
+    if (fl) return `⚠ ${fl === 1 ? 'Ein Flammenwerfer hat' : `${fl} Flammenwerfer haben`} kein Brandöl.`;
   }
   if (state.phase === 'build') {
     const next = state.wave + 1;
@@ -454,7 +456,9 @@ function updateUI() {
       ['Wellen', `${state.wave} / ${waveCount()}`],
       ['Besiegte Gegner', fmt(state.stats.kills)],
       ['Durchgelassen', String(state.stats.leaked)],
-      ['Lieferungen', fmt(state.stats.delivered)],
+      ['Versandte Güter', fmt(state.stats.delivered)],
+      ['Schüsse', fmt(state.stats.shots)],
+      ['Leben übrig', fmt(state.lives)],
       ['Rufbonus', `${fmt(state.stats.earlyGold ?? 0)} Gold`],
       ['Spielzeit', formatTime(state.time)],
     ]);
