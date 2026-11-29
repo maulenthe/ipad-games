@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0 – 2026-11-29 · Die erste Nacht
+
+Die erste Partie führt dich vom Hausbau bis zur ersten Region im Nebel. Überspringe das Tutorial jederzeit. Starte es im Menü erneut.
+
 ## v0.4.0 – 2026-11-29
 
 - Baue Gebäude bis Stufe 3 aus. Wähle beim ersten Upgrade einen von zwei Pfaden.

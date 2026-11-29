@@ -2,8 +2,8 @@
 // Bloons rule: only one path may go beyond tier 2. Tier 3 needs the research "Meisterstufe".
 // towerStats() returns the effective stats of a tower; everything that shoots asks here.
 import { CONFIG } from '../config.js';
-import { def } from './network.js';
 import { hasTech } from './tech.js';
+import { def, getNetwork, centerOf } from './network.js';
 
 const U = CONFIG.upgrades;
 const cache = new Map(); // "type:p0:p1" -> frozen stats object (no allocation per shot)
@@ -20,10 +20,20 @@ function applyTier(stats, tier) {
 }
 
 /** Effective tower stats incl. upgrades (base values from config, then tiers in order). */
+const byBuilding = new WeakMap(); // building -> { p0, p1, stats } (avoids a string key per call)
+
 export function towerStats(b) {
-  const d = def(b.type);
   const [p0, p1] = tiersOf(b);
-  const key = `${b.type}:${p0}:${p1}`;
+  const hit = byBuilding.get(b);
+  if (hit && hit.p0 === p0 && hit.p1 === p1) return hit.stats;
+  const s = statsFor(b.type, p0, p1);
+  byBuilding.set(b, { p0, p1, stats: s });
+  return s;
+}
+
+function statsFor(type, p0, p1) {
+  const d = def(type);
+  const key = `${type}:${p0}:${p1}`;
   let s = cache.get(key);
   if (!s) {
     s = {
@@ -42,6 +52,30 @@ export function towerStats(b) {
     cache.set(key, s);
   }
   return s;
+}
+
+const signalCache = new WeakMap(); // state -> { rev, boosted: Set of tower ids }
+
+/** Range factor from signal towers in reach (1 or 1 + bonus; several signals do not stack). */
+export function signalFactor(state, b) {
+  let c = signalCache.get(state);
+  if (!c || c.rev !== state.netRev || c.n !== state.buildings.length) {
+    const boosted = new Set();
+    const net = getNetwork(state);
+    for (const s of state.buildings) {
+      const sup = def(s.type).support;
+      if (!sup || !net.online(s)) continue;
+      const sc = centerOf(s);
+      for (const t of state.buildings) {
+        if (!def(t.type).tower) continue;
+        const tc = centerOf(t);
+        if (Math.hypot(tc.x - sc.x, tc.y - sc.y) <= sup.radius + 1e-9) boosted.add(t.id);
+      }
+    }
+    c = { rev: state.netRev, n: state.buildings.length, boosted, bonus: def('signal').support.rangeBonus };
+    signalCache.set(state, c);
+  }
+  return c.boosted.has(b.id) ? 1 + c.bonus : 1;
 }
 
 /** Next tier of a path: { tier (1-based), name, cost, desc } or null at the top. */

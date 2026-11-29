@@ -14,7 +14,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
-import { towerStats, tiersOf, nextTier, checkTowerUpgrade } from './sim/towers.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 
 applyTheme(document.documentElement);
@@ -32,6 +32,8 @@ let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
 let netOverlay = false;
+let devOn = false; // developer overlay (menu)
+const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
 let crashed = false; // after an unexpected error: autosave paused until the player decides
 const flow = createFlowSampler();
 
@@ -102,6 +104,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (r.ok) ui.showToast(high ? 'Dieser Turm bekommt jetzt zuerst Nachschub' : 'Vorrang aufgehoben');
   },
   onToggleNet() { netOverlay = !netOverlay; },
+  onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
     const r = applyAction(state, { type: 'research', node });
@@ -282,6 +285,10 @@ function infoModel() {
     }
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
+  } else if (kind === 'support') {
+    status = online ? ['Sendet', 'good'] : ['Außerhalb des Netzes', 'bad'];
+    const n = state.buildings.filter((t) => def(t.type).tower && signalFactor(state, t) > 1).length;
+    lines.push(['Wirkung', `+${Math.round(d.support.rangeBonus * 100)} % Reichweite`], ['Umkreis', `${d.support.radius} Felder`], ['Verstärkte Türme', String(n)]);
   } else if (kind === 'depot') {
     if (!online) status = ['Nicht mit dem Netz verbunden', 'bad'];
     else {
@@ -315,7 +322,9 @@ function infoModel() {
       lines.push(['Feuerrate', `${Math.round(60 / t.interval)} Schuss / min`]);
       if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · ')]);
       if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`]);
-      lines.push(['Reichweite', t.minRange ? `${fmtNum(t.minRange)} bis ${fmtNum(t.range)} Felder` : `${fmtNum(t.range)} Felder`]);
+      const sig = signalFactor(state, b);
+      const reach = t.range * sig;
+      lines.push(['Reichweite', `${t.minRange ? `${fmtNum(t.minRange)} bis ` : ''}${fmtNum(reach)} Felder${sig > 1 ? ' (Signal)' : ''}`]);
       tower = { target: b.target, prio: b.prio };
       paths = pathModel(b);
     } else {
@@ -413,7 +422,9 @@ function updateUI() {
   ]);
   ui.setTool(tool, state.gold, unlockedSet());
   ui.setInfo(infoModel());
-  ui.setHint(hintText());
+  const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
+  ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
+  ui.setHint(boss ? null : hintText());
 
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
@@ -453,15 +464,41 @@ function updateUI() {
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
   getSpeed: () => speed,
-  update: (dt) => step(state, dt),
+  update: (dt) => {
+    const t0 = devOn ? performance.now() : 0;
+    step(state, dt);
+    if (devOn) perf.simMs += performance.now() - t0;
+  },
   onError: (e) => handleCrash(e),
   render: () => {
+    const t0 = performance.now();
+    if (devOn) devFrame(t0);
     updateValidGrid();
     updateUI();
     renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, time: state.time, now: performance.now() / 1000 });
+    if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });
 loop.start();
+
+/** Developer overlay: smoothed FPS / frame time, simulation and render cost, entity counts. */
+function devFrame(now) {
+  if (perf.lastFrame) {
+    const ms = now - perf.lastFrame;
+    perf.frameMs = perf.frameMs * 0.9 + ms * 0.1;
+    perf.fps = 1000 / Math.max(1, perf.frameMs);
+  }
+  perf.lastFrame = now;
+  const sim = perf.simMs;
+  perf.simMs = 0;
+  perf.simAvg = (perf.simAvg ?? 0) * 0.9 + sim * 0.1;
+  if (now - perf.lastText < 500) return;
+  perf.lastText = now;
+  const f = (n) => n.toFixed(1).replace('.', ',');
+  ui.setDev(`FPS ${Math.round(perf.fps)} · Frame ${f(perf.frameMs)} ms\nSimulation ${f(perf.simAvg)} ms · Zeichnen ${f(perf.renderMs)} ms\n`
+    + `Gegner ${state.enemies.length} · Lieferungen ${state.carriers.length} · Effekte ${state.fx.length}\n`
+    + `Granaten ${state.shells.length} · Minen ${state.mines.length} · Pfützen ${state.puddles.length} · Gebäude ${state.buildings.length}`);
+}
 
 // Autosave (with backup slot) + save and pause when the app goes to the background (iPad).
 function autosave() {

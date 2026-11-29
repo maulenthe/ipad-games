@@ -3,16 +3,17 @@ import { CONFIG } from '../config.js';
 import { getMap, pointOnPath } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
-import { towerStats } from './towers.js';
+import { towerStats, signalFactor } from './towers.js';
 
 const tmp = { x: 0, y: 0 };
 
-export function spawnEnemy(state, type, hpMul) {
+export function spawnEnemy(state, type, hpMul, pos = 0) {
+  if (state.enemies.length >= CONFIG.combat.maxEnemies) return;
   const e = CONFIG.enemies[type];
   const hp = Math.round(e.hp * hpMul);
   const map = getMap(state.mapId);
-  pointOnPath(map, 0, tmp);
-  const enemy = { id: state.nextId++, type, hp, maxHp: hp, pos: 0, x: tmp.x, y: tmp.y };
+  pointOnPath(map, pos, tmp);
+  const enemy = { id: state.nextId++, type, hp, maxHp: hp, pos, x: tmp.x, y: tmp.y };
   if (e.shield) {
     enemy.shield = Math.round(e.shield * (1 + (hpMul - 1) * CONFIG.combat.shieldScale));
     enemy.maxShield = enemy.shield;
@@ -146,6 +147,10 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     const A = CONFIG.anim;
     pushFx(state, { kind: 'death', type: e.type, x: e.x, y: e.y, seed: e.id, ttl: A.deathTime, max: A.deathTime });
     pushFx(state, { kind: 'gold', x: e.x, y: e.y, text: `+${d.gold}`, ttl: 0.9, max: 0.9 });
+    // Bosses release their brood around the spot where they fell (slightly behind and ahead).
+    for (const [type, count] of d.spawnOnDeath ?? []) {
+      for (let i = 0; i < count; i++) spawnEnemy(state, type, state.waveHp, Math.max(0, e.pos - 0.6 + (1.2 * i) / count));
+    }
   }
 }
 
@@ -173,8 +178,9 @@ export function stepTowers(state, dt) {
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;
     const c = centerOf(b);
-    const target = findTarget(state, c.x, c.y, t.range, b.target, t.minRange, t.ground);
-    if (!target) continue;
+    const range = t.range * signalFactor(state, b);
+    const target = findTarget(state, c.x, c.y, range, b.target, t.minRange, t.ground);
+    if (!target) { b.cooldown = CONFIG.combat.rescan; continue; } // look again a moment later
     if (t.splash && state.shells.length >= CONFIG.combat.maxShells) continue;
     b.cooldown = t.interval;
     b.shots += 1;

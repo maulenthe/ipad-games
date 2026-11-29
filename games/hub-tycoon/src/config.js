@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.5.0',
+  version: '0.6.0',
 };
 
 export const CONFIG = {
@@ -120,6 +120,17 @@ export const CONFIG = {
     patienceDays: 10, // waiting passengers give up after this
   },
   airports: {
+    upgrades: {
+      terminal: { name: 'Terminal', price: 120_000 },
+      gates: { name: 'Gates', price: 95_000 },
+      runway: { name: 'Startbahn', price: 160_000 },
+      lounge: { name: 'Lounge', price: 85_000 },
+    },
+    seatsPerLevel: 100,
+    baseGates: 3,
+    runwaySpeed: 0.25,
+    loungeService: 0.20,
+    hubTerminalLevel: 1,
     capacity: { 1: 120, 2: 200, 3: 320 }, // terminal seats by city size
     overloadGraceDays: 3, // a full terminal may stay full this long before reputation suffers
     overloadRecoverPerDay: 0.25, // timer drains this fast once there is room again

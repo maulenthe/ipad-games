@@ -17,6 +17,8 @@ export function onboard(plane) {
   return n;
 }
 
+import { turnaroundFactor } from './airport.js';
+
 function board(state, plane, tier) {
   const ap = state.airports[plane.from];
   const seats = CONFIG.planes[plane.type].seats;
@@ -95,12 +97,13 @@ function arrive(state, plane) {
     routeAdd(route, 'revenue', revenue);
     route.totalPax += deplaned;
   }
-  if (rep > 0) noteHappy(state, rep);
+  if (rep > 0) noteHappy(state, rep * (1 + state.airports[at].upgrades.lounge * CONFIG.airports.loungeService));
   if (stranded > 0) {
     state.stats.gaveUp += stranded;
     state.week.gaveUp += stranded;
     noteUnhappy(state, stranded);
   }
+  plane.groundSince = state.day;
   plane.from = at;
   plane.to = route ? (route.a === at ? route.b : route.a) : plane.from;
   plane.mode = 'ground';
@@ -115,11 +118,36 @@ function arrive(state, plane) {
 }
 
 export function updatePlanes(state, dDays) {
+  // Reserve gates in arrival order. Aircraft in refit use a separate hangar.
+  const ground = state.planes.filter(p => p.route !== null && p.mode === 'ground')
+    .sort((a, b) => a.groundSince - b.groundSince || a.id - b.id);
+  const used = new Map();
+  const served = new Set();
+  for (const plane of ground) {
+    const count = used.get(plane.from) ?? 0;
+    if (count >= CONFIG.airports.baseGates + state.airports[plane.from].upgrades.gates) continue;
+    used.set(plane.from, count + 1);
+    served.add(plane.id);
+  }
   for (const plane of state.planes) {
     if (plane.route === null) continue;
     if (plane.mode !== 'air') {
-      plane.wait -= dDays;
-      if (plane.wait <= 0) depart(state, plane);
+      if (plane.mode === 'refit') {
+        plane.wait -= dDays;
+        if (plane.wait <= 0) {
+          plane.mode = 'ground';
+          plane.groundSince = state.day;
+          plane.wait = 0;
+          const count = used.get(plane.from) ?? 0;
+          if (count < CONFIG.airports.baseGates + state.airports[plane.from].upgrades.gates) {
+            used.set(plane.from, count + 1);
+            depart(state, plane);
+          }
+        }
+      } else if (served.has(plane.id)) {
+        plane.wait -= dDays / turnaroundFactor(state.airports[plane.from]);
+        if (plane.wait <= 0) depart(state, plane);
+      }
     } else {
       const T = CONFIG.planes[plane.type];
       plane.t += (dDays * T.speed) / distanceKm(plane.from, plane.to);

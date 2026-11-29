@@ -3,10 +3,19 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.4.0',
+  version: '0.5.0',
 };
 
 export const CONFIG = {
+  guide: [
+    { event: 'selectHouse', building: 'house', text: 'Schütze die Burg. Tippe auf den markierten Bauplatz für dein Haus.' },
+    { event: 'house', building: 'house', text: 'Baue ein Haus. Es bringt jeden Morgen Gold.' },
+    { event: 'selectArcher', building: 'archer', text: 'Der Pfeil zeigt die Angriffsrichtung. Tippe auf den markierten Bauplatz an der Straße.' },
+    { event: 'archer', building: 'archer', text: 'Baue einen Bogenturm. Er schützt diese Straße in der Nacht.' },
+    { event: 'startNight', selector: '.main-action', text: 'Beginne die erste Nacht. Dein Bogenturm schießt selbst.' },
+    { event: 'fireRain', selector: '.ability', text: 'Wähle Feuerregen. Tippe dann auf die Angriffsstraße vor der Burg.' },
+    { event: 'inspect', text: 'Am Morgen erhältst du Gold. Tippe auf die markierte Region und prüfe die Eroberungskosten.' },
+  ],
   sim: {
     tickRate: 20, // simulation steps per second
     speeds: [0, 1, 2, 3],

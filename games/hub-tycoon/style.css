@@ -198,3 +198,7 @@ textarea {
 .fleet-model:disabled { opacity: 1; color: var(--c-inkSoft); background: var(--c-paper); }
 .fleet-model small { font-size: 13px; }
 .fleet-plane { gap: 8px; }
+
+.airport-upgrade { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px;
+  width: 100%; min-height: 52px; margin-bottom: 8px; text-align: left; }
+.airport-upgrade small { grid-column: 1 / -1; font-size: 15px; font-weight: normal; }

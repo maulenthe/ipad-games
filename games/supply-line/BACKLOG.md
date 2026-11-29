@@ -7,22 +7,18 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### SL-009 Bosse und Signalturm → v0.8.1
-- [ ] Boss „Dampfkoloss“ in Welle 20 und „Eiserner Leviathan“ in Welle 40 (VISION §7): riesig, gepanzert, lässt beim Tod einen Schwarm frei. Bossbalken oben am Bildschirm.
-- [ ] Signalturm (Support): +15 % Reichweite für Türme im Umkreis. Forschung in Feuerkraft.
-- [ ] Bot `SOLID_D` (mit `spend: true`) muss danach weiter Welle 40 knapp gewinnen.
-
-## Als Nächstes (Sprint-Reihenfolge)
-
-### SL-010 Bot-Balancing → v0.8.x
-- **Hinweis:** Jules entfällt (STUDIO_REPORT, 2026-11-29). Baue die Bots in `tests/helpers.js` aus (`PASSIVE`, `SOLID`, `SOLID_B`, `SOLID_C`, `playBot` mit Forschung und Ausbau). Halte `createState`, `step` und `applyAction` stabil.
-- [ ] Simulation aller 40 Wellen headless. Balancing-Werte anpassen, bis: passiv verliert vor Welle 12, solide gewinnt Normal knapp.
-- [ ] **Langlauf-Test** (STANDARDS §2): komplette 40-Wellen-Partie headless, Laufzeit < 10 s, keine Fehler.
-- [ ] **Performance-Budget messen** (STANDARDS §3): Endgame-Szenario, Simulation ≤ 4 ms, Rendering ≤ 8 ms pro Frame; Entitäten-Obergrenzen prüfen; Debug-Overlay (Menü → „Entwickler“: FPS, Frame-Zeit, Entitäten).
+> **Übergabe (interaktive Session, 2026-11-29):** Stand v0.8.3 auf `main`, alle Tests grün (196), Smoke grün.
+> Inhaltlich ist VISION §13 bis auf Tutorial, Endscreen und Politur erfüllt: 4 Ketten, 4 Türme mit Ausbaulinien, Signalturm,
+> Labor + Forschung, alle Gegnertypen, 2 Bosse, 40 Wellen, Bot-Balancing (solide gewinnt knapp), Langlauf- und Performance-Test.
+> **Nächster Schritt:** SL-017 Geführtes Tutorial. Danach SL-011 (Statistik-Endscreen + Politur → v0.9.0).
+> Werkzeuge: Bots in `tests/helpers.js` (`SOLID_D` + `spend: true` für die ganze Partie), Entwickler-Anzeige im Menü.
+> Offene Beobachtung: Kette C ist ohne Kette D fast gleich stark (Bot gewinnt mit 2 Leben) – in SL-011 oder später prüfen.
 
 ### SL-017 Geführtes Tutorial → v0.8.x
 - [ ] Geführte erste Partie laut ART.md (7 Schritte) mit Spotlight, ≤ 2 Sätze pro Schritt, weiter erst nach der verlangten Aktion. Überspringbar, im Menü neu startbar.
 - [ ] Schritte als Daten in `config.js`, Fortschritt im Meta-Speicher. Bestehende Tipps (`hintText` in `main.js`) zu einmaligen, abschaltbaren Kontext-Tipps umbauen.
+
+## Als Nächstes (Sprint-Reihenfolge)
 
 ### SL-011 Statistik-Endscreen + Politur-Pass → v0.9.0 (Release-Kandidat)
 - [ ] Statistik-Endscreen ausbauen, Politur-Pass nach STANDARDS §9 (Texte, Icons, beide Formate, App-Icon/Startbild im Stil).
@@ -48,6 +44,10 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-010 Bot-Balancing, Langlauf-Test (40 Wellen headless ≈ 5 s, Schritt im Mittel < 0,1 ms), Performance-Messung im Browser (Endspiel: Zeichnen ≤ 7,2 ms bei Zoom 1, 1,6 ms herausgezoomt), Gelände in 2 Auflösungen, Entwickler-Anzeige, Gegner-Obergrenze. Solider Bot gewinnt Welle 40 mit 3–4 Leben, passiver verliert in Welle 3 – v0.8.3
+
+- SL-009 Bosse (Dampfkoloss Welle 20, Eiserner Leviathan Welle 40, Brut beim Tod, Bossbalken) und Signalturm (+15 % Reichweite, Forschung Signaltechnik). Bot `SOLID_D` gewinnt Welle 40 mit 6 Leben – v0.8.2
 
 - SL-008 Kette D: Kupfermine, Wickelei, Tesla-Spule (Kettenblitz, Ausbaulinien Kette/Überladung, Betäubung, Puls), Heiler, Labor mit Spulen, Sieg nach Welle 40. Bot `SOLID_D` (mit Ausgabe des Restgolds) gewinnt Welle 40 mit 4 Leben in ca. 80 min, ohne Kette D verliert er in Welle 36. Nachschub-Planung schneller (40-Wellen-Lauf ≈ 4 s statt 10 s) – v0.8.0
 

@@ -183,12 +183,10 @@ test('simulation: unsupplied towers lose by wave 3, a supplied defence holds', (
   assert.ok(solid.lives >= CONFIG.economy.startLives - 1, `lives ${solid.lives}`);
 });
 
-test('simulation: a solid player wins all waves, too little industry does not', () => {
-  const solid = playBot(SOLID_D, { spend: true });
-  assert.equal(solid.phase, 'won');
-  assert.ok(solid.lives <= 12, `a close win, ${solid.lives} lives left`);
+// The full winning run of the solid bot lives in longrun.test.js (one 40-wave run is enough).
+test('simulation: too little industry loses even with the same towers', () => {
   const oneChain = SOLID_D.filter((o, i) => i < 4 || !['sawmill', 'boltshop'].includes(o[0]));
-  const weak = playBot(oneChain, { spend: true });
+  const weak = playBot(oneChain, { spend: true, untilWave: 25 });
   assert.equal(weak.phase, 'lost', 'same towers with one bolt chain must lose');
 });
 
