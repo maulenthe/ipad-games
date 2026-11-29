@@ -2,6 +2,9 @@
 import { GAME, CONFIG } from './config.js';
 import { buildOptions, rebuildCost } from './sim/actions.js';
 
+/** German number format (1.250 / 0,6). */
+export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -15,12 +18,13 @@ const el = (tag, attrs = {}, ...children) => {
 
 export function createUI(root, handlers) {
   // --- Top bar -------------------------------------------------------------
-  const resources = el('div', { class: 'hud-resources', id: 'hud-resources' });
+  const resPill = el('div', { class: 'pill' });
+  const resources = el('div', { class: 'hud-resources', id: 'hud-resources' }, resPill);
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
       s === 0 ? '❚❚' : `${s}×`));
   const bar = el('div', { class: 'hud-bar' },
-    el('div', { class: 'hud-title' }, GAME.title, el('span', { class: 'hud-ver' }, ` v${GAME.version}`)),
+    el('div', { class: 'hud-title pill' }, GAME.title, el('span', { class: 'hud-ver' }, `v${GAME.version}`)),
     resources,
     el('div', { class: 'hud-right' }, ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
@@ -64,6 +68,7 @@ export function createUI(root, handlers) {
       ) }, 'Neues Spiel'),
       el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
       el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
+      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDebug(); closeModal(); } }, 'Entwickler: FPS-Anzeige'),
       el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
     );
   }
@@ -119,14 +124,14 @@ export function createUI(root, handlers) {
   function statLine(def) {
     const parts = [];
     if (def.income) parts.push(`+${def.income} Gold/Morgen`);
-    if (def.range) parts.push(`${def.damage} Schaden alle ${def.interval} s · Reichweite ${def.range}`);
+    if (def.range) parts.push(`${def.damage} Schaden alle ${fmt(def.interval)} s · Reichweite ${fmt(def.range)}`);
     parts.push(`${def.hp} LP`);
     return parts.join(' · ');
   }
 
   function openSlot(state, slot) {
     const isWall = slot.kind === 'wall';
-    const title = isWall ? 'Straße' : 'Bauplatz';
+    const title = isWall ? 'Straßenplatz' : 'Bauplatz';
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
     const body = [];
     const b = slot.building;
@@ -169,15 +174,32 @@ export function createUI(root, handlers) {
   function showEnd(state) {
     const won = state.phase === 'won';
     const st = state.stats;
+    const row = (k, v) => [el('span', {}, k), el('b', {}, fmt(v))];
     openModal(
       el('h2', {}, won ? '👑 Das Reich hält stand!' : '🔥 Die Burg ist gefallen'),
       el('p', {}, won
         ? `Du hast alle ${CONFIG.nights.victoryNight} Nächte überstanden.`
-        : `In Nacht ${state.night} haben die Plünderer die Burg eingenommen.`),
-      el('p', { class: 'muted' }, `Besiegte Gegner: ${st.kills} · Gebaut: ${st.built} · Verlorene Gebäude: ${st.lost} · Gold verdient: ${st.goldEarned}`),
-      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neues Spiel'),
+        : `Die Plünderer haben die Burg in Nacht ${state.night} eingenommen.`),
+      el('div', { class: 'stats' },
+        ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
+        ...row('Zerstörte Gebäude', st.lost), ...row('Verdientes Gold', st.goldEarned)),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neues Spiel starten'),
     );
   }
+
+  // --- Error screen (STANDARDS §2) ----------------------------------------------
+  function showError() {
+    openModal(
+      el('h2', {}, 'Etwas ist schiefgelaufen'),
+      el('p', {}, 'Dein Spielstand ist gesichert. Das Spiel ist pausiert.'),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onErrorContinue(); } }, 'Weiterspielen'),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onErrorReload(); } }, 'Letzten Stand laden'),
+    );
+  }
+
+  // --- Debug overlay --------------------------------------------------------------
+  const debug = el('div', { class: 'debug hidden' });
+  root.append(debug);
 
   let lastResources = '';
 
@@ -190,6 +212,12 @@ export function createUI(root, handlers) {
     openSlot,
     closeSlot,
     showEnd,
+    showError,
+    isModalOpen: () => !modal.classList.contains('hidden'),
+    setDebug(text) {
+      debug.classList.toggle('hidden', text == null);
+      if (text != null && debug.textContent !== text) debug.textContent = text;
+    },
     /** Per-frame HUD update; touches the DOM only when something changed. */
     update(state, view) {
       const day = state.phase === 'day';
@@ -200,12 +228,12 @@ export function createUI(root, handlers) {
       if (key === lastHud) return;
       lastHud = key;
       mainBtn.disabled = night;
-      mainBtn.textContent = day ? `🌙 Nacht ${state.night} beginnen` : night ? `⚔ Noch ${left} Gegner` : 'Neues Spiel';
+      mainBtn.textContent = day ? `🌙 Nacht ${state.night} starten` : night ? `⚔ Noch ${left} Gegner` : 'Ergebnis zeigen';
       mainBtn.classList.toggle('ended', !day && !night);
       abilityBar.classList.toggle('hidden', !night);
       abilityBtn.classList.toggle('armed', !!view.armed);
       abilityBtn.disabled = ab.cd > 0;
-      abilityBtn.querySelector('.ab-cd').textContent = ab.cd > 0 ? `${Math.ceil(ab.cd)} s` : (view.armed ? 'Ziel antippen' : 'bereit');
+      abilityBtn.querySelector('.ab-cd').textContent = ab.cd > 0 ? `${Math.ceil(ab.cd)} s` : (view.armed ? 'Ziel antippen' : 'Bereit');
       hint.textContent = view.hint || '';
       hint.classList.toggle('hidden', !view.hint);
     },
@@ -217,7 +245,7 @@ export function createUI(root, handlers) {
       const key = JSON.stringify(items);
       if (key === lastResources) return; // called every frame – only touch the DOM on change
       lastResources = key;
-      resources.replaceChildren(...items.map(([icon, value]) =>
+      resPill.replaceChildren(...items.map(([icon, value]) =>
         el('span', { class: 'res' }, `${icon} `, el('b', {}, String(value)))));
     },
   };

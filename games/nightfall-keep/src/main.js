@@ -8,7 +8,10 @@ import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
-import { createUI } from './ui.js';
+import { createUI, fmt } from './ui.js';
+import { applyCssTheme } from './theme.js';
+
+applyCssTheme();
 
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
@@ -63,14 +66,37 @@ function selectSlot(id) {
   if (id == null) ui.closeSlot(); else ui.openSlot(state, state.slots[id]);
 }
 
-function newGame() {
-  state = createState();
+function setState(next) {
+  state = next;
   lastPhase = state.phase;
   selectSlot(null);
   armed = null;
-  saver.save(state);
+  renderer.reset();
   fitCamera();
 }
+
+function newGame() {
+  setState(createState());
+  save();
+}
+
+// --- Stability (STANDARDS §2): pause + friendly screen, no saving of a broken state ---
+let errorOpen = false;
+function save() { if (!errorOpen) saver.save(state); }
+function onFatal(err) {
+  console.error(err);
+  if (errorOpen) return;
+  errorOpen = true;
+  speed = 0;
+  ui.setSpeed(speed);
+  ui.showError();
+}
+window.addEventListener('error', (e) => onFatal(e.error || e.message));
+window.addEventListener('unhandledrejection', (e) => onFatal(e.reason));
+
+// Cheapest building per slot kind (for the "affordable" pulse).
+const minCost = { build: Infinity, wall: Infinity };
+for (const def of Object.values(CONFIG.buildings)) minCost[def.slot] = Math.min(minCost[def.slot], def.cost);
 
 const ui = createUI(document.getElementById('ui'), {
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
@@ -81,22 +107,25 @@ const ui = createUI(document.getElementById('ui'), {
   onNewGame: newGame,
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); lastPhase = state.phase; selectSlot(null); saver.save(state); return null; }
+    try { setState(saver.importCode(code)); save(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onMainAction() {
     if (state.phase === 'day') {
-      if (dispatch({ type: 'startNight' }).ok) { selectSlot(null); saver.save(state); }
+      if (dispatch({ type: 'startNight' }).ok) { selectSlot(null); save(); }
     } else if (state.phase === 'won' || state.phase === 'lost') {
       ui.showEnd(state);
     }
   },
   onArmAbility(id) { armed = armed === id ? null : id; },
+  onToggleDebug() { debugOn = !debugOn; if (!debugOn) ui.setDebug(null); },
+  onErrorContinue() { errorOpen = false; },
+  onErrorReload() { errorOpen = false; setState(saver.load() ?? createState()); },
   onBuild(slot, building) {
-    if (dispatch({ type: 'build', slot, building }).ok) { ui.openSlot(state, state.slots[slot]); saver.save(state); }
+    if (dispatch({ type: 'build', slot, building }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
   },
   onRebuild(slot) {
-    if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); saver.save(state); }
+    if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
   },
   onCloseSlot: () => selectSlot(null),
 });
@@ -136,7 +165,7 @@ function currentHint() {
   }
   if (state.phase === 'night' && armed) return 'Tippe auf die Karte: Dort fällt der Feuerregen.';
   if (state.phase === 'night' && state.night === 1 && state.abilities.fireRain.cd === 0 && state.enemies.length > 0) {
-    return 'Tipp: Feuerregen unten antippen, dann auf eine Gegnergruppe.';
+    return 'Tippe unten auf Feuerregen. Tippe dann auf eine Gruppe Gegner.';
   }
   return '';
 }
@@ -151,28 +180,52 @@ function onPhaseChange(prev) {
     armed = null;
     ui.showEnd(state);
   }
-  saver.save(state);
+  save();
 }
+
+let debugOn = false;
+let fpsFrames = 0;
+let fpsT0 = performance.now();
+let simMs = 0;
 
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
   getSpeed: () => speed,
-  update: (dt) => step(state, dt),
+  update: (dt) => {
+    const t0 = debugOn ? performance.now() : 0;
+    step(state, dt);
+    if (debugOn) simMs += performance.now() - t0;
+  },
   render: () => {
+    if (errorOpen) return;
     if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
-    const items = [['🪙', state.gold], ['🌙', `Nacht ${state.night}/${CONFIG.nights.victoryNight}`]];
-    if (state.phase === 'night') items.push(['🏰', `${Math.ceil(state.castle.hp)}/${state.castle.maxHp}`]);
+    const items = [['🪙', fmt(state.gold)], ['🌙', `Nacht ${state.night}/${CONFIG.nights.victoryNight}`]];
+    if (state.phase === 'night') items.push(['🏰', `${fmt(Math.ceil(state.castle.hp))}/${fmt(state.castle.maxHp)}`]);
     ui.setResources(items);
     ui.update(state, { armed, hint: currentHint() });
-    renderer.draw(state, cam, { selectedSlot, now: performance.now() / 1000 });
+    const t0 = performance.now();
+    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, minCost });
+    if (debugOn) {
+      fpsFrames++;
+      const t1 = performance.now();
+      if (t1 - fpsT0 >= 500) {
+        const fps = (fpsFrames * 1000) / (t1 - fpsT0);
+        ui.setDebug(`${fps.toFixed(0)} FPS · Render ${(t1 - t0).toFixed(1)} ms · Sim ${(simMs / fpsFrames).toFixed(1)} ms · `
+          + `Gegner ${state.enemies.length} · Pfeile ${state.projectiles.length}`);
+        fpsFrames = 0; simMs = 0; fpsT0 = t1;
+      }
+    }
   },
 });
 loop.start();
 
 // Autosave + save when the app goes to the background (important on iPad).
-setInterval(() => saver.save(state), CONFIG.save.autosaveSeconds * 1000);
+setInterval(() => save(), CONFIG.save.autosaveSeconds * 1000);
+// Pause automatically when the app goes to the background (STANDARDS §4).
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saver.save(state);
+  if (!document.hidden) return;
+  save();
+  if (speed !== 0 && !ui.isModalOpen()) { speed = 0; ui.setSpeed(speed); }
 });
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.

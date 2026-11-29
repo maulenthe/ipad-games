@@ -19,14 +19,15 @@ export function buildOptions(slot) {
 }
 
 export function applyAction(state, action) {
+  if (!action || typeof action !== 'object') return fail('Ungültige Aktion');
   switch (action.type) {
     case 'build': {
       if (state.phase !== 'day') return fail('Bauen geht nur bei Tag');
-      const slot = state.slots[action.slot];
-      const def = CONFIG.buildings[action.building];
+      const slot = Number.isInteger(action.slot) ? state.slots[action.slot] : undefined;
+      const def = Object.hasOwn(CONFIG.buildings, action.building) ? CONFIG.buildings[action.building] : undefined;
       if (!slot || !def) return fail('Ungültiger Bauplatz');
-      if (slot.building) return fail('Hier steht schon etwas');
-      if (def.slot !== slot.kind) return fail(slot.kind === 'wall' ? 'Auf der Straße nur Palisaden' : 'Palisaden gehören auf die Straße');
+      if (slot.building) return fail('Auf diesem Platz steht schon ein Gebäude');
+      if (def.slot !== slot.kind) return fail(slot.kind === 'wall' ? 'Auf Straßenplätze passen nur Palisaden' : 'Baue Palisaden auf einen Straßenplatz');
       if (state.gold < def.cost) return fail('Nicht genug Gold');
       state.gold -= def.cost;
       slot.building = { type: action.building, hp: def.hp, maxHp: def.hp, cd: 0, hit: 0, ruined: false };
@@ -35,7 +36,7 @@ export function applyAction(state, action) {
     }
     case 'rebuild': {
       if (state.phase !== 'day') return fail('Wiederaufbau geht nur bei Tag');
-      const slot = state.slots[action.slot];
+      const slot = Number.isInteger(action.slot) ? state.slots[action.slot] : undefined;
       const b = slot?.building;
       if (!b || !b.ruined) return fail('Hier ist keine Ruine');
       const cost = rebuildCost(b.type);
@@ -46,7 +47,7 @@ export function applyAction(state, action) {
       return { ok: true };
     }
     case 'startNight': {
-      if (state.phase !== 'day') return fail('Es ist schon Nacht');
+      if (state.phase !== 'day') return fail('Die Nacht läuft schon');
       startNight(state);
       return { ok: true };
     }
@@ -54,6 +55,8 @@ export function applyAction(state, action) {
       if (state.phase !== 'night') return fail('Feuerregen nur in der Nacht');
       const ab = state.abilities.fireRain;
       if (ab.cd > 0) return fail(`Feuerregen lädt noch (${Math.ceil(ab.cd)} s)`);
+      if (!Number.isFinite(action.x) || !Number.isFinite(action.y)) return fail('Ungültiges Ziel');
+      if (state.strikes.length >= CONFIG.limits.strikes) return fail('Zu viele Zauber gleichzeitig');
       const def = CONFIG.abilities.fireRain;
       ab.cd = def.cooldown;
       state.strikes.push({ x: action.x, y: action.y, t: def.delay, max: def.delay });

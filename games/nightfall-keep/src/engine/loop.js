@@ -11,18 +11,24 @@ export function createLoop({ tickRate, update, render, getSpeed }) {
 
   function frame(now) {
     if (!running) return;
+    // Schedule first: an error in update/render must not stop the loop (STANDARDS §2).
+    rafId = requestAnimationFrame(frame);
     const elapsed = Math.min(0.25, (now - last) / 1000);
     last = now;
     acc += elapsed * getSpeed();
     let steps = 0;
-    while (acc >= dt && steps < maxStepsPerFrame) {
-      update(dt);
-      acc -= dt;
-      steps++;
+    try {
+      while (acc >= dt && steps < maxStepsPerFrame) {
+        update(dt);
+        acc -= dt;
+        steps++;
+      }
+      if (steps === maxStepsPerFrame) acc = 0;
+      render(acc / dt);
+    } catch (e) {
+      acc = 0; // do not replay the failing step every frame
+      throw e; // reaches the global error handler
     }
-    if (steps === maxStepsPerFrame) acc = 0;
-    render(acc / dt);
-    rafId = requestAnimationFrame(frame);
   }
 
   return {

@@ -5,6 +5,14 @@ import { pointOnPath } from './map.js';
 import { morning } from './day.js';
 
 const isAlive = (b) => b && !b.ruined;
+const LIM = CONFIG.limits;
+
+// Object pool for projectiles (STANDARDS §3). Pooled objects are plain data, so saves stay simple.
+const projectilePool = [];
+
+function pushFx(state, fx) {
+  if (state.fx.length < LIM.fx) state.fx.push(fx);
+}
 
 export function wallOnPath(state, pathId) {
   for (const s of state.slots) if (s.kind === 'wall' && s.pathId === pathId) return s;
@@ -58,7 +66,7 @@ function damageSlot(state, slot, dmg) {
     b.hp = 0;
     b.ruined = true;
     state.stats.lost += 1;
-    state.fx.push({ kind: 'collapse', x: slot.x, y: slot.y, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
+    pushFx(state, { kind: 'collapse', x: slot.x, y: slot.y, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
   }
 }
 
@@ -111,7 +119,15 @@ function pickTarget(state, x, y, range) {
 }
 
 function shoot(state, x, y, target, damage, speed) {
-  state.projectiles.push({ x, y, targetId: target.id, damage, speed, tx: target.x, ty: target.y });
+  if (state.projectiles.length >= LIM.projectiles) return;
+  const p = projectilePool.pop() ?? {};
+  p.x = x; p.y = y; p.targetId = target.id; p.damage = damage; p.speed = speed; p.tx = target.x; p.ty = target.y;
+  state.projectiles.push(p);
+}
+
+function freeProjectile(state, i) {
+  projectilePool.push(state.projectiles[i]);
+  state.projectiles.splice(i, 1);
 }
 
 function stepShooters(state, dt) {
@@ -142,7 +158,7 @@ function killEnemy(state, i) {
   const e = state.enemies[i];
   state.enemies.splice(i, 1);
   state.stats.kills += 1;
-  state.fx.push({ kind: 'death', x: e.x, y: e.y, t: CONFIG.fx.death, max: CONFIG.fx.death });
+  pushFx(state, { kind: 'death', x: e.x, y: e.y, t: CONFIG.fx.death, max: CONFIG.fx.death });
 }
 
 function damageEnemy(state, e, dmg) {
@@ -154,13 +170,14 @@ function damageEnemy(state, e, dmg) {
 function stepProjectiles(state, dt) {
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const p = state.projectiles[i];
-    const t = state.enemies.find((e) => e.id === p.targetId);
+    let t = null;
+    for (const e of state.enemies) if (e.id === p.targetId) { t = e; break; }
     if (t) { p.tx = t.x; p.ty = t.y; }
     const dx = p.tx - p.x; const dy = p.ty - p.y;
     const dist = Math.hypot(dx, dy);
     const stepLen = p.speed * dt;
     if (dist <= stepLen) {
-      state.projectiles.splice(i, 1);
+      freeProjectile(state, i);
       if (t) damageEnemy(state, t, p.damage);
     } else {
       p.x += (dx / dist) * stepLen;
@@ -176,7 +193,7 @@ function stepStrikes(state, dt) {
     s.t -= dt;
     if (s.t > 0) continue;
     state.strikes.splice(i, 1);
-    state.fx.push({ kind: 'blast', x: s.x, y: s.y, r: fr.radius, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
+    pushFx(state, { kind: 'blast', x: s.x, y: s.y, r: fr.radius, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
     const r2 = fr.radius * fr.radius;
     for (let j = state.enemies.length - 1; j >= 0; j--) {
       const e = state.enemies[j];
@@ -198,7 +215,7 @@ function stepFx(state, dt) {
 export function stepNight(state, dt) {
   state.nightTime += dt;
   const w = state.wave;
-  while (w.next < w.queue.length && w.queue[w.next].t <= state.nightTime) {
+  while (w.next < w.queue.length && w.queue[w.next].t <= state.nightTime && state.enemies.length < LIM.enemies) {
     spawnEnemy(state, w.queue[w.next]);
     w.next += 1;
   }

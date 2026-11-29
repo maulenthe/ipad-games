@@ -1,0 +1,141 @@
+// The one place for colours, fonts and visual constants (STANDARDS §5, ART.md).
+// "Ein Märchenreich in Pastell": soft day palette, deep blue night, warm light.
+
+export const THEME = {
+  // World palette per time of day; the renderer blends between them.
+  day: {
+    bg: '#cfd6d0',
+    grass: '#a8c69f',
+    grassLight: '#b9d4ad',
+    grassEdge: '#94b58b',
+    road: '#e3d3b0',
+    roadEdge: '#d2bf98',
+    roof: '#d98c6a',
+    stone: '#e9e1d3',
+    fog: '#cfd6d0',
+    fogAlpha: 0.85,
+    enemy: '#5b3d6b',
+    slot: '#fbf7ef',
+    shadow: '#3b3a36',
+    shadowAlpha: 0.14,
+  },
+  night: {
+    bg: '#0f1624',
+    grass: '#2c3a4f',
+    grassLight: '#33445c',
+    grassEdge: '#26334a',
+    road: '#4a5468',
+    roadEdge: '#404a5d',
+    roof: '#9a6450',
+    stone: '#a9b0bf',
+    fog: '#0f1624',
+    fogAlpha: 0.9,
+    enemy: '#6b4a7d',
+    slot: '#c9d2e3',
+    shadow: '#05080f',
+    shadowAlpha: 0.3,
+  },
+  // Accents that do not change with the time of day.
+  accent: {
+    gold: '#f2c46b',
+    light: '#ffd98a',
+    lightAlpha: 0.35,
+    window: '#ffd98a',
+    eye: '#ff9e7a',
+    fire: '#ff9e5a',
+    preview: '#e0645a',
+    previewText: '#fff4ef',
+    arrowShaft: '#fffaf0',
+    flash: '#ffffff',
+    wood: '#c4956a',
+    woodDark: '#9a7049',
+    towerTop: '#7f9cc4',
+    ruin: '#9a948a',
+    hp: '#6fbf73',
+    hpLow: '#e07a5f',
+    hpBg: '#3b3a36',
+    select: '#f2c46b',
+    firefly: '#e9f7a8',
+  },
+  // DOM panels (light paper look, also at night).
+  ui: {
+    panel: '#fbf7ef',
+    panelAlpha: 0.96,
+    text: '#3b3a36',
+    muted: '#6f6a60',
+    line: '#e4dccb',
+    accent: '#f2c46b',
+    accentText: '#8a5a00',
+    danger: '#b5482f',
+    night: '#2c3a4f',
+    nightText: '#fbf7ef',
+    shadow: 'rgba(59,58,54,0.18)',
+    backdrop: 'rgba(15,22,36,0.35)',
+    field: '#ffffff',
+  },
+  font: '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif',
+  radius: { panel: 18, button: 14 },
+  dayNightSeconds: 2, // soft palette blend between day and night
+};
+
+// --- Colour helpers (no allocation-heavy work per frame) -------------------
+
+const cache = new Map();
+function rgb(hex) {
+  let c = cache.get(hex);
+  if (!c) {
+    const n = parseInt(hex.slice(1), 16);
+    c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    cache.set(hex, c);
+  }
+  return c;
+}
+
+/** Blend two hex colours (t = 0 -> a, 1 -> b), optional alpha. Returns a CSS colour string. */
+export function mix(a, b, t, alpha = 1) {
+  const A = rgb(a); const B = rgb(b);
+  const r = Math.round(A[0] + (B[0] - A[0]) * t);
+  const g = Math.round(A[1] + (B[1] - A[1]) * t);
+  const bl = Math.round(A[2] + (B[2] - A[2]) * t);
+  return alpha >= 1 ? `rgb(${r},${g},${bl})` : `rgba(${r},${g},${bl},${alpha})`;
+}
+
+/** Hex colour with alpha as CSS string. */
+export function alpha(hex, a) {
+  const c = rgb(hex);
+  return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+}
+
+/** Blended world palette for night factor t (0 = day, 1 = night). Keys map to CSS strings. */
+export function blendPalette(t, out = {}) {
+  const D = THEME.day; const N = THEME.night;
+  for (const k of Object.keys(D)) {
+    if (typeof D[k] === 'number') out[k] = D[k] + (N[k] - D[k]) * t;
+    else out[k] = mix(D[k], N[k], t);
+  }
+  return out;
+}
+
+/** Push the UI palette into CSS custom properties (style.css uses only these variables). */
+export function applyCssTheme(root = document.documentElement) {
+  const u = THEME.ui;
+  const set = (k, v) => root.style.setProperty(k, v);
+  set('--panel', alpha(u.panel, u.panelAlpha));
+  set('--panel-solid', u.panel);
+  set('--text', u.text);
+  set('--muted', u.muted);
+  set('--line', u.line);
+  set('--accent', u.accent);
+  set('--accent-text', u.accentText);
+  set('--danger', u.danger);
+  set('--night', u.night);
+  set('--night-text', u.nightText);
+  set('--shadow', u.shadow);
+  set('--backdrop', u.backdrop);
+  set('--field', u.field);
+  set('--bg', THEME.day.bg);
+  set('--fire', THEME.accent.fire);
+  set('--font', THEME.font);
+  set('--r-panel', `${THEME.radius.panel}px`);
+  set('--r-button', `${THEME.radius.button}px`);
+}

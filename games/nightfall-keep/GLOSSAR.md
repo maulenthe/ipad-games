@@ -1,0 +1,32 @@
+# Nightfall Keep – Glossar
+
+Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10). Ergänze neue Begriffe hier, bevor du sie verwendest.
+
+| Begriff | Bedeutung | Nicht verwenden |
+|---|---|---|
+| **Reich** | Alle eroberten Regionen des Spielers. | Königreich, Land |
+| **Burg** | Das Gebäude im Zentrum. Fällt die Burg, ist die Partie verloren. | Festung, Schloss, Basis |
+| **Region** | Ein großes Sechseck der Karte. Eine Region ist erobert oder unerobert. | Gebiet, Feld, Zone |
+| **Nebel** | Die Darstellung uneroberter Regionen. | Dunkelheit (als Begriff), Fog |
+| **Straße** | Der Weg, auf dem Gegner zur Burg laufen. | Pfad, Weg, Lane |
+| **Bauplatz** | Fester runder Platz für Haus oder Bogenturm. | Slot, Feld |
+| **Straßenplatz** | Fester Platz direkt auf einer Straße. Nur für Palisaden. | Mauerplatz, Torplatz |
+| **Gebäude** | Alles, was auf einem Bauplatz oder Straßenplatz steht. | Bauwerk |
+| **Haus** | Gebäude. Bringt jeden Morgen Gold. | Hütte |
+| **Bogenturm** | Gebäude. Schießt automatisch auf Gegner in Reichweite. | Turm (allein), Schützenturm |
+| **Palisade** | Gebäude auf einem Straßenplatz. Sperrt die Straße. | Mauer, Wall, Barrikade |
+| **Ruine** | Ein zerstörtes Gebäude. Bringt nichts, bis du es wieder aufbaust. | Trümmer |
+| **Wiederaufbau** | Eine Ruine für einen Teil der Baukosten wieder herstellen. | Reparatur |
+| **LP** | Lebenspunkte eines Gebäudes, der Burg oder eines Gegners. | HP, Leben |
+| **Reichweite** | Abstand, bis zu dem ein Bogenturm oder die Burg schießt. | Radius |
+| **Gold** | Die Währung. Du bezahlst damit Bau und Wiederaufbau. | Münzen, Geld |
+| **Einkommen** | Gold, das du jeden Morgen bekommst (Burg + Häuser). | Ertrag |
+| **Tag** | Phase ohne Zeitablauf. Du baust und planst. | Bauphase |
+| **Nacht** | Phase mit Kampf. Gegner greifen an. | Welle (als Phase), Runde |
+| **Morgen** | Übergang nach einer überstandenen Nacht: Einkommen und Reparatur. | Tagesanbruch |
+| **Wellenvorschau** | Rote Pfeile und Zahlen am Tag. Sie zeigen, über welche Straßen wie viele Gegner kommen. | Angriffsanzeige |
+| **Gegner** | Alle feindlichen Einheiten. | Feinde, Monster |
+| **Plünderer** | Standard-Gegner. | Räuber, Banditen |
+| **Königsfähigkeit** | Eine Fähigkeit, die du nachts einsetzt. | Zauber, Skill |
+| **Feuerregen** | Königsfähigkeit: Feuer trifft alle Gegner in einem Kreis. | Meteor, Feuerball |
+| **Abklingzeit** | Wartezeit, bis du eine Königsfähigkeit wieder einsetzen kannst. | Cooldown, Ladezeit |

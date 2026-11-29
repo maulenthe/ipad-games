@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.1.0',
+  version: '0.2.0',
 };
 
 export const CONFIG = {
@@ -113,6 +113,14 @@ export const CONFIG = {
       radius: 75, damage: 40, delay: 0.6, cooldown: 25,
       desc: 'Tippe auf ein Ziel: Feuer fällt nach kurzer Zeit auf alle Gegner im Kreis.',
     },
+  },
+
+  // Hard caps per entity type (STANDARDS §3); keep the iPad at 60 FPS.
+  limits: {
+    enemies: 250,
+    projectiles: 300,
+    fx: 120,
+    strikes: 4,
   },
 
   fx: {
