@@ -18,7 +18,8 @@ Beide gelten auch für dich. Zusätzlich gilt:
    Beide Spiele laufen parallel: je Spiel höchstens ein offener PR mit Code. Ist dein PR noch offen und ohne Review-Kommentar, warte nicht:
    Baue das nächste Item auf einem neuen Branch ab dem PR-Branch und pushe den Branch ohne PR. Öffne den PR im nächsten Lauf,
    sobald der alte gemergt ist (vorher auf `main` rebasen).
-4. **Prüfe vor dem PR:** `npm test` und `npm run smoke` grün. Sieh dir die Screenshots in `scripts/out/` an. Jede neue Regel bekommt einen Test.
+4. **Prüfe vor dem PR:** `npm test` und `npm run smoke` grün. Jede neue Regel bekommt einen Test.
+   **Token-sparsam:** Während der Arbeit `npm run smoke -- <slug>` (nur dein Spiel). Sieh dir Screenshots nur bei sichtbaren Änderungen an UI oder Grafik an, höchstens 2 Bilder pro PR (ein Format genügt, das zweite nur bei Layout-Änderungen). Lies Dateien abschnittsweise (`rg`, `sed -n`), kürze Logs mit `tail`.
 5. **Keine Abhängigkeiten.** Keine npm-Pakete im Repo, keine CDNs, keine externen Dateien. Reines JavaScript (ES-Module), kein Build-Schritt.
 6. **Pflege im selben PR:** `CHANGELOG.md` (neuer Eintrag oben, Spielersprache), `BACKLOG.md` (Item nach „Erledigt“, „Jetzt“ auffüllen), Version in `src/config.js` und `meta.json`.
 7. **Spielstände:** Ändert sich der Zustand, erhöhe `SAVE_VERSION` und schreibe eine Migration in `src/sim/migrate.js` mit Test.

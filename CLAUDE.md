@@ -94,6 +94,7 @@ Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-B
   Den festen Stil des Spiels hält `assets/style.txt` (vor jeden Prompt gesetzt). Nach dem Merge auf `main` erzeugt die Action `assets.yml` die fehlenden PNGs und committet sie (`[ART]`).
   Der Code lädt Bilder nur aus `assets/` und hat immer einen Canvas-Ersatz, solange ein Bild fehlt. Höchstens 8 neue Bilder pro Lauf (günstiges Modell, niedrige Qualität – der Gesellschafter zahlt pro Bild). Frag sparsam und gezielt: lieber ein Sprite-Blatt als viele Einzelbilder.
 - **Tests:** `games/<slug>/tests/*.test.js` mit `node:test`. Jede neue Spielregel bekommt einen Test. Für Balancing: Simulationstests, z. B. „eine passive Strategie verliert bis Nacht 5, eine sinnvolle gewinnt“.
+- **Token-sparsam arbeiten:** Smoke während der Arbeit nur fürs eigene Spiel (`npm run smoke -- <slug>`), Screenshots nur bei sichtbaren Änderungen ansehen (max. 2 pro Paket), Dateien abschnittsweise lesen, Logs mit `tail` kürzen.
 - **Performance:** 60 FPS auf dem iPad. Keine Allokationen pro Frame in heißen Schleifen, wenn vermeidbar.
 - **Sprache:** Code und Kommentare auf Englisch, alle Texte im Spiel und alle Doku-Dateien auf Deutsch.
 - **Schreibregeln:** Anweisungen, Spezifikationen, Aufträge, Berichte und Tutorial-/UI-Texte folgen `STANDARDS.md` §10 (an ASD-STE100 angelehnt). Begriffe stehen im `GLOSSAR.md` des Spiels.

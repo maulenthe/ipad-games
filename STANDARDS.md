@@ -9,7 +9,7 @@ Ein Item ist erst fertig, wenn **alles** erfüllt ist:
 
 - [ ] Alle Akzeptanzkriterien erfüllt, Verhalten passt zur VISION.md.
 - [ ] Neue Regeln haben Tests in `tests/`; `npm test` und `npm run smoke` grün.
-- [ ] Screenshots beider iPad-Formate angesehen: nichts abgeschnitten, nichts überlappt, alles lesbar.
+- [ ] Bei Änderungen an UI oder Grafik: Screenshot angesehen (1180×820; 1366×1024 nur bei Layout-Änderungen): nichts abgeschnitten, nichts überlappt, alles lesbar. Sonst genügt der grüne Smoke-Test.
 - [ ] Gestaltung entspricht `ART.md` (Farben nur aus `src/theme.js`, Typografie, Animationen).
 - [ ] Jede Spieleraktion hat sichtbares Feedback (≤ 100 ms), jeder Fehler eine verständliche deutsche Meldung.
 - [ ] Neue Inhalte sind im Tutorial/in den Tipps berücksichtigt, wenn Spieler sie verstehen müssen.
