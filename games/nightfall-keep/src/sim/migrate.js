@@ -9,10 +9,14 @@ import { SAVE_VERSION, createState } from './state.js';
 import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
+// An attack already cast in v13 keeps the values from that release.
+const V13_FIRE_RAIN = Object.freeze({ radius: 75, damage: 40 });
+
 const STEPS = {
+  14: (s) => ({ ...s, campaign: s.campaign === 'short' ? 'short' : 'classic' }),
   13: (s) => {
     delete s.abilities;
-    for (const strike of s.strikes) Object.assign(strike, { radius: 75, damage: 40 });
+    for (const strike of s.strikes) Object.assign(strike, V13_FIRE_RAIN);
     Object.assign(s.nightReport, { trapsPrepared: 0, trapTriggers: 0, trapHits: 0, trapKills: 0 });
     return s;
   },

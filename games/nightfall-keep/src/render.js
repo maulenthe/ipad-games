@@ -7,6 +7,7 @@ import { oval, softLight, canopy, strikeLines, synergyText, archerBow } from './
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { hexCorners, pointOnPath, mapBounds } from './sim/map.js';
+import { castleProjectLevel } from './sim/campaign.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -225,7 +226,11 @@ export function createRenderer(canvas) {
     for (const atk of state.wave.attacks) {
       const p = state.paths[atk.pathId];
       let n = 0;
-      for (const k in atk.counts) n += atk.counts[k];
+      let boss;
+      for (const k in atk.counts) {
+        n += atk.counts[k];
+        if (CONFIG.enemies[k].boss) boss = k;
+      }
       const R = CONFIG.map.regionSize;
       ctx.strokeStyle = alpha(A.preview, 0.6);
       ctx.lineWidth = 8;
@@ -241,7 +246,6 @@ export function createRenderer(canvas) {
       const a = pointOnPath(p, p.entryD - 30, tmp);
       drawArrow(a, a.ux, a.uy, 34);
       const badge = pointOnPath(p, Math.max(60, p.entryD - R * 0.45), tmp);
-      const boss = CONFIG.nights.waves[state.night - 1]?.boss;
       const label = boss && atk.counts[boss] ? CONFIG.enemies[boss].name
         : atk.counts.raider === n ? n + ' ' + CONFIG.enemies.raider.name : n + ' Gegner';
       drawBadge(badge.x, badge.y, label, z);
@@ -634,6 +638,7 @@ export function createRenderer(canvas) {
     if (drawSprite(ctx, castleSprite, 0, -R * 0.38, R * 3.65)) {
       if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
       hpBar(0, R + 14, 70, state.castle.hp / state.castle.maxHp);
+      drawCastleRank(state, R);
       return;
     }
     ctx.fillStyle = flash ? A.flash : P.stone;
@@ -652,6 +657,15 @@ export function createRenderer(canvas) {
     ctx.fillStyle = windowColor();
     ctx.beginPath(); ctx.roundRect(-R * 0.12, R * 0.08, R * 0.24, R * 0.32, [R * 0.12, R * 0.12, 0, 0]); ctx.fill();
     hpBar(0, R + 14, 70, state.castle.hp / state.castle.maxHp);
+    drawCastleRank(state, R);
+  }
+
+  function drawCastleRank(state, radius) {
+    if (state.campaign !== 'citadel') return;
+    const current = castleProjectLevel(state);
+    const max = CONFIG.campaigns.citadel.targetLevel;
+    for (let i = 0; i < max; i++) oval(ctx, (i - (max - 1) / 2) * 12, radius + 27, 5, 5,
+      i < current ? A.gold : A.woodDark);
   }
 
   // --- Enemies, missiles, effects ----------------------------------------------------

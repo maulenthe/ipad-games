@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.17.0 – 2026-11-30 · Zwei Karten und Endlos
+
+- Überstehe im Kronland zehn Nächte. In Steinkrone eroberst du den Steinbruch im Osten und baust beim Steinmetz bis Stufe 3 aus. Das Ziel und dein Fortschritt bleiben sichtbar.
+- Wähle im Hauptmenü zwischen zwei illustrierten Kampagnenkarten. Dort siehst du deine besten Sterne je Karte und Schwierigkeit.
+- Spiele in Endlos bis zum Fall der Burg. Auch nach Nacht 30 greifen weitere Bosse an. Das Spiel merkt sich deine Bestleistung.
+- Laufende Partien behalten ihre Karte, ihre Nacht und ihr bisheriges Ziel.
+
 ## v0.16.0 – 2026-11-30 · Feuerfallen am Tag planen
 
 - Baue eine Feuerfalle für 18 Gold an einer Straße. Vor dem Bau zeigt der Kreis die Wirkungsfläche. Die Falle hat zwei Ladungen pro Nacht.

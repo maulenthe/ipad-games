@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.16.0',
+  version: '0.17.0',
 };
 
 export const CONFIG = {
@@ -23,6 +23,20 @@ export const CONFIG = {
     easy: { name: 'Leicht', enemies: 0.8, desc: 'Weniger gewöhnliche Gegner pro Nacht.' },
     normal: { name: 'Normal', enemies: 1, desc: 'Gegnerzahl wie bisher.' },
     hard: { name: 'Anspruchsvoll', enemies: 1.25, desc: 'Mehr gewöhnliche Gegner pro Nacht.' },
+  },
+  campaigns: {
+    short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.' },
+    citadel: {
+      name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der zehnten Nacht auf Stufe 3 aus.',
+      targetLevel: 3, startingGoldBonus: 20,
+      layout: {
+        heart: { name: 'Burggrund' },
+        e1: { name: 'Kronstein', feature: 'quarry' },
+        w1: { name: 'Westwald', feature: 'forest' },
+        nw1: { name: 'Goldwacht' },
+      },
+    },
+    endless: { name: 'Endlos', objective: 'Überstehe so viele Nächte wie möglich.' },
   },
   guide: [
     { event: 'selectHouse', building: 'house', text: 'Schütze die Burg. Tippe auf den markierten Bauplatz für dein Haus.' },
@@ -370,6 +384,7 @@ export const CONFIG = {
     starCastleShare: 0.5,
     summarySeconds: 5,
     skipSafetySeconds: 900,
+    endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], rampEvery: 3, rampStep: 0.12, maxRampSteps: 10 },
     fastTailAfter: 42,
     fastTailSteps: 2,
     spawnInterval: 1.4, // seconds between enemies of a group

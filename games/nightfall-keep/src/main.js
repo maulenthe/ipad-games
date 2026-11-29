@@ -14,7 +14,8 @@ import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
 import { placementLinks } from './sim/synergies.js';
-import { lastNight } from './sim/campaign.js';
+import { nightLabel, registerResult } from './sim/campaign.js';
+import { waveDef } from './sim/waves.js';
 import { guideStep, advance, buildTarget, firstTip } from './tutorial.js';
 
 applyCssTheme();
@@ -24,9 +25,11 @@ const saver = createSaver(GAME.slug);
 const loaded = saver.load();
 let state = loaded ?? createState(undefined, 'normal', 'short');
 let started = Boolean(loaded);
-const meta = saver.loadMeta({ step: loaded ? CONFIG.guide.length : 0, tips: true, seen: [] });
+const meta = saver.loadMeta({ step: loaded ? CONFIG.guide.length : 0, tips: true, seen: [], records: {} });
+if (loaded && registerResult(meta, loaded)) saver.saveMeta(meta);
+const currentGuide = () => state.campaign === 'short' ? guideStep(meta) : undefined;
 function progress(event) {
-  if (advance(meta, event)) { save(); saver.saveMeta(meta); }
+  if (currentGuide() && advance(meta, event)) { save(); saver.saveMeta(meta); }
 }
 function finishGuide() {
   meta.step = CONFIG.guide.length;
@@ -35,7 +38,7 @@ function finishGuide() {
 let cachedSlot;
 let cachedFor;
 function target() {
-  const step = guideStep(meta);
+  const step = currentGuide();
   if (step?.building) {
     if (cachedFor !== step.building || !cachedSlot || state.slots[cachedSlot.id] !== cachedSlot || cachedSlot.building) {
       cachedSlot = buildTarget(state, step.building);
@@ -89,7 +92,7 @@ resize();
 fitCamera();
 
 function dispatch(action) {
-  const guide = guideStep(meta);
+  const guide = currentGuide();
   const optionalDuringNight = state.phase === 'night' && action.type === 'skipNight';
   if (guide && !optionalDuringNight && (action.type === 'build' ? action.building !== guide.event || action.slot !== target()?.id
     : action.type !== guide.event)) {
@@ -104,7 +107,7 @@ function dispatch(action) {
 
 function selectSlot(id) {
   const building = id == null ? null : state.slots[id].building;
-  if (!guideStep(meta) && building?.level === 1 && CONFIG.upgrades[building.type] && firstTip(meta, 'upgrade')) {
+  if (!currentGuide() && building?.level === 1 && CONFIG.upgrades[building.type] && firstTip(meta, 'upgrade')) {
     ui.showToast('Wähle beim ersten Upgrade einen Pfad für Stufe 2 und 3.'); saver.saveMeta(meta);
   }
   selectedSlot = id;
@@ -129,11 +132,11 @@ function setState(next) {
   fitCamera();
 }
 
-function newGame(difficulty) {
+function newGame(difficulty, campaign = 'short') {
   started = true;
   ui.clearToast();
-  if (guideStep(meta)) { meta.step = 0; saver.saveMeta(meta); }
-  setState(createState(undefined, difficulty, 'short'));
+  if (campaign === 'short' && guideStep(meta)) { meta.step = 0; saver.saveMeta(meta); }
+  setState(createState(undefined, difficulty, campaign));
   speed = 1;
   ui.setSpeed(speed);
   save();
@@ -170,8 +173,8 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onNewGame: newGame,
   sessionInfo: () => ({ started, canResume: started && (state.phase === 'day' || state.phase === 'night'),
-    difficulty: state.difficulty, progress: 'Nacht ' + state.night + ' / ' + lastNight(state)
-      + ' · ' + CONFIG.difficulty[state.difficulty].name }),
+    difficulty: state.difficulty, progress: nightLabel(state) + ' · ' + CONFIG.difficulty[state.difficulty].name,
+    records: meta.records }),
   debugEnabled: () => debugOn,
   onGuideRestart(difficulty) { meta.step = 0; newGame(difficulty); },
   onGuideSkip: finishGuide,
@@ -182,7 +185,7 @@ const ui = createUI(document.getElementById('ui'), {
     try { setState(saver.importCode(code)); started = true; finishGuide(); save(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
-  guiding: () => Boolean(guideStep(meta)),
+  guiding: () => Boolean(currentGuide()),
   onConstruction() {
     placement = null;
     selectSlot(null);
@@ -246,7 +249,7 @@ const ui = createUI(document.getElementById('ui'), {
   onErrorReload() { errorOpen = false; setState(saver.load() ?? createState(undefined, 'normal', 'short')); },
   onBuild(slot, building) {
     if (dispatch({ type: 'build', slot, building }).ok) {
-      if (guideStep(meta)) selectSlot(null); else ui.openSlot(state, state.slots[slot]);
+      if (currentGuide()) selectSlot(null); else ui.openSlot(state, state.slots[slot]);
       save();
     }
   },
@@ -276,7 +279,7 @@ function slotAt(wx, wy) {
   const r = CONFIG.map.tapRadius;
   let best = null; let bestD = r * r;
   for (const s of state.slots) {
-    if (!state.regions[s.regionId].owned || (!guideStep(meta) && !s.building && s.kind !== 'feature')) continue;
+    if (!state.regions[s.regionId].owned || (!currentGuide() && !s.building && s.kind !== 'feature')) continue;
     const d = (s.x - wx) ** 2 + (s.y - wy) ** 2;
     if (d <= bestD) { best = s; bestD = d; }
   }
@@ -296,16 +299,16 @@ attachInput(canvas, {
       return;
     }
     const s = slotAt(w.x, w.y);
-    if (s && guideStep(meta)?.building && target()?.id !== s.id) { ui.showToast(guideStep(meta).text); return; }
-    if (s && target()?.id === s.id && guideStep(meta)?.building) {
+    if (s && currentGuide()?.building && target()?.id !== s.id) { ui.showToast(currentGuide().text); return; }
+    if (s && target()?.id === s.id && currentGuide()?.building) {
       selectSlot(s.id);
-      progress(guideStep(meta).building === 'house' ? 'selectHouse' : 'selectArcher');
+      progress(currentGuide().building === 'house' ? 'selectHouse' : 'selectArcher');
       return;
     }
     if (s) { selectSlot(s.id !== selectedSlot ? s.id : null); return; }
     const g = regionAt(state.regions, w.x, w.y);
     if (g && !g.owned && g.id !== selectedRegion) {
-      if (guideStep(meta)?.event === 'inspect' && target()?.id === g.id) progress('inspect');
+      if (currentGuide()?.event === 'inspect' && target()?.id === g.id) progress('inspect');
       selectRegion(g.id);
     }
     else selectSlot(null);
@@ -315,8 +318,8 @@ attachInput(canvas, {
 });
 
 function updateGuide() {
-  if (state.phase === 'day' && state.night > 1 && guideStep(meta)?.event === 'watchNight') progress('watchNight');
-  const step = guideStep(meta);
+  if (state.phase === 'day' && state.night > 1 && currentGuide()?.event === 'watchNight') progress('watchNight');
+  const step = currentGuide();
   const waiting = step?.event === 'inspect' && state.phase === 'night';
   const point = !waiting && target();
   let selector = step?.selector;
@@ -326,7 +329,7 @@ function updateGuide() {
 
 function onPhaseChange(prev) {
   if (prev === 'night' && state.phase === 'day' && state.report) {
-    const wasGuided = Boolean(guideStep(meta));
+    const wasGuided = Boolean(currentGuide());
     progress('watchNight');
     let advice = '';
     if (!wasGuided && firstTip(meta, 'council')) {
@@ -336,7 +339,7 @@ function onPhaseChange(prev) {
       advice = 'Baue eine Kaserne. Mit Truppen eroberst du Regionen im Nebel.';
       saver.saveMeta(meta);
     } else if (!wasGuided) {
-      const wave = CONFIG.nights.waves[state.night - 1];
+      const wave = waveDef(state.night, state.campaign);
       const types = wave.boss ? [wave.boss, ...wave.groups.map(({ type }) => type)] : wave.groups.map(({ type }) => type);
       const introduced = types.find((type) => type !== 'raider' && firstTip(meta, 'enemy-' + type));
       if (introduced) {
@@ -348,7 +351,8 @@ function onPhaseChange(prev) {
     ui.showNightReport(state.report, advice);
   }
   if (state.phase === 'won' || state.phase === 'lost') {
-    finishGuide();
+    if (state.campaign === 'short') finishGuide();
+    if (registerResult(meta, state)) saver.saveMeta(meta);
     ui.showEnd(state);
   }
   save();
@@ -377,17 +381,17 @@ const loop = createLoop({
       ui.closeNightSummary();
     }
     if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
-    const items = [['🪙', fmt(state.gold)], ['🌙', `Nacht ${state.night}/${lastNight(state)}`]];
+    const items = [['🪙', fmt(state.gold)], ['🌙', nightLabel(state)]];
     if (state.troops.length || state.slots.some((s) => s.building?.type === 'barracks')) items.push(['🛡', state.troops.length]);
     if (state.council.points > 0) items.push(['👑', fmt(state.council.points)]);
     if (hasDecree(state, 'blessing') && state.phase === 'night') items.push(['Mana', Math.floor(state.council.mana)]);
     const castleHp = Math.ceil(state.castle.hp);
     items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
     ui.setResources(items);
-    ui.update(state, { hint: '', guiding: Boolean(guideStep(meta)), inspectFirst: guideStep(meta)?.event === 'inspect' });
+    ui.update(state, { hint: '', guiding: Boolean(currentGuide()), inspectFirst: currentGuide()?.event === 'inspect' });
     updateGuide();
     const t0 = performance.now();
-    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost, guiding: Boolean(guideStep(meta)), placement });
+    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost, guiding: Boolean(currentGuide()), placement });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();

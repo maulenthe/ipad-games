@@ -11,8 +11,8 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 3. [x] **Festungsbau:** Platziere Mauern, Türme, Wachtore und Feuerfallen. Ein Wachtor verstärkt nahe Truppen. Eine Feuerfalle lässt Gegner passieren und trifft sie im Kreis.
 4. [x] **Expansion:** Die Vorschau zeigt Beute, Rohstoffe, Bauplätze, neue Angriffswege und die konkreten Auswirkungen auf Verteidigung und Ertrag.
 5. [x] **Nacht:** Die Verteidigung kämpft automatisch. Überspringe sie mit einer fünf Sekunden langen Zusammenfassung. Die Morgenbilanz zeigt Burgschaden, Sperren, die gefährlichste Straße und die Wirkung der Feuerfallen.
-6. [ ] **Kampagne und Endlos:** Spiele Karten mit unterschiedlichen Siegzielen. Überlebe zehn Nächte, besiege einen Boss oder baue die Burg aus. Die erste Zielvariante steht mit NK-018.
-7. [ ] **Spielzeit und Balance:** Die Kampagne zielt auf 20–30 Minuten. Prüfe jede Karte per Bot. Mauern und Schützen gewinnen auf der ersten Karte. Untätige Reiche verlieren früh.
+6. [x] **Kampagne und Endlos:** Überstehe im Kronland zehn Nächte und den Angriff des Nachtkönigs. Erobere in Steinkrone den Steinbruch und baue die Burg vor dem Ende der zehnten Nacht auf Stufe 3 aus. In Endlos zählt jede überstandene Nacht.
+7. [x] **Spielzeit und Balance:** Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. Mauern und Schützen gewinnen im Kronland. In Steinkrone gewinnt eine Verteidigung, die den Steinbruch erobert und ausbaut. Untätige Reiche verlieren auf beiden Karten früh.
 8. [ ] **Bilderbuch:** Prüfe Gebäude, Turmstufen und Nachtlicht auf beiden iPad-Formaten. Die ersten Sprites ergänzen das bestehende Canvas-Bild.
 9. [ ] **Freigabe:** Prüfe die vollständige Kampagne, Endlos, Spielstand und Bedienung auf einem iPad.
 

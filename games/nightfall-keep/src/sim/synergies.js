@@ -19,14 +19,14 @@ function nearest(state, point, type, ignored) {
 }
 
 export function synergyBonus(state, slot, effect) {
-  if (state.campaign !== 'short') return 0;
+  if (state.campaign === 'classic') return 0;
   const rule = bonuses[slot.building?.type];
   if (rule?.effect !== effect) return 0;
   return nearest(state, slot, rule.neighbor, slot.id) ? rule.amount : 0;
 }
 
 export function placementLinks(state, type, point, ignored = null) {
-  if (state.campaign !== 'short') return [];
+  if (state.campaign === 'classic') return [];
   const links = [];
   const rule = bonuses[type];
   if (rule) {
