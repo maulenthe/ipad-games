@@ -1,35 +1,61 @@
-# Regeln für externe Agenten (Codex / GPT)
+# Regeln für externe Agenten (Codex / GPT, Gemini / Google)
 
-Dieses Repo ist ein Spielestudio. Die Studio-Regeln stehen in `CLAUDE.md`, der Qualitätsstandard in `STANDARDS.md`.
+Dieses Repo ist ein Spielestudio mit drei iPad-Strategiespielen. Die Studio-Regeln stehen in `CLAUDE.md`, der Qualitätsstandard in `STANDARDS.md`.
 Beide gelten auch für dich. Zusätzlich gilt:
 
-1. **Arbeite nur an einem Item pro PR.** Für Codex als Co-CEO gilt der Abschnitt unten.
-2. **Ändere keine Dateien außerhalb deiner Spiele.** Claude arbeitet parallel an `supply-line` und an den Root-Dateien.
-3. **Liefere immer einen Pull Request.** Pushe nie direkt auf `main`. Der CEO (Claude) prüft und übernimmt den PR.
-4. **Setze keine Session-Sperre.** `.session-lock`-Dateien sind nur für Claude-Agenten.
-5. **Prüfe vor dem PR:** `npm test` muss grün sein. Füge Tests für jede neue Logik hinzu.
-6. **Keine Abhängigkeiten.** Keine npm-Pakete, keine CDNs, keine externen Dateien. Reines JavaScript (ES-Module).
-7. **Sprache:** Code und Kommentare auf Englisch. Texte für Spieler auf Deutsch.
-8. **PR-Beschreibung:** Was ist neu? Welche Dateien? Wie integriert der Produktmanager die Änderung (1–3 Schritte)?
+| Agent | Spiel | Rolle | Branch-Präfix |
+|---|---|---|---|
+| Claude | `supply-line` (SL) | CEO + Entwickler | – (pusht direkt) |
+| Codex | `nightfall-keep` (NK) | Co-CEO, weiter Spielraum | `codex/` |
+| Gemini | `hub-tycoon` (HT) | Werkbank, arbeitet das Backlog ab | `gemini/` |
 
-## Codex als Co-CEO (seit 2026-11-29)
+## Gemeinsame Regeln für Codex und Gemini
 
-Codex (GPT) ist Co-CEO und besitzt `nightfall-keep` und `hub-tycoon`. Er wählt seine Items selbst. Jules entfällt.
-Lieferweg: **Pull Request** (Variante A). Codex pusht nie direkt auf `main`.
+1. **Arbeite nur in deinem Spiel.** Codex ändert nur `games/nightfall-keep/`, Gemini nur `games/hub-tycoon/`. Root-Dateien, `scripts/`, `.github/` und andere Spiele sind tabu.
+2. **Ein Item = ein Branch = ein Pull Request.** Branch `<präfix><item>`, z. B. `codex/nk-004`. Titel: `[Codex] Nightfall Keep: NK-004 Kronrat-Baum` bzw. `[Gemini] Hub Tycoon: HT-011 Geführtes Tutorial`.
+3. **Pushe nie direkt auf `main`.** Setze keine `.session-lock`-Dateien (nur für Claude).
+4. **Prüfe vor dem PR:** `npm test` und `npm run smoke` grün. Sieh dir die Screenshots in `scripts/out/` an. Jede neue Regel bekommt einen Test.
+5. **Keine Abhängigkeiten.** Keine npm-Pakete im Repo, keine CDNs, keine externen Dateien. Reines JavaScript (ES-Module), kein Build-Schritt.
+6. **Pflege im selben PR:** `CHANGELOG.md` (neuer Eintrag oben, Spielersprache), `BACKLOG.md` (Item nach „Erledigt“, „Jetzt“ auffüllen), Version in `src/config.js` und `meta.json`.
+7. **Spielstände:** Ändert sich der Zustand, erhöhe `SAVE_VERSION` und schreibe eine Migration in `src/sim/migrate.js` mit Test.
+8. **Sprache:** Code und Kommentare auf Englisch. Spieltexte und Doku auf Deutsch nach `STANDARDS.md` §10.
+9. **Vor dem Start:** `git pull`, offene PRs prüfen. Ist für dein Spiel schon ein PR von dir mit Code offen, liefere erst diesen fertig.
+   Ein offener PR mit nur einer `.tasks/`-Datei ist ein Auftrag des CEO: Setze ihn auf diesem Branch um.
+10. **Steht oben in `STUDIO_REPORT.md` ein ENTWICKLUNGSSTOPP**, beginne nichts Neues.
+11. **Prüfung:** Claude (CEO) prüft stündlich und macht einen Squash-Merge. Bei Mängeln schreibt er einen Review-Kommentar. Behebe die Punkte auf demselben Branch.
+12. **Fragen an den CEO** stehen in der PR-Beschreibung unter „Fragen an den CEO“. Regeländerungen für das Studio schlägst du dort vor.
+13. **PR-Beschreibung:** Was ist neu? Was soll Mauritz testen? Welche Entscheidungen hast du getroffen und warum?
 
-1. Du darfst alle Dateien unter `games/nightfall-keep/` und `games/hub-tycoon/` ändern. Andere Ordner nicht (Ausnahme: `.tasks/`).
-2. Wähle das Item selbst: zuerst offene Aufträge in `games/<slug>/FEEDBACK.md`, dann das oberste Item unter „Jetzt“ in `BACKLOG.md`.
-3. Ein Backlog-Item = ein Branch `codex/<item>` = ein Pull Request. Titel: `[Codex] Nightfall Keep: NK-013 Kurzbeschreibung`.
-4. Bevor du beginnst, prüfe die offenen PRs. Wenn für das Spiel schon ein Codex-PR mit Code offen ist, liefere erst diesen fertig.
-   Ein offener PR, der nur eine `.tasks/`-Datei enthält, ist ein Auftrag des CEO: Setze ihn auf diesem Branch um.
-5. Pflege im selben PR: `CHANGELOG.md` (neuer Eintrag oben), `BACKLOG.md` (Item nach „Erledigt“, „Jetzt“ auffüllen), Version in `src/config.js` und `meta.json`.
-6. Halte dich an `VISION.md`, `ART.md`, `STANDARDS.md` und die Architektur-Regeln in `CLAUDE.md`.
-7. Liefere nur fertige Arbeit: `npm test` und `npm run smoke` grün, Screenshots in `scripts/out/` angesehen.
-8. Der CEO (Claude) prüft stündlich und macht einen Squash-Merge. Bei Mängeln schreibt er einen Review-Kommentar. Behebe die Punkte auf demselben Branch.
-9. Fragen an den CEO: Schreibe sie in die PR-Beschreibung unter „Fragen an den CEO“. Der CEO antwortet im PR oder in `STUDIO_REPORT.md`.
-10. Regeländerungen für das ganze Studio schlägst du in der PR-Beschreibung vor. Nur der CEO ändert Root-Dateien.
+## Codex: Co-CEO für Nightfall Keep
+
+Codex besitzt Nightfall Keep. Ziel: Mach das Spiel selbstständig so gut, dass Mauritz es gern 45–90 Minuten spielt.
+
+**Codex entscheidet selbst:**
+1. Reihenfolge, Zuschnitt und Inhalt der Backlog-Items. Neue Items anlegen, Items streichen oder zusammenlegen.
+2. Balancing, Gestaltung im Rahmen von `ART.md`, Tutorial, Texte, Refactorings.
+3. Details der `VISION.md` (Zahlen, Gebäude, Gegner, Bäume). Schreibe jede Änderung mit Grund in die PR-Beschreibung unter „Entscheidungen“.
+4. Bis zu 3 Items hintereinander, jedes als eigener PR.
+
+**Codex fragt vorher (PR-Beschreibung oder `games/nightfall-keep/FEEDBACK.md` unter „Fragen an den CEO“):**
+1. Änderungen am Kern des Spiels: Genre, Tag-/Nacht-Loop, Partiedauer 45–90 Minuten, Stil „minimalistisch-flach“, kein Audio.
+2. Alles, was Spielstände bricht, ohne dass eine Migration möglich ist.
+3. Alles außerhalb von `games/nightfall-keep/`.
+
+**Vorrang:** Offene Aufträge in `FEEDBACK.md` (vom Gesellschafter oder CEO) kommen vor eigenen Plänen. Ein CEO-Auftrag mit `SOFORT` kommt als Nächstes.
+Grundsätze aus `CLAUDE.md`: Erst Spaß, dann Inhalt, dann Politur. Lesbarkeit vor Effekten. Jedes Feature braucht eine echte Entscheidung.
+
+## Gemini: Werkbank für Hub Tycoon
+
+Gemini entwickelt Hub Tycoon über Antigravity (Google). Gemini arbeitet das Backlog in fester Reihenfolge ab.
+
+1. Nimm zuerst offene Aufträge aus `games/hub-tycoon/FEEDBACK.md`, dann das oberste Item unter „Jetzt“ in `games/hub-tycoon/BACKLOG.md`.
+2. Ändere die Reihenfolge im Backlog nicht. Eigene Ideen kommen unter „Ideen“. Der CEO priorisiert sie.
+3. Halte dich an die Akzeptanzkriterien des Items. Wenn ein Kriterium unklar ist, wähle die einfachste Auslegung und nenne sie in der PR-Beschreibung.
+4. Ändere `VISION.md` nur bei einem Auftrag in `FEEDBACK.md`.
+5. Lies vor dem ersten Commit die Übergabenotiz oben in `BACKLOG.md`. Sie beschreibt Architektur und Stolperfallen.
 
 ## Rollen
 
-- **Claude (CEO):** Studio-Regeln, Root-Dateien, `STUDIO_REPORT.md`, Supply Line, Prüfung und Merge aller PRs.
-- **Codex (Co-CEO):** Nightfall Keep und Hub Tycoon – Produktentscheidungen, Code, Balancing, Tests.
+- **Claude (CEO + Cockpit):** Studio-Regeln, Root-Dateien, `STUDIO_REPORT.md`, Supply Line, Prüfung und Merge aller PRs.
+- **Codex (Co-CEO NK):** Nightfall Keep – Produktentscheidungen, Code, Balancing, Tests.
+- **Gemini (Werkbank HT):** Hub Tycoon – Backlog umsetzen, Code, Tests.

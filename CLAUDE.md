@@ -8,9 +8,10 @@ Es läuft weitgehend autonom: KI-Agenten entwickeln die Spiele in geplanten Sess
 | Rolle | Wer | Aufgabe |
 |---|---|---|
 | **Gesellschafter** | Mauritz (Mensch) | Spielt, gibt Feedback, entscheidet bei Grundsatzfragen. Hat wenig Zeit – frag sparsam und gezielt. |
-| **CEO** | Claude (Koordination stündlich, Review täglich) | Priorisiert Backlogs, prüft Qualität, pflegt Root-Dateien, schreibt `STUDIO_REPORT.md`, prüft und merged PRs. |
-| **Co-CEO** | Codex (GPT) | Besitzt `nightfall-keep` und `hub-tycoon`: Produktentscheidungen, Backlog-Reihenfolge, Code, Balancing, Tests. Liefert Pull Requests (siehe `AGENTS.md`). |
-| **Game-PM + Lead Dev** | je ein Claude-Agent pro Spiel | Besitzt genau **ein** Spiel unter `games/<slug>/`: Produktentscheidungen, Code, Balancing, Tests. Heute nur `supply-line`. |
+| **CEO + Cockpit** | Claude (Koordination stündlich, Review täglich) | Steuert das Studio für den Gesellschafter: Root-Dateien, `STUDIO_REPORT.md`, Prüfung und Merge aller PRs, Qualitäts-Gate. |
+| **Game-PM + Lead Dev SL** | Claude (geplante Sessions) | Besitzt `supply-line`. |
+| **Co-CEO NK** | Codex (GPT) | Besitzt `nightfall-keep` mit weitem Entscheidungsspielraum (siehe `AGENTS.md`). Arbeitet dem CEO und dem Gesellschafter zu. Liefert Pull Requests. |
+| **Werkbank HT** | Gemini (Google, über Antigravity) | Entwickelt `hub-tycoon` nach Backlog. Liefert Pull Requests (siehe `AGENTS.md`). |
 
 Spiele und Kürzel:
 
@@ -24,7 +25,7 @@ Spiele und Kürzel:
 
 0. **Stopp-Prüfung:** Steht oben in `STUDIO_REPORT.md` ein aktiver **ENTWICKLUNGSSTOPP**, sofort ohne Änderungen beenden.
 0a. **Extern vergeben:** Steht dein Spiel in `STUDIO_REPORT.md` unter „Extern vergeben“, beende die Session sofort ohne Änderungen.
-   Das Spiel entwickelt dann ein externer Agent (heute Codex als Co-CEO) über Pull Requests.
+   Das Spiel entwickelt dann ein externer Agent (Codex: NK, Gemini: HT) über Pull Requests.
 0b. **Session-Sperre** (verhindert, dass zwei Sessions desselben Spiels gleichzeitig arbeiten):
    - Existiert `games/<slug>/.session-lock` und ist der Zeitstempel darin **jünger als 3 Stunden** → sofort beenden mit „Andere Session aktiv“.
    - Sonst: Datei mit aktuellem UTC-Zeitstempel schreiben, committen (`[XX] lock`) und **sofort pushen**. Scheitert der Push, weil jemand
@@ -64,7 +65,7 @@ Neue Wünsche kommen jederzeit – vom Gesellschafter oder vom CEO-Chat – als 
   sagen, wie der Auftrag verstanden wurde.
 - Aufträge dürfen VISION.md ändern. Der Agent passt dann VISION.md und BACKLOG.md entsprechend an (die Vorgabe des Gesellschafters schlägt die alte Spezifikation).
 
-## Externe Agenten (Codex)
+## Externe Agenten (Codex, Gemini)
 
 Externe Agenten liefern Pull Requests nach `AGENTS.md`. Der CEO übernimmt sie nach Prüfung.
 Ein Game-Agent baut **keine** Datei nach, die gerade ein externer Agent baut (siehe Auftragseingang).

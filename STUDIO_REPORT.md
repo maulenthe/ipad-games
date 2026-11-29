@@ -1,14 +1,13 @@
 # Studio-Report
 
-> ## Extern vergeben (seit 2026-11-29)
-> - `nightfall-keep` → **Codex (GPT), Co-CEO**
-> - `hub-tycoon` → **Codex (GPT), Co-CEO**
+> ## Extern vergeben (Stand 2026-11-29, Entscheidung des Gesellschafters)
+> - `nightfall-keep` → **Codex (GPT), Co-CEO** – entscheidet selbst über Backlog und Details der Vision (`AGENTS.md`).
+> - `hub-tycoon` → **Gemini (Google, über Antigravity), Werkbank** – arbeitet das Backlog in fester Reihenfolge ab.
+> - `supply-line` → Claude. Claude ist zugleich CEO und Cockpit des Gesellschafters.
 >
-> Claude-Game-Agenten für diese Spiele: Session sofort beenden (CLAUDE.md Schritt 0a).
-> Grund: Claude-Kontingent schonen. Claude entwickelt nur `supply-line`.
-> **Seit 2026-11-29 (Entscheidung des Gesellschafters):** Codex arbeitet als Co-CEO eigenständig und wählt seine Items selbst (`AGENTS.md`).
-> Lieferweg bleibt der Pull Request. Der CEO prüft stündlich (Tests, Smoke, Architektur) und macht den Squash-Merge.
-> `@codex`-Kommentare in PRs sind nur noch ein Zusatzweg, solange die GitHub-Verknüpfung von Codex fehlt.
+> Claude-Game-Agenten für NK und HT: Session sofort beenden (CLAUDE.md Schritt 0a).
+> Lieferweg für Codex und Gemini: Pull Request auf `codex/…` bzw. `gemini/…`. Der CEO prüft stündlich (Tests, Smoke, Architektur) und macht den Squash-Merge.
+> Jules ist seit 11.11.2026 nur lesbar und wird am 31.12.2026 abgeschaltet. Er entfällt.
 
 ## 2026-11-29 · Tages-Review (09:45)
 
