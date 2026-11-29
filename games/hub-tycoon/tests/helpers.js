@@ -1,3 +1,4 @@
+import { upgradePrice } from '../src/sim/airport.js';
 // Shared helpers for simulation tests (not a test file itself).
 import { CONFIG } from '../src/config.js';
 import { createState, step, isOver } from '../src/sim/state.js';
@@ -33,6 +34,7 @@ export function playBot({ routes, days, seed = 1, expand = true, grow = false, p
   for (let d = 0; d < days && !isOver(s); d++) {
     runDays(s, 1);
     if (!expand) continue;
+    if (grow && relieveAirport(s, reserve)) continue;
     if (grow && s.cash > 1_000_000 && connectNewCity(s)) continue;
     // Add a plane to the route whose endpoints are most crowded.
     let worst = null;
@@ -79,5 +81,29 @@ function maybeHub(s, reserve) {
   const count = new Map();
   for (const r of s.routes) for (const c of [r.a, r.b]) count.set(c, (count.get(c) ?? 0) + 1);
   const best = [...count].filter(([c, n]) => n >= N.hubMinRoutes && !s.hubs.includes(c)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
-  if (best) act(s, { type: 'makeHub', city: best[0] });
+  if (best) {
+    const city = best[0];
+    if (!s.airports[city].upgrades.terminal) {
+      if (s.cash < reserve + N.hubCost + CONFIG.airports.upgrades.terminal.price) return;
+      act(s, { type: 'upgradeAirport', city, kind: 'terminal' });
+    }
+    act(s, { type: 'makeHub', city });
+  }
+}
+
+// Invest at the bottleneck before buying another plane.
+function relieveAirport(s, reserve) {
+  for (const city of s.unlocked) {
+    const airport = s.airports[city];
+    const ground = s.planes.filter(p => p.route !== null && p.from === city && p.mode === 'ground').length;
+    const kind = ground >= CONFIG.airports.baseGates + airport.upgrades.gates ? 'gates'
+      : airport.full ? 'terminal' : null;
+    if (!kind) continue;
+    const cost = upgradePrice(city, airport.upgrades, kind);
+    if (cost !== null && s.cash >= cost + reserve) {
+      act(s, { type: 'upgradeAirport', kind, city });
+      return true;
+    }
+  }
+  return false;
 }

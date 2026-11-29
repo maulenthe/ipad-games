@@ -5,7 +5,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { seatsPerWeek } from '../src/sim/fleet.js';
 import { onboard, updatePlanes } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
-import { createState, routeById, weekSettlement } from '../src/sim/state.js';
+import { createState, routeById, weekSettlement, SAVE_VERSION } from '../src/sim/state.js';
 import { migrate } from '../src/sim/migrate.js';
 
 const firstDayYearTwo = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
@@ -159,6 +159,6 @@ test('Migration preserves a v5 Narrowbody in flight and adds an empty pending de
   delete plane.pendingRoute;
   const expected = { ...plane, pendingRoute: null };
   const restored = migrate(JSON.parse(JSON.stringify(state)));
-  assert.equal(restored.saveVersion, 6);
+  assert.equal(restored.saveVersion, SAVE_VERSION);
   assert.deepEqual(restored.planes[0], expected);
 });

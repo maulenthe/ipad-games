@@ -2,6 +2,8 @@
 import { CONFIG } from '../config.js';
 import { distanceKm } from './geo.js';
 
+import { turnaroundFactor } from './airport.js';
+
 export function planeUnlocked(state, model) {
   const daysPerYear = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
   return state.day >= ((model.unlockYear ?? 1) - 1) * daysPerYear;
@@ -11,12 +13,13 @@ export function canServe(route, model) {
   return distanceKm(route.a, route.b) <= model.range;
 }
 
-export function seatsPerWeek(route, planes) {
+export function seatsPerWeek(route, planes, state) {
   const distance = distanceKm(route.a, route.b);
   return Math.round(planes.reduce((sum, plane) => {
     if (plane.pendingRoute !== null) return sum;
     const model = CONFIG.planes[plane.type];
-    const legDays = distance / model.speed + model.turnaroundDays;
+    const factor = state ? (turnaroundFactor(state.airports[route.a]) + turnaroundFactor(state.airports[route.b])) / 2 : 1;
+    const legDays = distance / model.speed + model.turnaroundDays * factor;
     return sum + model.seats * CONFIG.time.daysPerWeek / legDays;
   }, 0));
 }
@@ -32,5 +35,5 @@ export function placePlane(state, plane, route, refit = false) {
   const waitB = waitingFor(state, route.b, route.a);
   const [from, to] = waitB > waitA ? [route.b, route.a] : [route.a, route.b];
   const wait = refit ? CONFIG.fleet.refitDays : CONFIG.planes[plane.type].turnaroundDays / 2;
-  Object.assign(plane, { route: route.id, from, to, mode: refit ? 'refit' : 'ground', t: 0, wait, load: [], pendingRoute: null });
+  Object.assign(plane, { groundSince: state.day, route: route.id, from, to, mode: refit ? 'refit' : 'ground', t: 0, wait, load: [], pendingRoute: null });
 }
