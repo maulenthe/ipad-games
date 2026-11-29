@@ -2,6 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { createState, step } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
+import { hasDecree } from './sim/council.js';
 import { mapBounds, ownedBounds, regionAt } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -172,6 +173,23 @@ const ui = createUI(document.getElementById('ui'), {
     }
   },
   onArmAbility(id) { armed = armed === id ? null : id; },
+  onCastleBlessing() {
+    if (dispatch({ type: 'castleBlessing' }).ok) {
+      ui.showToast('Der Burgsegen heilt die Burg.');
+      save();
+    }
+  },
+  onCouncil() {
+    selectSlot(null);
+    ui.showCouncil(state);
+  },
+  onBuyDecree(id) {
+    if (dispatch({ type: 'buyDecree', id }).ok) {
+      ui.showCouncil(state);
+      ui.showToast(CONFIG.council.nodes[id].name + ' beschlossen');
+      save();
+    }
+  },
   onToggleDebug() { debugOn = !debugOn; if (!debugOn) ui.setDebug(null); },
   onErrorContinue() { errorOpen = false; },
   onErrorReload() { errorOpen = false; setState(saver.load() ?? createState()); },
@@ -256,9 +274,12 @@ function updateGuide() {
 function onPhaseChange(prev) {
   if (prev === 'night' && state.phase === 'day' && state.report) {
     const r = state.report;
-    ui.showToast(`☀ Nacht ${r.night} überstanden: +${r.income} Gold${r.ruins ? ` · ${r.ruins} Ruine${r.ruins > 1 ? 'n' : ''}` : ''}`);
+    ui.showToast(`☀ Nacht ${r.night} überstanden: +${r.income} Gold · +${CONFIG.council.pointsPerNight} Kronpunkt${r.ruins ? ` · ${r.ruins} Ruine${r.ruins > 1 ? 'n' : ''}` : ''}`);
     armed = null;
-    if (!guideStep(meta) && firstTip(meta, 'expansion')) {
+    if (!guideStep(meta) && firstTip(meta, 'council')) {
+      ui.showToast('Öffne den Kronrat. Wähle einen Beschluss für dein Reich.');
+      saver.saveMeta(meta);
+    } else if (!guideStep(meta) && firstTip(meta, 'expansion')) {
       ui.showToast('Baue eine Kaserne. Mit Truppen eroberst du Regionen im Nebel.');
       saver.saveMeta(meta);
     }
@@ -290,9 +311,11 @@ const loop = createLoop({
     if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
     const items = [['🪙', fmt(state.gold)], ['🌙', `Nacht ${state.night}/${CONFIG.nights.victoryNight}`]];
     if (state.troops.length || state.slots.some((s) => s.building?.type === 'barracks')) items.push(['🛡', state.troops.length]);
+    if (state.council.points > 0) items.push(['👑', fmt(state.council.points)]);
+    if (hasDecree(state, 'blessing') && state.phase === 'night') items.push(['Mana', Math.floor(state.council.mana)]);
     if (state.phase === 'night') items.push(['🏰', `${fmt(Math.ceil(state.castle.hp))}/${fmt(state.castle.maxHp)}`]);
     ui.setResources(items);
-    ui.update(state, { armed, hint: '' });
+    ui.update(state, { armed, hint: '', guiding: Boolean(guideStep(meta)) });
     updateGuide();
     const t0 = performance.now();
     renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost });

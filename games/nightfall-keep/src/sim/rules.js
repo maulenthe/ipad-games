@@ -1,5 +1,6 @@
 // Derived values that depend on the realm (resource buildings modify costs and hit points).
 import { CONFIG } from '../config.js';
+import { hasDecree } from './council.js';
 
 // Resolve variants once so combat and rendering can read them without allocating.
 const variants = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type, paths]) => [
@@ -27,7 +28,8 @@ function factor(state, field, preferLower = false) {
 export function upgradeOptions(state, building) {
   const { type, level, path } = building;
   if (building.ruined || level >= 3) return [];
-  const discount = factor(state, 'upgradeFactor', true);
+  const armory = level === 2 && hasDecree(state, 'armory') ? CONFIG.council.nodes.armory.factor : 1;
+  const discount = armory * factor(state, 'upgradeFactor', true);
   return (path ? [path] : Object.keys(CONFIG.upgrades[type])).map((key) => {
     const def = buildingDef(type, level + 1, key);
     return { path: key, level: level + 1, def, cost: Math.ceil(def.cost * discount) };

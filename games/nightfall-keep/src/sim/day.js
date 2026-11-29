@@ -1,8 +1,9 @@
 // Day-side rules: morning income, repairs, night transitions.
 import { CONFIG } from '../config.js';
 import { planNight } from './waves.js';
-import { castleMaxHp, maxHpOf, buildingDef } from './rules.js';
+import { castleMaxHp, maxHpOf, buildingDef, conqueredCount } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
+import { hasDecree } from './council.js';
 
 /** Gold the realm earns at the next morning. */
 export function morningIncome(state) {
@@ -11,6 +12,11 @@ export function morningIncome(state) {
     const b = s.building;
     if (b && !b.ruined) income += buildingDef(b.type, b.level, b.path).income || 0;
   }
+  const nodes = CONFIG.council.nodes;
+  if (hasDecree(state, 'tax')) income += nodes.tax.gold;
+  if (hasDecree(state, 'treasury')) income += nodes.treasury.gold;
+  if (hasDecree(state, 'trade')) income += nodes.trade.gold * conqueredCount(state);
+  if (hasDecree(state, 'charter')) income += nodes.charter.gold * conqueredCount(state);
   return income;
 }
 
@@ -24,6 +30,10 @@ export function startNight(state) {
 /** Night survived: repairs, income, next plan or victory. */
 export function morning(state) {
   const survived = state.night;
+  state.council.points += CONFIG.council.pointsPerNight;
+  if (hasDecree(state, 'blessing')) {
+    state.council.mana = Math.max(state.council.mana, CONFIG.council.nodes.blessing.startMana);
+  }
   let ruins = 0;
   for (const s of state.slots) {
     const b = s.building;

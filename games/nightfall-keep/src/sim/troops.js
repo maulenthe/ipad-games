@@ -2,6 +2,7 @@
 import { CONFIG } from '../config.js';
 import { buildingDef, farmSupport } from './rules.js';
 import { pointOnPath } from './map.js';
+import { hasDecree } from './council.js';
 
 const T = CONFIG.troops;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
@@ -22,16 +23,16 @@ function troopDef(slot) {
 export function refreshTroopHp(state, slot) {
   const hp = troopDef(slot).troopHp ?? T.hp;
   for (const t of state.troops) {
-    if (t.home !== slot.id) continue;
+    if (t.home !== slot.id || t.guard) continue;
     t.hp = Math.round(t.hp / t.maxHp * hp);
     t.maxHp = hp;
   }
 }
 
-export function addTroop(state, slot) {
-  const hp = troopDef(slot).troopHp ?? T.hp;
+export function addTroop(state, slot, guard = false) {
+  const hp = guard ? CONFIG.council.nodes.guard.hp : troopDef(slot).troopHp ?? T.hp;
   state.troops.push({ id: state.nextId++, home: slot.id, x: slot.x, y: slot.y + 30,
-    hp, maxHp: hp, cd: 0, target: null, postX: slot.x, postY: slot.y + 30, hit: 0, retreat: false });
+    hp, maxHp: hp, guard, cd: 0, target: null, postX: slot.x, postY: slot.y + 30, hit: 0, retreat: false });
 }
 
 /** New barracks: it brings its first troops. */
@@ -42,11 +43,13 @@ export function onBarracksBuilt(state, slot) {
 /** Morning: heal, return home, every standing barracks trains new troops up to its cap. */
 export function troopsMorning(state) {
   const counts = new Map();
+  const guards = new Set();
   for (const t of state.troops) {
     const home = state.slots[t.home];
     t.hp = t.maxHp; t.cd = 0; t.target = null; t.hit = 0; t.retreat = false;
     t.x = t.postX = home.x; t.y = t.postY = home.y + 30;
-    counts.set(t.home, (counts.get(t.home) ?? 0) + 1);
+    if (t.guard) guards.add(t.home);
+    else counts.set(t.home, (counts.get(t.home) ?? 0) + 1);
   }
   let { food } = farmSupport(state);
   const barracks = barracksSlots(state);
@@ -54,7 +57,9 @@ export function troopsMorning(state) {
     const have = counts.get(b.id) ?? 0;
     food = Math.max(0, food - Math.max(0, have - T.capPerBarracks));
   }
+  const recruitGuard = hasDecree(state, 'guard');
   for (const b of barracks) {
+    if (recruitGuard && !guards.has(b.id)) addTroop(state, b, true);
     let have = counts.get(b.id) ?? 0;
     for (let i = 0; i < T.perMorning && (have < T.capPerBarracks || food > 0); i++, have++) {
       addTroop(state, b);
@@ -70,7 +75,8 @@ export function spendTroops(state, n) {
     for (const t of state.troops) counts.set(t.home, (counts.get(t.home) || 0) + 1);
     let bestHome = null; let best = -1;
     for (const [home, c] of counts) if (c > best || (c === best && home < bestHome)) { best = c; bestHome = home; }
-    const idx = state.troops.findIndex((t) => t.home === bestHome);
+    const regular = state.troops.findIndex((t) => t.home === bestHome && !t.guard);
+    const idx = regular >= 0 ? regular : state.troops.findIndex((t) => t.home === bestHome);
     if (idx >= 0) state.troops.splice(idx, 1);
   }
 }
@@ -112,6 +118,7 @@ export function stepTroops(state, dt, damageEnemy) {
   if (state.troops.length === 0) return;
   const r2 = T.engageRadius * T.engageRadius;
   const { heal } = farmSupport(state);
+  const drill = hasDecree(state, 'drill') ? CONFIG.council.nodes.drill.factor : 1;
   for (const t of state.troops) {
     if (heal) t.hp = Math.min(t.maxHp, t.hp + heal * dt);
     const home = state.slots[t.home];
@@ -152,7 +159,8 @@ export function stepTroops(state, dt, damageEnemy) {
         t.cd = T.interval;
         const enemy = CONFIG.enemies[e.type];
         const bonus = enemy.mounted || enemy.boss ? def.antiHeavy ?? 1 : 1;
-        damageEnemy(state, e, (def.troopDamage ?? T.damage) * bonus);
+        const damage = t.guard ? CONFIG.council.nodes.guard.damage : def.troopDamage ?? T.damage;
+        damageEnemy(state, e, damage * bonus * drill);
       }
     } else {
       t.cd = Math.min(t.cd, T.interval * 0.5);
