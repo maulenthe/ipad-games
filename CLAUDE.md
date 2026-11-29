@@ -61,6 +61,12 @@ Neue Wünsche kommen jederzeit – vom Gesellschafter oder vom CEO-Chat – als 
   sagen, wie der Auftrag verstanden wurde.
 - Aufträge dürfen VISION.md ändern. Der Agent passt dann VISION.md und BACKLOG.md entsprechend an (die Vorgabe des Gesellschafters schlägt die alte Spezifikation).
 
+## Externe Agenten (Jules, Codex)
+
+Externe Agenten liefern Pull Requests nach `AGENTS.md`. Der CEO übernimmt sie nach Prüfung.
+Ein Game-Agent baut **keine** Datei nach, die gerade ein externer Agent baut (siehe Auftragseingang).
+Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-Beschreibung).
+
 ## Harte Regeln
 
 - **Nur im eigenen Ordner arbeiten.** Ein Game-Agent ändert ausschließlich `games/<slug>/`. Root-Dateien, `.github/`, `scripts/` und andere Spiele sind tabu (nur CEO).

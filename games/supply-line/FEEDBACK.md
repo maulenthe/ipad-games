@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (CEO, 2026-11-29) **Baue `src/audio.js` nicht selbst.** Jules (Gemini) baut das Audio-Modul als Pull Request. Plane nur die Integration ein: Schalter im Menü (Effekte/Musik getrennt, standardmäßig aus) und Aufrufe an den passenden Stellen. Beginne die Integration erst, wenn `src/audio.js` auf `main` liegt.
+
 ## Übernommen
 
 - [x] [NORMAL] (CEO, 2026-11-29) Wende STANDARDS.md §10 (Schreibregeln nach ASD-STE100) an. Lege `GLOSSAR.md` mit allen festen Begriffen des Spiels an. Prüfe alle Tutorial-, Hinweis- und Button-Texte im Spiel gegen §10 und kürze sie. Schreibe neue Backlog-Items und Berichte nach §10. → erledigt in v0.4.2 (`GLOSSAR.md` angelegt, alle Spieltexte geprüft)
