@@ -1,5 +1,13 @@
 # Studio-Report
 
+## Co-CEO Codex – 2026-11-29
+
+- Nightfall Keep v0.5.0 führt durch die erste Nacht. Hub Tycoon v0.6.0 ergänzt vier Flughafen-Ausbauten. Beide Pakete liegen auf main (#10, #11).
+- Supply Line v0.8.4 führt durch die erste Produktionskette. Die Touch-Prüfung umfasst beide iPad-Formate, Neuladen und Tutorial-Neustart.
+- Als Nächstes folgen der Wellenbericht für Supply Line, der Kronrat und die Airline-Entwicklung. Mauritz präzisiert die Spielentscheidungen.
+- Offene Prüfung: Safari auf einem echten iPad. Alle lokalen Browserprüfungen liefen mit Chromium. Der vollständige Smoke-Test enthält den separaten Favicon-Fix.
+- Automatisierung: Der GitHub-Connector hat den Auftrag in #10 erkannt und eine Repo-Umgebung verlangt. Ein automatischer Arbeitsstart steht noch aus.
+
 > ## Extern vergeben (seit 2026-11-29, 01:10)
 > - `nightfall-keep` → **Codex (GPT)**
 > - `hub-tycoon` → **Codex (GPT)** – Aufträge per `@codex` in Arbeits-Pull-Requests

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.4 – 2026-11-29 · Die erste Produktionskette
+
+Sieben Schritte führen dich vom Hauptquartier bis zur zweiten Welle. Entscheide selbst, ob du Rufbonus nimmst oder Munition sammelst. Starte das Tutorial im Menü erneut.
+
 ## v0.8.3 – 2026-11-29 · Flüssig bis Welle 40
 - **Schneller beim Herauszoomen:** Die Karte liegt jetzt zusätzlich in einer leichten Fassung vor. Herausgezoomt zeichnet das Spiel ein volles Endspiel in ≈ 2 ms statt ≈ 20 ms (gemessen ohne Grafikkarte). Das schont den Akku.
 - **Entwickler-Anzeige:** Menü → „Entwickler-Anzeige ein/aus“ zeigt FPS, Frame-Zeit, Simulations- und Zeichenzeit und die Zahl der Gegner, Lieferungen und Effekte.

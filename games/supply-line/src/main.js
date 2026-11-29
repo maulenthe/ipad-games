@@ -8,7 +8,7 @@ import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeT
 import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
@@ -17,10 +17,25 @@ import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 
+import { guideStep, matches, holdClock, newTip } from './tutorial.js';
+
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
-let state = saver.load() ?? createState();
+const loaded = saver.load();
+let state = loaded ?? createState();
+const meta = saver.loadMeta({ step: loaded ? CONFIG.tutorial.length : 0, tips: true, seen: [] });
+function progress() {
+  meta.step++;
+  tool = null;
+  saver.save(state);
+  saver.saveMeta(meta);
+}
+function finishGuide() {
+  meta.step = CONFIG.tutorial.length;
+  saver.saveMeta(meta);
+}
+
 let speed = 1;
 let speedBeforeModal = 1;
 
@@ -58,13 +73,25 @@ window.addEventListener('resize', resize);
 resize();
 
 function dispatch(action) {
+  const guide = guideStep(meta);
+  if (guide && !matches(guide, action)) {
+    ui.showToast(guide.text);
+    return { ok: false };
+  }
   const result = applyAction(state, action);
+  if (result.ok && guide) progress();
   if (!result.ok && result.reason) ui.showToast(result.reason);
   return result;
 }
 
 function newGame() {
+  ui.resetMessages();
+  if (guideStep(meta)) { meta.step = 0; saver.saveMeta(meta); }
   state = createState();
+  cam.x = (CONFIG.camera.start.col + 0.5) * T;
+  cam.y = (CONFIG.camera.start.row + 0.5) * T;
+  cam.zoom = CONFIG.camera.startZoom;
+  netOverlay = false;
   flow.reset();
   tool = null;
   selectedId = null;
@@ -80,12 +107,17 @@ const ui = createUI(document.getElementById('ui'), {
     ui.setSpeed(speed);
   },
   onNewGame: newGame,
+  onRestart() { meta.step = 0; newGame(); speed = 1; ui.setSpeed(speed); },
+  onSkip: finishGuide,
+  tipsEnabled: () => meta.tips,
+  toggleTips() { meta.tips = !meta.tips; saver.saveMeta(meta); },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; return null; }
+    try { state = saver.importCode(code); finishGuide(); tool = null; selectedId = null; saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onTool(type) {
+    if (guideStep(meta) && guideStep(meta).building !== type) { ui.showToast(guideStep(meta).text); return; }
     if (!isUnlocked(state, type)) {
       ui.showToast(`Erforsche zuerst „${CONFIG.tech.nodes[def(type).tech].name}“ (Knopf Forschung)`, 2600);
       return;
@@ -108,7 +140,7 @@ const ui = createUI(document.getElementById('ui'), {
   getTechModel: techModel,
   getReports: () => state.reports,
   onResearch(node) {
-    const r = applyAction(state, { type: 'research', node });
+    const r = dispatch({ type: 'research', node });
     if (!r.ok) return r.reason;
     ui.showToast(`Erforscht: ${CONFIG.tech.nodes[node].name}`);
     return null;
@@ -136,6 +168,7 @@ function tileAt(x, y) {
 function select(x, y) {
   const { col, row } = tileAt(x, y);
   const b = buildingAt(state, col, row);
+  if (guideStep(meta)?.action === 'inspectHQ' && b?.type === 'hq') progress();
   selectedId = b && b.id !== selectedId ? b.id : null;
 }
 
@@ -144,7 +177,7 @@ attachInput(canvas, {
     if (tool) {
       const { col, row } = tileAt(x, y);
       const r = dispatch({ type: 'build', building: tool, col, row });
-      if (r.ok && state.gold < def(tool).cost) tool = null; // out of money -> leave build mode
+      if (r.ok && tool && state.gold < def(tool).cost) tool = null; // out of money -> leave build mode
       return;
     }
     select(x, y);
@@ -350,8 +383,7 @@ function infoModel() {
   };
 }
 
-function hintText() {
-  const has = (type) => state.buildings.some((b) => b.type === type);
+function ammoWarning() {
   if (state.phase === 'wave') {
     const dry = (type) => state.buildings.filter((b) => b.type === type && b.status === 'noAmmo').length;
     const xb = dry('crossbow');
@@ -363,6 +395,11 @@ function hintText() {
     const fl = dry('flamer');
     if (fl) return `⚠ ${fl === 1 ? 'Ein Flammenwerfer hat' : `${fl} Flammenwerfer haben`} kein Brandöl.`;
   }
+  return null;
+}
+
+function hintText() {
+  const has = (type) => state.buildings.some((b) => b.type === type);
   if (state.phase === 'build') {
     const next = state.wave + 1;
     const seen = new Set();
@@ -426,7 +463,18 @@ function updateUI() {
   ui.setInfo(infoModel());
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
   ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
-  ui.setHint(boss ? null : hintText());
+  const guide = guideStep(meta);
+  const hq = state.buildings[0];
+  let point = null;
+  if (guide?.action === 'inspectHQ') point = worldToScreen(cam, (hq.col + 1) * T, (hq.row + 1) * T);
+  if (guide?.building && tool === guide.building) point = worldToScreen(cam, (guide.col + 0.5) * T, (guide.row + 0.5) * T);
+  ui.setGuide(guide, meta.step, point, state.phase);
+  const warning = !boss && !guide && ammoWarning();
+  ui.setHint(warning || null);
+  if (!boss && !guide && !warning && meta.tips && !ui.isModalOpen() && !ui.toastVisible()) {
+    const tip = hintText();
+    if (newTip(meta, tip)) { ui.showToast(tip, 6500); saver.saveMeta(meta); }
+  }
 
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
@@ -470,7 +518,7 @@ const loop = createLoop({
   getSpeed: () => speed,
   update: (dt) => {
     const t0 = devOn ? performance.now() : 0;
-    step(state, dt);
+    if (!holdClock(meta, state, dt)) step(state, dt);
     if (devOn) perf.simMs += performance.now() - t0;
   },
   onError: (e) => handleCrash(e),
@@ -542,6 +590,7 @@ window.__game = { get state() { return state; }, dispatch, cam };
 // Scripted smoke run: a small working defence, then fast-forward into wave 1.
 window.__smoke = () => {
   if (state.buildings.length === 1 && state.wave === 0) {
+    finishGuide();
     for (const [building, col, row] of [['sawmill', 11, 7], ['boltshop', 10, 9], ['crossbow', 9, 5], ['crossbow', 8, 10], ['crossbow', 7, 6]]) {
       dispatch({ type: 'build', building, col, row });
     }
