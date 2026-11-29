@@ -163,6 +163,9 @@ textarea {
   padding: 8px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line);
   font-size: 14px; white-space: nowrap; pointer-events: none;
 }
+.tool-info b, .tool-info span { display: block; text-align: center; }
+.tool-info b { font-weight: 600; }
+.tool-info span { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .tool-info.hidden, #ui.coaching .tool-info { display: none; }
 
 /* --- Wave button --- */
@@ -175,10 +178,13 @@ textarea {
 }
 .wave-btn b { font-size: 18px; color: var(--gold); }
 .wave-btn span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.wave-btn { transition: opacity .25s ease-out, background-color .25s ease-out, border-color .25s ease-out; }
 .wave-btn:active { transform: scale(.97); }
 .wave-btn:disabled { border-color: var(--line); background: var(--panel); }
 .wave-btn:disabled b { color: var(--text); }
 .wave-btn.urgent { animation: pulse 1s infinite; }
+.wave-btn.dim { border-color: var(--line); background: var(--panel); opacity: .55; animation: none; }
+.wave-btn.dim b { color: var(--text); }
 @keyframes pulse { 50% { background: var(--brass-tint-strong); } }
 
 /* --- Info controls --- */
@@ -267,6 +273,11 @@ textarea {
 .chip { display: flex; align-items: center; gap: 8px; }
 .chip span { flex: 1; }
 .chip b { font-variant-numeric: tabular-nums; }
+/* Maps with 2 piers: one column per pier (SL-018). */
+.preview.split .chip { display: grid; grid-template-columns: 26px 1fr auto 42px 42px; }
+.preview.split .chip.head { grid-template-columns: 1fr 42px 42px; }
+.preview.split .chip i { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+.preview.split .chip.head i { color: var(--muted); font-size: 13px; }
 
 /* --- Info panel --- */
 .info {
@@ -343,6 +354,7 @@ textarea {
 .badge { margin-left: auto; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 600; }
 .badge.new { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
 .end-tip { color: var(--text); font-size: 16px; }
+.end-tip.second { color: var(--muted); margin-top: -4px; }
 .end-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 4px; }
 .end-tile { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 12px; background: var(--subtle); border: 1px solid var(--line); }
 .end-tile b { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--gold); }

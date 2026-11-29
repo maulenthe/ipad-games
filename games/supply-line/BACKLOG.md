@@ -7,40 +7,34 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Stand v0.11.0:** Schwierigkeiten und Endlos-Modus sind fertig (SL-013). Nächster Schritt: SL-018 Spielgefühl-Pass (CEO-Vorgabe).
+> **Stand v0.12.0:** Spielgefühl-Pass fertig (SL-018). Nächster Schritt: SL-014 Reparaturwerkstatt und Support-Gebäude.
 > Karte 3 (SL-015) erst nach Rückmeldung des Gesellschafters.
 > Offene Frage: Der solide Bot verliert auf „Eisern“ in Welle 12. Er verliert auch auf „Normal“ 9 Leben in Welle 10–12. Ob ein Mensch „Eisern“ gewinnt, zeigt erst ein Spieltest. Stelle sonst die Werte in `CONFIG.difficulty` nach.
 
-### SL-018 Spielgefühl-Pass (CEO-Review 2026-11-29, vor SL-014)
-Der Release-Kandidat steht. Vor neuen Inhalten (SL-014, SL-015) wird der Kern angenehmer. Grundlage: eigene Ideen des Agenten und CEO-Spieltest.
-- [ ] **Platzierungs-Vorschau:** Beim Bauen eines Turms zeigt das Spiel Reichweite und Netzradius am Finger. Ziehen und Loslassen baut, Wegziehen von der Karte bricht ab. Tippen bleibt möglich.
-- [ ] **Labor-Pause:** Schalter im Labor-Panel. Ein pausiertes Labor nimmt keine Güter.
-- [ ] **Tipp nach Niederlage nennt die Gegnerart**, die am meisten Leben gekostet hat (z. B. „Flieger: 8 Leben – baue Armbrüste“). Zähle den Leben-Verlust je Gegnerart in `stats`.
-- [ ] **Wellenvorschau auf Karten mit 2 Pfaden:** Zeige, wie viele Gegner über welchen Steg kommen.
-- [ ] **Tutorial:** Der Knopf „Welle 1 rufen“ leuchtet erst im Schritt „wave“. Vorher ist er gedämpft (CEO-Spieltest: Er lockt in Schritt 1–3, bevor eine Armbrust Bolzen hat).
-- [ ] Jede Regel mit Test. Bot-Ergebnisse auf beiden Karten unverändert.
+### SL-014 Reparaturwerkstatt und Support-Gebäude
+Ziel: Ein zweites Support-Gebäude neben dem Signalturm, das eine neue Entscheidung schafft (VISION §6). Erst Spec prüfen, dann bauen.
+- [ ] Schreibe vor dem Bauen die Regel in VISION §6 aus (Wirkung, Kosten, Gut, Gegenspieler). Die Werkstatt braucht einen Grund im Spiel: Prüfe, ob Gegner Türme beschädigen sollen oder ob die Werkstatt Munition spart.
+- [ ] Werte in `config.js`, Freischaltung im Technologiebaum, Infopanel, Tipp beim ersten Bau.
+- [ ] Jede Regel mit Test. Bot-Ergebnisse auf beiden Karten bleiben in den heutigen Grenzen.
 
 ## Später
 
-- SL-014 Reparaturwerkstatt, weitere Support-Gebäude
 - SL-015 Karte 3, v1.0-Politur (erst nach Rückmeldung des Gesellschafters zu Karte 1 und 2)
 
 ## Ideen
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- **Platzierungs-Vorschau:** Beim Bauen eines Turms vor dem Antippen Reichweitenkreis zeigen (Ziehen + Loslassen = bauen), damit Fehl-Taps seltener werden.
 - **Lieferroute sichtbar machen:** Beim Antippen eines Turms kurz die Route seiner letzten Lieferung hervorheben.
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
-- **Labor nach der Forschung abschalten:** Schalter „Pause“ im Labor, damit es keine Bolzen frisst, wenn nichts mehr zu erforschen ist (der Bot verliert sonst viele Bolzen an das Labor).
 - **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.
 - **Kette B näher ans HQ:** Kette B braucht 5 Depots bis zu Erz und Kohle (≈ 200 Gold). Prüfen, ob das als Hürde zu hoch ist, sobald der Gesellschafter gespielt hat.
-- **Genauerer Tipp nach Niederlage:** Gegnerart nennen, die am meisten Leben gekostet hat (z. B. „Flieger: 8 Leben – baue Armbrüste“). Dazu Leben-Verlust je Gegnerart zählen.
-- **Pfad-Anzeige in der Wellenvorschau:** Auf Karten mit 2 Pfaden zeigen, wie viele Gegner über welchen Steg kommen.
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-018 Spielgefühl-Pass: Bauvorschau am Finger (Reichweite, Mindestabstand, Netzradius, Ziehen + Loslassen baut, Bauleiste bricht ab, Baumodus mit 2-Finger-Kamera), Labor-Pause, Niederlage-Tipp mit Gegnerart und Konter (`stats.livesBy`), Wellenvorschau je Steg mit Stegnamen auf der Karte, gedämpfter Wellenknopf vor Tutorial-Schritt „wave“. Bots unverändert – v0.12.0
 
 - SL-013 Schwierigkeit Leicht/Normal/Eisern (Werte in `config.js`, Wahl bei „Neue Partie“), Rekord je Karte und Schwierigkeit, Endlos-Modus nach dem Sieg (Wellen 31–40 im Kreis, mehr Gegner, +5 % LP je Welle, Leviathan alle 10 Wellen). Bots: Leicht – passiv verliert in Welle 4 statt 3, nur Armbrüste in Welle 18 statt 15; solider Bot gewinnt ohne Verlust. Eisern – solider Bot verliert in Welle 12. Endlos – solider Bot hält bis Welle 42 (Kohlental) bzw. 46 (Messingküste) – v0.11.0
 

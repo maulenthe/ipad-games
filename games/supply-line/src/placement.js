@@ -1,0 +1,44 @@
+// Placement preview at the finger (SL-018): what a building would cover on a tile, before it is built.
+// Pure view data (no DOM): main.js feeds it to render.js while the player drags a building over the map.
+import { CONFIG } from './config.js';
+import { checkPlacement } from './sim/buildings.js';
+import { def, centerOf, getNetwork } from './sim/network.js';
+import { statsFor } from './sim/towers.js';
+
+/** Would a tower at the tile centre (cx, cy) get the signal bonus? (Same rule as signalFactor.) */
+function signalAt(state, cx, cy) {
+  const net = getNetwork(state);
+  for (const s of state.buildings) {
+    const sup = def(s.type).support;
+    if (!sup || !net.online(s)) continue;
+    const c = centerOf(s);
+    if (Math.hypot(c.x - cx, c.y - cy) <= sup.radius + 1e-9) return true;
+  }
+  return false;
+}
+
+/**
+ * Preview of building `type` at (col, row):
+ * { type, col, row, size, cx, cy, ok, reason, range, minRange, net, support, signal } (radii in tiles, 0 = none).
+ * range already includes the signal bonus (towers are built at tier 0).
+ */
+export function placementPreview(state, type, col, row) {
+  const d = def(type);
+  const check = checkPlacement(state, type, col, row);
+  const size = d?.size ?? 1;
+  const p = {
+    type, col, row, size, cx: col + size / 2, cy: row + size / 2,
+    ok: check.ok, reason: check.ok ? null : check.reason,
+    range: 0, minRange: 0, net: 0, support: 0, signal: false,
+  };
+  if (!d) return p;
+  if (d.tower) {
+    const t = statsFor(type, 0, 0);
+    p.signal = signalAt(state, p.cx, p.cy);
+    p.range = t.range * (p.signal ? 1 + CONFIG.buildings.signal.support.rangeBonus : 1);
+    p.minRange = t.minRange ?? 0;
+  }
+  if (d.depot) p.net = d.depot.radius;
+  if (d.support) p.support = d.support.radius;
+  return p;
+}

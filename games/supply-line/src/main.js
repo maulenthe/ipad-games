@@ -16,12 +16,13 @@ import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
-import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold } from './tutorial.js';
+import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
 import { bannerFor } from './hints.js';
 import { summarize } from './sim/stats.js';
 import { getMap, mapIds } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level } from './sim/difficulty.js';
+import { placementPreview } from './placement.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -32,6 +33,7 @@ let speedBeforeModal = 1;
 
 // UI-only state (not saved)
 let tool = null; // building type being placed
+let ghost = null; // placement preview at the finger (src/placement.js) while placing
 let selectedId = null;
 let validGrid = null;
 let validKey = '';
@@ -158,6 +160,10 @@ const ui = createUI(document.getElementById('ui'), {
     const r = dispatch({ type: 'setPriority', id, high });
     if (r.ok) ui.showToast(high ? 'Dieser Turm bekommt jetzt zuerst Nachschub' : 'Vorrang aufgehoben');
   },
+  onLabPause(id, on) {
+    const r = dispatch({ type: 'pauseLab', id, on });
+    if (r.ok) ui.showToast(on ? 'Labor pausiert. Es nimmt keine Güter mehr.' : 'Labor forscht wieder');
+  },
   onToggleNet() { netOverlay = !netOverlay; },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
@@ -194,17 +200,54 @@ function select(x, y) {
   selectedId = b && b.id !== selectedId ? b.id : null;
 }
 
+function build(col, row) {
+  const r = dispatch({ type: 'build', building: tool, col, row });
+  if (r.ok && state.gold < def(tool).cost) tool = null; // out of money -> leave build mode
+}
+
+/** Is the finger over the open map (not over the build bar, a panel or a button)? */
+function overMap(x, y) {
+  const r = canvas.getBoundingClientRect();
+  return document.elementFromPoint(r.left + x, r.top + y) === canvas;
+}
+
+/** Placement preview at the finger (SL-018): ghost building with range and network radius. */
+function setGhost(x, y) {
+  if (!tool) { ghost = null; return; }
+  const { col, row } = tileAt(x, y);
+  const off = !overMap(x, y);
+  if (ghost && ghost.col === col && ghost.row === row && ghost.type === tool && ghost.rev === state.netRev && ghost.off === off) return;
+  ghost = { ...placementPreview(state, tool, col, row), off, rev: state.netRev };
+}
+
+// In build mode one finger places (tap, or drag and release); two fingers move and zoom the map.
 attachInput(canvas, {
+  onPress(x, y) { if (tool) setGhost(x, y); },
   onTap(x, y) {
-    if (tool) {
-      const { col, row } = tileAt(x, y);
-      const r = dispatch({ type: 'build', building: tool, col, row });
-      if (r.ok && state.gold < def(tool).cost) tool = null; // out of money -> leave build mode
-      return;
-    }
+    ghost = null;
+    if (tool) { const { col, row } = tileAt(x, y); build(col, row); return; }
     select(x, y);
   },
-  onLongPress(x, y) { if (!tool) select(x, y); },
+  onLongPress(x, y) {
+    if (tool) { setGhost(x, y); return true; } // hold still, then drag or release
+    select(x, y);
+    return false;
+  },
+  onDragStart(x, y) {
+    if (!tool) return false;
+    setGhost(x, y);
+    return true;
+  },
+  onDragMove(x, y) { setGhost(x, y); },
+  onDragEnd(x, y) {
+    if (!tool) { ghost = null; return; }
+    setGhost(x, y);
+    const g = ghost;
+    ghost = null;
+    if (g.off) { ui.showToast('Bauen abgebrochen'); return; }
+    build(g.col, g.row);
+  },
+  onCancel() { ghost = null; },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
 });
@@ -226,7 +269,7 @@ function updateValidGrid() {
 const STATUS_TEXT = {
   tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine {ammo}. Prüfe den Nachschub!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
   producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
-  lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Nachschub (Türme haben Vorrang)', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+  lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Nachschub (Türme haben Vorrang)', 'warn'], paused: ['Pausiert: nimmt keine Güter', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf {missing}', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
 };
 
@@ -325,6 +368,7 @@ function infoModel() {
   let tower = null;
   let upgrade = null;
   let paths = null;
+  let lab = null;
   const loadLine = () => {
     const lvl = depotLoadLevel(b);
     lines.push(['Auslastung', `${Math.round(Math.min(1, b.load) * 100)} % · ${LOAD_TEXT[lvl][0]}`]);
@@ -362,6 +406,7 @@ function infoModel() {
     const cycle = recipeTime(state, b);
     lines.push(['Forschung', rate(b, 'made', 'fp', 60 / cycle).replace('/min', ' FP/min')]);
     lines.push(['Takt', `1 Gut pro ${fmtNum(cycle)} s`]);
+    lab = { paused: !!b.paused };
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
     if (kind === 'tower') status = [status[0].replace('{ammo}', goodName(d.tower.ammo)), status[1]];
@@ -399,7 +444,7 @@ function infoModel() {
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths,
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab,
     refund: d.fixed ? null : refundFor(b),
   };
 }
@@ -504,11 +549,13 @@ function updateUI() {
   updateBanner(!!boss);
   updateTutorial();
 
+  ui.setWaveDim(tutorialActive() && waveDimmed(meta.tutorial));
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
     const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
     ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
-    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1));
+    const piers = getMap(state.mapId).piers;
+    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1), piers ? piers.map((p) => p.short) : null);
   } else if (state.phase === 'wave') {
     const left = state.enemies.filter((e) => e.hp > 0).length + state.spawnQueue.length;
     ui.setWave(`Welle ${state.wave} läuft`, `${left} Gegner übrig`, false, false);
@@ -581,7 +628,8 @@ const loop = createLoop({
     if (devOn) devFrame(t0);
     updateValidGrid();
     updateUI();
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, time: state.time, now: performance.now() / 1000 });
+    if (ghost && ghost.type !== tool) ghost = null;
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

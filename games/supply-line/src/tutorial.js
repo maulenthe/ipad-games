@@ -53,3 +53,10 @@ export function wantsHold(step, state) {
   if (step.build) return state.gold >= CONFIG.buildings[step.build].cost;
   return true;
 }
+
+/** Is the wave button dimmed? Only during the tutorial, in the steps before CONFIG.tutorial.waveFrom. */
+export function waveDimmed(progress) {
+  if (typeof progress !== 'number') return false;
+  const from = STEPS().findIndex((st) => st.id === CONFIG.tutorial.waveFrom);
+  return from > 0 && progress < from;
+}

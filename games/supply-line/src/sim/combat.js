@@ -4,7 +4,7 @@ import { getMap, pointOnPath, routeLen } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, signalFactor } from './towers.js';
-import { recordKill, recordEarn } from './stats.js';
+import { recordKill, recordEarn, recordLeak } from './stats.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -84,8 +84,10 @@ export function stepEnemies(state, dt) {
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
     e.pos += speed * dt;
     if (e.pos >= routeLen(map, e.route)) {
+      const before = state.lives;
       state.lives = Math.max(0, state.lives - d.leak);
       state.stats.leaked += 1;
+      recordLeak(state, e.type, before - state.lives);
       continue;
     }
     pointOnPath(map, e.pos, tmp, e.route);

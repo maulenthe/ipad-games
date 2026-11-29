@@ -160,7 +160,10 @@ export function createUI(root, handlers) {
   }
   root.append(tabsRow, buildBar);
   selectTab(activeTab);
-  const toolInfo = el('div', { class: 'tool-info hidden' });
+  // Two lines: what the building does, then how to place it (SL-018: tap, or drag and release).
+  const toolName = el('b', {});
+  const toolHow = el('span', {}, 'Tippe oder ziehe auf ein grünes Feld. Zwei Finger verschieben die Karte. Tippe erneut auf das Symbol, um zu beenden.');
+  const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolHow);
   root.append(toolInfo);
 
   // --- Wave button ---------------------------------------------------------
@@ -185,7 +188,7 @@ export function createUI(root, handlers) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; }
       return;
     }
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower, model.upgrade, model.paths]);
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower, model.upgrade, model.paths, model.lab]);
     if (struct !== infoStruct) {
       infoStruct = struct;
       const status = el('div', { class: 'status' });
@@ -227,6 +230,16 @@ export function createUI(root, handlers) {
           }
           row.append(box);
         });
+      }
+      if (model.lab) {
+        // SL-018: a paused lab takes no goods, so the bolts stay with the towers.
+        const id = model.id;
+        const on = !model.lab.paused;
+        parts.push(el('button', { class: `btn wide${model.lab.paused ? ' active' : ''}`, onclick: () => handlers.onLabPause(id, on) },
+          model.lab.paused ? '▶ Forschung fortsetzen' : '❚❚ Labor pausieren'));
+        parts.push(el('div', { class: 'muted small' }, model.lab.paused
+          ? 'Das Labor behält seine Güter und nimmt keine neuen.'
+          : 'Pausiere das Labor, wenn deine Türme die Güter brauchen.'));
       }
       if (model.upgrade) {
         const id = model.id;
@@ -426,12 +439,12 @@ export function createUI(root, handlers) {
       el('ol', { class: 'steps' },
         el('li', {}, 'Baue ein Sägewerk auf Wald. Es macht Holz.'),
         el('li', {}, 'Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.'),
-        el('li', {}, 'Baue Armbrüste am Pfad.'),
+        el('li', {}, 'Baue Armbrüste am Pfad. Ziehe ein Gebäude über die Karte, dann siehst du seine Reichweite. Lass los, um zu bauen.'),
         el('li', {}, 'Baue alles im Netz. Das Netz ist der Netzradius von HQ und Depots.'),
         el('li', {}, 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen erzeugen einen Engpass.'),
         el('li', {}, 'Tippe auf ein Gebäude für Infos. Abriss gibt 70 % zurück.'),
         el('li', {}, 'Baue Türme aus. Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3.'),
-        el('li', {}, 'Baue ein Labor für Forschung. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
+        el('li', {}, 'Baue ein Labor für Forschung. Pausiere es, wenn deine Türme die Bolzen brauchen. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
         el('li', {}, 'Halte 40 Wellen. Nach dem Sieg spielst du mit „Weiterspielen (Endlos)“ weiter, bis deine Leben aufgebraucht sind.'),
       ),
       el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
@@ -538,6 +551,7 @@ export function createUI(root, handlers) {
     openModal(
       head,
       el('p', { class: 'end-tip' }, m.tip),
+      m.tip2 ? el('p', { class: 'end-tip second' }, m.tip2) : '',
       el('div', { class: 'end-tiles' },
         tile('Wellen', m.endless ? `${m.wave} / ∞` : `${m.wave} / ${opts.total}`),
         tile('Leben übrig', String(m.lives)),
@@ -683,20 +697,33 @@ export function createUI(root, handlers) {
       }
       if (tool) {
         const d = CONFIG.buildings[tool];
-        toolInfo.textContent = `${d.name}: ${d.hint}. Tippe auf ein grünes Feld. Zum Beenden tippe erneut auf das Symbol.`;
+        toolName.textContent = `${d.name}: ${d.hint}`;
         toolInfo.classList.remove('hidden');
       } else toolInfo.classList.add('hidden');
     },
-    /** items: [{ type, count }] or null to hide. */
-    setPreview(label, items) {
-      const key = JSON.stringify([label, items]);
+    /**
+     * items: [{ type, count, byRoute }] or null to hide. piers: short pier names (maps with several routes)
+     * or null; then every row also shows how many enemies of the type come over which pier (SL-018).
+     */
+    setPreview(label, items, piers = null) {
+      const key = JSON.stringify([label, items, piers]);
       if (key === lastPreview) return;
       lastPreview = key;
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
-      preview.replaceChildren(el('span', { class: 'preview-label' }, label),
-        ...items.map(({ type, count }) => el('span', { class: 'chip' }, enemyIcon(type),
-          el('span', {}, CONFIG.enemies[type].name), el('b', {}, `×${count}`))));
+      const split = !!piers && piers.length > 1;
+      preview.classList.toggle('split', split);
+      const head = split
+        ? el('span', { class: 'chip head' }, el('span', { class: 'preview-label' }, label), ...piers.map((p) => el('i', {}, p)))
+        : el('span', { class: 'preview-label' }, label);
+      preview.replaceChildren(head,
+        ...items.map(({ type, count, byRoute }) => el('span', { class: 'chip' }, enemyIcon(type),
+          el('span', {}, CONFIG.enemies[type].name), el('b', {}, `×${count}`),
+          ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))));
       preview.classList.remove('hidden');
+    },
+    /** Tutorial: the wave button is dimmed (still tappable) before the step that asks for it. */
+    setWaveDim(on) {
+      if (waveBtn.classList.contains('dim') !== on) waveBtn.classList.toggle('dim', on);
     },
     setWave(title, sub, enabled, urgent) {
       const key = `${title}|${sub}|${enabled}|${urgent}`;

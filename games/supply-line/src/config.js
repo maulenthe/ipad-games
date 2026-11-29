@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.11.0',
+  version: '0.12.0',
 };
 
 export const CONFIG = {
@@ -439,6 +439,8 @@ export const CONFIG = {
   // focusIn: show the spotlight only in this phase (e.g. the wave button is locked during a wave).
   // hold: the build countdown stops during this step (only while the player can pay the building).
   tutorial: {
+    // The wave button stays dimmed before this step, so it does not lure the player before a crossbow has bolts.
+    waveFrom: 'wave',
     steps: [
       { id: 'welcome', text: 'Gegner kommen links über den Pfad. Halte sie auf, bevor sie das Ende des Pfads erreichen.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, hold: true },
       { id: 'sawmill', text: 'Tippe auf „Sägewerk“ und dann auf ein Waldfeld. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },
@@ -471,6 +473,20 @@ export const CONFIG = {
       upgrade: 'Dein Nachschub hat gehalten. Baue deine besten Türme in einer Ausbaulinie bis Stufe 3 aus.',
       flawless: 'Kein Gegner ist durchgekommen. Perfekte Verteidigung.',
       endless: 'Du hast nach dem Sieg {n} Endlos-Wellen gehalten. Dein Rekord zählt die erreichte Welle.',
+      // After a defeat: the enemy type that cost the most lives (SL-018). {of} = start lives.
+      leak: '{name}: {n} von {of} Leben. {counter}',
+    },
+    // Counter advice per enemy type for the defeat tip (≤ 2 sentences each).
+    // One sentence each: the leak tip has 2 sentences in total (STANDARDS §10).
+    counters: {
+      runner: 'Baue mehr Türme direkt am Pfad und baue sie aus.',
+      swarm: 'Baue Flammenwerfer oder Armbrüste mit „Kadenz“ gegen Schwärme.',
+      flyer: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser und Flammenwerfer treffen keine Flieger.',
+      shield: 'Baue Tesla-Spulen, denn ihr Blitz macht doppelten Schaden am Schild.',
+      healer: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.',
+      beetle: 'Baue Dampfmörser, denn ihre Granaten schaden trotz Panzerung stark.',
+      colossus: 'Baue Mörser mit „Großkaliber“ und halte ihre Granaten voll.',
+      leviathan: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.',
     },
     chart: { width: 880, height: 116 }, // css px of the wave history chart
   },
@@ -516,6 +532,11 @@ export const CONFIG = {
       branches: [[[40, 21], [10, 21], [10, 17], [31, 17], [31, 13], [22, 13], [22, 11]]],
       hq: { col: 24, row: 10 },
       camera: { col: 22, row: 11 },
+      // One pier per route (same order as the routes): name, short name for the wave preview, label spot (tiles).
+      piers: [
+        { name: 'Nordsteg', short: 'Nord', label: [38.5, 3.6] },
+        { name: 'Südsteg', short: 'Süd', label: [38.5, 19.4] },
+      ],
       // Every enemy passes the junction, so towers there hit all of them. From wave 20 on the
       // enemies get tougher: +15 % HP from wave 36 on (waves.js mapHpFactor).
       hpRamp: [20, 36, 1.15],

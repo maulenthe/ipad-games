@@ -688,6 +688,14 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
     g.closePath();
     g.fill();
   }
+  // Pier names (maps with several routes): the wave preview counts the enemies per pier.
+  if (map.piers) {
+    g.fillStyle = THEME.text;
+    g.font = `700 ${Math.round(T * 0.36)}px ${THEME.font}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (const p of map.piers) g.fillText(p.name, p.label[0] * T, p.label[1] * T);
+  }
   const end = map.routes[0].pts;
   const e1 = end[end.length - 1];
   const [ex, ey] = dir(end[end.length - 2], e1);
@@ -773,6 +781,7 @@ export function createRenderer(canvas) {
     if (glyph === 'x') { ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3); ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3); ctx.stroke(); }
     else if (glyph === 'wait') { for (let i = -1; i <= 1; i++) { ctx.moveTo(x + i * 3.2 + 1.1, y); ctx.arc(x + i * 3.2, y, 1.1, 0, TAU); } ctx.fill(); }
     else if (glyph === 'full') { ctx.fillRect(x - 3.5, y - 3.5, 7, 7); }
+    else if (glyph === 'pause') { ctx.fillRect(x - 3.2, y - 3.5, 2.2, 7); ctx.fillRect(x + 1, y - 3.5, 2.2, 7); }
   }
 
   function warnIcon(x, y, color) {
@@ -916,6 +925,7 @@ export function createRenderer(canvas) {
 
       if (!d.tower) {
         if (b.status === 'offline') badge(x + s - 8, y + 8, THEME.danger, 'x');
+        else if (b.status === 'paused') badge(x + s - 8, y + 8, THEME.muted, 'pause');
         else if (b.status === 'noInput' && blink) badge(x + s - 8, y + 8, THEME.warn, 'wait');
         else if (b.status === 'outputFull') badge(x + s - 8, y + 8, THEME.warn, 'full');
       }
@@ -952,6 +962,54 @@ export function createRenderer(canvas) {
           ctx.beginPath(); ctx.arc(c.x * T, c.y * T, depotStats(b).radius * T, 0, TAU); ctx.stroke();
         }
       }
+    }
+  }
+
+  /** Placement preview at the finger (SL-018): building silhouette, range, minimum range, network radius. */
+  function drawGhost(g, T, time) {
+    if (!g || g.off) return;
+    const cx = g.cx * T;
+    const cy = g.cy * T;
+    const s = g.size * T;
+    ctx.lineWidth = 2;
+    if (g.range) {
+      ctx.fillStyle = g.ok ? THEME.range : THEME.ghostBad;
+      ctx.strokeStyle = g.ok ? THEME.rangeEdge : THEME.ghostBadEdge;
+      ctx.beginPath(); ctx.arc(cx, cy, g.range * T, 0, TAU); ctx.fill(); ctx.stroke();
+      if (g.minRange) {
+        ctx.fillStyle = THEME.minRange;
+        ctx.strokeStyle = THEME.minRangeEdge;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.arc(cx, cy, g.minRange * T, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    if (g.net) {
+      ctx.strokeStyle = g.ok ? THEME.netRing : THEME.ghostBadEdge;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, g.net * T, 0, TAU); ctx.stroke();
+    }
+    if (g.support) {
+      ctx.strokeStyle = g.ok ? THEME.signal : THEME.ghostBadEdge;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath(); ctx.arc(cx, cy, g.support * T, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const x = g.col * T;
+    const y = g.row * T;
+    ctx.globalAlpha = g.ok ? 0.75 : 0.45;
+    drawBuildingShape(ctx, g.type, x, y, s, null, time, null);
+    ctx.globalAlpha = 1;
+    // Frame: brass = you can build here, red with a cross = you cannot (not by colour alone).
+    ctx.strokeStyle = g.ok ? THEME.gold : THEME.danger;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, THEME.radius); ctx.stroke();
+    if (!g.ok) {
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.25, y + s * 0.25); ctx.lineTo(x + s * 0.75, y + s * 0.75);
+      ctx.moveTo(x + s * 0.75, y + s * 0.25); ctx.lineTo(x + s * 0.25, y + s * 0.75);
+      ctx.stroke();
     }
   }
 
@@ -1167,7 +1225,7 @@ export function createRenderer(canvas) {
     ctx.lineCap = 'butt';
   }
 
-  /** view: { valid: Uint8Array|null, showNet: bool, selectedId, time (sim), now (real seconds) } */
+  /** view: { valid: Uint8Array|null, showNet: bool, selectedId, ghost (placement preview|null), time (sim), now (real seconds) } */
   function draw(state, cam, view) {
     const T = CONFIG.world.tile;
     const map = getMap(state.mapId);
@@ -1202,6 +1260,7 @@ export function createRenderer(canvas) {
     const vr = visibleRange(cam, map, T);
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawBuildings(state, view, T, time, now, dt);
+    drawGhost(view.ghost, T, time);
     drawCarriers(state, T);
     drawPuddles(state, T, now);
     drawMines(state, T, now);

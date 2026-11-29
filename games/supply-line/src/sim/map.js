@@ -91,6 +91,7 @@ function buildMap(def) {
     terrain,
     hq: def.hq,
     camera: def.camera,
+    piers: def.piers ?? null, // names per route (maps with several routes), see CONFIG.maps
     routes,
     lines: lines.map((l) => l.map(([c, r]) => [c + 0.5, r + 0.5])),
     // Route 0 under the old names (single-path code and tests).

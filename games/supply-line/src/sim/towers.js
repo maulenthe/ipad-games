@@ -32,7 +32,8 @@ export function towerStats(b) {
   return s;
 }
 
-function statsFor(type, p0, p1) {
+/** Stats of a tower type at the given path tiers (cached, frozen). */
+export function statsFor(type, p0, p1) {
   const d = def(type);
   const key = `${type}:${p0}:${p1}`;
   let s = cache.get(key);

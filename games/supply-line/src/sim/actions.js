@@ -84,6 +84,13 @@ export function applyAction(state, action) {
       state.hold = !!action.on;
       return { ok: true };
     }
+    case 'pauseLab': {
+      // SL-018: a paused lab takes no goods and makes no research points; its stock stays.
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (!b || !def(b.type).lab) return { ok: false, reason: 'Nur für Labore' };
+      b.paused = !!action.on;
+      return { ok: true };
+    }
     case 'setPriority': {
       const b = state.buildings.find((x) => x.id === action.id);
       if (!b || !def(b.type).tower) return { ok: false, reason: 'Nur für Türme' };

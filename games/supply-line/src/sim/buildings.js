@@ -35,6 +35,7 @@ export function makeBuilding(state, type, col, row) {
     b.working = false;
     b.progress = 0;
   }
+  if (d.lab) b.paused = false; // SL-018: a paused lab takes no goods and does not research
   if (d.depot) { b.level = 1; b.tokens = d.depot.throughput; b.sent = 0; b.load = 0; b.blocked = 0; }
   b.invested = d.cost; // gold spent incl. upgrades (for the refund)
   if (d.tower) { b.cooldown = 0; b.aim = -Math.PI / 2; b.shots = 0; b.target = CONFIG.targetModes[0]; b.prio = false; b.ammoDebt = 0; b.ups = [0, 0]; b.dealt = 0; }

@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.12.0 – 2026-11-29 · Spielgefühl: Bauvorschau, Labor-Pause, klarere Tipps
+- **Bauvorschau am Finger:** Wähle ein Gebäude und ziehe den Finger über die Karte. Du siehst den Umriss, die Reichweite (beim Mörser auch den Mindestabstand) und beim Depot den neuen Netzradius. Lass los, um zu bauen.
+  - Rot mit Kreuz: Hier kannst du nicht bauen. Beim Loslassen nennt das Spiel den Grund.
+  - Ziehe den Finger auf die Bauleiste oder ein Fenster, dann bricht das Bauen ab.
+  - Tippen baut weiter sofort. Im Baumodus verschiebst du die Karte mit 2 Fingern.
+- **Labor pausieren:** Im Infopanel des Labors pausierst du die Forschung. Ein pausiertes Labor nimmt keine Güter. So bleiben die Bolzen bei deinen Türmen. Ein kleines Pause-Zeichen am Labor zeigt den Zustand.
+- **Genauerer Tipp nach einer Niederlage:** Die Statistik nennt die Gegnerart, die dich die meisten Leben gekostet hat, und was dagegen hilft (z. B. „Flieger: 14 von 20 Leben. Baue Armbrüste oder Tesla-Spulen …“). Hatten deine Türme oft keine Munition, steht dieser Tipp zuerst.
+- **Wellenvorschau je Steg (Messingküste):** Die Vorschau zeigt für jede Gegnerart, wie viele über den Nordsteg und wie viele über den Südsteg kommen. Die Namen der Stege stehen jetzt auf der Karte.
+- **Tutorial:** Der Knopf „Welle 1 rufen“ ist gedämpft, bis das Tutorial dich auffordert, die Welle zu rufen. Er lockt nicht mehr, bevor deine Armbrust Bolzen hat.
+- Spielstände aus v0.11 laufen weiter. Die neue Zählung der Leben je Gegnerart beginnt mit dem Update.
+
 ## v0.11.0 – 2026-11-29 · Schwierigkeit und Endlos-Modus
 - **3 Schwierigkeiten:** Bei „Neue Partie“ wählst du unter den Karten Leicht, Normal oder Eisern. Der Text darunter nennt die genauen Werte.
   - *Leicht:* Gegner haben 25 % weniger Lebenspunkte. Du startest mit 30 Leben und 320 Gold.

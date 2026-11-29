@@ -39,12 +39,25 @@ export function waveGroups(num) {
   return spec.groups.map(([type, count, interval, delay]) => ({ type, count, interval, delay }));
 }
 
-/** Enemy types and counts of a wave in order of first appearance: [{ type, count }]. */
-export function wavePreview(num) {
+/** Route of enemy i of group gi (several routes: the enemies take turns, each group starts on another route). */
+export function routeOf(gi, i, routes) {
+  return routes > 1 ? (gi + i) % routes : 0;
+}
+
+/**
+ * Enemy types and counts of a wave in order of first appearance: [{ type, count, byRoute }].
+ * byRoute[r] = enemies of that type on route r (same split as startWave).
+ */
+export function wavePreview(num, routes = 1) {
   const out = [];
-  for (const g of waveGroups(num).sort((a, b) => a.delay - b.delay)) {
-    const e = out.find((x) => x.type === g.type);
-    if (e) e.count += g.count; else out.push({ type: g.type, count: g.count });
+  const groups = waveGroups(num);
+  const order = groups.map((g, gi) => gi).sort((a, b) => groups[a].delay - groups[b].delay || a - b);
+  for (const gi of order) {
+    const g = groups[gi];
+    let e = out.find((x) => x.type === g.type);
+    if (!e) { e = { type: g.type, count: 0, byRoute: new Array(routes).fill(0) }; out.push(e); }
+    e.count += g.count;
+    for (let i = 0; i < g.count; i++) e.byRoute[routeOf(gi, i, routes)] += 1;
   }
   return out;
 }
@@ -87,8 +100,7 @@ export function startWave(state, early = false) {
   const queue = [];
   const routes = getMap(state.mapId).routes.length;
   waveGroups(num).forEach((g, gi) => {
-    // Several routes: the enemies of a group take turns, each group starts on another route.
-    for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: (gi + i) % routes });
+    for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: routeOf(gi, i, routes) });
   });
   queue.sort((a, b) => a.t - b.t);
   state.gold += bonus;

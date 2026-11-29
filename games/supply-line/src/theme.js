@@ -41,6 +41,9 @@ export const THEME = {
   validEdge: 'rgba(127,191,154,0.8)',
   range: 'rgba(241,237,228,0.10)',
   rangeEdge: 'rgba(241,237,228,0.6)',
+  // Placement preview at the finger (SL-018): invalid tile = signal red, valid = the range colours.
+  ghostBad: 'rgba(229,96,79,0.16)',
+  ghostBadEdge: 'rgba(229,96,79,0.85)',
   load: { ok: '#7fbf9a', busy: '#f2b84b', full: '#e5604f' },
 
   // --- Content colours --------------------------------------------------------

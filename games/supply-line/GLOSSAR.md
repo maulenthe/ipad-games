@@ -12,6 +12,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Rohstofffeld** | Feld mit Rohstoff: Wald, Erzader, Kohleflöz, Ölquelle, Kupferader. | Ressourcenfeld |
 | **Karte** | Spielfeld einer Partie: Kohlental oder Messingküste. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
 | **Steg** | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. | Brücke, Pier |
+| **Nordsteg / Südsteg** | Die 2 Stege der Messingküste. Die Wellenvorschau zählt die Gegner je Steg (kurz: Nord, Süd). | Nordpier, oberer Steg |
 | **Wasser** | Felder am Kartenrand der Messingküste. Im Wasser kann man nicht bauen. | Meer, See (im Spieltext) |
 | **Kreuzung** | Stelle, an der sich 2 Pfade vereinen. Türme an der Kreuzung treffen Gegner von beiden Pfaden. | Knotenpunkt, Abzweig |
 | **Rekord** | Bestes Ergebnis auf einer Karte und Schwierigkeit: die höchste Welle, bei gleicher Welle ein Sieg mit den meisten Leben. | Highscore, Bestwert |
@@ -50,7 +51,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Wickelei** | Fabrik. Macht aus 1 Kupfer + 1 Kohle 1 Spule. | Spulenfabrik |
 | **Sägewerk** | Fabrik auf Wald. Macht Holz. | |
 | **Bolzenwerkstatt** | Fabrik. Macht aus 1 Holz 3 Bolzen. Kurzname in der Bauleiste: **Werkstatt**. | Bolzenfabrik |
-| **Labor** | Macht aus Bolzen Forschungspunkte. Bekommt Nachschub nach Türmen und Fabriken. | Forschungszentrum |
+| **Labor** | Macht aus Bolzen Forschungspunkte. Bekommt Nachschub nach Türmen und Fabriken. Ein **pausiertes** Labor nimmt keine Güter und forscht nicht. | Forschungszentrum |
 | **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**), Tesla-Spule (kurz **Tesla**). | Geschütz |
 | **Signalturm** | Gebäude ohne Munition. Türme im Umkreis von 3 Feldern bekommen +15 % Reichweite. Mehrere Signaltürme addieren sich nicht. | Radar, Funkturm |
 | **Blitz** | Eine Entladung der Tesla-Spule. Springt vom Ziel zu weiteren Gegnern (**Sprünge**). | Strahl, Schuss (bei Tesla) |
@@ -62,6 +63,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Trefferfläche** | Radius in Feldern, in dem eine Granate alle Gegner trifft. | Splash, Explosionsradius |
 | **Mindestabstand** | Ein Mörser trifft keine Gegner, die näher als 1,6 Felder sind. | Totzone |
 | **Bauleiste** | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
+| **Bauvorschau** | Umriss eines Gebäudes am Finger, bevor du baust. Zeigt Reichweite, Mindestabstand und Netzradius. Rot mit Kreuz: Hier kannst du nicht bauen. | Geist, Ghost |
 | **Stufe** | Ausbaustand eines Depots oder des HQ: I, II, III. | Level |
 | **ausbauen / Ausbau** | Ein Depot, das HQ oder einen Turm auf die nächste Stufe bringen. Kostet Gold. | upgraden, verbessern |
 | **Ausbaulinie** | Einer von zwei Wegen, einen Turm auszubauen (z. B. Präzision, Kadenz). Je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3. | Pfad, Upgrade-Pfad, Zweig |

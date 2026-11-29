@@ -94,6 +94,13 @@ const STEPS = {
     s.endless ??= false;
     return s;
   },
+  // v12 (v0.11) -> v13: lab pause switch, lives lost per enemy type (SL-018).
+  // Old matches start the new counter at 0; labs keep running.
+  12: (s) => {
+    for (const b of s.buildings) if (CONFIG.buildings[b.type]?.lab) b.paused ??= false;
+    ensureStats(s);
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

@@ -63,7 +63,7 @@ test('wave preview lists enemy types with counts in order of appearance', () => 
   assert.deepEqual(p4.map((x) => x.type), ['runner', 'swarm']);
   const total = waveGroups(4).reduce((n, g) => n + g.count, 0);
   assert.equal(p4.reduce((n, x) => n + x.count, 0), total);
-  assert.deepEqual(wavePreview(1), [{ type: 'runner', count: waveGroups(1)[0].count }]);
+  assert.deepEqual(wavePreview(1), [{ type: 'runner', count: waveGroups(1)[0].count, byRoute: [waveGroups(1)[0].count] }]);
   assert.deepEqual(wavePreview(0), []);
   assert.ok(wavePreview(99).length > 0, 'endless waves (SL-013) exist after the list');
 });

@@ -45,6 +45,7 @@ function outTotal(b) {
 
 /** Lab cycle: uses one unit of the best good in stock and yields its research points. */
 function stepLab(state, b, lab, dt) {
+  if (b.paused) { b.status = 'paused'; return; } // keeps its stock and the running cycle
   if (!b.working) {
     let pick = null;
     for (const g in lab.fp) if ((b.input[g] ?? 0) >= 1) { pick = g; break; }
@@ -218,7 +219,7 @@ export function dispatch(state) {
   const net = getNetwork(state);
   const sources = sourcesByGood(state, net);
   for (const c of consumerOrder(state)) {
-    if (!net.online(c)) continue;
+    if (c.paused || !net.online(c)) continue; // a paused lab takes no goods (SL-018)
     const caps = def(c.type).inCap;
     for (const g in caps) {
       const cap = capOf(state, c, g);

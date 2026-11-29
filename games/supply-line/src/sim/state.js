@@ -9,7 +9,7 @@ import { stepWaves, checkWaveEnd } from './waves.js';
 import { newStats } from './stats.js';
 import { level } from './difficulty.js';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default) {
   const map = getMap(mapId);

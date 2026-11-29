@@ -10,6 +10,7 @@ export function newStats() {
   return {
     kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0, earlyGold: 0,
     killsBy: {}, // tower type -> kills
+    livesBy: {}, // enemy type -> lives it cost (SL-018: tip after a defeat)
     best: null, // { id, type, kills, ups } – the tower with the most kills
     earned: 0, // gold from kills, wave bonus and early calls
     spent: { industry: 0, towers: 0, network: 0 },
@@ -58,6 +59,23 @@ export function recordKill(state, src) {
   }
 }
 
+/** An enemy of this type reached the end of the path and cost `lives` lives. */
+export function recordLeak(state, type, lives) {
+  if (lives <= 0) return;
+  const by = (state.stats.livesBy ??= {});
+  by[type] = (by[type] ?? 0) + lives;
+}
+
+/** The enemy type that cost the most lives: { type, name, lives } or null. Ties: config order. */
+export function topLeak(stats) {
+  let best = null;
+  for (const type of Object.keys(CONFIG.enemies)) {
+    const n = stats.livesBy?.[type] ?? 0;
+    if (n > 0 && (!best || n > best.lives)) best = { type, name: CONFIG.enemies[type].name, lives: n };
+  }
+  return best;
+}
+
 export function recordMade(state, good, n) {
   state.stats.made[good] = (state.stats.made[good] ?? 0) + n;
 }
@@ -93,11 +111,19 @@ export function summarize(state) {
   const best = s.best ? { ...s.best, name: def(s.best.type).name } : null;
 
   // One tip that explains the most likely reason for a defeat (or praises a clean win).
+  // After a defeat a second tip names the enemy type that cost the most lives and its counter (SL-018).
+  // Empty towers are the root cause, so the ammo tip comes first; otherwise the enemy tip leads.
   let tip;
+  let tip2 = null;
+  const leak = topLeak(s);
+  const leakTip = leak ? C.tips.leak.replace('{name}', leak.name).replace('{n}', String(leak.lives))
+    .replace('{of}', String(startLives(state))).replace('{counter}', C.counters[leak.type] ?? C.counters.runner) : null;
+  const fewTowers = spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow;
   if (state.endless) tip = C.tips.endless.replace('{n}', String(Math.max(0, state.wave - 1 - waveCount())));
   else if (won) tip = state.lives >= startLives(state) ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;
-  else if (ready < C.readyWarn * 100) tip = C.tips.ammo.replace('{n}', String(100 - ready));
-  else if (spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow) tip = C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal)));
+  else if (ready < C.readyWarn * 100) { tip = C.tips.ammo.replace('{n}', String(100 - ready)); tip2 = leakTip; }
+  else if (leakTip) { tip = leakTip; tip2 = fewTowers ? C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal))) : null; }
+  else if (fewTowers) tip = C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal)));
   else if (Object.keys(state.tech ?? {}).length < C.fewResearch) tip = C.tips.research;
   else tip = C.tips.upgrade;
 
@@ -124,6 +150,8 @@ export function summarize(state) {
     spentTotal,
     goods,
     history: s.history.map((h) => ({ wave: h.wave, lives: h.lives })),
+    leak,
     tip,
+    tip2,
   };
 }
