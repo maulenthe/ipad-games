@@ -83,3 +83,17 @@ test('normal speed advances exactly one day in two and a half seconds', () => {
   assert.equal(s.lastDay,1);
   assert.ok(Math.abs(s.day-1)<1e-8);
 });
+
+test('an airline can fund a five-year network while investing its earned points', async () => {
+  const { playBot } = await import('./helpers.js');
+  const days = 5 * CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
+  for (const seed of [1, 7, 42]) {
+    const s = playBot({ seed, days, routes: [['LON','PAR'], ['LON','MAD'], ['PAR','ROM']],
+      grow: true, hubs: true, premium: true, reserve: 700000,
+      development: ['fuel', 'maintenance', 'handling', 'publicity', 'premium'] });
+    assert.equal(s.over, null);
+    assert.equal(s.lastDay, days);
+    assert.ok(s.development.owned.includes('premium'));
+    assert.ok(pointsLeft(s) >= 0);
+  }
+});

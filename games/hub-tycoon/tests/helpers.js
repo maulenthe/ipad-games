@@ -1,3 +1,4 @@
+import { canDevelop } from '../src/sim/development.js';
 import { upgradePrice } from '../src/sim/airport.js';
 // Shared helpers for simulation tests (not a test file itself).
 import { CONFIG } from '../src/config.js';
@@ -25,7 +26,7 @@ export function act(state, action) {
  * Scripted bot: opens the given routes with one plane each, then once per day adds a plane
  * to the most crowded route (if `expand`) while keeping a cash reserve.
  */
-export function playBot({ routes, days, seed = 1, expand = true, grow = false, premium = false, hubs = false, reserve = 300_000 }) {
+export function playBot({ routes, days, seed = 1, expand = true, grow = false, premium = false, hubs = false, development = [], reserve = 300_000 }) {
   const s = createState(seed);
   for (const [a, b] of routes) {
     const r = act(s, { type: 'openRoute', a, b });
@@ -33,6 +34,9 @@ export function playBot({ routes, days, seed = 1, expand = true, grow = false, p
   }
   for (let d = 0; d < days && !isOver(s); d++) {
     runDays(s, 1);
+    if (s.over) break;
+    const next = development.find(id => !s.development.owned.includes(id));
+    if (next && !canDevelop(s, next)) act(s, { type: 'develop', id: next });
     if (!expand) continue;
     if (grow && relieveAirport(s, reserve)) continue;
     if (grow && s.cash > 1_000_000 && connectNewCity(s)) continue;

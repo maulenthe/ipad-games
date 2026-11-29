@@ -51,3 +51,5 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - HT-010 Stil- und Stabilitäts-Pass: Kartenpapier-Look nach ART.md (`theme.js`), Städte-Symbole, Überlastungs-Ring, globale Fehlerbehandlung, Backup-Speicherstand, Fuzz-, Determinismus- und Langlauf-Test, Entwickler-Anzeige, Glossar – v0.2.0
 - HT-001 Spielbarer Kern-Loop: Europakarte, Routen per Drag, Narrowbody, Passagiere mit Zielsymbolen, Terminal-Kapazität, Wirtschaft, Reputation, Game Over – v0.1.0
 - HT-000 Fundament: Engine (Loop, Touch, Kamera, Speichern/Export), HUD, Tests, Smoke-Test – v0.0.1
+
+**Balancing v0.7.0 für HT-007:** Ohne Routen fällt die Reputation im Botlauf nach 84 Tagen auf null. Eine expandierende Airline mit 700.000 € Reserve, Premium und fünf Entwicklungen hält über drei Seeds fünf Jahre durch. Ihr Endvermögen streut. Das Wertungsziel und die knappe Gewinnschwelle sind Teil von HT-007.
