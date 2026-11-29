@@ -658,3 +658,10 @@ textarea {
 .card-chal { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
 .card-chal .on { color: var(--gold); }
 .map-card.locked .card-chal { visibility: hidden; }
+
+/* SL-024 part 2: reason of the defeat with a button to the spot on the map. */
+.end-breach { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin: 8px 0 4px; border: 1.5px solid var(--danger); border-radius: 12px; }
+.end-breach > div { flex: 1; }
+.end-breach b { color: var(--danger); font-size: 16px; }
+.end-breach p { margin: 2px 0 0; font-size: 14px; color: var(--text); }
+.end-breach .btn { min-height: 44px; flex-shrink: 0; }

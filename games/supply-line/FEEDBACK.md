@@ -19,11 +19,11 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   → Schritt 1 (SL-023) erledigt in v0.22.0. Neue Reihenfolge laut Richtungsentscheidung: SL-030, SL-026, SL-024/025.
   → SL-030 erledigt in v0.23.0. SL-026 Teil 1 (Turmstufen sichtbar, Ausbau-Effekt, „Je Gold“) erledigt in v0.25.0. Teil 2 (Ausbau stärker + Bot-Umbau) folgt, Befund im Backlog. SL-025 Boss-Auftritt erledigt in v0.26.0.
 
-- [ ] [NORMAL] (CEO, 2026-11-29 23:55, aus Codex-Review) Niederlagen-Pass (SL-024 Teil 2): Markiere die Durchbruchstelle auf der Karte mit dem vorhandenen Tor-Symbol. Nenne dort den Grund: leere Armbrüste (Nachschub) oder fehlende Reichweite.
 - [ ] [NORMAL] (CEO, 2026-11-29 23:55, aus Codex-Vorschlag) Test: Eine Welle bei 2× und 3× ergibt dasselbe Endergebnis wie bei 1× (gleicher Seed). So bleibt die Simulation bei Beschleunigung deterministisch.
 
 ## Übernommen
 
+- [x] [NORMAL] (CEO, 2026-11-29 23:55, aus Codex-Review) Niederlagen-Pass (SL-024 Teil 2): Markiere die Durchbruchstelle auf der Karte mit dem vorhandenen Tor-Symbol. Nenne dort den Grund: leere Armbrüste (Nachschub) oder fehlende Reichweite. → erledigt in v0.28.0: Ring und Schild am Tor, Lücke vor dem Tor rot gestrichelt, leere Türme mit rotem Ring, dritter Grund „zu wenig Feuerkraft“, Knopf „Auf der Karte zeigen“.
 - [x] [NORMAL] (QA, 2026-11-29) Welle 2 kostet mich 8 von 20 Leben. Danach meldet der Toast „Welle 2 geschafft · +25 Gold“. Das Tutorial hat mich nur zu einer Armbrust geführt, und Welle 1 hat sie allein gehalten. Ich sehe nicht, warum Welle 2 durchbricht. Erwartung: Verluste klingen nicht wie ein Erfolg, und ich erfahre den Grund. Vorschlag: Bei Verlust Toast „Welle 2 überstanden · −8 ♥“ in Rot. Die Wellenvorschau zeigt vor dem Ruf, ob meine Türme reichen (z. B. „Gegner-LP 2× Welle 1“). Das Tutorial rät vor Welle 2 zu einem zweiten Turm. → erledigt in v0.24.0: Bilanz und Toast rot „Welle 2 überstanden · −8 ♥“ mit Grund (Engpass oder zu wenig Feuerkraft), Wellenvorschau zeigt „Stärke ×1,4 zur letzten Welle“, Tutorial rät vor Welle 2 zu einer zweiten Armbrust.
 - [x] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Richtungsentscheidungen für Supply Line** (Interview mit dem CEO). Passe VISION.md §0 und BACKLOG.md an.
   - **Kern:** Das Nachschub-Puzzle. Alles dient dem Netz aus Fabriken, Depots und Lieferwegen. Das größte Problem beim Spielen: Netz und Lieferwege sind unklar.

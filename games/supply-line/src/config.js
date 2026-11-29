@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.27.0',
+  version: '0.28.0',
 };
 
 export const CONFIG = {
@@ -49,6 +49,11 @@ export const CONFIG = {
     inset: { top: 84, bottom: 176, side: 62 }, // px: the arrow stays inside the HUD and the build bar
     gateView: 0.3, // tap on the arrow: the gate sits this share of the screen away from the centre
   },
+  // Defeat on the map (SL-024 part 2, src/sim/breach.js): where the front broke and why.
+  // step: path sample distance (tiles). gapMin: shortest uncovered stretch that counts as a gap (tiles).
+  // emptyShare: this share of towers without ammo (or a supply rate in the last wave below supplyLow) blames the supply.
+  // coverLow: below this share of the path in reach of a tower the defeat blames the reach.
+  breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLow: 0.25 },
   save: {
     autosaveSeconds: 15,
   },

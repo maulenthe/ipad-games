@@ -25,6 +25,7 @@ import { getMap, gateSpot, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
+import { breachReport } from './sim/breach.js';
 import { challengeOf, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute } from './netplan.js';
@@ -950,6 +951,23 @@ function updateUI() {
   }
 }
 
+// SL-024 part 2: after a defeat the map shows where the front broke and why (src/sim/breach.js).
+let breach = null; // { of: state, ...breachReport }
+function breachView() {
+  if (state.phase !== 'lost') return null;
+  if (breach?.of !== state) breach = { of: state, ...breachReport(state) };
+  return breach;
+}
+
+/** Camera to the gate where the front broke (end screen "Karte ansehen" after a defeat). */
+function lookAtBreach() {
+  const b = breachView();
+  if (!b) return;
+  const g = gateSpot(getMap(state.mapId));
+  const k = CONFIG.alarm.gateView;
+  glideTo({ x: b.gate.x * T - g.dx * k * cam.viewW / cam.zoom, y: b.gate.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
+}
+
 /** Best result on this map so far (src/records.js). Returns the badge for the end screen. */
 function updateRecord() {
   const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
@@ -979,7 +997,12 @@ function openEndScreen() {
     record: endRecord,
     stars: endStars,
     unlocked: endStars?.unlocked ?? [],
-    onLook: () => ui.showToast('Rechts unten öffnest du die Statistik wieder.', 3000),
+    breach: breachView(),
+    onLook: () => {
+      closeTitle(); // a lost save opens with the main menu behind the end screen
+      if (state.phase === 'lost') lookAtBreach();
+      ui.showToast(state.phase === 'lost' ? 'Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.' : 'Rechts unten öffnest du die Statistik wieder.', 3600);
+    },
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
   });
 }
@@ -1013,7 +1036,7 @@ const loop = createLoop({
     updateUI();
     refreshGhost();
     ui.setConfirm(confirmSpot());
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, time: state.time, now: performance.now() / 1000 });
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

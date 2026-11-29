@@ -934,9 +934,14 @@ export function createUI(root, handlers) {
         S.challenge ? starRow(S.marks.challenge, S.before.challenge, S.marks.challenge ? `Herausforderung: ${S.challenge}` : `Herausforderung verfehlt: ${S.challenge}`) : ''),
       el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`),
       ...(opts.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`))) : '';
+    // SL-024 part 2: why the front broke, with a button to the spot on the map.
+    const br = opts.breach && !m.won ? el('div', { class: 'end-breach' },
+      el('div', {}, el('b', {}, opts.breach.title), el('p', {}, opts.breach.text)),
+      el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Auf der Karte zeigen')) : '';
     openModal(
       head,
       camp,
+      br,
       el('p', { class: 'end-tip' }, m.tip),
       m.tip2 ? el('p', { class: 'end-tip second' }, m.tip2) : '',
       el('div', { class: 'end-tiles' },
