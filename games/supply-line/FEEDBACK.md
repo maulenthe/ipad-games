@@ -7,7 +7,17 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (Gesellschafter, 2026-11-29) **Fokus-Wechsel auf v1.0.** Baue keine neuen Systeme mehr. Ziel ist eine erste v1.0, die sich wie ein fertiges Spiel anfühlt, nicht wie eine Simulation. Prioritäten: (1) **Hauptmenü** (Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen). (2) **Klare Spielstruktur:** sichtbares Ziel, Fortschritt, Sieg und Niederlage mit Endscreen. (3) **Balance** per Bot-Simulation. (4) **Grafik deutlich besser und liebevoller** nach ART.md. Jede Version muss für den Spieler spürbar besser sein. Das detaillierte Feedback je Spiel folgt in Kürze als eigener Auftrag. Bis dahin: Hauptmenü bauen.
+- [ ] [SOFORT] (Gesellschafter, 2026-11-29) **Fokus-Wechsel auf v1.0** (Probespiel + geführtes Feedback). Baue keine neuen Systeme außerhalb dieser Liste. Passe VISION.md und BACKLOG.md an diese Vorgaben an (sie schlagen die alte Spezifikation). Lege die Liste unten als v1.0-Checkliste in VISION.md an. Jede Version muss für den Spieler spürbar besser sein: Bringe in jeder Version etwas für das Spielgefühl **und** etwas für die Grafik. Ist die Priorität unklar: Frage im Bericht, statt zu raten.
+  - **Befund:** Verstanden, aber zäh. Der Nachschub ist der Reiz. Unklar, was passiert. Grafik wirkt leer wie ein Prototyp. Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme wirken lieblos.
+  1. **Hauptmenü:** Neues Spiel, Weiterspielen, Kampagne, Schwierigkeit, Anleitung, Einstellungen.
+  2. **Kampagne mit Karten:** Karten nacheinander freischalten, 1–3 Sterne je Karte. **Kartenlänge 20–30 Minuten** (weniger Wellen je Karte, statt 40). Endlos bleibt optional.
+  3. **Gestaffeltes Lernen in der ersten Karte:** Systeme nacheinander freischalten (Kette → Netz/Depot → Forschung → Turm-Upgrades). Jede Freischaltung erklärt kurz, wozu sie dient und wann sie sich lohnt (z. B. „Forsche jetzt, weil …“).
+  4. **Bau-Vorschläge für das Netz:** Beim Bauen zeigt das Spiel, wo ein Depot das Netz erweitert und welche Türme dann versorgt sind. Das HQ muss als Zentrum erkennbar sein.
+  5. **Erfolg spürbar machen:** Gutes Wirtschaften und kluge Entscheidungen müssen sichtbar einen Unterschied machen (Bilanz nach der Welle, klare Ursache bei Niederlage).
+  6. **Mehr Druck und Drama:** Bosse, Alarm, sichtbare Gefahr, wenn die Front bricht.
+  7. **Upgrades liebevoll:** Jede Turmstufe sieht sichtbar anders aus. Upgrades sind Wow-Momente mit Effekt und deutlich mehr Wirkung. Forschung als illustrierter Baum mit Icons statt Textliste.
+  8. **Grafik:** Flach bleibt, aber mit deutlich mehr Details: Rauch, Zahnräder, Schatten, Gelände, Animationen.
+  9. **Balance** per Bot-Simulation für die neuen, kürzeren Karten.
 
 
 

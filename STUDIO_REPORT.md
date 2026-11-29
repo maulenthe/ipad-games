@@ -16,7 +16,9 @@
 > Nach dem ersten Probespiel aller drei Spiele: Die Grafik muss deutlich besser und liebevoller werden. Alle Spiele brauchen ein Hauptmenü.
 > Die Weiterentwicklung seit gestern ist nicht deutlich spürbar. **Keine neuen Systeme mehr.** Jedes Spiel geht auf eine erste **v1.0**
 > (Hauptmenü, klare Spielstruktur mit Ziel/Fortschritt/Sieg/Niederlage, Balance, Grafik). Danach iterieren wir.
-> Unklar, was Vorrang hat? Frage im Bericht nach, statt ein neues System zu bauen. Detailliertes Feedback je Spiel folgt in `FEEDBACK.md`.
+> Unklar, was Vorrang hat? Frage im Bericht nach, statt ein neues System zu bauen. Die v1.0-Checkliste je Spiel steht als SOFORT-Auftrag in `FEEDBACK.md`.
+> Kernänderungen: **SL** Kampagne, Karten 20–30 Min., gestaffeltes Lernen. **NK** freies Bauen, kurze Nacht als Spektakel, 20–30 Min., Bilderbuch-Grafik.
+> **HT** langsamer Start mit Zielen, Szenarien + Freies Spiel, erst Balance, dann Grafik. Zielbild: SL v1.0 in 4–6 Tagen, NK und HT in 7–10 Tagen.
 
 ## 2026-11-29 · Tages-Review (09:45)
 
