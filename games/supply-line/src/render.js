@@ -178,6 +178,103 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.fill();
       break;
     }
+    case 'mine': {
+      // head frame with a turning winding wheel over the shaft
+      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, THEME.buildings.mine, THEME.outline);
+      ctx.strokeStyle = THEME.steelLight;
+      ctx.lineWidth = s * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.28, y + s * 0.62); ctx.lineTo(cx, y + s * 0.2); ctx.lineTo(x + s * 0.72, y + s * 0.62);
+      ctx.stroke();
+      ctx.fillStyle = THEME.ink;
+      ctx.fillRect(cx - s * 0.1, y + s * 0.6, s * 0.2, s * 0.2);
+      const rot = b && b.working ? time * 2.5 : 0;
+      ctx.strokeStyle = THEME.brass;
+      ctx.lineWidth = s * 0.045;
+      ctx.beginPath(); ctx.arc(cx, y + s * 0.24, s * 0.11, 0, TAU); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(rot) * s * 0.11, y + s * 0.24 + Math.sin(rot) * s * 0.11);
+      ctx.lineTo(cx - Math.cos(rot) * s * 0.11, y + s * 0.24 - Math.sin(rot) * s * 0.11);
+      ctx.stroke();
+      // ore dots on the heap
+      ctx.fillStyle = THEME.goods.ore;
+      for (const [ox, oy] of [[0.22, 0.8], [0.8, 0.78]]) { ctx.beginPath(); ctx.arc(x + s * ox, y + s * oy, s * 0.06, 0, TAU); ctx.fill(); }
+      break;
+    }
+    case 'colliery': {
+      // pit head: dark hall with a tall winding tower and a coal heap
+      roundBox(ctx, x + m, y + m * 4, s - 2 * m, s - 5 * m, R, THEME.buildings.colliery, THEME.outline);
+      ctx.fillStyle = THEME.copperDark;
+      ctx.fillRect(x + s * 0.56, y + s * 0.14, s * 0.2, s * 0.5);
+      const rot = b && b.working ? time * 2.5 : 0;
+      gear(ctx, x + s * 0.66, y + s * 0.18, s * 0.12, 8, THEME.copper, rot);
+      // coal heap: dark mound with a few lumps
+      ctx.fillStyle = THEME.ink;
+      ctx.beginPath(); ctx.ellipse(x + s * 0.33, y + s * 0.8, s * 0.2, s * 0.16, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = THEME.steel;
+      for (const [ox, oy] of [[0.25, 0.74], [0.36, 0.7], [0.42, 0.77]]) { ctx.beginPath(); ctx.arc(x + s * ox, y + s * oy, s * 0.035, 0, TAU); ctx.fill(); }
+      break;
+    }
+    case 'smelter': {
+      // brick furnace with a chimney and a glowing mouth (ART.md: Schornstein mit Glut)
+      roundBox(ctx, x + m, y + m * 2.5, s - 2 * m, s - 3.5 * m, R, THEME.buildings.brick, THEME.outline);
+      ctx.fillStyle = THEME.steelDark;
+      ctx.fillRect(x + s * 0.64, y + m * 0.3, s * 0.16, s * 0.3);
+      const glow = b && b.working ? 0.75 + Math.sin(time * 3) * 0.25 : 0.35;
+      ctx.save();
+      ctx.globalAlpha *= glow;
+      ctx.fillStyle = THEME.buildings.glow;
+      ctx.beginPath(); ctx.arc(cx - s * 0.06, y + s * 0.66, s * 0.17, Math.PI, 0); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = THEME.outline;
+      ctx.lineWidth = s * 0.025;
+      ctx.beginPath(); ctx.moveTo(x + m, y + s * 0.45); ctx.lineTo(x + s - m, y + s * 0.45); ctx.stroke();
+      break;
+    }
+    case 'foundry': {
+      // casting hall with a tilted ladle and a grenade on the floor
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, THEME.buildings.cast, THEME.outline);
+      chimney(ctx, x + s * 0.2, y + m * 0.6, s);
+      const tilt = b && b.working ? 0.25 + Math.sin(time * 1.5) * 0.2 : 0.1;
+      ctx.save();
+      ctx.translate(x + s * 0.4, y + s * 0.42);
+      ctx.rotate(tilt);
+      ctx.fillStyle = THEME.steelLight;
+      ctx.beginPath(); ctx.arc(0, 0, s * 0.13, 0, Math.PI); ctx.fill();
+      ctx.fillStyle = THEME.buildings.glow;
+      ctx.fillRect(-s * 0.11, -s * 0.02, s * 0.22, s * 0.04);
+      ctx.restore();
+      ctx.fillStyle = THEME.goods.grenades;
+      ctx.beginPath(); ctx.arc(x + s * 0.68, y + s * 0.66, s * 0.12, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.steelLight; ctx.lineWidth = s * 0.02; ctx.stroke();
+      ctx.fillStyle = THEME.brass;
+      ctx.fillRect(x + s * 0.64, y + s * 0.5, s * 0.08, s * 0.06);
+      break;
+    }
+    case 'mortar': {
+      // squat round base, short fat barrel pointing to the target, copper bands
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.42, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
+      ctx.fillStyle = THEME.copperDark;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.3, 0, TAU); ctx.fill();
+      const a = aim ?? (b ? b.aim : -Math.PI / 4);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+      ctx.fillStyle = THEME.steelLight;
+      ctx.beginPath(); ctx.roundRect(-s * 0.08, -s * 0.15, s * 0.44, s * 0.3, s * 0.06); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
+      ctx.fillStyle = THEME.copper;
+      ctx.fillRect(s * 0.06, -s * 0.16, s * 0.06, s * 0.32);
+      ctx.fillRect(s * 0.24, -s * 0.16, s * 0.06, s * 0.32);
+      ctx.fillStyle = THEME.ink;
+      ctx.beginPath(); ctx.arc(s * 0.34, 0, s * 0.09, 0, TAU); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.08, 0, TAU); ctx.fill();
+      break;
+    }
     default:
       roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R, THEME.steel);
   }
@@ -196,6 +293,29 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
     ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.8, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.8, y);
     ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (type === 'beetle') {
+    // armoured beetle: wide half dome with plate lines and six short legs (ART.md)
+    const step = Math.sin(phase * 8) * r * 0.12;
+    ctx.strokeStyle = c.core;
+    ctx.lineWidth = Math.max(1.5, r * 0.14);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (const k of [-0.6, 0, 0.6]) {
+      const s2 = k === 0 ? -step : step;
+      ctx.moveTo(x + k * r, y + r * 0.2); ctx.lineTo(x + k * r * 1.3 + s2, y + r * 0.75);
+    }
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+    ctx.fillStyle = c.body;
+    ctx.strokeStyle = THEME.outline;
+    ctx.lineWidth = Math.max(1.5, r * 0.12);
+    ctx.beginPath(); ctx.ellipse(x, y + r * 0.25, r * 1.05, r * 0.95, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = c.plate;
+    ctx.lineWidth = Math.max(1, r * 0.1);
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 0.68); ctx.lineTo(x, y + r * 0.2);
+    ctx.moveTo(x - r * 0.75, y - r * 0.15); ctx.quadraticCurveTo(x, y - r * 0.55, x + r * 0.75, y - r * 0.15);
+    ctx.stroke();
   } else {
     // runner: round automaton with two little legs
     const step = Math.sin(phase * 10) * r * 0.25;
@@ -510,8 +630,8 @@ export function createRenderer(canvas) {
           ctx.fillText('★', x + 9, y + s * 0.3);
         }
         if (b.status === 'offline') badge(x + 8, y + s - 16, THEME.danger, 'x');
-      } else if (d.fp) {
-        const g = Object.keys(d.inCap)[0];
+      } else if (d.lab) {
+        const g = b.input.iron >= 1 ? 'iron' : 'bolts';
         bar(x + 6, y + s - 7, s - 12, 4, b.input[g] / capOf(state, b, g), THEME.goods[g]);
       } else if (d.recipe) {
         let out = 0;
@@ -535,6 +655,13 @@ export function createRenderer(canvas) {
           ctx.strokeStyle = THEME.rangeEdge;
           ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.tower.range * T, 0, TAU); ctx.fill(); ctx.stroke();
+          if (d.tower.minRange) {
+            ctx.fillStyle = THEME.minRange;
+            ctx.strokeStyle = THEME.minRangeEdge;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.tower.minRange * T, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.setLineDash([]);
+          }
         }
         if (d.depot) {
           ctx.strokeStyle = THEME.netRing;
@@ -569,7 +696,7 @@ export function createRenderer(canvas) {
   function drawEnemies(state, T, time) {
     hitIds.clear();
     for (const f of state.fx) {
-      if (f.kind === 'shot' && f.id !== undefined) {
+      if ((f.kind === 'shot' || f.kind === 'hit') && f.id !== undefined) {
         const age = f.max - f.ttl;
         if (age < A.hitFlash) hitIds.set(f.id, 1 - age / A.hitFlash);
       }
@@ -587,11 +714,38 @@ export function createRenderer(canvas) {
     }
   }
 
+  function drawShells(state, T) {
+    for (const k of state.shells) {
+      const p = Math.min(1, k.t / k.dur);
+      const x = (k.x0 + (k.x - k.x0) * p) * T;
+      const ground = (k.y0 + (k.y - k.y0) * p) * T;
+      const lift = Math.sin(p * Math.PI) * A.shellArc * T;
+      // shadow on the ground, shell above it
+      ctx.fillStyle = THEME.shade;
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath(); ctx.ellipse(x, ground, T * 0.1, T * 0.05, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = THEME.shell;
+      ctx.strokeStyle = THEME.steelLight;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, ground - lift, T * 0.11, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+  }
+
   function drawFx(state, T) {
     ctx.lineCap = 'round';
     for (const f of state.fx) {
       const a = Math.max(0, f.ttl / f.max);
-      if (f.kind === 'shot') {
+      if (f.kind === 'blast') {
+        const p = 1 - a;
+        ctx.globalAlpha = a * 0.8;
+        ctx.strokeStyle = THEME.blast;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(f.x * T, f.y * T, f.r * T * (0.4 + 0.6 * easeOut(p)), 0, TAU); ctx.stroke();
+        ctx.globalAlpha = a * 0.25;
+        ctx.fillStyle = THEME.blast;
+        ctx.fill();
+      } else if (f.kind === 'shot') {
         ctx.globalAlpha = a * 0.9;
         ctx.strokeStyle = THEME.goods.bolts;
         ctx.lineWidth = 2.5;
@@ -655,6 +809,7 @@ export function createRenderer(canvas) {
     drawBuildings(state, view, T, time, now, dt);
     drawCarriers(state, T);
     drawEnemies(state, T, time);
+    drawShells(state, T);
     drawFx(state, T);
   }
 

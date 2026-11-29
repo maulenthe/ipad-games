@@ -11,7 +11,7 @@ import { spawnEnemy } from '../src/sim/combat.js';
 import { getMap, TERRAIN } from '../src/sim/map.js';
 import { deserialize } from '../src/sim/save-format.js';
 import { waveGroups } from '../src/sim/waves.js';
-import { run, playBot, PASSIVE, SOLID, DT } from './helpers.js';
+import { run, playBot, PASSIVE, SOLID, SOLID_B, DT } from './helpers.js';
 
 const build = (s, building, col, row) => applyAction(s, { type: 'build', building, col, row });
 
@@ -184,11 +184,11 @@ test('simulation: unsupplied towers lose by wave 3, a supplied defence holds', (
 });
 
 test('simulation: a solid player wins all waves, too little industry does not', () => {
-  const solid = playBot(SOLID);
+  const solid = playBot(SOLID_B);
   assert.equal(solid.phase, 'won');
-  const oneChain = SOLID.filter((o, i) => i < 4 || !['sawmill', 'boltshop'].includes(o[0]));
+  const oneChain = SOLID_B.filter((o, i) => i < 4 || !['sawmill', 'boltshop'].includes(o[0]));
   const weak = playBot(oneChain);
-  assert.equal(weak.phase, 'lost', 'same towers with one supply chain must lose');
+  assert.equal(weak.phase, 'lost', 'same towers with one bolt chain must lose');
 });
 
 test('migration: foundation save (v1) becomes a fresh game', () => {

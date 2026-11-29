@@ -59,11 +59,22 @@ export const THEME = {
     wood: '#6e4a2c', // sawmill body
     lab: '#2c4a52',
     glass: 'rgba(241,237,228,0.85)',
+    mine: '#4b4e55', // ore mine head frame base
+    colliery: '#26272b',
+    brick: '#6e3a28', // smelter
+    glow: '#f08a3c', // smelter / mortar glow
+    cast: '#3e434b', // foundry
   },
   enemies: {
     runner: { body: '#d9604c', core: '#f2a08f' },
     swarm: { body: '#e0a03c', core: '#f6d08a', wing: 'rgba(241,237,228,0.45)' },
+    beetle: { body: '#a8604f', core: '#5f3229', plate: '#d9a08f' },
   },
+  shell: '#2a2d31',
+  blast: 'rgba(240,138,60,0.85)',
+  minRange: 'rgba(229,96,79,0.10)',
+  minRangeEdge: 'rgba(229,96,79,0.55)',
+  locked: 'rgba(0,0,0,0.55)',
   hp: '#7fbf9a',
   flash: '#ffffff',
 

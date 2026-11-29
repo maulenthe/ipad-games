@@ -85,19 +85,48 @@ export function createUI(root, handlers) {
     bannerTimer = setTimeout(() => banner.classList.remove('show'), ms);
   }
 
-  // --- Build bar -----------------------------------------------------------
+  // --- Build bar with tabs (VISION §11) -----------------------------------------
   const buildButtons = new Map();
   const buildBar = el('div', { class: 'build-bar' });
-  for (const type of CONFIG.buildMenu) {
-    const d = CONFIG.buildings[type];
-    const cost = el('span', { class: 'cost' }, String(d.cost));
-    const btn = el('button', { class: 'build-btn', onclick: () => handlers.onTool(type) },
-      iconCanvas(type), el('span', { class: 'name' }, d.short), cost);
-    btn._cost = cost;
-    buildButtons.set(type, btn);
-    buildBar.append(btn);
+  const tabsRow = el('div', { class: 'build-tabs' });
+  const tabButtons = new Map();
+  let activeTab = CONFIG.buildTabs[0].id;
+  const seenUnlocked = new Set(); // buildings the player has seen unlocked (for the "new" dot)
+  let lastUnlocked = new Set();
+  for (const tab of CONFIG.buildTabs) {
+    const dot = el('i', { class: 'dot' });
+    const tb = el('button', { class: 'tab', onclick: () => selectTab(tab.id) }, tab.name, dot);
+    tabButtons.set(tab.id, tb);
+    tabsRow.append(tb);
+    for (const type of tab.items) {
+      const d = CONFIG.buildings[type];
+      const cost = el('span', { class: 'cost' }, String(d.cost));
+      const lock = el('span', { class: 'lock' }, '⚗ Forschung');
+      const btn = el('button', { class: 'build-btn', 'data-tab': tab.id, onclick: () => handlers.onTool(type) },
+        iconCanvas(type), el('span', { class: 'name' }, d.short), cost, lock);
+      btn._cost = cost;
+      buildButtons.set(type, btn);
+      buildBar.append(btn);
+    }
   }
-  root.append(buildBar);
+  function selectTab(id) {
+    activeTab = id;
+    for (const [tid, tb] of tabButtons) tb.classList.toggle('active', tid === id);
+    for (const [type, btn] of buildButtons) {
+      const show = btn.dataset.tab === id;
+      btn.classList.toggle('hidden', !show);
+      if (show && lastUnlocked.has(type)) seenUnlocked.add(type);
+    }
+    updateTabDots();
+  }
+  function updateTabDots() {
+    for (const tab of CONFIG.buildTabs) {
+      const fresh = tab.id !== activeTab && tab.items.some((t) => CONFIG.buildings[t].tech && lastUnlocked.has(t) && !seenUnlocked.has(t));
+      tabButtons.get(tab.id).classList.toggle('fresh', fresh);
+    }
+  }
+  root.append(tabsRow, buildBar);
+  selectTab(activeTab);
   const toolInfo = el('div', { class: 'tool-info hidden' });
   root.append(toolInfo);
 
@@ -322,6 +351,7 @@ export function createUI(root, handlers) {
   let lastWave = '';
   let lastTool = undefined;
   let lastGold = -1;
+  let lastUnlockedKey = '';
 
   return {
     showToast,
@@ -351,13 +381,27 @@ export function createUI(root, handlers) {
       if (techFp.textContent !== t) techFp.textContent = t;
       techBtn.classList.toggle('ready', canResearch);
     },
-    setTool(tool, gold) {
-      if (tool === lastTool && gold === lastGold) return;
+    /** unlocked: Set of building types the player may build. */
+    setTool(tool, gold, unlocked) {
+      const ukey = [...unlocked].join();
+      if (tool === lastTool && gold === lastGold && ukey === lastUnlockedKey) return;
       lastTool = tool;
       lastGold = gold;
+      if (ukey !== lastUnlockedKey) {
+        // First call (new game or loaded save): everything open so far counts as seen.
+        if (!lastUnlockedKey) for (const t of unlocked) seenUnlocked.add(t);
+        lastUnlockedKey = ukey;
+        lastUnlocked = new Set(unlocked);
+        for (const [type, btn] of buildButtons) btn.classList.toggle('locked', !unlocked.has(type));
+        selectTab(activeTab);
+      }
       for (const [type, btn] of buildButtons) {
         btn.classList.toggle('active', type === tool);
         btn.classList.toggle('poor', CONFIG.buildings[type].cost > gold);
+      }
+      if (tool) {
+        const tab = CONFIG.buildTabs.find((t) => t.items.includes(tool));
+        if (tab && tab.id !== activeTab) selectTab(tab.id);
       }
       if (tool) {
         const d = CONFIG.buildings[tool];

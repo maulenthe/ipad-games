@@ -2,11 +2,12 @@
 import { CONFIG } from '../config.js';
 import { getMap, TERRAIN, TERRAIN_NAMES } from './map.js';
 import { getNetwork, def } from './network.js';
+import { hasTech } from './tech.js';
 
 export function kindOf(type) {
   const d = def(type);
   if (type === 'hq') return 'hq';
-  if (d.fp) return 'lab';
+  if (d.lab) return 'lab';
   if (d.tower) return 'tower';
   if (d.depot) return 'depot';
   if (d.recipe && Object.keys(d.recipe.in).length === 0) return 'producer';
@@ -28,8 +29,8 @@ export function makeBuilding(state, type, col, row) {
   for (const g of Object.keys(d.inCap ?? {})) { b.input[g] = 0; b.incoming[g] = 0; b.req[g] = false; }
   b.used = {}; // cumulative consumption per good (for rates in the info panel)
   b.made = {}; // cumulative production per good
-  if (d.recipe) {
-    for (const g of Object.keys(d.recipe.out)) b.output[g] = 0;
+  if (d.recipe || d.lab) {
+    for (const g of Object.keys(d.recipe?.out ?? {})) b.output[g] = 0;
     b.working = false;
     b.progress = 0;
   }
@@ -42,6 +43,12 @@ export function makeBuilding(state, type, col, row) {
   }
   b.status = 'ok';
   return b;
+}
+
+/** Whether a building type is available (some need a research node first). */
+export function isUnlocked(state, type) {
+  const d = def(type);
+  return !d.tech || hasTech(state, d.tech);
 }
 
 export function buildingAt(state, col, row) {
@@ -59,6 +66,7 @@ export function buildingAt(state, col, row) {
 export function checkPlacement(state, type, col, row) {
   const d = def(type);
   if (!d || d.fixed) return { ok: false, reason: 'Unbekanntes Gebäude' };
+  if (!isUnlocked(state, type)) return { ok: false, reason: `Erforsche zuerst „${CONFIG.tech.nodes[d.tech].name}“` };
   const map = getMap(state.mapId);
   const t = map.terrainAt(col, row);
   if (t < 0) return { ok: false, reason: 'Außerhalb der Karte' };

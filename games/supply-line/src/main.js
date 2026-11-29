@@ -2,7 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
-import { checkPlacement, buildingAt, kindOf } from './sim/buildings.js';
+import { checkPlacement, buildingAt, kindOf, isUnlocked } from './sim/buildings.js';
 import { getNetwork, def, depotStats } from './sim/network.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
@@ -83,6 +83,10 @@ const ui = createUI(document.getElementById('ui'), {
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onTool(type) {
+    if (!isUnlocked(state, type)) {
+      ui.showToast(`Erforsche zuerst „${CONFIG.tech.nodes[def(type).tech].name}“ (Knopf Forschung)`, 2600);
+      return;
+    }
     tool = tool === type ? null : type;
     selectedId = null;
   },
@@ -156,13 +160,24 @@ function updateValidGrid() {
 }
 
 const STATUS_TEXT = {
-  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine Bolzen. Prüfe den Nachschub!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
+  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine {ammo}. Prüfe den Nachschub!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
   producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
-  lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Bolzen (Türme haben Vorrang)', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
-  processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf Holz', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+  lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Bolzen oder Eisen (Türme haben Vorrang)', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+  processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf {missing}', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
 };
 
 function goodName(g) { return CONFIG.goods[g].name; }
+
+/** Names of the recipe inputs a processor is short of, e.g. "Erz + Kohle". */
+function missingInputs(b) {
+  const r = def(b.type).recipe;
+  return Object.keys(r.in).filter((g) => (b.input[g] ?? 0) < r.in[g]).map(goodName).join(' + ') || 'Nachschub';
+}
+
+/** Decimal number in German format with up to 2 decimals (3,2). */
+function fmtNum(n) {
+  return (+n.toFixed(2)).toLocaleString('de-DE');
+}
 
 function rate(b, which, g) {
   const r = flow.perMinute(state, b, which, g);
@@ -243,18 +258,25 @@ function infoModel() {
   } else if (kind === 'lab') {
     status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
     for (const g in d.inCap) {
-      lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${capOf(state, b, g)}`]);
+      lines.push([`Eingang ${goodName(g)}`, `${b.input[g] ?? 0} / ${capOf(state, b, g)}`]);
       lines.push([`Verbrauch ${goodName(g)}`, rate(b, 'used', g)]);
     }
     lines.push(['Forschung', rate(b, 'made', 'fp').replace('/ min', 'FP / min')]);
-    lines.push(['Rezept', `1 ${goodName(Object.keys(d.recipe.in)[0])} → ${d.fp} FP / ${+recipeTime(state, b).toFixed(2)} s`]);
+    const recipe = Object.entries(d.lab.fp).map(([g, n]) => `1 ${goodName(g)} → ${n} FP`).join(' · ');
+    lines.push(['Rezept', `${recipe} / ${fmtNum(recipeTime(state, b))} s`]);
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
+    if (kind === 'tower') status = [status[0].replace('{ammo}', goodName(d.tower.ammo)), status[1]];
+    if (b.status === 'noInput' && kind === 'processor') status = [status[0].replace('{missing}', missingInputs(b)), status[1]];
     if (kind === 'tower') {
       const t = d.tower;
+      const one = CONFIG.goods[t.ammo].one;
       lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`]);
       lines.push([`Verbrauch ${goodName(t.ammo)}`, rate(b, 'used', t.ammo)]);
-      lines.push(['Schaden', `${t.damage} pro Bolzen`], ['Reichweite', `${t.range} Felder`]);
+      lines.push(['Schaden', `${t.damage} pro ${one}`]);
+      if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`]);
+      lines.push(['Reichweite', t.minRange ? `${fmtNum(t.minRange)} bis ${fmtNum(t.range)} Felder` : `${fmtNum(t.range)} Felder`]);
+      lines.push(['Schaden gesamt', fmt(Math.round(b.dealt ?? 0))]);
       tower = { target: b.target, prio: b.prio };
     } else {
       const r = d.recipe;
@@ -268,7 +290,7 @@ function infoModel() {
       }
       const ins = Object.entries(r.in).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
       const outs = Object.entries(r.out).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
-      lines.push(['Rezept', `${ins ? `${ins} → ` : ''}${outs} / ${+recipeTime(state, b).toFixed(2)} s`]);
+      lines.push(['Rezept', `${ins ? `${ins} → ` : ''}${outs} / ${fmtNum(recipeTime(state, b))} s`]);
     }
   }
   return {
@@ -280,8 +302,11 @@ function infoModel() {
 function hintText() {
   const has = (type) => state.buildings.some((b) => b.type === type);
   if (state.phase === 'wave') {
-    const dry = state.buildings.filter((b) => b.status === 'noAmmo').length;
-    if (dry) return `⚠ ${dry === 1 ? 'Eine Armbrust hat' : `${dry} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`;
+    const dry = (type) => state.buildings.filter((b) => b.type === type && b.status === 'noAmmo').length;
+    const xb = dry('crossbow');
+    if (xb) return `⚠ ${xb === 1 ? 'Eine Armbrust hat' : `${xb} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`;
+    const mo = dry('mortar');
+    if (mo) return `⚠ ${mo === 1 ? 'Ein Dampfmörser hat' : `${mo} Dampfmörser haben`} keine Granaten. Baue mehr Minen, Zechen, Schmelzen und Gießereien.`;
   }
   if (state.phase === 'build') {
     const next = state.wave + 1;
@@ -293,12 +318,31 @@ function hintText() {
   if (state.phase === 'build' && state.wave >= 3 && state.wave <= 6 && !has('lab') && !tool) {
     return 'Tipp: Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.';
   }
+  if (state.phase === 'build' && !tool) {
+    if (!hasTech(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
+      return 'Tipp: Erforsche „Kette B“. Dann baust du Dampfmörser gegen Panzerkäfer.';
+    }
+    if (hasTech(state, 'chainB') && !has('mortar')) {
+      return 'Tipp: Kette B ist frei. Baue Depots bis zu Erz und Kohle in der Kartenmitte.';
+    }
+  }
   if (state.wave > 2) return null;
   if (!has('sawmill')) return 'Tipp: Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder rechts vom HQ.';
   if (!has('boltshop')) return 'Tipp: Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.';
   if (!has('crossbow')) return 'Tipp: Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.';
   if (state.phase === 'build' && state.wave < 2 && !tool) return 'Tipp: Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.';
   return null;
+}
+
+let unlockedCache = null;
+let unlockedKey = '';
+function unlockedSet() {
+  const key = Object.keys(state.tech).join();
+  if (key !== unlockedKey || !unlockedCache) {
+    unlockedKey = key;
+    unlockedCache = new Set(Object.keys(CONFIG.buildings).filter((t) => !def(t).fixed && isUnlocked(state, t)));
+  }
+  return unlockedCache;
 }
 
 function updateUI() {
@@ -311,7 +355,7 @@ function updateUI() {
     ['wave', 'Welle', `${state.wave}/${waveCount()}`],
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
-  ui.setTool(tool, state.gold);
+  ui.setTool(tool, state.gold, unlockedSet());
   ui.setInfo(infoModel());
   ui.setHint(hintText());
 

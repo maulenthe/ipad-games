@@ -10,10 +10,10 @@ import { DT, run } from './helpers.js';
 
 const W = CONFIG.waves;
 
-test('40-wave skeleton with runner and swarm, victory wave from config', () => {
+test('40-wave skeleton with runner, swarm and beetle, victory wave from config', () => {
   assert.equal(W.list.length, 40);
   const types = new Set(W.list.flatMap((w) => w.groups.map((g) => g[0])));
-  assert.deepEqual([...types].sort(), ['runner', 'swarm']);
+  assert.deepEqual([...types].sort(), ['beetle', 'runner', 'swarm']);
   for (let i = 1; i < W.list.length; i++) assert.ok(W.list[i].hp >= W.list[i - 1].hp, `hp rises at wave ${i + 1}`);
   assert.equal(waveCount(), W.victoryWave);
 });

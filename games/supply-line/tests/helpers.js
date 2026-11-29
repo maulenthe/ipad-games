@@ -19,10 +19,23 @@ export function run(state, seconds) {
 export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds = 3600 } = {}) {
   const s = createState(seed);
   let next = 0;
+  const pending = [];
   const maxTicks = Math.round(maxSeconds / DT);
   for (let i = 0; i < maxTicks && !isOver(s); i++) {
+    while (pending.length && s.fp >= CONFIG.tech.nodes[pending[0]].cost) {
+      const r = applyAction(s, { type: 'research', node: pending.shift() });
+      if (!r.ok) throw new Error(`Bot-Forschung fehlgeschlagen: ${r.reason}`);
+    }
     while (next < orders.length) {
       const [building, col, row] = orders[next];
+      if (building === 'research') {
+        // ['research', node]: researched as soon as the points are there; building goes on meanwhile.
+        pending.push(col);
+        next++;
+        continue;
+      }
+      const need = CONFIG.buildings[building].tech;
+      if (need && !s.tech[need]) break; // wait for the research
       if (s.gold < CONFIG.buildings[building].cost) break;
       const r = applyAction(s, { type: 'build', building, col, row });
       if (!r.ok) throw new Error(`Bot-Bau fehlgeschlagen: ${building} @${col},${row}: ${r.reason}`);
@@ -83,3 +96,43 @@ export const SOLID = [
   ['crossbow', 6, 7],
   ['crossbow', 7, 9],
 ];
+
+// Like SOLID, but with a lab, research "Kette B" and a grenade chain with mortars in the middle
+// of the map (ore and coal between the two path lanes). cut = SOLID orders before the chain.
+export function solidB(cut = 25) {
+  return [
+    ...SOLID.slice(0, 9),
+    ['lab', 6, 10],
+    ['research', 'chainB'],
+    ['research', 'ammoEff'],
+    ['research', 'doubleShift'],
+    ['research', 'reserve'],
+    ...SOLID.slice(9, cut),
+    ['depot', 10, 14],
+    ['depot', 13, 14],
+    ['depot', 15, 13],
+    ['depot', 17, 14],
+    ['depot', 20, 14],
+    ['mine', 18, 15],
+    ['colliery', 22, 15],
+    ['smelter', 21, 16],
+    ['foundry', 20, 17],
+    ['mortar', 17, 17],
+    ['mortar', 13, 17],
+    ['mine', 19, 15],
+    ['colliery', 22, 16],
+    ['smelter', 21, 15],
+    ['foundry', 17, 16],
+    ['mortar', 16, 13],
+    ['mortar', 18, 13],
+    ['mortar', 14, 13],
+    ...SOLID.slice(cut).filter(([t, c, r]) => !(t === 'depot' && [10, 13].includes(c) && r === 14)),
+    ['mortar', 12, 16],
+    ['mortar', 19, 13],
+    ['mortar', 13, 16],
+    ['mortar', 20, 13],
+    ['mortar', 21, 13],
+    ['mortar', 22, 13],
+  ];
+}
+export const SOLID_B = solidB();

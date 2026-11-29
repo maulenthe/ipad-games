@@ -11,7 +11,7 @@ import { createLoop } from '../src/engine/loop.js';
 import { THEME } from '../src/theme.js';
 import { DT } from './helpers.js';
 
-const BUILD_TYPES = [...CONFIG.buildMenu, 'hq', 'unknown'];
+const BUILD_TYPES = [...Object.keys(CONFIG.buildings), 'unknown'];
 const NODES = [...Object.keys(CONFIG.tech.nodes), 'unknown'];
 const MODES = [...CONFIG.targetModes, 'random'];
 

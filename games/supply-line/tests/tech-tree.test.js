@@ -27,7 +27,7 @@ test('lab turns bolts into research points and gets bolts after towers', () => {
   const lab = s.buildings[1];
   run(s, 20);
   // 1 FP per cycle; the first bolts need a moment to arrive.
-  assert.ok(s.fp >= Math.floor(20 / CONFIG.buildings.lab.recipe.time) - 1, `fp ${s.fp}`);
+  assert.ok(s.fp >= Math.floor(20 / CONFIG.buildings.lab.lab.time) - 1, `fp ${s.fp}`);
   assert.equal(lab.made.fp, s.fp);
   // Scarce bolts: a tower built at the same time is served first.
   const t = quiet();
@@ -50,7 +50,7 @@ test('research needs FP and predecessors, "soon" nodes are locked', () => {
   assert.equal(s.fp, 1000 - CONFIG.tech.nodes.depot2.cost);
   assert.match(research(s, 'depot2').reason, /Schon/);
   assert.equal(research(s, 'depot3').ok, true);
-  assert.match(research(s, 'chainB').reason, /v0\.5/);
+  assert.equal(research(s, 'chainB').ok, true);
   assert.equal(research(s, 'nope').ok, false);
 });
 

@@ -31,7 +31,8 @@ export function research(state, id) {
 
 /** Seconds per production cycle, including "Doppelschicht". */
 export function recipeTime(state, b) {
-  const t = def(b.type).recipe.time;
+  const d = def(b.type);
+  const t = (d.recipe ?? d.lab).time;
   return hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t;
 }
 

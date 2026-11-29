@@ -4,10 +4,10 @@ import { seedRng } from '../engine/rng.js';
 import { getMap } from './map.js';
 import { makeBuilding } from './buildings.js';
 import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistics.js';
-import { stepEnemies, stepTowers, stepFx } from './combat.js';
+import { stepEnemies, stepTowers, stepShells, stepFx } from './combat.js';
 import { stepWaves, checkWaveEnd } from './waves.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export function createState(seed = Date.now(), mapId = 'kohlental') {
   const map = getMap(mapId);
@@ -35,6 +35,7 @@ export function createState(seed = Date.now(), mapId = 'kohlental') {
     buildings: [],
     carriers: [],
     enemies: [],
+    shells: [], // mortar shells in flight
     fx: [],
     stats: { kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0, earlyGold: 0 },
   };
@@ -58,6 +59,7 @@ export function step(state, dt) {
   stepWaves(state, dt);
   stepEnemies(state, dt);
   stepTowers(state, dt);
+  stepShells(state, dt);
   checkWaveEnd(state);
   stepFx(state, dt);
 }

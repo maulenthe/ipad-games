@@ -7,14 +7,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### SL-005 Kette B + Dampfmörser + Panzerkäfer → v0.5.0
-- [ ] Mine, Zeche, Schmelze (2 Eingänge!), Gießerei, Dampfmörser mit Flächenschaden, Gegner Panzerkäfer mit Rüstung.
-- Hinweis: Tech-Knoten `chainB` existiert schon (`soon: 'v0.5'` in config entfernen). Die neuen Gebäude erst nach Forschung in der Bauleiste freigeben. Labor-Rezept auf mehrere Güter erweitern (Eisen/Granaten = mehr FP, VISION §8). `victoryWave` danach anheben (Idee im Backlog).
-
-## Als Nächstes (Sprint-Reihenfolge)
-
 ### SL-006 Upgrade-Pfade Armbrust + Mörser → v0.6.0
 - [ ] Je 2 Pfade à 3 Stufen nach VISION §6 inkl. Bloons-Regel, Stufe 3 erfordert Tech-Knoten „Feuerkraft“.
+- [ ] Ausbau im Infopanel des Turms. Stufen sichtbar am Modell (ART.md). Höhere Stufen kosten Gold und erhöhen den Munitionsverbrauch.
+- [ ] Bot `SOLID_B` in `tests/helpers.js` um Turm-Ausbau erweitern. Prüfe danach die Balance bis Welle 20 erneut.
+
+## Als Nächstes (Sprint-Reihenfolge)
 
 ### SL-007 Kette C + Flammenwerfer + Flieger/Schildträger → v0.7.0
 
@@ -23,13 +21,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ### SL-009 Bosse, vollständige 40 Wellen, Signalturm → v0.8.x
 
 ### SL-010 Bot-Balancing → v0.8.x
-- [ ] Skriptbarer Bot-Spieler in `tests/` (passiv / solide), Simulation aller 40 Wellen headless. Balancing-Werte anpassen, bis: passiv verliert vor Welle 12, solide gewinnt Normal knapp.
+- **Hinweis:** Jules (externer Agent) baut `tests/bot/` (Bot-Spieler + Balancing-Bericht) als Pull Request. Baue darauf auf. Schreibe keinen eigenen neuen Bot. Halte `createState`, `step` und `applyAction` stabil. Die Bau-Listen `PASSIVE`, `SOLID`, `SOLID_B` in `tests/helpers.js` bleiben als schnelle Regressionstests.
+- [ ] Simulation aller 40 Wellen headless. Balancing-Werte anpassen, bis: passiv verliert vor Welle 12, solide gewinnt Normal knapp.
 - [ ] **Langlauf-Test** (STANDARDS §2): komplette 40-Wellen-Partie headless, Laufzeit < 10 s, keine Fehler.
 - [ ] **Performance-Budget messen** (STANDARDS §3): Endgame-Szenario, Simulation ≤ 4 ms, Rendering ≤ 8 ms pro Frame; Entitäten-Obergrenzen prüfen; Debug-Overlay (Menü → „Entwickler“: FPS, Frame-Zeit, Entitäten).
-
-### SL-016 Audio-Modul → v0.8.x
-- [ ] `src/audio.js` nach STANDARDS §6 und ART.md: WebAudio-Effekte (Zischen beim Bauen, Klacken der Armbrust, später Mörser/Tesla) + generative Ambient-Musik (tiefe Drones, ferne Maschinen).
-- [ ] Standardmäßig **aus**, Schalter im Menü (Effekte / Musik getrennt) + Lautstärke, im Meta-Speicher. Drosselung bei vielen Treffern, Start erst nach erster Geste.
 
 ### SL-017 Geführtes Tutorial → v0.8.x
 - [ ] Geführte erste Partie laut ART.md (7 Schritte) mit Spotlight, ≤ 2 Sätze pro Schritt, weiter erst nach der verlangten Aktion. Überspringbar, im Menü neu startbar.
@@ -51,10 +46,14 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 - **Platzierungs-Vorschau:** Beim Bauen eines Turms vor dem Antippen Reichweitenkreis zeigen (Ziehen + Loslassen = bauen), damit Fehl-Taps seltener werden.
 - **Lieferroute sichtbar machen:** Beim Antippen eines Turms kurz die Route seiner letzten Lieferung hervorheben.
-- **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 25, Flamme/Tesla → 40).
+- **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
+- **Labor nach der Forschung abschalten:** Schalter „Pause“ im Labor, damit es keine Bolzen frisst, wenn nichts mehr zu erforschen ist (der Bot verliert sonst viele Bolzen an das Labor).
+- **Kette B näher ans HQ:** Kette B braucht 5 Depots bis zu Erz und Kohle (≈ 200 Gold). Prüfen, ob das als Hürde zu hoch ist, sobald der Gesellschafter gespielt hat.
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-005 Kette B: Erzmine, Zeche, Schmelze (2 Eingänge), Gießerei, Dampfmörser (Fläche, Mindestabstand, Flugzeit), Panzerkäfer (Panzerung 4, 2 Leben), Labor mit Eisen (3 FP), Bauleiste mit Reitern, Sieg nach Welle 20. Bot `SOLID_B` gewinnt Welle 20 knapp, reine Armbrust verliert in Welle 15 – v0.5.0
 
 - Schreibregeln (CEO-Auftrag): `GLOSSAR.md`, alle Spieltexte nach STANDARDS §10 gekürzt – v0.4.2
 - Stil- und Stabilitäts-Pass (CEO-Auftrag): `theme.js`, Look nach ART.md, dezente Animationen, Wellenbanner, Fehlerbehandlung, Backup-Spielstand, Auto-Pause, Abriss-Bestätigung, Fuzz- und Determinismus-Test – v0.4.1

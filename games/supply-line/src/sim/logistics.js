@@ -42,10 +42,39 @@ function outTotal(b) {
   return n;
 }
 
+/** Lab cycle: uses one unit of the best good in stock and yields its research points. */
+function stepLab(state, b, lab, dt) {
+  if (!b.working) {
+    let pick = null;
+    for (const g in lab.fp) if ((b.input[g] ?? 0) >= 1) { pick = g; break; }
+    if (!pick) { b.status = 'noInput'; return; }
+    b.input[pick] -= 1;
+    count(b.used, pick, 1);
+    b.fuel = pick;
+    b.working = true;
+    b.progress = 0;
+  }
+  b.status = 'working';
+  b.progress += dt;
+  if (b.progress >= recipeTime(state, b) - 1e-9) {
+    const fp = lab.fp[b.fuel] ?? 0;
+    state.fp += fp;
+    count(b.made, 'fp', fp);
+    b.working = false;
+    b.progress = 0;
+  }
+}
+
 export function stepProduction(state, dt) {
   const net = getNetwork(state);
   for (const b of state.buildings) {
-    const r = def(b.type).recipe;
+    const d = def(b.type);
+    if (d.lab) {
+      if (!net.online(b)) b.status = 'offline';
+      else stepLab(state, b, d.lab, dt);
+      continue;
+    }
+    const r = d.recipe;
     if (!r) continue;
     if (!net.online(b)) { b.status = 'offline'; continue; }
     if (!b.working) {
@@ -67,8 +96,6 @@ export function stepProduction(state, dt) {
       b.progress += dt;
       if (b.progress >= recipeTime(state, b) - 1e-9) {
         for (const g in r.out) { b.output[g] += r.out[g]; count(b.made, g, r.out[g]); }
-        const fp = def(b.type).fp;
-        if (fp) { state.fp += fp; count(b.made, 'fp', fp); }
         b.working = false;
         b.progress = 0;
       }
@@ -163,7 +190,7 @@ export function dispatch(state) {
     const caps = def(c.type).inCap;
     for (const g in caps) {
       const cap = capOf(state, c, g);
-      let have = c.input[g] + c.incoming[g];
+      let have = (c.input[g] ?? 0) + (c.incoming[g] ?? 0);
       if (have < cap * L.requestBelow) c.req[g] = true;
       while (c.req[g] && have < cap) {
         const src = findSource(state, net, c, g);

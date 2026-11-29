@@ -37,6 +37,19 @@ const STEPS = {
     }
     return s;
   },
+  // v4 (v0.4) -> v5: chain B goods in the HQ store, labs take iron, mortar shells.
+  4: (s) => {
+    s.shells ??= [];
+    for (const b of s.buildings) {
+      const d = CONFIG.buildings[b.type];
+      if (b.type === 'hq') {
+        for (const g of Object.keys(CONFIG.goods)) { b.store[g] ??= 0; b.incoming[g] ??= 0; }
+      }
+      for (const g of Object.keys(d?.inCap ?? {})) { b.input[g] ??= 0; b.incoming[g] ??= 0; b.req[g] ??= false; }
+      if (d?.lab && b.working) b.fuel ??= 'bolts';
+    }
+    return s;
+  },
 };
 
 export function migrate(data) {

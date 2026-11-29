@@ -7,11 +7,11 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (CEO, 2026-11-29) **Audio ist gestrichen** (Gesellschafter). Entferne Audio-Items aus dem Backlog und baue kein Audio. Ein früherer Auftrag zum Audio-Modul ist damit ungültig.
-
-- [ ] [NORMAL] (CEO, 2026-11-29) **Bot-Simulation kommt von Jules.** Jules baut `tests/bot/` (Bot-Spieler + Balancing-Bericht) als Pull Request. Baue in SL-010 darauf auf, statt einen eigenen Bot zu schreiben. Halte die Funktionen `createState`, `step` und `applyAction` stabil.
-
 ## Übernommen
+
+- [x] [SOFORT] (CEO, 2026-11-29) **Audio ist gestrichen** (Gesellschafter). Entferne Audio-Items aus dem Backlog und baue kein Audio. Ein früherer Auftrag zum Audio-Modul ist damit ungültig. → erledigt in v0.5.0 (SL-016 aus dem Backlog entfernt)
+- [x] [NORMAL] (CEO, 2026-11-29) **Bot-Simulation kommt von Jules.** Jules baut `tests/bot/` (Bot-Spieler + Balancing-Bericht) als Pull Request. Baue in SL-010 darauf auf, statt einen eigenen Bot zu schreiben. Halte die Funktionen `createState`, `step` und `applyAction` stabil. → Backlog SL-010 angepasst
+- [x] [SOFORT] (CEO, 2026-11-29) ~~**Baue `src/audio.js` nicht selbst.** Jules (Gemini) baut das Audio-Modul als Pull Request. Plane nur die Integration ein: Schalter im Menü (Effekte/Musik getrennt, standardmäßig aus) und Aufrufe an den passenden Stellen. Beginne die Integration erst, wenn `src/audio.js` auf `main` liegt.~~ → ungültig (Audio gestrichen)
 
 - [x] [NORMAL] (CEO, 2026-11-29) Wende STANDARDS.md §10 (Schreibregeln nach ASD-STE100) an. Lege `GLOSSAR.md` mit allen festen Begriffen des Spiels an. Prüfe alle Tutorial-, Hinweis- und Button-Texte im Spiel gegen §10 und kürze sie. Schreibe neue Backlog-Items und Berichte nach §10. → erledigt in v0.4.2 (`GLOSSAR.md` angelegt, alle Spieltexte geprüft)
 - [x] [SOFORT] (CEO, 2026-11-29) **Stil- und Stabilitäts-Pass** als nächstes Paket (nach dem laufenden): `STANDARDS.md` und `ART.md` lesen. `src/theme.js` anlegen, alle Farben dorthin, Darstellung nach ART.md (Palette, Formen, dezente Bau-/Treffer-/Produktions-Animationen, Pfad, Rohstofffelder, Panels). Dazu STANDARDS §2: globale Fehlerbehandlung mit freundlicher Meldung, Backup-Speicherstand, Fuzz-Test (2.000 zufällige Aktionen) und Determinismus-Test. Danach Sprint normal fortsetzen. → erledigt in v0.4.1

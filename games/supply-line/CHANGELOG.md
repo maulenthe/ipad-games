@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.5.0 – 2026-11-29 · Kette B: Eisen, Granaten, Dampfmörser
+- **Neue Forschung „Kette B“ (100 FP):** Danach baust du Erzmine (auf Erzader), Zeche (auf Kohleflöz), Schmelze (1 Erz + 1 Kohle → 1 Eisen) und Gießerei (1 Eisen → 2 Granaten). Erz und Kohle liegen in der Kartenmitte. Baue Depots bis dorthin.
+- **Dampfmörser (90 Gold):** Er wirft Granaten in hohem Bogen und trifft alle Gegner in 1,2 Feldern Umkreis. Er zielt dorthin, wo der Gegner beim Einschlag ist. Gegner näher als 1,6 Felder trifft er nicht (rot gestrichelter Kreis bei Auswahl).
+- **Neuer Gegner „Panzerkäfer“ ab Welle 11:** Seine Panzerung zieht 4 Schaden von jedem Treffer ab. Eine Armbrust macht nur noch 3 statt 7 Schaden. Ein Panzerkäfer am Pfadende kostet 2 Leben.
+- **Labor nimmt jetzt auch Eisen:** 1 Eisen gibt 3 FP, 1 Bolzen gibt 1 FP. Eisen nimmt das Labor zuerst.
+- **Bauleiste mit Reitern:** Rohstoffe, Verarbeitung, Türme, Netz. Gesperrte Gebäude zeigen „Forschung“. Ein Punkt am Reiter zeigt neu freigeschaltete Gebäude.
+- **Längere Partie:** Sieg jetzt nach Welle 20 (ca. 35 Minuten).
+- Infopanel: „Wartet auf Erz + Kohle“ zeigt, was genau fehlt. Türme zeigen ihren Schaden gesamt.
+- Spielstände aus v0.4 laufen weiter.
+
 ## v0.4.2 – 2026-11-29 · Klare Texte
 - Alle Tipps, Meldungen und Knöpfe sind kürzer und klarer. Jeder Begriff hat jetzt genau eine Bedeutung (z. B. „Nachschub“, „Lieferung“, „Engpass“, „Rufbonus“).
 - Die Anleitung im Menü ist jetzt eine nummerierte Liste mit 6 Schritten.

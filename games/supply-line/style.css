@@ -70,7 +70,7 @@ textarea {
 
 /* --- Toast --- */
 .toast {
-  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 226px); transform: translate(-50%, 20px);
+  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 280px); transform: translate(-50%, 20px);
   padding: 12px 18px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line);
   opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
 }
@@ -86,7 +86,7 @@ textarea {
 
 /* --- Hint banner --- */
 .hint {
-  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 160px); transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 214px); transform: translateX(-50%);
   max-width: min(560px, 50vw); padding: 10px 16px; border-radius: 12px;
   background: var(--panel); border: 1px solid var(--brass); color: var(--text);
   font-size: 15px; text-align: center; pointer-events: none;
@@ -111,8 +111,28 @@ textarea {
 .build-btn .cost::before { content: '● '; font-size: 10px; vertical-align: 2px; }
 .build-btn.poor .cost { color: var(--danger); }
 .build-btn.poor .icon { opacity: .5; }
+.build-btn.hidden { display: none; }
+.build-btn .lock { display: none; color: var(--research); font-size: 13px; }
+.build-btn.locked .lock { display: inline; }
+.build-btn.locked .cost { display: none; }
+.build-btn.locked .icon { opacity: .35; }
+.build-btn.locked .name { color: var(--muted); }
+
+/* Tabs sit on top of the build bar like folder tabs. */
+.build-tabs {
+  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 108px); transform: translateX(-50%);
+  display: flex; gap: 6px;
+}
+.build-tabs .tab {
+  position: relative; min-width: 96px; height: 44px; padding: 0 14px; border-radius: 12px 12px 0 0;
+  border: 1px solid var(--line); border-bottom: none; background: var(--panel); color: var(--muted);
+  font: 600 15px var(--font); touch-action: manipulation;
+}
+.build-tabs .tab.active { color: var(--brass); background: var(--panel); box-shadow: inset 0 3px 0 var(--brass); }
+.build-tabs .tab .dot { display: none; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--research); }
+.build-tabs .tab.fresh .dot { display: block; }
 .tool-info {
-  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 116px); transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 162px); transform: translateX(-50%);
   padding: 8px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line);
   font-size: 14px; white-space: nowrap; pointer-events: none;
 }

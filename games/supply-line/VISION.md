@@ -127,7 +127,7 @@ die Gegnertypen der nächsten Welle als Icons.
 Flach und minimalistisch: dunkles Grünbraun als Boden, **Messing (#d4a24c)**, **Kupfer (#c8743c)**, **Dampfweiß**, Rohstofffelder als klare Muster.
 Gebäude als einfache geometrische Silhouetten mit Zahnrad-/Schornstein-Akzenten, kleine Dampfwolken bei Produktion.
 Güterpunkte in Warenfarben (Holz braun, Bolzen hellbraun, Eisen grau, Granaten dunkelgrau, Öl schwarz, Brandöl orange, Spulen kupfer).
-Sound: WebAudio-Synthese (Zischen, Klacken, dumpfe Mörser, Tesla-Knistern), dezent, abschaltbar.
+Sound: gestrichen (Gesellschafter, 2026-11-29). Das Spiel bleibt stumm.
 
 ## 13. Definition „fast serienreif“ (v0.9, Ziel nach ~2 Tagen)
 
@@ -135,7 +135,7 @@ Sound: WebAudio-Synthese (Zischen, Klacken, dumpfe Mörser, Tesla-Knistern), dez
 - Alle 4 Ketten, 4 Türme mit vollständigen Pfaden, Signalturm, Labor + Technologiebaum.
 - Alle 7 Gegnertypen, Wellenvorschau, Welle früher rufen.
 - Netz-Overlay, Infopanels, Munitions- und Engpass-Warnungen.
-- Kurzes Tutorial (erste 3 Wellen mit Hinweisen), Sound, Statistik-Endscreen.
+- Kurzes Tutorial (erste 3 Wellen mit Hinweisen), Statistik-Endscreen.
 - Balancing per Bot-Simulation abgesichert: Ein passiver Bot verliert früh, ein solider Bot gewinnt knapp auf „Normal“.
 - Keine Fehler im Smoke-Test, 60 FPS bei voller Karte, Spielstand übersteht Neustart.
 

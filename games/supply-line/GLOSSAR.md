@@ -32,13 +32,21 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 
 | Begriff | Bedeutung | Nicht verwenden |
 |---|---|---|
-| **Gut / Güter** | Holz, Bolzen (später Erz, Kohle, Eisen, Granaten, Öl, Brandöl, Kupfer, Spulen). | Ware, Ressource |
-| **Fabrik** | Gebäude, das Güter herstellt: Sägewerk, Bolzenwerkstatt. | Produktionsgebäude |
+| **Gut / Güter** | Holz, Bolzen, Erz, Kohle, Eisen, Granaten (später Öl, Brandöl, Kupfer, Spulen). | Ware, Ressource |
+| **Fabrik** | Gebäude, das Güter herstellt: Sägewerk, Bolzenwerkstatt, Erzmine, Zeche, Schmelze, Gießerei. | Produktionsgebäude |
+| **Kette** | Fabriken, die nacheinander eine Munition herstellen. Kette A: Bolzen. Kette B: Granaten. | Produktionskette (im Spieltext) |
+| **Erzmine** | Fabrik auf Erzader. Macht Erz. Kurzname: **Mine**. | Bergwerk |
+| **Zeche** | Fabrik auf Kohleflöz. Macht Kohle. | Kohlemine |
+| **Schmelze** | Fabrik. Macht aus 1 Erz + 1 Kohle 1 Eisen. | Hochofen, Hütte |
+| **Gießerei** | Fabrik. Macht aus 1 Eisen 2 Granaten. | Granatenfabrik |
 | **Sägewerk** | Fabrik auf Wald. Macht Holz. | |
 | **Bolzenwerkstatt** | Fabrik. Macht aus 1 Holz 3 Bolzen. Kurzname in der Bauleiste: **Werkstatt**. | Bolzenfabrik |
 | **Labor** | Macht aus Bolzen Forschungspunkte. Bekommt Nachschub nach Türmen und Fabriken. | Forschungszentrum |
-| **Turm** | Gebäude, das auf Gegner schießt. Bisher: Repetier-Armbrust (kurz **Armbrust**). | Geschütz |
-| **Munition** | Gut, das ein Turm pro Schuss verbraucht (Armbrust: Bolzen). | Ammo |
+| **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**). | Geschütz |
+| **Munition** | Gut, das ein Turm pro Schuss verbraucht (Armbrust: Bolzen, Mörser: Granaten). | Ammo |
+| **Trefferfläche** | Radius in Feldern, in dem eine Granate alle Gegner trifft. | Splash, Explosionsradius |
+| **Mindestabstand** | Ein Mörser trifft keine Gegner, die näher als 1,6 Felder sind. | Totzone |
+| **Bauleiste** | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
 | **Stufe** | Ausbaustand eines Depots oder des HQ: I, II, III. | Level |
 | **ausbauen / Ausbau** | Ein Depot oder das HQ auf die nächste Stufe bringen. Kostet Gold. | upgraden, verbessern |
 | **abreißen / Abriss** | Gebäude entfernen. Gibt 70 % des eingesetzten Golds zurück. | verkaufen, löschen |
@@ -52,8 +60,9 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Welle rufen** | Die nächste Welle vor Ablauf des Countdowns starten. | Welle starten (im Spieltext) |
 | **Rufbonus** | Gold für das Rufen einer Welle: 10 % des Wellenwerts + 1 Gold je gesparte Sekunde. | Frühstartbonus |
 | **Wellenbonus** | Gold am Ende jeder Welle. | Rundenbonus |
-| **Gegner** | Alles, was den Pfad entlangläuft: Läufer, Schwarm. | Feind, Monster |
-| **Leben** | Ein Gegner am Pfadende kostet 1 Leben. Bei 0 Leben ist die Partie verloren. | HP (für den Spieler) |
+| **Gegner** | Alles, was den Pfad entlangläuft: Läufer, Schwarm, Panzerkäfer. | Feind, Monster |
+| **Panzerung** | Wird von jedem Treffer abgezogen (Panzerkäfer: 4). Mindestens 1 Schaden kommt immer durch. | Rüstung |
+| **Leben** | Ein Gegner am Pfadende kostet Leben (Panzerkäfer: 2, sonst 1). Bei 0 Leben ist die Partie verloren. | HP (für den Spieler) |
 | **Zielmodus** | Wen ein Turm angreift: Erster, Letzter, Stärkster, Nächster. | Zielwahl |
 
 ## Forschung
