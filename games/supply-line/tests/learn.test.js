@@ -1,0 +1,90 @@
+// SL-022: staged learning on Kohlental – chain, then network, then research, then tower upgrades.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
+import { serialize, deserialize } from '../src/sim/save-format.js';
+import { applyAction } from '../src/sim/actions.js';
+import { checkPlacement, buildingAt } from '../src/sim/buildings.js';
+import { checkResearch } from '../src/sim/tech.js';
+import { checkTowerUpgrade } from '../src/sim/towers.js';
+import { learnStages, learnBlock } from '../src/sim/learn.js';
+import { DT } from './helpers.js';
+
+const camp = (mapId = 'kohlental') => createState(1, mapId, 'normal', 'campaign');
+const sentences = (t) => t.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length;
+
+test('learning stages are data: valid ids, triggers and short texts', () => {
+  const stages = CONFIG.maps.kohlental.campaign.learn;
+  assert.deepEqual(stages.map((s) => s.id), ['network', 'research', 'upgrade']);
+  for (const st of stages) {
+    for (const o of st.opens) assert.ok(CONFIG.buildings[o] || o === 'research' || o === 'upgrade', `${st.id}: ${o}`);
+    assert.ok(st.when.built ? CONFIG.buildings[st.when.built] : Number.isInteger(st.when.after), st.id);
+    assert.ok(CONFIG.buildings[st.icon], `${st.id}: icon`);
+    for (const k of ['locked', 'title', 'text', 'tip']) assert.ok(st[k], `${st.id}.${k}`);
+    assert.ok(sentences(st.text) <= 2 && sentences(st.tip) <= 2, `${st.id}: at most 2 sentences (STANDARDS §10)`);
+  }
+});
+
+test('the depot opens with the first crossbow and stays open', () => {
+  const s = camp();
+  assert.equal(checkPlacement(s, 'depot', 10, 11).ok, false);
+  assert.match(checkPlacement(s, 'depot', 10, 11).reason, /Armbrust/);
+  assert.ok(applyAction(s, { type: 'build', building: 'crossbow', col: 9, row: 5 }).ok);
+  step(s, DT);
+  assert.equal(s.learned.network, true);
+  assert.ok(checkPlacement(s, 'depot', 10, 11).ok);
+  applyAction(s, { type: 'demolish', id: buildingAt(s, 9, 5).id });
+  step(s, DT);
+  assert.equal(learnBlock(s, 'depot'), null, 'tearing the crossbow down does not close the network again');
+});
+
+test('research opens after wave 2, tower upgrades after wave 4', () => {
+  const s = camp();
+  s.fp = 500;
+  s.gold = 5000;
+  applyAction(s, { type: 'build', building: 'crossbow', col: 9, row: 5 });
+  const xb = buildingAt(s, 9, 5);
+  step(s, DT);
+  assert.equal(checkPlacement(s, 'lab', 6, 10).ok, false);
+  assert.match(checkResearch(s, 'ammoEff').reason, /Welle 2/);
+  assert.equal(checkTowerUpgrade(s, xb, 0).rule, 'learn');
+  s.wave = 2; s.phase = 'wave';
+  step(s, DT);
+  assert.ok(learnBlock(s, 'research'), 'still closed while wave 2 runs');
+  s.phase = 'build';
+  step(s, DT);
+  assert.ok(checkResearch(s, 'ammoEff').ok);
+  assert.ok(checkPlacement(s, 'lab', 6, 10).ok);
+  assert.equal(checkTowerUpgrade(s, xb, 0).rule, 'learn');
+  s.wave = 4;
+  step(s, DT);
+  assert.ok(checkTowerUpgrade(s, xb, 0).ok);
+});
+
+test('Messingküste and classic matches have everything from the start', () => {
+  assert.equal(learnStages(camp('messingkueste')).length, 0);
+  const c = createState(1, 'kohlental');
+  assert.equal(learnStages(c).length, 0);
+  assert.ok(checkPlacement(c, 'depot', 10, 11).ok);
+});
+
+test('a v14 campaign save opens the stages its match has passed', () => {
+  const s = camp();
+  delete s.learned;
+  s.saveVersion = 14;
+  s.wave = 3;
+  const back = deserialize(serialize(s));
+  assert.equal(back.saveVersion, SAVE_VERSION);
+  assert.deepEqual(back.learned, { research: true });
+});
+
+test('the tutorial asks for a building only after its stage has opened', () => {
+  const steps = CONFIG.tutorial.steps;
+  for (const st of CONFIG.maps[CONFIG.tutorialMap].campaign.learn) {
+    const ask = steps.findIndex((x) => x.build && st.opens.includes(x.build));
+    if (ask < 0) continue;
+    assert.ok(st.when.built, `${st.id}: the tutorial needs a build trigger`);
+    assert.ok(steps.findIndex((x) => x.build === st.when.built) < ask, `${st.id}: trigger before the tutorial step`);
+  }
+});

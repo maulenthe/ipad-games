@@ -1,0 +1,40 @@
+// Staged learning on campaign maps (VISION §0 point 3, SL-022): systems open one after another.
+// A stage lists what it opens (building types, 'research', 'upgrade') and when it opens:
+//   when.built: type – a building of this type exists;  when.after: n – wave n is over.
+// Texts: locked (why it is not there yet), title, text (what it does), tip (when it pays off).
+// Opened stages stay open (state.learned), even if the trigger building is torn down later.
+import { CONFIG } from '../config.js';
+
+const NONE = [];
+
+/** Stages of this match (only campaign maps with a `learn` list have any). */
+export function learnStages(state) {
+  if (state.rules !== 'campaign') return NONE;
+  return CONFIG.maps[state.mapId]?.campaign?.learn ?? NONE;
+}
+
+/** The closed stage that holds `what` back (building type, 'research' or 'upgrade'), or null. */
+export function learnBlock(state, what) {
+  for (const st of learnStages(state)) {
+    if (!state.learned?.[st.id] && st.opens.includes(what)) return st;
+  }
+  return null;
+}
+
+function triggered(state, when) {
+  if (when.built) return state.buildings.some((b) => b.type === when.built);
+  return state.wave > when.after || (state.wave === when.after && state.phase !== 'wave');
+}
+
+/** Opens every stage whose trigger is met. Returns true if a stage opened. */
+export function stepLearn(state) {
+  const stages = learnStages(state);
+  if (!stages.length) return false;
+  let opened = false;
+  for (const st of stages) {
+    if (state.learned[st.id] || !triggered(state, st.when)) continue;
+    state.learned[st.id] = true;
+    opened = true;
+  }
+  return opened;
+}

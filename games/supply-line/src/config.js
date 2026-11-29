@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.15.0',
+  version: '0.16.0',
 };
 
 export const CONFIG = {
@@ -561,6 +561,27 @@ export const CONFIG = {
         hp: 0.9, // first map: a little gentler
         waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, { wave: 14, add: [['colossus', 1, 1, 26]] }],
         tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'ammoEff', 'reserve', 'masterwork'],
+        // SL-022: the systems open one after another (src/sim/learn.js). Each opening shows a card.
+        learn: [
+          {
+            id: 'network', opens: ['depot'], when: { built: 'crossbow' }, locked: 'Kommt, sobald deine erste Armbrust steht.',
+            title: 'Neu: Depot', icon: 'depot',
+            text: 'Ein Depot macht dein Netz größer. Träger bringen Güter über das Depot weiter.',
+            tip: 'Baue ein Depot, wenn Wald oder ein guter Platz am Pfad außerhalb deines Netzes liegen.',
+          },
+          {
+            id: 'research', opens: ['lab', 'research'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
+            title: 'Neu: Labor und Forschung', icon: 'lab',
+            text: 'Das Labor macht aus Bolzen Forschungspunkte. Damit erforschst du stärkere Depots und Türme.',
+            tip: 'Forsche jetzt, denn ab Welle 5 kommen mehr Gegner. Halte aber zuerst deine Armbrüste voll.',
+          },
+          {
+            id: 'upgrade', opens: ['upgrade'], when: { after: 4 }, locked: 'Kommt nach Welle 4.',
+            title: 'Neu: Turm-Ausbau', icon: 'crossbow',
+            text: 'Tippe auf einen Turm. Er hat 2 Ausbaulinien mit je 3 Stufen.',
+            tip: 'Baue aus, wenn dein Nachschub hält. Gegen den Boss am Ende hilft „Durchschlag“.',
+          },
+        ],
       },
     },
     messingkueste: {

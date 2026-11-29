@@ -3,6 +3,7 @@
 // towerStats() returns the effective stats of a tower; everything that shoots asks here.
 import { CONFIG } from '../config.js';
 import { hasTech } from './tech.js';
+import { learnBlock } from './learn.js';
 import { def, getNetwork, centerOf } from './network.js';
 import { recordSpend } from './stats.js';
 
@@ -95,6 +96,8 @@ export function checkTowerUpgrade(state, b, path) {
   if (!d.tower || !d.paths?.[path]) return { ok: false, reason: 'Diesen Ausbau gibt es nicht', rule: 'max' };
   const next = nextTier(b, path);
   if (!next) return { ok: false, reason: 'Höchste Stufe erreicht', rule: 'max' };
+  const stage = learnBlock(state, 'upgrade');
+  if (stage) return { ok: false, reason: stage.locked, rule: 'learn' };
   const other = tiersOf(b)[1 - path];
   if (next.tier > U.otherMax && other > U.otherMax) {
     return { ok: false, reason: `Nur eine Ausbaulinie darf auf Stufe 3. „${d.paths[1 - path].name}“ ist schon dort.`, rule: 'other' };

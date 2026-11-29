@@ -458,3 +458,24 @@ textarea {
 .end-stars .badge { margin-left: 0; }
 /* While the main menu shows, the match HUD steps back (only menu, modals and toasts stay). */
 #ui.in-title > :not(.title):not(.modal):not(.toast) { visibility: hidden; }
+
+/* SL-022: staged learning – card for a newly opened system, glow on the button that opened. */
+.tech-btn.absent { display: none; }
+.unlock-card {
+  position: absolute; left: calc(var(--safe-l) + 12px); bottom: calc(var(--safe-b) + 112px); width: 340px;
+  padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 2px solid var(--brass);
+  color: var(--text); font-size: 15px; line-height: 1.35; display: flex; flex-direction: column; gap: 8px;
+  animation: unlock-in 0.45s ease-out, unlock-ring 1.2s ease-out 0.2s 2;
+}
+.unlock-card.hidden { display: none; }
+.unlock-card p { margin: 0; }
+.unlock-card .unlock-head { display: flex; align-items: center; gap: 10px; font-size: 18px; color: var(--brass); }
+.unlock-card .unlock-tip { color: var(--muted); }
+.unlock-card .unlock-tip b { color: var(--text); }
+.unlock-card .btn { align-self: flex-end; min-height: 44px; }
+.unlock-fx { animation: unlock-ring 0.85s ease-out 3; }
+@keyframes unlock-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes unlock-ring {
+  0% { box-shadow: 0 0 0 0 var(--brass-tint-strong); }
+  100% { box-shadow: 0 0 0 16px transparent; }
+}

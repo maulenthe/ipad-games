@@ -9,8 +9,9 @@ import { stepWaves, checkWaveEnd } from './waves.js';
 import { newStats } from './stats.js';
 import { stepService } from './service.js';
 import { level } from './difficulty.js';
+import { stepLearn } from './learn.js';
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -37,6 +38,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     lives: lvl.lives,
     fp: 0, // research points
     tech: {}, // researched nodes: { id: true }
+    learned: {}, // opened learning stages on campaign maps: { id: true } (SL-022)
     phase: 'build', // build | wave | won | lost (in endless mode the match ends with 'lost')
     wave: 0, // number of the current / last started wave
     countdown: CONFIG.waves.firstBuildSeconds,
@@ -67,6 +69,7 @@ export function step(state, dt) {
   if (isOver(state)) return;
   state.tick += 1;
   state.time += dt;
+  stepLearn(state);
   refillTokens(state, dt);
   stepProduction(state, dt);
   dispatch(state);

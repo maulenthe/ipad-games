@@ -6,6 +6,7 @@ import { waveCount } from '../src/sim/waves.js';
 import { buildingAt } from '../src/sim/buildings.js';
 import { checkTowerUpgrade, nextTier } from '../src/sim/towers.js';
 import { checkDepotUpgrade } from '../src/sim/tech.js';
+import { learnBlock } from '../src/sim/learn.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 
@@ -27,7 +28,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   const pending = [];
   const maxTicks = Math.round(maxSeconds / DT);
   for (let i = 0; i < maxTicks && !isOver(s); i++) {
-    while (pending.length && s.fp >= CONFIG.tech.nodes[pending[0]].cost) {
+    while (pending.length && s.fp >= CONFIG.tech.nodes[pending[0]].cost && !learnBlock(s, 'research')) {
       const r = applyAction(s, { type: 'research', node: pending.shift() });
       if (!r.ok) throw new Error(`Bot-Forschung fehlgeschlagen: ${r.reason}`);
     }
@@ -45,7 +46,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         const path = orders[next][3];
         if (!b || !nextTier(b, path)) throw new Error(`Bot-Ausbau unmöglich @${col},${row}`);
         const check = checkTowerUpgrade(s, b, path);
-        if (!check.ok && (check.rule === 'gold' || check.rule === 'tech')) break;
+        if (!check.ok && (check.rule === 'gold' || check.rule === 'tech' || check.rule === 'learn')) break;
         const r = applyAction(s, { type: 'upgradeTower', id: b.id, path });
         if (!r.ok) throw new Error(`Bot-Ausbau fehlgeschlagen @${col},${row}: ${r.reason}`);
         next++;
@@ -60,6 +61,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         next++;
         continue;
       }
+      if (learnBlock(s, building)) break; // SL-022: wait until the stage opens
       const need = CONFIG.buildings[building].tech;
       if (need && !s.tech[need]) break; // wait for the research
       if (s.gold < CONFIG.buildings[building].cost) break;

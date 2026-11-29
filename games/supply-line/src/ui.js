@@ -125,6 +125,7 @@ export function createUI(root, handlers) {
   const tabButtons = new Map();
   let activeTab = CONFIG.buildTabs[0].id;
   const seenUnlocked = new Set(); // buildings the player has seen unlocked (for the "new" dot)
+  const freshLearn = new Set(); // SL-022: buildings of a just opened learning stage (tab dot until seen)
   let lastUnlocked = new Set();
   for (const tab of CONFIG.buildTabs) {
     const dot = el('i', { class: 'dot' });
@@ -149,12 +150,13 @@ export function createUI(root, handlers) {
       const show = btn.dataset.tab === id;
       btn.classList.toggle('hidden', !show);
       if (show && lastUnlocked.has(type)) seenUnlocked.add(type);
+      if (show) freshLearn.delete(type);
     }
     updateTabDots();
   }
   function updateTabDots() {
     for (const tab of CONFIG.buildTabs) {
-      const fresh = tab.id !== activeTab && tab.items.some((t) => CONFIG.buildings[t].tech && lastUnlocked.has(t) && !seenUnlocked.has(t));
+      const fresh = tab.id !== activeTab && tab.items.some((t) => (CONFIG.buildings[t].tech && lastUnlocked.has(t) && !seenUnlocked.has(t)) || freshLearn.has(t));
       tabButtons.get(tab.id).classList.toggle('fresh', fresh);
     }
   }
@@ -288,6 +290,15 @@ export function createUI(root, handlers) {
   const techFp = el('b', {}, '0');
   const techBtn = el('button', { class: 'net-btn tech-btn', onclick: () => openTech() }, el('span', { class: 'flask' }, '⚗'), el('span', {}, 'Forschung'), techFp);
   root.append(techBtn);
+  const unlockCard = el('div', { class: 'unlock-card hidden' });
+  root.append(unlockCard);
+  /** Short golden glow on a button that just opened (SL-022). */
+  function glow(node) {
+    node.classList.remove('unlock-fx');
+    void node.offsetWidth;
+    node.classList.add('unlock-fx');
+    setTimeout(() => node.classList.remove('unlock-fx'), 2600);
+  }
 
   // --- Toast ---------------------------------------------------------------
   const toast = el('div', { class: 'toast' });
@@ -774,6 +785,27 @@ export function createUI(root, handlers) {
         el('span', { class: `res ${cls}` }, el('i', {}), label ? `${label} ` : '', el('b', {}, fmt(value)))));
     },
     setNetOverlay(on) { netBtn.classList.toggle('active', on); },
+    /** SL-022: closed learning stages – the research button stays away until its stage opens. */
+    setLearn(locks) {
+      const was = techBtn.classList.contains('absent');
+      techBtn.classList.toggle('absent', locks.research);
+      if (was && !locks.research) glow(techBtn);
+    },
+    /** SL-022: card for a newly opened stage: what it does, when it pays off. Taps close it. */
+    showUnlock(stage) {
+      unlockCard.replaceChildren(
+        el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
+        el('p', {}, stage.text),
+        el('p', { class: 'unlock-tip' }, el('b', {}, 'Wann? '), stage.tip),
+        el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
+      unlockCard.classList.remove('hidden');
+      // Restart the entry animation for a second card in a row.
+      unlockCard.style.animation = 'none';
+      void unlockCard.offsetWidth;
+      unlockCard.style.animation = '';
+      for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
+      updateTabDots();
+    },
     setFp(fp, canResearch) {
       const t = `${fp} FP`;
       if (techFp.textContent !== t) techFp.textContent = t;

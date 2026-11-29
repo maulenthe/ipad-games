@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.16.0 – 2026-11-29 · Schritt für Schritt lernen
+- **Das Kohlental öffnet seine Systeme nacheinander.** So lernst du eins nach dem anderen:
+  1. Zuerst baust du deine Kette: Sägewerk, Bolzenwerkstatt, Armbrust.
+  2. Steht deine erste Armbrust, kommt das **Depot**.
+  3. Nach Welle 2 kommen **Labor und Forschung**.
+  4. Nach Welle 4 kommt der **Turm-Ausbau**.
+- **Jede Freischaltung zeigt eine Karte:** Wozu dient es, und wann lohnt es sich? Zum Beispiel: „Forsche jetzt, denn ab Welle 5 kommen mehr Gegner.“
+- **Goldener Puls:** Der neue Knopf in der Bauleiste oder der Forschungs-Knopf leuchtet kurz auf. Ein Punkt am Reiter zeigt, wo das Neue liegt.
+- Was noch gesperrt ist, sagt dir, wann es kommt (zum Beispiel beim Ausbau: „Kommt nach Welle 4.“).
+- Die Messingküste und Endlos bleiben offen: Dort hast du alles von Anfang an. Laufende Partien öffnen beim Laden alles, was sie schon erreicht haben.
+
 ## v0.15.0 – 2026-11-29 · Kurze Kampagnenkarten
 - **Jede Karte dauert jetzt 20–30 Minuten** statt über eine Stunde.
   - *Kohlental:* 14 Wellen. Du lernst die Grundlagen: Holz, Bolzen, Armbrüste, Depots, Forschung und Ausbau. Die Gegner sind etwas schwächer als bisher.

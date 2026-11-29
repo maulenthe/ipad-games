@@ -16,6 +16,7 @@ import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
+import { learnBlock, learnStages } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
 import { bannerFor } from './hints.js';
 import { summarize } from './sim/stats.js';
@@ -426,7 +427,7 @@ function pathModel(b) {
     if (next.tier > cap) return { name: p.name, level, cap, next: null, state: 'other', note: 'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.' };
     const check = checkTowerUpgrade(state, b, i);
     const st = check.ok ? 'ok' : check.rule;
-    const note = st === 'tech' ? `${next.desc} Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : '';
+    const note = st === 'tech' ? `${next.desc} Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : st === 'learn' ? check.reason : '';
     return { name: p.name, level, cap, next: { name: next.name, cost: next.cost, desc: next.desc }, state: st, note };
   });
 }
@@ -621,18 +622,34 @@ function updateBanner(bossAlive) {
 let unlockedCache = null;
 let unlockedKey = '';
 function unlockedSet() {
-  const key = `${state.mapId}|${state.rules}|${Object.keys(state.tech).join()}`;
+  const key = `${state.mapId}|${state.rules}|${Object.keys(state.tech).join()}|${Object.keys(state.learned ?? {}).join()}`;
   if (key !== unlockedKey || !unlockedCache) {
     unlockedKey = key;
     unlockedCache = new Set(Object.keys(CONFIG.buildings).filter((t) => !def(t).fixed && isUnlocked(state, t)));
-    availableCache = new Set(Object.keys(CONFIG.buildings).filter((t) => !def(t).fixed && isAvailable(state, t)));
+    availableCache = new Set(Object.keys(CONFIG.buildings).filter((t) => !def(t).fixed && isAvailable(state, t) && !learnBlock(state, t)));
   }
   return unlockedCache;
 }
 let availableCache = null;
 
+// SL-022: a learning stage that opens during play shows its card (not while the tutorial runs,
+// it explains the same step). A new match or a loaded save starts silently.
+let learnKey = null;
+function updateLearn() {
+  const head = `${state.seed}|${state.mapId}`;
+  const key = `${head}|${Object.keys(state.learned ?? {}).join()}`;
+  if (key === learnKey) return;
+  const silent = !learnKey || !learnKey.startsWith(`${head}|`);
+  learnKey = key;
+  ui.setLearn({ research: !!learnBlock(state, 'research') });
+  if (silent || tutorialActive()) return;
+  const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
+  if (stage) ui.showUnlock(stage);
+}
+
 function updateUI() {
   flow.sample(state);
+  updateLearn();
   ui.setNetOverlay(netOverlay);
   ui.setFp(Math.floor(state.fp), anyResearchable());
   ui.setResources([

@@ -2,6 +2,7 @@
 // instead of reading raw config values, so research applies everywhere consistently.
 import { CONFIG } from '../config.js';
 import { def } from './network.js';
+import { learnBlock } from './learn.js';
 
 const TECH = CONFIG.tech;
 
@@ -22,6 +23,8 @@ export function checkResearch(state, id) {
   if (!n) return { ok: false, reason: 'Unbekannte Forschung' };
   if (hasTech(state, id)) return { ok: false, reason: 'Schon erforscht' };
   if (!techAllowed(state, id)) return { ok: false, reason: 'Gibt es auf dieser Karte nicht' };
+  const stage = learnBlock(state, 'research');
+  if (stage) return { ok: false, reason: stage.locked };
   if (n.soon) return { ok: false, reason: `Kommt mit ${n.soon}` };
   const missing = n.requires.filter((r) => !hasTech(state, r));
   if (missing.length) return { ok: false, reason: `Erforsche zuerst: ${missing.map((r) => TECH.nodes[r].name).join(', ')}` };

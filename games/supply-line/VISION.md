@@ -14,7 +14,7 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
 |---|---|---|
 | 1 | ✅ **Hauptmenü:** Neues Spiel, Weiterspielen, Kampagne, Schwierigkeit, Anleitung, Einstellungen. | SL-020 |
 | 2 | ✅ **Kampagne mit Karten:** Karten nacheinander freischalten, 1–3 Sterne je Karte. Kartenlänge 20–30 Minuten (weniger Wellen je Karte). Endlos bleibt optional. | SL-020 (Gerüst), SL-021 |
-| 3 | **Gestaffeltes Lernen in der ersten Karte:** Kette → Netz/Depot → Forschung → Turm-Ausbau. Jede Freischaltung erklärt kurz, wozu sie dient und wann sie sich lohnt. | SL-022 |
+| 3 | ✅ **Gestaffeltes Lernen in der ersten Karte:** Kette → Netz/Depot → Forschung → Turm-Ausbau. Jede Freischaltung erklärt kurz, wozu sie dient und wann sie sich lohnt. | SL-022 |
 | 4 | **Bau-Vorschläge für das Netz:** Beim Bauen zeigt das Spiel, wo ein Depot das Netz erweitert und welche Türme dann versorgt sind. Das HQ ist als Zentrum erkennbar. | SL-020 (HQ), SL-023 |
 | 5 | **Erfolg spürbar:** Bilanz nach der Welle, klare Ursache bei Niederlage. | SL-024 |
 | 6 | **Mehr Druck und Drama:** Bosse, Alarm, sichtbare Gefahr, wenn die Front bricht. | SL-025 |
@@ -22,7 +22,7 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
 | 8 | **Grafik:** flach, aber mit deutlich mehr Details: Rauch, Zahnräder, Schatten, Gelände, Animationen. | in jedem Item, Abschluss SL-028 |
 | 9 | **Balance** per Bot-Simulation für die kürzeren Karten. | SL-021 (Bot-Tests je Karte), SL-029 |
 
-**Stand v0.15.0:** 2/9 erledigt (✅). Teilweise: 4 (HQ), 8 (Schatten, Gelände), 9 (Bot-Tests je Karte).
+**Stand v0.16.0:** 3/9 erledigt (✅). Teilweise: 4 (HQ), 8 (Schatten, Gelände), 9 (Bot-Tests je Karte).
 
 ### 0.1 Hauptmenü (SL-020)
 
@@ -49,6 +49,8 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
   - Karte 1 **Kohlental:** 14 Wellen, Gegner mit 90 % Lebenspunkten. Kette A, Netz, Forschung (ohne Ketten), Ausbau. Finale: Dampfkoloss.
   - Karte 2 **Messingküste:** 15 Wellen. Neu: Kette B, Kette C, Wartungshalle. Finale: 2 Dampfkolosse.
   - Karte 3 (SL-015): Kette D (Tesla-Spule) und Signalturm.
+- **Gestaffeltes Lernen (SL-022, `campaign.learn`):** Im Kohlental öffnen sich die Systeme nacheinander: Depot nach der ersten Armbrust,
+  Labor und Forschung nach Welle 2, Turm-Ausbau nach Welle 4. Jede Freischaltung zeigt eine Karte (Wozu? Wann lohnt es sich?).
 - Spielstände von vor v0.15 behalten ihre Regeln: 40 Wellen und alle Forschung („klassisch“).
 
 ## 1. Pitch

@@ -5,6 +5,7 @@
 import { SAVE_VERSION, createState } from './state.js';
 import { CONFIG } from '../config.js';
 import { ensureStats } from './stats.js';
+import { stepLearn } from './learn.js';
 
 const STEPS = {
   // v1 (foundation build, only tap markers) -> v2 (real game). Nothing worth keeping:
@@ -106,6 +107,12 @@ const STEPS = {
   13: (s) => {
     const fresh = s.wave === 0 && s.buildings.length <= 1 && !Object.keys(s.tech ?? {}).length;
     s.rules = fresh ? 'campaign' : 'classic';
+    return s;
+  },
+  // v14 (v0.15) -> v15: staged learning (SL-022). Stages whose trigger already happened open at once.
+  14: (s) => {
+    s.learned ??= {};
+    stepLearn(s);
     return s;
   },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.

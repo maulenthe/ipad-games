@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { getMap, TERRAIN, TERRAIN_NAMES } from './map.js';
 import { getNetwork, def } from './network.js';
 import { hasTech, techAllowed } from './tech.js';
+import { learnBlock } from './learn.js';
 
 export function kindOf(type) {
   const d = def(type);
@@ -75,6 +76,8 @@ export function buildingAt(state, col, row) {
 export function checkPlacement(state, type, col, row) {
   const d = def(type);
   if (!d || d.fixed) return { ok: false, reason: 'Unbekanntes Gebäude' };
+  const stage = learnBlock(state, type);
+  if (stage) return { ok: false, reason: stage.locked };
   if (!isUnlocked(state, type)) return { ok: false, reason: `Erforsche zuerst „${CONFIG.tech.nodes[d.tech].name}“` };
   const map = getMap(state.mapId);
   const t = map.terrainAt(col, row);

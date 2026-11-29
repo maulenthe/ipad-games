@@ -131,3 +131,4 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **frei / gesperrt** | Eine Karte ist frei, wenn du die Karte davor gewonnen hast (beliebige Schwierigkeit). Eine gesperrte Karte zeigt, welche Karte du zuerst gewinnen musst. | freigeschaltet (im Spieltext), verschlossen |
 | **Stern** | Bewertung eines Siegs je Karte und Schwierigkeit: 1 Stern = Sieg, 2 Sterne = mindestens 50 % der Start-Leben, 3 Sterne = mindestens 90 %. Es zählt der beste Sieg. | Punkte, Medaille, Wertung |
 | **Einstellungen** | Tipps, Tutorial neu starten, Spielstand exportieren/importieren, Entwickler-Anzeige. | Optionen |
+| **Neu-Karte** | Karte beim Öffnen eines Systems im Kohlental (Depot, Labor und Forschung, Turm-Ausbau). Sie sagt, wozu es dient und wann es sich lohnt. | Popup, Freischalt-Dialog |

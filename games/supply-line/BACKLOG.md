@@ -8,15 +8,10 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.15.0:** Kurze Kampagnenkarten fertig (SL-021): Kohlental 14 Wellen, Messingküste 15 Wellen, je ≈ 22–27 Min. im Bot.
-> Nächster Schritt: SL-022 gestaffeltes Lernen, danach SL-025 Druck und Drama.
+> **Stand v0.16.0:** Kurze Kampagnenkarten (SL-021) und gestaffeltes Lernen im Kohlental (SL-022) fertig.
+> Nächster Schritt: SL-023 Netz-Bauvorschläge, danach SL-025 Druck und Drama.
 > Das Backlog folgt der v1.0-Checkliste (SL-020 bis SL-029).
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten (der solide Bot stand vor Welle 38 auf der Kippe).
-
-### SL-022 Gestaffeltes Lernen in Karte 1 (Checkliste 3)
-- [ ] Systeme nacheinander freischalten: Kette → Netz/Depot → Forschung → Turm-Ausbau (Auslöser als Daten in `config.js`).
-- [ ] Jede Freischaltung zeigt eine kurze Karte: Wozu dient es? Wann lohnt es sich? („Forsche jetzt, weil …“).
-- [ ] Grafik: Freischalt-Moment mit Effekt am Knopf der Bauleiste.
 
 ### SL-023 Netz-Bauvorschläge (Checkliste 4, enthält das frühere SL-019)
 - [ ] Beim Bau eines Depots zeigt die Vorschau, welche Felder neu ins Netz kommen und welche Türme dann versorgt sind.
@@ -60,6 +55,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-022 Gestaffeltes Lernen im Kohlental: Stufen als Daten (`campaign.learn`, `src/sim/learn.js`): Depot nach der ersten Armbrust, Labor und Forschung nach Welle 2, Turm-Ausbau nach Welle 4. Gesperrtes ist ausgeblendet bzw. nennt den Zeitpunkt. Karte mit „Wozu?“ und „Wann?“ beim Freischalten (nicht während des Tutorials), goldener Puls am Knopf, Punkt am Reiter. `SAVE_VERSION` 15 mit Migration. Tests in `learn.test.js` – v0.16.0
 
 - SL-021 Kurze Kampagnenkarten: Wellenplan und Forschung je Karte (`CONFIG.maps[id].campaign`), Boss in der letzten Welle, Endlos danach mit dem Gerüst. Kohlental 14 Wellen (Kette A, HP 90 %), Messingküste 15 Wellen (Ketten B und C, Wartung). Fremde Gebäude und Forschung sind ausgeblendet. Alte Partien laufen „klassisch“ weiter (Migration v14), Rekorde merken die Wellenzahl, ein Sieg schlägt jede Niederlage. Bot-Tests je Karte (`campaign-maps.test.js`). Grafik: Gelände mit Flecken, Grasbüscheln, Steinen, Bäumen mit Stamm und Schatten, Ufer mit Gischt – v0.15.0
 
