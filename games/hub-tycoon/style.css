@@ -217,3 +217,12 @@ textarea {
 }
 #ui > .guide-marker { pointer-events: none; }
 .guide-focus { outline: 3px solid var(--c-accent); outline-offset: -3px; }
+
+/* --- Airline development --- */
+.panel:has(.development-tree) { width: min(930px, 92vw); }
+.development-tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.development-tree h3 { margin: 8px 0; }
+.development-node { border: 1px solid var(--c-panelLine); border-radius: var(--r-button); padding: 10px; margin-bottom: 8px; }
+.development-node p { font-size: 15px; }
+.development-node small { display: block; margin-top: 4px; color: var(--c-inkSoft); }
+.development-node .btn:disabled { opacity: 1; color: var(--c-inkSoft); background: var(--c-paper); }

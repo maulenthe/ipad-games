@@ -1,10 +1,12 @@
 // Shared fleet rules for actions, flight updates and the route panel.
 import { CONFIG } from '../config.js';
+import { hasDevelopment } from './development.js';
 import { distanceKm } from './geo.js';
 
 import { turnaroundFactor } from './airport.js';
 
 export function planeUnlocked(state, model) {
+  if (model === CONFIG.planes.widebody && hasDevelopment(state, 'widebody')) return true;
   const daysPerYear = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
   return state.day >= ((model.unlockYear ?? 1) - 1) * daysPerYear;
 }
@@ -18,7 +20,7 @@ export function seatsPerWeek(route, planes, state) {
   return Math.round(planes.reduce((sum, plane) => {
     if (plane.pendingRoute !== null) return sum;
     const model = CONFIG.planes[plane.type];
-    const factor = state ? (turnaroundFactor(state.airports[route.a]) + turnaroundFactor(state.airports[route.b])) / 2 : 1;
+    const factor = state ? (turnaroundFactor(state.airports[route.a], state) + turnaroundFactor(state.airports[route.b], state)) / 2 : 1;
     const legDays = distance / model.speed + model.turnaroundDays * factor;
     return sum + model.seats * CONFIG.time.daysPerWeek / legDays;
   }, 0));

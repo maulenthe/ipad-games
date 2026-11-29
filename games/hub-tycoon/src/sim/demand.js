@@ -1,5 +1,6 @@
 // Daily passenger demand, patience, terminal capacity and city unlocks.
 import { CONFIG } from '../config.js';
+import { hasDevelopment } from './development.js';
 import { random } from '../engine/rng.js';
 import { CITY, CITIES, distanceKm } from './geo.js';
 import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
@@ -21,7 +22,10 @@ export function weeklyDemand(state, a, b, tier = 'normal') {
   const growth = 1 + D.growthPerYear * years;
   const rep = D.repFactorMin + (D.repFactorMax - D.repFactorMin) * (state.reputation / R.max);
   const w = D.sizeWeight;
-  const price = CONFIG.pricing[tier].demand;
+  const nodes = CONFIG.development.nodes;
+  const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
+  const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
+  const price = CONFIG.pricing[tier].demand * marketing * premium;
   return D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep * price;
 }
 

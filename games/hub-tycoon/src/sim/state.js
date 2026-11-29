@@ -5,9 +5,10 @@ import { CITIES } from './geo.js';
 import { dailyUpdate } from './demand.js';
 import { updatePlanes } from './flights.js';
 
+import { createDevelopment, hasDevelopment, recordProfit } from './development.js';
 import { newUpgrades } from './airport.js';
 
-export const SAVE_VERSION = 7; // v5 also introduced state.service (see migrate.js)
+export const SAVE_VERSION = 8; // v5 also introduced state.service (see migrate.js)
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -40,6 +41,7 @@ export function createState(seed = Date.now()) {
     day: 0, // game days since start (float)
     lastDay: 0, // last processed whole day
     cash: CONFIG.economy.startCash,
+    development: createDevelopment(),
     reputation: CONFIG.reputation.start,
     service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
     unlocked,
@@ -88,8 +90,9 @@ export function waitingTotal(airport) {
 export function weekSettlement(state) {
   const E = CONFIG.economy;
   const w = state.week;
+  const factor = hasDevelopment(state, 'contract') ? CONFIG.development.nodes.contract.factor : 1;
   for (const p of state.planes) {
-    const m = CONFIG.planes[p.type].maintenancePerWeek;
+    const m = Math.round(CONFIG.planes[p.type].maintenancePerWeek * factor);
     w.maintenance += m;
     const r = p.route !== null ? routeById(state, p.route) : null;
     if (r) routeAdd(r, 'fixed', m);
@@ -111,6 +114,8 @@ export function weekSettlement(state) {
     r.week = emptyRouteStats();
   }
   w.profit = w.revenue - w.fuel - w.maintenance - w.slots - w.hubs - w.overhead;
+  const earned = recordProfit(state, w.profit, weekNo);
+  if (earned) pushEvent(state, 'Jahresgewinn: +' + earned + ' Entwicklungspunkte.');
   state.lastWeek = w;
   state.week = emptyWeek();
   for (const k of Object.keys(state.month)) state.month[k] += w[k] ?? 0;

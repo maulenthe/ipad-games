@@ -34,3 +34,5 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Gate** | Ein Platz für die gleichzeitige Abfertigung eines Flugzeugs. |
 | **Startbahn** | Jeder Ausbau verkürzt die Abfertigungszeit am Flughafen. |
 | **Lounge** | Zufriedene Ankünfte zählen stärker für die Service-Quote. |
+| **Entwicklungspunkt** | Währung für Airline-Entwicklung. Kommt aus Passagier-Meilensteinen und Jahresgewinn. |
+| **Airline-Entwicklung** | Ausbau der gesamten Airline mit den Ästen Betrieb, Marketing und Flotte. |

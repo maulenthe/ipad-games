@@ -5,9 +5,14 @@
 import { CONFIG } from '../config.js';
 import { SAVE_VERSION, createState } from './state.js';
 
+import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  7: (s) => {
+    s.development = createDevelopment(s.stats.delivered);
+    return s;
+  },
   6: (s) => {
     for (const [id, airport] of Object.entries(s.airports)) {
       airport.upgrades = newUpgrades();

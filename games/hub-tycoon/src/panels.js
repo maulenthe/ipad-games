@@ -11,6 +11,7 @@ import { canServe, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, waitingTotal } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
+import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
 
 function symbol(cityId) {
@@ -46,7 +47,7 @@ function fleetOptions(state, route = null) {
     const unlocked = planeUnlocked(state, model);
     const detail = !inRange ? 'Reichweite zu gering'
       : idle ? 'Aus Hangar einsetzen'
-      : !unlocked ? `Ab Jahr ${model.unlockYear}`
+      : !unlocked ? `Entwicklung oder Jahr ${model.unlockYear}`
       : state.cash < model.price ? `Zu wenig Geld · ${money(model.price)}`
       : `Kaufen · ${money(model.price)}`;
     const enabled = inRange && (idle || (unlocked && state.cash >= model.price));
@@ -275,5 +276,35 @@ export function monthReport(state, ctx) {
       ? el('p', { class: 'muted' }, 'Tipp: Setze bei der schwächsten Route weniger Flugzeuge ein oder ändere den Ticketpreis.')
       : null,
     el('button', { class: 'btn wide accent', onclick: ctx.closeModal }, 'Weiterspielen'),
+  ];
+}
+
+export function developmentPanel(state, { buy, close }) {
+  const { branches, nodes, passengers, profitTarget, profitPoints } = CONFIG.development;
+  const { points, milestones } = state.development;
+  const next = passengers[milestones];
+  const pointsLabel = points === 1 ? 'Entwicklungspunkt verfügbar' : 'Entwicklungspunkte verfügbar';
+  return [
+    el('h2', {}, 'Airline-Entwicklung'),
+    el('p', {}, int(points) + ' ' + pointsLabel),
+    el('p', { class: 'muted' }, next
+      ? 'Nächster Meilenstein: ' + int(state.stats.delivered) + ' / ' + int(next) + ' beförderte Passagiere.'
+      : 'Alle Passagier-Meilensteine erreicht.'),
+    el('p', { class: 'muted' }, 'Ab ' + money(profitTarget) + ' Jahresgewinn erhältst du ' + int(profitPoints) + ' Entwicklungspunkte.'),
+    el('div', { class: 'development-tree' },
+      ...branches.map(({ name, nodes: ids }) => el('section', {},
+        el('h3', {}, name),
+        ...ids.map((id) => {
+          const node = nodes[id];
+          const bought = hasDevelopment(state, id);
+          const reason = developmentReason(state, id);
+          const price = int(node.cost) + (node.cost === 1 ? ' Punkt' : ' Punkte');
+          return el('article', { class: 'development-node' },
+            el('strong', {}, node.name), el('p', {}, node.desc),
+            el('button', { class: 'btn wide', disabled: reason ? '' : null, onclick: () => buy(id) },
+              bought ? 'Entwickelt' : 'Entwickeln · ' + price),
+            !bought && reason ? el('small', {}, reason) : null);
+        })))),
+    el('button', { class: 'btn wide', onclick: close }, 'Schließen'),
   ];
 }
