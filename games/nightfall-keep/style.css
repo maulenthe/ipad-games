@@ -115,21 +115,6 @@ textarea {
 .council-node small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
 .council-node button:disabled { background: var(--panel); color: var(--muted); opacity: 1; }
 
-/* --- Ability bar (bottom centre, night) --- */
-.ability-bar {
-  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 18px); transform: translateX(-50%);
-  display: flex; gap: 12px;
-}
-.ability {
-  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 10px;
-  align-items: center; min-height: 64px; padding: 8px 20px; border-radius: 18px; text-align: left;
-}
-.ability .ab-icon { grid-row: span 2; font-size: 30px; color: var(--fire); }
-.ability .ab-name { font-size: 17px; }
-.ability .ab-cd { font-size: 14px; color: var(--muted); font-weight: 500; }
-.ability.armed { border-color: var(--fire); box-shadow: 0 0 0 3px var(--fire); }
-.ability.armed .ab-cd { color: var(--text); font-weight: 700; }
-
 /* --- Hint banner --- */
 .hint {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 72px); transform: translateX(-50%);

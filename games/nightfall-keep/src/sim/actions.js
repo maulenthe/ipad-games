@@ -6,7 +6,7 @@ import { startNight } from './day.js';
 import { buildPaths } from './map.js';
 import { planNight } from './waves.js';
 import { buildingDef, buildCostOf, buildRequirement, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
-import { councilReason, hasDecree } from './council.js';
+import { councilReason } from './council.js';
 import { onBarracksBuilt, spendTroops, refreshTroopHp } from './troops.js';
 import { finishBattle } from './state.js';
 
@@ -145,7 +145,7 @@ export function applyAction(state, action) {
       if (!state.regions[slot.regionId].owned) return fail('Erobere zuerst diese Region');
       if (slot.building) return fail('Auf diesem Platz steht schon ein Gebäude');
       if (!buildOptions(slot).includes(action.building)) {
-        return fail(slot.kind === 'wall' ? 'Auf Straßenplätze passen nur Palisaden und Wachtore.' : 'Dieses Gebäude passt nicht auf diesen Platz.');
+        return fail(slot.kind === 'wall' ? 'Auf Straßenplätze passen Palisaden, Wachtore und Feuerfallen.' : 'Dieses Gebäude passt nicht auf diesen Platz.');
       }
       const requirement = buildRequirement(state, action.building);
       if (requirement) return fail(requirement);
@@ -224,26 +224,6 @@ export function applyAction(state, action) {
       state.council.points -= node.cost;
       state.council.decrees[action.id] = true;
       if (action.id === 'blessing') state.council.mana = node.startMana;
-      return { ok: true };
-    }
-    case 'castleBlessing': {
-      if (state.phase !== 'night' || !hasDecree(state, 'blessing')) return fail('Der Burgsegen ist nicht verfügbar');
-      const spell = CONFIG.council.nodes.blessing;
-      if (state.castle.hp >= state.castle.maxHp) return fail('Die Burg hat volle LP');
-      if (state.council.mana < spell.manaCost) return fail('Nicht genug Mana');
-      state.council.mana -= spell.manaCost;
-      state.castle.hp = Math.min(state.castle.maxHp, state.castle.hp + spell.heal);
-      return { ok: true };
-    }
-    case 'fireRain': {
-      if (state.phase !== 'night') return fail('Feuerregen nur in der Nacht');
-      const ab = state.abilities.fireRain;
-      if (ab.cd > 0) return fail(`Feuerregen lädt noch (${Math.ceil(ab.cd)} s)`);
-      if (!Number.isFinite(action.x) || !Number.isFinite(action.y)) return fail('Ungültiges Ziel');
-      if (state.strikes.length >= CONFIG.limits.strikes) return fail('Zu viele Zauber gleichzeitig');
-      const def = CONFIG.abilities.fireRain;
-      ab.cd = def.cooldown * (hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1);
-      state.strikes.push({ x: action.x, y: action.y, t: def.delay, max: def.delay });
       return { ok: true };
     }
     default:

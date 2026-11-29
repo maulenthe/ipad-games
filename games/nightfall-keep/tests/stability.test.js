@@ -31,7 +31,7 @@ test('fuzz: 2000 random actions never crash or break invariants', () => {
     if (r < 0.35) action = { type: 'build', slot: randInt(fuzz, -2, s.slots.length + 2), building: pick(fuzz, [...types, 'castle', undefined, '__proto__']) };
     else if (r < 0.45) action = { type: 'rebuild', slot: randInt(fuzz, -1, s.slots.length) };
     else if (r < 0.55) action = { type: 'startNight' };
-    else if (r < 0.7) action = { type: 'fireRain', x: randInt(fuzz, -900, 900), y: pick(fuzz, [randInt(fuzz, -900, 900), NaN, Infinity]) };
+    else if (r < 0.7) action = { type: 'place', building: 'fireTrap', x: randInt(fuzz, -900, 900), y: pick(fuzz, [randInt(fuzz, -900, 900), NaN, Infinity]) };
     else if (r < 0.75) action = pick(fuzz, [null, {}, { type: 'nope' }, { type: 'build' }, 7]);
     else action = { type: '__tick', n: randInt(fuzz, 1, 120) };
 

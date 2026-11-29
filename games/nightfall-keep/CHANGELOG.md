@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.16.0 – 2026-11-30 · Feuerfallen am Tag planen
+
+- Baue eine Feuerfalle für 18 Gold an einer Straße. Vor dem Bau zeigt der Kreis die Wirkungsfläche. Die Falle hat zwei Ladungen pro Nacht.
+- Bodengegner lösen Feuerfallen von selbst aus. Im Kronrat wirkt auch der Burgsegen automatisch. Nachts kannst du zusehen oder zum Ergebnis springen.
+- Die Morgenbilanz zeigt, wie oft Feuerfallen auslösten, wie viele Gegner sie trafen und wie viele sie besiegten.
+- Baue die Falle für mehr Reichweite oder zusätzliche Ladungen aus. Bereits laufende Nächte und Verteidigungen bleiben erhalten.
+
 ## v0.15.0 – 2026-11-29 · Wald oder Steinbruch
 
 - Vergleiche vor der Eroberung, was dein Reich gewinnt. Wald erschließt günstige Palisaden. Ein Steinmetz erhöht die LP von Burg und Sperren. Die Vorschau nennt die neuen Angriffswege.

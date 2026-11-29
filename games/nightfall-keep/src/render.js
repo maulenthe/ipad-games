@@ -27,6 +27,7 @@ export function createRenderer(canvas) {
   const castleSprite = loadSprite('keep-castle');
   const stoneWallSprite = loadSprite('wall-segment');
   const gateSprite = loadSprite('gatehouse');
+  const trapSprite = loadSprite('fire-trap');
   const houseSprite = loadSprite('village-house');
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
@@ -451,6 +452,24 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
+  function drawTrap(slot) {
+    const { x, y, building } = slot;
+    const def = buildingDef(building.type, building.level, building.path);
+    const charged = blend > 0.5 ? building.charges : def.charges;
+    if (!drawSprite(ctx, trapSprite, x, y, 60)) {
+      shadow(x + 2, y + 7, 22, 9);
+      oval(ctx, x, y + 1, 22, 14, P.stone);
+      oval(ctx, x, y, 16, 10, A.woodDark);
+      oval(ctx, x, y, 10, 6, charged ? A.fire : A.ruin);
+    }
+    for (let i = 0; i < def.charges; i++) {
+      ctx.fillStyle = i < charged ? A.light : A.ruin;
+      ctx.beginPath();
+      ctx.arc(x + (i - (def.charges - 1) / 2) * 9, y + 19, 3, 0, TAU);
+      ctx.fill();
+    }
+  }
+
   function drawBarracks(x, y, flash) {
     shadow(x + 3, y + 15, 26, 8);
     ctx.fillStyle = flash ? A.flash : P.stone;
@@ -580,6 +599,7 @@ export function createRenderer(canvas) {
       for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
     } else if (b.type === 'palisade') drawPalisade(s, flash, b.path);
     else if (b.type === 'gate') drawGate(s, flash);
+    else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
       if (!drawSprite(ctx, barracksSprite, s.x, s.y - 3, 66)) drawBarracks(s.x, s.y, flash);
     }
@@ -705,19 +725,18 @@ export function createRenderer(canvas) {
   }
 
   function drawStrikes(state, z) {
-    const fr = CONFIG.abilities.fireRain;
     for (const s of state.strikes) {
       const k = 1 - s.t / s.max;
       ctx.strokeStyle = alpha(A.fire, 0.85);
       ctx.lineWidth = 3 / z;
       ctx.setLineDash([10 / z, 8 / z]);
-      ctx.beginPath(); ctx.arc(s.x, s.y, fr.radius, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, TAU); ctx.stroke();
       ctx.setLineDash([]);
       // A few glowing embers fall softly into the circle.
       ctx.fillStyle = A.fire;
       for (let i = 0; i < 7; i++) {
         const a = i * 0.9 + s.x * 0.01;
-        const r = fr.radius * (0.2 + ((i * 37) % 70) / 100);
+        const r = s.radius * (0.2 + ((i * 37) % 70) / 100);
         const tx = s.x + Math.cos(a) * r; const ty = s.y + Math.sin(a) * r;
         const h = (1 - k) * 160;
         ctx.globalAlpha = 0.4 + 0.6 * k;
@@ -786,7 +805,7 @@ export function createRenderer(canvas) {
   function drawRange(state, slot) {
     const b = slot.building;
     const def = b && !b.ruined ? buildingDef(b.type, b.level, b.path) : null;
-    const range = def?.range ?? def?.guardRange;
+    const range = def?.range ?? def?.guardRange ?? def?.blastRadius;
     if (!range) return;
     ctx.fillStyle = alpha(A.select, 0.16);
     ctx.strokeStyle = alpha(A.select, 0.9);
@@ -842,7 +861,7 @@ export function createRenderer(canvas) {
     if (preview) {
       const { x, y, kind, ux, uy } = preview;
       const { type, links = [] } = view.placement;
-      const baseRange = CONFIG.buildings[type].range ?? CONFIG.buildings[type].guardRange;
+      const baseRange = CONFIG.buildings[type].range ?? CONFIG.buildings[type].guardRange ?? CONFIG.buildings[type].blastRadius;
       const bonus = links.find(({ beneficiary, rule }) => beneficiary === type && rule.effect === 'range')?.rule.amount ?? 0;
       const radius = baseRange ? baseRange + bonus : CONFIG.placement.spacing / 2;
       ctx.strokeStyle = A.select;

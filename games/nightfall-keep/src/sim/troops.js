@@ -1,6 +1,6 @@
 // Troops: trained in barracks, defend the nearest attacked road at night, are spent to conquer regions.
 import { CONFIG } from '../config.js';
-import { buildingDef, farmSupport } from './rules.js';
+import { buildingDef, farmSupport, isRoadBarrier } from './rules.js';
 import { pointOnPath } from './map.js';
 import { hasDecree } from './council.js';
 
@@ -89,7 +89,7 @@ export function assignPosts(state) {
   if (attacked.length === 0) return;
   const posts = attacked.map((p) => {
     // Follow the closest standing wall to the front. Old anchors still mark a default post.
-    const wall = p.walls.find(({ slot }) => state.slots[slot].building && !state.slots[slot].building.ruined);
+    const wall = p.walls.find(({ slot }) => isRoadBarrier(state.slots[slot].building));
     const d = (wall?.d ?? p.walls[0]?.d ?? p.entryD) + T.postBehindWall;
     const pt = pointOnPath(p, d, tmp);
     return { x: pt.x, y: pt.y, px: -pt.uy, py: pt.ux };
