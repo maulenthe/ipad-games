@@ -38,11 +38,10 @@ export function morning(state) {
   if (hasDecree(state, 'blessing')) {
     state.council.mana = Math.max(state.council.mana, CONFIG.council.nodes.blessing.startMana);
   }
-  const ruins = state.slots.filter((s) => s.building?.ruined).length;
   const won = survived >= lastNight(state);
   if (won) state.result = victoryResult(state);
   const income = won ? 0 : morningIncome(state);
-  state.report = finishNightReport(state, income, ruins);
+  state.report = finishNightReport(state, income);
   for (const s of state.slots) {
     const b = s.building;
     if (!b) continue;

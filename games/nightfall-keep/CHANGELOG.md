@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.14.0 – 2026-11-29 · Nacht in fünf Sekunden
+
+- Tippe während des Angriffs auf „Nacht überspringen“. Die Zusammenfassung zeigt in fünf Sekunden, wie viele Gegner du besiegt hast und wie viel Schaden deine Burg erlitt.
+- Die Morgenbilanz zeigt, welche Palisaden hielten und aus welcher Richtung der meiste Schaden kam. Die Burg-LP bleiben auch tagsüber sichtbar.
+- Die erste Nacht läuft von selbst. Feuerregen bleibt freiwillig. Am ersten Morgen zeigt der Startknopf, dass du zuerst eine Region ansehen sollst.
+- Die Burg und aufgerüstete Steinmauern haben eigene Bilder.
+
 ## v0.13.0 – 2026-11-29 · Baue dein Reich im Verbund
 
 - Prüfe vor der Eroberung markierte Bauplätze, Rohstoffe, Beute und neue Angriffsrichtungen.

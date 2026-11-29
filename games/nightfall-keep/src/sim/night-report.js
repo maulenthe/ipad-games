@@ -8,7 +8,7 @@ export function noteDamage(state, pathId, damage) {
   roads[pathId] = (roads[pathId] ?? 0) + damage;
 }
 
-export function finishNightReport(state, income, ruins) {
+export function finishNightReport(state, income) {
   const log = state.nightReport;
   let strongest = null;
   let damage = 0;
@@ -20,12 +20,16 @@ export function finishNightReport(state, income, ruins) {
     damage = value;
   }
   return {
-    night: state.night, income, ruins,
+    night: state.night, income, ruins: state.slots.filter((slot) => slot.building?.ruined).length,
     seconds: Math.round(log.elapsed),
     kills: state.stats.kills - log.startKills,
     buildingsLost: state.stats.lost - log.startLost,
     troopsLost: (state.stats.troopsLost ?? 0) - log.startTroopsLost,
     castleDamage: Math.ceil(state.castle.maxHp - state.castle.hp),
+    castleHp: state.castle.hp,
+    castleMaxHp: state.castle.maxHp,
+    wallsHeld: state.slots.filter((slot) => slot.kind === 'wall' && slot.building && !slot.building.ruined).length,
+    wallsLost: log.breaches.length,
     strongest, damage: Math.round(damage),
   };
 }

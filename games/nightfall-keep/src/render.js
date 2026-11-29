@@ -24,6 +24,9 @@ const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 export function createRenderer(canvas) {
   const archerSprite = loadSprite('tower-archer');
   const barracksSprite = loadSprite('barracks');
+  const castleSprite = loadSprite('keep-castle');
+  const stoneWallSprite = loadSprite('wall-segment');
+  const houseSprite = loadSprite('village-house');
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
@@ -383,6 +386,15 @@ export function createRenderer(canvas) {
   function drawPalisade(s, flash, path) {
     const p = s;
     const px = -p.uy; const py = p.ux;
+    if (path === 'stone' && !flash) {
+      const angle = Math.atan2(py, px);
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(Math.cos(angle) < 0 ? angle + Math.PI : angle);
+      const drawn = drawSprite(ctx, stoneWallSprite, 0, -5, 76);
+      ctx.restore();
+      if (drawn) return;
+    }
     ctx.lineCap = 'round';
     ctx.lineWidth = 9;
     for (let i = -3; i <= 3; i++) {
@@ -506,7 +518,9 @@ export function createRenderer(canvas) {
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(s.x, s.y + 8, 24, 16, 0, 0, TAU); ctx.stroke();
     }
-    if (b.type === 'house') drawHouse(s.x, s.y, flash);
+    if (b.type === 'house') {
+      if (flash || !drawSprite(ctx, houseSprite, s.x, s.y - 6, 61)) drawHouse(s.x, s.y, flash);
+    }
     else if (b.type === 'archer') {
       if (!drawSprite(ctx, archerSprite, s.x, s.y - 5, 64)) {
         drawTower(s.x, s.y, flash);
@@ -557,6 +571,11 @@ export function createRenderer(canvas) {
     const flash = state.castle.hit > 0;
     const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     shadow(5, R * 0.9, R * 1.2, R * 0.35);
+    if (drawSprite(ctx, castleSprite, 0, -R * 0.38, R * 3.65)) {
+      if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
+      hpBar(0, R + 14, 70, state.castle.hp / state.castle.maxHp);
+      return;
+    }
     ctx.fillStyle = flash ? A.flash : P.stone;
     ctx.beginPath(); ctx.roundRect(-R * 0.8, -R * 0.8, R * 1.6, R * 1.6, 8); ctx.fill();
     for (const [dx, dy] of corners) {

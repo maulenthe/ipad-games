@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
 import { noteDamage } from '../src/sim/night-report.js';
 import { morning, startNight } from '../src/sim/day.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
@@ -27,7 +28,54 @@ test('the dawn report keeps losses, the strongest road and pre-repair castle dam
   assert.equal(state.report.buildingsLost, 1);
   assert.equal(state.report.troopsLost, 2);
   assert.equal(state.report.castleDamage, 12);
+  assert.equal(state.report.castleHp, state.castle.maxHp - 12);
   assert.equal(state.castle.hp, state.castle.maxHp);
+});
+
+test('skipping a running night produces exactly the same result as watching it', () => {
+  for (const campaign of ['short', 'classic']) {
+    const state = createState(7, 'normal', campaign);
+    const slot = state.slots.find((s) => s.regionId === 0 && s.kind === 'build');
+    assert.ok(applyAction(state, { type: 'build', slot: slot.id, building: 'archer' }).ok);
+    assert.equal(applyAction(state, { type: 'skipNight' }).ok, false);
+    startNight(state);
+    for (let i = 0; i < CONFIG.sim.tickRate * 2; i++) step(state, DT);
+    const watched = structuredClone(state);
+    assert.ok(applyAction(state, { type: 'skipNight' }).ok);
+    for (let i = 0; watched.phase === 'night' && i < 6000; i++) step(watched, DT);
+    assert.equal(state.phase, 'day');
+    assert.deepEqual(state, watched);
+    assert.equal(applyAction(state, { type: 'skipNight' }).ok, false, 'do not collect the same income twice');
+  }
+});
+
+test('skipping a losing battle preserves the cause and does not grant income', () => {
+  const state = createState(7, 'normal', 'short');
+  state.castle.hp = 1;
+  startNight(state);
+  assert.ok(applyAction(state, { type: 'skipNight' }).ok);
+  assert.equal(state.phase, 'lost');
+  assert.equal(state.report.income, 0);
+  assert.equal(state.report.castleHp, 0);
+  assert.ok(state.result.direction);
+  assert.ok(state.result.enemy);
+});
+
+test('v11 morning reports regain the missing before-repair castle reading', () => {
+  const state = createState(7, 'normal', 'short');
+  startNight(state);
+  state.castle.hp -= 37;
+  morning(state);
+  state.saveVersion = 11;
+  delete state.report.castleHp;
+  delete state.report.castleMaxHp;
+  delete state.report.wallsHeld;
+  delete state.report.wallsLost;
+  const restored = deserialize(serialize(state));
+  assert.equal(restored.saveVersion, SAVE_VERSION);
+  assert.equal(restored.report.castleHp, state.castle.maxHp - 37);
+  assert.equal(restored.castle.hp, state.castle.hp);
+  assert.equal(restored.report.wallsHeld, undefined, 'old reports did not count surviving walls');
 });
 
 test('long nights accelerate in fixed ticks and migrate a running fight', () => {

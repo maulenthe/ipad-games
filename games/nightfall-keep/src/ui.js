@@ -147,7 +147,7 @@ export function createUI(root, handlers) {
     showMenuPanel(
       el('h2', {}, 'So spielst du'),
       el('p', {}, 'Baue tagsüber Häuser, Türme und Mauern. Die Pfeile zeigen die nächste Angriffsrichtung.'),
-      el('p', {}, 'Tippe auf „Nacht starten“. Türme und Truppen kämpfen selbst. Setze Feuerregen ein.'),
+      el('p', {}, 'Tippe auf „Nacht starten“. Türme und Truppen kämpfen selbst. Du kannst zusehen, die Nacht überspringen oder Feuerregen einsetzen.'),
       el('p', {}, 'Baue eine Kaserne und erobere Regionen. Beschließe im Kronrat, wie du dein Reich stärkst.'),
       menuButton('Gegner anzeigen', showEnemies),
       menuButton('Zurück', openMenu),
@@ -197,23 +197,55 @@ export function createUI(root, handlers) {
   const reportBtn = el('button', { class: 'btn report-open hidden', onclick: handlers.onNightReport }, 'Morgenbilanz');
   root.append(mainBtn, councilBtn, constructionBtn, reportBtn);
 
-  function showNightReport(report) {
+  const summary = el('div', { class: 'night-summary hidden' });
+  const summaryProgress = el('progress', { max: CONFIG.nights.summarySeconds, 'aria-label': 'Verbleibende Zusammenfassung' });
+  root.append(summary);
+
+  function showNightSummary(report, phase) {
+    const title = el('h2', {}, 'Nacht ' + report.night + ' im Überblick');
+    const art = menuArt(phase === 'lost' ? 'lost' : undefined);
+    summaryProgress.value = 0;
+    summary.replaceChildren(el('section', { class: 'panel', 'aria-label': 'Nachtzusammenfassung' },
+      title, art,
+      el('p', { class: 'summary-outcome' }, phase === 'lost' ? 'Die Burg ist gefallen.' : 'Die Burg hält stand.'),
+      el('div', { class: 'summary-numbers' },
+        el('span', {}, '⚔ ', el('b', {}, fmt(report.kills)), ' Gegner besiegt'),
+        el('span', {}, '🏰 ', el('b', {}, fmt(report.castleDamage)), ' Burg-LP verloren')),
+      summaryProgress));
+    summary.classList.remove('hidden');
+  }
+
+  function closeNightSummary() {
+    summary.classList.add('hidden');
+  }
+
+  function showNightReport(report, advice = '', back = null) {
     if (!report) return;
     const rows = [
       ['Einkommen', fmt(report.income) + ' Gold'],
       ['Ruinen im Reich', fmt(report.ruins)],
     ];
     if (report.seconds !== undefined) {
-      rows.push(['Dauer bei 1×', fmt(report.seconds) + ' s'], ['Besiegte Gegner', fmt(report.kills)],
+      rows.push(['Kampfdauer bei 1×', fmt(report.seconds) + ' s'], ['Besiegte Gegner', fmt(report.kills)],
         ['Verlorene Gebäude', fmt(report.buildingsLost)], ['Verlorene Truppen', fmt(report.troopsLost)],
-        ['Fehlende Burg-LP vor Reparatur', fmt(report.castleDamage)]);
+        ['Verlorene Burg-LP vor Reparatur', fmt(report.castleDamage)]);
     }
-    openModal(el('h2', {}, 'Morgenbilanz · Nacht ' + report.night),
+    if (report.wallsHeld !== undefined) {
+      rows.push(['Palisaden intakt', fmt(report.wallsHeld)], ['Palisaden in dieser Nacht gefallen', fmt(report.wallsLost)]);
+    }
+    const walls = (report.wallsHeld ?? 0) + (report.wallsLost ?? 0);
+    openModal(el('h2', {}, (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night),
+      ...(report.castleMaxHp ? [el('div', { class: 'report-castle' },
+        el('b', {}, '🏰 ' + fmt(Math.ceil(report.castleHp)) + ' / ' + fmt(report.castleMaxHp) + ' Burg-LP vor Reparatur'),
+        el('meter', { min: 0, max: report.castleMaxHp, value: report.castleHp, 'aria-label': 'Burg-LP vor Reparatur' }))] : []),
       el('dl', { class: 'night-report' },
         ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)])),
+      ...(walls ? [el('meter', { class: 'report-walls', min: 0, max: walls, value: report.wallsHeld,
+        'aria-label': 'Intakte Palisaden am Ende der Nacht' })] : []),
       el('p', {}, report.strongest ? 'Meiste Schäden aus ' + report.strongest + ' · ' + fmt(report.damage) + ' LP'
         : report.seconds === undefined ? 'Die frühere Bilanz enthält nur Einkommen und Ruinen.' : 'Burg und Gebäude blieben unbeschädigt.'),
-      menuButton('Schließen', closeModal, true));
+      ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
+      menuButton(back ? 'Zum Ergebnis' : 'Schließen', back ?? closeModal, true));
   }
 
   function showCouncil(state) {
@@ -455,6 +487,7 @@ export function createUI(root, handlers) {
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
         ...row('Verdientes Gold', st.goldEarned)),
+      ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, '', () => showEnd(state)))] : []),
       menuButton('Hauptmenü', openMenu, true),
     );
   }
@@ -513,6 +546,9 @@ export function createUI(root, handlers) {
     openRegion,
     closeSlot,
     showEnd,
+    showNightSummary,
+    closeNightSummary,
+    setNightSummaryProgress(seconds) { summaryProgress.value = Math.min(CONFIG.nights.summarySeconds, seconds); },
     showNightReport,
     showCouncil,
     showError,
@@ -529,7 +565,7 @@ export function createUI(root, handlers) {
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
       const blessingUnlocked = hasDecree(state, 'blessing');
       const blessingReady = state.council.mana >= blessingCost && state.castle.hp < state.castle.maxHp;
-      const key = `${lastNight(state)}|${view.guiding}|${state.council.points}|${blessingUnlocked}|${blessingReady}|${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
+      const key = `${lastNight(state)}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${blessingUnlocked}|${blessingReady}|${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
       if (key === lastHud) return;
       lastHud = key;
       progress.max = lastNight(state);
@@ -540,8 +576,12 @@ export function createUI(root, handlers) {
       councilBtn.textContent = '👑 Kronrat · ' + fmt(state.council.points);
       blessingButton.classList.toggle('hidden', !blessingUnlocked);
       blessingButton.disabled = !blessingReady;
-      mainBtn.disabled = night;
-      mainBtn.textContent = day ? `🌙 Nacht ${state.night} starten` : night ? `⚔ Noch ${left} Gegner` : 'Ergebnis zeigen';
+      mainBtn.disabled = day && view.inspectFirst;
+      if (night) {
+        mainBtn.replaceChildren(el('span', {}, '⏩ Nacht überspringen'), el('small', {}, `Noch ${left} Gegner`));
+      } else {
+        mainBtn.textContent = day ? view.inspectFirst ? 'Erst Region prüfen' : `🌙 Nacht ${state.night} starten` : 'Ergebnis zeigen';
+      }
       mainBtn.classList.toggle('ended', !day && !night);
       abilityBar.classList.toggle('hidden', !night);
       abilityBtn.classList.toggle('armed', !!view.armed);
@@ -558,8 +598,9 @@ export function createUI(root, handlers) {
       const key = JSON.stringify(items);
       if (key === lastResources) return; // called every frame – only touch the DOM on change
       lastResources = key;
-      resPill.replaceChildren(...items.map(([icon, value]) =>
-        el('span', { class: 'res' }, `${icon} `, el('b', {}, String(value)))));
+      resPill.replaceChildren(...items.map(([icon, value, health]) =>
+        el('span', { class: health ? 'res castle-resource' : 'res' }, `${icon} `, el('b', {}, String(value)),
+          ...(health ? [el('meter', { min: 0, max: health[1], value: health[0], 'aria-label': 'Burg-LP' })] : []))));
     },
   };
 }
