@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (Gesellschafter, 2026-11-29 23:40) **Feuerregen aus der Nacht entfernen.** In der Nacht gibt es keine aktive Fähigkeit mehr (keine aktive Rolle in der Nacht). Mache daraus eine **Feuerfalle**, die du am Tag platzierst: Kosten, Wirkungsfläche als Kreis in der Vorschau, Abklingzeit oder Ladungen pro Nacht. Die Morgenbilanz zeigt, was die Falle bewirkt hat. Spielstand-Migration: ein laufender Feuerregen-Cooldown entfällt. Tutorial-Text anpassen.
+
 - [ ] [NORMAL] (Art, 2026-11-29) Die ersten Sprites aus der Bild-KI liegen in `assets/`: `keep-castle.png`, `wall-segment.png`, `tower-archer.png`, `gatehouse.png` (1024², transparent, Stil in `assets/style.txt`). Binde sie im Festungsbau ein: Burg, Mauer, Schützenturm, Tor. Skaliere sie auf die Bauflächen. Der Canvas-Ersatz bleibt, bis ein Bild geladen ist. Bestelle fehlende Teile (Fallen, Häuser, Gegner) über `assets/requests.json` im selben Stil. → NK-023 bindet Burg und Steinmauer ein und bestellt das Haus. Das Tor folgt mit der Spielregel.
 
 - [ ] [NORMAL] (QA, 2026-11-29) Das Angriffs-Schild „3 Plünderer“ liegt auf dem Regionsnamen „Nordostheide“. Ich lese nur „3 Pl…“ und „Nordostheide“ übereinander. Erwartung: Ich lese auf einen Blick, wie viele Gegner aus welcher Richtung kommen. Vorschlag: Das Schild weicht dem Regionsnamen aus (z. B. auf der Straße weiter nach innen setzen), oder der Regionsname rückt zur Seite.

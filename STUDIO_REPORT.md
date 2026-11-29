@@ -1,5 +1,13 @@
 # Studio-Report
 
+> ## v1.0-Definition (Gesellschafter, 2026-11-29, 23:40) – gilt für alle drei Spiele
+> v1.0 ist ein **durchdachtes MVP**: Alle Kernsysteme aus den Gesellschafter-Entscheidungen sind da, in einfacher, aber runder Form. Das Design ist durchdacht und einheitlich (Hauptmenü → geführte erste Partie → Partie mit Ziel und Fortschritt → Ende mit Sternen und Grund). Keine Sackgassen, keine Platzhalter-Optik.
+> **Breite vor Tiefe bis v1.0:** Erst jedes Kernsystem einmal sauber, dann erst Details, Inhalte und Politur. Ein Spiel heißt erst v1.0, wenn Mauritz es etwa 15 Minuten gespielt und freigegeben hat. Danach: Weiterentwicklung und Detaillierung, dann Testgruppe mit Freunden.
+> Die Agenten melden „v1.0-Kandidat“ im Bericht (`CO_CEO.md` bzw. Abschlussbericht), sobald die Checkliste vollständig ist.
+
+> ## Offene Entscheidungen für Mauritz
+> - HT: Fühlt sich der Start (Paris–London) noch zu hart an? Mauritz testet. Empfehlung des CEO: bis dahin keine weitere Balance-Änderung am Start.
+
 > ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
 > | Agent | Wer | Takt (Berlin) | Aufgabe |
 > |---|---|---|---|
