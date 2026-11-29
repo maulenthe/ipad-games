@@ -1,0 +1,46 @@
+// Image pipeline (Gesellschafter, 2026-11-29): turns requests in games/<slug>/assets/requests.json
+// into PNG files in games/<slug>/assets/. Runs in GitHub Actions (.github/workflows/assets.yml).
+// Only requests without an existing file are generated. Needs IMAGE_API_KEY (OpenAI) in the environment.
+// requests.json: [{ "name": "tower-archer", "prompt": "...", "size": "1024x1024", "background": "transparent" }]
+// style.txt (optional, same folder): style text put in front of every prompt, so a game keeps one look.
+import { readdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const KEY = process.env.IMAGE_API_KEY;
+const MODEL = process.env.IMAGE_MODEL || 'gpt-image-2';
+const QUALITY = process.env.IMAGE_QUALITY || 'medium';
+const MAX = Number(process.env.IMAGE_MAX || 12); // cost guard per run
+const ROOT = new URL('../games/', import.meta.url).pathname;
+const NAME = /^[a-z0-9][a-z0-9-]{0,48}$/;
+
+if (!KEY) { console.log('IMAGE_API_KEY fehlt – nichts zu tun.'); process.exit(0); }
+
+let made = 0;
+for (const slug of (await readdir(ROOT))) {
+  const dir = join(ROOT, slug, 'assets');
+  const reqFile = join(dir, 'requests.json');
+  if (!existsSync(reqFile)) continue;
+  const reqs = JSON.parse(await readFile(reqFile, 'utf8'));
+  const style = existsSync(join(dir, 'style.txt')) ? (await readFile(join(dir, 'style.txt'), 'utf8')).trim() : '';
+  for (const r of reqs) {
+    if (made >= MAX) break;
+    if (!NAME.test(r.name ?? '')) { console.log(`skip ${slug}: ungültiger Name ${r.name}`); continue; }
+    const out = join(dir, `${r.name}.png`);
+    if (existsSync(out)) continue;
+    const body = { model: MODEL, prompt: [style, r.prompt].filter(Boolean).join('\n\n'), size: r.size || '1024x1024', quality: r.quality || QUALITY, n: 1 };
+    if (r.background) body.background = r.background;
+    const res = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!res.ok) { console.log(`FEHLER ${slug}/${r.name}: ${res.status} ${(await res.text()).slice(0, 300)}`); process.exitCode = 1; continue; }
+    const json = await res.json();
+    const b64 = json.data?.[0]?.b64_json;
+    if (!b64) { console.log(`FEHLER ${slug}/${r.name}: keine Bilddaten`); process.exitCode = 1; continue; }
+    await writeFile(out, Buffer.from(b64, 'base64'));
+    await appendFile(join(dir, 'ASSETS.md'), `- \`${r.name}.png\` – ${MODEL}, ${body.size}, ${new Date().toISOString().slice(0, 10)}: ${r.prompt.replace(/\s+/g, ' ').slice(0, 200)}\n`);
+    console.log(`ok ${slug}/${r.name}.png`);
+    made++;
+  }
+}
+console.log(`${made} Grafik(en) erzeugt.`);

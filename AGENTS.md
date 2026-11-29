@@ -45,6 +45,8 @@ Codex besitzt Nightfall Keep und Hub Tycoon. Ziel: Bring beide Spiele auf eine e
 2. Alles, was Spielstände bricht, ohne dass eine Migration möglich ist.
 3. Alles außerhalb von `games/nightfall-keep/` und `games/hub-tycoon/`.
 
+**Grafik-Dateien:** Bild-KI-Wünsche über `games/<slug>/assets/requests.json` (Ablauf in `CLAUDE.md`, Technik-Regeln). Du darfst `requests.json` und `style.txt` in deinen Spielen anlegen.
+
 **Vorrang:** Offene Aufträge in `FEEDBACK.md` (vom Gesellschafter oder CEO) kommen vor eigenen Plänen. Ein CEO-Auftrag mit `SOFORT` kommt als Nächstes.
 Grundsätze aus `CLAUDE.md`: Erst Spaß, dann Inhalt, dann Politur. Lesbarkeit vor Effekten. Jedes Feature braucht eine echte Entscheidung.
 

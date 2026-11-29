@@ -90,6 +90,9 @@ Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-B
   - `src/render.js` – zeichnet nur, verändert keinen State.
   - `src/ui.js` – DOM-HUD und Panels.
   - `src/engine/` – Loop, Input, Kamera, Speichern. Darf pro Spiel erweitert werden.
+- **Grafik-Dateien per Bild-KI:** Trage Wünsche in `games/<slug>/assets/requests.json` ein (`[{ "name": "tower-archer", "prompt": "…", "size": "1024x1024", "background": "transparent" }]`, Name klein mit Bindestrich).
+  Den festen Stil des Spiels hält `assets/style.txt` (vor jeden Prompt gesetzt). Nach dem Merge auf `main` erzeugt die Action `assets.yml` die fehlenden PNGs und committet sie (`[ART]`).
+  Der Code lädt Bilder nur aus `assets/` und hat immer einen Canvas-Ersatz, solange ein Bild fehlt. Höchstens 12 neue Bilder pro Lauf; frag sparsam und gezielt.
 - **Tests:** `games/<slug>/tests/*.test.js` mit `node:test`. Jede neue Spielregel bekommt einen Test. Für Balancing: Simulationstests, z. B. „eine passive Strategie verliert bis Nacht 5, eine sinnvolle gewinnt“.
 - **Performance:** 60 FPS auf dem iPad. Keine Allokationen pro Frame in heißen Schleifen, wenn vermeidbar.
 - **Sprache:** Code und Kommentare auf Englisch, alle Texte im Spiel und alle Doku-Dateien auf Deutsch.

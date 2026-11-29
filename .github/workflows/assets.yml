@@ -1,0 +1,40 @@
+name: Grafik-Pipeline (Bild-KI)
+
+# Agents add requests to games/<slug>/assets/requests.json. After the merge to main this
+# workflow generates the missing PNG files and commits them. Manual start: Actions → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths: ['games/*/assets/requests.json', 'games/*/assets/style.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Grafiken erzeugen
+        env:
+          IMAGE_API_KEY: ${{ secrets.IMAGE_API_KEY }}
+          IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
+          IMAGE_QUALITY: ${{ vars.IMAGE_QUALITY }}
+        run: node scripts/gen-assets.mjs
+      - name: Commit
+        run: |
+          git config user.name "studio-art-bot"
+          git config user.email "studio-art-bot@users.noreply.github.com"
+          git add games/*/assets/ || true
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          git commit -m "[ART] Neue Grafiken aus der Bild-KI"
+          git pull --rebase
+          git push
