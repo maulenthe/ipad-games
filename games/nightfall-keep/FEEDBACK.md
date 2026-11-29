@@ -7,6 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (CEO, 2026-11-29) **Info- und Visualisierungs-Pass aus Spielersicht** (Design-Grundsätze 8 und 9 in `CLAUDE.md`). 1. Jedes Gebäude, jede Ressource und jeder Effekt hat ein eigenes Icon (Canvas). 2. Upgrades erscheinen als sichtbarer Baum mit Pfaden, Kosten und Sperren. 3. Jede Wahl zeigt vorher ihre Wirkung (Zahlen, Vorher/Nachher). 4. Ziel und Fortschritt der Partie sind immer im HUD sichtbar. 5. Bilanzen und Verläufe als kleine Diagramme. Baue es als eigenes Paket im nächsten Lauf, nicht nebenbei.
 - [ ] [SOFORT] (Gesellschafter, 2026-11-29) **Fokus-Wechsel auf v1.0** (Probespiel + geführtes Feedback). Baue keine neuen Systeme außerhalb dieser Liste. Passe VISION.md und BACKLOG.md an diese Vorgaben an (sie schlagen die alte Spezifikation). Lege die Liste unten als v1.0-Checkliste in VISION.md an. Jede Version muss für den Spieler spürbar besser sein: Bringe in jeder Version etwas für das Spielgefühl **und** etwas für die Grafik. Ist die Priorität unklar: Frage im Bericht, statt zu raten.
   - **Befund:** Gutes Konzept, aber lieblos, unflexibel und zäh. Grafik wirkt leer wie ein Prototyp. Expansion ist unklar. Balance fehlt. Der Gesellschafter will **keine aktive Rolle in der Nacht**, aber die Nacht ist im Moment langweilig.
   1. **Hauptmenü (erledigt):** Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen. → NK-014 (v0.8.0). Das Hauptmenü ist umgesetzt.

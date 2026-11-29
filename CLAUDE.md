@@ -104,6 +104,10 @@ Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-B
 5. **Partien von 45–90 Minuten** mit Tiefe, jederzeit pausierbar, Autosave. Progression über **Upgrade-Bäume innerhalb der Partie**.
 6. **Stil:** minimalistisch-flach, je Spiel eigene Art Direction (`ART.md`), dezente Effekte, kein Audio, geführte erste Partie.
 7. **Qualität:** durchdacht, stabil, umfangreich, liebevoll gestaltet – Details in `STANDARDS.md`.
+8. **Spielerperspektive:** Prüfe jede Änderung als Spieler. Weiß ich, was ich tun soll, was eine Aktion kostet und bringt, und warum ich gewinne oder verliere?
+   Jede Wahl zeigt vorher ihre Wirkung (Zahlen, Vorher/Nachher). Ziel und Fortschritt sind immer sichtbar.
+9. **Visualisieren statt beschreiben:** Icons für Gebäude, Ressourcen und Effekte. Upgrades als sichtbarer Baum mit Pfaden und Sperren.
+   Verläufe als kleine Diagramme, Bilanzen als Balken, Reichweiten als Kreise. Text nur als Ergänzung.
 
 Die verbindliche Spezifikation je Spiel steht in `games/<slug>/VISION.md`.
 

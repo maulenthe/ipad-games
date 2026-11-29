@@ -28,6 +28,8 @@
 > 2. **Grafik-Fundament:** Zeichenhelfer und Palette in `theme.js` / `render`-Modulen (Schatten, Konturen, Licht, sanfte Animationen). Neue Grafik nutzt nur diese Helfer.
 > 3. **v1.0-Checkliste:** In `VISION.md` abhaken, was fertig ist. Der PR nennt den Stand („7/10 erledigt“).
 > Schnelle Pakete dazwischen: Texte, Feedback-Effekte, Übergänge, Lesbarkeit, Bugfixes.
+> **Neu (Gesellschafter, 20:00):** Design-Grundsätze 8 und 9 in `CLAUDE.md` (Spielerperspektive, Visualisieren statt beschreiben). Lieber größere, runde Pakete mit sichtbarem Ergebnis.
+> Ein QA-Agent (Claude) spielt alle 2 Stunden alle drei Spiele und schreibt Befunde als Auftrag in `FEEDBACK.md`.
 
 ## 2026-11-29 · Tages-Review (09:45)
 
