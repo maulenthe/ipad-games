@@ -7,11 +7,13 @@ import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistic
 import { stepEnemies, stepTowers, stepShells, stepMines, stepPuddles, stepFx } from './combat.js';
 import { stepWaves, checkWaveEnd } from './waves.js';
 import { newStats } from './stats.js';
+import { level } from './difficulty.js';
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
-export function createState(seed = Date.now(), mapId = CONFIG.defaultMap) {
+export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default) {
   const map = getMap(mapId);
+  const lvl = level(difficulty);
   const state = {
     saveVersion: SAVE_VERSION,
     seed,
@@ -19,14 +21,16 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap) {
     tick: 0,
     time: 0, // simulated seconds
     mapId,
+    difficulty: lvl.id, // easy | normal | iron (SL-013)
+    endless: false, // true after "Weiterspielen (Endlos)": waves go on after the victory
     world: { cols: map.cols, rows: map.rows },
     nextId: 1,
     netRev: 0, // bumped whenever buildings change (network cache key)
-    gold: CONFIG.economy.startGold,
-    lives: CONFIG.economy.startLives,
+    gold: lvl.gold,
+    lives: lvl.lives,
     fp: 0, // research points
     tech: {}, // researched nodes: { id: true }
-    phase: 'build', // build | wave | won | lost
+    phase: 'build', // build | wave | won | lost (in endless mode the match ends with 'lost')
     wave: 0, // number of the current / last started wave
     countdown: CONFIG.waves.firstBuildSeconds,
     hold: false, // tutorial: the build countdown stops while true

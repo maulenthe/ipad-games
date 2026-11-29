@@ -2,6 +2,8 @@
 // Pure and deterministic like the rest of src/sim – the UI only reads summarize().
 import { CONFIG } from '../config.js';
 import { def } from './network.js';
+import { level, startLives } from './difficulty.js';
+import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /** Fresh statistics block for a new match (state.stats). */
 export function newStats() {
@@ -77,7 +79,7 @@ const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
 export function summarize(state) {
   const s = ensureStats(state);
   const C = CONFIG.stats;
-  const won = state.phase === 'won';
+  const won = state.phase === 'won' || !!state.endless; // endless mode starts after the victory
   const towers = Object.entries(s.killsBy)
     .map(([type, kills]) => ({ type, name: def(type).short, kills, share: pct(kills, s.kills) }))
     .sort((a, b) => b.kills - a.kills);
@@ -92,7 +94,8 @@ export function summarize(state) {
 
   // One tip that explains the most likely reason for a defeat (or praises a clean win).
   let tip;
-  if (won) tip = state.lives >= CONFIG.economy.startLives ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;
+  if (state.endless) tip = C.tips.endless.replace('{n}', String(Math.max(0, state.wave - 1 - waveCount())));
+  else if (won) tip = state.lives >= startLives(state) ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;
   else if (ready < C.readyWarn * 100) tip = C.tips.ammo.replace('{n}', String(100 - ready));
   else if (spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow) tip = C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal)));
   else if (Object.keys(state.tech ?? {}).length < C.fewResearch) tip = C.tips.research;
@@ -100,6 +103,9 @@ export function summarize(state) {
 
   return {
     won,
+    endless: !!state.endless,
+    difficulty: level(state.difficulty).name,
+    startLives: startLives(state),
     wave: state.wave,
     lives: state.lives,
     time: state.time,

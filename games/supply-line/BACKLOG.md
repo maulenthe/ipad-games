@@ -7,17 +7,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Stand v0.10.0:** Karte 2 „Messingküste“ mit Kartenwahl ist fertig (SL-012).
-> Nächster Schritt laut „Später“: SL-013 Schwierigkeitsgrade und Endlos-Modus. Der CEO kann die Reihenfolge nach dem Spieltest des Gesellschafters ändern.
-> Offene Beobachtung: Auf der Messingküste ist der Engpass am HQ der Durchsatz (6/s). Der Bot gewinnt nur knapp, wenn er früh „Depot II“ erforscht.
-
-### SL-013 Schwierigkeitsgrade + Endlos-Modus
-- [ ] Schwierigkeit „Leicht / Normal / Eisern“ bei „Neue Partie“ (VISION §10). Werte in `config.js` (z. B. Lebenspunkte der Gegner, Startgold, Leben).
-- [ ] Rekord je Karte und Schwierigkeit.
-- [ ] Nach dem Sieg: „Weiterspielen (Endlos)“. Die Wellen wachsen weiter. Rekord = erreichte Welle (VISION §3.5).
-- [ ] Bot-Test je Schwierigkeit: Leicht gewinnt der passive Start länger, Eisern gewinnt der solide Bot nicht ohne Ausbau.
-
-## Als Nächstes (Sprint-Reihenfolge)
+> **Stand v0.11.0:** Schwierigkeiten und Endlos-Modus sind fertig (SL-013). Nächster Schritt: SL-018 Spielgefühl-Pass (CEO-Vorgabe).
+> Karte 3 (SL-015) erst nach Rückmeldung des Gesellschafters.
+> Offene Frage: Der solide Bot verliert auf „Eisern“ in Welle 12. Er verliert auch auf „Normal“ 9 Leben in Welle 10–12. Ob ein Mensch „Eisern“ gewinnt, zeigt erst ein Spieltest. Stelle sonst die Werte in `CONFIG.difficulty` nach.
 
 ### SL-018 Spielgefühl-Pass (CEO-Review 2026-11-29, vor SL-014)
 Der Release-Kandidat steht. Vor neuen Inhalten (SL-014, SL-015) wird der Kern angenehmer. Grundlage: eigene Ideen des Agenten und CEO-Spieltest.
@@ -49,6 +41,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-013 Schwierigkeit Leicht/Normal/Eisern (Werte in `config.js`, Wahl bei „Neue Partie“), Rekord je Karte und Schwierigkeit, Endlos-Modus nach dem Sieg (Wellen 31–40 im Kreis, mehr Gegner, +5 % LP je Welle, Leviathan alle 10 Wellen). Bots: Leicht – passiv verliert in Welle 4 statt 3, nur Armbrüste in Welle 18 statt 15; solider Bot gewinnt ohne Verlust. Eisern – solider Bot verliert in Welle 12. Endlos – solider Bot hält bis Welle 42 (Kohlental) bzw. 46 (Messingküste) – v0.11.0
 
 - SL-012 Karte 2 „Messingküste“: 2 Pfade von 2 Stegen, die sich am HQ vereinen, Wasser (nicht bebaubar), nur 3 Kohlefelder, Lebenspunkte-Anstieg ab Welle 20 (`hpRamp`). Kartenwahl mit Vorschaubild und Rekord je Karte, Tipps mit Orten der Karte, Zielmodus „Erster“ zählt die Reststrecke bis zum Ausgang. Bot `SOLID_M` gewinnt Welle 40 mit 8 Leben (≈ 82 min), `PASSIVE_M` verliert in Welle 3 – v0.10.0
 

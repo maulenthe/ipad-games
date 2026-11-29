@@ -3,7 +3,7 @@
 import { CONFIG } from '../config.js';
 import { checkPlacement, makeBuilding, buildingAt } from './buildings.js';
 import { def } from './network.js';
-import { startWave } from './waves.js';
+import { startWave, continueEndless } from './waves.js';
 import { research, checkDepotUpgrade, nextDepotStage } from './tech.js';
 import { upgradeTower } from './towers.js';
 import { isOver } from './state.js';
@@ -15,6 +15,9 @@ export function refundFor(b) {
 }
 
 export function applyAction(state, action) {
+  if (action.type === 'endless') {
+    return continueEndless(state) ? { ok: true } : { ok: false, reason: 'Endlos geht erst nach dem Sieg' };
+  }
   if (isOver(state) && action.type !== 'noop') return { ok: false, reason: 'Die Partie ist vorbei' };
   switch (action.type) {
     case 'build': {

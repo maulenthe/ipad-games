@@ -4,6 +4,7 @@ import { CONFIG } from '../config.js';
 import { spawnEnemy } from './combat.js';
 import { recordEarn, recordWave } from './stats.js';
 import { getMap } from './map.js';
+import { level } from './difficulty.js';
 
 const W = CONFIG.waves;
 
@@ -12,9 +13,28 @@ export function waveCount() {
   return Math.min(W.victoryWave, W.list.length);
 }
 
+/**
+ * Spec of wave num: { hp, groups }. Waves after the list are endless waves (VISION §3.5): they repeat
+ * the groups of the cycle waves, with more enemies in the same time and compound HP growth.
+ */
+export function waveSpec(num) {
+  if (num < 1) return null;
+  if (num <= W.list.length) return W.list[num - 1];
+  const E = W.endless;
+  const k = num - W.list.length;
+  const [from, to] = E.cycle;
+  const base = W.list[from - 1 + ((k - 1) % (to - from + 1))];
+  const more = 1 + E.countGrowth * k;
+  return {
+    hp: W.list[W.list.length - 1].hp * (1 + E.hpGrowth) ** k,
+    groups: base.groups.map(([type, count, interval, delay]) =>
+      (CONFIG.enemies[type].boss ? [type, count, interval, delay] : [type, Math.round(count * more), interval / more, delay])),
+  };
+}
+
 /** Groups of a wave as objects. */
 export function waveGroups(num) {
-  const spec = W.list[num - 1];
+  const spec = waveSpec(num);
   if (!spec) return [];
   return spec.groups.map(([type, count, interval, delay]) => ({ type, count, interval, delay }));
 }
@@ -61,8 +81,8 @@ export function mapHpFactor(mapId, num) {
 export function startWave(state, early = false) {
   if (state.phase !== 'build') return false;
   const num = state.wave + 1;
-  const spec = W.list[num - 1];
-  if (!spec || num > waveCount()) return false;
+  const spec = waveSpec(num);
+  if (!spec || (num > waveCount() && !state.endless)) return false;
   const bonus = early ? earlyBonus(state) : 0;
   const queue = [];
   const routes = getMap(state.mapId).routes.length;
@@ -78,7 +98,7 @@ export function startWave(state, early = false) {
   state.phase = 'wave';
   state.waveTime = 0;
   state.spawnQueue = queue;
-  state.waveHp = spec.hp * mapHpFactor(state.mapId, num);
+  state.waveHp = spec.hp * mapHpFactor(state.mapId, num) * level(state.difficulty).hp;
   state.countdown = 0;
   return bonus;
 }
@@ -106,7 +126,19 @@ export function checkWaveEnd(state) {
   recordEarn(state, bonus);
   state.lastBonus = bonus;
   recordWave(state);
-  if (state.wave >= waveCount()) { state.phase = 'won'; return; }
+  if (state.wave >= waveCount() && !state.endless) { state.phase = 'won'; return; }
   state.phase = 'build';
   state.countdown = W.buildSeconds;
+}
+
+/**
+ * "Weiterspielen (Endlos)" after the victory: the match goes on with growing waves until the
+ * lives run out. The record then counts the wave reached.
+ */
+export function continueEndless(state) {
+  if (state.phase !== 'won' || state.endless) return false;
+  state.endless = true;
+  state.phase = 'build';
+  state.countdown = W.buildSeconds;
+  return true;
 }

@@ -389,3 +389,8 @@ textarea {
 .map-card .blurb { font-size: 15px; color: var(--muted); line-height: 1.35; }
 .map-card .rec { font-size: 14px; color: var(--gold); font-variant-numeric: tabular-nums; }
 .warn-line { color: var(--warn); font-size: 15px; }
+.diff-row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.diff-row .ctl-label { margin-top: 0; white-space: nowrap; }
+.seg.diff { flex: 1; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 0; }
+.seg.diff .seg-btn { font-size: 16px; }
+.diff-blurb { font-size: 15px; color: var(--muted); margin: 8px 0 0; min-height: 1.4em; }
