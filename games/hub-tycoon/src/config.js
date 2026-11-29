@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.4.0',
+  version: '0.5.0',
 };
 
 export const CONFIG = {
@@ -67,7 +67,21 @@ export const CONFIG = {
   report: {
     weeksPerMonth: 4, // the monthly report covers this many weeks
   },
+  fleet: {
+    refitDays: 1,
+  },
   planes: {
+    turboprop: {
+      name: 'Turboprop',
+      seats: 50,
+      speed: 260,
+      price: 220_000,
+      maintenancePerWeek: 4_000,
+      fuelPerKm: 1.4,
+      turnaroundDays: 0.5,
+      range: 1250,
+      resale: 0.6,
+    },
     narrow: {
       name: 'Narrowbody',
       seats: 150,
@@ -78,6 +92,18 @@ export const CONFIG = {
       turnaroundDays: 0.75,
       range: 4000,
       resale: 0.6,
+    },
+    widebody: {
+      name: 'Widebody',
+      seats: 300,
+      speed: 420,
+      price: 1_200_000,
+      maintenancePerWeek: 24_000,
+      fuelPerKm: 7,
+      turnaroundDays: 1,
+      range: 6500,
+      resale: 0.6,
+      unlockYear: 2,
     },
   },
   demand: {

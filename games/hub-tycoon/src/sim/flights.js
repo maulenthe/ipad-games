@@ -4,6 +4,7 @@ import { distanceKm } from './geo.js';
 import { noteHappy, noteUnhappy, routeAdd, routeById } from './state.js';
 import { isHub, nextHop } from './network.js';
 import { addWaiting } from './demand.js';
+import { placePlane } from './fleet.js';
 
 /** Ticket price for one passenger over distKm at a price tier. */
 export function fare(distKm, tier = 'normal') {
@@ -106,12 +107,17 @@ function arrive(state, plane) {
   plane.t = 0;
   plane.wait = CONFIG.planes[plane.type].turnaroundDays;
   plane.lastRevenue = revenue;
+  if (plane.pendingRoute !== null) {
+    const target = routeById(state, plane.pendingRoute);
+    plane.pendingRoute = null;
+    if (target) placePlane(state, plane, target, true);
+  }
 }
 
 export function updatePlanes(state, dDays) {
   for (const plane of state.planes) {
     if (plane.route === null) continue;
-    if (plane.mode === 'ground') {
+    if (plane.mode !== 'air') {
       plane.wait -= dDays;
       if (plane.wait <= 0) depart(state, plane);
     } else {

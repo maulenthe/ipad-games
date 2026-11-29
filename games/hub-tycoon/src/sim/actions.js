@@ -1,10 +1,11 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
 // Returns { ok: true, ... } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
 import { CONFIG } from '../config.js';
-import { distanceKm, pairKey } from './geo.js';
+import { pairKey } from './geo.js';
 import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
+import { canServe, placePlane, planeUnlocked } from './fleet.js';
 
 const fail = (reason) => ({ ok: false, reason });
 
@@ -14,7 +15,7 @@ function openRoute(state, { a, b }) {
   if (a === b) return fail('Start und Ziel sind gleich');
   const key = pairKey(a, b);
   if (state.routes.some((r) => pairKey(r.a, r.b) === key)) return fail('Diese Route gibt es schon');
-  if (distanceKm(a, b) > CONFIG.planes.narrow.range) return fail('Zu weit für unsere Flugzeuge');
+  if (!Object.values(CONFIG.planes).some((model) => canServe({ a, b }, model))) return fail('Zu weit für unsere Flugzeuge');
   const cost = CONFIG.economy.routeOpenCost;
   if (state.cash < cost) return fail(`Zu wenig Geld (Route kostet ${money(cost)})`);
   state.cash -= cost;
@@ -33,7 +34,10 @@ function openRoute(state, { a, b }) {
 function closeRoute(state, { routeId }) {
   const route = routeById(state, routeId);
   if (!route) return fail('Route nicht gefunden');
-  for (const p of planesOnRoute(state, routeId)) parkPlane(p);
+  for (const plane of state.planes) {
+    if (plane.route === routeId) parkPlane(plane);
+    if (plane.pendingRoute === routeId) plane.pendingRoute = null;
+  }
   state.routes = state.routes.filter((r) => r.id !== routeId);
   // Passengers waiting for a destination that is no longer served stay until they give up.
   return { ok: true };
@@ -41,6 +45,7 @@ function closeRoute(state, { routeId }) {
 
 function parkPlane(plane) {
   plane.route = null;
+  plane.pendingRoute = null;
   plane.mode = 'ground';
   plane.t = 0;
   plane.wait = 0;
@@ -48,11 +53,12 @@ function parkPlane(plane) {
 }
 
 function buyPlane(state, { planeType = 'narrow' }) {
+  if (!Object.hasOwn(CONFIG.planes, planeType)) return fail('Unbekannter Flugzeugtyp');
   const T = CONFIG.planes[planeType];
-  if (!T) return fail('Unbekannter Flugzeugtyp');
+  if (!planeUnlocked(state, T)) return fail(`${T.name} ist ab Jahr ${T.unlockYear} verfügbar`);
   if (state.cash < T.price) return fail(`Zu wenig Geld (${T.name} kostet ${money(T.price)})`);
   state.cash -= T.price;
-  const plane = { id: state.nextId++, type: planeType, route: null, from: null, to: null, mode: 'ground', t: 0, wait: 0, load: [] };
+  const plane = { id: state.nextId++, type: planeType, route: null, from: null, to: null, mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
   state.planes.push(plane);
   return { ok: true, planeId: plane.id };
 }
@@ -62,28 +68,34 @@ function assignPlane(state, { routeId, planeId }) {
   if (!route) return fail('Route nicht gefunden');
   const plane = planeId != null
     ? state.planes.find((p) => p.id === planeId)
-    : state.planes.find((p) => p.route === null);
-  if (!plane) return fail('Kein freies Flugzeug im Hangar');
+    : state.planes.find((p) => p.route === null && canServe(route, CONFIG.planes[p.type]));
+  if (!plane) return fail('Kein passendes Flugzeug im Hangar');
   if (plane.route !== null) return fail('Flugzeug fliegt schon eine Route');
-  if (distanceKm(route.a, route.b) > CONFIG.planes[plane.type].range) return fail('Reichweite zu gering');
-  // Start at the end where more passengers wait for the other end.
-  const waitA = waitingFor(state, route.a, route.b);
-  const waitB = waitingFor(state, route.b, route.a);
-  const [from, to] = waitB > waitA ? [route.b, route.a] : [route.a, route.b];
-  Object.assign(plane, { route: routeId, from, to, mode: 'ground', t: 0, wait: CONFIG.planes[plane.type].turnaroundDays / 2, load: [] });
+  if (!canServe(route, CONFIG.planes[plane.type])) return fail('Reichweite zu gering');
+  placePlane(state, plane, route);
   return { ok: true, planeId: plane.id };
 }
 
-function waitingFor(state, at, dest) {
-  const ap = state.airports[at];
-  let n = 0;
-  for (const b of ap.waiting) if (b.dest === dest) n += b.n;
-  return n;
+function movePlane(state, { planeId, routeId }) {
+  const plane = state.planes.find((p) => p.id === planeId);
+  if (!plane || plane.route === null) return fail('Flugzeug auf der Route nicht gefunden');
+  const route = routeById(state, routeId);
+  if (!route) return fail('Route nicht gefunden');
+  if (plane.route === routeId) return fail('Flugzeug ist schon auf dieser Route');
+  if (plane.pendingRoute !== null) return fail('Flugzeug wechselt bereits die Route');
+  if (!canServe(route, CONFIG.planes[plane.type])) return fail('Reichweite zu gering');
+  const afterLanding = plane.mode === 'air';
+  if (afterLanding) plane.pendingRoute = routeId;
+  else placePlane(state, plane, route, true);
+  return { ok: true, planeId, afterLanding };
 }
 
 /** Convenience: use a free plane from the hangar, otherwise buy one – then assign it. */
 function addPlane(state, { routeId, planeType = 'narrow' }) {
-  if (!routeById(state, routeId)) return fail('Route nicht gefunden');
+  const route = routeById(state, routeId);
+  if (!route) return fail('Route nicht gefunden');
+  if (!Object.hasOwn(CONFIG.planes, planeType)) return fail('Unbekannter Flugzeugtyp');
+  if (!canServe(route, CONFIG.planes[planeType])) return fail('Reichweite zu gering');
   const idle = state.planes.find((p) => p.route === null && p.type === planeType);
   if (idle) return assignPlane(state, { routeId, planeId: idle.id });
   const bought = buyPlane(state, { planeType });
@@ -95,7 +107,7 @@ function unassignPlane(state, { routeId }) {
   const planes = planesOnRoute(state, routeId);
   if (planes.length === 0) return fail('Kein Flugzeug auf dieser Route');
   // Prefer a plane on the ground, then the emptiest one.
-  planes.sort((p, q) => (p.mode === 'ground' ? 0 : 1) - (q.mode === 'ground' ? 0 : 1) || onboard(p) - onboard(q));
+  planes.sort((p, q) => (p.mode === 'air' ? 1 : 0) - (q.mode === 'air' ? 1 : 0) || onboard(p) - onboard(q));
   parkPlane(planes[0]);
   return { ok: true, planeId: planes[0].id };
 }
@@ -132,7 +144,7 @@ function makeHub(state, { city }) {
   return { ok: true };
 }
 
-const HANDLERS = { openRoute, closeRoute, buyPlane, assignPlane, addPlane, unassignPlane, sellPlane, setPriceTier, makeHub };
+const HANDLERS = { openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
 
 export function applyAction(state, action) {
   if (state.over) return fail('Die Partie ist vorbei');

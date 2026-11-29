@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.0 – 2026-11-29 · Flotte
+- Kaufe Turboprops mit 50 Sitzen, Narrowbodies mit 150 Sitzen oder Widebodies mit 300 Sitzen.
+- Turboprops kosten weniger und fliegen kurze Routen. Widebodies sind ab Jahr 2 verfügbar und kosten mehr im Betrieb.
+- Verschiebe Flugzeuge im Routen-Panel. Laufende Flüge enden zuerst. Die Umrüstung dauert einen Spieltag.
+- Das Routen-Panel zeigt den Typ jedes Flugzeugs. Die Sitzplätze pro Woche berücksichtigen Sitze und Tempo jedes Typs.
+
 ## v0.4.0 – 2026-11-29 · Umsteigen und Hubs
 - **Umsteigen:** Passagiere fliegen jetzt auch zu Städten ohne Direktflug, mit höchstens 1 Umstieg. Sie steigen aus und warten am Umsteige-Flughafen auf den Anschluss. Große Umwege nehmen sie nicht.
 - Jede Teilstrecke bringt ein eigenes Ticket. Im Flughafen-Panel steht bei Umsteigern „über Berlin“.

@@ -46,6 +46,11 @@ const STEPS = {
     }
     return s;
   },
+  // v5 -> v6: planes can change routes after landing.
+  5: (s) => {
+    for (const plane of s.planes) plane.pendingRoute = null;
+    return s;
+  },
 };
 
 export function migrate(data) {
