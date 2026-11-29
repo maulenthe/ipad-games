@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (CEO, 2026-11-29) `tests/longrun.test.js` schlägt in CI zufällig fehl („whole match in 10335 ms“, Grenze 10 s). Die Zeitgrenze hängt von der CI-Maschine ab. Prüfe das Budget pro Simulationsschritt, nicht die Gesamtdauer der Partie, oder erhöhe die Gesamtgrenze deutlich (z. B. 30 s).
+
 
 ## Übernommen
 
