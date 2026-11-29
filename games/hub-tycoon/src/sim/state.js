@@ -6,9 +6,10 @@ import { dailyUpdate } from './demand.js';
 import { updatePlanes } from './flights.js';
 
 import { createDevelopment, hasDevelopment, recordProfit } from './development.js';
+import { createPlane } from './fleet.js';
 import { newUpgrades } from './airport.js';
 
-export const SAVE_VERSION = 8; // v5 also introduced state.service (see migrate.js)
+export const SAVE_VERSION = 9; // v5 also introduced state.service (see migrate.js)
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -29,12 +30,14 @@ export function createAirport(since = 0) {
   return { upgrades: newUpgrades(), waiting: [], acc: {}, full: false, overload: 0, since };
 }
 
-export function createState(seed = Date.now()) {
-  const unlocked = CITIES.slice(0, CONFIG.cities.startCount).map((c) => c.id);
+export function createState(seed = Date.now(), mode = 'free') {
+  const scenario = mode === 'scenario';
+  const unlocked = scenario ? [...CONFIG.scenario.cities] : CITIES.slice(0, CONFIG.cities.startCount).map((c) => c.id);
   const airports = {};
   for (const id of unlocked) airports[id] = createAirport();
   return {
     saveVersion: SAVE_VERSION,
+    mode: scenario ? 'scenario' : 'free',
     seed,
     rng: seedRng(seed),
     tick: 0,
@@ -45,12 +48,12 @@ export function createState(seed = Date.now()) {
     reputation: CONFIG.reputation.start,
     service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
     unlocked,
-    nextUnlockDay: CONFIG.cities.unlockEveryDays,
+    nextUnlockDay: scenario ? CONFIG.scenario.days + 1 : CONFIG.cities.unlockEveryDays,
     airports,
     routes: [],
-    planes: [],
+    planes: scenario ? [createPlane(1, CONFIG.scenario.aircraft, 0)] : [],
     hubs: [], // city ids with hub status
-    nextId: 1,
+    nextId: scenario ? 2 : 1,
     week: emptyWeek(),
     lastWeek: null,
     month: emptyWeek(),
@@ -200,5 +203,10 @@ export function step(state, dt) {
     dailyUpdate(state);
     if (!state.over) updateReputation(state);
     if (state.lastDay % CONFIG.time.daysPerWeek === 0) weekSettlement(state);
+    if (!state.over && state.mode === 'scenario' && state.lastDay >= CONFIG.scenario.days) {
+      const stars = CONFIG.scenario.passengers.filter((target) => state.stats.delivered >= target).length;
+      state.day = CONFIG.scenario.days;
+      state.over = { reason: 'scenario', day: state.day, stars };
+    }
   }
 }

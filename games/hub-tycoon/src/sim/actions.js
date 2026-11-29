@@ -6,7 +6,7 @@ import { pairKey } from './geo.js';
 import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
-import { canServe, placePlane, planeUnlocked } from './fleet.js';
+import { canServe, createPlane, placePlane, planeUnlocked } from './fleet.js';
 
 import { upgradePrice } from './airport.js';
 import { capacity } from './demand.js';
@@ -63,7 +63,7 @@ function buyPlane(state, { planeType = 'narrow' }) {
   if (!planeUnlocked(state, T)) return fail(`${T.name} ist über Airline-Entwicklung oder ab Jahr ${T.unlockYear} verfügbar`);
   if (state.cash < T.price) return fail(`Zu wenig Geld (${T.name} kostet ${money(T.price)})`);
   state.cash -= T.price;
-  const plane = { groundSince: state.day, id: state.nextId++, type: planeType, route: null, from: null, to: null, mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
+  const plane = createPlane(state.nextId++, planeType, state.day);
   state.planes.push(plane);
   return { ok: true, planeId: plane.id };
 }

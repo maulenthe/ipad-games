@@ -2,6 +2,20 @@
 
 > Festgelegt mit dem Gesellschafter am 2026-11-29. Entwicklungstempo: normal (Fokus des Studios liegt zuerst auf Supply Line).
 
+## v1.0-Checkliste
+
+Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026. Sie geben den Stand für die erste v1.0 vor.
+
+- [ ] **Hauptmenü:** Szenarien, Freies Spiel, Weiterspielen, Anleitung, Einstellungen. → Freies Spiel, Berlin–Paris und die Menüwege stehen. Mehr Szenarien folgen.
+- [ ] **Langsamer Early Game:** Klein starten (2–3 Städte, 1 Flugzeug, wenige Passagiere). Die Karte öffnet sich langsam. Tempo im Start deutlich ruhiger.
+- [ ] **Ziele als Wegweiser:** Kleine Aufträge führen durch den Start (z. B. „Verbinde Berlin–Paris“, „Kaufe das 2. Flugzeug“).
+- [ ] **Klare Gewinnanzeige:** Jede Route zeigt sichtbar Gewinn oder Verlust pro Monat.
+- [ ] **Weichen für das Late Game im Early Game:** Hub-Wahl, Airline-Profil (z. B. Billig/Premium), Flotten-Strategie (klein vs. groß, Kauf vs. Leasing), Expansion vs. Dichte. Jede Wahl braucht einen echten Trade-off.
+- [ ] **Druck:** Überfüllte Terminals (wie Mini Metro) und Finanzen (Kredite, Fixkosten, Pleite-Gefahr). Keine weiteren Druckquellen für v1.0.
+- [ ] **Struktur: Szenarien + Freies Spiel.** Kurze Szenarien mit Zielen und 1–3 Sternen. Dazu Highscore (Unternehmenswert), Jahresbilanz und Meilensteine.
+- [ ] **Grafik:** Schönere Karte (Gelände, Meer, Licht). Flughäfen wachsen sichtbar mit jedem Ausbau.
+- [ ] **Priorität:** Erst Early Game, Tempo und Balance. Danach Grafik.
+
 ## 1. Pitch
 
 **Baue eine Airline über Europa.** Ziehe Routen mit dem Finger, kaufe Flugzeuge, setze Preise, baue Flughäfen aus –
@@ -14,7 +28,7 @@ Transport Tycoon (Netz-Denken).
 
 | Thema | Entscheidung |
 |---|---|
-| Partiedauer | **45–90 Minuten** (≈ 5 Spieljahre), jederzeit pausierbar, Autosave |
+| Partiedauer | Kurze Szenarien sowie freies Spiel, jederzeit pausierbar mit Autosave |
 | Wirtschaftstiefe | **Mittelweg:** Netzdesign im Kern + Flotte, Ausbau, Ticketpreise. **Keine Konkurrenz-Airlines** |
 | Karte | **Europa** (~24 Städte, freigeschaltet über die Zeit) |
 | Progression | **Upgrade-Bäume im Spiel** (Flughafen-Ausbau + Airline-Entwicklungsbaum) |
@@ -27,7 +41,7 @@ Transport Tycoon (Netz-Denken).
 3. **Flugzeuge** kaufen oder leasen und Routen zuweisen; sie pendeln automatisch, nehmen Direkt- und (ab v0.3) Umsteigepassagiere mit.
 4. **Ticketpreis pro Route** (Regler: günstig / normal / premium): beeinflusst Nachfrage, Zufriedenheit und Marge.
 5. **Druck:** Wachsende Nachfrage, neue Städte. Überfüllte Terminals senken die **Reputation**; Reputation 0 oder Bankrott = Game Over.
-6. **Ziel:** Nach 5 Jahren zählt der **Unternehmenswert** (Kasse + Flotte + Ausbauten − Schulden). Danach optional weiterspielen.
+6. **Ziel:** Erreiche Szenarioziele und verdiene Sterne. Im freien Spiel misst der Unternehmenswert den Erfolg.
 
 ## 4. Wirtschaft
 
@@ -54,8 +68,8 @@ Flugzeuge können zwischen Routen verschoben werden (kurze Umrüstzeit).
 
 ## 7. Karte und Städte
 
-Stilisierte Europakarte (Küstenlinien als einfache Polygone). Start mit 6 Städten (Berlin, London, Paris, Rom, Madrid, Stockholm),
-alle paar Wochen kommt eine neue hinzu (Wien, Amsterdam, Warschau, Lissabon, Athen, Istanbul, Dublin, Prag, Kopenhagen, Zürich, Barcelona, München …).
+Stilisierte Europakarte (Küstenlinien als einfache Polygone). Ziel für v1.0: Beginne mit zwei bis drei Städten.
+Weitere Städte kommen schrittweise hinzu (Wien, Amsterdam, Warschau, Lissabon, Athen, Istanbul, Dublin, Prag, Kopenhagen, Zürich, Barcelona, München …).
 Stadtgröße (S/M/L) bestimmt Nachfrage und maximale Ausbaustufe.
 
 ## 8. Bedienung (iPad)
@@ -65,13 +79,13 @@ Flotten-Leiste unten (Flugzeuge kaufen, per Tap einer Route zuweisen). Oben: Kas
 
 ## 9. Look & Feel
 
-Dunkler Hintergrund, Küstenlinien in gedecktem Blaugrau, Flughäfen als weiße Kreise (Größe = Stadtgröße), Routen als farbige Bögen,
+Helles Kartenpapier, dezente Küstenlinien, Flughäfen als weiße Kreise (Größe = Stadtgröße), Routen als farbige Bögen,
 Flugzeuge als kleine Dreiecke, Passagiere als Ziel-Symbole am Flughafen. Kein Audio (Entscheidung des Gesellschafters, 2026-11-29).
 
 ## 10. Version 1.0
 
 24 Städte, 3 Flugzeugtypen, Umsteigen + Hubs, alle Ausbauten, Airline-Baum (3 Äste × ~6 Knoten), Ticketpreise, Kredite, Monatsbilanz,
-Ereignisse (Messe, Ferien, Streik), 5-Jahres-Modus + Endlos, Bot-Balancing, Statistiken.
+Szenarien und freies Spiel, Bot-Balancing und Statistiken. Weitere Ereignisse folgen nach der ersten v1.0.
 
 ## 11. Nicht-Ziele
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.0 – 2026-11-29 · Hauptmenü
+
+Wähle Freies Spiel oder das Szenario Berlin–Paris. Im Szenario startest du mit zwei Städten und einem Turboprop.
+Befördere in sechs Wochen möglichst viele Passagiere und verdiene bis zu drei Sterne. Das Hauptmenü bietet auch Weiterspielen und die Anleitung.
+
 ## v0.8.0 – 2026-11-29 · Airline-Entwicklung
 
 Befördere Passagiere oder erziele einen Jahresgewinn. Dafür erhältst du Entwicklungspunkte.

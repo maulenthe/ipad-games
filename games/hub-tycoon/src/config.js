@@ -3,10 +3,17 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.8.0',
+  version: '0.9.0',
 };
 
 export const CONFIG = {
+  scenario: {
+    name: 'Berlin–Paris',
+    cities: ['BER', 'PAR'],
+    aircraft: 'turboprop',
+    days: 42,
+    passengers: [250, 450, 750],
+  },
   sim: {
     tickRate: 20, // simulation steps per second
     speeds: [0, 1, 2, 3],

@@ -5,6 +5,10 @@ export function tutorialStep(meta, state) {
   return CONFIG.tutorial.steps[meta.step] ?? null;
 }
 
+export function tutorialCities(state) {
+  return state.mode === 'scenario' ? CONFIG.scenario.cities : CONFIG.tutorial.cities;
+}
+
 export function tutorialRoute(state) {
   return state.routes[0];
 }
@@ -12,11 +16,11 @@ export function tutorialRoute(state) {
 export function tutorialTarget(meta, state) {
   const route = tutorialRoute(state);
   switch (tutorialStep(meta, state)?.event) {
-    case 'route': return { cities: route ? [route.a, route.b] : CONFIG.tutorial.cities };
+    case 'route': return { cities: route ? [route.a, route.b] : tutorialCities(state) };
     case 'selectRoute': return route ? { route } : null;
     case 'plane': return { selector: '.side .fleet-model:enabled' };
     case 'price': return { selector: '.side .seg' };
-    case 'passengers': return { cities: route ? [route.a, route.b] : CONFIG.tutorial.cities };
+    case 'passengers': return { cities: route ? [route.a, route.b] : tutorialCities(state) };
     case 'report': return { selector: state.lastMonth ? '#report-btn' : '[data-speed="3"]' };
     default: return null;
   }
