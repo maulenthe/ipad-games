@@ -2,6 +2,7 @@
 import { demandFactor } from './early-game.js';
 import { CONFIG } from '../config.js';
 import { hasDevelopment } from './development.js';
+import { modelSeatsPerWeek } from './fleet.js';
 import { random } from '../engine/rng.js';
 import { CITY, CITIES, distanceKm } from './geo.js';
 import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
@@ -16,6 +17,21 @@ export function capacity(cityId, state = null) {
   return state && isHub(state, cityId) ? Math.round(base * (1 + CONFIG.network.hubCapacityBonus)) : base;
 }
 
+function networkDemand(state, nominal, distance) {
+  if (!state.gentleDemand) return nominal;
+  const connected = new Set();
+  for (const plane of state.planes) {
+    if (plane.route === null) continue;
+    connected.add(plane.route);
+    if (connected.size >= D.fullDemandRoutes) return nominal;
+  }
+  const fullRoutes = D.fullDemandRoutes - 1;
+  const networkShare = Math.max(0, connected.size - 1) / fullRoutes;
+  const starterDemand = modelSeatsPerWeek(distance, CONFIG.planes.turboprop) * D.initialTurboprops / 2;
+  const initial = Math.min(nominal, starterDemand);
+  return initial + (nominal - initial) * networkShare;
+}
+
 /** Expected passengers per week from `a` to `b` (one direction) at the current moment. */
 export function weeklyDemand(state, a, b, tier = 'normal') {
   const dist = Math.max(D.minDistKm, distanceKm(a, b));
@@ -27,7 +43,8 @@ export function weeklyDemand(state, a, b, tier = 'normal') {
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
   const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
   const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
-  return D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep * price * demandFactor(state);
+  const volume = D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep;
+  return networkDemand(state, volume, dist) * price * demandFactor(state);
 }
 
 function spawn(state, from) {

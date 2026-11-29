@@ -307,11 +307,13 @@ export function createUI(root, handlers) {
         return el('span', { class: className }, ...content);
       }));
     },
-    setScenario(progress) {
-      const key = JSON.stringify(progress);
+    setScenario(progress, minute) {
+      const key = JSON.stringify([progress, minute]);
       if (objectiveKey === key) return;
       objectiveKey = key;
       objective.classList.toggle('hidden', !progress);
+      const opening = Boolean(progress) && Number.isInteger(minute);
+      objective.classList.toggle('opening', opening);
       if (!progress) return;
       const { name, delivered, remaining, stars, targets } = progress;
       const target = targets[stars] ?? targets.at(-1);
@@ -322,7 +324,12 @@ export function createUI(root, handlers) {
           el('span', {}, int(delivered) + ' / ' + int(target) + ' Passagiere'),
           el('span', { class: 'objective-stars', 'aria-label': stars + ' von ' + targets.length + ' Sternen' },
             ...targets.map((_, i) => el('span', { class: i < stars ? 'earned' : '', 'aria-hidden': 'true' }, icon('star', 16))))),
-        el('progress', { max: target, value: delivered, 'aria-label': 'Fortschritt zum Sternziel' }));
+        el('progress', { max: target, value: delivered, 'aria-label': 'Fortschritt zum Sternziel' }),
+        opening ? el('div', { class: 'opening-meter' },
+          el('span', {}, 'Ruhiger Start · ' + (minute + 1) + ' / ' + CONFIG.scenarioOpening.minutes + ' Min.'),
+          el('span', { class: 'opening-ticks', 'aria-hidden': 'true' },
+            ...Array.from({ length: CONFIG.scenarioOpening.minutes }, (_, index) =>
+              el('i', { class: index <= minute ? 'current' : '' })))) : null);
     },
     /** Rebuild the fleet bar when `key` changes. */
     setFleet(key, build) {

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "plane-turboprop",
+    "prompt": "Kleines zweimotoriges Turboprop-Passagierflugzeug von oben. Flugzeugnase zeigt exakt nach rechts. Kurze Flügel, zwei deutlich erkennbare Propeller, weißer Rumpf mit ruhigen blauen Flächen.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "airport-terminal",
+    "prompt": "Kompaktes Terminalgebäude von oben, heller rechteckiger Baukörper mit zwei klaren Flügeln und blaugrüner Glasfassade. Kein Rollfeld, keine Startbahn und keine Flugzeuge. Kleine Silhouette bleibt klar.",
+    "size": "1024x1024",
+    "background": "transparent"
+  }
+]

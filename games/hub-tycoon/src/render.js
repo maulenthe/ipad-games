@@ -1,5 +1,6 @@
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { openingGoal } from './sim/early-game.js';
+import { drawSprite, loadSprite } from './sprites.js';
 import { CONFIG } from './config.js';
 import { colorWash, disk, drawAirportFacilities } from './drawing.js';
 import { THEME } from './theme.js';
@@ -35,6 +36,8 @@ function ease(t) {
 }
 
 export function createRenderer(canvas) {
+  const turbopropSprite = loadSprite('plane-turboprop');
+  const terminalSprite = loadSprite('airport-terminal');
   const ctx = canvas.getContext('2d');
   // Static map layer, re-rendered only when the camera or viewport changes.
   const mapLayer = document.createElement('canvas');
@@ -160,11 +163,17 @@ export function createRenderer(canvas) {
     return state.routes.length % THEME.routes.length;
   }
 
-  function drawPlane(x, y, angle, color, px, size = 1) {
+  function drawPlane(x, y, angle, color, px, type, size = 1) {
     const s = 10 * px * size;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
+    if (type === 'turboprop' && drawSprite(ctx, turbopropSprite, 0, 0, s * 3)) {
+      ctx.fillStyle = color;
+      ctx.fillRect(-s * 0.72, -s * 0.09, s * 0.48, s * 0.18);
+      ctx.restore();
+      return;
+    }
     ctx.beginPath();
     ctx.moveTo(s * 1.3, 0);
     ctx.lineTo(-s * 0.85, s * 0.8);
@@ -201,14 +210,14 @@ export function createRenderer(canvas) {
       const color = routeColor(r);
       if (p.mode === 'air') {
         arcPoint(p.from, p.to, ease(p.t), tmp);
-        drawPlane(tmp.x, tmp.y, tmp.angle, color, px);
+        drawPlane(tmp.x, tmp.y, tmp.angle, color, px, p.type);
       } else {
         // Parked at the gate, pointing to the next destination.
         const rad = (airportRadius(p.from, state.airports[p.from].upgrades.terminal) + 12) * px;
         arcPoint(p.from, p.to, 0, tmp);
         const x = CITY[p.from].x + Math.cos(tmp.angle) * rad;
         const y = CITY[p.from].y + Math.sin(tmp.angle) * rad;
-        drawPlane(x, y, tmp.angle, color, px, 0.8);
+        drawPlane(x, y, tmp.angle, color, px, p.type, 0.8);
         const T = CONFIG.planes[p.type];
         const since = T.turnaroundDays - p.wait;
         if (p.mode === 'ground' && p.lastRevenue > 0 && since >= 0 && since < CHECK_DAYS) drawCheck(x, y - 14 * px, color, px, 1 - since / CHECK_DAYS);
@@ -282,6 +291,7 @@ export function createRenderer(canvas) {
       const rr = r * (active ? 1.18 : 1) * (0.6 + 0.4 * appear);
       ctx.globalAlpha = appear;
       drawAirportFacilities(ctx, c.x, c.y, rr, ap.upgrades, px);
+      if (ap.upgrades.terminal > 0) drawSprite(ctx, terminalSprite, c.x, c.y - rr * 0.95, rr * 2.6);
       disk(ctx, c.x, c.y, rr, K.white, K.ink, L.airportOutline * px);
       drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45);
       if (state.hubs.includes(id)) {

@@ -13,7 +13,7 @@ import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel, reputationPanel, scenarioResult, financePanel } from './panels.js';
-import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
+import { scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyForecast } from './sim/finance.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
@@ -34,7 +34,11 @@ meta.unlockedScenario = Math.max(scenarioIndex(state.mode),
 saver.saveMeta(meta);
 
 function tutorialPaused() {
-  return Boolean(tutorialStep(meta, state) && state.routes.length === 0);
+  const event = tutorialStep(meta, state)?.event;
+  if (!event) return false;
+  if (!state.scenarioOpening) return state.routes.length === 0;
+  return ['start', 'route', 'selectRoute', 'plane'].includes(event)
+    && !state.planes.some((plane) => plane.route !== null);
 }
 
 function advance(event, routeId) {
@@ -46,6 +50,7 @@ function advance(event, routeId) {
 
 function resetTutorial(step) {
   meta.step = step;
+  delete meta.openingHint;
   saver.saveMeta(meta);
   refreshSpeed();
 }
@@ -232,7 +237,7 @@ function updateHud() {
   const rep = Math.round(state.reputation);
   const forecast = bankruptcyForecast(state);
   const warning = forecast !== null && forecast <= CONFIG.economy.bankruptcyWarningWeeks ? forecast : null;
-  ui.setScenario(isOver(state) ? null : scenarioProgress(state));
+  ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state));
   ui.setResources([
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
     ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'bad small' : 'small'],
@@ -297,13 +302,23 @@ function updatePanels() {
 
 function updateTutorial() {
   const step = tutorialStep(meta, state);
+  if (step && !openingTutorialReady(state, step.event, meta.openingHint)) {
+    ui.showTutorial(null);
+    return;
+  }
+  const minute = scenarioOpeningMinute(state);
+  if (minute !== null && step && Object.hasOwn(CONFIG.scenarioOpening.tutorialMinutes, step.event)
+      && meta.openingHint?.event !== step.event) {
+    meta.openingHint = { minute, event: step.event };
+    saver.saveMeta(meta);
+  }
   const route = tutorialRoute(state);
   const reselect = (step?.event === 'plane' || step?.event === 'price')
     && (view.selected?.kind !== 'route' || view.selected.id !== route?.id);
   const target = reselect ? { route } : tutorialTarget(meta, state);
   const text = reselect ? 'Tippe auf die markierte Route, um weiterzumachen.'
     : step?.event === 'route' && route ? step.existingText
-    : step?.event === 'route' && scenarioFor(state.mode) ? 'Ziehe von Berlin nach ' + CITY[tutorialCities(state)[1]].name + ', um deine erste Route zu eröffnen.'
+    : step?.event === 'route' && scenarioFor(state.mode) ? 'Ziehe von ' + CITY[tutorialCities(state)[0]].name + ' nach ' + CITY[tutorialCities(state)[1]].name + ', um deine erste Route zu eröffnen.'
     : step?.event === 'plane' && scenarioFor(state.mode) ? 'Setze den Turboprop aus dem Hangar ein.'
     : step?.event === 'report' && state.lastMonth ? step.readyText : step?.text;
   let points = target?.cities?.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));

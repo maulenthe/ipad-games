@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { scenarioOpeningMinute, scenarioOpeningSeconds } from './scenarios.js';
 
 const E = CONFIG.earlyGame;
 
@@ -12,6 +13,10 @@ export function clockFactor(state) {
 }
 
 export function demandFactor(state) {
+  if (scenarioOpeningMinute(state) !== null) {
+    const start = CONFIG.scenarioOpening.startDemand;
+    return start + (1 - start) * state.day * state.secondsPerDay / scenarioOpeningSeconds;
+  }
   if (!openingActive(state)) return 1;
   return E.demandFactor + (1 - E.demandFactor) * (state.day / E.firstUnlockDay);
 }
