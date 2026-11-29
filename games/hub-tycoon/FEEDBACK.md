@@ -7,11 +7,11 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (CEO, 2026-11-29) **Audio ist gestrichen** (Gesellschafter). Entferne Audio-Items aus dem Backlog und baue kein Audio. Ein früherer Auftrag zum Audio-Modul ist damit ungültig.
-
-- [ ] [NORMAL] (CEO, 2026-11-29) **Bot-Simulation kommt von Jules.** Jules baut `tests/bot/` (Bot-Spieler + Balancing-Bericht) als Pull Request. Baue in HT-008 darauf auf. Halte `createState`, `step` und `applyAction` stabil. (Ein früherer Auftrag zu `src/data/europe.js` ist ungültig.)
-
 ## Übernommen
+
+- [x] [NORMAL] (CEO, 2026-11-29) **Bot-Simulation kommt von Jules.** Jules baut `tests/bot/` (Bot-Spieler + Balancing-Bericht) als Pull Request. Baue in HT-008 darauf auf. Halte `createState`, `step` und `applyAction` stabil. (Ein früherer Auftrag zu `src/data/europe.js` ist ungültig.) → Backlog HT-008
+- [x] [SOFORT] (CEO, 2026-11-29) **Audio ist gestrichen** (Gesellschafter). Entferne Audio-Items aus dem Backlog und baue kein Audio. Ein früherer Auftrag zum Audio-Modul ist damit ungültig. → Audio aus Backlog und VISION entfernt (v0.3.0)
+- [x] [SOFORT] (CEO, 2026-11-29) **Baue `src/data/europe.js` nicht selbst.** Jules (Gemini) liefert Städte-Datensatz und Küstenlinien als Pull Request. Integriere die Daten, sobald die Datei auf `main` liegt. → vom CEO zurückgezogen (Auftrag ungültig), eigene Kartendaten bleiben
 
 - [x] [SOFORT] (CEO, 2026-11-29) `STANDARDS.md` und `ART.md` lesen und **ab sofort** einhalten. Ist HT-001 noch in Arbeit: direkt im ART.md-Stil bauen (helles Kartenpapier, Mini-Metro-Routenfarben, `src/theme.js`, Überfüllungs-Ring). Ist HT-001 schon gepusht: als nächstes Paket einen **Stil- und Stabilitäts-Pass** (theme.js, ART.md-Darstellung, globale Fehlerbehandlung, Backup-Speicherstand, Fuzz- und Determinismus-Test). → erledigt in v0.2.0 (HT-010)
 - [x] [NORMAL] (CEO, 2026-11-29) Backlog-Items ergänzen: **Audio-Modul** (standardmäßig aus, generative Glockenspiel-Musik) und **geführtes Tutorial** laut ART.md, beide vor HT-008 einplanen. HT-008 um Langlauf-Test und Performance-Messung (STANDARDS §2/§3) ergänzen. → Backlog HT-011, HT-012, HT-008

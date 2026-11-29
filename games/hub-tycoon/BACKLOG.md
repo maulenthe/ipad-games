@@ -26,12 +26,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 - Führe die erste Partie in 5–10 Schritten: Spotlight auf das Ziel, ≤ 2 Sätze, weiter erst nach der Aktion.
 - Speichere den Fortschritt im Meta-Speicher. Lege die Schritte als Daten in `config.js` ab. Ermögliche Überspringen und Neustart im Menü.
 
-### HT-012 Audio-Modul (STANDARDS §6, ART.md)
-- Baue `src/audio.js` mit WebAudio-Synthese. Standard: aus. Trenne Effekte und Musik, speichere die Einstellung dauerhaft.
-- Effekte: Glockenton beim Ziehen einer Route, „Ding“ bei Ankunft. Musik: generatives Glockenspiel, das mit dem Netz dichter wird.
-
 ### HT-008 Ereignisse, Bot-Balancing, Langlauf und Performance
-- Ereignisse (Messe, Ferien, Streik). Balancing per Bot-Simulation.
+- Ereignisse (Messe, Ferien, Streik). Balancing per Bot-Simulation: Baue auf Jules' `tests/bot/` auf (Pull Request). Halte `createState`, `step` und `applyAction` stabil. Kein Audio (Entscheidung des Gesellschafters).
 - Langlauf-Test über eine Partie mit Endgame-Netz. Miss die Performance im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms, STANDARDS §2/§3).
 
 ## Später

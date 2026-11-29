@@ -33,10 +33,9 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Ein-/Aussteigen: Symbole gleiten ins Flugzeug, kleines Häkchen bei Ankunft.
 - Wochenwechsel: dezentes Band oben („Woche 14“), Monatsbilanz als ruhiges Panel.
 
-## Audio-Charakter (standardmäßig aus)
+## Audio
 
-Effekte: weiche Glockentöne beim Ziehen einer Route (Tonhöhe je Routenfarbe), leises „Ding“ bei Ankunft, sanftes Rauschen beim Start.
-Musik: minimalistische, generative Klavier-/Glockenspiel-Töne, die mit dem Netz dichter werden (wie Mini Metro).
+Gestrichen (Entscheidung des Gesellschafters, 2026-11-29). Baue kein Audio.
 
 ## Tutorial (geführte erste Partie)
 

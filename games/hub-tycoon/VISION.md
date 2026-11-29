@@ -66,12 +66,12 @@ Flotten-Leiste unten (Flugzeuge kaufen, per Tap einer Route zuweisen). Oben: Kas
 ## 9. Look & Feel
 
 Dunkler Hintergrund, Küstenlinien in gedecktem Blaugrau, Flughäfen als weiße Kreise (Größe = Stadtgröße), Routen als farbige Bögen,
-Flugzeuge als kleine Dreiecke, Passagiere als Ziel-Symbole am Flughafen. Ruhiger Ambient-Sound per WebAudio.
+Flugzeuge als kleine Dreiecke, Passagiere als Ziel-Symbole am Flughafen. Kein Audio (Entscheidung des Gesellschafters, 2026-11-29).
 
 ## 10. Version 1.0
 
 24 Städte, 3 Flugzeugtypen, Umsteigen + Hubs, alle Ausbauten, Airline-Baum (3 Äste × ~6 Knoten), Ticketpreise, Kredite, Monatsbilanz,
-Ereignisse (Messe, Ferien, Streik), 5-Jahres-Modus + Endlos, Bot-Balancing, Sound, Statistiken.
+Ereignisse (Messe, Ferien, Streik), 5-Jahres-Modus + Endlos, Bot-Balancing, Statistiken.
 
 ## 11. Nicht-Ziele
 
