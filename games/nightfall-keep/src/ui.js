@@ -1,4 +1,5 @@
 // DOM HUD + menus. Large touch targets, German texts.
+import { menuArt } from './menu-art.js';
 import { GAME, CONFIG } from './config.js';
 import { buildOptions, conquestInfo } from './sim/actions.js';
 import { councilReason, hasDecree } from './sim/council.js';
@@ -47,47 +48,112 @@ export function createUI(root, handlers) {
   // --- Modal ---------------------------------------------------------------
   const modal = el('div', { class: 'modal hidden' });
   root.append(modal);
+  let modalLocked = false;
   function openModal(...content) {
+    modalLocked = false;
     const wasClosed = modal.classList.contains('hidden');
     modal.replaceChildren(el('div', { class: 'panel' }, ...content));
     modal.classList.remove('hidden');
     if (wasClosed) handlers.onModal?.(true);
   }
   function closeModal() {
+    if (modal.classList.contains('hidden')) return;
+    modalLocked = false;
     modal.classList.add('hidden');
     handlers.onModal?.(false);
   }
-  modal.addEventListener('pointerdown', (e) => { if (e.target === modal) closeModal(); });
+  modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
+
+  let chosenDifficulty;
+  const menuButton = (label, onclick, accent = false) =>
+    el('button', { class: accent ? 'btn wide accent' : 'btn wide', onclick }, label);
+
+  function showMenuPanel(...content) {
+    openModal(...content.filter(Boolean));
+    modalLocked = true;
+  }
 
   function openMenu() {
-    openModal(
-      el('h2', {}, GAME.title),
-      el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
-      el('button', { class: 'btn wide', onclick: showEnemies }, 'Gegner anzeigen'),
-      el('button', { class: 'btn wide', onclick: () => openModal(
-        el('h2', {}, 'Neues Spiel?'),
-        el('p', {}, 'Der aktuelle Spielstand geht verloren.'),
-        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Ja, neu starten'),
-        el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
-      ) }, 'Neues Spiel'),
-      el('button', { class: 'btn wide', onclick: () => openModal(
-        el('h2', {}, 'Tutorial neu starten?'), el('p', {}, 'Du beginnst ein neues Reich. Dein aktueller Spielstand geht verloren.'),
-        el('button', {class: 'btn wide danger', onclick: () => { closeModal(); handlers.onGuideRestart(); }}, 'Neues Reich gründen'),
-        el('button', {class: 'btn wide', onclick: openMenu}, 'Abbrechen')
-      ) }, 'Tutorial neu starten'),
-      el('button', {class: 'btn wide', onclick: () => { handlers.onTips(); openMenu(); }}, handlers.tipsEnabled() ? 'Tipps ausschalten' : 'Tipps einschalten'),
-      el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
-      el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
-      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDebug(); closeModal(); } }, 'Entwickler: FPS-Anzeige'),
-      el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
+    const { started, canResume, difficulty, progress } = handlers.sessionInfo();
+    chosenDifficulty ??= difficulty;
+    showMenuPanel(
+      el('div', { class: 'home-layout' },
+        el('div', { class: 'home-intro' },
+          el('h1', {}, GAME.title),
+          menuArt(),
+          el('p', {}, 'Baue dein Reich am Tag. Sieh nachts, ob deine Verteidigung hält.'),
+          ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
+        el('div', { class: 'home-actions' },
+          ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
+          menuButton('Neues Spiel · ' + CONFIG.difficulty[chosenDifficulty].name, () => confirmNewGame(false), !canResume),
+          menuButton('Schwierigkeit wählen', openDifficulty),
+          menuButton('Anleitung', openHelp),
+          menuButton('Einstellungen', openSettings))),
+    );
+    modal.firstElementChild.classList.add('home-panel');
+  }
+
+  function confirmNewGame(restartGuide) {
+    const { canResume } = handlers.sessionInfo();
+    const difficulty = chosenDifficulty;
+    function launch() {
+      closeModal();
+      if (restartGuide) handlers.onGuideRestart(difficulty);
+      else handlers.onNewGame(difficulty);
+    }
+    if (!canResume) { launch(); return; }
+    showMenuPanel(
+      el('h2', {}, restartGuide ? 'Tutorial neu starten?' : 'Neues Spiel beginnen?'),
+      el('p', {}, 'Der aktuelle Spielstand wird ersetzt.'),
+      menuButton('Neu starten', launch, true),
+      menuButton('Abbrechen', openMenu),
+    );
+  }
+
+  function openDifficulty() {
+    showMenuPanel(
+      el('h2', {}, 'Schwierigkeit'),
+      el('p', {}, 'Wähle die Schwierigkeit für dein nächstes Spiel.'),
+      ...Object.entries(CONFIG.difficulty).map(([id, profile]) =>
+        menuButton(profile.name + ' · ' + profile.desc, () => { chosenDifficulty = id; openMenu(); }, chosenDifficulty === id)),
+      menuButton('Zurück', openMenu),
+    );
+  }
+
+  function openSettings() {
+    const { started } = handlers.sessionInfo();
+    showMenuPanel(
+      el('h2', {}, 'Einstellungen'),
+      menuButton(handlers.tipsEnabled() ? 'Tipps ausschalten' : 'Tipps einschalten', () => {
+        handlers.onTips();
+        openSettings();
+      }),
+      menuButton('Tutorial neu starten', () => confirmNewGame(true)),
+      started ? menuButton('Spielstand exportieren', openExport) : null,
+      menuButton('Spielstand importieren', openImport),
+      menuButton(handlers.debugEnabled() ? 'FPS-Anzeige ausschalten' : 'FPS-Anzeige einschalten', () => {
+        handlers.onToggleDebug();
+        openSettings();
+      }),
+      menuButton('Zurück', openMenu),
+    );
+  }
+
+  function openHelp() {
+    showMenuPanel(
+      el('h2', {}, 'So spielst du'),
+      el('p', {}, 'Baue tagsüber Häuser, Türme und Mauern. Die Pfeile zeigen die nächste Angriffsrichtung.'),
+      el('p', {}, 'Tippe auf „Nacht starten“. Türme und Truppen kämpfen selbst. Setze Feuerregen ein.'),
+      el('p', {}, 'Baue eine Kaserne und erobere Regionen. Beschließe im Kronrat, wie du dein Reich stärkst.'),
+      menuButton('Gegner anzeigen', showEnemies),
+      menuButton('Zurück', openMenu),
     );
   }
 
   function showEnemies() {
     const roster = Object.values(CONFIG.enemies).map((enemy) =>
       el('article', { class: 'enemy-note' }, el('strong', {}, enemy.name), el('p', {}, enemy.desc)));
-    openModal(el('h2', {}, 'Gegner'), el('div', { class: 'enemy-list' }, ...roster),
-      el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'));
+    showMenuPanel(el('h2', {}, 'Gegner'), el('div', { class: 'enemy-list' }, ...roster), menuButton('Zurück', openHelp));
     modal.firstElementChild.classList.add('enemy-panel');
   }
 
@@ -95,7 +161,7 @@ export function createUI(root, handlers) {
     const code = handlers.getExportCode();
     const ta = el('textarea', { readonly: '' });
     ta.value = code;
-    openModal(
+    showMenuPanel(
       el('h2', {}, 'Spielstand exportieren'),
       el('p', {}, 'Diesen Code sicher aufbewahren, z. B. in Notizen.'),
       ta,
@@ -109,7 +175,7 @@ export function createUI(root, handlers) {
 
   function openImport() {
     const ta = el('textarea', { placeholder: 'Code hier einfügen' });
-    openModal(
+    showMenuPanel(
       el('h2', {}, 'Spielstand importieren'),
       ta,
       el('button', { class: 'btn wide', onclick: () => {
@@ -288,7 +354,7 @@ export function createUI(root, handlers) {
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
         ...row('Verdientes Gold', st.goldEarned)),
-      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neues Spiel starten'),
+      menuButton('Hauptmenü', openMenu, true),
     );
   }
 
@@ -318,6 +384,7 @@ export function createUI(root, handlers) {
   let lastHud = '';
 
   return {
+    openMenu,
     guide(step, index, waiting, selector, point) {
       const visible = Boolean(step) && modal.classList.contains('hidden');
       guideBox.classList.toggle('hidden', !visible);

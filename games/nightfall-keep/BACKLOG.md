@@ -9,7 +9,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 **Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.
 
-**Nächster Schritt:** NK-006 Mana und Heiliger Hain.
+**Nächster Schritt:** NK-015 Freies Bauen mit Spielstand-Migration.
 
 **Stand v0.6.0:** Der Kronrat hat drei Äste. Käufe und Mana bleiben im Spielstand. Alte Spielstände behalten ihre überlebten Nächte als Kronpunkte.
 
@@ -28,17 +28,38 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
 
-### NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
+### NK-015 Freies Bauen mit Spielstand-Migration
+
+- Platziere, versetze und entferne Gebäude frei im eigenen Gebiet.
+- Führe alte Bauplätze und laufende Spielstände in das neue Layout über.
+- Plane danach kurze Nacht, Morgenbilanz, kürzere Kampagne und Sternwertung gemäß VISION.md.
+
 
 ## Als Nächstes
 
+### NK-016 Kurze Nacht und Bilanz am Morgen
+- Ziele auf 30–60 Sekunden pro Nacht. Zeige Treffer und Schaden an Mauern.
+- Nenne am Morgen Verluste und die Angriffsrichtung mit dem meisten Schaden.
+
+### NK-017 Expansion und Strategien
+- Zeige Ertrag, Kosten und neue Angriffsrichtungen vor jeder Eroberung.
+- Prüfe Festung, Schützen und Magie mit Bots. Zeige Upgrades am Gebäude.
+
+### NK-018 Kürzere Kampagne und Sterne
+- Verteile die Bosse für Partien von 20–30 Minuten. Zeige Sterne im Endscreen.
+
+### NK-019 Bilderbuch-Grafik und Schlussprüfung
+- Prüfe Karte und Nacht in beiden iPad-Formaten. Miss die Bildrate und prüfe die Balance.
+
 ### NK-007 Bot-Balancing, Statistik-Endscreen, Langlauf und Performance
-- [ ] Bot-Balancing über 30 Nächte (passiv verliert früh, solide gewinnt Normal).
+- [ ] Bot-Balancing über die kürzere v1.0-Kampagne (passiv verliert früh, solide gewinnt Normal).
 - [ ] Langlauf-Test über eine volle Partie (< 10 s) und Performance-Messung im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms).
 
 ## Später
 
-- NK-008 Zweite Karte, Schwierigkeitsgrade
+- Zurückgestellt bis nach der ersten v1.0: NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
+
+- NK-008 Zweite Karte
 - NK-009 Politur v1.0
 
 ## Ideen
@@ -51,6 +72,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-014 Hauptmenü und Schwierigkeit – v0.8.0
 
 - NK-005 Gegner und Bosse für 30 Nächte – v0.7.0
 

@@ -20,6 +20,7 @@ const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
 const loaded = saver.load();
 let state = loaded ?? createState();
+let started = Boolean(loaded);
 const meta = saver.loadMeta({ step: loaded ? CONFIG.guide.length : 0, tips: true, seen: [] });
 function progress(event) {
   if (advance(meta, event)) { save(); saver.saveMeta(meta); }
@@ -121,16 +122,19 @@ function setState(next) {
   fitCamera();
 }
 
-function newGame() {
+function newGame(difficulty) {
+  started = true;
   ui.clearToast();
   if (guideStep(meta)) { meta.step = 0; saver.saveMeta(meta); }
-  setState(createState());
+  setState(createState(undefined, difficulty));
+  speed = 1;
+  ui.setSpeed(speed);
   save();
 }
 
 // --- Stability (STANDARDS §2): pause + friendly screen, no saving of a broken state ---
 let errorOpen = false;
-function save() { if (!errorOpen) saver.save(state); }
+function save() { if (started && !errorOpen) saver.save(state); }
 function onFatal(err) {
   console.error(err);
   if (errorOpen) return;
@@ -156,13 +160,17 @@ const ui = createUI(document.getElementById('ui'), {
     ui.setSpeed(speed);
   },
   onNewGame: newGame,
-  onGuideRestart() { meta.step = 0; newGame(); speed = 1; ui.setSpeed(speed); },
+  sessionInfo: () => ({ started, canResume: started && (state.phase === 'day' || state.phase === 'night'),
+    difficulty: state.difficulty, progress: 'Nacht ' + state.night + ' / ' + CONFIG.nights.victoryNight
+      + ' · ' + CONFIG.difficulty[state.difficulty].name }),
+  debugEnabled: () => debugOn,
+  onGuideRestart(difficulty) { meta.step = 0; newGame(difficulty); },
   onGuideSkip: finishGuide,
   tipsEnabled: () => meta.tips,
   onTips() { meta.tips = !meta.tips; saver.saveMeta(meta); },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { setState(saver.importCode(code)); finishGuide(); save(); return null; }
+    try { setState(saver.importCode(code)); started = true; finishGuide(); save(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onMainAction() {
@@ -340,6 +348,7 @@ const loop = createLoop({
     }
   },
 });
+ui.openMenu();
 loop.start();
 
 // Autosave + save when the app goes to the background (important on iPad).
@@ -356,6 +365,8 @@ window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot
 
 // Smoke run: on a fresh game build a small defence, start night 1 and fast-forward into the fight.
 window.__smoke = () => {
+  started = true;
+  ui.closeModal();
   if (state.phase !== 'day' || state.night !== 1 || state.slots.some((s) => s.building)) return;
   finishGuide();
   selectSlot(null);
