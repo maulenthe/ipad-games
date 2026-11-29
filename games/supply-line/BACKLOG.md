@@ -7,12 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Stand v0.8.4:** Tutorial (SL-017) fertig. Nächster Schritt: SL-011 (Statistik-Endscreen + Politur → v0.9.0).
-> Werkzeuge: Bots in `tests/helpers.js` (`SOLID_D` + `spend: true` für die ganze Partie), Entwickler-Anzeige im Menü.
-> Offene Beobachtung: Kette C ist ohne Kette D fast gleich stark (Bot gewinnt mit 2 Leben) – in SL-011 oder später prüfen.
+> **Stand v0.9.0:** Release-Kandidat (VISION §13) erreicht. Sprint-Reihenfolge SL-001 → SL-011 abgeschlossen.
+> Nächster Schritt laut „Später“: SL-012 Karte 2 „Messingküste“. Der CEO kann die Reihenfolge nach dem Spieltest des Gesellschafters ändern.
+> Offene Beobachtung: Kette C ist ohne Kette D fast gleich stark (Bot gewinnt mit 2 Leben).
 
-### SL-011 Statistik-Endscreen + Politur-Pass → v0.9.0 (Release-Kandidat)
-- [ ] Statistik-Endscreen ausbauen, Politur-Pass nach STANDARDS §9 (Texte, Icons, beide Formate, App-Icon/Startbild im Stil).
+### SL-012 Karte 2 „Messingküste“ + Kartenauswahl
+- [ ] Zweite Karte laut VISION §10: zwei Pfade, die sich vereinen, knappe Kohle.
+- [ ] Kartenauswahl bei „Neue Partie“. Spielstand speichert die Karte (`mapId` gibt es schon).
+- [ ] Rekord je Karte (Meta-Speicher `best` pro `mapId`).
+- [ ] Bot-Test: Ein solider Bot gewinnt knapp, ein passiver verliert früh.
 
 ## Als Nächstes (Sprint-Reihenfolge)
 
@@ -20,7 +23,6 @@ _(leer – nach SL-011 folgt „Später“ in der Reihenfolge des CEO)_
 
 ## Später
 
-- SL-012 Karte 2 „Messingküste“ + Kartenauswahl
 - SL-013 Schwierigkeitsgrade, Endlos-Modus nach Sieg
 - SL-014 Reparaturwerkstatt, weitere Support-Gebäude
 - SL-015 Karte 3, v1.0-Politur
@@ -36,9 +38,12 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.
 - **Kette B näher ans HQ:** Kette B braucht 5 Depots bis zu Erz und Kohle (≈ 200 Gold). Prüfen, ob das als Hürde zu hoch ist, sobald der Gesellschafter gespielt hat.
+- **Genauerer Tipp nach Niederlage:** Gegnerart nennen, die am meisten Leben gekostet hat (z. B. „Flieger: 8 Leben – baue Armbrüste“). Dazu Leben-Verlust je Gegnerart zählen.
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-011 Statistik-Endscreen und Politur-Pass: Statistik mit Kennzahlen, Kills je Turmart, bestem Turm, Ausgaben je Bereich, Gütern, Lebenskurve, Tipp und Rekord; „Karte ansehen“; App-Icon, Startbilder und Startbildschirm im Spielstil; Boss-Tipps korrigiert; Politur-Tests (Texte ↔ Werte, Icons, Startbilder) – v0.9.0
 
 - SL-017 Geführtes Tutorial: 9 Schritte als Daten in `config.js` (Spotlight auf Knopf, dann Feld), Countdown steht bis Welle 1, überspringbar, im Menü neu startbar, Fortschritt im Meta-Speicher. Tipps einmalig, mit ✕ schließbar, im Menü abschaltbar (`src/hints.js`). Warnungen bleiben – v0.8.4
 

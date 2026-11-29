@@ -99,3 +99,12 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Tipp** | Einmaliger Hinweis oben unter der Leiste. Du schließt ihn mit ✕ oder schaltest Tipps im Menü aus. | Hilfe, Info |
 | **Warnung** | Hinweis mit ⚠ oben unter der Leiste, z. B. „keine Bolzen“. Warnungen erscheinen immer. | Alarm, Fehler |
 | **Countdown** | Zeit bis zur nächsten Welle in der Bauphase. Im Tutorial steht er, bis du den Schritt erledigst. | Timer |
+
+## Partie-Ende
+
+| Begriff | Bedeutung | Nicht verwenden |
+|---|---|---|
+| **Statistik** | Endbildschirm nach Sieg oder Niederlage. „Karte ansehen“ schließt sie, der Knopf rechts unten öffnet sie wieder. | Auswertung, Endscreen (im Spieltext) |
+| **feuerbereit** | Ein Turm ist feuerbereit, wenn er im Netz steht und Munition hat. Die Statistik zeigt den Anteil der Wellenzeit. | einsatzbereit, versorgt |
+| **Rekord** | Bestes Ergebnis aller Partien auf diesem Gerät: mehr Wellen, bei Sieg mehr Leben übrig. | Highscore, Bestleistung |
+| **Ausgaben-Bereiche** | Industrie (Rohstoffe und Verarbeitung), Türme (mit Ausbau und Signalturm), Netz und Labor (Depots, HQ-Ausbau, Labore). | Kategorien |

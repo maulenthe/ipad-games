@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { getNetwork, def, centerOf, depotStats } from './network.js';
 import { recipeTime, capOf, hqCap } from './tech.js';
 import { kindOf } from './buildings.js';
+import { recordMade } from './stats.js';
 
 const L = CONFIG.logistics;
 
@@ -59,6 +60,7 @@ function stepLab(state, b, lab, dt) {
   if (b.progress >= recipeTime(state, b) - 1e-9) {
     const fp = lab.fp[b.fuel] ?? 0;
     state.fp += fp;
+    state.stats.fpMade = (state.stats.fpMade ?? 0) + fp;
     count(b.made, 'fp', fp);
     b.working = false;
     b.progress = 0;
@@ -95,7 +97,7 @@ export function stepProduction(state, dt) {
       b.status = 'working';
       b.progress += dt;
       if (b.progress >= recipeTime(state, b) - 1e-9) {
-        for (const g in r.out) { b.output[g] += r.out[g]; count(b.made, g, r.out[g]); }
+        for (const g in r.out) { b.output[g] += r.out[g]; count(b.made, g, r.out[g]); recordMade(state, g, r.out[g]); }
         b.working = false;
         b.progress = 0;
       }

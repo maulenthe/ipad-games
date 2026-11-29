@@ -4,6 +4,7 @@ import { getMap, pointOnPath } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, signalFactor } from './towers.js';
+import { recordKill, recordEarn } from './stats.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -143,7 +144,8 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
   if (e.hp <= 0) {
     const d = CONFIG.enemies[e.type];
     state.gold += d.gold;
-    state.stats.kills += 1;
+    recordEarn(state, d.gold);
+    recordKill(state, src);
     const A = CONFIG.anim;
     pushFx(state, { kind: 'death', type: e.type, x: e.x, y: e.y, seed: e.id, ttl: A.deathTime, max: A.deathTime });
     pushFx(state, { kind: 'gold', x: e.x, y: e.y, text: `+${d.gold}`, ttl: 0.9, max: 0.9 });
@@ -175,6 +177,11 @@ export function stepTowers(state, dt) {
     else if (ammo < t.ammoPerShot) b.status = 'noAmmo';
     else if (ammo < capOf(state, b, t.ammo) * CONFIG.logistics.lowAmmoAt) b.status = 'lowAmmo';
     else b.status = 'ok';
+    if (state.phase === 'wave') {
+      // Supply rate for the end screen: seconds with ammo and network vs. all tower seconds.
+      state.stats.towerTime += dt;
+      if (b.status === 'ok' || b.status === 'lowAmmo') state.stats.readyTime += dt;
+    }
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;
     const c = centerOf(b);

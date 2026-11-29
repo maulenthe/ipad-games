@@ -11,15 +11,31 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
+<!-- Home screen start images (iPad landscape): 11" / 12.9" / 11" Pro / 10.2" -->
+<link rel="apple-touch-startup-image" href="splash/splash-2360x1640.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="splash/splash-2732x2048.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="splash/splash-2388x1668.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="splash/splash-2160x1620.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
 <link rel="stylesheet" href="style.css">
-<style>html { background: #121613; } /* boot colour = THEME.bg (src/theme.js) */</style>
+<style>
+/* Boot screen before the scripts run. Literals = THEME.bg / steam / brass (src/theme.js); the
+   CSS custom properties only exist once main.js has applied the theme. */
+html { background: #121613; }
+#boot { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; background: #121613; color: #f1ede4; font: 16px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; transition: opacity .3s ease-out; }
+#boot img { width: 120px; height: 120px; border-radius: 27px; margin-bottom: 18px; }
+#boot b { font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
+#boot span { color: #d4a24c; }
+#boot.done { opacity: 0; pointer-events: none; }
+</style>
 <title>Supply Line</title>
 <script src="../../gate.js"></script>
 </head>
 <body>
+<div id="boot"><img src="icon-180.png" alt=""><b>Supply Line</b><span>Halte den Nachschub am Laufen.</span></div>
 <canvas id="game"></canvas>
 <div id="ui"></div>
-<div class="rotate-hint">Bitte das iPad ins Querformat drehen.</div>
+<div class="rotate-hint">Drehe dein iPad ins Querformat.</div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

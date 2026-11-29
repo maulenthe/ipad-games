@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.0 – 2026-11-29 · Release-Kandidat: Statistik nach der Partie
+- **Neue Statistik am Ende jeder Partie:** Du siehst Wellen, Leben übrig, besiegte Gegner und wie oft deine Türme feuerbereit waren (im Netz und mit Munition).
+- **Besiegt von:** Balken zeigen, wie viele Gegner jede Turmart besiegt hat. Darunter steht dein bester Turm mit seinem Ausbau.
+- **Wofür ging dein Gold?** Ein Balken teilt deine Ausgaben in Industrie, Türme und Netz und Labor. Dazu kommen verdientes Gold, Lieferungen, Forschung und deine meistproduzierten Güter.
+- **Leben nach jeder Welle:** Eine Kurve zeigt, wann du Leben verloren hast. Die Bosswellen sind markiert.
+- **Ein Tipp für die nächste Partie:** Nach einer Niederlage nennt die Statistik den wahrscheinlichsten Grund, z. B. „Deine Türme hatten 18 % der Wellenzeit keine Munition“.
+- **Rekord:** Das Spiel merkt sich dein bestes Ergebnis auf diesem iPad und zeigt „Neuer Rekord“, wenn du es übertriffst.
+- **Karte ansehen:** Schließe die Statistik und sieh dir deine fertige Karte an. Der Knopf rechts unten öffnet die Statistik wieder.
+- **Neues App-Icon und Startbild** im Stil des Spiels (HQ, Armbrust, Lieferung). Beim Laden erscheint ein ruhiger Startbildschirm statt einer leeren Fläche.
+- Korrektur: Die Tipps zu den Bossen nennen jetzt die richtigen Werte (Dampfkoloss: Panzerung 4, kostet 5 Leben; Leviathan: Panzerung 6, kostet 10 Leben).
+- Spielstände aus v0.8 laufen weiter. Die neue Statistik zählt ab dem Update.
+
 ## v0.8.4 – 2026-11-29 · Geführte erste Partie
 - **Tutorial in 9 Schritten:** Beim ersten Start führt dich ein Kasten links unten durch die erste Partie. Ein heller Rahmen zeigt, wohin du tippen sollst: erst auf den Knopf in der Bauleiste, dann auf das passende Feld. Weiter geht es erst, wenn du den Schritt erledigt hast.
 - **Kein Zeitdruck:** Bis du Welle 1 rufst, steht der Countdown. Deine Fabriken arbeiten trotzdem weiter. Auf dem Wellenknopf steht dann „Countdown steht“.

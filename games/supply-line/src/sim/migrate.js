@@ -4,6 +4,7 @@
 //   3. add a test with an old save in tests/
 import { SAVE_VERSION, createState } from './state.js';
 import { CONFIG } from '../config.js';
+import { ensureStats } from './stats.js';
 
 const STEPS = {
   // v1 (foundation build, only tap markers) -> v2 (real game). Nothing worth keeping:
@@ -72,6 +73,12 @@ const STEPS = {
   // v8 (v0.8) -> v9: tutorial countdown hold.
   8: (s) => {
     s.hold ??= false;
+    return s;
+  },
+  // v9 (v0.8.4) -> v10: end screen statistics (kills per tower, spending, supply rate, wave history).
+  // Old matches start the new counters at 0; the history only covers the waves after the update.
+  9: (s) => {
+    ensureStats(s);
     return s;
   },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.

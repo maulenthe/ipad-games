@@ -18,6 +18,7 @@ import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from '
 import { depotLoadLevel } from './sim/logistics.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold } from './tutorial.js';
 import { bannerFor } from './hints.js';
+import { summarize } from './sim/stats.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -33,6 +34,7 @@ let validGrid = null;
 let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
+let endRecord = null; // record badge of the finished match (meta.best survives "Neue Partie")
 let netOverlay = false;
 let devOn = false; // developer overlay (menu)
 const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
@@ -41,7 +43,7 @@ const flow = createFlowSampler();
 
 // Meta save (survives "Neues Spiel"): tutorial progress and seen context tips (STANDARDS §7).
 // tutorial: index of the current step | 'done' | null (never decided).
-const meta = saver.loadMeta({ tutorial: null, tipsOn: true, tipsSeen: {} });
+const meta = saver.loadMeta({ tutorial: null, tipsOn: true, tipsSeen: {}, best: null });
 meta.tutorial = initialProgress(meta.tutorial, state);
 saver.saveMeta(meta);
 let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
@@ -79,6 +81,7 @@ function newGame(withTutorial = false) {
   tool = null;
   selectedId = null;
   endShown = false;
+  endRecord = null;
   prevPhase = state.phase;
   saver.save(state);
 }
@@ -147,6 +150,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (r.ok) ui.showToast(`Auf Stufe ${ROMAN[r.level]} ausgebaut`);
   },
   onStartWave() {
+    if (isOver(state)) { openEndScreen(); return; } // after "Karte ansehen": the button reopens the statistics
     const r = dispatch({ type: 'startWave' });
     if (r.ok && r.bonus) ui.showToast(`Rufbonus: +${fmt(r.bonus)} Gold`);
   },
@@ -475,7 +479,7 @@ function updateUI() {
     ui.setWave(`Welle ${state.wave} läuft`, `${left} Gegner übrig`, false, false);
     ui.setPreview(null, null);
   } else {
-    ui.setWave(state.phase === 'won' ? 'Sieg' : 'Niederlage', '', false, false);
+    ui.setWave(state.phase === 'won' ? 'Sieg' : 'Niederlage', 'Statistik zeigen', true, false);
     ui.setPreview(null, null);
   }
 
@@ -490,15 +494,28 @@ function updateUI() {
   if (isOver(state) && !endShown && !ui.isModalOpen()) {
     endShown = true;
     saver.save(state);
-    ui.openEnd(state.phase === 'won', [
-      ['Wellen', `${state.wave} / ${waveCount()}`],
-      ['Besiegte Gegner', fmt(state.stats.kills)],
-      ['Durchgelassen', String(state.stats.leaked)],
-      ['Lieferungen', fmt(state.stats.delivered)],
-      ['Rufbonus', `${fmt(state.stats.earlyGold ?? 0)} Gold`],
-      ['Spielzeit', formatTime(state.time)],
-    ]);
+    endRecord = updateRecord();
+    openEndScreen();
   }
+}
+
+/** Best result so far: more waves, or a win with more lives left. Returns the badge for the end screen. */
+function updateRecord() {
+  const prev = meta.best;
+  const cur = { wave: state.wave, won: state.phase === 'won', lives: state.lives };
+  const better = !prev || cur.wave > prev.wave || (cur.won && cur.wave === prev.wave && cur.lives > prev.lives);
+  if (better) { meta.best = cur; saver.saveMeta(meta); }
+  if (better && prev) return { isNew: true };
+  if (better) return null; // the first finished match is no record yet
+  return { isNew: false, text: prev.won ? `Sieg mit ${prev.lives} Leben` : `Welle ${prev.wave}` };
+}
+
+function openEndScreen() {
+  ui.openEnd(summarize(state), {
+    total: waveCount(),
+    record: endRecord,
+    onLook: () => ui.showToast('Rechts unten öffnest du die Statistik wieder.', 3000),
+  });
 }
 
 const loop = createLoop({
@@ -520,6 +537,14 @@ const loop = createLoop({
   },
 });
 loop.start();
+
+// Boot screen (index.html): fade out after the first frame is drawn, so the start never flickers.
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  const boot = document.getElementById('boot');
+  if (!boot) return;
+  boot.classList.add('done');
+  setTimeout(() => boot.remove(), CONFIG.anim.bootFadeMs);
+}));
 
 /** Developer overlay: smoothed FPS / frame time, simulation and render cost, entity counts. */
 function devFrame(now) {

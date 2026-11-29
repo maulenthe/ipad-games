@@ -1,6 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { drawBuildingShape, drawEnemyShape } from './render.js';
+import { THEME } from './theme.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -451,14 +452,117 @@ export function createUI(root, handlers) {
     modalLocked = true;
   }
 
-  function openEnd(won, lines) {
+  /**
+   * End screen (SL-011). m = summarize(state) from src/sim/stats.js, opts = { total, record, onLook }.
+   * Layout: verdict + tip, 4 key numbers, towers | gold + industry, lives per wave, two buttons.
+   */
+  function openEnd(m, opts) {
+    const tile = (label, value) => el('div', { class: 'end-tile' }, el('b', {}, value), el('span', {}, label));
+    const maxKills = Math.max(1, ...m.towers.map((t) => t.kills));
+    const towerRows = m.towers.length
+      ? m.towers.map((t) => el('div', { class: 'end-row' }, iconCanvas(t.type, 28), el('span', { class: 'name' }, t.name),
+        el('div', { class: 'bar' }, el('i', { style: `width:${Math.max(3, Math.round((100 * t.kills) / maxKills))}%` })),
+        el('b', {}, `${fmt(t.kills)} · ${t.share} %`)))
+      : [el('p', { class: 'muted' }, 'Deine Türme haben keinen Gegner besiegt.')];
+    let bestLine = null;
+    if (m.best) {
+      const paths = CONFIG.buildings[m.best.type].paths ?? [];
+      const ups = m.best.ups.map((n, i) => (n > 0 ? `${paths[i]?.name} ${n}` : null)).filter(Boolean).join(' · ');
+      bestLine = el('p', { class: 'end-best' }, el('span', {}, 'Bester Turm '), el('b', {}, `${m.best.name}: ${fmt(m.best.kills)} Gegner`),
+        ups ? el('span', {}, ` (${ups})`) : '');
+    }
+    const spendBar = el('div', { class: 'stack' }, ...m.spent.filter((x) => x.share > 0)
+      .map((x) => el('i', { class: x.key, style: `width:${x.share}%` })));
+    const spendLegend = el('div', { class: 'legend' }, ...m.spent.map((x) =>
+      el('span', {}, el('i', { class: x.key }), `${x.label} `, el('b', {}, `${x.share} %`))));
+    const goods = el('div', { class: 'goods' }, ...m.goods.slice(0, 4).map((g) =>
+      el('span', {}, el('i', { style: `background:${THEME.goods[g.good] ?? THEME.muted}` }), `${g.name} `, el('b', {}, fmt(g.n)))));
+    const head = el('div', { class: 'end-head' },
+      el('h2', { class: m.won ? 'win' : 'lose' }, m.won ? 'Sieg!' : 'Niederlage'),
+      el('span', { class: 'muted' }, `Welle ${m.wave} von ${opts.total} · ${formatTime(m.time)}`),
+      opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? '★ Neuer Rekord' : `Rekord: ${opts.record.text}`) : '');
     openModal(
-      el('h2', { class: won ? 'win' : 'lose' }, won ? 'Sieg!' : 'Niederlage'),
-      el('p', {}, won ? 'Das Kohlental hält. Dein Nachschub ist nie abgerissen.' : 'Die Automaten haben das Tal überrannt.'),
-      ...lines.map(([k, v]) => el('div', { class: 'line' }, el('span', {}, k), el('b', {}, v))),
-      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neue Partie'),
+      head,
+      el('p', { class: 'end-tip' }, m.tip),
+      el('div', { class: 'end-tiles' },
+        tile('Wellen', `${m.wave} / ${opts.total}`),
+        tile('Leben übrig', String(m.lives)),
+        tile('Besiegte Gegner', fmt(m.kills)),
+        tile('Türme feuerbereit', `${m.ready} %`)),
+      el('div', { class: 'end-cols' },
+        el('section', {}, el('h3', {}, 'Besiegt von'), ...towerRows, bestLine ?? ''),
+        el('section', {},
+          el('h3', {}, `Gold ausgegeben: ${fmt(m.spentTotal)}`), spendBar, spendLegend,
+          el('div', { class: 'line' }, el('span', {}, 'Gold verdient (davon Rufbonus)'), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
+          el('div', { class: 'line' }, el('span', {}, 'Lieferungen'), el('b', {}, fmt(m.delivered))),
+          el('div', { class: 'line' }, el('span', {}, 'Forschung'), el('b', {}, `${m.researched} erforscht · ${fmt(m.fpMade)} FP`)),
+          el('h3', {}, 'Hergestellt'), goods)),
+      el('h3', {}, 'Leben nach jeder Welle'),
+      livesChart(m.history, opts.total),
+      el('div', { class: 'end-buttons' },
+        el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
+        el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neue Partie')),
     );
+    modal.firstChild.classList.add('wide', 'end');
     modalLocked = true;
+  }
+
+  /** Lives after every wave as a small line chart (boss waves marked, lost lives as red dots). */
+  function livesChart(history, total) {
+    const { width: W, height: H } = CONFIG.stats.chart;
+    const c = el('canvas', { class: 'end-chart', width: W * 2, height: H * 2 });
+    c.style.width = `${W}px`;
+    c.style.height = `${H}px`;
+    const ctx = c.getContext('2d');
+    ctx.scale(2, 2);
+    const padL = 64;
+    const padR = 10;
+    const padT = 8;
+    const padB = 22;
+    const maxLives = Math.max(CONFIG.economy.startLives, ...history.map((h) => h.lives));
+    const x = (wave) => padL + ((wave - 0) / total) * (W - padL - padR);
+    const y = (lives) => padT + (1 - lives / maxLives) * (H - padT - padB);
+    ctx.font = `13px ${THEME.font}`;
+    ctx.fillStyle = THEME.muted;
+    ctx.strokeStyle = THEME.panelLine;
+    ctx.lineWidth = 1;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    for (const v of [0, maxLives]) {
+      ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(W - padR, y(v)); ctx.stroke();
+      ctx.fillText(`${v} Leben`, padL - 8, y(v));
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    for (let w = 1; w <= total; w++) {
+      if (!CONFIG.waves.list[w - 1]?.groups.some(([type]) => CONFIG.enemies[type]?.boss)) continue;
+      ctx.strokeStyle = THEME.brassDark;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(x(w), padT); ctx.lineTo(x(w), H - padB); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = THEME.brass;
+      ctx.fillText(`Boss ${w}`, Math.min(x(w), W - padR - 26), H - 6);
+    }
+    ctx.fillStyle = THEME.muted;
+    for (let w = 10; w < total; w += 10) {
+      if (CONFIG.waves.list[w - 1]?.groups.some(([type]) => CONFIG.enemies[type]?.boss)) continue; // boss label sits there
+      ctx.fillText(`Welle ${w}`, x(w), H - 6);
+    }
+    ctx.fillText('Welle 1', x(1) + 8, H - 6);
+    if (!history.length) return c;
+    const pts = [{ wave: 0, lives: CONFIG.economy.startLives }, ...history];
+    ctx.strokeStyle = THEME.ok;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(x(p.wave), y(p.lives)) : ctx.moveTo(x(p.wave), y(p.lives))));
+    ctx.stroke();
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i].lives >= pts[i - 1].lives) continue;
+      ctx.fillStyle = THEME.danger;
+      ctx.beginPath(); ctx.arc(x(pts[i].wave), y(pts[i].lives), 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    return c;
   }
 
   let lastResources = '';

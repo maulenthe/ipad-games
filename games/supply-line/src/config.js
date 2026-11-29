@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.8.4',
+  version: '0.9.0',
 };
 
 export const CONFIG = {
@@ -18,6 +18,7 @@ export const CONFIG = {
   },
   // Render-only motion values (ART.md "Bewegung"), seconds / radians per second.
   anim: {
+    bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
     buildGrow: 0.25, // building grows from 0.85 to 1
     turnSpeed: 9, // max tower turn speed
     hitFlash: 0.08,
@@ -111,8 +112,8 @@ export const CONFIG = {
     // heal: share of max HP per second for every other enemy within healRange (not itself).
     healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, hint: 'Heilt Gegner in seiner Nähe. Schalte ihn zuerst aus (Zielmodus „Stärkster“ oder Scharfschütze).' },
     // Bosses (VISION §7): huge, armoured, release a swarm when they fall.
-    colossus: { name: 'Dampfkoloss', hp: 220, speed: 0.55, gold: 120, leak: 5, radius: 0.62, armor: 4, boss: true, spawnOnDeath: [['swarm', 12]], hint: 'Boss: riesig, Panzerung 6, kostet 10 Leben. Lässt beim Tod einen Schwarm frei.' },
-    leviathan: { name: 'Eiserner Leviathan', hp: 450, speed: 0.45, gold: 300, leak: 10, radius: 0.78, armor: 6, boss: true, spawnOnDeath: [['swarm', 24], ['beetle', 4]], hint: 'Endboss: Panzerung 8, kostet 20 Leben. Lässt beim Tod Schwarm und Panzerkäfer frei.' },
+    colossus: { name: 'Dampfkoloss', hp: 220, speed: 0.55, gold: 120, leak: 5, radius: 0.62, armor: 4, boss: true, spawnOnDeath: [['swarm', 12]], hint: 'Boss: riesig, Panzerung 4, kostet 5 Leben. Lässt beim Tod 12 Schwärme frei.' },
+    leviathan: { name: 'Eiserner Leviathan', hp: 450, speed: 0.45, gold: 300, leak: 10, radius: 0.78, armor: 6, boss: true, spawnOnDeath: [['swarm', 24], ['beetle', 4]], hint: 'Endboss: Panzerung 6, kostet 10 Leben. Lässt beim Tod 24 Schwärme und 4 Panzerkäfer frei.' },
     beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben. Baue Dampfmörser.' },
   },
   combat: {
@@ -437,6 +438,26 @@ export const CONFIG = {
   // Context tips (one-time, can be switched off in the menu): a tip counts as seen after it
   // was visible this long and its moment has passed – or at once when the player closes it.
   tips: { minSeconds: 6 },
+
+  // --- End screen statistics (SL-011) -------------------------------------------
+  stats: {
+    // Build categories -> spending bucket (everything else counts as "Netz und Labor").
+    buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },
+    bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
+    readyWarn: 0.85, // below this share of wave time with ammo, the tip blames the supply
+    towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers
+    fewResearch: 4, // fewer researched nodes than this: the tip points to the lab
+    // Tip texts (STANDARDS §10: ≤ 2 sentences, active, Du-Form). {n} = a percentage.
+    tips: {
+      ammo: 'Deine Türme hatten {n} % der Wellenzeit keine Munition. Baue mehr Depots und Fabriken, bevor du neue Türme baust.',
+      fewTowers: 'Nur {n} % deines Golds gingen in Türme. Baue mehr Türme, sobald deine Fabriken genug liefern.',
+      research: 'Du hast wenig erforscht. Baue früh ein Labor, dann bekommst du neue Ketten und stärkere Türme.',
+      upgrade: 'Dein Nachschub hat gehalten. Baue deine besten Türme in einer Ausbaulinie bis Stufe 3 aus.',
+      won: 'Das Kohlental hält. Dein Nachschub ist nie ganz abgerissen.',
+      flawless: 'Kein Gegner ist durchgekommen. Perfekte Verteidigung.',
+    },
+    chart: { width: 880, height: 116 }, // css px of the wave history chart
+  },
 
   // --- Map 1 "Kohlental" (VISION §10) -----------------------------------------
   maps: {

@@ -4,6 +4,7 @@
 import { CONFIG } from '../config.js';
 import { hasTech } from './tech.js';
 import { def, getNetwork, centerOf } from './network.js';
+import { recordSpend } from './stats.js';
 
 const U = CONFIG.upgrades;
 const cache = new Map(); // "type:p0:p1" -> frozen stats object (no allocation per shot)
@@ -109,6 +110,7 @@ export function upgradeTower(state, b, path) {
   if (!check.ok) return check;
   const next = nextTier(b, path);
   state.gold -= next.cost;
+  recordSpend(state, b.type, next.cost);
   b.invested = (b.invested ?? 0) + next.cost;
   b.ups = [...tiersOf(b)];
   b.ups[path] = next.tier;

@@ -7,6 +7,7 @@ import { startWave } from './waves.js';
 import { research, checkDepotUpgrade, nextDepotStage } from './tech.js';
 import { upgradeTower } from './towers.js';
 import { isOver } from './state.js';
+import { recordSpend } from './stats.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
 export function refundFor(b) {
@@ -23,6 +24,7 @@ export function applyAction(state, action) {
       const cost = def(building).cost;
       if (state.gold < cost) return { ok: false, reason: `Nicht genug Gold (${cost} benötigt)` };
       state.gold -= cost;
+      recordSpend(state, building, cost);
       const b = makeBuilding(state, building, col, row);
       state.buildings.push(b);
       state.netRev += 1;
@@ -55,6 +57,7 @@ export function applyAction(state, action) {
       if (!check.ok) return check;
       const next = nextDepotStage(b);
       state.gold -= next.cost;
+      recordSpend(state, 'depot', next.cost);
       b.invested = (b.invested ?? 0) + next.cost;
       b.level = next.level;
       state.netRev += 1; // radius changed

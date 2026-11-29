@@ -2,6 +2,7 @@
 // -> bonus -> build phase ... -> victory. Calling a wave early pays bonus gold.
 import { CONFIG } from '../config.js';
 import { spawnEnemy } from './combat.js';
+import { recordEarn, recordWave } from './stats.js';
 
 const W = CONFIG.waves;
 
@@ -56,6 +57,7 @@ export function startWave(state, early = false) {
   }
   queue.sort((a, b) => a.t - b.t);
   state.gold += bonus;
+  recordEarn(state, bonus);
   state.stats.earlyGold = (state.stats.earlyGold ?? 0) + bonus;
   state.wave = num;
   state.phase = 'wave';
@@ -82,11 +84,13 @@ export function stepWaves(state, dt) {
 
 /** Called after enemies moved: ends the wave or the game. */
 export function checkWaveEnd(state) {
-  if (state.lives <= 0) { state.phase = 'lost'; return; }
+  if (state.lives <= 0) { recordWave(state); state.phase = 'lost'; return; }
   if (state.phase !== 'wave' || state.spawnQueue.length || state.enemies.length) return;
   const bonus = waveBonus(state.wave);
   state.gold += bonus;
+  recordEarn(state, bonus);
   state.lastBonus = bonus;
+  recordWave(state);
   if (state.wave >= waveCount()) { state.phase = 'won'; return; }
   state.phase = 'build';
   state.countdown = W.buildSeconds;
