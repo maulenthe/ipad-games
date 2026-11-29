@@ -184,7 +184,8 @@ test('balance: crossbows alone fall before wave 20, chain B with mortars holds',
   const xbOnly = playBot(SOLID);
   assert.equal(xbOnly.phase, 'lost', 'beetles need mortars');
   assert.ok(xbOnly.wave >= 12, `crossbows alone hold until wave ${xbOnly.wave}`);
-  const withB = playBot(SOLID_B);
-  assert.equal(withB.phase, 'won');
+  const withB = playBot(SOLID_B, { untilWave: 20 });
+  assert.equal(withB.phase, 'build', 'survives wave 20');
+  assert.equal(withB.wave, 20);
   assert.ok(withB.buildings.some((b) => b.type === 'mortar'));
 });

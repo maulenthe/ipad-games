@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.7.0 – 2026-11-29 · Kette C: Brandöl und Flammenwerfer
+- **Neue Forschung „Kette C“ (160 FP, nach Kette B):** Danach baust du Ölpumpe (auf Ölquelle am rechten Kartenrand), Raffinerie (1 Öl → 4 Brandöl) und Flammenwerfer.
+- **Flammenwerfer (75 Gold):** Er trifft alle Bodengegner im Kegel und setzt sie 2 s in Brand. Er hat eine kurze Reichweite und ist stark gegen Schwärme. 1 Brandöl reicht für 4 Stöße.
+  - *Glut:* Langes Brennen → Brandpfütze (brennt auf dem Pfad) → Inferno (Brand ×3).
+  - *Druck:* Hochdruck (+0,8 Reichweite) → Panzerbrecher (ignoriert Panzerung) → Feuerwalze (doppelt breiter Kegel).
+- **Neuer Gegner „Flieger“ ab Welle 14:** Er fliegt. Mörser, Minen und Flammen treffen ihn nicht. Baue Armbrüste.
+- **Neuer Gegner „Schildträger“ ab Welle 17:** Ein Schild schluckt die ersten 30 Schaden. Der Schild wächst mit der Welle.
+- **Labor nimmt Brandöl:** 1 Brandöl gibt 2 FP.
+- **Längere Partie:** Sieg jetzt nach Welle 30 (ca. 60 Minuten).
+- Korrektur: Tipp-Banner und Wellenvorschau blockieren keine Taps auf die Karte mehr.
+- Spielstände aus v0.6 laufen weiter.
+
 ## v0.6.0 – 2026-11-29 · Türme ausbauen
 - **Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen.** Tippe auf einen Turm. Unten im Infopanel stehen die Ausbau-Knöpfe mit Preis und Wirkung. Nur eine Ausbaulinie darf auf Stufe 3. Die andere bleibt dann bei höchstens Stufe 2.
 - **Armbrust:**

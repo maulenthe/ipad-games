@@ -183,10 +183,10 @@ test('migration v5 -> v6: towers get upgrade levels, mines list exists', () => {
   run(back, 2);
 });
 
-test('balance: upgrades are worth it – the same bot with upgrades keeps more lives', () => {
+test('balance: upgrades are worth it – the same bot with upgrades gets further', () => {
   const plain = playBot(SOLID_B);
   const withUps = playBot(solidB(25, true));
-  assert.equal(withUps.phase, 'won');
-  assert.ok(withUps.lives >= plain.lives, `with upgrades ${withUps.lives} vs plain ${plain.lives}`);
+  assert.ok(withUps.wave > plain.wave, `with upgrades wave ${withUps.wave} vs plain wave ${plain.wave}`);
+  assert.ok(withUps.wave >= 20);
   assert.ok(withUps.buildings.some((b) => (b.ups?.[0] ?? 0) + (b.ups?.[1] ?? 0) >= 3));
 });

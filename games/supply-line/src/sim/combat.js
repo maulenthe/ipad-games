@@ -12,7 +12,37 @@ export function spawnEnemy(state, type, hpMul) {
   const hp = Math.round(e.hp * hpMul);
   const map = getMap(state.mapId);
   pointOnPath(map, 0, tmp);
-  state.enemies.push({ id: state.nextId++, type, hp, maxHp: hp, pos: 0, x: tmp.x, y: tmp.y });
+  const enemy = { id: state.nextId++, type, hp, maxHp: hp, pos: 0, x: tmp.x, y: tmp.y };
+  if (e.shield) {
+    enemy.shield = Math.round(e.shield * (1 + (hpMul - 1) * CONFIG.combat.shieldScale));
+    enemy.maxShield = enemy.shield;
+  }
+  state.enemies.push(enemy);
+}
+
+/** Whether a ground-only weapon can hit this enemy. */
+export function isAir(e) {
+  return !!CONFIG.enemies[e.type].air;
+}
+
+/** Burning (VISION §6 Flammenwerfer): damage in ticks, armour applies per tick unless pierced. */
+function stepBurn(state, e, dt) {
+  e.burnT -= dt;
+  e.burnAcc = (e.burnAcc ?? 0) + dt;
+  const tick = CONFIG.combat.burnTick;
+  while (e.burnAcc >= tick - 1e-9 && e.hp > 0) {
+    e.burnAcc -= tick;
+    const src = state.buildings.find((b) => b.id === e.burnSrc) ?? null;
+    damageEnemy(state, e, e.burnDps * tick, src, e.burnPierce ?? 0);
+  }
+  if (e.burnT <= 0) { e.burnT = 0; e.burnAcc = 0; }
+}
+
+/** Sets an enemy on fire (refreshes the time, keeps the stronger fire). */
+export function ignite(e, src, t) {
+  if (isAir(e)) return;
+  if (!(e.burnT > 0) || t.burnDps >= (e.burnDps ?? 0)) { e.burnDps = t.burnDps; e.burnSrc = src.id; e.burnPierce = t.pierce; }
+  e.burnT = Math.max(e.burnT ?? 0, t.burnTime);
 }
 
 export function stepEnemies(state, dt) {
@@ -23,6 +53,7 @@ export function stepEnemies(state, dt) {
     const e = list[i];
     const d = CONFIG.enemies[e.type];
     if (e.hp <= 0) continue; // killed this tick (reward already paid)
+    if (e.burnT > 0) { stepBurn(state, e, dt); if (e.hp <= 0) continue; }
     let speed = d.speed;
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
     e.pos += speed * dt;
@@ -43,13 +74,13 @@ export function stepEnemies(state, dt) {
  * Target selection within range. Modes: first (furthest along the path), last (least far),
  * strong (most HP), near (closest to the tower).
  */
-export function findTarget(state, x, y, range, mode = 'first', minRange = 0) {
+export function findTarget(state, x, y, range, mode = 'first', minRange = 0, groundOnly = false) {
   let best = null;
   let bestScore = -Infinity;
   const r2 = range * range;
   const min2 = minRange * minRange;
   for (const e of state.enemies) {
-    if (e.hp <= 0) continue;
+    if (e.hp <= 0 || (groundOnly && isAir(e))) continue;
     const dx = e.x - x;
     const dy = e.y - y;
     const d2 = dx * dx + dy * dy;
@@ -73,6 +104,14 @@ export function hitDamage(type, amount, pierce = 0) {
 /** Applies a hit; src (a tower, optional) gets the dealt damage credited for its info panel. */
 export function damageEnemy(state, e, amount, src = null, pierce = 0) {
   if (e.hp <= 0) return;
+  if (e.shield > 0) {
+    // The shield absorbs raw damage first (armour does not apply to it).
+    const absorbed = Math.min(e.shield, amount);
+    e.shield -= absorbed;
+    if (src) src.dealt = (src.dealt ?? 0) + absorbed;
+    amount -= absorbed;
+    if (amount <= 0) return;
+  }
   const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce));
   e.hp -= dmg;
   if (src) src.dealt = (src.dealt ?? 0) + dmg;
@@ -110,12 +149,17 @@ export function stepTowers(state, dt) {
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;
     const c = centerOf(b);
-    const target = findTarget(state, c.x, c.y, t.range, b.target, t.minRange);
+    const target = findTarget(state, c.x, c.y, t.range, b.target, t.minRange, t.ground);
     if (!target) continue;
     if (t.splash && state.shells.length >= CONFIG.combat.maxShells) continue;
     b.cooldown = t.interval;
     b.shots += 1;
     state.stats.shots += 1;
+    if (t.cone) {
+      consumeAmmo(state, b, t.ammo, t.ammoPerShot);
+      fireCone(state, b, t, c, target);
+      continue;
+    }
     if (t.splash) {
       consumeAmmo(state, b, t.ammo, t.ammoPerShot);
       // Lob a shell to where the target will be when it lands.
@@ -143,6 +187,56 @@ export function stepTowers(state, dt) {
   }
 }
 
+/** Flamethrower: hits every ground enemy in the cone towards the target and sets it on fire. */
+function fireCone(state, b, t, c, target) {
+  const aim = Math.atan2(target.y - c.y, target.x - c.x);
+  b.aim = aim;
+  const r2 = t.range * t.range;
+  const half = t.cone / 2;
+  for (const e of state.enemies) {
+    if (e.hp <= 0 || isAir(e)) continue;
+    const dx = e.x - c.x;
+    const dy = e.y - c.y;
+    if (dx * dx + dy * dy > r2) continue;
+    let da = Math.atan2(dy, dx) - aim;
+    da = Math.atan2(Math.sin(da), Math.cos(da));
+    if (Math.abs(da) > half && e !== target) continue;
+    damageEnemy(state, e, t.damage, b, t.pierce);
+    ignite(e, b, t);
+  }
+  pushFx(state, { kind: 'flame', x: c.x, y: c.y, a: aim, r: t.range, cone: t.cone, ttl: 0.18, max: 0.18 });
+  if (t.puddle && state.time >= (b.puddleAt ?? 0)) {
+    const C = CONFIG.combat;
+    let own = 0;
+    for (const p of state.puddles) if (p.src === b.id) own++;
+    if (own < C.puddlesPerTower && state.puddles.length < C.maxPuddles) {
+      state.puddles.push({ id: state.nextId++, src: b.id, x: target.x, y: target.y, ttl: C.puddleLife });
+      b.puddleAt = state.time + C.puddleEvery;
+    }
+  }
+}
+
+/** Burning puddles: every ground enemy inside keeps burning. */
+export function stepPuddles(state, dt) {
+  const list = state.puddles;
+  if (!list.length) return;
+  const r = CONFIG.combat.puddleRadius;
+  let w = 0;
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    p.ttl -= dt;
+    const src = state.buildings.find((b) => b.id === p.src);
+    if (p.ttl <= 0 || !src) continue;
+    const t = towerStats(src);
+    for (const e of state.enemies) {
+      if (e.hp <= 0) continue;
+      if ((e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= r * r) ignite(e, src, t);
+    }
+    list[w++] = p;
+  }
+  list.length = w;
+}
+
 /** Closest enemy to `from` in range that is not yet in hitList (for multi-shots). */
 function nextTarget(state, x, y, range, minRange, from) {
   let best = null;
@@ -165,7 +259,7 @@ function nextTarget(state, x, y, range, minRange, from) {
 function explode(state, src, t, x, y, r, dmg) {
   const r2 = r * r;
   for (const e of state.enemies) {
-    if (e.hp <= 0) continue;
+    if (e.hp <= 0 || isAir(e)) continue;
     const dx = e.x - x;
     const dy = e.y - y;
     if (dx * dx + dy * dy > r2) continue;
@@ -215,7 +309,7 @@ export function stepMines(state, dt) {
     if (m.arm > 0) { m.arm -= dt; list[w++] = m; continue; }
     let fire = false;
     for (const e of state.enemies) {
-      if (e.hp <= 0) continue;
+      if (e.hp <= 0 || isAir(e)) continue;
       if ((e.x - m.x) ** 2 + (e.y - m.y) ** 2 <= trig2) { fire = true; break; }
     }
     if (fire) {

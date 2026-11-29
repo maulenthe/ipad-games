@@ -292,6 +292,67 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.08, 0, TAU); ctx.fill();
       break;
     }
+    case 'pump': {
+      // pump jack: base, walking beam that nods while working, oil drop
+      roundBox(ctx, x + m, y + s * 0.68, s - 2 * m, s * 0.2, R * 0.6, THEME.buildings.pump, THEME.outline);
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.moveTo(x + s * 0.42, y + s * 0.68); ctx.lineTo(x + s * 0.5, y + s * 0.36); ctx.lineTo(x + s * 0.58, y + s * 0.68); ctx.fill();
+      const nod = b && b.working ? Math.sin(time * 2.5) * 0.22 : 0.1;
+      ctx.save();
+      ctx.translate(x + s * 0.5, y + s * 0.38);
+      ctx.rotate(nod);
+      ctx.fillStyle = THEME.copper;
+      ctx.fillRect(-s * 0.34, -s * 0.05, s * 0.6, s * 0.1);
+      ctx.fillStyle = THEME.copperDark;
+      ctx.beginPath(); ctx.arc(-s * 0.34, 0, s * 0.09, 0, TAU); ctx.fill(); // horse head
+      ctx.restore();
+      ctx.fillStyle = THEME.goods.oil;
+      ctx.strokeStyle = THEME.steelLight;
+      ctx.lineWidth = s * 0.02;
+      ctx.beginPath(); ctx.arc(x + s * 0.78, y + s * 0.5, s * 0.07, 0, TAU); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'refinery': {
+      // two round tanks and a thin column with a small flame on top
+      roundBox(ctx, x + m, y + s * 0.62, s - 2 * m, s * 0.26, R * 0.6, THEME.steelDark, THEME.outline);
+      ctx.fillStyle = THEME.buildings.tank;
+      ctx.beginPath(); ctx.arc(x + s * 0.32, y + s * 0.58, s * 0.17, 0, TAU); ctx.fill();
+      ctx.fillStyle = THEME.goods.fireoil;
+      ctx.beginPath(); ctx.arc(x + s * 0.32, y + s * 0.58, s * 0.08, 0, TAU); ctx.fill();
+      ctx.fillStyle = THEME.steel;
+      ctx.fillRect(x + s * 0.6, y + s * 0.18, s * 0.14, s * 0.5);
+      const flick = b && b.working ? 0.8 + Math.sin(time * 9) * 0.2 : 0.5;
+      ctx.fillStyle = THEME.fire;
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.6, y + s * 0.18);
+      ctx.quadraticCurveTo(x + s * 0.67, y + s * (0.18 - 0.14 * flick), x + s * 0.74, y + s * 0.18);
+      ctx.fill();
+      break;
+    }
+    case 'flamer': {
+      // round base, fuel tank on the back, short nozzle towards the target
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
+      const a = aim ?? (b ? b.aim : -Math.PI / 4);
+      const ups = b?.ups ?? [0, 0];
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+      ctx.fillStyle = THEME.buildings.tank;
+      ctx.beginPath(); ctx.roundRect(-s * 0.3, -s * 0.17, s * 0.3, s * 0.34, s * 0.08); ctx.fill();
+      ctx.fillStyle = THEME.steelLight;
+      const wide = ups[1] === 3 ? 0.13 : 0.08; // Feuerwalze: wide nozzle
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.06); ctx.lineTo(s * 0.36, -s * wide); ctx.lineTo(s * 0.36, s * wide); ctx.lineTo(0, s * 0.06);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = ups[0] === 3 ? THEME.fireCore : THEME.fire; // Inferno: white-hot pilot light
+      ctx.beginPath(); ctx.arc(s * 0.38, 0, s * 0.05, 0, TAU); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
+      break;
+    }
     default:
       roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R, THEME.steel);
   }
@@ -310,6 +371,30 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
     ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.8, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.8, y);
     ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (type === 'flyer') {
+    // flyer: propeller rhombus (ART.md) with a soft shadow below
+    ctx.fillStyle = THEME.shade;
+    ctx.globalAlpha *= 0.3;
+    ctx.beginPath(); ctx.ellipse(x, y + r * 1.4, r * 0.8, r * 0.25, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha /= 0.3;
+    ctx.fillStyle = c.body;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 0.7); ctx.lineTo(x - r, y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    const spin = Math.sin(phase * 25);
+    ctx.fillStyle = c.wing;
+    ctx.beginPath(); ctx.ellipse(x, y - r * 1.05, r * 1.1 * Math.abs(spin) + r * 0.15, r * 0.14, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = c.core;
+    ctx.beginPath(); ctx.arc(x, y - r * 0.05, r * 0.28, 0, TAU); ctx.fill();
+  } else if (type === 'shield') {
+    // shield bearer: runner body carrying a curved plate in front
+    ctx.fillStyle = c.body;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.core;
+    ctx.beginPath(); ctx.arc(x, y - r * 0.1, r * 0.36, 0, TAU); ctx.fill();
+    ctx.strokeStyle = THEME.shieldRing;
+    ctx.lineWidth = Math.max(2, r * 0.25);
+    ctx.beginPath(); ctx.arc(x, y, r * 1.25, -0.9, 0.9); ctx.stroke();
   } else if (type === 'beetle') {
     // armoured beetle: wide half dome with plate lines and six short legs (ART.md)
     const step = Math.sin(phase * 8) * r * 0.12;
@@ -726,6 +811,22 @@ export function createRenderer(canvas) {
       const r = CONFIG.enemies[e.type].radius * T;
       const x = e.x * T;
       const y = e.y * T + Math.sin(time * 14 + e.id) * T * 0.03;
+      if (e.shield > 0) { // energy shield bubble, fades as it weakens
+        ctx.globalAlpha = 0.35 + 0.65 * (e.shield / e.maxShield);
+        ctx.fillStyle = THEME.shieldFill;
+        ctx.strokeStyle = THEME.shieldRing;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, r * 1.55, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      if (e.burnT > 0) { // small flickering flame on burning enemies
+        const fl = 0.75 + 0.25 * Math.sin(time * 20 + e.id);
+        ctx.fillStyle = THEME.fire;
+        ctx.beginPath();
+        ctx.moveTo(x - r * 0.5, y - r * 0.6);
+        ctx.quadraticCurveTo(x, y - r * (0.6 + 1.1 * fl), x + r * 0.5, y - r * 0.6);
+        ctx.fill();
+      }
       if (e.slowT > 0) { // smoke ("Rauch") around slowed enemies
         ctx.globalAlpha = 0.35;
         ctx.fillStyle = THEME.steam;
@@ -736,6 +837,10 @@ export function createRenderer(canvas) {
       if (e.hp < e.maxHp) {
         const w = Math.max(r, 10);
         bar(x - w, y - r - 8, w * 2, 4, e.hp / e.maxHp, THEME.hp);
+      }
+      if (e.shield > 0 && e.shield < e.maxShield) {
+        const w = Math.max(r, 10);
+        bar(x - w, y - r - 13, w * 2, 3, e.shield / e.maxShield, THEME.shieldRing);
       }
     }
   }
@@ -753,6 +858,17 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.arc(px, y + s * 0.1, r, 0, TAU); ctx.fill(); ctx.stroke();
       }
     }
+  }
+
+  function drawPuddles(state, T, now) {
+    const r = CONFIG.combat.puddleRadius * T;
+    for (const p of state.puddles) {
+      const fade = Math.min(1, p.ttl / 0.5);
+      ctx.globalAlpha = fade * (0.8 + 0.2 * Math.sin(now * 6 + p.id));
+      ctx.fillStyle = THEME.puddle;
+      ctx.beginPath(); ctx.ellipse(p.x * T, p.y * T, r, r * 0.7, 0, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 
   function drawMines(state, T, now) {
@@ -791,7 +907,21 @@ export function createRenderer(canvas) {
     ctx.lineCap = 'round';
     for (const f of state.fx) {
       const a = Math.max(0, f.ttl / f.max);
-      if (f.kind === 'blast') {
+      if (f.kind === 'flame') {
+        // soft cone of fire that fades quickly
+        ctx.globalAlpha = a * 0.55;
+        ctx.fillStyle = THEME.fire;
+        ctx.beginPath();
+        ctx.moveTo(f.x * T, f.y * T);
+        ctx.arc(f.x * T, f.y * T, f.r * T * (0.75 + 0.25 * (1 - a)), f.a - f.cone / 2, f.a + f.cone / 2);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = a * 0.6;
+        ctx.fillStyle = THEME.fireCore;
+        ctx.beginPath();
+        ctx.moveTo(f.x * T, f.y * T);
+        ctx.arc(f.x * T, f.y * T, f.r * T * 0.45, f.a - f.cone / 4, f.a + f.cone / 4);
+        ctx.closePath(); ctx.fill();
+      } else if (f.kind === 'blast') {
         const p = 1 - a;
         ctx.globalAlpha = a * 0.8;
         ctx.strokeStyle = THEME.blast;
@@ -863,6 +993,7 @@ export function createRenderer(canvas) {
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawBuildings(state, view, T, time, now, dt);
     drawCarriers(state, T);
+    drawPuddles(state, T, now);
     drawMines(state, T, now);
     drawEnemies(state, T, time);
     drawShells(state, T);

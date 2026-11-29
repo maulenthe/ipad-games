@@ -26,7 +26,10 @@ export function towerStats(b) {
   const key = `${b.type}:${p0}:${p1}`;
   let s = cache.get(key);
   if (!s) {
-    s = { pierce: 0, multi: 1, slow: 0, slowTime: 0, mine: 0, minRange: 0, splash: 0, ...d.tower };
+    s = {
+      pierce: 0, multi: 1, slow: 0, slowTime: 0, mine: 0, minRange: 0, splash: 0, ground: false,
+      cone: 0, burnDps: 0, burnTime: 0, puddle: 0, ...d.tower,
+    };
     const paths = d.paths ?? [];
     // Within a path tiers apply in order; "set" values of a later tier win.
     for (let p = 0; p < paths.length; p++) {

@@ -50,6 +50,16 @@ const STEPS = {
     }
     return s;
   },
+  // v6 (v0.6) -> v7: chain C goods (HQ store, lab input), burning puddles.
+  6: (s) => {
+    s.puddles ??= [];
+    for (const b of s.buildings) {
+      const d = CONFIG.buildings[b.type];
+      if (b.type === 'hq') for (const g of Object.keys(CONFIG.goods)) { b.store[g] ??= 0; b.incoming[g] ??= 0; }
+      for (const g of Object.keys(d?.inCap ?? {})) { b.input[g] ??= 0; b.incoming[g] ??= 0; b.req[g] ??= false; }
+    }
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

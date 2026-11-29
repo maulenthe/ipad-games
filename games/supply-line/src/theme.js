@@ -64,12 +64,21 @@ export const THEME = {
     brick: '#6e3a28', // smelter
     glow: '#f08a3c', // smelter / mortar glow
     cast: '#3e434b', // foundry
+    pump: '#2b2a2e',
+    tank: '#8a4a2a', // refinery / flamer fuel tank
   },
   enemies: {
     runner: { body: '#d9604c', core: '#f2a08f' },
     swarm: { body: '#e0a03c', core: '#f6d08a', wing: 'rgba(241,237,228,0.45)' },
     beetle: { body: '#a8604f', core: '#5f3229', plate: '#d9a08f' },
+    flyer: { body: '#c9a35a', core: '#6b5428', wing: 'rgba(241,237,228,0.55)' },
+    shield: { body: '#b45f6e', core: '#f2b8c0' },
   },
+  shieldRing: '#7fc4e8',
+  shieldFill: 'rgba(127,196,232,0.18)',
+  fire: '#f08a3c',
+  fireCore: '#ffd36b',
+  puddle: 'rgba(240,138,60,0.35)',
   shell: '#2a2d31',
   blast: 'rgba(240,138,60,0.85)',
   minRange: 'rgba(229,96,79,0.10)',

@@ -18,7 +18,7 @@ export function run(state, seconds) {
  * Waves start on their own when the build countdown runs out.
  * Returns the final state after `untilWave` waves are over (or the game ended).
  */
-export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds = 3600 } = {}) {
+export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds = 7200 } = {}) {
   const s = createState(seed);
   let next = 0;
   const pending = [];
@@ -159,3 +159,49 @@ export function solidB(cut = 25, upgrades = false) {
   ];
 }
 export const SOLID_B = solidB();
+
+// SOLID_B with upgrades, then chain C: depots along row 14 to the oil field on the right,
+// flamethrowers next to the long middle lane and crossbows against flyers.
+export function solidC() {
+  return [
+    ...solidB(25, true),
+    ['research', 'chainC'],
+    ['depot', 23, 14],
+    ['depot', 26, 14],
+    ['depot', 29, 14],
+    ['flamer', 24, 13],
+    ['depot', 32, 14],
+    ['depot', 34, 12],
+    ['depot', 35, 10],
+    ['pump', 36, 9],
+    ['refinery', 35, 11],
+    ['flamer', 27, 13],
+    ['crossbow', 30, 13],
+    ['crossbow', 26, 13],
+    ['pump', 37, 9],
+    ['refinery', 34, 11],
+    ['flamer', 34, 8],
+    ['upgrade', 24, 13, 1],
+    ['upgrade', 27, 13, 1],
+    ['flamer', 30, 15],
+    ['crossbow', 25, 15],
+    ['crossbow', 28, 15],
+    ['upgrade', 24, 13, 1],
+    ['upgrade', 24, 13, 0],
+    ['upgrade', 27, 13, 0],
+    ['flamer', 25, 13],
+    ['upgrade', 30, 13, 1],
+    ['upgrade', 30, 13, 1],
+    ['upgrade', 26, 13, 1],
+    ['upgrade', 26, 13, 1],
+    ['pump', 36, 10],
+    ['flamer', 34, 10],
+    ['upgrade', 34, 8, 1],
+    ['upgrade', 34, 8, 1],
+    ['crossbow', 31, 13],
+    ['crossbow', 23, 13],
+    ['upgrade', 24, 13, 0],
+    ['upgrade', 27, 13, 0],
+  ];
+}
+export const SOLID_C = solidC();

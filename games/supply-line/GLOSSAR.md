@@ -32,17 +32,22 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 
 | Begriff | Bedeutung | Nicht verwenden |
 |---|---|---|
-| **Gut / Güter** | Holz, Bolzen, Erz, Kohle, Eisen, Granaten (später Öl, Brandöl, Kupfer, Spulen). | Ware, Ressource |
+| **Gut / Güter** | Holz, Bolzen, Erz, Kohle, Eisen, Granaten, Öl, Brandöl (später Kupfer, Spulen). | Ware, Ressource |
 | **Fabrik** | Gebäude, das Güter herstellt: Sägewerk, Bolzenwerkstatt, Erzmine, Zeche, Schmelze, Gießerei. | Produktionsgebäude |
-| **Kette** | Fabriken, die nacheinander eine Munition herstellen. Kette A: Bolzen. Kette B: Granaten. | Produktionskette (im Spieltext) |
+| **Kette** | Fabriken, die nacheinander eine Munition herstellen. Kette A: Bolzen. Kette B: Granaten. Kette C: Brandöl. | Produktionskette (im Spieltext) |
 | **Erzmine** | Fabrik auf Erzader. Macht Erz. Kurzname: **Mine**. | Bergwerk |
 | **Zeche** | Fabrik auf Kohleflöz. Macht Kohle. | Kohlemine |
 | **Schmelze** | Fabrik. Macht aus 1 Erz + 1 Kohle 1 Eisen. | Hochofen, Hütte |
 | **Gießerei** | Fabrik. Macht aus 1 Eisen 2 Granaten. | Granatenfabrik |
+| **Ölpumpe** | Fabrik auf Ölquelle. Macht Öl. Kurzname: **Pumpe**. | Bohrturm |
+| **Raffinerie** | Fabrik. Macht aus 1 Öl 4 Brandöl. | Destille |
 | **Sägewerk** | Fabrik auf Wald. Macht Holz. | |
 | **Bolzenwerkstatt** | Fabrik. Macht aus 1 Holz 3 Bolzen. Kurzname in der Bauleiste: **Werkstatt**. | Bolzenfabrik |
 | **Labor** | Macht aus Bolzen Forschungspunkte. Bekommt Nachschub nach Türmen und Fabriken. | Forschungszentrum |
-| **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**). | Geschütz |
+| **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**). | Geschütz |
+| **Stoß** | Ein Schuss des Flammenwerfers. Trifft alle Bodengegner im Kegel. | Strahl |
+| **Brand** | Schaden über Zeit nach einem Stoß. Panzerung zieht von jedem Brandschaden ab. | Feuer-DoT, Verbrennung |
+| **Brandpfütze** | Brennende Fläche auf dem Pfad (Flammenwerfer, Glut II). | Feuerfeld |
 | **Munition** | Gut, das ein Turm pro Schuss verbraucht (Armbrust: Bolzen, Mörser: Granaten). | Ammo |
 | **Trefferfläche** | Radius in Feldern, in dem eine Granate alle Gegner trifft. | Splash, Explosionsradius |
 | **Mindestabstand** | Ein Mörser trifft keine Gegner, die näher als 1,6 Felder sind. | Totzone |
@@ -64,7 +69,9 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Welle rufen** | Die nächste Welle vor Ablauf des Countdowns starten. | Welle starten (im Spieltext) |
 | **Rufbonus** | Gold für das Rufen einer Welle: 10 % des Wellenwerts + 1 Gold je gesparte Sekunde. | Frühstartbonus |
 | **Wellenbonus** | Gold am Ende jeder Welle. | Rundenbonus |
-| **Gegner** | Alles, was den Pfad entlangläuft: Läufer, Schwarm, Panzerkäfer. | Feind, Monster |
+| **Gegner** | Alles, was den Pfad entlangläuft oder -fliegt: Läufer, Schwarm, Panzerkäfer, Flieger, Schildträger. | Feind, Monster |
+| **Flieger** | Gegner in der Luft. Mörser, Minen, Flammen und Brandpfützen treffen ihn nicht. | Flugzeug, Luftgegner |
+| **Schild** | Schluckt Schaden, bevor ein Schildträger Leben verliert. Panzerung gilt nicht für den Schild. | Barriere |
 | **Panzerung** | Wird von jedem Treffer abgezogen (Panzerkäfer: 4). Mindestens 1 Schaden kommt immer durch. | Rüstung |
 | **Leben** | Ein Gegner am Pfadende kostet Leben (Panzerkäfer: 2, sonst 1). Bei 0 Leben ist die Partie verloren. | HP (für den Spieler) |
 | **Zielmodus** | Wen ein Turm angreift: Erster, Letzter, Stärkster, Nächster. | Zielwahl |

@@ -299,7 +299,8 @@ function infoModel() {
       const one = CONFIG.goods[t.ammo].one;
       lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`]);
       lines.push(['Verbrauch', rate(b, 'used', t.ammo)]);
-      lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${t.ammoPerShot} ${goodName(t.ammo)}` : one}`]);
+      if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} pro Stoß`], ['Brand', `${fmtNum(t.burnDps)} / s für ${fmtNum(t.burnTime)} s`]);
+      else lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${t.ammoPerShot} ${goodName(t.ammo)}` : one}`]);
       lines.push(['Feuerrate', `${Math.round(60 / t.interval)} Schuss / min`]);
       if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · ')]);
       if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`]);
@@ -336,6 +337,8 @@ function hintText() {
     if (xb) return `⚠ ${xb === 1 ? 'Eine Armbrust hat' : `${xb} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`;
     const mo = dry('mortar');
     if (mo) return `⚠ ${mo === 1 ? 'Ein Dampfmörser hat' : `${mo} Dampfmörser haben`} keine Granaten. Baue mehr Minen, Zechen, Schmelzen und Gießereien.`;
+    const fl = dry('flamer');
+    if (fl) return `⚠ ${fl === 1 ? 'Ein Flammenwerfer hat' : `${fl} Flammenwerfer haben`} kein Brandöl. Baue mehr Ölpumpen und Raffinerien.`;
   }
   if (state.phase === 'build') {
     const next = state.wave + 1;
@@ -353,6 +356,9 @@ function hintText() {
     }
     if (hasTech(state, 'chainB') && !has('mortar')) {
       return 'Tipp: Kette B ist frei. Baue Depots bis zu Erz und Kohle in der Kartenmitte.';
+    }
+    if (hasTech(state, 'chainC') && !has('flamer')) {
+      return 'Tipp: Kette C ist frei. Die Ölquelle liegt am rechten Kartenrand. Baue Depots bis dorthin.';
     }
   }
   if (state.phase === 'build' && !tool && state.wave >= 4 && state.wave <= 9) {

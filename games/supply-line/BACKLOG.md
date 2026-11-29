@@ -7,14 +7,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### SL-007 Kette C + Flammenwerfer + Flieger/Schildträger → v0.7.0
-- [ ] Ölpumpe (auf Ölquelle), Raffinerie (1 Öl → 4 Brandöl), Flammenwerfer (kurze Reichweite, Schaden über Zeit, gegen Schwärme) mit 2 Ausbaulinien nach VISION §6.
-- [ ] Gegner Flieger (Mörser treffen nicht) und Schildträger (Schild schluckt die ersten Y Schaden). Wellen ab ca. Welle 16 ergänzen.
-- [ ] Forschung „Kette C“ (Industrie, nach Kette B). `victoryWave` auf 30 anheben. Bot-Balance prüfen.
+### SL-008 Kette D + Tesla-Spule + Heiler → v0.8.0
+- [ ] Kupfermine (auf Kupferader links unten), Wickelei (1 Kupfer + 1 Kohle → 1 Spule; Konkurrenz um Kohle mit Kette B), Tesla-Spule (Kettenblitz, 1 Spule pro 6 Entladungen, doppelter Schaden an Schilden).
+- [ ] Ausbaulinien Tesla nach VISION §6 (Kette, Überladung). Flammenwerfer hat seine Ausbaulinien seit v0.7.0.
+- [ ] Gegner Heiler (heilt Gegner im Umkreis). Forschung „Kette D“ nach Kette C. `victoryWave` auf 40. Bot-Balance prüfen.
 
 ## Als Nächstes (Sprint-Reihenfolge)
-
-### SL-008 Kette D + Tesla-Spule + Heiler + Upgrade-Pfade Flamme/Tesla → v0.8.0
 
 ### SL-009 Bosse, vollständige 40 Wellen, Signalturm → v0.8.x
 
@@ -46,10 +44,13 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Lieferroute sichtbar machen:** Beim Antippen eines Turms kurz die Route seiner letzten Lieferung hervorheben.
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
 - **Labor nach der Forschung abschalten:** Schalter „Pause“ im Labor, damit es keine Bolzen frisst, wenn nichts mehr zu erforschen ist (der Bot verliert sonst viele Bolzen an das Labor).
+- **Gold-Überschuss im späten Spiel:** Der Bot `SOLID_C` endet mit ≈ 2.800 Gold. Prüfe in SL-010, ob späte Wellen härter oder der Wellenbonus kleiner werden muss.
 - **Kette B näher ans HQ:** Kette B braucht 5 Depots bis zu Erz und Kohle (≈ 200 Gold). Prüfen, ob das als Hürde zu hoch ist, sobald der Gesellschafter gespielt hat.
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-007 Kette C: Ölpumpe, Raffinerie, Flammenwerfer (Kegel, Brand, Ausbaulinien Glut/Druck mit Brandpfütze und Panzerbrecher), Flieger, Schildträger, Labor mit Brandöl, Sieg nach Welle 30. Bot `SOLID_C` gewinnt Welle 30 mit 6 Leben, ohne Kette C verliert er vorher – v0.7.0
 
 - SL-006 Ausbaulinien für Armbrust und Mörser (je 2 × 3 Stufen, Bloons-Regel, Stufe 3 per Forschung „Meisterstufe“), Rauch/Verlangsamung, Haftminen, Mehrfachziele, Durchschlag. Bot mit Ausbau gewinnt Welle 20 gleich gut wie Bot mit mehr Türmen – v0.6.0
 

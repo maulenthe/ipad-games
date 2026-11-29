@@ -4,10 +4,10 @@ import { seedRng } from '../engine/rng.js';
 import { getMap } from './map.js';
 import { makeBuilding } from './buildings.js';
 import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistics.js';
-import { stepEnemies, stepTowers, stepShells, stepMines, stepFx } from './combat.js';
+import { stepEnemies, stepTowers, stepShells, stepMines, stepPuddles, stepFx } from './combat.js';
 import { stepWaves, checkWaveEnd } from './waves.js';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export function createState(seed = Date.now(), mapId = 'kohlental') {
   const map = getMap(mapId);
@@ -37,6 +37,7 @@ export function createState(seed = Date.now(), mapId = 'kohlental') {
     enemies: [],
     shells: [], // mortar shells in flight
     mines: [], // sticky mines on the path
+    puddles: [], // burning puddles on the path
     fx: [],
     stats: { kills: 0, leaked: 0, shots: 0, delivered: 0, built: 0, earlyGold: 0 },
   };
@@ -62,6 +63,7 @@ export function step(state, dt) {
   stepTowers(state, dt);
   stepShells(state, dt);
   stepMines(state, dt);
+  stepPuddles(state, dt);
   checkWaveEnd(state);
   stepFx(state, dt);
 }
