@@ -5,6 +5,28 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
+### Übergabenotiz (Claude → Jules, 2026-11-29)
+
+**Stand:** v0.3.0 ist auf `main`. Erledigt: NK-001 Kern-Loop, NK-010 Stil- und Stabilitäts-Pass, NK-002 Expansion.
+43 Tests sind grün (`npm test`), der Smoke-Test ist grün. Audio ist gestrichen (Gesellschafter) und steht nicht mehr im Backlog.
+
+**Nächster Schritt:** NK-003 Upgrade-Stufen und Pfade (siehe unten). Danach NK-011 Tutorial.
+
+**Architektur (kurz):**
+1. `src/config.js` enthält alle Zahlen: Karte (`map.ringRegions`), Gebäude, Truppen, Eroberung, Wellen (`nights.waves`), Grenzen (`limits`).
+2. `src/sim/` ist die reine Logik. `map.js` baut Regionen, Plätze und Straßen (Polylinien). `actions.js` ist der einzige Eingang für Spieleraktionen.
+   `combat.js` ist die Nacht, `troops.js` die Truppen, `day.js` der Morgen, `waves.js` die Wellenplanung, `rules.js` die abgeleiteten Werte (Kosten, LP).
+3. `src/render.js` zeichnet nur. Die statische Ebene (Boden, Straßen, Nebel) liegt in einem Offscreen-Canvas. `src/theme.js` enthält alle Farben.
+4. `tests/helpers.js` enthält die Bots (`passiveBot`, `greedyBot`, `turtleBot`, `solidBot`). Die Balancing-Tests laufen über 20 Seeds.
+
+**Stolperfallen:**
+1. Slot-IDs 0–13 (Kronland) und Straßen-IDs 0–5 sind stabil. Ändere die Reihenfolge in `buildMap()` nicht, sonst brechen Spielstände.
+2. Speichere keine `-0` in den Zustand: `deepEqual` nach JSON-Roundtrip schlägt sonst fehl (`nz()` in `map.js`).
+3. Nach einer Eroberung werden `state.paths` neu gebaut und die Welle neu geplant. Gegner speichern nur `pathId` und `d`.
+4. Ändert sich der Zustand: `SAVE_VERSION` in `state.js` erhöhen und eine Migration in `migrate.js` mit Test schreiben (aktuell v3).
+5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
+6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
+
 ### NK-003 Upgrade-Stufen und Pfade (VISION §4) → v0.4.0
 - [ ] Jedes Gebäude hat 3 Stufen. Ab Stufe 2 wählst du einen von zwei Pfaden (Tabelle VISION §4).
 - [ ] Upgrades sind am Modell sichtbar (Größe, Farbe, Details).
@@ -23,10 +45,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ### NK-005 Gegner-Roster + Bosse, 30 Nächte
 
 ### NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
-
-### NK-012 Audio-Modul (STANDARDS §6, ART.md)
-- [ ] `src/audio.js` mit WebAudio-Synthese: Effekte (Bauen, Pfeile, Glocke) und Musik (Tag/Nacht).
-- [ ] Standardmäßig aus. Schalter für Effekte und Musik getrennt, Lautstärke, dauerhaft im Meta-Speicher.
 
 ### NK-007 Bot-Balancing, Statistik-Endscreen, Langlauf und Performance
 - [ ] Bot-Balancing über 30 Nächte (passiv verliert früh, solide gewinnt Normal).
