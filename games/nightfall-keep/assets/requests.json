@@ -1,7 +1,7 @@
 [
   {
-    "name": "tower-archer",
-    "prompt": "Bogenturm auf runder Grundfläche. Niedriger warmer Steinsockel, blaues Holzdach, gut sichtbarer hölzerner Bogen und ein kleiner heller Fensterpunkt. Silhouette von einem Magierturm unterscheidbar.",
+    "name": "village-house",
+    "prompt": "Kleines Fachwerkhaus für ein Märchenreich: warmes Holz, terrakottarotes Satteldach, eine schmale Tür und zwei goldgelbe Fenster. Dieselbe schräge Draufsicht wie keep-castle, deutlich kleinerer Baukörper. Kein Bodenstück und kein Baum.",
     "size": "1024x1024",
     "background": "transparent"
   },

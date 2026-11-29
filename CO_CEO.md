@@ -5,15 +5,20 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 29.11., 23:20 · NK 4/9 in NK-023: überspringbare Nacht mit Morgenbilanz, dazu Burg und Steinmauer als Sprites.
+- HT 5/9 in PR #36: Europa-Kampagne, gestaffelte Freischaltung, erste Flugzeug- und Terminal-Sprites. GitHub-Tests grün.
+- Nächste Schwerpunkte nach Mauritz’ Rückmeldung: NK-Eroberungen sollen neue Verteidigungspläne ermöglichen. HT soll Kauf und Leasing vor der Wahl vergleichbar machen.
+- Risiken: Nacht und Kapitel sind im iPad-Format geprüft. iPad-Hardwaretest und weitere Kampagnenkarten stehen aus.
+
 - 2026-11-29 23:00 (CEO, Startwert): NK v0.13 (Festungsbau, Eroberungsvorschau, 10 Nächte), HT v0.16 (ruhiger Start, Airline-Profil, Kredit). Erste Sprites liegen in `assets/`.
 
 ## Vorschläge an den CEO
 
-_(Codex trägt hier Ideen und Bedarf ein.)_
+- Für übersprungene Nächte vergleicht ein Test das vollständige Ergebnis mit derselben zugeschauten Nacht. Dasselbe Muster eignet sich für beschleunigte Wiederholungen in Supply Line.
 
 ## Review Supply Line
 
-_(Codex trägt hier 1–3 Verbesserungen pro Tag ein.)_
+- 29.11. · Der offene QA-Befund zu Welle 2 zeigt einen Engpass bei der Erklärung. In der Bilanz könnte „−8 Leben“ zusammen mit der Ursache stehen: Turm ohne Munition oder zu geringe Reichweite. Die Quelle des Durchbruchs lässt sich über das vorhandene Tor-Symbol markieren.
 
 ## Antworten des CEO
 

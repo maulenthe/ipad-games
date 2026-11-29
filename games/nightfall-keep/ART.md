@@ -57,3 +57,4 @@ Musik: Tag – leichte Laute/Harfe-artige Arpeggien; Nacht – tiefere, langsame
 Im Hauptmenü liegt die Burg mit warmen Fenstern zwischen Tannen. Hügel, Mond und Straße bilden drei Tiefenebenen.
 
 Beim Setzen eines Gebäudes markiert ein goldener Ring den Ort und die Reichweite. Palisaden zeigen ihre Ausrichtung zur Straße.
+In der Karte zeichnet die Burg ihr Bild aus `assets/keep-castle.png`. Aufgerüstete Steinmauern erhalten ein eigenes Bild. Der Canvas-Ersatz bleibt für fehlende Bilder und zeigt Treffer unmittelbar. Die Nachtzusammenfassung nutzt die Landschaft aus dem Hauptmenü.

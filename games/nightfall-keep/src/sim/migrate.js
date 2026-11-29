@@ -10,6 +10,13 @@ import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
+  11: (s) => {
+    if (s.report?.castleDamage !== undefined) {
+      s.report.castleMaxHp = s.castle.maxHp;
+      s.report.castleHp = Math.max(0, s.castle.maxHp - s.report.castleDamage);
+    }
+    return s;
+  },
   10: (s) => ({ ...s, nightReport: { ...s.nightReport, breaches: s.nightReport.breaches ?? [] } }),
   9: (s) => ({ ...s, campaign: 'classic', result: null }),
   8: (s) => ({ ...s, nightReport: openNightReport(s, s.phase === 'night' ? s.nightTime : 0) }),

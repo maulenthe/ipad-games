@@ -7,7 +7,7 @@ import { stepNight } from './combat.js';
 import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'classic') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -55,4 +55,12 @@ export function step(state, dt) {
   const fastTail = state.campaign !== 'short' && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
   const ticks = fastTail ? CONFIG.nights.fastTailSteps : 1;
   for (let i = 0; i < ticks && state.phase === 'night'; i++) stepNight(state, dt);
+}
+
+/** Run the same ticks a spectator gets at 1×, without waiting between them. */
+export function finishBattle(state) {
+  const dt = 1 / CONFIG.sim.tickRate;
+  let budget = CONFIG.nights.skipSafetySeconds * CONFIG.sim.tickRate;
+  while (state.phase === 'night' && budget-- > 0) step(state, dt);
+  return state.phase !== 'night';
 }

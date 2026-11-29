@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { pointOnPath } from './map.js';
 import { buildingDef } from './rules.js';
-import { noteDamage } from './night-report.js';
+import { finishNightReport, noteDamage } from './night-report.js';
 import { synergyBonus } from './synergies.js';
 import { morning } from './day.js';
 import { hasDecree } from './council.js';
@@ -138,6 +138,7 @@ function stepEnemies(state, dt) {
               defence: def.flying && standingWall ? 'overflown' : standingWall ? null : 'open',
             };
             state.phase = 'lost';
+            state.report = finishNightReport(state, 0);
             return;
           }
         } else if (e.target.kind === 'troop') {

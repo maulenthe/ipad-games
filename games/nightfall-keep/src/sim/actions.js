@@ -8,6 +8,7 @@ import { planNight } from './waves.js';
 import { buildingDef, buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
 import { councilReason, hasDecree } from './council.js';
 import { onBarracksBuilt, spendTroops, refreshTroopHp } from './troops.js';
+import { finishBattle } from './state.js';
 
 const fail = (reason) => ({ ok: false, reason });
 
@@ -192,6 +193,11 @@ export function applyAction(state, action) {
     case 'startNight': {
       if (state.phase !== 'day') return fail('Die Nacht läuft schon');
       startNight(state);
+      return { ok: true };
+    }
+    case 'skipNight': {
+      if (state.phase !== 'night') return fail('Du kannst nur eine laufende Nacht überspringen.');
+      if (!finishBattle(state)) return fail('Der Angriff dauert an. Du kannst weiter zusehen.');
       return { ok: true };
     }
     case 'buyDecree': {

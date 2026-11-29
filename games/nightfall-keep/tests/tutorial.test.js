@@ -16,6 +16,14 @@ test('guide accepts only each specified event, including after a meta reload', (
   assert.equal(guideStep(meta), undefined);
   assert.equal(advance(meta, 'house'), false);
 });
+
+test('a saved first-night tutorial waits for dawn without requiring a spell', () => {
+  const meta = { step: 5 };
+  assert.equal(guideStep(meta).event, 'watchNight');
+  assert.equal(advance(meta, 'fireRain'), false);
+  assert.equal(advance(meta, 'watchNight'), true);
+  assert.equal(guideStep(meta).event, 'inspect');
+});
 test('both marked buildings fit the opening budget on every attack direction', () => {
   for (let seed = 1; seed <= 30; seed++) {
     const state = createState(seed);

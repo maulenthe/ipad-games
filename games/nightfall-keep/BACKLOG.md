@@ -8,33 +8,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-29)
 
-**Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.
-
-**Nächster Schritt:** Nacht überspringen und Pflichtschritt für Feuerregen entfernen.
-
-**Stand v0.6.0:** Der Kronrat hat drei Äste. Käufe und Mana bleiben im Spielstand. Alte Spielstände behalten ihre überlebten Nächte als Kronpunkte.
-
-**Architektur (kurz):**
-1. `src/config.js` enthält alle Zahlen: Karte (`map.ringRegions`), Gebäude, Truppen, Eroberung, Wellen (`nights.waves`), Grenzen (`limits`).
-2. `src/sim/` ist die reine Logik. `map.js` baut Regionen, Plätze und Straßen (Polylinien). `actions.js` ist der einzige Eingang für Spieleraktionen.
-   `combat.js` ist die Nacht, `troops.js` die Truppen, `day.js` der Morgen, `waves.js` die Wellenplanung, `rules.js` die abgeleiteten Werte (Kosten, LP).
-3. `src/render.js` zeichnet nur. Die statische Ebene (Boden, Straßen, Nebel) liegt in einem Offscreen-Canvas. `src/theme.js` enthält alle Farben.
-4. `tests/helpers.js` enthält die Bots (`passiveBot`, `greedyBot`, `turtleBot`, `solidBot`). Die Balancing-Tests laufen über 20 Seeds.
-
-**Stolperfallen:**
-1. Slot-IDs 0–13 (Kronland) und Straßen-IDs 0–5 sind stabil. Ändere die Reihenfolge in `buildMap()` nicht, sonst brechen Spielstände.
-2. Speichere keine `-0` in den Zustand: `deepEqual` nach JSON-Roundtrip schlägt sonst fehl (`nz()` in `map.js`).
-3. Nach einer Eroberung werden `state.paths` neu gebaut und die Welle neu geplant. Gegner speichern nur `pathId` und `d`.
-4. Ändert sich der Zustand: `SAVE_VERSION` in `state.js` erhöhen und eine Migration in `migrate.js` mit Test schreiben.
-5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
-6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
+- **Stand v0.14.0:** Die Nacht ist überspringbar. Morgenbilanz und Burg-LP zeigen den Schaden. Das Tutorial wartet auf den Morgen.
+- **Nächster Schritt:** Eroberungen sollen andere Verteidigungspläne eröffnen. Zeige den Vorteil einer Region und die neue Angriffsrichtung vor der Wahl. Verbinde das mit Toren und Fallen.
+- **Spielstand:** Version 12 ergänzt die Nachtbilanz. Der Sprung läuft über dieselben Simulationsschritte wie eine normale Nacht. Die fünf Sekunden gehören zur Darstellung.
+- **Karte:** Nach der Eroberung werden Pfade und Wellenplan neu erzeugt. Erhalte Slot- und Pfad-IDs in alten Spielständen.
+- **Tests:** `tests/campaign.test.js` prüft die Kampagnenbalance. `tests/night-report.test.js` vergleicht Zusehen und Überspringen einschließlich der Niederlage.
 
 ## Als Nächstes
 
-1. **Nacht überspringen.** Entferne den Pflichtschritt für Feuerregen. Zeige dieselbe Simulation in fünf Sekunden und führe direkt zur Morgenbilanz.
-2. **Festungsbau vertiefen.** Ergänze Tore und Fallen. Zeige vorher Wirkung und Preis. Prüfe die Wechselwirkungen mit Mauern und Türmen.
-3. **Kampagne und Endlos.** Ergänze Karten mit anderen Siegzielen. Übernimm die bestehenden Partien und prüfe Laufzeit und Balance je Karte.
-4. **Bilderbuch und Freigabe.** Prüfe die Sprite-Stile, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
+1. **Eroberung und Festungsbau.** Prüfe zuerst, wie Holz, Stein und offene Straßen zwei unterschiedliche Verteidigungspläne ermöglichen. Ergänze Tore und Fallen getrennt, sobald ihre Wirkung in der Bauvorschau sichtbar ist.
+2. **Kampagne und Endlos.** Ergänze Karten mit anderen Siegzielen. Übernimm die bestehenden Partien und prüfe Laufzeit und Balance je Karte.
+3. **Bilderbuch und Freigabe.** Prüfe die Sprite-Stile, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
 
 ## Später
 
@@ -52,6 +36,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-023 Nacht überspringen, Morgenbilanz, durchgängige Burg-LP und Burgbild – v0.14.0
 
 - NK-017 Eroberungsvorschau, drei Nachbarschaftsboni und Baukarten – v0.13.0
 
