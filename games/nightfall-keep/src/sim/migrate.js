@@ -9,6 +9,7 @@ import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
+  6: (s) => ({ ...s, difficulty: 'normal' }),
   // v1 was the foundation build without gameplay (only tile markers):
   // start a fresh realm, keeping the seed.
   1: (s) => {

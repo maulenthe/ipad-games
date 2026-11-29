@@ -9,7 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 - [ ] [SOFORT] (Gesellschafter, 2026-11-29) **Fokus-Wechsel auf v1.0** (Probespiel + geführtes Feedback). Baue keine neuen Systeme außerhalb dieser Liste. Passe VISION.md und BACKLOG.md an diese Vorgaben an (sie schlagen die alte Spezifikation). Lege die Liste unten als v1.0-Checkliste in VISION.md an. Jede Version muss für den Spieler spürbar besser sein: Bringe in jeder Version etwas für das Spielgefühl **und** etwas für die Grafik. Ist die Priorität unklar: Frage im Bericht, statt zu raten.
   - **Befund:** Gutes Konzept, aber lieblos, unflexibel und zäh. Grafik wirkt leer wie ein Prototyp. Expansion ist unklar. Balance fehlt. Der Gesellschafter will **keine aktive Rolle in der Nacht**, aber die Nacht ist im Moment langweilig.
-  1. **Hauptmenü:** Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen.
+  1. **Hauptmenü:** Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen. → NK-014 (v0.8.0). Das Hauptmenü ist umgesetzt.
   2. **Freies Bauen (Grundsatzänderung):** Die festen Bauplätze entfallen. Gebäude und Mauern frei im eigenen Gebiet platzieren, ohne Raster. Abreißen, Versetzen und Umrüsten möglich. Spielstand-Migration nicht vergessen.
   3. **Mehr Wahl, mehrere Wege zum Sieg:** Unterschiedliche Strategien müssen gewinnen können (z. B. Festung, Schützen, Magie). Synergien zwischen Gebäuden belohnen kluge Anordnung.
   4. **Nacht als Spektakel, kurz und knackig:** 30–60 Sekunden. Der Spieler sieht seine Planung wirken (Treffer, Feuer, wankende Mauern). Danach eine klare **Bilanz am Morgen**: Was hielt, was fiel, warum.

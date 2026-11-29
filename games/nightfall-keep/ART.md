@@ -1,7 +1,8 @@
 # Nightfall Keep – Gestaltung (Art Direction)
 
-**Leitbild: „Ein Märchenreich in Pastell“** (Richtung Thronefall): weiche Formen, sanftes Licht, gemütlich am Tag,
-geheimnisvoll in der Nacht. Low-Contrast-Welt, aus der Wichtiges (Gebäude, Gegner, Bauplätze) klar hervorsticht.
+**Leitbild für v1.0: Bilderbuch-Märchen.** Zeichne weiche, verspielte Formen in kräftigen Farben auf Canvas.
+Am Tag bleibt das Reich einladend. Nachts zeigen warmes Licht und klare Silhouetten, wo gekämpft wird.
+Das Hauptmenü zeigt den aktuellen Spielstand vor der Karte.
 
 ## Palette (`src/theme.js`)
 

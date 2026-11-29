@@ -2,6 +2,20 @@
 
 > Festgelegt mit dem Gesellschafter am 2026-11-29. Entwicklungstempo: normal (Fokus des Studios liegt zuerst auf Supply Line).
 
+## v1.0-Checkliste
+
+Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026. Sie geben den Stand für die erste v1.0 vor.
+
+- [x] **Hauptmenü:** Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen. → Erledigt in NK-014.
+- [ ] **Freies Bauen (Grundsatzänderung):** Die festen Bauplätze entfallen. Gebäude und Mauern frei im eigenen Gebiet platzieren, ohne Raster. Abreißen, Versetzen und Umrüsten möglich. Spielstand-Migration nicht vergessen.
+- [ ] **Mehr Wahl, mehrere Wege zum Sieg:** Unterschiedliche Strategien müssen gewinnen können (z. B. Festung, Schützen, Magie). Synergien zwischen Gebäuden belohnen kluge Anordnung.
+- [ ] **Nacht als Spektakel, kurz und knackig:** 30–60 Sekunden. Der Spieler sieht seine Planung wirken (Treffer, Feuer, wankende Mauern). Danach eine klare **Bilanz am Morgen**: Was hielt, was fiel, warum.
+- [ ] **Expansion verständlich:** Jede Region zeigt vorher Lohn und Preis (z. B. „+2 Bauflächen, Goldmine, +1 Angriffsrichtung“). Eine Eroberung muss sich spürbar lohnen. Die ersten Nächte führen schrittweise ein: erst bauen, dann erweitern, dann Kronrat.
+- [ ] **Partielänge 20–30 Minuten** (weniger Nächte, Bosse entsprechend verteilen). Am Ende eine **Wertung mit Sternen**.
+- [ ] **Spürbare Upgrades:** Jedes Upgrade sieht man sofort an Aussehen und Wirkung.
+- [ ] **Grafik: Bilderbuch-Märchen.** Handgemalt wirkend, verspielt, kräftige Farben (Canvas, keine Bilddateien). Passe ART.md an.
+- [ ] **Balance** per Bot-Simulation für die kürzere Partie.
+
 ## 1. Pitch
 
 **Bei Tag aufbauen, bei Nacht verteidigen – und das Reich Stück für Stück in die Dunkelheit hinein erweitern.**
@@ -14,25 +28,21 @@ Bloons TD 6 (Upgrade-Pfade), Civilization (Technologie-/Erlassbaum).
 
 | Thema | Entscheidung |
 |---|---|
-| Partiedauer | **45–90 Minuten** (ein „Reich“ ≈ 30 Nächte), jederzeit pausierbar, Autosave |
-| Held | **Kein Held.** Nachts steuerst du **Fähigkeiten** (z. B. Feuerregen), keine Einheit |
-| Bauen | **Wachsendes Reich:** feste Bauplätze, die Karte wächst durch Eroberung neuer Gebiete |
+| Partiedauer | **20–30 Minuten** (kürzere Kampagne mit neu verteilten Bossen), jederzeit pausierbar, Autosave |
+| Held | Du planst tagsüber. Nachts kämpft die Verteidigung automatisch. |
+| Bauen | Platziere, versetze und baue Gebäude und Mauern frei im eigenen Gebiet um. |
 | Progression | **Upgrade-Bäume im Spiel** (Gebäude-Pfade + Kronrat-Baum innerhalb der Partie) |
 | Grafik | **Minimalistisch-flach** |
 
 ## 3. Kern-Loop
 
-1. **Tag** (Zeit steht): Gold auf feste Bauplätze im eigenen Gebiet verteilen – Wirtschaft, Verteidigung, Upgrades.
-   **Wellenvorschau** zeigt, aus welchen Richtungen welche Gegner kommen.
-2. **Expansion** (am Tag): Angrenzende **Gebiete** (Hexfelder-Regionen der Karte) sind dunkel. Eine Region erobern kostet Gold + Truppen
-   (aus der Kaserne) und gibt neue Bauplätze, Rohstoffe (Wald, Steinbruch, Gold-Mine, Heiliger Hain) – aber verlängert die Front.
-3. **Nacht** (Action, 1×/2×/3×): Gegner greifen von den Rändern des Reichs an. Türme, Mauern und Truppen kämpfen automatisch.
-   Der Spieler setzt **Königsfähigkeiten** mit Abklingzeit ein (Feuerregen auf Zielgebiet, Sammelruf = Truppen-Buff, Leuchtfeuer = Gegner verlangsamen),
-   bezahlt mit **Mana** aus Heiligen Hainen.
-4. **Morgen:** Einkommen, Reparaturen. Zerstörte Gebäude bleiben Ruinen bis zum Wiederaufbau.
-5. **Ziel:** 30 Nächte überleben (Boss in Nacht 10, 20, 30). Niederlage, wenn die Burg fällt.
+1. **Tag:** Platziere Gebäude und Mauern frei. Die Wellenvorschau zeigt die nächste Angriffsrichtung.
+2. **Expansion:** Prüfe Preis, Ertrag und neue Angriffsrichtungen. Erobere Regionen mit Gold und Truppen.
+3. **Nacht:** Sieh zu, wie deine Verteidigung 30–60 Sekunden lang kämpft.
+4. **Morgen:** Prüfe die Bilanz. Plane Reparaturen und den nächsten Ausbau.
+5. **Ziel:** Überstehe die Kampagne und erhalte eine Sternwertung. Fällt die Burg, endet die Partie.
 
-## 4. Gebäude (feste Bauplätze, je 3 Stufen, ab Stufe 2 zwei Pfade)
+## 4. Gebäude (je 3 Stufen, ab Stufe 2 zwei Pfade)
 
 | Gebäude | Rolle | Pfad A | Pfad B |
 |---|---|---|---|
@@ -42,34 +52,32 @@ Bloons TD 6 (Upgrade-Pfade), Civilization (Technologie-/Erlassbaum).
 | Magierturm | Flächenschaden | Feuer (Brand) | Frost (Verlangsamung) |
 | Palisade → Mauer | Blockieren | Steinmauer (viel LP) | Stachelwall (Schaden bei Kontakt) |
 | Kaserne | Truppen (Verteidiger + Eroberung) | Ritter (zäh) | Speerträger (gegen Reiter/Bosse) |
-| Heiliger Hain (nur auf Hain-Feldern) | Mana für Fähigkeiten | Druidenkreis (mehr Mana) | Wächterbaum (verteidigt sich selbst) |
+
+Die Entwicklung des Heiligen Hains und aktiver Königsfähigkeiten ist zurückgestellt.
 
 ## 5. Kronrat (Upgrade-Baum innerhalb der Partie)
 
 Jede überlebte Nacht gibt **1 Kronpunkt**, Bosse geben 3. Drei Äste: **Wirtschaft** (Steuern, Handelsrouten), **Militär**
-(Stufe-3-Upgrades, neue Truppen), **Magie** (neue Königsfähigkeiten, Mana-Regeneration). Ein voller Ast ist bis Nacht 30 möglich,
-alle drei nicht → echte Entscheidung.
+(Stufe-3-Upgrades, neue Truppen), **Magie** (neue Königsfähigkeiten, Mana-Regeneration). Stimme Punkte und Kosten auf die kürzere Kampagne ab. Ein vollständiger Ast soll möglich sein.
 
 ## 6. Gegner
 
 Plünderer (Standard), Wölfe (schnell, in Rudeln), Rammböcke (gegen Mauern), Fledermausschwärme (fliegen über Mauern),
-Schamanen (heilen), Oger (Elite), Bosse: Nachtkönig (10), Schattenhydra (20), Die Finsternis (30).
+Schamanen (heilen), Oger (Elite), Bosse: Nachtkönig, Schattenhydra und Die Finsternis. Die kürzere Kampagne verteilt sie neu.
 Mit jeder eroberten Region wächst die Front → mehr Angriffsrichtungen.
 
 ## 7. Bedienung (iPad)
 
-Tap auf Bauplatz → Panel mit Bau-/Upgrade-Optionen. Tap auf dunkle Region → Eroberungs-Panel (Kosten, Belohnung, neue Front).
-Nachts: Fähigkeiten-Leiste unten, Fähigkeit wählen → Tap auf Ziel. Drag/Pinch für Kamera. Button „Nacht beginnen“ unten rechts.
+Tippe auf ein Gebäude, um es auszubauen, zu versetzen oder abzureißen. Tippe auf eine Region, um Kosten und Vorteil zu sehen.
+Starte die Nacht über den Spielknopf. Ziehen und Aufziehen bewegen die Karte.
 
 ## 8. Look & Feel
 
-Flach-minimalistisch: Tag in warmen Grün-/Ockertönen, Nacht in tiefem Blau, Gebäude werfen Lichtkreise.
-Unerobertes Land ist dunkel mit Nebelrand. Sound per WebAudio.
+Bilderbuch-Märchen mit kräftigen Farben und gezeichneten Formen auf Canvas. Nachts zeigen Licht und Bewegung die Verteidigung.
 
 ## 9. Version 1.0
 
-2 Karten, alle Gebäude mit Pfaden, Kronrat mit 3 Ästen (je ~6 Knoten), 3 Königsfähigkeiten + 3 freischaltbare, alle Gegner + 3 Bosse,
-Schwierigkeitsgrade, Statistik-Endscreen, Bot-Balancing (passiv verliert früh, solide gewinnt Normal).
+Die verbindlichen Punkte stehen in der v1.0-Checkliste. Zweite Karte und neue aktive Königsfähigkeiten bleiben spätere Ausbaustufen.
 
 ## 10. Nicht-Ziele
 

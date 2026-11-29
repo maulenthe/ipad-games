@@ -27,6 +27,7 @@ export function planNight(state, n) {
   const dirs = def.dirs + Math.floor(conquered / N.dirsPerRegions);
   const early = n < N.nextActNight;
   const scale = 1 + (early ? N.perRegion : N.laterPerRegion) * conquered;
+  const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
   const groupGap = early ? N.groupGap : N.laterGroupGap;
   const bossRoad = ids[0];
   const roads = ids.slice(0, Math.min(dirs, ids.length)).sort((a, b) => a - b);
@@ -37,7 +38,7 @@ export function planNight(state, n) {
     const counts = {};
     let t = 0;
     for (const g of def.groups) {
-      const count = Math.round(g.count * scale);
+      const count = Math.max(1, Math.round(g.count * scale * difficulty));
       counts[g.type] = (counts[g.type] || 0) + count;
       for (let i = 0; i < count; i++) {
         queue.push({ t, pathId, type: g.type });

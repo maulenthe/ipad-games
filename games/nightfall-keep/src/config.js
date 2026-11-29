@@ -3,10 +3,15 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.7.0',
+  version: '0.8.0',
 };
 
 export const CONFIG = {
+  difficulty: {
+    easy: { name: 'Leicht', enemies: 0.8, desc: 'Weniger gewöhnliche Gegner pro Nacht.' },
+    normal: { name: 'Normal', enemies: 1, desc: 'Gegnerzahl wie bisher.' },
+    hard: { name: 'Anspruchsvoll', enemies: 1.25, desc: 'Mehr gewöhnliche Gegner pro Nacht.' },
+  },
   guide: [
     { event: 'selectHouse', building: 'house', text: 'Schütze die Burg. Tippe auf den markierten Bauplatz für dein Haus.' },
     { event: 'house', building: 'house', text: 'Baue ein Haus. Es bringt jeden Morgen Gold.' },
