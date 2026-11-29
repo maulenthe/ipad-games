@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
-import { getMap, TERRAIN } from './sim/map.js';
+import { getMap, TERRAIN, gateSpot } from './sim/map.js';
 import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 import { capOf } from './sim/tech.js';
@@ -869,19 +869,54 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
     g.textBaseline = 'middle';
     for (const p of map.piers) g.fillText(p.name, p.label[0] * T, p.label[1] * T);
   }
-  const end = map.routes[0].pts;
-  const e1 = end[end.length - 1];
-  const [ex, ey] = dir(end[end.length - 2], e1);
-  let d = 0;
-  while (d < 4 && !inside(e1[0] - ex * d, e1[1] - ey * d, 0.6)) d += 0.25;
-  const gx = e1[0] - ex * (d + 0.5);
-  const gy = e1[1] - ey * (d + 0.5);
-  g.save();
-  g.translate(gx * T, gy * T);
-  g.rotate(Math.atan2(ey, ex));
-  g.fillRect(-T * 0.11, -T * 0.55, T * 0.22, T * 1.1);
-  g.restore();
+  drawGate(g, gateSpot(map), T);
   return c;
+}
+
+function heartPath(g, x, y, s) {
+  g.beginPath();
+  g.moveTo(x, y + s * 0.42);
+  g.bezierCurveTo(x - s * 0.62, y - s * 0.02, x - s * 0.34, y - s * 0.56, x, y - s * 0.2);
+  g.bezierCurveTo(x + s * 0.34, y - s * 0.56, x + s * 0.62, y - s * 0.02, x, y + s * 0.42);
+  g.closePath();
+}
+
+/**
+ * Exit gate (QA, SL-025): two stone towers and a portcullis across the path, plus a red heart sign –
+ * enemies that pass here cost lives. Drawn once into the terrain layer. spot from gateSpot (tile units).
+ */
+function drawGate(g, spot, T) {
+  const G = THEME.gate;
+  g.save();
+  g.translate(spot.x * T, spot.y * T);
+  g.rotate(Math.atan2(spot.dy, spot.dx));
+  // ground shadow
+  g.fillStyle = THEME.shadow;
+  g.beginPath(); g.roundRect(-T * 0.36, -T * 1.24, T * 0.84, T * 2.56, T * 0.18); g.fill();
+  // portcullis: bars across the path
+  g.strokeStyle = G.bars; g.lineWidth = T * 0.07; g.lineCap = 'round';
+  for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(-T * 0.08, i * T * 0.2); g.lineTo(T * 0.16, i * T * 0.2); g.stroke(); }
+  g.beginPath(); g.moveTo(0, -T * 0.55); g.lineTo(0, T * 0.55); g.lineWidth = T * 0.12; g.stroke();
+  // towers on both sides of the path
+  for (const side of [-1, 1]) {
+    const cy = side * T * 0.86;
+    g.beginPath(); g.roundRect(-T * 0.36, cy - T * 0.36, T * 0.72, T * 0.72, T * 0.12);
+    g.fillStyle = G.stone; g.fill(); g.lineWidth = T * 0.05; g.strokeStyle = THEME.outline; g.stroke();
+    g.beginPath(); g.roundRect(-T * 0.24, cy - T * 0.24, T * 0.48, T * 0.48, T * 0.07);
+    g.fillStyle = G.stoneLight; g.fill();
+    // battlements
+    g.fillStyle = G.stone;
+    for (const [ox, oy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.fillRect(ox * T * 0.24 - T * 0.07, cy + oy * T * 0.24 - T * 0.07, T * 0.14, T * 0.14);
+    g.beginPath(); g.arc(0, cy, T * 0.09, 0, Math.PI * 2); g.fillStyle = THEME.danger; g.fill();
+  }
+  g.restore();
+  // heart sign on a post beside the gate, always upright (inward side, so it stays on the map)
+  const hx = (spot.x - spot.dx * 1.1) * T + (spot.dy !== 0 ? T * 0.9 : 0);
+  const hy = (spot.y - spot.dy * 1.1) * T - (spot.dy === 0 ? T * 1.25 : 0);
+  g.beginPath(); g.arc(hx, hy, T * 0.38, 0, Math.PI * 2);
+  g.fillStyle = G.sign; g.fill(); g.lineWidth = T * 0.05; g.strokeStyle = THEME.danger; g.stroke();
+  heartPath(g, hx, hy + T * 0.02, T * 0.5);
+  g.fillStyle = THEME.danger; g.fill();
 }
 
 /**

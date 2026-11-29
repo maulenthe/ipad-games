@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.20.0',
+  version: '0.21.0',
 };
 
 export const CONFIG = {
@@ -35,6 +35,16 @@ export const CONFIG = {
     minZoom: 0.45,
     maxZoom: 2.5,
     startZoom: 1,
+    // New match: show the whole map first (exit gate visible), then glide to the start view (QA).
+    intro: { holdSeconds: 1.4, glideSeconds: 1.6 },
+    glideSeconds: 0.6, // tap on the alarm arrow: glide to the gate
+  },
+  // Alarm (QA, SL-025): red edge flash on lost lives, arrow to the exit gate while it is off screen.
+  alarm: {
+    nearTiles: 5, // enemies this close to the end of their route raise the alarm
+    showSeconds: 4, // the "−N ♥" label stays this long after the last lost life
+    inset: { top: 84, bottom: 176, side: 62 }, // px: the arrow stays inside the HUD and the build bar
+    gateView: 0.3, // tap on the arrow: the gate sits this share of the screen away from the centre
   },
   save: {
     autosaveSeconds: 15,
@@ -463,9 +473,9 @@ export const CONFIG = {
     // The wave button stays dimmed before this step, so it does not lure the player before a crossbow has bolts.
     waveFrom: 'wave',
     steps: [
-      { id: 'welcome', text: 'Gegner kommen links über den Pfad. Halte sie auf, bevor sie das Ende des Pfads erreichen.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, hold: true },
+      { id: 'welcome', text: 'Gegner kommen links über den Pfad. Jeder Gegner, der das Tor am Pfadende erreicht, kostet Leben.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, hold: true },
       { id: 'sawmill', text: 'Tippe auf „Sägewerk“ und dann auf ein Waldfeld. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },
-      { id: 'boltshop', text: 'Baue eine Bolzenwerkstatt neben das HQ. Sie macht aus 1 Holz 3 Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
+      { id: 'boltshop', text: 'Tippe auf „Werkstatt“ und baue sie neben das HQ. Die Bolzenwerkstatt macht aus 1 Holz 3 Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
       { id: 'flow', text: 'Die Punkte sind Lieferungen. Das Netz bringt Holz zur Werkstatt und Bolzen ins HQ.', next: 'Weiter', focus: { tile: [8, 7, 5, 4] }, hold: true },
       { id: 'crossbow', text: 'Baue eine Armbrust direkt am Pfad. Der Balken unter dem Turm zeigt seine Bolzen.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
       { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },

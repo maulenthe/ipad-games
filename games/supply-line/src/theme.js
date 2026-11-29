@@ -126,6 +126,7 @@ export const THEME = {
   hqGlow: 'rgba(212,162,76,0.16)', // warm light around the HQ
   hqGlowEnd: 'rgba(212,162,76,0)',
   window: '#f6c878', // lit windows
+  gate: { stone: '#4d5450', stoneLight: '#6b726d', bars: '#2a2e2b', sign: '#1f2522' }, // exit gate (QA, SL-025)
 
   // --- Type & lines -----------------------------------------------------------
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
@@ -148,6 +149,8 @@ export const THEME = {
     'title-shade-end': 'rgba(12,15,13,0)',
     'gold-glow': 'rgba(240,192,90,0.25)', // next node of an upgrade tree
     'gold-glow-soft': 'rgba(240,192,90,0.08)',
+    'hurt-glow': 'rgba(229,96,79,0.35)', // alarm: red edge flash, marker halo
+    'hurt-glow-soft': 'rgba(229,96,79,0.12)',
   },
 };
 

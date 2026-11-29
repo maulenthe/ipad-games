@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.21.0 – 2026-11-29 · Das Tor und der Alarm
+- **Überblick zum Start:** Eine neue Partie zeigt zuerst die ganze Karte mit dem ganzen Pfad. Dann fährt die Kamera zu deinem HQ. Wischst du vorher, hält die Kamera sofort an.
+- **Das Tor:** Am Ende des Pfads steht jetzt ein Tor mit zwei Türmen und einem roten Herz-Schild. Hier kosten Gegner deine Leben.
+- **Alarm:** Verlierst du Leben, leuchtet der Bildschirmrand kurz rot. Ein roter Pfeil am Rand zeigt zum Tor und nennt den Verlust („−2 ♥“).
+- **Gegner am Tor:** Der Pfeil erscheint schon, wenn Gegner kurz vor dem Tor sind. Tippe auf den Pfeil, dann fährt die Kamera zum Tor.
+- **Klarere Namen:** Der Knopf unten links heißt jetzt „Netz-Ansicht“ (der Reiter „Netz“ in der Bauleiste bleibt). Das Tutorial sagt jetzt „Tippe auf ‚Werkstatt‘“, wie der Knopf heißt.
+
 ## v0.20.0 – 2026-11-29 · Forschung als Baum
 - **Forschungsbaum:** Die Forschung ist jetzt ein Baum mit Bildern statt einer Textliste. Drei Äste: Industrie, Logistik, Feuerkraft.
 - **Jede Forschung hat ihr Bild:** Zahnräder für die Doppelschicht, Kisten für das Lagerhaus, ein Schraubenschlüssel für die Wartung, ein Stern für die Meisterstufe und mehr.

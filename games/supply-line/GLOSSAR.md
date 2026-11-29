@@ -66,6 +66,8 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Munition** | Gut, das ein Turm pro Schuss verbraucht (Armbrust: Bolzen, Mörser: Granaten). | Ammo |
 | **Trefferfläche** | Radius in Feldern, in dem eine Granate alle Gegner trifft. | Splash, Explosionsradius |
 | **Mindestabstand** | Ein Mörser trifft keine Gegner, die näher als 1,6 Felder sind. | Totzone |
+| **Netz-Ansicht** | Knopf unten links. Zeigt das Netz, die Depots und ihre Auslastung auf der Karte. | Netz-Knopf |
+| **Tor** | Ende des Pfads. Jeder Gegner, der das Tor erreicht, kostet Leben. | Ausgang, Ziel |
 | **Bauleiste** | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
 | **Bauvorschau** | Umriss eines Gebäudes am Finger, bevor du baust. Zeigt Reichweite, Mindestabstand und Netzradius. Rot mit Kreuz: Hier kannst du nicht bauen. | Geist, Ghost |
 | **Stufe** | Ausbaustand eines Depots oder des HQ: I, II, III. | Level |

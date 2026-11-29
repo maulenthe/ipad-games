@@ -20,7 +20,7 @@ import { learnBlock, learnStages } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
 import { bannerFor } from './hints.js';
 import { summarize, waveReport } from './sim/stats.js';
-import { getMap } from './sim/map.js';
+import { getMap, gateSpot, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, goalModel, livesForStars } from './campaign.js';
@@ -100,6 +100,38 @@ function resetCamera() {
   setViewport(cam, cam.viewW, cam.viewH);
 }
 
+// --- Camera glide (QA): overview at the match start, tap on the alarm arrow ---------------
+let glide = null; // { from, to, t0, hold, dur } – camera views { x, y, zoom }; touch input cancels it
+const view = () => ({ x: cam.x, y: cam.y, zoom: cam.zoom });
+
+function glideTo(to, hold = 0, dur = CONFIG.camera.glideSeconds) {
+  glide = { from: view(), to, t0: performance.now() / 1000, hold, dur };
+}
+
+function stepGlide(now) {
+  if (!glide) return;
+  const k = Math.max(0, Math.min(1, (now - glide.t0 - glide.hold) / glide.dur));
+  const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; // ease in-out
+  const { from: a, to: b } = glide;
+  cam.zoom = a.zoom + (b.zoom - a.zoom) * e;
+  cam.x = a.x + (b.x - a.x) * e;
+  cam.y = a.y + (b.y - a.y) * e;
+  clampCamera(cam);
+  if (k >= 1) glide = null;
+}
+
+/** New match: the camera shows the whole map (path, gate, HQ), then glides to the start view. */
+function startIntro() {
+  const start = view();
+  const mw = state.world.cols * T;
+  const mh = state.world.rows * T;
+  cam.zoom = Math.max(CONFIG.camera.minZoom, Math.min(cam.viewW / mw, cam.viewH / mh));
+  cam.x = mw / 2;
+  cam.y = mh / 2;
+  const I = CONFIG.camera.intro;
+  glideTo(start, I.holdSeconds, I.glideSeconds);
+}
+
 /** Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty. */
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty) {
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
@@ -110,6 +142,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   camBeforeTitle = null;
   closeTitle();
   resetCamera();
+  startIntro();
   flow.reset();
   tool = null;
   selectedId = null;
@@ -127,6 +160,7 @@ function openTitle() {
   tool = null;
   ghost = null;
   selectedId = null;
+  glide = null;
   camBeforeTitle = { x: cam.x, y: cam.y, zoom: cam.zoom };
   speed = 0;
   ui.setSpeed(speed);
@@ -257,6 +291,12 @@ const ui = createUI(document.getElementById('ui'), {
     if (r.ok) ui.showToast(`Wartungshalle: ${CONFIG.buildings.servicehall.service.modes[mode].name}`);
   },
   onToggleNet() { netOverlay = !netOverlay; },
+  onAlarm() {
+    const g = gateSpot(getMap(state.mapId));
+    // The gate sits near the screen edge, so the view shows the last stretch of the path before it.
+    const k = CONFIG.alarm.gateView;
+    glideTo({ x: g.x * T - g.dx * k * cam.viewW / cam.zoom, y: g.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
+  },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
@@ -340,8 +380,8 @@ attachInput(canvas, {
     build(g.col, g.row);
   },
   onCancel() { ghost = null; },
-  onPan: (dx, dy) => panBy(cam, dx, dy),
-  onZoom: (x, y, f) => zoomAt(cam, x, y, f),
+  onPan: (dx, dy) => { glide = null; panBy(cam, dx, dy); },
+  onZoom: (x, y, f) => { glide = null; zoomAt(cam, x, y, f); },
 });
 
 // --- Derived view data -------------------------------------------------------
@@ -708,8 +748,47 @@ function hudGoal() {
   });
 }
 
+// --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
+const alarm = { lives: null, lost: 0, until: 0, map: null };
+
+function updateAlarm(now) {
+  if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; }
+  if (state.lives < alarm.lives) {
+    alarm.lost += alarm.lives - state.lives;
+    alarm.until = now + CONFIG.alarm.showSeconds;
+    ui.flashHurt();
+  }
+  alarm.lives = state.lives;
+  if (now > alarm.until) alarm.lost = 0;
+  const map = getMap(state.mapId);
+  const nearT = CONFIG.alarm.nearTiles;
+  const near = state.phase === 'wave' && state.enemies.some((e) => e.hp > 0 && e.pos >= routeLen(map, e.route) - nearT);
+  if ((!alarm.lost && !near) || ui.isTitleOpen()) { ui.setAlarm(null); return; }
+  const g = gateSpot(map);
+  const s = worldToScreen(cam, g.x * T, g.y * T);
+  const A = CONFIG.alarm.inset;
+  const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
+  const onScreen = s.x >= box.l && s.x <= box.r && s.y >= box.t && s.y <= box.b;
+  let { x, y } = s;
+  if (!onScreen) {
+    // Point on the inset box edge in the direction of the gate, seen from the box centre.
+    const cx = (box.l + box.r) / 2;
+    const cy = (box.t + box.b) / 2;
+    const dx = s.x - cx;
+    const dy = s.y - cy;
+    const f = Math.min(dx ? (dx > 0 ? box.r - cx : box.l - cx) / dx : Infinity, dy ? (dy > 0 ? box.b - cy : box.t - cy) / dy : Infinity);
+    x = cx + dx * f;
+    y = cy + dy * f;
+  }
+  ui.setAlarm({
+    x, y, off: !onScreen, angle: Math.atan2(s.y - y, s.x - x),
+    text: alarm.lost ? `−${alarm.lost} ♥` : 'Gegner am Tor',
+  });
+}
+
 function updateUI() {
   flow.sample(state);
+  updateAlarm(performance.now() / 1000);
   updateLearn();
   ui.setNetOverlay(netOverlay);
   ui.setFp(Math.floor(state.fp), anyResearchable());
@@ -820,7 +899,7 @@ const loop = createLoop({
   render: () => {
     const t0 = performance.now();
     if (devOn) devFrame(t0);
-    if (ui.isTitleOpen()) { driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); }
+    if (ui.isTitleOpen()) { driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); } else stepGlide(t0 / 1000);
     updateValidGrid();
     updateUI();
     if (ghost && ghost.type !== tool) ghost = null;

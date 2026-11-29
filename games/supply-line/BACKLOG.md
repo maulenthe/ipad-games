@@ -8,8 +8,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.20.0:** Info-Pass komplett (Ziel-Leiste, Ausbau-Baum, Güter-Icons, Wellenbilanz, Forschungsbaum).
-> Nächster Schritt: QA-Befunde (ganzer Pfad sichtbar, Tor-Icon, Alarm-Pfeil → SL-025), dann SL-023 Netz-Bauvorschläge, SL-024 Teil 2 (Ursache der Niederlage).
+> **Stand v0.21.0:** Info-Pass komplett. Tor am Pfadende, Alarm-Pfeil und Überblick zum Start (QA-Befunde) fertig.
+> Nächster Schritt: SL-023 Netz-Bauvorschläge, SL-024 Teil 2 (Ursache der Niederlage), Rest von SL-025 (Boss-Auftritt, Front bricht), SL-026 Turmstufen.
 > Das Backlog folgt der v1.0-Checkliste (SL-020 bis SL-029).
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten (der solide Bot stand vor Welle 38 auf der Kippe).
 
@@ -23,7 +23,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - [ ] Niederlage nennt die Ursache klar (Gegnerart, leere Türme, Engpass) und zeigt die Stelle auf der Karte.
 
 ### SL-025 Druck und Drama (Checkliste 6)
-- [ ] Alarm, wenn Gegner nahe am Ausgang sind (Rand leuchtet rot, Pfeil zur Stelle).
+- [x] Alarm, wenn Gegner nahe am Ausgang sind (Rand leuchtet rot, Pfeil zur Stelle). (v0.21.0)
 - [ ] Sichtbare Gefahr, wenn die Front bricht (Türme ohne Munition, Gegner durch).
 - [ ] Boss-Auftritt mit Ankündigung und eigenem Banner.
 
@@ -53,6 +53,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA-Befunde + SL-025 Teil 1 (Alarm): Überblick zum Start (Kamera zeigt die ganze Karte, dann Fahrt zum Start), Tor am Pfadende (`gateSpot` in `sim/map.js`, Test), roter Rand bei Leben-Verlust, Pfeil zum Tor mit „−N ♥“ (tippen = Kamera zum Tor), „Netz-Ansicht“, Tutorial-Text „Werkstatt“ – v0.21.0
 - SL-027 Forschung als illustrierter Baum (Checkliste 7, Info-Pass Punkt 2): Äste als Spalten, eine Zeile je Tiefe, Linien (SVG) zu den Nachfolgern, Icon je Knoten (`drawTechIcon` in `icons.js`), Status-Farben, Detailkarte mit Wirkung, Kosten, Voraussetzung und Knopf „Erforschen“. `techDepth()` in `sim/tech.js` (Test) – v0.20.0
 - SL-024 Teil 1 Wellenbilanz (Checkliste 5, Info-Pass Punkt 5): Karte nach jeder Welle mit Gold, Leben, Lieferungen, Versorgung, bestem Turm, Balkendiagramm „Gold je Welle“ und Engpass-Hinweis. `waveReport()` in `stats.js` rechnet aus der Wellen-Historie (alte Einträge ohne neue Felder zählen als 0, daher ohne Migration) – v0.19.0
 

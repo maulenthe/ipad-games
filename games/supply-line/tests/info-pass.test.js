@@ -105,3 +105,16 @@ test('SL-027 research tree: every node has an icon, the tree fits three rows, ev
   assert.equal(techDepth('chainD'), 2);
   assert.equal(techDepth('service'), 1); // needs Kette B from another branch
 });
+
+test('QA gate: the exit gate sits just inside the map where the main route leaves it', async () => {
+  const { getMap, gateSpot } = await import('../src/sim/map.js');
+  for (const id of Object.keys(CONFIG.maps)) {
+    const m = getMap(id);
+    const g = gateSpot(m);
+    assert.ok(g.x > 0 && g.y > 0 && g.x < m.cols && g.y < m.rows, `${id}: gate on the map (${g.x}, ${g.y})`);
+    const end = m.routes[0].pts.at(-1);
+    assert.ok(Math.hypot(end[0] - g.x, end[1] - g.y) < 3, `${id}: gate near the route end`);
+  }
+  const k = gateSpot(getMap('kohlental'));
+  assert.equal(k.dx, 1);
+});

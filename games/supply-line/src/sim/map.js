@@ -105,6 +105,23 @@ function buildMap(def) {
   };
 }
 
+/**
+ * Exit gate (QA, SL-025): the spot just inside the map edge where the main route leaves the map.
+ * Enemies that reach it cost lives. Returns { x, y } in tile units and the direction { dx, dy } of the last segment.
+ */
+export function gateSpot(map) {
+  const p = map.routes[0].pts;
+  const e1 = p[p.length - 1];
+  const e0 = p[p.length - 2];
+  const l = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]) || 1;
+  const dx = (e1[0] - e0[0]) / l;
+  const dy = (e1[1] - e0[1]) / l;
+  const inside = (x, y, m) => x >= m && y >= m && x <= map.cols - m && y <= map.rows - m;
+  let d = 0;
+  while (d < 4 && !inside(e1[0] - dx * d, e1[1] - dy * d, 0.6)) d += 0.25;
+  return { x: e1[0] - dx * (d + 0.5), y: e1[1] - dy * (d + 0.5), dx, dy };
+}
+
 /** Length of an enemy's route (route 0 for old saves without a route). */
 export function routeLen(map, route = 0) {
   return (map.routes[route] ?? map.routes[0]).len;

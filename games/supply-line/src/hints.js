@@ -73,7 +73,7 @@ export function tipCandidates(state, tool = null) {
   // First steps (for players who skipped the tutorial).
   if (state.wave <= 2) {
     if (!has('sawmill')) out.push({ id: local('sawmill'), text: `Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder ${where.forest}.` });
-    else if (!has('boltshop')) out.push({ id: 'boltshop', text: 'Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.' });
+    else if (!has('boltshop')) out.push({ id: 'boltshop', text: 'Baue eine Werkstatt (Bolzenwerkstatt). Sie macht aus 1 Holz 3 Bolzen.' });
     else if (!has('crossbow')) out.push({ id: 'crossbow', text: 'Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.' });
     else if (build && state.wave < 2 && !tool) out.push({ id: 'call', text: 'Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.' });
   }

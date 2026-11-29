@@ -142,6 +142,30 @@ export function createUI(root, handlers) {
     bossFill.style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`;
   }
 
+  // --- Alarm (QA, SL-025): red edge flash on lost lives + marker that points to the exit gate ---------
+  const hurt = el('div', { class: 'hurt' });
+  const alarmText = el('b', {});
+  const alarmArrow = el('i', { class: 'arr' });
+  const alarmBtn = el('button', { class: 'alarm hidden', 'aria-label': 'Zum Tor', onclick: () => handlers.onAlarm?.() }, alarmArrow, alarmText);
+  root.append(hurt, alarmBtn);
+  let lastAlarm = '';
+  function setAlarm(a) {
+    const key = a ? `${Math.round(a.x)}|${Math.round(a.y)}|${a.off}|${a.text}|${Math.round(a.angle * 20)}` : '';
+    if (key === lastAlarm) return;
+    lastAlarm = key;
+    alarmBtn.classList.toggle('hidden', !a);
+    if (!a) return;
+    alarmBtn.classList.toggle('off', a.off);
+    alarmBtn.style.transform = `translate(${Math.round(a.x)}px, ${Math.round(a.y)}px)`;
+    alarmArrow.style.transform = `rotate(${a.angle}rad)`;
+    if (alarmText.textContent !== a.text) alarmText.textContent = a.text;
+  }
+  function flashHurt() {
+    hurt.classList.remove('on');
+    void hurt.offsetWidth; // restart the animation
+    hurt.classList.add('on');
+  }
+
   // --- Developer overlay (STANDARDS §3): FPS, frame time, entities ---------------------
   const dev = el('div', { class: 'dev hidden' });
   root.append(dev);
@@ -333,7 +357,7 @@ export function createUI(root, handlers) {
   }
 
   // --- Network overlay toggle ------------------------------------------------
-  const netBtn = el('button', { class: 'net-btn', onclick: () => handlers.onToggleNet() }, iconCanvas('depot', 34), el('span', {}, 'Netz'));
+  const netBtn = el('button', { class: 'net-btn', onclick: () => handlers.onToggleNet() }, iconCanvas('depot', 34), el('span', { class: 'lbl' }, 'Netz-', el('wbr'), 'Ansicht'));
   root.append(netBtn);
   const techFp = el('b', {}, '0');
   const techBtn = el('button', { class: 'net-btn tech-btn', onclick: () => openTech() }, el('span', { class: 'flask' }, '⚗'), el('span', {}, 'Forschung'), techFp);
@@ -648,7 +672,7 @@ export function createUI(root, handlers) {
       el('p', {}, 'Halte die Gegner auf, bevor sie das Ende des Pfads erreichen. Armbrüste schießen nur mit Bolzen.'),
       el('ol', { class: 'steps' },
         el('li', {}, 'Baue ein Sägewerk auf Wald. Es macht Holz.'),
-        el('li', {}, 'Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.'),
+        el('li', {}, 'Baue eine Werkstatt (Bolzenwerkstatt). Sie macht aus 1 Holz 3 Bolzen.'),
         el('li', {}, 'Baue Armbrüste am Pfad. Ziehe ein Gebäude über die Karte, dann siehst du seine Reichweite. Lass los, um zu bauen.'),
         el('li', {}, 'Baue alles im Netz. Das Netz ist der Netzradius von HQ und Depots.'),
         el('li', {}, 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen erzeugen einen Engpass.'),
@@ -961,6 +985,8 @@ export function createUI(root, handlers) {
     setCoach,
     uiRect,
     setBoss,
+    setAlarm,
+    flashHurt,
     setDev,
     setInfo,
     isModalOpen: () => !modal.classList.contains('hidden'),
