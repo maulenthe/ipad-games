@@ -75,11 +75,16 @@ function upgradeTree(p, i) {
 
 /** Before → after of the next tier: change of the total damage per minute first, then every stat that changes. */
 function deltaList(d) {
-  const [a, b] = d.dpm;
+  const [a, b] = d.power;
   const pct = a > 0 ? Math.round((b / a - 1) * 100) : 0;
-  // "Wirkung" = damage per minute over all hit enemies; hidden when the tier does not change it (e.g. range only).
+  // SL-026 "Wirkung" = towerPower(): damage per minute × reach × area and control effects.
   const rows = pct ? [el('div', { class: `delta main ${pct > 0 ? 'up' : 'down'}` },
     el('span', {}, 'Wirkung'), el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`))] : [];
+  // Wirkung per gold compared to building another tower of this type (1,0× = equal).
+  if (pct > 0 && d.perGold > 0) {
+    rows.push(el('div', { class: `delta pergold ${d.perGold >= 1 ? 'up' : 'down'}` },
+      el('span', {}, 'Je Gold'), el('b', {}, `${DEC.format(Math.round(d.perGold * 10) / 10)}× Neubau`)));
+  }
   for (const r of d.rows) {
     const better = LOWER_IS_BETTER.has(r.key) ? r.to < r.from : r.to > r.from;
     rows.push(el('div', { class: `delta ${better ? 'up' : 'down'}` }, el('span', {}, r.label), el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));

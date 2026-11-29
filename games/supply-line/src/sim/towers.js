@@ -87,6 +87,38 @@ export function damagePerMinute(s) {
   return (s.damage * targets * 60) / s.interval + (s.burnDps ?? 0) * 60;
 }
 
+/**
+ * SL-026 "Wirkung" of a tower: damage per minute × covered path (range minus dead zone) × area and
+ * control factors (slow, stun, mines, puddles, pulse, armour piercing). One number to compare a
+ * tier with a new tower of the same type. Factors are in CONFIG.upgrades.power.
+ */
+export function towerPower(s) {
+  const W = U.power;
+  let area = 1 + (s.splash ?? 0) * W.splash + (s.cone ?? 0) * W.cone + (s.pulse ? W.pulse : 0);
+  if (s.mine) area += W.mine;
+  if (s.puddle) area += W.puddle;
+  let control = 1 + (s.pierce ?? 0) * W.pierce + Math.max(0, (s.shieldMul ?? 1) - 1) * W.shield;
+  if (s.slow) control += (1 - s.slow) * Math.min(1, (s.slowTime ?? 0) / W.slowSeconds);
+  if (s.stun) control += (s.stun / s.interval) * W.stun;
+  const burn = (s.burnDps ?? 0) * 60 * Math.min(1, (s.burnTime ?? 0) / W.burnSeconds);
+  const dpm = damagePerMinute({ ...s, burnDps: 0 }) + burn;
+  return dpm * Math.max(0.5, s.range - (s.minRange ?? 0)) * area * control;
+}
+
+/**
+ * SL-026: value of the next tier on a path. gain = Wirkung after / before − 1; perGold = Wirkung added
+ * per gold, relative to a new tower of the same type (1 = as good as building another one).
+ */
+export function upgradeValue(type, ups, path) {
+  const tiers = def(type).paths?.[path]?.tiers;
+  if (!tiers || ups[path] >= tiers.length) return null;
+  const now = towerPower(statsFor(type, ups[0], ups[1]));
+  const next = towerPower(path === 0 ? statsFor(type, ups[0] + 1, ups[1]) : statsFor(type, ups[0], ups[1] + 1));
+  const base = towerPower(statsFor(type, 0, 0)) / def(type).cost;
+  const cost = tiers[ups[path]].cost;
+  return { gain: next / now - 1, perGold: (next - now) / cost / base };
+}
+
 // Stat rows for the before/after preview of a tower upgrade (label, value -> number shown).
 const DELTA_ROWS = [
   ['damage', 'Schaden', (s) => s.damage],
@@ -105,7 +137,8 @@ const DELTA_ROWS = [
 
 /**
  * Before/after of the next tier on one path (VISION §6, Design-Grundsatz 8).
- * Returns { dpm: [before, after], rows: [{ key, label, from, to }] } – only rows that change – or null at the top.
+ * Returns { dpm: [before, after], power: [before, after] (Wirkung), perGold (vs. a new tower),
+ * rows: [{ key, label, from, to }] } – only rows that change – or null at the top.
  */
 export function upgradeDelta(type, ups, path) {
   const tiers = def(type).paths?.[path]?.tiers;
@@ -118,7 +151,8 @@ export function upgradeDelta(type, ups, path) {
     const to = get(next);
     if (Math.abs(to - from) > 1e-6) rows.push({ key, label, from, to });
   }
-  return { dpm: [damagePerMinute(now), damagePerMinute(next)], rows };
+  const v = upgradeValue(type, ups, path);
+  return { dpm: [damagePerMinute(now), damagePerMinute(next)], power: [towerPower(now), towerPower(next)], perGold: v.perGold, rows };
 }
 
 /** Next tier of a path: { tier (1-based), name, cost, desc } or null at the top. */

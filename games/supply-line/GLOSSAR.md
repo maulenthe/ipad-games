@@ -60,7 +60,8 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**), Tesla-Spule (kurz **Tesla**). | Geschütz |
 | **Signalturm** | Gebäude ohne Munition. Türme im Umkreis von 3 Feldern bekommen +15 % Reichweite. Mehrere Signaltürme addieren sich nicht. | Radar, Funkturm |
 | **Wartungshalle** | Gebäude im Reiter Türme. Wirkt mit Eisen auf die Türme im Umkreis von 3 Feldern. Kurzname: **Wartung**. | Werkstatt, Reparaturwerkstatt |
-| **Wirkung** | Schaden pro Minute eines Turms über alle Gegner, die ein Schuss trifft. Der Ausbau zeigt die Änderung in Prozent. | DPS, Kampfkraft |
+| **Wirkung** | Kampfwert eines Turms: Schaden pro Minute über alle getroffenen Gegner × Reichweite, mit Zuschlag für Fläche, Bremsen, Betäubung, Minen und Durchschlag. Der Ausbau zeigt die Änderung in Prozent. | DPS, Kampfkraft |
+| **Je Gold** | Wirkung je Gold eines Ausbaus im Vergleich zu einem neuen Turm gleicher Art. „1,0× Neubau“ = gleich gut, größer = Ausbau lohnt mehr. | Preis-Leistung, Effizienz |
 | **Wartung** | Wirkung der nächsten Wartungshalle auf einen Turm. Auch Name der Forschung, die die Halle freischaltet. | Reparatur, Service |
 | **Schnellfeuer / Sparbetrieb** | Die 2 Modi der Wartungshalle. Schnellfeuer: +25 % Feuerrate bei gleicher Munition pro Minute. Sparbetrieb: −30 % Munition pro Schuss. | Turbo, Sparmodus |
 | **Blitz** | Eine Entladung der Tesla-Spule. Springt vom Ziel zu weiteren Gegnern (**Sprünge**). | Strahl, Schuss (bei Tesla) |
@@ -75,7 +76,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Tor** | Ende des Pfads. Jeder Gegner, der das Tor erreicht, kostet Leben. | Ausgang, Ziel |
 | **Bauleiste** | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
 | **Bauvorschau** | Umriss eines Gebäudes am Finger, bevor du baust. Zeigt Reichweite, Mindestabstand und Netzradius. Rot mit Kreuz: Hier kannst du nicht bauen. | Geist, Ghost |
-| **Stufe** | Ausbaustand eines Depots oder des HQ: I, II, III. | Level |
+| **Stufe** | Ausbaustand eines Depots, des HQ oder einer Ausbaulinie eines Turms: I, II, III. Am Turm zeigt der Ring um den Sockel die Stufen (Messing links, Kupfer rechts). | Level |
 | **ausbauen / Ausbau** | Ein Depot, das HQ oder einen Turm auf die nächste Stufe bringen. Kostet Gold. | upgraden, verbessern |
 | **Ausbaulinie** | Einer von zwei Wegen, einen Turm auszubauen (z. B. Präzision, Kadenz). Je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3. | Pfad, Upgrade-Pfad, Zweig |
 | **Feuerrate** | Schüsse eines Turms pro Minute. | Kadenz (als Wert), Schussrate |

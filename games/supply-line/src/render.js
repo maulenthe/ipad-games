@@ -14,6 +14,7 @@ import { goodToken, drawGoodIcon } from './icons.js';
 const RES_GOOD = { forest: 'wood', ore: 'ore', coal: 'coal', oil: 'oil', copper: 'copper' };
 
 const A = CONFIG.anim;
+const ROMAN_TIER = ['', 'I', 'II', 'III'];
 const TAU = Math.PI * 2;
 const tmp = { x: 0, y: 0 };
 const tmp2 = { x: 0, y: 0 };
@@ -53,6 +54,31 @@ function chimney(ctx, x, y, s) {
  * Draws a building into the box (x, y, s). b may be null (icon); otherwise its state is shown
  * (aim, working, level). time drives the slow idle animations.
  */
+/**
+ * SL-026: tier collar around a tower base – path 1 brass on the left half, path 2 copper on the
+ * right half, one segment per tier. Tier 3 closes its half with a bright outer line.
+ */
+function tierCollar(ctx, cx, cy, s, ups) {
+  const r = s * 0.47;
+  const seg = Math.PI / 3;
+  ctx.lineCap = 'butt';
+  for (let p = 0; p < 2; p++) {
+    const n = ups[p];
+    if (!n) continue;
+    const start = p === 0 ? Math.PI * 0.5 : -Math.PI * 0.5; // left half runs from bottom to top
+    ctx.strokeStyle = p === 0 ? THEME.brass : THEME.copper;
+    ctx.lineWidth = s * 0.07;
+    for (let i = 0; i < n; i++) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, start + i * seg + 0.08, start + (i + 1) * seg - 0.08); ctx.stroke();
+    }
+    if (n >= 3) {
+      ctx.strokeStyle = THEME.gold;
+      ctx.lineWidth = s * 0.025;
+      ctx.beginPath(); ctx.arc(cx, cy, r + s * 0.06, start + 0.08, start + Math.PI - 0.08); ctx.stroke();
+    }
+  }
+}
+
 export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = null) {
   const m = s * 0.1;
   const cx = x + s / 2;
@@ -170,18 +196,32 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.fillStyle = THEME.steelDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
       ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
+      const ups = b?.ups ?? [0, 0];
+      tierCollar(ctx, cx, cy, s, ups);
       ctx.fillStyle = THEME.brassDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.28, 0, TAU); ctx.fill();
       const a = aim ?? (b ? b.aim : -Math.PI / 4);
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
-      const ups = b?.ups ?? [0, 0];
+      // Kadenz I/II: one or two magazines behind the bow
+      for (let i = 0; i < Math.min(2, ups[1]); i++) {
+        ctx.fillStyle = THEME.copper;
+        ctx.beginPath(); ctx.roundRect(-s * (0.17 + i * 0.1), -s * 0.15, s * 0.08, s * 0.3, s * 0.02); ctx.fill();
+        ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.02; ctx.stroke();
+      }
       ctx.strokeStyle = THEME.brass;
       ctx.lineCap = 'round';
       ctx.lineWidth = s * 0.1;
-      // stock – the sniper (Präzision III) gets a long barrel
-      ctx.beginPath(); ctx.moveTo(-s * 0.18, 0); ctx.lineTo(s * (ups[0] === 3 ? 0.52 : 0.36), 0); ctx.stroke();
+      // stock grows with Präzision: I and II longer, III (sniper) a long barrel
+      const stock = [0.36, 0.42, 0.46, 0.52][ups[0]];
+      ctx.beginPath(); ctx.moveTo(-s * 0.18, 0); ctx.lineTo(s * stock, 0); ctx.stroke();
+      if (ups[0] >= 2) { // Präzision II: scope on the stock
+        ctx.fillStyle = THEME.ink;
+        ctx.beginPath(); ctx.arc(s * 0.12, 0, s * 0.055, 0, TAU); ctx.fill();
+        ctx.strokeStyle = THEME.gold; ctx.lineWidth = s * 0.02; ctx.stroke();
+        ctx.strokeStyle = THEME.brass;
+      }
       ctx.lineWidth = s * 0.07;
       ctx.beginPath(); ctx.arc(s * 0.02, 0, s * 0.26, -1.15, 1.15); ctx.stroke(); // bow
       if (ups[1] === 3) { // Bolzenhagel: two extra bows
@@ -303,16 +343,27 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.fillStyle = THEME.steelDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.42, 0, TAU); ctx.fill();
       ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
+      const ups = b?.ups ?? [0, 0];
+      tierCollar(ctx, cx, cy, s, ups);
       ctx.fillStyle = THEME.copperDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.3, 0, TAU); ctx.fill();
       const a = aim ?? (b ? b.aim : -Math.PI / 4);
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
-      const ups = b?.ups ?? [0, 0];
-      // Großkaliber (Sprengkraft III) = wide barrel, Sperrfeuer (Taktik III) = twin barrels
+      // Taktik I: smoke canister at the back, II: a rack of mines beside it
+      if (ups[1] >= 1) {
+        ctx.fillStyle = THEME.steam;
+        ctx.beginPath(); ctx.arc(-s * 0.2, -s * 0.12, s * 0.07, 0, TAU); ctx.fill();
+        ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.02; ctx.stroke();
+      }
+      if (ups[1] >= 2) {
+        ctx.fillStyle = THEME.ink;
+        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(-s * (0.26 - i * 0.07), s * 0.15, s * 0.035, 0, TAU); ctx.fill(); }
+      }
+      // Sprengkraft widens the barrel step by step (III = Großkaliber), Sperrfeuer (Taktik III) = twin barrels
       const barrels = ups[1] === 3 ? [-0.1, 0.1] : [0];
-      const half = ups[0] === 3 ? 0.2 : barrels.length > 1 ? 0.09 : 0.15;
+      const half = barrels.length > 1 ? 0.09 + ups[0] * 0.015 : [0.15, 0.165, 0.18, 0.2][ups[0]];
       for (const off of barrels) {
         ctx.save();
         ctx.translate(0, off * s);
@@ -375,18 +426,31 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
       const a = aim ?? (b ? b.aim : -Math.PI / 4);
       const ups = b?.ups ?? [0, 0];
+      tierCollar(ctx, cx, cy, s, ups);
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
-      ctx.fillStyle = THEME.buildings.tank;
-      ctx.beginPath(); ctx.roundRect(-s * 0.3, -s * 0.17, s * 0.3, s * 0.34, s * 0.08); ctx.fill();
+      // Glut I: an orange band on the tank, II: a second tank
+      const tanks = ups[0] >= 2 ? [-0.1, 0.1] : [0];
+      for (const off of tanks) {
+        const h = tanks.length > 1 ? 0.15 : 0.17;
+        ctx.fillStyle = THEME.buildings.tank;
+        ctx.beginPath(); ctx.roundRect(-s * 0.3, s * (off - h), s * 0.3, s * h * 2, s * 0.07); ctx.fill();
+        if (ups[0] >= 1) { ctx.fillStyle = THEME.fire; ctx.fillRect(-s * 0.2, s * (off - h), s * 0.05, s * h * 2); }
+      }
       ctx.fillStyle = THEME.steelLight;
       const wide = ups[1] === 3 ? 0.13 : 0.08; // Feuerwalze: wide nozzle
+      const reach = [0.36, 0.42, 0.46, 0.46][ups[1]]; // Druck I/II: longer nozzle
       ctx.beginPath();
-      ctx.moveTo(0, -s * 0.06); ctx.lineTo(s * 0.36, -s * wide); ctx.lineTo(s * 0.36, s * wide); ctx.lineTo(0, s * 0.06);
+      ctx.moveTo(0, -s * 0.06); ctx.lineTo(s * reach, -s * wide); ctx.lineTo(s * reach, s * wide); ctx.lineTo(0, s * 0.06);
       ctx.closePath(); ctx.fill();
+      if (ups[1] >= 2) { // Druck II: pressure gauge
+        ctx.fillStyle = THEME.panel;
+        ctx.beginPath(); ctx.arc(s * 0.12, -s * 0.13, s * 0.06, 0, TAU); ctx.fill();
+        ctx.strokeStyle = THEME.gold; ctx.lineWidth = s * 0.02; ctx.stroke();
+      }
       ctx.fillStyle = ups[0] === 3 ? THEME.fireCore : THEME.fire; // Inferno: white-hot pilot light
-      ctx.beginPath(); ctx.arc(s * 0.38, 0, s * 0.05, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * (reach + 0.02), 0, s * 0.05, 0, TAU); ctx.fill();
       ctx.restore();
       ctx.fillStyle = THEME.brass;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
@@ -433,12 +497,25 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.fillStyle = THEME.steelDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
       ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
+      tierCollar(ctx, cx, cy, s, ups);
       ctx.strokeStyle = THEME.buildings.coil;
       ctx.lineWidth = s * 0.05;
       for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx, cy, s * (0.3 - i * 0.07), 0, TAU); ctx.stroke(); }
+      // Überladung I/II: 4 or 6 spark prongs around the coil
+      if (ups[1] >= 1) {
+        const n = ups[1] >= 2 ? 6 : 4;
+        ctx.strokeStyle = THEME.bolt;
+        ctx.lineWidth = s * 0.03;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < n; i++) {
+          const t = (i / n) * TAU + Math.PI / 4;
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(t) * s * 0.31, cy + Math.sin(t) * s * 0.31);
+          ctx.lineTo(cx + Math.cos(t) * s * 0.39, cy + Math.sin(t) * s * 0.39); ctx.stroke();
+        }
+      }
       const glow = b && b.cooldown > 0 ? 0.5 + 0.5 * Math.sin(time * 18) : 1;
       ctx.fillStyle = THEME.brass;
-      ctx.beginPath(); ctx.arc(cx, cy, s * (ups[0] === 3 ? 0.15 : 0.11), 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, s * [0.11, 0.12, 0.135, 0.15][ups[0]], 0, TAU); ctx.fill(); // Kette: sphere grows
       ctx.globalAlpha *= glow;
       ctx.fillStyle = THEME.bolt;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.05, 0, TAU); ctx.fill();
@@ -990,6 +1067,7 @@ export function createRenderer(canvas) {
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
   const appeared = new Map();
+  const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
   const shownAim = new Map();
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
   let lastNow = 0;
@@ -1140,7 +1218,9 @@ export function createRenderer(canvas) {
       // Build animation: grow 0.85 -> 1 with a little steam cloud.
       if (!appeared.has(b.id)) appeared.set(b.id, now);
       const age = now - appeared.get(b.id);
-      const grow = age < A.buildGrow ? 0.85 + 0.15 * easeOut(age / A.buildGrow) : 1;
+      let grow = age < A.buildGrow ? 0.85 + 0.15 * easeOut(age / A.buildGrow) : 1;
+      const up = d.tower ? upgradeAnim(b, now) : null;
+      if (up) grow = 1 + A.upgradePop * Math.sin(Math.PI * up.p); // the tower pops once
       const aim = d.tower ? towerAim(b, dt) : null;
       // SL-020: soft ground shadow (round for towers), the HQ also gets a warm glow.
       ctx.globalAlpha = grow < 1 ? 0.4 : 1;
@@ -1151,9 +1231,10 @@ export function createRenderer(canvas) {
       ctx.fill();
       ctx.globalAlpha = 1;
       if (b.type === 'hq') drawHqAura(b, x, y, s, T, now);
-      if (grow < 1) {
+      if (up) upgradeBurst(x + s / 2, y + s / 2, s, up);
+      if (grow !== 1) {
         ctx.save();
-        ctx.globalAlpha = Math.min(1, 0.3 + age / A.buildGrow);
+        ctx.globalAlpha = up ? 1 : Math.min(1, 0.3 + age / A.buildGrow);
         ctx.translate(x + s / 2, y + s);
         ctx.scale(grow, grow);
         ctx.translate(-(x + s / 2), -(y + s));
@@ -1198,7 +1279,6 @@ export function createRenderer(canvas) {
         const frac = ammo / cap;
         const empty = ammo < ts.ammoPerShot;
         const color = empty ? THEME.danger : frac < CONFIG.logistics.lowAmmoAt ? THEME.warn : THEME.goods[ts.ammo];
-        tierPips(x, y, s, tiersOf(b));
         bar(x + 6, y + s - 7, s - 12, 5, frac, color);
         if (empty && blink) {
           ctx.strokeStyle = THEME.danger;
@@ -1505,19 +1585,54 @@ export function createRenderer(canvas) {
     }
   }
 
-  /** Upgrade tiers on the model: brass dots (path 1) top left, copper dots (path 2) top right. */
-  function tierPips(x, y, s, ups) {
-    const r = s * 0.065;
-    for (let p = 0; p < 2; p++) {
-      if (!ups[p]) continue;
-      ctx.fillStyle = p === 0 ? THEME.brass : THEME.copper;
-      ctx.strokeStyle = THEME.outline;
-      ctx.lineWidth = 1.5;
-      for (let i = 0; i < ups[p]; i++) {
-        const px = p === 0 ? x + s * 0.12 + i * r * 2.4 : x + s * 0.88 - i * r * 2.4;
-        ctx.beginPath(); ctx.arc(px, y + s * 0.1, r, 0, TAU); ctx.fill(); ctx.stroke();
-      }
+  /** SL-026: { p (0..1), path, tier } while a tower's upgrade animation runs, else null. */
+  function upgradeAnim(b, now) {
+    const ups = tiersOf(b);
+    let e = upgraded.get(b.id);
+    if (!e) { e = { ups: [ups[0], ups[1]], at: -1e9, path: 0, tier: 0 }; upgraded.set(b.id, e); }
+    if (ups[0] !== e.ups[0] || ups[1] !== e.ups[1]) {
+      const path = ups[0] !== e.ups[0] ? 0 : 1;
+      if (ups[path] > e.ups[path]) { e.at = now; e.path = path; e.tier = ups[path]; }
+      e.ups[0] = ups[0]; e.ups[1] = ups[1];
     }
+    const p = (now - e.at) / A.upgradeSeconds;
+    return p >= 0 && p < 1 ? { p, path: e.path, tier: e.tier } : null;
+  }
+
+  /** SL-026: upgrade "wow" – two rings and rays in the path colour, the new tier rises above the tower. */
+  function upgradeBurst(cx, cy, s, up) {
+    const k = easeOut(up.p);
+    const fade = 1 - up.p;
+    const col = up.path === 0 ? THEME.brass : THEME.copper;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = s * 0.08 * fade + 1;
+    ctx.beginPath(); ctx.arc(cx, cy, s * (0.5 + k * 0.9), 0, TAU); ctx.stroke();
+    ctx.strokeStyle = THEME.gold;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, s * (0.4 + k * 0.55), 0, TAU); ctx.stroke();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = s * 0.05;
+    ctx.strokeStyle = col;
+    for (let i = 0; i < 8; i++) {
+      const t = (i / 8) * TAU + 0.2;
+      const r0 = s * (0.55 + k * 0.5);
+      const r1 = r0 + s * 0.22 * fade;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(t) * r0, cy + Math.sin(t) * r0); ctx.lineTo(cx + Math.cos(t) * r1, cy + Math.sin(t) * r1); ctx.stroke();
+    }
+    ctx.globalAlpha = Math.min(1, fade * 1.6);
+    ctx.font = `800 ${Math.round(s * 0.36)}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const ty = cy - s * (0.75 + k * 0.45);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = THEME.ink;
+    const label = `Stufe ${ROMAN_TIER[up.tier] ?? up.tier}`;
+    ctx.strokeText(label, cx, ty);
+    ctx.fillStyle = up.path === 0 ? THEME.gold : THEME.icons.copperLight;
+    ctx.fillText(label, cx, ty);
+    ctx.restore();
   }
 
   function drawPuddles(state, T, now) {

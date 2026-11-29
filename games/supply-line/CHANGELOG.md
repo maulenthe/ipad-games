@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.25.0 – 2026-11-29 · Jede Turmstufe sichtbar
+- **Ring der Stufen:** Jeder ausgebaute Turm trägt einen Ring um den Sockel. Messing links zählt die erste Ausbaulinie, Kupfer rechts die zweite, ein Bogen je Stufe. Stufe III schließt die Hälfte mit einer goldenen Linie.
+- **Das Modell wächst mit:** Jede Stufe ändert den Turm. Armbrust: längerer Schaft, Zielfernrohr, ein und zwei Magazine. Mörser: breiteres Rohr, Rauchkanister, Minen-Gestell. Flammenwerfer: Glut-Streifen, zweiter Tank, längere Düse, Manometer. Tesla-Spule: größere Kugel, 4 und 6 Funken-Spitzen.
+- **Ausbau als Moment:** Nach dem Ausbau springt der Turm kurz auf. Zwei Ringe und Strahlen in der Farbe der Ausbaulinie laufen nach außen, darüber steigt „Stufe II“ auf.
+- **Ehrliche Vorschau:** „Wirkung“ zählt jetzt auch Reichweite, Fläche, Bremsen, Betäubung, Minen und Durchschlag. So zeigt jede Stufe ihren Wert in Prozent. Neu ist „Je Gold“: So viel Wirkung bringt dein Gold im Vergleich zu einem neuen Turm gleicher Art.
+
 ## v0.24.0 – 2026-11-29 · Verluste klar, Forschung mit nächstem Schritt
 - **Verluste klingen nicht mehr wie ein Erfolg:** Kostet dich eine Welle Leben, steht in der Bilanz rot „Welle 2 überstanden · −8 ♥“. Darunter steht der Grund: Engpass beim Nachschub oder zu wenig Feuerkraft, mit einem Rat.
 - **Stärke der nächsten Welle:** Die Wellenvorschau rechts unten zeigt jetzt „Stärke ×1,4 zur letzten Welle“. Ab ×1,3 leuchtet die Zahl orange. So siehst du vor dem Ruf, ob deine Türme noch reichen.

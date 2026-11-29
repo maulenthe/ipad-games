@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.24.0',
+  version: '0.25.0',
 };
 
 export const CONFIG = {
@@ -20,6 +20,8 @@ export const CONFIG = {
   anim: {
     bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
     buildGrow: 0.25, // building grows from 0.85 to 1
+    upgradeSeconds: 1.1, // SL-026: rings, rays and "Stufe II" after a tower upgrade
+    upgradePop: 0.18, // ... the tower grows by this share and back
     turnSpeed: 9, // max tower turn speed
     hitFlash: 0.08,
     deathTime: 0.3,
@@ -173,6 +175,8 @@ export const CONFIG = {
     maxTier: 3,
     otherMax: 2,
     tier3Tech: 'masterwork', // research needed for tier 3
+    // SL-026 "Wirkung" (towerPower): extra targets per field of splash/cone, bonus for control effects.
+    power: { splash: 1, cone: 1, pulse: 1, mine: 0.5, puddle: 0.5, pierce: 0.05, shield: 0.15, slowSeconds: 2, stun: 1.5, burnSeconds: 4 },
   },
 
   // --- Goods ---------------------------------------------------------------

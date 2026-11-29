@@ -8,14 +8,21 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.24.0:** Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030) und QA-Befunde (SL-031) fertig.
+> **Stand v0.25.0:** Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), QA-Befunde (SL-031) und Turmstufen sichtbar (SL-026 Teil 1) fertig.
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
-### SL-026 Ausbau stärker als Neubau, Turmstufen sichtbar (Checkliste 7)
-- [ ] Jede Ausbaustufe ändert das Modell des Turms sichtbar (Läufe, Aufbauten, Farbe der Ringe).
-- [ ] Jede Stufe bringt etwa +60–80 % Wirkung und einen sichtbaren Spezialeffekt beim Ausbau.
-- [ ] Vorschau zeigt „Wirkung je Gold“ im Vergleich zum Neubau. Bot-Test: Ausbau lohnt sich mehr als ein weiterer Turm gleicher Art.
+### SL-026 Ausbau stärker als Neubau (Checkliste 7) – Teil 2
+- [x] Jede Ausbaustufe ändert das Modell des Turms sichtbar (Ring der Stufen, Läufe, Aufbauten). (v0.25.0)
+- [x] Sichtbarer Spezialeffekt beim Ausbau (Ringe, Strahlen, „Stufe II“). (v0.25.0)
+- [x] Vorschau zeigt „Je Gold“ im Vergleich zum Neubau (`towerPower`, `upgradeValue` in `sim/towers.js`). (v0.25.0)
+- [ ] Jede Stufe bringt etwa +60–80 % Wirkung, „Je Gold“ ≥ 1,1× Neubau. Heute: 0,2–0,9× für die Stufen 1–2.
+- [ ] Bot-Test: Ausbau lohnt sich mehr als ein weiterer Turm gleicher Art.
+- **Befund aus dem Probelauf (v0.25.0, nicht eingebaut):** Stufenbonus +30 % Schaden je Stufe und billigere Stufen 1–2 bringen „Je Gold“ auf 1,1–1,3×.
+  Danach gewinnen Bots, die nur Gold in Ausbau stecken (`spend`), jede Karte mit vollen Leben. Die Bots mit fester Bauliste verlieren ab Welle 10,
+  sobald die Lebenspunkte der Gegner steigen (Rampe `[3, 14, 1.6]`). Grund: Die festen Baulisten bauen nur Türme und bauen erst am Ende aus.
+  **Plan:** Zuerst die Bot-Baulisten auf „bauen + ausbauen“ umstellen (Ausbau zwischen den Bauaufträgen), dann Stufenbonus, Kosten und HP-Rampe gemeinsam einstellen.
+  Prüfe mit allen Balance-Tests (Kohlental, Messingküste, Kette B/C/D, Langlauf).
 
 ### SL-024 Erfolg spürbar machen (Checkliste 5)
 - [x] Wellenbilanz nach jeder Welle: Gold verdient, Leben verloren, Munition geliefert, bester Turm, Engpass. (v0.19.0)
@@ -52,6 +59,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-026 Teil 1 Turmstufen sichtbar: Ring der Stufen am Sockel (`tierCollar`), Modell ändert sich je Stufe bei allen 4 Türmen, Ausbau-Effekt mit „Stufe II“ (`upgradeAnim`, `upgradeBurst` in `render.js`), Wirkung mit Reichweite und Effekten (`towerPower`) und „Je Gold“ in der Vorschau (Tests) – v0.25.0
 - SL-031 QA-Befunde Forschung, Tutorial und Verluste: Forschungsfenster ohne Labor zeigt „Labor wählen“, Tutorial-Schritt „Welle rufen“ wartet (`hold`), neuer Schritt „zweite Armbrust“ (`count` in `tutorial.js`), Bilanz und Toast nennen Verluste rot mit Grund, Wellenvorschau zeigt „Stärke“ zur letzten Welle (`waveStrength`, `strengthRatio` in `sim/waves.js`, Tests) – v0.24.0
 - SL-030 Bauen sicher machen (Checkliste 10): Tippen setzt eine Vorschau, „✓ Bauen“ daneben baut (`confirmPlace()` in `placement.js`, Test), ein Finger verschiebt immer die Karte, Long-Press zieht die Vorschau, „✕ Auswahl aufheben“ links an der Bauleiste. Tutorial-Texte angepasst – v0.23.0
 - SL-023 Netz-Bauvorschläge (Checkliste 4): Bis zu 3 Sterne markieren gute Depot-Plätze (Rohstoffe, Turmplätze am Pfad, getrennte Gebäude), die Vorschau zeigt neue Felder und neu versorgte Gebäude mit Text („+11 Felder · 5 am Pfad“), ein angetippter Turm zeigt seinen Lieferweg und das Depot mit Engpass. `src/netplan.js`, `networkWith()` in `sim/network.js` (Tests) – v0.22.0
