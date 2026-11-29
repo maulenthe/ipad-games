@@ -32,28 +32,42 @@ export function planNight(state, n) {
   const bossRoad = ids[0];
   const roads = ids.slice(0, Math.min(dirs, ids.length)).sort((a, b) => a - b);
 
-  const attacks = [];
+  const attacks = roads.map((pathId) => ({ pathId, counts: {} }));
   const queue = [];
-  for (const pathId of roads) {
-    const counts = {};
-    let t = 0;
-    for (const g of def.groups) {
-      const count = Math.max(1, Math.round(g.count * scale * difficulty));
-      counts[g.type] = (counts[g.type] || 0) + count;
-      for (let i = 0; i < count; i++) {
-        queue.push({ t, pathId, type: g.type });
-        t += N.spawnInterval;
+  function addGroup(attack, group, start) {
+    const count = Math.max(1, Math.round(group.count * scale * difficulty));
+    const { pathId, counts } = attack;
+    counts[group.type] = (counts[group.type] ?? 0) + count;
+    for (let i = 0; i < count; i++) {
+      queue.push({ t: start, pathId, type: group.type });
+      start += N.spawnInterval;
+    }
+    return start;
+  }
+  const rounds = state.campaign === 'short' ? N.shortAssaults[n - 1] : 1;
+  if (rounds > 1) {
+    for (let i = 0; i < rounds; i++) {
+      // Rotate the front before switching troop types. Opening patrols stay small.
+      const attack = attacks[i % attacks.length];
+      const group = def.groups[Math.floor(i / attacks.length) % def.groups.length];
+      addGroup(attack, group, i * N.shortAssaultInterval);
+    }
+  } else {
+    for (const attack of attacks) {
+      let t = 0;
+      for (const group of def.groups) {
+        t = addGroup(attack, group, t) + (groupGap - N.spawnInterval);
       }
-      t += groupGap - N.spawnInterval;
     }
-    if (def.boss && pathId === bossRoad) {
-      counts[def.boss] = 1;
-      queue.push({ t: N.bossDelay, pathId, type: def.boss });
-    }
-    attacks.push({ pathId, counts });
+  }
+  if (def.boss) {
+    const attack = attacks.find(({ pathId }) => pathId === bossRoad);
+    attack.counts[def.boss] = 1;
+    const arrival = rounds > 1 ? (rounds - 1) * N.shortAssaultInterval : N.bossDelay;
+    queue.push({ t: arrival, pathId: bossRoad, type: def.boss });
   }
   queue.sort((a, b) => a.t - b.t || a.pathId - b.pathId);
-  return { night: n, attacks, queue, next: 0 };
+  return { night: n, attacks: attacks.filter(({ counts }) => Object.keys(counts).length), queue, next: 0 };
 }
 
 export function waveTotal(wave) {

@@ -1,6 +1,6 @@
 import { THEME, alpha } from './theme.js';
 
-export function menuArt() {
+export function menuArt(outcome) {
   const canvas = document.createElement('canvas');
   canvas.className = 'home-art';
   canvas.setAttribute('aria-hidden', 'true');
@@ -9,42 +9,44 @@ export function menuArt() {
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
   const { night, day, accent } = THEME;
+  const dawn = outcome === 'won';
+  const landscape = dawn ? day : night;
   const sky = ctx.createLinearGradient(0, 0, 0, 180);
-  sky.addColorStop(0, night.bg);
-  sky.addColorStop(1, night.nightHorizon);
+  sky.addColorStop(0, dawn ? day.road : night.bg);
+  sky.addColorStop(1, dawn ? accent.light : night.nightHorizon);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 440, 180);
 
   ctx.fillStyle = accent.light;
   ctx.beginPath(); ctx.arc(333, 42, 20, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = alpha(day.slot, 0.65);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < (dawn ? 0 : 24); i++) {
     const x = 16 + (i * 89) % 405;
     const y = 9 + (i * 23) % 65;
     if (Math.hypot(x - 333, y - 42) > 25) ctx.fillRect(x, y, 2, 2);
   }
 
-  ctx.fillStyle = night.grassLight;
+  ctx.fillStyle = landscape.grassLight;
   ctx.beginPath();
   ctx.moveTo(0, 114);
   ctx.bezierCurveTo(90, 33, 142, 108, 218, 108);
   ctx.bezierCurveTo(285, 108, 347, 61, 440, 104);
   ctx.lineTo(440, 180); ctx.lineTo(0, 180); ctx.fill();
-  ctx.fillStyle = night.grassEdge;
+  ctx.fillStyle = landscape.grassEdge;
   ctx.beginPath();
   ctx.moveTo(0, 146);
   ctx.bezierCurveTo(63, 95, 170, 117, 222, 137);
   ctx.bezierCurveTo(303, 165, 365, 106, 440, 111);
   ctx.lineTo(440, 180); ctx.lineTo(0, 180); ctx.fill();
 
-  ctx.strokeStyle = night.road;
+  ctx.strokeStyle = landscape.road;
   ctx.lineWidth = 16;
   ctx.beginPath(); ctx.moveTo(219, 143); ctx.quadraticCurveTo(222, 162, 270, 183); ctx.stroke();
 
   for (const [x, y, h] of [[54, 148, 31], [83, 143, 23], [119, 151, 19], [357, 146, 27], [380, 143, 34], [405, 150, 23]]) {
     ctx.fillStyle = night.shadow;
     ctx.fillRect(x - 2, y - 9, 4, 10);
-    ctx.fillStyle = accent.nightTree;
+    ctx.fillStyle = dawn ? accent.forest : accent.nightTree;
     ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + h * 0.4, y - 7);
     ctx.lineTo(x - h * 0.4, y - 7); ctx.closePath(); ctx.fill();
   }
@@ -57,7 +59,7 @@ export function menuArt() {
     ctx.fillStyle = day.roof;
     ctx.beginPath(); ctx.moveTo(x - w * 0.62, y + 3);
     ctx.lineTo(x, y - w); ctx.lineTo(x + w * 0.62, y + 3); ctx.fill();
-    ctx.fillStyle = accent.light;
+    ctx.fillStyle = outcome === 'lost' ? night.shadow : accent.light;
     ctx.beginPath(); ctx.roundRect(x - 3, y + 12, 6, 12, 3); ctx.fill();
   }
   ctx.fillStyle = accent.woodDark;

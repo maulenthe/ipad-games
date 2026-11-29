@@ -13,6 +13,7 @@ import { createUI, fmt } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
+import { lastNight } from './sim/campaign.js';
 import { guideStep, advance, buildTarget, firstTip } from './tutorial.js';
 
 applyCssTheme();
@@ -20,7 +21,7 @@ applyCssTheme();
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
 const loaded = saver.load();
-let state = loaded ?? createState();
+let state = loaded ?? createState(undefined, 'normal', 'short');
 let started = Boolean(loaded);
 const meta = saver.loadMeta({ step: loaded ? CONFIG.guide.length : 0, tips: true, seen: [] });
 function progress(event) {
@@ -129,7 +130,7 @@ function newGame(difficulty) {
   started = true;
   ui.clearToast();
   if (guideStep(meta)) { meta.step = 0; saver.saveMeta(meta); }
-  setState(createState(undefined, difficulty));
+  setState(createState(undefined, difficulty, 'short'));
   speed = 1;
   ui.setSpeed(speed);
   save();
@@ -164,7 +165,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onNewGame: newGame,
   sessionInfo: () => ({ started, canResume: started && (state.phase === 'day' || state.phase === 'night'),
-    difficulty: state.difficulty, progress: 'Nacht ' + state.night + ' / ' + CONFIG.nights.victoryNight
+    difficulty: state.difficulty, progress: 'Nacht ' + state.night + ' / ' + lastNight(state)
       + ' · ' + CONFIG.difficulty[state.difficulty].name }),
   debugEnabled: () => debugOn,
   onGuideRestart(difficulty) { meta.step = 0; newGame(difficulty); },
@@ -236,7 +237,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onToggleDebug() { debugOn = !debugOn; if (!debugOn) ui.setDebug(null); },
   onErrorContinue() { errorOpen = false; },
-  onErrorReload() { errorOpen = false; setState(saver.load() ?? createState()); },
+  onErrorReload() { errorOpen = false; setState(saver.load() ?? createState(undefined, 'normal', 'short')); },
   onBuild(slot, building) {
     if (dispatch({ type: 'build', slot, building }).ok) {
       if (guideStep(meta)) selectSlot(null); else ui.openSlot(state, state.slots[slot]);
@@ -369,7 +370,7 @@ const loop = createLoop({
   render: () => {
     if (errorOpen) return;
     if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
-    const items = [['🪙', fmt(state.gold)], ['🌙', `Nacht ${state.night}/${CONFIG.nights.victoryNight}`]];
+    const items = [['🪙', fmt(state.gold)], ['🌙', `Nacht ${state.night}/${lastNight(state)}`]];
     if (state.troops.length || state.slots.some((s) => s.building?.type === 'barracks')) items.push(['🛡', state.troops.length]);
     if (state.council.points > 0) items.push(['👑', fmt(state.council.points)]);
     if (hasDecree(state, 'blessing') && state.phase === 'night') items.push(['Mana', Math.floor(state.council.mana)]);

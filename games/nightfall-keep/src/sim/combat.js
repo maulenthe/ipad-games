@@ -80,7 +80,9 @@ function damageSlot(state, slot, dmg) {
     b.ruined = true;
     state.stats.lost += 1;
     pushFx(state, { kind: 'collapse', x: slot.x, y: slot.y, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
+    return true;
   }
+  return false;
 }
 
 function healAlly(state, healer, support, dt) {
@@ -126,6 +128,14 @@ function stepEnemies(state, dt) {
           state.castle.hit = CONFIG.fx.hitFlash;
           if (state.castle.hp <= 0) {
             state.castle.hp = 0;
+            const breach = path.walls.findLast(({ slot }) => state.nightReport.breaches.includes(slot));
+            const standingWall = path.walls.some(({ slot }) => isAlive(state.slots[slot].building));
+            state.result = {
+              direction: state.regions[path.sourceId]?.name ?? null,
+              enemy: def.name,
+              breach: breach ? state.regions[state.slots[breach.slot].regionId].name : null,
+              defence: def.flying && standingWall ? 'overflown' : standingWall ? null : 'open',
+            };
             state.phase = 'lost';
             return;
           }
@@ -139,7 +149,9 @@ function stepEnemies(state, dt) {
           const mult = slot.kind === 'wall' ? def.wallDamage ?? 1 : 1;
           const damage = def.damage * mult;
           noteDamage(state, e.pathId, Math.min(b.hp, damage));
-          damageSlot(state, slot, damage);
+          if (damageSlot(state, slot, damage) && slot.kind === 'wall') {
+            state.nightReport.breaches.push(slot.id);
+          }
           if (thorns) {
             damageEnemy(state, e, thorns);
             if (e.hp <= 0) i--;

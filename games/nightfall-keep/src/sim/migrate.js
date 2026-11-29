@@ -10,6 +10,8 @@ import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
+  10: (s) => ({ ...s, nightReport: { ...s.nightReport, breaches: s.nightReport.breaches ?? [] } }),
+  9: (s) => ({ ...s, campaign: 'classic', result: null }),
   8: (s) => ({ ...s, nightReport: openNightReport(s, s.phase === 'night' ? s.nightTime : 0) }),
   // Preserve every legacy ID, including walls referenced by battles in progress.
   7: (s) => {

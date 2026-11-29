@@ -230,3 +230,11 @@ textarea {
 }
 .night-report { display: grid; grid-template-columns: 1fr auto; gap: 7px 18px; font-size: 15px; }
 .night-report dd { margin: 0; font-weight: 700; text-align: right; }
+
+.campaign-progress {
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 62px);
+  width: min(208px, 38vw); height: 8px; transform: translateX(-50%);
+  accent-color: var(--accent-text); pointer-events: none !important;
+}
+.campaign-art { width: 100%; height: auto; max-height: 150px; object-fit: cover; }
+.panel .campaign-stars { display: flex; gap: 9px; color: var(--accent-text); font-size: 30px; }

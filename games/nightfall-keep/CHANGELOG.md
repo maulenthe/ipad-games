@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.12.0 – 2026-11-29 · Zehn Nächte bis zum Nachtkönig
+
+- Starte eine Kampagne mit zehn Nächten. Feinde wechseln im Lauf einer Nacht die Angriffsrichtung. Der Nachtkönig führt den letzten Angriff an.
+- Die Anzeige oben zeigt Nacht und Kampagnenfortschritt. Am Ende erfährst du, welche Sterne du verdient hast oder aus welcher Richtung deine Burg fiel.
+- Laufende ältere Kampagnen behalten ihr Ziel von 30 Nächten.
+
 ## v0.11.0 – 2026-11-29 · Wiesen aus dem Bilderbuch
 
 Weiche Hügel, Blüten und Baumgruppen zeichnen das Reich am Tag. Nachts erscheinen Straßen und Baumkronen in kühlerem Licht.

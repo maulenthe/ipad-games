@@ -1,6 +1,6 @@
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
-    startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {} };
+    startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, breaches: [] };
 }
 
 export function noteDamage(state, pathId, damage) {

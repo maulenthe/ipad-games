@@ -5,11 +5,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
+
 ### Übergabenotiz (2026-11-29)
 
 **Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.
 
-**Nächster Schritt:** NK-017 Expansion und Strategien.
+**Nächster Schritt:** NK-017 Expansion und Synergien.
 
 **Stand v0.6.0:** Der Kronrat hat drei Äste. Käufe und Mana bleiben im Spielstand. Alte Spielstände behalten ihre überlebten Nächte als Kronpunkte.
 
@@ -33,9 +34,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ### NK-017 Expansion und Strategien
 - Zeige Ertrag, Kosten und neue Angriffsrichtungen vor jeder Eroberung.
 - Prüfe Festung, Schützen und Magie mit Bots. Zeige Upgrades am Gebäude.
-
-### NK-018 Kürzere Kampagne und Sterne
-- Verteile die Bosse für Partien von 20–30 Minuten. Zeige Sterne im Endscreen.
 
 ### NK-019 Bilderbuch-Grafik und Schlussprüfung
 - Prüfe Karte und Nacht in beiden iPad-Formaten. Miss die Bildrate und prüfe die Balance.
@@ -61,6 +59,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-018 Zehn Nächte, Nachtkönig, Sterne und Niederlage erklärt – v0.12.0
 
 - NK-020 Zeichenfundament und Bilderbuch-Wiesen – v0.11.0
 

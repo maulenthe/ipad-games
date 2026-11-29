@@ -7,14 +7,16 @@ import { stepNight } from './combat.js';
 import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 11;
 
-export function createState(seed = Date.now(), difficulty = 'normal') {
+export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'classic') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
   const map = buildMap();
   const state = {
     saveVersion: SAVE_VERSION,
     difficulty,
+    campaign,
+    result: null,
     seed,
     rng: seedRng(seed),
     tick: 0,
@@ -50,6 +52,7 @@ export function step(state, dt) {
   if (state.phase !== 'night') return;
   state.time += dt;
   state.nightReport.elapsed += dt;
-  const ticks = state.nightReport.elapsed >= CONFIG.nights.fastTailAfter ? CONFIG.nights.fastTailSteps : 1;
+  const fastTail = state.campaign !== 'short' && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
+  const ticks = fastTail ? CONFIG.nights.fastTailSteps : 1;
   for (let i = 0; i < ticks && state.phase === 'night'; i++) stepNight(state, dt);
 }
