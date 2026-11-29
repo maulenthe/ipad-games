@@ -7,6 +7,13 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
+  1. **v1.0 – Kampagne mit 5 Karten:** Jede Karte bringt genau eine neue Idee, die das Nachschub-Puzzle verändert (z. B. Karte 3 Kette D + Tesla, Karte 4 knappe Rohstoffe oder Flussquerung für Lieferwege, Karte 5 Finale mit zwei Fronten). Jede Karte hat 3 Sterne: Sieg, wenig Leben verloren und **eine Karten-Herausforderung** (z. B. „höchstens 4 Depots“, „kein Turm-Ausbau über Stufe 2“). Die Herausforderung steht vor dem Start sichtbar da.
+  2. **v1.1 – Kommandant mit Talentbaum:** Sterne geben Talentpunkte. Ein kleiner Baum (3 Äste: Logistik, Industrie, Feuerkraft, je 4–5 Knoten) mit spürbaren, aber fairen Boni. Wiederspielen alter Karten lohnt sich, weil neue Sterne neue Punkte bringen. Talente sind jederzeit neu verteilbar (kein Grind-Zwang).
+  3. **v1.2 – Neue Ketten und Türme:** Jede neue Kette bringt ein neues Puzzle (anderes Gut, andere Lieferlogik) und einen Turm mit eigener Rolle.
+  4. **v1.3 – Wiederspielwert:** Endlos mit Modifikatoren (z. B. „Gegner schneller“, „Depots teurer“) und Rekord je Karte und Schwierigkeit.
+  Prüfe jede Stufe als Spieler: Will ich nach einer Karte sofort die nächste starten? Gibt es nach 2 Stunden noch neue Ziele?
+
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
   → Schritt 1 (SL-023) erledigt in v0.22.0. Neue Reihenfolge laut Richtungsentscheidung: SL-030, SL-026, SL-024/025.
   → SL-030 erledigt in v0.23.0. SL-026 Teil 1 (Turmstufen sichtbar, Ausbau-Effekt, „Je Gold“) erledigt in v0.25.0. Teil 2 (Ausbau stärker + Bot-Umbau) folgt, Befund im Backlog. SL-025 Boss-Auftritt erledigt in v0.26.0.

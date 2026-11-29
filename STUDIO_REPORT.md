@@ -5,6 +5,9 @@
 > **Breite vor Tiefe bis v1.0:** Erst jedes Kernsystem einmal sauber, dann erst Details, Inhalte und Politur. Ein Spiel heißt erst v1.0, wenn Mauritz es etwa 15 Minuten gespielt und freigegeben hat. Danach: Weiterentwicklung und Detaillierung, dann Testgruppe mit Freunden.
 > Die Agenten melden „v1.0-Kandidat“ im Bericht (`CO_CEO.md` bzw. Abschlussbericht), sobald die Checkliste vollständig ist.
 
+> ## Flaggschiff (Gesellschafter, 2026-11-30)
+> **Supply Line ist das Lieblingsspiel des Gesellschafters.** Ziel: langer Spielspaß (Kampagne mit 5 Karten und Herausforderungen → Kommandant mit Talentbaum → neue Ketten → Endlos-Modifikatoren). Der Art-Director und der QA-Agent geben SL gleiche Aufmerksamkeit wie NK und HT, mit Fokus auf Lesbarkeit und Motivation.
+
 > ## Offene Entscheidungen für Mauritz
 > - _(keine offenen Entscheidungen)_ – HT-Spieltest von Mauritz (23:55) ist als SOFORT-Auftrag in `games/hub-tycoon/FEEDBACK.md` eingetragen.
 
