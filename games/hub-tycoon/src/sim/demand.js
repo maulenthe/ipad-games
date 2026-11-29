@@ -9,7 +9,8 @@ const D = CONFIG.demand;
 const R = CONFIG.reputation;
 
 export function capacity(cityId, state = null) {
-  const base = CONFIG.airports.capacity[CITY[cityId].size];
+  const base = CONFIG.airports.capacity[CITY[cityId].size]
+    + (state?.airports[cityId]?.upgrades.terminal ?? 0) * CONFIG.airports.seatsPerLevel;
   return state && isHub(state, cityId) ? Math.round(base * (1 + CONFIG.network.hubCapacityBonus)) : base;
 }
 

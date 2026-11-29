@@ -118,7 +118,7 @@ export function createUI(root, handlers) {
       line('★', 'Die Reputation folgt deiner Service-Quote: Wie viele Passagiere kommen an, wie viele geben auf?'),
       line('5', 'Bei Reputation 0 oder 2 Wochen mit negativem Kontostand ist das Spiel vorbei.'),
       line('6', 'Alle 3 Wochen erscheint eine neue Stadt.'),
-      line('7', 'Passagiere steigen bis zu 1-mal um. Eine Stadt mit 3 Routen kann ein Hub werden. Umsteiger am Hub bringen Bonus-Erlös.'),
+      line('7', 'Passagiere steigen bis zu 1-mal um. Baue das Terminal aus. Ab 3 Routen kannst du einen Hub einrichten. Umsteiger am Hub bringen Bonus-Erlös.'),
       line('8', 'Wähle pro Route einen Ticketpreis. Das Diagramm-Symbol oben öffnet die Monatsbilanz.'),
       el('button', { class: 'btn wide accent', onclick: closeModal }, 'Spiel starten'),
     );

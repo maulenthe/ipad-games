@@ -14,6 +14,7 @@ import { DT, act, runDays } from './helpers.js';
 function net(pairs, seed = 1) {
   const s = createState(seed);
   s.cash = 50_000_000;
+  act(s, { type: 'upgradeAirport', kind: 'terminal', city: 'PAR' });
   const ids = pairs.map(([a, b]) => act(s, { type: 'openRoute', a, b }).routeId);
   return { s, ids };
 }

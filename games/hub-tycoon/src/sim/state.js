@@ -5,7 +5,9 @@ import { CITIES } from './geo.js';
 import { dailyUpdate } from './demand.js';
 import { updatePlanes } from './flights.js';
 
-export const SAVE_VERSION = 6; // v5 also introduced state.service (see migrate.js)
+import { newUpgrades } from './airport.js';
+
+export const SAVE_VERSION = 7; // v5 also introduced state.service (see migrate.js)
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -23,7 +25,7 @@ export function routeAdd(route, key, n) {
 }
 
 export function createAirport(since = 0) {
-  return { waiting: [], acc: {}, full: false, overload: 0, since };
+  return { upgrades: newUpgrades(), waiting: [], acc: {}, full: false, overload: 0, since };
 }
 
 export function createState(seed = Date.now()) {

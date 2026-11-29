@@ -11,6 +11,8 @@ import { canServe, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, waitingTotal } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
+import { upgradePrice } from './sim/airport.js';
+
 function symbol(cityId) {
   return symbolIcon(cityId);
 }
@@ -95,7 +97,7 @@ export function routePanel(state, routeId, ctx) {
   const lw = r.lastWeek;
   const load = lw && lw.seats > 0 ? Math.round((100 * lw.boarded) / lw.seats) : null;
   const demand = Math.round(weeklyDemand(state, r.a, r.b, r.tier) + weeklyDemand(state, r.b, r.a, r.tier));
-  const weeklySeats = seatsPerWeek(r, planes);
+  const weeklySeats = seatsPerWeek(r, planes, state);
   const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.pending?.id, p.refit, p.canMove]),
     options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier]);
   const build = () => {
@@ -161,8 +163,19 @@ export function airportPanel(state, id, ctx) {
   }
   const routes = state.routes.filter((r) => r.a === id || r.b === id);
   const hub = state.hubs.includes(id);
-  const canHub = routes.length >= N.hubMinRoutes;
-  const key = JSON.stringify([id, total, [...groups], routes.length, ap.full, ap.overload, hub, state.cash >= N.hubCost]);
+  const A = CONFIG.airports;
+  const canHub = routes.length >= N.hubMinRoutes && ap.upgrades.terminal >= A.hubTerminalLevel;
+  const upgrades = Object.entries(A.upgrades).map(([kind, def]) => {
+    const price = upgradePrice(id, ap.upgrades, kind);
+    return { kind, name: def.name, price, available: price !== null && state.cash >= price };
+  });
+  const effects = {
+    terminal: '+' + A.seatsPerLevel + ' Warteplätze',
+    gates: '+1 Flugzeug gleichzeitig abfertigen',
+    runway: '+' + Math.round(A.runwaySpeed * 100) + ' % Abfertigungstempo',
+    lounge: '+' + Math.round(A.loungeService * 100) + ' % Gewicht zufriedener Ankünfte',
+  };
+  const key = JSON.stringify([id, total, ap.upgrades, upgrades.map(u => u.available), [...groups], routes.length, ap.full, ap.overload, hub, state.cash >= N.hubCost]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
@@ -174,6 +187,12 @@ export function airportPanel(state, id, ctx) {
     row('Terminal', `${int(total)} / ${int(cap)}`, ap.full ? 'bad' : ''),
     ap.overload > 0 ? row('Überlastung', `${ap.overload.toLocaleString('de-DE', { maximumFractionDigits: 1 })} / ${CONFIG.airports.overloadGraceDays} Tage`, 'bad') : null,
     ap.full ? el('p', { class: 'warn-text' }, `Das Terminal ist voll. Setze mehr Flugzeuge ein. Nach ${CONFIG.airports.overloadGraceDays} vollen Tagen sinkt die Reputation.`) : null,
+    el('h4', {}, 'Flughafen ausbauen'),
+    ...upgrades.map(({ kind, name, price, available }) => el('button', {
+      class: 'btn airport-upgrade', disabled: available ? null : '', 'data-upgrade': kind,
+      onclick: () => ctx.dispatch({ type: 'upgradeAirport', city: id, kind }),
+    }, el('b', {}, name + ' · ' + ap.upgrades[kind] + '/' + c.size),
+    el('span', {}, price === null ? 'Voll ausgebaut' : money(price)), el('small', {}, effects[kind]))),
     el('h4', {}, 'Wartend nach Ziel'),
     groups.size === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
@@ -189,7 +208,7 @@ export function airportPanel(state, id, ctx) {
       : el('div', {},
         el('p', { class: 'muted' }, canHub
           ? `Ein Hub zieht Umsteiger an (+${Math.round(N.hubBonus * 100)} % Erlös pro Umsteiger) und erhält +${Math.round(N.hubCapacityBonus * 100)} % Terminal-Plätze. Achtung: Mehr Umsteiger füllen das Terminal.`
-          : `Ein Hub braucht mindestens ${N.hubMinRoutes} Routen.`),
+          : `Ein Hub braucht ${N.hubMinRoutes} Routen und Terminal-Stufe ${A.hubTerminalLevel}.`),
         el('button', {
           class: 'btn wide accent',
           disabled: !canHub || state.cash < N.hubCost ? '' : null,
