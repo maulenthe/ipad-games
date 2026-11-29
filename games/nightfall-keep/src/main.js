@@ -12,6 +12,7 @@ import { createRenderer } from './render.js';
 import { createUI, fmt } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
+import { inspectSite } from './sim/placement.js';
 import { guideStep, advance, buildTarget, firstTip } from './tutorial.js';
 
 applyCssTheme();
@@ -48,6 +49,7 @@ function target() {
 let speed = 1;
 let speedBeforeModal = 1;
 let selectedSlot = null;
+let placement = null;
 let selectedRegion = null;
 let armed = null; // ability waiting for a target tap
 let lastPhase = state.phase;
@@ -114,6 +116,7 @@ function selectRegion(id) {
 }
 
 function setState(next) {
+  placement = null;
   state = next;
   lastPhase = state.phase;
   selectSlot(null);
@@ -173,7 +176,39 @@ const ui = createUI(document.getElementById('ui'), {
     try { setState(saver.importCode(code)); started = true; finishGuide(); save(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
+  guiding: () => Boolean(guideStep(meta)),
+  onConstruction() {
+    placement = null;
+    selectSlot(null);
+    ui.openConstruction(state);
+  },
+  onPickBuilding(type, slotId = null) {
+    placement = { type, slotId, preview: null };
+    selectSlot(null);
+    ui.openPlacement(state, placement);
+  },
+  onConfirmPlacement() {
+    if (!placement?.preview) return;
+    const { slotId, type, preview } = placement;
+    const action = slotId === null
+      ? { type: 'place', building: type, x: preview.x, y: preview.y }
+      : { type: 'relocate', slot: slotId, x: preview.x, y: preview.y };
+    const result = dispatch(action);
+    if (result.ok) {
+      placement = null;
+      selectSlot(result.slot);
+      save();
+    }
+  },
+  onDemolish(slot) {
+    const result = dispatch({ type: 'demolish', slot });
+    if (result.ok) { selectSlot(null); ui.showToast('Abriss · +' + result.refund + ' Gold'); save(); }
+  },
+  onRefit(slot, path) {
+    if (dispatch({ type: 'refit', slot, path }).ok) { selectSlot(slot); ui.showToast('Gebäude umgerüstet.'); save(); }
+  },
   onMainAction() {
+    placement = null;
     if (state.phase === 'day') {
       if (dispatch({ type: 'startNight' }).ok) { selectSlot(null); save(); }
     } else if (state.phase === 'won' || state.phase === 'lost') {
@@ -217,7 +252,7 @@ const ui = createUI(document.getElementById('ui'), {
   onRebuild(slot) {
     if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
   },
-  onCloseSlot: () => selectSlot(null),
+  onCloseSlot() { placement = null; selectSlot(null); },
   onConquer(region) {
     if (dispatch({ type: 'conquer', region }).ok) {
       const g = state.regions[region];
@@ -233,7 +268,7 @@ function slotAt(wx, wy) {
   const r = CONFIG.map.tapRadius;
   let best = null; let bestD = r * r;
   for (const s of state.slots) {
-    if (!state.regions[s.regionId].owned) continue;
+    if (!state.regions[s.regionId].owned || (!guideStep(meta) && !s.building && s.kind !== 'feature')) continue;
     const d = (s.x - wx) ** 2 + (s.y - wy) ** 2;
     if (d <= bestD) { best = s; bestD = d; }
   }
@@ -250,6 +285,13 @@ attachInput(canvas, {
       return;
     }
     if (state.phase !== 'day') return;
+    if (placement) {
+      const check = inspectSite(state, placement.type, w.x, w.y, placement.slotId);
+      placement.preview = check.site ?? null;
+      if (check.reason) ui.showToast(check.reason);
+      ui.openPlacement(state, placement);
+      return;
+    }
     const s = slotAt(w.x, w.y);
     if (s && guideStep(meta)?.building && target()?.id !== s.id) { ui.showToast(guideStep(meta).text); return; }
     if (s && target()?.id === s.id && guideStep(meta)?.building) {
@@ -335,7 +377,7 @@ const loop = createLoop({
     ui.update(state, { armed, hint: '', guiding: Boolean(guideStep(meta)) });
     updateGuide();
     const t0 = performance.now();
-    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost });
+    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost, guiding: Boolean(guideStep(meta)), placement });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();

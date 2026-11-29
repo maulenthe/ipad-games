@@ -7,7 +7,7 @@
 Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026. Sie geben den Stand für die erste v1.0 vor.
 
 - [x] **Hauptmenü:** Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen. → Erledigt in NK-014.
-- [ ] **Freies Bauen (Grundsatzänderung):** Die festen Bauplätze entfallen. Gebäude und Mauern frei im eigenen Gebiet platzieren, ohne Raster. Abreißen, Versetzen und Umrüsten möglich. Spielstand-Migration nicht vergessen.
+- [x] **Freies Bauen (Grundsatzänderung):** Die festen Bauplätze entfallen. Gebäude und Mauern frei im eigenen Gebiet platzieren, ohne Raster. Abreißen, Versetzen und Umrüsten möglich. Spielstand-Migration nicht vergessen.
 - [ ] **Mehr Wahl, mehrere Wege zum Sieg:** Unterschiedliche Strategien müssen gewinnen können (z. B. Festung, Schützen, Magie). Synergien zwischen Gebäuden belohnen kluge Anordnung.
 - [ ] **Nacht als Spektakel, kurz und knackig:** 30–60 Sekunden. Der Spieler sieht seine Planung wirken (Treffer, Feuer, wankende Mauern). Danach eine klare **Bilanz am Morgen**: Was hielt, was fiel, warum.
 - [ ] **Expansion verständlich:** Jede Region zeigt vorher Lohn und Preis (z. B. „+2 Bauflächen, Goldmine, +1 Angriffsrichtung“). Eine Eroberung muss sich spürbar lohnen. Die ersten Nächte führen schrittweise ein: erst bauen, dann erweitern, dann Kronrat.
@@ -30,7 +30,7 @@ Bloons TD 6 (Upgrade-Pfade), Civilization (Technologie-/Erlassbaum).
 |---|---|
 | Partiedauer | **20–30 Minuten** (kürzere Kampagne mit neu verteilten Bossen), jederzeit pausierbar, Autosave |
 | Held | Du planst tagsüber. Nachts kämpft die Verteidigung automatisch. |
-| Bauen | Platziere, versetze und baue Gebäude und Mauern frei im eigenen Gebiet um. |
+| Bauen | Platziere, versetze und baue Gebäude frei im eigenen Gebiet um. Palisaden fangen Gegner auf Straßen ab. Rohstoffgebäude brauchen ihr Rohstofffeld. |
 | Progression | **Upgrade-Bäume im Spiel** (Gebäude-Pfade + Kronrat-Baum innerhalb der Partie) |
 | Grafik | **Minimalistisch-flach** |
 

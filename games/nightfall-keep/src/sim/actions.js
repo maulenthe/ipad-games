@@ -1,10 +1,11 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
 // Returns { ok: true } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
+import { inspectSite } from './placement.js';
 import { CONFIG } from '../config.js';
 import { startNight } from './day.js';
 import { buildPaths } from './map.js';
 import { planNight } from './waves.js';
-import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
+import { buildingDef, buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
 import { councilReason, hasDecree } from './council.js';
 import { onBarracksBuilt, spendTroops, refreshTroopHp } from './troops.js';
 
@@ -49,6 +50,77 @@ function slotFrom(state, id) {
 export function applyAction(state, action) {
   if (!action || typeof action !== 'object') return fail('Ungültige Aktion');
   switch (action.type) {
+    case 'place': {
+      const { site, reason } = inspectSite(state, action.building, action.x, action.y);
+      if (reason) return fail(reason);
+      if (state.slots.filter(s => s.building).length >= CONFIG.placement.maxBuildings) return fail('Dein Reich hat die Baugrenze erreicht.');
+      const spare = state.slots.find(s => s.free && !s.building);
+      const id = spare?.id ?? state.slots.length;
+      const slot = { ...site, id, building: null };
+      state.slots[id] = slot;
+      const result = applyAction(state, { type: 'build', slot: id, building: action.building });
+      if (!result.ok) {
+        if (spare) state.slots[id] = spare;
+        else state.slots.pop();
+        return result;
+      }
+      if (slot.kind === 'wall') state.paths = buildPaths(state.regions, state.slots);
+      return { ok: true, slot: id };
+    }
+    case 'relocate': {
+      const slot = slotFrom(state, action.slot);
+      const building = slot?.building;
+      if (!building || building.ruined) return fail('Wähle ein intaktes Gebäude.');
+      const { site, reason } = inspectSite(state, building.type, action.x, action.y, slot.id);
+      if (reason) return fail(reason);
+      const cost = Math.ceil(buildCostOf(state, building.type) * CONFIG.placement.moveFactor);
+      if (state.gold < cost) return fail('Nicht genug Gold.');
+      if (!slot.free && slot.kind === 'wall') {
+        // Retain the original road anchor for existing placement and migration code.
+        const moved = { ...site, id: state.slots.length, building };
+        state.slots.push(moved);
+        slot.building = null;
+        state.gold -= cost;
+        state.paths = buildPaths(state.regions, state.slots);
+        return { ok: true, slot: moved.id };
+      }
+      state.gold -= cost;
+      const dx = site.x - slot.x, dy = site.y - slot.y;
+      Object.assign(slot, site);
+      for (const troop of state.troops) if (troop.home === slot.id) {
+        troop.x += dx; troop.y += dy; troop.postX += dx; troop.postY += dy;
+      }
+      if (slot.kind === 'wall') state.paths = buildPaths(state.regions, state.slots);
+      return { ok: true, slot: slot.id };
+    }
+    case 'demolish': {
+      if (state.phase !== 'day') return fail('Reiße Gebäude am Tag ab.');
+      const slot = slotFrom(state, action.slot);
+      const building = slot?.building;
+      if (!building) return fail('Wähle ein Gebäude.');
+      const refund = building.ruined ? 0 : Math.floor(CONFIG.buildings[building.type].cost * CONFIG.placement.refundFactor);
+      slot.building = null;
+      if (building.type === 'barracks') state.troops = state.troops.filter(troop => troop.home !== slot.id);
+      if (slot.kind === 'wall') state.paths = buildPaths(state.regions, state.slots);
+      state.gold += refund;
+      refreshMaxHp(state);
+      return { ok: true, refund };
+    }
+    case 'refit': {
+      if (state.phase !== 'day') return fail('Rüste am Tag um.');
+      const slot = slotFrom(state, action.slot);
+      const building = slot?.building;
+      if (!building || building.ruined || building.level < 2) return fail('Wähle ein intaktes Gebäude ab Stufe 2.');
+      const paths = CONFIG.upgrades[building.type];
+      if (!Object.hasOwn(paths, action.path) || action.path === building.path) return fail('Wähle den anderen Pfad.');
+      const cost = Math.ceil(buildingDef(building.type, building.level, action.path).cost * CONFIG.placement.refitFactor);
+      if (state.gold < cost) return fail('Nicht genug Gold.');
+      state.gold -= cost;
+      building.path = action.path;
+      refreshMaxHp(state);
+      if (building.type === 'barracks') refreshTroopHp(state, slot);
+      return { ok: true };
+    }
     case 'build': {
       if (state.phase !== 'day') return fail('Bauen geht nur bei Tag');
       const slot = slotFrom(state, action.slot);

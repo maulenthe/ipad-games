@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.0 – 2026-11-29 · Freies Bauen
+
+Wähle ein Gebäude und tippe auf einen freien Ort. Die Vorschau zeigt die Reichweite eines Turms. Palisaden rasten an Straßen ein. Versetze Gebäude, rüste ihren Pfad um oder reiße sie ab. Alte Spielstände behalten ihre Gebäude.
+
 ## v0.8.0 – 2026-11-29 · Hauptmenü
 
 Das Hauptmenü zeigt die Burg im Mondlicht und nennt die gewählte Schwierigkeit am Startknopf.

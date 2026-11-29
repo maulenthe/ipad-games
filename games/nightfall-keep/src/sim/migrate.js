@@ -9,6 +9,11 @@ import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
+  // Preserve every legacy ID, including walls referenced by battles in progress.
+  7: (s) => {
+    for (const slot of s.slots) slot.free = false;
+    return s;
+  },
   6: (s) => ({ ...s, difficulty: 'normal' }),
   // v1 was the foundation build without gameplay (only tile markers):
   // start a fresh realm, keeping the seed.
