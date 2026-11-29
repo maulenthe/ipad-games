@@ -11,6 +11,7 @@ const BERLIN_PARIS = {
   cities: ['BER', 'PAR'],
   aircraft: 'turboprop',
   days: 42,
+  secondsPerDay: 30, // six weeks take 21 minutes at 1×
   firstUnlockDay: 43,
   passengers: [250, 450, 750],
   intro: 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.',

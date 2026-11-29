@@ -11,7 +11,7 @@ export const DT = 1 / CONFIG.sim.tickRate;
 
 /** Run the simulation for `days` game days (or until game over). */
 export function runDays(state, days) {
-  const n = Math.round((days * CONFIG.time.secondsPerDay) / DT);
+  const n = Math.round((days * state.secondsPerDay) / DT);
   for (let i = 0; i < n && !isOver(state); i++) step(state, DT);
 }
 

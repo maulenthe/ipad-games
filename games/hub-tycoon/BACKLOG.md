@@ -20,6 +20,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### HT-021 Balance und Tempo
 
+- Arbeitsstand: Neue Berlin–Paris-Partien dauern bei 1× 21 Minuten. Laufende alte Partien behalten ihr Tempo. Beide Profile erreichen im Referenzlauf zwei Sterne. Europanetz, Alpenkreuz und die ruhigen Startschritte brauchen noch Bot-Läufe.
+- Referenz vor dem Abgleich (Premium, Seed 17): Berlin–Paris 2 Sterne; Europanetz 64.418 von 65.000 für den zweiten Stern; Alpenkreuz 29.200 von 48.000 für den ersten Stern. Ohne Routen erreichen alle drei Modi null Sterne.
+
 - Prüfe Szenariodauer, Niederlage ohne Handlung und zwei Sterne mit einer einfachen Strategie für alle drei Szenarien.
 - Prüfe ruhige erste Minuten und die Folgen von Profil, Kredit und Flottengröße im Bot-Lauf.
 
