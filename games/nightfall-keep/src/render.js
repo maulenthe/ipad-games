@@ -1,3 +1,4 @@
+import { buildingDef } from './sim/rules.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
@@ -6,6 +7,7 @@ import { hexCorners, pointOnPath, mapBounds } from './sim/map.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
+const firstPaths = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type, paths]) => [type, Object.keys(paths)[0]]));
 const BUILD_ANIM = 0.4; // seconds: scaffold -> finished building
 const COIN_ANIM = 1.4;
 const STATIC_SCALE = 1; // offscreen pixels per world unit
@@ -309,7 +311,7 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.roundRect(x - 11, y + 2, 7, 7, 2); ctx.roundRect(x + 4, y + 2, 7, 7, 2); ctx.fill();
   }
 
-  function drawTower(x, y, flash) {
+  function drawTower(x, y, flash, top = A.towerTop) {
     shadow(x + 3, y + 16, 25, 9);
     ctx.fillStyle = flash ? A.flash : P.stone;
     ctx.beginPath(); ctx.arc(x, y, 21, 0, TAU); ctx.fill();
@@ -317,21 +319,29 @@ export function createRenderer(canvas) {
       const a = (i * Math.PI) / 3;
       ctx.beginPath(); ctx.arc(x + Math.cos(a) * 20, y + Math.sin(a) * 20, 5.5, 0, TAU); ctx.fill();
     }
-    ctx.fillStyle = A.towerTop;
+    ctx.fillStyle = top;
     ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.fill();
     ctx.fillStyle = windowColor();
     ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
   }
 
-  function drawPalisade(state, s, flash) {
+  function drawPalisade(s, flash, path) {
     const p = s;
     const px = -p.uy; const py = p.ux;
     ctx.lineCap = 'round';
     ctx.lineWidth = 9;
     for (let i = -3; i <= 3; i++) {
       ctx.strokeStyle = flash ? A.flash : (i % 2 ? A.wood : A.woodDark);
+      if (path === 'stone') ctx.strokeStyle = flash ? A.flash : P.stone;
       const cx = s.x + px * i * 8; const cy = s.y + py * i * 8;
       ctx.beginPath(); ctx.moveTo(cx - p.ux * 6, cy - p.uy * 6); ctx.lineTo(cx + p.ux * 6, cy + p.uy * 6); ctx.stroke();
+      if (path === 'spikes') {
+        ctx.fillStyle = P.stone;
+        ctx.beginPath(); ctx.moveTo(cx - p.ux * 15, cy - p.uy * 15);
+        ctx.lineTo(cx - p.ux * 5 + px * 3, cy - p.uy * 5 + py * 3);
+        ctx.lineTo(cx - p.ux * 5 - px * 3, cy - p.uy * 5 - py * 3);
+        ctx.closePath(); ctx.fill();
+      }
     }
   }
 
@@ -405,13 +415,13 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawBuilding(state, s, now) {
+  function drawBuilding(s, now) {
     const b = s.building;
     if (!b) { builtAt.delete(s.id); return; }
     if (b.ruined) { builtAt.delete(s.id); drawRuin(s); return; }
     let rec = builtAt.get(s.id);
-    if (!rec || rec.type !== b.type) {
-      rec = { type: b.type, t0: primed ? now : now - BUILD_ANIM };
+    if (!rec || rec.type !== b.type || rec.level !== b.level) {
+      rec = { type: b.type, level: b.level, t0: primed ? now : now - BUILD_ANIM };
       builtAt.set(s.id, rec);
     }
     const k = Math.min(1, (now - rec.t0) / BUILD_ANIM);
@@ -427,13 +437,43 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(s.x, s.y + 10, 20 + 22 * e, 0, TAU); ctx.fill();
       ctx.translate(s.x, s.y); ctx.scale(e, e); ctx.translate(-s.x, -s.y);
     }
+    if (b.level > 1) {
+      const scale = THEME.upgrade.scale[b.level];
+      ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
+    }
     if (b.type === 'house') drawHouse(s.x, s.y, flash);
     else if (b.type === 'archer') drawTower(s.x, s.y, flash);
-    else if (b.type === 'palisade') drawPalisade(state, s, flash);
+    else if (b.type === 'mage') {
+      drawTower(s.x, s.y, flash, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
+      ctx.fillStyle = A.grove;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y - 23); ctx.lineTo(s.x + 9, s.y - 8);
+      ctx.lineTo(s.x, s.y + 1); ctx.lineTo(s.x - 9, s.y - 8); ctx.closePath(); ctx.fill();
+    } else if (b.type === 'farm') {
+      ctx.fillStyle = A.forest;
+      ctx.beginPath(); ctx.roundRect(s.x - 25, s.y + 4, 50, 17, 6); ctx.fill();
+      drawHouse(s.x, s.y - 9, flash);
+      ctx.fillStyle = A.gold;
+      for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
+    } else if (b.type === 'palisade') drawPalisade(s, flash, b.path);
     else if (b.type === 'barracks') drawBarracks(s.x, s.y, flash);
     else if (b.type === 'mine') drawMine(s.x, s.y, flash);
     else if (b.type === 'lumber') drawLumber(s.x, s.y, flash);
     else if (b.type === 'mason') drawMason(s.x, s.y, flash);
+    if (b.level > 1) {
+      const first = firstPaths[b.type] === b.path;
+      ctx.fillStyle = first ? A.gold : A.grove;
+      for (let i = 0; i < b.level - 1; i++) {
+        const x = s.x - 20 + i * 10;
+        const y = s.y - 15;
+        ctx.beginPath();
+        if (first) ctx.arc(x, y, 4, 0, TAU);
+        else {
+          ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y);
+          ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath();
+        }
+        ctx.fill();
+      }
+    }
     ctx.restore();
     hpBar(s.x, s.y + 28, 40, b.hp / b.maxHp);
   }
@@ -527,10 +567,11 @@ export function createRenderer(canvas) {
   function drawFx(state) {
     for (const f of state.fx) {
       const k = f.t / f.max;
-      if (f.kind === 'blast') {
+      if (f.kind === 'blast' || f.kind === 'magic' || f.kind === 'frost') {
+        const color = f.kind === 'frost' ? A.towerTop : f.kind === 'magic' ? A.grove : A.light;
         const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-        g.addColorStop(0, alpha(A.light, 0.75 * k));
-        g.addColorStop(1, alpha(A.fire, 0));
+        g.addColorStop(0, alpha(color, 0.75 * k));
+        g.addColorStop(1, alpha(color, 0));
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.1 - 0.1 * k), 0, TAU); ctx.fill();
       } else if (f.kind === 'death') {
@@ -581,7 +622,7 @@ export function createRenderer(canvas) {
 
   function drawRange(slot) {
     const b = slot.building;
-    const def = b && !b.ruined ? CONFIG.buildings[b.type] : null;
+    const def = b && !b.ruined ? buildingDef(b.type, b.level, b.path) : null;
     if (!def?.range) return;
     ctx.fillStyle = alpha(A.select, 0.16);
     ctx.strokeStyle = alpha(A.select, 0.9);
@@ -629,7 +670,7 @@ export function createRenderer(canvas) {
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(sel);
     for (const s of state.slots) drawSlot(state, s, z, sel === s, state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
-    for (const s of state.slots) drawBuilding(state, s, now);
+    for (const s of state.slots) drawBuilding(s, now);
     drawCastle(state);
     drawTroops(state);
     drawEnemies(state);

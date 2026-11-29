@@ -40,3 +40,7 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Königsfähigkeit** | Eine Fähigkeit, die du nachts einsetzt. | Zauber, Skill |
 | **Feuerregen** | Königsfähigkeit: Feuer trifft alle Gegner in einem Kreis. | Meteor, Feuerball |
 | **Abklingzeit** | Wartezeit, bis du eine Königsfähigkeit wieder einsetzen kannst. | Cooldown, Ladezeit |
+| **Upgrade** | Ausbau eines Gebäudes auf Stufe 2 oder 3. | — |
+| **Pfad** | Spezialisierung ab Stufe 2. Stufe 3 setzt denselben Pfad fort. | — |
+| **Magierturm** | Turm, der Gegner im Umkreis des Ziels trifft. | — |
+| **Hof** | Gebäude, das Nahrung für zusätzliche Truppen liefert. | — |

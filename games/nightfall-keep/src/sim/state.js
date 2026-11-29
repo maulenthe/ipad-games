@@ -5,7 +5,7 @@ import { buildMap, buildPaths } from './map.js';
 import { planNight } from './waves.js';
 import { stepNight } from './combat.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export function createState(seed = Date.now()) {
   const map = buildMap();

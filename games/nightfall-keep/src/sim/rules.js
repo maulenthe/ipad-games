@@ -1,33 +1,65 @@
 // Derived values that depend on the realm (resource buildings modify costs and hit points).
 import { CONFIG } from '../config.js';
 
-/** True if at least one standing building of this type exists. */
-export function hasStanding(state, type) {
-  for (const s of state.slots) if (s.building && !s.building.ruined && s.building.type === type) return true;
-  return false;
+// Resolve variants once so combat and rendering can read them without allocating.
+const variants = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type, paths]) => [
+  type, Object.fromEntries(Object.entries(paths).map(([path, [second, third]]) => [
+    path, [CONFIG.buildings[type], { ...CONFIG.buildings[type], ...second },
+      { ...CONFIG.buildings[type], ...second, ...third }],
+  ])),
+]));
+
+export function buildingDef(type, level = 1, path = null) {
+  return variants[type]?.[path]?.[level - 1] ?? CONFIG.buildings[type];
 }
 
-/** Product of a factor field over all standing building types that define it (each type counts once). */
-function factor(state, field) {
-  let f = 1;
-  for (const [type, def] of Object.entries(CONFIG.buildings)) {
-    if (def[field] && hasStanding(state, type)) f *= def[field];
+/** Strongest modifier per building type; different resource types multiply. */
+function factor(state, field, preferLower = false) {
+  const best = {};
+  for (const { building: b } of state.slots) {
+    if (!b || b.ruined) continue;
+    const value = buildingDef(b.type, b.level, b.path)[field];
+    if (value) best[b.type] = (preferLower ? Math.min : Math.max)(best[b.type] ?? 1, value);
   }
-  return f;
+  return Object.values(best).reduce((product, value) => product * value, 1);
+}
+
+export function upgradeOptions(state, building) {
+  const { type, level, path } = building;
+  if (building.ruined || level >= 3) return [];
+  const discount = factor(state, 'upgradeFactor', true);
+  return (path ? [path] : Object.keys(CONFIG.upgrades[type])).map((key) => {
+    const def = buildingDef(type, level + 1, key);
+    return { path: key, level: level + 1, def, cost: Math.ceil(def.cost * discount) };
+  });
+}
+
+export function farmSupport(state) {
+  let food = 0;
+  let heal = 0;
+  for (const { building: b } of state.slots) {
+    if (b?.type !== 'farm' || b.ruined) continue;
+    const def = buildingDef(b.type, b.level, b.path);
+    food += def.food;
+    heal = Math.max(heal, def.heal ?? 0);
+  }
+  return { food, heal };
 }
 
 export function buildCostOf(state, type) {
   const def = CONFIG.buildings[type];
-  const f = def.slot === 'wall' ? factor(state, 'wallCostFactor') : 1;
+  const f = def.slot === 'wall' ? factor(state, 'wallCostFactor', true) : 1;
   return Math.ceil(def.cost * f);
 }
 
-export function rebuildCostOf(state, type) {
-  return Math.ceil(buildCostOf(state, type) * CONFIG.economy.rebuildFactor);
+export function rebuildCostOf(state, type, level = 1, path = null) {
+  let value = buildCostOf(state, type);
+  for (let stage = 2; stage <= level; stage++) value += buildingDef(type, stage, path).cost;
+  return Math.ceil(value * CONFIG.economy.rebuildFactor);
 }
 
-export function maxHpOf(state, type) {
-  const def = CONFIG.buildings[type];
+export function maxHpOf(state, type, level, path) {
+  const def = buildingDef(type, level, path);
   const f = def.slot === 'wall' ? factor(state, 'wallHpFactor') : 1;
   return Math.round(def.hp * f);
 }

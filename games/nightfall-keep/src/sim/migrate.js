@@ -30,6 +30,15 @@ const STEPS = {
     for (const e of s.enemies) { e.ux = 0; e.uy = 0; }
     return s;
   },
+  // v3 -> v4: existing buildings and ruins become unspecialized level-1 buildings.
+  3: (s) => {
+    for (const { building } of s.slots) {
+      if (!building) continue;
+      building.level = 1;
+      building.path = null;
+    }
+    return s;
+  },
 };
 
 export function migrate(data) {

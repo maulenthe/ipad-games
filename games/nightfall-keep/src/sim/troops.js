@@ -1,5 +1,6 @@
 // Troops: trained in barracks, defend the nearest attacked road at night, are spent to conquer regions.
 import { CONFIG } from '../config.js';
+import { buildingDef, farmSupport } from './rules.js';
 import { pointOnPath } from './map.js';
 
 const T = CONFIG.troops;
@@ -13,9 +14,24 @@ function barracksSlots(state) {
   return state.slots.filter((s) => s.building && !s.building.ruined && s.building.type === 'barracks');
 }
 
+function troopDef(slot) {
+  const b = slot.building;
+  return buildingDef('barracks', b.level, b.path);
+}
+
+export function refreshTroopHp(state, slot) {
+  const hp = troopDef(slot).troopHp ?? T.hp;
+  for (const t of state.troops) {
+    if (t.home !== slot.id) continue;
+    t.hp = Math.round(t.hp / t.maxHp * hp);
+    t.maxHp = hp;
+  }
+}
+
 export function addTroop(state, slot) {
+  const hp = troopDef(slot).troopHp ?? T.hp;
   state.troops.push({ id: state.nextId++, home: slot.id, x: slot.x, y: slot.y + 30,
-    hp: T.hp, maxHp: T.hp, cd: 0, target: null, postX: slot.x, postY: slot.y + 30, hit: 0, retreat: false });
+    hp, maxHp: hp, cd: 0, target: null, postX: slot.x, postY: slot.y + 30, hit: 0, retreat: false });
 }
 
 /** New barracks: it brings its first troops. */
@@ -25,15 +41,25 @@ export function onBarracksBuilt(state, slot) {
 
 /** Morning: heal, return home, every standing barracks trains new troops up to its cap. */
 export function troopsMorning(state) {
+  const counts = new Map();
   for (const t of state.troops) {
     const home = state.slots[t.home];
     t.hp = t.maxHp; t.cd = 0; t.target = null; t.hit = 0; t.retreat = false;
     t.x = t.postX = home.x; t.y = t.postY = home.y + 30;
+    counts.set(t.home, (counts.get(t.home) ?? 0) + 1);
   }
-  for (const b of barracksSlots(state)) {
-    let have = 0;
-    for (const t of state.troops) if (t.home === b.id) have++;
-    for (let i = 0; i < T.perMorning && have < T.capPerBarracks; i++, have++) addTroop(state, b);
+  let { food } = farmSupport(state);
+  const barracks = barracksSlots(state);
+  for (const b of barracks) {
+    const have = counts.get(b.id) ?? 0;
+    food = Math.max(0, food - Math.max(0, have - T.capPerBarracks));
+  }
+  for (const b of barracks) {
+    let have = counts.get(b.id) ?? 0;
+    for (let i = 0; i < T.perMorning && (have < T.capPerBarracks || food > 0); i++, have++) {
+      addTroop(state, b);
+      if (have >= T.capPerBarracks) food--;
+    }
   }
 }
 
@@ -83,18 +109,24 @@ function enemyById(state, id) {
 
 /** Night step for troops. Returns nothing; damages enemies via the callback. */
 export function stepTroops(state, dt, damageEnemy) {
+  if (state.troops.length === 0) return;
   const r2 = T.engageRadius * T.engageRadius;
+  const { heal } = farmSupport(state);
   for (const t of state.troops) {
+    if (heal) t.hp = Math.min(t.maxHp, t.hp + heal * dt);
+    const home = state.slots[t.home];
+    const def = troopDef(home);
+    const reach = def.troopReach ?? T.reach;
     if (t.hit > 0) t.hit -= dt;
     if (t.hp < t.maxHp * T.retreatBelow) {
       // Wounded: walk home and stay out of the fight until morning.
-      const home = state.slots[t.home];
       t.target = null; t.retreat = true;
       const dx = home.x - t.x; const dy = home.y + 30 - t.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 1) { const k = Math.min(dist, T.speed * dt) / dist; t.x += dx * k; t.y += dy * k; }
       continue;
     }
+    t.retreat = false;
     let e = t.target != null ? enemyById(state, t.target) : null;
     if (e && (e.x - t.postX) ** 2 + (e.y - t.postY) ** 2 > r2 * 2.25) e = null; // do not chase too far
     if (!e) {
@@ -108,15 +140,20 @@ export function stepTroops(state, dt, damageEnemy) {
     const gx = e ? e.x : t.postX; const gy = e ? e.y : t.postY;
     const dx = gx - t.x; const dy = gy - t.y;
     const dist = Math.hypot(dx, dy);
-    const stop = e ? T.reach * 0.8 : 1;
+    const stop = e ? reach * 0.8 : 1;
     if (dist > stop) {
       const stepLen = Math.min(dist - stop, T.speed * dt);
       t.x += (dx / dist) * stepLen;
       t.y += (dy / dist) * stepLen;
     }
-    if (e && dist <= T.reach) {
+    if (e && dist <= reach) {
       t.cd -= dt;
-      if (t.cd <= 0) { t.cd = T.interval; damageEnemy(state, e, T.damage); }
+      if (t.cd <= 0) {
+        t.cd = T.interval;
+        const enemy = CONFIG.enemies[e.type];
+        const bonus = enemy.mounted || enemy.boss ? def.antiHeavy ?? 1 : 1;
+        damageEnemy(state, e, (def.troopDamage ?? T.damage) * bonus);
+      }
     } else {
       t.cd = Math.min(t.cd, T.interval * 0.5);
     }
