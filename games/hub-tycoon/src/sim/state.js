@@ -9,7 +9,7 @@ import { createDevelopment, hasDevelopment, recordProfit } from './development.j
 import { createPlane } from './fleet.js';
 import { newUpgrades } from './airport.js';
 
-export const SAVE_VERSION = 9; // v5 also introduced state.service (see migrate.js)
+export const SAVE_VERSION = 10; // v5 also introduced state.service (see migrate.js)
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -30,14 +30,21 @@ export function createAirport(since = 0) {
   return { upgrades: newUpgrades(), waiting: [], acc: {}, full: false, overload: 0, since };
 }
 
-export function createState(seed = Date.now(), mode = 'free') {
+export function createNewGame(mode = 'free', seed = Date.now()) {
+  return createState(seed, mode, mode === 'free');
+}
+
+export function createState(seed = Date.now(), mode = 'free', quietStart = false) {
   const scenario = mode === 'scenario';
-  const unlocked = scenario ? [...CONFIG.scenario.cities] : CITIES.slice(0, CONFIG.cities.startCount).map((c) => c.id);
+  const startingCities = scenario ? CONFIG.scenario.cities : quietStart ? CONFIG.earlyGame.cities : null;
+  const unlocked = startingCities ? [...startingCities] : CITIES.slice(0, CONFIG.cities.startCount).map(c => c.id);
+  const aircraft = scenario ? CONFIG.scenario.aircraft : quietStart ? CONFIG.earlyGame.aircraft : null;
   const airports = {};
   for (const id of unlocked) airports[id] = createAirport();
   return {
     saveVersion: SAVE_VERSION,
     mode: scenario ? 'scenario' : 'free',
+    quietStart,
     seed,
     rng: seedRng(seed),
     tick: 0,
@@ -48,12 +55,12 @@ export function createState(seed = Date.now(), mode = 'free') {
     reputation: CONFIG.reputation.start,
     service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
     unlocked,
-    nextUnlockDay: scenario ? CONFIG.scenario.days + 1 : CONFIG.cities.unlockEveryDays,
+    nextUnlockDay: scenario ? CONFIG.scenario.days + 1 : quietStart ? CONFIG.earlyGame.firstUnlockDay : CONFIG.cities.unlockEveryDays,
     airports,
     routes: [],
-    planes: scenario ? [createPlane(1, CONFIG.scenario.aircraft, 0)] : [],
+    planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
     hubs: [], // city ids with hub status
-    nextId: scenario ? 2 : 1,
+    nextId: aircraft ? 2 : 1,
     week: emptyWeek(),
     lastWeek: null,
     month: emptyWeek(),

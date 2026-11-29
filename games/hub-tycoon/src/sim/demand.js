@@ -1,4 +1,5 @@
 // Daily passenger demand, patience, terminal capacity and city unlocks.
+import { demandFactor } from './early-game.js';
 import { CONFIG } from '../config.js';
 import { hasDevelopment } from './development.js';
 import { random } from '../engine/rng.js';
@@ -26,7 +27,7 @@ export function weeklyDemand(state, a, b, tier = 'normal') {
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
   const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
   const price = CONFIG.pricing[tier].demand * marketing * premium;
-  return D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep * price;
+  return D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep * price * demandFactor(state);
 }
 
 function spawn(state, from) {

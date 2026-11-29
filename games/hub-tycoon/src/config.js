@@ -3,10 +3,19 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.9.0',
+  version: '0.10.0',
 };
 
 export const CONFIG = {
+  earlyGame: {
+    cities: ['BER', 'LON', 'PAR'],
+    aircraft: 'turboprop',
+    firstUnlockDay: 35,
+    speedFactor: 0.65,
+    demandFactor: 0.68,
+    goalRingOffset: 11,
+    goalDash: [4, 5],
+  },
   scenario: {
     name: 'Berlin–Paris',
     cities: ['BER', 'PAR'],

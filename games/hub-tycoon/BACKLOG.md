@@ -8,20 +8,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 > **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
 > - **Stand:** Das Tutorial führt durch die erste Route und speichert den Fortschritt im Meta-Speicher. Die Spielstände bleiben kompatibel.
 > - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-014 Ruhiger Start und erreichbare Ziele.
+> - **Nächster Schritt:** HT-015 Gewinn und Verlust pro Route.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
 > - **Architektur:** `demand.js` regelt Nachfrage, Geduld, Überlastung und Freischaltung. `state.js` schließt Wochen und Monate ab.
 >   Farben stehen in `src/theme.js`, Symbole in `src/shapes.js` und Panels in `src/panels.js`.
 > - **Tests:** `tests/helpers.js` enthält den einfachen Test-Bot. Der Smoke-Hook `window.__smoke` baut drei Routen und simuliert zwölf Tage.
-
-### HT-014 Ruhiger Start und erreichbare Ziele
-
-- Beginne auch im freien Spiel mit zwei bis drei Städten und wenig Nachfrage.
-- Führe mit kleinen Aufträgen. Gib Zeit für die erste Route und das zweite Flugzeug.
-- Prüfe Early Game, Tempo und Balance im Bot-Lauf.
-
 
 ## Als Nächstes
 
@@ -58,6 +51,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-014 Ruhiger Start im freien Spiel – v0.10.0
 
 - HT-013 Hauptmenü, Freies Spiel und Szenario Berlin–Paris – v0.9.0
 

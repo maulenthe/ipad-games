@@ -1,6 +1,6 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { CONFIG, GAME } from './config.js';
-import { createState, step, isOver } from './sim/state.js';
+import { createNewGame, step, isOver } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
 import { CITY, MAP_BOUNDS, arcPoint, distanceKm, pairKey } from './sim/geo.js';
 import { money, int } from './sim/format.js';
@@ -13,13 +13,14 @@ import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel } from './panels.js';
+import { clockFactor, openingGoal } from './sim/early-game.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
 const loaded = saver.load();
-let state = loaded ?? createState();
+let state = loaded ?? createNewGame();
 let started = Boolean(loaded);
 const endTutorial = CONFIG.tutorial.steps.length;
 const meta = saver.loadMeta({ step: loaded ? endTutorial : 0 });
@@ -126,7 +127,7 @@ function select(sel) {
 function newGame(mode) {
   started = true;
   speed = 1;
-  state = createState(undefined, mode);
+  state = createNewGame(mode);
   if (mode === 'scenario' || meta.step < endTutorial) resetTutorial(0);
   lastWeekShown = 0;
   seenMonth = 0;
@@ -237,6 +238,12 @@ function hintText() {
     return `${CITY[d.from].name} → ${CITY[d.target].name} · ${int(distanceKm(d.from, d.target))} km · Eröffnung ${money(CONFIG.economy.routeOpenCost)}`;
   }
   if (view.selected) return null;
+  const goal = openingGoal(state);
+  if (goal === 'route') return 'Erstes Ziel · Ziehe eine Route von Berlin nach London.';
+  if (goal === 'assign') return 'Dein Turboprop wartet im Hangar. Tippe auf die Route und setze ihn ein.';
+  if (goal === 'week') return 'Erste Woche · Beobachte die Flüge und warte auf die Wochenbilanz.';
+  if (goal === 'checkRoute') return 'Nächstes Ziel · Prüfe Auslastung und Gewinn im Routenpanel.';
+  if (goal === 'secondPlane') return 'Eine Route bringt Gewinn. Kaufe ein zweites Flugzeug, wenn du mehr Sitzplätze brauchst.';
   if (state.mode === 'scenario' && !isOver(state)) {
     const target = CONFIG.scenario.passengers.find((count) => state.stats.delivered < count);
     const remaining = Math.max(0, CONFIG.scenario.days - Math.floor(state.day));
@@ -377,7 +384,7 @@ function updateDev(now) {
 let uiTimer = 0;
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
-  getSpeed: () => tutorialPaused() ? 0 : speed,
+  getSpeed: () => tutorialPaused() ? 0 : speed * clockFactor(state),
   update: (dt) => {
     const t0 = performance.now();
     step(state, dt);
@@ -443,7 +450,7 @@ window.__smoke = () => {
   ui.closeModal();
   if (state.routes.length > 0) return;
   resetTutorial(endTutorial);
-  for (const [a, b, n] of [['LON', 'PAR', 1], ['LON', 'MAD', 1], ['PAR', 'ROM', 1]]) {
+  for (const [a, b, n] of [['LON', 'PAR', 1], ['LON', 'BER', 1], ['PAR', 'BER', 1]]) {
     const r = dispatch({ type: 'openRoute', a, b });
     for (let i = 0; i < n; i++) dispatch({ type: 'addPlane', routeId: r.routeId });
   }

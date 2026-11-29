@@ -49,3 +49,5 @@ Gestrichen (Entscheidung des Gesellschafters, 2026-11-29). Baue kein Audio.
 ## Hauptmenü
 
 Die Zeichnung im Hauptmenü greift Küstenlinien, Flughafen-Kreise und farbige Routenbögen der Spielkarte auf.
+
+Zu Beginn markieren gestrichelte Ringe die Flughäfen für die erste Route. Die Markierung verschwindet nach dem Bau der Route.

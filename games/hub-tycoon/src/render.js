@@ -1,4 +1,5 @@
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
+import { openingGoal } from './sim/early-game.js';
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
@@ -190,6 +191,7 @@ export function createRenderer(canvas) {
   }
 
   function drawAirports(state, view, px, now) {
+    const showOpeningPair = openingGoal(state) === 'route';
     ctx.textBaseline = 'middle';
     for (const id of state.unlocked) {
       const c = CITY[id];
@@ -228,6 +230,13 @@ export function createRenderer(canvas) {
 
       // Terminal gauge.
       const gaugeR = r + 5.5 * px;
+      if (showOpeningPair && CONFIG.tutorial.cities.includes(id)) {
+        ctx.strokeStyle = K.accent;
+        ctx.lineWidth = 2 * px;
+        ctx.setLineDash(CONFIG.earlyGame.goalDash.map(length => length * px));
+        ctx.beginPath(); ctx.arc(c.x, c.y, r + CONFIG.earlyGame.goalRingOffset * px, 0, 2 * Math.PI); ctx.stroke();
+        ctx.setLineDash([]);
+      }
       ctx.lineCap = 'butt';
       ctx.lineWidth = L.ring * px;
       ctx.strokeStyle = K.inkFaint;
