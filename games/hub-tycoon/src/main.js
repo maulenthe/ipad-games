@@ -12,8 +12,8 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel } from './panels.js';
-import { scenarioFor } from './sim/scenarios.js';
+import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel, reputationPanel, scenarioResult } from './panels.js';
+import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
 
@@ -27,6 +27,10 @@ const endTutorial = CONFIG.tutorial.steps.length;
 const meta = saver.loadMeta({ step: loaded ? endTutorial : 0 });
 if (!Number.isInteger(meta.step) || meta.step < 0 || meta.step > endTutorial) meta.step = endTutorial;
 if (!loaded && meta.step < endTutorial) meta.step = 0;
+const lastScenario = Object.keys(CONFIG.scenarios).length - 1;
+meta.unlockedScenario = Math.max(scenarioIndex(state.mode),
+  Number.isInteger(meta.unlockedScenario) ? Math.max(0, Math.min(lastScenario, meta.unlockedScenario)) : 0);
+saver.saveMeta(meta);
 
 function tutorialPaused() {
   return Boolean(tutorialStep(meta, state) && state.routes.length === 0);
@@ -150,9 +154,11 @@ const ui = createUI(document.getElementById('ui'), {
   onTutorialRestart() { select(null); fitToCities(); resetTutorial(0); },
   onNewGame(mode) { newGame(mode); refreshSpeed(); },
   sessionInfo: () => ({ started, canResume: started && !isOver(state),
-    progress: dateText() + ' · ' + (scenarioFor(state.mode)?.name ?? 'Freies Spiel') }),
+    progress: dateText() + ' · ' + (scenarioFor(state.mode)?.name ?? 'Freies Spiel'),
+    unlockedScenario: meta.unlockedScenario }),
   debugEnabled: () => devOverlay,
   onDevelopment: openDevelopment,
+  onReputation() { ui.openModal(...reputationPanel(state, ui.closeModal)); },
   onReport() {
     advance('report');
     seenMonth = state.lastMonth?.no ?? 0;
@@ -222,6 +228,7 @@ function dateText() {
 function updateHud() {
   const lw = state.lastWeek;
   const rep = Math.round(state.reputation);
+  ui.setScenario(isOver(state) ? null : scenarioProgress(state));
   ui.setResources([
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : ''],
     ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'bad small' : 'small'],
@@ -245,13 +252,7 @@ function hintText() {
   if (goal === 'week') return 'Erste Woche · Beobachte die Flüge und warte auf die Wochenbilanz.';
   if (goal === 'checkRoute') return 'Nächstes Ziel · Prüfe Auslastung und Gewinn im Routenpanel.';
   if (goal === 'secondPlane') return 'Eine Route bringt Gewinn. Kaufe ein zweites Flugzeug, wenn du mehr Sitzplätze brauchst.';
-  const scenario = scenarioFor(state.mode);
-  if (scenario && !isOver(state)) {
-    const target = scenario.passengers.find((count) => state.stats.delivered < count);
-    const remaining = Math.max(0, scenario.days - Math.floor(state.day));
-    const progress = target ? int(state.stats.delivered) + ' / ' + int(target) + ' Passagiere' : 'Drei Sterne erreicht';
-    return scenario.name + ' · ' + progress + ' · ' + int(remaining) + ' Tage übrig';
-  }
+  if (scenarioFor(state.mode) && state.planes.some((plane) => plane.route !== null)) return null;
   if (state.routes.length === 0) return 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.';
   if (!state.planes.some((p) => p.route !== null)) return 'Tippe auf deine Route. Setze dort ein Flugzeug ein.';
   if (state.routes.length === 1) return 'Tipp: Turboprops kosten weniger und eignen sich für kurze Routen.';
@@ -323,20 +324,29 @@ function showGameOver() {
   if (!isOver(state) || shownGameOver) return;
   shownGameOver = true;
   saver.save(state);
-  if (state.over.reason === 'scenario') {
-    const stars = state.over.stars;
-    const scenario = scenarioFor(state.mode);
-    ui.openLockedModal(
-      el('h2', {}, stars ? 'Szenario geschafft' : 'Szenario beendet'),
-      el('p', {}, scenario.name + ' · ' + stars + ' von ' + scenario.passengers.length + ' Sternen'),
-      el('p', {}, int(state.stats.delivered) + ' Passagiere befördert.'),
-      el('button', { class: 'btn wide accent', onclick: ui.openMenu }, 'Hauptmenü'),
-    );
-    return;
-  }
   const why = state.over.reason === 'bankrupt'
     ? 'Deine Airline ist pleite. Die Kasse war an 2 Wochenenden in Folge negativ.'
     : 'Die Reputation ist auf 0 gefallen. Niemand fliegt mehr mit dir.';
+  const progress = scenarioProgress(state);
+  if (progress) {
+    const completed = state.over.reason === 'scenario';
+    if (!completed) progress.stars = 0;
+    const mode = state.mode;
+    const modes = Object.keys(CONFIG.scenarios);
+    const index = scenarioIndex(mode);
+    meta.unlockedScenario = unlockedAfterScenario(meta.unlockedScenario, mode, progress.stars);
+    saver.saveMeta(meta);
+    const next = modes[index + 1];
+    const restart = (choice) => { ui.closeModal(); newGame(choice); refreshSpeed(); };
+    ui.openLockedModal(...scenarioResult(state, progress, {
+      retry: () => restart(mode),
+      next: next && index < meta.unlockedScenario ? () => restart(next) : null,
+      nextLocked: Boolean(next && index >= meta.unlockedScenario),
+      loss: completed ? null : why,
+      menu: ui.openMenu,
+    }));
+    return;
+  }
   ui.openLockedModal(
     el('h2', {}, 'Game Over'),
     el('p', {}, why),

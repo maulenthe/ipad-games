@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
+import { scenarioProgress, unlockedAfterScenario } from '../src/sim/scenarios.js';
 import { tutorialTarget } from '../src/tutorial.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 
@@ -51,4 +52,32 @@ test('the starting turboprop reaches at least one star with a direct route', () 
   assert.equal(state.planes.length, 1);
   assert.equal(state.over?.reason, 'scenario');
   assert.ok(state.over.stars >= 1);
+});
+
+test('scenario progress shows the active star threshold and rounds the remaining partial day up', () => {
+  const state = createState(2, 'scenario');
+  assert.equal(scenarioProgress(createState(2, 'free')), null);
+  const [first, second, third] = CONFIG.scenario.passengers;
+  state.stats.delivered = second;
+  state.day = CONFIG.scenario.days - 0.25;
+  assert.deepEqual(scenarioProgress(state), {
+    name: CONFIG.scenario.name, delivered: second, stars: 2, targets: [first, second, third], remaining: 1,
+  });
+  state.stats.delivered = third + 1;
+  state.day = CONFIG.scenario.days;
+  assert.equal(scenarioProgress(state).stars, 3);
+  assert.equal(scenarioProgress(state).remaining, 0);
+});
+
+test('scenarios unlock in order with one star and a later replay never relocks them', () => {
+  assert.deepEqual(Object.keys(CONFIG.scenarios), ['scenario', 'network', 'alpine']);
+  assert.equal(unlockedAfterScenario(0, 'scenario', 0), 0);
+  assert.equal(unlockedAfterScenario(0, 'scenario', 1), 1);
+  assert.equal(unlockedAfterScenario(1, 'network', 1), 2);
+  assert.equal(unlockedAfterScenario(2, 'scenario', 0), 2);
+  assert.equal(unlockedAfterScenario(2, 'alpine', 3), 2);
+  const alpine = createState(2, 'alpine');
+  assert.deepEqual(alpine.unlocked, CONFIG.scenarios.alpine.cities);
+  assert.ok(alpine.unlocked.every((id) => alpine.airports[id]));
+  assert.ok(applyAction(alpine, { type: 'openRoute', a: 'BER', b: 'ZRH' }).ok);
 });

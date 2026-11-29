@@ -7,7 +7,7 @@ import { updatePlanes } from './flights.js';
 
 import { createDevelopment, hasDevelopment, recordProfit } from './development.js';
 import { createPlane } from './fleet.js';
-import { scenarioFor } from './scenarios.js';
+import { scenarioFor, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
 
 export const SAVE_VERSION = 12;
@@ -214,7 +214,7 @@ export function step(state, dt) {
     if (!state.over) updateReputation(state);
     if (state.lastDay % CONFIG.time.daysPerWeek === 0) weekSettlement(state);
     if (!state.over && scenario && state.lastDay >= scenario.days) {
-      const stars = scenario.passengers.filter((target) => state.stats.delivered >= target).length;
+      const { stars } = scenarioProgress(state);
       state.day = scenario.days;
       state.over = { reason: 'scenario', day: state.day, stars };
     }

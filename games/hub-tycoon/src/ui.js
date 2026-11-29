@@ -1,6 +1,7 @@
 // DOM HUD + menus + side panels. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
+import { int } from './sim/format.js';
 
 export const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -19,7 +20,9 @@ export const el = (tag, attrs = {}, ...children) => {
 const ICONS = {
   cash: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7 10.5h6M7 13.5h6"/>',
   date: '<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-  rep: '<path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
+  rep: '<circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0m-7-5h.01m6 0h.01"/>',
+  star: '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>',
+  lock: '<rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
   pax: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-4 3.4-6.3 7-6.3s6.4 2.3 7 6.3"/>',
   chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
   development: '<path d="M6 18v-5m6 5V9m6 9V5M5 9l5-4 4 1 5-4"/>',
@@ -49,7 +52,9 @@ export function createUI(root, handlers) {
       ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
-  root.append(bar);
+  const objective = el('div', { class: 'scenario-objective hidden' });
+  root.append(bar, objective);
+  let objectiveKey = '';
 
   // --- Bottom bar (fleet) + hint -------------------------------------------
   const fleet = el('div', { class: 'fleet-bar card' });
@@ -146,14 +151,17 @@ export function createUI(root, handlers) {
   }
 
   function openScenarios() {
-    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, passengers, intro }]) =>
+    const { unlockedScenario } = handlers.sessionInfo();
+    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, passengers, intro }], index) =>
       el('section', {},
         el('h3', {}, name),
         el('p', {}, intro),
         el('p', { class: 'muted' }, days / CONFIG.time.daysPerWeek + ' Wochen.'),
         el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
           el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + count.toLocaleString('de-DE') + ' Passagiere'))),
-        menuButton(name + ' spielen', () => confirmNewGame(mode), true)));
+        index <= unlockedScenario
+          ? menuButton(name + ' spielen', () => confirmNewGame(mode), true)
+          : el('p', { class: 'muted scenario-lock' }, icon('lock', 17), 'Erreiche im vorigen Szenario einen Stern.')));
     showMenuPanel(el('h2', {}, 'Szenarien'), el('div', { class: 'scenario-select' }, ...choices), menuButton('Zurück', openMenu));
     modal.firstElementChild.classList.add('scenario-panel');
   }
@@ -266,7 +274,27 @@ export function createUI(root, handlers) {
       if (key === lastResources) return;
       lastResources = key;
       resources.replaceChildren(...items.map(([ico, value, cls]) =>
-        el('span', { class: `res ${cls ?? ''}` }, ico ? icon(ico) : null, el('b', {}, String(value)))));
+        ico === 'rep'
+          ? el('button', { class: `res reputation-button ${cls ?? ''}`, 'aria-label': 'Reputation ' + value, onclick: handlers.onReputation },
+            icon(ico), el('b', {}, String(value)))
+          : el('span', { class: `res ${cls ?? ''}` }, ico ? icon(ico) : null, el('b', {}, String(value)))));
+    },
+    setScenario(progress) {
+      const key = JSON.stringify(progress);
+      if (objectiveKey === key) return;
+      objectiveKey = key;
+      objective.classList.toggle('hidden', !progress);
+      if (!progress) return;
+      const { name, delivered, remaining, stars, targets } = progress;
+      const target = targets[stars] ?? targets.at(-1);
+      objective.replaceChildren(
+        el('div', { class: 'objective-heading' }, el('strong', {}, name),
+          el('span', {}, remaining === 1 ? '1 Tag übrig' : int(remaining) + ' Tage übrig')),
+        el('div', { class: 'objective-summary' },
+          el('span', {}, int(delivered) + ' / ' + int(target) + ' Passagiere'),
+          el('span', { class: 'objective-stars', 'aria-label': stars + ' von ' + targets.length + ' Sternen' },
+            ...targets.map((_, i) => el('span', { class: i < stars ? 'earned' : '', 'aria-hidden': 'true' }, icon('star', 16))))),
+        el('progress', { max: target, value: delivered, 'aria-label': 'Fortschritt zum Sternziel' }));
     },
     /** Rebuild the fleet bar when `key` changes. */
     setFleet(key, build) {

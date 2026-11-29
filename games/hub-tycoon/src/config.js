@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.13.0',
+  version: '0.14.0',
 };
 
 const BERLIN_PARIS = {
@@ -37,6 +37,15 @@ export const CONFIG = {
       firstUnlockDay: 35,
       passengers: [40_000, 65_000, 85_000],
       intro: 'Baue ein tragfähiges Netz aus Berlin, London und Paris. Weitere Städte kommen nach und nach dazu.',
+    },
+    alpine: {
+      name: 'Alpenkreuz',
+      cities: ['BER', 'ZRH', 'VIE', 'ROM'],
+      aircraft: 'turboprop',
+      days: 665,
+      firstUnlockDay: 42,
+      passengers: [48_000, 75_000, 100_000],
+      intro: 'Verbinde vier Städte rund um die Alpen. Erreiche höhere Sternziele als im Europanetz.',
     },
   },
   sim: {
