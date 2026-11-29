@@ -147,7 +147,7 @@ export function createUI(root, handlers) {
     showMenuPanel(
       el('h2', {}, 'So spielst du'),
       el('p', {}, 'Baue tagsüber Häuser, Türme und Mauern. Die Pfeile zeigen die nächste Angriffsrichtung.'),
-      el('p', {}, 'Tippe auf „Nacht starten“. Türme und Truppen kämpfen selbst. Du kannst zusehen, die Nacht überspringen oder Feuerregen einsetzen.'),
+      el('p', {}, 'Tippe auf „Nacht starten“. Türme und Truppen kämpfen selbst. Du kannst zusehen oder die Nacht überspringen. Feuerfallen baust du am Tag.'),
       el('p', {}, 'Baue eine Kaserne und erobere Regionen. Beschließe im Kronrat, wie du dein Reich stärkst.'),
       menuButton('Gegner anzeigen', showEnemies),
       menuButton('Zurück', openMenu),
@@ -233,6 +233,10 @@ export function createUI(root, handlers) {
     if (report.wallsHeld !== undefined) {
       rows.push(['Straßensperren intakt', fmt(report.wallsHeld)], ['Straßensperren in dieser Nacht gefallen', fmt(report.wallsLost)]);
     }
+    if (report.trapsPrepared) {
+      rows.push(['Feuerfallen ausgelöst', fmt(report.trapTriggers)], ['Treffer durch Feuerfallen', fmt(report.trapHits)],
+        ['Durch Feuerfallen besiegt', fmt(report.trapKills)]);
+    }
     const walls = (report.wallsHeld ?? 0) + (report.wallsLost ?? 0);
     openModal(el('h2', {}, (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night),
       ...(report.castleMaxHp ? [el('div', { class: 'report-castle' },
@@ -271,18 +275,6 @@ export function createUI(root, handlers) {
     modal.firstElementChild.classList.add('council-panel');
   }
 
-  // --- Ability bar (night) ---------------------------------------------------
-  const fr = CONFIG.abilities.fireRain;
-  const abilityBtn = el('button', { class: 'btn ability', onclick: () => handlers.onArmAbility('fireRain') },
-    el('span', { class: 'ab-icon' }, fr.icon), el('span', { class: 'ab-name' }, fr.name), el('span', { class: 'ab-cd' }, ''));
-  const blessing = CONFIG.abilities.castleBlessing;
-  const blessingCost = CONFIG.council.nodes.blessing.manaCost;
-  const blessingButton = el('button', { class: 'btn ability hidden', onclick: handlers.onCastleBlessing },
-    el('span', { class: 'ab-icon' }, blessing.icon), el('span', { class: 'ab-name' }, blessing.name),
-    el('span', { class: 'ab-cd' }, blessingCost + ' Mana'));
-  const abilityBar = el('div', { class: 'ability-bar hidden' }, abilityBtn, blessingButton);
-  root.append(abilityBar);
-
   // --- Hint banner -------------------------------------------------------------
   const hint = el('div', { class: 'hint hidden' });
   root.append(hint);
@@ -313,6 +305,7 @@ export function createUI(root, handlers) {
     if (def.wallHpFactor) parts.push(`+${Math.round((def.wallHpFactor - 1) * 100)} % Mauer-LP`);
     if (def.castleHpFactor) parts.push(`+${Math.round((def.castleHpFactor - 1) * 100)} % Burg-LP`);
     if (def.range) parts.push(`${def.damage} Schaden alle ${fmt(def.interval)} s · Reichweite ${fmt(def.range)}`);
+    if (def.blastRadius) parts.push(`${def.damage} Schaden im Kreis · Radius ${def.blastRadius} · ${def.charges} Ladungen · ${fmt(def.cooldown * (hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1))} s Abklingzeit`);
     if (def.guardDamage) parts.push(`+${def.guardDamage} Schaden je Treffer für Truppen im markierten Umkreis`);
     parts.push(`${fmt(maxHpOf(state, type, level, path))} LP`);
     return parts.join(' · ');
@@ -358,7 +351,7 @@ export function createUI(root, handlers) {
     const instruction = def.slot === 'wall' ? 'Tippe auf eine Straße in deinem Reich.' : 'Tippe auf einen freien Ort in deinem Reich.';
     buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
       el('p', {}, preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
-      ...(def.guardDamage ? [el('p', { class: 'opt-stat' }, statLine(state, type))] : []),
+      ...(def.guardDamage || def.blastRadius ? [el('p', { class: 'opt-stat' }, statLine(state, type))] : []),
       ...(links.length ? [el('ul', { class: 'placement-links' }, ...links.map(({ beneficiary, rule }) =>
         el('li', {}, CONFIG.buildings[beneficiary].name + ' · ' + synergyText(rule))))] : []),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
@@ -584,11 +577,8 @@ export function createUI(root, handlers) {
     update(state, view) {
       const day = state.phase === 'day';
       const night = state.phase === 'night';
-      const ab = state.abilities.fireRain;
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const blessingUnlocked = hasDecree(state, 'blessing');
-      const blessingReady = state.council.mana >= blessingCost && state.castle.hp < state.castle.maxHp;
-      const key = `${lastNight(state)}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${blessingUnlocked}|${blessingReady}|${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
+      const key = `${lastNight(state)}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.hint}`;
       if (key === lastHud) return;
       lastHud = key;
       progress.max = lastNight(state);
@@ -597,8 +587,6 @@ export function createUI(root, handlers) {
       constructionBtn.classList.toggle('hidden', !day || view.guiding);
       reportBtn.classList.toggle('hidden', !day || !state.report || view.guiding);
       councilBtn.textContent = '👑 Kronrat · ' + fmt(state.council.points);
-      blessingButton.classList.toggle('hidden', !blessingUnlocked);
-      blessingButton.disabled = !blessingReady;
       mainBtn.disabled = day && view.inspectFirst;
       if (night) {
         mainBtn.replaceChildren(el('span', {}, '⏩ Nacht überspringen'), el('small', {}, `Noch ${left} Gegner`));
@@ -606,10 +594,6 @@ export function createUI(root, handlers) {
         mainBtn.textContent = day ? view.inspectFirst ? 'Erst Region prüfen' : `🌙 Nacht ${state.night} starten` : 'Ergebnis zeigen';
       }
       mainBtn.classList.toggle('ended', !day && !night);
-      abilityBar.classList.toggle('hidden', !night);
-      abilityBtn.classList.toggle('armed', !!view.armed);
-      abilityBtn.disabled = ab.cd > 0;
-      abilityBtn.querySelector('.ab-cd').textContent = ab.cd > 0 ? `${Math.ceil(ab.cd)} s` : (view.armed ? 'Ziel antippen' : 'Bereit');
       hint.textContent = view.hint || '';
       hint.classList.toggle('hidden', !view.hint);
     },

@@ -35,7 +35,7 @@ Der Tag/Nacht-Wechsel ist ein **weicher Farbübergang über 2 s** (Interpolation
 
 - Bäume wiegen leicht, Wolkenschatten ziehen langsam über die Karte (Tag), Glühwürmchen (Nacht).
 - Bauen: Gerüst → fertiges Gebäude in 400 ms, kleine Staubwolke.
-- Feuerregen: einige glühende Punkte fallen weich, kurzes warmes Aufleuchten, kein Shake.
+- Feuerfalle: ein niedriger Steinring trägt Glut. Leuchtende Punkte zeigen die verfügbaren Ladungen. Bei Auslösung leuchtet der Wirkungsbereich kurz auf.
 - Morgen: Sonnenaufgang-Farbverlauf, Einkommen als kleine aufsteigende Münz-Icons über den Häusern.
 
 ## Audio-Charakter (standardmäßig aus)
@@ -49,7 +49,7 @@ Musik: Tag – leichte Laute/Harfe-artige Arpeggien; Nacht – tiefere, langsame
 2. Haus bauen (Gold am Morgen).
 3. Bogenturm an der markierten Angriffsrichtung bauen.
 4. Wellenvorschau erklären, Nacht beginnen.
-5. Feuerregen einsetzen.
+5. Der Verteidigung zusehen oder die Nacht überspringen. Feuerfallen lösen von allein aus.
 6. Morgen: Einkommen. Region erobern erklären (sobald verfügbar). Danach frei spielen.
 
 ## Hauptmenü

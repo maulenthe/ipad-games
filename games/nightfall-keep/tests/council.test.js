@@ -6,7 +6,7 @@ import { morning, morningIncome } from '../src/sim/day.js';
 import { createState, SAVE_VERSION, step } from '../src/sim/state.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { buildingDef, upgradeOptions } from '../src/sim/rules.js';
-import { DT, playGame, turtleBot } from './helpers.js';
+import { DT, playGame, runNight, turtleBot } from './helpers.js';
 
 const { nodes, branches, pointsPerNight, pointsPerBoss } = CONFIG.council;
 const buy = (state, id) => applyAction(state, { type: 'buyDecree', id });
@@ -39,15 +39,14 @@ test('the budget funds any one branch by night 30 and cannot fund every branch w
 
 test('defeating a boss grants the boss bonus in addition to the night reward', () => {
   const state = createState(1);
-  CONFIG.enemies.testBoss = { ...CONFIG.enemies.raider, boss: true, speed: 0 };
+  CONFIG.enemies.testBoss = { ...CONFIG.enemies.raider, boss: true, hp: CONFIG.buildings.fireTrap.damage };
   try {
     const [entry] = state.wave.queue;
     state.wave.queue = [{ ...entry, type: 'testBoss' }];
-    assert.ok(applyAction(state, { type: 'startNight' }).ok);
-    step(state, DT);
-    const [boss] = state.enemies;
-    assert.ok(applyAction(state, { type: 'fireRain', x: boss.x, y: boss.y }).ok);
-    for (let i = 0; i < CONFIG.sim.tickRate; i++) step(state, DT);
+    const slot = state.paths[entry.pathId].walls[0].slot;
+    assert.ok(applyAction(state, { type: 'build', slot, building: 'fireTrap' }).ok);
+    runNight(state);
+    assert.equal(state.report.trapKills, 1);
     assert.equal(state.phase, 'day');
     assert.equal(state.council.points, pointsPerNight + pointsPerBoss);
   } finally {
@@ -78,20 +77,21 @@ test('the armory discounts level three, and an intact barracks recruits one guar
   assert.equal(guards[0].home, barracks.id);
 });
 
-test('blessing spends mana only on damage and the magic branch regenerates more mana at night', () => {
+test('the blessing waits for enough damage and heals automatically with council mana', () => {
   const state = createState(3);
   buyBranch(state, branches[2]);
-  assert.equal(applyAction(state, { type: 'castleBlessing' }).ok, false);
   assert.ok(applyAction(state, { type: 'startNight' }).ok);
-  assert.equal(applyAction(state, { type: 'castleBlessing' }).ok, false);
-  state.castle.hp -= nodes.blessing.heal;
-  assert.ok(applyAction(state, { type: 'castleBlessing' }).ok);
-  assert.equal(state.castle.hp, state.castle.maxHp);
-  assert.equal(state.council.mana, 0);
+  state.castle.hp -= nodes.blessing.heal - 1;
   step(state, DT);
-  assert.equal(state.council.mana, DT * (nodes.blessing.regen + nodes.spring.regen));
-  assert.ok(applyAction(state, { type: 'fireRain', x: 0, y: 0 }).ok);
-  assert.equal(state.abilities.fireRain.cd, CONFIG.abilities.fireRain.cooldown * nodes.embers.cooldownFactor);
+  assert.equal(state.castle.hp, state.castle.maxHp - nodes.blessing.heal + 1);
+  state.castle.hp -= 1;
+  step(state, DT);
+  assert.equal(state.castle.hp, state.castle.maxHp);
+  const afterHeal = state.council.mana;
+  assert.ok(afterHeal < 1);
+  step(state, DT);
+  assert.equal(state.council.mana, afterHeal + DT * (nodes.blessing.regen + nodes.spring.regen));
+  assert.equal(applyAction(state, { type: 'castleBlessing' }).ok, false);
 });
 
 test('old mid-night saves get credit for completed nights and keep their current wave', () => {

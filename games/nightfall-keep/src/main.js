@@ -52,7 +52,6 @@ let speedBeforeModal = 1;
 let selectedSlot = null;
 let placement = null;
 let selectedRegion = null;
-let armed = null; // ability waiting for a target tap
 let lastPhase = state.phase;
 let summaryStarted = null;
 
@@ -91,7 +90,7 @@ fitCamera();
 
 function dispatch(action) {
   const guide = guideStep(meta);
-  const optionalDuringNight = state.phase === 'night' && ['skipNight', 'fireRain', 'castleBlessing'].includes(action.type);
+  const optionalDuringNight = state.phase === 'night' && action.type === 'skipNight';
   if (guide && !optionalDuringNight && (action.type === 'build' ? action.building !== guide.event || action.slot !== target()?.id
     : action.type !== guide.event)) {
     ui.showToast(guide.text);
@@ -126,7 +125,6 @@ function setState(next) {
   state = next;
   lastPhase = state.phase;
   selectSlot(null);
-  armed = null;
   renderer.reset();
   fitCamera();
 }
@@ -222,7 +220,6 @@ const ui = createUI(document.getElementById('ui'), {
     } else if (state.phase === 'night') {
       if (dispatch({ type: 'skipNight' }).ok) {
         lastPhase = 'night';
-        armed = null;
         summaryStarted = performance.now();
         ui.clearToast();
         ui.showNightSummary(state.report, state.phase);
@@ -230,13 +227,6 @@ const ui = createUI(document.getElementById('ui'), {
       }
     } else if (state.phase === 'won' || state.phase === 'lost') {
       ui.showEnd(state);
-    }
-  },
-  onArmAbility(id) { armed = armed === id ? null : id; },
-  onCastleBlessing() {
-    if (dispatch({ type: 'castleBlessing' }).ok) {
-      ui.showToast('Der Burgsegen heilt die Burg.');
-      save();
     }
   },
   onNightReport() { ui.showNightReport(state.report); },
@@ -296,12 +286,6 @@ function slotAt(wx, wy) {
 attachInput(canvas, {
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);
-    if (state.phase === 'night') {
-      if (armed === 'fireRain') {
-        if (dispatch({ type: 'fireRain', x: w.x, y: w.y }).ok) armed = null;
-      }
-      return;
-    }
     if (state.phase !== 'day') return;
     if (placement) {
       const check = inspectSite(state, placement.type, w.x, w.y, placement.slotId);
@@ -344,7 +328,6 @@ function onPhaseChange(prev) {
   if (prev === 'night' && state.phase === 'day' && state.report) {
     const wasGuided = Boolean(guideStep(meta));
     progress('watchNight');
-    armed = null;
     let advice = '';
     if (!wasGuided && firstTip(meta, 'council')) {
       advice = 'Öffne den Kronrat. Wähle einen Beschluss für dein Reich.';
@@ -365,7 +348,6 @@ function onPhaseChange(prev) {
     ui.showNightReport(state.report, advice);
   }
   if (state.phase === 'won' || state.phase === 'lost') {
-    armed = null;
     finishGuide();
     ui.showEnd(state);
   }
@@ -402,7 +384,7 @@ const loop = createLoop({
     const castleHp = Math.ceil(state.castle.hp);
     items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
     ui.setResources(items);
-    ui.update(state, { armed, hint: '', guiding: Boolean(guideStep(meta)), inspectFirst: guideStep(meta)?.event === 'inspect' });
+    ui.update(state, { hint: '', guiding: Boolean(guideStep(meta)), inspectFirst: guideStep(meta)?.event === 'inspect' });
     updateGuide();
     const t0 = performance.now();
     renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost, guiding: Boolean(guideStep(meta)), placement });
@@ -452,6 +434,4 @@ window.__smoke = () => {
   dispatch({ type: 'startNight' });
   const dt = 1 / CONFIG.sim.tickRate;
   for (let i = 0; i < 14 * CONFIG.sim.tickRate; i++) step(state, dt);
-  const e = state.enemies[0];
-  if (e) dispatch({ type: 'fireRain', x: e.x, y: e.y });
 };

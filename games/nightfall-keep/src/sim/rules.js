@@ -14,6 +14,10 @@ export function buildingDef(type, level = 1, path = null) {
   return variants[type]?.[path]?.[level - 1] ?? CONFIG.buildings[type];
 }
 
+export function isRoadBarrier(building) {
+  return building && !building.ruined && CONFIG.buildings[building.type].blocksRoad !== false;
+}
+
 /** Strongest modifier per building type; different resource types multiply. */
 function factor(state, field, preferLower = false) {
   const best = {};
@@ -50,7 +54,7 @@ export function farmSupport(state) {
 
 export function buildCostOf(state, type) {
   const def = CONFIG.buildings[type];
-  const f = def.slot === 'wall' ? factor(state, 'wallCostFactor', true) : 1;
+  const f = def.slot === 'wall' && def.blocksRoad !== false ? factor(state, 'wallCostFactor', true) : 1;
   return Math.ceil(def.cost * f);
 }
 
@@ -68,7 +72,7 @@ export function rebuildCostOf(state, type, level = 1, path = null) {
 
 export function maxHpOf(state, type, level, path) {
   const def = buildingDef(type, level, path);
-  const f = def.slot === 'wall' ? factor(state, 'wallHpFactor') : 1;
+  const f = def.slot === 'wall' && def.blocksRoad !== false ? factor(state, 'wallHpFactor') : 1;
   return Math.round(def.hp * f);
 }
 

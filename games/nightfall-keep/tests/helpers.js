@@ -2,6 +2,7 @@
 import { CONFIG } from '../src/config.js';
 import { step } from '../src/sim/state.js';
 import { applyAction, buildCost } from '../src/sim/actions.js';
+import { pointOnPath } from '../src/sim/map.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 const MAX_NIGHT_SECONDS = 600;
@@ -59,19 +60,6 @@ export const greedyBot = {
   },
 };
 
-/** Casts fire rain on the densest enemy cluster when ready. */
-function castFireRain(state) {
-  if (state.abilities.fireRain.cd > 0 || state.enemies.length === 0) return;
-  const r = CONFIG.abilities.fireRain.radius;
-  let best = null; let bestN = 0;
-  for (const e of state.enemies) {
-    let n = 0;
-    for (const o of state.enemies) if ((o.x - e.x) ** 2 + (o.y - e.y) ** 2 <= r * r * 0.5) n++;
-    if (n > bestN) { bestN = n; best = e; }
-  }
-  if (best && bestN >= 3) applyAction(state, { type: 'fireRain', x: best.x, y: best.y });
-}
-
 const towersNear = (state, p, range) => state.slots.filter((s) => s.building?.type === 'archer'
   && !s.building.ruined && dist2(s, p) <= range * range).length;
 
@@ -114,6 +102,17 @@ function walls(state) {
   }
 }
 
+function traps(state) {
+  if (state.night < 5) return;
+  const reserve = buildCostOf(state, 'fireTrap') + CONFIG.buildings.archer.cost;
+  for (const road of attackedRoads(state)) {
+    if (state.gold < reserve) return;
+    if (road.walls.some(({ slot }) => state.slots[slot].building?.type === 'fireTrap')) continue;
+    const target = pointOnPath(road, road.walls[0].d + 65);
+    applyAction(state, { type: 'place', building: 'fireTrap', x: target.x, y: target.y });
+  }
+}
+
 function rebuild(state) {
   for (const s of state.slots) {
     const b = s.building;
@@ -130,8 +129,8 @@ export const turtleBot = {
     defend(state, 2);
     if (state.night >= 2) walls(state);
     defend(state, 3);
+    traps(state);
   },
-  night: castFireRain,
 };
 
 const FEATURE_PRIO = { goldmine: 3, quarry: 2, forest: 1, grove: 0 };
@@ -159,18 +158,25 @@ function developRealm(state) {
 /** A sensible player who also expands: barracks, conquers resource regions, then defends the longer front. */
 export const solidBot = {
   day(state) {
+    const classic = state.campaign !== 'short';
     rebuild(state);
+    if (classic) for (const id of ['armory', 'guard', 'volleys']) applyAction(state, { type: 'buyDecree', id });
     defend(state, 1);
     const hasBarracks = state.slots.some((s) => s.building?.type === 'barracks');
-    if (!hasBarracks && state.night >= 2) {
+    if (!hasBarracks && state.night >= (classic ? 3 : 2)) {
       const slot = freeBuildSlots(state).sort((a, b) => dist2(a, { x: 0, y: 0 }) - dist2(b, { x: 0, y: 0 }))[0];
       if (slot && state.gold >= buildCostOf(state, 'barracks')) build(state, slot, 'barracks');
     }
     // Expansion first when troops are ready: it pays for itself through resource fields.
-    if ((state.night >= 3 && state.night <= 7) || (state.night > 8 && state.night % 3 === 0 && state.stats.conquered < 8)) {
+    const earlyConquest = classic ? state.night >= 5 && state.night <= 8 : state.night >= 3 && state.night <= 7;
+    if (earlyConquest || (state.night > 8 && state.night % 3 === 0 && state.stats.conquered < 8)) {
       const g = state.regions.filter((r) => isFrontier(state, r))
         .sort((a, b) => (FEATURE_PRIO[b.feature] ?? -1) - (FEATURE_PRIO[a.feature] ?? -1) || a.id - b.id)[0];
-      if (g && !conquestInfo(state, g).reason) applyAction(state, { type: 'conquer', region: g.id });
+      if (g) {
+        const { cost, reason } = conquestInfo(state, g);
+        const reserve = classic ? CONFIG.buildings.archer.cost : 0;
+        if (!reason && state.gold >= cost.gold + reserve) applyAction(state, { type: 'conquer', region: g.id });
+      }
     }
     economy(state, state.night <= 3 ? 2 : 0);
     defend(state, 1);
@@ -178,12 +184,7 @@ export const solidBot = {
     if (state.night >= 2) walls(state);
     defend(state, 3);
     if (state.night > 8) developRealm(state);
-  },
-  night(state) {
-    castFireRain(state);
-    if (state.castle.hp <= state.castle.maxHp - CONFIG.council.nodes.blessing.heal) {
-      applyAction(state, { type: 'castleBlessing' });
-    }
+    if (classic) traps(state);
   },
 };
 

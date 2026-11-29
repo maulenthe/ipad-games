@@ -1,8 +1,8 @@
-// Night simulation: spawning, enemy movement and attacks, towers, projectiles, abilities.
+// Night simulation: spawning, movement, automatic defences, and projectiles.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { pointOnPath } from './map.js';
-import { buildingDef } from './rules.js';
+import { buildingDef, isRoadBarrier } from './rules.js';
 import { finishNightReport, noteDamage } from './night-report.js';
 import { synergyBonus } from './synergies.js';
 import { morning } from './day.js';
@@ -25,7 +25,7 @@ const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 export function wallAhead(state, path, d) {
   for (const w of path.walls) {
     if (w.d < d - 0.5) continue;
-    if (isAlive(state.slots[w.slot].building)) return w;
+    if (isRoadBarrier(state.slots[w.slot].building)) return w;
   }
   return null;
 }
@@ -131,7 +131,7 @@ function stepEnemies(state, dt) {
             state.castle.hp = 0;
             const breach = path.walls.findLast(({ slot }) => state.nightReport.breaches.includes(slot));
             const breachedSlot = breach ? state.slots[breach.slot] : null;
-            const standingWall = path.walls.some(({ slot }) => isAlive(state.slots[slot].building));
+            const standingWall = path.walls.some(({ slot }) => isRoadBarrier(state.slots[slot].building));
             state.result = {
               direction: state.regions[path.sourceId]?.name ?? null,
               enemy: def.name,
@@ -301,20 +301,46 @@ function stepProjectiles(state, dt) {
   }
 }
 
+function blast(state, x, y, radius, damage) {
+  pushFx(state, { kind: 'blast', x, y, r: radius, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
+  const radiusSquared = radius * radius;
+  let hits = 0;
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const enemy = state.enemies[i];
+    if ((enemy.x - x) ** 2 + (enemy.y - y) ** 2 > radiusSquared) continue;
+    damageEnemy(state, enemy, damage);
+    hits++;
+  }
+  return hits;
+}
+
+function stepTraps(state, dt) {
+  const log = state.nightReport;
+  const discount = hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1;
+  for (const { x, y, building } of state.slots) {
+    if (building?.type !== 'fireTrap' || building.ruined || building.charges <= 0) continue;
+    building.cd = Math.max(0, building.cd - dt);
+    if (building.cd > 0 || !state.enemies.length) continue;
+    const trap = buildingDef(building.type, building.level, building.path);
+    const triggered = state.enemies.some((enemy) => !CONFIG.enemies[enemy.type].flying &&
+      (enemy.x - x) ** 2 + (enemy.y - y) ** 2 <= trap.triggerRadius ** 2);
+    if (!triggered) continue;
+    const kills = state.stats.kills;
+    log.trapTriggers++;
+    log.trapHits += blast(state, x, y, trap.blastRadius, trap.damage);
+    log.trapKills += state.stats.kills - kills;
+    building.charges -= 1;
+    building.cd = trap.cooldown * discount;
+  }
+}
+
 function stepStrikes(state, dt) {
-  const fr = CONFIG.abilities.fireRain;
   for (let i = state.strikes.length - 1; i >= 0; i--) {
     const s = state.strikes[i];
     s.t -= dt;
     if (s.t > 0) continue;
     state.strikes.splice(i, 1);
-    pushFx(state, { kind: 'blast', x: s.x, y: s.y, r: fr.radius, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
-    const r2 = fr.radius * fr.radius;
-    for (let j = state.enemies.length - 1; j >= 0; j--) {
-      const e = state.enemies[j];
-      const dx = e.x - s.x; const dy = e.y - s.y;
-      if (dx * dx + dy * dy <= r2) damageEnemy(state, e, fr.damage);
-    }
+    blast(state, s.x, s.y, s.radius, s.damage);
   }
 }
 
@@ -323,8 +349,6 @@ function stepFx(state, dt) {
     state.fx[i].t -= dt;
     if (state.fx[i].t <= 0) state.fx.splice(i, 1);
   }
-  const fr = state.abilities.fireRain;
-  if (fr.cd > 0) fr.cd = Math.max(0, fr.cd - dt);
 }
 
 export function stepNight(state, dt) {
@@ -334,6 +358,11 @@ export function stepNight(state, dt) {
     const cap = blessing.manaCap + (hasDecree(state, 'reservoir') ? reservoir.extraMana : 0);
     const regen = blessing.regen + (hasDecree(state, 'spring') ? spring.regen : 0);
     state.council.mana = Math.min(cap, state.council.mana + regen * dt);
+    if (state.castle.maxHp - state.castle.hp >= blessing.heal && state.council.mana >= blessing.manaCost) {
+      state.castle.hp += blessing.heal;
+      state.council.mana -= blessing.manaCost;
+      pushFx(state, { kind: 'magic', x: 0, y: 0, r: CONFIG.map.castle.radius, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
+    }
   }
   const w = state.wave;
   while (w.next < w.queue.length && w.queue[w.next].t <= state.nightTime && state.enemies.length < LIM.enemies) {
@@ -342,6 +371,7 @@ export function stepNight(state, dt) {
   }
   stepEnemies(state, dt);
   if (state.phase !== 'night') return;
+  stepTraps(state, dt);
   stepTroops(state, dt, damageEnemy);
   stepShooters(state, dt);
   stepProjectiles(state, dt);

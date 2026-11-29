@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.15.0',
+  version: '0.16.0',
 };
 
 export const CONFIG = {
@@ -30,7 +30,7 @@ export const CONFIG = {
     { event: 'selectArcher', building: 'archer', text: 'Der Pfeil zeigt die Angriffsrichtung. Tippe auf den markierten Bauplatz an der Straße.' },
     { event: 'archer', building: 'archer', text: 'Baue einen Bogenturm. Er schützt diese Straße in der Nacht.' },
     { event: 'startNight', selector: '.main-action', text: 'Beginne die erste Nacht. Dein Bogenturm schießt selbst.' },
-    { event: 'watchNight', text: 'Deine Verteidigung kämpft selbst. Du kannst zusehen oder die Nacht überspringen.' },
+    { event: 'watchNight', text: 'Deine Verteidigung kämpft selbst. Feuerfallen, die du am Tag baust, lösen von allein aus.' },
     { event: 'inspect', text: 'Am Morgen erhältst du Gold. Tippe auf die markierte Region und prüfe die Eroberungskosten.' },
   ],
   render: { maxPixels: 2_000_000 },
@@ -148,9 +148,9 @@ export const CONFIG = {
       volleys: { name: 'Salven', cost: 3, requires: 'guard', damage: 6, desc: 'Burgpfeile verursachen weitere 6 Schaden.' },
       drill: { name: 'Drill', cost: 8, requires: 'volleys', factor: 1.5, desc: 'Alle Truppen verursachen 50 % mehr Schaden.' },
       blessing: { name: 'Burgsegen', cost: 1, startMana: 30, manaCap: 40, regen: 1, manaCost: 30, heal: 80,
-        desc: 'Heile nachts 80 LP der Burg für 30 Mana.' },
+        desc: 'Heilt die Burg automatisch um 80 LP, wenn ihr mindestens 80 LP fehlen. Kostet 30 Mana.' },
       spring: { name: 'Manaquelle', cost: 2, requires: 'blessing', regen: 1, desc: 'Gewinne nachts zusätzlich 1 Mana pro Sekunde.' },
-      embers: { name: 'Glut', cost: 3, requires: 'spring', cooldownFactor: 0.7, desc: 'Die Ladezeit von Feuerregen sinkt um 30 %.' },
+      embers: { name: 'Glut', cost: 3, requires: 'spring', cooldownFactor: 0.7, desc: 'Feuerfallen laden zwischen Auslösungen 30 % schneller.' },
       reservoir: { name: 'Manaspeicher', cost: 8, requires: 'embers', extraMana: 40, desc: 'Dein Mana-Limit steigt um 40.' },
     },
   },
@@ -189,6 +189,11 @@ export const CONFIG = {
       name: 'Wachtor', icon: '▣', slot: 'wall', cost: 18, hp: 110,
       requiredFeature: 'forest', guardRange: 90, guardDamage: 4,
       desc: 'Sperrt die Straße. Truppen am Wachtor treffen härter.',
+    },
+    fireTrap: {
+      name: 'Feuerfalle', icon: '♨', slot: 'wall', cost: 18, hp: 50, blocksRoad: false,
+      triggerRadius: 38, blastRadius: 75, damage: 40, charges: 2, cooldown: 18,
+      desc: 'Bodengegner lösen die Falle aus. Sie trifft Gegner im Kreis. Die Straße bleibt offen.',
     },
     mine: {
       name: 'Mine', icon: '⛏', slot: 'feature', feature: 'goldmine', cost: 30, hp: 80,
@@ -267,6 +272,16 @@ export const CONFIG = {
       iron: [
         { name: 'Verstärktes Tor', cost: 14, hp: 235, desc: 'Hält mehr Angriffe aus.' },
         { cost: 24, hp: 350 },
+      ],
+    },
+    fireTrap: {
+      spread: [
+        { name: 'Breite Glut', cost: 14, hp: 55, blastRadius: 96, desc: 'Die Glut trifft Gegner in einem größeren Kreis.' },
+        { cost: 22, hp: 65, blastRadius: 116 },
+      ],
+      embers: [
+        { name: 'Dauerfeuer', cost: 16, hp: 55, charges: 3, desc: 'Die Feuerfalle löst öfter pro Nacht aus.' },
+        { cost: 24, hp: 65, charges: 4 },
       ],
     },
     barracks: {
@@ -399,22 +414,11 @@ export const CONFIG = {
     ],
   },
 
-  // --- King's abilities -----------------------------------------------------
-  abilities: {
-    castleBlessing: { name: 'Burgsegen', icon: '✦' },
-    fireRain: {
-      name: 'Feuerregen', icon: '☄',
-      radius: 75, damage: 40, delay: 0.6, cooldown: 25,
-      desc: 'Tippe auf ein Ziel: Feuer fällt nach kurzer Zeit auf alle Gegner im Kreis.',
-    },
-  },
-
   // Hard caps per entity type (STANDARDS §3); keep the iPad at 60 FPS.
   limits: {
     enemies: 250,
     projectiles: 300,
     fx: 120,
-    strikes: 4,
   },
 
   fx: {

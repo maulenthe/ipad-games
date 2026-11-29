@@ -7,7 +7,7 @@ import { stepNight } from './combat.js';
 import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'classic') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -34,9 +34,8 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     wave: null, // plan of the upcoming/running night, see waves.js
     enemies: [],
     projectiles: [],
-    strikes: [], // pending fire rain impacts
+    strikes: [], // pending impacts inherited from legacy saves
     fx: [],
-    abilities: { fireRain: { cd: 0 } },
     nextId: 1,
     report: null, // summary of the last morning
     stats: { kills: 0, built: 0, lost: 0, goldEarned: 0, conquered: 0, troopsLost: 0 },

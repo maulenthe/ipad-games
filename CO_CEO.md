@@ -9,6 +9,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - HT als Nächstes: Unternehmenswert, Preisvorschau, Investitionen und Jahresbilanz aus dem SOFORT-Auftrag. Danach Konkurrenz und Welt-Kapitel.
 - NK 5/9 mit dem Feuerfallen-PR #41, 7/9 mit dem vorbereiteten Kampagnen-Branch. Freigabe beider Spiele braucht Mauritz’ iPad-Test.
 
+- 30.11., 00:03 · NK 5/9 in NK-025: Feuerfallen werden am Tag platziert. Die Nacht läuft vollständig automatisch. Morgenbilanz und Migration sind ergänzt.
+- NK als Nächstes: Kampagnenkarten mit anderen Zielen und Endlosmodus. Risiko für die Freigabe: Die Kampagne braucht den Spieltest auf dem iPad.
+- HT 6/9, PR #40 mit Figuren nach Ziel und Countdown grün. Danach folgt der Städte-Takt aus Mauritz’ Spieltest.
+
 - 29.11., 23:29 · NK 4/9 in NK-024: Wald und Steinbruch zeigen unterschiedliche Pläne in der Vorschau. Das Wachtor belohnt nahe Truppen.
 - HT 5/9 auf main nach #36. Kauf und Leasing folgen im nächsten HT-Paket.
 - NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.

@@ -10,6 +10,12 @@ import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
+  13: (s) => {
+    delete s.abilities;
+    for (const strike of s.strikes) Object.assign(strike, { radius: 75, damage: 40 });
+    Object.assign(s.nightReport, { trapsPrepared: 0, trapTriggers: 0, trapHits: 0, trapKills: 0 });
+    return s;
+  },
   12: (s) => {
     if (s.phase === 'lost' && s.result) s.result.breachBuilding = s.result.breach ? 'palisade' : null;
     return s;
