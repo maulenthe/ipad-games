@@ -2,6 +2,7 @@
 import { GAME, CONFIG } from './config.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPreview } from './render.js';
 import { THEME } from './theme.js';
+import { waveSpec } from './sim/waves.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -371,27 +372,50 @@ export function createUI(root, handlers) {
    */
   function openMapChoice(back) {
     let pick = handlers.currentMap(); // the same map again is the most likely choice
+    let diff = handlers.currentDifficulty();
+    const levels = handlers.difficulties();
+    const recs = [];
     const cards = handlers.maps().map((m) => {
       const pic = el('canvas', { class: 'map-pic' });
       drawMapPreview(pic, m.id, 300);
+      const rec = el('span', { class: 'rec' }, '');
+      recs.push({ rec, m });
       const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
-        pic, el('b', {}, m.name), el('span', { class: 'blurb' }, m.blurb), el('span', { class: 'rec' }, `Rekord: ${m.record}`));
+        pic, el('b', {}, m.name), el('span', { class: 'blurb' }, m.blurb), rec);
       return card;
     });
-    const start = el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(pick); } }, '');
+    // Difficulty (SL-013): three buttons, the text below names the real values.
+    const diffBtns = levels.map((l) => el('button', { class: 'seg-btn', 'data-diff': l.id, onclick: () => setDiff(l.id) }, l.name));
+    const diffText = el('p', { class: 'diff-blurb' }, '');
+    const start = el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(pick, diff); } }, '');
+    function label() {
+      const l = levels.find((x) => x.id === diff);
+      start.textContent = `${handlers.maps().find((m) => m.id === pick).name} starten · ${l.name}`;
+    }
     function select(id) {
       pick = id;
       for (const c of cards) c.classList.toggle('active', c.dataset.map === id);
-      start.textContent = `${handlers.maps().find((m) => m.id === id).name} starten`;
+      label();
+    }
+    function setDiff(id) {
+      diff = id;
+      for (const b of diffBtns) b.classList.toggle('active', b.dataset.diff === id);
+      const l = levels.find((x) => x.id === id);
+      diffText.textContent = l.blurb;
+      for (const { rec, m } of recs) rec.textContent = `Rekord (${l.name}): ${m.records[id]}`;
+      label();
     }
     openModal(
       el('h2', {}, 'Neue Partie'),
-      el('p', { class: 'muted' }, 'Wähle eine Karte. Jede Karte hat einen eigenen Rekord.'),
+      el('p', { class: 'muted' }, 'Wähle Karte und Schwierigkeit. Jede Kombination hat einen eigenen Rekord.'),
       el('div', { class: 'map-cards' }, ...cards),
+      el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
+      diffText,
       handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein aktueller Spielstand geht verloren.') : '',
       el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück'), start),
     );
     modal.firstChild.classList.add('maps');
+    setDiff(diff);
     select(pick);
   }
 
@@ -408,6 +432,7 @@ export function createUI(root, handlers) {
         el('li', {}, 'Tippe auf ein Gebäude für Infos. Abriss gibt 70 % zurück.'),
         el('li', {}, 'Baue Türme aus. Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3.'),
         el('li', {}, 'Baue ein Labor für Forschung. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
+        el('li', {}, 'Halte 40 Wellen. Nach dem Sieg spielst du mit „Weiterspielen (Endlos)“ weiter, bis deine Leben aufgebraucht sind.'),
       ),
       el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
     );
@@ -479,7 +504,8 @@ export function createUI(root, handlers) {
   }
 
   /**
-   * End screen (SL-011). m = summarize(state) from src/sim/stats.js, opts = { total, record, onLook }.
+   * End screen (SL-011). m = summarize(state) from src/sim/stats.js, opts = { total, record, onLook, onEndless }.
+   * onEndless (only after a victory): "Weiterspielen (Endlos)" (SL-013).
    * Layout: verdict + tip, 4 key numbers, towers | gold + industry, lives per wave, two buttons.
    */
   function openEnd(m, opts) {
@@ -503,15 +529,17 @@ export function createUI(root, handlers) {
       el('span', {}, el('i', { class: x.key }), `${x.label} `, el('b', {}, `${x.share} %`))));
     const goods = el('div', { class: 'goods' }, ...m.goods.slice(0, 4).map((g) =>
       el('span', {}, el('i', { style: `background:${THEME.goods[g.good] ?? THEME.muted}` }), `${g.name} `, el('b', {}, fmt(g.n)))));
+    const title = m.endless ? `Endlos bis Welle ${m.wave}` : m.won ? 'Sieg!' : 'Niederlage';
+    const waves = m.endless ? `Welle ${m.wave} (Endlos)` : `Welle ${m.wave} von ${opts.total}`;
     const head = el('div', { class: 'end-head' },
-      el('h2', { class: m.won ? 'win' : 'lose' }, m.won ? 'Sieg!' : 'Niederlage'),
-      el('span', { class: 'muted' }, `${opts.mapName} · Welle ${m.wave} von ${opts.total} · ${formatTime(m.time)}`),
+      el('h2', { class: m.won ? 'win' : 'lose' }, title),
+      el('span', { class: 'muted' }, `${opts.mapName} · ${m.difficulty} · ${waves} · ${formatTime(m.time)}`),
       opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? '★ Neuer Rekord' : `Rekord: ${opts.record.text}`) : '');
     openModal(
       head,
       el('p', { class: 'end-tip' }, m.tip),
       el('div', { class: 'end-tiles' },
-        tile('Wellen', `${m.wave} / ${opts.total}`),
+        tile('Wellen', m.endless ? `${m.wave} / ∞` : `${m.wave} / ${opts.total}`),
         tile('Leben übrig', String(m.lives)),
         tile('Besiegte Gegner', fmt(m.kills)),
         tile('Türme feuerbereit', `${m.ready} %`)),
@@ -524,9 +552,10 @@ export function createUI(root, handlers) {
           el('div', { class: 'line' }, el('span', {}, 'Forschung'), el('b', {}, `${m.researched} erforscht · ${fmt(m.fpMade)} FP`)),
           el('h3', {}, 'Hergestellt'), goods)),
       el('h3', {}, 'Leben nach jeder Welle'),
-      livesChart(m.history, opts.total),
+      livesChart(m.history, Math.max(opts.total, m.wave), m.startLives),
       el('div', { class: 'end-buttons' },
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
+        opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, 'Weiterspielen (Endlos)') : '',
         el('button', { class: 'btn primary', onclick: () => { modalLocked = false; openMapChoice(() => openEnd(m, opts)); } }, 'Neue Partie')),
     );
     modal.firstChild.classList.add('wide', 'end');
@@ -534,7 +563,8 @@ export function createUI(root, handlers) {
   }
 
   /** Lives after every wave as a small line chart (boss waves marked, lost lives as red dots). */
-  function livesChart(history, total) {
+  function livesChart(history, total, startLives) {
+    const isBoss = (w) => waveSpec(w)?.groups.some(([type]) => CONFIG.enemies[type]?.boss);
     const { width: W, height: H } = CONFIG.stats.chart;
     const c = el('canvas', { class: 'end-chart', width: W * 2, height: H * 2 });
     c.style.width = `${W}px`;
@@ -545,7 +575,7 @@ export function createUI(root, handlers) {
     const padR = 10;
     const padT = 8;
     const padB = 22;
-    const maxLives = Math.max(CONFIG.economy.startLives, ...history.map((h) => h.lives));
+    const maxLives = Math.max(startLives, ...history.map((h) => h.lives));
     const x = (wave) => padL + ((wave - 0) / total) * (W - padL - padR);
     const y = (lives) => padT + (1 - lives / maxLives) * (H - padT - padB);
     ctx.font = `13px ${THEME.font}`;
@@ -561,7 +591,7 @@ export function createUI(root, handlers) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     for (let w = 1; w <= total; w++) {
-      if (!CONFIG.waves.list[w - 1]?.groups.some(([type]) => CONFIG.enemies[type]?.boss)) continue;
+      if (!isBoss(w)) continue;
       ctx.strokeStyle = THEME.brassDark;
       ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(x(w), padT); ctx.lineTo(x(w), H - padB); ctx.stroke();
@@ -571,12 +601,12 @@ export function createUI(root, handlers) {
     }
     ctx.fillStyle = THEME.muted;
     for (let w = 10; w < total; w += 10) {
-      if (CONFIG.waves.list[w - 1]?.groups.some(([type]) => CONFIG.enemies[type]?.boss)) continue; // boss label sits there
+      if (isBoss(w)) continue; // boss label sits there
       ctx.fillText(`Welle ${w}`, x(w), H - 6);
     }
     ctx.fillText('Welle 1', x(1) + 8, H - 6);
     if (!history.length) return c;
-    const pts = [{ wave: 0, lives: CONFIG.economy.startLives }, ...history];
+    const pts = [{ wave: 0, lives: startLives }, ...history];
     ctx.strokeStyle = THEME.ok;
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';

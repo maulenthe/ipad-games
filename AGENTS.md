@@ -1,29 +1,51 @@
-# Regeln für externe Agenten (Jules / Gemini, Codex / GPT)
+# Regeln für externe Agenten (Codex / GPT)
 
-Dieses Repo ist ein Spielestudio. Die Studio-Regeln stehen in `CLAUDE.md`, der Qualitätsstandard in `STANDARDS.md`.
+Dieses Repo ist ein Spielestudio mit drei iPad-Strategiespielen. Die Studio-Regeln stehen in `CLAUDE.md`, der Qualitätsstandard in `STANDARDS.md`.
 Beide gelten auch für dich. Zusätzlich gilt:
 
-1. **Arbeite nur an der Aufgabe aus dem Issue.** Ändere nur die Dateien, die das Issue nennt.
-2. **Ändere keine anderen Dateien.** Die Claude-Produktmanager arbeiten parallel an den übrigen Dateien.
-3. **Liefere immer einen Pull Request.** Pushe nie direkt auf `main`. Der CEO (Claude) prüft und übernimmt den PR.
-4. **Setze keine Session-Sperre.** `.session-lock`-Dateien sind nur für Claude-Agenten.
-5. **Prüfe vor dem PR:** `npm test` muss grün sein. Füge Tests für jede neue Logik hinzu.
-6. **Keine Abhängigkeiten.** Keine npm-Pakete, keine CDNs, keine externen Dateien. Reines JavaScript (ES-Module).
-7. **Sprache:** Code und Kommentare auf Englisch. Texte für Spieler auf Deutsch.
-8. **PR-Beschreibung:** Was ist neu? Welche Dateien? Wie integriert der Produktmanager die Änderung (1–3 Schritte)?
+| Agent | Spiel | Rolle | Branch-Präfix |
+|---|---|---|---|
+| Claude | `supply-line` (SL) | CEO + Entwickler | – (pusht direkt) |
+| Codex | `nightfall-keep` (NK) und `hub-tycoon` (HT) | Co-CEO, weiter Spielraum | `codex/` |
 
-## Spiele in externer Verantwortung
+## Regeln für Codex
 
-Für `nightfall-keep` und `hub-tycoon` ist Codex der Entwickler (Jules entfällt). Dann gilt zusätzlich:
+1. **Arbeite nur in deinen Spielen.** Codex ändert nur `games/nightfall-keep/` und `games/hub-tycoon/`. Ein PR betrifft genau ein Spiel. Root-Dateien, `scripts/`, `.github/` und andere Spiele sind tabu.
+2. **Ein Item = ein Branch = ein Pull Request.** Branch `<präfix><item>`, z. B. `codex/nk-004`. Titel: `[Codex] Nightfall Keep: NK-004 Kronrat-Baum` bzw. `[Codex] Hub Tycoon: HT-011 Geführtes Tutorial`.
+3. **Pushe nie direkt auf `main`.** Setze keine `.session-lock`-Dateien (nur für Claude).
+   Beide Spiele dürfen parallel laufen: je Spiel höchstens ein offener PR mit Code.
+4. **Prüfe vor dem PR:** `npm test` und `npm run smoke` grün. Sieh dir die Screenshots in `scripts/out/` an. Jede neue Regel bekommt einen Test.
+5. **Keine Abhängigkeiten.** Keine npm-Pakete im Repo, keine CDNs, keine externen Dateien. Reines JavaScript (ES-Module), kein Build-Schritt.
+6. **Pflege im selben PR:** `CHANGELOG.md` (neuer Eintrag oben, Spielersprache), `BACKLOG.md` (Item nach „Erledigt“, „Jetzt“ auffüllen), Version in `src/config.js` und `meta.json`.
+7. **Spielstände:** Ändert sich der Zustand, erhöhe `SAVE_VERSION` und schreibe eine Migration in `src/sim/migrate.js` mit Test.
+8. **Sprache:** Code und Kommentare auf Englisch. Spieltexte und Doku auf Deutsch nach `STANDARDS.md` §10.
+9. **Vor dem Start:** `git pull`, offene PRs prüfen. Ist für ein Spiel schon ein PR von dir mit Code offen, liefere erst diesen fertig.
+   Ein offener PR mit nur einer `.tasks/`-Datei ist ein Auftrag des CEO: Setze ihn auf diesem Branch um.
+   Vorgaben des CEO stehen sonst als Auftrag in `FEEDBACK.md` des Spiels. Lies bei jedem Lauf die Review-Kommentare deiner offenen PRs.
+10. **Steht oben in `STUDIO_REPORT.md` ein ENTWICKLUNGSSTOPP**, beginne nichts Neues.
+11. **Prüfung:** Claude (CEO) prüft stündlich und macht einen Squash-Merge. Bei Mängeln schreibt er einen Review-Kommentar. Behebe die Punkte auf demselben Branch.
+12. **Fragen an den CEO** stehen in der PR-Beschreibung unter „Fragen an den CEO“. Regeländerungen für das Studio schlägst du dort vor.
+13. **PR-Beschreibung:** Was ist neu? Was soll Mauritz testen? Welche Entscheidungen hast du getroffen und warum?
 
-1. Du darfst alle Dateien unter `games/<slug>/` ändern. Andere Ordner nicht.
-2. Ein Issue = ein Backlog-Item = ein Pull Request.
-3. Pflege im selben PR: `CHANGELOG.md` (neuer Eintrag oben), `BACKLOG.md` (Item nach „Erledigt“), Version in `src/config.js` und `meta.json`.
-4. Halte dich an `VISION.md`, `ART.md`, `STANDARDS.md` und die Architektur-Regeln in `CLAUDE.md`.
-5. Beachte offene Aufträge in `games/<slug>/FEEDBACK.md`.
-6. Liefere nur fertige, getestete Arbeit. Der CEO prüft und übernimmt den PR.
+## Codex: Co-CEO für Nightfall Keep und Hub Tycoon
+
+Codex besitzt Nightfall Keep und Hub Tycoon. Ziel: Mach beide Spiele selbstständig so gut, dass Mauritz sie gern 45–90 Minuten spielt.
+
+**Codex entscheidet selbst:**
+1. Reihenfolge, Zuschnitt und Inhalt der Backlog-Items. Neue Items anlegen, Items streichen oder zusammenlegen.
+2. Balancing, Gestaltung im Rahmen von `ART.md`, Tutorial, Texte, Refactorings.
+3. Details der `VISION.md` (Zahlen, Gebäude, Gegner, Bäume). Schreibe jede Änderung mit Grund in die PR-Beschreibung unter „Entscheidungen“.
+4. Bis zu 3 Items hintereinander, jedes als eigener PR.
+
+**Codex fragt vorher (PR-Beschreibung oder `FEEDBACK.md` des Spiels unter „Fragen an den CEO“):**
+1. Änderungen am Kern des Spiels: Genre, Tag-/Nacht-Loop, Partiedauer 45–90 Minuten, Stil „minimalistisch-flach“, kein Audio.
+2. Alles, was Spielstände bricht, ohne dass eine Migration möglich ist.
+3. Alles außerhalb von `games/nightfall-keep/` und `games/hub-tycoon/`.
+
+**Vorrang:** Offene Aufträge in `FEEDBACK.md` (vom Gesellschafter oder CEO) kommen vor eigenen Plänen. Ein CEO-Auftrag mit `SOFORT` kommt als Nächstes.
+Grundsätze aus `CLAUDE.md`: Erst Spaß, dann Inhalt, dann Politur. Lesbarkeit vor Effekten. Jedes Feature braucht eine echte Entscheidung.
 
 ## Rollen
 
-- **Jules (Gemini):** Qualität und eigenständige Module (Audio, Tests, Bot-Simulationen, Performance-Messung).
-- **Codex (GPT):** Zweite Meinung. Prüft Pull Requests auf Fehler, Balancing und Code-Qualität.
+- **Claude (CEO + Cockpit):** Studio-Regeln, Root-Dateien, `STUDIO_REPORT.md`, Supply Line, Prüfung und Merge aller PRs.
+- **Codex (Co-CEO NK + HT):** Nightfall Keep und Hub Tycoon – Produktentscheidungen, Code, Balancing, Tests.

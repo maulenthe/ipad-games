@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.10.0',
+  version: '0.11.0',
 };
 
 export const CONFIG = {
@@ -45,6 +45,19 @@ export const CONFIG = {
     refundRate: 0.7, // demolish returns 70 % of the build cost
   },
 
+  // --- Difficulty (VISION §10, SL-013) -------------------------------------------
+  // hp: enemy HP factor (shields scale with it), gold / lives: start values (missing = economy values).
+  // The tutorial always runs on the default level. Every blurb names the real numbers (test).
+  difficulty: {
+    default: 'normal',
+    order: ['easy', 'normal', 'iron'],
+    levels: {
+      easy: { name: 'Leicht', hp: 0.75, gold: 320, lives: 30, blurb: 'Gegner haben 25 % weniger Lebenspunkte. Du startest mit 30 Leben und 320 Gold.' },
+      normal: { name: 'Normal', hp: 1, blurb: 'So ist das Spiel gedacht. Du startest mit 20 Leben und 260 Gold.' },
+      iron: { name: 'Eisern', hp: 1.15, lives: 10, blurb: 'Gegner haben 15 % mehr Lebenspunkte. Du startest mit 10 Leben und 260 Gold.' },
+    },
+  },
+
   // --- Waves (VISION §3) -------------------------------------------------------
   waves: {
     firstBuildSeconds: 75, // time before wave 1 starts on its own
@@ -56,6 +69,10 @@ export const CONFIG = {
     earlyPerSecond: 1,
     // Victory for now after this wave (rises to 40 as towers and enemies are added; 40 since chain D).
     victoryWave: 40,
+    // Endless mode after the victory (VISION §3.5): wave victory+k repeats the groups of the waves
+    // cycle[0]..cycle[1] (so every 10th wave has the Leviathan). Per extra wave k the HP of the last
+    // wave grows by hpGrowth (compound) and each group gets countGrowth·k more enemies in the same time.
+    endless: { cycle: [31, 40], hpGrowth: 0.05, countGrowth: 0.04 },
     // 40-wave skeleton. Each wave: HP multiplier + groups [type, count, interval s, delay s].
     list: [
       { hp: 1.0, groups: [['runner', 8, 1.6, 0]] }, // 1
@@ -453,6 +470,7 @@ export const CONFIG = {
       research: 'Du hast wenig erforscht. Baue früh ein Labor, dann bekommst du neue Ketten und stärkere Türme.',
       upgrade: 'Dein Nachschub hat gehalten. Baue deine besten Türme in einer Ausbaulinie bis Stufe 3 aus.',
       flawless: 'Kein Gegner ist durchgekommen. Perfekte Verteidigung.',
+      endless: 'Du hast nach dem Sieg {n} Endlos-Wellen gehalten. Dein Rekord zählt die erreichte Welle.',
     },
     chart: { width: 880, height: 116 }, // css px of the wave history chart
   },

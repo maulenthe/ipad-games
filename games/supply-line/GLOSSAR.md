@@ -14,7 +14,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Steg** | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. | Brücke, Pier |
 | **Wasser** | Felder am Kartenrand der Messingküste. Im Wasser kann man nicht bauen. | Meer, See (im Spieltext) |
 | **Kreuzung** | Stelle, an der sich 2 Pfade vereinen. Türme an der Kreuzung treffen Gegner von beiden Pfaden. | Knotenpunkt, Abzweig |
-| **Rekord** | Bestes Ergebnis auf einer Karte: Sieg mit den meisten Leben oder die höchste Welle. | Highscore, Bestwert |
+| **Rekord** | Bestes Ergebnis auf einer Karte und Schwierigkeit: die höchste Welle, bei gleicher Welle ein Sieg mit den meisten Leben. | Highscore, Bestwert |
 
 ## Netz und Nachschub
 
@@ -111,5 +111,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 |---|---|---|
 | **Statistik** | Endbildschirm nach Sieg oder Niederlage. „Karte ansehen“ schließt sie, der Knopf rechts unten öffnet sie wieder. | Auswertung, Endscreen (im Spieltext) |
 | **feuerbereit** | Ein Turm ist feuerbereit, wenn er im Netz steht und Munition hat. Die Statistik zeigt den Anteil der Wellenzeit. | einsatzbereit, versorgt |
-| **Rekord** | Bestes Ergebnis aller Partien auf diesem Gerät: mehr Wellen, bei Sieg mehr Leben übrig. | Highscore, Bestleistung |
+| **Rekord** | Bestes Ergebnis aller Partien auf diesem Gerät, je Karte und Schwierigkeit: mehr Wellen, bei Sieg mehr Leben übrig. | Highscore, Bestleistung |
+| **Schwierigkeit** | Leicht, Normal oder Eisern. Ändert Lebenspunkte der Gegner und Start-Leben (Leicht auch Start-Gold). Wählbar bei „Neue Partie“. | Level, Modus, Stufe |
+| **Endlos-Modus** | Nach dem Sieg: „Weiterspielen (Endlos)“. Die Wellen wachsen weiter, bis deine Leben aufgebraucht sind. Der Rekord zählt die erreichte Welle. | Endlosspiel, Survival |
 | **Ausgaben-Bereiche** | Industrie (Rohstoffe und Verarbeitung), Türme (mit Ausbau und Signalturm), Netz und Labor (Depots, HQ-Ausbau, Labore). | Kategorien |

@@ -1,4 +1,4 @@
-import { buildingDef } from './sim/rules.js';
+import { buildingDef, isFrontier } from './sim/rules.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
@@ -19,7 +19,7 @@ const FOG_LIFT = 0.9; // seconds: fog fades when a region is conquered
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
 export function createRenderer(canvas) {
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
   let lastNow = 0;
@@ -40,7 +40,7 @@ export function createRenderer(canvas) {
   let statBounds = null;
 
   function resize(w, h) {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(CONFIG.render.maxPixels / (w * h)));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     canvas.style.width = `${w}px`;
@@ -86,6 +86,17 @@ export function createRenderer(canvas) {
     for (const p of state.paths) { c.moveTo(p.pts[0].x, p.pts[0].y); c.lineTo(p.pts[1].x, p.pts[1].y); }
     c.strokeStyle = pal.roadEdge; c.lineWidth = 30; c.stroke();
     c.strokeStyle = pal.road; c.lineWidth = 24; c.stroke();
+    // Small groves flank the roads. Bake them into the terrain layer.
+    c.fillStyle = mix(A.streetTree, A.nightTree, t);
+    for (const r of state.regions) {
+      for (const [dx, dy] of [[-108, -57], [108, 64]]) {
+        c.beginPath();
+        c.arc(r.x + dx, r.y + dy, 13, 0, TAU);
+        c.moveTo(r.x + dx + 22, r.y + dy - 10);
+        c.arc(r.x + dx + 12, r.y + dy - 10, 10, 0, TAU);
+        c.fill();
+      }
+    }
     // Resource fields are visible as scenery, also through the fog.
     for (const sl of state.slots) if (sl.kind === 'feature') drawFeatureDecor(c, sl, pal);
     // Fog over unconquered land; the roads shimmer through it.
@@ -159,17 +170,28 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
+  function lightTexture() {
+    const light = document.createElement('canvas');
+    light.width = light.height = 320;
+    const paint = light.getContext('2d');
+    const gradient = paint.createRadialGradient(160, 160, 0, 160, 160, 160);
+    gradient.addColorStop(0, A.light);
+    gradient.addColorStop(1, alpha(A.light, 0));
+    paint.fillStyle = gradient;
+    paint.fillRect(0, 0, 320, 320);
+    return light;
+  }
+
+  const glow = lightTexture();
   function drawLights(state) {
     if (blend < 0.05) return;
-    const lit = (x, y, r) => {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, alpha(A.light, A.lightAlpha * blend));
-      g.addColorStop(1, alpha(A.light, 0));
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-    };
-    lit(0, 0, 180);
-    for (const s of state.slots) if (s.building && !s.building.ruined) lit(s.x, s.y, 95);
+    ctx.globalAlpha = A.lightAlpha * blend * 1.25;
+    ctx.drawImage(glow, -160, -160, 320, 320);
+    ctx.globalAlpha = A.lightAlpha * blend * 0.85;
+    for (const s of state.slots) {
+      if (s.building && !s.building.ruined) ctx.drawImage(glow, s.x - 66, s.y - 66, 132, 132);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // --- Wave preview ------------------------------------------------------------
@@ -200,18 +222,29 @@ export function createRenderer(canvas) {
   }
 
   /** Day: names and resource icons of the regions the realm can conquer next. */
-  function drawFrontierLabels(state, z, selectedRegion) {
+  function drawFrontierLabels(state, cam, selectedRegion) {
+    const z = cam.zoom;
     if (state.phase !== 'day') return;
     const fs = 15 / z;
     ctx.font = `600 ${fs}px ${THEME.font}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const g of state.regions) {
-      if (g.owned || g.parent < 0 || !state.regions[g.parent].owned) continue;
+      if (!isFrontier(state, g)) continue;
+      hexPath(ctx, g.x, g.y, 9);
+      ctx.strokeStyle = alpha(A.frontier, 0.7);
+      ctx.lineWidth = 2 / z;
+      ctx.setLineDash([8 / z, 5 / z]);
+      ctx.stroke();
+      ctx.setLineDash([]);
       const f = g.feature ? CONFIG.features[g.feature] : null;
-      const text = f ? `${g.name} · ${f.name}` : g.name;
+      const text = (f?.icon ?? '●') + ' ' + g.name;
       const w = ctx.measureText(text).width + fs * 1.4;
       const h = fs * 2;
-      const y = g.y + CONFIG.map.regionSize * 0.35;
+      const labelY = g.y + CONFIG.map.regionSize * 0.35;
+      const hudEdge = cam.y + (60 - cam.viewH / 2) / z;
+      const regionRadius = CONFIG.map.regionSize;
+      if (labelY < hudEdge - regionRadius * 0.5) continue;
+      const y = Math.max(labelY, hudEdge + h / 2);
       const sel = selectedRegion === g.id;
       ctx.fillStyle = alpha(THEME.ui.panel, sel ? 1 : 0.85);
       ctx.strokeStyle = sel ? A.select : alpha(THEME.ui.text, 0.2);
@@ -397,7 +430,9 @@ export function createRenderer(canvas) {
       ctx.globalAlpha = t.retreat ? 0.55 : 1;
       shadow(t.x + 2, t.y + 8, 8, 3);
       ctx.fillStyle = t.hit > 0 ? A.flash : A.troop;
-      ctx.beginPath(); ctx.arc(t.x, t.y, 8, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(t.x, t.y, 10, 0, TAU); ctx.fill();
+      ctx.strokeStyle = alpha(A.troopOutline, 0.8 * blend);
+      ctx.lineWidth = 2.5; ctx.stroke();
       ctx.fillStyle = P.stone;
       ctx.beginPath(); ctx.arc(t.x, t.y - 7, 5, 0, TAU); ctx.fill();
       ctx.fillStyle = A.gold;
@@ -437,9 +472,13 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(s.x, s.y + 10, 20 + 22 * e, 0, TAU); ctx.fill();
       ctx.translate(s.x, s.y); ctx.scale(e, e); ctx.translate(-s.x, -s.y);
     }
-    if (b.level > 1) {
-      const scale = THEME.upgrade.scale[b.level];
-      ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
+    const baseScale = b.type === 'palisade' ? 1 : 1.12;
+    const scale = baseScale * THEME.upgrade.scale[b.level];
+    ctx.translate(s.x, s.y); ctx.scale(scale, scale); ctx.translate(-s.x, -s.y);
+    if (blend > 0.05) {
+      ctx.strokeStyle = alpha(A.buildingOutline, 0.62 * blend);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y + 8, 24, 16, 0, 0, TAU); ctx.stroke();
     }
     if (b.type === 'house') drawHouse(s.x, s.y, flash);
     else if (b.type === 'archer') drawTower(s.x, s.y, flash);
@@ -505,25 +544,22 @@ export function createRenderer(canvas) {
 
   function drawEnemies(state) {
     for (const e of state.enemies) {
-      const p = e;
+      const body = CONFIG.map.slotRadius;
       shadow(e.x + 2, e.y + 10, 10, 4);
-      if (blend > 0.05) {
-        // Faint rim at night so enemies stand out against the dark fog.
-        ctx.fillStyle = alpha(A.eye, 0.3 * blend);
-        ctx.beginPath(); ctx.ellipse(e.x, e.y - 3, 15, 17, 0, 0, TAU); ctx.fill();
-      }
       ctx.fillStyle = e.hit > 0 ? A.flash : P.enemy;
-      // Soft hooded silhouette.
-      ctx.beginPath(); ctx.ellipse(e.x, e.y, 11, 12, 0, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.arc(e.x, e.y - 9, 7.5, 0, TAU); ctx.fill();
-      // Two glowing eyes look along the road.
-      const ex = e.x + p.ux * 3; const ey = e.y - 9 + p.uy * 3;
+      ctx.strokeStyle = alpha(A.hostileOutline, 0.9 * blend);
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, body, body * 0.9, 0, 0, TAU);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(e.x, e.y - body * 0.67, body * 0.64, 0, TAU);
+      ctx.fill(); ctx.stroke();
+      const ex = e.x + e.ux * 5; const ey = e.y - body * 0.67 + e.uy * 5;
       ctx.fillStyle = A.eye;
       ctx.beginPath();
-      ctx.arc(ex - p.uy * 3, ey + p.ux * 3, 1.9, 0, TAU);
-      ctx.arc(ex + p.uy * 3, ey - p.ux * 3, 1.9, 0, TAU);
+      ctx.arc(ex - e.uy * 4, ey + e.ux * 4, 2.5, 0, TAU);
+      ctx.arc(ex + e.uy * 4, ey - e.ux * 4, 2.5, 0, TAU);
       ctx.fill();
-      hpBar(e.x, e.y - 25, 22, e.hp / e.maxHp);
+      hpBar(e.x, e.y - body * 1.6, 25, e.hp / e.maxHp);
     }
   }
 
@@ -666,7 +702,7 @@ export function createRenderer(canvas) {
     drawClouds(now);
     drawLights(state);
     drawPreview(state, z);
-    drawFrontierLabels(state, z, view.selectedRegion);
+    drawFrontierLabels(state, cam, view.selectedRegion);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(sel);
     for (const s of state.slots) drawSlot(state, s, z, sel === s, state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
