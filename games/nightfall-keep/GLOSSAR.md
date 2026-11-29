@@ -10,7 +10,7 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Nebel** | Die Darstellung uneroberter Regionen. | Dunkelheit (als Begriff), Fog |
 | **Straße** | Der Weg, auf dem Gegner zur Burg laufen. | Pfad, Weg, Lane |
 | **Bauplatz** | Fester runder Platz für Haus oder Bogenturm. | Slot, Feld |
-| **Straßenplatz** | Fester Platz direkt auf einer Straße für eine Palisade oder ein Wachtor. | Mauerplatz, Torplatz |
+| **Straßenplatz** | Fester Platz direkt auf einer Straße für eine Palisade, ein Wachtor oder eine Feuerfalle. | Mauerplatz, Torplatz |
 | **Gebäude** | Alles, was auf einem Bauplatz oder Straßenplatz steht. | Bauwerk |
 | **Haus** | Gebäude. Bringt jeden Morgen Gold. | Hütte |
 | **Bogenturm** | Gebäude. Schießt automatisch auf Gegner in Reichweite. | Turm (allein), Schützenturm |
@@ -39,9 +39,8 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Steinmetz** | Gebäude am Steinbruch. Straßensperren und Burg haben 50 % mehr LP. | Maurer |
 | **Gegner** | Alle feindlichen Einheiten. | Feinde, Monster |
 | **Plünderer** | Standard-Gegner. | Räuber, Banditen |
-| **Königsfähigkeit** | Eine Fähigkeit, die du nachts einsetzt. | Zauber, Skill |
-| **Feuerregen** | Königsfähigkeit: Feuer trifft alle Gegner in einem Kreis. | Meteor, Feuerball |
-| **Abklingzeit** | Wartezeit, bis du eine Königsfähigkeit wieder einsetzen kannst. | Cooldown, Ladezeit |
+| **Feuerfalle** | Gebäude an einer Straße. Löst aus, wenn sich Bodengegner nähern, und trifft Gegner im Wirkungsbereich. | Glutfalle |
+| **Abklingzeit** | Wartezeit, bis eine Feuerfalle erneut auslösen kann. | Cooldown, Ladezeit |
 | **Upgrade** | Ausbau eines Gebäudes auf Stufe 2 oder 3. | — |
 | **Pfad** | Spezialisierung ab Stufe 2. Stufe 3 setzt denselben Pfad fort. | — |
 | **Magierturm** | Turm, der Gegner im Umkreis des Ziels trifft. | — |
@@ -50,7 +49,7 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Kronpunkt** | Währung für Beschlüsse im Kronrat. | Upgrade-Punkt |
 | **Nachbarschaftsbonus** | Vorteil durch ein passendes intaktes Gebäude in der Nähe. Die Bauvorschau zeigt ihn als Linie mit Zahl. | Synergie im Spieltext |
 | **Kronwache** | Starke Truppe. Jede intakte Kaserne stellt nach dem Beschluss eine Kronwache. | Elitewache |
-| **Burgsegen** | Königsfähigkeit. Heilt die Burg in der Nacht und verbraucht Mana. | Heilzauber |
+| **Burgsegen** | Beschluss im Kronrat. Heilt die Burg in der Nacht automatisch und verbraucht Mana. | Heilzauber |
 | **Boss** | Starker Gegner in Nacht 10, 20 oder 30. Bringt beim Besiegen 3 Kronpunkte. | Endgegner |
 | **Rammbock** | Gegner, der Mauern besonders stark beschädigt. | Belagerungsramme |
 | **Schamane** | Gegner, der andere Gegner in seiner Nähe heilt. | Heiler |

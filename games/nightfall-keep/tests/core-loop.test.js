@@ -1,9 +1,10 @@
-// NK-001 core loop: building, income, fire rain, nights, victory/defeat, balancing bots.
+// NK-001 core loop: building, income, nights, victory/defeat, balancing bots.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, step } from '../src/sim/state.js';
 import { applyAction, buildCost, rebuildCost } from '../src/sim/actions.js';
+import { wallAhead } from '../src/sim/combat.js';
 import { morningIncome } from '../src/sim/day.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { runNight, playGame, passiveBot, greedyBot, solidBot, turtleBot, DT } from './helpers.js';
@@ -135,25 +136,53 @@ test('archer tower shoots raiders in range', () => {
   assert.ok(s.stats.kills > 0);
 });
 
-test('fire rain: only at night, hits enemies in the circle, then has a cooldown', () => {
-  const s = createState(1);
-  const fr = CONFIG.abilities.fireRain;
-  assert.equal(applyAction(s, { type: 'fireRain', x: 0, y: 0 }).ok, false);
-  applyAction(s, { type: 'startNight' });
-  for (let i = 0; i < 3 / DT; i++) step(s, DT); // let raiders appear
-  const e = s.enemies[0];
-  assert.ok(e);
-  const hp = e.hp;
-  assert.ok(applyAction(s, { type: 'fireRain', x: e.x, y: e.y }).ok);
-  const again = applyAction(s, { type: 'fireRain', x: e.x, y: e.y });
-  assert.equal(again.ok, false);
-  assert.match(again.reason, /lädt/);
-  for (let i = 0; i < (fr.delay + 0.1) / DT; i++) step(s, DT);
-  const now = s.enemies.find((x) => x.id === e.id);
-  assert.ok(!now || now.hp <= hp - fr.damage + 1e-9);
-  // cooldown runs down during the night
-  const cd = s.abilities.fireRain.cd;
-  assert.ok(cd > 0 && cd < fr.cooldown);
+test('daytime fire traps hit automatically, recharge, and respect the nightly charge limit', () => {
+  const state = createState(1);
+  const def = CONFIG.buildings.fireTrap;
+  const [entry] = state.wave.queue;
+  const path = state.paths[entry.pathId];
+  const slot = state.slots[path.walls[0].slot];
+  assert.ok(applyAction(state, { type: 'build', slot: slot.id, building: 'fireTrap' }).ok);
+  assert.equal(wallAhead(state, path, 0), null, 'a trap does not block the road');
+  state.wave.queue = [0, 2, 35, 70].map((time) => ({ ...entry, t: time }));
+  runNight(state, () => {
+    assert.ok(slot.building.charges >= 0 && slot.building.charges <= def.charges);
+  });
+  assert.equal(state.report.trapsPrepared, 1);
+  assert.equal(state.report.trapTriggers, def.charges);
+  assert.ok(state.report.trapHits >= state.report.trapTriggers);
+  assert.ok(state.report.trapKills > 0);
+  assert.equal(state.report.wallsHeld, 0);
+  assert.equal(applyAction(state, { type: 'startNight' }).ok, true);
+  assert.equal(slot.building.charges, def.charges);
+  assert.equal(applyAction(state, { type: 'fireRain', x: 0, y: 0 }).ok, false);
+});
+
+test('flying enemies cross an armed fire trap without triggering it', () => {
+  const state = createState(1);
+  const [entry] = state.wave.queue;
+  const slot = state.paths[entry.pathId].walls[0].slot;
+  state.wave.queue = [{ ...entry, type: 'bat' }];
+  assert.ok(applyAction(state, { type: 'build', slot, building: 'fireTrap' }).ok);
+  runNight(state);
+  assert.equal(state.report.trapTriggers, 0);
+  assert.equal(state.report.trapHits, 0);
+});
+
+test('a v13 night drops the old cooldown and retains queued fire and enemy waves', () => {
+  const state = createState(1);
+  assert.ok(applyAction(state, { type: 'startNight' }).ok);
+  state.saveVersion = 13;
+  state.abilities = { fireRain: { cd: 17 } };
+  state.strikes = [{ x: 40, y: 80, t: 0.25, max: 0.6 }];
+  const restored = deserialize(serialize(state));
+  assert.equal(restored.abilities, undefined);
+  assert.deepEqual(restored.wave, state.wave);
+  assert.deepEqual(restored.strikes, [{ ...state.strikes[0], radius: 75, damage: 40 }]);
+  for (let i = 0; restored.strikes.length && i < CONFIG.sim.tickRate; i++) step(restored, DT);
+  assert.equal(restored.strikes.length, 0);
+  assert.equal(restored.nightReport.trapTriggers, 0);
+  assert.ok(restored.fx.some((effect) => effect.kind === 'blast'));
 });
 
 test('castle falls -> defeat', () => {

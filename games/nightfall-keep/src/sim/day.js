@@ -28,6 +28,11 @@ export function startNight(state) {
   state.nightTime = 0;
   state.report = null;
   state.nightReport = openNightReport(state);
+  for (const { building } of state.slots) {
+    if (building?.type !== 'fireTrap' || building.ruined) continue;
+    building.charges = buildingDef(building.type, building.level, building.path).charges;
+    building.cd = 0;
+  }
   assignPosts(state);
 }
 
@@ -56,7 +61,6 @@ export function morning(state) {
   state.projectiles.length = 0;
   state.strikes.length = 0;
   state.fx.length = 0;
-  state.abilities.fireRain.cd = 0;
 
   if (won) {
     state.phase = 'won';

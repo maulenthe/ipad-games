@@ -1,6 +1,10 @@
+import { isRoadBarrier } from './rules.js';
+
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
-    startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, breaches: [] };
+    startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, breaches: [],
+    trapsPrepared: state.slots.filter(({ building }) => building?.type === 'fireTrap' && !building.ruined).length,
+    trapTriggers: 0, trapHits: 0, trapKills: 0 };
 }
 
 export function noteDamage(state, pathId, damage) {
@@ -28,8 +32,9 @@ export function finishNightReport(state, income) {
     castleDamage: Math.ceil(state.castle.maxHp - state.castle.hp),
     castleHp: state.castle.hp,
     castleMaxHp: state.castle.maxHp,
-    wallsHeld: state.slots.filter((slot) => slot.kind === 'wall' && slot.building && !slot.building.ruined).length,
+    wallsHeld: state.slots.filter((slot) => slot.kind === 'wall' && isRoadBarrier(slot.building)).length,
     wallsLost: log.breaches.length,
+    trapsPrepared: log.trapsPrepared, trapTriggers: log.trapTriggers, trapHits: log.trapHits, trapKills: log.trapKills,
     strongest, damage: Math.round(damage),
   };
 }

@@ -8,9 +8,9 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 
 1. [x] **Einstieg:** Hauptmenü, Schwierigkeit, Anleitung und Weiterspielen.
 2. [x] **Freies Bauen:** Platziere, versetze, rüste um und reiße ab. Das Bau-Menü zeigt Wirkung und Kosten.
-3. [ ] **Festungsbau:** Mauern, Türme und Wachtore stehen. Ein Wachtor verstärkt nahe Truppen, hat aber weniger LP als die Palisade. Fallen folgen.
+3. [x] **Festungsbau:** Platziere Mauern, Türme, Wachtore und Feuerfallen. Ein Wachtor verstärkt nahe Truppen. Eine Feuerfalle lässt Gegner passieren und trifft sie im Kreis.
 4. [x] **Expansion:** Die Vorschau zeigt Beute, Rohstoffe, Bauplätze, neue Angriffswege und die konkreten Auswirkungen auf Verteidigung und Ertrag.
-5. [x] **Nacht:** Die Verteidigung kämpft automatisch. Überspringe sie mit einer fünf Sekunden langen Zusammenfassung. Die Morgenbilanz zeigt Burgschaden, Palisaden und die gefährlichste Straße.
+5. [x] **Nacht:** Die Verteidigung kämpft automatisch. Überspringe sie mit einer fünf Sekunden langen Zusammenfassung. Die Morgenbilanz zeigt Burgschaden, Sperren, die gefährlichste Straße und die Wirkung der Feuerfallen.
 6. [ ] **Kampagne und Endlos:** Spiele Karten mit unterschiedlichen Siegzielen. Überlebe zehn Nächte, besiege einen Boss oder baue die Burg aus. Die erste Zielvariante steht mit NK-018.
 7. [ ] **Spielzeit und Balance:** Die Kampagne zielt auf 20–30 Minuten. Prüfe jede Karte per Bot. Mauern und Schützen gewinnen auf der ersten Karte. Untätige Reiche verlieren früh.
 8. [ ] **Bilderbuch:** Prüfe Gebäude, Turmstufen und Nachtlicht auf beiden iPad-Formaten. Die ersten Sprites ergänzen das bestehende Canvas-Bild.
@@ -53,12 +53,12 @@ Bloons TD 6 (Upgrade-Pfade), Civilization (Technologie-/Erlassbaum).
 | Palisade → Mauer | Blockieren | Steinmauer (viel LP) | Stachelwall (Schaden bei Kontakt) |
 | Kaserne | Truppen (Verteidiger + Eroberung) | Ritter (zäh) | Speerträger (gegen Reiter/Bosse) |
 
-Die Entwicklung des Heiligen Hains und aktiver Königsfähigkeiten ist zurückgestellt.
+Der Heilige Hain folgt nach der ersten v1.0. Nachts kämpft die Verteidigung automatisch.
 
 ## 5. Kronrat (Upgrade-Baum innerhalb der Partie)
 
 Jede überlebte Nacht gibt **1 Kronpunkt**, Bosse geben 3. Drei Äste: **Wirtschaft** (Steuern, Handelsrouten), **Militär**
-(Stufe-3-Upgrades, neue Truppen), **Magie** (neue Königsfähigkeiten, Mana-Regeneration). Stimme Punkte und Kosten auf die kürzere Kampagne ab. Ein vollständiger Ast soll möglich sein.
+(Stufe-3-Upgrades, neue Truppen), **Magie** (automatischer Burgsegen, Mana-Regeneration und schneller ladende Feuerfallen). Stimme Punkte und Kosten auf die kürzere Kampagne ab. Ein vollständiger Ast soll möglich sein.
 
 ## 6. Gegner
 

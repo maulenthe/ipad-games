@@ -6,23 +6,22 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ## Jetzt
 
 
-### Übergabenotiz (2026-11-29)
+### Übergabenotiz (2026-11-30)
 
-- **Stand v0.15.0:** Wald schaltet das Wachtor frei. Die Eroberungsvorschau vergleicht Palisadenkosten und LP. Das Tor verstärkt nahe Truppen.
-- **Nächster Schritt:** Ersetze den Feuerregen durch eine tagsüber gebaute Feuerfalle. Zeige Reichweite, Kosten, Ladungen und die Wirkung in der Morgenbilanz.
-- **Spielstand:** Version 13 benennt das Gebäude am Durchbruch. Die Migration erhält bestehende Angaben über verlorene Palisaden.
+- **Stand v0.16.0:** Das Wachtor verstärkt Truppen. Feuerfallen werden am Tag gebaut. Nachts wirken Fallen und Burgsegen automatisch.
+- **Nächster Schritt:** Ergänze Kampagnenkarten mit anderen Siegzielen und den Endlosmodus. Halte das Ziel während der Partie sichtbar.
+- **Spielstand:** Version 14 entfernt alte Feuerregen-Abklingzeiten. Bereits ausgelöste Angriffe aus alten Spielständen landen. Die Morgenbilanz erfasst Fallen.
 - **Karte:** Nach der Eroberung werden Pfade und Wellenplan neu erzeugt. Erhalte Slot- und Pfad-IDs in alten Spielständen.
 - **Tests:** `tests/campaign.test.js` prüft die Kampagnenbalance. `tests/night-report.test.js` vergleicht Zusehen und Überspringen einschließlich der Niederlage.
 
 ## Als Nächstes
 
-1. **Fallen und Festungsbau.** Ergänze eine sichtbare Alternative zur Sperre. Zeige Wirkung, Preis und Grenzen vor dem Bau.
-2. **Kampagne und Endlos.** Ergänze Karten mit anderen Siegzielen. Übernimm die bestehenden Partien und prüfe Laufzeit und Balance je Karte.
-3. **Bilderbuch und Freigabe.** Prüfe die Sprite-Stile, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
+1. **Kampagne und Endlos.** Ergänze Karten mit anderen Siegzielen. Übernimm die bestehenden Partien und prüfe Laufzeit und Balance je Karte.
+2. **Bilderbuch und Freigabe.** Prüfe die Sprite-Stile, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
 
 ## Später
 
-- Zurückgestellt bis nach der ersten v1.0: NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
+- Zurückgestellt bis nach der ersten v1.0: NK-006 Heiliger Hain und weitere automatische Verteidigung
 
 - NK-009 Politur v1.0
 
@@ -36,6 +35,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-025 Feuerfallen, automatische Nacht und Auswertung am Morgen – v0.16.0
 
 - NK-024 Eroberungsvorschau für Wald und Steinbruch, Wachtor und Kampfbonus – v0.15.0
 

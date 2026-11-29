@@ -10,5 +10,11 @@
     "prompt": "Kleine Kaserne mit zwei niedrigen Terrakottadächern, Steinmauer, überdachtem Eingang und einer roten Fahne. Eine geschlossen lesbare Grundfläche, keine Menschen.",
     "size": "1024x1024",
     "background": "transparent"
+  },
+  {
+    "name": "fire-trap",
+    "prompt": "Eine niedrige runde Feuerfalle für die Weltkarte eines Märchenspiels. Ein flacher dunkelgrauer Steinring mit warm leuchtender Glut und zwei kleinen goldenen Markierungen. Schräge Draufsicht wie village-house. Kleiner lesbarer Umriss, ohne Umgebung und ohne Figuren.",
+    "size": "1024x1024",
+    "background": "transparent"
   }
 ]
