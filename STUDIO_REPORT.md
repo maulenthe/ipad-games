@@ -20,6 +20,15 @@
 > Kernänderungen: **SL** Kampagne, Karten 20–30 Min., gestaffeltes Lernen. **NK** freies Bauen, kurze Nacht als Spektakel, 20–30 Min., Bilderbuch-Grafik.
 > **HT** langsamer Start mit Zielen, Szenarien + Freies Spiel, erst Balance, dann Grafik. Zielbild: SL v1.0 in 4–6 Tagen, NK und HT in 7–10 Tagen.
 
+> ## Nacht-Sprint (Stand 2026-11-29, 19:00, Gesellschafter: „Alle Spiele sollen deutlich besser werden“)
+> Takt: Codex stündlich zur Minute :05, CEO-Merge stündlich zur Minute :47, Supply Line stündlich zur Minute :13.
+> Jede Lieferung muss beim Anspielen **sichtbar** besser sein: ein Paket Spielgefühl **und** ein Paket Grafik pro Lauf.
+> **Strategische Grundlagen zuerst** (je Spiel einmal, dann darauf aufbauen):
+> 1. **Balance-Bot:** Ein Simulationstest spielt eine ganze Partie. Er prüft Partiedauer (20–30 Min.), Sieg bei guter und Niederlage bei passiver Strategie.
+> 2. **Grafik-Fundament:** Zeichenhelfer und Palette in `theme.js` / `render`-Modulen (Schatten, Konturen, Licht, sanfte Animationen). Neue Grafik nutzt nur diese Helfer.
+> 3. **v1.0-Checkliste:** In `VISION.md` abhaken, was fertig ist. Der PR nennt den Stand („7/10 erledigt“).
+> Schnelle Pakete dazwischen: Texte, Feedback-Effekte, Übergänge, Lesbarkeit, Bugfixes.
+
 ## 2026-11-29 · Tages-Review (09:45)
 
 **Prüfung:** `npm test` 236/236 grün, `npm run smoke` grün in beiden Formaten, Deploy grün. Keine Sperren offen.

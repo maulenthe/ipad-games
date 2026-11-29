@@ -11,9 +11,13 @@ Beide gelten auch für dich. Zusätzlich gilt:
 ## Regeln für Codex
 
 1. **Arbeite nur in deinen Spielen.** Codex ändert nur `games/nightfall-keep/` und `games/hub-tycoon/`. Ein PR betrifft genau ein Spiel. Root-Dateien, `scripts/`, `.github/` und andere Spiele sind tabu.
-2. **Ein Item = ein Branch = ein Pull Request.** Branch `<präfix><item>`, z. B. `codex/nk-004`. Titel: `[Codex] Nightfall Keep: NK-004 Kronrat-Baum` bzw. `[Codex] Hub Tycoon: HT-011 Geführtes Tutorial`.
-3. **Pushe nie direkt auf `main` und merge nie selbst.** Den Merge macht nur der CEO (stündlich). Setze keine `.session-lock`-Dateien (nur für Claude).
-   Beide Spiele dürfen parallel laufen: je Spiel höchstens ein offener PR mit Code.
+2. **Ein Lauf = ein Sprint-PR je Spiel.** Branch `codex/<slug>-<item>`, z. B. `codex/nk-015`. Ein PR darf 1–3 Items enthalten.
+   Jedes Item ist ein eigener, fertiger Commit (Tests grün, CHANGELOG-Eintrag, Version erhöht). Titel nennt alle Items:
+   `[Codex] Nightfall Keep: NK-015 Freies Bauen + NK-016 Kurze Nacht`.
+3. **Pushe nie direkt auf `main` und merge nie selbst.** Den Merge macht nur der CEO (stündlich zur Minute :47). Setze keine `.session-lock`-Dateien (nur für Claude).
+   Beide Spiele laufen parallel: je Spiel höchstens ein offener PR mit Code. Ist dein PR noch offen und ohne Review-Kommentar, warte nicht:
+   Baue das nächste Item auf einem neuen Branch ab dem PR-Branch und pushe den Branch ohne PR. Öffne den PR im nächsten Lauf,
+   sobald der alte gemergt ist (vorher auf `main` rebasen).
 4. **Prüfe vor dem PR:** `npm test` und `npm run smoke` grün. Sieh dir die Screenshots in `scripts/out/` an. Jede neue Regel bekommt einen Test.
 5. **Keine Abhängigkeiten.** Keine npm-Pakete im Repo, keine CDNs, keine externen Dateien. Reines JavaScript (ES-Module), kein Build-Schritt.
 6. **Pflege im selben PR:** `CHANGELOG.md` (neuer Eintrag oben, Spielersprache), `BACKLOG.md` (Item nach „Erledigt“, „Jetzt“ auffüllen), Version in `src/config.js` und `meta.json`.
