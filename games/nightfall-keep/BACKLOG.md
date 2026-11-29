@@ -7,9 +7,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-29)
 
-**Stand:** v0.5.0 (Upgrade-Pfade, Hof, Magierturm, geführtes Tutorial). Audio ist gestrichen.
+**Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.
 
-**Nächster Schritt:** NK-013 Lesbarkeit (CEO-Review 2026-11-29: Lesbarkeit vor neuen Systemen), danach NK-004 Kronrat.
+**Nächster Schritt:** NK-004 Kronrat.
 
 **Architektur (kurz):**
 1. `src/config.js` enthält alle Zahlen: Karte (`map.ringRegions`), Gebäude, Truppen, Eroberung, Wellen (`nights.waves`), Grenzen (`limits`).
@@ -25,13 +25,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 4. Ändert sich der Zustand: `SAVE_VERSION` in `state.js` erhöhen und eine Migration in `migrate.js` mit Test schreiben.
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
-
-### NK-013 Regionen, Gebäude und Nachtlicht deutlicher zeigen (ART.md)
-- [ ] Nacht: Gegner, Truppen und Gebäude sind bei Zoom 1 auf 1180×820 klar vom Boden getrennt (Kontrast, Umriss oder Lichtkreis). Gegner sind mindestens so groß wie ein Bauplatz-Symbol.
-- [ ] Nacht: Jedes Gebäude im Kronland hat einen sichtbaren Lichtkreis. Die Burg ist der hellste Punkt der Karte.
-- [ ] Tag: Eroberbare Regionen zeigen Umriss, Name und Belohnungs-Symbol (Gold, Stein, Holz) im Nebel.
-- [ ] Gebäude größer und mit Details (Dach, Fenster, Pfad-/Stufenmarke). Ruhiges Leben: Bäume, Wege, Glühwürmchen nachts.
-- [ ] Alle neuen Farben in `src/theme.js`. Statische Ebene bleibt im Offscreen-Canvas (60 FPS).
 
 ## Als Nächstes
 
@@ -66,6 +59,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-013 Mehr Licht für die erste Nacht – v0.5.1
 
 - NK-011 Die erste Nacht – v0.5.0
 

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.5.0',
+  version: '0.5.1',
 };
 
 export const CONFIG = {
@@ -16,6 +16,7 @@ export const CONFIG = {
     { event: 'fireRain', selector: '.ability', text: 'Wähle Feuerregen. Tippe dann auf die Angriffsstraße vor der Burg.' },
     { event: 'inspect', text: 'Am Morgen erhältst du Gold. Tippe auf die markierte Region und prüfe die Eroberungskosten.' },
   ],
+  render: { maxPixels: 2_000_000 },
   sim: {
     tickRate: 20, // simulation steps per second
     speeds: [0, 1, 2, 3],
