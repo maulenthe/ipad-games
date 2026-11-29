@@ -5,6 +5,8 @@ import { pointOnPath } from './map.js';
 import { hasDecree } from './council.js';
 
 const T = CONFIG.troops;
+const GATE = CONFIG.buildings.gate;
+const GATE_RANGE_SQUARED = GATE.guardRange ** 2;
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
 export function troopCount(state) {
@@ -120,6 +122,7 @@ export function stepTroops(state, dt, damageEnemy) {
   const r2 = T.engageRadius * T.engageRadius;
   const { heal } = farmSupport(state);
   const drill = hasDecree(state, 'drill') ? CONFIG.council.nodes.drill.factor : 1;
+  let gates;
   for (const t of state.troops) {
     if (heal) t.hp = Math.min(t.maxHp, t.hp + heal * dt);
     const home = state.slots[t.home];
@@ -160,7 +163,16 @@ export function stepTroops(state, dt, damageEnemy) {
         t.cd = T.interval;
         const enemy = CONFIG.enemies[e.type];
         const bonus = enemy.mounted || enemy.boss ? def.antiHeavy ?? 1 : 1;
-        const damage = t.guard ? CONFIG.council.nodes.guard.damage : def.troopDamage ?? T.damage;
+        gates ??= state.slots.filter((slot) => slot.building?.type === 'gate' && !slot.building.ruined);
+        let gateBonus = 0;
+        for (const gate of gates) {
+          if ((gate.x - t.x) ** 2 + (gate.y - t.y) ** 2 <= GATE_RANGE_SQUARED) {
+            const { level, path } = gate.building;
+            gateBonus = Math.max(gateBonus, buildingDef('gate', level, path).guardDamage);
+          }
+        }
+        const baseDamage = t.guard ? CONFIG.council.nodes.guard.damage : def.troopDamage ?? T.damage;
+        const damage = baseDamage + gateBonus;
         damageEnemy(state, e, damage * bonus * drill);
       }
     } else {

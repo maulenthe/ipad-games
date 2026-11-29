@@ -54,6 +54,12 @@ export function buildCostOf(state, type) {
   return Math.ceil(def.cost * f);
 }
 
+export function buildRequirement(state, type) {
+  const feature = CONFIG.buildings[type].requiredFeature;
+  if (!feature || state.regions.some((region) => region.owned && region.feature === feature)) return null;
+  return 'Erobere zuerst eine Region mit ' + CONFIG.features[feature].name + '.';
+}
+
 export function rebuildCostOf(state, type, level = 1, path = null) {
   let value = buildCostOf(state, type);
   for (let stage = 2; stage <= level; stage++) value += buildingDef(type, stage, path).cost;

@@ -21,7 +21,7 @@ function pushFx(state, fx) {
 
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
-/** First standing palisade on the road at or ahead of distance d, or null. */
+/** First standing road defence at or ahead of distance d, or null. */
 export function wallAhead(state, path, d) {
   for (const w of path.walls) {
     if (w.d < d - 0.5) continue;
@@ -130,11 +130,13 @@ function stepEnemies(state, dt) {
           if (state.castle.hp <= 0) {
             state.castle.hp = 0;
             const breach = path.walls.findLast(({ slot }) => state.nightReport.breaches.includes(slot));
+            const breachedSlot = breach ? state.slots[breach.slot] : null;
             const standingWall = path.walls.some(({ slot }) => isAlive(state.slots[slot].building));
             state.result = {
               direction: state.regions[path.sourceId]?.name ?? null,
               enemy: def.name,
-              breach: breach ? state.regions[state.slots[breach.slot].regionId].name : null,
+              breach: breachedSlot ? state.regions[breachedSlot.regionId].name : null,
+              breachBuilding: breachedSlot?.building?.type ?? null,
               defence: def.flying && standingWall ? 'overflown' : standingWall ? null : 'open',
             };
             state.phase = 'lost';

@@ -104,7 +104,8 @@ function dispatch(action) {
 }
 
 function selectSlot(id) {
-  if (id != null && !guideStep(meta) && state.slots[id].building?.level === 1 && firstTip(meta, 'upgrade')) {
+  const building = id == null ? null : state.slots[id].building;
+  if (!guideStep(meta) && building?.level === 1 && CONFIG.upgrades[building.type] && firstTip(meta, 'upgrade')) {
     ui.showToast('Wähle beim ersten Upgrade einen Pfad für Stufe 2 und 3.'); saver.saveMeta(meta);
   }
   selectedSlot = id;

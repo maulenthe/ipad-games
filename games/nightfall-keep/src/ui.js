@@ -3,10 +3,10 @@ import { menuArt } from './menu-art.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { lastNight } from './sim/campaign.js';
-import { buildOptions, conquestInfo } from './sim/actions.js';
+import { buildOptions, conquestBenefits, conquestInfo } from './sim/actions.js';
 import { synergyBonus } from './sim/synergies.js';
 import { councilReason, hasDecree } from './sim/council.js';
-import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
+import { buildCostOf, buildRequirement, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -231,7 +231,7 @@ export function createUI(root, handlers) {
         ['Verlorene Burg-LP vor Reparatur', fmt(report.castleDamage)]);
     }
     if (report.wallsHeld !== undefined) {
-      rows.push(['Palisaden intakt', fmt(report.wallsHeld)], ['Palisaden in dieser Nacht gefallen', fmt(report.wallsLost)]);
+      rows.push(['Straßensperren intakt', fmt(report.wallsHeld)], ['Straßensperren in dieser Nacht gefallen', fmt(report.wallsLost)]);
     }
     const walls = (report.wallsHeld ?? 0) + (report.wallsLost ?? 0);
     openModal(el('h2', {}, (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night),
@@ -241,7 +241,7 @@ export function createUI(root, handlers) {
       el('dl', { class: 'night-report' },
         ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)])),
       ...(walls ? [el('meter', { class: 'report-walls', min: 0, max: walls, value: report.wallsHeld,
-        'aria-label': 'Intakte Palisaden am Ende der Nacht' })] : []),
+        'aria-label': 'Intakte Straßensperren am Ende der Nacht' })] : []),
       el('p', {}, report.strongest ? 'Meiste Schäden aus ' + report.strongest + ' · ' + fmt(report.damage) + ' LP'
         : report.seconds === undefined ? 'Die frühere Bilanz enthält nur Einkommen und Ruinen.' : 'Burg und Gebäude blieben unbeschädigt.'),
       ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
@@ -309,10 +309,11 @@ export function createUI(root, handlers) {
     if (def.thorns) parts.push(`${def.thorns} Schaden je gegnerischem Angriff`);
     if (def.pierceTargets) parts.push(`Durchschlag: +${def.pierceTargets} Ziele bis ${def.pierce}`);
     if (def.upgradeFactor) parts.push(`−${Math.round((1 - def.upgradeFactor) * 100)} % Upgradekosten`);
-    if (def.wallCostFactor) parts.push(`−${Math.round((1 - def.wallCostFactor) * 100)} % Palisadenkosten`);
+    if (def.wallCostFactor) parts.push(`−${Math.round((1 - def.wallCostFactor) * 100)} % Baukosten für Straßensperren`);
     if (def.wallHpFactor) parts.push(`+${Math.round((def.wallHpFactor - 1) * 100)} % Mauer-LP`);
     if (def.castleHpFactor) parts.push(`+${Math.round((def.castleHpFactor - 1) * 100)} % Burg-LP`);
     if (def.range) parts.push(`${def.damage} Schaden alle ${fmt(def.interval)} s · Reichweite ${fmt(def.range)}`);
+    if (def.guardDamage) parts.push(`+${def.guardDamage} Schaden je Treffer für Truppen im markierten Umkreis`);
     parts.push(`${fmt(maxHpOf(state, type, level, path))} LP`);
     return parts.join(' · ');
   }
@@ -334,12 +335,15 @@ export function createUI(root, handlers) {
     const options = Object.entries(CONFIG.buildings).filter(([, def]) => def.slot !== 'feature');
     buildSheet('Gebäude wählen', ...options.map(([type, def]) => {
       const cost = buildCostOf(state, type);
+      const requirement = buildRequirement(state, type);
       const rule = state.campaign === 'short' ? CONFIG.synergies.bonuses[type] : null;
-      return el('button', { class: 'btn option' + (state.gold < cost ? ' poor' : ''),
-        'data-build': type, onclick: () => handlers.onPickBuilding(type) },
+      const attrs = { class: 'btn option' + (state.gold < cost || requirement ? ' poor' : ''),
+        'data-build': type, onclick: () => handlers.onPickBuilding(type) };
+      if (requirement) attrs.disabled = '';
+      return el('button', attrs,
         buildingIcon(type, def.icon),
         el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, def.name),
-          el('span', { class: 'opt-desc' }, def.desc),
+          el('span', { class: 'opt-desc' }, requirement ?? def.desc),
           el('span', { class: 'opt-stat' }, statLine(state, type)),
           ...(rule ? [el('span', { class: 'opt-stat' }, 'Neben ' + CONFIG.buildings[rule.neighbor].name + ' · ' + synergyText(rule))] : [])),
         el('span', { class: 'opt-cost' }, fmt(cost) + ' Gold'));
@@ -354,6 +358,7 @@ export function createUI(root, handlers) {
     const instruction = def.slot === 'wall' ? 'Tippe auf eine Straße in deinem Reich.' : 'Tippe auf einen freien Ort in deinem Reich.';
     buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
       el('p', {}, preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
+      ...(def.guardDamage ? [el('p', { class: 'opt-stat' }, statLine(state, type))] : []),
       ...(links.length ? [el('ul', { class: 'placement-links' }, ...links.map(({ beneficiary, rule }) =>
         el('li', {}, CONFIG.buildings[beneficiary].name + ' · ' + synergyText(rule))))] : []),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
@@ -373,11 +378,14 @@ export function createUI(root, handlers) {
         const def = CONFIG.buildings[type];
         const cost = buildCostOf(state, type);
         const afford = state.gold >= cost;
-        body.push(el('button', { class: `btn option${afford ? '' : ' poor'}`, 'data-build': type, onclick: () => handlers.onBuild(slot.id, type) },
+        const requirement = buildRequirement(state, type);
+        const attrs = { class: `btn option${afford && !requirement ? '' : ' poor'}`, 'data-build': type, onclick: () => handlers.onBuild(slot.id, type) };
+        if (requirement) attrs.disabled = '';
+        body.push(el('button', attrs,
           buildingIcon(type, def.icon),
           el('span', { class: 'opt-text' },
             el('span', { class: 'opt-name' }, def.name),
-            el('span', { class: 'opt-desc' }, def.desc),
+            el('span', { class: 'opt-desc' }, requirement ?? def.desc),
             el('span', { class: 'opt-stat' }, statLine(state, type))),
           el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
       }
@@ -399,7 +407,7 @@ export function createUI(root, handlers) {
           el('span', { class: 'opt-cost' }, `🪙 ${cost}`)));
       } else {
         const options = upgradeOptions(state, b);
-        if (b.level === 1) body.push(el('p', { class: 'muted' }, 'Wähle einen Pfad für Stufe 2 und 3.'));
+        if (b.level === 1 && options.length) body.push(el('p', { class: 'muted' }, 'Wähle einen Pfad für Stufe 2 und 3.'));
         for (const { path, level, def, cost } of options) {
           body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onUpgrade(slot.id, path) },
             el('span', { class: 'opt-icon' }, def.icon),
@@ -438,12 +446,22 @@ export function createUI(root, handlers) {
 
   function openRegion(state, region) {
     const info = conquestInfo(state, region);
+    const benefit = conquestBenefits(state, region);
     const f = region.feature ? CONFIG.features[region.feature] : null;
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
     const gain = (icon, label) => el('li', {}, el('span', { 'aria-hidden': 'true' }, icon), el('strong', {}, label));
     const front = info.newFronts > 0 ? '+' + info.newFronts + ' Angriffsrichtung' + (info.newFronts === 1 ? '' : 'en')
-      : info.newFronts < 0 ? '−' + Math.abs(info.newFronts) + ' Angriffsrichtung' : 'Angriffsrichtungen bleiben gleich';
+      : info.newFronts < 0 ? '−' + Math.abs(info.newFronts) + ' Angriffsweg' : 'Gleich viele Angriffswege';
     const afford = !info.reason;
+    const comparison = [];
+    if (benefit) {
+      for (const [label, [before, after], unit] of [
+        ['Palisade bauen', benefit.palisadeCost, 'Gold'], ['Palisade', benefit.palisadeHp, 'LP'], ['Burg', benefit.castleHp, 'LP'],
+      ]) {
+        if (before !== after) comparison.push(el('li', {}, label, el('b', {}, `${fmt(before)} → ${fmt(after)} ${unit}`)));
+      }
+      if (benefit.income) comparison.push(el('li', {}, 'Ertrag am Morgen', el('b', {}, '+' + fmt(benefit.income) + ' Gold')));
+    }
     sheet.replaceChildren(
       el('div', { class: 'sheet-head' }, el('h3', {}, region.name), close),
       el('ul', { class: 'region-gains', 'aria-label': 'Eroberungsvorschau' },
@@ -451,7 +469,11 @@ export function createUI(root, handlers) {
         ...(f ? [gain(f.icon, f.name)] : []),
         ...(info.loot ? [gain('🪙', '+' + fmt(info.loot) + ' Gold Beute')] : []),
         gain('⚔', front)),
-      el('p', { class: 'opt-desc' }, 'In der Region kannst du frei bauen. Mit einem größeren Reich greifen mehr Gegner an.'),
+      ...(benefit?.unlocksGate ? [el('p', { class: 'region-unlock' }, '▣ Die Eroberung schaltet das Wachtor frei.')]: []),
+      ...(benefit && comparison.length ? [el('section', { class: 'conquest-benefit' },
+        el('h4', {}, 'Mit ' + CONFIG.buildings[benefit.building].name + ' · ' + fmt(benefit.cost) + ' Gold'),
+        el('ul', {}, ...comparison))] : []),
+      ...(info.nextApproaches.length ? [el('p', { class: 'opt-desc' }, 'Neue Angriffswege: ' + info.nextApproaches.join(' und ') + '.')] : []),
       el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
         el('span', { class: 'opt-icon' }, '⚑'),
         el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Region erobern'),
@@ -480,9 +502,10 @@ export function createUI(root, handlers) {
       won && result ? el('p', {}, result.castle ? 'Die Burg hatte am Ende mindestens die Hälfte ihrer LP.' : 'Der Burg fehlte am Ende mehr als die Hälfte ihrer LP.') : '',
       won && result ? el('p', {}, result.buildings ? 'Kein Gebäude ging verloren.' : 'In der Kampagne gingen Gebäude verloren.') : '',
       !won && result?.direction ? el('p', {}, 'Letzter Angriff aus ' + result.direction + ' · ' + result.enemy + '.') : '',
-      !won && result?.breach ? el('p', {}, 'Die Palisade in ' + result.breach + ' fiel in dieser Nacht.') : '',
-      !won && result?.defence === 'overflown' ? el('p', {}, 'Der Gegner überflog die Palisaden dieser Straße.') : '',
-      !won && result?.defence === 'open' && !result.breach ? el('p', {}, 'Auf dieser Straße stand keine intakte Palisade.') : '',
+      !won && result?.breach ? el('p', {}, (result.breachBuilding === 'gate' ? 'Das Wachtor in ' : 'Die Palisade in ')
+        + result.breach + ' fiel in dieser Nacht.') : '',
+      !won && result?.defence === 'overflown' ? el('p', {}, 'Der Gegner überflog die Straßensperren.') : '',
+      !won && result?.defence === 'open' && !result.breach ? el('p', {}, 'Auf dieser Straße stand keine intakte Sperre.') : '',
       el('div', { class: 'stats' },
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),

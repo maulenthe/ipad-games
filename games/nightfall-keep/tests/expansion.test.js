@@ -3,11 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, step } from '../src/sim/state.js';
-import { applyAction, conquestInfo } from '../src/sim/actions.js';
+import { applyAction, conquestBenefits, conquestInfo } from '../src/sim/actions.js';
 import { buildCostOf, castleMaxHp, isFrontier } from '../src/sim/rules.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { runNight, DT } from './helpers.js';
+import { runNight, solidBot, DT } from './helpers.js';
 import { planNight } from '../src/sim/waves.js';
+import { wallAhead } from '../src/sim/combat.js';
+import { stepTroops } from '../src/sim/troops.js';
 
 const heartSlot = (s) => s.slots.find((x) => x.kind === 'build' && x.regionId === 0 && !x.building);
 const region = (s, key) => s.regions.find((g) => g.key === key);
@@ -131,6 +133,97 @@ test('lumberjack halves palisade cost, mason adds palisade and castle LP', () =>
   const wall = s.slots.find((x) => x.kind === 'wall' && x.regionId === 0);
   applyAction(s, { type: 'build', slot: wall.id, building: 'palisade' });
   assert.equal(wall.building.maxHp, Math.round(CONFIG.buildings.palisade.hp * CONFIG.buildings.mason.wallHpFactor));
+});
+
+test('forest and quarry previews quote the exact benefits and future roads', () => {
+  const s = withTroops();
+  const east = region(s, 'e1');
+  const west = region(s, 'w1');
+  const forest = conquestBenefits(s, east);
+  const quarry = conquestBenefits(s, west);
+  assert.equal(forest.unlocksGate, true);
+  assert.equal(quarry.unlocksGate, false);
+  assert.ok(forest.palisadeCost[0] > forest.palisadeCost[1]);
+  assert.ok(quarry.palisadeHp[0] < quarry.palisadeHp[1]);
+  assert.ok(quarry.castleHp[0] < quarry.castleHp[1]);
+  const next = conquestInfo(s, east).nextApproaches;
+  assert.deepEqual(next, s.regions.filter((area) => area.parent === east.id).map((area) => area.name));
+  assert.ok(applyAction(s, { type: 'conquer', region: east.id }).ok);
+  const field = s.slots.find((slot) => slot.regionId === east.id && slot.kind === 'feature');
+  assert.ok(applyAction(s, { type: 'build', slot: field.id, building: forest.building }).ok);
+  assert.equal(buildCostOf(s, 'palisade'), forest.palisadeCost[1]);
+  assert.equal(conquestBenefits(s, region(s, 'ese2')).unlocksGate, false);
+});
+
+test('taking a forest unlocks the lower-LP gate that blocks a road and supports nearby troops', () => {
+  const s = withTroops();
+  const wall = s.slots.find((slot) => slot.kind === 'wall' && slot.regionId === 0);
+  const action = { type: 'build', slot: wall.id, building: 'gate' };
+  assert.match(applyAction(s, action).reason, /Wald/);
+  assert.ok(applyAction(s, { type: 'conquer', region: region(s, 'e1').id }).ok);
+  assert.ok(applyAction(s, action).ok);
+  assert.ok(wall.building.maxHp < CONFIG.buildings.palisade.hp);
+  const road = s.paths.find((p) => p.walls.some((barrier) => barrier.slot === wall.id));
+  assert.equal(wallAhead(s, road, 0).slot, wall.id);
+  assert.deepEqual(deserialize(serialize(s)), s);
+  const [troop] = s.troops;
+  const enemy = { type: 'raider', id: 99, x: wall.x + 10, y: wall.y };
+  s.enemies.push(enemy);
+  const damage = () => {
+    Object.assign(troop, { x: enemy.x, y: enemy.y, postX: enemy.x, postY: enemy.y, cd: 0 });
+    let dealt;
+    stepTroops(s, DT, (_state, _enemy, amount) => { dealt = amount; });
+    return dealt;
+  };
+  assert.equal(damage(), CONFIG.troops.damage + CONFIG.buildings.gate.guardDamage);
+  assert.ok(applyAction(s, { type: 'upgrade', slot: wall.id, path: 'watch' }).ok);
+  assert.equal(damage(), CONFIG.troops.damage + CONFIG.upgrades.gate.watch[0].guardDamage);
+  wall.building.ruined = true;
+  assert.equal(damage(), CONFIG.troops.damage);
+});
+
+test('v12 losses retain the old palisade as their breach cause', () => {
+  const state = createState(1);
+  state.saveVersion = 12;
+  state.phase = 'lost';
+  state.result = { direction: 'Westfels', breach: 'Kronland' };
+  const loaded = deserialize(serialize(state));
+  assert.equal(loaded.result.breachBuilding, 'palisade');
+  assert.equal(loaded.result.breach, state.result.breach);
+});
+
+test('wood and stone strategies finish the short campaign without night actions', () => {
+  for (const [key, resource] of [['e1', 'lumber'], ['w1', 'mason']]) {
+    for (const seed of [3, 7, 13]) {
+      const state = createState(seed, 'normal', 'short');
+      const target = region(state, key);
+      let acquiredResource = false;
+      let builtGate = false;
+      while (state.phase === 'day') {
+        const { cost, reason } = conquestInfo(state, target);
+        if (state.night >= 3 && !reason && state.gold >= cost.gold + CONFIG.buildings.lumber.cost) {
+          applyAction(state, { type: 'conquer', region: target.id });
+        }
+        if (target.owned) {
+          const field = state.slots.find((slot) => slot.regionId === target.id && slot.kind === 'feature');
+          if (!field.building) {
+            acquiredResource = applyAction(state, { type: 'build', slot: field.id, building: resource }).ok;
+          }
+          if (resource === 'lumber' && !builtGate) {
+            const road = state.paths.find((path) => state.regions[path.sourceId].parent === target.id);
+            builtGate = applyAction(state, { type: 'build', slot: road.walls[0].slot, building: 'gate' }).ok;
+          }
+        }
+        solidBot.day(state);
+        runNight(state);
+      }
+      const label = resource + ' · Seed ' + seed;
+      assert.equal(state.phase, 'won', label);
+      assert.ok(acquiredResource, label);
+      assert.equal(builtGate, resource === 'lumber', label);
+      assert.ok(state.time >= 20 * 60 && state.time <= 30 * 60, label);
+    }
+  }
 });
 
 test('barracks: trains one troop per morning up to its cap', () => {

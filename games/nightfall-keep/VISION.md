@@ -8,8 +8,8 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 
 1. [x] **Einstieg:** Hauptmenü, Schwierigkeit, Anleitung und Weiterspielen.
 2. [x] **Freies Bauen:** Platziere, versetze, rüste um und reiße ab. Das Bau-Menü zeigt Wirkung und Kosten.
-3. [ ] **Festungsbau:** Mauern, Türme, Tore und Fallen. Drei Nachbarschaftsboni sind sichtbar. Tore und Fallen folgen.
-4. [x] **Expansion:** Die Vorschau zeigt Beute, Rohstoffe, Bauplätze und neue Angriffsrichtungen.
+3. [ ] **Festungsbau:** Mauern, Türme und Wachtore stehen. Ein Wachtor verstärkt nahe Truppen, hat aber weniger LP als die Palisade. Fallen folgen.
+4. [x] **Expansion:** Die Vorschau zeigt Beute, Rohstoffe, Bauplätze, neue Angriffswege und die konkreten Auswirkungen auf Verteidigung und Ertrag.
 5. [x] **Nacht:** Die Verteidigung kämpft automatisch. Überspringe sie mit einer fünf Sekunden langen Zusammenfassung. Die Morgenbilanz zeigt Burgschaden, Palisaden und die gefährlichste Straße.
 6. [ ] **Kampagne und Endlos:** Spiele Karten mit unterschiedlichen Siegzielen. Überlebe zehn Nächte, besiege einen Boss oder baue die Burg aus. Die erste Zielvariante steht mit NK-018.
 7. [ ] **Spielzeit und Balance:** Die Kampagne zielt auf 20–30 Minuten. Prüfe jede Karte per Bot. Mauern und Schützen gewinnen auf der ersten Karte. Untätige Reiche verlieren früh.

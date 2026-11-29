@@ -10,11 +10,13 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Nebel** | Die Darstellung uneroberter Regionen. | Dunkelheit (als Begriff), Fog |
 | **Straße** | Der Weg, auf dem Gegner zur Burg laufen. | Pfad, Weg, Lane |
 | **Bauplatz** | Fester runder Platz für Haus oder Bogenturm. | Slot, Feld |
-| **Straßenplatz** | Fester Platz direkt auf einer Straße. Nur für Palisaden. | Mauerplatz, Torplatz |
+| **Straßenplatz** | Fester Platz direkt auf einer Straße für eine Palisade oder ein Wachtor. | Mauerplatz, Torplatz |
 | **Gebäude** | Alles, was auf einem Bauplatz oder Straßenplatz steht. | Bauwerk |
 | **Haus** | Gebäude. Bringt jeden Morgen Gold. | Hütte |
 | **Bogenturm** | Gebäude. Schießt automatisch auf Gegner in Reichweite. | Turm (allein), Schützenturm |
 | **Palisade** | Gebäude auf einem Straßenplatz. Sperrt die Straße. | Mauer, Wall, Barrikade |
+| **Wachtor** | Sperrt die Straße und verstärkt nahe Truppen. Wird nach der Eroberung eines Waldes verfügbar. | Torhaus |
+| **Straßensperre** | Sammelbegriff für Palisade und Wachtor in der Nachtbilanz. | Blockade |
 | **Ruine** | Ein zerstörtes Gebäude. Bringt nichts, bis du es wieder aufbaust. | Trümmer |
 | **Wiederaufbau** | Eine Ruine für einen Teil der Baukosten wieder herstellen. | Reparatur |
 | **LP** | Lebenspunkte eines Gebäudes, der Burg oder eines Gegners. | HP, Leben |
@@ -33,8 +35,8 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Kaserne** | Gebäude. Bildet Truppen aus. | Lager, Barracke |
 | **Truppen** | Soldaten aus der Kaserne. Sie verteidigen nachts und erobern Regionen. | Soldaten, Einheiten |
 | **Mine** | Gebäude auf einer Goldmine. Bringt jeden Morgen viel Gold. | Bergwerk |
-| **Holzfäller** | Gebäude im Wald. Palisaden kosten die Hälfte. | Sägewerk |
-| **Steinmetz** | Gebäude am Steinbruch. Palisaden und Burg haben 50 % mehr LP. | Maurer |
+| **Holzfäller** | Gebäude im Wald. Palisaden und Wachtore kosten die Hälfte. | Sägewerk |
+| **Steinmetz** | Gebäude am Steinbruch. Straßensperren und Burg haben 50 % mehr LP. | Maurer |
 | **Gegner** | Alle feindlichen Einheiten. | Feinde, Monster |
 | **Plünderer** | Standard-Gegner. | Räuber, Banditen |
 | **Königsfähigkeit** | Eine Fähigkeit, die du nachts einsetzt. | Zauber, Skill |
