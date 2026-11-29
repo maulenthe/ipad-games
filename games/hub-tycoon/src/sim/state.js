@@ -11,7 +11,7 @@ import { scenarioFor, scenarioOpeningMinute, scenarioOpeningSeconds, scenarioPro
 import { newUpgrades } from './airport.js';
 import { loanPayment, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -55,6 +55,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     day: 0, // game days since start (float)
     secondsPerDay,
     scenarioOpening: Boolean(scenario),
+    chapterRules: Boolean(scenario),
     gentleDemand: quietStart || Boolean(scenario),
     scenarioEndDay: scenario?.days ?? null,
     lastDay: 0, // last processed whole day

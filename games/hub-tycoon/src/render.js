@@ -1,8 +1,8 @@
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { openingGoal } from './sim/early-game.js';
-import { drawSprite, loadSprite } from './sprites.js';
+import { drawSprite, loadSprite, planeSpriteNames, terminalSpriteName } from './sprites.js';
 import { CONFIG } from './config.js';
-import { colorWash, disk, drawAirportFacilities } from './drawing.js';
+import { colorWash, disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { LAND, WATER } from './mapdata.js';
@@ -36,8 +36,8 @@ function ease(t) {
 }
 
 export function createRenderer(canvas) {
-  const turbopropSprite = loadSprite('plane-turboprop');
-  const terminalSprite = loadSprite('airport-terminal');
+  const planeSprites = Object.fromEntries(Object.entries(planeSpriteNames).map(([type, name]) => [type, loadSprite(name)]));
+  const terminalSprites = [1, 2, 3].map((level) => loadSprite(terminalSpriteName(level)));
   const ctx = canvas.getContext('2d');
   // Static map layer, re-rendered only when the camera or viewport changes.
   const mapLayer = document.createElement('canvas');
@@ -168,23 +168,16 @@ export function createRenderer(canvas) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
-    if (type === 'turboprop' && drawSprite(ctx, turbopropSprite, 0, 0, s * 3)) {
+    ctx.rotate(Math.PI / 2); // Aircraft sprites face north; the route angle points east at zero.
+    const drawn = drawSprite(ctx, planeSprites[type], 0, 0, s * 3.4);
+    ctx.rotate(-Math.PI / 2);
+    if (drawn) {
       ctx.fillStyle = color;
       ctx.fillRect(-s * 0.72, -s * 0.09, s * 0.48, s * 0.18);
       ctx.restore();
       return;
     }
-    ctx.beginPath();
-    ctx.moveTo(s * 1.3, 0);
-    ctx.lineTo(-s * 0.85, s * 0.8);
-    ctx.lineTo(-s * 0.45, 0);
-    ctx.lineTo(-s * 0.85, -s * 0.8);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.lineWidth = 2 * px;
-    ctx.strokeStyle = K.white;
-    ctx.stroke();
+    drawPlaneSymbol(ctx, s, color, 2 * px);
     ctx.restore();
   }
 
@@ -291,7 +284,8 @@ export function createRenderer(canvas) {
       const rr = r * (active ? 1.18 : 1) * (0.6 + 0.4 * appear);
       ctx.globalAlpha = appear;
       drawAirportFacilities(ctx, c.x, c.y, rr, ap.upgrades, px);
-      if (ap.upgrades.terminal > 0) drawSprite(ctx, terminalSprite, c.x, c.y - rr * 0.95, rr * 2.6);
+      const terminalSprite = terminalSprites[ap.upgrades.terminal - 1];
+      if (terminalSprite) drawSprite(ctx, terminalSprite, c.x, c.y - rr * 0.95, rr * 2.6);
       disk(ctx, c.x, c.y, rr, K.white, K.ink, L.airportOutline * px);
       drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45);
       if (state.hubs.includes(id)) {

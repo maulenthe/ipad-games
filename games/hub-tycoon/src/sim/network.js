@@ -2,14 +2,15 @@
 // The routing table is derived from the routes (never stored in the save) and cached per network layout.
 import { CONFIG } from '../config.js';
 import { distanceKm } from './geo.js';
+import { chapterIncludes } from './scenarios.js';
 
 const N = CONFIG.network;
 let cacheKey = '';
 let cacheTable = null;
 
-function signature(state) {
+function signature(state, transfers) {
   const parts = state.routes.map((r) => (r.a < r.b ? `${r.a}${r.b}` : `${r.b}${r.a}`)).sort();
-  return `${parts.join(',')}|${[...state.hubs].sort().join(',')}`;
+  return `${parts.join(',')}|${[...state.hubs].sort().join(',')}|${transfers}`;
 }
 
 export function isHub(state, city) {
@@ -20,7 +21,7 @@ export function isHub(state, city) {
  * Best itinerary per (from, dest): { next, via, dist, transfers }.
  * Passengers prefer short trips, a hub as the transfer point, and reject big detours.
  */
-function buildTable(state) {
+function buildTable(state, transfers) {
   const adj = new Map();
   for (const r of state.routes) {
     if (!adj.has(r.a)) adj.set(r.a, []);
@@ -33,7 +34,7 @@ function buildTable(state) {
   for (const from of [...adj.keys()].sort()) {
     const row = new Map();
     for (const k of adj.get(from)) row.set(k, { next: k, via: null, dist: distanceKm(from, k), transfers: 0 });
-    if (N.maxTransfers >= 1) {
+    if (transfers) {
       for (const k of adj.get(from)) {
         const d1 = distanceKm(from, k);
         const weight = isHub(state, k) ? N.hubPathWeight : 1;
@@ -54,10 +55,11 @@ function buildTable(state) {
 }
 
 function table(state) {
-  const key = signature(state);
+  const transfers = N.maxTransfers >= 1 && chapterIncludes(state, 'transfers');
+  const key = signature(state, transfers);
   if (key !== cacheKey) {
     cacheKey = key;
-    cacheTable = buildTable(state);
+    cacheTable = buildTable(state, transfers);
   }
   return cacheTable;
 }

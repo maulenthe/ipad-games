@@ -4,6 +4,8 @@ import { el, icon } from './ui.js';
 import { symbolIcon } from './shapes.js';
 import { routeColor } from './render.js';
 import { THEME } from './theme.js';
+import { disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
+import { planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
 import { CITY, distanceKm } from './sim/geo.js';
 import { capacity, weeklyDemand } from './sim/demand.js';
 import { fare } from './sim/flights.js';
@@ -14,6 +16,7 @@ import { money, int } from './sim/format.js';
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
 import { bankruptcyForecast, loanPayment, weeklyOverhead } from './sim/finance.js';
+import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -42,7 +45,7 @@ const models = Object.entries(CONFIG.planes);
 const routeName = (r) => `${CITY[r.a].name} – ${CITY[r.b].name}`;
 
 function fleetOptions(state, route = null) {
-  return models.map(([type, model]) => {
+  return models.filter(([type]) => type === 'turboprop' || chapterIncludes(state, 'jets')).map(([type, model]) => {
     const idle = route && state.planes.some((p) => p.route === null && p.type === type);
     const inRange = !route || canServe(route, model);
     const unlocked = planeUnlocked(state, model);
@@ -58,10 +61,20 @@ function fleetOptions(state, route = null) {
 
 function modelButton({ type, detail, enabled }, action, ctx) {
   const model = CONFIG.planes[type];
-  return el('button', { class: 'btn fleet-model', disabled: enabled ? null : '', onclick: () => ctx.dispatch({ ...action, planeType: type }) },
-    el('b', {}, model.name),
-    action.type === 'buyPlane' ? el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`) : null,
-    el('small', {}, detail));
+  const preview = action.type === 'buyPlane' ? spritePreview(planeSpriteNames[type], 96, (ctx, center) => {
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(-Math.PI / 2);
+    drawPlaneSymbol(ctx, center / 2, THEME.color.gate, 3);
+    ctx.restore();
+  }) : null;
+  return el('button', { class: preview ? 'btn fleet-model illustrated' : 'btn fleet-model', disabled: enabled ? null : '',
+    onclick: () => ctx.dispatch({ ...action, planeType: type }) },
+    preview,
+    el('span', { class: 'fleet-model-label' },
+      el('b', {}, model.name),
+      action.type === 'buyPlane' ? el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`) : null,
+      el('small', {}, detail)));
 }
 
 export function movePanel(state, planeId, ctx) {
@@ -118,8 +131,9 @@ export function routePanel(state, routeId, ctx) {
   const load = lw && lw.seats > 0 ? Math.round((100 * lw.boarded) / lw.seats) : null;
   const demand = Math.round(weeklyDemand(state, r.a, r.b, r.tier) + weeklyDemand(state, r.b, r.a, r.tier));
   const weeklySeats = seatsPerWeek(r, planes, state);
+  const priceLock = chapterRestriction(state, 'finance');
   const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.pending?.id, p.refit, p.canMove]),
-    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly]);
+    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly, priceLock]);
   const build = () => {
     return [
       el('div', { class: 'side-head' },
@@ -128,12 +142,12 @@ export function routePanel(state, routeId, ctx) {
         el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
       el('p', { class: 'muted' }, `${int(dist)} km`),
       routeMonth(monthNo, monthly),
-      el('h4', {}, 'Ticketpreis'),
-      el('div', { class: 'seg' }, ...P.tiers.map((t) => el('button', {
+      priceLock ? row('Ticketpreis', fare(dist, r.tier, state.profile) + ' €') : el('h4', {}, 'Ticketpreis'),
+      !priceLock ? el('div', { class: 'seg' }, ...P.tiers.map((t) => el('button', {
         class: `btn seg-btn ${r.tier === t ? 'active' : ''}`,
         onclick: () => ctx.dispatch({ type: 'setPriceTier', routeId: r.id, tier: t }),
-      }, el('span', {}, P[t].name), el('small', {}, `${fare(dist, t, state.profile)} €`)))),
-      el('p', { class: 'muted' }, TIER_HINT[r.tier]),
+      }, el('span', {}, P[t].name), el('small', {}, `${fare(dist, t, state.profile)} €`)))) : null,
+      el('p', { class: 'muted' }, priceLock ?? TIER_HINT[r.tier]),
       el('div', { class: 'planes' },
         el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
         el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'unassignPlane', routeId: r.id }), disabled: planes.length === 0 ? '' : null }, '－')),
@@ -153,7 +167,7 @@ export function routePanel(state, routeId, ctx) {
       el('h4', {}, 'Wartende Passagiere'),
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.a].name} → ${CITY[r.b].name}`), el('b', {}, int(wAB))),
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.b].name} → ${CITY[r.a].name}`), el('b', {}, int(wBA))),
-      el('p', { class: 'muted' }, 'Zählt auch Umsteiger, die mit dieser Route weiterfliegen.'),
+      chapterIncludes(state, 'transfers') ? el('p', { class: 'muted' }, 'Zählt auch Umsteiger, die mit dieser Route weiterfliegen.') : null,
       el('h4', {}, 'Letzte Woche'),
       lw
         ? el('div', {},
@@ -188,8 +202,9 @@ export function airportPanel(state, id, ctx) {
   const routes = state.routes.filter((r) => r.a === id || r.b === id);
   const hub = state.hubs.includes(id);
   const A = CONFIG.airports;
+  const airportLock = chapterRestriction(state, 'airports');
   const canHub = routes.length >= N.hubMinRoutes && ap.upgrades.terminal >= A.hubTerminalLevel;
-  const upgrades = Object.entries(A.upgrades).map(([kind, def]) => {
+  const upgrades = airportLock ? [] : Object.entries(A.upgrades).map(([kind, def]) => {
     const price = upgradePrice(id, ap.upgrades, kind);
     return { kind, name: def.name, price, available: price !== null && state.cash >= price };
   });
@@ -211,7 +226,14 @@ export function airportPanel(state, id, ctx) {
     row('Terminal', `${int(total)} / ${int(cap)}`, ap.full ? 'bad' : ''),
     ap.overload > 0 ? row('Überlastung', `${ap.overload.toLocaleString('de-DE', { maximumFractionDigits: 1 })} / ${CONFIG.airports.overloadGraceDays} Tage`, 'bad') : null,
     ap.full ? el('p', { class: 'warn-text' }, `Das Terminal ist voll. Setze mehr Flugzeuge ein. Nach ${CONFIG.airports.overloadGraceDays} vollen Tagen sinkt die Reputation.`) : null,
-    el('h4', {}, 'Flughafen ausbauen'),
+    airportLock ? el('p', { class: 'muted' }, 'Flughafenausbau und Hubs: ' + airportLock) : el('h4', {}, 'Flughafen ausbauen'),
+    !airportLock ? el('div', { class: 'terminal-preview' },
+      spritePreview(terminalSpriteName(ap.upgrades.terminal), 176, (ctx, center) => {
+        const radius = 18 + ap.upgrades.terminal * 4;
+        drawAirportFacilities(ctx, center, center, radius * 2, ap.upgrades, 2);
+        disk(ctx, center, center, radius * 2, THEME.color.paper, THEME.color.ink, 2);
+      }),
+      el('b', {}, ap.upgrades.terminal ? 'Terminal · Stufe ' + ap.upgrades.terminal : 'Basis-Terminal')) : null,
     ...upgrades.map(({ kind, name, price, available }) => el('button', {
       class: 'btn airport-upgrade', disabled: available ? null : '', 'data-upgrade': kind,
       onclick: () => ctx.dispatch({ type: 'upgradeAirport', city: id, kind }),
@@ -226,8 +248,8 @@ export function airportPanel(state, id, ctx) {
           el('span', {}, symbol(dest), ` ${CITY[dest].name}`, next !== dest ? el('small', { class: 'via' }, ` über ${CITY[next].name}`) : null),
           el('b', {}, int(n)));
       })),
-    el('h4', {}, 'Hub'),
-    hub
+    !airportLock ? el('h4', {}, 'Hub') : null,
+    airportLock ? null : hub
       ? el('p', {}, `Umsteiger bringen hier +${Math.round(N.hubBonus * 100)} % Erlös. Das Terminal hat +${Math.round(N.hubCapacityBonus * 100)} % Plätze. Mehr Reisende wählen Verbindungen über ${c.name}. Gebühr: ${money(N.hubFeePerWeek)} pro Woche.`)
       : el('div', {},
         el('p', { class: 'muted' }, canHub
@@ -313,21 +335,23 @@ export function monthReport(state, ctx) {
 export function scenarioResult(state, progress, { retry, next, nextLocked, loss, menu }) {
   const { name, delivered, stars, targets } = progress;
   return [
-    el('h2', {}, stars ? 'Szenario geschafft' : 'Szenario beendet'),
+    el('h2', {}, stars ? 'Kapitel geschafft' : 'Kapitel beendet'),
     el('p', {}, name + ' · ' + stars + ' von ' + targets.length + ' Sternen'),
     loss ? el('p', { class: 'warn-text' }, loss) : null,
     row('Passagiere am Ziel', int(delivered)),
     el('ul', { class: 'result-targets' }, ...targets.map((target, i) => {
       const missing = Math.max(0, target - delivered);
+      const earned = !loss && i < stars;
       return el('li', {},
-        el('strong', {}, icon('star', 16), ' Stern ' + (i + 1) + ' · ' + int(target)),
+        el('strong', {}, el('span', { class: earned ? 'result-star earned' : 'result-star', 'aria-hidden': 'true' },
+          icon('star', 16)), ' Stern ' + (i + 1) + ' · ' + int(target)),
         el('span', {}, missing ? 'Es fehlen ' + int(missing) : loss ? 'Nicht gewertet' : 'Erreicht'));
     })),
     state.lastWeek ? row('Gewinn letzte Woche', money(state.lastWeek.profit), state.lastWeek.profit < 0 ? 'bad' : 'good') : null,
     row('Reputation', int(state.reputation) + ' / ' + CONFIG.reputation.max),
     el('button', { class: 'btn wide accent', onclick: retry }, 'Noch einmal spielen'),
-    next ? el('button', { class: 'btn wide', onclick: next }, 'Nächstes Szenario spielen') : null,
-    nextLocked ? el('p', { class: 'muted' }, 'Erreiche einen Stern, um das nächste Szenario freizuschalten.') : null,
+    next ? el('button', { class: 'btn wide', onclick: next }, 'Nächstes Kapitel spielen') : null,
+    nextLocked ? el('p', { class: 'muted' }, 'Erreiche einen Stern, um das nächste Kapitel freizuschalten.') : null,
     el('button', { class: 'btn wide', onclick: menu }, 'Hauptmenü'),
   ];
 }
@@ -336,6 +360,7 @@ export function financePanel(state, { confirm, request, close }) {
   const { amount, termWeeks, interestPerWeek } = CONFIG.economy.loan;
   const forecast = bankruptcyForecast(state);
   const loan = state.loanBalance;
+  const restriction = chapterRestriction(state, 'finance');
   const payment = loanPayment(loan || amount);
   return [
     el('h2', {}, confirm ? 'Kredit aufnehmen?' : 'Finanzen'),
@@ -346,11 +371,11 @@ export function financePanel(state, { confirm, request, close }) {
       ? 'Bei gleichem Verlauf droht die Pleite in 1 Woche.'
       : 'Bei gleichem Verlauf droht die Pleite in ' + int(forecast) + ' Wochen.') : null,
     el('h3', {}, 'Kredit'),
-    row(loan ? 'Restschuld' : 'Kreditbetrag', money(loan || amount)),
-    row('Tilgung pro Woche', money(payment.principal)),
-    row('Zinsen nächste Woche', money(payment.interest)),
-    el('p', { class: 'muted' }, (interestPerWeek * 100).toLocaleString('de-DE') + ' % Zins auf die Restschuld pro Woche. Laufzeit bei Aufnahme: ' + termWeeks + ' Wochen.'),
-    !loan ? el('button', { class: 'btn wide accent', onclick: request }, confirm ? 'Kredit verbindlich aufnehmen' : 'Kredit aufnehmen') : null,
+    restriction ? el('p', { class: 'muted' }, restriction) : row(loan ? 'Restschuld' : 'Kreditbetrag', money(loan || amount)),
+    restriction ? null : row('Tilgung pro Woche', money(payment.principal)),
+    restriction ? null : row('Zinsen nächste Woche', money(payment.interest)),
+    restriction ? null : el('p', { class: 'muted' }, (interestPerWeek * 100).toLocaleString('de-DE') + ' % Zins auf die Restschuld pro Woche. Laufzeit bei Aufnahme: ' + termWeeks + ' Wochen.'),
+    !loan && !restriction ? el('button', { class: 'btn wide accent', onclick: request }, confirm ? 'Kredit verbindlich aufnehmen' : 'Kredit aufnehmen') : null,
     el('button', { class: 'btn wide', onclick: close }, confirm ? 'Abbrechen' : 'Schließen'),
   ];
 }

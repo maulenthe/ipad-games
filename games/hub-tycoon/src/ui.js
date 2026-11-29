@@ -127,7 +127,7 @@ export function createUI(root, handlers) {
           ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
         el('div', { class: 'home-actions' },
           ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
-          menuButton('Szenarien', openScenarios, !canResume),
+          menuButton('Kampagne', openScenarios, !canResume),
           menuButton('Freies Spiel', () => confirmNewGame('free')),
           menuButton('Anleitung', openHelp),
           menuButton('Einstellungen', openSettings))),
@@ -161,7 +161,7 @@ export function createUI(root, handlers) {
     const { canResume } = handlers.sessionInfo();
     if (!canResume) { chooseProfile(mode); return; }
     showMenuPanel(
-      el('h2', {}, mode === 'free' ? 'Freies Spiel beginnen?' : 'Szenario beginnen?'),
+      el('h2', {}, mode === 'free' ? 'Freies Spiel beginnen?' : 'Kapitel beginnen?'),
       el('p', {}, 'Der aktuelle Spielstand wird ersetzt.'),
       menuButton('Profil wählen', () => chooseProfile(mode), true),
       menuButton('Abbrechen', openMenu),
@@ -170,17 +170,20 @@ export function createUI(root, handlers) {
 
   function openScenarios() {
     const { unlockedScenario } = handlers.sessionInfo();
-    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, passengers, intro }], index) =>
-      el('section', {},
+    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, secondsPerDay, passengers, intro, chapter }], index) =>
+      el('section', { class: index <= unlockedScenario ? 'chapter-ready' : 'chapter-locked' },
+        el('div', { class: 'chapter-label' }, icon(index <= unlockedScenario ? 'plane' : 'lock', 16),
+          'Kapitel ' + (index + 1) + ' · ' + chapter.title),
         el('h3', {}, name),
         el('p', {}, intro),
-        el('p', { class: 'muted' }, days / CONFIG.time.daysPerWeek + ' Wochen.'),
+        el('p', { class: 'chapter-tools' }, chapter.tools),
+        el('p', { class: 'muted' }, 'Ca. ' + Math.round(days * (secondsPerDay ?? CONFIG.time.secondsPerDay) / CONFIG.scenarioOpening.secondsPerMinute) + ' Min. bei 1×'),
         el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
           el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + count.toLocaleString('de-DE') + ' Passagiere'))),
         index <= unlockedScenario
           ? menuButton(name + ' spielen', () => confirmNewGame(mode), true)
-          : el('p', { class: 'muted scenario-lock' }, icon('lock', 17), 'Erreiche im vorigen Szenario einen Stern.')));
-    showMenuPanel(el('h2', {}, 'Szenarien'), el('div', { class: 'scenario-select' }, ...choices), menuButton('Zurück', openMenu));
+          : el('p', { class: 'muted scenario-lock' }, 'Erreiche im vorigen Kapitel einen Stern.')));
+    showMenuPanel(el('h2', {}, 'Europa-Kampagne'), el('div', { class: 'scenario-select' }, ...choices), menuButton('Zurück', openMenu));
     modal.firstElementChild.classList.add('scenario-panel');
   }
 
@@ -265,7 +268,7 @@ export function createUI(root, handlers) {
         button.disabled = locked && value !== 0;
       }
     },
-    showTutorial(text, index, selector, points, canContinue) {
+    showTutorial(text, index, selector, points, canContinue, total) {
       const visible = Boolean(text) && modal.classList.contains('hidden');
       const focus = visible && selector ? root.querySelector(selector) : null;
       if (focus !== guideFocus) {
@@ -281,7 +284,7 @@ export function createUI(root, handlers) {
         if (point) marker.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, -50%)`;
       }
       if (!visible) return;
-      const heading = `Erste Route · ${index + 1} / ${CONFIG.tutorial.steps.length}`;
+      const heading = `Erste Route · ${index + 1} / ${total}`;
       if (guideTitle.textContent !== heading) guideTitle.textContent = heading;
       if (guideText.textContent !== text) guideText.textContent = text;
       guideNext.hidden = !canContinue;
@@ -317,7 +320,7 @@ export function createUI(root, handlers) {
       if (!progress) return;
       const { name, delivered, remaining, stars, targets } = progress;
       const target = targets[stars] ?? targets.at(-1);
-      objective.replaceChildren(
+      const details = [
         el('div', { class: 'objective-heading' }, el('strong', {}, name),
           el('span', {}, remaining === 1 ? '1 Tag übrig' : int(remaining) + ' Tage übrig')),
         el('div', { class: 'objective-summary' },
@@ -329,7 +332,9 @@ export function createUI(root, handlers) {
           el('span', {}, 'Ruhiger Start · ' + (minute + 1) + ' / ' + CONFIG.scenarioOpening.minutes + ' Min.'),
           el('span', { class: 'opening-ticks', 'aria-hidden': 'true' },
             ...Array.from({ length: CONFIG.scenarioOpening.minutes }, (_, index) =>
-              el('i', { class: index <= minute ? 'current' : '' })))) : null);
+              el('i', { class: index <= minute ? 'current' : '' })))) : null,
+      ];
+      objective.replaceChildren(...details.filter(Boolean));
     },
     /** Rebuild the fleet bar when `key` changes. */
     setFleet(key, build) {
@@ -337,8 +342,10 @@ export function createUI(root, handlers) {
       lastFleet = key;
       fleet.replaceChildren(...build().filter(Boolean));
     },
-    setDevelopmentBadge(on) {
-      bar.querySelector('#development-btn').classList.toggle('new', on);
+    setDevelopmentBadge(on, available) {
+      const button = bar.querySelector('#development-btn');
+      button.classList.toggle('new', on);
+      button.hidden = !available;
     },
     setReportBadge(on) {
       bar.querySelector('#report-btn').classList.toggle('new', on);

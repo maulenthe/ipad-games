@@ -26,7 +26,10 @@ function play(mode, seed, profile, active) {
         const { routeId } = act(state, { type: 'openRoute', a, b });
         routeIds.push(routeId);
         act(state, { type: 'addPlane', routeId, planeType: chosen === 0 ? 'turboprop' : 'narrow' });
-        if (mode === 'alpine' && (chosen === 0 || profile === 'premium')) {
+        if (mode === 'alpine' && chosen === 1) {
+          act(state, { type: 'setPriceTier', routeId: routeIds[0], tier: 'low' });
+        }
+        if (mode === 'alpine' && chosen > 0 && profile === 'premium') {
           act(state, { type: 'setPriceTier', routeId, tier: 'low' });
         }
       }

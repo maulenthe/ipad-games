@@ -42,6 +42,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .hud-resources:empty { visibility: hidden; }
 .hud-pill { padding: 10px 18px; border-radius: 99px; background: var(--c-panel); box-shadow: 0 4px 16px var(--c-shadow); display: flex; gap: 18px; }
 .hud-right { display: flex; gap: 8px; }
+.hud-right .report-btn[hidden] { display: none; }
 
 .res { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .ico { display: inline-flex; color: var(--c-inkSoft); align-self: center; }
@@ -200,6 +201,11 @@ textarea {
 .fleet-model { display: grid; align-content: center; justify-items: start; text-align: left; padding-block: 5px; }
 .fleet-model:disabled { opacity: 1; color: var(--c-inkSoft); background: var(--c-paper); }
 .fleet-model small { font-size: 13px; }
+.fleet-model.illustrated { grid-template-columns: 46px 1fr; align-items: center; gap: 4px; }
+.fleet-model .sprite-preview { width: 46px; height: 46px; }
+.fleet-model-label { display: grid; gap: 2px; }
+.terminal-preview { display: flex; align-items: center; gap: 10px; }
+.terminal-preview canvas { width: 88px; height: 88px; }
 .fleet-plane { gap: 8px; }
 
 .airport-upgrade { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px;
@@ -260,6 +266,9 @@ textarea {
 .scenario-select { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr)); gap: 14px; }
 .scenario-select section { border: 1px solid var(--c-panelLine); border-radius: var(--r-panel); padding: 15px; }
 .scenario-select h3 { margin: 0; }
+.scenario-select .chapter-ready { border-color: var(--c-hintLine); }
+.chapter-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--c-inkSoft); font-size: 13px; }
+.chapter-tools { color: var(--c-ink); font-weight: 600; }
 
 /* Scenario board, report bars and connected development paths. */
 .scenario-objective {
@@ -285,7 +294,8 @@ textarea {
 }
 .objective-summary { margin-top: 5px; }
 .objective-stars { display: flex; gap: 3px; color: var(--c-inkSoft); }
-.objective-stars .earned svg { fill: currentColor; }
+.objective-stars .earned, .result-star.earned { color: var(--c-gold); }
+.objective-stars .earned svg, .result-star.earned svg { fill: currentColor; }
 .scenario-objective progress { display: block; width: 100%; height: 8px; margin-top: 5px; accent-color: var(--c-good); }
 .resource-button {
   min-height: 44px; min-width: 44px; margin: -10px -4px; padding: 0 4px;

@@ -6,6 +6,7 @@ import { pairKey } from './geo.js';
 import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
+import { chapterIncludes, chapterRestriction } from './scenarios.js';
 import { canServe, createPlane, placePlane, planeUnlocked } from './fleet.js';
 
 import { upgradePrice } from './airport.js';
@@ -20,7 +21,8 @@ function openRoute(state, { a, b }) {
   if (a === b) return fail('Start und Ziel sind gleich');
   const key = pairKey(a, b);
   if (state.routes.some((r) => pairKey(r.a, r.b) === key)) return fail('Diese Route gibt es schon');
-  if (!Object.values(CONFIG.planes).some((model) => canServe({ a, b }, model))) return fail('Zu weit für unsere Flugzeuge');
+  const models = chapterIncludes(state, 'jets') ? Object.values(CONFIG.planes) : [CONFIG.planes.turboprop];
+  if (!models.some((model) => canServe({ a, b }, model))) return fail('Zu weit für unsere Flugzeuge');
   const cost = CONFIG.economy.routeOpenCost;
   if (state.cash < cost) return fail(`Zu wenig Geld (Route kostet ${money(cost)})`);
   state.cash -= cost;
@@ -60,6 +62,8 @@ function parkPlane(plane) {
 function buyPlane(state, { planeType = 'narrow' }) {
   if (!Object.hasOwn(CONFIG.planes, planeType)) return fail('Unbekannter Flugzeugtyp');
   const T = CONFIG.planes[planeType];
+  const restriction = T === CONFIG.planes.turboprop ? null : chapterRestriction(state, 'jets');
+  if (restriction) return fail(restriction);
   if (!planeUnlocked(state, T)) return fail(`${T.name} ist über Airline-Entwicklung oder ab Jahr ${T.unlockYear} verfügbar`);
   if (state.cash < T.price) return fail(`Zu wenig Geld (${T.name} kostet ${money(T.price)})`);
   state.cash -= T.price;
@@ -179,10 +183,17 @@ function takeLoan(state) {
 }
 
 const HANDLERS = { takeLoan, buyDevelopment, upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
+const REQUIRED_FEATURE = {
+  setPriceTier: 'finance', takeLoan: 'finance', upgradeAirport: 'airports', makeHub: 'airports', buyDevelopment: 'airports',
+};
 
 export function applyAction(state, action) {
   if (state.over) return fail('Die Partie ist vorbei');
   const h = action && Object.hasOwn(HANDLERS, action.type) ? HANDLERS[action.type] : null;
   if (!h) return fail(`Unbekannte Aktion: ${action?.type}`);
+  if (Object.hasOwn(REQUIRED_FEATURE, action.type)) {
+    const reason = chapterRestriction(state, REQUIRED_FEATURE[action.type]);
+    if (reason) return fail(reason);
+  }
   return h(state, action);
 }

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.16.0',
+  version: '0.17.0',
 };
 
 const BERLIN_PARIS = {
@@ -15,6 +15,7 @@ const BERLIN_PARIS = {
   firstUnlockDay: 43,
   passengers: [250, 450, 750],
   intro: 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.',
+  chapter: { title: 'Erster Linienflug', tools: 'Direktflüge und Turboprops', features: [] },
 };
 
 export const CONFIG = {
@@ -44,6 +45,7 @@ export const CONFIG = {
       firstUnlockDay: 35,
       passengers: [40_000, 65_000, 85_000],
       intro: 'Baue ein tragfähiges Netz aus Berlin, London und Paris. Weitere Städte kommen nach und nach dazu.',
+      chapter: { title: 'Ein Netz für Europa', tools: 'Umsteigen und größere Flugzeuge', features: ['transfers', 'jets'] },
     },
     alpine: {
       name: 'Alpenkreuz',
@@ -54,6 +56,10 @@ export const CONFIG = {
       firstUnlockDay: 42,
       passengers: [48_000, 75_000, 100_000],
       intro: 'Verbinde vier Städte rund um die Alpen. Erreiche höhere Sternziele als im Europanetz.',
+      chapter: {
+        title: 'Drehkreuz in den Alpen', tools: 'Flughafenausbau, Hub und Finanzen',
+        features: ['transfers', 'jets', 'airports', 'finance'], financeMinute: 1,
+      },
     },
   },
   sim: {

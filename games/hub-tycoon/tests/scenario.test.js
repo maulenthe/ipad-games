@@ -6,7 +6,8 @@ import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { openingTutorialReady, scenarioOpeningMinute, scenarioOpeningSeconds, scenarioProgress, unlockedAfterScenario } from '../src/sim/scenarios.js';
 import { demandFactor } from '../src/sim/early-game.js';
 import { runDays } from './helpers.js';
-import { tutorialTarget } from '../src/tutorial.js';
+import { tutorialSteps, tutorialTarget } from '../src/tutorial.js';
+import { nextHop } from '../src/sim/network.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 
 test('Berlin–Paris starts with two cities and one aircraft in the hangar', () => {
@@ -60,7 +61,6 @@ test('Berlin–Paris takes 20–30 minutes, rewards a direct route, and gives id
       const state = createState(seed, 'scenario', false, profile);
       const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
       assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: CONFIG.scenario.aircraft }).ok);
-      if (profile === 'premium') assert.ok(applyAction(state, { type: 'setPriceTier', routeId, tier: 'low' }).ok);
       finish(state, () => assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: CONFIG.scenario.aircraft }).ok));
       assert.equal(state.planes.length, 2);
       assert.ok(state.over.stars >= 2, profile + ' seed ' + seed);
@@ -68,6 +68,56 @@ test('Berlin–Paris takes 20–30 minutes, rewards a direct route, and gives id
     const idle = createState(seed, 'scenario', false, 'lowCost');
     finish(idle);
     assert.equal(idle.over.stars, 0);
+  }
+});
+
+test('Berlin–Paris teaches only direct routes and Turboprops, with the advanced tutorial steps hidden', () => {
+  const state = createState(5, 'scenario');
+  const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  assert.match(applyAction(state, { type: 'buyPlane', planeType: 'narrow' }).reason, /Europanetz/);
+  assert.match(applyAction(state, { type: 'addPlane', routeId, planeType: 'narrow' }).reason, /Europanetz/);
+  assert.match(applyAction(state, { type: 'upgradeAirport', city: 'BER', kind: 'terminal' }).reason, /Alpenkreuz/);
+  assert.match(applyAction(state, { type: 'setPriceTier', routeId, tier: 'low' }).reason, /Alpenkreuz/);
+  assert.match(applyAction(state, { type: 'takeLoan' }).reason, /Alpenkreuz/);
+  assert.ok(!tutorialSteps(state).some((step) => step.event === 'price'));
+});
+
+test('Europanetz allows jets and transfers without opening hub construction or finance', () => {
+  const state = createState(5, 'network');
+  for (const [a, b] of [['LON', 'PAR'], ['PAR', 'BER']]) assert.ok(applyAction(state, { type: 'openRoute', a, b }).ok);
+  const directOnly = { ...state, mode: 'scenario' };
+  assert.equal(nextHop(state, 'LON', 'BER'), 'PAR');
+  assert.equal(nextHop(directOnly, 'LON', 'BER'), null, 'the routing cache includes chapter availability');
+  assert.equal(nextHop(state, 'LON', 'BER'), 'PAR');
+  assert.ok(applyAction(state, { type: 'buyPlane', planeType: 'narrow' }).ok);
+  assert.match(applyAction(state, { type: 'makeHub', city: 'PAR' }).reason, /Alpenkreuz/);
+  assert.match(applyAction(state, { type: 'buyDevelopment', id: 'widebody' }).reason, /Alpenkreuz/);
+  assert.match(applyAction(state, { type: 'takeLoan' }).reason, /Alpenkreuz/);
+});
+
+test('Alpenkreuz starts with airport upgrades and unlocks finance after a minute', () => {
+  const state = createState(5, 'alpine');
+  const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'ZRH' });
+  assert.ok(applyAction(state, { type: 'upgradeAirport', city: 'BER', kind: 'terminal' }).ok);
+  assert.match(applyAction(state, { type: 'takeLoan' }).reason, /ersten Spielminute/);
+  assert.match(applyAction(state, { type: 'setPriceTier', routeId, tier: 'low' }).reason, /ersten Spielminute/);
+  runDays(state, CONFIG.scenarioOpening.secondsPerMinute / state.secondsPerDay);
+  assert.ok(applyAction(state, { type: 'setPriceTier', routeId, tier: 'low' }).ok);
+  assert.ok(applyAction(state, { type: 'takeLoan' }).ok);
+});
+
+test('v14 campaigns and free games retain all previously available tools', () => {
+  const old = createState(5, 'scenario');
+  old.saveVersion = 14;
+  delete old.chapterRules;
+  const restored = deserialize(serialize(old));
+  assert.equal(restored.saveVersion, SAVE_VERSION);
+  assert.equal(restored.chapterRules, false);
+  assert.ok(tutorialSteps(restored).some((step) => step.event === 'price'));
+  for (const state of [restored, createState(5, 'free')]) {
+    assert.ok(applyAction(state, { type: 'takeLoan' }).ok);
+    assert.ok(applyAction(state, { type: 'buyPlane', planeType: 'narrow' }).ok);
+    assert.ok(applyAction(state, { type: 'upgradeAirport', city: 'BER', kind: 'terminal' }).ok);
   }
 });
 

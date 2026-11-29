@@ -27,7 +27,8 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Flughäfen: weiße Kreise mit Anthrazit-Rand (Größe nach Stadtgröße S/M/L), Name in kleinem, sauberem Label daneben.
   Hubs bekommen einen doppelten Ring.
 - Routen: weiche Bögen (quadratische Kurven), Linienstärke 6 px, abgerundete Enden; mehrere Routen zwischen Gebieten nebeneinander versetzt.
-- Flugzeuge: kleine Dreiecke in Routenfarbe, drehen sich in Flugrichtung, gleiten weich (ease-in-out bei Start/Landung).
+- Flugzeuge: Turboprop, Narrowbody und Widebody haben je ein Bild aus der Draufsicht. Auf der Karte dreht sich die Nase zur Flugrichtung. Ein kleiner Streifen zeigt die Routenfarbe. Die Flottenleiste zeigt größere Bilder.
+- Terminals: Das Flughafen-Panel zeigt die gebaute Stufe. Der Canvas-Ersatz zeigt Größe und Ausbau. Die PNGs der Stufen 1 und 2 sind bestellt.
 - Passagiere: kleine Symbole am Flughafen (Kreis, Dreieck, Quadrat, Raute, Stern … je Zielstadt), in Warteschlange angeordnet.
 - Zielbild bei Überfüllung: Figuren-Balken pro Zielstadt. Form und Zielfarbe zeigen die Richtung. Ein voller Balken blinkt rot vor dem Rufverlust.
 

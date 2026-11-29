@@ -4,6 +4,24 @@ export function scenarioFor(mode) {
   return Object.hasOwn(CONFIG.scenarios, mode) ? CONFIG.scenarios[mode] : null;
 }
 
+export function chapterIncludes(state, feature) {
+  return !state.chapterRules || scenarioFor(state.mode).chapter.features.includes(feature);
+}
+
+export function chapterRestriction(state, feature) {
+  if (!chapterIncludes(state, feature)) {
+    const availableIn = Object.values(CONFIG.scenarios).find((scenario) => scenario.chapter.features.includes(feature));
+    return 'Verfügbar ab ' + availableIn.name + '.';
+  }
+  if (state.chapterRules && feature === 'finance') {
+    const minute = scenarioOpeningMinute(state);
+    if (minute !== null && minute < scenarioFor(state.mode).chapter.financeMinute) {
+      return 'Finanzen folgen nach der ersten Spielminute.';
+    }
+  }
+  return null;
+}
+
 export const scenarioOpeningSeconds = CONFIG.scenarioOpening.minutes * CONFIG.scenarioOpening.secondsPerMinute;
 
 export function scenarioOpeningMinute(state) {

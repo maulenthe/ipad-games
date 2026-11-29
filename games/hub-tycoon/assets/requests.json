@@ -1,13 +1,13 @@
 [
   {
-    "name": "plane-turboprop",
-    "prompt": "Kleines zweimotoriges Turboprop-Passagierflugzeug von oben. Flugzeugnase zeigt exakt nach rechts. Kurze Flügel, zwei deutlich erkennbare Propeller, weißer Rumpf mit ruhigen blauen Flächen.",
+    "name": "airport-terminal-1",
+    "prompt": "Ein kleiner Regionalflughafen, aus derselben schrägen Draufsicht wie airport-terminal-3. Kompaktes rechteckiges weißes Terminal und eine blaue Glasfront, ein Gate mit Fußweg, kein Flugzeug, keine Startbahn. Gleiche Ausrichtung und gleiche Größe der Details wie Stufe 3, jedoch deutlich kleinerer Baukörper.",
     "size": "1024x1024",
     "background": "transparent"
   },
   {
-    "name": "airport-terminal",
-    "prompt": "Kompaktes Terminalgebäude von oben, heller rechteckiger Baukörper mit zwei klaren Flügeln und blaugrüner Glasfassade. Kein Rollfeld, keine Startbahn und keine Flugzeuge. Kleine Silhouette bleibt klar.",
+    "name": "airport-terminal-2",
+    "prompt": "Ein mittelgroßes Passagierterminal, aus derselben schrägen Draufsicht wie airport-terminal-3. Helles L-förmiges Hauptgebäude mit blauen Glasfronten, zwei Gates mit kurzen Fluggastbrücken. Kein Flugzeug, keine Startbahn. Dieselbe Ausrichtung und Detailgröße wie Stufe 3, sichtbar kompakter Baukörper.",
     "size": "1024x1024",
     "background": "transparent"
   }
