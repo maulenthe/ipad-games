@@ -5,17 +5,44 @@ import { applyAction } from './sim/actions.js';
 import { mapBounds, ownedBounds, regionAt } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, fmt } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
+import { guideStep, advance, buildTarget, firstTip } from './tutorial.js';
+
 applyCssTheme();
 
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
-let state = saver.load() ?? createState();
+const loaded = saver.load();
+let state = loaded ?? createState();
+const meta = saver.loadMeta({ step: loaded ? CONFIG.guide.length : 0, tips: true, seen: [] });
+function progress(event) {
+  if (advance(meta, event)) { save(); saver.saveMeta(meta); }
+}
+function finishGuide() {
+  meta.step = CONFIG.guide.length;
+  saver.saveMeta(meta);
+}
+let cachedSlot;
+let cachedFor;
+function target() {
+  const step = guideStep(meta);
+  if (step?.building) {
+    if (cachedFor !== step.building || !cachedSlot || state.slots[cachedSlot.id] !== cachedSlot || cachedSlot.building) {
+      cachedSlot = buildTarget(state, step.building);
+      cachedFor = step.building;
+    }
+    return cachedSlot;
+  }
+  if (step?.event === 'inspect') return state.regions.find(r => r.ring === 1 && !r.owned);
+  if (step?.event === 'fireRain' && armed) return state.enemies.find(e => Math.hypot(e.x, e.y) < CONFIG.map.regionSize) ?? state.paths[state.wave.attacks[0].pathId].pts.at(-1);
+  return null;
+}
+
 let speed = 1;
 let speedBeforeModal = 1;
 let selectedSlot = null;
@@ -57,12 +84,22 @@ resize();
 fitCamera();
 
 function dispatch(action) {
+  const guide = guideStep(meta);
+  if (guide && (action.type === 'build' ? action.building !== guide.event || action.slot !== target()?.id
+    : action.type !== guide.event)) {
+    ui.showToast(guide.text);
+    return { ok: false };
+  }
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
+  if (result.ok) progress(action.type === 'build' ? action.building : action.type);
   return result;
 }
 
 function selectSlot(id) {
+  if (id != null && !guideStep(meta) && state.slots[id].building?.level === 1 && firstTip(meta, 'upgrade')) {
+    ui.showToast('Wähle beim ersten Upgrade einen Pfad für Stufe 2 und 3.'); saver.saveMeta(meta);
+  }
   selectedSlot = id;
   selectedRegion = null;
   if (id == null) ui.closeSlot(); else ui.openSlot(state, state.slots[id]);
@@ -84,6 +121,8 @@ function setState(next) {
 }
 
 function newGame() {
+  ui.clearToast();
+  if (guideStep(meta)) { meta.step = 0; saver.saveMeta(meta); }
   setState(createState());
   save();
 }
@@ -116,9 +155,13 @@ const ui = createUI(document.getElementById('ui'), {
     ui.setSpeed(speed);
   },
   onNewGame: newGame,
+  onGuideRestart() { meta.step = 0; newGame(); speed = 1; ui.setSpeed(speed); },
+  onGuideSkip: finishGuide,
+  tipsEnabled: () => meta.tips,
+  onTips() { meta.tips = !meta.tips; saver.saveMeta(meta); },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { setState(saver.importCode(code)); save(); return null; }
+    try { setState(saver.importCode(code)); finishGuide(); save(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onMainAction() {
@@ -133,7 +176,10 @@ const ui = createUI(document.getElementById('ui'), {
   onErrorContinue() { errorOpen = false; },
   onErrorReload() { errorOpen = false; setState(saver.load() ?? createState()); },
   onBuild(slot, building) {
-    if (dispatch({ type: 'build', slot, building }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
+    if (dispatch({ type: 'build', slot, building }).ok) {
+      if (guideStep(meta)) selectSlot(null); else ui.openSlot(state, state.slots[slot]);
+      save();
+    }
   },
   onUpgrade(slot, path) {
     if (dispatch({ type: 'upgrade', slot, path }).ok) {
@@ -179,35 +225,32 @@ attachInput(canvas, {
     }
     if (state.phase !== 'day') return;
     const s = slotAt(w.x, w.y);
+    if (s && guideStep(meta)?.building && target()?.id !== s.id) { ui.showToast(guideStep(meta).text); return; }
+    if (s && target()?.id === s.id && guideStep(meta)?.building) {
+      selectSlot(s.id);
+      progress(guideStep(meta).building === 'house' ? 'selectHouse' : 'selectArcher');
+      return;
+    }
     if (s) { selectSlot(s.id !== selectedSlot ? s.id : null); return; }
     const g = regionAt(state.regions, w.x, w.y);
-    if (g && !g.owned && g.id !== selectedRegion) selectRegion(g.id);
+    if (g && !g.owned && g.id !== selectedRegion) {
+      if (guideStep(meta)?.event === 'inspect' && target()?.id === g.id) progress('inspect');
+      selectRegion(g.id);
+    }
     else selectSlot(null);
   },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
 });
 
-function currentHint() {
-  if (selectedSlot != null || selectedRegion != null) return '';
-  if (state.phase === 'day' && state.night === 1 && !state.slots.some((s) => s.building)) {
-    return 'Tippe auf einen Bauplatz (+), um zu bauen. Rote Pfeile zeigen, woher heute Nacht Plünderer kommen.';
-  }
-  if (state.phase === 'day' && state.night >= 2 && state.stats.conquered === 0
-    && !state.slots.some((s) => s.building?.type === 'barracks')) {
-    return 'Baue eine Kaserne. Mit Truppen eroberst du Regionen im Nebel.';
-  }
-  if (state.phase === 'day' && state.night >= 2 && state.stats.conquered === 0 && state.troops.length >= 2) {
-    return 'Tippe auf eine Region im Nebel, um sie zu erobern.';
-  }
-  if (state.phase === 'day' && state.night === 2 && !state.slots.some((s) => s.building?.level > 1)) {
-    return 'Tippe auf ein Gebäude. Wähle beim ersten Upgrade einen Pfad für Stufe 2 und 3.';
-  }
-  if (state.phase === 'night' && armed) return 'Tippe auf die Karte: Dort fällt der Feuerregen.';
-  if (state.phase === 'night' && state.night === 1 && state.abilities.fireRain.cd === 0 && state.enemies.length > 0) {
-    return 'Tippe unten auf Feuerregen. Tippe dann auf eine Gruppe Gegner.';
-  }
-  return '';
+function updateGuide() {
+  const step = guideStep(meta);
+  const waiting = step?.event === 'inspect' && state.phase === 'night';
+  const point = !waiting && target();
+  let selector = step?.selector;
+  if (step?.building && step.event === step.building && selectedSlot === point?.id) selector = '[data-build="' + step.building + '"]';
+  if (step?.event === 'fireRain' && armed) selector = null;
+  ui.guide(step, meta.step, waiting, selector, point && worldToScreen(cam, point.x, point.y));
 }
 
 function onPhaseChange(prev) {
@@ -215,9 +258,14 @@ function onPhaseChange(prev) {
     const r = state.report;
     ui.showToast(`☀ Nacht ${r.night} überstanden: +${r.income} Gold${r.ruins ? ` · ${r.ruins} Ruine${r.ruins > 1 ? 'n' : ''}` : ''}`);
     armed = null;
+    if (!guideStep(meta) && firstTip(meta, 'expansion')) {
+      ui.showToast('Baue eine Kaserne. Mit Truppen eroberst du Regionen im Nebel.');
+      saver.saveMeta(meta);
+    }
   }
   if (state.phase === 'won' || state.phase === 'lost') {
     armed = null;
+    finishGuide();
     ui.showEnd(state);
   }
   save();
@@ -233,6 +281,7 @@ const loop = createLoop({
   getSpeed: () => speed,
   update: (dt) => {
     const t0 = debugOn ? performance.now() : 0;
+    if (guideStep(meta)?.event === 'fireRain' && state.enemies.some(e => Math.hypot(e.x, e.y) < CONFIG.map.regionSize)) return;
     step(state, dt);
     if (debugOn) simMs += performance.now() - t0;
   },
@@ -243,7 +292,8 @@ const loop = createLoop({
     if (state.troops.length || state.slots.some((s) => s.building?.type === 'barracks')) items.push(['🛡', state.troops.length]);
     if (state.phase === 'night') items.push(['🏰', `${fmt(Math.ceil(state.castle.hp))}/${fmt(state.castle.maxHp)}`]);
     ui.setResources(items);
-    ui.update(state, { armed, hint: currentHint() });
+    ui.update(state, { armed, hint: '' });
+    updateGuide();
     const t0 = performance.now();
     renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost });
     if (debugOn) {
@@ -275,6 +325,7 @@ window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot
 // Smoke run: on a fresh game build a small defence, start night 1 and fast-forward into the fight.
 window.__smoke = () => {
   if (state.phase !== 'day' || state.night !== 1 || state.slots.some((s) => s.building)) return;
+  finishGuide();
   selectSlot(null);
   const road = state.paths[state.wave.attacks[0].pathId];
   const a = Math.atan2(road.pts[0].y, road.pts[0].x);
