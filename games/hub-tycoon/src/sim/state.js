@@ -7,11 +7,11 @@ import { updatePlanes } from './flights.js';
 
 import { createDevelopment, hasDevelopment, recordProfit } from './development.js';
 import { createPlane } from './fleet.js';
-import { scenarioFor, scenarioProgress } from './scenarios.js';
+import { scenarioFor, scenarioOpeningMinute, scenarioOpeningSeconds, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
 import { loanPayment, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -38,6 +38,7 @@ export function createNewGame(mode = 'free', seed = Date.now(), profile = 'class
 
 export function createState(seed = Date.now(), mode = 'free', quietStart = false, profile = 'classic') {
   const scenario = scenarioFor(mode);
+  const secondsPerDay = scenario?.secondsPerDay ?? CONFIG.time.secondsPerDay;
   const startingCities = scenario?.cities ?? (quietStart ? CONFIG.earlyGame.cities : null);
   const unlocked = startingCities ? [...startingCities] : CITIES.slice(0, CONFIG.cities.startCount).map(c => c.id);
   const aircraft = scenario?.aircraft ?? (quietStart ? CONFIG.earlyGame.aircraft : null);
@@ -52,6 +53,10 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     rng: seedRng(seed),
     tick: 0,
     day: 0, // game days since start (float)
+    secondsPerDay,
+    scenarioOpening: Boolean(scenario),
+    gentleDemand: quietStart || Boolean(scenario),
+    scenarioEndDay: scenario?.days ?? null,
     lastDay: 0, // last processed whole day
     cash: CONFIG.economy.startCash,
     loanBalance: 0,
@@ -59,7 +64,9 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     reputation: CONFIG.reputation.start,
     service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
     unlocked,
-    nextUnlockDay: scenario?.firstUnlockDay ?? (quietStart ? CONFIG.earlyGame.firstUnlockDay : CONFIG.cities.unlockEveryDays),
+    nextUnlockDay: scenario
+      ? Math.max(scenario.firstUnlockDay, Math.ceil(scenarioOpeningSeconds / secondsPerDay))
+      : quietStart ? CONFIG.earlyGame.firstUnlockDay : CONFIG.cities.unlockEveryDays,
     airports,
     routes: [],
     planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
@@ -122,7 +129,7 @@ export function weekSettlement(state) {
   state.cash -= w.maintenance + w.slots + w.hubs + w.overhead + w.loanInterest + w.loanPrincipal;
 
   const weekNo = Math.round(state.day / CONFIG.time.daysPerWeek);
-  if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks) {
+  if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks && scenarioOpeningMinute(state) === null) {
     changeReputation(state, CONFIG.reputation.idleWeek);
     pushEvent(state, `Diese Woche keine Passagiere. Die Reputation sinkt um ${-CONFIG.reputation.idleWeek}.`);
   }
@@ -211,8 +218,9 @@ export function step(state, dt) {
   if (state.over) return;
   state.tick += 1;
   const scenario = scenarioFor(state.mode);
-  const elapsed = dt / CONFIG.time.secondsPerDay;
-  const dDays = scenario ? Math.min(elapsed, Math.max(0, scenario.days - state.day)) : elapsed;
+  const endDay = scenario ? state.scenarioEndDay ?? scenario.days : null;
+  const elapsed = dt / state.secondsPerDay;
+  const dDays = endDay === null ? elapsed : Math.min(elapsed, Math.max(0, endDay - state.day));
   state.day += dDays;
   updatePlanes(state, dDays);
   while (!state.over && state.day >= state.lastDay + 1 - DAY_EPS) {
@@ -220,9 +228,9 @@ export function step(state, dt) {
     dailyUpdate(state);
     if (!state.over) updateReputation(state);
     if (state.lastDay % CONFIG.time.daysPerWeek === 0) weekSettlement(state);
-    if (!state.over && scenario && state.lastDay >= scenario.days) {
+    if (!state.over && endDay !== null && state.lastDay >= endDay) {
       const { stars } = scenarioProgress(state);
-      state.day = scenario.days;
+      state.day = endDay;
       state.over = { reason: 'scenario', day: state.day, stars };
     }
   }

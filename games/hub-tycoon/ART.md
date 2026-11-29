@@ -16,7 +16,9 @@ viel Weißraum, perfekte Lesbarkeit. Elegant, aufgeräumt, fast wie ein Designpl
 | Panels | Weiß `#ffffff`, Schatten weich, Text `#2b2d31` | |
 
 Das Meer erhält einen kühlen Verlauf und dünne Kartenlinien. Gelände und Küsten behalten den ruhigen Papierstil.
-Für Schatten, Verläufe und Flughafen-Ausbau nutze die Zeichenhelfer in `src/drawing.js`. Die Palette steht in `src/theme.js`.
+Für Schatten, Verläufe und Flughafen-Ausbau nutze `src/drawing.js`. Die Palette steht in `src/theme.js`.
+Die Bild-KI erzeugt aus `assets/requests.json` transparente Sprites im Stil aus `assets/style.txt`.
+Die Herkunft steht nach der Erzeugung in `assets/ASSETS.md`. Zeichne Flugzeuge und Flughäfen auf Canvas, solange ein Sprite fehlt.
 
 Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Release.
 
@@ -27,7 +29,7 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Routen: weiche Bögen (quadratische Kurven), Linienstärke 6 px, abgerundete Enden; mehrere Routen zwischen Gebieten nebeneinander versetzt.
 - Flugzeuge: kleine Dreiecke in Routenfarbe, drehen sich in Flugrichtung, gleiten weich (ease-in-out bei Start/Landung).
 - Passagiere: kleine Symbole am Flughafen (Kreis, Dreieck, Quadrat, Raute, Stern … je Zielstadt), in Warteschlange angeordnet.
-- Überfüllung: ein Timer-Ring um den Flughafen füllt sich sichtbar, bevor Reputation verloren geht (faire Warnung).
+- Zielbild bei Überfüllung: Figuren-Balken pro Zielstadt. Form und Zielfarbe zeigen die Richtung. Ein voller Balken blinkt rot vor dem Rufverlust.
 
 ## Bewegung (dezent)
 

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.15.0',
+  version: '0.16.0',
 };
 
 const BERLIN_PARIS = {
@@ -11,6 +11,7 @@ const BERLIN_PARIS = {
   cities: ['BER', 'PAR'],
   aircraft: 'turboprop',
   days: 42,
+  secondsPerDay: 30, // six weeks take 21 minutes at 1×
   firstUnlockDay: 43,
   passengers: [250, 450, 750],
   intro: 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.',
@@ -27,6 +28,12 @@ export const CONFIG = {
     goalDash: [4, 5],
   },
   scenario: BERLIN_PARIS,
+  scenarioOpening: {
+    minutes: 5,
+    secondsPerMinute: 60,
+    startDemand: 0.85,
+    tutorialMinutes: { price: 1, passengers: 2, report: 4 },
+  },
   scenarios: {
     scenario: BERLIN_PARIS,
     network: {
@@ -42,7 +49,8 @@ export const CONFIG = {
       name: 'Alpenkreuz',
       cities: ['BER', 'ZRH', 'VIE', 'ROM'],
       aircraft: 'turboprop',
-      days: 665,
+      days: 721,
+      legacyDays: 665, // preserve the deadline of games started before v0.16
       firstUnlockDay: 42,
       passengers: [48_000, 75_000, 100_000],
       intro: 'Verbinde vier Städte rund um die Alpen. Erreiche höhere Sternziele als im Europanetz.',
@@ -189,6 +197,8 @@ export const CONFIG = {
     },
   },
   demand: {
+    initialTurboprops: 1.6,
+    fullDemandRoutes: 3,
     // Passengers per week per direction between two connected cities:
     // base × weight(a) × weight(b) × (dist/1000)^-distExp × growth × reputation factor
     base: 18,

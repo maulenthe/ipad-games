@@ -1,3 +1,7 @@
+# Herkunft der Grafiken
+
+Die GitHub-Action ergänzt bei der Erzeugung den Dateinamen, das Modell und den Bildwunsch.
+
 - `plane-turboprop.png` – gpt-image-1-mini, 1024x1024, 2026-11-29: A small twin-engine turboprop regional airliner seen exactly from above (top view), nose pointing up, white fuselage with a thin red stripe, high wings, two propellers.
 - `plane-narrowbody.png` – gpt-image-1-mini, 1024x1024, 2026-11-29: A modern single-aisle jet airliner seen exactly from above (top view), nose pointing up, white fuselage with a thin red stripe, two engines under swept wings.
 - `plane-widebody.png` – gpt-image-1-mini, 1024x1024, 2026-11-29: A large twin-aisle long-haul jet airliner seen exactly from above (top view), nose pointing up, white fuselage with a thin red stripe, two big engines under long swept wings.

@@ -20,14 +20,18 @@ export function canServe(route, model) {
   return distanceKm(route.a, route.b) <= model.range;
 }
 
+export function modelSeatsPerWeek(distance, model, turnaround = 1) {
+  const legDays = distance / model.speed + model.turnaroundDays * turnaround;
+  return model.seats * CONFIG.time.daysPerWeek / legDays;
+}
+
 export function seatsPerWeek(route, planes, state) {
   const distance = distanceKm(route.a, route.b);
   return Math.round(planes.reduce((sum, plane) => {
     if (plane.pendingRoute !== null) return sum;
     const model = CONFIG.planes[plane.type];
     const factor = state ? (turnaroundFactor(state.airports[route.a], state) + turnaroundFactor(state.airports[route.b], state)) / 2 : 1;
-    const legDays = distance / model.speed + model.turnaroundDays * factor;
-    return sum + model.seats * CONFIG.time.daysPerWeek / legDays;
+    return sum + modelSeatsPerWeek(distance, model, factor);
   }, 0));
 }
 

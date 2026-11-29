@@ -4,6 +4,22 @@ export function scenarioFor(mode) {
   return Object.hasOwn(CONFIG.scenarios, mode) ? CONFIG.scenarios[mode] : null;
 }
 
+export const scenarioOpeningSeconds = CONFIG.scenarioOpening.minutes * CONFIG.scenarioOpening.secondsPerMinute;
+
+export function scenarioOpeningMinute(state) {
+  if (!state.scenarioOpening) return null;
+  const elapsed = state.day * state.secondsPerDay;
+  if (elapsed + 1e-6 >= scenarioOpeningSeconds) return null;
+  return Math.floor((elapsed + 1e-6) / CONFIG.scenarioOpening.secondsPerMinute);
+}
+
+export function openingTutorialReady(state, event, previousHint) {
+  const firstMinute = CONFIG.scenarioOpening.tutorialMinutes[event];
+  const minute = scenarioOpeningMinute(state);
+  if (minute === null || firstMinute === undefined) return true;
+  return minute >= firstMinute && (!previousHint || previousHint.event === event || previousHint.minute < minute);
+}
+
 export function scenarioProgress(state) {
   const scenario = scenarioFor(state.mode);
   if (!scenario) return null;
@@ -11,7 +27,7 @@ export function scenarioProgress(state) {
   const stars = scenario.passengers.filter((target) => delivered >= target).length;
   return {
     name: scenario.name, delivered, stars, targets: scenario.passengers,
-    remaining: Math.max(0, Math.ceil(scenario.days - state.day)),
+    remaining: Math.max(0, Math.ceil((state.scenarioEndDay ?? scenario.days) - state.day)),
   };
 }
 

@@ -4,21 +4,21 @@
 
 ## Version 1.0
 
-Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026. Sie geben den Stand für die erste v1.0 vor.
+Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 gilt für die erste v1.0.
 
-- [x] **Hauptmenü:** Szenarien, Freies Spiel, Weiterspielen, Anleitung, Einstellungen. → Freies Spiel, Berlin–Paris und die Menüwege stehen. Mehr Szenarien folgen.
-- [x] **Langsamer Early Game:** Klein starten (2–3 Städte, 1 Flugzeug, wenige Passagiere). Die Karte öffnet sich langsam. Tempo im Start deutlich ruhiger.
-- [x] **Ziele als Wegweiser:** Kleine Aufträge führen durch den Start (z. B. „Verbinde Berlin–Paris“, „Kaufe das 2. Flugzeug“).
-- [x] **Klare Gewinnanzeige:** Im Routenpanel stehen Gewinn oder Verlust, Umsatz und Kosten des letzten Monats. → HT-015.
-- [ ] **Weichen für das Late Game im Early Game:** Hub-Wahl, Airline-Profil (z. B. Billig/Premium), Flotten-Strategie (klein vs. groß, Kauf vs. Leasing), Expansion vs. Dichte. Jede Wahl braucht einen echten Trade-off. → HT-016 ergänzt Billig- und Premium-Profile mit Auswirkungen auf Preis, Nachfrage und Reputation.
-- [x] **Druck:** Überfüllte Terminals (wie Mini Metro) und Finanzen (Kredite, Fixkosten, Pleite-Gefahr). Keine weiteren Druckquellen für v1.0. → HT-016 ergänzt Kredit, Flottenkosten und Pleite-Prognose.
-- [ ] **Struktur: Szenarien + Freies Spiel.** Kurze Szenarien mit Zielen und 1–3 Sternen. Dazu Highscore (Unternehmenswert), Jahresbilanz und Meilensteine. → HT-019 ergänzt Europanetz und den Bot-Referenzlauf. HT-020 ergänzt Alpenkreuz, schaltet drei Szenarien nacheinander frei und zeigt Sternziele, Restzeit und Ergebnis.
-- [x] **Grafik:** Gelände, Meer und Küsten sind neu gestaltet. Terminal, Gates, Startbahn und Lounge sind auf der Karte sichtbar. → HT-018.
-- [ ] **Priorität:** Erst Early Game, Tempo und Balance. Danach Grafik.
+1. [x] **Einstieg:** Hauptmenü, Szenarien, Freies Spiel, Weiterspielen, Anleitung und Einstellungen.
+2. [x] **Ruhiger Start:** Bediene die erste Route mit ein bis zwei Turboprops. Die Nachfrage wächst mit dem bedienten Netz. Neue Szenarien führen Hinweise und Städte in den ersten fünf Minuten gestaffelt ein.
+3. [x] **Ziele und Routenbilanz:** Zeige das nächste Ziel, Sitzplätze und Nachfrage. Die Monatsbilanz zeigt Gewinn oder Verlust.
+4. [ ] **Kapitel schalten Systeme frei:** Führe Umsteigen und Hubs, größere Flugzeuge, Flughafen-Ausbau und Finanzen nacheinander ein.
+5. [ ] **Vier Entscheidungen:** Wähle Hub, Billig oder Premium, neue Route oder mehr Takt sowie Kauf oder Leasing. Zeige vorher die Folgen.
+6. [ ] **Druck im Netz:** Figuren zeigen Wartende nach Ziel. Volle Terminals signalisieren Überlastung. Fixkosten, Kredit, Pleite-Warnung und eine Konkurrenz-Airline setzen das Netz unter Druck.
+7. [ ] **Story-Kampagne und Freies Spiel:** Entwickle die Airline von Europa nach Nordamerika, Asien und in die Welt. Berlin–Paris, Europanetz und Alpenkreuz sind die ersten Kapitel. Freies Spiel bleibt.
+8. [ ] **Flughäfen und Flotte:** Zeige Ausbau und Flugzeugtypen klar. Nutze einheitliche Sprites mit Canvas-Ersatz.
+9. [x] **Referenzbalance Europa:** Prüfe 20–30 Minuten bei 1× und Sterne für beide Profile. Untätige Airlines verlieren. Weitere Kapitel brauchen eigene Bot-Läufe.
 
 ## 1. Pitch
 
-**Baue eine Airline über Europa.** Ziehe Routen mit dem Finger, kaufe Flugzeuge, setze Preise, baue Flughäfen aus –
+**Baue aus einer europäischen Regional-Airline ein weltweites Netz.** Ziehe Routen mit dem Finger, kaufe Flugzeuge, setze Preise, baue Flughäfen aus –
 und halte das Netz am Laufen, während die Nachfrage wächst. Mini-Metro-Eleganz mit echter Tycoon-Wirtschaft.
 
 **Vorbilder:** Mini Metro (Linien ziehen, wachsender Druck, Ästhetik), Airport/Airline Tycoon (Flotte, Ausbau, Preise),
