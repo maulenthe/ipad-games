@@ -1,5 +1,6 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
 // Returns { ok: true, ... } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
+import { develop } from './development.js';
 import { CONFIG } from '../config.js';
 import { pairKey } from './geo.js';
 import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
@@ -162,7 +163,7 @@ function makeHub(state, { city }) {
   return { ok: true };
 }
 
-const HANDLERS = { upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
+const HANDLERS = { develop, upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
 
 export function applyAction(state, action) {
   if (state.over) return fail('Die Partie ist vorbei');

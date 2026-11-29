@@ -2,12 +2,18 @@
 //   1. bump SAVE_VERSION in state.js
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
+import { newDevelopment } from './development.js';
 import { CONFIG } from '../config.js';
 import { SAVE_VERSION, createState } from './state.js';
 
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  7: (s) => {
+    const closedWeeks = Math.floor(s.lastDay / CONFIG.time.daysPerWeek);
+    s.development = newDevelopment(closedWeeks % CONFIG.time.weeksPerYear === 0);
+    return s;
+  },
   6: (s) => {
     for (const [id, airport] of Object.entries(s.airports)) {
       airport.upgrades = newUpgrades();

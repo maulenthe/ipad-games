@@ -9,6 +9,8 @@ export function createSaver(slug) {
   const backupKey = `${slug}:save-backup`;
   const metaKey = `${slug}:meta`;
 
+  const checkpointKey = `${slug}:checkpoint`;
+
   function storage() {
     try { return window.localStorage; } catch { return null; }
   }
@@ -42,6 +44,23 @@ export function createSaver(slug) {
       try {
         const raw = storage()?.getItem(backupKey);
         return raw ? deserialize(raw) : null;
+      } catch { return null; }
+    },
+    hasCheckpoint() {
+      try { return Boolean(storage()?.getItem(checkpointKey)); } catch { return false; }
+    },
+    markCheckpoint(state, step = null) {
+      try {
+        const target = storage();
+        if (!target) return false;
+        target.setItem(checkpointKey, JSON.stringify({ game: serialize(state), step }));
+        return true;
+      } catch { return false; }
+    },
+    readCheckpoint() {
+      try {
+        const snapshot = JSON.parse(storage()?.getItem(checkpointKey));
+        return { state: deserialize(snapshot.game), step: snapshot.step };
       } catch { return null; }
     },
     clear() {

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.6.0',
+  version: '0.7.0',
 };
 
 export const CONFIG = {
@@ -11,8 +11,19 @@ export const CONFIG = {
     tickRate: 20, // simulation steps per second
     speeds: [0, 1, 2, 3],
   },
+  development: {
+    milestones: [1000, 6000, 20000, 60000, 150000, 350000],
+    nodes: {
+      fuel: { branch: 'Betrieb', name: 'Sparflug', cost: 1, factor: 0.90, text: 'Du verbrauchst 10 % weniger Treibstoff.' },
+      handling: { branch: 'Betrieb', name: 'Bodendienst', cost: 2, after: 'fuel', factor: 0.85, text: 'Flugzeuge brauchen 15 % weniger Zeit am Gate.' },
+      publicity: { branch: 'Marketing', name: 'Städtewerbung', cost: 1, factor: 1.12, text: 'Auf deinen Verbindungen steigt die Nachfrage um 12 %.' },
+      premium: { branch: 'Marketing', name: 'Geschäftsreisen', cost: 2, after: 'publicity', factor: 1.20, text: 'Die Nachfrage nach Premium-Tickets steigt zusätzlich um 20 %.' },
+      maintenance: { branch: 'Flotte', name: 'Eigene Werkstatt', cost: 1, factor: 0.88, text: 'Die wöchentliche Wartung kostet 12 % weniger.' },
+      widebody: { branch: 'Flotte', name: 'Musterzulassung', cost: 2, after: 'maintenance', text: 'Kaufe den Widebody schon im ersten Jahr.' },
+    },
+  },
   time: {
-    secondsPerDay: 2, // real seconds per game day at 1× (5 years ≈ 60 min)
+    secondsPerDay: 2.5, // real seconds per game day at 1× (5 years ≈ 76 min)
     daysPerWeek: 7,
     weeksPerYear: 52,
     startYear: 2027,

@@ -34,3 +34,5 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Gate** | Ein Platz für die gleichzeitige Abfertigung eines Flugzeugs. |
 | **Startbahn** | Jeder Ausbau verkürzt die Abfertigungszeit am Flughafen. |
 | **Lounge** | Zufriedene Ankünfte zählen stärker für die Service-Quote. |
+| **Gemerkter Stand** | Zeitpunkt, den du im Menü selbst speicherst und wieder laden kannst. | Speicherpunkt |
+| **Entwicklungspunkt (EP)** | Punkt für die Airline-Entwicklung. Passagiermeilensteine und Geschäftsjahre mit Gewinn bringen Punkte. | Talentpunkt |

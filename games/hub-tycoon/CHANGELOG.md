@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.0 – 2026-11-29 · Airline-Entwicklung und Gate-Warteschlangen
+
+Investiere Entwicklungspunkte in Betrieb, Marketing oder Flotte. Flughäfen zeigen belegte Gates und die Reihenfolge wartender Flugzeuge. Bei normalem Tempo dauert ein Spieltag 2,5 Sekunden. Merke vor dem Ausbau einen Stand im Menü.
+
 ## v0.6.0 – 2026-11-29 · Flughäfen ausbauen
 
 Tippe auf einen Flughafen. Wähle mehr Warteplätze, zusätzliche Gates, schnellere Abfertigung oder eine Lounge. Ein Hub braucht Terminal-Stufe 1 und drei Routen.

@@ -5,18 +5,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Übergabenotiz (Codex, 2026-11-29, Stand v0.5.0)**
-> - **Stand:** HT-004 ist umgesetzt. Die Flotte hat drei Typen. Verschobene Flugzeuge fliegen zu Ende und rüsten einen Spieltag um.
-> - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-006 Airline-Entwicklung.
+> **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
+> - **Stand:** HT-006 ergänzt sechs Entwicklungen. Das Flughafenpanel zeigt belegte Gates und wartende Flugzeuge.
+> - **Spielstände:** Version 8 erhält laufende Flüge und zählt bisher beförderte Passagiere für die Entwicklung. Das erste vollständig erfasste Geschäftsjahr kann einen Gewinnpunkt bringen.
+> - **Nächster Schritt:** HT-007 Kredite und Fünfjahresziel. Beim späteren Leasing den Flottenast erweitern.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
 > - **Architektur:** `demand.js` regelt Nachfrage, Geduld, Überlastung und Freischaltung. `state.js` schließt Wochen und Monate ab.
 >   Farben stehen in `src/theme.js`, Symbole in `src/shapes.js` und Panels in `src/panels.js`.
 > - **Tests:** `tests/helpers.js` enthält den einfachen Test-Bot. Der Smoke-Hook `window.__smoke` baut drei Routen und simuliert zwölf Tage.
-
-### HT-006 Airline-Entwicklungsbaum (VISION §6)
 
 ## Als Nächstes
 
@@ -42,6 +40,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-006 Airline-Entwicklung und Gate-Warteschlangen – v0.7.0
 
 - HT-005 Flughäfen ausbauen – v0.6.0
 

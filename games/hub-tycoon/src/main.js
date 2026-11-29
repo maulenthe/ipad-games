@@ -28,7 +28,7 @@ let seenMonth = state.lastMonth?.no ?? 0;
 let lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
 
 // View-only state (selection, drag preview) – never saved.
-const view = { selected: null, drag: null, confirmClose: false };
+const view = { gateWait: {}, selected: null, drag: null, confirmClose: false };
 
 const C = CONFIG.camera;
 const cam = createCamera({ zoom: 0.4, minZoom: C.minZoom, maxZoom: C.maxZoom, bounds: MAP_BOUNDS });
@@ -98,6 +98,29 @@ const ui = createUI(document.getElementById('ui'), {
   onModal(open) {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
+  },
+  hasCheckpoint: () => saver.hasCheckpoint(),
+  onMark: () => saver.markCheckpoint(state),
+  onRestore() {
+    const point = saver.readCheckpoint();
+    if (!point || !saver.save(point.state)) return false;
+    state = point.state;
+    lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
+    lastEventId = state.events.at(-1)?.id ?? 0;
+    seenMonth = state.lastMonth?.no ?? 0;
+    shownGameOver = false;
+    view.drag = null;
+    select(null);
+    fitToCities();
+    updatePanels();
+    updateHud();
+    return true;
+  },
+  getState: () => state,
+  onDevelop(id) {
+    const result = dispatch({type: 'develop', id});
+    if (result.ok) { saver.save(state); updatePanels(); }
+    return result.ok;
   },
   onNewGame: newGame,
   onReport() {
@@ -204,6 +227,14 @@ const panelCtx = {
 };
 
 function updatePanels() {
+  const ground = {};
+  for (const p of state.planes) {
+    if (p.route !== null && p.mode === 'ground') ground[p.from] = (ground[p.from] ?? 0) + 1;
+  }
+  view.gateWait = {};
+  for (const [city, count] of Object.entries(ground)) {
+    view.gateWait[city] = Math.max(0, count - CONFIG.airports.baseGates - state.airports[city].upgrades.gates);
+  }
   const s = view.selected;
   let panel = null;
   if (s?.kind === 'route') panel = routePanel(state, s.id, { ...panelCtx, confirmClose: view.confirmClose });
@@ -233,6 +264,7 @@ function showGameOver() {
     el('h2', {}, 'Game Over'),
     el('p', {}, why),
     el('p', { class: 'muted' }, `Durchgehalten bis ${dateText()} · ${int(state.stats.delivered)} Passagiere befördert · ${state.planes.length} Flugzeuge · ${state.routes.length} Routen`),
+    ...(saver.hasCheckpoint() ? [ui.restoreButton(() => { shownGameOver = false; showGameOver(); })] : []),
     el('button', { class: 'btn wide accent', onclick: () => { ui.closeModal(); newGame(); } }, 'Neue Partie'),
   );
 }

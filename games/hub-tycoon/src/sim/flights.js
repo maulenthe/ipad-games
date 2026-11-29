@@ -1,4 +1,5 @@
 // Aircraft movement, boarding and delivery.
+import { factor } from './development.js';
 import { CONFIG } from '../config.js';
 import { distanceKm } from './geo.js';
 import { noteHappy, noteUnhappy, routeAdd, routeById } from './state.js';
@@ -40,7 +41,7 @@ function depart(state, plane) {
   board(state, plane, route0?.tier ?? 'normal');
   const T = CONFIG.planes[plane.type];
   const dist = distanceKm(plane.from, plane.to);
-  const fuel = Math.round(dist * T.fuelPerKm);
+  const fuel = Math.round(dist * T.fuelPerKm * factor(state, 'fuel'));
   state.cash -= fuel;
   state.week.fuel += fuel;
   const route = routeById(state, plane.route);
@@ -117,10 +118,14 @@ function arrive(state, plane) {
   }
 }
 
+export function gateOrder(state, city) {
+  return state.planes.filter(p => p.route !== null && p.mode === 'ground' && (!city || p.from === city))
+    .sort((a, b) => a.groundSince - b.groundSince || a.id - b.id);
+}
+
 export function updatePlanes(state, dDays) {
   // Reserve gates in arrival order. Aircraft in refit use a separate hangar.
-  const ground = state.planes.filter(p => p.route !== null && p.mode === 'ground')
-    .sort((a, b) => a.groundSince - b.groundSince || a.id - b.id);
+  const ground = gateOrder(state);
   const used = new Map();
   const served = new Set();
   for (const plane of ground) {
@@ -145,7 +150,7 @@ export function updatePlanes(state, dDays) {
           }
         }
       } else if (served.has(plane.id)) {
-        plane.wait -= dDays / turnaroundFactor(state.airports[plane.from]);
+        plane.wait -= dDays / turnaroundFactor(state.airports[plane.from], state);
         if (plane.wait <= 0) depart(state, plane);
       }
     } else {

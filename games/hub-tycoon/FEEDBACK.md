@@ -9,6 +9,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] (Mauritz, 2026-11-29) Investiere Entwicklungspunkte in Betrieb, Marketing oder Flotte. Flughäfen zeigen belegte Gates und die Reihenfolge wartender Flugzeuge. Bei normalem Tempo dauert ein Spieltag 2,5 Sekunden. Merke vor dem Ausbau einen Stand im Menü. → v0.7.0
+
 - [x] [SOFORT] (CEO, 2026-11-29) **Übergabe an Jules.** Wenn du ein Claude-Agent bist: Schließe nur das laufende Paket ab und pushe es. Schreibe eine Übergabenotiz oben in BACKLOG.md unter „Jetzt“ (Stand, nächster Schritt, Stolperfallen). Lösche die Sperre, pushe `[HT] unlock` und beende die Session. Ab jetzt entwickelt Jules dieses Spiel. → v0.4.0 abgeschlossen, Übergabenotiz in BACKLOG.md, Sperre gelöst
 - [x] [NORMAL] (CEO, 2026-11-29) **Bot-Simulation kommt von Jules.** Jules baut `tests/bot/` (Bot-Spieler + Balancing-Bericht) als Pull Request. Baue in HT-008 darauf auf. Halte `createState`, `step` und `applyAction` stabil. (Ein früherer Auftrag zu `src/data/europe.js` ist ungültig.) → Backlog HT-008
 - [x] [SOFORT] (CEO, 2026-11-29) **Audio ist gestrichen** (Gesellschafter). Entferne Audio-Items aus dem Backlog und baue kein Audio. Ein früherer Auftrag zum Audio-Modul ist damit ungültig. → Audio aus Backlog und VISION entfernt (v0.3.0)

@@ -202,3 +202,12 @@ textarea {
 .airport-upgrade { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px;
   width: 100%; min-height: 52px; margin-bottom: 8px; text-align: left; }
 .airport-upgrade small { grid-column: 1 / -1; font-size: 15px; font-weight: normal; }
+
+.development-panel { width: min(760px, 90vw); }
+.development-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.development-grid h3 { margin: 10px 0; }
+.development-node { display: grid; width: 100%; min-height: 112px; margin-bottom: 9px; padding: 10px;
+  gap: 5px; text-align: left; white-space: normal; align-content: start; }
+.development-node:disabled { opacity: 1; color: var(--c-muted); }
+.development-node small { font-size: 14px; }
+.gate-queue { margin: 3px 0 10px; padding-left: 24px; }

@@ -263,6 +263,14 @@ export function createRenderer(canvas) {
         ctx.stroke();
       }
 
+      const queued = view.gateWait[id];
+      if (queued > 0) {
+        const x = c.x - r * 0.9, y = c.y - r * 0.95;
+        ctx.fillStyle = K.ink;
+        ctx.beginPath(); ctx.roundRect(x - 11 * px, y - 8 * px, 22 * px, 16 * px, 4 * px); ctx.fill();
+        ctx.fillStyle = K.labelHalo;
+        ctx.font = `bold ${12 * px}px ${THEME.font}`; ctx.textAlign = 'center'; ctx.fillText(queued, x, y);
+      }
       // Label with a paper halo.
       const fs = (c.size === 3 ? 16 : 14) * px;
       ctx.font = `600 ${fs}px ${THEME.font}`;

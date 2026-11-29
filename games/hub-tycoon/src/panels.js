@@ -1,4 +1,5 @@
 // Side-panel and fleet-bar content (DOM only, reads state, dispatches actions).
+import { gateOrder } from './sim/flights.js';
 import { CONFIG } from './config.js';
 import { el, icon } from './ui.js';
 import { symbolIcon } from './shapes.js';
@@ -112,7 +113,8 @@ export function routePanel(state, routeId, ctx) {
         class: `btn seg-btn ${r.tier === t ? 'active' : ''}`,
         onclick: () => ctx.dispatch({ type: 'setPriceTier', routeId: r.id, tier: t }),
       }, el('span', {}, P[t].name), el('small', {}, `${fare(dist, t)} €`)))),
-      el('p', { class: 'muted' }, TIER_HINT[r.tier]),
+      el('p', { class: 'muted' }, r.tier === 'premium' && state.development.owned.includes('premium')
+        ? 'Geschäftsreisen erhöhen die Nachfrage nach Premium-Tickets.' : TIER_HINT[r.tier]),
       el('div', { class: 'planes' },
         el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
         el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'unassignPlane', routeId: r.id }), disabled: planes.length === 0 ? '' : null }, '－')),
@@ -164,6 +166,10 @@ export function airportPanel(state, id, ctx) {
   const routes = state.routes.filter((r) => r.a === id || r.b === id);
   const hub = state.hubs.includes(id);
   const A = CONFIG.airports;
+  const gates = A.baseGates + ap.upgrades.gates;
+  const aircraft = gateOrder(state, id);
+  const queue = aircraft.slice(gates).map(p => CONFIG.planes[p.type].name + ' → ' + CITY[p.to].name);
+  const occupied = Math.min(gates, aircraft.length);
   const canHub = routes.length >= N.hubMinRoutes && ap.upgrades.terminal >= A.hubTerminalLevel;
   const upgrades = Object.entries(A.upgrades).map(([kind, def]) => {
     const price = upgradePrice(id, ap.upgrades, kind);
@@ -175,7 +181,7 @@ export function airportPanel(state, id, ctx) {
     runway: '+' + Math.round(A.runwaySpeed * 100) + ' % Abfertigungstempo',
     lounge: '+' + Math.round(A.loungeService * 100) + ' % Gewicht zufriedener Ankünfte',
   };
-  const key = JSON.stringify([id, total, ap.upgrades, upgrades.map(u => u.available), [...groups], routes.length, ap.full, ap.overload, hub, state.cash >= N.hubCost]);
+  const key = JSON.stringify([id, total, occupied, queue, ap.upgrades, upgrades.map(u => u.available), [...groups], routes.length, ap.full, ap.overload, hub, state.cash >= N.hubCost]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
@@ -187,6 +193,9 @@ export function airportPanel(state, id, ctx) {
     row('Terminal', `${int(total)} / ${int(cap)}`, ap.full ? 'bad' : ''),
     ap.overload > 0 ? row('Überlastung', `${ap.overload.toLocaleString('de-DE', { maximumFractionDigits: 1 })} / ${CONFIG.airports.overloadGraceDays} Tage`, 'bad') : null,
     ap.full ? el('p', { class: 'warn-text' }, `Das Terminal ist voll. Setze mehr Flugzeuge ein. Nach ${CONFIG.airports.overloadGraceDays} vollen Tagen sinkt die Reputation.`) : null,
+    row('Gates belegt', occupied + ' / ' + gates),
+    ...(queue.length ? [el('h4', {}, 'Vor dem Gate · ' + queue.length),
+      el('ol', {class: 'gate-queue'}, ...queue.map(label => el('li', {}, label)))] : []),
     el('h4', {}, 'Flughafen ausbauen'),
     ...upgrades.map(({ kind, name, price, available }) => el('button', {
       class: 'btn airport-upgrade', disabled: available ? null : '', 'data-upgrade': kind,

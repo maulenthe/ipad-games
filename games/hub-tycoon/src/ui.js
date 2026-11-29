@@ -1,5 +1,6 @@
 // DOM HUD + menus + side panels. Large touch targets, German texts.
-import { GAME } from './config.js';
+import { canDevelop, pointsLeft } from './sim/development.js';
+import { CONFIG, GAME } from './config.js';
 
 export const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -42,6 +43,7 @@ export function createUI(root, handlers) {
     el('div', { class: 'hud-resources' }, resources),
     el('div', { class: 'hud-right' },
       el('button', { class: 'btn report-btn', id: 'report-btn', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
+      el('button', { class: 'btn', onclick: openDevelopment }, 'Airline'),
       ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
@@ -88,10 +90,52 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
+  function savePoint() {
+    if (handlers.onMark()) { closeModal(); showToast('Stand gemerkt.'); }
+    else showToast('Speichern fehlgeschlagen. Prüfe den freien Gerätespeicher.');
+  }
+
+  function confirmPoint(restore, cancel) {
+    openModal(
+      el('h2', {}, restore ? 'Gemerkten Stand laden?' : 'Gemerkten Stand ersetzen?'),
+      el('p', {}, restore ? 'Du kehrst zum gemerkten Zeitpunkt zurück.' : 'Der aktuelle Zeitpunkt ersetzt deinen gemerkten Stand.'),
+      el('button', { class: 'btn wide accent', onclick: () => {
+        if (!restore) { savePoint(); return; }
+        if (handlers.onRestore()) { closeModal(); showToast('Gemerkten Stand geladen.'); }
+        else showToast('Laden fehlgeschlagen. Dein aktueller Stand bleibt erhalten.');
+      } }, restore ? 'Stand laden' : 'Stand ersetzen'),
+      el('button', { class: 'btn wide', onclick: cancel }, 'Abbrechen'),
+    );
+  }
+
+  function restoreButton(cancel) {
+    return el('button', { class: 'btn wide', onclick: () => confirmPoint(true, cancel) }, 'Gemerkten Stand laden');
+  }
+
+  function openDevelopment() {
+    const state = handlers.getState();
+    const next = CONFIG.development.milestones.find(n => state.stats.delivered < n);
+    const branches = ['Betrieb', 'Marketing', 'Flotte'].map(branch => el('section', {}, el('h3', {}, branch),
+      ...Object.entries(CONFIG.development.nodes).filter(([, n]) => n.branch === branch).map(([id, n]) => {
+        const reason = canDevelop(state, id);
+        const owned = state.development.owned.includes(id);
+        return el('button', { class: 'btn development-node', disabled: reason ? '' : null, 'data-node': id,
+          onclick: () => { if (handlers.onDevelop(id)) openDevelopment(); } },
+          el('b', {}, n.name), el('span', {}, n.text), el('small', {}, owned ? '✓ Entwickelt' : n.cost + ' EP' + (reason ? ' · ' + reason : '')));
+      })));
+    openModal(el('h2', {}, 'Airline-Entwicklung · ' + pointsLeft(state) + ' EP'),
+      el('p', {}, (next ? 'Nächster Punkt bei ' + next.toLocaleString('de-DE') + ' beförderten Passagieren. ' : '') + 'Jedes Geschäftsjahr mit Gewinn bringt einen Punkt.'),
+      el('div', {class: 'development-grid'}, ...branches),
+      el('button', {class: 'btn wide', onclick: closeModal}, 'Zurück zur Karte'));
+    modal.firstElementChild.classList.add('development-panel');
+  }
+
   function openMenu() {
     openModal(
       el('h2', {}, GAME.title),
       el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
+      el('button', { class: 'btn wide', onclick: () => handlers.hasCheckpoint() ? confirmPoint(false, openMenu) : savePoint() }, 'Stand merken'),
+      ...(handlers.hasCheckpoint() ? [restoreButton(openMenu)] : []),
       el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Neues Spiel?'),
@@ -159,6 +203,7 @@ export function createUI(root, handlers) {
 
   return {
     showToast,
+    restoreButton,
     openModal,
     closeModal,
     openHelp,

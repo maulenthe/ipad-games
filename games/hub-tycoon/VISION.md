@@ -50,7 +50,8 @@ Flugzeuge können zwischen Routen verschoben werden (kurze Umrüstzeit).
 
 - **Flughafen-Ausbau** (pro Flughafen): Terminal (Warteplätze), Gates (gleichzeitige Abfertigung), Startbahn (Takt), Lounge (Reputation), **Hub-Status** (erst ab Stufe X, ermöglicht Umsteige-Bonus).
 - **Airline-Entwicklung** (global, Punkte durch Meilensteine: beförderte Passagiere, Jahresgewinn): Äste **Betrieb** (Treibstoffeffizienz, schnellere Abfertigung),
-  **Marketing** (mehr Nachfrage, Premium-Akzeptanz), **Flotte** (Widebody freischalten, günstigeres Leasing).
+  **Marketing** (mehr Nachfrage, Premium-Akzeptanz), **Flotte** (Wartung, früherer Widebody, später günstigeres Leasing).
+- Bei normalem Tempo dauert ein Tag 2,5 Sekunden. Flugzeuge warten in Ankunftsreihenfolge vor den Gates. Das Flughafenpanel nennt das nächste Ziel jeder wartenden Maschine.
 
 ## 7. Karte und Städte
 
