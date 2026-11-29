@@ -13,6 +13,7 @@ import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel } from './panels.js';
+import { scenarioFor } from './sim/scenarios.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
 
@@ -128,7 +129,7 @@ function newGame(mode) {
   started = true;
   speed = 1;
   state = createNewGame(mode);
-  if (mode === 'scenario' || meta.step < endTutorial) resetTutorial(0);
+  if (scenarioFor(mode) || meta.step < endTutorial) resetTutorial(0);
   lastWeekShown = 0;
   seenMonth = 0;
   lastEventId = 0;
@@ -149,7 +150,7 @@ const ui = createUI(document.getElementById('ui'), {
   onTutorialRestart() { select(null); fitToCities(); resetTutorial(0); },
   onNewGame(mode) { newGame(mode); refreshSpeed(); },
   sessionInfo: () => ({ started, canResume: started && !isOver(state),
-    progress: dateText() + ' · ' + (state.mode === 'scenario' ? CONFIG.scenario.name : 'Freies Spiel') }),
+    progress: dateText() + ' · ' + (scenarioFor(state.mode)?.name ?? 'Freies Spiel') }),
   debugEnabled: () => devOverlay,
   onDevelopment: openDevelopment,
   onReport() {
@@ -244,11 +245,12 @@ function hintText() {
   if (goal === 'week') return 'Erste Woche · Beobachte die Flüge und warte auf die Wochenbilanz.';
   if (goal === 'checkRoute') return 'Nächstes Ziel · Prüfe Auslastung und Gewinn im Routenpanel.';
   if (goal === 'secondPlane') return 'Eine Route bringt Gewinn. Kaufe ein zweites Flugzeug, wenn du mehr Sitzplätze brauchst.';
-  if (state.mode === 'scenario' && !isOver(state)) {
-    const target = CONFIG.scenario.passengers.find((count) => state.stats.delivered < count);
-    const remaining = Math.max(0, CONFIG.scenario.days - Math.floor(state.day));
-    return target ? 'Berlin–Paris · ' + int(state.stats.delivered) + ' / ' + int(target) + ' Passagiere · ' + remaining + ' Tage übrig'
-      : 'Berlin–Paris · Drei Sterne erreicht · ' + remaining + ' Tage übrig';
+  const scenario = scenarioFor(state.mode);
+  if (scenario && !isOver(state)) {
+    const target = scenario.passengers.find((count) => state.stats.delivered < count);
+    const remaining = Math.max(0, scenario.days - Math.floor(state.day));
+    const progress = target ? int(state.stats.delivered) + ' / ' + int(target) + ' Passagiere' : 'Drei Sterne erreicht';
+    return scenario.name + ' · ' + progress + ' · ' + int(remaining) + ' Tage übrig';
   }
   if (state.routes.length === 0) return 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.';
   if (!state.planes.some((p) => p.route !== null)) return 'Tippe auf deine Route. Setze dort ein Flugzeug ein.';
@@ -296,8 +298,8 @@ function updateTutorial() {
   const target = reselect ? { route } : tutorialTarget(meta, state);
   const text = reselect ? 'Tippe auf die markierte Route, um weiterzumachen.'
     : step?.event === 'route' && route ? step.existingText
-    : step?.event === 'route' && state.mode === 'scenario' ? 'Ziehe von Berlin nach Paris, um deine erste Route zu eröffnen.'
-    : step?.event === 'plane' && state.mode === 'scenario' ? 'Setze den Turboprop aus dem Hangar ein.'
+    : step?.event === 'route' && scenarioFor(state.mode) ? 'Ziehe von Berlin nach ' + CITY[tutorialCities(state)[1]].name + ', um deine erste Route zu eröffnen.'
+    : step?.event === 'plane' && scenarioFor(state.mode) ? 'Setze den Turboprop aus dem Hangar ein.'
     : step?.event === 'report' && state.lastMonth ? step.readyText : step?.text;
   let points = target?.cities?.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));
   if (target?.route) {
@@ -323,9 +325,10 @@ function showGameOver() {
   saver.save(state);
   if (state.over.reason === 'scenario') {
     const stars = state.over.stars;
+    const scenario = scenarioFor(state.mode);
     ui.openLockedModal(
       el('h2', {}, stars ? 'Szenario geschafft' : 'Szenario beendet'),
-      el('p', {}, CONFIG.scenario.name + ' · ' + stars + ' von ' + CONFIG.scenario.passengers.length + ' Sternen'),
+      el('p', {}, scenario.name + ' · ' + stars + ' von ' + scenario.passengers.length + ' Sternen'),
       el('p', {}, int(state.stats.delivered) + ' Passagiere befördert.'),
       el('button', { class: 'btn wide accent', onclick: ui.openMenu }, 'Hauptmenü'),
     );

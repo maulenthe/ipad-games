@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.13.0 – 2026-11-29 · Monatsbilanz je Route
+
+- Tippe eine Route an, um Gewinn oder Verlust des letzten Monats, Ticketumsatz, Treibstoff und Fixkosten direkt zu sehen.
+
+## v0.12.0 – 2026-11-29 · Karte und Flughäfen
+
+Küsten, Meer und Gelände haben eigene Farben und weichere Kanten. Die Flughäfen wachsen sichtbar.
+Terminal-Ausbau vergrößert den Kreis. Gates, Startbahn und Lounge erhalten eigene Zeichen auf der Karte.
+
+## v0.11.0 – 2026-11-29 · Europanetz
+
+Wähle im Hauptmenü „Europanetz“ für eine längere Partie von rund 21 Minuten bei 1×. Starte mit drei Städten und öffne nach und nach neue Verbindungen.
+Wie viele Passagiere du in 90 Wochen beförderst, bestimmt die Sternwertung.
+
 ## v0.10.0 – 2026-11-29 · Ruhiger Start im freien Spiel
 
 Starte mit Berlin, London, Paris und einem Turboprop. Deine Ziele zeigen den nächsten Schritt. Die Nachfrage steigt langsam. Nach 35 Tagen öffnet der nächste Flughafen und die Zeit erreicht das normale Tempo. Alte Partien behalten ihren Zeitplan.

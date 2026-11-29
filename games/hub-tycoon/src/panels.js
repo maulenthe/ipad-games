@@ -79,6 +79,22 @@ export function movePanel(state, planeId, ctx) {
   ];
 }
 
+function routeMonth(number, monthly) {
+  if (!monthly) {
+    return el('section', { class: 'route-month' },
+      el('h4', {}, 'Monatsbilanz'),
+      el('p', { class: 'muted' }, 'Für diese Route liegt noch keine Monatsbilanz vor.'));
+  }
+  const loss = monthly.profit < 0;
+  const costs = monthly.fuel === null
+    ? [row('Kosten gesamt', money(monthly.costs))]
+    : [row('Treibstoff', money(monthly.fuel)), row('Fixkosten', money(monthly.fixed))];
+  return el('section', { class: 'route-month' },
+    el('h4', {}, `Monat ${number} · Bilanz`),
+    row(loss ? 'Verlust' : 'Gewinn', money(monthly.profit), loss ? 'bad' : 'good'),
+    row('Ticketumsatz', money(monthly.revenue)), ...costs);
+}
+
 /** Returns [key, buildFn] for the route panel. */
 export function routePanel(state, routeId, ctx) {
   const r = routeById(state, routeId);
@@ -96,11 +112,13 @@ export function routePanel(state, routeId, ctx) {
   const wAB = waitingFor(state, r.a, r.b);
   const wBA = waitingFor(state, r.b, r.a);
   const lw = r.lastWeek;
+  const monthNo = state.lastMonth?.no;
+  const monthly = state.lastMonth?.routes?.find((route) => route.id === r.id);
   const load = lw && lw.seats > 0 ? Math.round((100 * lw.boarded) / lw.seats) : null;
   const demand = Math.round(weeklyDemand(state, r.a, r.b, r.tier) + weeklyDemand(state, r.b, r.a, r.tier));
   const weeklySeats = seatsPerWeek(r, planes, state);
   const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.pending?.id, p.refit, p.canMove]),
-    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier]);
+    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly]);
   const build = () => {
     return [
       el('div', { class: 'side-head' },
@@ -108,6 +126,7 @@ export function routePanel(state, routeId, ctx) {
         el('h3', {}, routeName(r)),
         el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
       el('p', { class: 'muted' }, `${int(dist)} km`),
+      routeMonth(monthNo, monthly),
       el('h4', {}, 'Ticketpreis'),
       el('div', { class: 'seg' }, ...P.tiers.map((t) => el('button', {
         class: `btn seg-btn ${r.tier === t ? 'active' : ''}`,

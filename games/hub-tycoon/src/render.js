@@ -1,10 +1,11 @@
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { openingGoal } from './sim/early-game.js';
 import { CONFIG } from './config.js';
+import { colorWash, disk, drawAirportFacilities } from './drawing.js';
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { LAND, WATER } from './mapdata.js';
-import { CITY, project, arcControl, arcPoint } from './sim/geo.js';
+import { CITY, MAP_BOUNDS, project, arcControl, arcPoint } from './sim/geo.js';
 import { capacity } from './sim/demand.js';
 import { waitingTotal } from './sim/state.js';
 import { drawCitySymbol } from './shapes.js';
@@ -20,8 +21,8 @@ const tmp = { x: 0, y: 0, angle: 0 };
 const landPaths = LAND.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
 const waterPaths = WATER.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
 
-export function airportRadius(id) {
-  return RADIUS[CITY[id].size];
+export function airportRadius(id, terminal = 0) {
+  return RADIUS[CITY[id].size] + terminal * THEME.radius.terminalStep;
 }
 
 export function routeColor(route) {
@@ -62,22 +63,47 @@ export function createRenderer(canvas) {
     mapKey = key;
     const c = mctx;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = K.paper;
+    c.fillStyle = colorWash(c, 0, 0, mapLayer.width * 0.35, mapLayer.height, K.seaLight, K.seaDeep);
     c.fillRect(0, 0, mapLayer.width, mapLayer.height);
     applyCamera(c, cam, dpr);
     const px = 1 / cam.zoom;
-    c.fillStyle = K.land;
-    c.strokeStyle = K.coast;
-    c.lineWidth = L.coast * px;
+    const { minX, minY, maxX, maxY } = MAP_BOUNDS;
+    drawChartGrid(c, px);
     c.lineJoin = 'round';
     c.beginPath();
     for (const p of landPaths) polyPath(c, p);
-    c.fill();
+    c.strokeStyle = K.coastShelf;
+    c.lineWidth = L.coastShelf * px;
     c.stroke();
-    c.fillStyle = K.paper;
+    c.fillStyle = colorWash(c, minX, maxY, maxX, minY, K.landLight, K.landShade);
+    c.fill();
+    c.strokeStyle = K.coast;
+    c.lineWidth = L.coast * px;
+    c.stroke();
+    c.fillStyle = colorWash(c, minX, minY, maxX, maxY, K.seaLight, K.seaDeep);
     c.beginPath();
     for (const p of waterPaths) polyPath(c, p);
     c.fill();
+    c.stroke();
+  }
+
+  function drawChartGrid(c, px) {
+    const { lonMin, lonMax, latMin, latMax } = CONFIG.map.extent;
+    c.beginPath();
+    for (let lon = -10; lon < lonMax; lon += 5) {
+      const south = project(lon, latMin);
+      const north = project(lon, latMax);
+      c.moveTo(south.x, south.y);
+      c.lineTo(north.x, north.y);
+    }
+    for (let lat = 35; lat < latMax; lat += 5) {
+      const west = project(lonMin, lat);
+      const east = project(lonMax, lat);
+      c.moveTo(west.x, west.y);
+      c.lineTo(east.x, east.y);
+    }
+    c.strokeStyle = K.seaRule;
+    c.lineWidth = px;
     c.stroke();
   }
 
@@ -178,7 +204,7 @@ export function createRenderer(canvas) {
         drawPlane(tmp.x, tmp.y, tmp.angle, color, px);
       } else {
         // Parked at the gate, pointing to the next destination.
-        const rad = (airportRadius(p.from) + 12) * px;
+        const rad = (airportRadius(p.from, state.airports[p.from].upgrades.terminal) + 12) * px;
         arcPoint(p.from, p.to, 0, tmp);
         const x = CITY[p.from].x + Math.cos(tmp.angle) * rad;
         const y = CITY[p.from].y + Math.sin(tmp.angle) * rad;
@@ -196,7 +222,7 @@ export function createRenderer(canvas) {
     for (const id of state.unlocked) {
       const c = CITY[id];
       const ap = state.airports[id];
-      const r = airportRadius(id) * px;
+      const r = airportRadius(id, ap.upgrades.terminal) * px;
       const share = Math.min(1, waitingTotal(ap) / capacity(id, state));
       const age = state.day - (ap.since ?? 0);
       const fresh = ap.since > 0 && age < NEW_CITY_DAYS;
@@ -255,13 +281,8 @@ export function createRenderer(canvas) {
         || (view.drag && (view.drag.target === id || view.drag.from === id));
       const rr = r * (active ? 1.18 : 1) * (0.6 + 0.4 * appear);
       ctx.globalAlpha = appear;
-      ctx.fillStyle = K.white;
-      ctx.strokeStyle = K.ink;
-      ctx.lineWidth = L.airportOutline * px;
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, rr, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      drawAirportFacilities(ctx, c.x, c.y, rr, ap.upgrades, px);
+      disk(ctx, c.x, c.y, rr, K.white, K.ink, L.airportOutline * px);
       drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45);
       if (state.hubs.includes(id)) {
         // Hubs get a double ring (ART.md).

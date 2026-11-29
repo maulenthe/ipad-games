@@ -12,11 +12,11 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   1. **Hauptmenü (erledigt):** Szenarien, Freies Spiel, Weiterspielen, Anleitung, Einstellungen. → HT-013 (v0.9.0). Berlin–Paris ist das erste spielbare Szenario.
   2. **Langsamer Early Game (erledigt):** Klein starten (2–3 Städte, 1 Flugzeug, wenige Passagiere). Die Karte öffnet sich langsam. Tempo im Start deutlich ruhiger.
   3. **Ziele als Wegweiser (erledigt):** Kleine Aufträge führen durch den Start (z. B. „Verbinde Berlin–Paris“, „Kaufe das 2. Flugzeug“).
-  4. **Klare Gewinnanzeige:** Jede Route zeigt sichtbar Gewinn oder Verlust pro Monat.
+  4. **Klare Gewinnanzeige (erledigt):** Jede Route zeigt sichtbar Gewinn oder Verlust pro Monat. → HT-015 (v0.13.0).
   5. **Weichen für das Late Game im Early Game:** Hub-Wahl, Airline-Profil (z. B. Billig/Premium), Flotten-Strategie (klein vs. groß, Kauf vs. Leasing), Expansion vs. Dichte. Jede Wahl braucht einen echten Trade-off.
   6. **Druck:** Überfüllte Terminals (wie Mini Metro) und Finanzen (Kredite, Fixkosten, Pleite-Gefahr). Keine weiteren Druckquellen für v1.0.
   7. **Struktur: Szenarien + Freies Spiel.** Kurze Szenarien mit Zielen und 1–3 Sternen. Dazu Highscore (Unternehmenswert), Jahresbilanz und Meilensteine.
-  8. **Grafik:** Schönere Karte (Gelände, Meer, Licht). Flughäfen wachsen sichtbar mit jedem Ausbau.
+  8. **Grafik (erledigt):** Karte und sichtbare Flughafen-Ausbauten → HT-018 (v0.12.0).
   9. **Priorität:** Erst Early Game, Tempo und Balance. Danach Grafik.
 
 ## Übernommen

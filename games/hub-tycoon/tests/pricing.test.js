@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { createState, step } from '../src/sim/state.js';
+import { createState, monthSettlement, step } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { weeklyDemand } from '../src/sim/demand.js';
 import { fare } from '../src/sim/flights.js';
@@ -85,6 +85,13 @@ test('monthly report: totals add up and the weakest route is identifiable', () =
   assert.equal(routeProfit - t.overhead, t.profit);
   const sorted = [...m.routes].sort((a, b) => a.profit - b.profit);
   assert.equal(sorted[0].a + sorted[0].b, 'MADSTO');
+  assert.ok(sorted[0].profit < 0);
+  assert.ok(sorted[1].profit > 0);
+  for (const route of m.routes) {
+    assert.ok(route.fixed > 0);
+    assert.equal(route.costs, route.fuel + route.fixed);
+    assert.equal(route.profit, route.revenue - route.fuel - route.fixed);
+  }
   assert.ok(s.events.some((e) => e.text.startsWith('Monatsbilanz 1')));
 });
 
@@ -103,4 +110,21 @@ test('save v3 (v0.2.0) migrates: routes get the normal tier and month stats', ()
   assert.equal(m.monthNo, 0);
   runDays(m, 30); // must keep running
   assert.ok(m.lastMonth);
+});
+
+test('save v11 keeps historical route profit and combined cost until the next monthly close', () => {
+  const s = createState(6);
+  act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
+  runDays(s, CONFIG.report.weeksPerMonth * CONFIG.time.daysPerWeek);
+  const old = JSON.parse(serialize(s));
+  old.saveVersion = 11;
+  const route = old.lastMonth.routes[0];
+  delete route.fuel;
+  delete route.fixed;
+  const migrated = deserialize(JSON.stringify(old));
+  assert.deepEqual(migrated.lastMonth.routes[0], { ...route, fuel: null, fixed: null });
+  monthSettlement(migrated);
+  assert.equal(migrated.lastMonth.no, 2);
+  assert.equal(typeof migrated.lastMonth.routes[0].fuel, 'number');
+  assert.equal(typeof migrated.lastMonth.routes[0].fixed, 'number');
 });

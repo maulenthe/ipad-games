@@ -8,7 +8,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 > **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
 > - **Stand:** Das Tutorial führt durch die erste Route und speichert den Fortschritt im Meta-Speicher. Die Spielstände bleiben kompatibel.
 > - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-015 Gewinn und Verlust pro Route.
+> - **Nächster Schritt:** HT-016 Strategie und finanzieller Druck.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
@@ -18,9 +18,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Als Nächstes
 
-### HT-015 Gewinn und Verlust pro Route
-- Zeige im Routenpanel die letzte Monatsbilanz und die größten Kosten.
-
 ### HT-016 Strategie und finanzieller Druck
 - Stelle Hub, Airline-Profil, Flotte und Expansion zur Wahl. Prüfe die Folgen jeder Strategie.
 - Prüfe Terminals, Fixkosten und Kredite im Bot-Lauf.
@@ -28,11 +25,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ### HT-017 Szenarien und Freies Spiel
 - Ergänze Sterne, Jahresbilanz, Unternehmenswert und Meilensteine.
 
-### HT-018 Karte und Flughäfen
-- Zeichne das Gelände neu. Zeige jeden Ausbau am Flughafen.
-
 ### HT-008 Bot-Balancing, Langlauf und Performance
-- Prüfe die Szenarien und das freie Spiel mit Bots. Halte `createState`, `step` und `applyAction` stabil.
+- Referenzlauf für Europanetz steht. Erweitere die Bot-Strategien für freies Spiel und prüfe das Endgame-Netz.
 - Langlauf-Test über eine Partie mit Endgame-Netz. Miss die Performance im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms, STANDARDS §2/§3).
 
 ## Später
@@ -51,6 +45,12 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-015 Monatsgewinn und Kosten direkt im Routenpanel – v0.13.0
+
+- HT-018 Karte und sichtbare Flughafen-Ausbauten – v0.12.0
+
+- HT-019 Europanetz und kompletter Referenzlauf – v0.11.0
 
 - HT-014 Ruhiger Start im freien Spiel – v0.10.0
 

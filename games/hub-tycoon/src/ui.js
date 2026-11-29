@@ -122,7 +122,7 @@ export function createUI(root, handlers) {
           ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
         el('div', { class: 'home-actions' },
           ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
-          menuButton('Szenarien · Berlin–Paris', openScenarios, !canResume),
+          menuButton('Szenarien', openScenarios, !canResume),
           menuButton('Freies Spiel', () => confirmNewGame('free')),
           menuButton('Anleitung', openHelp),
           menuButton('Einstellungen', openSettings))),
@@ -138,7 +138,7 @@ export function createUI(root, handlers) {
     }
     if (!canResume) { launch(); return; }
     showMenuPanel(
-      el('h2', {}, mode === 'scenario' ? 'Szenario beginnen?' : 'Freies Spiel beginnen?'),
+      el('h2', {}, mode === 'free' ? 'Freies Spiel beginnen?' : 'Szenario beginnen?'),
       el('p', {}, 'Der aktuelle Spielstand wird ersetzt.'),
       menuButton('Neu starten', launch, true),
       menuButton('Abbrechen', openMenu),
@@ -146,17 +146,16 @@ export function createUI(root, handlers) {
   }
 
   function openScenarios() {
-    const { name, days, passengers } = CONFIG.scenario;
-    showMenuPanel(
-      el('h2', {}, 'Szenarien'),
-      el('h3', {}, name),
-      el('p', {}, 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.'),
-      el('p', {}, 'Du hast ' + days / CONFIG.time.daysPerWeek + ' Wochen. Die Zahl der beförderten Passagiere bestimmt deine Sterne.'),
-      el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
-        el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + count.toLocaleString('de-DE') + ' Passagiere'))),
-      menuButton('Berlin–Paris spielen', () => confirmNewGame('scenario'), true),
-      menuButton('Zurück', openMenu),
-    );
+    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, passengers, intro }]) =>
+      el('section', {},
+        el('h3', {}, name),
+        el('p', {}, intro),
+        el('p', { class: 'muted' }, days / CONFIG.time.daysPerWeek + ' Wochen.'),
+        el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
+          el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + count.toLocaleString('de-DE') + ' Passagiere'))),
+        menuButton(name + ' spielen', () => confirmNewGame(mode), true)));
+    showMenuPanel(el('h2', {}, 'Szenarien'), el('div', { class: 'scenario-select' }, ...choices), menuButton('Zurück', openMenu));
+    modal.firstElementChild.classList.add('scenario-panel');
   }
 
   function openSettings() {

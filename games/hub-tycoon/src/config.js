@@ -3,7 +3,17 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.10.0',
+  version: '0.13.0',
+};
+
+const BERLIN_PARIS = {
+  name: 'Berlin–Paris',
+  cities: ['BER', 'PAR'],
+  aircraft: 'turboprop',
+  days: 42,
+  firstUnlockDay: 43,
+  passengers: [250, 450, 750],
+  intro: 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.',
 };
 
 export const CONFIG = {
@@ -16,12 +26,18 @@ export const CONFIG = {
     goalRingOffset: 11,
     goalDash: [4, 5],
   },
-  scenario: {
-    name: 'Berlin–Paris',
-    cities: ['BER', 'PAR'],
-    aircraft: 'turboprop',
-    days: 42,
-    passengers: [250, 450, 750],
+  scenario: BERLIN_PARIS,
+  scenarios: {
+    scenario: BERLIN_PARIS,
+    network: {
+      name: 'Europanetz',
+      cities: ['BER', 'LON', 'PAR'],
+      aircraft: 'turboprop',
+      days: 630,
+      firstUnlockDay: 35,
+      passengers: [40_000, 65_000, 85_000],
+      intro: 'Baue ein tragfähiges Netz aus Berlin, London und Paris. Weitere Städte kommen nach und nach dazu.',
+    },
   },
   sim: {
     tickRate: 20, // simulation steps per second

@@ -9,6 +9,15 @@ import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  // Older monthly reports retained the combined route cost only.
+  11: (s) => {
+    for (const route of s.lastMonth?.routes ?? []) {
+      route.fuel = null;
+      route.fixed = null;
+    }
+    return s;
+  },
+  10: (s) => ({ ...s, mode: s.mode === 'scenario' ? 'scenario' : 'free' }),
   9: (s) => ({ ...s, quietStart: false }),
   8: (s) => ({ ...s, mode: 'free' }),
   7: (s) => {

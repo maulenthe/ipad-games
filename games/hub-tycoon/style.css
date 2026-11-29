@@ -138,6 +138,9 @@ textarea {
 .side-head h3 { flex: 1; margin: 0; font-size: 19px; }
 .side h4 { margin: 14px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--c-inkSoft); }
 .side p { margin: 4px 0 8px; }
+.route-month { padding: 4px 10px; border: 1px solid var(--c-panelLine); border-radius: 10px; }
+.route-month h4 { margin-top: 4px; }
+.route-month .row:last-child { border-bottom: 0; }
 .btn.close { min-width: 44px; min-height: 44px; padding: 0; box-shadow: none; }
 .swatch { width: 18px; height: 18px; border-radius: 5px; flex: none; }
 .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--c-panelLine); }
@@ -252,3 +255,8 @@ textarea {
 
 .home-art { display: block; width: 100%; height: auto; margin: 4px 0 14px; border-radius: 12px; }
 .scenario-targets { padding-left: 24px; line-height: 1.6; }
+
+.scenario-panel { width: min(780px, 92vw); }
+.scenario-select { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr)); gap: 14px; }
+.scenario-select section { border: 1px solid var(--c-panelLine); border-radius: var(--r-panel); padding: 15px; }
+.scenario-select h3 { margin: 0; }
