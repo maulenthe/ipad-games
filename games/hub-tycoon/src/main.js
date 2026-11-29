@@ -12,7 +12,7 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport, movePanel } from './panels.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
@@ -62,6 +62,12 @@ function dispatch(action) {
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
   if (result.ok && action.type === 'closeRoute') select(null);
+  if (result.ok && action.type === 'movePlane') {
+    ui.showToast(result.afterLanding ? 'Wechselt die Route nach der Landung.' : 'Flugzeug wird umgerüstet.');
+  }
+  if (result.ok && ['buyPlane', 'addPlane', 'unassignPlane', 'sellPlane', 'movePlane'].includes(action.type)) {
+    updatePanels();
+  }
   return result;
 }
 
@@ -164,8 +170,10 @@ function hintText() {
     if (!d.valid) return 'Diese Route gibt es schon';
     return `${CITY[d.from].name} → ${CITY[d.target].name} · ${int(distanceKm(d.from, d.target))} km · Eröffnung ${money(CONFIG.economy.routeOpenCost)}`;
   }
+  if (view.selected) return null;
   if (state.routes.length === 0) return 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.';
   if (!state.planes.some((p) => p.route !== null)) return 'Tippe auf deine Route. Setze dort ein Flugzeug ein.';
+  if (state.routes.length === 1) return 'Tipp: Turboprops kosten weniger und eignen sich für kurze Routen.';
   if (state.hubs.length === 0 && state.cash >= CONFIG.network.hubCost) {
     const count = new Map();
     for (const r of state.routes) for (const c of [r.a, r.b]) count.set(c, (count.get(c) ?? 0) + 1);
@@ -187,6 +195,7 @@ const panelCtx = {
   dispatch,
   close: () => select(null),
   askClose: () => { view.confirmClose = true; },
+  openMove: (planeId) => ui.openModal(...movePanel(state, planeId, { dispatch, closeModal: ui.closeModal })),
 };
 
 function updatePanels() {

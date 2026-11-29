@@ -184,7 +184,7 @@ export function createRenderer(canvas) {
         drawPlane(x, y, tmp.angle, color, px, 0.8);
         const T = CONFIG.planes[p.type];
         const since = T.turnaroundDays - p.wait;
-        if (p.lastRevenue > 0 && since < CHECK_DAYS) drawCheck(x, y - 14 * px, color, px, 1 - since / CHECK_DAYS);
+        if (p.mode === 'ground' && p.lastRevenue > 0 && since >= 0 && since < CHECK_DAYS) drawCheck(x, y - 14 * px, color, px, 1 - since / CHECK_DAYS);
       }
     }
   }

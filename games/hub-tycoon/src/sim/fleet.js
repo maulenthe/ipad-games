@@ -1,0 +1,36 @@
+// Shared fleet rules for actions, flight updates and the route panel.
+import { CONFIG } from '../config.js';
+import { distanceKm } from './geo.js';
+
+export function planeUnlocked(state, model) {
+  const daysPerYear = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
+  return state.day >= ((model.unlockYear ?? 1) - 1) * daysPerYear;
+}
+
+export function canServe(route, model) {
+  return distanceKm(route.a, route.b) <= model.range;
+}
+
+export function seatsPerWeek(route, planes) {
+  const distance = distanceKm(route.a, route.b);
+  return Math.round(planes.reduce((sum, plane) => {
+    if (plane.pendingRoute !== null) return sum;
+    const model = CONFIG.planes[plane.type];
+    const legDays = distance / model.speed + model.turnaroundDays;
+    return sum + model.seats * CONFIG.time.daysPerWeek / legDays;
+  }, 0));
+}
+
+function waitingFor(state, at, next) {
+  let count = 0;
+  for (const group of state.airports[at].waiting) if (group.next === next) count += group.n;
+  return count;
+}
+
+export function placePlane(state, plane, route, refit = false) {
+  const waitA = waitingFor(state, route.a, route.b);
+  const waitB = waitingFor(state, route.b, route.a);
+  const [from, to] = waitB > waitA ? [route.b, route.a] : [route.a, route.b];
+  const wait = refit ? CONFIG.fleet.refitDays : CONFIG.planes[plane.type].turnaroundDays / 2;
+  Object.assign(plane, { route: route.id, from, to, mode: refit ? 'refit' : 'ground', t: 0, wait, load: [], pendingRoute: null });
+}

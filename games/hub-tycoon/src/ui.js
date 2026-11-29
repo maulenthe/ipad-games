@@ -111,7 +111,8 @@ export function createUI(root, handlers) {
     openModal(
       el('h2', {}, 'So spielst du'),
       line('1', 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.'),
-      line('2', 'Tippe auf eine Route und setze Flugzeuge ein. Sie pendeln automatisch.'),
+      line('2', 'Tippe auf eine Route. Wähle einen Flugzeugtyp mit passender Reichweite.'),
+      line('✈', 'Tippe neben einem Flugzeug auf „Verschieben“. Wähle eine andere Route in Reichweite.'),
       line('3', 'Die Symbole an einer Stadt sind wartende Passagiere. Das Symbol zeigt ihre Zielstadt. 1 Symbol = 10 Passagiere.'),
       line('4', 'Der dunkle Ring zeigt, wie voll das Terminal ist. Ist es voll, schließt sich ein roter Ring. Danach sinkt die Reputation.'),
       line('★', 'Die Reputation folgt deiner Service-Quote: Wie viele Passagiere kommen an, wie viele geben auf?'),

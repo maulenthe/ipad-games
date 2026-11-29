@@ -7,6 +7,7 @@ import { THEME } from './theme.js';
 import { CITY, distanceKm } from './sim/geo.js';
 import { capacity, weeklyDemand } from './sim/demand.js';
 import { fare } from './sim/flights.js';
+import { canServe, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, waitingTotal } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
@@ -26,7 +27,6 @@ function row(label, value, cls) {
 }
 
 const P = CONFIG.pricing;
-const days = (d) => { const v = Math.round(d * 10) / 10; return `${v.toLocaleString('de-DE')} ${v === 1 ? 'Tag' : 'Tage'}`; };
 const pct = (f) => `${f > 1 ? '+' : '−'}${Math.round(Math.abs(f - 1) * 100)} %`;
 const TIER_HINT = {
   low: `Nachfrage ${pct(P.low.demand)}, Reputation pro Passagier ${pct(P.low.rep)}.`,
@@ -34,30 +34,77 @@ const TIER_HINT = {
   premium: `Nachfrage ${pct(P.premium.demand)}, Erlös pro Ticket ${pct(P.premium.fare)}. Entlastet volle Terminals.`,
 };
 
+const models = Object.entries(CONFIG.planes);
+const routeName = (r) => `${CITY[r.a].name} – ${CITY[r.b].name}`;
+
+function fleetOptions(state, route = null) {
+  return models.map(([type, model]) => {
+    const idle = route && state.planes.some((p) => p.route === null && p.type === type);
+    const inRange = !route || canServe(route, model);
+    const unlocked = planeUnlocked(state, model);
+    const detail = !inRange ? 'Reichweite zu gering'
+      : idle ? 'Aus Hangar einsetzen'
+      : !unlocked ? `Ab Jahr ${model.unlockYear}`
+      : state.cash < model.price ? `Zu wenig Geld · ${money(model.price)}`
+      : `Kaufen · ${money(model.price)}`;
+    const enabled = inRange && (idle || (unlocked && state.cash >= model.price));
+    return { type, detail, enabled };
+  });
+}
+
+function modelButton({ type, detail, enabled }, action, ctx) {
+  const model = CONFIG.planes[type];
+  return el('button', { class: 'btn fleet-model', disabled: enabled ? null : '', onclick: () => ctx.dispatch({ ...action, planeType: type }) },
+    el('b', {}, model.name),
+    action.type === 'buyPlane' ? el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`) : null,
+    el('small', {}, detail));
+}
+
+export function movePanel(state, planeId, ctx) {
+  const plane = state.planes.find((p) => p.id === planeId);
+  const model = CONFIG.planes[plane.type];
+  const targets = state.routes.filter((r) => r.id !== plane.route && canServe(r, model));
+  return [
+    el('h2', {}, `${model.name} #${plane.id} verschieben`),
+    el('p', {}, `Wähle eine Route in Reichweite (bis ${int(model.range)} km).`),
+    el('p', { class: 'muted' }, 'Laufende Flüge enden vor der Umrüstung.'),
+    el('div', { class: 'fleet-choices' }, ...targets.map((r) =>
+      el('button', { class: 'btn wide', onclick: () => {
+        if (ctx.dispatch({ type: 'movePlane', planeId, routeId: r.id }).ok) ctx.closeModal();
+      } }, routeName(r)))),
+    el('button', { class: 'btn wide ghost', onclick: ctx.closeModal }, 'Abbrechen'),
+  ];
+}
+
 /** Returns [key, buildFn] for the route panel. */
 export function routePanel(state, routeId, ctx) {
   const r = routeById(state, routeId);
   if (!r) return null;
   const planes = planesOnRoute(state, r.id);
-  const dist = Math.round(distanceKm(r.a, r.b));
-  const T = CONFIG.planes.narrow;
-  const idle = state.planes.filter((p) => p.route === null).length;
+  const dist = distanceKm(r.a, r.b);
+  const options = fleetOptions(state, r);
+  const fleet = planes.map((p) => ({
+    id: p.id,
+    type: p.type,
+    pending: routeById(state, p.pendingRoute),
+    refit: p.mode === 'refit',
+    canMove: p.pendingRoute === null && state.routes.some((q) => q !== r && canServe(q, CONFIG.planes[p.type])),
+  }));
   const wAB = waitingFor(state, r.a, r.b);
   const wBA = waitingFor(state, r.b, r.a);
   const lw = r.lastWeek;
   const load = lw && lw.seats > 0 ? Math.round((100 * lw.boarded) / lw.seats) : null;
   const demand = Math.round(weeklyDemand(state, r.a, r.b, r.tier) + weeklyDemand(state, r.b, r.a, r.tier));
-  const legDays = dist / T.speed + T.turnaroundDays;
-  const seatsPerWeek = Math.round((planes.length * T.seats * CONFIG.time.daysPerWeek) / legDays);
-  const key = JSON.stringify([r.id, planes.length, idle, wAB, wBA, lw, ctx.confirmClose, Math.floor(state.cash / 1e4), demand, seatsPerWeek, r.tier]);
+  const weeklySeats = seatsPerWeek(r, planes);
+  const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.pending?.id, p.refit, p.canMove]),
+    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier]);
   const build = () => {
-    const addLabel = idle > 0 ? '＋ Flugzeug aus dem Hangar einsetzen' : `＋ Flugzeug kaufen · ${money(T.price)}`;
     return [
       el('div', { class: 'side-head' },
         el('span', { class: 'swatch', style: `background:${routeColor(r)}` }),
-        el('h3', {}, `${CITY[r.a].name} – ${CITY[r.b].name}`),
+        el('h3', {}, routeName(r)),
         el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
-      el('p', { class: 'muted' }, `${int(dist)} km · Flugzeit ${days(dist / T.speed)}`),
+      el('p', { class: 'muted' }, `${int(dist)} km`),
       el('h4', {}, 'Ticketpreis'),
       el('div', { class: 'seg' }, ...P.tiers.map((t) => el('button', {
         class: `btn seg-btn ${r.tier === t ? 'active' : ''}`,
@@ -67,13 +114,20 @@ export function routePanel(state, routeId, ctx) {
       el('div', { class: 'planes' },
         el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
         el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'unassignPlane', routeId: r.id }), disabled: planes.length === 0 ? '' : null }, '－')),
-      el('button', { class: 'btn wide accent', onclick: () => ctx.dispatch({ type: 'addPlane', routeId: r.id }) }, addLabel),
+      row('Sitzplätze / Woche', `${int(weeklySeats)}`, weeklySeats < demand ? 'bad' : 'good'),
+      ...fleet.map((p) => el('div', { class: 'row fleet-plane' },
+        el('div', {}, el('b', {}, `${CONFIG.planes[p.type].name} #${p.id}`),
+          p.pending ? el('div', { class: 'muted' }, `Nach Landung: ${routeName(p.pending)}`)
+            : p.refit ? el('div', { class: 'muted' }, 'In Umrüstung') : null),
+        p.canMove ? el('button', { class: 'btn', 'aria-label': `${CONFIG.planes[p.type].name} #${p.id} verschieben`,
+          onclick: () => ctx.openMove(p.id) }, 'Verschieben') : null)),
+      el('div', { class: 'fleet-choices' }, ...options.map((option) =>
+        modelButton(option, { type: 'addPlane', routeId: r.id }, ctx))),
       el('h4', {}, 'Wartende Passagiere'),
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.a].name} → ${CITY[r.b].name}`), el('b', {}, int(wAB))),
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.b].name} → ${CITY[r.a].name}`), el('b', {}, int(wBA))),
       el('p', { class: 'muted' }, 'Zählt auch Umsteiger, die mit dieser Route weiterfliegen.'),
       row('Nachfrage / Woche', `${int(demand)}`),
-      row('Sitzplätze / Woche', `${int(seatsPerWeek)}`, seatsPerWeek < demand ? 'bad' : 'good'),
       el('h4', {}, 'Letzte Woche'),
       lw
         ? el('div', {},
@@ -147,19 +201,19 @@ export function airportPanel(state, id, ctx) {
 }
 
 export function fleetBar(state, ctx) {
-  const T = CONFIG.planes.narrow;
-  const idle = state.planes.filter((p) => p.route === null).length;
-  const flying = state.planes.length - idle;
-  const key = JSON.stringify([idle, flying, state.cash >= T.price]);
+  const options = fleetOptions(state);
+  const hangar = state.planes.filter((p) => p.route === null);
+  const flying = state.planes.length - hangar.length;
+  const sell = hangar[0];
+  const key = JSON.stringify([options, hangar.length, flying, sell?.id, sell?.type]);
   const build = () => [
     el('div', { class: 'fleet-info' },
       el('span', { class: 'fleet-icon' }, icon('plane', 22)),
-      el('span', {}, el('b', {}, String(flying)), ' im Einsatz · ', el('b', {}, String(idle)), ' im Hangar')),
-    el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'buyPlane', planeType: 'narrow' }), disabled: state.cash < T.price ? '' : null },
-      `${T.name} kaufen · ${money(T.price)}`),
-    idle > 0
-      ? el('button', { class: 'btn ghost', onclick: () => ctx.dispatch({ type: 'sellPlane' }) }, `Verkaufen (+${money(T.price * T.resale)})`)
-      : null,
+      el('span', {}, el('b', {}, String(flying)), ' im Einsatz · ', el('b', {}, String(hangar.length)), ' im Hangar')),
+    ...options.map((option) => modelButton(option, { type: 'buyPlane' }, ctx)),
+    sell ? el('button', { class: 'btn fleet-model ghost', onclick: () => ctx.dispatch({ type: 'sellPlane', planeId: sell.id }) },
+      el('b', {}, `${CONFIG.planes[sell.type].name} verkaufen`),
+      el('small', {}, `+${money(CONFIG.planes[sell.type].price * CONFIG.planes[sell.type].resale)}`)) : null,
   ];
   return [key, build];
 }
