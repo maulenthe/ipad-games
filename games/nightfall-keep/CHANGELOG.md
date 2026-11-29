@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.3.0 – 2026-11-29 · Expansion
+- **Regionen erobern:** Tippe am Tag auf eine Region im Nebel. Das Panel zeigt, was sie bringt und was sie kostet.
+  Eine Eroberung kostet Gold und Truppen und bringt sofort Beute.
+- **Die Karte wächst:** 18 Regionen in zwei Ringen um das Kronland. Jede eroberte Region hat 4 Bauplätze und Straßenplätze an ihrer Grenze.
+  Die alten Straßenplätze bleiben als zweite Verteidigungslinie.
+- **Die Front wandert:** Gegner kommen jetzt aus den Regionen, die an dein Reich grenzen.
+  Ein größeres Reich bedeutet mehr Gegner und mehr Angriffsrichtungen.
+- **Rohstofffelder:** Goldmine → Mine (+15 Gold je Morgen), Wald → Holzfäller (Palisaden kosten die Hälfte),
+  Steinbruch → Steinmetz (+50 % LP für Palisaden und Burg). Der Heilige Hain folgt später.
+- **Kaserne und Truppen:** Eine Kaserne bringt 3 Truppen und bildet jeden Morgen eine neue aus (höchstens 3).
+  Nachts verteidigen die Truppen die nächste angegriffene Straße. Verletzte Truppen ziehen sich zurück.
+- Ziel (vorläufig): 8 Nächte überstehen. Ohne Expansion wird das knapp.
+- Neue Gebäude-Grafiken, Truppen auf der Karte, der Nebel lichtet sich bei einer Eroberung.
+
 ## v0.2.0 – 2026-11-29 · Märchenreich in Pastell
 - **Neuer Look:** weiche Pastellfarben am Tag, tiefes Blau in der Nacht. Der Wechsel dauert 2 Sekunden.
 - Unerobertes Land liegt im Nebel. Fenster leuchten nachts warm, Glühwürmchen schweben über dem Reich.

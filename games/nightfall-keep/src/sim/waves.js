@@ -1,6 +1,7 @@
 // Night planning: which roads are attacked by what, and when each enemy appears.
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
+import { conqueredCount } from './rules.js';
 
 /** Waves definition of night n (1-based). Nights past the table reuse the last entry. */
 export function waveDef(n) {
@@ -21,7 +22,11 @@ export function planNight(state, n) {
     const j = Math.floor(random(state) * (i + 1));
     [ids[i], ids[j]] = [ids[j], ids[i]];
   }
-  const roads = ids.slice(0, Math.min(def.dirs, ids.length)).sort((a, b) => a - b);
+  // A larger realm means a longer front: more enemies and more attacked roads.
+  const conquered = conqueredCount(state);
+  const dirs = def.dirs + Math.floor(conquered / N.dirsPerRegions);
+  const scale = 1 + N.perRegion * conquered;
+  const roads = ids.slice(0, Math.min(dirs, ids.length)).sort((a, b) => a - b);
 
   const attacks = [];
   const queue = [];
@@ -29,8 +34,9 @@ export function planNight(state, n) {
     const counts = {};
     let t = 0;
     for (const g of def.groups) {
-      counts[g.type] = (counts[g.type] || 0) + g.count;
-      for (let i = 0; i < g.count; i++) {
+      const count = Math.round(g.count * scale);
+      counts[g.type] = (counts[g.type] || 0) + count;
+      for (let i = 0; i < count; i++) {
         queue.push({ t, pathId, type: g.type });
         t += N.spawnInterval;
       }

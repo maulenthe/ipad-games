@@ -1,11 +1,11 @@
 // Pure game state + simulation step. No DOM access in this folder.
 import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
-import { buildMap } from './map.js';
+import { buildMap, buildPaths } from './map.js';
 import { planNight } from './waves.js';
 import { stepNight } from './combat.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export function createState(seed = Date.now()) {
   const map = buildMap();
@@ -21,8 +21,9 @@ export function createState(seed = Date.now()) {
     gold: CONFIG.economy.startGold,
     castle: { hp: CONFIG.castle.hp, maxHp: CONFIG.castle.hp, cd: 0 },
     regions: map.regions,
-    paths: map.paths,
     slots: map.slots,
+    paths: buildPaths(map.regions, map.slots),
+    troops: [],
     wave: null, // plan of the upcoming/running night, see waves.js
     enemies: [],
     projectiles: [],
@@ -31,7 +32,7 @@ export function createState(seed = Date.now()) {
     abilities: { fireRain: { cd: 0 } },
     nextId: 1,
     report: null, // summary of the last morning
-    stats: { kills: 0, built: 0, lost: 0, goldEarned: 0 },
+    stats: { kills: 0, built: 0, lost: 0, goldEarned: 0, conquered: 0, troopsLost: 0 },
   };
   state.wave = planNight(state, state.night);
   return state;

@@ -1,7 +1,7 @@
 // Test helpers: run nights headlessly and simple bot strategies for balancing tests.
 import { CONFIG } from '../src/config.js';
 import { step } from '../src/sim/state.js';
-import { applyAction, buildCost, rebuildCost } from '../src/sim/actions.js';
+import { applyAction, buildCost } from '../src/sim/actions.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 const MAX_NIGHT_SECONDS = 600;
@@ -26,17 +26,24 @@ export function playGame(state, bot) {
   return { phase: state.phase, night: state.night };
 }
 
-const angleOf = (x, y) => Math.atan2(y, x);
-const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+import { conquestInfo } from '../src/sim/actions.js';
+import { buildCostOf, rebuildCostOf, isFrontier } from '../src/sim/rules.js';
+
 const attackedRoads = (state) => state.wave.attacks.map((a) => state.paths[a.pathId]);
-const roadAngle = (p) => angleOf(p.sx, p.sy);
+const owned = (state, s) => state.regions[s.regionId].owned;
+const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 
 function freeBuildSlots(state) {
-  return state.slots.filter((s) => s.kind === 'build' && !s.building);
+  return state.slots.filter((s) => s.kind === 'build' && !s.building && owned(state, s));
 }
 
 function build(state, slot, building) {
   return applyAction(state, { type: 'build', slot: slot.id, building }).ok;
+}
+
+/** Point where a road meets the realm's outer defence (its outermost road slot). */
+function frontOf(state, road) {
+  return state.slots[road.walls[0].slot];
 }
 
 /** Never builds, never casts. */
@@ -65,49 +72,91 @@ function castFireRain(state) {
   if (best && bestN >= 3) applyAction(state, { type: 'fireRain', x: best.x, y: best.y });
 }
 
-/** Free outer slot closest (by angle) to angle a. */
-function outerSlotNear(state, a) {
-  return freeBuildSlots(state)
-    .filter((s) => Math.hypot(s.x, s.y) > 100)
-    .sort((p, q) => angDiff(angleOf(p.x, p.y), a) - angDiff(angleOf(q.x, q.y), a))[0];
+const towersNear = (state, p, range) => state.slots.filter((s) => s.building?.type === 'archer'
+  && !s.building.ruined && dist2(s, p) <= range * range).length;
+
+function towerAt(state, p) {
+  const range = CONFIG.buildings.archer.range * 0.85;
+  const slot = freeBuildSlots(state).filter((s) => dist2(s, p) <= range * range)
+    .sort((a, b) => dist2(a, p) - dist2(b, p))[0];
+  if (slot && state.gold >= buildCostOf(state, 'archer')) return build(state, slot, 'archer');
+  return false;
 }
 
-const towerCovers = (slot, road) => angDiff(angleOf(slot.x, slot.y), roadAngle(road)) < Math.PI / 4;
+function defend(state, perRoad) {
+  const range = CONFIG.buildings.archer.range * 0.85;
+  for (const road of attackedRoads(state)) {
+    const front = frontOf(state, road);
+    while (towersNear(state, front, range) < perRoad && towerAt(state, front));
+  }
+}
 
-/**
- * A sensible player: reads the wave preview, puts towers next to attacked roads,
- * invests in a few houses early, blocks attacked roads with palisades, rebuilds ruins.
- */
+function economy(state, maxHouses) {
+  for (const s of state.slots) {
+    if (s.kind === 'feature' && !s.building && owned(state, s)) {
+      const type = { goldmine: 'mine', forest: 'lumber', quarry: 'mason' }[s.feature];
+      if (type && state.gold >= buildCostOf(state, type)) build(state, s, type);
+    }
+  }
+  const houses = state.slots.filter((s) => s.building?.type === 'house').length;
+  if (houses < maxHouses) {
+    // Houses away from the front: the slot farthest from every attacked road.
+    const fronts = attackedRoads(state).map((r) => frontOf(state, r));
+    const slot = freeBuildSlots(state).sort((a, b) => Math.min(...fronts.map((f) => dist2(b, f))) - Math.min(...fronts.map((f) => dist2(a, f))))[0];
+    if (slot && state.gold >= buildCost('house')) build(state, slot, 'house');
+  }
+}
+
+function walls(state) {
+  for (const road of attackedRoads(state)) {
+    const wall = frontOf(state, road);
+    if (!wall.building && state.gold >= buildCostOf(state, 'palisade')) build(state, wall, 'palisade');
+  }
+}
+
+function rebuild(state) {
+  for (const s of state.slots) {
+    const b = s.building;
+    if (b?.ruined && state.gold >= rebuildCostOf(state, b.type)) applyAction(state, { type: 'rebuild', slot: s.id });
+  }
+}
+
+/** A sensible player without expansion: towers at attacked fronts, a few houses, palisades. */
+export const turtleBot = {
+  day(state) {
+    rebuild(state);
+    defend(state, 1);
+    economy(state, state.night <= 3 ? 2 : 0);
+    defend(state, 2);
+    if (state.night >= 2) walls(state);
+    defend(state, 3);
+  },
+  night: castFireRain,
+};
+
+const FEATURE_PRIO = { goldmine: 3, quarry: 2, forest: 1, grove: 0 };
+
+/** A sensible player who also expands: barracks, conquers resource regions, then defends the longer front. */
 export const solidBot = {
   day(state) {
-    const towers = () => state.slots.filter((s) => s.building?.type === 'archer' && !s.building.ruined);
-    for (const s of state.slots) {
-      const b = s.building;
-      if (b?.ruined && state.gold >= rebuildCost(b.type)) applyAction(state, { type: 'rebuild', slot: s.id });
+    rebuild(state);
+    defend(state, 1);
+    const hasBarracks = state.slots.some((s) => s.building?.type === 'barracks');
+    if (!hasBarracks && state.night >= 2) {
+      const slot = freeBuildSlots(state).sort((a, b) => dist2(a, { x: 0, y: 0 }) - dist2(b, { x: 0, y: 0 }))[0];
+      if (slot && state.gold >= buildCostOf(state, 'barracks')) build(state, slot, 'barracks');
     }
-    const roads = attackedRoads(state);
-    for (const road of roads) {
-      if (towers().some((t) => towerCovers(t, road))) continue;
-      const slot = outerSlotNear(state, roadAngle(road));
-      if (slot && state.gold >= buildCost('archer')) build(state, slot, 'archer');
+    // Expansion first when troops are ready: it pays for itself through resource fields.
+    if (state.night >= 3 && state.night <= 7) {
+      const g = state.regions.filter((r) => isFrontier(state, r))
+        .sort((a, b) => (FEATURE_PRIO[b.feature] ?? -1) - (FEATURE_PRIO[a.feature] ?? -1) || a.id - b.id)[0];
+      if (g && !conquestInfo(state, g).reason) applyAction(state, { type: 'conquer', region: g.id });
     }
-    const houses = state.slots.filter((s) => s.building?.type === 'house').length;
-    if (state.night <= 3 && houses < 2) {
-      const inner = freeBuildSlots(state).sort((p, q) => Math.hypot(p.x, p.y) - Math.hypot(q.x, q.y))[0];
-      if (inner && state.gold >= buildCost('house')) build(state, inner, 'house');
-    }
-    // A second tower on each attacked road before walls.
-    for (const road of roads) {
-      if (towers().filter((t) => towerCovers(t, road)).length >= 2) continue;
-      const slot = outerSlotNear(state, roadAngle(road));
-      if (slot && towerCovers(slot, road) && state.gold >= buildCost('archer')) build(state, slot, 'archer');
-    }
-    if (state.night >= 2) {
-      for (const road of roads) {
-        const wall = state.slots.find((s) => s.kind === 'wall' && s.pathId === road.id);
-        if (!wall.building && state.gold >= buildCost('palisade')) build(state, wall, 'palisade');
-      }
-    }
+    economy(state, state.night <= 3 ? 2 : 0);
+    defend(state, 1);
+    defend(state, 2);
+    if (state.night >= 2) walls(state);
+    defend(state, 3);
   },
   night: castFireRain,
 };

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.2.0',
+  version: '0.3.0',
 };
 
 export const CONFIG = {
@@ -22,37 +22,84 @@ export const CONFIG = {
   },
 
   // --- Map --------------------------------------------------------------
-  // Regions are large pointy-top hexes in axial coordinates (q, r).
+  // Regions are large pointy-top hexes in rings around the castle (ring 0 = heart).
   map: {
     regionSize: 300, // centre-to-corner of a region hex, world units
+    rings: 2,
     castle: { radius: 44 },
-    regions: [
-      { id: 'heart', q: 0, r: 0, owned: true },
-      { id: 'east', q: 1, r: 0 },
-      { id: 'northeast', q: 1, r: -1 },
-      { id: 'northwest', q: 0, r: -1 },
-      { id: 'west', q: -1, r: 0 },
-      { id: 'southwest', q: -1, r: 1 },
-      { id: 'southeast', q: 0, r: 1 },
+    // Per ring, in order: east first, then counter-clockwise (north-east, north-west, ...).
+    // feature: resource field of the region (goldmine | forest | quarry | grove).
+    ringRegions: [
+      [{ key: 'heart', name: 'Kronland' }],
+      [
+        { key: 'e1', name: 'Ostmark', feature: 'forest' },
+        { key: 'ne1', name: 'Nordostheide' },
+        { key: 'nw1', name: 'Nordwacht', feature: 'goldmine' },
+        { key: 'w1', name: 'Westfels', feature: 'quarry' },
+        { key: 'sw1', name: 'Südwesthain', feature: 'grove' },
+        { key: 'se1', name: 'Südmark' },
+      ],
+      [
+        { key: 'e2', name: 'Fernost', feature: 'goldmine' },
+        { key: 'ene2', name: 'Hohe Mark' },
+        { key: 'ne2', name: 'Nordkamm', feature: 'grove' },
+        { key: 'nne2', name: 'Nebelgipfel', feature: 'forest' },
+        { key: 'nw2', name: 'Nordwesttal' },
+        { key: 'wnw2', name: 'Krähenfels', feature: 'quarry' },
+        { key: 'w2', name: 'Altwald', feature: 'forest' },
+        { key: 'wsw2', name: 'Westmoor' },
+        { key: 'sw2', name: 'Südwestsenke', feature: 'goldmine' },
+        { key: 'ssw2', name: 'Tiefhain', feature: 'grove' },
+        { key: 'se2', name: 'Südfurt' },
+        { key: 'ese2', name: 'Sonnhang', feature: 'forest' },
+      ],
     ],
-    // Roads run from the far side of each dark neighbour straight to the castle.
-    spawnDistance: 780, // from the castle, along the road
+    spawnBeyond: 260, // enemies appear this far behind the centre of their source region
     // Build slots of the heart region, polar (distance, angle in degrees; 0° = east, 90° = south).
     buildSlots: [
       { dist: 150, angle: 30 }, { dist: 150, angle: 90 }, { dist: 150, angle: 150 },
       { dist: 150, angle: 210 }, { dist: 150, angle: 270 }, { dist: 150, angle: 330 },
       { dist: 82, angle: 90 }, { dist: 82, angle: 270 },
     ],
-    // One wall slot sits on every road where it enters the heart region.
+    outerBuildSlots: 4, // build slots per conquered region
+    outerSlotDistance: 115,
+    featureSlotDistance: 170,
+    // A road slot sits on every road where it enters a region.
     wallSlotDistance: 225,
     slotRadius: 26, // drawn radius
     tapRadius: 40, // touch tolerance, world units
   },
 
+  features: {
+    goldmine: { name: 'Goldmine', icon: '⛏' },
+    forest: { name: 'Wald', icon: '🌲' },
+    quarry: { name: 'Steinbruch', icon: '🪨' },
+    grove: { name: 'Heiliger Hain', icon: '✦' },
+  },
+
+  // --- Expansion ------------------------------------------------------------
+  conquest: {
+    // Cost per ring of the region.
+    cost: { 1: { gold: 40, troops: 2 }, 2: { gold: 70, troops: 3 } },
+    // Gold found in a conquered region (paid at once).
+    loot: { 1: 30, 2: 45 },
+  },
+
+  troops: {
+    name: 'Truppen', hp: 60, damage: 7, interval: 1.0, speed: 70,
+    reach: 22, // melee distance
+    engageRadius: 95, // troops leave their post for enemies this close to it
+    postBehindWall: 45, // troops stand this far behind the road slot, towards the castle
+    retreatBelow: 0.3, // wounded troops (share of LP) walk back to their barracks
+    capPerBarracks: 3,
+    perMorning: 1, // new troops per barracks every morning
+    onBuild: 3, // troops a new barracks brings
+  },
+
   // --- Economy ----------------------------------------------------------
   economy: {
     startGold: 50,
-    castleIncome: 25, // gold every morning
+    castleIncome: 30, // gold every morning
     rebuildFactor: 0.5, // ruins cost this fraction of the build cost
   },
 
@@ -61,17 +108,36 @@ export const CONFIG = {
   buildings: {
     house: {
       name: 'Haus', icon: '⌂', slot: 'build', cost: 15, hp: 60,
-      income: 6,
+      income: 7,
       desc: 'Bringt jeden Morgen Gold.',
     },
     archer: {
       name: 'Bogenturm', icon: '➶', slot: 'build', cost: 25, hp: 90,
-      range: 175, damage: 10, interval: 1.0, projectileSpeed: 520,
+      range: 175, damage: 12, interval: 1.0, projectileSpeed: 520,
       desc: 'Schießt automatisch auf Gegner in Reichweite.',
+    },
+    barracks: {
+      name: 'Kaserne', icon: '⚑', slot: 'build', cost: 35, hp: 120,
+      desc: 'Bildet Truppen aus. Truppen verteidigen nachts die nächste Straße und erobern Regionen.',
     },
     palisade: {
       name: 'Palisade', icon: '▥', slot: 'wall', cost: 10, hp: 150,
       desc: 'Sperrt die Straße. Gegner müssen sie erst zerschlagen.',
+    },
+    mine: {
+      name: 'Mine', icon: '⛏', slot: 'feature', feature: 'goldmine', cost: 30, hp: 80,
+      income: 15,
+      desc: 'Bringt jeden Morgen viel Gold.',
+    },
+    lumber: {
+      name: 'Holzfäller', icon: '🪓', slot: 'feature', feature: 'forest', cost: 20, hp: 60,
+      wallCostFactor: 0.5,
+      desc: 'Palisaden kosten nur noch die Hälfte.',
+    },
+    mason: {
+      name: 'Steinmetz', icon: '⚒', slot: 'feature', feature: 'quarry', cost: 30, hp: 80,
+      wallHpFactor: 1.5, castleHpFactor: 1.5,
+      desc: 'Palisaden und Burg haben 50 % mehr LP.',
     },
   },
 
@@ -94,15 +160,20 @@ export const CONFIG = {
   // --- Nights -------------------------------------------------------------
   // dirs: number of different roads attacked; groups are sent along every chosen road.
   nights: {
-    victoryNight: 5, // provisional: win after surviving this night
+    victoryNight: 8, // provisional: win after surviving this night
     spawnInterval: 1.4, // seconds between enemies of a group
     groupGap: 6, // seconds between consecutive groups on the same road
+    perRegion: 0.12, // every conquered region adds this share of enemies to each group
+    dirsPerRegions: 3, // every 3 conquered regions add one more attacked road
     waves: [
       { dirs: 1, groups: [{ type: 'raider', count: 4 }] },
       { dirs: 2, groups: [{ type: 'raider', count: 3 }] },
       { dirs: 2, groups: [{ type: 'raider', count: 4 }, { type: 'raider', count: 2 }] },
       { dirs: 3, groups: [{ type: 'raider', count: 4 }, { type: 'raider', count: 2 }] },
+      { dirs: 3, groups: [{ type: 'raider', count: 4 }, { type: 'raider', count: 3 }] },
+      { dirs: 3, groups: [{ type: 'raider', count: 5 }, { type: 'raider', count: 3 }] },
       { dirs: 3, groups: [{ type: 'raider', count: 5 }, { type: 'raider', count: 4 }] },
+      { dirs: 4, groups: [{ type: 'raider', count: 6 }, { type: 'raider', count: 4 }] },
     ],
   },
 

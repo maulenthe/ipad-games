@@ -56,6 +56,9 @@ export const THEME = {
     hpBg: '#3b3a36',
     select: '#f2c46b',
     firefly: '#e9f7a8',
+    forest: '#6f9a6a',
+    grove: '#c8b6e2',
+    troop: '#7f9cc4',
   },
   // DOM panels (light paper look, also at night).
   ui: {

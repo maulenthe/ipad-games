@@ -3,6 +3,7 @@
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
 import { SAVE_VERSION, createState } from './state.js';
+import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
   // v1 was the foundation build without gameplay (only tile markers):
@@ -11,6 +12,23 @@ const STEPS = {
     const fresh = createState(s.seed ?? 1);
     fresh.saveVersion = 1; // migrate() increments
     return fresh;
+  },
+  // v2 -> v3 (NK-002): two rings of regions, road tree, troops. The heart keeps its slot ids 0..13,
+  // its roads keep their ids 0..5 and geometry, so even a save in the middle of a night stays valid.
+  2: (s) => {
+    const map = buildMap();
+    for (const old of s.slots) {
+      const slot = map.slots[old.id];
+      if (slot && old.building) slot.building = old.building;
+    }
+    s.regions = map.regions;
+    s.slots = map.slots;
+    s.paths = buildPaths(map.regions, map.slots);
+    s.troops = [];
+    s.stats.conquered = 0;
+    s.stats.troopsLost = 0;
+    for (const e of s.enemies) { e.ux = 0; e.uy = 0; }
+    return s;
   },
 };
 

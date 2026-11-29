@@ -1,6 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
-import { buildOptions, rebuildCost } from './sim/actions.js';
+import { buildOptions, conquestInfo } from './sim/actions.js';
+import { buildCostOf, rebuildCostOf, maxHpOf } from './sim/rules.js';
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -121,40 +122,46 @@ export function createUI(root, handlers) {
   const sheet = el('div', { class: 'sheet hidden' });
   root.append(sheet);
 
-  function statLine(def) {
+  function statLine(state, type) {
+    const def = CONFIG.buildings[type];
     const parts = [];
     if (def.income) parts.push(`+${def.income} Gold/Morgen`);
+    if (type === 'barracks') parts.push(`bis ${CONFIG.troops.capPerBarracks} Truppen · +${CONFIG.troops.perMorning} pro Morgen`);
     if (def.range) parts.push(`${def.damage} Schaden alle ${fmt(def.interval)} s · Reichweite ${fmt(def.range)}`);
-    parts.push(`${def.hp} LP`);
+    parts.push(`${fmt(maxHpOf(state, type))} LP`);
     return parts.join(' · ');
   }
 
   function openSlot(state, slot) {
-    const isWall = slot.kind === 'wall';
-    const title = isWall ? 'Straßenplatz' : 'Bauplatz';
+    const title = slot.kind === 'wall' ? 'Straßenplatz'
+      : slot.kind === 'feature' ? CONFIG.features[slot.feature].name : 'Bauplatz';
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
     const body = [];
     const b = slot.building;
+    if (!b && buildOptions(slot).length === 0) {
+      body.push(el('p', { class: 'muted' }, 'Diesen Platz kannst du in einer späteren Version nutzen.'));
+    }
     if (!b) {
       for (const type of buildOptions(slot)) {
         const def = CONFIG.buildings[type];
-        const afford = state.gold >= def.cost;
+        const cost = buildCostOf(state, type);
+        const afford = state.gold >= cost;
         body.push(el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onBuild(slot.id, type) },
           el('span', { class: 'opt-icon' }, def.icon),
           el('span', { class: 'opt-text' },
             el('span', { class: 'opt-name' }, def.name),
             el('span', { class: 'opt-desc' }, def.desc),
-            el('span', { class: 'opt-stat' }, statLine(def))),
-          el('span', { class: 'opt-cost' }, `🪙 ${def.cost}`)));
+            el('span', { class: 'opt-stat' }, statLine(state, type))),
+          el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
       }
     } else {
       const def = CONFIG.buildings[b.type];
       body.push(el('div', { class: 'info' },
         el('div', { class: 'opt-name' }, `${def.icon} ${def.name}${b.ruined ? ' (Ruine)' : ''}`),
         el('div', { class: 'opt-desc' }, def.desc),
-        el('div', { class: 'opt-stat' }, statLine(def))));
+        el('div', { class: 'opt-stat' }, statLine(state, b.type))));
       if (b.ruined) {
-        const cost = rebuildCost(b.type);
+        const cost = rebuildCostOf(state, b.type);
         body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onRebuild(slot.id) },
           el('span', { class: 'opt-icon' }, '⚒'),
           el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Wiederaufbauen'),
@@ -170,6 +177,31 @@ export function createUI(root, handlers) {
 
   function closeSlot() { sheet.classList.add('hidden'); }
 
+  function openRegion(state, region) {
+    const info = conquestInfo(state, region);
+    const f = region.feature ? CONFIG.features[region.feature] : null;
+    const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
+    const gains = [`${info.slots - (f ? 1 : 0)} Bauplätze`];
+    if (f) gains.push(`${f.icon} ${f.name}`);
+    if (info.loot) gains.push(`${fmt(info.loot)} Gold Beute`);
+    const front = info.newFronts > 0 ? `Die Front wird länger: +${info.newFronts} Angriffsrichtung${info.newFronts > 1 ? 'en' : ''}.`
+      : info.newFronts < 0 ? 'Die Front wird kürzer.' : 'Die Zahl der Angriffsrichtungen bleibt gleich.';
+    const afford = !info.reason;
+    sheet.replaceChildren(
+      el('div', { class: 'sheet-head' }, el('h3', {}, region.name), close),
+      el('div', { class: 'info' },
+        el('div', { class: 'opt-desc' }, `Bringt: ${gains.join(' · ')}`),
+        el('div', { class: 'opt-desc' }, front),
+        el('div', { class: 'opt-stat' }, 'Größeres Reich: In jeder Nacht kommen mehr Gegner.')),
+      el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
+        el('span', { class: 'opt-icon' }, '⚑'),
+        el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Region erobern'),
+          el('span', { class: 'opt-desc' }, info.reason ?? 'Deine Truppen erobern die Region sofort.')),
+        el('span', { class: 'opt-cost' }, `🪙 ${fmt(info.cost.gold)}`, el('br'), `🛡 ${info.cost.troops}`)),
+    );
+    sheet.classList.remove('hidden');
+  }
+
   // --- End screen ----------------------------------------------------------
   function showEnd(state) {
     const won = state.phase === 'won';
@@ -182,7 +214,8 @@ export function createUI(root, handlers) {
         : `Die Plünderer haben die Burg in Nacht ${state.night} eingenommen.`),
       el('div', { class: 'stats' },
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
-        ...row('Zerstörte Gebäude', st.lost), ...row('Verdientes Gold', st.goldEarned)),
+        ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
+        ...row('Verdientes Gold', st.goldEarned)),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neues Spiel starten'),
     );
   }
@@ -210,6 +243,7 @@ export function createUI(root, handlers) {
     openModal,
     closeModal,
     openSlot,
+    openRegion,
     closeSlot,
     showEnd,
     showError,

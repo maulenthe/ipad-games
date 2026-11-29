@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { pointOnPath } from './map.js';
 import { morning } from './day.js';
+import { stepTroops, damageTroop, troopNear } from './troops.js';
 
 const isAlive = (b) => b && !b.ruined;
 const LIM = CONFIG.limits;
@@ -14,8 +15,14 @@ function pushFx(state, fx) {
   if (state.fx.length < LIM.fx) state.fx.push(fx);
 }
 
-export function wallOnPath(state, pathId) {
-  for (const s of state.slots) if (s.kind === 'wall' && s.pathId === pathId) return s;
+const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
+
+/** First standing palisade on the road at or ahead of distance d, or null. */
+export function wallAhead(state, path, d) {
+  for (const w of path.walls) {
+    if (w.d < d - 0.5) continue;
+    if (isAlive(state.slots[w.slot].building)) return w;
+  }
   return null;
 }
 
@@ -23,34 +30,37 @@ function spawnEnemy(state, entry) {
   const def = CONFIG.enemies[entry.type];
   const path = state.paths[entry.pathId];
   const off = (random(state) * 2 - 1) * def.laneSpread;
-  const p = pointOnPath(path, 0);
-  state.enemies.push({
+  const e = {
     id: state.nextId++, type: entry.type, pathId: entry.pathId,
-    d: 0, off, x: p.x - path.uy * off, y: p.y + path.ux * off,
+    d: 0, off, x: 0, y: 0, ux: 0, uy: 0,
     hp: def.hp, maxHp: def.hp, cd: 0, target: null, hit: 0,
-  });
+  };
+  placeEnemy(e, path);
+  state.enemies.push(e);
 }
 
 function placeEnemy(e, path) {
-  const p = pointOnPath(path, e.d);
-  e.x = p.x - path.uy * e.off;
-  e.y = p.y + path.ux * e.off;
+  const p = pointOnPath(path, e.d, tmp);
+  e.ux = p.ux; e.uy = p.uy;
+  e.x = p.x - p.uy * e.off;
+  e.y = p.y + p.ux * e.off;
 }
 
 function targetValid(state, t) {
   if (!t) return false;
   if (t.kind === 'castle') return true;
+  if (t.kind === 'troop') return state.troops.some((x) => x.id === t.id && !x.retreat);
   return isAlive(state.slots[t.id].building);
 }
 
 function findTarget(state, e, def, path) {
-  const wall = wallOnPath(state, e.pathId);
-  if (wall && isAlive(wall.building) && e.d >= wall.pathDist - def.reach - 1 && e.d <= wall.pathDist) {
-    return { kind: 'slot', id: wall.id };
-  }
+  const wall = wallAhead(state, path, e.d);
+  if (wall && e.d >= wall.d - def.reach - 1) return { kind: 'slot', id: wall.slot };
+  const troop = troopNear(state, e, def.reach);
+  if (troop) return { kind: 'troop', id: troop.id };
   const aggro = def.aggroRadius + CONFIG.map.slotRadius;
   for (const s of state.slots) {
-    if (s.kind !== 'build' || !isAlive(s.building)) continue;
+    if (s.kind === 'wall' || !isAlive(s.building)) continue;
     const dx = s.x - e.x; const dy = s.y - e.y;
     if (dx * dx + dy * dy <= aggro * aggro) return { kind: 'slot', id: s.id };
   }
@@ -89,6 +99,9 @@ function stepEnemies(state, dt) {
             state.phase = 'lost';
             return;
           }
+        } else if (e.target.kind === 'troop') {
+          const t = state.troops.find((x) => x.id === e.target.id);
+          if (t) damageTroop(state, t, def.damage);
         } else {
           damageSlot(state, state.slots[e.target.id], def.damage);
         }
@@ -96,11 +109,11 @@ function stepEnemies(state, dt) {
       continue;
     }
 
-    // Walk on; a standing wall stops the enemy right in front of it.
+    // Walk on; a standing palisade stops the enemy right in front of it.
     let nd = e.d + def.speed * dt;
-    const wall = wallOnPath(state, e.pathId);
-    if (wall && isAlive(wall.building) && e.d <= wall.pathDist) nd = Math.min(nd, wall.pathDist - def.reach);
-    e.d = Math.min(nd, path.length - CONFIG.map.castle.radius - def.reach);
+    const wall = wallAhead(state, path, e.d);
+    if (wall) nd = Math.min(nd, wall.d - def.reach);
+    e.d = Math.max(e.d, Math.min(nd, path.length - CONFIG.map.castle.radius - def.reach));
     e.cd = Math.min(e.cd, def.interval * 0.5); // first blow comes quickly after arriving
     placeEnemy(e, path);
   }
@@ -221,6 +234,7 @@ export function stepNight(state, dt) {
   }
   stepEnemies(state, dt);
   if (state.phase !== 'night') return;
+  stepTroops(state, dt, damageEnemy);
   stepShooters(state, dt);
   stepProjectiles(state, dt);
   stepStrikes(state, dt);

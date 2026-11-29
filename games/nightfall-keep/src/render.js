@@ -13,6 +13,8 @@ const BLEND_STEPS = 24; // static layer is redrawn when the blend crosses a step
 const FIREFLIES = 26;
 const CLOUDS = 4;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
+const FOG_LIFT = 0.9; // seconds: fog fades when a region is conquered
+const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
@@ -24,6 +26,8 @@ export function createRenderer(canvas) {
   // Render-only memory (not game state): build animations, morning coins.
   const builtAt = new Map(); // slot id -> { type, t0 }
   const coins = []; // { x, y, t0 }
+  const lifts = []; // { id, t0 } fog fading after a conquest
+  let ownedSeen = null;
   let lastPhase = null;
   let primed = false;
 
@@ -69,16 +73,19 @@ export function createRenderer(canvas) {
       hexPath(c, r.x, r.y, 0); c.fillStyle = pal.grass; c.fill();
       hexPath(c, r.x, r.y, 40); c.fillStyle = pal.grassLight; c.fill();
     }
-    // Roads: soft edge + fill, from the far side to the castle.
-    const castleR = CONFIG.map.castle.radius;
+    // Roads: the road tree (region -> parent) plus the stubs where enemies come from.
     c.lineCap = 'round';
     c.beginPath();
-    for (const p of state.paths) {
-      const a = pointOnPath(p, 0); const e = pointOnPath(p, p.length - castleR);
-      c.moveTo(a.x, a.y); c.lineTo(e.x, e.y);
+    for (const g of state.regions) {
+      if (g.parent < 0) continue;
+      const p = state.regions[g.parent];
+      c.moveTo(g.x, g.y); c.lineTo(p.x, p.y);
     }
+    for (const p of state.paths) { c.moveTo(p.pts[0].x, p.pts[0].y); c.lineTo(p.pts[1].x, p.pts[1].y); }
     c.strokeStyle = pal.roadEdge; c.lineWidth = 30; c.stroke();
     c.strokeStyle = pal.road; c.lineWidth = 24; c.stroke();
+    // Resource fields are visible as scenery, also through the fog.
+    for (const sl of state.slots) if (sl.kind === 'feature') drawFeatureDecor(c, sl, pal);
     // Fog over unconquered land; the roads shimmer through it.
     for (const r of state.regions) {
       if (r.owned) continue;
@@ -89,6 +96,29 @@ export function createRenderer(canvas) {
       if (!r.owned) continue;
       hexPath(c, r.x, r.y, 0);
       c.strokeStyle = pal.grassEdge; c.lineWidth = 6; c.stroke();
+    }
+  }
+
+  function drawFeatureDecor(c, sl, pal) {
+    const x = sl.x; const y = sl.y;
+    if (sl.feature === 'forest') {
+      c.fillStyle = A.forest;
+      for (const [dx, dy, r] of [[-46, -18, 16], [-20, -44, 13], [30, -40, 15], [48, 10, 12], [-40, 30, 13]]) {
+        c.beginPath(); c.moveTo(x + dx, y + dy - r * 1.4); c.lineTo(x + dx + r, y + dy + r * 0.6); c.lineTo(x + dx - r, y + dy + r * 0.6); c.closePath(); c.fill();
+      }
+    } else if (sl.feature === 'quarry') {
+      c.fillStyle = pal.stone;
+      for (const [dx, dy, r] of [[-44, -10, 13], [-26, -38, 10], [36, -30, 14], [44, 16, 10]]) {
+        c.beginPath(); c.ellipse(x + dx, y + dy, r * 1.2, r, 0.4, 0, TAU); c.fill();
+      }
+    } else if (sl.feature === 'goldmine') {
+      c.fillStyle = A.gold;
+      for (const [dx, dy] of [[-40, -20], [-30, 34], [40, -30], [46, 22], [6, -48]]) {
+        c.beginPath(); c.arc(x + dx, y + dy, 6, 0, TAU); c.fill();
+      }
+    } else if (sl.feature === 'grove') {
+      c.strokeStyle = A.grove; c.lineWidth = 5;
+      c.beginPath(); c.arc(x, y, 52, 0, TAU); c.stroke();
     }
   }
 
@@ -105,7 +135,7 @@ export function createRenderer(canvas) {
 
   function drawClouds(now) {
     if (blend > 0.95) return;
-    ctx.fillStyle = alpha(THEME.day.shadow, 0.035 * (1 - blend));
+    ctx.fillStyle = alpha(THEME.day.shadow, 0.022 * (1 - blend));
     for (let i = 0; i < CLOUDS; i++) {
       const x = ((now * 9 + i * 650) % 2600) - 1300;
       const y = -650 + i * 420 + Math.sin(now * 0.05 + i) * 40;
@@ -144,22 +174,57 @@ export function createRenderer(canvas) {
 
   function drawPreview(state, z) {
     if (state.phase !== 'day') return;
-    const R = CONFIG.map.regionSize;
     for (const atk of state.wave.attacks) {
       const p = state.paths[atk.pathId];
       let n = 0;
       for (const k in atk.counts) n += atk.counts[k];
+      const R = CONFIG.map.regionSize;
       ctx.strokeStyle = alpha(A.preview, 0.6);
       ctx.lineWidth = 8;
       ctx.lineCap = 'round';
       ctx.setLineDash([18, 14]);
-      const a = pointOnPath(p, 40);
-      const b = pointOnPath(p, p.length - R * 0.9);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.beginPath();
+      for (let d = 40; d <= p.entryD - 40; d += 20) {
+        const q = pointOnPath(p, d, tmp);
+        if (d === 40) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+      }
+      ctx.stroke();
       ctx.setLineDash([]);
-      drawArrow(pointOnPath(p, p.length - R * 0.98), p.ux, p.uy, 34);
-      const badge = pointOnPath(p, p.length - R * 1.3);
+      const a = pointOnPath(p, p.entryD - 30, tmp);
+      drawArrow(a, a.ux, a.uy, 34);
+      const badge = pointOnPath(p, Math.max(60, p.entryD - R * 0.45), tmp);
       drawBadge(badge.x, badge.y, `${n} ${CONFIG.enemies.raider.name}`, z);
+    }
+  }
+
+  /** Day: names and resource icons of the regions the realm can conquer next. */
+  function drawFrontierLabels(state, z, selectedRegion) {
+    if (state.phase !== 'day') return;
+    const fs = 15 / z;
+    ctx.font = `600 ${fs}px ${THEME.font}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const g of state.regions) {
+      if (g.owned || g.parent < 0 || !state.regions[g.parent].owned) continue;
+      const f = g.feature ? CONFIG.features[g.feature] : null;
+      const text = f ? `${g.name} · ${f.name}` : g.name;
+      const w = ctx.measureText(text).width + fs * 1.4;
+      const h = fs * 2;
+      const y = g.y + CONFIG.map.regionSize * 0.35;
+      const sel = selectedRegion === g.id;
+      ctx.fillStyle = alpha(THEME.ui.panel, sel ? 1 : 0.85);
+      ctx.strokeStyle = sel ? A.select : alpha(THEME.ui.text, 0.2);
+      ctx.lineWidth = (sel ? 3 : 1) / z;
+      ctx.beginPath(); ctx.roundRect(g.x - w / 2, y - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = THEME.ui.text;
+      ctx.fillText(text, g.x, y + fs * 0.05);
+    }
+    if (selectedRegion != null) {
+      const g = state.regions[selectedRegion];
+      const pts = hexCorners(g.x, g.y, CONFIG.map.regionSize - 6);
+      ctx.strokeStyle = A.select; ctx.lineWidth = 6 / z;
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 6; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath(); ctx.stroke();
     }
   }
 
@@ -195,17 +260,16 @@ export function createRenderer(canvas) {
       ctx.lineWidth = 5 / z;
       ctx.beginPath(); ctx.arc(s.x, s.y, R + 12, 0, TAU); ctx.stroke();
     }
-    if (s.building || state.phase !== 'day') return;
+    if (s.building || state.phase !== 'day' || !state.regions[s.regionId].owned) return;
     // Soft platform; it pulses gently when the gold is enough for a building here.
     const pulse = canAfford ? 0.5 + 0.5 * Math.sin(now * 3 + s.id) : 0;
     ctx.fillStyle = alpha(THEME.ui.panel, 0.45 + 0.3 * pulse);
     ctx.strokeStyle = alpha(THEME.ui.panel, 0.95);
     ctx.lineWidth = 2.5;
     if (s.kind === 'wall') {
-      const p = state.paths[s.pathId];
       ctx.save();
       ctx.translate(s.x, s.y);
-      ctx.rotate(Math.atan2(p.uy, p.ux));
+      ctx.rotate(Math.atan2(s.uy, s.ux));
       ctx.beginPath(); ctx.roundRect(-12, -32, 24, 64, 10); ctx.fill();
       ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = A.woodDark;
@@ -260,7 +324,7 @@ export function createRenderer(canvas) {
   }
 
   function drawPalisade(state, s, flash) {
-    const p = state.paths[s.pathId];
+    const p = s;
     const px = -p.uy; const py = p.ux;
     ctx.lineCap = 'round';
     ctx.lineWidth = 9;
@@ -268,6 +332,68 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = flash ? A.flash : (i % 2 ? A.wood : A.woodDark);
       const cx = s.x + px * i * 8; const cy = s.y + py * i * 8;
       ctx.beginPath(); ctx.moveTo(cx - p.ux * 6, cy - p.uy * 6); ctx.lineTo(cx + p.ux * 6, cy + p.uy * 6); ctx.stroke();
+    }
+  }
+
+  function drawBarracks(x, y, flash) {
+    shadow(x + 3, y + 15, 26, 8);
+    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.beginPath(); ctx.roundRect(x - 22, y - 8, 44, 24, 6); ctx.fill();
+    ctx.fillStyle = flash ? A.flash : A.towerTop;
+    ctx.beginPath(); ctx.roundRect(x - 24, y - 14, 48, 9, 4); ctx.fill();
+    // Banner on a pole.
+    ctx.fillStyle = A.woodDark; ctx.fillRect(x + 12, y - 40, 3, 28);
+    ctx.fillStyle = P.roof;
+    ctx.beginPath(); ctx.moveTo(x + 15, y - 40); ctx.lineTo(x + 32, y - 34); ctx.lineTo(x + 15, y - 28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = windowColor();
+    ctx.beginPath(); ctx.roundRect(x - 6, y + 2, 12, 14, [6, 6, 0, 0]); ctx.fill();
+  }
+
+  function drawMine(x, y, flash) {
+    shadow(x + 3, y + 14, 24, 8);
+    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.beginPath(); ctx.moveTo(x - 24, y + 14); ctx.quadraticCurveTo(x, y - 34, x + 24, y + 14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = A.hpBg;
+    ctx.beginPath(); ctx.roundRect(x - 9, y - 2, 18, 16, [9, 9, 0, 0]); ctx.fill();
+    ctx.fillStyle = A.gold;
+    ctx.beginPath(); ctx.arc(x - 16, y + 14, 5, 0, TAU); ctx.arc(x + 15, y + 15, 4, 0, TAU); ctx.fill();
+  }
+
+  function drawLumber(x, y, flash) {
+    shadow(x + 3, y + 14, 24, 8);
+    ctx.fillStyle = flash ? A.flash : A.wood;
+    ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 20, 5); ctx.fill();
+    ctx.fillStyle = flash ? A.flash : A.forest;
+    ctx.beginPath(); ctx.moveTo(x - 22, y - 2); ctx.lineTo(x, y - 26); ctx.lineTo(x + 22, y - 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = A.woodDark;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x - 26 + i * 7, y + 16, 4, 0, TAU); ctx.fill(); }
+  }
+
+  function drawMason(x, y, flash) {
+    shadow(x + 3, y + 14, 24, 8);
+    ctx.fillStyle = flash ? A.flash : P.stone;
+    ctx.beginPath(); ctx.roundRect(x - 18, y - 8, 36, 24, 4); ctx.fill();
+    ctx.strokeStyle = alpha(THEME.ui.text, 0.25); ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 18, y); ctx.lineTo(x + 18, y); ctx.moveTo(x - 18, y + 8); ctx.lineTo(x + 18, y + 8);
+    ctx.moveTo(x - 6, y - 8); ctx.lineTo(x - 6, y); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y + 8);
+    ctx.stroke();
+    ctx.fillStyle = flash ? A.flash : P.roof;
+    ctx.beginPath(); ctx.roundRect(x - 21, y - 16, 42, 9, 4); ctx.fill();
+  }
+
+  function drawTroops(state) {
+    for (const t of state.troops) {
+      ctx.globalAlpha = t.retreat ? 0.55 : 1;
+      shadow(t.x + 2, t.y + 8, 8, 3);
+      ctx.fillStyle = t.hit > 0 ? A.flash : A.troop;
+      ctx.beginPath(); ctx.arc(t.x, t.y, 8, 0, TAU); ctx.fill();
+      ctx.fillStyle = P.stone;
+      ctx.beginPath(); ctx.arc(t.x, t.y - 7, 5, 0, TAU); ctx.fill();
+      ctx.fillStyle = A.gold;
+      ctx.beginPath(); ctx.roundRect(t.x + 3, t.y - 3, 6, 9, 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      hpBar(t.x, t.y - 20, 18, t.hp / t.maxHp);
     }
   }
 
@@ -304,6 +430,10 @@ export function createRenderer(canvas) {
     if (b.type === 'house') drawHouse(s.x, s.y, flash);
     else if (b.type === 'archer') drawTower(s.x, s.y, flash);
     else if (b.type === 'palisade') drawPalisade(state, s, flash);
+    else if (b.type === 'barracks') drawBarracks(s.x, s.y, flash);
+    else if (b.type === 'mine') drawMine(s.x, s.y, flash);
+    else if (b.type === 'lumber') drawLumber(s.x, s.y, flash);
+    else if (b.type === 'mason') drawMason(s.x, s.y, flash);
     ctx.restore();
     hpBar(s.x, s.y + 28, 40, b.hp / b.maxHp);
   }
@@ -335,7 +465,7 @@ export function createRenderer(canvas) {
 
   function drawEnemies(state) {
     for (const e of state.enemies) {
-      const p = state.paths[e.pathId];
+      const p = e;
       shadow(e.x + 2, e.y + 10, 10, 4);
       if (blend > 0.05) {
         // Faint rim at night so enemies stand out against the dark fog.
@@ -413,6 +543,28 @@ export function createRenderer(canvas) {
     }
   }
 
+  function trackConquest(state, now) {
+    if (!ownedSeen || ownedSeen.length !== state.regions.length) {
+      ownedSeen = state.regions.map((g) => g.owned);
+      return;
+    }
+    for (const g of state.regions) {
+      if (g.owned && !ownedSeen[g.id]) lifts.push({ id: g.id, t0: now });
+      ownedSeen[g.id] = g.owned;
+    }
+  }
+
+  function drawFogLifts(state, now) {
+    for (let i = lifts.length - 1; i >= 0; i--) {
+      const k = (now - lifts[i].t0) / FOG_LIFT;
+      if (k >= 1) { lifts.splice(i, 1); continue; }
+      const g = state.regions[lifts[i].id];
+      ctx.fillStyle = mix(THEME.day.fog, THEME.night.fog, blend, P.fogAlpha * (1 - easeOut(k)));
+      hexPath(ctx, g.x, g.y, -1);
+      ctx.fill();
+    }
+  }
+
   function drawCoins(now) {
     for (let i = coins.length - 1; i >= 0; i--) {
       const c = coins[i];
@@ -449,7 +601,7 @@ export function createRenderer(canvas) {
     lastPhase = state.phase;
   }
 
-  /** view: { selectedSlot: id|null, now: seconds, minCost: { build: n, wall: n } } */
+  /** view: { selectedSlot, selectedRegion, now: seconds, minCost: { build, wall, feature } } */
   function draw(state, cam, view) {
     const now = view.now;
     const dt = Math.min(0.1, Math.max(0, now - lastNow));
@@ -467,15 +619,19 @@ export function createRenderer(canvas) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     applyCamera(ctx, cam, dpr);
 
+    trackConquest(state, now);
     ensureStatic(state);
+    drawFogLifts(state, now);
     drawClouds(now);
     drawLights(state);
     drawPreview(state, z);
+    drawFrontierLabels(state, z, view.selectedRegion);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(sel);
-    for (const s of state.slots) drawSlot(state, s, z, sel === s, state.gold >= view.minCost[s.kind], now);
+    for (const s of state.slots) drawSlot(state, s, z, sel === s, state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
     for (const s of state.slots) drawBuilding(state, s, now);
     drawCastle(state);
+    drawTroops(state);
     drawEnemies(state);
     drawProjectiles(state);
     drawStrikes(state, z);
@@ -486,7 +642,7 @@ export function createRenderer(canvas) {
   }
 
   /** Forget render-only memory (new game / loaded save). */
-  function reset() { primed = false; builtAt.clear(); coins.length = 0; lastPhase = null; statKey = ''; }
+  function reset() { primed = false; builtAt.clear(); coins.length = 0; lifts.length = 0; ownedSeen = null; lastPhase = null; statKey = ''; }
 
   return { resize, draw, reset };
 }

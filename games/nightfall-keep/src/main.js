@@ -2,7 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { createState, step } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
-import { mapBounds, ownedBounds } from './sim/map.js';
+import { mapBounds, ownedBounds, regionAt } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
@@ -19,6 +19,7 @@ let state = saver.load() ?? createState();
 let speed = 1;
 let speedBeforeModal = 1;
 let selectedSlot = null;
+let selectedRegion = null;
 let armed = null; // ability waiting for a target tap
 let lastPhase = state.phase;
 
@@ -63,7 +64,14 @@ function dispatch(action) {
 
 function selectSlot(id) {
   selectedSlot = id;
+  selectedRegion = null;
   if (id == null) ui.closeSlot(); else ui.openSlot(state, state.slots[id]);
+}
+
+function selectRegion(id) {
+  selectedSlot = null;
+  selectedRegion = id;
+  if (id == null) ui.closeSlot(); else ui.openRegion(state, state.regions[id]);
 }
 
 function setState(next) {
@@ -96,7 +104,10 @@ window.addEventListener('unhandledrejection', (e) => onFatal(e.reason));
 
 // Cheapest building per slot kind (for the "affordable" pulse).
 const minCost = { build: Infinity, wall: Infinity };
-for (const def of Object.values(CONFIG.buildings)) minCost[def.slot] = Math.min(minCost[def.slot], def.cost);
+for (const def of Object.values(CONFIG.buildings)) {
+  const k = def.slot === 'feature' ? def.feature : def.slot;
+  minCost[k] = Math.min(minCost[k] ?? Infinity, def.cost);
+}
 
 const ui = createUI(document.getElementById('ui'), {
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
@@ -128,6 +139,14 @@ const ui = createUI(document.getElementById('ui'), {
     if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
   },
   onCloseSlot: () => selectSlot(null),
+  onConquer(region) {
+    if (dispatch({ type: 'conquer', region }).ok) {
+      const g = state.regions[region];
+      selectSlot(null);
+      ui.showToast(`⚑ ${g.name} gehört jetzt zu deinem Reich`);
+      save();
+    }
+  },
 });
 ui.setSpeed(speed);
 
@@ -135,6 +154,7 @@ function slotAt(wx, wy) {
   const r = CONFIG.map.tapRadius;
   let best = null; let bestD = r * r;
   for (const s of state.slots) {
+    if (!state.regions[s.regionId].owned) continue;
     const d = (s.x - wx) ** 2 + (s.y - wy) ** 2;
     if (d <= bestD) { best = s; bestD = d; }
   }
@@ -152,16 +172,26 @@ attachInput(canvas, {
     }
     if (state.phase !== 'day') return;
     const s = slotAt(w.x, w.y);
-    selectSlot(s && s.id !== selectedSlot ? s.id : null);
+    if (s) { selectSlot(s.id !== selectedSlot ? s.id : null); return; }
+    const g = regionAt(state.regions, w.x, w.y);
+    if (g && !g.owned && g.id !== selectedRegion) selectRegion(g.id);
+    else selectSlot(null);
   },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
 });
 
 function currentHint() {
-  if (selectedSlot != null) return '';
+  if (selectedSlot != null || selectedRegion != null) return '';
   if (state.phase === 'day' && state.night === 1 && !state.slots.some((s) => s.building)) {
     return 'Tippe auf einen Bauplatz (+), um zu bauen. Rote Pfeile zeigen, woher heute Nacht Plünderer kommen.';
+  }
+  if (state.phase === 'day' && state.night >= 2 && state.stats.conquered === 0
+    && !state.slots.some((s) => s.building?.type === 'barracks')) {
+    return 'Baue eine Kaserne. Mit Truppen eroberst du Regionen im Nebel.';
+  }
+  if (state.phase === 'day' && state.night >= 2 && state.stats.conquered === 0 && state.troops.length >= 2) {
+    return 'Tippe auf eine Region im Nebel, um sie zu erobern.';
   }
   if (state.phase === 'night' && armed) return 'Tippe auf die Karte: Dort fällt der Feuerregen.';
   if (state.phase === 'night' && state.night === 1 && state.abilities.fireRain.cd === 0 && state.enemies.length > 0) {
@@ -200,11 +230,12 @@ const loop = createLoop({
     if (errorOpen) return;
     if (state.phase !== lastPhase) { const prev = lastPhase; lastPhase = state.phase; onPhaseChange(prev); }
     const items = [['🪙', fmt(state.gold)], ['🌙', `Nacht ${state.night}/${CONFIG.nights.victoryNight}`]];
+    if (state.troops.length || state.slots.some((s) => s.building?.type === 'barracks')) items.push(['🛡', state.troops.length]);
     if (state.phase === 'night') items.push(['🏰', `${fmt(Math.ceil(state.castle.hp))}/${fmt(state.castle.maxHp)}`]);
     ui.setResources(items);
     ui.update(state, { armed, hint: currentHint() });
     const t0 = performance.now();
-    renderer.draw(state, cam, { selectedSlot, now: t0 / 1000, minCost });
+    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();
@@ -236,13 +267,13 @@ window.__smoke = () => {
   if (state.phase !== 'day' || state.night !== 1 || state.slots.some((s) => s.building)) return;
   selectSlot(null);
   const road = state.paths[state.wave.attacks[0].pathId];
-  const a = Math.atan2(road.sy, road.sx);
-  const builds = state.slots.filter((s) => s.kind === 'build')
+  const a = Math.atan2(road.pts[0].y, road.pts[0].x);
+  const builds = state.slots.filter((s) => s.kind === 'build' && s.regionId === 0)
     .sort((p, q) => Math.abs(Math.atan2(Math.sin(Math.atan2(p.y, p.x) - a), Math.cos(Math.atan2(p.y, p.x) - a)))
       - Math.abs(Math.atan2(Math.sin(Math.atan2(q.y, q.x) - a), Math.cos(Math.atan2(q.y, q.x) - a))));
   dispatch({ type: 'build', slot: builds[0].id, building: 'archer' });
   dispatch({ type: 'build', slot: builds[builds.length - 1].id, building: 'house' });
-  const wall = state.slots.find((s) => s.kind === 'wall' && s.pathId === road.id);
+  const wall = state.slots[road.walls[0].slot];
   dispatch({ type: 'build', slot: wall.id, building: 'palisade' });
   dispatch({ type: 'startNight' });
   const dt = 1 / CONFIG.sim.tickRate;

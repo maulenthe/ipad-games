@@ -25,6 +25,16 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Nacht** | Phase mit Kampf. Gegner greifen an. | Welle (als Phase), Runde |
 | **Morgen** | Übergang nach einer überstandenen Nacht: Einkommen und Reparatur. | Tagesanbruch |
 | **Wellenvorschau** | Rote Pfeile und Zahlen am Tag. Sie zeigen, über welche Straßen wie viele Gegner kommen. | Angriffsanzeige |
+| **Erobern** | Eine Region im Nebel für Gold und Truppen zum Reich hinzufügen. | Einnehmen, Kaufen |
+| **Front** | Alle Regionen im Nebel, die an das Reich grenzen. Von dort kommen Gegner. | Grenze (als Begriff) |
+| **Angriffsrichtung** | Eine Straße, über die Gegner aus einer Front-Region kommen. | Spawn, Lane |
+| **Beute** | Gold, das du beim Erobern einer Region sofort bekommst. | Bonus |
+| **Rohstofffeld** | Besonderer Platz in einer Region: Goldmine, Wald, Steinbruch oder Heiliger Hain. | Ressource |
+| **Kaserne** | Gebäude. Bildet Truppen aus. | Lager, Barracke |
+| **Truppen** | Soldaten aus der Kaserne. Sie verteidigen nachts und erobern Regionen. | Soldaten, Einheiten |
+| **Mine** | Gebäude auf einer Goldmine. Bringt jeden Morgen viel Gold. | Bergwerk |
+| **Holzfäller** | Gebäude im Wald. Palisaden kosten die Hälfte. | Sägewerk |
+| **Steinmetz** | Gebäude am Steinbruch. Palisaden und Burg haben 50 % mehr LP. | Maurer |
 | **Gegner** | Alle feindlichen Einheiten. | Feinde, Monster |
 | **Plünderer** | Standard-Gegner. | Räuber, Banditen |
 | **Königsfähigkeit** | Eine Fähigkeit, die du nachts einsetzt. | Zauber, Skill |

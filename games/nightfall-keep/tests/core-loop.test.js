@@ -6,18 +6,19 @@ import { createState, step } from '../src/sim/state.js';
 import { applyAction, buildCost, rebuildCost } from '../src/sim/actions.js';
 import { morningIncome } from '../src/sim/day.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { runNight, playGame, passiveBot, greedyBot, solidBot, DT } from './helpers.js';
+import { runNight, playGame, passiveBot, greedyBot, solidBot, turtleBot, DT } from './helpers.js';
 
-const buildSlot = (s) => s.slots.find((x) => x.kind === 'build' && !x.building);
-const wallSlot = (s) => s.slots.find((x) => x.kind === 'wall' && !x.building);
+const buildSlot = (s) => s.slots.find((x) => x.kind === 'build' && !x.building && s.regions[x.regionId].owned);
+const wallSlot = (s) => s.slots.find((x) => x.kind === 'wall' && !x.building && s.regions[x.regionId].owned);
 
-test('map: castle region with 8 build slots, 6 dark neighbours, one road and wall slot each', () => {
+test('map: heart with 8 build slots, 6 dark neighbours, one road and road slot each', () => {
   const s = createState(1);
   assert.equal(s.regions.filter((r) => r.owned).length, 1);
-  assert.equal(s.regions.filter((r) => !r.owned).length, 6);
-  assert.equal(s.slots.filter((x) => x.kind === 'build').length, 8);
+  assert.equal(s.regions.filter((r) => r.ring === 1).length, 6);
+  assert.equal(s.slots.filter((x) => x.kind === 'build' && x.regionId === 0).length, 8);
   assert.equal(s.paths.length, 6);
-  assert.equal(s.slots.filter((x) => x.kind === 'wall').length, 6);
+  assert.equal(s.slots.filter((x) => x.kind === 'wall' && x.regionId === 0).length, 6);
+  for (const p of s.paths) assert.equal(p.walls.length, 1);
 });
 
 test('building costs gold and is placed on the slot', () => {
@@ -100,15 +101,16 @@ test('wave preview is planned for the coming night and matches what attacks', ()
 
 test('a palisade stops raiders until it is destroyed', () => {
   const s = createState(5);
-  const road = s.wave.attacks[0].pathId;
-  const wall = s.slots.find((x) => x.kind === 'wall' && x.pathId === road);
+  const road = s.paths[s.wave.attacks[0].pathId];
+  const wall = s.slots[road.walls[0].slot];
+  const wallD = road.walls[0].d;
   applyAction(s, { type: 'build', slot: wall.id, building: 'palisade' });
   applyAction(s, { type: 'startNight' });
   let blockedSeen = false;
   for (let i = 0; i < 60 / DT && s.phase === 'night'; i++) {
     step(s, DT);
     for (const e of s.enemies) {
-      if (!wall.building.ruined) assert.ok(e.d <= wall.pathDist, 'no raider passes a standing palisade');
+      if (!wall.building.ruined) assert.ok(e.d <= wallD, 'no raider passes a standing palisade');
       if (e.target?.kind === 'slot' && e.target.id === wall.id) blockedSeen = true;
     }
   }
@@ -118,7 +120,7 @@ test('a palisade stops raiders until it is destroyed', () => {
 test('archer tower shoots raiders in range', () => {
   const s = createState(2);
   const road = s.paths[s.wave.attacks[0].pathId];
-  const a = Math.atan2(road.sy, road.sx);
+  const a = Math.atan2(road.pts[0].y, road.pts[0].x);
   const slot = s.slots.filter((x) => x.kind === 'build')
     .sort((p, q) => Math.abs(Math.atan2(p.y, p.x) - a) - Math.abs(Math.atan2(q.y, q.x) - a))[0];
   applyAction(s, { type: 'build', slot: slot.id, building: 'archer' });
@@ -202,7 +204,13 @@ test('balancing: economy only (no defence) loses', () => {
   for (const seed of SEEDS) assert.equal(playGame(createState(seed), greedyBot).phase, 'lost', `seed ${seed}`);
 });
 
-test('balancing: a sensible strategy wins (at least 85 % of seeds)', () => {
+test('balancing: a sensible strategy with expansion wins (at least 85 % of seeds)', () => {
   const wins = SEEDS.filter((seed) => playGame(createState(seed), solidBot).phase === 'won').length;
   assert.ok(wins >= SEEDS.length * 0.85, `only ${wins}/${SEEDS.length} wins`);
+});
+
+test('balancing: expansion pays off – turtling without conquest wins clearly less often', () => {
+  const turtle = SEEDS.filter((seed) => playGame(createState(seed), turtleBot).phase === 'won').length;
+  const solid = SEEDS.filter((seed) => playGame(createState(seed), solidBot).phase === 'won').length;
+  assert.ok(turtle <= solid - 4, `turtle ${turtle} vs solid ${solid}`);
 });

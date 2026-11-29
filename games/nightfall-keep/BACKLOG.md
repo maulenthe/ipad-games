@@ -5,14 +5,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### NK-002 Expansion → v0.3.0
-- [ ] Angrenzende Regionen erobern (Gold + Truppen aus Kaserne), neue Bauplätze und Rohstofffelder, neue Angriffsrichtungen.
-- [ ] Kaserne + Truppen (verteidigen nachts automatisch an der nächsten Front).
-- [ ] Sieg weiterhin vorläufig; Wellen-Tabelle und Bot-Tests an die größere Karte anpassen.
+### NK-003 Upgrade-Stufen und Pfade (VISION §4) → v0.4.0
+- [ ] Jedes Gebäude hat 3 Stufen. Ab Stufe 2 wählst du einen von zwei Pfaden (Tabelle VISION §4).
+- [ ] Upgrades sind am Modell sichtbar (Größe, Farbe, Details).
+- [ ] Magierturm als neues Gebäude (Feuer: Brand / Frost: Verlangsamung).
+- [ ] Bot-Balancing: Upgrades sind gegenüber „mehr Gebäude“ eine echte Alternative.
 
 ## Als Nächstes
-
-### NK-003 Upgrade-Stufen und Pfade (VISION §4)
 
 ### NK-011 Geführtes Tutorial (ART.md, STANDARDS §7)
 - [ ] Erste Partie mit 5–10 Schritten: Spotlight auf das Ziel, Text ≤ 2 Sätze, weiter erst nach der verlangten Aktion.
@@ -44,8 +43,12 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 - Reichweitenkreis schon im Bau-Panel als Vorschau zeigen, bevor man den Turm kauft.
 - Gegner-Info beim Antippen in der Nacht (LP, Ziel).
+- Truppen-Sammelpunkt selbst wählen (Long-Press auf eine Straße), statt automatisch „nächste angegriffene Straße“.
+- Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-002 Expansion: 2 Ringe Regionen, Straßennetz mit Front, Eroberung (Gold + Truppen + Beute), Kaserne + Truppen, Rohstofffelder (Mine, Holzfäller, Steinmetz), Sieg nach Nacht 8, Bot-Tests (Expansion lohnt sich) – v0.3.0
 
 - NK-010 Stil- und Stabilitäts-Pass (CEO-Auftrag): `theme.js`, Pastell-Stil laut ART.md, weicher Tag/Nacht-Übergang, Bau-Animation, Fehlerbildschirm, Backup-Speicherstand, Fuzz-/Determinismus-/Langlauf-Test, `GLOSSAR.md` – v0.2.0
 
