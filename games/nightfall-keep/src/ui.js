@@ -1,6 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { buildOptions, conquestInfo } from './sim/actions.js';
+import { councilReason, hasDecree } from './sim/council.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 
 /** German number format (1.250 / 0,6). */
@@ -112,13 +113,42 @@ export function createUI(root, handlers) {
 
   // --- Bottom-right main action -------------------------------------------
   const mainBtn = el('button', { class: 'btn main-action', onclick: () => handlers.onMainAction() }, '');
-  root.append(mainBtn);
+  const councilBtn = el('button', { class: 'btn council-open hidden', onclick: handlers.onCouncil }, 'Kronrat');
+  root.append(mainBtn, councilBtn);
+
+  function showCouncil(state) {
+    const branches = CONFIG.council.branches.map(({ name, nodes }) =>
+      el('section', { class: 'council-branch' }, el('h3', {}, name),
+        ...nodes.map((id) => {
+          const { name: title, cost, desc } = CONFIG.council.nodes[id];
+          const bought = hasDecree(state, id);
+          const reason = councilReason(state, id);
+          const price = cost + ' ' + (cost === 1 ? 'Kronpunkt' : 'Kronpunkte');
+          const label = bought ? 'Beschlossen' : reason ? price : 'Beschließen · ' + price;
+          const action = el('button', { class: 'btn wide', onclick: () => handlers.onBuyDecree(id) },
+            label, ...(reason && !bought ? [el('small', {}, reason)] : []));
+          action.disabled = Boolean(reason);
+          return el('div', { class: 'council-node' }, el('strong', {}, title), el('p', {}, desc), action);
+        })));
+    openModal(
+      el('h2', {}, 'Kronrat'),
+      el('p', {}, 'Kronpunkte verfügbar · ' + fmt(state.council.points)),
+      el('div', { class: 'council-tree' }, ...branches),
+      el('button', { class: 'btn wide', onclick: closeModal }, 'Schließen'),
+    );
+    modal.firstElementChild.classList.add('council-panel');
+  }
 
   // --- Ability bar (night) ---------------------------------------------------
   const fr = CONFIG.abilities.fireRain;
   const abilityBtn = el('button', { class: 'btn ability', onclick: () => handlers.onArmAbility('fireRain') },
     el('span', { class: 'ab-icon' }, fr.icon), el('span', { class: 'ab-name' }, fr.name), el('span', { class: 'ab-cd' }, ''));
-  const abilityBar = el('div', { class: 'ability-bar hidden' }, abilityBtn);
+  const blessing = CONFIG.abilities.castleBlessing;
+  const blessingCost = CONFIG.council.nodes.blessing.manaCost;
+  const blessingButton = el('button', { class: 'btn ability hidden', onclick: handlers.onCastleBlessing },
+    el('span', { class: 'ab-icon' }, blessing.icon), el('span', { class: 'ab-name' }, blessing.name),
+    el('span', { class: 'ab-cd' }, blessingCost + ' Mana'));
+  const abilityBar = el('div', { class: 'ability-bar hidden' }, abilityBtn, blessingButton);
   root.append(abilityBar);
 
   // --- Hint banner -------------------------------------------------------------
@@ -304,6 +334,7 @@ export function createUI(root, handlers) {
     openRegion,
     closeSlot,
     showEnd,
+    showCouncil,
     showError,
     isModalOpen: () => !modal.classList.contains('hidden'),
     setDebug(text) {
@@ -316,9 +347,15 @@ export function createUI(root, handlers) {
       const night = state.phase === 'night';
       const ab = state.abilities.fireRain;
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
+      const blessingUnlocked = hasDecree(state, 'blessing');
+      const blessingReady = state.council.mana >= blessingCost && state.castle.hp < state.castle.maxHp;
+      const key = `${view.guiding}|${state.council.points}|${blessingUnlocked}|${blessingReady}|${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
       if (key === lastHud) return;
       lastHud = key;
+      councilBtn.classList.toggle('hidden', !day || view.guiding);
+      councilBtn.textContent = '👑 Kronrat · ' + fmt(state.council.points);
+      blessingButton.classList.toggle('hidden', !blessingUnlocked);
+      blessingButton.disabled = !blessingReady;
       mainBtn.disabled = night;
       mainBtn.textContent = day ? `🌙 Nacht ${state.night} starten` : night ? `⚔ Noch ${left} Gegner` : 'Ergebnis zeigen';
       mainBtn.classList.toggle('ended', !day && !night);

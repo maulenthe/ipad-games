@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.5.1',
+  version: '0.6.0',
 };
 
 export const CONFIG = {
@@ -111,6 +111,31 @@ export const CONFIG = {
     startGold: 50,
     castleIncome: 30, // gold every morning
     rebuildFactor: 0.5, // ruins cost this fraction of the build cost
+  },
+
+  council: {
+    pointsPerNight: 1,
+    pointsPerBoss: 3,
+    branches: [
+      { name: 'Wirtschaft', nodes: ['tax', 'trade', 'treasury', 'charter'] },
+      { name: 'Militär', nodes: ['armory', 'guard', 'volleys', 'drill'] },
+      { name: 'Magie', nodes: ['blessing', 'spring', 'embers', 'reservoir'] },
+    ],
+    nodes: {
+      tax: { name: 'Steuern', cost: 1, gold: 12, desc: 'Die Burg bringt am Morgen 12 Gold mehr.' },
+      trade: { name: 'Handelsrouten', cost: 2, requires: 'tax', gold: 6, desc: 'Jede eroberte Region bringt am Morgen 6 Gold.' },
+      treasury: { name: 'Schatzkammer', cost: 3, requires: 'trade', gold: 18, desc: 'Die Burg bringt am Morgen weitere 18 Gold.' },
+      charter: { name: 'Handelsrecht', cost: 8, requires: 'treasury', gold: 10, desc: 'Jede eroberte Region bringt am Morgen weitere 10 Gold.' },
+      armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Stufe 3 kostet 30 % weniger. Burgpfeile verursachen 4 Schaden mehr.' },
+      guard: { name: 'Kronwache', cost: 2, requires: 'armory', hp: 105, damage: 14, desc: 'Jede intakte Kaserne stellt eine starke Kronwache.' },
+      volleys: { name: 'Salven', cost: 3, requires: 'guard', damage: 6, desc: 'Burgpfeile verursachen weitere 6 Schaden.' },
+      drill: { name: 'Drill', cost: 8, requires: 'volleys', factor: 1.5, desc: 'Alle Truppen verursachen 50 % mehr Schaden.' },
+      blessing: { name: 'Burgsegen', cost: 1, startMana: 30, manaCap: 40, regen: 1, manaCost: 30, heal: 80,
+        desc: 'Heile nachts 80 LP der Burg für 30 Mana.' },
+      spring: { name: 'Manaquelle', cost: 2, requires: 'blessing', regen: 1, desc: 'Gewinne nachts zusätzlich 1 Mana pro Sekunde.' },
+      embers: { name: 'Glut', cost: 3, requires: 'spring', cooldownFactor: 0.7, desc: 'Die Ladezeit von Feuerregen sinkt um 30 %.' },
+      reservoir: { name: 'Manaspeicher', cost: 8, requires: 'embers', extraMana: 40, desc: 'Dein Mana-Limit steigt um 40.' },
+    },
   },
 
   // --- Buildings ----------------------------------------------------------
@@ -292,6 +317,7 @@ export const CONFIG = {
 
   // --- King's abilities -----------------------------------------------------
   abilities: {
+    castleBlessing: { name: 'Burgsegen', icon: '✦' },
     fireRain: {
       name: 'Feuerregen', icon: '☄',
       radius: 75, damage: 40, delay: 0.6, cooldown: 25,

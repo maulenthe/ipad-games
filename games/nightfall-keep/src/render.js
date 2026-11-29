@@ -433,6 +433,10 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(t.x, t.y, 10, 0, TAU); ctx.fill();
       ctx.strokeStyle = alpha(A.troopOutline, 0.8 * blend);
       ctx.lineWidth = 2.5; ctx.stroke();
+      if (t.guard) {
+        ctx.strokeStyle = A.gold;
+        ctx.beginPath(); ctx.arc(t.x, t.y, 13, 0, TAU); ctx.stroke();
+      }
       ctx.fillStyle = P.stone;
       ctx.beginPath(); ctx.arc(t.x, t.y - 7, 5, 0, TAU); ctx.fill();
       ctx.fillStyle = A.gold;

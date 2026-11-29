@@ -4,8 +4,9 @@ import { seedRng } from '../engine/rng.js';
 import { buildMap, buildPaths } from './map.js';
 import { planNight } from './waves.js';
 import { stepNight } from './combat.js';
+import { createCouncil } from './council.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export function createState(seed = Date.now()) {
   const map = buildMap();
@@ -19,6 +20,7 @@ export function createState(seed = Date.now()) {
     phase: 'day', // day | night | won | lost
     night: 1, // the upcoming (or running) night
     gold: CONFIG.economy.startGold,
+    council: createCouncil(),
     castle: { hp: CONFIG.castle.hp, maxHp: CONFIG.castle.hp, cd: 0 },
     regions: map.regions,
     slots: map.slots,

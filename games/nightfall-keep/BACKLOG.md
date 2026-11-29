@@ -9,7 +9,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 **Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.
 
-**Nächster Schritt:** NK-004 Kronrat.
+**Nächster Schritt:** NK-005 Gegner und Bosse für 30 Nächte.
+
+**Stand v0.6.0:** Der Kronrat hat drei Äste. Käufe und Mana bleiben im Spielstand. Alte Spielstände behalten ihre überlebten Nächte als Kronpunkte.
 
 **Architektur (kurz):**
 1. `src/config.js` enthält alle Zahlen: Karte (`map.ringRegions`), Gebäude, Truppen, Eroberung, Wellen (`nights.waves`), Grenzen (`limits`).
@@ -26,17 +28,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
 
-## Als Nächstes
-
-### NK-004 Kronrat-Baum (VISION §5)
-- [ ] Jede überlebte Nacht gibt 1 Kronpunkt, ein Boss gibt 3. Werte in `config.js`.
-- [ ] Drei Äste: Wirtschaft (Steuern, Handelsrouten), Militär (Stufe-3-Upgrades, neue Truppen), Magie (Königsfähigkeiten, Mana-Regeneration).
-- [ ] Ein voller Ast ist bis Nacht 30 möglich, alle drei Äste nicht. Test prüft die Punkte-Summe gegen die Kosten.
-- [ ] Panel „Kronrat“ am Morgen: Knoten mit Kosten, Wirkung in einem Satz, gesperrte Knoten grau. Tap-Ziele ≥ 44 px.
-- [ ] Bot-Test: Ein Bot mit Kronrat gewinnt häufiger als derselbe Bot ohne Kronrat.
-- [ ] `SAVE_VERSION` erhöhen, Migration mit Test.
-
 ### NK-005 Gegner-Roster + Bosse, 30 Nächte
+
+## Als Nächstes
 
 ### NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
 
@@ -59,6 +53,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-004 Kronrat-Baum – v0.6.0
 
 - NK-013 Mehr Licht für die erste Nacht – v0.5.1
 

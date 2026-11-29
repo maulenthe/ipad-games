@@ -5,6 +5,7 @@ import { startNight } from './day.js';
 import { buildPaths } from './map.js';
 import { planNight } from './waves.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
+import { councilReason, hasDecree } from './council.js';
 import { onBarracksBuilt, spendTroops, refreshTroopHp } from './troops.js';
 
 const fail = (reason) => ({ ok: false, reason });
@@ -121,6 +122,24 @@ export function applyAction(state, action) {
       startNight(state);
       return { ok: true };
     }
+    case 'buyDecree': {
+      const reason = councilReason(state, action.id);
+      if (reason) return fail(reason);
+      const node = CONFIG.council.nodes[action.id];
+      state.council.points -= node.cost;
+      state.council.decrees[action.id] = true;
+      if (action.id === 'blessing') state.council.mana = node.startMana;
+      return { ok: true };
+    }
+    case 'castleBlessing': {
+      if (state.phase !== 'night' || !hasDecree(state, 'blessing')) return fail('Der Burgsegen ist nicht verfügbar');
+      const spell = CONFIG.council.nodes.blessing;
+      if (state.castle.hp >= state.castle.maxHp) return fail('Die Burg hat volle LP');
+      if (state.council.mana < spell.manaCost) return fail('Nicht genug Mana');
+      state.council.mana -= spell.manaCost;
+      state.castle.hp = Math.min(state.castle.maxHp, state.castle.hp + spell.heal);
+      return { ok: true };
+    }
     case 'fireRain': {
       if (state.phase !== 'night') return fail('Feuerregen nur in der Nacht');
       const ab = state.abilities.fireRain;
@@ -128,7 +147,7 @@ export function applyAction(state, action) {
       if (!Number.isFinite(action.x) || !Number.isFinite(action.y)) return fail('Ungültiges Ziel');
       if (state.strikes.length >= CONFIG.limits.strikes) return fail('Zu viele Zauber gleichzeitig');
       const def = CONFIG.abilities.fireRain;
-      ab.cd = def.cooldown;
+      ab.cd = def.cooldown * (hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1);
       state.strikes.push({ x: action.x, y: action.y, t: def.delay, max: def.delay });
       return { ok: true };
     }
