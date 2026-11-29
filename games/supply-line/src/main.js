@@ -14,7 +14,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
-import { towerStats, tiersOf, nextTier, checkTowerUpgrade } from './sim/towers.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 
 applyTheme(document.documentElement);
@@ -282,6 +282,10 @@ function infoModel() {
     }
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
+  } else if (kind === 'support') {
+    status = online ? ['Sendet', 'good'] : ['Außerhalb des Netzes', 'bad'];
+    const n = state.buildings.filter((t) => def(t.type).tower && signalFactor(state, t) > 1).length;
+    lines.push(['Wirkung', `+${Math.round(d.support.rangeBonus * 100)} % Reichweite`], ['Umkreis', `${d.support.radius} Felder`], ['Verstärkte Türme', String(n)]);
   } else if (kind === 'depot') {
     if (!online) status = ['Nicht mit dem Netz verbunden', 'bad'];
     else {
@@ -315,7 +319,9 @@ function infoModel() {
       lines.push(['Feuerrate', `${Math.round(60 / t.interval)} Schuss / min`]);
       if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · ')]);
       if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`]);
-      lines.push(['Reichweite', t.minRange ? `${fmtNum(t.minRange)} bis ${fmtNum(t.range)} Felder` : `${fmtNum(t.range)} Felder`]);
+      const sig = signalFactor(state, b);
+      const reach = t.range * sig;
+      lines.push(['Reichweite', `${t.minRange ? `${fmtNum(t.minRange)} bis ` : ''}${fmtNum(reach)} Felder${sig > 1 ? ' (Signal)' : ''}`]);
       tower = { target: b.target, prio: b.prio };
       paths = pathModel(b);
     } else {
@@ -413,7 +419,9 @@ function updateUI() {
   ]);
   ui.setTool(tool, state.gold, unlockedSet());
   ui.setInfo(infoModel());
-  ui.setHint(hintText());
+  const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
+  ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
+  ui.setHint(boss ? null : hintText());
 
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);

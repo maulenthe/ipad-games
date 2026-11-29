@@ -8,6 +8,7 @@ export function kindOf(type) {
   const d = def(type);
   if (type === 'hq') return 'hq';
   if (d.lab) return 'lab';
+  if (d.support) return 'support';
   if (d.tower) return 'tower';
   if (d.depot) return 'depot';
   if (d.recipe && Object.keys(d.recipe.in).length === 0) return 'producer';

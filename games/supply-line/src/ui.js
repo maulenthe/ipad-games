@@ -71,6 +71,22 @@ export function createUI(root, handlers) {
     hint.classList.toggle('hidden', !text);
   }
 
+  // --- Boss bar (replaces the hint while a boss is alive) ----------------------------
+  const bossName = el('b', {});
+  const bossFill = el('i', {});
+  const bossBar = el('div', { class: 'boss hidden' }, bossName, el('span', { class: 'boss-track' }, bossFill));
+  root.append(bossBar);
+  let lastBoss = '';
+  function setBoss(name, frac) {
+    const key = name ? `${name}|${Math.round(frac * 200)}` : '';
+    if (key === lastBoss) return;
+    lastBoss = key;
+    bossBar.classList.toggle('hidden', !name);
+    if (!name) return;
+    bossName.textContent = name;
+    bossFill.style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`;
+  }
+
   // --- Wave banner (ART.md: 1,5 s, dezent) ------------------------------------
   const bannerTitle = el('b', {});
   const bannerSub = el('span', {});
@@ -383,6 +399,7 @@ export function createUI(root, handlers) {
     openError,
     showBanner,
     setHint,
+    setBoss,
     setInfo,
     isModalOpen: () => !modal.classList.contains('hidden'),
     toastVisible: () => toast.classList.contains('show'),
