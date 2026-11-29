@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.1 – 2026-11-29 · Mehr Licht für die erste Nacht
+
+Warme Lichtkreise markieren Burg und Gebäude. Gegner und Truppen heben sich mit Umrissen vom Weg ab. Am Tag zeigen gestrichelte Grenzen und Rohstoffsymbole die eroberbaren Regionen.
+
 ## v0.5.0 – 2026-11-29 · Die erste Nacht
 
 Die erste Partie führt dich vom Hausbau bis zur ersten Region im Nebel. Überspringe das Tutorial jederzeit. Starte es im Menü erneut.
