@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.12.0 – 2026-11-29 · Karte und Flughäfen
+
+Küsten, Meer und Gelände haben eigene Farben und weichere Kanten. Die Flughäfen wachsen sichtbar.
+Terminal-Ausbau vergrößert den Kreis. Gates, Startbahn und Lounge erhalten eigene Zeichen auf der Karte.
+
 ## v0.11.0 – 2026-11-29 · Europanetz
 
 Wähle im Hauptmenü „Europanetz“ für eine längere Partie von rund 21 Minuten bei 1×. Starte mit drei Städten und öffne nach und nach neue Verbindungen.

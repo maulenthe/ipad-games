@@ -7,13 +7,16 @@ viel Weißraum, perfekte Lesbarkeit. Elegant, aufgeräumt, fast wie ein Designpl
 
 | Rolle | Farbe | Hex |
 |---|---|---|
-| Meer / Hintergrund | warmes Kartenpapier | `#f4efe6` |
-| Land | etwas dunkler | `#e6dfd2` (Küstenlinie `#d3cabb`, 1.5 px) |
+| Meer / Hintergrund | kühler Verlauf | `#eef5f0` bis `#cadde3` |
+| Land | Papier mit grünem Verlauf | `#f1e7cb` bis `#d8dfc4` (Küstenlinie `#a7b6a2`) |
 | Text / Flughäfen | Anthrazit | `#2b2d31` |
 | Flughafen-Füllung | Weiß | `#ffffff` |
 | Routenfarben (Reihenfolge) | Rot `#e2483d`, Blau `#2f6fdb`, Gelb `#f2b632`, Grün `#3aa05a`, Violett `#8a4fd0`, Türkis `#1aa6a6`, Orange `#f07a2b`, Pink `#e05a9c` | |
 | Warnung (Überfüllung) | Ring wächst, Farbe `#e2483d` | |
 | Panels | Weiß `#ffffff`, Schatten weich, Text `#2b2d31` | |
+
+Das Meer erhält einen kühlen Verlauf und dünne Kartenlinien. Gelände und Küsten behalten den ruhigen Papierstil.
+Für Schatten, Verläufe und Flughafen-Ausbau nutze die Zeichenhelfer in `src/drawing.js`. Die Palette steht in `src/theme.js`.
 
 Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Release.
 

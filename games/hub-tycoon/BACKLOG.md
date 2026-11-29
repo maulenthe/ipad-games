@@ -28,9 +28,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 ### HT-017 Szenarien und Freies Spiel
 - Ergänze Sterne, Jahresbilanz, Unternehmenswert und Meilensteine.
 
-### HT-018 Karte und Flughäfen
-- Zeichne das Gelände neu. Zeige jeden Ausbau am Flughafen.
-
 ### HT-008 Bot-Balancing, Langlauf und Performance
 - Referenzlauf für Europanetz steht. Erweitere die Bot-Strategien für freies Spiel und prüfe das Endgame-Netz.
 - Langlauf-Test über eine Partie mit Endgame-Netz. Miss die Performance im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms, STANDARDS §2/§3).
@@ -51,6 +48,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-018 Karte und sichtbare Flughafen-Ausbauten – v0.12.0
 
 - HT-019 Europanetz und kompletter Referenzlauf – v0.11.0
 

@@ -16,7 +16,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   5. **Weichen für das Late Game im Early Game:** Hub-Wahl, Airline-Profil (z. B. Billig/Premium), Flotten-Strategie (klein vs. groß, Kauf vs. Leasing), Expansion vs. Dichte. Jede Wahl braucht einen echten Trade-off.
   6. **Druck:** Überfüllte Terminals (wie Mini Metro) und Finanzen (Kredite, Fixkosten, Pleite-Gefahr). Keine weiteren Druckquellen für v1.0.
   7. **Struktur: Szenarien + Freies Spiel.** Kurze Szenarien mit Zielen und 1–3 Sternen. Dazu Highscore (Unternehmenswert), Jahresbilanz und Meilensteine.
-  8. **Grafik:** Schönere Karte (Gelände, Meer, Licht). Flughäfen wachsen sichtbar mit jedem Ausbau.
+  8. **Grafik (erledigt):** Karte und sichtbare Flughafen-Ausbauten → HT-018 (v0.12.0).
   9. **Priorität:** Erst Early Game, Tempo und Balance. Danach Grafik.
 
 ## Übernommen

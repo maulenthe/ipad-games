@@ -4,8 +4,18 @@
 export const THEME = {
   color: {
     paper: '#f4efe6', // sea / background
-    land: '#e6dfd2',
-    coast: '#d3cabb',
+    seaLight: '#eef5f0',
+    seaDeep: '#cadde3',
+    seaRule: 'rgba(68,109,121,0.12)',
+    landLight: '#f1e7cb',
+    landShade: '#d8dfc4',
+    coast: '#a7b6a2',
+    coastShelf: '#b9ced0',
+    runway: '#6d7d88',
+    runwayMark: '#fbf6e6',
+    airportShadow: 'rgba(66,85,86,0.23)',
+    gate: '#3d627a',
+    lounge: '#9b631d',
     ink: '#2b2d31', // text, airport outlines, passenger symbols
     inkSoft: '#6b6d72', // secondary text (contrast ≥ 4.5 : 1 on white and paper)
     inkFaint: 'rgba(43,45,49,0.12)',
@@ -30,10 +40,12 @@ export const THEME = {
     route: 6,
     routeSelectedHalo: 14,
     coast: 1.5,
+    coastShelf: 6,
+    runwayDash: [3, 3],
     airportOutline: 2.5,
     ring: 4,
   },
-  radius: { panel: 18, button: 12 },
+  radius: { panel: 18, button: 12, terminalStep: 1.8 },
 };
 
 /** Expose the palette to CSS as --c-<name> custom properties. */
