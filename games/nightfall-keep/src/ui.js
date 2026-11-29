@@ -47,9 +47,10 @@ export function createUI(root, handlers) {
   const modal = el('div', { class: 'modal hidden' });
   root.append(modal);
   function openModal(...content) {
+    const wasClosed = modal.classList.contains('hidden');
     modal.replaceChildren(el('div', { class: 'panel' }, ...content));
     modal.classList.remove('hidden');
-    handlers.onModal?.(true);
+    if (wasClosed) handlers.onModal?.(true);
   }
   function closeModal() {
     modal.classList.add('hidden');
@@ -67,6 +68,12 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Ja, neu starten'),
         el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
       ) }, 'Neues Spiel'),
+      el('button', { class: 'btn wide', onclick: () => openModal(
+        el('h2', {}, 'Tutorial neu starten?'), el('p', {}, 'Du beginnst ein neues Reich. Dein aktueller Spielstand geht verloren.'),
+        el('button', {class: 'btn wide danger', onclick: () => { closeModal(); handlers.onGuideRestart(); }}, 'Neues Reich gründen'),
+        el('button', {class: 'btn wide', onclick: openMenu}, 'Abbrechen')
+      ) }, 'Tutorial neu starten'),
+      el('button', {class: 'btn wide', onclick: () => { handlers.onTips(); openMenu(); }}, handlers.tipsEnabled() ? 'Tipps ausschalten' : 'Tipps einschalten'),
       el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
       el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
       el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDebug(); closeModal(); } }, 'Entwickler: FPS-Anzeige'),
@@ -162,7 +169,7 @@ export function createUI(root, handlers) {
         const def = CONFIG.buildings[type];
         const cost = buildCostOf(state, type);
         const afford = state.gold >= cost;
-        body.push(el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onBuild(slot.id, type) },
+        body.push(el('button', { class: `btn option${afford ? '' : ' poor'}`, 'data-build': type, onclick: () => handlers.onBuild(slot.id, type) },
           el('span', { class: 'opt-icon' }, def.icon),
           el('span', { class: 'opt-text' },
             el('span', { class: 'opt-name' }, def.name),
@@ -260,11 +267,36 @@ export function createUI(root, handlers) {
   const debug = el('div', { class: 'debug hidden' });
   root.append(debug);
 
+  const label = el('strong');
+  const instruction = el('p');
+  const guideBox = el('aside', { class: 'guide hidden', 'aria-live': 'polite' }, label, instruction,
+    el('button', {class: 'btn', onclick: handlers.onGuideSkip}, 'Tutorial überspringen'));
+  const marker = el('div', {class: 'guide-ring hidden'});
+  root.append(guideBox, marker);
+  let focused;
   let lastResources = '';
 
   let lastHud = '';
 
   return {
+    guide(step, index, waiting, selector, point) {
+      const visible = Boolean(step) && modal.classList.contains('hidden');
+      guideBox.classList.toggle('hidden', !visible);
+      const focus = visible && selector ? root.querySelector(selector) : null;
+      if (focused !== focus) {
+        focused?.classList.remove('guide-focus');
+        focus?.classList.add('guide-focus');
+        focused = focus;
+      }
+      marker.classList.toggle('hidden', !visible || !point || Boolean(focus));
+      if (visible && point && !focus) marker.style.transform = 'translate(' + point.x + 'px,' + point.y + 'px)';
+      if (!visible) return;
+      const title = 'Erste Nacht · ' + (index + 1) + ' / ' + CONFIG.guide.length;
+      const text = waiting ? 'Halte die Burg bis zum Morgen.' : step.text;
+      if (label.textContent !== title) label.textContent = title;
+      if (instruction.textContent !== text) instruction.textContent = text;
+    },
+    clearToast() { clearTimeout(toastTimer); toast.classList.remove('show'); },
     showToast,
     openModal,
     closeModal,
