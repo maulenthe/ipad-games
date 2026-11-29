@@ -85,6 +85,7 @@ function dispatch(action) {
 }
 
 function newGame() {
+  ui.resetMessages();
   if (guideStep(meta)) { meta.step = 0; saver.saveMeta(meta); }
   state = createState();
   cam.x = (CONFIG.camera.start.col + 0.5) * T;

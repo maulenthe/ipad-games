@@ -440,6 +440,13 @@ export function createUI(root, handlers) {
         focus = next;
       }
     },
+    resetMessages() {
+      clearTimeout(toastTimer);
+      clearTimeout(bannerTimer);
+      toast.classList.remove('show');
+      banner.classList.remove('show');
+      selectTab(CONFIG.buildTabs[0].id);
+    },
     showToast,
     openModal,
     closeModal,
