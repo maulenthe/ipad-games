@@ -14,3 +14,4 @@ Die GitHub-Action ergänzt bei der Erzeugung den Dateinamen, das Modell und den 
 - `gold-mine.png` – gpt-image-1-mini, 1024x1024, 2026-11-29: A small gold mine entrance in a rocky hill: a wooden frame door into grey rock, a mine cart with gold nuggets on short rails, one lantern.
 - `lumber-camp.png` – gpt-image-1-mini, 1024x1024, 2026-11-29: A small lumber camp: an open wooden shed with a terracotta roof, a stack of cut logs and a tree stump with an axe.
 - `trap-fire.png` – gpt-image-1-mini, 1024x1024, 2026-11-29: A fire trap on the ground: a round iron grate in a ring of light stones with glowing embers and small orange flames, seen from above at an angle. Flat and low, no smoke cloud.
+- `fire-trap.png` – gpt-image-1-mini, 1024x1024, 2026-11-29: Eine niedrige runde Feuerfalle für die Weltkarte eines Märchenspiels. Ein flacher dunkelgrauer Steinring mit warm leuchtender Glut und zwei kleinen goldenen Markierungen. Schräge Draufsicht wie villag
