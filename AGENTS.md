@@ -12,7 +12,7 @@ Beide gelten auch für dich. Zusätzlich gilt:
 
 1. **Arbeite nur in deinen Spielen.** Codex ändert nur `games/nightfall-keep/` und `games/hub-tycoon/`. Ein PR betrifft genau ein Spiel. Root-Dateien, `scripts/`, `.github/` und andere Spiele sind tabu.
 2. **Ein Item = ein Branch = ein Pull Request.** Branch `<präfix><item>`, z. B. `codex/nk-004`. Titel: `[Codex] Nightfall Keep: NK-004 Kronrat-Baum` bzw. `[Codex] Hub Tycoon: HT-011 Geführtes Tutorial`.
-3. **Pushe nie direkt auf `main`.** Setze keine `.session-lock`-Dateien (nur für Claude).
+3. **Pushe nie direkt auf `main` und merge nie selbst.** Den Merge macht nur der CEO (stündlich). Setze keine `.session-lock`-Dateien (nur für Claude).
    Beide Spiele dürfen parallel laufen: je Spiel höchstens ein offener PR mit Code.
 4. **Prüfe vor dem PR:** `npm test` und `npm run smoke` grün. Sieh dir die Screenshots in `scripts/out/` an. Jede neue Regel bekommt einen Test.
 5. **Keine Abhängigkeiten.** Keine npm-Pakete im Repo, keine CDNs, keine externen Dateien. Reines JavaScript (ES-Module), kein Build-Schritt.
