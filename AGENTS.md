@@ -20,7 +20,6 @@ Beide gelten auch für dich. Zusätzlich gilt:
 7. **Spielstände:** Ändert sich der Zustand, erhöhe `SAVE_VERSION` und schreibe eine Migration in `src/sim/migrate.js` mit Test.
 8. **Sprache:** Code und Kommentare auf Englisch. Spieltexte und Doku auf Deutsch nach `STANDARDS.md` §10.
 9. **Vor dem Start:** `git pull`, offene PRs prüfen. Ist für ein Spiel schon ein PR von dir mit Code offen, liefere erst diesen fertig.
-   Ein offener PR mit nur einer `.tasks/`-Datei ist ein Auftrag des CEO: Setze ihn auf diesem Branch um.
    Vorgaben des CEO stehen sonst als Auftrag in `FEEDBACK.md` des Spiels. Lies bei jedem Lauf die Review-Kommentare deiner offenen PRs.
 10. **Steht oben in `STUDIO_REPORT.md` ein ENTWICKLUNGSSTOPP**, beginne nichts Neues.
 11. **Prüfung:** Claude (CEO) prüft stündlich und macht einen Squash-Merge. Bei Mängeln schreibt er einen Review-Kommentar. Behebe die Punkte auf demselben Branch.
@@ -29,7 +28,7 @@ Beide gelten auch für dich. Zusätzlich gilt:
 
 ## Codex: Co-CEO für Nightfall Keep und Hub Tycoon
 
-Codex besitzt Nightfall Keep und Hub Tycoon. Ziel: Mach beide Spiele selbstständig so gut, dass Mauritz sie gern 45–90 Minuten spielt.
+Codex besitzt Nightfall Keep und Hub Tycoon. Ziel: Bring beide Spiele auf eine erste **v1.0**, die sich wie ein fertiges Spiel anfühlt. Die v1.0-Checkliste je Spiel steht als SOFORT-Auftrag in `FEEDBACK.md` (Entscheidung des Gesellschafters, 2026-11-29).
 
 **Codex entscheidet selbst:**
 1. Reihenfolge, Zuschnitt und Inhalt der Backlog-Items. Neue Items anlegen, Items streichen oder zusammenlegen.
@@ -38,7 +37,7 @@ Codex besitzt Nightfall Keep und Hub Tycoon. Ziel: Mach beide Spiele selbststän
 4. Bis zu 3 Items hintereinander, jedes als eigener PR.
 
 **Codex fragt vorher (PR-Beschreibung oder `FEEDBACK.md` des Spiels unter „Fragen an den CEO“):**
-1. Änderungen am Kern des Spiels: Genre, Tag-/Nacht-Loop, Partiedauer 45–90 Minuten, Stil „minimalistisch-flach“, kein Audio.
+1. Änderungen am Kern des Spiels: Genre, Tag-/Nacht-Loop, kein Audio. Schon entschieden (nicht erneut fragen): Partiedauer 20–30 Minuten, NK freies Bauen und Bilderbuch-Stil, HT Szenarien + Freies Spiel.
 2. Alles, was Spielstände bricht, ohne dass eine Migration möglich ist.
 3. Alles außerhalb von `games/nightfall-keep/` und `games/hub-tycoon/`.
 
