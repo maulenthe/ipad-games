@@ -25,6 +25,7 @@ test('the timed scenario rates its passengers once and freezes at the result', (
     const state = createState(4, 'scenario');
     state.day = CONFIG.scenario.days - 0.01;
     state.lastDay = CONFIG.scenario.days - 1;
+    state.arrivalTick = state.lastDay * CONFIG.demand.arrivalsPerDay;
     state.stats.delivered = CONFIG.scenario.passengers[stars - 1] ?? 0;
     step(state, 0.02 * state.secondsPerDay);
     assert.equal(state.over.reason, 'scenario');
@@ -158,7 +159,7 @@ test('a v13 Berlin–Paris save keeps the old pace while new scenarios use their
   assert.equal(createState(3, 'scenario').secondsPerDay, CONFIG.scenario.secondsPerDay);
 });
 
-test('scenario opening spreads hints across minutes and holds back new airports', () => {
+test('scenario opening spreads hints across minutes while new airports follow their own cadence', () => {
   const state = createState(2, 'alpine');
   const initialCities = state.unlocked.length;
   assert.deepEqual(tutorialTarget({ step: 1 }, state).cities, CONFIG.scenarios.alpine.cities.slice(0, 2));
@@ -172,11 +173,11 @@ test('scenario opening spreads hints across minutes and holds back new airports'
   assert.equal(openingTutorialReady(state, 'passengers', { minute: 2, event: 'price' }), true);
   assert.equal(openingTutorialReady(state, 'report'), false);
   runDays(state, (scenarioOpeningSeconds - 182) / state.secondsPerDay);
-  assert.equal(state.unlocked.length, initialCities);
-  assert.equal(state.reputation, CONFIG.reputation.start);
+  assert.equal(state.unlocked.length, initialCities + CONFIG.scenarios.alpine.extraCities);
+  assert.ok(state.reputation > 0);
   assert.equal(openingTutorialReady(state, 'report'), true);
   runDays(state, 4 / state.secondsPerDay);
-  assert.equal(state.unlocked.length, initialCities + 1);
+  assert.equal(state.unlocked.length, initialCities + CONFIG.scenarios.alpine.extraCities);
   assert.equal(scenarioOpeningMinute(state), null);
   assert.equal(demandFactor(state), 1);
 });

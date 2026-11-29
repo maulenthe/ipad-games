@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9 mit HT-025. Amsterdam erscheint ab Woche 2 mit Anschlussfrist. Wartende Figuren sind größer, und beide Tutorial-Städte sind antippbar.
+- HT als Nächstes: Unternehmenswert, Preisvorschau, Investitionen und Jahresbilanz aus dem SOFORT-Auftrag. Danach Konkurrenz und Welt-Kapitel.
+- NK 5/9 mit dem Feuerfallen-PR #41, 7/9 mit dem vorbereiteten Kampagnen-Branch. Freigabe beider Spiele braucht Mauritz’ iPad-Test.
+
 - 30.11., 00:03 · NK 5/9 in NK-025: Feuerfallen werden am Tag platziert. Die Nacht läuft vollständig automatisch. Morgenbilanz und Migration sind ergänzt.
 - NK als Nächstes: Kampagnenkarten mit anderen Zielen und Endlosmodus. Risiko für die Freigabe: Die Kampagne braucht den Spieltest auf dem iPad.
 - HT 6/9, PR #40 mit Figuren nach Ziel und Countdown grün. Danach folgt der Städte-Takt aus Mauritz’ Spieltest.

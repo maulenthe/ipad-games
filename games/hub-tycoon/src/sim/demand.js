@@ -4,9 +4,10 @@ import { CONFIG } from '../config.js';
 import { hasDevelopment } from './development.js';
 import { modelSeatsPerWeek } from './fleet.js';
 import { random } from '../engine/rng.js';
-import { CITY, CITIES, distanceKm } from './geo.js';
+import { CITY, distanceKm } from './geo.js';
 import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
 import { isHub, itineraries, nextHop, routeBetween } from './network.js';
+import { newConnection, nextCity, updateConnection } from './city-rhythm.js';
 
 const D = CONFIG.demand;
 const R = CONFIG.reputation;
@@ -44,17 +45,21 @@ export function weeklyDemand(state, a, b, tier = 'normal') {
   const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
   const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
   const volume = D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep;
-  return networkDemand(state, volume, dist) * price * demandFactor(state);
+  return networkDemand(state, volume, dist) * price * demandFactor(state) * (state.rhythm ? D.rhythmicVolume : 1);
 }
 
-function spawn(state, from) {
+function spawn(state, from, day, fraction = 1) {
   const ap = state.airports[from];
   const cap = capacity(from, state);
   let total = waitingTotal(ap);
-  for (const [dest, it] of itineraries(state, from)) {
-    const noise = 1 + D.dailyNoise * (2 * random(state) - 1);
+  const booking = ap.connection;
+  const destinations = booking ? [[booking.dest, { next: booking.dest, transfers: 0 }]] : itineraries(state, from);
+  for (const [dest, it] of destinations) {
+    const noise = state.rhythm ? 1 : 1 + D.dailyNoise * (2 * random(state) - 1);
     const tier = routeBetween(state, from, it.next)?.tier ?? 'normal';
-    const expected = (weeklyDemand(state, from, dest, tier) * transferFactor(state, it) / CONFIG.time.daysPerWeek) * noise;
+    const perDay = booking ? CONFIG.cities.rhythm.passengersPerDay
+      : weeklyDemand(state, from, dest, tier) * transferFactor(state, it) / CONFIG.time.daysPerWeek;
+    const expected = perDay * noise * fraction;
     const acc = (ap.acc[dest] ?? 0) + expected;
     let n = Math.floor(acc);
     ap.acc[dest] = acc - n;
@@ -69,13 +74,22 @@ function spawn(state, from) {
     }
     if (n <= 0) continue;
     total += n;
-    addWaiting(ap, dest, it.next, n, state.lastDay);
+    addWaiting(ap, dest, it.next, n, day);
   }
-  ap.full = total >= cap;
+  ap.full = updateOverload(ap, total, cap, fraction, state.rhythm);
+  if (!state.rhythm && ap.full && overloaded(ap)) changeReputation(state, R.perOvercrowdedDay);
+}
+
+function updateOverload(ap, total, cap, fraction, rhythm) {
   const A = CONFIG.airports;
-  if (ap.full) ap.overload = Math.min(A.overloadGraceDays, ap.overload + 1);
-  else ap.overload = Math.max(0, ap.overload - A.overloadRecoverPerDay);
-  if (ap.full && overloaded(ap)) changeReputation(state, R.perOvercrowdedDay);
+  if (rhythm) {
+    const threshold = ap.full ? cap * A.overloadClearShare : cap;
+    ap.overload = total < threshold ? 0 : Math.min(A.overloadGraceDays, ap.overload + fraction);
+    return ap.overload >= A.overloadConfirmDays;
+  }
+  const full = total >= cap;
+  ap.overload = full ? Math.min(A.overloadGraceDays, ap.overload + 1) : Math.max(0, ap.overload - A.overloadRecoverPerDay);
+  return full;
 }
 
 /** Demand share of an itinerary: direct = 1, with a change less (a hub makes changing attractive). */
@@ -90,20 +104,20 @@ export function addWaiting(ap, dest, next, n, day) {
   else ap.waiting.push({ dest, next, n, day });
 }
 
-/** True once a terminal has been full for the whole grace period (the red ring is closed). */
+/** True once a terminal has been full for the whole grace period. */
 export function overloaded(ap) {
   return ap.overload >= CONFIG.airports.overloadGraceDays;
 }
 
 /** Read-only queue totals shared by the map and the airport panel. */
-export function queueStatus(airport, terminalCapacity) {
+export function queueStatus(airport, terminalCapacity, rhythm = false) {
   const totals = new Map();
   let waiting = 0;
   for (const group of airport.waiting) {
     waiting += group.n;
     totals.set(group.dest, (totals.get(group.dest) ?? 0) + group.n);
   }
-  const full = waiting >= terminalCapacity;
+  const full = rhythm ? airport.full : waiting >= terminalCapacity;
   const overloadDaysLeft = full ? Math.ceil(Math.max(0, CONFIG.airports.overloadGraceDays - airport.overload)) : null;
   const destinations = [...totals].sort(([a, an], [b, bn]) => bn - an || a.localeCompare(b));
   return { waiting, full, overloadDaysLeft, destinations };
@@ -119,7 +133,7 @@ function patience(state, ap, at) {
     gaveUp += b.n;
     return false;
   });
-  if (gaveUp > 0) {
+  if (gaveUp > 0 && !ap.connection) {
     state.stats.gaveUp += gaveUp;
     state.week.gaveUp += gaveUp;
     noteUnhappy(state, gaveUp);
@@ -127,11 +141,13 @@ function patience(state, ap, at) {
 }
 
 function unlockNext(state) {
-  const next = CITIES.find((c) => !state.unlocked.includes(c.id));
-  state.nextUnlockDay += CONFIG.cities.unlockEveryDays;
+  const next = nextCity(state);
+  state.nextUnlockDay += state.rhythm ? CONFIG.cities.rhythm.interval : CONFIG.cities.unlockEveryDays;
   if (!next) return;
   state.unlocked.push(next.id);
-  state.airports[next.id] = createAirport(state.day);
+  const airport = createAirport(state.lastDay, state.rhythm);
+  state.airports[next.id] = airport;
+  if (state.rhythm) airport.connection = newConnection(state, next.id);
   pushEvent(state, `Neue Stadt: ${next.name}`);
 }
 
@@ -139,8 +155,23 @@ export function dailyUpdate(state) {
   for (const id of state.unlocked) {
     const ap = state.airports[id];
     patience(state, ap, id);
-    spawn(state, id);
+    if (state.rhythm) {
+      updateConnection(state, id);
+      if (overloaded(ap)) changeReputation(state, R.perOvercrowdedDay);
+    } else {
+      spawn(state, id, state.lastDay);
+    }
     if (state.over) return;
   }
   if (state.lastDay >= state.nextUnlockDay) unlockNext(state);
+}
+
+export function spreadArrivals(state) {
+  const perDay = D.arrivalsPerDay;
+  const day = Math.ceil(state.arrivalTick / perDay);
+  for (const id of state.unlocked) {
+    // Remove the connection prompt as soon as an assigned aircraft serves the city.
+    if (state.airports[id].connection) updateConnection(state, id);
+    spawn(state, id, day, 1 / perDay);
+  }
 }

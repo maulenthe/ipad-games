@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.19.0',
+  version: '0.20.0',
 };
 
 const BERLIN_PARIS = {
@@ -12,7 +12,7 @@ const BERLIN_PARIS = {
   aircraft: 'turboprop',
   days: 42,
   secondsPerDay: 30, // six weeks take 21 minutes at 1×
-  firstUnlockDay: 43,
+  extraCities: 1,
   passengers: [250, 450, 750],
   intro: 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.',
   chapter: { title: 'Erster Linienflug', tools: 'Direktflüge und Turboprops', features: [] },
@@ -22,7 +22,7 @@ export const CONFIG = {
   earlyGame: {
     cities: ['BER', 'LON', 'PAR'],
     aircraft: 'turboprop',
-    firstUnlockDay: 35,
+    openingDays: 35,
     speedFactor: 0.65,
     demandFactor: 0.68,
     goalRingOffset: 11,
@@ -42,7 +42,7 @@ export const CONFIG = {
       cities: ['BER', 'LON', 'PAR'],
       aircraft: 'turboprop',
       days: 630,
-      firstUnlockDay: 35,
+      extraCities: 5,
       passengers: [40_000, 65_000, 85_000],
       intro: 'Baue ein tragfähiges Netz aus Berlin, London und Paris. Weitere Städte kommen nach und nach dazu.',
       chapter: { title: 'Ein Netz für Europa', tools: 'Umsteigen und größere Flugzeuge', features: ['transfers', 'jets'] },
@@ -53,7 +53,7 @@ export const CONFIG = {
       aircraft: 'turboprop',
       days: 721,
       legacyDays: 665, // preserve the deadline of games started before v0.16
-      firstUnlockDay: 42,
+      extraCities: 6,
       passengers: [48_000, 75_000, 100_000],
       intro: 'Verbinde vier Städte rund um die Alpen. Erreiche höhere Sternziele als im Europanetz.',
       chapter: {
@@ -86,6 +86,8 @@ export const CONFIG = {
     fitRight: 180, // keep room for the side panel next to the start cities
     hudTop: 64,
     hudBottom: 84,
+    cityNoticeTop: 225,
+    tutorialCityBottom: 230,
   },
   save: {
     autosaveSeconds: 15,
@@ -216,6 +218,8 @@ export const CONFIG = {
     repFactorMin: 0.6, // demand multiplier at reputation 0
     repFactorMax: 1.4, // demand multiplier at reputation 100
     dailyNoise: 0.3, // ± share of random variation per day
+    arrivalsPerDay: 4,
+    rhythmicVolume: 0.95,
     patienceDays: 10, // waiting passengers give up after this
   },
   airports: {
@@ -233,6 +237,8 @@ export const CONFIG = {
     capacity: { 1: 120, 2: 200, 3: 320 }, // terminal seats by city size
     overloadGraceDays: 3, // a full terminal may stay full this long before reputation suffers
     overloadRecoverPerDay: 0.25, // timer drains this fast once there is room again
+    overloadConfirmDays: 1,
+    overloadClearShare: 0.8,
   },
   reputation: {
     start: 50,
@@ -249,6 +255,11 @@ export const CONFIG = {
   },
   cities: {
     unlockEveryDays: 21,
+    rhythm: {
+      firstDay: 7, interval: 14, announceDays: 3, connectionDays: 14,
+      reputationLoss: 2, passengersPerDay: 3,
+      nearby: ['AMS', 'MUC', 'VIE', 'ZRH', 'PRG', 'CPH'],
+    },
     // size: 1 = S, 2 = M, 3 = L. Shape (+ hollow) is the city's symbol – passengers show their destination's symbol.
     list: [
       { id: 'LON', name: 'London', lon: -0.13, lat: 51.5, size: 3, shape: 'circle' },

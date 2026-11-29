@@ -10,6 +10,7 @@ import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  16: (s) => ({ ...s, rhythm: false, arrivalTick: s.lastDay }),
   15: (s) => {
     for (const plane of s.planes) plane.leased = false;
     for (const report of [s.week, s.month, s.lastWeek, s.lastMonth?.totals]) {

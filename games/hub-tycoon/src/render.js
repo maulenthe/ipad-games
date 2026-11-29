@@ -8,6 +8,7 @@ import { applyCamera } from './engine/camera.js';
 import { LAND, WATER } from './mapdata.js';
 import { CITY, MAP_BOUNDS, project, arcControl, arcPoint } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
+import { nextCityAnnouncement } from './sim/city-rhythm.js';
 import { destinationColor, drawCitySymbol } from './shapes.js';
 
 const K = THEME.color;
@@ -15,7 +16,7 @@ const L = THEME.line;
 const RADIUS = { 1: 9, 2: 11, 3: 13.5 }; // screen px by city size
 const NEW_CITY_DAYS = 4; // pulse + fade-in duration of a new city
 const CHECK_DAYS = 0.4; // how long the arrival tick stays visible
-const QUEUE_WIDTH = 107; // screen pixels
+const QUEUE_WIDTH = 133; // screen pixels
 const tmp = { x: 0, y: 0, angle: 0 };
 
 const landPaths = LAND.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
@@ -219,6 +220,51 @@ export function createRenderer(canvas) {
     }
   }
 
+  function drawConnections(state, view, px, now) {
+    const announcement = nextCityAnnouncement(state);
+    ctx.lineWidth = 2 * px;
+    ctx.setLineDash([5 * px, 6 * px]);
+    for (const id of state.unlocked) {
+      const connection = state.airports[id].connection;
+      if (!connection || (connection.charged && view.selected?.id !== id)) continue;
+      const from = CITY[id];
+      const to = CITY[connection.dest];
+      ctx.strokeStyle = K.hintLine;
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+    if (announcement) {
+      const city = CITY[announcement.id];
+      disk(ctx, city.x, city.y, airportRadius(city.id) * px, K.queuePaper, K.accent, 2 * px);
+      drawCitySymbol(ctx, city.id, city.x, city.y, 5 * px, destinationColor(city.id));
+      ctx.setLineDash([]);
+      ctx.textAlign = 'left';
+      ctx.font = `700 ${14 * px}px ${THEME.font}`;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = K.ink;
+      ctx.fillText(city.name + ' · +' + announcement.days + ' T', city.x + 18 * px, city.y);
+    }
+    ctx.setLineDash([]);
+
+    for (const id of state.unlocked) {
+      const connection = state.airports[id].connection;
+      if (!connection) continue;
+      const city = CITY[id];
+      const y = city.y - (airportRadius(id) + 7) * px;
+      const alpha = reducedMotion.matches || connection.charged ? 1 : 0.75 + 0.25 * Math.sin(now / 260);
+      ctx.globalAlpha = alpha;
+      disk(ctx, city.x, y, 8 * px, K.panel, connection.charged ? K.queueAlert : K.accent, 2 * px);
+      ctx.font = `700 ${11 * px}px ${THEME.font}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = connection.charged ? K.queueAlert : K.accent;
+      ctx.fillText('!', city.x, y);
+      ctx.globalAlpha = 1;
+    }
+  }
+
   function drawAirports(state, cam, view, px, now) {
     const showOpeningPair = openingGoal(state) === 'route';
     const left = cam.x - cam.viewW / 2 * px;
@@ -234,7 +280,7 @@ export function createRenderer(canvas) {
       const fresh = ap.since > 0 && age < NEW_CITY_DAYS;
       const appear = fresh ? Math.min(1, age / 1.2) : 1;
 
-      if (fresh) {
+      if (fresh && !state.rhythm) {
         const k = (now / 1100) % 1;
         ctx.strokeStyle = K.ink;
         ctx.globalAlpha = 0.45 * (1 - k);
@@ -290,7 +336,7 @@ export function createRenderer(canvas) {
       const cap = capacity(id, state);
       let record = queues.get(ap);
       if (!record || record.tick !== state.tick || record.cap !== cap) {
-        record = { tick: state.tick, cap, status: queueStatus(ap, cap) };
+        record = { tick: state.tick, cap, status: queueStatus(ap, cap, state.rhythm) };
         queues.set(ap, record);
       }
       if (c.x < left || c.x > right || c.y < top || c.y > bottom) continue;
@@ -304,17 +350,20 @@ export function createRenderer(canvas) {
     const U = CONFIG.ui;
     const { destinations, full } = status;
     const count = Math.min(U.queueDestinations, destinations.length);
-    const barWidth = 80 * px;
-    const barX = x0 + 16 * px;
-    const rowHeight = 16 * px;
+    const barWidth = 103 * px;
+    const barX = x0 + 19 * px;
+    const rowHeight = 22 * px;
     const remaining = destinations.length - count;
     const height = rowHeight * (count + Number(remaining > 0) + Number(full));
     const y0 = cityY + rowHeight + height <= bottomLimit ? cityY + rowHeight : cityY - height - rowHeight;
     const bottom = y0 + height;
-    ctx.fillStyle = K.queuePaper;
+    ctx.fillStyle = K.panel;
     ctx.beginPath();
     ctx.roundRect(x0 - 5 * px, y0 - 5 * px, QUEUE_WIDTH * px, height + 8 * px, 5 * px);
     ctx.fill();
+    ctx.strokeStyle = K.inkFaint;
+    ctx.lineWidth = px;
+    ctx.stroke();
     if (full) {
       ctx.strokeStyle = K.danger;
       ctx.lineWidth = 2 * px;
@@ -327,30 +376,36 @@ export function createRenderer(canvas) {
       const color = destinationColor(dest);
       const y = y0 + (row + 0.5) * rowHeight;
       const fill = Math.min(1, n / cap);
-      drawCitySymbol(ctx, dest, x0 + 4 * px, y - 2 * px, 4 * px, color);
+      drawCitySymbol(ctx, dest, x0 + 5 * px, y - 2 * px, 6 * px, color);
       ctx.fillStyle = K.inkFaint;
-      ctx.fillRect(barX, y + 5 * px, barWidth, 2 * px);
+      ctx.fillRect(barX, y + 7 * px, barWidth, 3 * px);
       ctx.fillStyle = color;
-      ctx.fillRect(barX, y + 5 * px, barWidth * fill, 2 * px);
+      ctx.fillRect(barX, y + 7 * px, barWidth * fill, 3 * px);
       const figures = Math.max(1, Math.ceil(fill * U.queueFigures));
+      ctx.strokeStyle = K.ink;
+      ctx.lineWidth = px;
       for (let i = 0; i < figures; i++) {
         const x = barX + (i + 0.5) * barWidth / U.queueFigures;
         ctx.beginPath();
-        ctx.arc(x, y - 4 * px, 2 * px, 0, Math.PI * 2);
+        ctx.arc(x, y - 6 * px, 3 * px, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillRect(x - 2 * px, y - 1.5 * px, 4 * px, 5 * px);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(x - 3.5 * px, y - 2.5 * px, 7 * px, 7.5 * px, 2 * px);
+        ctx.fill();
+        ctx.stroke();
       }
     }
     ctx.font = `600 ${13 * px}px ${THEME.font}`;
     if (remaining) {
       ctx.fillStyle = K.ink;
-      ctx.fillText('+' + remaining + ' Ziele', x0, bottom - (full ? 23 : 7) * px);
+      ctx.fillText('+' + remaining + ' Ziele', x0, bottom - (full ? 33 : 11) * px);
     }
     if (full) {
       const days = status.overloadDaysLeft;
       const deadline = days === 0 ? 'Ruf fällt' : days === 1 ? '1 Tag' : days + ' Tage';
       ctx.fillStyle = K.queueAlert;
-      ctx.fillText('Voll · ' + deadline, x0, bottom - 7 * px);
+      ctx.fillText('Voll · ' + deadline, x0, bottom - 11 * px);
     }
   }
 
@@ -362,6 +417,7 @@ export function createRenderer(canvas) {
     const px = 1 / cam.zoom;
     drawRoutes(state, view, px);
     drawPreview(state, view, px);
+    drawConnections(state, view, px, now);
     drawPlanes(state, px);
     drawAirports(state, cam, view, px, now);
   }

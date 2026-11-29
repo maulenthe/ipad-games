@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.20.0 – 2026-11-30 · Neue Städte und ruhigere Terminals
+
+- Ab Woche 2 erscheinen neue Städte. Tippe auf die Ankündigung, um ihren Standort auf der Karte zu sehen.
+- Eine gestrichelte Linie zeigt den empfohlenen Anschluss. Setze innerhalb von zwei Wochen ein Flugzeug ein. Sonst sinkt deine Reputation um 2 Punkte.
+- Passagiere kommen über den Tag verteilt. Ein Terminal warnt nach einem vollen Tag und gibt unter 80 % Belegung Entwarnung.
+- Größere Figuren zeigen die Wartenden. Im Tutorial liegen beide markierten Städte frei, sobald du die ersten Wartenden ansehen sollst.
+- Laufende Spielstände behalten ihren bisherigen Städte-Takt und ihre Terminal-Regeln.
+
 ## v0.19.0 – 2026-11-29 · Wartende Passagiere je Ziel
 
 - Auf der Karte stehen die wartenden Passagiere in Reihen nach Zielstadt. Form und Farbe zeigen ihr Ziel.

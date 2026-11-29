@@ -26,9 +26,9 @@ test('free play introduces Berlin, London and Paris at a gentler pace', () => {
   assert.equal(openingGoal(s),'checkRoute');
   runDays(s,CONFIG.time.daysPerWeek);
   assert.equal(openingGoal(s),'secondPlane');
-  assert.equal(s.unlocked.length,3);
-  runDays(s,CONFIG.earlyGame.firstUnlockDay - 2 * CONFIG.time.daysPerWeek);
-  assert.equal(s.unlocked.length,4);
+  assert.deepEqual(s.unlocked, [...CONFIG.earlyGame.cities, 'AMS']);
+  runDays(s, CONFIG.earlyGame.openingDays - 2 * CONFIG.time.daysPerWeek);
+  assert.equal(s.unlocked.length, CONFIG.earlyGame.cities.length + 3);
   assert.equal(clockFactor(s),1);
   assert.equal(demandFactor(s),1);
   assert.equal(openingGoal(s),null);

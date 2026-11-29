@@ -16,6 +16,7 @@ import { routePanel, airportPanel, fleetBar, monthReport, movePanel, acquisition
 import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyForecast } from './sim/finance.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
+import { nextCityAnnouncement, nextConnectionNotice } from './sim/city-rhythm.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
@@ -74,18 +75,18 @@ const view = { selected: null, drag: null, confirmClose: false };
 const C = CONFIG.camera;
 const cam = createCamera({ zoom: 0.4, minZoom: C.minZoom, maxZoom: C.maxZoom, bounds: MAP_BOUNDS });
 
-function fitToCities() {
+function fitToCities(cities = state.unlocked, hudTop = C.hudTop, hudBottom = C.hudBottom) {
   let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
-  for (const id of state.unlocked) {
+  for (const id of cities) {
     const c = CITY[id];
     minX = Math.min(minX, c.x); maxX = Math.max(maxX, c.x);
     minY = Math.min(minY, c.y); maxY = Math.max(maxY, c.y);
   }
   const usableW = cam.viewW - 2 * C.fitPadding - C.fitRight;
-  const usableH = cam.viewH - C.hudTop - C.hudBottom - 2 * C.fitPadding;
+  const usableH = cam.viewH - hudTop - hudBottom - 2 * C.fitPadding;
   cam.zoom = Math.max(C.minZoom, Math.min(C.maxZoom, Math.min(usableW / (maxX - minX), usableH / (maxY - minY))));
   cam.x = (minX + maxX) / 2 + C.fitRight / 2 / cam.zoom;
-  cam.y = (minY + maxY) / 2 - (C.hudTop - C.hudBottom) / 2 / cam.zoom;
+  cam.y = (minY + maxY) / 2 - (hudTop - hudBottom) / 2 / cam.zoom;
 }
 
 const renderer = createRenderer(canvas);
@@ -165,6 +166,15 @@ const ui = createUI(document.getElementById('ui'), {
     unlockedScenario: meta.unlockedScenario }),
   debugEnabled: () => devOverlay,
   onDevelopment: openDevelopment,
+  onCityNotice(city) {
+    const destination = city.open && state.airports[city.id]?.connection?.dest;
+    if (destination) {
+      fitToCities([city.id, destination], C.cityNoticeTop);
+      select({ kind: 'airport', id: city.id });
+    } else {
+      fitToCities([...state.unlocked, city.id], C.cityNoticeTop);
+    }
+  },
   onFinance() { openFinance(false); },
   onReputation() { ui.openModal(...reputationPanel(state, ui.closeModal)); },
   onReport() {
@@ -238,7 +248,8 @@ function updateHud() {
   const rep = Math.round(state.reputation);
   const forecast = bankruptcyForecast(state);
   const warning = forecast !== null && forecast <= CONFIG.economy.bankruptcyWarningWeeks ? forecast : null;
-  ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state));
+  const notice = nextCityAnnouncement(state) ?? nextConnectionNotice(state);
+  ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state), notice);
   ui.setResources([
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
     ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'bad small' : 'small'],
@@ -328,6 +339,7 @@ function updatePanels() {
   ui.setHint(tutorialStep(meta, state) ? null : hintText());
 }
 
+let visibleTutorialEvent = null;
 function updateTutorial() {
   const step = tutorialStep(meta, state);
   if (step && !openingTutorialReady(state, step.event, meta.openingHint)) {
@@ -344,6 +356,11 @@ function updateTutorial() {
   const reselect = (step?.event === 'plane' || step?.event === 'price')
     && (view.selected?.kind !== 'route' || view.selected.id !== route?.id);
   const target = reselect ? { route } : tutorialTarget(meta, state);
+  if (step?.event === 'passengers' && visibleTutorialEvent !== step.event && target?.cities) {
+    select(null);
+    fitToCities(target.cities, C.cityNoticeTop, C.tutorialCityBottom);
+  }
+  visibleTutorialEvent = step?.event ?? null;
   const text = reselect ? 'Tippe auf die markierte Route, um weiterzumachen.'
     : step?.event === 'route' && route ? step.existingText
     : step?.event === 'route' && scenarioFor(state.mode) ? 'Ziehe von ' + CITY[tutorialCities(state)[0]].name + ' nach ' + CITY[tutorialCities(state)[1]].name + ', um deine erste Route zu eröffnen.'
