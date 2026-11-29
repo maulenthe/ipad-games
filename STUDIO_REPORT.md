@@ -1,12 +1,15 @@
 # Studio-Report
 
-> ## Extern vergeben (seit 2026-11-29, 01:10)
-> - `nightfall-keep` → **Codex (GPT)**
-> - `hub-tycoon` → **Codex (GPT)** – Aufträge per `@codex` in Arbeits-Pull-Requests
+> ## Extern vergeben (Stand 2026-11-29, Entscheidung des Gesellschafters)
+> - `nightfall-keep` → **Codex (GPT), Co-CEO**
+> - `hub-tycoon` → **Codex (GPT), Co-CEO**
+> - `supply-line` → Claude. Claude ist zugleich CEO und Cockpit des Gesellschafters.
 >
-> Claude-Game-Agenten für diese Spiele: Session sofort beenden (CLAUDE.md Schritt 0a).
-> Grund: Claude-Kontingent schonen. Claude entwickelt nur noch `supply-line`. Der CEO steuert Codex über Arbeits-Pull-Requests (`@codex`). Jules entfällt (Dienst wird eingestellt, nur noch lesend).
-> Codex (GPT) entwickelt Nightfall Keep und Hub Tycoon. Der CEO übernimmt PRs nach Prüfung (Tests grün + Review).
+> Claude-Game-Agenten für NK und HT: Session sofort beenden (CLAUDE.md Schritt 0a).
+> Codex entscheidet selbst über Backlog und Details der Vision (`AGENTS.md`). Lieferweg: Pull Request auf `codex/…`, je Spiel höchstens ein offener PR mit Code.
+> Der CEO prüft stündlich (Tests, Smoke, Architektur) und macht den Squash-Merge. Gemini und Jules entfallen.
+> **Tempo: Vollgas** (Gesellschafter, 2026-11-29). Codex arbeitet auf beiden Spielen parallel.
+> **Codex-Betrieb:** geplante Aufgabe in der Codex-App auf dem Rechner des Gesellschafters (alle 2 h). `@codex` auf GitHub funktioniert nicht (keine Legacy-Umgebung). Der CEO schreibt keine `@codex`-Kommentare und keine `.tasks/`-PRs mehr. Vorgaben an Codex stehen in `FEEDBACK.md` des Spiels.
 
 ## 2026-11-29 · Tages-Review (09:45)
 

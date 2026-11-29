@@ -20,7 +20,8 @@ import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold } from '
 import { bannerFor } from './hints.js';
 import { summarize } from './sim/stats.js';
 import { getMap, mapIds } from './sim/map.js';
-import { normalizeBest, enterResult, recordText } from './records.js';
+import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
+import { level } from './sim/difficulty.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -88,10 +89,10 @@ function resetCamera() {
   setViewport(cam, cam.viewW, cam.viewH);
 }
 
-/** Starts a new match. The tutorial always runs on CONFIG.tutorialMap. */
-function newGame(withTutorial = false, mapId = state.mapId) {
+/** Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty. */
+function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty) {
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
-  state = createState(Date.now(), id);
+  state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty);
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; saver.saveMeta(meta); }
   resetCamera();
   flow.reset();
@@ -109,9 +110,14 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
-  onNewGame: (mapId) => newGame(false, mapId),
-  maps: () => mapIds().map((id) => ({ id, name: CONFIG.maps[id].name, blurb: CONFIG.maps[id].blurb, record: recordText(meta.best[id]) })),
+  onNewGame: (mapId, difficulty) => newGame(false, mapId, difficulty),
+  maps: () => mapIds().map((id) => ({
+    id, name: CONFIG.maps[id].name, blurb: CONFIG.maps[id].blurb,
+    records: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, recordText(recordOf(meta.best, id, d))])),
+  })),
   currentMap: () => state.mapId,
+  difficulties: () => CONFIG.difficulty.order.map((d) => level(d)),
+  currentDifficulty: () => level(state.difficulty).id,
   matchRunning: () => !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
   onRestartTutorial: () => newGame(true),
   tipsOn: () => meta.tipsOn,
@@ -488,7 +494,7 @@ function updateUI() {
   ui.setResources([
     ['gold', '', state.gold],
     ['lives', '', state.lives],
-    ['wave', 'Welle', `${state.wave}/${waveCount()}`],
+    ['wave', 'Welle', state.endless ? `${state.wave}/∞` : `${state.wave}/${waveCount()}`],
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
   ui.setTool(tool, state.gold, unlockedSet());
@@ -508,7 +514,8 @@ function updateUI() {
     ui.setWave(`Welle ${state.wave} läuft`, `${left} Gegner übrig`, false, false);
     ui.setPreview(null, null);
   } else {
-    ui.setWave(state.phase === 'won' ? 'Sieg' : 'Niederlage', 'Statistik zeigen', true, false);
+    const over = state.endless ? `Endlos bis Welle ${state.wave}` : state.phase === 'won' ? 'Sieg' : 'Niederlage';
+    ui.setWave(over, 'Statistik zeigen', true, false);
     ui.setPreview(null, null);
   }
 
@@ -517,7 +524,10 @@ function updateUI() {
       const names = wavePreview(state.wave).map((p) => CONFIG.enemies[p.type].name).join(' · ');
       ui.showBanner(`Welle ${state.wave}`, names, CONFIG.anim.bannerSeconds * 1000);
     }
-    if (state.phase === 'build' && prevPhase === 'wave') ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
+    if (state.phase === 'build' && prevPhase === 'wave') {
+      ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
+      if (state.endless) updateRecord(); // endless: every survived wave counts for the record
+    }
     prevPhase = state.phase;
   }
   if (isOver(state) && !endShown && !ui.isModalOpen()) {
@@ -530,7 +540,8 @@ function updateUI() {
 
 /** Best result on this map so far (src/records.js). Returns the badge for the end screen. */
 function updateRecord() {
-  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won: state.phase === 'won', lives: state.lives });
+  const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
+  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives }, level(state.difficulty).id);
   meta.best = r.best;
   saver.saveMeta(meta);
   return r.badge;
@@ -542,7 +553,18 @@ function openEndScreen() {
     mapName: getMap(state.mapId).name,
     record: endRecord,
     onLook: () => ui.showToast('Rechts unten öffnest du die Statistik wieder.', 3000),
+    onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
   });
+}
+
+/** "Weiterspielen (Endlos)" after the victory (SL-013): the waves go on until the lives run out. */
+function startEndless() {
+  const r = dispatch({ type: 'endless' });
+  if (!r.ok) return;
+  endShown = false;
+  prevPhase = state.phase;
+  saver.save(state);
+  ui.showToast('Endlos-Modus: Die Wellen wachsen weiter. Dein Rekord zählt die erreichte Welle.', 3600);
 }
 
 const loop = createLoop({

@@ -170,13 +170,13 @@ test('end screen: the victory text names the map', () => {
 
 test('records per map: old single record moves to Kohlental, each map keeps its own best', () => {
   assert.deepEqual(normalizeBest(null), {});
-  assert.deepEqual(normalizeBest({ wave: 23, won: false, lives: 0 }), { kohlental: { wave: 23, won: false, lives: 0 } });
+  assert.deepEqual(normalizeBest({ wave: 23, won: false, lives: 0 }), { kohlental: { normal: { wave: 23, won: false, lives: 0 } } });
   let best = { wave: 23, won: false, lives: 0 }; // v0.9 meta
   // First match on map 2: no badge yet, Kohlental record untouched.
   let r = enterResult(best, M2, { wave: 12, won: false, lives: 0 });
   assert.equal(r.badge, null);
-  assert.deepEqual(r.best.kohlental, { wave: 23, won: false, lives: 0 });
-  assert.deepEqual(r.best[M2], { wave: 12, won: false, lives: 0 });
+  assert.deepEqual(r.best.kohlental.normal, { wave: 23, won: false, lives: 0 });
+  assert.deepEqual(r.best[M2].normal, { wave: 12, won: false, lives: 0 });
   best = r.best;
   // Worse result: badge shows the old record.
   r = enterResult(best, M2, { wave: 9, won: false, lives: 0 });
@@ -184,7 +184,7 @@ test('records per map: old single record moves to Kohlental, each map keeps its 
   // Better result: new record.
   r = enterResult(best, M2, { wave: 40, won: true, lives: 7 });
   assert.deepEqual(r.badge, { isNew: true });
-  assert.equal(recordText(r.best[M2]), 'Sieg mit 7 Leben');
+  assert.equal(recordText(r.best[M2].normal), 'Sieg mit 7 Leben');
   assert.equal(recordText(undefined), 'Noch keine Partie');
   assert.ok(isBetter({ wave: 40, won: true, lives: 1 }, { wave: 40, won: false, lives: 0 }));
   assert.ok(!isBetter({ wave: 40, won: true, lives: 3 }, { wave: 40, won: true, lives: 3 }));

@@ -88,6 +88,12 @@ const STEPS = {
     for (const q of s.spawnQueue ?? []) q.route ??= 0;
     return s;
   },
+  // v11 (v0.10) -> v12: difficulty levels and endless mode (SL-013). Old matches ran on "Normal".
+  11: (s) => {
+    s.difficulty ??= CONFIG.difficulty.default;
+    s.endless ??= false;
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

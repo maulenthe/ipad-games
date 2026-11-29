@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.11.0 – 2026-11-29 · Schwierigkeit und Endlos-Modus
+- **3 Schwierigkeiten:** Bei „Neue Partie“ wählst du unter den Karten Leicht, Normal oder Eisern. Der Text darunter nennt die genauen Werte.
+  - *Leicht:* Gegner haben 25 % weniger Lebenspunkte. Du startest mit 30 Leben und 320 Gold.
+  - *Normal:* wie bisher (20 Leben, 260 Gold).
+  - *Eisern:* Gegner haben 15 % mehr Lebenspunkte. Du startest mit nur 10 Leben. Jeder Fehler zählt.
+- **Rekord je Karte und Schwierigkeit:** Die Karten zeigen deinen Rekord für die gewählte Schwierigkeit. Deine bisherigen Rekorde zählen für „Normal“.
+- **Endlos-Modus:** Nach dem Sieg tippst du in der Statistik auf „Weiterspielen (Endlos)“. Die Wellen wachsen weiter: mehr Gegner in der gleichen Zeit und +5 % Lebenspunkte je Welle. Alle 10 Wellen kommt der Eiserne Leviathan zurück.
+- Im Endlos-Modus zeigt die obere Leiste „Welle 43/∞“. Jede gehaltene Welle zählt sofort für deinen Rekord (z. B. „Endlos bis Welle 47“). Die Partie endet, wenn deine Leben aufgebraucht sind.
+- Die Statistik nennt jetzt auch die Schwierigkeit. Die Lebenskurve beginnt bei deinen Start-Leben.
+- Die Anleitung im Menü erklärt den Endlos-Modus.
+- Laufende Spielstände spielen auf „Normal“ weiter.
+
 ## v0.10.0 – 2026-11-29 · Karte 2: Messingküste
 - **Neue Karte „Messingküste“:** Die Gegner landen an 2 Stegen an der Küste. Ihre 2 Pfade vereinen sich direkt am HQ und laufen gemeinsam zum Ausgang links.
 - **Wo baust du deine Türme?** Türme an der Kreuzung am HQ treffen alle Gegner. Türme an den beiden Pfaden treffen nur jeden zweiten Gegner, halten sie aber länger auf. Die Gegner einer Welle wechseln sich auf den beiden Pfaden ab.
