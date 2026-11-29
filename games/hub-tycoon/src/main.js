@@ -13,10 +13,10 @@ import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel, reputationPanel, scenarioResult, financePanel } from './panels.js';
-import { scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
+import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyForecast } from './sim/finance.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
-import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
+import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
@@ -102,7 +102,8 @@ fitToCities();
 function dispatch(action) {
   if (action.type === 'openRoute' && tutorialStep(meta, state) && !state.routes.length
     && pairKey(action.a, action.b) !== pairKey(...tutorialCities(state))) {
-    const reason = 'Ziehe für das Tutorial von Berlin nach ' + CITY[tutorialCities(state)[1]].name + '.';
+    const [from, to] = tutorialCities(state);
+    const reason = 'Ziehe für das Tutorial von ' + CITY[from].name + ' nach ' + CITY[to].name + '.';
     ui.showToast(reason);
     return { ok: false, reason };
   }
@@ -328,7 +329,7 @@ function updateTutorial() {
     points = [worldToScreen(cam, middle.x, middle.y)];
   }
   const canContinue = step?.event === 'start' || (step?.event === 'route' && Boolean(route));
-  ui.showTutorial(text, meta.step, target?.selector, points, canContinue);
+  ui.showTutorial(text, meta.step, target?.selector, points, canContinue, tutorialSteps(state).length);
 }
 
 function showEvents() {
@@ -390,6 +391,7 @@ function openFinance(confirm) {
 }
 
 function openDevelopment() {
+  if (!chapterIncludes(state, 'airports')) return;
   ui.openModal(...developmentPanel(state, {
     close: ui.closeModal,
     buy(id) {
@@ -403,7 +405,7 @@ function openDevelopment() {
 }
 
 function updateReportBadge() {
-  ui.setDevelopmentBadge(state.development.points > 0);
+  ui.setDevelopmentBadge(state.development.points > 0, chapterIncludes(state, 'airports'));
   ui.setReportBadge((state.lastMonth?.no ?? 0) > seenMonth);
 }
 

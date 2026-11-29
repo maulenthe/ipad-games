@@ -1,9 +1,16 @@
 import { CONFIG } from './config.js';
-import { scenarioFor } from './sim/scenarios.js';
+import { chapterIncludes, scenarioFor } from './sim/scenarios.js';
+
+const baseSteps = CONFIG.tutorial.steps;
+const directFareSteps = baseSteps.filter((step) => step.event !== 'price');
+
+export function tutorialSteps(state) {
+  return chapterIncludes(state, 'finance') ? baseSteps : directFareSteps;
+}
 
 export function tutorialStep(meta, state) {
   if (state.over) return null;
-  return CONFIG.tutorial.steps[meta.step] ?? null;
+  return tutorialSteps(state)[meta.step] ?? null;
 }
 
 export function tutorialCities(state) {

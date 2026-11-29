@@ -2,6 +2,7 @@
 import { CONFIG } from '../config.js';
 import { hasDevelopment } from './development.js';
 import { distanceKm } from './geo.js';
+import { chapterIncludes } from './scenarios.js';
 
 import { turnaroundFactor } from './airport.js';
 
@@ -11,6 +12,7 @@ export function createPlane(id, type, day) {
 }
 
 export function planeUnlocked(state, model) {
+  if (model !== CONFIG.planes.turboprop && !chapterIncludes(state, 'jets')) return false;
   if (model === CONFIG.planes.widebody && hasDevelopment(state, 'widebody')) return true;
   const daysPerYear = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
   return state.day >= ((model.unlockYear ?? 1) - 1) * daysPerYear;

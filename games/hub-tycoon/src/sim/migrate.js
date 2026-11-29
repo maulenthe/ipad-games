@@ -10,6 +10,7 @@ import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  14: (s) => ({ ...s, chapterRules: false }),
   13: (s) => {
     const scenario = scenarioFor(s.mode);
     return {

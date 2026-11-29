@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.17.0 – 2026-11-29 · Drei Kapitel für deine Airline
+
+- Fliege zuerst direkt von Berlin nach Paris. Im Europanetz steigen Reisende um und du kannst größere Flugzeuge kaufen. In Alpenkreuz baust du Flughäfen zu Drehkreuzen aus. Preise und Kredite folgen nach der ersten Spielminute.
+- Die Kampagnenkarte zeigt, was du im nächsten Kapitel lernst. Ein Stern schaltet das nächste Kapitel frei. Verdiente Sterne sind in der Bilanz gold gefüllt.
+- Drei Flugzeugtypen haben eigene Bilder auf der Karte und in der Flottenleiste. Das größte Terminal hat ein eigenes Bild im Flughafen-Panel.
+- Laufende Spielstände und das freie Spiel behalten ihre bisherigen Möglichkeiten.
+
 ## v0.16.0 – 2026-11-29 · Ruhig ins Szenario starten
 
 - Beginne mit deiner ersten Route. Die erste Route ist auf ein bis zwei Turboprops ausgelegt. Die Nachfrage wächst mit den bedienten Routen. Hinweise und neue Städte kommen nacheinander.

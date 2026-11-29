@@ -22,6 +22,20 @@ export function colorWash(ctx, x0, y0, x1, y1, light, shade) {
   return wash;
 }
 
+export function drawPlaneSymbol(ctx, size, color, strokeWidth) {
+  ctx.beginPath();
+  ctx.moveTo(size * 1.3, 0);
+  ctx.lineTo(-size * 0.85, size * 0.8);
+  ctx.lineTo(-size * 0.45, 0);
+  ctx.lineTo(-size * 0.85, -size * 0.8);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = strokeWidth;
+  ctx.strokeStyle = K.white;
+  ctx.stroke();
+}
+
 export function drawAirportFacilities(ctx, x, y, r, upgrades, px) {
   ctx.save();
   ctx.translate(x, y);

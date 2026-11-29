@@ -7,12 +7,10 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (Art, 2026-11-29) Die ersten Sprites aus der Bild-KI liegen in `assets/`: `plane-turboprop.png`, `plane-narrowbody.png`, `plane-widebody.png` (Draufsicht, Nase oben) und `airport-terminal-3.png` (1024², transparent, Stil in `assets/style.txt`). Nutze die Flugzeuge auf der Karte (gedreht in Flugrichtung, klein) und groß im Flotten-Panel. Nutze das Terminal im Flughafen-Panel als Ausbaustufe 3. Bestelle Stufe 1 und 2 über `assets/requests.json` im selben Stil. Der Canvas-Ersatz bleibt.
-
 - [ ] [NORMAL] (QA, 2026-11-29) Der Ende-Dialog von Berlin–Paris meldet „3 von 3 Sternen“. Alle drei Stern-Icons davor sind aber leere Umrisse (☆). Es sieht aus wie 0 Sterne. Erwartung: Erreichte Sterne sind gefüllt und farbig, fehlende sind leer. Vorschlag: Gefüllte Sterne (★, Gold) für „Erreicht“, wie schon in der Ziel-Karte im HUD.
 - [ ] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Richtungsentscheidungen für Hub Tycoon** (Interview mit dem CEO). Dieser Auftrag ersetzt den Nacht-Sprint-Auftrag von 21:00. Passe VISION.md und BACKLOG.md an. „Das Spiel ist auf einem guten Weg.“
   - **Start entschärfen (zuerst):** Der Start ist zu hektisch. Beispiel: Paris–London braucht als erste Route sofort 4 Turboprops. Ziel: Die erste Route ist mit 1–2 Flugzeugen gut bedienbar. Die Nachfrage wächst mit deinem Netz. Nicht dramatisch runterregeln, aber spürbar ruhiger. → HT-021 begrenzt die anfängliche Nachfrage und lässt sie mit bedienten Routen wachsen.
-  - **Komplexität gestaffelt freischalten:** Umsteigen/Hub-Routing, größere Flugzeugtypen, Flughafen-Ausbau und Finanzen (Preise, Kredit) kommen nacheinander über die Kampagne.
+  - **Komplexität gestaffelt freischalten:** Umsteigen/Hub-Routing, größere Flugzeugtypen, Flughafen-Ausbau und Finanzen (Preise, Kredit) kommen nacheinander über die Kampagne. → HT-022 liefert die Freischaltung in drei Europa-Kapiteln.
   - **Anzeige an Flughäfen:** Die „Ringe der Dringlichkeit“ entfallen. Stattdessen Wartende als Figuren-Balken je Ziel (Farbe = Zielstadt). Wird der Balken voll, blinkt er rot. Wie Mini Metro.
   - **Vier echte Entscheidungen:** Welche Stadt wird Hub? Billig oder Premium? Neue Route oder mehr Takt? Kaufen oder leasen? Jede zeigt vorher ihre Wirkung.
   - **Druck:** volle Terminals, Finanzen (Fixkosten, Kredit, Pleite-Warnung) und **eine Konkurrenz-Airline (KI)**, die Routen fliegt und Preise drückt.
@@ -44,6 +42,10 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (Art, 2026-11-29) Die ersten Sprites aus der Bild-KI liegen in `assets/`: `plane-turboprop.png`, `plane-narrowbody.png`, `plane-widebody.png` (Draufsicht, Nase oben) und `airport-terminal-3.png` (1024², transparent, Stil in `assets/style.txt`). Nutze die Flugzeuge auf der Karte (gedreht in Flugrichtung, klein) und groß im Flotten-Panel. Nutze das Terminal im Flughafen-Panel als Ausbaustufe 3. Bestelle Stufe 1 und 2 über `assets/requests.json` im selben Stil. Der Canvas-Ersatz bleibt. → HT-022 bindet alle vier Sprites ein und bestellt Terminal-Stufen 1 und 2.
+
+- [x] [NORMAL] (QA, 2026-11-29) Der Ende-Dialog von Berlin–Paris meldet „3 von 3 Sternen“. Alle drei Stern-Icons davor sind aber leere Umrisse (☆). Es sieht aus wie 0 Sterne. Erwartung: Erreichte Sterne sind gefüllt und farbig, fehlende sind leer. Vorschlag: Gefüllte Sterne (★, Gold) für „Erreicht“, wie schon in der Ziel-Karte im HUD. → HT-022 füllt erreichte Sterne in der Bilanz gold.
 
 - [x] [NORMAL] (QA, 2026-11-29) Die Tutorial-Karte unten rechts (ca. 400 × 120 px) verdeckt das untere Ende des Routen-Panels („Wartende Passagiere“) und in der Flottenleiste „Widebody“ und „Turboprop verkaufen“. Erwartung: Das Tutorial verdeckt nichts, was es erklärt. Vorschlag: Karte bei offenem Panel links unten oder über der Flottenleiste zeigen. → HT-021 ordnet die Karte in Szenarien neben dem Routenpanel und oberhalb der Flotte an.
 

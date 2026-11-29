@@ -22,6 +22,7 @@ export const THEME = {
     white: '#ffffff',
     danger: '#e2483d',
     warn: '#f07a2b',
+    gold: '#966217',
     good: '#3aa05a',
     accent: '#2f6fdb',
     panel: '#ffffff',
