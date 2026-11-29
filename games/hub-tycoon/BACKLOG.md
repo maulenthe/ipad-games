@@ -8,7 +8,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 > **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
 > - **Stand:** Das Tutorial führt durch die erste Route und speichert den Fortschritt im Meta-Speicher. Die Spielstände bleiben kompatibel.
 > - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-016 Strategie und finanzieller Druck.
+> - **Nächster Schritt:** HT-016 Strategie und finanzieller Druck. Die Szenarien zeigen Ziel, Sterne und Restzeit. Vervollständige Jahresbilanz und Unternehmenswert in HT-017.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
@@ -45,6 +45,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-020 Drei Szenarien, sichtbare Ziele, Sternbilanz, Reputation und Entwicklungspfade – v0.14.0
 
 - HT-015 Monatsgewinn und Kosten direkt im Routenpanel – v0.13.0
 

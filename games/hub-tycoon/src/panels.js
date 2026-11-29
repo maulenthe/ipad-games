@@ -8,7 +8,7 @@ import { CITY, distanceKm } from './sim/geo.js';
 import { capacity, weeklyDemand } from './sim/demand.js';
 import { fare } from './sim/flights.js';
 import { canServe, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
-import { planesOnRoute, routeById, waitingTotal } from './sim/state.js';
+import { planesOnRoute, routeById, serviceQuote, waitingTotal } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
@@ -270,6 +270,7 @@ export function monthReport(state, ctx) {
   const t = m.totals;
   const routes = [...m.routes].sort((a, b) => b.profit - a.profit);
   const weakest = routes.length > 1 ? routes[routes.length - 1].id : null;
+  const scale = Math.max(1, ...routes.map(({ profit }) => Math.abs(profit)));
   return [
     el('h2', {}, `Monatsbilanz ${m.no}`),
     el('p', { class: 'muted' }, `Letzte ${CONFIG.report.weeksPerMonth} Wochen · ${int(t.delivered)} Passagiere am Ziel · ${int(t.transfers ?? 0)} Umstiege`),
@@ -290,11 +291,50 @@ export function monthReport(state, ctx) {
           r.id === weakest ? el('em', {}, 'schwächste') : null),
         el('span', {}, int(r.pax)),
         el('span', {}, `${Math.round(r.load * 100)} %`),
-        el('b', { class: r.profit < 0 ? 'neg' : '' }, money(r.profit))))),
+        el('b', { class: r.profit < 0 ? 'neg' : '' }, money(r.profit),
+          el('meter', { class: 'profit-meter' + (r.profit < 0 ? ' neg' : ''), min: 0, max: scale,
+            value: Math.abs(r.profit), 'aria-hidden': 'true' }))))),
     weakest !== null
       ? el('p', { class: 'muted' }, 'Tipp: Setze bei der schwächsten Route weniger Flugzeuge ein oder ändere den Ticketpreis.')
       : null,
     el('button', { class: 'btn wide accent', onclick: ctx.closeModal }, 'Weiterspielen'),
+  ];
+}
+
+export function scenarioResult(state, progress, { retry, next, nextLocked, loss, menu }) {
+  const { name, delivered, stars, targets } = progress;
+  return [
+    el('h2', {}, stars ? 'Szenario geschafft' : 'Szenario beendet'),
+    el('p', {}, name + ' · ' + stars + ' von ' + targets.length + ' Sternen'),
+    loss ? el('p', { class: 'warn-text' }, loss) : null,
+    row('Passagiere am Ziel', int(delivered)),
+    el('ul', { class: 'result-targets' }, ...targets.map((target, i) => {
+      const missing = Math.max(0, target - delivered);
+      return el('li', {},
+        el('strong', {}, icon('star', 16), ' Stern ' + (i + 1) + ' · ' + int(target)),
+        el('span', {}, missing ? 'Es fehlen ' + int(missing) : loss ? 'Nicht gewertet' : 'Erreicht'));
+    })),
+    state.lastWeek ? row('Gewinn letzte Woche', money(state.lastWeek.profit), state.lastWeek.profit < 0 ? 'bad' : 'good') : null,
+    row('Reputation', int(state.reputation) + ' / ' + CONFIG.reputation.max),
+    el('button', { class: 'btn wide accent', onclick: retry }, 'Noch einmal spielen'),
+    next ? el('button', { class: 'btn wide', onclick: next }, 'Nächstes Szenario spielen') : null,
+    nextLocked ? el('p', { class: 'muted' }, 'Erreiche einen Stern, um das nächste Szenario freizuschalten.') : null,
+    el('button', { class: 'btn wide', onclick: menu }, 'Hauptmenü'),
+  ];
+}
+
+export function reputationPanel(state, close) {
+  const quote = serviceQuote(state);
+  const airports = state.unlocked.filter((id) => state.airports[id].full);
+  const refused = (state.week.gaveUp ?? 0) + (state.week.rejected ?? 0);
+  return [
+    el('h2', {}, 'Reputation'),
+    row('Reputation', int(state.reputation) + ' / ' + CONFIG.reputation.max),
+    row('Service-Quote', quote === null ? 'Noch keine Daten' : int(quote * 100) + ' %'),
+    row('Diese Woche aufgegeben oder abgewiesen', int(refused)),
+    el('p', {}, airports.length ? 'Volle Terminals: ' + airports.map((id) => CITY[id].name).join(', ') + '.' : 'Kein Terminal ist voll.'),
+    el('p', {}, 'Ankünfte stärken die Reputation. Lange Wartezeiten und überfüllte Terminals schwächen sie. Günstige Tickets zählen bei Ankünften stärker.'),
+    el('button', { class: 'btn wide accent', onclick: close }, 'Schließen'),
   ];
 }
 
@@ -313,13 +353,13 @@ export function developmentPanel(state, { buy, close }) {
     el('div', { class: 'development-tree' },
       ...branches.map(({ name, nodes: ids }) => el('section', {},
         el('h3', {}, name),
-        ...ids.map((id) => {
+        ...ids.map((id, index) => {
           const node = nodes[id];
           const bought = hasDevelopment(state, id);
           const reason = developmentReason(state, id);
           const price = int(node.cost) + (node.cost === 1 ? ' Punkt' : ' Punkte');
-          return el('article', { class: 'development-node' },
-            el('strong', {}, node.name), el('p', {}, node.desc),
+          return el('article', { class: 'development-node' + (index ? ' child-node' : '') },
+            el('strong', {}, icon(bought ? 'chart' : reason ? 'lock' : 'development', 16), node.name), el('p', {}, node.desc),
             el('button', { class: 'btn wide', disabled: reason ? '' : null, onclick: () => buy(id) },
               bought ? 'Entwickelt' : 'Entwickeln · ' + price),
             !bought && reason ? el('small', {}, reason) : null);

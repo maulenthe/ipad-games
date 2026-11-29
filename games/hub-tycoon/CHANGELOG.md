@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.14.0 – 2026-11-29 · Ziele und Bilanzen auf einen Blick
+
+- Spiele Berlin–Paris, Europanetz und Alpenkreuz nacheinander frei. Ein Stern öffnet das nächste Szenario.
+- Verfolge Passagiere, Sterne und Restzeit während des Szenarios. Am Ende siehst du, wie viele Passagiere für jeden Stern fehlen.
+- Tippe auf die Reputation. Das Panel zeigt die Service-Quote, volle Terminals und verlorene Passagiere.
+- Vergleiche die Gewinne in der Monatsbilanz an Balken. In der Airline-Entwicklung siehst du Pfade, Kosten und Sperren.
+
 ## v0.13.0 – 2026-11-29 · Monatsbilanz je Route
 
 - Tippe eine Route an, um Gewinn oder Verlust des letzten Monats, Ticketumsatz, Treibstoff und Fixkosten direkt zu sehen.
