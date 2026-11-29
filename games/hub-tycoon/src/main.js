@@ -13,13 +13,14 @@ import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel } from './panels.js';
-import { advanceTutorial, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
+import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
 const loaded = saver.load();
 let state = loaded ?? createState();
+let started = Boolean(loaded);
 const endTutorial = CONFIG.tutorial.steps.length;
 const meta = saver.loadMeta({ step: loaded ? endTutorial : 0 });
 if (!Number.isInteger(meta.step) || meta.step < 0 || meta.step > endTutorial) meta.step = endTutorial;
@@ -49,7 +50,7 @@ function refreshSpeed() {
 let speed = 1;
 let speedBeforeModal = 1;
 let lastEventId = state.events.at(-1)?.id ?? 0;
-let shownGameOver = false;
+let shownGameOver = isOver(state);
 let errored = false; // after an unexpected error: no autosave until the player decides
 let devOverlay = false;
 let seenMonth = state.lastMonth?.no ?? 0;
@@ -88,8 +89,8 @@ fitToCities();
 
 function dispatch(action) {
   if (action.type === 'openRoute' && tutorialStep(meta, state) && !state.routes.length
-    && pairKey(action.a, action.b) !== pairKey(...CONFIG.tutorial.cities)) {
-    const reason = 'Ziehe für das Tutorial von Berlin nach London.';
+    && pairKey(action.a, action.b) !== pairKey(...tutorialCities(state))) {
+    const reason = 'Ziehe für das Tutorial von Berlin nach ' + CITY[tutorialCities(state)[1]].name + '.';
     ui.showToast(reason);
     return { ok: false, reason };
   }
@@ -122,9 +123,11 @@ function select(sel) {
   if (!sel) ui.hideSide();
 }
 
-function newGame() {
-  state = createState();
-  if (meta.step < endTutorial) resetTutorial(0);
+function newGame(mode) {
+  started = true;
+  speed = 1;
+  state = createState(undefined, mode);
+  if (mode === 'scenario' || meta.step < endTutorial) resetTutorial(0);
   lastWeekShown = 0;
   seenMonth = 0;
   lastEventId = 0;
@@ -143,7 +146,10 @@ const ui = createUI(document.getElementById('ui'), {
   onTutorialContinue() { advance(tutorialStep(meta, state)?.event, tutorialRoute(state)?.id); },
   onTutorialSkip() { resetTutorial(endTutorial); },
   onTutorialRestart() { select(null); fitToCities(); resetTutorial(0); },
-  onNewGame: newGame,
+  onNewGame(mode) { newGame(mode); refreshSpeed(); },
+  sessionInfo: () => ({ started, canResume: started && !isOver(state),
+    progress: dateText() + ' · ' + (state.mode === 'scenario' ? CONFIG.scenario.name : 'Freies Spiel') }),
+  debugEnabled: () => devOverlay,
   onDevelopment: openDevelopment,
   onReport() {
     advance('report');
@@ -154,7 +160,7 @@ const ui = createUI(document.getElementById('ui'), {
   onToggleDev() { devOverlay = !devOverlay; if (!devOverlay) ui.setDev(null); },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); resetTutorial(endTutorial); saver.save(state); select(null); fitToCities(); return null; }
+    try { state = saver.importCode(code); started = true; shownGameOver = false; resetTutorial(endTutorial); saver.save(state); select(null); fitToCities(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
 });
@@ -231,6 +237,12 @@ function hintText() {
     return `${CITY[d.from].name} → ${CITY[d.target].name} · ${int(distanceKm(d.from, d.target))} km · Eröffnung ${money(CONFIG.economy.routeOpenCost)}`;
   }
   if (view.selected) return null;
+  if (state.mode === 'scenario' && !isOver(state)) {
+    const target = CONFIG.scenario.passengers.find((count) => state.stats.delivered < count);
+    const remaining = Math.max(0, CONFIG.scenario.days - Math.floor(state.day));
+    return target ? 'Berlin–Paris · ' + int(state.stats.delivered) + ' / ' + int(target) + ' Passagiere · ' + remaining + ' Tage übrig'
+      : 'Berlin–Paris · Drei Sterne erreicht · ' + remaining + ' Tage übrig';
+  }
   if (state.routes.length === 0) return 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.';
   if (!state.planes.some((p) => p.route !== null)) return 'Tippe auf deine Route. Setze dort ein Flugzeug ein.';
   if (state.routes.length === 1) return 'Tipp: Turboprops kosten weniger und eignen sich für kurze Routen.';
@@ -277,6 +289,8 @@ function updateTutorial() {
   const target = reselect ? { route } : tutorialTarget(meta, state);
   const text = reselect ? 'Tippe auf die markierte Route, um weiterzumachen.'
     : step?.event === 'route' && route ? step.existingText
+    : step?.event === 'route' && state.mode === 'scenario' ? 'Ziehe von Berlin nach Paris, um deine erste Route zu eröffnen.'
+    : step?.event === 'plane' && state.mode === 'scenario' ? 'Setze den Turboprop aus dem Hangar ein.'
     : step?.event === 'report' && state.lastMonth ? step.readyText : step?.text;
   let points = target?.cities?.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));
   if (target?.route) {
@@ -300,6 +314,16 @@ function showGameOver() {
   if (!isOver(state) || shownGameOver) return;
   shownGameOver = true;
   saver.save(state);
+  if (state.over.reason === 'scenario') {
+    const stars = state.over.stars;
+    ui.openLockedModal(
+      el('h2', {}, stars ? 'Szenario geschafft' : 'Szenario beendet'),
+      el('p', {}, CONFIG.scenario.name + ' · ' + stars + ' von ' + CONFIG.scenario.passengers.length + ' Sternen'),
+      el('p', {}, int(state.stats.delivered) + ' Passagiere befördert.'),
+      el('button', { class: 'btn wide accent', onclick: ui.openMenu }, 'Hauptmenü'),
+    );
+    return;
+  }
   const why = state.over.reason === 'bankrupt'
     ? 'Deine Airline ist pleite. Die Kasse war an 2 Wochenenden in Folge negativ.'
     : 'Die Reputation ist auf 0 gefallen. Niemand fliegt mehr mit dir.';
@@ -307,7 +331,7 @@ function showGameOver() {
     el('h2', {}, 'Game Over'),
     el('p', {}, why),
     el('p', { class: 'muted' }, `Durchgehalten bis ${dateText()} · ${int(state.stats.delivered)} Passagiere befördert · ${state.planes.length} Flugzeuge · ${state.routes.length} Routen`),
-    el('button', { class: 'btn wide accent', onclick: () => { ui.closeModal(); newGame(); } }, 'Neue Partie'),
+    el('button', { class: 'btn wide accent', onclick: ui.openMenu }, 'Hauptmenü'),
   );
 }
 
@@ -376,13 +400,14 @@ const loop = createLoop({
     updateDev(now);
   },
 });
+ui.openMenu();
 loop.start();
 
 // Autosave + save and pause when the app goes to the background (important on iPad).
-setInterval(() => { if (!errored) saver.save(state); }, CONFIG.save.autosaveSeconds * 1000);
+setInterval(() => { if (started && !errored) saver.save(state); }, CONFIG.save.autosaveSeconds * 1000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;
-  if (!errored) saver.save(state);
+  if (started && !errored) saver.save(state);
   speed = 0;
   speedBeforeModal = 0;
   refreshSpeed();
@@ -401,7 +426,7 @@ function onFatal(err) {
     el('button', { class: 'btn wide accent', onclick: () => { errored = false; ui.closeModal(); } }, 'Weiterspielen'),
     el('button', { class: 'btn wide', onclick: () => {
       const restored = saver.load() ?? saver.loadBackup();
-      if (restored) { state = restored; resetTutorial(endTutorial); select(null); fitToCities(); }
+      if (restored) { state = restored; started = true; shownGameOver = false; resetTutorial(endTutorial); select(null); fitToCities(); }
       errored = false;
       ui.closeModal();
       ui.showToast(restored ? 'Letzter Stand geladen' : 'Kein gespeicherter Stand gefunden');
@@ -414,6 +439,7 @@ window.addEventListener('unhandledrejection', (e) => onFatal(e.reason));
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
 window.__game = { get state() { return state; }, dispatch, cam, view, select };
 window.__smoke = () => {
+  started = true;
   ui.closeModal();
   if (state.routes.length > 0) return;
   resetTutorial(endTutorial);

@@ -45,3 +45,7 @@ Gestrichen (Entscheidung des Gesellschafters, 2026-11-29). Baue kein Audio.
 4. Zusehen, wie Passagiere einsteigen; Einnahmen erklären.
 5. Überfüllungs-Ring erklären.
 6. Ticketpreis/Bilanz-Panel zeigen (sobald verfügbar). Danach frei spielen.
+
+## Hauptmenü
+
+Die Zeichnung im Hauptmenü greift Küstenlinien, Flughafen-Kreise und farbige Routenbögen der Spielkarte auf.

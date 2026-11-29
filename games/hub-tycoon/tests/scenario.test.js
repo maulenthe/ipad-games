@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { applyAction } from '../src/sim/actions.js';
+import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
+import { tutorialTarget } from '../src/tutorial.js';
+import { deserialize, serialize } from '../src/sim/save-format.js';
+
+test('Berlin–Paris starts with two cities and one aircraft in the hangar', () => {
+  const state = createState(2, 'scenario');
+  assert.deepEqual(state.unlocked, CONFIG.scenario.cities);
+  assert.equal(state.planes[0].type, CONFIG.scenario.aircraft);
+  assert.equal(state.planes[0].route, null);
+  assert.deepEqual(tutorialTarget({ step: 1 }, state), { cities: CONFIG.scenario.cities });
+  assert.equal(deserialize(serialize(state)).mode, 'scenario');
+  assert.equal(createState(2).unlocked.length, CONFIG.cities.startCount);
+});
+
+test('the timed scenario rates its passengers once and freezes at the result', () => {
+  for (let stars = 0; stars <= CONFIG.scenario.passengers.length; stars++) {
+    const state = createState(4, 'scenario');
+    state.day = CONFIG.scenario.days - 0.01;
+    state.lastDay = CONFIG.scenario.days - 1;
+    state.stats.delivered = CONFIG.scenario.passengers[stars - 1] ?? 0;
+    step(state, 0.1);
+    assert.equal(state.over.reason, 'scenario');
+    assert.equal(state.over.stars, stars);
+    const before = state.day;
+    step(state, 1);
+    assert.equal(state.day, before);
+  }
+});
+
+test('legacy saves preserve their network and continue in free mode', () => {
+  const state = createState(2);
+  state.saveVersion = 8;
+  delete state.mode;
+  const restored = deserialize(serialize(state));
+  assert.equal(restored.mode, 'free');
+  assert.equal(restored.saveVersion, SAVE_VERSION);
+  assert.deepEqual(restored.airports, state.airports);
+});
+
+test('the starting turboprop reaches at least one star with a direct route', () => {
+  const state = createState(1, 'scenario');
+  const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: CONFIG.scenario.aircraft }).ok);
+  const dt = 1 / CONFIG.sim.tickRate;
+  const steps = Math.ceil((CONFIG.scenario.days + 1) * CONFIG.time.secondsPerDay / dt);
+  for (let i = 0; i < steps && !state.over; i++) step(state, dt);
+  assert.equal(state.planes.length, 1);
+  assert.equal(state.over?.reason, 'scenario');
+  assert.ok(state.over.stars >= 1);
+});

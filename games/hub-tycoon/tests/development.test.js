@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
-import { createState, weekSettlement } from '../src/sim/state.js';
+import { createState, SAVE_VERSION, weekSettlement } from '../src/sim/state.js';
 import { recordPassengers } from '../src/sim/development.js';
 import { updatePlanes } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
@@ -87,7 +87,7 @@ test('old saves inherit milestones from delivered passengers without losing thei
   delete s.development;
   s.stats.delivered = CONFIG.development.passengers[2];
   const restored = deserialize(serialize(s));
-  assert.equal(restored.saveVersion, 8);
+  assert.equal(restored.saveVersion, SAVE_VERSION);
   assert.equal(restored.development.points, 3);
   assert.equal(recordPassengers(restored), 0);
   assert.deepEqual(restored.planes, s.planes);

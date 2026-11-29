@@ -1,4 +1,5 @@
 // DOM HUD + menus + side panels. Large touch targets, German texts.
+import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
 
 export const el = (tag, attrs = {}, ...children) => {
@@ -89,6 +90,7 @@ export function createUI(root, handlers) {
   root.append(modal);
   let modalLocked = false;
   function openModal(...content) {
+    modalLocked = false;
     modal.replaceChildren(el('div', { class: 'panel' }, ...content));
     if (modal.classList.contains('hidden')) handlers.onModal?.(true);
     modal.classList.remove('hidden');
@@ -101,28 +103,80 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
+  const menuButton = (label, onclick, accent = false) =>
+    el('button', { class: accent ? 'btn wide accent' : 'btn wide', onclick }, label);
+
+  function showMenuPanel(...content) {
+    openModal(...content.filter(Boolean));
+    modalLocked = true;
+  }
+
   function openMenu() {
-    openModal(
-      el('h2', {}, GAME.title),
-      el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
-      el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
-      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onTutorialRestart(); } }, 'Tutorial neu starten'),
-      el('button', { class: 'btn wide', onclick: () => openModal(
-        el('h2', {}, 'Neues Spiel?'),
-        el('p', {}, 'Achtung: Der aktuelle Spielstand geht verloren.'),
-        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Ja, neu starten'),
-        el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
-      ) }, 'Neues Spiel'),
-      el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
-      el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
-      el('button', { class: 'btn wide ghost', onclick: () => { closeModal(); handlers.onToggleDev?.(); } }, 'Entwickler-Anzeige an/aus'),
-      el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
+    const { started, canResume, progress } = handlers.sessionInfo();
+    showMenuPanel(
+      el('div', { class: 'home-layout' },
+        el('div', { class: 'home-intro' },
+          el('h1', {}, GAME.title),
+          menuArt(),
+          el('p', {}, 'Starte zwischen Berlin und Paris. Im freien Spiel baust du dein Netz über Europa.'),
+          ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
+        el('div', { class: 'home-actions' },
+          ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
+          menuButton('Szenarien · Berlin–Paris', openScenarios, !canResume),
+          menuButton('Freies Spiel', () => confirmNewGame('free')),
+          menuButton('Anleitung', openHelp),
+          menuButton('Einstellungen', openSettings))),
+    );
+    modal.firstElementChild.classList.add('home-panel');
+  }
+
+  function confirmNewGame(mode) {
+    const { canResume } = handlers.sessionInfo();
+    function launch() {
+      closeModal();
+      handlers.onNewGame(mode);
+    }
+    if (!canResume) { launch(); return; }
+    showMenuPanel(
+      el('h2', {}, mode === 'scenario' ? 'Szenario beginnen?' : 'Freies Spiel beginnen?'),
+      el('p', {}, 'Der aktuelle Spielstand wird ersetzt.'),
+      menuButton('Neu starten', launch, true),
+      menuButton('Abbrechen', openMenu),
+    );
+  }
+
+  function openScenarios() {
+    const { name, days, passengers } = CONFIG.scenario;
+    showMenuPanel(
+      el('h2', {}, 'Szenarien'),
+      el('h3', {}, name),
+      el('p', {}, 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.'),
+      el('p', {}, 'Du hast ' + days / CONFIG.time.daysPerWeek + ' Wochen. Die Zahl der beförderten Passagiere bestimmt deine Sterne.'),
+      el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
+        el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + count.toLocaleString('de-DE') + ' Passagiere'))),
+      menuButton('Berlin–Paris spielen', () => confirmNewGame('scenario'), true),
+      menuButton('Zurück', openMenu),
+    );
+  }
+
+  function openSettings() {
+    const { started } = handlers.sessionInfo();
+    showMenuPanel(
+      el('h2', {}, 'Einstellungen'),
+      started ? menuButton('Tutorial neu starten', () => { closeModal(); handlers.onTutorialRestart(); }) : null,
+      started ? menuButton('Spielstand exportieren', openExport) : null,
+      menuButton('Spielstand importieren', openImport),
+      menuButton(handlers.debugEnabled() ? 'FPS-Anzeige ausschalten' : 'FPS-Anzeige einschalten', () => {
+        handlers.onToggleDev();
+        openSettings();
+      }),
+      menuButton('Zurück', openMenu),
     );
   }
 
   function openHelp() {
     const line = (icon, text) => el('div', { class: 'help-row' }, el('span', { class: 'help-icon' }, icon), el('span', {}, text));
-    openModal(
+    showMenuPanel(
       el('h2', {}, 'So spielst du'),
       line('1', 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.'),
       line('2', 'Tippe auf eine Route. Wähle einen Flugzeugtyp mit passender Reichweite.'),
@@ -134,7 +188,7 @@ export function createUI(root, handlers) {
       line('6', 'Alle 3 Wochen erscheint eine neue Stadt.'),
       line('7', 'Passagiere steigen bis zu 1-mal um. Baue das Terminal aus. Ab 3 Routen kannst du einen Hub einrichten. Umsteiger am Hub bringen Bonus-Erlös.'),
       line('8', 'Wähle pro Route einen Ticketpreis. Das Diagramm-Symbol oben öffnet die Monatsbilanz.'),
-      el('button', { class: 'btn wide accent', onclick: closeModal }, 'Spiel starten'),
+      menuButton('Zurück', openMenu),
     );
   }
 
@@ -142,7 +196,7 @@ export function createUI(root, handlers) {
     const code = handlers.getExportCode();
     const ta = el('textarea', { readonly: '' });
     ta.value = code;
-    openModal(
+    showMenuPanel(
       el('h2', {}, 'Spielstand exportieren'),
       el('p', {}, 'Diesen Code sicher aufbewahren, z. B. in Notizen.'),
       ta,
@@ -156,7 +210,7 @@ export function createUI(root, handlers) {
 
   function openImport() {
     const ta = el('textarea', { placeholder: 'Code hier einfügen' });
-    openModal(
+    showMenuPanel(
       el('h2', {}, 'Spielstand importieren'),
       ta,
       el('button', { class: 'btn wide', onclick: () => {
@@ -172,6 +226,7 @@ export function createUI(root, handlers) {
   let lastHint = '';
 
   return {
+    openMenu,
     showToast,
     openModal,
     closeModal,

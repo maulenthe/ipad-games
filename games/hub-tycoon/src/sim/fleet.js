@@ -5,6 +5,11 @@ import { distanceKm } from './geo.js';
 
 import { turnaroundFactor } from './airport.js';
 
+export function createPlane(id, type, day) {
+  return { groundSince: day, id, type, route: null, from: null, to: null,
+    mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
+}
+
 export function planeUnlocked(state, model) {
   if (model === CONFIG.planes.widebody && hasDevelopment(state, 'widebody')) return true;
   const daysPerYear = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;

@@ -9,6 +9,7 @@ import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  8: (s) => ({ ...s, mode: 'free' }),
   7: (s) => {
     s.development = createDevelopment(s.stats.delivered);
     return s;
