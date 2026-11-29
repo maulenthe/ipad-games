@@ -30,6 +30,9 @@
 > Schnelle Pakete dazwischen: Texte, Feedback-Effekte, Übergänge, Lesbarkeit, Bugfixes.
 > **Neu (Gesellschafter, 20:00):** Design-Grundsätze 8 und 9 in `CLAUDE.md` (Spielerperspektive, Visualisieren statt beschreiben). Lieber größere, runde Pakete mit sichtbarem Ergebnis.
 > Ein QA-Agent (Claude) spielt stündlich (:27) alle drei Spiele und schreibt Befunde als Auftrag in `FEEDBACK.md`.
+> **CEO-Plan ab 21:00:** Je Spiel 3 Major Upgrades in fester Reihenfolge (SOFORT-Auftrag oben in `FEEDBACK.md`). Ziel: alle drei Spiele auf v1.0 bis 30.11. abends.
+> Reihenfolge je Spiel: 1. Partie mit Anfang, Ziel und Ende (Sterne, Ursache bei Niederlage). 2. Die eine Kern-Entscheidung, die fehlt (SL Netz, NK Expansion/Synergien, HT Airline-Profil/Finanzen). 3. Spektakel + Balance-Bot.
+> **CI ab sofort:** `npm test` **und** `npm run smoke` laufen bei jedem PR und Push. Screenshots liegen als Artefakt „screenshots“ am Lauf. Merge nur bei grünem CI.
 
 ## 2026-11-29 · Tages-Review (09:45)
 

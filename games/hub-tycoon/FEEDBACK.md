@@ -7,6 +7,12 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint: 3 Major Upgrades in dieser Reihenfolge.** Jedes als eigener PR, jedes beim Anspielen sichtbar. Ziel: v1.0 bis morgen Abend.
+  1. **Szenario-Rahmen (v0.14):** Ziel und Restzeit immer im HUD („412/450 Passagiere · Woche 4/6“, Sterne live). Ende-Dialog nennt den Grund für jeden fehlenden Stern und hat „Nochmal“ und „Nächstes Szenario“. Mindestens 3 Szenarien mit steigender Schwierigkeit, freigeschaltet nacheinander. Die 3 QA-Befunde dabei erledigen (auch Ruf: eigenes Icon, Ursache beim Antippen).
+  2. **HT-016 Strategie und Druck (v0.15):** Airline-Profil beim Start (Billig oder Premium, mit echtem Trade-off bei Preis, Auslastung, Ruf). Kredit mit Zinsen, Fixkosten, Pleite-Warnung mit Zahl der Wochen bis zur Pleite. Überfüllte Terminals sichtbar (wachsende Warteschlange, roter Ring) wie in Mini Metro.
+  3. **Balance und Tempo (v0.16):** Bot-Test je Szenario: Untätig verliert, eine einfache gute Strategie holt 2 Sterne, Partie 20–30 Minuten. Die ersten 5 Minuten ruhig, mit höchstens einer neuen Entscheidung pro Minute.
+  Danach: Freies Spiel mit Unternehmenswert als Highscore, Meilensteine, Grafik-Liebe (Flugzeuge, Wetter, Tag/Nacht).
+
 - [ ] [NORMAL] (QA, 2026-11-29) Im Szenario Berlin–Paris sehe ich während der Partie weder das Ziel noch die Restzeit. Die Sternschwellen (250/450/750 Passagiere, 6 Wochen) stehen nur im Menü. Erwartung: Ziel und Fortschritt sind immer sichtbar. Vorschlag: Ziel-Leiste im HUD, z. B. „Passagiere 300/450 · ★★☆ · noch 2 Wochen“.
 - [ ] [NORMAL] (QA, 2026-11-29) Der Ende-Dialog meldet „Szenario geschafft, 2 von 3 Sternen“. Er sagt nicht, warum der 3. Stern fehlt, und die Route verliert 13 Tsd. € pro Woche. Es gibt nur „Hauptmenü“. Erwartung: Ich verstehe mein Ergebnis und kann direkt weiterspielen. Vorschlag: Bilanz mit Sternschwellen, Gewinn, Ruf und Knöpfen „Nochmal“ und „Nächstes Szenario“.
 - [ ] [NORMAL] (QA, 2026-11-29) Der Ruf fällt in 6 Wochen von 50 auf 12 (rot). Ich erfahre nicht, warum. Der Ruf nutzt dasselbe Stern-Icon wie die Szenario-Sterne. Erwartung: Ich sehe die Ursache und kann reagieren. Vorschlag: Eigenes Icon für den Ruf, Tippen zeigt die Gründe (z. B. wartende Passagiere, Preis), Warnung am betroffenen Flughafen.

@@ -7,6 +7,12 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint: 3 Major Upgrades in dieser Reihenfolge.** Jedes als eigener PR, jedes beim Anspielen sichtbar. Ziel: v1.0 bis morgen Abend.
+  1. **NK-018 Eine Partie mit Anfang und Ende (v0.12):** Kampagne mit 8–10 Nächten, 20–30 Minuten. Boss in der letzten Nacht. Sieg-Bildschirm mit 1–3 Sternen und Grund. Niederlage nennt die Ursache (welche Mauer, welche Richtung). Ziel-Leiste „Nacht 3/10“ immer im HUD. Balance-Bot als Test: Eine passive Strategie verliert, zwei verschiedene gute Strategien (Mauern, Schützen) gewinnen.
+  2. **NK-017 Expansion und Synergien (v0.13):** Jede Region zeigt vor dem Kauf Lohn und Preis als Icons („+2 Bauflächen, Goldmine, +1 Angriffsrichtung“). Mindestens 3 Synergien zwischen Nachbar-Gebäuden, sichtbar als Linie mit Bonus-Zahl beim Platzieren. Bau-Liste mit Icon und Wirkung je Gebäude (QA-Befund).
+  3. **Nacht als Spektakel (v0.14):** Nacht 30–60 Sekunden, ohne Pflichtaktion (QA-Befund Tutorial 6/7 zuerst beheben). Treffer, Feuer, wankende Mauern, Sterbe-Effekte. Jede Turm-Stufe sieht sichtbar anders aus. Morgenbilanz mit Balken: Was hielt, was fiel.
+  Danach: Info-Pass (Upgrade-Baum mit Icons) und NK-019 Bilderbuch-Grafik.
+
 - [ ] [NORMAL] (QA, 2026-11-29) Tutorial 6/7 hält die erste Nacht an, bis ich Feuerregen benutze. Die Gegner warten über 30 s (bei 3×) vor der Grenze. Das widerspricht der Vorgabe „keine aktive Rolle in der Nacht“. Erwartung: Ich sehe meine Verteidigung wirken, ohne eingreifen zu müssen. Vorschlag: Die Nacht läuft weiter, Feuerregen ist im Tutorial nur ein Tipp oder entfällt.
 - [ ] [NORMAL] (QA, 2026-11-29) Die Liste unter „Bauen“ zeigt nur Name und Preis („Haus · 15 Gold“). Die Wirkung fehlt, im Tutorial-Bauplatz-Panel stand sie noch. Erwartung: Vor der Wahl sehe ich, was das Gebäude bringt. Vorschlag: Je Eintrag Icon, eine Zeile Wirkung und die Kernzahl (z. B. „+7 Gold/Morgen“, „12 Schaden · Reichweite 175“).
 
