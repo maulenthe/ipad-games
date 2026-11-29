@@ -7,6 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA, 2026-11-29) Der Ende-Dialog von Berlin–Paris meldet „3 von 3 Sternen“. Alle drei Stern-Icons davor sind aber leere Umrisse (☆). Es sieht aus wie 0 Sterne. Erwartung: Erreichte Sterne sind gefüllt und farbig, fehlende sind leer. Vorschlag: Gefüllte Sterne (★, Gold) für „Erreicht“, wie schon in der Ziel-Karte im HUD.
 - [ ] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Richtungsentscheidungen für Hub Tycoon** (Interview mit dem CEO). Dieser Auftrag ersetzt den Nacht-Sprint-Auftrag von 21:00. Passe VISION.md und BACKLOG.md an. „Das Spiel ist auf einem guten Weg.“
   - **Start entschärfen (zuerst):** Der Start ist zu hektisch. Beispiel: Paris–London braucht als erste Route sofort 4 Turboprops. Ziel: Die erste Route ist mit 1–2 Flugzeugen gut bedienbar. Die Nachfrage wächst mit deinem Netz. Nicht dramatisch runterregeln, aber spürbar ruhiger.
   - **Komplexität gestaffelt freischalten:** Umsteigen/Hub-Routing, größere Flugzeugtypen, Flughafen-Ausbau und Finanzen (Preise, Kredit) kommen nacheinander über die Kampagne.

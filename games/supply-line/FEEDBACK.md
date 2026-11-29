@@ -7,6 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA, 2026-11-29) Welle 2 kostet mich 8 von 20 Leben. Danach meldet der Toast „Welle 2 geschafft · +25 Gold“. Das Tutorial hat mich nur zu einer Armbrust geführt, und Welle 1 hat sie allein gehalten. Ich sehe nicht, warum Welle 2 durchbricht. Erwartung: Verluste klingen nicht wie ein Erfolg, und ich erfahre den Grund. Vorschlag: Bei Verlust Toast „Welle 2 überstanden · −8 ♥“ in Rot. Die Wellenvorschau zeigt vor dem Ruf, ob meine Türme reichen (z. B. „Gegner-LP 2× Welle 1“). Das Tutorial rät vor Welle 2 zu einem zweiten Turm.
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
   → Schritt 1 (SL-023) erledigt in v0.22.0. Neue Reihenfolge laut Richtungsentscheidung: SL-030, SL-026, SL-024/025.
 
