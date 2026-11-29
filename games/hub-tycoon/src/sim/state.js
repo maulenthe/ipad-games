@@ -10,7 +10,7 @@ import { createPlane } from './fleet.js';
 import { scenarioFor } from './scenarios.js';
 import { newUpgrades } from './airport.js';
 
-export const SAVE_VERSION = 11; // v5 also introduced state.service (see migrate.js)
+export const SAVE_VERSION = 12;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -65,7 +65,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     week: emptyWeek(),
     lastWeek: null,
     month: emptyWeek(),
-    lastMonth: null, // { totals, routes: [{ id, a, b, pax, revenue, costs, profit, load }] }
+    lastMonth: null, // { totals, routes: [{ id, a, b, pax, revenue, fuel, fixed, costs, profit, load }] }
     monthNo: 0,
     stats: { delivered: 0, gaveUp: 0, rejected: 0, flights: 0 },
     negativeWeeks: 0,
@@ -150,7 +150,7 @@ export function monthSettlement(state) {
     const costs = s.fuel + s.fixed;
     return {
       id: r.id, a: r.a, b: r.b, colorIndex: r.colorIndex, tier: r.tier,
-      pax: s.pax, revenue: s.revenue, costs, profit: s.revenue - costs,
+      pax: s.pax, revenue: s.revenue, fuel: s.fuel, fixed: s.fixed, costs, profit: s.revenue - costs,
       load: s.seats > 0 ? s.boarded / s.seats : 0,
     };
   });

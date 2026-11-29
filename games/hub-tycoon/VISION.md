@@ -9,7 +9,7 @@ Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026
 - [x] **Hauptmenü:** Szenarien, Freies Spiel, Weiterspielen, Anleitung, Einstellungen. → Freies Spiel, Berlin–Paris und die Menüwege stehen. Mehr Szenarien folgen.
 - [x] **Langsamer Early Game:** Klein starten (2–3 Städte, 1 Flugzeug, wenige Passagiere). Die Karte öffnet sich langsam. Tempo im Start deutlich ruhiger.
 - [x] **Ziele als Wegweiser:** Kleine Aufträge führen durch den Start (z. B. „Verbinde Berlin–Paris“, „Kaufe das 2. Flugzeug“).
-- [ ] **Klare Gewinnanzeige:** Jede Route zeigt sichtbar Gewinn oder Verlust pro Monat.
+- [x] **Klare Gewinnanzeige:** Im Routenpanel stehen Gewinn oder Verlust, Umsatz und Kosten des letzten Monats. → HT-015.
 - [ ] **Weichen für das Late Game im Early Game:** Hub-Wahl, Airline-Profil (z. B. Billig/Premium), Flotten-Strategie (klein vs. groß, Kauf vs. Leasing), Expansion vs. Dichte. Jede Wahl braucht einen echten Trade-off.
 - [ ] **Druck:** Überfüllte Terminals (wie Mini Metro) und Finanzen (Kredite, Fixkosten, Pleite-Gefahr). Keine weiteren Druckquellen für v1.0.
 - [ ] **Struktur: Szenarien + Freies Spiel.** Kurze Szenarien mit Zielen und 1–3 Sternen. Dazu Highscore (Unternehmenswert), Jahresbilanz und Meilensteine. → HT-019 ergänzt Europanetz und den Bot-Referenzlauf.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.13.0 – 2026-11-29 · Monatsbilanz je Route
+
+- Tippe eine Route an, um Gewinn oder Verlust des letzten Monats, Ticketumsatz, Treibstoff und Fixkosten direkt zu sehen.
+
 ## v0.12.0 – 2026-11-29 · Karte und Flughäfen
 
 Küsten, Meer und Gelände haben eigene Farben und weichere Kanten. Die Flughäfen wachsen sichtbar.
