@@ -17,8 +17,9 @@
 > | NK + HT Entwicklung | Codex (Cloud) | je Spiel stündlich | Major Upgrades nach `FEEDBACK.md`, je Upgrade ein PR |
 > | SL Entwicklung | Claude | stündlich :13 | Supply Line nach `FEEDBACK.md`/BACKLOG |
 > | CEO Merge | Claude | stündlich :47 | Prüfen, mergen, Sperren, Deploy, Bild-Pipeline überwachen |
-> | Art-Director | Claude | alle 3 h :37 | Visuelle Prüfung aller Spiele, `style.txt`, Bildbestellung (`requests-art.json`), Grafik-Aufträge |
-> | QA Spieltest | Claude | alle 2 h :27 | Spielgefühl und Verständlichkeit, max. 3 Befunde je Spiel |
+> | Art-Director | Claude | nachts alle 2 h, tags alle 3 h, :37 | Visuelle Prüfung aller Spiele, `style.txt`, Bildbestellung (`requests-art.json`), Grafik-Aufträge |
+> | QA Spieltest | Claude | nachts stündlich, tags alle 2 h, :27 | Spielgefühl und Verständlichkeit, max. 3 Befunde je Spiel |
+> | Balance-Agent | Claude | 01:57, 04:57, 07:57 | Bot-Simulationen aller Spiele, Balance-Aufträge mit Zahlen, Messungen in `BALANCE.md` |
 > | CEO Tagesreview | Claude | täglich 9:41 | Bericht an Mauritz |
 
 > ## Gesellschafter-Entscheidungen (Stand 2026-11-29, 21:45, Interview mit dem CEO)
