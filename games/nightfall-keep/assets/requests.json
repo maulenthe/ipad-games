@@ -1,0 +1,14 @@
+[
+  {
+    "name": "tower-archer",
+    "prompt": "Bogenturm auf runder Grundfläche. Niedriger warmer Steinsockel, blaues Holzdach, gut sichtbarer hölzerner Bogen und ein kleiner heller Fensterpunkt. Silhouette von einem Magierturm unterscheidbar.",
+    "size": "1024x1024",
+    "background": "transparent"
+  },
+  {
+    "name": "barracks",
+    "prompt": "Kleine Kaserne mit zwei niedrigen Terrakottadächern, Steinmauer, überdachtem Eingang und einer roten Fahne. Eine geschlossen lesbare Grundfläche, keine Menschen.",
+    "size": "1024x1024",
+    "background": "transparent"
+  }
+]

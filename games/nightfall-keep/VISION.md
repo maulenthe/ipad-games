@@ -4,22 +4,22 @@
 
 ## Version 1.0
 
-Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026. Sie geben den Stand für die erste v1.0 vor.
+Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 gilt für die erste v1.0.
 
-- [x] **Hauptmenü:** Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen. → Erledigt in NK-014.
-- [x] **Freies Bauen (Grundsatzänderung):** Die festen Bauplätze entfallen. Gebäude und Mauern frei im eigenen Gebiet platzieren, ohne Raster. Abreißen, Versetzen und Umrüsten möglich. Spielstand-Migration nicht vergessen.
-- [ ] **Mehr Wahl, mehrere Wege zum Sieg:** Unterschiedliche Strategien müssen gewinnen können (z. B. Festung, Schützen, Magie). Synergien zwischen Gebäuden belohnen kluge Anordnung.
-- [ ] **Nacht als Spektakel, kurz und knackig:** 30–60 Sekunden. Der Spieler sieht seine Planung wirken (Treffer, Feuer, wankende Mauern). Danach eine klare **Bilanz am Morgen**: Was hielt, was fiel, warum. → NK-016: Tempo und Morgenbilanz stehen. Die Nacht ohne aktive Eingriffe folgt.
-- [ ] **Expansion verständlich:** Jede Region zeigt vorher Lohn und Preis (z. B. „+2 Bauflächen, Goldmine, +1 Angriffsrichtung“). Eine Eroberung muss sich spürbar lohnen. Die ersten Nächte führen schrittweise ein: erst bauen, dann erweitern, dann Kronrat.
-- [x] **Partielänge 20–30 Minuten**. Zehn Nächte und ein Finale mit dem Nachtkönig. Am Ende erhältst du bis zu drei Sterne. → NK-018. Bei 1× dauern die Gefechte im Referenzlauf rund 24 Minuten. Die Bauzeit bestimmst du selbst.
-- [ ] **Spürbare Upgrades:** Jedes Upgrade sieht man sofort an Aussehen und Wirkung.
-- [ ] **Grafik: Bilderbuch-Märchen.** Handgemalt wirkend, verspielt, kräftige Farben (Canvas, keine Bilddateien). Passe ART.md an. → NK-020: Wiesen, Baumkronen und Trefferfeedback nutzen das neue Zeichenfundament.
-- [x] **Balance** per Bot-Simulation für die kürzere Partie. → Mauern und Schützen gewinnen in den NK-018-Referenzläufen. Untätige Reiche verlieren früh.
+1. [x] **Einstieg:** Hauptmenü, Schwierigkeit, Anleitung und Weiterspielen.
+2. [x] **Freies Bauen:** Platziere, versetze, rüste um und reiße ab. Das Bau-Menü zeigt Wirkung und Kosten.
+3. [ ] **Festungsbau:** Mauern, Türme, Tore und Fallen. Drei Nachbarschaftsboni sind sichtbar. Tore und Fallen folgen.
+4. [x] **Expansion:** Die Vorschau zeigt Beute, Rohstoffe, Bauplätze und neue Angriffsrichtungen.
+5. [ ] **Nacht:** Die Verteidigung kämpft automatisch. Überspringe sie mit einer fünf Sekunden langen Zusammenfassung. Lies am Morgen, was hielt und weshalb etwas fiel.
+6. [ ] **Kampagne und Endlos:** Spiele Karten mit unterschiedlichen Siegzielen. Überlebe zehn Nächte, besiege einen Boss oder baue die Burg aus. Die erste Zielvariante steht mit NK-018.
+7. [ ] **Spielzeit und Balance:** Die Kampagne zielt auf 20–30 Minuten. Prüfe jede Karte per Bot. Mauern und Schützen gewinnen auf der ersten Karte. Untätige Reiche verlieren früh.
+8. [ ] **Bilderbuch:** Prüfe Gebäude, Turmstufen und Nachtlicht auf beiden iPad-Formaten. Die ersten Sprites ergänzen das bestehende Canvas-Bild.
+9. [ ] **Freigabe:** Prüfe die vollständige Kampagne, Endlos, Spielstand und Bedienung auf einem iPad.
 
 ## 1. Pitch
 
-**Bei Tag aufbauen, bei Nacht verteidigen – und das Reich Stück für Stück in die Dunkelheit hinein erweitern.**
-Jede Münze ist eine Entscheidung: Wirtschaft für morgen, Mauern für heute Nacht oder Truppen, um neues Land zu erobern?
+**Baue tagsüber eine Festung. Nachts zeigt der Angriff, ob deine Anordnung hält.**
+Investiere Gold in Mauern, Türme oder eine Eroberung. Die Wirtschaft bleibt bei Gold und wenigen Rohstoffen.
 
 **Vorbilder:** Thronefall (Kern-Loop, feste Bauplätze, Minimalismus), Kingdom Two Crowns (Expansion ins Unbekannte),
 Bloons TD 6 (Upgrade-Pfade), Civilization (Technologie-/Erlassbaum).
@@ -29,8 +29,8 @@ Bloons TD 6 (Upgrade-Pfade), Civilization (Technologie-/Erlassbaum).
 | Thema | Entscheidung |
 |---|---|
 | Partiedauer | **20–30 Minuten** (kürzere Kampagne mit neu verteilten Bossen), jederzeit pausierbar, Autosave |
-| Held | Du planst tagsüber. Nachts kämpft die Verteidigung automatisch. |
-| Bauen | Platziere, versetze und baue Gebäude frei im eigenen Gebiet um. Palisaden fangen Gegner auf Straßen ab. Rohstoffgebäude brauchen ihr Rohstofffeld. |
+| Nacht | Die Verteidigung kämpft automatisch. Du kannst eine fünf Sekunden lange Zusammenfassung wählen. |
+| Bauen | Platziere, versetze und baue Gebäude frei im eigenen Gebiet um. Mauern, Tore und Fallen geben der Festung Tiefe. Rohstoffgebäude brauchen ihr Rohstofffeld. |
 | Progression | **Upgrade-Bäume im Spiel** (Gebäude-Pfade + Kronrat-Baum innerhalb der Partie) |
 | Grafik | **Minimalistisch-flach** |
 
@@ -38,9 +38,9 @@ Bloons TD 6 (Upgrade-Pfade), Civilization (Technologie-/Erlassbaum).
 
 1. **Tag:** Platziere Gebäude und Mauern frei. Die Wellenvorschau zeigt die nächste Angriffsrichtung.
 2. **Expansion:** Prüfe Preis, Ertrag und neue Angriffsrichtungen. Erobere Regionen mit Gold und Truppen.
-3. **Nacht:** Sieh zu, wie deine Verteidigung 30–60 Sekunden lang kämpft.
+3. **Nacht:** Sieh der Verteidigung zu oder wähle die fünf Sekunden lange Zusammenfassung.
 4. **Morgen:** Prüfe die Bilanz. Plane Reparaturen und den nächsten Ausbau.
-5. **Ziel:** Überstehe die Kampagne und erhalte eine Sternwertung. Fällt die Burg, endet die Partie.
+5. **Ziel:** Erreiche das Kartenziel und erhalte Sterne. Im Endlos-Modus spielst du bis zum Fall der Burg.
 
 ## 4. Gebäude (je 3 Stufen, ab Stufe 2 zwei Pfade)
 
@@ -77,8 +77,8 @@ Bilderbuch-Märchen mit kräftigen Farben und gezeichneten Formen auf Canvas. Na
 
 ## 9. Weitere Inhalte
 
-Eine zweite Karte folgt nach v1.0.
+Die Kampagne verbindet Karten mit unterschiedlichen Zielen. Endlos nutzt die vorhandene Festung ohne festes Ende.
 
 ## 10. Nicht-Ziele
 
-Steuerbarer Held, Mikromanagement einzelner Soldaten, Multiplayer, Meta-Progression zwischen Partien (vorerst).
+Warenketten, steuerbarer Held, Mikromanagement einzelner Soldaten, Multiplayer.

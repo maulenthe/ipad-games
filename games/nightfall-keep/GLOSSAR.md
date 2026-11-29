@@ -46,6 +46,7 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Hof** | Gebäude, das Nahrung für zusätzliche Truppen liefert. | — |
 | **Kronrat** | Panel für Beschlüsse in Wirtschaft, Militär und Magie. Öffnet am Tag. | Forschungsmenü |
 | **Kronpunkt** | Währung für Beschlüsse im Kronrat. | Upgrade-Punkt |
+| **Nachbarschaftsbonus** | Vorteil durch ein passendes intaktes Gebäude in der Nähe. Die Bauvorschau zeigt ihn als Linie mit Zahl. | Synergie im Spieltext |
 | **Kronwache** | Starke Truppe. Jede intakte Kaserne stellt nach dem Beschluss eine Kronwache. | Elitewache |
 | **Burgsegen** | Königsfähigkeit. Heilt die Burg in der Nacht und verbraucht Mana. | Heilzauber |
 | **Boss** | Starker Gegner in Nacht 10, 20 oder 30. Bringt beim Besiegen 3 Kronpunkte. | Endgegner |

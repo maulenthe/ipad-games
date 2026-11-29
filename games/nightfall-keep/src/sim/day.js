@@ -1,6 +1,7 @@
 // Day-side rules: morning income, repairs, night transitions.
 import { CONFIG } from '../config.js';
 import { lastNight, victoryResult } from './campaign.js';
+import { synergyBonus } from './synergies.js';
 import { finishNightReport, openNightReport } from './night-report.js';
 import { planNight } from './waves.js';
 import { castleMaxHp, maxHpOf, buildingDef, conqueredCount } from './rules.js';
@@ -12,7 +13,7 @@ export function morningIncome(state) {
   let income = CONFIG.economy.castleIncome;
   for (const s of state.slots) {
     const b = s.building;
-    if (b && !b.ruined) income += buildingDef(b.type, b.level, b.path).income || 0;
+    if (b && !b.ruined) income += (buildingDef(b.type, b.level, b.path).income || 0) + synergyBonus(state, s, 'income');
   }
   const nodes = CONFIG.council.nodes;
   if (hasDecree(state, 'tax')) income += nodes.tax.gold;

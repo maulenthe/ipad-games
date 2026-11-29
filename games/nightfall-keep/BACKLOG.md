@@ -10,7 +10,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 **Stand:** v0.5.1 ergänzt Konturen und Lichtkreise für die Nacht. Am Tag zeigen Rohstoffsymbole, welche Regionen du erobern kannst.
 
-**Nächster Schritt:** NK-017 Expansion und Synergien.
+**Nächster Schritt:** Nacht überspringen und Pflichtschritt für Feuerregen entfernen.
 
 **Stand v0.6.0:** Der Kronrat hat drei Äste. Käufe und Mana bleiben im Spielstand. Alte Spielstände behalten ihre überlebten Nächte als Kronpunkte.
 
@@ -31,22 +31,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Als Nächstes
 
-### NK-017 Expansion und Strategien
-- Zeige Ertrag, Kosten und neue Angriffsrichtungen vor jeder Eroberung.
-- Prüfe Festung, Schützen und Magie mit Bots. Zeige Upgrades am Gebäude.
-
-### NK-019 Bilderbuch-Grafik und Schlussprüfung
-- Prüfe Karte und Nacht in beiden iPad-Formaten. Miss die Bildrate und prüfe die Balance.
-
-### NK-007 Bot-Balancing, Statistik-Endscreen, Langlauf und Performance
-- [ ] Bot-Balancing über die kürzere v1.0-Kampagne (passiv verliert früh, solide gewinnt Normal).
-- [ ] Langlauf-Test über eine volle Partie (< 10 s) und Performance-Messung im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms).
+1. **Nacht überspringen.** Entferne den Pflichtschritt für Feuerregen. Zeige dieselbe Simulation in fünf Sekunden und führe direkt zur Morgenbilanz.
+2. **Festungsbau vertiefen.** Ergänze Tore und Fallen. Zeige vorher Wirkung und Preis. Prüfe die Wechselwirkungen mit Mauern und Türmen.
+3. **Kampagne und Endlos.** Ergänze Karten mit anderen Siegzielen. Übernimm die bestehenden Partien und prüfe Laufzeit und Balance je Karte.
+4. **Bilderbuch und Freigabe.** Prüfe die Sprite-Stile, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
 
 ## Später
 
 - Zurückgestellt bis nach der ersten v1.0: NK-006 Mana, Heiliger Hain, weitere Königsfähigkeiten
 
-- NK-008 Zweite Karte
 - NK-009 Politur v1.0
 
 ## Ideen
@@ -59,6 +52,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-017 Eroberungsvorschau, drei Nachbarschaftsboni und Baukarten – v0.13.0
 
 - NK-018 Zehn Nächte, Nachtkönig, Sterne und Niederlage erklärt – v0.12.0
 

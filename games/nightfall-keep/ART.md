@@ -1,9 +1,11 @@
 # Nightfall Keep – Gestaltung (Art Direction)
 
-**Leitbild für v1.0: Bilderbuch-Märchen.** Zeichne weiche, verspielte Formen in kräftigen Farben auf Canvas.
+**Leitbild für v1.0: Bilderbuch-Märchen.** Nutze weiche, verspielte Formen in kräftigen Farben.
 Am Tag bleibt das Reich einladend. Nachts zeigen warmes Licht und klare Silhouetten, wo gekämpft wird.
 Das Hauptmenü zeigt den aktuellen Spielstand vor der Karte.
-Für neues Gelände, Schatten, Licht und Treffer nutze die Zeichenhelfer in `src/drawing.js` und Farben aus `src/theme.js`.
+Für Gelände, Schatten, Licht und Treffer nutze `src/drawing.js` und die Palette aus `src/theme.js`.
+Grafik-Dateien liegen in `assets/`. `style.txt` beschreibt den festen Bilderbuchstil. Die Bild-KI erzeugt aus `requests.json` transparente PNGs.
+Die Herkunft steht in `assets/ASSETS.md`, sobald die Action die Dateien erzeugt. Zeichne das Gebäude auf Canvas, solange sein Bild fehlt.
 
 ## Palette (`src/theme.js`)
 

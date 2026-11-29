@@ -13,6 +13,7 @@ import { createUI, fmt } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
+import { placementLinks } from './sim/synergies.js';
 import { lastNight } from './sim/campaign.js';
 import { guideStep, advance, buildTarget, firstTip } from './tutorial.js';
 
@@ -290,6 +291,7 @@ attachInput(canvas, {
     if (placement) {
       const check = inspectSite(state, placement.type, w.x, w.y, placement.slotId);
       placement.preview = check.site ?? null;
+      placement.links = check.site ? placementLinks(state, placement.type, check.site, placement.slotId) : [];
       if (check.reason) ui.showToast(check.reason);
       ui.openPlacement(state, placement);
       return;
