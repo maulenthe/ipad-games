@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.25.0',
+  version: '0.26.0',
 };
 
 export const CONFIG = {
@@ -22,6 +22,7 @@ export const CONFIG = {
     buildGrow: 0.25, // building grows from 0.85 to 1
     upgradeSeconds: 1.1, // SL-026: rings, rays and "Stufe II" after a tower upgrade
     upgradePop: 0.18, // ... the tower grows by this share and back
+    bossCardSeconds: 4, // SL-025: boss card on entrance (the announcement stays 1.5× as long)
     turnSpeed: 9, // max tower turn speed
     hitFlash: 0.08,
     deathTime: 0.3,

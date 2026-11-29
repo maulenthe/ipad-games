@@ -95,7 +95,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Stärke** | Summe der Lebenspunkte aller Gegner einer Welle. Die Wellenvorschau zeigt sie im Vergleich zur letzten Welle („Stärke ×1,4“). | Härte, Power |
 | **Wellenbonus** | Gold am Ende jeder Welle. | Rundenbonus |
 | **Gegner** | Alles, was den Pfad entlangläuft oder -fliegt: Läufer, Schwarm, Panzerkäfer, Flieger, Schildträger, Heiler. | Feind, Monster |
-| **Boss** | Sehr großer Gegner mit Panzerung: Dampfkoloss (Welle 20), Eiserner Leviathan (Welle 40). Lässt beim Tod kleinere Gegner frei. | Endgegner (außer im Flavor-Text) |
+| **Boss** | Sehr großer Gegner mit Panzerung: Dampfkoloss (Welle 20), Eiserner Leviathan (Welle 40). Lässt beim Tod kleinere Gegner frei. Eine rote Karte kündigt ihn nach der Welle davor an („Ankündigung“) und zeigt seinen Auftritt. | Endgegner (außer im Flavor-Text) |
 | **Heiler** | Gegner, der andere Gegner in seiner Nähe heilt (nicht sich selbst). | Sanitäter |
 | **Flieger** | Gegner in der Luft. Mörser, Minen, Flammen und Brandpfützen treffen ihn nicht. | Flugzeug, Luftgegner |
 | **Schild** | Schluckt Schaden, bevor ein Schildträger Leben verliert. Panzerung gilt nicht für den Schild. | Barriere |

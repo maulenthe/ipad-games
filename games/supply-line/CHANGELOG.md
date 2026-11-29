@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.26.0 – 2026-11-29 · Der Boss tritt auf
+- **Ankündigung:** Nach der Welle vor dem Boss erscheint oben eine rote Karte: „Ankündigung · Welle 14: Dampfkoloss“ mit Panzerung, Leben-Verlust und Rat („Baue vor dem Ruf aus“).
+- **Auftritt:** Betritt der Boss die Karte, springt eine große Karte mit seinem Bild auf: „Dampfkoloss ist da!“ mit Lebenspunkten, Panzerung, Leben-Verlust und was er beim Tod freilässt.
+- **Vorschau:** In der Wellenvorschau steht der Boss rot als „Boss: Dampfkoloss“.
+
 ## v0.25.0 – 2026-11-29 · Jede Turmstufe sichtbar
 - **Ring der Stufen:** Jeder ausgebaute Turm trägt einen Ring um den Sockel. Messing links zählt die erste Ausbaulinie, Kupfer rechts die zweite, ein Bogen je Stufe. Stufe III schließt die Hälfte mit einer goldenen Linie.
 - **Das Modell wächst mit:** Jede Stufe ändert den Turm. Armbrust: längerer Schaft, Zielfernrohr, ein und zwei Magazine. Mörser: breiteres Rohr, Rauchkanister, Minen-Gestell. Flammenwerfer: Glut-Streifen, zweiter Tank, längere Düse, Manometer. Tesla-Spule: größere Kugel, 4 und 6 Funken-Spitzen.

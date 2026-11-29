@@ -20,7 +20,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui > * { pointer-events: auto; }
 /* Pure display elements never swallow taps meant for the map. */
-#ui > .hint, #ui > .toast, #ui > .tool-info, #ui > .banner, #ui > .preview, #ui > .boss, #ui > .dev, #ui > .spot, #ui > .hurt { pointer-events: none; }
+#ui > .hint, #ui > .toast, #ui > .tool-info, #ui > .banner, #ui > .preview, #ui > .boss, #ui > .bosscard, #ui > .dev, #ui > .spot, #ui > .hurt { pointer-events: none; }
 
 /* --- HUD bar --- */
 .hud-bar {
@@ -344,6 +344,22 @@ textarea {
 .tdetail .btn { flex: none; min-width: 190px; border-color: var(--line); }
 .tdetail .btn.primary { border-color: var(--research); background: var(--research-tint); color: var(--text); }
 .tdetail .btn.off { opacity: .5; }
+
+/* --- SL-025: boss card (announcement and entrance) --- */
+.bosscard {
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 140px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; padding: 12px 22px 12px 14px; border-radius: 16px; z-index: 13;
+  background: var(--panel); border: 2px solid var(--danger); box-shadow: 0 0 0 4px var(--hurt-glow); pointer-events: none;
+}
+.bosscard.hidden { display: none; }
+.bosscard.show { animation: boss-in .45s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes boss-in { from { opacity: 0; transform: translateX(-50%) scale(.7); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+.bc-txt { display: flex; flex-direction: column; gap: 3px; }
+.bc-tag { color: var(--danger); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.bc-txt b { font-size: 22px; color: var(--text); }
+.bc-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.bc-facts i { font-style: normal; font-size: 13px; padding: 2px 8px; border-radius: 8px; background: var(--subtle); color: var(--muted); }
+.preview .chip.boss span { color: var(--danger); font-weight: 700; }
 
 /* --- Wave banner --- */
 .banner {

@@ -12,6 +12,7 @@ import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt,
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
+import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta } from './sim/towers.js';
@@ -788,6 +789,21 @@ function updateLearn() {
 }
 
 // Boss waves of the current map (wave numbers), cached per map and plan length.
+// SL-025: boss announcement (build phase before the boss wave) and entrance (first frame the boss lives).
+// Keyed on the state object, so a new or loaded match starts fresh.
+let bossSeen = { st: null, ids: new Set() };
+function bossEntrance(boss) {
+  if (bossSeen.st !== state) bossSeen = { st: state, ids: new Set() };
+  if (bossSeen.ids.has(boss.id)) return;
+  bossSeen.ids.add(boss.id);
+  ui.showBossCard(boss.type, 'Boss', `${CONFIG.enemies[boss.type].name} ist da!`, bossFacts(boss.type, boss.maxHp).map((f) => (typeof f === 'number' ? `${fmt(f)} LP` : f)), CONFIG.anim.bossCardSeconds * 1000);
+}
+function announceBoss() {
+  const next = nextBoss(state);
+  if (!next) return;
+  ui.showBossCard(next.type, 'Ankündigung', `Welle ${next.wave}: ${CONFIG.enemies[next.type].name}`, next.facts, CONFIG.anim.bossCardSeconds * 1000 * 1.5);
+}
+
 let bossCache = { key: '', waves: [] };
 function bossWaves(total) {
   const key = `${state.mapId}|${total}`;
@@ -868,6 +884,7 @@ function updateUI() {
   ui.setInfo(infoModel());
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
   ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
+  if (boss) bossEntrance(boss);
   updateBanner(!!boss);
   updateTutorial();
 
@@ -901,6 +918,7 @@ function updateUI() {
       } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥`, 3200, true); // QA: losses never read like a success
       else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
+      announceBoss();
     }
     prevPhase = state.phase;
   }

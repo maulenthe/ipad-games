@@ -193,6 +193,23 @@ export function createUI(root, handlers) {
     bannerTimer = setTimeout(() => banner.classList.remove('show'), ms);
   }
 
+  // --- SL-025: boss card – announcement before the boss wave and the entrance ---------------
+  const bossCard = el('div', { class: 'bosscard hidden' });
+  root.append(bossCard);
+  let bossCardTimer = 0;
+  /** tag: small label above the title ("Ankündigung" / "Boss"); facts: short value chips. */
+  function showBossCard(type, tag, title, facts, ms) {
+    bossCard.replaceChildren(enemyIcon(type, 64),
+      el('div', { class: 'bc-txt' }, el('span', { class: 'bc-tag' }, tag), el('b', {}, title),
+        el('div', { class: 'bc-facts' }, ...facts.map((f) => el('i', {}, f)))));
+    bossCard.classList.remove('hidden', 'show');
+    void bossCard.offsetWidth; // restart the entrance animation
+    bossCard.classList.add('show');
+    banner.classList.remove('show'); // the card takes the place of the wave banner
+    clearTimeout(bossCardTimer);
+    bossCardTimer = setTimeout(() => bossCard.classList.add('hidden'), ms);
+  }
+
   // --- Build bar with tabs (VISION §11) -----------------------------------------
   const buildButtons = new Map();
   const buildBar = el('div', { class: 'build-bar' });
@@ -1058,6 +1075,7 @@ export function createUI(root, handlers) {
       updateTabDots();
     },
     showWaveReport,
+    showBossCard,
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
     setGoal(m) {
       const key = JSON.stringify([m.done, m.total, m.endless, m.stars, m.segments.map((g) => g.state[0])]);
@@ -1135,8 +1153,8 @@ export function createUI(root, handlers) {
         ? el('span', { class: 'chip head' }, el('span', { class: 'preview-label' }, label), ...piers.map((p) => el('i', {}, p)))
         : el('span', { class: 'preview-label' }, label);
       preview.replaceChildren(head,
-        ...items.map(({ type, count, byRoute }) => el('span', { class: 'chip' }, enemyIcon(type),
-          el('span', {}, CONFIG.enemies[type].name), el('b', {}, `×${count}`),
+        ...items.map(({ type, count, byRoute }) => el('span', { class: `chip${CONFIG.enemies[type].boss ? ' boss' : ''}` }, enemyIcon(type),
+          el('span', {}, CONFIG.enemies[type].boss ? `Boss: ${CONFIG.enemies[type].name}` : CONFIG.enemies[type].name), el('b', {}, `×${count}`),
           ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))),
         // QA: one glance tells whether the next wave is much stronger than the last one.
         ...(ratio ? [el('span', { class: `chip str${ratio >= CONFIG.preview.strongRatio ? ' up' : ''}` },

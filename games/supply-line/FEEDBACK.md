@@ -9,7 +9,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
   → Schritt 1 (SL-023) erledigt in v0.22.0. Neue Reihenfolge laut Richtungsentscheidung: SL-030, SL-026, SL-024/025.
-  → SL-030 erledigt in v0.23.0. SL-026 Teil 1 (Turmstufen sichtbar, Ausbau-Effekt, „Je Gold“) erledigt in v0.25.0. Teil 2 (Ausbau stärker + Bot-Umbau) folgt, Befund im Backlog.
+  → SL-030 erledigt in v0.23.0. SL-026 Teil 1 (Turmstufen sichtbar, Ausbau-Effekt, „Je Gold“) erledigt in v0.25.0. Teil 2 (Ausbau stärker + Bot-Umbau) folgt, Befund im Backlog. SL-025 Boss-Auftritt erledigt in v0.26.0.
 
 ## Übernommen
 

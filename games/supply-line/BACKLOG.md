@@ -8,7 +8,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.25.0:** Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), QA-Befunde (SL-031) und Turmstufen sichtbar (SL-026 Teil 1) fertig.
+> **Stand v0.26.0:** Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), QA-Befunde (SL-031), Turmstufen sichtbar (SL-026 Teil 1) und Boss-Auftritt (SL-025) fertig.
+> **Nächste Session:** SL-024 Ursache der Niederlage auf der Karte, SL-025 Rest (Front bricht), dann SL-028 Klarheits-Pass. SL-026 Teil 2 (Balance) braucht eine ganze Session.
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
@@ -31,7 +32,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ### SL-025 Druck und Drama (Checkliste 6)
 - [x] Alarm, wenn Gegner nahe am Ausgang sind (Rand leuchtet rot, Pfeil zur Stelle). (v0.21.0)
 - [ ] Sichtbare Gefahr, wenn die Front bricht (Türme ohne Munition, Gegner durch).
-- [ ] Boss-Auftritt mit Ankündigung und eigenem Banner.
+- [x] Boss-Auftritt mit Ankündigung und eigenem Banner. (v0.26.0)
 
 ### SL-028 Klarheits-Pass (Checkliste 8)
 - [ ] Grafik klar und minimal (Richtung Mini Metro): ruhige Karte, Zustände am Objekt ablesbar, Zierrat nur, wo er nicht stört.
@@ -59,6 +60,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-025 Boss-Auftritt: Karte „Ankündigung“ nach der Welle vor dem Boss, Karte „… ist da!“ beim Auftritt mit Fakten (`src/boss.js`, Test), Boss rot in der Wellenvorschau – v0.26.0
 - SL-026 Teil 1 Turmstufen sichtbar: Ring der Stufen am Sockel (`tierCollar`), Modell ändert sich je Stufe bei allen 4 Türmen, Ausbau-Effekt mit „Stufe II“ (`upgradeAnim`, `upgradeBurst` in `render.js`), Wirkung mit Reichweite und Effekten (`towerPower`) und „Je Gold“ in der Vorschau (Tests) – v0.25.0
 - SL-031 QA-Befunde Forschung, Tutorial und Verluste: Forschungsfenster ohne Labor zeigt „Labor wählen“, Tutorial-Schritt „Welle rufen“ wartet (`hold`), neuer Schritt „zweite Armbrust“ (`count` in `tutorial.js`), Bilanz und Toast nennen Verluste rot mit Grund, Wellenvorschau zeigt „Stärke“ zur letzten Welle (`waveStrength`, `strengthRatio` in `sim/waves.js`, Tests) – v0.24.0
 - SL-030 Bauen sicher machen (Checkliste 10): Tippen setzt eine Vorschau, „✓ Bauen“ daneben baut (`confirmPlace()` in `placement.js`, Test), ein Finger verschiebt immer die Karte, Long-Press zieht die Vorschau, „✕ Auswahl aufheben“ links an der Bauleiste. Tutorial-Texte angepasst – v0.23.0
