@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA, 2026-11-29) Das Forschungs-Panel zeigt „0 FP“ und „Dir fehlen 120 FP“. Es sagt nicht, wie ich FP bekomme: Ich habe kein Labor und weiß nicht, wo und ab wann ich es baue. Erwartung: Das Panel zeigt mir den nächsten Schritt. Vorschlag: Ohne Labor eine Zeile „Baue ein Labor (Reiter Netz, ab Welle 3)“ mit Knopf, der das Labor zum Bauen wählt.
+- [ ] [NORMAL] (QA, 2026-11-29) Tutorial 8/9 („Rufe die nächste Welle früher, dann bekommst du Rufbonus“) endet von selbst, wenn der Countdown abläuft (bei 3× nach wenigen Sekunden). Danach erscheint 9/9 „Das Tutorial ist fertig“ mitten in Welle 2. Ich habe den Rufbonus nie selbst ausgelöst. Erwartung: Der Schritt wartet, bis ich die Welle rufe. Vorschlag: Schritt `call` mit `hold: true` und Ende nur durch frühen Ruf.
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
 
 

@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA, 2026-11-29) Der Bogenturm sieht auf der Karte wie ein blaues Zahnrad aus. In der Bauliste hat er das Pfeil-Symbol ➶. Ich erkenne meinen Turm auf der Karte nicht wieder, besonders nachts. Erwartung: Karte und Liste zeigen dasselbe Motiv. Vorschlag: Bogenturm als Turm mit Bogen oder Pfeil zeichnen und dasselbe Motiv als Listen-Icon nutzen.
+- [ ] [NORMAL] (QA, 2026-11-29) Tutorial 7/7 am ersten Morgen: „Nacht 2 starten“ sieht aktiv aus. Ein Tippen startet aber keine Nacht, es kommt nur ein Toast mit dem Tutorial-Text. Erwartung: Ich sehe vorher, dass der Knopf gesperrt ist. Vorschlag: Hauptknopf abdunkeln und „Erst Region prüfen“ zeigen, solange ein Tutorial-Schritt ihn sperrt.
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint: 3 Major Upgrades in dieser Reihenfolge.** Jedes als eigener PR, jedes beim Anspielen sichtbar. Ziel: v1.0 bis morgen Abend.
   1. **NK-018 Eine Partie mit Anfang und Ende (v0.12):** Kampagne mit 8–10 Nächten, 20–30 Minuten. Boss in der letzten Nacht. Sieg-Bildschirm mit 1–3 Sternen und Grund. Niederlage nennt die Ursache (welche Mauer, welche Richtung). Ziel-Leiste „Nacht 3/10“ immer im HUD. Balance-Bot als Test: Eine passive Strategie verliert, zwei verschiedene gute Strategien (Mauern, Schützen) gewinnen.
   2. **NK-017 Expansion und Synergien (v0.13):** Jede Region zeigt vor dem Kauf Lohn und Preis als Icons („+2 Bauflächen, Goldmine, +1 Angriffsrichtung“). Mindestens 3 Synergien zwischen Nachbar-Gebäuden, sichtbar als Linie mit Bonus-Zahl beim Platzieren. Bau-Liste mit Icon und Wirkung je Gebäude (QA-Befund).
