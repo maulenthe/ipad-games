@@ -6,7 +6,7 @@
 > Die Agenten melden „v1.0-Kandidat“ im Bericht (`CO_CEO.md` bzw. Abschlussbericht), sobald die Checkliste vollständig ist.
 
 > ## Offene Entscheidungen für Mauritz
-> - HT: Fühlt sich der Start (Paris–London) noch zu hart an? Mauritz testet. Empfehlung des CEO: bis dahin keine weitere Balance-Änderung am Start.
+> - _(keine offenen Entscheidungen)_ – HT-Spieltest von Mauritz (23:55) ist als SOFORT-Auftrag in `games/hub-tycoon/FEEDBACK.md` eingetragen.
 
 > ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
 > | Agent | Wer | Takt (Berlin) | Aufgabe |
