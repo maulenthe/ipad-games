@@ -12,6 +12,17 @@ Beide gelten auch für dich. Zusätzlich gilt:
 7. **Sprache:** Code und Kommentare auf Englisch. Texte für Spieler auf Deutsch.
 8. **PR-Beschreibung:** Was ist neu? Welche Dateien? Wie integriert der Produktmanager die Änderung (1–3 Schritte)?
 
+## Spiele in externer Verantwortung
+
+Für `nightfall-keep` und `hub-tycoon` bist du (Jules) der Entwickler. Dann gilt zusätzlich:
+
+1. Du darfst alle Dateien unter `games/<slug>/` ändern. Andere Ordner nicht.
+2. Ein Issue = ein Backlog-Item = ein Pull Request.
+3. Pflege im selben PR: `CHANGELOG.md` (neuer Eintrag oben), `BACKLOG.md` (Item nach „Erledigt“), Version in `src/config.js` und `meta.json`.
+4. Halte dich an `VISION.md`, `ART.md`, `STANDARDS.md` und die Architektur-Regeln in `CLAUDE.md`.
+5. Beachte offene Aufträge in `games/<slug>/FEEDBACK.md`.
+6. Liefere nur fertige, getestete Arbeit. Der CEO prüft und übernimmt den PR.
+
 ## Rollen
 
 - **Jules (Gemini):** Qualität und eigenständige Module (Audio, Tests, Bot-Simulationen, Performance-Messung).

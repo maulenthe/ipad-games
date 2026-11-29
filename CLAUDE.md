@@ -22,6 +22,8 @@ Spiele und Kürzel:
 ## Ablauf einer Game-Session (verbindlich)
 
 0. **Stopp-Prüfung:** Steht oben in `STUDIO_REPORT.md` ein aktiver **ENTWICKLUNGSSTOPP**, sofort ohne Änderungen beenden.
+0a. **Extern vergeben:** Steht dein Spiel in `STUDIO_REPORT.md` unter „Extern vergeben“, beende die Session sofort ohne Änderungen.
+   Das Spiel entwickelt dann ein externer Agent (Jules) über Pull Requests.
 0b. **Session-Sperre** (verhindert, dass zwei Sessions desselben Spiels gleichzeitig arbeiten):
    - Existiert `games/<slug>/.session-lock` und ist der Zeitstempel darin **jünger als 3 Stunden** → sofort beenden mit „Andere Session aktiv“.
    - Sonst: Datei mit aktuellem UTC-Zeitstempel schreiben, committen (`[XX] lock`) und **sofort pushen**. Scheitert der Push, weil jemand
