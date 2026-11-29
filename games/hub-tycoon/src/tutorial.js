@@ -1,0 +1,34 @@
+import { CONFIG } from './config.js';
+
+export function tutorialStep(meta, state) {
+  if (state.over) return null;
+  return CONFIG.tutorial.steps[meta.step] ?? null;
+}
+
+export function tutorialRoute(state) {
+  return state.routes[0];
+}
+
+export function tutorialTarget(meta, state) {
+  const route = tutorialRoute(state);
+  switch (tutorialStep(meta, state)?.event) {
+    case 'route': return { cities: route ? [route.a, route.b] : CONFIG.tutorial.cities };
+    case 'selectRoute': return route ? { route } : null;
+    case 'plane': return { selector: '.side .fleet-model:enabled' };
+    case 'price': return { selector: '.side .seg' };
+    case 'passengers': return { cities: route ? [route.a, route.b] : CONFIG.tutorial.cities };
+    case 'report': return { selector: state.lastMonth ? '#report-btn' : '[data-speed="3"]' };
+    default: return null;
+  }
+}
+
+export function advanceTutorial(meta, state, event, routeId) {
+  const step = tutorialStep(meta, state);
+  if (!step || step.event !== event) return false;
+  const route = tutorialRoute(state);
+  if (['selectRoute', 'plane', 'price'].includes(event) && (!route || route.id !== routeId)) return false;
+  if (event === 'route' && !route) return false;
+  if (event === 'report' && !state.lastMonth) return false;
+  meta.step += 1;
+  return true;
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.0 – 2026-11-29 · Deine erste Route
+
+Das Tutorial führt dich von der ersten Route bis zur Monatsbilanz. Bis du eine Route öffnest, steht die Zeit. Im Menü kannst du das Tutorial neu starten oder die Anleitung lesen.
+
 ## v0.6.0 – 2026-11-29 · Flughäfen ausbauen
 
 Tippe auf einen Flughafen. Wähle mehr Warteplätze, zusätzliche Gates, schnellere Abfertigung oder eine Lounge. Ein Hub braucht Terminal-Stufe 1 und drei Routen.

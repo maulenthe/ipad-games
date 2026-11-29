@@ -5,10 +5,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Übergabenotiz (Codex, 2026-11-29, Stand v0.5.0)**
-> - **Stand:** HT-004 ist umgesetzt. Die Flotte hat drei Typen. Verschobene Flugzeuge fliegen zu Ende und rüsten einen Spieltag um.
+> **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
+> - **Stand:** Das Tutorial führt durch die erste Route und speichert den Fortschritt im Meta-Speicher. Die Spielstände bleiben kompatibel.
 > - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-011 Tutorial (CEO), danach HT-006 Airline-Entwicklung.
+> - **Nächster Schritt:** HT-006 Airline-Entwicklung.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
@@ -16,19 +16,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 >   Farben stehen in `src/theme.js`, Symbole in `src/shapes.js` und Panels in `src/panels.js`.
 > - **Tests:** `tests/helpers.js` enthält den einfachen Test-Bot. Der Smoke-Hook `window.__smoke` baut drei Routen und simuliert zwölf Tage.
 
-> **CEO-Review 2026-11-29:** HT-011 kommt vor HT-006. Die erste Partie startet heute mit einer Textwand („So spielst du“, 9 Regeln).
-> Nightfall Keep und Supply Line führen die erste Partie schon. Der Gesellschafter testet bald – der Einstieg zählt mehr als ein neuer Baum.
-
-### HT-011 Geführtes Tutorial (STANDARDS §7, ART.md)
-- Führe die erste Partie in 5–10 Schritten: Spotlight auf das Ziel, ≤ 2 Sätze, weiter erst nach der Aktion.
-- Speichere den Fortschritt im Meta-Speicher. Lege die Schritte als Daten in `config.js` ab. Ermögliche Überspringen und Neustart im Menü.
-- Ersetze die Textwand „So spielst du“ beim Start. Die Regeln bleiben im Menü als Nachschlagen.
-- Die Zeit steht, bis die erste Route offen ist (Wochenkosten und Reputation laufen im Tutorial nicht weg).
-- Pflichtschritte: Route ziehen, Route antippen und Flugzeug kaufen, Ticketpreis wählen, wartende Passagiere lesen, Woche abwarten (Monatsbilanz).
+### HT-006 Airline-Entwicklungsbaum (VISION §6)
 
 ## Als Nächstes
-
-### HT-006 Airline-Entwicklungsbaum (VISION §6)
 
 ### HT-007 Kredite, 5-Jahres-Ziel, Unternehmenswert, Endscreen
 
@@ -48,6 +38,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-011 Geführtes Tutorial – v0.7.0
 
 - HT-005 Flughäfen ausbauen – v0.6.0
 
