@@ -4,7 +4,7 @@ import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked } from './sim/buildings.js';
 import { getNetwork, def, depotStats } from './sim/network.js';
-import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -14,7 +14,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
-import { towerStats, tiersOf, nextTier, checkTowerUpgrade } from './sim/towers.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 
 applyTheme(document.documentElement);
@@ -32,6 +32,8 @@ let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
 let netOverlay = false;
+let devOn = false; // developer overlay (menu)
+const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
 let crashed = false; // after an unexpected error: autosave paused until the player decides
 const flow = createFlowSampler();
 
@@ -102,6 +104,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (r.ok) ui.showToast(high ? 'Dieser Turm bekommt jetzt zuerst Nachschub' : 'Vorrang aufgehoben');
   },
   onToggleNet() { netOverlay = !netOverlay; },
+  onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
     const r = applyAction(state, { type: 'research', node });
@@ -167,7 +170,7 @@ function updateValidGrid() {
 const STATUS_TEXT = {
   tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine {ammo}. Prüfe den Nachschub!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
   producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
-  lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Bolzen oder Eisen (Türme haben Vorrang)', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+  lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Nachschub (Türme haben Vorrang)', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf {missing}', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
 };
 
@@ -184,9 +187,10 @@ function fmtNum(n) {
   return (+n.toFixed(2)).toLocaleString('de-DE');
 }
 
-function rate(b, which, g) {
+/** Measured rate per minute; while the first seconds are measured, the nominal rate (≈). */
+function rate(b, which, g, nominal) {
   const r = flow.perMinute(state, b, which, g);
-  return r === null ? 'misst …' : `${Math.round(r)} / min`;
+  return r === null ? `≈ ${fmtNum(Math.round(nominal))}/min` : `${fmtNum(Math.round(r))}/min`;
 }
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
@@ -248,6 +252,9 @@ function pathModel(b) {
   });
 }
 
+// HQ store lines: [good, good, research needed].
+const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', 'grenades', 'chainB'], ['oil', 'fireoil', 'chainC'], ['copper', 'coils', 'chainD']];
+
 const LOAD_TEXT = { ok: ['frei', 'good'], busy: ['gut ausgelastet', 'warn'], full: ['Engpass!', 'bad'] };
 
 function infoModel() {
@@ -270,9 +277,18 @@ function infoModel() {
   if (kind === 'hq') {
     const lvl = loadLine();
     status = lvl === 'full' ? ['Engpass! Baue ein Depot daneben oder baue das HQ aus.', 'bad'] : ['Lager und Mitte des Netzes', 'good'];
-    for (const g in b.store) lines.push([goodName(g), `${b.store[g]} / ${hqCap(state)}`]);
+    // Goods in pairs per chain (only chains the player has), so the panel stays short.
+    lines.push(['Lager je Gut', `max. ${fmt(hqCap(state))}`]);
+    for (const [a, z, tech] of HQ_PAIRS) {
+      if (tech && !hasTech(state, tech)) continue;
+      lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`]);
+    }
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
+  } else if (kind === 'support') {
+    status = online ? ['Sendet', 'good'] : ['Außerhalb des Netzes', 'bad'];
+    const n = state.buildings.filter((t) => def(t.type).tower && signalFactor(state, t) > 1).length;
+    lines.push(['Wirkung', `+${Math.round(d.support.rangeBonus * 100)} % Reichweite`], ['Umkreis', `${d.support.radius} Felder`], ['Verstärkte Türme', String(n)]);
   } else if (kind === 'depot') {
     if (!online) status = ['Nicht mit dem Netz verbunden', 'bad'];
     else {
@@ -283,13 +299,13 @@ function infoModel() {
     upgrade = upgradeModel(b);
   } else if (kind === 'lab') {
     status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
-    for (const g in d.inCap) {
-      lines.push([`Eingang ${goodName(g)}`, `${b.input[g] ?? 0} / ${capOf(state, b, g)}`]);
-      lines.push([`Verbrauch ${goodName(g)}`, rate(b, 'used', g)]);
+    // One line per good: stock in the input and research points per unit (best first).
+    for (const g of Object.keys(d.lab.fp)) {
+      lines.push([goodName(g), `${b.input[g] ?? 0} / ${capOf(state, b, g)} · ${d.lab.fp[g]} FP je Stück`]);
     }
-    lines.push(['Forschung', rate(b, 'made', 'fp').replace('/ min', 'FP / min')]);
-    const recipe = Object.entries(d.lab.fp).map(([g, n]) => `1 ${goodName(g)} → ${n} FP`).join(' · ');
-    lines.push(['Rezept', `${recipe} / ${fmtNum(recipeTime(state, b))} s`]);
+    const cycle = recipeTime(state, b);
+    lines.push(['Forschung', rate(b, 'made', 'fp', 60 / cycle).replace('/min', ' FP/min')]);
+    lines.push(['Takt', `1 Gut pro ${fmtNum(cycle)} s`]);
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
     if (kind === 'tower') status = [status[0].replace('{ammo}', goodName(d.tower.ammo)), status[1]];
@@ -298,26 +314,28 @@ function infoModel() {
       const t = towerStats(b);
       const one = CONFIG.goods[t.ammo].one;
       lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`]);
-      lines.push(['Verbrauch', rate(b, 'used', t.ammo)]);
+      const perShot = ammoUse(state, t.ammoPerShot);
+      lines.push(['Verbrauch', `${fmtNum(perShot)}/Schuss · ${rate(b, 'used', t.ammo, (60 / t.interval) * perShot)}`]);
       if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} pro Stoß`], ['Brand', `${fmtNum(t.burnDps)} / s für ${fmtNum(t.burnTime)} s`]);
       else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} pro Blitz · ${t.chain} Sprünge`], ['Schild', `${t.shieldMul}× Schaden am Schild`]);
       else lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${t.ammoPerShot} ${goodName(t.ammo)}` : one}`]);
       lines.push(['Feuerrate', `${Math.round(60 / t.interval)} Schuss / min`]);
       if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · ')]);
       if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`]);
-      lines.push(['Reichweite', t.minRange ? `${fmtNum(t.minRange)} bis ${fmtNum(t.range)} Felder` : `${fmtNum(t.range)} Felder`]);
-      lines.push(['Schaden gesamt', fmt(Math.round(b.dealt ?? 0))]);
+      const sig = signalFactor(state, b);
+      const reach = t.range * sig;
+      lines.push(['Reichweite', `${t.minRange ? `${fmtNum(t.minRange)} bis ` : ''}${fmtNum(reach)} Felder${sig > 1 ? ' (Signal)' : ''}`]);
       tower = { target: b.target, prio: b.prio };
       paths = pathModel(b);
     } else {
       const r = d.recipe;
       for (const g in d.inCap ?? {}) {
         lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${d.inCap[g]}`]);
-        lines.push([`Verbrauch ${goodName(g)}`, rate(b, 'used', g)]);
+        lines.push([`Verbrauch ${goodName(g)}`, rate(b, 'used', g, (r.in[g] * 60) / recipeTime(state, b))]);
       }
       for (const g in b.output) {
         lines.push([`Lager ${goodName(g)}`, `${b.output[g]} / ${d.outCap}`]);
-        lines.push([`Ausstoß ${goodName(g)}`, rate(b, 'made', g)]);
+        lines.push([`Ausstoß ${goodName(g)}`, rate(b, 'made', g, (r.out[g] * 60) / recipeTime(state, b))]);
       }
       const ins = Object.entries(r.in).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
       const outs = Object.entries(r.out).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
@@ -404,7 +422,9 @@ function updateUI() {
   ]);
   ui.setTool(tool, state.gold, unlockedSet());
   ui.setInfo(infoModel());
-  ui.setHint(hintText());
+  const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
+  ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
+  ui.setHint(boss ? null : hintText());
 
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
@@ -444,15 +464,41 @@ function updateUI() {
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
   getSpeed: () => speed,
-  update: (dt) => step(state, dt),
+  update: (dt) => {
+    const t0 = devOn ? performance.now() : 0;
+    step(state, dt);
+    if (devOn) perf.simMs += performance.now() - t0;
+  },
   onError: (e) => handleCrash(e),
   render: () => {
+    const t0 = performance.now();
+    if (devOn) devFrame(t0);
     updateValidGrid();
     updateUI();
     renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, time: state.time, now: performance.now() / 1000 });
+    if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });
 loop.start();
+
+/** Developer overlay: smoothed FPS / frame time, simulation and render cost, entity counts. */
+function devFrame(now) {
+  if (perf.lastFrame) {
+    const ms = now - perf.lastFrame;
+    perf.frameMs = perf.frameMs * 0.9 + ms * 0.1;
+    perf.fps = 1000 / Math.max(1, perf.frameMs);
+  }
+  perf.lastFrame = now;
+  const sim = perf.simMs;
+  perf.simMs = 0;
+  perf.simAvg = (perf.simAvg ?? 0) * 0.9 + sim * 0.1;
+  if (now - perf.lastText < 500) return;
+  perf.lastText = now;
+  const f = (n) => n.toFixed(1).replace('.', ',');
+  ui.setDev(`FPS ${Math.round(perf.fps)} · Frame ${f(perf.frameMs)} ms\nSimulation ${f(perf.simAvg)} ms · Zeichnen ${f(perf.renderMs)} ms\n`
+    + `Gegner ${state.enemies.length} · Lieferungen ${state.carriers.length} · Effekte ${state.fx.length}\n`
+    + `Granaten ${state.shells.length} · Minen ${state.mines.length} · Pfützen ${state.puddles.length} · Gebäude ${state.buildings.length}`);
+}
 
 // Autosave (with backup slot) + save and pause when the app goes to the background (iPad).
 function autosave() {

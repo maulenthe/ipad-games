@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.8.0',
+  version: '0.8.3',
 };
 
 export const CONFIG = {
@@ -77,7 +77,7 @@ export const CONFIG = {
       { hp: 6.52, groups: [['swarm', 26, 0.22, 0], ['runner', 22, 0.45, 8], ['swarm', 14, 0.22, 22], ['beetle', 6, 2.4, 6], ['flyer', 8, 0.9, 4], ['shield', 5, 1.4, 10]] }, // 17
       { hp: 7.01, groups: [['runner', 42, 0.45, 0], ['beetle', 7, 2.4, 6], ['shield', 6, 1.4, 10]] }, // 18
       { hp: 7.52, groups: [['runner', 34, 0.5, 0], ['swarm', 20, 0.25, 14], ['beetle', 7, 2.4, 6]] }, // 19
-      { hp: 8.05, groups: [['swarm', 29, 0.22, 0], ['runner', 25, 0.45, 8], ['swarm', 17, 0.22, 22], ['beetle', 8, 2.4, 6], ['flyer', 11, 0.9, 4], ['shield', 7, 1.4, 10]] }, // 20
+      { hp: 8.05, groups: [['swarm', 29, 0.22, 0], ['runner', 25, 0.45, 8], ['swarm', 17, 0.22, 22], ['beetle', 8, 2.4, 6], ['flyer', 11, 0.9, 4], ['shield', 7, 1.4, 10], ['colossus', 1, 1, 28]] }, // 20
       { hp: 8.6, groups: [['runner', 48, 0.45, 0], ['beetle', 8, 2.4, 6], ['shield', 7, 1.4, 10]] }, // 21
       { hp: 9.17, groups: [['runner', 37, 0.5, 0], ['swarm', 23, 0.25, 14], ['beetle', 9, 2.4, 6], ['healer', 3, 2.2, 8]] }, // 22
       { hp: 9.76, groups: [['swarm', 32, 0.22, 0], ['runner', 28, 0.45, 8], ['swarm', 20, 0.22, 22], ['beetle', 10, 2.4, 6], ['flyer', 13, 0.9, 4], ['shield', 9, 1.4, 10]] }, // 23
@@ -97,7 +97,7 @@ export const CONFIG = {
       { hp: 17.5, groups: [['runner', 52, 0.5, 0], ['swarm', 38, 0.25, 14], ['beetle', 17, 2.4, 6]] }, // 37
       { hp: 17.95, groups: [['swarm', 47, 0.22, 0], ['runner', 43, 0.45, 8], ['swarm', 35, 0.22, 22], ['beetle', 18, 2.4, 6], ['flyer', 25, 0.9, 4], ['shield', 18, 1.4, 10], ['healer', 9, 2.2, 8]] }, // 38
       { hp: 18.4, groups: [['runner', 84, 0.45, 0], ['beetle', 18, 2.4, 6], ['shield', 18, 1.4, 10]] }, // 39
-      { hp: 18.85, groups: [['runner', 55, 0.5, 0], ['swarm', 41, 0.25, 14], ['beetle', 19, 2.4, 6], ['healer', 10, 2.2, 8]] }, // 40
+      { hp: 18.85, groups: [['runner', 55, 0.5, 0], ['swarm', 41, 0.25, 14], ['beetle', 19, 2.4, 6], ['healer', 10, 2.2, 8], ['leviathan', 1, 1, 34]] }, // 40
     ],
   },
 
@@ -110,6 +110,9 @@ export const CONFIG = {
     shield: { name: 'Schildträger', hp: 24, speed: 1.1, gold: 6, leak: 1, radius: 0.3, shield: 30, hint: 'Sein Schild schluckt die ersten 30 Schaden (wächst mit der Welle).' },
     // heal: share of max HP per second for every other enemy within healRange (not itself).
     healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, hint: 'Heilt Gegner in seiner Nähe. Schalte ihn zuerst aus (Zielmodus „Stärkster“ oder Scharfschütze).' },
+    // Bosses (VISION §7): huge, armoured, release a swarm when they fall.
+    colossus: { name: 'Dampfkoloss', hp: 220, speed: 0.55, gold: 120, leak: 5, radius: 0.62, armor: 4, boss: true, spawnOnDeath: [['swarm', 12]], hint: 'Boss: riesig, Panzerung 6, kostet 10 Leben. Lässt beim Tod einen Schwarm frei.' },
+    leviathan: { name: 'Eiserner Leviathan', hp: 450, speed: 0.45, gold: 300, leak: 10, radius: 0.78, armor: 6, boss: true, spawnOnDeath: [['swarm', 24], ['beetle', 4]], hint: 'Endboss: Panzerung 8, kostet 20 Leben. Lässt beim Tod Schwarm und Panzerkäfer frei.' },
     beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben. Baue Dampfmörser.' },
   },
   combat: {
@@ -133,6 +136,8 @@ export const CONFIG = {
     pulseRadius: 1.5, // tiles – "Überlast-Puls" around the primary target
     pulseShare: 0.5, // share of the bolt damage the pulse deals
     healTick: 1, // s – healers heal in pulses
+    maxEnemies: 500, // hard cap (STANDARDS §3); spawns beyond it are skipped
+    rescan: 0.1, // s – a tower without a target looks again after this time
   },
   // Upgrade paths (VISION §6, Bloons rule): one path up to tier 3, the other at most tier 2.
   upgrades: {
@@ -353,6 +358,11 @@ export const CONFIG = {
         ] },
       ],
     },
+    signal: {
+      name: 'Signalturm', short: 'Signal', size: 1, cost: 80, category: 'tuerme', tech: 'signal',
+      support: { radius: 3, rangeBonus: 0.15 }, // towers within radius get +15 % range
+      hint: 'Türme im Umkreis von 3 Feldern: +15 % Reichweite. Braucht keine Munition',
+    },
     lab: {
       name: 'Labor', short: 'Labor', size: 1, cost: 60, category: 'logistik',
       // Consumes one unit per cycle; better goods give more research points (VISION §8).
@@ -366,7 +376,7 @@ export const CONFIG = {
   buildTabs: [
     { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine'] },
     { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder'] },
-    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla'] },
+    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal'] },
     { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
   ],
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
@@ -393,6 +403,7 @@ export const CONFIG = {
       depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Baue Depots und HQ auf Stufe III aus: noch mehr Netzradius und Durchsatz.' },
       ammoEff: { branch: 'feuerkraft', name: 'Munitionseffizienz', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
       reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
+      signal: { branch: 'feuerkraft', name: 'Signaltechnik', cost: 100, requires: [], desc: 'Schaltet den Signalturm frei: +15 % Reichweite für Türme im Umkreis.' },
       masterwork: { branch: 'feuerkraft', name: 'Meisterstufe', cost: 140, requires: ['ammoEff'], desc: 'Türme dürfen auf Stufe 3 ausgebaut werden (Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer).' },
     },
     effects: {
