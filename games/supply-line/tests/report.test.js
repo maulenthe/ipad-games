@@ -35,3 +35,29 @@ test('v8 resumes a partial wave and never invents past delivery data', () => {
     if (phase === 'wave') assert.deepEqual(saved.reports[0],{wave:7,partial:true,depots:{},arrivals:0,lostLives:0});
   }
 });
+
+test('wave reports count lives actually lost and keep separate waves', async () => {
+  const { spawnEnemy, stepEnemies } = await import('../src/sim/combat.js');
+  const { checkWaveEnd } = await import('../src/sim/waves.js');
+  const s = createState(18);
+  applyAction(s,{type:'startWave'});
+  s.spawnQueue.length = 0;
+  checkWaveEnd(s);
+  applyAction(s,{type:'startWave'});
+  s.lives = 1;
+  for (let i=0; i<2; i++) spawnEnemy(s,'runner',1,10000);
+  stepEnemies(s,.05);
+  assert.deepEqual(s.reports.map(r => [r.wave,r.lostLives]), [[1,0],[2,1]]);
+});
+
+test('a shipment sent to a demolished destination never counts as an arrival', () => {
+  const s=createState(6);
+  applyAction(s,{type:'build',building:'crossbow',col:9,row:5});
+  applyAction(s,{type:'startWave'});
+  const [hq,tower]=s.buildings;
+  hq.tokens = 1;
+  assert.ok(send(s,hq,tower,'bolts'));
+  assert.ok(applyAction(s,{type:'demolish',id:tower.id}).ok);
+  stepCarriers(s,100);
+  assert.equal(s.reports[0].arrivals,0);
+});

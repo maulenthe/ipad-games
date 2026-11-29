@@ -284,10 +284,34 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
+  function savePoint() {
+    if (handlers.onMark()) { closeModal(); showToast('Stand gemerkt.'); }
+    else showToast('Speichern fehlgeschlagen. Prüfe den freien Gerätespeicher.');
+  }
+
+  function confirmPoint(restore, cancel) {
+    openModal(
+      el('h2', {}, restore ? 'Gemerkten Stand laden?' : 'Gemerkten Stand ersetzen?'),
+      el('p', {}, restore ? 'Du kehrst zum gemerkten Zeitpunkt zurück.' : 'Der aktuelle Zeitpunkt ersetzt deinen gemerkten Stand.'),
+      el('button', { class: 'btn wide accent', onclick: () => {
+        if (!restore) { savePoint(); return; }
+        if (handlers.onRestore()) { closeModal(); showToast('Gemerkten Stand geladen.'); }
+        else showToast('Laden fehlgeschlagen. Dein aktueller Stand bleibt erhalten.');
+      } }, restore ? 'Stand laden' : 'Stand ersetzen'),
+      el('button', { class: 'btn wide', onclick: cancel }, 'Abbrechen'),
+    );
+  }
+
+  function restoreButton(cancel) {
+    return el('button', { class: 'btn wide', onclick: () => confirmPoint(true, cancel) }, 'Gemerkten Stand laden');
+  }
+
   function openMenu() {
     openModal(
       el('h2', {}, GAME.title),
       el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
+      el('button', { class: 'btn wide', onclick: () => handlers.hasCheckpoint() ? confirmPoint(false, openMenu) : savePoint() }, 'Stand merken'),
+      ...(handlers.hasCheckpoint() ? [restoreButton(openMenu)] : []),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Neues Spiel?'),
         el('p', {}, 'Achtung: Dein aktueller Spielstand geht verloren.'),
@@ -423,6 +447,7 @@ export function createUI(root, handlers) {
       el('p', {}, won ? 'Du hast beide Bosse im Kohlental aufgehalten.' : 'Die Automaten haben das Tal überrannt.'),
       el('button', {class: 'btn wide', onclick: () => openReport(handlers.getReports().length - 1, () => openEnd(won, lines))}, 'Wellenbericht öffnen'),
       ...lines.map(([k, v]) => el('div', { class: 'line' }, el('span', {}, k), el('b', {}, v))),
+      ...(handlers.hasCheckpoint() ? [restoreButton(() => openEnd(won, lines))] : []),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neue Partie'),
     );
     modalLocked = true;

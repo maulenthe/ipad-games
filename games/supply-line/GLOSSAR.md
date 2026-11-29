@@ -90,3 +90,5 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Forschungspunkte (FP)** | Währung der Forschung. Kommt nur aus Laboren. | Wissenspunkte |
 | **Forschung** | Der Baum mit drei Ästen: Industrie, Logistik, Feuerkraft. | Tech-Baum (im Spieltext) |
 | **erforschen** | Einen Knoten der Forschung mit FP freischalten. | kaufen, lernen |
+| **Gemerkter Stand** | Zeitpunkt, den du im Menü selbst speicherst und wieder laden kannst. | Speicherpunkt |
+| **Wellenbericht** | Übersicht der Lieferungen, verlorenen Leben und Engpässe einer Welle. | Verlauf |

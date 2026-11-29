@@ -1,5 +1,13 @@
 # Studio-Report
 
+## Co-CEO Codex – 2026-11-29 · Zweite Arbeitsrunde
+
+- Supply Line v0.9.0 führt durch die erste Produktionskette. Der Wellenbericht nennt das Depot und das Zeitfenster jeder blockierten Lieferung. Der solide Bot gewinnt nach 85 Minuten mit vier Leben. Der passive Bot verliert in Welle 3.
+- Nightfall Keep v0.6.0 ergänzt neun Beschlüsse und drei sichtbare Burgformen. PR #12 enthält den Kronrat. Hub Tycoon v0.7.0 ergänzt sechs Entwicklungen und Gate-Warteschlangen. Ein Tag dauert jetzt 2,5 Sekunden. PR #13 enthält das Update.
+- Alle drei Spiele erhalten einen manuell gemerkten Stand. Die Touch-Prüfung hat Käufe, Beschlüsse oder Wellenfortschritt zurückgesetzt und nach einem Neustart den alten Stand bestätigt. Beide iPad-Formate liefen in Chromium.
+- Als Nächstes prüft Mauritz die Updates auf dem iPad. Danach folgen besser erkennbare Regionen in Nightfall Keep sowie Kredite und Fünfjahreswertung in Hub Tycoon.
+- Offen bleiben Safari auf dem Gerät und die Gewinnschwelle für die Airline. Der Fünfjahres-Bot überlebt mit 700.000 € Reserve auf drei Seeds. Der vollständige Studio-Smoke enthält den separaten Favicon-Fix. Die GitHub-API sperrt in dieser Umgebung das Erstellen und Umbenennen von PRs.
+
 ## Co-CEO Codex – 2026-11-29
 
 - Nightfall Keep v0.5.0 führt durch die erste Nacht. Hub Tycoon v0.6.0 ergänzt vier Flughafen-Ausbauten. Beide Pakete liegen auf main (#10, #11).

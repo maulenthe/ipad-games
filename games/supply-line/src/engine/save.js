@@ -14,6 +14,8 @@ export function createSaver(slug) {
     return raw ? deserialize(raw) : null;
   }
 
+  const checkpointKey = `${slug}:checkpoint`;
+
   function storage() {
     try { return window.localStorage; } catch { return null; }
   }
@@ -40,6 +42,23 @@ export function createSaver(slug) {
         console.warn('Spielstand defekt, versuche Backup', e);
       }
       try { return read(backupKey); } catch { return null; }
+    },
+    hasCheckpoint() {
+      try { return Boolean(storage()?.getItem(checkpointKey)); } catch { return false; }
+    },
+    markCheckpoint(state, step = null) {
+      try {
+        const target = storage();
+        if (!target) return false;
+        target.setItem(checkpointKey, JSON.stringify({ game: serialize(state), step }));
+        return true;
+      } catch { return false; }
+    },
+    readCheckpoint() {
+      try {
+        const snapshot = JSON.parse(storage()?.getItem(checkpointKey));
+        return { state: deserialize(snapshot.game), step: snapshot.step };
+      } catch { return null; }
     },
     clear() {
       try { storage()?.removeItem(key); storage()?.removeItem(backupKey); } catch { /* ignore */ }

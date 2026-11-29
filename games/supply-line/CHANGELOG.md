@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.0 – 2026-11-29 · Wellenbericht und gemerkter Spielstand
+
+Der Wellenbericht zeigt angekommene Lieferungen und verlorene Leben. Jeder Engpass nennt das Feld und das Zeitfenster ab Wellenstart. Im Menü kannst du einen Stand merken. Du kannst ihn auch nach einer Niederlage laden. Spielstände der Version 8 laufen weiter.
+
 ## v0.8.4 – 2026-11-29 · Die erste Produktionskette
 
 Sieben Schritte führen dich vom Hauptquartier bis zur zweiten Welle. Entscheide selbst, ob du Rufbonus nimmst oder Munition sammelst. Starte das Tutorial im Menü erneut.

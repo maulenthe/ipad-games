@@ -62,6 +62,7 @@ const cam = createCamera({
   bounds: { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T },
 });
 
+let boot = document.getElementById('boot');
 const renderer = createRenderer(canvas);
 function resize() {
   const w = window.innerWidth;
@@ -105,6 +106,22 @@ const ui = createUI(document.getElementById('ui'), {
   onModal(open) {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
+  },
+  hasCheckpoint: () => saver.hasCheckpoint(),
+  onMark: () => saver.markCheckpoint(state, meta.step),
+  onRestore() {
+    const point = saver.readCheckpoint();
+    if (!point || !saver.save(point.state)) return false;
+    meta.step = Number.isInteger(point.step) ? point.step : CONFIG.tutorial.length;
+    saver.saveMeta(meta);
+    ui.resetMessages();
+    state = point.state;
+    tool = null;
+    selectedId = null;
+    flow.reset();
+    endShown = false;
+    prevPhase = state.phase;
+    return true;
   },
   onNewGame: newGame,
   onRestart() { meta.step = 0; newGame(); speed = 1; ui.setSpeed(speed); },
@@ -528,6 +545,7 @@ const loop = createLoop({
     updateValidGrid();
     updateUI();
     renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, time: state.time, now: performance.now() / 1000 });
+    if (boot) { boot.remove(); boot = null; }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

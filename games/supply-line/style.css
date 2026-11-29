@@ -314,3 +314,12 @@ textarea {
 .guide-focus { outline: 3px solid var(--accent); outline-offset: 1px; }
 .modal { z-index: 4; }
 .guide.hidden, .guide .hidden, .guide-ring.hidden { display: none; }
+
+#boot {
+  position: fixed; inset: 0; z-index: 3; display: grid; place-content: center;
+  justify-items: center; gap: 12px; background: inherit; color: var(--text, CanvasText);
+  pointer-events: none; font-size: 16px;
+}
+#boot strong { font-size: 30px; }
+#boot img { border-radius: 22px; }
+#boot span { color: var(--muted, GrayText); }
