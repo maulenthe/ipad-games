@@ -47,3 +47,7 @@ Musik: Tag – leichte Laute/Harfe-artige Arpeggien; Nacht – tiefere, langsame
 4. Wellenvorschau erklären, Nacht beginnen.
 5. Feuerregen einsetzen.
 6. Morgen: Einkommen. Region erobern erklären (sobald verfügbar). Danach frei spielen.
+
+## Burg im Kronrat
+
+Die Handelsburg trägt eine gestreifte Markise über drei Arkaden. Das Torhaus der Militärburg hat Zinnen und ein Fallgatter. Über der Kuppel der Magieburg steht ein goldener Stern. Die Umrisse bleiben auch bei Nacht sichtbar.

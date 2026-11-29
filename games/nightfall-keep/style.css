@@ -174,3 +174,12 @@ textarea {
   pointer-events: none; border: 3px solid var(--accent); border-radius: 50%; box-shadow: 0 0 0 2px var(--text); }
 .guide-focus { outline: 3px solid var(--accent-text); outline-offset: 1px; }
 .modal { z-index: 4; }
+
+.council-panel { width: min(920px, 92vw); }
+.council-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.council-grid h3 { margin: 10px 0 6px; }
+.decree { display: grid; gap: 5px; width: 100%; margin: 8px 0; min-height: 108px;
+  text-align: left; background: var(--field); box-shadow: none; }
+.decree span { font-size: 15px; font-weight: normal; }
+.decree small { color: var(--accent-text); font-size: 13px; }
+.decree:disabled { opacity: 1; border-style: dashed; background: var(--panel-solid); }

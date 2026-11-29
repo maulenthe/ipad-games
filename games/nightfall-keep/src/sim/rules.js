@@ -27,6 +27,7 @@ function factor(state, field, preferLower = false) {
 export function upgradeOptions(state, building) {
   const { type, level, path } = building;
   if (building.ruined || level >= 3) return [];
+  if (level === 2 && ['archer', 'mage', 'barracks', 'palisade'].includes(type) && state.council.ranks.military < 2) return [];
   const discount = factor(state, 'upgradeFactor', true);
   return (path ? [path] : Object.keys(CONFIG.upgrades[type])).map((key) => {
     const def = buildingDef(type, level + 1, key);
@@ -49,7 +50,8 @@ export function farmSupport(state) {
 export function buildCostOf(state, type) {
   const def = CONFIG.buildings[type];
   const f = def.slot === 'wall' ? factor(state, 'wallCostFactor', true) : 1;
-  return Math.ceil(def.cost * f);
+  const discount = type === 'palisade' && state.council.ranks.military >= 1 ? CONFIG.council.effects.wallDiscount : 0;
+  return Math.ceil(def.cost * f * (1 - discount));
 }
 
 export function rebuildCostOf(state, type, level = 1, path = null) {

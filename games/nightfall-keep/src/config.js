@@ -3,10 +3,32 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.5.0',
+  version: '0.6.0',
 };
 
 export const CONFIG = {
+  council: {
+    nightPoints: 1, bossPoints: 3, bossNights: [10, 20, 30], openRanks: 2,
+    effects: { taxes: 4, regionIncome: 3, mineIncome: 14, wallDiscount: 0.2,
+      troopBonus: 5, cooldownReduction: 4, extraRadius: 20, castleHeal: 90 },
+    branches: {
+      economy: { name: 'Wirtschaft', nodes: [
+        { id: 'taxes', name: 'Burgsteuer', cost: 1, desc: 'Die Burg bringt jeden Morgen 4 Gold mehr.' },
+        { id: 'trade', name: 'Handelsstraßen', cost: 1, desc: 'Jede eroberte Region bringt jeden Morgen 3 Gold.' },
+        { id: 'mint', name: 'Münzrecht', cost: 3, desc: 'Jede intakte Mine bringt jeden Morgen 14 Gold mehr.' },
+      ] },
+      military: { name: 'Militär', nodes: [
+        { id: 'timber', name: 'Baukolonnen', cost: 1, desc: 'Neue Palisaden kosten 20 % weniger Gold.' },
+        { id: 'arsenal', name: 'Zeughaus', cost: 1, desc: 'Baue Bogenturm, Magierturm, Kaserne und Palisade bis Stufe 3 aus.' },
+        { id: 'guard', name: 'Königsgarde', cost: 3, desc: 'Jeder Trupp verursacht pro Treffer 5 Schaden mehr.' },
+      ] },
+      magic: { name: 'Magie', nodes: [
+        { id: 'embers', name: 'Glutkern', cost: 1, desc: 'Feuerregen lädt 4 Sekunden schneller.' },
+        { id: 'circle', name: 'Feuerkreis', cost: 1, desc: 'Feuerregen trifft Gegner in einem um 20 Einheiten größeren Umkreis.' },
+        { id: 'ward', name: 'Burgsegen', cost: 3, desc: 'Heile nachts bis zu 90 Burg-LP. Burgsegen und Feuerregen teilen die Abklingzeit.' },
+      ] },
+    },
+  },
   guide: [
     { event: 'selectHouse', building: 'house', text: 'Schütze die Burg. Tippe auf den markierten Bauplatz für dein Haus.' },
     { event: 'house', building: 'house', text: 'Baue ein Haus. Es bringt jeden Morgen Gold.' },

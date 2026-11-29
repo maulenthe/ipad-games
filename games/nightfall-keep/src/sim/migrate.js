@@ -5,7 +5,13 @@
 import { SAVE_VERSION, createState } from './state.js';
 import { buildMap, buildPaths } from './map.js';
 
+import { newCouncil } from './council.js';
+
 const STEPS = {
+  4: (s) => {
+    s.council = newCouncil(s.phase === 'won' ? s.night : s.night - 1);
+    return s;
+  },
   // v1 was the foundation build without gameplay (only tile markers):
   // start a fresh realm, keeping the seed.
   1: (s) => {

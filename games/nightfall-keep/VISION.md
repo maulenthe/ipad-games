@@ -50,6 +50,9 @@ Jede überlebte Nacht gibt **1 Kronpunkt**, Bosse geben 3. Drei Äste: **Wirtsch
 (Stufe-3-Upgrades, neue Truppen), **Magie** (neue Königsfähigkeiten, Mana-Regeneration). Ein voller Ast ist bis Nacht 30 möglich,
 alle drei nicht → echte Entscheidung.
 
+In den ersten acht Nächten kannst du zwei Beschlüsse je Ast frei kombinieren. Der dritte Beschluss legt die Spezialisierung fest.
+Die Handelsburg erhält eine Markthalle, die Militärburg ein Torhaus und die Magieburg eine Sternwarte. Ein gemerkter Stand erlaubt die Rückkehr vor den Beschluss.
+
 ## 6. Gegner
 
 Plünderer (Standard), Wölfe (schnell, in Rudeln), Rammböcke (gegen Mauern), Fledermausschwärme (fliegen über Mauern),

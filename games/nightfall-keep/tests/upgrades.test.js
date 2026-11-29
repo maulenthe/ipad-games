@@ -13,6 +13,7 @@ import { DT, playGame, solidBot } from './helpers.js';
 function realm() {
   const state = createState(42);
   state.gold = 1000;
+  state.council.ranks.military = 2; // Test both building paths through the armoury.
   return state;
 }
 
@@ -102,7 +103,8 @@ test('upgrade preserves damage proportion, and rebuilding and reloading preserve
 });
 
 test('v3 loads intact buildings and ruins at level 1 even during a night', () => {
-  const state = realm();
+  const state = createState(42);
+  state.gold = 1000;
   const wall = build(state, 'palisade');
   const house = build(state, 'house');
   Object.assign(wall.building, { ruined: true, hp: 0 });
@@ -110,6 +112,7 @@ test('v3 loads intact buildings and ruins at level 1 even during a night', () =>
   step(state, DT);
   const v3 = structuredClone(state);
   v3.saveVersion = 3;
+  delete v3.council;
   for (const slot of [wall, house]) {
     delete v3.slots[slot.id].building.level;
     delete v3.slots[slot.id].building.path;
@@ -197,6 +200,11 @@ test('knights increase LP for existing and newly trained troops, and spears exte
     t.cd = 0;
     stepTroops(state, DT, (_, __, amount) => { damage += amount; });
     assert.equal(damage, spear.troopDamage * (1 + spear.antiHeavy));
+    state.council.specialty = 'military';
+    t.cd = 0;
+    stepTroops(state, DT, (_, __, amount) => {
+      assert.equal(amount, (spear.troopDamage + CONFIG.council.effects.troopBonus) * spear.antiHeavy);
+    });
   } finally {
     delete CONFIG.enemies.mountedTest;
   }
@@ -302,6 +310,10 @@ test('upgrading towers competes with building new towers over the same seeds', (
     let towers = 0;
     const bot = {
       day(state) {
+        if (withUpgrades && state.council.ranks.military < 2 && state.council.points) {
+          const node = CONFIG.council.branches.military.nodes[state.council.ranks.military];
+          act(state, { type: 'decree', branch: 'military', id: node.id });
+        }
         if (withUpgrades && state.night >= 3) {
           const slot = state.slots.find((s) => s.building?.type === 'archer' && !s.building.ruined && s.building.level < 3);
           if (slot && applyAction(state, { type: 'upgrade', slot: slot.id, path: 'longbow' }).ok) upgrades++;

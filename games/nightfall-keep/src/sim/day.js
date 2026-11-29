@@ -4,11 +4,18 @@ import { planNight } from './waves.js';
 import { castleMaxHp, maxHpOf, buildingDef } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
 
+import { nightReward } from './council.js';
+
 /** Gold the realm earns at the next morning. */
 export function morningIncome(state) {
+  const rank = state.council.ranks.economy;
+  const bonuses = CONFIG.council.effects;
   let income = CONFIG.economy.castleIncome;
+  if (rank >= 1) income += bonuses.taxes;
+  if (rank >= 2) income += bonuses.regionIncome * state.regions.filter(r => r.owned && r.ring > 0).length;
   for (const s of state.slots) {
     const b = s.building;
+    if (rank >= 3 && b?.type === 'mine' && !b.ruined) income += bonuses.mineIncome;
     if (b && !b.ruined) income += buildingDef(b.type, b.level, b.path).income || 0;
   }
   return income;
@@ -24,6 +31,7 @@ export function startNight(state) {
 /** Night survived: repairs, income, next plan or victory. */
 export function morning(state) {
   const survived = state.night;
+  state.council.points += nightReward(survived);
   let ruins = 0;
   for (const s of state.slots) {
     const b = s.building;

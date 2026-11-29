@@ -152,7 +152,7 @@ export function stepTroops(state, dt, damageEnemy) {
         t.cd = T.interval;
         const enemy = CONFIG.enemies[e.type];
         const bonus = enemy.mounted || enemy.boss ? def.antiHeavy ?? 1 : 1;
-        damageEnemy(state, e, (def.troopDamage ?? T.damage) * bonus);
+        damageEnemy(state, e, ((def.troopDamage ?? T.damage) + (state.council.specialty === 'military' ? CONFIG.council.effects.troopBonus : 0)) * bonus);
       }
     } else {
       t.cd = Math.min(t.cd, T.interval * 0.5);

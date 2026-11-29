@@ -44,3 +44,5 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Pfad** | Spezialisierung ab Stufe 2. Stufe 3 setzt denselben Pfad fort. | — |
 | **Magierturm** | Turm, der Gegner im Umkreis des Ziels trifft. | — |
 | **Hof** | Gebäude, das Nahrung für zusätzliche Truppen liefert. | — |
+| **Gemerkter Stand** | Zeitpunkt, den du im Menü selbst speicherst und wieder laden kannst. | Speicherpunkt |
+| **Kronpunkt (KP)** | Währung für Beschlüsse im Kronrat. | Talentpunkt |

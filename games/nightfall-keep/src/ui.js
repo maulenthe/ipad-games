@@ -3,6 +3,8 @@ import { GAME, CONFIG } from './config.js';
 import { buildOptions, conquestInfo } from './sim/actions.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 
+import { decreeReason } from './sim/council.js';
+
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 
@@ -24,9 +26,10 @@ export function createUI(root, handlers) {
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
       s === 0 ? '❚❚' : `${s}×`));
+  const councilButton = el('button', {class: 'btn', onclick: openCouncil}, 'Kronrat');
   const bar = el('div', { class: 'hud-bar' },
     el('div', { class: 'hud-title pill' }, GAME.title, el('span', { class: 'hud-ver' }, `v${GAME.version}`)),
-    resources,
+    resources, councilButton,
     el('div', { class: 'hud-right' }, ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
@@ -58,10 +61,59 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal) closeModal(); });
 
+  function openCouncil() {
+    const state = handlers.getState();
+    const council = state.council;
+    const columns = Object.entries(CONFIG.council.branches).map(([branch, def]) => {
+      const rank = council.ranks[branch];
+      return el('section', {}, el('h3', {}, def.name), ...def.nodes.map((node, index) => {
+        const active = index < rank;
+        const reason = decreeReason(state, branch, node.id);
+        const button = el('button', {class: 'btn decree', 'data-decree': node.id, onclick: () => {
+          if (handlers.onDecree(branch, node.id)) openCouncil();
+        }}, el('b', {}, node.name), el('span', {}, node.desc),
+        el('small', {}, active ? '✓ Beschlossen' : (index >= CONFIG.council.openRanks && council.specialty && council.specialty !== branch)
+          ? 'Andere Spezialisierung gewählt' : node.cost + (node.cost === 1 ? ' Kronpunkt' : ' Kronpunkte')));
+        button.disabled = !!reason;
+        return button;
+      }));
+    });
+    openModal(el('div', {class: 'sheet-head'}, el('h2', {}, 'Kronrat · ' + council.points + ' KP'),
+      el('button', {class: 'btn', 'aria-label': 'Schließen', onclick: closeModal}, '✕')),
+      el('p', {}, council.specialty ? 'Deine Spezialisierung: ' + CONFIG.council.branches[council.specialty].name
+        : 'Überstehe Nächte für Kronpunkte. Der dritte Beschluss eines Astes legt deine Spezialisierung fest.'),
+      el('div', {class: 'council-grid'}, ...columns));
+    modal.firstElementChild.classList.add('council-panel');
+  }
+
+  function savePoint() {
+    if (handlers.onMark()) { closeModal(); showToast('Stand gemerkt.'); }
+    else showToast('Speichern fehlgeschlagen. Prüfe den freien Gerätespeicher.');
+  }
+
+  function confirmPoint(restore, cancel) {
+    openModal(
+      el('h2', {}, restore ? 'Gemerkten Stand laden?' : 'Gemerkten Stand ersetzen?'),
+      el('p', {}, restore ? 'Du kehrst zum gemerkten Zeitpunkt zurück.' : 'Der aktuelle Zeitpunkt ersetzt deinen gemerkten Stand.'),
+      el('button', { class: 'btn wide accent', onclick: () => {
+        if (!restore) { savePoint(); return; }
+        if (handlers.onRestore()) { closeModal(); showToast('Gemerkten Stand geladen.'); }
+        else showToast('Laden fehlgeschlagen. Dein aktueller Stand bleibt erhalten.');
+      } }, restore ? 'Stand laden' : 'Stand ersetzen'),
+      el('button', { class: 'btn wide', onclick: cancel }, 'Abbrechen'),
+    );
+  }
+
+  function restoreButton(cancel) {
+    return el('button', { class: 'btn wide', onclick: () => confirmPoint(true, cancel) }, 'Gemerkten Stand laden');
+  }
+
   function openMenu() {
     openModal(
       el('h2', {}, GAME.title),
       el('button', { class: 'btn wide', onclick: closeModal }, 'Weiterspielen'),
+      el('button', { class: 'btn wide', onclick: () => handlers.hasCheckpoint() ? confirmPoint(false, openMenu) : savePoint() }, 'Stand merken'),
+      ...(handlers.hasCheckpoint() ? [restoreButton(openMenu)] : []),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Neues Spiel?'),
         el('p', {}, 'Der aktuelle Spielstand geht verloren.'),
@@ -118,7 +170,8 @@ export function createUI(root, handlers) {
   const fr = CONFIG.abilities.fireRain;
   const abilityBtn = el('button', { class: 'btn ability', onclick: () => handlers.onArmAbility('fireRain') },
     el('span', { class: 'ab-icon' }, fr.icon), el('span', { class: 'ab-name' }, fr.name), el('span', { class: 'ab-cd' }, ''));
-  const abilityBar = el('div', { class: 'ability-bar hidden' }, abilityBtn);
+  const wardButton = el('button', {class: 'btn', onclick: handlers.onWard}, 'Burgsegen');
+  const abilityBar = el('div', { class: 'ability-bar hidden' }, abilityBtn, wardButton);
   root.append(abilityBar);
 
   // --- Hint banner -------------------------------------------------------------
@@ -192,6 +245,7 @@ export function createUI(root, handlers) {
           el('span', { class: 'opt-cost' }, `🪙 ${cost}`)));
       } else {
         const options = upgradeOptions(state, b);
+        if (b.level === 2 && !options.length) body.push(el('p', {class: 'muted'}, 'Stufe 3 braucht das Zeughaus im Kronrat.'));
         if (b.level === 1) body.push(el('p', { class: 'muted' }, 'Wähle einen Pfad für Stufe 2 und 3.'));
         for (const { path, level, def, cost } of options) {
           body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onUpgrade(slot.id, path) },
@@ -249,6 +303,7 @@ export function createUI(root, handlers) {
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
         ...row('Verdientes Gold', st.goldEarned)),
+      ...(handlers.hasCheckpoint() ? [restoreButton(() => showEnd(state))] : []),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neues Spiel starten'),
     );
   }
@@ -316,9 +371,13 @@ export function createUI(root, handlers) {
       const night = state.phase === 'night';
       const ab = state.abilities.fireRain;
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}`;
+      const key = `${state.phase}|${state.night}|${Math.ceil(ab.cd)}|${view.armed}|${left}|${view.hint}|${state.council.points}|${state.council.specialty}`;
       if (key === lastHud) return;
       lastHud = key;
+      councilButton.classList.toggle('hidden', !day || state.night === 1);
+      councilButton.textContent = 'Kronrat · ' + state.council.points + ' KP';
+      wardButton.classList.toggle('hidden', state.council.specialty !== 'magic');
+      wardButton.disabled = ab.cd > 0;
       mainBtn.disabled = night;
       mainBtn.textContent = day ? `🌙 Nacht ${state.night} starten` : night ? `⚔ Noch ${left} Gegner` : 'Ergebnis zeigen';
       mainBtn.classList.toggle('ended', !day && !night);

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.0 – 2026-11-29 · Kronrat und Spezialisierungen
+
+Jede überlebte Nacht bringt Kronpunkte. Kombiniere die ersten Beschlüsse aus Wirtschaft, Militär und Magie. Der dritte Beschluss legt deine Spezialisierung fest. Die Burg erhält eine Markthalle, ein Torhaus oder eine Sternwarte. Im Menü kannst du vor einem Beschluss einen Stand merken und wieder laden.
+
 ## v0.5.0 – 2026-11-29 · Die erste Nacht
 
 Die erste Partie führt dich vom Hausbau bis zur ersten Region im Nebel. Überspringe das Tutorial jederzeit. Starte es im Menü erneut.

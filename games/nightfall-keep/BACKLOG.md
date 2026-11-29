@@ -7,9 +7,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-29)
 
-**Stand:** v0.4.0 ergänzt Upgrade-Pfade, Hof und Magierturm. Audio ist gestrichen.
+**Stand:** v0.6.0 ergänzt neun Beschlüsse für die ersten acht Nächte.
 
-**Nächster Schritt:** NK-004 Kronrat.
+**Nächster Schritt:** NK-013 verbessert die Regionen. NK-005 erweitert das Reich auf 30 Nächte.
 
 **Architektur (kurz):**
 1. `src/config.js` enthält alle Zahlen: Karte (`map.ringRegions`), Gebäude, Truppen, Eroberung, Wellen (`nights.waves`), Grenzen (`limits`).
@@ -25,8 +25,6 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 4. Ändert sich der Zustand: `SAVE_VERSION` in `state.js` erhöhen und eine Migration in `migrate.js` mit Test schreiben.
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
-
-### NK-004 Kronrat-Baum (VISION §5)
 
 ## Als Nächstes
 
@@ -55,6 +53,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-004 Kronrat und Spezialisierungen – v0.6.0
 
 - NK-011 Die erste Nacht – v0.5.0
 

@@ -7,6 +7,8 @@ import { planNight } from './waves.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
 import { onBarracksBuilt, spendTroops, refreshTroopHp } from './troops.js';
 
+import { enact, rainCooldown } from './council.js';
+
 const fail = (reason) => ({ ok: false, reason });
 
 /** Base cost (without realm modifiers) – kept for tests and simple callers. */
@@ -48,6 +50,16 @@ function slotFrom(state, id) {
 export function applyAction(state, action) {
   if (!action || typeof action !== 'object') return fail('Ungültige Aktion');
   switch (action.type) {
+    case 'decree': return enact(state, action.branch, action.id);
+    case 'ward': {
+      if (state.phase !== 'night' || state.council.specialty !== 'magic') return fail('Der Burgsegen braucht die Spezialisierung Magie und eine laufende Nacht.');
+      const ability = state.abilities.fireRain;
+      if (ability.cd > 0) return fail('Die Königsfähigkeit lädt noch.');
+      if (state.castle.hp >= state.castle.maxHp) return fail('Die Burg hat alle Lebenspunkte.');
+      state.castle.hp = Math.min(state.castle.maxHp, state.castle.hp + CONFIG.council.effects.castleHeal);
+      ability.cd = rainCooldown(state);
+      return { ok: true };
+    }
     case 'build': {
       if (state.phase !== 'day') return fail('Bauen geht nur bei Tag');
       const slot = slotFrom(state, action.slot);
@@ -128,7 +140,7 @@ export function applyAction(state, action) {
       if (!Number.isFinite(action.x) || !Number.isFinite(action.y)) return fail('Ungültiges Ziel');
       if (state.strikes.length >= CONFIG.limits.strikes) return fail('Zu viele Zauber gleichzeitig');
       const def = CONFIG.abilities.fireRain;
-      ab.cd = def.cooldown;
+      ab.cd = rainCooldown(state);
       state.strikes.push({ x: action.x, y: action.y, t: def.delay, max: def.delay });
       return { ok: true };
     }

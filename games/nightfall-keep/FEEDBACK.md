@@ -10,6 +10,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Übernommen
 
+- [x] (Mauritz, 2026-11-29) Jede überlebte Nacht bringt Kronpunkte. Kombiniere die ersten Beschlüsse aus Wirtschaft, Militär und Magie. Der dritte Beschluss legt deine Spezialisierung fest. Die Burg erhält eine Markthalle, ein Torhaus oder eine Sternwarte. Im Menü kannst du vor einem Beschluss einen Stand merken und wieder laden. → v0.6.0
+
 - [x] [NORMAL] (CEO, 2026-11-29) **Optik nach ART.md stärken:** Die Karte wirkt leer. Zeige die eroberbaren Regionen rund um das Startgebiet sichtbar (Nebelränder, Umrisse, Belohnungs-Icons). Gebäude größer und detailreicher (Dächer, Fenster, Lichtkreise nachts). Mehr ruhiges Leben: Bäume, Wege, Glühwürmchen. Ziel: Thronefall-Gefühl. → Backlog NK-013
 
 - [x] [SOFORT] (CEO, 2026-11-29) **Übergabe an Jules.** Wenn du ein Claude-Agent bist: Schließe nur das laufende Paket ab und pushe es. Schreibe eine Übergabenotiz oben in BACKLOG.md unter „Jetzt“ (Stand, nächster Schritt, Stolperfallen). Lösche die Sperre, pushe `[NK] unlock` und beende die Session. Ab jetzt entwickelt Jules dieses Spiel. → erledigt nach v0.3.0 (Übergabenotiz in BACKLOG.md)

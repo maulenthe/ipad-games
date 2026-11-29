@@ -1,5 +1,6 @@
 import { buildingDef } from './sim/rules.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
+import { rainRadius } from './sim/council.js';
 import { CONFIG } from './config.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
@@ -498,7 +499,51 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.roundRect(-R * 0.4, -R * 0.1, R * 0.8, R * 0.6, 4); ctx.fill();
     ctx.fillStyle = windowColor();
     ctx.beginPath(); ctx.roundRect(-R * 0.12, R * 0.08, R * 0.24, R * 0.32, [R * 0.12, R * 0.12, 0, 0]); ctx.fill();
+    drawCastleSpecialty(state.council.specialty, R);
     hpBar(0, R + 14, 70, state.castle.hp / state.castle.maxHp);
+  }
+
+  function drawCastleSpecialty(specialty, radius) {
+    if (!specialty) return;
+    ctx.save();
+    ctx.scale(radius, radius);
+    if (specialty === 'economy') {
+      // A tiled market hall and three open arches reach beyond the east wall.
+      ctx.fillStyle = P.stone;
+      ctx.fillRect(0.28, -0.12, 1.12, 0.86);
+      for (let i = 0; i < 3; i++) {
+        const x = 0.34 + i * 0.35;
+        ctx.fillStyle = A.woodDark;
+        ctx.beginPath(); ctx.roundRect(x, 0.23, 0.25, 0.52, [0.12, 0.12, 0, 0]); ctx.fill();
+        ctx.fillStyle = i % 2 ? P.roof : A.gold;
+        ctx.beginPath(); ctx.moveTo(x + 0.06, -0.30); ctx.lineTo(x + 0.4, -0.30);
+        ctx.lineTo(x + 0.34, 0.18); ctx.lineTo(x - 0.06, 0.18); ctx.closePath(); ctx.fill();
+      }
+    } else if (specialty === 'military') {
+      // A square fortified gate with a striped portcullis and battlements.
+      ctx.fillStyle = A.towerTop;
+      ctx.fillRect(-0.52, -1.21, 1.04, 1.63);
+      for (let i = 0; i < 3; i++) ctx.fillRect(-0.52 + i * 0.4, -1.50, 0.23, 0.34);
+      ctx.fillStyle = P.stone;
+      ctx.beginPath(); ctx.roundRect(-0.28, -0.36, 0.56, 0.80, [0.28, 0.28, 0, 0]); ctx.fill();
+      ctx.fillStyle = A.woodDark;
+      for (let i = -1; i <= 1; i++) ctx.fillRect(i * 0.14 - 0.025, -0.18, 0.05, 0.60);
+    } else if (specialty === 'magic') {
+      // Offset the observatory so its spire clears the build slot behind the keep.
+      ctx.translate(0.55, 0.15);
+      ctx.scale(0.85, 0.85);
+      ctx.fillStyle = P.stone;
+      ctx.fillRect(-0.31, -1.10, 0.62, 0.88);
+      ctx.fillStyle = A.grove;
+      ctx.beginPath(); ctx.moveTo(0, -1.81);
+      ctx.bezierCurveTo(-0.09, -1.47, -0.68, -1.33, -0.36, -1.02);
+      ctx.lineTo(0.36, -1.02); ctx.bezierCurveTo(0.68, -1.33, 0.09, -1.47, 0, -1.81); ctx.fill();
+      ctx.fillStyle = A.light;
+      ctx.beginPath(); ctx.moveTo(0, -2.19); ctx.lineTo(0.07, -2.01); ctx.lineTo(0.23, -1.94);
+      ctx.lineTo(0.07, -1.88); ctx.lineTo(0, -1.74); ctx.lineTo(-0.07, -1.88);
+      ctx.lineTo(-0.23, -1.94); ctx.lineTo(-0.07, -2.01); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
   }
 
   // --- Enemies, missiles, effects ----------------------------------------------------
@@ -548,13 +593,13 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = alpha(A.fire, 0.85);
       ctx.lineWidth = 3 / z;
       ctx.setLineDash([10 / z, 8 / z]);
-      ctx.beginPath(); ctx.arc(s.x, s.y, fr.radius, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(s.x, s.y, rainRadius(state), 0, TAU); ctx.stroke();
       ctx.setLineDash([]);
       // A few glowing embers fall softly into the circle.
       ctx.fillStyle = A.fire;
       for (let i = 0; i < 7; i++) {
         const a = i * 0.9 + s.x * 0.01;
-        const r = fr.radius * (0.2 + ((i * 37) % 70) / 100);
+        const r = rainRadius(state) * (0.2 + ((i * 37) % 70) / 100);
         const tx = s.x + Math.cos(a) * r; const ty = s.y + Math.sin(a) * r;
         const h = (1 - k) * 160;
         ctx.globalAlpha = 0.4 + 0.6 * k;

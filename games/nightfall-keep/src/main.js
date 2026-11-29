@@ -154,9 +154,29 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
+  hasCheckpoint: () => saver.hasCheckpoint(),
+  onMark: () => saver.markCheckpoint(state, meta.step),
+  onRestore() {
+    const point = saver.readCheckpoint();
+    if (!point || !saver.save(point.state)) return false;
+    meta.step = Number.isInteger(point.step) ? point.step : CONFIG.guide.length;
+    saver.saveMeta(meta);
+    ui.clearToast();
+    setState(point.state);
+    return true;
+  },
   onNewGame: newGame,
   onGuideRestart() { meta.step = 0; newGame(); speed = 1; ui.setSpeed(speed); },
   onGuideSkip: finishGuide,
+  getState: () => state,
+  onDecree(branch, id) {
+    const r = dispatch({ type: 'decree', branch, id });
+    if (r.ok) { save(); selectSlot(null); }
+    return r.ok;
+  },
+  onWard() {
+    if (dispatch({ type: 'ward' }).ok) { armed = null; ui.showToast('Burgsegen heilt die Burg.'); save(); }
+  },
   tipsEnabled: () => meta.tips,
   onTips() { meta.tips = !meta.tips; saver.saveMeta(meta); },
   getExportCode: () => saver.exportCode(state),

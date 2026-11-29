@@ -1,4 +1,5 @@
 // Night simulation: spawning, enemy movement and attacks, towers, projectiles, abilities.
+import { rainRadius } from './council.js';
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { pointOnPath } from './map.js';
@@ -253,14 +254,16 @@ function stepProjectiles(state, dt) {
 }
 
 function stepStrikes(state, dt) {
+  if (!state.strikes.length) return;
+  const radius = rainRadius(state);
   const fr = CONFIG.abilities.fireRain;
   for (let i = state.strikes.length - 1; i >= 0; i--) {
     const s = state.strikes[i];
     s.t -= dt;
     if (s.t > 0) continue;
     state.strikes.splice(i, 1);
-    pushFx(state, { kind: 'blast', x: s.x, y: s.y, r: fr.radius, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
-    const r2 = fr.radius * fr.radius;
+    pushFx(state, { kind: 'blast', x: s.x, y: s.y, r: radius, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
+    const r2 = radius * radius;
     for (let j = state.enemies.length - 1; j >= 0; j--) {
       const e = state.enemies[j];
       const dx = e.x - s.x; const dy = e.y - s.y;
