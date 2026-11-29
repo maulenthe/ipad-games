@@ -19,7 +19,10 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
+      # Queued runs must see the PNGs of the run before them (no double orders, no rebase conflicts).
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
