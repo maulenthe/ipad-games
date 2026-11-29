@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.11.0',
+  version: '0.12.0',
 };
 
 export const CONFIG = {
@@ -327,6 +327,8 @@ export const CONFIG = {
   nights: {
     victoryNight: 30,
     shortCampaign: 10,
+    shortAssaults: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11],
+    shortAssaultInterval: 16,
     starCastleShare: 0.5,
     fastTailAfter: 42,
     fastTailSteps: 2,

@@ -21,7 +21,7 @@ applyCssTheme();
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
 const loaded = saver.load();
-let state = loaded ?? createState();
+let state = loaded ?? createState(undefined, 'normal', 'short');
 let started = Boolean(loaded);
 const meta = saver.loadMeta({ step: loaded ? CONFIG.guide.length : 0, tips: true, seen: [] });
 function progress(event) {
@@ -237,7 +237,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onToggleDebug() { debugOn = !debugOn; if (!debugOn) ui.setDebug(null); },
   onErrorContinue() { errorOpen = false; },
-  onErrorReload() { errorOpen = false; setState(saver.load() ?? createState()); },
+  onErrorReload() { errorOpen = false; setState(saver.load() ?? createState(undefined, 'normal', 'short')); },
   onBuild(slot, building) {
     if (dispatch({ type: 'build', slot, building }).ok) {
       if (guideStep(meta)) selectSlot(null); else ui.openSlot(state, state.slots[slot]);

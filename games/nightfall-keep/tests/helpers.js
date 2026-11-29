@@ -186,3 +186,31 @@ export const solidBot = {
     }
   },
 };
+
+// The short campaign can be won by daytime construction alone.
+export const wallCampaignBot = {
+  day(state) {
+    turtleBot.day(state);
+    for (const { id, building } of state.slots) {
+      if (building?.type === 'palisade' && !building.ruined && building.level < 3) {
+        applyAction(state, { type: 'upgrade', slot: id, path: 'stone' });
+      }
+    }
+  },
+};
+
+export const archerCampaignBot = {
+  day(state) {
+    rebuild(state);
+    defend(state, 1);
+    economy(state, 2);
+    defend(state, 2);
+    applyAction(state, { type: 'buyDecree', id: 'armory' });
+    for (const { id, building } of state.slots) {
+      if (building?.type === 'archer' && !building.ruined && building.level < 3) {
+        applyAction(state, { type: 'upgrade', slot: id, path: 'longbow' });
+      }
+    }
+    defend(state, 3);
+  },
+};

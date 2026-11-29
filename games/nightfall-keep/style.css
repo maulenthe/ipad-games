@@ -236,4 +236,5 @@ textarea {
   width: min(208px, 38vw); height: 8px; transform: translateX(-50%);
   accent-color: var(--accent-text); pointer-events: none !important;
 }
+.campaign-art { width: 100%; height: auto; max-height: 150px; object-fit: cover; }
 .panel .campaign-stars { display: flex; gap: 9px; color: var(--accent-text); font-size: 30px; }

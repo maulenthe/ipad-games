@@ -411,9 +411,12 @@ export function createUI(root, handlers) {
     const won = state.phase === 'won';
     const st = state.stats;
     const result = state.result;
+    const art = menuArt(state.phase);
+    art.classList.add('campaign-art');
     const row = (k, v) => [el('span', {}, k), el('b', {}, fmt(v))];
     openModal(
-      el('h2', {}, won ? '👑 Das Reich hält stand!' : '🔥 Die Burg ist gefallen'),
+      el('h2', {}, won ? 'Das Reich hält stand!' : 'Die Burg ist gefallen'),
+      art,
       el('p', {}, won
         ? `Du hast alle ${lastNight(state)} Nächte überstanden.`
         : `Die Gegner haben die Burg in Nacht ${state.night} eingenommen.`),
@@ -422,7 +425,9 @@ export function createUI(root, handlers) {
       won && result ? el('p', {}, result.castle ? 'Die Burg hatte am Ende mindestens die Hälfte ihrer LP.' : 'Der Burg fehlte am Ende mehr als die Hälfte ihrer LP.') : '',
       won && result ? el('p', {}, result.buildings ? 'Kein Gebäude ging verloren.' : 'In der Kampagne gingen Gebäude verloren.') : '',
       !won && result?.direction ? el('p', {}, 'Letzter Angriff aus ' + result.direction + ' · ' + result.enemy + '.') : '',
-      !won && result?.breach ? el('p', {}, 'An dieser Straße lag eine zerstörte Palisade bei ' + result.breach + '.') : '',
+      !won && result?.breach ? el('p', {}, 'Die Palisade in ' + result.breach + ' fiel in dieser Nacht.') : '',
+      !won && result?.defence === 'overflown' ? el('p', {}, 'Der Gegner überflog die Palisaden dieser Straße.') : '',
+      !won && result?.defence === 'open' && !result.breach ? el('p', {}, 'Auf dieser Straße stand keine intakte Palisade.') : '',
       el('div', { class: 'stats' },
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
