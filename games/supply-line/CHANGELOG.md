@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.18.0 – 2026-11-29 · Jedes Gut hat sein Bild
+- **Güter mit Icons:** Holz, Bolzen, Erz, Kohle, Eisen, Granaten, Öl, Brandöl, Kupfer und Spulen haben jetzt ein eigenes Bild.
+- **Lieferungen auf der Karte:** Jede Lieferung ist eine runde Marke mit dem Bild ihres Guts. So siehst du sofort, was gerade wohin fährt.
+- **Infopanel mit Bildern:** Munition, Lager, Eingang und Verbrauch zeigen das Gut. Schaden, Feuerrate, Reichweite, Trefferfläche, Durchschlag, Brand und Kettenblitz haben eigene Symbole.
+
 ## v0.17.0 – 2026-11-29 · Ziel und Wirkung auf einen Blick
 - **Dein Ziel steht immer oben:** Neben Gold und Leben zeigt eine Leiste jede Welle der Karte. Geschaffte Wellen sind golden, die laufende Welle blinkt, die Boss-Welle ist rot.
 - **Sterne live:** Drei Sterne neben der Leiste zeigen, wie viele Sterne ein Sieg mit deinen Leben jetzt bringt. Verlierst du zu viele Leben, erlischt ein Stern.

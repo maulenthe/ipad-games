@@ -2,6 +2,7 @@
 import { GAME, CONFIG } from './config.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from './render.js';
 import { THEME } from './theme.js';
+import { drawGoodIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -22,6 +23,17 @@ function iconCanvas(type, size = 40) {
   const ctx = c.getContext('2d');
   ctx.scale(2, 2);
   drawBuildingShape(ctx, type, 0, 0, size);
+  return c;
+}
+
+/** Small canvas with the icon of a good (Info-Pass, Punkt 1). */
+function goodIcon(good, size = 18) {
+  const c = el('canvas', { class: 'icon good', width: size * 2, height: size * 2 });
+  c.style.width = `${size}px`;
+  c.style.height = `${size}px`;
+  const ctx = c.getContext('2d');
+  ctx.scale(2, 2);
+  drawGoodIcon(ctx, good, size / 2, size / 2, size);
   return c;
 }
 
@@ -224,7 +236,7 @@ export function createUI(root, handlers) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; }
       return;
     }
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower, model.upgrade, model.paths, model.lab, model.hall]);
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2]]), model.refund, model.tower, model.upgrade, model.paths, model.lab, model.hall]);
     if (struct !== infoStruct) {
       infoStruct = struct;
       const status = el('div', { class: 'status' });
@@ -233,7 +245,7 @@ export function createUI(root, handlers) {
         el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('b', {}, model.name),
           el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
         status,
-        ...model.lines.map(([k], i) => el('div', { class: 'line' }, el('span', {}, k), values[i])),
+        ...model.lines.map(([k, , goods], i) => el('div', { class: 'line' }, el('span', { class: 'lk' }, ...(goods ?? []).map((g) => goodIcon(g)), k), values[i])),
       ];
       if (model.tower) {
         const id = model.id;

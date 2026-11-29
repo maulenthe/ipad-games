@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.17.0',
+  version: '0.18.0',
 };
 
 export const CONFIG = {
@@ -25,6 +25,7 @@ export const CONFIG = {
     deathTime: 0.3,
     deathParticles: 7,
     carrierTail: 0.35, // tiles
+    carrierToken: 0.44, // tiles – diameter of the carrier token with the goods icon
     bannerSeconds: 1.5,
     blastTime: 0.35, // mortar impact ring
     shellArc: 0.9, // tiles – peak height of a mortar shell

@@ -482,7 +482,7 @@ function infoModel() {
     lines.push(['Lager je Gut', `max. ${fmt(hqCap(state))}`]);
     for (const [a, z, tech] of HQ_PAIRS) {
       if (tech && !hasTech(state, tech)) continue;
-      lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`]);
+      lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`, [a, z]]);
     }
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
@@ -493,7 +493,7 @@ function infoModel() {
     const S = d.service;
     lines.push(['Wirkung', m.rate ? `+${Math.round((m.rate - 1) * 100)} % Feuerrate` : `−${Math.round((1 - m.ammo) * 100)} % Munition`]);
     lines.push(['Gewartete Türme', `${servedCount(state, b)} · Umkreis ${d.support.radius} Felder`]);
-    lines.push(['Eisen', `${b.input.iron} / ${capOf(state, b, 'iron')} · Vorrat ${Math.ceil(b.charge ?? 0)} s`]);
+    lines.push(['Eisen', `${b.input.iron} / ${capOf(state, b, 'iron')} · Vorrat ${Math.ceil(b.charge ?? 0)} s`, ['iron']]);
     lines.push(['Verbrauch', `1 Eisen pro ${S.ironSeconds} s Welle`]);
     hall = { mode: b.mode, modes: S.order.map((id) => ({ id, name: S.modes[id].name, desc: S.modes[id].desc })) };
   } else if (kind === 'support') {
@@ -512,7 +512,7 @@ function infoModel() {
     status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
     // One line per good: stock in the input and research points per unit (best first).
     for (const g of Object.keys(d.lab.fp)) {
-      lines.push([goodName(g), `${b.input[g] ?? 0} / ${capOf(state, b, g)} · ${d.lab.fp[g]} FP je Stück`]);
+      lines.push([goodName(g), `${b.input[g] ?? 0} / ${capOf(state, b, g)} · ${d.lab.fp[g]} FP je Stück`, [g]]);
     }
     const cycle = recipeTime(state, b);
     lines.push(['Forschung', rate(b, 'made', 'fp', 60 / cycle).replace('/min', ' FP/min')]);
@@ -525,34 +525,34 @@ function infoModel() {
     if (kind === 'tower') {
       const t = towerStats(b);
       const one = CONFIG.goods[t.ammo].one;
-      lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`]);
+      lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`, [t.ammo]]);
       // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
       const fast = rateFactor(state, b);
       const thrift = ammoFactor(state, b);
       const perShot = ammoUse(state, t.ammoPerShot) * thrift;
-      lines.push(['Verbrauch', `${fmtNum(perShot)}/Schuss · ${rate(b, 'used', t.ammo, (60 * fast / t.interval) * perShot)}`]);
-      if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} pro Stoß`], ['Brand', `${fmtNum(t.burnDps)} / s für ${fmtNum(t.burnTime)} s`]);
-      else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} pro Blitz · ${t.chain} Sprünge`], ['Schild', `${t.shieldMul}× Schaden am Schild`]);
-      else lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${t.ammoPerShot} ${goodName(t.ammo)}` : one}`]);
-      lines.push(['Feuerrate', `${Math.round((60 * fast) / t.interval)} Schuss / min`]);
+      lines.push(['Verbrauch', `${fmtNum(perShot)}/Schuss · ${rate(b, 'used', t.ammo, (60 * fast / t.interval) * perShot)}`, [t.ammo]]);
+      if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} pro Stoß`, ['damage']], ['Brand', `${fmtNum(t.burnDps)} / s für ${fmtNum(t.burnTime)} s`, ['burn']]);
+      else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} pro Blitz · ${t.chain} Sprünge`, ['chain']], ['Schild', `${t.shieldMul}× Schaden am Schild`]);
+      else lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${t.ammoPerShot} ${goodName(t.ammo)}` : one}`, ['damage']]);
+      lines.push(['Feuerrate', `${Math.round((60 * fast) / t.interval)} Schuss / min`, ['rate']]);
       const h = hallOf(state, b);
       // The values above already include the hall; this line names it (or why it does not work).
       if (h) lines.push(['Wartung', h.charge > 0 ? modeOf(h).name : 'Halle ohne Eisen']);
-      if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · ')]);
-      if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`]);
+      if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · '), [t.pierce ? 'pierce' : 'damage']]);
+      if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`, ['splash']]);
       const sig = signalFactor(state, b);
       const reach = t.range * sig;
-      lines.push(['Reichweite', `${t.minRange ? `${fmtNum(t.minRange)} bis ` : ''}${fmtNum(reach)} Felder${sig > 1 ? ' (Signal)' : ''}`]);
+      lines.push(['Reichweite', `${t.minRange ? `${fmtNum(t.minRange)} bis ` : ''}${fmtNum(reach)} Felder${sig > 1 ? ' (Signal)' : ''}`, ['range']]);
       tower = { target: b.target, prio: b.prio };
       paths = pathModel(b);
     } else {
       const r = d.recipe;
       for (const g in d.inCap ?? {}) {
-        lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${d.inCap[g]}`]);
+        lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${d.inCap[g]}`, [g]]);
         lines.push([`Verbrauch ${goodName(g)}`, rate(b, 'used', g, (r.in[g] * 60) / recipeTime(state, b))]);
       }
       for (const g in b.output) {
-        lines.push([`Lager ${goodName(g)}`, `${b.output[g]} / ${d.outCap}`]);
+        lines.push([`Lager ${goodName(g)}`, `${b.output[g]} / ${d.outCap}`, [g]]);
         lines.push([`Ausstoß ${goodName(g)}`, rate(b, 'made', g, (r.out[g] * 60) / recipeTime(state, b))]);
       }
       const ins = Object.entries(r.in).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');

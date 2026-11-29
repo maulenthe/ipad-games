@@ -340,6 +340,8 @@ textarea {
 .status.bad { color: var(--danger); }
 .line { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 15px; border-top: 1px solid var(--hairline); }
 .line span { color: var(--muted); }
+.line .lk { display: inline-flex; align-items: center; gap: 5px; }
+.line .lk .icon.good { flex-shrink: 0; }
 .line b { font-variant-numeric: tabular-nums; text-align: right; }
 .panel h2.win { color: var(--gold); }
 .panel h2.lose { color: var(--danger); }

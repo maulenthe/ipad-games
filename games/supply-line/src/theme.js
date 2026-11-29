@@ -74,6 +74,14 @@ export const THEME = {
     wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',
     grenades: '#5b6068', oil: '#1e1e22', fireoil: '#f08a3c', copper: '#c8743c', coils: '#e0a06a',
   },
+  // Goods icons (src/icons.js) and carrier tokens on the map.
+  icons: {
+    woodEnd: '#d8b07a', steel: '#c9ced6', fletch: '#c0473a', stoneLight: '#b9bcc3', oreFleck: '#d9a05a',
+    coalLight: '#6a6a72', ironLight: '#e8ebf0', copperLight: '#f0b27a', fuse: '#8b5e3c', spark: '#ffd36b',
+    oilEdge: '#5a5f6a', oilSheen: '#6f7a8c', glass: 'rgba(220,235,240,0.55)', core: '#3e434b',
+    token: '#1f2522',
+    fxHot: '#e8a04a', fxCool: '#7fd1c4', // effect icons: damage / fire rate, range
+  },
   buildings: {
     wood: '#6e4a2c', // sawmill body
     lab: '#2c4a52',

@@ -33,7 +33,7 @@ Güterfarben: Holz `#8b5e3c`, Bolzen `#d9b98a`, Erz `#8d8f96`, Kohle `#3a3a3f`, 
 
 - Bauen: Gebäude „wächst“ in 250 ms aus dem Boden (Skalierung 0.85 → 1, ease-out), kleine Dampfwolke.
 - Produktion: langsam drehendes Zahnrad/Sägeblatt, Dampfwölkchen alle paar Sekunden.
-- Güterpunkte: gleitende Bewegung mit leichter Verzögerung, kurzer Schweif.
+- Güter: runde Marke mit dem Icon des Guts (Rand in der Güterfarbe), gleitende Bewegung, kurzer Schweif. Jedes Gut hat ein eigenes Icon (`src/icons.js`), auch in den Panels.
 - Treffer: Gegner blitzt 80 ms hell auf. Tod: kurze Zerfall-Partikel (6–8 Stück, 300 ms). Kein Screen-Shake.
 - Wellenstart: dezentes Banner („Welle 12 – Panzerkäfer“), 1,5 s.
 

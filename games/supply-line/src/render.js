@@ -8,6 +8,7 @@ import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 import { capOf } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
+import { goodToken } from './icons.js';
 
 const A = CONFIG.anim;
 const TAU = Math.PI * 2;
@@ -1302,11 +1303,9 @@ export function createRenderer(canvas) {
       ctx.lineWidth = T * 0.12;
       ctx.beginPath(); ctx.moveTo(tmp2.x * T, tmp2.y * T); ctx.lineTo(tmp.x * T, tmp.y * T); ctx.stroke();
       ctx.globalAlpha = 1;
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(tmp.x * T, tmp.y * T, T * 0.13, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.outline;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      // Token with the icon of the good (Info-Pass, Punkt 1): you see what travels where.
+      const size = T * A.carrierToken;
+      ctx.drawImage(goodToken(k.good), tmp.x * T - size / 2, tmp.y * T - size / 2, size, size);
     }
     ctx.lineCap = 'butt';
   }

@@ -55,3 +55,9 @@ test('HUD goal: one segment per wave, the running wave, boss marks and stars of 
   assert.equal(goalModel({ done: 0, running: false, total: 14, lives: 20, startLives: 20 }).stars, 3);
   assert.equal(goalModel({ done: 3, running: false, total: 14, lives: 0, startLives: 20 }).stars, 0);
 });
+
+test('every good has its own icon, and so do the tower effects', async () => {
+  const { hasIcon } = await import('../src/icons.js');
+  for (const g of Object.keys(CONFIG.goods)) assert.ok(hasIcon(g), `icon for ${g}`);
+  for (const k of ['damage', 'rate', 'range', 'splash', 'pierce', 'burn', 'chain']) assert.ok(hasIcon(k), `icon for ${k}`);
+});
