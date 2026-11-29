@@ -1,0 +1,155 @@
+// SL-017: guided first match (steps as data, countdown hold, skipping ahead) and one-time context tips.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { checkPlacement } from '../src/sim/buildings.js';
+import { serialize, deserialize } from '../src/sim/save-format.js';
+import { stepAt, stepCount, stepDone, settle, initialProgress, focusOf, wantsHold } from '../src/tutorial.js';
+import { bannerFor, tipCandidates, warning } from '../src/hints.js';
+import { run } from './helpers.js';
+
+const STEPS = CONFIG.tutorial.steps;
+
+test('tutorial: 5–10 steps, ≤ 2 sentences of ≤ 20 words each, every step can end', () => {
+  assert.ok(STEPS.length >= 5 && STEPS.length <= 10, `${STEPS.length} steps`);
+  const ids = new Set();
+  for (const s of STEPS) {
+    assert.ok(!ids.has(s.id), `unique id ${s.id}`);
+    ids.add(s.id);
+    const sentences = s.text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    assert.ok(sentences.length <= 2, `${s.id}: ${sentences.length} sentences`);
+    for (const x of sentences) assert.ok(x.split(/\s+/).length <= 20, `${s.id}: "${x}"`);
+    const ends = [s.next, s.build, s.until?.wave].filter((v) => v !== undefined);
+    assert.equal(ends.length, 1, `${s.id} has exactly one way to end`);
+    if (s.build) {
+      assert.ok(CONFIG.buildings[s.build], `${s.id}: building ${s.build}`);
+      assert.equal(s.tile.length, 4, `${s.id}: suggested tile block`);
+    }
+  }
+  // ART.md order: sawmill, bolt workshop, crossbow, wave, depot, call early.
+  const order = ['sawmill', 'boltshop', 'crossbow', 'wave', 'depot', 'call'].map((id) => STEPS.findIndex((s) => s.id === id));
+  assert.ok(order.every((i, k) => i >= 0 && (k === 0 || i > order[k - 1])), `order ${order}`);
+  assert.ok(stepAt(stepCount() - 1).next, 'the last step ends with a button');
+});
+
+test('tutorial: playing the steps as asked works on the suggested fields and ends after wave 2 starts', () => {
+  const s = createState(3);
+  let i = initialProgress(null, s);
+  assert.equal(i, 0, 'a fresh match starts the tutorial');
+  let guard = 0;
+  while (i < stepCount() && guard++ < 50) {
+    const st = stepAt(i);
+    if (st.next) i += 1; // the player taps the button
+    else if (st.build) {
+      const [c, r] = st.tile;
+      assert.ok(checkPlacement(s, st.build, c, r).ok, `${st.id}: suggested field ${c},${r} is free`);
+      assert.ok(applyAction(s, { type: 'build', building: st.build, col: c, row: r }).ok, `${st.id}: affordable`);
+      assert.ok(stepDone(st, s));
+    } else if (st.until?.wave) {
+      if (s.phase === 'build') applyAction(s, { type: 'startWave' });
+      else run(s, 60);
+    }
+    i = settle(i, s);
+  }
+  assert.equal(i, stepCount(), 'all steps done');
+  assert.ok(s.wave >= 2);
+  assert.ok(s.lives > 0, 'the tutorial defence holds the first waves');
+});
+
+test('tutorial: building ahead skips steps; an existing match does not start it', () => {
+  const s = createState(4);
+  applyAction(s, { type: 'build', building: 'sawmill', col: 11, row: 8 });
+  applyAction(s, { type: 'build', building: 'boltshop', col: 10, row: 9 });
+  assert.equal(settle(1, s), 3, 'sawmill and workshop done -> the flow step');
+  assert.equal(settle(3, s), 3, 'a button step waits for the tap');
+  assert.equal(initialProgress(null, s), 'done', 'match already running');
+  assert.equal(initialProgress(2, s), 2, 'stored progress stays');
+  assert.equal(initialProgress('done', createState(1)), 'done');
+});
+
+test('tutorial: spotlight shows the build button first, then the suggested field', () => {
+  const st = STEPS.find((s) => s.id === 'sawmill');
+  assert.deepEqual(focusOf(st, null), { ui: 'build:sawmill' });
+  assert.deepEqual(focusOf(st, 'crossbow'), { ui: 'build:sawmill' });
+  assert.deepEqual(focusOf(st, 'sawmill'), { tile: st.tile });
+  assert.deepEqual(focusOf(STEPS.find((s) => s.id === 'wave'), null), { ui: 'wave' });
+  assert.equal(focusOf(null, null), null);
+  const call = STEPS.find((s) => s.id === 'call');
+  const s = createState(12);
+  assert.deepEqual(focusOf(call, null, s), { ui: 'wave' }, 'build phase: wave button');
+  s.phase = 'wave';
+  assert.equal(focusOf(call, null, s), null, 'no spotlight on the locked wave button');
+});
+
+test('hold stops the build countdown, production keeps running; never locks a poor player', () => {
+  const s = createState(5);
+  applyAction(s, { type: 'build', building: 'sawmill', col: 11, row: 8 });
+  assert.ok(applyAction(s, { type: 'hold', on: true }).ok);
+  const before = s.countdown;
+  run(s, 200);
+  assert.equal(s.countdown, before, 'countdown stands');
+  assert.equal(s.phase, 'build');
+  assert.ok(s.buildings[0].store.wood > 0, 'the sawmill delivered wood meanwhile');
+  applyAction(s, { type: 'hold', on: false });
+  run(s, 1);
+  assert.ok(s.countdown < before, 'countdown runs again');
+
+  const sawStep = STEPS.find((x) => x.id === 'sawmill');
+  const fresh = createState(6);
+  assert.equal(wantsHold(sawStep, fresh), true);
+  fresh.gold = 10; // spent everything elsewhere
+  assert.equal(wantsHold(sawStep, fresh), false, 'no gold for the asked building -> countdown runs');
+  assert.equal(wantsHold(STEPS.find((x) => x.id === 'call'), createState(7)), false, 'the call-early step needs the countdown');
+  fresh.phase = 'wave';
+  assert.equal(wantsHold(STEPS[0], fresh), false, 'only in the build phase');
+});
+
+test('save v8 -> v9: hold added, round trip keeps it', () => {
+  const old = JSON.parse(serialize(createState(8)));
+  old.saveVersion = 8;
+  delete old.hold;
+  const back = deserialize(JSON.stringify(old));
+  assert.equal(back.hold, false);
+  const s = createState(9);
+  applyAction(s, { type: 'hold', on: true });
+  assert.equal(deserialize(serialize(s)).hold, true);
+});
+
+test('context tips: one at a time, seen tips stay away, tips off or tutorial hides them, warnings stay', () => {
+  const s = createState(10);
+  assert.equal(bannerFor(s).id, 'sawmill');
+  assert.match(bannerFor(s).text, /^Tipp: /);
+  assert.equal(bannerFor(s, { seen: { sawmill: true } }), null, 'seen -> gone');
+  assert.equal(bannerFor(s, { tipsOn: false }), null);
+  assert.equal(bannerFor(s, { quiet: true }), null);
+  // New enemy type before wave 4 (swarm).
+  s.wave = 3;
+  const ids = tipCandidates(s).map((t) => t.id);
+  assert.ok(ids.includes('enemy:swarm'), ids.join());
+  assert.ok(ids.includes('lab'));
+  const first = bannerFor(s);
+  assert.equal(first.id, 'enemy:swarm');
+  assert.match(first.text, /^Neu in Welle 4: Schwarm/);
+  assert.equal(bannerFor(s, { seen: { 'enemy:swarm': true } }).id, 'lab', 'next unseen tip');
+  // Warnings win and ignore all tip settings.
+  applyAction(s, { type: 'build', building: 'crossbow', col: 9, row: 5 });
+  s.phase = 'wave';
+  s.buildings.find((b) => b.type === 'crossbow').status = 'noAmmo';
+  const w = bannerFor(s, { tipsOn: false, quiet: true });
+  assert.equal(w.kind, 'warn');
+  assert.deepEqual(w, warning(s));
+  assert.match(w.text, /Armbrust hat keine Bolzen/);
+});
+
+test('every tip text follows the writing rules (≤ 25 words per sentence)', () => {
+  const s = createState(11);
+  const texts = [];
+  for (const wave of [0, 1, 3, 5, 13, 16, 21]) {
+    s.wave = wave;
+    texts.push(...tipCandidates(s).map((t) => t.text));
+  }
+  assert.ok(texts.length > 3);
+  for (const t of texts) for (const x of t.split(/(?<=[.!?])\s+/)) assert.ok(x.split(/\s+/).length <= 25, x);
+});

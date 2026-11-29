@@ -1,0 +1,80 @@
+// Banner texts under the HUD: warnings (always) and one-time context tips (STANDARDS §7).
+// Pure: reads the state, never changes it. main.js tracks which tips the player has seen.
+import { CONFIG } from './config.js';
+import { def } from './sim/network.js';
+import { hasTech } from './sim/tech.js';
+import { wavePreview } from './sim/waves.js';
+import { tiersOf } from './sim/towers.js';
+
+const DRY = [
+  ['crossbow', (n) => `⚠ ${n === 1 ? 'Eine Armbrust hat' : `${n} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`],
+  ['mortar', (n) => `⚠ ${n === 1 ? 'Ein Dampfmörser hat' : `${n} Dampfmörser haben`} keine Granaten. Baue mehr Minen, Zechen, Schmelzen und Gießereien.`],
+  ['tesla', (n) => `⚠ ${n === 1 ? 'Eine Tesla-Spule hat' : `${n} Tesla-Spulen haben`} keine Spulen. Baue mehr Kupferminen und Wickeleien.`],
+  ['flamer', (n) => `⚠ ${n === 1 ? 'Ein Flammenwerfer hat' : `${n} Flammenwerfer haben`} kein Brandöl. Baue mehr Ölpumpen und Raffinerien.`],
+];
+
+/** Warning for the banner, or null. Warnings are not tips: they always show. */
+export function warning(state) {
+  if (state.phase !== 'wave') return null;
+  for (const [type, text] of DRY) {
+    let n = 0;
+    for (const b of state.buildings) if (b.type === type && b.status === 'noAmmo') n++;
+    if (n) return { kind: 'warn', id: `dry:${type}`, text: text(n) };
+  }
+  return null;
+}
+
+/** All context tips that fit the moment, most important first: [{ id, text }]. */
+export function tipCandidates(state, tool = null) {
+  const out = [];
+  const has = (type) => state.buildings.some((b) => b.type === type);
+  const build = state.phase === 'build';
+  if (build && state.wave > 0) {
+    const next = state.wave + 1;
+    const seen = new Set();
+    for (let n = 1; n < next; n++) for (const p of wavePreview(n)) seen.add(p.type);
+    const fresh = wavePreview(next).find((p) => !seen.has(p.type));
+    if (fresh) {
+      const e = CONFIG.enemies[fresh.type];
+      out.push({ id: `enemy:${fresh.type}`, text: `Neu in Welle ${next}: ${e.name}. ${e.hint}` });
+    }
+  }
+  if (build && !tool) {
+    if (state.wave >= 3 && state.wave <= 6 && !has('lab')) {
+      out.push({ id: 'lab', text: 'Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.' });
+    }
+    if (!hasTech(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
+      out.push({ id: 'researchB', text: 'Erforsche „Kette B“. Dann baust du Dampfmörser gegen Panzerkäfer.' });
+    }
+    if (hasTech(state, 'chainB') && !has('mortar')) out.push({ id: 'chainB', text: 'Kette B ist frei. Baue Depots bis zu Erz und Kohle in der Kartenmitte.' });
+    if (hasTech(state, 'chainD') && !has('tesla')) out.push({ id: 'chainD', text: 'Kette D ist frei. Die Kupferader liegt links unten. Die Wickelei braucht auch Kohle.' });
+    if (hasTech(state, 'chainC') && !has('flamer')) out.push({ id: 'chainC', text: 'Kette C ist frei. Die Ölquelle liegt am rechten Kartenrand. Baue Depots bis dorthin.' });
+    if (state.wave >= 4 && state.wave <= 9) {
+      const towers = state.buildings.filter((b) => def(b.type).tower);
+      if (towers.length && !towers.some((b) => tiersOf(b)[0] + tiersOf(b)[1] > 0)) {
+        out.push({ id: 'upgrade', text: 'Tippe auf einen Turm und baue ihn aus. Jeder Turm hat 2 Ausbaulinien.' });
+      }
+    }
+  }
+  // First steps (for players who skipped the tutorial).
+  if (state.wave <= 2) {
+    if (!has('sawmill')) out.push({ id: 'sawmill', text: 'Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder rechts vom HQ.' });
+    else if (!has('boltshop')) out.push({ id: 'boltshop', text: 'Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.' });
+    else if (!has('crossbow')) out.push({ id: 'crossbow', text: 'Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.' });
+    else if (build && state.wave < 2 && !tool) out.push({ id: 'call', text: 'Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.' });
+  }
+  return out;
+}
+
+/**
+ * The banner content: a warning, else the first unseen tip, else null.
+ * opts: { tool, tipsOn, seen: { [id]: true }, quiet } – quiet hides tips (tutorial running).
+ */
+export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false } = {}) {
+  const warn = warning(state);
+  if (warn) return warn;
+  if (!tipsOn || quiet) return null;
+  const tip = tipCandidates(state, tool).find((t) => !seen[t.id]);
+  if (!tip) return null;
+  return { kind: 'tip', id: tip.id, text: tip.id.startsWith('enemy:') ? tip.text : `Tipp: ${tip.text}` };
+}

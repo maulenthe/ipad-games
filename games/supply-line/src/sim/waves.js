@@ -68,7 +68,7 @@ export function startWave(state, early = false) {
 
 export function stepWaves(state, dt) {
   if (state.phase === 'build') {
-    state.countdown -= dt;
+    if (!state.hold) state.countdown -= dt;
     if (state.countdown <= 0) startWave(state, false);
     return;
   }

@@ -69,6 +69,11 @@ const STEPS = {
     }
     return s;
   },
+  // v8 (v0.8) -> v9: tutorial countdown hold.
+  8: (s) => {
+    s.hold ??= false;
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

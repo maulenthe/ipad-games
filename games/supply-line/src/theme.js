@@ -105,6 +105,7 @@ export const THEME = {
     'hud-fade': 'rgba(18,22,19,0.85)',
     'hud-fade-end': 'rgba(18,22,19,0)',
     scrim: 'rgba(0,0,0,0.5)',
+    'spot-dim': 'rgba(0,0,0,0.38)', // tutorial spotlight: everything outside the focus
     subtle: 'rgba(255,255,255,0.04)',
     hairline: 'rgba(255,255,255,0.06)',
     'brass-tint': 'rgba(212,162,76,0.16)',

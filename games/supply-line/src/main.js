@@ -8,7 +8,7 @@ import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeT
 import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { createCamera, setViewport, screenToWorld, panBy, zoomAt } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
@@ -16,6 +16,8 @@ import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
+import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold } from './tutorial.js';
+import { bannerFor } from './hints.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -36,6 +38,13 @@ let devOn = false; // developer overlay (menu)
 const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
 let crashed = false; // after an unexpected error: autosave paused until the player decides
 const flow = createFlowSampler();
+
+// Meta save (survives "Neues Spiel"): tutorial progress and seen context tips (STANDARDS §7).
+// tutorial: index of the current step | 'done' | null (never decided).
+const meta = saver.loadMeta({ tutorial: null, tipsOn: true, tipsSeen: {} });
+meta.tutorial = initialProgress(meta.tutorial, state);
+saver.saveMeta(meta);
+let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
 
 const T = CONFIG.world.tile;
 const cam = createCamera({
@@ -63,8 +72,9 @@ function dispatch(action) {
   return result;
 }
 
-function newGame() {
+function newGame(withTutorial = false) {
   state = createState();
+  if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; saver.saveMeta(meta); }
   flow.reset();
   tool = null;
   selectedId = null;
@@ -79,7 +89,23 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
-  onNewGame: newGame,
+  onNewGame: () => newGame(false),
+  onRestartTutorial: () => newGame(true),
+  tipsOn: () => meta.tipsOn,
+  onToggleTips() {
+    meta.tipsOn = !meta.tipsOn;
+    saver.saveMeta(meta);
+    ui.showToast(meta.tipsOn ? 'Tipps sind an' : 'Tipps sind aus');
+  },
+  onTipClose(id) { markTipSeen(id); },
+  onCoachNext() {
+    if (typeof meta.tutorial !== 'number' || !stepAt(meta.tutorial)?.next) return;
+    setTutorial(meta.tutorial + 1);
+  },
+  onCoachSkip() {
+    setTutorial('done');
+    ui.showToast('Tutorial übersprungen. Du startest es im Menü neu.', 2600);
+  },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
     try { state = saver.importCode(code); saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; return null; }
@@ -348,55 +374,67 @@ function infoModel() {
   };
 }
 
-function hintText() {
-  const has = (type) => state.buildings.some((b) => b.type === type);
-  if (state.phase === 'wave') {
-    const dry = (type) => state.buildings.filter((b) => b.type === type && b.status === 'noAmmo').length;
-    const xb = dry('crossbow');
-    if (xb) return `⚠ ${xb === 1 ? 'Eine Armbrust hat' : `${xb} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`;
-    const mo = dry('mortar');
-    if (mo) return `⚠ ${mo === 1 ? 'Ein Dampfmörser hat' : `${mo} Dampfmörser haben`} keine Granaten. Baue mehr Minen, Zechen, Schmelzen und Gießereien.`;
-    const te = dry('tesla');
-    if (te) return `⚠ ${te === 1 ? 'Eine Tesla-Spule hat' : `${te} Tesla-Spulen haben`} keine Spulen. Baue mehr Kupferminen und Wickeleien.`;
-    const fl = dry('flamer');
-    if (fl) return `⚠ ${fl === 1 ? 'Ein Flammenwerfer hat' : `${fl} Flammenwerfer haben`} kein Brandöl. Baue mehr Ölpumpen und Raffinerien.`;
+// --- Tutorial + context tips ---------------------------------------------------------
+
+function setTutorial(progress) {
+  meta.tutorial = typeof progress === 'number' && progress >= stepCount() ? 'done' : progress;
+  saver.saveMeta(meta);
+  if (meta.tutorial === 'done' && state.hold) dispatch({ type: 'hold', on: false });
+}
+
+function markTipSeen(id) {
+  if (!id || meta.tipsSeen[id]) return;
+  meta.tipsSeen[id] = true;
+  saver.saveMeta(meta);
+}
+
+/** Screen rectangle of a tile block [col, row, w, h]. */
+function tileRect([c, r, w, h]) {
+  const a = worldToScreen(cam, c * T, r * T);
+  return { x: a.x, y: a.y, w: w * T * cam.zoom, h: h * T * cam.zoom };
+}
+
+/** Advances finished steps, keeps the countdown hold in sync, feeds the coach card. */
+function updateTutorial() {
+  if (meta.tutorial === 'done') { ui.setCoach(null); return; }
+  if (isOver(state)) { setTutorial('done'); ui.setCoach(null); return; }
+  const i = settle(meta.tutorial, state);
+  if (i !== meta.tutorial) {
+    // Asked building placed: leave build mode, so the next spotlight is easy to follow.
+    const prev = stepAt(meta.tutorial);
+    if (prev?.build && tool === prev.build) tool = null;
+    setTutorial(i);
   }
-  if (state.phase === 'build') {
-    const next = state.wave + 1;
-    const seen = new Set();
-    for (let n = 1; n < next; n++) for (const p of wavePreview(n)) seen.add(p.type);
-    const fresh = wavePreview(next).find((p) => !seen.has(p.type));
-    if (fresh && state.wave > 0) return `Neu in Welle ${next}: ${CONFIG.enemies[fresh.type].name}. ${CONFIG.enemies[fresh.type].hint}`;
+  const step = stepAt(meta.tutorial);
+  if (!step) { ui.setCoach(null); return; }
+  const hold = wantsHold(step, state);
+  if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
+  const focus = focusOf(step, tool, state);
+  let rect = null;
+  if (focus?.tile) rect = tileRect(focus.tile);
+  else if (focus?.ui) rect = ui.uiRect(focus.ui);
+  ui.setCoach({
+    step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
+    text: step.text,
+    next: step.next ?? null,
+    last: meta.tutorial === stepCount() - 1,
+    rect: ui.isModalOpen() ? null : rect,
+  });
+}
+
+/** Banner: warnings always, else one unseen tip (hidden while the tutorial runs or a boss lives). */
+function updateBanner(bossAlive) {
+  const model = bossAlive ? null : bannerFor(state, {
+    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: meta.tutorial !== 'done',
+  });
+  const id = model?.kind === 'tip' ? model.id : null;
+  const now = performance.now();
+  if (id !== tip.id) {
+    // A tip whose moment has passed counts as seen once it was on screen long enough.
+    if (tip.id && now - tip.since >= CONFIG.tips.minSeconds * 1000) markTipSeen(tip.id);
+    tip = { id, since: now };
   }
-  if (state.phase === 'build' && state.wave >= 3 && state.wave <= 6 && !has('lab') && !tool) {
-    return 'Tipp: Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.';
-  }
-  if (state.phase === 'build' && !tool) {
-    if (!hasTech(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
-      return 'Tipp: Erforsche „Kette B“. Dann baust du Dampfmörser gegen Panzerkäfer.';
-    }
-    if (hasTech(state, 'chainB') && !has('mortar')) {
-      return 'Tipp: Kette B ist frei. Baue Depots bis zu Erz und Kohle in der Kartenmitte.';
-    }
-    if (hasTech(state, 'chainD') && !has('tesla')) {
-      return 'Tipp: Kette D ist frei. Die Kupferader liegt links unten. Die Wickelei braucht auch Kohle.';
-    }
-    if (hasTech(state, 'chainC') && !has('flamer')) {
-      return 'Tipp: Kette C ist frei. Die Ölquelle liegt am rechten Kartenrand. Baue Depots bis dorthin.';
-    }
-  }
-  if (state.phase === 'build' && !tool && state.wave >= 4 && state.wave <= 9) {
-    const towers = state.buildings.filter((b) => def(b.type).tower);
-    if (towers.length && !towers.some((b) => tiersOf(b)[0] + tiersOf(b)[1] > 0)) {
-      return 'Tipp: Tippe auf einen Turm und baue ihn aus. Jeder Turm hat 2 Ausbaulinien.';
-    }
-  }
-  if (state.wave > 2) return null;
-  if (!has('sawmill')) return 'Tipp: Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder rechts vom HQ.';
-  if (!has('boltshop')) return 'Tipp: Baue eine Bolzenwerkstatt. Sie macht aus 1 Holz 3 Bolzen.';
-  if (!has('crossbow')) return 'Tipp: Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.';
-  if (state.phase === 'build' && state.wave < 2 && !tool) return 'Tipp: Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.';
-  return null;
+  ui.setHint(model);
 }
 
 let unlockedCache = null;
@@ -424,11 +462,13 @@ function updateUI() {
   ui.setInfo(infoModel());
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
   ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
-  ui.setHint(boss ? null : hintText());
+  updateBanner(!!boss);
+  updateTutorial();
 
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
-    ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · sonst in ${formatTime(state.countdown)}`, true, state.countdown < 10);
+    const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
+    ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1));
   } else if (state.phase === 'wave') {
     const left = state.enemies.filter((e) => e.hp > 0).length + state.spawnQueue.length;

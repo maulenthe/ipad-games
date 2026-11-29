@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.4 – 2026-11-29 · Geführte erste Partie
+- **Tutorial in 9 Schritten:** Beim ersten Start führt dich ein Kasten links unten durch die erste Partie. Ein heller Rahmen zeigt, wohin du tippen sollst: erst auf den Knopf in der Bauleiste, dann auf das passende Feld. Weiter geht es erst, wenn du den Schritt erledigt hast.
+- **Kein Zeitdruck:** Bis du Welle 1 rufst, steht der Countdown. Deine Fabriken arbeiten trotzdem weiter. Auf dem Wellenknopf steht dann „Countdown steht“.
+- **Überspringen** jederzeit im Tutorial-Kasten. Im Menü startest du das Tutorial mit „Tutorial neu starten“ in einer neuen Partie.
+- **Tipps nur einmal:** Tipps oben (z. B. „Neu in Welle 4: Schwarm“) erscheinen nur einmal. Schließe einen Tipp mit ✕. Im Menü schaltest du alle Tipps aus. Warnungen wie „keine Bolzen“ erscheinen weiter immer.
+- Wer schon spielt, sieht das Tutorial nicht automatisch. Spielstände aus v0.8 laufen weiter.
+
 ## v0.8.3 – 2026-11-29 · Flüssig bis Welle 40
 - **Schneller beim Herauszoomen:** Die Karte liegt jetzt zusätzlich in einer leichten Fassung vor. Herausgezoomt zeichnet das Spiel ein volles Endspiel in ≈ 2 ms statt ≈ 20 ms (gemessen ohne Grafikkarte). Das schont den Akku.
 - **Entwickler-Anzeige:** Menü → „Entwickler-Anzeige ein/aus“ zeigt FPS, Frame-Zeit, Simulations- und Zeichenzeit und die Zahl der Gegner, Lieferungen und Effekte.

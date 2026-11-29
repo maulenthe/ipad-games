@@ -7,7 +7,7 @@ import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistic
 import { stepEnemies, stepTowers, stepShells, stepMines, stepPuddles, stepFx } from './combat.js';
 import { stepWaves, checkWaveEnd } from './waves.js';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export function createState(seed = Date.now(), mapId = 'kohlental') {
   const map = getMap(mapId);
@@ -28,6 +28,7 @@ export function createState(seed = Date.now(), mapId = 'kohlental') {
     phase: 'build', // build | wave | won | lost
     wave: 0, // number of the current / last started wave
     countdown: CONFIG.waves.firstBuildSeconds,
+    hold: false, // tutorial: the build countdown stops while true
     waveTime: 0,
     waveHp: 1,
     spawnQueue: [],

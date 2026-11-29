@@ -90,3 +90,12 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Forschungspunkte (FP)** | Währung der Forschung. Kommt nur aus Laboren. | Wissenspunkte |
 | **Forschung** | Der Baum mit drei Ästen: Industrie, Logistik, Feuerkraft. | Tech-Baum (im Spieltext) |
 | **erforschen** | Einen Knoten der Forschung mit FP freischalten. | kaufen, lernen |
+
+## Hilfe im Spiel
+
+| Begriff | Bedeutung | Nicht verwenden |
+|---|---|---|
+| **Tutorial** | Geführte erste Partie in 9 Schritten. Überspringbar, im Menü neu startbar. | Einführung, Lernmodus |
+| **Tipp** | Einmaliger Hinweis oben unter der Leiste. Du schließt ihn mit ✕ oder schaltest Tipps im Menü aus. | Hilfe, Info |
+| **Warnung** | Hinweis mit ⚠ oben unter der Leiste, z. B. „keine Bolzen“. Warnungen erscheinen immer. | Alarm, Fehler |
+| **Countdown** | Zeit bis zur nächsten Welle in der Bauphase. Im Tutorial steht er, bis du den Schritt erledigst. | Timer |

@@ -73,6 +73,11 @@ export function applyAction(state, action) {
       b.target = action.mode;
       return { ok: true };
     }
+    case 'hold': {
+      // Guided first match: stop or resume the build countdown (production keeps running).
+      state.hold = !!action.on;
+      return { ok: true };
+    }
     case 'setPriority': {
       const b = state.buildings.find((x) => x.id === action.id);
       if (!b || !def(b.type).tower) return { ok: false, reason: 'Nur für Türme' };

@@ -61,14 +61,21 @@ export function createUI(root, handlers) {
   root.append(bar);
 
   // --- Hint banner ---------------------------------------------------------
-  const hint = el('div', { class: 'hint hidden' });
+  // Warnings always; tips (kind 'tip') get a close button – closed tips never come back.
+  const hintText = el('span', {});
+  const hintClose = el('button', { class: 'hint-x', 'aria-label': 'Tipp schließen', onclick: () => { if (lastHintId) handlers.onTipClose?.(lastHintId); } }, '✕');
+  const hint = el('div', { class: 'hint hidden' }, hintText, hintClose);
   root.append(hint);
-  let lastHint = null;
-  function setHint(text) {
-    if (text === lastHint) return;
-    lastHint = text;
-    hint.textContent = text ?? '';
-    hint.classList.toggle('hidden', !text);
+  let lastHint = '';
+  let lastHintId = null;
+  function setHint(model) {
+    const key = model ? `${model.kind}|${model.text}` : '';
+    if (key === lastHint) return;
+    lastHint = key;
+    lastHintId = model?.kind === 'tip' ? model.id : null;
+    hintText.textContent = model?.text ?? '';
+    hint.classList.toggle('hidden', !model);
+    hint.classList.toggle('tip', model?.kind === 'tip');
   }
 
   // --- Boss bar (replaces the hint while a boss is alive) ----------------------------
@@ -267,6 +274,59 @@ export function createUI(root, handlers) {
     toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
   }
 
+  // --- Tutorial: spotlight + coach card (STANDARDS §7, ART.md) ---------------------------
+  // The spotlight dims everything but one rectangle; it never takes taps (pointer-events: none).
+  const spot = el('div', { class: 'spot hidden' });
+  const coachStep = el('span', { class: 'coach-step' });
+  const coachText = el('p', {});
+  const coachNext = el('button', { class: 'btn coach-next', onclick: () => handlers.onCoachNext?.() });
+  const coachSkip = el('button', { class: 'btn coach-skip', onclick: () => handlers.onCoachSkip?.() }, 'Überspringen');
+  const coach = el('div', { class: 'coach hidden' }, coachStep, coachText, el('div', { class: 'coach-row' }, coachSkip, coachNext));
+  root.append(spot, coach);
+  let lastCoach = '';
+  let lastSpot = '';
+  /** Screen rectangle of a UI target: 'wave', 'tech', 'net', 'build:<type>' (its tab while hidden). */
+  function uiRect(key) {
+    let node = null;
+    if (key === 'wave') node = waveBtn;
+    else if (key === 'tech') node = techBtn;
+    else if (key === 'net') node = netBtn;
+    else if (key.startsWith('build:')) {
+      const btn = buildButtons.get(key.slice(6));
+      if (btn && btn.classList.contains('hidden')) node = tabButtons.get(btn.dataset.tab);
+      else node = btn;
+    }
+    if (!node) return null;
+    const r = node.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  }
+  /** model: { step, text, next, rect } or null. rect in screen px (null = no spotlight). */
+  function setCoach(model) {
+    const key = model ? `${model.step}|${model.text}|${model.next}` : '';
+    if (key !== lastCoach) {
+      lastCoach = key;
+      coach.classList.toggle('hidden', !model);
+      root.classList.toggle('coaching', !!model); // the coach card replaces the tool info line
+      if (model) {
+        coachStep.textContent = model.step;
+        coachText.textContent = model.text;
+        coachNext.textContent = model.next ?? '';
+        coachNext.classList.toggle('hidden', !model.next);
+        coachSkip.classList.toggle('hidden', !!model.last);
+      }
+    }
+    const r = model?.rect;
+    const pad = 6;
+    const skey = r ? `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.w)},${Math.round(r.h)}` : '';
+    if (skey === lastSpot) return;
+    lastSpot = skey;
+    spot.classList.toggle('hidden', !r);
+    if (!r) return;
+    spot.style.transform = `translate(${r.x - pad}px, ${r.y - pad}px)`;
+    spot.style.width = `${r.w + pad * 2}px`;
+    spot.style.height = `${r.h + pad * 2}px`;
+  }
+
   // --- Modal ---------------------------------------------------------------
   const modal = el('div', { class: 'modal hidden' });
   root.append(modal);
@@ -294,6 +354,13 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
       ) }, 'Neues Spiel starten'),
       el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
+      el('button', { class: 'btn wide', onclick: () => openModal(
+        el('h2', {}, 'Tutorial neu starten?'),
+        el('p', {}, 'Das Tutorial beginnt mit einer neuen Partie. Dein aktueller Spielstand geht verloren.'),
+        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onRestartTutorial(); } }, 'Neue Partie mit Tutorial'),
+        el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
+      ) }, 'Tutorial neu starten'),
+      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleTips(); openMenu(); } }, handlers.tipsOn() ? 'Tipps ausschalten' : 'Tipps einschalten'),
       el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
       el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
       el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDev(); closeModal(); } }, 'Entwickler-Anzeige ein/aus'),
@@ -408,6 +475,8 @@ export function createUI(root, handlers) {
     openError,
     showBanner,
     setHint,
+    setCoach,
+    uiRect,
     setBoss,
     setDev,
     setInfo,

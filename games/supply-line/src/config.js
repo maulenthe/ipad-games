@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.8.3',
+  version: '0.8.4',
 };
 
 export const CONFIG = {
@@ -412,6 +412,31 @@ export const CONFIG = {
       reserveFactor: 1.5, // tower ammo capacity factor
     },
   },
+
+  // --- Guided first match (STANDARDS §7, ART.md "Tutorial") ------------------------------
+  // Each step: text (≤ 2 sentences), then how it ends:
+  //   next: button label – the player taps it;  build: type – a building of this type exists;
+  //   until: { wave: n } – wave n has started.
+  // focus: what the spotlight shows – { tile: [col, row, w, h] } or { ui: 'wave' }. Build steps
+  // spotlight the build button first, then `tile` (a suggested place) once the tool is picked.
+  // focusIn: show the spotlight only in this phase (e.g. the wave button is locked during a wave).
+  // hold: the build countdown stops during this step (only while the player can pay the building).
+  tutorial: {
+    steps: [
+      { id: 'welcome', text: 'Gegner kommen links über den Pfad. Halte sie auf, bevor sie das Ende des Pfads erreichen.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, hold: true },
+      { id: 'sawmill', text: 'Tippe auf „Sägewerk“ und dann auf ein Waldfeld. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },
+      { id: 'boltshop', text: 'Baue eine Bolzenwerkstatt neben das HQ. Sie macht aus 1 Holz 3 Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
+      { id: 'flow', text: 'Die Punkte sind Lieferungen. Das Netz bringt Holz zur Werkstatt und Bolzen ins HQ.', next: 'Weiter', focus: { tile: [8, 7, 5, 4] }, hold: true },
+      { id: 'crossbow', text: 'Baue eine Armbrust direkt am Pfad. Der Balken unter dem Turm zeigt seine Bolzen.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
+      { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
+      { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1] },
+      { id: 'call', text: 'Nach jeder Welle läuft ein Countdown. Rufe die nächste Welle früher, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build' },
+      { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen' },
+    ],
+  },
+  // Context tips (one-time, can be switched off in the menu): a tip counts as seen after it
+  // was visible this long and its moment has passed – or at once when the player closes it.
+  tips: { minSeconds: 6 },
 
   // --- Map 1 "Kohlental" (VISION §10) -----------------------------------------
   maps: {
