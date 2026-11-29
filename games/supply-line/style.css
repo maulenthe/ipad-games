@@ -319,6 +319,11 @@ textarea {
 .tnode.fresh .disc { animation: tnode-fresh .7s ease-out; }
 @keyframes tnode-ready { 50% { box-shadow: 0 0 0 6px var(--research-tint); } }
 @keyframes tnode-fresh { 0% { transform: scale(.7); box-shadow: 0 0 0 0 var(--gold-glow); } 60% { transform: scale(1.15); box-shadow: 0 0 0 14px var(--gold-glow-soft); } }
+.tnext { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--brass); background: var(--subtle); }
+.tnext span { flex: 1; font-size: 15px; }
+.tnext .btn { min-height: 44px; white-space: nowrap; }
+.toast.bad { border-color: var(--danger); color: var(--danger); font-weight: 700; }
+.rp-head.bad b { color: var(--danger); }
 .tdetail { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--subtle); min-height: 96px; }
 .tdetail.ok { border-color: var(--research); }
 .tdetail.done { border-color: var(--brass); }
@@ -377,6 +382,10 @@ textarea {
 .preview.split .chip.head { grid-template-columns: 1fr 42px 42px; }
 .preview.split .chip i { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
 .preview.split .chip.head i { color: var(--muted); font-size: 13px; }
+/* QA: strength compared to the wave before; orange from CONFIG.preview.strongRatio. */
+.preview .chip.str, .preview.split .chip.str { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
+.chip.str small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+.chip.str.up b { color: var(--brass); }
 
 /* --- Info panel --- */
 .info {

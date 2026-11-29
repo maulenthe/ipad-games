@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.23.0',
+  version: '0.24.0',
 };
 
 export const CONFIG = {
@@ -473,7 +473,8 @@ export const CONFIG = {
 
   // --- Guided first match (STANDARDS §7, ART.md "Tutorial") ------------------------------
   // Each step: text (≤ 2 sentences), then how it ends:
-  //   next: button label – the player taps it;  build: type – a building of this type exists;
+  //   next: button label – the player taps it;  build: type – a building of this type exists
+  //   (count: at least this many);
   //   until: { wave: n } – wave n has started.
   // focus: what the spotlight shows – { tile: [col, row, w, h] } or { ui: 'wave' }. Build steps
   // spotlight the build button first, then `tile` (a suggested place) once the tool is picked.
@@ -490,7 +491,8 @@ export const CONFIG = {
       { id: 'crossbow', text: 'Baue eine Armbrust direkt am Pfad. Der Balken unter dem Turm zeigt seine Bolzen.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
       { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
       { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1] },
-      { id: 'call', text: 'Nach jeder Welle läuft ein Countdown. Rufe die nächste Welle früher, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build' },
+      { id: 'tower2', text: 'Welle 2 ist stärker: Das Schild rechts unten zeigt „Stärke“. Baue eine zweite Armbrust an der Kurve unten.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
+      { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build', hold: true },
       { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen' },
     ],
   },
@@ -498,6 +500,8 @@ export const CONFIG = {
   // was visible this long and its moment has passed – or at once when the player closes it.
   tips: { minSeconds: 6 },
 
+  // Wave preview (QA): the strength chip turns orange from this ratio to the wave before.
+  preview: { strongRatio: 1.3 },
   // --- End screen statistics (SL-011) -------------------------------------------
   stats: {
     // Build categories -> spending bucket (everything else counts as "Netz und Labor").

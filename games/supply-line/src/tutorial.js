@@ -16,7 +16,7 @@ export function stepAt(index) {
 /** Has the player done what the step asks? Steps with a button end only by the button. */
 export function stepDone(step, state) {
   if (!step || step.next) return false;
-  if (step.build) return state.buildings.some((b) => b.type === step.build);
+  if (step.build) return state.buildings.filter((b) => b.type === step.build).length >= (step.count ?? 1);
   if (step.until?.wave) return state.wave >= step.until.wave;
   return false;
 }

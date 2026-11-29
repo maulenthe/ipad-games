@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.24.0 – 2026-11-29 · Verluste klar, Forschung mit nächstem Schritt
+- **Verluste klingen nicht mehr wie ein Erfolg:** Kostet dich eine Welle Leben, steht in der Bilanz rot „Welle 2 überstanden · −8 ♥“. Darunter steht der Grund: Engpass beim Nachschub oder zu wenig Feuerkraft, mit einem Rat.
+- **Stärke der nächsten Welle:** Die Wellenvorschau rechts unten zeigt jetzt „Stärke ×1,4 zur letzten Welle“. Ab ×1,3 leuchtet die Zahl orange. So siehst du vor dem Ruf, ob deine Türme noch reichen.
+- **Forschung ohne Labor:** Hast du noch kein Labor, zeigt das Forschungsfenster oben den nächsten Schritt mit dem Knopf „Labor wählen“. Er wählt das Labor zum Bauen.
+- **Tutorial:** Vor Welle 2 rät das Tutorial zu einer zweiten Armbrust an der Kurve. Der Schritt „Welle früher rufen“ wartet jetzt, bis du die Welle selbst rufst. Der Countdown steht so lange.
+
 ## v0.23.0 – 2026-11-29 · Bauen mit Bestätigen
 - **Erst ansehen, dann bauen:** Tippe im Baumodus auf ein Feld. Das Gebäude erscheint dort als Vorschau mit Reichweite und Netz. Ein goldener Knopf „✓ Bauen“ mit dem Preis steht daneben. Erst er baut.
 - **Kein Bau aus Versehen:** Ein Finger verschiebt jetzt immer die Karte, auch im Baumodus. Tippe ein anderes Feld an, dann wandert die Vorschau dorthin.

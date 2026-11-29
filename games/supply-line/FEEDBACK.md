@@ -7,12 +7,12 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA, 2026-11-29) Welle 2 kostet mich 8 von 20 Leben. Danach meldet der Toast „Welle 2 geschafft · +25 Gold“. Das Tutorial hat mich nur zu einer Armbrust geführt, und Welle 1 hat sie allein gehalten. Ich sehe nicht, warum Welle 2 durchbricht. Erwartung: Verluste klingen nicht wie ein Erfolg, und ich erfahre den Grund. Vorschlag: Bei Verlust Toast „Welle 2 überstanden · −8 ♥“ in Rot. Die Wellenvorschau zeigt vor dem Ruf, ob meine Türme reichen (z. B. „Gegner-LP 2× Welle 1“). Das Tutorial rät vor Welle 2 zu einem zweiten Turm.
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
   → Schritt 1 (SL-023) erledigt in v0.22.0. Neue Reihenfolge laut Richtungsentscheidung: SL-030, SL-026, SL-024/025.
 
 ## Übernommen
 
+- [x] [NORMAL] (QA, 2026-11-29) Welle 2 kostet mich 8 von 20 Leben. Danach meldet der Toast „Welle 2 geschafft · +25 Gold“. Das Tutorial hat mich nur zu einer Armbrust geführt, und Welle 1 hat sie allein gehalten. Ich sehe nicht, warum Welle 2 durchbricht. Erwartung: Verluste klingen nicht wie ein Erfolg, und ich erfahre den Grund. Vorschlag: Bei Verlust Toast „Welle 2 überstanden · −8 ♥“ in Rot. Die Wellenvorschau zeigt vor dem Ruf, ob meine Türme reichen (z. B. „Gegner-LP 2× Welle 1“). Das Tutorial rät vor Welle 2 zu einem zweiten Turm. → erledigt in v0.24.0: Bilanz und Toast rot „Welle 2 überstanden · −8 ♥“ mit Grund (Engpass oder zu wenig Feuerkraft), Wellenvorschau zeigt „Stärke ×1,4 zur letzten Welle“, Tutorial rät vor Welle 2 zu einer zweiten Armbrust.
 - [x] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Richtungsentscheidungen für Supply Line** (Interview mit dem CEO). Passe VISION.md §0 und BACKLOG.md an.
   - **Kern:** Das Nachschub-Puzzle. Alles dient dem Netz aus Fabriken, Depots und Lieferwegen. Das größte Problem beim Spielen: Netz und Lieferwege sind unklar.
   - **Netz:** Vorschläge + Vorschau (SL-023 zuerst). Das Spiel markiert gute Depot-Plätze und zeigt vorher, was neu versorgt wird. Die Lieferwege eines Turms sind beim Antippen sichtbar.

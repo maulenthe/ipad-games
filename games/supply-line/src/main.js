@@ -5,7 +5,7 @@ import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats } from './sim/network.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview, waveGroups } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
@@ -275,6 +275,10 @@ const ui = createUI(document.getElementById('ui'), {
     selectedId = null;
   },
   onToolCancel() { tool = null; ghost = null; },
+  /** Picks a building to place (never toggles it off) – e.g. „Labor wählen“ in the research panel. */
+  onPickTool(type) {
+    if (tool !== type) this.onTool(type);
+  },
   onConfirm: confirmBuild,
   onDeselect() { selectedId = null; },
   onDemolish(id) {
@@ -486,6 +490,7 @@ function techModel() {
   const ids = Object.keys(T.nodes).filter((id) => techAllowed(state, id));
   return {
     fp: Math.floor(state.fp),
+    labs: state.buildings.filter((b) => b.type === 'lab').length, // SL-031: no lab → the panel shows the next step
     done: ids.filter((id) => hasTech(state, id)).length,
     total: ids.length,
     branches: T.branches.map((br) => ({
@@ -872,7 +877,7 @@ function updateUI() {
     const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
     ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
-    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null);
+    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state));
   } else if (state.phase === 'wave') {
     const left = state.enemies.filter((e) => e.hp > 0).length + state.spawnQueue.length;
     ui.setWave(`Welle ${state.wave} läuft`, `${left} Gegner übrig`, false, false);
@@ -893,7 +898,8 @@ function updateUI() {
       const rep = waveReport(state);
       if (rep && !tutorialActive()) {
         ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '' });
-      } else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
+      } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥`, 3200, true); // QA: losses never read like a success
+      else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
     }
     prevPhase = state.phase;

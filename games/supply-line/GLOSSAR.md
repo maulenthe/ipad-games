@@ -91,6 +91,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Bauphase** | Zeit zwischen zwei Wellen. Ein Countdown läuft. Fabriken arbeiten weiter. | Pause |
 | **Welle rufen** | Die nächste Welle vor Ablauf des Countdowns starten. | Welle starten (im Spieltext) |
 | **Rufbonus** | Gold für das Rufen einer Welle: 10 % des Wellenwerts + 1 Gold je gesparte Sekunde. | Frühstartbonus |
+| **Stärke** | Summe der Lebenspunkte aller Gegner einer Welle. Die Wellenvorschau zeigt sie im Vergleich zur letzten Welle („Stärke ×1,4“). | Härte, Power |
 | **Wellenbonus** | Gold am Ende jeder Welle. | Rundenbonus |
 | **Gegner** | Alles, was den Pfad entlangläuft oder -fliegt: Läufer, Schwarm, Panzerkäfer, Flieger, Schildträger, Heiler. | Feind, Monster |
 | **Boss** | Sehr großer Gegner mit Panzerung: Dampfkoloss (Welle 20), Eiserner Leviathan (Welle 40). Lässt beim Tod kleinere Gegner frei. | Endgegner (außer im Flavor-Text) |

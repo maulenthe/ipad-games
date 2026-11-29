@@ -381,7 +381,8 @@ export function createUI(root, handlers) {
     const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
     const dot = (cls) => el('i', { class: `res-dot ${cls}` });
     const parts = [
-      el('div', { class: 'rp-head' }, el('b', {}, `Welle ${m.wave} geschafft`), el('span', { class: 'muted' }, 'Bilanz')),
+      // QA: a wave that cost lives does not read like a success.
+      el('div', { class: `rp-head${m.lost ? ' bad' : ''}` }, el('b', {}, m.lost ? `Welle ${m.wave} überstanden · −${m.lost} ♥` : `Welle ${m.wave} geschafft`), el('span', { class: 'muted' }, 'Bilanz')),
       el('div', { class: 'rp-grid' },
         cell(dot('gold'), 'Gold verdient', `+${fmt(m.earned)}`, 'good'),
         cell(dot('lives'), 'Leben verloren', m.lost ? `−${m.lost}` : '0', m.lost ? 'bad' : 'good'),
@@ -391,6 +392,7 @@ export function createUI(root, handlers) {
     if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, 'Bester Turm: ', el('b', {}, m.topName), ` · ${m.top.kills} besiegt`)));
     parts.push(reportChart(m.series, m.total));
     if (m.short) parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. Baue mehr Fabriken oder ein Depot nahe der Front.`));
+    else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
     report.replaceChildren(...parts);
     report.classList.remove('hidden');
     clearTimeout(reportTimer);
@@ -450,8 +452,9 @@ export function createUI(root, handlers) {
   const toast = el('div', { class: 'toast' });
   root.append(toast);
   let toastTimer = 0;
-  function showToast(text, ms = 2000) {
+  function showToast(text, ms = 2000, bad = false) {
     toast.textContent = text;
+    toast.classList.toggle('bad', bad);
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
@@ -781,6 +784,10 @@ export function createUI(root, handlers) {
         el('span', { class: 'prog' }, `${m.done}/${m.total} erforscht`),
         el('span', { class: 'fp' }, `${m.fp} FP`)),
       el('p', { class: 'muted' }, 'Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen.'),
+      // SL-031: without a lab the panel shows the next step first (FP come only from labs).
+      m.labs ? '' : el('div', { class: 'tnext' }, iconCanvas('lab', 30),
+        el('span', {}, el('b', {}, 'Du hast noch kein Labor.'), ' Baue eins (Reiter „Netz“). Dann bekommst du FP.'),
+        el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onPickTool('lab'); } }, 'Labor wählen')),
       tree,
       detail,
       el('button', { class: 'btn wide', onclick: closeModal }, 'Zurück zum Spiel'),
@@ -1111,8 +1118,9 @@ export function createUI(root, handlers) {
      * items: [{ type, count, byRoute }] or null to hide. piers: short pier names (maps with several routes)
      * or null; then every row also shows how many enemies of the type come over which pier (SL-018).
      */
-    setPreview(label, items, piers = null) {
-      const key = JSON.stringify([label, items, piers]);
+    /** ratio: strength compared to the wave before (strengthRatio in sim/waves.js) or null. */
+    setPreview(label, items, piers = null, ratio = null) {
+      const key = JSON.stringify([label, items, piers, ratio]);
       if (key === lastPreview) return;
       lastPreview = key;
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
@@ -1124,7 +1132,10 @@ export function createUI(root, handlers) {
       preview.replaceChildren(head,
         ...items.map(({ type, count, byRoute }) => el('span', { class: 'chip' }, enemyIcon(type),
           el('span', {}, CONFIG.enemies[type].name), el('b', {}, `×${count}`),
-          ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))));
+          ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))),
+        // QA: one glance tells whether the next wave is much stronger than the last one.
+        ...(ratio ? [el('span', { class: `chip str${ratio >= CONFIG.preview.strongRatio ? ' up' : ''}` },
+          el('span', {}, 'Stärke'), el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`), el('small', {}, 'zur letzten Welle'))] : []));
       preview.classList.remove('hidden');
     },
     /** Tutorial: the wave button is dimmed (still tappable) before the step that asks for it. */

@@ -100,6 +100,27 @@ export function wavePreview(num, routes = 1, ctx) {
   return out;
 }
 
+/**
+ * Strength of a wave: total enemy HP (shields included) with the wave and map HP factors.
+ * The difficulty factor is the same for all waves of a match, so ratios between waves ignore it.
+ */
+export function waveStrength(num, ctx) {
+  const spec = waveSpec(num, ctx);
+  if (!spec) return 0;
+  const mul = spec.hp * mapHpFactor(ctx?.mapId, planned(num, ctx).at) * planHp(ctx);
+  return waveGroups(num, ctx).reduce((n, g) => {
+    const e = CONFIG.enemies[g.type];
+    return n + g.count * (e.hp + (e.shield ?? 0)) * mul;
+  }, 0);
+}
+
+/** QA: strength of wave num compared to the wave before (1.5 = 50 % more enemy HP), null for wave 1. */
+export function strengthRatio(num, ctx) {
+  if (num < 2) return null;
+  const prev = waveStrength(num - 1, ctx);
+  return prev > 0 ? waveStrength(num, ctx) / prev : null;
+}
+
 /** Total kill gold of a wave. */
 export function waveValue(num, ctx) {
   return waveGroups(num, ctx).reduce((n, g) => n + g.count * CONFIG.enemies[g.type].gold, 0);

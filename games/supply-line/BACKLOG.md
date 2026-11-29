@@ -8,13 +8,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.23.0:** Netz-Vorschläge und Lieferweg (SL-023), Bauen mit Bestätigen ✓ und X-Knopf (SL-030) fertig.
+> **Stand v0.24.0:** Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030) und QA-Befunde (SL-031) fertig.
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
-
-### SL-031 QA-Befunde Forschung und Tutorial
-- [ ] Forschungs-Panel ohne Labor: Zeile „Baue ein Labor (Reiter Netz)“ mit Knopf, der das Labor zum Bauen wählt (vor der Freischaltung: ab wann).
-- [ ] Tutorial-Schritt „Welle früher rufen“ wartet, bis du die Welle rufst (`hold`, Ende nur durch frühen Ruf).
 
 ### SL-026 Ausbau stärker als Neubau, Turmstufen sichtbar (Checkliste 7)
 - [ ] Jede Ausbaustufe ändert das Modell des Turms sichtbar (Läufe, Aufbauten, Farbe der Ringe).
@@ -56,6 +52,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-031 QA-Befunde Forschung, Tutorial und Verluste: Forschungsfenster ohne Labor zeigt „Labor wählen“, Tutorial-Schritt „Welle rufen“ wartet (`hold`), neuer Schritt „zweite Armbrust“ (`count` in `tutorial.js`), Bilanz und Toast nennen Verluste rot mit Grund, Wellenvorschau zeigt „Stärke“ zur letzten Welle (`waveStrength`, `strengthRatio` in `sim/waves.js`, Tests) – v0.24.0
 - SL-030 Bauen sicher machen (Checkliste 10): Tippen setzt eine Vorschau, „✓ Bauen“ daneben baut (`confirmPlace()` in `placement.js`, Test), ein Finger verschiebt immer die Karte, Long-Press zieht die Vorschau, „✕ Auswahl aufheben“ links an der Bauleiste. Tutorial-Texte angepasst – v0.23.0
 - SL-023 Netz-Bauvorschläge (Checkliste 4): Bis zu 3 Sterne markieren gute Depot-Plätze (Rohstoffe, Turmplätze am Pfad, getrennte Gebäude), die Vorschau zeigt neue Felder und neu versorgte Gebäude mit Text („+11 Felder · 5 am Pfad“), ein angetippter Turm zeigt seinen Lieferweg und das Depot mit Engpass. `src/netplan.js`, `networkWith()` in `sim/network.js` (Tests) – v0.22.0
 - Fehlerbehebung: Der Alarm-Rand fing seit v0.21.0 alle Taps ab (CSS-Test) – v0.21.1

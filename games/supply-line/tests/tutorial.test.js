@@ -29,7 +29,7 @@ test('tutorial: 5–10 steps, ≤ 2 sentences of ≤ 20 words each, every step c
     }
   }
   // ART.md order: sawmill, bolt workshop, crossbow, wave, depot, call early.
-  const order = ['sawmill', 'boltshop', 'crossbow', 'wave', 'depot', 'call'].map((id) => STEPS.findIndex((s) => s.id === id));
+  const order = ['sawmill', 'boltshop', 'crossbow', 'wave', 'depot', 'tower2', 'call'].map((id) => STEPS.findIndex((s) => s.id === id));
   assert.ok(order.every((i, k) => i >= 0 && (k === 0 || i > order[k - 1])), `order ${order}`);
   assert.ok(stepAt(stepCount() - 1).next, 'the last step ends with a button');
 });
@@ -101,7 +101,8 @@ test('hold stops the build countdown, production keeps running; never locks a po
   assert.equal(wantsHold(sawStep, fresh), true);
   fresh.gold = 10; // spent everything elsewhere
   assert.equal(wantsHold(sawStep, fresh), false, 'no gold for the asked building -> countdown runs');
-  assert.equal(wantsHold(STEPS.find((x) => x.id === 'call'), createState(7)), false, 'the call-early step needs the countdown');
+  // QA: the call-early step waits for the player – it ends only when they call the wave.
+  assert.equal(wantsHold(STEPS.find((x) => x.id === 'call'), createState(7)), true, 'the call-early step stops the countdown');
   fresh.phase = 'wave';
   assert.equal(wantsHold(STEPS[0], fresh), false, 'only in the build phase');
 });
