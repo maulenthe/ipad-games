@@ -7,6 +7,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
+> **Übergabe (interaktive Session, 2026-11-29):** Stand v0.8.3 auf `main`, alle Tests grün (196), Smoke grün.
+> Inhaltlich ist VISION §13 bis auf Tutorial, Endscreen und Politur erfüllt: 4 Ketten, 4 Türme mit Ausbaulinien, Signalturm,
+> Labor + Forschung, alle Gegnertypen, 2 Bosse, 40 Wellen, Bot-Balancing (solide gewinnt knapp), Langlauf- und Performance-Test.
+> **Nächster Schritt:** SL-017 Geführtes Tutorial. Danach SL-011 (Statistik-Endscreen + Politur → v0.9.0).
+> Werkzeuge: Bots in `tests/helpers.js` (`SOLID_D` + `spend: true` für die ganze Partie), Entwickler-Anzeige im Menü.
+> Offene Beobachtung: Kette C ist ohne Kette D fast gleich stark (Bot gewinnt mit 2 Leben) – in SL-011 oder später prüfen.
+
 ### SL-017 Geführtes Tutorial → v0.8.x
 - [ ] Geführte erste Partie laut ART.md (7 Schritte) mit Spotlight, ≤ 2 Sätze pro Schritt, weiter erst nach der verlangten Aktion. Überspringbar, im Menü neu startbar.
 - [ ] Schritte als Daten in `config.js`, Fortschritt im Meta-Speicher. Bestehende Tipps (`hintText` in `main.js`) zu einmaligen, abschaltbaren Kontext-Tipps umbauen.
