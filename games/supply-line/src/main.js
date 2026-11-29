@@ -2,9 +2,9 @@
 import { CONFIG, GAME } from './config.js';
 import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
-import { checkPlacement, buildingAt, kindOf, isUnlocked } from './sim/buildings.js';
+import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats } from './sim/network.js';
-import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -29,7 +29,7 @@ import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/servi
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
 const saver = createSaver(GAME.slug);
-let state = saver.load() ?? createState();
+let state = saver.load() ?? createState(Date.now(), CONFIG.defaultMap, CONFIG.difficulty.default, 'campaign');
 let speed = 1;
 let speedBeforeModal = 1;
 
@@ -102,7 +102,7 @@ function resetCamera() {
 /** Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty. */
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty) {
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
-  state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty);
+  state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty, 'campaign');
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
   meta.lastMap = id;
   saver.saveMeta(meta);
@@ -157,7 +157,7 @@ function driftCamera(t) {
 function mapName(id) { return CONFIG.maps[id]?.name ?? id; }
 
 function titleModel() {
-  const total = waveCount();
+  const total = waveCount(state);
   const l = level(meta.difficulty);
   const running = !isOver(state) && (state.wave > 0 || state.buildings.length > 1);
   const wave = state.endless ? `Welle ${state.wave}/∞` : state.wave > 0 ? `Welle ${state.wave}/${total}` : 'vor Welle 1';
@@ -380,7 +380,7 @@ function techModel() {
     fp: Math.floor(state.fp),
     branches: T.branches.map((br) => ({
       name: br.name,
-      nodes: Object.entries(T.nodes).filter(([, n]) => n.branch === br.id).map(([id, n]) => {
+      nodes: Object.entries(T.nodes).filter(([id, n]) => n.branch === br.id && techAllowed(state, id)).map(([id, n]) => {
         const c = checkResearch(state, id);
         let st = 'ok';
         if (hasTech(state, id)) st = 'done';
@@ -389,7 +389,7 @@ function techModel() {
         else if (!c.ok) st = 'poor';
         return { id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason: st === 'locked' ? `Erst: ${n.requires.map((r) => T.nodes[r].name).join(', ')}` : '' };
       }),
-    })),
+    })).filter((br) => br.nodes.length),
   };
 }
 
@@ -621,13 +621,15 @@ function updateBanner(bossAlive) {
 let unlockedCache = null;
 let unlockedKey = '';
 function unlockedSet() {
-  const key = Object.keys(state.tech).join();
+  const key = `${state.mapId}|${state.rules}|${Object.keys(state.tech).join()}`;
   if (key !== unlockedKey || !unlockedCache) {
     unlockedKey = key;
     unlockedCache = new Set(Object.keys(CONFIG.buildings).filter((t) => !def(t).fixed && isUnlocked(state, t)));
+    availableCache = new Set(Object.keys(CONFIG.buildings).filter((t) => !def(t).fixed && isAvailable(state, t)));
   }
   return unlockedCache;
 }
+let availableCache = null;
 
 function updateUI() {
   flow.sample(state);
@@ -636,10 +638,10 @@ function updateUI() {
   ui.setResources([
     ['gold', '', state.gold],
     ['lives', '', state.lives],
-    ['wave', 'Welle', state.endless ? `${state.wave}/∞` : `${state.wave}/${waveCount()}`],
+    ['wave', 'Welle', state.endless ? `${state.wave}/∞` : `${state.wave}/${waveCount(state)}`],
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
-  ui.setTool(tool, state.gold, unlockedSet());
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache);
   ui.setInfo(infoModel());
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
   ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
@@ -652,7 +654,7 @@ function updateUI() {
     const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
     ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
-    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1), piers ? piers.map((p) => p.short) : null);
+    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null);
   } else if (state.phase === 'wave') {
     const left = state.enemies.filter((e) => e.hp > 0).length + state.spawnQueue.length;
     ui.setWave(`Welle ${state.wave} läuft`, `${left} Gegner übrig`, false, false);
@@ -665,7 +667,7 @@ function updateUI() {
 
   if (state.phase !== prevPhase) {
     if (state.phase === 'wave') {
-      const names = wavePreview(state.wave).map((p) => CONFIG.enemies[p.type].name).join(' · ');
+      const names = wavePreview(state.wave, 1, state).map((p) => CONFIG.enemies[p.type].name).join(' · ');
       ui.showBanner(`Welle ${state.wave}`, names, CONFIG.anim.bannerSeconds * 1000);
     }
     if (state.phase === 'build' && prevPhase === 'wave') {
@@ -686,7 +688,7 @@ function updateUI() {
 function updateRecord() {
   const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
   const diff = level(state.difficulty);
-  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives }, diff.id);
+  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives, total: waveCount(state) }, diff.id);
   meta.best = r.best;
   endStars = null;
   if (state.phase === 'won' && !state.endless) {
@@ -703,7 +705,8 @@ function updateRecord() {
 
 function openEndScreen() {
   ui.openEnd(summarize(state), {
-    total: waveCount(),
+    total: waveCount(state),
+    waves: { mapId: state.mapId, rules: state.rules },
     mapName: getMap(state.mapId).name,
     record: endRecord,
     stars: endStars,

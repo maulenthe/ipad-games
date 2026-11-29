@@ -55,6 +55,21 @@ export const THEME = {
     copper: ['#30231a', '#c8743c'],
     water: ['#14262b', '#2b4a52'], // Messingküste: dark sea, muted wave strokes
   },
+  // Ground details (SL-021): quiet, darker than every building, so the map stays readable.
+  decor: {
+    patchLight: 'rgba(127,191,154,0.045)',
+    patchDark: 'rgba(0,0,0,0.12)',
+    grass: '#27352b',
+    grassLight: '#33493a',
+    rock: '#373c39',
+    rockLight: '#4d5450',
+    rockShade: 'rgba(0,0,0,0.32)',
+    treeTrunk: '#3b2a1c',
+    treeLight: '#3e7a4f',
+    treeShade: 'rgba(0,0,0,0.28)',
+    foam: 'rgba(241,237,228,0.24)',
+    shallow: '#1b3439',
+  },
   goods: {
     wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',
     grenades: '#5b6068', oil: '#1e1e22', fireoil: '#f08a3c', copper: '#c8743c', coils: '#e0a06a',

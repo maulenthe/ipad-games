@@ -19,16 +19,25 @@ export function normalizeBest(best) {
   return out;
 }
 
-/** Is result a better than result b? More waves, or a win at the same wave with more lives. */
+/**
+ * Is result a better than result b? A win beats a defeat (SL-021: a short campaign map is won at
+ * an earlier wave than an old 40-wave defeat). Then more waves, then more lives at the same wave.
+ */
 export function isBetter(a, b) {
   if (!b) return true;
-  return a.wave > b.wave || (a.won && !b.won && a.wave === b.wave) || (a.won && a.wave === b.wave && a.lives > b.lives);
+  if (!!a.won !== !!b.won) return !!a.won;
+  return a.wave > b.wave || (a.wave === b.wave && a.lives > b.lives);
+}
+
+/** Waves of the victory behind a record: stored since v0.15, older records had 40 waves. */
+export function recordTotal(r) {
+  return r.total ?? waveCount();
 }
 
 /** Short text for a record: "Sieg mit 7 Leben", "Endlos bis Welle 47" or "Welle 23". */
 export function recordText(r) {
   if (!r) return 'Noch keine Partie';
-  if (r.won && r.wave > waveCount()) return `Endlos bis Welle ${r.wave}`;
+  if (r.won && r.wave > recordTotal(r)) return `Endlos bis Welle ${r.wave}`;
   return r.won ? `Sieg mit ${r.lives} Leben` : `Welle ${r.wave}`;
 }
 
@@ -46,7 +55,11 @@ export function enterResult(best, mapId, result, difficulty = CONFIG.difficulty.
   const table = normalizeBest(best);
   const prev = recordOf(table, mapId, difficulty) ?? null;
   const better = isBetter(result, prev);
-  if (better) table[mapId] = { ...table[mapId], [difficulty]: { wave: result.wave, won: !!result.won, lives: result.lives } };
+  if (better) {
+    const rec = { wave: result.wave, won: !!result.won, lives: result.lives };
+    if (result.total) rec.total = result.total;
+    table[mapId] = { ...table[mapId], [difficulty]: rec };
+  }
   let badge;
   if (better) badge = prev ? { isNew: true } : null;
   else badge = { isNew: false, text: recordText(prev) };

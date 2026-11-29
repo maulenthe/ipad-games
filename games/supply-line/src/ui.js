@@ -532,7 +532,7 @@ export function createUI(root, handlers) {
         el('li', {}, 'Baue Türme aus. Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3.'),
         el('li', {}, 'Die Wartungshalle (Forschung „Wartung“) braucht Eisen. Wähle Schnellfeuer für mehr Feuerrate oder Sparbetrieb für weniger Munition.'),
         el('li', {}, 'Baue ein Labor für Forschung. Pausiere es, wenn deine Türme die Bolzen brauchen. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
-        el('li', {}, 'Halte 40 Wellen. Nach dem Sieg spielst du mit „Weiterspielen (Endlos)“ weiter, bis deine Leben aufgebraucht sind.'),
+        el('li', {}, 'Halte alle Wellen der Karte. In der letzten Welle kommt ein Boss. Nach dem Sieg spielst du mit „Weiterspielen (Endlos)“ weiter, bis deine Leben aufgebraucht sind.'),
         el('li', {}, 'Kampagne: Gewinne eine Karte, dann ist die nächste frei. Mit mindestens 50 % deiner Leben bekommst du 2 Sterne, mit 90 % 3 Sterne.'),
       ),
       el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
@@ -660,7 +660,7 @@ export function createUI(root, handlers) {
           el('div', { class: 'line' }, el('span', {}, 'Forschung'), el('b', {}, `${m.researched} erforscht · ${fmt(m.fpMade)} FP`)),
           el('h3', {}, 'Hergestellt'), goods)),
       el('h3', {}, 'Leben nach jeder Welle'),
-      livesChart(m.history, Math.max(opts.total, m.wave), m.startLives),
+      livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves),
       el('div', { class: 'end-buttons' },
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
         opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, 'Weiterspielen (Endlos)') : '',
@@ -671,8 +671,8 @@ export function createUI(root, handlers) {
   }
 
   /** Lives after every wave as a small line chart (boss waves marked, lost lives as red dots). */
-  function livesChart(history, total, startLives) {
-    const isBoss = (w) => waveSpec(w)?.groups.some(([type]) => CONFIG.enemies[type]?.boss);
+  function livesChart(history, total, startLives, waves) {
+    const isBoss = (w) => waveSpec(w, waves)?.groups.some(([type]) => CONFIG.enemies[type]?.boss);
     const { width: W, height: H } = CONFIG.stats.chart;
     const c = el('canvas', { class: 'end-chart', width: W * 2, height: H * 2 });
     c.style.width = `${W}px`;
@@ -780,8 +780,8 @@ export function createUI(root, handlers) {
       techBtn.classList.toggle('ready', canResearch);
     },
     /** unlocked: Set of building types the player may build. */
-    setTool(tool, gold, unlocked) {
-      const ukey = [...unlocked].join();
+    setTool(tool, gold, unlocked, available = null) {
+      const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
       if (tool === lastTool && gold === lastGold && ukey === lastUnlockedKey) return;
       lastTool = tool;
       lastGold = gold;
@@ -790,7 +790,11 @@ export function createUI(root, handlers) {
         if (!lastUnlockedKey) for (const t of unlocked) seenUnlocked.add(t);
         lastUnlockedKey = ukey;
         lastUnlocked = new Set(unlocked);
-        for (const [type, btn] of buildButtons) btn.classList.toggle('locked', !unlocked.has(type));
+        for (const [type, btn] of buildButtons) {
+          btn.classList.toggle('locked', !unlocked.has(type));
+          // SL-021: buildings of research this map does not offer are not shown at all.
+          btn.classList.toggle('absent', !!available && !available.has(type));
+        }
         selectTab(activeTab);
       }
       for (const [type, btn] of buildButtons) {

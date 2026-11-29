@@ -2,7 +2,7 @@
 // Pure: reads the state, never changes it. main.js tracks which tips the player has seen.
 import { CONFIG } from './config.js';
 import { def } from './sim/network.js';
-import { hasTech } from './sim/tech.js';
+import { hasTech, techAllowed } from './sim/tech.js';
 import { wavePreview } from './sim/waves.js';
 import { tiersOf } from './sim/towers.js';
 
@@ -39,8 +39,8 @@ export function tipCandidates(state, tool = null) {
   if (build && state.wave > 0) {
     const next = state.wave + 1;
     const seen = new Set();
-    for (let n = 1; n < next; n++) for (const p of wavePreview(n)) seen.add(p.type);
-    const fresh = wavePreview(next).find((p) => !seen.has(p.type));
+    for (let n = 1; n < next; n++) for (const p of wavePreview(n, 1, state)) seen.add(p.type);
+    const fresh = wavePreview(next, 1, state).find((p) => !seen.has(p.type));
     if (fresh) {
       const e = CONFIG.enemies[fresh.type];
       out.push({ id: `enemy:${fresh.type}`, text: `Neu in Welle ${next}: ${e.name}. ${e.hint}` });
@@ -50,7 +50,7 @@ export function tipCandidates(state, tool = null) {
     if (state.wave >= 3 && state.wave <= 6 && !has('lab')) {
       out.push({ id: 'lab', text: 'Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.' });
     }
-    if (!hasTech(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
+    if (!hasTech(state, 'chainB') && techAllowed(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
       out.push({ id: 'researchB', text: 'Erforsche „Kette B“. Dann baust du Dampfmörser gegen Panzerkäfer.' });
     }
     if (hasTech(state, 'chainB') && !has('mortar')) out.push({ id: local('chainB'), text: `Kette B ist frei. ${where.chainB}` });

@@ -8,17 +8,10 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.14.0:** Hauptmenü und Kampagnen-Gerüst fertig (SL-020). Nächster Schritt: SL-021 kurze Kampagnenkarten.
+> **Stand v0.15.0:** Kurze Kampagnenkarten fertig (SL-021): Kohlental 14 Wellen, Messingküste 15 Wellen, je ≈ 22–27 Min. im Bot.
+> Nächster Schritt: SL-022 gestaffeltes Lernen, danach SL-025 Druck und Drama.
 > Das Backlog folgt der v1.0-Checkliste (SL-020 bis SL-029).
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten (der solide Bot stand vor Welle 38 auf der Kippe).
-
-### SL-021 Kurze Kampagnenkarten (Checkliste 2, 9)
-Ziel: Jede Karte dauert 20–30 Minuten und bringt höchstens 1–2 neue Systeme.
-- [ ] Wellenzahl je Karte in `CONFIG.maps` (statt global 40). Sieg nach der letzten Welle der Karte. Endlos bleibt nach dem Sieg.
-- [ ] Ketten je Karte festlegen (Karte 1: Kette A, Netz, Forschung, Ausbau). Forschung zeigt nur die Knoten der Karte.
-- [ ] Bot-Simulation je Karte: passiver Bot verliert früh, solider Bot gewinnt knapp, Spieldauer 20–30 Minuten.
-- [ ] Spielstände mit 40 Wellen laufen weiter (Migration).
-- [ ] Grafik: Gelände mit mehr Details (Felsen, Gras, Wellen am Wasser).
 
 ### SL-022 Gestaffeltes Lernen in Karte 1 (Checkliste 3)
 - [ ] Systeme nacheinander freischalten: Kette → Netz/Depot → Forschung → Turm-Ausbau (Auslöser als Daten in `config.js`).
@@ -54,7 +47,7 @@ Ziel: Jede Karte dauert 20–30 Minuten und bringt höchstens 1–2 neue Systeme
 
 ## Später
 
-- SL-015 Karte 3 (wird Teil der Kampagne, Planung in SL-021)
+- SL-015 Karte 3: bringt Kette D (Tesla-Spule) und den Signalturm (Zuteilung aus SL-021).
 
 ## Ideen
 
@@ -67,6 +60,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-021 Kurze Kampagnenkarten: Wellenplan und Forschung je Karte (`CONFIG.maps[id].campaign`), Boss in der letzten Welle, Endlos danach mit dem Gerüst. Kohlental 14 Wellen (Kette A, HP 90 %), Messingküste 15 Wellen (Ketten B und C, Wartung). Fremde Gebäude und Forschung sind ausgeblendet. Alte Partien laufen „klassisch“ weiter (Migration v14), Rekorde merken die Wellenzahl, ein Sieg schlägt jede Niederlage. Bot-Tests je Karte (`campaign-maps.test.js`). Grafik: Gelände mit Flecken, Grasbüscheln, Steinen, Bäumen mit Stamm und Schatten, Ufer mit Gischt – v0.15.0
 
 - SL-020 Hauptmenü und Kampagnen-Gerüst: Hauptmenü beim Start (Weiterspielen, Neues Spiel, Kampagne, Schwierigkeit, Anleitung, Einstellungen), Kamera zieht hinter dem Menü über die Karte, Emblem mit Zahnrädern. Kampagne mit Freischaltung und 1–3 Sternen je Karte und Schwierigkeit (`src/campaign.js`, Tests), Sterne und „Neue Karte frei“ in der Statistik, ältere Siege werden Sterne. HQ als Fabrikhalle mit Rauch, Licht, Fahne, Schild und Netz-Puls; Schatten unter allen Gebäuden – v0.14.0
 

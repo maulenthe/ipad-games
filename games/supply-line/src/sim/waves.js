@@ -8,17 +8,44 @@ import { level } from './difficulty.js';
 
 const W = CONFIG.waves;
 
+/**
+ * Wave plan of a match (SL-021): the map's campaign waves, or null for the classic 40 waves.
+ * ctx is a state (or { mapId, rules }). rules 'classic' (saves before v0.15, long balance tests)
+ * and a missing ctx use the full skeleton.
+ */
+export function planOf(ctx) {
+  if (!ctx || ctx.rules !== 'campaign') return null;
+  return CONFIG.maps[ctx.mapId]?.campaign?.waves ?? null;
+}
+
+/** Enemy HP factor of a campaign map (1 for classic matches). */
+export function planHp(ctx) {
+  return planOf(ctx) ? CONFIG.maps[ctx.mapId].campaign.hp ?? 1 : 1;
+}
+
 /** Number of waves needed for victory. */
-export function waveCount() {
-  return Math.min(W.victoryWave, W.list.length);
+export function waveCount(ctx) {
+  const plan = planOf(ctx);
+  return plan ? plan.length : Math.min(W.victoryWave, W.list.length);
 }
 
 /**
- * Spec of wave num: { hp, groups }. Waves after the list are endless waves (VISION §3.5): they repeat
- * the groups of the cycle waves, with more enemies in the same time and compound HP growth.
+ * Skeleton wave behind wave num of a match: { at, add }. After the plan the match goes on with the
+ * skeleton waves after the last planned one (endless).
  */
-export function waveSpec(num) {
-  if (num < 1) return null;
+export function planned(num, ctx) {
+  const plan = planOf(ctx);
+  if (!plan) return { at: num, add: null };
+  if (num <= plan.length) {
+    const e = plan[num - 1];
+    return typeof e === 'number' ? { at: e, add: null } : { at: e.wave, add: e.add ?? null };
+  }
+  const last = plan[plan.length - 1];
+  return { at: (typeof last === 'number' ? last : last.wave) + num - plan.length, add: null };
+}
+
+/** Spec of skeleton wave num; after the list come the endless waves of the skeleton. */
+function skeletonSpec(num) {
   if (num <= W.list.length) return W.list[num - 1];
   const E = W.endless;
   const k = num - W.list.length;
@@ -32,9 +59,20 @@ export function waveSpec(num) {
   };
 }
 
+/**
+ * Spec of wave num of a match: { hp, groups }. Waves after the list are endless waves (VISION §3.5): they repeat
+ * the groups of the cycle waves, with more enemies in the same time and compound HP growth.
+ */
+export function waveSpec(num, ctx) {
+  if (num < 1) return null;
+  const { at, add } = planned(num, ctx);
+  const spec = skeletonSpec(at);
+  return add ? { hp: spec.hp, groups: [...spec.groups, ...add] } : spec;
+}
+
 /** Groups of a wave as objects. */
-export function waveGroups(num) {
-  const spec = waveSpec(num);
+export function waveGroups(num, ctx) {
+  const spec = waveSpec(num, ctx);
   if (!spec) return [];
   return spec.groups.map(([type, count, interval, delay]) => ({ type, count, interval, delay }));
 }
@@ -48,9 +86,9 @@ export function routeOf(gi, i, routes) {
  * Enemy types and counts of a wave in order of first appearance: [{ type, count, byRoute }].
  * byRoute[r] = enemies of that type on route r (same split as startWave).
  */
-export function wavePreview(num, routes = 1) {
+export function wavePreview(num, routes = 1, ctx) {
   const out = [];
-  const groups = waveGroups(num);
+  const groups = waveGroups(num, ctx);
   const order = groups.map((g, gi) => gi).sort((a, b) => groups[a].delay - groups[b].delay || a - b);
   for (const gi of order) {
     const g = groups[gi];
@@ -63,18 +101,19 @@ export function wavePreview(num, routes = 1) {
 }
 
 /** Total kill gold of a wave. */
-export function waveValue(num) {
-  return waveGroups(num).reduce((n, g) => n + g.count * CONFIG.enemies[g.type].gold, 0);
+export function waveValue(num, ctx) {
+  return waveGroups(num, ctx).reduce((n, g) => n + g.count * CONFIG.enemies[g.type].gold, 0);
 }
 
-export function waveBonus(num) {
-  return W.bonusBase + W.bonusPerWave * num;
+/** End-of-wave gold; it grows with the skeleton wave, so short maps keep the same curve. */
+export function waveBonus(num, ctx) {
+  return W.bonusBase + W.bonusPerWave * planned(num, ctx).at;
 }
 
 /** Gold for calling the next wave now (0 outside the build phase). */
 export function earlyBonus(state) {
   if (state.phase !== 'build') return 0;
-  const value = waveValue(state.wave + 1);
+  const value = waveValue(state.wave + 1, state);
   return Math.floor(value * W.earlyValueShare) + Math.floor(Math.max(0, state.countdown) * W.earlyPerSecond);
 }
 
@@ -94,12 +133,12 @@ export function mapHpFactor(mapId, num) {
 export function startWave(state, early = false) {
   if (state.phase !== 'build') return false;
   const num = state.wave + 1;
-  const spec = waveSpec(num);
-  if (!spec || (num > waveCount() && !state.endless)) return false;
+  const spec = waveSpec(num, state);
+  if (!spec || (num > waveCount(state) && !state.endless)) return false;
   const bonus = early ? earlyBonus(state) : 0;
   const queue = [];
   const routes = getMap(state.mapId).routes.length;
-  waveGroups(num).forEach((g, gi) => {
+  waveGroups(num, state).forEach((g, gi) => {
     for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: routeOf(gi, i, routes) });
   });
   queue.sort((a, b) => a.t - b.t);
@@ -110,7 +149,7 @@ export function startWave(state, early = false) {
   state.phase = 'wave';
   state.waveTime = 0;
   state.spawnQueue = queue;
-  state.waveHp = spec.hp * mapHpFactor(state.mapId, num) * level(state.difficulty).hp;
+  state.waveHp = spec.hp * mapHpFactor(state.mapId, planned(num, state).at) * planHp(state) * level(state.difficulty).hp;
   state.countdown = 0;
   return bonus;
 }
@@ -133,12 +172,12 @@ export function stepWaves(state, dt) {
 export function checkWaveEnd(state) {
   if (state.lives <= 0) { recordWave(state); state.phase = 'lost'; return; }
   if (state.phase !== 'wave' || state.spawnQueue.length || state.enemies.length) return;
-  const bonus = waveBonus(state.wave);
+  const bonus = waveBonus(state.wave, state);
   state.gold += bonus;
   recordEarn(state, bonus);
   state.lastBonus = bonus;
   recordWave(state);
-  if (state.wave >= waveCount() && !state.endless) { state.phase = 'won'; return; }
+  if (state.wave >= waveCount(state) && !state.endless) { state.phase = 'won'; return; }
   state.phase = 'build';
   state.countdown = W.buildSeconds;
 }

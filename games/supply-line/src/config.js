@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.14.0',
+  version: '0.15.0',
 };
 
 export const CONFIG = {
@@ -504,8 +504,8 @@ export const CONFIG = {
       flyer: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser und Flammenwerfer treffen keine Flieger.',
       shield: 'Baue Tesla-Spulen, denn ihr Blitz macht doppelten Schaden am Schild.',
       healer: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.',
-      beetle: 'Baue Dampfmörser, denn ihre Granaten schaden trotz Panzerung stark.',
-      colossus: 'Baue Mörser mit „Großkaliber“ und halte ihre Granaten voll.',
+      beetle: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.',
+      colossus: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.',
       leviathan: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.',
     },
     chart: { width: 880, height: 116 }, // css px of the wave history chart
@@ -554,6 +554,14 @@ export const CONFIG = {
         chainD: 'Die Kupferader liegt links unten. Die Wickelei braucht auch Kohle.',
       },
       wonTip: 'Das Kohlental hält. Dein Nachschub ist nie ganz abgerissen.',
+      // SL-021: short campaign map (20–30 min). waves: waves of the 40-wave skeleton in order, as a
+      // number or { wave, add: extra groups }. Endless goes on with the skeleton after the last one.
+      // tech: research nodes on this map (closed under `requires`, test). hp: enemy HP factor.
+      campaign: {
+        hp: 0.9, // first map: a little gentler
+        waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, { wave: 14, add: [['colossus', 1, 1, 26]] }],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'ammoEff', 'reserve', 'masterwork'],
+      },
     },
     messingkueste: {
       name: 'Messingküste',
@@ -588,6 +596,10 @@ export const CONFIG = {
         chainD: 'Die Kupferader liegt links unten. Die Wickelei braucht auch Kohle, und Kohle ist knapp.',
       },
       wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
+      campaign: {
+        waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, { wave: 15, add: [['colossus', 2, 12, 22]] }],
+        tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+      },
     },
   },
 };

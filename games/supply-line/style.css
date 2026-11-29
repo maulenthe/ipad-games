@@ -139,6 +139,7 @@ textarea {
 .build-btn.poor .cost { color: var(--danger); }
 .build-btn.poor .icon { opacity: .5; }
 .build-btn.hidden { display: none; }
+.build-btn.absent { display: none; }
 .build-btn .lock { display: none; color: var(--research); font-size: 13px; }
 .build-btn.locked .lock { display: inline; }
 .build-btn.locked .cost { display: none; }

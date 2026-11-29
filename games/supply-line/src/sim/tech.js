@@ -9,11 +9,19 @@ export function hasTech(state, id) {
   return !!state.tech?.[id];
 }
 
+/** Is node id part of this match? Campaign maps offer only their own nodes (SL-021). */
+export function techAllowed(state, id) {
+  if (state.rules !== 'campaign') return true;
+  const list = CONFIG.maps[state.mapId]?.campaign?.tech;
+  return !list || list.includes(id);
+}
+
 /** { ok } or { ok: false, reason } – whether node id can be researched right now. */
 export function checkResearch(state, id) {
   const n = TECH.nodes[id];
   if (!n) return { ok: false, reason: 'Unbekannte Forschung' };
   if (hasTech(state, id)) return { ok: false, reason: 'Schon erforscht' };
+  if (!techAllowed(state, id)) return { ok: false, reason: 'Gibt es auf dieser Karte nicht' };
   if (n.soon) return { ok: false, reason: `Kommt mit ${n.soon}` };
   const missing = n.requires.filter((r) => !hasTech(state, r));
   if (missing.length) return { ok: false, reason: `Erforsche zuerst: ${missing.map((r) => TECH.nodes[r].name).join(', ')}` };

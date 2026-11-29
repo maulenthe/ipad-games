@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.15.0 – 2026-11-29 · Kurze Kampagnenkarten
+- **Jede Karte dauert jetzt 20–30 Minuten** statt über eine Stunde.
+  - *Kohlental:* 14 Wellen. Du lernst die Grundlagen: Holz, Bolzen, Armbrüste, Depots, Forschung und Ausbau. Die Gegner sind etwas schwächer als bisher.
+  - *Messingküste:* 15 Wellen. Neu sind Kette B (Dampfmörser), Kette C (Flammenwerfer) und die Wartungshalle.
+  - Kette D (Tesla-Spule) und der Signalturm kommen mit Karte 3.
+- **Großes Finale:** Die letzte Welle jeder Karte bringt einen Boss. Im Kohlental ist das der Dampfkoloss. Tipp: Baue Armbrüste mit „Durchschlag“ aus, denn sie treffen trotz Panzerung.
+- **Nur was die Karte braucht:** Gebäude und Forschung, die es auf der Karte nicht gibt, sind ausgeblendet. Die Bauleiste und die Forschung sind dadurch kürzer.
+- **Endlos** geht nach dem Sieg wie bisher weiter. Die Wellen werden danach schnell härter.
+- **Gelände mit mehr Leben:** Gras, Steine und hellere und dunklere Flecken auf dem Boden. Bäume haben Stamm, Licht und Schatten. An der Messingküste hat das Ufer flaches Wasser und Gischt.
+- **Rekorde:** Ein Sieg zählt jetzt immer mehr als eine Niederlage, auch wenn die Niederlage eine höhere Welle erreichte.
+- Deine laufende Partie aus v0.14 behält ihre 40 Wellen und alle Forschung. Jede neue Partie nutzt die kurzen Karten.
+
 ## v0.14.0 – 2026-11-29 · Hauptmenü und Kampagne
 - **Neues Hauptmenü:** Das Spiel startet jetzt im Hauptmenü. Hinter dem Menü zieht die Kamera langsam über deine Karte. Die Partie steht still, bis du weiterspielst.
   - *Weiterspielen* zeigt Karte, Welle und Schwierigkeit deiner laufenden Partie.

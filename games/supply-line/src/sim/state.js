@@ -10,9 +10,14 @@ import { newStats } from './stats.js';
 import { stepService } from './service.js';
 import { level } from './difficulty.js';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
-export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default) {
+/**
+ * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
+ * CONFIG.maps[id].campaign) – every new match in the game. 'classic' = 40 waves and all research:
+ * saves from before v0.15 and the long balance tests.
+ */
+export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default, rules = 'classic') {
   const map = getMap(mapId);
   const lvl = level(difficulty);
   const state = {
@@ -23,6 +28,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     time: 0, // simulated seconds
     mapId,
     difficulty: lvl.id, // easy | normal | iron (SL-013)
+    rules: rules === 'campaign' ? 'campaign' : 'classic',
     endless: false, // true after "Weiterspielen (Endlos)": waves go on after the victory
     world: { cols: map.cols, rows: map.rows },
     nextId: 1,

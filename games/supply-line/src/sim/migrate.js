@@ -101,6 +101,13 @@ const STEPS = {
     ensureStats(s);
     return s;
   },
+  // v13 (v0.14) -> v14: short campaign maps (SL-021). A running match keeps its 40 waves and all
+  // research ('classic'). A match that has not started yet becomes a campaign match.
+  13: (s) => {
+    const fresh = s.wave === 0 && s.buildings.length <= 1 && !Object.keys(s.tech ?? {}).length;
+    s.rules = fresh ? 'campaign' : 'classic';
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

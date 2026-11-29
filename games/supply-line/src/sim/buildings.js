@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { getMap, TERRAIN, TERRAIN_NAMES } from './map.js';
 import { getNetwork, def } from './network.js';
-import { hasTech } from './tech.js';
+import { hasTech, techAllowed } from './tech.js';
 
 export function kindOf(type) {
   const d = def(type);
@@ -49,6 +49,12 @@ export function makeBuilding(state, type, col, row) {
 }
 
 /** Whether a building type is available (some need a research node first). */
+/** Does this match offer the building at all? A campaign map hides buildings of its missing research. */
+export function isAvailable(state, type) {
+  const d = def(type);
+  return !d.tech || techAllowed(state, d.tech);
+}
+
 export function isUnlocked(state, type) {
   const d = def(type);
   return !d.tech || hasTech(state, d.tech);

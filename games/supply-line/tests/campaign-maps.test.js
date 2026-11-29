@@ -1,0 +1,139 @@
+// SL-021: short campaign maps – wave plan per map, research per map, old saves, records, balance.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState, SAVE_VERSION } from '../src/sim/state.js';
+import { serialize, deserialize } from '../src/sim/save-format.js';
+import { waveCount, waveSpec, waveBonus, planned } from '../src/sim/waves.js';
+import { checkResearch, techAllowed } from '../src/sim/tech.js';
+import { isAvailable } from '../src/sim/buildings.js';
+import { applyAction } from '../src/sim/actions.js';
+import { enterResult, recordText, recordOf, isBetter } from '../src/records.js';
+import { normalizeStars } from '../src/campaign.js';
+import { playBot, SOLID, PASSIVE } from './helpers.js';
+import { PASSIVE_M, OPEN_M, CHAIN_B_M } from './bots-messing.js';
+
+const K = 'kohlental';
+const M = 'messingkueste';
+const camp = (mapId) => createState(1, mapId, 'normal', 'campaign');
+const minutes = (s) => s.time / 60;
+
+test('every campaign map has a short wave plan; classic matches keep 40 waves', () => {
+  for (const id of CONFIG.campaign.order) {
+    const c = CONFIG.maps[id].campaign;
+    assert.ok(c, `${id}: campaign block`);
+    assert.ok(c.waves.length >= 10 && c.waves.length <= 18, `${id}: ${c.waves.length} waves`);
+    assert.equal(waveCount(camp(id)), c.waves.length);
+    let prev = 0;
+    for (const e of c.waves) {
+      const at = typeof e === 'number' ? e : e.wave;
+      assert.ok(at > prev && at <= CONFIG.waves.list.length, `${id}: plan rises`);
+      prev = at;
+    }
+  }
+  assert.equal(waveCount(createState(1, K)), 40);
+  assert.equal(waveCount(), 40);
+});
+
+test('the last campaign wave of every map brings a boss; endless goes on with the skeleton', () => {
+  for (const id of CONFIG.campaign.order) {
+    const s = camp(id);
+    const n = waveCount(s);
+    assert.ok(waveSpec(n, s).groups.some(([t]) => CONFIG.enemies[t].boss), `${id}: boss in the last wave`);
+    const last = planned(n, s).at;
+    assert.equal(planned(n + 1, s).at, last + 1);
+    assert.deepEqual(waveSpec(n + 1, s), waveSpec(last + 1));
+    assert.equal(waveBonus(n, s), waveBonus(last));
+  }
+});
+
+test('a campaign map offers only its research; the lists are closed under requires', () => {
+  for (const id of CONFIG.campaign.order) {
+    const list = CONFIG.maps[id].campaign.tech;
+    for (const n of list) {
+      assert.ok(CONFIG.tech.nodes[n], `${id}: ${n} exists`);
+      for (const r of CONFIG.tech.nodes[n].requires) assert.ok(list.includes(r), `${id}: ${n} needs ${r}`);
+    }
+  }
+  const s = camp(K);
+  s.fp = 1000;
+  assert.equal(techAllowed(s, 'chainB'), false);
+  assert.equal(checkResearch(s, 'chainB').ok, false);
+  assert.equal(applyAction(s, { type: 'research', node: 'chainB' }).ok, false);
+  assert.ok(applyAction(s, { type: 'research', node: 'ammoEff' }).ok);
+  assert.equal(isAvailable(s, 'mortar'), false);
+  assert.equal(isAvailable(s, 'crossbow'), true);
+  // Karte 2 brings chains B and C; chain D waits for Karte 3.
+  const m = camp(M);
+  assert.ok(isAvailable(m, 'mortar') && isAvailable(m, 'flamer'));
+  assert.equal(isAvailable(m, 'tesla'), false);
+  // Classic matches keep all research.
+  const c = createState(1, K);
+  assert.ok(techAllowed(c, 'chainD') && isAvailable(c, 'tesla'));
+});
+
+test('rules survive save and load; a running v13 match keeps its 40 waves', () => {
+  const s = camp(M);
+  const back = deserialize(serialize(s));
+  assert.equal(back.rules, 'campaign');
+  assert.equal(waveCount(back), CONFIG.maps[M].campaign.waves.length);
+
+  const running = createState(3, K);
+  delete running.rules;
+  running.saveVersion = 13;
+  running.wave = 25;
+  const old = deserialize(serialize(running));
+  assert.equal(old.saveVersion, SAVE_VERSION);
+  assert.equal(old.rules, 'classic');
+  assert.equal(waveCount(old), 40);
+  assert.ok(techAllowed(old, 'chainD'));
+
+  const untouched = createState(4, K);
+  delete untouched.rules;
+  untouched.saveVersion = 13;
+  assert.equal(deserialize(serialize(untouched)).rules, 'campaign');
+});
+
+test('records keep the wave count of their victory; a win beats a defeat at a later wave', () => {
+  let r = enterResult({}, K, { wave: 20, won: false, lives: 0 });
+  r = enterResult(r.best, K, { wave: 14, won: true, lives: 12, total: 14 });
+  assert.equal(r.badge.isNew, true);
+  assert.equal(recordText(recordOf(r.best, K, 'normal')), 'Sieg mit 12 Leben');
+  r = enterResult(r.best, K, { wave: 17, won: true, lives: 0, total: 14 });
+  assert.equal(recordText(recordOf(r.best, K, 'normal')), 'Endlos bis Welle 17');
+  // A 40-wave victory from an older version stays a victory, with stars by its lives.
+  const old = { [K]: { normal: { wave: 40, won: true, lives: 19 } } };
+  assert.equal(recordText(old[K].normal), 'Sieg mit 19 Leben');
+  assert.equal(normalizeStars({}, old)[K].normal, 3);
+  assert.equal(isBetter({ wave: 3, won: true, lives: 1 }, { wave: 30, won: false, lives: 0 }), true);
+});
+
+// Balance (VISION §0, checklist 9). Waves start on their own, so a real player who calls waves
+// early is a little faster than these times.
+const LAB = [...SOLID.slice(0, 9), ['lab', 6, 10], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'depot2'],
+  ['research', 'reserve'], ['research', 'masterwork'], ...SOLID.slice(9)];
+
+test('Kohlental: passive loses early, a solid bot with research wins in 20–30 minutes', () => {
+  const passive = playBot(PASSIVE, { rules: 'campaign' });
+  assert.equal(passive.phase, 'lost');
+  assert.ok(passive.wave <= 4, `passive fell at wave ${passive.wave}`);
+  const half = playBot(SOLID.slice(0, 14), { rules: 'campaign', spend: true });
+  assert.equal(half.phase, 'lost', 'a small defence does not hold the map');
+  const lab = playBot(LAB, { rules: 'campaign', spend: true });
+  assert.equal(lab.phase, 'won');
+  assert.ok(lab.lives < CONFIG.economy.startLives, 'the boss wave costs lives');
+  assert.ok(minutes(lab) >= 20 && minutes(lab) <= 30, `${minutes(lab).toFixed(1)} min`);
+  const easy = playBot(SOLID, { rules: 'campaign', difficulty: 'easy' });
+  assert.equal(easy.phase, 'won', 'Leicht: even without research the map holds');
+});
+
+test('Messingküste: chain B decides the map, a match takes 20–30 minutes', () => {
+  const passive = playBot(PASSIVE_M, { mapId: M, rules: 'campaign' });
+  assert.equal(passive.phase, 'lost');
+  assert.ok(passive.wave <= 4);
+  const noB = playBot(OPEN_M, { mapId: M, rules: 'campaign', spend: true });
+  assert.equal(noB.phase, 'lost', 'crossbows alone do not hold the Messingküste');
+  const withB = playBot([...OPEN_M, ...CHAIN_B_M], { mapId: M, rules: 'campaign', spend: true });
+  assert.equal(withB.phase, 'won');
+  assert.ok(minutes(withB) >= 20 && minutes(withB) <= 30, `${minutes(withB).toFixed(1)} min`);
+});

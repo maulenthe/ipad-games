@@ -119,7 +119,7 @@ export function summarize(state) {
   const leakTip = leak ? C.tips.leak.replace('{name}', leak.name).replace('{n}', String(leak.lives))
     .replace('{of}', String(startLives(state))).replace('{counter}', C.counters[leak.type] ?? C.counters.runner) : null;
   const fewTowers = spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow;
-  if (state.endless) tip = C.tips.endless.replace('{n}', String(Math.max(0, state.wave - 1 - waveCount())));
+  if (state.endless) tip = C.tips.endless.replace('{n}', String(Math.max(0, state.wave - 1 - waveCount(state))));
   else if (won) tip = state.lives >= startLives(state) ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;
   else if (ready < C.readyWarn * 100) { tip = C.tips.ammo.replace('{n}', String(100 - ready)); tip2 = leakTip; }
   else if (leakTip) { tip = leakTip; tip2 = fewTowers ? C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal))) : null; }

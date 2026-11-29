@@ -1,7 +1,7 @@
 // Campaign progress for the meta save (VISION §0.2, SL-020). Pure: main.js keeps the result in
 // meta.stars = { [mapId]: { [difficulty]: 1 | 2 | 3 } } next to the records in meta.best.
 import { CONFIG } from './config.js';
-import { waveCount } from './sim/waves.js';
+import { recordTotal } from './records.js';
 import { level } from './sim/difficulty.js';
 
 const C = CONFIG.campaign;
@@ -53,7 +53,7 @@ export function normalizeStars(stars, best) {
   for (const [mapId, v] of Object.entries(best ?? {})) {
     for (const [d, r] of Object.entries(v ?? {})) {
       if (!r?.won) continue;
-      const n = r.wave > waveCount() ? 1 : starsFor(true, r.lives, level(d).lives);
+      const n = r.wave > recordTotal(r) ? 1 : starsFor(true, r.lives, level(d).lives);
       if (n > starsOf(out, mapId, d)) (out[mapId] ??= {})[d] = n;
     }
   }

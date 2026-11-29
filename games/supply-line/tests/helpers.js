@@ -19,8 +19,9 @@ export function run(state, seconds) {
  * Waves start on their own when the build countdown runs out.
  * Returns the final state after `untilWave` waves are over (or the game ended).
  */
-export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', onWave = null } = {}) {
-  const s = createState(seed, mapId, difficulty);
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null } = {}) {
+  const s = createState(seed, mapId, difficulty, rules);
+  untilWave ??= waveCount(s);
   let lastWave = 0;
   let next = 0;
   const pending = [];

@@ -624,6 +624,112 @@ function isWaterNear(map, col, row) {
     || map.terrainAt(col - 1, row) === TERRAIN.water || map.terrainAt(col + 1, row) === TERRAIN.water;
 }
 
+/** Stable pseudo-random number in [0, 1) per tile and key (render only, no game RNG). */
+function tileHash(col, row, k) {
+  let x = (Math.imul(col + 101, 374761393) + Math.imul(row + 37, 668265263) + Math.imul(k + 7, 362437)) | 0;
+  x = Math.imul(x ^ (x >>> 13), 1274126177);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+}
+
+/** A small flat tree: soft shadow, trunk, two crown triangles with a lit left side. */
+function tree(g, x, y, s, base, light) {
+  const D = THEME.decor;
+  g.fillStyle = D.treeShade;
+  g.beginPath(); g.ellipse(x + s * 0.12, y + s * 0.5, s * 0.42, s * 0.14, 0, 0, TAU); g.fill();
+  g.fillStyle = D.treeTrunk;
+  g.fillRect(x - s * 0.06, y + s * 0.22, s * 0.12, s * 0.28);
+  for (const [top, w, h] of [[-0.05, 0.42, 0.42], [-0.42, 0.32, 0.4]]) {
+    const ty = y + top * s;
+    g.fillStyle = base;
+    g.beginPath(); g.moveTo(x, ty - h * s * 0.5); g.lineTo(x + w * s, ty + h * s * 0.7); g.lineTo(x - w * s, ty + h * s * 0.7); g.closePath(); g.fill();
+    g.fillStyle = light;
+    g.beginPath(); g.moveTo(x, ty - h * s * 0.5); g.lineTo(x, ty + h * s * 0.7); g.lineTo(x - w * s, ty + h * s * 0.7); g.closePath(); g.fill();
+  }
+}
+
+/** Ground details on empty tiles: lighter and darker patches, grass tufts and a few rocks. */
+function drawGroundDetails(g, map, T, pass) {
+  const D = THEME.decor;
+  for (let r = 0; r < map.rows; r++) {
+    for (let col = 0; col < map.cols; col++) {
+      if (map.terrainAt(col, r) !== TERRAIN.ground) continue;
+      const x = col * T;
+      const y = r * T;
+      if (pass === 'patches') {
+        const h = tileHash(col, r, 1);
+        if (h > 0.22) continue;
+        g.fillStyle = h < 0.11 ? D.patchLight : D.patchDark;
+        g.beginPath();
+        g.ellipse(x + T * (0.3 + tileHash(col, r, 2) * 0.4), y + T * 0.5, T * (0.7 + h * 3), T * (0.45 + h * 2), tileHash(col, r, 3) * Math.PI, 0, TAU);
+        g.fill();
+        continue;
+      }
+      // Grass tufts: three short blades fanning out.
+      const tufts = tileHash(col, r, 4) < 0.45 ? 1 + Math.floor(tileHash(col, r, 5) * 2) : 0;
+      g.lineCap = 'round';
+      g.lineWidth = T * 0.035;
+      for (let i = 0; i < tufts; i++) {
+        const tx = x + T * (0.15 + tileHash(col, r, 10 + i) * 0.7);
+        const ty = y + T * (0.2 + tileHash(col, r, 20 + i) * 0.65);
+        g.strokeStyle = i % 2 ? D.grassLight : D.grass;
+        g.beginPath();
+        for (const a of [-0.5, 0, 0.5]) { g.moveTo(tx, ty); g.lineTo(tx + Math.sin(a) * T * 0.09, ty - Math.cos(a) * T * 0.13); }
+        g.stroke();
+      }
+      g.lineCap = 'butt';
+      // Rocks: a flat stone with a lit top and a shadow.
+      if (tileHash(col, r, 6) < 0.07) {
+        const rx = x + T * (0.3 + tileHash(col, r, 7) * 0.4);
+        const ry = y + T * (0.35 + tileHash(col, r, 8) * 0.35);
+        const rs = T * (0.1 + tileHash(col, r, 9) * 0.08);
+        g.fillStyle = D.rockShade;
+        g.beginPath(); g.ellipse(rx + rs * 0.25, ry + rs * 0.55, rs * 1.1, rs * 0.45, 0, 0, TAU); g.fill();
+        g.fillStyle = D.rock;
+        g.beginPath();
+        g.moveTo(rx - rs, ry + rs * 0.4); g.lineTo(rx - rs * 0.7, ry - rs * 0.4); g.lineTo(rx + rs * 0.1, ry - rs * 0.7);
+        g.lineTo(rx + rs, ry - rs * 0.1); g.lineTo(rx + rs * 0.8, ry + rs * 0.5); g.closePath(); g.fill();
+        g.fillStyle = D.rockLight;
+        g.beginPath(); g.moveTo(rx - rs * 0.7, ry - rs * 0.4); g.lineTo(rx + rs * 0.1, ry - rs * 0.7); g.lineTo(rx + rs * 0.3, ry - rs * 0.15); g.lineTo(rx - rs * 0.4, ry); g.closePath(); g.fill();
+      }
+    }
+  }
+}
+
+/** Shore of a water tile: a shallow strip and a foam line on every side that touches land. */
+function drawShore(g, map, col, r, T) {
+  const D = THEME.decor;
+  const x = col * T;
+  const y = r * T;
+  const land = (c, rr) => c >= 0 && rr >= 0 && c < map.cols && rr < map.rows && map.terrainAt(c, rr) !== TERRAIN.water && map.terrainAt(c, rr) !== TERRAIN.path;
+  const sides = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+  for (const [dx, dy] of sides) {
+    if (!land(col + dx, r + dy)) continue;
+    // Edge from (ax, ay) to (bx, by) on the land side, inward normal (nx, ny).
+    const ax = dx === 1 ? x + T : x;
+    const ay = dy === 1 ? y + T : y;
+    const bx = dx === 0 ? ax + T : ax;
+    const by = dy === 0 ? ay + T : ay;
+    const nx = -dx;
+    const ny = -dy;
+    g.fillStyle = D.shallow;
+    g.fillRect(Math.min(ax, bx + nx * T * 0.22), Math.min(ay, by + ny * T * 0.22), dx ? T * 0.22 : T, dy ? T * 0.22 : T);
+    g.strokeStyle = D.foam;
+    g.lineWidth = T * 0.045;
+    g.lineCap = 'round';
+    g.beginPath();
+    const steps = 4;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const wob = (i % 2 ? 0.07 : 0.03) * T;
+      const px = ax + (bx - ax) * t + nx * (T * 0.06 + wob);
+      const py = ay + (by - ay) * t + ny * (T * 0.06 + wob);
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.stroke();
+    g.lineCap = 'butt';
+  }
+}
+
 export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   const W = map.cols * T;
   const H = map.rows * T;
@@ -634,6 +740,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
   g.fillStyle = THEME.ground;
   g.fillRect(0, 0, W, H);
+  drawGroundDetails(g, map, T, 'patches');
 
   const pattern = {
     [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water',
@@ -661,16 +768,15 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
           g.stroke();
         }
         g.lineCap = 'butt';
+        drawShore(g, map, col, r, T);
         continue;
       }
       if (kind === 'forest') {
-        for (const [ox, oy] of [[0.28, 0.32], [0.72, 0.38], [0.5, 0.74]]) {
-          g.beginPath();
-          g.moveTo(x + ox * T, y + (oy - 0.2) * T);
-          g.lineTo(x + (ox + 0.15) * T, y + (oy + 0.12) * T);
-          g.lineTo(x + (ox - 0.15) * T, y + (oy + 0.12) * T);
-          g.closePath();
-          g.fill();
+        // Three small trees per tile, shifted a little per tile so the wood does not look tiled.
+        const jx = (tileHash(col, r, 30) - 0.5) * 0.12;
+        const jy = (tileHash(col, r, 31) - 0.5) * 0.1;
+        for (const [ox, oy] of [[0.28, 0.3], [0.72, 0.4], [0.48, 0.74]]) {
+          tree(g, x + (ox + jx) * T, y + (oy + jy) * T, T * (0.36 + tileHash(col, r, 32 + ox * 10) * 0.08), mark, THEME.decor.treeLight);
         }
       } else if (kind === 'oil') {
         for (const [ox, oy] of [[0.3, 0.32], [0.7, 0.5], [0.38, 0.76]]) {
@@ -697,6 +803,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
       }
     }
   }
+
+  drawGroundDetails(g, map, T, 'details');
 
   // Blueprint grid
   g.strokeStyle = THEME.grid;
