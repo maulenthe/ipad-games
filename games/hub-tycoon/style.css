@@ -249,3 +249,6 @@ textarea {
   .hud-pill { gap: 14px; padding-inline: 14px; }
   .hud-right { gap: 6px; }
 }
+
+.home-art { display: block; width: 100%; height: auto; margin: 4px 0 14px; border-radius: 12px; }
+.scenario-targets { padding-left: 24px; line-height: 1.6; }

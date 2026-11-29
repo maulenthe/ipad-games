@@ -2,11 +2,11 @@
 
 > Festgelegt mit dem Gesellschafter am 2026-11-29. Entwicklungstempo: normal (Fokus des Studios liegt zuerst auf Supply Line).
 
-## v1.0-Checkliste
+## Version 1.0
 
 Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026. Sie geben den Stand für die erste v1.0 vor.
 
-- [ ] **Hauptmenü:** Szenarien, Freies Spiel, Weiterspielen, Anleitung, Einstellungen. → Freies Spiel, Berlin–Paris und die Menüwege stehen. Mehr Szenarien folgen.
+- [x] **Hauptmenü:** Szenarien, Freies Spiel, Weiterspielen, Anleitung, Einstellungen. → Freies Spiel, Berlin–Paris und die Menüwege stehen. Mehr Szenarien folgen.
 - [ ] **Langsamer Early Game:** Klein starten (2–3 Städte, 1 Flugzeug, wenige Passagiere). Die Karte öffnet sich langsam. Tempo im Start deutlich ruhiger.
 - [ ] **Ziele als Wegweiser:** Kleine Aufträge führen durch den Start (z. B. „Verbinde Berlin–Paris“, „Kaufe das 2. Flugzeug“).
 - [ ] **Klare Gewinnanzeige:** Jede Route zeigt sichtbar Gewinn oder Verlust pro Monat.
@@ -82,10 +82,9 @@ Flotten-Leiste unten (Flugzeuge kaufen, per Tap einer Route zuweisen). Oben: Kas
 Helles Kartenpapier, dezente Küstenlinien, Flughäfen als weiße Kreise (Größe = Stadtgröße), Routen als farbige Bögen,
 Flugzeuge als kleine Dreiecke, Passagiere als Ziel-Symbole am Flughafen. Kein Audio (Entscheidung des Gesellschafters, 2026-11-29).
 
-## 10. Version 1.0
+## 10. Weitere Inhalte
 
-24 Städte, 3 Flugzeugtypen, Umsteigen + Hubs, alle Ausbauten, Airline-Baum (3 Äste × ~6 Knoten), Ticketpreise, Kredite, Monatsbilanz,
-Szenarien und freies Spiel, Bot-Balancing und Statistiken. Weitere Ereignisse folgen nach der ersten v1.0.
+Der Umfang der ersten Version steht oben. Weitere Städte, Ereignisse und zusätzliche Knoten im Airline-Baum folgen danach.
 
 ## 11. Nicht-Ziele
 

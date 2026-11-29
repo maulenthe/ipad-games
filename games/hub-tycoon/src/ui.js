@@ -1,4 +1,5 @@
 // DOM HUD + menus + side panels. Large touch targets, German texts.
+import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
 
 export const el = (tag, attrs = {}, ...children) => {
@@ -116,11 +117,12 @@ export function createUI(root, handlers) {
       el('div', { class: 'home-layout' },
         el('div', { class: 'home-intro' },
           el('h1', {}, GAME.title),
-          el('p', {}, 'Ziehe Routen zwischen Städten, setze Flugzeuge ein und halte deine Airline im Plus.'),
+          menuArt(),
+          el('p', {}, 'Starte zwischen Berlin und Paris. Im freien Spiel baust du dein Netz über Europa.'),
           ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
         el('div', { class: 'home-actions' },
-          canResume ? menuButton('Weiterspielen', closeModal, true) : el('p', { class: 'muted' }, 'Kein laufendes Spiel'),
-          menuButton('Szenarien', openScenarios, !canResume),
+          ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
+          menuButton('Szenarien · Berlin–Paris', openScenarios, !canResume),
           menuButton('Freies Spiel', () => confirmNewGame('free')),
           menuButton('Anleitung', openHelp),
           menuButton('Einstellungen', openSettings))),
@@ -148,8 +150,10 @@ export function createUI(root, handlers) {
     showMenuPanel(
       el('h2', {}, 'Szenarien'),
       el('h3', {}, name),
-      el('p', {}, 'Verbinde Berlin mit Paris. Ein Turboprop steht im Hangar.'),
-      el('p', {}, days / CONFIG.time.daysPerWeek + ' Wochen Zeit. Befördere ' + passengers.map((count) => count.toLocaleString('de-DE')).join(', ') + ' Passagiere für 1–3 Sterne.'),
+      el('p', {}, 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.'),
+      el('p', {}, 'Du hast ' + days / CONFIG.time.daysPerWeek + ' Wochen. Die Zahl der beförderten Passagiere bestimmt deine Sterne.'),
+      el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
+        el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + count.toLocaleString('de-DE') + ' Passagiere'))),
       menuButton('Berlin–Paris spielen', () => confirmNewGame('scenario'), true),
       menuButton('Zurück', openMenu),
     );

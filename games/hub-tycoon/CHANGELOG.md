@@ -2,6 +2,8 @@
 
 ## v0.9.0 – 2026-11-29 · Hauptmenü
 
+Das Hauptmenü zeigt eine gezeichnete Routenkarte.
+
 Wähle Freies Spiel oder das Szenario Berlin–Paris. Im Szenario startest du mit zwei Städten und einem Turboprop.
 Befördere in sechs Wochen möglichst viele Passagiere und verdiene bis zu drei Sterne. Das Hauptmenü bietet auch Weiterspielen und die Anleitung.
 
