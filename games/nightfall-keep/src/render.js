@@ -1,6 +1,7 @@
 import { buildingDef, isFrontier } from './sim/rules.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
+import { oval, softLight, canopy, strikeLines } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { hexCorners, pointOnPath, mapBounds } from './sim/map.js';
@@ -70,11 +71,7 @@ export function createRenderer(canvas) {
     c.fillStyle = pal.bg;
     c.fillRect(statBounds.x, statBounds.y, statBounds.w, statBounds.h);
 
-    // Grass with a lighter inner tone for a soft look.
-    for (const r of state.regions) {
-      hexPath(c, r.x, r.y, 0); c.fillStyle = pal.grass; c.fill();
-      hexPath(c, r.x, r.y, 40); c.fillStyle = pal.grassLight; c.fill();
-    }
+    for (const region of state.regions) paintMeadow(c, region, pal, t);
     // Roads: the road tree (region -> parent) plus the stubs where enemies come from.
     c.lineCap = 'round';
     c.beginPath();
@@ -86,16 +83,15 @@ export function createRenderer(canvas) {
     for (const p of state.paths) { c.moveTo(p.pts[0].x, p.pts[0].y); c.lineTo(p.pts[1].x, p.pts[1].y); }
     c.strokeStyle = pal.roadEdge; c.lineWidth = 30; c.stroke();
     c.strokeStyle = pal.road; c.lineWidth = 24; c.stroke();
-    // Small groves flank the roads. Bake them into the terrain layer.
-    c.fillStyle = mix(A.streetTree, A.nightTree, t);
+    c.strokeStyle = mix(THEME.painted.pathDay, THEME.painted.pathNight, t, 0.55);
+    c.lineWidth = 9; c.stroke();
+    const shade = mix(THEME.painted.groveDay, THEME.painted.groveNight, t);
+    const leaf = mix(THEME.painted.leafDay, THEME.painted.leafNight, t);
     for (const r of state.regions) {
-      for (const [dx, dy] of [[-108, -57], [108, 64]]) {
-        c.beginPath();
-        c.arc(r.x + dx, r.y + dy, 13, 0, TAU);
-        c.moveTo(r.x + dx + 22, r.y + dy - 10);
-        c.arc(r.x + dx + 12, r.y + dy - 10, 10, 0, TAU);
-        c.fill();
-      }
+      canopy(c, r.x - 118, r.y - 62, 27, shade, leaf);
+      canopy(c, r.x - 86, r.y - 77, 17, shade, leaf);
+      canopy(c, r.x + 116, r.y + 70, 23, shade, leaf);
+      canopy(c, r.x + 135, r.y + 47, 15, shade, leaf);
     }
     // Resource fields are visible as scenery, also through the fog.
     for (const sl of state.slots) if (sl.kind === 'feature') drawFeatureDecor(c, sl, pal);
@@ -110,6 +106,28 @@ export function createRenderer(canvas) {
       hexPath(c, r.x, r.y, 0);
       c.strokeStyle = pal.grassEdge; c.lineWidth = 6; c.stroke();
     }
+  }
+
+  function paintMeadow(c, region, pal, t) {
+    const { x, y, id } = region;
+    const paint = THEME.painted;
+    const wash = mix(paint.daylight, paint.moonlight, t, 0.48);
+    const flowers = mix(paint.flowerDay, paint.flowerNight, t, 0.88);
+    hexPath(c, x, y, 0);
+    c.fillStyle = pal.grass;
+    c.fill();
+    c.save();
+    c.clip();
+    oval(c, x - 48, y - 64, 163, 81, pal.grassLight, -0.28);
+    oval(c, x + 49, y + 49, 135, 58, wash, -0.38);
+    oval(c, x + 109, y - 99, 88, 32, wash, 0.22);
+    for (let i = 0; i < 16; i++) {
+      const dx = (i * 137 + id * 19) % 330 - 165;
+      const dy = (i * 73 + id * 47) % 290 - 145;
+      oval(c, x + dx, y + dy, 3.4, 2.2, flowers, -0.25);
+      oval(c, x + dx + 7, y + dy - 6, 2.5, 2, flowers, 0.3);
+    }
+    c.restore();
   }
 
   function drawFeatureDecor(c, sl, pal) {
@@ -174,10 +192,7 @@ export function createRenderer(canvas) {
     const light = document.createElement('canvas');
     light.width = light.height = 320;
     const paint = light.getContext('2d');
-    const gradient = paint.createRadialGradient(160, 160, 0, 160, 160, 160);
-    gradient.addColorStop(0, A.light);
-    gradient.addColorStop(1, alpha(A.light, 0));
-    paint.fillStyle = gradient;
+    paint.fillStyle = softLight(paint, 160, 160, 160, A.light);
     paint.fillRect(0, 0, 320, 320);
     return light;
   }
@@ -521,6 +536,7 @@ export function createRenderer(canvas) {
       }
     }
     ctx.restore();
+    if (flash) strikeLines(ctx, s.x, s.y, b.hit, CONFIG.fx.hitFlash, A.fire);
     hpBar(s.x, s.y + 28, 40, b.hp / b.maxHp);
   }
 

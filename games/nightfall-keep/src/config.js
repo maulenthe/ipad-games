@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.9.0',
+  version: '0.11.0',
 };
 
 export const CONFIG = {
@@ -326,6 +326,8 @@ export const CONFIG = {
   // dirs: number of different roads attacked; groups are sent along every chosen road.
   nights: {
     victoryNight: 30,
+    fastTailAfter: 42,
+    fastTailSteps: 2,
     spawnInterval: 1.4, // seconds between enemies of a group
     bossDelay: 4, // seconds after the escort starts
     groupGap: 6, // seconds between consecutive groups on the same road

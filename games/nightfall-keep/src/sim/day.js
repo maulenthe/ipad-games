@@ -1,5 +1,6 @@
 // Day-side rules: morning income, repairs, night transitions.
 import { CONFIG } from '../config.js';
+import { finishNightReport, openNightReport } from './night-report.js';
 import { planNight } from './waves.js';
 import { castleMaxHp, maxHpOf, buildingDef, conqueredCount } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
@@ -24,6 +25,7 @@ export function startNight(state) {
   state.phase = 'night';
   state.nightTime = 0;
   state.report = null;
+  state.nightReport = openNightReport(state);
   assignPosts(state);
 }
 
@@ -34,11 +36,14 @@ export function morning(state) {
   if (hasDecree(state, 'blessing')) {
     state.council.mana = Math.max(state.council.mana, CONFIG.council.nodes.blessing.startMana);
   }
-  let ruins = 0;
+  const ruins = state.slots.filter((s) => s.building?.ruined).length;
+  const won = survived >= CONFIG.nights.victoryNight;
+  const income = won ? 0 : morningIncome(state);
+  state.report = finishNightReport(state, income, ruins);
   for (const s of state.slots) {
     const b = s.building;
     if (!b) continue;
-    if (b.ruined) { ruins += 1; continue; }
+    if (b.ruined) continue;
     b.maxHp = maxHpOf(state, b.type, b.level, b.path);
     b.hp = b.maxHp; b.cd = 0; b.hit = 0;
   }
@@ -51,16 +56,13 @@ export function morning(state) {
   state.fx.length = 0;
   state.abilities.fireRain.cd = 0;
 
-  if (survived >= CONFIG.nights.victoryNight) {
+  if (won) {
     state.phase = 'won';
-    state.report = { night: survived, income: 0, ruins };
     return;
   }
-  const income = morningIncome(state);
   state.gold += income;
   state.stats.goldEarned += income;
   state.night = survived + 1;
   state.phase = 'day';
   state.wave = planNight(state, state.night);
-  state.report = { night: survived, income, ruins };
 }

@@ -5,9 +5,9 @@ export const THEME = {
   // World palette per time of day; the renderer blends between them.
   day: {
     bg: '#cfd6d0',
-    grass: '#a8c69f',
-    grassLight: '#b9d4ad',
-    grassEdge: '#94b58b',
+    grass: '#93b77d',
+    grassLight: '#bad29a',
+    grassEdge: '#729453',
     road: '#e3d3b0',
     roadEdge: '#d2bf98',
     roof: '#d98c6a',
@@ -66,6 +66,13 @@ export const THEME = {
     forest: '#6f9a6a',
     grove: '#c8b6e2',
     troop: '#7f9cc4',
+  },
+  painted: {
+    daylight: '#e2e6ae', moonlight: '#546784',
+    groveDay: '#496a4c', groveNight: '#31465b',
+    leafDay: '#9aba65', leafNight: '#637991',
+    flowerDay: '#f9d996', flowerNight: '#697dad',
+    pathDay: '#f7e5bd', pathNight: '#77899d',
   },
   // DOM panels (light paper look, also at night).
   ui: {

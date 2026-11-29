@@ -1,0 +1,31 @@
+export function openNightReport(state, elapsed = 0) {
+  return { startKills: state.stats.kills, startLost: state.stats.lost,
+    startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {} };
+}
+
+export function noteDamage(state, pathId, damage) {
+  const roads = state.nightReport.roads;
+  roads[pathId] = (roads[pathId] ?? 0) + damage;
+}
+
+export function finishNightReport(state, income, ruins) {
+  const log = state.nightReport;
+  let strongest = null;
+  let damage = 0;
+  for (const [id, value] of Object.entries(log.roads)) {
+    if (value <= damage) continue;
+    const path = state.paths[id];
+    if (!path) continue;
+    strongest = state.regions[path.sourceId]?.name ?? null;
+    damage = value;
+  }
+  return {
+    night: state.night, income, ruins,
+    seconds: Math.round(log.elapsed),
+    kills: state.stats.kills - log.startKills,
+    buildingsLost: state.stats.lost - log.startLost,
+    troopsLost: (state.stats.troopsLost ?? 0) - log.startTroopsLost,
+    castleDamage: Math.ceil(state.castle.maxHp - state.castle.hp),
+    strongest, damage: Math.round(damage),
+  };
+}

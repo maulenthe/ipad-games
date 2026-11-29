@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.11.0 – 2026-11-29 · Wiesen aus dem Bilderbuch
+
+Weiche Hügel, Blüten und Baumgruppen zeichnen das Reich am Tag. Nachts erscheinen Straßen und Baumkronen in kühlerem Licht.
+Kurze Funken zeigen, wo deine Gebäude getroffen werden.
+
+## v0.10.0 – 2026-11-29 · Morgenbilanz
+
+Öffne nach der Nacht die Morgenbilanz. Sie zeigt Einkommen, Verluste und die Angriffsrichtung mit dem meisten Schaden.
+Lange Gefechte laufen gegen Ende schneller. So siehst du früher, wie viel Gold und welche Gebäude für den nächsten Tag bleiben.
+
 ## v0.9.0 – 2026-11-29 · Freies Bauen
 
 Wähle ein Gebäude und tippe auf einen freien Ort. Die Vorschau zeigt die Reichweite eines Turms. Palisaden rasten an Straßen ein. Versetze Gebäude, rüste ihren Pfad um oder reiße sie ab. Alte Spielstände behalten ihre Gebäude.

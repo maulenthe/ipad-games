@@ -9,12 +9,12 @@ Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026
 - [x] **Hauptmenü:** Neues Spiel, Weiterspielen, Schwierigkeit, Anleitung, Einstellungen. → Erledigt in NK-014.
 - [x] **Freies Bauen (Grundsatzänderung):** Die festen Bauplätze entfallen. Gebäude und Mauern frei im eigenen Gebiet platzieren, ohne Raster. Abreißen, Versetzen und Umrüsten möglich. Spielstand-Migration nicht vergessen.
 - [ ] **Mehr Wahl, mehrere Wege zum Sieg:** Unterschiedliche Strategien müssen gewinnen können (z. B. Festung, Schützen, Magie). Synergien zwischen Gebäuden belohnen kluge Anordnung.
-- [ ] **Nacht als Spektakel, kurz und knackig:** 30–60 Sekunden. Der Spieler sieht seine Planung wirken (Treffer, Feuer, wankende Mauern). Danach eine klare **Bilanz am Morgen**: Was hielt, was fiel, warum.
+- [ ] **Nacht als Spektakel, kurz und knackig:** 30–60 Sekunden. Der Spieler sieht seine Planung wirken (Treffer, Feuer, wankende Mauern). Danach eine klare **Bilanz am Morgen**: Was hielt, was fiel, warum. → NK-016: Tempo und Morgenbilanz stehen. Die Nacht ohne aktive Eingriffe folgt.
 - [ ] **Expansion verständlich:** Jede Region zeigt vorher Lohn und Preis (z. B. „+2 Bauflächen, Goldmine, +1 Angriffsrichtung“). Eine Eroberung muss sich spürbar lohnen. Die ersten Nächte führen schrittweise ein: erst bauen, dann erweitern, dann Kronrat.
 - [ ] **Partielänge 20–30 Minuten** (weniger Nächte, Bosse entsprechend verteilen). Am Ende eine **Wertung mit Sternen**.
 - [ ] **Spürbare Upgrades:** Jedes Upgrade sieht man sofort an Aussehen und Wirkung.
-- [ ] **Grafik: Bilderbuch-Märchen.** Handgemalt wirkend, verspielt, kräftige Farben (Canvas, keine Bilddateien). Passe ART.md an.
-- [ ] **Balance** per Bot-Simulation für die kürzere Partie.
+- [ ] **Grafik: Bilderbuch-Märchen.** Handgemalt wirkend, verspielt, kräftige Farben (Canvas, keine Bilddateien). Passe ART.md an. → NK-020: Wiesen, Baumkronen und Trefferfeedback nutzen das neue Zeichenfundament.
+- [ ] **Balance** per Bot-Simulation für die kürzere Partie. → Der Referenzlauf für die vorhandene Kampagne steht.
 
 ## 1. Pitch
 

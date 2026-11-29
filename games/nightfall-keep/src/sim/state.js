@@ -4,9 +4,10 @@ import { seedRng } from '../engine/rng.js';
 import { buildMap, buildPaths } from './map.js';
 import { planNight } from './waves.js';
 import { stepNight } from './combat.js';
+import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export function createState(seed = Date.now(), difficulty = 'normal') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -17,7 +18,7 @@ export function createState(seed = Date.now(), difficulty = 'normal') {
     seed,
     rng: seedRng(seed),
     tick: 0,
-    time: 0, // simulated seconds of night time (total)
+    time: 0, // total clock seconds watched at 1×
     nightTime: 0, // seconds since the current night began
     phase: 'day', // day | night | won | lost
     night: 1, // the upcoming (or running) night
@@ -38,6 +39,7 @@ export function createState(seed = Date.now(), difficulty = 'normal') {
     report: null, // summary of the last morning
     stats: { kills: 0, built: 0, lost: 0, goldEarned: 0, conquered: 0, troopsLost: 0 },
   };
+  state.nightReport = openNightReport(state);
   state.wave = planNight(state, state.night);
   return state;
 }
@@ -47,5 +49,7 @@ export function step(state, dt) {
   state.tick += 1;
   if (state.phase !== 'night') return;
   state.time += dt;
-  stepNight(state, dt);
+  state.nightReport.elapsed += dt;
+  const ticks = state.nightReport.elapsed >= CONFIG.nights.fastTailAfter ? CONFIG.nights.fastTailSteps : 1;
+  for (let i = 0; i < ticks && state.phase === 'night'; i++) stepNight(state, dt);
 }
