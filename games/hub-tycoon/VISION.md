@@ -7,8 +7,8 @@
 Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026. Sie geben den Stand für die erste v1.0 vor.
 
 - [x] **Hauptmenü:** Szenarien, Freies Spiel, Weiterspielen, Anleitung, Einstellungen. → Freies Spiel, Berlin–Paris und die Menüwege stehen. Mehr Szenarien folgen.
-- [ ] **Langsamer Early Game:** Klein starten (2–3 Städte, 1 Flugzeug, wenige Passagiere). Die Karte öffnet sich langsam. Tempo im Start deutlich ruhiger.
-- [ ] **Ziele als Wegweiser:** Kleine Aufträge führen durch den Start (z. B. „Verbinde Berlin–Paris“, „Kaufe das 2. Flugzeug“).
+- [x] **Langsamer Early Game:** Klein starten (2–3 Städte, 1 Flugzeug, wenige Passagiere). Die Karte öffnet sich langsam. Tempo im Start deutlich ruhiger.
+- [x] **Ziele als Wegweiser:** Kleine Aufträge führen durch den Start (z. B. „Verbinde Berlin–Paris“, „Kaufe das 2. Flugzeug“).
 - [ ] **Klare Gewinnanzeige:** Jede Route zeigt sichtbar Gewinn oder Verlust pro Monat.
 - [ ] **Weichen für das Late Game im Early Game:** Hub-Wahl, Airline-Profil (z. B. Billig/Premium), Flotten-Strategie (klein vs. groß, Kauf vs. Leasing), Expansion vs. Dichte. Jede Wahl braucht einen echten Trade-off.
 - [ ] **Druck:** Überfüllte Terminals (wie Mini Metro) und Finanzen (Kredite, Fixkosten, Pleite-Gefahr). Keine weiteren Druckquellen für v1.0.
@@ -68,7 +68,7 @@ Flugzeuge können zwischen Routen verschoben werden (kurze Umrüstzeit).
 
 ## 7. Karte und Städte
 
-Stilisierte Europakarte (Küstenlinien als einfache Polygone). Ziel für v1.0: Beginne mit zwei bis drei Städten.
+Stilisierte Europakarte (Küstenlinien als einfache Polygone). Ziel für v1.0: Beginne im freien Spiel mit Berlin, London und Paris. Der erste weitere Flughafen öffnet nach 35 Tagen.
 Weitere Städte kommen schrittweise hinzu (Wien, Amsterdam, Warschau, Lissabon, Athen, Istanbul, Dublin, Prag, Kopenhagen, Zürich, Barcelona, München …).
 Stadtgröße (S/M/L) bestimmt Nachfrage und maximale Ausbaustufe.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.10.0 – 2026-11-29 · Ruhiger Start im freien Spiel
+
+Starte mit Berlin, London, Paris und einem Turboprop. Deine Ziele zeigen den nächsten Schritt. Die Nachfrage steigt langsam. Nach 35 Tagen öffnet der nächste Flughafen und die Zeit erreicht das normale Tempo. Alte Partien behalten ihren Zeitplan.
+
 ## v0.9.0 – 2026-11-29 · Hauptmenü
 
 Das Hauptmenü zeigt eine gezeichnete Routenkarte.
