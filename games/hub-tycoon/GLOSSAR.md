@@ -10,7 +10,8 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Flugzeug** | Fliegt eine Route hin und her. Typen: **Turboprop** (50 Sitze), **Narrowbody** (150 Sitze), **Widebody** (300 Sitze). |
 | **Reichweite** | Größte Distanz, die ein Flugzeugtyp auf einer Route fliegen kann. |
 | **Umrüstung** | Wartezeit von einem Spieltag nach dem Wechsel auf eine andere Route. |
-| **Hangar** | Hier stehen Flugzeuge ohne Route. Sie kosten weiter **Wartung**. |
+| **Hangar** | Hier stehen Flugzeuge ohne Route. Wartung und Leasingrate laufen weiter. |
+| **Leasing** | Vertrag mit Startgebühr und Wochenrate. Die Rückgabe im Hangar beendet die Rate. Du erhältst dabei kein Geld. |
 | **Terminal** | Wartebereich eines Flughafens. Hat eine feste **Kapazität** (Plätze). |
 | **Terminal voll** | Die Wartenden erreichen die Kapazität. Neue Passagiere werden **abgewiesen**. |
 | **Überlastung** | Zähler in Tagen, solange das Terminal voll ist. Sichtbar als roter Ring. Nach 3 Tagen ist der Ring geschlossen und die Reputation sinkt. |
@@ -22,7 +23,7 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Preisstufe** | Einstellung pro Route: **Günstig**, **Normal** oder **Premium**. Ändert Ticketpreis, Nachfrage und Reputation pro Passagier. |
 | **Monatsbilanz** | Abrechnung über 4 Wochen: Einnahmen, alle Kosten und Gewinn pro Route. Die Route mit dem kleinsten Gewinn heißt **schwächste Route**. |
 | **Treibstoff** | Kosten pro Abflug, abhängig von Flugzeugtyp und Distanz. |
-| **Fixkosten** | Wöchentliche Kosten: Wartung pro Flugzeug, Slotgebühr pro Route, Verwaltung. |
+| **Fixkosten** | Wöchentliche Kosten: Wartung und Leasingrate pro Flugzeug, Slotgebühr pro Route, Verwaltung. |
 | **Kasse** | Verfügbares Geld der Airline. |
 | **Wochenbilanz** | Einnahmen minus alle Kosten der letzten Woche. |
 | **Umsteiger** | Passagier, der an einem Flughafen das Flugzeug wechselt. Höchstens 1 Umstieg pro Reise. Jede Teilstrecke zahlt ein eigenes Ticket. |

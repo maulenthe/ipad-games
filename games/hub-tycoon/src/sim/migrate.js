@@ -10,6 +10,13 @@ import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
+  15: (s) => {
+    for (const plane of s.planes) plane.leased = false;
+    for (const report of [s.week, s.month, s.lastWeek, s.lastMonth?.totals]) {
+      if (report) report.leasing = 0;
+    }
+    return s;
+  },
   14: (s) => ({ ...s, chapterRules: false }),
   13: (s) => {
     const scenario = scenarioFor(s.mode);

@@ -6,9 +6,25 @@ import { chapterIncludes } from './scenarios.js';
 
 import { turnaroundFactor } from './airport.js';
 
-export function createPlane(id, type, day) {
-  return { groundSince: day, id, type, route: null, from: null, to: null,
+export function createPlane(id, type, day, leased = false) {
+  return { groundSince: day, id, type, leased, route: null, from: null, to: null,
     mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
+}
+
+export function weeklyLeaseFee(type) {
+  return Math.round(CONFIG.planes[type].price * CONFIG.fleet.lease.weeklyRate);
+}
+
+export function planeCosts(state, type) {
+  const model = CONFIG.planes[type];
+  const lease = CONFIG.fleet.lease;
+  const factor = hasDevelopment(state, 'contract') ? CONFIG.development.nodes.contract.factor : 1;
+  const maintenance = Math.round(model.maintenancePerWeek * factor);
+  return {
+    purchase: model.price, resale: Math.round(model.price * model.resale),
+    signing: Math.round(model.price * lease.signingRate), leaseWeek: weeklyLeaseFee(type),
+    maintenance,
+  };
 }
 
 export function planeUnlocked(state, model) {

@@ -10,10 +10,10 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 2. [x] **Ruhiger Start:** Bediene die erste Route mit ein bis zwei Turboprops. Die Nachfrage wächst mit dem bedienten Netz. Neue Szenarien führen Hinweise und Städte in den ersten fünf Minuten gestaffelt ein.
 3. [x] **Ziele und Routenbilanz:** Zeige das nächste Ziel, Sitzplätze und Nachfrage. Die Monatsbilanz zeigt Gewinn oder Verlust.
 4. [x] **Kapitel schalten Systeme frei:** In Berlin–Paris lernst du Direktflüge und Turboprops. Im Europanetz kommen Umsteigen und größere Flugzeuge hinzu. In Alpenkreuz baust du Flughäfen zu Hubs aus. Nach der ersten Spielminute kannst du Preise ändern und einen Kredit aufnehmen.
-5. [ ] **Vier Entscheidungen:** Wähle Hub, Billig oder Premium, neue Route oder mehr Takt sowie Kauf oder Leasing. Zeige vorher die Folgen.
+5. [ ] **Vier Entscheidungen:** Kaufe oder lease Flugzeuge. Der Vergleich zeigt Startkosten, Wochenkosten und den Betrag nach zwölf Wochen. Die vollständige Vorschau für Hub, Profil und Route oder Takt folgt.
 6. [ ] **Druck im Netz:** Figuren zeigen Wartende nach Ziel. Volle Terminals signalisieren Überlastung. Fixkosten, Kredit, Pleite-Warnung und eine Konkurrenz-Airline setzen das Netz unter Druck.
 7. [ ] **Story-Kampagne und Freies Spiel:** Entwickle die Airline von Europa nach Nordamerika, Asien und in die Welt. Berlin–Paris, Europanetz und Alpenkreuz sind die ersten Kapitel. Freies Spiel bleibt.
-8. [ ] **Flughäfen und Flotte:** Drei Flugzeugtypen und das große Terminal nutzen Sprites mit Canvas-Ersatz. Terminal-Stufe 1 und 2 folgen nach der Bilderzeugung.
+8. [x] **Flughäfen und Flotte:** Drei Flugzeugtypen und alle drei Terminal-Ausbaustufen nutzen eigene Sprites mit Canvas-Ersatz.
 9. [x] **Referenzbalance Europa:** Prüfe 20–30 Minuten bei 1× und Sterne für beide Profile. Untätige Airlines verlieren. Weitere Kapitel brauchen eigene Bot-Läufe.
 
 ## 1. Pitch

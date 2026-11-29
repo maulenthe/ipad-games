@@ -206,6 +206,17 @@ textarea {
 .fleet-model-label { display: grid; gap: 2px; }
 .terminal-preview { display: flex; align-items: center; gap: 10px; }
 .terminal-preview canvas { width: 88px; height: 88px; }
+.acquisition-model { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.panel:has(.acquisition-choices) { width: min(570px, 92vw); }
+.acquisition-model canvas { width: 68px; height: 68px; }
+.acquisition-model p { margin: 2px 0; }
+.acquisition-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.acquisition-choice { min-width: 0; padding: 10px; border: 1px solid var(--c-panelLine); border-radius: var(--r-panel); }
+.acquisition-choice h3 { margin: 0 0 8px; }
+.acquisition-choice .row { gap: 5px; }
+.acquisition-choice .row b { white-space: nowrap; }
+.acquisition-meter { display: block; height: 8px; width: 100%; accent-color: var(--c-accent); }
+.lease-badge { margin-left: 5px; }
 .fleet-plane { gap: 8px; }
 
 .airport-upgrade { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px;

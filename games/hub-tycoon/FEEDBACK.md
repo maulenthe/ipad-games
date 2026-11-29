@@ -12,7 +12,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   - **Start entschärfen (zuerst):** Der Start ist zu hektisch. Beispiel: Paris–London braucht als erste Route sofort 4 Turboprops. Ziel: Die erste Route ist mit 1–2 Flugzeugen gut bedienbar. Die Nachfrage wächst mit deinem Netz. Nicht dramatisch runterregeln, aber spürbar ruhiger. → HT-021 begrenzt die anfängliche Nachfrage und lässt sie mit bedienten Routen wachsen.
   - **Komplexität gestaffelt freischalten:** Umsteigen/Hub-Routing, größere Flugzeugtypen, Flughafen-Ausbau und Finanzen (Preise, Kredit) kommen nacheinander über die Kampagne. → HT-022 liefert die Freischaltung in drei Europa-Kapiteln.
   - **Anzeige an Flughäfen:** Die „Ringe der Dringlichkeit“ entfallen. Stattdessen Wartende als Figuren-Balken je Ziel (Farbe = Zielstadt). Wird der Balken voll, blinkt er rot. Wie Mini Metro.
-  - **Vier echte Entscheidungen:** Welche Stadt wird Hub? Billig oder Premium? Neue Route oder mehr Takt? Kaufen oder leasen? Jede zeigt vorher ihre Wirkung.
+  - **Vier echte Entscheidungen:** Welche Stadt wird Hub? Billig oder Premium? Neue Route oder mehr Takt? Kaufen oder leasen? Jede zeigt vorher ihre Wirkung. → HT-023 liefert den Kauf-Leasing-Vergleich mit Kasse, laufenden Kosten und Rückgabe.
   - **Druck:** volle Terminals, Finanzen (Fixkosten, Kredit, Pleite-Warnung) und **eine Konkurrenz-Airline (KI)**, die Routen fliegt und Preise drückt.
   - **Struktur: Story-Kampagne.** Von der Regional-Airline zum Weltkonzern: Europa zuerst, dann Nordamerika, Asien, Welt. Jedes Kapitel führt ein System ein. Die drei Szenarien aus v0.14 werden die ersten Kapitel. Freies Spiel bleibt.
   - **Grafik:** Die Karte ist gut so. Der Ausbau von Flughäfen und Flugzeugen soll hochprofessionell aussehen (sichtbare Stufen, schöne Flugzeug-Modelle). Grafik-Dateien sind ab jetzt erlaubt (`games/hub-tycoon/assets/`).
@@ -42,6 +42,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [SOFORT] (Gesellschafter, 2026-11-29) Kauf und Leasing vor der Wahl vergleichen. → HT-023 zeigt die Kosten heute, pro Woche und nach zwölf Wochen. Monatsbilanz und Hangar verfolgen laufende Verträge.
 
 - [x] [NORMAL] (Art, 2026-11-29) Die ersten Sprites aus der Bild-KI liegen in `assets/`: `plane-turboprop.png`, `plane-narrowbody.png`, `plane-widebody.png` (Draufsicht, Nase oben) und `airport-terminal-3.png` (1024², transparent, Stil in `assets/style.txt`). Nutze die Flugzeuge auf der Karte (gedreht in Flugrichtung, klein) und groß im Flotten-Panel. Nutze das Terminal im Flughafen-Panel als Ausbaustufe 3. Bestelle Stufe 1 und 2 über `assets/requests.json` im selben Stil. Der Canvas-Ersatz bleibt. → HT-022 bindet alle vier Sprites ein und bestellt Terminal-Stufen 1 und 2.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.18.0 – 2026-11-29 · Flugzeuge kaufen oder leasen
+
+- Vergleiche die Ausgaben heute, die Kosten pro Woche und die Kosten nach zwölf Wochen. Beim Leasing bleibt mehr Geld für den Ausbau in der Kasse. Bei langer Nutzung kann der Kauf günstiger sein.
+- Die Monatsbilanz enthält Leasingraten. Gib einzelne Leasingflugzeuge im Hangar zurück, um die Rate zu beenden.
+- Alle drei Terminal-Stufen haben eigene Bilder. Laufende Spielstände behalten ihre Flugzeuge und früheren Bilanzen.
+
 ## v0.17.0 – 2026-11-29 · Drei Kapitel für deine Airline
 
 - Fliege zuerst direkt von Berlin nach Paris. Im Europanetz steigen Reisende um und du kannst größere Flugzeuge kaufen. In Alpenkreuz baust du Flughäfen zu Drehkreuzen aus. Preise und Kredite folgen nach der ersten Spielminute.

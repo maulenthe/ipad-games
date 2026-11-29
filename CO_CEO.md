@@ -10,7 +10,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.
 
 - 29.11., 23:20 · NK 4/9 in NK-023: überspringbare Nacht mit Morgenbilanz, dazu Burg und Steinmauer als Sprites.
-- HT 5/9 in PR #36: Europa-Kampagne, gestaffelte Freischaltung, erste Flugzeug- und Terminal-Sprites. GitHub-Tests grün.
+- 29.11., 23:42 · HT 6/9 in HT-023: Kauf und Leasing, Wochenkosten und Rückgabe stehen. Die 3 Terminal-Stufen nutzen Sprites.
+- HT als Nächstes: Figuren pro Ziel, dann Konkurrenz und weitere Kapitel. 15-Minuten-Spieltest von Mauritz vor v1.0 offen.
 - Nächste Schwerpunkte nach Mauritz’ Rückmeldung: NK-Eroberungen sollen neue Verteidigungspläne ermöglichen. HT soll Kauf und Leasing vor der Wahl vergleichbar machen.
 - Risiken: Nacht und Kapitel sind im iPad-Format geprüft. iPad-Hardwaretest und weitere Kampagnenkarten stehen aus.
 

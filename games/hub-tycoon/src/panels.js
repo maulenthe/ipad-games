@@ -9,13 +9,13 @@ import { planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.j
 import { CITY, distanceKm } from './sim/geo.js';
 import { capacity, weeklyDemand } from './sim/demand.js';
 import { fare } from './sim/flights.js';
-import { canServe, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
+import { canServe, planeCosts, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, serviceQuote, waitingTotal } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
-import { bankruptcyForecast, loanPayment, weeklyOverhead } from './sim/finance.js';
+import { bankruptcyForecast, loanPayment, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 
 function symbol(cityId) {
@@ -45,36 +45,95 @@ const models = Object.entries(CONFIG.planes);
 const routeName = (r) => `${CITY[r.a].name} – ${CITY[r.b].name}`;
 
 function fleetOptions(state, route = null) {
+  const leaseAvailable = !chapterRestriction(state, 'finance');
   return models.filter(([type]) => type === 'turboprop' || chapterIncludes(state, 'jets')).map(([type, model]) => {
     const idle = route && state.planes.some((p) => p.route === null && p.type === type);
     const inRange = !route || canServe(route, model);
     const unlocked = planeUnlocked(state, model);
+    const compare = leaseAvailable && !idle;
+    const signing = compare ? planeCosts(state, type).signing : model.price;
     const detail = !inRange ? 'Reichweite zu gering'
       : idle ? 'Aus Hangar einsetzen'
       : !unlocked ? `Entwicklung oder Jahr ${model.unlockYear}`
-      : state.cash < model.price ? `Zu wenig Geld · ${money(model.price)}`
-      : `Kaufen · ${money(model.price)}`;
-    const enabled = inRange && (idle || (unlocked && state.cash >= model.price));
-    return { type, detail, enabled };
+      : state.cash < signing ? `Zu wenig Geld · ${money(signing)}`
+      : compare ? 'Kauf oder Leasing' : `Kaufen · ${money(model.price)}`;
+    const enabled = inRange && (idle || (unlocked && state.cash >= signing));
+    return { type, detail, enabled, compare };
   });
 }
 
-function modelButton({ type, detail, enabled }, action, ctx) {
-  const model = CONFIG.planes[type];
-  const preview = action.type === 'buyPlane' ? spritePreview(planeSpriteNames[type], 96, (ctx, center) => {
+function planePreview(type, size) {
+  return spritePreview(planeSpriteNames[type], size, (ctx, center) => {
     ctx.save();
     ctx.translate(center, center);
     ctx.rotate(-Math.PI / 2);
     drawPlaneSymbol(ctx, center / 2, THEME.color.gate, 3);
     ctx.restore();
-  }) : null;
+  });
+}
+
+function modelButton({ type, detail, enabled, compare }, action, ctx) {
+  const model = CONFIG.planes[type];
+  const preview = action.type === 'buyPlane' ? planePreview(type, 96) : null;
+  const intent = { ...action, planeType: type };
   return el('button', { class: preview ? 'btn fleet-model illustrated' : 'btn fleet-model', disabled: enabled ? null : '',
-    onclick: () => ctx.dispatch({ ...action, planeType: type }) },
+    onclick: () => compare ? ctx.openAcquisition(intent) : ctx.dispatch(intent) },
     preview,
     el('span', { class: 'fleet-model-label' },
       el('b', {}, model.name),
       action.type === 'buyPlane' ? el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`) : null,
       el('small', {}, detail)));
+}
+
+export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
+  const model = CONFIG.planes[planeType];
+  const route = routeById(state, routeId);
+  const { purchase, signing, maintenance, leaseWeek, resale } = planeCosts(state, planeType);
+  const weeks = CONFIG.fleet.lease.comparisonWeeks;
+  const choices = [
+    { label: 'Kaufen', leased: false, today: purchase, weekly: maintenance, residual: resale },
+    { label: 'Leasen', leased: true, today: signing, weekly: maintenance + leaseWeek, residual: 0 },
+  ];
+  const seasonalCost = ({ today, weekly, residual }) => today + weekly * weeks - residual;
+  const scale = Math.max(...choices.map(seasonalCost));
+  const exactPrice = (amount) => int(amount) + ' €';
+  return [
+    el('h2', {}, model.name + ' · Kauf oder Leasing'),
+    el('div', { class: 'acquisition-model' }, planePreview(planeType, 136),
+      el('div', {}, el('b', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
+        el('p', { class: 'muted' }, (route ? routeName(route) : 'Flugzeug für den Hangar') + ' · Kasse ' + exactPrice(state.cash)))),
+    el('div', { class: 'acquisition-choices' }, ...choices.map((choice) => {
+      const { label, leased, today, weekly, residual } = choice;
+      const affordable = state.cash >= today;
+      return el('section', { class: 'acquisition-choice' },
+        el('h3', {}, label),
+        row('Heute', exactPrice(today)),
+        row('Pro Woche', exactPrice(weekly)),
+        row(leased ? 'Bei Rückgabe' : 'Bei Verkauf', exactPrice(residual)),
+        row(`Nach ${weeks} Wochen`, exactPrice(seasonalCost(choice))),
+        el('meter', { class: 'acquisition-meter', min: 0, max: scale, value: seasonalCost(choice),
+          'aria-label': 'Kosten nach ' + weeks + ' Wochen' }),
+        el('button', { class: 'btn wide accent', disabled: affordable ? null : '', onclick: () => choose(leased) },
+          affordable ? label + ' · ' + exactPrice(today) : 'Zu wenig Geld'));
+    })),
+    el('p', { class: 'muted' }, 'Der Vergleich enthält Wartung und Verkauf oder Rückgabe am Ende. Treibstoff, Flughafengebühren und Verwaltung kommen bei beiden hinzu.'),
+    el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
+  ];
+}
+
+export function hangarPanel(state, retire, close) {
+  return [
+    el('h2', {}, 'Hangar'),
+    ...state.planes.filter((plane) => plane.route === null).map((plane) => {
+      const model = CONFIG.planes[plane.type];
+      const { resale, leaseWeek } = planeCosts(state, plane.type);
+      return el('div', { class: 'row' },
+        el('div', {}, el('b', {}, model.name + ' #' + plane.id),
+          el('p', { class: 'muted' }, plane.leased ? money(leaseWeek) + ' Leasingrate pro Woche' : money(resale) + ' bei Verkauf')),
+        el('button', { class: 'btn', onclick: () => retire(plane) }, plane.leased ? 'Zurückgeben' : 'Verkaufen'));
+    }),
+    el('button', { class: 'btn wide', onclick: close }, 'Schließen'),
+  ];
 }
 
 export function movePanel(state, planeId, ctx) {
@@ -119,6 +178,7 @@ export function routePanel(state, routeId, ctx) {
   const fleet = planes.map((p) => ({
     id: p.id,
     type: p.type,
+    leased: p.leased,
     pending: routeById(state, p.pendingRoute),
     refit: p.mode === 'refit',
     canMove: p.pendingRoute === null && state.routes.some((q) => q !== r && canServe(q, CONFIG.planes[p.type])),
@@ -132,7 +192,7 @@ export function routePanel(state, routeId, ctx) {
   const demand = Math.round(weeklyDemand(state, r.a, r.b, r.tier) + weeklyDemand(state, r.b, r.a, r.tier));
   const weeklySeats = seatsPerWeek(r, planes, state);
   const priceLock = chapterRestriction(state, 'finance');
-  const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.pending?.id, p.refit, p.canMove]),
+  const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]),
     options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly, priceLock]);
   const build = () => {
     return [
@@ -158,6 +218,7 @@ export function routePanel(state, routeId, ctx) {
           'aria-label': 'Sitzplätze im Verhältnis zur Nachfrage' })),
       ...fleet.map((p) => el('div', { class: 'row fleet-plane' },
         el('div', {}, el('b', {}, `${CONFIG.planes[p.type].name} #${p.id}`),
+          p.leased ? el('span', { class: 'badge lease-badge' }, 'Leasing') : null,
           p.pending ? el('div', { class: 'muted' }, `Nach Landung: ${routeName(p.pending)}`)
             : p.refit ? el('div', { class: 'muted' }, 'In Umrüstung') : null),
         p.canMove ? el('button', { class: 'btn', 'aria-label': `${CONFIG.planes[p.type].name} #${p.id} verschieben`,
@@ -270,15 +331,17 @@ export function fleetBar(state, ctx) {
   const hangar = state.planes.filter((p) => p.route === null);
   const flying = state.planes.length - hangar.length;
   const sell = hangar[0];
-  const key = JSON.stringify([options, hangar.length, flying, sell?.id, sell?.type]);
+  const key = JSON.stringify([options, hangar.length, flying, sell?.id, sell?.type, sell?.leased]);
   const build = () => [
     el('div', { class: 'fleet-info' },
       el('span', { class: 'fleet-icon' }, icon('plane', 22)),
       el('span', {}, el('b', {}, String(flying)), ' im Einsatz · ', el('b', {}, String(hangar.length)), ' im Hangar')),
     ...options.map((option) => modelButton(option, { type: 'buyPlane' }, ctx)),
-    sell ? el('button', { class: 'btn fleet-model ghost', onclick: () => ctx.dispatch({ type: 'sellPlane', planeId: sell.id }) },
-      el('b', {}, `${CONFIG.planes[sell.type].name} verkaufen`),
-      el('small', {}, `+${money(CONFIG.planes[sell.type].price * CONFIG.planes[sell.type].resale)}`)) : null,
+    hangar.length > 1 ? el('button', { class: 'btn fleet-model ghost', onclick: ctx.openHangar }, 'Hangar öffnen')
+      : sell ? el('button', { class: 'btn fleet-model ghost', onclick: () => ctx.retirePlane(sell) },
+      el('b', {}, CONFIG.planes[sell.type].name + (sell.leased ? ' zurückgeben' : ' verkaufen')),
+      el('small', {}, sell.leased ? 'Spart ' + money(planeCosts(state, sell.type).leaseWeek) + ' pro Woche'
+        : '+' + money(planeCosts(state, sell.type).resale))) : null,
   ];
   return [key, build];
 }
@@ -303,6 +366,7 @@ export function monthReport(state, ctx) {
     row('Ticketumsatz', money(t.revenue)),
     row('Treibstoff', `−${money(t.fuel)}`),
     row('Wartung', `−${money(t.maintenance)}`),
+    t.leasing ? row('Leasingraten', `−${money(t.leasing)}`) : null,
     row('Slotgebühren', `−${money(t.slots)}`),
     t.hubs ? row('Hub-Gebühren', `−${money(t.hubs)}`) : null,
     row('Verwaltung', `−${money(t.overhead)}`),
@@ -311,7 +375,7 @@ export function monthReport(state, ctx) {
       : 'Die Verwaltung berechnet einen Grundbetrag und einen Beitrag pro Flugzeug.'),
     t.loanInterest ? row('Kreditzinsen', money(-t.loanInterest)) : null,
     t.loanPrincipal ? row('Kredit getilgt', money(t.loanPrincipal)) : null,
-    row('Gewinn', money(t.profit), t.profit < 0 ? 'bad total' : 'good total'),
+    row(t.profit < 0 ? 'Verlust' : 'Gewinn', money(t.profit), t.profit < 0 ? 'bad total' : 'good total'),
     el('h4', { class: 'report-h' }, 'Routen nach Gewinn'),
     el('div', { class: 'report' },
       el('div', { class: 'report-row head' }, el('span', {}, 'Route'), el('span', {}, 'Pass.'), el('span', {}, 'Ausl.'), el('span', {}, 'Gewinn')),
@@ -361,12 +425,14 @@ export function financePanel(state, { confirm, request, close }) {
   const forecast = bankruptcyForecast(state);
   const loan = state.loanBalance;
   const restriction = chapterRestriction(state, 'finance');
+  const leasing = weeklyLeasing(state);
   const payment = loanPayment(loan || amount);
   return [
     el('h2', {}, confirm ? 'Kredit aufnehmen?' : 'Finanzen'),
     el('p', {}, CONFIG.profiles[state.profile].name),
     row('Kasse', money(state.cash), state.cash < 0 ? 'bad' : ''),
     row('Verwaltung pro Woche', money(weeklyOverhead(state))),
+    leasing ? row('Leasingraten pro Woche', money(leasing)) : null,
     forecast !== null ? el('p', { class: 'warn-text' }, forecast === 1
       ? 'Bei gleichem Verlauf droht die Pleite in 1 Woche.'
       : 'Bei gleichem Verlauf droht die Pleite in ' + int(forecast) + ' Wochen.') : null,

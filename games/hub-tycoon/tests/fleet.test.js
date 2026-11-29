@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
-import { seatsPerWeek } from '../src/sim/fleet.js';
+import { planeCosts, seatsPerWeek } from '../src/sim/fleet.js';
+import { bankruptcyForecast, weeklyLeasing } from '../src/sim/finance.js';
 import { onboard, updatePlanes } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
 import { createState, routeById, weekSettlement, SAVE_VERSION } from '../src/sim/state.js';
@@ -22,6 +23,72 @@ function add(state, routeId, planeType) {
   assert.equal(result.ok, true, result.reason);
   return state.planes.find((p) => p.id === result.planeId);
 }
+
+test('lease costs match the route and company reports and stop after return', () => {
+  const state = createState(3);
+  const routeId = open(state, 'LON', 'PAR');
+  const { signing, leaseWeek, maintenance, purchase, resale } = planeCosts(state, 'turboprop');
+  const comparisonWeeks = CONFIG.fleet.lease.comparisonWeeks;
+  assert.ok(signing < purchase);
+  assert.ok(signing + comparisonWeeks * leaseWeek > purchase - resale);
+  const cashBefore = state.cash;
+  const { planeId } = act(state, 'addPlane', { routeId, planeType: 'turboprop', leased: true });
+  const plane = state.planes.find((airframe) => airframe.id === planeId);
+  assert.equal(plane.leased, true);
+  assert.equal(state.cash, cashBefore - signing);
+  assert.equal(weeklyLeasing(state), leaseWeek);
+  assert.equal(act(state, 'sellPlane', { planeId }).ok, false);
+  state.day = CONFIG.time.daysPerWeek * CONFIG.report.weeksPerMonth;
+  weekSettlement(state);
+  assert.equal(state.lastWeek.leasing, leaseWeek);
+  assert.equal(state.lastMonth.totals.leasing, leaseWeek);
+  assert.equal(routeById(state, routeId).lastWeek.fixed, maintenance + leaseWeek + CONFIG.economy.slotFeePerWeek);
+  const cashAfterWeek = state.cash;
+  const forecastBeforeReturn = bankruptcyForecast(state);
+  assert.ok(act(state, 'unassignPlane', { routeId }).ok);
+  assert.ok(act(state, 'sellPlane', { planeId }).ok);
+  assert.equal(state.cash, cashAfterWeek, 'leased aircraft have no resale value');
+  assert.equal(weeklyLeasing(state), 0);
+  assert.ok(bankruptcyForecast(state) >= forecastBeforeReturn);
+  state.day += CONFIG.time.daysPerWeek;
+  weekSettlement(state);
+  assert.equal(state.lastWeek.leasing, 0);
+});
+
+test('leasing respects the finance gate, funds, hangar and model restrictions', () => {
+  const training = createState(3, 'scenario');
+  const routeId = open(training, 'BER', 'PAR');
+  const intent = { routeId, planeType: 'turboprop', leased: true };
+  assert.match(act(training, 'addPlane', intent).reason, /Alpenkreuz/);
+  assert.equal(training.planes[0].route, null);
+  const state = createState(3, 'free');
+  const short = open(state, 'LON', 'PAR');
+  const long = open(state, 'LON', 'MAD');
+  assert.match(act(state, 'addPlane', { ...intent, routeId: long }).reason, /Reichweite/);
+  assert.match(act(state, 'buyPlane', { planeType: 'widebody', leased: true }).reason, /Jahr 2/);
+  state.cash = planeCosts(state, 'turboprop').signing - 1;
+  const before = structuredClone(state);
+  assert.match(act(state, 'addPlane', { ...intent, routeId: short }).reason, /Zu wenig Geld/);
+  assert.deepEqual(state, before);
+});
+
+test('v15 flight and accounting data migrate as owned aircraft without historical lease fees', () => {
+  const state = createState(3, 'alpine');
+  const routeId = open(state, 'BER', 'ZRH');
+  const aircraft = add(state, routeId, 'turboprop');
+  state.day = CONFIG.report.weeksPerMonth * CONFIG.time.daysPerWeek;
+  weekSettlement(state);
+  const old = structuredClone(state);
+  old.saveVersion = 15;
+  delete old.planes[0].leased;
+  for (const report of [old.week, old.month, old.lastWeek, old.lastMonth.totals]) delete report.leasing;
+  const updated = migrate(old);
+  assert.equal(updated.saveVersion, SAVE_VERSION);
+  assert.deepEqual(updated.planes[0], aircraft);
+  assert.deepEqual(updated.lastMonth, state.lastMonth);
+  assert.equal(updated.cash, state.cash);
+  assert.equal(updated.scenarioEndDay, state.scenarioEndDay);
+});
 
 test('Widebody purchases unlock at the start of year two in the hangar and on a route', () => {
   const state = createState();
