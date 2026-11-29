@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9 mit HT-025. Amsterdam erscheint ab Woche 2 mit Anschlussfrist. Wartende Figuren sind größer, und beide Tutorial-Städte sind antippbar.
+- HT als Nächstes: Unternehmenswert, Preisvorschau, Investitionen und Jahresbilanz aus dem SOFORT-Auftrag. Danach Konkurrenz und Welt-Kapitel.
+- NK 5/9 mit dem Feuerfallen-PR #41, 7/9 mit dem vorbereiteten Kampagnen-Branch. Freigabe beider Spiele braucht Mauritz’ iPad-Test.
+
 - 29.11., 23:29 · NK 4/9 in NK-024: Wald und Steinbruch zeigen unterschiedliche Pläne in der Vorschau. Das Wachtor belohnt nahe Truppen.
 - HT 5/9 auf main nach #36. Kauf und Leasing folgen im nächsten HT-Paket.
 - NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.

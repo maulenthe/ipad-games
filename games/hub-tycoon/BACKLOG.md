@@ -5,17 +5,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### Übergabenotiz (2026-11-29)
+### Übergabenotiz (2026-11-30)
 
-- **Stand v0.19.0:** Die drei Europa-Kapitel stehen. Wartende sind nach Ziel sichtbar. Der Flughafen nennt die Zeit bis zum Rufverlust.
-- **Nächster Schritt:** Zeige den Takt neuer Städte ab Woche 2. Danach folgen ruhigere Nachfrage, Unternehmenswert und die übrigen Punkte aus dem SOFORT-Auftrag vom 29.11., 23:55.
-- **Spielstand:** Version 16 ergänzt `leased` und Leasingraten. Alte Flugzeuge bleiben gekauft. Raten fließen in Firmen- und Routenbilanzen.
+- **Stand v0.20.0:** Neue Städte erscheinen ab Woche 2 mit Ankündigung und Anschlussfrist. Die Wartenden sind besser lesbar. Das Tutorial hält die markierten Städte antippbar.
+- **Nächster Schritt:** Unternehmenswert im HUD und als Verlauf. Danach folgen Preisvorschau, Investitionen und Jahresbilanz gemäß SOFORT-Auftrag 23:55.
+- **Spielstand:** Version 17 erhält den Städte-Takt und die Terminal-Regeln laufender Partien. Neue Partien speichern Anschlussfristen und den Stand der täglichen Ankünfte.
 - **Technik:** Alle Aktionen laufen über `src/sim/actions.js`. Nachfrage steht in `demand.js`, Vermittlung in `network.js`, Abflug und Umrüstung in `flights.js`.
-- **Tests:** `tests/scenario-balance.test.js` prüft Kauf und gezieltes Leasing mit beiden Profilen. Die ersten beiden Kapitel behalten ihren Einstieg.
+- **Tests:** `tests/city-rhythm.test.js` prüft Anschluss, Ankünfte und Terminalwarnung. Die bisherigen Balance-Bots bestehen weiterhin.
 
 ## Als Nächstes
 
-1. **Neuer Spieltest.** Zeige den nächsten Flughafen vorab. Danach glätte Nachfrage und Überlastung. Zeige den Unternehmenswert und erweitere die Preisvorschau.
+1. **Tycoon-Wirtschaft.** Zeige den Unternehmenswert und erweitere die Preisvorschau. Danach folgen Investitionen und Jahresbilanz.
 2. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
 3. **Druck und Übersicht.** Ergänze eine Konkurrenz-Airline auf umkämpften Routen. Wartende Figuren und Überlastung sind mit HT-024 sichtbar.
 4. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die Bot-Balance auf beiden iPad-Formaten.
@@ -36,6 +36,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-025 Städte-Takt mit Anschlussfrist, verteilte Ankünfte und ruhige Terminalwarnung – v0.20.0
 
 - HT-024 Wartende Figuren nach Ziel und sichtbare Warnung vor Rufverlust – v0.19.0
 

@@ -292,6 +292,20 @@ textarea {
 .scenario-objective:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 148px); }
 .scenario-objective:not(.hidden) ~ .week-band { display: none; }
 .scenario-objective.opening:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 173px); }
+.scenario-objective.with-city:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 133px); }
+.scenario-objective.with-goals.with-city:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 197px); }
+.scenario-objective.with-goals.opening.with-city:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 222px); }
+.scenario-objective .city-notice {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; min-height: 44px; padding: 6px; pointer-events: auto;
+  background: var(--c-hintBg); color: var(--c-ink); font-size: 14px;
+}
+.scenario-objective.with-goals .city-notice { margin-top: 7px; }
+.connection-note {
+  display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 5px 8px;
+  padding: 10px; margin-bottom: 10px; border-radius: var(--r-button); background: var(--c-hintBg);
+}
+.connection-note small { grid-column: 1 / -1; }
 .opening-meter {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--c-panelLine);

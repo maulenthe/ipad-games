@@ -3,9 +3,9 @@ import { scenarioOpeningMinute, scenarioOpeningSeconds } from './scenarios.js';
 
 const E = CONFIG.earlyGame;
 
-/** The quieter opening fades out once the first expansion city appears. */
+/** Free play uses a slower clock during its first five weeks. */
 export function openingActive(state) {
-  return state.quietStart && state.lastDay < E.firstUnlockDay;
+  return state.quietStart && state.lastDay < E.openingDays;
 }
 
 export function clockFactor(state) {
@@ -18,7 +18,7 @@ export function demandFactor(state) {
     return start + (1 - start) * state.day * state.secondsPerDay / scenarioOpeningSeconds;
   }
   if (!openingActive(state)) return 1;
-  return E.demandFactor + (1 - E.demandFactor) * (state.day / E.firstUnlockDay);
+  return E.demandFactor + (1 - E.demandFactor) * (state.day / E.openingDays);
 }
 
 export function openingGoal(state) {

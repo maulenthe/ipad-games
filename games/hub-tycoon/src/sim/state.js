@@ -2,16 +2,16 @@
 import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
 import { CITIES } from './geo.js';
-import { dailyUpdate } from './demand.js';
+import { dailyUpdate, spreadArrivals } from './demand.js';
 import { updatePlanes } from './flights.js';
 
 import { createDevelopment, recordProfit } from './development.js';
 import { createPlane, planeCosts } from './fleet.js';
-import { scenarioFor, scenarioOpeningMinute, scenarioOpeningSeconds, scenarioProgress } from './scenarios.js';
+import { scenarioFor, scenarioOpeningMinute, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
 import { loanPayment, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -28,8 +28,9 @@ export function routeAdd(route, key, n) {
   route.month[key] += n;
 }
 
-export function createAirport(since = 0) {
-  return { upgrades: newUpgrades(), waiting: [], acc: {}, full: false, overload: 0, since };
+export function createAirport(since = 0, rhythm = false) {
+  return { upgrades: newUpgrades(), waiting: [], acc: {}, full: false, overload: 0, since,
+    ...(rhythm ? { connection: null } : {}) };
 }
 
 export function createNewGame(mode = 'free', seed = Date.now(), profile = 'classic') {
@@ -42,8 +43,9 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
   const startingCities = scenario?.cities ?? (quietStart ? CONFIG.earlyGame.cities : null);
   const unlocked = startingCities ? [...startingCities] : CITIES.slice(0, CONFIG.cities.startCount).map(c => c.id);
   const aircraft = scenario?.aircraft ?? (quietStart ? CONFIG.earlyGame.aircraft : null);
+  const rhythm = quietStart || Boolean(scenario);
   const airports = {};
-  for (const id of unlocked) airports[id] = createAirport();
+  for (const id of unlocked) airports[id] = createAirport(0, rhythm);
   return {
     saveVersion: SAVE_VERSION,
     mode: scenario ? mode : 'free',
@@ -57,6 +59,8 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     scenarioOpening: Boolean(scenario),
     chapterRules: Boolean(scenario),
     gentleDemand: quietStart || Boolean(scenario),
+    rhythm,
+    arrivalTick: 0,
     scenarioEndDay: scenario?.days ?? null,
     lastDay: 0, // last processed whole day
     cash: CONFIG.economy.startCash,
@@ -65,9 +69,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     reputation: CONFIG.reputation.start,
     service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
     unlocked,
-    nextUnlockDay: scenario
-      ? Math.max(scenario.firstUnlockDay, Math.ceil(scenarioOpeningSeconds / secondsPerDay))
-      : quietStart ? CONFIG.earlyGame.firstUnlockDay : CONFIG.cities.unlockEveryDays,
+    nextUnlockDay: rhythm ? CONFIG.cities.rhythm.firstDay : CONFIG.cities.unlockEveryDays,
     airports,
     routes: [],
     planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
@@ -183,7 +185,7 @@ export function noteHappy(state, n) {
   state.service.happy += n;
 }
 
-/** Passengers who gave up, were stranded or turned away at a closed red ring. */
+/** Passengers who gave up, were stranded or turned away at an overloaded airport. */
 export function noteUnhappy(state, n) {
   state.service.unhappy += n;
 }
@@ -225,8 +227,12 @@ export function step(state, dt) {
   const dDays = endDay === null ? elapsed : Math.min(elapsed, Math.max(0, endDay - state.day));
   state.day += dDays;
   updatePlanes(state, dDays);
-  while (!state.over && state.day >= state.lastDay + 1 - DAY_EPS) {
-    state.lastDay += 1;
+  const arrivalsPerDay = state.rhythm ? CONFIG.demand.arrivalsPerDay : 1;
+  while (!state.over && state.day >= (state.arrivalTick + 1) / arrivalsPerDay - DAY_EPS) {
+    state.arrivalTick += 1;
+    if (state.rhythm) spreadArrivals(state);
+    if (state.arrivalTick % arrivalsPerDay !== 0 || state.over) continue;
+    state.lastDay = Math.floor(state.arrivalTick / arrivalsPerDay);
     dailyUpdate(state);
     if (!state.over) updateReputation(state);
     if (state.lastDay % CONFIG.time.daysPerWeek === 0) weekSettlement(state);

@@ -254,7 +254,9 @@ export function airportPanel(state, id, ctx) {
   const c = CITY[id];
   const N = CONFIG.network;
   const cap = capacity(id, state);
-  const { waiting: total, full, overloadDaysLeft } = queueStatus(ap, cap);
+  const { waiting: total, full, overloadDaysLeft } = queueStatus(ap, cap, state.rhythm);
+  const connection = ap.connection;
+  const connectionDays = connection ? Math.max(0, connection.due - state.lastDay) : null;
   const groups = new Map(); // "dest|next" -> n
   for (const b of ap.waiting) {
     const k = `${b.dest}|${b.next}`;
@@ -277,7 +279,7 @@ export function airportPanel(state, id, ctx) {
     runway: '+' + Math.round(A.runwaySpeed * 100) + ' % Abfertigungstempo',
     lounge: '+' + Math.round(A.loungeService * 100) + ' % Gewicht zufriedener Ankünfte',
   };
-  const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), [...groups], routes.length, full, overloadDaysLeft, hub, state.cash >= N.hubCost]);
+  const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), [...groups], routes.length, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
@@ -285,6 +287,11 @@ export function airportPanel(state, id, ctx) {
       el('h3', {}, c.name, hub ? el('span', { class: 'badge' }, 'Hub') : null),
       el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
     el('p', { class: 'muted' }, `${sizeName} · ${routes.length} ${routes.length === 1 ? 'Route' : 'Routen'}`),
+    connection ? el('div', { class: 'connection-note' },
+      el('strong', {}, 'Anschluss fehlt'),
+      el('span', {}, connection.charged ? 'Reputation −' + CONFIG.cities.rhythm.reputationLoss
+        : 'Reputation −' + CONFIG.cities.rhythm.reputationLoss + ' in ' + connectionDays + (connectionDays === 1 ? ' Tag' : ' Tagen')),
+      el('small', {}, 'Ziehe eine Route nach ' + CITY[connection.dest].name + ' und setze ein Flugzeug ein.')) : null,
     el('div', { class: 'meter' }, el('div', { class: `meter-fill ${full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
     row('Terminalplätze belegt', `${int(total)} / ${int(cap)}`, full ? 'bad' : ''),
     full ? el('p', { class: 'warn-text' }, overloadDaysLeft === 0

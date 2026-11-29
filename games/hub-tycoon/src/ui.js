@@ -2,6 +2,7 @@
 import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
 import { int } from './sim/format.js';
+import { CITY } from './sim/geo.js';
 
 export const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -310,14 +311,22 @@ export function createUI(root, handlers) {
         return el('span', { class: className }, ...content);
       }));
     },
-    setScenario(progress, minute) {
-      const key = JSON.stringify([progress, minute]);
+    setScenario(progress, minute, city) {
+      const key = JSON.stringify([progress, minute, city]);
       if (objectiveKey === key) return;
       objectiveKey = key;
-      objective.classList.toggle('hidden', !progress);
+      objective.classList.toggle('hidden', !progress && !city);
+      objective.classList.toggle('with-city', Boolean(city));
+      objective.classList.toggle('with-goals', Boolean(progress));
       const opening = Boolean(progress) && Number.isInteger(minute);
       objective.classList.toggle('opening', opening);
-      if (!progress) return;
+      const notice = city ? el('button', { class: 'btn city-notice', onclick: () => handlers.onCityNotice(city) },
+        icon('plane', 17), CITY[city.id].name + (city.open ? ' verbinden · ' : ' · neu in ')
+        + city.days + (city.days === 1 ? ' Tag' : city.open ? ' Tage' : ' Tagen')) : null;
+      if (!progress) {
+        objective.replaceChildren(...(notice ? [notice] : []));
+        return;
+      }
       const { name, delivered, remaining, stars, targets } = progress;
       const target = targets[stars] ?? targets.at(-1);
       const details = [
@@ -334,7 +343,7 @@ export function createUI(root, handlers) {
             ...Array.from({ length: CONFIG.scenarioOpening.minutes }, (_, index) =>
               el('i', { class: index <= minute ? 'current' : '' })))) : null,
       ];
-      objective.replaceChildren(...details.filter(Boolean));
+      objective.replaceChildren(...[...details, notice].filter(Boolean));
     },
     /** Rebuild the fleet bar when `key` changes. */
     setFleet(key, build) {
