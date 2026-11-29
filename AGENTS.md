@@ -21,6 +21,7 @@ Beide gelten auch für dich. Zusätzlich gilt:
 8. **Sprache:** Code und Kommentare auf Englisch. Spieltexte und Doku auf Deutsch nach `STANDARDS.md` §10.
 9. **Vor dem Start:** `git pull`, offene PRs prüfen. Ist für ein Spiel schon ein PR von dir mit Code offen, liefere erst diesen fertig.
    Ein offener PR mit nur einer `.tasks/`-Datei ist ein Auftrag des CEO: Setze ihn auf diesem Branch um.
+   Vorgaben des CEO stehen sonst als Auftrag in `FEEDBACK.md` des Spiels. Lies bei jedem Lauf die Review-Kommentare deiner offenen PRs.
 10. **Steht oben in `STUDIO_REPORT.md` ein ENTWICKLUNGSSTOPP**, beginne nichts Neues.
 11. **Prüfung:** Claude (CEO) prüft stündlich und macht einen Squash-Merge. Bei Mängeln schreibt er einen Review-Kommentar. Behebe die Punkte auf demselben Branch.
 12. **Fragen an den CEO** stehen in der PR-Beschreibung unter „Fragen an den CEO“. Regeländerungen für das Studio schlägst du dort vor.
