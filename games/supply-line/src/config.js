@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.8.2',
+  version: '0.8.3',
 };
 
 export const CONFIG = {
@@ -112,7 +112,7 @@ export const CONFIG = {
     healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, hint: 'Heilt Gegner in seiner Nähe. Schalte ihn zuerst aus (Zielmodus „Stärkster“ oder Scharfschütze).' },
     // Bosses (VISION §7): huge, armoured, release a swarm when they fall.
     colossus: { name: 'Dampfkoloss', hp: 220, speed: 0.55, gold: 120, leak: 5, radius: 0.62, armor: 4, boss: true, spawnOnDeath: [['swarm', 12]], hint: 'Boss: riesig, Panzerung 6, kostet 10 Leben. Lässt beim Tod einen Schwarm frei.' },
-    leviathan: { name: 'Eiserner Leviathan', hp: 600, speed: 0.45, gold: 300, leak: 10, radius: 0.78, armor: 6, boss: true, spawnOnDeath: [['swarm', 24], ['beetle', 4]], hint: 'Endboss: Panzerung 8, kostet 20 Leben. Lässt beim Tod Schwarm und Panzerkäfer frei.' },
+    leviathan: { name: 'Eiserner Leviathan', hp: 450, speed: 0.45, gold: 300, leak: 10, radius: 0.78, armor: 6, boss: true, spawnOnDeath: [['swarm', 24], ['beetle', 4]], hint: 'Endboss: Panzerung 8, kostet 20 Leben. Lässt beim Tod Schwarm und Panzerkäfer frei.' },
     beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben. Baue Dampfmörser.' },
   },
   combat: {
@@ -136,6 +136,8 @@ export const CONFIG = {
     pulseRadius: 1.5, // tiles – "Überlast-Puls" around the primary target
     pulseShare: 0.5, // share of the bolt damage the pulse deals
     healTick: 1, // s – healers heal in pulses
+    maxEnemies: 500, // hard cap (STANDARDS §3); spawns beyond it are skipped
+    rescan: 0.1, // s – a tower without a target looks again after this time
   },
   // Upgrade paths (VISION §6, Bloons rule): one path up to tier 3, the other at most tier 2.
   upgrades: {

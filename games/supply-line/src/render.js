@@ -551,9 +551,11 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
 
 // --- Static terrain layer -----------------------------------------------------
 
-const TERRAIN_SCALE = 2; // offscreen pixels per world unit (sharp up to ~2× zoom on retina)
+// Offscreen pixels per world unit. Two layers: sharp (2) for close views and light (1) for
+// zoomed-out views, where scaling the big layer down every frame would cost the most.
+const TERRAIN_SCALES = [1, 2];
 
-function buildTerrainLayer(map, T) {
+function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -657,7 +659,7 @@ function buildTerrainLayer(map, T) {
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let dpr = 1;
-  let terrain = null;
+  let terrain = {}; // scale -> canvas
   let terrainMap = null;
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
@@ -1120,14 +1122,17 @@ export function createRenderer(canvas) {
       const alive = new Set(state.buildings.map((b) => b.id));
       for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
     }
-    if (terrainMap !== state.mapId) { terrain = buildTerrainLayer(map, T); terrainMap = state.mapId; }
+    if (terrainMap !== state.mapId) { terrain = {}; terrainMap = state.mapId; }
+    const want = cam.zoom * dpr;
+    const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
+    terrain[scale] ??= buildTerrainLayer(map, T, scale);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = THEME.bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     applyCamera(ctx, cam, dpr);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(terrain, 0, 0, map.cols * T, map.rows * T);
+    ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
 
     const vr = visibleRange(cam, map, T);
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);

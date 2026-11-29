@@ -8,6 +8,7 @@ import { towerStats, signalFactor } from './towers.js';
 const tmp = { x: 0, y: 0 };
 
 export function spawnEnemy(state, type, hpMul, pos = 0) {
+  if (state.enemies.length >= CONFIG.combat.maxEnemies) return;
   const e = CONFIG.enemies[type];
   const hp = Math.round(e.hp * hpMul);
   const map = getMap(state.mapId);
@@ -179,7 +180,7 @@ export function stepTowers(state, dt) {
     const c = centerOf(b);
     const range = t.range * signalFactor(state, b);
     const target = findTarget(state, c.x, c.y, range, b.target, t.minRange, t.ground);
-    if (!target) continue;
+    if (!target) { b.cooldown = CONFIG.combat.rescan; continue; } // look again a moment later
     if (t.splash && state.shells.length >= CONFIG.combat.maxShells) continue;
     b.cooldown = t.interval;
     b.shots += 1;

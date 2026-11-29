@@ -20,10 +20,20 @@ function applyTier(stats, tier) {
 }
 
 /** Effective tower stats incl. upgrades (base values from config, then tiers in order). */
+const byBuilding = new WeakMap(); // building -> { p0, p1, stats } (avoids a string key per call)
+
 export function towerStats(b) {
-  const d = def(b.type);
   const [p0, p1] = tiersOf(b);
-  const key = `${b.type}:${p0}:${p1}`;
+  const hit = byBuilding.get(b);
+  if (hit && hit.p0 === p0 && hit.p1 === p1) return hit.stats;
+  const s = statsFor(b.type, p0, p1);
+  byBuilding.set(b, { p0, p1, stats: s });
+  return s;
+}
+
+function statsFor(type, p0, p1) {
+  const d = def(type);
+  const key = `${type}:${p0}:${p1}`;
   let s = cache.get(key);
   if (!s) {
     s = {

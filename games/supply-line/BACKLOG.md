@@ -7,17 +7,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### SL-010 Bot-Balancing, Langlauf, Performance → v0.8.3
-- **Hinweis:** Jules entfällt (STUDIO_REPORT, 2026-11-29). Baue die Bots in `tests/helpers.js` aus (`PASSIVE`, `SOLID`, `SOLID_B`, `SOLID_C`, `SOLID_D`, `playBot` mit Forschung, Ausbau und `spend`). Stand v0.8.2: `SOLID_D` gewinnt Welle 40 mit 6 Leben in ≈ 86 min, ein 40-Wellen-Lauf dauert ≈ 4–5 s. Halte `createState`, `step` und `applyAction` stabil.
-- [ ] Simulation aller 40 Wellen headless. Balancing-Werte anpassen, bis: passiv verliert vor Welle 12, solide gewinnt Normal knapp.
-- [ ] **Langlauf-Test** (STANDARDS §2): komplette 40-Wellen-Partie headless, Laufzeit < 10 s, keine Fehler.
-- [ ] **Performance-Budget messen** (STANDARDS §3): Endgame-Szenario, Simulation ≤ 4 ms, Rendering ≤ 8 ms pro Frame; Entitäten-Obergrenzen prüfen; Debug-Overlay (Menü → „Entwickler“: FPS, Frame-Zeit, Entitäten).
-
-## Als Nächstes (Sprint-Reihenfolge)
-
 ### SL-017 Geführtes Tutorial → v0.8.x
 - [ ] Geführte erste Partie laut ART.md (7 Schritte) mit Spotlight, ≤ 2 Sätze pro Schritt, weiter erst nach der verlangten Aktion. Überspringbar, im Menü neu startbar.
 - [ ] Schritte als Daten in `config.js`, Fortschritt im Meta-Speicher. Bestehende Tipps (`hintText` in `main.js`) zu einmaligen, abschaltbaren Kontext-Tipps umbauen.
+
+## Als Nächstes (Sprint-Reihenfolge)
 
 ### SL-011 Statistik-Endscreen + Politur-Pass → v0.9.0 (Release-Kandidat)
 - [ ] Statistik-Endscreen ausbauen, Politur-Pass nach STANDARDS §9 (Texte, Icons, beide Formate, App-Icon/Startbild im Stil).
@@ -43,6 +37,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-010 Bot-Balancing, Langlauf-Test (40 Wellen headless ≈ 5 s, Schritt im Mittel < 0,1 ms), Performance-Messung im Browser (Endspiel: Zeichnen ≤ 7,2 ms bei Zoom 1, 1,6 ms herausgezoomt), Gelände in 2 Auflösungen, Entwickler-Anzeige, Gegner-Obergrenze. Solider Bot gewinnt Welle 40 mit 3–4 Leben, passiver verliert in Welle 3 – v0.8.3
 
 - SL-009 Bosse (Dampfkoloss Welle 20, Eiserner Leviathan Welle 40, Brut beim Tod, Bossbalken) und Signalturm (+15 % Reichweite, Forschung Signaltechnik). Bot `SOLID_D` gewinnt Welle 40 mit 6 Leben – v0.8.2
 

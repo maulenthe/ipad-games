@@ -32,6 +32,8 @@ let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
 let netOverlay = false;
+let devOn = false; // developer overlay (menu)
+const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
 let crashed = false; // after an unexpected error: autosave paused until the player decides
 const flow = createFlowSampler();
 
@@ -102,6 +104,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (r.ok) ui.showToast(high ? 'Dieser Turm bekommt jetzt zuerst Nachschub' : 'Vorrang aufgehoben');
   },
   onToggleNet() { netOverlay = !netOverlay; },
+  onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
     const r = applyAction(state, { type: 'research', node });
@@ -461,15 +464,41 @@ function updateUI() {
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
   getSpeed: () => speed,
-  update: (dt) => step(state, dt),
+  update: (dt) => {
+    const t0 = devOn ? performance.now() : 0;
+    step(state, dt);
+    if (devOn) perf.simMs += performance.now() - t0;
+  },
   onError: (e) => handleCrash(e),
   render: () => {
+    const t0 = performance.now();
+    if (devOn) devFrame(t0);
     updateValidGrid();
     updateUI();
     renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, time: state.time, now: performance.now() / 1000 });
+    if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });
 loop.start();
+
+/** Developer overlay: smoothed FPS / frame time, simulation and render cost, entity counts. */
+function devFrame(now) {
+  if (perf.lastFrame) {
+    const ms = now - perf.lastFrame;
+    perf.frameMs = perf.frameMs * 0.9 + ms * 0.1;
+    perf.fps = 1000 / Math.max(1, perf.frameMs);
+  }
+  perf.lastFrame = now;
+  const sim = perf.simMs;
+  perf.simMs = 0;
+  perf.simAvg = (perf.simAvg ?? 0) * 0.9 + sim * 0.1;
+  if (now - perf.lastText < 500) return;
+  perf.lastText = now;
+  const f = (n) => n.toFixed(1).replace('.', ',');
+  ui.setDev(`FPS ${Math.round(perf.fps)} · Frame ${f(perf.frameMs)} ms\nSimulation ${f(perf.simAvg)} ms · Zeichnen ${f(perf.renderMs)} ms\n`
+    + `Gegner ${state.enemies.length} · Lieferungen ${state.carriers.length} · Effekte ${state.fx.length}\n`
+    + `Granaten ${state.shells.length} · Minen ${state.mines.length} · Pfützen ${state.puddles.length} · Gebäude ${state.buildings.length}`);
+}
 
 // Autosave (with backup slot) + save and pause when the app goes to the background (iPad).
 function autosave() {

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.3 – 2026-11-29 · Flüssig bis Welle 40
+- **Schneller beim Herauszoomen:** Die Karte liegt jetzt zusätzlich in einer leichten Fassung vor. Herausgezoomt zeichnet das Spiel ein volles Endspiel in ≈ 2 ms statt ≈ 20 ms (gemessen ohne Grafikkarte). Das schont den Akku.
+- **Entwickler-Anzeige:** Menü → „Entwickler-Anzeige ein/aus“ zeigt FPS, Frame-Zeit, Simulations- und Zeichenzeit und die Zahl der Gegner, Lieferungen und Effekte.
+- **Feste Obergrenzen:** höchstens 500 Gegner gleichzeitig (Bosse lassen viele frei).
+- Türme ohne Ziel suchen alle 0,1 s neu statt in jedem Schritt (spart Rechenzeit, fühlt sich gleich an).
+- Balance: Der Eiserne Leviathan hat etwas weniger Lebenspunkte. Der solide Test-Bot gewinnt Welle 40 jetzt mit 3–4 Leben (≈ 85 min). Ein passiver Spieler verliert in Welle 3.
+
 ## v0.8.2 – 2026-11-29 · Bosse und Signalturm
 - **Boss „Dampfkoloss“ in Welle 20:** riesig, Panzerung 4. Er kostet 5 Leben, wenn er durchkommt. Beim Tod lässt er 12 Schwärme frei.
 - **Endboss „Eiserner Leviathan“ in Welle 40:** Panzerung 6. Er kostet 10 Leben. Beim Tod lässt er Schwärme und Panzerkäfer frei.

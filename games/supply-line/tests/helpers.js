@@ -74,7 +74,7 @@ export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds 
   return s;
 }
 
-function spendGold(s) {
+export function spendGold(s) {
   // First relieve bottlenecks: upgrade a busy depot (red in the network view).
   for (const b of s.buildings) {
     if (CONFIG.buildings[b.type].depot && b.load >= CONFIG.logistics.loadFull && checkDepotUpgrade(s, b).ok) {
