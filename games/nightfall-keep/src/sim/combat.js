@@ -4,6 +4,7 @@ import { random } from '../engine/rng.js';
 import { pointOnPath } from './map.js';
 import { buildingDef } from './rules.js';
 import { morning } from './day.js';
+import { hasDecree } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 
 const isAlive = (b) => b && !b.ruined;
@@ -147,10 +148,10 @@ function pickTarget(state, x, y, range) {
   return best;
 }
 
-function shoot(state, x, y, target, def) {
+function shoot(state, x, y, target, def, damage = def.damage) {
   if (state.projectiles.length >= LIM.projectiles) return;
   const p = projectilePool.pop() ?? {};
-  p.x = x; p.y = y; p.targetId = target.id; p.damage = def.damage; p.speed = def.projectileSpeed; p.tx = target.x; p.ty = target.y;
+  p.x = x; p.y = y; p.targetId = target.id; p.damage = damage; p.speed = def.projectileSpeed; p.tx = target.x; p.ty = target.y;
   p.pierce = def.pierce ?? 0; p.pierceTargets = def.pierceTargets ?? 0;
   state.projectiles.push(p);
 }
@@ -181,7 +182,13 @@ function stepShooters(state, dt) {
   c.cd -= dt;
   if (c.cd <= 0) {
     const t = pickTarget(state, 0, 0, cd.range);
-    if (t) { c.cd = cd.interval; shoot(state, 0, 0, t, cd); } else c.cd = 0;
+    if (t) {
+      const nodes = CONFIG.council.nodes;
+      const armory = hasDecree(state, 'armory') ? nodes.armory.damage : 0;
+      const volleys = hasDecree(state, 'volleys') ? nodes.volleys.damage : 0;
+      c.cd = cd.interval;
+      shoot(state, 0, 0, t, cd, cd.damage + armory + volleys);
+    } else c.cd = 0;
   }
 }
 
@@ -189,6 +196,7 @@ function killEnemy(state, i) {
   const e = state.enemies[i];
   state.enemies.splice(i, 1);
   state.stats.kills += 1;
+  if (CONFIG.enemies[e.type].boss) state.council.points += CONFIG.council.pointsPerBoss;
   pushFx(state, { kind: 'death', x: e.x, y: e.y, t: CONFIG.fx.death, max: CONFIG.fx.death });
 }
 
@@ -280,6 +288,12 @@ function stepFx(state, dt) {
 
 export function stepNight(state, dt) {
   state.nightTime += dt;
+  if (hasDecree(state, 'blessing')) {
+    const { blessing, spring, reservoir } = CONFIG.council.nodes;
+    const cap = blessing.manaCap + (hasDecree(state, 'reservoir') ? reservoir.extraMana : 0);
+    const regen = blessing.regen + (hasDecree(state, 'spring') ? spring.regen : 0);
+    state.council.mana = Math.min(cap, state.council.mana + regen * dt);
+  }
   const w = state.wave;
   while (w.next < w.queue.length && w.queue[w.next].t <= state.nightTime && state.enemies.length < LIM.enemies) {
     spawnEnemy(state, w.queue[w.next]);

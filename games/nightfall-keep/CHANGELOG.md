@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.0 – 2026-11-29 · Kronrat
+
+Jede überlebte Nacht bringt einen Kronpunkt. Gib ihn im Kronrat für Wirtschaft, Militär oder Magie aus.
+Sichere dir Gold aus Steuern und Handel, stelle eine Kronwache auf oder heile die Burg mit Mana.
+
 ## v0.5.1 – 2026-11-29 · Mehr Licht für die erste Nacht
 
 Warme Lichtkreise markieren Burg und Gebäude. Gegner und Truppen heben sich mit Umrissen vom Weg ab. Am Tag zeigen gestrichelte Grenzen und Rohstoffsymbole die eroberbaren Regionen.

@@ -2,6 +2,8 @@
 //   1. bump SAVE_VERSION in state.js
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
+import { CONFIG } from '../config.js';
+import { createCouncil } from './council.js';
 import { SAVE_VERSION, createState } from './state.js';
 import { buildMap, buildPaths } from './map.js';
 
@@ -37,6 +39,12 @@ const STEPS = {
       building.level = 1;
       building.path = null;
     }
+    return s;
+  },
+  // v4 -> v5: grant credit for nights survived before the crown council existed.
+  4: (s) => {
+    const survived = Math.max(0, s.report?.night ?? (s.phase === 'won' ? s.night : s.night - 1));
+    s.council = createCouncil(survived * CONFIG.council.pointsPerNight);
     return s;
   },
 };

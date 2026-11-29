@@ -98,6 +98,21 @@ textarea {
 .main-action:disabled { opacity: 1; background: var(--panel); border-color: var(--line); color: var(--text); }
 .main-action.ended { background: var(--accent); border-color: var(--accent); color: var(--text); }
 
+/* --- Crown council --- */
+.council-open {
+  position: absolute; right: calc(var(--safe-r) + 18px); bottom: calc(var(--safe-b) + 94px);
+}
+.council-panel {
+  width: min(960px, 92vw); max-height: calc(100dvh - 32px - var(--safe-t) - var(--safe-b)); padding: 18px;
+}
+.council-tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.council-branch h3 { margin: 10px 0 6px; }
+.council-node { border: 1px solid var(--line); border-radius: var(--r-button); padding: 7px; margin-bottom: 5px; }
+.council-node p { margin: 3px 0; font-size: 15px; }
+.council-node .btn { margin-top: 6px; }
+.council-node small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+.council-node button:disabled { background: var(--panel); color: var(--muted); opacity: 1; }
+
 /* --- Ability bar (bottom centre, night) --- */
 .ability-bar {
   position: absolute; left: 50%; bottom: calc(var(--safe-b) + 18px); transform: translateX(-50%);

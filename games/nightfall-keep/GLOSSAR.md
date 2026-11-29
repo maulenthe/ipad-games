@@ -44,3 +44,7 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Pfad** | Spezialisierung ab Stufe 2. Stufe 3 setzt denselben Pfad fort. | — |
 | **Magierturm** | Turm, der Gegner im Umkreis des Ziels trifft. | — |
 | **Hof** | Gebäude, das Nahrung für zusätzliche Truppen liefert. | — |
+| **Kronrat** | Panel für Beschlüsse in Wirtschaft, Militär und Magie. Öffnet am Tag. | Forschungsmenü |
+| **Kronpunkt** | Währung für Beschlüsse im Kronrat. | Upgrade-Punkt |
+| **Kronwache** | Starke Truppe. Jede intakte Kaserne stellt nach dem Beschluss eine Kronwache. | Elitewache |
+| **Burgsegen** | Königsfähigkeit. Heilt die Burg in der Nacht und verbraucht Mana. | Heilzauber |
