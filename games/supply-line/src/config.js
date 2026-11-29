@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.8.3',
+  version: '0.8.4',
 };
 
 export const CONFIG = {
@@ -28,6 +28,15 @@ export const CONFIG = {
     blastTime: 0.35, // mortar impact ring
     shellArc: 0.9, // tiles – peak height of a mortar shell
   },
+  tutorial: [
+    { action: 'inspectHQ', text: 'Schütze das Pfadende. Tippe auf das Hauptquartier und prüfe den Vorrat an Bolzen.' },
+    { action: 'build', building: 'sawmill', col: 11, row: 7, text: 'Wähle das Sägewerk. Baue es auf dem markierten Waldfeld.' },
+    { action: 'build', building: 'boltshop', col: 10, row: 9, text: 'Wähle die Bolzenwerkstatt unter Verarbeitung. Baue sie im Netz, damit sie Holz erhält.' },
+    { action: 'build', building: 'crossbow', col: 9, row: 5, text: 'Wähle die Armbrust unter Türme. Baue sie am Pfad, damit sie mit Bolzen schießt.' },
+    { action: 'startWave', text: 'Warte auf die ersten Lieferungen. Rufe Welle 1, wenn du bereit bist.' },
+    { action: 'build', building: 'depot', col: 7, row: 11, text: 'Wähle das Depot unter Netz. Baue es am Rand deines Netzes, um neue Felder zu erreichen.' },
+    { action: 'startWave', choice: true, text: 'Rufe Welle 2 für Rufbonus oder sammle weiter Munition. Du entscheidest, wann dein Netz bereit ist.' },
+  ],
   camera: {
     minZoom: 0.45,
     maxZoom: 2.5,

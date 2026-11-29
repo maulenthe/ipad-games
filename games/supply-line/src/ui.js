@@ -272,9 +272,10 @@ export function createUI(root, handlers) {
   root.append(modal);
   let modalLocked = false;
   function openModal(...content) {
+    const wasClosed = modal.classList.contains('hidden');
     modal.replaceChildren(el('div', { class: 'panel' }, ...content));
     modal.classList.remove('hidden');
-    handlers.onModal?.(true);
+    if (wasClosed) handlers.onModal?.(true);
   }
   function closeModal() {
     modal.classList.add('hidden');
@@ -293,6 +294,12 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onNewGame(); } }, 'Neu starten'),
         el('button', { class: 'btn wide', onclick: openMenu }, 'Abbrechen'),
       ) }, 'Neues Spiel starten'),
+      el('button', { class: 'btn wide', onclick: () => openModal(
+        el('h2', {}, 'Tutorial neu starten?'), el('p', {}, 'Dein aktueller Spielstand geht verloren.'),
+        el('button', {class: 'btn wide danger', onclick: () => { closeModal(); handlers.onRestart(); }}, 'Tutorial mit neuer Partie starten'),
+        el('button', {class: 'btn wide', onclick: openMenu}, 'Abbrechen')
+      ) }, 'Tutorial neu starten'),
+      el('button', {class: 'btn wide', onclick: () => { handlers.toggleTips(); openMenu(); }}, handlers.tipsEnabled() ? 'Tipps ausschalten' : 'Tipps einschalten'),
       el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
       el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
       el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
@@ -394,6 +401,14 @@ export function createUI(root, handlers) {
     modalLocked = true;
   }
 
+  const guideTitle = el('b');
+  const guideText = el('p');
+  const waitBtn = el('button', {class: 'btn', onclick: handlers.onSkip}, 'Munition sammeln');
+  const card = el('aside', {class: 'guide hidden', 'aria-live': 'polite'}, guideTitle, guideText, waitBtn,
+    el('button', {class: 'btn', onclick: handlers.onSkip}, 'Überspringen'));
+  const ring = el('div', {class: 'guide-ring hidden'});
+  root.append(card, ring);
+  let focus = null;
   let lastResources = '';
   let lastWave = '';
   let lastTool = undefined;
@@ -401,6 +416,30 @@ export function createUI(root, handlers) {
   let lastUnlockedKey = '';
 
   return {
+    setGuide(guide, index, point, phase) {
+      const visible = !!guide && modal.classList.contains('hidden');
+      card.classList.toggle('hidden', !visible);
+      ring.classList.toggle('hidden', !visible || !point);
+      let next = null;
+      if (visible) {
+        const waiting = guide.choice && phase === 'wave';
+        const text = waiting ? 'Verfolge die Lieferungen. Nach Welle 1 entscheidest du zwischen Rufbonus und Munitionsvorrat.' : guide.text;
+        const title = 'Erste Partie · ' + (index + 1) + ' / ' + CONFIG.tutorial.length;
+        if (guideTitle.textContent !== title) guideTitle.textContent = title;
+        if (guideText.textContent !== text) guideText.textContent = text;
+        waitBtn.classList.toggle('hidden', !guide.choice || waiting);
+        if (point) ring.style.transform = 'translate(' + point.x + 'px,' + point.y + 'px)';
+        else if (guide.building) {
+          const button = buildButtons.get(guide.building);
+          next = button.classList.contains('hidden') ? tabButtons.get(button.dataset.tab) : button;
+        } else if (!waiting) next = waveBtn;
+      }
+      if (next !== focus) {
+        focus?.classList.remove('guide-focus');
+        next?.classList.add('guide-focus');
+        focus = next;
+      }
+    },
     showToast,
     openModal,
     closeModal,

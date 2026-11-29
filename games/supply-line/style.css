@@ -298,3 +298,14 @@ textarea {
     background: var(--bg); color: var(--muted); font-size: 20px; text-align: center; padding: 40px;
   }
 }
+.guide { position: absolute; top: calc(var(--safe-t) + 72px); left: calc(var(--safe-l) + 12px);
+  padding: 12px 16px; width: min(300px, 26vw); border: 1px solid var(--brass);
+  background: var(--panel); border-radius: 14px; }
+.guide b { color: var(--accent); }
+.guide p { margin: 6px 0 10px; }
+.guide .btn { margin-right: 8px; margin-top: 4px; }
+#ui > .guide-ring { pointer-events: none; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px;
+  border: 3px solid var(--accent); border-radius: 8px; box-shadow: 0 0 0 2px var(--bg); }
+.guide-focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+.modal { z-index: 4; }
+.guide.hidden, .guide .hidden, .guide-ring.hidden { display: none; }
