@@ -487,6 +487,6 @@ window.__smoke = () => {
     for (let i = 0; i < n; i++) dispatch({ type: 'addPlane', routeId: r.routeId });
   }
   const dt = 1 / CONFIG.sim.tickRate;
-  for (let i = 0; i < 12 * CONFIG.time.secondsPerDay * CONFIG.sim.tickRate; i++) step(state, dt);
+  for (let i = 0; i < 12 * state.secondsPerDay * CONFIG.sim.tickRate; i++) step(state, dt);
   select({ kind: 'route', id: state.routes[0].id });
 };

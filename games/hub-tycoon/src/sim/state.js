@@ -11,7 +11,7 @@ import { scenarioFor, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
 import { loanPayment, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -52,6 +52,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     rng: seedRng(seed),
     tick: 0,
     day: 0, // game days since start (float)
+    secondsPerDay: scenario?.secondsPerDay ?? CONFIG.time.secondsPerDay,
     lastDay: 0, // last processed whole day
     cash: CONFIG.economy.startCash,
     loanBalance: 0,
@@ -211,7 +212,7 @@ export function step(state, dt) {
   if (state.over) return;
   state.tick += 1;
   const scenario = scenarioFor(state.mode);
-  const elapsed = dt / CONFIG.time.secondsPerDay;
+  const elapsed = dt / state.secondsPerDay;
   const dDays = scenario ? Math.min(elapsed, Math.max(0, scenario.days - state.day)) : elapsed;
   state.day += dDays;
   updatePlanes(state, dDays);

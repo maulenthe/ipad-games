@@ -23,7 +23,7 @@ test('the timed scenario rates its passengers once and freezes at the result', (
     state.day = CONFIG.scenario.days - 0.01;
     state.lastDay = CONFIG.scenario.days - 1;
     state.stats.delivered = CONFIG.scenario.passengers[stars - 1] ?? 0;
-    step(state, 0.1);
+    step(state, 0.02 * state.secondsPerDay);
     assert.equal(state.over.reason, 'scenario');
     assert.equal(state.over.stars, stars);
     const before = state.day;
@@ -42,16 +42,28 @@ test('legacy saves preserve their network and continue in free mode', () => {
   assert.deepEqual(restored.airports, state.airports);
 });
 
-test('the starting turboprop reaches at least one star with a direct route', () => {
-  const state = createState(1, 'scenario');
-  const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
-  assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: CONFIG.scenario.aircraft }).ok);
+test('Berlin–Paris takes 20–30 minutes, rewards a direct route, and gives idle play no stars', () => {
   const dt = 1 / CONFIG.sim.tickRate;
-  const steps = Math.ceil((CONFIG.scenario.days + 1) * CONFIG.time.secondsPerDay / dt);
-  for (let i = 0; i < steps && !state.over; i++) step(state, dt);
-  assert.equal(state.planes.length, 1);
-  assert.equal(state.over?.reason, 'scenario');
-  assert.ok(state.over.stars >= 1);
+  function finish(state) {
+    const steps = Math.ceil((CONFIG.scenario.days + 1) * state.secondsPerDay / dt);
+    for (let i = 0; i < steps && !state.over; i++) step(state, dt);
+    assert.equal(state.over?.reason, 'scenario');
+    assert.ok(state.tick * dt >= 20 * 60 && state.tick * dt <= 30 * 60);
+  }
+  for (const seed of [3, 17, 31]) {
+    for (const profile of ['lowCost', 'premium']) {
+      const state = createState(seed, 'scenario', false, profile);
+      const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+      assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: CONFIG.scenario.aircraft }).ok);
+      if (profile === 'premium') assert.ok(applyAction(state, { type: 'setPriceTier', routeId, tier: 'low' }).ok);
+      finish(state);
+      assert.equal(state.planes.length, 1);
+      assert.ok(state.over.stars >= 2, profile + ' seed ' + seed);
+    }
+    const idle = createState(seed, 'scenario', false, 'lowCost');
+    finish(idle);
+    assert.equal(idle.over.stars, 0);
+  }
 });
 
 test('scenario progress shows the active star threshold and rounds the remaining partial day up', () => {
@@ -80,4 +92,13 @@ test('scenarios unlock in order with one star and a later replay never relocks t
   assert.deepEqual(alpine.unlocked, CONFIG.scenarios.alpine.cities);
   assert.ok(alpine.unlocked.every((id) => alpine.airports[id]));
   assert.ok(applyAction(alpine, { type: 'openRoute', a: 'BER', b: 'ZRH' }).ok);
+});
+
+test('a v13 Berlin–Paris save keeps the old pace while new scenarios use their configured pace', () => {
+  const legacy = createState(3, 'scenario');
+  legacy.saveVersion = 13;
+  delete legacy.secondsPerDay;
+  const loaded = deserialize(serialize(legacy));
+  assert.equal(loaded.secondsPerDay, CONFIG.time.secondsPerDay);
+  assert.equal(createState(3, 'scenario').secondsPerDay, CONFIG.scenario.secondsPerDay);
 });
