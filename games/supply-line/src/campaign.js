@@ -102,3 +102,24 @@ export function starTotal(stars, difficulty) {
   const order = campaignOrder();
   return { got: order.reduce((n, id) => n + starsOf(stars, id, difficulty), 0), max: order.length * 3 };
 }
+
+/** Lowest lives that still give n stars at a victory (n = 2 or 3). */
+export function livesForStars(n, startLives) {
+  const share = n >= 3 ? C.stars.three : C.stars.two;
+  return Math.ceil(share * startLives - 1e-9);
+}
+
+/**
+ * Goal and progress of a match for the HUD (Design-Grundsatz 8): one segment per wave (done, now, todo; boss marked),
+ * the stars a victory gives with the lives left now, and the lives that the next lower star needs.
+ * done = waves survived, running = a wave is in progress, bossWaves = wave numbers with a boss.
+ */
+export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false }) {
+  const stars = lives > 0 ? starsFor(true, lives, startLives) : 0;
+  const keep = stars >= 2 ? livesForStars(stars, startLives) : 1;
+  const segments = [];
+  for (let w = 1; w <= total; w++) {
+    segments.push({ wave: w, state: w <= done ? 'done' : running && w === done + 1 ? 'now' : 'todo', boss: bossWaves.includes(w) });
+  }
+  return { done, total, endless, stars, keep, segments, bossWaves };
+}

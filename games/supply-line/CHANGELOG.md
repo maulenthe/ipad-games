@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.17.0 – 2026-11-29 · Ziel und Wirkung auf einen Blick
+- **Dein Ziel steht immer oben:** Neben Gold und Leben zeigt eine Leiste jede Welle der Karte. Geschaffte Wellen sind golden, die laufende Welle blinkt, die Boss-Welle ist rot.
+- **Sterne live:** Drei Sterne neben der Leiste zeigen, wie viele Sterne ein Sieg mit deinen Leben jetzt bringt. Verlierst du zu viele Leben, erlischt ein Stern.
+- **Tippe auf die Leiste:** Eine Karte nennt das Ziel, die Boss-Wellen und wie viele Leben du für 2 und 3 Sterne brauchst.
+- **Turm-Ausbau als Baum:** Jede Ausbaulinie zeigt ihre drei Stufen als Knoten mit Kosten. Fertige Stufen haben einen Haken, die nächste leuchtet, gesperrte Stufen haben ein Schloss.
+- **Vorher → nachher:** Unter jedem Ausbau-Knopf steht, was sich ändert, zum Beispiel „Schuss/min 109 → 163“ und „Wirkung +50 %“. Grün ist besser, Orange ist der Preis (zum Beispiel langsamer oder mehr Munition).
+
 ## v0.16.0 – 2026-11-29 · Schritt für Schritt lernen
 - **Das Kohlental öffnet seine Systeme nacheinander.** So lernst du eins nach dem anderen:
   1. Zuerst baust du deine Kette: Sägewerk, Bolzenwerkstatt, Armbrust.

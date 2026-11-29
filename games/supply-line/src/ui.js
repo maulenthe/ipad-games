@@ -48,15 +48,49 @@ export function formatTime(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+// Stats where a smaller number is the better one (shown green when it falls).
+const LOWER_IS_BETTER = new Set(['ammo']);
+
+/** Upgrade path as a small tree: three nodes on a line – done (✓), next (glows), later, locked (🔒). */
+function upgradeTree(p, i) {
+  const ROMAN = ['I', 'II', 'III'];
+  return el('div', { class: `tree p${i}`, 'aria-label': `${p.name}: Stufe ${p.level} von ${p.nodes.length}` },
+    ...p.nodes.map((n, k) => el('span', { class: `node ${n.state}` },
+      el('i', {}, n.state === 'done' ? '✓' : n.state === 'locked' || (n.tech && n.state !== 'done') ? '🔒' : ROMAN[k]),
+      el('small', {}, n.state === 'done' ? '' : `${fmt(n.cost)}`))));
+}
+
+/** Before → after of the next tier: change of the total damage per minute first, then every stat that changes. */
+function deltaList(d) {
+  const [a, b] = d.dpm;
+  const pct = a > 0 ? Math.round((b / a - 1) * 100) : 0;
+  // "Wirkung" = damage per minute over all hit enemies; hidden when the tier does not change it (e.g. range only).
+  const rows = pct ? [el('div', { class: `delta main ${pct > 0 ? 'up' : 'down'}` },
+    el('span', {}, 'Wirkung'), el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`))] : [];
+  for (const r of d.rows) {
+    const better = LOWER_IS_BETTER.has(r.key) ? r.to < r.from : r.to > r.from;
+    rows.push(el('div', { class: `delta ${better ? 'up' : 'down'}` }, el('span', {}, r.label), el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));
+  }
+  return el('div', { class: 'deltas' }, ...rows);
+}
+
 export function createUI(root, handlers) {
   // --- Top bar -------------------------------------------------------------
   const resources = el('div', { class: 'hud-resources', id: 'hud-resources' });
+  // Goal + progress (Design-Grundsatz 8): wave count, a track with one segment per wave (boss marked), stars.
+  const goalLabel = el('b', {});
+  const goalTrack = el('span', { class: 'goal-track' });
+  const goalStars = el('span', { class: 'goal-stars' });
+  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, 'Welle ', goalLabel), goalTrack, goalStars);
+  let goalKey = '';
+  let goal = null;
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
       s === 0 ? '❚❚' : `${s}×`));
   const bar = el('div', { class: 'hud-bar' },
     el('div', { class: 'hud-title' }, GAME.title, el('span', { class: 'hud-ver' }, ` v${GAME.version}`)),
-    resources,
+    el('div', { class: 'hud-mid' }, resources, goalBtn),
     el('div', { class: 'hud-right' }, ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
@@ -219,14 +253,16 @@ export function createUI(root, handlers) {
         const row = el('div', { class: 'paths' });
         parts.push(row);
         model.paths.forEach((p, i) => {
-          const pips = el('span', { class: `pips p${i}` }, ...[0, 1, 2].map((k) => el('i', { class: k < p.level ? 'on' : k >= p.cap ? 'off' : '' })));
-          const box = el('div', { class: 'path' }, el('div', { class: 'path-head' }, el('b', {}, p.name), pips));
+          const box = el('div', { class: 'path' }, el('div', { class: 'path-head' }, el('b', {}, p.name)), upgradeTree(p, i));
           if (p.next) {
             box.append(el('button', {
               class: `btn wide upgrade${p.state === 'ok' ? '' : ' locked'}`,
               onclick: () => handlers.onTowerUpgrade(id, i),
             }, el('span', {}, p.next.name), el('span', { class: 'cost' }, `${fmt(p.next.cost)} Gold`)));
-            box.append(el('div', { class: 'muted small' }, p.note || p.next.desc));
+            if (p.delta) box.append(deltaList(p.delta));
+            // Effects without a number (mines, puddles, pulse) still need their text.
+            const textOnly = !p.delta || p.delta.rows.length === 0;
+            if (p.note || textOnly) box.append(el('div', { class: 'muted small' }, p.note || p.next.desc));
           } else {
             box.append(el('div', { class: 'muted small' }, p.note));
           }
@@ -292,6 +328,18 @@ export function createUI(root, handlers) {
   root.append(techBtn);
   const unlockCard = el('div', { class: 'unlock-card hidden' });
   root.append(unlockCard);
+  /** Tap on the HUD goal: what wins the map and what the stars need (texts from handlers.goalText). */
+  function showGoalCard() {
+    if (!goal) return;
+    const t = handlers.goalText?.(goal);
+    if (!t) return;
+    unlockCard.replaceChildren(
+      el('div', { class: 'unlock-head' }, iconCanvas('hq', 36), el('b', {}, t.title)),
+      el('p', {}, t.text),
+      el('p', { class: 'unlock-tip' }, el('b', {}, 'Sterne: '), t.stars),
+      el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
+    unlockCard.classList.remove('hidden');
+  }
   /** Short golden glow on a button that just opened (SL-022). */
   function glow(node) {
     node.classList.remove('unlock-fx');
@@ -805,6 +853,19 @@ export function createUI(root, handlers) {
       unlockCard.style.animation = '';
       for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
       updateTabDots();
+    },
+    /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
+    setGoal(m) {
+      const key = JSON.stringify([m.done, m.total, m.endless, m.stars, m.segments.map((g) => g.state[0])]);
+      goal = m;
+      if (key === goalKey) return;
+      goalKey = key;
+      const endless = m.endless || m.done > m.total;
+      goalLabel.textContent = endless ? `${m.done} · Endlos` : `${Math.min(m.total, m.done + (m.segments.some((g) => g.state === 'now') ? 1 : 0))}/${m.total}`;
+      goalTrack.classList.toggle('hidden', endless);
+      if (!endless) goalTrack.replaceChildren(...m.segments.map((g) => el('i', { class: `${g.state}${g.boss ? ' bw' : ''}` })));
+      goalStars.replaceChildren(...[1, 2, 3].map((n) => el('i', { class: n <= m.stars ? 'on' : '' }, '★')));
+      goalBtn.setAttribute('aria-label', `Welle ${m.done} von ${m.total}, ${m.stars} Sterne`);
     },
     setFp(fp, canResearch) {
       const t = `${fp} FP`;

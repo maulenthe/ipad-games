@@ -5,7 +5,7 @@ import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats } from './sim/network.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, waveGroups } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
@@ -14,7 +14,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
-import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor } from './sim/towers.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
@@ -23,7 +23,7 @@ import { summarize } from './sim/stats.js';
 import { getMap } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, goalModel, livesForStars } from './campaign.js';
 import { placementPreview } from './placement.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 
@@ -205,6 +205,18 @@ const ui = createUI(document.getElementById('ui'), {
     ui.showToast(meta.tipsOn ? 'Tipps sind an' : 'Tipps sind aus');
   },
   onTipClose(id) { markTipSeen(id); },
+  goalText(g) {
+    const start = level(state.difficulty).lives;
+    const stars = `★★★ ab ${livesForStars(3, start)} Leben, ★★ ab ${livesForStars(2, start)} Leben, ★ bei jedem Sieg. Du hast jetzt ${state.lives} Leben.`;
+    if (g.endless || g.done > g.total) return { title: 'Endlos', text: 'Du hast die Karte gewonnen. Halte so lange durch, wie du kannst.', stars };
+    const bosses = g.bossWaves.map((w) => `Welle ${w}: ${bossNameOf(w)}`).join(', ');
+    const left = g.total - g.done;
+    return {
+      title: `Ziel: ${g.total} Wellen überstehen`,
+      text: `Noch ${left} ${left === 1 ? 'Welle' : 'Wellen'}.${bosses ? ` Boss in ${bosses}.` : ''} Verlierst du alle Leben, ist die Karte verloren.`,
+      stars,
+    };
+  },
   onCoachNext() {
     if (typeof meta.tutorial !== 'number' || !stepAt(meta.tutorial)?.next) return;
     setTutorial(meta.tutorial + 1);
@@ -422,13 +434,20 @@ function pathModel(b) {
     const level = ups[i];
     const otherHigh = ups[1 - i] > U.otherMax;
     const cap = otherHigh ? U.otherMax : U.maxTier;
+    // Tree nodes (Design-Grundsatz 9): done, next, or locked (by the other path or by research).
+    const nodes = p.tiers.map((t, k) => ({
+      name: t.name, cost: t.cost,
+      state: k < level ? 'done' : k >= cap ? 'locked' : k === level ? 'next' : 'later',
+      tech: k === U.maxTier - 1 && !hasTech(state, U.tier3Tech),
+    }));
     const next = nextTier(b, i);
-    if (!next) return { name: p.name, level, cap, next: null, state: 'max', note: 'Höchste Stufe erreicht' };
-    if (next.tier > cap) return { name: p.name, level, cap, next: null, state: 'other', note: 'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.' };
+    if (!next) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: 'Höchste Stufe erreicht' };
+    if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: 'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.' };
     const check = checkTowerUpgrade(state, b, i);
     const st = check.ok ? 'ok' : check.rule;
-    const note = st === 'tech' ? `${next.desc} Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : st === 'learn' ? check.reason : '';
-    return { name: p.name, level, cap, next: { name: next.name, cost: next.cost, desc: next.desc }, state: st, note };
+    const note = st === 'tech' ? `Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : st === 'learn' ? check.reason : '';
+    const delta = upgradeDelta(b.type, ups, i);
+    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, delta, state: st, note };
   });
 }
 
@@ -647,6 +666,33 @@ function updateLearn() {
   if (stage) ui.showUnlock(stage);
 }
 
+// Boss waves of the current map (wave numbers), cached per map and plan length.
+let bossCache = { key: '', waves: [] };
+function bossWaves(total) {
+  const key = `${state.mapId}|${total}`;
+  if (bossCache.key !== key) {
+    const waves = [];
+    for (let w = 1; w <= total; w++) if (waveGroups(w, state).some((g) => CONFIG.enemies[g.type].boss)) waves.push(w);
+    bossCache = { key, waves };
+  }
+  return bossCache.waves;
+}
+
+function bossNameOf(w) {
+  const g = waveGroups(w, state).find((x) => CONFIG.enemies[x.type].boss);
+  return g ? CONFIG.enemies[g.type].name : '';
+}
+
+/** HUD goal (Design-Grundsatz 8): wave track with boss marks and the stars the lives left are worth. */
+function hudGoal() {
+  const total = waveCount(state);
+  const running = state.phase === 'wave';
+  return goalModel({
+    done: running ? state.wave - 1 : state.wave, running, total, lives: state.lives,
+    startLives: level(state.difficulty).lives, bossWaves: bossWaves(total), endless: state.endless,
+  });
+}
+
 function updateUI() {
   flow.sample(state);
   updateLearn();
@@ -655,9 +701,9 @@ function updateUI() {
   ui.setResources([
     ['gold', '', state.gold],
     ['lives', '', state.lives],
-    ['wave', 'Welle', state.endless ? `${state.wave}/∞` : `${state.wave}/${waveCount(state)}`],
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
+  ui.setGoal(hudGoal());
   ui.setTool(tool, state.gold, unlockedSet(), availableCache);
   ui.setInfo(infoModel());
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);

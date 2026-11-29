@@ -56,6 +56,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Info-Pass Teil 1 (FEEDBACK CEO, Design-Grundsätze 8 und 9): Ziel-Leiste im HUD (Wellen, Boss-Welle, Sterne der aktuellen Leben, Karte beim Tippen; `goalModel` in `campaign.js`), Turm-Ausbau als Baum mit Knoten, Kosten und Schloss, Vorher/Nachher je Ausbau (`upgradeDelta`, „Wirkung“ = Schaden pro Minute über alle Treffer). Tests in `info-pass.test.js` – v0.17.0
+
 - SL-022 Gestaffeltes Lernen im Kohlental: Stufen als Daten (`campaign.learn`, `src/sim/learn.js`): Depot nach der ersten Armbrust, Labor und Forschung nach Welle 2, Turm-Ausbau nach Welle 4. Gesperrtes ist ausgeblendet bzw. nennt den Zeitpunkt. Karte mit „Wozu?“ und „Wann?“ beim Freischalten (nicht während des Tutorials), goldener Puls am Knopf, Punkt am Reiter. `SAVE_VERSION` 15 mit Migration. Tests in `learn.test.js` – v0.16.0
 
 - SL-021 Kurze Kampagnenkarten: Wellenplan und Forschung je Karte (`CONFIG.maps[id].campaign`), Boss in der letzten Welle, Endlos danach mit dem Gerüst. Kohlental 14 Wellen (Kette A, HP 90 %), Messingküste 15 Wellen (Ketten B und C, Wartung). Fremde Gebäude und Forschung sind ausgeblendet. Alte Partien laufen „klassisch“ weiter (Migration v14), Rekorde merken die Wellenzahl, ein Sieg schlägt jede Niederlage. Bot-Tests je Karte (`campaign-maps.test.js`). Grafik: Gelände mit Flecken, Grasbüscheln, Steinen, Bäumen mit Stamm und Schatten, Ufer mit Gischt – v0.15.0

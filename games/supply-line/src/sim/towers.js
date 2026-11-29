@@ -81,6 +81,46 @@ export function signalFactor(state, b) {
   return c.boosted.has(b.id) ? 1 + c.bonus : 1;
 }
 
+/** Damage per minute of a tower at these stats, summed over all enemies one shot hits (burn counted per target). */
+export function damagePerMinute(s) {
+  const targets = Math.max(1, s.multi) * (1 + (s.chain ?? 0));
+  return (s.damage * targets * 60) / s.interval + (s.burnDps ?? 0) * 60;
+}
+
+// Stat rows for the before/after preview of a tower upgrade (label, value -> number shown).
+const DELTA_ROWS = [
+  ['damage', 'Schaden', (s) => s.damage],
+  ['rate', 'Schuss/min', (s) => Math.round(60 / s.interval)],
+  ['range', 'Reichweite', (s) => s.range],
+  ['splash', 'Fläche', (s) => s.splash],
+  ['pierce', 'Durchschlag', (s) => s.pierce],
+  ['multi', 'Ziele', (s) => s.multi],
+  ['chain', 'Sprünge', (s) => s.chain],
+  ['burn', 'Brand/s', (s) => s.burnDps],
+  ['burnTime', 'Brenndauer', (s) => s.burnTime],
+  ['slow', 'Bremse %', (s) => (s.slow ? Math.round((1 - s.slow) * 100) : 0)],
+  ['stun', 'Betäubung', (s) => s.stun],
+  ['ammo', 'Munition', (s) => s.ammoPerShot],
+];
+
+/**
+ * Before/after of the next tier on one path (VISION §6, Design-Grundsatz 8).
+ * Returns { dpm: [before, after], rows: [{ key, label, from, to }] } – only rows that change – or null at the top.
+ */
+export function upgradeDelta(type, ups, path) {
+  const tiers = def(type).paths?.[path]?.tiers;
+  if (!tiers || ups[path] >= tiers.length) return null;
+  const now = statsFor(type, ups[0], ups[1]);
+  const next = path === 0 ? statsFor(type, ups[0] + 1, ups[1]) : statsFor(type, ups[0], ups[1] + 1);
+  const rows = [];
+  for (const [key, label, get] of DELTA_ROWS) {
+    const from = get(now);
+    const to = get(next);
+    if (Math.abs(to - from) > 1e-6) rows.push({ key, label, from, to });
+  }
+  return { dpm: [damagePerMinute(now), damagePerMinute(next)], rows };
+}
+
 /** Next tier of a path: { tier (1-based), name, cost, desc } or null at the top. */
 export function nextTier(b, path) {
   const paths = def(b.type).paths;

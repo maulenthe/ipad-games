@@ -138,6 +138,8 @@ export const THEME = {
     'gold-ring': '#b8862e',
     'title-shade': 'rgba(12,15,13,0.92)', // main menu: dark side behind the buttons
     'title-shade-end': 'rgba(12,15,13,0)',
+    'gold-glow': 'rgba(240,192,90,0.25)', // next node of an upgrade tree
+    'gold-glow-soft': 'rgba(240,192,90,0.08)',
   },
 };
 

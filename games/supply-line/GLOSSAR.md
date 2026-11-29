@@ -55,6 +55,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**), Tesla-Spule (kurz **Tesla**). | Geschütz |
 | **Signalturm** | Gebäude ohne Munition. Türme im Umkreis von 3 Feldern bekommen +15 % Reichweite. Mehrere Signaltürme addieren sich nicht. | Radar, Funkturm |
 | **Wartungshalle** | Gebäude im Reiter Türme. Wirkt mit Eisen auf die Türme im Umkreis von 3 Feldern. Kurzname: **Wartung**. | Werkstatt, Reparaturwerkstatt |
+| **Wirkung** | Schaden pro Minute eines Turms über alle Gegner, die ein Schuss trifft. Der Ausbau zeigt die Änderung in Prozent. | DPS, Kampfkraft |
 | **Wartung** | Wirkung der nächsten Wartungshalle auf einen Turm. Auch Name der Forschung, die die Halle freischaltet. | Reparatur, Service |
 | **Schnellfeuer / Sparbetrieb** | Die 2 Modi der Wartungshalle. Schnellfeuer: +25 % Feuerrate bei gleicher Munition pro Minute. Sparbetrieb: −30 % Munition pro Schuss. | Turbo, Sparmodus |
 | **Blitz** | Eine Entladung der Tesla-Spule. Springt vom Ziel zu weiteren Gegnern (**Sprünge**). | Strahl, Schuss (bei Tesla) |
