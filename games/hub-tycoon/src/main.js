@@ -12,8 +12,9 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel, reputationPanel, scenarioResult } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport, movePanel, developmentPanel, reputationPanel, scenarioResult, financePanel } from './panels.js';
 import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
+import { bankruptcyForecast } from './sim/finance.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialTarget } from './tutorial.js';
 
@@ -129,10 +130,10 @@ function select(sel) {
   if (!sel) ui.hideSide();
 }
 
-function newGame(mode) {
+function newGame(mode, profile = state.profile) {
   started = true;
   speed = 1;
-  state = createNewGame(mode);
+  state = createNewGame(mode, undefined, profile);
   if (scenarioFor(mode) || meta.step < endTutorial) resetTutorial(0);
   lastWeekShown = 0;
   seenMonth = 0;
@@ -152,12 +153,13 @@ const ui = createUI(document.getElementById('ui'), {
   onTutorialContinue() { advance(tutorialStep(meta, state)?.event, tutorialRoute(state)?.id); },
   onTutorialSkip() { resetTutorial(endTutorial); },
   onTutorialRestart() { select(null); fitToCities(); resetTutorial(0); },
-  onNewGame(mode) { newGame(mode); refreshSpeed(); },
+  onNewGame(mode, profile) { newGame(mode, profile); refreshSpeed(); },
   sessionInfo: () => ({ started, canResume: started && !isOver(state),
     progress: dateText() + ' · ' + (scenarioFor(state.mode)?.name ?? 'Freies Spiel'),
     unlockedScenario: meta.unlockedScenario }),
   debugEnabled: () => devOverlay,
   onDevelopment: openDevelopment,
+  onFinance() { openFinance(false); },
   onReputation() { ui.openModal(...reputationPanel(state, ui.closeModal)); },
   onReport() {
     advance('report');
@@ -228,9 +230,11 @@ function dateText() {
 function updateHud() {
   const lw = state.lastWeek;
   const rep = Math.round(state.reputation);
+  const forecast = bankruptcyForecast(state);
+  const warning = forecast !== null && forecast <= CONFIG.economy.bankruptcyWarningWeeks ? forecast : null;
   ui.setScenario(isOver(state) ? null : scenarioProgress(state));
   ui.setResources([
-    ['cash', money(state.cash), state.cash < 0 ? 'bad' : ''],
+    ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
     ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'bad small' : 'small'],
     ['date', dateText()],
     ['rep', `${rep}`, rep < 25 ? 'bad' : ''],
@@ -325,7 +329,7 @@ function showGameOver() {
   shownGameOver = true;
   saver.save(state);
   const why = state.over.reason === 'bankrupt'
-    ? 'Deine Airline ist pleite. Die Kasse war an 2 Wochenenden in Folge negativ.'
+    ? 'Deine Airline ist pleite. Die Kasse war bei ' + CONFIG.economy.bankruptWeeks + ' Wochenabschlüssen in Folge negativ.'
     : 'Die Reputation ist auf 0 gefallen. Niemand fliegt mehr mit dir.';
   const progress = scenarioProgress(state);
   if (progress) {
@@ -353,6 +357,21 @@ function showGameOver() {
     el('p', { class: 'muted' }, `Durchgehalten bis ${dateText()} · ${int(state.stats.delivered)} Passagiere befördert · ${state.planes.length} Flugzeuge · ${state.routes.length} Routen`),
     el('button', { class: 'btn wide accent', onclick: ui.openMenu }, 'Hauptmenü'),
   );
+}
+
+function openFinance(confirm) {
+  ui.openModal(...financePanel(state, {
+    confirm,
+    close: confirm ? () => openFinance(false) : ui.closeModal,
+    request() {
+      if (!confirm) { openFinance(true); return; }
+      if (dispatch({ type: 'takeLoan' }).ok) {
+        saver.save(state);
+        ui.showToast('Kredit ausgezahlt');
+        openFinance(false);
+      }
+    },
+  }));
 }
 
 function openDevelopment() {

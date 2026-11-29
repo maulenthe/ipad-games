@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.14.0',
+  version: '0.15.0',
 };
 
 const BERLIN_PARIS = {
@@ -108,9 +108,18 @@ export const CONFIG = {
       contract: { name: 'Flottenvertrag', requires: 'widebody', cost: 2, factor: 0.85, desc: 'Die wöchentlichen Flottenkosten sinken um 15 %.' },
     },
   },
+  profiles: {
+    classic: { name: 'Klassisch', fare: 1, demand: 1, reputation: 1 },
+    lowCost: { name: 'Billig-Airline', fare: 0.87, demand: 1.18, reputation: 1.08 },
+    premium: { name: 'Premium-Airline', fare: 1.16, demand: 0.86, reputation: 0.95 },
+  },
   economy: {
     startCash: 2_000_000,
-    overheadPerWeek: 20_000, // HQ, staff – runs even without flights
+    overheadPerWeek: 20_000, // legacy flat charge
+    overheadBase: 8_000,
+    overheadPerPlane: 3_000,
+    bankruptcyWarningWeeks: 6,
+    loan: { amount: 400_000, termWeeks: 20, interestPerWeek: 0.004 },
     fareBase: 40, // € per passenger
     farePerKm: 0.16, // € per passenger-km
     routeOpenCost: 100_000,

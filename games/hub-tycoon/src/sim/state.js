@@ -9,12 +9,13 @@ import { createDevelopment, hasDevelopment, recordProfit } from './development.j
 import { createPlane } from './fleet.js';
 import { scenarioFor, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
+import { loanPayment, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
-  return { revenue: 0, fuel: 0, maintenance: 0, slots: 0, hubs: 0, overhead: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
+  return { revenue: 0, fuel: 0, maintenance: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
 }
 
 export function emptyRouteStats() {
@@ -31,11 +32,11 @@ export function createAirport(since = 0) {
   return { upgrades: newUpgrades(), waiting: [], acc: {}, full: false, overload: 0, since };
 }
 
-export function createNewGame(mode = 'free', seed = Date.now()) {
-  return createState(seed, mode, mode === 'free');
+export function createNewGame(mode = 'free', seed = Date.now(), profile = 'classic') {
+  return createState(seed, mode, mode === 'free', profile);
 }
 
-export function createState(seed = Date.now(), mode = 'free', quietStart = false) {
+export function createState(seed = Date.now(), mode = 'free', quietStart = false, profile = 'classic') {
   const scenario = scenarioFor(mode);
   const startingCities = scenario?.cities ?? (quietStart ? CONFIG.earlyGame.cities : null);
   const unlocked = startingCities ? [...startingCities] : CITIES.slice(0, CONFIG.cities.startCount).map(c => c.id);
@@ -45,6 +46,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
   return {
     saveVersion: SAVE_VERSION,
     mode: scenario ? mode : 'free',
+    profile: Object.hasOwn(CONFIG.profiles, profile) ? profile : 'classic',
     quietStart,
     seed,
     rng: seedRng(seed),
@@ -52,6 +54,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     day: 0, // game days since start (float)
     lastDay: 0, // last processed whole day
     cash: CONFIG.economy.startCash,
+    loanBalance: 0,
     development: createDevelopment(),
     reputation: CONFIG.reputation.start,
     service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
@@ -110,9 +113,13 @@ export function weekSettlement(state) {
   }
   for (const r of state.routes) routeAdd(r, 'fixed', E.slotFeePerWeek);
   w.slots += state.routes.length * E.slotFeePerWeek;
-  w.overhead += E.overheadPerWeek;
+  w.overhead += weeklyOverhead(state);
   w.hubs += state.hubs.length * CONFIG.network.hubFeePerWeek;
-  state.cash -= w.maintenance + w.slots + w.hubs + w.overhead;
+  const payment = loanPayment(state.loanBalance);
+  w.loanInterest = payment.interest;
+  w.loanPrincipal = payment.principal;
+  state.loanBalance -= w.loanPrincipal;
+  state.cash -= w.maintenance + w.slots + w.hubs + w.overhead + w.loanInterest + w.loanPrincipal;
 
   const weekNo = Math.round(state.day / CONFIG.time.daysPerWeek);
   if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks) {
@@ -124,7 +131,7 @@ export function weekSettlement(state) {
     r.lastWeek = r.week;
     r.week = emptyRouteStats();
   }
-  w.profit = w.revenue - w.fuel - w.maintenance - w.slots - w.hubs - w.overhead;
+  w.profit = w.revenue - w.fuel - w.maintenance - w.slots - w.hubs - w.overhead - w.loanInterest;
   const earned = recordProfit(state, w.profit, weekNo);
   if (earned) pushEvent(state, 'Jahresgewinn: +' + earned + ' Entwicklungspunkte.');
   state.lastWeek = w;
@@ -144,7 +151,7 @@ export function weekSettlement(state) {
 /** Close the month: snapshot per-route results for the report panel. */
 export function monthSettlement(state) {
   const m = state.month;
-  m.profit = m.revenue - m.fuel - m.maintenance - m.slots - m.hubs - m.overhead;
+  m.profit = m.revenue - m.fuel - m.maintenance - m.slots - m.hubs - m.overhead - m.loanInterest;
   const routes = state.routes.map((r) => {
     const s = r.month;
     const costs = s.fuel + s.fixed;

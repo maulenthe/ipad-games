@@ -8,7 +8,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 > **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
 > - **Stand:** Das Tutorial führt durch die erste Route und speichert den Fortschritt im Meta-Speicher. Die Spielstände bleiben kompatibel.
 > - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-016 Strategie und finanzieller Druck. Die Szenarien zeigen Ziel, Sterne und Restzeit. Vervollständige Jahresbilanz und Unternehmenswert in HT-017.
+> - **Nächster Schritt:** HT-021 Balance und Tempo. Die Szenarien zeigen Ziel, Sterne und Restzeit. Vervollständige Jahresbilanz und Unternehmenswert in HT-017.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
@@ -18,9 +18,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Als Nächstes
 
-### HT-016 Strategie und finanzieller Druck
-- Stelle Hub, Airline-Profil, Flotte und Expansion zur Wahl. Prüfe die Folgen jeder Strategie.
-- Prüfe Terminals, Fixkosten und Kredite im Bot-Lauf.
+### HT-021 Balance und Tempo
+
+- Prüfe Szenariodauer, Niederlage ohne Handlung und zwei Sterne mit einer einfachen Strategie für alle drei Szenarien.
+- Prüfe ruhige erste Minuten und die Folgen von Profil, Kredit und Flottengröße im Bot-Lauf.
 
 ### HT-017 Szenarien und Freies Spiel
 - Ergänze Sterne, Jahresbilanz, Unternehmenswert und Meilensteine.
@@ -45,6 +46,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-016 Airline-Profil, Kredit, Verwaltung und Pleite-Prognose – v0.15.0
 
 - HT-020 Drei Szenarien, sichtbare Ziele, Sternbilanz, Reputation und Entwicklungspfade – v0.14.0
 

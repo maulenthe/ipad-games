@@ -171,7 +171,14 @@ function buyDevelopment(state, { id }) {
   return { ok: true };
 }
 
-const HANDLERS = { buyDevelopment, upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
+function takeLoan(state) {
+  if (state.loanBalance > 0) return fail('Zahle zuerst deinen laufenden Kredit zurück.');
+  state.loanBalance = CONFIG.economy.loan.amount;
+  state.cash += state.loanBalance;
+  return { ok: true };
+}
+
+const HANDLERS = { takeLoan, buyDevelopment, upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
 
 export function applyAction(state, action) {
   if (state.over) return fail('Die Partie ist vorbei');

@@ -13,6 +13,7 @@ import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
+import { bankruptcyForecast, loanPayment, weeklyOverhead } from './sim/finance.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -131,7 +132,7 @@ export function routePanel(state, routeId, ctx) {
       el('div', { class: 'seg' }, ...P.tiers.map((t) => el('button', {
         class: `btn seg-btn ${r.tier === t ? 'active' : ''}`,
         onclick: () => ctx.dispatch({ type: 'setPriceTier', routeId: r.id, tier: t }),
-      }, el('span', {}, P[t].name), el('small', {}, `${fare(dist, t)} €`)))),
+      }, el('span', {}, P[t].name), el('small', {}, `${fare(dist, t, state.profile)} €`)))),
       el('p', { class: 'muted' }, TIER_HINT[r.tier]),
       el('div', { class: 'planes' },
         el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
@@ -280,6 +281,11 @@ export function monthReport(state, ctx) {
     row('Slotgebühren', `−${money(t.slots)}`),
     t.hubs ? row('Hub-Gebühren', `−${money(t.hubs)}`) : null,
     row('Verwaltung', `−${money(t.overhead)}`),
+    el('p', { class: 'muted' }, state.profile === 'classic'
+      ? 'In diesem Spielstand zahlt die Airline eine feste Verwaltungspauschale.'
+      : 'Die Verwaltung berechnet einen Grundbetrag und einen Beitrag pro Flugzeug.'),
+    t.loanInterest ? row('Kreditzinsen', money(-t.loanInterest)) : null,
+    t.loanPrincipal ? row('Kredit getilgt', money(t.loanPrincipal)) : null,
     row('Gewinn', money(t.profit), t.profit < 0 ? 'bad total' : 'good total'),
     el('h4', { class: 'report-h' }, 'Routen nach Gewinn'),
     el('div', { class: 'report' },
@@ -320,6 +326,29 @@ export function scenarioResult(state, progress, { retry, next, nextLocked, loss,
     next ? el('button', { class: 'btn wide', onclick: next }, 'Nächstes Szenario spielen') : null,
     nextLocked ? el('p', { class: 'muted' }, 'Erreiche einen Stern, um das nächste Szenario freizuschalten.') : null,
     el('button', { class: 'btn wide', onclick: menu }, 'Hauptmenü'),
+  ];
+}
+
+export function financePanel(state, { confirm, request, close }) {
+  const { amount, termWeeks, interestPerWeek } = CONFIG.economy.loan;
+  const forecast = bankruptcyForecast(state);
+  const loan = state.loanBalance;
+  const payment = loanPayment(loan || amount);
+  return [
+    el('h2', {}, confirm ? 'Kredit aufnehmen?' : 'Finanzen'),
+    el('p', {}, CONFIG.profiles[state.profile].name),
+    row('Kasse', money(state.cash), state.cash < 0 ? 'bad' : ''),
+    row('Verwaltung pro Woche', money(weeklyOverhead(state))),
+    forecast !== null ? el('p', { class: 'warn-text' }, forecast === 1
+      ? 'Bei gleichem Verlauf droht die Pleite in 1 Woche.'
+      : 'Bei gleichem Verlauf droht die Pleite in ' + int(forecast) + ' Wochen.') : null,
+    el('h3', {}, 'Kredit'),
+    row(loan ? 'Restschuld' : 'Kreditbetrag', money(loan || amount)),
+    row('Tilgung pro Woche', money(payment.principal)),
+    row('Zinsen nächste Woche', money(payment.interest)),
+    el('p', { class: 'muted' }, (interestPerWeek * 100).toLocaleString('de-DE') + ' % Zins auf die Restschuld pro Woche. Laufzeit bei Aufnahme: ' + termWeeks + ' Wochen.'),
+    !loan ? el('button', { class: 'btn wide accent', onclick: request }, confirm ? 'Kredit verbindlich aufnehmen' : 'Kredit aufnehmen') : null,
+    el('button', { class: 'btn wide', onclick: close }, confirm ? 'Abbrechen' : 'Schließen'),
   ];
 }
 

@@ -135,17 +135,35 @@ export function createUI(root, handlers) {
     modal.firstElementChild.classList.add('home-panel');
   }
 
+  function chooseProfile(mode) {
+    const modifier = (factor) => {
+      const change = Math.round((factor - 1) * 100);
+      return (change > 0 ? '+' : '') + change + ' %';
+    };
+    const cards = ['lowCost', 'premium'].map((id) => {
+      const profile = CONFIG.profiles[id];
+      return el('section', {},
+        el('h3', {}, profile.name),
+        el('dl', {},
+          el('dt', {}, 'Ticketpreis'), el('dd', {}, modifier(profile.fare)),
+          el('dt', {}, 'Nachfrage'), el('dd', {}, modifier(profile.demand)),
+          el('dt', {}, 'Reputation je Ankunft'), el('dd', {}, modifier(profile.reputation))),
+        menuButton(profile.name + ' starten', () => {
+          closeModal();
+          handlers.onNewGame(mode, id);
+        }, true));
+    });
+    showMenuPanel(el('h2', {}, 'Airline-Profil wählen'),
+      el('div', { class: 'profile-cards' }, ...cards), menuButton('Abbrechen', openMenu));
+  }
+
   function confirmNewGame(mode) {
     const { canResume } = handlers.sessionInfo();
-    function launch() {
-      closeModal();
-      handlers.onNewGame(mode);
-    }
-    if (!canResume) { launch(); return; }
+    if (!canResume) { chooseProfile(mode); return; }
     showMenuPanel(
       el('h2', {}, mode === 'free' ? 'Freies Spiel beginnen?' : 'Szenario beginnen?'),
       el('p', {}, 'Der aktuelle Spielstand wird ersetzt.'),
-      menuButton('Neu starten', launch, true),
+      menuButton('Profil wählen', () => chooseProfile(mode), true),
       menuButton('Abbrechen', openMenu),
     );
   }
@@ -273,11 +291,21 @@ export function createUI(root, handlers) {
       const key = JSON.stringify(items);
       if (key === lastResources) return;
       lastResources = key;
-      resources.replaceChildren(...items.map(([ico, value, cls]) =>
-        ico === 'rep'
-          ? el('button', { class: `res reputation-button ${cls ?? ''}`, 'aria-label': 'Reputation ' + value, onclick: handlers.onReputation },
-            icon(ico), el('b', {}, String(value)))
-          : el('span', { class: `res ${cls ?? ''}` }, ico ? icon(ico) : null, el('b', {}, String(value)))));
+      resources.replaceChildren(...items.map(([ico, value, cls, weeks]) => {
+        const content = [ico ? icon(ico) : null, el('b', {}, String(value))];
+        const className = `res ${cls ?? ''}`;
+        if (ico === 'cash') {
+          const warning = weeks === null ? '' : ' · Pleite droht in ' + weeks + (weeks === 1 ? ' Woche' : ' Wochen');
+          return el('button', { class: className + ' resource-button finance-button',
+            'aria-label': 'Finanzen · Kasse ' + value + warning, onclick: handlers.onFinance }, ...content,
+          weeks === null ? null : el('span', { class: 'finance-count', 'aria-hidden': 'true' }, weeks + ' W'));
+        }
+        if (ico === 'rep') {
+          return el('button', { class: className + ' resource-button',
+            'aria-label': 'Reputation ' + value, onclick: handlers.onReputation }, ...content);
+        }
+        return el('span', { class: className }, ...content);
+      }));
     },
     setScenario(progress) {
       const key = JSON.stringify(progress);
