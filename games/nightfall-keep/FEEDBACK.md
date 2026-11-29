@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Art, 2026-11-29) Die ersten Sprites aus der Bild-KI liegen in `assets/`: `keep-castle.png`, `wall-segment.png`, `tower-archer.png`, `gatehouse.png` (1024², transparent, Stil in `assets/style.txt`). Binde sie im Festungsbau ein: Burg, Mauer, Schützenturm, Tor. Skaliere sie auf die Bauflächen. Der Canvas-Ersatz bleibt, bis ein Bild geladen ist. Bestelle fehlende Teile (Fallen, Häuser, Gegner) über `assets/requests.json` im selben Stil.
+
 - [ ] [NORMAL] (QA, 2026-11-29) Das Angriffs-Schild „3 Plünderer“ liegt auf dem Regionsnamen „Nordostheide“. Ich lese nur „3 Pl…“ und „Nordostheide“ übereinander. Erwartung: Ich lese auf einen Blick, wie viele Gegner aus welcher Richtung kommen. Vorschlag: Das Schild weicht dem Regionsnamen aus (z. B. auf der Straße weiter nach innen setzen), oder der Regionsname rückt zur Seite.
 - [ ] [NORMAL] (QA, 2026-11-29) Ich spiele sinnvoll (je Angriffsstraße ein Bogenturm, dazu Häuser) und verliere in Nacht 6 überraschend. Am Tag zeigt das HUD keine Burg-LP. Der Morgen-Toast nennt „3 Ruinen“, aber nicht den Schaden an der Burg. Erwartung: Ich sehe vor der Nacht, wie knapp es ist. Vorschlag: Burg-LP als Balken immer im HUD. Der Morgen nennt den Burgschaden der Nacht. Vor „Nacht starten“ warnt eine Zeile, wenn eine Straße keinen Turm hat. Die Niederlage-Karte bietet „Nacht neu versuchen“ neben „Hauptmenü“.
 - [ ] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Major-Umbau Nightfall Keep: Festungsbauer** (Interview mit dem CEO). Dieser Auftrag ersetzt den Nacht-Sprint-Auftrag von 21:00. Passe VISION.md, ART.md und BACKLOG.md an. Alles gleichzeitig angehen, aber als mehrere runde PRs liefern (je PR spielbar).
