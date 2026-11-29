@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.6.0 – 2026-11-29 · Türme ausbauen
+- **Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen.** Tippe auf einen Turm. Unten im Infopanel stehen die Ausbau-Knöpfe mit Preis und Wirkung. Nur eine Ausbaulinie darf auf Stufe 3. Die andere bleibt dann bei höchstens Stufe 2.
+- **Armbrust:**
+  - *Präzision:* Langer Lauf (+0,8 Reichweite) → Durchschlag (ignoriert 4 Panzerung, gut gegen Panzerkäfer) → Scharfschütze (7,5 Felder, 30 Schaden).
+  - *Kadenz:* Doppelmagazin (+50 % Feuerrate) → Dreifachlauf (+40 %) → Bolzenhagel (3 Ziele pro Schuss).
+- **Dampfmörser:**
+  - *Sprengkraft:* Große Ladung (größere Trefferfläche) → Splitter (+12 Schaden, Durchschlag 2) → Großkaliber (Schaden ×3).
+  - *Taktik:* Rauch (Gegner 2 s lang 40 % langsamer) → Haftminen (Minen auf dem Pfad zünden beim nächsten Gegner) → Sperrfeuer (doppelte Feuerrate).
+- **Stufe 3 braucht die neue Forschung „Meisterstufe“** (Feuerkraft, 140 FP, nach Munitionseffizienz).
+- Höhere Stufen verbrauchen mehr Munition: Scharfschütze und Großkaliber brauchen 2 pro Schuss, Bolzenhagel 1 je Treffer.
+- Ausbaustufen sieht man am Turm: Messingpunkte (linke Linie), Kupferpunkte (rechte Linie), Stufe 3 verändert das Modell.
+- Infopanel: Feuerrate und Schaden gesamt. „Vorrang geben“ sitzt jetzt neben dem Zielmodus.
+- Spielstände aus v0.5 laufen weiter.
+
 ## v0.5.0 – 2026-11-29 · Kette B: Eisen, Granaten, Dampfmörser
 - **Neue Forschung „Kette B“ (100 FP):** Danach baust du Erzmine (auf Erzader), Zeche (auf Kohleflöz), Schmelze (1 Erz + 1 Kohle → 1 Eisen) und Gießerei (1 Eisen → 2 Granaten). Erz und Kohle liegen in der Kartenmitte. Baue Depots bis dorthin.
 - **Dampfmörser (90 Gold):** Er wirft Granaten in hohem Bogen und trifft alle Gegner in 1,2 Feldern Umkreis. Er zielt dorthin, wo der Gegner beim Einschlag ist. Gegner näher als 1,6 Felder trifft er nicht (rot gestrichelter Kreis bei Auswahl).

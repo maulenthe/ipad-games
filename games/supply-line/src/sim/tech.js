@@ -49,10 +49,9 @@ export function hqCap(state) {
   return hasTech(state, 'storage') ? d.storageCapTech : d.storageCap;
 }
 
-/** Ammo actually consumed per shot (fractional, see combat.js). */
-export function ammoPerShot(state, b) {
-  const t = def(b.type).tower;
-  return hasTech(state, 'ammoEff') ? t.ammoPerShot * (1 - TECH.effects.ammoSaving) : t.ammoPerShot;
+/** Ammo actually consumed for `base` units (fractional, see combat.js), incl. "Munitionseffizienz". */
+export function ammoUse(state, base) {
+  return hasTech(state, 'ammoEff') ? base * (1 - TECH.effects.ammoSaving) : base;
 }
 
 /** Next depot stage of b: { level, radius, throughput, cost, tech } or null at max level. */

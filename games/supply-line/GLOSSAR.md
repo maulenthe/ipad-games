@@ -48,7 +48,11 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Mindestabstand** | Ein Mörser trifft keine Gegner, die näher als 1,6 Felder sind. | Totzone |
 | **Bauleiste** | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
 | **Stufe** | Ausbaustand eines Depots oder des HQ: I, II, III. | Level |
-| **ausbauen / Ausbau** | Ein Depot oder das HQ auf die nächste Stufe bringen. Kostet Gold. | upgraden, verbessern |
+| **ausbauen / Ausbau** | Ein Depot, das HQ oder einen Turm auf die nächste Stufe bringen. Kostet Gold. | upgraden, verbessern |
+| **Ausbaulinie** | Einer von zwei Wegen, einen Turm auszubauen (z. B. Präzision, Kadenz). Je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3. | Pfad, Upgrade-Pfad, Zweig |
+| **Feuerrate** | Schüsse eines Turms pro Minute. | Kadenz (als Wert), Schussrate |
+| **Durchschlag** | Ein Treffer ignoriert so viel Panzerung. | Panzerbrechend (im Spieltext) |
+| **Meisterstufe** | Forschung in Feuerkraft. Erlaubt Stufe 3 bei Türmen. | Elite |
 | **abreißen / Abriss** | Gebäude entfernen. Gibt 70 % des eingesetzten Golds zurück. | verkaufen, löschen |
 
 ## Kampf und Wellen

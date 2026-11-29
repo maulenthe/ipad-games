@@ -152,7 +152,7 @@ export function createUI(root, handlers) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; }
       return;
     }
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower, model.upgrade]);
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower, model.upgrade, model.paths]);
     if (struct !== infoStruct) {
       infoStruct = struct;
       const status = el('div', { class: 'status' });
@@ -165,15 +165,35 @@ export function createUI(root, handlers) {
       ];
       if (model.tower) {
         const id = model.id;
-        parts.push(el('div', { class: 'ctl-label' }, 'Ziel'),
+        parts.push(el('div', { class: 'ctl-row' }, el('span', { class: 'ctl-label' }, 'Ziel'),
+          el('button', {
+            class: `btn prio${model.tower.prio ? ' active' : ''}`,
+            onclick: () => handlers.onPriority(id, !model.tower.prio),
+          }, model.tower.prio ? '★ Vorrang aufheben' : '☆ Vorrang geben')),
           el('div', { class: 'seg' }, ...CONFIG.targetModes.map((m) => el('button', {
             class: `seg-btn${model.tower.target === m ? ' active' : ''}`,
             onclick: () => handlers.onTarget(id, m),
-          }, TARGET_LABELS[m] ?? m))),
-          el('button', {
-            class: `btn wide prio${model.tower.prio ? ' active' : ''}`,
-            onclick: () => handlers.onPriority(id, !model.tower.prio),
-          }, model.tower.prio ? '★ Vorrang aufheben' : '☆ Vorrang beim Nachschub geben'));
+          }, TARGET_LABELS[m] ?? m))));
+      }
+      if (model.paths) {
+        const id = model.id;
+        parts.push(el('div', { class: 'ctl-label' }, 'Ausbau'));
+        const row = el('div', { class: 'paths' });
+        parts.push(row);
+        model.paths.forEach((p, i) => {
+          const pips = el('span', { class: `pips p${i}` }, ...[0, 1, 2].map((k) => el('i', { class: k < p.level ? 'on' : k >= p.cap ? 'off' : '' })));
+          const box = el('div', { class: 'path' }, el('div', { class: 'path-head' }, el('b', {}, p.name), pips));
+          if (p.next) {
+            box.append(el('button', {
+              class: `btn wide upgrade${p.state === 'ok' ? '' : ' locked'}`,
+              onclick: () => handlers.onTowerUpgrade(id, i),
+            }, el('span', {}, p.next.name), el('span', { class: 'cost' }, `${fmt(p.next.cost)} Gold`)));
+            box.append(el('div', { class: 'muted small' }, p.note || p.next.desc));
+          } else {
+            box.append(el('div', { class: 'muted small' }, p.note));
+          }
+          row.append(box);
+        });
       }
       if (model.upgrade) {
         const id = model.id;
@@ -267,6 +287,8 @@ export function createUI(root, handlers) {
         el('li', {}, 'Baue alles im Netz. Das Netz ist der Netzradius von HQ und Depots.'),
         el('li', {}, 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen erzeugen einen Engpass.'),
         el('li', {}, 'Tippe auf ein Gebäude für Infos. Abriss gibt 70 % zurück.'),
+        el('li', {}, 'Baue Türme aus. Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3.'),
+        el('li', {}, 'Baue ein Labor für Forschung. „Kette B“ bringt Eisen, Granaten und den Dampfmörser.'),
       ),
       el('button', { class: 'btn wide', onclick: openMenu }, 'Zurück'),
     );

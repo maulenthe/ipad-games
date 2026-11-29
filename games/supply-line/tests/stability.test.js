@@ -19,7 +19,7 @@ const MODES = [...CONFIG.targetModes, 'random'];
 function randomAction(drv, s) {
   const map = s.world;
   const anyId = () => (s.buildings.length && random(drv) < 0.9 ? pick(drv, s.buildings).id : randInt(drv, -5, 999));
-  switch (randInt(drv, 0, 8)) {
+  switch (randInt(drv, 0, 9)) {
     case 0: case 1: case 2:
       return { type: 'build', building: pick(drv, BUILD_TYPES), col: randInt(drv, -2, map.cols + 1), row: randInt(drv, -2, map.rows + 1) };
     case 3: return random(drv) < 0.5
@@ -29,6 +29,7 @@ function randomAction(drv, s) {
     case 5: return { type: 'setTarget', id: anyId(), mode: pick(drv, MODES) };
     case 6: return { type: 'setPriority', id: anyId(), high: random(drv) < 0.5 };
     case 7: return { type: 'research', node: pick(drv, NODES) };
+    case 8: return { type: 'upgradeTower', id: anyId(), path: randInt(drv, -1, 2) };
     default: return { type: 'upgradeDepot', id: anyId() };
   }
 }

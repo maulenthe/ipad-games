@@ -155,7 +155,10 @@ textarea {
 @keyframes pulse { 50% { background: var(--brass-tint-strong); } }
 
 /* --- Info controls --- */
-.ctl-label { margin-top: 10px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.ctl-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.ctl-row .ctl-label { margin-top: 0; }
+.btn.prio { min-height: 44px; padding: 0 12px; font-size: 15px; }
+.ctl-label { margin-top: 10px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
 .seg-btn {
   min-height: 44px; padding: 0 2px; border-radius: 10px; border: 1px solid var(--line);
@@ -241,9 +244,20 @@ textarea {
 /* --- Info panel --- */
 .info {
   position: absolute; right: calc(var(--safe-r) + 14px); top: calc(var(--safe-t) + 72px);
-  width: 290px; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line);
+  width: 320px; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line);
 }
 .info.hidden { display: none; }
+.info { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 176px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.paths { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+.path { padding: 8px; border-radius: 12px; background: var(--subtle); }
+.path .btn.wide { margin-top: 6px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; font-size: 15px; line-height: 1.2; }
+.path .btn.wide .cost { font-size: 13px; font-weight: 600; }
+.path-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+.pips { display: inline-flex; gap: 4px; }
+.pips i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--muted); }
+.pips.p0 i.on { background: var(--brass); border-color: var(--brass); }
+.pips.p1 i.on { background: var(--copper); border-color: var(--copper); }
+.pips i.off { opacity: .3; border-style: dashed; }
 .info-head { display: flex; align-items: center; gap: 10px; font-size: 17px; margin-bottom: 6px; }
 .info-head b { flex: 1; }
 .btn.close { min-width: 44px; min-height: 44px; padding: 0; }

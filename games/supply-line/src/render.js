@@ -6,6 +6,7 @@ import { getMap, TERRAIN } from './sim/map.js';
 import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 import { capOf } from './sim/tech.js';
+import { towerStats, tiersOf } from './sim/towers.js';
 
 const A = CONFIG.anim;
 const TAU = Math.PI * 2;
@@ -136,12 +137,19 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
+      const ups = b?.ups ?? [0, 0];
       ctx.strokeStyle = THEME.brass;
       ctx.lineCap = 'round';
       ctx.lineWidth = s * 0.1;
-      ctx.beginPath(); ctx.moveTo(-s * 0.18, 0); ctx.lineTo(s * 0.36, 0); ctx.stroke(); // stock
+      // stock – the sniper (Präzision III) gets a long barrel
+      ctx.beginPath(); ctx.moveTo(-s * 0.18, 0); ctx.lineTo(s * (ups[0] === 3 ? 0.52 : 0.36), 0); ctx.stroke();
       ctx.lineWidth = s * 0.07;
       ctx.beginPath(); ctx.arc(s * 0.02, 0, s * 0.26, -1.15, 1.15); ctx.stroke(); // bow
+      if (ups[1] === 3) { // Bolzenhagel: two extra bows
+        ctx.lineWidth = s * 0.045;
+        ctx.beginPath(); ctx.arc(-s * 0.08, 0, s * 0.22, -1.15, 1.15); ctx.stroke();
+        ctx.beginPath(); ctx.arc(s * 0.12, 0, s * 0.2, -1.15, 1.15); ctx.stroke();
+      }
       ctx.strokeStyle = THEME.steam;
       ctx.globalAlpha *= 0.7;
       ctx.lineWidth = s * 0.025;
@@ -262,14 +270,23 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
-      ctx.fillStyle = THEME.steelLight;
-      ctx.beginPath(); ctx.roundRect(-s * 0.08, -s * 0.15, s * 0.44, s * 0.3, s * 0.06); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
-      ctx.fillStyle = THEME.copper;
-      ctx.fillRect(s * 0.06, -s * 0.16, s * 0.06, s * 0.32);
-      ctx.fillRect(s * 0.24, -s * 0.16, s * 0.06, s * 0.32);
-      ctx.fillStyle = THEME.ink;
-      ctx.beginPath(); ctx.arc(s * 0.34, 0, s * 0.09, 0, TAU); ctx.fill();
+      const ups = b?.ups ?? [0, 0];
+      // Großkaliber (Sprengkraft III) = wide barrel, Sperrfeuer (Taktik III) = twin barrels
+      const barrels = ups[1] === 3 ? [-0.1, 0.1] : [0];
+      const half = ups[0] === 3 ? 0.2 : barrels.length > 1 ? 0.09 : 0.15;
+      for (const off of barrels) {
+        ctx.save();
+        ctx.translate(0, off * s);
+        ctx.fillStyle = THEME.steelLight;
+        ctx.beginPath(); ctx.roundRect(-s * 0.08, -s * half, s * 0.44, s * half * 2, s * 0.06); ctx.fill();
+        ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
+        ctx.fillStyle = THEME.copper;
+        ctx.fillRect(s * 0.06, -s * (half + 0.01), s * 0.06, s * (half * 2 + 0.02));
+        ctx.fillRect(s * 0.24, -s * (half + 0.01), s * 0.06, s * (half * 2 + 0.02));
+        ctx.fillStyle = THEME.ink;
+        ctx.beginPath(); ctx.arc(s * 0.34, 0, s * half * 0.6, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
       ctx.restore();
       ctx.fillStyle = THEME.brass;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.08, 0, TAU); ctx.fill();
@@ -611,11 +628,13 @@ export function createRenderer(canvas) {
       }
 
       if (d.tower) {
-        const cap = capOf(state, b, d.tower.ammo);
-        const ammo = b.input[d.tower.ammo];
+        const ts = towerStats(b);
+        const cap = capOf(state, b, ts.ammo);
+        const ammo = b.input[ts.ammo];
         const frac = ammo / cap;
-        const empty = ammo < d.tower.ammoPerShot;
-        const color = empty ? THEME.danger : frac < CONFIG.logistics.lowAmmoAt ? THEME.warn : THEME.goods[d.tower.ammo];
+        const empty = ammo < ts.ammoPerShot;
+        const color = empty ? THEME.danger : frac < CONFIG.logistics.lowAmmoAt ? THEME.warn : THEME.goods[ts.ammo];
+        tierPips(x, y, s, tiersOf(b));
         bar(x + 6, y + s - 7, s - 12, 5, frac, color);
         if (empty && blink) {
           ctx.strokeStyle = THEME.danger;
@@ -651,15 +670,16 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, THEME.radius); ctx.stroke();
         const c = centerOf(b);
         if (d.tower) {
+          const ts = towerStats(b);
           ctx.fillStyle = THEME.range;
           ctx.strokeStyle = THEME.rangeEdge;
           ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.tower.range * T, 0, TAU); ctx.fill(); ctx.stroke();
-          if (d.tower.minRange) {
+          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, ts.range * T, 0, TAU); ctx.fill(); ctx.stroke();
+          if (ts.minRange) {
             ctx.fillStyle = THEME.minRange;
             ctx.strokeStyle = THEME.minRangeEdge;
             ctx.setLineDash([6, 5]);
-            ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.tower.minRange * T, 0, TAU); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(c.x * T, c.y * T, ts.minRange * T, 0, TAU); ctx.fill(); ctx.stroke();
             ctx.setLineDash([]);
           }
         }
@@ -706,11 +726,46 @@ export function createRenderer(canvas) {
       const r = CONFIG.enemies[e.type].radius * T;
       const x = e.x * T;
       const y = e.y * T + Math.sin(time * 14 + e.id) * T * 0.03;
+      if (e.slowT > 0) { // smoke ("Rauch") around slowed enemies
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = THEME.steam;
+        ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
       if (e.hp < e.maxHp) {
         const w = Math.max(r, 10);
         bar(x - w, y - r - 8, w * 2, 4, e.hp / e.maxHp, THEME.hp);
       }
+    }
+  }
+
+  /** Upgrade tiers on the model: brass dots (path 1) top left, copper dots (path 2) top right. */
+  function tierPips(x, y, s, ups) {
+    const r = s * 0.065;
+    for (let p = 0; p < 2; p++) {
+      if (!ups[p]) continue;
+      ctx.fillStyle = p === 0 ? THEME.brass : THEME.copper;
+      ctx.strokeStyle = THEME.outline;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < ups[p]; i++) {
+        const px = p === 0 ? x + s * 0.12 + i * r * 2.4 : x + s * 0.88 - i * r * 2.4;
+        ctx.beginPath(); ctx.arc(px, y + s * 0.1, r, 0, TAU); ctx.fill(); ctx.stroke();
+      }
+    }
+  }
+
+  function drawMines(state, T, now) {
+    const pulse = 0.6 + 0.4 * Math.sin(now * 4);
+    for (const m of state.mines) {
+      ctx.fillStyle = THEME.shell;
+      ctx.strokeStyle = THEME.steelLight;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(m.x * T, m.y * T, T * 0.12, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = THEME.danger;
+      ctx.beginPath(); ctx.arc(m.x * T, m.y * T, T * 0.045, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -808,6 +863,7 @@ export function createRenderer(canvas) {
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawBuildings(state, view, T, time, now, dt);
     drawCarriers(state, T);
+    drawMines(state, T, now);
     drawEnemies(state, T, time);
     drawShells(state, T);
     drawFx(state, T);

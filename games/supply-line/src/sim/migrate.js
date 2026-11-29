@@ -50,6 +50,14 @@ const STEPS = {
     }
     return s;
   },
+  // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
+  5: (s) => {
+    s.mines ??= [];
+    for (const b of s.buildings) {
+      if (CONFIG.buildings[b.type]?.tower) { b.ups ??= [0, 0]; b.dealt ??= 0; }
+    }
+    return s;
+  },
 };
 
 export function migrate(data) {

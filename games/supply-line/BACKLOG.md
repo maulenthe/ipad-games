@@ -7,14 +7,12 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### SL-006 Upgrade-Pfade Armbrust + Mörser → v0.6.0
-- [ ] Je 2 Pfade à 3 Stufen nach VISION §6 inkl. Bloons-Regel, Stufe 3 erfordert Tech-Knoten „Feuerkraft“.
-- [ ] Ausbau im Infopanel des Turms. Stufen sichtbar am Modell (ART.md). Höhere Stufen kosten Gold und erhöhen den Munitionsverbrauch.
-- [ ] Bot `SOLID_B` in `tests/helpers.js` um Turm-Ausbau erweitern. Prüfe danach die Balance bis Welle 20 erneut.
+### SL-007 Kette C + Flammenwerfer + Flieger/Schildträger → v0.7.0
+- [ ] Ölpumpe (auf Ölquelle), Raffinerie (1 Öl → 4 Brandöl), Flammenwerfer (kurze Reichweite, Schaden über Zeit, gegen Schwärme) mit 2 Ausbaulinien nach VISION §6.
+- [ ] Gegner Flieger (Mörser treffen nicht) und Schildträger (Schild schluckt die ersten Y Schaden). Wellen ab ca. Welle 16 ergänzen.
+- [ ] Forschung „Kette C“ (Industrie, nach Kette B). `victoryWave` auf 30 anheben. Bot-Balance prüfen.
 
 ## Als Nächstes (Sprint-Reihenfolge)
-
-### SL-007 Kette C + Flammenwerfer + Flieger/Schildträger → v0.7.0
 
 ### SL-008 Kette D + Tesla-Spule + Heiler + Upgrade-Pfade Flamme/Tesla → v0.8.0
 
@@ -52,6 +50,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-006 Ausbaulinien für Armbrust und Mörser (je 2 × 3 Stufen, Bloons-Regel, Stufe 3 per Forschung „Meisterstufe“), Rauch/Verlangsamung, Haftminen, Mehrfachziele, Durchschlag. Bot mit Ausbau gewinnt Welle 20 gleich gut wie Bot mit mehr Türmen – v0.6.0
 
 - SL-005 Kette B: Erzmine, Zeche, Schmelze (2 Eingänge), Gießerei, Dampfmörser (Fläche, Mindestabstand, Flugzeit), Panzerkäfer (Panzerung 4, 2 Leben), Labor mit Eisen (3 FP), Bauleiste mit Reitern, Sieg nach Welle 20. Bot `SOLID_B` gewinnt Welle 20 knapp, reine Armbrust verliert in Welle 15 – v0.5.0
 

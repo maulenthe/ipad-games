@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.5.0',
+  version: '0.6.0',
 };
 
 export const CONFIG = {
@@ -111,6 +111,18 @@ export const CONFIG = {
   combat: {
     minDamage: 1, // armour never blocks a hit completely
     maxShells: 80, // cap for mortar shells in flight
+    maxMines: 60, // cap for sticky mines on the path
+    minesPerTower: 4, // a mortar keeps at most this many mines at once
+    mineTrigger: 0.45, // tiles – an enemy this close sets a mine off
+    mineLife: 30, // s – unused mines vanish after this time
+    mineArm: 1, // s – a fresh mine waits this long, so it catches the next group
+    mineShare: 0.6, // a mine deals this share of the shell damage
+  },
+  // Upgrade paths (VISION §6, Bloons rule): one path up to tier 3, the other at most tier 2.
+  upgrades: {
+    maxTier: 3,
+    otherMax: 2,
+    tier3Tech: 'masterwork', // research needed for tier 3
   },
 
   // --- Goods ---------------------------------------------------------------
@@ -181,6 +193,19 @@ export const CONFIG = {
       tower: { range: 3.2, interval: 0.55, damage: 7, ammo: 'bolts', ammoPerShot: 1 },
       inCap: { bolts: 20 },
       hint: '1 Bolzen pro Schuss',
+      // Upgrade paths (VISION §6). Each tier changes stats: add (+), mul (×), set (=).
+      paths: [
+        { name: 'Präzision', tiers: [
+          { name: 'Langer Lauf', cost: 40, desc: 'Reichweite +0,8 Felder.', add: { range: 0.8 } },
+          { name: 'Durchschlag', cost: 90, desc: 'Ignoriert 4 Panzerung. Schaden +2.', add: { pierce: 4, damage: 2 } },
+          { name: 'Scharfschütze', cost: 260, desc: 'Reichweite 7,5 Felder, 30 Schaden. Langsamer, 2 Bolzen pro Schuss.', set: { range: 7.5, damage: 30, interval: 1.3, ammoPerShot: 2 } },
+        ] },
+        { name: 'Kadenz', tiers: [
+          { name: 'Doppelmagazin', cost: 40, desc: 'Schießt 50 % schneller.', mul: { interval: 0.667 } },
+          { name: 'Dreifachlauf', cost: 85, desc: 'Schießt noch einmal 40 % schneller.', mul: { interval: 0.714 } },
+          { name: 'Bolzenhagel', cost: 240, desc: 'Trifft 3 Gegner pro Schuss. 1 Bolzen je Treffer.', set: { multi: 3 } },
+        ] },
+      ],
     },
     // --- Chain B (VISION §5), unlocked by research "chainB" ---
     mine: {
@@ -220,6 +245,18 @@ export const CONFIG = {
       },
       inCap: { grenades: 8 },
       hint: '1 Granate pro Schuss. Flächenschaden, nicht im Nahbereich',
+      paths: [
+        { name: 'Sprengkraft', tiers: [
+          { name: 'Große Ladung', cost: 60, desc: 'Trefferfläche +0,4 Felder.', add: { splash: 0.4 } },
+          { name: 'Splitter', cost: 130, desc: 'Schaden +12. Ignoriert 2 Panzerung.', add: { damage: 12, pierce: 2 } },
+          { name: 'Großkaliber', cost: 320, desc: 'Schaden ×3 gegen alles. Langsamer, 2 Granaten pro Schuss.', mul: { damage: 3 }, set: { interval: 2.5, ammoPerShot: 2 } },
+        ] },
+        { name: 'Taktik', tiers: [
+          { name: 'Rauch', cost: 55, desc: 'Getroffene Gegner laufen 2 s lang 40 % langsamer.', set: { slow: 0.6, slowTime: 2 } },
+          { name: 'Haftminen', cost: 120, desc: 'Jede Granate lässt eine Mine auf dem Pfad liegen. Sie zündet beim nächsten Gegner.', set: { mine: 1 } },
+          { name: 'Sperrfeuer', cost: 280, desc: 'Schießt doppelt so schnell.', mul: { interval: 0.5 } },
+        ] },
+      ],
     },
     lab: {
       name: 'Labor', short: 'Labor', size: 1, cost: 60, category: 'logistik',
@@ -259,6 +296,7 @@ export const CONFIG = {
       depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Baue Depots und HQ auf Stufe III aus: noch mehr Netzradius und Durchsatz.' },
       ammoEff: { branch: 'feuerkraft', name: 'Munitionseffizienz', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
       reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
+      masterwork: { branch: 'feuerkraft', name: 'Meisterstufe', cost: 140, requires: ['ammoEff'], desc: 'Türme dürfen auf Stufe 3 ausgebaut werden (Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer).' },
     },
     effects: {
       doubleShiftSpeed: 1.25, // production speed factor

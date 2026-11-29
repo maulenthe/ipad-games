@@ -3,6 +3,8 @@ import { CONFIG } from '../src/config.js';
 import { createState, step, isOver } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { waveCount } from '../src/sim/waves.js';
+import { buildingAt } from '../src/sim/buildings.js';
+import { checkTowerUpgrade, nextTier } from '../src/sim/towers.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 
@@ -31,6 +33,18 @@ export function playBot(orders, { untilWave = waveCount(), seed = 1, maxSeconds 
       if (building === 'research') {
         // ['research', node]: researched as soon as the points are there; building goes on meanwhile.
         pending.push(col);
+        next++;
+        continue;
+      }
+      if (building === 'upgrade') {
+        // ['upgrade', col, row, path]: waits for gold (and research for tier 3).
+        const b = buildingAt(s, col, row);
+        const path = orders[next][3];
+        if (!b || !nextTier(b, path)) throw new Error(`Bot-Ausbau unmöglich @${col},${row}`);
+        const check = checkTowerUpgrade(s, b, path);
+        if (!check.ok && (check.rule === 'gold' || check.rule === 'tech')) break;
+        const r = applyAction(s, { type: 'upgradeTower', id: b.id, path });
+        if (!r.ok) throw new Error(`Bot-Ausbau fehlgeschlagen @${col},${row}: ${r.reason}`);
         next++;
         continue;
       }
@@ -99,7 +113,8 @@ export const SOLID = [
 
 // Like SOLID, but with a lab, research "Kette B" and a grenade chain with mortars in the middle
 // of the map (ore and coal between the two path lanes). cut = SOLID orders before the chain.
-export function solidB(cut = 25) {
+export function solidB(cut = 25, upgrades = false) {
+  const U = (col, row, ...paths) => (upgrades ? paths.map((p) => ['upgrade', col, row, p]) : []);
   return [
     ...SOLID.slice(0, 9),
     ['lab', 6, 10],
@@ -119,6 +134,9 @@ export function solidB(cut = 25) {
     ['foundry', 20, 17],
     ['mortar', 17, 17],
     ['mortar', 13, 17],
+    ...U(9, 5, 1, 1),
+    ...U(7, 6, 1),
+    ...U(8, 10, 0, 0),
     ['mine', 19, 15],
     ['colliery', 22, 16],
     ['smelter', 21, 15],
@@ -126,6 +144,11 @@ export function solidB(cut = 25) {
     ['mortar', 16, 13],
     ['mortar', 18, 13],
     ['mortar', 14, 13],
+    ...(upgrades ? [['research', 'masterwork']] : []),
+    ...U(17, 17, 0, 1),
+    ...U(13, 17, 1, 1),
+    ...U(9, 5, 1),
+    ...U(17, 17, 0, 0),
     ...SOLID.slice(cut).filter(([t, c, r]) => !(t === 'depot' && [10, 13].includes(c) && r === 14)),
     ['mortar', 12, 16],
     ['mortar', 19, 13],

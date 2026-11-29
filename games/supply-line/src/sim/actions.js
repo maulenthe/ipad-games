@@ -5,6 +5,7 @@ import { checkPlacement, makeBuilding, buildingAt } from './buildings.js';
 import { def } from './network.js';
 import { startWave } from './waves.js';
 import { research, checkDepotUpgrade, nextDepotStage } from './tech.js';
+import { upgradeTower } from './towers.js';
 import { isOver } from './state.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
@@ -58,6 +59,12 @@ export function applyAction(state, action) {
       b.level = next.level;
       state.netRev += 1; // radius changed
       return { ok: true, level: b.level };
+    }
+    case 'upgradeTower': {
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (!b || !def(b.type).tower) return { ok: false, reason: 'Nur für Türme' };
+      if (action.path !== 0 && action.path !== 1) return { ok: false, reason: 'Unbekannter Pfad' };
+      return upgradeTower(state, b, action.path);
     }
     case 'setTarget': {
       const b = state.buildings.find((x) => x.id === action.id);

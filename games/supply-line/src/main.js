@@ -14,6 +14,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 
 applyTheme(document.documentElement);
@@ -107,6 +108,10 @@ const ui = createUI(document.getElementById('ui'), {
     if (!r.ok) return r.reason;
     ui.showToast(`Erforscht: ${CONFIG.tech.nodes[node].name}`);
     return null;
+  },
+  onTowerUpgrade(id, path) {
+    const r = dispatch({ type: 'upgradeTower', id, path });
+    if (r.ok) ui.showToast(`Ausgebaut: ${r.name} (Stufe ${r.tier})`);
   },
   onUpgrade(id) {
     const r = dispatch({ type: 'upgradeDepot', id });
@@ -223,6 +228,26 @@ function upgradeModel(b) {
   };
 }
 
+/** Upgrade paths of a tower for the info panel (VISION §6). */
+function pathModel(b) {
+  const d = def(b.type);
+  if (!d.paths) return null;
+  const ups = tiersOf(b);
+  const U = CONFIG.upgrades;
+  return d.paths.map((p, i) => {
+    const level = ups[i];
+    const otherHigh = ups[1 - i] > U.otherMax;
+    const cap = otherHigh ? U.otherMax : U.maxTier;
+    const next = nextTier(b, i);
+    if (!next) return { name: p.name, level, cap, next: null, state: 'max', note: 'Höchste Stufe erreicht' };
+    if (next.tier > cap) return { name: p.name, level, cap, next: null, state: 'other', note: 'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.' };
+    const check = checkTowerUpgrade(state, b, i);
+    const st = check.ok ? 'ok' : check.rule;
+    const note = st === 'tech' ? `${next.desc} Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : '';
+    return { name: p.name, level, cap, next: { name: next.name, cost: next.cost, desc: next.desc }, state: st, note };
+  });
+}
+
 const LOAD_TEXT = { ok: ['frei', 'good'], busy: ['gut ausgelastet', 'warn'], full: ['Engpass!', 'bad'] };
 
 function infoModel() {
@@ -236,6 +261,7 @@ function infoModel() {
   const lines = [];
   let tower = null;
   let upgrade = null;
+  let paths = null;
   const loadLine = () => {
     const lvl = depotLoadLevel(b);
     lines.push(['Auslastung', `${Math.round(Math.min(1, b.load) * 100)} % · ${LOAD_TEXT[lvl][0]}`]);
@@ -269,15 +295,18 @@ function infoModel() {
     if (kind === 'tower') status = [status[0].replace('{ammo}', goodName(d.tower.ammo)), status[1]];
     if (b.status === 'noInput' && kind === 'processor') status = [status[0].replace('{missing}', missingInputs(b)), status[1]];
     if (kind === 'tower') {
-      const t = d.tower;
+      const t = towerStats(b);
       const one = CONFIG.goods[t.ammo].one;
       lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`]);
-      lines.push([`Verbrauch ${goodName(t.ammo)}`, rate(b, 'used', t.ammo)]);
-      lines.push(['Schaden', `${t.damage} pro ${one}`]);
+      lines.push(['Verbrauch', rate(b, 'used', t.ammo)]);
+      lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${t.ammoPerShot} ${goodName(t.ammo)}` : one}`]);
+      lines.push(['Feuerrate', `${Math.round(60 / t.interval)} Schuss / min`]);
+      if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · ')]);
       if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`]);
       lines.push(['Reichweite', t.minRange ? `${fmtNum(t.minRange)} bis ${fmtNum(t.range)} Felder` : `${fmtNum(t.range)} Felder`]);
       lines.push(['Schaden gesamt', fmt(Math.round(b.dealt ?? 0))]);
       tower = { target: b.target, prio: b.prio };
+      paths = pathModel(b);
     } else {
       const r = d.recipe;
       for (const g in d.inCap ?? {}) {
@@ -294,7 +323,7 @@ function infoModel() {
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade,
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths,
     refund: d.fixed ? null : refundFor(b),
   };
 }
@@ -324,6 +353,12 @@ function hintText() {
     }
     if (hasTech(state, 'chainB') && !has('mortar')) {
       return 'Tipp: Kette B ist frei. Baue Depots bis zu Erz und Kohle in der Kartenmitte.';
+    }
+  }
+  if (state.phase === 'build' && !tool && state.wave >= 4 && state.wave <= 9) {
+    const towers = state.buildings.filter((b) => def(b.type).tower);
+    if (towers.length && !towers.some((b) => tiersOf(b)[0] + tiersOf(b)[1] > 0)) {
+      return 'Tipp: Tippe auf einen Turm und baue ihn aus. Jeder Turm hat 2 Ausbaulinien.';
     }
   }
   if (state.wave > 2) return null;
