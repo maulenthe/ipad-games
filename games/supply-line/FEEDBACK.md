@@ -7,6 +7,16 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Richtungsentscheidungen für Supply Line** (Interview mit dem CEO). Passe VISION.md §0 und BACKLOG.md an.
+  - **Kern:** Das Nachschub-Puzzle. Alles dient dem Netz aus Fabriken, Depots und Lieferwegen. Das größte Problem beim Spielen: Netz und Lieferwege sind unklar.
+  - **Netz:** Vorschläge + Vorschau (SL-023 zuerst). Das Spiel markiert gute Depot-Plätze und zeigt vorher, was neu versorgt wird. Die Lieferwege eines Turms sind beim Antippen sichtbar.
+  - **Bauen sicher machen:** Großer Knopf „Auswahl aufheben“ (X). Antippen zeigt erst die Vorschau mit Haken ✓ zum Bestätigen. Ein Finger zieht die Karte, bis du bestätigst. Kein Bau aus Versehen beim Scrollen.
+  - **Ausbau stärker:** Jede Stufe bringt deutlich mehr (Richtwert +60–80 % Wirkung) und einen sichtbaren Spezialeffekt. Die Vorschau zeigt „Wirkung je Gold“ im Vergleich zum Neubau. Ausbau muss sich mehr lohnen als ein weiterer Turm gleicher Art (Bot-Test).
+  - **v1.0 = 5 Kampagnenkarten**, jede so lang, wie sie effizient trägt. Jede Karte bringt etwas Neues (Kette, Turm, Gegner, Geländeregel). Endlos bleibt.
+  - **Grafik: klar und minimal** (Richtung Mini Metro). Lesbarkeit vor Details. Kein Zierrat, der die Karte unruhig macht. SL-028 wird ein Klarheits-Pass. Grafik-Dateien (Sprites) sind erlaubt, aber nicht nötig.
+  - **Nach v1.0:** v1.1 Kommandant mit Talentbaum über alle Karten (Meta-Fortschritt). v1.2 neue Ketten und Türme.
+  - **Audio bleibt gestrichen.**
+
 - [ ] [NORMAL] (QA, 2026-11-29) Das Forschungs-Panel zeigt „0 FP“ und „Dir fehlen 120 FP“. Es sagt nicht, wie ich FP bekomme: Ich habe kein Labor und weiß nicht, wo und ab wann ich es baue. Erwartung: Das Panel zeigt mir den nächsten Schritt. Vorschlag: Ohne Labor eine Zeile „Baue ein Labor (Reiter Netz, ab Welle 3)“ mit Knopf, der das Labor zum Bauen wählt.
 - [ ] [NORMAL] (QA, 2026-11-29) Tutorial 8/9 („Rufe die nächste Welle früher, dann bekommst du Rufbonus“) endet von selbst, wenn der Countdown abläuft (bei 3× nach wenigen Sekunden). Danach erscheint 9/9 „Das Tutorial ist fertig“ mitten in Welle 2. Ich habe den Rufbonus nie selbst ausgelöst. Erwartung: Der Schritt wartet, bis ich die Welle rufe. Vorschlag: Schritt `call` mit `hold: true` und Ende nur durch frühen Ruf.
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.

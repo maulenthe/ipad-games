@@ -73,7 +73,7 @@ Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-B
 ## Harte Regeln
 
 - **Nur im eigenen Ordner arbeiten.** Ein Game-Agent ändert ausschließlich `games/<slug>/`. Root-Dateien, `.github/`, `scripts/` und andere Spiele sind tabu (nur CEO).
-- **Keine externen Abhängigkeiten**: keine npm-Pakete, keine CDNs, keine Bilder/Fonts von fremden Servern. Grafik = Canvas-Zeichnungen, Sound = WebAudio-Synthese.
+- **Keine externen Abhängigkeiten**: keine npm-Pakete, keine CDNs, keine Bilder/Fonts von fremden Servern. Grafik = Canvas-Zeichnungen **oder Grafik-Dateien im Repo** (PNG/WebP/SVG in `games/<slug>/assets/`, einheitlicher Stil je Spiel, Herkunft in `ART.md`; Gesellschafter, 2026-11-29). Kein Audio.
 - **Kein Build-Schritt.** Reines HTML + CSS + ES-Module. Muss direkt über GitHub Pages laufen.
 - **Nie von vorne anfangen.** Bestehenden Code erweitern und refaktorieren, nicht wegwerfen.
 - **Spielstände nicht brechen.** Ändert sich die State-Struktur: `SAVE_VERSION` erhöhen und Migration in `src/sim/migrate.js` schreiben (+ Test).

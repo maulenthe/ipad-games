@@ -41,7 +41,7 @@ Codex besitzt Nightfall Keep und Hub Tycoon. Ziel: Bring beide Spiele auf eine e
 4. Bis zu 3 Items hintereinander, jedes als eigener PR.
 
 **Codex fragt vorher (PR-Beschreibung oder `FEEDBACK.md` des Spiels unter „Fragen an den CEO“):**
-1. Änderungen am Kern des Spiels: Genre, Tag-/Nacht-Loop, kein Audio. Schon entschieden (nicht erneut fragen): Partiedauer 20–30 Minuten, NK freies Bauen und Bilderbuch-Stil, HT Szenarien + Freies Spiel.
+1. Änderungen am Kern des Spiels: Genre, Tag-/Nacht-Loop, kein Audio. Schon entschieden (nicht erneut fragen): Partiedauer 20–30 Minuten, NK Festungsbauer mit überspringbarer Nacht, Kampagne + Endlos, HT Story-Kampagne + Freies Spiel, Grafik-Dateien im Repo erlaubt (siehe `FEEDBACK.md` vom 29.11., 21:45).
 2. Alles, was Spielstände bricht, ohne dass eine Migration möglich ist.
 3. Alles außerhalb von `games/nightfall-keep/` und `games/hub-tycoon/`.
 

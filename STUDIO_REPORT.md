@@ -1,5 +1,14 @@
 # Studio-Report
 
+> ## Gesellschafter-Entscheidungen (Stand 2026-11-29, 21:45, Interview mit dem CEO)
+> Details stehen als SOFORT-Auftrag oben in der `FEEDBACK.md` jedes Spiels. Sie schlagen ältere Vorgaben.
+> - **SL:** Kern = Nachschub-Puzzle. Netz-Vorschläge zuerst, Bauen mit Bestätigen und X-Knopf, Ausbau stärker als Neubau, v1.0 mit 5 Karten, Grafik klar und minimal. Danach Kommandant mit Talentbaum, dann neue Ketten.
+> - **NK:** Major-Umbau zum **Festungsbauer** (keine Warenketten). Nacht überspringbar, Morgenbilanz. 20–30 Min., Kampagne mit verschiedenen Siegbedingungen + Endlos. Grafik High Quality, Dateien erlaubt.
+> - **HT:** Start ruhiger (erste Route mit 1–2 Flugzeugen bedienbar), Komplexität gestaffelt, Figuren-Balken statt Ringe, 4 Kern-Entscheidungen, Konkurrenz-KI, Story-Kampagne Europa → Welt, Ausbau-Grafik hochprofessionell.
+> - **Studio:** Alle drei Spiele parallel. Web-App bleibt, nach v1.0 iOS-App über Capacitor/TestFlight. Audio bleibt gestrichen. Grafik-Dateien im Repo erlaubt (Bild-KI-Pipeline geplant). Feedback-Knopf im Spiel. Nach v1.0 Freunde testen lassen. Ziel: Hobby mit Profi-Anspruch.
+> - **Infrastruktur (CEO-Plan):** 1. Feedback-Knopf (Issue-Link mit Version und Spielstand). 2. Bot-Spieltester per API (nächtlich, Bewertung 1–10). 3. Bild-KI-Pipeline (GitHub Action, braucht API-Schlüssel). 4. Studio-Kit (Menü, Tutorial, Speichern, Feedback geteilt). 5. Studio-Startseite als Hub.
+> - **Merge-Regel (CEO):** PRs, die nur einen Spielordner ändern und mit grünem CI ankommen, merged der CEO beim nächsten Lauf ohne Rückfrage. Grundsatzfragen gehen an den Gesellschafter.
+
 > ## Extern vergeben (Stand 2026-11-29, Entscheidung des Gesellschafters)
 > - `nightfall-keep` → **Codex (GPT), Co-CEO**
 > - `hub-tycoon` → **Codex (GPT), Co-CEO**
