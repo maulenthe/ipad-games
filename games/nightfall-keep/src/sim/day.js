@@ -1,7 +1,7 @@
 // Day-side rules: morning income, repairs, night transitions.
 import { CONFIG } from '../config.js';
 import { planNight } from './waves.js';
-import { castleMaxHp, maxHpOf } from './rules.js';
+import { castleMaxHp, maxHpOf, buildingDef } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
 
 /** Gold the realm earns at the next morning. */
@@ -9,7 +9,7 @@ export function morningIncome(state) {
   let income = CONFIG.economy.castleIncome;
   for (const s of state.slots) {
     const b = s.building;
-    if (b && !b.ruined) income += CONFIG.buildings[b.type].income || 0;
+    if (b && !b.ruined) income += buildingDef(b.type, b.level, b.path).income || 0;
   }
   return income;
 }
@@ -29,7 +29,7 @@ export function morning(state) {
     const b = s.building;
     if (!b) continue;
     if (b.ruined) { ruins += 1; continue; }
-    b.maxHp = maxHpOf(state, b.type);
+    b.maxHp = maxHpOf(state, b.type, b.level, b.path);
     b.hp = b.maxHp; b.cd = 0; b.hit = 0;
   }
   state.castle.maxHp = castleMaxHp(state);

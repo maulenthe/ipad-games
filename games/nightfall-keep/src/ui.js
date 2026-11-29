@@ -1,7 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { buildOptions, conquestInfo } from './sim/actions.js';
-import { buildCostOf, rebuildCostOf, maxHpOf } from './sim/rules.js';
+import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -122,13 +122,29 @@ export function createUI(root, handlers) {
   const sheet = el('div', { class: 'sheet hidden' });
   root.append(sheet);
 
-  function statLine(state, type) {
-    const def = CONFIG.buildings[type];
+  function statLine(state, type, level, path) {
+    const def = buildingDef(type, level, path);
     const parts = [];
     if (def.income) parts.push(`+${def.income} Gold/Morgen`);
     if (type === 'barracks') parts.push(`bis ${CONFIG.troops.capPerBarracks} Truppen · +${CONFIG.troops.perMorning} pro Morgen`);
+    if (type === 'barracks') {
+      parts.push(`${def.troopHp ?? CONFIG.troops.hp} LP und ${def.troopDamage ?? CONFIG.troops.damage} Schaden je Trupp`);
+      if (def.troopReach) parts.push(`Reichweite ${def.troopReach}`);
+      if (def.antiHeavy) parts.push(`${fmt(def.antiHeavy)}× Schaden gegen Reiter und Bosse`);
+    }
+    if (def.food) parts.push(`Nahrung für ${def.food} zusätzliche Truppen`);
+    if (def.heal) parts.push(`+${def.heal} Truppen-LP/s`);
+    if (def.splash) parts.push(`Flächenradius ${def.splash}`);
+    if (def.burn) parts.push(`Brand: ${def.burn} Schaden/s für ${def.burnTime} s`);
+    if (def.slow) parts.push(`Frost: −${Math.round(def.slow * 100)} % Tempo für ${def.slowTime} s`);
+    if (def.thorns) parts.push(`${def.thorns} Schaden je gegnerischem Angriff`);
+    if (def.pierceTargets) parts.push(`Durchschlag: +${def.pierceTargets} Ziele bis ${def.pierce}`);
+    if (def.upgradeFactor) parts.push(`−${Math.round((1 - def.upgradeFactor) * 100)} % Upgradekosten`);
+    if (def.wallCostFactor) parts.push(`−${Math.round((1 - def.wallCostFactor) * 100)} % Palisadenkosten`);
+    if (def.wallHpFactor) parts.push(`+${Math.round((def.wallHpFactor - 1) * 100)} % Mauer-LP`);
+    if (def.castleHpFactor) parts.push(`+${Math.round((def.castleHpFactor - 1) * 100)} % Burg-LP`);
     if (def.range) parts.push(`${def.damage} Schaden alle ${fmt(def.interval)} s · Reichweite ${fmt(def.range)}`);
-    parts.push(`${fmt(maxHpOf(state, type))} LP`);
+    parts.push(`${fmt(maxHpOf(state, type, level, path))} LP`);
     return parts.join(' · ');
   }
 
@@ -155,20 +171,30 @@ export function createUI(root, handlers) {
           el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
       }
     } else {
-      const def = CONFIG.buildings[b.type];
+      const def = buildingDef(b.type, b.level, b.path);
       body.push(el('div', { class: 'info' },
-        el('div', { class: 'opt-name' }, `${def.icon} ${def.name}${b.ruined ? ' (Ruine)' : ''}`),
+        el('div', { class: 'opt-name' }, `${def.icon} ${def.name} · Stufe ${b.level}${b.ruined ? ' (Ruine)' : ''}`),
         el('div', { class: 'opt-desc' }, def.desc),
-        el('div', { class: 'opt-stat' }, statLine(state, b.type))));
+        el('div', { class: 'opt-stat' }, statLine(state, b.type, b.level, b.path))));
       if (b.ruined) {
-        const cost = rebuildCostOf(state, b.type);
+        const cost = rebuildCostOf(state, b.type, b.level, b.path);
         body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onRebuild(slot.id) },
           el('span', { class: 'opt-icon' }, '⚒'),
           el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Wiederaufbauen'),
             el('span', { class: 'opt-desc' }, 'Ruinen bringen nichts, bis sie wieder stehen.')),
           el('span', { class: 'opt-cost' }, `🪙 ${cost}`)));
       } else {
-        body.push(el('p', { class: 'muted' }, 'Ausbaustufen folgen in einer späteren Version.'));
+        const options = upgradeOptions(state, b);
+        if (b.level === 1) body.push(el('p', { class: 'muted' }, 'Wähle einen Pfad für Stufe 2 und 3.'));
+        for (const { path, level, def, cost } of options) {
+          body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onUpgrade(slot.id, path) },
+            el('span', { class: 'opt-icon' }, def.icon),
+            el('span', { class: 'opt-text' },
+              el('span', { class: 'opt-name' }, `${def.name} auf Stufe ${level} ausbauen`),
+              el('span', { class: 'opt-desc' }, def.desc),
+              el('span', { class: 'opt-stat' }, statLine(state, b.type, level, path))),
+            el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
+        }
       }
     }
     sheet.replaceChildren(el('div', { class: 'sheet-head' }, el('h3', {}, title), close), ...body);

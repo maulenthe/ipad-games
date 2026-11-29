@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.0 – 2026-11-29
+
+- Baue Gebäude bis Stufe 3 aus. Wähle beim ersten Upgrade einen von zwei Pfaden.
+- Triff Gegnergruppen mit dem Magierturm. Wähle Feuer für Brand oder Frost zum Verlangsamen.
+- Versorge zusätzliche Truppen mit einem Hof oder heile sie nachts mit einem Vorratslager.
+- Erkenne Pfad und Stufe am Gebäude. Beim Wiederaufbau behältst du deine Upgrades.
+
 ## v0.3.0 – 2026-11-29 · Expansion
 - **Regionen erobern:** Tippe am Tag auf eine Region im Nebel. Das Panel zeigt, was sie bringt und was sie kostet.
   Eine Eroberung kostet Gold und Truppen und bringt sofort Beute.

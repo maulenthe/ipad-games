@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.3.0',
+  version: '0.4.0',
 };
 
 export const CONFIG = {
@@ -116,6 +116,15 @@ export const CONFIG = {
       range: 175, damage: 12, interval: 1.0, projectileSpeed: 520,
       desc: 'Schießt automatisch auf Gegner in Reichweite.',
     },
+    mage: {
+      name: 'Magierturm', icon: '✦', slot: 'build', cost: 32, hp: 80,
+      range: 145, damage: 8, interval: 1.6, splash: 55,
+      desc: 'Trifft alle Gegner im Umkreis des Ziels.',
+    },
+    farm: {
+      name: 'Hof', icon: '♧', slot: 'build', cost: 20, hp: 65, food: 1,
+      desc: 'Versorgt zusätzliche Truppen in deinen Kasernen.',
+    },
     barracks: {
       name: 'Kaserne', icon: '⚑', slot: 'build', cost: 35, hp: 120,
       desc: 'Bildet Truppen aus. Truppen verteidigen nachts die nächste Straße und erobern Regionen.',
@@ -138,6 +147,100 @@ export const CONFIG = {
       name: 'Steinmetz', icon: '⚒', slot: 'feature', feature: 'quarry', cost: 30, hp: 80,
       wallHpFactor: 1.5, castleHpFactor: 1.5,
       desc: 'Palisaden und Burg haben 50 % mehr LP.',
+    },
+  },
+
+  // Each path lists its level-2 and level-3 changes to the base building.
+  upgrades: {
+    house: {
+      market: [
+        { name: 'Markt', cost: 18, hp: 85, income: 15, desc: 'Bringt mehr Gold am Morgen.' },
+        { cost: 28, hp: 110, income: 28 },
+      ],
+      guild: [
+        { name: 'Gilde', cost: 20, hp: 85, income: 9, upgradeFactor: 0.85, desc: 'Senkt die Kosten aller Upgrades. Nur die stärkste Gilde zählt.' },
+        { cost: 28, hp: 110, income: 12, upgradeFactor: 0.7 },
+      ],
+    },
+    farm: {
+      estate: [
+        { name: 'Großhof', cost: 18, hp: 90, food: 2, desc: 'Versorgt mehr Truppen.' },
+        { cost: 25, hp: 115, food: 4 },
+      ],
+      pantry: [
+        { name: 'Vorratslager', cost: 22, hp: 90, heal: 3, desc: 'Heilt Truppen in der Nacht. Nur das stärkste Vorratslager zählt.' },
+        { cost: 28, hp: 115, food: 2, heal: 6 },
+      ],
+    },
+    archer: {
+      longbow: [
+        { name: 'Langbogen', cost: 22, hp: 115, range: 225, damage: 16, desc: 'Erreicht Gegner aus größerer Entfernung.' },
+        { cost: 34, hp: 145, range: 270, damage: 23, interval: 0.85 },
+      ],
+      ballista: [
+        { name: 'Ballista', cost: 24, hp: 115, damage: 18, pierce: 45, pierceTargets: 1, desc: 'Trifft weitere Gegner hinter dem Ziel auf derselben Straße.' },
+        { cost: 36, hp: 145, damage: 26, pierce: 65, pierceTargets: 2 },
+      ],
+    },
+    mage: {
+      fire: [
+        { name: 'Feuer', cost: 26, hp: 105, damage: 10, burn: 4, burnTime: 2, desc: 'Setzt getroffene Gegner in Brand.' },
+        { cost: 36, hp: 135, damage: 14, splash: 70, burn: 6, burnTime: 3 },
+      ],
+      frost: [
+        { name: 'Frost', cost: 24, hp: 105, damage: 10, slow: 0.35, slowTime: 2, desc: 'Verlangsamt getroffene Gegner.' },
+        { cost: 34, hp: 135, damage: 14, splash: 75, slow: 0.5, slowTime: 3 },
+      ],
+    },
+    palisade: {
+      stone: [
+        { name: 'Steinmauer', cost: 10, hp: 330, desc: 'Hält mehr Angriffe aus.' },
+        { cost: 18, hp: 540 },
+      ],
+      spikes: [
+        { name: 'Stachelwall', cost: 12, hp: 220, thorns: 5, desc: 'Verletzt Gegner, wenn sie den Stachelwall angreifen.' },
+        { cost: 20, hp: 310, thorns: 9 },
+      ],
+    },
+    barracks: {
+      knights: [
+        { name: 'Ritter', cost: 24, hp: 150, troopHp: 90, troopDamage: 9, desc: 'Rüstet Truppen zu Rittern mit mehr LP auf.' },
+        { cost: 34, hp: 185, troopHp: 125, troopDamage: 12 },
+      ],
+      spears: [
+        { name: 'Speerträger', cost: 24, hp: 150, troopDamage: 11, troopReach: 30, antiHeavy: 1.5, desc: 'Truppen greifen aus größerer Entfernung an. Gegen Reiter und Bosse treffen sie härter.' },
+        { cost: 34, hp: 185, troopDamage: 15, troopReach: 36, antiHeavy: 2 },
+      ],
+    },
+    mine: {
+      deep: [
+        { name: 'Tiefbau', cost: 24, hp: 105, income: 24, desc: 'Fördert mehr Gold.' },
+        { cost: 36, hp: 135, income: 38 },
+      ],
+      fortified: [
+        { name: 'Befestigte Mine', cost: 16, hp: 180, income: 18, desc: 'Schützt die Goldmine mit mehr LP.' },
+        { cost: 24, hp: 300, income: 22 },
+      ],
+    },
+    lumber: {
+      sawmill: [
+        { name: 'Sägewerk', cost: 16, hp: 85, wallCostFactor: 0.4, desc: 'Senkt die Baukosten für Palisaden weiter.' },
+        { cost: 24, hp: 110, wallCostFactor: 0.3 },
+      ],
+      beams: [
+        { name: 'Stützbalken', cost: 16, hp: 85, wallHpFactor: 1.2, desc: 'Verstärkt alle Palisaden, Steinmauern und Stachelwälle.' },
+        { cost: 24, hp: 110, wallHpFactor: 1.4 },
+      ],
+    },
+    mason: {
+      walls: [
+        { name: 'Mauerwerk', cost: 22, hp: 105, wallHpFactor: 1.8, desc: 'Verstärkt alle Palisaden, Steinmauern und Stachelwälle.' },
+        { cost: 30, hp: 135, wallHpFactor: 2.2 },
+      ],
+      keep: [
+        { name: 'Burgbau', cost: 22, hp: 105, castleHpFactor: 1.8, desc: 'Erhöht die LP der Burg.' },
+        { cost: 30, hp: 135, castleHpFactor: 2.2 },
+      ],
     },
   },
 

@@ -2,6 +2,7 @@
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { pointOnPath } from './map.js';
+import { buildingDef } from './rules.js';
 import { morning } from './day.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 
@@ -81,7 +82,15 @@ function damageSlot(state, slot, dmg) {
 }
 
 function stepEnemies(state, dt) {
-  for (const e of state.enemies) {
+  for (let i = 0; i < state.enemies.length; i++) {
+    const e = state.enemies[i];
+    if (e.burnTime > 0) {
+      damageEnemy(state, e, e.burn * Math.min(dt, e.burnTime));
+      e.burnTime = Math.max(0, e.burnTime - dt);
+      if (e.hp <= 0) { i--; continue; }
+    }
+    const slowed = Math.min(dt, e.slowTime ?? 0);
+    if (slowed) e.slowTime = Math.max(0, e.slowTime - dt);
     const def = CONFIG.enemies[e.type];
     const path = state.paths[e.pathId];
     if (e.hit > 0) e.hit -= dt;
@@ -103,14 +112,21 @@ function stepEnemies(state, dt) {
           const t = state.troops.find((x) => x.id === e.target.id);
           if (t) damageTroop(state, t, def.damage);
         } else {
-          damageSlot(state, state.slots[e.target.id], def.damage);
+          const slot = state.slots[e.target.id];
+          const b = slot.building;
+          const thorns = buildingDef(b.type, b.level, b.path).thorns;
+          damageSlot(state, slot, def.damage);
+          if (thorns) {
+            damageEnemy(state, e, thorns);
+            if (e.hp <= 0) i--;
+          }
         }
       }
       continue;
     }
 
     // Walk on; a standing palisade stops the enemy right in front of it.
-    let nd = e.d + def.speed * dt;
+    let nd = e.d + def.speed * (dt - slowed * (e.slow ?? 0));
     const wall = wallAhead(state, path, e.d);
     if (wall) nd = Math.min(nd, wall.d - def.reach);
     e.d = Math.max(e.d, Math.min(nd, path.length - CONFIG.map.castle.radius - def.reach));
@@ -131,10 +147,11 @@ function pickTarget(state, x, y, range) {
   return best;
 }
 
-function shoot(state, x, y, target, damage, speed) {
+function shoot(state, x, y, target, def) {
   if (state.projectiles.length >= LIM.projectiles) return;
   const p = projectilePool.pop() ?? {};
-  p.x = x; p.y = y; p.targetId = target.id; p.damage = damage; p.speed = speed; p.tx = target.x; p.ty = target.y;
+  p.x = x; p.y = y; p.targetId = target.id; p.damage = def.damage; p.speed = def.projectileSpeed; p.tx = target.x; p.ty = target.y;
+  p.pierce = def.pierce ?? 0; p.pierceTargets = def.pierceTargets ?? 0;
   state.projectiles.push(p);
 }
 
@@ -148,14 +165,15 @@ function stepShooters(state, dt) {
     const b = s.building;
     if (!isAlive(b)) continue;
     if (b.hit > 0) b.hit -= dt;
-    const def = CONFIG.buildings[b.type];
+    const def = buildingDef(b.type, b.level, b.path);
     if (!def.range) continue;
     b.cd -= dt;
     if (b.cd > 0) continue;
     const t = pickTarget(state, s.x, s.y, def.range);
     if (!t) { b.cd = 0; continue; }
     b.cd = def.interval;
-    shoot(state, s.x, s.y, t, def.damage, def.projectileSpeed);
+    if (def.splash) castSplash(state, t, def);
+    else shoot(state, s.x, s.y, t, def);
   }
   const c = state.castle;
   const cd = CONFIG.castle;
@@ -163,7 +181,7 @@ function stepShooters(state, dt) {
   c.cd -= dt;
   if (c.cd <= 0) {
     const t = pickTarget(state, 0, 0, cd.range);
-    if (t) { c.cd = cd.interval; shoot(state, 0, 0, t, cd.damage, cd.projectileSpeed); } else c.cd = 0;
+    if (t) { c.cd = cd.interval; shoot(state, 0, 0, t, cd); } else c.cd = 0;
   }
 }
 
@@ -180,6 +198,41 @@ function damageEnemy(state, e, dmg) {
   if (e.hp <= 0) killEnemy(state, state.enemies.indexOf(e));
 }
 
+function castSplash(state, target, def) {
+  const kind = def.slow ? 'frost' : 'magic';
+  pushFx(state, { kind, x: target.x, y: target.y, r: def.splash, t: CONFIG.fx.explosion, max: CONFIG.fx.explosion });
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const e = state.enemies[i];
+    if ((e.x - target.x) ** 2 + (e.y - target.y) ** 2 > def.splash ** 2) continue;
+    damageEnemy(state, e, def.damage);
+    if (e.hp <= 0) continue;
+    // A weaker hit cannot overwrite or extend a stronger active effect.
+    if (def.burn && (!(e.burnTime > 0) || def.burn >= e.burn)) {
+      e.burn = def.burn;
+      e.burnTime = def.burnTime;
+    }
+    if (def.slow && (!(e.slowTime > 0) || def.slow >= e.slow)) {
+      e.slow = def.slow;
+      e.slowTime = def.slowTime;
+    }
+  }
+}
+
+function impactProjectile(state, p, target) {
+  damageEnemy(state, target, p.damage);
+  let behind = target.d;
+  for (let remaining = p.pierceTargets; remaining > 0; remaining--) {
+    let next = null;
+    for (const e of state.enemies) {
+      if (e.pathId !== target.pathId || e.d >= behind || target.d - e.d > p.pierce) continue;
+      if (!next || e.d > next.d) next = e;
+    }
+    if (!next) break;
+    behind = next.d;
+    damageEnemy(state, next, p.damage);
+  }
+}
+
 function stepProjectiles(state, dt) {
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const p = state.projectiles[i];
@@ -191,7 +244,7 @@ function stepProjectiles(state, dt) {
     const stepLen = p.speed * dt;
     if (dist <= stepLen) {
       freeProjectile(state, i);
-      if (t) damageEnemy(state, t, p.damage);
+      if (t) impactProjectile(state, p, t);
     } else {
       p.x += (dx / dist) * stepLen;
       p.y += (dy / dist) * stepLen;

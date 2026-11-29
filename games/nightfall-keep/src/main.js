@@ -135,6 +135,13 @@ const ui = createUI(document.getElementById('ui'), {
   onBuild(slot, building) {
     if (dispatch({ type: 'build', slot, building }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
   },
+  onUpgrade(slot, path) {
+    if (dispatch({ type: 'upgrade', slot, path }).ok) {
+      ui.openSlot(state, state.slots[slot]);
+      ui.showToast(`Stufe ${state.slots[slot].building.level} erreicht`);
+      save();
+    }
+  },
   onRebuild(slot) {
     if (dispatch({ type: 'rebuild', slot }).ok) { ui.openSlot(state, state.slots[slot]); save(); }
   },
@@ -192,6 +199,9 @@ function currentHint() {
   }
   if (state.phase === 'day' && state.night >= 2 && state.stats.conquered === 0 && state.troops.length >= 2) {
     return 'Tippe auf eine Region im Nebel, um sie zu erobern.';
+  }
+  if (state.phase === 'day' && state.night === 2 && !state.slots.some((s) => s.building?.level > 1)) {
+    return 'Tippe auf ein Gebäude. Wähle beim ersten Upgrade einen Pfad für Stufe 2 und 3.';
   }
   if (state.phase === 'night' && armed) return 'Tippe auf die Karte: Dort fällt der Feuerregen.';
   if (state.phase === 'night' && state.night === 1 && state.abilities.fireRain.cd === 0 && state.enemies.length > 0) {

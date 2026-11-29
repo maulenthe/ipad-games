@@ -117,7 +117,7 @@ function walls(state) {
 function rebuild(state) {
   for (const s of state.slots) {
     const b = s.building;
-    if (b?.ruined && state.gold >= rebuildCostOf(state, b.type)) applyAction(state, { type: 'rebuild', slot: s.id });
+    if (b?.ruined && state.gold >= rebuildCostOf(state, b.type, b.level, b.path)) applyAction(state, { type: 'rebuild', slot: s.id });
   }
 }
 

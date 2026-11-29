@@ -4,8 +4,8 @@ import { CONFIG } from '../config.js';
 import { startNight } from './day.js';
 import { buildPaths } from './map.js';
 import { planNight } from './waves.js';
-import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier } from './rules.js';
-import { onBarracksBuilt, spendTroops } from './troops.js';
+import { buildCostOf, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
+import { onBarracksBuilt, spendTroops, refreshTroopHp } from './troops.js';
 
 const fail = (reason) => ({ ok: false, reason });
 
@@ -62,10 +62,27 @@ export function applyAction(state, action) {
       if (state.gold < cost) return fail('Nicht genug Gold');
       state.gold -= cost;
       const hp = maxHpOf(state, action.building);
-      slot.building = { type: action.building, hp, maxHp: hp, cd: 0, hit: 0, ruined: false };
+      slot.building = { type: action.building, level: 1, path: null, hp, maxHp: hp, cd: 0, hit: 0, ruined: false };
       state.stats.built += 1;
       if (action.building === 'barracks') onBarracksBuilt(state, slot);
       refreshMaxHp(state);
+      return { ok: true };
+    }
+    case 'upgrade': {
+      if (state.phase !== 'day') return fail('Upgrades gehen nur bei Tag');
+      const slot = slotFrom(state, action.slot);
+      const b = slot?.building;
+      if (!b || b.ruined) return fail('Wähle ein intaktes Gebäude');
+      if (!state.regions[slot.regionId].owned) return fail('Erobere zuerst diese Region');
+      if (b.level >= 3) return fail('Dieses Gebäude hat bereits Stufe 3');
+      const option = upgradeOptions(state, b).find((entry) => entry.path === action.path);
+      if (!option) return fail('Wähle einen verfügbaren Pfad');
+      if (state.gold < option.cost) return fail('Nicht genug Gold');
+      state.gold -= option.cost;
+      b.level = option.level;
+      b.path = option.path;
+      refreshMaxHp(state);
+      if (b.type === 'barracks') refreshTroopHp(state, slot);
       return { ok: true };
     }
     case 'rebuild': {
@@ -73,11 +90,11 @@ export function applyAction(state, action) {
       const slot = slotFrom(state, action.slot);
       const b = slot?.building;
       if (!b || !b.ruined) return fail('Hier ist keine Ruine');
-      const cost = rebuildCostOf(state, b.type);
+      const cost = rebuildCostOf(state, b.type, b.level, b.path);
       if (state.gold < cost) return fail('Nicht genug Gold');
       state.gold -= cost;
       b.ruined = false;
-      b.maxHp = maxHpOf(state, b.type);
+      b.maxHp = maxHpOf(state, b.type, b.level, b.path);
       b.hp = b.maxHp;
       refreshMaxHp(state);
       return { ok: true };
@@ -125,7 +142,7 @@ function refreshMaxHp(state) {
   for (const s of state.slots) {
     const b = s.building;
     if (!b || b.ruined) continue;
-    const m = maxHpOf(state, b.type);
+    const m = maxHpOf(state, b.type, b.level, b.path);
     if (m !== b.maxHp) { b.hp = Math.max(1, Math.round(b.hp * (m / b.maxHp))); b.maxHp = m; }
   }
   const cm = castleMaxHp(state);

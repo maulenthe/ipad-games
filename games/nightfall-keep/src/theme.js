@@ -78,6 +78,7 @@ export const THEME = {
   },
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif',
   radius: { panel: 18, button: 14 },
+  upgrade: { scale: [1, 1, 1.12, 1.24] },
   dayNightSeconds: 2, // soft palette blend between day and night
 };
 

@@ -5,12 +5,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### Übergabenotiz (Claude → Jules, 2026-11-29)
+### Übergabenotiz (2026-11-29)
 
-**Stand:** v0.3.0 ist auf `main`. Erledigt: NK-001 Kern-Loop, NK-010 Stil- und Stabilitäts-Pass, NK-002 Expansion.
-43 Tests sind grün (`npm test`), der Smoke-Test ist grün. Audio ist gestrichen (Gesellschafter) und steht nicht mehr im Backlog.
+**Stand:** v0.4.0 ergänzt Upgrade-Pfade, Hof und Magierturm. Audio ist gestrichen.
 
-**Nächster Schritt:** NK-003 Upgrade-Stufen und Pfade (siehe unten). Danach NK-011 Tutorial.
+**Nächster Schritt:** NK-011 Tutorial.
 
 **Architektur (kurz):**
 1. `src/config.js` enthält alle Zahlen: Karte (`map.ringRegions`), Gebäude, Truppen, Eroberung, Wellen (`nights.waves`), Grenzen (`limits`).
@@ -23,22 +22,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 1. Slot-IDs 0–13 (Kronland) und Straßen-IDs 0–5 sind stabil. Ändere die Reihenfolge in `buildMap()` nicht, sonst brechen Spielstände.
 2. Speichere keine `-0` in den Zustand: `deepEqual` nach JSON-Roundtrip schlägt sonst fehl (`nz()` in `map.js`).
 3. Nach einer Eroberung werden `state.paths` neu gebaut und die Welle neu geplant. Gegner speichern nur `pathId` und `d`.
-4. Ändert sich der Zustand: `SAVE_VERSION` in `state.js` erhöhen und eine Migration in `migrate.js` mit Test schreiben (aktuell v3).
+4. Ändert sich der Zustand: `SAVE_VERSION` in `state.js` erhöhen und eine Migration in `migrate.js` mit Test schreiben.
 5. Balancing: Prüfe jede Zahlenänderung mit den Bot-Tests. Die Ziele sind: passiv verliert in Nacht 2, „nur einigeln“ gewinnt deutlich seltener als „solide mit Expansion“ (≥ 85 %).
 6. Smoke-Test lokal: Playwright liegt evtl. außerhalb des Repos. Ein Symlink `node_modules/playwright` im Repo-Root hilft (nicht committen).
-
-### NK-003 Upgrade-Stufen und Pfade (VISION §4) → v0.4.0
-- [ ] Jedes Gebäude hat 3 Stufen. Ab Stufe 2 wählst du einen von zwei Pfaden (Tabelle VISION §4).
-- [ ] Upgrades sind am Modell sichtbar (Größe, Farbe, Details).
-- [ ] Magierturm als neues Gebäude (Feuer: Brand / Frost: Verlangsamung).
-- [ ] Bot-Balancing: Upgrades sind gegenüber „mehr Gebäude“ eine echte Alternative.
-
-## Als Nächstes
 
 ### NK-011 Geführtes Tutorial (ART.md, STANDARDS §7)
 - [ ] Erste Partie mit 5–10 Schritten: Spotlight auf das Ziel, Text ≤ 2 Sätze, weiter erst nach der verlangten Aktion.
 - [ ] Schritte als Daten in `config.js`. Fortschritt im Meta-Speicher. Überspringbar, im Menü neu startbar.
 - [ ] Kontext-Tipps beim ersten Auftreten neuer Mechaniken (einmalig, abschaltbar).
+
+## Als Nächstes
 
 ### NK-004 Kronrat-Baum (VISION §5)
 
@@ -65,6 +58,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-003 Upgrade-Stufen und Pfade, sichtbare Ausbaustufen, Magierturm, Hof und Bot-Balancing – v0.4.0
 
 - NK-002 Expansion: 2 Ringe Regionen, Straßennetz mit Front, Eroberung (Gold + Truppen + Beute), Kaserne + Truppen, Rohstofffelder (Mine, Holzfäller, Steinmetz), Sieg nach Nacht 8, Bot-Tests (Expansion lohnt sich) – v0.3.0
 
