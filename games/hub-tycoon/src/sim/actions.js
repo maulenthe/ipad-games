@@ -120,7 +120,19 @@ function setPriceTier(state, { routeId, tier }) {
   return { ok: true };
 }
 
-const HANDLERS = { openRoute, closeRoute, buyPlane, assignPlane, addPlane, unassignPlane, sellPlane, setPriceTier };
+function makeHub(state, { city }) {
+  const N = CONFIG.network;
+  if (!state.unlocked.includes(city)) return fail('Stadt noch nicht erschlossen');
+  if (state.hubs.includes(city)) return fail('Diese Stadt ist schon ein Hub');
+  const routes = state.routes.filter((r) => r.a === city || r.b === city).length;
+  if (routes < N.hubMinRoutes) return fail(`Ein Hub braucht mindestens ${N.hubMinRoutes} Routen`);
+  if (state.cash < N.hubCost) return fail(`Zu wenig Geld (Hub kostet ${money(N.hubCost)})`);
+  state.cash -= N.hubCost;
+  state.hubs.push(city);
+  return { ok: true };
+}
+
+const HANDLERS = { openRoute, closeRoute, buyPlane, assignPlane, addPlane, unassignPlane, sellPlane, setPriceTier, makeHub };
 
 export function applyAction(state, action) {
   if (state.over) return fail('Die Partie ist vorbei');

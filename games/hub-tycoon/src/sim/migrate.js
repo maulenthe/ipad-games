@@ -27,6 +27,25 @@ const STEPS = {
     s.monthNo = 0;
     return s;
   },
+  // v4 -> v5: transfers (waiting groups know their next hop) and hubs.
+  4: (s) => {
+    s.hubs = [];
+    s.service = { happy: 0, unhappy: 0 };
+    for (const ap of Object.values(s.airports)) {
+      for (const b of ap.waiting) { b.next = b.dest; delete b.from; }
+    }
+    for (const p of s.planes) for (const l of p.load) delete l.from;
+    for (const k of ['week', 'month', 'lastWeek', 'lastMonth']) {
+      const w = k === 'lastMonth' ? s.lastMonth?.totals : s[k];
+      if (w) { w.hubs = w.hubs ?? 0; w.transfers = w.transfers ?? 0; }
+    }
+    for (const r of s.routes) {
+      r.week.transfers = 0;
+      r.month.transfers = 0;
+      if (r.lastWeek) r.lastWeek.transfers = r.lastWeek.transfers ?? 0;
+    }
+    return s;
+  },
 };
 
 export function migrate(data) {

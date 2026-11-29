@@ -189,3 +189,6 @@ textarea {
 .report-name .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .report-name em { font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--c-danger); }
 .neg { color: var(--c-danger); }
+
+.badge { margin-left: 8px; padding: 2px 8px; border-radius: 8px; font-size: 13px; font-weight: 700; vertical-align: 2px; background: var(--c-ink); color: var(--c-white); }
+.via { color: var(--c-inkSoft); font-size: 13px; }

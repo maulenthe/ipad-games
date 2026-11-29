@@ -45,22 +45,25 @@ test('passengers pay the tier that was active when they boarded', () => {
   assert.equal(s.cash - cash, boarded * fare(distanceKm('LON', 'PAR'), 'premium'));
 });
 
-test('cheap tickets build reputation faster, premium earns more per passenger', () => {
-  const play = (tier) => {
+test('cheap tickets count more towards the service quote, premium earns more per passenger', () => {
+  const fly = (tier) => {
     const s = createState(4);
     const { routeId } = act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
     act(s, { type: 'setPriceTier', routeId, tier });
+    runDays(s, 2);
     act(s, { type: 'addPlane', routeId });
-    act(s, { type: 'addPlane', routeId });
-    runDays(s, 28);
-    return s;
+    const plane = s.planes[0];
+    while (plane.mode !== 'air') step(s, DT);
+    const n = plane.load.reduce((k, l) => k + l.n, 0);
+    const happy = s.service.happy;
+    const cash = s.cash;
+    while (plane.mode === 'air') step(s, DT);
+    return { perPax: (s.cash - cash) / n, happyPerPax: (s.service.happy - happy) / n };
   };
-  const low = play('low');
-  const premium = play('premium');
-  assert.ok(low.reputation > premium.reputation);
-  assert.ok(premium.stats.delivered < low.stats.delivered);
-  const perPax = (s) => s.lastMonth.routes[0].revenue / s.lastMonth.routes[0].pax;
-  assert.ok(perPax(premium) > perPax(low));
+  const low = fly('low');
+  const premium = fly('premium');
+  assert.ok(low.happyPerPax > premium.happyPerPax);
+  assert.ok(premium.perPax > low.perPax);
 });
 
 test('monthly report: totals add up and the weakest route is identifiable', () => {

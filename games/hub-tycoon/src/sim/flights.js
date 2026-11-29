@@ -1,7 +1,9 @@
 // Aircraft movement, boarding and delivery.
 import { CONFIG } from '../config.js';
 import { distanceKm } from './geo.js';
-import { changeReputation, routeAdd, routeById } from './state.js';
+import { noteHappy, noteUnhappy, routeAdd, routeById } from './state.js';
+import { isHub, nextHop } from './network.js';
+import { addWaiting } from './demand.js';
 
 /** Ticket price for one passenger over distKm at a price tier. */
 export function fare(distKm, tier = 'normal') {
@@ -21,11 +23,11 @@ function board(state, plane, tier) {
   // Oldest passengers first (FIFO).
   for (const b of ap.waiting) {
     if (free <= 0) break;
-    if (b.dest !== plane.to) continue;
+    if (b.next !== plane.to) continue;
     const n = Math.min(free, b.n);
     b.n -= n;
     free -= n;
-    plane.load.push({ dest: b.dest, from: b.from, n, tier });
+    plane.load.push({ dest: b.dest, n, tier });
   }
   ap.waiting = ap.waiting.filter((b) => b.n > 0);
 }
@@ -43,6 +45,9 @@ function depart(state, plane) {
     routeAdd(route, 'fuel', fuel);
     routeAdd(route, 'seats', T.seats);
     routeAdd(route, 'boarded', onboard(plane));
+    let transfers = 0;
+    for (const l of plane.load) if (l.dest !== plane.to) transfers += l.n;
+    routeAdd(route, 'transfers', transfers);
   }
   state.stats.flights += 1;
   plane.mode = 'air';
@@ -51,31 +56,52 @@ function depart(state, plane) {
 
 function arrive(state, plane) {
   const route = routeById(state, plane.route);
+  const at = plane.to;
+  const legKm = distanceKm(plane.from, at);
+  const hub = isHub(state, at);
+  const day = state.lastDay;
+  let deplaned = 0;
   let delivered = 0;
+  let transferred = 0;
+  let stranded = 0;
   let revenue = 0;
   let rep = 0;
-  const keep = [];
   for (const l of plane.load) {
-    if (l.dest !== plane.to) { keep.push(l); continue; }
     const tier = l.tier ?? 'normal';
-    delivered += l.n;
-    revenue += l.n * fare(distanceKm(l.from, l.dest), tier);
-    rep += l.n * CONFIG.reputation.perDelivered * CONFIG.pricing[tier].rep;
+    const legFare = fare(legKm, tier);
+    deplaned += l.n;
+    revenue += l.n * legFare;
+    if (l.dest === at) {
+      delivered += l.n;
+      rep += l.n * CONFIG.pricing[tier].rep;
+      continue;
+    }
+    // Change planes here.
+    if (hub) revenue += Math.round(l.n * legFare * CONFIG.network.hubBonus);
+    const next = nextHop(state, at, l.dest);
+    if (!next) { stranded += l.n; continue; }
+    addWaiting(state.airports[at], l.dest, next, l.n, day);
+    transferred += l.n;
   }
-  plane.load = keep;
+  plane.load = [];
   state.cash += revenue;
   state.week.revenue += revenue;
   state.week.delivered += delivered;
+  state.week.transfers += transferred;
   state.stats.delivered += delivered;
   if (route) {
-    routeAdd(route, 'pax', delivered);
+    routeAdd(route, 'pax', deplaned);
     routeAdd(route, 'revenue', revenue);
-    route.totalPax += delivered;
+    route.totalPax += deplaned;
   }
-  if (rep > 0) changeReputation(state, rep);
-  const from = plane.from;
-  plane.from = plane.to;
-  plane.to = from;
+  if (rep > 0) noteHappy(state, rep);
+  if (stranded > 0) {
+    state.stats.gaveUp += stranded;
+    state.week.gaveUp += stranded;
+    noteUnhappy(state, stranded);
+  }
+  plane.from = at;
+  plane.to = route ? (route.a === at ? route.b : route.a) : plane.from;
   plane.mode = 'ground';
   plane.t = 0;
   plane.wait = CONFIG.planes[plane.type].turnaroundDays;

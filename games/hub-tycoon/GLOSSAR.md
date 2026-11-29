@@ -12,7 +12,7 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Terminal** | Wartebereich eines Flughafens. Hat eine feste **Kapazität** (Plätze). |
 | **Terminal voll** | Die Wartenden erreichen die Kapazität. Neue Passagiere werden **abgewiesen**. |
 | **Überlastung** | Zähler in Tagen, solange das Terminal voll ist. Sichtbar als roter Ring. Nach 3 Tagen ist der Ring geschlossen und die Reputation sinkt. |
-| **Aufgeben** | Ein Passagier wartet länger als 10 Tage und verlässt den Flughafen. Kostet Reputation. |
+| **Aufgeben** | Ein Passagier wartet länger als 10 Tage oder verliert seinen Anschluss. Er verlässt den Flughafen und senkt die Service-Quote. |
 | **Nachfrage** | Passagiere pro Woche zwischen zwei verbundenen Städten. Hängt von Stadtgröße, Distanz, Reputation und Spielzeit ab. |
 | **Sitzplätze / Woche** | Angebot einer Route: Flugzeuge × Sitze × Flüge pro Woche. |
 | **Auslastung** | Besetzte Sitze ÷ angebotene Sitze der letzten Woche, in %. |
@@ -23,5 +23,9 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Fixkosten** | Wöchentliche Kosten: Wartung pro Flugzeug, Slotgebühr pro Route, Verwaltung. |
 | **Kasse** | Verfügbares Geld der Airline. |
 | **Wochenbilanz** | Einnahmen minus alle Kosten der letzten Woche. |
-| **Reputation** | Wert von 0 bis 100. Steigt mit beförderten Passagieren. Sinkt bei Überlastung, Aufgebern und Wochen ohne Flüge. |
+| **Umsteiger** | Passagier, der an einem Flughafen das Flugzeug wechselt. Höchstens 1 Umstieg pro Reise. Jede Teilstrecke zahlt ein eigenes Ticket. |
+| **Umweg-Grenze** | Passagiere nehmen keinen Umstieg, wenn die Reise mehr als 1,7 × so lang ist wie die direkte Strecke. |
+| **Hub** | Stadt mit Hub-Status (ab 3 Routen). Zieht Umsteiger an, bringt Bonus-Erlös pro Umsteiger und +50 % Terminal-Plätze. Kostet eine Gebühr pro Woche. |
+| **Service-Quote** | Anteil zufriedener Passagiere: angekommen ÷ (angekommen + aufgegeben + abgewiesen bei geschlossenem rotem Ring). Gleitender Wert, die letzte Woche zählt am meisten. |
+| **Reputation** | Wert von 0 bis 100. Folgt der Service-Quote: ≤ 60 % ergibt 0, ≥ 97 % ergibt 100. Sinkt zusätzlich bei geschlossenem rotem Ring und in Wochen ohne Flüge. |
 | **Pleite** | Die Kasse ist an 2 Wochenenden in Folge negativ. Das Spiel ist vorbei. |

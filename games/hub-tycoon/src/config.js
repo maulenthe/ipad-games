@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.3.0',
+  version: '0.4.0',
 };
 
 export const CONFIG = {
@@ -51,6 +51,19 @@ export const CONFIG = {
     normal: { name: 'Normal', fare: 1, demand: 1, rep: 1 },
     premium: { name: 'Premium', fare: 1.4, demand: 0.65, rep: 0.5 },
   },
+  // Transfers and hubs (HT-003).
+  network: {
+    maxTransfers: 1,
+    maxDetour: 1.7, // passengers reject itineraries longer than this × the direct distance
+    hubPathWeight: 0.85, // passengers prefer to change at a hub (path length counts × this)
+    transferDemand: 0.3, // demand share of a trip with a change at a normal airport
+    hubTransferDemand: 0.6, // … with a change at a hub
+    hubCapacityBonus: 0.5, // a hub's terminal holds this share more passengers
+    hubBonus: 0.25, // extra revenue share of the arriving leg when a passenger changes at a hub
+    hubCost: 400_000,
+    hubFeePerWeek: 15_000,
+    hubMinRoutes: 3,
+  },
   report: {
     weeksPerMonth: 4, // the monthly report covers this many weeks
   },
@@ -88,10 +101,13 @@ export const CONFIG = {
   reputation: {
     start: 50,
     max: 100,
-    perDelivered: 0.002,
-    perGaveUp: -0.03,
-    perRejected: -0.01, // passenger turned away at a full terminal
-    perOvercrowdedDay: -0.4, // per airport and day above capacity
+    // Service quote = happy / (happy + unhappy), smoothed over days. Reputation drifts toward a target from it:
+    // quote ≤ quoteFloor → 0, quote ≥ quoteFull → 100. Scales with the size of the airline.
+    quoteFloor: 0.6,
+    quoteFull: 0.97,
+    memory: 0.85, // daily decay of the smoothed counters (≈ last week counts most)
+    driftPerDay: 0.06, // share of the gap to the target closed per day
+    perOvercrowdedDay: -0.4, // per airport and day with a closed red ring
     idleWeek: -5, // a week with no delivered passengers
     graceWeeks: 2, // no idle penalty in the first weeks
   },

@@ -166,6 +166,12 @@ function hintText() {
   }
   if (state.routes.length === 0) return 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.';
   if (!state.planes.some((p) => p.route !== null)) return 'Tippe auf deine Route. Setze dort ein Flugzeug ein.';
+  if (state.hubs.length === 0 && state.cash >= CONFIG.network.hubCost) {
+    const count = new Map();
+    for (const r of state.routes) for (const c of [r.a, r.b]) count.set(c, (count.get(c) ?? 0) + 1);
+    const junction = [...count].find(([, n]) => n >= CONFIG.network.hubMinRoutes);
+    if (junction) return `Tipp: Tippe auf ${CITY[junction[0]].name}. Mit ${CONFIG.network.hubMinRoutes} Routen kann die Stadt ein Hub werden.`;
+  }
   return null;
 }
 

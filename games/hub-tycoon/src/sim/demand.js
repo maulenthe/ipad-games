@@ -2,23 +2,15 @@
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { CITY, CITIES, distanceKm } from './geo.js';
-import { changeReputation, createAirport, pushEvent, waitingTotal } from './state.js';
+import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
+import { isHub, itineraries, nextHop, routeBetween } from './network.js';
 
 const D = CONFIG.demand;
 const R = CONFIG.reputation;
 
-/** Direct routes from `from`: [{ dest, route }] (transfers come with HT-003). */
-export function reachable(state, from) {
-  const out = [];
-  for (const r of state.routes) {
-    if (r.a === from) out.push({ dest: r.b, route: r });
-    else if (r.b === from) out.push({ dest: r.a, route: r });
-  }
-  return out;
-}
-
-export function capacity(cityId) {
-  return CONFIG.airports.capacity[CITY[cityId].size];
+export function capacity(cityId, state = null) {
+  const base = CONFIG.airports.capacity[CITY[cityId].size];
+  return state && isHub(state, cityId) ? Math.round(base * (1 + CONFIG.network.hubCapacityBonus)) : base;
 }
 
 /** Expected passengers per week from `a` to `b` (one direction) at the current moment. */
@@ -34,11 +26,12 @@ export function weeklyDemand(state, a, b, tier = 'normal') {
 
 function spawn(state, from) {
   const ap = state.airports[from];
-  const cap = capacity(from);
+  const cap = capacity(from, state);
   let total = waitingTotal(ap);
-  for (const { dest, route } of reachable(state, from)) {
+  for (const [dest, it] of itineraries(state, from)) {
     const noise = 1 + D.dailyNoise * (2 * random(state) - 1);
-    const expected = (weeklyDemand(state, from, dest, route.tier) / CONFIG.time.daysPerWeek) * noise;
+    const tier = routeBetween(state, from, it.next)?.tier ?? 'normal';
+    const expected = (weeklyDemand(state, from, dest, tier) * transferFactor(state, it) / CONFIG.time.daysPerWeek) * noise;
     const acc = (ap.acc[dest] ?? 0) + expected;
     let n = Math.floor(acc);
     ap.acc[dest] = acc - n;
@@ -49,13 +42,11 @@ function spawn(state, from) {
     if (rejected > 0) {
       state.stats.rejected += rejected;
       state.week.rejected += rejected;
-      if (overloaded(ap)) changeReputation(state, rejected * R.perRejected);
+      if (overloaded(ap)) noteUnhappy(state, rejected);
     }
     if (n <= 0) continue;
     total += n;
-    const batch = ap.waiting.find((b) => b.dest === dest && b.day === state.lastDay);
-    if (batch) batch.n += n;
-    else ap.waiting.push({ dest, from, n, day: state.lastDay });
+    addWaiting(ap, dest, it.next, n, state.lastDay);
   }
   ap.full = total >= cap;
   const A = CONFIG.airports;
@@ -64,14 +55,29 @@ function spawn(state, from) {
   if (ap.full && overloaded(ap)) changeReputation(state, R.perOvercrowdedDay);
 }
 
+/** Demand share of an itinerary: direct = 1, with a change less (a hub makes changing attractive). */
+export function transferFactor(state, it) {
+  if (it.transfers === 0) return 1;
+  return isHub(state, it.via) ? CONFIG.network.hubTransferDemand : CONFIG.network.transferDemand;
+}
+
+export function addWaiting(ap, dest, next, n, day) {
+  const batch = ap.waiting.find((b) => b.dest === dest && b.next === next && b.day === day);
+  if (batch) batch.n += n;
+  else ap.waiting.push({ dest, next, n, day });
+}
+
 /** True once a terminal has been full for the whole grace period (the red ring is closed). */
 export function overloaded(ap) {
   return ap.overload >= CONFIG.airports.overloadGraceDays;
 }
 
-function patience(state, ap) {
+function patience(state, ap, at) {
   let gaveUp = 0;
   ap.waiting = ap.waiting.filter((b) => {
+    // Re-route if the network changed (a closed route, a better connection).
+    const next = b.dest === at ? null : nextHop(state, at, b.dest);
+    if (next) b.next = next;
     if (state.lastDay - b.day < D.patienceDays) return true;
     gaveUp += b.n;
     return false;
@@ -79,7 +85,7 @@ function patience(state, ap) {
   if (gaveUp > 0) {
     state.stats.gaveUp += gaveUp;
     state.week.gaveUp += gaveUp;
-    changeReputation(state, gaveUp * R.perGaveUp);
+    noteUnhappy(state, gaveUp);
   }
 }
 
@@ -95,7 +101,7 @@ function unlockNext(state) {
 export function dailyUpdate(state) {
   for (const id of state.unlocked) {
     const ap = state.airports[id];
-    patience(state, ap);
+    patience(state, ap, id);
     spawn(state, id);
     if (state.over) return;
   }

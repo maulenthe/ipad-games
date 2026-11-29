@@ -70,7 +70,7 @@ test('determinism: same seed + same actions = same end state', () => {
 test('long run: a growing bot plays 5 full years headless in under 10 s', () => {
   const t0 = Date.now();
   const days = 5 * CONFIG.time.weeksPerYear * CONFIG.time.daysPerWeek;
-  const s = playBot({ routes: [['LON', 'PAR'], ['LON', 'MAD'], ['PAR', 'ROM']], days, grow: true });
+  const s = playBot({ routes: [['LON', 'PAR'], ['LON', 'MAD'], ['PAR', 'ROM']], days, grow: true, premium: true, reserve: 800_000 });
   const ms = Date.now() - t0;
   assert.ok(ms < 10_000, `took ${ms} ms`);
   assert.equal(isOver(s), false, `game over: ${JSON.stringify(s.over)}`);

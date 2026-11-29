@@ -195,7 +195,7 @@ export function createRenderer(canvas) {
       const c = CITY[id];
       const ap = state.airports[id];
       const r = airportRadius(id) * px;
-      const share = Math.min(1, waitingTotal(ap) / capacity(id));
+      const share = Math.min(1, waitingTotal(ap) / capacity(id, state));
       const age = state.day - (ap.since ?? 0);
       const fresh = ap.since > 0 && age < NEW_CITY_DAYS;
       const appear = fresh ? Math.min(1, age / 1.2) : 1;
@@ -254,6 +254,14 @@ export function createRenderer(canvas) {
       ctx.fill();
       ctx.stroke();
       drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45);
+      if (state.hubs.includes(id)) {
+        // Hubs get a double ring (ART.md).
+        ctx.strokeStyle = K.ink;
+        ctx.lineWidth = L.airportOutline * px;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, rr + 4 * px, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
       // Label with a paper halo.
       const fs = (c.size === 3 ? 16 : 14) * px;

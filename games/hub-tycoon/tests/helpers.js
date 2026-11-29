@@ -3,6 +3,8 @@ import { CONFIG } from '../src/config.js';
 import { createState, step, isOver } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { distanceKm } from '../src/sim/geo.js';
+import { waitingTotal } from '../src/sim/state.js';
+import { capacity } from '../src/sim/demand.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 
@@ -22,7 +24,7 @@ export function act(state, action) {
  * Scripted bot: opens the given routes with one plane each, then once per day adds a plane
  * to the most crowded route (if `expand`) while keeping a cash reserve.
  */
-export function playBot({ routes, days, seed = 1, expand = true, grow = false, reserve = 300_000 }) {
+export function playBot({ routes, days, seed = 1, expand = true, grow = false, premium = false, hubs = false, reserve = 300_000 }) {
   const s = createState(seed);
   for (const [a, b] of routes) {
     const r = act(s, { type: 'openRoute', a, b });
@@ -31,16 +33,23 @@ export function playBot({ routes, days, seed = 1, expand = true, grow = false, r
   for (let d = 0; d < days && !isOver(s); d++) {
     runDays(s, 1);
     if (!expand) continue;
+    if (grow && s.cash > 1_000_000 && connectNewCity(s)) continue;
+    // Add a plane to the route whose endpoints are most crowded.
     let worst = null;
-    let worstWait = 0;
+    let worstScore = 0;
     for (const r of s.routes) {
       let w = 0;
-      for (const id of [r.a, r.b]) for (const b of s.airports[id].waiting) if (b.dest === (id === r.a ? r.b : r.a)) w += b.n;
-      const perPlane = w / s.planes.filter((p) => p.route === r.id).length;
-      if (perPlane > worstWait) { worstWait = perPlane; worst = r; }
+      for (const id of [r.a, r.b]) for (const b of s.airports[id].waiting) if (b.next === (id === r.a ? r.b : r.a)) w += b.n;
+      const perPlane = w / Math.max(1, s.planes.filter((p) => p.route === r.id).length);
+      const fill = Math.max(...[r.a, r.b].map((id) => waitingTotal(s.airports[id]) / capacity(id, s)));
+      const score = perPlane / 150 + (fill > 0.6 ? fill : 0);
+      if (score > worstScore) { worstScore = score; worst = r; }
+      // Persistent jam despite planes: raise prices on this route.
+      if (premium && fill >= 1 && r.tier !== 'premium') act(s, { type: 'setPriceTier', routeId: r.id, tier: 'premium' });
     }
-    if (grow && s.cash > 1_500_000) connectNewCity(s);
-    if (worst && worstWait > 150 && s.cash > CONFIG.planes.narrow.price + reserve) {
+    const profitable = !s.lastWeek || s.lastWeek.profit > 0;
+    if (hubs) maybeHub(s, reserve);
+    if (worst && worstScore > 1 && profitable && s.cash > CONFIG.planes.narrow.price + reserve) {
       act(s, { type: 'addPlane', routeId: worst.id });
     }
   }
@@ -51,13 +60,24 @@ export function playBot({ routes, days, seed = 1, expand = true, grow = false, r
 function connectNewCity(s) {
   const connected = new Set(s.routes.flatMap((r) => [r.a, r.b]));
   const fresh = s.unlocked.find((id) => !connected.has(id));
-  if (!fresh) return;
+  if (!fresh) return false;
   let best = null;
   for (const id of connected) {
     const d = distanceKm(fresh, id);
     if (!best || d < best.d) best = { id, d };
   }
-  if (!best) return;
+  if (!best) return false;
   const r = act(s, { type: 'openRoute', a: fresh, b: best.id });
   act(s, { type: 'addPlane', routeId: r.routeId });
+  return true;
+}
+
+/** Hub strategy: promote the busiest junction (most routes) once affordable. */
+function maybeHub(s, reserve) {
+  const N = CONFIG.network;
+  if (s.cash < N.hubCost + reserve) return;
+  const count = new Map();
+  for (const r of s.routes) for (const c of [r.a, r.b]) count.set(c, (count.get(c) ?? 0) + 1);
+  const best = [...count].filter(([c, n]) => n >= N.hubMinRoutes && !s.hubs.includes(c)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+  if (best) act(s, { type: 'makeHub', city: best[0] });
 }

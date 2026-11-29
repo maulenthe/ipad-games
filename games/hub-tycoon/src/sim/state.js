@@ -5,15 +5,15 @@ import { CITIES } from './geo.js';
 import { dailyUpdate } from './demand.js';
 import { updatePlanes } from './flights.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5; // v5 also introduced state.service (see migrate.js)
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
-  return { revenue: 0, fuel: 0, maintenance: 0, slots: 0, overhead: 0, delivered: 0, gaveUp: 0, rejected: 0 };
+  return { revenue: 0, fuel: 0, maintenance: 0, slots: 0, hubs: 0, overhead: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
 }
 
 export function emptyRouteStats() {
-  return { pax: 0, revenue: 0, fuel: 0, fixed: 0, seats: 0, boarded: 0 };
+  return { pax: 0, revenue: 0, fuel: 0, fixed: 0, seats: 0, boarded: 0, transfers: 0 };
 }
 
 /** Add to a route's weekly and monthly statistics. */
@@ -39,11 +39,13 @@ export function createState(seed = Date.now()) {
     lastDay: 0, // last processed whole day
     cash: CONFIG.economy.startCash,
     reputation: CONFIG.reputation.start,
+    service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
     unlocked,
     nextUnlockDay: CONFIG.cities.unlockEveryDays,
     airports,
     routes: [],
     planes: [],
+    hubs: [], // city ids with hub status
     nextId: 1,
     week: emptyWeek(),
     lastWeek: null,
@@ -93,7 +95,8 @@ export function weekSettlement(state) {
   for (const r of state.routes) routeAdd(r, 'fixed', E.slotFeePerWeek);
   w.slots += state.routes.length * E.slotFeePerWeek;
   w.overhead += E.overheadPerWeek;
-  state.cash -= w.maintenance + w.slots + w.overhead;
+  w.hubs += state.hubs.length * CONFIG.network.hubFeePerWeek;
+  state.cash -= w.maintenance + w.slots + w.hubs + w.overhead;
 
   const weekNo = Math.round(state.day / CONFIG.time.daysPerWeek);
   if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks) {
@@ -105,7 +108,7 @@ export function weekSettlement(state) {
     r.lastWeek = r.week;
     r.week = emptyRouteStats();
   }
-  w.profit = w.revenue - w.fuel - w.maintenance - w.slots - w.overhead;
+  w.profit = w.revenue - w.fuel - w.maintenance - w.slots - w.hubs - w.overhead;
   state.lastWeek = w;
   state.week = emptyWeek();
   for (const k of Object.keys(state.month)) state.month[k] += w[k] ?? 0;
@@ -123,7 +126,7 @@ export function weekSettlement(state) {
 /** Close the month: snapshot per-route results for the report panel. */
 export function monthSettlement(state) {
   const m = state.month;
-  m.profit = m.revenue - m.fuel - m.maintenance - m.slots - m.overhead;
+  m.profit = m.revenue - m.fuel - m.maintenance - m.slots - m.hubs - m.overhead;
   const routes = state.routes.map((r) => {
     const s = r.month;
     const costs = s.fuel + s.fixed;
@@ -139,6 +142,33 @@ export function monthSettlement(state) {
   state.month = emptyWeek();
   const sign = m.profit >= 0 ? '+' : '−';
   pushEvent(state, `Monatsbilanz ${state.monthNo}: ${sign}${Math.round(Math.abs(m.profit) / 1000).toLocaleString('de-DE')} Tsd. €`);
+}
+
+/** Delivered passengers (weighted by price tier) count as happy. */
+export function noteHappy(state, n) {
+  state.service.happy += n;
+}
+
+/** Passengers who gave up, were stranded or turned away at a closed red ring. */
+export function noteUnhappy(state, n) {
+  state.service.unhappy += n;
+}
+
+export function serviceQuote(state) {
+  const { happy, unhappy } = state.service;
+  return happy + unhappy > 0 ? happy / (happy + unhappy) : null;
+}
+
+/** Daily: move reputation toward the target given by the service quote. */
+export function updateReputation(state) {
+  const R = CONFIG.reputation;
+  const q = serviceQuote(state);
+  if (q !== null) {
+    const target = R.max * Math.max(0, Math.min(1, (q - R.quoteFloor) / (R.quoteFull - R.quoteFloor)));
+    changeReputation(state, (target - state.reputation) * R.driftPerDay);
+  }
+  state.service.happy *= R.memory;
+  state.service.unhappy *= R.memory;
 }
 
 export function changeReputation(state, delta) {
@@ -161,6 +191,7 @@ export function step(state, dt) {
   while (!state.over && state.day >= state.lastDay + 1 - DAY_EPS) {
     state.lastDay += 1;
     dailyUpdate(state);
+    if (!state.over) updateReputation(state);
     if (state.lastDay % CONFIG.time.daysPerWeek === 0) weekSettlement(state);
   }
 }

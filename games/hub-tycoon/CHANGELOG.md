@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.4.0 – 2026-11-29 · Umsteigen und Hubs
+- **Umsteigen:** Passagiere fliegen jetzt auch zu Städten ohne Direktflug, mit höchstens 1 Umstieg. Sie steigen aus und warten am Umsteige-Flughafen auf den Anschluss. Große Umwege nehmen sie nicht.
+- Jede Teilstrecke bringt ein eigenes Ticket. Im Flughafen-Panel steht bei Umsteigern „über Berlin“.
+- **Hubs:** Eine Stadt mit 3 Routen kann ein Hub werden (400 Tsd. € + 15 Tsd. € pro Woche).
+  - Ein Hub hat einen doppelten Ring und +50 % Terminal-Plätze.
+  - Umsteiger am Hub bringen +25 % Erlös, und mehr Reisende buchen Verbindungen über den Hub.
+- **Neue Reputation:** Sie folgt jetzt deiner Service-Quote (angekommen vs. aufgegeben). Damit bleibt sie fair, egal wie groß deine Airline ist.
+- Ziehst du eine bessere Verbindung, buchen wartende Passagiere um. Verlieren sie ihren Anschluss, geben sie auf.
+- Routen-Panel und Monatsbilanz zeigen die Umsteiger.
+
 ## v0.3.0 – 2026-11-29 · Ticketpreise und Monatsbilanz
 - **Preisstufe pro Route:** Wähle im Routen-Panel Günstig, Normal oder Premium.
   - Günstig bringt mehr Passagiere und mehr Reputation pro Passagier.

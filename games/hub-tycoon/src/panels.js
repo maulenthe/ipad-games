@@ -14,9 +14,10 @@ function symbol(cityId) {
   return symbolIcon(cityId);
 }
 
-function waitingFor(state, at, dest) {
+/** Passengers at `at` whose next flight goes to `next` (final destination or transfer). */
+function waitingFor(state, at, next) {
   let n = 0;
-  for (const b of state.airports[at]?.waiting ?? []) if (b.dest === dest) n += b.n;
+  for (const b of state.airports[at]?.waiting ?? []) if (b.next === next) n += b.n;
   return n;
 }
 
@@ -68,14 +69,16 @@ export function routePanel(state, routeId, ctx) {
         el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'unassignPlane', routeId: r.id }), disabled: planes.length === 0 ? '' : null }, '－')),
       el('button', { class: 'btn wide accent', onclick: () => ctx.dispatch({ type: 'addPlane', routeId: r.id }) }, addLabel),
       el('h4', {}, 'Wartende Passagiere'),
-      el('div', { class: 'row' }, el('span', {}, symbol(r.b), ` nach ${CITY[r.b].name}`), el('b', {}, int(wAB))),
-      el('div', { class: 'row' }, el('span', {}, symbol(r.a), ` nach ${CITY[r.a].name}`), el('b', {}, int(wBA))),
+      el('div', { class: 'row' }, el('span', {}, `${CITY[r.a].name} → ${CITY[r.b].name}`), el('b', {}, int(wAB))),
+      el('div', { class: 'row' }, el('span', {}, `${CITY[r.b].name} → ${CITY[r.a].name}`), el('b', {}, int(wBA))),
+      el('p', { class: 'muted' }, 'Zählt auch Umsteiger, die mit dieser Route weiterfliegen.'),
       row('Nachfrage / Woche', `${int(demand)}`),
       row('Sitzplätze / Woche', `${int(seatsPerWeek)}`, seatsPerWeek < demand ? 'bad' : 'good'),
       el('h4', {}, 'Letzte Woche'),
       lw
         ? el('div', {},
           row('Passagiere', int(lw.pax)),
+          lw.transfers > 0 ? row('davon Umsteiger', `${int(lw.transfers)} (${Math.round((100 * lw.transfers) / Math.max(1, lw.boarded))} %)`) : null,
           row('Auslastung', load === null ? '–' : `${load} %`),
           row('Ticketumsatz', money(lw.revenue)),
           row('Treibstoff', `−${money(lw.fuel)}`),
@@ -94,17 +97,23 @@ export function airportPanel(state, id, ctx) {
   const ap = state.airports[id];
   if (!ap) return null;
   const c = CITY[id];
+  const N = CONFIG.network;
   const total = waitingTotal(ap);
-  const cap = capacity(id);
-  const byDest = new Map();
-  for (const b of ap.waiting) byDest.set(b.dest, (byDest.get(b.dest) ?? 0) + b.n);
+  const cap = capacity(id, state);
+  const groups = new Map(); // "dest|next" -> n
+  for (const b of ap.waiting) {
+    const k = `${b.dest}|${b.next}`;
+    groups.set(k, (groups.get(k) ?? 0) + b.n);
+  }
   const routes = state.routes.filter((r) => r.a === id || r.b === id);
-  const key = JSON.stringify([id, total, [...byDest], routes.length, ap.full, ap.overload]);
+  const hub = state.hubs.includes(id);
+  const canHub = routes.length >= N.hubMinRoutes;
+  const key = JSON.stringify([id, total, [...groups], routes.length, ap.full, ap.overload, hub, state.cash >= N.hubCost]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
       symbol(id),
-      el('h3', {}, c.name),
+      el('h3', {}, c.name, hub ? el('span', { class: 'badge' }, 'Hub') : null),
       el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
     el('p', { class: 'muted' }, `${sizeName} · ${routes.length} ${routes.length === 1 ? 'Route' : 'Routen'}`),
     el('div', { class: 'meter' }, el('div', { class: `meter-fill ${ap.full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
@@ -112,10 +121,27 @@ export function airportPanel(state, id, ctx) {
     ap.overload > 0 ? row('Überlastung', `${ap.overload.toLocaleString('de-DE', { maximumFractionDigits: 1 })} / ${CONFIG.airports.overloadGraceDays} Tage`, 'bad') : null,
     ap.full ? el('p', { class: 'warn-text' }, `Das Terminal ist voll. Setze mehr Flugzeuge ein. Nach ${CONFIG.airports.overloadGraceDays} vollen Tagen sinkt die Reputation.`) : null,
     el('h4', {}, 'Wartend nach Ziel'),
-    byDest.size === 0
+    groups.size === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
-      : el('div', {}, ...[...byDest].sort((a, b) => b[1] - a[1]).map(([dest, n]) =>
-        el('div', { class: 'row' }, el('span', {}, symbol(dest), ` ${CITY[dest].name}`), el('b', {}, int(n))))),
+      : el('div', {}, ...[...groups].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => {
+        const [dest, next] = k.split('|');
+        return el('div', { class: 'row' },
+          el('span', {}, symbol(dest), ` ${CITY[dest].name}`, next !== dest ? el('small', { class: 'via' }, ` über ${CITY[next].name}`) : null),
+          el('b', {}, int(n)));
+      })),
+    el('h4', {}, 'Hub'),
+    hub
+      ? el('p', {}, `Umsteiger bringen hier +${Math.round(N.hubBonus * 100)} % Erlös. Das Terminal hat +${Math.round(N.hubCapacityBonus * 100)} % Plätze. Mehr Reisende wählen Verbindungen über ${c.name}. Gebühr: ${money(N.hubFeePerWeek)} pro Woche.`)
+      : el('div', {},
+        el('p', { class: 'muted' }, canHub
+          ? `Ein Hub zieht Umsteiger an (+${Math.round(N.hubBonus * 100)} % Erlös pro Umsteiger) und erhält +${Math.round(N.hubCapacityBonus * 100)} % Terminal-Plätze. Achtung: Mehr Umsteiger füllen das Terminal.`
+          : `Ein Hub braucht mindestens ${N.hubMinRoutes} Routen.`),
+        el('button', {
+          class: 'btn wide accent',
+          disabled: !canHub || state.cash < N.hubCost ? '' : null,
+          onclick: () => ctx.dispatch({ type: 'makeHub', city: id }),
+        }, `Zum Hub machen · ${money(N.hubCost)}`),
+        el('p', { class: 'muted' }, `Danach ${money(N.hubFeePerWeek)} Gebühr pro Woche.`)),
   ];
   return [key, build];
 }
@@ -153,11 +179,12 @@ export function monthReport(state, ctx) {
   const weakest = routes.length > 1 ? routes[routes.length - 1].id : null;
   return [
     el('h2', {}, `Monatsbilanz ${m.no}`),
-    el('p', { class: 'muted' }, `Letzte ${CONFIG.report.weeksPerMonth} Wochen · ${int(t.delivered)} Passagiere`),
+    el('p', { class: 'muted' }, `Letzte ${CONFIG.report.weeksPerMonth} Wochen · ${int(t.delivered)} Passagiere am Ziel · ${int(t.transfers ?? 0)} Umstiege`),
     row('Ticketumsatz', money(t.revenue)),
     row('Treibstoff', `−${money(t.fuel)}`),
     row('Wartung', `−${money(t.maintenance)}`),
     row('Slotgebühren', `−${money(t.slots)}`),
+    t.hubs ? row('Hub-Gebühren', `−${money(t.hubs)}`) : null,
     row('Verwaltung', `−${money(t.overhead)}`),
     row('Gewinn', money(t.profit), t.profit < 0 ? 'bad total' : 'good total'),
     el('h4', { class: 'report-h' }, 'Routen nach Gewinn'),
