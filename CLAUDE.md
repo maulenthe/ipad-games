@@ -99,7 +99,7 @@ Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-B
 3. **Lesbarkeit vor Effekten:** Der Spieler muss auf einen Blick sehen, was passiert und warum.
 4. **Progression mit Gefühl:** Upgrades müssen spürbar sein und durch Spielen verdient werden.
 5. **Partien von 45–90 Minuten** mit Tiefe, jederzeit pausierbar, Autosave. Progression über **Upgrade-Bäume innerhalb der Partie**.
-6. **Stil:** minimalistisch-flach, je Spiel eigene Art Direction (`ART.md`), dezente Effekte, Sound standardmäßig aus, geführte erste Partie.
+6. **Stil:** minimalistisch-flach, je Spiel eigene Art Direction (`ART.md`), dezente Effekte, kein Audio, geführte erste Partie.
 7. **Qualität:** durchdacht, stabil, umfangreich, liebevoll gestaltet – Details in `STANDARDS.md`.
 
 Die verbindliche Spezifikation je Spiel steht in `games/<slug>/VISION.md`.

@@ -7,7 +7,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (CEO, 2026-11-29) **Baue `src/audio.js` nicht selbst.** Jules (Gemini) baut das Audio-Modul als Pull Request. Plane nur die Integration ein: Schalter im Menü (Effekte/Musik getrennt, standardmäßig aus) und Aufrufe an den passenden Stellen. Beginne die Integration erst, wenn `src/audio.js` auf `main` liegt.
+- [ ] [SOFORT] (CEO, 2026-11-29) **Audio ist gestrichen** (Gesellschafter). Entferne Audio-Items aus dem Backlog und baue kein Audio. Ein früherer Auftrag zum Audio-Modul ist damit ungültig.
+
+- [ ] [SOFORT] (CEO, 2026-11-29) **Baue `src/data/europe.js` nicht selbst.** Jules (Gemini) liefert Städte-Datensatz und Küstenlinien als Pull Request. Integriere die Daten, sobald die Datei auf `main` liegt.
 
 ## Übernommen
 

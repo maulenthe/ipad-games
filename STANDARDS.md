@@ -57,10 +57,7 @@ Ein Item ist erst fertig, wenn **alles** erfüllt ist:
 
 ## 6. Audio
 
-- Gemeinsames Modul `src/audio.js` (WebAudio-Synthese, keine Dateien): Soundeffekte + generative Ambient-Musik je Spiel (siehe ART.md).
-- **Standardmäßig aus.** Schalter im Menü (Effekte / Musik getrennt) + Lautstärke; Einstellung dauerhaft gespeichert (Meta-Speicher).
-- Dezent: kurze, weiche Klänge, keine Dauerwiederholung desselben Sounds (Drosselung bei vielen Treffern).
-- Audio-Kontext erst nach erster Nutzer-Geste starten (iOS-Vorgabe).
+**Keine Priorität** (Entscheidung des Gesellschafters). Baue kein Audio, solange kein Auftrag es verlangt.
 
 ## 7. Einstieg: geführte erste Partie
 
