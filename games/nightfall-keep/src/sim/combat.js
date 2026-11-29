@@ -3,6 +3,7 @@ import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { pointOnPath } from './map.js';
 import { buildingDef } from './rules.js';
+import { noteDamage } from './night-report.js';
 import { morning } from './day.js';
 import { hasDecree } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
@@ -120,6 +121,7 @@ function stepEnemies(state, dt) {
       if (e.cd <= 0) {
         e.cd = def.interval;
         if (e.target.kind === 'castle') {
+          noteDamage(state, e.pathId, Math.min(state.castle.hp, def.damage));
           state.castle.hp -= def.damage;
           state.castle.hit = CONFIG.fx.hitFlash;
           if (state.castle.hp <= 0) {
@@ -135,7 +137,9 @@ function stepEnemies(state, dt) {
           const b = slot.building;
           const thorns = buildingDef(b.type, b.level, b.path).thorns;
           const mult = slot.kind === 'wall' ? def.wallDamage ?? 1 : 1;
-          damageSlot(state, slot, def.damage * mult);
+          const damage = def.damage * mult;
+          noteDamage(state, e.pathId, Math.min(b.hp, damage));
+          damageSlot(state, slot, damage);
           if (thorns) {
             damageEnemy(state, e, thorns);
             if (e.hp <= 0) i--;

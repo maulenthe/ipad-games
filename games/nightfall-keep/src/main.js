@@ -222,6 +222,7 @@ const ui = createUI(document.getElementById('ui'), {
       save();
     }
   },
+  onNightReport() { ui.showNightReport(state.report); },
   onCouncil() {
     selectSlot(null);
     ui.showCouncil(state);

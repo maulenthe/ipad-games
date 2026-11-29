@@ -190,7 +190,27 @@ export function createUI(root, handlers) {
   const mainBtn = el('button', { class: 'btn main-action', onclick: () => handlers.onMainAction() }, '');
   const councilBtn = el('button', { class: 'btn council-open hidden', onclick: handlers.onCouncil }, 'Kronrat');
   const constructionBtn = el('button', { class: 'btn construction-open hidden', onclick: handlers.onConstruction }, 'Bauen');
-  root.append(mainBtn, councilBtn, constructionBtn);
+  const reportBtn = el('button', { class: 'btn report-open hidden', onclick: handlers.onNightReport }, 'Morgenbilanz');
+  root.append(mainBtn, councilBtn, constructionBtn, reportBtn);
+
+  function showNightReport(report) {
+    if (!report) return;
+    const rows = [
+      ['Einkommen', fmt(report.income) + ' Gold'],
+      ['Ruinen im Reich', fmt(report.ruins)],
+    ];
+    if (report.seconds !== undefined) {
+      rows.push(['Dauer bei 1×', fmt(report.seconds) + ' s'], ['Besiegte Gegner', fmt(report.kills)],
+        ['Verlorene Gebäude', fmt(report.buildingsLost)], ['Verlorene Truppen', fmt(report.troopsLost)],
+        ['Fehlende Burg-LP vor Reparatur', fmt(report.castleDamage)]);
+    }
+    openModal(el('h2', {}, 'Morgenbilanz · Nacht ' + report.night),
+      el('dl', { class: 'night-report' },
+        ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)])),
+      el('p', {}, report.strongest ? 'Meiste Schäden aus ' + report.strongest + ' · ' + fmt(report.damage) + ' LP'
+        : report.seconds === undefined ? 'Die frühere Bilanz enthält nur Einkommen und Ruinen.' : 'Burg und Gebäude blieben unbeschädigt.'),
+      menuButton('Schließen', closeModal, true));
+  }
 
   function showCouncil(state) {
     const branches = CONFIG.council.branches.map(({ name, nodes }) =>
@@ -456,6 +476,7 @@ export function createUI(root, handlers) {
     openRegion,
     closeSlot,
     showEnd,
+    showNightReport,
     showCouncil,
     showError,
     isModalOpen: () => !modal.classList.contains('hidden'),
@@ -476,6 +497,7 @@ export function createUI(root, handlers) {
       lastHud = key;
       councilBtn.classList.toggle('hidden', !day || view.guiding);
       constructionBtn.classList.toggle('hidden', !day || view.guiding);
+      reportBtn.classList.toggle('hidden', !day || !state.report || view.guiding);
       councilBtn.textContent = '👑 Kronrat · ' + fmt(state.council.points);
       blessingButton.classList.toggle('hidden', !blessingUnlocked);
       blessingButton.disabled = !blessingReady;

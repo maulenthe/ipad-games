@@ -2,6 +2,7 @@
 //   1. bump SAVE_VERSION in state.js
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
+import { openNightReport } from './night-report.js';
 import { CONFIG } from '../config.js';
 import { createCouncil } from './council.js';
 import { SAVE_VERSION, createState } from './state.js';
@@ -9,6 +10,7 @@ import { planNight } from './waves.js';
 import { buildMap, buildPaths } from './map.js';
 
 const STEPS = {
+  8: (s) => ({ ...s, nightReport: openNightReport(s, s.phase === 'night' ? s.nightTime : 0) }),
   // Preserve every legacy ID, including walls referenced by battles in progress.
   7: (s) => {
     for (const slot of s.slots) slot.free = false;
