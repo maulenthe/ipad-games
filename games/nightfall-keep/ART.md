@@ -3,13 +3,14 @@
 **Leitbild für v1.0: Bilderbuch-Märchen.** Zeichne weiche, verspielte Formen in kräftigen Farben auf Canvas.
 Am Tag bleibt das Reich einladend. Nachts zeigen warmes Licht und klare Silhouetten, wo gekämpft wird.
 Das Hauptmenü zeigt den aktuellen Spielstand vor der Karte.
+Für neues Gelände, Schatten, Licht und Treffer nutze die Zeichenhelfer in `src/drawing.js` und Farben aus `src/theme.js`.
 
 ## Palette (`src/theme.js`)
 
 | Rolle | Tag | Nacht |
 |---|---|---|
-| Wiese | `#a8c69f` | `#2c3a4f` |
-| Wiese hell (Variation) | `#b9d4ad` | `#33445c` |
+| Wiese | `#93b77d` | `#2c3a4f` |
+| Wiese hell (Variation) | `#bad29a` | `#33445c` |
 | Weg | `#e3d3b0` | `#4a5468` |
 | Wasser | `#9cc9d9` | `#28405a` |
 | Gebäude-Dächer | Terrakotta `#d98c6a` | gleich, abgedunkelt |

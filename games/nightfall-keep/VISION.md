@@ -13,7 +13,7 @@ Diese Ziele stammen aus dem Probespiel des Gesellschafters vom 29. November 2026
 - [ ] **Expansion verständlich:** Jede Region zeigt vorher Lohn und Preis (z. B. „+2 Bauflächen, Goldmine, +1 Angriffsrichtung“). Eine Eroberung muss sich spürbar lohnen. Die ersten Nächte führen schrittweise ein: erst bauen, dann erweitern, dann Kronrat.
 - [ ] **Partielänge 20–30 Minuten** (weniger Nächte, Bosse entsprechend verteilen). Am Ende eine **Wertung mit Sternen**.
 - [ ] **Spürbare Upgrades:** Jedes Upgrade sieht man sofort an Aussehen und Wirkung.
-- [ ] **Grafik: Bilderbuch-Märchen.** Handgemalt wirkend, verspielt, kräftige Farben (Canvas, keine Bilddateien). Passe ART.md an.
+- [ ] **Grafik: Bilderbuch-Märchen.** Handgemalt wirkend, verspielt, kräftige Farben (Canvas, keine Bilddateien). Passe ART.md an. → NK-020: Wiesen, Baumkronen und Trefferfeedback nutzen das neue Zeichenfundament.
 - [ ] **Balance** per Bot-Simulation für die kürzere Partie. → Der Referenzlauf für die vorhandene Kampagne steht.
 
 ## 1. Pitch

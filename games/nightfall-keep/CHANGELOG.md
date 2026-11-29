@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.11.0 – 2026-11-29 · Wiesen aus dem Bilderbuch
+
+Weiche Hügel, Blüten und Baumgruppen zeichnen das Reich am Tag. Nachts erscheinen Straßen und Baumkronen in kühlerem Licht.
+Kurze Funken zeigen, wo deine Gebäude getroffen werden.
+
 ## v0.10.0 – 2026-11-29 · Morgenbilanz
 
 Öffne nach der Nacht die Morgenbilanz. Sie zeigt Einkommen, Verluste und die Angriffsrichtung mit dem meisten Schaden.

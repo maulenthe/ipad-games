@@ -62,6 +62,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-020 Zeichenfundament und Bilderbuch-Wiesen – v0.11.0
+
 - NK-016 Tempo und Morgenbilanz – v0.10.0
 
 - NK-015 Freies Bauen – v0.9.0
