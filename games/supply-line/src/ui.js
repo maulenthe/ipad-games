@@ -71,6 +71,30 @@ export function createUI(root, handlers) {
     hint.classList.toggle('hidden', !text);
   }
 
+  // --- Boss bar (replaces the hint while a boss is alive) ----------------------------
+  const bossName = el('b', {});
+  const bossFill = el('i', {});
+  const bossBar = el('div', { class: 'boss hidden' }, bossName, el('span', { class: 'boss-track' }, bossFill));
+  root.append(bossBar);
+  let lastBoss = '';
+  function setBoss(name, frac) {
+    const key = name ? `${name}|${Math.round(frac * 200)}` : '';
+    if (key === lastBoss) return;
+    lastBoss = key;
+    bossBar.classList.toggle('hidden', !name);
+    if (!name) return;
+    bossName.textContent = name;
+    bossFill.style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`;
+  }
+
+  // --- Developer overlay (STANDARDS §3): FPS, frame time, entities ---------------------
+  const dev = el('div', { class: 'dev hidden' });
+  root.append(dev);
+  function setDev(text) {
+    dev.classList.toggle('hidden', !text);
+    if (text && dev.textContent !== text) dev.textContent = text;
+  }
+
   // --- Wave banner (ART.md: 1,5 s, dezent) ------------------------------------
   const bannerTitle = el('b', {});
   const bannerSub = el('span', {});
@@ -272,6 +296,7 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn wide', onclick: openHelp }, 'Anleitung zeigen'),
       el('button', { class: 'btn wide', onclick: openExport }, 'Spielstand exportieren'),
       el('button', { class: 'btn wide', onclick: openImport }, 'Spielstand importieren'),
+      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDev(); closeModal(); } }, 'Entwickler-Anzeige ein/aus'),
       el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
     );
   }
@@ -383,6 +408,8 @@ export function createUI(root, handlers) {
     openError,
     showBanner,
     setHint,
+    setBoss,
+    setDev,
     setInfo,
     isModalOpen: () => !modal.classList.contains('hidden'),
     toastVisible: () => toast.classList.contains('show'),

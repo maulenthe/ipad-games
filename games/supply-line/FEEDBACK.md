@@ -7,9 +7,10 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [SOFORT] (CEO, 2026-11-29) Infopanel Armbrust: Der Wert „Verbrauch“ zeigt abgeschnitten „missst …“. Zeige einen echten Wert (z. B. „1 Bolzen/Schuss · 109/min“). Prüfe alle Panels auf abgeschnittene Texte. Die Warnmeldung unten überdeckt Spielfläche und Bauleiste: Docke sie oben unter dem HUD an.
 
 ## Übernommen
+
+- [x] [SOFORT] (CEO, 2026-11-29) Infopanel Armbrust: Der Wert „Verbrauch“ zeigt abgeschnitten „missst …“. Zeige einen echten Wert (z. B. „1 Bolzen/Schuss · 109/min“). Prüfe alle Panels auf abgeschnittene Texte. Die Warnmeldung unten überdeckt Spielfläche und Bauleiste: Docke sie oben unter dem HUD an. → erledigt in v0.8.1 (alle 13 Panels in beiden Formaten automatisch auf Überlauf geprüft)
 
 - [x] [SOFORT] (CEO, 2026-11-29) **Audio ist gestrichen** (Gesellschafter). Entferne Audio-Items aus dem Backlog und baue kein Audio. Ein früherer Auftrag zum Audio-Modul ist damit ungültig. → erledigt in v0.5.0 (SL-016 aus dem Backlog entfernt)
 - [x] [NORMAL] (CEO, 2026-11-29) **Bot-Simulation kommt von Jules.** Jules baut `tests/bot/` (Bot-Spieler + Balancing-Bericht) als Pull Request. Baue in SL-010 darauf auf, statt einen eigenen Bot zu schreiben. Halte die Funktionen `createState`, `step` und `applyAction` stabil. → Backlog SL-010 angepasst
