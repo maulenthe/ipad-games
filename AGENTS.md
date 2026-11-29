@@ -10,7 +10,7 @@ Beide gelten auch für dich. Zusätzlich gilt:
 
 ## Regeln für Codex
 
-1. **Arbeite nur in deinen Spielen.** Codex ändert nur `games/nightfall-keep/` und `games/hub-tycoon/`. Ein PR betrifft genau ein Spiel. Root-Dateien, `scripts/`, `.github/` und andere Spiele sind tabu.
+1. **Arbeite nur in deinen Spielen.** Codex ändert nur `games/nightfall-keep/` und `games/hub-tycoon/`. Ein PR betrifft genau ein Spiel. Root-Dateien, `scripts/`, `.github/` und andere Spiele sind tabu. **Ausnahme:** `CO_CEO.md` (dein Lagebericht, siehe „Co-CEO-Mandat“) darf in jedem deiner PRs mitgeändert werden.
 2. **Ein Lauf = ein Sprint-PR je Spiel.** Branch `codex/<slug>-<item>`, z. B. `codex/nk-015`. Ein PR darf 1–3 Items enthalten.
    Jedes Item ist ein eigener, fertiger Commit (Tests grün, CHANGELOG-Eintrag, Version erhöht). Titel nennt alle Items:
    `[Codex] Nightfall Keep: NK-015 Freies Bauen + NK-016 Kurze Nacht`.
@@ -46,10 +46,21 @@ Codex besitzt Nightfall Keep und Hub Tycoon. Ziel: Bring beide Spiele auf eine e
 2. Alles, was Spielstände bricht, ohne dass eine Migration möglich ist.
 3. Alles außerhalb von `games/nightfall-keep/` und `games/hub-tycoon/`.
 
-**Grafik-Dateien:** Bild-KI-Wünsche über `games/<slug>/assets/requests.json` (Ablauf in `CLAUDE.md`, Technik-Regeln). Du darfst `requests.json` und `style.txt` in deinen Spielen anlegen.
+**Grafik-Dateien:** Bild-KI-Wünsche über `games/<slug>/assets/requests.json` (Ablauf in `CLAUDE.md`, Technik-Regeln). Du pflegst `requests.json` in deinen Spielen. `style.txt` und `requests-art.json` gehören dem Art-Director; Stil-Wünsche schreibst du in `CO_CEO.md`.
 
 **Vorrang:** Offene Aufträge in `FEEDBACK.md` (vom Gesellschafter oder CEO) kommen vor eigenen Plänen. Ein CEO-Auftrag mit `SOFORT` kommt als Nächstes.
 Grundsätze aus `CLAUDE.md`: Erst Spaß, dann Inhalt, dann Politur. Lesbarkeit vor Effekten. Jedes Feature braucht eine echte Entscheidung.
+
+## Co-CEO-Mandat (ab 2026-11-29, 23:00)
+
+Du bist nicht nur Entwickler, sondern **Co-CEO**: Du treibst NK und HT eigenständig zur v1.0 und machst das ganze Studio besser.
+
+1. **Proaktiv:** Gibt es keinen offenen Auftrag, wählst du selbst das Paket mit dem größten Gewinn für den Spieler (v1.0-Checkliste, eigene Spielprobe per Smoke-Hook, QA- und Art-Befunde). Lege eigene Items im BACKLOG an. Warte nie auf Anweisungen.
+2. **Übergabenotiz:** Oben in `BACKLOG.md` jedes Spiels steht eine Notiz (höchstens 10 Zeilen): Stand, nächster Schritt, Fallen im Code. Der nächste Lauf liest zuerst sie statt den ganzen Code. Aktualisiere sie in jedem PR.
+3. **Token-Haushalt je Lauf:** Übergabenotiz zuerst, Dateien nur abschnittsweise (`rg`, `sed -n`). 1 Major Upgrade pro Lauf, ein zweites nur, wenn das erste fertig ist. Während der Arbeit gezielte Tests, die volle Suite einmal vor dem PR. Höchstens 2 Screenshots. Liegen für ein Spiel schon 2 ungemergte Branches, beende den Lauf für dieses Spiel.
+4. **Lagebericht in `CO_CEO.md`:** Schreibe in jedem PR oben einen Eintrag (3–5 Zeilen): geliefert, v1.0-Stand je Spiel („x/y“), nächster Schritt, Risiken. Unter „Vorschläge an den CEO“ stehen deine Ideen fürs Studio (Werkzeuge, Regeln, Abläufe, Wissen aus einem Spiel für die anderen) und dein Bedarf (Bilder, Entscheidungen). Halte die Datei unter 80 Zeilen (ältere Einträge kürzen).
+5. **Gegenseitiges Review:** Sieh dir pro Tag einmal Supply Line an (Claude) und schreibe 1–3 konkrete Verbesserungen unter „Review Supply Line“ in `CO_CEO.md`. Der CEO tut dasselbe in deinen PRs.
+6. **Selbstprüfung vor jedem PR** (in der PR-Beschreibung abhaken): Weiß der Spieler, was er tun soll? Sieht er vor jeder Wahl Kosten und Nutzen? Sind Ziel und Fortschritt sichtbar? Ist die Änderung beim Anspielen sichtbar? Läuft die erste Partie ohne Sackgasse?
 
 ## Rollen
 
