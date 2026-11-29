@@ -34,7 +34,7 @@ export function conquestInfo(state, region) {
   const info = { cost, loot: CONFIG.conquest.loot[region.ring] || 0, newFronts: 0, slots: 0, reason: null };
   for (const g of state.regions) if (g.parent === region.id && !g.owned) info.newFronts++;
   info.newFronts -= 1; // the region itself stops being a front
-  for (const s of state.slots) if (s.regionId === region.id && s.kind !== 'wall') info.slots++;
+  for (const s of state.slots) if (s.regionId === region.id && s.kind === 'build') info.slots++;
   if (state.phase !== 'day') info.reason = 'Erobern geht nur bei Tag';
   else if (region.owned) info.reason = 'Diese Region gehört schon zu deinem Reich';
   else if (!isFrontier(state, region)) info.reason = 'Erobere zuerst eine angrenzende Region';

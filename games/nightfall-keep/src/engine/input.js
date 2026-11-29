@@ -100,6 +100,9 @@ export function attachInput(el, h) {
     h.onZoom?.(p.x, p.y, Math.exp(-e.deltaY * 0.0015));
   }, { passive: false });
 
+  // Canvas taps are handled on pointerup. Cancel the follow-up touch click so
+  // it cannot activate a button in the panel that the tap just opened.
+  el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
   // Block iOS gesture zoom / double-tap zoom on the game surface.
   el.addEventListener('gesturestart', (e) => e.preventDefault());
   el.addEventListener('dblclick', (e) => e.preventDefault());

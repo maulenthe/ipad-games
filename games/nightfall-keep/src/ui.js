@@ -1,8 +1,10 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
+import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { lastNight } from './sim/campaign.js';
 import { buildOptions, conquestInfo } from './sim/actions.js';
+import { synergyBonus } from './sim/synergies.js';
 import { councilReason, hasDecree } from './sim/council.js';
 import { buildCostOf, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 
@@ -289,21 +291,39 @@ export function createUI(root, handlers) {
     sheet.classList.remove('hidden');
   }
 
+  function buildingIcon(type, symbol) {
+    if (type !== 'archer') return el('span', { class: 'opt-icon', 'aria-hidden': 'true' }, symbol);
+    const badge = el('canvas', { class: 'bow-icon', width: 68, height: 68, 'aria-hidden': 'true' });
+    archerBow(badge.getContext('2d'), 34, 34, 38);
+    return badge;
+  }
+
   function openConstruction(state) {
-    const options = Object.entries(CONFIG.buildings).filter(([,def]) => def.slot !== 'feature');
-    buildSheet('Gebäude wählen',
-      ...options.map(([type,def]) => menuButton(def.icon + ' ' + def.name + ' · ' + buildCostOf(state,type) + ' Gold',
-        () => handlers.onPickBuilding(type))));
+    const options = Object.entries(CONFIG.buildings).filter(([, def]) => def.slot !== 'feature');
+    buildSheet('Gebäude wählen', ...options.map(([type, def]) => {
+      const cost = buildCostOf(state, type);
+      const rule = state.campaign === 'short' ? CONFIG.synergies.bonuses[type] : null;
+      return el('button', { class: 'btn option' + (state.gold < cost ? ' poor' : ''),
+        'data-build': type, onclick: () => handlers.onPickBuilding(type) },
+        buildingIcon(type, def.icon),
+        el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, def.name),
+          el('span', { class: 'opt-desc' }, def.desc),
+          el('span', { class: 'opt-stat' }, statLine(state, type)),
+          ...(rule ? [el('span', { class: 'opt-stat' }, 'Neben ' + CONFIG.buildings[rule.neighbor].name + ' · ' + synergyText(rule))] : [])),
+        el('span', { class: 'opt-cost' }, fmt(cost) + ' Gold'));
+    }));
   }
 
   function openPlacement(state, placement) {
-    const { type, slotId, preview } = placement;
+    const { type, slotId, preview, links = [] } = placement;
     const def = CONFIG.buildings[type];
     const base = buildCostOf(state,type);
     const cost = slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor);
     const instruction = def.slot === 'wall' ? 'Tippe auf eine Straße in deinem Reich.' : 'Tippe auf einen freien Ort in deinem Reich.';
     buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
       el('p', {}, preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
+      ...(links.length ? [el('ul', { class: 'placement-links' }, ...links.map(({ beneficiary, rule }) =>
+        el('li', {}, CONFIG.buildings[beneficiary].name + ' · ' + synergyText(rule))))] : []),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
   }
 
@@ -322,7 +342,7 @@ export function createUI(root, handlers) {
         const cost = buildCostOf(state, type);
         const afford = state.gold >= cost;
         body.push(el('button', { class: `btn option${afford ? '' : ' poor'}`, 'data-build': type, onclick: () => handlers.onBuild(slot.id, type) },
-          el('span', { class: 'opt-icon' }, def.icon),
+          buildingIcon(type, def.icon),
           el('span', { class: 'opt-text' },
             el('span', { class: 'opt-name' }, def.name),
             el('span', { class: 'opt-desc' }, def.desc),
@@ -331,10 +351,13 @@ export function createUI(root, handlers) {
       }
     } else {
       const def = buildingDef(b.type, b.level, b.path);
+      const rule = CONFIG.synergies.bonuses[b.type];
+      const supported = rule && !b.ruined && synergyBonus(state, slot, rule.effect);
       body.push(el('div', { class: 'info' },
         el('div', { class: 'opt-name' }, `${def.icon} ${def.name} · Stufe ${b.level}${b.ruined ? ' (Ruine)' : ''}`),
         el('div', { class: 'opt-desc' }, def.desc),
-        el('div', { class: 'opt-stat' }, statLine(state, b.type, b.level, b.path))));
+        el('div', { class: 'opt-stat' }, statLine(state, b.type, b.level, b.path)),
+        ...(supported ? [el('div', { class: 'opt-desc' }, synergyText(rule) + ' durch ' + CONFIG.buildings[rule.neighbor].name)] : [])));
       if (b.ruined) {
         const cost = rebuildCostOf(state, b.type, b.level, b.path);
         body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onRebuild(slot.id) },
@@ -385,18 +408,18 @@ export function createUI(root, handlers) {
     const info = conquestInfo(state, region);
     const f = region.feature ? CONFIG.features[region.feature] : null;
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
-    const gains = ['Platz zum Bauen'];
-    if (f) gains.push(`${f.icon} ${f.name}`);
-    if (info.loot) gains.push(`${fmt(info.loot)} Gold Beute`);
-    const front = info.newFronts > 0 ? `Die Front wird länger: +${info.newFronts} Angriffsrichtung${info.newFronts > 1 ? 'en' : ''}.`
-      : info.newFronts < 0 ? 'Die Front wird kürzer.' : 'Die Zahl der Angriffsrichtungen bleibt gleich.';
+    const gain = (icon, label) => el('li', {}, el('span', { 'aria-hidden': 'true' }, icon), el('strong', {}, label));
+    const front = info.newFronts > 0 ? '+' + info.newFronts + ' Angriffsrichtung' + (info.newFronts === 1 ? '' : 'en')
+      : info.newFronts < 0 ? '−' + Math.abs(info.newFronts) + ' Angriffsrichtung' : 'Angriffsrichtungen bleiben gleich';
     const afford = !info.reason;
     sheet.replaceChildren(
       el('div', { class: 'sheet-head' }, el('h3', {}, region.name), close),
-      el('div', { class: 'info' },
-        el('div', { class: 'opt-desc' }, `Bringt: ${gains.join(' · ')}`),
-        el('div', { class: 'opt-desc' }, front),
-        el('div', { class: 'opt-stat' }, 'Größeres Reich: In jeder Nacht kommen mehr Gegner.')),
+      el('ul', { class: 'region-gains', 'aria-label': 'Eroberungsvorschau' },
+        gain('⌂', '+' + info.slots + ' markierte Bauplätze'),
+        ...(f ? [gain(f.icon, f.name)] : []),
+        ...(info.loot ? [gain('🪙', '+' + fmt(info.loot) + ' Gold Beute')] : []),
+        gain('⚔', front)),
+      el('p', { class: 'opt-desc' }, 'In der Region kannst du frei bauen. Mit einem größeren Reich greifen mehr Gegner an.'),
       el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
         el('span', { class: 'opt-icon' }, '⚑'),
         el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Region erobern'),
