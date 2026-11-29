@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.13.0 – 2026-11-29 · Wartungshalle: Eisen für Feuerkraft oder Munition
+- **Neues Gebäude „Wartungshalle“ (90 Gold, Reiter Türme):** Erforsche dazu „Wartung“ im Ast Logistik (110 FP, nach Kette B). Die Halle wirkt auf alle Türme im Umkreis von 3 Feldern.
+- **Wähle den Modus** im Infopanel der Halle:
+  - *Schnellfeuer:* Die Türme schießen 25 % schneller. Sie brauchen dafür nicht mehr Munition pro Minute.
+  - *Sparbetrieb:* Jeder Schuss braucht 30 % weniger Munition. Die Feuerrate bleibt gleich.
+- **Die Halle braucht Eisen:** 1 Eisen reicht für 30 s Welle. Ohne Eisen wirkt sie nicht. Jedes Eisen für die Halle fehlt deinen Gießereien. Entscheide, wofür du dein Eisen nutzt.
+- **Ein Turm, eine Halle:** Jeder Turm nutzt nur die nächste Halle. Mehrere Hallen addieren sich nicht. Das Dach zeigt den Modus: 2 Pfeile = Schnellfeuer, Pfeil nach unten = Sparbetrieb.
+- **Gut lesbar:** Tippe auf die Halle. Linien zeigen alle Türme, auf die sie wirkt. Beim Bauen markiert die Bauvorschau die Türme im Umkreis. Im Infopanel eines Turms zeigt die Zeile „Wartung“ den Modus.
+- Ein Tipp erklärt die Halle beim ersten Bau. Die Anleitung im Menü nennt sie ebenfalls.
+- Spielstände aus v0.12 laufen weiter.
+
 ## v0.12.0 – 2026-11-29 · Spielgefühl: Bauvorschau, Labor-Pause, klarere Tipps
 - **Bauvorschau am Finger:** Wähle ein Gebäude und ziehe den Finger über die Karte. Du siehst den Umriss, die Reichweite (beim Mörser auch den Mindestabstand) und beim Depot den neuen Netzradius. Lass los, um zu bauen.
   - Rot mit Kreuz: Hier kannst du nicht bauen. Beim Loslassen nennt das Spiel den Grund.

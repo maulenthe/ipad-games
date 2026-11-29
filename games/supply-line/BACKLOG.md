@@ -7,15 +7,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-> **Stand v0.12.0:** Spielgefühl-Pass fertig (SL-018). Nächster Schritt: SL-014 Reparaturwerkstatt und Support-Gebäude.
-> Karte 3 (SL-015) erst nach Rückmeldung des Gesellschafters.
+> **Stand v0.13.0:** Wartungshalle fertig (SL-014). Karte 3 (SL-015) wartet auf die Rückmeldung des Gesellschafters.
+> Nächster Schritt: SL-019 Lieferroute sichtbar machen (aus den Ideen hochgezogen). Danach SL-015, sobald der Gesellschafter gespielt hat.
 > Offene Frage: Der solide Bot verliert auf „Eisern“ in Welle 12. Er verliert auch auf „Normal“ 9 Leben in Welle 10–12. Ob ein Mensch „Eisern“ gewinnt, zeigt erst ein Spieltest. Stelle sonst die Werte in `CONFIG.difficulty` nach.
+> Hinweis Balancing: Der solide Bot steht vor Welle 38 auf der Kippe. 90 Gold weniger in Welle 31 kosten ihn den Sieg. Prüfe Änderungen am Balancing deshalb immer mit mehreren Varianten.
 
-### SL-014 Reparaturwerkstatt und Support-Gebäude
-Ziel: Ein zweites Support-Gebäude neben dem Signalturm, das eine neue Entscheidung schafft (VISION §6). Erst Spec prüfen, dann bauen.
-- [ ] Schreibe vor dem Bauen die Regel in VISION §6 aus (Wirkung, Kosten, Gut, Gegenspieler). Die Werkstatt braucht einen Grund im Spiel: Prüfe, ob Gegner Türme beschädigen sollen oder ob die Werkstatt Munition spart.
-- [ ] Werte in `config.js`, Freischaltung im Technologiebaum, Infopanel, Tipp beim ersten Bau.
-- [ ] Jede Regel mit Test. Bot-Ergebnisse auf beiden Karten bleiben in den heutigen Grenzen.
+### SL-019 Lieferroute sichtbar machen
+Ziel: Der Spieler sieht, woher ein Turm seine Munition bekommt und wo der Nachschub hängt (Lesbarkeit vor Effekten).
+- [ ] Wenn du einen Turm oder eine Fabrik antippst, hebe die Route der letzten Lieferungen über die Depots hervor (dezent, 2 s).
+- [ ] Zeige auf der Route das Depot mit Engpass (rot, mit Symbol, nicht nur Farbe).
+- [ ] Test für die Routen-Daten (rein, ohne DOM). Kein Einfluss auf die Simulation.
 
 ## Später
 
@@ -25,7 +26,6 @@ Ziel: Ein zweites Support-Gebäude neben dem Signalturm, das eine neue Entscheid
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- **Lieferroute sichtbar machen:** Beim Antippen eines Turms kurz die Route seiner letzten Lieferung hervorheben.
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
 - **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.
@@ -33,6 +33,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-014 Wartungshalle (statt Reparaturwerkstatt, Regel in VISION §6): Forschung „Wartung“ (Logistik, nach Kette B), 90 Gold, Umkreis 3, nächste Halle zählt, 1 Eisen pro 30 s Welle, Modi Schnellfeuer (+25 % Feuerrate, gleiche Munition pro Minute) und Sparbetrieb (−30 % Munition). Infopanel mit Modus-Wahl, Linien zu gewarteten Türmen, Bauvorschau, Tipp. Bot mit 3 Hallen im Sparbetrieb gewinnt Welle 40 mit 7 statt 3 Leben (Schnellfeuer: 2 Leben) – v0.13.0
 
 - SL-018 Spielgefühl-Pass: Bauvorschau am Finger (Reichweite, Mindestabstand, Netzradius, Ziehen + Loslassen baut, Bauleiste bricht ab, Baumodus mit 2-Finger-Kamera), Labor-Pause, Niederlage-Tipp mit Gegnerart und Konter (`stats.livesBy`), Wellenvorschau je Steg mit Stegnamen auf der Karte, gedämpfter Wellenknopf vor Tutorial-Schritt „wave“. Bots unverändert – v0.12.0
 

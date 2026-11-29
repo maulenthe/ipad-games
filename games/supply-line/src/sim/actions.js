@@ -8,6 +8,7 @@ import { research, checkDepotUpgrade, nextDepotStage } from './tech.js';
 import { upgradeTower } from './towers.js';
 import { isOver } from './state.js';
 import { recordSpend } from './stats.js';
+import { setMode } from './service.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
 export function refundFor(b) {
@@ -90,6 +91,12 @@ export function applyAction(state, action) {
       if (!b || !def(b.type).lab) return { ok: false, reason: 'Nur für Labore' };
       b.paused = !!action.on;
       return { ok: true };
+    }
+    case 'setService': {
+      // SL-014: Wartungshalle mode – "rapid" (Schnellfeuer) or "save" (Sparbetrieb).
+      const b = state.buildings.find((x) => x.id === action.id);
+      if (!b || !def(b.type).service) return { ok: false, reason: 'Nur für Wartungshallen' };
+      return setMode(b, action.mode);
     }
     case 'setPriority': {
       const b = state.buildings.find((x) => x.id === action.id);

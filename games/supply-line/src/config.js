@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.12.0',
+  version: '0.13.0',
 };
 
 export const CONFIG = {
@@ -380,6 +380,24 @@ export const CONFIG = {
       support: { radius: 3, rangeBonus: 0.15 }, // towers within radius get +15 % range
       hint: 'Türme im Umkreis von 3 Feldern: +15 % Reichweite. Braucht keine Munition',
     },
+    // SL-014 (VISION §6): maintains the towers in its radius with iron. A tower is served only by
+    // the nearest hall in reach. 1 iron lasts ironSeconds of wave time (only while it serves a tower).
+    // Modes: interval / rate (fires faster) and ammo per shot × ammo.
+    servicehall: {
+      name: 'Wartungshalle', short: 'Wartung', size: 1, cost: 90, category: 'tuerme', tech: 'service',
+      support: { radius: 3 },
+      service: {
+        ironSeconds: 30,
+        modes: {
+          // rapid: more shots, each needs less ammo (ammo per minute stays the same: 1.25 × 0.8 = 1).
+          rapid: { name: 'Schnellfeuer', rate: 1.25, ammo: 0.8, desc: '+25 % Feuerrate. Die Türme brauchen dafür nicht mehr Munition pro Minute.' },
+          save: { name: 'Sparbetrieb', ammo: 0.7, desc: '−30 % Munition pro Schuss. Die Feuerrate bleibt gleich.' },
+        },
+        order: ['rapid', 'save'], // first = mode of a new hall
+      },
+      inCap: { iron: 4 },
+      hint: 'Wirkt auf Türme im Umkreis von 3 Feldern. Braucht 1 Eisen pro 30 s Welle',
+    },
     lab: {
       name: 'Labor', short: 'Labor', size: 1, cost: 60, category: 'logistik',
       // Consumes one unit per cycle; better goods give more research points (VISION §8).
@@ -393,11 +411,11 @@ export const CONFIG = {
   buildTabs: [
     { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine'] },
     { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder'] },
-    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal'] },
+    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall'] },
     { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
   ],
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
-  priority: { towerHigh: -1, tower: 0, processor: 1, lab: 2, hq: 3 },
+  priority: { towerHigh: -1, tower: 0, support: 1, processor: 1, lab: 2, hq: 3 }, // support = Wartungshalle (iron)
   // Tower targeting modes (VISION §6). First entry is the default.
   targetModes: ['first', 'last', 'strong', 'near'],
 
@@ -418,6 +436,7 @@ export const CONFIG = {
       depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Baue Depots und HQ auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.' },
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },
       depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Baue Depots und HQ auf Stufe III aus: noch mehr Netzradius und Durchsatz.' },
+      service: { branch: 'logistik', name: 'Wartung', cost: 110, requires: ['chainB'], desc: 'Schaltet die Wartungshalle frei. Sie macht Türme mit Eisen schneller oder sparsamer.' },
       ammoEff: { branch: 'feuerkraft', name: 'Munitionseffizienz', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
       reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
       signal: { branch: 'feuerkraft', name: 'Signaltechnik', cost: 100, requires: [], desc: 'Schaltet den Signalturm frei: +15 % Reichweite für Türme im Umkreis.' },

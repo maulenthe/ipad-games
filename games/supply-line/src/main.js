@@ -23,6 +23,7 @@ import { getMap, mapIds } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level } from './sim/difficulty.js';
 import { placementPreview } from './placement.js';
+import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -164,6 +165,10 @@ const ui = createUI(document.getElementById('ui'), {
     const r = dispatch({ type: 'pauseLab', id, on });
     if (r.ok) ui.showToast(on ? 'Labor pausiert. Es nimmt keine Güter mehr.' : 'Labor forscht wieder');
   },
+  onService(id, mode) {
+    const r = dispatch({ type: 'setService', id, mode });
+    if (r.ok) ui.showToast(`Wartungshalle: ${CONFIG.buildings.servicehall.service.modes[mode].name}`);
+  },
   onToggleNet() { netOverlay = !netOverlay; },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
@@ -270,6 +275,7 @@ const STATUS_TEXT = {
   tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine {ammo}. Prüfe den Nachschub!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
   producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Nachschub (Türme haben Vorrang)', 'warn'], paused: ['Pausiert: nimmt keine Güter', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+  hall: { working: ['In Betrieb', 'good'], noInput: ['Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.', 'warn'], idle: ['Kein Turm im Umkreis', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf {missing}', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
 };
 
@@ -369,6 +375,7 @@ function infoModel() {
   let upgrade = null;
   let paths = null;
   let lab = null;
+  let hall = null;
   const loadLine = () => {
     const lvl = depotLoadLevel(b);
     lines.push(['Auslastung', `${Math.round(Math.min(1, b.load) * 100)} % · ${LOAD_TEXT[lvl][0]}`]);
@@ -385,6 +392,16 @@ function infoModel() {
     }
     lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
     upgrade = upgradeModel(b);
+  } else if (d.service) {
+    // SL-014: Wartungshalle – mode, served towers, iron stock and how long the loaded iron lasts.
+    status = STATUS_TEXT.hall[b.status] ?? ['', 'good'];
+    const m = modeOf(b);
+    const S = d.service;
+    lines.push(['Wirkung', m.rate ? `+${Math.round((m.rate - 1) * 100)} % Feuerrate` : `−${Math.round((1 - m.ammo) * 100)} % Munition`]);
+    lines.push(['Gewartete Türme', `${servedCount(state, b)} · Umkreis ${d.support.radius} Felder`]);
+    lines.push(['Eisen', `${b.input.iron} / ${capOf(state, b, 'iron')} · Vorrat ${Math.ceil(b.charge ?? 0)} s`]);
+    lines.push(['Verbrauch', `1 Eisen pro ${S.ironSeconds} s Welle`]);
+    hall = { mode: b.mode, modes: S.order.map((id) => ({ id, name: S.modes[id].name, desc: S.modes[id].desc })) };
   } else if (kind === 'support') {
     status = online ? ['Sendet', 'good'] : ['Außerhalb des Netzes', 'bad'];
     const n = state.buildings.filter((t) => def(t.type).tower && signalFactor(state, t) > 1).length;
@@ -415,12 +432,18 @@ function infoModel() {
       const t = towerStats(b);
       const one = CONFIG.goods[t.ammo].one;
       lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`]);
-      const perShot = ammoUse(state, t.ammoPerShot);
-      lines.push(['Verbrauch', `${fmtNum(perShot)}/Schuss · ${rate(b, 'used', t.ammo, (60 / t.interval) * perShot)}`]);
+      // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
+      const fast = rateFactor(state, b);
+      const thrift = ammoFactor(state, b);
+      const perShot = ammoUse(state, t.ammoPerShot) * thrift;
+      lines.push(['Verbrauch', `${fmtNum(perShot)}/Schuss · ${rate(b, 'used', t.ammo, (60 * fast / t.interval) * perShot)}`]);
       if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} pro Stoß`], ['Brand', `${fmtNum(t.burnDps)} / s für ${fmtNum(t.burnTime)} s`]);
       else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} pro Blitz · ${t.chain} Sprünge`], ['Schild', `${t.shieldMul}× Schaden am Schild`]);
       else lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${t.ammoPerShot} ${goodName(t.ammo)}` : one}`]);
-      lines.push(['Feuerrate', `${Math.round(60 / t.interval)} Schuss / min`]);
+      lines.push(['Feuerrate', `${Math.round((60 * fast) / t.interval)} Schuss / min`]);
+      const h = hallOf(state, b);
+      // The values above already include the hall; this line names it (or why it does not work).
+      if (h) lines.push(['Wartung', h.charge > 0 ? modeOf(h).name : 'Halle ohne Eisen']);
       if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · ')]);
       if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`]);
       const sig = signalFactor(state, b);
@@ -444,7 +467,7 @@ function infoModel() {
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab,
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall,
     refund: d.fixed ? null : refundFor(b),
   };
 }

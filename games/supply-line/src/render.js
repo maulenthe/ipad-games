@@ -7,6 +7,7 @@ import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 import { capOf } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
+import { servedTowers } from './sim/service.js';
 
 const A = CONFIG.anim;
 const TAU = Math.PI * 2;
@@ -426,6 +427,35 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.globalAlpha *= 1 - ph;
       ctx.beginPath(); ctx.arc(cx, y + s * 0.2, s * (0.14 + ph * 0.25), 0, TAU); ctx.stroke();
       ctx.globalAlpha /= (1 - ph) || 1;
+      break;
+    }
+    case 'servicehall': {
+      // SL-014: hall with a pitched copper roof, a brass gear that turns while it maintains towers,
+      // and the mode sign on the roof: two chevrons = Schnellfeuer, arrow down = Sparbetrieb.
+      roundBox(ctx, x + m, y + s * 0.36, s - 2 * m, s * 0.54, R, THEME.steel, THEME.outline);
+      ctx.fillStyle = THEME.copperDark;
+      ctx.beginPath();
+      ctx.moveTo(x + m * 0.5, y + s * 0.4); ctx.lineTo(cx, y + s * 0.1); ctx.lineTo(x + s - m * 0.5, y + s * 0.4);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
+      const rot = b && b.working ? time * 1.6 : 0;
+      gear(ctx, cx, y + s * 0.63, s * 0.18, 8, THEME.brass, rot);
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.arc(cx, y + s * 0.63, s * 0.07, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.steam;
+      ctx.lineWidth = s * 0.045;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if ((b?.mode ?? 'rapid') === 'save') {
+        ctx.moveTo(cx, y + s * 0.19); ctx.lineTo(cx, y + s * 0.33);
+        ctx.moveTo(cx - s * 0.06, y + s * 0.27); ctx.lineTo(cx, y + s * 0.33); ctx.lineTo(cx + s * 0.06, y + s * 0.27);
+      } else {
+        for (const ox of [-0.05, 0.04]) {
+          ctx.moveTo(cx + s * (ox - 0.03), y + s * 0.2); ctx.lineTo(cx + s * (ox + 0.03), y + s * 0.26); ctx.lineTo(cx + s * (ox - 0.03), y + s * 0.32);
+        }
+      }
+      ctx.stroke();
+      ctx.lineCap = 'butt';
       break;
     }
     default:
@@ -914,6 +944,8 @@ export function createRenderer(canvas) {
           ctx.fillText('★', x + 9, y + s * 0.3);
         }
         if (b.status === 'offline') badge(x + 8, y + s - 16, THEME.danger, 'x');
+      } else if (d.service) {
+        bar(x + 6, y + s - 7, s - 12, 4, b.input.iron / d.inCap.iron, THEME.goods.iron);
       } else if (d.lab) {
         const g = b.input.iron >= 1 ? 'iron' : 'bolts';
         bar(x + 6, y + s - 7, s - 12, 4, b.input[g] / capOf(state, b, g), THEME.goods[g]);
@@ -950,11 +982,21 @@ export function createRenderer(canvas) {
           }
         }
         if (d.support) {
-          ctx.strokeStyle = THEME.signal;
+          ctx.strokeStyle = d.service ? THEME.service : THEME.signal;
           ctx.lineWidth = 2.5;
           ctx.setLineDash([4, 6]);
           ctx.beginPath(); ctx.arc(c.x * T, c.y * T, d.support.radius * T, 0, TAU); ctx.stroke();
           ctx.setLineDash([]);
+        }
+        if (d.service) {
+          // SL-014: a line and a ring to every tower this hall maintains.
+          ctx.strokeStyle = THEME.service;
+          ctx.lineWidth = 2;
+          for (const t of servedTowers(state, b)) {
+            const tc = centerOf(t);
+            ctx.beginPath(); ctx.moveTo(c.x * T, c.y * T); ctx.lineTo(tc.x * T, tc.y * T); ctx.stroke();
+            ctx.beginPath(); ctx.arc(tc.x * T, tc.y * T, T * 0.48, 0, TAU); ctx.stroke();
+          }
         }
         if (d.depot) {
           ctx.strokeStyle = THEME.netRing;
@@ -989,8 +1031,14 @@ export function createRenderer(canvas) {
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(cx, cy, g.net * T, 0, TAU); ctx.stroke();
     }
+    if (g.serves) {
+      // SL-014: towers a new Wartungshalle would reach get a ring.
+      ctx.strokeStyle = g.ok ? THEME.service : THEME.ghostBadEdge;
+      ctx.lineWidth = 2;
+      for (const t of g.serves) { ctx.beginPath(); ctx.arc(t.x * T, t.y * T, T * 0.48, 0, TAU); ctx.stroke(); }
+    }
     if (g.support) {
-      ctx.strokeStyle = g.ok ? THEME.signal : THEME.ghostBadEdge;
+      ctx.strokeStyle = g.ok ? (g.service ? THEME.service : THEME.signal) : THEME.ghostBadEdge;
       ctx.lineWidth = 2.5;
       ctx.setLineDash([4, 6]);
       ctx.beginPath(); ctx.arc(cx, cy, g.support * T, 0, TAU); ctx.stroke();

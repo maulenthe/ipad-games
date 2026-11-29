@@ -66,7 +66,7 @@ export function signalFactor(state, b) {
     const net = getNetwork(state);
     for (const s of state.buildings) {
       const sup = def(s.type).support;
-      if (!sup || !net.online(s)) continue;
+      if (!sup?.rangeBonus || !net.online(s)) continue; // the Wartungshalle has a radius but no range bonus
       const sc = centerOf(s);
       for (const t of state.buildings) {
         if (!def(t.type).tower) continue;

@@ -84,6 +84,7 @@ export const THEME = {
   },
   bolt: '#bfe6ff',
   signal: 'rgba(127,209,196,0.55)',
+  service: 'rgba(212,162,76,0.75)', // Wartungshalle radius and links to the towers it maintains (SL-014)
   boltCore: '#ffffff',
   heal: 'rgba(127,191,154,0.5)',
   shieldRing: '#7fc4e8',

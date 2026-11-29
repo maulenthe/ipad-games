@@ -54,6 +54,9 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Labor** | Macht aus Bolzen Forschungspunkte. Bekommt Nachschub nach Türmen und Fabriken. Ein **pausiertes** Labor nimmt keine Güter und forscht nicht. | Forschungszentrum |
 | **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**), Tesla-Spule (kurz **Tesla**). | Geschütz |
 | **Signalturm** | Gebäude ohne Munition. Türme im Umkreis von 3 Feldern bekommen +15 % Reichweite. Mehrere Signaltürme addieren sich nicht. | Radar, Funkturm |
+| **Wartungshalle** | Gebäude im Reiter Türme. Wirkt mit Eisen auf die Türme im Umkreis von 3 Feldern. Kurzname: **Wartung**. | Werkstatt, Reparaturwerkstatt |
+| **Wartung** | Wirkung der nächsten Wartungshalle auf einen Turm. Auch Name der Forschung, die die Halle freischaltet. | Reparatur, Service |
+| **Schnellfeuer / Sparbetrieb** | Die 2 Modi der Wartungshalle. Schnellfeuer: +25 % Feuerrate bei gleicher Munition pro Minute. Sparbetrieb: −30 % Munition pro Schuss. | Turbo, Sparmodus |
 | **Blitz** | Eine Entladung der Tesla-Spule. Springt vom Ziel zu weiteren Gegnern (**Sprünge**). | Strahl, Schuss (bei Tesla) |
 | **Betäubung** | Ein Gegner bleibt kurz stehen. | Stun |
 | **Stoß** | Ein Schuss des Flammenwerfers. Trifft alle Bodengegner im Kegel. | Strahl |
@@ -116,4 +119,4 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Rekord** | Bestes Ergebnis aller Partien auf diesem Gerät, je Karte und Schwierigkeit: mehr Wellen, bei Sieg mehr Leben übrig. | Highscore, Bestleistung |
 | **Schwierigkeit** | Leicht, Normal oder Eisern. Ändert Lebenspunkte der Gegner und Start-Leben (Leicht auch Start-Gold). Wählbar bei „Neue Partie“. | Level, Modus, Stufe |
 | **Endlos-Modus** | Nach dem Sieg: „Weiterspielen (Endlos)“. Die Wellen wachsen weiter, bis deine Leben aufgebraucht sind. Der Rekord zählt die erreichte Welle. | Endlosspiel, Survival |
-| **Ausgaben-Bereiche** | Industrie (Rohstoffe und Verarbeitung), Türme (mit Ausbau und Signalturm), Netz und Labor (Depots, HQ-Ausbau, Labore). | Kategorien |
+| **Ausgaben-Bereiche** | Industrie (Rohstoffe und Verarbeitung), Türme (mit Ausbau, Signalturm und Wartungshalle), Netz und Labor (Depots, HQ-Ausbau, Labore). | Kategorien |

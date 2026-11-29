@@ -10,7 +10,7 @@ function signalAt(state, cx, cy) {
   const net = getNetwork(state);
   for (const s of state.buildings) {
     const sup = def(s.type).support;
-    if (!sup || !net.online(s)) continue;
+    if (!sup?.rangeBonus || !net.online(s)) continue;
     const c = centerOf(s);
     if (Math.hypot(c.x - cx, c.y - cy) <= sup.radius + 1e-9) return true;
   }
@@ -19,7 +19,7 @@ function signalAt(state, cx, cy) {
 
 /**
  * Preview of building `type` at (col, row):
- * { type, col, row, size, cx, cy, ok, reason, range, minRange, net, support, signal } (radii in tiles, 0 = none).
+ * { type, col, row, size, cx, cy, ok, reason, range, minRange, net, support, signal, service, serves } (radii in tiles, 0 = none).
  * range already includes the signal bonus (towers are built at tier 0).
  */
 export function placementPreview(state, type, col, row) {
@@ -29,7 +29,7 @@ export function placementPreview(state, type, col, row) {
   const p = {
     type, col, row, size, cx: col + size / 2, cy: row + size / 2,
     ok: check.ok, reason: check.ok ? null : check.reason,
-    range: 0, minRange: 0, net: 0, support: 0, signal: false,
+    range: 0, minRange: 0, net: 0, support: 0, signal: false, service: false, serves: null,
   };
   if (!d) return p;
   if (d.tower) {
@@ -40,5 +40,15 @@ export function placementPreview(state, type, col, row) {
   }
   if (d.depot) p.net = d.depot.radius;
   if (d.support) p.support = d.support.radius;
+  if (d.service) {
+    // SL-014: towers in reach of the new hall (centres in tiles). They switch to it if it is their nearest hall.
+    p.service = true;
+    p.serves = [];
+    for (const t of state.buildings) {
+      if (!def(t.type).tower) continue;
+      const c = centerOf(t);
+      if (Math.hypot(c.x - p.cx, c.y - p.cy) <= d.support.radius + 1e-9) p.serves.push(c);
+    }
+  }
   return p;
 }

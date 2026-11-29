@@ -71,7 +71,26 @@ Höhere Stufen kosten Gold **und** erhöhen den Munitionsverbrauch oder brauchen
 | **Flammenwerfer** | kurze Reichweite, Schaden über Zeit, gegen Schwärme | *Glut:* längeres Brennen → brennende Pfütze auf dem Pfad → Inferno | *Druck:* Reichweite → Panzerbrechend (ignoriert Rüstung) → Feuerwalze |
 | **Tesla-Spule** | Kettenblitz, zerstört Schilde | *Kette:* +2 Sprünge → +4 Sprünge → Gewitterturm | *Überladung:* Betäubung → Schildbrecher (doppelter Schaden an Schilden) → Überlast-Puls (Flächen-EMP) |
 
-Zusatzgebäude: **Signalturm** (Support, Reichweite +15 % für Türme im Umkreis), **Reparaturwerkstatt** (später).
+Zusatzgebäude: **Signalturm** (Support, Reichweite +15 % für Türme im Umkreis) und **Wartungshalle** (siehe unten).
+
+### Wartungshalle (SL-014, ersetzt die geplante „Reparaturwerkstatt“)
+
+**Entscheidung:** Gegner beschädigen keine Türme. Ein Reparatursystem wäre Pflege ohne Entscheidung (Klickorgie)
+und würde das Balancing aller 40 Wellen verschieben. Die Halle wirkt stattdessen auf den Nachschub: Sie tauscht Eisen gegen Feuerkraft oder gegen Munition.
+
+| Regel | Wert (in `config.js`) |
+|---|---|
+| Freischaltung | Forschung **„Wartung“** (Logistik, 110 FP, braucht „Kette B“) |
+| Kosten | 90 Gold, Reiter „Türme“ |
+| Umkreis | 3 Felder. Ein Turm bekommt nur die Wartung der **nächsten** Halle im Netz. Mehrere Hallen addieren sich nicht. |
+| Gut | **Eisen** (Eingang 4). 1 Eisen reicht für 30 s Wellenzeit. Die Halle verbraucht nur Eisen, wenn eine Welle läuft und ein Turm im Umkreis steht. |
+| Modus **Schnellfeuer** | +25 % Feuerrate. Jeder Schuss braucht 20 % weniger Munition, die Munition pro Minute bleibt gleich. |
+| Modus **Sparbetrieb** | −30 % Munition pro Schuss. Die Feuerrate bleibt gleich. |
+| Nachschub-Rang | wie Fabriken: nach Türmen, vor Laboren |
+
+**Gegenspieler:** Die Gießerei und das Labor brauchen dasselbe Eisen. Jedes Eisen für die Halle fehlt dem Dampfmörser.
+**Die Entscheidung:** Fehlen der Front Bolzen, wähle Sparbetrieb. Hat die Front genug Munition, aber zu wenig Feuerkraft, wähle Schnellfeuer.
+Ohne Eisen wirkt die Halle nicht (Anzeige „Wartet auf Eisen“).
 
 Jeder Turm zeigt: **Munitionsbalken** (rot blinkend bei leer), Reichweitenkreis bei Auswahl, Zielmodus (Erster / Letzter / Stärkster / Nächster).
 
@@ -95,7 +114,7 @@ die Gegnertypen der nächsten Welle als Icons.
 - **Labor** (Gebäude) wandelt Güter in **Forschungspunkte (FP)** um (verbraucht z. B. Bolzen, Eisen, Brandöl, Spulen – höhere Güter = mehr FP).
 - Drei Äste mit je 5–6 Knoten, Knoten kosten FP und setzen Vorgänger voraus:
   - **Industrie:** Kette B → Kette C → Kette D, schnellere Produktion, Doppelschicht (+25 % Output).
-  - **Logistik:** Depot II, Depot III, Lagerhaus, Express-Drohnen (+Durchsatz), Prioritätsrouten.
+  - **Logistik:** Depot II, Depot III, Lagerhaus, Wartung (Wartungshalle, braucht Kette B), Express-Drohnen (+Durchsatz), Prioritätsrouten.
   - **Feuerkraft:** Stufe-3-Upgrades freischalten, Signalturm, Munitionseffizienz (−20 % Verbrauch), Notreserve (Türme speichern mehr Munition).
 - Die Wahl des Asts ist eine echte Entscheidung: Wer früh Ketten freischaltet, hat schwächere Logistik und umgekehrt.
 

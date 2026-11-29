@@ -188,7 +188,7 @@ export function createUI(root, handlers) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; }
       return;
     }
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower, model.upgrade, model.paths, model.lab]);
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => l[0]), model.refund, model.tower, model.upgrade, model.paths, model.lab, model.hall]);
     if (struct !== infoStruct) {
       infoStruct = struct;
       const status = el('div', { class: 'status' });
@@ -240,6 +240,17 @@ export function createUI(root, handlers) {
         parts.push(el('div', { class: 'muted small' }, model.lab.paused
           ? 'Das Labor behält seine Güter und nimmt keine neuen.'
           : 'Pausiere das Labor, wenn deine Türme die Güter brauchen.'));
+      }
+      if (model.hall) {
+        // SL-014: one mode per hall – Schnellfeuer or Sparbetrieb. The text below explains the trade-off.
+        const id = model.id;
+        const cur = model.hall.modes.find((m) => m.id === model.hall.mode) ?? model.hall.modes[0];
+        parts.push(el('div', { class: 'ctl-label' }, 'Modus'),
+          el('div', { class: 'seg two' }, ...model.hall.modes.map((m) => el('button', {
+            class: `seg-btn${m.id === cur.id ? ' active' : ''}`,
+            onclick: () => handlers.onService(id, m.id),
+          }, m.name))),
+          el('div', { class: 'muted small' }, cur.desc));
       }
       if (model.upgrade) {
         const id = model.id;
@@ -444,6 +455,7 @@ export function createUI(root, handlers) {
         el('li', {}, 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen erzeugen einen Engpass.'),
         el('li', {}, 'Tippe auf ein Gebäude für Infos. Abriss gibt 70 % zurück.'),
         el('li', {}, 'Baue Türme aus. Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3.'),
+        el('li', {}, 'Die Wartungshalle (Forschung „Wartung“) braucht Eisen. Wähle Schnellfeuer für mehr Feuerrate oder Sparbetrieb für weniger Munition.'),
         el('li', {}, 'Baue ein Labor für Forschung. Pausiere es, wenn deine Türme die Bolzen brauchen. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
         el('li', {}, 'Halte 40 Wellen. Nach dem Sieg spielst du mit „Weiterspielen (Endlos)“ weiter, bis deine Leben aufgebraucht sind.'),
       ),

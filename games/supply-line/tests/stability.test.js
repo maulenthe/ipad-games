@@ -27,9 +27,12 @@ function randomAction(drv, s) {
       : { type: 'demolish', col: randInt(drv, -1, map.cols), row: randInt(drv, -1, map.rows) };
     case 4: return { type: 'startWave' };
     case 5: return { type: 'setTarget', id: anyId(), mode: pick(drv, MODES) };
-    case 6: return random(drv) < 0.5
-      ? { type: 'setPriority', id: anyId(), high: random(drv) < 0.5 }
-      : { type: 'pauseLab', id: anyId(), on: random(drv) < 0.5 }; // SL-018
+    case 6: {
+      const r = random(drv);
+      if (r < 0.4) return { type: 'setPriority', id: anyId(), high: random(drv) < 0.5 };
+      if (r < 0.7) return { type: 'pauseLab', id: anyId(), on: random(drv) < 0.5 }; // SL-018
+      return { type: 'setService', id: anyId(), mode: pick(drv, ['rapid', 'save', 'unknown']) }; // SL-014
+    }
     case 7: return { type: 'research', node: pick(drv, NODES) };
     case 8: return { type: 'upgradeTower', id: anyId(), path: randInt(drv, -1, 2) };
     default: return { type: 'upgradeDepot', id: anyId() };

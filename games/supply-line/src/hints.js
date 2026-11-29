@@ -63,6 +63,13 @@ export function tipCandidates(state, tool = null) {
       }
     }
   }
+  // SL-014: Wartungshalle – once researched, and on the first build (mode choice + iron).
+  if (has('servicehall')) {
+    const M = CONFIG.buildings.servicehall.service.modes;
+    out.push({ id: 'service', text: `Die Wartungshalle braucht Eisen. Tippe auf sie und wähle ${M.rapid.name} (+${Math.round((M.rapid.rate - 1) * 100)} % Feuerrate) oder ${M.save.name} (−${Math.round((1 - M.save.ammo) * 100)} % Munition).` });
+  } else if (build && !tool && hasTech(state, 'service')) {
+    out.push({ id: 'serviceFree', text: 'Wartung ist frei. Baue eine Wartungshalle zwischen mehrere Türme, denn sie wirkt auf alle Türme im Umkreis.' });
+  }
   // First steps (for players who skipped the tutorial).
   if (state.wave <= 2) {
     if (!has('sawmill')) out.push({ id: local('sawmill'), text: `Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder ${where.forest}.` });

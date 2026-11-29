@@ -4,6 +4,7 @@ import { getMap, pointOnPath, routeLen } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
 import { towerStats, signalFactor } from './towers.js';
+import { rateFactor, ammoFactor } from './service.js';
 import { recordKill, recordEarn, recordLeak } from './stats.js';
 
 const tmp = { x: 0, y: 0 };
@@ -164,7 +165,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
 
 /** Takes ammo for `units` shots-worth (fractional debt for "Munitionseffizienz"). */
 function consumeAmmo(state, b, good, units) {
-  b.ammoDebt += ammoUse(state, units);
+  b.ammoDebt += ammoUse(state, units) * ammoFactor(state, b); // Sparbetrieb (SL-014)
   const take = Math.min(b.input[good], Math.floor(b.ammoDebt + 1e-9));
   b.ammoDebt = Math.max(0, b.ammoDebt - take);
   b.input[good] -= take;
@@ -195,7 +196,7 @@ export function stepTowers(state, dt) {
     const target = findTarget(state, c.x, c.y, range, b.target, t.minRange, t.ground);
     if (!target) { b.cooldown = CONFIG.combat.rescan; continue; } // look again a moment later
     if (t.splash && state.shells.length >= CONFIG.combat.maxShells) continue;
-    b.cooldown = t.interval;
+    b.cooldown = t.interval / rateFactor(state, b); // Schnellfeuer (SL-014)
     b.shots += 1;
     state.stats.shots += 1;
     if (t.cone) {

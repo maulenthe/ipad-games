@@ -7,6 +7,7 @@ import { refillTokens, stepProduction, dispatch, stepCarriers } from './logistic
 import { stepEnemies, stepTowers, stepShells, stepMines, stepPuddles, stepFx } from './combat.js';
 import { stepWaves, checkWaveEnd } from './waves.js';
 import { newStats } from './stats.js';
+import { stepService } from './service.js';
 import { level } from './difficulty.js';
 
 export const SAVE_VERSION = 13;
@@ -64,6 +65,7 @@ export function step(state, dt) {
   stepProduction(state, dt);
   dispatch(state);
   stepCarriers(state, dt);
+  stepService(state, dt);
   stepWaves(state, dt);
   stepEnemies(state, dt);
   stepTowers(state, dt);
