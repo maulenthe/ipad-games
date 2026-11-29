@@ -217,6 +217,7 @@ textarea {
 .acquisition-choice .row b { white-space: nowrap; }
 .acquisition-meter { display: block; height: 8px; width: 100%; accent-color: var(--c-accent); }
 .lease-badge { margin-left: 5px; }
+.destination-queue .meter { height: 4px; margin: 0 0 6px; }
 .fleet-plane { gap: 8px; }
 
 .airport-upgrade { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px;

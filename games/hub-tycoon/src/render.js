@@ -7,16 +7,15 @@ import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { LAND, WATER } from './mapdata.js';
 import { CITY, MAP_BOUNDS, project, arcControl, arcPoint } from './sim/geo.js';
-import { capacity } from './sim/demand.js';
-import { waitingTotal } from './sim/state.js';
-import { drawCitySymbol } from './shapes.js';
+import { capacity, queueStatus } from './sim/demand.js';
+import { destinationColor, drawCitySymbol } from './shapes.js';
 
 const K = THEME.color;
 const L = THEME.line;
 const RADIUS = { 1: 9, 2: 11, 3: 13.5 }; // screen px by city size
-const WARN_SHARE = 0.7;
 const NEW_CITY_DAYS = 4; // pulse + fade-in duration of a new city
 const CHECK_DAYS = 0.4; // how long the arrival tick stays visible
+const QUEUE_WIDTH = 107; // screen pixels
 const tmp = { x: 0, y: 0, angle: 0 };
 
 const landPaths = LAND.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
@@ -42,6 +41,8 @@ export function createRenderer(canvas) {
   // Static map layer, re-rendered only when the camera or viewport changes.
   const mapLayer = document.createElement('canvas');
   const mctx = mapLayer.getContext('2d');
+  const queues = new WeakMap();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let mapKey = '';
   let dpr = 1;
 
@@ -218,14 +219,17 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawAirports(state, view, px, now) {
+  function drawAirports(state, cam, view, px, now) {
     const showOpeningPair = openingGoal(state) === 'route';
+    const left = cam.x - cam.viewW / 2 * px;
+    const right = cam.x + cam.viewW / 2 * px;
+    const top = cam.y - cam.viewH / 2 * px;
+    const bottom = cam.y + cam.viewH / 2 * px;
     ctx.textBaseline = 'middle';
     for (const id of state.unlocked) {
       const c = CITY[id];
       const ap = state.airports[id];
       const r = airportRadius(id, ap.upgrades.terminal) * px;
-      const share = Math.min(1, waitingTotal(ap) / capacity(id, state));
       const age = state.day - (ap.since ?? 0);
       const fresh = ap.since > 0 && age < NEW_CITY_DAYS;
       const appear = fresh ? Math.min(1, age / 1.2) : 1;
@@ -241,41 +245,12 @@ export function createRenderer(canvas) {
         ctx.globalAlpha = 1;
       }
 
-      // Overload timer: a red ring closes while the terminal stays full (fair warning).
-      const grace = CONFIG.airports.overloadGraceDays;
-      if (ap.overload > 0) {
-        const ringR = r + 12 * px;
-        const closed = ap.overload >= grace;
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 5 * px;
-        ctx.strokeStyle = K.danger;
-        ctx.globalAlpha = closed ? 0.55 + 0.45 * Math.abs(Math.sin(now / 260)) : 0.9;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, ringR, -Math.PI / 2, -Math.PI / 2 + (Math.min(grace, ap.overload) / grace) * Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-
-      // Terminal gauge.
-      const gaugeR = r + 5.5 * px;
       if (showOpeningPair && CONFIG.tutorial.cities.includes(id)) {
         ctx.strokeStyle = K.accent;
         ctx.lineWidth = 2 * px;
         ctx.setLineDash(CONFIG.earlyGame.goalDash.map(length => length * px));
         ctx.beginPath(); ctx.arc(c.x, c.y, r + CONFIG.earlyGame.goalRingOffset * px, 0, 2 * Math.PI); ctx.stroke();
         ctx.setLineDash([]);
-      }
-      ctx.lineCap = 'butt';
-      ctx.lineWidth = L.ring * px;
-      ctx.strokeStyle = K.inkFaint;
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, gaugeR, 0, Math.PI * 2);
-      ctx.stroke();
-      if (share > 0) {
-        ctx.strokeStyle = ap.full ? K.danger : share >= WARN_SHARE ? K.warn : K.ink;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, gaugeR, -Math.PI / 2, -Math.PI / 2 + share * Math.PI * 2);
-        ctx.stroke();
       }
 
       // Airport disc with the city symbol.
@@ -287,7 +262,7 @@ export function createRenderer(canvas) {
       const terminalSprite = terminalSprites[ap.upgrades.terminal - 1];
       if (terminalSprite) drawSprite(ctx, terminalSprite, c.x, c.y - rr * 0.95, rr * 2.6);
       disk(ctx, c.x, c.y, rr, K.white, K.ink, L.airportOutline * px);
-      drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45);
+      drawCitySymbol(ctx, id, c.x, c.y, rr * 0.45, destinationColor(id));
       if (state.hubs.includes(id)) {
         // Hubs get a double ring (ART.md).
         ctx.strokeStyle = K.ink;
@@ -301,7 +276,9 @@ export function createRenderer(canvas) {
       const fs = (c.size === 3 ? 16 : 14) * px;
       ctx.font = `600 ${fs}px ${THEME.font}`;
       ctx.textAlign = 'left';
-      const lx = c.x + gaugeR + 7 * px;
+      const labelWidth = ctx.measureText(c.name).width;
+      const onRight = c.x + r + 11 * px + Math.max(labelWidth, QUEUE_WIDTH * px) <= right - 8 * px;
+      const lx = onRight ? c.x + r + 11 * px : c.x - r - 11 * px - labelWidth;
       ctx.lineWidth = 4 * px;
       ctx.lineJoin = 'round';
       ctx.strokeStyle = K.labelHalo;
@@ -310,34 +287,70 @@ export function createRenderer(canvas) {
       ctx.fillText(c.name, lx, c.y);
       ctx.globalAlpha = 1;
 
-      drawQueue(ap, lx, c.y + fs * 1.0, px);
+      const cap = capacity(id, state);
+      let record = queues.get(ap);
+      if (!record || record.tick !== state.tick || record.cap !== cap) {
+        record = { tick: state.tick, cap, status: queueStatus(ap, cap) };
+        queues.set(ap, record);
+      }
+      if (c.x < left || c.x > right || c.y < top || c.y > bottom) continue;
+      const queueX = onRight ? lx : Math.max(left + 9 * px, c.x - r - (QUEUE_WIDTH + 5) * px);
+      drawQueue(record.status, cap, queueX, c.y, bottom - CONFIG.camera.hudBottom * px, px, now);
     }
   }
 
-  // Waiting passengers as destination symbols, one icon per `paxPerIcon`.
-  const byDest = new Map();
-  function drawQueue(ap, x0, y0, px) {
-    if (ap.waiting.length === 0) return;
+  function drawQueue(status, cap, x0, cityY, bottomLimit, px, now) {
+    if (!status.waiting) return;
     const U = CONFIG.ui;
-    byDest.clear();
-    for (const b of ap.waiting) byDest.set(b.dest, (byDest.get(b.dest) ?? 0) + b.n);
-    const step = 12 * px;
-    const perRow = 8;
-    let i = 0;
-    let rest = 0;
-    for (const [dest, n] of byDest) {
-      const icons = Math.max(1, Math.round(n / U.paxPerIcon));
-      for (let k = 0; k < icons; k++) {
-        if (i >= U.maxIconsPerAirport) { rest += n - k * U.paxPerIcon; break; }
-        drawCitySymbol(ctx, dest, x0 + 5 * px + (i % perRow) * step, y0 + 6 * px + Math.floor(i / perRow) * step, 4.2 * px, K.ink, 0.8);
-        i++;
+    const { destinations, full } = status;
+    const count = Math.min(U.queueDestinations, destinations.length);
+    const barWidth = 80 * px;
+    const barX = x0 + 16 * px;
+    const rowHeight = 16 * px;
+    const remaining = destinations.length - count;
+    const height = rowHeight * (count + Number(remaining > 0) + Number(full));
+    const y0 = cityY + rowHeight + height <= bottomLimit ? cityY + rowHeight : cityY - height - rowHeight;
+    const bottom = y0 + height;
+    ctx.fillStyle = K.queuePaper;
+    ctx.beginPath();
+    ctx.roundRect(x0 - 5 * px, y0 - 5 * px, QUEUE_WIDTH * px, height + 8 * px, 5 * px);
+    ctx.fill();
+    if (full) {
+      ctx.strokeStyle = K.danger;
+      ctx.lineWidth = 2 * px;
+      ctx.globalAlpha = reducedMotion.matches ? 1 : 0.65 + 0.35 * Math.abs(Math.sin(now / 280));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    for (let row = 0; row < count; row++) {
+      const [dest, n] = destinations[row];
+      const color = destinationColor(dest);
+      const y = y0 + (row + 0.5) * rowHeight;
+      const fill = Math.min(1, n / cap);
+      drawCitySymbol(ctx, dest, x0 + 4 * px, y - 2 * px, 4 * px, color);
+      ctx.fillStyle = K.inkFaint;
+      ctx.fillRect(barX, y + 5 * px, barWidth, 2 * px);
+      ctx.fillStyle = color;
+      ctx.fillRect(barX, y + 5 * px, barWidth * fill, 2 * px);
+      const figures = Math.max(1, Math.ceil(fill * U.queueFigures));
+      for (let i = 0; i < figures; i++) {
+        const x = barX + (i + 0.5) * barWidth / U.queueFigures;
+        ctx.beginPath();
+        ctx.arc(x, y - 4 * px, 2 * px, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(x - 2 * px, y - 1.5 * px, 4 * px, 5 * px);
       }
     }
-    if (rest > 0) {
-      ctx.font = `700 ${13 * px}px ${THEME.font}`;
+    ctx.font = `600 ${13 * px}px ${THEME.font}`;
+    if (remaining) {
       ctx.fillStyle = K.ink;
-      const row = Math.floor((i - 1) / perRow);
-      ctx.fillText(`+${Math.round(rest)}`, x0 + perRow * step + 2 * px, y0 + 6 * px + row * step);
+      ctx.fillText('+' + remaining + ' Ziele', x0, bottom - (full ? 23 : 7) * px);
+    }
+    if (full) {
+      const days = status.overloadDaysLeft;
+      const deadline = days === 0 ? 'Ruf fällt' : days === 1 ? '1 Tag' : days + ' Tage';
+      ctx.fillStyle = K.queueAlert;
+      ctx.fillText('Voll · ' + deadline, x0, bottom - 7 * px);
     }
   }
 
@@ -350,7 +363,7 @@ export function createRenderer(canvas) {
     drawRoutes(state, view, px);
     drawPreview(state, view, px);
     drawPlanes(state, px);
-    drawAirports(state, view, px, now);
+    drawAirports(state, cam, view, px, now);
   }
 
   return { resize, draw };

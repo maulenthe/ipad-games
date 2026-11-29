@@ -11,7 +11,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 29.11., 23:20 · NK 4/9 in NK-023: überspringbare Nacht mit Morgenbilanz, dazu Burg und Steinmauer als Sprites.
 - 29.11., 23:42 · HT 6/9 in HT-023: Kauf und Leasing, Wochenkosten und Rückgabe stehen. Die 3 Terminal-Stufen nutzen Sprites.
-- HT als Nächstes: Figuren pro Ziel, dann Konkurrenz und weitere Kapitel. 15-Minuten-Spieltest von Mauritz vor v1.0 offen.
+- 29.11., 23:48 · HT bleibt bei 6/9. HT-024 zeigt Wartende je Ziel und die Zeit bis zum Rufverlust.
+- HT als Nächstes nach dem neuen Spieltest: Städte-Takt, ruhige Nachfrage und Unternehmenswert. Konkurrenz folgt danach.
+- Referenz Paris–London im Freien Spiel, Seed 17: Mit 1–2 Turboprops und beiden Profilen bleibt die Airline nach sechs Wochen liquide. Ein Billig-Turboprop verliert ab Woche 5 Reputation. Der zweite hält sie stabil.
 - Nächste Schwerpunkte nach Mauritz’ Rückmeldung: NK-Eroberungen sollen neue Verteidigungspläne ermöglichen. HT soll Kauf und Leasing vor der Wahl vergleichbar machen.
 - Risiken: Nacht und Kapitel sind im iPad-Format geprüft. iPad-Hardwaretest und weitere Kampagnenkarten stehen aus.
 

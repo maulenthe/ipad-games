@@ -1,16 +1,16 @@
 // Side-panel and fleet-bar content (DOM only, reads state, dispatches actions).
 import { CONFIG } from './config.js';
 import { el, icon } from './ui.js';
-import { symbolIcon } from './shapes.js';
+import { destinationColor, symbolIcon } from './shapes.js';
 import { routeColor } from './render.js';
 import { THEME } from './theme.js';
 import { disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
 import { CITY, distanceKm } from './sim/geo.js';
-import { capacity, weeklyDemand } from './sim/demand.js';
+import { capacity, queueStatus, weeklyDemand } from './sim/demand.js';
 import { fare } from './sim/flights.js';
 import { canServe, planeCosts, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
-import { planesOnRoute, routeById, serviceQuote, waitingTotal } from './sim/state.js';
+import { planesOnRoute, routeById, serviceQuote } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
@@ -253,8 +253,8 @@ export function airportPanel(state, id, ctx) {
   if (!ap) return null;
   const c = CITY[id];
   const N = CONFIG.network;
-  const total = waitingTotal(ap);
   const cap = capacity(id, state);
+  const { waiting: total, full, overloadDaysLeft } = queueStatus(ap, cap);
   const groups = new Map(); // "dest|next" -> n
   for (const b of ap.waiting) {
     const k = `${b.dest}|${b.next}`;
@@ -264,6 +264,8 @@ export function airportPanel(state, id, ctx) {
   const hub = state.hubs.includes(id);
   const A = CONFIG.airports;
   const airportLock = chapterRestriction(state, 'airports');
+  const flightHint = chapterIncludes(state, 'jets') ? 'Setze mehr oder größere Flugzeuge ein.' : 'Setze mehr Flugzeuge ein.';
+  const fullHint = flightHint + (airportLock ? '' : ' Du kannst auch das Terminal ausbauen.');
   const canHub = routes.length >= N.hubMinRoutes && ap.upgrades.terminal >= A.hubTerminalLevel;
   const upgrades = airportLock ? [] : Object.entries(A.upgrades).map(([kind, def]) => {
     const price = upgradePrice(id, ap.upgrades, kind);
@@ -275,7 +277,7 @@ export function airportPanel(state, id, ctx) {
     runway: '+' + Math.round(A.runwaySpeed * 100) + ' % Abfertigungstempo',
     lounge: '+' + Math.round(A.loungeService * 100) + ' % Gewicht zufriedener Ankünfte',
   };
-  const key = JSON.stringify([id, total, ap.upgrades, upgrades.map(u => u.available), [...groups], routes.length, ap.full, ap.overload, hub, state.cash >= N.hubCost]);
+  const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), [...groups], routes.length, full, overloadDaysLeft, hub, state.cash >= N.hubCost]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
@@ -283,10 +285,11 @@ export function airportPanel(state, id, ctx) {
       el('h3', {}, c.name, hub ? el('span', { class: 'badge' }, 'Hub') : null),
       el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
     el('p', { class: 'muted' }, `${sizeName} · ${routes.length} ${routes.length === 1 ? 'Route' : 'Routen'}`),
-    el('div', { class: 'meter' }, el('div', { class: `meter-fill ${ap.full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
-    row('Terminal', `${int(total)} / ${int(cap)}`, ap.full ? 'bad' : ''),
-    ap.overload > 0 ? row('Überlastung', `${ap.overload.toLocaleString('de-DE', { maximumFractionDigits: 1 })} / ${CONFIG.airports.overloadGraceDays} Tage`, 'bad') : null,
-    ap.full ? el('p', { class: 'warn-text' }, `Das Terminal ist voll. Setze mehr Flugzeuge ein. Nach ${CONFIG.airports.overloadGraceDays} vollen Tagen sinkt die Reputation.`) : null,
+    el('div', { class: 'meter' }, el('div', { class: `meter-fill ${full ? 'bad' : total / cap > 0.7 ? 'warn' : ''}`, style: `width:${Math.min(100, (100 * total) / cap)}%` })),
+    row('Terminalplätze belegt', `${int(total)} / ${int(cap)}`, full ? 'bad' : ''),
+    full ? el('p', { class: 'warn-text' }, overloadDaysLeft === 0
+      ? 'Terminal voll. Die Reputation sinkt. ' + fullHint
+      : `Terminal voll. Noch ${overloadDaysLeft} ${overloadDaysLeft === 1 ? 'Tag' : 'Tage'} bis zum Rufverlust. ` + fullHint) : null,
     airportLock ? el('p', { class: 'muted' }, 'Flughafenausbau und Hubs: ' + airportLock) : el('h4', {}, 'Flughafen ausbauen'),
     !airportLock ? el('div', { class: 'terminal-preview' },
       spritePreview(terminalSpriteName(ap.upgrades.terminal), 176, (ctx, center) => {
@@ -305,9 +308,12 @@ export function airportPanel(state, id, ctx) {
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
       : el('div', {}, ...[...groups].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => {
         const [dest, next] = k.split('|');
-        return el('div', { class: 'row' },
-          el('span', {}, symbol(dest), ` ${CITY[dest].name}`, next !== dest ? el('small', { class: 'via' }, ` über ${CITY[next].name}`) : null),
-          el('b', {}, int(n)));
+        return el('div', { class: 'destination-queue' },
+          el('div', { class: 'row' },
+            el('span', {}, symbol(dest), ` ${CITY[dest].name}`, next !== dest ? el('small', { class: 'via' }, ` über ${CITY[next].name}`) : null),
+            el('b', {}, int(n))),
+          el('div', { class: 'meter', 'aria-hidden': 'true' }, el('div', { class: 'meter-fill',
+            style: `width:${Math.min(100, 100 * n / cap)}%;background:${destinationColor(dest)}` })));
       })),
     !airportLock ? el('h4', {}, 'Hub') : null,
     airportLock ? null : hub

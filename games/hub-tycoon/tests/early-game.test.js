@@ -35,6 +35,24 @@ test('free play introduces Berlin, London and Paris at a gentler pace', () => {
   assert.ok(s.cash>0);
 });
 
+test('a first Paris–London route runs for six weeks with one or two turboprops', () => {
+  for (const profile of ['lowCost', 'premium']) {
+    for (const planes of [1, 2]) {
+      const state = createNewGame('free', 17, profile);
+      const route = applyAction(state, { type: 'openRoute', a: 'PAR', b: 'LON' });
+      assert.ok(route.ok);
+      for (let i = 0; i < planes; i++) {
+        assert.ok(applyAction(state, { type: 'addPlane', routeId: route.routeId, planeType: 'turboprop' }).ok);
+      }
+      runDays(state, 6 * CONFIG.time.daysPerWeek);
+      assert.equal(state.over, null);
+      assert.ok(state.cash > 0);
+      assert.ok(state.stats.delivered > 0);
+      if (planes === 2) assert.ok(state.reputation >= CONFIG.reputation.start);
+    }
+  }
+});
+
 test('old save and scenario retain their own pace and airport schedule', () => {
   const old = createState(11);
   old.saveVersion = 9;

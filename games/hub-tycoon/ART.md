@@ -12,7 +12,7 @@ viel Weißraum, perfekte Lesbarkeit. Elegant, aufgeräumt, fast wie ein Designpl
 | Text / Flughäfen | Anthrazit | `#2b2d31` |
 | Flughafen-Füllung | Weiß | `#ffffff` |
 | Routenfarben (Reihenfolge) | Rot `#e2483d`, Blau `#2f6fdb`, Gelb `#f2b632`, Grün `#3aa05a`, Violett `#8a4fd0`, Türkis `#1aa6a6`, Orange `#f07a2b`, Pink `#e05a9c` | |
-| Warnung (Überfüllung) | Ring wächst, Farbe `#e2483d` | |
+| Warnung (Überfüllung) | Roter Rahmen und „Voll“ an der Warteschlange | |
 | Panels | Weiß `#ffffff`, Schatten weich, Text `#2b2d31` | |
 
 Das Meer erhält einen kühlen Verlauf und dünne Kartenlinien. Gelände und Küsten behalten den ruhigen Papierstil.
@@ -30,8 +30,8 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Flugzeuge: Turboprop, Narrowbody und Widebody haben je ein Bild aus der Draufsicht. Auf der Karte dreht sich die Nase zur Flugrichtung. Ein kleiner Streifen zeigt die Routenfarbe. Die Flottenleiste zeigt größere Bilder.
 - Terminals: Das Flughafen-Panel zeigt die gebaute Stufe mit einem der drei Terminal-Sprites. Der Canvas-Ersatz zeigt Größe und Ausbau.
 - Finanzierung: Kaufs- und Leasingkarte zeigen die Kosten nebeneinander. Der Balken vergleicht zwölf Wochen. Auf der Route markiert „Leasing“ das Flugzeug.
-- Passagiere: kleine Symbole am Flughafen (Kreis, Dreieck, Quadrat, Raute, Stern … je Zielstadt), in Warteschlange angeordnet.
-- Zielbild bei Überfüllung: Figuren-Balken pro Zielstadt. Form und Zielfarbe zeigen die Richtung. Ein voller Balken blinkt rot vor dem Rufverlust.
+- Passagiere: Figuren stehen in Reihen nach Ziel. Die Farbe entspricht der Zielstadt. Ihr Symbol bleibt als zweites Merkmal sichtbar.
+- Überfüllung: Der rote Rahmen pulsiert und trägt die Aufschrift „Voll“. Bei reduzierter Bewegung steht der Rahmen still. Das Flughafen-Panel nennt die verbleibenden Tage bis zum Rufverlust.
 
 ## Bewegung (dezent)
 
@@ -50,7 +50,7 @@ Gestrichen (Entscheidung des Gesellschafters, 2026-11-29). Baue kein Audio.
 2. Erste Route Berlin–London ziehen.
 3. Flugzeug kaufen und der Route zuweisen.
 4. Zusehen, wie Passagiere einsteigen; Einnahmen erklären.
-5. Überfüllungs-Ring erklären.
+5. Figuren nach Ziel und die Warnung am vollen Terminal erklären.
 6. Ticketpreis/Bilanz-Panel zeigen (sobald verfügbar). Danach frei spielen.
 
 ## Hauptmenü

@@ -1,6 +1,12 @@
 // City symbols (Mini-Metro-style shapes). Used by the canvas renderer and small DOM icons.
 import { THEME } from './theme.js';
-import { CITY } from './sim/geo.js';
+import { CITIES, CITY } from './sim/geo.js';
+
+const destinationColors = Object.fromEntries(CITIES.map((city, index) => [city.id, THEME.routes[index % THEME.routes.length]]));
+
+export function destinationColor(id) {
+  return destinationColors[id];
+}
 
 function poly(ctx, x, y, r, n, rot = -Math.PI / 2, inner = 0) {
   const pts = inner ? n * 2 : n;
@@ -64,6 +70,6 @@ export function symbolIcon(cityId, size = 16) {
   cv.style.width = cv.style.height = `${size}px`;
   const ctx = cv.getContext('2d');
   ctx.scale(dpr, dpr);
-  drawCitySymbol(ctx, cityId, size / 2, size / 2, size * 0.34);
+  drawCitySymbol(ctx, cityId, size / 2, size / 2, size * 0.34, destinationColor(cityId));
   return cv;
 }
