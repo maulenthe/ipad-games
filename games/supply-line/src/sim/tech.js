@@ -17,6 +17,12 @@ export function techAllowed(state, id) {
   return !list || list.includes(id);
 }
 
+/** Row of a node in the research tree (SL-027): 0 for roots, else one below its deepest predecessor. */
+export function techDepth(id) {
+  const req = TECH.nodes[id].requires;
+  return req.length ? 1 + Math.max(...req.map((r) => techDepth(r))) : 0;
+}
+
 /** { ok } or { ok: false, reason } – whether node id can be researched right now. */
 export function checkResearch(state, id) {
   const n = TECH.nodes[id];

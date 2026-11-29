@@ -2,7 +2,7 @@
 import { GAME, CONFIG } from './config.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from './render.js';
 import { THEME } from './theme.js';
-import { drawGoodIcon } from './icons.js';
+import { drawGoodIcon, drawTechIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -663,30 +663,121 @@ export function createUI(root, handlers) {
     );
   }
 
-  function openTech() {
+  /**
+   * SL-027: research as an illustrated tree. Branch columns, one row per depth, lines from each
+   * node to its successors (SVG behind the nodes). Tap a node: the detail card below shows what it
+   * does and what it costs; the button there researches it (choice shows its effect first).
+   */
+  let techPick = null;
+  function openTech(picked = techPick, fresh = null) {
     const m = handlers.getTechModel();
-    const STATE_LABEL = { done: '✓ erforscht', ok: 'erforschen', poor: 'zu wenig FP', locked: 'gesperrt', soon: 'bald' };
-    openModal(
-      el('div', { class: 'tech-head' }, el('h2', {}, 'Forschung'), el('span', { class: 'fp' }, `${m.fp} FP`)),
-      el('p', { class: 'muted' }, 'Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen. Wähle gut.'),
-      el('div', { class: 'tech-grid' }, ...m.branches.map((br) => el('div', { class: 'tech-col' },
-        el('h3', {}, br.name),
-        ...br.nodes.map((n) => el('button', {
-          class: `tech-node ${n.state}`,
-          onclick: () => {
-            const err = handlers.onResearch(n.id);
-            if (err) showToast(err); else openTech();
+    const all = m.branches.flatMap((br) => br.nodes);
+    const byId = new Map(all.map((n) => [n.id, n]));
+    const branchOf = new Map(m.branches.flatMap((br) => br.nodes.map((n) => [n.id, br.id])));
+    // Default pick: the first node you can research now, else the first one that is still open.
+    if (!byId.has(picked)) picked = (all.find((n) => n.state === 'ok') ?? all.find((n) => n.state !== 'done') ?? all[0])?.id;
+    techPick = picked;
+    const rows = 1 + Math.max(0, ...all.map((n) => n.depth));
+    const STATE_TAG = { done: 'Erforscht', ok: 'Bereit', poor: 'Zu wenig FP', locked: 'Gesperrt', soon: 'Bald' };
+    const nodeEls = new Map();
+
+    const branchIx = new Map(m.branches.map((br, i) => [br.id, i]));
+    const branchEls = m.branches.map((br, bi) => {
+      const rowEls = [];
+      for (let d = 0; d < rows; d++) {
+        // Nodes that need research from a branch to the left sit on the left (short lines).
+        const side = (n) => Math.min(bi, ...n.requires.map((r) => branchIx.get(branchOf.get(r))));
+        const inRow = br.nodes.filter((n) => n.depth === d).sort((a, b) => side(a) - side(b));
+        rowEls.push(el('div', { class: 'trow' }, ...inRow.map((n) => {
+          const c = el('canvas', { width: 88, height: 88 });
+          const ctx = c.getContext('2d');
+          ctx.scale(2, 2);
+          drawTechIcon(ctx, n.id, 22, 22, 42);
+          const foot = n.state === 'done' ? '✓' : n.state === 'poor' ? `noch ${n.missing}` : n.state === 'soon' ? 'bald' : `${n.cost} FP`;
+          const b = el('button', {
+            class: `tnode ${n.state}${n.id === picked ? ' picked' : ''}${n.id === fresh ? ' fresh' : ''}`,
+            'aria-label': `${n.name}: ${STATE_TAG[n.state]}`,
+            onclick: () => openTech(n.id),
           },
+          el('span', { class: 'disc' }, c, n.state === 'locked' || n.state === 'soon' ? el('i', { class: 'lock' }, '🔒') : n.state === 'done' ? el('i', { class: 'tick' }, '✓') : ''),
+          el('b', {}, n.name),
+          el('small', {}, foot));
+          nodeEls.set(n.id, b);
+          return b;
+        })));
+      }
+      return el('div', { class: `tbranch ${br.id}` }, el('h3', {}, br.name), ...rowEls);
+    });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'tlinks');
+    const tree = el('div', { class: 'ttree' }, svg, ...branchEls);
+
+    // Detail card of the picked node: name, effect, cost, prerequisites, one clear action.
+    const n = byId.get(picked);
+    let detail = el('div', { class: 'tdetail' });
+    if (n) {
+      const c = el('canvas', { width: 112, height: 112 });
+      const ctx = c.getContext('2d');
+      ctx.scale(2, 2);
+      drawTechIcon(ctx, n.id, 28, 28, 54);
+      const label = n.state === 'done' ? 'Erforscht ✓' : `Erforschen · ${n.cost} FP`;
+      const action = el('button', {
+        class: `btn ${n.state === 'ok' ? 'primary' : ''}`,
+        onclick: () => {
+          if (n.state !== 'ok') { showToast(n.reason || STATE_TAG[n.state]); return; }
+          const err = handlers.onResearch(n.id);
+          if (err) showToast(err); else openTech(n.id, n.id);
         },
-        el('b', {}, n.name),
-        el('span', { class: 'desc' }, n.desc),
-        el('span', { class: 'foot' }, el('span', {}, n.state === 'done' ? '' : `${n.cost} FP`),
-          el('span', { class: 'tag' }, n.state === 'locked' ? n.reason : STATE_LABEL[n.state])),
-        )),
-      ))),
+      }, label);
+      if (n.state !== 'ok') action.classList.add('off');
+      const reqLine = n.requires.length
+        ? el('span', { class: 'req' }, 'Braucht: ', ...n.requires.map((r) => el('em', { class: byId.get(r)?.state === 'done' ? 'met' : '' }, byId.get(r)?.name ?? r)))
+        : el('span', { class: 'req' }, 'Keine Voraussetzung');
+      detail = el('div', { class: `tdetail ${n.state}` },
+        el('span', { class: 'disc big' }, c),
+        el('div', { class: 'txt' },
+          el('div', { class: 'tname' }, el('b', {}, n.name), el('span', { class: `tag ${n.state}` }, STATE_TAG[n.state])),
+          el('p', {}, n.desc),
+          reqLine,
+          n.reason && n.state !== 'locked' ? el('span', { class: 'why' }, n.reason) : ''), // locked: the "Braucht" line says it
+        action);
+    }
+
+    openModal(
+      el('div', { class: 'tech-head' }, el('h2', {}, 'Forschung'),
+        el('span', { class: 'prog' }, `${m.done}/${m.total} erforscht`),
+        el('span', { class: 'fp' }, `${m.fp} FP`)),
+      el('p', { class: 'muted' }, 'Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen.'),
+      tree,
+      detail,
       el('button', { class: 'btn wide', onclick: closeModal }, 'Zurück zum Spiel'),
     );
     modal.firstChild.classList.add('wide');
+
+    // Lines need the laid-out positions: draw them once the modal is in the DOM.
+    requestAnimationFrame(() => {
+      const box = tree.getBoundingClientRect();
+      svg.setAttribute('width', box.width);
+      svg.setAttribute('height', box.height);
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+      for (const node of all) {
+        const to = nodeEls.get(node.id)?.querySelector('.disc');
+        for (const r of node.requires) {
+          const from = nodeEls.get(r); // start below the label, so a line never crosses text
+          if (!from || !to) continue;
+          const a = from.getBoundingClientRect();
+          const b = to.getBoundingClientRect();
+          const x1 = a.left + a.width / 2 - box.left; const y1 = a.bottom - box.top;
+          const x2 = b.left + b.width / 2 - box.left; const y2 = b.top - box.top;
+          const my = (y1 + y2) / 2;
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`);
+          const st = byId.get(r).state === 'done' ? (node.state === 'done' ? 'done' : 'open') : 'shut';
+          p.setAttribute('class', `${st}${branchOf.get(r) !== branchOf.get(node.id) ? ' far' : ''}`);
+          svg.append(p);
+        }
+      }
+    });
   }
 
   function openExport(back) {

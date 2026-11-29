@@ -91,3 +91,17 @@ test('SL-024 wave report: old history entries without the new fields count as 0'
   assert.equal(r.top, null);
   assert.equal(r.supply, 100);
 });
+
+test('SL-027 research tree: every node has an icon, the tree fits three rows, every predecessor sits higher', async () => {
+  const { hasTechIcon } = await import('../src/icons.js');
+  const { techDepth } = await import('../src/sim/tech.js');
+  const nodes = CONFIG.tech.nodes;
+  for (const [id, n] of Object.entries(nodes)) {
+    assert.ok(hasTechIcon(id), `icon for ${id}`);
+    const d = techDepth(id);
+    assert.ok(d <= 2, `${id} depth ${d}`);
+    for (const r of n.requires) assert.ok(techDepth(r) < d, `${r} above ${id}`);
+  }
+  assert.equal(techDepth('chainD'), 2);
+  assert.equal(techDepth('service'), 1); // needs Kette B from another branch
+});

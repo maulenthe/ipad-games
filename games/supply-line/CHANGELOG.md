@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.20.0 – 2026-11-29 · Forschung als Baum
+- **Forschungsbaum:** Die Forschung ist jetzt ein Baum mit Bildern statt einer Textliste. Drei Äste: Industrie, Logistik, Feuerkraft.
+- **Jede Forschung hat ihr Bild:** Zahnräder für die Doppelschicht, Kisten für das Lagerhaus, ein Schraubenschlüssel für die Wartung, ein Stern für die Meisterstufe und mehr.
+- **Status auf einen Blick:** Gold mit Haken = erforscht. Türkis und pulsierend = jetzt möglich. Orange „noch 30“ = dir fehlen 30 FP. Gestrichelt mit Schloss = gesperrt.
+- **Linien zeigen den Weg:** Jede Linie führt von einer Forschung zu der, die sie freischaltet. Türkis heißt: Der Weg ist frei.
+- **Erst ansehen, dann forschen:** Tippe auf einen Knoten. Die Karte darunter zeigt, was er bringt, was er kostet und was er braucht. Erst der Knopf „Erforschen“ gibt die Punkte aus.
+- Oben steht, wie viel du schon erforscht hast (zum Beispiel „3/7 erforscht“).
+
 ## v0.19.0 – 2026-11-29 · Bilanz nach jeder Welle
 - **Wellenbilanz:** Nach jeder Welle zeigt eine Karte oben links, was die Welle gebracht hat: Gold verdient, Leben verloren, Lieferungen und Versorgung (wie lange deine Türme Munition hatten).
 - **Bester Turm:** Die Bilanz nennt den Turm, der in dieser Welle die meisten Gegner besiegt hat.

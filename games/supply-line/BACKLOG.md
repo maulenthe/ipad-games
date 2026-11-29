@@ -8,8 +8,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.19.0:** Info-Pass (Ziel-Leiste, Ausbau-Baum mit Vorher/Nachher, Güter-Icons) und Wellenbilanz fertig.
-> Nächster Schritt: SL-027 Forschungsbaum (letzter offener Punkt des Info-Passes), dann SL-023 Netz-Bauvorschläge, SL-024 Teil 2 (Ursache der Niederlage), SL-025 Druck und Drama.
+> **Stand v0.20.0:** Info-Pass komplett (Ziel-Leiste, Ausbau-Baum, Güter-Icons, Wellenbilanz, Forschungsbaum).
+> Nächster Schritt: QA-Befunde (ganzer Pfad sichtbar, Tor-Icon, Alarm-Pfeil → SL-025), dann SL-023 Netz-Bauvorschläge, SL-024 Teil 2 (Ursache der Niederlage).
 > Das Backlog folgt der v1.0-Checkliste (SL-020 bis SL-029).
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten (der solide Bot stand vor Welle 38 auf der Kippe).
 
@@ -30,9 +30,6 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ### SL-026 Turmstufen sichtbar, Ausbau als Wow-Moment (Checkliste 7)
 - [ ] Jede Ausbaustufe ändert das Modell des Turms sichtbar (Läufe, Aufbauten, Farbe der Ringe).
 - [ ] Ausbau mit Effekt (Funken, Ring, kurzer Glanz). Prüfe, ob die Wirkung je Stufe deutlich genug steigt.
-
-### SL-027 Forschung als illustrierter Baum (Checkliste 7)
-- [ ] Forschung als Baum mit Icons und Verbindungslinien statt Textliste. Status je Knoten auf einen Blick.
 
 ### SL-028 Grafik-Pass (Checkliste 8)
 - [ ] Rauch, Zahnräder und Animationen an allen Gebäuden. Zustände am Objekt ablesbar.
@@ -56,6 +53,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-027 Forschung als illustrierter Baum (Checkliste 7, Info-Pass Punkt 2): Äste als Spalten, eine Zeile je Tiefe, Linien (SVG) zu den Nachfolgern, Icon je Knoten (`drawTechIcon` in `icons.js`), Status-Farben, Detailkarte mit Wirkung, Kosten, Voraussetzung und Knopf „Erforschen“. `techDepth()` in `sim/tech.js` (Test) – v0.20.0
 - SL-024 Teil 1 Wellenbilanz (Checkliste 5, Info-Pass Punkt 5): Karte nach jeder Welle mit Gold, Leben, Lieferungen, Versorgung, bestem Turm, Balkendiagramm „Gold je Welle“ und Engpass-Hinweis. `waveReport()` in `stats.js` rechnet aus der Wellen-Historie (alte Einträge ohne neue Felder zählen als 0, daher ohne Migration) – v0.19.0
 
 - Info-Pass Teil 2 (FEEDBACK CEO, Punkt 1): Icons für alle 10 Güter und 7 Turm-Effekte (`src/icons.js`), Lieferungen als Marke mit Güter-Icon (Sprite je Gut, `drawImage`), Icons in den Zeilen des Infopanels. Test: jedes Gut hat ein Icon – v0.18.0

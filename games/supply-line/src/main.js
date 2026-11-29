@@ -4,7 +4,7 @@ import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats } from './sim/network.js';
-import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -389,18 +389,33 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
 function techModel() {
   const T = CONFIG.tech;
+  const ids = Object.keys(T.nodes).filter((id) => techAllowed(state, id));
   return {
     fp: Math.floor(state.fp),
+    done: ids.filter((id) => hasTech(state, id)).length,
+    total: ids.length,
     branches: T.branches.map((br) => ({
+      id: br.id,
       name: br.name,
-      nodes: Object.entries(T.nodes).filter(([id, n]) => n.branch === br.id && techAllowed(state, id)).map(([id, n]) => {
+      nodes: ids.filter((id) => T.nodes[id].branch === br.id).map((id) => {
+        const n = T.nodes[id];
         const c = checkResearch(state, id);
         let st = 'ok';
         if (hasTech(state, id)) st = 'done';
         else if (n.soon) st = 'soon';
         else if (!c.ok && n.requires.some((r) => !hasTech(state, r))) st = 'locked';
         else if (!c.ok) st = 'poor';
-        return { id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason: st === 'locked' ? `Erst: ${n.requires.map((r) => T.nodes[r].name).join(', ')}` : '' };
+        const missing = n.requires.filter((r) => !hasTech(state, r));
+        let reason = '';
+        if (st === 'locked') reason = `Erforsche zuerst: ${missing.map((r) => T.nodes[r].name).join(', ')}.`;
+        else if (st === 'poor') reason = state.fp < n.cost ? `Dir fehlen ${Math.ceil(n.cost - state.fp)} FP.` : c.reason;
+        else if (st === 'soon') reason = `Kommt mit ${n.soon}.`;
+        return {
+          id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason,
+          depth: techDepth(id), requires: n.requires.filter((r) => ids.includes(r)),
+          // FP still missing (poor) – shown as "noch 40 FP" on the node
+          missing: st === 'poor' ? Math.max(0, Math.ceil(n.cost - state.fp)) : 0,
+        };
       }),
     })).filter((br) => br.nodes.length),
   };

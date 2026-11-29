@@ -159,6 +159,125 @@ const FX = {
   },
 };
 
+// Research icons (SL-027): one picture per tech node. Chains reuse the icon of their final good.
+function gear(ctx, x, y, r, teeth, body) {
+  ctx.beginPath();
+  for (let i = 0; i < teeth * 4; i++) {
+    const a = (i / (teeth * 4)) * TAU;
+    const rr = (i % 4 < 2) ? r : r * 0.78;
+    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  ctx.closePath(); ctx.fillStyle = body; ctx.fill(); line(ctx, r * 0.1);
+  ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, TAU); ctx.fillStyle = C.core; ctx.fill(); line(ctx, r * 0.08);
+}
+
+function crate(ctx, x, y, w, h, body) {
+  ctx.beginPath(); ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fillStyle = body; ctx.fill(); line(ctx, w * 0.07);
+  ctx.beginPath(); ctx.moveTo(x - w / 2, y - h / 2); ctx.lineTo(x + w / 2, y + h / 2);
+  ctx.moveTo(x - w / 2, y); ctx.lineTo(x + w / 2, y);
+  ctx.strokeStyle = C.woodEnd; ctx.lineWidth = w * 0.07; ctx.stroke();
+}
+
+function hub(ctx, s, rings) {
+  // network node: centre with spokes and one dashed ring per depot stage
+  ctx.strokeStyle = THEME.brass; ctx.lineWidth = s * 0.045;
+  for (let i = 0; i < rings; i++) {
+    ctx.setLineDash([s * 0.07, s * 0.05]);
+    ctx.beginPath(); ctx.arc(0, 0, s * (0.2 + i * 0.1), 0, TAU); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * TAU + Math.PI / 4;
+    const r = s * (0.2 + (rings - 1) * 0.1);
+    ctx.beginPath(); ctx.arc(Math.cos(a) * r, Math.sin(a) * r, s * 0.055, 0, TAU); ctx.fillStyle = THEME.ok; ctx.fill(); line(ctx, s * 0.025);
+  }
+  ctx.beginPath(); ctx.arc(0, 0, s * 0.12, 0, TAU); ctx.fillStyle = THEME.brass; ctx.fill(); line(ctx, s * 0.04);
+}
+
+const TECH = {
+  doubleShift(ctx, s) {
+    gear(ctx, -s * 0.1, s * 0.06, s * 0.26, 8, THEME.steelLight);
+    gear(ctx, s * 0.2, -s * 0.2, s * 0.16, 6, THEME.brass);
+  },
+  chainB(ctx, s) { DRAW.grenades(ctx, s); },
+  chainC(ctx, s) { DRAW.fireoil(ctx, s); },
+  chainD(ctx, s) { DRAW.coils(ctx, s); },
+  depot2(ctx, s) { hub(ctx, s, 2); },
+  depot3(ctx, s) { hub(ctx, s, 3); },
+  storage(ctx, s) {
+    crate(ctx, -s * 0.16, s * 0.16, s * 0.3, s * 0.26, THEME.goods.wood);
+    crate(ctx, s * 0.16, s * 0.16, s * 0.3, s * 0.26, THEME.goods.wood);
+    crate(ctx, 0, -s * 0.12, s * 0.3, s * 0.26, THEME.goods.wood);
+  },
+  service(ctx, s) {
+    // wrench across a small gear
+    gear(ctx, s * 0.14, s * 0.14, s * 0.18, 6, THEME.goods.iron);
+    ctx.save(); ctx.rotate(-Math.PI / 4);
+    ctx.beginPath(); ctx.roundRect(-s * 0.05, -s * 0.12, s * 0.1, s * 0.5, s * 0.04);
+    ctx.fillStyle = THEME.brass; ctx.fill(); line(ctx, s * 0.035);
+    ctx.beginPath(); ctx.arc(0, -s * 0.2, s * 0.13, 0, TAU); ctx.fill(); line(ctx, s * 0.035);
+    ctx.beginPath(); ctx.rect(-s * 0.045, -s * 0.36, s * 0.09, s * 0.14); ctx.fillStyle = THEME.panel; ctx.fill();
+    ctx.restore();
+  },
+  ammoEff(ctx, s) {
+    ctx.save(); ctx.translate(-s * 0.06, s * 0.02); DRAW.bolts(ctx, s * 0.85); ctx.restore();
+    // arrow down = less ammo per shot
+    ctx.beginPath(); ctx.moveTo(s * 0.28, -s * 0.34); ctx.lineTo(s * 0.28, s * 0.06);
+    ctx.strokeStyle = THEME.ok; ctx.lineWidth = s * 0.08; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s * 0.14, s * 0.02); ctx.lineTo(s * 0.42, s * 0.02); ctx.lineTo(s * 0.28, s * 0.2); ctx.closePath();
+    ctx.fillStyle = THEME.ok; ctx.fill();
+  },
+  reserve(ctx, s) {
+    crate(ctx, 0, s * 0.12, s * 0.56, s * 0.34, THEME.goods.wood);
+    for (const x of [-s * 0.16, 0, s * 0.16]) {
+      ctx.save(); ctx.translate(x, -s * 0.16);
+      ctx.beginPath(); ctx.rect(-s * 0.03, -s * 0.18, s * 0.06, s * 0.24); ctx.fillStyle = THEME.goods.bolts; ctx.fill(); line(ctx, s * 0.025);
+      ctx.beginPath(); ctx.moveTo(0, -s * 0.26); ctx.lineTo(-s * 0.06, -s * 0.16); ctx.lineTo(s * 0.06, -s * 0.16); ctx.closePath();
+      ctx.fillStyle = C.steel; ctx.fill();
+      ctx.restore();
+    }
+  },
+  signal(ctx, s) {
+    ctx.beginPath(); ctx.moveTo(-s * 0.16, s * 0.38); ctx.lineTo(0, -s * 0.12); ctx.lineTo(s * 0.16, s * 0.38);
+    ctx.moveTo(-s * 0.1, s * 0.18); ctx.lineTo(s * 0.1, s * 0.18);
+    ctx.strokeStyle = THEME.steelLight; ctx.lineWidth = s * 0.06; ctx.stroke();
+    ctx.strokeStyle = C.fxCool; ctx.lineWidth = s * 0.05;
+    for (const r of [0.14, 0.26]) {
+      ctx.beginPath(); ctx.arc(0, -s * 0.16, s * r, -Math.PI * 0.8, -Math.PI * 0.2); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, -s * 0.16, s * 0.06, 0, TAU); ctx.fillStyle = C.spark; ctx.fill();
+  },
+  masterwork(ctx, s) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? s * 0.17 : s * 0.38;
+      const a = (i / 10) * TAU - Math.PI / 2;
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r + s * 0.02);
+    }
+    ctx.closePath(); ctx.fillStyle = THEME.gold; ctx.fill(); line(ctx, s * 0.045);
+    ctx.font = `800 ${Math.round(s * 0.22)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = THEME.ink;
+    ctx.fillText('3', 0, s * 0.05);
+  },
+};
+
+/** True when a research node has its own icon (test: every node in CONFIG.tech has one). */
+export function hasTechIcon(id) {
+  return !!TECH[id];
+}
+
+/** Draws the icon of a research node centred at (x, y) in a box of size s. */
+export function drawTechIcon(ctx, id, x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  const f = TECH[id];
+  if (f) f(ctx, s);
+  else { ctx.beginPath(); ctx.arc(0, 0, s * 0.3, 0, TAU); ctx.fillStyle = THEME.research; ctx.fill(); }
+  ctx.restore();
+}
+
 /** True when a good or an effect has its own icon (test: every good in CONFIG.goods has one). */
 export function hasIcon(key) {
   return !!(DRAW[key] ?? FX[key]);
