@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.26.0',
+  version: '0.28.0',
 };
 
 export const CONFIG = {
@@ -49,6 +49,11 @@ export const CONFIG = {
     inset: { top: 84, bottom: 176, side: 62 }, // px: the arrow stays inside the HUD and the build bar
     gateView: 0.3, // tap on the arrow: the gate sits this share of the screen away from the centre
   },
+  // Defeat on the map (SL-024 part 2, src/sim/breach.js): where the front broke and why.
+  // step: path sample distance (tiles). gapMin: shortest uncovered stretch that counts as a gap (tiles).
+  // emptyShare: this share of towers without ammo (or a supply rate in the last wave below supplyLow) blames the supply.
+  // coverLow: below this share of the path in reach of a tower the defeat blames the reach.
+  breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLow: 0.25 },
   save: {
     autosaveSeconds: 15,
   },
@@ -544,10 +549,11 @@ export const CONFIG = {
 
   // --- Campaign and main menu (VISION §0.1, §0.2, SL-020) ----------------------------
   // order: maps in campaign order; map n is free once map n-1 is won on any difficulty.
-  // stars: share of the start lives left at the victory for 2 and 3 stars (1 star = victory).
+  // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
+  // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
     order: ['kohlental', 'messingkueste'],
-    stars: { two: 0.5, three: 0.9 },
+    stars: { lives: 0.75 },
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
   menu: {
@@ -592,6 +598,8 @@ export const CONFIG = {
         hp: 0.9, // first map: a little gentler
         waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, { wave: 14, add: [['colossus', 1, 1, 26]] }],
         tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'ammoEff', 'reserve', 'masterwork'],
+        // Third star: a small network that still supplies every tower.
+        challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
         // SL-022: the systems open one after another (src/sim/learn.js). Each opening shows a card.
         learn: [
           {
@@ -651,6 +659,8 @@ export const CONFIG = {
       campaign: {
         waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, { wave: 15, add: [['colossus', 2, 12, 22]] }],
         tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        // Third star: no master tier – the mix of chains A, B and C has to carry the map.
+        challenge: { kind: 'maxTier', n: 2 },
       },
     },
   },

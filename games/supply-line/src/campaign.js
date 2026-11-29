@@ -1,5 +1,5 @@
 // Campaign progress for the meta save (VISION §0.2, SL-020). Pure: main.js keeps the result in
-// meta.stars = { [mapId]: { [difficulty]: 1 | 2 | 3 } } next to the records in meta.best.
+// meta.stars = { [mapId]: { [difficulty]: { win, lives, challenge } } } next to the records in meta.best.
 import { CONFIG } from './config.js';
 import { recordTotal } from './records.js';
 import { level } from './sim/difficulty.js';
@@ -11,23 +11,39 @@ export function campaignOrder() {
   return C.order.filter((id) => CONFIG.maps[id]);
 }
 
-/** Stars for a match end: 0 without a victory, else 1–3 by the share of start lives left. */
-export function starsFor(won, lives, startLives) {
-  if (!won) return 0;
-  const share = startLives > 0 ? lives / startLives : 0;
-  if (share >= C.stars.three) return 3;
-  if (share >= C.stars.two) return 2;
-  return 1;
+/**
+ * Stars of a match end (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost
+ * (lives ≥ livesForStar), ★ map challenge kept. Returns { win, lives, challenge } (all false without a victory).
+ */
+export function starMarks(won, lives, startLives, challengeKept = false) {
+  if (!won) return { win: false, lives: false, challenge: false };
+  return { win: true, lives: lives >= livesForStar(startLives), challenge: !!challengeKept };
+}
+
+/** Number of stars of a mark set. */
+export function countMarks(m) {
+  return m ? (m.win ? 1 : 0) + (m.lives ? 1 : 0) + (m.challenge ? 1 : 0) : 0;
+}
+
+/** Stars for a match end: 0 without a victory, else 1–3. */
+export function starsFor(won, lives, startLives, challengeKept = false) {
+  return countMarks(starMarks(won, lives, startLives, challengeKept));
+}
+
+/** Star marks of one map and difficulty ({ win, lives, challenge }, all false when not won). */
+export function marksOf(stars, mapId, difficulty) {
+  const m = stars?.[mapId]?.[difficulty];
+  return { win: !!m?.win, lives: !!m?.lives, challenge: !!m?.challenge };
 }
 
 /** Stars of one map and difficulty (0 when not won). */
 export function starsOf(stars, mapId, difficulty) {
-  return stars?.[mapId]?.[difficulty] ?? 0;
+  return countMarks(marksOf(stars, mapId, difficulty));
 }
 
 /** Is the map won on any difficulty? */
 function wonAny(stars, mapId) {
-  return Object.values(stars?.[mapId] ?? {}).some((n) => n > 0);
+  return Object.values(stars?.[mapId] ?? {}).some((m) => m?.win);
 }
 
 /** Did the player ever play this map (any record)? */
@@ -35,10 +51,18 @@ function played(best, mapId) {
   return Object.keys(best?.[mapId] ?? {}).length > 0;
 }
 
+/** Adds marks (logical or): every star counts once it was earned in any match. */
+function merge(table, mapId, d, m) {
+  if (!m.win) return;
+  const o = marksOf(table, mapId, d);
+  (table[mapId] ??= {})[d] = { win: true, lives: o.lives || m.lives, challenge: o.challenge || m.challenge };
+}
+
 /**
- * Cleans the star table and adds stars for victories that older versions only kept as records
- * (meta.best). A record at the last wave gives stars by its lives; an endless record gives 1 star
- * (its lives are from the endless run, not from the victory). Never lowers stars.
+ * Cleans the star table. Versions before v0.27 kept a number 1–3 per map: it keeps its stars
+ * (2 = victory + lives, 3 = all three), so no player loses a star. Victories that even older
+ * versions only kept as records (meta.best) give the victory star and the lives star by their
+ * lives (an endless record only the victory star: its lives are from the endless run). Never lowers stars.
  */
 export function normalizeStars(stars, best) {
   const out = {};
@@ -46,15 +70,16 @@ export function normalizeStars(stars, best) {
     for (const [mapId, v] of Object.entries(stars)) {
       if (!v || typeof v !== 'object') continue;
       for (const [d, n] of Object.entries(v)) {
-        if (Number.isInteger(n) && n >= 1 && n <= 3) (out[mapId] ??= {})[d] = n;
+        if (Number.isInteger(n) && n >= 1 && n <= 3) merge(out, mapId, d, { win: true, lives: n >= 2, challenge: n >= 3 });
+        else if (n && typeof n === 'object' && n.win === true) merge(out, mapId, d, { win: true, lives: !!n.lives, challenge: !!n.challenge });
       }
     }
   }
   for (const [mapId, v] of Object.entries(best ?? {})) {
     for (const [d, r] of Object.entries(v ?? {})) {
       if (!r?.won) continue;
-      const n = r.wave > recordTotal(r) ? 1 : starsFor(true, r.lives, level(d).lives);
-      if (n > starsOf(out, mapId, d)) (out[mapId] ??= {})[d] = n;
+      const endless = r.wave > recordTotal(r);
+      merge(out, mapId, d, { win: true, lives: !endless && r.lives >= livesForStar(level(d).lives), challenge: false });
     }
   }
   return out;
@@ -82,19 +107,20 @@ export function nextMap(stars, best, difficulty, lastMap = null) {
 }
 
 /**
- * Enters a victory. Returns { stars, gained, prev, unlocked }: the new table, the stars of this
- * match, the stars before, and the ids of maps that this victory set free.
+ * Enters a victory. Returns { stars, gained, prev, marks, before, unlocked }: the new table, the stars of
+ * this match, the stars before, the marks of this match and of the table before, and the ids of maps
+ * that this victory set free. Stars of different matches add up (one match for lives, one for the challenge).
  * best may already hold the record of this match: older records turn into stars only on load
  * (normalizeStars), so this match never counts as "before".
  */
-export function enterVictory(stars, best, mapId, difficulty, lives, startLives) {
+export function enterVictory(stars, best, mapId, difficulty, lives, startLives, challengeKept = false) {
   const table = normalizeStars(stars, null);
-  const before = new Set(campaignOrder().filter((id) => isMapUnlocked(table, best, id)));
-  const prev = starsOf(table, mapId, difficulty);
-  const gained = starsFor(true, lives, startLives);
-  if (gained > prev) (table[mapId] ??= {})[difficulty] = gained;
-  const unlocked = campaignOrder().filter((id) => !before.has(id) && isMapUnlocked(table, best, id));
-  return { stars: table, gained, prev, unlocked };
+  const open = new Set(campaignOrder().filter((id) => isMapUnlocked(table, best, id)));
+  const before = marksOf(table, mapId, difficulty);
+  const marks = starMarks(true, lives, startLives, challengeKept);
+  merge(table, mapId, difficulty, marks);
+  const unlocked = campaignOrder().filter((id) => !open.has(id) && isMapUnlocked(table, best, id));
+  return { stars: table, gained: countMarks(marks), prev: countMarks(before), total: starsOf(table, mapId, difficulty), marks, before, unlocked };
 }
 
 /** Sum of stars on one difficulty and the maximum (main menu). */
@@ -103,23 +129,24 @@ export function starTotal(stars, difficulty) {
   return { got: order.reduce((n, id) => n + starsOf(stars, id, difficulty), 0), max: order.length * 3 };
 }
 
-/** Lowest lives that still give n stars at a victory (n = 2 or 3). */
-export function livesForStars(n, startLives) {
-  const share = n >= 3 ? C.stars.three : C.stars.two;
-  return Math.ceil(share * startLives - 1e-9);
+/** Lowest lives that still give the lives star at a victory. */
+export function livesForStar(startLives) {
+  return Math.ceil(C.stars.lives * startLives - 1e-9);
 }
 
 /**
  * Goal and progress of a match for the HUD (Design-Grundsatz 8): one segment per wave (done, now, todo; boss marked),
- * the stars a victory gives with the lives left now, and the lives that the next lower star needs.
+ * the stars a victory gives now (marks: victory, lives, challenge), the lives the lives star needs (keep)
+ * and the challenge status (challengeStatus in sim/challenge.js, or null).
  * done = waves survived, running = a wave is in progress, bossWaves = wave numbers with a boss.
  */
-export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false }) {
-  const stars = lives > 0 ? starsFor(true, lives, startLives) : 0;
-  const keep = stars >= 2 ? livesForStars(stars, startLives) : 1;
+export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false, challenge = null }) {
+  const alive = lives > 0;
+  const marks = { win: alive, lives: alive && lives >= livesForStar(startLives), challenge: alive && !!challenge && !challenge.broken };
+  const keep = livesForStar(startLives);
   const segments = [];
   for (let w = 1; w <= total; w++) {
     segments.push({ wave: w, state: w <= done ? 'done' : running && w === done + 1 ? 'now' : 'todo', boss: bossWaves.includes(w) });
   }
-  return { done, total, endless, stars, keep, segments, bossWaves };
+  return { done, total, endless, stars: countMarks(marks), marks, keep, challenge, segments, bossWaves };
 }

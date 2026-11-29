@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.28.0 – 2026-11-30 · Hier brach die Front
+- **Niederlage auf der Karte:** Nach einer Niederlage pulsiert am Tor ein roter Ring mit dem Grund: „Durchbruch: leere Türme“, „zu wenig Reichweite“ oder „zu wenig Feuerkraft“.
+- **Die Lücke ist sichtbar:** Die letzte Strecke vor dem Tor, die kein Turm erreicht, läuft rot gestrichelt zum Tor. Türme ohne Munition tragen einen roten Ring.
+- **Statistik mit Ursache:** Oben in der Statistik steht der Grund mit Zahlen („2 von 9 Türmen hatten keine Munition“, „Deine Türme erreichen nur 21 % des Pfads“) und ein Rat. Der Knopf „Auf der Karte zeigen“ fährt die Kamera zum Tor.
+
+## v0.27.0 – 2026-11-30 · Drei Sterne mit Herausforderung
+- **Neue Sterne:** Jede Kampagnenkarte hat 3 Sterne. ★ Sieg. ★ Sieg mit mindestens 75 % deiner Leben (Normal: 15 von 20). ★ Die **Herausforderung** der Karte.
+- **Herausforderungen:** Kohlental „Höchstens 4 Depots“, Messingküste „Kein Turm-Ausbau über Stufe 2“. Sie stehen vor dem Start auf der Karte in der Kampagne und erscheinen beim Start oben.
+- **Immer sichtbar:** Der dritte Stern in der Ziel-Leiste hat einen Ring. Tippe auf die Ziel-Leiste: Die Karte zeigt jeden Stern mit Stand („Jetzt 3 von 4“).
+- **Warnung vor dem Bau:** Würde ein Depot oder ein Ausbau die Herausforderung verfehlen, steht das vorher am Bau-Schild und im Ausbau-Fenster. Verfehlst du sie, meldet ein roter Hinweis das sofort. Der Stern ist dann durchgestrichen.
+- **Sterne zählen zusammen:** Hol den Leben-Stern in einer Partie und die Herausforderung in einer anderen. Deine bisherigen Sterne bleiben alle erhalten.
+
 ## v0.26.0 – 2026-11-29 · Der Boss tritt auf
 - **Ankündigung:** Nach der Welle vor dem Boss erscheint oben eine rote Karte: „Ankündigung · Welle 14: Dampfkoloss“ mit Panzerung, Leben-Verlust und Rat („Baue vor dem Ruf aus“).
 - **Auftritt:** Betritt der Boss die Karte, springt eine große Karte mit seinem Bild auf: „Dampfkoloss ist da!“ mit Lebenspunkten, Panzerung, Leben-Verlust und was er beim Tod freilässt.

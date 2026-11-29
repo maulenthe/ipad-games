@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, step, isOver, waitingTotal, weekSettlement } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { capacity, overloaded, weeklyDemand } from '../src/sim/demand.js';
+import { capacity, overloaded, queueStatus, weeklyDemand } from '../src/sim/demand.js';
 import { fare } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
@@ -15,6 +15,25 @@ test('game starts with 6 cities, start cash and neutral reputation', () => {
   assert.deepEqual(s.unlocked, ['LON', 'PAR', 'BER', 'MAD', 'ROM', 'STO']);
   assert.equal(s.cash, CONFIG.economy.startCash);
   assert.equal(s.reputation, CONFIG.reputation.start);
+});
+
+test('queue status groups by final destination and reports days before reputation falls', () => {
+  const state = createState(7);
+  const airport = state.airports.LON;
+  const cap = capacity('LON', state);
+  airport.waiting.push(
+    { dest: 'BER', next: 'PAR', n: 40 }, { dest: 'PAR', next: 'PAR', n: 60 },
+    { dest: 'BER', next: 'BER', n: cap - 100 },
+  );
+  airport.overload = CONFIG.airports.overloadGraceDays - 1;
+  assert.deepEqual(queueStatus(airport, cap), {
+    waiting: cap, full: true, overloadDaysLeft: 1, destinations: [['BER', cap - 60], ['PAR', 60]],
+  });
+  airport.overload += 1;
+  assert.equal(queueStatus(airport, cap).overloadDaysLeft, 0);
+  airport.waiting.shift();
+  assert.equal(queueStatus(airport, cap).full, false);
+  assert.equal(queueStatus(airport, cap).overloadDaysLeft, null);
 });
 
 test('a new city is unlocked every 3 weeks', () => {

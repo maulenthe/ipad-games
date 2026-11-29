@@ -1419,7 +1419,7 @@ export function createRenderer(canvas) {
       ctx.moveTo(x + s * 0.75, y + s * 0.25); ctx.lineTo(x + s * 0.25, y + s * 0.75);
       ctx.stroke();
     }
-    if (g.label) pill(g.label, cx, y - T * 0.35, T, g.gain && g.gain.count ? THEME.ok : THEME.warn);
+    if (g.label) pill(g.label, cx, y - T * 0.35, T, !g.breaks && g.gain && g.gain.count ? THEME.ok : THEME.warn);
   }
 
   /** Text on a dark rounded plate (world coordinates, centred at x, bottom at y). */
@@ -1801,6 +1801,56 @@ export function createRenderer(canvas) {
     drawEnemies(state, T, time);
     drawShells(state, T);
     drawFx(state, T);
+    drawBreach(state, view.breach, T, now);
+  }
+
+  /**
+   * SL-024 part 2: after a defeat the map shows where the front broke (src/sim/breach.js):
+   * the last stretch without a tower in reach as a red dashed line, towers without ammo with a red ring,
+   * and a pulsing red ring at the gate with the reason on a plate.
+   */
+  function drawBreach(state, br, T, now) {
+    if (!br) return;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 3);
+    ctx.save();
+    ctx.lineCap = 'round';
+    if (br.gap && br.gap.pts.length > 1) {
+      ctx.strokeStyle = THEME.danger;
+      ctx.globalAlpha = 0.55 + 0.35 * pulse;
+      ctx.lineWidth = T * 0.16;
+      ctx.setLineDash([T * 0.3, T * 0.22]);
+      ctx.lineDashOffset = -now * T * 0.8; // flows towards the gate
+      ctx.beginPath();
+      br.gap.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x * T, y * T) : ctx.moveTo(x * T, y * T)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+    if (br.empty.length) {
+      const empty = new Set(br.empty);
+      ctx.strokeStyle = THEME.danger;
+      ctx.lineWidth = 3;
+      for (const b of state.buildings) {
+        if (!empty.has(b.id)) continue;
+        const sz = CONFIG.buildings[b.type].size * T;
+        const cx = b.col * T + sz / 2;
+        const cy = b.row * T + sz / 2;
+        ctx.beginPath(); ctx.arc(cx, cy, sz * (0.62 + 0.06 * pulse), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    const gx = br.gate.x * T;
+    const gy = br.gate.y * T;
+    ctx.strokeStyle = THEME.danger;
+    ctx.lineWidth = 4;
+    ctx.globalAlpha = 0.4 + 0.6 * (1 - pulse);
+    ctx.beginPath(); ctx.arc(gx, gy, T * (0.9 + 0.5 * pulse), 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(gx, gy, T * 0.8, 0, Math.PI * 2); ctx.stroke();
+    // The plate stays on the map: above the gate, or below it near the top edge.
+    const y = br.gate.y < 2 ? gy + T * 1.7 : gy - T * 1.05;
+    const x = Math.min(Math.max(gx, T * 3), state.world.cols * T - T * 3);
+    pill(br.title, x, y, T, THEME.danger);
+    ctx.restore();
   }
 
   return { resize, draw };

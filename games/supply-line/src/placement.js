@@ -5,6 +5,7 @@ import { checkPlacement } from './sim/buildings.js';
 import { def, centerOf, getNetwork } from './sim/network.js';
 import { statsFor } from './sim/towers.js';
 import { depotGain, gainLabel } from './netplan.js';
+import { wouldBreak } from './sim/challenge.js';
 
 /** Would a tower at the tile centre (cx, cy) get the signal bonus? (Same rule as signalFactor.) */
 function signalAt(state, cx, cy) {
@@ -20,7 +21,7 @@ function signalAt(state, cx, cy) {
 
 /**
  * Preview of building `type` at (col, row):
- * { type, col, row, size, cx, cy, ok, reason, range, minRange, net, support, signal, service, serves, gain, label } (radii in tiles, 0 = none).
+ * { type, col, row, size, cx, cy, ok, reason, range, minRange, net, support, signal, service, serves, gain, label, breaks } (radii in tiles, 0 = none).
  * range already includes the signal bonus (towers are built at tier 0).
  */
 export function placementPreview(state, type, col, row) {
@@ -31,6 +32,7 @@ export function placementPreview(state, type, col, row) {
     type, col, row, size, cx: col + size / 2, cy: row + size / 2,
     ok: check.ok, reason: check.ok ? null : check.reason,
     range: 0, minRange: 0, net: 0, support: 0, signal: false, service: false, serves: null, gain: null, label: null,
+    breaks: check.ok && wouldBreak(state, { type: 'build', building: type }), // map challenge (third star)
   };
   if (!d) return p;
   if (d.tower) {
@@ -55,6 +57,7 @@ export function placementPreview(state, type, col, row) {
       if (Math.hypot(c.x - p.cx, c.y - p.cy) <= d.support.radius + 1e-9) p.serves.push(c);
     }
   }
+  if (p.breaks) p.label = `${p.label ? `${p.label} · ` : ''}⚠ verfehlt die Herausforderung`;
   return p;
 }
 

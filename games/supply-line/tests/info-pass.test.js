@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { upgradeDelta, damagePerMinute, statsFor } from '../src/sim/towers.js';
-import { goalModel, livesForStars, starsFor } from '../src/campaign.js';
+import { goalModel } from '../src/campaign.js';
 
 test('upgrade preview lists only the stats that change, with before and after', () => {
   const d = upgradeDelta('crossbow', [0, 0], 0); // Langer Lauf: range +0,8
@@ -35,24 +35,17 @@ test('damage per minute counts every enemy one shot hits', () => {
   assert.equal(damagePerMinute({ damage: 10, interval: 1, multi: 1, chain: 2, burnDps: 0 }), 1800);
 });
 
-test('lives for stars match starsFor at the edge', () => {
-  for (const start of [10, 15, 20, 30]) {
-    for (const n of [2, 3]) {
-      const need = livesForStars(n, start);
-      assert.equal(starsFor(true, need, start) >= n, true, `${need}/${start} gives ${n}`);
-      assert.equal(starsFor(true, need - 1, start) < n, true, `${need - 1}/${start} gives less than ${n}`);
-    }
-  }
-});
-
 test('HUD goal: one segment per wave, the running wave, boss marks and stars of the lives left', () => {
   const g = goalModel({ done: 4, running: true, total: 14, lives: 15, startLives: 20, bossWaves: [14] });
   assert.equal(g.segments.length, 14);
   assert.deepEqual(g.segments.slice(3, 6).map((s) => s.state), ['done', 'now', 'todo']);
   assert.equal(g.segments[13].boss, true);
-  assert.equal(g.stars, 2);
+  assert.equal(g.stars, 2, 'victory + lives (15 of 20), no challenge');
   assert.equal(goalModel({ done: 4, running: false, total: 14, lives: 20, startLives: 20 }).segments[4].state, 'todo');
-  assert.equal(goalModel({ done: 0, running: false, total: 14, lives: 20, startLives: 20 }).stars, 3);
+  const kept = { text: 'Höchstens 4 Depots', value: 2, n: 4, broken: false };
+  assert.equal(goalModel({ done: 0, running: false, total: 14, lives: 20, startLives: 20, challenge: kept }).stars, 3);
+  const lost = goalModel({ done: 0, running: false, total: 14, lives: 20, startLives: 20, challenge: { ...kept, broken: true } });
+  assert.deepEqual(lost.marks, { win: true, lives: true, challenge: false });
   assert.equal(goalModel({ done: 3, running: false, total: 14, lives: 0, startLives: 20 }).stars, 0);
 });
 

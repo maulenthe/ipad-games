@@ -4,12 +4,14 @@ Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Spezifikation steht in `VISION.md` – sie ist verbindlich.
 
 **Ziel: v1.0** nach der Checkliste in `VISION.md` Abschnitt 0 (Gesellschafter, 2026-11-29). Zielbild: 4–6 Tage.
+**Fahrplan danach** (Gesellschafter, 2026-11-30): v1.1 Kommandant mit Talentbaum → v1.2 neue Ketten und Türme → v1.3 Endlos mit Modifikatoren. Siehe „Später“.
 Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas für das **Spielgefühl** und etwas für die **Grafik**.
 
 ## Jetzt
 
-> **Stand v0.26.0:** Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), QA-Befunde (SL-031), Turmstufen sichtbar (SL-026 Teil 1) und Boss-Auftritt (SL-025) fertig.
-> **Nächste Session:** SL-024 Ursache der Niederlage auf der Karte, SL-025 Rest (Front bricht), dann SL-028 Klarheits-Pass. SL-026 Teil 2 (Balance) braucht eine ganze Session.
+> **Stand v0.28.0:** Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
+> **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
+> **Nächste Session:** SL-032 Karte 3 (Kette D + Tesla, Herausforderung), SL-025 Rest (Front bricht während der Welle), SL-028 Klarheits-Pass. SL-026 Teil 2 (Balance) braucht eine ganze Session.
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
@@ -27,7 +29,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ### SL-024 Erfolg spürbar machen (Checkliste 5)
 - [x] Wellenbilanz nach jeder Welle: Gold verdient, Leben verloren, Munition geliefert, bester Turm, Engpass. (v0.19.0)
-- [ ] Niederlage nennt die Ursache klar (Gegnerart, leere Türme, Engpass) und zeigt die Stelle auf der Karte.
+- [x] Niederlage nennt die Ursache klar (Gegnerart, leere Türme, Reichweite, Feuerkraft) und zeigt die Stelle auf der Karte. (v0.28.0)
 
 ### SL-025 Druck und Drama (Checkliste 6)
 - [x] Alarm, wenn Gegner nahe am Ausgang sind (Rand leuchtet rot, Pfeil zur Stelle). (v0.21.0)
@@ -38,15 +40,19 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - [ ] Grafik klar und minimal (Richtung Mini Metro): ruhige Karte, Zustände am Objekt ablesbar, Zierrat nur, wo er nicht stört.
 
 ### SL-032 Karten 3–5 (Checkliste 2)
-- [ ] Drei weitere Kampagnenkarten. Jede bringt etwas Neues (Kette, Turm, Gegner oder Geländeregel). Karte 3 = früheres SL-015 (Kette D, Signalturm).
+Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herausforderung (`campaign.challenge`) und einen Bot-Test (Sieg, passive Niederlage, Herausforderung erreichbar).
+- [ ] Karte 3: Kette D (Kupfer → Spulen) und Tesla-Spule. Herausforderung z. B. „Höchstens 12 Türme“.
+- [ ] Karte 4: knappe Rohstoffe oder eine Flussquerung für Lieferwege (Depots nur an Brücken).
+- [ ] Karte 5: Finale mit zwei Fronten (zwei Tore, zwei Netze mit einem HQ).
 
 ### SL-029 v1.0-Abschluss (Checkliste 9)
 - [ ] Balance aller Kampagnenkarten und Schwierigkeiten per Bot. Politur-Pass nach STANDARDS §9.
 
 ## Später
 
-- v1.1 Kommandant mit Talentbaum über alle Karten (Meta-Fortschritt).
-- v1.2 neue Ketten und Türme.
+- **v1.1 Kommandant mit Talentbaum:** Sterne geben Talentpunkte. 3 Äste (Logistik, Industrie, Feuerkraft), je 4–5 Knoten, spürbare, aber faire Boni. Jederzeit neu verteilbar. Neue Sterne auf alten Karten bringen neue Punkte (Grundlage: `meta.stars` mit Sieg, Leben, Herausforderung je Karte und Schwierigkeit).
+- **v1.2 Neue Ketten und Türme:** Jede Kette bringt ein neues Puzzle (anderes Gut, andere Lieferlogik) und einen Turm mit eigener Rolle.
+- **v1.3 Wiederspielwert:** Endlos mit Modifikatoren („Gegner schneller“, „Depots teurer“), Rekord je Karte und Schwierigkeit.
 
 ## Ideen
 
@@ -59,6 +65,10 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+
+- SL-024 Teil 2 Niederlage auf der Karte (FEEDBACK CEO): `src/sim/breach.js` (`pathCoverage`, `breachReport`) bestimmt den Grund (leere Türme, Reichweite, Feuerkraft, Werte in `CONFIG.breach`). Nach der Niederlage: roter Ring und Schild am Tor, letzte Lücke vor dem Tor rot gestrichelt, Türme ohne Munition mit rotem Ring, Grund oben in der Statistik mit „Auf der Karte zeigen“ (Tests in `breach.test.js`) – v0.28.0
+
+- SL-033 Sterne mit Karten-Herausforderung (Gesellschafter 2026-11-30, Stufe 1): ★ Sieg, ★ mindestens 75 % Leben, ★ Herausforderung (`src/sim/challenge.js`: `maxBuilt`, `maxTier`, `maxTowers`, einmal verfehlt = verfehlt). Kohlental „Höchstens 4 Depots“, Messingküste „Kein Turm-Ausbau über Stufe 2“. Sichtbar in Kampagne, beim Start, in der Ziel-Leiste (Stern mit Ring), Warnung am Bau-Schild und im Ausbau-Fenster, roter Hinweis beim Verfehlen. Sterne als Marken `{ win, lives, challenge }`, alte Zahlen bleiben erhalten. `SAVE_VERSION` 16 mit Migration. Bot-Tests: Herausforderung je Karte erreichbar (`challenge.test.js`) – v0.27.0
 
 - SL-025 Boss-Auftritt: Karte „Ankündigung“ nach der Welle vor dem Boss, Karte „… ist da!“ beim Auftritt mit Fakten (`src/boss.js`, Test), Boss rot in der Wellenvorschau – v0.26.0
 - SL-026 Teil 1 Turmstufen sichtbar: Ring der Stufen am Sockel (`tierCollar`), Modell ändert sich je Stufe bei allen 4 Türmen, Ausbau-Effekt mit „Stufe II“ (`upgradeAnim`, `upgradeBurst` in `render.js`), Wirkung mit Reichweite und Effekten (`towerPower`) und „Je Gold“ in der Vorschau (Tests) – v0.25.0

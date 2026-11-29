@@ -95,6 +95,20 @@ export function overloaded(ap) {
   return ap.overload >= CONFIG.airports.overloadGraceDays;
 }
 
+/** Read-only queue totals shared by the map and the airport panel. */
+export function queueStatus(airport, terminalCapacity) {
+  const totals = new Map();
+  let waiting = 0;
+  for (const group of airport.waiting) {
+    waiting += group.n;
+    totals.set(group.dest, (totals.get(group.dest) ?? 0) + group.n);
+  }
+  const full = waiting >= terminalCapacity;
+  const overloadDaysLeft = full ? Math.ceil(Math.max(0, CONFIG.airports.overloadGraceDays - airport.overload)) : null;
+  const destinations = [...totals].sort(([a, an], [b, bn]) => bn - an || a.localeCompare(b));
+  return { waiting, full, overloadDaysLeft, destinations };
+}
+
 function patience(state, ap, at) {
   let gaveUp = 0;
   ap.waiting = ap.waiting.filter((b) => {

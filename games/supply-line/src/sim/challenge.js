@@ -1,0 +1,95 @@
+// Map challenge = the third star of a campaign map (FEEDBACK Gesellschafter 2026-11-30, VISION §0.2).
+// A challenge is a limit the player keeps for the whole match. Once broken it stays broken
+// (state.challenge.broken), so building and then demolishing does not help.
+// Kinds (CONFIG.maps[id].campaign.challenge):
+//   { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' } – at most n buildings of this type at any time
+//   { kind: 'maxTier', n: 2 }                 – no tower upgrade path above tier n
+//   { kind: 'maxTowers', n: 12 }              – at most n towers at any time
+import { CONFIG } from '../config.js';
+
+/** Challenge of the match, or null (classic matches and maps without a challenge). */
+export function challengeOf(state) {
+  if (state.rules !== 'campaign') return null;
+  return CONFIG.maps[state.mapId]?.campaign?.challenge ?? null;
+}
+
+/** Challenge of a map (campaign screen, before the start). */
+export function mapChallenge(mapId) {
+  return CONFIG.maps[mapId]?.campaign?.challenge ?? null;
+}
+
+/** Player text of a challenge: "Höchstens 4 Depots". */
+export function challengeText(c) {
+  if (!c) return '';
+  if (c.kind === 'maxBuilt') {
+    const d = CONFIG.buildings[c.type];
+    return `Höchstens ${c.n} ${c.n === 1 ? d.name : c.plural ?? d.name}`;
+  }
+  if (c.kind === 'maxTier') return `Kein Turm-Ausbau über Stufe ${c.n}`;
+  if (c.kind === 'maxTowers') return `Höchstens ${c.n} Türme`;
+  return '';
+}
+
+/** Current value that the limit counts (depots, highest tier, towers). */
+export function challengeValue(state, c) {
+  if (!c) return 0;
+  if (c.kind === 'maxBuilt') {
+    let n = 0;
+    for (const b of state.buildings) if (b.type === c.type) n++;
+    return n;
+  }
+  if (c.kind === 'maxTier') {
+    let n = 0;
+    for (const b of state.buildings) {
+      const u = b.ups;
+      if (u) n = Math.max(n, u[0], u[1]);
+    }
+    return n;
+  }
+  if (c.kind === 'maxTowers') {
+    let n = 0;
+    for (const b of state.buildings) if (CONFIG.buildings[b.type]?.tower) n++;
+    return n;
+  }
+  return 0;
+}
+
+/** Latches state.challenge.broken once the limit is exceeded. Call after every successful action. */
+export function stepChallenge(state) {
+  const c = challengeOf(state);
+  if (!c) return false;
+  state.challenge ??= { broken: false, wave: 0 };
+  if (state.challenge.broken) return false;
+  if (challengeValue(state, c) <= c.n) return false;
+  state.challenge.broken = true;
+  state.challenge.wave = state.wave;
+  return true;
+}
+
+/** Would this action break the challenge? (warning in the build and upgrade preview) */
+export function wouldBreak(state, action) {
+  const c = challengeOf(state);
+  if (!c || state.challenge?.broken) return false;
+  const now = challengeValue(state, c);
+  if (action.type === 'build') {
+    if (c.kind === 'maxBuilt' && action.building === c.type) return now + 1 > c.n;
+    if (c.kind === 'maxTowers' && CONFIG.buildings[action.building]?.tower) return now + 1 > c.n;
+  }
+  if (action.type === 'upgradeTower' && c.kind === 'maxTier') return action.tier > c.n;
+  return false;
+}
+
+/** HUD / goal card model: { text, value, n, broken, kind } or null. */
+export function challengeStatus(state) {
+  const c = challengeOf(state);
+  if (!c) return null;
+  return { text: challengeText(c), value: challengeValue(state, c), n: c.n, broken: !!state.challenge?.broken, kind: c.kind };
+}
+
+/** Short progress text: "3 von 4 Depots" / "höchste Stufe 1 von 2" / "Verfehlt in Welle 6". */
+export function challengeProgress(st) {
+  if (!st) return '';
+  if (st.broken) return 'Verfehlt';
+  if (st.kind === 'maxTier') return `Höchste Stufe jetzt: ${st.value}`;
+  return `Jetzt ${st.value} von ${st.n}`;
+}

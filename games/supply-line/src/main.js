@@ -24,7 +24,9 @@ import { summarize, waveReport } from './sim/stats.js';
 import { getMap, gateSpot, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, goalModel, livesForStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
+import { breachReport } from './sim/breach.js';
+import { challengeOf, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -87,10 +89,16 @@ window.addEventListener('resize', resize);
 resize();
 
 function dispatch(action) {
+  const kept = !state.challenge?.broken;
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
+  // Third star: say at once when an action breaks the map challenge (it stays broken).
+  if (result.ok && kept && state.challenge?.broken) {
+    challengeToast = `Herausforderung verfehlt: ${challengeText(challengeOf(state))}`;
+  }
   return result;
 }
+let challengeToast = null; // shown after the action's own toast
 
 /** Puts the camera on the start view of the current map. */
 function resetCamera() {
@@ -153,6 +161,8 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   endStars = null;
   prevPhase = state.phase;
   saver.save(state);
+  const c = challengeOf(state);
+  if (c && !withTutorial) ui.showToast(`★ Herausforderung: ${challengeText(c)}`, 3600);
 }
 
 // --- Main menu (SL-020, VISION §0.1) -------------------------------------------------
@@ -221,6 +231,9 @@ const ui = createUI(document.getElementById('ui'), {
     unlocked: isMapUnlocked(meta.stars, meta.best, id),
     lockedBy: i > 0 ? mapName(order[i - 1]) : '',
     stars: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, starsOf(meta.stars, id, d)])),
+    marks: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, marksOf(meta.stars, id, d)])),
+    challenge: challengeText(mapChallenge(id)),
+    lives: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, livesForStar(level(d).lives)])),
     records: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, recordText(recordOf(meta.best, id, d))])),
   })),
   suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap),
@@ -243,7 +256,12 @@ const ui = createUI(document.getElementById('ui'), {
   onTipClose(id) { markTipSeen(id); },
   goalText(g) {
     const start = level(state.difficulty).lives;
-    const stars = `★★★ ab ${livesForStars(3, start)} Leben, ★★ ab ${livesForStars(2, start)} Leben, ★ bei jedem Sieg. Du hast jetzt ${state.lives} Leben.`;
+    const st = challengeStatus(state);
+    const stars = [
+      { on: g.marks.win, text: 'Sieg' },
+      { on: g.marks.lives, text: `Mindestens ${livesForStar(start)} von ${start} Leben (jetzt ${state.lives})` },
+      st ? { on: g.marks.challenge, text: `Herausforderung: ${st.text} · ${challengeProgress(st)}`, bad: st.broken } : { on: true, text: 'Keine Herausforderung auf dieser Karte' },
+    ];
     if (g.endless || g.done > g.total) return { title: 'Endlos', text: 'Du hast die Karte gewonnen. Halte so lange durch, wie du kannst.', stars };
     const bosses = g.bossWaves.map((w) => `Welle ${w}: ${bossNameOf(w)}`).join(', ');
     const left = g.total - g.done;
@@ -562,7 +580,8 @@ function pathModel(b) {
     const st = check.ok ? 'ok' : check.rule;
     const note = st === 'tech' ? `Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : st === 'learn' ? check.reason : '';
     const delta = upgradeDelta(b.type, ups, i);
-    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, delta, state: st, note };
+    const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? `⚠ Damit verfehlst du die Herausforderung „${challengeText(challengeOf(state))}“.` : '';
+    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, delta, state: st, note: note || warn };
   });
 }
 
@@ -827,6 +846,7 @@ function hudGoal() {
   return goalModel({
     done: running ? state.wave - 1 : state.wave, running, total, lives: state.lives,
     startLives: level(state.difficulty).lives, bossWaves: bossWaves(total), endless: state.endless,
+    challenge: challengeStatus(state),
   });
 }
 
@@ -880,6 +900,7 @@ function updateUI() {
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
   ui.setGoal(hudGoal());
+  if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
   ui.setTool(tool, state.gold, unlockedSet(), availableCache);
   ui.setInfo(infoModel());
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
@@ -930,6 +951,23 @@ function updateUI() {
   }
 }
 
+// SL-024 part 2: after a defeat the map shows where the front broke and why (src/sim/breach.js).
+let breach = null; // { of: state, ...breachReport }
+function breachView() {
+  if (state.phase !== 'lost') return null;
+  if (breach?.of !== state) breach = { of: state, ...breachReport(state) };
+  return breach;
+}
+
+/** Camera to the gate where the front broke (end screen "Karte ansehen" after a defeat). */
+function lookAtBreach() {
+  const b = breachView();
+  if (!b) return;
+  const g = gateSpot(getMap(state.mapId));
+  const k = CONFIG.alarm.gateView;
+  glideTo({ x: b.gate.x * T - g.dx * k * cam.viewW / cam.zoom, y: b.gate.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
+}
+
 /** Best result on this map so far (src/records.js). Returns the badge for the end screen. */
 function updateRecord() {
   const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
@@ -939,11 +977,13 @@ function updateRecord() {
   endStars = null;
   if (state.phase === 'won' && !state.endless) {
     // SL-020: stars for the victory; the endless mode afterwards never changes them.
-    const v = enterVictory(meta.stars, meta.best, state.mapId, diff.id, state.lives, diff.lives);
+    const v = enterVictory(meta.stars, meta.best, state.mapId, diff.id, state.lives, diff.lives, !state.challenge?.broken);
     meta.stars = v.stars;
-    const S = CONFIG.campaign.stars;
-    const need = Math.ceil(diff.lives * (v.gained >= 2 ? S.three : S.two));
-    endStars = { gained: v.gained, prev: v.prev, need, unlocked: v.unlocked.map(mapName) };
+    const c = challengeOf(state);
+    endStars = {
+      gained: v.gained, prev: v.prev, total: v.total, marks: v.marks, before: v.before,
+      need: livesForStar(diff.lives), challenge: c ? challengeText(c) : null, unlocked: v.unlocked.map(mapName),
+    };
   }
   saver.saveMeta(meta);
   return r.badge;
@@ -957,7 +997,12 @@ function openEndScreen() {
     record: endRecord,
     stars: endStars,
     unlocked: endStars?.unlocked ?? [],
-    onLook: () => ui.showToast('Rechts unten öffnest du die Statistik wieder.', 3000),
+    breach: breachView(),
+    onLook: () => {
+      closeTitle(); // a lost save opens with the main menu behind the end screen
+      if (state.phase === 'lost') lookAtBreach();
+      ui.showToast(state.phase === 'lost' ? 'Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.' : 'Rechts unten öffnest du die Statistik wieder.', 3600);
+    },
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
   });
 }
@@ -991,7 +1036,7 @@ const loop = createLoop({
     updateUI();
     refreshGhost();
     ui.setConfirm(confirmSpot());
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, time: state.time, now: performance.now() / 1000 });
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

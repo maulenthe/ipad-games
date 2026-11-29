@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.18.0',
+  version: '0.19.0',
 };
 
 const BERLIN_PARIS = {
@@ -99,7 +99,7 @@ export const CONFIG = {
       { event: 'selectRoute', text: 'Tippe auf die markierte Route.' },
       { event: 'plane', text: 'Wähle ein verfügbares Flugzeug aus der Liste.' },
       { event: 'price', text: 'Wähle im Routen-Panel eine Preisstufe.' },
-      { event: 'passengers', text: 'Tippe auf eine markierte Stadt. Das Flughafen-Panel listet wartende Passagiere nach Ziel.' },
+      { event: 'passengers', text: 'Figuren und Farben zeigen die Zielstadt. Tippe auf einen Flughafen, um die genaue Zahl zu sehen.' },
       { event: 'report', text: 'Warte auf die erste Monatsbilanz. Mit 3× läuft die Zeit schneller.',
         readyText: 'Die Monatsbilanz ist da. Tippe oben auf das Diagramm.' },
     ],
@@ -277,7 +277,7 @@ export const CONFIG = {
   ui: {
     airportHitPx: 34,
     routeHitPx: 22,
-    paxPerIcon: 10,
-    maxIconsPerAirport: 16,
+    queueDestinations: 3,
+    queueFigures: 8,
   },
 };

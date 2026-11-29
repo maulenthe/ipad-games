@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.19.0 – 2026-11-29 · Wartende Passagiere je Ziel
+
+- Auf der Karte stehen die wartenden Passagiere in Reihen nach Zielstadt. Form und Farbe zeigen ihr Ziel.
+- Ein volles Terminal zeigt die Tage bis zum Rufverlust direkt an der Warteschlange. Öffne den Flughafen. Dort siehst du, wann die Reputation zu sinken beginnt und was du dagegen tun kannst.
+- Im Flughafen-Panel stehen die genauen Zahlen für jedes Ziel. Die farbigen Balken zeigen seinen Anteil an den Terminalplätzen.
+
 ## v0.18.0 – 2026-11-29 · Flugzeuge kaufen oder leasen
 
 - Vergleiche die Ausgaben heute, die Kosten pro Woche und die Kosten nach zwölf Wochen. Beim Leasing bleibt mehr Geld für den Ausbau in der Kasse. Bei langer Nutzung kann der Kauf günstiger sein.

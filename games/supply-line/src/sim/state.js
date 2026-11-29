@@ -11,7 +11,7 @@ import { stepService } from './service.js';
 import { level } from './difficulty.js';
 import { stepLearn } from './learn.js';
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -39,6 +39,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     fp: 0, // research points
     tech: {}, // researched nodes: { id: true }
     learned: {}, // opened learning stages on campaign maps: { id: true } (SL-022)
+    challenge: { broken: false, wave: 0 }, // map challenge = third star (src/sim/challenge.js)
     phase: 'build', // build | wave | won | lost (in endless mode the match ends with 'lost')
     wave: 0, // number of the current / last started wave
     countdown: CONFIG.waves.firstBuildSeconds,
