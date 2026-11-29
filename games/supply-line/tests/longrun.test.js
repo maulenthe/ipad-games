@@ -8,12 +8,17 @@ import { step, isOver } from '../src/sim/state.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { playBot, spendGold, SOLID_D, PASSIVE, DT } from './helpers.js';
 
+// Timing limits depend on the machine (CI runners are 2–3× slower than a laptop). The real budget is
+// per simulation step; the total limit only catches a hang or a dramatic slowdown.
+const STEP_BUDGET_MS = 1;
+const HANG_GUARD_MS = 60000;
+
 function finite(v, path = 'state') {
   if (typeof v === 'number') assert.ok(Number.isFinite(v), `${path} = ${v}`);
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) finite(x, `${path}.${k}`);
 }
 
-test('long run: full 40-wave match < 10 s, endgame step within budget, close win', () => {
+test('long run: full 40-wave match, endgame step within budget, close win', () => {
   const t0 = performance.now();
   // Play up to the heavy late waves, then measure every simulation step until the end.
   const s = playBot(SOLID_D, { untilWave: 37, spend: true });
@@ -39,10 +44,10 @@ test('long run: full 40-wave match < 10 s, endgame step within budget, close win
   assert.ok(s.lives <= 12, `close win: ${s.lives} lives left`);
   const minutes = s.time / 60;
   assert.ok(minutes >= 45 && minutes <= 95, `match length ${minutes.toFixed(0)} min`);
-  assert.ok(elapsed < 10000, `whole match in ${elapsed.toFixed(0)} ms`);
+  assert.ok(elapsed < HANG_GUARD_MS, `whole match in ${elapsed.toFixed(0)} ms (hang guard)`);
   // Budget: 4 ms per frame on the iPad; at 3× speed a frame runs up to 3 steps. Node is faster than
-  // Safari, so the average step must stay well below 1 ms here.
-  assert.ok(total / steps < 1, `average step ${(total / steps).toFixed(3)} ms`);
+  // Safari, so the average step must stay well below 1 ms here (locally ≈ 0.1 ms, so CI has headroom).
+  assert.ok(total / steps < STEP_BUDGET_MS, `average step ${(total / steps).toFixed(3)} ms`);
   assert.ok(maxEnemies <= CONFIG.combat.maxEnemies);
   assert.ok(maxCarriers <= CONFIG.logistics.maxCarriers);
   assert.ok(s.fx.length <= CONFIG.sim.maxFx);

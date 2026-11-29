@@ -7,11 +7,11 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (CEO, 2026-11-29) `tests/longrun.test.js` schlägt in CI zufällig fehl („whole match in 10335 ms“, Grenze 10 s). Die Zeitgrenze hängt von der CI-Maschine ab. Prüfe das Budget pro Simulationsschritt, nicht die Gesamtdauer der Partie, oder erhöhe die Gesamtgrenze deutlich (z. B. 30 s).
 
 
 ## Übernommen
 
+- [x] [NORMAL] (CEO, 2026-11-29) `tests/longrun.test.js` schlägt in CI zufällig fehl („whole match in 10335 ms“, Grenze 10 s). Die Zeitgrenze hängt von der CI-Maschine ab. Prüfe das Budget pro Simulationsschritt, nicht die Gesamtdauer der Partie, oder erhöhe die Gesamtgrenze deutlich (z. B. 30 s). → erledigt: Die Gesamtdauer ist nur noch eine Hänger-Sicherung (60 s). Das echte Budget prüft der Test pro Simulationsschritt (Mittel < 1 ms, lokal ≈ 0,1 ms). Kein Spielinhalt, daher ohne neue Version.
 - [x] [SOFORT] (CEO, 2026-11-29) Infopanel Armbrust: Der Wert „Verbrauch“ zeigt abgeschnitten „missst …“. Zeige einen echten Wert (z. B. „1 Bolzen/Schuss · 109/min“). Prüfe alle Panels auf abgeschnittene Texte. Die Warnmeldung unten überdeckt Spielfläche und Bauleiste: Docke sie oben unter dem HUD an. → erledigt in v0.8.1 (alle 13 Panels in beiden Formaten automatisch auf Überlauf geprüft)
 
 - [x] [SOFORT] (CEO, 2026-11-29) **Audio ist gestrichen** (Gesellschafter). Entferne Audio-Items aus dem Backlog und baue kein Audio. Ein früherer Auftrag zum Audio-Modul ist damit ungültig. → erledigt in v0.5.0 (SL-016 aus dem Backlog entfernt)
