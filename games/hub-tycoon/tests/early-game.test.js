@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
+import { weeklyDemand } from '../src/sim/demand.js';
+import { seatsPerWeek } from '../src/sim/fleet.js';
 import { createNewGame, createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { clockFactor, demandFactor, openingGoal } from '../src/sim/early-game.js';
@@ -44,4 +46,19 @@ test('old save and scenario retain their own pace and airport schedule', () => {
   assert.deepEqual(scenario.unlocked,CONFIG.scenario.cities);
   assert.equal(clockFactor(scenario),1);
   assert.equal(openingGoal(scenario),null);
+});
+
+test('two turboprops can cover a large first route and another served route lifts demand', () => {
+  const state = createNewGame('free', 9, 'lowCost');
+  const { routeId } = applyAction(state, { type: 'openRoute', a: 'LON', b: 'PAR' });
+  for (let i = 0; i < 2; i++) assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: 'turboprop' }).ok);
+  const measure = () => weeklyDemand(state, 'LON', 'PAR') + weeklyDemand(state, 'PAR', 'LON');
+  const first = measure();
+  const seats = seatsPerWeek(state.routes[0], state.planes.filter((plane) => plane.route === routeId), state);
+  assert.ok(first > 0 && first <= seats);
+  const second = applyAction(state, { type: 'openRoute', a: 'BER', b: 'LON' });
+  assert.ok(second.ok);
+  assert.equal(measure(), first, 'an unserved route does not create traffic');
+  assert.ok(applyAction(state, { type: 'addPlane', routeId: second.routeId, planeType: 'turboprop' }).ok);
+  assert.ok(measure() > first);
 });

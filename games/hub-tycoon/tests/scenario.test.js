@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
-import { scenarioProgress, unlockedAfterScenario } from '../src/sim/scenarios.js';
+import { openingTutorialReady, scenarioOpeningMinute, scenarioOpeningSeconds, scenarioProgress, unlockedAfterScenario } from '../src/sim/scenarios.js';
+import { demandFactor } from '../src/sim/early-game.js';
+import { runDays } from './helpers.js';
 import { tutorialTarget } from '../src/tutorial.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 
@@ -44,9 +46,12 @@ test('legacy saves preserve their network and continue in free mode', () => {
 
 test('Berlin–Paris takes 20–30 minutes, rewards a direct route, and gives idle play no stars', () => {
   const dt = 1 / CONFIG.sim.tickRate;
-  function finish(state) {
+  function finish(state, second = null) {
     const steps = Math.ceil((CONFIG.scenario.days + 1) * state.secondsPerDay / dt);
-    for (let i = 0; i < steps && !state.over; i++) step(state, dt);
+    for (let i = 0; i < steps && !state.over; i++) {
+      if (second && i === Math.ceil(3 * CONFIG.time.daysPerWeek * state.secondsPerDay / dt)) second();
+      step(state, dt);
+    }
     assert.equal(state.over?.reason, 'scenario');
     assert.ok(state.tick * dt >= 20 * 60 && state.tick * dt <= 30 * 60);
   }
@@ -56,8 +61,8 @@ test('Berlin–Paris takes 20–30 minutes, rewards a direct route, and gives id
       const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
       assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: CONFIG.scenario.aircraft }).ok);
       if (profile === 'premium') assert.ok(applyAction(state, { type: 'setPriceTier', routeId, tier: 'low' }).ok);
-      finish(state);
-      assert.equal(state.planes.length, 1);
+      finish(state, () => assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: CONFIG.scenario.aircraft }).ok));
+      assert.equal(state.planes.length, 2);
       assert.ok(state.over.stars >= 2, profile + ' seed ' + seed);
     }
     const idle = createState(seed, 'scenario', false, 'lowCost');
@@ -101,4 +106,45 @@ test('a v13 Berlin–Paris save keeps the old pace while new scenarios use their
   const loaded = deserialize(serialize(legacy));
   assert.equal(loaded.secondsPerDay, CONFIG.time.secondsPerDay);
   assert.equal(createState(3, 'scenario').secondsPerDay, CONFIG.scenario.secondsPerDay);
+});
+
+test('scenario opening spreads hints across minutes and holds back new airports', () => {
+  const state = createState(2, 'alpine');
+  const initialCities = state.unlocked.length;
+  assert.deepEqual(tutorialTarget({ step: 1 }, state).cities, CONFIG.scenarios.alpine.cities.slice(0, 2));
+  assert.equal(demandFactor(state), CONFIG.scenarioOpening.startDemand);
+  assert.equal(openingTutorialReady(state, 'price'), false);
+  runDays(state, 120 / state.secondsPerDay);
+  assert.equal(scenarioOpeningMinute(state), 2);
+  assert.equal(openingTutorialReady(state, 'price'), true);
+  assert.equal(openingTutorialReady(state, 'passengers', { minute: 2, event: 'price' }), false);
+  runDays(state, 60 / state.secondsPerDay);
+  assert.equal(openingTutorialReady(state, 'passengers', { minute: 2, event: 'price' }), true);
+  assert.equal(openingTutorialReady(state, 'report'), false);
+  runDays(state, (scenarioOpeningSeconds - 182) / state.secondsPerDay);
+  assert.equal(state.unlocked.length, initialCities);
+  assert.equal(state.reputation, CONFIG.reputation.start);
+  assert.equal(openingTutorialReady(state, 'report'), true);
+  runDays(state, 4 / state.secondsPerDay);
+  assert.equal(state.unlocked.length, initialCities + 1);
+  assert.equal(scenarioOpeningMinute(state), null);
+  assert.equal(demandFactor(state), 1);
+});
+
+test('an unfinished v13 Alpenkreuz keeps its old deadline and airport schedule', () => {
+  const state = createState(2, 'alpine');
+  state.saveVersion = 13;
+  state.day = 200;
+  state.nextUnlockDay = 210;
+  delete state.scenarioEndDay;
+  delete state.secondsPerDay;
+  delete state.scenarioOpening;
+  delete state.gentleDemand;
+  const loaded = deserialize(serialize(state));
+  assert.equal(loaded.saveVersion, SAVE_VERSION);
+  assert.equal(loaded.nextUnlockDay, 210);
+  assert.equal(loaded.scenarioEndDay, CONFIG.scenarios.alpine.legacyDays);
+  assert.equal(scenarioProgress(loaded).remaining, CONFIG.scenarios.alpine.legacyDays - 200);
+  assert.equal(scenarioOpeningMinute(loaded), null);
+  assert.equal(loaded.gentleDemand, false);
 });

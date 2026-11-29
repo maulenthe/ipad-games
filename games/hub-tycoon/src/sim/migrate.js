@@ -3,13 +3,20 @@
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
 import { CONFIG } from '../config.js';
+import { scenarioFor } from './scenarios.js';
 import { SAVE_VERSION, createState } from './state.js';
 
 import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 
 const STEPS = {
-  13: (s) => ({ ...s, secondsPerDay: CONFIG.time.secondsPerDay }),
+  13: (s) => {
+    const scenario = scenarioFor(s.mode);
+    return {
+      ...s, secondsPerDay: CONFIG.time.secondsPerDay, scenarioOpening: false, gentleDemand: false,
+      scenarioEndDay: scenario?.legacyDays ?? scenario?.days ?? null,
+    };
+  },
   12: (s) => {
     s.profile = 'classic';
     s.loanBalance = 0;

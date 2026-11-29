@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.16.0 – 2026-11-29 · Ruhig ins Szenario starten
+
+- Beginne mit deiner ersten Route. Die erste Route ist auf ein bis zwei Turboprops ausgelegt. Die Nachfrage wächst mit den bedienten Routen. Hinweise und neue Städte kommen nacheinander.
+- Spiele Berlin–Paris, Europanetz und Alpenkreuz in etwa 21 bis 24 Minuten bei 1×. Laufende Szenarien behalten ihre Frist und ihr Tempo.
+- Die Zielkarte zeigt auch den Fortschritt durch die ersten fünf Minuten. Die Anleitung bleibt über der Flottenleiste.
+
 ## v0.15.0 – 2026-11-29 · Gib deiner Airline ein Profil
 
 - Wähle Billig oder Premium. Vergleiche beim Start Preis, Nachfrage und Reputation.

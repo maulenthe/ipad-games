@@ -8,7 +8,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 > **Übergabenotiz (Codex, 2026-11-29, Stand v0.7.0)**
 > - **Stand:** Das Tutorial führt durch die erste Route und speichert den Fortschritt im Meta-Speicher. Die Spielstände bleiben kompatibel.
 > - **Spielstände:** Version 6 ergänzt das Ziel eines geplanten Routenwechsels. Die Migration erhält Narrowbodies und laufende Flüge.
-> - **Nächster Schritt:** HT-021 Balance und Tempo. Die Szenarien zeigen Ziel, Sterne und Restzeit. Vervollständige Jahresbilanz und Unternehmenswert in HT-017.
+> - **Nächster Schritt:** Story-Kapitel und gestaffelte Freischaltung. Die Szenarien zeigen Ziel, Sterne und Restzeit. Vervollständige Jahresbilanz und Unternehmenswert in HT-017.
 > - **Logik:** Spieleraktionen stehen in `src/sim/actions.js`. Flottenregeln stehen in `fleet.js`. `flights.js` verarbeitet die Landung vor dem Routenwechsel.
 > - **Routing:** Wartegruppen speichern das Endziel in `dest` und den nächsten Flughafen in `next`. Boarding prüft `next === plane.to`.
 >   `network.js` hält die Routing-Tabelle außerhalb des Spielstands. Passe die Netz-Signatur an, wenn neue Regeln die Pfadsuche beeinflussen.
@@ -18,20 +18,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Als Nächstes
 
-### HT-021 Balance und Tempo
-
-- Arbeitsstand: Neue Berlin–Paris-Partien dauern bei 1× 21 Minuten. Laufende alte Partien behalten ihr Tempo. Beide Profile erreichen im Referenzlauf zwei Sterne. Europanetz, Alpenkreuz und die ruhigen Startschritte brauchen noch Bot-Läufe.
-- Referenz vor dem Abgleich (Premium, Seed 17): Berlin–Paris 2 Sterne; Europanetz 64.418 von 65.000 für den zweiten Stern; Alpenkreuz 29.200 von 48.000 für den ersten Stern. Ohne Routen erreichen alle drei Modi null Sterne.
-
-- Prüfe Szenariodauer, Niederlage ohne Handlung und zwei Sterne mit einer einfachen Strategie für alle drei Szenarien.
-- Prüfe ruhige erste Minuten und die Folgen von Profil, Kredit und Flottengröße im Bot-Lauf.
-
-### HT-017 Szenarien und Freies Spiel
-- Ergänze Sterne, Jahresbilanz, Unternehmenswert und Meilensteine.
-
-### HT-008 Bot-Balancing, Langlauf und Performance
-- Referenzlauf für Europanetz steht. Erweitere die Bot-Strategien für freies Spiel und prüfe das Endgame-Netz.
-- Langlauf-Test über eine Partie mit Endgame-Netz. Miss die Performance im Endgame (Sim ≤ 4 ms, Render ≤ 8 ms, STANDARDS §2/§3).
+1. **Story-Kapitel und Freischaltung.** Führe Umsteigen, Hub, größere Flugzeuge, Ausbau und Finanzen in den drei Europa-Kapiteln nacheinander ein.
+2. **Vier Entscheidungen.** Zeige vorher die Wirkung von Hub, Profil, Route oder Takt und Kauf oder Leasing.
+3. **Druck und Übersicht.** Zeige wartende Figuren nach Zielstadt und warne vor Überlastung. Ergänze eine Konkurrenz-Airline.
+4. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, Sprites und Bot-Balance auf beiden iPad-Formaten.
 
 ## Später
 
@@ -49,6 +39,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-021 Ruhiger Start und Referenz-Bots für alle drei Szenarien – v0.16.0
 
 - HT-016 Airline-Profil, Kredit, Verwaltung und Pleite-Prognose – v0.15.0
 

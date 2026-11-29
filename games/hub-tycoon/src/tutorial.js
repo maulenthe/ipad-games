@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { scenarioFor } from './sim/scenarios.js';
 
 export function tutorialStep(meta, state) {
   if (state.over) return null;
@@ -6,7 +7,7 @@ export function tutorialStep(meta, state) {
 }
 
 export function tutorialCities(state) {
-  return state.mode === 'scenario' ? CONFIG.scenario.cities : CONFIG.tutorial.cities;
+  return scenarioFor(state.mode)?.cities.slice(0, 2) ?? CONFIG.tutorial.cities;
 }
 
 export function tutorialRoute(state) {

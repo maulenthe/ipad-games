@@ -137,7 +137,11 @@ export function routePanel(state, routeId, ctx) {
       el('div', { class: 'planes' },
         el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
         el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'unassignPlane', routeId: r.id }), disabled: planes.length === 0 ? '' : null }, '－')),
-      row('Sitzplätze / Woche', `${int(weeklySeats)}`, weeklySeats < demand ? 'bad' : 'good'),
+      el('div', { class: 'route-capacity' },
+        row('Sitzplätze / Woche', int(weeklySeats), weeklySeats < demand ? 'bad' : 'good'),
+        row('Nachfrage / Woche', int(demand)),
+        el('meter', { min: 0, max: Math.max(1, demand, weeklySeats), value: weeklySeats,
+          'aria-label': 'Sitzplätze im Verhältnis zur Nachfrage' })),
       ...fleet.map((p) => el('div', { class: 'row fleet-plane' },
         el('div', {}, el('b', {}, `${CONFIG.planes[p.type].name} #${p.id}`),
           p.pending ? el('div', { class: 'muted' }, `Nach Landung: ${routeName(p.pending)}`)
@@ -150,7 +154,6 @@ export function routePanel(state, routeId, ctx) {
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.a].name} → ${CITY[r.b].name}`), el('b', {}, int(wAB))),
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.b].name} → ${CITY[r.a].name}`), el('b', {}, int(wBA))),
       el('p', { class: 'muted' }, 'Zählt auch Umsteiger, die mit dieser Route weiterfliegen.'),
-      row('Nachfrage / Woche', `${int(demand)}`),
       el('h4', {}, 'Letzte Woche'),
       lw
         ? el('div', {},
