@@ -9,9 +9,9 @@ import { createDevelopment, recordProfit } from './development.js';
 import { createPlane, planeCosts } from './fleet.js';
 import { scenarioFor, scenarioOpeningMinute, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
-import { loanPayment, weeklyOverhead } from './finance.js';
+import { initCompany, loanPayment, recordCompanyValue, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -46,7 +46,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
   const rhythm = quietStart || Boolean(scenario);
   const airports = {};
   for (const id of unlocked) airports[id] = createAirport(0, rhythm);
-  return {
+  const state = {
     saveVersion: SAVE_VERSION,
     mode: scenario ? mode : 'free',
     profile: Object.hasOwn(CONFIG.profiles, profile) ? profile : 'classic',
@@ -86,6 +86,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     events: [], // { id, day, text } – UI shows new ones as toasts
     nextEventId: 1,
   };
+  return initCompany(state, scenario?.valueTarget);
 }
 
 export function isOver(state) {
@@ -146,6 +147,7 @@ export function weekSettlement(state) {
   const earned = recordProfit(state, w.profit, weekNo);
   if (earned) pushEvent(state, 'Jahresgewinn: +' + earned + ' Entwicklungspunkte.');
   state.lastWeek = w;
+  recordCompanyValue(state);
   state.week = emptyWeek();
   for (const k of Object.keys(state.month)) state.month[k] += w[k] ?? 0;
   if (weekNo % CONFIG.report.weeksPerMonth === 0) monthSettlement(state);
