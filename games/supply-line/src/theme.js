@@ -9,7 +9,7 @@ export const THEME = {
   grid: 'rgba(232,239,233,0.06)',
   path: '#5a4632',
   pathEdge: '#6e573f',
-  pathDash: 'rgba(241,237,228,0.10)',
+  pathArrow: 'rgba(241,237,228,0.16)', // SL-028: quiet chevrons along the path (direction to the gate)
   brass: '#d4a24c',
   brassDark: '#8a6a2e',
   copper: '#c8743c',

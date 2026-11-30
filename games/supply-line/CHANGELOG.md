@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.43.0 – 2026-11-30 · Der Pfad zeigt, wohin die Gegner laufen
+- **Leise Pfeile auf dem Pfad:** Statt der gestrichelten Mittellinie zeigen kleine helle Pfeile (›) alle 2,5 Felder die Laufrichtung zum Tor. An Kurven bleiben sie weg, so liest du jede Kurve klar. Auf Karten mit Abzweig oder zwei Fronten zeigt jeder Weg seine eigene Richtung.
+
 ## v0.42.0 – 2026-11-30 · Du siehst, wenn die Front bricht
 - **Rote Lücke auf der Karte:** Laufen Gegner an einem Turm ohne Munition vorbei, und kein anderer Turm erreicht sie, leuchtet die Reichweite des leeren Turms rot. Ein roter Ring pulsiert um den Turm. So siehst du sofort, wo deine Verteidigung schweigt.
 - **Warnung „Front bricht“:** Oben steht rot zum Beispiel „⚠ Front bricht: 3 Gegner ziehen an leeren Armbrüsten vorbei. Baue mehr Sägewerke und Bolzenwerkstätten.“ Liegt der Vorrat im HQ, rät sie zu einem Depot. Stehen die Türme außerhalb des Netzes, sagt sie das.

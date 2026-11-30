@@ -907,8 +907,45 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   };
   for (const pts of map.lines) line(pts, T * 0.96, THEME.pathEdge);
   for (const pts of map.lines) line(pts, T * 0.82, THEME.path);
-  for (const pts of map.lines) line(pts, T * 0.06, THEME.pathDash, [T * 0.3, T * 0.3]);
+  // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk.
   g.setLineDash([]);
+  g.strokeStyle = THEME.pathArrow;
+  g.lineWidth = T * 0.07;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  const STEP = 2.5;
+  for (const pts of map.lines) {
+    let next = 1.25;
+    let run = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      const l = Math.hypot(x1 - x0, y1 - y0);
+      if (!l) continue;
+      const ux = (x1 - x0) / l;
+      const uy = (y1 - y0) / l;
+      // Keep chevrons off the corners (a turn reads as a turn) and on the map.
+      for (; next <= run + l; next += STEP) {
+        const s = next - run;
+        if (s < 0.45 || l - s < 0.45) continue;
+        const x = x0 + ux * s;
+        const y = y0 + uy * s;
+        if (x < 0.3 || y < 0.3 || x > map.cols - 0.3 || y > map.rows - 0.3) continue;
+        // Chevron in pixels: tip ahead along (ux, uy), wings behind on both sides (perpendicular -uy, ux).
+        const px = x * T;
+        const py = y * T;
+        const fx = ux * T * 0.13;
+        const fy = uy * T * 0.13;
+        g.beginPath();
+        g.moveTo(px - fx - fy, py - fy + fx);
+        g.lineTo(px + fx, py + fy);
+        g.lineTo(px - fx + fy, py - fy - fx);
+        g.stroke();
+      }
+      run += l;
+    }
+  }
+  g.lineCap = 'butt';
   g.fillStyle = THEME.pathEdge;
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {

@@ -9,7 +9,7 @@ Klar wie Mini Metro, warm wie eine Werkstatt. Dezent animiert: Dampf steigt, Zah
 |---|---|---|
 | Boden | dunkles Olivgrau | `#1b211d` |
 | Gitter/Blaupause-Linien | gedämpftes Graugrün, 6 % Deckkraft | `#e8efe9` @ 0.06 |
-| Pfad | warmes Lehmbraun | `#5a4632` (Rand `#6e573f`) |
+| Pfad | warmes Lehmbraun, leise Pfeile (›) alle 2,5 Felder in Laufrichtung zum Tor, keine Mittellinie (seit v0.43.0) | `#5a4632` (Rand `#6e573f`, Pfeile `#f1ede4` @ 0.16) |
 | Akzent 1 – Messing | Türme, Auswahl, Gold | `#d4a24c` |
 | Akzent 2 – Kupfer | Fabriken, Leitungen | `#c8743c` |
 | Dampfweiß | Texte, Dampf | `#f1ede4` |
