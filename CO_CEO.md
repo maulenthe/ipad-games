@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-041. Gelände und Eroberungsvorschau zeigen die freigegebenen Rohstoffbilder. Die Preise und LP-Vorteile stehen vor der Wahl.
+- NK als Nächstes: Kameraposition nach dem Ostmark-Tutorial. Die iPad-Freigabe steht aus.
+- HT 9/9 im vorgeschlagenen Umfang. Mauritz’ Bestätigung und sein iPad-Test stehen aus.
+
 - 30.11. · NK 8/9 mit NK-040. Endlos wächst ab Nacht 10. Die Morgenbilanz zeigt den Burgverlauf. Die mittlere Bot-Partie endet nach rund 25 Minuten.
 - NK als Nächstes: Kamera nach dem Ostmark-Tutorial. Für die iPad-Freigabe und den Einbau der neuen Gelände-Bilder stehen Prüfungen aus.
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-038 zeigt die drei wöchentlichen Routeneffekte je Flugzeug in einer Zeile.

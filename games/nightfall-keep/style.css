@@ -305,6 +305,8 @@ textarea {
   padding: 7px 9px; background: var(--field); border-radius: 8px; font-size: 15px;
 }
 .region-gains li { display: flex; align-items: center; gap: 6px; }
+.terrain-icon { display: grid; place-items: center; width: 36px; height: 36px; }
+.terrain-icon img { display: block; width: 100%; height: 100%; }
 .region-gains strong { min-width: 0; overflow-wrap: anywhere; }
 .region-gains li span { font-size: 18px; }
 .region-unlock { color: var(--accent-text); font-weight: 700; }

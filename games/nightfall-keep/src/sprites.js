@@ -2,6 +2,11 @@ const assets = new URL('../assets/', import.meta.url);
 const sprites = new Map();
 let manifest;
 
+export const terrainSpriteNames = {
+  trees: 'decor-trees', forest: 'feature-forest', quarry: 'feature-quarry',
+  goldmine: 'feature-goldmine', grove: 'feature-grove',
+};
+
 const buildings = {
   house: 'village-house', archer: 'tower-archer', mage: 'tower-mage', farm: 'farm', barracks: 'barracks',
   palisade: 'palisade', gate: 'gatehouse', fireTrap: 'fire-trap', mine: 'gold-mine',

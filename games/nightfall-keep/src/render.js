@@ -1,6 +1,6 @@
 import { buildingDef, isFrontier } from './sim/rules.js';
 import { synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, spriteReady, terrainSpriteNames } from './sprites.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { oval, softLight, canopy, strikeLines, synergyText, archerBow } from './drawing.js';
@@ -55,6 +55,12 @@ export function createRenderer(canvas) {
   const sctx = stat.getContext('2d');
   let statKey = '';
   let statBounds = null;
+  const terrainSprites = Object.fromEntries(Object.entries(terrainSpriteNames).map(([kind, name]) => {
+    const image = loadSprite(name);
+    // Repaint the static layer as each downloaded sprite replaces its Canvas fallback.
+    spriteReady(name).then(() => { if (image.naturalWidth) statKey = ''; });
+    return [kind, image];
+  }));
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(CONFIG.render.maxPixels / (w * h)));
@@ -103,14 +109,20 @@ export function createRenderer(canvas) {
     c.lineWidth = 9; c.stroke();
     const shade = mix(THEME.painted.groveDay, THEME.painted.groveNight, t);
     const leaf = mix(THEME.painted.leafDay, THEME.painted.leafNight, t);
+    const { treeSize, nightOpacity } = THEME.terrain;
+    const opacity = 1 - t * (1 - nightOpacity);
     for (const r of state.regions) {
-      canopy(c, r.x - 118, r.y - 62, 27, shade, leaf);
-      canopy(c, r.x - 86, r.y - 77, 17, shade, leaf);
-      canopy(c, r.x + 116, r.y + 70, 23, shade, leaf);
-      canopy(c, r.x + 135, r.y + 47, 15, shade, leaf);
+      if (!drawTerrainSprite(c, terrainSprites.trees, r.x - 102, r.y - 69, treeSize, opacity)) {
+        canopy(c, r.x - 118, r.y - 62, 27, shade, leaf);
+        canopy(c, r.x - 86, r.y - 77, 17, shade, leaf);
+      }
+      if (!drawTerrainSprite(c, terrainSprites.trees, r.x + 125, r.y + 59, treeSize, opacity)) {
+        canopy(c, r.x + 116, r.y + 70, 23, shade, leaf);
+        canopy(c, r.x + 135, r.y + 47, 15, shade, leaf);
+      }
     }
     // Resource fields are visible as scenery, also through the fog.
-    for (const sl of state.slots) if (sl.kind === 'feature') drawFeatureDecor(c, sl, pal);
+    for (const sl of state.slots) if (sl.kind === 'feature') drawFeatureDecor(c, sl, pal, opacity);
     // Fog over unconquered land; the roads shimmer through it.
     for (const r of state.regions) {
       if (r.owned) continue;
@@ -146,8 +158,17 @@ export function createRenderer(canvas) {
     c.restore();
   }
 
-  function drawFeatureDecor(c, sl, pal) {
+  function drawTerrainSprite(c, image, x, y, size, opacity) {
+    if (!image) return false;
+    c.globalAlpha = opacity;
+    const drawn = drawSprite(c, image, x, y, size);
+    c.globalAlpha = 1;
+    return drawn;
+  }
+
+  function drawFeatureDecor(c, sl, pal, opacity) {
     const x = sl.x; const y = sl.y;
+    if (drawTerrainSprite(c, terrainSprites[sl.feature], x, y, THEME.terrain.featureSize, opacity)) return;
     if (sl.feature === 'forest') {
       c.fillStyle = A.forest;
       for (const [dx, dy, r] of [[-46, -18, 16], [-20, -44, 13], [30, -40, 15], [48, 10, 12], [-40, 30, 13]]) {

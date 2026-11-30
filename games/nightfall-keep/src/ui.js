@@ -1,7 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
 import { THEME } from './theme.js';
-import { buildingSpriteName, drawBuildingSprite, spriteReady } from './sprites.js';
+import { buildingSpriteName, drawBuildingSprite, loadSprite, spriteReady, terrainSpriteNames } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { castleProjectLevel, lastNight } from './sim/campaign.js';
@@ -38,6 +38,20 @@ function castleHistoryChart(history) {
   return el('section', { class: 'report-history' },
     el('h3', {}, 'Burg-LP der letzten Nächte'),
     el('ol', { 'aria-label': 'Nächte und Burg-LP vor Reparatur' }, ...bars));
+}
+
+function terrainIcon(type, fallback) {
+  const badge = el('span', { class: 'terrain-icon' }, fallback);
+  const name = terrainSpriteNames[type];
+  if (name) {
+    const image = loadSprite(name);
+    const paint = () => {
+      if (image.complete && image.naturalWidth) badge.replaceChildren(el('img', { src: image.src, alt: '' }));
+    };
+    if (image.complete && image.naturalWidth) paint();
+    else spriteReady(name).then(() => { if (badge.isConnected) paint(); });
+  }
+  return badge;
 }
 
 export function createUI(root, handlers) {
@@ -605,7 +619,7 @@ export function createUI(root, handlers) {
       el('div', { class: 'sheet-head' }, el('h3', {}, region.name), close),
       el('ul', { class: 'region-gains', 'aria-label': 'Eroberungsvorschau' },
         gain('⌂', '+' + info.slots + ' markierte Bauplätze'),
-        ...(f ? [gain(f.icon, f.name)] : []),
+        ...(f ? [gain(terrainIcon(region.feature, f.icon), f.name)] : []),
         ...(info.loot ? [gain('🪙', '+' + fmt(info.loot) + ' Gold Beute')] : []),
         gain('⚔', front)),
       ...(benefit?.unlocksGate ? [el('p', { class: 'region-unlock' }, '▣ Die Eroberung schaltet das Wachtor frei.')]: []),
