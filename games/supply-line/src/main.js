@@ -17,7 +17,7 @@ import { applyTheme } from './theme.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
-import { learnBlock, learnStages } from './sim/learn.js';
+import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText } from './tutorial.js';
 import { bannerFor } from './hints.js';
 import { summarize, waveReport, idleGold } from './sim/stats.js';
@@ -579,10 +579,13 @@ function pathModel(b) {
     if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: 'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.' };
     const check = checkTowerUpgrade(state, b, i);
     const st = check.ok ? 'ok' : check.rule;
-    const note = st === 'tech' ? `Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : st === 'learn' ? check.reason : '';
+    // QA 2026-11-30: the lock reason stands on the button itself (instead of the price), the tech name below it.
+    const note = st === 'tech' ? `Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : '';
+    const lock = st === 'learn' ? `🔒 ${lockShort(learnBlock(state, 'upgrade'))}` : st === 'tech' ? '🔒 Forschung'
+      : st === 'gold' ? `fehlen ${fmtNum(next.cost - state.gold)} Gold` : '';
     const delta = upgradeDelta(b.type, ups, i);
     const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? `⚠ Damit verfehlst du die Herausforderung „${challengeText(challengeOf(state))}“.` : '';
-    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, delta, state: st, note: note || warn };
+    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, lock, delta, state: st, note: note || warn };
   });
 }
 
@@ -673,18 +676,19 @@ function infoModel() {
       const thrift = ammoFactor(state, b);
       const perShot = ammoUse(state, t.ammoPerShot) * thrift;
       lines.push(['Verbrauch', `${fmtNum(perShot)}/Schuss · ${rate(b, 'used', t.ammo, (60 * fast / t.interval) * perShot)}`, [t.ammo]]);
-      if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} pro Stoß`, ['damage']], ['Brand', `${fmtNum(t.burnDps)} / s für ${fmtNum(t.burnTime)} s`, ['burn']]);
-      else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} pro Blitz · ${t.chain} Sprünge`, ['chain']], ['Schild', `${t.shieldMul}× Schaden am Schild`]);
-      else lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${fmtNum(t.ammoPerShot)} ${goodName(t.ammo)}` : one}`, ['damage']]);
-      lines.push(['Feuerrate', `${Math.round((60 * fast) / t.interval)} Schuss / min`, ['rate']]);
+      // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
+      if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} je Stoß`, ['damage'], 'stat'], ['Brand', `${fmtNum(t.burnDps)}/s · ${fmtNum(t.burnTime)} s`, ['burn'], 'stat']);
+      else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} je Blitz`, ['damage'], 'stat'], ['Sprünge', `${t.chain}`, ['chain'], 'stat'], ['Schild', `${t.shieldMul}× Schaden`, null, 'stat']);
+      else lines.push(['Schaden', `${fmtNum(t.damage)} je ${t.ammoPerShot > 1 ? `${fmtNum(t.ammoPerShot)} ${goodName(t.ammo)}` : one}`, ['damage'], 'stat']);
+      lines.push(['Feuerrate', `${Math.round((60 * fast) / t.interval)}/min`, ['rate'], 'stat']);
       const h = hallOf(state, b);
       // The values above already include the hall; this line names it (or why it does not work).
       if (h) lines.push(['Wartung', h.charge > 0 ? modeOf(h).name : 'Halle ohne Eisen']);
       if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · '), [t.pierce ? 'pierce' : 'damage']]);
-      if (t.splash) lines.push(['Trefferfläche', `${fmtNum(t.splash)} Felder Radius`, ['splash']]);
+      if (t.splash) lines.push(['Fläche', `${fmtNum(t.splash)} Felder`, ['splash'], 'stat']);
       const sig = signalFactor(state, b);
       const reach = t.range * sig;
-      lines.push(['Reichweite', `${t.minRange ? `${fmtNum(t.minRange)} bis ` : ''}${fmtNum(reach)} Felder${sig > 1 ? ' (Signal)' : ''}`, ['range']]);
+      lines.push([sig > 1 ? 'Reichweite (Signal)' : 'Reichweite', `${t.minRange ? `${fmtNum(t.minRange)}–` : ''}${fmtNum(reach)} Felder`, ['range'], 'stat']);
       tower = { target: b.target, prio: b.prio };
       paths = pathModel(b);
     } else {

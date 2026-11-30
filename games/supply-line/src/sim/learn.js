@@ -21,6 +21,14 @@ export function learnBlock(state, what) {
   return null;
 }
 
+/** Short lock text for a button (QA 2026-11-30: the reason stands on the locked button), e.g. "nach Welle 4". */
+export function lockShort(stage) {
+  if (!stage) return '';
+  if (stage.when?.after) return `nach Welle ${stage.when.after}`;
+  if (stage.when?.built) return `nach ${CONFIG.buildings[stage.when.built]?.short ?? CONFIG.buildings[stage.when.built]?.name ?? 'Bau'}`;
+  return 'noch gesperrt';
+}
+
 function triggered(state, when) {
   if (when.built) return state.buildings.some((b) => b.type === when.built);
   return state.wave > when.after || (state.wave === when.after && state.phase !== 'wave');

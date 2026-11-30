@@ -132,7 +132,7 @@ const DELTA_ROWS = [
   ['burnTime', 'Brenndauer', (s) => s.burnTime],
   ['slow', 'Bremse %', (s) => (s.slow ? Math.round((1 - s.slow) * 100) : 0)],
   ['stun', 'Betäubung', (s) => s.stun],
-  ['ammo', 'Munition', (s) => s.ammoPerShot],
+  ['ammo', 'Verbrauch', (s) => s.ammoPerShot], // QA: same name as the panel line, a cost (lower is better)
 ];
 
 /**
@@ -152,7 +152,7 @@ export function upgradeDelta(type, ups, path) {
     if (Math.abs(to - from) > 1e-6) rows.push({ key, label, from, to });
   }
   const v = upgradeValue(type, ups, path);
-  return { dpm: [damagePerMinute(now), damagePerMinute(next)], power: [towerPower(now), towerPower(next)], perGold: v.perGold, rows };
+  return { dpm: [damagePerMinute(now), damagePerMinute(next)], power: [towerPower(now), towerPower(next)], perGold: v.perGold, rows, ammo: def(type).tower?.ammo };
 }
 
 /** Next tier of a path: { tier (1-based), name, cost, desc } or null at the top. */

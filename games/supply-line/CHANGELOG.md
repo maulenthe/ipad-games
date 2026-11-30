@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.41.1 – 2026-11-30 · Turm-Panel passt auf den Bildschirm
+- **Alles ohne Rollen:** Bei 1180×820 siehst du jetzt das ganze Turm-Panel bis „Abreißen“. Der Zustand („Feuerbereit“) steht unter dem Namen. Schaden, Feuerrate und Reichweite stehen als drei kleine Kacheln mit Icon nebeneinander.
+- **Vorrang als Stern:** Der Knopf „☆ Vorrang“ steht oben neben ✕. Ein Turm mit ★ bekommt zuerst Nachschub.
+- **Sperrgrund auf dem Knopf:** Ein gesperrter Ausbau zeigt den Grund direkt auf dem Knopf, z. B. „🔒 nach Welle 4“ oder „🔒 Forschung“. Fehlt nur Gold, steht dort „fehlen 12 Gold“.
+- **Verbrauch statt Munition:** Die Ausbau-Karte „Präzision“ zeigt „Verbrauch 1 → 1,35“ mit Bolzen-Icon und darunter „▲ Nachteil: mehr Bolzen“. So heißt der Wert wie oben im Panel.
+- **Rollhinweis:** Ist ein Panel doch höher als der Platz (z. B. Tesla mit vielen Werten), zeigt ein Schatten unten „▾ mehr“.
+
 ## v0.41.0 – 2026-11-30 · Du siehst, wenn Gold liegen bleibt
 - **Gold im HUD wird orange:** Hast du Leben verloren und reicht dein Gold für 3 Armbrüste, leuchtet die Goldzahl oben orange. Das heißt: Hier liegt Feuerkraft, die du nicht nutzt.
 - **Bilanz nach der Welle:** Kostet eine Welle Leben, während Gold liegen bleibt, sagt die Bilanz zum Beispiel „400 Gold nicht genutzt – das sind 8 Armbrüste. Baue Türme am Pfad oder baue Türme aus.“

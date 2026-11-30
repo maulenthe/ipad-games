@@ -124,6 +124,14 @@ function deltaList(d) {
   for (const r of d.rows) {
     if (r === main) continue;
     const better = LOWER_IS_BETTER.has(r.key) ? r.to < r.from : r.to > r.from;
+    if (r.key === 'ammo' && d.ammo) {
+      // QA 2026-11-30: a cost row has the panel's name, a unit and says plainly whether it is a drawback.
+      rows.push(el('div', { class: `delta ammo ${better ? 'up' : 'down'}` },
+        el('span', {}, goodIcon(d.ammo, 14), r.label),
+        el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)),
+      el('div', { class: `delta-unit ${better ? 'up' : 'down'}` }, `${better ? '▼ weniger' : '▲ Nachteil: mehr'} ${CONFIG.goods[d.ammo].name}`));
+      continue;
+    }
     rows.push(el('div', { class: `delta ${better ? 'up' : 'down'}` }, el('span', {}, r.label), el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));
   }
   // Wirkung per gold compared to building another tower of this type (1,0× = equal).
@@ -327,30 +335,50 @@ export function createUI(root, handlers) {
   root.append(info);
   let infoStruct = '';
   let infoRefs = null;
+  // Scroll hint: a soft shadow with „mehr“ at the bottom while content is hidden below.
+  function updateMore() {
+    const more = info.scrollHeight > info.clientHeight + 2 && info.scrollTop + info.clientHeight < info.scrollHeight - 4;
+    if (info.classList.contains('more') !== more) info.classList.toggle('more', more);
+  }
+  info.addEventListener('scroll', updateMore, { passive: true });
   const TARGET_LABELS = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', near: 'Nächster' };
   function setInfo(model) {
     if (!model) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; }
       return;
     }
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2]]), model.refund, model.tower, model.upgrade, model.paths, model.lab, model.hall]);
+    // The lock text ("fehlen 12 Gold") changes with every kill: it is patched in place, not part of the structure.
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, model.upgrade, model.paths, model.lab, model.hall],
+      (k, v) => (k === 'lock' ? undefined : v));
     if (struct !== infoStruct) {
       infoStruct = struct;
       const status = el('div', { class: 'status' });
+      let costs = null;
       const values = model.lines.map(() => el('b', {}));
+      // QA 2026-11-30: status under the name, combat values as tiles – so „Abreißen“ fits at 1180×820.
+      const lineEls = [];
+      const tiles = [];
+      model.lines.forEach(([k, , goods, kind], i) => {
+        const icons = (goods ?? []).map((g) => goodIcon(g, kind === 'stat' ? 15 : 18));
+        if (kind === 'stat') tiles.push(el('div', { class: 'stat' }, el('span', { class: 'lk' }, ...icons, k), values[i]));
+        else lineEls.push(el('div', { class: 'line' }, el('span', { class: 'lk' }, ...icons, k), values[i]));
+      });
+      // Tower: „Vorrang“ (supply first) is a star toggle in the head, next to ✕.
+      const prio = model.tower ? el('button', {
+        class: `btn prio${model.tower.prio ? ' active' : ''}`,
+        'aria-label': model.tower.prio ? 'Vorrang aufheben' : 'Vorrang beim Nachschub geben',
+        onclick: () => handlers.onPriority(model.id, !model.tower.prio),
+      }, el('span', { class: 'star' }, model.tower.prio ? '★' : '☆'), el('small', {}, 'Vorrang')) : null;
       const parts = [
-        el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('b', {}, model.name),
+        el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('div', { class: 'info-title' }, el('b', {}, model.name), status),
+          ...(prio ? [prio] : []),
           el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
-        status,
-        ...model.lines.map(([k, , goods], i) => el('div', { class: 'line' }, el('span', { class: 'lk' }, ...(goods ?? []).map((g) => goodIcon(g)), k), values[i])),
+        ...lineEls,
+        ...(tiles.length ? [el('div', { class: 'stats' }, ...tiles)] : []),
       ];
       if (model.tower) {
         const id = model.id;
-        parts.push(el('div', { class: 'ctl-row' }, el('span', { class: 'ctl-label' }, 'Ziel'),
-          el('button', {
-            class: `btn prio${model.tower.prio ? ' active' : ''}`,
-            onclick: () => handlers.onPriority(id, !model.tower.prio),
-          }, model.tower.prio ? '★ Vorrang aufheben' : '☆ Vorrang geben')),
+        parts.push(el('div', { class: 'ctl-label' }, 'Ziel'),
           el('div', { class: 'seg' }, ...CONFIG.targetModes.map((m) => el('button', {
             class: `seg-btn${model.tower.target === m ? ' active' : ''}`,
             onclick: () => handlers.onTarget(id, m),
@@ -358,6 +386,7 @@ export function createUI(root, handlers) {
       }
       if (model.paths) {
         const id = model.id;
+        costs = [];
         parts.push(el('div', { class: 'ctl-label' }, 'Ausbau'));
         const row = el('div', { class: 'paths' });
         parts.push(row);
@@ -367,7 +396,7 @@ export function createUI(root, handlers) {
             box.append(el('button', {
               class: `btn wide upgrade${p.state === 'ok' ? '' : ' locked'}`,
               onclick: () => handlers.onTowerUpgrade(id, i),
-            }, el('span', {}, p.next.name), el('span', { class: 'cost' }, `${fmt(p.next.cost)} Gold`)));
+            }, el('span', {}, p.next.name), costs[i] = el('span', { class: 'cost' })));
             if (p.delta) box.append(deltaList(p.delta));
             // Effects without a number (mines, puddles, pulse) still need their text.
             const textOnly = !p.delta || p.delta.rows.length === 0;
@@ -421,12 +450,18 @@ export function createUI(root, handlers) {
         parts.push(btn);
       }
       info.replaceChildren(...parts);
-      infoRefs = { status, values };
+      infoRefs = { status, values, costs };
       info.classList.remove('hidden');
     }
     if (infoRefs.status.textContent !== model.status) infoRefs.status.textContent = model.status;
     infoRefs.status.className = `status ${model.statusClass}`;
     model.lines.forEach(([, v], i) => { if (infoRefs.values[i].textContent !== v) infoRefs.values[i].textContent = v; });
+    infoRefs.costs?.forEach((c, i) => {
+      const n = model.paths[i]?.next;
+      const t = n ? model.paths[i].lock || `${fmt(n.cost)} Gold` : '';
+      if (c && c.textContent !== t) { c.textContent = t; c.classList.toggle('why', !!model.paths[i].lock); }
+    });
+    updateMore();
   }
 
   // --- Network overlay toggle ------------------------------------------------

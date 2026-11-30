@@ -246,7 +246,9 @@ textarea {
 /* --- Info controls --- */
 .ctl-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .ctl-row .ctl-label { margin-top: 0; }
-.btn.prio { min-height: 44px; padding: 0 12px; font-size: 15px; }
+.btn.prio { min-height: 44px; min-width: 52px; padding: 2px 4px; display: grid; place-items: center; gap: 0; line-height: 1; }
+.btn.prio .star { font-size: 19px; }
+.btn.prio small { font-size: 10px; font-weight: 700; letter-spacing: .02em; }
 .ctl-label { margin-top: 10px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
 .seg.two { grid-template-columns: repeat(2, 1fr); gap: 8px; } /* SL-014: Wartungshalle modes */
@@ -450,14 +452,31 @@ textarea {
 .delta b { white-space: nowrap; font-weight: 700; }
 .delta.up b { color: var(--good); }
 .delta.down b { color: var(--warn); }
-.info-head { display: flex; align-items: center; gap: 10px; font-size: 17px; margin-bottom: 6px; }
-.info-head b { flex: 1; }
+.info-head { display: flex; align-items: center; gap: 8px; font-size: 16px; margin-bottom: 6px; }
+.info-title { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.info-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.info-title .status { margin: 0; font-size: 14px; }
+/* Combat values as tiles, three per row (QA 2026-11-30: the panel must fit at 1180×820). */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 6px 0 2px; }
+.stat { display: grid; gap: 1px; padding: 5px 7px; border-radius: 10px; background: var(--subtle); font-variant-numeric: tabular-nums; }
+.stat .lk { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; line-height: 1.2; }
+.stat b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Scroll hint at the bottom while content is hidden below (no layout height: margin-top = -height). */
+.info.more::after { content: '▾ mehr'; position: sticky; bottom: -14px; display: block; height: 34px; margin: -34px -14px -14px; padding-top: 14px;
+  text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--panel) 65%); }
+/* Locked upgrade: the reason stands on the button (QA 2026-11-30). */
+.path .btn.wide .cost.why { color: var(--warn); }
+.delta.ammo span { display: inline-flex; align-items: center; gap: 3px; }
+.delta-unit { font-size: 12px; line-height: 1.2; margin-top: -1px; }
+.delta-unit.down { color: var(--warn); }
+.delta-unit.up { color: var(--good); }
 .btn.close { min-width: 44px; min-height: 44px; padding: 0; }
 .status { margin: 4px 0 8px; font-weight: 600; }
 .status.good { color: var(--good); }
 .status.warn { color: var(--warn); }
 .status.bad { color: var(--danger); }
-.line { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 15px; border-top: 1px solid var(--hairline); }
+.line { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 15px; border-top: 1px solid var(--hairline); }
 .line span { color: var(--muted); }
 .line .lk { display: inline-flex; align-items: center; gap: 5px; }
 .line .lk .icon.good { flex-shrink: 0; }
@@ -703,3 +722,11 @@ textarea {
 .end-breach b { color: var(--danger); font-size: 16px; }
 .end-breach p { margin: 2px 0 0; font-size: 14px; color: var(--text); }
 .end-breach .btn { min-height: 44px; flex-shrink: 0; }
+/* Tower panel fits at 1180×820 without scrolling (QA 2026-11-30): tighter gaps inside the info panel only. */
+.info { padding: 12px 14px; }
+.info .ctl-label { margin-top: 6px; }
+.info .path .btn.wide { margin-top: 4px; }
+.info .tree { margin-top: 4px; }
+.info .stats { margin: 4px 0 0; }
+.info > .btn.wide.danger { margin-top: 8px; }
+.info.more::after { bottom: -12px; margin-bottom: -12px; }
