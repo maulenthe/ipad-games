@@ -371,18 +371,20 @@ textarea {
 
 /* --- SL-025: boss card (announcement and entrance) --- */
 .bosscard {
-  position: absolute; left: 50%; top: calc(var(--safe-t) + 140px); transform: translateX(-50%);
-  display: flex; align-items: center; gap: 14px; padding: 12px 22px 12px 14px; border-radius: 16px; z-index: 13;
+  /* QA 2026-11-30: directly under the goal bar like the wave banner, so the boss on the path stays visible. */
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 10px; max-width: min(460px, calc(100vw - 720px)); box-sizing: border-box; border-radius: 16px; z-index: 13;
   background: var(--panel); border: 2px solid var(--danger); box-shadow: 0 0 0 4px var(--hurt-glow); pointer-events: none;
 }
 .bosscard.hidden { display: none; }
+.boss.under-card { visibility: hidden; }
 .bosscard.show { animation: boss-in .45s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes boss-in { from { opacity: 0; transform: translateX(-50%) scale(.7); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 .bc-txt { display: flex; flex-direction: column; gap: 3px; }
 .bc-tag { color: var(--danger); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
-.bc-txt b { font-size: 22px; color: var(--text); }
-.bc-facts { display: flex; flex-wrap: wrap; gap: 6px; }
-.bc-facts i { font-style: normal; font-size: 13px; padding: 2px 8px; border-radius: 8px; background: var(--subtle); color: var(--muted); }
+.bc-txt b { font-size: 20px; color: var(--text); }
+.bc-facts { display: flex; flex-wrap: wrap; gap: 4px; }
+.bc-facts i { font-style: normal; font-size: 12px; padding: 2px 6px; border-radius: 8px; background: var(--subtle); color: var(--muted); }
 .preview .chip.boss span { color: var(--danger); font-weight: 700; }
 
 /* --- Wave banner --- */

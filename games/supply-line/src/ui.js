@@ -268,15 +268,16 @@ export function createUI(root, handlers) {
   let bossCardTimer = 0;
   /** tag: small label above the title ("Ankündigung" / "Boss"); facts: short value chips. */
   function showBossCard(type, tag, title, facts, ms) {
-    bossCard.replaceChildren(enemyIcon(type, 64),
+    bossCard.replaceChildren(enemyIcon(type, 48),
       el('div', { class: 'bc-txt' }, el('span', { class: 'bc-tag' }, tag), el('b', {}, title),
         el('div', { class: 'bc-facts' }, ...facts.map((f) => el('i', {}, f)))));
     bossCard.classList.remove('hidden', 'show');
     void bossCard.offsetWidth; // restart the entrance animation
     bossCard.classList.add('show');
     banner.classList.remove('show'); // the card takes the place of the wave banner
+    bossBar.classList.add('under-card'); // ... and of the boss bar (same spot under the goal bar)
     clearTimeout(bossCardTimer);
-    bossCardTimer = setTimeout(() => bossCard.classList.add('hidden'), ms);
+    bossCardTimer = setTimeout(() => { bossCard.classList.add('hidden'); bossBar.classList.remove('under-card'); }, ms);
   }
 
   // --- Build bar with tabs (VISION §11) -----------------------------------------
@@ -541,7 +542,7 @@ export function createUI(root, handlers) {
   }
   /** A card (wave report, stage card, goal card) is open: tips wait (main.js updateBanner). */
   function cardOpen() {
-    return !report.classList.contains('hidden') || !unlockCard.classList.contains('hidden') || !!queuedUnlock || banner.classList.contains('show');
+    return !report.classList.contains('hidden') || !unlockCard.classList.contains('hidden') || !!queuedUnlock || banner.classList.contains('show') || !bossCard.classList.contains('hidden');
   }
   /** SL-022: card for a newly opened stage: what it does, when it pays off. Taps close it. */
   function showUnlock(stage) {

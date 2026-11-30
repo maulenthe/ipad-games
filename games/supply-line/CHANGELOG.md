@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.44.4 – 2026-11-30 · Boss-Karte über dem Pfad weg
+- **Boss-Karte unter der Ziel-Leiste:** Die Karte „Dampfkoloss ist da!“ und die Boss-Ankündigung stehen jetzt direkt unter der Ziel-Leiste, wie das Wellen-Banner. Der Boss am Pfad-Eingang bleibt sichtbar. Für die 4 Sekunden der Karte macht die Boss-Leiste Platz, danach zeigt sie wieder die Lebenspunkte.
+- **Schmaler:** Die Karte ist höchstens 460 px breit und verdeckt das Turm-Panel rechts nicht mehr. Solange sie steht, warten die Tipps.
+
 ## v0.44.3 – 2026-11-30 · Freier Pfad beim Wellenstart
 - **Bilanz als kleiner Knopf:** Rufst du die nächste Welle, schließt sich die Bilanz-Karte sofort. Oben links bleibt ein kleiner Knopf „Bilanz Welle 3“. Tippe darauf, dann siehst du die Bilanz wieder. So siehst du den Pfad-Eingang und die ersten Gegner der neuen Welle.
 - **Wellen-Banner unter der Ziel-Leiste:** „Welle 4 · Läufer · Schwarm“ steht jetzt in einer Zeile direkt unter der Ziel-Leiste und nicht mehr auf dem Pfad. Solange das Banner steht, warten die Tipps.

@@ -35,3 +35,15 @@ test('a wave start folds the report; a new match clears it', () => {
   assert.match(ui, /foldReport,/);
   assert.match(ui, /banner\.classList\.contains\('show'\)/, 'tips wait while the banner shows');
 });
+
+test('the boss card sits under the goal bar in place of the boss bar and stays clear of the side panel', () => {
+  const css = read('style.css');
+  const c = rule(css, '.bosscard');
+  assert.ok(c, '.bosscard rule');
+  assert.ok(topPx(c) <= 70, `boss card top ${topPx(c)} px`);
+  assert.match(c, /max-width: min\(460px, calc\(100vw - 720px\)\)/);
+  assert.match(css, /\.boss\.under-card \{ visibility: hidden; \}/);
+  const ui = read('src/ui.js');
+  assert.match(ui, /bossBar\.classList\.add\('under-card'\)/);
+  assert.match(ui, /bossBar\.classList\.remove\('under-card'\)/);
+});
