@@ -7,7 +7,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.22.0:** Preisregler und Nachfragekurve zeigen die erwartete Wirkung vor der Bestätigung.
+- **Stand v0.22.1:** Kompakte Kopfleiste mit getrenntem Tempo und Pause. Das Tutorial endet mit dem Blick auf die Wartenden.
 - **Nächster Schritt:** Investitionen mit Rendite-Anzeige. Danach folgen Jahresbilanz und Konkurrenz gemäß SOFORT-Auftrag 23:55.
 - **Spielstand:** Version 18 beginnt den Wertverlauf beim Laden. Laufende Kampagnen behalten ihre Sternziele.
 - **Technik:** Alle Aktionen laufen über `src/sim/actions.js`. Nachfrage steht in `demand.js`, Vermittlung in `network.js`, Abflug und Umrüstung in `flights.js`.
@@ -37,6 +37,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA: Kopfleiste bei 1180 px und Tutorial-Abschluss in Berlin–Paris – v0.22.1
 - HT-027 Nachfragekurve und Kostenvergleich vor der Preiswahl – v0.22.0
 
 - HT-026 Unternehmenswert im HUD, Wochenverlauf und Wertziel für den dritten Stern – v0.21.0

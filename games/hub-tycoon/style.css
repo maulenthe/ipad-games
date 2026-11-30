@@ -211,6 +211,14 @@ textarea {
 .report-btn .ico { color: var(--c-ink); }
 .report-btn .dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-danger); display: none; }
 .report-btn.new .dot { display: block; }
+.report-btn#report-btn.new .dot { animation: report-ready .45s ease-out; }
+@keyframes report-ready {
+  from { opacity: .4; transform: scale(.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-btn#report-btn.new .dot { animation: none; }
+}
 .row.total { font-size: 17px; border-bottom: none; }
 .report-h { margin: 16px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--c-inkSoft); }
 .report { font-variant-numeric: tabular-nums; font-size: 15px; }
@@ -380,9 +388,8 @@ textarea {
 .profile-cards dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 8px 0; }
 .profile-cards dd { margin: 0; font-weight: 700; }
 
-.finance-button { position: relative; }
 .finance-count {
-  position: absolute; left: 2px; bottom: -9px; border-radius: 8px; padding: 1px 4px;
+  align-self: center; flex: none; border-radius: 8px; padding: 1px 4px;
   background: var(--c-danger); color: var(--c-panel); font-size: 13px; font-weight: 800;
 }
 
