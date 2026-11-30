@@ -24,48 +24,6 @@
     "background": "transparent"
   },
   {
-    "name": "enemy-raider",
-    "prompt": "Ein einzelner kleiner Plünderer in violetter Kapuze und kurzem Mantel. Warme leuchtende Augen, ein kurzes Schwert seitlich. Klare Dreieckssilhouette aus Mantel und Kapuze. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Bei 40 Weltpixeln lesbar. Ohne Umgebung und ohne Boden.",
-    "size": "1024x1024",
-    "background": "transparent"
-  },
-  {
-    "name": "enemy-wolf",
-    "prompt": "Ein einzelner tief geduckter, seitlich sichtbarer dunkelvioletter Wolf im Lauf. Spitze Ohren, schlanke Schnauze und ein heller Fellstreifen am Rücken. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Bei 40 Weltpixeln lesbar. Ohne Umgebung und ohne Boden.",
-    "size": "1024x1024",
-    "background": "transparent"
-  },
-  {
-    "name": "enemy-ram",
-    "prompt": "Ein einzelner niedriger, breiter hölzerner Rammbock auf kleinen Rädern. Ein dicker Balken mit hellem Eisenkopf ragt nach vorn. Keine Figuren. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Bei 40 Weltpixeln lesbar. Ohne Umgebung und ohne Boden.",
-    "size": "1024x1024",
-    "background": "transparent"
-  },
-  {
-    "name": "enemy-bat",
-    "prompt": "Ein kompakter Schwarm aus drei violetten Fledermäusen als ein Sprite. Eine große Fledermaus in der Mitte, zwei dahinter. Die ausgebreiteten Flügel bilden eine klare Zackenform. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Bei 40 Weltpixeln lesbar. Ohne Umgebung und ohne Boden.",
-    "size": "1024x1024",
-    "background": "transparent"
-  },
-  {
-    "name": "enemy-shaman",
-    "prompt": "Ein einzelner violetter Schamane mit langer Kapuze und einem Stab mit warm leuchtender Kristallspitze. Schmaler Mantel, deutlich sichtbarer Stab. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Bei 40 Weltpixeln lesbar. Ohne Umgebung und ohne Boden.",
-    "size": "1024x1024",
-    "background": "transparent"
-  },
-  {
-    "name": "enemy-ogre",
-    "prompt": "Ein einzelner großer, gedrungener Oger in violetter Kleidung. Breite Schultern, breite Hände und eine große hölzerne Keule mit Steinbesatz. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Bei 40 Weltpixeln lesbar. Ohne Umgebung und ohne Boden.",
-    "size": "1024x1024",
-    "background": "transparent"
-  },
-  {
-    "name": "enemy-king",
-    "prompt": "Ein einzelner großer Nachtkönig im violetten Mantel, mit einer breiten goldenen Zackenkrone und einer hellen Rüstung. Klare königliche Silhouette. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Bei 40 Weltpixeln lesbar. Ohne Umgebung und ohne Boden.",
-    "size": "1024x1024",
-    "background": "transparent"
-  },
-  {
     "name": "enemy-hydra",
     "prompt": "Eine einzelne Schattenhydra mit drei deutlich voneinander getrennten Schlangenköpfen an einem kräftigen violetten Körper. Helle Schuppen am Hals und kupferwarme Augen. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Ohne Umgebung und ohne Boden.",
     "size": "1024x1024",

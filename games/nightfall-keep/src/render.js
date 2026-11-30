@@ -25,7 +25,7 @@ const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 export function createRenderer(canvas) {
   const archerSprite = loadSprite('tower-archer');
   const mageSprite = loadSprite('tower-mage');
-  const enemySprites = Object.fromEntries(Object.keys(CONFIG.enemies).map(type => [type, loadSprite('enemy-' + type)]));
+  const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type => [type, loadSprite('enemy-' + type)]));
   const farmSprite = loadSprite('farm');
   const mineSprite = loadSprite('gold-mine');
   const lumberSprite = loadSprite('lumber-camp');
@@ -720,9 +720,17 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.arc(e.x, e.y, body * 1.3, 0, TAU); ctx.stroke();
       }
       shadow(e.x + 2, e.y + 10, body * 0.75, 5);
-      if (drawSprite(ctx, enemySprites[e.type], e.x, e.y - 6, body * 3.8)) {
+      const sprite = enemySprites[e.type];
+      const size = THEME.enemySpriteSize[e.type];
+      if (sprite?.complete && sprite.naturalWidth > 0) {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        // The supplied silhouettes look left. Mirror horizontally as they travel right.
+        if (e.ux > 0) ctx.scale(-1, 1);
+        drawSprite(ctx, sprite, 0, -6, size);
+        ctx.restore();
         if (e.hit > 0) strikeLines(ctx, e.x, e.y, e.hit, CONFIG.fx.hitFlash, A.fire);
-        hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
+        hpBar(e.x, e.y - size / 2 - 8, body, e.hp / e.maxHp);
         continue;
       }
       ctx.fillStyle = e.hit > 0 ? A.flash : P.enemy;

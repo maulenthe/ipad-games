@@ -8,7 +8,7 @@ Grafik-Dateien liegen in `assets/`. `style.txt` beschreibt den festen Bilderbuch
 Die Herkunft steht in `assets/ASSETS.md`, sobald die Action die Dateien erzeugt. Zeichne das Gebäude auf Canvas, solange sein Bild fehlt.
 
 Gegner zeigen ihre Rolle durch die Silhouette: Kapuze und Klinge, Schild, Wolfsprofil, Räder, Flügel, Stab, Keule oder Krone.
-Für jeden Typ lädt der Renderer `enemy-<typ>.png` aus dem Manifest. Der Canvas-Ersatz zeigt dieselbe Ausrüstung.
+Der Renderer lädt nur freigegebene Gegnerbilder aus dem Manifest. Unter der Figur liegt ein Schatten. Das Bild spiegelt sich horizontal mit der Laufrichtung. Der Canvas-Ersatz zeigt dieselbe Ausrüstung.
 
 ## Palette (`src/theme.js`)
 
