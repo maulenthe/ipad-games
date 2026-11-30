@@ -9,9 +9,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.28.0:** Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
+> **Stand v0.30.0:** Karte 3 Kupferschlucht (SL-032). Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
-> **Nächste Session:** SL-032 Karte 3 (Kette D + Tesla, Herausforderung), SL-025 Rest (Front bricht während der Welle), SL-028 Klarheits-Pass. SL-026 Teil 2 (Balance) braucht eine ganze Session.
+> **Nächste Session:** SL-032 Karte 4 (knappe Rohstoffe oder Flussquerung), SL-025 Rest (Front bricht während der Welle), SL-028 Rest (Gebäude-Status, Pfad). SL-026 Teil 2 (Balance) braucht eine ganze Session.
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
@@ -37,11 +37,12 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - [x] Boss-Auftritt mit Ankündigung und eigenem Banner. (v0.26.0)
 
 ### SL-028 Klarheits-Pass (Checkliste 8)
-- [ ] Grafik klar und minimal (Richtung Mini Metro): ruhige Karte, Zustände am Objekt ablesbar, Zierrat nur, wo er nicht stört.
+- [x] Ruhiger Boden und ruhige Rohstofffelder, Munition am Turm groß und klar (Art-Befunde). (v0.29.0)
+- [ ] Grafik klar und minimal (Richtung Mini Metro): Zustände am Objekt ablesbar, Zierrat nur, wo er nicht stört. Rest: Gebäude-Status-Symbole und Pfad prüfen.
 
 ### SL-032 Karten 3–5 (Checkliste 2)
 Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herausforderung (`campaign.challenge`) und einen Bot-Test (Sieg, passive Niederlage, Herausforderung erreichbar).
-- [ ] Karte 3: Kette D (Kupfer → Spulen) und Tesla-Spule. Herausforderung z. B. „Höchstens 12 Türme“.
+- [x] Karte 3 „Kupferschlucht“: Kette D (Kupfer → Spulen) und Tesla-Spule, Kupfer und Kohle auf entgegengesetzten Seiten. Herausforderung „Höchstens 12 Türme“. Bot-Test: passiv und nur Armbrüste verlieren, Kette D gewinnt in 23 Min. mit 10 Türmen. (v0.30.0)
 - [ ] Karte 4: knappe Rohstoffe oder eine Flussquerung für Lieferwege (Depots nur an Brücken).
 - [ ] Karte 5: Finale mit zwei Fronten (zwei Tore, zwei Netze mit einem HQ).
 

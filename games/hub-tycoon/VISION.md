@@ -8,7 +8,7 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 
 1. [x] **Einstieg:** Hauptmenü, Kampagne, Freies Spiel, Weiterspielen, Anleitung und Einstellungen.
 2. [x] **Ruhiger Start:** Bediene die erste Route mit ein bis zwei Turboprops. Ab Woche 2 zeigt eine Ankündigung die nächste Stadt. Das erste Kapitel ergänzt nur Amsterdam. Passagiere kommen verteilt über den Tag.
-3. [x] **Ziele und Routenbilanz:** Zeige das nächste Ziel, Sitzplätze und Nachfrage. Die Monatsbilanz zeigt Gewinn oder Verlust.
+3. [x] **Ziele und Routenbilanz:** Zeige das nächste Ziel, Sitzplätze und Nachfrage. Die Monatsbilanz zeigt Gewinn oder Verlust. Der Unternehmenswert zählt für den dritten Stern und als Bestwert im Freien Spiel.
 4. [x] **Kapitel schalten Systeme frei:** In Berlin–Paris lernst du Direktflüge und Turboprops. Im Europanetz kommen Umsteigen und größere Flugzeuge hinzu. In Alpenkreuz baust du Flughäfen zu Hubs aus. Nach der ersten Spielminute kannst du Preise ändern und einen Kredit aufnehmen.
 5. [ ] **Vier Entscheidungen:** Kaufe oder lease Flugzeuge. Der Vergleich zeigt Startkosten, Wochenkosten und den Betrag nach zwölf Wochen. Die vollständige Vorschau für Hub, Profil und Route oder Takt folgt.
 6. [ ] **Druck im Netz:** Figuren zeigen Wartende nach Ziel. Volle Terminals warnen vor Rufverlust. Fixkosten, Kredit und Pleite-Warnung sind spielbar. Die Konkurrenz-Airline folgt.

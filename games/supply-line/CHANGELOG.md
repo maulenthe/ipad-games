@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.30.0 – 2026-11-30 · Karte 3: Kupferschlucht
+- **Neue Kampagnenkarte:** Gewinne die Messingküste, dann ist die **Kupferschlucht** frei. Der Pfad windet sich um dein HQ, 15 Wellen, etwa 20–25 Minuten.
+- **Die neue Idee: Kette D.** Nach Welle 1 öffnet eine Karte die Kupfermine, die Wickelei und die Tesla-Spule. Kupfer liegt links vom HQ, Kohle rechts. Die Wickelei braucht beides: Dein Netz wächst in zwei Richtungen.
+- **Du bringst Wissen mit:** Kette B und C sind auf dieser Karte schon erforscht (die Ölquelle liegt aber weit weg). Die Forschung bietet Doppelschicht, Logistik und Feuerkraft.
+- **Flieger und Schildträger kommen früh.** Die Tesla-Spule trifft auch Flieger und bricht Schilde doppelt so schnell. Im Finale kommt ein Dampfkoloss mit Fliegern.
+- **Herausforderung:** Höchstens 12 Türme. Wenige starke Türme statt vieler.
+- **Tipps:** Auf dieser Karte erscheint nur der Tipp zu Kette D, erst wenn sie offen ist.
+
+## v0.29.0 – 2026-11-30 · Ruhige Karte, klare Munition
+- **Ruhiger Boden:** Grasstriche und Steine sind weg, die Flecken im Boden sind kaum noch sichtbar. Netz, Gebäude und Güter sind jetzt die hellsten Dinge auf der Karte.
+- **Wald als Fläche:** Ein Wald ist eine flache, dunkelgrüne Fläche mit wenigen großen Bäumen statt vieler kleiner. Erz, Kohle, Öl und Kupfer zeigen je Feld drei gedämpfte Zeichen.
+- **Munition auf einen Blick:** Der Balken unter jedem Turm ist größer, hat eine dunkle Kontur und einen hellen Grund. Auch ganz herausgezoomt bleibt er mindestens 32 × 5 px groß. Das Warnschild ist mindestens 18 px groß.
+- **Leerer Turm:** Ein Turm ohne Munition pulsiert jetzt ruhig rot (einmal pro Sekunde) statt zu blinken.
+
+## v0.28.1 – 2026-11-30 · Das Tutorial wartet auf dich
+- **Kein Zeitdruck beim Depot:** Der Tutorial-Schritt „Baue ein Depot …“ hält den Countdown jetzt an. Welle 2 startet erst, wenn du sie selbst rufst. So bleibt der Leben-Stern der ersten Karte im Tutorial erreichbar.
+- **Das Ziel ist immer frei:** Liegt das Feld, das du bebauen sollst, unter der Tutorial-Karte, rückt die Karte nach oben links.
+
 ## v0.28.0 – 2026-11-30 · Hier brach die Front
 - **Niederlage auf der Karte:** Nach einer Niederlage pulsiert am Tor ein roter Ring mit dem Grund: „Durchbruch: leere Türme“, „zu wenig Reichweite“ oder „zu wenig Feuerkraft“.
 - **Die Lücke ist sichtbar:** Die letzte Strecke vor dem Tor, die kein Turm erreicht, läuft rot gestrichelt zum Tor. Türme ohne Munition tragen einen roten Ring.

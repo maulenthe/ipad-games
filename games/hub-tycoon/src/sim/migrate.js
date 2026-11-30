@@ -8,8 +8,10 @@ import { SAVE_VERSION, createState } from './state.js';
 
 import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
+import { initCompany } from './finance.js';
 
 const STEPS = {
+  17: initCompany,
   16: (s) => ({ ...s, rhythm: false, arrivalTick: s.lastDay }),
   15: (s) => {
     for (const plane of s.planes) plane.leased = false;

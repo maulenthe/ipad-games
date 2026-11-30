@@ -40,7 +40,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
   font-size: 17px;
 }
 .hud-resources:empty { visibility: hidden; }
-.hud-pill { padding: 10px 18px; border-radius: 99px; background: var(--c-panel); box-shadow: 0 4px 16px var(--c-shadow); display: flex; gap: 18px; }
+.hud-pill { padding: 10px 18px; border-radius: 99px; background: var(--c-panel); box-shadow: 0 4px 16px var(--c-shadow); display: flex; gap: 13px; }
 .hud-right { display: flex; gap: 8px; }
 .hud-right .report-btn[hidden] { display: none; }
 
@@ -50,6 +50,22 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .res b { font-weight: 700; }
 .res.small b { font-weight: 600; font-size: 15px; color: var(--c-inkSoft); }
 .res.bad b { color: var(--c-danger); }
+.hud-pill .company-value {
+  align-items: center; gap: 8px; padding: 0 8px; color: var(--c-ink);
+}
+.company-value small { display: block; color: var(--c-inkSoft); font-size: 11px; font-weight: 600; }
+.value-chart {
+  display: flex; align-items: flex-end; gap: 3px;
+  height: 84px; padding: 0 5px; border-bottom: 1px solid var(--c-panelLine);
+}
+.value-chart i {
+  flex: 1; min-width: 2px; background: var(--c-accent); border-radius: 2px 2px 0 0;
+}
+.value-chart.compact { width: 30px; height: 18px; gap: 2px; padding: 0; }
+.value-range { display: flex; justify-content: space-between; margin: 4px 0 12px; }
+@media (max-width: 1240px) {
+  .hud-pill .hud-weekly { display: none; }
+}
 
 /* --- Buttons --- */
 .btn {
@@ -295,6 +311,8 @@ textarea {
 .scenario-objective.with-city:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 133px); }
 .scenario-objective.with-goals.with-city:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 197px); }
 .scenario-objective.with-goals.opening.with-city:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 222px); }
+.scenario-objective.with-value:not(.hidden) ~ .hint { transform: translate(-50%, 22px); }
+.value-objective { margin: 4px 0 0; color: var(--c-inkSoft); font-size: 12px; }
 .scenario-objective .city-notice {
   display: flex; align-items: center; justify-content: center; gap: 7px;
   width: 100%; min-height: 44px; padding: 6px; pointer-events: auto;
@@ -321,6 +339,7 @@ textarea {
 .objective-summary { margin-top: 5px; }
 .objective-stars { display: flex; gap: 3px; color: var(--c-inkSoft); }
 .objective-stars .earned, .result-star.earned { color: var(--c-gold); }
+.objective-stars .earned .ico, .result-star.earned .ico { color: inherit; }
 .objective-stars .earned svg, .result-star.earned svg { fill: currentColor; }
 .scenario-objective progress { display: block; width: 100%; height: 8px; margin-top: 5px; accent-color: var(--c-good); }
 .resource-button {
@@ -330,6 +349,8 @@ textarea {
 .result-targets { margin: 10px 0; padding: 0; list-style: none; }
 .result-targets li { border-bottom: 1px solid var(--c-panelLine); padding: 7px 0; }
 .result-targets strong, .development-node strong { display: flex; align-items: center; gap: 6px; }
+.result-targets li > strong { flex-shrink: 0; white-space: nowrap; }
+.result-targets li > span { text-align: right; }
 .profit-meter { display: block; width: 100%; height: 6px; margin-top: 3px; }
 .profit-meter::-webkit-meter-optimum-value { background: var(--c-good); }
 .profit-meter.neg::-webkit-meter-optimum-value { background: var(--c-danger); }

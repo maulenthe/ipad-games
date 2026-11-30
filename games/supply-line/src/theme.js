@@ -28,6 +28,8 @@ export const THEME = {
   ink: '#1a1a1a',
   outline: 'rgba(0,0,0,0.45)',
   shade: 'rgba(0,0,0,0.65)',
+  gaugeTrack: 'rgba(241,237,228,0.22)', // Art 2026-11-30: empty part of the tower ammo bar, visible on dark ground
+  gaugeRim: 'rgba(0,0,0,0.85)',
   panel: 'rgba(22,27,24,0.94)',
   panelLine: '#2c342f',
   text: '#f1ede4',
@@ -54,7 +56,7 @@ export const THEME = {
 
   // --- Content colours --------------------------------------------------------
   terrain: {
-    forest: ['#1d3a26', '#2f6440'],
+    forest: ['#2b3f32', '#3b5a45'], // flat patina-green wood (~25 %), big quiet trees
     ore: ['#3b3e43', '#8d8f96'],
     coal: ['#17181a', '#3a3a3f'],
     oil: ['#141416', '#4a4239'],
@@ -63,16 +65,10 @@ export const THEME = {
   },
   // Ground details (SL-021): quiet, darker than every building, so the map stays readable.
   decor: {
-    patchLight: 'rgba(127,191,154,0.045)',
-    patchDark: 'rgba(0,0,0,0.12)',
-    grass: '#27352b',
-    grassLight: '#33493a',
-    rock: '#373c39',
-    rockLight: '#4d5450',
-    rockShade: 'rgba(0,0,0,0.32)',
-    treeTrunk: '#3b2a1c',
-    treeLight: '#3e7a4f',
-    treeShade: 'rgba(0,0,0,0.28)',
+    patchLight: 'rgba(127,191,154,0.02)',
+    patchDark: 'rgba(0,0,0,0.045)',
+    treeShare: 0.42, // Art 2026-11-30: share of forest tiles with a tree (about 4–6 per wood)
+    markAlpha: 0.55, // ore, coal, oil, copper marks: quiet, the network stays brighter
     foam: 'rgba(241,237,228,0.24)',
     shallow: '#1b3439',
   },

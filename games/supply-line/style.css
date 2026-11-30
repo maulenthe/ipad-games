@@ -467,6 +467,7 @@ textarea {
   background: var(--panel); border: 2px solid var(--brass);
   animation: fadein .2s ease-out;
 }
+.coach.up { bottom: auto; top: calc(var(--safe-t) + 66px); }
 .coach.hidden { display: none; }
 .coach-step { color: var(--brass); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 .coach p { margin: 4px 0 10px; font-size: 16px; line-height: 1.4; }
