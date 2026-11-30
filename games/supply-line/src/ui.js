@@ -1098,7 +1098,7 @@ export function createUI(root, handlers) {
     const camp = S ? el('div', { class: 'end-stars' },
       el('div', { class: 'star-list' },
         starRow(true, true, 'Sieg'),
-        starRow(S.marks.lives, S.before.lives, S.marks.lives ? `Wenig Leben verloren (${m.lives} Leben)` : `Gewinne mit mindestens ${S.need} Leben`),
+        starRow(S.marks.lives, S.before.lives, S.marks.lives ? `Wenig Leben verloren (${m.lives} von ${m.startLives} übrig)` : `Gewinne mit mindestens ${S.need} Leben`),
         S.challenge ? starRow(S.marks.challenge, S.before.challenge, S.marks.challenge ? `Herausforderung: ${S.challenge}` : `Herausforderung verfehlt: ${S.challenge}`) : ''),
       el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`),
       ...(opts.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`))) : '';

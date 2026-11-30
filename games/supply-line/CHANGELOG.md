@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.44.1 – 2026-11-30 · Endfenster passt, Werte ganz lesbar
+- **Endfenster ohne Rollen:** Bei 1180×820 siehst du nach dem Sieg alles auf einen Blick, auch die Achse des Lebens-Diagramms. Die drei Sterne stehen dazu in einer Zeile.
+- **Klarer Stern für Leben:** Der Stern heißt jetzt zum Beispiel „Wenig Leben verloren (19 von 20 übrig)“. Vorher stand dort nur „(19 Leben)“, das klang nach 19 verlorenen Leben.
+- **Turm-Werte ohne „…“:** Lange Werte im Turm-Panel (z. B. „42 je 1,4 Granaten“ beim Mörser, „1,6–5 Felder“) brechen jetzt um, statt abgeschnitten zu werden.
+- **Geprüft:** Alle 5 Karten vom Menü bis zum Endfenster, je Sieg und Niederlage. Alle Knöpfe im Endfenster wirken.
+
 ## v0.44.0 – 2026-11-30 · Warnungen verdecken nie den Pfad
 - **Eine Zeile unten links:** Eine Warnung steht jetzt als schmale Zeile mit rotem Balken unten links über „Netz-Ansicht“. Sie verdeckt nie den Pfad und nie den Turm, den sie meint. Beispiel: „⚠ 2 Armbrüste ohne Bolzen“ oder „⚠ Netz zu langsam: 1 Mörser leer“.
 - **Tippe auf die Warnung:** Die Karte fährt zum leeren Turm und öffnet sein Panel. Unter „Munition“ steht dort der ganze Rat, zum Beispiel „Baue ein Depot nahe den Türmen“.

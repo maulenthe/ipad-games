@@ -482,7 +482,8 @@ textarea {
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 6px 0 2px; }
 .stat { display: grid; gap: 1px; padding: 5px 7px; border-radius: 10px; background: var(--subtle); font-variant-numeric: tabular-nums; }
 .stat .lk { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; line-height: 1.2; }
-.stat b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Politur-Pass: long values („42 je 1,4 Granaten“, „1,6–5 Felder“) wrap at a space instead of „…“. */
+.stat b { font-size: 15px; line-height: 1.2; overflow-wrap: break-word; }
 /* Scroll hint at the bottom while content is hidden below (no layout height: margin-top = -height). */
 .info.more::after { content: '▾ mehr'; position: sticky; bottom: -14px; display: block; height: 34px; margin: -34px -14px -14px; padding-top: 14px;
   text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); pointer-events: none;
@@ -733,7 +734,8 @@ textarea {
 .star-row.on i { color: var(--gold); opacity: 1; }
 .star-row.kept i { color: var(--gold); opacity: .6; }
 .star-row.bad, .star-row.bad i { color: var(--danger); opacity: 1; }
-.end-stars .star-list { flex-basis: 100%; }
+/* Politur-Pass: on the end screen the three stars stand in one row, so the statistics fit at 1180×820. */
+.end-stars .star-list { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 22px; }
 .card-chal { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
 .card-chal .on { color: var(--gold); }
 .map-card.locked .card-chal { visibility: hidden; }

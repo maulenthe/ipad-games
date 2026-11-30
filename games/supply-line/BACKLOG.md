@@ -11,6 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Stand v0.35.0:** Klare Kampagne, ein Grund bei der Niederlage, Depot-Vorschlag mit Wald (SL-034). v0.34.0: Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
+> **Stand v0.44.1:** Politur-Pass fertig, alle 5 Karten geprüft → **v1.0-Kandidat**. Bis zur Freigabe nur Befunde, Politur und Balance.
 > **Stand v0.44.0:** Warnungen als Zeile unten links, nie über dem Pfad (Politur-Pass Teil 1).
 > **Stand v0.43.0:** Pfad zeigt die Laufrichtung mit leisen Pfeilen (SL-028 fertig, Checkliste 10/10 → v1.0-Kandidat nach Politur-Pass).
 > **Stand v0.42.0:** Front bricht während der Welle sichtbar: rote Reichweite leerer Türme, rote Warnung mit Grund, Pfeil zur Stelle (SL-025, Checkliste 9/10).
@@ -21,7 +22,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > **Stand v0.39.0:** Ausbau-Karten mit großer Hauptzeile und Wirkungs-Balken (Art).
 > **Stand v0.38.0:** Armbrust-Ausbau schlägt den Neubau (Balance), Messingküste braucht den Mörser (Panzerkäfer ab Welle 12).
 > **Stand v0.37.0:** Eisern schaffbar (SL-029 Balance), Status-Zeichen mit Gut-Icon (SL-028), Rat nennt den echten Engpass (QA). Checkliste 8/10.
-> **Nächste Session:** SL-029 Politur-Pass (alle 5 Karten als Spieler durchgehen), dann v1.0-Kandidat melden. Danach v1.0-Kandidat melden, dann Stufe 2 (Talentbaum).
+> **Nächste Session:** Befunde von Gesellschafter, QA und Art abarbeiten. v1.1 Talentbaum erst nach der Freigabe durch den Gesellschafter.
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
@@ -75,6 +76,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Politur-Pass Teil 2: alle 5 Karten (Kohlental, Messingküste, Kupferschlucht, Rostfluss, Eisenkessel) bei 1180×820 bis zum Endfenster gespielt (Sieg und Niederlage, Bot-Spielstand + Playwright). Behoben: Endfenster rollte beim Sieg (Sterne jetzt in einer Zeile), Lebens-Stern klarer, Turm-Werte ohne „…“ – v0.44.1
 - Politur-Pass Teil 1 (Art-Befund): Warnung als eine Zeile unten links (`.alert` in `ui.js`/`style.css`, `short`/`focus` aus `warning()` in `hints.js`), Tipp darauf öffnet den Turm, voller Rat im Turm-Panel unter „Munition“, auch während eines Bosses – v0.44.0
 - SL-029 Balance: alle 5 Karten × 3 Schwierigkeiten per Bot gemessen, Eisern in der Kampagne mit `campaignHp: 1` (`levelHp` in `sim/difficulty.js`), Endlos unverändert (Tests in `balance-difficulty.test.js`) – v0.37.0
 - SL-028 Status-Zeichen: Chip mit Gut-Icon am Gebäude (`statusMark` in `marks.js`, `statusChip` in `render.js`, Größe in `CONFIG.anim.statusMark`), kein Blinken mehr – v0.36.0
