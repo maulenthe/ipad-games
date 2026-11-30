@@ -81,3 +81,33 @@ test('upgrade card headline: the strongest change, a new effect first, never the
     }
   }
 });
+
+// Balance order 2026-11-30 (v0.39.0): Tesla and mortar tiers 1–2 were only 0.95–1.14× a new tower.
+// Like the crossbow, a tier must be clearly better per gold (≥ 1.4×). Exceptions: Haftminen and
+// Schildbrecher are special effects whose worth the Wirkung score does not see.
+test('Tesla and mortar tiers 1–2 bring at least 1.4× the Wirkung per gold of a new tower', () => {
+  const EXCEPT = new Set(['Haftminen', 'Schildbrecher']);
+  for (const t of ['mortar', 'tesla']) {
+    for (const path of [0, 1]) {
+      for (const level of [0, 1]) {
+        const name = CONFIG.buildings[t].paths[path].tiers[level].name;
+        if (EXCEPT.has(name)) continue;
+        const v = upgradeValue(t, path === 0 ? [level, 0] : [0, level], path);
+        assert.ok(v.perGold >= 1.4, `${t} „${name}“: ${v.perGold.toFixed(2)}× Neubau`);
+      }
+    }
+  }
+});
+
+test('Kupferschlucht, Normal: 4 Tesla tiers hold better than 3 new coils and cost less', () => {
+  const tiers = [['upgrade', 18, 7, 0], ['upgrade', 18, 7, 0], ['upgrade', 25, 7, 0], ['upgrade', 25, 7, 0]];
+  const coils = [['tesla', 28, 7], ['tesla', 22, 13], ['tesla', 15, 7]];
+  const [t1, t2] = CONFIG.buildings.tesla.paths[0].tiers;
+  const tierGold = 2 * (t1.cost + t2.cost);
+  const coilGold = coils.length * CONFIG.buildings.tesla.cost;
+  assert.ok(tierGold < coilGold, `${tierGold} Gold for tiers, ${coilGold} Gold for coils`);
+  const up = playBot([...TESLA_K, ...tiers], { mapId: 'kupferschlucht', rules: 'campaign' });
+  const add = playBot([...TESLA_K, ...coils], { mapId: 'kupferschlucht', rules: 'campaign' });
+  assert.equal(up.phase, 'won', `tiers lost in wave ${up.wave}`);
+  assert.ok(up.lives >= (add.phase === 'won' ? add.lives : 0), `${up.lives} ♥ with tiers, ${add.phase} ${add.lives} ♥ with coils`);
+});

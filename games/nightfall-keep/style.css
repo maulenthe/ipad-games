@@ -138,6 +138,12 @@ textarea {
   display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; padding: 10px 12px;
   text-align: left; min-height: 72px; box-shadow: none; background: var(--field);
 }
+.building-option { min-height: 62px; padding: 6px 9px; gap: 7px; }
+.building-option .opt-name, .building-option .opt-cost { font-size: 16px; }
+.building-icon { width: 44px; height: 44px; flex: none; }
+.building-chips { display: flex; flex-wrap: wrap; gap: 3px 5px; font-size: 12px; }
+.building-chips span { display: inline-flex; gap: 3px; padding: 1px 5px; border-radius: 6px; background: var(--panel-solid); white-space: nowrap; }
+.building-chips i { font-style: normal; }
 .option.poor { opacity: .6; }
 .option.poor .opt-cost { color: var(--danger); }
 .opt-icon { font-size: 28px; width: 34px; text-align: center; }
@@ -280,4 +286,3 @@ textarea {
 .conquest-benefit ul { list-style: none; margin: 6px 0 0; padding: 0; }
 .conquest-benefit li { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
 .placement-links li { margin-top: 4px; border-left: 3px solid var(--accent-text); }
-.bow-icon { width: 34px; height: 34px; flex: 0 0 34px; }

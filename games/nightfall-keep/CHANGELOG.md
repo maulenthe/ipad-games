@@ -5,6 +5,11 @@
 - Sieh, welches Gebäude Schaden nahm und aus welcher Richtung die Angreifer kamen. Die Morgenbilanz nennt die schwersten Schäden zuerst und markiert zerstörte Gebäude.
 - Ein grüner Haken zeigt, wenn die Burg am Ende der Nacht noch alle LP hat. Die Vorschläge zur Eroberung bleiben unter der Bilanz erreichbar.
 
+## v0.24.0 – 2026-11-30 · Gebäude auf einen Blick
+
+- Öffne einen Bauplatz und sieh alle fünf Gebäude mit Bild, Preis und den wichtigsten Werten. Die Auswahl passt auch auf das kleinere iPad-Format.
+- Wähle im freien Bau ein Gebäude. Bei der Platzierung siehst du die genaue Wirkung und den Bonus durch benachbarte Gebäude.
+
 ## v0.23.0 – 2026-11-30 · Sieh auf einen Blick, wo der Angriff läuft
 
 - In der Nacht leuchten die angegriffenen Straßen warm. Ruhige Wege bleiben dunkel. Unter jedem Gegner hebt ein schwacher Lichtschein seine Silhouette hervor.

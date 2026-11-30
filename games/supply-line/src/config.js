@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.39.0',
+  version: '0.41.0',
 };
 
 export const CONFIG = {
@@ -323,12 +323,12 @@ export const CONFIG = {
       hint: '1 Granate pro Schuss. Flächenschaden, nicht im Nahbereich',
       paths: [
         { name: 'Sprengkraft', tiers: [
-          { name: 'Große Ladung', cost: 55, desc: 'Trefferfläche +0,4 Felder. Schaden +40 %.', add: { splash: 0.4 }, mul: { damage: 1.4, ammoPerShot: 1.4 } },
-          { name: 'Splitter', cost: 110, desc: 'Schaden +12, dann +30 %. Ignoriert 2 Panzerung.', add: { damage: 12, pierce: 2 }, mul: { damage: 1.3, ammoPerShot: 1.3 } },
+          { name: 'Große Ladung', cost: 40, desc: 'Trefferfläche +0,4 Felder. Schaden +40 %.', add: { splash: 0.4 }, mul: { damage: 1.4, ammoPerShot: 1.4 } },
+          { name: 'Splitter', cost: 80, desc: 'Schaden +12, dann +30 %. Ignoriert 2 Panzerung.', add: { damage: 12, pierce: 2 }, mul: { damage: 1.3, ammoPerShot: 1.3 } },
           { name: 'Großkaliber', cost: 320, desc: 'Schaden ×3 gegen alles. Langsamer, 2 Granaten pro Schuss.', mul: { damage: 3 }, set: { interval: 2.5, ammoPerShot: 2 } },
         ] },
         { name: 'Taktik', tiers: [
-          { name: 'Rauch', cost: 35, desc: 'Getroffene Gegner laufen 2 s lang 40 % langsamer.', set: { slow: 0.6, slowTime: 2 } },
+          { name: 'Rauch', cost: 25, desc: 'Getroffene Gegner laufen 2 s lang 40 % langsamer.', set: { slow: 0.6, slowTime: 2 } },
           { name: 'Haftminen', cost: 30, desc: 'Jede Granate lässt eine Mine auf dem Pfad liegen. Sie zündet beim nächsten Gegner.', set: { mine: 1 } },
           { name: 'Sperrfeuer', cost: 280, desc: 'Schießt doppelt so schnell.', mul: { interval: 0.5 } },
         ] },
@@ -397,12 +397,12 @@ export const CONFIG = {
       hint: '1 Spule pro 6 Entladungen. Kettenblitz, doppelter Schaden an Schilden',
       paths: [
         { name: 'Kette', tiers: [
-          { name: 'Weiter Sprung', cost: 60, desc: 'Der Blitz springt 2 Gegner weiter.', add: { chain: 2 } },
-          { name: 'Kettenreaktion', cost: 120, desc: 'Der Blitz springt noch 2 Gegner weiter. Schaden +30 %.', add: { chain: 2 }, mul: { damage: 1.3, ammoPerShot: 1.3 } },
+          { name: 'Weiter Sprung', cost: 40, desc: 'Der Blitz springt 2 Gegner weiter.', add: { chain: 2 } },
+          { name: 'Kettenreaktion', cost: 80, desc: 'Der Blitz springt noch 2 Gegner weiter. Schaden +30 %.', add: { chain: 2 }, mul: { damage: 1.3, ammoPerShot: 1.3 } },
           { name: 'Gewitterturm', cost: 300, desc: 'Schaden ×2, Reichweite +1, noch 4 Sprünge mehr.', mul: { damage: 2 }, add: { range: 1, chain: 4 } },
         ] },
         { name: 'Überladung', tiers: [
-          { name: 'Betäubung', cost: 50, desc: 'Getroffene Gegner bleiben 0,4 s stehen.', set: { stun: 0.4 } },
+          { name: 'Betäubung', cost: 35, desc: 'Getroffene Gegner bleiben 0,4 s stehen.', set: { stun: 0.4 } },
           { name: 'Schildbrecher', cost: 40, desc: 'Vierfacher Schaden an Schilden. Ignoriert 4 Panzerung.', set: { shieldMul: 4 }, add: { pierce: 4 } },
           { name: 'Überlast-Puls', cost: 300, desc: 'Jede Entladung trifft auch alle Gegner um das Ziel (1,5 Felder).', set: { pulse: 1 } },
         ] },
@@ -500,6 +500,7 @@ export const CONFIG = {
   // focus: what the spotlight shows – { tile: [col, row, w, h] } or { ui: 'wave' }. Build steps
   // spotlight the build button first, then `tile` (a suggested place) once the tool is picked.
   // focusIn: show the spotlight only in this phase (e.g. the wave button is locked during a wave).
+  // waitText: the card text outside that phase (QA 2026-11-30: never ask for what cannot be done now).
   // hold: the build countdown stops during this step (only while the player can pay the building).
   tutorial: {
     // The wave button stays dimmed before this step, so it does not lure the player before a crossbow has bolts.
@@ -513,7 +514,7 @@ export const CONFIG = {
       { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
       { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
       { id: 'tower2', text: 'Welle 2 ist stärker: Das Schild rechts unten zeigt „Stärke“. Baue eine zweite Armbrust an der Kurve unten.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
-      { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build', hold: true },
+      { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build', waitText: 'Warte, bis Welle 1 vorbei ist. Dann rufst du Welle 2 selbst.', hold: true },
       { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen' },
     ],
   },
@@ -533,6 +534,9 @@ export const CONFIG = {
     bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
     readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
     reportSeconds: 9, // SL-024: the wave report stays this long (tap closes it earlier)
+    // QA 2026-11-30: gold that buys this many crossbows while lives are missing counts as "nicht genutzt"
+    // (wave report, end screen, HUD gold in orange).
+    idleTowers: 3,
     retryTipSeconds: 9, // QA 2026-11-30: "Nochmal" after a defeat shows the reason of the lost match this long
     towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers
     fewResearch: 4, // fewer researched nodes than this: the tip points to the lab
@@ -559,7 +563,7 @@ export const CONFIG = {
       colossus: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.',
       leviathan: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.',
     },
-    chart: { width: 880, height: 116 }, // css px of the wave history chart
+    chart: { width: 420, height: 112 }, // css px of the wave history chart (QA: left column, no overlap with the buttons)
   },
 
   // --- Campaign and main menu (VISION §0.1, §0.2, SL-020) ----------------------------
@@ -654,8 +658,10 @@ export const CONFIG = {
         { name: 'Südsteg', short: 'Süd', label: [38.5, 19.4] },
       ],
       // Every enemy passes the junction, so towers there hit all of them. From wave 20 on the
-      // enemies get tougher: +96 % HP from wave 36 on (waves.js mapHpFactor; SL-026: upgrades are stronger).
-      hpRamp: [20, 36, 1.96], // Balance 2026-11-30: cheaper crossbow tiers → 1.96 keeps the 40-wave bot narrow (8 ♥)
+      // enemies get tougher: +77 % HP from wave 36 on (waves.js mapHpFactor; SL-026: upgrades are stronger).
+      // Balance 2026-11-30 (v0.40.0): cheaper Tesla/mortar tiers let the bot buy Sperrfeuer, which starves
+      // the mortars in the boss wave 40 – the Leviathan breaks through above 1.77 (all or nothing).
+      hpRamp: [20, 36, 1.77],
       resources: {
         water: [[37, 0, 3, 26], [36, 0, 1, 2], [35, 0, 1, 1], [36, 23, 1, 3], [33, 24, 3, 2], [36, 11, 1, 2]],
         forest: [[26, 7, 3, 2], [26, 14, 3, 2], [14, 8, 3, 2], [3, 4, 3, 3], [4, 15, 3, 3], [33, 3, 2, 2]],

@@ -5,7 +5,7 @@ import { CONFIG } from '../src/config.js';
 import { createState, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
-import { summarize, bucketOf, recordKill } from '../src/sim/stats.js';
+import { summarize, bucketOf, recordKill, idleGold, waveReport } from '../src/sim/stats.js';
 import { playBot, run, PASSIVE, SOLID_B } from './helpers.js';
 
 test('spending lands in the right bucket (industry / towers / network)', () => {
@@ -109,4 +109,33 @@ test('end screen: research brought along from earlier maps does not count as res
   s.tech.depot2 = true;
   assert.equal(summarize(s).researched, 1);
   assert.equal(summarize(createState(1, 'kohlental')).researched, 0);
+});
+
+// QA 2026-11-30: Kohlental, no new towers from wave 2 on – 704 gold left while all 20 lives were lost.
+// The player sees the unused gold in the wave report, on the end screen and in the HUD (orange).
+test('unused gold: shown only while lives are missing and the gold buys 3 crossbows', () => {
+  const cost = CONFIG.buildings.crossbow.cost;
+  assert.equal(idleGold(704, 20, 20), null, 'no lives missing');
+  assert.equal(idleGold(3 * cost - 1, 10, 20), null, 'less than 3 crossbows');
+  assert.deepEqual(idleGold(704, 0, 20), { gold: 704, towers: Math.floor(704 / cost) });
+  const s = createState(1);
+  s.phase = 'lost';
+  s.lives = 0;
+  s.gold = 704;
+  assert.deepEqual(summarize(s).idle, { gold: 704, towers: 14 });
+  s.phase = 'won';
+  s.lives = 12;
+  assert.equal(summarize(s).idle, null, 'no reproach after a victory');
+});
+
+test('wave report names the unused gold after a wave that cost lives', () => {
+  const s = createState(1);
+  s.gold = 400;
+  s.stats = undefined;
+  const st = summarize(s); // ensures stats
+  assert.ok(st);
+  s.stats.history.push({ wave: 1, lives: 20, gold: 100 }, { wave: 2, lives: 14, gold: 400 });
+  assert.deepEqual(waveReport(s).idle, { gold: 400, towers: 8 });
+  s.stats.history.push({ wave: 3, lives: 14, gold: 600 });
+  assert.equal(waveReport(s).idle, null, 'a clean wave brings no reproach');
 });

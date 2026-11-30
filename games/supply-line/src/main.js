@@ -18,12 +18,12 @@ import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages } from './sim/learn.js';
-import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
+import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText } from './tutorial.js';
 import { bannerFor } from './hints.js';
-import { summarize, waveReport } from './sim/stats.js';
+import { summarize, waveReport, idleGold } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
-import { level, difficultyId } from './sim/difficulty.js';
+import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
 import { breachReport } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
@@ -762,7 +762,7 @@ function updateTutorial() {
   else if (focus?.ui) rect = ui.uiRect(focus.ui);
   ui.setCoach({
     step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
-    text: step.text,
+    text: stepText(step, state),
     next: step.next ?? null,
     last: meta.tutorial === stepCount() - 1,
     rect: ui.isModalOpen() ? null : rect,
@@ -910,7 +910,8 @@ function updateUI() {
   ui.setNetOverlay(netOverlay);
   ui.setFp(Math.floor(state.fp), anyResearchable());
   ui.setResources([
-    ['gold', '', state.gold],
+    // QA 2026-11-30: gold turns orange while lives are missing and it would buy 3 crossbows.
+    [idleGold(state.gold, state.lives, startLives(state)) ? 'gold idle' : 'gold', '', state.gold],
     ['lives', '', state.lives],
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);

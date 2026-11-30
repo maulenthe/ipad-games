@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.41.0 – 2026-11-30 · Du siehst, wenn Gold liegen bleibt
+- **Gold im HUD wird orange:** Hast du Leben verloren und reicht dein Gold für 3 Armbrüste, leuchtet die Goldzahl oben orange. Das heißt: Hier liegt Feuerkraft, die du nicht nutzt.
+- **Bilanz nach der Welle:** Kostet eine Welle Leben, während Gold liegen bleibt, sagt die Bilanz zum Beispiel „400 Gold nicht genutzt – das sind 8 Armbrüste. Baue Türme am Pfad oder baue Türme aus.“
+- **Fenster „Niederlage“:** Unter dem Grund des Durchbruchs steht in Orange, wie viel Gold du nicht genutzt hast.
+- **Diagramm ganz sichtbar:** „Leben nach jeder Welle“ steht jetzt in der linken Spalte unter „Besiegt von“. Bei 1180×820 verdecken die Knöpfe das Diagramm nicht mehr, auch „0 Leben“ ist lesbar.
+
+## v0.40.1 – 2026-11-30 · Tutorial verlangt nur, was du gerade tun kannst
+- **Schritt 9 wartet auf das Ende von Welle 1:** Läuft Welle 1 noch, sagt die Tutorial-Karte „Warte, bis Welle 1 vorbei ist. Dann rufst du Welle 2 selbst.“ Erst danach leuchtet der Knopf rechts unten, und die Karte sagt „Rufe Welle 2 jetzt“.
+
+## v0.40.0 – 2026-11-30 · Tesla- und Mörser-Ausbau lohnt sich
+- **Tesla-Ausbau günstiger:** „Weiter Sprung“ kostet 40 statt 60 Gold, „Kettenreaktion“ 80 statt 120 Gold, „Betäubung“ 35 statt 50 Gold.
+- **Mörser-Ausbau günstiger:** „Große Ladung“ kostet 40 statt 55 Gold, „Splitter“ 80 statt 110 Gold, „Rauch“ 25 statt 35 Gold.
+- **Jetzt gilt für alle Türme:** Die ersten zwei Stufen bringen je Gold etwa 1,5-mal so viel wie ein neuer Turm gleicher Art. Auf der Kupferschlucht hält „2 Spulen zweimal ausbauen“ (240 Gold) besser als 3 neue Spulen (300 Gold).
+- **Endlos Messingküste:** Die Gegner werden ab Welle 36 um 77 % zäher (vorher 96 %). Achtung: „Sperrfeuer“ verdoppelt auch den Granaten-Verbrauch. Ohne genug Kohle bleiben die Mörser im Boss-Kampf leer.
+
 ## v0.39.0 – 2026-11-30 · Ausbau auf einen Blick
 - **Große Hauptzeile je Ausbau:** Jede Ausbau-Karte im Turm-Panel zeigt oben groß, was sich am meisten ändert, mit Icon. Beispiel: „Schuss/min 109 → 182“. Der alte Wert ist grau, der neue grün.
 - **Balken für die Wirkung:** Darunter zeigt ein Balken die Wirkung vorher (grau) und nachher (grün), daneben „Wirkung +67 %“.

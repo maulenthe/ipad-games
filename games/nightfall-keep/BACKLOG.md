@@ -15,9 +15,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Als Nächstes
 
-1. **Baukarten.** Zeige Bild, Kosten und Wirkung auf fünf kompakten Karten.
-2. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
-3. **Gegnerbild.** Binde das nächste Schamanenbild nach Freigabe ein.
+1. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+2. **Gegnerbild.** Binde das nächste Schamanenbild nach Freigabe ein.
 
 ## Später
 
@@ -37,6 +36,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 ## Erledigt
 
 - NK-034 Morgenbilanz mit Gebäudeschäden und Burgzustand – v0.24.1
+- NK-031 Kompakte Baukarten mit Gebäudebildern – v0.24.0
 - NK-033 Nachtlesbarkeit und freigegebene Gegnerbilder – v0.23.0
 - NK-032 Kronland-Balance und Feuerfalle – v0.22.0
 - NK-030 Morgenbilanz mit Einkommen, Verlusten und Eroberungsvergleich – v0.21.0

@@ -1,5 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
+import { THEME } from './theme.js';
+import { loadSprite, drawSprite } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { castleProjectLevel, lastNight } from './sim/campaign.js';
@@ -397,30 +399,73 @@ export function createUI(root, handlers) {
     sheet.classList.remove('hidden');
   }
 
-  function buildingIcon(type, symbol) {
-    if (type !== 'archer') return el('span', { class: 'opt-icon', 'aria-hidden': 'true' }, symbol);
-    const badge = el('canvas', { class: 'bow-icon', width: 68, height: 68, 'aria-hidden': 'true' });
-    archerBow(badge.getContext('2d'), 34, 34, 38);
+  const buildingAssets = {
+    house: 'village-house', archer: 'tower-archer', mage: 'tower-mage', farm: 'farm', barracks: 'barracks',
+    palisade: 'palisade', gate: 'gatehouse', fireTrap: 'fire-trap', mine: 'gold-mine', lumber: 'lumber-camp',
+  };
+  const buildingImages = new Map();
+
+  function paintBuildingIcon(badge, type, def, sprite) {
+    const context = badge.getContext('2d');
+    context.clearRect(0, 0, 96, 96);
+    if (sprite && drawSprite(context, sprite, 48, 48, 94)) return;
+    if (type === 'archer') archerBow(context, 48, 48, 52);
+    else {
+      context.fillStyle = THEME.ui.text;
+      context.font = `700 52px ${THEME.font}`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(def.icon, 48, 51);
+    }
+  }
+
+  function buildingIcon(type, def) {
+    const badge = el('canvas', { class: 'building-icon', width: 96, height: 96, 'aria-hidden': 'true' });
+    const filename = buildingAssets[type];
+    if (filename && !buildingImages.has(type)) {
+      const sprite = loadSprite(filename);
+      sprite.addEventListener('load', () => {
+        for (const icon of sheet.querySelectorAll(`[data-build="${type}"] .building-icon`)) {
+          paintBuildingIcon(icon, type, def, sprite);
+        }
+      }, { once: true });
+      buildingImages.set(type, sprite);
+    }
+    paintBuildingIcon(badge, type, def, buildingImages.get(type));
     return badge;
+  }
+
+  function buildingChips(state, type, def) {
+    const hp = ['♥', fmt(maxHpOf(state, type)) + ' LP'];
+    if (def.range) return [['⚔', fmt(def.damage) + ' Schaden'], ['◎', fmt(def.range) + ' Reichweite']];
+    if (def.blastRadius) return [['⚔', fmt(def.damage) + ' Schaden'], ['◎', fmt(def.blastRadius) + ' Radius']];
+    if (type === 'barracks') return [['🛡', 'Bis ' + fmt(CONFIG.troops.capPerBarracks) + ' Truppen'], ['↗', '+' + CONFIG.troops.perMorning + '/Morgen']];
+    if (def.income) return [['🪙', '+' + fmt(def.income) + ' Gold/Morgen'], hp];
+    if (def.food) return [['♧', '+' + fmt(def.food) + ' Truppenplatz'], hp];
+    if (def.guardDamage) return [['⚔', '+' + fmt(def.guardDamage) + ' je Treffer'], hp];
+    return [hp];
+  }
+
+  function buildingCard(state, type, choose) {
+    const def = CONFIG.buildings[type];
+    const cost = buildCostOf(state, type);
+    const requirement = buildRequirement(state, type);
+    const attrs = { class: 'btn option building-option' + (state.gold < cost || requirement ? ' poor' : ''),
+      'data-build': type, onclick: choose };
+    if (requirement) attrs.disabled = '';
+    return el('button', attrs, buildingIcon(type, def),
+      el('span', { class: 'opt-text' },
+        el('span', { class: 'opt-name' }, def.name),
+        requirement ? el('span', { class: 'opt-stat' }, requirement)
+          : el('span', { class: 'building-chips' }, ...buildingChips(state, type, def).map(([icon, label]) =>
+            el('span', {}, el('i', { 'aria-hidden': 'true' }, icon), label)))),
+      el('span', { class: 'opt-cost' }, fmt(cost) + ' Gold'));
   }
 
   function openConstruction(state) {
     const options = Object.entries(CONFIG.buildings).filter(([, def]) => def.slot !== 'feature');
-    buildSheet('Gebäude wählen', ...options.map(([type, def]) => {
-      const cost = buildCostOf(state, type);
-      const requirement = buildRequirement(state, type);
-      const rule = state.campaign === 'classic' ? null : CONFIG.synergies.bonuses[type];
-      const attrs = { class: 'btn option' + (state.gold < cost || requirement ? ' poor' : ''),
-        'data-build': type, onclick: () => handlers.onPickBuilding(type) };
-      if (requirement) attrs.disabled = '';
-      return el('button', attrs,
-        buildingIcon(type, def.icon),
-        el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, def.name),
-          el('span', { class: 'opt-desc' }, requirement ?? def.desc),
-          el('span', { class: 'opt-stat' }, statLine(state, type)),
-          ...(rule ? [el('span', { class: 'opt-stat' }, 'Neben ' + CONFIG.buildings[rule.neighbor].name + ' · ' + synergyText(rule))] : [])),
-        el('span', { class: 'opt-cost' }, fmt(cost) + ' Gold'));
-    }));
+    buildSheet('Gebäude wählen', ...options.map(([type]) =>
+      buildingCard(state, type, () => handlers.onPickBuilding(type))));
   }
 
   function openPlacement(state, placement) {
@@ -428,10 +473,14 @@ export function createUI(root, handlers) {
     const def = CONFIG.buildings[type];
     const base = buildCostOf(state,type);
     const cost = slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor);
+    const synergy = state.campaign === 'classic' ? null : CONFIG.synergies.bonuses[type];
     const instruction = def.slot === 'wall' ? 'Tippe auf eine Straße in deinem Reich.' : 'Tippe auf einen freien Ort in deinem Reich.';
     buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
       el('p', {}, preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
-      ...(def.guardDamage || def.blastRadius ? [el('p', { class: 'opt-stat' }, statLine(state, type))] : []),
+      el('p', { class: 'opt-desc' }, def.desc),
+      el('p', { class: 'opt-stat' }, statLine(state, type)),
+      ...(synergy ? [el('p', { class: 'opt-stat' }, 'Neben ' + CONFIG.buildings[synergy.neighbor].name
+        + ' · ' + synergyText(synergy))] : []),
       ...(links.length ? [el('ul', { class: 'placement-links' }, ...links.map(({ beneficiary, rule }) =>
         el('li', {}, CONFIG.buildings[beneficiary].name + ' · ' + synergyText(rule))))] : []),
       preview ? menuButton('Bestätigen · ' + cost + ' Gold', handlers.onConfirmPlacement, true) : el('p', {}, cost + ' Gold'));
@@ -448,19 +497,7 @@ export function createUI(root, handlers) {
     }
     if (!b) {
       for (const type of buildOptions(slot)) {
-        const def = CONFIG.buildings[type];
-        const cost = buildCostOf(state, type);
-        const afford = state.gold >= cost;
-        const requirement = buildRequirement(state, type);
-        const attrs = { class: `btn option${afford && !requirement ? '' : ' poor'}`, 'data-build': type, onclick: () => handlers.onBuild(slot.id, type) };
-        if (requirement) attrs.disabled = '';
-        body.push(el('button', attrs,
-          buildingIcon(type, def.icon),
-          el('span', { class: 'opt-text' },
-            el('span', { class: 'opt-name' }, def.name),
-            el('span', { class: 'opt-desc' }, requirement ?? def.desc),
-            el('span', { class: 'opt-stat' }, statLine(state, type))),
-          el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
+        body.push(buildingCard(state, type, () => handlers.onBuild(slot.id, type)));
       }
     } else {
       const def = buildingDef(b.type, b.level, b.path);
