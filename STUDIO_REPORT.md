@@ -9,7 +9,10 @@
 > **Supply Line ist das Lieblingsspiel des Gesellschafters.** Ziel: langer Spielspaß (Kampagne mit 5 Karten und Herausforderungen → Kommandant mit Talentbaum → neue Ketten → Endlos-Modifikatoren). Der Art-Director und der QA-Agent geben SL gleiche Aufmerksamkeit wie NK und HT, mit Fokus auf Lesbarkeit und Motivation.
 
 > ## Offene Entscheidungen für Mauritz
-> - _(keine offenen Entscheidungen)_ – HT-Spieltest von Mauritz (23:55) ist als SOFORT-Auftrag in `games/hub-tycoon/FEEDBACK.md` eingetragen.
+> 1. **SL v1.0 freigeben** nach 15 Minuten Spiel (Empfehlung: heute Abend, nach dem Politur-Pass).
+> 2. **NK-Freigabe** auf dem iPad, 15 Minuten Kronland (Empfehlung: nach dem NK-Paket von heute).
+> 3. **HT v1.0 = Europa + ein Kapitel „Transatlantik“**, weitere Kontinente nach v1.0 (Empfehlung: ja).
+> Details im Tages-Review 2026-11-30.
 
 > ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
 > | Agent | Wer | Takt (Berlin) | Aufgabe |
@@ -64,6 +67,27 @@
 > **CEO-Plan ab 21:00:** Je Spiel 3 Major Upgrades in fester Reihenfolge (SOFORT-Auftrag oben in `FEEDBACK.md`). Ziel: alle drei Spiele auf v1.0 bis 30.11. abends.
 > Reihenfolge je Spiel: 1. Partie mit Anfang, Ziel und Ende (Sterne, Ursache bei Niederlage). 2. Die eine Kern-Entscheidung, die fehlt (SL Netz, NK Expansion/Synergien, HT Airline-Profil/Finanzen). 3. Spektakel + Balance-Bot.
 > **CI ab sofort:** `npm test` **und** `npm run smoke` laufen bei jedem PR und Push. Screenshots liegen als Artefakt „screenshots“ am Lauf. Merge nur bei grünem CI.
+
+## 2026-11-30 · Tages-Review (09:50)
+
+**Über Nacht (seit 29.11., 20:00):** 140 Commits. Supply Line v0.16.0 → v0.43.0 (32 Versionen), Nightfall Keep v0.11.0 → v0.24.1 (14), Hub Tycoon v0.13.0 → v0.26.0 (15), 10 Codex-PRs gemergt, Art-, QA- und Balance-Läufe im Takt.
+**Prüfung:** `npm test` 501/501 grün, `npm run smoke` grün in beiden Formaten, letzter Deploy grün. 6 rote CI-Läufe in der Nacht, alle vom nächsten Commit behoben. Keine offenen PRs, keine Sperren.
+CEO-Spieltest per Playwright (1180 × 820, Touch): Hauptmenü → erste Partie → Smoke-Stand je Spiel.
+
+**Stand je Spiel:**
+- **Supply Line v0.43.0 – Checkliste 10/10.** 5 Kampagnenkarten mit Sternen und Herausforderung, Netz-Vorschläge, Ausbau stärker als Neubau, Front bricht sichtbar. Menü und Tutorial sind klar. Bruch: Die Munitions-Warnung oben verdeckt den Pfad am Eingang. Nach dem Politur-Pass heute: **v1.0-Kandidat**.
+- **Nightfall Keep v0.24.1 – Checkliste 8/9** (offen nur die Freigabe auf dem iPad). Bilderbuch-Grafik bei Tag und Nacht stimmig, Burg und Gegner gut lesbar. Schwach: Leerlauf am Nachtende, Endlos endet für gute Festungen nicht.
+- **Hub Tycoon v0.26.0 – Checkliste 7/9.** Ruhiger Start, Konkurrenz und Finanzvorschau sind da. Offen: vollständige Entscheidungsvorschau (5) und Welt-Kampagne (7). Die Pleite-Warnung in Woche 2 nennt keinen Grund, Flugzeuge auf der Karte sind kaum zu finden.
+
+**Vorgaben für heute:**
+1. **SL:** Politur-Pass (SOFORT in `FEEDBACK.md`): Warnungen weg vom Pfad, alle 5 Karten bis zum Endfenster prüfen, dann „v1.0-Kandidat“ melden. Talentbaum (v1.1) erst nach der Freigabe.
+2. **NK (Codex):** Freigabe-Vorbereitung: Nachtende ohne Leerlauf, Zielzeile frei, Endlos endet, Langbogen ausgleichen. Keine neuen Systeme.
+3. **HT (Codex):** Warnungen mit Ursache → Entscheidungsvorschau (Checkliste 5) → **ein** Welt-Kapitel „Transatlantik“ (Checkliste 7 in Breite).
+
+**Offene Entscheidungen für Mauritz:**
+1. **SL-Freigabe v1.0:** Heute Abend 15 Minuten spielen (Kohlental mit Tutorial, dann eine spätere Karte). *Empfehlung: freigeben, wenn das Nachschub-Puzzle trägt; Befunde in `games/supply-line/FEEDBACK.md`.*
+2. **NK-Freigabe (Checkliste 9):** 15 Minuten Kronland auf dem iPad. *Empfehlung: nach dem NK-Paket von heute Mittag testen.*
+3. **HT-Umfang v1.0:** Reicht für v1.0 Europa (3 Kapitel) plus **ein** Kapitel „Transatlantik“? Asien und Welt folgen nach v1.0. *Empfehlung: ja – Breite vor Tiefe.*
 
 ## 2026-11-29 · Tages-Review (09:45)
 
