@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.48.0 – 2026-11-30 · Sterne zum Feiern
+- **Sterne nacheinander:** Nach einem Sieg erscheinen die Sterne im Endfenster einer nach dem anderen: Sieg, wenig Leben verloren, Herausforderung. Danach folgen die Summe und eine neue Karte.
+- **Neuer Stern leuchtet auf:** Holst du einen Stern zum ersten Mal auf dieser Karte und Schwierigkeit, springt er gold auf und trägt das Schild „neu“. Ein Stern aus einer früheren Partie bleibt ruhig („schon früher geholt“). So siehst du sofort, was dir die Partie gebracht hat.
+- Das ganze Aufdecken dauert unter 2 Sekunden. Mit „Bewegung reduzieren“ im System erscheinen die Sterne ohne Animation.
+
 ## v0.47.1 – 2026-11-30 · Tutorial-Rahmen und Auswahl getrennt
 - **Zwei Rahmen, zwei Bedeutungen:** Der Tutorial-Rahmen ist jetzt gestrichelt und dampfweiß. Er pulsiert langsam. Der Rahmen um ein gewähltes Gebäude bleibt durchgezogen und gold. So siehst du sofort, was das Tutorial zeigt und was du gewählt hast.
 

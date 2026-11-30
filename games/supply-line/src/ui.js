@@ -5,6 +5,7 @@ import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
+import { starReveal } from './campaign.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1273,15 +1274,22 @@ export function createUI(root, handlers) {
     // SL-020: stars of this victory and maps it set free.
     // Each star with its reason; a star from an earlier match stays (stars of different matches add up).
     const S = opts.stars;
-    const starRow = (on, before, text) => el('div', { class: `star-row${on ? ' on' : before ? ' kept' : ''}` }, el('i', {}, '★'),
-      el('span', {}, text, !on && before ? ' (schon früher geholt)' : ''));
+    // Spielgefühl 2026-11-30: the stars appear one after another, a new star pops and says „neu“.
+    const reveal = S ? starReveal(S.marks, S.before, !!S.challenge) : null;
+    const starText = {
+      win: () => 'Sieg',
+      lives: () => (S.marks.lives ? `Wenig Leben verloren (${m.lives} von ${m.startLives} übrig)` : `Gewinne mit mindestens ${S.need} Leben`),
+      challenge: () => (S.marks.challenge ? `Herausforderung: ${S.challenge}` : `Herausforderung verfehlt: ${S.challenge}`),
+    };
+    const starRow = (r) => el('div', { class: `star-row reveal${r.on ? ' on' : r.kept ? ' kept' : ''}${r.fresh ? ' fresh' : ''}`, style: `animation-delay:${r.delay}s` },
+      el('i', { style: `animation-delay:${r.delay}s` }, '★'),
+      el('span', {}, starText[r.key](), r.kept ? ' (schon früher geholt)' : ''),
+      r.fresh ? el('b', { class: 'star-new' }, 'neu') : '');
+    const later = (node) => { node.classList.add('reveal'); node.style.animationDelay = `${reveal.after}s`; return node; };
     const camp = S ? el('div', { class: 'end-stars' },
-      el('div', { class: 'star-list' },
-        starRow(true, true, 'Sieg'),
-        starRow(S.marks.lives, S.before.lives, S.marks.lives ? `Wenig Leben verloren (${m.lives} von ${m.startLives} übrig)` : `Gewinne mit mindestens ${S.need} Leben`),
-        S.challenge ? starRow(S.marks.challenge, S.before.challenge, S.marks.challenge ? `Herausforderung: ${S.challenge}` : `Herausforderung verfehlt: ${S.challenge}`) : ''),
-      el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`),
-      ...(opts.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`))) : '';
+      el('div', { class: 'star-list' }, ...reveal.rows.map(starRow)),
+      later(el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`)),
+      ...(opts.unlocked ?? []).map((n) => later(el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`)))) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
     // QA 2026-11-30: one main reason with the icon of the building to build, no contradicting tips.
     const br = opts.breach && !m.won ? el('div', { class: 'end-breach' },

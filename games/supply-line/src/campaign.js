@@ -134,6 +134,22 @@ export function enterVictory(stars, best, mapId, difficulty, lives, startLives, 
   return { stars: table, gained: countMarks(marks), prev: countMarks(before), total: starsOf(table, mapId, difficulty), marks, before, unlocked };
 }
 
+/**
+ * Spielgefühl 2026-11-30: the end screen reveals the stars one after another. Returns one row per star
+ * (win, lives, challenge – the last only with a challenge): on = got in this match, kept = from an
+ * earlier match, fresh = new on this map and difficulty, delay = seconds until the row appears.
+ */
+export function starReveal(marks, before, hasChallenge = true) {
+  const { step, lead } = CONFIG.anim.starReveal;
+  const keys = hasChallenge ? ['win', 'lives', 'challenge'] : ['win', 'lives'];
+  const rows = keys.map((key, i) => {
+    const on = !!marks?.[key];
+    const kept = !on && !!before?.[key];
+    return { key, on, kept, fresh: on && !before?.[key], delay: lead + i * step };
+  });
+  return { rows, after: lead + rows.length * step };
+}
+
 /** Sum of stars on one difficulty and the maximum (main menu). */
 export function starTotal(stars, difficulty) {
   const order = campaignOrder();

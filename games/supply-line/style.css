@@ -777,6 +777,17 @@ textarea {
 .star-row.on i { color: var(--gold); opacity: 1; }
 .star-row.kept i { color: var(--gold); opacity: .6; }
 .star-row.bad, .star-row.bad i { color: var(--danger); opacity: 1; }
+/* Spielgefühl 2026-11-30: end screen stars one after another (delay inline from CONFIG.anim.starReveal). */
+.end-stars .reveal { animation: star-in .35s ease-out backwards; }
+.end-stars .star-row.fresh i { display: inline-block; animation: star-pop .7s ease-out backwards; }
+.star-new { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--gold); border-radius: 6px; padding: 1px 6px; letter-spacing: .03em; }
+@keyframes star-in { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes star-pop {
+  0% { opacity: 0; transform: scale(.3); }
+  55% { opacity: 1; transform: scale(1.45); text-shadow: 0 0 14px var(--gold-glow); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .end-stars .reveal, .end-stars .star-row.fresh i { animation: none; } }
 /* Politur-Pass: on the end screen the three stars stand in one row, so the statistics fit at 1180×820. */
 .end-stars .star-list { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 22px; }
 .card-chal { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
