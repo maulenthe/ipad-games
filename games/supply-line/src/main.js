@@ -9,6 +9,7 @@ import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio } from '.
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
+import { waveProgress, leadEnemy } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -368,6 +369,11 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onStartWave() {
     if (isOver(state)) { openEndScreen(); return; } // after "Karte ansehen": the button reopens the statistics
+    if (state.phase === 'wave') { // Spielgefühl (v0.46.0): the camera shows the front of the wave
+      const lead = leadEnemy(state);
+      if (lead) glideTo({ x: lead.x * T, y: lead.y * T, zoom: cam.zoom });
+      return;
+    }
     const r = dispatch({ type: 'startWave' });
     if (r.ok && r.bonus) ui.showToast(`Rufbonus: +${fmt(r.bonus)} Gold`);
   },
@@ -1013,8 +1019,10 @@ function updateUI() {
     const piers = getMap(state.mapId).piers;
     ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state));
   } else if (state.phase === 'wave') {
-    const left = state.enemies.filter((e) => e.hp > 0).length + state.spawnQueue.length;
-    ui.setWave(`Welle ${state.wave} läuft`, `${left} Gegner übrig`, false, false);
+    // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
+    const p = waveProgress(state);
+    const front = p.left > state.spawnQueue.length;
+    ui.setWave(`Welle ${state.wave} läuft`, `${p.left} Gegner übrig${front ? ' · Zeigen ›' : ''}`, front, false, p.share);
     ui.setPreview(null, null);
   } else {
     const over = state.endless ? `Endlos bis Welle ${state.wave}` : state.phase === 'won' ? 'Sieg' : 'Niederlage';

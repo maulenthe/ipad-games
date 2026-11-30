@@ -267,6 +267,12 @@ textarea {
 .wave-btn.urgent { animation: pulse 1s infinite; }
 .wave-btn.dim { border-color: var(--line); background: var(--panel); opacity: .55; animation: none; }
 .wave-btn.dim b { color: var(--text); }
+/* Spielgefühl (v0.46.0): the running wave – calm look, tappable (shows the front), bar fills as the wave melts. */
+.wave-btn.running { border-color: var(--line); background: var(--panel); }
+.wave-btn.running b { color: var(--text); }
+.wave-btn .wave-bar { display: block; width: 100%; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.wave-btn .wave-bar.hidden { display: none; }
+.wave-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--good); transition: width .3s ease-out; }
 @keyframes pulse { 50% { background: var(--brass-tint-strong); } }
 
 /* --- Info controls --- */

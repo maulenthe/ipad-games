@@ -418,7 +418,9 @@ export function createUI(root, handlers) {
   // --- Wave button ---------------------------------------------------------
   const waveTitle = el('b', {});
   const waveSub = el('span', {});
-  const waveBtn = el('button', { class: 'wave-btn', onclick: () => handlers.onStartWave() }, waveTitle, waveSub);
+  const waveFill = el('i', {});
+  const waveBar = el('span', { class: 'wave-bar hidden', 'aria-hidden': 'true' }, waveFill); // v0.46.0: progress of the running wave
+  const waveBtn = el('button', { class: 'wave-btn', onclick: () => handlers.onStartWave() }, waveTitle, waveSub, waveBar);
   root.append(waveBtn);
   const preview = el('div', { class: 'preview hidden' });
   root.append(preview);
@@ -1532,14 +1534,19 @@ export function createUI(root, handlers) {
     setWaveDim(on) {
       if (waveBtn.classList.contains('dim') !== on) waveBtn.classList.toggle('dim', on);
     },
-    setWave(title, sub, enabled, urgent) {
-      const key = `${title}|${sub}|${enabled}|${urgent}`;
+    /** progress: share 0..1 of the running wave (bar under the text), null in the build phase. */
+    setWave(title, sub, enabled, urgent, progress = null) {
+      const pct = progress == null ? -1 : Math.round(progress * 100);
+      const key = `${title}|${sub}|${enabled}|${urgent}|${pct}`;
       if (key === lastWave) return;
       lastWave = key;
       waveTitle.textContent = title;
       waveSub.textContent = sub;
       waveBtn.disabled = !enabled;
       waveBtn.classList.toggle('urgent', !!urgent);
+      waveBtn.classList.toggle('running', pct >= 0);
+      waveBar.classList.toggle('hidden', pct < 0);
+      if (pct >= 0) waveFill.style.width = `${pct}%`;
     },
   };
 }

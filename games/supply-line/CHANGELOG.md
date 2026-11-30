@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.46.0 – 2026-11-30 · Die Welle im Blick
+- **Balken im Wellen-Knopf:** Während der Welle füllt sich unten im Knopf ein grüner Balken. Er zeigt, wie viel der Welle schon geschafft ist. So spürst du, wie die Welle schmilzt.
+- **„Zeigen ›“ führt zur Front:** Tippe während der Welle auf den Knopf. Die Kamera fährt zum vordersten Gegner, also zu dem Gegner mit dem kürzesten Weg zum Tor. Dort entscheidet sich die Welle.
+
 ## v0.45.4 – 2026-11-30 · Tipps weichen dem Pfad aus
 - **Tipp nie über dem Pfad:** Ein Tipp stand immer oben in der Mitte. Auf Karten wie der Kupferschlucht lag dort der Pfad, und der Tipp verdeckte die Gegner. Jetzt sucht der Tipp den Platz mit dem wenigsten Pfad: oben, links, rechts oder über der Bauleiste.
 - **Kein Springen:** Ist der Platz frei, bleibt der Tipp dort. Er wechselt nur, wenn du die Karte verschiebst und der Pfad unter ihn kommt. Er verdeckt nie die Wellen-Vorschau, das Turm-Panel oder die Warnzeile.
