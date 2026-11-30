@@ -19,9 +19,8 @@ export function waveDef(n, campaign = 'classic') {
 
 /** Additional ordinary enemies per group in Endlos. */
 export function endlessPressure(night) {
-  const { victoryNight, endless } = CONFIG.nights;
-  const steps = Math.floor((night - victoryNight) / endless.rampEvery);
-  return Math.min(endless.maxRampSteps, Math.max(0, steps)) * endless.rampStep;
+  const { firstRampNight, rampPerNight, maxPressure } = CONFIG.nights.endless;
+  return Math.min(maxPressure, Math.max(0, night - firstRampNight + 1) * rampPerNight);
 }
 
 /**
@@ -42,7 +41,7 @@ export function planNight(state, n) {
   const dirs = def.dirs + Math.floor(conquered / N.dirsPerRegions);
   const early = n < N.nextActNight;
   const endlessScale = state.campaign === 'endless' ? endlessPressure(n) : 0;
-  const scale = 1 + (early ? N.perRegion : N.laterPerRegion) * conquered + endlessScale;
+  const scale = 1 + (early ? N.perRegion : N.laterPerRegion) * conquered;
   const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
   const groupGap = early ? N.groupGap : N.laterGroupGap;
   const bossRoad = ids[0];
@@ -50,8 +49,13 @@ export function planNight(state, n) {
 
   const attacks = roads.map((pathId) => ({ pathId, counts: {} }));
   const queue = [];
+  let carry = 0.5;
   function addGroup(attack, group, start) {
-    const count = Math.max(1, Math.round(group.count * scale * difficulty));
+    // Round the extra enemies across the whole front instead of increasing every group at once.
+    carry += group.count * endlessScale * difficulty;
+    const extra = Math.floor(carry);
+    carry -= extra;
+    const count = Math.max(1, Math.round(group.count * scale * difficulty)) + extra;
     const spacing = group.spacing ?? N.spawnInterval;
     const { pathId, counts } = attack;
     counts[group.type] = (counts[group.type] ?? 0) + count;

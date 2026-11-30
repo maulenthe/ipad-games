@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.0 – 2026-11-30 · Endlos stellt deine Festung früher auf die Probe
+
+- Ab Nacht 10 steigt der Aufschlag auf die Grundzahl der Gegner jede Nacht. Die Kopfleiste zeigt die erwartete Verstärkung. Der Boss bleibt ein einzelner Gegner.
+- Vergleiche in der Morgenbilanz die Burg-LP der letzten sechs Nächte vor der Reparatur. Rote Zahlen zeigen verlorene LP.
+- Erkenne den Schamanen an der violetten Robe und dem leuchtenden Stab.
+
 ## v0.29.0 – 2026-11-30 · Schildträger rücken in Formation an
 
 - In Kronland greift von Nacht 5 bis 8 je eine dichte Schildgruppe an. Magiertürme treffen mehrere Schildträger auf einmal.

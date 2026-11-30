@@ -8,7 +8,7 @@ import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { isShortCampaign } from './campaign.js';
 
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'classic') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
@@ -41,6 +41,7 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     fx: [],
     nextId: 1,
     report: null, // summary of the last morning
+    castleHistory: [], // completed Endlos nights, before repairs
     stats: { kills: 0, built: 0, lost: 0, goldEarned: 0, conquered: 0, troopsLost: 0 },
   };
   state.nightReport = openNightReport(state);
