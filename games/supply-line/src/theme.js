@@ -18,6 +18,7 @@ export const THEME = {
   ok: '#7fbf9a', // network / patina green
   danger: '#e5604f',
   warn: '#f2b84b',
+  idle: '#f39a4a', // QA 2026-11-30: unused gold while lives are missing (HUD, wave report, end screen)
   gold: '#ffd36b',
   research: '#7fd1c4',
 
@@ -164,7 +165,7 @@ export const THEME = {
 export function applyTheme(el) {
   const vars = {
     bg: THEME.bg, panel: THEME.panel, line: THEME.panelLine, text: THEME.text, muted: THEME.muted,
-    accent: THEME.brass, brass: THEME.brass, copper: THEME.copper, good: THEME.ok, warn: THEME.warn,
+    accent: THEME.brass, brass: THEME.brass, copper: THEME.copper, good: THEME.ok, warn: THEME.warn, idle: THEME.idle,
     danger: THEME.danger, gold: THEME.gold, research: THEME.research, field: THEME.field, font: THEME.font,
     ...THEME.css,
   };

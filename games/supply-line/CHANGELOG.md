@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.41.0 – 2026-11-30 · Du siehst, wenn Gold liegen bleibt
+- **Gold im HUD wird orange:** Hast du Leben verloren und reicht dein Gold für 3 Armbrüste, leuchtet die Goldzahl oben orange. Das heißt: Hier liegt Feuerkraft, die du nicht nutzt.
+- **Bilanz nach der Welle:** Kostet eine Welle Leben, während Gold liegen bleibt, sagt die Bilanz zum Beispiel „400 Gold nicht genutzt – das sind 8 Armbrüste. Baue Türme am Pfad oder baue Türme aus.“
+- **Fenster „Niederlage“:** Unter dem Grund des Durchbruchs steht in Orange, wie viel Gold du nicht genutzt hast.
+- **Diagramm ganz sichtbar:** „Leben nach jeder Welle“ steht jetzt in der linken Spalte unter „Besiegt von“. Bei 1180×820 verdecken die Knöpfe das Diagramm nicht mehr, auch „0 Leben“ ist lesbar.
+
 ## v0.40.1 – 2026-11-30 · Tutorial verlangt nur, was du gerade tun kannst
 - **Schritt 9 wartet auf das Ende von Welle 1:** Läuft Welle 1 noch, sagt die Tutorial-Karte „Warte, bis Welle 1 vorbei ist. Dann rufst du Welle 2 selbst.“ Erst danach leuchtet der Knopf rechts unten, und die Karte sagt „Rufe Welle 2 jetzt“.
 

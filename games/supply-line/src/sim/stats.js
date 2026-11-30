@@ -127,7 +127,18 @@ export function waveReport(state) {
     delivered: Math.max(0, (e.delivered ?? 0) - (p?.delivered ?? 0)),
     kills: Math.max(0, (e.kills ?? 0) - (p?.kills ?? 0)),
     supply, short: supply < CONFIG.stats.readyWarn * 100, top: e.top ?? null, series,
+    idle: last.lost ? idleGold(e.gold ?? 0, e.lives, startLives(state)) : null,
   };
+}
+
+/**
+ * QA 2026-11-30: gold the player leaves lying while enemies break through. Returns null while no
+ * lives are missing or the gold buys fewer than CONFIG.stats.idleTowers crossbows.
+ */
+export function idleGold(gold, lives, start) {
+  const cost = CONFIG.buildings.crossbow.cost;
+  if (lives >= start || gold < CONFIG.stats.idleTowers * cost) return null;
+  return { gold: Math.floor(gold), towers: Math.floor(gold / cost) };
 }
 
 const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
@@ -195,6 +206,7 @@ export function summarize(state) {
     goods,
     history: s.history.map((h) => ({ wave: h.wave, lives: h.lives })),
     leak,
+    idle: won ? null : idleGold(state.gold, state.lives, startLives(state)),
     tip,
     tip2,
     tipKind,

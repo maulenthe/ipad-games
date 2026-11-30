@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.40.1',
+  version: '0.41.0',
 };
 
 export const CONFIG = {
@@ -534,6 +534,9 @@ export const CONFIG = {
     bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
     readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
     reportSeconds: 9, // SL-024: the wave report stays this long (tap closes it earlier)
+    // QA 2026-11-30: gold that buys this many crossbows while lives are missing counts as "nicht genutzt"
+    // (wave report, end screen, HUD gold in orange).
+    idleTowers: 3,
     retryTipSeconds: 9, // QA 2026-11-30: "Nochmal" after a defeat shows the reason of the lost match this long
     towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers
     fewResearch: 4, // fewer researched nodes than this: the tip points to the lab
@@ -560,7 +563,7 @@ export const CONFIG = {
       colossus: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.',
       leviathan: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.',
     },
-    chart: { width: 880, height: 116 }, // css px of the wave history chart
+    chart: { width: 420, height: 112 }, // css px of the wave history chart (QA: left column, no overlap with the buttons)
   },
 
   // --- Campaign and main menu (VISION §0.1, §0.2, SL-020) ----------------------------

@@ -470,6 +470,10 @@ export function createUI(root, handlers) {
     for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
     updateTabDots();
   }
+  /** QA 2026-11-30: "704 Gold nicht genutzt – das sind 14 Armbrüste." */
+  function idleText(idle) {
+    return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers} Armbrüste.`;
+  }
   function showWaveReport(m) {
     const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
     const dot = (cls) => el('i', { class: `res-dot ${cls}` });
@@ -485,6 +489,7 @@ export function createUI(root, handlers) {
     if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, 'Bester Turm: ', el('b', {}, m.topName), ` · ${m.top.kills} besiegt`)));
     parts.push(reportChart(m.series, m.total));
     if (m.short) parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. Baue mehr Fabriken oder ein Depot nahe der Front.`));
+    else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} Baue Türme am Pfad oder baue Türme aus.`));
     else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
     report.replaceChildren(...parts);
     // A stage card that opened with the end of this wave waits behind the report (one card at a time).
@@ -1042,6 +1047,7 @@ export function createUI(root, handlers) {
       head,
       camp,
       br,
+      m.idle ? el('p', { class: 'end-idle' }, el('i', { class: 'res-dot gold' }), idleText(m.idle)) : '',
       ...endTips(m, br ? opts.breach : null).map((t, i) => el('p', { class: i ? 'end-tip second' : 'end-tip' }, t)),
       el('div', { class: 'end-tiles' },
         tile('Wellen', m.endless ? `${m.wave} / ∞` : `${m.wave} / ${opts.total}`),
@@ -1049,15 +1055,16 @@ export function createUI(root, handlers) {
         tile('Besiegte Gegner', fmt(m.kills)),
         tile('Türme feuerbereit', `${m.ready} %`)),
       el('div', { class: 'end-cols' },
-        el('section', {}, el('h3', {}, 'Besiegt von'), ...towerRows, bestLine ?? ''),
+        // QA 2026-11-30: the lives chart sits in the left column, so the buttons never cover it.
+        el('section', {}, el('h3', {}, 'Besiegt von'), ...towerRows, bestLine ?? '',
+          el('h3', {}, 'Leben nach jeder Welle'),
+          livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves)),
         el('section', {},
           el('h3', {}, `Gold ausgegeben: ${fmt(m.spentTotal)}`), spendBar, spendLegend,
           el('div', { class: 'line' }, el('span', {}, 'Gold verdient (davon Rufbonus)'), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
           el('div', { class: 'line' }, el('span', {}, 'Lieferungen'), el('b', {}, fmt(m.delivered))),
           el('div', { class: 'line' }, el('span', {}, 'Forschung'), el('b', {}, `${m.researched} erforscht · ${fmt(m.fpMade)} FP`)),
           el('h3', {}, 'Hergestellt'), goods)),
-      el('h3', {}, 'Leben nach jeder Welle'),
-      livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves),
       el('div', { class: 'end-buttons' },
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
         // QA 2026-11-30: after a defeat the same map again is the main button, the campaign the second one.
