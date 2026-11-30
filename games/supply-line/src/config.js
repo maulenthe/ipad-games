@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.44.8',
+  version: '0.44.9',
 };
 
 export const CONFIG = {
@@ -68,6 +68,8 @@ export const CONFIG = {
   // SL-025: the front breaks during a wave – enemies pass towers without ammo, no armed tower reaches them.
   // holdSeconds: shown only after it lasts this long (no flicker between two shots); keepSeconds: stays this long after.
   front: { minEnemies: 1, holdSeconds: 1, keepSeconds: 1.5, checkSeconds: 0.25,
+    // Look (v0.45.0): red path inside the silent reach (alpha + pulse), thin dashed ring (width in tiles).
+    look: { pathAlpha: 0.34, pathPulse: 0.2, ringAlpha: 0.35, ringPulse: 0.25, ringWidth: 0.045 },
     dative: { crossbow: 'Armbrüsten', mortar: 'Mörsern', flamer: 'Flammenwerfern', tesla: 'Tesla-Spulen' } },
   save: {
     autosaveSeconds: 15,

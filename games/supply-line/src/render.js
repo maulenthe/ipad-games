@@ -1899,7 +1899,7 @@ export function createRenderer(canvas) {
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawGhost(view.ghost, T, time);
-    drawFront(state, view.front, T, now);
+    drawFront(state, view.front, T, now, map);
     drawCarriers(state, T);
     drawPuddles(state, T, now);
     drawMines(state, T, now);
@@ -1911,34 +1911,52 @@ export function createRenderer(canvas) {
 
   /**
    * SL-025: the front breaks during the wave (frontBreak in src/sim/breach.js). Each tower without ammo that
-   * lets enemies pass shows its silent reach as a soft red area with a dashed, pulsing edge, a red ring
-   * around the tower and an empty-ammo token. The enemies walk visibly through the red area.
+   * lets enemies pass shows its silent reach. Art (v0.45.0, lesbarkeit): the red marks only the path inside
+   * that reach (one union, so overlapping reaches never stack), the edge is a thin dashed ring, and a red
+   * ring sits around the tower. HQ and buildings stay readable; the enemies walk visibly on the red path.
    */
-  function drawFront(state, f, T, now) {
+  function drawFront(state, f, T, now, map) {
     if (!f) return;
+    const F = CONFIG.front.look;
     const pulse = 0.5 + 0.5 * Math.sin(now * 5);
-    ctx.save();
+    const towers = [];
     for (const id of f.towers) {
       const b = state.buildings.find((x) => x.id === id);
       if (!b) continue;
       const c = centerOf(b);
-      const r = towerStats(b).range * signalFactor(state, b) * T;
-      const x = c.x * T;
-      const y = c.y * T;
-      ctx.globalAlpha = 0.1 + 0.08 * pulse;
-      ctx.fillStyle = THEME.danger;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.55 + 0.35 * pulse;
-      ctx.strokeStyle = THEME.danger;
-      ctx.lineWidth = T * 0.07;
-      ctx.setLineDash([T * 0.28, T * 0.2]);
-      ctx.lineDashOffset = -now * T * 0.6;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      const sz = CONFIG.buildings[b.type].size * T;
-      ctx.globalAlpha = 1;
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(x, y, sz * (0.62 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
+      towers.push({ b, x: c.x * T, y: c.y * T, r: towerStats(b).range * signalFactor(state, b) * T });
+    }
+    if (!towers.length) return;
+    ctx.save();
+    // Path inside the reach: clip to the union of all reaches, then paint the path once.
+    ctx.save();
+    ctx.beginPath();
+    for (const t of towers) { ctx.moveTo(t.x + t.r, t.y); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); }
+    ctx.clip();
+    ctx.globalAlpha = F.pathAlpha + F.pathPulse * pulse;
+    ctx.strokeStyle = THEME.danger;
+    ctx.lineWidth = T * 0.82;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'butt';
+    for (const pts of map.lines) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0] * T, pts[0][1] * T);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * T, pts[i][1] * T);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = THEME.danger;
+    ctx.globalAlpha = F.ringAlpha + F.ringPulse * pulse;
+    ctx.lineWidth = T * F.ringWidth;
+    ctx.setLineDash([T * 0.22, T * 0.22]);
+    ctx.lineDashOffset = -now * T * 0.6;
+    for (const t of towers) { ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 3;
+    for (const t of towers) {
+      const sz = CONFIG.buildings[t.b.type].size * T;
+      ctx.beginPath(); ctx.arc(t.x, t.y, sz * (0.62 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
   }

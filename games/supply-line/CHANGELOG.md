@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.44.9 – 2026-11-30 · Front bricht: HQ bleibt lesbar
+- **Roter Pfad statt rote Fläche:** Bricht die Front, färbt sich nur der Pfad rot, den ein leerer Turm abdecken sollte. Dort laufen die Gegner ohne Gegenwehr. Vorher lag eine große rote Fläche über HQ und Gebäuden, bei mehreren leeren Türmen sogar mehrfach übereinander.
+- **Dünner Rand:** Die Reichweite des leeren Turms ist ein dünner gestrichelter Kreis. Der rote Ring am Turm bleibt. So siehst du sofort, welcher Turm leer ist und wo die Lücke ist.
+
 ## v0.44.8 – 2026-11-30 · Karte „Neu“ sagt, dass der Countdown wartet
 - **Klarer Grund für „Countdown steht“:** Unten auf der Karte „Neu: …“ steht jetzt „Der Countdown wartet auf dich.“ neben „Verstanden“. So weißt du, warum die nächste Welle nicht von selbst kommt.
 
