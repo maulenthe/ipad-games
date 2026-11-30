@@ -588,7 +588,10 @@ export function createUI(root, handlers) {
       el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
       el('p', {}, stage.text),
       el('p', { class: 'unlock-tip' }, el('b', {}, 'Wann? '), stage.tip),
-      el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); } }, 'Verstanden'));
+      // The countdown stands while this card is open (main.js): say so, the wave button reads „Countdown steht“.
+      el('div', { class: 'unlock-foot' },
+        el('span', { class: 'unlock-hold' }, 'Der Countdown wartet auf dich.'),
+        el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); } }, 'Verstanden')));
     unlockCard.classList.remove('hidden');
     // Restart the entry animation for a second card in a row.
     unlockCard.style.animation = 'none';

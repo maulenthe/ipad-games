@@ -61,3 +61,9 @@ test('sim: a held countdown does not start the wave, released it does', () => {
   for (let i = 0; i < 60 * (before + 1); i++) tick(s, 1 / 60);
   assert.notEqual(s.phase, 'build');
 });
+
+test('the stage card says that the countdown waits', () => {
+  const ui = read('src/ui.js');
+  assert.match(ui, /Der Countdown wartet auf dich\./);
+  assert.match(read('style.css'), /\.unlock-card \.unlock-hold \{[^}]*font-size: 13px/);
+});

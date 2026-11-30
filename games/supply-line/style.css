@@ -691,7 +691,9 @@ textarea {
 .unlock-card .unlock-head { display: flex; align-items: center; gap: 10px; font-size: 18px; color: var(--brass); }
 .unlock-card .unlock-tip { color: var(--muted); }
 .unlock-card .unlock-tip b { color: var(--text); }
-.unlock-card .btn { align-self: flex-end; min-height: 44px; }
+.unlock-card .btn { min-height: 44px; }
+.unlock-card .unlock-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.unlock-card .unlock-hold { color: var(--muted); font-size: 13px; }
 .unlock-fx { animation: unlock-ring 0.85s ease-out 3; }
 @keyframes unlock-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
 @keyframes unlock-ring {

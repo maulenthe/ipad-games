@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.44.8 – 2026-11-30 · Karte „Neu“ sagt, dass der Countdown wartet
+- **Klarer Grund für „Countdown steht“:** Unten auf der Karte „Neu: …“ steht jetzt „Der Countdown wartet auf dich.“ neben „Verstanden“. So weißt du, warum die nächste Welle nicht von selbst kommt.
+
 ## v0.44.7 – 2026-11-30 · Neue Bausteine in Ruhe lesen
 - **Neu als zweite Seite der Bilanz:** Öffnet eine Welle einen neuen Baustein (z. B. „Neu: Kette D und Tesla-Spule“), steht er unten in der Bilanz mit „Weiter ›“. Tippe auf die Bilanz, dann siehst du die Karte sofort, noch in der Bauphase.
 - **Countdown wartet:** Solange die Karte „Neu: …“ offen ist oder hinter der Bilanz wartet, steht der Countdown („Countdown steht“). Erst „Verstanden“ startet ihn wieder. So setzt du den Tipp der Karte um, bevor die Welle kommt. Du kannst die Welle trotzdem selbst rufen.
