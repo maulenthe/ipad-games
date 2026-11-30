@@ -7,13 +7,15 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA, 2026-11-30) Das Fenster „Niederlage“ hat nur die Knöpfe „Karte ansehen“ und „Kampagne“. Ich will dieselbe Karte sofort noch einmal spielen und muss dafür über die Kampagne gehen. Erwartung: Nach einer Niederlage starte ich mit einem Tipp neu. Vorschlag: Füge den Hauptknopf „Nochmal · Kohlental · Normal“ hinzu (gleiche Karte, gleiche Schwierigkeit). „Kampagne“ wird der zweite Knopf.
+- [ ] [NORMAL] (QA, 2026-11-30) Nach Welle 5 sind drei Karten gleichzeitig offen: die Bilanz oben links, der Tipp „Baue ein Labor“ oben und „Neu: Turm-Ausbau“ unten links. Sie verdecken etwa 40 % der Karte, auch die Türme am Pfad. Erwartung: Ich lese eine Meldung nach der anderen und sehe meine Türme. Vorschlag: Zeige die Meldungen nacheinander. Die Karte „Neu: …“ wartet, bis die Bilanz zu ist. Ein Tipp erscheint nicht, solange eine andere Karte offen ist.
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
   1. **v1.0 – Kampagne mit 5 Karten:** Jede Karte bringt genau eine neue Idee, die das Nachschub-Puzzle verändert (z. B. Karte 3 Kette D + Tesla, Karte 4 knappe Rohstoffe oder Flussquerung für Lieferwege, Karte 5 Finale mit zwei Fronten). Jede Karte hat 3 Sterne: Sieg, wenig Leben verloren und **eine Karten-Herausforderung** (z. B. „höchstens 4 Depots“, „kein Turm-Ausbau über Stufe 2“). Die Herausforderung steht vor dem Start sichtbar da.
   2. **v1.1 – Kommandant mit Talentbaum:** Sterne geben Talentpunkte. Ein kleiner Baum (3 Äste: Logistik, Industrie, Feuerkraft, je 4–5 Knoten) mit spürbaren, aber fairen Boni. Wiederspielen alter Karten lohnt sich, weil neue Sterne neue Punkte bringen. Talente sind jederzeit neu verteilbar (kein Grind-Zwang).
   3. **v1.2 – Neue Ketten und Türme:** Jede neue Kette bringt ein neues Puzzle (anderes Gut, andere Lieferlogik) und einen Turm mit eigener Rolle.
   4. **v1.3 – Wiederspielwert:** Endlos mit Modifikatoren (z. B. „Gegner schneller“, „Depots teurer“) und Rekord je Karte und Schwierigkeit.
   Prüfe jede Stufe als Spieler: Will ich nach einer Karte sofort die nächste starten? Gibt es nach 2 Stunden noch neue Ziele?
-  → VISION.md §0 (Fahrplan) und BACKLOG.md (SL-032 Karten 3–5 mit je einer Idee, „Später“ v1.1–v1.3) angepasst. Stufe 1: Sterne mit Karten-Herausforderung erledigt in v0.27.0 (SL-033). Karten 3–5 folgen (SL-032).
+  → VISION.md §0 (Fahrplan) und BACKLOG.md (SL-032 Karten 3–5 mit je einer Idee, „Später“ v1.1–v1.3) angepasst. Stufe 1: Sterne mit Karten-Herausforderung erledigt in v0.27.0 (SL-033). Karte 3 Kupferschlucht erledigt in v0.30.0. Karten 4–5 folgen (SL-032).
 
 - [ ] [SOFORT] (CEO, 2026-11-29 21:00) **Nacht-Sprint Reihenfolge für Supply Line:** 1. SL-023 Netz-Bauvorschläge (Kern-Befund „unklar, wie das Netz wächst“). 2. SL-026 Turmstufen sichtbar + Ausbau als Wow-Moment. 3. SL-024 Teil 2 (Ursache der Niederlage auf der Karte) und SL-025 Rest (Boss-Auftritt). Danach SL-028 Grafik-Pass und SL-029 v1.0-Abschluss.
   → Schritt 1 (SL-023) erledigt in v0.22.0. Neue Reihenfolge laut Richtungsentscheidung: SL-030, SL-026, SL-024/025.

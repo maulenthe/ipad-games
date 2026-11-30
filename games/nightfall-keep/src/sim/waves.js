@@ -8,6 +8,10 @@ import { isShortCampaign } from './campaign.js';
 export function waveDef(n, campaign = 'classic') {
   const list = CONFIG.nights.waves;
   const base = list[Math.min(n, list.length) - 1];
+  const shield = CONFIG.nights.shieldbearers;
+  if (campaign !== 'classic' && n >= shield.firstNight && n <= shield.lastNight) {
+    return { ...base, groups: [base.groups[0], { type: 'shieldbearer', count: shield.count }] };
+  }
   if (campaign !== 'endless' || n <= list.length) return base;
   const { bossEvery, bosses } = CONFIG.nights.endless;
   const boss = n % bossEvery === 0 ? bosses[(n / bossEvery - 1) % bosses.length] : null;

@@ -5,6 +5,7 @@ import { def } from './sim/network.js';
 import { hasTech, techAllowed } from './sim/tech.js';
 import { wavePreview } from './sim/waves.js';
 import { tiersOf } from './sim/towers.js';
+import { learnBlock } from './sim/learn.js';
 
 const DRY = [
   ['crossbow', (n) => `⚠ ${n === 1 ? 'Eine Armbrust hat' : `${n} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`],
@@ -53,9 +54,14 @@ export function tipCandidates(state, tool = null) {
     if (!hasTech(state, 'chainB') && techAllowed(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
       out.push({ id: 'researchB', text: 'Erforsche „Kette B“. Dann baust du Dampfmörser gegen Panzerkäfer.' });
     }
-    if (hasTech(state, 'chainB') && !has('mortar')) out.push({ id: local('chainB'), text: `Kette B ist frei. ${where.chainB}` });
-    if (hasTech(state, 'chainD') && !has('tesla')) out.push({ id: local('chainD'), text: `Kette D ist frei. ${where.chainD}` });
-    if (hasTech(state, 'chainC') && !has('flamer')) out.push({ id: local('chainC'), text: `Kette C ist frei. ${where.chainC}` });
+    // SL-032: research brought along from earlier maps (campaign.startTech) gets no tip – only the
+    // newest chain of the map does, once its learning stage is open.
+    const brought = state.rules === 'campaign' ? CONFIG.maps[state.mapId]?.campaign?.startTech ?? [] : [];
+    const tipFor = (chain, tower) => hasTech(state, chain) && !has(tower) && !learnBlock(state, tower)
+      && (!brought.includes(chain) || brought[brought.length - 1] === chain);
+    if (tipFor('chainB', 'mortar')) out.push({ id: local('chainB'), text: `Kette B ist frei. ${where.chainB}` });
+    if (tipFor('chainD', 'tesla')) out.push({ id: local('chainD'), text: `Kette D ist frei. ${where.chainD}` });
+    if (tipFor('chainC', 'flamer')) out.push({ id: local('chainC'), text: `Kette C ist frei. ${where.chainC}` });
     if (state.wave >= 4 && state.wave <= 9) {
       const towers = state.buildings.filter((b) => def(b.type).tower);
       if (towers.length && !towers.some((b) => tiersOf(b)[0] + tiersOf(b)[1] > 0)) {

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.17.0',
+  version: '0.18.0',
 };
 
 export const CONFIG = {
@@ -185,7 +185,7 @@ export const CONFIG = {
     mage: {
       name: 'Magierturm', icon: '✦', slot: 'build', cost: 32, hp: 80,
       range: 145, damage: 8, interval: 1.6, splash: 55,
-      desc: 'Trifft alle Gegner im Umkreis des Ziels.',
+      desc: 'Trifft alle Gegner im Umkreis. Verursacht bei Schildträgern 50 % mehr Schaden.',
     },
     farm: {
       name: 'Hof', icon: '♧', slot: 'build', cost: 20, hp: 65, food: 1,
@@ -354,6 +354,9 @@ export const CONFIG = {
       aggroRadius: 42, // attacks buildings this close to the road
       laneSpread: 14, // random sideways offset on the road (looks like a crowd)
     },
+    shieldbearer: { name: 'Schildträger', desc: 'Schilde dämpfen Pfeile um 65 %. Magiertürme verursachen 50 % mehr Schaden.',
+      hp: 48, speed: 38, damage: 8, interval: 1.05, reach: 30, aggroRadius: 34, laneSpread: 13,
+      arrowDamageFactor: 0.35, magicDamageFactor: 1.5 },
     wolf: { name: 'Wolf', desc: 'Läuft schnell und greift im Rudel an.', hp: 19, speed: 73,
       damage: 4, interval: 0.75, reach: 22, aggroRadius: 28, laneSpread: 18 },
     ram: { name: 'Rammbock', desc: 'Verursacht dreifachen Schaden an Mauern.', hp: 100, speed: 30,
@@ -381,6 +384,7 @@ export const CONFIG = {
     shortCampaign: 10,
     shortAssaults: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11],
     shortAssaultInterval: 16,
+    shieldbearers: { firstNight: 4, lastNight: 8, count: 1 },
     starCastleShare: 0.5,
     summarySeconds: 5,
     skipSafetySeconds: 900,

@@ -53,7 +53,7 @@ export function makeBuilding(state, type, col, row) {
 /** Does this match offer the building at all? A campaign map hides buildings of its missing research. */
 export function isAvailable(state, type) {
   const d = def(type);
-  return !d.tech || techAllowed(state, d.tech);
+  return !d.tech || techAllowed(state, d.tech) || hasTech(state, d.tech); // SL-032: or brought along (startTech)
 }
 
 export function isUnlocked(state, type) {

@@ -16,5 +16,11 @@
     "prompt": "Eine niedrige runde Feuerfalle für die Weltkarte eines Märchenspiels. Ein flacher dunkelgrauer Steinring mit warm leuchtender Glut und zwei kleinen goldenen Markierungen. Schräge Draufsicht wie village-house. Kleiner lesbarer Umriss, ohne Umgebung und ohne Figuren.",
     "size": "1024x1024",
     "background": "transparent"
+  },
+  {
+    "name": "enemy-shieldbearer",
+    "prompt": "Ein Schildträger als einzelner Gegner in einem Märchenreich, aus schräger Draufsicht wie tower-mage. Kleiner violetter Mantel und ein großer blau-grauer Schild mit heller Kante und einem goldenen Beschlag. Der Schild nimmt die untere Hälfte der Silhouette ein. Klare Lesbarkeit als 40-Pixel-Sprite. Ohne Umgebung, Boden oder Begleitfiguren.",
+    "size": "1024x1024",
+    "background": "transparent"
   }
 ]

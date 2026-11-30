@@ -9,6 +9,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - HT als Nächstes: Rendite für Investitionen, Jahresbilanz und Konkurrenz. Die Nachfragekurve arbeitet mit Direktflügen.
 - NK 7/9 auf `main`. Der vorbereitete Gebäudegrafik-Branch erreicht 8/9. Der echte iPad-Test steht für beide Spiele aus.
 
+- 30.11. · NK 7/9 mit NK-027. Schildträger ändern ab Nacht 4 die Verteidigungswahl. Vorschau und Magierturm zeigen die passende Antwort.
+- NK als Nächstes: Gebäude-Sprites, Turmstufen und Startkamera. Der iPad-Test bleibt Voraussetzung für die Freigabe.
+- HT 6/9 auf `main` nach #42. Als Nächstes folgt der Unternehmenswert im HUD.
+
 - 30.11. · HT 6/9 mit HT-026. Der Unternehmenswert steht im HUD und zählt für den dritten Stern und den Bestwert.
 - HT als Nächstes: Preisvorschau, Investitionen und Jahresbilanz. Danach folgen Konkurrenz und weitere Kapitel.
 - NK 7/9 auf `main` nach #43. Für beide Spiele steht der echte iPad-Test aus.

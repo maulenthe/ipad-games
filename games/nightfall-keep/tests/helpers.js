@@ -79,6 +79,18 @@ function defend(state, perRoad) {
   }
 }
 
+function defendAgainstShields(state) {
+  const { range } = CONFIG.buildings.mage;
+  for (const { pathId, counts } of state.wave.attacks) {
+    if (!counts.shieldbearer) continue;
+    const front = frontOf(state, state.paths[pathId]);
+    const withinRange = (slot) => dist2(slot, front) <= range * range;
+    if (state.slots.some((slot) => slot.building?.type === 'mage' && !slot.building.ruined && withinRange(slot))) continue;
+    const slot = freeBuildSlots(state).filter(withinRange).sort((a, b) => dist2(a, front) - dist2(b, front))[0];
+    if (slot && state.gold >= buildCostOf(state, 'mage')) build(state, slot, 'mage');
+  }
+}
+
 function economy(state, maxHouses) {
   for (const s of state.slots) {
     if (s.kind === 'feature' && !s.building && owned(state, s)) {
@@ -124,6 +136,7 @@ function rebuild(state) {
 export const turtleBot = {
   day(state) {
     rebuild(state);
+    defendAgainstShields(state);
     defend(state, 1);
     economy(state, state.night <= 3 ? 2 : 0);
     defend(state, 2);
@@ -160,6 +173,7 @@ export const solidBot = {
   day(state) {
     const classic = state.campaign !== 'short';
     rebuild(state);
+    defendAgainstShields(state);
     if (classic) for (const id of ['armory', 'guard', 'volleys']) applyAction(state, { type: 'buyDecree', id });
     defend(state, 1);
     const hasBarracks = state.slots.some((s) => s.building?.type === 'barracks');

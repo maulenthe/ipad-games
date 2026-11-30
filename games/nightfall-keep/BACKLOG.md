@@ -8,16 +8,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.17.0:** Zwei Kampagnenkarten mit eigenen Zielen und Sternen. Endlos speichert die Zahl der überstandenen Nächte.
-- **Nächster Schritt:** Kündige ab Nacht 4 einen gepanzerten Gegner an. Ein Magierturm soll eine bessere Antwort sein als weitere Bogentürme. Ergänze fertige Gebäude-Sprites mit Canvas-Ersatz.
-- **Spielstand:** Version 15 erhält Kampagne, Karte und Angriffswege aus älteren Partien.
-- **Tests:** `tests/campaign.test.js` prüft die Partiezeit, die Siegziele und Angriffe nach der letzten Eroberung.
+- **Stand v0.18.0:** Schildträger kündigen sich ab Nacht 4 an. Magiertürme richten mehr Schaden gegen sie an und haben ein eigenes Bild.
+- **Nächster Schritt:** Binde die übrigen Gebäude-Sprites ein und prüfe Turmstufen, Nachtlicht und Startkamera.
+- **Spielstand:** Version 15 bleibt gültig. Eine gespeicherte Welle behält ihre Gegner.
+- **Tests:** `tests/shieldbearer.test.js` prüft Vorschau, Schadenswerte und die Wirkung gemischter Verteidigung.
 
 ## Als Nächstes
 
-1. **Gegnervielfalt.** Setze den CEO-Befund aus PR #41 um. Prüfe den Widerstand gegen Pfeile und einen Sieg mit gemischter Verteidigung per Bot.
-2. **Bilderbuch.** Prüfe die Sprites, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
-3. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+1. **Bilderbuch.** Prüfe die Sprites, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
+2. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
 
@@ -35,6 +34,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-027 Schildträger, Magierturm und sichtbare Angriffsvorschau – v0.18.0
 
 - NK-026 Kronland und Steinkrone mit unterschiedlichen Zielen, Endlos mit Bestleistung – v0.17.0
 
