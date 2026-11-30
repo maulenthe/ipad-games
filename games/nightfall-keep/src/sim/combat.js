@@ -140,7 +140,7 @@ function stepEnemies(state, dt) {
               defence: def.flying && standingWall ? 'overflown' : standingWall ? null : 'open',
             };
             state.phase = 'lost';
-            state.report = finishNightReport(state, 0);
+            state.report = finishNightReport(state);
             return;
           }
         } else if (e.target.kind === 'troop') {

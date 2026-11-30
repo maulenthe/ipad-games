@@ -8,7 +8,7 @@ import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { isShortCampaign } from './campaign.js';
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'classic') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';

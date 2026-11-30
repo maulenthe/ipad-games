@@ -242,36 +242,72 @@ export function createUI(root, handlers) {
     summary.classList.add('hidden');
   }
 
-  function showNightReport(report, advice = '', back = null) {
+  function reportIncome(report) {
+    if (!report.income) return null;
+    const names = { keep: 'Burg', houses: 'Häuser', workplaces: 'Weitere Gebäude', council: 'Kronrat' };
+    const sources = Object.entries(report.incomeSources ?? {}).filter(([, amount]) => amount > 0);
+    return el('section', { class: 'report-income', 'aria-label': 'Einkommen am Morgen' },
+      el('strong', {}, '🪙 ' + fmt(report.income) + ' Gold erhalten'),
+      ...(sources.length ? [
+        el('div', { class: 'report-income-bar', 'aria-hidden': 'true' }, ...sources.map(([source, amount]) =>
+          el('span', { class: 'income-' + source, style: 'flex-grow:' + amount }))),
+        el('ul', { class: 'report-income-key' }, ...sources.map(([source, amount]) =>
+          el('li', {}, el('span', { class: 'income-' + source, 'aria-hidden': 'true' }),
+            names[source] + ' +' + fmt(amount)))),
+      ] : []));
+  }
+
+  function reportRegions(state, regions) {
+    if (!regions.length) return null;
+    return el('section', { class: 'report-expansion' },
+      el('h3', {}, 'Eroberung planen'),
+      el('div', {}, ...regions.map(region => {
+        const info = conquestInfo(state, region);
+        const benefit = conquestBenefits(state, region);
+        const feature = CONFIG.features[region.feature];
+        const [before, after] = region.feature === 'forest' ? benefit.palisadeCost : benefit.palisadeHp;
+        const details = region.feature === 'forest'
+          ? 'Palisade ' + fmt(before) + ' → ' + fmt(after) + ' Gold'
+          : 'Palisade ' + fmt(before) + ' → ' + fmt(after) + ' LP';
+        return el('button', { class: 'btn', onclick: () => { closeModal(); handlers.onPreviewRegion(region.id); } },
+          el('b', {}, feature.icon + ' ' + region.name),
+          el('span', {}, fmt(info.cost.gold) + ' Gold · ' + fmt(info.cost.troops) + ' Truppen'),
+          el('small', {}, details + ' mit ' + CONFIG.buildings[benefit.building].name));
+      })));
+  }
+
+  function showNightReport(report, { advice = '', back = null, regions = [], state = null } = {}) {
     if (!report) return;
     const rows = [
-      ['Einkommen', fmt(report.income) + ' Gold'],
-      ['Ruinen im Reich', fmt(report.ruins)],
-    ];
-    if (report.seconds !== undefined) {
-      rows.push(['Kampfdauer bei 1×', fmt(report.seconds) + ' s'], ['Besiegte Gegner', fmt(report.kills)],
-        ['Verlorene Gebäude', fmt(report.buildingsLost)], ['Verlorene Truppen', fmt(report.troopsLost)],
-        ['Verlorene Burg-LP vor Reparatur', fmt(report.castleDamage)]);
-    }
-    if (report.wallsHeld !== undefined) {
-      rows.push(['Straßensperren intakt', fmt(report.wallsHeld)], ['Straßensperren in dieser Nacht gefallen', fmt(report.wallsLost)]);
-    }
-    if (report.trapsPrepared) {
-      rows.push(['Feuerfallen ausgelöst', fmt(report.trapTriggers)], ['Treffer durch Feuerfallen', fmt(report.trapHits)],
-        ['Durch Feuerfallen besiegt', fmt(report.trapKills)]);
-    }
+      ['Besiegte Gegner', report.kills],
+      ['Verlorene Gebäude', report.buildingsLost],
+      ['Verlorene Truppen', report.troopsLost],
+      ['Ruinen im Reich', report.ruins],
+      ['Feuerfallen ausgelöst', report.trapTriggers],
+      ['Treffer durch Feuerfallen', report.trapHits],
+      ['Durch Feuerfallen besiegt', report.trapKills],
+    ].filter(([, value]) => value > 0);
     const walls = (report.wallsHeld ?? 0) + (report.wallsLost ?? 0);
+    const castleLoss = report.castleDamage ? ' · −' + fmt(report.castleDamage) + ' LP' : '';
+    const income = reportIncome(report);
+    const expansion = reportRegions(state, regions);
     openModal(el('h2', {}, (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night),
+      ...(income ? [income] : []),
       ...(report.castleMaxHp ? [el('div', { class: 'report-castle' },
-        el('b', {}, '🏰 ' + fmt(Math.ceil(report.castleHp)) + ' / ' + fmt(report.castleMaxHp) + ' Burg-LP vor Reparatur'),
+        el('b', {}, '🏰 ' + fmt(Math.ceil(report.castleHp)) + ' / ' + fmt(report.castleMaxHp) + ' Burg-LP vor Reparatur' + castleLoss),
         el('meter', { min: 0, max: report.castleMaxHp, value: report.castleHp, 'aria-label': 'Burg-LP vor Reparatur' }))] : []),
-      el('dl', { class: 'night-report' },
-        ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)])),
-      ...(walls ? [el('meter', { class: 'report-walls', min: 0, max: walls, value: report.wallsHeld,
-        'aria-label': 'Intakte Straßensperren am Ende der Nacht' })] : []),
+      ...(walls ? [el('div', { class: 'report-castle' },
+        el('b', {}, '🛡 ' + fmt(report.wallsHeld) + ' / ' + fmt(walls) + ' Straßensperren intakt'),
+        el('meter', { class: 'report-walls', min: 0, max: walls, value: report.wallsHeld,
+          'aria-label': 'Intakte Straßensperren am Ende der Nacht' }))] : []),
+      ...(rows.length ? [el('dl', { class: 'night-report' },
+        ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, fmt(value))]))] : []),
       el('p', {}, report.strongest ? 'Meiste Schäden aus ' + report.strongest + ' · ' + fmt(report.damage) + ' LP'
-        : report.seconds === undefined ? 'Die frühere Bilanz enthält nur Einkommen und Ruinen.' : 'Burg und Gebäude blieben unbeschädigt.'),
+        : report.seconds === undefined ? 'Die frühere Bilanz enthält Einkommen und Ruinen.'
+          : report.troopsLost ? 'Burg und Gebäude blieben unbeschädigt.' : 'Keine Verluste.'),
+      ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
       ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
+      ...(expansion ? [expansion] : []),
       menuButton(back ? 'Zum Ergebnis' : 'Schließen', back ?? closeModal, true));
   }
 
@@ -532,7 +568,7 @@ export function createUI(root, handlers) {
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
         ...row('Verdientes Gold', st.goldEarned)),
-      ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, '', () => showEnd(state)))] : []),
+      ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, { back: () => showEnd(state) }))] : []),
       menuButton('Hauptmenü', openMenu, true),
     );
   }

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.20.0',
+  version: '0.21.0',
 };
 
 export const CONFIG = {

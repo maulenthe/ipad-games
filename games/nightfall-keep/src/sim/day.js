@@ -8,19 +8,26 @@ import { castleMaxHp, maxHpOf, buildingDef, conqueredCount } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
 import { hasDecree } from './council.js';
 
-/** Gold the realm earns at the next morning. */
-export function morningIncome(state) {
-  let income = CONFIG.economy.castleIncome;
-  for (const s of state.slots) {
-    const b = s.building;
-    if (b && !b.ruined) income += (buildingDef(b.type, b.level, b.path).income || 0) + synergyBonus(state, s, 'income');
+/** Gold the realm earns at the next morning, separated by source for the night report. */
+export function morningIncomeSources(state) {
+  const sources = { keep: CONFIG.economy.castleIncome, houses: 0, workplaces: 0, council: 0 };
+  for (const slot of state.slots) {
+    const building = slot.building;
+    if (!building || building.ruined) continue;
+    const income = (buildingDef(building.type, building.level, building.path).income || 0) + synergyBonus(state, slot, 'income');
+    sources[building.type === 'house' ? 'houses' : 'workplaces'] += income;
   }
   const nodes = CONFIG.council.nodes;
-  if (hasDecree(state, 'tax')) income += nodes.tax.gold;
-  if (hasDecree(state, 'treasury')) income += nodes.treasury.gold;
-  if (hasDecree(state, 'trade')) income += nodes.trade.gold * conqueredCount(state);
-  if (hasDecree(state, 'charter')) income += nodes.charter.gold * conqueredCount(state);
-  return income;
+  if (hasDecree(state, 'tax')) sources.council += nodes.tax.gold;
+  if (hasDecree(state, 'treasury')) sources.council += nodes.treasury.gold;
+  const regions = conqueredCount(state);
+  if (hasDecree(state, 'trade')) sources.council += nodes.trade.gold * regions;
+  if (hasDecree(state, 'charter')) sources.council += nodes.charter.gold * regions;
+  return sources;
+}
+
+export function morningIncome(state) {
+  return Object.values(morningIncomeSources(state)).reduce((sum, amount) => sum + amount, 0);
 }
 
 export function startNight(state) {
@@ -48,8 +55,8 @@ export function morning(state) {
   const won = ended && campaignGoalMet(state);
   if (won) state.result = victoryResult(state);
   if (ended && !won) state.result = { objectiveMissed: true };
-  const income = ended ? 0 : morningIncome(state);
-  state.report = finishNightReport(state, income);
+  state.report = finishNightReport(state, ended ? null : morningIncomeSources(state));
+  const { income } = state.report;
   for (const s of state.slots) {
     const b = s.building;
     if (!b) continue;
