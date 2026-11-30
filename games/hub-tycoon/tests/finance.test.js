@@ -2,9 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
-import { bankruptcyForecast, loanPayment, weeklyOverhead } from '../src/sim/finance.js';
+import { bankruptcyCause, bankruptcyForecast, loanPayment, routeProfit, weeklyOverhead } from '../src/sim/finance.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { createNewGame, monthSettlement, weekSettlement } from '../src/sim/state.js';
+import { createNewGame, monthSettlement, routeAdd, weekSettlement } from '../src/sim/state.js';
+import { planeCosts } from '../src/sim/fleet.js';
+import { act } from './helpers.js';
 
 test('a loan pays out once and weekly interest reduces profit, while principal only reduces cash', () => {
   const state = createNewGame('free', 42, 'lowCost');
@@ -81,4 +83,54 @@ test('the insolvency estimate uses current administration costs and preserves th
   assert.equal(bankruptcyForecast(state), null);
   assert.equal(state.lastWeek.profit, -12_000);
   assert.equal(state.lastWeek.overhead, 20_000);
+});
+
+
+test('the bankruptcy warning names the largest weekly route loss using the accounting result', () => {
+  const state = createNewGame('free', 42);
+  act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  act(state, { type: 'openRoute', a: 'BER', b: 'LON' });
+  const [weak, other] = state.routes;
+  routeAdd(weak, 'fuel', 24_000);
+  routeAdd(other, 'revenue', 40_000);
+  state.day = CONFIG.time.daysPerWeek;
+  weekSettlement(state);
+  monthSettlement(state);
+  state.cash = 5_000;
+  assert.ok(bankruptcyForecast(state) <= CONFIG.economy.bankruptcyWarningWeeks);
+  const worst = state.lastMonth.routes.reduce((a, b) => a.profit < b.profit ? a : b);
+  assert.equal(worst.id, weak.id);
+  assert.deepEqual(bankruptcyCause(state), { kind: 'route', id: worst.id, a: weak.a, b: weak.b, loss: -worst.profit });
+  assert.equal(-bankruptcyCause(state).loss, routeProfit(weak.lastWeek));
+
+  state.saveVersion = 22;
+  delete state.competitionPlan;
+  delete state.lastWeek.lossSource;
+  const migrated = deserialize(serialize(state));
+  assert.deepEqual(migrated.lastMonth, state.lastMonth);
+  assert.deepEqual(bankruptcyCause(migrated), bankruptcyCause(state));
+});
+
+test('an idle lease can be the largest loss and the warning keeps the closed week snapshot', () => {
+  const state = createNewGame('free', 42);
+  const { routeId } = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  act(state, { type: 'addPlane', routeId, planeId: state.planes[0].id });
+  act(state, { type: 'buyPlane', planeType: 'turboprop', leased: true });
+  const leased = state.planes.at(-1);
+  assert.equal(leased.leased, true);
+  assert.equal(leased.route, null);
+  const { maintenance, leaseWeek } = planeCosts(state, leased.type, null);
+  routeAdd(state.routes[0], 'revenue', 100_000);
+  state.day = CONFIG.time.daysPerWeek;
+  weekSettlement(state);
+  const expected = { kind: 'hangar', id: leased.id, type: leased.type, loss: maintenance + leaseWeek };
+  assert.deepEqual(bankruptcyCause(state), expected);
+  act(state, { type: 'sellPlane', planeId: leased.id });
+  assert.deepEqual(bankruptcyCause(deserialize(serialize(state))), expected);
+});
+
+test('a loss from administration alone is distinguishable from losing routes', () => {
+  const state = createNewGame('free', 42);
+  state.lastWeek = { profit: -2_000, lossSource: null };
+  assert.deepEqual(bankruptcyCause(state), { kind: 'overhead', loss: weeklyOverhead(state) });
 });

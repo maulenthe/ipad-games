@@ -341,11 +341,12 @@ export function createUI(root, handlers) {
         return el('span', { class: className }, ...content);
       }));
     },
-    setScenario(progress, minute, city) {
-      const key = JSON.stringify([progress, minute, city]);
+    setScenario(progress, minute, city, rival) {
+      const key = JSON.stringify([progress, minute, city, rival]);
       if (objectiveKey === key) return;
       objectiveKey = key;
-      objective.classList.toggle('hidden', !progress && !city);
+      objective.classList.toggle('hidden', !progress && !city && !rival);
+      objective.classList.toggle('with-rival', Boolean(rival));
       objective.classList.toggle('with-city', Boolean(city));
       objective.classList.toggle('with-goals', Boolean(progress));
       objective.classList.toggle('with-value', Boolean(progress?.valueTarget));
@@ -354,8 +355,12 @@ export function createUI(root, handlers) {
       const notice = city ? el('button', { class: 'btn city-notice', onclick: () => handlers.onCityNotice(city) },
         icon('plane', 17), CITY[city.id].name + (city.open ? ' verbinden · ' : ' · neu in ')
         + city.days + (city.days === 1 ? ' Tag' : city.open ? ' Tage' : ' Tagen')) : null;
+      const arrival = rival ? el('button', { class: 'btn rival-notice', onclick: () => handlers.onRivalNotice(rival) },
+        icon('plane', 17), el('span', { class: 'rival-notice-route' }, el('strong', {}, CONFIG.competition.name + ' plant'),
+          `${CITY[rival.a].name}–${CITY[rival.b].name}`),
+        el('b', { class: 'rival-countdown' }, rival.weeks === 1 ? 'In 1 Woche' : `In ${int(rival.weeks)} Wochen`)) : null;
       if (!progress) {
-        objective.replaceChildren(...(notice ? [notice] : []));
+        objective.replaceChildren(...[notice, arrival].filter(Boolean));
         return;
       }
       const { name, delivered, remaining, stars, targets } = progress;
@@ -376,7 +381,7 @@ export function createUI(root, handlers) {
             ...Array.from({ length: CONFIG.scenarioOpening.minutes }, (_, index) =>
               el('i', { class: index <= minute ? 'current' : '' })))) : null,
       ];
-      objective.replaceChildren(...[...details, notice].filter(Boolean));
+      objective.replaceChildren(...[...details, notice, arrival].filter(Boolean));
     },
     /** Rebuild the fleet bar when `key` changes. */
     setFleet(key, build) {

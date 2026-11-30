@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { chooseRivalRoute, divertedDemand, rivalOnRoute, rivalPrice } from '../src/sim/competition.js';
+import { divertedDemand, rivalNotice, rivalOnRoute, rivalPrice } from '../src/sim/competition.js';
 import { uncontestedDemand, weeklyDemand } from '../src/sim/demand.js';
 import { fare } from '../src/sim/flights.js';
 import { modelSeatsPerWeek } from '../src/sim/fleet.js';
@@ -22,22 +22,54 @@ function withRoutes(mode = 'alpine') {
   return state;
 }
 
-test('rival enters the busiest established market after the opening and announces it once', () => {
-  const state = withRoutes();
-  const [first, second] = state.routes;
-  assert.equal(chooseRivalRoute(state, C.firstWeek), null, 'no sales yet');
-  first.week.pax = C.minWeeklyPassengers;
-  second.week.pax = first.week.pax + 10;
-  assert.equal(chooseRivalRoute(state, C.firstWeek - 1), null, 'protected start');
-  state.day = state.lastDay = C.firstWeek * CONFIG.time.daysPerWeek;
+function settleWeek(state, week) {
+  state.day = state.lastDay = week * CONFIG.time.daysPerWeek;
   weekSettlement(state);
-  assert.deepEqual(state.competition, { a: second.a, b: second.b, since: state.day });
-  assert.ok(state.events.some(({ text }) => text.includes(C.name) && text.includes('Wien–Rom')));
-  assert.equal(rivalOnRoute(state, first.a, first.b), false);
-  assert.equal(weeklyDemand(state, first.a, first.b), uncontestedDemand(state, first.a, first.b));
-  act(state, { type: 'closeRoute', routeId: second.id });
-  assert.equal(rivalOnRoute(state, second.b, second.a), true);
-  assert.equal(chooseRivalRoute(state, C.firstWeek + 1), null);
+}
+
+test('an established route gets two weeks of notice before the rival moves in', () => {
+  const state = withRoutes();
+  const [first, busiest] = state.routes;
+  const announceWeek = C.firstWeek - C.leadWeeks;
+  first.week.pax = C.minWeeklyPassengers;
+  busiest.week.pax = first.week.pax + 10;
+  settleWeek(state, announceWeek - 1);
+  assert.equal(rivalNotice(state), null);
+  first.week.pax = C.minWeeklyPassengers;
+  busiest.week.pax = first.week.pax + 10;
+  settleWeek(state, announceWeek);
+  const { a, b } = busiest;
+  assert.deepEqual(rivalNotice(state), { a, b, weeks: 2 });
+  assert.ok(state.events.some(({ text }) => text.includes('Nordlicht Air plant Wien–Rom in 2 Wochen')));
+  assert.equal(state.competition, null);
+  assert.equal(weeklyDemand(state, a, b), uncontestedDemand(state, a, b));
+
+  const resumed = deserialize(serialize(state));
+  assert.deepEqual(resumed.competitionPlan, state.competitionPlan);
+  act(resumed, { type: 'closeRoute', routeId: busiest.id });
+  settleWeek(resumed, C.firstWeek - 1);
+  assert.deepEqual(rivalNotice(resumed), { a, b, weeks: 1 });
+  assert.equal(divertedDemand(resumed, a, b, 'standard', 100), 0);
+  settleWeek(resumed, C.firstWeek);
+  assert.equal(resumed.competitionPlan, null);
+  assert.equal(rivalNotice(resumed), null);
+  assert.deepEqual(resumed.competition, { a, b, since: resumed.lastDay });
+  assert.equal(rivalOnRoute(resumed, b, a), true);
+  assert.equal(rivalOnRoute(resumed, first.a, first.b), false);
+  settleWeek(resumed, C.firstWeek + 1);
+  assert.equal(resumed.events.filter(({ text }) => text.includes(C.name)).length, 2);
+});
+
+test('a route that reaches the demand threshold late still gets the full notice', () => {
+  const state = withRoutes();
+  const [route] = state.routes;
+  settleWeek(state, C.firstWeek);
+  assert.equal(rivalNotice(state), null);
+  assert.equal(state.competition, null);
+  route.week.pax = C.minWeeklyPassengers;
+  settleWeek(state, C.firstWeek + 1);
+  assert.deepEqual(rivalNotice(state), { a: route.a, b: route.b, weeks: C.leadWeeks });
+  assert.equal(state.competition, null);
 });
 
 test('the ticket comparison uses the same directional demand as bookings and the rival has limited seats', () => {
@@ -71,9 +103,22 @@ test('version 21 keeps the existing network and finances and introduces no rival
   const { routes, planes, cash, year } = structuredClone(state);
   state.saveVersion = 21;
   delete state.competition;
+  delete state.competitionPlan;
   const migrated = deserialize(serialize(state));
   assert.equal(migrated.saveVersion, SAVE_VERSION);
   assert.equal(migrated.competition, null);
   assert.deepEqual({ routes: migrated.routes, planes: migrated.planes, cash: migrated.cash, year: migrated.year },
     { routes, planes, cash, year });
+});
+
+test('version 22 preserves an active rival and adds no announcement', () => {
+  const state = withRoutes();
+  state.saveVersion = 22;
+  delete state.competitionPlan;
+  state.competition = { a: 'BER', b: 'ZRH', since: 168 };
+  const migrated = deserialize(serialize(state));
+  assert.equal(migrated.saveVersion, SAVE_VERSION);
+  assert.equal(migrated.competitionPlan, null);
+  assert.deepEqual(migrated.competition, state.competition);
+  assert.deepEqual(migrated.routes, state.routes);
 });

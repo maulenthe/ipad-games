@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.27.0 – 2026-11-30 · Warnungen mit Zeit zum Reagieren
+
+- Tippe bei drohender Pleite auf die Kasse. Die Warnung zeigt, welche Route oder welches Flugzeug im Hangar zuletzt den größten Wochenverlust hatte. Mit „Zur Route“ öffnest du die passende Bilanz.
+- Nordlicht Air kündigt seine Strecke zwei Wochen vorher an. Tippe auf die violette Meldung, um die Route zu öffnen. Dort siehst du schon vor dem Start den geplanten Ticketpreis.
+- Laufende Spielstände bleiben erhalten. Fliegt Nordlicht Air bei dir schon, bleibt seine Route aktiv.
+
 ## v0.26.0 – 2026-11-30 · Nordlicht Air fliegt mit
 
 - Nach 24 Wochen kann Nordlicht Air im Freien Spiel und in Alpenkreuz eine deiner gut besuchten Routen mitbedienen. Die gestrichelte Linie und das violett markierte Flugzeug zeigen, wo sie fliegt.

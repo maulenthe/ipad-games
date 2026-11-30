@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
 import { CITIES, CITY } from './geo.js';
-import { chooseRivalRoute } from './competition.js';
+import { updateCompetition } from './competition.js';
 import { dailyUpdate, spreadArrivals } from './demand.js';
 import { updatePlanes } from './flights.js';
 
@@ -10,11 +10,11 @@ import { createDevelopment, recordProfit } from './development.js';
 import { createPlane, planeCosts } from './fleet.js';
 import { scenarioFor, scenarioOpeningMinute, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
-import { initCompany, loanPayment, recordCompanyValue, weeklyOverhead } from './finance.js';
+import { initCompany, loanPayment, recordCompanyValue, routeProfit, weakestRoute, weeklyOverhead } from './finance.js';
 
 import { initYearReport, settleYearWeek } from './year-report.js';
 
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -76,6 +76,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     airports,
     routes: [],
     competition: null,
+    competitionPlan: null,
     planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
     hubs: [], // city ids with hub status
     nextId: aircraft ? 2 : 1,
@@ -119,13 +120,16 @@ export function waitingTotal(airport) {
 export function weekSettlement(state) {
   const E = CONFIG.economy;
   const w = state.week;
+  let hangarLoss = null;
   for (const p of state.planes) {
     const route = p.route !== null ? routeById(state, p.route) : null;
     const { maintenance, leaseWeek } = planeCosts(state, p.type, route);
     const rent = p.leased ? leaseWeek : 0;
     w.maintenance += maintenance;
     w.leasing += rent;
-    if (route) routeAdd(route, 'fixed', maintenance + rent);
+    const fixed = maintenance + rent;
+    if (route) routeAdd(route, 'fixed', fixed);
+    else if (fixed > (hangarLoss?.loss ?? 0)) hangarLoss = { kind: 'hangar', id: p.id, type: p.type, loss: fixed };
   }
   for (const r of state.routes) routeAdd(r, 'fixed', E.slotFeePerWeek);
   w.slots += state.routes.length * E.slotFeePerWeek;
@@ -147,10 +151,15 @@ export function weekSettlement(state) {
     r.lastWeek = r.week;
     r.week = emptyRouteStats();
   }
-  const rival = chooseRivalRoute(state, weekNo);
+  const routeLoss = weakestRoute(state.routes);
+  w.lossSource = (hangarLoss?.loss ?? 0) > (routeLoss?.loss ?? 0) ? hangarLoss : routeLoss;
+
+  const rival = updateCompetition(state, weekNo);
   if (rival) {
-    state.competition = rival;
-    pushEvent(state, `${CONFIG.competition.name} fliegt jetzt ${CITY[rival.a].name}–${CITY[rival.b].name}. Tippe auf die Route und vergleiche die Preise.`);
+    const route = `${CITY[rival.a].name}–${CITY[rival.b].name}`;
+    const message = rival.kind === 'announced' ? `plant ${route} in ${CONFIG.competition.leadWeeks} Wochen.`
+      : `fliegt jetzt ${route}. Tippe auf die Route und vergleiche die Preise.`;
+    pushEvent(state, `${CONFIG.competition.name} ${message}`);
   }
   w.profit = w.revenue - w.fuel - w.maintenance - w.leasing - w.slots - w.hubs - w.overhead - w.loanInterest;
   const earned = recordProfit(state, w.profit, weekNo);
@@ -180,7 +189,7 @@ export function monthSettlement(state) {
     const costs = s.fuel + s.fixed;
     return {
       id: r.id, a: r.a, b: r.b, colorIndex: r.colorIndex, tier: r.tier,
-      pax: s.pax, revenue: s.revenue, fuel: s.fuel, fixed: s.fixed, costs, profit: s.revenue - costs,
+      pax: s.pax, revenue: s.revenue, fuel: s.fuel, fixed: s.fixed, costs, profit: routeProfit(s),
       load: s.seats > 0 ? s.boarded / s.seats : 0,
     };
   });

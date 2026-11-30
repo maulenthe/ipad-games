@@ -60,6 +60,36 @@ export function weeklyLeasing(state) {
   return state.planes.reduce((sum, plane) => sum + (plane.leased ? weeklyLeaseFee(plane.type) : 0), 0);
 }
 
+export function routeProfit({ revenue, fuel, fixed }) {
+  return revenue - fuel - fixed;
+}
+
+/** Compare recorded weekly results, on the same basis as the route's weekly statement. */
+export function weakestRoute(routes) {
+  let weakest = null;
+  for (const { id, a, b, lastWeek } of routes) {
+    if (!lastWeek) continue;
+    const loss = -routeProfit(lastWeek);
+    if (loss > (weakest?.loss ?? 0)) weakest = { kind: 'route', id, a, b, loss };
+  }
+  return weakest;
+}
+
+export function bankruptcyCause(state) {
+  const week = state.lastWeek;
+  // Old ledgers contain per-route results but no individual hangar costs.
+  const directLoss = week && (Object.hasOwn(week, 'lossSource') ? week.lossSource : weakestRoute(state.routes));
+  if (directLoss) return directLoss;
+  const { principal, interest } = loanPayment(state.loanBalance);
+  const regularCosts = [
+    { kind: 'overhead', loss: weeklyOverhead(state) },
+    { kind: 'loan', loss: principal + interest },
+    { kind: 'hubs', loss: state.hubs.length * CONFIG.network.hubFeePerWeek },
+  ];
+  const largest = regularCosts.reduce((max, entry) => entry.loss > max.loss ? entry : max);
+  return largest.loss > 0 ? largest : null;
+}
+
 export function bankruptcyForecast(state) {
   if (state.over) return null;
   const grace = CONFIG.economy.bankruptWeeks;

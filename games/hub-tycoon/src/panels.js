@@ -6,7 +6,7 @@ import { routeColor } from './render.js';
 import { THEME } from './theme.js';
 import { disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
-import { CITY, distanceKm } from './sim/geo.js';
+import { CITY, distanceKm, pairKey } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { fare } from './sim/flights.js';
 import { canServe, planeCosts, planeResale, planeUnlocked, resaleAtAge, seatsPerWeek } from './sim/fleet.js';
@@ -15,10 +15,10 @@ import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
-import { bankruptcyForecast, companyValueBreakdown, loanPayment, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
+import { bankruptcyCause, bankruptcyForecast, companyValueBreakdown, loanPayment, routeProfit, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 import { priceForecast, weeklyRouteMarket } from './sim/route-forecast.js';
-import { rivalOnRoute, rivalPrice } from './sim/competition.js';
+import { rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { investmentForecasts } from './sim/investments.js';
 
 function symbol(cityId) {
@@ -197,13 +197,16 @@ export function routePanel(state, routeId, ctx) {
   const lw = r.lastWeek;
   const monthNo = state.lastMonth?.no;
   const monthly = state.lastMonth?.routes?.find((route) => route.id === r.id);
+  const lastProfit = lw ? routeProfit(lw) : null;
   const load = lw && lw.seats > 0 ? Math.round((100 * lw.boarded) / lw.seats) : null;
   const { demand, diverted } = weeklyRouteMarket(state, r);
   const rival = rivalOnRoute(state, r.a, r.b);
+  const upcoming = rivalNotice(state);
+  const rivalWeeks = upcoming && pairKey(r.a, r.b) === pairKey(upcoming.a, upcoming.b) ? upcoming.weeks : null;
   const weeklySeats = seatsPerWeek(r, planes, state);
   const priceLock = chapterRestriction(state, 'finance');
   const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]),
-    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly, priceLock, rival, diverted]);
+    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly, priceLock, rival, rivalWeeks, diverted]);
   const build = () => {
     return [
       el('div', { class: 'side-head' },
@@ -213,7 +216,7 @@ export function routePanel(state, routeId, ctx) {
       el('p', { class: 'muted' }, `${int(dist)} km`),
       routeMonth(monthNo, monthly),
       row('Ticketpreis', exactPrice(fare(dist, r.tier, state.profile))),
-      rival ? rivalCard(r, diverted) : null,
+      rival ? rivalCard(r, diverted) : rivalWeeks !== null ? rivalCard(r, null, rivalWeeks) : null,
       priceLock ? el('p', { class: 'muted' }, priceLock) : el('button', {
         class: 'btn wide', 'data-price-preview': '', onclick: () => ctx.openPrice(r.id),
       }, 'Preise vergleichen'),
@@ -247,7 +250,7 @@ export function routePanel(state, routeId, ctx) {
           row('Umsatz', money(lw.revenue)),
           row('Treibstoff', `−${money(lw.fuel)}`),
           row('Fixkosten', `−${money(lw.fixed)}`),
-          row('Gewinn', money(lw.revenue - lw.fuel - lw.fixed), lw.revenue - lw.fuel - lw.fixed < 0 ? 'bad' : 'good'))
+          row(lastProfit < 0 ? 'Verlust' : 'Gewinn', money(lastProfit), lastProfit < 0 ? 'bad' : 'good'))
         : el('p', { class: 'muted' }, 'Die erste volle Woche läuft noch.'),
       ctx.confirmClose
         ? el('button', { class: 'btn wide danger', onclick: () => ctx.dispatch({ type: 'closeRoute', routeId: r.id }) }, 'Ja, Route schließen')
@@ -590,9 +593,10 @@ function drawPriceCurve(canvas, estimates, selected) {
   }
 }
 
-function rivalCard(route, diverted = null) {
+function rivalCard(route, diverted = null, weeks = null) {
   return el('div', { class: 'rival-card' },
     row(CONFIG.competition.name, exactPrice(rivalPrice(route.a, route.b))),
+    weeks !== null ? el('small', {}, weeks === 1 ? 'Geplanter Start in 1 Woche' : `Geplanter Start in ${int(weeks)} Wochen`) : null,
     diverted === null ? null : el('small', {}, `Rund ${int(diverted)} deiner Direktbuchungen pro Woche gehen an die Konkurrenz.`));
 }
 
@@ -639,7 +643,31 @@ export function pricePanel(state, route, { apply, close }) {
   ];
 }
 
-export function financePanel(state, { confirm, request, close }) {
+function financeWarning(state, forecast, showRoute) {
+  const cause = bankruptcyCause(state);
+  const weeks = forecast === 1 ? '1 Woche' : `${int(forecast)} Wochen`;
+  let detail = null;
+  let label = null;
+  if (cause?.kind === 'route') {
+    label = Object.hasOwn(state.lastWeek, 'lossSource') ? 'Größter Einzelverlust' : 'Größter erfasster Routenverlust';
+    detail = row(`${routeName(cause)} · letzte Woche`, money(-cause.loss), 'bad');
+  } else if (cause?.kind === 'hangar') {
+    label = 'Größter Einzelverlust';
+    detail = row(`${CONFIG.planes[cause.type].name} #${cause.id} · im Hangar letzte Woche`, money(-cause.loss), 'bad');
+  } else if (cause) {
+    label = 'Größter laufender Fixposten';
+    const labels = { overhead: 'Verwaltung', loan: 'Kredit', hubs: 'Hub-Gebühren' };
+    detail = row(`${labels[cause.kind]} · pro Woche`, money(-cause.loss), 'bad');
+  }
+  return el('section', { class: 'finance-warning' },
+    el('strong', {}, `Pleite in ${weeks} bei gleichem Verlauf`),
+    label ? el('small', {}, label) : null,
+    detail,
+    cause?.kind === 'route' && routeById(state, cause.id)
+      ? el('button', { class: 'btn wide', onclick: () => showRoute(cause.id) }, 'Zur Route') : null);
+}
+
+export function financePanel(state, { confirm, request, close, showRoute }) {
   const { amount, termWeeks, interestPerWeek } = CONFIG.economy.loan;
   const forecast = bankruptcyForecast(state);
   const loan = state.loanBalance;
@@ -652,9 +680,7 @@ export function financePanel(state, { confirm, request, close }) {
     row('Kasse', money(state.cash), state.cash < 0 ? 'bad' : ''),
     row('Verwaltung pro Woche', money(weeklyOverhead(state))),
     leasing ? row('Leasingraten pro Woche', money(leasing)) : null,
-    forecast !== null ? el('p', { class: 'warn-text' }, forecast === 1
-      ? 'Bei gleichem Verlauf droht die Pleite in 1 Woche.'
-      : 'Bei gleichem Verlauf droht die Pleite in ' + int(forecast) + ' Wochen.') : null,
+    forecast !== null ? financeWarning(state, forecast, showRoute) : null,
     el('h3', {}, 'Kredit'),
     restriction ? el('p', { class: 'muted' }, restriction) : row(loan ? 'Restschuld' : 'Kreditbetrag', money(loan || amount)),
     restriction ? null : row('Tilgung pro Woche', money(payment.principal)),
