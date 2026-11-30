@@ -227,17 +227,10 @@ export function createRenderer(canvas) {
 
   // --- Wave preview ------------------------------------------------------------
 
-  function drawPreview(state, z) {
+  function drawPreviewPaths(state) {
     if (state.phase !== 'day') return;
     for (const atk of state.wave.attacks) {
       const p = state.paths[atk.pathId];
-      let n = 0;
-      let boss;
-      for (const k in atk.counts) {
-        n += atk.counts[k];
-        if (CONFIG.enemies[k].boss) boss = k;
-      }
-      const R = CONFIG.map.regionSize;
       ctx.strokeStyle = alpha(A.preview, 0.6);
       ctx.lineWidth = 8;
       ctx.lineCap = 'round';
@@ -251,11 +244,25 @@ export function createRenderer(canvas) {
       ctx.setLineDash([]);
       const a = pointOnPath(p, p.entryD - 30, tmp);
       drawArrow(a, a.ux, a.uy, 34);
-      const badge = pointOnPath(p, Math.min(p.length - R * 0.45, p.entryD + R * 0.15), tmp);
-      const label = boss && atk.counts[boss] ? CONFIG.enemies[boss].name
-        : atk.counts.shieldbearer ? '🛡 ' + atk.counts.shieldbearer + ' · ' + n + ' Gegner'
+    }
+  }
+
+  function drawPreviewBadges(state, z) {
+    if (state.phase !== 'day') return;
+    const R = CONFIG.map.regionSize;
+    for (const atk of state.wave.attacks) {
+      const path = state.paths[atk.pathId];
+      let n = 0;
+      let boss;
+      for (const k in atk.counts) {
+        n += atk.counts[k];
+        if (CONFIG.enemies[k].boss) boss = k;
+      }
+      const badge = pointOnPath(path, Math.min(path.length - R * 0.45, path.entryD + R * 0.15), tmp);
+      const label = boss ? CONFIG.enemies[boss].name
+        : atk.counts.shieldbearer ? n + ' Gegner · ' + atk.counts.shieldbearer + ' 🛡'
         : atk.counts.raider === n ? n + ' ' + CONFIG.enemies.raider.name : n + ' Gegner';
-      drawBadge(badge.x, badge.y, label, z);
+      drawBadge(badge.x, badge.y, label, z, A.previewText, A.preview, badge);
     }
   }
 
@@ -312,11 +319,27 @@ export function createRenderer(canvas) {
     ctx.fill();
   }
 
-  function drawBadge(x, y, text, z, ink = A.previewText, fill = A.preview) {
+  function drawBadge(x, y, text, z, ink, fill, road = null) {
     const fs = 17 / z;
     ctx.font = `700 ${fs}px ${THEME.font}`;
     const w = ctx.measureText(text).width + fs * 1.2;
     const h = fs * 1.8;
+    if (road) {
+      // Move the whole badge to the upper side of the road and retain a visible link.
+      const side = road.ux > 0 ? -1 : 1;
+      const nx = -road.uy * side;
+      const ny = road.ux * side;
+      const gap = 23 / z;
+      const offset = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + gap;
+      ctx.strokeStyle = alpha(fill, 0.85);
+      ctx.lineWidth = 2 / z;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      x += nx * offset;
+      y += ny * offset;
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
     ctx.fillStyle = fill;
     ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
     ctx.fillStyle = ink;
@@ -997,7 +1020,7 @@ export function createRenderer(canvas) {
     drawFogLifts(state, now);
     drawClouds(now);
     drawLights(state);
-    drawPreview(state, z);
+    drawPreviewPaths(state);
     drawFrontierLabels(state, cam, view.selectedRegion);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
@@ -1043,6 +1066,7 @@ export function createRenderer(canvas) {
     drawFx(state);
     drawFireflies(now);
     drawCoins(now);
+    drawPreviewBadges(state, z);
     primed = true;
   }
 

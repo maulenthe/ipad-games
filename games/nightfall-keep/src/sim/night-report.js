@@ -12,7 +12,7 @@ export function noteDamage(state, pathId, damage) {
   roads[pathId] = (roads[pathId] ?? 0) + damage;
 }
 
-export function finishNightReport(state, income) {
+export function finishNightReport(state, incomeSources = null) {
   const log = state.nightReport;
   let strongest = null;
   let damage = 0;
@@ -23,8 +23,9 @@ export function finishNightReport(state, income) {
     strongest = state.regions[path.sourceId]?.name ?? null;
     damage = value;
   }
+  const income = incomeSources ? Object.values(incomeSources).reduce((sum, amount) => sum + amount, 0) : 0;
   return {
-    night: state.night, income, ruins: state.slots.filter((slot) => slot.building?.ruined).length,
+    night: state.night, income, incomeSources, ruins: state.slots.filter((slot) => slot.building?.ruined).length,
     seconds: Math.round(log.elapsed),
     kills: state.stats.kills - log.startKills,
     buildingsLost: state.stats.lost - log.startLost,

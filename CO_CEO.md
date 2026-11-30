@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.
+- NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.
+- HT 6/9 auf `main` nach #50. Als Nächstes folgt die Jahresbilanz.
+
 - 30.11. · HT 6/9 mit HT-028. Ausbaukosten und Amortisation stehen vor dem Kauf im Flughafen-Panel. Die Reihe zeigt drei Terminalstufen.
 - HT als Nächstes: Jahresbilanz, dann Konkurrenz. Renditen schätzen Direktflüge und hängen von der aktuellen Flotte ab.
 - NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.
@@ -49,9 +53,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - HT 5/9 auf main nach #36. Kauf und Leasing folgen im nächsten HT-Paket.
 - NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.
 
-- 29.11., 23:20 · NK 4/9 in NK-023: überspringbare Nacht mit Morgenbilanz, dazu Burg und Steinmauer als Sprites.
-- 29.11., 23:42 · HT 6/9 in HT-023: Kauf und Leasing, Wochenkosten und Rückgabe stehen. Die 3 Terminal-Stufen nutzen Sprites.
-- 29.11., 23:48 · HT bleibt bei 6/9. HT-024 zeigt Wartende je Ziel und die Zeit bis zum Rufverlust.
 - HT als Nächstes nach dem neuen Spieltest: Städte-Takt, ruhige Nachfrage und Unternehmenswert. Konkurrenz folgt danach.
 - Referenz Paris–London im Freien Spiel, Seed 17: Mit 1–2 Turboprops und beiden Profilen bleibt die Airline nach sechs Wochen liquide. Ein Billig-Turboprop verliert ab Woche 5 Reputation. Der zweite hält sie stabil.
 - Nächste Schwerpunkte nach Mauritz’ Rückmeldung: NK-Eroberungen sollen neue Verteidigungspläne ermöglichen. HT soll Kauf und Leasing vor der Wahl vergleichbar machen.

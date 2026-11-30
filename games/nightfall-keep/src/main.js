@@ -3,6 +3,7 @@ import { CONFIG, GAME } from './config.js';
 import { createState, step } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
+import { isFrontier } from './sim/rules.js';
 import { mapBounds, ownedBounds, regionAt } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -227,7 +228,8 @@ const ui = createUI(document.getElementById('ui'), {
       ui.showEnd(state);
     }
   },
-  onNightReport() { ui.showNightReport(state.report); },
+  onNightReport() { ui.showNightReport(state.report, { regions: morningRegions(), state }); },
+  onPreviewRegion(id) { selectRegion(id); },
   onCouncil() {
     selectSlot(null);
     ui.showCouncil(state);
@@ -312,6 +314,14 @@ attachInput(canvas, {
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
 });
 
+function morningRegions() {
+  if (currentGuide() || state.phase !== 'day') return [];
+  return ['forest', 'quarry'].flatMap(feature => {
+    const region = state.regions.find(r => r.feature === feature && !r.owned && isFrontier(state, r));
+    return region ? [region] : [];
+  });
+}
+
 function updateGuide() {
   if (state.phase === 'day' && state.night > 1 && currentGuide()?.event === 'watchNight') progress('watchNight');
   const step = currentGuide();
@@ -351,7 +361,7 @@ function onPhaseChange(prev) {
         saver.saveMeta(meta);
       }
     }
-    ui.showNightReport(state.report, advice);
+    ui.showNightReport(state.report, { advice, regions: morningRegions(), state });
   }
   if (state.phase === 'won' || state.phase === 'lost') {
     if (state.campaign === 'short') finishGuide();
