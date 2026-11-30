@@ -1,20 +1,57 @@
 const assets = new URL('../assets/', import.meta.url);
+const sprites = new Map();
 let manifest;
 
-export function loadSprite(name) {
+const buildings = {
+  house: 'village-house', archer: 'tower-archer', mage: 'tower-mage', farm: 'farm', barracks: 'barracks',
+  palisade: 'palisade', gate: 'gatehouse', fireTrap: 'fire-trap', mine: 'gold-mine',
+  lumber: 'lumber-camp', mason: 'stone-mason',
+};
+const paths = {
+  archer: { longbow: 'tower-archer-longbow', ballista: 'tower-archer-ballista' },
+  mage: { fire: 'tower-mage-fire', frost: 'tower-mage-frost' },
+  palisade: { stone: 'wall-segment' },
+};
+
+export function buildingSpriteName(type, path) {
+  return paths[type]?.[path] ?? buildings[type];
+}
+
+function sprite(name) {
+  if (sprites.has(name)) return sprites.get(name);
   const image = new Image();
   manifest ??= fetch(new URL('ASSETS.md', assets))
-    .then((response) => response.ok ? response.text() : '')
+    .then(response => response.ok ? response.text() : '')
     .catch(() => '');
   const filename = name + '.png';
-  manifest.then((entries) => {
-    if (entries.includes('`' + filename + '`')) image.src = new URL(filename, assets).href;
-  });
-  return image;
+  const ready = manifest.then(async entries => {
+    if (!entries.includes('`' + filename + '`')) return;
+    image.src = new URL(filename, assets).href;
+    await image.decode();
+  }).catch(() => {});
+  const entry = { image, ready };
+  sprites.set(name, entry);
+  return entry;
+}
+
+export function loadSprite(name) {
+  return sprite(name).image;
+}
+
+export function spriteReady(name) {
+  return sprite(name).ready;
 }
 
 export function drawSprite(ctx, image, x, y, size) {
   if (!image.complete || image.naturalWidth === 0) return false;
   ctx.drawImage(image, x - size / 2, y - size / 2, size, size);
   return true;
+}
+
+/** A missing specialization falls back to its base sprite, then to the caller's drawing. */
+export function drawBuildingSprite(ctx, type, path, x, y, size) {
+  const name = buildingSpriteName(type, path);
+  if (name && drawSprite(ctx, loadSprite(name), x, y, size)) return true;
+  const base = buildingSpriteName(type);
+  return Boolean(base && base !== name && drawSprite(ctx, loadSprite(base), x, y, size));
 }

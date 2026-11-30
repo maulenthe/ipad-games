@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { buildingSpriteName, drawBuildingSprite, loadSprite, spriteReady } from '../src/sprites.js';
+
+const assets = new URL('../assets/', import.meta.url);
+
+test('the illustrated upgrade paths use approved sprites and keep their type fallback', async () => {
+  const manifest = await readFile(new URL('ASSETS.md', assets), 'utf8');
+  const variants = [
+    ['archer', 'longbow', 'tower-archer-longbow'],
+    ['archer', 'ballista', 'tower-archer-ballista'],
+    ['mage', 'fire', 'tower-mage-fire'],
+    ['mage', 'frost', 'tower-mage-frost'],
+    ['palisade', 'stone', 'wall-segment'],
+    ['mason', null, 'stone-mason'],
+  ];
+  for (const [type, path, name] of variants) {
+    assert.equal(buildingSpriteName(type, path), name);
+    assert.ok(manifest.includes('`' + name + '.png`'), name);
+    const data = await readFile(new URL(name + '.png', assets));
+    assert.equal(data.subarray(1, 4).toString(), 'PNG', name);
+  }
+  assert.equal(buildingSpriteName('archer'), 'tower-archer');
+  assert.equal(buildingSpriteName('mage'), 'tower-mage');
+});
+
+test('a missing upgrade image uses the base sprite and shared callers reuse a loaded image', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalImage = globalThis.Image;
+  globalThis.fetch = async () => ({ ok: true, text: async () => '`tower-archer.png` `tower-archer-longbow.png`' });
+  globalThis.Image = class {
+    complete = false;
+    naturalWidth = 0;
+    async decode() {
+      this.complete = true;
+      this.naturalWidth = 1024;
+    }
+  };
+  try {
+    await Promise.all(['tower-archer', 'tower-archer-longbow', 'tower-archer-ballista'].map(spriteReady));
+    assert.equal(loadSprite('tower-archer'), loadSprite('tower-archer'));
+    const drawn = [];
+    const ctx = { drawImage(image) { drawn.push(image.src); } };
+    assert.equal(drawBuildingSprite(ctx, 'archer', 'longbow', 0, 0, 64), true);
+    assert.match(drawn.pop(), /tower-archer-longbow\.png$/);
+    assert.equal(drawBuildingSprite(ctx, 'archer', 'ballista', 0, 0, 64), true);
+    assert.match(drawn.pop(), /tower-archer\.png$/);
+    assert.equal(drawBuildingSprite(ctx, 'mason', null, 0, 0, 64), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalImage === undefined) delete globalThis.Image;
+    else globalThis.Image = originalImage;
+  }
+});

@@ -144,6 +144,8 @@ textarea {
 .building-option { min-height: 62px; padding: 6px 9px; gap: 7px; }
 .building-option .opt-name, .building-option .opt-cost { font-size: 16px; }
 .building-icon { width: 44px; height: 44px; flex: none; }
+.building-summary { display: flex; align-items: center; gap: 8px; }
+.upgrade-option { gap: 8px; padding: 8px 9px; }
 .building-chips { display: flex; flex-wrap: wrap; gap: 3px 5px; font-size: 12px; }
 .building-chips span { display: inline-flex; gap: 3px; padding: 1px 5px; border-radius: 6px; background: var(--panel-solid); white-space: nowrap; }
 .building-chips i { font-style: normal; }
@@ -246,7 +248,9 @@ textarea {
 .income-council { background: var(--report-council); }
 .report-expansion h3 { font-size: 16px; margin: 0 0 6px; }
 .report-expansion > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.report-expansion button { display: grid; gap: 4px; padding: 9px; text-align: left; white-space: normal; }
+.report-expansion button { display: flex; align-items: center; gap: 7px; padding: 8px; text-align: left; white-space: normal; }
+.report-region-copy { display: grid; gap: 4px; }
+.report-expansion .building-icon { width: 36px; height: 36px; }
 .report-expansion button span, .report-expansion button small { color: var(--muted); font-size: 14px; }
 .report-safe { color: var(--safe); }
 .report-damage { margin: 10px 0; }
