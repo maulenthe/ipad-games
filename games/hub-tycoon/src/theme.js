@@ -35,6 +35,8 @@ export const THEME = {
     preview: 'rgba(43,45,49,0.55)',
     hintBg: 'rgba(47,111,219,0.10)',
     hintLine: 'rgba(47,111,219,0.45)',
+    rival: '#552e65',
+    rivalPaper: '#f3edf6',
   },
   // Route colours in the order new routes receive them.
   routes: ['#e2483d', '#2f6fdb', '#f2b632', '#3aa05a', '#8a4fd0', '#1aa6a6', '#f07a2b', '#e05a9c'],
@@ -42,6 +44,9 @@ export const THEME = {
   line: {
     route: 6,
     routeSelectedHalo: 14,
+    rival: 3,
+    rivalDash: [6, 5],
+    rivalArcBend: -0.16,
     coast: 1.5,
     coastShelf: 6,
     runwayDash: [3, 3],

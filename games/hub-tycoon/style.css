@@ -426,3 +426,13 @@ textarea {
 .route-capacity { margin-top: 7px; }
 .route-capacity meter { display: block; width: 100%; height: 7px; margin: 4px 0 7px; }
 .route-capacity meter::-webkit-meter-optimum-value { background: var(--c-good); }
+
+.rival-card {
+  margin: 8px 0;
+  padding: 5px 9px;
+  color: var(--c-rival);
+  background: var(--c-rivalPaper);
+  border-inline-start: 3px dashed var(--c-rival);
+  border-radius: 6px;
+}
+.rival-card small { display: block; margin-block: 2px 4px; font-size: 12px; }

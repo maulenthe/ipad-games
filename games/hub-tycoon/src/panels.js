@@ -7,7 +7,7 @@ import { THEME } from './theme.js';
 import { disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
 import { CITY, distanceKm } from './sim/geo.js';
-import { capacity, queueStatus, weeklyDemand } from './sim/demand.js';
+import { capacity, queueStatus } from './sim/demand.js';
 import { fare } from './sim/flights.js';
 import { canServe, planeCosts, planeResale, planeUnlocked, resaleAtAge, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, serviceQuote } from './sim/state.js';
@@ -17,7 +17,8 @@ import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
 import { bankruptcyForecast, companyValueBreakdown, loanPayment, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
-import { priceForecast } from './sim/route-forecast.js';
+import { priceForecast, weeklyRouteMarket } from './sim/route-forecast.js';
+import { rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { investmentForecasts } from './sim/investments.js';
 
 function symbol(cityId) {
@@ -197,11 +198,12 @@ export function routePanel(state, routeId, ctx) {
   const monthNo = state.lastMonth?.no;
   const monthly = state.lastMonth?.routes?.find((route) => route.id === r.id);
   const load = lw && lw.seats > 0 ? Math.round((100 * lw.boarded) / lw.seats) : null;
-  const demand = Math.round(weeklyDemand(state, r.a, r.b, r.tier) + weeklyDemand(state, r.b, r.a, r.tier));
+  const { demand, diverted } = weeklyRouteMarket(state, r);
+  const rival = rivalOnRoute(state, r.a, r.b);
   const weeklySeats = seatsPerWeek(r, planes, state);
   const priceLock = chapterRestriction(state, 'finance');
   const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]),
-    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly, priceLock]);
+    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly, priceLock, rival, diverted]);
   const build = () => {
     return [
       el('div', { class: 'side-head' },
@@ -211,6 +213,7 @@ export function routePanel(state, routeId, ctx) {
       el('p', { class: 'muted' }, `${int(dist)} km`),
       routeMonth(monthNo, monthly),
       row('Ticketpreis', exactPrice(fare(dist, r.tier, state.profile))),
+      rival ? rivalCard(r, diverted) : null,
       priceLock ? el('p', { class: 'muted' }, priceLock) : el('button', {
         class: 'btn wide', 'data-price-preview': '', onclick: () => ctx.openPrice(r.id),
       }, 'Preise vergleichen'),
@@ -587,7 +590,14 @@ function drawPriceCurve(canvas, estimates, selected) {
   }
 }
 
+function rivalCard(route, diverted = null) {
+  return el('div', { class: 'rival-card' },
+    row(CONFIG.competition.name, exactPrice(rivalPrice(route.a, route.b))),
+    diverted === null ? null : el('small', {}, `Rund ${int(diverted)} deiner Direktbuchungen pro Woche gehen an die Konkurrenz.`));
+}
+
 export function pricePanel(state, route, { apply, close }) {
+  const rival = rivalOnRoute(state, route.a, route.b);
   const estimates = priceForecast(state, route);
   const current = estimates.find(estimate => estimate.tier === route.tier);
   const canvas = el('canvas', { class: 'price-curve', width: 840, height: 220, role: 'img',
@@ -605,6 +615,7 @@ export function pricePanel(state, route, { apply, close }) {
     slider.setAttribute('aria-valuetext', tierText.textContent);
     metrics.replaceChildren(
       row('Nachfrage', compare(current.demand, next.demand, int)),
+      rival ? row('Buchungen an Konkurrenz', compare(current.diverted, next.diverted, int)) : null,
       row('Auslastung', compare(current.load, next.load, n => int(n) + ' %')),
       row('Umsatz', compare(current.revenue, next.revenue, money)),
       row('Routengewinn', compare(current.profit, next.profit, money), next.profit < 0 ? 'bad' : 'good'),
@@ -615,6 +626,7 @@ export function pricePanel(state, route, { apply, close }) {
   return [
     el('h2', {}, 'Ticketpreis vergleichen'),
     el('p', { class: 'muted' }, routeName(route)),
+    rival ? rivalCard(route) : null,
     el('h3', {}, 'Nachfrage pro Woche'),
     canvas,
     el('div', { class: 'price-control' }, el('label', { for: slider.id }, 'Preisstufe'), tierText, slider),

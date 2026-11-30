@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.26.0 – 2026-11-30 · Nordlicht Air fliegt mit
+
+- Nach 24 Wochen kann Nordlicht Air im Freien Spiel und in Alpenkreuz eine deiner gut besuchten Routen mitbedienen. Die gestrichelte Linie und das violett markierte Flugzeug zeigen, wo sie fliegt.
+- Tippe auf die Route. Du siehst den Konkurrenzpreis und wie viele Direktbuchungen pro Woche voraussichtlich zur Konkurrenz wechseln. Der Preisvergleich zeigt die Änderung vor der Bestätigung.
+- Die ersten beiden Kampagnenkapitel laufen wie bisher. In einer laufenden Partie kann die Konkurrenz frühestens mit der nächsten Wochenbilanz einsteigen.
+
 ## v0.25.1 – 2026-11-30 · Die erste Route kann sich tragen
 
 - Im Freien Spiel decken 8.000 € Verwaltung pro Woche deine ersten zwei Flugzeuge ab. Ab dem dritten Flugzeug steigt der Betrag mit der Flotte.

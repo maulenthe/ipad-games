@@ -8,6 +8,7 @@ import { CITY, distanceKm } from './geo.js';
 import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
 import { isHub, itineraries, nextHop, routeBetween } from './network.js';
 import { newConnection, nextCity, updateConnection } from './city-rhythm.js';
+import { divertedDemand } from './competition.js';
 
 const D = CONFIG.demand;
 const R = CONFIG.reputation;
@@ -33,8 +34,7 @@ function networkDemand(state, nominal, distance) {
   return initial + (nominal - initial) * networkShare;
 }
 
-/** Expected passengers per week from `a` to `b` (one direction) at the current moment. */
-export function weeklyDemand(state, a, b, tier = 'normal') {
+export function uncontestedDemand(state, a, b, tier = 'normal') {
   const dist = Math.max(D.minDistKm, distanceKm(a, b));
   const years = state.day / (CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear);
   const growth = 1 + D.growthPerYear * years;
@@ -47,6 +47,12 @@ export function weeklyDemand(state, a, b, tier = 'normal') {
   const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
   const volume = D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep;
   return networkDemand(state, volume, dist) * price * local * demandFactor(state) * (state.rhythm ? D.rhythmicVolume : 1);
+}
+
+/** Expected bookings for the player, per week and direction. */
+export function weeklyDemand(state, a, b, tier = 'normal') {
+  const demand = uncontestedDemand(state, a, b, tier);
+  return demand - divertedDemand(state, a, b, tier, demand);
 }
 
 function spawn(state, from, day, fraction = 1) {

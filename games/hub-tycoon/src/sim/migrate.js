@@ -12,6 +12,7 @@ import { initCompany } from './finance.js';
 import { initYearReport } from './year-report.js';
 
 const STEPS = {
+  21: (s) => ({ ...s, competition: null }),
   20: (s) => {
     // Existing aircraft keep the historical resale floor.
     for (const plane of s.planes) plane.acquiredDay = null;
