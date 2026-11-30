@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.44.3 – 2026-11-30 · Freier Pfad beim Wellenstart
+- **Bilanz als kleiner Knopf:** Rufst du die nächste Welle, schließt sich die Bilanz-Karte sofort. Oben links bleibt ein kleiner Knopf „Bilanz Welle 3“. Tippe darauf, dann siehst du die Bilanz wieder. So siehst du den Pfad-Eingang und die ersten Gegner der neuen Welle.
+- **Wellen-Banner unter der Ziel-Leiste:** „Welle 4 · Läufer · Schwarm“ steht jetzt in einer Zeile direkt unter der Ziel-Leiste und nicht mehr auf dem Pfad. Solange das Banner steht, warten die Tipps.
+
 ## v0.44.2 – 2026-11-30 · Tippe im Baumodus auf ein Gebäude
 - **Gebäude zeigen statt „Feld belegt“:** Du hast ein Gebäude gewählt und tippst auf ein eigenes Gebäude, zum Beispiel auf eine Armbrust. Dann endet der Baumodus und das Panel dieses Gebäudes öffnet sich. So baust du einen Turm direkt nach dem Bau aus, ohne zuerst „Auswahl aufheben“ zu suchen.
 

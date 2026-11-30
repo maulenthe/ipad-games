@@ -504,19 +504,44 @@ export function createUI(root, handlers) {
   root.append(unlockCard);
   // --- Wave report (SL-024, Info-Pass Punkt 5): numbers of the last wave and a small bar chart -------------
   const report = el('div', { class: 'wave-report hidden', onclick: () => hideReport() });
-  root.append(report);
+  // QA 2026-11-30: a closed report folds into a small button. It never covers the path entrance.
+  const reportChipLabel = el('span', {});
+  const reportChip = el('button', { class: 'report-chip hidden', 'aria-label': 'Bilanz zeigen', onclick: () => openReport() },
+    iconCanvas('depot', 18), reportChipLabel);
+  root.append(report, reportChip);
+  let reportWave = 0;
   let reportTimer = 0;
   // QA 2026-11-30: one card after the other. A new stage card waits until the wave report is closed.
   let queuedUnlock = null;
   let shownStage = null; // stage on the unlock card right now (null: closed or the goal card)
   function hideReport() {
     clearTimeout(reportTimer);
+    const was = !report.classList.contains('hidden');
     report.classList.add('hidden');
+    if (was && reportWave) reportChip.classList.remove('hidden');
     if (queuedUnlock) { const st = queuedUnlock; queuedUnlock = null; showUnlock(st); }
+  }
+  /** Tap on the chip: the last report again (it closes on tap or with the next wave). */
+  function openReport() {
+    if (!reportWave) return;
+    reportChip.classList.add('hidden');
+    report.classList.remove('hidden');
+    clearTimeout(reportTimer);
+  }
+  /** QA 2026-11-30: a new wave starts – the path entrance must be free. The report folds into the chip. */
+  function foldReport() {
+    if (!report.classList.contains('hidden')) hideReport();
+  }
+  /** New match or end of the match: no report, no chip. */
+  function clearReport() {
+    clearTimeout(reportTimer);
+    reportWave = 0;
+    report.classList.add('hidden');
+    reportChip.classList.add('hidden');
   }
   /** A card (wave report, stage card, goal card) is open: tips wait (main.js updateBanner). */
   function cardOpen() {
-    return !report.classList.contains('hidden') || !unlockCard.classList.contains('hidden') || !!queuedUnlock;
+    return !report.classList.contains('hidden') || !unlockCard.classList.contains('hidden') || !!queuedUnlock || banner.classList.contains('show');
   }
   /** SL-022: card for a newly opened stage: what it does, when it pays off. Taps close it. */
   function showUnlock(stage) {
@@ -557,6 +582,9 @@ export function createUI(root, handlers) {
     else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} Baue Türme am Pfad oder baue Türme aus.`));
     else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
     report.replaceChildren(...parts);
+    reportWave = m.wave;
+    reportChipLabel.textContent = `Bilanz Welle ${m.wave}`;
+    reportChip.classList.add('hidden');
     // A stage card that opened with the end of this wave waits behind the report (one card at a time).
     if (shownStage && !unlockCard.classList.contains('hidden')) {
       queuedUnlock = shownStage;
@@ -1257,6 +1285,8 @@ export function createUI(root, handlers) {
     showUnlock,
     cardOpen,
     showWaveReport,
+    foldReport,
+    clearReport,
     showBossCard,
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
     setGoal(m) {

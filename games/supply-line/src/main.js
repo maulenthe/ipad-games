@@ -154,6 +154,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   resetCamera();
   startIntro();
   flow.reset();
+  ui.clearReport();
   tool = null;
   selectedId = null;
   endShown = false;
@@ -282,7 +283,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); saver.save(state); flow.reset(); endShown = false; prevPhase = state.phase; meta.lastMap = state.mapId; resetCamera(); return null; }
+    try { state = saver.importCode(code); saver.save(state); flow.reset(); ui.clearReport(); endShown = false; prevPhase = state.phase; meta.lastMap = state.mapId; resetCamera(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
   onTool(type) {
@@ -998,6 +999,7 @@ function updateUI() {
   if (state.phase !== prevPhase) {
     if (state.phase === 'wave') {
       const names = wavePreview(state.wave, 1, state).map((p) => CONFIG.enemies[p.type].name).join(' · ');
+      ui.foldReport(); // QA: the path entrance is free when the wave starts
       ui.showBanner(`Welle ${state.wave}`, names, CONFIG.anim.bannerSeconds * 1000);
     }
     if (state.phase === 'build' && prevPhase === 'wave') {
@@ -1059,6 +1061,7 @@ function updateRecord() {
 }
 
 function openEndScreen() {
+  ui.clearReport();
   ui.openEnd(summarize(state), {
     total: waveCount(state),
     waves: { mapId: state.mapId, rules: state.rules },
@@ -1173,7 +1176,7 @@ function handleCrash(err) {
     () => {
       crashed = false;
       const saved = saver.load();
-      if (saved) { state = saved; flow.reset(); endShown = false; prevPhase = state.phase; selectedId = null; tool = null; ui.showToast('Letzter Stand geladen'); }
+      if (saved) { state = saved; flow.reset(); ui.clearReport(); endShown = false; prevPhase = state.phase; selectedId = null; tool = null; ui.showToast('Letzter Stand geladen'); }
       else ui.showToast('Kein gespeicherter Stand gefunden');
       speed = 1;
       ui.setSpeed(speed);
