@@ -1004,6 +1004,7 @@ function updateUI() {
     ui.setPreview(null, null);
   }
 
+  ui.setWaveRunning(state.phase === 'wave'); // QA 2026-11-30: stage cards only in the build phase
   if (state.phase !== prevPhase) {
     if (state.phase === 'wave') {
       const names = wavePreview(state.wave, 1, state).map((p) => CONFIG.enemies[p.type].name).join(' · ');
@@ -1019,6 +1020,7 @@ function updateUI() {
       else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
       announceBoss();
+      ui.releaseUnlock();
     }
     prevPhase = state.phase;
   }

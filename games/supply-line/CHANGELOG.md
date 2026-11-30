@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.45.2 – 2026-11-30 · Karte „Neu“ nur in der Bauphase
+- **Keine Karte während der Welle:** Rufst du die nächste Welle, bevor du die Karte „Neu: …“ gelesen hast, wartet die Karte. Sie kommt mit der nächsten Bilanz als zweite Seite („Neu: … Weiter ›“), also wieder in der Bauphase. Vorher öffnete sie sich mitten in der Welle, verdeckte den Pfad und sagte „Der Countdown wartet auf dich“, obwohl die Welle schon lief.
+- **Offene Karte beim Wellenstart:** Steht die Karte noch offen und du rufst die Welle, schließt sie sich und kommt nach der Welle wieder.
+- **Mehrere neue Bausteine:** Warten zwei Karten, kommen beide nacheinander, die ältere zuerst. Erst nach dem letzten „Verstanden“ läuft der Countdown wieder.
+
 ## v0.45.1 – 2026-11-30 · Hauptmenü zuerst
 - **Start immer im Hauptmenü:** Du hast eine Partie verloren oder gewonnen und die App geschlossen. Beim Öffnen siehst du jetzt zuerst das Hauptmenü. Vorher lag das Fenster „Niederlage“ über dem Menü, und „Neues Spiel“ reagierte nicht.
 - **Knopf „Letzte Partie ansehen“:** Im Hauptmenü steht die beendete Partie als eigener Knopf, z. B. „Niederlage · Kohlental · Welle 8/14 · Normal“. Tippe darauf, dann öffnet sich das Endfenster mit Statistik, „Nochmal“ oder „Weiter“.

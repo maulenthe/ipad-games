@@ -36,7 +36,7 @@ test('the tutorial card counts too, the highest card wins', () => {
 
 test('ui: the stage card queues behind the report as its second page and the line is lifted', () => {
   const ui = read('src/ui.js');
-  assert.match(ui, /function queueUnlock\(stage\)/);
+  assert.match(ui, /function queueUnlock\(stage, front = false\)/);
   assert.match(ui, /'Weiter ›'/);
   assert.match(ui, /stagePending,/);
   assert.match(ui, /liftAlert\(\);/);
@@ -66,4 +66,16 @@ test('the stage card says that the countdown waits', () => {
   const ui = read('src/ui.js');
   assert.match(ui, /Der Countdown wartet auf dich\./);
   assert.match(read('style.css'), /\.unlock-card \.unlock-hold \{[^}]*font-size: 13px/);
+});
+
+// QA 2026-11-30 (Kohlental, Welle 8): a stage card never opens while a wave runs.
+test('ui: stage cards wait for the build phase, oldest first', () => {
+  const ui = read('src/ui.js');
+  const main = read('src/main.js');
+  assert.match(ui, /if \(waveRunning\) \{ addWaiting\(stage\); return; \}/);
+  assert.match(ui, /function setWaveRunning\(on\)/);
+  assert.match(ui, /addWaiting\(shownStage, true\)/); // an open card closes at the wave start and comes back first
+  assert.match(ui, /function releaseUnlock\(\) \{\s*if \(waiting\.length && !waveRunning && report\.classList\.contains\('hidden'\) && unlockCard\.classList\.contains\('hidden'\)\)/);
+  assert.match(main, /ui\.setWaveRunning\(state\.phase === 'wave'\)/);
+  assert.match(main, /ui\.releaseUnlock\(\);/);
 });

@@ -548,14 +548,40 @@ export function createUI(root, handlers) {
   let reportWave = 0;
   let reportTimer = 0;
   // QA 2026-11-30: one card after the other. A new stage card waits until the wave report is closed.
-  let queuedUnlock = null;
+  // Stage cards that wait, oldest first. The first one is the second page of the report („Neu: … Weiter ›“).
+  const waiting = [];
+  const addWaiting = (st, front = false) => {
+    if (waiting.includes(st)) return;
+    if (front) waiting.unshift(st); else waiting.push(st);
+  };
   let shownStage = null; // stage on the unlock card right now (null: closed or the goal card)
+  // QA 2026-11-30: stage cards only in the build phase. While a wave runs, a new card waits for the next report.
+  let waveRunning = false;
   function hideReport() {
     clearTimeout(reportTimer);
     const was = !report.classList.contains('hidden');
     report.classList.add('hidden');
     if (was && reportWave) reportChip.classList.remove('hidden');
-    if (queuedUnlock) { const st = queuedUnlock; queuedUnlock = null; showUnlock(st); }
+    releaseUnlock();
+  }
+  /**
+   * main.js tells the phase. A wave starts: an open stage card closes and waits for the report of this wave
+   * (its second page again). The card never covers the path while enemies walk, and „Der Countdown wartet“ stays true.
+   */
+  function setWaveRunning(on) {
+    if (on === waveRunning) return;
+    waveRunning = on;
+    if (!on) return;
+    if (shownStage && !unlockCard.classList.contains('hidden')) {
+      addWaiting(shownStage, true);
+      shownStage = null;
+      unlockCard.classList.add('hidden');
+    }
+    report.querySelector('.rp-next')?.remove(); // „Weiter ›“ comes back with the next report
+  }
+  /** Build phase, no report and no card open: the oldest waiting stage card shows now (one card at a time). */
+  function releaseUnlock() {
+    if (waiting.length && !waveRunning && report.classList.contains('hidden') && unlockCard.classList.contains('hidden')) showUnlock(waiting.shift());
   }
   /** Tap on the chip: the last report again (it closes on tap or with the next wave). */
   function openReport() {
@@ -571,19 +597,21 @@ export function createUI(root, handlers) {
   /** New match or end of the match: no report, no chip. */
   function clearReport() {
     clearTimeout(reportTimer);
-    queuedUnlock = null;
+    waiting.length = 0;
     reportWave = 0;
     report.classList.add('hidden');
     reportChip.classList.add('hidden');
   }
   /** A card (wave report, stage card, goal card) is open: tips wait (main.js updateBanner). */
   function cardOpen() {
-    return !report.classList.contains('hidden') || !unlockCard.classList.contains('hidden') || !!queuedUnlock || banner.classList.contains('show') || !bossCard.classList.contains('hidden');
+    return !report.classList.contains('hidden') || !unlockCard.classList.contains('hidden') || (waiting.length > 0 && !waveRunning) || banner.classList.contains('show') || !bossCard.classList.contains('hidden');
   }
   /** SL-022: card for a newly opened stage: what it does, when it pays off. Taps close it. */
   function showUnlock(stage) {
+    if (waveRunning) { addWaiting(stage); return; }
     if (!report.classList.contains('hidden')) { queueUnlock(stage); return; }
     shownStage = stage;
+    renderNext(); // the chip reopens the report without a stale „Weiter ›“
     unlockCard.replaceChildren(
       el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
       el('p', {}, stage.text),
@@ -591,7 +619,7 @@ export function createUI(root, handlers) {
       // The countdown stands while this card is open (main.js): say so, the wave button reads „Countdown steht“.
       el('div', { class: 'unlock-foot' },
         el('span', { class: 'unlock-hold' }, 'Der Countdown wartet auf dich.'),
-        el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); } }, 'Verstanden')));
+        el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); releaseUnlock(); } }, 'Verstanden')));
     unlockCard.classList.remove('hidden');
     // Restart the entry animation for a second card in a row.
     unlockCard.style.animation = 'none';
@@ -604,14 +632,20 @@ export function createUI(root, handlers) {
    * QA 2026-11-30: a new stage card is the second page of the wave report. The report names it at the
    * bottom („Neu: … Weiter ›“); a tap shows it. Until the player read it, the build countdown stands (main.js).
    */
-  function queueUnlock(stage) {
-    queuedUnlock = stage;
+  function queueUnlock(stage, front = false) {
+    addWaiting(stage, front);
+    renderNext();
+  }
+  /** The report's second page names the oldest waiting card; no waiting card, no „Weiter ›“. */
+  function renderNext() {
     report.querySelector('.rp-next')?.remove();
+    const stage = waiting[0];
+    if (!stage) return;
     report.append(el('div', { class: 'rp-next' }, iconCanvas(stage.icon, 20), el('b', {}, stage.title), el('i', { 'aria-hidden': 'true' }, 'Weiter ›')));
   }
   /** A new stage card is open or waits behind the report: the build countdown stands. */
   function stagePending() {
-    return !!queuedUnlock || (!!shownStage && !unlockCard.classList.contains('hidden'));
+    return waiting.length > 0 || (!!shownStage && !unlockCard.classList.contains('hidden'));
   }
   /** QA 2026-11-30: "704 Gold nicht genutzt – das sind 14 Armbrüste." */
   function idleText(idle) {
@@ -643,8 +677,8 @@ export function createUI(root, handlers) {
       const st = shownStage;
       shownStage = null;
       unlockCard.classList.add('hidden');
-      queueUnlock(st);
-    } else if (queuedUnlock) queueUnlock(queuedUnlock);
+      queueUnlock(st, true);
+    } else if (waiting.length) queueUnlock(waiting[0]);
     report.classList.remove('hidden');
     clearTimeout(reportTimer);
     reportTimer = setTimeout(hideReport, CONFIG.stats.reportSeconds * 1000);
@@ -1358,6 +1392,8 @@ export function createUI(root, handlers) {
     stagePending,
     showWaveReport,
     foldReport,
+    setWaveRunning,
+    releaseUnlock,
     clearReport,
     showBossCard,
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
