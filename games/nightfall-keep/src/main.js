@@ -6,7 +6,7 @@ import { hasDecree } from './sim/council.js';
 import { mapBounds, ownedBounds, regionAt } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
+import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, fmt } from './ui.js';
@@ -66,22 +66,13 @@ const cam = createCamera({
   bounds: mb,
 });
 
-// HUD (top) and the action bar (bottom) cover part of the screen.
-const HUD_TOP = 70;
-const HUD_BOTTOM = 100;
 let focusedGuideRegion = null;
 
 function fitCamera() {
   focusedGuideRegion = null;
-  const b = ownedBounds(state.regions);
   const expanded = state.regions.some(({ id, owned }) => id !== 0 && owned);
-  const margin = expanded ? CONFIG.camera.fitMargin : CONFIG.camera.startFitMargin;
-  const w = (b.maxX - b.minX) * margin;
-  const h = (b.maxY - b.minY) * margin;
-  cam.zoom = Math.max(cam.minZoom, Math.min(cam.maxZoom,
-    Math.min(cam.viewW / w, (cam.viewH - HUD_TOP - HUD_BOTTOM) / h)));
-  cam.x = (b.minX + b.maxX) / 2;
-  cam.y = (b.minY + b.maxY) / 2 - (HUD_TOP - HUD_BOTTOM) / 2 / cam.zoom;
+  const { fitMargin, startFitMargin, hudTop, hudBottom } = CONFIG.camera;
+  fitBounds(cam, ownedBounds(state.regions), expanded ? fitMargin : startFitMargin, hudTop, hudBottom);
 }
 
 const renderer = createRenderer(canvas);
@@ -181,7 +172,7 @@ const ui = createUI(document.getElementById('ui'), {
     records: meta.records }),
   debugEnabled: () => debugOn,
   onGuideRestart(difficulty) { meta.step = 0; newGame(difficulty); },
-  onGuideSkip: finishGuide,
+  onGuideSkip() { finishGuide(); fitCamera(); },
   tipsEnabled: () => meta.tips,
   onTips() { meta.tips = !meta.tips; saver.saveMeta(meta); },
   getExportCode: () => saver.exportCode(state),
@@ -440,6 +431,7 @@ window.__smoke = () => {
   if (state.phase !== 'day' || state.night !== 1 || state.slots.some((s) => s.building)) return;
   finishGuide();
   selectSlot(null);
+  fitCamera();
   const road = state.paths[state.wave.attacks[0].pathId];
   const a = Math.atan2(road.pts[0].y, road.pts[0].x);
   const builds = state.slots.filter((s) => s.kind === 'build' && s.regionId === 0)

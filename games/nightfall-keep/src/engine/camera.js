@@ -10,6 +10,16 @@ export function setViewport(cam, w, h) {
   clampCamera(cam);
 }
 
+/** Frame world bounds in the part of the viewport left free by the HUD. */
+export function fitBounds(cam, bounds, margin, top, bottom) {
+  const width = (bounds.maxX - bounds.minX) * margin;
+  const height = (bounds.maxY - bounds.minY) * margin;
+  const availableHeight = Math.max(1, cam.viewH - top - bottom);
+  cam.zoom = Math.max(cam.minZoom, Math.min(cam.maxZoom, cam.viewW / width, availableHeight / height));
+  cam.x = (bounds.minX + bounds.maxX) / 2;
+  cam.y = (bounds.minY + bounds.maxY) / 2 - (top - bottom) / (2 * cam.zoom);
+}
+
 export function screenToWorld(cam, sx, sy) {
   return {
     x: (sx - cam.viewW / 2) / cam.zoom + cam.x,

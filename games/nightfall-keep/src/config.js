@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.19.0',
+  version: '0.20.0',
 };
 
 export const CONFIG = {
@@ -57,7 +57,10 @@ export const CONFIG = {
     maxZoom: 2.5,
     // Start zoom fits the owned land plus this margin factor on screen.
     fitMargin: 1.45,
-    startFitMargin: 1.06,
+    startFitMargin: 1.10,
+    hudTop: 108, // includes the campaign objective below the top bar
+    hudBottom: 90, // clears the action bar
+
   },
   save: {
     autosaveSeconds: 15,
