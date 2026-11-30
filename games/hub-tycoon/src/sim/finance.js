@@ -1,11 +1,11 @@
 import { CONFIG } from '../config.js';
-import { planeCosts, weeklyLeaseFee } from './fleet.js';
+import { planeResale, weeklyLeaseFee } from './fleet.js';
 
 export function companyValueBreakdown(state) {
   let fleet = 0;
   let airports = 0;
   for (const plane of state.planes) {
-    if (!plane.leased) fleet += planeCosts(state, plane.type).resale;
+    fleet += planeResale(state, plane);
   }
   for (const airport of Object.values(state.airports)) {
     for (const [kind, { price, asset }] of Object.entries(CONFIG.airports.upgrades)) {

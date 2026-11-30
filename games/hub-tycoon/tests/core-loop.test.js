@@ -163,7 +163,7 @@ test('moving a plane to the hangar and selling it', () => {
   const cash = s.cash;
   act(s, { type: 'sellPlane' });
   assert.equal(s.planes.length, 0);
-  assert.equal(s.cash - cash, CONFIG.planes.narrow.price * CONFIG.planes.narrow.resale);
+  assert.equal(s.cash - cash, Math.round(CONFIG.planes.narrow.price * CONFIG.fleet.depreciation.newResale));
 });
 
 test('closing a route parks its planes', () => {

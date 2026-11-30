@@ -13,7 +13,7 @@ import { initCompany, loanPayment, recordCompanyValue, weeklyOverhead } from './
 
 import { initYearReport, settleYearWeek } from './year-report.js';
 
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {

@@ -9,7 +9,7 @@ import { planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.j
 import { CITY, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus, weeklyDemand } from './sim/demand.js';
 import { fare } from './sim/flights.js';
-import { canServe, planeCosts, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
+import { canServe, planeCosts, planeResale, planeUnlocked, resaleAtAge, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, serviceQuote } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
@@ -92,11 +92,12 @@ function modelButton({ type, detail, enabled, compare }, action, ctx) {
 export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
   const model = CONFIG.planes[planeType];
   const route = routeById(state, routeId);
-  const { purchase, signing, maintenance, leaseWeek, resale } = planeCosts(state, planeType, route);
+  const { purchase, signing, maintenance, leaseWeek } = planeCosts(state, planeType, route);
   const weeks = CONFIG.fleet.lease.comparisonWeeks;
   const choices = [
-    { label: 'Kaufen', leased: false, today: purchase, weekly: maintenance, residual: resale },
-    { label: 'Leasen', leased: true, today: signing, weekly: maintenance + leaseWeek, residual: 0 },
+    { label: 'Kaufen', leased: false, today: purchase, weekly: maintenance,
+      addedValue: resaleAtAge(planeType, 0), residual: resaleAtAge(planeType, weeks) },
+    { label: 'Leasen', leased: true, today: signing, weekly: maintenance + leaseWeek, addedValue: 0, residual: 0 },
   ];
   const seasonalCost = ({ today, weekly, residual }) => today + weekly * weeks - residual;
   const scale = Math.max(...choices.map(seasonalCost));
@@ -106,20 +107,23 @@ export function acquisitionPanel(state, { planeType, routeId }, { choose, close 
       el('div', {}, el('b', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
         el('p', { class: 'muted' }, (route ? routeName(route) : 'Flugzeug für den Hangar') + ' · Kasse ' + exactPrice(state.cash)))),
     el('div', { class: 'acquisition-choices' }, ...choices.map((choice) => {
-      const { label, leased, today, weekly, residual } = choice;
+      const { label, leased, today, weekly, addedValue, residual } = choice;
       const affordable = state.cash >= today;
       return el('section', { class: 'acquisition-choice' },
         el('h3', {}, label),
         row('Heute', exactPrice(today)),
         row('Pro Woche', exactPrice(weekly)),
-        row(leased ? 'Bei Rückgabe' : 'Bei Verkauf', exactPrice(residual)),
+        el('div', { class: 'acquisition-value' },
+          el('span', {}, 'Änderung des Unternehmenswerts'),
+          el('strong', {}, exactPrice(addedValue - today))),
+        row(leased ? 'Rückgabe nach ' + weeks + ' Wo.' : 'Verkauf nach ' + weeks + ' Wo.', exactPrice(residual)),
         row(`Nach ${weeks} Wochen`, exactPrice(seasonalCost(choice))),
         el('meter', { class: 'acquisition-meter', min: 0, max: scale, value: seasonalCost(choice),
           'aria-label': 'Kosten nach ' + weeks + ' Wochen' }),
         el('button', { class: 'btn wide accent', disabled: affordable ? null : '', onclick: () => choose(leased) },
           affordable ? label + ' · ' + exactPrice(today) : 'Zu wenig Geld'));
     })),
-    el('p', { class: 'muted' }, 'Der Vergleich enthält Wartung und Verkauf oder Rückgabe am Ende. Treibstoff, Flughafengebühren und Verwaltung kommen bei beiden hinzu.'),
+    el('p', { class: 'muted' }, 'Eigene Flugzeuge verlieren mit jeder Woche etwas an Wert. Der Vergleich enthält Wartung und den Wert bei Verkauf oder Rückgabe. Treibstoff, Flughafengebühren und Verwaltung kommen hinzu.'),
     el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
   ];
 }
@@ -129,7 +133,8 @@ export function hangarPanel(state, retire, close) {
     el('h2', {}, 'Hangar'),
     ...state.planes.filter((plane) => plane.route === null).map((plane) => {
       const model = CONFIG.planes[plane.type];
-      const { resale, leaseWeek } = planeCosts(state, plane.type);
+      const { leaseWeek } = planeCosts(state, plane.type);
+      const resale = planeResale(state, plane);
       return el('div', { class: 'row' },
         el('div', {}, el('b', {}, model.name + ' #' + plane.id),
           el('p', { class: 'muted' }, plane.leased ? money(leaseWeek) + ' Leasingrate pro Woche' : money(resale) + ' bei Verkauf')),
@@ -373,7 +378,8 @@ export function fleetBar(state, ctx) {
   const hangar = state.planes.filter((p) => p.route === null);
   const flying = state.planes.length - hangar.length;
   const sell = hangar[0];
-  const key = JSON.stringify([options, hangar.length, flying, sell?.id, sell?.type, sell?.leased]);
+  const sellValue = sell ? planeResale(state, sell) : 0;
+  const key = JSON.stringify([options, hangar.length, flying, sell?.id, sell?.type, sell?.leased, sellValue]);
   const build = () => [
     el('div', { class: 'fleet-info' },
       el('span', { class: 'fleet-icon' }, icon('plane', 22)),
@@ -383,7 +389,7 @@ export function fleetBar(state, ctx) {
       : sell ? el('button', { class: 'btn fleet-model ghost', onclick: () => ctx.retirePlane(sell) },
       el('b', {}, CONFIG.planes[sell.type].name + (sell.leased ? ' zurückgeben' : ' verkaufen')),
       el('small', {}, sell.leased ? 'Spart ' + money(planeCosts(state, sell.type).leaseWeek) + ' pro Woche'
-        : '+' + money(planeCosts(state, sell.type).resale))) : null,
+        : '+' + money(sellValue))) : null,
   ];
   return [key, build];
 }

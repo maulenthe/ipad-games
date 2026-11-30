@@ -7,11 +7,11 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.24.0:** Der Bilanzknopf zeigt Monat, laufendes Jahr und letzten Jahresabschluss.
-- **Nächster Schritt:** Konkurrenz-Airline nach SOFORT-Auftrag 23:55. Ein Nachschub an weiteren Kapiteln und Entscheidungsvorschauen bleibt offen.
-- **Spielstand:** Version 20 beginnt die Jahresaufzeichnung mit der nächsten Wochenbilanz. Alte Monatsbilanzen bleiben erhalten.
-- **Technik:** `sim/year-report.js` summiert gebuchte Woche und Routen. Das Schließen einer Route sichert deren letzte Teilwoche.
-- **Tests:** `year-report.test.js` prüft Abrechnung, geschlossene Routen, Jahreswechsel und Migration.
+- **Stand v0.25.0:** Kauf und Leasing zeigen die Wertänderung vor der Bestätigung. Neue eigene Flugzeuge werden über zwei Jahre abgeschrieben.
+- **Nächster Schritt:** Konkurrenz-Airline nach SOFORT-Auftrag 23:55. Danach folgen Welt-Kampagne und restliche Entscheidungsvorschauen.
+- **Spielstand:** Version 21 speichert den Kauftag. Die alte Flotte behält den bisherigen Wert. Monats- und Jahresberichte bleiben erhalten.
+- **Technik:** `sim/fleet.js` bewertet die Maschine für Bilanz, Vorschau und Verkauf mit derselben Regel.
+- **Tests:** `company-value.test.js` prüft Kauf, Woche 1, Verkauf, Mindestwert und Migration.
 
 ## Als Nächstes
 
@@ -37,6 +37,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-030 Kauf und Leasing mit Wertvorschau – v0.25.0
 - HT-029 Laufendes Jahr und Jahresabschluss – v0.24.0
 - HT-028 Investitionsvorschau und Terminalstufen – v0.23.0
 - QA: Kopfleiste bei 1180 px und Tutorial-Abschluss in Berlin–Paris – v0.22.1
