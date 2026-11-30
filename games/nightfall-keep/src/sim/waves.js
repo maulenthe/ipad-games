@@ -52,11 +52,12 @@ export function planNight(state, n) {
   const queue = [];
   function addGroup(attack, group, start) {
     const count = Math.max(1, Math.round(group.count * scale * difficulty));
+    const spacing = group.spacing ?? N.spawnInterval;
     const { pathId, counts } = attack;
     counts[group.type] = (counts[group.type] ?? 0) + count;
     for (let i = 0; i < count; i++) {
       queue.push({ t: start, pathId, type: group.type });
-      start += N.spawnInterval;
+      start += spacing;
     }
     return start;
   }
@@ -64,11 +65,14 @@ export function planNight(state, n) {
   const rounds = schedule?.rounds[n - 1] ?? 1;
   const interval = schedule?.intervals?.[n] ?? schedule?.interval;
   if (rounds > 1) {
+    const formation = schedule.shieldFormation;
     for (let i = 0; i < rounds; i++) {
       // Rotate the front before switching troop types. Opening patrols stay small.
       const attack = attacks[i % attacks.length];
       const group = def.groups[Math.floor(i / attacks.length) % def.groups.length];
-      addGroup(attack, group, i * interval);
+      // Reinforce the first shield attack, giving the player one road to prioritise.
+      const reinforced = group.type === 'shieldbearer' && i === attacks.length && n >= formation?.firstNight;
+      addGroup(attack, reinforced ? { type: group.type, count: formation.count, spacing: formation.spacing } : group, i * interval);
     }
   } else {
     for (const attack of attacks) {

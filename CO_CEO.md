@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-039. Die einfache Verteidigung verliert auf sechs Kartenvarianten erstmals Burg-LP in Nacht 5–7. Die ausgebaute Festung gewinnt alle sechs Partien.
+- NK bleibt v1.0-Kandidat. Mauritz’ iPad-Freigabe steht aus. Als Nächstes folgt der gleichmäßige Druck in Endlos ab Nacht 10.
+- HT 9/9 im vorgeschlagenen Umfang. Mauritz’ Entscheidung zum Umfang und der iPad-Spieltest stehen aus.
+
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-036 liefert die freigegebenen Flughafen-Bilder und Vorher-Nachher-Werte für den nächsten Ausbau.
 - Als Nächstes folgen besser lesbare Stadthinweise. Mauritz’ Entscheidung zum v1.0-Umfang und der iPad-Spieltest stehen aus.
 
@@ -40,21 +44,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.
 - NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.
 - HT 6/9 auf `main` nach #50. Als Nächstes folgt die Jahresbilanz.
-
-- 30.11. · HT 6/9 mit HT-028. Ausbaukosten und Amortisation stehen vor dem Kauf im Flughafen-Panel. Die Reihe zeigt drei Terminalstufen.
-- HT als Nächstes: Jahresbilanz, dann Konkurrenz. Renditen schätzen Direktflüge und hängen von der aktuellen Flotte ab.
-- NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.
-
-- 30.11. · HT 6/9. Kopfleiste bei 1180 px geprüft, Tempo und Pause getrennt. Das Tutorial endet nach Schritt 5, die Monatsbilanz meldet sich am Bilanzknopf.
-- HT als Nächstes: Investitionen mit Rendite und einer einheitlichen Reihe von Terminal-Sprites.
-- NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.
-
-- 30.11. · NK 8/9 mit NK-029. Die Burg startet mittig. Plünderer, Wolf, Rammbock und Nachtkönig nutzen freigegebene PNGs.
-- NK als Nächstes: Einnahmen und Verluste der Morgenbilanz auf einen Blick. Die Freigabe braucht Mauritz’ iPad-Spieltest.
-- HT 6/9 auf `main` nach #47 mit Preisvorschau. Der Unternehmenswert ist bereits mit #45 übernommen.
-
-- 30.11. · NK 8/9 mit NK-028. Gebäude-Sprites, Turmpfade und nähere Startkamera stehen. Der erste Tutorial-Marker für eine Region bleibt antippbar.
-- NK braucht für die Freigabe Mauritz’ Spieltest auf dem echten iPad. Der QA-Befund zur Morgenbilanz bleibt im Backlog.
 
 ## Vorschläge an den CEO
 

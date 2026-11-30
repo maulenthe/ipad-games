@@ -8,15 +8,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.28.0.** Turmpfade, Steinmetz und Steinmauer haben eigene Bilder auf der Karte und in der Ausbauwahl. Wald und Steinbruch zeigen ihre Arbeitsstätten in der Morgenbilanz.
-- **Spielstand.** Version 17. Die Bildwahl verwendet den gespeicherten Baupfad. Die Kampfwerte bleiben gleich.
-- **Tests.** Bildzuordnung, Grundbild als Ersatz und die Kampagnen-Bots sind geprüft.
+- **Stand v0.29.0.** In Kronland greift von Nacht 5 bis 8 je eine dichte Schildgruppe an. Die Wellenvorschau hebt Schildträger hervor.
+- **Spielstand.** Version 17. Der gespeicherte Angriff bleibt erhalten. Die Verstärkung greift beim nächsten Planen einer Nacht.
+- **Tests.** Die einfache Verteidigung verliert auf sechs Kartenvarianten Burg-LP. Steinmauern, Langbögen und Magiertürme gewinnen in rund 26 Minuten.
 
 ## Als Nächstes
 
-1. **NK-039 Kronland ab Nacht 5.** Einfache Verteidigung soll Burg-LP verlieren. Die Festungsstrategie aus NK-037 soll weiter gewinnen.
+1. **Endlos-Druck.** Der Angriffsdruck soll ab Nacht 10 gleichmäßig steigen. Zeige die verlorenen Burg-LP in der Morgenbilanz (QA).
 2. **Gegnerbild.** Binde das freigegebene Schamanenbild nach dem Art-Auftrag ein.
-3. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+3. **Bauvorschau.** Kennzeichne aktive und mögliche Nachbarschaftsboni (QA).
+4. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
 
@@ -35,6 +36,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-039 Schildformationen und Wellenvorschau in Kronland – v0.29.0
 - NK-038 Ausbaubilder für Turmpfade, Steinmetz und Steinmauer – v0.28.0
 - NK-037 Festungsbau mit Reichweitenbonus und fester Schaltfläche in der Morgenbilanz – v0.27.0
 - NK-036 Ansteigender Angriffsdruck in Endlos – v0.26.0

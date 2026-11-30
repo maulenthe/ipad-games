@@ -46,6 +46,7 @@ export const THEME = {
     fire: '#ff9e5a',
     preview: '#e0645a',
     previewText: '#fff4ef',
+    shieldPreview: '#494a75',
     arrowShaft: '#fffaf0',
     flash: '#ffffff',
     wood: '#c4956a',
