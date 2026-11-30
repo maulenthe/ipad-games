@@ -10,6 +10,8 @@ Die Herkunft steht in `assets/ASSETS.md`, sobald die Action die Dateien erzeugt.
 Gegner zeigen ihre Rolle durch die Silhouette: Kapuze und Klinge, Schild, Wolfsprofil, Räder, Flügel, Stab, Keule oder Krone.
 Der Renderer lädt nur freigegebene Gegnerbilder aus dem Manifest. Schildträger, Oger und Fledermausschwarm tragen die freigegebenen Bilder mit Endung `-v3`. Für den Schamanen bleibt die Canvas-Figur. Unter der Figur liegt ein Schatten. Das Bild spiegelt sich horizontal mit der Laufrichtung. Der Canvas-Ersatz zeigt dieselbe Ausrüstung.
 
+Langbogen, Ballista, Feuer und Frost haben eigene Sprites. Karte und Ausbaukarte verwenden dieselbe Bildquelle. Der Steinmetz und die Steinmauer nutzen die freigegebenen Bilder. Das Grundbild oder die Canvas-Zeichnung bleibt als Ersatz verfügbar.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Tag | Nacht |

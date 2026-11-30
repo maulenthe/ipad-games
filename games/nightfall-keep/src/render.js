@@ -1,6 +1,6 @@
 import { buildingDef, isFrontier } from './sim/rules.js';
 import { synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite } from './sprites.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { oval, softLight, canopy, strikeLines, synergyText, archerBow } from './drawing.js';
@@ -24,8 +24,6 @@ const FOG_LIFT = 0.9; // seconds: fog fades when a region is conquered
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
 export function createRenderer(canvas) {
-  const archerSprite = loadSprite('tower-archer');
-  const mageSprite = loadSprite('tower-mage');
   const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type =>
     [type, loadSprite(`enemy-${enemySpriteVariants[type] ?? type}`)]));
   const farmSprite = loadSprite('farm');
@@ -611,8 +609,8 @@ export function createRenderer(canvas) {
     if (!b) { builtAt.delete(s.id); return; }
     if (b.ruined) { builtAt.delete(s.id); drawRuin(s); return; }
     let rec = builtAt.get(s.id);
-    if (!rec || rec.type !== b.type || rec.level !== b.level) {
-      rec = { type: b.type, level: b.level, t0: primed ? now : now - BUILD_ANIM };
+    if (!rec || rec.type !== b.type || rec.level !== b.level || rec.path !== b.path) {
+      rec = { type: b.type, level: b.level, path: b.path, t0: primed ? now : now - BUILD_ANIM };
       builtAt.set(s.id, rec);
     }
     const k = Math.min(1, (now - rec.t0) / BUILD_ANIM);
@@ -640,14 +638,14 @@ export function createRenderer(canvas) {
       if (flash || !drawSprite(ctx, houseSprite, s.x, s.y - 6, 61)) drawHouse(s.x, s.y, flash);
     }
     else if (b.type === 'archer') {
-      if (!drawSprite(ctx, archerSprite, s.x, s.y - 5, 64)) {
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
         drawTower(s.x, s.y, flash);
         oval(ctx, s.x, s.y - 6, 11, 9, P.stone);
         archerBow(ctx, s.x, s.y - 6, 10);
       }
     }
     else if (b.type === 'mage') {
-      if (flash || !drawSprite(ctx, mageSprite, s.x, s.y - 5, 64)) {
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
         drawTower(s.x, s.y, flash, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
         ctx.fillStyle = A.grove;
         ctx.beginPath(); ctx.moveTo(s.x, s.y - 23); ctx.lineTo(s.x + 9, s.y - 8);
@@ -673,7 +671,9 @@ export function createRenderer(canvas) {
     else if (b.type === 'lumber') {
       if (flash || !drawSprite(ctx, lumberSprite, s.x, s.y - 5, 61)) drawLumber(s.x, s.y, flash);
     }
-    else if (b.type === 'mason') drawMason(s.x, s.y, flash);
+    else if (b.type === 'mason' && (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 4, 64))) {
+      drawMason(s.x, s.y, flash);
+    }
     if (b.level > 1) {
       const first = firstPaths[b.type] === b.path;
       if (b.type === 'archer' || b.type === 'mage') {

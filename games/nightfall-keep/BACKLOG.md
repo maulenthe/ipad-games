@@ -8,14 +8,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.27.0.** Palisaden und Steinmauern geben nahen Bogentürmen +115 Reichweite. Die Morgenbilanz hält „Weiterbauen“ sichtbar und klappt weitere Schäden ein.
-- **Spielstand.** Version 17. Die bereits geplante Nacht bleibt erhalten. Endlos legt ab Nacht 32 alle zwei Nächte 50 % der Grundgegnerzahl nach.
-- **Tests.** Kronland mit 1,5-facher Gegnerzahl. Steinmauern 178 Burg-LP, Langbögen 196, kombiniert 236 im Median. Endlos endet im Median in Nacht 38.
+- **Stand v0.28.0.** Turmpfade, Steinmetz und Steinmauer haben eigene Bilder auf der Karte und in der Ausbauwahl. Wald und Steinbruch zeigen ihre Arbeitsstätten in der Morgenbilanz.
+- **Spielstand.** Version 17. Die Bildwahl verwendet den gespeicherten Baupfad. Die Kampfwerte bleiben gleich.
+- **Tests.** Bildzuordnung, Grundbild als Ersatz und die Kampagnen-Bots sind geprüft.
 
 ## Als Nächstes
 
-1. **Turm-Ausbaubilder.** Binde die freigegebenen Bilder für Langbogen, Ballista, Feuer, Frost und Steinmetz ein. Binde den Schamanen nach dem Art-Auftrag ein.
-2. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+1. **NK-039 Kronland ab Nacht 5.** Einfache Verteidigung soll Burg-LP verlieren. Die Festungsstrategie aus NK-037 soll weiter gewinnen.
+2. **Gegnerbild.** Binde das freigegebene Schamanenbild nach dem Art-Auftrag ein.
+3. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
 
@@ -34,6 +35,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-038 Ausbaubilder für Turmpfade, Steinmetz und Steinmauer – v0.28.0
 - NK-037 Festungsbau mit Reichweitenbonus und fester Schaltfläche in der Morgenbilanz – v0.27.0
 - NK-036 Ansteigender Angriffsdruck in Endlos – v0.26.0
 - NK-035 Kürzeres Nachtende und freie Sicht auf die Karte – v0.25.0

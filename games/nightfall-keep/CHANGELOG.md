@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.28.0 – 2026-11-30 · Sieh, welchen Ausbau du wählst
+
+- Langbogen, Ballista, Feuer und Frost zeigen eigene Bilder vor dem Ausbau und auf der Karte. Auch beim Umrüsten siehst du Bild, Werte und Preis.
+- Sieh den Steinmetz auf der Karte und die Steinmauer in der Ausbaukarte. Die Morgenbilanz zeigt Holzfäller und Steinmetz neben dem jeweiligen Vorteil für deine Festung.
+- Die Eroberungsvorschau zeigt, wie viele neue Angriffswege entstehen und welchen bisherigen Weg sie ersetzen.
+
 ## v0.27.0 – 2026-11-30 · Mauern und Türme halten zusammen
 
 - Baue einen Bogenturm nahe an eine Palisade oder Steinmauer. Er erhält jetzt +115 Reichweite. Die Vorschau zeigt den Bonus vor dem Bauen.
