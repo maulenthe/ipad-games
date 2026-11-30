@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.21.0 – 2026-11-30 · Deinen Unternehmenswert verfolgen
+
+- Die Kopfleiste zeigt deinen Unternehmenswert und seinen Wochenverlauf. Tippe auf die Zahl, um Kasse, Eigenflotte, Flughafenausbau und Restschuld getrennt zu sehen.
+- Der dritte Stern neuer Kampagnenpartien verlangt ein Passagierziel und einen Mindestwert. Die Schlussbilanz nennt fehlende Passagiere und den noch fehlenden Betrag.
+- Im Freien Spiel zählt dein höchster Unternehmenswert an einem Wochenabschluss. Laufende Kampagnen behalten ihre Sternziele.
+
 ## v0.20.0 – 2026-11-30 · Neue Städte und ruhigere Terminals
 
 - Ab Woche 2 erscheinen neue Städte. Tippe auf die Ankündigung, um ihren Standort auf der Karte zu sehen.

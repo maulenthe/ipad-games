@@ -1,6 +1,6 @@
 // Side-panel and fleet-bar content (DOM only, reads state, dispatches actions).
 import { CONFIG } from './config.js';
-import { el, icon } from './ui.js';
+import { el, icon, valueChart } from './ui.js';
 import { destinationColor, symbolIcon } from './shapes.js';
 import { routeColor } from './render.js';
 import { THEME } from './theme.js';
@@ -15,7 +15,7 @@ import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
-import { bankruptcyForecast, loanPayment, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
+import { bankruptcyForecast, companyValueBreakdown, loanPayment, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 
 function symbol(cityId) {
@@ -32,6 +32,8 @@ function waitingFor(state, at, next) {
 function row(label, value, cls) {
   return el('div', { class: `row ${cls ?? ''}` }, el('span', {}, label), el('b', {}, value));
 }
+
+const exactPrice = (amount) => int(amount === 0 ? 0 : amount) + ' €';
 
 const P = CONFIG.pricing;
 const pct = (f) => `${f > 1 ? '+' : '−'}${Math.round(Math.abs(f - 1) * 100)} %`;
@@ -96,7 +98,6 @@ export function acquisitionPanel(state, { planeType, routeId }, { choose, close 
   ];
   const seasonalCost = ({ today, weekly, residual }) => today + weekly * weeks - residual;
   const scale = Math.max(...choices.map(seasonalCost));
-  const exactPrice = (amount) => int(amount) + ' €';
   return [
     el('h2', {}, model.name + ' · Kauf oder Leasing'),
     el('div', { class: 'acquisition-model' }, planePreview(planeType, 136),
@@ -410,19 +411,24 @@ export function monthReport(state, ctx) {
 }
 
 export function scenarioResult(state, progress, { retry, next, nextLocked, loss, menu }) {
-  const { name, delivered, stars, targets } = progress;
+  const { name, delivered, stars, targets, value, valueTarget } = progress;
   return [
     el('h2', {}, stars ? 'Kapitel geschafft' : 'Kapitel beendet'),
     el('p', {}, name + ' · ' + stars + ' von ' + targets.length + ' Sternen'),
     loss ? el('p', { class: 'warn-text' }, loss) : null,
     row('Passagiere am Ziel', int(delivered)),
+    valueTarget ? row('Unternehmenswert', exactPrice(value)) : null,
     el('ul', { class: 'result-targets' }, ...targets.map((target, i) => {
       const missing = Math.max(0, target - delivered);
+      const valueMissing = valueTarget && i === targets.length - 1 ? Math.max(0, valueTarget - value) : 0;
       const earned = !loss && i < stars;
       return el('li', {},
         el('strong', {}, el('span', { class: earned ? 'result-star earned' : 'result-star', 'aria-hidden': 'true' },
           icon('star', 16)), ' Stern ' + (i + 1) + ' · ' + int(target)),
-        el('span', {}, missing ? 'Es fehlen ' + int(missing) : loss ? 'Nicht gewertet' : 'Erreicht'));
+        el('span', {}, loss ? 'Nicht gewertet' : missing || valueMissing
+          ? 'Es fehlen ' + [missing ? int(missing) + ' Passagiere' : null,
+            valueMissing ? exactPrice(valueMissing) + ' Unternehmenswert' : null].filter(Boolean).join(' und ')
+          : 'Erreicht'));
     })),
     state.lastWeek ? row('Gewinn letzte Woche', money(state.lastWeek.profit), state.lastWeek.profit < 0 ? 'bad' : 'good') : null,
     row('Reputation', int(state.reputation) + ' / ' + CONFIG.reputation.max),
@@ -430,6 +436,28 @@ export function scenarioResult(state, progress, { retry, next, nextLocked, loss,
     next ? el('button', { class: 'btn wide', onclick: next }, 'Nächstes Kapitel spielen') : null,
     nextLocked ? el('p', { class: 'muted' }, 'Erreiche einen Stern, um das nächste Kapitel freizuschalten.') : null,
     el('button', { class: 'btn wide', onclick: menu }, 'Hauptmenü'),
+  ];
+}
+
+export function companyPanel(state, freeRecord, close) {
+  const parts = companyValueBreakdown(state);
+  return [
+    el('h2', {}, 'Unternehmenswert'),
+    row('Gesamtwert', exactPrice(parts.total)),
+    row('Kasse', exactPrice(parts.cash)),
+    row('Eigene Flugzeuge · Verkaufswert', exactPrice(parts.fleet)),
+    row('Flughafenausbau · Baukosten', exactPrice(parts.airports)),
+    row('Restschuld', exactPrice(-parts.loan)),
+    state.lastWeek ? row('Gewinn letzte Woche', exactPrice(state.lastWeek.profit), state.lastWeek.profit < 0 ? 'bad' : 'good') : null,
+    el('h3', {}, 'Verlauf je Woche'),
+    valueChart(state.company.history),
+    el('div', { class: 'value-range muted' },
+      el('span', {}, exactPrice(state.company.history[0].value)),
+      el('span', {}, exactPrice(state.company.history.at(-1).value))),
+    row('Bestwert dieser Partie', exactPrice(state.company.best)),
+    state.mode === 'free' && freeRecord ? row('Bestwert im Freien Spiel', exactPrice(freeRecord)) : null,
+    state.company.starTarget ? row('Zielwert für den dritten Stern', exactPrice(state.company.starTarget)) : null,
+    el('button', { class: 'btn wide', onclick: close }, 'Schließen'),
   ];
 }
 

@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { companyValueBreakdown } from './finance.js';
 
 export function scenarioFor(mode) {
   return Object.hasOwn(CONFIG.scenarios, mode) ? CONFIG.scenarios[mode] : null;
@@ -42,10 +43,14 @@ export function scenarioProgress(state) {
   const scenario = scenarioFor(state.mode);
   if (!scenario) return null;
   const delivered = state.stats.delivered;
-  const stars = scenario.passengers.filter((target) => delivered >= target).length;
+  const valueTarget = state.company?.starTarget ?? null;
+  const value = valueTarget === null ? null : companyValueBreakdown(state).total;
+  const stars = scenario.passengers.filter((target, index) =>
+    delivered >= target && (index < scenario.passengers.length - 1 || valueTarget === null || value >= valueTarget)).length;
   return {
     name: scenario.name, delivered, stars, targets: scenario.passengers,
     remaining: Math.max(0, Math.ceil((state.scenarioEndDay ?? scenario.days) - state.day)),
+    ...(valueTarget === null ? {} : { value, valueTarget }),
   };
 }
 
