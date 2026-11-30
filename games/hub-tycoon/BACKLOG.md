@@ -7,15 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.29.0.** „Transatlantik“ verbindet London und New York. Ein Stern in Alpenkreuz schaltet das Kapitel frei. Es dauert bei 1× rund 24 Minuten.
-- **Spielstand.** Version 23. Das Kapitel nutzt die vorhandenen Routen, Flugzeuge und Abrechnungen.
-- **Tests.** Kauf- und Leasing-Bots gewinnen mit beiden Profilen. Eine untätige Airline scheitert am Ruf.
+- **Stand v0.30.0.** Der Flughafen-Baukasten zeigt bebilderte Karten und die Wirkung der nächsten Stufe. Die Vorschau berücksichtigt die höhere Terminalkapazität am Hub.
+- **Spielstand.** Version 23. Das Flughafen-Panel liest die vorhandenen Ausbaustufen.
+- **Tests.** Vorschauen entsprechen dem jeweiligen Ausbau. Die Kampagnen-Bots prüfen Kauf und Leasing für „Transatlantik“.
 
 ## Als Nächstes
 
 1. **Freigabe.** Mauritz prüft den Umfang Europa plus „Transatlantik“ und spielt das Spiel auf seinem iPad.
-2. **Grafik und Übersicht.** Binde die freigegebenen Grafiken für den Flughafen-Ausbau ein.
-3. **QA und Balance.** Prüfe die Zeit bis zur ersten Ankunft in Berlin–Paris, die Anschluss-Anzeige und die Balance im Europanetz.
+2. **Stadthinweise.** Stelle Anschlussfristen ohne Umbruch dar. Hebe Hinweise auf neue Städte besser vom Kartenpapier ab.
+3. **QA und Balance.** Verkürze die Wartezeit bis zur ersten Ankunft in Berlin–Paris. Prüfe die Balance im Europanetz.
 
 ## Später
 
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-036 Flughafen-Baukasten mit Ausbaubildern und Vorher-Nachher-Werten – v0.30.0
 - HT-035 Kampagnenkapitel „Transatlantik“ mit Widebody und Nordatlantik-Karte – v0.29.0
 - HT-034 Entscheidungsvorschauen für Profil, Hub und Streckenausbau – v0.28.0
 - HT-033 Wochenverlust und Vorlauf für Nordlicht Air – v0.27.0
