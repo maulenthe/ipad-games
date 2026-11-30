@@ -52,14 +52,17 @@ test('the estimate counts the first negative close and the insolvency grace peri
   assert.equal(bankruptcyForecast(state), null);
 });
 
-test('new administration costs scale with the fleet and old accounts have no loan', () => {
+test('free play includes the first two aircraft and old accounts have no loan', () => {
   const state = createNewGame('free', 42, 'premium');
   const E = CONFIG.economy;
-  assert.equal(weeklyOverhead(state), E.overheadBase + E.overheadPerPlane);
+  assert.equal(weeklyOverhead(state), E.overheadBase);
   assert.ok(applyAction(state, { type: 'buyPlane', model: 'turboprop' }).ok);
-  assert.equal(weeklyOverhead(state), E.overheadBase + 2 * E.overheadPerPlane);
+  assert.equal(weeklyOverhead(state), E.overheadBase);
+  assert.ok(applyAction(state, { type: 'buyPlane', model: 'turboprop' }).ok);
+  assert.equal(weeklyOverhead(state), E.overheadBase + E.overheadPerPlane);
   const old = JSON.parse(serialize(state));
   old.saveVersion = 12;
+  old.quietStart = false;
   delete old.loanBalance;
   delete old.week.loanInterest;
   delete old.month.loanPrincipal;
@@ -68,4 +71,14 @@ test('new administration costs scale with the fleet and old accounts have no loa
   assert.equal(migrated.loanBalance, 0);
   assert.equal(migrated.week.loanInterest, 0);
   assert.equal(migrated.month.loanPrincipal, 0);
+});
+
+
+test('the insolvency estimate uses current administration costs and preserves the previous result', () => {
+  const state = createNewGame('free', 7);
+  state.lastWeek = { profit: -12_000, overhead: 20_000 };
+  state.cash = 20_000;
+  assert.equal(bankruptcyForecast(state), null);
+  assert.equal(state.lastWeek.profit, -12_000);
+  assert.equal(state.lastWeek.overhead, 20_000);
 });

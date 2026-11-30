@@ -15,7 +15,7 @@ import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
-import { bankruptcyForecast, companyValueBreakdown, loanPayment, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
+import { bankruptcyForecast, companyValueBreakdown, loanPayment, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 import { priceForecast } from './sim/route-forecast.js';
 import { investmentForecasts } from './sim/investments.js';
@@ -469,9 +469,10 @@ export function monthReport(state, ctx) {
     row('Slotgebühren', `−${money(t.slots)}`),
     t.hubs ? row('Hub-Gebühren', `−${money(t.hubs)}`) : null,
     row('Verwaltung', `−${money(t.overhead)}`),
-    el('p', { class: 'muted' }, state.profile === 'classic'
-      ? 'In diesem Spielstand zahlt die Airline eine feste Verwaltungspauschale.'
-      : 'Die Verwaltung berechnet einen Grundbetrag und einen Beitrag pro Flugzeug.'),
+    el('p', { class: 'muted' }, usesFreePlayOverhead(state)
+      ? `Die Grundgebühr deckt ${CONFIG.economy.freeIncludedPlanes} Flugzeuge ab. Für jedes weitere Flugzeug zahlst du einen Beitrag.`
+      : state.profile === 'classic' ? 'Die Airline zahlt eine feste Verwaltungspauschale.'
+        : 'Die Verwaltung berechnet einen Grundbetrag und einen Beitrag pro Flugzeug.'),
     t.loanInterest ? row('Kreditzinsen', money(-t.loanInterest)) : null,
     t.loanPrincipal ? row('Kredit getilgt', money(t.loanPrincipal)) : null,
     row(t.profit < 0 ? 'Verlust' : 'Gewinn', money(t.profit), t.profit < 0 ? 'bad total' : 'good total'),

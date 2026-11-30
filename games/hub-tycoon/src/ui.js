@@ -325,14 +325,14 @@ export function createUI(root, handlers) {
         if (ico === 'chart') {
           return el('button', { class: className + ' resource-button', 'aria-label': 'Unternehmenswert ' + value,
             onclick: handlers.onCompany },
-          el('span', {}, el('small', {}, 'Unternehmenswert'), el('b', {}, value)), valueChart(detail, true));
+          ...content, valueChart(detail, true));
         }
         if (ico === 'cash') {
           const weeks = detail;
           const warning = weeks === null ? '' : ' · Pleite droht in ' + weeks + (weeks === 1 ? ' Woche' : ' Wochen');
           return el('button', { class: className + ' resource-button finance-button',
             'aria-label': 'Finanzen · Kasse ' + value + warning, onclick: handlers.onFinance }, ...content,
-          weeks === null ? null : el('span', { class: 'finance-count', 'aria-hidden': 'true' }, weeks + ' W'));
+          weeks === null ? null : el('span', { class: 'finance-count', 'aria-hidden': 'true' }, `Pleite in ${weeks} Wo.`));
         }
         if (ico === 'rep') {
           return el('button', { class: className + ' resource-button',

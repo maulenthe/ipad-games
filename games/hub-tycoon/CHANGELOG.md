@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.25.1 – 2026-11-30 · Die erste Route kann sich tragen
+
+- Im Freien Spiel decken 8.000 € Verwaltung pro Woche deine ersten zwei Flugzeuge ab. Ab dem dritten Flugzeug steigt der Betrag mit der Flotte.
+- Die Kasse zeigt „Pleite in … Wo.“, wenn das Geld bei gleichem Verlust knapp wird. Beim Erscheinen erklärt ein Hinweis, wo du die Rechnung prüfen kannst.
+- Unternehmenswert, Kasse, Datum und Ruf stehen auf derselben Höhe. Tippe auf den Unternehmenswert für die Werte von Kasse und Flotte.
+
 ## v0.25.0 – 2026-11-30 · Flugzeugkauf mit klarem Wertvergleich
 
 - Kauf und Leasing zeigen vor der Wahl die Zahlung heute, die Wochenkosten und die Änderung des Unternehmenswerts.

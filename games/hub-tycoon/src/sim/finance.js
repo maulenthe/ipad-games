@@ -35,8 +35,15 @@ export function recordCompanyValue(state) {
   company.best = Math.max(total, company.best ?? total);
 }
 
+export function usesFreePlayOverhead(state) {
+  return state.mode === 'free' && state.quietStart;
+}
+
 export function weeklyOverhead(state) {
   const E = CONFIG.economy;
+  if (usesFreePlayOverhead(state)) {
+    return E.overheadBase + Math.max(0, state.planes.length - E.freeIncludedPlanes) * E.overheadPerPlane;
+  }
   return state.profile === 'classic' ? E.overheadPerWeek : E.overheadBase + state.planes.length * E.overheadPerPlane;
 }
 
@@ -60,7 +67,10 @@ export function bankruptcyForecast(state) {
   if (!state.lastWeek) return null;
   const { profit, loanInterest = 0, leasing = 0 } = state.lastWeek;
   const payment = loanPayment(state.loanBalance);
-  // Use the last operating result and substitute current loan and lease obligations.
-  const loss = payment.principal + payment.interest + weeklyLeasing(state) - (profit + loanInterest + leasing);
+  const overhead = weeklyOverhead(state);
+  const pastOverhead = state.lastWeek.overhead ?? overhead;
+  // Substitute current finance and administration costs into the last operating result.
+  const currentCosts = payment.principal + payment.interest + weeklyLeasing(state) + overhead;
+  const loss = currentCosts - (profit + loanInterest + leasing + pastOverhead);
   return loss > 0 ? Math.floor(state.cash / loss) + grace : null;
 }
