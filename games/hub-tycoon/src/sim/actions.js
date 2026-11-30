@@ -12,6 +12,7 @@ import { canServe, createPlane, placePlane, planeCosts, planeUnlocked } from './
 import { upgradePrice } from './airport.js';
 import { capacity } from './demand.js';
 import { waitingTotal } from './state.js';
+import { recordYearRoute } from './year-report.js';
 
 const fail = (reason) => ({ ok: false, reason });
 
@@ -45,6 +46,7 @@ function closeRoute(state, { routeId }) {
     if (plane.route === routeId) parkPlane(plane);
     if (plane.pendingRoute === routeId) plane.pendingRoute = null;
   }
+  recordYearRoute(state.year, route, route.week);
   state.routes = state.routes.filter((r) => r.id !== routeId);
   // Passengers waiting for a destination that is no longer served stay until they give up.
   return { ok: true };

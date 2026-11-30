@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.24.0 – 2026-11-30 · Wie läuft dein Geschäftsjahr?
+
+- Der Bilanzknopf zeigt jetzt auch das laufende Jahr. Vergleiche Umsatz, Kosten, Gewinn und den Unternehmenswert seit der ersten erfassten Woche.
+- Sieh auf einen Blick, welche Route den größten Gewinn bringt und wo die Kosten überwiegen. Eingestellte Routen bleiben im Bericht.
+- Nach Woche 52 bleibt der letzte Jahresabschluss abrufbar. Bei alten Partien füllt die nächste Wochenbilanz den neuen Bericht.
+
 ## v0.23.0 – 2026-11-30 · Was bringt der Ausbau?
 
 - Lounge, Stadtwerbung und Wartungshangar zeigen ihre Kosten, den geschätzten Ertrag pro Woche und wann sich die Ausgabe bezahlt macht.

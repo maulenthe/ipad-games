@@ -12,7 +12,7 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport, yearReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel } from './panels.js';
 import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyForecast, companyValueBreakdown } from './sim/finance.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
@@ -33,6 +33,12 @@ const lastScenario = Object.keys(CONFIG.scenarios).length - 1;
 meta.unlockedScenario = Math.max(scenarioIndex(state.mode),
   Number.isInteger(meta.unlockedScenario) ? Math.max(0, Math.min(lastScenario, meta.unlockedScenario)) : 0);
 saver.saveMeta(meta);
+
+function openAccounts(period = 'month') {
+  const ctx = { closeModal: () => ui.closeModal(), show: openAccounts };
+  const content = period === 'month' ? monthReport(state, ctx) : yearReport(state, ctx, period === 'closed');
+  ui.openModal(...content);
+}
 
 function tutorialPaused() {
   const event = tutorialStep(meta, state)?.event;
@@ -182,7 +188,7 @@ const ui = createUI(document.getElementById('ui'), {
     advance('report');
     seenMonth = state.lastMonth?.no ?? 0;
     ui.setReportBadge(false);
-    ui.openModal(...monthReport(state, { closeModal: () => ui.closeModal() }));
+    openAccounts();
   },
   onToggleDev() { devOverlay = !devOverlay; if (!devOverlay) ui.setDev(null); },
   getExportCode: () => saver.exportCode(state),

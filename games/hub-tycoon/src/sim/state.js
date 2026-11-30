@@ -11,7 +11,9 @@ import { scenarioFor, scenarioOpeningMinute, scenarioProgress } from './scenario
 import { newUpgrades } from './airport.js';
 import { initCompany, loanPayment, recordCompanyValue, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 19;
+import { initYearReport, settleYearWeek } from './year-report.js';
+
+export const SAVE_VERSION = 20;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -86,7 +88,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     events: [], // { id, day, text } – UI shows new ones as toasts
     nextEventId: 1,
   };
-  return initCompany(state, scenario?.valueTarget);
+  return initYearReport(initCompany(state, scenario?.valueTarget));
 }
 
 export function isOver(state) {
@@ -148,6 +150,7 @@ export function weekSettlement(state) {
   if (earned) pushEvent(state, 'Jahresgewinn: +' + earned + ' Entwicklungspunkte.');
   state.lastWeek = w;
   recordCompanyValue(state);
+  settleYearWeek(state, weekNo, w);
   state.week = emptyWeek();
   for (const k of Object.keys(state.month)) state.month[k] += w[k] ?? 0;
   if (weekNo % CONFIG.report.weeksPerMonth === 0) monthSettlement(state);

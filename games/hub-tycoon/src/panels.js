@@ -388,12 +388,61 @@ export function fleetBar(state, ctx) {
   return [key, build];
 }
 
+function reportTabs(active, show) {
+  return el('div', { class: 'report-tabs', role: 'group', 'aria-label': 'Bilanzzeitraum' },
+    ...[['month', 'Monat'], ['year', 'Jahr']].map(([period, name]) =>
+      el('button', { class: 'btn' + (active === period ? ' accent' : ''), 'aria-pressed': String(active === period),
+        onclick: () => show(period) }, name)));
+}
+
+export function yearReport(state, ctx, closed = false) {
+  const year = closed ? state.lastYear : state.year;
+  const first = (year.number - 1) * CONFIG.time.weeksPerYear;
+  const empty = year.lastWeek < year.firstWeek;
+  const firstWeek = year.firstWeek - first;
+  const lastWeek = year.lastWeek - first;
+  const period = 'Woche ' + firstWeek + (firstWeek === lastWeek ? '' : ' bis ' + lastWeek);
+  const profit = year.revenue - year.costs;
+  const growth = year.endValue - year.startValue;
+  const routes = Object.values(year.routes).sort((a, b) => (b.revenue - b.costs) - (a.revenue - a.costs) || a.id - b.id);
+  const scale = Math.max(1, year.revenue, year.costs);
+  const routeResult = (label, route) => {
+    const result = route.revenue - route.costs;
+    return el('div', { class: 'year-route' },
+      el('span', { class: 'muted' }, label),
+      el('b', {}, el('i', { class: 'swatch', style: 'background:' + THEME.routes[route.colorIndex % THEME.routes.length] }),
+        routeName(route)), el('span', { class: result < 0 ? 'year-loss' : 'year-profit' }, money(result)));
+  };
+  return [
+    el('h2', {}, 'Jahresbilanz · Jahr ' + year.number),
+    reportTabs('year', ctx.show),
+    state.lastYear ? el('div', { class: 'report-tabs year-select', role: 'group', 'aria-label': 'Jahr wählen' },
+      el('button', { class: 'btn' + (closed ? '' : ' accent'), 'aria-pressed': String(!closed), onclick: () => ctx.show('year') }, 'Laufendes Jahr'),
+      el('button', { class: 'btn' + (closed ? ' accent' : ''), 'aria-pressed': String(closed), onclick: () => ctx.show('closed') },
+        'Abschluss Jahr ' + state.lastYear.number)) : null,
+    empty ? el('p', {}, 'Die erste Wochenbilanz füllt diese Übersicht.') : el('div', { class: 'year-report' },
+      el('p', { class: 'muted' }, period + (closed ? '' : ' · bisher')),
+      row('Umsatz', money(year.revenue)),
+      el('progress', { class: 'year-revenue', max: scale, value: year.revenue, 'aria-label': 'Umsatz' }),
+      row('Betriebskosten', money(year.costs)),
+      el('progress', { class: 'year-costs', max: scale, value: year.costs, 'aria-label': 'Betriebskosten' }),
+      row(profit < 0 ? 'Verlust' : 'Gewinn', money(profit), profit < 0 ? 'bad total' : 'good total'),
+      el('h4', { class: 'report-h' }, 'Unternehmenswert'),
+      row(money(year.startValue) + ' → ' + money(year.endValue), money(growth), growth < 0 ? 'bad' : 'good'),
+      routes.length ? el('div', { class: 'year-routes' },
+        routeResult(routes.length === 1 ? 'Einzige Route' : 'Beste Route', routes[0]),
+        routes.length > 1 ? routeResult('Schwächste Route', routes.at(-1)) : null) : null),
+    el('button', { class: 'btn wide accent', onclick: ctx.closeModal }, 'Weiterspielen'),
+  ];
+}
+
 /** Monthly report (modal content). */
 export function monthReport(state, ctx) {
   const m = state.lastMonth;
   if (!m) {
     return [
       el('h2', {}, 'Monatsbilanz'),
+      reportTabs('month', ctx.show),
       el('p', {}, `Die erste Monatsbilanz erscheint nach ${CONFIG.report.weeksPerMonth} Wochen.`),
       el('button', { class: 'btn wide', onclick: ctx.closeModal }, 'Schließen'),
     ];
@@ -404,6 +453,7 @@ export function monthReport(state, ctx) {
   const scale = Math.max(1, ...routes.map(({ profit }) => Math.abs(profit)));
   return [
     el('h2', {}, `Monatsbilanz ${m.no}`),
+    reportTabs('month', ctx.show),
     el('p', { class: 'muted' }, `Letzte ${CONFIG.report.weeksPerMonth} Wochen · ${int(t.delivered)} Passagiere am Ziel · ${int(t.transfers ?? 0)} Umstiege`),
     row('Ticketumsatz', money(t.revenue - (t.loungeRevenue ?? 0))),
     t.loungeRevenue ? row('Lounge-Erlöse', money(t.loungeRevenue)) : null,

@@ -9,8 +9,10 @@ import { SAVE_VERSION, createState } from './state.js';
 import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 import { initCompany } from './finance.js';
+import { initYearReport } from './year-report.js';
 
 const STEPS = {
+  19: initYearReport,
   18: (s) => {
     for (const airport of Object.values(s.airports)) {
       airport.upgrades.marketing = 0;

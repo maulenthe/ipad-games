@@ -226,6 +226,17 @@ textarea {
 .row.total { font-size: 17px; border-bottom: none; }
 .report-h { margin: 16px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--c-inkSoft); }
 .report { font-variant-numeric: tabular-nums; font-size: 15px; }
+.report-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.report-tabs .btn { flex: 1; }
+.year-select .btn { font-size: 14px; }
+.year-report progress { display: block; width: 100%; height: 10px; margin-bottom: 5px; }
+.year-revenue { accent-color: var(--c-good); }
+.year-costs { accent-color: var(--c-danger); }
+.year-routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 12px 0; }
+.year-route { display: grid; gap: 3px; padding: 8px; border: 1px solid var(--c-panelLine); border-radius: var(--r-button); }
+.year-profit { color: var(--c-good); }
+.year-loss { color: var(--c-danger); }
+.year-route .swatch { margin-right: 7px; vertical-align: middle; }
 .report-row { display: grid; grid-template-columns: 1fr 56px 52px 92px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--c-panelLine); }
 .report-row > :not(:first-child) { text-align: right; }
 .report-row.head { font-size: 13px; color: var(--c-inkSoft); }
