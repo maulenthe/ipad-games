@@ -21,6 +21,8 @@ Für Schatten, Verläufe und Flughafen-Ausbau nutze `src/drawing.js`. Die Palett
 Die Bild-KI erzeugt aus `assets/requests.json` transparente Sprites im Stil aus `assets/style.txt`.
 Die Herkunft steht nach der Erzeugung in `assets/ASSETS.md`. Zeichne Flugzeuge und Flughäfen auf Canvas, solange ein Sprite fehlt.
 
+Die Karte für „Transatlantik“ zeigt die Ostküste Nordamerikas, Grönland und Island. Der Schriftzug „NORDATLANTIK“ kennzeichnet die neue Karte. Küste und Meer nutzen die bestehende Palette.
+
 Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Release.
 
 ## Formen und Details
@@ -28,7 +30,7 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Flughäfen: weiße Kreise mit Anthrazit-Rand (Größe nach Stadtgröße S/M/L), Name in kleinem, sauberem Label daneben.
   Hubs bekommen einen doppelten Ring.
 - Routen: weiche Bögen (quadratische Kurven), Linienstärke 6 px, abgerundete Enden; mehrere Routen zwischen Gebieten nebeneinander versetzt.
-- Flugzeuge: Turboprop, Narrowbody und Widebody haben je ein Bild aus der Draufsicht. Auf der Karte dreht sich die Nase zur Flugrichtung. Ein kleiner Streifen zeigt die Routenfarbe. Die Flottenleiste zeigt größere Bilder.
+- Flugzeuge: Turboprop, Narrowbody und Widebody haben je ein Bild aus der Draufsicht. Auf der Karte dreht sich die Nase zur Flugrichtung. Ein kleiner Punkt am Heck zeigt die Routenfarbe. Der Flugzeugtyp bestimmt die Größe im Flug. Ein Schatten hebt jedes Flugzeug vom Kartenpapier ab. Die Flottenleiste zeigt größere Bilder.
 - Terminals: Das Flughafen-Panel zeigt die gebaute Stufe mit einem der drei Terminal-Sprites. Der Canvas-Ersatz zeigt Größe und Ausbau.
 - Finanzierung: Kaufs- und Leasingkarte zeigen die Kosten nebeneinander. Der Balken vergleicht zwölf Wochen. Auf der Route markiert „Leasing“ das Flugzeug.
 - Passagiere: Figuren stehen in Reihen nach Ziel. Die Farbe entspricht der Zielstadt. Ihr Symbol bleibt als zweites Merkmal sichtbar.

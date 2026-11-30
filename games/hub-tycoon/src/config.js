@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.28.0',
+  version: '0.29.0',
 };
 
 const BERLIN_PARIS = {
@@ -64,6 +64,22 @@ export const CONFIG = {
         features: ['transfers', 'jets', 'airports', 'finance'], financeMinute: 1,
       },
     },
+    transatlantic: {
+      name: 'Transatlantik',
+      cities: ['LON', 'JFK'],
+      days: 728,
+      extraCities: 0,
+      opening: false,
+      passengers: [10_000, 16_000, 20_000],
+      valueTarget: 2_150_000,
+      passengerLabel: 'Atlantik-Passagiere',
+      intro: 'Verbinde London mit New York. Kaufe oder lease einen Widebody für den ersten Flug über den Atlantik.',
+      chapter: {
+        title: 'Über den Atlantik', tools: 'Langstrecke mit Widebody, Kauf oder Leasing',
+        features: ['transfers', 'jets', 'airports', 'finance'], financeMinute: 0,
+      },
+      longHaul: { weeklyDemand: 120, waitingAtStart: 190, patienceDays: 32 },
+    },
   },
   sim: {
     tickRate: 20, // simulation steps per second
@@ -81,9 +97,12 @@ export const CONFIG = {
     lat0: 50,
     kmPerDegLat: 110.6,
     extent: { lonMin: -12, lonMax: 36, latMin: 33.5, latMax: 66 },
+    atlanticExtent: { lonMin: -90, lonMax: 15, latMin: 27, latMax: 72 },
+    atlanticLabel: { lon: -39, lat: 55, name: 'NORDATLANTIK' },
   },
   camera: {
     minZoom: 0.18,
+    atlanticMinZoom: 0.10,
     maxZoom: 1.6,
     fitPadding: 90, // screen px around the start cities
     fitRight: 180, // keep room for the side panel next to the start cities
@@ -305,6 +324,7 @@ export const CONFIG = {
       { id: 'PRG', name: 'Prag', lon: 14.42, lat: 50.08, size: 1, shape: 'pentagon', hollow: true },
       { id: 'CPH', name: 'Kopenhagen', lon: 12.57, lat: 55.68, size: 1, shape: 'hexagon', hollow: true },
       { id: 'ZRH', name: 'Zürich', lon: 8.54, lat: 47.37, size: 1, shape: 'triangleDown', hollow: true },
+      { id: 'JFK', name: 'New York', lon: -73.78, lat: 40.64, size: 3, shape: 'diamond', chapterOnly: true },
     ],
     startCount: 6,
   },
@@ -312,6 +332,7 @@ export const CONFIG = {
   ui: {
     airportHitPx: 34,
     routeHitPx: 22,
+    planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
     queueDestinations: 3,
     queueFigures: 8,
   },

@@ -9,11 +9,14 @@ export function project(lon, lat) {
   return { x: (lon - M.lon0) * KM_PER_DEG_LON, y: (M.lat0 - lat) * M.kmPerDegLat };
 }
 
-export const MAP_BOUNDS = (() => {
-  const a = project(M.extent.lonMin, M.extent.latMax);
-  const b = project(M.extent.lonMax, M.extent.latMin);
+function boundsFor(extent) {
+  const a = project(extent.lonMin, extent.latMax);
+  const b = project(extent.lonMax, extent.latMin);
   return { minX: a.x, minY: a.y, maxX: b.x, maxY: b.y };
-})();
+}
+
+export const MAP_BOUNDS = boundsFor(M.extent);
+export const ATLANTIC_BOUNDS = boundsFor(M.atlanticExtent);
 
 export const CITIES = CONFIG.cities.list.map((c) => ({ ...c, ...project(c.lon, c.lat) }));
 export const CITY = Object.fromEntries(CITIES.map((c) => [c.id, c]));
