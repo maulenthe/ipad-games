@@ -276,6 +276,26 @@ export function createUI(root, handlers) {
       })));
   }
 
+  function reportDamage(report) {
+    const buildings = report.damagedBuildings;
+    if (!buildings?.length) {
+      return el('p', {}, report.strongest ? 'Meiste Schäden aus ' + report.strongest + ' · ' + fmt(report.damage) + ' LP'
+        : report.seconds === undefined ? 'Die frühere Bilanz enthält Einkommen und Ruinen.'
+          : report.troopsLost ? 'Burg und Gebäude blieben unbeschädigt.' : 'Keine Verluste.');
+    }
+    const shown = buildings.slice(0, 3);
+    return el('section', { class: 'report-damage' },
+      el('h3', {}, report.buildingHitsPartial ? 'Gebäudeschäden seit dem Laden' : 'Gebäudeschäden'),
+      el('ul', {}, ...shown.map(({ type, name, direction, damage, ruined, multipleDirections }) => {
+        const label = multipleDirections && direction ? `${name} · vor allem aus ${direction}`
+          : direction ? `${direction} · ${name}` : name;
+        return el('li', {}, el('span', {}, CONFIG.buildings[type].icon + ' ' + label),
+          el('b', {}, ruined ? 'Zerstört' : '−' + fmt(Math.ceil(damage)) + ' LP'));
+      })),
+      ...(buildings.length > shown.length
+        ? [el('small', {}, `Weitere beschädigte Gebäude: ${fmt(buildings.length - shown.length)}`)] : []));
+  }
+
   function showNightReport(report, { advice = '', back = null, regions = [], state = null } = {}) {
     if (!report) return;
     const rows = [
@@ -288,13 +308,16 @@ export function createUI(root, handlers) {
       ['Durch Feuerfallen besiegt', report.trapKills],
     ].filter(([, value]) => value > 0);
     const walls = (report.wallsHeld ?? 0) + (report.wallsLost ?? 0);
+    const castleIntact = report.castleDamage === 0;
     const castleLoss = report.castleDamage ? ' · −' + fmt(report.castleDamage) + ' LP' : '';
+    const castlePoints = fmt(Math.ceil(report.castleHp)) + ' / ' + fmt(report.castleMaxHp);
     const income = reportIncome(report);
     const expansion = reportRegions(state, regions);
     openModal(el('h2', {}, (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night),
       ...(income ? [income] : []),
       ...(report.castleMaxHp ? [el('div', { class: 'report-castle' },
-        el('b', {}, '🏰 ' + fmt(Math.ceil(report.castleHp)) + ' / ' + fmt(report.castleMaxHp) + ' Burg-LP vor Reparatur' + castleLoss),
+        castleIntact ? el('b', { class: 'report-safe' }, '✓ Burg unversehrt · ' + castlePoints + ' LP')
+          : el('b', {}, '🏰 ' + castlePoints + ' Burg-LP vor Reparatur' + castleLoss),
         el('meter', { min: 0, max: report.castleMaxHp, value: report.castleHp, 'aria-label': 'Burg-LP vor Reparatur' }))] : []),
       ...(walls ? [el('div', { class: 'report-castle' },
         el('b', {}, '🛡 ' + fmt(report.wallsHeld) + ' / ' + fmt(walls) + ' Straßensperren intakt'),
@@ -302,9 +325,7 @@ export function createUI(root, handlers) {
           'aria-label': 'Intakte Straßensperren am Ende der Nacht' }))] : []),
       ...(rows.length ? [el('dl', { class: 'night-report' },
         ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, fmt(value))]))] : []),
-      el('p', {}, report.strongest ? 'Meiste Schäden aus ' + report.strongest + ' · ' + fmt(report.damage) + ' LP'
-        : report.seconds === undefined ? 'Die frühere Bilanz enthält Einkommen und Ruinen.'
-          : report.troopsLost ? 'Burg und Gebäude blieben unbeschädigt.' : 'Keine Verluste.'),
+      reportDamage(report),
       ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
       ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
       ...(expansion ? [expansion] : []),

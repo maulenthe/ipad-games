@@ -1,15 +1,41 @@
-import { isRoadBarrier } from './rules.js';
+import { buildingDef, isRoadBarrier } from './rules.js';
 
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
-    startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, breaches: [],
+    startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, buildingHits: {}, buildingHitsPartial: false, breaches: [],
     trapsPrepared: state.slots.filter(({ building }) => building?.type === 'fireTrap' && !building.ruined).length,
     trapTriggers: 0, trapHits: 0, trapKills: 0 };
 }
 
-export function noteDamage(state, pathId, damage) {
-  const roads = state.nightReport.roads;
+export function noteDamage(state, pathId, damage, slotId = null) {
+  const { roads, buildingHits } = state.nightReport;
   roads[pathId] = (roads[pathId] ?? 0) + damage;
+  if (slotId !== null) {
+    const hits = buildingHits[slotId] ??= {};
+    hits[pathId] = (hits[pathId] ?? 0) + damage;
+  }
+}
+
+function damagedBuildings(state) {
+  const rows = [];
+  for (const [slotId, hits] of Object.entries(state.nightReport.buildingHits)) {
+    const building = state.slots[slotId]?.building;
+    if (!building) continue;
+    let damage = 0;
+    let mainSource = 0;
+    let direction = null;
+    const sources = Object.entries(hits);
+    for (const [pathId, amount] of sources) {
+      damage += amount;
+      if (amount <= mainSource) continue;
+      mainSource = amount;
+      direction = state.regions[state.paths[pathId]?.sourceId]?.name ?? null;
+    }
+    const { type, level, path, ruined } = building;
+    const { name } = buildingDef(type, level, path);
+    rows.push({ type, name, direction, damage, ruined, multipleDirections: sources.length > 1 });
+  }
+  return rows.sort((a, b) => b.damage - a.damage);
 }
 
 export function finishNightReport(state, incomeSources = null) {
@@ -37,5 +63,6 @@ export function finishNightReport(state, incomeSources = null) {
     wallsLost: log.breaches.length,
     trapsPrepared: log.trapsPrepared, trapTriggers: log.trapTriggers, trapHits: log.trapHits, trapKills: log.trapKills,
     strongest, damage: Math.round(damage),
+    damagedBuildings: damagedBuildings(state), buildingHitsPartial: log.buildingHitsPartial,
   };
 }

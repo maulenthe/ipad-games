@@ -5,22 +5,15 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-034. Die Morgenbilanz zeigt, welches Gebäude Schaden nahm. Ein Haken zeigt die unversehrte Burg. Alte Spielstände behalten ihre Berichte.
+- NK als Nächstes: kompakte Baukarten im PR #59 und iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
+- HT 7/9. Nordlicht Air ist gemergt. Als Nächstes folgen Warnungen mit Ursache und Vorlauf.
+
 - 30.11. · HT 7/9 mit HT-031. Nordlicht Air fliegt eine gut besuchte Strecke. Das Routenpanel zeigt ihren Preis und die Änderung der Direktbuchungen.
 - HT als Nächstes: freigegebene Ausbaubilder, Entscheidungsvorschauen und Welt-Kapitel. Die Konkurrenz beginnt in Altständen frühestens nach der nächsten Wochenbilanz.
 
 - 30.11. · NK 8/9 mit NK-033. Fackelgold markiert die Angriffe. Schildträger, Oger und Fledermäuse haben freigegebene Bilder.
 - NK als Nächstes: Baukarten und iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
-- HT 6/9. Kauf und Leasing sind gemergt. Die Startwirtschaft wartet im PR #55.
-
-- 30.11. · NK 8/9 mit NK-032. Kronland steigert den Druck über zehn Nächte. Steinmauern und Langbögen halten in je fünf Bot-Partien stand. Feuerfallen kosten 10 Gold.
-- NK als Nächstes: freigegebene Gegnerbilder, kompakte Baukarten und der echte iPad-Spieltest.
-
-- 30.11. · HT 6/9 mit HT-032. Die ersten zwei Flugzeuge sind im Freien Spiel in der Grundgebühr enthalten. Die Pleite-Warnung ist lesbar und nennt die Wochen.
-- Zwei Turboprops auf Berlin–Paris tragen im Klassisch- und Billigprofil. Ein Turboprop auf London–Paris trägt mit Premium. HT-031 wartet als Branch auf die Freigabe der Startwirtschaft.
-- NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
-
-- 30.11. · HT-032 senkt die Verwaltungskosten für die ersten zwei Flugzeuge. Der Start und die Kapitel-Balance sind mit Bots geprüft.
-- NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
 
 - 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.
 - NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.
@@ -40,8 +33,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-028. Gebäude-Sprites, Turmpfade und nähere Startkamera stehen. Der erste Tutorial-Marker für eine Region bleibt antippbar.
 - NK braucht für die Freigabe Mauritz’ Spieltest auf dem echten iPad. Der QA-Befund zur Morgenbilanz bleibt im Backlog.
-
-- 30.11. · HT 6/9 mit HT-027. Die Preisvorschau zeigt Nachfrage, Auslastung und Routengewinn, bevor der Spieler die Preisstufe übernimmt.
 
 - 30.11. · NK 7/9 mit NK-027. Schildträger ändern ab Nacht 4 die Verteidigungswahl. Vorschau und Magierturm zeigen die passende Antwort.
 - NK als Nächstes: Gebäude-Sprites, Turmstufen und Startkamera. Der iPad-Test bleibt Voraussetzung für die Freigabe.

@@ -143,3 +143,60 @@ test('v15 dawn keeps its total when sources are unknown and a saved fight produc
   assert.equal(resumed.report.incomeSources.keep, CONFIG.economy.castleIncome);
   assert.deepEqual(deserialize(serialize(resumed)), resumed);
 });
+
+
+test('combat records actual building damage by approach, separately from castle damage', () => {
+  const state = createState(7, 'normal', 'short');
+  const [tower, house] = state.slots.filter(slot => slot.kind === 'build' && slot.regionId === 0);
+  assert.ok(applyAction(state, { type: 'build', slot: tower.id, building: 'archer' }).ok);
+  assert.ok(applyAction(state, { type: 'build', slot: house.id, building: 'house' }).ok);
+  house.building.hp = 1;
+  startNight(state);
+  state.wave.next = state.wave.queue.length;
+  const [road, alternate] = state.paths;
+  for (const [slot, path] of [[tower, road], [tower, road], [tower, alternate], [house, alternate]]) {
+    state.enemies.push({ id: state.nextId++, type: 'raider', pathId: path.id, d: 25, off: 0,
+      x: slot.x, y: slot.y, ux: 1, uy: 0, hp: 100, maxHp: 100, cd: 0, hit: 0,
+      target: { kind: 'slot', id: slot.id } });
+  }
+  step(state, DT);
+  const resumed = deserialize(serialize(state));
+  morning(resumed);
+  const { damage } = CONFIG.enemies.raider;
+  assert.equal(resumed.report.castleDamage, 0);
+  assert.deepEqual(resumed.report.damagedBuildings, [
+    { type: 'archer', name: CONFIG.buildings.archer.name, direction: state.regions[road.sourceId].name,
+      damage: 3 * damage, ruined: false, multipleDirections: true },
+    { type: 'house', name: CONFIG.buildings.house.name, direction: state.regions[alternate.sourceId].name,
+      damage: 1, ruined: true, multipleDirections: false },
+  ]);
+});
+
+test('v16 retains the previous road total and only attributes new hits when a saved night resumes', () => {
+  const state = createState(7, 'normal', 'short');
+  const slot = state.slots.find(candidate => candidate.kind === 'build' && candidate.regionId === 0);
+  assert.ok(applyAction(state, { type: 'build', slot: slot.id, building: 'archer' }).ok);
+  startNight(state);
+  const path = state.paths[0];
+  noteDamage(state, path.id, 11);
+  const finished = structuredClone(state);
+  morning(finished);
+  for (const saved of [state, finished]) {
+    saved.saveVersion = 16;
+    delete saved.nightReport.buildingHits;
+    delete saved.nightReport.buildingHitsPartial;
+  }
+  delete finished.report.damagedBuildings;
+  delete finished.report.buildingHitsPartial;
+  const legacyReport = deserialize(serialize(finished));
+  assert.equal(legacyReport.report.damage, 11);
+  assert.equal(legacyReport.report.damagedBuildings, null);
+  const resumed = deserialize(serialize(state));
+  assert.equal(resumed.saveVersion, SAVE_VERSION);
+  assert.deepEqual(resumed.nightReport.buildingHits, {});
+  noteDamage(resumed, path.id, 6, slot.id);
+  morning(resumed);
+  assert.equal(resumed.report.damage, 17);
+  assert.equal(resumed.report.damagedBuildings[0].damage, 6);
+  assert.equal(resumed.report.buildingHitsPartial, true);
+});

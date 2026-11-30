@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.24.1 – 2026-11-30 · Die Morgenbilanz nennt getroffene Gebäude
+
+- Sieh, welches Gebäude Schaden nahm und aus welcher Richtung die Angreifer kamen. Die Morgenbilanz nennt die schwersten Schäden zuerst und markiert zerstörte Gebäude.
+- Ein grüner Haken zeigt, wenn die Burg am Ende der Nacht noch alle LP hat. Die Vorschläge zur Eroberung bleiben unter der Bilanz erreichbar.
+
 ## v0.23.0 – 2026-11-30 · Sieh auf einen Blick, wo der Angriff läuft
 
 - In der Nacht leuchten die angegriffenen Straßen warm. Ruhige Wege bleiben dunkel. Unter jedem Gegner hebt ein schwacher Lichtschein seine Silhouette hervor.
