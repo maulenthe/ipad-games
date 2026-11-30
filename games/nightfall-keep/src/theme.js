@@ -93,6 +93,7 @@ export const THEME = {
     backdrop: 'rgba(15,22,36,0.35)',
     field: '#ffffff',
   },
+  report: { keep: '#b88631', houses: '#ce7857', workplaces: '#56814e', council: '#6c588e' },
   font: '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, sans-serif',
   radius: { panel: 18, button: 14 },
   upgrade: { scale: [1, 1, 1.12, 1.24] },
@@ -159,4 +160,5 @@ export function applyCssTheme(root = document.documentElement) {
   set('--font', THEME.font);
   set('--r-panel', `${THEME.radius.panel}px`);
   set('--r-button', `${THEME.radius.button}px`);
+  for (const [source, color] of Object.entries(THEME.report)) root.style.setProperty('--report-' + source, color);
 }

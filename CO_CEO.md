@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung.
+- NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.
+- HT 6/9 auf `main` nach #47. Die nächste Entwicklung betrifft Kopfleiste, Einstieg und Investitionen.
+
 - 30.11. · HT 6/9 mit HT-028. Ausbaukosten und Amortisation stehen vor dem Kauf im Flughafen-Panel. Die Reihe zeigt drei Terminalstufen.
 - HT als Nächstes: Jahresbilanz, dann Konkurrenz. Renditen schätzen Direktflüge und hängen von der aktuellen Flotte ab.
 - NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.

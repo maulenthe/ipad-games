@@ -13,6 +13,11 @@ import { buildMap, buildPaths } from './map.js';
 const V13_FIRE_RAIN = Object.freeze({ radius: 75, damage: 40 });
 
 const STEPS = {
+  15: (s) => {
+    // The earlier report did not store where the income came from.
+    if (s.report) s.report.incomeSources = null;
+    return s;
+  },
   14: (s) => ({ ...s, campaign: s.campaign === 'short' ? 'short' : 'classic' }),
   13: (s) => {
     delete s.abilities;

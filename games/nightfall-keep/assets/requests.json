@@ -28,5 +28,11 @@
     "prompt": "Eine einzelne Schattenhydra mit drei deutlich voneinander getrennten Schlangenköpfen an einem kräftigen violetten Körper. Helle Schuppen am Hals und kupferwarme Augen. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Ohne Umgebung und ohne Boden.",
     "size": "1024x1024",
     "background": "transparent"
+  },
+  {
+    "name": "enemy-darkness",
+    "prompt": "Die Finsternis, einzelner fliegender Endgegner eines Märchenreichs. Breite gezackte Schattenflügel, ein dunkler leerer Kapuzenkopf, zwei warme Augen im Dämmerlicht. Keine Krone. Weiche dunkle violette Konturen, auch auf nacht-blauem Untergrund gut lesbar. Gleiche schräge Draufsicht und Licht wie enemy-shieldbearer. Ohne Umgebung und ohne Boden.",
+    "size": "1024x1024",
+    "background": "transparent"
   }
 ]

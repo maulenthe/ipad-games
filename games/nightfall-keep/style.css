@@ -216,6 +216,19 @@ textarea {
 .report-open {
   position: absolute; bottom: calc(var(--safe-b) + 18px); left: 50%; transform: translateX(-50%);
 }
+.report-income, .report-expansion { margin: 10px 0; }
+.report-income-bar { display: flex; gap: 2px; height: 12px; border-radius: 8px; overflow: hidden; margin-top: 6px; }
+.report-income-bar span { flex-basis: 0; }
+.report-income-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; list-style: none; padding: 0; margin: 6px 0 0; }
+.report-income-key span { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; }
+.income-keep { background: var(--report-keep); }
+.income-houses { background: var(--report-houses); }
+.income-workplaces { background: var(--report-workplaces); }
+.income-council { background: var(--report-council); }
+.report-expansion h3 { font-size: 16px; margin: 0 0 6px; }
+.report-expansion > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.report-expansion button { display: grid; gap: 4px; padding: 9px; text-align: left; white-space: normal; }
+.report-expansion button span, .report-expansion button small { color: var(--muted); font-size: 14px; }
 .night-report { display: grid; grid-template-columns: 1fr auto; gap: 7px 18px; font-size: 15px; }
 .night-report dd { margin: 0; font-weight: 700; text-align: right; }
 .night-summary {
@@ -226,7 +239,7 @@ textarea {
 .night-summary progress, .report-castle meter, .report-walls { display: block; width: 100%; height: 13px; accent-color: var(--accent-text); }
 .summary-outcome { font-weight: 700; }
 .summary-numbers { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; }
-.report-castle { border-radius: var(--r-button); padding: 10px 12px; background: var(--field); }
+.report-castle { margin: 8px 0; border-radius: var(--r-button); padding: 10px 12px; background: var(--field); }
 
 .campaign-progress {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 62px);

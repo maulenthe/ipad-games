@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.21.0 – 2026-11-30 · Die Morgenbilanz zeigt den nächsten Ausbau
+
+- Ein Balken zeigt, wie viel Gold von der Burg, aus Häusern, aus anderen Gebäuden und vom Kronrat kommt.
+- Sieh beim Aufräumen zuerst die Schäden und Verluste. Wenn eine Nacht ohne Verluste endet, erscheint ein kurzer Hinweis.
+- Vergleiche nach der Nacht Wald und Steinbruch, wenn sie an dein Reich grenzen. Die Vorschau zeigt die Eroberungskosten und die Wirkung auf deine Palisaden.
+
 ## v0.20.0 – 2026-11-30 · Deine Festung im Blick
 
 - Zum Start steht die Burg mittig. Die Startregion hat Abstand zum HUD und zu den Aktionsknöpfen. Schieben und Zoomen bleiben möglich.

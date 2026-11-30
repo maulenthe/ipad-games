@@ -8,16 +8,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.20.0:** Die Startkamera hält die Burg in der Mitte der freien Fläche. Gegner tragen erkennbare Ausrüstung. Vier neue Gegnerbilder sind eingebunden. Die Finsternis nutzt bis zu ihrer Bildlieferung den Canvas-Ersatz.
-- **Nächster Schritt:** Morgenbilanz mit Einnahmequellen und den tatsächlichen Verlusten. Mauritz prüft vor Freigabe 15 Minuten auf dem iPad.
-- **Spielstand:** Version 15. Die Nacht und Gegnertypen behalten ihre Regeln, Positionen und Werte.
-- **Tests:** Kamera-Geometrie, Kampagnen-Bots und Browser-Checks in beiden iPad-Formaten.
+- **Stand v0.21.0:** Die Morgenbilanz zeigt Einnahmequellen und Verluste. Sie führt bei Tag zu den Ausbauvorschauen von Wald und Steinbruch am eigenen Rand.
+- **Nächster Schritt:** Mauritz prüft 15 Minuten auf dem iPad. Prüfe anschließend die neuen Gegner-Sprites in Endlos.
+- **Spielstand:** Version 16 ergänzt Einkommen nach Quelle. Alte Bilanzen behalten den Gesamtbetrag. Laufende Nächte bleiben erhalten.
+- **Tests:** Aufteilung und Migration in `night-report.test.js`, Wald und Steinbruch in `expansion.test.js`.
 
 ## Als Nächstes
 
-1. **Morgenbilanz.** Gliedere das Einkommen nach Quellen. Blende Nullwerte aus, wenn sie keine Entscheidung erklären.
-2. **Gegnerbilder.** Bestelle das letzte PNG für die Finsternis und prüfe die Wirkung der fertigen Gegner-Sprites.
-3. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+1. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+2. **Gegnerbilder.** Prüfe die fertigen Gegner-Sprites in Endlos, einschließlich des bestellten PNGs für die Finsternis.
 
 ## Später
 
@@ -35,6 +34,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-030 Morgenbilanz mit Einkommen, Verlusten und Eroberungsvergleich – v0.21.0
 
 - NK-029 Mittige Startkamera und unterscheidbare Gegner – v0.20.0
 

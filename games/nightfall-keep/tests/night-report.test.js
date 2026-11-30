@@ -100,3 +100,46 @@ test('at 1× a full defensive campaign wins in 20–30 combat minutes and passiv
   assert.equal(result.phase, 'lost');
   assert.ok(result.night <= 4);
 });
+
+test('the morning income chart accounts for houses, other buildings and decrees without paying twice', () => {
+  const state = createState(7);
+  state.gold = 1000;
+  state.council.points = 10;
+  const slots = state.slots.filter(slot => slot.kind === 'build' && slot.regionId === 0);
+  assert.ok(applyAction(state, { type: 'build', slot: slots[0].id, building: 'house' }).ok);
+  const mine = state.slots.find(slot => slot.feature === CONFIG.buildings.mine.feature);
+  state.regions[mine.regionId].owned = true;
+  assert.ok(applyAction(state, { type: 'build', slot: mine.id, building: 'mine' }).ok);
+  assert.ok(applyAction(state, { type: 'buyDecree', id: 'tax' }).ok);
+  const gold = state.gold;
+  startNight(state);
+  morning(state);
+  const sources = state.report.incomeSources;
+  assert.equal(sources.keep, CONFIG.economy.castleIncome);
+  assert.equal(sources.houses, CONFIG.buildings.house.income);
+  assert.equal(sources.workplaces, CONFIG.buildings.mine.income);
+  assert.equal(sources.council, CONFIG.council.nodes.tax.gold);
+  assert.equal(state.gold - gold, state.report.income);
+  assert.equal(state.report.income, Object.values(sources).reduce((sum, amount) => sum + amount, 0));
+});
+
+test('v15 dawn keeps its total when sources are unknown and a saved fight produces an itemized report', () => {
+  const previous = createState(7);
+  startNight(previous);
+  const running = structuredClone(previous);
+  morning(previous);
+  previous.saveVersion = 15;
+  delete previous.report.incomeSources;
+  const loaded = deserialize(serialize(previous));
+  assert.equal(loaded.saveVersion, SAVE_VERSION);
+  assert.equal(loaded.report.income, previous.report.income);
+  assert.equal(loaded.report.incomeSources, null);
+  assert.equal(loaded.gold, previous.gold);
+  running.saveVersion = 15;
+  const resumed = deserialize(serialize(running));
+  assert.equal(resumed.report, null);
+  assert.deepEqual(resumed.nightReport, running.nightReport);
+  morning(resumed);
+  assert.equal(resumed.report.incomeSources.keep, CONFIG.economy.castleIncome);
+  assert.deepEqual(deserialize(serialize(resumed)), resumed);
+});
