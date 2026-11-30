@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.45.3',
+  version: '0.45.4',
 };
 
 export const CONFIG = {
@@ -529,7 +529,9 @@ export const CONFIG = {
   },
   // Context tips (one-time, can be switched off in the menu): a tip counts as seen after it
   // was visible this long and its moment has passed – or at once when the player closes it.
-  tips: { minSeconds: 6 },
+  // Lesbarkeit (v0.45.4): a tip moves away from the path. edge = gap to the screen edge and the build bar (px),
+  // checkSeconds = how often the slots are rated while a tip is open.
+  tips: { minSeconds: 6, edge: 14, checkSeconds: 0.25 },
   // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
   // HQ, or when a maker of that ammo stands with a full store.
   dryWarning: { hqStock: 10,

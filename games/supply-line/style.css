@@ -143,6 +143,9 @@ textarea {
   font: 600 16px var(--font); pointer-events: auto; touch-action: manipulation;
 }
 .hint.tip .hint-x { display: block; }
+/* Lesbarkeit (v0.45.4): the tip leaves its home under the HUD when the path lies there (left, right or above the build bar). */
+.hint.free { transform: none; }
+.hint.free:not(.hidden) { animation: fadein .2s ease-out; }
 /* Alarm (QA, SL-025): red edge flash on lost lives; marker at the exit gate or at the screen edge toward it */
 .hurt { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 4;
   box-shadow: inset 0 0 0 4px var(--danger), inset 0 0 90px 10px var(--hurt-glow); }

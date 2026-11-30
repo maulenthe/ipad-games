@@ -11,6 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Stand v0.35.0:** Klare Kampagne, ein Grund bei der Niederlage, Depot-Vorschlag mit Wald (SL-034). v0.34.0: Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
+> **Stand v0.45.4:** Ein Tipp weicht dem Pfad aus: Er steht oben, links, rechts oder über der Bauleiste, dort wo am wenigsten Pfad liegt (Lesbarkeit).
 > **Stand v0.45.3:** Warnung im Turm-Panel nur für den gewählten Turm, Karte mit „Zeigen ›“; klare Verlust-Zeile, ein Name „Armbrust“ (Art, QA, Lesbarkeit).
 > **Stand v0.45.2:** Karte „Neu: …“ nur in der Bauphase, wartende Karten nacheinander (QA).
 > **Stand v0.45.1:** Nach dem Neustart zuerst das Hauptmenü, die beendete Partie als Knopf „Letzte Partie ansehen“ (QA).
@@ -95,6 +96,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Lesbarkeit Tipps: Ein offener Tipp prüft alle 0,25 s vier Plätze (oben, links, rechts, über der Bauleiste) und nimmt den Platz mit den wenigsten Pfad-Feldern, ohne andere Panels zu verdecken (`src/dodge.js`, Test `tip-dodge.test.js`). (v0.45.4)
 - Politur Boss-Karte: unter der Ziel-Leiste statt auf dem Pfad, ersetzt kurz die Boss-Leiste (`under-card`), höchstens 460 px breit, Tipps warten (Test `wave-start-clear.test.js`). (v0.44.4)
 - QA-Befund Wellenstart: Bilanz klappt beim Wellenstart zum Knopf „Bilanz Welle N“ zu (`foldReport`/`clearReport` in `ui.js`), Wellen-Banner einzeilig unter der Ziel-Leiste (Test `wave-start-clear.test.js`). (v0.44.3)
 - QA-Befund Baumodus: Tippen auf ein eigenes Gebäude beendet den Baumodus und öffnet sein Panel (`buildTap` in `placement.js`, Test in `build-confirm.test.js`). (v0.44.2)

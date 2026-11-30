@@ -8,6 +8,7 @@ import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeT
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
+import { pathTilesUnder, pickSlot } from './dodge.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -828,6 +829,23 @@ function updateBanner(bossAlive) {
     tip = { id, since: now };
   }
   ui.setHint(model);
+  dodgeTip(now);
+}
+
+/** Lesbarkeit (v0.45.4): the open tip moves to the slot with the least path under it (src/dodge.js). */
+let tipCheck = 0;
+function dodgeTip(now) {
+  if (now - tipCheck < CONFIG.tips.checkSeconds * 1000) return;
+  tipCheck = now;
+  const slots = ui.hintSlots();
+  if (!slots.length) return;
+  const map = getMap(state.mapId);
+  for (const s of slots) {
+    const a = screenToWorld(cam, s.x, s.y);
+    s.cost = pathTilesUnder(map, { x: a.x, y: a.y, w: s.w / cam.zoom, h: s.h / cam.zoom }, T);
+  }
+  const id = pickSlot(slots, ui.currentHintSlot());
+  ui.setHintSlot(slots.find((s) => s.id === id));
 }
 
 let unlockedCache = null;

@@ -212,6 +212,47 @@ export function createUI(root, handlers) {
     hint.classList.toggle('tip', !!tipModel);
   }
 
+  // Lesbarkeit (v0.45.4): a tip never covers the path. main.js rates the slots (path tiles under each one,
+  // src/dodge.js) and moves the tip. Slots that meet another panel are left out.
+  let hintSlot = 'top';
+  let hintHome = null; // y of the home slot
+  const boxOf = (n) => {
+    if (!n || n.classList.contains('hidden') || n.offsetParent === null) return null;
+    const r = n.getBoundingClientRect();
+    return r.width > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+  };
+  /** Candidate slots of the open tip in screen px, in order of preference ([] without a tip). */
+  function hintSlots() {
+    if (hint.classList.contains('hidden') || !hint.classList.contains('tip')) return [];
+    const r = hint.getBoundingClientRect();
+    if (hintSlot === 'top' || hintHome === null) hintHome = r.top; // under the HUD (CSS)
+    const w = r.width;
+    const h = r.height;
+    const W = root.getBoundingClientRect().width || innerWidth;
+    const edge = CONFIG.tips.edge;
+    const bar = boxOf(tabsRow) ?? boxOf(buildBar);
+    const slots = [
+      { id: 'top', x: (W - w) / 2, y: hintHome, w, h },
+      { id: 'left', x: edge, y: hintHome, w, h },
+      { id: 'right', x: W - w - edge, y: hintHome, w, h },
+    ];
+    if (bar) slots.push({ id: 'low', x: (W - w) / 2, y: bar.y - h - edge, w, h });
+    const panels = [info, preview, alert, report, reportChip, unlockCard, bossCard, coach, waveBtn, netBtn, techBtn].map(boxOf).filter(Boolean);
+    return slots.filter((s) => !panels.some((p) => rectsMeet(s, p, 6)));
+  }
+  /** Moves the tip to a slot from hintSlots(); 'top' is its home under the HUD. */
+  function setHintSlot(slot) {
+    if (!slot) return;
+    const left = slot.id === 'top' ? '' : `${Math.round(slot.x)}px`;
+    const top = slot.id === 'top' ? '' : `${Math.round(slot.y)}px`;
+    if (slot.id === hintSlot && hint.style.left === left && hint.style.top === top) return;
+    hintSlot = slot.id;
+    hint.classList.toggle('free', slot.id !== 'top');
+    hint.style.left = left;
+    hint.style.top = top;
+  }
+  const currentHintSlot = () => hintSlot;
+
   // QA 2026-11-30: with a card open at the bottom left, the warning line stands above it (both readable).
   let alertHome = null;
   let lastLift = '';
@@ -1342,6 +1383,9 @@ export function createUI(root, handlers) {
 
   return {
     showToast,
+    hintSlots,
+    setHintSlot,
+    currentHintSlot,
     openModal,
     closeModal,
     openEnd,

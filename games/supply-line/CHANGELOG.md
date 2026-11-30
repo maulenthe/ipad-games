@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.45.4 – 2026-11-30 · Tipps weichen dem Pfad aus
+- **Tipp nie über dem Pfad:** Ein Tipp stand immer oben in der Mitte. Auf Karten wie der Kupferschlucht lag dort der Pfad, und der Tipp verdeckte die Gegner. Jetzt sucht der Tipp den Platz mit dem wenigsten Pfad: oben, links, rechts oder über der Bauleiste.
+- **Kein Springen:** Ist der Platz frei, bleibt der Tipp dort. Er wechselt nur, wenn du die Karte verschiebst und der Pfad unter ihn kommt. Er verdeckt nie die Wellen-Vorschau, das Turm-Panel oder die Warnzeile.
+
 ## v0.45.3 – 2026-11-30 · Warnung am richtigen Turm
 - **Turm-Panel nur für diesen Turm:** Wählst du eine volle Armbrust („Feuerbereit“), steht im Panel keine rote Warnung mehr für einen anderen Turm. Die Warnung unter „Munition“ erscheint nur, wenn der gewählte Turm selbst leer ist.
 - **Knopf „Zeigen“:** Ist ein anderer Turm leer, steht die Warnung unten links auf der Karte, z. B. „⚠ Eine Armbrust ohne Bolzen · Zeigen ›“. Tippe darauf, dann wählt das Spiel den leeren Turm und die Kamera fährt hin.
