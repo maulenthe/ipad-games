@@ -264,7 +264,7 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawPreviewBadges(state, z) {
+  function drawPreviewBadges(state, z, hudEdge) {
     if (state.phase !== 'day') return;
     const R = CONFIG.map.regionSize;
     for (const atk of state.wave.attacks) {
@@ -276,16 +276,16 @@ export function createRenderer(canvas) {
         if (CONFIG.enemies[k].boss) boss = k;
       }
       const badge = pointOnPath(path, Math.min(path.length - R * 0.45, path.entryD + R * 0.15), tmp);
+      if (badge.y < hudEdge - R * 0.5) continue;
       const label = boss ? CONFIG.enemies[boss].name
         : atk.counts.shieldbearer ? n + ' Gegner · ' + atk.counts.shieldbearer + ' 🛡'
         : atk.counts.raider === n ? n + ' ' + CONFIG.enemies.raider.name : n + ' Gegner';
-      drawBadge(badge.x, badge.y, label, z, A.previewText, A.preview, badge);
+      drawBadge(badge.x, badge.y, label, z, A.previewText, A.preview, badge, hudEdge);
     }
   }
 
   /** Day: names and resource icons of the regions the realm can conquer next. */
-  function drawFrontierLabels(state, cam, selectedRegion) {
-    const z = cam.zoom;
+  function drawFrontierLabels(state, z, selectedRegion, hudEdge) {
     if (state.phase !== 'day') return;
     const fs = 15 / z;
     ctx.font = `600 ${fs}px ${THEME.font}`;
@@ -303,7 +303,6 @@ export function createRenderer(canvas) {
       const w = ctx.measureText(text).width + fs * 1.4;
       const h = fs * 2;
       const labelY = g.y + CONFIG.map.regionSize * 0.35;
-      const hudEdge = cam.y + (60 - cam.viewH / 2) / z;
       const regionRadius = CONFIG.map.regionSize;
       if (labelY < hudEdge - regionRadius * 0.5) continue;
       const y = Math.max(labelY, hudEdge + h / 2);
@@ -336,7 +335,7 @@ export function createRenderer(canvas) {
     ctx.fill();
   }
 
-  function drawBadge(x, y, text, z, ink, fill, road = null) {
+  function drawBadge(x, y, text, z, ink, fill, road = null, hudEdge = -Infinity) {
     const fs = 17 / z;
     ctx.font = `700 ${fs}px ${THEME.font}`;
     const w = ctx.measureText(text).width + fs * 1.2;
@@ -353,7 +352,7 @@ export function createRenderer(canvas) {
       ctx.beginPath();
       ctx.moveTo(x, y);
       x += nx * offset;
-      y += ny * offset;
+      y = Math.max(y + ny * offset, hudEdge + h / 2);
       ctx.lineTo(x, y);
       ctx.stroke();
     }
@@ -1042,6 +1041,7 @@ export function createRenderer(canvas) {
     blendPalette(blend, P);
     if (lastPhase !== state.phase) onPhase(state, now);
     const z = cam.zoom;
+    const hudEdge = cam.y + (view.hudBottom - cam.viewH / 2) / z;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = P.bg;
@@ -1055,7 +1055,7 @@ export function createRenderer(canvas) {
     drawNightRoads(state);
     drawLights(state);
     drawPreviewPaths(state);
-    drawFrontierLabels(state, cam, view.selectedRegion);
+    drawFrontierLabels(state, z, view.selectedRegion, hudEdge);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
     for (const s of state.slots) {
@@ -1100,7 +1100,7 @@ export function createRenderer(canvas) {
     drawFx(state);
     drawFireflies(now);
     drawCoins(now);
-    drawPreviewBadges(state, z);
+    drawPreviewBadges(state, z, hudEdge);
     primed = true;
   }
 

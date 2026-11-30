@@ -27,19 +27,23 @@ const el = (tag, attrs = {}, ...children) => {
 export function createUI(root, handlers) {
   // --- Top bar -------------------------------------------------------------
   const resPill = el('div', { class: 'pill' });
-  const resources = el('div', { class: 'hud-resources', id: 'hud-resources' }, resPill);
+  const progress = el('progress', { class: 'campaign-progress', 'aria-label': 'Überstandene Nächte' });
+  const resources = el('div', { class: 'hud-resources', id: 'hud-resources' }, resPill, progress);
+  const objective = el('p', { class: 'campaign-objective hidden' });
+  const hint = el('p', { class: 'hint hidden' });
+  const strategy = el('div', { class: 'hud-strategy pill hidden' }, objective, hint);
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
       s === 0 ? '❚❚' : `${s}×`));
   const bar = el('div', { class: 'hud-bar' },
     el('div', { class: 'hud-title pill' }, GAME.title, el('span', { class: 'hud-ver' }, `v${GAME.version}`)),
-    resources,
+    resources, strategy,
     el('div', { class: 'hud-right' }, ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
-  const progress = el('progress', { class: 'campaign-progress', 'aria-label': 'Überstandene Nächte' });
-  const objective = el('p', { class: 'campaign-objective hidden' });
-  root.append(bar, progress, objective);
+  root.append(bar);
+  let hudBottom = bar.getBoundingClientRect().bottom;
+  new ResizeObserver(() => { hudBottom = bar.getBoundingClientRect().bottom; }).observe(bar);
 
   // --- Toast ---------------------------------------------------------------
   const toast = el('div', { class: 'toast' });
@@ -358,8 +362,6 @@ export function createUI(root, handlers) {
   }
 
   // --- Hint banner -------------------------------------------------------------
-  const hint = el('div', { class: 'hint hidden' });
-  root.append(hint);
 
   // --- Slot sheet (day) ------------------------------------------------------
   const sheet = el('div', { class: 'sheet hidden' });
@@ -658,6 +660,7 @@ export function createUI(root, handlers) {
 
   return {
     openMenu,
+    hudBottom: () => hudBottom,
     guide(step, index, waiting, selector, point) {
       const visible = Boolean(step) && modal.classList.contains('hidden');
       guideBox.classList.toggle('hidden', !visible);
@@ -704,7 +707,7 @@ export function createUI(root, handlers) {
       const citadel = state.campaign === 'citadel';
       const castleLevel = citadel ? castleProjectLevel(state) : 0;
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${state.campaign}|${total}|${castleLevel}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.hint}`;
+      const key = `${state.campaign}|${total}|${castleLevel}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}`;
       if (key === lastHud) return;
       lastHud = key;
       progress.classList.toggle('hidden', total === null);
@@ -713,12 +716,12 @@ export function createUI(root, handlers) {
         progress.value = state.phase === 'won' || state.result?.objectiveMissed ? total : state.night - 1;
       }
       objective.classList.toggle('hidden', !citadel && total !== null);
-      hint.classList.toggle('below-objective', citadel || total === null);
+      strategy.classList.toggle('hidden', !citadel && total !== null && !view.hint);
       if (citadel) {
         const max = CONFIG.campaigns.citadel.targetLevel;
-        const hint = castleLevel === 0 ? 'Erobere Kronstein und baue einen Steinmetz.'
-          : castleLevel < max ? 'Baue beim Steinmetz den Pfad Burgbau aus.' : 'Halte bis zum Morgen nach Nacht 10.';
-        objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + hint;
+        const goal = castleLevel === 0 ? 'Erobere Kronstein. Baue einen Steinmetz.'
+          : castleLevel < max ? 'Baue den Steinmetz aus.' : 'Halte bis nach Nacht 10.';
+        objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
       } else if (total === null) {
         objective.textContent = 'Endlos · Überstanden: ' + fmt(state.night - 1);
       }
@@ -728,11 +731,14 @@ export function createUI(root, handlers) {
       councilBtn.textContent = '👑 Kronrat · ' + fmt(state.council.points);
       mainBtn.disabled = day && view.inspectFirst;
       if (night) {
-        mainBtn.replaceChildren(el('span', {}, '⏩ Nacht überspringen'), el('small', {}, `Noch ${left} Gegner`));
+        const remaining = left === 1 ? 'Noch 1 Gegner' : `Noch ${left} Gegner`;
+        mainBtn.replaceChildren(el('span', {}, '⏩ Nacht überspringen'),
+          el('small', {}, view.approach ? 'Zeitraffer · ' + remaining : remaining));
       } else {
         mainBtn.textContent = day ? view.inspectFirst ? 'Erst Region prüfen' : `🌙 Nacht ${state.night} starten` : 'Ergebnis zeigen';
       }
       mainBtn.classList.toggle('ended', !day && !night);
+      mainBtn.classList.toggle('approach', Boolean(view.approach));
       hint.textContent = view.hint || '';
       hint.classList.toggle('hidden', !view.hint);
     },

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.24.1',
+  version: '0.25.0',
 };
 
 export const CONFIG = {
@@ -388,13 +388,14 @@ export const CONFIG = {
     shortCampaign: 10,
     campaignAssaults: {
       short: { rounds: [1, 8, 8, 9, 10, 11, 13, 14, 17, 20], interval: 14 },
-      citadel: { rounds: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11], interval: 16 },
+      citadel: { rounds: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11], interval: 16, intervals: { 6: 6.5 } },
     },
     shieldbearers: { firstNight: 4, lastNight: 8, count: 1 },
     starCastleShare: 0.5,
     summarySeconds: 5,
     skipSafetySeconds: 900,
     endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], rampEvery: 3, rampStep: 0.12, maxRampSteps: 10 },
+    approach: { steps: 4, maxEnemies: 2 },
     fastTailAfter: 42,
     fastTailSteps: 2,
     spawnInterval: 1.4, // seconds between enemies of a group
