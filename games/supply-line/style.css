@@ -534,8 +534,21 @@ textarea {
 .btn.primary { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
 
 /* --- Map choice (SL-012) --- */
-.panel.maps { width: min(720px, 94vw); }
-.map-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 6px; }
+/* QA 2026-11-30: 3 compact cards per row (5 maps in 2 rows), difficulty and start in a fixed footer. */
+.panel.maps { width: min(980px, 96vw); max-height: 92vh; }
+.map-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 2px; }
+.maps .map-card { gap: 4px; padding: 8px 10px; }
+.maps .card-head { display: flex; justify-content: space-between; align-items: center; }
+.maps .card-stars { font-size: 18px; min-height: 18px; }
+.maps .map-card .blurb { font-size: 14px; line-height: 1.3; }
+.panel.maps h2 { margin-bottom: 2px; }
+.panel.maps > p.muted { margin: 2px 0 0; }
+.maps .diff-row { margin-top: 6px; }
+.maps-foot {
+  position: sticky; bottom: -22px; z-index: 1; margin: 0 0 -22px; padding: 4px 0 22px;
+  background: var(--panel); box-shadow: 0 -12px 14px -6px var(--panel);
+}
+.maps-foot .end-buttons { margin-top: 8px; }
 .map-card {
   display: flex; flex-direction: column; gap: 6px; padding: 10px; text-align: left; font: inherit; color: var(--text);
   background: var(--subtle); border: 2px solid var(--line); border-radius: 14px; min-height: 44px;
@@ -543,7 +556,8 @@ textarea {
 }
 .map-card.active { border-color: var(--brass); background: var(--brass-tint); }
 .map-card:active { transform: scale(.98); }
-.map-card .map-pic { width: 100%; height: auto; border-radius: 8px; display: block; }
+.map-card .map-pic { width: 100%; height: 56px; object-fit: cover; border-radius: 8px; display: block; }
+.map-card .blurb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .map-card b { font-size: 18px; font-weight: 600; }
 .map-card .blurb { font-size: 15px; color: var(--muted); line-height: 1.35; }
 .map-card .rec { font-size: 14px; color: var(--gold); font-variant-numeric: tabular-nums; }

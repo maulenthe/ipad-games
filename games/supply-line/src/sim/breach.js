@@ -111,6 +111,30 @@ function lastSupply(state) {
   return tower > 0 ? ready / tower : 1;
 }
 
+/** The building type that makes `good` (first recipe with that output), e.g. bolts -> boltshop. */
+function makerOf(good) {
+  return Object.keys(CONFIG.buildings).find((k) => CONFIG.buildings[k].recipe?.out?.[good]) ?? null;
+}
+
+/**
+ * QA 2026-11-30: one clear supply reason for empty towers. The ammo most empty towers wait for and
+ * whether its maker exists: { good, tower, maker, missing } or null.
+ */
+export function supplyGap(state, emptyIds) {
+  const count = {};
+  for (const b of state.buildings) {
+    if (!emptyIds.includes(b.id)) continue;
+    const t = def(b.type).tower;
+    const k = `${t.ammo}:${b.type}`;
+    count[k] = (count[k] ?? 0) + 1;
+  }
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+  if (!top) return null;
+  const [good, tower] = top[0].split(':');
+  const maker = makerOf(good);
+  return { good, tower, maker, missing: !!maker && !state.buildings.some((b) => b.type === maker) };
+}
+
 /**
  * Why and where the front broke. Returns
  * { reason: 'none' | 'ammo' | 'range' | 'power', title, text, gate: { x, y }, empty: [tower ids], gap, cover, supply }.
@@ -131,9 +155,19 @@ export function breachReport(state) {
     return { ...base, reason: 'none', title: 'Durchbruch: kein Turm', text: 'Kein Turm stand am Pfad. Baue Armbrüste direkt am Pfad.' };
   }
   if (supply < B.supplyLow || empty.length / towers.length >= B.emptyShare) {
+    // QA 2026-11-30: name the one missing building and the one action (icon = that building).
+    const g = supplyGap(state, empty);
+    const goodName = g ? CONFIG.goods[g.good]?.name ?? g.good : '';
+    const makerName = g?.maker ? def(g.maker).name : '';
+    if (g?.missing) {
+      return {
+        ...base, reason: 'ammo', icon: g.maker, title: `Durchbruch: keine ${makerName}`,
+        text: `Du hast keine ${makerName}. Deine ${B.plural[g.tower] ?? def(g.tower).name} hatten keine ${goodName}. Baue zuerst eine ${makerName} im Netz.`,
+      };
+    }
     return {
-      ...base, reason: 'ammo', title: 'Durchbruch: leere Türme',
-      text: `${empty.length} von ${towers.length} Türmen hatten keine Munition. Dein Nachschub kam nicht an. Baue mehr Werkstätten oder ein Depot am Engpass.`,
+      ...base, reason: 'ammo', icon: g?.maker ?? null, title: 'Durchbruch: leere Türme',
+      text: `${empty.length} von ${towers.length} Türmen hatten keine Munition. Dein Nachschub kam nicht an. Baue mehr ${B.makers[g?.maker] ?? 'Fabriken'} oder ein Depot am Engpass.`,
     };
   }
   if (cov.share < B.coverLow) {

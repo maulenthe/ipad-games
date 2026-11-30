@@ -4,6 +4,7 @@ import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from '.
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
+import { endTips } from './sim/stats.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -709,12 +710,15 @@ export function createUI(root, handlers) {
     const cards = maps.map((m, i) => {
       const pic = el('canvas', { class: 'map-pic' });
       drawMapPreview(pic, m.id, 300);
+      pic.style.width = ''; // size from style.css: a compact, cropped preview (QA 2026-11-30)
+      pic.style.height = '';
       const info = el('span', { class: 'rec' }, '');
       const st = el('span', { class: 'card-stars' });
       // Third star: the map challenge is visible before the start (FEEDBACK Gesellschafter 2026-11-30).
       const chal = el('span', { class: 'card-chal' });
       const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
-        el('span', { class: 'map-no' }, `Karte ${i + 1}`), pic, el('b', {}, m.name), st, el('span', { class: 'blurb' }, m.blurb), chal, info);
+        el('span', { class: 'card-head' }, el('span', { class: 'map-no' }, `Karte ${i + 1}`), st), pic, el('b', {}, m.name),
+        el('span', { class: 'blurb' }, m.blurb), chal, info);
       return { card, info, st, chal, m };
     });
     const diffBtns = levels.map((l) => el('button', { class: 'seg-btn', 'data-diff': l.id, onclick: () => setDiff(l.id) }, l.name));
@@ -755,10 +759,12 @@ export function createUI(root, handlers) {
       el('h2', {}, 'Kampagne'),
       el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Sterne: Sieg, wenig Leben verloren und die Herausforderung der Karte.'),
       el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
-      el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
-      diffText,
-      handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein aktueller Spielstand geht verloren.') : '',
-      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück'), start),
+      // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
+      el('div', { class: 'maps-foot' },
+        el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
+        diffText,
+        handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein aktueller Spielstand geht verloren.') : '',
+        el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück'), start)),
     );
     modal.firstChild.classList.add('maps');
     setDiff(diff);
@@ -991,15 +997,16 @@ export function createUI(root, handlers) {
       el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`),
       ...(opts.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`))) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
+    // QA 2026-11-30: one main reason with the icon of the building to build, no contradicting tips.
     const br = opts.breach && !m.won ? el('div', { class: 'end-breach' },
+      opts.breach.icon ? iconCanvas(opts.breach.icon, 40) : '',
       el('div', {}, el('b', {}, opts.breach.title), el('p', {}, opts.breach.text)),
       el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Auf der Karte zeigen')) : '';
     openModal(
       head,
       camp,
       br,
-      el('p', { class: 'end-tip' }, m.tip),
-      m.tip2 ? el('p', { class: 'end-tip second' }, m.tip2) : '',
+      ...endTips(m, br ? opts.breach : null).map((t, i) => el('p', { class: i ? 'end-tip second' : 'end-tip' }, t)),
       el('div', { class: 'end-tiles' },
         tile('Wellen', m.endless ? `${m.wave} / ∞` : `${m.wave} / ${opts.total}`),
         tile('Leben übrig', String(m.lives)),

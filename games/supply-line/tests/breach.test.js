@@ -6,7 +6,9 @@ import { createState } from '../src/sim/state.js';
 import { makeBuilding } from '../src/sim/buildings.js';
 import { getMap, gateSpot } from '../src/sim/map.js';
 import { breachReport, pathCoverage } from '../src/sim/breach.js';
-import { playBot, PASSIVE } from './helpers.js';
+import { playBot, PASSIVE, SOLID } from './helpers.js';
+import { PASSIVE_R } from './bots-rost.js';
+import { summarize, endTips } from '../src/sim/stats.js';
 import { PASSIVE_M } from './bots-messing.js';
 
 const camp = (mapId = 'kohlental') => createState(1, mapId, 'normal', 'campaign');
@@ -46,7 +48,9 @@ test('reason: empty towers blame the supply, a short reach blames the range, els
   const r = breachReport(s);
   assert.equal(r.reason, 'ammo');
   assert.equal(r.empty.length, 2);
-  assert.match(r.text, /2 von 3 Türmen/);
+  assert.match(r.text, /^Du hast keine Bolzenwerkstatt\./, 'QA 2026-11-30: the missing building comes first');
+  s.buildings.push(makeBuilding(s, 'boltshop', 11, 8));
+  assert.match(breachReport(s).text, /2 von 3 Türmen/);
 
   const few = camp();
   tower(few, 9, 5);
@@ -71,4 +75,31 @@ test('Messingküste: the branch counts only up to the junction; a passive defeat
   const r = breachReport(k);
   assert.equal(r.reason, 'ammo');
   assert.ok(r.gap && r.gap.end < 1, 'the last gap runs to the gate');
+});
+
+test('QA 2026-11-30: no bolt workshop – one reason, one action, no contradicting tips', () => {
+  const s = playBot(PASSIVE_R, { mapId: 'rostfluss', rules: 'campaign' });
+  assert.equal(s.phase, 'lost');
+  const b = breachReport(s);
+  assert.equal(b.reason, 'ammo');
+  assert.equal(b.icon, 'boltshop');
+  assert.equal(b.title, 'Durchbruch: keine Bolzenwerkstatt');
+  assert.match(b.text, /^Du hast keine Bolzenwerkstatt\. Deine Armbrüste hatten keine Bolzen\./);
+  const m = summarize(s);
+  assert.ok(m.tip && m.tip2, 'the summary still has its tips (used without a breach report)');
+  assert.deepEqual(endTips(m, b), [], 'empty towers: the breach text is the only advice');
+  assert.deepEqual(endTips(m, null), [m.tip, m.tip2]);
+});
+
+test('QA 2026-11-30: with a workshop the ammo reason names the maker in plural', () => {
+  const s = playBot(SOLID.slice(0, 4), { rules: 'campaign' });
+  const towers = s.buildings.filter((x) => x.type === 'crossbow');
+  for (const t of towers) t.status = 'noAmmo';
+  const b = breachReport(s);
+  assert.equal(b.reason, 'ammo');
+  assert.equal(b.title, 'Durchbruch: leere Türme');
+  assert.match(b.text, /Baue mehr Werkstätten oder ein Depot am Engpass\./);
+  // Other reasons keep one tip, never the ammo tip.
+  assert.deepEqual(endTips({ tip: 'A', tip2: 'L', tipKind: 'ammo' }, { reason: 'range' }), ['L']);
+  assert.deepEqual(endTips({ tip: 'L', tip2: 'F', tipKind: 'leak' }, { reason: 'power' }), ['L']);
 });

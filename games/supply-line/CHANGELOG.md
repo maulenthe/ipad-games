@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.35.0 – 2026-11-30 · Klare Kampagne, klarer Grund
+- **Kampagne auf einen Blick:** Alle 5 Karten stehen in 2 Reihen. Schwierigkeit, „Zurück“ und „… starten“ bleiben unten fest im Fenster. Tippst du eine Karte an, siehst du sofort den Start-Knopf.
+- **Ein Grund, eine Aktion:** Nach einer Niederlage nennt das Fenster nur den Hauptgrund mit dem Symbol des fehlenden Gebäudes, z. B. „Du hast keine Bolzenwerkstatt. Deine Armbrüste hatten keine Bolzen.“ Widersprüchliche Tipps sind weg. Bei leeren Türmen gibt es keinen Gegner-Tipp mehr.
+- **Depot-Vorschläge zeigen den Grund:** „9 Turmplätze · 2 Wald“ statt nur „9 Turmplätze“. So siehst du, warum ein Vorschlag vorne liegt. Die Bauvorschau zählt die Rohstofffelder genauso („+11 Felder · 9 Turmplätze · 2 Wald“).
+
 ## v0.34.0 – 2026-11-30 · Ausbau lohnt sich
 - **Ausbau ist stärker als ein neuer Turm.** Stufe I und II aller vier Türme kosten weniger und bringen mehr: +25 bis +85 % Wirkung je Stufe. Die Vorschau zeigt jetzt meist „Je Gold 1,0–1,2× Neubau“ in Grün.
 - **Die Schadens-Stufen treffen härter:** Zum Beispiel macht „Langer Lauf“ die Armbrust auch 35 % stärker, „Große Ladung“ den Mörser 40 %.

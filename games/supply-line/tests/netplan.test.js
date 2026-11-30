@@ -6,7 +6,7 @@ import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { getNetwork } from '../src/sim/network.js';
 import { checkPlacement } from '../src/sim/buildings.js';
-import { depotGain, gainLabel, depotSuggestions, supplyRoute } from '../src/netplan.js';
+import { depotGain, gainLabel, depotSuggestions, supplyRoute, suggestionText } from '../src/netplan.js';
 import { placementPreview } from '../src/placement.js';
 
 const build = (s, building, col, row) => applyAction(s, { type: 'build', building, col, row });
@@ -114,4 +114,17 @@ test('supply route: tower ammo comes from the workshop over the depots, bottlene
   assert.equal(again.level, 'full');
   // Buildings without inputs have no supply route.
   assert.equal(supplyRoute(s, hq), null);
+});
+
+test('CEO 2026-11-30: a suggestion and the build preview name the resource fields they add', () => {
+  const NAME = { forest: 'Wald', ore: 'Erz', coal: 'Kohle', oil: 'Öl', copper: 'Kupfer' };
+  const s = createState(1, 'kohlental'); // depot open from the start
+  const list = depotSuggestions(s);
+  const x = list.find((o) => o.reason === 'path' && o.resTiles);
+  assert.ok(x, 'one of the first suggestions also reaches forest');
+  assert.equal(suggestionText(x), `${x.spots} Turmplätze · ${Object.entries(x.resTiles).map(([n, k]) => `${k} ${NAME[n]}`).join(' · ')}`);
+  for (const o of list) if (!o.resTiles && o.reason === 'path') assert.equal(suggestionText(o), `${o.spots} Turmplätze`);
+  const label = gainLabel(depotGain(s, 'depot', x.col, x.row));
+  assert.match(label, /\d+ Turmplätze/);
+  for (const [n, k] of Object.entries(depotGain(s, 'depot', x.col, x.row).resources)) assert.ok(label.includes(`${k} ${NAME[n]}`), label);
 });

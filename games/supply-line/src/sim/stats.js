@@ -157,14 +157,15 @@ export function summarize(state) {
   // Empty towers are the root cause, so the ammo tip comes first; otherwise the enemy tip leads.
   let tip;
   let tip2 = null;
+  let tipKind = null; // 'ammo' | 'leak' | null – the end screen drops tips that repeat the breach reason
   const leak = topLeak(s);
   const leakTip = leak ? C.tips.leak.replace('{name}', leak.name).replace('{n}', String(leak.lives))
     .replace('{of}', String(startLives(state))).replace('{counter}', C.counters[leak.type] ?? C.counters.runner) : null;
   const fewTowers = spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow;
   if (state.endless) tip = C.tips.endless.replace('{n}', String(Math.max(0, state.wave - 1 - waveCount(state))));
   else if (won) tip = state.lives >= startLives(state) ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;
-  else if (ready < C.readyWarn * 100) { tip = C.tips.ammo.replace('{n}', String(100 - ready)); tip2 = leakTip; }
-  else if (leakTip) { tip = leakTip; tip2 = fewTowers ? C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal))) : null; }
+  else if (ready < C.readyWarn * 100) { tip = C.tips.ammo.replace('{n}', String(100 - ready)); tip2 = leakTip; tipKind = 'ammo'; }
+  else if (leakTip) { tip = leakTip; tipKind = 'leak'; tip2 = fewTowers ? C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal))) : null; }
   else if (fewTowers) tip = C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal)));
   else if (Object.keys(state.tech ?? {}).length < C.fewResearch) tip = C.tips.research;
   else tip = C.tips.upgrade;
@@ -196,5 +197,17 @@ export function summarize(state) {
     leak,
     tip,
     tip2,
+    tipKind,
   };
+}
+
+/**
+ * Tips under the end screen. Without a breach report: the summary tips. With one (QA 2026-11-30):
+ * empty towers say it all (no tip); otherwise at most one tip that is not about ammo (the enemy counter).
+ */
+export function endTips(m, breach) {
+  if (!breach) return [m.tip, m.tip2].filter(Boolean);
+  if (breach.reason === 'ammo') return [];
+  const t = m.tipKind === 'ammo' ? m.tip2 : m.tip;
+  return t ? [t] : [];
 }

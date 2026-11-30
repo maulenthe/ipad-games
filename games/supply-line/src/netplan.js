@@ -89,8 +89,9 @@ export function depotGain(state, type, col, row) {
 export function gainLabel(gain) {
   if (!gain.connected) return 'Nicht mit dem HQ verbunden';
   const parts = [`+${gain.count} Felder`];
-  if (gain.pathSpots) parts.push(`${gain.pathSpots} am Pfad`);
-  for (const n of gain.newResources) parts.push(`${RES_LABEL[n] ?? n} neu`);
+  if (gain.pathSpots) parts.push(`${gain.pathSpots} Turmplätze`);
+  // CEO 2026-11-30: name every resource field the depot adds ("2 Wald"), new kinds with "neu".
+  for (const [n, k] of Object.entries(gain.resources)) parts.push(`${k} ${RES_LABEL[n] ?? n}${gain.newResources.includes(n) ? ' neu' : ''}`);
   const towers = gain.online.filter((o) => o.tower).length;
   if (towers) parts.push(`${towers} ${towers === 1 ? 'Turm' : 'Türme'} versorgt`);
   return parts.join(' · ');
@@ -129,6 +130,7 @@ export function depotSuggestions(state, type = 'depot') {
       let spots = 0;
       let resScore = 0;
       let best = null;
+      let resTiles = null; // { name: tiles } – shown next to the tower spots
       for (let r = row - R; r <= row + R; r++) {
         for (let c = col - R; c <= col + R; c++) {
           if (c < 0 || r < 0 || c >= cols || r >= map.rows || covered[r * cols + c]) continue;
@@ -139,6 +141,8 @@ export function depotSuggestions(state, type = 'depot') {
           tiles++;
           const res = resourceOf(state, t);
           if (res) {
+            resTiles ??= {};
+            resTiles[res] = (resTiles[res] ?? 0) + 1;
             const w = had.has(res) ? W.resource : W.newResource;
             score += w; resScore += w;
             if (!best || (!had.has(res) && had.has(best))) best = res;
@@ -151,7 +155,7 @@ export function depotSuggestions(state, type = 'depot') {
       score += on * W.offline;
       if (score < P.minScore) continue;
       const reason = on ? 'online' : resScore >= path && best ? 'resource' : path ? 'path' : 'room';
-      cand.push({ col, row, score, reason, res: reason === 'resource' ? best : null, tiles, spots, online: on });
+      cand.push({ col, row, score, reason, res: reason === 'resource' ? best : null, tiles, spots, online: on, resTiles });
     }
   }
   cand.sort((a, b) => b.score - a.score || a.row - b.row || a.col - b.col);
@@ -168,7 +172,8 @@ export function depotSuggestions(state, type = 'depot') {
 export function suggestionText(s) {
   if (s.reason === 'online') return `Verbindet ${s.online} Gebäude`;
   if (s.reason === 'resource') return `${RES_LABEL[s.res] ?? s.res} · +${s.tiles} Felder`;
-  if (s.reason === 'path') return `${s.spots} Turmplätze`;
+  // CEO 2026-11-30: resource fields next to the tower spots show why one suggestion beats another.
+  if (s.reason === 'path') return [`${s.spots} Turmplätze`, ...Object.entries(s.resTiles ?? {}).map(([n, k]) => `${k} ${RES_LABEL[n] ?? n}`)].join(' · ');
   return `+${s.tiles} Felder`;
 }
 

@@ -35,6 +35,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Engpass** | Ein Depot schafft nicht alle Lieferungen. Anzeige rot. | Stau |
 | **Lieferweg** | Die Linie vom Hersteller über die Depots zu einem Turm. Erscheint, wenn du den Turm antippst. | Route |
 | **Depot-Vorschlag** | Goldener Stern auf einem guten Depot-Platz, solange du ein Depot wählst. | Tipp-Feld |
+| **Turmplatz** | Freies Feld direkt am Pfad, auf dem ein Turm stehen kann. Vorschlag und Bauvorschau zählen neue Turmplätze und neue Rohstofffelder („9 Turmplätze · 2 Wald“). | am Pfad |
 | **Vorschau** | Das gewählte Gebäude auf einem Feld, bevor du es baust. Zeigt Reichweite und Netz. | Geist, Ghost |
 | **✓ Bauen** | Knopf neben der Vorschau. Erst er baut das Gebäude. | Bestätigen, OK |
 | **Auswahl aufheben** | Roter Knopf ✕ links an der Bauleiste. Beendet den Baumodus. | Abbrechen |
