@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.44.7 – 2026-11-30 · Neue Bausteine in Ruhe lesen
+- **Neu als zweite Seite der Bilanz:** Öffnet eine Welle einen neuen Baustein (z. B. „Neu: Kette D und Tesla-Spule“), steht er unten in der Bilanz mit „Weiter ›“. Tippe auf die Bilanz, dann siehst du die Karte sofort, noch in der Bauphase.
+- **Countdown wartet:** Solange die Karte „Neu: …“ offen ist oder hinter der Bilanz wartet, steht der Countdown („Countdown steht“). Erst „Verstanden“ startet ihn wieder. So setzt du den Tipp der Karte um, bevor die Welle kommt. Du kannst die Welle trotzdem selbst rufen.
+- **Warnung über der Karte:** Die Warnzeile (z. B. „⚠ 6 Armbrüste ohne Bolzen“) rückt über eine offene Karte unten links, auch über die Tutorial-Karte. Du liest beide ganz und tippst „Verstanden“ ohne Überdeckung.
+
 ## v0.44.6 – 2026-11-30 · Rote Blase am Tor verdeckt nichts mehr
 - **Blase „−4 ♥“ blendet aus:** Die rote Blase am Tor steht jetzt 3 Sekunden nach dem letzten verlorenen Leben und blendet dann weich aus. Endet die Welle, verschwindet sie sofort. Den Verlust nennt dann die Bilanz.
 - **Panels liegen oben:** Das Turm-Panel und die Wellen-Vorschau liegen über der Blase. Du liest „Wirkung“, „Je Gold“ und die Vorschau immer ganz.

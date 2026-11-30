@@ -55,6 +55,17 @@ export function rectsMeet(a, b, gap = 0) {
   return a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
 }
 
+/**
+ * QA 2026-11-30: the warning line never covers a card at the bottom left (stage card, tutorial card).
+ * alert: { x, y, w, h } of the line in its home place, cards: open card rectangles, rootH: screen height.
+ * Returns the `bottom` in px that puts the line `gap` px above the highest card it meets, or null (home place).
+ */
+export function alertLift(alert, cards, rootH, gap = 8) {
+  let top = Infinity;
+  for (const c of cards) if (c && rectsMeet(alert, c, gap)) top = Math.min(top, c.y);
+  return top === Infinity ? null : Math.round(rootH - top + gap);
+}
+
 export function fmt(n) {
   if (typeof n !== 'number') return String(n);
   if (Math.abs(n) >= 100000) return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(n / 1000)} Tsd.`;
@@ -191,6 +202,7 @@ export function createUI(root, handlers) {
       alert.classList.toggle('danger', warn?.kind === 'danger');
       alert.setAttribute('aria-label', warn?.text ?? '');
     }
+    liftAlert();
     const key = tipModel ? `${tipModel.kind}|${tipModel.text}` : '';
     if (key === lastHint) return;
     lastHint = key;
@@ -198,6 +210,28 @@ export function createUI(root, handlers) {
     hintText.textContent = tipModel?.text ?? '';
     hint.classList.toggle('hidden', !tipModel);
     hint.classList.toggle('tip', !!tipModel);
+  }
+
+  // QA 2026-11-30: with a card open at the bottom left, the warning line stands above it (both readable).
+  let alertHome = null;
+  let lastLift = '';
+  function liftAlert() {
+    if (alert.classList.contains('hidden')) return;
+    const box = (n) => {
+      if (n.classList.contains('hidden') || n.classList.contains('up')) return null;
+      const r = n.getBoundingClientRect();
+      return { x: r.left, y: r.top, w: r.width, h: r.height };
+    };
+    if (!alertHome || lastLift === '') {
+      const r = alert.getBoundingClientRect();
+      alertHome = { x: r.left, y: r.top, w: r.width, h: r.height };
+    }
+    const lift = alertLift(alertHome, [box(unlockCard), box(coach)], root.getBoundingClientRect().bottom || innerHeight);
+    const v = lift == null ? '' : `${lift}px`;
+    if (v === lastLift) return;
+    lastLift = v;
+    alert.style.bottom = v;
+    alert.classList.toggle('lifted', !!v);
   }
 
   // --- Boss bar (replaces the hint while a boss is alive) ----------------------------
@@ -537,6 +571,7 @@ export function createUI(root, handlers) {
   /** New match or end of the match: no report, no chip. */
   function clearReport() {
     clearTimeout(reportTimer);
+    queuedUnlock = null;
     reportWave = 0;
     report.classList.add('hidden');
     reportChip.classList.add('hidden');
@@ -547,7 +582,7 @@ export function createUI(root, handlers) {
   }
   /** SL-022: card for a newly opened stage: what it does, when it pays off. Taps close it. */
   function showUnlock(stage) {
-    if (!report.classList.contains('hidden')) { queuedUnlock = stage; return; }
+    if (!report.classList.contains('hidden')) { queueUnlock(stage); return; }
     shownStage = stage;
     unlockCard.replaceChildren(
       el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
@@ -561,6 +596,19 @@ export function createUI(root, handlers) {
     unlockCard.style.animation = '';
     for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
     updateTabDots();
+  }
+  /**
+   * QA 2026-11-30: a new stage card is the second page of the wave report. The report names it at the
+   * bottom („Neu: … Weiter ›“); a tap shows it. Until the player read it, the build countdown stands (main.js).
+   */
+  function queueUnlock(stage) {
+    queuedUnlock = stage;
+    report.querySelector('.rp-next')?.remove();
+    report.append(el('div', { class: 'rp-next' }, iconCanvas(stage.icon, 20), el('b', {}, stage.title), el('i', { 'aria-hidden': 'true' }, 'Weiter ›')));
+  }
+  /** A new stage card is open or waits behind the report: the build countdown stands. */
+  function stagePending() {
+    return !!queuedUnlock || (!!shownStage && !unlockCard.classList.contains('hidden'));
   }
   /** QA 2026-11-30: "704 Gold nicht genutzt – das sind 14 Armbrüste." */
   function idleText(idle) {
@@ -589,10 +637,11 @@ export function createUI(root, handlers) {
     reportChip.classList.add('hidden');
     // A stage card that opened with the end of this wave waits behind the report (one card at a time).
     if (shownStage && !unlockCard.classList.contains('hidden')) {
-      queuedUnlock = shownStage;
+      const st = shownStage;
       shownStage = null;
       unlockCard.classList.add('hidden');
-    }
+      queueUnlock(st);
+    } else if (queuedUnlock) queueUnlock(queuedUnlock);
     report.classList.remove('hidden');
     clearTimeout(reportTimer);
     reportTimer = setTimeout(hideReport, CONFIG.stats.reportSeconds * 1000);
@@ -1286,6 +1335,7 @@ export function createUI(root, handlers) {
     },
     showUnlock,
     cardOpen,
+    stagePending,
     showWaveReport,
     foldReport,
     clearReport,

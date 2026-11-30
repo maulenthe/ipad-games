@@ -727,6 +727,11 @@ textarea {
 .rp-chart-box { display: flex; flex-direction: column; gap: 3px; }
 .rp-tip { font-size: 13px; color: var(--warn); line-height: 1.3; }
 .rp-tip.idle { color: var(--idle); font-weight: 600; }
+/* QA 2026-11-30: a new stage card is the second page of the report (tap anywhere on the report). */
+.rp-next { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px;
+  border: 2px solid var(--brass); background: var(--brass-tint); color: var(--text); font-size: 14px; }
+.rp-next b { flex: 1; color: var(--brass); line-height: 1.25; }
+.rp-next i { font-style: normal; font-size: 14px; font-weight: 700; color: var(--brass); white-space: nowrap; }
 .res.gold.idle b { color: var(--idle); }
 .end-idle { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 16px; font-weight: 600; color: var(--idle); }
 

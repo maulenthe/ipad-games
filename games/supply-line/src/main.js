@@ -763,7 +763,9 @@ function tutorialActive() {
 function updateTutorial() {
   if (!tutorialActive()) {
     ui.setCoach(null);
-    if (state.hold) dispatch({ type: 'hold', on: false });
+    // QA 2026-11-30: a new stage card is read in the build phase – the countdown stands until „Verstanden“.
+    const hold = state.phase === 'build' && ui.stagePending();
+    if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
     return;
   }
   if (isOver(state)) { setTutorial('done'); ui.setCoach(null); return; }
