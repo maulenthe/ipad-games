@@ -4,8 +4,8 @@ import { el, icon, valueChart } from './ui.js';
 import { destinationColor, symbolIcon } from './shapes.js';
 import { routeColor } from './render.js';
 import { THEME } from './theme.js';
-import { disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
-import { planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
+import { disk, drawAirportUpgradeSymbol, drawPlaneSymbol } from './drawing.js';
+import { airportFacilitySpriteNames, planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
 import { CITY, distanceKm, pairKey } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { fare } from './sim/flights.js';
@@ -19,7 +19,7 @@ import { bankruptcyCause, bankruptcyForecast, companyValueBreakdown, loanPayment
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 import { developmentImpacts, fleetForecast, hubForecast, priceForecast, routeExpansionForecast, weeklyRouteMarket } from './sim/route-forecast.js';
 import { rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
-import { investmentForecasts } from './sim/investments.js';
+import { airportUpgradeEffect, investmentForecasts } from './sim/investments.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -334,6 +334,40 @@ function terminalStages(city, upgrades) {
     }));
 }
 
+function airportUpgradeCard(state, city, upgrade, forecast, dispatch) {
+  const { kind, name, price, max, available } = upgrade;
+  const { level, next, before, after } = airportUpgradeEffect(state, city, kind);
+  const artwork = kind === 'terminal' ? terminalSpriteName(next) : airportFacilitySpriteNames[kind];
+  const labels = {
+    terminal: 'Warteplätze',
+    gates: 'Gleichzeitig abfertigen',
+    runway: 'Abfertigungstempo',
+    lounge: 'Erlös je Ankunft',
+    marketing: 'Nachfrage ab ' + CITY[city].name,
+    hangar: 'Wartung je verbundener Route',
+  };
+  const unit = kind === 'lounge' ? ' €' : ['runway', 'marketing', 'hangar'].includes(kind) ? ' %' : '';
+  const compare = (current, upgraded, suffix) =>
+    int(current) + (next === level ? '' : ' → ' + int(upgraded)) + suffix;
+  const service = stage => Math.round(100 * (1 + stage * CONFIG.airports.loungeService));
+  const payback = forecast?.paybackWeeks;
+  return el('button', {
+    class: 'btn airport-upgrade' + (level ? ' built' : ''), disabled: available ? null : '', 'data-upgrade': kind,
+    onclick: () => dispatch({ type: 'upgradeAirport', city, kind }),
+  },
+  spritePreview(artwork, 112, (ctx, center) => drawAirportUpgradeSymbol(ctx, center, kind)),
+  el('span', { class: 'airport-upgrade-copy' },
+    el('span', { class: 'airport-upgrade-title' }, el('b', {}, name), el('small', {}, 'Stufe ' + level + '/' + max)),
+    el('small', { class: 'airport-effect' }, labels[kind], el('strong', {}, compare(before, after, unit))),
+    kind === 'lounge' ? el('small', { class: 'airport-effect' }, 'Servicewirkung',
+      el('strong', {}, compare(service(level), service(next), ' %'))) : null,
+    forecast && price !== null ? el('small', { class: 'investment-return' }, payback
+      ? '+' + money(forecast.weeklyBenefit) + '/Wo. · ab ' + int(payback) + (payback === 1 ? ' Woche' : ' Wochen')
+      : 'Kein geschätzter Wochenvorteil.') : null),
+  el('span', { class: 'airport-upgrade-price' }, price === null ? 'Fertig' : money(price),
+    price !== null && !available ? el('small', {}, 'Zu wenig Geld') : null));
+}
+
 export function airportPanel(state, id, ctx) {
   const ap = state.airports[id];
   if (!ap) return null;
@@ -360,14 +394,6 @@ export function airportPanel(state, id, ctx) {
     const price = upgradePrice(id, ap.upgrades, kind);
     return { kind, name: def.name, price, max: def.maxLevel ?? c.size, available: price !== null && state.cash >= price };
   });
-  const effects = {
-    terminal: '+' + A.seatsPerLevel + ' Warteplätze',
-    gates: '+1 Flugzeug gleichzeitig abfertigen',
-    runway: '+' + Math.round(A.runwaySpeed * 100) + ' % Abfertigungstempo',
-    lounge: exactPrice(A.loungeRevenuePerPassenger) + ' je ankommendem Passagier · +' + Math.round(A.loungeService * 100) + ' % Servicewirkung',
-    marketing: '+' + Math.round(A.marketingDemand * 100) + ' % Nachfrage ab ' + c.name,
-    hangar: '−' + Math.round(A.hangarMaintenance * 100) + ' % Wartung für verbundene Routen',
-  };
   const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), forecasts,
     [...groups], state.routes.map(route => [route.id, route.tier]), state.hubs, state.development.upgrades, Math.round(state.reputation), state.lastDay, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
@@ -388,27 +414,8 @@ export function airportPanel(state, id, ctx) {
       ? 'Terminal voll. Die Reputation sinkt. ' + fullHint
       : `Terminal voll. Noch ${overloadDaysLeft} ${overloadDaysLeft === 1 ? 'Tag' : 'Tage'} bis zum Rufverlust. ` + fullHint) : null,
     airportLock ? el('p', { class: 'muted' }, 'Flughafenausbau und Hubs: ' + airportLock) : el('h4', {}, 'Flughafen ausbauen'),
-    !airportLock ? el('div', { class: 'terminal-preview' },
-      spritePreview(terminalSpriteName(ap.upgrades.terminal), 176, (ctx, center) => {
-        const radius = 18 + ap.upgrades.terminal * 4;
-        drawAirportFacilities(ctx, center, center, radius * 2, ap.upgrades, 2);
-        disk(ctx, center, center, radius * 2, THEME.color.paper, THEME.color.ink, 2);
-      }),
-      el('b', {}, ap.upgrades.terminal ? 'Terminal · Stufe ' + ap.upgrades.terminal : 'Basis-Terminal')) : null,
     !airportLock ? terminalStages(c, ap.upgrades) : null,
-    ...upgrades.map(({ kind, name, price, max, available }) => {
-      const forecast = forecasts[kind];
-      const payback = forecast?.paybackWeeks;
-      return el('button', {
-        class: 'btn airport-upgrade', disabled: available ? null : '', 'data-upgrade': kind,
-        onclick: () => ctx.dispatch({ type: 'upgradeAirport', city: id, kind }),
-      }, el('b', {}, name + ' · ' + ap.upgrades[kind] + '/' + max),
-      el('span', {}, price === null ? 'Voll ausgebaut' : money(price)),
-      el('small', {}, effects[kind]),
-      forecast && price !== null ? el('small', { class: 'investment-return' }, payback
-        ? '+' + money(forecast.weeklyBenefit) + ' pro Woche · zahlt sich in ' + int(payback) + (payback === 1 ? ' Woche aus' : ' Wochen aus')
-        : 'Mit der aktuellen Flotte keine geschätzte Rendite.') : null);
-    }),
+    ...upgrades.map(upgrade => airportUpgradeCard(state, id, upgrade, forecasts[upgrade.kind], ctx.dispatch)),
     el('h4', {}, 'Wartend nach Ziel'),
     groups.size === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')

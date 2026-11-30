@@ -36,6 +36,31 @@ export function drawPlaneSymbol(ctx, size, color, strokeWidth) {
   ctx.stroke();
 }
 
+export function drawAirportUpgradeSymbol(ctx, center, kind) {
+  const radius = center / 3.5;
+  ctx.save();
+  if (kind === 'hangar') {
+    ctx.translate(center, center);
+    ctx.fillStyle = K.gate;
+    ctx.beginPath();
+    ctx.roundRect(-radius * 1.5, -radius, radius * 3, radius * 2, radius / 2);
+    ctx.fill();
+    ctx.fillStyle = K.white;
+    ctx.fillRect(-radius * .75, -radius / 3, radius * 1.5, radius * 1.3);
+  } else if (kind === 'marketing') {
+    ctx.translate(center, center);
+    ctx.fillStyle = K.accent;
+    for (let i = 0; i < 3; i++) {
+      const height = radius * (i + 1) * .65;
+      ctx.fillRect((i - 1.4) * radius, radius - height, radius / 2, height);
+    }
+  } else {
+    drawAirportFacilities(ctx, center, center, radius, { gates: 0, runway: 0, lounge: 0, [kind]: 1 }, center / 24);
+    disk(ctx, center, center, radius, K.paper, K.ink, center / 24);
+  }
+  ctx.restore();
+}
+
 export function drawAirportFacilities(ctx, x, y, r, upgrades, px) {
   ctx.save();
   ctx.translate(x, y);

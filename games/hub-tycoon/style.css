@@ -255,8 +255,6 @@ textarea {
 .fleet-model.illustrated { grid-template-columns: 46px 1fr; align-items: center; gap: 4px; }
 .fleet-model .sprite-preview { width: 46px; height: 46px; }
 .fleet-model-label { display: grid; gap: 2px; }
-.terminal-preview { display: flex; align-items: center; gap: 10px; }
-.terminal-preview canvas { width: 88px; height: 88px; }
 .acquisition-model { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
 .panel:has(.acquisition-choices) { width: min(570px, 92vw); }
 .acquisition-model canvas { width: 68px; height: 68px; }
@@ -276,10 +274,22 @@ textarea {
 .destination-queue .meter { height: 4px; margin: 0 0 6px; }
 .fleet-plane { gap: 8px; }
 
-.airport-upgrade { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px;
-  width: 100%; min-height: 52px; margin-bottom: 8px; text-align: left; }
-.airport-upgrade small { grid-column: 1 / -1; font-size: 15px; font-weight: normal; }
-.airport-upgrade .investment-return { color: var(--c-inkSoft); font-size: 13px; }
+.airport-upgrade {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  width: 100%; min-height: 64px; margin-bottom: 7px; padding: 3px 7px;
+  text-align: left; background: var(--c-panel);
+}
+.airport-upgrade.built { border-inline-start: 3px solid var(--c-good); }
+.airport-upgrade:disabled { opacity: 1; background: var(--c-paper); }
+.airport-upgrade .sprite-preview { width: 56px; height: 56px; }
+.airport-upgrade:not(.built) .sprite-preview { filter: grayscale(1); opacity: .4; }
+.airport-upgrade-copy { display: grid; gap: 2px; }
+.airport-upgrade-title { display: flex; gap: 2px 5px; flex-wrap: wrap; align-items: baseline; }
+.airport-upgrade-title small, .airport-upgrade-price small { font-size: 11px; }
+.airport-upgrade .airport-effect { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; font-size: 13px; }
+.airport-effect strong, .airport-upgrade-price { white-space: nowrap; }
+.airport-upgrade-price { display: grid; justify-items: end; font-size: 13px; font-weight: 700; }
+.airport-upgrade .investment-return { color: var(--c-inkSoft); font-size: 12px; font-weight: normal; }
 .terminal-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
 .terminal-stage {
   display: grid; justify-items: center; gap: 3px; padding: 4px; border-radius: var(--r-button);
