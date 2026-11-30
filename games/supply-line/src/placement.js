@@ -1,7 +1,7 @@
 // Placement preview at the finger (SL-018): what a building would cover on a tile, before it is built.
 // Pure view data (no DOM): main.js feeds it to render.js while the player drags a building over the map.
 import { CONFIG } from './config.js';
-import { checkPlacement } from './sim/buildings.js';
+import { checkPlacement, buildingAt } from './sim/buildings.js';
 import { def, centerOf, getNetwork } from './sim/network.js';
 import { statsFor } from './sim/towers.js';
 import { depotGain, gainLabel } from './netplan.js';
@@ -76,4 +76,14 @@ export function confirmPlace(a, b, viewW, viewH, ok, cost) {
   x = Math.max(C.margin, Math.min(viewW - C.margin - C.w, x));
   y = Math.max(C.top, Math.min(viewH - C.bottom - C.h, y));
   return { x: Math.round(x), y: Math.round(y), w: C.w, h: C.h, ok, cost };
+}
+
+/**
+ * QA 2026-11-30: what a tap in build mode means. A tap on an own building shows that building
+ * (build mode ends, its panel opens); a tap on a free tile pins the preview.
+ * Returns { select: building } or { pin: true }.
+ */
+export function buildTap(state, col, row) {
+  const b = buildingAt(state, col, row);
+  return b ? { select: b } : { pin: true };
 }

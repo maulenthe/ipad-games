@@ -27,7 +27,7 @@ import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
 import { breachReport, frontBreak } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
-import { placementPreview, confirmPlace } from './placement.js';
+import { placementPreview, confirmPlace, buildTap } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 
@@ -421,7 +421,13 @@ function confirmBuild() {
 // hold a finger still to pick up the preview and drag it. Two fingers move and zoom.
 attachInput(canvas, {
   onTap(x, y) {
-    if (tool) { const { col, row } = tileAt(x, y); pinGhost(col, row); return; }
+    if (tool) {
+      const { col, row } = tileAt(x, y);
+      const t = buildTap(state, col, row);
+      if (t.select) { tool = null; ghost = null; selectedId = t.select.id; return; } // own building: show it
+      pinGhost(col, row);
+      return;
+    }
     select(x, y);
   },
   onLongPress(x, y) {

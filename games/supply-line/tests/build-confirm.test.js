@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { confirmPlace } from '../src/placement.js';
+import { confirmPlace, buildTap } from '../src/placement.js';
+import { createState } from '../src/sim/state.js';
 
 const C = CONFIG.buildConfirm;
 const W = 1180;
@@ -39,4 +40,17 @@ test('✓ stays clear of the HUD and the build bar', () => {
 
 test('the ✓ button is large enough for a finger (≥ 44 px)', () => {
   assert.ok(C.w >= 44 && C.h >= 44);
+});
+
+// QA 2026-11-30: in build mode a tap on an own building shows that building instead of „Das Feld ist belegt“.
+
+test('tap on an own building in build mode selects it, a free tile pins the preview', () => {
+  const s = createState(7);
+  const hq = s.buildings[0];
+  const t = buildTap(s, hq.col, hq.row);
+  assert.equal(t.select?.id, hq.id);
+  let free = null;
+  for (let r = 0; r < 30 && !free; r++) for (let c = 0; c < 30 && !free; c++) if (!buildTap(s, c, r).select) free = { c, r };
+  assert.ok(free);
+  assert.deepEqual(buildTap(s, free.c, free.r), { pin: true });
 });

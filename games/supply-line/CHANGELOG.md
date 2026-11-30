@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.44.2 – 2026-11-30 · Tippe im Baumodus auf ein Gebäude
+- **Gebäude zeigen statt „Feld belegt“:** Du hast ein Gebäude gewählt und tippst auf ein eigenes Gebäude, zum Beispiel auf eine Armbrust. Dann endet der Baumodus und das Panel dieses Gebäudes öffnet sich. So baust du einen Turm direkt nach dem Bau aus, ohne zuerst „Auswahl aufheben“ zu suchen.
+
 ## v0.44.1 – 2026-11-30 · Endfenster passt, Werte ganz lesbar
 - **Endfenster ohne Rollen:** Bei 1180×820 siehst du nach dem Sieg alles auf einen Blick, auch die Achse des Lebens-Diagramms. Die drei Sterne stehen dazu in einer Zeile.
 - **Klarer Stern für Leben:** Der Stern heißt jetzt zum Beispiel „Wenig Leben verloren (19 von 20 übrig)“. Vorher stand dort nur „(19 Leben)“, das klang nach 19 verlorenen Leben.
