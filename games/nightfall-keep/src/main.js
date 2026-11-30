@@ -1,4 +1,5 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
+import { canAdvanceApproach } from './sim/combat.js';
 import { CONFIG, GAME } from './config.js';
 import { createState, step } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
@@ -402,11 +403,12 @@ const loop = createLoop({
     items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
     ui.setResources(items);
     const shieldWarning = state.phase === 'day' && state.wave.attacks.some(({ counts }) => counts.shieldbearer);
-    ui.update(state, { hint: shieldWarning ? '🛡 Schildträger · Setze Magiertürme ein.' : '',
+    ui.update(state, { hint: shieldWarning ? '🛡 Magiertürme gegen Schildträger' : '',
+      approach: speed > 0 && canAdvanceApproach(state),
       guiding: Boolean(currentGuide()), inspectFirst: currentGuide()?.event === 'inspect' });
     updateGuide();
     const t0 = performance.now();
-    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost, guiding: Boolean(currentGuide()), placement });
+    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost, guiding: Boolean(currentGuide()), placement, hudBottom: ui.hudBottom() });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();

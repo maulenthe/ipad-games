@@ -57,12 +57,13 @@ export function planNight(state, n) {
   }
   const schedule = N.campaignAssaults[state.campaign];
   const rounds = schedule?.rounds[n - 1] ?? 1;
+  const interval = schedule?.intervals?.[n] ?? schedule?.interval;
   if (rounds > 1) {
     for (let i = 0; i < rounds; i++) {
       // Rotate the front before switching troop types. Opening patrols stay small.
       const attack = attacks[i % attacks.length];
       const group = def.groups[Math.floor(i / attacks.length) % def.groups.length];
-      addGroup(attack, group, i * schedule.interval);
+      addGroup(attack, group, i * interval);
     }
   } else {
     for (const attack of attacks) {
@@ -75,7 +76,7 @@ export function planNight(state, n) {
   if (def.boss) {
     const attack = attacks.find(({ pathId }) => pathId === bossRoad);
     attack.counts[def.boss] = 1;
-    const arrival = rounds > 1 ? (rounds - 1) * schedule.interval : N.bossDelay;
+    const arrival = rounds > 1 ? (rounds - 1) * interval : N.bossDelay;
     queue.push({ t: arrival, pathId: bossRoad, type: def.boss });
   }
   queue.sort((a, b) => a.t - b.t || a.pathId - b.pathId);

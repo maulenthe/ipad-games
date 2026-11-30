@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
 import { buildMap, buildPaths } from './map.js';
 import { planNight } from './waves.js';
-import { stepNight } from './combat.js';
+import { canAdvanceApproach, stepNight } from './combat.js';
 import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { isShortCampaign } from './campaign.js';
@@ -55,8 +55,13 @@ export function step(state, dt) {
   state.time += dt;
   state.nightReport.elapsed += dt;
   const fastTail = !isShortCampaign(state) && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
-  const ticks = fastTail ? CONFIG.nights.fastTailSteps : 1;
-  for (let i = 0; i < ticks && state.phase === 'night'; i++) stepNight(state, dt);
+  const approach = canAdvanceApproach(state);
+  const ticks = fastTail ? CONFIG.nights.fastTailSteps : approach ? CONFIG.nights.approach.steps : 1;
+  stepNight(state, dt);
+  for (let i = 1; i < ticks && state.phase === 'night'; i++) {
+    if (approach && !canAdvanceApproach(state)) break;
+    stepNight(state, dt);
+  }
 }
 
 /** Run the same ticks a spectator gets at 1×, without waiting between them. */

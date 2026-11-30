@@ -8,15 +8,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.24.1:** Die Morgenbilanz kann Burg und Gebäudeschäden unterscheiden. Sie nennt die getroffenen Gebäude und die wichtigste Angriffsrichtung.
-- **Nächster Schritt:** iPad-Spieltest für die Freigabe und neues Schamanenbild nach Freigabe durch den Art-Director.
-- **Spielstand:** Version 17 speichert Gebäudetreffer. Bei alten Bilanzen bleibt der Richtungswert erhalten. Laufende Nächte erfassen neue Treffer ab dem Laden.
-- **Tests:** `night-report.test.js` prüft Treffer aus mehreren Richtungen, Schäden bis zur Zerstörung und die Migration einer laufenden Nacht.
+- **Stand v0.25.0:** Steinkrone Nacht 6 dauert in fünf Bot-Partien 74–89 s. Der Anmarsch der letzten Gegner beschleunigt außerhalb des Kampfes. Ziel und Schildträger-Tipp stehen im HUD.
+- **Nächster Schritt:** Endlos bis zur Niederlage prüfen und danach Festungsbau gegen Langbogen ausgleichen. Die Freigabe braucht Mauritz’ iPad-Spieltest.
+- **Spielstand:** Version 17. Bereits geplante Angriffsgruppen behalten ihre Zeiten. Der Zeitraffer nutzt denselben Takt der Simulation.
+- **Tests:** `night-pacing.test.js` prüft Zeitraffer, Nahkampf, Schussweite und Spielstand. `campaign.test.js` prüft das Tempo und einen Sieg in Steinkrone.
 
 ## Als Nächstes
 
-1. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
-2. **Gegnerbild.** Binde das nächste Schamanenbild nach Freigabe ein.
+1. **Endlos-Balance.** Steigere den Angriffsdruck und prüfe das Ende über fünf Seeds.
+2. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+3. **Gegnerbild.** Binde das nächste Schamanenbild nach Freigabe ein.
 
 ## Später
 
@@ -35,6 +36,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-035 Kürzeres Nachtende und freie Sicht auf die Karte – v0.25.0
 - NK-034 Morgenbilanz mit Gebäudeschäden und Burgzustand – v0.24.1
 - NK-031 Kompakte Baukarten mit Gebäudebildern – v0.24.0
 - NK-033 Nachtlesbarkeit und freigegebene Gegnerbilder – v0.23.0
