@@ -7,15 +7,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.22.1:** Kompakte Kopfleiste mit getrenntem Tempo und Pause. Das Tutorial endet mit dem Blick auf die Wartenden.
-- **Nächster Schritt:** Investitionen mit Rendite-Anzeige. Danach folgen Jahresbilanz und Konkurrenz gemäß SOFORT-Auftrag 23:55.
-- **Spielstand:** Version 18 beginnt den Wertverlauf beim Laden. Laufende Kampagnen behalten ihre Sternziele.
-- **Technik:** Alle Aktionen laufen über `src/sim/actions.js`. Nachfrage steht in `demand.js`, Vermittlung in `network.js`, Abflug und Umrüstung in `flights.js`.
-- **Tests:** `tests/route-forecast.test.js` prüft Nachfrage, Auslastung und Kosten einschließlich Leasing. Die Balance-Bots decken beide Profile ab.
+- **Stand v0.23.0:** Lounge, Stadtwerbung und Wartungshangar zeigen Kosten und geschätzte Amortisation. Das Flughafen-Panel vergleicht drei Terminalstufen.
+- **Nächster Schritt:** Jahresbilanz nach SOFORT-Auftrag 23:55. Danach folgen Konkurrenz, Welt-Kampagne und die restlichen Entscheidungsvorschauen.
+- **Spielstand:** Version 19 ergänzt neue Ausbauten und getrennte Lounge-Erlöse. Bestehende Ausbauten und historische Bilanzsummen bleiben erhalten.
+- **Technik:** Investitionsvorschau in `sim/investments.js`, Nachfrage in `demand.js` und Wochenkosten in `state.js`.
+- **Tests:** `investments.test.js` prüft lokale Nachfrage, Wartung, Lounge-Erlöse und Übernahme alter Bilanzen.
+
 
 ## Als Nächstes
 
-1. **Tycoon-Wirtschaft.** Ergänze Investitionen mit Rendite und Jahresbilanz.
+1. **Tycoon-Wirtschaft.** Zeige in der Jahresbilanz Umsatz, Kosten, Gewinn, beste und schwächste Route sowie das Wachstum des Unternehmenswerts.
 2. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
 3. **Druck und Übersicht.** Ergänze eine Konkurrenz-Airline auf umkämpften Routen. Wartende Figuren und Überlastung sind mit HT-024 sichtbar.
 4. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die Bot-Balance auf beiden iPad-Formaten.
@@ -37,6 +38,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-028 Investitionsvorschau und Terminalstufen – v0.23.0
 - QA: Kopfleiste bei 1180 px und Tutorial-Abschluss in Berlin–Paris – v0.22.1
 - HT-027 Nachfragekurve und Kostenvergleich vor der Preiswahl – v0.22.0
 

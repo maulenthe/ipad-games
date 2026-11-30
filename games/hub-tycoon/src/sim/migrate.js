@@ -11,6 +11,16 @@ import { newUpgrades } from './airport.js';
 import { initCompany } from './finance.js';
 
 const STEPS = {
+  18: (s) => {
+    for (const airport of Object.values(s.airports)) {
+      airport.upgrades.marketing = 0;
+      airport.upgrades.hangar = 0;
+    }
+    for (const ledger of [s.week, s.lastWeek, s.month, s.lastMonth?.totals]) {
+      if (ledger) ledger.loungeRevenue = 0;
+    }
+    return s;
+  },
   17: initCompany,
   16: (s) => ({ ...s, rhythm: false, arrivalTick: s.lastDay }),
   15: (s) => {

@@ -11,11 +11,11 @@ import { scenarioFor, scenarioOpeningMinute, scenarioProgress } from './scenario
 import { newUpgrades } from './airport.js';
 import { initCompany, loanPayment, recordCompanyValue, weeklyOverhead } from './finance.js';
 
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
-  return { revenue: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
+  return { revenue: 0, loungeRevenue: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
 }
 
 export function emptyRouteStats() {
@@ -116,12 +116,12 @@ export function weekSettlement(state) {
   const E = CONFIG.economy;
   const w = state.week;
   for (const p of state.planes) {
-    const { maintenance, leaseWeek } = planeCosts(state, p.type);
+    const route = p.route !== null ? routeById(state, p.route) : null;
+    const { maintenance, leaseWeek } = planeCosts(state, p.type, route);
     const rent = p.leased ? leaseWeek : 0;
     w.maintenance += maintenance;
     w.leasing += rent;
-    const r = p.route !== null ? routeById(state, p.route) : null;
-    if (r) routeAdd(r, 'fixed', maintenance + rent);
+    if (route) routeAdd(route, 'fixed', maintenance + rent);
   }
   for (const r of state.routes) routeAdd(r, 'fixed', E.slotFeePerWeek);
   w.slots += state.routes.length * E.slotFeePerWeek;

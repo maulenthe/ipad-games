@@ -20,11 +20,12 @@ export function legFuelCost(state, type, distance) {
   return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor);
 }
 
-export function planeCosts(state, type) {
+export function planeCosts(state, type, route = null) {
   const model = CONFIG.planes[type];
   const lease = CONFIG.fleet.lease;
   const factor = hasDevelopment(state, 'contract') ? CONFIG.development.nodes.contract.factor : 1;
-  const maintenance = Math.round(model.maintenancePerWeek * factor);
+  const hangar = route && (state.airports[route.a].upgrades.hangar || state.airports[route.b].upgrades.hangar);
+  const maintenance = Math.round(model.maintenancePerWeek * factor * (hangar ? 1 - CONFIG.airports.hangarMaintenance : 1));
   return {
     purchase: model.price, resale: Math.round(model.price * model.resale),
     signing: Math.round(model.price * lease.signingRate), leaseWeek: weeklyLeaseFee(type),

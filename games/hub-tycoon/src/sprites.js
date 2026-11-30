@@ -1,6 +1,10 @@
 const assets = new URL('../assets/', import.meta.url);
 const sprites = new Map();
 let manifest;
+const preferredTerminalSprites = {
+  'airport-terminal-2': 'airport-terminal-2-v2',
+  'airport-terminal-3': 'airport-terminal-3-v2',
+};
 
 function sprite(name) {
   if (sprites.has(name)) return sprites.get(name);
@@ -8,9 +12,11 @@ function sprite(name) {
   manifest ??= fetch(new URL('ASSETS.md', assets))
     .then((response) => response.ok ? response.text() : '')
     .catch(() => '');
-  const filename = name + '.png';
   const ready = manifest.then(async (entries) => {
-    if (!entries.includes('`' + filename + '`')) return;
+    const preferred = preferredTerminalSprites[name];
+    const options = preferred ? [preferred, name] : [name];
+    const filename = options.map(id => id + '.png').find(file => entries.includes('`' + file + '`'));
+    if (!filename) return;
     image.src = new URL(filename, assets).href;
     await image.decode();
   });

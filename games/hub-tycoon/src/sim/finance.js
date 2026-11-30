@@ -8,8 +8,9 @@ export function companyValueBreakdown(state) {
     if (!plane.leased) fleet += planeCosts(state, plane.type).resale;
   }
   for (const airport of Object.values(state.airports)) {
-    for (const [kind, { price }] of Object.entries(CONFIG.airports.upgrades)) {
-      const level = airport.upgrades[kind];
+    for (const [kind, { price, asset }] of Object.entries(CONFIG.airports.upgrades)) {
+      if (asset === false) continue;
+      const level = airport.upgrades[kind] ?? 0;
       airports += price * level * (level + 1) / 2;
     }
   }

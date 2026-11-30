@@ -264,6 +264,16 @@ textarea {
 .airport-upgrade { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px;
   width: 100%; min-height: 52px; margin-bottom: 8px; text-align: left; }
 .airport-upgrade small { grid-column: 1 / -1; font-size: 15px; font-weight: normal; }
+.airport-upgrade .investment-return { color: var(--c-inkSoft); font-size: 13px; }
+.terminal-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.terminal-stage {
+  display: grid; justify-items: center; gap: 3px; padding: 4px; border-radius: var(--r-button);
+  border: 1px solid var(--c-panelLine);
+}
+.terminal-stage.built { border-color: var(--c-good); }
+.terminal-stage canvas { width: 72px; height: 72px; }
+.terminal-stage:not(.built) canvas { filter: grayscale(1); opacity: .65; }
+.terminal-stage small { display: flex; align-items: center; gap: 2px; font-size: 11px; white-space: nowrap; }
 
 /* --- First route --- */
 .guide {

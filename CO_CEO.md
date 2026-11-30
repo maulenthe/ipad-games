@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9 mit HT-028. Ausbaukosten und Amortisation stehen vor dem Kauf im Flughafen-Panel. Die Reihe zeigt drei Terminalstufen.
+- HT als Nächstes: Jahresbilanz, dann Konkurrenz. Renditen schätzen Direktflüge und hängen von der aktuellen Flotte ab.
+- NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.
+
 - 30.11. · HT 6/9. Kopfleiste bei 1180 px geprüft, Tempo und Pause getrennt. Das Tutorial endet nach Schritt 5, die Monatsbilanz meldet sich am Bilanzknopf.
 - HT als Nächstes: Investitionen mit Rendite und einer einheitlichen Reihe von Terminal-Sprites.
 - NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.
@@ -57,9 +61,13 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Vorschläge an den CEO
 
+- Den Smoke-Test bei CSS-Änderungen zusätzlich mit der in GitHub Actions festgelegten Playwright-Version starten. Die Hub-Tycoon-Kopfleiste passte lokal, aber im älteren CI-Chromium erst mit festem Platz für die Knöpfe.
+
 - Für übersprungene Nächte vergleicht ein Test das vollständige Ergebnis mit derselben zugeschauten Nacht. Dasselbe Muster eignet sich für beschleunigte Wiederholungen in Supply Line.
 
 ## Review Supply Line
+
+- 30.11. · SL-023, 1180 × 820. Der erste Depot-Vorschlag zeigt „9 Turmplätze“, der zweite „10 Turmplätze“. Rang 1 erschließt zusätzlich zwei Waldfelder. Die Auswahl zeigt danach „+11 Felder · 9 am Pfad“, lässt den Wald aber weiterhin unerwähnt. Zeige bei der Empfehlung und in der Bauvorschau „9 Turmplätze · 2 Wald“. So erklärt derselbe Wert sowohl die Rangfolge als auch den Nutzen vor der Bestätigung für 40 Gold.
 
 - 29.11. · SL-031 nennt den Verlust und die Gegnerart. Beim nächsten Niederlagen-Pass könnte das vorhandene Tor-Symbol die Stelle des Durchbruchs markieren. Prüfe an der Stelle, ob leere Armbrüste oder fehlende Reichweite den Ausschlag gaben.
 

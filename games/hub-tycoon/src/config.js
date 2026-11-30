@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.22.1',
+  version: '0.23.0',
 };
 
 const BERLIN_PARIS = {
@@ -232,11 +232,16 @@ export const CONFIG = {
       gates: { name: 'Gates', price: 95_000 },
       runway: { name: 'Startbahn', price: 160_000 },
       lounge: { name: 'Lounge', price: 85_000 },
+      marketing: { name: 'Stadtwerbung', price: 60_000, maxLevel: 1, asset: false },
+      hangar: { name: 'Wartungshangar', price: 140_000, maxLevel: 1 },
     },
     seatsPerLevel: 100,
     baseGates: 3,
     runwaySpeed: 0.25,
     loungeService: 0.20,
+    loungeRevenuePerPassenger: 6,
+    marketingDemand: 0.25,
+    hangarMaintenance: 0.20,
     hubTerminalLevel: 1,
     capacity: { 1: 120, 2: 200, 3: 320 }, // terminal seats by city size
     overloadGraceDays: 3, // a full terminal may stay full this long before reputation suffers

@@ -42,10 +42,11 @@ export function weeklyDemand(state, a, b, tier = 'normal') {
   const w = D.sizeWeight;
   const nodes = CONFIG.development.nodes;
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
+  const local = 1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand;
   const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
   const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
   const volume = D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep;
-  return networkDemand(state, volume, dist) * price * demandFactor(state) * (state.rhythm ? D.rhythmicVolume : 1);
+  return networkDemand(state, volume, dist) * price * local * demandFactor(state) * (state.rhythm ? D.rhythmicVolume : 1);
 }
 
 function spawn(state, from, day, fraction = 1) {
