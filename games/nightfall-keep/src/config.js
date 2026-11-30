@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.26.0',
+  version: '0.27.0',
 };
 
 export const CONFIG = {
@@ -15,7 +15,7 @@ export const CONFIG = {
     distance: 132,
     bonuses: {
       house: { neighbor: 'farm', effect: 'income', amount: 3 },
-      archer: { neighbor: 'palisade', effect: 'range', amount: 80 },
+      archer: { neighbor: 'palisade', effect: 'range', amount: 115 },
       palisade: { neighbor: 'barracks', effect: 'armor', amount: 0.2 },
     },
   },
@@ -394,7 +394,7 @@ export const CONFIG = {
     starCastleShare: 0.5,
     summarySeconds: 5,
     skipSafetySeconds: 900,
-    endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], rampEvery: 2, rampStep: 0.40, maxRampSteps: 40 },
+    endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], rampEvery: 2, rampStep: 0.50, maxRampSteps: 40 },
     approach: { steps: 4, maxEnemies: 2 },
     fastTailAfter: 42,
     fastTailSteps: 2,

@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9, v1.0-Kandidat mit NK-037. Steinmauern und Langbögen halten bei 1,5-fachem Druck 236 Burg-LP im Median. „Weiterbauen“ bleibt in der Morgenbilanz sichtbar.
+- Als Nächstes bindet NK die freigegebenen Ausbaubilder ein. Mauritz’ Freigabe auf dem iPad steht aus.
+- HT 7/9. Die Warnungen liegen im PR #63 zur Prüfung.
+
 - 30.11. · NK 8/9 mit NK-036. Der Angriffsdruck in Endlos wächst sichtbar. Fünf Bot-Partien enden bis Nacht 44, Median 36.
 - NK ist nach dem Merge von NK-035 und NK-036 v1.0-Kandidat. Festungsbau-Balance und Mauritz’ Freigabe auf dem iPad stehen aus.
 - 30.11. · NK 8/9 mit NK-035. Steinkrone Nacht 6 endet in 74–89 s. Zeitraffer beschleunigt den letzten Anmarsch. Das HUD hält Ziel und Schildträger-Tipp von der Karte frei.
@@ -13,7 +17,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-034. Die Morgenbilanz zeigt, welches Gebäude Schaden nahm. Ein Haken zeigt die unversehrte Burg. Alte Spielstände behalten ihre Berichte.
 - NK als Nächstes: iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
-- HT 7/9. Nordlicht Air ist gemergt. Als Nächstes folgen Warnungen mit Ursache und Vorlauf.
 
 - 30.11. · NK 8/9 mit NK-031. Fünf Baukarten zeigen Gebäude, Kosten und Wirkung auf einen Blick. Die Platzierung zeigt den Nachbarschaftsbonus.
 - NK als Nächstes: iPad-Spieltest und freigegebenes Schamanenbild. Die ersten Nächte sowie der Wald- oder Steinbruchausbau eignen sich für den Spieltest.
@@ -49,9 +52,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · HT 6/9 mit HT-026. Der Unternehmenswert steht im HUD und zählt für den dritten Stern und den Bestwert.
 - HT als Nächstes: Preisvorschau, Investitionen und Jahresbilanz. Danach folgen Konkurrenz und weitere Kapitel.
-
-- 30.11. · NK 7/9 mit NK-026: zwei Karten mit eigenen Siegzielen und Sternen. Endlos zählt überstandene Nächte.
-- Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. Als Nächstes folgt der gepanzerte Gegner ab Nacht 4 aus CEO-Review #41. Danach stehen weitere Sprites, Turmstufen und Mauritz’ iPad-Test an.
 
 ## Vorschläge an den CEO
 

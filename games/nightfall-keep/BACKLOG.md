@@ -8,16 +8,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.26.0:** Endlos bringt ab Nacht 32 jede zweite Nacht 40 % der Grundzahl als Verstärkung. Die Kopfleiste kündigt die nächste Nacht an.
-- **Nächster Schritt:** Festungsbau gegen Langbogen ausgleichen. Teste danach Kronland auf dem iPad und hole Mauritz’ Freigabe ein.
-- **Spielstand:** Version 17. Der bereits geplante Angriff bleibt erhalten. Spätere Nächte nutzen die neuen Werte.
-- **Tests:** Fünf Endlos-Bots verlieren in Nacht 33, 36, 44, 36 und 41. Der Median liegt bei Nacht 36.
+- **Stand v0.27.0.** Palisaden und Steinmauern geben nahen Bogentürmen +115 Reichweite. Die Morgenbilanz hält „Weiterbauen“ sichtbar und klappt weitere Schäden ein.
+- **Spielstand.** Version 17. Die bereits geplante Nacht bleibt erhalten. Endlos legt ab Nacht 32 alle zwei Nächte 50 % der Grundgegnerzahl nach.
+- **Tests.** Kronland mit 1,5-facher Gegnerzahl. Steinmauern 178 Burg-LP, Langbögen 196, kombiniert 236 im Median. Endlos endet im Median in Nacht 38.
 
 ## Als Nächstes
 
-1. **Festungsbau.** Vergleiche Steinmauern mit Langbogentürmen und reinen Langbogen-Ausbau bei 1,5-fachem Druck.
+1. **Turm-Ausbaubilder.** Binde die freigegebenen Bilder für Langbogen, Ballista, Feuer, Frost und Steinmetz ein. Binde den Schamanen nach dem Art-Auftrag ein.
 2. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
-3. **Gegnerbild.** Binde das nächste Schamanenbild nach Freigabe ein.
 
 ## Später
 
@@ -36,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-037 Festungsbau mit Reichweitenbonus und fester Schaltfläche in der Morgenbilanz – v0.27.0
 - NK-036 Ansteigender Angriffsdruck in Endlos – v0.26.0
 - NK-035 Kürzeres Nachtende und freie Sicht auf die Karte – v0.25.0
 - NK-034 Morgenbilanz mit Gebäudeschäden und Burgzustand – v0.24.1
