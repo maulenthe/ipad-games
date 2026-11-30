@@ -1,7 +1,8 @@
 // Pure game state + simulation step. No DOM access in this folder.
 import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
-import { CITIES } from './geo.js';
+import { CITIES, CITY } from './geo.js';
+import { chooseRivalRoute } from './competition.js';
 import { dailyUpdate, spreadArrivals } from './demand.js';
 import { updatePlanes } from './flights.js';
 
@@ -13,7 +14,7 @@ import { initCompany, loanPayment, recordCompanyValue, weeklyOverhead } from './
 
 import { initYearReport, settleYearWeek } from './year-report.js';
 
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -74,6 +75,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     nextUnlockDay: rhythm ? CONFIG.cities.rhythm.firstDay : CONFIG.cities.unlockEveryDays,
     airports,
     routes: [],
+    competition: null,
     planes: aircraft ? [createPlane(1, aircraft, 0)] : [],
     hubs: [], // city ids with hub status
     nextId: aircraft ? 2 : 1,
@@ -144,6 +146,11 @@ export function weekSettlement(state) {
   for (const r of state.routes) {
     r.lastWeek = r.week;
     r.week = emptyRouteStats();
+  }
+  const rival = chooseRivalRoute(state, weekNo);
+  if (rival) {
+    state.competition = rival;
+    pushEvent(state, `${CONFIG.competition.name} fliegt jetzt ${CITY[rival.a].name}–${CITY[rival.b].name}. Tippe auf die Route und vergleiche die Preise.`);
   }
   w.profit = w.revenue - w.fuel - w.maintenance - w.leasing - w.slots - w.hubs - w.overhead - w.loanInterest;
   const earned = recordProfit(state, w.profit, weekNo);

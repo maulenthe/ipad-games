@@ -32,20 +32,20 @@ export function pairKey(a, b) {
 const ARC_BEND = 0.12; // control-point offset as share of the chord length
 
 /** Quadratic Bézier control point of the arc between two cities (always bends the same way). */
-export function arcControl(a, b) {
+export function arcControl(a, b, bend = ARC_BEND) {
   const [p, q] = a < b ? [CITY[a], CITY[b]] : [CITY[b], CITY[a]];
   const mx = (p.x + q.x) / 2;
   const my = (p.y + q.y) / 2;
   const dx = q.x - p.x;
   const dy = q.y - p.y;
-  return { x: mx - dy * ARC_BEND, y: my + dx * ARC_BEND };
+  return { x: mx - dy * bend, y: my + dx * bend };
 }
 
 /** Point and heading on the arc from city `from` to city `to` at t ∈ [0, 1]. */
-export function arcPoint(from, to, t, out = { x: 0, y: 0, angle: 0 }) {
+export function arcPoint(from, to, t, out = { x: 0, y: 0, angle: 0 }, bend = ARC_BEND) {
   const P = CITY[from];
   const Q = CITY[to];
-  const C = arcControl(from, to);
+  const C = arcControl(from, to, bend);
   const u = 1 - t;
   out.x = u * u * P.x + 2 * u * t * C.x + t * t * Q.x;
   out.y = u * u * P.y + 2 * u * t * C.y + t * t * Q.y;

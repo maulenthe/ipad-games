@@ -5,6 +5,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 7/9 mit HT-031. Nordlicht Air fliegt eine gut besuchte Strecke. Das Routenpanel zeigt ihren Preis und die Änderung der Direktbuchungen.
+- HT als Nächstes: freigegebene Ausbaubilder, Entscheidungsvorschauen und Welt-Kapitel. Die Konkurrenz beginnt in Altständen frühestens nach der nächsten Wochenbilanz.
+
 - 30.11. · NK 8/9 mit NK-033. Fackelgold markiert die Angriffe. Schildträger, Oger und Fledermäuse haben freigegebene Bilder.
 - NK als Nächstes: Baukarten und iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
 - HT 6/9. Kauf und Leasing sind gemergt. Die Startwirtschaft wartet im PR #55.
@@ -16,8 +19,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - Zwei Turboprops auf Berlin–Paris tragen im Klassisch- und Billigprofil. Ein Turboprop auf London–Paris trägt mit Premium. HT-031 wartet als Branch auf die Freigabe der Startwirtschaft.
 - NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
 
-- 30.11. · HT 6/9 mit HT-030. Der Wertvergleich zeigt Kauf und Leasing vor der Wahl. Bei neuen Maschinen verteilt sich der weitere Wertverlust auf zwei Spieljahre.
-- Altstände behalten die bisherige Flottenbewertung und ihre Jahresberichte.
+- 30.11. · HT-032 senkt die Verwaltungskosten für die ersten zwei Flugzeuge. Der Start und die Kapitel-Balance sind mit Bots geprüft.
 - NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
 
 - 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.

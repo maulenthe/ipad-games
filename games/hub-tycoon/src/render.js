@@ -6,7 +6,7 @@ import { colorWash, disk, drawAirportFacilities, drawPlaneSymbol } from './drawi
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { LAND, WATER } from './mapdata.js';
-import { CITY, MAP_BOUNDS, project, arcControl, arcPoint } from './sim/geo.js';
+import { CITY, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { nextCityAnnouncement } from './sim/city-rhythm.js';
 import { destinationColor, drawCitySymbol } from './shapes.js';
@@ -112,10 +112,10 @@ export function createRenderer(canvas) {
     c.stroke();
   }
 
-  function arcPath(a, b) {
+  function arcPath(a, b, bend) {
     const A = CITY[a];
     const B = CITY[b];
-    const C = arcControl(a, b);
+    const C = arcControl(a, b, bend);
     ctx.beginPath();
     ctx.moveTo(A.x, A.y);
     ctx.quadraticCurveTo(C.x, C.y, B.x, B.y);
@@ -195,6 +195,29 @@ export function createRenderer(canvas) {
     ctx.lineTo(x + 5 * px, y - 4 * px);
     ctx.stroke();
     ctx.globalAlpha = 1;
+  }
+
+  function drawRival(state, px) {
+    const rival = state.competition;
+    if (!rival) return;
+    const { a, b, since } = rival;
+    ctx.save();
+    ctx.strokeStyle = K.rival;
+    ctx.lineWidth = L.rival * px;
+    ctx.setLineDash(L.rivalDash.map(segment => segment * px));
+    arcPath(a, b, L.rivalArcBend);
+    ctx.stroke();
+    ctx.restore();
+
+    const { model } = CONFIG.competition;
+    const aircraft = CONFIG.planes[model];
+    const flight = distanceKm(a, b) / aircraft.speed;
+    const cycle = flight + aircraft.turnaroundDays;
+    const elapsed = Math.max(0, state.day - since) / cycle;
+    const outward = Math.floor(elapsed) % 2 === 0;
+    const t = Math.min(1, (elapsed % 1) * cycle / flight);
+    arcPoint(outward ? a : b, outward ? b : a, t, tmp, L.rivalArcBend);
+    drawPlane(tmp.x, tmp.y, tmp.angle, K.rival, px, model);
   }
 
   function drawPlanes(state, px) {
@@ -416,6 +439,7 @@ export function createRenderer(canvas) {
     applyCamera(ctx, cam, dpr);
     const px = 1 / cam.zoom;
     drawRoutes(state, view, px);
+    drawRival(state, px);
     drawPreview(state, view, px);
     drawConnections(state, view, px, now);
     drawPlanes(state, px);
