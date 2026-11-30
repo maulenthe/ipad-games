@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.48.1 – 2026-11-30 · Bauen-Knopf immer sichtbar
+- **Meldung weicht dem Bauen-Knopf aus:** Eine Meldung wie „Welle 1 geschafft · +20 Gold“ liegt nie mehr über dem Knopf „✓ Bauen“ und seinem Preis. Liegt der Knopf dort, wo die Meldung erscheint, rückt die Meldung darüber (oder darunter, wenn oben kein Platz ist).
+
 ## v0.48.0 – 2026-11-30 · Sterne zum Feiern
 - **Sterne nacheinander:** Nach einem Sieg erscheinen die Sterne im Endfenster einer nach dem anderen: Sieg, wenig Leben verloren, Herausforderung. Danach folgen die Summe und eine neue Karte.
 - **Neuer Stern leuchtet auf:** Holst du einen Stern zum ersten Mal auf dieser Karte und Schwierigkeit, springt er gold auf und trägt das Schild „neu“. Ein Stern aus einer früheren Partie bleibt ruhig („schon früher geholt“). So siehst du sofort, was dir die Partie gebracht hat.

@@ -32,3 +32,21 @@ export function pickSlot(slots, current = null) {
   if (here && (here.cost === 0 || here.cost <= best.cost)) return here.id;
   return best.id;
 }
+
+/**
+ * QA 2026-11-30: a toast never covers the ✓ button and its price.
+ * toast, avoid: screen rectangles { x, y, w, h } (avoid may be null). gap = free space between them (px),
+ * minTop / maxBottom = the screen band the toast may use. Returns the vertical shift in px
+ * (0 = the toast stays, < 0 = up, > 0 = down). Up comes first; down only if up leaves the band.
+ */
+export function toastShift(toast, avoid, gap, minTop, maxBottom) {
+  if (!avoid) return 0;
+  const apart = toast.x + toast.w + gap <= avoid.x || avoid.x + avoid.w + gap <= toast.x
+    || toast.y + toast.h + gap <= avoid.y || avoid.y + avoid.h + gap <= toast.y;
+  if (apart) return 0;
+  const up = avoid.y - gap - toast.h;
+  if (up >= minTop) return up - toast.y;
+  const down = avoid.y + avoid.h + gap;
+  if (down + toast.h <= maxBottom) return down - toast.y;
+  return Math.max(minTop, Math.min(up, maxBottom - toast.h)) - toast.y;
+}

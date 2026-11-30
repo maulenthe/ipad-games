@@ -1,5 +1,6 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
+import { toastShift } from './dodge.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from './render.js';
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
@@ -787,10 +788,26 @@ export function createUI(root, handlers) {
   const toast = el('div', { class: 'toast' });
   root.append(toast);
   let toastTimer = 0;
+  // QA 2026-11-30: the toast moves up (or down) when it would cover the ✓ button and its price.
+  function placeToast() {
+    toast.style.bottom = '';
+    if (!toast.classList.contains('show') || confirmBtn.classList.contains('hidden')) return;
+    const box = root.getBoundingClientRect();
+    const bottom = parseFloat(getComputedStyle(toast).bottom) || 0;
+    const w = toast.offsetWidth;
+    const h = toast.offsetHeight;
+    const rect = { x: (box.width - w) / 2, y: box.height - bottom - h, w, h };
+    const c = confirmBtn.getBoundingClientRect();
+    const avoid = { x: c.left - box.left, y: c.top - box.top, w: c.width, h: c.height };
+    const T = CONFIG.toast;
+    const dy = toastShift(rect, avoid, T.gap, T.top, box.height - T.bottom);
+    if (dy) toast.style.bottom = `${bottom - dy}px`;
+  }
   function showToast(text, ms = 2000, bad = false) {
     toast.textContent = text;
     toast.classList.toggle('bad', bad);
     toast.classList.add('show');
+    placeToast();
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
   }
@@ -1483,9 +1500,11 @@ export function createUI(root, handlers) {
       if (key === confirmKey) return;
       confirmKey = key;
       confirmBtn.classList.toggle('hidden', !key);
-      if (!key) return;
-      confirmBtn.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
-      confirmCost.textContent = String(spot.cost);
+      if (key) {
+        confirmBtn.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+        confirmCost.textContent = String(spot.cost);
+      }
+      placeToast();
     },
     setTool(tool, gold, unlocked, available = null) {
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;

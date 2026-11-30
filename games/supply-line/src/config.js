@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.48.0',
+  version: '0.48.1',
 };
 
 export const CONFIG = {
@@ -534,6 +534,9 @@ export const CONFIG = {
   // Lesbarkeit (v0.45.4): a tip moves away from the path. edge = gap to the screen edge and the build bar (px),
   // checkSeconds = how often the slots are rated while a tip is open.
   tips: { minSeconds: 6, edge: 14, checkSeconds: 0.25 },
+  // QA 2026-11-30: a toast moves away from the ✓ button. gap = free space (px), top / bottom = screen band kept free
+  // for the goal bar and the build bar.
+  toast: { gap: 12, top: 76, bottom: 190 },
   // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
   // HQ, or when a maker of that ammo stands with a full store.
   dryWarning: { hqStock: 10,
