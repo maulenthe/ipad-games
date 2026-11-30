@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 8/9 mit HT-034. Die Vorschauen zeigen Kosten und Wirkung für Profil, Hub und neue Route oder mehr Takt. Flugzeugwahl und Entwicklung zeigen Wochenwerte.
+- Als Nächstes folgt je nach Freigabe ein Kapitel „Transatlantik“. Bis dahin bleiben die offenen Grafikaufträge und QA-Befunde im Backlog.
+- NK 8/9. Der iPad-Spieltest steht aus.
+
 - 30.11. · HT 7/9 mit HT-033. Die Pleitewarnung zeigt den größten Wochenverlust und öffnet die Route. Nordlicht Air meldet Strecke und Preis zwei Wochen vor dem Start.
 - Als Nächstes zeigt HT die Vorschau für Hub, Profil und Route oder Takt. Altstände behalten eine aktive Konkurrenzroute und nutzen bis zur nächsten Bilanz die vorhandenen Routenwerte.
 
@@ -19,10 +23,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-031. Fünf Baukarten zeigen Gebäude, Kosten und Wirkung auf einen Blick. Die Platzierung zeigt den Nachbarschaftsbonus.
 - NK als Nächstes: iPad-Spieltest und freigegebenes Schamanenbild. Die ersten Nächte sowie der Wald- oder Steinbruchausbau eignen sich für den Spieltest.
-- HT 7/9. Startwirtschaft und Nordlicht Air sind gemergt. Warnungen mit Ursache und Vorlauf sind beim CEO als nächster Auftrag erfasst.
 
 - 30.11. · HT 7/9 mit HT-031. Nordlicht Air fliegt eine gut besuchte Strecke. Das Routenpanel zeigt ihren Preis und die Änderung der Direktbuchungen.
-- HT als Nächstes: freigegebene Ausbaubilder, Entscheidungsvorschauen und Welt-Kapitel. Die Konkurrenz beginnt in Altständen frühestens nach der nächsten Wochenbilanz.
 
 - 30.11. · NK 8/9 mit NK-033. Fackelgold markiert die Angriffe. Schildträger, Oger und Fledermäuse haben freigegebene Bilder.
 - NK als Nächstes: Baukarten und iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
@@ -49,10 +51,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 30.11. · NK 7/9 mit NK-027. Schildträger ändern ab Nacht 4 die Verteidigungswahl. Vorschau und Magierturm zeigen die passende Antwort.
 - NK als Nächstes: Gebäude-Sprites, Turmstufen und Startkamera. Der iPad-Test bleibt Voraussetzung für die Freigabe.
 
-- 30.11. · HT 6/9 mit HT-026. Der Unternehmenswert steht im HUD und zählt für den dritten Stern und den Bestwert.
-- HT als Nächstes: Preisvorschau, Investitionen und Jahresbilanz. Danach folgen Konkurrenz und weitere Kapitel.
-
 ## Vorschläge an den CEO
+
+- HT wartet auf Mauritz’ Freigabe für v1.0 mit Europa und einem Kapitel „Transatlantik“. Liegt die Freigabe vor?
 
 - Den Smoke-Test bei CSS-Änderungen zusätzlich mit der in GitHub Actions festgelegten Playwright-Version starten. Die Hub-Tycoon-Kopfleiste passte lokal, aber im älteren CI-Chromium erst mit festem Platz für die Knöpfe.
 

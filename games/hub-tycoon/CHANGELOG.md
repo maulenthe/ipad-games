@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.28.0 – 2026-11-30 · Vor dem Ausbau vergleichen
+
+- Vergleiche Billig und Premium an derselben Beispielroute. Sieh Ticketpreis, Nachfrage, Sitzplätze und geschätztes Routenergebnis.
+- Ziehe eine neue Strecke. Vergleiche Eröffnungskosten und Sitzplätze mit einem zusätzlichen Flugzeug auf einer bestehenden Route. Bestätige dann die Eröffnung.
+- Vergleiche vor einem Hub-Ausbau Terminal-Plätze und erwartete Umsteige-Nachfrage. Bei der Airline-Entwicklung siehst du die geschätzte Wirkung auf Direktflüge in Euro.
+- Die Flugzeugwahl auf einer Route zeigt Bilder, Sitzplätze und Reichweite. Kauf und Leasing zeigen zusätzlich, wie sie das Wochenresultat der Route verändern.
+
 ## v0.27.0 – 2026-11-30 · Warnungen mit Zeit zum Reagieren
 
 - Tippe bei drohender Pleite auf die Kasse. Die Warnung zeigt, welche Route oder welches Flugzeug im Hangar zuletzt den größten Wochenverlust hatte. Mit „Zur Route“ öffnest du die passende Bilanz.

@@ -1,7 +1,7 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { CONFIG, GAME } from './config.js';
 import { createNewGame, step, isOver, routeById } from './sim/state.js';
-import { applyAction } from './sim/actions.js';
+import { applyAction, routeOpeningReason } from './sim/actions.js';
 import { CITY, MAP_BOUNDS, arcPoint, distanceKm, pairKey } from './sim/geo.js';
 import { money, int } from './sim/format.js';
 import { createLoop } from './engine/loop.js';
@@ -12,7 +12,7 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, yearReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport, yearReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel, routeExpansionPanel } from './panels.js';
 import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyForecast, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
@@ -244,8 +244,24 @@ attachInput(canvas, {
     const d = view.drag;
     view.drag = null;
     if (!d?.target) return;
-    const r = dispatch({ type: 'openRoute', a: d.from, b: d.target });
-    if (r.ok && tutorialStep(meta, state)?.event !== 'selectRoute') select({ kind: 'route', id: r.routeId });
+    const addRoute = () => {
+      const r = dispatch({ type: 'openRoute', a: d.from, b: d.target });
+      if (!r.ok) return;
+      saver.save(state);
+      ui.closeModal();
+      if (tutorialStep(meta, state)?.event !== 'selectRoute') select({ kind: 'route', id: r.routeId });
+    };
+    // Keep the guided first route in the same gesture as its tutorial.
+    if (tutorialStep(meta, state)?.event === 'route') { addRoute(); return; }
+    const reason = routeOpeningReason(state, d.from, d.target);
+    if (reason) { ui.showToast(reason); return; }
+    ui.openDecisionModal(...routeExpansionPanel(state, d.from, d.target, {
+      addRoute, close: ui.closeModal,
+      moreFlights(id) {
+        ui.closeModal();
+        select({ kind: 'route', id });
+      },
+    }));
   },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
