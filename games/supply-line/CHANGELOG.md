@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.46.2 – 2026-11-30 · Sparmunition
+- **Kurzer Name in der Forschung:** Der Knoten „Munitionseffizienz“ im Ast Feuerkraft heißt jetzt „Sparmunition“. Der Name passt in eine Zeile, ohne Trennstrich. Die Wirkung bleibt gleich: Türme verbrauchen 20 % weniger Munition.
+
 ## v0.46.1 – 2026-11-30 · Ganze Kartentexte in der Kampagne
 - **Beschreibung ganz lesbar:** Im Fenster „Kampagne“ zeigt jede Karte ihre Beschreibung jetzt mit bis zu 4 Zeilen. Vorher endete der Text der Karten 3, 4 und 5 nach 2 Zeilen mit „…“. Das Vorschaubild ist dafür etwas flacher.
 - **Sternziele auch auf gesperrten Karten:** Jede Karte zeigt grau ihre zwei Sternzeilen („Sieg mit mindestens … Leben“, „Herausforderung: …“). So weißt du vorher, welche Herausforderung auf der nächsten Karte wartet.

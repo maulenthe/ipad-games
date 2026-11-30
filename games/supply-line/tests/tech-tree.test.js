@@ -1,5 +1,5 @@
 // SL-004: lab, research points and technology tree v1 (Depot II/III, Lagerhaus, Doppelschicht,
-// Munitionseffizienz, Notreserve; Kette B announced).
+// Sparmunition, Notreserve; Kette B announced).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -109,7 +109,7 @@ test('Doppelschicht: factories work 25 % faster', () => {
   assert.equal(b, 25);
 });
 
-test('Munitionseffizienz: 10 shots cost 8 bolts', () => {
+test('Sparmunition: 10 shots cost 8 bolts', () => {
   const s = quiet();
   s.buildings[0].store.bolts = 0;
   s.fp = 1000;

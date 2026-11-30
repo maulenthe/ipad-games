@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.46.1',
+  version: '0.46.2',
 };
 
 export const CONFIG = {
@@ -488,7 +488,7 @@ export const CONFIG = {
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },
       depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Baue Depots und HQ auf Stufe III aus: noch mehr Netzradius und Durchsatz.' },
       service: { branch: 'logistik', name: 'Wartung', cost: 110, requires: ['chainB'], desc: 'Schaltet die Wartungshalle frei. Sie macht Türme mit Eisen schneller oder sparsamer.' },
-      ammoEff: { branch: 'feuerkraft', name: 'Munitionseffizienz', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
+      ammoEff: { branch: 'feuerkraft', name: 'Sparmunition', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
       reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
       signal: { branch: 'feuerkraft', name: 'Signaltechnik', cost: 100, requires: [], desc: 'Schaltet den Signalturm frei: +15 % Reichweite für Türme im Umkreis.' },
       masterwork: { branch: 'feuerkraft', name: 'Meisterstufe', cost: 140, requires: ['ammoEff'], desc: 'Türme dürfen auf Stufe 3 ausgebaut werden (Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer).' },

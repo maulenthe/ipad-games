@@ -163,7 +163,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
   }
 }
 
-/** Takes ammo for `units` shots-worth (fractional debt for "Munitionseffizienz"). */
+/** Takes ammo for `units` shots-worth (fractional debt for "Sparmunition"). */
 function consumeAmmo(state, b, good, units) {
   b.ammoDebt += ammoUse(state, units) * ammoFactor(state, b); // Sparbetrieb (SL-014)
   const take = Math.min(b.input[good], Math.floor(b.ammoDebt + 1e-9));

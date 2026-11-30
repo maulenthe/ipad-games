@@ -189,7 +189,7 @@ die Gegnertypen der nächsten Welle als Icons.
 - Drei Äste mit je 5–6 Knoten, Knoten kosten FP und setzen Vorgänger voraus:
   - **Industrie:** Kette B → Kette C → Kette D, schnellere Produktion, Doppelschicht (+25 % Output).
   - **Logistik:** Depot II, Depot III, Lagerhaus, Wartung (Wartungshalle, braucht Kette B), Express-Drohnen (+Durchsatz), Prioritätsrouten.
-  - **Feuerkraft:** Stufe-3-Upgrades freischalten, Signalturm, Munitionseffizienz (−20 % Verbrauch), Notreserve (Türme speichern mehr Munition).
+  - **Feuerkraft:** Stufe-3-Upgrades freischalten, Signalturm, Sparmunition (−20 % Verbrauch), Notreserve (Türme speichern mehr Munition).
 - Die Wahl des Asts ist eine echte Entscheidung: Wer früh Ketten freischaltet, hat schwächere Logistik und umgekehrt.
 
 ## 9. Wirtschaft

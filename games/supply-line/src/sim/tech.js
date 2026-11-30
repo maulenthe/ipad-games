@@ -66,7 +66,7 @@ export function hqCap(state) {
   return hasTech(state, 'storage') ? d.storageCapTech : d.storageCap;
 }
 
-/** Ammo actually consumed for `base` units (fractional, see combat.js), incl. "Munitionseffizienz". */
+/** Ammo actually consumed for `base` units (fractional, see combat.js), incl. "Sparmunition". */
 export function ammoUse(state, base) {
   return hasTech(state, 'ammoEff') ? base * (1 - TECH.effects.ammoSaving) : base;
 }

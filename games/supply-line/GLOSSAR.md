@@ -116,6 +116,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Forschungspunkte (FP)** | Währung der Forschung. Kommt nur aus Laboren. | Wissenspunkte |
 | **Forschung** | Der Baum mit drei Ästen: Industrie, Logistik, Feuerkraft. | Tech-Baum (im Spieltext) |
 | **erforschen** | Einen Knoten der Forschung mit FP freischalten. | kaufen, lernen |
+| **Sparmunition** | Knoten im Ast Feuerkraft: Türme verbrauchen 20 % weniger Munition. | Munitionseffizienz |
 
 ## Hilfe im Spiel
 
