@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.40.0',
+  version: '0.40.1',
 };
 
 export const CONFIG = {
@@ -500,6 +500,7 @@ export const CONFIG = {
   // focus: what the spotlight shows – { tile: [col, row, w, h] } or { ui: 'wave' }. Build steps
   // spotlight the build button first, then `tile` (a suggested place) once the tool is picked.
   // focusIn: show the spotlight only in this phase (e.g. the wave button is locked during a wave).
+  // waitText: the card text outside that phase (QA 2026-11-30: never ask for what cannot be done now).
   // hold: the build countdown stops during this step (only while the player can pay the building).
   tutorial: {
     // The wave button stays dimmed before this step, so it does not lure the player before a crossbow has bolts.
@@ -513,7 +514,7 @@ export const CONFIG = {
       { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
       { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
       { id: 'tower2', text: 'Welle 2 ist stärker: Das Schild rechts unten zeigt „Stärke“. Baue eine zweite Armbrust an der Kurve unten.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
-      { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build', hold: true },
+      { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build', waitText: 'Warte, bis Welle 1 vorbei ist. Dann rufst du Welle 2 selbst.', hold: true },
       { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen' },
     ],
   },

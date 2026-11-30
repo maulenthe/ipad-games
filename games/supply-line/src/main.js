@@ -18,7 +18,7 @@ import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages } from './sim/learn.js';
-import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
+import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText } from './tutorial.js';
 import { bannerFor } from './hints.js';
 import { summarize, waveReport } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
@@ -762,7 +762,7 @@ function updateTutorial() {
   else if (focus?.ui) rect = ui.uiRect(focus.ui);
   ui.setCoach({
     step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
-    text: step.text,
+    text: stepText(step, state),
     next: step.next ?? null,
     last: meta.tutorial === stepCount() - 1,
     rect: ui.isModalOpen() ? null : rect,

@@ -6,7 +6,7 @@ import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { checkPlacement } from '../src/sim/buildings.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
-import { stepAt, stepCount, stepDone, settle, initialProgress, focusOf, wantsHold } from '../src/tutorial.js';
+import { stepAt, stepCount, stepDone, settle, initialProgress, focusOf, wantsHold, stepText } from '../src/tutorial.js';
 import { bannerFor, tipCandidates, warning } from '../src/hints.js';
 import { run } from './helpers.js';
 
@@ -195,4 +195,20 @@ test('coach card dodges its target: rectsMeet finds overlaps with a margin', asy
   assert.equal(rectsMeet({ x: 705, y: 662, w: 108, h: 56 }, card, 12), false, 'build button on the right');
   assert.equal(rectsMeet({ x: 350, y: 600, w: 40, h: 40 }, card, 12), true, 'within the margin');
   assert.equal(rectsMeet({ x: 360, y: 600, w: 40, h: 40 }, card, 12), false, 'beyond the margin');
+});
+
+// QA 2026-11-30: step "call" appeared during wave 1 and asked for wave 2, but the button showed
+// "Welle 1 läuft". Every step asks only for what the player can do now.
+test('tutorial step "call" says "wait" during wave 1 and asks for wave 2 only in the build phase', () => {
+  const step = CONFIG.tutorial.steps.find((st) => st.id === 'call');
+  const s = createState(1);
+  s.phase = 'wave';
+  assert.match(stepText(step, s), /Warte, bis Welle 1 vorbei ist/);
+  assert.equal(focusOf(step, null, s), null, 'no spotlight on the locked wave button');
+  s.phase = 'build';
+  assert.match(stepText(step, s), /Rufe Welle 2 jetzt/);
+  assert.deepEqual(focusOf(step, null, s), { ui: 'wave' });
+  for (const st of CONFIG.tutorial.steps) {
+    if (st.until?.wave) assert.ok(st.focusIn || st.id === 'wave', `step ${st.id} asks for a wave`);
+  }
 });

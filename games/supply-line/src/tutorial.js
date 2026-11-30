@@ -46,6 +46,12 @@ export function focusOf(step, tool, state = null) {
   return step.focus ?? null;
 }
 
+/** The card text: the waiting text while the asked action is not possible yet (step.focusIn). */
+export function stepText(step, state) {
+  if (step.focusIn && step.waitText && state.phase !== step.focusIn) return step.waitText;
+  return step.text;
+}
+
 /** Should the build countdown stop? Never when the player cannot pay the asked building
  *  (no income comes before the wave – a stopped countdown would lock the match). */
 export function wantsHold(step, state) {

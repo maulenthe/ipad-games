@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.40.1 – 2026-11-30 · Tutorial verlangt nur, was du gerade tun kannst
+- **Schritt 9 wartet auf das Ende von Welle 1:** Läuft Welle 1 noch, sagt die Tutorial-Karte „Warte, bis Welle 1 vorbei ist. Dann rufst du Welle 2 selbst.“ Erst danach leuchtet der Knopf rechts unten, und die Karte sagt „Rufe Welle 2 jetzt“.
+
 ## v0.40.0 – 2026-11-30 · Tesla- und Mörser-Ausbau lohnt sich
 - **Tesla-Ausbau günstiger:** „Weiter Sprung“ kostet 40 statt 60 Gold, „Kettenreaktion“ 80 statt 120 Gold, „Betäubung“ 35 statt 50 Gold.
 - **Mörser-Ausbau günstiger:** „Große Ladung“ kostet 40 statt 55 Gold, „Splitter“ 80 statt 110 Gold, „Rauch“ 25 statt 35 Gold.
