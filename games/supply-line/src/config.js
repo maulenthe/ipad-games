@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.44.5',
+  version: '0.44.6',
 };
 
 export const CONFIG = {
@@ -51,7 +51,9 @@ export const CONFIG = {
   // Alarm (QA, SL-025): red edge flash on lost lives, arrow to the exit gate while it is off screen.
   alarm: {
     nearTiles: 5, // enemies this close to the end of their route raise the alarm
-    showSeconds: 4, // the "−N ♥" label stays this long after the last lost life
+    // QA 2026-11-30: the "−N ♥" label stays this long after the last lost life (the last
+    // fadeSeconds it fades out, as .alarm.fade in style.css) and never after the wave end.
+    showSeconds: 3, fadeSeconds: 0.8,
     inset: { top: 84, bottom: 176, side: 62 }, // px: the arrow stays inside the HUD and the build bar
     gateView: 0.3, // tap on the arrow: the gate sits this share of the screen away from the centre
   },

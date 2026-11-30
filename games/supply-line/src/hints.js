@@ -146,3 +146,25 @@ export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet 
   if (!tip) return null;
   return { kind: 'tip', id: tip.id, text: tip.id.startsWith('enemy:') ? tip.text : `Tipp: ${tip.text}` };
 }
+
+/**
+ * QA 2026-11-30: the „−N ♥“ label at the gate. Sums the lives lost in a row (a: the alarm record
+ * of main.js, never the game state) and shows them CONFIG.alarm.showSeconds after the last loss.
+ * The wave end clears it: the wave report names the loss, the label must not cover the preview.
+ * Returns true when lives were lost just now (main.js flashes the screen edge).
+ */
+export function trackLoss(a, lives, phase, now) {
+  const hurt = lives < a.lives;
+  if (hurt) {
+    a.lost += a.lives - lives;
+    a.until = now + CONFIG.alarm.showSeconds;
+  }
+  a.lives = lives;
+  if (now > a.until || phase !== 'wave') a.lost = 0;
+  return hurt;
+}
+
+/** The label fades out during the last CONFIG.alarm.fadeSeconds. */
+export function lossFading(a, now) {
+  return a.lost > 0 && a.until - now < CONFIG.alarm.fadeSeconds;
+}

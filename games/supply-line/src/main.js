@@ -19,7 +19,7 @@ import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgrade
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText } from './tutorial.js';
-import { bannerFor } from './hints.js';
+import { bannerFor, trackLoss, lossFading } from './hints.js';
 import { summarize, waveReport, idleGold } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
@@ -910,13 +910,7 @@ const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null }
 
 function updateAlarm(now) {
   if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; alarm.gate = 0; }
-  if (state.lives < alarm.lives) {
-    alarm.lost += alarm.lives - state.lives;
-    alarm.until = now + CONFIG.alarm.showSeconds;
-    ui.flashHurt();
-  }
-  alarm.lives = state.lives;
-  if (now > alarm.until) alarm.lost = 0;
+  if (trackLoss(alarm, state.lives, state.phase, now)) ui.flashHurt();
   const map = getMap(state.mapId);
   const nearT = CONFIG.alarm.nearTiles;
   // SL-032 map 5: the alarm points to the gate the most advanced enemy near an exit heads for.
@@ -951,7 +945,7 @@ function updateAlarm(now) {
     y = cy + dy * f;
   }
   ui.setAlarm({
-    x, y, off: !onScreen, angle: Math.atan2(s.y - y, s.x - x),
+    x, y, off: !onScreen, angle: Math.atan2(s.y - y, s.x - x), fade: lossFading(alarm, now),
     text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? 'Front bricht' : 'Gegner am Tor',
   });
 }
