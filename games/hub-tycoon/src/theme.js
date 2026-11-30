@@ -6,6 +6,8 @@ export const THEME = {
     paper: '#f4efe6', // sea / background
     seaLight: '#eef5f0',
     seaDeep: '#cadde3',
+    chartLabel: '#596f78',
+    aircraftShadow: 'rgba(43,45,49,0.30)',
     seaRule: 'rgba(68,109,121,0.12)',
     landLight: '#f1e7cb',
     landShade: '#d8dfc4',

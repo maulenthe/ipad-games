@@ -12,7 +12,7 @@ export function nextCity(state) {
     const nearby = rhythm.nearby.find(id => !state.airports[id]);
     if (nearby) return CITY[nearby];
   }
-  return CITIES.find(city => !state.airports[city.id]) ?? null;
+  return CITIES.find(city => !city.chapterOnly && !state.airports[city.id]) ?? null;
 }
 
 export function nextCityAnnouncement(state) {

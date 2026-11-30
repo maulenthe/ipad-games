@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.29.0 – 2026-11-30 · London–New York
+
+- Verdiene in Alpenkreuz einen Stern. Danach kannst du „Transatlantik“ spielen. Verbinde London und New York auf der neuen Nordatlantik-Karte. Ein Schatten und ein Farbpunkt machen Flugzeuge auf der Karte sichtbar.
+- Kaufe oder lease Widebodies. Sammle Sterne für 10.000, 16.000 und 20.000 Reisende. Für den dritten Stern zählt auch dein Unternehmenswert.
+- Reisende warten im Langstreckenkapitel länger auf den nächsten Flug. Die Routenwahl zeigt den zusätzlichen Wochenbeitrag und das Ergebnis der Route danach.
+
 ## v0.28.0 – 2026-11-30 · Vor dem Ausbau vergleichen
 
 - Vergleiche Billig und Premium an derselben Beispielroute. Sieh Ticketpreis, Nachfrage, Sitzplätze und geschätztes Routenergebnis.

@@ -7,15 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.28.0.** Profil, Hub und Streckenausbau zeigen Zahlen vor der Wahl. Auf der Route zeigt die Flugzeugwahl Bilder und die Wirkung eines zusätzlichen Flugzeugs.
-- **Spielstand.** Version 23 bleibt gültig. Die Vorschauen berechnen Werte aus dem laufenden Spiel.
-- **Tests.** Vorschau und Spielaktion nutzen dieselben Regeln für Route, Flotte, Hub und Entwicklung. Die Kampagnen-Bots prüfen Kauf und Leasing.
+- **Stand v0.29.0.** „Transatlantik“ verbindet London und New York. Ein Stern in Alpenkreuz schaltet das Kapitel frei. Es dauert bei 1× rund 24 Minuten.
+- **Spielstand.** Version 23. Das Kapitel nutzt die vorhandenen Routen, Flugzeuge und Abrechnungen.
+- **Tests.** Kauf- und Leasing-Bots gewinnen mit beiden Profilen. Eine untätige Airline scheitert am Ruf.
 
 ## Als Nächstes
 
-1. **Welt-Kampagne.** Ein Kapitel „Transatlantik“ mit Widebody, Route nach Nordamerika, Ziel, Sternen und Bot-Test. Die Freigabe des Umfangs steht im Studio-Bericht.
-2. **Grafik und Übersicht.** Binde die freigegebenen Grafiken für den Flughafen-Ausbau ein. Verbessere die Lesbarkeit der Flugzeuge auf der Karte.
-3. **QA und Balance.** Prüfe die Zeit bis zur ersten Ankunft, die Anschluss-Anzeige und die Balance im Europanetz.
+1. **Freigabe.** Mauritz prüft den Umfang Europa plus „Transatlantik“ und spielt das Spiel auf seinem iPad.
+2. **Grafik und Übersicht.** Binde die freigegebenen Grafiken für den Flughafen-Ausbau ein.
+3. **QA und Balance.** Prüfe die Zeit bis zur ersten Ankunft in Berlin–Paris, die Anschluss-Anzeige und die Balance im Europanetz.
 
 ## Später
 
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-035 Kampagnenkapitel „Transatlantik“ mit Widebody und Nordatlantik-Karte – v0.29.0
 - HT-034 Entscheidungsvorschauen für Profil, Hub und Streckenausbau – v0.28.0
 - HT-033 Wochenverlust und Vorlauf für Nordlicht Air – v0.27.0
 - HT-031 Nordlicht Air und Preisvergleich auf umkämpften Routen – v0.26.0

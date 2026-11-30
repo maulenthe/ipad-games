@@ -50,6 +50,10 @@ export function scenarioProgress(state) {
   return {
     name: scenario.name, delivered, stars, targets: scenario.passengers,
     remaining: Math.max(0, Math.ceil((state.scenarioEndDay ?? scenario.days) - state.day)),
+    ...(scenario.passengerLabel ? { passengerLabel: scenario.passengerLabel } : {}),
+    ...(scenario.longHaul && !state.planes.some(plane => plane.route !== null) ? {
+      advice: state.routes.length ? 'Setze einen Widebody ein. Vergleiche Kauf und Leasing.' : 'Ziehe eine Route von London nach New York.',
+    } : {}),
     ...(valueTarget === null ? {} : { value, valueTarget }),
   };
 }

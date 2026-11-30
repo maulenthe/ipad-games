@@ -140,12 +140,14 @@ test('scenario progress shows the active star threshold and rounds the remaining
 });
 
 test('scenarios unlock in order with one star and a later replay never relocks them', () => {
-  assert.deepEqual(Object.keys(CONFIG.scenarios), ['scenario', 'network', 'alpine']);
+  assert.deepEqual(Object.keys(CONFIG.scenarios), ['scenario', 'network', 'alpine', 'transatlantic']);
   assert.equal(unlockedAfterScenario(0, 'scenario', 0), 0);
   assert.equal(unlockedAfterScenario(0, 'scenario', 1), 1);
   assert.equal(unlockedAfterScenario(1, 'network', 1), 2);
   assert.equal(unlockedAfterScenario(2, 'scenario', 0), 2);
-  assert.equal(unlockedAfterScenario(2, 'alpine', 3), 2);
+  assert.equal(unlockedAfterScenario(2, 'alpine', 0), 2);
+  assert.equal(unlockedAfterScenario(2, 'alpine', 1), 3);
+  assert.equal(unlockedAfterScenario(3, 'transatlantic', 3), 3);
   const alpine = createState(2, 'alpine');
   assert.deepEqual(alpine.unlocked, CONFIG.scenarios.alpine.cities);
   assert.ok(alpine.unlocked.every((id) => alpine.airports[id]));

@@ -5,8 +5,8 @@ import { CONFIG } from './config.js';
 import { colorWash, disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
-import { LAND, WATER } from './mapdata.js';
-import { CITY, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
+import { LAND, ATLANTIC_LAND, WATER } from './mapdata.js';
+import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, distanceKm } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { nextCityAnnouncement } from './sim/city-rhythm.js';
 import { destinationColor, drawCitySymbol } from './shapes.js';
@@ -20,6 +20,8 @@ const QUEUE_WIDTH = 133; // screen pixels
 const tmp = { x: 0, y: 0, angle: 0 };
 
 const landPaths = LAND.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
+const atlanticPaths = ATLANTIC_LAND.map(poly => poly.map(([lon, lat]) => project(lon, lat)));
+const atlanticLabel = project(CONFIG.map.atlanticLabel.lon, CONFIG.map.atlanticLabel.lat);
 const waterPaths = WATER.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
 
 export function airportRadius(id, terminal = 0) {
@@ -62,8 +64,8 @@ export function createRenderer(canvas) {
     c.closePath();
   }
 
-  function renderMapLayer(cam) {
-    const key = `${cam.x}|${cam.y}|${cam.zoom}|${mapLayer.width}|${mapLayer.height}`;
+  function renderMapLayer(cam, atlantic) {
+    const key = `${atlantic}|${cam.x}|${cam.y}|${cam.zoom}|${mapLayer.width}|${mapLayer.height}`;
     if (key === mapKey) return;
     mapKey = key;
     const c = mctx;
@@ -72,11 +74,12 @@ export function createRenderer(canvas) {
     c.fillRect(0, 0, mapLayer.width, mapLayer.height);
     applyCamera(c, cam, dpr);
     const px = 1 / cam.zoom;
-    const { minX, minY, maxX, maxY } = MAP_BOUNDS;
-    drawChartGrid(c, px);
+    const { minX, minY, maxX, maxY } = atlantic ? ATLANTIC_BOUNDS : MAP_BOUNDS;
+    drawChartGrid(c, px, atlantic ? CONFIG.map.atlanticExtent : CONFIG.map.extent);
     c.lineJoin = 'round';
     c.beginPath();
     for (const p of landPaths) polyPath(c, p);
+    if (atlantic) for (const p of atlanticPaths) polyPath(c, p);
     c.strokeStyle = K.coastShelf;
     c.lineWidth = L.coastShelf * px;
     c.stroke();
@@ -90,18 +93,23 @@ export function createRenderer(canvas) {
     for (const p of waterPaths) polyPath(c, p);
     c.fill();
     c.stroke();
+    if (atlantic) {
+      c.fillStyle = K.chartLabel;
+      c.font = `600 ${13 * px}px system-ui, sans-serif`;
+      c.textAlign = 'center';
+      c.fillText(CONFIG.map.atlanticLabel.name, atlanticLabel.x, atlanticLabel.y);
+    }
   }
 
-  function drawChartGrid(c, px) {
-    const { lonMin, lonMax, latMin, latMax } = CONFIG.map.extent;
+  function drawChartGrid(c, px, { lonMin, lonMax, latMin, latMax }) {
     c.beginPath();
-    for (let lon = -10; lon < lonMax; lon += 5) {
+    for (let lon = Math.ceil(lonMin / 5) * 5; lon < lonMax; lon += 5) {
       const south = project(lon, latMin);
       const north = project(lon, latMax);
       c.moveTo(south.x, south.y);
       c.lineTo(north.x, north.y);
     }
-    for (let lat = 35; lat < latMax; lat += 5) {
+    for (let lat = Math.ceil(latMin / 5) * 5; lat < latMax; lat += 5) {
       const west = project(lonMin, lat);
       const east = project(lonMax, lat);
       c.moveTo(west.x, west.y);
@@ -166,20 +174,22 @@ export function createRenderer(canvas) {
   }
 
   function drawPlane(x, y, angle, color, px, type, size = 1) {
-    const s = 10 * px * size;
+    const diameter = CONFIG.ui.planeSpritePx[type] * px * size;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
+    ctx.save();
+    ctx.shadowColor = K.aircraftShadow;
+    ctx.shadowOffsetY = 2 * dpr;
+    ctx.shadowBlur = 3 * dpr;
     ctx.rotate(Math.PI / 2); // Aircraft sprites face north; the route angle points east at zero.
-    const drawn = drawSprite(ctx, planeSprites[type], 0, 0, s * 3.4);
-    ctx.rotate(-Math.PI / 2);
-    if (drawn) {
-      ctx.fillStyle = color;
-      ctx.fillRect(-s * 0.72, -s * 0.09, s * 0.48, s * 0.18);
-      ctx.restore();
-      return;
+    const drawn = drawSprite(ctx, planeSprites[type], 0, 0, diameter);
+    if (!drawn) {
+      ctx.rotate(-Math.PI / 2);
+      drawPlaneSymbol(ctx, diameter / 2.5, color, 2 * px);
     }
-    drawPlaneSymbol(ctx, s, color, 2 * px);
+    ctx.restore();
+    if (drawn) disk(ctx, -diameter * 0.26, 0, 2.5 * px, color);
     ctx.restore();
   }
 
@@ -434,7 +444,7 @@ export function createRenderer(canvas) {
   }
 
   function draw(state, cam, view, now = 0) {
-    renderMapLayer(cam);
+    renderMapLayer(cam, state.mode === 'transatlantic');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(mapLayer, 0, 0);
     applyCamera(ctx, cam, dpr);

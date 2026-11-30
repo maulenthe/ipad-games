@@ -12,9 +12,9 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 4. [x] **Kapitel schalten Systeme frei:** In Berlin–Paris lernst du Direktflüge und Turboprops. Im Europanetz kommen Umsteigen und größere Flugzeuge hinzu. In Alpenkreuz baust du Flughäfen zu Hubs aus. Nach der ersten Spielminute kannst du Preise ändern und einen Kredit aufnehmen.
 5. [x] **Vier Entscheidungen:** Vergleiche Startkosten, Wochenkosten und Unternehmenswert bei Kauf oder Leasing. Vergleiche Airline-Profile anhand derselben Beispielroute. Vor dem Hub-Ausbau siehst du Kapazität und Umsteige-Nachfrage. Vor dem Streckenausbau siehst du die Wirkung einer neuen Route oder eines zusätzlichen Flugzeugs.
 6. [x] **Druck im Netz:** Figuren zeigen Wartende nach Ziel. Volle Terminals warnen vor Rufverlust. Fixkosten, Kredit und Pleite-Warnung sind spielbar. Die Pleite-Warnung nennt den größten erfassten Wochenverlust. In Alpenkreuz und im Freien Spiel kündigt Nordlicht Air die Strecke und den Ticketpreis zwei Wochen vorher an. Nach dem Start siehst du die Auswirkung auf Direktbuchungen.
-7. [ ] **Story-Kampagne und Freies Spiel:** Entwickle die Airline von Europa nach Nordamerika, Asien und in die Welt. Berlin–Paris, Europanetz und Alpenkreuz sind die ersten Kapitel. Freies Spiel bleibt.
+7. [x] **Story-Kampagne und Freies Spiel:** Berlin–Paris, Europanetz und Alpenkreuz führen vom Linienflug zum Drehkreuz. „Transatlantik“ verbindet London mit New York. Die Freigabe des v1.0-Umfangs durch Mauritz steht aus. Freies Spiel bleibt.
 8. [x] **Flughäfen und Flotte:** Drei Flugzeugtypen und alle drei Terminal-Ausbaustufen nutzen eigene Sprites mit Canvas-Ersatz.
-9. [x] **Referenzbalance Europa:** Prüfe 20–30 Minuten bei 1× und Sterne für beide Profile. Untätige Airlines verlieren. Weitere Kapitel brauchen eigene Bot-Läufe.
+9. [x] **Referenzbalance Europa:** Prüfe 20–30 Minuten bei 1× und Sterne für beide Profile. Untätige Airlines verlieren. „Transatlantik“ besteht denselben 20–30-Minuten-Test mit Kauf und Leasing.
 
 ## 1. Pitch
 

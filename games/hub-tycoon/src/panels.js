@@ -247,8 +247,8 @@ export function routePanel(state, routeId, ctx) {
           const label = option.compare ? option.quoteLease ? 'Bei Leasing' : 'Bei Kauf' : '';
           effect = el('small', { class: 'route-effect' }, [
             label, signed(plan.after.seats - plan.before.seats, int) + ' Sitze/Wo.',
-            signed(plan.after.profit - plan.before.profit, money) + '/Wo.',
-          ].filter(Boolean).join(' · '));
+            'Zuwachs ' + signed(plan.after.profit - plan.before.profit, money) + '/Wo.',
+          ].filter(Boolean).join(' · '), el('br'), 'Route danach ' + money(plan.after.profit) + '/Wo.');
         }
         return modelButton(option, { type: 'addPlane', routeId: r.id }, ctx, effect);
       })),
@@ -568,7 +568,7 @@ export function scenarioResult(state, progress, { retry, next, nextLocked, loss,
     el('h2', {}, stars ? 'Kapitel geschafft' : 'Kapitel beendet'),
     el('p', {}, name + ' · ' + stars + ' von ' + targets.length + ' Sternen'),
     loss ? el('p', { class: 'warn-text' }, loss) : null,
-    row('Passagiere am Ziel', int(delivered)),
+    row(progress.passengerLabel ?? 'Passagiere am Ziel', int(delivered)),
     valueTarget ? row('Unternehmenswert', exactPrice(value)) : null,
     el('ul', { class: 'result-targets' }, ...targets.map((target, i) => {
       const missing = Math.max(0, target - delivered);
