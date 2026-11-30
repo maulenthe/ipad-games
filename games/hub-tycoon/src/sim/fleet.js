@@ -15,6 +15,11 @@ export function weeklyLeaseFee(type) {
   return Math.round(CONFIG.planes[type].price * CONFIG.fleet.lease.weeklyRate);
 }
 
+export function legFuelCost(state, type, distance) {
+  const factor = hasDevelopment(state, 'fuel') ? CONFIG.development.nodes.fuel.factor : 1;
+  return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor);
+}
+
 export function planeCosts(state, type) {
   const model = CONFIG.planes[type];
   const lease = CONFIG.fleet.lease;
