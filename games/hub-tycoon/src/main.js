@@ -1,6 +1,6 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { CONFIG, GAME } from './config.js';
-import { createNewGame, step, isOver } from './sim/state.js';
+import { createNewGame, step, isOver, routeById } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
 import { CITY, MAP_BOUNDS, arcPoint, distanceKm, pairKey } from './sim/geo.js';
 import { money, int } from './sim/format.js';
@@ -12,7 +12,7 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel } from './panels.js';
 import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyForecast, companyValueBreakdown } from './sim/finance.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
@@ -303,6 +303,18 @@ function selectionScreenX(s) {
 const panelCtx = {
   dispatch,
   close: () => select(null),
+  openPrice(routeId) {
+    const route = routeById(state, routeId);
+    if (!route) return;
+    ui.openModal(...pricePanel(state, route, {
+      apply(tier) {
+        if (!dispatch({ type: 'setPriceTier', routeId, tier }).ok) return;
+        saver.save(state);
+        ui.closeModal();
+      },
+      close: ui.closeModal,
+    }));
+  },
   askClose: () => { view.confirmClose = true; },
   openMove: (planeId) => ui.openModal(...movePanel(state, planeId, { dispatch, closeModal: ui.closeModal })),
   openAcquisition(action) {

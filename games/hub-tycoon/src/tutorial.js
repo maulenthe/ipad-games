@@ -27,7 +27,7 @@ export function tutorialTarget(meta, state) {
     case 'route': return { cities: route ? [route.a, route.b] : tutorialCities(state) };
     case 'selectRoute': return route ? { route } : null;
     case 'plane': return { selector: '.side .fleet-model:enabled' };
-    case 'price': return { selector: '.side .seg' };
+    case 'price': return { selector: '.side [data-price-preview]' };
     case 'passengers': return { cities: route ? [route.a, route.b] : tutorialCities(state) };
     case 'report': return { selector: state.lastMonth ? '#report-btn' : '[data-speed="3"]' };
     default: return null;
