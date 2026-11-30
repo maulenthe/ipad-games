@@ -154,7 +154,15 @@ function upgradeAirport(state, { city, kind }) {
   if (price > state.cash) return fail('Zu wenig Geld für diesen Ausbau');
   airport.upgrades[kind]++;
   state.cash -= price;
-  airport.full = waitingTotal(airport) >= capacity(city, state);
+  if (kind === 'terminal') {
+    const waiting = waitingTotal(airport);
+    const max = capacity(city, state);
+    if (!state.rhythm) airport.full = waiting >= max;
+    else if (waiting < max * CONFIG.airports.overloadClearShare) {
+      airport.full = false;
+      airport.overload = 0;
+    }
+  }
   return { ok: true };
 }
 

@@ -18,6 +18,7 @@ import { upgradePrice } from './sim/airport.js';
 import { bankruptcyForecast, companyValueBreakdown, loanPayment, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 import { priceForecast } from './sim/route-forecast.js';
+import { investmentForecasts } from './sim/investments.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -91,7 +92,7 @@ function modelButton({ type, detail, enabled, compare }, action, ctx) {
 export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
   const model = CONFIG.planes[planeType];
   const route = routeById(state, routeId);
-  const { purchase, signing, maintenance, leaseWeek, resale } = planeCosts(state, planeType);
+  const { purchase, signing, maintenance, leaseWeek, resale } = planeCosts(state, planeType, route);
   const weeks = CONFIG.fleet.lease.comparisonWeeks;
   const choices = [
     { label: 'Kaufen', leased: false, today: purchase, weekly: maintenance, residual: resale },
@@ -167,7 +168,7 @@ function routeMonth(number, monthly) {
   return el('section', { class: 'route-month' },
     el('h4', {}, `Monat ${number} · Bilanz`),
     row(loss ? 'Verlust' : 'Gewinn', money(monthly.profit), loss ? 'bad' : 'good'),
-    row('Ticketumsatz', money(monthly.revenue)), ...costs);
+    row('Umsatz', money(monthly.revenue)), ...costs);
 }
 
 /** Returns [key, buildFn] for the route panel. */
@@ -235,7 +236,7 @@ export function routePanel(state, routeId, ctx) {
           row('Passagiere', int(lw.pax)),
           lw.transfers > 0 ? row('davon Umsteiger', `${int(lw.transfers)} (${Math.round((100 * lw.transfers) / Math.max(1, lw.boarded))} %)`) : null,
           row('Auslastung', load === null ? '–' : `${load} %`),
-          row('Ticketumsatz', money(lw.revenue)),
+          row('Umsatz', money(lw.revenue)),
           row('Treibstoff', `−${money(lw.fuel)}`),
           row('Fixkosten', `−${money(lw.fixed)}`),
           row('Gewinn', money(lw.revenue - lw.fuel - lw.fixed), lw.revenue - lw.fuel - lw.fixed < 0 ? 'bad' : 'good'))
@@ -246,6 +247,21 @@ export function routePanel(state, routeId, ctx) {
     ];
   };
   return [key, build];
+}
+
+function terminalStages(city, upgrades) {
+  return el('div', { class: 'terminal-stages', 'aria-label': 'Terminal-Ausbaustufen' },
+    ...[1, 2, 3].map(level => {
+      const built = level <= upgrades.terminal;
+      const possible = level <= city.size;
+      return el('div', { class: 'terminal-stage' + (built ? ' built' : '') },
+        spritePreview(terminalSpriteName(level), 144, (ctx, center) => {
+          disk(ctx, center, center, 18 + level * 6, THEME.color.paper, THEME.color.ink, 2);
+        }),
+        el('b', {}, 'Stufe ' + int(level)),
+        el('small', {}, built ? null : icon('lock', 12),
+          built ? 'Gebaut' : possible ? money(CONFIG.airports.upgrades.terminal.price * level) : 'Hier gesperrt'));
+    }));
 }
 
 export function airportPanel(state, id, ctx) {
@@ -269,17 +285,21 @@ export function airportPanel(state, id, ctx) {
   const flightHint = chapterIncludes(state, 'jets') ? 'Setze mehr oder größere Flugzeuge ein.' : 'Setze mehr Flugzeuge ein.';
   const fullHint = flightHint + (airportLock ? '' : ' Du kannst auch das Terminal ausbauen.');
   const canHub = routes.length >= N.hubMinRoutes && ap.upgrades.terminal >= A.hubTerminalLevel;
+  const forecasts = airportLock ? {} : investmentForecasts(state, id);
   const upgrades = airportLock ? [] : Object.entries(A.upgrades).map(([kind, def]) => {
     const price = upgradePrice(id, ap.upgrades, kind);
-    return { kind, name: def.name, price, available: price !== null && state.cash >= price };
+    return { kind, name: def.name, price, max: def.maxLevel ?? c.size, available: price !== null && state.cash >= price };
   });
   const effects = {
     terminal: '+' + A.seatsPerLevel + ' Warteplätze',
     gates: '+1 Flugzeug gleichzeitig abfertigen',
     runway: '+' + Math.round(A.runwaySpeed * 100) + ' % Abfertigungstempo',
-    lounge: '+' + Math.round(A.loungeService * 100) + ' % Gewicht zufriedener Ankünfte',
+    lounge: exactPrice(A.loungeRevenuePerPassenger) + ' je ankommendem Passagier · +' + Math.round(A.loungeService * 100) + ' % Servicewirkung',
+    marketing: '+' + Math.round(A.marketingDemand * 100) + ' % Nachfrage ab ' + c.name,
+    hangar: '−' + Math.round(A.hangarMaintenance * 100) + ' % Wartung für verbundene Routen',
   };
-  const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), [...groups], routes.length, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
+  const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), forecasts,
+    [...groups], routes.length, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
@@ -305,11 +325,20 @@ export function airportPanel(state, id, ctx) {
         disk(ctx, center, center, radius * 2, THEME.color.paper, THEME.color.ink, 2);
       }),
       el('b', {}, ap.upgrades.terminal ? 'Terminal · Stufe ' + ap.upgrades.terminal : 'Basis-Terminal')) : null,
-    ...upgrades.map(({ kind, name, price, available }) => el('button', {
-      class: 'btn airport-upgrade', disabled: available ? null : '', 'data-upgrade': kind,
-      onclick: () => ctx.dispatch({ type: 'upgradeAirport', city: id, kind }),
-    }, el('b', {}, name + ' · ' + ap.upgrades[kind] + '/' + c.size),
-    el('span', {}, price === null ? 'Voll ausgebaut' : money(price)), el('small', {}, effects[kind]))),
+    !airportLock ? terminalStages(c, ap.upgrades) : null,
+    ...upgrades.map(({ kind, name, price, max, available }) => {
+      const forecast = forecasts[kind];
+      const payback = forecast?.paybackWeeks;
+      return el('button', {
+        class: 'btn airport-upgrade', disabled: available ? null : '', 'data-upgrade': kind,
+        onclick: () => ctx.dispatch({ type: 'upgradeAirport', city: id, kind }),
+      }, el('b', {}, name + ' · ' + ap.upgrades[kind] + '/' + max),
+      el('span', {}, price === null ? 'Voll ausgebaut' : money(price)),
+      el('small', {}, effects[kind]),
+      forecast && price !== null ? el('small', { class: 'investment-return' }, payback
+        ? '+' + money(forecast.weeklyBenefit) + ' pro Woche · zahlt sich in ' + int(payback) + (payback === 1 ? ' Woche aus' : ' Wochen aus')
+        : 'Mit der aktuellen Flotte keine geschätzte Rendite.') : null);
+    }),
     el('h4', {}, 'Wartend nach Ziel'),
     groups.size === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
@@ -376,7 +405,8 @@ export function monthReport(state, ctx) {
   return [
     el('h2', {}, `Monatsbilanz ${m.no}`),
     el('p', { class: 'muted' }, `Letzte ${CONFIG.report.weeksPerMonth} Wochen · ${int(t.delivered)} Passagiere am Ziel · ${int(t.transfers ?? 0)} Umstiege`),
-    row('Ticketumsatz', money(t.revenue)),
+    row('Ticketumsatz', money(t.revenue - (t.loungeRevenue ?? 0))),
+    t.loungeRevenue ? row('Lounge-Erlöse', money(t.loungeRevenue)) : null,
     row('Treibstoff', `−${money(t.fuel)}`),
     row('Wartung', `−${money(t.maintenance)}`),
     t.leasing ? row('Leasingraten', `−${money(t.leasing)}`) : null,

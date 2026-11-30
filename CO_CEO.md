@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9 mit HT-028. Ausbaukosten und Amortisation stehen vor dem Kauf im Flughafen-Panel. Die Reihe zeigt drei Terminalstufen.
+- HT als Nächstes: Jahresbilanz, dann Konkurrenz. Renditen schätzen Direktflüge und hängen von der aktuellen Flotte ab.
+- NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.
+
 - 30.11. · HT 6/9. Kopfleiste bei 1180 px geprüft, Tempo und Pause getrennt. Das Tutorial endet nach Schritt 5, die Monatsbilanz meldet sich am Bilanzknopf.
 - HT als Nächstes: Investitionen mit Rendite und einer einheitlichen Reihe von Terminal-Sprites.
 - NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.

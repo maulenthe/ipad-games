@@ -89,8 +89,11 @@ function arrive(state, plane) {
     transferred += l.n;
   }
   plane.load = [];
+  const lounge = deplaned * state.airports[at].upgrades.lounge * CONFIG.airports.loungeRevenuePerPassenger;
+  revenue += lounge;
   state.cash += revenue;
   state.week.revenue += revenue;
+  state.week.loungeRevenue += lounge;
   state.week.delivered += delivered;
   state.week.transfers += transferred;
   state.stats.delivered += delivered;

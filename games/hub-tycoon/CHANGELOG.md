@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.23.0 – 2026-11-30 · Was bringt der Ausbau?
+
+- Lounge, Stadtwerbung und Wartungshangar zeigen ihre Kosten, den geschätzten Ertrag pro Woche und wann sich die Ausgabe bezahlt macht.
+- Lounges verdienen bei Ankünften mit, Werbung füllt freie Sitze und Hangars senken die Wartungskosten. Lounge-Erlöse stehen in der Monatsbilanz.
+- Vergleiche alle drei Terminalstufen mit Bild und Preis. Spielstände behalten ihre Flughäfen, Routen und Bilanzen.
+
 ## v0.22.1 – 2026-11-30 · Mehr Platz für deine Flugzentrale
 
 - Das Berlin–Paris-Tutorial endet nach dem Blick auf die wartenden Passagiere. Der Bilanzknopf markiert später die erste Monatsbilanz.

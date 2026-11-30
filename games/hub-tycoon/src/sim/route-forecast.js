@@ -12,16 +12,21 @@ export function priceForecast(state, route) {
   const seats = seatsPerWeek(route, planes, state);
   let costs = CONFIG.economy.slotFeePerWeek;
   for (const plane of planes) {
-    const { maintenance, leaseWeek } = planeCosts(state, plane.type);
+    const { maintenance, leaseWeek } = planeCosts(state, plane.type, route);
     const expectedLegs = seatsPerWeek(route, [plane], state) / CONFIG.planes[plane.type].seats;
     costs += maintenance + (plane.leased ? leaseWeek : 0) + expectedLegs * legFuelCost(state, plane.type, distance);
   }
   costs = Math.round(costs);
   return CONFIG.pricing.tiers.map(tier => {
-    const demand = Math.round(weeklyDemand(state, route.a, route.b, tier) + weeklyDemand(state, route.b, route.a, tier));
-    const passengers = Math.min(seats, demand);
+    const fromA = weeklyDemand(state, route.a, route.b, tier);
+    const fromB = weeklyDemand(state, route.b, route.a, tier);
+    const demand = Math.round(fromA + fromB);
+    const passengers = Math.round(Math.min(seats / 2, fromA) + Math.min(seats / 2, fromB));
     const price = fare(distance, tier, state.profile);
-    const revenue = passengers * price;
+    const lounge = CONFIG.airports.loungeRevenuePerPassenger;
+    const ancillary = Math.min(seats / 2, fromA) * state.airports[route.b].upgrades.lounge
+      + Math.min(seats / 2, fromB) * state.airports[route.a].upgrades.lounge;
+    const revenue = passengers * price + Math.round(ancillary * lounge);
     return { tier, price, demand, seats, load: seats ? Math.round(100 * passengers / seats) : 0, revenue, costs,
       profit: revenue - costs };
   });
