@@ -126,7 +126,7 @@ textarea {
 }
 .alert.hidden { display: none; }
 .alert .alert-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.alert .alert-go { color: var(--muted); font-size: 20px; line-height: 1; }
+.alert .alert-go { flex: none; color: var(--muted); font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .alert:not(.hidden) { animation: fadein .2s ease-out; }
 .alert.danger { color: var(--danger); box-shadow: 0 0 0 2px var(--front-glow); }
 .alert.danger:not(.hidden) { animation: fadein .2s ease-out, front-pulse 1.2s ease-in-out infinite; }

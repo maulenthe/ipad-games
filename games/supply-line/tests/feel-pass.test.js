@@ -89,14 +89,14 @@ test('defeat tip names the enemy type that cost the most lives and its counter',
   s.stats.livesBy = { runner: 4, flyer: 14, swarm: 2 };
   const sum = summarize(s);
   assert.equal(sum.leak.type, 'flyer');
-  assert.ok(sum.tip.startsWith('Flieger: 14 von 20 Leben.'), sum.tip);
+  assert.ok(sum.tip.startsWith('Du hast 14 von 20 Leben durch Flieger verloren.'), sum.tip);
   assert.ok(sum.tip.includes(CONFIG.stats.counters.flyer));
   assert.equal(sum.tip2, null);
   // Empty towers are the root cause: the ammo tip leads, the enemy tip follows.
   s.stats.readyTime = 40;
   const dry = summarize(s);
   assert.match(dry.tip, /keine Munition/);
-  assert.ok(dry.tip2.startsWith('Flieger: 14'));
+  assert.ok(dry.tip2.startsWith('Du hast 14 von 20 Leben durch Flieger'));
   // A win never shows the enemy tip.
   s.phase = 'won';
   s.lives = 5;

@@ -11,6 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Stand v0.35.0:** Klare Kampagne, ein Grund bei der Niederlage, Depot-Vorschlag mit Wald (SL-034). v0.34.0: Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
+> **Stand v0.45.3:** Warnung im Turm-Panel nur für den gewählten Turm, Karte mit „Zeigen ›“; klare Verlust-Zeile, ein Name „Armbrust“ (Art, QA, Lesbarkeit).
 > **Stand v0.45.2:** Karte „Neu: …“ nur in der Bauphase, wartende Karten nacheinander (QA).
 > **Stand v0.45.1:** Nach dem Neustart zuerst das Hauptmenü, die beendete Partie als Knopf „Letzte Partie ansehen“ (QA).
 > **Stand v0.45.0:** Nach dem Sieg startet „Weiter: Karte N · Name ›“ die nächste Karte direkt, mit Bild, neuer Idee und Herausforderung (Spielgefühl).
@@ -73,6 +74,8 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Nach dem Sieg direkt die nächste Karte: Hauptknopf mit Bild, neuer Idee und Herausforderung (Spielgefühl, „Will ich sofort die nächste Karte starten?“). (v0.45.0)
 - [x] Nach dem Neustart zuerst das Hauptmenü, Endfenster über „Letzte Partie ansehen“ (QA). (v0.45.1)
 - [x] Karte „Neu: …“ öffnet nie während einer Welle, wartet auf die nächste Bilanz (QA). (v0.45.2)
+- [x] Warnung im Turm-Panel nur für den gewählten Turm, sonst Zeile mit „Zeigen ›“ (Art). (v0.45.3)
+- [x] Verlust-Zeile „Du hast N von M Leben durch … verloren.“, ein Name „Armbrust“ (QA). (v0.45.3)
 
 ## Später
 

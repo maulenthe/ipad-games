@@ -74,6 +74,18 @@ export function warning(state, front = null) {
 }
 
 /** All context tips that fit the moment, most important first: [{ id, text }]. */
+/**
+ * Art 2026-11-30: does warning w mean tower b? The tower panel shows a warning only for its own tower;
+ * a warning about another tower stays a line on the map („Zeigen“ selects that tower).
+ */
+export function warnMeans(w, b, front = null) {
+  if (!w || !b) return false;
+  const [what, type] = String(w.id ?? '').split(':');
+  if (what === 'front') return !!front?.towers?.includes(b.id);
+  if (what === 'dry') return b.type === type && b.status === 'noAmmo';
+  return false;
+}
+
 export function tipCandidates(state, tool = null) {
   const out = [];
   const map = CONFIG.maps[state.mapId] ?? CONFIG.maps[CONFIG.defaultMap];

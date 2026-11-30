@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.45.2',
+  version: '0.45.3',
 };
 
 export const CONFIG = {
@@ -273,7 +273,7 @@ export const CONFIG = {
       hint: '1 Holz → 3 Bolzen',
     },
     crossbow: {
-      name: 'Repetier-Armbrust', short: 'Armbrust', size: 1, cost: 50, category: 'tuerme',
+      name: 'Armbrust', short: 'Armbrust', size: 1, cost: 50, category: 'tuerme',
       tower: { range: 3.2, interval: 0.55, damage: 7, ammo: 'bolts', ammoPerShot: 1 },
       inCap: { bolts: 20 },
       hint: '1 Bolzen pro Schuss',
@@ -560,7 +560,7 @@ export const CONFIG = {
       flawless: 'Kein Gegner ist durchgekommen. Perfekte Verteidigung.',
       endless: 'Du hast nach dem Sieg {n} Endlos-Wellen gehalten. Dein Rekord zählt die erreichte Welle.',
       // After a defeat: the enemy type that cost the most lives (SL-018). {of} = start lives.
-      leak: '{name}: {n} von {of} Leben. {counter}',
+      leak: 'Du hast {n} von {of} Leben durch {name} verloren. {counter}',
     },
     // Counter advice per enemy type for the defeat tip (≤ 2 sentences each).
     // One sentence each: the leak tip has 2 sentences in total (STANDARDS §10).

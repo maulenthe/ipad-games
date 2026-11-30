@@ -19,7 +19,7 @@ import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgrade
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText } from './tutorial.js';
-import { bannerFor, trackLoss, lossFading } from './hints.js';
+import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
@@ -807,8 +807,8 @@ function updateTutorial() {
 
 /**
  * Banner: warnings always (one line at the bottom left, also while a boss lives), else one unseen tip
- * (not while the tutorial runs or a boss lives). Art 2026-11-30: with a tower panel open, the warning
- * stands in the panel under „Munition“ and not on the map.
+ * (not while the tutorial runs or a boss lives). Art 2026-11-30: a warning about the open tower
+ * stands in its panel under „Munition“; a warning about another tower stays on the map.
  */
 let panelWarn = null;
 function updateBanner(bossAlive) {
@@ -818,7 +818,7 @@ function updateBanner(bossAlive) {
   });
   const sel = selectedId !== null ? state.buildings.find((b) => b.id === selectedId) : null;
   const warn = model && model.kind !== 'tip' ? model : null;
-  panelWarn = warn && sel && def(sel.type).tower ? warn : null;
+  panelWarn = sel && def(sel.type).tower && warnMeans(warn, sel, front.shown) ? warn : null;
   if (panelWarn) model = null;
   const id = model?.kind === 'tip' ? model.id : null;
   const now = performance.now();

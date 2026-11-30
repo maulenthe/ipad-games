@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.45.3 – 2026-11-30 · Warnung am richtigen Turm
+- **Turm-Panel nur für diesen Turm:** Wählst du eine volle Armbrust („Feuerbereit“), steht im Panel keine rote Warnung mehr für einen anderen Turm. Die Warnung unter „Munition“ erscheint nur, wenn der gewählte Turm selbst leer ist.
+- **Knopf „Zeigen“:** Ist ein anderer Turm leer, steht die Warnung unten links auf der Karte, z. B. „⚠ Eine Armbrust ohne Bolzen · Zeigen ›“. Tippe darauf, dann wählt das Spiel den leeren Turm und die Kamera fährt hin.
+- **Klare Zeile bei der Niederlage:** Statt „Läufer: 20 von 20 Leben.“ steht jetzt „Du hast 20 von 20 Leben durch Läufer verloren.“
+- **Ein Name für die Armbrust:** Baukarte, Turm-Panel und Bilanz sagen jetzt überall „Armbrust“ (vorher teils „Repetier-Armbrust“).
+
 ## v0.45.2 – 2026-11-30 · Karte „Neu“ nur in der Bauphase
 - **Keine Karte während der Welle:** Rufst du die nächste Welle, bevor du die Karte „Neu: …“ gelesen hast, wartet die Karte. Sie kommt mit der nächsten Bilanz als zweite Seite („Neu: … Weiter ›“), also wieder in der Bauphase. Vorher öffnete sie sich mitten in der Welle, verdeckte den Pfad und sagte „Der Countdown wartet auf dich“, obwohl die Welle schon lief.
 - **Offene Karte beim Wellenstart:** Steht die Karte noch offen und du rufst die Welle, schließt sie sich und kommt nach der Welle wieder.

@@ -186,7 +186,7 @@ export function createUI(root, handlers) {
   // Tap: the map shows the tower it means and its panel gives the full advice.
   const alertText = el('span', { class: 'alert-t' });
   const alert = el('button', { class: 'alert hidden', onclick: () => { if (lastAlert?.focus != null) handlers.onAlertTap?.(lastAlert.focus); } },
-    alertText, el('span', { class: 'alert-go', 'aria-hidden': 'true' }, '›'));
+    alertText, el('span', { class: 'alert-go', 'aria-hidden': 'true' }, 'Zeigen ›'));
   root.append(alert);
   let lastAlert = null;
   let lastAlertKey = '';

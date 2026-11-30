@@ -62,7 +62,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Sägewerk** | Fabrik auf Wald. Macht Holz. | |
 | **Bolzenwerkstatt** | Fabrik. Macht aus 1 Holz 3 Bolzen. Kurzname in der Bauleiste: **Werkstatt**. | Bolzenfabrik |
 | **Labor** | Macht aus Bolzen Forschungspunkte. Bekommt Nachschub nach Türmen und Fabriken. Ein **pausiertes** Labor nimmt keine Güter und forscht nicht. | Forschungszentrum |
-| **Turm** | Gebäude, das auf Gegner schießt: Repetier-Armbrust (kurz **Armbrust**), Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**), Tesla-Spule (kurz **Tesla**). | Geschütz |
+| **Turm** | Gebäude, das auf Gegner schießt: **Armbrust**, Dampfmörser (kurz **Mörser**), Flammenwerfer (kurz **Flamme**), Tesla-Spule (kurz **Tesla**). | Geschütz |
 | **Signalturm** | Gebäude ohne Munition. Türme im Umkreis von 3 Feldern bekommen +15 % Reichweite. Mehrere Signaltürme addieren sich nicht. | Radar, Funkturm |
 | **Wartungshalle** | Gebäude im Reiter Türme. Wirkt mit Eisen auf die Türme im Umkreis von 3 Feldern. Kurzname: **Wartung**. | Werkstatt, Reparaturwerkstatt |
 | **Wirkung** | Kampfwert eines Turms: Schaden pro Minute über alle getroffenen Gegner × Reichweite, mit Zuschlag für Fläche, Bremsen, Betäubung, Minen und Durchschlag. Der Ausbau zeigt die Änderung in Prozent. | DPS, Kampfkraft |
