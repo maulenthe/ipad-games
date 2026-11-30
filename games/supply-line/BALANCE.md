@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 07:58 – v0.39.0, Kampagne Normal, Seeds 1–5 (alle gleich)
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Kupferschlucht passiv / nur Armbrüste (`spend`) | N W3 / N W12 | passiv verliert |
+| Kupferschlucht `TESLA_K` ohne / mit `spend` / `mixed` | N W14 (790 Gold übrig) / S 19 ♥, 22,1 Min. / N W10 | `mixed`: Bot baut nur 2 Spulen |
+| `TESLA_K` + 3 Spulen (300 G) / + 5 Tesla-Stufen (280 G) / + Kette 1–2 ×2 (360 G) | S 14 ♥ / S 10 ♥ / S 14 ♥ | Ausbau nicht besser als Neubau |
+| Gleich, Tesla-Preise 40/80/35: Kette 1–2 ×2 (240 G) | S 14 ♥ | Ausbau = Neubau für 80 % des Golds |
+| `perGold` Stufe 1–2 | Armbrust 1,15–1,78 · Mörser 0,95–1,14 · Flamme 1,01–1,10 · Tesla 1,04–1,14 | Auftrag Tesla/Mörser |
+| Messingküste `SOLID_M` / Kette C statt B (Forschung früh) | S 13 ♥, 27,9 Min. / N W12 | Kette C (160 FP nach Kette B) kommt zu spät, 2 Flammen ohne Schaden |
+| Klassisch Kohlental `SOLID_D`, Schaden je Gold | Flamme 271 · Mörser 183 · Armbrust 128 · Tesla 42 | Flamme stark, aber in keinem Kampagnen-Bot |
+
 ## 2026-11-30 05:00 – v0.38.0, Armbrust-Ausbau (Game-Agent, nach Balance-Auftrag)
 
 Armbrust: Doppelmagazin 20 Gold / `interval` ×0,6, Dreifachlauf 25 Gold / ×0,65, Langer Lauf 25 Gold. Messingküste Kampagne: Panzerkäfer ab Welle 12 (6/6/10/12), klassisch `hpRamp` 2 → 1,96.

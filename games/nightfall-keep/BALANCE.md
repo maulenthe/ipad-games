@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 07:58 – v0.23.0, Kronland, Seeds 3/7/13/17/31 (Burg-LP = Median der niedrigsten LP von 260)
+
+| Bot | Normal | Gegner ×1,5 | Gegner ×2,0 | Befund |
+|---|---|---|---|---|
+| passiv / gierig | 0/5, Nacht 2 | – | – | passiv verliert |
+| `archerCampaignBot` (4 Langbogen St. 3) | 5/5, 244 LP | 5/5, 196 LP | 5/5, 204 LP | dominiert |
+| `wallCampaignBot` | 5/5, 188 LP | 5/5, 28 LP | 1/5 | Mauern schwächer |
+| turtle + Steinmauer + Langbogen | 5/5, 260 LP | 5/5, 128 LP | 2/5 | Mauern kosten Turm-Gold |
+| gleich, Synergie Reichweite 80 → 120 | – | Mauer 188 / Mauer+LB 236 LP | Mauer 3/5 / Mauer+LB 4/5 | Auftrag |
+| `turtleBot` mit / ohne Feuerfallen | 5/5 / 5/5 | 5/5 / 4/5 | – | Fallen nur bei Druck spürbar |
+| Nachtlänge (1×, Seed 7, Nacht 1/5/10) | 20 / 144 / 294 s | – | – | Nacht 7–10: 50–93 s nur 1 Gegner (QA-Auftrag offen) |
+| Steinkrone, alle Abwehr-Bots | Burg-LP min. 200–260 | – | – | wenig Abwehrdruck, Ziel ist der Burgbau |
+
 ## 2026-11-30 – NK-032, Seeds 3/7/13/17/31
 
 | Kronland | Strategie | Siege | Partie am Stück bei 1× mit 12 s Tagesplanung |

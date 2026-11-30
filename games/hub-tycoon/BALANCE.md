@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 07:58 – v0.25.1, Szenarien, Seeds 1/3/7/17/31 (alle Seeds gleich)
+
+| Szenario / Profil | untätig | 1 Route | nur Turboprops | gestaffelt (4 Flugzeuge bis Min. 3) | aktiv (jede Minute Stadt oder Flugzeug) |
+|---|---|---|---|---|---|
+| Europanetz Billig | Ruf, Min. 7 | 0 ★ | Pleite Min. 19 | 3 ★, 94 Tsd. Pass., 4,3 Mio. € Kasse | 3 ★, 133 Tsd. |
+| Europanetz Premium | – | 0 ★ | 0 ★ | 3 ★, 91 Tsd., 7,6 Mio. € | 3 ★, 140 Tsd. |
+| Alpenkreuz Billig | Ruf, Min. 7 | 0 ★ | Pleite Min. 8 | 2 ★, 78–83 Tsd. | 2 ★, 100 Tsd. |
+| Alpenkreuz Premium | – | 0 ★ | Pleite Min. 8 | 1–2 ★, 62–77 Tsd. | 2 ★, 89 Tsd. |
+| Freies Spiel 52 Wo.: 1 Route / Dreieck ohne Ausbau | – | +14 Tsd. €/Wo., Wert 2,52 Mio. | – | Dreieck +72 Tsd. €/Wo., Wert 5,16 Mio. | Dreieck + 6 Flugzeuge: Wert 4,28 Mio. |
+
+Befund: Europanetz gibt 3 ★ ohne Aktion nach Minute 4. Erste Route trägt sich seit v0.25.1. Stillstand schlägt weiter Wachstum (Auftrag „Neue Städte“ offen). Neue Stadt mit Narrowbody ab 600 Tsd. € Kasse: Pleite.
+
 ## 2026-11-30 04:58 – v0.25.0, Freies Spiel, Seeds 1–5 (alle Seeds gleich), 52 Wochen
 
 | Strategie | Profil | Ergebnis | Gewinn/Woche W12 → W52 | Wert Start → W52 | Reputation W52 |
