@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.43.0',
+  version: '0.44.0',
 };
 
 export const CONFIG = {
@@ -527,7 +527,9 @@ export const CONFIG = {
   tips: { minSeconds: 6 },
   // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
   // HQ, or when a maker of that ammo stands with a full store.
-  dryWarning: { hqStock: 10 },
+  dryWarning: { hqStock: 10,
+    // Art 2026-11-30: one short line on the map – „Eine Armbrust ohne Bolzen“, „3 Armbrüste ohne Bolzen“.
+    one: { crossbow: 'Eine Armbrust', mortar: 'Ein Mörser', flamer: 'Ein Flammenwerfer', tesla: 'Eine Tesla-Spule' } },
 
   // Wave preview (QA): the strength chip turns orange from this ratio to the wave before.
   preview: { strongRatio: 1.3 },

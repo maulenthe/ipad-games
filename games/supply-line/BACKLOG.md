@@ -11,6 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Stand v0.35.0:** Klare Kampagne, ein Grund bei der Niederlage, Depot-Vorschlag mit Wald (SL-034). v0.34.0: Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
+> **Stand v0.44.0:** Warnungen als Zeile unten links, nie über dem Pfad (Politur-Pass Teil 1).
 > **Stand v0.43.0:** Pfad zeigt die Laufrichtung mit leisen Pfeilen (SL-028 fertig, Checkliste 10/10 → v1.0-Kandidat nach Politur-Pass).
 > **Stand v0.42.0:** Front bricht während der Welle sichtbar: rote Reichweite leerer Türme, rote Warnung mit Grund, Pfeil zur Stelle (SL-025, Checkliste 9/10).
 > **Stand v0.41.1:** Turm-Panel passt bei 1180×820, Sperrgrund auf dem Knopf, „Verbrauch“ mit Einheit (QA).
@@ -74,6 +75,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Politur-Pass Teil 1 (Art-Befund): Warnung als eine Zeile unten links (`.alert` in `ui.js`/`style.css`, `short`/`focus` aus `warning()` in `hints.js`), Tipp darauf öffnet den Turm, voller Rat im Turm-Panel unter „Munition“, auch während eines Bosses – v0.44.0
 - SL-029 Balance: alle 5 Karten × 3 Schwierigkeiten per Bot gemessen, Eisern in der Kampagne mit `campaignHp: 1` (`levelHp` in `sim/difficulty.js`), Endlos unverändert (Tests in `balance-difficulty.test.js`) – v0.37.0
 - SL-028 Status-Zeichen: Chip mit Gut-Icon am Gebäude (`statusMark` in `marks.js`, `statusChip` in `render.js`, Größe in `CONFIG.anim.statusMark`), kein Blinken mehr – v0.36.0
 - QA-Befunde Rat und Tutorial: Warnung bei leeren Türmen unterscheidet „zu wenig gemacht“ und „Netz liefert zu langsam“ (`deliveryStuck` in `hints.js`), keine Herausforderung im Tutorial, Erklärung am Ende (`challengeIntro`) – v0.35.1

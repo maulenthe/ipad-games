@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.44.0 – 2026-11-30 · Warnungen verdecken nie den Pfad
+- **Eine Zeile unten links:** Eine Warnung steht jetzt als schmale Zeile mit rotem Balken unten links über „Netz-Ansicht“. Sie verdeckt nie den Pfad und nie den Turm, den sie meint. Beispiel: „⚠ 2 Armbrüste ohne Bolzen“ oder „⚠ Netz zu langsam: 1 Mörser leer“.
+- **Tippe auf die Warnung:** Die Karte fährt zum leeren Turm und öffnet sein Panel. Unter „Munition“ steht dort der ganze Rat, zum Beispiel „Baue ein Depot nahe den Türmen“.
+- **Front bricht:** Die rote Zeile „⚠ Front bricht: 3 Gegner kommen durch“ pulsiert leise. Sie erscheint jetzt auch, wenn ein Boss läuft.
+- **Turm-Panel offen:** Dann steht die Warnung nur im Panel und nicht zusätzlich auf der Karte.
+
 ## v0.43.0 – 2026-11-30 · Der Pfad zeigt, wohin die Gegner laufen
 - **Leise Pfeile auf dem Pfad:** Statt der gestrichelten Mittellinie zeigen kleine helle Pfeile (›) alle 2,5 Felder die Laufrichtung zum Tor. An Kurven bleiben sie weg, so liest du jede Kurve klar. Auf Karten mit Abzweig oder zwei Fronten zeigt jeder Weg seine eigene Richtung.
 

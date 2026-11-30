@@ -3,7 +3,7 @@ import { CONFIG, GAME } from './config.js';
 import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
-import { getNetwork, def, depotStats } from './sim/network.js';
+import { getNetwork, def, depotStats, centerOf } from './sim/network.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
@@ -319,6 +319,16 @@ const ui = createUI(document.getElementById('ui'), {
     if (r.ok) ui.showToast(`Wartungshalle: ${CONFIG.buildings.servicehall.service.modes[mode].name}`);
   },
   onToggleNet() { netOverlay = !netOverlay; },
+  /** Art 2026-11-30: tap on the warning line – the camera shows the tower, its panel gives the advice. */
+  onAlertTap(id) {
+    const b = state.buildings.find((x) => x.id === id);
+    if (!b) return;
+    tool = null;
+    ghost = null;
+    selectedId = b.id;
+    const c = centerOf(b);
+    glideTo({ x: c.x * T, y: c.y * T, zoom: cam.zoom });
+  },
   onAlarm() {
     if (alarm.spot) { glideTo({ x: alarm.spot.x * T, y: alarm.spot.y * T, zoom: cam.zoom }); return; }
     const g = gateSpot(getMap(state.mapId), alarm.gate ?? 0);
@@ -708,7 +718,7 @@ function infoModel() {
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall,
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, warn: tower ? panelWarn : null,
     refund: d.fixed ? null : refundFor(b),
   };
 }
@@ -774,12 +784,21 @@ function updateTutorial() {
   });
 }
 
-/** Banner: warnings always, else one unseen tip (hidden while the tutorial runs or a boss lives). */
+/**
+ * Banner: warnings always (one line at the bottom left, also while a boss lives), else one unseen tip
+ * (not while the tutorial runs or a boss lives). Art 2026-11-30: with a tower panel open, the warning
+ * stands in the panel under „Munition“ and not on the map.
+ */
+let panelWarn = null;
 function updateBanner(bossAlive) {
-  const model = bossAlive ? null : bannerFor(state, {
+  let model = bannerFor(state, {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
-    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen(), front: front.shown,
+    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen() || bossAlive, front: front.shown,
   });
+  const sel = selectedId !== null ? state.buildings.find((b) => b.id === selectedId) : null;
+  const warn = model && model.kind !== 'tip' ? model : null;
+  panelWarn = warn && sel && def(sel.type).tower ? warn : null;
+  if (panelWarn) model = null;
   const id = model?.kind === 'tip' ? model.id : null;
   const now = performance.now();
   if (id !== tip.id) {
