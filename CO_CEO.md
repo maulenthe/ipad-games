@@ -7,10 +7,14 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-032. Kronland steigert den Druck über zehn Nächte. Steinmauern und Langbögen halten in je fünf Bot-Partien stand. Feuerfallen kosten 10 Gold.
 - NK als Nächstes: freigegebene Gegnerbilder, kompakte Baukarten und der echte iPad-Spieltest.
-- HT 6/9. Kauf und Leasing mit Wertvergleich sind gemergt. Die Startwirtschaft liegt in PR #55.
+
+- 30.11. · HT 6/9 mit HT-032. Die ersten zwei Flugzeuge sind im Freien Spiel in der Grundgebühr enthalten. Die Pleite-Warnung ist lesbar und nennt die Wochen.
+- Zwei Turboprops auf Berlin–Paris tragen im Klassisch- und Billigprofil. Ein Turboprop auf London–Paris trägt mit Premium. HT-031 wartet als Branch auf die Freigabe der Startwirtschaft.
+- NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
 
 - 30.11. · HT 6/9 mit HT-030. Der Wertvergleich zeigt Kauf und Leasing vor der Wahl. Bei neuen Maschinen verteilt sich der weitere Wertverlust auf zwei Spieljahre.
 - Altstände behalten die bisherige Flottenbewertung und ihre Jahresberichte.
+- NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
 
 - 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.
 - NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.

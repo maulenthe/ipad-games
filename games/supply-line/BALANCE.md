@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 05:00 – v0.38.0, Armbrust-Ausbau (Game-Agent, nach Balance-Auftrag)
+
+Armbrust: Doppelmagazin 20 Gold / `interval` ×0,6, Dreifachlauf 25 Gold / ×0,65, Langer Lauf 25 Gold. Messingküste Kampagne: Panzerkäfer ab Welle 12 (6/6/10/12), klassisch `hpRamp` 2 → 1,96.
+
+| Karte | `spend` Normal | `mixed` Normal | Eisern (10 ♥) | Befund |
+|---|---|---|---|---|
+| Kohlental | S 18 ♥ (vorher 14) | S 5 ♥ (vorher N W14) | S 8 ♥ | Ziel erreicht |
+| Messingküste | S 13 ♥ | N W12 | S 3 ♥ | Nur Armbrüste + Ausbau: N W14 (ohne Käfer S 14 ♥) |
+| Kupferschlucht | S 19 ♥ | N W10 | S 9 ♥ | |
+| Rostfluss | S 12 ♥ | N W12 | S 2 ♥ | |
+| Eisenkessel | S 13 ♥ | N W12 | S 3 ♥ (vorher N W14) | |
+
+Befund: Auf Karte 2–5 verliert `mixed`, weil der Bot Armbrüste ausbaut statt Mörser und Tesla zu bauen (Bot-Logik, kein Spielfehler). Mörser und Tesla mit derselben Frage noch offen. Klassisch Messingküste 40 Wellen: S 8 ♥, 79 Min.
+
 ## 2026-11-30 04:58 – v0.37.0, Kampagne Normal, Seeds 1–5 (alle gleich)
 
 | Karte | passiv | Liste ohne Ausbau | Liste + Ausbau (`spend`) | erst Ausbau (`mixed`) | 6 Türme + Ausbau | 1. Lebensverlust |

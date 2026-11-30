@@ -129,9 +129,9 @@ test('a boss brood stays on the route of its boss', () => {
   for (const e of s.enemies) assert.equal(e.route, 1);
 });
 
-test('map HP ramp: from wave 20 to 36 the Messingküste enemies get up to twice as tough (SL-026)', () => {
+test('map HP ramp: from wave 20 to 36 the Messingküste enemies get almost twice as tough (SL-026, Balance 2026-11-30)', () => {
   const MAX = CONFIG.maps[M2].hpRamp[2];
-  assert.equal(MAX, 2);
+  assert.ok(MAX >= 1.9 && MAX <= 2);
   assert.equal(mapHpFactor('kohlental', 40), 1);
   assert.equal(mapHpFactor(M2, 10), 1);
   assert.equal(mapHpFactor(M2, 20), 1);

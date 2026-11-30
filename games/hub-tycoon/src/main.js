@@ -74,6 +74,7 @@ let errored = false; // after an unexpected error: no autosave until the player 
 let devOverlay = false;
 let seenMonth = state.lastMonth?.no ?? 0;
 let lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
+let cashWarningActive = false;
 
 // View-only state (selection, drag preview) – never saved.
 const view = { selected: null, drag: null, confirmClose: false };
@@ -147,6 +148,7 @@ function newGame(mode, profile = state.profile) {
   started = true;
   speed = 1;
   state = createNewGame(mode, undefined, profile);
+  cashWarningActive = false;
   if (scenarioFor(mode) || meta.step < endTutorial) resetTutorial(0);
   lastWeekShown = 0;
   seenMonth = 0;
@@ -261,6 +263,11 @@ function updateHud() {
     meta.freeCompanyBest = state.company.best;
     saver.saveMeta(meta);
   }
+  if (warning !== null && !cashWarningActive && started) {
+    const then = warning === 1 ? 'einer Woche' : `${warning} Wochen`;
+    ui.showToast(`Bei diesem Verlust droht die Pleite in ${then}. Tippe auf die Kasse.`);
+  }
+  cashWarningActive = warning !== null && started;
   ui.setResources([
     ['chart', money(companyValueBreakdown(state).total), 'company-value', state.company.history],
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
@@ -513,9 +520,9 @@ const loop = createLoop({
     const now = performance.now();
     if (now - uiTimer > 200) {
       uiTimer = now;
+      showEvents();
       updateHud();
       updatePanels();
-      showEvents();
       showWeekChange();
       updateReportBadge();
       showGameOver();

@@ -2,7 +2,7 @@
 import { GAME, CONFIG } from './config.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from './render.js';
 import { THEME } from './theme.js';
-import { drawGoodIcon, drawTechIcon } from './icons.js';
+import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
 
@@ -79,23 +79,59 @@ function upgradeTree(p, i) {
       el('small', {}, n.state === 'done' ? '' : `${fmt(n.cost)}`))));
 }
 
-/** Before → after of the next tier: change of the total damage per minute first, then every stat that changes. */
+// Art 2026-11-30: icon of the headline stat of an upgrade card (FX icons in icons.js).
+const ROW_ICON = { damage: 'damage', rate: 'rate', range: 'range', splash: 'splash', pierce: 'pierce', burn: 'burn', burnTime: 'burn', chain: 'chain' };
+
+/** Headline of an upgrade card: the stat that changes most (a new effect first). Munition is a cost, never the headline. */
+export function mainDeltaRow(rows) {
+  let best = null;
+  let bestScore = -1;
+  for (const r of rows) {
+    if (LOWER_IS_BETTER.has(r.key)) continue;
+    const score = r.from === 0 ? Infinity : Math.abs(r.to / r.from - 1);
+    if (score > bestScore) { best = r; bestScore = score; }
+  }
+  return best;
+}
+
+/**
+ * Before → after of the next tier (Design-Grundsatz 8, Art 2026-11-30): one large headline with icon
+ * („Schaden 7 → 9,45“), a before/after bar of the Wirkung, then the other changes and „Je Gold“.
+ */
 function deltaList(d) {
   const [a, b] = d.power;
   const pct = a > 0 ? Math.round((b / a - 1) * 100) : 0;
-  // SL-026 "Wirkung" = towerPower(): damage per minute × reach × area and control effects.
-  const rows = pct ? [el('div', { class: `delta main ${pct > 0 ? 'up' : 'down'}` },
-    el('span', {}, 'Wirkung'), el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`))] : [];
+  const parts = [];
+  const main = mainDeltaRow(d.rows);
+  if (main) {
+    const better = main.to > main.from;
+    const icon = ROW_ICON[main.key] && hasIcon(ROW_ICON[main.key]) ? goodIcon(ROW_ICON[main.key], 16) : null;
+    parts.push(el('div', { class: `dmain ${better ? 'up' : 'down'}` },
+      el('span', { class: 'dlabel' }, ...(icon ? [icon] : []), main.label),
+      el('span', { class: 'dval' }, el('s', {}, DEC.format(main.from)), ' → ', el('b', {}, DEC.format(main.to)))));
+  }
+  // SL-026 "Wirkung" = towerPower(): damage per minute × reach × area and control effects. Bar: before grey, after green.
+  if (pct) {
+    const before = Math.max(0, Math.min(100, (a / Math.max(a, b)) * 100));
+    const after = Math.max(0, Math.min(100, (b / Math.max(a, b)) * 100));
+    parts.push(el('div', { class: `dbar ${pct > 0 ? 'up' : 'down'}`, 'aria-label': `Wirkung ${pct > 0 ? '+' : ''}${pct} %` },
+      el('div', { class: 'dbar-track' },
+        el('i', { class: 'after', style: `width:${after.toFixed(1)}%` }),
+        el('i', { class: 'before', style: `width:${before.toFixed(1)}%` })),
+      el('span', {}, 'Wirkung ', el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`))));
+  }
+  const rows = [];
+  for (const r of d.rows) {
+    if (r === main) continue;
+    const better = LOWER_IS_BETTER.has(r.key) ? r.to < r.from : r.to > r.from;
+    rows.push(el('div', { class: `delta ${better ? 'up' : 'down'}` }, el('span', {}, r.label), el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));
+  }
   // Wirkung per gold compared to building another tower of this type (1,0× = equal).
   if (pct > 0 && d.perGold > 0) {
     rows.push(el('div', { class: `delta pergold ${d.perGold >= 1 ? 'up' : 'down'}` },
       el('span', {}, 'Je Gold'), el('b', {}, `${DEC.format(Math.round(d.perGold * 10) / 10)}× Neubau`)));
   }
-  for (const r of d.rows) {
-    const better = LOWER_IS_BETTER.has(r.key) ? r.to < r.from : r.to > r.from;
-    rows.push(el('div', { class: `delta ${better ? 'up' : 'down'}` }, el('span', {}, r.label), el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));
-  }
-  return el('div', { class: 'deltas' }, ...rows);
+  return el('div', { class: 'deltas' }, ...parts, ...rows);
 }
 
 export function createUI(root, handlers) {

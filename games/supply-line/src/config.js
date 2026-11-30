@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.37.0',
+  version: '0.39.0',
 };
 
 export const CONFIG = {
@@ -272,13 +272,13 @@ export const CONFIG = {
       // Upgrade paths (VISION §6). Each tier changes stats: add (+), mul (×), set (=).
       paths: [
         { name: 'Präzision', tiers: [
-          { name: 'Langer Lauf', cost: 30, desc: 'Reichweite +0,8 Felder. Schaden +35 %.', add: { range: 0.8 }, mul: { damage: 1.35, ammoPerShot: 1.35 } },
+          { name: 'Langer Lauf', cost: 25, desc: 'Reichweite +0,8 Felder. Schaden +35 %.', add: { range: 0.8 }, mul: { damage: 1.35, ammoPerShot: 1.35 } },
           { name: 'Durchschlag', cost: 60, desc: 'Ignoriert 4 Panzerung. Schaden +2, dann +25 %.', add: { pierce: 4, damage: 2 }, mul: { damage: 1.25, ammoPerShot: 1.25 } },
           { name: 'Scharfschütze', cost: 260, desc: 'Reichweite 7,5 Felder, 30 Schaden. Langsamer, 2 Bolzen pro Schuss.', set: { range: 7.5, damage: 30, interval: 1.3, ammoPerShot: 2 } },
         ] },
         { name: 'Kadenz', tiers: [
-          { name: 'Doppelmagazin', cost: 25, desc: 'Schießt 50 % schneller.', mul: { interval: 0.667 } },
-          { name: 'Dreifachlauf', cost: 30, desc: 'Schießt noch einmal 40 % schneller.', mul: { interval: 0.714 } },
+          { name: 'Doppelmagazin', cost: 20, desc: 'Schießt 67 % schneller.', mul: { interval: 0.6 } },
+          { name: 'Dreifachlauf', cost: 25, desc: 'Schießt noch einmal 54 % schneller.', mul: { interval: 0.65 } },
           { name: 'Bolzenhagel', cost: 240, desc: 'Trifft 3 Gegner pro Schuss. 1 Bolzen je Treffer.', set: { multi: 3 } },
         ] },
       ],
@@ -654,8 +654,8 @@ export const CONFIG = {
         { name: 'Südsteg', short: 'Süd', label: [38.5, 19.4] },
       ],
       // Every enemy passes the junction, so towers there hit all of them. From wave 20 on the
-      // enemies get tougher: +100 % HP from wave 36 on (waves.js mapHpFactor; SL-026: upgrades are stronger).
-      hpRamp: [20, 36, 2],
+      // enemies get tougher: +96 % HP from wave 36 on (waves.js mapHpFactor; SL-026: upgrades are stronger).
+      hpRamp: [20, 36, 1.96], // Balance 2026-11-30: cheaper crossbow tiers → 1.96 keeps the 40-wave bot narrow (8 ♥)
       resources: {
         water: [[37, 0, 3, 26], [36, 0, 1, 2], [35, 0, 1, 1], [36, 23, 1, 3], [33, 24, 3, 2], [36, 11, 1, 2]],
         forest: [[26, 7, 3, 2], [26, 14, 3, 2], [14, 8, 3, 2], [3, 4, 3, 3], [4, 15, 3, 3], [33, 3, 2, 2]],
@@ -673,7 +673,11 @@ export const CONFIG = {
       wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
       campaign: {
         hp: 1.1, // SL-026: upgrades are stronger now
-        waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, { wave: 15, add: [['colossus', 2, 12, 22]] }],
+        // Balance 2026-11-30: armoured beetles from wave 12 on, so upgraded crossbows alone do not hold –
+        // the mortar of chain B decides the map (bot test: crossbows only lose in wave 14).
+        waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+          { wave: 12, add: [['beetle', 6, 1.6, 4]] }, { wave: 13, add: [['beetle', 6, 1.6, 4]] },
+          { wave: 14, add: [['beetle', 10, 1.6, 4]] }, { wave: 15, add: [['colossus', 2, 12, 22], ['beetle', 12, 1.6, 4]] }],
         tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
         // Third star: no master tier – the mix of chains A, B and C has to carry the map.
         challenge: { kind: 'maxTier', n: 2 },

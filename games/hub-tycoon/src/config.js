@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.25.0',
+  version: '0.25.1',
 };
 
 const BERLIN_PARIS = {
@@ -137,6 +137,7 @@ export const CONFIG = {
     startCash: 2_000_000,
     overheadPerWeek: 20_000, // legacy flat charge
     overheadBase: 8_000,
+    freeIncludedPlanes: 2,
     overheadPerPlane: 3_000,
     bankruptcyWarningWeeks: 6,
     loan: { amount: 400_000, termWeeks: 20, interestPerWeek: 0.004 },
