@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.42.0 – 2026-11-30 · Du siehst, wenn die Front bricht
+- **Rote Lücke auf der Karte:** Laufen Gegner an einem Turm ohne Munition vorbei, und kein anderer Turm erreicht sie, leuchtet die Reichweite des leeren Turms rot. Ein roter Ring pulsiert um den Turm. So siehst du sofort, wo deine Verteidigung schweigt.
+- **Warnung „Front bricht“:** Oben steht rot zum Beispiel „⚠ Front bricht: 3 Gegner ziehen an leeren Armbrüsten vorbei. Baue mehr Sägewerke und Bolzenwerkstätten.“ Liegt der Vorrat im HQ, rät sie zu einem Depot. Stehen die Türme außerhalb des Netzes, sagt sie das.
+- **Pfeil zur Stelle:** Liegt die Lücke außerhalb des Bildes, zeigt ein Pfeil am Rand „Front bricht“. Tippe darauf, dann fährt die Karte zur Stelle.
+- **Kein Flackern:** Die Warnung kommt erst, wenn die Lücke etwa 1 Sekunde besteht, und bleibt kurz stehen.
+
 ## v0.41.1 – 2026-11-30 · Turm-Panel passt auf den Bildschirm
 - **Alles ohne Rollen:** Bei 1180×820 siehst du jetzt das ganze Turm-Panel bis „Abreißen“. Der Zustand („Feuerbereit“) steht unter dem Namen. Schaden, Feuerrate und Reichweite stehen als drei kleine Kacheln mit Icon nebeneinander.
 - **Vorrang als Stern:** Der Knopf „☆ Vorrang“ steht oben neben ✕. Ein Turm mit ★ bekommt zuerst Nachschub.

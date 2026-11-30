@@ -28,11 +28,21 @@ export function deliveryStuck(state, type) {
   return false;
 }
 
+const OFF_NET = 'Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.';
 const SLOW_NET = 'Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.';
 
-/** Warning for the banner, or null. Warnings are not tips: they always show. */
-export function warning(state) {
+/**
+ * Warning for the banner, or null. Warnings are not tips: they always show.
+ * front: the held result of frontBreak() (main.js) – then the banner says the front breaks (kind 'danger').
+ */
+export function warning(state, front = null) {
   if (state.phase !== 'wave') return null;
+  if (front) {
+    const plural = CONFIG.front.dative[front.type] ?? def(front.type).name;
+    const advice = front.offline ? OFF_NET : deliveryStuck(state, front.type) ? SLOW_NET : (DRY.find(([t]) => t === front.type)?.[1](2).split('. ').slice(1).join('. ') ?? '');
+    const who = front.enemies === 1 ? 'Ein Gegner zieht' : `${front.enemies} Gegner ziehen`;
+    return { kind: 'danger', id: `front:${front.type}`, text: `⚠ Front bricht: ${who} an leeren ${plural} vorbei. ${advice}`.trim() };
+  }
   for (const [type, text] of DRY) {
     let n = 0;
     for (const b of state.buildings) if (b.type === type && b.status === 'noAmmo') n++;
@@ -110,10 +120,10 @@ export function tipCandidates(state, tool = null) {
 
 /**
  * The banner content: a warning, else the first unseen tip, else null.
- * opts: { tool, tipsOn, seen: { [id]: true }, quiet } – quiet hides tips (tutorial running).
+ * opts: { tool, tipsOn, seen: { [id]: true }, quiet, front } – quiet hides tips (tutorial running), front: see warning().
  */
-export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false } = {}) {
-  const warn = warning(state);
+export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false, front = null } = {}) {
+  const warn = warning(state, front);
   if (warn) return warn;
   if (!tipsOn || quiet) return null;
   const tip = tipCandidates(state, tool).find((t) => !seen[t.id]);

@@ -113,6 +113,10 @@ textarea {
   font-size: 15px; text-align: center; pointer-events: none;
 }
 .hint.hidden { display: none; }
+/* SL-025: the front breaks – red edge and text, a soft pulse. */
+.hint.danger { border-color: var(--danger); box-shadow: 0 0 0 2px var(--front-glow); }
+.hint.danger:not(.hidden) { animation: fadein-center .2s ease-out, front-pulse 1.2s ease-in-out infinite; }
+@keyframes front-pulse { 50% { box-shadow: 0 0 0 5px var(--front-glow-soft); } }
 /* Tips can be closed: room for the close button on the right. */
 .hint.tip { padding-right: 52px; }
 .hint .hint-x {

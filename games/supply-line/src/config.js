@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.41.1',
+  version: '0.42.0',
 };
 
 export const CONFIG = {
@@ -63,6 +63,10 @@ export const CONFIG = {
   breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLow: 0.25,
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     makers: { boltshop: 'Werkstätten', foundry: 'Gießereien', refinery: 'Raffinerien', winder: 'Wickeleien' } },
+  // SL-025: the front breaks during a wave – enemies pass towers without ammo, no armed tower reaches them.
+  // holdSeconds: shown only after it lasts this long (no flicker between two shots); keepSeconds: stays this long after.
+  front: { minEnemies: 1, holdSeconds: 1, keepSeconds: 1.5, checkSeconds: 0.25,
+    dative: { crossbow: 'Armbrüsten', mortar: 'Mörsern', flamer: 'Flammenwerfern', tesla: 'Tesla-Spulen' } },
   save: {
     autosaveSeconds: 15,
   },

@@ -25,7 +25,7 @@ import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
-import { breachReport } from './sim/breach.js';
+import { breachReport, frontBreak } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute } from './netplan.js';
@@ -320,6 +320,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onToggleNet() { netOverlay = !netOverlay; },
   onAlarm() {
+    if (alarm.spot) { glideTo({ x: alarm.spot.x * T, y: alarm.spot.y * T, zoom: cam.zoom }); return; }
     const g = gateSpot(getMap(state.mapId), alarm.gate ?? 0);
     // The gate sits near the screen edge, so the view shows the last stretch of the path before it.
     const k = CONFIG.alarm.gateView;
@@ -777,7 +778,7 @@ function updateTutorial() {
 function updateBanner(bossAlive) {
   const model = bossAlive ? null : bannerFor(state, {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
-    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen(),
+    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen(), front: front.shown,
   });
   const id = model?.kind === 'tip' ? model.id : null;
   const now = performance.now();
@@ -860,8 +861,26 @@ function hudGoal() {
   });
 }
 
+// --- Front breaks (SL-025): enemies pass towers without ammo, no armed tower reaches them ----------
+// frontBreak() is checked a few times per second; shown after holdSeconds, kept keepSeconds (no flicker).
+const front = { shown: null, since: 0, last: 0, next: 0, of: null };
+function updateFront(now) {
+  if (front.of !== state || state.phase !== 'wave') { front.shown = null; front.since = 0; front.of = state; if (state.phase !== 'wave') return; }
+  if (now < front.next) return;
+  front.next = now + CONFIG.front.checkSeconds;
+  const f = frontBreak(state);
+  if (f) {
+    front.since ||= now;
+    front.last = now;
+    if (now - front.since >= CONFIG.front.holdSeconds) front.shown = f;
+  } else {
+    front.since = 0;
+    if (front.shown && now - front.last > CONFIG.front.keepSeconds) front.shown = null;
+  }
+}
+
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
-const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0 }; // gate: exit route the alarm points to
+const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null }; // gate: exit route the alarm points to; spot: front break (tiles)
 
 function updateAlarm(now) {
   if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; alarm.gate = 0; }
@@ -884,12 +903,16 @@ function updateAlarm(now) {
     }
   }
   if (near) alarm.gate = exitRoute(map, near.route);
-  if ((!alarm.lost && !near) || ui.isTitleOpen()) { ui.setAlarm(null); return; }
-  const g = gateSpot(map, alarm.gate ?? 0);
+  // SL-025: no enemy at the gate yet, but the front breaks – the alarm points to the gap.
+  alarm.spot = !alarm.lost && !near && front.shown ? { x: front.shown.x, y: front.shown.y } : null;
+  if ((!alarm.lost && !near && !alarm.spot) || ui.isTitleOpen()) { ui.setAlarm(null); return; }
+  const g = alarm.spot ?? gateSpot(map, alarm.gate ?? 0);
   const s = worldToScreen(cam, g.x * T, g.y * T);
   const A = CONFIG.alarm.inset;
   const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
   const onScreen = s.x >= box.l && s.x <= box.r && s.y >= box.t && s.y <= box.b;
+  // A visible front break shows itself on the map (red reach); the arrow only points to one off screen.
+  if (alarm.spot && onScreen) { ui.setAlarm(null); return; }
   let { x, y } = s;
   if (!onScreen) {
     // Point on the inset box edge in the direction of the gate, seen from the box centre.
@@ -903,12 +926,13 @@ function updateAlarm(now) {
   }
   ui.setAlarm({
     x, y, off: !onScreen, angle: Math.atan2(s.y - y, s.x - x),
-    text: alarm.lost ? `−${alarm.lost} ♥` : 'Gegner am Tor',
+    text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? 'Front bricht' : 'Gegner am Tor',
   });
 }
 
 function updateUI() {
   flow.sample(state);
+  updateFront(performance.now() / 1000);
   updateAlarm(performance.now() / 1000);
   updateLearn();
   ui.setNetOverlay(netOverlay);
@@ -1065,7 +1089,7 @@ const loop = createLoop({
     updateUI();
     refreshGhost();
     ui.setConfirm(confirmSpot());
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), time: state.time, now: performance.now() / 1000 });
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), front: front.shown, time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

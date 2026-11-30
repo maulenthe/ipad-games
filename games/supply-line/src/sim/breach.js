@@ -181,3 +181,49 @@ export function breachReport(state) {
     text: 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus. Baue Türme aus oder baue mehr Türme.',
   };
 }
+
+/**
+ * SL-025 (Checkliste 6): the front breaks during a wave. An enemy "slips through" when a tower without ammo
+ * (or out of the network) reaches it and no armed tower does. Returns null or
+ * { enemies: n, towers: [ids of those dry towers], type: tower type with the most of them, offline: all of them
+ * are out of the network, x, y, route }
+ * – x, y (tiles) and route of the slipping enemy closest to its gate. Pure, reads the state only.
+ */
+export function frontBreak(state) {
+  if (state.phase !== 'wave' || !state.enemies.length) return null;
+  const armed = [];
+  const dry = [];
+  for (const b of state.buildings) {
+    if (!def(b.type).tower) continue;
+    const t = towerStats(b);
+    const c = centerOf(b);
+    const r = { id: b.id, type: b.type, x: c.x, y: c.y, r: t.range * signalFactor(state, b), min: t.minRange ?? 0, off: b.status === 'offline' };
+    (b.status === 'noAmmo' || b.status === 'offline' ? dry : armed).push(r);
+  }
+  if (!dry.length) return null;
+  const map = getMap(state.mapId);
+  const hit = new Map(); // dry tower id -> type
+  let n = 0;
+  let onNet = false; // at least one of them is in the network (only ammo is missing)
+  let lead = null;
+  for (const e of state.enemies) {
+    if (e.hp <= 0 || covered(armed, e.x, e.y)) continue;
+    let seen = false;
+    for (const t of dry) {
+      const d = Math.hypot(t.x - e.x, t.y - e.y);
+      if (d > t.r + 1e-9 || d < t.min) continue;
+      hit.set(t.id, t.type);
+      if (!t.off) onNet = true;
+      seen = true;
+    }
+    if (!seen) continue;
+    n++;
+    const rest = routeLen(map, e.route) - e.pos;
+    if (!lead || rest < lead.rest) lead = { rest, x: e.x, y: e.y, route: e.route };
+  }
+  if (n < CONFIG.front.minEnemies) return null;
+  const count = {};
+  for (const type of hit.values()) count[type] = (count[type] ?? 0) + 1;
+  const type = Object.keys(count).reduce((a, b) => (count[b] > count[a] ? b : a));
+  return { enemies: n, towers: [...hit.keys()], type, offline: !onNet, x: lead.x, y: lead.y, route: lead.route };
+}

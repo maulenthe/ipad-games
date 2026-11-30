@@ -1862,6 +1862,7 @@ export function createRenderer(canvas) {
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawGhost(view.ghost, T, time);
+    drawFront(state, view.front, T, now);
     drawCarriers(state, T);
     drawPuddles(state, T, now);
     drawMines(state, T, now);
@@ -1869,6 +1870,40 @@ export function createRenderer(canvas) {
     drawShells(state, T);
     drawFx(state, T);
     drawBreach(state, view.breach, T, now);
+  }
+
+  /**
+   * SL-025: the front breaks during the wave (frontBreak in src/sim/breach.js). Each tower without ammo that
+   * lets enemies pass shows its silent reach as a soft red area with a dashed, pulsing edge, a red ring
+   * around the tower and an empty-ammo token. The enemies walk visibly through the red area.
+   */
+  function drawFront(state, f, T, now) {
+    if (!f) return;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 5);
+    ctx.save();
+    for (const id of f.towers) {
+      const b = state.buildings.find((x) => x.id === id);
+      if (!b) continue;
+      const c = centerOf(b);
+      const r = towerStats(b).range * signalFactor(state, b) * T;
+      const x = c.x * T;
+      const y = c.y * T;
+      ctx.globalAlpha = 0.1 + 0.08 * pulse;
+      ctx.fillStyle = THEME.danger;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.55 + 0.35 * pulse;
+      ctx.strokeStyle = THEME.danger;
+      ctx.lineWidth = T * 0.07;
+      ctx.setLineDash([T * 0.28, T * 0.2]);
+      ctx.lineDashOffset = -now * T * 0.6;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      const sz = CONFIG.buildings[b.type].size * T;
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, y, sz * (0.62 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
   }
 
   /**

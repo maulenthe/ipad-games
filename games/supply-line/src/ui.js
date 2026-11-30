@@ -179,6 +179,7 @@ export function createUI(root, handlers) {
     hintText.textContent = model?.text ?? '';
     hint.classList.toggle('hidden', !model);
     hint.classList.toggle('tip', model?.kind === 'tip');
+    hint.classList.toggle('danger', model?.kind === 'danger');
   }
 
   // --- Boss bar (replaces the hint while a boss is alive) ----------------------------
