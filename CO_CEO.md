@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-033. Fackelgold markiert die Angriffe. Schildträger, Oger und Fledermäuse haben freigegebene Bilder.
+- NK als Nächstes: Baukarten und iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
+- HT 6/9. Kauf und Leasing sind gemergt. Die Startwirtschaft wartet im PR #55.
+
 - 30.11. · NK 8/9 mit NK-032. Kronland steigert den Druck über zehn Nächte. Steinmauern und Langbögen halten in je fünf Bot-Partien stand. Feuerfallen kosten 10 Gold.
 - NK als Nächstes: freigegebene Gegnerbilder, kompakte Baukarten und der echte iPad-Spieltest.
 
