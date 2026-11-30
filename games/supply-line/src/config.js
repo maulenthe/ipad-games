@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.28.1',
+  version: '0.29.0',
 };
 
 export const CONFIG = {
@@ -24,6 +24,9 @@ export const CONFIG = {
     upgradePop: 0.18, // ... the tower grows by this share and back
     bossCardSeconds: 4, // SL-025: boss card on entrance (the announcement stays 1.5× as long)
     turnSpeed: 9, // max tower turn speed
+    // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline, warning sign),
+    // an empty tower pulses red once per `emptyPulse` seconds (soft, no blinking).
+    ammoGauge: { barW: 32, barH: 5, warn: 18, emptyPulse: 1 },
     hitFlash: 0.08,
     deathTime: 0.3,
     deathParticles: 7,

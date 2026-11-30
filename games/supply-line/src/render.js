@@ -712,66 +712,30 @@ function tileHash(col, row, k) {
   return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
 }
 
-/** A small flat tree: soft shadow, trunk, two crown triangles with a lit left side. */
-function tree(g, x, y, s, base, light) {
-  const D = THEME.decor;
-  g.fillStyle = D.treeShade;
-  g.beginPath(); g.ellipse(x + s * 0.12, y + s * 0.5, s * 0.42, s * 0.14, 0, 0, TAU); g.fill();
-  g.fillStyle = D.treeTrunk;
-  g.fillRect(x - s * 0.06, y + s * 0.22, s * 0.12, s * 0.28);
-  for (const [top, w, h] of [[-0.05, 0.42, 0.42], [-0.42, 0.32, 0.4]]) {
+/** A flat tree for the quiet forest (Art 2026-11-30): two stacked triangles in one tone, no shadow, no trunk. */
+function tree(g, x, y, s, color) {
+  g.fillStyle = color;
+  for (const [top, w, h] of [[0.05, 0.42, 0.5], [-0.32, 0.3, 0.45]]) {
     const ty = y + top * s;
-    g.fillStyle = base;
-    g.beginPath(); g.moveTo(x, ty - h * s * 0.5); g.lineTo(x + w * s, ty + h * s * 0.7); g.lineTo(x - w * s, ty + h * s * 0.7); g.closePath(); g.fill();
-    g.fillStyle = light;
-    g.beginPath(); g.moveTo(x, ty - h * s * 0.5); g.lineTo(x, ty + h * s * 0.7); g.lineTo(x - w * s, ty + h * s * 0.7); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(x, ty - h * s * 0.5); g.lineTo(x + w * s, ty + h * s * 0.5); g.lineTo(x - w * s, ty + h * s * 0.5); g.closePath(); g.fill();
   }
 }
 
-/** Ground details on empty tiles: lighter and darker patches, grass tufts and a few rocks. */
-function drawGroundDetails(g, map, T, pass) {
+/**
+ * Ground: a few very soft patches, nothing else (Art 2026-11-30, Mini Metro: the ground is quiet –
+ * network, buildings and goods are the brightest things on the map).
+ */
+function drawGroundPatches(g, map, T) {
   const D = THEME.decor;
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       if (map.terrainAt(col, r) !== TERRAIN.ground) continue;
-      const x = col * T;
-      const y = r * T;
-      if (pass === 'patches') {
-        const h = tileHash(col, r, 1);
-        if (h > 0.22) continue;
-        g.fillStyle = h < 0.11 ? D.patchLight : D.patchDark;
-        g.beginPath();
-        g.ellipse(x + T * (0.3 + tileHash(col, r, 2) * 0.4), y + T * 0.5, T * (0.7 + h * 3), T * (0.45 + h * 2), tileHash(col, r, 3) * Math.PI, 0, TAU);
-        g.fill();
-        continue;
-      }
-      // Grass tufts: three short blades fanning out.
-      const tufts = tileHash(col, r, 4) < 0.45 ? 1 + Math.floor(tileHash(col, r, 5) * 2) : 0;
-      g.lineCap = 'round';
-      g.lineWidth = T * 0.035;
-      for (let i = 0; i < tufts; i++) {
-        const tx = x + T * (0.15 + tileHash(col, r, 10 + i) * 0.7);
-        const ty = y + T * (0.2 + tileHash(col, r, 20 + i) * 0.65);
-        g.strokeStyle = i % 2 ? D.grassLight : D.grass;
-        g.beginPath();
-        for (const a of [-0.5, 0, 0.5]) { g.moveTo(tx, ty); g.lineTo(tx + Math.sin(a) * T * 0.09, ty - Math.cos(a) * T * 0.13); }
-        g.stroke();
-      }
-      g.lineCap = 'butt';
-      // Rocks: a flat stone with a lit top and a shadow.
-      if (tileHash(col, r, 6) < 0.07) {
-        const rx = x + T * (0.3 + tileHash(col, r, 7) * 0.4);
-        const ry = y + T * (0.35 + tileHash(col, r, 8) * 0.35);
-        const rs = T * (0.1 + tileHash(col, r, 9) * 0.08);
-        g.fillStyle = D.rockShade;
-        g.beginPath(); g.ellipse(rx + rs * 0.25, ry + rs * 0.55, rs * 1.1, rs * 0.45, 0, 0, TAU); g.fill();
-        g.fillStyle = D.rock;
-        g.beginPath();
-        g.moveTo(rx - rs, ry + rs * 0.4); g.lineTo(rx - rs * 0.7, ry - rs * 0.4); g.lineTo(rx + rs * 0.1, ry - rs * 0.7);
-        g.lineTo(rx + rs, ry - rs * 0.1); g.lineTo(rx + rs * 0.8, ry + rs * 0.5); g.closePath(); g.fill();
-        g.fillStyle = D.rockLight;
-        g.beginPath(); g.moveTo(rx - rs * 0.7, ry - rs * 0.4); g.lineTo(rx + rs * 0.1, ry - rs * 0.7); g.lineTo(rx + rs * 0.3, ry - rs * 0.15); g.lineTo(rx - rs * 0.4, ry); g.closePath(); g.fill();
-      }
+      const h = tileHash(col, r, 1);
+      if (h > 0.22) continue;
+      g.fillStyle = h < 0.11 ? D.patchLight : D.patchDark;
+      g.beginPath();
+      g.ellipse(col * T + T * (0.3 + tileHash(col, r, 2) * 0.4), r * T + T * 0.5, T * (0.7 + h * 3), T * (0.45 + h * 2), tileHash(col, r, 3) * Math.PI, 0, TAU);
+      g.fill();
     }
   }
 }
@@ -821,21 +785,28 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
   g.fillStyle = THEME.ground;
   g.fillRect(0, 0, W, H);
-  drawGroundDetails(g, map, T, 'patches');
+  drawGroundPatches(g, map, T);
 
   const pattern = {
     [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water',
   };
+  // Fields: a flat fill first, then the marks in a second pass, so a mark may reach into the next tile.
+  for (let r = 0; r < map.rows; r++) {
+    for (let col = 0; col < map.cols; col++) {
+      const kind = pattern[map.terrainAt(col, r)];
+      if (!kind) continue;
+      g.fillStyle = THEME.terrain[kind][0];
+      g.fillRect(col * T, r * T, T, T);
+    }
+  }
+  const D = THEME.decor;
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind) continue;
       const x = col * T;
       const y = r * T;
-      const [base, mark] = THEME.terrain[kind];
-      g.fillStyle = base;
-      g.fillRect(x, y, T, T);
-      g.fillStyle = mark;
+      const mark = THEME.terrain[kind][1];
       if (kind === 'water') {
         // Calm water: two short wave strokes per tile, offset every other row.
         g.strokeStyle = mark;
@@ -853,39 +824,35 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
         continue;
       }
       if (kind === 'forest') {
-        // Three small trees per tile, shifted a little per tile so the wood does not look tiled.
-        const jx = (tileHash(col, r, 30) - 0.5) * 0.12;
-        const jy = (tileHash(col, r, 31) - 0.5) * 0.1;
-        for (const [ox, oy] of [[0.28, 0.3], [0.72, 0.4], [0.48, 0.74]]) {
-          tree(g, x + (ox + jx) * T, y + (oy + jy) * T, T * (0.36 + tileHash(col, r, 32 + ox * 10) * 0.08), mark, THEME.decor.treeLight);
-        }
-      } else if (kind === 'oil') {
-        for (const [ox, oy] of [[0.3, 0.32], [0.7, 0.5], [0.38, 0.76]]) {
-          const px = x + ox * T;
-          const py = y + oy * T;
-          g.beginPath();
+        // A few big trees instead of many small ones: about 4–6 per wood.
+        if (tileHash(col, r, 33) >= D.treeShare) continue;
+        const jx = (tileHash(col, r, 30) - 0.5) * 0.3;
+        const jy = (tileHash(col, r, 31) - 0.5) * 0.2;
+        tree(g, x + (0.5 + jx) * T, y + (0.52 + jy) * T, T * (0.62 + tileHash(col, r, 32) * 0.14), mark);
+        continue;
+      }
+      // Ore, coal, oil, copper: three quiet marks per tile.
+      g.globalAlpha = D.markAlpha;
+      g.fillStyle = mark;
+      for (const [ox, oy] of [[0.3, 0.32], [0.7, 0.45], [0.42, 0.76]]) {
+        const px = x + ox * T;
+        const py = y + oy * T;
+        g.beginPath();
+        if (kind === 'oil') {
           g.moveTo(px, py - T * 0.12);
           g.quadraticCurveTo(px + T * 0.09, py + T * 0.02, px, py + T * 0.06);
           g.quadraticCurveTo(px - T * 0.09, py + T * 0.02, px, py - T * 0.12);
-          g.fill();
-        }
-      } else if (kind === 'copper') {
-        for (const [ox, oy] of [[0.28, 0.3], [0.7, 0.28], [0.5, 0.62], [0.24, 0.8], [0.78, 0.78]]) {
-          const px = x + ox * T;
-          const py = y + oy * T;
-          g.beginPath();
+        } else if (kind === 'copper') {
           g.moveTo(px, py - T * 0.08); g.lineTo(px + T * 0.06, py); g.lineTo(px, py + T * 0.08); g.lineTo(px - T * 0.06, py);
-          g.closePath(); g.fill();
+          g.closePath();
+        } else {
+          g.arc(px, py, T * 0.07, 0, TAU);
         }
-      } else {
-        for (const [ox, oy] of [[0.25, 0.3], [0.68, 0.24], [0.45, 0.62], [0.78, 0.72], [0.2, 0.8]]) {
-          g.beginPath(); g.arc(x + ox * T, y + oy * T, T * 0.07, 0, TAU); g.fill();
-        }
+        g.fill();
       }
+      g.globalAlpha = 1;
     }
   }
-
-  drawGroundDetails(g, map, T, 'details');
 
   // Blueprint grid
   g.strokeStyle = THEME.grid;
@@ -1071,6 +1038,7 @@ export function createRenderer(canvas) {
   const shownAim = new Map();
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
   let lastNow = 0;
+  let zoomNow = 1; // camera zoom of the current frame (screen-size marks)
 
   function resize(w, h) {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1116,15 +1084,49 @@ export function createRenderer(canvas) {
     else if (glyph === 'pause') { ctx.fillRect(x - 3.2, y - 3.5, 2.2, 7); ctx.fillRect(x + 1, y - 3.5, 2.2, 7); }
   }
 
-  function warnIcon(x, y, color) {
+  /** Warning sign, 16 world px wide at k = 1 (k scales it, centre of the sign stays at x, y + 1). */
+  function warnIcon(x, y, color, k = 1) {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.moveTo(x, y - 6); ctx.lineTo(x + 8, y + 8); ctx.lineTo(x - 8, y + 8);
+    ctx.moveTo(x, y + 1 - 7 * k); ctx.lineTo(x + 8 * k, y + 1 + 7 * k); ctx.lineTo(x - 8 * k, y + 1 + 7 * k);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = THEME.outline; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = THEME.outline; ctx.lineWidth = 1.5 * k; ctx.stroke();
     ctx.fillStyle = THEME.ink;
-    ctx.fillRect(x - 1, y - 1, 2, 5);
-    ctx.fillRect(x - 1, y + 5, 2, 2);
+    ctx.fillRect(x - k, y + 1 - 2 * k, 2 * k, 5 * k);
+    ctx.fillRect(x - k, y + 1 + 4 * k, 2 * k, 2 * k);
+  }
+
+  /**
+   * Tower ammo gauge (Art 2026-11-30): never smaller on screen than CONFIG.anim.ammoGauge, so a hungry
+   * tower is visible at the overview zoom. Bar with a dark outline at the bottom, warning sign top right,
+   * an empty tower pulses with a soft red ring.
+   */
+  function ammoGauge(x, y, s, frac, color, low, empty, now) {
+    const G = CONFIG.anim.ammoGauge;
+    const z = zoomNow;
+    const w = Math.min(s + 4, Math.max(s - 12, G.barW / z));
+    const h = Math.min(s * 0.2, Math.max(5, G.barH / z));
+    const bx = x + (s - w) / 2;
+    const by = y + s - h - 2;
+    ctx.fillStyle = THEME.gaugeTrack;
+    ctx.fillRect(bx, by, w, h);
+    ctx.fillStyle = color;
+    ctx.fillRect(bx, by, w * Math.max(0, Math.min(1, frac)), h);
+    ctx.strokeStyle = THEME.gaugeRim;
+    ctx.lineWidth = Math.max(1.5, 1.5 / z);
+    ctx.strokeRect(bx, by, w, h);
+    if (empty) {
+      const p = 0.5 + 0.5 * Math.sin((now / G.emptyPulse) * TAU);
+      ctx.globalAlpha = 0.3 + 0.5 * p;
+      ctx.strokeStyle = THEME.danger;
+      ctx.lineWidth = Math.max(3, 3 / z);
+      ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * (0.44 + 0.04 * p), 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (low) {
+      const k = Math.min(2.2, Math.max(1.125, G.warn / 16 / z));
+      warnIcon(x + s - 8 * k + 4, y + 7 * k - 2, empty ? THEME.danger : THEME.warn, k);
+    }
   }
 
   function puff(x, y, r, a) {
@@ -1279,13 +1281,7 @@ export function createRenderer(canvas) {
         const frac = ammo / cap;
         const empty = ammo < ts.ammoPerShot;
         const color = empty ? THEME.danger : frac < CONFIG.logistics.lowAmmoAt ? THEME.warn : THEME.goods[ts.ammo];
-        bar(x + 6, y + s - 7, s - 12, 5, frac, color);
-        if (empty && blink) {
-          ctx.strokeStyle = THEME.danger;
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * 0.44, 0, TAU); ctx.stroke();
-        }
-        if (frac < CONFIG.logistics.lowAmmoAt) warnIcon(x + s - 9, y + 2, empty ? THEME.danger : THEME.warn);
+        ammoGauge(x, y, s, frac, color, frac < CONFIG.logistics.lowAmmoAt, empty, now);
         if (b.prio) {
           ctx.fillStyle = THEME.gold;
           ctx.font = `700 ${Math.round(s * 0.3)}px ${THEME.font}`;
@@ -1778,6 +1774,7 @@ export function createRenderer(canvas) {
       for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
     }
     if (terrainMap !== state.mapId) { terrain = {}; terrainMap = state.mapId; }
+    zoomNow = cam.zoom;
     const want = cam.zoom * dpr;
     const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
     terrain[scale] ??= buildTerrainLayer(map, T, scale);

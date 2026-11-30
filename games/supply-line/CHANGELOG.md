@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.29.0 – 2026-11-30 · Ruhige Karte, klare Munition
+- **Ruhiger Boden:** Grasstriche und Steine sind weg, die Flecken im Boden sind kaum noch sichtbar. Netz, Gebäude und Güter sind jetzt die hellsten Dinge auf der Karte.
+- **Wald als Fläche:** Ein Wald ist eine flache, dunkelgrüne Fläche mit wenigen großen Bäumen statt vieler kleiner. Erz, Kohle, Öl und Kupfer zeigen je Feld drei gedämpfte Zeichen.
+- **Munition auf einen Blick:** Der Balken unter jedem Turm ist größer, hat eine dunkle Kontur und einen hellen Grund. Auch ganz herausgezoomt bleibt er mindestens 32 × 5 px groß. Das Warnschild ist mindestens 18 px groß.
+- **Leerer Turm:** Ein Turm ohne Munition pulsiert jetzt ruhig rot (einmal pro Sekunde) statt zu blinken.
+
 ## v0.28.1 – 2026-11-30 · Das Tutorial wartet auf dich
 - **Kein Zeitdruck beim Depot:** Der Tutorial-Schritt „Baue ein Depot …“ hält den Countdown jetzt an. Welle 2 startet erst, wenn du sie selbst rufst. So bleibt der Leben-Stern der ersten Karte im Tutorial erreichbar.
 - **Das Ziel ist immer frei:** Liegt das Feld, das du bebauen sollst, unter der Tutorial-Karte, rückt die Karte nach oben links.
