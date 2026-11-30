@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.48.2 – 2026-11-30 · HQ heißt HQ
+- **Turm-Panel nennt das HQ:** Holt ein Turm seine Munition direkt vom Hauptquartier, steht bei „Nachschub“ jetzt „Hauptquartier · direkt“ statt „1 Depot“. Das HQ zählt nicht mehr als Depot („Werkstatt · 2 Depots + HQ“).
+- **Klarer Engpass:** Ist das HQ ausgelastet, steht dort „HQ ausgelastet · HQ ausbauen“. Bei einem Depot steht „Depot voll · Depot ausbauen“. So weißt du, welches Gebäude du ausbauen sollst.
+
 ## v0.48.1 – 2026-11-30 · Bauen-Knopf immer sichtbar
 - **Meldung weicht dem Bauen-Knopf aus:** Eine Meldung wie „Welle 1 geschafft · +20 Gold“ liegt nie mehr über dem Knopf „✓ Bauen“ und seinem Preis. Liegt der Knopf dort, wo die Meldung erscheint, rückt die Meldung darüber (oder darunter, wenn oben kein Platz ist).
 

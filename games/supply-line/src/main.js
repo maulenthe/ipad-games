@@ -30,7 +30,7 @@ import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterV
 import { breachReport, frontBreak } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap } from './placement.js';
-import { depotSuggestions, suggestionText, supplyRoute } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyRoute, supplyText } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 
 applyTheme(document.documentElement);
@@ -714,9 +714,10 @@ function infoModel() {
       // SL-023: where the ammo comes from (the map shows the route) and which depot slows it down.
       const sr = supplyRoute(state, b);
       if (sr && sr.online) {
-        const n = sr.depots.length;
-        lines.push(['Nachschub', sr.src ? `${def(sr.src.type).short ?? def(sr.src.type).name} · ${n} ${n === 1 ? 'Depot' : 'Depots'}` : `Kein Hersteller für ${goodName(t.ammo)}`, [t.ammo]]);
-        if (sr.bottleneck) lines.push(['Engpass', `${def(sr.bottleneck.type).short ?? 'Depot'} ${sr.level === 'full' ? 'voll' : 'ausgelastet'} · ausbauen`]);
+        // QA 2026-11-30: the HQ is not counted as a depot, a busy HQ is named as the one to upgrade.
+        const txt = supplyText(sr);
+        lines.push(['Nachschub', txt ? txt.source : `Kein Hersteller für ${goodName(t.ammo)}`, [t.ammo]]);
+        if (txt?.bottleneck) lines.push(['Engpass', txt.bottleneck]);
       }
       // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
       const fast = rateFactor(state, b);

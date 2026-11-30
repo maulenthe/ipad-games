@@ -179,6 +179,34 @@ export function suggestionText(s) {
 
 const LOAD_RANK = { ok: 0, busy: 1, full: 2 };
 
+/** Short name of a network node in the tower panel: the HQ is "HQ", never "Depot" (QA 2026-11-30). */
+function nodeName(b) {
+  return b.type === 'hq' ? 'HQ' : (def(b.type).short ?? def(b.type).name);
+}
+
+/**
+ * Texts for the tower panel rows "Nachschub" and "Engpass" (QA 2026-11-30).
+ * The HQ is not counted as a depot: "Hauptquartier · direkt", "Werkstatt · über das HQ", "Werkstatt · 2 Depots + HQ".
+ * The bottleneck names the building to upgrade: "HQ ausgelastet · HQ ausbauen".
+ * Returns { source, bottleneck (string|null) } or null without a source.
+ */
+export function supplyText(sr) {
+  if (!sr || !sr.src) return null;
+  const n = sr.depots.filter((d) => d.type !== 'hq').length;
+  const viaHq = sr.depots.some((d) => d.type === 'hq');
+  const word = n === 1 ? 'Depot' : 'Depots';
+  let way;
+  if (n) way = `${n} ${word}${viaHq && sr.src.type !== 'hq' ? ' + HQ' : ''}`;
+  else way = viaHq && sr.src.type !== 'hq' ? 'über das HQ' : 'direkt';
+  const source = `${def(sr.src.type).short ?? def(sr.src.type).name} · ${way}`;
+  let bottleneck = null;
+  if (sr.bottleneck) {
+    const name = nodeName(sr.bottleneck);
+    bottleneck = `${name} ${sr.level === 'full' ? 'voll' : 'ausgelastet'} · ${name} ausbauen`;
+  }
+  return { source, bottleneck };
+}
+
 /**
  * Supply route of a tower (SL-023): where its ammo comes from and which depot slows it down.
  * Returns null for buildings without inputs, else
