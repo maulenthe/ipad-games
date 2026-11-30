@@ -2,6 +2,15 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 – NK-032, Seeds 3/7/13/17/31
+
+| Kronland | Strategie | Siege | Partie am Stück bei 1× mit 12 s Tagesplanung |
+|---|---|---|---|
+| Normal | Steinmauern und Türme | 5/5 | 28,6–28,9 Min. |
+| Normal | Langbögen | 5/5 | 28,3–28,5 Min. |
+| Normal | Passiv | 0/5 | Niederlage in Nacht 2 |
+| 1,5-fache Gegnerzahl | Steinmauern und Türme / Langbögen | 5/5 und 5/5 | 28,8–29,5 Min. |
+| 1,5-fache Gegnerzahl | Gleicher Abwehr-Bot mit / ohne Feuerfallen | 5/5 und 4/5 | Fallen helfen besonders im letzten Angriff. |
 ## 2026-11-30 04:58 – v0.21.0, Normal, Seeds 3/7/13/17/31 (Zeit inkl. 12 s Tagesplanung)
 
 | Kampagne | Bot | Sieg | Nacht | Min. | Burg-LP min. (von 260) | Gebäude verloren | Befund |

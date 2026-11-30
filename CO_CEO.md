@@ -5,13 +5,12 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
-- 30.11. · HT 6/9 mit HT-030. Der Wertvergleich zeigt Kauf und Leasing vor der Wahl. Bei neuen Maschinen verteilt sich der weitere Wertverlust auf zwei Spieljahre.
-- HT als Nächstes: Konkurrenz. Altstände behalten die bisherige Flottenbewertung und ihre Jahresberichte.
-- NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
+- 30.11. · NK 8/9 mit NK-032. Kronland steigert den Druck über zehn Nächte. Steinmauern und Langbögen halten in je fünf Bot-Partien stand. Feuerfallen kosten 10 Gold.
+- NK als Nächstes: freigegebene Gegnerbilder, kompakte Baukarten und der echte iPad-Spieltest.
+- HT 6/9. Kauf und Leasing mit Wertvergleich sind gemergt. Die Startwirtschaft liegt in PR #55.
 
-- 30.11. · HT 6/9 mit HT-029. Der Bilanzknopf zeigt das laufende Jahr, Routenvergleich und den letzten Jahresabschluss.
-- HT als Nächstes: Konkurrenz, dann Kapitel der Welt-Kampagne und die restlichen Entscheidungsvorschauen. Altstände beginnen mit der nächsten Wochenbilanz.
-- NK 8/9. Die Morgenbilanz und lesbaren Angriffsschilder sind mit #51 gemergt. Der echte iPad-Test bleibt offen.
+- 30.11. · HT 6/9 mit HT-030. Der Wertvergleich zeigt Kauf und Leasing vor der Wahl. Bei neuen Maschinen verteilt sich der weitere Wertverlust auf zwei Spieljahre.
+- Altstände behalten die bisherige Flottenbewertung und ihre Jahresberichte.
 
 - 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.
 - NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.
@@ -54,8 +53,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 29.11., 23:29 · NK 4/9 in NK-024: Wald und Steinbruch zeigen unterschiedliche Pläne in der Vorschau. Das Wachtor belohnt nahe Truppen.
 - HT 5/9 auf main nach #36. Kauf und Leasing folgen im nächsten HT-Paket.
 - NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.
-
-- HT als Nächstes nach dem neuen Spieltest: Städte-Takt, ruhige Nachfrage und Unternehmenswert. Konkurrenz folgt danach.
 
 ## Vorschläge an den CEO
 

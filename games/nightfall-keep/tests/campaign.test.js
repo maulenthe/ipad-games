@@ -67,7 +67,8 @@ test('the final wave schedules the king last and its preview matches the reinfor
   const wave = planNight(state, night);
   const king = wave.queue.find(({ type }) => type === 'king');
   assert.ok(king);
-  assert.equal(king.t, (CONFIG.nights.shortAssaults.at(-1) - 1) * CONFIG.nights.shortAssaultInterval);
+  const schedule = CONFIG.nights.campaignAssaults.short;
+  assert.equal(king.t, (schedule.rounds.at(-1) - 1) * schedule.interval);
   assert.equal(wave.queue.filter(({ type }) => type === 'king').length, 1);
   assert.equal(wave.attacks.reduce((total, { counts }) =>
     total + Object.values(counts).reduce((sum, count) => sum + count, 0), 0), wave.queue.length);
