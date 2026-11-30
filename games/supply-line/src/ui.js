@@ -864,6 +864,7 @@ export function createUI(root, handlers) {
         el('div', {}, el('h1', {}, GAME.title), el('p', { class: 'title-tag' }, 'Halte den Nachschub am Laufen.'))),
       m.cont ? titleBtn('Weiterspielen', m.cont, () => handlers.onContinue(), 'primary') : '',
       titleBtn('Neues Spiel', `${m.next.name} · ${m.diffName}`, newGame, m.cont ? '' : 'primary'),
+      m.last ? titleBtn('Letzte Partie ansehen', m.last, () => handlers.onLastMatch()) : '',
       el('button', { class: 'title-btn', onclick: () => openCampaign(() => closeModal()) },
         el('b', {}, 'Kampagne'), el('span', { class: 'title-stars' }, stars(1, 1), ` ${m.stars.got} von ${m.stars.max} Sternen · ${m.diffName}`)),
       el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),

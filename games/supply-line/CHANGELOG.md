@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.45.1 – 2026-11-30 · Hauptmenü zuerst
+- **Start immer im Hauptmenü:** Du hast eine Partie verloren oder gewonnen und die App geschlossen. Beim Öffnen siehst du jetzt zuerst das Hauptmenü. Vorher lag das Fenster „Niederlage“ über dem Menü, und „Neues Spiel“ reagierte nicht.
+- **Knopf „Letzte Partie ansehen“:** Im Hauptmenü steht die beendete Partie als eigener Knopf, z. B. „Niederlage · Kohlental · Welle 8/14 · Normal“. Tippe darauf, dann öffnet sich das Endfenster mit Statistik, „Nochmal“ oder „Weiter“.
+
 ## v0.45.0 – 2026-11-30 · Nach dem Sieg direkt weiter
 - **Knopf „Weiter: Karte 2 · Messingküste ›“:** Nach einem Sieg startet der Hauptknopf im Endfenster sofort die nächste Karte, auf derselben Schwierigkeit. Der Knopf zeigt ein kleines Bild der Karte, ihre neue Idee (z. B. „Neu: Kette D und Tesla-Spule“) und ihre Herausforderung. So weißt du vor dem Tippen, was dich erwartet.
 - **Kampagne bleibt da:** „Kampagne“ öffnet weiter die Übersicht aller Karten. Auf der letzten Karte ist „Kampagne“ der Hauptknopf.

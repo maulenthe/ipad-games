@@ -205,6 +205,12 @@ function driftCamera(t) {
 /** Map names for the campaign cards: who unlocks whom. */
 function mapName(id) { return CONFIG.maps[id]?.name ?? id; }
 
+/** Result word of a finished match for the main menu. */
+function lastResult() {
+  if (state.endless) return 'Endlos';
+  return state.phase === 'won' ? 'Sieg' : 'Niederlage';
+}
+
 function titleModel() {
   const total = waveCount(state);
   const l = level(meta.difficulty);
@@ -213,6 +219,8 @@ function titleModel() {
   const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap);
   return {
     cont: running ? `${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
+    // QA 2026-11-30: a finished match waits behind this button, never as a window over the menu.
+    last: isOver(state) ? `${lastResult()} · ${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
     next: { id: next, name: mapName(next) },
     difficulty: l.id,
     diffName: l.name,
@@ -244,6 +252,10 @@ const ui = createUI(document.getElementById('ui'), {
   onDifficulty(id) { meta.difficulty = difficultyId(id); saver.saveMeta(meta); },
   titleModel,
   onContinue: () => closeTitle(),
+  onLastMatch() {
+    closeTitle();
+    if (endShown) openEndScreen(); // else updateUI opens it in the next frame (first time after a load)
+  },
   onMainMenu: () => openTitle(),
   onImported: () => { camBeforeTitle = null; closeTitle(); },
   devOn: () => devOn,
@@ -1010,7 +1022,8 @@ function updateUI() {
     }
     prevPhase = state.phase;
   }
-  if (isOver(state) && !endShown && !ui.isModalOpen()) {
+  // QA 2026-11-30: never over the main menu (a lost save opens with the menu, "Letzte Partie ansehen" shows it).
+  if (isOver(state) && !endShown && !ui.isModalOpen() && !ui.isTitleOpen()) {
     endShown = true;
     saver.save(state);
     endRecord = updateRecord();
@@ -1067,7 +1080,7 @@ function openEndScreen() {
     unlocked: endStars?.unlocked ?? [],
     breach: breachView(),
     onLook: () => {
-      closeTitle(); // a lost save opens with the main menu behind the end screen
+      closeTitle();
       if (state.phase === 'lost') lookAtBreach();
       ui.showToast(state.phase === 'lost' ? 'Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.' : 'Rechts unten öffnest du die Statistik wieder.', 3600);
     },
@@ -1102,7 +1115,7 @@ function retryMap() {
 function startEndless() {
   const r = dispatch({ type: 'endless' });
   if (!r.ok) return;
-  closeTitle(); // a won save opens with the main menu behind the end screen
+  closeTitle();
   endShown = false;
   prevPhase = state.phase;
   saver.save(state);
