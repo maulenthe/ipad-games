@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.31.0',
+  version: '0.32.0',
 };
 
 export const CONFIG = {
@@ -522,6 +522,7 @@ export const CONFIG = {
     bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
     readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
     reportSeconds: 9, // SL-024: the wave report stays this long (tap closes it earlier)
+    retryTipSeconds: 9, // QA 2026-11-30: "Nochmal" after a defeat shows the reason of the lost match this long
     towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers
     fewResearch: 4, // fewer researched nodes than this: the tip points to the lab
     // Tip texts (STANDARDS §10: ≤ 2 sentences, active, Du-Form). {n} = a percentage.

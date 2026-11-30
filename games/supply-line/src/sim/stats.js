@@ -184,7 +184,8 @@ export function summarize(state) {
     earned: s.earned,
     earlyGold: s.earlyGold,
     fpMade: s.fpMade,
-    researched: Object.keys(state.tech ?? {}).length,
+    // Research brought along from earlier campaign maps (campaign.startTech) does not count.
+    researched: Object.keys(state.tech ?? {}).filter((t) => !(state.rules === 'campaign' && CONFIG.maps[state.mapId]?.campaign?.startTech?.includes(t))).length,
     ready,
     towers,
     best,

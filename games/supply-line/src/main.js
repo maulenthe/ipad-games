@@ -767,7 +767,8 @@ function updateTutorial() {
 /** Banner: warnings always, else one unseen tip (hidden while the tutorial runs or a boss lives). */
 function updateBanner(bossAlive) {
   const model = bossAlive ? null : bannerFor(state, {
-    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive(),
+    // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
+    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen(),
   });
   const id = model?.kind === 'tip' ? model.id : null;
   const now = performance.now();
@@ -1004,7 +1005,16 @@ function openEndScreen() {
       ui.showToast(state.phase === 'lost' ? 'Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.' : 'Rechts unten öffnest du die Statistik wieder.', 3600);
     },
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
+    onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,
   });
+}
+
+/** QA 2026-11-30: "Nochmal" after a defeat – same map, same difficulty, with the advice of the lost match. */
+function retryMap() {
+  const b = breachView();
+  const advice = b ? `Letzte Partie · ${b.title}. ${b.text}` : summarize(state).tip;
+  newGame(false, state.mapId, state.difficulty);
+  if (advice) ui.showToast(advice, CONFIG.stats.retryTipSeconds * 1000);
 }
 
 /** "Weiterspielen (Endlos)" after the victory (SL-013): the waves go on until the lives run out. */

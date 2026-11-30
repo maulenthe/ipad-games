@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.32.0 – 2026-11-30 · Nochmal, und eine Meldung nach der anderen
+- **Nochmal:** Nach einer Niederlage ist „Nochmal · Karte · Schwierigkeit“ der Hauptknopf. Du startest dieselbe Karte sofort neu. Oben steht kurz, warum die letzte Partie brach („Letzte Partie · Durchbruch: leere Türme …“).
+- **Knöpfe immer sichtbar:** Die Knöpfe der Statistik bleiben unten am Fenster. Die Zahlen scrollen dahinter.
+- **Eine Meldung nach der anderen:** Endet eine Welle und öffnet sich zugleich etwas Neues (z. B. „Neu: Turm-Ausbau“), kommt zuerst die Bilanz. Die Karte „Neu: …“ erscheint, wenn die Bilanz zu ist. Tipps warten, solange eine Karte offen ist. So siehst du deine Türme.
+- **Forschung in der Statistik:** Mitgebrachte Forschung früherer Karten zählt nicht mehr als „erforscht“.
+
 ## v0.31.0 – 2026-11-30 · Karte 4: Rostfluss
 - **Neue Kampagnenkarte:** Gewinne die Kupferschlucht, dann ist der **Rostfluss** frei. 15 Wellen, etwa 25 Minuten.
 - **Die neue Idee: der Fluss.** Ein Fluss teilt die Karte. Träger kommen nicht über das Wasser, auch nicht über die Stege des Pfads. Dein Netz endet am Ufer.
