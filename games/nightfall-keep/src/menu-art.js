@@ -1,4 +1,5 @@
 import { THEME, alpha } from './theme.js';
+import { loadSprite, drawSprite } from './sprites.js';
 
 export function menuArt(outcome) {
   const canvas = document.createElement('canvas');
@@ -6,8 +7,15 @@ export function menuArt(outcome) {
   canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 880;
   canvas.height = 360;
+  const castle = outcome === 'lost' ? null : loadSprite('keep-castle');
+  if (castle && !castle.naturalWidth) castle.addEventListener('load', () => paintMenu(canvas, outcome, castle), { once: true });
+  paintMenu(canvas, outcome, castle);
+  return canvas;
+}
+
+function paintMenu(canvas, outcome, castle) {
   const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
   const { night, day, accent } = THEME;
   const dawn = outcome === 'won';
   const landscape = dawn ? day : night;
@@ -51,6 +59,7 @@ export function menuArt(outcome) {
     ctx.lineTo(x - h * 0.4, y - 7); ctx.closePath(); ctx.fill();
   }
 
+  if (castle && drawSprite(ctx, castle, 216, 86, 178)) return;
   ctx.fillStyle = night.stone;
   ctx.fillRect(173, 94, 88, 51);
   for (const [x, y, w] of [[174, 82, 25], [260, 82, 25], [217, 66, 34]]) {
@@ -64,5 +73,4 @@ export function menuArt(outcome) {
   }
   ctx.fillStyle = accent.woodDark;
   ctx.beginPath(); ctx.roundRect(207, 122, 20, 23, [10, 10, 0, 0]); ctx.fill();
-  return canvas;
 }

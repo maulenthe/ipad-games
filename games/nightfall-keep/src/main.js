@@ -69,11 +69,15 @@ const cam = createCamera({
 // HUD (top) and the action bar (bottom) cover part of the screen.
 const HUD_TOP = 70;
 const HUD_BOTTOM = 100;
+let focusedGuideRegion = null;
 
 function fitCamera() {
+  focusedGuideRegion = null;
   const b = ownedBounds(state.regions);
-  const w = (b.maxX - b.minX) * CONFIG.camera.fitMargin;
-  const h = (b.maxY - b.minY) * CONFIG.camera.fitMargin;
+  const expanded = state.regions.some(({ id, owned }) => id !== 0 && owned);
+  const margin = expanded ? CONFIG.camera.fitMargin : CONFIG.camera.startFitMargin;
+  const w = (b.maxX - b.minX) * margin;
+  const h = (b.maxY - b.minY) * margin;
   cam.zoom = Math.max(cam.minZoom, Math.min(cam.maxZoom,
     Math.min(cam.viewW / w, (cam.viewH - HUD_TOP - HUD_BOTTOM) / h)));
   cam.x = (b.minX + b.maxX) / 2;
@@ -322,6 +326,14 @@ function updateGuide() {
   const step = currentGuide();
   const waiting = step?.event === 'inspect' && state.phase === 'night';
   const point = !waiting && target();
+  if (step?.event !== 'inspect') focusedGuideRegion = null;
+  else if (point && focusedGuideRegion !== point) {
+    focusedGuideRegion = point;
+    const location = worldToScreen(cam, point.x, point.y);
+    const left = cam.viewW * 0.2;
+    const right = cam.viewW * 0.7;
+    panBy(cam, Math.max(left, Math.min(right, location.x)) - location.x, 0);
+  }
   let selector = step?.selector;
   if (step?.building && step.event === step.building && selectedSlot === point?.id) selector = '[data-build="' + step.building + '"]';
   ui.guide(step, meta.step, waiting, selector, point && worldToScreen(cam, point.x, point.y));

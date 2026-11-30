@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.19.0 – 2026-11-30 · Eine Festung wie im Bilderbuch
+
+- Die Karte beginnt näher an deiner Burg. Beim ersten Blick auf eine Nachbarregion rückt das Tutorial ihren Marker ins Bild.
+- Hof, Palisade, Mine und Holzfäller nutzen eigene Bilder. Im Hauptmenü steht dieselbe Burg wie auf der Karte.
+- Die Wimpel zeigen den Ausbaupfad eines Bogen- oder Magierturms. Die Abzeichen daneben zeigen seine Stufe.
+
 ## v0.18.0 – 2026-11-30 · Schildträger auf der Straße
 
 - Von Nacht 4 bis 8 kommen Schildträger. Das Schildsymbol in der Vorschau zeigt ihre Anzahl und den Angriffsweg.

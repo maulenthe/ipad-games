@@ -466,7 +466,7 @@ export function createUI(root, handlers) {
     const f = region.feature ? CONFIG.features[region.feature] : null;
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
     const gain = (icon, label) => el('li', {}, el('span', { 'aria-hidden': 'true' }, icon), el('strong', {}, label));
-    const front = info.newFronts > 0 ? '+' + info.newFronts + ' Angriffsrichtung' + (info.newFronts === 1 ? '' : 'en')
+    const front = info.newFronts > 0 ? '+' + info.newFronts + ' Angriffsweg' + (info.newFronts === 1 ? '' : 'e')
       : info.newFronts < 0 ? '−' + Math.abs(info.newFronts) + ' Angriffsweg' : 'Gleich viele Angriffswege';
     const afford = !info.reason;
     const comparison = [];

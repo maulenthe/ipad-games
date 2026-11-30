@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-028. Gebäude-Sprites, Turmpfade und nähere Startkamera stehen. Der erste Tutorial-Marker für eine Region bleibt antippbar.
+- NK braucht für die Freigabe Mauritz’ Spieltest auf dem echten iPad. Der QA-Befund zur Morgenbilanz bleibt im Backlog.
+- HT 6/9 auf `main`. Als Nächstes folgt der Unternehmenswert.
+
 - 30.11. · NK 7/9 mit NK-027. Schildträger ändern ab Nacht 4 die Verteidigungswahl. Vorschau und Magierturm zeigen die passende Antwort.
 - NK als Nächstes: Gebäude-Sprites, Turmstufen und Startkamera. Der iPad-Test bleibt Voraussetzung für die Freigabe.
 - HT 6/9 auf `main` nach #42. Als Nächstes folgt der Unternehmenswert im HUD.
