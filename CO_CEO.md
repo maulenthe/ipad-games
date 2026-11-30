@@ -23,10 +23,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-031. Fünf Baukarten zeigen Gebäude, Kosten und Wirkung auf einen Blick. Die Platzierung zeigt den Nachbarschaftsbonus.
 - NK als Nächstes: iPad-Spieltest und freigegebenes Schamanenbild. Die ersten Nächte sowie der Wald- oder Steinbruchausbau eignen sich für den Spieltest.
-- HT 7/9. Startwirtschaft und Nordlicht Air sind gemergt. Warnungen mit Ursache und Vorlauf sind beim CEO als nächster Auftrag erfasst.
 
 - 30.11. · HT 7/9 mit HT-031. Nordlicht Air fliegt eine gut besuchte Strecke. Das Routenpanel zeigt ihren Preis und die Änderung der Direktbuchungen.
-- HT als Nächstes: freigegebene Ausbaubilder, Entscheidungsvorschauen und Welt-Kapitel. Die Konkurrenz beginnt in Altständen frühestens nach der nächsten Wochenbilanz.
 
 - 30.11. · NK 8/9 mit NK-033. Fackelgold markiert die Angriffe. Schildträger, Oger und Fledermäuse haben freigegebene Bilder.
 - NK als Nächstes: Baukarten und iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.

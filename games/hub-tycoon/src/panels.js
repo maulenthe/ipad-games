@@ -63,7 +63,8 @@ function fleetOptions(state, route = null) {
       : state.cash < signing ? `Zu wenig Geld · ${money(signing)}`
       : compare ? 'Kauf oder Leasing' : `Kaufen · ${money(model.price)}`;
     const enabled = inRange && (idle || (unlocked && state.cash >= signing));
-    return { type, detail, enabled, compare, idle: Boolean(idle) };
+    const quoteLease = compare && state.cash < model.price;
+    return { type, detail, enabled, compare, idle: Boolean(idle), quoteLease };
   });
 }
 
@@ -242,9 +243,8 @@ export function routePanel(state, routeId, ctx) {
         let effect = null;
         if (option.enabled) {
           const idle = option.idle ? state.planes.find(plane => plane.route === null && plane.type === option.type) : null;
-          const leased = option.compare && state.cash < CONFIG.planes[option.type].price;
-          const plan = fleetForecast(state, r, option.type, { idle, leased });
-          const label = option.compare ? leased ? 'Bei Leasing' : 'Bei Kauf' : '';
+          const plan = fleetForecast(state, r, option.type, { idle, leased: option.quoteLease });
+          const label = option.compare ? option.quoteLease ? 'Bei Leasing' : 'Bei Kauf' : '';
           effect = el('small', { class: 'route-effect' }, [
             label, signed(plan.after.seats - plan.before.seats, int) + ' Sitze/Wo.',
             signed(plan.after.profit - plan.before.profit, money) + '/Wo.',
@@ -369,7 +369,7 @@ export function airportPanel(state, id, ctx) {
     hangar: '−' + Math.round(A.hangarMaintenance * 100) + ' % Wartung für verbundene Routen',
   };
   const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), forecasts,
-    [...groups], state.routes.map(route => [route.id, route.tier]), state.hubs, state.reputation, state.lastDay, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
+    [...groups], state.routes.map(route => [route.id, route.tier]), state.hubs, state.development.upgrades, Math.round(state.reputation), state.lastDay, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
