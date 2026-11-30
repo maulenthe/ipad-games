@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.40.0 – 2026-11-30 · Tesla- und Mörser-Ausbau lohnt sich
+- **Tesla-Ausbau günstiger:** „Weiter Sprung“ kostet 40 statt 60 Gold, „Kettenreaktion“ 80 statt 120 Gold, „Betäubung“ 35 statt 50 Gold.
+- **Mörser-Ausbau günstiger:** „Große Ladung“ kostet 40 statt 55 Gold, „Splitter“ 80 statt 110 Gold, „Rauch“ 25 statt 35 Gold.
+- **Jetzt gilt für alle Türme:** Die ersten zwei Stufen bringen je Gold etwa 1,5-mal so viel wie ein neuer Turm gleicher Art. Auf der Kupferschlucht hält „2 Spulen zweimal ausbauen“ (240 Gold) besser als 3 neue Spulen (300 Gold).
+- **Endlos Messingküste:** Die Gegner werden ab Welle 36 um 77 % zäher (vorher 96 %). Achtung: „Sperrfeuer“ verdoppelt auch den Granaten-Verbrauch. Ohne genug Kohle bleiben die Mörser im Boss-Kampf leer.
+
 ## v0.39.0 – 2026-11-30 · Ausbau auf einen Blick
 - **Große Hauptzeile je Ausbau:** Jede Ausbau-Karte im Turm-Panel zeigt oben groß, was sich am meisten ändert, mit Icon. Beispiel: „Schuss/min 109 → 182“. Der alte Wert ist grau, der neue grün.
 - **Balken für die Wirkung:** Darunter zeigt ein Balken die Wirkung vorher (grau) und nachher (grün), daneben „Wirkung +67 %“.
