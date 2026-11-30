@@ -5,6 +5,7 @@ import { loadSprite, drawSprite } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { castleProjectLevel, lastNight } from './sim/campaign.js';
+import { endlessPressure } from './sim/waves.js';
 import { buildOptions, conquestBenefits, conquestInfo } from './sim/actions.js';
 import { synergyBonus } from './sim/synergies.js';
 import { councilReason, hasDecree } from './sim/council.js';
@@ -720,7 +721,12 @@ export function createUI(root, handlers) {
           : castleLevel < max ? 'Baue beim Steinmetz den Pfad Burgbau aus.' : 'Halte bis zum Morgen nach Nacht 10.';
         objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + hint;
       } else if (total === null) {
-        objective.textContent = 'Endlos · Überstanden: ' + fmt(state.night - 1);
+        const survived = 'Endlos · Überstanden: ' + fmt(state.night - 1);
+        const pressure = Math.round(100 * endlessPressure(state.night + 1));
+        const firstRise = CONFIG.nights.victoryNight + CONFIG.nights.endless.rampEvery;
+        const forecast = pressure ? `Nacht ${state.night + 1} · +${fmt(pressure)} % Gegner` : `Mehr Gegner ab Nacht ${firstRise}`;
+        objective.replaceChildren(survived, ...(day || night
+          ? [el('b', { class: 'endless-pressure' }, forecast)] : []));
       }
       councilBtn.classList.toggle('hidden', !day || view.guiding);
       constructionBtn.classList.toggle('hidden', !day || view.guiding);

@@ -2,6 +2,14 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 – NK-036, Endlos auf Normal
+
+| Seeds | 3 | 7 | 13 | 17 | 31 | Median |
+|---|---|---|---|---|---|---|
+| Niederlage | Nacht 33 | Nacht 36 | Nacht 44 | Nacht 36 | Nacht 41 | Nacht 36 |
+
+`solidBot` spielt bis zum Ende. Eine Stufe bringt alle zwei Nächte 40 % der Grundzahl an zusätzlichen Gegnern. Bei 25 % lag der Median im aktuellen Spiel bei Nacht 45.
+
 ## 2026-11-30 07:58 – v0.23.0, Kronland, Seeds 3/7/13/17/31 (Burg-LP = Median der niedrigsten LP von 260)
 
 | Bot | Normal | Gegner ×1,5 | Gegner ×2,0 | Befund |
