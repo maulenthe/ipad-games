@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.49.0',
+  version: '0.50.0',
 };
 
 export const CONFIG = {
@@ -32,6 +32,9 @@ export const CONFIG = {
     // SL-028: status chip on a building (one icon: missing input, full store, offline, paused).
     // At least `px` screen px wide at any zoom, at most `maxK` times its base size; soft pulse, no blinking.
     statusMark: { px: 22, maxK: 2.2, pulse: 1.4 },
+    // Spielgefühl 2026-12-01: a tower that stood without ammo (or offline) for at least `minDry` seconds
+    // and can fire again shows a green ring and „bereit“ for `seconds`.
+    refill: { minDry: 2, seconds: 0.9 },
     hitFlash: 0.08,
     deathTime: 0.3,
     deathParticles: 7,

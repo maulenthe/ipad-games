@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.50.0 – 2026-12-01 · Nachschub kommt an
+- **Turm wieder bereit:** Stand ein Turm mindestens 2 s ohne Munition oder ohne Netz und kann jetzt wieder schießen, erscheint ein grüner Ring um den Turm mit dem Wort „bereit“. Du siehst sofort: Dein neues Depot oder deine neue Werkstatt wirkt.
+- Kurze Pausen zwischen zwei Lieferungen zeigen keinen Ring. So bleibt die Karte ruhig.
+- Dein Spielstand bleibt erhalten.
+
 ## v0.49.0 – 2026-11-30 · Stern in Gefahr
 - **Leben-Stern leuchtet orange:** Hast du nur noch wenige Leben über der Grenze für den zweiten Stern, pulsiert der mittlere Stern oben in der Ziel-Leiste orange. Du siehst während der Welle sofort: Jetzt zählt jeder Gegner.
 - **Klare Meldung:** In der Welle sagt eine Meldung „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ Verlierst du den Stern, fällt er rot aus der Leiste, und die Meldung sagt „★ Leben-Stern verloren“. Jede Meldung kommt nur einmal je Partie und nicht im Tutorial.

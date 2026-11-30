@@ -127,6 +127,11 @@ const STEPS = {
     ensureStats(s);
     return s;
   },
+  // v17 (v0.49) -> v18: seconds a tower could not fire (green „bereit“ ring when supply returns).
+  17: (s) => {
+    for (const b of s.buildings) if (CONFIG.buildings[b.type]?.tower) b.dry ??= 0;
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

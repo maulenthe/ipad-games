@@ -11,7 +11,7 @@ import { stepService } from './service.js';
 import { level } from './difficulty.js';
 import { stepLearn } from './learn.js';
 
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see

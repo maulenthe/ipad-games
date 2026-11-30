@@ -1848,6 +1848,17 @@ export function createRenderer(canvas) {
           ctx.arc(f.x * T + Math.cos(ang) * dist, f.y * T + Math.sin(ang) * dist, T * 0.05 * (1 - p * 0.5), 0, TAU);
           ctx.fill();
         }
+      } else if (f.kind === 'refill') {
+        // Spielgefühl 2026-12-01: supply arrived, the tower can fire again – green ring and „bereit“.
+        const p = 1 - a;
+        ctx.globalAlpha = a * 0.85;
+        ctx.strokeStyle = THEME.ok;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(f.x * T, f.y * T, T * (0.45 + 0.4 * easeOut(p)), 0, TAU); ctx.stroke();
+        ctx.fillStyle = THEME.ok;
+        ctx.font = `700 ${Math.round(T * 0.26)}px ${THEME.font}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('bereit', f.x * T, (f.y - 0.75 - p * 0.3) * T);
       } else if (f.kind === 'gold') {
         ctx.globalAlpha = a;
         ctx.fillStyle = THEME.gold;

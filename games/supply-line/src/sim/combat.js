@@ -184,6 +184,7 @@ export function stepTowers(state, dt) {
     else if (ammo < t.ammoPerShot) b.status = 'noAmmo';
     else if (ammo < capOf(state, b, t.ammo) * CONFIG.logistics.lowAmmoAt) b.status = 'lowAmmo';
     else b.status = 'ok';
+    trackRefill(state, b, dt);
     if (state.phase === 'wave') {
       // Supply rate for the end screen: seconds with ammo and network vs. all tower seconds.
       state.stats.towerTime += dt;
@@ -411,6 +412,21 @@ export function stepMines(state, dt) {
     list[w++] = m;
   }
   list.length = w;
+}
+
+/**
+ * Spielgefühl 2026-12-01: count how long a tower cannot fire (no ammo or offline). When it can fire again
+ * after at least `refill.minDry` seconds, a green ring says „bereit“ – the player sees the supply work.
+ */
+function trackRefill(state, b, dt) {
+  const dry = b.status === 'noAmmo' || b.status === 'offline';
+  if (dry) { b.dry += dt; return; }
+  if (b.dry >= CONFIG.anim.refill.minDry) {
+    const c = centerOf(b);
+    const s = CONFIG.anim.refill.seconds;
+    pushFx(state, { kind: 'refill', x: c.x, y: c.y, ttl: s, max: s });
+  }
+  b.dry = 0;
 }
 
 export function pushFx(state, fx) {

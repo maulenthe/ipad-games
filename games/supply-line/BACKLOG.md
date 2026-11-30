@@ -11,6 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Stand v0.35.0:** Klare Kampagne, ein Grund bei der Niederlage, Depot-Vorschlag mit Wald (SL-034). v0.34.0: Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
+> **Stand v0.50.0:** Turm wieder bereit: grüner Ring „bereit“, wenn ein leerer Turm wieder Munition hat (Spielgefühl).
 > **Stand v0.49.0:** Leben-Stern in der Ziel-Leiste pulsiert orange, wenn er in Gefahr ist, und fällt beim Verlust (Spielgefühl).
 > **Stand v0.48.2:** Turm-Panel nennt das HQ als Quelle und Engpass, das HQ zählt nicht als Depot (QA).
 > **Stand v0.48.1:** Eine Meldung liegt nie über dem Knopf „✓ Bauen“ und seinem Preis (QA, Lesbarkeit).
@@ -94,6 +95,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Meldung (Toast) weicht dem Knopf „✓ Bauen“ aus, Preis immer sichtbar (QA). (v0.48.1)
 - [x] Turm-Panel: HQ zählt nicht als Depot, Engpass „HQ ausgelastet · HQ ausbauen“ (QA). (v0.48.2)
 - [x] Leben-Stern in Gefahr: Stern pulsiert orange, fällt beim Verlust, je eine Meldung (Spielgefühl, Druck und Drama). (v0.49.0)
+- [x] Turm wieder bereit: grüner Ring „bereit“ nach mindestens 2 s ohne Munition oder Netz (Spielgefühl, Nachschub sichtbar). (v0.50.0)
 
 ## Später
 
