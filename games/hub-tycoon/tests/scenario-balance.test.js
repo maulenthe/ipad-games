@@ -49,11 +49,13 @@ test('Europanetz and Alpenkreuz reward a staged network in both profiles and idl
         assert.equal(strong.over?.reason, 'scenario', label);
         assert.ok(strong.over.stars >= 2, label + ': ' + strong.stats.delivered);
         assert.ok(strong.cash > 0, label);
+        assert.equal(Boolean(strong.competition), mode === 'alpine', label);
         assert.ok(strong.tick * DT >= 20 * 60 && strong.tick * DT <= 30 * 60, label);
       }
       const idle = play(mode, seed, 'lowCost', false);
       assert.equal(idle.over?.reason, 'reputation');
       assert.equal(idle.stats.delivered, 0);
+      assert.equal(idle.competition, null);
       assert.ok(idle.tick * DT >= 5 * 60, 'opening grace precedes the loss');
       assert.ok(idle.day < idle.scenarioEndDay);
     }
@@ -69,6 +71,7 @@ test('a selective leasing strategy in Alpenkreuz can win within 20–30 minutes'
       assert.ok(result.over.stars >= 2, label);
       assert.ok(result.cash > 0, label);
       assert.ok(result.tick * DT >= 20 * 60 && result.tick * DT <= 30 * 60, label);
+      assert.ok(result.competition, label);
       assert.equal(result.planes.filter((plane) => plane.leased).length, 1);
       assert.ok(result.lastWeek.leasing > 0, label);
     }

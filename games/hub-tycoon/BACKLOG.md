@@ -7,14 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.25.1:** Die ersten zwei Flugzeuge im Freien Spiel sind in der Grundgebühr enthalten. Die Pleite-Warnung nennt Wochen und verweist auf die Kasse.
-- **Nächster Schritt:** Konkurrenz-Airline HT-031 liegt auf einem eigenen Branch. Danach freigegebene Ausbaubilder, Welt-Kampagne und restliche Entscheidungsvorschauen.
-- **Spielstand:** Version 21. Die neue Gebühr gilt im Freien Spiel ab der nächsten Abrechnung. Bisherige Wochen- und Jahresbilanzen bleiben erhalten.
-- **Tests:** `free-opening-economy.test.js` prüft eine gute erste Route mit ein bis zwei Turboprops je Profil sowie eine schwächere Route.
+- **Stand v0.26.0:** Nordlicht Air konkurriert nach 24 Wochen in Alpenkreuz und im Freien Spiel. Preis und abwandernde Direktbuchungen stehen in der Routenvorschau.
+- **Nächster Schritt:** Freigegebene Sprites für Gates und Wartungshangar einbinden. Danach restliche Entscheidungsvorschauen und Welt-Kampagne.
+- **Spielstand:** Version 22 speichert die Route von Nordlicht Air. Bei Altständen entscheidet erst die nächste Wochenbilanz über den Einstieg.
+- **Technik:** `sim/competition.js` begrenzt die abwandernden Buchungen auf den Anteil am Markt und die Sitzplätze des Konkurrenzflugzeugs.
+- **Tests:** `competition.test.js` prüft Markteintritt, Buchungen, Preisvorschau und Migration. Die Kampagnen-Bots prüfen beide Profile mit Kauf und Leasing.
 
 ## Als Nächstes
 
-1. **Konkurrenz.** Ergänze eine Konkurrenz-Airline auf umkämpften Routen. Zeige deren Preise und die Wirkung auf die Nachfrage.
+1. **Flughafen-Ausbau.** Binde die freigegebenen Grafiken für Gates und Wartungshangar ein.
 2. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
 3. **Start und Übersicht.** Prüfe, wann der erste Turboprop Passagiere ans Ziel bringt, und verbessere die Lesbarkeit der Flugzeuge.
 4. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die Bot-Balance auf beiden iPad-Formaten.
@@ -36,6 +37,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-031 Nordlicht Air und Preisvergleich auf umkämpften Routen – v0.26.0
 - HT-032 Startwirtschaft und klare Pleite-Warnung – v0.25.1
 - HT-030 Kauf und Leasing mit Wertvorschau – v0.25.0
 - HT-029 Laufendes Jahr und Jahresabschluss – v0.24.0

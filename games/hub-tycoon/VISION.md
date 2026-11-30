@@ -11,7 +11,7 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 3. [x] **Ziele und Routenbilanz:** Zeige das nächste Ziel, Sitzplätze und Nachfrage. Die Monatsbilanz zeigt Gewinn oder Verlust. Der Unternehmenswert zählt für den dritten Stern und als Bestwert im Freien Spiel.
 4. [x] **Kapitel schalten Systeme frei:** In Berlin–Paris lernst du Direktflüge und Turboprops. Im Europanetz kommen Umsteigen und größere Flugzeuge hinzu. In Alpenkreuz baust du Flughäfen zu Hubs aus. Nach der ersten Spielminute kannst du Preise ändern und einen Kredit aufnehmen.
 5. [ ] **Vier Entscheidungen:** Kaufe oder lease Flugzeuge. Der Vergleich zeigt Startkosten, Wochenkosten, die Änderung des Unternehmenswerts und den Betrag nach zwölf Wochen. Die Preiswahl zeigt Nachfrage und Routengewinn. Die vollständige Vorschau für Hub, Profil und Route oder Takt folgt.
-6. [ ] **Druck im Netz:** Figuren zeigen Wartende nach Ziel. Volle Terminals warnen vor Rufverlust. Fixkosten, Kredit und Pleite-Warnung sind spielbar. Die Konkurrenz-Airline folgt.
+6. [x] **Druck im Netz:** Figuren zeigen Wartende nach Ziel. Volle Terminals warnen vor Rufverlust. Fixkosten, Kredit und Pleite-Warnung sind spielbar. Eine Konkurrenz-Airline fliegt ab Alpenkreuz und zeigt den Einfluss der Preise auf Direktbuchungen.
 7. [ ] **Story-Kampagne und Freies Spiel:** Entwickle die Airline von Europa nach Nordamerika, Asien und in die Welt. Berlin–Paris, Europanetz und Alpenkreuz sind die ersten Kapitel. Freies Spiel bleibt.
 8. [x] **Flughäfen und Flotte:** Drei Flugzeugtypen und alle drei Terminal-Ausbaustufen nutzen eigene Sprites mit Canvas-Ersatz.
 9. [x] **Referenzbalance Europa:** Prüfe 20–30 Minuten bei 1× und Sterne für beide Profile. Untätige Airlines verlieren. Weitere Kapitel brauchen eigene Bot-Läufe.
@@ -29,7 +29,7 @@ Transport Tycoon (Netz-Denken).
 | Thema | Entscheidung |
 |---|---|
 | Partiedauer | Kurze Szenarien sowie freies Spiel, jederzeit pausierbar mit Autosave |
-| Wirtschaftstiefe | **Mittelweg:** Netzdesign im Kern + Flotte, Ausbau, Ticketpreise. **Keine Konkurrenz-Airlines** |
+| Wirtschaftstiefe | **Mittelweg:** Netzdesign im Kern + Flotte, Ausbau, Ticketpreise. Eine Konkurrenz-Airline in Alpenkreuz und im Freien Spiel |
 | Karte | **Europa** (~24 Städte, freigeschaltet über die Zeit) |
 | Progression | **Upgrade-Bäume im Spiel** (Flughafen-Ausbau + Airline-Entwicklungsbaum) |
 | Grafik | **Minimalistisch-flach**, Mini-Metro-Stil |
@@ -88,4 +88,4 @@ Der Umfang der ersten Version steht oben. Weitere Städte, Ereignisse und zusät
 
 ## 11. Nicht-Ziele
 
-Konkurrenz-Airlines, realistische Flugsimulation, Personalmanagement, echte Kartengrafik, Multiplayer.
+Weitere Konkurrenz-Airlines, realistische Flugsimulation, Personalmanagement, echte Kartengrafik, Multiplayer.

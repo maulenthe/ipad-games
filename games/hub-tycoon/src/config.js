@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.25.1',
+  version: '0.26.0',
 };
 
 const BERLIN_PARIS = {
@@ -60,7 +60,7 @@ export const CONFIG = {
       valueTarget: 2_250_000,
       intro: 'Verbinde vier Städte rund um die Alpen. Erreiche höhere Sternziele als im Europanetz.',
       chapter: {
-        title: 'Drehkreuz in den Alpen', tools: 'Flughafenausbau, Hub und Finanzen',
+        title: 'Drehkreuz in den Alpen', tools: 'Flughafenausbau, Hub, Finanzen und Konkurrenz',
         features: ['transfers', 'jets', 'airports', 'finance'], financeMinute: 1,
       },
     },
@@ -153,6 +153,18 @@ export const CONFIG = {
     low: { name: 'Günstig', fare: 0.75, demand: 1.35, rep: 1.6 },
     normal: { name: 'Normal', fare: 1, demand: 1, rep: 1 },
     premium: { name: 'Premium', fare: 1.4, demand: 0.65, rep: 0.5 },
+  },
+  competition: {
+    name: 'Nordlicht Air',
+    modes: ['free', 'alpine'],
+    firstWeek: 24,
+    minWeeklyPassengers: 30,
+    model: 'narrow',
+    tier: 'low',
+    profile: 'classic',
+    baseShare: 0.06,
+    maxShare: 0.17,
+    priceWeight: 0.23,
   },
   // Transfers and hubs (HT-003).
   network: {
