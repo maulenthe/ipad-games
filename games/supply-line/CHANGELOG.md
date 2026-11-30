@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.49.0 – 2026-11-30 · Stern in Gefahr
+- **Leben-Stern leuchtet orange:** Hast du nur noch wenige Leben über der Grenze für den zweiten Stern, pulsiert der mittlere Stern oben in der Ziel-Leiste orange. Du siehst während der Welle sofort: Jetzt zählt jeder Gegner.
+- **Klare Meldung:** In der Welle sagt eine Meldung „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ Verlierst du den Stern, fällt er rot aus der Leiste, und die Meldung sagt „★ Leben-Stern verloren“. Jede Meldung kommt nur einmal je Partie und nicht im Tutorial.
+- Tippe auf die Ziel-Leiste: Die Zeile für den Leben-Stern nennt jetzt auch deinen Puffer („noch 2 ♥ Puffer“).
+
 ## v0.48.2 – 2026-11-30 · HQ heißt HQ
 - **Turm-Panel nennt das HQ:** Holt ein Turm seine Munition direkt vom Hauptquartier, steht bei „Nachschub“ jetzt „Hauptquartier · direkt“ statt „1 Depot“. Das HQ zählt nicht mehr als Depot („Werkstatt · 2 Depots + HQ“).
 - **Klarer Engpass:** Ist das HQ ausgelastet, steht dort „HQ ausgelastet · HQ ausbauen“. Bei einem Depot steht „Depot voll · Depot ausbauen“. So weißt du, welches Gebäude du ausbauen sollst.

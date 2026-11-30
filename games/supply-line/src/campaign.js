@@ -171,9 +171,36 @@ export function goalModel({ done, running, total, lives, startLives, bossWaves =
   const alive = lives > 0;
   const marks = { win: alive, lives: alive && lives >= livesForStar(startLives), challenge: alive && !!challenge && !challenge.broken };
   const keep = livesForStar(startLives);
+  const livesState = livesStarState(lives, startLives);
   const segments = [];
   for (let w = 1; w <= total; w++) {
     segments.push({ wave: w, state: w <= done ? 'done' : running && w === done + 1 ? 'now' : 'todo', boss: bossWaves.includes(w) });
   }
-  return { done, total, endless, stars: countMarks(marks), marks, keep, challenge, segments, bossWaves };
+  return { done, total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves };
+}
+
+/**
+ * Spielgefühl (v0.49.0): state of the lives star during a match.
+ * 'safe' = enough lives, 'risk' = only a few lives (warnShare of the start lives) above the limit, 'lost' = below.
+ */
+export function livesStarState(lives, startLives) {
+  const keep = livesForStar(startLives);
+  if (lives < keep) return 'lost';
+  const warn = Math.max(1, Math.ceil(C.stars.warnShare * startLives - 1e-9));
+  return lives < keep + warn ? 'risk' : 'safe';
+}
+
+/** Lives you may still lose and keep the lives star (0 = the next lost life takes it). */
+export function livesToSpare(lives, startLives) {
+  return Math.max(0, lives - livesForStar(startLives));
+}
+
+/** Toast text when the lives star changes during a wave (null = no toast). */
+export function livesStarText(from, to, lives, startLives) {
+  if (to === 'lost' && from !== 'lost') return `★ Leben-Stern verloren: Du hast weniger als ${livesForStar(startLives)} ♥.`;
+  if (to === 'risk' && from === 'safe') {
+    const n = livesToSpare(lives, startLives);
+    return n ? `★ Leben-Stern in Gefahr: Du darfst noch ${n} ♥ verlieren.` : '★ Leben-Stern in Gefahr: Du darfst kein ♥ mehr verlieren.';
+  }
+  return null;
 }

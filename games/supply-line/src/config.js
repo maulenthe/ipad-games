@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.48.2',
+  version: '0.49.0',
 };
 
 export const CONFIG = {
@@ -591,7 +591,8 @@ export const CONFIG = {
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel'],
-    stars: { lives: 0.75 },
+    // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
+    stars: { lives: 0.75, warnShare: 0.15 },
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
   menu: {

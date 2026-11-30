@@ -809,3 +809,11 @@ textarea {
 .info .stats { margin: 4px 0 0; }
 .info > .btn.wide.danger { margin-top: 8px; }
 .info.more::after { bottom: -12px; margin-bottom: -12px; }
+/* v0.49.0 Spielgefühl: the lives star at risk glows orange; a lost lives star falls once. */
+.goal-stars i.life { display: inline-block; }
+.goal-stars i.life.risk { color: var(--warn); animation: star-risk 1.6s ease-in-out infinite; }
+.goal-stars i.life.drop { color: var(--danger); animation: star-drop .9s ease-in forwards; }
+@keyframes star-risk { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(1.18); } }
+@keyframes star-drop { 0% { opacity: 1; transform: translateY(0) scale(1.3); } 100% { opacity: .4; transform: translateY(6px) scale(1); color: var(--muted); } }
+.star-row.warn, .star-row.warn i { color: var(--warn); }
+@media (prefers-reduced-motion: reduce) { .goal-stars i.life.risk, .goal-stars i.life.drop { animation: none; } }

@@ -26,7 +26,7 @@ import { summarize, waveReport, idleGold } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare } from './campaign.js';
 import { breachReport, frontBreak } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap } from './placement.js';
@@ -284,7 +284,7 @@ const ui = createUI(document.getElementById('ui'), {
     const st = challengeStatus(state);
     const stars = [
       { on: g.marks.win, text: 'Sieg' },
-      { on: g.marks.lives, text: `Mindestens ${livesForStar(start)} von ${start} Leben (jetzt ${state.lives})` },
+      { on: g.marks.lives, text: `Mindestens ${livesForStar(start)} von ${start} Leben (jetzt ${state.lives}${g.livesState === 'risk' ? `, noch ${livesToSpare(state.lives, start)} ♥ Puffer` : ''})`, warn: g.livesState === 'risk' },
       st ? { on: g.marks.challenge, text: `Herausforderung: ${st.text} · ${challengeProgress(st)}`, bad: st.broken } : { on: true, text: 'Keine Herausforderung auf dieser Karte' },
     ];
     if (g.endless || g.done > g.total) return { title: 'Endlos', text: 'Du hast die Karte gewonnen. Halte so lange durch, wie du kannst.', stars };
@@ -936,6 +936,19 @@ function hudGoal() {
   });
 }
 
+// Spielgefühl (v0.49.0): the lives star in the goal bar glows orange when it is at risk; a toast tells
+// when it comes into risk or is lost during a wave (not in the tutorial, not after the victory).
+const starWatch = { of: null, last: null };
+function watchLivesStar(g) {
+  if (starWatch.of !== state) { starWatch.of = state; starWatch.last = g.livesState; return; }
+  const from = starWatch.last;
+  if (g.livesState === from) return;
+  starWatch.last = g.livesState;
+  if (state.phase !== 'wave' || tutorialActive() || g.endless || g.done > g.total) return;
+  const text = livesStarText(from, g.livesState, state.lives, startLives(state));
+  if (text) ui.showToast(text, 3200, g.livesState === 'lost');
+}
+
 // --- Front breaks (SL-025): enemies pass towers without ammo, no armed tower reaches them ----------
 // frontBreak() is checked a few times per second; shown after holdSeconds, kept keepSeconds (no flicker).
 const front = { shown: null, since: 0, last: 0, next: 0, of: null };
@@ -1012,7 +1025,7 @@ function updateUI() {
     ['lives', '', state.lives],
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
-  ui.setGoal(hudGoal());
+  watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
   ui.setTool(tool, state.gold, unlockedSet(), availableCache);
   ui.setInfo(infoModel());

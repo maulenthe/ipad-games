@@ -150,5 +150,6 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Durchbruch** | Stelle, an der die Front nach einer Niederlage brach: das Tor, davor die letzte Strecke ohne Turm. Grund: leere Türme, zu wenig Reichweite oder zu wenig Feuerkraft. | Leck, Breach |
 | **Front bricht** | Während einer Welle laufen Gegner an Türmen ohne Munition vorbei, und kein Turm mit Munition erreicht sie. Die Reichweite der leeren Türme leuchtet rot, die Warnung nennt den Grund. | Lücke, Leck |
 | **Herausforderung** | Grenze einer Kampagnenkarte für die ganze Partie, z. B. „Höchstens 4 Depots“. Bringt den dritten Stern. Steht vor dem Start auf der Karte. Einmal verfehlt, bleibt sie verfehlt. | Challenge, Bonusziel, Aufgabe |
+| **Leben-Stern** | Zweiter Stern einer Karte: Sieg mit mindestens 75 % der Start-Leben. Pulsiert in der Ziel-Leiste orange, wenn er in Gefahr ist. | Lebensstern, Herz-Stern |
 | **Einstellungen** | Tipps, Tutorial neu starten, Spielstand exportieren/importieren, Entwickler-Anzeige. | Optionen |
 | **Neu-Karte** | Karte beim Öffnen eines Systems im Kohlental (Depot, Labor und Forschung, Turm-Ausbau). Sie sagt, wozu es dient und wann es sich lohnt. | Popup, Freischalt-Dialog |

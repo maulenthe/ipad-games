@@ -164,6 +164,7 @@ export function createUI(root, handlers) {
   const goalStars = el('span', { class: 'goal-stars' });
   const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, 'Welle ', goalLabel), goalTrack, goalStars);
   let goalKey = '';
+  let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
@@ -772,7 +773,7 @@ export function createUI(root, handlers) {
     unlockCard.replaceChildren(
       el('div', { class: 'unlock-head' }, iconCanvas('hq', 36), el('b', {}, t.title)),
       el('p', {}, t.text),
-      el('div', { class: 'star-list' }, ...t.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
+      el('div', { class: 'star-list' }, ...t.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}${x.warn ? ' warn' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
       el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
     unlockCard.classList.remove('hidden');
   }
@@ -1473,20 +1474,26 @@ export function createUI(root, handlers) {
     clearReport,
     showBossCard,
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
+    /** Returns m (main.js passes it on). */
     setGoal(m) {
-      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.challenge?.broken, m.segments.map((g) => g.state[0])]);
+      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0])]);
       goal = m;
-      if (key === goalKey) return;
+      if (key === goalKey) return m;
       goalKey = key;
+      // v0.49.0: the lives star falls once when it is lost during a wave.
+      const drop = m.livesState === 'lost' && goalLives && goalLives !== 'lost' && m.running;
+      goalLives = m.livesState;
       const endless = m.endless || m.done > m.total;
       goalLabel.textContent = endless ? `${m.done} · Endlos` : `${Math.min(m.total, m.done + (m.segments.some((g) => g.state === 'now') ? 1 : 0))}/${m.total}`;
       goalTrack.classList.toggle('hidden', endless);
       if (!endless) goalTrack.replaceChildren(...m.segments.map((g) => el('i', { class: `${g.state}${g.boss ? ' bw' : ''}` })));
       // ★ victory · ★ lives · ★ challenge (the third one has a ring; crossed out once missed).
       const ch = m.challenge;
-      goalStars.replaceChildren(el('i', { class: m.marks.win ? 'on' : '' }, '★'), el('i', { class: m.marks.lives ? 'on' : '' }, '★'),
+      const lifeCls = `life${m.marks.lives ? ' on' : ''}${m.marks.lives && m.livesState === 'risk' ? ' risk' : ''}${drop ? ' drop' : ''}`;
+      goalStars.replaceChildren(el('i', { class: m.marks.win ? 'on' : '' }, '★'), el('i', { class: lifeCls }, '★'),
         el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
-      goalBtn.setAttribute('aria-label', `Welle ${m.done} von ${m.total}, ${m.stars} Sterne`);
+      goalBtn.setAttribute('aria-label', `Welle ${m.done} von ${m.total}, ${m.stars} Sterne${m.livesState === 'risk' ? ', Leben-Stern in Gefahr' : ''}`);
+      return m;
     },
     setFp(fp, canResearch) {
       const t = `${fp} FP`;
