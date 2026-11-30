@@ -21,7 +21,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
      a) **Unternehmenswert als Hauptzahl** im HUD (Kasse + Flotte + Flughafen-Ausbau − Kredit), mit Verlauf als kleinem Diagramm. → HT-026 nutzt den Wert für den dritten Stern und den Bestwert im Freien Spiel.
      b) **Preis je Route mit sichtbarer Nachfragekurve:** Schieberegler zeigt vorher Auslastung, Umsatz und Gewinn pro Woche. → HT-027 ergänzt Vorschau und Bestätigung.
      c) **Investitionen mit Rendite-Anzeige:** Lounge, Marketing je Stadt (mehr Nachfrage), Wartungshangar (weniger Kosten). Jede zeigt „Kosten · zahlt sich aus in X Wochen“. → HT-028 schätzt Rendite und Amortisation mit den aktuell eingesetzten Flugzeugen.
-     d) **Jahresbilanz** als Karte: Umsatz, Kosten, Gewinn, beste und schlechteste Route, Wachstum des Unternehmenswerts.
+     d) **Jahresbilanz** als Karte: Umsatz, Kosten, Gewinn, beste und schlechteste Route, Wachstum des Unternehmenswerts. → HT-029 zeigt die laufenden Zahlen und den letzten Jahresabschluss am Bilanzknopf.
   Konkurrenz-KI kommt danach und nutzt dieselben Preise und Routen.
 
 - [ ] [SOFORT] (Gesellschafter, 2026-11-29 21:45) **Richtungsentscheidungen für Hub Tycoon** (Interview mit dem CEO). Dieser Auftrag ersetzt den Nacht-Sprint-Auftrag von 21:00. Passe VISION.md und BACKLOG.md an. „Das Spiel ist auf einem guten Weg.“

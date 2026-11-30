@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9 mit HT-029. Der Bilanzknopf zeigt das laufende Jahr, Routenvergleich und den letzten Jahresabschluss.
+- HT als Nächstes: Konkurrenz, dann Kapitel der Welt-Kampagne und die restlichen Entscheidungsvorschauen. Altstände beginnen mit der nächsten Wochenbilanz.
+- NK 8/9. Die Morgenbilanz und lesbaren Angriffsschilder sind mit #51 gemergt. Der echte iPad-Test bleibt offen.
+
 - 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.
 - NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.
 - HT 6/9 auf `main` nach #50. Als Nächstes folgt die Jahresbilanz.
@@ -31,15 +35,12 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 7/9 mit NK-027. Schildträger ändern ab Nacht 4 die Verteidigungswahl. Vorschau und Magierturm zeigen die passende Antwort.
 - NK als Nächstes: Gebäude-Sprites, Turmstufen und Startkamera. Der iPad-Test bleibt Voraussetzung für die Freigabe.
-- HT 6/9 auf `main` nach #42. Als Nächstes folgt der Unternehmenswert im HUD.
 
 - 30.11. · HT 6/9 mit HT-026. Der Unternehmenswert steht im HUD und zählt für den dritten Stern und den Bestwert.
 - HT als Nächstes: Preisvorschau, Investitionen und Jahresbilanz. Danach folgen Konkurrenz und weitere Kapitel.
-- NK 7/9 auf `main` nach #43. Für beide Spiele steht der echte iPad-Test aus.
 
 - 30.11. · NK 7/9 mit NK-026: zwei Karten mit eigenen Siegzielen und Sternen. Endlos zählt überstandene Nächte.
 - Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. Als Nächstes folgt der gepanzerte Gegner ab Nacht 4 aus CEO-Review #41. Danach stehen weitere Sprites, Turmstufen und Mauritz’ iPad-Test an.
-- HT 6/9 auf `main` nach #42. Als Nächstes folgt der Unternehmenswert im HUD.
 
 - 30.11. · HT 6/9 mit HT-025. Amsterdam erscheint ab Woche 2 mit Anschlussfrist. Wartende Figuren sind größer, und beide Tutorial-Städte sind antippbar.
 - HT als Nächstes: Unternehmenswert, Preisvorschau, Investitionen und Jahresbilanz aus dem SOFORT-Auftrag. Danach Konkurrenz und Welt-Kapitel.
@@ -54,9 +55,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.
 
 - HT als Nächstes nach dem neuen Spieltest: Städte-Takt, ruhige Nachfrage und Unternehmenswert. Konkurrenz folgt danach.
-- Referenz Paris–London im Freien Spiel, Seed 17: Mit 1–2 Turboprops und beiden Profilen bleibt die Airline nach sechs Wochen liquide. Ein Billig-Turboprop verliert ab Woche 5 Reputation. Der zweite hält sie stabil.
-- Nächste Schwerpunkte nach Mauritz’ Rückmeldung: NK-Eroberungen sollen neue Verteidigungspläne ermöglichen. HT soll Kauf und Leasing vor der Wahl vergleichbar machen.
-- Risiken: Nacht und Kapitel sind im iPad-Format geprüft. iPad-Hardwaretest und weitere Kampagnenkarten stehen aus.
 
 - 2026-11-29 23:00 (CEO, Startwert): NK v0.13 (Festungsbau, Eroberungsvorschau, 10 Nächte), HT v0.16 (ruhiger Start, Airline-Profil, Kredit). Erste Sprites liegen in `assets/`.
 

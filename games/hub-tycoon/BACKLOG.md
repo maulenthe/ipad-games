@@ -7,18 +7,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.23.0:** Lounge, Stadtwerbung und Wartungshangar zeigen Kosten und geschätzte Amortisation. Das Flughafen-Panel vergleicht drei Terminalstufen.
-- **Nächster Schritt:** Jahresbilanz nach SOFORT-Auftrag 23:55. Danach folgen Konkurrenz, Welt-Kampagne und die restlichen Entscheidungsvorschauen.
-- **Spielstand:** Version 19 ergänzt neue Ausbauten und getrennte Lounge-Erlöse. Bestehende Ausbauten und historische Bilanzsummen bleiben erhalten.
-- **Technik:** Investitionsvorschau in `sim/investments.js`, Nachfrage in `demand.js` und Wochenkosten in `state.js`.
-- **Tests:** `investments.test.js` prüft lokale Nachfrage, Wartung, Lounge-Erlöse und Übernahme alter Bilanzen.
-
+- **Stand v0.24.0:** Der Bilanzknopf zeigt Monat, laufendes Jahr und letzten Jahresabschluss.
+- **Nächster Schritt:** Konkurrenz-Airline nach SOFORT-Auftrag 23:55. Ein Nachschub an weiteren Kapiteln und Entscheidungsvorschauen bleibt offen.
+- **Spielstand:** Version 20 beginnt die Jahresaufzeichnung mit der nächsten Wochenbilanz. Alte Monatsbilanzen bleiben erhalten.
+- **Technik:** `sim/year-report.js` summiert gebuchte Woche und Routen. Das Schließen einer Route sichert deren letzte Teilwoche.
+- **Tests:** `year-report.test.js` prüft Abrechnung, geschlossene Routen, Jahreswechsel und Migration.
 
 ## Als Nächstes
 
-1. **Tycoon-Wirtschaft.** Zeige in der Jahresbilanz Umsatz, Kosten, Gewinn, beste und schwächste Route sowie das Wachstum des Unternehmenswerts.
+1. **Konkurrenz.** Ergänze eine Konkurrenz-Airline auf umkämpften Routen. Zeige deren Preise und die Wirkung auf die Nachfrage.
 2. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
-3. **Druck und Übersicht.** Ergänze eine Konkurrenz-Airline auf umkämpften Routen. Wartende Figuren und Überlastung sind mit HT-024 sichtbar.
+3. **Start und Übersicht.** Prüfe den ersten Turboprop, die Verwaltung im freien Spiel und die Lesbarkeit der Flugzeuge.
 4. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die Bot-Balance auf beiden iPad-Formaten.
 
 ## Später
@@ -38,6 +37,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-029 Laufendes Jahr und Jahresabschluss – v0.24.0
 - HT-028 Investitionsvorschau und Terminalstufen – v0.23.0
 - QA: Kopfleiste bei 1180 px und Tutorial-Abschluss in Berlin–Paris – v0.22.1
 - HT-027 Nachfragekurve und Kostenvergleich vor der Preiswahl – v0.22.0
