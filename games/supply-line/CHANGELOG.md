@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.28.1 – 2026-11-30 · Das Tutorial wartet auf dich
+- **Kein Zeitdruck beim Depot:** Der Tutorial-Schritt „Baue ein Depot …“ hält den Countdown jetzt an. Welle 2 startet erst, wenn du sie selbst rufst. So bleibt der Leben-Stern der ersten Karte im Tutorial erreichbar.
+- **Das Ziel ist immer frei:** Liegt das Feld, das du bebauen sollst, unter der Tutorial-Karte, rückt die Karte nach oben links.
+
 ## v0.28.0 – 2026-11-30 · Hier brach die Front
 - **Niederlage auf der Karte:** Nach einer Niederlage pulsiert am Tor ein roter Ring mit dem Grund: „Durchbruch: leere Türme“, „zu wenig Reichweite“ oder „zu wenig Feuerkraft“.
 - **Die Lücke ist sichtbar:** Die letzte Strecke vor dem Tor, die kein Turm erreicht, läuft rot gestrichelt zum Tor. Türme ohne Munition tragen einen roten Ring.
