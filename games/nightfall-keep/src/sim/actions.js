@@ -32,8 +32,11 @@ export function buildOptions(slot) {
 /** What conquering a region would cost and bring; reason is set if it is not possible now. */
 export function conquestInfo(state, region) {
   const cost = conquestCost(region);
-  const nextApproaches = state.regions.filter((area) => area.parent === region.id && !area.owned).map((area) => area.name);
-  const info = { cost, loot: CONFIG.conquest.loot[region.ring] || 0, nextApproaches, newFronts: nextApproaches.length - 1, slots: 0, reason: null };
+  const completesRealm = !region.owned && state.regions.every((area) => area.owned || area === region);
+  const nextApproaches = state.regions.filter((area) => completesRealm ? area.ring === CONFIG.map.rings
+    : area.parent === region.id && !area.owned).map((area) => area.name);
+  const info = { cost, loot: CONFIG.conquest.loot[region.ring] || 0, completesRealm,
+    nextApproaches, newFronts: nextApproaches.length - 1, slots: 0, reason: null };
   for (const s of state.slots) if (s.regionId === region.id && s.kind === 'build') info.slots++;
   if (state.phase !== 'day') info.reason = 'Erobern geht nur bei Tag';
   else if (region.owned) info.reason = 'Diese Region gehört schon zu deinem Reich';

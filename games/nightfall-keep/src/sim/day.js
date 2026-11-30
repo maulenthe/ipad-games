@@ -1,6 +1,6 @@
 // Day-side rules: morning income, repairs, night transitions.
 import { CONFIG } from '../config.js';
-import { lastNight, victoryResult } from './campaign.js';
+import { campaignGoalMet, lastNight, victoryResult } from './campaign.js';
 import { synergyBonus } from './synergies.js';
 import { finishNightReport, openNightReport } from './night-report.js';
 import { planNight } from './waves.js';
@@ -43,9 +43,12 @@ export function morning(state) {
   if (hasDecree(state, 'blessing')) {
     state.council.mana = Math.max(state.council.mana, CONFIG.council.nodes.blessing.startMana);
   }
-  const won = survived >= lastNight(state);
+  const limit = lastNight(state);
+  const ended = limit !== null && survived >= limit;
+  const won = ended && campaignGoalMet(state);
   if (won) state.result = victoryResult(state);
-  const income = won ? 0 : morningIncome(state);
+  if (ended && !won) state.result = { objectiveMissed: true };
+  const income = ended ? 0 : morningIncome(state);
   state.report = finishNightReport(state, income);
   for (const s of state.slots) {
     const b = s.building;
@@ -62,8 +65,8 @@ export function morning(state) {
   state.strikes.length = 0;
   state.fx.length = 0;
 
-  if (won) {
-    state.phase = 'won';
+  if (ended) {
+    state.phase = won ? 'won' : 'lost';
     return;
   }
   state.gold += income;

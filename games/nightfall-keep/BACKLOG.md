@@ -8,16 +8,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.16.0:** Das Wachtor verstärkt Truppen. Feuerfallen werden am Tag gebaut. Nachts wirken Fallen und Burgsegen automatisch.
-- **Nächster Schritt:** Ergänze Kampagnenkarten mit anderen Siegzielen und den Endlosmodus. Halte das Ziel während der Partie sichtbar.
-- **Spielstand:** Version 14 entfernt alte Feuerregen-Abklingzeiten. Bereits ausgelöste Angriffe aus alten Spielständen landen. Die Morgenbilanz erfasst Fallen.
-- **Karte:** Nach der Eroberung werden Pfade und Wellenplan neu erzeugt. Erhalte Slot- und Pfad-IDs in alten Spielständen.
-- **Tests:** `tests/campaign.test.js` prüft die Kampagnenbalance. `tests/night-report.test.js` vergleicht Zusehen und Überspringen einschließlich der Niederlage.
+- **Stand v0.17.0:** Zwei Kampagnenkarten mit eigenen Zielen und Sternen. Endlos speichert die Zahl der überstandenen Nächte.
+- **Nächster Schritt:** Kündige ab Nacht 4 einen gepanzerten Gegner an. Ein Magierturm soll eine bessere Antwort sein als weitere Bogentürme. Ergänze fertige Gebäude-Sprites mit Canvas-Ersatz.
+- **Spielstand:** Version 15 erhält Kampagne, Karte und Angriffswege aus älteren Partien.
+- **Tests:** `tests/campaign.test.js` prüft die Partiezeit, die Siegziele und Angriffe nach der letzten Eroberung.
 
 ## Als Nächstes
 
-1. **Kampagne und Endlos.** Ergänze Karten mit anderen Siegzielen. Übernimm die bestehenden Partien und prüfe Laufzeit und Balance je Karte.
-2. **Bilderbuch und Freigabe.** Prüfe die Sprite-Stile, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
+1. **Gegnervielfalt.** Setze den CEO-Befund aus PR #41 um. Prüfe den Widerstand gegen Pfeile und einen Sieg mit gemischter Verteidigung per Bot.
+2. **Bilderbuch.** Prüfe die Sprites, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
+3. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
 
@@ -35,6 +35,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-026 Kronland und Steinkrone mit unterschiedlichen Zielen, Endlos mit Bestleistung – v0.17.0
 
 - NK-025 Feuerfallen, automatische Nacht und Auswertung am Morgen – v0.16.0
 

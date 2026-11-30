@@ -2,11 +2,16 @@
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { conqueredCount } from './rules.js';
+import { isShortCampaign } from './campaign.js';
 
 /** Waves definition of night n (1-based). Nights past the table reuse the last entry. */
-export function waveDef(n) {
+export function waveDef(n, campaign = 'classic') {
   const list = CONFIG.nights.waves;
-  return list[Math.min(n, list.length) - 1];
+  const base = list[Math.min(n, list.length) - 1];
+  if (campaign !== 'endless' || n <= list.length) return base;
+  const { bossEvery, bosses } = CONFIG.nights.endless;
+  const boss = n % bossEvery === 0 ? bosses[(n / bossEvery - 1) % bosses.length] : null;
+  return { ...base, boss };
 }
 
 /**
@@ -14,7 +19,7 @@ export function waveDef(n) {
  * Returns { night, attacks: [{ pathId, counts: {type: n} }], queue: [{ t, pathId, type }], next }.
  */
 export function planNight(state, n) {
-  const def = waveDef(n);
+  const def = waveDef(n, state.campaign);
   const N = CONFIG.nights;
   // Pick `dirs` distinct roads (seeded shuffle).
   const ids = state.paths.map((p) => p.id);
@@ -26,7 +31,10 @@ export function planNight(state, n) {
   const conquered = conqueredCount(state);
   const dirs = def.dirs + Math.floor(conquered / N.dirsPerRegions);
   const early = n < N.nextActNight;
-  const scale = 1 + (early ? N.perRegion : N.laterPerRegion) * conquered;
+  const { rampEvery, rampStep, maxRampSteps } = N.endless;
+  const endlessScale = state.campaign === 'endless'
+    ? Math.min(maxRampSteps, Math.max(0, Math.floor((n - N.victoryNight) / rampEvery))) * rampStep : 0;
+  const scale = 1 + (early ? N.perRegion : N.laterPerRegion) * conquered + endlessScale;
   const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
   const groupGap = early ? N.groupGap : N.laterGroupGap;
   const bossRoad = ids[0];
@@ -44,7 +52,7 @@ export function planNight(state, n) {
     }
     return start;
   }
-  const rounds = state.campaign === 'short' ? N.shortAssaults[n - 1] : 1;
+  const rounds = isShortCampaign(state) ? N.shortAssaults[n - 1] : 1;
   if (rounds > 1) {
     for (let i = 0; i < rounds; i++) {
       // Rotate the front before switching troop types. Opening patrols stay small.

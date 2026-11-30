@@ -2,7 +2,7 @@
 import { menuArt } from './menu-art.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
-import { lastNight } from './sim/campaign.js';
+import { castleProjectLevel, lastNight } from './sim/campaign.js';
 import { buildOptions, conquestBenefits, conquestInfo } from './sim/actions.js';
 import { synergyBonus } from './sim/synergies.js';
 import { councilReason, hasDecree } from './sim/council.js';
@@ -36,7 +36,8 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
   const progress = el('progress', { class: 'campaign-progress', 'aria-label': 'Überstandene Nächte' });
-  root.append(bar, progress);
+  const objective = el('p', { class: 'campaign-objective hidden' });
+  root.append(bar, progress, objective);
 
   // --- Toast ---------------------------------------------------------------
   const toast = el('div', { class: 'toast' });
@@ -89,7 +90,8 @@ export function createUI(root, handlers) {
           ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
         el('div', { class: 'home-actions' },
           ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
-          menuButton('Neues Spiel · ' + CONFIG.difficulty[chosenDifficulty].name, () => confirmNewGame(false), !canResume),
+          menuButton('Kampagne', openCampaigns, !canResume),
+          menuButton('Endlos', () => confirmNewGame(false, 'endless')),
           menuButton('Schwierigkeit wählen', openDifficulty),
           menuButton('Anleitung', openHelp),
           menuButton('Einstellungen', openSettings))),
@@ -97,17 +99,38 @@ export function createUI(root, handlers) {
     modal.firstElementChild.classList.add('home-panel');
   }
 
-  function confirmNewGame(restartGuide) {
+  function openCampaigns() {
+    const { records } = handlers.sessionInfo();
+    showMenuPanel(
+      el('h2', {}, 'Kampagne'),
+      el('div', { class: 'campaign-choices' }, ...['short', 'citadel'].map((id) => {
+        const choice = CONFIG.campaigns[id];
+        const stars = records[id + ':' + chosenDifficulty] ?? 0;
+        return el('section', {},
+          menuArt(id === 'citadel' ? 'won' : undefined),
+          el('h3', {}, choice.name),
+          el('p', {}, choice.objective),
+          ...(choice.startingGoldBonus ? [el('p', { class: 'muted' }, '+' + choice.startingGoldBonus + ' Gold zum Start')] : []),
+          ...(stars ? [el('p', { class: 'campaign-card-stars', 'aria-label': stars + ' von 3 Sternen' },
+            '★'.repeat(stars) + '☆'.repeat(3 - stars))] : []),
+          menuButton(choice.name + ' spielen', () => confirmNewGame(false, id), true));
+      })),
+      menuButton('Zurück', openMenu),
+    );
+    modal.firstElementChild.classList.add('campaign-panel');
+  }
+
+  function confirmNewGame(restartGuide, campaign = 'short') {
     const { canResume } = handlers.sessionInfo();
     const difficulty = chosenDifficulty;
     function launch() {
       closeModal();
       if (restartGuide) handlers.onGuideRestart(difficulty);
-      else handlers.onNewGame(difficulty);
+      else handlers.onNewGame(difficulty, campaign);
     }
     if (!canResume) { launch(); return; }
     showMenuPanel(
-      el('h2', {}, restartGuide ? 'Tutorial neu starten?' : 'Neues Spiel beginnen?'),
+      el('h2', {}, restartGuide ? 'Tutorial neu starten?' : CONFIG.campaigns[campaign].name + ' beginnen?'),
       el('p', {}, 'Der aktuelle Spielstand wird ersetzt.'),
       menuButton('Neu starten', launch, true),
       menuButton('Abbrechen', openMenu),
@@ -329,7 +352,7 @@ export function createUI(root, handlers) {
     buildSheet('Gebäude wählen', ...options.map(([type, def]) => {
       const cost = buildCostOf(state, type);
       const requirement = buildRequirement(state, type);
-      const rule = state.campaign === 'short' ? CONFIG.synergies.bonuses[type] : null;
+      const rule = state.campaign === 'classic' ? null : CONFIG.synergies.bonuses[type];
       const attrs = { class: 'btn option' + (state.gold < cost || requirement ? ' poor' : ''),
         'data-build': type, onclick: () => handlers.onPickBuilding(type) };
       if (requirement) attrs.disabled = '';
@@ -466,7 +489,8 @@ export function createUI(root, handlers) {
       ...(benefit && comparison.length ? [el('section', { class: 'conquest-benefit' },
         el('h4', {}, 'Mit ' + CONFIG.buildings[benefit.building].name + ' · ' + fmt(benefit.cost) + ' Gold'),
         el('ul', {}, ...comparison))] : []),
-      ...(info.nextApproaches.length ? [el('p', { class: 'opt-desc' }, 'Neue Angriffswege: ' + info.nextApproaches.join(' und ') + '.')] : []),
+      ...(info.completesRealm ? [el('p', { class: 'opt-desc' }, 'Gegner greifen über die Randregionen an.')]
+        : info.nextApproaches.length ? [el('p', { class: 'opt-desc' }, 'Neue Angriffswege: ' + info.nextApproaches.join(' und ') + '.')] : []),
       el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
         el('span', { class: 'opt-icon' }, '⚑'),
         el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Region erobern'),
@@ -479,17 +503,22 @@ export function createUI(root, handlers) {
   // --- End screen ----------------------------------------------------------
   function showEnd(state) {
     const won = state.phase === 'won';
+    const endless = state.campaign === 'endless';
     const st = state.stats;
     const result = state.result;
     const art = menuArt(state.phase);
     art.classList.add('campaign-art');
     const row = (k, v) => [el('span', {}, k), el('b', {}, fmt(v))];
     openModal(
-      el('h2', {}, won ? 'Das Reich hält stand!' : 'Die Burg ist gefallen'),
+      el('h2', {}, won ? 'Das Reich hält stand!' : result?.objectiveMissed ? 'Der Burgbau blieb unvollendet' : 'Die Burg ist gefallen'),
       art,
-      el('p', {}, won
-        ? `Du hast alle ${lastNight(state)} Nächte überstanden.`
+      el('p', {}, result?.objectiveMissed
+        ? 'Du hast zehn Nächte überstanden. Der Burgbau beim Steinmetz erreichte Stufe 3 nicht.'
+        : won ? (state.campaign === 'citadel' ? 'Deine Burg hat Stufe 3 erreicht und zehn Nächte standgehalten.'
+          : `Du hast alle ${lastNight(state)} Nächte überstanden.`)
         : `Die Gegner haben die Burg in Nacht ${state.night} eingenommen.`),
+      ...(endless ? [el('p', { class: 'campaign-card-stars' }, 'Überstandene Nächte: ' + fmt(state.night - 1)),
+        el('p', {}, 'Bestwert: ' + fmt(handlers.sessionInfo().records['endless:' + state.difficulty] ?? 0))] : []),
       won && result ? el('p', { class: 'campaign-stars', 'aria-label': result.stars + ' von 3 Sternen' },
         ...Array.from({ length: 3 }, (_, i) => el('span', { 'aria-hidden': 'true' }, i < result.stars ? '★' : '☆'))) : '',
       won && result ? el('p', {}, result.castle ? 'Die Burg hatte am Ende mindestens die Hälfte ihrer LP.' : 'Der Burg fehlte am Ende mehr als die Hälfte ihrer LP.') : '',
@@ -577,12 +606,27 @@ export function createUI(root, handlers) {
     update(state, view) {
       const day = state.phase === 'day';
       const night = state.phase === 'night';
+      const total = lastNight(state);
+      const citadel = state.campaign === 'citadel';
+      const castleLevel = citadel ? castleProjectLevel(state) : 0;
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${lastNight(state)}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.hint}`;
+      const key = `${state.campaign}|${total}|${castleLevel}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.hint}`;
       if (key === lastHud) return;
       lastHud = key;
-      progress.max = lastNight(state);
-      progress.value = state.phase === 'won' ? lastNight(state) : state.night - 1;
+      progress.classList.toggle('hidden', total === null);
+      if (total !== null) {
+        progress.max = total;
+        progress.value = state.phase === 'won' || state.result?.objectiveMissed ? total : state.night - 1;
+      }
+      objective.classList.toggle('hidden', !citadel && total !== null);
+      if (citadel) {
+        const max = CONFIG.campaigns.citadel.targetLevel;
+        const hint = castleLevel === 0 ? 'Erobere Kronstein und baue einen Steinmetz.'
+          : castleLevel < max ? 'Baue beim Steinmetz den Pfad Burgbau aus.' : 'Halte bis zum Morgen nach Nacht 10.';
+        objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + hint;
+      } else if (total === null) {
+        objective.textContent = 'Endlos · Überstanden: ' + fmt(state.night - 1);
+      }
       councilBtn.classList.toggle('hidden', !day || view.guiding);
       constructionBtn.classList.toggle('hidden', !day || view.guiding);
       reportBtn.classList.toggle('hidden', !day || !state.report || view.guiding);

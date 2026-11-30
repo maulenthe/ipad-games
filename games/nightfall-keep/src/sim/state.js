@@ -6,12 +6,15 @@ import { planNight } from './waves.js';
 import { stepNight } from './combat.js';
 import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
+import { isShortCampaign } from './campaign.js';
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'classic') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
-  const map = buildMap();
+  if (campaign !== 'classic' && !Object.hasOwn(CONFIG.campaigns, campaign)) campaign = 'short';
+  const profile = CONFIG.campaigns[campaign];
+  const map = buildMap(profile?.layout);
   const state = {
     saveVersion: SAVE_VERSION,
     difficulty,
@@ -24,7 +27,7 @@ export function createState(seed = Date.now(), difficulty = 'normal', campaign =
     nightTime: 0, // seconds since the current night began
     phase: 'day', // day | night | won | lost
     night: 1, // the upcoming (or running) night
-    gold: CONFIG.economy.startGold,
+    gold: CONFIG.economy.startGold + (profile?.startingGoldBonus ?? 0),
     council: createCouncil(),
     castle: { hp: CONFIG.castle.hp, maxHp: CONFIG.castle.hp, cd: 0 },
     regions: map.regions,
@@ -51,7 +54,7 @@ export function step(state, dt) {
   if (state.phase !== 'night') return;
   state.time += dt;
   state.nightReport.elapsed += dt;
-  const fastTail = state.campaign !== 'short' && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
+  const fastTail = !isShortCampaign(state) && state.nightReport.elapsed >= CONFIG.nights.fastTailAfter;
   const ticks = fastTail ? CONFIG.nights.fastTailSteps : 1;
   for (let i = 0; i < ticks && state.phase === 'night'; i++) stepNight(state, dt);
 }

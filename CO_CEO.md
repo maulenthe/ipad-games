@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 7/9 mit NK-026: zwei Karten mit eigenen Siegzielen und Sternen. Endlos zählt überstandene Nächte.
+- Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. Als Nächstes folgt der gepanzerte Gegner ab Nacht 4 aus CEO-Review #41. Danach stehen weitere Sprites, Turmstufen und Mauritz’ iPad-Test an.
+- HT 6/9 auf `main` nach #42. Als Nächstes folgt der Unternehmenswert im HUD.
+
 - 30.11. · HT 6/9 mit HT-025. Amsterdam erscheint ab Woche 2 mit Anschlussfrist. Wartende Figuren sind größer, und beide Tutorial-Städte sind antippbar.
 - HT als Nächstes: Unternehmenswert, Preisvorschau, Investitionen und Jahresbilanz aus dem SOFORT-Auftrag. Danach Konkurrenz und Welt-Kapitel.
 - NK 5/9 mit dem Feuerfallen-PR #41, 7/9 mit dem vorbereiteten Kampagnen-Branch. Freigabe beider Spiele braucht Mauritz’ iPad-Test.

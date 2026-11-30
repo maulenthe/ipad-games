@@ -49,13 +49,14 @@ function unit(ax, ay, bx, by) {
 }
 
 /** Builds regions and slots from config. Plain data (serialisable). */
-export function buildMap() {
+export function buildMap(layout = {}) {
   const m = CONFIG.map;
   const regions = [];
   for (let k = 0; k <= m.rings; k++) {
     const coords = ringCoords(k);
     coords.forEach(([q, r], i) => {
-      const def = m.ringRegions[k][i];
+      const base = m.ringRegions[k][i];
+      const def = { ...base, ...layout[base.key] };
       const c = regionCenter(q, r);
       regions.push({ id: regions.length, key: def.key, name: def.name, feature: def.feature ?? null,
         q, r, ring: k, x: c.x, y: c.y, owned: k === 0, parent: -1 });
@@ -115,8 +116,10 @@ export function buildMap() {
 export function buildPaths(regions, slots) {
   const m = CONFIG.map;
   const paths = [];
-  for (const src of regions) {
-    if (src.owned || src.parent < 0 || !regions[src.parent].owned) continue;
+  const frontier = regions.filter((region) => !region.owned && region.parent >= 0 && regions[region.parent].owned);
+  // Once every region is held, attackers still arrive from outside the empire.
+  const sources = frontier.length ? frontier : regions.filter((region) => region.ring === m.rings);
+  for (const src of sources) {
     const chain = [src];
     while (chain[chain.length - 1].parent >= 0) chain.push(regions[chain[chain.length - 1].parent]);
     const out = unit(regions[src.parent].x, regions[src.parent].y, src.x, src.y);
@@ -136,7 +139,7 @@ export function buildPaths(regions, slots) {
     walls.sort((a, b) => a.d - b.d);
     paths.push({
       id: paths.length, sourceId: src.id, pts, cum, length: cum[cum.length - 1], walls,
-      entryD: cum[1] + (cum[2] - cum[1]) / 2, // border between the source and the realm
+      entryD: src.owned ? cum[1] / 2 : cum[1] + (cum[2] - cum[1]) / 2,
     });
   }
   return paths;
