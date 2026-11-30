@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { companyValueBreakdown, recordCompanyValue } from '../src/sim/finance.js';
-import { planeCosts } from '../src/sim/fleet.js';
+import { planeCosts, planeResale, resaleAtAge } from '../src/sim/fleet.js';
 import { scenarioProgress } from '../src/sim/scenarios.js';
 import { createNewGame, SAVE_VERSION } from '../src/sim/state.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
@@ -10,10 +10,11 @@ import { act, runDays } from './helpers.js';
 
 test('company value includes owned planes at resale, airport investments at cost, and subtracts loans', () => {
   const state = createNewGame('free', 7);
-  const { purchase, resale, signing } = planeCosts(state, 'turboprop');
+  const { purchase, signing } = planeCosts(state, 'turboprop');
+  const resale = resaleAtAge('turboprop', 0);
   const value = () => companyValueBreakdown(state).total;
   const start = value();
-  assert.equal(start, CONFIG.economy.startCash + resale);
+  assert.equal(start, CONFIG.economy.startCash + resaleAtAge('turboprop', Infinity));
   act(state, { type: 'buyPlane', planeType: 'turboprop' });
   assert.equal(value(), start - purchase + resale);
   act(state, { type: 'buyPlane', planeType: 'turboprop', leased: true });
@@ -47,7 +48,7 @@ test('weekly settlement records value and retains a bounded chart and all-time b
 test('the third campaign star requires passengers and value, while legacy games keep their goal', () => {
   const state = createNewGame('scenario', 7);
   state.stats.delivered = CONFIG.scenario.passengers.at(-1);
-  state.cash = CONFIG.scenario.valueTarget - planeCosts(state, 'turboprop').resale - 1;
+  state.cash = CONFIG.scenario.valueTarget - planeResale(state, state.planes[0]) - 1;
   assert.equal(scenarioProgress(state).stars, 2);
   state.cash += 1;
   assert.equal(scenarioProgress(state).stars, 3);
@@ -79,4 +80,55 @@ test('economically different starting routes earn all three Berlin–Paris stars
     assert.equal(state.over.stars, 3, profile);
     assert.ok(state.day * state.secondsPerDay >= 20 * 60 && state.day * state.secondsPerDay <= 30 * 60);
   }
+});
+
+test('purchase and a week in the hangar cost operations plus a small first-week depreciation', () => {
+  const state = createNewGame('free', 7);
+  const type = 'turboprop';
+  const value = () => companyValueBreakdown(state).total;
+  const before = value();
+  const { planeId } = act(state, { type: 'buyPlane', planeType: type });
+  const plane = state.planes.find(p => p.id === planeId);
+  const purchase = CONFIG.planes[type].price;
+  const firstValue = resaleAtAge(type, 0);
+  assert.equal(before - value(), purchase - firstValue);
+  runDays(state, CONFIG.time.daysPerWeek);
+  const spending = state.lastWeek.maintenance + state.lastWeek.overhead;
+  const current = planeResale(state, plane);
+  assert.equal(current, resaleAtAge(type, 1));
+  assert.ok(current < firstValue);
+  assert.equal(before - value(), spending + purchase - current);
+  assert.ok(before - value() - spending < purchase * 0.06);
+  const beforeSale = value();
+  const cash = state.cash;
+  act(state, { type: 'sellPlane', planeId });
+  assert.equal(state.cash - cash, current);
+  assert.equal(value(), beforeSale);
+});
+
+test('owned aircraft only age down to their model floor, including after loading', () => {
+  const state = createNewGame('free', 11);
+  const type = 'turboprop';
+  const { planeId } = act(state, { type: 'buyPlane', planeType: type });
+  const weeks = CONFIG.fleet.depreciation.weeksToFloor + 10;
+  state.day = weeks * CONFIG.time.daysPerWeek;
+  const loaded = deserialize(serialize(state));
+  const owned = loaded.planes.find(p => p.id === planeId);
+  assert.equal(owned.acquiredDay, 0);
+  assert.equal(planeResale(loaded, owned), CONFIG.planes[type].price * CONFIG.planes[type].resale);
+});
+
+test('v20 migration keeps the old aircraft value, historic reports and leasing terms', () => {
+  const state = createNewGame('free', 9);
+  const { planeId } = act(state, { type: 'buyPlane', planeType: 'turboprop', leased: true });
+  for (const plane of state.planes) delete plane.acquiredDay;
+  state.saveVersion = 20;
+  const baseline = companyValueBreakdown(state);
+  const loaded = deserialize(serialize(state));
+  assert.equal(loaded.saveVersion, SAVE_VERSION);
+  assert.ok(loaded.planes.every(plane => plane.acquiredDay === null));
+  assert.equal(planeResale(loaded, loaded.planes.find(plane => plane.id === planeId)), 0);
+  assert.deepEqual(companyValueBreakdown(loaded), baseline);
+  assert.deepEqual(loaded.company, state.company);
+  assert.deepEqual(loaded.year, state.year);
 });

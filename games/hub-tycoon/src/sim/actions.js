@@ -7,7 +7,7 @@ import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
 import { chapterIncludes, chapterRestriction } from './scenarios.js';
-import { canServe, createPlane, placePlane, planeCosts, planeUnlocked } from './fleet.js';
+import { canServe, createPlane, placePlane, planeCosts, planeResale, planeUnlocked } from './fleet.js';
 
 import { upgradePrice } from './airport.js';
 import { capacity } from './demand.js';
@@ -75,6 +75,7 @@ function buyPlane(state, { planeType = 'narrow', leased = false }) {
   if (state.cash < cost) return fail(`Zu wenig Geld (${T.name} kostet jetzt ${money(cost)})`);
   state.cash -= cost;
   const plane = createPlane(state.nextId++, planeType, state.day, leased);
+  if (!leased) plane.acquiredDay = state.day;
   state.planes.push(plane);
   return { ok: true, planeId: plane.id };
 }
@@ -134,7 +135,7 @@ function sellPlane(state, { planeId }) {
     : state.planes.find((p) => p.route === null);
   if (!plane) return fail('Kein freies Flugzeug im Hangar');
   if (plane.route !== null) return fail('Erst von der Route abziehen');
-  if (!plane.leased) state.cash += planeCosts(state, plane.type).resale;
+  state.cash += planeResale(state, plane);
   state.planes = state.planes.filter((p) => p !== plane);
   return { ok: true };
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
-import { planeCosts, seatsPerWeek } from '../src/sim/fleet.js';
+import { planeCosts, resaleAtAge, seatsPerWeek } from '../src/sim/fleet.js';
 import { bankruptcyForecast, weeklyLeasing } from '../src/sim/finance.js';
 import { onboard, updatePlanes } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
@@ -27,10 +27,10 @@ function add(state, routeId, planeType) {
 test('lease costs match the route and company reports and stop after return', () => {
   const state = createState(3);
   const routeId = open(state, 'LON', 'PAR');
-  const { signing, leaseWeek, maintenance, purchase, resale } = planeCosts(state, 'turboprop');
+  const { signing, leaseWeek, maintenance, purchase } = planeCosts(state, 'turboprop');
   const comparisonWeeks = CONFIG.fleet.lease.comparisonWeeks;
   assert.ok(signing < purchase);
-  assert.ok(signing + comparisonWeeks * leaseWeek > purchase - resale);
+  assert.ok(signing + comparisonWeeks * leaseWeek > purchase - resaleAtAge('turboprop', comparisonWeeks));
   const cashBefore = state.cash;
   const { planeId } = act(state, 'addPlane', { routeId, planeType: 'turboprop', leased: true });
   const plane = state.planes.find((airframe) => airframe.id === planeId);
@@ -224,7 +224,8 @@ test('Migration preserves a v5 Narrowbody in flight and adds an empty pending de
   updatePlanes(state, plane.wait);
   state.saveVersion = 5;
   delete plane.pendingRoute;
-  const expected = { ...plane, pendingRoute: null };
+  delete plane.acquiredDay;
+  const expected = { ...plane, acquiredDay: null, pendingRoute: null };
   const restored = migrate(JSON.parse(JSON.stringify(state)));
   assert.equal(restored.saveVersion, SAVE_VERSION);
   assert.deepEqual(restored.planes[0], expected);

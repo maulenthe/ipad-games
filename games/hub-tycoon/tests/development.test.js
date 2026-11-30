@@ -85,11 +85,12 @@ test('old saves inherit milestones from delivered passengers without losing thei
   applyAction(s, { type: 'buyPlane', planeType: 'narrow' });
   s.saveVersion = 7;
   delete s.development;
+  for (const plane of s.planes) delete plane.acquiredDay;
   s.stats.delivered = CONFIG.development.passengers[2];
   const restored = deserialize(serialize(s));
   assert.equal(restored.saveVersion, SAVE_VERSION);
   assert.equal(restored.development.points, 3);
   assert.equal(recordPassengers(restored), 0);
-  assert.deepEqual(restored.planes, s.planes);
+  assert.deepEqual(restored.planes, s.planes.map(plane => ({ ...plane, acquiredDay: null })));
   assert.deepEqual(deserialize(serialize(restored)), restored);
 });

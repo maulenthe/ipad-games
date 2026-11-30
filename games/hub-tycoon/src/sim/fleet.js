@@ -7,7 +7,7 @@ import { chapterIncludes } from './scenarios.js';
 import { turnaroundFactor } from './airport.js';
 
 export function createPlane(id, type, day, leased = false) {
-  return { groundSince: day, id, type, leased, route: null, from: null, to: null,
+  return { groundSince: day, acquiredDay: null, id, type, leased, route: null, from: null, to: null,
     mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
 }
 
@@ -20,6 +20,20 @@ export function legFuelCost(state, type, distance) {
   return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor);
 }
 
+export function resaleAtAge(type, weeksOwned) {
+  const model = CONFIG.planes[type];
+  const { newResale, weeksToFloor } = CONFIG.fleet.depreciation;
+  const elapsed = Math.min(weeksToFloor, Math.max(0, weeksOwned)) / weeksToFloor;
+  return Math.round(model.price * (newResale + (model.resale - newResale) * elapsed));
+}
+
+export function planeResale(state, plane) {
+  if (plane.leased) return 0;
+  const age = plane.acquiredDay == null ? Infinity
+    : Math.floor((state.day - plane.acquiredDay) / CONFIG.time.daysPerWeek);
+  return resaleAtAge(plane.type, age);
+}
+
 export function planeCosts(state, type, route = null) {
   const model = CONFIG.planes[type];
   const lease = CONFIG.fleet.lease;
@@ -27,7 +41,7 @@ export function planeCosts(state, type, route = null) {
   const hangar = route && (state.airports[route.a].upgrades.hangar || state.airports[route.b].upgrades.hangar);
   const maintenance = Math.round(model.maintenancePerWeek * factor * (hangar ? 1 - CONFIG.airports.hangarMaintenance : 1));
   return {
-    purchase: model.price, resale: Math.round(model.price * model.resale),
+    purchase: model.price,
     signing: Math.round(model.price * lease.signingRate), leaseWeek: weeklyLeaseFee(type),
     maintenance,
   };

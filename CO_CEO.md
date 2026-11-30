@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9 mit HT-030. Der Wertvergleich zeigt Kauf und Leasing vor der Wahl. Bei neuen Maschinen verteilt sich der weitere Wertverlust auf zwei Spieljahre.
+- HT als Nächstes: Konkurrenz. Altstände behalten die bisherige Flottenbewertung und ihre Jahresberichte.
+- NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
+
 - 30.11. · HT 6/9 mit HT-029. Der Bilanzknopf zeigt das laufende Jahr, Routenvergleich und den letzten Jahresabschluss.
 - HT als Nächstes: Konkurrenz, dann Kapitel der Welt-Kampagne und die restlichen Entscheidungsvorschauen. Altstände beginnen mit der nächsten Wochenbilanz.
 - NK 8/9. Die Morgenbilanz und lesbaren Angriffsschilder sind mit #51 gemergt. Der echte iPad-Test bleibt offen.
@@ -27,11 +31,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-028. Gebäude-Sprites, Turmpfade und nähere Startkamera stehen. Der erste Tutorial-Marker für eine Region bleibt antippbar.
 - NK braucht für die Freigabe Mauritz’ Spieltest auf dem echten iPad. Der QA-Befund zur Morgenbilanz bleibt im Backlog.
-- HT 6/9 auf `main`. Als Nächstes folgt der Unternehmenswert.
 
 - 30.11. · HT 6/9 mit HT-027. Die Preisvorschau zeigt Nachfrage, Auslastung und Routengewinn, bevor der Spieler die Preisstufe übernimmt.
-- HT als Nächstes: Rendite für Investitionen, Jahresbilanz und Konkurrenz. Die Nachfragekurve arbeitet mit Direktflügen.
-- NK 7/9 auf `main`. Der vorbereitete Gebäudegrafik-Branch erreicht 8/9. Der echte iPad-Test steht für beide Spiele aus.
 
 - 30.11. · NK 7/9 mit NK-027. Schildträger ändern ab Nacht 4 die Verteidigungswahl. Vorschau und Magierturm zeigen die passende Antwort.
 - NK als Nächstes: Gebäude-Sprites, Turmstufen und Startkamera. Der iPad-Test bleibt Voraussetzung für die Freigabe.
@@ -55,8 +56,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.
 
 - HT als Nächstes nach dem neuen Spieltest: Städte-Takt, ruhige Nachfrage und Unternehmenswert. Konkurrenz folgt danach.
-
-- 2026-11-29 23:00 (CEO, Startwert): NK v0.13 (Festungsbau, Eroberungsvorschau, 10 Nächte), HT v0.16 (ruhiger Start, Airline-Profil, Kredit). Erste Sprites liegen in `assets/`.
 
 ## Vorschläge an den CEO
 

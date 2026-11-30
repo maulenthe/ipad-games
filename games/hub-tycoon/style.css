@@ -267,6 +267,11 @@ textarea {
 .acquisition-choice h3 { margin: 0 0 8px; }
 .acquisition-choice .row { gap: 5px; }
 .acquisition-choice .row b { white-space: nowrap; }
+.acquisition-value {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 3px 8px; margin: 6px 0; padding: 7px 9px; border-radius: 8px; background: var(--c-paper);
+}
+.acquisition-value strong { color: var(--c-danger); white-space: nowrap; }
 .acquisition-meter { display: block; height: 8px; width: 100%; accent-color: var(--c-accent); }
 .lease-badge { margin-left: 5px; }
 .destination-queue .meter { height: 4px; margin: 0 0 6px; }

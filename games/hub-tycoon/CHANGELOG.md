@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.25.0 – 2026-11-30 · Flugzeugkauf mit klarem Wertvergleich
+
+- Kauf und Leasing zeigen vor der Wahl die Zahlung heute, die Wochenkosten und die Änderung des Unternehmenswerts.
+- Ein gekauftes Flugzeug beginnt mit 95 % seines Kaufpreises als Wiederverkaufswert. Sein Wert sinkt über zwei Spieljahre auf 60 %. Der Vergleich zeigt den erwarteten Verkaufserlös nach zwölf Wochen.
+- In bestehenden Spielständen behält die bisherige Flotte ihren Wert. Die neue Regel gilt für weitere Käufe.
+
 ## v0.24.0 – 2026-11-30 · Wie läuft dein Geschäftsjahr?
 
 - Der Bilanzknopf zeigt jetzt auch das laufende Jahr. Vergleiche Umsatz, Kosten, Gewinn und den Unternehmenswert seit der ersten erfassten Woche.
