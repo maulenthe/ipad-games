@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 04:58 – v0.21.0, Normal, Seeds 3/7/13/17/31 (Zeit inkl. 12 s Tagesplanung)
+
+| Kampagne | Bot | Sieg | Nacht | Min. | Burg-LP min. (von 260) | Gebäude verloren | Befund |
+|---|---|---|---|---|---|---|---|
+| Kronland | passiv / gierig | 0/5 | 2 | 2 | 0 | 0–3 | Niederlage Nacht 2 |
+| Kronland | turtle / wall | 5/5 | 10 | 25,8 | 88–170 | 11–23 | Burg nimmt ab Nacht 2–5 Schaden |
+| Kronland | archer (4 Bogentürme St. 3) | 5/5 | 10 | 25,4 | 194–252 | 0–2 | dominiert weiter (Auftrag offen) |
+| Steinkrone | alle Standard-Bots | 0/5 | 10 | 25–26 | 88–260 | 0–21 | Burgbau-Ziel verfehlt, wie bisher |
+| beide | alle | – | – | – | – | – | längste Nacht 180–210 s, davon 26–32 s mit ≤ 2 Gegnern |
+| Endlos | solid (bis Nacht 90) | – | 31/72/>90/60/6 | 63 | – | 7–317 | Steigerung endet ab Nacht 60 |
+| Endlos | archer / wall / turtle | – | 17–23 / 8–26 / 8–14 | 9–16 | – | – | – |
+| Endlos neu (2 / 0,25 / 40) | solid | – | 31/36/47/40/6 | 33 | – | – | jeder Lauf endet |
+
 ## 2026-11-30 02:11 – v0.18.0, Normal, Seeds 3/7/13/17/31 (Zeit inkl. 12 s Tagesplanung)
 
 | Kampagne | Bot | Sieg | Nacht | Min. | Burg-LP verloren ab | Gebäude verloren | Befund |

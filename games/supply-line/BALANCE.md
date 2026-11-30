@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 04:58 – v0.37.0, Kampagne Normal, Seeds 1–5 (alle gleich)
+
+| Karte | passiv | Liste ohne Ausbau | Liste + Ausbau (`spend`) | erst Ausbau (`mixed`) | 6 Türme + Ausbau | 1. Lebensverlust |
+|---|---|---|---|---|---|---|
+| Kohlental | N W3 | S 4 ♥, 23,8 Min., 504 Gold übrig | S 14 ♥, 22,9 Min. | N W14 (15 T / 30 St.) | N W10 | W14 (Boss) |
+| Messingküste | N W3 | S 14 ♥, 27,4 Min. | S 14 ♥, 27,4 Min. | N W14 | N W10 | W10 |
+| Kupferschlucht | N W3 | N W14, 790 Gold übrig | S 19 ♥, 22,1 Min. | N W9 | N W10 | W7 |
+| Rostfluss | N W3 | N W15, 983 Gold übrig | S 15 ♥, 24,7 Min. | N W9 | N W10 | W7 |
+| Eisenkessel | N W3 | N W14, 551 Gold übrig | S 10 ♥, 23,3 Min. | N W12 | N W9 | W8 |
+
+Befund: Bei gleichem Turm-Gold verliert „erst Ausbau“ gegen „erst Turm“ (Kohlental 1600 vs. 1550 Gold). Kein Kampagnen-Bot nutzt den Flammenwerfer (Karte 2–5 frei). Kohlental Welle 1–13 ohne Lebensverlust.
+
 ## 2026-11-30 03:30 – v0.36.0 → v0.37.0, Kampagne, alle Schwierigkeiten (SL-029, Game-Agent)
 
 Bots: Kohlental `LAB_K`, Messingküste `OPEN_M + CHAIN_B_M`, Kupferschlucht `TESLA_K`, Rostfluss `BRIDGE_R`, Eisenkessel `BOTH_E`, alle mit Ausbau (`spend`). Seeds ändern nichts (geprüft 1–2).
