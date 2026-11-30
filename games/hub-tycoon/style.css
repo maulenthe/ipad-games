@@ -36,12 +36,16 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .hud-title { font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; font-size: 17px; }
 .hud-ver { font-weight: 500; color: var(--c-inkSoft); font-size: 13px; }
 .hud-resources {
-  flex: 1; display: flex; gap: 18px; justify-content: center; align-items: center; font-variant-numeric: tabular-nums;
+  flex: 1; min-width: 0; display: flex; gap: 18px; justify-content: center; align-items: center; font-variant-numeric: tabular-nums;
   font-size: 17px;
 }
 .hud-resources:empty { visibility: hidden; }
-.hud-pill { padding: 10px 18px; border-radius: 99px; background: var(--c-panel); box-shadow: 0 4px 16px var(--c-shadow); display: flex; gap: 13px; }
-.hud-right { display: flex; gap: 8px; }
+.hud-pill {
+  max-width: 100%; padding: 10px 18px; border-radius: 99px; background: var(--c-panel);
+  box-shadow: 0 4px 16px var(--c-shadow); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 13px;
+}
+.hud-right { display: flex; flex: none; gap: 8px; }
+.hud-right .btn { width: 48px; padding-inline: 0; }
 .hud-right .report-btn[hidden] { display: none; }
 
 .res { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
@@ -304,7 +308,8 @@ textarea {
 }
 @media (max-width: 1200px) {
   .hud-bar { gap: 8px; }
-  .hud-pill { gap: 14px; padding-inline: 14px; }
+  .hud-resources { font-size: 16px; }
+  .hud-pill { column-gap: 9px; padding-inline: 10px; }
   .hud-right { gap: 6px; }
 }
 

@@ -575,7 +575,8 @@ window.__smoke = () => {
     if (button.hidden) continue;
     const { left, right, top, bottom, width, height } = button.getBoundingClientRect();
     if (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight || width < 44 || height < 44) {
-      throw new Error('HUD button outside the viewport: ' + button.getAttribute('aria-label'));
+      const label = button.getAttribute('aria-label') ?? button.textContent;
+      throw new Error(`HUD button ${label}: ${width}×${height} at (${left}, ${top}) in ${innerWidth}×${innerHeight}`);
     }
   }
 };
