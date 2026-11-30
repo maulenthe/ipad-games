@@ -524,12 +524,14 @@ textarea {
 /* Stacking: map UI < alarm (4) < side panel, preview (5) < spotlight (5, later in the DOM) < hint, boss, coach (6) < modal (20) < toast (21). */
 .spot {
   position: absolute; left: 0; top: 0; border-radius: 14px; z-index: 5;
-  border: 3px solid var(--brass); box-shadow: 0 0 0 200vmax var(--spot-dim);
+  /* Art 2026-11-30: the tutorial frame is dashed steam white and pulses slowly. The selection
+     frame on the canvas stays solid gold, so both are different at a glance. */
+  border: 3px dashed var(--steam); box-shadow: 0 0 0 200vmax var(--spot-dim);
   transition: transform .25s ease-out, width .25s ease-out, height .25s ease-out;
-  animation: spot-pulse 1.4s ease-in-out infinite;
+  animation: spot-pulse 2.4s ease-in-out infinite;
 }
 .spot.hidden { display: none; }
-@keyframes spot-pulse { 50% { border-color: var(--gold); } }
+@keyframes spot-pulse { 50% { border-color: var(--steam-soft); } }
 .hint, .boss { z-index: 6; }
 .coach {
   position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 108px); z-index: 6;

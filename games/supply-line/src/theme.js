@@ -153,6 +153,7 @@ export const THEME = {
     'title-shade-end': 'rgba(12,15,13,0)',
     'gold-glow': 'rgba(240,192,90,0.25)', // next node of an upgrade tree
     'gold-glow-soft': 'rgba(240,192,90,0.08)',
+    'steam-soft': 'rgba(241,237,228,0.4)', // Art 2026-11-30: tutorial frame, low point of the slow pulse
     'hurt-glow': 'rgba(229,96,79,0.35)', // alarm: red edge flash, marker halo
     'front-glow': 'rgba(229,96,79,0.25)', // SL-025: banner "Front bricht" (pulse)
     'front-glow-soft': 'rgba(229,96,79,0.12)',
@@ -167,7 +168,7 @@ export const THEME = {
 export function applyTheme(el) {
   const vars = {
     bg: THEME.bg, panel: THEME.panel, line: THEME.panelLine, text: THEME.text, muted: THEME.muted,
-    accent: THEME.brass, brass: THEME.brass, copper: THEME.copper, good: THEME.ok, warn: THEME.warn, idle: THEME.idle,
+    accent: THEME.brass, brass: THEME.brass, steam: THEME.steam, copper: THEME.copper, good: THEME.ok, warn: THEME.warn, idle: THEME.idle,
     danger: THEME.danger, gold: THEME.gold, research: THEME.research, field: THEME.field, font: THEME.font,
     ...THEME.css,
   };

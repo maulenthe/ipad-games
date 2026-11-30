@@ -61,3 +61,5 @@ Musik: ruhiger Industrie-Ambient (tiefe Drones, leiser Rhythmus wie ferne Maschi
 6. Welle starten.
 7. Depot bauen, um das Netz zu vergrößern.
 8. „Welle früher rufen“ erklären. Danach frei spielen.
+
+Rahmen: Das Spotlight des Tutorials ist gestrichelt in Dampfweiß `#f1ede4` und pulsiert langsam (2,4 s). Der Auswahlrahmen eines Gebäudes ist durchgezogen in Gold. Beide sind nie gleich (Art, 2026-11-30).

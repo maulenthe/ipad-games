@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.47.1 – 2026-11-30 · Tutorial-Rahmen und Auswahl getrennt
+- **Zwei Rahmen, zwei Bedeutungen:** Der Tutorial-Rahmen ist jetzt gestrichelt und dampfweiß. Er pulsiert langsam. Der Rahmen um ein gewähltes Gebäude bleibt durchgezogen und gold. So siehst du sofort, was das Tutorial zeigt und was du gewählt hast.
+
 ## v0.47.0 – 2026-11-30 · Der Engpass hat einen Ort
 - **„Zeigen ›“ in der Bilanz:** Hatten deine Türme in der Welle zu oft keine Munition, nennt die Bilanz jetzt den Turm, der am längsten leer stand, z. B. „Engpass: Eine Armbrust stand 14 s ohne Bolzen.“ Tippe auf „Zeigen ›“. Die Kamera fährt zu diesem Turm und sein Panel öffnet sich. So weißt du sofort, wo ein Depot oder eine Fabrik fehlt.
 - Kurze Pausen unter 3 s zählen nicht. Ein abgerissener Turm zählt nicht.
