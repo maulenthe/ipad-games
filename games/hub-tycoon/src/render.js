@@ -198,16 +198,17 @@ export function createRenderer(canvas) {
   }
 
   function drawRival(state, px) {
-    const rival = state.competition;
+    const rival = state.competition ?? state.competitionPlan;
     if (!rival) return;
     const { a, b, since } = rival;
     ctx.save();
-    ctx.strokeStyle = K.rival;
+    ctx.strokeStyle = state.competition ? K.rival : K.rivalPreview;
     ctx.lineWidth = L.rival * px;
     ctx.setLineDash(L.rivalDash.map(segment => segment * px));
     arcPath(a, b, L.rivalArcBend);
     ctx.stroke();
     ctx.restore();
+    if (!state.competition) return;
 
     const { model } = CONFIG.competition;
     const aircraft = CONFIG.planes[model];

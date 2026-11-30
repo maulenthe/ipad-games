@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.26.0',
+  version: '0.27.0',
 };
 
 const BERLIN_PARIS = {
@@ -158,6 +158,7 @@ export const CONFIG = {
     name: 'Nordlicht Air',
     modes: ['free', 'alpine'],
     firstWeek: 24,
+    leadWeeks: 2,
     minWeeklyPassengers: 30,
     model: 'narrow',
     tier: 'low',

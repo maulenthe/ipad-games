@@ -15,6 +15,7 @@ import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, monthReport, yearReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel } from './panels.js';
 import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyForecast, companyValueBreakdown } from './sim/finance.js';
+import { rivalNotice } from './sim/competition.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
 import { nextCityAnnouncement, nextConnectionNotice } from './sim/city-rhythm.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
@@ -183,6 +184,11 @@ const ui = createUI(document.getElementById('ui'), {
       fitToCities([...state.unlocked, city.id], C.cityNoticeTop);
     }
   },
+  onRivalNotice({ a, b }) {
+    const route = state.routes.find(r => pairKey(r.a, r.b) === pairKey(a, b));
+    fitToCities([a, b], C.cityNoticeTop);
+    select(route ? { kind: 'route', id: route.id } : null);
+  },
   onFinance() { openFinance(false); },
   onCompany() { ui.openModal(...companyPanel(state, meta.freeCompanyBest, ui.closeModal)); },
   onReputation() { ui.openModal(...reputationPanel(state, ui.closeModal)); },
@@ -258,7 +264,7 @@ function updateHud() {
   const forecast = bankruptcyForecast(state);
   const warning = forecast !== null && forecast <= CONFIG.economy.bankruptcyWarningWeeks ? forecast : null;
   const notice = nextCityAnnouncement(state) ?? nextConnectionNotice(state);
-  ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state), notice);
+  ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state), notice, rivalNotice(state));
   if (started && !scenarioFor(state.mode) && state.company.best > (meta.freeCompanyBest ?? 0)) {
     meta.freeCompanyBest = state.company.best;
     saver.saveMeta(meta);
@@ -456,6 +462,10 @@ function openFinance(confirm) {
   ui.openModal(...financePanel(state, {
     confirm,
     close: confirm ? () => openFinance(false) : ui.closeModal,
+    showRoute(id) {
+      ui.closeModal();
+      select({ kind: 'route', id });
+    },
     request() {
       if (!confirm) { openFinance(true); return; }
       if (dispatch({ type: 'takeLoan' }).ok) {

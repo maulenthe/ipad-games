@@ -7,18 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.26.0:** Nordlicht Air konkurriert nach 24 Wochen in Alpenkreuz und im Freien Spiel. Preis und abwandernde Direktbuchungen stehen in der Routenvorschau.
-- **Nächster Schritt:** Freigegebene Sprites für Gates und Wartungshangar einbinden. Danach restliche Entscheidungsvorschauen und Welt-Kampagne.
-- **Spielstand:** Version 22 speichert die Route von Nordlicht Air. Bei Altständen entscheidet erst die nächste Wochenbilanz über den Einstieg.
-- **Technik:** `sim/competition.js` begrenzt die abwandernden Buchungen auf den Anteil am Markt und die Sitzplätze des Konkurrenzflugzeugs.
-- **Tests:** `competition.test.js` prüft Markteintritt, Buchungen, Preisvorschau und Migration. Die Kampagnen-Bots prüfen beide Profile mit Kauf und Leasing.
+- **Stand v0.27.0.** Das Finanzfenster zeigt den größten Wochenverlust und verlinkt die betroffene Route. Nordlicht Air kündigt den Start zwei Wochen vorher an.
+- **Spielstand.** Version 23 speichert auch die Ankündigung. Eine bereits aktive Konkurrenzroute bleibt erhalten. Bis zur nächsten Wochenbilanz nutzen alte Spielstände ihre vorhandenen Routenwerte.
+- **Tests.** Die Tests prüfen Wochenbilanz, Hangarkosten, Vorlauf und Migration. Die Kampagnen-Bots decken beide Profile mit Kauf und Leasing ab.
 
 ## Als Nächstes
 
-1. **Flughafen-Ausbau.** Binde die freigegebenen Grafiken für Gates und Wartungshangar ein.
-2. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
-3. **Start und Übersicht.** Prüfe, wann der erste Turboprop Passagiere ans Ziel bringt, und verbessere die Lesbarkeit der Flugzeuge.
-4. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die Bot-Balance auf beiden iPad-Formaten.
+1. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
+2. **Welt-Kampagne.** Ein Kapitel „Transatlantik“ mit Widebody, Route nach Nordamerika, Ziel, Sternen und Bot-Test. Weitere Kontinente folgen nach v1.0 gemäß CEO-Empfehlung.
+3. **Grafik und Übersicht.** Binde die freigegebenen Grafiken für den Flughafen-Ausbau ein und verbessere die Lesbarkeit der Flugzeuge. Prüfe, wann der erste Turboprop Passagiere ans Ziel bringt.
 
 ## Später
 
@@ -37,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-033 Wochenverlust und Vorlauf für Nordlicht Air – v0.27.0
 - HT-031 Nordlicht Air und Preisvergleich auf umkämpften Routen – v0.26.0
 - HT-032 Startwirtschaft und klare Pleite-Warnung – v0.25.1
 - HT-030 Kauf und Leasing mit Wertvorschau – v0.25.0

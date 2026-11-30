@@ -5,9 +5,17 @@ import { distanceKm } from './geo.js';
 
 const C = CONFIG.competition;
 
-/** Enter one established market. Keep that route even if the player later leaves it. */
-export function chooseRivalRoute(state, weekNo) {
-  if (state.over || state.competition || !C.modes.includes(state.mode) || weekNo < C.firstWeek) return null;
+/** Pick one established market and give the player time to adjust. */
+export function updateCompetition(state, weekNo) {
+  if (state.over || state.competition || !C.modes.includes(state.mode)) return null;
+  if (state.competitionPlan) {
+    const { a, b, opensOn } = state.competitionPlan;
+    if (state.lastDay < opensOn) return null;
+    state.competition = { a, b, since: opensOn };
+    state.competitionPlan = null;
+    return { kind: 'started', a, b };
+  }
+  if (weekNo < C.firstWeek - C.leadWeeks) return null;
   if (state.mode === 'free' && !state.quietStart) return null;
   let busiest = null;
   let passengers = C.minWeeklyPassengers - 1;
@@ -18,7 +26,17 @@ export function chooseRivalRoute(state, weekNo) {
     busiest = route;
     passengers = served;
   }
-  return busiest ? { a: busiest.a, b: busiest.b, since: state.lastDay } : null;
+  if (!busiest) return null;
+  const { a, b } = busiest;
+  state.competitionPlan = { a, b, opensOn: state.lastDay + C.leadWeeks * CONFIG.time.daysPerWeek };
+  return { kind: 'announced', a, b };
+}
+
+export function rivalNotice(state) {
+  const plan = state.competitionPlan;
+  if (state.over || !plan) return null;
+  const weeks = Math.ceil((plan.opensOn - state.lastDay) / CONFIG.time.daysPerWeek);
+  return { a: plan.a, b: plan.b, weeks };
 }
 
 export function rivalOnRoute(state, a, b) {

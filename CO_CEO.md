@@ -5,15 +5,13 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 7/9 mit HT-033. Die Pleitewarnung zeigt den größten Wochenverlust und öffnet die Route. Nordlicht Air meldet Strecke und Preis zwei Wochen vor dem Start.
+- Als Nächstes zeigt HT die Vorschau für Hub, Profil und Route oder Takt. Altstände behalten eine aktive Konkurrenzroute und nutzen bis zur nächsten Bilanz die vorhandenen Routenwerte.
 - 30.11. · NK 8/9 mit NK-036. Der Angriffsdruck in Endlos wächst sichtbar. Fünf Bot-Partien enden bis Nacht 44, Median 36.
 - NK ist nach dem Merge von NK-035 und NK-036 v1.0-Kandidat. Festungsbau-Balance und Mauritz’ Freigabe auf dem iPad stehen aus.
-- 30.11. · NK 8/9 mit NK-035. Steinkrone Nacht 6 endet in 74–89 s. Zeitraffer beschleunigt den letzten Anmarsch. Das HUD hält Ziel und Schildträger-Tipp von der Karte frei.
-- NK als Nächstes: Endlos-Balance, dann Festungsbau. Die Freigabe auf Mauritz’ iPad steht offen.
-- HT 7/9. Nordlicht Air ist gemergt. Warnungen, Entscheidungsvorschauen und Transatlantik folgen laut Tagesreview.
 
 - 30.11. · NK 8/9 mit NK-034. Die Morgenbilanz zeigt, welches Gebäude Schaden nahm. Ein Haken zeigt die unversehrte Burg. Alte Spielstände behalten ihre Berichte.
 - NK als Nächstes: iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
-- HT 7/9. Nordlicht Air ist gemergt. Als Nächstes folgen Warnungen mit Ursache und Vorlauf.
 
 - 30.11. · NK 8/9 mit NK-031. Fünf Baukarten zeigen Gebäude, Kosten und Wirkung auf einen Blick. Die Platzierung zeigt den Nachbarschaftsbonus.
 - NK als Nächstes: iPad-Spieltest und freigegebenes Schamanenbild. Die ersten Nächte sowie der Wald- oder Steinbruchausbau eignen sich für den Spieltest.
