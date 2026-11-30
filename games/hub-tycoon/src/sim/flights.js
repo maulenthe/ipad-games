@@ -1,11 +1,11 @@
 // Aircraft movement, boarding and delivery.
 import { CONFIG } from '../config.js';
-import { hasDevelopment, recordPassengers } from './development.js';
+import { recordPassengers } from './development.js';
 import { distanceKm } from './geo.js';
 import { noteHappy, noteUnhappy, pushEvent, routeAdd, routeById } from './state.js';
 import { isHub, nextHop } from './network.js';
 import { addWaiting } from './demand.js';
-import { placePlane } from './fleet.js';
+import { legFuelCost, placePlane } from './fleet.js';
 
 /** Ticket price for one passenger over distKm at a price tier. */
 export function fare(distKm, tier = 'normal', profile = 'classic') {
@@ -42,8 +42,7 @@ function depart(state, plane) {
   board(state, plane, route0?.tier ?? 'normal');
   const T = CONFIG.planes[plane.type];
   const dist = distanceKm(plane.from, plane.to);
-  const factor = hasDevelopment(state, 'fuel') ? CONFIG.development.nodes.fuel.factor : 1;
-  const fuel = Math.round(dist * T.fuelPerKm * factor);
+  const fuel = legFuelCost(state, plane.type, dist);
   state.cash -= fuel;
   state.week.fuel += fuel;
   const route = routeById(state, plane.route);

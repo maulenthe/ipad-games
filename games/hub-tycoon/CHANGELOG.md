@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.22.0 – 2026-11-30 · Ticketpreise vor der Wahl vergleichen
+
+- Öffne eine Route und tippe auf „Preise vergleichen“. Die Kurve zeigt, wie viele Passagiere bei jeder Preisstufe voraussichtlich buchen.
+- Der Regler zeigt, wie sich Auslastung, Umsatz und Routengewinn pro Woche ändern. Deine Route übernimmt den Preis erst nach der Bestätigung.
+- Die Schätzung berücksichtigt Sitzplätze, Treibstoff, Wartung, Leasing und Gebühren. Bestehende Routen behalten ihre Preise.
+
 ## v0.21.0 – 2026-11-30 · Deinen Unternehmenswert verfolgen
 
 - Die Kopfleiste zeigt deinen Unternehmenswert und seinen Wochenverlauf. Tippe auf die Zahl, um Kasse, Eigenflotte, Flughafenausbau und Restschuld getrennt zu sehen.

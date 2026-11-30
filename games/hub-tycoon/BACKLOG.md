@@ -7,15 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.21.0:** Der Unternehmenswert zeigt Vermögen, Restschuld und Verlauf. In neuen Kampagnenpartien zählt er für den dritten Stern.
-- **Nächster Schritt:** Preisvorschau mit Nachfrage und Wochengewinn. Danach folgen Investitionen und Jahresbilanz gemäß SOFORT-Auftrag 23:55.
+- **Stand v0.22.0:** Preisregler und Nachfragekurve zeigen die erwartete Wirkung vor der Bestätigung.
+- **Nächster Schritt:** Investitionen mit Rendite-Anzeige. Danach folgen Jahresbilanz und Konkurrenz gemäß SOFORT-Auftrag 23:55.
 - **Spielstand:** Version 18 beginnt den Wertverlauf beim Laden. Laufende Kampagnen behalten ihre Sternziele.
 - **Technik:** Alle Aktionen laufen über `src/sim/actions.js`. Nachfrage steht in `demand.js`, Vermittlung in `network.js`, Abflug und Umrüstung in `flights.js`.
-- **Tests:** `tests/company-value.test.js` prüft Bewertung, Wochenverlauf, Sternziel und Migration. Die Balance-Bots decken beide Profile ab.
+- **Tests:** `tests/route-forecast.test.js` prüft Nachfrage, Auslastung und Kosten einschließlich Leasing. Die Balance-Bots decken beide Profile ab.
 
 ## Als Nächstes
 
-1. **Tycoon-Wirtschaft.** Erweitere die Preisvorschau. Danach folgen Investitionen und Jahresbilanz.
+1. **Tycoon-Wirtschaft.** Ergänze Investitionen mit Rendite und Jahresbilanz.
 2. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
 3. **Druck und Übersicht.** Ergänze eine Konkurrenz-Airline auf umkämpften Routen. Wartende Figuren und Überlastung sind mit HT-024 sichtbar.
 4. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die Bot-Balance auf beiden iPad-Formaten.
@@ -36,6 +36,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- HT-027 Nachfragekurve und Kostenvergleich vor der Preiswahl – v0.22.0
 
 - HT-026 Unternehmenswert im HUD, Wochenverlauf und Wertziel für den dritten Stern – v0.21.0
 

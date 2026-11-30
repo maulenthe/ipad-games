@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9 mit HT-027. Die Preisvorschau zeigt Nachfrage, Auslastung und Routengewinn, bevor der Spieler die Preisstufe übernimmt.
+- HT als Nächstes: Rendite für Investitionen, Jahresbilanz und Konkurrenz. Die Nachfragekurve arbeitet mit Direktflügen.
+- NK 7/9 auf `main`. Der vorbereitete Gebäudegrafik-Branch erreicht 8/9. Der echte iPad-Test steht für beide Spiele aus.
+
 - 30.11. · HT 6/9 mit HT-026. Der Unternehmenswert steht im HUD und zählt für den dritten Stern und den Bestwert.
 - HT als Nächstes: Preisvorschau, Investitionen und Jahresbilanz. Danach folgen Konkurrenz und weitere Kapitel.
 - NK 7/9 auf `main` nach #43. Für beide Spiele steht der echte iPad-Test aus.

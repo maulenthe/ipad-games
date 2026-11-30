@@ -63,6 +63,19 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 }
 .value-chart.compact { width: 30px; height: 18px; gap: 2px; padding: 0; }
 .value-range { display: flex; justify-content: space-between; margin: 4px 0 12px; }
+.price-curve { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+.price-control {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 8px;
+  padding: 8px 0; border-bottom: 1px solid var(--c-panelLine);
+}
+.price-control input {
+  grid-column: 1 / -1; width: 100%; min-height: 44px; accent-color: var(--c-accent); cursor: pointer;
+  margin: 0;
+}
+.price-metrics b { white-space: nowrap; }
+.price-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.panel:has(.price-curve) h3 { margin: 12px 0 6px; }
+.price-metrics .row { padding-block: 4px; }
 @media (max-width: 1240px) {
   .hud-pill .hud-weekly { display: none; }
 }

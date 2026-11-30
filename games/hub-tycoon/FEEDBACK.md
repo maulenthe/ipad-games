@@ -16,7 +16,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   3. **Ringe ersetzen:** Die Überlastungs-Ringe ergeben für den Spieler keinen Sinn. Entferne sie. Zeige stattdessen die Wartenden als Figuren-Balken je Ziel (Farbe = Zielstadt, schon beauftragt). Läuft ein Terminal über, erscheint ein rotes Schild mit Countdown („Überfüllt · Ruf sinkt in 2 Tagen“) und dem Tipp, was hilft (mehr Flüge, größeres Flugzeug, Terminal-Ausbau). → HT-024 setzt diese Anzeige um.
   4. **Mehr Tycoon (Wirtschaft):** Der Spieler soll sich als Unternehmer fühlen. Baue in dieser Reihenfolge, jeweils mit Vorschau der Wirkung:
      a) **Unternehmenswert als Hauptzahl** im HUD (Kasse + Flotte + Flughafen-Ausbau − Kredit), mit Verlauf als kleinem Diagramm. → HT-026 nutzt den Wert für den dritten Stern und den Bestwert im Freien Spiel.
-     b) **Preis je Route mit sichtbarer Nachfragekurve:** Schieberegler zeigt vorher Auslastung, Umsatz und Gewinn pro Woche.
+     b) **Preis je Route mit sichtbarer Nachfragekurve:** Schieberegler zeigt vorher Auslastung, Umsatz und Gewinn pro Woche. → HT-027 ergänzt Vorschau und Bestätigung.
      c) **Investitionen mit Rendite-Anzeige:** Lounge, Marketing je Stadt (mehr Nachfrage), Wartungshangar (weniger Kosten). Jede zeigt „Kosten · zahlt sich aus in X Wochen“.
      d) **Jahresbilanz** als Karte: Umsatz, Kosten, Gewinn, beste und schlechteste Route, Wachstum des Unternehmenswerts.
   Konkurrenz-KI kommt danach und nutzt dieselben Preise und Routen.

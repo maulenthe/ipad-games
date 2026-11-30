@@ -17,6 +17,7 @@ import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
 import { bankruptcyForecast, companyValueBreakdown, loanPayment, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
+import { priceForecast } from './sim/route-forecast.js';
 
 function symbol(cityId) {
   return symbolIcon(cityId);
@@ -203,12 +204,10 @@ export function routePanel(state, routeId, ctx) {
         el('button', { class: 'btn close', onclick: ctx.close }, '✕')),
       el('p', { class: 'muted' }, `${int(dist)} km`),
       routeMonth(monthNo, monthly),
-      priceLock ? row('Ticketpreis', fare(dist, r.tier, state.profile) + ' €') : el('h4', {}, 'Ticketpreis'),
-      !priceLock ? el('div', { class: 'seg' }, ...P.tiers.map((t) => el('button', {
-        class: `btn seg-btn ${r.tier === t ? 'active' : ''}`,
-        onclick: () => ctx.dispatch({ type: 'setPriceTier', routeId: r.id, tier: t }),
-      }, el('span', {}, P[t].name), el('small', {}, `${fare(dist, t, state.profile)} €`)))) : null,
-      el('p', { class: 'muted' }, priceLock ?? TIER_HINT[r.tier]),
+      row('Ticketpreis', exactPrice(fare(dist, r.tier, state.profile))),
+      priceLock ? el('p', { class: 'muted' }, priceLock) : el('button', {
+        class: 'btn wide', 'data-price-preview': '', onclick: () => ctx.openPrice(r.id),
+      }, 'Preise vergleichen'),
       el('div', { class: 'planes' },
         el('div', { class: 'plane-count' }, el('span', { class: 'big' }, String(planes.length)), ` ${planes.length === 1 ? 'Flugzeug' : 'Flugzeuge'}`),
         el('button', { class: 'btn', onclick: () => ctx.dispatch({ type: 'unassignPlane', routeId: r.id }), disabled: planes.length === 0 ? '' : null }, '－')),
@@ -458,6 +457,86 @@ export function companyPanel(state, freeRecord, close) {
     state.mode === 'free' && freeRecord ? row('Bestwert im Freien Spiel', exactPrice(freeRecord)) : null,
     state.company.starTarget ? row('Zielwert für den dritten Stern', exactPrice(state.company.starTarget)) : null,
     el('button', { class: 'btn wide', onclick: close }, 'Schließen'),
+  ];
+}
+
+function drawPriceCurve(canvas, estimates, selected) {
+  const ctx = canvas.getContext('2d');
+  const width = canvas.width / 2;
+  const height = canvas.height / 2;
+  const color = THEME.color;
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const baseline = height - 24;
+  const minPrice = estimates[0].price;
+  const priceRange = Math.max(1, estimates.at(-1).price - minPrice);
+  const peak = Math.max(1, ...estimates.map(({ demand }) => demand));
+  const points = estimates.map(estimate => ({
+    x: 34 + (estimate.price - minPrice) / priceRange * (width - 68),
+    y: baseline - estimate.demand / peak * (baseline - 25),
+    estimate,
+  }));
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = color.panelLine;
+  ctx.beginPath();
+  ctx.moveTo(10, baseline);
+  ctx.lineTo(width - 10, baseline);
+  ctx.stroke();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = color.accent;
+  ctx.beginPath();
+  for (const { x, y } of points) ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.font = '600 12px ' + THEME.font;
+  ctx.textAlign = 'center';
+  for (const { x, y, estimate } of points) {
+    ctx.beginPath();
+    ctx.arc(x, y, estimate === selected ? 5 : 3, 0, Math.PI * 2);
+    ctx.fillStyle = color.accent;
+    ctx.fill();
+    ctx.fillStyle = color.ink;
+    ctx.fillText(int(estimate.demand), x, y - 10);
+    ctx.fillText(exactPrice(estimate.price), x, height - 5);
+  }
+}
+
+export function pricePanel(state, route, { apply, close }) {
+  const estimates = priceForecast(state, route);
+  const current = estimates.find(estimate => estimate.tier === route.tier);
+  const canvas = el('canvas', { class: 'price-curve', width: 840, height: 220, role: 'img',
+    'aria-label': 'Nachfrage pro Woche. ' + estimates.map(({ price, demand }) =>
+      int(demand) + ' Passagiere bei ' + exactPrice(price)).join('. ') });
+  const metrics = el('div', { class: 'price-metrics', 'aria-live': 'polite' });
+  const tierText = el('strong', { class: 'price-choice' });
+  const slider = el('input', { id: 'route-price-slider', type: 'range', min: 0, max: estimates.length - 1, step: 1,
+    value: P.tiers.indexOf(route.tier), oninput: () => refresh() });
+  const compare = (before, after, format) => before === after ? format(after) : format(before) + ' → ' + format(after);
+
+  function refresh() {
+    const next = estimates[Number(slider.value)];
+    tierText.textContent = P[next.tier].name + ' · ' + exactPrice(next.price);
+    slider.setAttribute('aria-valuetext', tierText.textContent);
+    metrics.replaceChildren(
+      row('Nachfrage', compare(current.demand, next.demand, int)),
+      row('Auslastung', compare(current.load, next.load, n => int(n) + ' %')),
+      row('Umsatz', compare(current.revenue, next.revenue, money)),
+      row('Routengewinn', compare(current.profit, next.profit, money), next.profit < 0 ? 'bad' : 'good'),
+      el('p', { class: 'muted' }, TIER_HINT[next.tier]));
+    drawPriceCurve(canvas, estimates, next);
+  }
+  refresh();
+  return [
+    el('h2', {}, 'Ticketpreis vergleichen'),
+    el('p', { class: 'muted' }, routeName(route)),
+    el('h3', {}, 'Nachfrage pro Woche'),
+    canvas,
+    el('div', { class: 'price-control' }, el('label', { for: slider.id }, 'Preisstufe'), tierText, slider),
+    el('h3', {}, 'Vorschau pro Woche'),
+    metrics,
+    el('p', { class: 'muted' }, 'Schätzung für Direktflüge mit der aktuellen Flotte.'),
+    el('div', { class: 'price-actions' },
+      el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
+      el('button', { class: 'btn wide accent', onclick: () => apply(estimates[Number(slider.value)].tier) }, 'Preis übernehmen')),
   ];
 }
 
