@@ -129,9 +129,16 @@ textarea {
 .toast {
   position: absolute; left: 50%; bottom: calc(var(--safe-b) + 96px); transform: translate(-50%, 16px);
   padding: 12px 20px; border-radius: 14px; background: var(--c-ink); color: var(--c-white); font-weight: 600;
-  opacity: 0; transition: opacity .2s ease-out, transform .2s ease-out; pointer-events: none;
+  opacity: 0; transition: opacity .2s ease-out, transform .2s ease-out;
 }
+#ui > .toast { pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.city-toast {
+  display: flex; align-items: center; gap: 9px; white-space: nowrap;
+  background: var(--c-panel); color: var(--c-ink); box-shadow: 0 4px 20px var(--c-shadow);
+  border: 1px solid var(--c-panelLine);
+}
+.city-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
 .week-band {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 72px); transform: translate(-50%, -8px);
   padding: 6px 16px; border-radius: 99px; background: var(--c-panel); box-shadow: 0 4px 14px var(--c-shadow);
@@ -376,6 +383,7 @@ textarea {
   background: var(--c-panel); color: var(--c-ink); box-shadow: 0 4px 16px var(--c-shadow);
   font-size: 14px; pointer-events: none !important;
 }
+.scenario-objective.with-city { width: min(308px, 76vw); }
 .scenario-objective.with-atlantic { width: min(310px, 44vw); }
 .scenario-objective:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 148px); }
 .scenario-objective:not(.hidden) ~ .week-band { display: none; }
@@ -386,10 +394,18 @@ textarea {
 .scenario-objective.with-value:not(.hidden) ~ .hint { transform: translate(-50%, 22px); }
 .value-objective { margin: 4px 0 0; color: var(--c-inkSoft); font-size: 12px; }
 .scenario-objective .city-notice {
-  display: flex; align-items: center; justify-content: center; gap: 7px;
-  width: 100%; min-height: 44px; padding: 6px; pointer-events: auto;
-  background: var(--c-hintBg); color: var(--c-ink); font-size: 14px;
+  display: flex; align-items: center; gap: 7px; text-align: left;
+  width: 100%; min-height: 44px; padding: 6px 8px; pointer-events: auto;
+  background: var(--c-hintBg); color: var(--c-ink); font-size: 14px; white-space: nowrap;
 }
+.city-notice-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.city-countdown {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 3px 6px; background: var(--c-panel); border-radius: 99px; font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.city-countdown.due { background: var(--c-queueAlert); color: var(--c-white); }
+.city-countdown .ico { color: inherit; }
 .scenario-objective.with-goals .city-notice { margin-top: 7px; }
 .scenario-objective .rival-notice {
   display: flex; align-items: center; gap: 6px; justify-content: space-between;

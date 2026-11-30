@@ -10,8 +10,19 @@ import { createDevelopment } from './development.js';
 import { newUpgrades } from './airport.js';
 import { initCompany } from './finance.js';
 import { initYearReport } from './year-report.js';
+import { cityArrivalText } from './city-rhythm.js';
+import { CITIES } from './geo.js';
 
 const STEPS = {
+  23: (s) => {
+    // Restore the city marker for historical arrival notifications.
+    const ids = new Map(CITIES.map(city => [cityArrivalText(city), city.id]));
+    for (const event of s.events) {
+      const id = ids.get(event.text);
+      if (id) event.cityId = id;
+    }
+    return s;
+  },
   22: (s) => ({ ...s, competitionPlan: null }),
   21: (s) => ({ ...s, competition: null }),
   20: (s) => {

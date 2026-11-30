@@ -32,6 +32,14 @@ export function nextConnectionNotice(state) {
   return null;
 }
 
+export function cityNotice(state) {
+  return nextConnectionNotice(state) ?? nextCityAnnouncement(state);
+}
+
+export function cityArrivalText(city) {
+  return `Neue Stadt: ${city.name}`;
+}
+
 export function newConnection(state, id) {
   const established = state.unlocked.filter(city => city !== id && !state.airports[city].connection);
   let dest = established[0];

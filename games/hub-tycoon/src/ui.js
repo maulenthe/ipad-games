@@ -4,6 +4,7 @@ import { CONFIG, GAME } from './config.js';
 import { int, money } from './sim/format.js';
 import { CITY } from './sim/geo.js';
 import { profileForecast } from './sim/route-forecast.js';
+import { destinationColor } from './shapes.js';
 
 export const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -29,6 +30,7 @@ const ICONS = {
   chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
   development: '<path d="M6 18v-5m6 5V9m6 9V5M5 9l5-4 4 1 5-4"/>',
   plane: '<path d="M3 13.5l18-6-6 13-2.6-6.4z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 };
 
 export function icon(name, size = 20) {
@@ -36,6 +38,19 @@ export function icon(name, size = 20) {
   span.className = 'ico';
   span.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[name] ?? ''}</svg>`;
   return span;
+}
+
+function cityDot(cityId) {
+  return el('span', { class: 'city-dot', 'aria-hidden': 'true', style: `background:${destinationColor(cityId)}` });
+}
+
+function cityNoticeButton(city, onSelect) {
+  const days = int(city.days);
+  const label = CITY[city.id].name + (city.open ? ' verbinden' : ' öffnet');
+  const countdown = city.open ? `${days} ${days === '1' ? 'Tag' : 'Tage'}` : `in ${days} ${days === '1' ? 'Tag' : 'Tagen'}`;
+  return el('button', { class: 'btn city-notice', onclick: () => onSelect(city), 'aria-label': `${label}, ${countdown}` },
+    cityDot(city.id), el('span', { class: 'city-notice-label' }, label),
+    el('b', { class: 'city-countdown' + (city.open ? ' due' : '') }, icon('clock', 14), countdown));
 }
 
 export function valueChart(history, compact = false) {
@@ -98,14 +113,15 @@ export function createUI(root, handlers) {
   let sideKey = '';
 
   // --- Toast ---------------------------------------------------------------
-  const toast = el('div', { class: 'toast' });
+  const toast = el('div', { class: 'toast', role: 'status' });
   const weekBand = el('div', { class: 'week-band' });
   const dev = el('div', { class: 'dev card hidden', style: 'position:absolute;right:14px;bottom:14px;padding:8px 12px;pointer-events:none' });
   root.append(toast, weekBand, dev);
   let bandTimer = 0;
   let toastTimer = 0;
-  function showToast(text) {
-    toast.textContent = text;
+  function showToast(text, cityId) {
+    toast.classList.toggle('city-toast', Boolean(cityId));
+    toast.replaceChildren(...(cityId ? [cityDot(cityId), text] : [text]));
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
@@ -364,9 +380,7 @@ export function createUI(root, handlers) {
       objective.classList.toggle('with-atlantic', Boolean(progress?.passengerLabel));
       const opening = Boolean(progress) && Number.isInteger(minute);
       objective.classList.toggle('opening', opening);
-      const notice = city ? el('button', { class: 'btn city-notice', onclick: () => handlers.onCityNotice(city) },
-        icon('plane', 17), CITY[city.id].name + (city.open ? ' verbinden · ' : ' · neu in ')
-        + city.days + (city.days === 1 ? ' Tag' : city.open ? ' Tage' : ' Tagen')) : null;
+      const notice = city ? cityNoticeButton(city, handlers.onCityNotice) : null;
       const arrival = rival ? el('button', { class: 'btn rival-notice', onclick: () => handlers.onRivalNotice(rival) },
         icon('plane', 17), el('span', { class: 'rival-notice-route' }, el('strong', {}, CONFIG.competition.name + ' plant'),
           `${CITY[rival.a].name}–${CITY[rival.b].name}`),
