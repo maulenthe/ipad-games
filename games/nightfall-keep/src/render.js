@@ -12,6 +12,7 @@ import { castleProjectLevel } from './sim/campaign.js';
 const A = THEME.accent;
 const TAU = Math.PI * 2;
 const firstPaths = Object.fromEntries(Object.entries(CONFIG.upgrades).map(([type, paths]) => [type, Object.keys(paths)[0]]));
+const enemySpriteVariants = { shieldbearer: 'shieldbearer-v3', ogre: 'ogre-v3', bat: 'bat-v3' };
 const BUILD_ANIM = 0.4; // seconds: scaffold -> finished building
 const COIN_ANIM = 1.4;
 const STATIC_SCALE = 1; // offscreen pixels per world unit
@@ -25,7 +26,8 @@ const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 export function createRenderer(canvas) {
   const archerSprite = loadSprite('tower-archer');
   const mageSprite = loadSprite('tower-mage');
-  const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type => [type, loadSprite('enemy-' + type)]));
+  const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type =>
+    [type, loadSprite(`enemy-${enemySpriteVariants[type] ?? type}`)]));
   const farmSprite = loadSprite('farm');
   const mineSprite = loadSprite('gold-mine');
   const lumberSprite = loadSprite('lumber-camp');
@@ -99,7 +101,7 @@ export function createRenderer(canvas) {
     for (const p of state.paths) { c.moveTo(p.pts[0].x, p.pts[0].y); c.lineTo(p.pts[1].x, p.pts[1].y); }
     c.strokeStyle = pal.roadEdge; c.lineWidth = 30; c.stroke();
     c.strokeStyle = pal.road; c.lineWidth = 24; c.stroke();
-    c.strokeStyle = mix(THEME.painted.pathDay, THEME.painted.pathNight, t, 0.55);
+    c.strokeStyle = alpha(THEME.painted.pathDay, 0.55 * (1 - t));
     c.lineWidth = 9; c.stroke();
     const shade = mix(THEME.painted.groveDay, THEME.painted.groveNight, t);
     const leaf = mix(THEME.painted.leafDay, THEME.painted.leafNight, t);
@@ -223,6 +225,21 @@ export function createRenderer(canvas) {
       if (s.building && !s.building.ruined) ctx.drawImage(glow, s.x - 66, s.y - 66, 132, 132);
     }
     ctx.globalAlpha = 1;
+  }
+
+  function drawNightRoads(state) {
+    if (state.phase !== 'night' || !blend) return;
+    const light = THEME.battleLight;
+    ctx.beginPath();
+    for (const { pathId } of state.wave.attacks) {
+      const { pts } = state.paths[pathId];
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.strokeStyle = alpha(A.gold, light.roadOpacity * blend);
+    ctx.lineWidth = light.roadWidth;
+    ctx.lineCap = 'round';
+    ctx.stroke();
   }
 
   // --- Wave preview ------------------------------------------------------------
@@ -754,6 +771,13 @@ export function createRenderer(canvas) {
       shadow(e.x + 2, e.y + 10, body * 0.75, 5);
       const sprite = enemySprites[e.type];
       const size = THEME.enemySpriteSize[e.type];
+      const light = THEME.battleLight;
+      const radius = (size ?? body * 2) * light.enemyRadius;
+      if (blend) {
+        ctx.globalAlpha = light.enemyOpacity * blend;
+        ctx.drawImage(glow, e.x - radius, e.y - radius + light.enemyOffset, radius * 2, radius * 2);
+        ctx.globalAlpha = 1;
+      }
       if (sprite?.complete && sprite.naturalWidth > 0) {
         ctx.save();
         ctx.translate(e.x, e.y);
@@ -1028,6 +1052,7 @@ export function createRenderer(canvas) {
     ensureStatic(state);
     drawFogLifts(state, now);
     drawClouds(now);
+    drawNightRoads(state);
     drawLights(state);
     drawPreviewPaths(state);
     drawFrontierLabels(state, cam, view.selectedRegion);

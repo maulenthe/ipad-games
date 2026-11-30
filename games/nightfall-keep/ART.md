@@ -8,7 +8,7 @@ Grafik-Dateien liegen in `assets/`. `style.txt` beschreibt den festen Bilderbuch
 Die Herkunft steht in `assets/ASSETS.md`, sobald die Action die Dateien erzeugt. Zeichne das Gebäude auf Canvas, solange sein Bild fehlt.
 
 Gegner zeigen ihre Rolle durch die Silhouette: Kapuze und Klinge, Schild, Wolfsprofil, Räder, Flügel, Stab, Keule oder Krone.
-Der Renderer lädt nur freigegebene Gegnerbilder aus dem Manifest. Unter der Figur liegt ein Schatten. Das Bild spiegelt sich horizontal mit der Laufrichtung. Der Canvas-Ersatz zeigt dieselbe Ausrüstung.
+Der Renderer lädt nur freigegebene Gegnerbilder aus dem Manifest. Schildträger, Oger und Fledermausschwarm tragen die freigegebenen Bilder mit Endung `-v3`. Für den Schamanen bleibt die Canvas-Figur. Unter der Figur liegt ein Schatten. Das Bild spiegelt sich horizontal mit der Laufrichtung. Der Canvas-Ersatz zeigt dieselbe Ausrüstung.
 
 ## Palette (`src/theme.js`)
 
@@ -16,7 +16,7 @@ Der Renderer lädt nur freigegebene Gegnerbilder aus dem Manifest. Unter der Fig
 |---|---|---|
 | Wiese | `#93b77d` | `#2c3a4f` |
 | Wiese hell (Variation) | `#bad29a` | `#33445c` |
-| Weg | `#e3d3b0` | `#4a5468` |
+| Weg | `#e3d3b0` | `#455164` |
 | Wasser | `#9cc9d9` | `#28405a` |
 | Gebäude-Dächer | Terrakotta `#d98c6a` | gleich, abgedunkelt |
 | Mauern/Stein | `#e9e1d3` | `#a9b0bf` |
@@ -37,6 +37,7 @@ Der Tag/Nacht-Wechsel ist ein **weicher Farbübergang über 2 s** (Interpolation
 ## Bewegung (dezent)
 
 - Bäume wiegen leicht, Wolkenschatten ziehen langsam über die Karte (Tag), Glühwürmchen (Nacht).
+- Nacht: Angriffswege leuchten dezent in Fackelgold. Ruhige Straßen bleiben matt. Ein schwacher Bodenschein hebt die Silhouette jedes Gegners ab.
 - Bauen: Gerüst → fertiges Gebäude in 400 ms, kleine Staubwolke.
 - Feuerfalle: ein niedriger Steinring trägt Glut. Leuchtende Punkte zeigen die verfügbaren Ladungen. Bei Auslösung leuchtet der Wirkungsbereich kurz auf.
 - Morgen: Sonnenaufgang-Farbverlauf, Einkommen als kleine aufsteigende Münz-Icons über den Häusern.
