@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { upgradeValue } from '../src/sim/towers.js';
+import { upgradeValue, upgradeDelta } from '../src/sim/towers.js';
+import { mainDeltaRow } from '../src/ui.js';
 import { playBot, LAB_K } from './helpers.js';
 import { OPEN_M, CHAIN_B_M } from './bots-messing.js';
 import { TESLA_K } from './bots-kupfer.js';
@@ -64,4 +65,19 @@ for (const [mapId, list] of CASES) {
 test('Kohlental, Normal: upgrading before the next crossbow wins as well (spend "mixed")', () => {
   const mixed = playBot(LAB_K, { mapId: 'kohlental', rules: 'campaign', spend: 'mixed' });
   assert.equal(mixed.phase, 'won', `mixed lost in wave ${mixed.wave}`);
+});
+
+// Art 2026-11-30: every upgrade card has one large headline – the stat that changes most, a new effect
+// first, never the ammo (that is a cost).
+test('upgrade card headline: the strongest change, a new effect first, never the ammo', () => {
+  const crossbowLong = upgradeDelta('crossbow', [0, 0], 0);
+  assert.equal(mainDeltaRow(crossbowLong.rows).key, 'damage', 'Langer Lauf: Schaden +35 % beats Reichweite +25 %');
+  assert.equal(mainDeltaRow(upgradeDelta('crossbow', [0, 0], 1).rows).key, 'rate');
+  assert.equal(mainDeltaRow(upgradeDelta('crossbow', [1, 0], 0).rows).key, 'pierce', 'Durchschlag is new');
+  for (const t of TOWERS) {
+    for (const path of [0, 1]) {
+      const d = upgradeDelta(t, [0, 0], path);
+      if (d.rows.length) assert.notEqual(mainDeltaRow(d.rows)?.key, 'ammo', `${t} path ${path}`);
+    }
+  }
 });
