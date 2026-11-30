@@ -7,15 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.27.0.** Das Finanzfenster zeigt den größten Wochenverlust und verlinkt die betroffene Route. Nordlicht Air kündigt den Start zwei Wochen vorher an.
-- **Spielstand.** Version 23 speichert auch die Ankündigung. Eine bereits aktive Konkurrenzroute bleibt erhalten. Bis zur nächsten Wochenbilanz nutzen alte Spielstände ihre vorhandenen Routenwerte.
-- **Tests.** Die Tests prüfen Wochenbilanz, Hangarkosten, Vorlauf und Migration. Die Kampagnen-Bots decken beide Profile mit Kauf und Leasing ab.
+- **Stand v0.28.0.** Profil, Hub und Streckenausbau zeigen Zahlen vor der Wahl. Auf der Route zeigt die Flugzeugwahl Bilder und die Wirkung eines zusätzlichen Flugzeugs.
+- **Spielstand.** Version 23 bleibt gültig. Die Vorschauen berechnen Werte aus dem laufenden Spiel.
+- **Tests.** Vorschau und Spielaktion nutzen dieselben Regeln für Route, Flotte, Hub und Entwicklung. Die Kampagnen-Bots prüfen Kauf und Leasing.
 
 ## Als Nächstes
 
-1. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
-2. **Welt-Kampagne.** Ein Kapitel „Transatlantik“ mit Widebody, Route nach Nordamerika, Ziel, Sternen und Bot-Test. Weitere Kontinente folgen nach v1.0 gemäß CEO-Empfehlung.
-3. **Grafik und Übersicht.** Binde die freigegebenen Grafiken für den Flughafen-Ausbau ein und verbessere die Lesbarkeit der Flugzeuge. Prüfe, wann der erste Turboprop Passagiere ans Ziel bringt.
+1. **Welt-Kampagne.** Ein Kapitel „Transatlantik“ mit Widebody, Route nach Nordamerika, Ziel, Sternen und Bot-Test. Die Freigabe des Umfangs steht im Studio-Bericht.
+2. **Grafik und Übersicht.** Binde die freigegebenen Grafiken für den Flughafen-Ausbau ein. Verbessere die Lesbarkeit der Flugzeuge auf der Karte.
+3. **QA und Balance.** Prüfe die Zeit bis zur ersten Ankunft, die Anschluss-Anzeige und die Balance im Europanetz.
 
 ## Später
 
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-034 Entscheidungsvorschauen für Profil, Hub und Streckenausbau – v0.28.0
 - HT-033 Wochenverlust und Vorlauf für Nordlicht Air – v0.27.0
 - HT-031 Nordlicht Air und Preisvergleich auf umkämpften Routen – v0.26.0
 - HT-032 Startwirtschaft und klare Pleite-Warnung – v0.25.1

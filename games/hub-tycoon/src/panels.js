@@ -17,7 +17,7 @@ import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
 import { bankruptcyCause, bankruptcyForecast, companyValueBreakdown, loanPayment, routeProfit, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
-import { priceForecast, weeklyRouteMarket } from './sim/route-forecast.js';
+import { developmentImpacts, fleetForecast, hubForecast, priceForecast, routeExpansionForecast, weeklyRouteMarket } from './sim/route-forecast.js';
 import { rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { investmentForecasts } from './sim/investments.js';
 
@@ -63,7 +63,7 @@ function fleetOptions(state, route = null) {
       : state.cash < signing ? `Zu wenig Geld · ${money(signing)}`
       : compare ? 'Kauf oder Leasing' : `Kaufen · ${money(model.price)}`;
     const enabled = inRange && (idle || (unlocked && state.cash >= signing));
-    return { type, detail, enabled, compare };
+    return { type, detail, enabled, compare, idle: Boolean(idle) };
   });
 }
 
@@ -77,17 +77,17 @@ function planePreview(type, size) {
   });
 }
 
-function modelButton({ type, detail, enabled, compare }, action, ctx) {
+function modelButton({ type, detail, enabled, compare }, action, ctx, extra = null) {
   const model = CONFIG.planes[type];
-  const preview = action.type === 'buyPlane' ? planePreview(type, 96) : null;
+  const preview = planePreview(type, 96);
   const intent = { ...action, planeType: type };
-  return el('button', { class: preview ? 'btn fleet-model illustrated' : 'btn fleet-model', disabled: enabled ? null : '',
+  return el('button', { class: 'btn fleet-model illustrated', disabled: enabled ? null : '',
     onclick: () => compare ? ctx.openAcquisition(intent) : ctx.dispatch(intent) },
     preview,
     el('span', { class: 'fleet-model-label' },
       el('b', {}, model.name),
-      action.type === 'buyPlane' ? el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`) : null,
-      el('small', {}, detail)));
+      el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
+      el('small', {}, detail), extra));
 }
 
 export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
@@ -110,10 +110,13 @@ export function acquisitionPanel(state, { planeType, routeId }, { choose, close 
     el('div', { class: 'acquisition-choices' }, ...choices.map((choice) => {
       const { label, leased, today, weekly, addedValue, residual } = choice;
       const affordable = state.cash >= today;
+      const schedule = route ? fleetForecast(state, route, planeType, { leased }) : null;
+      const profit = schedule ? schedule.after.profit - schedule.before.profit : null;
       return el('section', { class: 'acquisition-choice' },
         el('h3', {}, label),
         row('Heute', exactPrice(today)),
         row('Pro Woche', exactPrice(weekly)),
+        profit !== null ? row('Routenergebnis / Wo. zusätzlich', signed(profit, money), profit < 0 ? 'bad' : 'good') : null,
         el('div', { class: 'acquisition-value' },
           el('span', {}, 'Änderung des Unternehmenswerts'),
           el('strong', {}, exactPrice(addedValue - today))),
@@ -206,7 +209,7 @@ export function routePanel(state, routeId, ctx) {
   const weeklySeats = seatsPerWeek(r, planes, state);
   const priceLock = chapterRestriction(state, 'finance');
   const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]),
-    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, r.tier, monthNo, monthly, priceLock, rival, rivalWeeks, diverted]);
+    options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.tier, monthNo, monthly, priceLock, rival, rivalWeeks, diverted]);
   const build = () => {
     return [
       el('div', { class: 'side-head' },
@@ -235,8 +238,20 @@ export function routePanel(state, routeId, ctx) {
             : p.refit ? el('div', { class: 'muted' }, 'In Umrüstung') : null),
         p.canMove ? el('button', { class: 'btn', 'aria-label': `${CONFIG.planes[p.type].name} #${p.id} verschieben`,
           onclick: () => ctx.openMove(p.id) }, 'Verschieben') : null)),
-      el('div', { class: 'fleet-choices' }, ...options.map((option) =>
-        modelButton(option, { type: 'addPlane', routeId: r.id }, ctx))),
+      el('div', { class: 'fleet-choices' }, ...options.map(option => {
+        let effect = null;
+        if (option.enabled) {
+          const idle = option.idle ? state.planes.find(plane => plane.route === null && plane.type === option.type) : null;
+          const leased = option.compare && state.cash < CONFIG.planes[option.type].price;
+          const plan = fleetForecast(state, r, option.type, { idle, leased });
+          const label = option.compare ? leased ? 'Bei Leasing' : 'Bei Kauf' : '';
+          effect = el('small', { class: 'route-effect' }, [
+            label, signed(plan.after.seats - plan.before.seats, int) + ' Sitze/Wo.',
+            signed(plan.after.profit - plan.before.profit, money) + '/Wo.',
+          ].filter(Boolean).join(' · '));
+        }
+        return modelButton(option, { type: 'addPlane', routeId: r.id }, ctx, effect);
+      })),
       el('h4', {}, 'Wartende Passagiere'),
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.a].name} → ${CITY[r.b].name}`), el('b', {}, int(wAB))),
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.b].name} → ${CITY[r.a].name}`), el('b', {}, int(wBA))),
@@ -258,6 +273,50 @@ export function routePanel(state, routeId, ctx) {
     ];
   };
   return [key, build];
+}
+
+function signed(value, format) {
+  return (value > 0 ? '+' : '') + format(value);
+}
+
+function hubComparison(state, city) {
+  const { capacity, nextCapacity, transfers, nextTransfers } = hubForecast(state, city);
+  return el('div', { class: 'choice-metrics hub-quote' },
+    row('Terminal-Plätze', `${int(capacity)} → ${int(nextCapacity)}`),
+    row('Umsteige-Nachfrage / Wo.', `${int(transfers)} → ${int(nextTransfers)}`));
+}
+
+export function routeExpansionPanel(state, a, b, { addRoute, moreFlights, close }) {
+  const { openingCost, first, alternative } = routeExpansionForecast(state, a, b);
+  const delta = alternative ? alternative.plan.after.profit - alternative.plan.before.profit : null;
+  return [
+    el('h2', {}, 'Streckenausbau vergleichen'),
+    el('p', { class: 'muted' }, 'Schätzung für Direktflüge. Wochenwerte enthalten Betriebskosten der Route.'),
+    el('div', { class: 'profile-cards route-choices' },
+      el('section', {},
+        el('h3', {}, 'Neue Route'),
+        el('strong', {}, routeName({ a, b })),
+        row('Eröffnung heute', money(openingCost)),
+        first ? el('div', {},
+          row(`${first.leased ? 'Leasingstart' : 'Flugzeug heute'} · ${CONFIG.planes[first.type].name}`, money(first.today)),
+          row('Direktnachfrage / Wo.', int(first.after.demand)),
+          row('Sitzplätze / Wo.', int(first.after.seats)),
+          row('Routenergebnis / Wo.', money(first.after.profit), first.after.profit < 0 ? 'bad' : 'good'),
+          first.today + openingCost > state.cash ? el('p', { class: 'muted' }, 'Für das Flugzeug fehlt Geld.') : null)
+          : el('p', { class: 'muted' }, 'Kein verfügbares Flugzeug erreicht das Ziel. Die Route bleibt zunächst ohne Flüge.'),
+        el('button', { class: 'btn wide accent', onclick: addRoute }, 'Route eröffnen')),
+      el('section', {},
+        el('h3', {}, 'Mehr Takt'),
+        alternative ? el('div', {},
+          el('strong', {}, routeName(alternative.route)),
+          row(`${alternative.plan.leased ? 'Leasingstart' : 'Flugzeug heute'} · ${CONFIG.planes[alternative.plan.type].name}`, money(alternative.plan.today)),
+          row('Direktnachfrage / Wo.', int(alternative.plan.after.demand)),
+          row('Sitzplätze / Wo.', `${int(alternative.plan.before.seats)} → ${int(alternative.plan.after.seats)}`),
+          row('Zusätzlich / Wo.', signed(delta, money), delta < 0 ? 'bad' : 'good'),
+          el('button', { class: 'btn wide', onclick: () => moreFlights(alternative.route.id) }, 'Zur bestehenden Route'))
+          : el('p', { class: 'muted' }, 'Ab diesem Flughafen lässt sich derzeit keine bestehende Route verstärken.'))),
+    el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
+  ];
 }
 
 function terminalStages(city, upgrades) {
@@ -310,7 +369,7 @@ export function airportPanel(state, id, ctx) {
     hangar: '−' + Math.round(A.hangarMaintenance * 100) + ' % Wartung für verbundene Routen',
   };
   const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), forecasts,
-    [...groups], routes.length, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
+    [...groups], state.routes.map(route => [route.id, route.tier]), state.hubs, state.reputation, state.lastDay, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
     el('div', { class: 'side-head' },
@@ -367,8 +426,9 @@ export function airportPanel(state, id, ctx) {
       ? el('p', {}, `Umsteiger bringen hier +${Math.round(N.hubBonus * 100)} % Erlös. Das Terminal hat +${Math.round(N.hubCapacityBonus * 100)} % Plätze. Mehr Reisende wählen Verbindungen über ${c.name}. Gebühr: ${money(N.hubFeePerWeek)} pro Woche.`)
       : el('div', {},
         el('p', { class: 'muted' }, canHub
-          ? `Ein Hub zieht Umsteiger an (+${Math.round(N.hubBonus * 100)} % Erlös pro Umsteiger) und erhält +${Math.round(N.hubCapacityBonus * 100)} % Terminal-Plätze. Achtung: Mehr Umsteiger füllen das Terminal.`
+          ? `Ein Hub bringt +${Math.round(N.hubBonus * 100)} % Erlös je Umsteiger. Zusätzliche Nachfrage kann Platz im Terminal und in Flugzeugen beanspruchen.`
           : `Ein Hub braucht ${N.hubMinRoutes} Routen und Terminal-Stufe ${A.hubTerminalLevel}.`),
+        canHub ? hubComparison(state, id) : null,
         el('button', {
           class: 'btn wide accent',
           disabled: !canHub || state.cash < N.hubCost ? '' : null,
@@ -707,6 +767,9 @@ export function reputationPanel(state, close) {
 }
 
 export function developmentPanel(state, { buy, close }) {
+  const impacts = developmentImpacts(state);
+  const best = Math.max(0, ...Object.entries(impacts)
+    .filter(([id]) => !developmentReason(state, id)).map(([, impact]) => impact));
   const { branches, nodes, passengers, profitTarget, profitPoints } = CONFIG.development;
   const { points, milestones } = state.development;
   const next = passengers[milestones];
@@ -726,8 +789,12 @@ export function developmentPanel(state, { buy, close }) {
           const bought = hasDevelopment(state, id);
           const reason = developmentReason(state, id);
           const price = int(node.cost) + (node.cost === 1 ? ' Punkt' : ' Punkte');
-          return el('article', { class: 'development-node' + (index ? ' child-node' : '') },
+          const impact = impacts[id];
+          const leading = !reason && best > 0 && impact === best;
+          return el('article', { class: 'development-node' + (index ? ' child-node' : '') + (leading ? ' leading' : '') },
             el('strong', {}, icon(bought ? 'chart' : reason ? 'lock' : 'development', 16), node.name), el('p', {}, node.desc),
+            !bought && impact !== undefined && state.routes.length ? el('p', { class: 'route-effect' },
+              `≈ ${signed(impact, money)} / Woche auf Direktflügen`) : null,
             el('button', { class: 'btn wide', disabled: reason ? '' : null, onclick: () => buy(id) },
               bought ? 'Entwickelt' : 'Entwickeln · ' + price),
             !bought && reason ? el('small', {}, reason) : null);

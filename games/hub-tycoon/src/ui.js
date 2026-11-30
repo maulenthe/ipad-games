@@ -3,6 +3,7 @@ import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
 import { int, money } from './sim/format.js';
 import { CITY } from './sim/geo.js';
+import { profileForecast } from './sim/route-forecast.js';
 
 export const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -160,21 +161,27 @@ export function createUI(root, handlers) {
       const change = Math.round((factor - 1) * 100);
       return (change > 0 ? '+' : '') + change + ' %';
     };
-    const cards = ['lowCost', 'premium'].map((id) => {
+    const profiles = ['lowCost', 'premium'].map(id => ({ id, ...profileForecast(mode, id) }));
+    const cards = profiles.map(({ id, price, demand, seats, profit }) => {
       const profile = CONFIG.profiles[id];
       return el('section', {},
         el('h3', {}, profile.name),
         el('dl', {},
-          el('dt', {}, 'Ticketpreis'), el('dd', {}, modifier(profile.fare)),
-          el('dt', {}, 'Nachfrage'), el('dd', {}, modifier(profile.demand)),
+          el('dt', {}, 'Ticketpreis'), el('dd', {}, price.toLocaleString('de-DE') + ' €'),
+          el('dt', {}, 'Direktnachfrage / Wo.'), el('dd', {}, int(demand)),
+          el('dt', {}, 'Sitzplätze / Wo.'), el('dd', {}, int(seats)),
+          el('dt', {}, 'Routenergebnis / Wo.'), el('dd', { class: profit < 0 ? 'quote-loss' : 'quote-gain' }, money(profit)),
           el('dt', {}, 'Reputation je Ankunft'), el('dd', {}, modifier(profile.reputation))),
         menuButton(profile.name + ' starten', () => {
           closeModal();
           handlers.onNewGame(mode, id);
         }, true));
     });
+    const { a, b, type } = profiles[0];
     showMenuPanel(el('h2', {}, 'Airline-Profil wählen'),
+      el('p', { class: 'muted' }, `Beispiel ${CITY[a].name} – ${CITY[b].name} mit ${CONFIG.planes[type].name}. Schätzung für Direktflüge zum Standardpreis.`),
       el('div', { class: 'profile-cards' }, ...cards), menuButton('Abbrechen', openMenu));
+    modal.firstElementChild.classList.add('decision-panel');
   }
 
   function confirmNewGame(mode) {
@@ -278,6 +285,10 @@ export function createUI(root, handlers) {
     openMenu,
     showToast,
     openModal,
+    openDecisionModal(...content) {
+      openModal(...content);
+      modal.firstElementChild.classList.add('decision-panel');
+    },
     closeModal,
     openHelp,
     /** Modal that can't be dismissed by tapping the backdrop (e.g. game over). */
