@@ -24,6 +24,8 @@ const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 
 export function createRenderer(canvas) {
   const archerSprite = loadSprite('tower-archer');
+  const mageSprite = loadSprite('tower-mage');
+  const shieldbearerSprite = loadSprite('enemy-shieldbearer');
   const barracksSprite = loadSprite('barracks');
   const castleSprite = loadSprite('keep-castle');
   const stoneWallSprite = loadSprite('wall-segment');
@@ -245,8 +247,9 @@ export function createRenderer(canvas) {
       ctx.setLineDash([]);
       const a = pointOnPath(p, p.entryD - 30, tmp);
       drawArrow(a, a.ux, a.uy, 34);
-      const badge = pointOnPath(p, Math.max(60, p.entryD - R * 0.45), tmp);
+      const badge = pointOnPath(p, Math.min(p.length - R * 0.45, p.entryD + R * 0.15), tmp);
       const label = boss && atk.counts[boss] ? CONFIG.enemies[boss].name
+        : atk.counts.shieldbearer ? '🛡 ' + atk.counts.shieldbearer + ' · ' + n + ' Gegner'
         : atk.counts.raider === n ? n + ' ' + CONFIG.enemies.raider.name : n + ' Gegner';
       drawBadge(badge.x, badge.y, label, z);
     }
@@ -591,10 +594,12 @@ export function createRenderer(canvas) {
       }
     }
     else if (b.type === 'mage') {
-      drawTower(s.x, s.y, flash, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
-      ctx.fillStyle = A.grove;
-      ctx.beginPath(); ctx.moveTo(s.x, s.y - 23); ctx.lineTo(s.x + 9, s.y - 8);
-      ctx.lineTo(s.x, s.y + 1); ctx.lineTo(s.x - 9, s.y - 8); ctx.closePath(); ctx.fill();
+      if (flash || !drawSprite(ctx, mageSprite, s.x, s.y - 5, 64)) {
+        drawTower(s.x, s.y, flash, b.path === 'fire' ? A.fire : b.path === 'frost' ? A.towerTop : A.grove);
+        ctx.fillStyle = A.grove;
+        ctx.beginPath(); ctx.moveTo(s.x, s.y - 23); ctx.lineTo(s.x + 9, s.y - 8);
+        ctx.lineTo(s.x, s.y + 1); ctx.lineTo(s.x - 9, s.y - 8); ctx.closePath(); ctx.fill();
+      }
     } else if (b.type === 'farm') {
       ctx.fillStyle = A.forest;
       ctx.beginPath(); ctx.roundRect(s.x - 25, s.y + 4, 50, 17, 6); ctx.fill();
@@ -675,6 +680,10 @@ export function createRenderer(canvas) {
       const def = CONFIG.enemies[e.type];
       const body = CONFIG.map.slotRadius * (def.boss ? 1.55 : e.type === 'ogre' || e.type === 'ram' ? 1.2
         : e.type === 'wolf' || e.type === 'bat' ? 0.7 : 1);
+      if (e.type === 'shieldbearer' && e.hit <= 0 && drawSprite(ctx, shieldbearerSprite, e.x, e.y - 6, body * 3.8)) {
+        hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
+        continue;
+      }
       if (def.boss) {
         ctx.strokeStyle = alpha(A.eye, 0.8);
         ctx.lineWidth = 3;
@@ -720,8 +729,26 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.moveTo(e.x + body, e.y + body * 0.5);
         ctx.lineTo(e.x + body * 0.72, e.y - body * 1.05); ctx.stroke();
       }
+      if (def.arrowDamageFactor !== undefined) drawShield(e, body);
       hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
     }
+  }
+
+  function drawShield(enemy, body) {
+    const x = enemy.x + enemy.ux * body * 0.46;
+    const y = enemy.y + enemy.uy * body * 0.38 + body * 0.12;
+    ctx.fillStyle = A.towerTop;
+    ctx.strokeStyle = A.arrowShaft;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - body * 0.56, y - body * 0.5);
+    ctx.lineTo(x + body * 0.56, y - body * 0.5);
+    ctx.quadraticCurveTo(x + body * 0.5, y + body * 0.52, x, y + body * 0.82);
+    ctx.quadraticCurveTo(x - body * 0.5, y + body * 0.52, x - body * 0.56, y - body * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    oval(ctx, x, y, body * 0.15, body * 0.15, A.gold);
   }
 
   function drawProjectiles(state) {

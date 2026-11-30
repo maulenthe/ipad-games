@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 7/9 mit NK-027. Schildträger ändern ab Nacht 4 die Verteidigungswahl. Vorschau und Magierturm zeigen die passende Antwort.
+- NK als Nächstes: Gebäude-Sprites, Turmstufen und Startkamera. Der iPad-Test bleibt Voraussetzung für die Freigabe.
+- HT 6/9 auf `main` nach #42. Als Nächstes folgt der Unternehmenswert im HUD.
+
 - 30.11. · NK 7/9 mit NK-026: zwei Karten mit eigenen Siegzielen und Sternen. Endlos zählt überstandene Nächte.
 - Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. Als Nächstes folgt der gepanzerte Gegner ab Nacht 4 aus CEO-Review #41. Danach stehen weitere Sprites, Turmstufen und Mauritz’ iPad-Test an.
 - HT 6/9 auf `main` nach #42. Als Nächstes folgt der Unternehmenswert im HUD.

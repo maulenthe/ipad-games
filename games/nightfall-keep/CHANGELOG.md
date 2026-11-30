@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.18.0 – 2026-11-30 · Schildträger auf der Straße
+
+- Von Nacht 4 bis 8 kommen Schildträger. Das Schildsymbol in der Vorschau zeigt ihre Anzahl und den Angriffsweg.
+- Angriffsschilder stehen näher an der Burg. So bleiben die Namen der Nachbarregionen lesbar.
+- Bogentürme verursachen gegen Schildträger 65 % weniger Schaden. Magiertürme verursachen 50 % mehr Schaden. Eine Palisade verschafft dem Magierturm Zeit.
+- Der Magierturm hat ein eigenes Bild. Anlaufende Angriffe aus bestehenden Spielständen behalten ihre Gegner.
+
 ## v0.17.0 – 2026-11-30 · Zwei Karten und Endlos
 
 - Überstehe im Kronland zehn Nächte. In Steinkrone eroberst du den Steinbruch im Osten und baust beim Steinmetz bis Stufe 3 aus. Das Ziel und dein Fortschritt bleiben sichtbar.
