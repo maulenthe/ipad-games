@@ -8,11 +8,18 @@ export function difficultyId(id) {
   return D.levels[id] ? id : D.default;
 }
 
-/** Level values with the economy defaults filled in: { id, name, hp, gold, lives, blurb }. */
+/** Level values with the economy defaults filled in: { id, name, hp, campaignHp, gold, lives, blurb }. */
 export function level(id) {
   const key = difficultyId(id);
   const l = D.levels[key];
-  return { id: key, name: l.name, blurb: l.blurb, hp: l.hp ?? 1, gold: l.gold ?? CONFIG.economy.startGold, lives: l.lives ?? CONFIG.economy.startLives };
+  const hp = l.hp ?? 1;
+  return { id: key, name: l.name, blurb: l.blurb, hp, campaignHp: l.campaignHp ?? hp, gold: l.gold ?? CONFIG.economy.startGold, lives: l.lives ?? CONFIG.economy.startLives };
+}
+
+/** SL-029: enemy HP factor of the difficulty for this match (the campaign can differ from endless). */
+export function levelHp(state) {
+  const l = level(state.difficulty);
+  return state.rules === 'campaign' ? l.campaignHp : l.hp;
 }
 
 /** Start lives of the match (end screen chart, "flawless" tip). */

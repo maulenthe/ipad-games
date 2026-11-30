@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.36.0',
+  version: '0.37.0',
 };
 
 export const CONFIG = {
@@ -83,7 +83,9 @@ export const CONFIG = {
     levels: {
       easy: { name: 'Leicht', hp: 0.75, gold: 320, lives: 30, blurb: 'Gegner haben 25 % weniger Lebenspunkte. Du startest mit 30 Leben und 320 Gold.' },
       normal: { name: 'Normal', hp: 1, blurb: 'So ist das Spiel gedacht. Du startest mit 20 Leben und 260 Gold.' },
-      iron: { name: 'Eisern', hp: 1.15, lives: 10, blurb: 'Gegner haben 15 % mehr Lebenspunkte. Du startest mit 10 Leben und 260 Gold.' },
+      // SL-029: in the campaign Eisern keeps the enemies of Normal (campaignHp); only 10 lives make it hard.
+      // Bot measure: +3 % HP already breaks 4 of 5 maps, so the lives are the lever. Endless keeps +15 %.
+      iron: { name: 'Eisern', hp: 1.15, campaignHp: 1, lives: 10, blurb: 'Du startest mit 10 Leben und 260 Gold. Jeder Durchbruch tut weh. Im Endlos-Spiel haben Gegner 15 % mehr Lebenspunkte.' },
     },
   },
 

@@ -11,7 +11,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Stand v0.35.0:** Klare Kampagne, ein Grund bei der Niederlage, Depot-Vorschlag mit Wald (SL-034). v0.34.0: Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
-> **Nächste Session:** SL-029 Balance aller 5 Karten und Schwierigkeiten, SL-025 Rest (Front bricht während der Welle), SL-028 Rest (Gebäude-Status, Pfad).
+> **Stand v0.37.0:** Eisern schaffbar (SL-029 Balance), Status-Zeichen mit Gut-Icon (SL-028), Rat nennt den echten Engpass (QA). Checkliste 8/10.
+> **Nächste Session:** SL-025 Rest (Front bricht während der Welle), SL-028 Rest (Pfad), SL-029 Politur-Pass. Danach v1.0-Kandidat melden, dann Stufe 2 (Talentbaum).
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
@@ -36,7 +37,8 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Karte 5 „Eisenkessel“: zwei Fronten mit je einem Tor (`fronts`, `gatesOf`, `exitRoute`), Alarm und Niederlage zeigen das richtige Tor, die inneren Pfade laufen am HQ vorbei. Herausforderung „Höchstens 16 Türme“. Bot-Test: passiv und nur Nordfront verlieren, beide Fronten gewinnen in 24 Min. mit 14 Türmen. (v0.33.0)
 
 ### SL-029 v1.0-Abschluss (Checkliste 9)
-- [ ] Balance aller Kampagnenkarten und Schwierigkeiten per Bot. Politur-Pass nach STANDARDS §9.
+- [x] Balance aller Kampagnenkarten und Schwierigkeiten per Bot (Messung in `BALANCE.md`): Eisern in der Kampagne mit Gegner-LP wie Normal und 10 Leben. (v0.37.0)
+- [ ] Politur-Pass nach STANDARDS §9.
 
 ## Später
 
@@ -56,6 +58,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-029 Balance: alle 5 Karten × 3 Schwierigkeiten per Bot gemessen, Eisern in der Kampagne mit `campaignHp: 1` (`levelHp` in `sim/difficulty.js`), Endlos unverändert (Tests in `balance-difficulty.test.js`) – v0.37.0
 - SL-028 Status-Zeichen: Chip mit Gut-Icon am Gebäude (`statusMark` in `marks.js`, `statusChip` in `render.js`, Größe in `CONFIG.anim.statusMark`), kein Blinken mehr – v0.36.0
 - QA-Befunde Rat und Tutorial: Warnung bei leeren Türmen unterscheidet „zu wenig gemacht“ und „Netz liefert zu langsam“ (`deliveryStuck` in `hints.js`), keine Herausforderung im Tutorial, Erklärung am Ende (`challengeIntro`) – v0.35.1
 - SL-032 Karte 5 Eisenkessel: zwei Fronten mit eigenem Tor (`fronts`, `gatesOf`, `exitRoute` in `sim/map.js`), Alarm-Pfeil zum Tor der durchbrechenden Front, Niederlage markiert das Tor der gebrochenen Front (`brokenExit` in `sim/breach.js`), Karte „Zwei Fronten“, Herausforderung „Höchstens 16 Türme“ (Tests in `eisenkessel.test.js`) – v0.33.0

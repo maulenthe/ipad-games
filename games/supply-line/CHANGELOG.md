@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.37.0 – 2026-11-30 · Eisern ist schaffbar
+- **Eisern in der Kampagne neu:** Die Gegner sind so stark wie auf Normal. Du hast aber nur 10 Leben, jeder Durchbruch tut weh. Vorher waren die Gegner 15 % zäher, und keine Karte war mit einer guten Verteidigung zu gewinnen.
+- **Gemessen auf allen 5 Karten:** Eine gute Verteidigung mit Ausbau gewinnt auf Leicht und Normal jede Karte in 18–27 Minuten. Auf Eisern gewinnt sie 4 Karten knapp. Das Finale Eisenkessel braucht auf Eisern deinen besten Plan.
+- Im Endlos-Spiel bleibt Eisern wie bisher: Gegner mit 15 % mehr Lebenspunkten.
+
 ## v0.36.0 – 2026-11-30 · Gebäude zeigen, was ihnen fehlt
 - **Status-Zeichen mit Icon:** Wartet eine Fabrik auf ein Gut, zeigt ein bernsteinfarbener Chip oben am Gebäude genau dieses Gut, z. B. Holz an der Werkstatt oder Kohle an der Schmelze. Ein sanfter Schein macht ihn sichtbar, nichts blinkt.
 - **Lager voll auf einen Blick:** Ein dunkler Chip mit dem fertigen Gut und einem Messing-Balken zeigt: Hier liegt Ware, das Netz holt sie nicht ab.

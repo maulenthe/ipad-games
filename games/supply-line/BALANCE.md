@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-11-30 03:30 – v0.36.0 → v0.37.0, Kampagne, alle Schwierigkeiten (SL-029, Game-Agent)
+
+Bots: Kohlental `LAB_K`, Messingküste `OPEN_M + CHAIN_B_M`, Kupferschlucht `TESLA_K`, Rostfluss `BRIDGE_R`, Eisenkessel `BOTH_E`, alle mit Ausbau (`spend`). Seeds ändern nichts (geprüft 1–2).
+
+| Karte | Leicht | Normal | Eisern alt (LP 115 %) | Eisern neu (LP 100 %, 10 Leben) |
+|---|---|---|---|---|
+| Kohlental | Sieg 30 ♥, 21 Min. | Sieg 14 ♥, 23 Min. | Niederlage W12 | Sieg 4 ♥ |
+| Messingküste | Sieg 30 ♥, 26 Min. | Sieg 14 ♥, 27 Min. | Niederlage W12 | Sieg 4 ♥ |
+| Kupferschlucht | Sieg 30 ♥, 20 Min. | Sieg 19 ♥, 22 Min. | Niederlage W7 | Sieg 9 ♥ |
+| Rostfluss | Sieg 30 ♥, 21 Min. | Sieg 15 ♥, 25 Min. | Niederlage W7 | Sieg 5 ♥ |
+| Eisenkessel | Sieg 30 ♥, 18 Min. | Sieg 10 ♥, 23 Min. | Niederlage W10 | Niederlage W14 (Finale) |
+
+Passiv auf Leicht: Niederlage in Welle 4 auf allen Karten. Befund: Die Bots liegen auf Normal nah an der Kante. Schon +3 % Gegner-LP lassen 4 von 5 Karten fallen (+5 %: 3 von 5). Darum hält Eisern in der Kampagne die LP von Normal, nur die 10 Leben machen es schwer. Das Finale braucht auf Eisern besseres Spiel als der Bot. Leicht bleibt entspannt (auch mit LP 85 % 29–30 ♥).
+
 ## 2026-11-30 02:11 – v0.30.0, Kampagne Normal, Seeds 1–5
 
 | Karte | Bot | Sieg | Min. | Leben | Türme / Ausbau | 1. Lebensverlust | Befund |

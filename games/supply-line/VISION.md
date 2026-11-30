@@ -37,10 +37,10 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
 | 6 | **Mehr Druck und Drama:** Bosse, Alarm, sichtbare Gefahr, wenn die Front bricht. | SL-025 |
 | 7 | ✅ **Ausbau stärker als Neubau:** Jede Turmstufe sieht anders aus und bringt etwa +60–80 % Wirkung mit Spezialeffekt. Vorschau „Wirkung je Gold“ gegen Neubau, Bot-Test. Forschung als illustrierter Baum mit Icons (✅). | SL-026, SL-027 |
 | 8 | **Grafik klar und minimal** (Richtung Mini Metro): Zustände am Objekt ablesbar, ruhige Karte, dezente Animationen. | in jedem Item, Abschluss SL-028 (Klarheits-Pass) |
-| 9 | **Balance** per Bot-Simulation für alle Kampagnenkarten. | SL-021 (Bot-Tests je Karte), SL-029 |
+| 9 | ✅ **Balance** per Bot-Simulation für alle Kampagnenkarten. ✅ Alle 5 Karten × 3 Schwierigkeiten gemessen (v0.37.0). | SL-021 (Bot-Tests je Karte), SL-029 |
 | 10 | ✅ **Bauen sicher:** Vorschau mit Haken ✓, X-Knopf, kein Bau aus Versehen beim Scrollen. | SL-030 |
 
-**Stand v0.34.0:** 7/10 erledigt (✅: 1, 2, 3, 4, 5, 7, 10). Teilweise: 6 (Alarm, Tor, Boss-Auftritt; offen: Front bricht während der Welle), 8, 9 (Bot-Tests je Karte, Ausbau-Bot-Test je Karte).
+**Stand v0.37.0:** 8/10 erledigt (✅: 1, 2, 3, 4, 5, 7, 9, 10). Teilweise: 6 (Alarm, Tor, Boss-Auftritt; offen: Front bricht während der Welle), 8 (offen: Pfad prüfen).
 
 ### 0.1 Hauptmenü (SL-020)
 

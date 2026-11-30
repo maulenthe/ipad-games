@@ -4,7 +4,7 @@ import { CONFIG } from '../config.js';
 import { spawnEnemy } from './combat.js';
 import { recordEarn, recordWave } from './stats.js';
 import { getMap } from './map.js';
-import { level } from './difficulty.js';
+import { levelHp } from './difficulty.js';
 
 const W = CONFIG.waves;
 
@@ -170,7 +170,7 @@ export function startWave(state, early = false) {
   state.phase = 'wave';
   state.waveTime = 0;
   state.spawnQueue = queue;
-  state.waveHp = spec.hp * mapHpFactor(state.mapId, planned(num, state).at) * planHp(state) * level(state.difficulty).hp;
+  state.waveHp = spec.hp * mapHpFactor(state.mapId, planned(num, state).at) * planHp(state) * levelHp(state);
   state.countdown = 0;
   return bonus;
 }
