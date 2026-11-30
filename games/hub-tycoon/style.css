@@ -431,6 +431,16 @@ textarea {
 }
 .scenario-lock { display: flex; align-items: center; gap: 6px; }
 
+.panel.decision-panel { width: min(710px, 92vw); }
+.choice-metrics { padding: 2px 10px; border-radius: var(--r-panel); background: var(--c-paper); }
+.hub-quote .row:last-child { border-bottom: 0; }
+.quote-gain { color: var(--c-good); }
+.quote-loss { color: var(--c-danger); }
+.route-effect { color: var(--c-ink); font-weight: 600; }
+.fleet-model:disabled .sprite-preview { opacity: .4; }
+.route-choices .row { gap: 12px; font-size: 14px; }
+.route-choices .row b, .hub-quote .row b { flex: none; }
+.development-node.leading { border-color: var(--c-good); background: var(--c-paper); }
 .profile-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .profile-cards section { border: 1px solid var(--c-panelLine); border-radius: var(--r-panel); padding: 10px; }
 .profile-cards h3 { margin: 0; }

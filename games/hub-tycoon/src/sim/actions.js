@@ -17,15 +17,22 @@ import { recordYearRoute } from './year-report.js';
 const fail = (reason) => ({ ok: false, reason });
 
 
-function openRoute(state, { a, b }) {
-  if (!state.unlocked.includes(a) || !state.unlocked.includes(b)) return fail('Stadt noch nicht erschlossen');
-  if (a === b) return fail('Start und Ziel sind gleich');
+export function routeOpeningReason(state, a, b) {
+  if (!state.unlocked.includes(a) || !state.unlocked.includes(b)) return 'Stadt noch nicht erschlossen';
+  if (a === b) return 'Start und Ziel sind gleich';
   const key = pairKey(a, b);
-  if (state.routes.some((r) => pairKey(r.a, r.b) === key)) return fail('Diese Route gibt es schon');
+  if (state.routes.some((r) => pairKey(r.a, r.b) === key)) return 'Diese Route gibt es schon';
   const models = chapterIncludes(state, 'jets') ? Object.values(CONFIG.planes) : [CONFIG.planes.turboprop];
-  if (!models.some((model) => canServe({ a, b }, model))) return fail('Zu weit für unsere Flugzeuge');
+  if (!models.some((model) => canServe({ a, b }, model))) return 'Zu weit für unsere Flugzeuge';
   const cost = CONFIG.economy.routeOpenCost;
-  if (state.cash < cost) return fail(`Zu wenig Geld (Route kostet ${money(cost)})`);
+  if (state.cash < cost) return `Zu wenig Geld (Route kostet ${money(cost)})`;
+  return null;
+}
+
+function openRoute(state, { a, b }) {
+  const reason = routeOpeningReason(state, a, b);
+  if (reason) return fail(reason);
+  const cost = CONFIG.economy.routeOpenCost;
   state.cash -= cost;
   const used = new Set(state.routes.map((r) => r.colorIndex));
   let colorIndex = 0;
