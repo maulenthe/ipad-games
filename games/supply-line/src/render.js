@@ -9,6 +9,7 @@ import { capOf } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
+import { statusMark } from './marks.js';
 
 /** Resource terrain -> good icon (SL-023 suggestion markers). */
 const RES_GOOD = { forest: 'wood', ore: 'ore', coal: 'coal', oil: 'oil', copper: 'copper' };
@@ -1115,6 +1116,50 @@ export function createRenderer(canvas) {
     else if (glyph === 'pause') { ctx.fillRect(x - 3.2, y - 3.5, 2.2, 7); ctx.fillRect(x + 1, y - 3.5, 2.2, 7); }
   }
 
+  /**
+   * SL-028: status chip in a top corner of a building. Never smaller on screen than
+   * CONFIG.anim.statusMark.px. Amber = waits for an input (its icon), dark with a full bar =
+   * store full (its icon), red X = not in the network, grey = paused.
+   */
+  function statusChip(x, y, s, mark, now, side) {
+    const M = CONFIG.anim.statusMark;
+    const k = Math.min(M.maxK, Math.max(1, M.px / 20 / zoomNow));
+    const r = 10 * k;
+    const cx = side === 'left' ? x + r - 3 : x + s - r + 3;
+    const cy = y + r - 3;
+    const fill = mark.kind === 'offline' ? THEME.danger : mark.kind === 'noInput' ? THEME.warn : mark.kind === 'paused' ? THEME.muted : THEME.panel;
+    if (mark.kind === 'noInput') {
+      // Soft halo: the building asks for something.
+      const p = 0.5 + 0.5 * Math.sin((now / M.pulse) * TAU);
+      ctx.globalAlpha = 0.18 + 0.22 * p;
+      ctx.fillStyle = THEME.warn;
+      ctx.beginPath(); ctx.arc(cx, cy, r * (1.25 + 0.15 * p), 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = mark.kind === 'outputFull' ? THEME.brass : THEME.outline;
+    ctx.lineWidth = 1.5 * k;
+    ctx.stroke();
+    if (mark.kind === 'offline') {
+      ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2.2 * k; ctx.lineCap = 'round';
+      const a = 3.8 * k;
+      ctx.beginPath(); ctx.moveTo(cx - a, cy - a); ctx.lineTo(cx + a, cy + a); ctx.moveTo(cx + a, cy - a); ctx.lineTo(cx - a, cy + a); ctx.stroke();
+      ctx.lineCap = 'butt';
+    } else if (mark.kind === 'paused') {
+      ctx.fillStyle = THEME.ink;
+      ctx.fillRect(cx - 4 * k, cy - 4.5 * k, 2.8 * k, 9 * k);
+      ctx.fillRect(cx + 1.2 * k, cy - 4.5 * k, 2.8 * k, 9 * k);
+    } else if (mark.good) {
+      drawGoodIcon(ctx, mark.good, cx, cy - (mark.kind === 'outputFull' ? 1.5 * k : 0), 14 * k);
+      if (mark.kind === 'outputFull') {
+        // Full bar under the icon: the store is full, the network does not pick up.
+        ctx.fillStyle = THEME.brass;
+        ctx.fillRect(cx - 5.5 * k, cy + 5.4 * k, 11 * k, 2 * k);
+      }
+    }
+  }
+
   /** Warning sign, 16 world px wide at k = 1 (k scales it, centre of the sign stays at x, y + 1). */
   function warnIcon(x, y, color, k = 1) {
     ctx.fillStyle = color;
@@ -1241,7 +1286,6 @@ export function createRenderer(canvas) {
   }
 
   function drawBuildings(state, view, T, time, now, dt) {
-    const blink = Math.floor(now * 2.5) % 2 === 0;
     for (const b of state.buildings) {
       const d = def(b.type);
       const s = d.size * T;
@@ -1319,7 +1363,6 @@ export function createRenderer(canvas) {
           ctx.textAlign = 'center';
           ctx.fillText('★', x + 9, y + s * 0.3);
         }
-        if (b.status === 'offline') badge(x + 8, y + s - 16, THEME.danger, 'x');
       } else if (d.service) {
         bar(x + 6, y + s - 7, s - 12, 4, b.input.iron / d.inCap.iron, THEME.goods.iron);
       } else if (d.lab) {
@@ -1331,12 +1374,8 @@ export function createRenderer(canvas) {
         bar(x + 6, y + s - 7, s - 12, 4, out / d.outCap, THEME.steam);
       }
 
-      if (!d.tower) {
-        if (b.status === 'offline') badge(x + s - 8, y + 8, THEME.danger, 'x');
-        else if (b.status === 'paused') badge(x + s - 8, y + 8, THEME.muted, 'pause');
-        else if (b.status === 'noInput' && blink) badge(x + s - 8, y + 8, THEME.warn, 'wait');
-        else if (b.status === 'outputFull') badge(x + s - 8, y + 8, THEME.warn, 'full');
-      }
+      const mark = statusMark(b);
+      if (mark) statusChip(x, y, s, mark, now, d.tower ? 'left' : 'right');
 
       if (view.selectedId === b.id) {
         ctx.strokeStyle = THEME.gold;

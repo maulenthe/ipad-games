@@ -1,0 +1,28 @@
+// SL-028: status mark on a building (Mini Metro style: one round chip, one icon, readable at any zoom).
+// Pure: reads a building, returns what the chip shows. render.js draws it.
+import { def } from './sim/network.js';
+
+/**
+ * { kind: 'offline' | 'paused' | 'noInput' | 'outputFull', good: string | null } or null.
+ * noInput names the first missing input good, outputFull the good that fills the store.
+ * Towers show their own ammo gauge, so they get a mark only when offline.
+ */
+export function statusMark(b) {
+  const d = def(b.type);
+  if (b.status === 'offline') return { kind: 'offline', good: null };
+  if (d.tower) return null;
+  if (b.status === 'paused') return { kind: 'paused', good: null };
+  if (b.status === 'noInput') {
+    if (d.lab) return { kind: 'noInput', good: Object.keys(d.lab.fp).at(-1) ?? null };
+    const r = d.recipe;
+    if (!r) return null;
+    for (const g in r.in) if ((b.input?.[g] ?? 0) < r.in[g]) return { kind: 'noInput', good: g };
+    return { kind: 'noInput', good: Object.keys(r.in)[0] ?? null };
+  }
+  if (b.status === 'outputFull') {
+    let best = null;
+    for (const g in b.output ?? {}) if (best === null || b.output[g] > b.output[best]) best = g;
+    return { kind: 'outputFull', good: best ?? Object.keys(d.recipe?.out ?? {})[0] ?? null };
+  }
+  return null;
+}

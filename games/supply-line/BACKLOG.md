@@ -26,7 +26,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ### SL-028 Klarheits-Pass (Checkliste 8)
 - [x] Ruhiger Boden und ruhige Rohstofffelder, Munition am Turm groß und klar (Art-Befunde). (v0.29.0)
-- [ ] Grafik klar und minimal (Richtung Mini Metro): Zustände am Objekt ablesbar, Zierrat nur, wo er nicht stört. Rest: Gebäude-Status-Symbole und Pfad prüfen.
+- [x] Gebäude-Status als Chip mit Gut-Icon (wartet auf Gut, Lager voll, nicht im Netz, pausiert), mindestens 22 px auf jedem Zoom. (v0.36.0)
+- [ ] Grafik klar und minimal (Richtung Mini Metro): Zierrat nur, wo er nicht stört. Rest: Pfad prüfen.
 
 ### SL-032 Karten 3–5 (Checkliste 2)
 Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herausforderung (`campaign.challenge`) und einen Bot-Test (Sieg, passive Niederlage, Herausforderung erreichbar).
@@ -55,6 +56,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-028 Status-Zeichen: Chip mit Gut-Icon am Gebäude (`statusMark` in `marks.js`, `statusChip` in `render.js`, Größe in `CONFIG.anim.statusMark`), kein Blinken mehr – v0.36.0
 - QA-Befunde Rat und Tutorial: Warnung bei leeren Türmen unterscheidet „zu wenig gemacht“ und „Netz liefert zu langsam“ (`deliveryStuck` in `hints.js`), keine Herausforderung im Tutorial, Erklärung am Ende (`challengeIntro`) – v0.35.1
 - SL-032 Karte 5 Eisenkessel: zwei Fronten mit eigenem Tor (`fronts`, `gatesOf`, `exitRoute` in `sim/map.js`), Alarm-Pfeil zum Tor der durchbrechenden Front, Niederlage markiert das Tor der gebrochenen Front (`brokenExit` in `sim/breach.js`), Karte „Zwei Fronten“, Herausforderung „Höchstens 16 Türme“ (Tests in `eisenkessel.test.js`) – v0.33.0
 - QA-Befunde Niederlage und Meldungen: Hauptknopf „Nochmal“ mit Grund der letzten Niederlage (`retryMap` in `main.js`), Knöpfe der Statistik bleiben unten sichtbar, Karte „Neu: …“ wartet auf die Bilanz, Tipps warten auf offene Karten (`cardOpen` in `ui.js`), mitgebrachte Forschung zählt nicht in der Statistik – v0.32.0

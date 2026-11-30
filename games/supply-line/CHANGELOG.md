@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.36.0 – 2026-11-30 · Gebäude zeigen, was ihnen fehlt
+- **Status-Zeichen mit Icon:** Wartet eine Fabrik auf ein Gut, zeigt ein bernsteinfarbener Chip oben am Gebäude genau dieses Gut, z. B. Holz an der Werkstatt oder Kohle an der Schmelze. Ein sanfter Schein macht ihn sichtbar, nichts blinkt.
+- **Lager voll auf einen Blick:** Ein dunkler Chip mit dem fertigen Gut und einem Messing-Balken zeigt: Hier liegt Ware, das Netz holt sie nicht ab.
+- **Groß genug auf jedem Zoom:** Die Chips sind auch in der Übersicht mindestens 22 px groß. „Nicht im Netz“ (rotes X) und „Pausiert“ sehen gleich aus wie die anderen Chips.
+
 ## v0.35.1 – 2026-11-30 · Der Rat nennt den echten Engpass
 - **Richtiger Rat bei leeren Türmen:** Liegen Bolzen im HQ oder ist eine Werkstatt voll, sagt die Warnung jetzt: „Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.“ Nur wenn wirklich zu wenig gemacht wird, rät sie zu mehr Fabriken. Das gilt für alle vier Türme.
 - **Ruhiges Tutorial:** Während des Tutorials erscheint keine Herausforderung. Ist das Tutorial fertig (oder übersprungen), erklärt eine Meldung einmal die Herausforderung der Karte und den dritten Stern.
