@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9. Kopfleiste bei 1180 px geprüft, Tempo und Pause getrennt. Das Tutorial endet nach Schritt 5, die Monatsbilanz meldet sich am Bilanzknopf.
+- HT als Nächstes: Investitionen mit Rendite und einer einheitlichen Reihe von Terminal-Sprites.
+- NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.
+
 - 30.11. · NK 8/9 mit NK-028. Gebäude-Sprites, Turmpfade und nähere Startkamera stehen. Der erste Tutorial-Marker für eine Region bleibt antippbar.
 - NK braucht für die Freigabe Mauritz’ Spieltest auf dem echten iPad. Der QA-Befund zur Morgenbilanz bleibt im Backlog.
 - HT 6/9 auf `main`. Als Nächstes folgt der Unternehmenswert.
