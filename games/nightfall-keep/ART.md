@@ -60,3 +60,5 @@ Beim Setzen eines Gebäudes markiert ein goldener Ring den Ort und die Reichweit
 In der Karte zeichnet die Burg ihr Bild aus `assets/keep-castle.png`. Aufgerüstete Steinmauern erhalten ein eigenes Bild. Der Canvas-Ersatz bleibt für fehlende Bilder und zeigt Treffer unmittelbar. Die Nachtzusammenfassung nutzt die Landschaft aus dem Hauptmenü.
 
 Das Wachtor nutzt `assets/gatehouse.png`. Der Sockel liegt quer zur Straße, das Bild bleibt aufrecht. Vor dem Bau markiert der Kreis den Bereich, in dem Truppen vom Tor profitieren.
+
+Hof, Palisade, Mine und Holzfäller haben eigene Sprites. Die Palisade liegt quer zur Straße. Wimpel zeigen den Ausbaupfad, Punkte und Rauten zeigen die Turmstufe. Die Startkamera rückt die Burg ins Zentrum. Nach der ersten Nacht hält die Kamera den markierten Nachbarn sichtbar.

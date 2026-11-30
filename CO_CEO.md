@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-028. Gebäude-Sprites, Turmpfade und nähere Startkamera stehen. Der erste Tutorial-Marker für eine Region bleibt antippbar.
+- NK braucht für die Freigabe Mauritz’ Spieltest auf dem echten iPad. Der QA-Befund zur Morgenbilanz bleibt im Backlog.
+- HT 6/9 auf `main`. Als Nächstes folgt der Unternehmenswert.
+
 - 30.11. · HT 6/9 mit HT-027. Die Preisvorschau zeigt Nachfrage, Auslastung und Routengewinn, bevor der Spieler die Preisstufe übernimmt.
 - HT als Nächstes: Rendite für Investitionen, Jahresbilanz und Konkurrenz. Die Nachfragekurve arbeitet mit Direktflügen.
 - NK 7/9 auf `main`. Der vorbereitete Gebäudegrafik-Branch erreicht 8/9. Der echte iPad-Test steht für beide Spiele aus.

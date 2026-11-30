@@ -26,6 +26,10 @@ export function createRenderer(canvas) {
   const archerSprite = loadSprite('tower-archer');
   const mageSprite = loadSprite('tower-mage');
   const shieldbearerSprite = loadSprite('enemy-shieldbearer');
+  const farmSprite = loadSprite('farm');
+  const mineSprite = loadSprite('gold-mine');
+  const lumberSprite = loadSprite('lumber-camp');
+  const palisadeSprite = loadSprite('palisade');
   const barracksSprite = loadSprite('barracks');
   const castleSprite = loadSprite('keep-castle');
   const stoneWallSprite = loadSprite('wall-segment');
@@ -395,12 +399,13 @@ export function createRenderer(canvas) {
   function drawPalisade(s, flash, path) {
     const p = s;
     const px = -p.uy; const py = p.ux;
-    if (path === 'stone' && !flash) {
+    if (path !== 'spikes' && !flash) {
       const angle = Math.atan2(py, px);
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(Math.cos(angle) < 0 ? angle + Math.PI : angle);
-      const drawn = drawSprite(ctx, stoneWallSprite, 0, -5, 76);
+      const drawn = drawSprite(ctx, path === 'stone' ? stoneWallSprite : palisadeSprite,
+        0, -5, path === 'stone' ? 76 : 68);
       ctx.restore();
       if (drawn) return;
     }
@@ -601,22 +606,32 @@ export function createRenderer(canvas) {
         ctx.lineTo(s.x, s.y + 1); ctx.lineTo(s.x - 9, s.y - 8); ctx.closePath(); ctx.fill();
       }
     } else if (b.type === 'farm') {
-      ctx.fillStyle = A.forest;
-      ctx.beginPath(); ctx.roundRect(s.x - 25, s.y + 4, 50, 17, 6); ctx.fill();
-      drawHouse(s.x, s.y - 9, flash);
-      ctx.fillStyle = A.gold;
-      for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
+      if (flash || !drawSprite(ctx, farmSprite, s.x, s.y - 5, 64)) {
+        ctx.fillStyle = A.forest;
+        ctx.beginPath(); ctx.roundRect(s.x - 25, s.y + 4, 50, 17, 6); ctx.fill();
+        drawHouse(s.x, s.y - 9, flash);
+        ctx.fillStyle = A.gold;
+        for (let i = -2; i <= 2; i++) ctx.fillRect(s.x + i * 9 - 2, s.y + 10, 4, 8);
+      }
     } else if (b.type === 'palisade') drawPalisade(s, flash, b.path);
     else if (b.type === 'gate') drawGate(s, flash);
     else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
       if (!drawSprite(ctx, barracksSprite, s.x, s.y - 3, 66)) drawBarracks(s.x, s.y, flash);
     }
-    else if (b.type === 'mine') drawMine(s.x, s.y, flash);
-    else if (b.type === 'lumber') drawLumber(s.x, s.y, flash);
+    else if (b.type === 'mine') {
+      if (flash || !drawSprite(ctx, mineSprite, s.x, s.y - 5, 64)) drawMine(s.x, s.y, flash);
+    }
+    else if (b.type === 'lumber') {
+      if (flash || !drawSprite(ctx, lumberSprite, s.x, s.y - 5, 61)) drawLumber(s.x, s.y, flash);
+    }
     else if (b.type === 'mason') drawMason(s.x, s.y, flash);
     if (b.level > 1) {
       const first = firstPaths[b.type] === b.path;
+      if (b.type === 'archer' || b.type === 'mage') {
+        drawTowerPennant(s.x + 23, s.y - 27, b.type === 'mage'
+          ? (first ? A.fire : A.towerTop) : (first ? A.gold : A.grove));
+      }
       ctx.fillStyle = first ? A.gold : A.grove;
       for (let i = 0; i < b.level - 1; i++) {
         const x = s.x - 20 + i * 10;
@@ -633,6 +648,25 @@ export function createRenderer(canvas) {
     ctx.restore();
     if (flash) strikeLines(ctx, s.x, s.y, b.hit, CONFIG.fx.hitFlash, A.fire);
     hpBar(s.x, s.y + 28, 40, b.hp / b.maxHp);
+  }
+
+  function drawTowerPennant(x, y, color) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + 18);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = A.woodDark;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 6, y + 4, x + 13, y + 1);
+    ctx.lineTo(x + 10, y + 7);
+    ctx.lineTo(x + 13, y + 11);
+    ctx.quadraticCurveTo(x + 6, y + 14, x, y + 10);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.stroke();
   }
 
   function drawCastle(state) {

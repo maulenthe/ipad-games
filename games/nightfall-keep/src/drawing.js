@@ -18,14 +18,26 @@ export function oval(ctx, x, y, rx, ry, color, rotation = 0) {
 export function softLight(ctx, x, y, radius, color) {
   const wash = ctx.createRadialGradient(x, y, 0, x, y, radius);
   wash.addColorStop(0, color);
-  wash.addColorStop(1, alpha(color, 0));
+  wash.addColorStop(1, 'transparent');
   return wash;
 }
 
 export function canopy(ctx, x, y, size, shade, light) {
-  oval(ctx, x, y + size * 0.75, size, size * 0.35, shade);
-  oval(ctx, x, y, size * 0.72, size, shade, -0.12);
-  oval(ctx, x - size * 0.18, y - size * 0.25, size * 0.43, size * 0.62, light, -0.24);
+  ctx.save();
+  const opacity = ctx.globalAlpha;
+  ctx.globalAlpha = opacity * 0.46;
+  oval(ctx, x, y + size * 0.67, size, size * 0.35, shade);
+  ctx.globalAlpha = opacity;
+  oval(ctx, x, y, size * 0.75, size, shade, -0.12);
+  oval(ctx, x - size * 0.19, y - size * 0.27, size * 0.45, size * 0.61,
+    softLight(ctx, x - size * 0.24, y - size * 0.5, size, light), -0.24);
+  ctx.globalAlpha = opacity * 0.55;
+  ctx.strokeStyle = light;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(x, y, size * 0.75, size, -0.12, Math.PI * 0.9, Math.PI * 1.78);
+  ctx.stroke();
+  ctx.restore();
 }
 
 export function strikeLines(ctx, x, y, progress, duration, color) {

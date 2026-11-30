@@ -8,15 +8,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.18.0:** Schildträger kündigen sich ab Nacht 4 an. Magiertürme richten mehr Schaden gegen sie an und haben ein eigenes Bild.
-- **Nächster Schritt:** Binde die übrigen Gebäude-Sprites ein und prüfe Turmstufen, Nachtlicht und Startkamera.
+- **Stand v0.19.0:** Hof, Palisade, Mine und Holzfäller haben Bilder. Turmwimpel zeigen die Ausbaupfade. Die näher gerückte Startkamera lässt die Tutorial-Region antippbar.
+- **Nächster Schritt:** Bereite die Freigabe vor. Lass Mauritz 15 Minuten auf dem iPad spielen. Prüfe die Lesbarkeit der Morgenbilanz anhand seines Feedbacks.
 - **Spielstand:** Version 15 bleibt gültig. Eine gespeicherte Welle behält ihre Gegner.
-- **Tests:** `tests/shieldbearer.test.js` prüft Vorschau, Schadenswerte und die Wirkung gemischter Verteidigung.
+- **Tests:** Kampagnen- und Schildträger-Tests decken die Balance ab. Der Browsercheck prüft Startkamera, Sprites, Turm-Ausbau und Tutorial.
 
 ## Als Nächstes
 
-1. **Bilderbuch.** Prüfe die Sprites, Turmstufen, Nachtlicht und die Übersicht in beiden iPad-Formaten.
-2. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+1. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+2. **Morgenbilanz.** Gliedere das Einkommen nach Quellen. Blende Nullwerte aus, wenn sie keine Entscheidung erklären.
 
 ## Später
 
@@ -34,6 +34,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-028 Startkamera, Gebäude-Sprites und Turmwimpel – v0.19.0
 
 - NK-027 Schildträger, Magierturm und sichtbare Angriffsvorschau – v0.18.0
 
