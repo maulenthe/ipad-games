@@ -7,17 +7,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.25.0:** Kauf und Leasing zeigen die Wertänderung vor der Bestätigung. Neue eigene Flugzeuge werden über zwei Jahre abgeschrieben.
-- **Nächster Schritt:** Konkurrenz-Airline nach SOFORT-Auftrag 23:55. Danach folgen Welt-Kampagne und restliche Entscheidungsvorschauen.
-- **Spielstand:** Version 21 speichert den Kauftag. Die alte Flotte behält den bisherigen Wert. Monats- und Jahresberichte bleiben erhalten.
-- **Technik:** `sim/fleet.js` bewertet die Maschine für Bilanz, Vorschau und Verkauf mit derselben Regel.
-- **Tests:** `company-value.test.js` prüft Kauf, Woche 1, Verkauf, Mindestwert und Migration.
+- **Stand v0.25.1:** Die ersten zwei Flugzeuge im Freien Spiel sind in der Grundgebühr enthalten. Die Pleite-Warnung nennt Wochen und verweist auf die Kasse.
+- **Nächster Schritt:** Konkurrenz-Airline HT-031 liegt auf einem eigenen Branch. Danach freigegebene Ausbaubilder, Welt-Kampagne und restliche Entscheidungsvorschauen.
+- **Spielstand:** Version 21. Die neue Gebühr gilt im Freien Spiel ab der nächsten Abrechnung. Bisherige Wochen- und Jahresbilanzen bleiben erhalten.
+- **Tests:** `free-opening-economy.test.js` prüft eine gute erste Route mit ein bis zwei Turboprops je Profil sowie eine schwächere Route.
 
 ## Als Nächstes
 
 1. **Konkurrenz.** Ergänze eine Konkurrenz-Airline auf umkämpften Routen. Zeige deren Preise und die Wirkung auf die Nachfrage.
 2. **Vier Entscheidungen.** Ergänze die Vorschau für Hub, Profil und Route oder Takt. Kauf oder Leasing ist mit HT-023 abgedeckt.
-3. **Start und Übersicht.** Prüfe den ersten Turboprop, die Verwaltung im freien Spiel und die Lesbarkeit der Flugzeuge.
+3. **Start und Übersicht.** Prüfe, wann der erste Turboprop Passagiere ans Ziel bringt, und verbessere die Lesbarkeit der Flugzeuge.
 4. **Welt-Kampagne und Freigabe.** Ergänze Kapitel für Nordamerika, Asien und die Welt. Prüfe Freies Spiel, die Bot-Balance auf beiden iPad-Formaten.
 
 ## Später
@@ -37,6 +36,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-032 Startwirtschaft und klare Pleite-Warnung – v0.25.1
 - HT-030 Kauf und Leasing mit Wertvorschau – v0.25.0
 - HT-029 Laufendes Jahr und Jahresabschluss – v0.24.0
 - HT-028 Investitionsvorschau und Terminalstufen – v0.23.0
