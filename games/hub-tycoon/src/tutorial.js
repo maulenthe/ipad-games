@@ -3,8 +3,13 @@ import { chapterIncludes, scenarioFor } from './sim/scenarios.js';
 
 const baseSteps = CONFIG.tutorial.steps;
 const directFareSteps = baseSteps.filter((step) => step.event !== 'price');
+const firstChapterSteps = directFareSteps.filter((step) => step.event !== 'report').map((step) =>
+  step.event === 'passengers'
+    ? { ...step, text: 'Tippe auf eine markierte Stadt. Die Monatsbilanz findest du später oben am Diagramm.' }
+    : step);
 
 export function tutorialSteps(state) {
+  if (state.mode === 'scenario' && state.chapterRules) return firstChapterSteps;
   return chapterIncludes(state, 'finance') ? baseSteps : directFareSteps;
 }
 
@@ -29,7 +34,7 @@ export function tutorialTarget(meta, state) {
     case 'plane': return { selector: '.side .fleet-model:enabled' };
     case 'price': return { selector: '.side [data-price-preview]' };
     case 'passengers': return { cities: route ? [route.a, route.b] : tutorialCities(state) };
-    case 'report': return { selector: state.lastMonth ? '#report-btn' : '[data-speed="3"]' };
+    case 'report': return { selector: state.lastMonth ? '#report-btn' : '[data-speed-cycle]' };
     default: return null;
   }
 }

@@ -401,9 +401,38 @@ export function createUI(root, handlers) {
   const unlockCard = el('div', { class: 'unlock-card hidden' });
   root.append(unlockCard);
   // --- Wave report (SL-024, Info-Pass Punkt 5): numbers of the last wave and a small bar chart -------------
-  const report = el('div', { class: 'wave-report hidden', onclick: () => report.classList.add('hidden') });
+  const report = el('div', { class: 'wave-report hidden', onclick: () => hideReport() });
   root.append(report);
   let reportTimer = 0;
+  // QA 2026-11-30: one card after the other. A new stage card waits until the wave report is closed.
+  let queuedUnlock = null;
+  let shownStage = null; // stage on the unlock card right now (null: closed or the goal card)
+  function hideReport() {
+    clearTimeout(reportTimer);
+    report.classList.add('hidden');
+    if (queuedUnlock) { const st = queuedUnlock; queuedUnlock = null; showUnlock(st); }
+  }
+  /** A card (wave report, stage card, goal card) is open: tips wait (main.js updateBanner). */
+  function cardOpen() {
+    return !report.classList.contains('hidden') || !unlockCard.classList.contains('hidden') || !!queuedUnlock;
+  }
+  /** SL-022: card for a newly opened stage: what it does, when it pays off. Taps close it. */
+  function showUnlock(stage) {
+    if (!report.classList.contains('hidden')) { queuedUnlock = stage; return; }
+    shownStage = stage;
+    unlockCard.replaceChildren(
+      el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
+      el('p', {}, stage.text),
+      el('p', { class: 'unlock-tip' }, el('b', {}, 'Wann? '), stage.tip),
+      el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); } }, 'Verstanden'));
+    unlockCard.classList.remove('hidden');
+    // Restart the entry animation for a second card in a row.
+    unlockCard.style.animation = 'none';
+    void unlockCard.offsetWidth;
+    unlockCard.style.animation = '';
+    for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
+    updateTabDots();
+  }
   function showWaveReport(m) {
     const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
     const dot = (cls) => el('i', { class: `res-dot ${cls}` });
@@ -421,9 +450,15 @@ export function createUI(root, handlers) {
     if (m.short) parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. Baue mehr Fabriken oder ein Depot nahe der Front.`));
     else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
     report.replaceChildren(...parts);
+    // A stage card that opened with the end of this wave waits behind the report (one card at a time).
+    if (shownStage && !unlockCard.classList.contains('hidden')) {
+      queuedUnlock = shownStage;
+      shownStage = null;
+      unlockCard.classList.add('hidden');
+    }
     report.classList.remove('hidden');
     clearTimeout(reportTimer);
-    reportTimer = setTimeout(() => report.classList.add('hidden'), CONFIG.stats.reportSeconds * 1000);
+    reportTimer = setTimeout(hideReport, CONFIG.stats.reportSeconds * 1000);
   }
 
   /** Bars: gold earned per wave (the last wave in gold), a red mark on waves that cost lives; empty slots for the waves to come. */
@@ -460,6 +495,7 @@ export function createUI(root, handlers) {
     if (!goal) return;
     const t = handlers.goalText?.(goal);
     if (!t) return;
+    shownStage = null;
     unlockCard.replaceChildren(
       el('div', { class: 'unlock-head' }, iconCanvas('hq', 36), el('b', {}, t.title)),
       el('p', {}, t.text),
@@ -981,8 +1017,11 @@ export function createUI(root, handlers) {
       livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves),
       el('div', { class: 'end-buttons' },
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
+        // QA 2026-11-30: after a defeat the same map again is the main button, the campaign the second one.
+        opts.onRetry ? el('button', { class: 'btn', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, 'Kampagne') : '',
+        opts.onRetry ? el('button', { class: 'btn primary', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } }, `Nochmal · ${opts.mapName} · ${m.difficulty}`) : '',
         opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, 'Weiterspielen (Endlos)') : '',
-        el('button', { class: 'btn primary', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.unlocked?.length ? 'Zur nächsten Karte' : 'Kampagne')),
+        opts.onRetry ? '' : el('button', { class: 'btn primary', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.unlocked?.length ? 'Zur nächsten Karte' : 'Kampagne')),
     );
     modal.firstChild.classList.add('wide', 'end');
     modalLocked = true;
@@ -1100,21 +1139,8 @@ export function createUI(root, handlers) {
       techBtn.classList.toggle('absent', locks.research);
       if (was && !locks.research) glow(techBtn);
     },
-    /** SL-022: card for a newly opened stage: what it does, when it pays off. Taps close it. */
-    showUnlock(stage) {
-      unlockCard.replaceChildren(
-        el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
-        el('p', {}, stage.text),
-        el('p', { class: 'unlock-tip' }, el('b', {}, 'Wann? '), stage.tip),
-        el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
-      unlockCard.classList.remove('hidden');
-      // Restart the entry animation for a second card in a row.
-      unlockCard.style.animation = 'none';
-      void unlockCard.offsetWidth;
-      unlockCard.style.animation = '';
-      for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
-      updateTabDots();
-    },
+    showUnlock,
+    cardOpen,
     showWaveReport,
     showBossCard,
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */

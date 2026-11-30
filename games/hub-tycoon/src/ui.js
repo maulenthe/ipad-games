@@ -53,9 +53,15 @@ export function valueChart(history, compact = false) {
 export function createUI(root, handlers) {
   // --- Top bar -------------------------------------------------------------
   const resources = el('div', { class: 'hud-pill', id: 'hud-resources' });
-  const speedButtons = [0, 1, 2, 3].map((s) =>
-    el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
-      s === 0 ? '❚❚' : `${s}×`));
+  const rates = CONFIG.sim.speeds.slice(1);
+  let runningSpeed = rates[0];
+  let paused = false;
+  const pauseButton = el('button', { class: 'btn speed', 'data-speed': 0,
+    onclick: () => handlers.onSpeed(paused ? runningSpeed : 0) }, '❚❚');
+  const speedButton = el('button', { class: 'btn speed', 'data-speed-cycle': '',
+    title: 'Tempo wechseln',
+    onclick: () => handlers.onSpeed(paused ? runningSpeed : rates[(rates.indexOf(runningSpeed) + 1) % rates.length]) },
+  runningSpeed + '×');
   const bar = el('div', { class: 'hud-bar' },
     el('div', { class: 'hud-title' }, GAME.title, el('span', { class: 'hud-ver' }, ` v${GAME.version}`)),
     el('div', { class: 'hud-resources' }, resources),
@@ -63,8 +69,8 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn report-btn', id: 'report-btn', 'aria-label': 'Monatsbilanz', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
       el('button', { class: 'btn report-btn', id: 'development-btn', 'aria-label': 'Airline-Entwicklung',
         title: 'Airline-Entwicklung', onclick: handlers.onDevelopment }, icon('development'), el('span', { class: 'dot' })),
-      ...speedButtons,
-      el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
+      pauseButton, speedButton,
+      el('button', { class: 'btn', 'aria-label': 'Hauptmenü', onclick: () => openMenu() }, '☰')),
   );
   const objective = el('div', { class: 'scenario-objective hidden' });
   root.append(bar, objective);
@@ -277,11 +283,15 @@ export function createUI(root, handlers) {
     /** Modal that can't be dismissed by tapping the backdrop (e.g. game over). */
     openLockedModal(...content) { openModal(...content); modalLocked = true; },
     setSpeed(speed, locked = false) {
-      for (const button of speedButtons) {
-        const value = Number(button.dataset.speed);
-        button.classList.toggle('active', value === speed);
-        button.disabled = locked && value !== 0;
-      }
+      paused = speed === 0;
+      if (!paused) runningSpeed = speed;
+      pauseButton.classList.toggle('active', paused);
+      pauseButton.textContent = paused ? '▶' : '❚❚';
+      pauseButton.setAttribute('aria-label', paused ? 'Fortsetzen' : 'Pausieren');
+      pauseButton.disabled = locked;
+      speedButton.textContent = runningSpeed + '×';
+      speedButton.setAttribute('aria-label', 'Tempo ' + runningSpeed + '×. Tippe zum Wechseln.');
+      speedButton.disabled = locked;
     },
     showTutorial(text, index, selector, points, canContinue, total) {
       const visible = Boolean(text) && modal.classList.contains('hidden');

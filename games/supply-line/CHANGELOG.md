@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.33.0 – 2026-11-30 · Karte 5: Eisenkessel, das Finale
+- **Die Kampagne hat jetzt 5 Karten.** Gewinne den Rostfluss, dann ist der **Eisenkessel** frei. 15 Wellen, etwa 25 Minuten.
+- **Die neue Idee: zwei Fronten.** Gegner kommen auf 2 Pfaden, der Nordfront und der Südfront. Jede Front hat ihr eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.
+- **Ein HQ in der Mitte:** Beide Fronten laufen direkt am HQ vorbei. Ein Turm neben dem HQ trifft beide. Erz liegt hinter der Nordfront, Kohle hinter der Südfront: Dein Netz wächst in zwei Richtungen.
+- **Das Finale:** In der letzten Welle kommen 2 Dampfkolosse und der Eiserne Leviathan.
+- **Herausforderung:** Höchstens 16 Türme.
+- **Alarm und Niederlage kennen beide Tore:** Der rote Pfeil zeigt zum Tor, an dem die Gegner gerade durchbrechen. Nach einer Niederlage markiert die Karte das Tor der Front, die brach.
+
+## v0.32.0 – 2026-11-30 · Nochmal, und eine Meldung nach der anderen
+- **Nochmal:** Nach einer Niederlage ist „Nochmal · Karte · Schwierigkeit“ der Hauptknopf. Du startest dieselbe Karte sofort neu. Oben steht kurz, warum die letzte Partie brach („Letzte Partie · Durchbruch: leere Türme …“).
+- **Knöpfe immer sichtbar:** Die Knöpfe der Statistik bleiben unten am Fenster. Die Zahlen scrollen dahinter.
+- **Eine Meldung nach der anderen:** Endet eine Welle und öffnet sich zugleich etwas Neues (z. B. „Neu: Turm-Ausbau“), kommt zuerst die Bilanz. Die Karte „Neu: …“ erscheint, wenn die Bilanz zu ist. Tipps warten, solange eine Karte offen ist. So siehst du deine Türme.
+- **Forschung in der Statistik:** Mitgebrachte Forschung früherer Karten zählt nicht mehr als „erforscht“.
+
+## v0.31.0 – 2026-11-30 · Karte 4: Rostfluss
+- **Neue Kampagnenkarte:** Gewinne die Kupferschlucht, dann ist der **Rostfluss** frei. 15 Wellen, etwa 25 Minuten.
+- **Die neue Idee: der Fluss.** Ein Fluss teilt die Karte. Träger kommen nicht über das Wasser, auch nicht über die Stege des Pfads. Dein Netz endet am Ufer.
+- **Brücken:** Nur über die 2 Brücken reicht dein Netz ans andere Ufer. Baue ein Depot direkt an die Brücke, dann das nächste am anderen Ufer. Die Netz-Ansicht zeigt genau, welche Felder versorgt sind.
+- **Erz und Kohle liegen drüben:** Dein HQ und der Wald liegen links vom Fluss, Erz, Kohle und das Tor rechts. Panzerkäfer kommen schon ab Welle 5. Ohne Mörser am anderen Ufer bricht die Front.
+- **Herausforderung:** Höchstens 6 Depots. Plane deine Übergänge.
+- Mit dem ersten Depot erklärt eine Karte den Fluss. Der Tipp zu Kette B zeigt dir den Weg über die Brücke.
+
 ## v0.30.0 – 2026-11-30 · Karte 3: Kupferschlucht
 - **Neue Kampagnenkarte:** Gewinne die Messingküste, dann ist die **Kupferschlucht** frei. Der Pfad windet sich um dein HQ, 15 Wellen, etwa 20–25 Minuten.
 - **Die neue Idee: Kette D.** Nach Welle 1 öffnet eine Karte die Kupfermine, die Wickelei und die Tesla-Spule. Kupfer liegt links vom HQ, Kohle rechts. Die Wickelei braucht beides: Dein Netz wächst in zwei Richtungen.

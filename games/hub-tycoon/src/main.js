@@ -570,4 +570,13 @@ window.__smoke = () => {
   const dt = 1 / CONFIG.sim.tickRate;
   for (let i = 0; i < 12 * state.secondsPerDay * CONFIG.sim.tickRate; i++) step(state, dt);
   select({ kind: 'route', id: state.routes[0].id });
+  updateHud();
+  for (const button of document.querySelectorAll('.hud-bar button')) {
+    if (button.hidden) continue;
+    const { left, right, top, bottom, width, height } = button.getBoundingClientRect();
+    if (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight || width < 44 || height < 44) {
+      const label = button.getAttribute('aria-label') ?? button.textContent;
+      throw new Error(`HUD button ${label}: ${width}×${height} at (${left}, ${top}) in ${innerWidth}×${innerHeight}`);
+    }
+  }
 };

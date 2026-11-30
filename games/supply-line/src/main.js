@@ -21,7 +21,7 @@ import { learnBlock, learnStages } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed } from './tutorial.js';
 import { bannerFor } from './hints.js';
 import { summarize, waveReport } from './sim/stats.js';
-import { getMap, gateSpot, routeLen } from './sim/map.js';
+import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
@@ -319,7 +319,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onToggleNet() { netOverlay = !netOverlay; },
   onAlarm() {
-    const g = gateSpot(getMap(state.mapId));
+    const g = gateSpot(getMap(state.mapId), alarm.gate ?? 0);
     // The gate sits near the screen edge, so the view shows the last stretch of the path before it.
     const k = CONFIG.alarm.gateView;
     glideTo({ x: g.x * T - g.dx * k * cam.viewW / cam.zoom, y: g.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
@@ -767,7 +767,8 @@ function updateTutorial() {
 /** Banner: warnings always, else one unseen tip (hidden while the tutorial runs or a boss lives). */
 function updateBanner(bossAlive) {
   const model = bossAlive ? null : bannerFor(state, {
-    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive(),
+    // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
+    tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen(),
   });
   const id = model?.kind === 'tip' ? model.id : null;
   const now = performance.now();
@@ -851,10 +852,10 @@ function hudGoal() {
 }
 
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
-const alarm = { lives: null, lost: 0, until: 0, map: null };
+const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0 }; // gate: exit route the alarm points to
 
 function updateAlarm(now) {
-  if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; }
+  if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; alarm.gate = 0; }
   if (state.lives < alarm.lives) {
     alarm.lost += alarm.lives - state.lives;
     alarm.until = now + CONFIG.alarm.showSeconds;
@@ -864,9 +865,18 @@ function updateAlarm(now) {
   if (now > alarm.until) alarm.lost = 0;
   const map = getMap(state.mapId);
   const nearT = CONFIG.alarm.nearTiles;
-  const near = state.phase === 'wave' && state.enemies.some((e) => e.hp > 0 && e.pos >= routeLen(map, e.route) - nearT);
+  // SL-032 map 5: the alarm points to the gate the most advanced enemy near an exit heads for.
+  let near = null;
+  if (state.phase === 'wave') {
+    for (const e of state.enemies) {
+      if (e.hp <= 0) continue;
+      const rest = routeLen(map, e.route) - e.pos;
+      if (rest <= nearT && (!near || rest < near.rest)) near = { rest, route: e.route };
+    }
+  }
+  if (near) alarm.gate = exitRoute(map, near.route);
   if ((!alarm.lost && !near) || ui.isTitleOpen()) { ui.setAlarm(null); return; }
-  const g = gateSpot(map);
+  const g = gateSpot(map, alarm.gate ?? 0);
   const s = worldToScreen(cam, g.x * T, g.y * T);
   const A = CONFIG.alarm.inset;
   const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
@@ -963,7 +973,7 @@ function breachView() {
 function lookAtBreach() {
   const b = breachView();
   if (!b) return;
-  const g = gateSpot(getMap(state.mapId));
+  const g = b.gate; // SL-032 map 5: the gate of the front that broke
   const k = CONFIG.alarm.gateView;
   glideTo({ x: b.gate.x * T - g.dx * k * cam.viewW / cam.zoom, y: b.gate.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
 }
@@ -1004,7 +1014,16 @@ function openEndScreen() {
       ui.showToast(state.phase === 'lost' ? 'Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.' : 'Rechts unten öffnest du die Statistik wieder.', 3600);
     },
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
+    onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,
   });
+}
+
+/** QA 2026-11-30: "Nochmal" after a defeat – same map, same difficulty, with the advice of the lost match. */
+function retryMap() {
+  const b = breachView();
+  const advice = b ? `Letzte Partie · ${b.title}. ${b.text}` : summarize(state).tip;
+  newGame(false, state.mapId, state.difficulty);
+  if (advice) ui.showToast(advice, CONFIG.stats.retryTipSeconds * 1000);
 }
 
 /** "Weiterspielen (Endlos)" after the victory (SL-013): the waves go on until the lives run out. */

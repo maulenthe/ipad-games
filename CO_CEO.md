@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 6/9. Kopfleiste bei 1180 px geprüft, Tempo und Pause getrennt. Das Tutorial endet nach Schritt 5, die Monatsbilanz meldet sich am Bilanzknopf.
+- HT als Nächstes: Investitionen mit Rendite und einer einheitlichen Reihe von Terminal-Sprites.
+- NK 8/9 auf `main` nach #46. Der echte iPad-Test steht für beide Spiele aus.
+
 - 30.11. · NK 8/9 mit NK-029. Die Burg startet in der Mitte der Spielfläche. Gegner unterscheiden sich durch Ausrüstung, acht PNGs stehen in der Bildwarteschlange. Das PNG für die Finsternis folgt.
 - NK als Nächstes: Einnahmen und Verluste der Morgenbilanz auf einen Blick. Die Freigabe braucht Mauritz’ iPad-Spieltest.
 - HT 6/9 auf `main` nach #47 mit Preisvorschau. Der Unternehmenswert ist bereits mit #45 übernommen.

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.30.0',
+  version: '0.33.0',
 };
 
 export const CONFIG = {
@@ -522,6 +522,7 @@ export const CONFIG = {
     bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
     readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
     reportSeconds: 9, // SL-024: the wave report stays this long (tap closes it earlier)
+    retryTipSeconds: 9, // QA 2026-11-30: "Nochmal" after a defeat shows the reason of the lost match this long
     towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers
     fewResearch: 4, // fewer researched nodes than this: the tip points to the lab
     // Tip texts (STANDARDS §10: ≤ 2 sentences, active, Du-Form). {n} = a percentage.
@@ -555,7 +556,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel'],
     stars: { lives: 0.75 },
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
@@ -709,6 +710,112 @@ export const CONFIG = {
             title: 'Neu: Kette D und Tesla-Spule', icon: 'tesla',
             text: 'Die Kupfermine fördert Kupfer. Die Wickelei macht aus Kupfer und Kohle Spulen. Die Tesla-Spule schießt Blitze, die auf weitere Gegner springen.',
             tip: 'Kupfer liegt links, Kohle rechts vom HQ. Baue Depots in beide Richtungen. Tesla trifft auch Flieger.',
+          },
+        ],
+      },
+    },
+    // SL-032 map 4: the new idea is the river. Carriers do not cross water (bridgesOnly, network.js):
+    // the network reaches the far bank only over the 2 bridges (and the 2 path crossings). Ore and coal
+    // lie east of the river, the forests west – shells and coils have to cross a bridge.
+    rostfluss: {
+      name: 'Rostfluss',
+      blurb: 'Ein Fluss teilt die Karte. Träger kommen nur über Brücken. Erz und Kohle liegen am anderen Ufer, Panzerkäfer kommen früh.',
+      cols: 40,
+      rows: 26,
+      bridgesOnly: true,
+      path: [[41, 3], [27, 3], [27, 9], [7, 9], [7, 18], [30, 18], [30, 26]],
+      hq: { col: 13, row: 12 },
+      camera: { col: 18, row: 13 },
+      resources: {
+        // River: north part in columns 19–20, south part in columns 21–22 (2 tiles wide, no corner gaps).
+        water: [[19, 0, 2, 13], [21, 12, 2, 14]],
+        bridge: [[21, 13, 2, 2], [21, 22, 2, 2]],
+        forest: [[9, 11, 2, 3], [15, 15, 2, 2], [2, 12, 3, 3], [13, 4, 3, 3], [10, 21, 3, 2]],
+        ore: [[25, 11, 2, 2]],
+        coal: [[25, 14, 2, 2]],
+        oil: [[35, 10, 2, 3]],
+        copper: [[3, 20, 2, 2]],
+      },
+      where: {
+        forest: 'neben dem HQ',
+        chainB: 'Erz und Kohle liegen am anderen Ufer. Baue Depots über die Brücke rechts vom HQ.',
+        chainC: 'Die Ölquelle liegt rechts am anderen Ufer, weit hinter der Brücke.',
+        chainD: 'Kupfer liegt links unten, Kohle am anderen Ufer. Die Spulen müssen über die Brücke.',
+      },
+      wonTip: 'Der Rostfluss hält. Dein Nachschub fließt über die Brücken.',
+      campaign: {
+        hp: 1.05,
+        // Chain B last: its tip ("ore and coal lie on the far bank") is the one this map shows (hints.js).
+        startTech: ['chainC', 'chainD', 'chainB'],
+        waves: [
+          1, 2, 3, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6, { wave: 7, add: [['beetle', 3, 2.4, 8]] }, 8,
+          { wave: 9, add: [['beetle', 4, 2.2, 8]] }, 10, 11, 12, 13, 14,
+          { wave: 15, add: [['colossus', 2, 14, 24]] },
+        ],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        // Third star: plan the crossings – every depot counts.
+        challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
+        learn: [
+          {
+            // Opens nothing: the card explains the river rule when the network starts to grow.
+            id: 'river', opens: [], when: { built: 'depot' }, locked: 'Kommt mit deinem ersten Depot.',
+            title: 'Neu: Fluss und Brücken', icon: 'depot',
+            text: 'Träger kommen nicht über das Wasser. Nur über eine Brücke reicht dein Netz ans andere Ufer.',
+            tip: 'Baue ein Depot direkt an die Brücke. Dann baue das nächste Depot am anderen Ufer.',
+          },
+        ],
+      },
+    },
+    // SL-032 map 5, the finale: two fronts. Both routes enter in the east and leave through their own
+    // gate in the west (north and south). The HQ sits between them: the network grows in two directions.
+    eisenkessel: {
+      name: 'Eisenkessel',
+      blurb: 'Das Finale: 2 Fronten, 2 Tore, ein HQ in der Mitte. Dein Netz muss nach Norden und nach Süden wachsen.',
+      cols: 40,
+      rows: 26,
+      // Each front winds 3 times through its half. The inner lanes (rows 11 and 14) pass the HQ:
+      // a tower beside the HQ reaches both fronts.
+      path: [[40, 11], [8, 11], [8, 7], [32, 7], [32, 3], [-1, 3]],
+      fronts: [[[40, 14], [8, 14], [8, 18], [32, 18], [32, 22], [-1, 22]]],
+      hq: { col: 19, row: 12 },
+      camera: { col: 19, row: 13 },
+      piers: [
+        { name: 'Nordfront', short: 'Nord', label: [37.5, 9.6] },
+        { name: 'Südfront', short: 'Süd', label: [37.5, 16.4] },
+      ],
+      resources: {
+        forest: [[16, 12, 2, 2], [21, 15, 2, 2], [22, 9, 2, 2], [3, 9, 3, 3], [3, 15, 3, 3], [36, 12, 3, 2]],
+        ore: [[20, 5, 2, 2]], // behind the north front
+        coal: [[20, 19, 2, 2]], // behind the south front
+        oil: [[29, 9, 2, 1]],
+        copper: [[11, 16, 2, 1]],
+      },
+      where: {
+        forest: 'neben dem HQ',
+        chainB: 'Erz liegt hinter der Nordfront, Kohle hinter der Südfront. Baue Depots in beide Richtungen.',
+        chainC: 'Die Ölquelle liegt im Norden rechts zwischen den Pfaden.',
+        chainD: 'Kupfer liegt im Süden links, Kohle hinter der Südfront.',
+      },
+      wonTip: 'Der Eisenkessel hält. Beide Fronten stehen – die Kampagne ist gewonnen.',
+      campaign: {
+        hp: 0.85,
+        // Chain B last: its tip ("ore behind the north front, coal behind the south front") is the one shown.
+        startTech: ['chainC', 'chainD', 'chainB'],
+        waves: [
+          1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 2, 2.4, 8]] }, 7,
+          { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, 10, 11, 12, 13, 14,
+          { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
+        ],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        // Third star: towers beside the HQ reach both fronts – place them well instead of building many.
+        challenge: { kind: 'maxTowers', n: 16 },
+        learn: [
+          {
+            // Opens nothing: the card explains the two gates once the first enemies are on the way.
+            id: 'fronts', opens: [], when: { built: 'crossbow' }, locked: 'Kommt mit deiner ersten Armbrust.',
+            title: 'Neu: Zwei Fronten', icon: 'crossbow',
+            text: 'Gegner kommen auf 2 Pfaden. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
+            tip: 'Versorge beide Fronten. Baue Depots nach Norden und nach Süden, bevor die Tore weit weg vom HQ unter Druck geraten.',
           },
         ],
       },

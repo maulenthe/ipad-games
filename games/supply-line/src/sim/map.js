@@ -1,8 +1,9 @@
 // Static map data derived from config (never stored in the save).
 import { CONFIG } from '../config.js';
 
-export const TERRAIN = { ground: 0, path: 1, forest: 2, ore: 3, coal: 4, oil: 5, copper: 6, water: 7 };
-export const TERRAIN_NAMES = ['ground', 'path', 'forest', 'ore', 'coal', 'oil', 'copper', 'water'];
+// bridge (SL-032 map 4): a crossing over water. Nobody builds on it, carriers cross on it.
+export const TERRAIN = { ground: 0, path: 1, forest: 2, ore: 3, coal: 4, oil: 5, copper: 6, water: 7, bridge: 8 };
+export const TERRAIN_NAMES = ['ground', 'path', 'forest', 'ore', 'coal', 'oil', 'copper', 'water', 'bridge'];
 
 const cache = new Map();
 
@@ -39,11 +40,16 @@ function makeRoute(points) {
 /**
  * Routes: route 0 is the main path. Every branch ends on a waypoint of the main path
  * (the junction) and continues along it to the exit. Enemies walk one route each.
+ * SL-032 map 5: a front (def.fronts) is a route of its own with its own exit gate.
  */
 function buildRoutes(def) {
   const main = def.path;
   const routes = [makeRoute(main)];
   const lines = [main]; // drawn polylines (shared parts only once)
+  for (const front of def.fronts ?? []) {
+    routes.push({ ...makeRoute(front), front: true });
+    lines.push(front);
+  }
   for (const branch of def.branches ?? []) {
     const [jc, jr] = branch[branch.length - 1];
     const j = main.findIndex(([c, r]) => c === jc && r === jr);
@@ -66,6 +72,10 @@ function buildMap(def) {
       }
     }
   }
+
+  // Water before the paths are drawn: a pier over the river is still water for carriers (river rule).
+  const wet = new Uint8Array(cols * rows);
+  for (let i = 0; i < wet.length; i++) wet[i] = terrain[i] === TERRAIN.water ? 1 : 0;
 
   // Paths: mark all in-bounds tiles on every polyline (paths may cross water as piers).
   const { routes, lines } = buildRoutes(def);
@@ -92,6 +102,8 @@ function buildMap(def) {
     hq: def.hq,
     camera: def.camera,
     piers: def.piers ?? null, // names per route (maps with several routes), see CONFIG.maps
+    // SL-032 map 4: carriers do not cross water – only bridges (and the enemy path) lead over it.
+    bridgesOnly: !!def.bridgesOnly,
     routes,
     lines: lines.map((l) => l.map(([c, r]) => [c + 0.5, r + 0.5])),
     // Route 0 under the old names (single-path code and tests).
@@ -102,15 +114,36 @@ function buildMap(def) {
       if (col < 0 || row < 0 || col >= cols || row >= rows) return -1;
       return terrain[row * cols + col];
     },
+    /** Water tile, also under a pier (carriers cross only on bridges). */
+    wetAt(col, row) {
+      return col >= 0 && row >= 0 && col < cols && row < rows && wet[row * cols + col] === 1;
+    },
   };
 }
+
+/**
+ * SL-032 map 4 (river rule): can carriers go straight from (ax, ay) to (bx, by) (tile units)?
+ * False if the line touches water (a pier of the enemy path counts as water) on a map with `bridgesOnly`.
+ * Always true on other maps.
+ */
+export function supplyClear(map, ax, ay, bx, by) {
+  if (!map?.bridgesOnly) return true;
+  const len = Math.hypot(bx - ax, by - ay);
+  const steps = Math.ceil(len / SUPPLY_STEP);
+  for (let s = 0; s <= steps; s++) {
+    const t = steps ? s / steps : 0;
+    if (map.wetAt(Math.floor(ax + (bx - ax) * t), Math.floor(ay + (by - ay) * t))) return false;
+  }
+  return true;
+}
+const SUPPLY_STEP = 0.2; // sample spacing of the line test in tiles (finer than any water tile)
 
 /**
  * Exit gate (QA, SL-025): the spot just inside the map edge where the main route leaves the map.
  * Enemies that reach it cost lives. Returns { x, y } in tile units and the direction { dx, dy } of the last segment.
  */
-export function gateSpot(map) {
-  const p = map.routes[0].pts;
+export function gateSpot(map, route = 0) {
+  const p = (map.routes[route] ?? map.routes[0]).pts;
   const e1 = p[p.length - 1];
   const e0 = p[p.length - 2];
   const l = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]) || 1;
@@ -120,6 +153,17 @@ export function gateSpot(map) {
   let d = 0;
   while (d < 4 && !inside(e1[0] - dx * d, e1[1] - dy * d, 0.6)) d += 0.25;
   return { x: e1[0] - dx * (d + 0.5), y: e1[1] - dy * (d + 0.5), dx, dy };
+}
+
+/** Route index whose exit an enemy of `route` uses: its own for route 0 and fronts, else route 0 (via the junction). */
+export function exitRoute(map, route = 0) {
+  return map.routes[route]?.front ? route : 0;
+}
+
+/** SL-032 map 5: all exit gates of a map: [{ route, x, y, dx, dy }] (route 0 first). Cached per map. */
+export function gatesOf(map) {
+  if (!map.gates) map.gates = map.routes.map((r, i) => i).filter((i) => i === 0 || map.routes[i].front).map((route) => ({ route, ...gateSpot(map, route) }));
+  return map.gates;
 }
 
 /** Length of an enemy's route (route 0 for old saves without a route). */

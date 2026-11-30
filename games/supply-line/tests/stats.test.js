@@ -101,3 +101,12 @@ test('migration v9 -> v10: old saves get empty statistics and keep playing', () 
   const sum = summarize(back);
   assert.equal(sum.kills, back.stats.kills);
 });
+
+test('end screen: research brought along from earlier maps does not count as researched', () => {
+  const s = createState(1, 'rostfluss', 'normal', 'campaign');
+  assert.equal(Object.keys(s.tech).length, 3);
+  assert.equal(summarize(s).researched, 0);
+  s.tech.depot2 = true;
+  assert.equal(summarize(s).researched, 1);
+  assert.equal(summarize(createState(1, 'kohlental')).researched, 0);
+});

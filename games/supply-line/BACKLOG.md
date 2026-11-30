@@ -9,9 +9,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.30.0:** Karte 3 Kupferschlucht (SL-032). Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
+> **Stand v0.33.0:** Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
-> **Nächste Session:** SL-032 Karte 4 (knappe Rohstoffe oder Flussquerung), SL-025 Rest (Front bricht während der Welle), SL-028 Rest (Gebäude-Status, Pfad). SL-026 Teil 2 (Balance) braucht eine ganze Session.
+> **Nächste Session:** SL-026 Teil 2 (Ausbau stärker, Balance-Auftrag mit Zahlen), dann SL-029 Balance aller 5 Karten, SL-025 Rest (Front bricht während der Welle), SL-028 Rest (Gebäude-Status, Pfad). SL-026 Teil 2 (Balance) braucht eine ganze Session.
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
@@ -43,8 +43,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ### SL-032 Karten 3–5 (Checkliste 2)
 Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herausforderung (`campaign.challenge`) und einen Bot-Test (Sieg, passive Niederlage, Herausforderung erreichbar).
 - [x] Karte 3 „Kupferschlucht“: Kette D (Kupfer → Spulen) und Tesla-Spule, Kupfer und Kohle auf entgegengesetzten Seiten. Herausforderung „Höchstens 12 Türme“. Bot-Test: passiv und nur Armbrüste verlieren, Kette D gewinnt in 23 Min. mit 10 Türmen. (v0.30.0)
-- [ ] Karte 4: knappe Rohstoffe oder eine Flussquerung für Lieferwege (Depots nur an Brücken).
-- [ ] Karte 5: Finale mit zwei Fronten (zwei Tore, zwei Netze mit einem HQ).
+- [x] Karte 4 „Rostfluss“: Fluss teilt die Karte, Träger kommen nur über 2 Brücken (`bridgesOnly`). Erz, Kohle und Tor am anderen Ufer, Panzerkäfer ab Welle 5. Herausforderung „Höchstens 6 Depots“. Bot-Test: passiv und nur linkes Ufer verlieren, über die Brücke gewinnt in 25 Min. mit 5 Depots. (v0.31.0)
+- [x] Karte 5 „Eisenkessel“: zwei Fronten mit je einem Tor (`fronts`, `gatesOf`, `exitRoute`), Alarm und Niederlage zeigen das richtige Tor, die inneren Pfade laufen am HQ vorbei. Herausforderung „Höchstens 16 Türme“. Bot-Test: passiv und nur Nordfront verlieren, beide Fronten gewinnen in 24 Min. mit 14 Türmen. (v0.33.0)
 
 ### SL-029 v1.0-Abschluss (Checkliste 9)
 - [ ] Balance aller Kampagnenkarten und Schwierigkeiten per Bot. Politur-Pass nach STANDARDS §9.
@@ -67,6 +67,9 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-032 Karte 5 Eisenkessel: zwei Fronten mit eigenem Tor (`fronts`, `gatesOf`, `exitRoute` in `sim/map.js`), Alarm-Pfeil zum Tor der durchbrechenden Front, Niederlage markiert das Tor der gebrochenen Front (`brokenExit` in `sim/breach.js`), Karte „Zwei Fronten“, Herausforderung „Höchstens 16 Türme“ (Tests in `eisenkessel.test.js`) – v0.33.0
+- QA-Befunde Niederlage und Meldungen: Hauptknopf „Nochmal“ mit Grund der letzten Niederlage (`retryMap` in `main.js`), Knöpfe der Statistik bleiben unten sichtbar, Karte „Neu: …“ wartet auf die Bilanz, Tipps warten auf offene Karten (`cardOpen` in `ui.js`), mitgebrachte Forschung zählt nicht in der Statistik – v0.32.0
+- SL-032 Karte 4 Rostfluss: Fluss mit 2 Brücken, Träger und Netz kommen nur über Brücken (`bridgesOnly`, `supplyClear`, `wetAt` in `sim/map.js`, Netz in `sim/network.js`, Vorschläge in `netplan.js`), Brücke als heller Holzsteg mit Messing-Geländer (`drawBridge`), Karte „Fluss und Brücken“, Herausforderung „Höchstens 6 Depots“ (Tests in `rostfluss.test.js`) – v0.31.0
 - SL-024 Teil 2 Niederlage auf der Karte (FEEDBACK CEO): `src/sim/breach.js` (`pathCoverage`, `breachReport`) bestimmt den Grund (leere Türme, Reichweite, Feuerkraft, Werte in `CONFIG.breach`). Nach der Niederlage: roter Ring und Schild am Tor, letzte Lücke vor dem Tor rot gestrichelt, Türme ohne Munition mit rotem Ring, Grund oben in der Statistik mit „Auf der Karte zeigen“ (Tests in `breach.test.js`) – v0.28.0
 
 - SL-033 Sterne mit Karten-Herausforderung (Gesellschafter 2026-11-30, Stufe 1): ★ Sieg, ★ mindestens 75 % Leben, ★ Herausforderung (`src/sim/challenge.js`: `maxBuilt`, `maxTier`, `maxTowers`, einmal verfehlt = verfehlt). Kohlental „Höchstens 4 Depots“, Messingküste „Kein Turm-Ausbau über Stufe 2“. Sichtbar in Kampagne, beim Start, in der Ziel-Leiste (Stern mit Ring), Warnung am Bau-Schild und im Ausbau-Fenster, roter Hinweis beim Verfehlen. Sterne als Marken `{ win, lives, challenge }`, alte Zahlen bleiben erhalten. `SAVE_VERSION` 16 mit Migration. Bot-Tests: Herausforderung je Karte erreichbar (`challenge.test.js`) – v0.27.0

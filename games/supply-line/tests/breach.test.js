@@ -26,7 +26,7 @@ test('without towers the whole path is a gap that ends at the gate', () => {
   const r = breachReport(s);
   assert.equal(r.reason, 'none');
   const g = gateSpot(getMap('kohlental'));
-  assert.deepEqual(r.gate, { x: g.x, y: g.y });
+  assert.deepEqual(r.gate, { x: g.x, y: g.y, dx: g.dx, dy: g.dy, route: 0 });
 });
 
 test('a tower at the path splits the gap and raises the coverage', () => {

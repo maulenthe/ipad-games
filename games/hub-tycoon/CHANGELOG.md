@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.22.1 – 2026-11-30 · Mehr Platz für deine Flugzentrale
+
+- Das Berlin–Paris-Tutorial endet nach dem Blick auf die wartenden Passagiere. Der Bilanzknopf markiert später die erste Monatsbilanz.
+- Ein einzelner Tempoknopf wechselt zwischen 1×, 2× und 3×. Die Pause bleibt separat. Die Pleitewarnung steht neben der Kasse.
+
 ## v0.22.0 – 2026-11-30 · Ticketpreise vor der Wahl vergleichen
 
 - Öffne eine Route und tippe auf „Preise vergleichen“. Die Kurve zeigt, wie viele Passagiere bei jeder Preisstufe voraussichtlich buchen.

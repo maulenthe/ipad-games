@@ -26,3 +26,15 @@ test('the tutorial follows the first route and waits for a real monthly report',
   assert.equal(meta.step, CONFIG.tutorial.steps.length);
   assert.equal(tutorialStep(meta, state), null);
 });
+
+test('Berlin–Paris ends the tutorial after inspecting passengers, ahead of the monthly report', () => {
+  const state = createState(17, 'scenario');
+  const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
+  assert.ok(routeId);
+  const meta = { step: 4 };
+  assert.equal(tutorialStep(meta, state).event, 'passengers');
+  assert.match(tutorialStep(meta, state).text, /Monatsbilanz/);
+  assert.equal(advanceTutorial(meta, state, 'passengers'), true);
+  assert.equal(tutorialStep(meta, state), null);
+  assert.equal(state.lastMonth, null);
+});

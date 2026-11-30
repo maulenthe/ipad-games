@@ -62,6 +62,7 @@ export const THEME = {
     oil: ['#141416', '#4a4239'],
     copper: ['#30231a', '#c8743c'],
     water: ['#14262b', '#2b4a52'], // Messingküste: dark sea, muted wave strokes
+    bridge: ['#7a6448', '#5a4632', '#d4a24c'], // SL-032 map 4: deck, plank gaps, brass rails (a supply crossing)
   },
   // Ground details (SL-021): quiet, darker than every building, so the map stays readable.
   decor: {
