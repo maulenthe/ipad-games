@@ -12,9 +12,9 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel } from './panels.js';
+import { routePanel, airportPanel, fleetBar, monthReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel } from './panels.js';
 import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
-import { bankruptcyForecast } from './sim/finance.js';
+import { bankruptcyForecast, companyValueBreakdown } from './sim/finance.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
 import { nextCityAnnouncement, nextConnectionNotice } from './sim/city-rhythm.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
@@ -176,6 +176,7 @@ const ui = createUI(document.getElementById('ui'), {
     }
   },
   onFinance() { openFinance(false); },
+  onCompany() { ui.openModal(...companyPanel(state, meta.freeCompanyBest, ui.closeModal)); },
   onReputation() { ui.openModal(...reputationPanel(state, ui.closeModal)); },
   onReport() {
     advance('report');
@@ -250,9 +251,14 @@ function updateHud() {
   const warning = forecast !== null && forecast <= CONFIG.economy.bankruptcyWarningWeeks ? forecast : null;
   const notice = nextCityAnnouncement(state) ?? nextConnectionNotice(state);
   ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state), notice);
+  if (started && !scenarioFor(state.mode) && state.company.best > (meta.freeCompanyBest ?? 0)) {
+    meta.freeCompanyBest = state.company.best;
+    saver.saveMeta(meta);
+  }
   ui.setResources([
+    ['chart', money(companyValueBreakdown(state).total), 'company-value', state.company.history],
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
-    ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'bad small' : 'small'],
+    ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'hud-weekly bad small' : 'hud-weekly small'],
     ['date', dateText()],
     ['rep', `${rep}`, rep < 25 ? 'bad' : ''],
     ['pax', int(state.stats.delivered)],
@@ -414,6 +420,8 @@ function showGameOver() {
   ui.openLockedModal(
     el('h2', {}, 'Game Over'),
     el('p', {}, why),
+    el('p', {}, 'Unternehmenswert am Ende: ' + money(companyValueBreakdown(state).total)),
+    el('p', { class: 'muted' }, 'Dein Bestwert im Freien Spiel: ' + money(meta.freeCompanyBest ?? state.company.best)),
     el('p', { class: 'muted' }, `Durchgehalten bis ${dateText()} · ${int(state.stats.delivered)} Passagiere befördert · ${state.planes.length} Flugzeuge · ${state.routes.length} Routen`),
     el('button', { class: 'btn wide accent', onclick: ui.openMenu }, 'Hauptmenü'),
   );

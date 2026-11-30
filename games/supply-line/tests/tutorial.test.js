@@ -154,3 +154,45 @@ test('every tip text follows the writing rules (≤ 25 words per sentence)', () 
   assert.ok(texts.length > 3);
   for (const t of texts) for (const x of t.split(/(?<=[.!?])\s+/)) assert.ok(x.split(/\s+/).length <= 25, x);
 });
+
+// QA 2026-11-30: the depot step used to run without hold – wave 2 started while the player looked for the depot.
+test('tutorial on the campaign map: wave 2 never starts before the call step, a slow player loses no time', () => {
+  const s = createState(13, CONFIG.tutorialMap, CONFIG.difficulty.default, 'campaign');
+  const sync = (i) => {
+    const hold = wantsHold(stepAt(i), s);
+    if (hold !== !!s.hold) applyAction(s, { type: 'hold', on: hold });
+  };
+  // The player waits a long time in every step (reads, searches the field), like main.js does each frame.
+  const slow = (i, seconds) => { for (let t = 0; t < seconds; t++) { sync(i); run(s, 1); } };
+  const callIndex = STEPS.findIndex((x) => x.id === 'call');
+  let i = 0;
+  let guard = 0;
+  while (i < stepCount() && guard++ < 60) {
+    const st = stepAt(i);
+    if (i < callIndex) {
+      slow(i, st.until?.wave && s.phase === 'wave' ? 0 : 90);
+      assert.ok(s.wave <= 1, `${st.id}: wave ${s.wave} started before the call step`);
+    }
+    if (st.next) i += 1;
+    else if (st.build) {
+      const [c, r] = st.tile;
+      const res = applyAction(s, { type: 'build', building: st.build, col: c, row: r });
+      assert.ok(res.ok, `${st.id}: ${res.reason ?? ''}`);
+    } else if (st.until?.wave) {
+      if (s.phase === 'build') applyAction(s, { type: 'startWave' });
+      else { sync(i); run(s, 1); }
+    }
+    i = settle(i, s);
+  }
+  assert.equal(i, stepCount(), 'all steps done');
+  assert.ok(s.wave >= 2);
+});
+
+test('coach card dodges its target: rectsMeet finds overlaps with a margin', async () => {
+  const { rectsMeet } = await import('../src/ui.js');
+  const card = { x: 14, y: 532, w: 330, h: 180 }; // bottom-left card at 1180×820
+  assert.equal(rectsMeet({ x: 320, y: 476, w: 60, h: 60 }, card, 12), true, 'curve tile under the card corner');
+  assert.equal(rectsMeet({ x: 705, y: 662, w: 108, h: 56 }, card, 12), false, 'build button on the right');
+  assert.equal(rectsMeet({ x: 350, y: 600, w: 40, h: 40 }, card, 12), true, 'within the margin');
+  assert.equal(rectsMeet({ x: 360, y: 600, w: 40, h: 40 }, card, 12), false, 'beyond the margin');
+});

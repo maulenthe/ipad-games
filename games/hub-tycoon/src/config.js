@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.20.0',
+  version: '0.21.0',
 };
 
 const BERLIN_PARIS = {
@@ -14,6 +14,7 @@ const BERLIN_PARIS = {
   secondsPerDay: 30, // six weeks take 21 minutes at 1×
   extraCities: 1,
   passengers: [250, 450, 750],
+  valueTarget: 1_750_000,
   intro: 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.',
   chapter: { title: 'Erster Linienflug', tools: 'Direktflüge und Turboprops', features: [] },
 };
@@ -44,6 +45,7 @@ export const CONFIG = {
       days: 630,
       extraCities: 5,
       passengers: [40_000, 65_000, 85_000],
+      valueTarget: 2_150_000,
       intro: 'Baue ein tragfähiges Netz aus Berlin, London und Paris. Weitere Städte kommen nach und nach dazu.',
       chapter: { title: 'Ein Netz für Europa', tools: 'Umsteigen und größere Flugzeuge', features: ['transfers', 'jets'] },
     },
@@ -55,6 +57,7 @@ export const CONFIG = {
       legacyDays: 665, // preserve the deadline of games started before v0.16
       extraCities: 6,
       passengers: [48_000, 75_000, 100_000],
+      valueTarget: 2_250_000,
       intro: 'Verbinde vier Städte rund um die Alpen. Erreiche höhere Sternziele als im Europanetz.',
       chapter: {
         title: 'Drehkreuz in den Alpen', tools: 'Flughafenausbau, Hub und Finanzen',
@@ -130,6 +133,7 @@ export const CONFIG = {
     premium: { name: 'Premium-Airline', fare: 1.16, demand: 0.86, reputation: 0.95 },
   },
   economy: {
+    valueHistoryWeeks: 24,
     startCash: 2_000_000,
     overheadPerWeek: 20_000, // legacy flat charge
     overheadBase: 8_000,

@@ -1,5 +1,38 @@
 import { CONFIG } from '../config.js';
-import { weeklyLeaseFee } from './fleet.js';
+import { planeCosts, weeklyLeaseFee } from './fleet.js';
+
+export function companyValueBreakdown(state) {
+  let fleet = 0;
+  let airports = 0;
+  for (const plane of state.planes) {
+    if (!plane.leased) fleet += planeCosts(state, plane.type).resale;
+  }
+  for (const airport of Object.values(state.airports)) {
+    for (const [kind, { price }] of Object.entries(CONFIG.airports.upgrades)) {
+      const level = airport.upgrades[kind];
+      airports += price * level * (level + 1) / 2;
+    }
+  }
+  return { cash: state.cash, fleet, airports, loan: state.loanBalance,
+    total: state.cash + fleet + airports - state.loanBalance };
+}
+
+export function initCompany(state, starTarget = null) {
+  state.company = { history: [], best: null, starTarget };
+  recordCompanyValue(state);
+  return state;
+}
+
+export function recordCompanyValue(state) {
+  const { company } = state;
+  const { total } = companyValueBreakdown(state);
+  const week = Math.round(state.day / CONFIG.time.daysPerWeek);
+  const sample = { week, value: total };
+  if (company.history.at(-1)?.week === week) company.history[company.history.length - 1] = sample;
+  else company.history.push(sample);
+  if (company.history.length > CONFIG.economy.valueHistoryWeeks) company.history.shift();
+  company.best = Math.max(total, company.best ?? total);
+}
 
 export function weeklyOverhead(state) {
   const E = CONFIG.economy;

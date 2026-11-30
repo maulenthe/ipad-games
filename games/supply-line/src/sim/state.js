@@ -58,6 +58,8 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     stats: newStats(),
   };
   state.buildings.push(makeBuilding(state, 'hq', map.hq.col, map.hq.row));
+  // SL-032: a campaign map may start with research from the earlier maps (campaign.startTech).
+  if (state.rules === 'campaign') for (const t of CONFIG.maps[mapId]?.campaign?.startTech ?? []) state.tech[t] = true;
   return state;
 }
 

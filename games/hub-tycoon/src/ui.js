@@ -1,7 +1,7 @@
 // DOM HUD + menus + side panels. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
-import { int } from './sim/format.js';
+import { int, money } from './sim/format.js';
 import { CITY } from './sim/geo.js';
 
 export const el = (tag, attrs = {}, ...children) => {
@@ -35,6 +35,19 @@ export function icon(name, size = 20) {
   span.className = 'ico';
   span.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICONS[name] ?? ''}</svg>`;
   return span;
+}
+
+export function valueChart(history, compact = false) {
+  const samples = compact ? history.slice(-8) : history;
+  const values = samples.map(({ value }) => value);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const range = Math.max(1, high - low);
+  return el('div', { class: compact ? 'value-chart compact' : 'value-chart',
+    'aria-hidden': compact ? 'true' : undefined, role: compact ? undefined : 'img',
+    'aria-label': compact ? undefined : 'Unternehmenswert je Woche. Von ' + money(values[0]) + ' auf ' + money(values.at(-1)) },
+  ...samples.map(({ week, value }) => el('i', { style: 'height:' + (high === low ? 50 : 15 + 85 * (value - low) / range) + '%',
+    title: compact ? undefined : 'Woche ' + week + ' · ' + money(value) })));
 }
 
 export function createUI(root, handlers) {
@@ -171,7 +184,7 @@ export function createUI(root, handlers) {
 
   function openScenarios() {
     const { unlockedScenario } = handlers.sessionInfo();
-    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, secondsPerDay, passengers, intro, chapter }], index) =>
+    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, secondsPerDay, passengers, valueTarget, intro, chapter }], index) =>
       el('section', { class: index <= unlockedScenario ? 'chapter-ready' : 'chapter-locked' },
         el('div', { class: 'chapter-label' }, icon(index <= unlockedScenario ? 'plane' : 'lock', 16),
           'Kapitel ' + (index + 1) + ' · ' + chapter.title),
@@ -180,7 +193,8 @@ export function createUI(root, handlers) {
         el('p', { class: 'chapter-tools' }, chapter.tools),
         el('p', { class: 'muted' }, 'Ca. ' + Math.round(days * (secondsPerDay ?? CONFIG.time.secondsPerDay) / CONFIG.scenarioOpening.secondsPerMinute) + ' Min. bei 1×'),
         el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
-          el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + count.toLocaleString('de-DE') + ' Passagiere'))),
+          el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + int(count) + ' Passagiere',
+            index === passengers.length - 1 && valueTarget ? el('small', {}, ' + ' + money(valueTarget) + ' Unternehmenswert') : null))),
         index <= unlockedScenario
           ? menuButton(name + ' spielen', () => confirmNewGame(mode), true)
           : el('p', { class: 'muted scenario-lock' }, 'Erreiche im vorigen Kapitel einen Stern.')));
@@ -295,10 +309,16 @@ export function createUI(root, handlers) {
       const key = JSON.stringify(items);
       if (key === lastResources) return;
       lastResources = key;
-      resources.replaceChildren(...items.map(([ico, value, cls, weeks]) => {
+      resources.replaceChildren(...items.map(([ico, value, cls, detail]) => {
         const content = [ico ? icon(ico) : null, el('b', {}, String(value))];
         const className = `res ${cls ?? ''}`;
+        if (ico === 'chart') {
+          return el('button', { class: className + ' resource-button', 'aria-label': 'Unternehmenswert ' + value,
+            onclick: handlers.onCompany },
+          el('span', {}, el('small', {}, 'Unternehmenswert'), el('b', {}, value)), valueChart(detail, true));
+        }
         if (ico === 'cash') {
+          const weeks = detail;
           const warning = weeks === null ? '' : ' · Pleite droht in ' + weeks + (weeks === 1 ? ' Woche' : ' Wochen');
           return el('button', { class: className + ' resource-button finance-button',
             'aria-label': 'Finanzen · Kasse ' + value + warning, onclick: handlers.onFinance }, ...content,
@@ -318,6 +338,7 @@ export function createUI(root, handlers) {
       objective.classList.toggle('hidden', !progress && !city);
       objective.classList.toggle('with-city', Boolean(city));
       objective.classList.toggle('with-goals', Boolean(progress));
+      objective.classList.toggle('with-value', Boolean(progress?.valueTarget));
       const opening = Boolean(progress) && Number.isInteger(minute);
       objective.classList.toggle('opening', opening);
       const notice = city ? el('button', { class: 'btn city-notice', onclick: () => handlers.onCityNotice(city) },
@@ -328,6 +349,7 @@ export function createUI(root, handlers) {
         return;
       }
       const { name, delivered, remaining, stars, targets } = progress;
+      const { value, valueTarget } = progress;
       const target = targets[stars] ?? targets.at(-1);
       const details = [
         el('div', { class: 'objective-heading' }, el('strong', {}, name),
@@ -337,6 +359,7 @@ export function createUI(root, handlers) {
           el('span', { class: 'objective-stars', 'aria-label': stars + ' von ' + targets.length + ' Sternen' },
             ...targets.map((_, i) => el('span', { class: i < stars ? 'earned' : '', 'aria-hidden': 'true' }, icon('star', 16))))),
         el('progress', { max: target, value: delivered, 'aria-label': 'Fortschritt zum Sternziel' }),
+        valueTarget ? el('p', { class: 'value-objective' }, '3. Stern · ' + money(value) + ' / ' + money(valueTarget)) : null,
         opening ? el('div', { class: 'opening-meter' },
           el('span', {}, 'Ruhiger Start · ' + (minute + 1) + ' / ' + CONFIG.scenarioOpening.minutes + ' Min.'),
           el('span', { class: 'opening-ticks', 'aria-hidden': 'true' },

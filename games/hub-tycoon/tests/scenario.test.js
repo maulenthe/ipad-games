@@ -130,6 +130,8 @@ test('scenario progress shows the active star threshold and rounds the remaining
   state.day = CONFIG.scenario.days - 0.25;
   assert.deepEqual(scenarioProgress(state), {
     name: CONFIG.scenario.name, delivered: second, stars: 2, targets: [first, second, third], remaining: 1,
+    value: CONFIG.economy.startCash + CONFIG.planes.turboprop.price * CONFIG.planes.turboprop.resale,
+    valueTarget: CONFIG.scenario.valueTarget,
   });
   state.stats.delivered = third + 1;
   state.day = CONFIG.scenario.days;

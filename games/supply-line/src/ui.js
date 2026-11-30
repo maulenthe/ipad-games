@@ -49,6 +49,11 @@ function enemyIcon(type, size = 26) {
 
 const NUM = new Intl.NumberFormat('de-DE');
 /** German number format: 1.250 – large values compact (12,4 Tsd.). */
+/** Do two screen rectangles { x, y, w, h } overlap (with `gap` px of margin)? */
+export function rectsMeet(a, b, gap = 0) {
+  return a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+}
+
 export function fmt(n) {
   if (typeof n !== 'number') return String(n);
   if (Math.abs(n) >= 100000) return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(n / 1000)} Tsd.`;
@@ -508,6 +513,18 @@ export function createUI(root, handlers) {
     const r = node.getBoundingClientRect();
     return { x: r.left, y: r.top, w: r.width, h: r.height };
   }
+  // QA 2026-11-30: the target of a step is never hidden by the card. The card sits bottom left;
+  // when the spotlight would fall under it, the card moves to the top left (class `up`).
+  let lastDodge = '';
+  let downRect = null;
+  function dodgeCoach(r) {
+    if (coach.classList.contains('hidden')) return;
+    if (!coach.classList.contains('up')) {
+      const b = coach.getBoundingClientRect();
+      downRect = { x: b.left, y: b.top, w: b.width, h: b.height };
+    }
+    coach.classList.toggle('up', !!(r && downRect && rectsMeet(r, downRect, 12)));
+  }
   /** model: { step, text, next, rect } or null. rect in screen px (null = no spotlight). */
   function setCoach(model) {
     const key = model ? `${model.step}|${model.text}|${model.next}` : '';
@@ -526,6 +543,9 @@ export function createUI(root, handlers) {
     const r = model?.rect;
     const pad = 6;
     const skey = r ? `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.w)},${Math.round(r.h)}` : '';
+    if (skey === lastSpot && key === lastDodge) return;
+    lastDodge = key;
+    dodgeCoach(r);
     if (skey === lastSpot) return;
     lastSpot = skey;
     spot.classList.toggle('hidden', !r);
