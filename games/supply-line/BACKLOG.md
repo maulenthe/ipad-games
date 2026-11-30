@@ -55,6 +55,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA-Befunde Rat und Tutorial: Warnung bei leeren Türmen unterscheidet „zu wenig gemacht“ und „Netz liefert zu langsam“ (`deliveryStuck` in `hints.js`), keine Herausforderung im Tutorial, Erklärung am Ende (`challengeIntro`) – v0.35.1
 - SL-032 Karte 5 Eisenkessel: zwei Fronten mit eigenem Tor (`fronts`, `gatesOf`, `exitRoute` in `sim/map.js`), Alarm-Pfeil zum Tor der durchbrechenden Front, Niederlage markiert das Tor der gebrochenen Front (`brokenExit` in `sim/breach.js`), Karte „Zwei Fronten“, Herausforderung „Höchstens 16 Türme“ (Tests in `eisenkessel.test.js`) – v0.33.0
 - QA-Befunde Niederlage und Meldungen: Hauptknopf „Nochmal“ mit Grund der letzten Niederlage (`retryMap` in `main.js`), Knöpfe der Statistik bleiben unten sichtbar, Karte „Neu: …“ wartet auf die Bilanz, Tipps warten auf offene Karten (`cardOpen` in `ui.js`), mitgebrachte Forschung zählt nicht in der Statistik – v0.32.0
 - SL-032 Karte 4 Rostfluss: Fluss mit 2 Brücken, Träger und Netz kommen nur über Brücken (`bridgesOnly`, `supplyClear`, `wetAt` in `sim/map.js`, Netz in `sim/network.js`, Vorschläge in `netplan.js`), Brücke als heller Holzsteg mit Messing-Geländer (`drawBridge`), Karte „Fluss und Brücken“, Herausforderung „Höchstens 6 Depots“ (Tests in `rostfluss.test.js`) – v0.31.0

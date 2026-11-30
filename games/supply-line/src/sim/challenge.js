@@ -18,6 +18,19 @@ export function mapChallenge(mapId) {
   return CONFIG.maps[mapId]?.campaign?.challenge ?? null;
 }
 
+/**
+ * QA: toast that explains the challenge once the tutorial is over (the tutorial itself shows
+ * none). null without a challenge.
+ */
+export function challengeIntro(state) {
+  const c = challengeOf(state);
+  if (!c) return null;
+  const text = challengeText(c);
+  return state.challenge?.broken
+    ? `★ Herausforderung dieser Karte: ${text}. Diesmal ist sie verfehlt. Spiel die Karte noch einmal für den dritten Stern.`
+    : `★ Herausforderung dieser Karte: ${text}. Halte die Grenze bis zum Sieg, dann bekommst du den dritten Stern.`;
+}
+
 /** Player text of a challenge: "Höchstens 4 Depots". */
 export function challengeText(c) {
   if (!c) return '';

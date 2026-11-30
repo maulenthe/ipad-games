@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.35.1 – 2026-11-30 · Der Rat nennt den echten Engpass
+- **Richtiger Rat bei leeren Türmen:** Liegen Bolzen im HQ oder ist eine Werkstatt voll, sagt die Warnung jetzt: „Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.“ Nur wenn wirklich zu wenig gemacht wird, rät sie zu mehr Fabriken. Das gilt für alle vier Türme.
+- **Ruhiges Tutorial:** Während des Tutorials erscheint keine Herausforderung. Ist das Tutorial fertig (oder übersprungen), erklärt eine Meldung einmal die Herausforderung der Karte und den dritten Stern.
+
 ## v0.35.0 – 2026-11-30 · Klare Kampagne, klarer Grund
 - **Kampagne auf einen Blick:** Alle 5 Karten stehen in 2 Reihen. Schwierigkeit, „Zurück“ und „… starten“ bleiben unten fest im Fenster. Tippst du eine Karte an, siehst du sofort den Start-Knopf.
 - **Ein Grund, eine Aktion:** Nach einer Niederlage nennt das Fenster nur den Hauptgrund mit dem Symbol des fehlenden Gebäudes, z. B. „Du hast keine Bolzenwerkstatt. Deine Armbrüste hatten keine Bolzen.“ Widersprüchliche Tipps sind weg. Bei leeren Türmen gibt es keinen Gegner-Tipp mehr.

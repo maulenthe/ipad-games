@@ -26,7 +26,7 @@ import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
 import { breachReport } from './sim/breach.js';
-import { challengeOf, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
+import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -93,7 +93,7 @@ function dispatch(action) {
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
   // Third star: say at once when an action breaks the map challenge (it stays broken).
-  if (result.ok && kept && state.challenge?.broken) {
+  if (result.ok && kept && state.challenge?.broken && !tutorialActive()) {
     challengeToast = `Herausforderung verfehlt: ${challengeText(challengeOf(state))}`;
   }
   return result;
@@ -162,7 +162,8 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   prevPhase = state.phase;
   saver.save(state);
   const c = challengeOf(state);
-  if (c && !withTutorial) ui.showToast(`★ Herausforderung: ${challengeText(c)}`, 3600);
+  // QA: no challenge while the tutorial runs; setTutorial explains it at the end.
+  if (c && !tutorialActive()) ui.showToast(`★ Herausforderung: ${challengeText(c)}`, 3600);
 }
 
 // --- Main menu (SL-020, VISION §0.1) -------------------------------------------------
@@ -710,8 +711,12 @@ function infoModel() {
 // --- Tutorial + context tips ---------------------------------------------------------
 
 function setTutorial(progress) {
+  const wasOn = tutorialActive();
   meta.tutorial = typeof progress === 'number' && progress >= stepCount() ? 'done' : progress;
   saver.saveMeta(meta);
+  // QA: the challenge waits until the tutorial is over, then shows once (also after skipping).
+  const intro = wasOn && meta.tutorial === 'done' && !isOver(state) ? challengeIntro(state) : null;
+  if (intro) ui.showToast(intro, 6000);
   if (meta.tutorial === 'done' && state.hold) dispatch({ type: 'hold', on: false });
 }
 

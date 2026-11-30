@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.35.0',
+  version: '0.35.1',
 };
 
 export const CONFIG = {
@@ -515,6 +515,9 @@ export const CONFIG = {
   // Context tips (one-time, can be switched off in the menu): a tip counts as seen after it
   // was visible this long and its moment has passed – or at once when the player closes it.
   tips: { minSeconds: 6 },
+  // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
+  // HQ, or when a maker of that ammo stands with a full store.
+  dryWarning: { hqStock: 10 },
 
   // Wave preview (QA): the strength chip turns orange from this ratio to the wave before.
   preview: { strongRatio: 1.3 },

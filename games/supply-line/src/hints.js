@@ -14,13 +14,35 @@ const DRY = [
   ['flamer', (n) => `⚠ ${n === 1 ? 'Ein Flammenwerfer hat' : `${n} Flammenwerfer haben`} kein Brandöl. Baue mehr Ölpumpen und Raffinerien.`],
 ];
 
+/**
+ * QA: is the ammo of a dry tower type made, but not delivered? True when the HQ holds a stock
+ * of it or a maker of it stands with a full store.
+ */
+export function deliveryStuck(state, type) {
+  const g = def(type).tower?.ammo;
+  if (!g) return false;
+  for (const b of state.buildings) {
+    if (b.type === 'hq' && (b.store?.[g] ?? 0) >= CONFIG.dryWarning.hqStock) return true;
+    if (b.status === 'outputFull' && def(b.type).recipe?.out?.[g]) return true;
+  }
+  return false;
+}
+
+const SLOW_NET = 'Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.';
+
 /** Warning for the banner, or null. Warnings are not tips: they always show. */
 export function warning(state) {
   if (state.phase !== 'wave') return null;
   for (const [type, text] of DRY) {
     let n = 0;
     for (const b of state.buildings) if (b.type === type && b.status === 'noAmmo') n++;
-    if (n) return { kind: 'warn', id: `dry:${type}`, text: text(n) };
+    if (!n) continue;
+    if (deliveryStuck(state, type)) {
+      // Keep the first sentence (which towers are dry), replace the advice.
+      const head = text(n).split('. ')[0];
+      return { kind: 'warn', id: `dry:${type}:net`, text: `${head}. ${SLOW_NET}` };
+    }
+    return { kind: 'warn', id: `dry:${type}`, text: text(n) };
   }
   return null;
 }
