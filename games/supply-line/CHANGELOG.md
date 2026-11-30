@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.50.1 – 2026-12-01 · Ausbau zeigt den Nachschub
+- **Bolzen pro Minute auf jeder Ausbau-Karte:** Die Karte zeigt jetzt, wie viel Munition der Turm pro Minute braucht, vorher → nachher. Bisher sah nur „Präzision“ einen Nachteil. Jetzt siehst du auch bei „Kadenz“: Doppelmagazin braucht 109 → 182 Bolzen pro Minute. So planst du Depot und Werkstatt mit, bevor der Turm leer läuft.
+- Braucht ein Ausbau weniger Munition pro Minute (z. B. Scharfschütze: langsamer, aber 2 Bolzen pro Schuss), steht dort grün „▼ weniger“.
+
 ## v0.50.0 – 2026-12-01 · Nachschub kommt an
 - **Turm wieder bereit:** Stand ein Turm mindestens 2 s ohne Munition oder ohne Netz und kann jetzt wieder schießen, erscheint ein grüner Ring um den Turm mit dem Wort „bereit“. Du siehst sofort: Dein neues Depot oder deine neue Werkstatt wirkt.
 - Kurze Pausen zwischen zwei Lieferungen zeigen keinen Ring. So bleibt die Karte ruhig.

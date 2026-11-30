@@ -21,7 +21,8 @@ test('upgrade preview shows the cost of a tier too (slower fire, more ammo)', ()
   const d = upgradeDelta('crossbow', [2, 0], 0); // Scharfschütze
   const keys = Object.fromEntries(d.rows.map((r) => [r.key, r]));
   assert.ok(keys.rate.to < keys.rate.from, 'slower');
-  assert.ok(keys.ammo.to > keys.ammo.from, 'more bolts per shot');
+  // v0.50.1: „Verbrauch“ is ammo per minute – 2 bolts per shot, but much slower → fewer bolts per minute.
+  assert.ok(keys.ammo.to < keys.ammo.from, 'fewer bolts per minute');
   assert.ok(keys.damage.to > keys.damage.from);
 });
 

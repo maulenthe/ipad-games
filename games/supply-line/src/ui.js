@@ -139,10 +139,11 @@ function deltaList(d) {
     const better = LOWER_IS_BETTER.has(r.key) ? r.to < r.from : r.to > r.from;
     if (r.key === 'ammo' && d.ammo) {
       // QA 2026-11-30: a cost row has the panel's name, a unit and says plainly whether it is a drawback.
-      rows.push(el('div', { class: `delta ammo ${better ? 'up' : 'down'}` },
-        el('span', {}, goodIcon(d.ammo, 14), r.label),
-        el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)),
-      el('div', { class: `delta-unit ${better ? 'up' : 'down'}` }, `${better ? '▼ weniger' : '▲ Nachteil: mehr'} ${CONFIG.goods[d.ammo].name}`));
+      // Lesbarkeit 2026-12-01: ammo per minute (a faster tower needs more supply), two short lines.
+      rows.push(el('div', { class: `delta-unit ammo-head` }, goodIcon(d.ammo, 14), `${CONFIG.goods[d.ammo].name} pro Minute`),
+        el('div', { class: `delta ammo ${better ? 'up' : 'down'}` },
+          el('span', {}, better ? '▼ weniger' : '▲ mehr'),
+          el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));
       continue;
     }
     rows.push(el('div', { class: `delta ${better ? 'up' : 'down'}` }, el('span', {}, r.label), el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));

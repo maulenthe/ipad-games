@@ -132,8 +132,16 @@ const DELTA_ROWS = [
   ['burnTime', 'Brenndauer', (s) => s.burnTime],
   ['slow', 'Bremse %', (s) => (s.slow ? Math.round((1 - s.slow) * 100) : 0)],
   ['stun', 'Betäubung', (s) => s.stun],
-  ['ammo', 'Verbrauch', (s) => s.ammoPerShot], // QA: same name as the panel line, a cost (lower is better)
+  // QA: same name as the panel line, a cost (lower is better). Lesbarkeit 2026-12-01: ammo per minute
+  // (shots/min × ammo per shot × targets), so a faster tower also shows that it needs more supply.
+  ['ammo', 'Verbrauch', (s) => ammoPerMinute(s)],
 ];
+
+/** Ammo a tower uses per minute of constant fire (multi-shots at most once per target). Rounded for display. */
+export function ammoPerMinute(s) {
+  const v = (60 / s.interval) * s.ammoPerShot * (s.multi ?? 1);
+  return v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+}
 
 /**
  * Before/after of the next tier on one path (VISION §6, Design-Grundsatz 8).
