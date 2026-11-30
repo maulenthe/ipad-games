@@ -269,6 +269,8 @@ textarea {
 .campaign-choices section .home-art { margin: 0 0 8px; }
 .campaign-choices h3 { margin: 0; }
 .campaign-card-stars { color: var(--accent-text); font-weight: 700; }
+.endless-pressure { display: block; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+
 .region-gains, .placement-links { list-style: none; margin: 8px 0; padding: 0; }
 .region-gains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .region-gains li, .placement-links li {

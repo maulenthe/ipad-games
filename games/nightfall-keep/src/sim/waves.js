@@ -17,6 +17,13 @@ export function waveDef(n, campaign = 'classic') {
   return { ...base, boss };
 }
 
+/** Additional ordinary enemies per group in Endlos. */
+export function endlessPressure(night) {
+  const { victoryNight, endless } = CONFIG.nights;
+  const steps = Math.floor((night - victoryNight) / endless.rampEvery);
+  return Math.min(endless.maxRampSteps, Math.max(0, steps)) * endless.rampStep;
+}
+
 /**
  * Plans night n. Called at the start of each day so the wave preview can show it.
  * Returns { night, attacks: [{ pathId, counts: {type: n} }], queue: [{ t, pathId, type }], next }.
@@ -34,9 +41,7 @@ export function planNight(state, n) {
   const conquered = conqueredCount(state);
   const dirs = def.dirs + Math.floor(conquered / N.dirsPerRegions);
   const early = n < N.nextActNight;
-  const { rampEvery, rampStep, maxRampSteps } = N.endless;
-  const endlessScale = state.campaign === 'endless'
-    ? Math.min(maxRampSteps, Math.max(0, Math.floor((n - N.victoryNight) / rampEvery))) * rampStep : 0;
+  const endlessScale = state.campaign === 'endless' ? endlessPressure(n) : 0;
   const scale = 1 + (early ? N.perRegion : N.laterPerRegion) * conquered + endlessScale;
   const difficulty = (CONFIG.difficulty[state.difficulty] ?? CONFIG.difficulty.normal).enemies;
   const groupGap = early ? N.groupGap : N.laterGroupGap;

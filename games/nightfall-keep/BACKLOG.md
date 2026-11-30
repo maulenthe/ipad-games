@@ -8,14 +8,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.25.0:** Steinkrone Nacht 6 dauert in fünf Bot-Partien 74–89 s. Der Anmarsch der letzten Gegner beschleunigt außerhalb des Kampfes. Ziel und Schildträger-Tipp stehen im HUD.
-- **Nächster Schritt:** Endlos bis zur Niederlage prüfen und danach Festungsbau gegen Langbogen ausgleichen. Die Freigabe braucht Mauritz’ iPad-Spieltest.
-- **Spielstand:** Version 17. Bereits geplante Angriffsgruppen behalten ihre Zeiten. Der Zeitraffer nutzt denselben Takt der Simulation.
-- **Tests:** `night-pacing.test.js` prüft Zeitraffer, Nahkampf, Schussweite und Spielstand. `campaign.test.js` prüft das Tempo und einen Sieg in Steinkrone.
+- **Stand v0.26.0:** Endlos bringt ab Nacht 32 jede zweite Nacht 40 % der Grundzahl als Verstärkung. Die Kopfleiste kündigt die nächste Nacht an.
+- **Nächster Schritt:** Festungsbau gegen Langbogen ausgleichen. Teste danach Kronland auf dem iPad und hole Mauritz’ Freigabe ein.
+- **Spielstand:** Version 17. Der bereits geplante Angriff bleibt erhalten. Spätere Nächte nutzen die neuen Werte.
+- **Tests:** Fünf Endlos-Bots verlieren in Nacht 33, 36, 44, 36 und 41. Der Median liegt bei Nacht 36.
 
 ## Als Nächstes
 
-1. **Endlos-Balance.** Steigere den Angriffsdruck und prüfe das Ende über fünf Seeds.
+1. **Festungsbau.** Vergleiche Steinmauern mit Langbogentürmen und reinen Langbogen-Ausbau bei 1,5-fachem Druck.
 2. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 3. **Gegnerbild.** Binde das nächste Schamanenbild nach Freigabe ein.
 
@@ -36,6 +36,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-036 Ansteigender Angriffsdruck in Endlos – v0.26.0
 - NK-035 Kürzeres Nachtende und freie Sicht auf die Karte – v0.25.0
 - NK-034 Morgenbilanz mit Gebäudeschäden und Burgzustand – v0.24.1
 - NK-031 Kompakte Baukarten mit Gebäudebildern – v0.24.0

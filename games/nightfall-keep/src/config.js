@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.25.0',
+  version: '0.26.0',
 };
 
 export const CONFIG = {
@@ -394,7 +394,7 @@ export const CONFIG = {
     starCastleShare: 0.5,
     summarySeconds: 5,
     skipSafetySeconds: 900,
-    endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], rampEvery: 3, rampStep: 0.12, maxRampSteps: 10 },
+    endless: { bossEvery: 5, bosses: ['king', 'hydra', 'darkness'], rampEvery: 2, rampStep: 0.40, maxRampSteps: 40 },
     approach: { steps: 4, maxEnemies: 2 },
     fastTailAfter: 42,
     fastTailSteps: 2,
