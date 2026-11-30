@@ -7,6 +7,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · HT 7/9 mit HT-033. Die Pleitewarnung zeigt den größten Wochenverlust und öffnet die Route. Nordlicht Air meldet Strecke und Preis zwei Wochen vor dem Start.
 - Als Nächstes zeigt HT die Vorschau für Hub, Profil und Route oder Takt. Altstände behalten eine aktive Konkurrenzroute und nutzen bis zur nächsten Bilanz die vorhandenen Routenwerte.
+
+- 30.11. · NK 8/9, v1.0-Kandidat mit NK-037. Steinmauern und Langbögen halten bei 1,5-fachem Druck 236 Burg-LP im Median. „Weiterbauen“ bleibt in der Morgenbilanz sichtbar.
+- Als Nächstes bindet NK die freigegebenen Ausbaubilder ein. Mauritz’ Freigabe auf dem iPad steht aus.
+
 - 30.11. · NK 8/9 mit NK-036. Der Angriffsdruck in Endlos wächst sichtbar. Fünf Bot-Partien enden bis Nacht 44, Median 36.
 - NK ist nach dem Merge von NK-035 und NK-036 v1.0-Kandidat. Festungsbau-Balance und Mauritz’ Freigabe auf dem iPad stehen aus.
 
@@ -47,9 +51,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · HT 6/9 mit HT-026. Der Unternehmenswert steht im HUD und zählt für den dritten Stern und den Bestwert.
 - HT als Nächstes: Preisvorschau, Investitionen und Jahresbilanz. Danach folgen Konkurrenz und weitere Kapitel.
-
-- 30.11. · NK 7/9 mit NK-026: zwei Karten mit eigenen Siegzielen und Sternen. Endlos zählt überstandene Nächte.
-- Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. Als Nächstes folgt der gepanzerte Gegner ab Nacht 4 aus CEO-Review #41. Danach stehen weitere Sprites, Turmstufen und Mauritz’ iPad-Test an.
 
 ## Vorschläge an den CEO
 

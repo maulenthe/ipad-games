@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.27.0 – 2026-11-30 · Mauern und Türme halten zusammen
+
+- Baue einen Bogenturm nahe an eine Palisade oder Steinmauer. Er erhält jetzt +115 Reichweite. Die Vorschau zeigt den Bonus vor dem Bauen.
+- „Weiterbauen“ bleibt am Fuß der Morgenbilanz sichtbar. Die zwei schwersten Gebäudeschäden stehen oben. Klappe die übrigen Schäden bei Bedarf auf.
+- Endlos legt ab Nacht 32 alle zwei Nächte 50 % der Grundzahl an Gegnern nach. Deine bereits geplante Nacht behält ihre Angriffsgruppen.
+
 ## v0.26.0 – 2026-11-30 · Endlos fordert auch starke Festungen
 
 - Ab Nacht 32 kommen alle zwei Nächte zusätzliche Gegner. Die Kopfleiste zeigt beim Ausbau deiner Festung, wann der Druck wieder steigt.
