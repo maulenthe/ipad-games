@@ -2,7 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { createNewGame, step, isOver, routeById } from './sim/state.js';
 import { applyAction, routeOpeningReason } from './sim/actions.js';
-import { CITY, MAP_BOUNDS, arcPoint, distanceKm, pairKey } from './sim/geo.js';
+import { CITY, MAP_BOUNDS, ATLANTIC_BOUNDS, arcPoint, distanceKm, pairKey } from './sim/geo.js';
 import { money, int } from './sim/format.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -31,8 +31,12 @@ const meta = saver.loadMeta({ step: loaded ? endTutorial : 0 });
 if (!Number.isInteger(meta.step) || meta.step < 0 || meta.step > endTutorial) meta.step = endTutorial;
 if (!loaded && meta.step < endTutorial) meta.step = 0;
 const lastScenario = Object.keys(CONFIG.scenarios).length - 1;
-meta.unlockedScenario = Math.max(scenarioIndex(state.mode),
-  Number.isInteger(meta.unlockedScenario) ? Math.max(0, Math.min(lastScenario, meta.unlockedScenario)) : 0);
+function restoreCampaignAccess() {
+  const index = Math.max(scenarioIndex(state.mode),
+    Number.isInteger(meta.unlockedScenario) ? Math.max(0, Math.min(lastScenario, meta.unlockedScenario)) : 0);
+  meta.unlockedScenario = unlockedAfterScenario(index, state.mode, state.over?.stars ?? 0);
+}
+restoreCampaignAccess();
 saver.saveMeta(meta);
 
 function openAccounts(period = 'month') {
@@ -84,6 +88,9 @@ const C = CONFIG.camera;
 const cam = createCamera({ zoom: 0.4, minZoom: C.minZoom, maxZoom: C.maxZoom, bounds: MAP_BOUNDS });
 
 function fitToCities(cities = state.unlocked, hudTop = C.hudTop, hudBottom = C.hudBottom) {
+  const atlantic = state.mode === 'transatlantic';
+  cam.bounds = atlantic ? ATLANTIC_BOUNDS : MAP_BOUNDS;
+  cam.minZoom = atlantic ? C.atlanticMinZoom : C.minZoom;
   let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
   for (const id of cities) {
     const c = CITY[id];
@@ -92,7 +99,7 @@ function fitToCities(cities = state.unlocked, hudTop = C.hudTop, hudBottom = C.h
   }
   const usableW = cam.viewW - 2 * C.fitPadding - C.fitRight;
   const usableH = cam.viewH - hudTop - hudBottom - 2 * C.fitPadding;
-  cam.zoom = Math.max(C.minZoom, Math.min(C.maxZoom, Math.min(usableW / (maxX - minX), usableH / (maxY - minY))));
+  cam.zoom = Math.max(cam.minZoom, Math.min(C.maxZoom, Math.min(usableW / (maxX - minX), usableH / (maxY - minY))));
   cam.x = (minX + maxX) / 2 + C.fitRight / 2 / cam.zoom;
   cam.y = (minY + maxY) / 2 - (hudTop - hudBottom) / 2 / cam.zoom;
 }
@@ -201,7 +208,7 @@ const ui = createUI(document.getElementById('ui'), {
   onToggleDev() { devOverlay = !devOverlay; if (!devOverlay) ui.setDev(null); },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {
-    try { state = saver.importCode(code); started = true; shownGameOver = false; resetTutorial(endTutorial); saver.save(state); select(null); fitToCities(); return null; }
+    try { state = saver.importCode(code); restoreCampaignAccess(); started = true; shownGameOver = false; resetTutorial(endTutorial); saver.save(state); select(null); fitToCities(); return null; }
     catch (e) { return e.message || 'Code ungültig'; }
   },
 });
@@ -389,7 +396,7 @@ function updatePanels() {
   if (panel) ui.showSide(...panel, selectionScreenX(s) > cam.viewW * 0.55 ? 'left' : 'right');
   else if (s) select(null);
   ui.setFleet(...fleetBar(state, panelCtx));
-  ui.setHint(tutorialStep(meta, state) ? null : hintText());
+  ui.setHint(state.mode === 'transatlantic' || tutorialStep(meta, state) ? null : hintText());
 }
 
 let visibleTutorialEvent = null;
@@ -585,7 +592,7 @@ function onFatal(err) {
     el('button', { class: 'btn wide accent', onclick: () => { errored = false; ui.closeModal(); } }, 'Weiterspielen'),
     el('button', { class: 'btn wide', onclick: () => {
       const restored = saver.load() ?? saver.loadBackup();
-      if (restored) { state = restored; started = true; shownGameOver = false; resetTutorial(endTutorial); select(null); fitToCities(); }
+      if (restored) { state = restored; restoreCampaignAccess(); started = true; shownGameOver = false; resetTutorial(endTutorial); select(null); fitToCities(); }
       errored = false;
       ui.closeModal();
       ui.showToast(restored ? 'Letzter Stand geladen' : 'Kein gespeicherter Stand gefunden');

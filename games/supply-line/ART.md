@@ -57,6 +57,7 @@ Musik: ruhiger Industrie-Ambient (tiefe Drones, leiser Rhythmus wie ferne Maschi
 2. Sägewerk auf Wald bauen (Spotlight auf Waldfeld).
 3. Bolzenwerkstatt bauen – Güterfluss zeigen.
 4. Armbrust am Pfad bauen – Munitionsbalken erklären.
-5. Welle starten.
-6. Depot bauen, um das Netz zu vergrößern.
-7. „Welle früher rufen“ erklären. Danach frei spielen.
+5. Zweite Armbrust an der Kurve unten bauen (zweiter Pfad-Abschnitt). Wer so baut, hält Welle 1 ohne Verlust.
+6. Welle starten.
+7. Depot bauen, um das Netz zu vergrößern.
+8. „Welle früher rufen“ erklären. Danach frei spielen.

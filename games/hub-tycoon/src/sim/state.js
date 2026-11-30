@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { seedRng } from '../engine/rng.js';
 import { CITIES, CITY } from './geo.js';
 import { updateCompetition } from './competition.js';
-import { dailyUpdate, spreadArrivals } from './demand.js';
+import { addWaiting, dailyUpdate, spreadArrivals } from './demand.js';
 import { updatePlanes } from './flights.js';
 
 import { createDevelopment, recordProfit } from './development.js';
@@ -59,7 +59,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     tick: 0,
     day: 0, // game days since start (float)
     secondsPerDay,
-    scenarioOpening: Boolean(scenario),
+    scenarioOpening: Boolean(scenario && scenario.opening !== false),
     chapterRules: Boolean(scenario),
     gentleDemand: quietStart || Boolean(scenario),
     rhythm,
@@ -91,6 +91,12 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     events: [], // { id, day, text } – UI shows new ones as toasts
     nextEventId: 1,
   };
+  if (scenario?.longHaul) {
+    state.development.upgrades.widebody = true;
+    const [a, b] = scenario.cities;
+    addWaiting(airports[a], b, b, scenario.longHaul.waitingAtStart, 0);
+    addWaiting(airports[b], a, a, scenario.longHaul.waitingAtStart, 0);
+  }
   return initYearReport(initCompany(state, scenario?.valueTarget));
 }
 

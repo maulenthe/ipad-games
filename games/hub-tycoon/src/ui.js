@@ -197,7 +197,7 @@ export function createUI(root, handlers) {
 
   function openScenarios() {
     const { unlockedScenario } = handlers.sessionInfo();
-    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, secondsPerDay, passengers, valueTarget, intro, chapter }], index) =>
+    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, secondsPerDay, passengers, passengerLabel = 'Passagiere', valueTarget, intro, chapter }], index) =>
       el('section', { class: index <= unlockedScenario ? 'chapter-ready' : 'chapter-locked' },
         el('div', { class: 'chapter-label' }, icon(index <= unlockedScenario ? 'plane' : 'lock', 16),
           'Kapitel ' + (index + 1) + ' · ' + chapter.title),
@@ -206,12 +206,12 @@ export function createUI(root, handlers) {
         el('p', { class: 'chapter-tools' }, chapter.tools),
         el('p', { class: 'muted' }, 'Ca. ' + Math.round(days * (secondsPerDay ?? CONFIG.time.secondsPerDay) / CONFIG.scenarioOpening.secondsPerMinute) + ' Min. bei 1×'),
         el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
-          el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + int(count) + ' Passagiere',
+          el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + int(count) + ' ' + passengerLabel,
             index === passengers.length - 1 && valueTarget ? el('small', {}, ' + ' + money(valueTarget) + ' Unternehmenswert') : null))),
         index <= unlockedScenario
           ? menuButton(name + ' spielen', () => confirmNewGame(mode), true)
           : el('p', { class: 'muted scenario-lock' }, 'Erreiche im vorigen Kapitel einen Stern.')));
-    showMenuPanel(el('h2', {}, 'Europa-Kampagne'), el('div', { class: 'scenario-select' }, ...choices), menuButton('Zurück', openMenu));
+    showMenuPanel(el('h2', {}, 'Kampagne'), el('div', { class: 'scenario-select' }, ...choices), menuButton('Zurück', openMenu));
     modal.firstElementChild.classList.add('scenario-panel');
   }
 
@@ -361,6 +361,7 @@ export function createUI(root, handlers) {
       objective.classList.toggle('with-city', Boolean(city));
       objective.classList.toggle('with-goals', Boolean(progress));
       objective.classList.toggle('with-value', Boolean(progress?.valueTarget));
+      objective.classList.toggle('with-atlantic', Boolean(progress?.passengerLabel));
       const opening = Boolean(progress) && Number.isInteger(minute);
       objective.classList.toggle('opening', opening);
       const notice = city ? el('button', { class: 'btn city-notice', onclick: () => handlers.onCityNotice(city) },
@@ -374,18 +375,19 @@ export function createUI(root, handlers) {
         objective.replaceChildren(...[notice, arrival].filter(Boolean));
         return;
       }
-      const { name, delivered, remaining, stars, targets } = progress;
+      const { name, delivered, remaining, stars, targets, passengerLabel = 'Passagiere', advice } = progress;
       const { value, valueTarget } = progress;
       const target = targets[stars] ?? targets.at(-1);
       const details = [
         el('div', { class: 'objective-heading' }, el('strong', {}, name),
           el('span', {}, remaining === 1 ? '1 Tag übrig' : int(remaining) + ' Tage übrig')),
         el('div', { class: 'objective-summary' },
-          el('span', {}, int(delivered) + ' / ' + int(target) + ' Passagiere'),
+          el('span', {}, int(delivered) + ' / ' + int(target) + ' ' + passengerLabel),
           el('span', { class: 'objective-stars', 'aria-label': stars + ' von ' + targets.length + ' Sternen' },
             ...targets.map((_, i) => el('span', { class: i < stars ? 'earned' : '', 'aria-hidden': 'true' }, icon('star', 16))))),
         el('progress', { max: target, value: delivered, 'aria-label': 'Fortschritt zum Sternziel' }),
         valueTarget ? el('p', { class: 'value-objective' }, '3. Stern · ' + money(value) + ' / ' + money(valueTarget)) : null,
+        advice ? el('p', { class: 'value-objective' }, advice) : null,
         opening ? el('div', { class: 'opening-meter' },
           el('span', {}, 'Ruhiger Start · ' + (minute + 1) + ' / ' + CONFIG.scenarioOpening.minutes + ' Min.'),
           el('span', { class: 'opening-ticks', 'aria-hidden': 'true' },

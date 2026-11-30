@@ -74,7 +74,7 @@ test('long run: a growing bot plays 5 full years headless in under 10 s', () => 
   const ms = Date.now() - t0;
   assert.ok(ms < 10_000, `took ${ms} ms`);
   assert.equal(isOver(s), false, `game over: ${JSON.stringify(s.over)}`);
-  assert.equal(s.unlocked.length, CONFIG.cities.list.length);
+  assert.equal(s.unlocked.length, CONFIG.cities.list.filter(city => !city.chapterOnly).length);
   assert.ok(s.routes.length >= 10, `routes: ${s.routes.length}`);
   checkInvariants(s);
 });

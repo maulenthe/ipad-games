@@ -9,6 +9,7 @@ const firstChapterSteps = directFareSteps.filter((step) => step.event !== 'repor
     : step);
 
 export function tutorialSteps(state) {
+  if (scenarioFor(state.mode)?.longHaul) return [];
   if (state.mode === 'scenario' && state.chapterRules) return firstChapterSteps;
   return chapterIncludes(state, 'finance') ? baseSteps : directFareSteps;
 }

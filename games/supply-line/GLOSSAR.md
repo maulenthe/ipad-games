@@ -121,7 +121,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 
 | Begriff | Bedeutung | Nicht verwenden |
 |---|---|---|
-| **Tutorial** | Geführte erste Partie in 9 Schritten. Überspringbar, im Menü neu startbar. | Einführung, Lernmodus |
+| **Tutorial** | Geführte erste Partie in 10 Schritten. Überspringbar, im Menü neu startbar. | Einführung, Lernmodus |
 | **Tipp** | Einmaliger Hinweis oben unter der Leiste. Du schließt ihn mit ✕ oder schaltest Tipps im Menü aus. | Hilfe, Info |
 | **Warnung** | Hinweis mit ⚠ oben unter der Leiste, z. B. „keine Bolzen“. Warnungen erscheinen immer. | Alarm, Fehler |
 | **Countdown** | Zeit bis zur nächsten Welle in der Bauphase. Im Tutorial steht er, bis du den Schritt erledigst. | Timer |

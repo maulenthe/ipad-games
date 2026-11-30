@@ -7,7 +7,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-038. Die vier Turmpfade, der Steinmetz und die Steinmauer sind auf Karte und Ausbaukarte erkennbar. Wald und Steinbruch zeigen ihre Vorteile in der Morgenbilanz.
 - Als Nächstes folgt NK-039 für Kronland ab Nacht 5. Der iPad-Spieltest bleibt Voraussetzung für die Freigabe.
-- HT 8/9 auf `main`. „Transatlantik“ liegt als PR #66 zur Prüfung vor.
+- 30.11. · HT 9/9 im vorgeschlagenen Umfang. „Transatlantik“ führt London–New York als viertes Kapitel ein. Kauf und Leasing gewinnen im Bot-Test bei 1× in rund 24 Minuten.
+- HT ist v1.0-Kandidat für Europa plus „Transatlantik“. Mauritz’ Bestätigung des Umfangs und sein Spieltest auf dem iPad stehen aus.
 
 - 30.11. · HT 8/9 mit HT-034. Die Vorschauen zeigen Kosten und Wirkung für Profil, Hub und neue Route oder mehr Takt. Flugzeugwahl und Entwicklung zeigen Wochenwerte.
 - Als Nächstes folgt je nach Freigabe ein Kapitel „Transatlantik“. Bis dahin bleiben die offenen Grafikaufträge und QA-Befunde im Backlog.
@@ -29,6 +30,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - NK als Nächstes: iPad-Spieltest und freigegebenes Schamanenbild. Die ersten Nächte sowie der Wald- oder Steinbruchausbau eignen sich für den Spieltest.
 
 - 30.11. · HT 7/9 mit HT-031. Nordlicht Air fliegt eine gut besuchte Strecke. Das Routenpanel zeigt ihren Preis und die Änderung der Direktbuchungen.
+
+- 30.11. · NK 8/9 mit NK-033. Fackelgold markiert die Angriffe. Schildträger, Oger und Fledermäuse haben freigegebene Bilder.
+- NK als Nächstes: Baukarten und iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
 
 - 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.
 - NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.

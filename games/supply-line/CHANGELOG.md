@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.44.6 – 2026-11-30 · Rote Blase am Tor verdeckt nichts mehr
+- **Blase „−4 ♥“ blendet aus:** Die rote Blase am Tor steht jetzt 3 Sekunden nach dem letzten verlorenen Leben und blendet dann weich aus. Endet die Welle, verschwindet sie sofort. Den Verlust nennt dann die Bilanz.
+- **Panels liegen oben:** Das Turm-Panel und die Wellen-Vorschau liegen über der Blase. Du liest „Wirkung“, „Je Gold“ und die Vorschau immer ganz.
+
+## v0.44.5 – 2026-11-30 · Tutorial hält Welle 1
+- **Zwei Armbrüste vor Welle 1:** Das Tutorial lässt dich jetzt vor Welle 1 eine zweite Armbrust an der Kurve unten bauen. Die erste schützt den Pfad oben, die zweite den Pfad unten am HQ. Wer dem Tutorial folgt, hält Welle 1 ohne Verlust (vorher kostete Welle 1 vier Leben). Danach baust du das Depot.
+
 ## v0.44.4 – 2026-11-30 · Boss-Karte über dem Pfad weg
 - **Boss-Karte unter der Ziel-Leiste:** Die Karte „Dampfkoloss ist da!“ und die Boss-Ankündigung stehen jetzt direkt unter der Ziel-Leiste, wie das Wellen-Banner. Der Boss am Pfad-Eingang bleibt sichtbar. Für die 4 Sekunden der Karte macht die Boss-Leiste Platz, danach zeigt sie wieder die Lebenspunkte.
 - **Schmaler:** Die Karte ist höchstens 460 px breit und verdeckt das Turm-Panel rechts nicht mehr. Solange sie steht, warten die Tipps.

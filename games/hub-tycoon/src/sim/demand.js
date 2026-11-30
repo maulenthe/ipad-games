@@ -1,6 +1,7 @@
 // Daily passenger demand, patience, terminal capacity and city unlocks.
 import { demandFactor } from './early-game.js';
 import { CONFIG } from '../config.js';
+import { scenarioFor } from './scenarios.js';
 import { hasDevelopment } from './development.js';
 import { modelSeatsPerWeek } from './fleet.js';
 import { random } from '../engine/rng.js';
@@ -45,6 +46,8 @@ export function uncontestedDemand(state, a, b, tier = 'normal') {
   const local = 1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand;
   const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
   const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
+  const longHaul = scenarioFor(state.mode)?.longHaul;
+  if (longHaul) return longHaul.weeklyDemand * growth * rep * price * local;
   const volume = D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep;
   return networkDemand(state, volume, dist) * price * local * demandFactor(state) * (state.rhythm ? D.rhythmicVolume : 1);
 }
@@ -131,12 +134,13 @@ export function queueStatus(airport, terminalCapacity, rhythm = false) {
 }
 
 function patience(state, ap, at) {
+  const patienceDays = scenarioFor(state.mode)?.longHaul?.patienceDays ?? D.patienceDays;
   let gaveUp = 0;
   ap.waiting = ap.waiting.filter((b) => {
     // Re-route if the network changed (a closed route, a better connection).
     const next = b.dest === at ? null : nextHop(state, at, b.dest);
     if (next) b.next = next;
-    if (state.lastDay - b.day < D.patienceDays) return true;
+    if (state.lastDay - b.day < patienceDays) return true;
     gaveUp += b.n;
     return false;
   });

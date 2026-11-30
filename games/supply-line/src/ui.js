@@ -224,12 +224,13 @@ export function createUI(root, handlers) {
   root.append(hurt, alarmBtn);
   let lastAlarm = '';
   function setAlarm(a) {
-    const key = a ? `${Math.round(a.x)}|${Math.round(a.y)}|${a.off}|${a.text}|${Math.round(a.angle * 20)}` : '';
+    const key = a ? `${Math.round(a.x)}|${Math.round(a.y)}|${a.off}|${a.fade}|${a.text}|${Math.round(a.angle * 20)}` : '';
     if (key === lastAlarm) return;
     lastAlarm = key;
     alarmBtn.classList.toggle('hidden', !a);
     if (!a) return;
     alarmBtn.classList.toggle('off', a.off);
+    alarmBtn.classList.toggle('fade', !!a.fade);
     alarmBtn.style.transform = `translate(${Math.round(a.x)}px, ${Math.round(a.y)}px)`;
     alarmArrow.style.transform = `rotate(${a.angle}rad)`;
     if (alarmText.textContent !== a.text) alarmText.textContent = a.text;
