@@ -104,7 +104,7 @@ test('Tesla hits flyers and breaks shields twice as fast; 1 coil per 6 discharge
 
 test('Tesla upgrades: more jumps, stun, pulse around the target', () => {
   assert.equal(towerStats({ type: 'tesla', ups: [2, 0] }).chain, TE.tower.chain + 4);
-  assert.equal(towerStats({ type: 'tesla', ups: [3, 0] }).damage, TE.tower.damage * 2);
+  assert.equal(towerStats({ type: 'tesla', ups: [3, 0] }).damage, towerStats({ type: 'tesla', ups: [2, 0] }).damage * 2);
   assert.equal(towerStats({ type: 'tesla', ups: [0, 2] }).shieldMul, 4);
   const s = rich();
   build(s, 'tesla', 9, 5);

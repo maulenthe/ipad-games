@@ -14,6 +14,7 @@ Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme w
 - **Kern = Nachschub-Puzzle.** Alles dient dem Netz aus Fabriken, Depots und Lieferwegen. Netz und Lieferwege müssen jederzeit klar sein.
 - **Bauen sicher:** Antippen zeigt erst die Vorschau, ein Haken ✓ bestätigt. Ein großer X-Knopf hebt die Auswahl auf. Ein Finger zieht die Karte, bis du bestätigst.
 - **Ausbau stärker als Neubau:** Jede Stufe bringt etwa +60–80 % Wirkung und einen sichtbaren Spezialeffekt. Die Vorschau zeigt „Wirkung je Gold“ im Vergleich zum Neubau.
+  Stufe 1–2 bringen mindestens so viel „Je Gold“ wie ein Neubau (v0.34.0). **Stärker, aber hungriger:** Eine Stufe mit mehr Schaden braucht im selben Maß mehr Munition. So bleibt der Nachschub der Kern, auch für ausgebaute Türme.
 - **v1.0 = 5 Kampagnenkarten**, jede so lang, wie sie trägt. Jede Karte bringt etwas Neues (Kette, Turm, Gegner oder Geländeregel). Endlos bleibt.
 - **Grafik klar und minimal** (Richtung Mini Metro): Lesbarkeit vor Details, kein Zierrat, der die Karte unruhig macht.
 - **Nach v1.0:** v1.1 Kommandant mit Talentbaum über alle Karten, v1.2 neue Ketten und Türme. Audio bleibt gestrichen.
@@ -34,12 +35,12 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
 | 4 | ✅ **Bau-Vorschläge für das Netz:** Beim Bauen zeigt das Spiel, wo ein Depot das Netz erweitert und welche Türme dann versorgt sind. Die Lieferwege eines Turms sind beim Antippen sichtbar. Das HQ ist als Zentrum erkennbar. | SL-020 (HQ), SL-023 |
 | 5 | ✅ **Erfolg spürbar:** Bilanz nach der Welle, klare Ursache bei Niederlage (Grund und Stelle auf der Karte). | SL-024 |
 | 6 | **Mehr Druck und Drama:** Bosse, Alarm, sichtbare Gefahr, wenn die Front bricht. | SL-025 |
-| 7 | **Ausbau stärker als Neubau:** Jede Turmstufe sieht anders aus und bringt etwa +60–80 % Wirkung mit Spezialeffekt. Vorschau „Wirkung je Gold“ gegen Neubau, Bot-Test. Forschung als illustrierter Baum mit Icons (✅). | SL-026, SL-027 |
+| 7 | ✅ **Ausbau stärker als Neubau:** Jede Turmstufe sieht anders aus und bringt etwa +60–80 % Wirkung mit Spezialeffekt. Vorschau „Wirkung je Gold“ gegen Neubau, Bot-Test. Forschung als illustrierter Baum mit Icons (✅). | SL-026, SL-027 |
 | 8 | **Grafik klar und minimal** (Richtung Mini Metro): Zustände am Objekt ablesbar, ruhige Karte, dezente Animationen. | in jedem Item, Abschluss SL-028 (Klarheits-Pass) |
 | 9 | **Balance** per Bot-Simulation für alle Kampagnenkarten. | SL-021 (Bot-Tests je Karte), SL-029 |
 | 10 | ✅ **Bauen sicher:** Vorschau mit Haken ✓, X-Knopf, kein Bau aus Versehen beim Scrollen. | SL-030 |
 
-**Stand v0.33.0:** 6/10 erledigt (✅: 1, 2, 3, 4, 5, 10). Teilweise: 6 (Alarm, Tor, Boss-Auftritt; offen: Front bricht während der Welle), 7 (Stufen sichtbar, Forschungsbaum; offen: Ausbau stärker + Bot), 8, 9 (Bot-Tests je Karte).
+**Stand v0.34.0:** 7/10 erledigt (✅: 1, 2, 3, 4, 5, 7, 10). Teilweise: 6 (Alarm, Tor, Boss-Auftritt; offen: Front bricht während der Welle), 8, 9 (Bot-Tests je Karte, Ausbau-Bot-Test je Karte).
 
 ### 0.1 Hauptmenü (SL-020)
 
@@ -66,11 +67,11 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
 - Jede Kampagnenkarte bringt höchstens 1–2 neue Systeme. Karte 1 lehrt die Grundlagen.
 - **Kartenlänge (SL-021, `CONFIG.maps[id].campaign`):** Jede Karte hat eigene Wellen (Auswahl aus dem Wellengerüst mit 40 Wellen) und eigene Forschung.
   Die letzte Welle jeder Karte bringt einen Boss. Nach dem Sieg geht Endlos mit dem Gerüst weiter.
-  - Karte 1 **Kohlental:** 14 Wellen, Gegner mit 90 % Lebenspunkten. Kette A, Netz, Forschung (ohne Ketten), Ausbau. Finale: Dampfkoloss. Herausforderung: Höchstens 4 Depots.
-  - Karte 2 **Messingküste:** 15 Wellen. Neu: Kette B, Kette C, Wartungshalle. Finale: 2 Dampfkolosse. Herausforderung: Kein Turm-Ausbau über Stufe 2.
-  - Karte 3 **Kupferschlucht:** 15 Wellen. Neu: Kette D und Tesla-Spule (nach Welle 1, mit Karte). Kette B und C bringt der Spieler mit. Kupfer liegt links, Kohle rechts vom HQ: Das Netz wächst in zwei Richtungen. Flieger und Schildträger kommen früh. Finale: Dampfkoloss mit Fliegern. Herausforderung: Höchstens 12 Türme.
-  - Karte 4 **Rostfluss:** 15 Wellen. Neu: der Fluss. Träger kommen nicht über Wasser, nur über die 2 Brücken (auch nicht über die Stege des Pfads). Das Netz endet am Ufer (`bridgesOnly`, `supplyClear` in `sim/map.js`). HQ und Wald liegen links, Erz und Kohle rechts vom Fluss, das Tor am rechten Ufer. Panzerkäfer kommen ab Welle 5. Karte „Fluss und Brücken“ mit dem ersten Depot. Kette B, C, D bringt der Spieler mit. Finale: 2 Dampfkolosse. Herausforderung: Höchstens 6 Depots.
-  - Karte 5 **Eisenkessel** (Finale): 15 Wellen, Gegner mit 85 % Lebenspunkten. Neu: zwei Fronten (`fronts` in `CONFIG.maps`, je Front ein eigenes Tor, `gatesOf` und `exitRoute` in `sim/map.js`). Jede Welle teilt sich auf beide Fronten. Die inneren Pfade laufen am HQ vorbei, ein Turm daneben trifft beide Fronten. Erz hinter der Nordfront, Kohle hinter der Südfront. Karte „Zwei Fronten“ mit der ersten Armbrust. Finale: 2 Dampfkolosse und der Eiserne Leviathan. Herausforderung: Höchstens 16 Türme.
+  - Karte 1 **Kohlental:** 14 Wellen, Gegner mit 100 % Lebenspunkten. Kette A, Netz, Forschung (ohne Ketten), Ausbau. Finale: Dampfkoloss. Herausforderung: Höchstens 4 Depots.
+  - Karte 2 **Messingküste:** 15 Wellen, Gegner mit 110 % Lebenspunkten. Neu: Kette B, Kette C, Wartungshalle. Finale: 2 Dampfkolosse. Herausforderung: Kein Turm-Ausbau über Stufe 2.
+  - Karte 3 **Kupferschlucht:** 15 Wellen, Gegner mit 105 % Lebenspunkten. Neu: Kette D und Tesla-Spule (nach Welle 1, mit Karte). Kette B und C bringt der Spieler mit. Kupfer liegt links, Kohle rechts vom HQ: Das Netz wächst in zwei Richtungen. Flieger und Schildträger kommen früh. Finale: Dampfkoloss mit Fliegern. Herausforderung: Höchstens 12 Türme.
+  - Karte 4 **Rostfluss:** 15 Wellen, Gegner mit 115 % Lebenspunkten. Neu: der Fluss. Träger kommen nicht über Wasser, nur über die 2 Brücken (auch nicht über die Stege des Pfads). Das Netz endet am Ufer (`bridgesOnly`, `supplyClear` in `sim/map.js`). HQ und Wald liegen links, Erz und Kohle rechts vom Fluss, das Tor am rechten Ufer. Panzerkäfer kommen ab Welle 5. Karte „Fluss und Brücken“ mit dem ersten Depot. Kette B, C, D bringt der Spieler mit. Finale: 2 Dampfkolosse. Herausforderung: Höchstens 6 Depots.
+  - Karte 5 **Eisenkessel** (Finale): 15 Wellen, Gegner mit 90 % Lebenspunkten. Neu: zwei Fronten (`fronts` in `CONFIG.maps`, je Front ein eigenes Tor, `gatesOf` und `exitRoute` in `sim/map.js`). Jede Welle teilt sich auf beide Fronten. Die inneren Pfade laufen am HQ vorbei, ein Turm daneben trifft beide Fronten. Erz hinter der Nordfront, Kohle hinter der Südfront. Karte „Zwei Fronten“ mit der ersten Armbrust. Finale: 2 Dampfkolosse und der Eiserne Leviathan. Herausforderung: Höchstens 16 Türme.
 - **Gestaffeltes Lernen (SL-022, `campaign.learn`):** Im Kohlental öffnen sich die Systeme nacheinander: Depot nach der ersten Armbrust,
   Labor und Forschung nach Welle 2, Turm-Ausbau nach Welle 4. Jede Freischaltung zeigt eine Karte (Wozu? Wann lohnt es sich?).
 - Spielstände von vor v0.15 behalten ihre Regeln: 40 Wellen und alle Forschung („klassisch“).

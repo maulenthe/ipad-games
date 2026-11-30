@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.33.0',
+  version: '0.34.0',
 };
 
 export const CONFIG = {
@@ -264,13 +264,13 @@ export const CONFIG = {
       // Upgrade paths (VISION §6). Each tier changes stats: add (+), mul (×), set (=).
       paths: [
         { name: 'Präzision', tiers: [
-          { name: 'Langer Lauf', cost: 40, desc: 'Reichweite +0,8 Felder.', add: { range: 0.8 } },
-          { name: 'Durchschlag', cost: 90, desc: 'Ignoriert 4 Panzerung. Schaden +2.', add: { pierce: 4, damage: 2 } },
+          { name: 'Langer Lauf', cost: 30, desc: 'Reichweite +0,8 Felder. Schaden +35 %.', add: { range: 0.8 }, mul: { damage: 1.35, ammoPerShot: 1.35 } },
+          { name: 'Durchschlag', cost: 60, desc: 'Ignoriert 4 Panzerung. Schaden +2, dann +25 %.', add: { pierce: 4, damage: 2 }, mul: { damage: 1.25, ammoPerShot: 1.25 } },
           { name: 'Scharfschütze', cost: 260, desc: 'Reichweite 7,5 Felder, 30 Schaden. Langsamer, 2 Bolzen pro Schuss.', set: { range: 7.5, damage: 30, interval: 1.3, ammoPerShot: 2 } },
         ] },
         { name: 'Kadenz', tiers: [
-          { name: 'Doppelmagazin', cost: 40, desc: 'Schießt 50 % schneller.', mul: { interval: 0.667 } },
-          { name: 'Dreifachlauf', cost: 85, desc: 'Schießt noch einmal 40 % schneller.', mul: { interval: 0.714 } },
+          { name: 'Doppelmagazin', cost: 25, desc: 'Schießt 50 % schneller.', mul: { interval: 0.667 } },
+          { name: 'Dreifachlauf', cost: 30, desc: 'Schießt noch einmal 40 % schneller.', mul: { interval: 0.714 } },
           { name: 'Bolzenhagel', cost: 240, desc: 'Trifft 3 Gegner pro Schuss. 1 Bolzen je Treffer.', set: { multi: 3 } },
         ] },
       ],
@@ -315,13 +315,13 @@ export const CONFIG = {
       hint: '1 Granate pro Schuss. Flächenschaden, nicht im Nahbereich',
       paths: [
         { name: 'Sprengkraft', tiers: [
-          { name: 'Große Ladung', cost: 60, desc: 'Trefferfläche +0,4 Felder.', add: { splash: 0.4 } },
-          { name: 'Splitter', cost: 130, desc: 'Schaden +12. Ignoriert 2 Panzerung.', add: { damage: 12, pierce: 2 } },
+          { name: 'Große Ladung', cost: 55, desc: 'Trefferfläche +0,4 Felder. Schaden +40 %.', add: { splash: 0.4 }, mul: { damage: 1.4, ammoPerShot: 1.4 } },
+          { name: 'Splitter', cost: 110, desc: 'Schaden +12, dann +30 %. Ignoriert 2 Panzerung.', add: { damage: 12, pierce: 2 }, mul: { damage: 1.3, ammoPerShot: 1.3 } },
           { name: 'Großkaliber', cost: 320, desc: 'Schaden ×3 gegen alles. Langsamer, 2 Granaten pro Schuss.', mul: { damage: 3 }, set: { interval: 2.5, ammoPerShot: 2 } },
         ] },
         { name: 'Taktik', tiers: [
-          { name: 'Rauch', cost: 55, desc: 'Getroffene Gegner laufen 2 s lang 40 % langsamer.', set: { slow: 0.6, slowTime: 2 } },
-          { name: 'Haftminen', cost: 120, desc: 'Jede Granate lässt eine Mine auf dem Pfad liegen. Sie zündet beim nächsten Gegner.', set: { mine: 1 } },
+          { name: 'Rauch', cost: 35, desc: 'Getroffene Gegner laufen 2 s lang 40 % langsamer.', set: { slow: 0.6, slowTime: 2 } },
+          { name: 'Haftminen', cost: 30, desc: 'Jede Granate lässt eine Mine auf dem Pfad liegen. Sie zündet beim nächsten Gegner.', set: { mine: 1 } },
           { name: 'Sperrfeuer', cost: 280, desc: 'Schießt doppelt so schnell.', mul: { interval: 0.5 } },
         ] },
       ],
@@ -352,13 +352,13 @@ export const CONFIG = {
       hint: '1 Brandöl pro 4 Stöße. Kurze Reichweite, setzt Gegner in Brand',
       paths: [
         { name: 'Glut', tiers: [
-          { name: 'Langes Brennen', cost: 50, desc: 'Gegner brennen 4 s statt 2 s.', add: { burnTime: 2 } },
-          { name: 'Brandpfütze', cost: 110, desc: 'Hinterlässt brennende Pfützen auf dem Pfad.', set: { puddle: 1 } },
+          { name: 'Langes Brennen', cost: 45, desc: 'Gegner brennen 4 s statt 2 s. Schaden und Brand +25 %.', add: { burnTime: 2 }, mul: { damage: 1.25, burnDps: 1.25, ammoPerShot: 1.25 } },
+          { name: 'Brandpfütze', cost: 90, desc: 'Hinterlässt brennende Pfützen auf dem Pfad. Schaden und Brand +45 %.', set: { puddle: 1 }, mul: { damage: 1.45, burnDps: 1.45, ammoPerShot: 1.45 } },
           { name: 'Inferno', cost: 280, desc: 'Brand macht dreifachen Schaden.', mul: { burnDps: 3 } },
         ] },
         { name: 'Druck', tiers: [
-          { name: 'Hochdruck', cost: 45, desc: 'Reichweite +0,8 Felder.', add: { range: 0.8 } },
-          { name: 'Panzerbrecher', cost: 100, desc: 'Ignoriert Panzerung, auch beim Brennen.', add: { pierce: 10 } },
+          { name: 'Hochdruck', cost: 25, desc: 'Reichweite +0,8 Felder.', add: { range: 0.8 } },
+          { name: 'Panzerbrecher', cost: 50, desc: 'Ignoriert Panzerung, auch beim Brennen.', add: { pierce: 10 } },
           { name: 'Feuerwalze', cost: 260, desc: 'Doppelt so breiter Kegel, Schaden +4, Reichweite +0,5.', mul: { cone: 2 }, add: { damage: 4, range: 0.5 } },
         ] },
       ],
@@ -390,12 +390,12 @@ export const CONFIG = {
       paths: [
         { name: 'Kette', tiers: [
           { name: 'Weiter Sprung', cost: 60, desc: 'Der Blitz springt 2 Gegner weiter.', add: { chain: 2 } },
-          { name: 'Kettenreaktion', cost: 130, desc: 'Der Blitz springt noch 2 Gegner weiter.', add: { chain: 2 } },
+          { name: 'Kettenreaktion', cost: 120, desc: 'Der Blitz springt noch 2 Gegner weiter. Schaden +30 %.', add: { chain: 2 }, mul: { damage: 1.3, ammoPerShot: 1.3 } },
           { name: 'Gewitterturm', cost: 300, desc: 'Schaden ×2, Reichweite +1, noch 4 Sprünge mehr.', mul: { damage: 2 }, add: { range: 1, chain: 4 } },
         ] },
         { name: 'Überladung', tiers: [
-          { name: 'Betäubung', cost: 70, desc: 'Getroffene Gegner bleiben 0,4 s stehen.', set: { stun: 0.4 } },
-          { name: 'Schildbrecher', cost: 120, desc: 'Vierfacher Schaden an Schilden. Ignoriert 4 Panzerung.', set: { shieldMul: 4 }, add: { pierce: 4 } },
+          { name: 'Betäubung', cost: 50, desc: 'Getroffene Gegner bleiben 0,4 s stehen.', set: { stun: 0.4 } },
+          { name: 'Schildbrecher', cost: 40, desc: 'Vierfacher Schaden an Schilden. Ignoriert 4 Panzerung.', set: { shieldMul: 4 }, add: { pierce: 4 } },
           { name: 'Überlast-Puls', cost: 300, desc: 'Jede Entladung trifft auch alle Gegner um das Ziel (1,5 Felder).', set: { pulse: 1 } },
         ] },
       ],
@@ -599,7 +599,7 @@ export const CONFIG = {
       // number or { wave, add: extra groups }. Endless goes on with the skeleton after the last one.
       // tech: research nodes on this map (closed under `requires`, test). hp: enemy HP factor.
       campaign: {
-        hp: 0.9, // first map: a little gentler
+        hp: 1.0, // SL-026: upgrades are stronger now (was 0.9)
         waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, { wave: 14, add: [['colossus', 1, 1, 26]] }],
         tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'ammoEff', 'reserve', 'masterwork'],
         // Third star: a small network that still supplies every tower.
@@ -643,8 +643,8 @@ export const CONFIG = {
         { name: 'Südsteg', short: 'Süd', label: [38.5, 19.4] },
       ],
       // Every enemy passes the junction, so towers there hit all of them. From wave 20 on the
-      // enemies get tougher: +15 % HP from wave 36 on (waves.js mapHpFactor).
-      hpRamp: [20, 36, 1.15],
+      // enemies get tougher: +100 % HP from wave 36 on (waves.js mapHpFactor; SL-026: upgrades are stronger).
+      hpRamp: [20, 36, 2],
       resources: {
         water: [[37, 0, 3, 26], [36, 0, 1, 2], [35, 0, 1, 1], [36, 23, 1, 3], [33, 24, 3, 2], [36, 11, 1, 2]],
         forest: [[26, 7, 3, 2], [26, 14, 3, 2], [14, 8, 3, 2], [3, 4, 3, 3], [4, 15, 3, 3], [33, 3, 2, 2]],
@@ -661,6 +661,7 @@ export const CONFIG = {
       },
       wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
       campaign: {
+        hp: 1.1, // SL-026: upgrades are stronger now
         waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, { wave: 15, add: [['colossus', 2, 12, 22]] }],
         tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
         // Third star: no master tier – the mix of chains A, B and C has to carry the map.
@@ -695,6 +696,7 @@ export const CONFIG = {
         // startTech: research the player brings from the earlier maps (chain B from map 2; chain C is
         // only the path to chain D – this map has no oil near the HQ).
         startTech: ['chainB', 'chainC', 'chainD'],
+        hp: 1.05, // SL-026: upgrades are stronger now
         waves: [
           1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['flyer', 6, 1, 6]] }, 7,
           { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, { wave: 10, add: [['flyer', 8, 0.9, 6], ['shield', 4, 1.6, 12]] }, 11,
@@ -744,7 +746,7 @@ export const CONFIG = {
       },
       wonTip: 'Der Rostfluss hält. Dein Nachschub fließt über die Brücken.',
       campaign: {
-        hp: 1.05,
+        hp: 1.15, // SL-026: upgrades are stronger now (was 1.05)
         // Chain B last: its tip ("ore and coal lie on the far bank") is the one this map shows (hints.js).
         startTech: ['chainC', 'chainD', 'chainB'],
         waves: [
@@ -798,7 +800,7 @@ export const CONFIG = {
       },
       wonTip: 'Der Eisenkessel hält. Beide Fronten stehen – die Kampagne ist gewonnen.',
       campaign: {
-        hp: 0.85,
+        hp: 0.9, // SL-026: upgrades are stronger now (was 0.85)
         // Chain B last: its tip ("ore behind the north front, coal behind the south front") is the one shown.
         startTech: ['chainC', 'chainD', 'chainB'],
         waves: [

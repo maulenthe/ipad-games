@@ -97,7 +97,8 @@ test('Durchschlag ignores armour – crossbows become a real answer to beetles',
   b.cooldown = 0;
   hp = e.hp;
   step(s, DT);
-  assert.equal(hp - e.hp, XB.tower.damage + 2, 'pierce 4 cancels the armour');
+  assert.ok(Math.abs(hp - e.hp - towerStats(b).damage) < 1e-9, 'pierce 4 cancels the armour');
+  assert.ok(towerStats(b).damage > XB.tower.damage + 2, 'SL-026: both tiers raise the damage too');
 });
 
 test('Bolzenhagel hits 3 enemies per shot and uses 1 bolt per hit', () => {
@@ -136,7 +137,7 @@ test('Rauch slows every enemy hit, Großkaliber triples the damage', () => {
   assert.ok(pos0 < e.pos);
 
   const t = createState(1);
-  assert.equal(towerStats({ type: 'mortar', ups: [3, 0] }).damage, (MO.tower.damage + 12) * 3);
+  assert.equal(towerStats({ type: 'mortar', ups: [3, 0] }).damage, towerStats({ type: 'mortar', ups: [2, 0] }).damage * 3);
   assert.equal(towerStats({ type: 'mortar', ups: [3, 0] }).ammoPerShot, 2);
   assert.equal(towerStats({ type: 'mortar', ups: [0, 3] }).interval, MO.tower.interval * 0.5);
   assert.equal(t.mines.length, 0);

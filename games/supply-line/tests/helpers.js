@@ -4,11 +4,13 @@ import { createState, step, isOver } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { waveCount } from '../src/sim/waves.js';
 import { buildingAt } from '../src/sim/buildings.js';
-import { checkTowerUpgrade, nextTier } from '../src/sim/towers.js';
-import { checkDepotUpgrade } from '../src/sim/tech.js';
+import { checkTowerUpgrade, nextTier, upgradeValue, tiersOf } from '../src/sim/towers.js';
+import { checkDepotUpgrade, nextDepotStage } from '../src/sim/tech.js';
 import { learnBlock } from '../src/sim/learn.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
+// spend 'mixed': average upgrade tiers per tower before the bot prefers an upgrade to the next new tower.
+export const MIXED_TIERS = Number(process.env.MIXED_TIERS ?? 2);
 
 export function run(state, seconds) {
   const n = Math.round(seconds / DT);
@@ -71,7 +73,22 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
     }
     // spend: once the list is done, put spare gold into the cheapest possible tower upgrade
     // (once per simulated second) – like a player who keeps improving the defence.
-    if (spend && next >= orders.length && i % Math.round(1 / DT) === 0) spendGold(s);
+    // spend 'mixed' (SL-026): build and upgrade at the same time – gold above the cost of the next
+    // order goes into the cheapest upgrade, like a player who improves towers between new builds.
+    if (i % Math.round(1 / DT) === 0) {
+      if (spend === 'surplus') spendGold(s, next < orders.length ? orderCost(s, orders[next]) : 0);
+      else if (spend === 'mixed') {
+        // Before the next tower: upgrade first (SL-026: a tier is worth more per gold than a new tower).
+        // Before anything else (chains, depots, research): keep the gold for that order.
+        const o = orders[next];
+        let towers = 0;
+        let tiers = 0;
+        for (const b of s.buildings) if (b.ups) { towers++; tiers += b.ups[0] + b.ups[1]; }
+        const towerNext = o && CONFIG.buildings[o[0]]?.tower && tiers < MIXED_TIERS * towers;
+        spendGold(s, !o || towerNext ? 0 : orderCost(s, o), towerNext ? 1 : 0);
+      }
+      else if (spend && next >= orders.length) spendGold(s);
+    }
     step(s, DT);
     if (onWave && s.phase !== 'wave' && s.wave !== lastWave) { lastWave = s.wave; onWave(s, next); }
     if (s.phase === 'build' && s.wave >= untilWave) break;
@@ -79,7 +96,15 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   return s;
 }
 
-export function spendGold(s) {
+/** Gold the bot keeps for an order (0 for research and orders that wait for something else). */
+function orderCost(s, [building, col, row, path]) {
+  if (building === 'research') return 0;
+  if (building === 'upgrade') return nextTier(buildingAt(s, col, row), path)?.cost ?? 0;
+  if (building === 'upgradeDepot') return nextDepotStage(buildingAt(s, col, row))?.cost ?? 0;
+  return CONFIG.buildings[building].cost;
+}
+
+export function spendGold(s, reserve = 0, minPerGold = 0) {
   // First relieve bottlenecks: upgrade a busy depot (red in the network view).
   for (const b of s.buildings) {
     if (CONFIG.buildings[b.type].depot && b.load >= CONFIG.logistics.loadFull && checkDepotUpgrade(s, b).ok) {
@@ -93,10 +118,11 @@ export function spendGold(s) {
     for (const path of [0, 1]) {
       const n = nextTier(b, path);
       if (!n || !checkTowerUpgrade(s, b, path).ok) continue;
+      if (minPerGold && (upgradeValue(b.type, tiersOf(b), path)?.perGold ?? 0) < minPerGold) continue;
       if (!best || n.cost < best.cost) best = { id: b.id, path, cost: n.cost };
     }
   }
-  if (best) applyAction(s, { type: 'upgradeTower', id: best.id, path: best.path });
+  if (best && s.gold - best.cost >= reserve) applyAction(s, { type: 'upgradeTower', id: best.id, path: best.path });
 }
 
 // Two crossbows covering both lanes next to the HQ, no supply chain at all.
@@ -148,6 +174,10 @@ export const SOLID = [
   ['crossbow', 6, 7],
   ['crossbow', 7, 9],
 ];
+
+// Kohlental campaign: SOLID with a lab and the research of map 1.
+export const LAB_K = [...SOLID.slice(0, 9), ['lab', 6, 10], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'depot2'],
+  ['research', 'reserve'], ['research', 'masterwork'], ...SOLID.slice(9)];
 
 // Like SOLID, but with a lab, research "Kette B" and a grenade chain with mortars in the middle
 // of the map (ore and coal between the two path lanes). cut = SOLID orders before the chain.

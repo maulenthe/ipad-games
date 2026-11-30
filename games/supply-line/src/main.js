@@ -674,7 +674,7 @@ function infoModel() {
       lines.push(['Verbrauch', `${fmtNum(perShot)}/Schuss · ${rate(b, 'used', t.ammo, (60 * fast / t.interval) * perShot)}`, [t.ammo]]);
       if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} pro Stoß`, ['damage']], ['Brand', `${fmtNum(t.burnDps)} / s für ${fmtNum(t.burnTime)} s`, ['burn']]);
       else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} pro Blitz · ${t.chain} Sprünge`, ['chain']], ['Schild', `${t.shieldMul}× Schaden am Schild`]);
-      else lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${t.ammoPerShot} ${goodName(t.ammo)}` : one}`, ['damage']]);
+      else lines.push(['Schaden', `${fmtNum(t.damage)} pro ${t.ammoPerShot > 1 ? `${fmtNum(t.ammoPerShot)} ${goodName(t.ammo)}` : one}`, ['damage']]);
       lines.push(['Feuerrate', `${Math.round((60 * fast) / t.interval)} Schuss / min`, ['rate']]);
       const h = hallOf(state, b);
       // The values above already include the hall; this line names it (or why it does not work).

@@ -9,23 +9,16 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Stand v0.33.0:** Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
+> **Stand v0.34.0:** Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
-> **Nächste Session:** SL-026 Teil 2 (Ausbau stärker, Balance-Auftrag mit Zahlen), dann SL-029 Balance aller 5 Karten, SL-025 Rest (Front bricht während der Welle), SL-028 Rest (Gebäude-Status, Pfad). SL-026 Teil 2 (Balance) braucht eine ganze Session.
+> **Nächste Session:** SL-034 (QA/CEO-Befunde Lesbarkeit), dann SL-029 Balance aller 5 Karten und Schwierigkeiten, SL-025 Rest (Front bricht während der Welle), SL-028 Rest (Gebäude-Status, Pfad).
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
-### SL-026 Ausbau stärker als Neubau (Checkliste 7) – Teil 2
-- [x] Jede Ausbaustufe ändert das Modell des Turms sichtbar (Ring der Stufen, Läufe, Aufbauten). (v0.25.0)
-- [x] Sichtbarer Spezialeffekt beim Ausbau (Ringe, Strahlen, „Stufe II“). (v0.25.0)
-- [x] Vorschau zeigt „Je Gold“ im Vergleich zum Neubau (`towerPower`, `upgradeValue` in `sim/towers.js`). (v0.25.0)
-- [ ] Jede Stufe bringt etwa +60–80 % Wirkung, „Je Gold“ ≥ 1,1× Neubau. Heute: 0,2–0,9× für die Stufen 1–2.
-- [ ] Bot-Test: Ausbau lohnt sich mehr als ein weiterer Turm gleicher Art.
-- **Befund aus dem Probelauf (v0.25.0, nicht eingebaut):** Stufenbonus +30 % Schaden je Stufe und billigere Stufen 1–2 bringen „Je Gold“ auf 1,1–1,3×.
-  Danach gewinnen Bots, die nur Gold in Ausbau stecken (`spend`), jede Karte mit vollen Leben. Die Bots mit fester Bauliste verlieren ab Welle 10,
-  sobald die Lebenspunkte der Gegner steigen (Rampe `[3, 14, 1.6]`). Grund: Die festen Baulisten bauen nur Türme und bauen erst am Ende aus.
-  **Plan:** Zuerst die Bot-Baulisten auf „bauen + ausbauen“ umstellen (Ausbau zwischen den Bauaufträgen), dann Stufenbonus, Kosten und HP-Rampe gemeinsam einstellen.
-  Prüfe mit allen Balance-Tests (Kohlental, Messingküste, Kette B/C/D, Langlauf).
+### SL-034 QA- und CEO-Befunde Lesbarkeit
+- [ ] Fenster „Kampagne“: Schwierigkeit, „Zurück“ und „… starten“ in einer festen Fußleiste. Kleinere Kartenvorschau (4 Karten in 2 Reihen). Dasselbe im Fenster „Niederlage“ prüfen (QA).
+- [ ] Niederlage: nur ein Hauptgrund mit Gebäude-Icon und einer Aktion, keine widersprüchlichen Tipps (QA, Rostfluss ohne Werkstatt).
+- [ ] Depot-Vorschlag und Bauvorschau nennen neue Waldfelder („9 Turmplätze · 2 Wald“) (CEO).
 
 ### SL-024 Erfolg spürbar machen (Checkliste 5)
 - [x] Wellenbilanz nach jeder Welle: Gold verdient, Leben verloren, Munition geliefert, bester Turm, Engpass. (v0.19.0)
@@ -74,6 +67,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 - SL-033 Sterne mit Karten-Herausforderung (Gesellschafter 2026-11-30, Stufe 1): ★ Sieg, ★ mindestens 75 % Leben, ★ Herausforderung (`src/sim/challenge.js`: `maxBuilt`, `maxTier`, `maxTowers`, einmal verfehlt = verfehlt). Kohlental „Höchstens 4 Depots“, Messingküste „Kein Turm-Ausbau über Stufe 2“. Sichtbar in Kampagne, beim Start, in der Ziel-Leiste (Stern mit Ring), Warnung am Bau-Schild und im Ausbau-Fenster, roter Hinweis beim Verfehlen. Sterne als Marken `{ win, lives, challenge }`, alte Zahlen bleiben erhalten. `SAVE_VERSION` 16 mit Migration. Bot-Tests: Herausforderung je Karte erreichbar (`challenge.test.js`) – v0.27.0
 
+- SL-026 Teil 2 Ausbau stärker als Neubau (Checkliste 7, Balance-Auftrag): Stufe 1–2 aller 4 Türme günstiger und stärker, „Je Gold“ 0,95–1,15× Neubau (+23–84 % Wirkung). Schadens-Stufen brauchen im selben Maß mehr Munition („stärker, aber hungriger“). Gegner-LP der Kampagne neu: Kohlental 1,0, Messingküste 1,1, Kupferschlucht 1,05, Rostfluss 1,15, Eisenkessel 0,9, Messingküste klassisch Rampe bis ×2. Bot-Test je Karte: gleiche Bauliste mit Ausbau ≥ 5 Leben mehr oder Sieg statt Niederlage (`upgrade-value.test.js`), Bot-Modi `surplus` und `mixed` in `helpers.js` – v0.34.0
 - SL-025 Boss-Auftritt: Karte „Ankündigung“ nach der Welle vor dem Boss, Karte „… ist da!“ beim Auftritt mit Fakten (`src/boss.js`, Test), Boss rot in der Wellenvorschau – v0.26.0
 - SL-026 Teil 1 Turmstufen sichtbar: Ring der Stufen am Sockel (`tierCollar`), Modell ändert sich je Stufe bei allen 4 Türmen, Ausbau-Effekt mit „Stufe II“ (`upgradeAnim`, `upgradeBurst` in `render.js`), Wirkung mit Reichweite und Effekten (`towerPower`) und „Je Gold“ in der Vorschau (Tests) – v0.25.0
 - SL-031 QA-Befunde Forschung, Tutorial und Verluste: Forschungsfenster ohne Labor zeigt „Labor wählen“, Tutorial-Schritt „Welle rufen“ wartet (`hold`), neuer Schritt „zweite Armbrust“ (`count` in `tutorial.js`), Bilanz und Toast nennen Verluste rot mit Grund, Wellenvorschau zeigt „Stärke“ zur letzten Welle (`waveStrength`, `strengthRatio` in `sim/waves.js`, Tests) – v0.24.0

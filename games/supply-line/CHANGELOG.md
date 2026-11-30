@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.34.0 – 2026-11-30 · Ausbau lohnt sich
+- **Ausbau ist stärker als ein neuer Turm.** Stufe I und II aller vier Türme kosten weniger und bringen mehr: +25 bis +85 % Wirkung je Stufe. Die Vorschau zeigt jetzt meist „Je Gold 1,0–1,2× Neubau“ in Grün.
+- **Die Schadens-Stufen treffen härter:** Zum Beispiel macht „Langer Lauf“ die Armbrust auch 35 % stärker, „Große Ladung“ den Mörser 40 %.
+- **Stärker, aber hungriger:** Eine Stufe mit mehr Schaden braucht im selben Maß mehr Munition. Die Vorschau zeigt das als „Munition 1 → 1,35“. Baue deinen Nachschub mit aus, sonst hungert der starke Turm.
+- **Die Kampagne ist neu eingestellt:** Die Gegner haben mehr Lebenspunkte (Kohlental 100 %, Messingküste 110 %, Kupferschlucht 105 %, Rostfluss 115 %, Eisenkessel 90 %). Wer nicht ausbaut, verliert jetzt auf den meisten Karten. Wer ausbaut, behält deutlich mehr Leben.
+- Klassisches Spiel auf der Messingküste: Ab Welle 20 werden die Gegner bis Welle 36 doppelt so zäh.
+
 ## v0.33.0 – 2026-11-30 · Karte 5: Eisenkessel, das Finale
 - **Die Kampagne hat jetzt 5 Karten.** Gewinne den Rostfluss, dann ist der **Eisenkessel** frei. 15 Wellen, etwa 25 Minuten.
 - **Die neue Idee: zwei Fronten.** Gegner kommen auf 2 Pfaden, der Nordfront und der Südfront. Jede Front hat ihr eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.

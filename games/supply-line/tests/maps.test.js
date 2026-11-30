@@ -129,17 +129,19 @@ test('a boss brood stays on the route of its boss', () => {
   for (const e of s.enemies) assert.equal(e.route, 1);
 });
 
-test('map HP ramp: from wave 20 to 36 the Messingküste enemies get up to 15 % tougher', () => {
+test('map HP ramp: from wave 20 to 36 the Messingküste enemies get up to twice as tough (SL-026)', () => {
+  const MAX = CONFIG.maps[M2].hpRamp[2];
+  assert.equal(MAX, 2);
   assert.equal(mapHpFactor('kohlental', 40), 1);
   assert.equal(mapHpFactor(M2, 10), 1);
   assert.equal(mapHpFactor(M2, 20), 1);
-  assert.ok(mapHpFactor(M2, 28) > 1 && mapHpFactor(M2, 28) < 1.15);
-  assert.ok(Math.abs(mapHpFactor(M2, 36) - 1.15) < 1e-9);
-  assert.ok(Math.abs(mapHpFactor(M2, 40) - 1.15) < 1e-9);
+  assert.ok(mapHpFactor(M2, 28) > 1 && mapHpFactor(M2, 28) < MAX);
+  assert.ok(Math.abs(mapHpFactor(M2, 36) - MAX) < 1e-9);
+  assert.ok(Math.abs(mapHpFactor(M2, 40) - MAX) < 1e-9);
   const s = createState(1, M2);
   s.wave = 35;
   startWave(s, false);
-  assert.ok(Math.abs(s.waveHp - CONFIG.waves.list[35].hp * 1.15) < 1e-9);
+  assert.ok(Math.abs(s.waveHp - CONFIG.waves.list[35].hp * MAX) < 1e-9);
 });
 
 test('tips name the places of the current map, once per map', () => {

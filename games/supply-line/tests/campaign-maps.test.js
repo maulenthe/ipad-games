@@ -10,7 +10,7 @@ import { isAvailable } from '../src/sim/buildings.js';
 import { applyAction } from '../src/sim/actions.js';
 import { enterResult, recordText, recordOf, isBetter } from '../src/records.js';
 import { normalizeStars } from '../src/campaign.js';
-import { playBot, SOLID, PASSIVE } from './helpers.js';
+import { playBot, SOLID, PASSIVE, LAB_K } from './helpers.js';
 import { PASSIVE_M, OPEN_M, CHAIN_B_M } from './bots-messing.js';
 
 const K = 'kohlental';
@@ -113,8 +113,7 @@ test('records keep the wave count of their victory; a win beats a defeat at a la
 
 // Balance (VISION §0, checklist 9). Waves start on their own, so a real player who calls waves
 // early is a little faster than these times.
-const LAB = [...SOLID.slice(0, 9), ['lab', 6, 10], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'depot2'],
-  ['research', 'reserve'], ['research', 'masterwork'], ...SOLID.slice(9)];
+const LAB = LAB_K;
 
 test('Kohlental: passive loses early, a solid bot with research wins in 20–30 minutes', () => {
   const passive = playBot(PASSIVE, { rules: 'campaign' });
@@ -134,9 +133,11 @@ test('Messingküste: chain B decides the map, a match takes 20–30 minutes', ()
   const passive = playBot(PASSIVE_M, { mapId: M, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   assert.ok(passive.wave <= 4);
-  const noB = playBot(OPEN_M, { mapId: M, rules: 'campaign', spend: true });
-  assert.equal(noB.phase, 'lost', 'crossbows alone do not hold the Messingküste');
   const withB = playBot([...OPEN_M, ...CHAIN_B_M], { mapId: M, rules: 'campaign', spend: true });
   assert.equal(withB.phase, 'won');
+  // SL-026: fully upgraded crossbows can scrape through, but chain B keeps clearly more lives.
+  const noB = playBot(OPEN_M, { mapId: M, rules: 'campaign', spend: true });
+  assert.ok(noB.phase === 'lost' || noB.lives <= withB.lives - 5, `crossbows alone: ${noB.phase} with ${noB.lives} lives, chain B ${withB.lives}`);
+  assert.equal(playBot(OPEN_M, { mapId: M, rules: 'campaign' }).phase, 'lost', 'crossbows without upgrades do not hold the Messingküste');
   assert.ok(minutes(withB) >= 20 && minutes(withB) <= 30, `${minutes(withB).toFixed(1)} min`);
 });

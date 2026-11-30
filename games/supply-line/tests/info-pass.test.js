@@ -6,11 +6,15 @@ import { upgradeDelta, damagePerMinute, statsFor } from '../src/sim/towers.js';
 import { goalModel } from '../src/campaign.js';
 
 test('upgrade preview lists only the stats that change, with before and after', () => {
-  const d = upgradeDelta('crossbow', [0, 0], 0); // Langer Lauf: range +0,8
+  const d = upgradeDelta('flamer', [0, 0], 1); // Hochdruck: range +0,8
   assert.deepEqual(d.rows.map((r) => r.key), ['range']);
-  assert.equal(d.rows[0].from, CONFIG.buildings.crossbow.tower.range);
-  assert.equal(d.rows[0].to, statsFor('crossbow', 1, 0).range);
+  assert.equal(d.rows[0].from, CONFIG.buildings.flamer.tower.range);
+  assert.equal(d.rows[0].to, statsFor('flamer', 0, 1).range);
   assert.equal(d.dpm[0], d.dpm[1], 'range alone does not change the damage per minute');
+  // SL-026: Langer Lauf also hits harder – and needs more bolts for it (stronger, but hungrier).
+  const far = upgradeDelta('crossbow', [0, 0], 0);
+  assert.deepEqual(far.rows.map((r) => r.key), ['damage', 'range', 'ammo']);
+  assert.ok(far.dpm[1] > far.dpm[0]);
 });
 
 test('upgrade preview shows the cost of a tier too (slower fire, more ammo)', () => {

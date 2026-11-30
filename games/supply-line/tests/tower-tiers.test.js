@@ -23,8 +23,10 @@ test('every tier on every path raises the Wirkung', () => {
 
 test('Wirkung counts reach, area and control, not only damage per minute', () => {
   const base = statsFor('crossbow', 0, 0);
-  const far = statsFor('crossbow', 1, 0); // Langer Lauf: range only
-  assert.ok(Math.abs(towerPower(far) / towerPower(base) - far.range / base.range) < 1e-9);
+  const base0 = statsFor('flamer', 0, 0);
+  const far = statsFor('flamer', 0, 1); // Hochdruck: range only
+  assert.ok(Math.abs(towerPower(far) / towerPower(base0) - far.range / base0.range) < 1e-9);
+  assert.ok(base.range > 0);
   const smoke = statsFor('mortar', 0, 1); // Rauch: slows
   assert.ok(towerPower(smoke) > towerPower(statsFor('mortar', 0, 0)));
   const stun = statsFor('tesla', 0, 1); // Betäubung
