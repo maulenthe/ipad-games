@@ -235,6 +235,12 @@ textarea {
 .report-expansion > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .report-expansion button { display: grid; gap: 4px; padding: 9px; text-align: left; white-space: normal; }
 .report-expansion button span, .report-expansion button small { color: var(--muted); font-size: 14px; }
+.report-safe { color: var(--safe); }
+.report-damage { margin: 10px 0; }
+.report-damage h3 { margin: 0 0 5px; font-size: 16px; }
+.report-damage ul { margin: 0; padding: 0; list-style: none; }
+.report-damage li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.report-damage li b { flex: none; color: var(--danger); }
 .night-report { display: grid; grid-template-columns: 1fr auto; gap: 7px 18px; font-size: 15px; }
 .night-report dd { margin: 0; font-weight: 700; text-align: right; }
 .night-summary {

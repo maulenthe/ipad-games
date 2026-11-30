@@ -152,7 +152,7 @@ function stepEnemies(state, dt) {
           const thorns = buildingDef(b.type, b.level, b.path).thorns;
           const mult = slot.kind === 'wall' ? def.wallDamage ?? 1 : 1;
           const damage = def.damage * mult * (1 - synergyBonus(state, slot, 'armor'));
-          noteDamage(state, e.pathId, Math.min(b.hp, damage));
+          noteDamage(state, e.pathId, Math.min(b.hp, damage), slot.id);
           if (damageSlot(state, slot, damage) && slot.kind === 'wall') {
             state.nightReport.breaches.push(slot.id);
           }

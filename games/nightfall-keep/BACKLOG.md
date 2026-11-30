@@ -8,10 +8,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.24.0:** Alle fünf Baukarten zeigen Bild, Preis und Wirkung ohne Scrollen. Die Platzierung erklärt Nachbarschaftsboni.
-- **Nächster Schritt:** iPad-Spieltest für Freigabe. Der Art-Director bereitet ein neues Schamanenbild vor.
-- **Spielstand:** Version 16. Eine laufende Nacht behält ihren Angriffsplan. Steinkrone behält ihren Takt.
-- **Tests:** Beide Strategien bestehen Kronland bei 1×. Der Test mit 1,5-fachem Druck prüft Mauern, Langbögen und den Nutzen von Fallen.
+- **Stand v0.24.1:** Die Morgenbilanz kann Burg und Gebäudeschäden unterscheiden. Sie nennt die getroffenen Gebäude und die wichtigste Angriffsrichtung.
+- **Nächster Schritt:** iPad-Spieltest für die Freigabe und neues Schamanenbild nach Freigabe durch den Art-Director.
+- **Spielstand:** Version 17 speichert Gebäudetreffer. Bei alten Bilanzen bleibt der Richtungswert erhalten. Laufende Nächte erfassen neue Treffer ab dem Laden.
+- **Tests:** `night-report.test.js` prüft Treffer aus mehreren Richtungen, Schäden bis zur Zerstörung und die Migration einer laufenden Nacht.
 
 ## Als Nächstes
 
@@ -35,6 +35,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-034 Morgenbilanz mit Gebäudeschäden und Burgzustand – v0.24.1
 - NK-031 Kompakte Baukarten mit Gebäudebildern – v0.24.0
 - NK-033 Nachtlesbarkeit und freigegebene Gegnerbilder – v0.23.0
 - NK-032 Kronland-Balance und Feuerfalle – v0.22.0

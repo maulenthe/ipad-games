@@ -13,6 +13,13 @@ import { buildMap, buildPaths } from './map.js';
 const V13_FIRE_RAIN = Object.freeze({ radius: 75, damage: 40 });
 
 const STEPS = {
+  16: (s) => {
+    const log = s.nightReport;
+    log.buildingHits = {};
+    log.buildingHitsPartial = s.phase === 'night' && Object.values(log.roads).some(damage => damage > 0);
+    if (s.report) s.report.damagedBuildings = null;
+    return s;
+  },
   15: (s) => {
     // The earlier report did not store where the income came from.
     if (s.report) s.report.incomeSources = null;

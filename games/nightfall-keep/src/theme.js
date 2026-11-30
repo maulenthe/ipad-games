@@ -90,6 +90,7 @@ export const THEME = {
     accent: '#f2c46b',
     accentText: '#8a5a00',
     danger: '#b5482f',
+    safe: '#395e31',
     night: '#2c3a4f',
     nightText: '#fbf7ef',
     shadow: 'rgba(59,58,54,0.18)',
@@ -153,6 +154,7 @@ export function applyCssTheme(root = document.documentElement) {
   set('--accent', u.accent);
   set('--accent-text', u.accentText);
   set('--danger', u.danger);
+  set('--safe', u.safe);
   set('--night', u.night);
   set('--night-text', u.nightText);
   set('--shadow', u.shadow);

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.24.1 – 2026-11-30 · Die Morgenbilanz nennt getroffene Gebäude
+
+- Sieh, welches Gebäude Schaden nahm und aus welcher Richtung die Angreifer kamen. Die Morgenbilanz nennt die schwersten Schäden zuerst und markiert zerstörte Gebäude.
+- Ein grüner Haken zeigt, wenn die Burg am Ende der Nacht noch alle LP hat. Die Vorschläge zur Eroberung bleiben unter der Bilanz erreichbar.
+
 ## v0.24.0 – 2026-11-30 · Gebäude auf einen Blick
 
 - Öffne einen Bauplatz und sieh alle fünf Gebäude mit Bild, Preis und den wichtigsten Werten. Die Auswahl passt auch auf das kleinere iPad-Format.
