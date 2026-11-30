@@ -1,7 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
 import { THEME } from './theme.js';
-import { loadSprite, drawSprite } from './sprites.js';
+import { buildingSpriteName, drawBuildingSprite, spriteReady } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { castleProjectLevel, lastNight } from './sim/campaign.js';
@@ -280,9 +280,11 @@ export function createUI(root, handlers) {
           ? 'Palisade ' + fmt(before) + ' → ' + fmt(after) + ' Gold'
           : 'Palisade ' + fmt(before) + ' → ' + fmt(after) + ' LP';
         return el('button', { class: 'btn', onclick: () => { closeModal(); handlers.onPreviewRegion(region.id); } },
-          el('b', {}, feature.icon + ' ' + region.name),
-          el('span', {}, fmt(info.cost.gold) + ' Gold · ' + fmt(info.cost.troops) + ' Truppen'),
-          el('small', {}, details + ' mit ' + CONFIG.buildings[benefit.building].name));
+          buildingIcon(benefit.building, CONFIG.buildings[benefit.building]),
+          el('span', { class: 'report-region-copy' },
+            el('b', {}, feature.icon + ' ' + region.name),
+            el('span', {}, fmt(info.cost.gold) + ' Gold · ' + fmt(info.cost.troops) + ' Truppen'),
+            el('small', {}, details + ' mit ' + CONFIG.buildings[benefit.building].name)));
       })));
   }
 
@@ -413,39 +415,26 @@ export function createUI(root, handlers) {
     sheet.classList.remove('hidden');
   }
 
-  const buildingAssets = {
-    house: 'village-house', archer: 'tower-archer', mage: 'tower-mage', farm: 'farm', barracks: 'barracks',
-    palisade: 'palisade', gate: 'gatehouse', fireTrap: 'fire-trap', mine: 'gold-mine', lumber: 'lumber-camp',
-  };
-  const buildingImages = new Map();
-
-  function paintBuildingIcon(badge, type, def, sprite) {
-    const context = badge.getContext('2d');
-    context.clearRect(0, 0, 96, 96);
-    if (sprite && drawSprite(context, sprite, 48, 48, 94)) return;
-    if (type === 'archer') archerBow(context, 48, 48, 52);
-    else {
-      context.fillStyle = THEME.ui.text;
-      context.font = `700 52px ${THEME.font}`;
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      context.fillText(def.icon, 48, 51);
-    }
-  }
-
-  function buildingIcon(type, def) {
+  function buildingIcon(type, def, path = null) {
     const badge = el('canvas', { class: 'building-icon', width: 96, height: 96, 'aria-hidden': 'true' });
-    const filename = buildingAssets[type];
-    if (filename && !buildingImages.has(type)) {
-      const sprite = loadSprite(filename);
-      sprite.addEventListener('load', () => {
-        for (const icon of sheet.querySelectorAll(`[data-build="${type}"] .building-icon`)) {
-          paintBuildingIcon(icon, type, def, sprite);
-        }
-      }, { once: true });
-      buildingImages.set(type, sprite);
+    const context = badge.getContext('2d');
+    function paint() {
+      context.clearRect(0, 0, 96, 96);
+      if (drawBuildingSprite(context, type, path, 48, 48, 94)) return;
+      if (type === 'archer') archerBow(context, 48, 48, 52);
+      else {
+        context.fillStyle = THEME.ui.text;
+        context.font = `700 52px ${THEME.font}`;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(def.icon, 48, 51);
+      }
     }
-    paintBuildingIcon(badge, type, def, buildingImages.get(type));
+    const names = new Set([buildingSpriteName(type, path), buildingSpriteName(type)]);
+    for (const name of names) {
+      if (name) spriteReady(name).then(() => { if (badge.isConnected) paint(); });
+    }
+    paint();
     return badge;
   }
 
@@ -518,7 +507,9 @@ export function createUI(root, handlers) {
       const rule = CONFIG.synergies.bonuses[b.type];
       const supported = rule && !b.ruined && synergyBonus(state, slot, rule.effect);
       body.push(el('div', { class: 'info' },
-        el('div', { class: 'opt-name' }, `${def.icon} ${def.name} · Stufe ${b.level}${b.ruined ? ' (Ruine)' : ''}`),
+        el('div', { class: 'building-summary' },
+          b.ruined ? null : buildingIcon(b.type, def, b.path),
+          el('b', { class: 'opt-name' }, `${def.name} · Stufe ${b.level}${b.ruined ? ' (Ruine)' : ''}`)),
         el('div', { class: 'opt-desc' }, def.desc),
         el('div', { class: 'opt-stat' }, statLine(state, b.type, b.level, b.path)),
         ...(supported ? [el('div', { class: 'opt-desc' }, synergyText(rule) + ' durch ' + CONFIG.buildings[rule.neighbor].name)] : [])));
@@ -533,8 +524,8 @@ export function createUI(root, handlers) {
         const options = upgradeOptions(state, b);
         if (b.level === 1 && options.length) body.push(el('p', { class: 'muted' }, 'Wähle einen Pfad für Stufe 2 und 3.'));
         for (const { path, level, def, cost } of options) {
-          body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onUpgrade(slot.id, path) },
-            el('span', { class: 'opt-icon' }, def.icon),
+          body.push(el('button', { class: `btn option upgrade-option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onUpgrade(slot.id, path) },
+            buildingIcon(b.type, def, path),
             el('span', { class: 'opt-text' },
               el('span', { class: 'opt-name' }, `${def.name} auf Stufe ${level} ausbauen`),
               el('span', { class: 'opt-desc' }, def.desc),
@@ -551,7 +542,12 @@ export function createUI(root, handlers) {
         if (alternate) {
           const def = buildingDef(b.type,b.level,alternate);
           const cost = Math.ceil(def.cost * CONFIG.placement.refitFactor);
-          body.push(menuButton('Umrüsten · ' + def.name + ' · ' + cost + ' Gold', () => handlers.onRefit(slot.id,alternate)));
+          body.push(el('button', { class: `btn option upgrade-option${state.gold >= cost ? '' : ' poor'}`,
+            onclick: () => handlers.onRefit(slot.id, alternate) },
+            buildingIcon(b.type, def, alternate),
+            el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Umrüsten auf ' + def.name),
+              el('span', { class: 'opt-stat' }, statLine(state, b.type, b.level, alternate))),
+            el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
         }
       }
       const refund = b.ruined ? 0 : Math.floor(CONFIG.buildings[b.type].cost * CONFIG.placement.refundFactor);
@@ -574,8 +570,10 @@ export function createUI(root, handlers) {
     const f = region.feature ? CONFIG.features[region.feature] : null;
     const close = el('button', { class: 'btn sheet-close', onclick: () => handlers.onCloseSlot() }, '✕');
     const gain = (icon, label) => el('li', {}, el('span', { 'aria-hidden': 'true' }, icon), el('strong', {}, label));
-    const front = info.newFronts > 0 ? '+' + info.newFronts + ' Angriffsweg' + (info.newFronts === 1 ? '' : 'e')
-      : info.newFronts < 0 ? '−' + Math.abs(info.newFronts) + ' Angriffsweg' : 'Gleich viele Angriffswege';
+    const approaches = info.nextApproaches.length;
+    const front = info.completesRealm ? approaches + ' Angriffswege am Rand'
+      : approaches === 0 ? 'Ein Angriffsweg entfällt'
+        : approaches === 1 ? '1 neuer Angriffsweg' : approaches + ' neue Angriffswege';
     const afford = !info.reason;
     const comparison = [];
     if (benefit) {
@@ -595,10 +593,12 @@ export function createUI(root, handlers) {
         gain('⚔', front)),
       ...(benefit?.unlocksGate ? [el('p', { class: 'region-unlock' }, '▣ Die Eroberung schaltet das Wachtor frei.')]: []),
       ...(benefit && comparison.length ? [el('section', { class: 'conquest-benefit' },
-        el('h4', {}, 'Mit ' + CONFIG.buildings[benefit.building].name + ' · ' + fmt(benefit.cost) + ' Gold'),
+        el('h4', { class: 'building-summary' }, buildingIcon(benefit.building, CONFIG.buildings[benefit.building]),
+          'Mit ' + CONFIG.buildings[benefit.building].name + ' · ' + fmt(benefit.cost) + ' Gold'),
         el('ul', {}, ...comparison))] : []),
       ...(info.completesRealm ? [el('p', { class: 'opt-desc' }, 'Gegner greifen über die Randregionen an.')]
-        : info.nextApproaches.length ? [el('p', { class: 'opt-desc' }, 'Neue Angriffswege: ' + info.nextApproaches.join(' und ') + '.')] : []),
+        : approaches ? [el('p', { class: 'opt-desc' }, 'Neue Angriffswege: ' + info.nextApproaches.join(' und ')
+          + '. Sie ersetzen den Weg über ' + region.name + '.')] : []),
       el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
         el('span', { class: 'opt-icon' }, '⚑'),
         el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Region erobern'),
