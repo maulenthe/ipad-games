@@ -619,6 +619,7 @@ export function createUI(root, handlers) {
         progress.value = state.phase === 'won' || state.result?.objectiveMissed ? total : state.night - 1;
       }
       objective.classList.toggle('hidden', !citadel && total !== null);
+      hint.classList.toggle('below-objective', citadel || total === null);
       if (citadel) {
         const max = CONFIG.campaigns.citadel.targetLevel;
         const hint = castleLevel === 0 ? 'Erobere Kronstein und baue einen Steinmetz.'

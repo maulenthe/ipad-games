@@ -253,7 +253,7 @@ function castSplash(state, target, def) {
   for (let i = state.enemies.length - 1; i >= 0; i--) {
     const e = state.enemies[i];
     if ((e.x - target.x) ** 2 + (e.y - target.y) ** 2 > def.splash ** 2) continue;
-    damageEnemy(state, e, def.damage);
+    damageEnemy(state, e, def.damage * (CONFIG.enemies[e.type].magicDamageFactor ?? 1));
     if (e.hp <= 0) continue;
     // A weaker hit cannot overwrite or extend a stronger active effect.
     if (def.burn && (!(e.burnTime > 0) || def.burn >= e.burn)) {
@@ -268,7 +268,7 @@ function castSplash(state, target, def) {
 }
 
 function impactProjectile(state, p, target) {
-  damageEnemy(state, target, p.damage);
+  damageEnemy(state, target, p.damage * (CONFIG.enemies[target.type].arrowDamageFactor ?? 1));
   let behind = target.d;
   for (let remaining = p.pierceTargets; remaining > 0; remaining--) {
     let next = null;
@@ -278,7 +278,7 @@ function impactProjectile(state, p, target) {
     }
     if (!next) break;
     behind = next.d;
-    damageEnemy(state, next, p.damage);
+    damageEnemy(state, next, p.damage * (CONFIG.enemies[next.type].arrowDamageFactor ?? 1));
   }
 }
 

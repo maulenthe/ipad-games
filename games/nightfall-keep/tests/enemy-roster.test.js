@@ -15,8 +15,8 @@ function enemy(state, path, type, d, hp = CONFIG.enemies[type].hp) {
     cd: 0, target: null, hit: 0 };
 }
 
-test('30 planned nights introduce the full roster and put one boss on one road at each milestone', () => {
-  const s = createState(31);
+test('the first 30 Endlos nights introduce the full roster and one boss at each milestone', () => {
+  const s = createState(31, 'normal', 'endless');
   const seen = new Set();
   const bosses = { 10: 'king', 20: 'hydra', 30: 'darkness' };
   assert.equal(CONFIG.nights.waves.length, CONFIG.nights.victoryNight);

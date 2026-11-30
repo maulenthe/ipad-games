@@ -388,7 +388,9 @@ const loop = createLoop({
     const castleHp = Math.ceil(state.castle.hp);
     items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
     ui.setResources(items);
-    ui.update(state, { hint: '', guiding: Boolean(currentGuide()), inspectFirst: currentGuide()?.event === 'inspect' });
+    const shieldWarning = state.phase === 'day' && state.wave.attacks.some(({ counts }) => counts.shieldbearer);
+    ui.update(state, { hint: shieldWarning ? '🛡 Schildträger · Setze Magiertürme ein.' : '',
+      guiding: Boolean(currentGuide()), inspectFirst: currentGuide()?.event === 'inspect' });
     updateGuide();
     const t0 = performance.now();
     renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost, guiding: Boolean(currentGuide()), placement });

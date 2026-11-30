@@ -122,6 +122,7 @@ textarea {
   background: var(--panel); border: 1px solid var(--line); box-shadow: 0 2px 8px var(--shadow);
   font-size: 16px; pointer-events: none; animation: fade-in .25s ease-out;
 }
+.hint.below-objective { top: calc(var(--safe-t) + 113px); }
 
 /* --- Slot sheet (docked right, above the main action) --- */
 .sheet {
