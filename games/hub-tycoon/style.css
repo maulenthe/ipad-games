@@ -262,6 +262,27 @@ textarea {
 .fleet-model.illustrated { grid-template-columns: 46px 1fr; align-items: center; gap: 4px; }
 .fleet-model .sprite-preview { width: 46px; height: 46px; }
 .fleet-model-label { display: grid; gap: 2px; }
+.route-models { gap: 6px; }
+.route-model.btn {
+  display: grid; gap: 2px; padding: 4px 8px 6px; text-align: left;
+  font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.route-model:disabled { opacity: 1; color: var(--c-inkSoft); background: var(--c-paper); }
+.route-model-heading { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.route-model-heading .sprite-preview { flex: none; width: 29px; height: 29px; }
+.route-model-heading small { font-size: 11px; color: var(--c-inkSoft); }
+.route-model-heading .route-model-badge {
+  margin-inline-start: auto; padding: 3px 6px; border-radius: 99px;
+  color: var(--c-ink); background: var(--c-hintBg);
+}
+.route-model-forecast {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; padding: 5px 6px;
+  background: var(--c-paper); border-radius: 6px; font-size: 12px; white-space: nowrap;
+}
+.route-model-forecast > :nth-child(2) { text-align: center; }
+.route-model-loss { color: var(--c-queueAlert); }
+.route-model-gain { color: var(--c-goodInk); }
+.route-model-unavailable { padding-inline: 5px; font-size: 12px; }
 .acquisition-model { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
 .panel:has(.acquisition-choices) { width: min(570px, 92vw); }
 .acquisition-model canvas { width: 68px; height: 68px; }

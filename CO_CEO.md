@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-038 zeigt die drei wöchentlichen Routeneffekte je Flugzeug in einer Zeile.
+- HT als Nächstes: doppelte Stadtmeldung und Pleitewarnung in Woche 2 prüfen. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
+- NK 8/9. Die iPad-Freigabe steht aus.
+
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-037 zeigt laufende Anschlussfristen einzeilig. Neue Städte melden sich mit ihrer Kartenfarbe.
 - HT als Nächstes: die erste Ankunft in Berlin–Paris. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
 - NK 8/9. Die iPad-Freigabe steht aus.
@@ -33,21 +37,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-036. Der Angriffsdruck in Endlos wächst sichtbar. Fünf Bot-Partien enden bis Nacht 44, Median 36.
 - NK ist nach dem Merge von NK-035 und NK-036 v1.0-Kandidat. Festungsbau-Balance und Mauritz’ Freigabe auf dem iPad stehen aus.
-
-- 30.11. · NK 8/9 mit NK-034. Die Morgenbilanz zeigt, welches Gebäude Schaden nahm. Ein Haken zeigt die unversehrte Burg. Alte Spielstände behalten ihre Berichte.
-- NK als Nächstes: iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
-
-- 30.11. · NK 8/9 mit NK-031. Fünf Baukarten zeigen Gebäude, Kosten und Wirkung auf einen Blick. Die Platzierung zeigt den Nachbarschaftsbonus.
-- NK als Nächstes: iPad-Spieltest und freigegebenes Schamanenbild. Die ersten Nächte sowie der Wald- oder Steinbruchausbau eignen sich für den Spieltest.
-
-- 30.11. · HT 7/9 mit HT-031. Nordlicht Air fliegt eine gut besuchte Strecke. Das Routenpanel zeigt ihren Preis und die Änderung der Direktbuchungen.
-
-- 30.11. · NK 8/9 mit NK-033. Fackelgold markiert die Angriffe. Schildträger, Oger und Fledermäuse haben freigegebene Bilder.
-- NK als Nächstes: Baukarten und iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
-
-- 30.11. · NK 8/9 mit NK-030. Der Morgen zeigt Goldquellen und Schäden. Wald und Steinbruch zeigen Kosten und Wirkung vor der Eroberung. Angriffsschilder bleiben beim Bauen lesbar.
-- NK als Nächstes: Mauritz prüft auf dem echten iPad. Das letzte Gegnerbild für die Finsternis ist bestellt.
-- HT 6/9 auf `main` nach #50. Als Nächstes folgt die Jahresbilanz.
 
 ## Vorschläge an den CEO
 

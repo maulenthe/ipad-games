@@ -34,6 +34,7 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Routen: weiche Bögen (quadratische Kurven), Linienstärke 6 px, abgerundete Enden; mehrere Routen zwischen Gebieten nebeneinander versetzt.
 - Flugzeuge: Turboprop, Narrowbody und Widebody haben je ein Bild aus der Draufsicht. Auf der Karte dreht sich die Nase zur Flugrichtung. Ein kleiner Punkt am Heck zeigt die Routenfarbe. Der Flugzeugtyp bestimmt die Größe im Flug. Ein Schatten hebt jedes Flugzeug vom Kartenpapier ab. Die Flottenleiste zeigt größere Bilder.
 - Terminals: Das Flughafen-Panel zeigt die gebaute Stufe mit einem der drei Terminal-Sprites. Der Canvas-Ersatz zeigt Größe und Ausbau.
+- Flugzeugkarten im Routen-Panel zeigen Typ, Sitze und Reichweite oben. Darunter stehen die drei Wochenwerte in einer Zeile.
 - Finanzierung: Kaufs- und Leasingkarte zeigen die Kosten nebeneinander. Der Balken vergleicht zwölf Wochen. Auf der Route markiert „Leasing“ das Flugzeug.
 - Passagiere: Figuren stehen in Reihen nach Ziel. Die Farbe entspricht der Zielstadt. Ihr Symbol bleibt als zweites Merkmal sichtbar.
 - Überfüllung: Der rote Rahmen pulsiert und trägt die Aufschrift „Voll“. Bei reduzierter Bewegung steht der Rahmen still. Das Flughafen-Panel nennt die verbleibenden Tage bis zum Rufverlust.

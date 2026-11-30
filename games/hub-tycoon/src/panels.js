@@ -78,17 +78,40 @@ function planePreview(type, size) {
   });
 }
 
-function modelButton({ type, detail, enabled, compare }, action, ctx, extra = null) {
+function routeModelContent(option, model, preview, plan, forecastId) {
+  const { compare, idle, quoteLease, detail } = option;
+  const badge = idle ? 'Aus Hangar' : compare ? quoteLease ? 'Bei Leasing' : 'Bei Kauf' : money(model.price);
+  const heading = el('span', { class: 'route-model-heading' }, preview,
+    el('b', {}, model.name), el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
+    plan ? el('small', { class: 'route-model-badge' }, badge) : null);
+  if (!plan) return [heading, el('small', { class: 'route-model-unavailable' }, detail)];
+
+  const seats = signed(plan.after.seats - plan.before.seats, int);
+  const delta = plan.after.profit - plan.before.profit;
+  const profit = plan.after.profit;
+  return [heading, el('span', { class: 'route-model-forecast', id: forecastId },
+    el('span', {}, seats + ' Sitze'),
+    el('span', { class: delta < 0 ? 'route-model-loss' : delta > 0 ? 'route-model-gain' : null }, signed(delta, money)),
+    el('b', { class: profit < 0 ? 'route-model-loss' : profit > 0 ? 'route-model-gain' : null }, 'Route ' + money(profit)))];
+}
+
+function modelButton(option, action, ctx, plan = null) {
+  const { type, detail, enabled, compare } = option;
   const model = CONFIG.planes[type];
-  const preview = planePreview(type, 96);
   const intent = { ...action, planeType: type };
+  const choose = () => compare ? ctx.openAcquisition(intent) : ctx.dispatch(intent);
+  if (action.type === 'addPlane') {
+    const forecastId = `route-model-${action.routeId}-${type}`;
+    return el('button', { class: 'btn route-model', disabled: enabled ? null : '',
+      'aria-label': `${model.name} · ${detail}`, 'aria-describedby': plan ? `route-forecast-title ${forecastId}` : null,
+      onclick: choose }, ...routeModelContent(option, model, planePreview(type, 72), plan, forecastId));
+  }
   return el('button', { class: 'btn fleet-model illustrated', disabled: enabled ? null : '',
-    onclick: () => compare ? ctx.openAcquisition(intent) : ctx.dispatch(intent) },
-    preview,
+    onclick: choose }, planePreview(type, 96),
     el('span', { class: 'fleet-model-label' },
       el('b', {}, model.name),
       el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
-      el('small', {}, detail), extra));
+      el('small', {}, detail)));
 }
 
 export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
@@ -239,18 +262,11 @@ export function routePanel(state, routeId, ctx) {
             : p.refit ? el('div', { class: 'muted' }, 'In Umrüstung') : null),
         p.canMove ? el('button', { class: 'btn', 'aria-label': `${CONFIG.planes[p.type].name} #${p.id} verschieben`,
           onclick: () => ctx.openMove(p.id) }, 'Verschieben') : null)),
-      el('div', { class: 'fleet-choices' }, ...options.map(option => {
-        let effect = null;
-        if (option.enabled) {
-          const idle = option.idle ? state.planes.find(plane => plane.route === null && plane.type === option.type) : null;
-          const plan = fleetForecast(state, r, option.type, { idle, leased: option.quoteLease });
-          const label = option.compare ? option.quoteLease ? 'Bei Leasing' : 'Bei Kauf' : '';
-          effect = el('small', { class: 'route-effect' }, [
-            label, signed(plan.after.seats - plan.before.seats, int) + ' Sitze/Wo.',
-            'Zuwachs ' + signed(plan.after.profit - plan.before.profit, money) + '/Wo.',
-          ].filter(Boolean).join(' · '), el('br'), 'Route danach ' + money(plan.after.profit) + '/Wo.');
-        }
-        return modelButton(option, { type: 'addPlane', routeId: r.id }, ctx, effect);
+      el('h4', { id: 'route-forecast-title' }, 'Flugzeuge · Vorschau pro Woche'),
+      el('div', { class: 'fleet-choices route-models' }, ...options.map(option => {
+        const idle = option.idle ? state.planes.find(plane => plane.route === null && plane.type === option.type) : null;
+        const plan = option.enabled ? fleetForecast(state, r, option.type, { idle, leased: option.quoteLease }) : null;
+        return modelButton(option, { type: 'addPlane', routeId: r.id }, ctx, plan);
       })),
       el('h4', {}, 'Wartende Passagiere'),
       el('div', { class: 'row' }, el('span', {}, `${CITY[r.a].name} → ${CITY[r.b].name}`), el('b', {}, int(wAB))),
