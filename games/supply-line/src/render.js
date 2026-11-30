@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
-import { getMap, TERRAIN, gateSpot } from './sim/map.js';
+import { getMap, TERRAIN, gatesOf } from './sim/map.js';
 import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 import { capOf } from './sim/tech.js';
@@ -947,7 +947,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
     g.textBaseline = 'middle';
     for (const p of map.piers) g.fillText(p.name, p.label[0] * T, p.label[1] * T);
   }
-  drawGate(g, gateSpot(map), T);
+  for (const gate of gatesOf(map)) drawGate(g, gate, T); // SL-032 map 5: one gate per front
   return c;
 }
 

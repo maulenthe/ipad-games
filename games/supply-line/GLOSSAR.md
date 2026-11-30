@@ -10,7 +10,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Pfad** | Fester Weg, auf dem die Gegner laufen. Auf dem Pfad kann man nicht bauen. | Gegnerpfad, Straße, Weg |
 | **Feld** | Ein Quadrat der Karte (48 px). Reichweiten und Radien zählen in Feldern. | Kachel, Tile |
 | **Rohstofffeld** | Feld mit Rohstoff: Wald, Erzader, Kohleflöz, Ölquelle, Kupferader. | Ressourcenfeld |
-| **Karte** | Spielfeld einer Partie: Kohlental, Messingküste, Kupferschlucht oder Rostfluss. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
+| **Karte** | Spielfeld einer Partie: Kohlental, Messingküste, Kupferschlucht, Rostfluss oder Eisenkessel. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
 | **Steg** | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. Träger nutzen keinen Steg. | Pier |
 | **Fluss** | Wasser, das eine Karte teilt (Rostfluss). Träger kommen nicht über den Fluss, das Netz endet am Ufer. | Strom, Bach |
 | **Brücke** | Übergang über den Fluss. Nur hier reicht das Netz ans andere Ufer. Auf einer Brücke kann man nicht bauen. | Steg, Furt |
@@ -76,7 +76,8 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Trefferfläche** | Radius in Feldern, in dem eine Granate alle Gegner trifft. | Splash, Explosionsradius |
 | **Mindestabstand** | Ein Mörser trifft keine Gegner, die näher als 1,6 Felder sind. | Totzone |
 | **Netz-Ansicht** | Knopf unten links. Zeigt das Netz, die Depots und ihre Auslastung auf der Karte. | Netz-Knopf |
-| **Tor** | Ende des Pfads. Jeder Gegner, der das Tor erreicht, kostet Leben. | Ausgang, Ziel |
+| **Tor** | Ende des Pfads. Jeder Gegner, der das Tor erreicht, kostet Leben. Auf dem Eisenkessel hat jede Front ihr eigenes Tor. | Ausgang, Ziel |
+| **Front / Nordfront / Südfront** | Ein Pfad mit eigenem Tor. Der Eisenkessel hat 2 Fronten. Die Wellenvorschau zählt die Gegner je Front (kurz: Nord, Süd). | Flanke, Seite |
 | **Bauleiste** | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
 | **Bauvorschau** | Umriss eines Gebäudes am Finger, bevor du baust. Zeigt Reichweite, Mindestabstand und Netzradius. Rot mit Kreuz: Hier kannst du nicht bauen. | Geist, Ghost |
 | **Stufe** | Ausbaustand eines Depots, des HQ oder einer Ausbaulinie eines Turms: I, II, III. Am Turm zeigt der Ring um den Sockel die Stufen (Messing links, Kupfer rechts). | Level |

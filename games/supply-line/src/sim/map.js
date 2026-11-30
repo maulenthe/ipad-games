@@ -40,11 +40,16 @@ function makeRoute(points) {
 /**
  * Routes: route 0 is the main path. Every branch ends on a waypoint of the main path
  * (the junction) and continues along it to the exit. Enemies walk one route each.
+ * SL-032 map 5: a front (def.fronts) is a route of its own with its own exit gate.
  */
 function buildRoutes(def) {
   const main = def.path;
   const routes = [makeRoute(main)];
   const lines = [main]; // drawn polylines (shared parts only once)
+  for (const front of def.fronts ?? []) {
+    routes.push({ ...makeRoute(front), front: true });
+    lines.push(front);
+  }
   for (const branch of def.branches ?? []) {
     const [jc, jr] = branch[branch.length - 1];
     const j = main.findIndex(([c, r]) => c === jc && r === jr);
@@ -137,8 +142,8 @@ const SUPPLY_STEP = 0.2; // sample spacing of the line test in tiles (finer than
  * Exit gate (QA, SL-025): the spot just inside the map edge where the main route leaves the map.
  * Enemies that reach it cost lives. Returns { x, y } in tile units and the direction { dx, dy } of the last segment.
  */
-export function gateSpot(map) {
-  const p = map.routes[0].pts;
+export function gateSpot(map, route = 0) {
+  const p = (map.routes[route] ?? map.routes[0]).pts;
   const e1 = p[p.length - 1];
   const e0 = p[p.length - 2];
   const l = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]) || 1;
@@ -148,6 +153,17 @@ export function gateSpot(map) {
   let d = 0;
   while (d < 4 && !inside(e1[0] - dx * d, e1[1] - dy * d, 0.6)) d += 0.25;
   return { x: e1[0] - dx * (d + 0.5), y: e1[1] - dy * (d + 0.5), dx, dy };
+}
+
+/** Route index whose exit an enemy of `route` uses: its own for route 0 and fronts, else route 0 (via the junction). */
+export function exitRoute(map, route = 0) {
+  return map.routes[route]?.front ? route : 0;
+}
+
+/** SL-032 map 5: all exit gates of a map: [{ route, x, y, dx, dy }] (route 0 first). Cached per map. */
+export function gatesOf(map) {
+  if (!map.gates) map.gates = map.routes.map((r, i) => i).filter((i) => i === 0 || map.routes[i].front).map((route) => ({ route, ...gateSpot(map, route) }));
+  return map.gates;
 }
 
 /** Length of an enemy's route (route 0 for old saves without a route). */

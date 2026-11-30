@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.33.0 – 2026-11-30 · Karte 5: Eisenkessel, das Finale
+- **Die Kampagne hat jetzt 5 Karten.** Gewinne den Rostfluss, dann ist der **Eisenkessel** frei. 15 Wellen, etwa 25 Minuten.
+- **Die neue Idee: zwei Fronten.** Gegner kommen auf 2 Pfaden, der Nordfront und der Südfront. Jede Front hat ihr eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.
+- **Ein HQ in der Mitte:** Beide Fronten laufen direkt am HQ vorbei. Ein Turm neben dem HQ trifft beide. Erz liegt hinter der Nordfront, Kohle hinter der Südfront: Dein Netz wächst in zwei Richtungen.
+- **Das Finale:** In der letzten Welle kommen 2 Dampfkolosse und der Eiserne Leviathan.
+- **Herausforderung:** Höchstens 16 Türme.
+- **Alarm und Niederlage kennen beide Tore:** Der rote Pfeil zeigt zum Tor, an dem die Gegner gerade durchbrechen. Nach einer Niederlage markiert die Karte das Tor der Front, die brach.
+
 ## v0.32.0 – 2026-11-30 · Nochmal, und eine Meldung nach der anderen
 - **Nochmal:** Nach einer Niederlage ist „Nochmal · Karte · Schwierigkeit“ der Hauptknopf. Du startest dieselbe Karte sofort neu. Oben steht kurz, warum die letzte Partie brach („Letzte Partie · Durchbruch: leere Türme …“).
 - **Knöpfe immer sichtbar:** Die Knöpfe der Statistik bleiben unten am Fenster. Die Zahlen scrollen dahinter.

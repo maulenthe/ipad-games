@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.32.0',
+  version: '0.33.0',
 };
 
 export const CONFIG = {
@@ -556,7 +556,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel'],
     stars: { lives: 0.75 },
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
@@ -762,6 +762,60 @@ export const CONFIG = {
             title: 'Neu: Fluss und Brücken', icon: 'depot',
             text: 'Träger kommen nicht über das Wasser. Nur über eine Brücke reicht dein Netz ans andere Ufer.',
             tip: 'Baue ein Depot direkt an die Brücke. Dann baue das nächste Depot am anderen Ufer.',
+          },
+        ],
+      },
+    },
+    // SL-032 map 5, the finale: two fronts. Both routes enter in the east and leave through their own
+    // gate in the west (north and south). The HQ sits between them: the network grows in two directions.
+    eisenkessel: {
+      name: 'Eisenkessel',
+      blurb: 'Das Finale: 2 Fronten, 2 Tore, ein HQ in der Mitte. Dein Netz muss nach Norden und nach Süden wachsen.',
+      cols: 40,
+      rows: 26,
+      // Each front winds 3 times through its half. The inner lanes (rows 11 and 14) pass the HQ:
+      // a tower beside the HQ reaches both fronts.
+      path: [[40, 11], [8, 11], [8, 7], [32, 7], [32, 3], [-1, 3]],
+      fronts: [[[40, 14], [8, 14], [8, 18], [32, 18], [32, 22], [-1, 22]]],
+      hq: { col: 19, row: 12 },
+      camera: { col: 19, row: 13 },
+      piers: [
+        { name: 'Nordfront', short: 'Nord', label: [37.5, 9.6] },
+        { name: 'Südfront', short: 'Süd', label: [37.5, 16.4] },
+      ],
+      resources: {
+        forest: [[16, 12, 2, 2], [21, 15, 2, 2], [22, 9, 2, 2], [3, 9, 3, 3], [3, 15, 3, 3], [36, 12, 3, 2]],
+        ore: [[20, 5, 2, 2]], // behind the north front
+        coal: [[20, 19, 2, 2]], // behind the south front
+        oil: [[29, 9, 2, 1]],
+        copper: [[11, 16, 2, 1]],
+      },
+      where: {
+        forest: 'neben dem HQ',
+        chainB: 'Erz liegt hinter der Nordfront, Kohle hinter der Südfront. Baue Depots in beide Richtungen.',
+        chainC: 'Die Ölquelle liegt im Norden rechts zwischen den Pfaden.',
+        chainD: 'Kupfer liegt im Süden links, Kohle hinter der Südfront.',
+      },
+      wonTip: 'Der Eisenkessel hält. Beide Fronten stehen – die Kampagne ist gewonnen.',
+      campaign: {
+        hp: 0.85,
+        // Chain B last: its tip ("ore behind the north front, coal behind the south front") is the one shown.
+        startTech: ['chainC', 'chainD', 'chainB'],
+        waves: [
+          1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 2, 2.4, 8]] }, 7,
+          { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, 10, 11, 12, 13, 14,
+          { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
+        ],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        // Third star: towers beside the HQ reach both fronts – place them well instead of building many.
+        challenge: { kind: 'maxTowers', n: 16 },
+        learn: [
+          {
+            // Opens nothing: the card explains the two gates once the first enemies are on the way.
+            id: 'fronts', opens: [], when: { built: 'crossbow' }, locked: 'Kommt mit deiner ersten Armbrust.',
+            title: 'Neu: Zwei Fronten', icon: 'crossbow',
+            text: 'Gegner kommen auf 2 Pfaden. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
+            tip: 'Versorge beide Fronten. Baue Depots nach Norden und nach Süden, bevor die Tore weit weg vom HQ unter Druck geraten.',
           },
         ],
       },

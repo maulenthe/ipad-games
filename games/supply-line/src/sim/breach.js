@@ -2,7 +2,7 @@
 // Pure: reads the state, changes nothing. main.js / render.js show the result after a defeat:
 // the gate with a red label, towers without ammo with a red ring, the last gap before the gate as a red stretch.
 import { CONFIG } from '../config.js';
-import { getMap, gateSpot } from './map.js';
+import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, signalFactor } from './towers.js';
 import { ensureStats } from './stats.js';
@@ -43,7 +43,7 @@ export function pathCoverage(state) {
   const gaps = [];
   map.routes.forEach((route, ri) => {
     const { pts, segLen, len } = route;
-    const jd = ri > 0 ? junctionDistance(route) : Infinity; // after the junction the stretch belongs to route 0
+    const jd = route.junction ? junctionDistance(route) : Infinity; // after the junction the stretch belongs to route 0
     let run = null;
     const close = () => { if (run && run.pts.length * B.step >= B.gapMin) gaps.push(run); run = null; };
     let start = 0;
@@ -68,6 +68,21 @@ export function pathCoverage(state) {
   });
   for (const g of gaps) g.len = g.pts.length * B.step;
   return { share: all ? hit / all : 0, gaps };
+}
+
+/**
+ * SL-032 map 5 (two fronts): the exit where the front broke – the one the most advanced enemy heads
+ * for. Maps with one exit: always route 0.
+ */
+function brokenExit(state, map) {
+  let best = null;
+  let bestT = -1;
+  for (const e of state.enemies) {
+    if (e.hp <= 0) continue;
+    const t = e.pos / routeLen(map, e.route);
+    if (t > bestT) { bestT = t; best = e; }
+  }
+  return best ? exitRoute(map, best.route) : 0;
 }
 
 /** Distance along a branch route to its junction with the main path. */
@@ -103,13 +118,15 @@ function lastSupply(state) {
  */
 export function breachReport(state) {
   const map = getMap(state.mapId);
-  const gate = gateSpot(map);
+  const er = brokenExit(state, map);
+  const gate = gateSpot(map, er);
   const towers = state.buildings.filter((b) => def(b.type).tower);
   const empty = towers.filter((b) => b.status === 'noAmmo' || b.status === 'offline').map((b) => b.id);
   const cov = pathCoverage(state);
-  const gap = cov.gaps.reduce((best, g) => (!best || g.end < best.end ? g : best), null);
+  const closest = (list) => list.reduce((best, g) => (!best || g.end < best.end ? g : best), null);
+  const gap = closest(cov.gaps.filter((g) => exitRoute(map, g.route) === er)) ?? closest(cov.gaps);
   const supply = lastSupply(state);
-  const base = { gate: { x: gate.x, y: gate.y }, empty, gap, cover: Math.round(cov.share * 100), supply: Math.round(supply * 100) };
+  const base = { gate: { x: gate.x, y: gate.y, dx: gate.dx, dy: gate.dy, route: er }, empty, gap, cover: Math.round(cov.share * 100), supply: Math.round(supply * 100) };
   if (!towers.length) {
     return { ...base, reason: 'none', title: 'Durchbruch: kein Turm', text: 'Kein Turm stand am Pfad. Baue Armbrüste direkt am Pfad.' };
   }
