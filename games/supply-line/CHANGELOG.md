@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.46.1 – 2026-11-30 · Ganze Kartentexte in der Kampagne
+- **Beschreibung ganz lesbar:** Im Fenster „Kampagne“ zeigt jede Karte ihre Beschreibung jetzt mit bis zu 4 Zeilen. Vorher endete der Text der Karten 3, 4 und 5 nach 2 Zeilen mit „…“. Das Vorschaubild ist dafür etwas flacher.
+- **Sternziele auch auf gesperrten Karten:** Jede Karte zeigt grau ihre zwei Sternzeilen („Sieg mit mindestens … Leben“, „Herausforderung: …“). So weißt du vorher, welche Herausforderung auf der nächsten Karte wartet.
+
 ## v0.46.0 – 2026-11-30 · Die Welle im Blick
 - **Balken im Wellen-Knopf:** Während der Welle füllt sich unten im Knopf ein grüner Balken. Er zeigt, wie viel der Welle schon geschafft ist. So spürst du, wie die Welle schmilzt.
 - **„Zeigen ›“ führt zur Front:** Tippe während der Welle auf den Knopf. Die Kamera fährt zum vordersten Gegner, also zu dem Gegner mit dem kürzesten Weg zum Tor. Dort entscheidet sich die Welle.
