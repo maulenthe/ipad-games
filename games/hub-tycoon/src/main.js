@@ -17,7 +17,7 @@ import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, sce
 import { bankruptcyForecast, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
-import { nextCityAnnouncement, nextConnectionNotice } from './sim/city-rhythm.js';
+import { cityNotice } from './sim/city-rhythm.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
@@ -286,7 +286,7 @@ function updateHud() {
   const rep = Math.round(state.reputation);
   const forecast = bankruptcyForecast(state);
   const warning = forecast !== null && forecast <= CONFIG.economy.bankruptcyWarningWeeks ? forecast : null;
-  const notice = nextCityAnnouncement(state) ?? nextConnectionNotice(state);
+  const notice = cityNotice(state);
   ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state), notice, rivalNotice(state));
   if (started && !scenarioFor(state.mode) && state.company.best > (meta.freeCompanyBest ?? 0)) {
     meta.freeCompanyBest = state.company.best;
@@ -440,7 +440,7 @@ function showEvents() {
   for (const e of state.events) {
     if (e.id <= lastEventId) continue;
     lastEventId = e.id;
-    ui.showToast(e.text);
+    ui.showToast(e.text, e.cityId);
   }
 }
 

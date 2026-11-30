@@ -8,7 +8,7 @@ import { random } from '../engine/rng.js';
 import { CITY, distanceKm } from './geo.js';
 import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
 import { isHub, itineraries, nextHop, routeBetween } from './network.js';
-import { newConnection, nextCity, updateConnection } from './city-rhythm.js';
+import { cityArrivalText, newConnection, nextCity, updateConnection } from './city-rhythm.js';
 import { divertedDemand } from './competition.js';
 
 const D = CONFIG.demand;
@@ -158,7 +158,7 @@ function unlockNext(state) {
   const airport = createAirport(state.lastDay, state.rhythm);
   state.airports[next.id] = airport;
   if (state.rhythm) airport.connection = newConnection(state, next.id);
-  pushEvent(state, `Neue Stadt: ${next.name}`);
+  pushEvent(state, cityArrivalText(next), next.id);
 }
 
 export function dailyUpdate(state) {

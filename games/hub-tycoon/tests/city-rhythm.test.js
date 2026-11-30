@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { nextCityAnnouncement } from '../src/sim/city-rhythm.js';
+import { cityNotice, nextCityAnnouncement, nextConnectionNotice } from '../src/sim/city-rhythm.js';
 import { capacity, queueStatus } from '../src/sim/demand.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { createNewGame, SAVE_VERSION, waitingTotal } from '../src/sim/state.js';
+import { createNewGame, pushEvent, SAVE_VERSION, waitingTotal } from '../src/sim/state.js';
 import { act, runDays } from './helpers.js';
 
 const rhythm = CONFIG.cities.rhythm;
@@ -23,6 +23,35 @@ test('Amsterdam is announced three days before week two and the next city follow
   assert.equal(state.airports.AMS.connection.due, first + rhythm.connectionDays);
   runDays(state, rhythm.interval - rhythm.announceDays);
   assert.deepEqual(nextCityAnnouncement(state), { id: 'MUC', days: 3 });
+});
+
+test('the notice prioritizes an open connection deadline over the next city opening', () => {
+  const state = createNewGame('network', 17);
+  runDays(state, rhythm.firstDay - rhythm.announceDays);
+  assert.deepEqual(cityNotice(state), { id: 'AMS', days: 3 });
+  runDays(state, rhythm.interval);
+  assert.deepEqual(nextCityAnnouncement(state), { id: 'MUC', days: 3 });
+  assert.deepEqual(cityNotice(state), { id: 'AMS', days: 3, open: true });
+  const { routeId } = act(state, { type: 'openRoute', a: 'AMS', b: state.airports.AMS.connection.dest });
+  act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  runDays(state, arrivalInterval);
+  assert.equal(nextConnectionNotice(state), null);
+  assert.deepEqual(cityNotice(state), { id: 'MUC', days: 3 });
+});
+
+test('city arrivals include the marker id and a version 23 save keeps every pending day and notification', () => {
+  const state = createNewGame('network', 17);
+  runDays(state, rhythm.firstDay + 1);
+  const arrival = state.events.find(({ cityId }) => cityId === 'AMS');
+  assert.equal(arrival?.text, 'Neue Stadt: Amsterdam');
+  pushEvent(state, 'Kredit ausgezahlt');
+  const previous = serialize(state);
+  state.saveVersion = 23;
+  delete arrival.cityId;
+  const restored = deserialize(serialize(state));
+  assert.equal(restored.saveVersion, SAVE_VERSION);
+  assert.deepEqual(restored, JSON.parse(previous));
+  assert.deepEqual(cityNotice(restored), { id: 'AMS', days: rhythm.connectionDays - 1, open: true });
 });
 
 test('a bot that provides service avoids the connection penalty and flies the waiting passengers', () => {

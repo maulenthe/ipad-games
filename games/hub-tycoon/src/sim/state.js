@@ -14,7 +14,7 @@ import { initCompany, loanPayment, recordCompanyValue, routeProfit, weakestRoute
 
 import { initYearReport, settleYearWeek } from './year-report.js';
 
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -88,7 +88,7 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     stats: { delivered: 0, gaveUp: 0, rejected: 0, flights: 0 },
     negativeWeeks: 0,
     over: null, // { reason, day } once the game has ended
-    events: [], // { id, day, text } – UI shows new ones as toasts
+    events: [], // { id, day, text, cityId? } – UI shows new ones as toasts
     nextEventId: 1,
   };
   if (scenario?.longHaul) {
@@ -104,8 +104,10 @@ export function isOver(state) {
   return state.over !== null;
 }
 
-export function pushEvent(state, text) {
-  state.events.push({ id: state.nextEventId++, day: state.day, text });
+export function pushEvent(state, text, cityId) {
+  const event = { id: state.nextEventId++, day: state.day, text };
+  if (cityId) event.cityId = cityId;
+  state.events.push(event);
   if (state.events.length > 20) state.events.shift();
 }
 

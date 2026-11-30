@@ -7,15 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.30.0.** Der Flughafen-Baukasten zeigt bebilderte Karten und die Wirkung der nächsten Stufe. Die Vorschau berücksichtigt die höhere Terminalkapazität am Hub.
-- **Spielstand.** Version 23. Das Flughafen-Panel liest die vorhandenen Ausbaustufen.
-- **Tests.** Vorschauen entsprechen dem jeweiligen Ausbau. Die Kampagnen-Bots prüfen Kauf und Leasing für „Transatlantik“.
+- **Stand v0.31.0.** Stadthinweise bleiben einzeilig. Anschlussfristen stehen vor neuen Stadtankündigungen. Tippe auf die Frist, um den Flughafen zu öffnen.
+- **Spielstand.** Version 24 ergänzt die Stadtkennung im Ereignis. Die Migration erhält bestehende Fristen und Meldungen.
+- **Tests.** Priorität, Spielstände und Anschluss geprüft. Die Kampagnen-Bots prüfen Kauf und Leasing für „Transatlantik“.
 
 ## Als Nächstes
 
-1. **Freigabe.** Mauritz prüft den Umfang Europa plus „Transatlantik“ und spielt das Spiel auf seinem iPad.
-2. **Stadthinweise.** Stelle Anschlussfristen ohne Umbruch dar. Hebe Hinweise auf neue Städte besser vom Kartenpapier ab.
-3. **QA und Balance.** Verkürze die Wartezeit bis zur ersten Ankunft in Berlin–Paris. Prüfe die Balance im Europanetz.
+1. **Erste Ankunft.** Verkürze die Wartezeit bis zu den ersten Passagieren in Berlin–Paris (QA).
+2. **Europanetz.** Prüfe, dass der dritte Stern weiteres Wachstum verlangt (Balance).
+3. **Freigabe.** Mauritz prüft den Umfang Europa plus „Transatlantik“ und spielt das Spiel auf seinem iPad.
 
 ## Später
 
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-037 Lesbare Anschlussfristen und Stadtmeldungen – v0.31.0
 - HT-036 Flughafen-Baukasten mit Ausbaubildern und Vorher-Nachher-Werten – v0.30.0
 - HT-035 Kampagnenkapitel „Transatlantik“ mit Widebody und Nordatlantik-Karte – v0.29.0
 - HT-034 Entscheidungsvorschauen für Profil, Hub und Streckenausbau – v0.28.0

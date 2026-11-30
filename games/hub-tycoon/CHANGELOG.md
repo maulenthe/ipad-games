@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.31.0 – 2026-11-30 · Sieh, bis wann eine Stadt Anschluss braucht
+
+- Lies Stadt und Anschlussfrist in einer Zeile. Die rote Frist bleibt sichtbar, wenn das Spiel bereits die nächste Stadt ankündigt.
+- Tippe auf die Anschlussfrist. Die Karte zeigt den Flughafen und die vorgeschlagene Strecke.
+- Neue Städte melden sich mit ihrem Farbpunkt auf einer hellen Karte.
+
 ## v0.30.0 – 2026-11-30 · Flughafenausbau auf einen Blick
 
 - Gates, Startbahn, Lounge und Wartungshangar haben eigene Bilder in der Ausbauwahl. Die Karten zeigen Stufe und Preis.
