@@ -25,7 +25,7 @@ const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 export function createRenderer(canvas) {
   const archerSprite = loadSprite('tower-archer');
   const mageSprite = loadSprite('tower-mage');
-  const shieldbearerSprite = loadSprite('enemy-shieldbearer');
+  const enemySprites = Object.fromEntries(Object.keys(CONFIG.enemies).map(type => [type, loadSprite('enemy-' + type)]));
   const farmSprite = loadSprite('farm');
   const mineSprite = loadSprite('gold-mine');
   const lumberSprite = loadSprite('lumber-camp');
@@ -714,18 +714,19 @@ export function createRenderer(canvas) {
       const def = CONFIG.enemies[e.type];
       const body = CONFIG.map.slotRadius * (def.boss ? 1.55 : e.type === 'ogre' || e.type === 'ram' ? 1.2
         : e.type === 'wolf' || e.type === 'bat' ? 0.7 : 1);
-      if (e.type === 'shieldbearer' && e.hit <= 0 && drawSprite(ctx, shieldbearerSprite, e.x, e.y - 6, body * 3.8)) {
-        hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
-        continue;
-      }
       if (def.boss) {
         ctx.strokeStyle = alpha(A.eye, 0.8);
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(e.x, e.y, body * 1.3, 0, TAU); ctx.stroke();
       }
-      shadow(e.x + 2, e.y + 10, body * 0.5, 5);
+      shadow(e.x + 2, e.y + 10, body * 0.75, 5);
+      if (drawSprite(ctx, enemySprites[e.type], e.x, e.y - 6, body * 3.8)) {
+        if (e.hit > 0) strikeLines(ctx, e.x, e.y, e.hit, CONFIG.fx.hitFlash, A.fire);
+        hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
+        continue;
+      }
       ctx.fillStyle = e.hit > 0 ? A.flash : P.enemy;
-      ctx.strokeStyle = alpha(A.hostileOutline, 0.9 * blend);
+      ctx.strokeStyle = alpha(A.hostileOutline, 0.3 + 0.6 * blend);
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       if (def.flying) {
@@ -734,12 +735,33 @@ export function createRenderer(canvas) {
         ctx.quadraticCurveTo(e.x - body * 0.5, e.y - body * 0.55, e.x, e.y - body * 0.13);
         ctx.quadraticCurveTo(e.x + body * 0.5, e.y - body * 0.55, e.x + body * 1.4, e.y - body);
         ctx.closePath();
+      } else if (e.type === 'hydra') {
+        ctx.ellipse(e.x, e.y + body * 0.25, body * 1.13, body * 0.65, 0, 0, TAU);
       } else if (e.type === 'ram') {
         ctx.roundRect(e.x - body, e.y - body * 0.45, body * 2, body * 1.1, body * 0.2);
+      } else if (e.type === 'wolf') {
+        ctx.ellipse(e.x, e.y, body, body * 0.55, Math.atan2(e.uy, e.ux), 0, TAU);
       } else {
-        ctx.ellipse(e.x, e.y + 1, body, body * 0.9, 0, 0, TAU);
+        ctx.moveTo(e.x, e.y - body * 0.7);
+        ctx.quadraticCurveTo(e.x - body, e.y - body * 0.5, e.x - body, e.y + body * 0.65);
+        ctx.quadraticCurveTo(e.x, e.y + body * 1.15, e.x + body, e.y + body * 0.65);
+        ctx.quadraticCurveTo(e.x + body, e.y - body * 0.5, e.x, e.y - body * 0.7);
+        ctx.closePath();
       }
       ctx.fill(); ctx.stroke();
+      if (e.type === 'ram') {
+        oval(ctx, e.x - body * 0.65, e.y + body * 0.65, body * 0.28, body * 0.25, A.woodDark);
+        oval(ctx, e.x + body * 0.65, e.y + body * 0.65, body * 0.28, body * 0.25, A.woodDark);
+        drawEnemyTool(e.x, e.y + body * 0.12, body, A.wood, A.towerTop);
+        hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
+        continue;
+      }
+      if (e.type === 'hydra') {
+        drawHydraHeads(e.x, e.y, body);
+        hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
+        continue;
+      }
+      ctx.fillStyle = e.hit > 0 ? A.flash : THEME.painted.enemyCowl;
       ctx.beginPath(); ctx.arc(e.x, e.y - body * 0.67, body * 0.64, 0, TAU);
       ctx.fill(); ctx.stroke();
       const ex = e.x + e.ux * 5; const ey = e.y - body * 0.67 + e.uy * 5;
@@ -758,14 +780,58 @@ export function createRenderer(canvas) {
           ctx.closePath(); ctx.fill();
         }
       }
-      if (def.support) {
-        ctx.strokeStyle = A.eye;
-        ctx.beginPath(); ctx.moveTo(e.x + body, e.y + body * 0.5);
-        ctx.lineTo(e.x + body * 0.72, e.y - body * 1.05); ctx.stroke();
-      }
+      if (e.type === 'raider') drawEnemyTool(e.x + body * 0.76, e.y, body * 0.7, A.arrowShaft, A.wood);
+      else if (e.type === 'ogre') drawEnemyTool(e.x + body * 0.72, e.y, body, A.woodDark, P.stone);
+      else if (def.support) drawEnemyTool(e.x + body * 0.82, e.y - body * 0.27, body, A.wood, A.eye);
+      else if (e.type === 'king') drawEnemyCrown(e.x, e.y - body * 1.1, body);
+      else if (e.type === 'darkness') softHalo(e.x, e.y - body * 0.45, body * 0.8);
       if (def.arrowDamageFactor !== undefined) drawShield(e, body);
       hpBar(e.x, e.y - body * 1.75, body, e.hp / e.maxHp);
     }
+  }
+
+  function drawHydraHeads(x, y, body) {
+    ctx.lineCap = 'round';
+    ctx.lineWidth = body * 0.4;
+    ctx.strokeStyle = P.enemy;
+    for (let side = -1; side <= 1; side++) {
+      const headX = x + body * 0.6 * side;
+      const headY = y - body * (1.17 - Math.abs(side) * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(x, y + body * 0.3);
+      ctx.quadraticCurveTo(headX, y - body * 0.15, headX, headY);
+      ctx.stroke();
+      oval(ctx, headX, headY, body * 0.23, body * 0.3, THEME.painted.enemyCowl);
+      oval(ctx, headX, headY - body * 0.08, body * 0.07, body * 0.12, A.eye);
+    }
+  }
+
+  function softHalo(x, y, radius) {
+    oval(ctx, x, y, radius, radius, softLight(ctx, x, y, radius, alpha(A.eye, 0.42)));
+  }
+
+  function drawEnemyTool(x, y, body, shaft, head) {
+    ctx.strokeStyle = shaft;
+    ctx.lineWidth = Math.max(2.5, body * 0.24);
+    ctx.beginPath();
+    ctx.moveTo(x - body * 0.3, y + body * 0.66);
+    ctx.lineTo(x + body * 0.35, y - body * 0.72);
+    ctx.stroke();
+    oval(ctx, x + body * 0.35, y - body * 0.72, body * 0.24, body * 0.29, head);
+  }
+
+  function drawEnemyCrown(x, y, body) {
+    ctx.fillStyle = A.gold;
+    ctx.beginPath();
+    ctx.moveTo(x - body * 0.5, y - body * 0.4);
+    ctx.lineTo(x - body * 0.2, y - body * 0.17);
+    ctx.lineTo(x, y - body * 0.45);
+    ctx.lineTo(x + body * 0.2, y - body * 0.17);
+    ctx.lineTo(x + body * 0.5, y - body * 0.4);
+    ctx.lineTo(x + body * 0.33, y + body * 0.08);
+    ctx.lineTo(x - body * 0.33, y + body * 0.08);
+    ctx.closePath();
+    ctx.fill();
   }
 
   function drawShield(enemy, body) {

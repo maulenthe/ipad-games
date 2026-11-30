@@ -8,15 +8,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.19.0:** Hof, Palisade, Mine und Holzfäller haben Bilder. Turmwimpel zeigen die Ausbaupfade. Die näher gerückte Startkamera lässt die Tutorial-Region antippbar.
-- **Nächster Schritt:** Bereite die Freigabe vor. Lass Mauritz 15 Minuten auf dem iPad spielen. Prüfe die Lesbarkeit der Morgenbilanz anhand seines Feedbacks.
-- **Spielstand:** Version 15 bleibt gültig. Eine gespeicherte Welle behält ihre Gegner.
-- **Tests:** Kampagnen- und Schildträger-Tests decken die Balance ab. Der Browsercheck prüft Startkamera, Sprites, Turm-Ausbau und Tutorial.
+- **Stand v0.20.0:** Die Startkamera hält die Burg in der Mitte der freien Fläche. Gegner tragen erkennbare Ausrüstung. Acht Bilder sind bestellt. Für die Finsternis folgt ein Bild im nächsten Lauf.
+- **Nächster Schritt:** Morgenbilanz mit Einnahmequellen und den tatsächlichen Verlusten. Mauritz prüft vor Freigabe 15 Minuten auf dem iPad.
+- **Spielstand:** Version 15. Die Nacht und Gegnertypen behalten ihre Regeln, Positionen und Werte.
+- **Tests:** Kamera-Geometrie, Kampagnen-Bots und Browser-Checks in beiden iPad-Formaten.
 
 ## Als Nächstes
 
-1. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
-2. **Morgenbilanz.** Gliedere das Einkommen nach Quellen. Blende Nullwerte aus, wenn sie keine Entscheidung erklären.
+1. **Morgenbilanz.** Gliedere das Einkommen nach Quellen. Blende Nullwerte aus, wenn sie keine Entscheidung erklären.
+2. **Gegnerbilder.** Bestelle das letzte PNG für die Finsternis und prüfe die Wirkung der fertigen Gegner-Sprites.
+3. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
 
@@ -34,6 +35,8 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - Kamera springt nach einer Eroberung sanft so, dass das ganze Reich sichtbar ist.
 
 ## Erledigt
+
+- NK-029 Mittige Startkamera und unterscheidbare Gegner – v0.20.0
 
 - NK-028 Startkamera, Gebäude-Sprites und Turmwimpel – v0.19.0
 

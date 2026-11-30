@@ -73,6 +73,7 @@ export const THEME = {
     leafDay: '#9aba65', leafNight: '#637991',
     flowerDay: '#f9d996', flowerNight: '#697dad',
     pathDay: '#f7e5bd', pathNight: '#77899d',
+    enemyCowl: '#443454',
   },
   // DOM panels (light paper look, also at night).
   ui: {

@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-029. Die Burg startet in der Mitte der Spielfläche. Gegner unterscheiden sich durch Ausrüstung, acht PNGs stehen in der Bildwarteschlange. Das PNG für die Finsternis folgt.
+- NK als Nächstes: Einnahmen und Verluste der Morgenbilanz auf einen Blick. Die Freigabe braucht Mauritz’ iPad-Spieltest.
+- HT 6/9 auf `main` nach #47 mit Preisvorschau. Der Unternehmenswert ist bereits mit #45 übernommen.
+
 - 30.11. · NK 8/9 mit NK-028. Gebäude-Sprites, Turmpfade und nähere Startkamera stehen. Der erste Tutorial-Marker für eine Region bleibt antippbar.
 - NK braucht für die Freigabe Mauritz’ Spieltest auf dem echten iPad. Der QA-Befund zur Morgenbilanz bleibt im Backlog.
 - HT 6/9 auf `main`. Als Nächstes folgt der Unternehmenswert.

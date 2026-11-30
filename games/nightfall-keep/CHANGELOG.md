@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.20.0 – 2026-11-30 · Deine Festung im Blick
+
+- Zum Start steht die Burg mittig. Die Startregion hat Abstand zum HUD und zu den Aktionsknöpfen. Schieben und Zoomen bleiben möglich.
+- Erkenne Gegner an ihrer Ausrüstung. Der Nachtkönig trägt eine Krone, der Rammbock rollt auf Rädern und der Schamane leuchtet am Stab.
+
 ## v0.19.0 – 2026-11-30 · Eine Festung wie im Bilderbuch
 
 - Die Karte beginnt näher an deiner Burg. Beim ersten Blick auf eine Nachbarregion rückt das Tutorial ihren Marker ins Bild.

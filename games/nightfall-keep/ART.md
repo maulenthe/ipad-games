@@ -7,6 +7,9 @@ Für Gelände, Schatten, Licht und Treffer nutze `src/drawing.js` und die Palett
 Grafik-Dateien liegen in `assets/`. `style.txt` beschreibt den festen Bilderbuchstil. Die Bild-KI erzeugt aus `requests.json` transparente PNGs.
 Die Herkunft steht in `assets/ASSETS.md`, sobald die Action die Dateien erzeugt. Zeichne das Gebäude auf Canvas, solange sein Bild fehlt.
 
+Gegner zeigen ihre Rolle durch die Silhouette: Kapuze und Klinge, Schild, Wolfsprofil, Räder, Flügel, Stab, Keule oder Krone.
+Für jeden Typ lädt der Renderer `enemy-<typ>.png` aus dem Manifest. Der Canvas-Ersatz zeigt dieselbe Ausrüstung.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Tag | Nacht |
