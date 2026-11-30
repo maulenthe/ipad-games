@@ -1145,6 +1145,21 @@ export function createUI(root, handlers) {
    * onEndless (only after a victory): "Weiterspielen (Endlos)" (SL-013).
    * Layout: verdict + tip, 4 key numbers, towers | gold + industry, lives per wave, two buttons.
    */
+  /**
+   * QA (Gesellschafter: „Will ich nach einer Karte sofort die nächste starten?“): after a victory the main
+   * button starts the next map directly – with a small preview, its new idea and its challenge.
+   */
+  function nextButton(n) {
+    const pic = el('canvas', { class: 'next-pic' });
+    drawMapPreview(pic, n.id, 84);
+    return el('button', { class: 'btn primary next-map', onclick: () => { modalLocked = false; closeModal(); n.start(); } },
+      pic,
+      el('span', { class: 'next-text' },
+        el('b', {}, `Weiter: Karte ${n.no} · ${n.name} ›`),
+        el('span', {}, n.idea),
+        n.challenge ? el('span', { class: 'next-chal' }, `★ ${n.challenge}`) : ''));
+  }
+
   function openEnd(m, opts) {
     const tile = (label, value) => el('div', { class: 'end-tile' }, el('b', {}, value), el('span', {}, label));
     const maxKills = Math.max(1, ...m.towers.map((t) => t.kills));
@@ -1218,7 +1233,8 @@ export function createUI(root, handlers) {
         opts.onRetry ? el('button', { class: 'btn', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, 'Kampagne') : '',
         opts.onRetry ? el('button', { class: 'btn primary', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } }, `Nochmal · ${opts.mapName} · ${m.difficulty}`) : '',
         opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, 'Weiterspielen (Endlos)') : '',
-        opts.onRetry ? '' : el('button', { class: 'btn primary', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.unlocked?.length ? 'Zur nächsten Karte' : 'Kampagne')),
+        opts.onRetry ? '' : el('button', { class: `btn${opts.next ? '' : ' primary'}`, onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.next || !opts.unlocked?.length ? 'Kampagne' : 'Zur nächsten Karte'),
+        opts.next ? nextButton(opts.next) : ''),
     );
     modal.firstChild.classList.add('wide', 'end');
     modalLocked = true;

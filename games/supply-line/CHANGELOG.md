@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.45.0 – 2026-11-30 · Nach dem Sieg direkt weiter
+- **Knopf „Weiter: Karte 2 · Messingküste ›“:** Nach einem Sieg startet der Hauptknopf im Endfenster sofort die nächste Karte, auf derselben Schwierigkeit. Der Knopf zeigt ein kleines Bild der Karte, ihre neue Idee (z. B. „Neu: Kette D und Tesla-Spule“) und ihre Herausforderung. So weißt du vor dem Tippen, was dich erwartet.
+- **Kampagne bleibt da:** „Kampagne“ öffnet weiter die Übersicht aller Karten. Auf der letzten Karte ist „Kampagne“ der Hauptknopf.
+- **Endlos nach dem Neustart:** Du hast gewonnen und die App vor der Wahl geschlossen. Beim Öffnen zeigt das Spiel das Endfenster. „Weiterspielen (Endlos)“ schließt jetzt auch das Hauptmenü, und die Partie läuft sichtbar weiter.
+
 ## v0.44.9 – 2026-11-30 · Front bricht: HQ bleibt lesbar
 - **Roter Pfad statt rote Fläche:** Bricht die Front, färbt sich nur der Pfad rot, den ein leerer Turm abdecken sollte. Dort laufen die Gegner ohne Gegenwehr. Vorher lag eine große rote Fläche über HQ und Gebäuden, bei mehreren leeren Türmen sogar mehrfach übereinander.
 - **Dünner Rand:** Die Reichweite des leeren Turms ist ein dünner gestrichelter Kreis. Der rote Ring am Turm bleibt. So siehst du sofort, welcher Turm leer ist und wo die Lücke ist.

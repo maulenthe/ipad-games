@@ -107,6 +107,17 @@ export function nextMap(stars, best, difficulty, lastMap = null) {
 }
 
 /**
+ * QA (Gesellschafter: „Will ich nach einer Karte sofort die nächste starten?“): the campaign map after mapId,
+ * if it is free. null on the last map or outside the campaign.
+ */
+export function mapAfter(stars, best, mapId) {
+  const order = campaignOrder();
+  const i = order.indexOf(mapId);
+  if (i < 0 || i >= order.length - 1) return null;
+  return isMapUnlocked(stars, best, order[i + 1]) ? order[i + 1] : null;
+}
+
+/**
  * Enters a victory. Returns { stars, gained, prev, marks, before, unlocked }: the new table, the stars of
  * this match, the stars before, the marks of this match and of the table before, and the ids of maps
  * that this victory set free. Stars of different matches add up (one match for lives, one for the challenge).

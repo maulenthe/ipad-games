@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.44.9',
+  version: '0.45.0',
 };
 
 export const CONFIG = {
@@ -601,6 +601,7 @@ export const CONFIG = {
     kohlental: {
       name: 'Kohlental',
       blurb: 'Ein langer Pfad, viel Wald am HQ. Gut für deine erste Partie.',
+      idea: 'Kette A: Holz, Bolzen, Armbrust', // one line: the new idea of this map (end screen „Weiter“)
       cols: 40,
       rows: 26,
       path: [[-1, 4], [33, 4], [33, 12], [6, 12], [6, 20], [40, 20]],
@@ -656,6 +657,7 @@ export const CONFIG = {
     messingkueste: {
       name: 'Messingküste',
       blurb: 'Gegner landen an 2 Stegen. Ihre Pfade vereinen sich am HQ. Kohle ist knapp.',
+      idea: 'Neu: 2 Stege, Mörser und Flammenwerfer', // one line: the new idea of this map (end screen „Weiter“)
       cols: 40,
       rows: 26,
       // Main route from the north pier, branch from the south pier; both meet at (22, 11).
@@ -705,6 +707,7 @@ export const CONFIG = {
     kupferschlucht: {
       name: 'Kupferschlucht',
       blurb: 'Der Pfad windet sich um das HQ. Kupfer liegt links, Kohle rechts. Flieger und Schildträger kommen früh.',
+      idea: 'Neu: Kette D und Tesla-Spule', // one line: the new idea of this map (end screen „Weiter“)
       cols: 40,
       rows: 26,
       path: [[3, 26], [3, 15], [16, 15], [16, 5], [27, 5], [27, 18], [36, 18], [36, -1]],
@@ -754,6 +757,7 @@ export const CONFIG = {
     rostfluss: {
       name: 'Rostfluss',
       blurb: 'Ein Fluss teilt die Karte. Träger kommen nur über Brücken. Erz und Kohle liegen am anderen Ufer, Panzerkäfer kommen früh.',
+      idea: 'Neu: Fluss und Brücken', // one line: the new idea of this map (end screen „Weiter“)
       cols: 40,
       rows: 26,
       bridgesOnly: true,
@@ -805,6 +809,7 @@ export const CONFIG = {
     eisenkessel: {
       name: 'Eisenkessel',
       blurb: 'Das Finale: 2 Fronten, 2 Tore, ein HQ in der Mitte. Dein Netz muss nach Norden und nach Süden wachsen.',
+      idea: 'Neu: Zwei Fronten', // one line: the new idea of this map (end screen „Weiter“)
       cols: 40,
       rows: 26,
       // Each front winds 3 times through its half. The inner lanes (rows 11 and 14) pass the HQ:

@@ -24,7 +24,7 @@ import { summarize, waveReport, idleGold } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar } from './campaign.js';
 import { breachReport, frontBreak } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap } from './placement.js';
@@ -1073,7 +1073,21 @@ function openEndScreen() {
     },
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
     onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,
+    next: nextView(),
   });
+}
+
+/** After a victory: the next campaign map as a button with preview, idea and challenge (null if none). */
+function nextView() {
+  if (state.phase !== 'won' && !state.endless) return null;
+  const id = mapAfter(meta.stars, meta.best, state.mapId);
+  if (!id) return null;
+  const difficulty = state.difficulty;
+  return {
+    id, name: mapName(id), no: campaignOrder().indexOf(id) + 1, idea: CONFIG.maps[id].idea ?? '',
+    challenge: challengeText(mapChallenge(id)),
+    start: () => newGame(false, id, difficulty),
+  };
 }
 
 /** QA 2026-11-30: "Nochmal" after a defeat – same map, same difficulty, with the advice of the lost match. */
@@ -1088,6 +1102,7 @@ function retryMap() {
 function startEndless() {
   const r = dispatch({ type: 'endless' });
   if (!r.ok) return;
+  closeTitle(); // a won save opens with the main menu behind the end screen
   endShown = false;
   prevPhase = state.phase;
   saver.save(state);
