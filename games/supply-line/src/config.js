@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.44.4',
+  version: '0.44.5',
 };
 
 export const CONFIG = {
@@ -515,9 +515,10 @@ export const CONFIG = {
       { id: 'boltshop', text: 'Tippe auf „Werkstatt“, dann auf ein Feld neben dem HQ und auf ✓. Die Werkstatt macht aus 1 Holz 3 Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
       { id: 'flow', text: 'Die Punkte sind Lieferungen. Das Netz bringt Holz zur Werkstatt und Bolzen ins HQ.', next: 'Weiter', focus: { tile: [8, 7, 5, 4] }, hold: true },
       { id: 'crossbow', text: 'Baue eine Armbrust direkt am Pfad. Der Balken unter dem Turm zeigt seine Bolzen.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
+      // QA 2026-11-30: one crossbow alone loses 4 lives in wave 1 – the second one (lower path, curve) comes before the wave.
+      { id: 'tower2', text: 'Eine Armbrust allein hält Welle 1 nicht. Baue eine zweite Armbrust an der Kurve unten, dann schützt sie einen zweiten Pfad-Abschnitt.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
       { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
       { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
-      { id: 'tower2', text: 'Welle 2 ist stärker: Das Schild rechts unten zeigt „Stärke“. Baue eine zweite Armbrust an der Kurve unten.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
       { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build', waitText: 'Warte, bis Welle 1 vorbei ist. Dann rufst du Welle 2 selbst.', hold: true },
       { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen' },
     ],

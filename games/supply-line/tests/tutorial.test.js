@@ -28,8 +28,8 @@ test('tutorial: 5–10 steps, ≤ 2 sentences of ≤ 20 words each, every step c
       assert.equal(s.tile.length, 4, `${s.id}: suggested tile block`);
     }
   }
-  // ART.md order: sawmill, bolt workshop, crossbow, wave, depot, call early.
-  const order = ['sawmill', 'boltshop', 'crossbow', 'wave', 'depot', 'tower2', 'call'].map((id) => STEPS.findIndex((s) => s.id === id));
+  // ART.md order: sawmill, bolt workshop, two crossbows, wave, depot, call early.
+  const order = ['sawmill', 'boltshop', 'crossbow', 'tower2', 'wave', 'depot', 'call'].map((id) => STEPS.findIndex((s) => s.id === id));
   assert.ok(order.every((i, k) => i >= 0 && (k === 0 || i > order[k - 1])), `order ${order}`);
   assert.ok(stepAt(stepCount() - 1).next, 'the last step ends with a button');
 });
@@ -56,6 +56,27 @@ test('tutorial: playing the steps as asked works on the suggested fields and end
   assert.equal(i, stepCount(), 'all steps done');
   assert.ok(s.wave >= 2);
   assert.ok(s.lives > 0, 'the tutorial defence holds the first waves');
+});
+
+test('tutorial (QA 2026-11-30): who follows the steps holds wave 1 without losing a life', () => {
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const s = createState(seed);
+    const lives = s.lives;
+    let i = 0;
+    while (stepAt(i)?.id !== 'depot') {
+      const st = stepAt(i);
+      if (st.next) i += 1;
+      else if (st.build) {
+        const [c, r] = st.tile;
+        assert.ok(applyAction(s, { type: 'build', building: st.build, col: c, row: r }).ok, `${st.id}`);
+        run(s, 4); // the player reads the next card
+      } else if (st.until?.wave) applyAction(s, { type: 'startWave' });
+      i = settle(i, s);
+    }
+    while (s.phase !== 'build') run(s, 1);
+    assert.equal(s.wave, 1);
+    assert.equal(s.lives, lives, `seed ${seed}: wave 1 costs no life`);
+  }
 });
 
 test('tutorial: building ahead skips steps; an existing match does not start it', () => {
