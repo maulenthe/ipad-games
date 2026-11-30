@@ -37,6 +37,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 ## Erledigt
 
 - NK-036 Ansteigender Angriffsdruck in Endlos – v0.26.0
+- NK-035 Kürzeres Nachtende und freie Sicht auf die Karte – v0.25.0
 - NK-034 Morgenbilanz mit Gebäudeschäden und Burgzustand – v0.24.1
 - NK-031 Kompakte Baukarten mit Gebäudebildern – v0.24.0
 - NK-033 Nachtlesbarkeit und freigegebene Gegnerbilder – v0.23.0

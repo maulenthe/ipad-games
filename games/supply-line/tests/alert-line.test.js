@@ -1,0 +1,70 @@
+// Art 2026-11-30: a warning never covers the path. On the map it is one short line at the bottom left;
+// the full advice stands in the tower panel under „Munition“.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createState } from '../src/sim/state.js';
+import { makeBuilding } from '../src/sim/buildings.js';
+import { centerOf } from '../src/sim/network.js';
+import { frontBreak } from '../src/sim/breach.js';
+import { warning, shortDry } from '../src/hints.js';
+
+const camp = () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  s.phase = 'wave';
+  return s;
+};
+const tower = (s, type, col, row, status) => {
+  const b = makeBuilding(s, type, col, row);
+  b.status = status;
+  s.buildings.push(b);
+  return b;
+};
+
+test('a dry tower gives a short line and names the tower it means', () => {
+  const s = camp();
+  s.buildings.find((b) => b.type === 'hq').store.bolts = 0; // nothing waits in the HQ: build makers
+  tower(s, 'crossbow', 9, 5, 'ok');
+  const dry = tower(s, 'crossbow', 8, 10, 'noAmmo');
+  const w = warning(s);
+  assert.equal(w.short, 'Eine Armbrust ohne Bolzen');
+  assert.equal(w.focus, dry.id);
+  assert.match(w.text, /Baue mehr Sägewerke/, 'the full advice stays for the panel');
+  tower(s, 'crossbow', 7, 6, 'noAmmo');
+  assert.equal(warning(s).short, '2 Armbrüste ohne Bolzen');
+  s.buildings.find((b) => b.type === 'hq').store.bolts = 40; // the bolts wait in the HQ: the network is slow
+  assert.equal(warning(s).short, 'Netz zu langsam: 2 Armbrüste leer');
+});
+
+test('every short line fits one line of the warning (at most 40 characters, measured in the browser)', () => {
+  for (const type of ['crossbow', 'mortar', 'flamer', 'tesla']) {
+    for (const n of [1, 12]) {
+      for (const net of [false, true]) {
+        const line = `⚠ ${shortDry(type, n, net)}`;
+        assert.ok(line.length <= 40, `${line} (${line.length})`);
+      }
+    }
+  }
+});
+
+test('the front break gives a short line and points to a dry tower', () => {
+  const s = camp();
+  const dry = tower(s, 'crossbow', 9, 5, 'noAmmo');
+  const c = centerOf(dry);
+  for (let i = 0; i < 3; i++) s.enemies.push({ id: 900 + i, type: 'runner', hp: 10, x: c.x + 1, y: c.y, route: 0, pos: 10 + i });
+  const f = frontBreak(s);
+  const w = warning(s, f);
+  assert.equal(w.kind, 'danger');
+  assert.equal(w.short, '3 Gegner kommen durch'.replace(/^/, 'Front bricht: '));
+  assert.equal(w.focus, dry.id);
+});
+
+test('the warning line sits at the bottom left, narrow, and is not under the HUD', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const rule = css.split('}').find((r) => /\n\.alert \{/.test(r));
+  assert.ok(rule, '.alert rule');
+  assert.match(rule, /bottom:/);
+  assert.doesNotMatch(rule, /\btop:/);
+  assert.match(rule, /max-width: min\(360px/);
+  assert.match(rule, /white-space|height: 44px/);
+});

@@ -5,6 +5,11 @@
 - Ab Nacht 32 kommen alle zwei Nächte zusätzliche Gegner. Die Kopfleiste zeigt beim Ausbau deiner Festung, wann der Druck wieder steigt.
 - Der Bestwert zählt weiterhin die überstandenen Nächte. In einem geladenen Spiel bleibt der bereits geplante Angriff erhalten.
 
+## v0.25.0 – 2026-11-30 · Steinkrone ohne langes Warten
+
+- In Nacht 6 folgen die Angriffsgruppen dichter aufeinander. Wenn höchstens zwei gewöhnliche Gegner übrig sind und kein Kampf läuft, beschleunigt das Spiel ihren Anmarsch. Der Nachtknopf zeigt den Zeitraffer.
+- Das Burgbau-Ziel und der Tipp gegen Schildträger stehen in der Kopfleiste. Regionsnamen und Angriffsschilder bleiben darunter lesbar.
+
 ## v0.24.1 – 2026-11-30 · Die Morgenbilanz nennt getroffene Gebäude
 
 - Sieh, welches Gebäude Schaden nahm und aus welcher Richtung die Angreifer kamen. Die Morgenbilanz nennt die schwersten Schäden zuerst und markiert zerstörte Gebäude.

@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.44.1 – 2026-11-30 · Endfenster passt, Werte ganz lesbar
+- **Endfenster ohne Rollen:** Bei 1180×820 siehst du nach dem Sieg alles auf einen Blick, auch die Achse des Lebens-Diagramms. Die drei Sterne stehen dazu in einer Zeile.
+- **Klarer Stern für Leben:** Der Stern heißt jetzt zum Beispiel „Wenig Leben verloren (19 von 20 übrig)“. Vorher stand dort nur „(19 Leben)“, das klang nach 19 verlorenen Leben.
+- **Turm-Werte ohne „…“:** Lange Werte im Turm-Panel (z. B. „42 je 1,4 Granaten“ beim Mörser, „1,6–5 Felder“) brechen jetzt um, statt abgeschnitten zu werden.
+- **Geprüft:** Alle 5 Karten vom Menü bis zum Endfenster, je Sieg und Niederlage. Alle Knöpfe im Endfenster wirken.
+
+## v0.44.0 – 2026-11-30 · Warnungen verdecken nie den Pfad
+- **Eine Zeile unten links:** Eine Warnung steht jetzt als schmale Zeile mit rotem Balken unten links über „Netz-Ansicht“. Sie verdeckt nie den Pfad und nie den Turm, den sie meint. Beispiel: „⚠ 2 Armbrüste ohne Bolzen“ oder „⚠ Netz zu langsam: 1 Mörser leer“.
+- **Tippe auf die Warnung:** Die Karte fährt zum leeren Turm und öffnet sein Panel. Unter „Munition“ steht dort der ganze Rat, zum Beispiel „Baue ein Depot nahe den Türmen“.
+- **Front bricht:** Die rote Zeile „⚠ Front bricht: 3 Gegner kommen durch“ pulsiert leise. Sie erscheint jetzt auch, wenn ein Boss läuft.
+- **Turm-Panel offen:** Dann steht die Warnung nur im Panel und nicht zusätzlich auf der Karte.
+
 ## v0.43.0 – 2026-11-30 · Der Pfad zeigt, wohin die Gegner laufen
 - **Leise Pfeile auf dem Pfad:** Statt der gestrichelten Mittellinie zeigen kleine helle Pfeile (›) alle 2,5 Felder die Laufrichtung zum Tor. An Kurven bleiben sie weg, so liest du jede Kurve klar. Auf Karten mit Abzweig oder zwei Fronten zeigt jeder Weg seine eigene Richtung.
 

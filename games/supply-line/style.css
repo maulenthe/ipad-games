@@ -113,10 +113,28 @@ textarea {
   font-size: 15px; text-align: center; pointer-events: none;
 }
 .hint.hidden { display: none; }
-/* SL-025: the front breaks – red edge and text, a soft pulse. */
-.hint.danger { border-color: var(--danger); box-shadow: 0 0 0 2px var(--front-glow); }
-.hint.danger:not(.hidden) { animation: fadein-center .2s ease-out, front-pulse 1.2s ease-in-out infinite; }
+/* SL-025: the front breaks – red edge and text, a soft pulse (warning line below). */
 @keyframes front-pulse { 50% { box-shadow: 0 0 0 5px var(--front-glow-soft); } }
+/* Warning line (Art 2026-11-30): bottom left above „Netz-Ansicht“, one line, red bar – never over the path.
+   Narrow enough to stay left of the build tabs. Tap: the map shows the tower it means. */
+.alert {
+  position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 114px); z-index: 6;
+  display: flex; align-items: center; gap: 8px; max-width: min(360px, calc(50vw - 248px)); height: 44px; padding: 0 12px 0 14px;
+  border: 1px solid var(--line); border-left: 5px solid var(--danger); border-radius: 10px;
+  background: var(--panel); color: var(--text); font: 600 14px var(--font); text-align: left;
+  pointer-events: auto; touch-action: manipulation;
+}
+.alert.hidden { display: none; }
+.alert .alert-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alert .alert-go { color: var(--muted); font-size: 20px; line-height: 1; }
+.alert:not(.hidden) { animation: fadein .2s ease-out; }
+.alert.danger { color: var(--danger); box-shadow: 0 0 0 2px var(--front-glow); }
+.alert.danger:not(.hidden) { animation: fadein .2s ease-out, front-pulse 1.2s ease-in-out infinite; }
+.alert:active { filter: brightness(.92); }
+/* The same warning in the tower panel, under „Munition“. */
+.info .pwarn { margin: 2px 0 6px; padding: 6px 10px; border-left: 4px solid var(--danger); border-radius: 6px;
+  background: var(--front-glow-soft); font-size: 13px; line-height: 1.35; color: var(--text); }
+.info .pwarn.hidden { display: none; }
 /* Tips can be closed: room for the close button on the right. */
 .hint.tip { padding-right: 52px; }
 .hint .hint-x {
@@ -464,7 +482,8 @@ textarea {
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 6px 0 2px; }
 .stat { display: grid; gap: 1px; padding: 5px 7px; border-radius: 10px; background: var(--subtle); font-variant-numeric: tabular-nums; }
 .stat .lk { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; line-height: 1.2; }
-.stat b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Politur-Pass: long values („42 je 1,4 Granaten“, „1,6–5 Felder“) wrap at a space instead of „…“. */
+.stat b { font-size: 15px; line-height: 1.2; overflow-wrap: break-word; }
 /* Scroll hint at the bottom while content is hidden below (no layout height: margin-top = -height). */
 .info.more::after { content: '▾ mehr'; position: sticky; bottom: -14px; display: block; height: 34px; margin: -34px -14px -14px; padding-top: 14px;
   text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); pointer-events: none;
@@ -715,7 +734,8 @@ textarea {
 .star-row.on i { color: var(--gold); opacity: 1; }
 .star-row.kept i { color: var(--gold); opacity: .6; }
 .star-row.bad, .star-row.bad i { color: var(--danger); opacity: 1; }
-.end-stars .star-list { flex-basis: 100%; }
+/* Politur-Pass: on the end screen the three stars stand in one row, so the statistics fit at 1180×820. */
+.end-stars .star-list { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 22px; }
 .card-chal { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
 .card-chal .on { color: var(--gold); }
 .map-card.locked .card-chal { visibility: hidden; }

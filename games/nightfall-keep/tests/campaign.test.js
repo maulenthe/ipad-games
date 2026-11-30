@@ -157,6 +157,7 @@ test('a quarry-first defense wins Steinkrone in 20–30 minutes and an idle king
       }
       solidBot.day(state);
       runNight(state);
+      if (state.report?.night === 6) assert.ok(state.report.seconds <= 90, `seed ${seed}: ${state.report.seconds} s`);
     }
     assert.equal(state.phase, 'won', 'seed ' + seed);
     assert.equal(castleProjectLevel(state), 3);

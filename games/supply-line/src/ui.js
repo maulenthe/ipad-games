@@ -171,15 +171,33 @@ export function createUI(root, handlers) {
   root.append(hint);
   let lastHint = '';
   let lastHintId = null;
+  // Art 2026-11-30: a warning is one short line at the bottom left (red bar), never over the path.
+  // Tap: the map shows the tower it means and its panel gives the full advice.
+  const alertText = el('span', { class: 'alert-t' });
+  const alert = el('button', { class: 'alert hidden', onclick: () => { if (lastAlert?.focus != null) handlers.onAlertTap?.(lastAlert.focus); } },
+    alertText, el('span', { class: 'alert-go', 'aria-hidden': 'true' }, '›'));
+  root.append(alert);
+  let lastAlert = null;
+  let lastAlertKey = '';
   function setHint(model) {
-    const key = model ? `${model.kind}|${model.text}` : '';
+    const warn = model && model.kind !== 'tip' ? model : null;
+    const tipModel = warn ? null : model;
+    const akey = warn ? `${warn.kind}|${warn.short ?? warn.text}|${warn.focus}` : '';
+    lastAlert = warn;
+    if (akey !== lastAlertKey) {
+      lastAlertKey = akey;
+      alertText.textContent = warn ? `⚠ ${warn.short ?? warn.text}` : '';
+      alert.classList.toggle('hidden', !warn);
+      alert.classList.toggle('danger', warn?.kind === 'danger');
+      alert.setAttribute('aria-label', warn?.text ?? '');
+    }
+    const key = tipModel ? `${tipModel.kind}|${tipModel.text}` : '';
     if (key === lastHint) return;
     lastHint = key;
-    lastHintId = model?.kind === 'tip' ? model.id : null;
-    hintText.textContent = model?.text ?? '';
-    hint.classList.toggle('hidden', !model);
-    hint.classList.toggle('tip', model?.kind === 'tip');
-    hint.classList.toggle('danger', model?.kind === 'danger');
+    lastHintId = tipModel?.id ?? null;
+    hintText.textContent = tipModel?.text ?? '';
+    hint.classList.toggle('hidden', !tipModel);
+    hint.classList.toggle('tip', !!tipModel);
   }
 
   // --- Boss bar (replaces the hint while a boss is alive) ----------------------------
@@ -359,10 +377,13 @@ export function createUI(root, handlers) {
       // QA 2026-11-30: status under the name, combat values as tiles – so „Abreißen“ fits at 1180×820.
       const lineEls = [];
       const tiles = [];
+      // Art 2026-11-30: with the tower panel open, the warning stands here under „Munition“ (not on the map).
+      const panelWarn = el('div', { class: 'pwarn hidden' });
       model.lines.forEach(([k, , goods, kind], i) => {
         const icons = (goods ?? []).map((g) => goodIcon(g, kind === 'stat' ? 15 : 18));
         if (kind === 'stat') tiles.push(el('div', { class: 'stat' }, el('span', { class: 'lk' }, ...icons, k), values[i]));
         else lineEls.push(el('div', { class: 'line' }, el('span', { class: 'lk' }, ...icons, k), values[i]));
+        if (model.tower && k === 'Munition') lineEls.push(panelWarn);
       });
       // Tower: „Vorrang“ (supply first) is a star toggle in the head, next to ✕.
       const prio = model.tower ? el('button', {
@@ -451,8 +472,16 @@ export function createUI(root, handlers) {
         parts.push(btn);
       }
       info.replaceChildren(...parts);
-      infoRefs = { status, values, costs };
+      infoRefs = { status, values, costs, panelWarn, warnKey: '' };
       info.classList.remove('hidden');
+    }
+    const wkey = model.warn ? `${model.warn.kind}|${model.warn.text}` : '';
+    if (infoRefs.warnKey !== wkey) {
+      infoRefs.warnKey = wkey;
+      infoRefs.panelWarn.textContent = model.warn?.text ?? '';
+      infoRefs.panelWarn.classList.toggle('hidden', !model.warn);
+      infoRefs.panelWarn.classList.toggle('danger', model.warn?.kind === 'danger');
+      updateMore();
     }
     if (infoRefs.status.textContent !== model.status) infoRefs.status.textContent = model.status;
     infoRefs.status.className = `status ${model.statusClass}`;
@@ -1069,7 +1098,7 @@ export function createUI(root, handlers) {
     const camp = S ? el('div', { class: 'end-stars' },
       el('div', { class: 'star-list' },
         starRow(true, true, 'Sieg'),
-        starRow(S.marks.lives, S.before.lives, S.marks.lives ? `Wenig Leben verloren (${m.lives} Leben)` : `Gewinne mit mindestens ${S.need} Leben`),
+        starRow(S.marks.lives, S.before.lives, S.marks.lives ? `Wenig Leben verloren (${m.lives} von ${m.startLives} übrig)` : `Gewinne mit mindestens ${S.need} Leben`),
         S.challenge ? starRow(S.marks.challenge, S.before.challenge, S.marks.challenge ? `Herausforderung: ${S.challenge}` : `Herausforderung verfehlt: ${S.challenge}`) : ''),
       el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`),
       ...(opts.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`))) : '';

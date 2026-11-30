@@ -33,7 +33,7 @@ test('the dawn report keeps losses, the strongest road and pre-repair castle dam
 });
 
 test('skipping a running night produces exactly the same result as watching it', () => {
-  for (const campaign of ['short', 'classic']) {
+  for (const campaign of ['short', 'classic', 'citadel']) {
     const state = createState(7, 'normal', campaign);
     const slot = state.slots.find((s) => s.regionId === 0 && s.kind === 'build');
     assert.ok(applyAction(state, { type: 'build', slot: slot.id, building: 'archer' }).ok);

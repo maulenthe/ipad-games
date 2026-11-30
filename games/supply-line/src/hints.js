@@ -28,11 +28,24 @@ export function deliveryStuck(state, type) {
   return false;
 }
 
+/**
+ * Art 2026-11-30: the map shows a warning as one short line (bottom left), never over the path.
+ * „2 Armbrüste ohne Bolzen“ – the full advice stands in the tower panel.
+ */
+export function shortDry(type, n, net = false) {
+  const d = def(type);
+  const name = n === 1 ? (CONFIG.dryWarning.one[type] ?? `Ein ${d.name}`) : `${n} ${CONFIG.breach.plural[type] ?? d.name}`;
+  // The ammo is there, the network is slow: „Netz zu langsam: 2 Armbrüste leer“.
+  if (net) return `Netz zu langsam: ${n === 1 ? `1 ${name.split(' ').slice(1).join(' ')}` : name} leer`;
+  return `${name} ohne ${CONFIG.goods[d.tower.ammo].name}`;
+}
+
 const OFF_NET = 'Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.';
 const SLOW_NET = 'Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.';
 
 /**
- * Warning for the banner, or null. Warnings are not tips: they always show.
+ * Warning for the map, or null. Warnings are not tips: they always show.
+ * { kind, id, text (full advice for the tower panel), short (one line on the map), focus (id of a tower it means) }
  * front: the held result of frontBreak() (main.js) – then the banner says the front breaks (kind 'danger').
  */
 export function warning(state, front = null) {
@@ -41,18 +54,21 @@ export function warning(state, front = null) {
     const plural = CONFIG.front.dative[front.type] ?? def(front.type).name;
     const advice = front.offline ? OFF_NET : deliveryStuck(state, front.type) ? SLOW_NET : (DRY.find(([t]) => t === front.type)?.[1](2).split('. ').slice(1).join('. ') ?? '');
     const who = front.enemies === 1 ? 'Ein Gegner zieht' : `${front.enemies} Gegner ziehen`;
-    return { kind: 'danger', id: `front:${front.type}`, text: `⚠ Front bricht: ${who} an leeren ${plural} vorbei. ${advice}`.trim() };
+    const many = front.enemies === 1 ? 'Ein Gegner kommt' : `${front.enemies} Gegner kommen`;
+    return { kind: 'danger', id: `front:${front.type}`, text: `⚠ Front bricht: ${who} an leeren ${plural} vorbei. ${advice}`.trim(),
+      short: `Front bricht: ${many} durch`, focus: front.towers?.[0] ?? null };
   }
   for (const [type, text] of DRY) {
     let n = 0;
-    for (const b of state.buildings) if (b.type === type && b.status === 'noAmmo') n++;
+    let focus = null;
+    for (const b of state.buildings) if (b.type === type && b.status === 'noAmmo') { n++; focus ??= b.id; }
     if (!n) continue;
     if (deliveryStuck(state, type)) {
       // Keep the first sentence (which towers are dry), replace the advice.
       const head = text(n).split('. ')[0];
-      return { kind: 'warn', id: `dry:${type}:net`, text: `${head}. ${SLOW_NET}` };
+      return { kind: 'warn', id: `dry:${type}:net`, text: `${head}. ${SLOW_NET}`, short: shortDry(type, n, true), focus };
     }
-    return { kind: 'warn', id: `dry:${type}`, text: text(n) };
+    return { kind: 'warn', id: `dry:${type}`, text: text(n), short: shortDry(type, n), focus };
   }
   return null;
 }

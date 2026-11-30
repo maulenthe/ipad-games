@@ -187,6 +187,39 @@ function pickTarget(state, x, y, range) {
   return best;
 }
 
+/** In Steinkrone, advance short marches between fights at a faster pace. */
+export function canAdvanceApproach(state) {
+  if (state.phase !== 'night' || state.campaign !== 'citadel' || !state.wave.next
+    || state.projectiles.length || state.strikes.length || state.fx.length) return false;
+  const { queue, next } = state.wave;
+  const left = state.enemies.length + queue.length - next;
+  if (!left || left > CONFIG.nights.approach.maxEnemies) return false;
+  for (let i = next; i < queue.length; i++) {
+    if (CONFIG.enemies[queue[i].type].boss) return false;
+  }
+  if (!state.enemies.length) return true;
+  if (pickTarget(state, 0, 0, CONFIG.castle.range)) return false;
+  for (const enemy of state.enemies) {
+    const def = CONFIG.enemies[enemy.type];
+    if (def.boss || targetValid(state, enemy.target) || findTarget(state, enemy, def, state.paths[enemy.pathId])) return false;
+  }
+  const radiusSquared = CONFIG.troops.engageRadius ** 2;
+  for (const troop of state.troops) {
+    if (troop.retreat) continue;
+    if (troop.target != null || state.enemies.some(enemy =>
+      (enemy.x - troop.postX) ** 2 + (enemy.y - troop.postY) ** 2 <= radiusSquared)) return false;
+  }
+  for (const slot of state.slots) {
+    const b = slot.building;
+    if (!isAlive(b)) continue;
+    const def = buildingDef(b.type, b.level, b.path);
+    if (def.range && pickTarget(state, slot.x, slot.y, def.range + synergyBonus(state, slot, 'range'))) return false;
+    if (def.triggerRadius && b.charges > 0 && b.cd <= 0 && state.enemies.some(enemy => !CONFIG.enemies[enemy.type].flying
+      && (enemy.x - slot.x) ** 2 + (enemy.y - slot.y) ** 2 <= def.triggerRadius ** 2)) return false;
+  }
+  return true;
+}
+
 function shoot(state, x, y, target, def, damage = def.damage) {
   if (state.projectiles.length >= LIM.projectiles) return;
   const p = projectilePool.pop() ?? {};
