@@ -58,3 +58,10 @@ for (const [mapId, list] of CASES) {
     assert.ok(withUp.lives >= livesWithout + 5, `${mapId}: ${withUp.lives} lives with, ${without.phase} ${without.lives} without upgrades`);
   });
 }
+
+// Balance order 2026-11-30: with the same gold, "upgrade first, then the next tower" must not lose
+// against "all towers first". Crossbow tiers 1–2 got cheaper and the Kadenz tiers faster for this.
+test('Kohlental, Normal: upgrading before the next crossbow wins as well (spend "mixed")', () => {
+  const mixed = playBot(LAB_K, { mapId: 'kohlental', rules: 'campaign', spend: 'mixed' });
+  assert.equal(mixed.phase, 'won', `mixed lost in wave ${mixed.wave}`);
+});

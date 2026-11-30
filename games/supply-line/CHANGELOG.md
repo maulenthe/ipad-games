@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.38.0 – 2026-11-30 · Ausbau schlägt die nächste Armbrust
+- **Armbrust-Ausbau günstiger und stärker:** Doppelmagazin kostet 20 statt 25 Gold und schießt 67 % schneller (vorher 50 %). Dreifachlauf kostet 25 statt 30 Gold und schießt noch einmal 54 % schneller (vorher 40 %). Langer Lauf kostet 25 statt 30 Gold.
+- **Jetzt gilt:** Baust du erst aus und dann den nächsten Turm, hältst du das Kohlental genauso wie mit vielen einfachen Armbrüsten. Vorher verlor dieser Plan im Boss-Kampf.
+- **Messingküste braucht den Mörser:** Ab Welle 12 landen Panzerkäfer an den Stegen. Nur Armbrüste reichen dort nicht mehr, auch voll ausgebaut nicht. Mit Kette B und Dampfmörsern hältst du die Küste mit 13 von 20 Leben.
+
 ## v0.37.0 – 2026-11-30 · Eisern ist schaffbar
 - **Eisern in der Kampagne neu:** Die Gegner sind so stark wie auf Normal. Du hast aber nur 10 Leben, jeder Durchbruch tut weh. Vorher waren die Gegner 15 % zäher, und keine Karte war mit einer guten Verteidigung zu gewinnen.
 - **Gemessen auf allen 5 Karten:** Eine gute Verteidigung mit Ausbau gewinnt auf Leicht und Normal jede Karte in 18–27 Minuten. Auf Eisern gewinnt sie 4 Karten knapp. Das Finale Eisenkessel braucht auf Eisern deinen besten Plan.
