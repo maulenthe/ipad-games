@@ -402,8 +402,9 @@ const loop = createLoop({
     const castleHp = Math.ceil(state.castle.hp);
     items.push(['🏰', `${fmt(castleHp)}/${fmt(state.castle.maxHp)}`, [castleHp, state.castle.maxHp]]);
     ui.setResources(items);
-    const shieldWarning = state.phase === 'day' && state.wave.attacks.some(({ counts }) => counts.shieldbearer);
-    ui.update(state, { hint: shieldWarning ? '🛡 Magiertürme gegen Schildträger' : '',
+    const shields = state.phase === 'day'
+      ? state.wave.attacks.reduce((total, { counts }) => total + (counts.shieldbearer ?? 0), 0) : 0;
+    ui.update(state, { hint: shields ? `🛡 ${shields} Schildträger · Baue Magiertürme` : '',
       approach: speed > 0 && canAdvanceApproach(state),
       guiding: Boolean(currentGuide()), inspectFirst: currentGuide()?.event === 'inspect' });
     updateGuide();
