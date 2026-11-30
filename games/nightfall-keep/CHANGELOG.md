@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.31.0 – 2026-11-30 · Erkenne Rohstofffelder auf der Karte
+
+- Baumgruppen, Wald, Steinbruch, Goldmine und Hain haben gemalte Bilder. In der Nacht treten sie hinter der Festung zurück.
+- Die Eroberungsvorschau zeigt das Feld mit demselben Motiv wie die Karte. Prüfe vor der Wahl, was ein Holzfäller oder Steinmetz für deine Festung bringt.
+
 ## v0.30.0 – 2026-11-30 · Endlos stellt deine Festung früher auf die Probe
 
 - Ab Nacht 10 steigt der Aufschlag auf die Grundzahl der Gegner jede Nacht. Die Kopfleiste zeigt die erwartete Verstärkung. Der Boss bleibt ein einzelner Gegner.

@@ -76,6 +76,7 @@ export const THEME = {
     pathDay: '#f7e5bd',
     enemyCowl: '#443454',
   },
+  terrain: { treeSize: 80, featureSize: 120, nightOpacity: 0.64 },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
     raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,

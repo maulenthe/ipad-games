@@ -12,6 +12,8 @@ Der Renderer lädt nur freigegebene Gegnerbilder aus dem Manifest. Schildträger
 
 Langbogen, Ballista, Feuer und Frost haben eigene Sprites. Karte und Ausbaukarte verwenden dieselbe Bildquelle. Der Steinmetz und die Steinmauer nutzen die freigegebenen Bilder. Das Grundbild oder die Canvas-Zeichnung bleibt als Ersatz verfügbar.
 
+Baumgruppen nutzen `decor-trees.png` mit 80 Weltpixeln. Wald, Steinbruch, Goldmine und Hain nutzen die freigegebenen Feldbilder mit 120 Weltpixeln. Nachts mischt die Karte die Gelände-Bilder mit dem dunklen Untergrund. Die Eroberungsvorschau zeigt dieselben Motive. Die Canvas-Landschaft bleibt als Ersatz sichtbar.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Tag | Nacht |
