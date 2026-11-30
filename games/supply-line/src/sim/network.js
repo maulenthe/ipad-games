@@ -1,6 +1,7 @@
 // Depot network (VISION §4): which depots are connected to the HQ, which tiles are covered,
 // which depot serves a building, and depot-to-depot routes. Derived data, cached per state.netRev.
 import { CONFIG } from '../config.js';
+import { getMap, supplyClear } from './map.js';
 
 const cache = new WeakMap();
 
@@ -34,10 +35,18 @@ export function getNetwork(state) {
  * `extra` = { id, type, col, row, level }.
  */
 export function networkWith(state, extra) {
-  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1 });
+  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId });
+}
+
+/** Map of a state for the river rule (test states without a known map: no rule). */
+function mapOf(state) {
+  return state.mapId && CONFIG.maps[state.mapId] ? getMap(state.mapId) : null;
 }
 
 function buildNetwork(state) {
+  const map = mapOf(state);
+  // SL-032 map 4: a link or a delivery never crosses water (only bridges lead over it).
+  const clear = map?.bridgesOnly ? (a, b) => supplyClear(map, a.x, a.y, b.x, b.y) : () => true;
   const all = state.buildings.filter((b) => depotStats(b));
   const nodes = all.map((b) => ({ b, c: centerOf(b), r: depotStats(b).radius }));
   const hqIdx = nodes.findIndex((n) => n.b.type === 'hq');
@@ -47,7 +56,7 @@ function buildNetwork(state) {
   for (let i = 0; i < nodes.length; i++) {
     for (let j = i + 1; j < nodes.length; j++) {
       const d = Math.hypot(nodes[i].c.x - nodes[j].c.x, nodes[i].c.y - nodes[j].c.y);
-      if (d <= Math.max(nodes[i].r, nodes[j].r) + 1e-9) { adj[i].push(j); adj[j].push(i); }
+      if (d <= Math.max(nodes[i].r, nodes[j].r) + 1e-9 && clear(nodes[i].c, nodes[j].c)) { adj[i].push(j); adj[j].push(i); }
     }
   }
   // Connected component of the HQ.
@@ -69,9 +78,18 @@ function buildNetwork(state) {
     let bestD = Infinity;
     for (const n of live) {
       const d = Math.hypot(n.c.x - x, n.c.y - y);
-      if (d <= n.r + 1e-9 && d < bestD) { best = n.b; bestD = d; }
+      if (d <= n.r + 1e-9 && d < bestD && clear(n.c, { x, y })) { best = n.b; bestD = d; }
     }
     return best;
+  }
+  // Covered tiles, computed once per tile on demand (the overlay asks for every tile each frame).
+  const cols = map?.cols ?? 0;
+  const coverGrid = map ? new Int8Array(cols * map.rows).fill(-1) : null;
+  function covered(col, row) {
+    if (!coverGrid || col < 0 || row < 0 || col >= cols || row >= map.rows) return depotAt(col + 0.5, row + 0.5) !== null;
+    const k = row * cols + col;
+    if (coverGrid[k] < 0) coverGrid[k] = depotAt(col + 0.5, row + 0.5) !== null ? 1 : 0;
+    return coverGrid[k] === 1;
   }
 
   const homeOf = new Map();
@@ -113,7 +131,7 @@ function buildNetwork(state) {
     depots: live.map((n) => n.b),
     depotById: new Map(live.map((n) => [n.b.id, n.b])),
     depotAt,
-    covered: (col, row) => depotAt(col + 0.5, row + 0.5) !== null,
+    covered,
     homeOf,
     online: (b) => homeOf.has(b.id),
     route,

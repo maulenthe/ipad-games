@@ -1,7 +1,7 @@
 // Network planning (SL-023): what a new depot adds, where a depot pays off, and where a tower's ammo comes from.
 // Pure view data (no DOM, no state change). main.js feeds it to render.js and ui.js.
 import { CONFIG } from './config.js';
-import { getMap, TERRAIN, TERRAIN_NAMES } from './sim/map.js';
+import { getMap, TERRAIN, TERRAIN_NAMES, supplyClear } from './sim/map.js';
 import { def, centerOf, getNetwork, networkWith } from './sim/network.js';
 import { checkPlacement, isAvailable } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
@@ -67,7 +67,7 @@ export function depotGain(state, type, col, row) {
   for (let r = 0; r < map.rows; r++) {
     for (let c = 0; c < map.cols; c++) {
       const t = map.terrainAt(c, r);
-      if (t === TERRAIN.path || t === TERRAIN.water) continue;
+      if (t === TERRAIN.path || t === TERRAIN.water || t === TERRAIN.bridge) continue;
       if (before.covered(c, r) || !after.covered(c, r)) continue;
       gain.tiles.push([c, r]);
       if (near[r * map.cols + c]) gain.pathSpots++;
@@ -134,7 +134,8 @@ export function depotSuggestions(state, type = 'depot') {
           if (c < 0 || r < 0 || c >= cols || r >= map.rows || covered[r * cols + c]) continue;
           if (Math.hypot(c + 0.5 - cx, r + 0.5 - cy) > rad + 1e-9) continue;
           const t = map.terrainAt(c, r);
-          if (t === TERRAIN.path || t === TERRAIN.water) continue;
+          if (t === TERRAIN.path || t === TERRAIN.water || t === TERRAIN.bridge) continue;
+          if (!supplyClear(map, cx, cy, c + 0.5, r + 0.5)) continue; // SL-032: not over the river
           tiles++;
           const res = resourceOf(state, t);
           if (res) {
@@ -146,7 +147,7 @@ export function depotSuggestions(state, type = 'depot') {
         }
       }
       let on = 0;
-      for (const o of offline) if (Math.hypot(o.x - cx, o.y - cy) <= rad + 1e-9) on++;
+      for (const o of offline) if (Math.hypot(o.x - cx, o.y - cy) <= rad + 1e-9 && supplyClear(map, cx, cy, o.x, o.y)) on++;
       score += on * W.offline;
       if (score < P.minScore) continue;
       const reason = on ? 'online' : resScore >= path && best ? 'resource' : path ? 'path' : 'room';

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.30.0',
+  version: '0.31.0',
 };
 
 export const CONFIG = {
@@ -555,7 +555,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss'],
     stars: { lives: 0.75 },
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
@@ -709,6 +709,58 @@ export const CONFIG = {
             title: 'Neu: Kette D und Tesla-Spule', icon: 'tesla',
             text: 'Die Kupfermine fördert Kupfer. Die Wickelei macht aus Kupfer und Kohle Spulen. Die Tesla-Spule schießt Blitze, die auf weitere Gegner springen.',
             tip: 'Kupfer liegt links, Kohle rechts vom HQ. Baue Depots in beide Richtungen. Tesla trifft auch Flieger.',
+          },
+        ],
+      },
+    },
+    // SL-032 map 4: the new idea is the river. Carriers do not cross water (bridgesOnly, network.js):
+    // the network reaches the far bank only over the 2 bridges (and the 2 path crossings). Ore and coal
+    // lie east of the river, the forests west – shells and coils have to cross a bridge.
+    rostfluss: {
+      name: 'Rostfluss',
+      blurb: 'Ein Fluss teilt die Karte. Träger kommen nur über Brücken. Erz und Kohle liegen am anderen Ufer, Panzerkäfer kommen früh.',
+      cols: 40,
+      rows: 26,
+      bridgesOnly: true,
+      path: [[41, 3], [27, 3], [27, 9], [7, 9], [7, 18], [30, 18], [30, 26]],
+      hq: { col: 13, row: 12 },
+      camera: { col: 18, row: 13 },
+      resources: {
+        // River: north part in columns 19–20, south part in columns 21–22 (2 tiles wide, no corner gaps).
+        water: [[19, 0, 2, 13], [21, 12, 2, 14]],
+        bridge: [[21, 13, 2, 2], [21, 22, 2, 2]],
+        forest: [[9, 11, 2, 3], [15, 15, 2, 2], [2, 12, 3, 3], [13, 4, 3, 3], [10, 21, 3, 2]],
+        ore: [[25, 11, 2, 2]],
+        coal: [[25, 14, 2, 2]],
+        oil: [[35, 10, 2, 3]],
+        copper: [[3, 20, 2, 2]],
+      },
+      where: {
+        forest: 'neben dem HQ',
+        chainB: 'Erz und Kohle liegen am anderen Ufer. Baue Depots über die Brücke rechts vom HQ.',
+        chainC: 'Die Ölquelle liegt rechts am anderen Ufer, weit hinter der Brücke.',
+        chainD: 'Kupfer liegt links unten, Kohle am anderen Ufer. Die Spulen müssen über die Brücke.',
+      },
+      wonTip: 'Der Rostfluss hält. Dein Nachschub fließt über die Brücken.',
+      campaign: {
+        hp: 1.05,
+        // Chain B last: its tip ("ore and coal lie on the far bank") is the one this map shows (hints.js).
+        startTech: ['chainC', 'chainD', 'chainB'],
+        waves: [
+          1, 2, 3, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6, { wave: 7, add: [['beetle', 3, 2.4, 8]] }, 8,
+          { wave: 9, add: [['beetle', 4, 2.2, 8]] }, 10, 11, 12, 13, 14,
+          { wave: 15, add: [['colossus', 2, 14, 24]] },
+        ],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        // Third star: plan the crossings – every depot counts.
+        challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
+        learn: [
+          {
+            // Opens nothing: the card explains the river rule when the network starts to grow.
+            id: 'river', opens: [], when: { built: 'depot' }, locked: 'Kommt mit deinem ersten Depot.',
+            title: 'Neu: Fluss und Brücken', icon: 'depot',
+            text: 'Träger kommen nicht über das Wasser. Nur über eine Brücke reicht dein Netz ans andere Ufer.',
+            tip: 'Baue ein Depot direkt an die Brücke. Dann baue das nächste Depot am anderen Ufer.',
           },
         ],
       },

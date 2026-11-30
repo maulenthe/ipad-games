@@ -29,7 +29,7 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
 | # | Punkt | Backlog |
 |---|---|---|
 | 1 | ✅ **Hauptmenü:** Neues Spiel, Weiterspielen, Kampagne, Schwierigkeit, Anleitung, Einstellungen. | SL-020 |
-| 2 | **Kampagne mit 5 Karten:** Karten nacheinander freischalten, 3 Sterne je Karte (Sieg, Leben, Herausforderung). Jede Karte so lang, wie sie trägt, und mit genau einer neuen Idee. Endlos bleibt optional. (Gerüst, Sterne mit Herausforderung und 3 Karten fertig.) | SL-020, SL-021, SL-033, SL-032 |
+| 2 | **Kampagne mit 5 Karten:** Karten nacheinander freischalten, 3 Sterne je Karte (Sieg, Leben, Herausforderung). Jede Karte so lang, wie sie trägt, und mit genau einer neuen Idee. Endlos bleibt optional. (Gerüst, Sterne mit Herausforderung und 4 Karten fertig.) | SL-020, SL-021, SL-033, SL-032 |
 | 3 | ✅ **Gestaffeltes Lernen in der ersten Karte:** Kette → Netz/Depot → Forschung → Turm-Ausbau. Jede Freischaltung erklärt kurz, wozu sie dient und wann sie sich lohnt. | SL-022 |
 | 4 | ✅ **Bau-Vorschläge für das Netz:** Beim Bauen zeigt das Spiel, wo ein Depot das Netz erweitert und welche Türme dann versorgt sind. Die Lieferwege eines Turms sind beim Antippen sichtbar. Das HQ ist als Zentrum erkennbar. | SL-020 (HQ), SL-023 |
 | 5 | ✅ **Erfolg spürbar:** Bilanz nach der Welle, klare Ursache bei Niederlage (Grund und Stelle auf der Karte). | SL-024 |
@@ -39,7 +39,7 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
 | 9 | **Balance** per Bot-Simulation für alle Kampagnenkarten. | SL-021 (Bot-Tests je Karte), SL-029 |
 | 10 | ✅ **Bauen sicher:** Vorschau mit Haken ✓, X-Knopf, kein Bau aus Versehen beim Scrollen. | SL-030 |
 
-**Stand v0.30.0:** 5/10 erledigt (✅: 1, 3, 4, 5, 10). Teilweise: 2 (Gerüst, Sterne mit Herausforderung, 3 von 5 Karten), 6 (Alarm, Tor, Boss-Auftritt; offen: Front bricht während der Welle), 7 (Stufen sichtbar, Forschungsbaum; offen: Ausbau stärker + Bot), 8, 9 (Bot-Tests je Karte).
+**Stand v0.31.0:** 5/10 erledigt (✅: 1, 3, 4, 5, 10). Teilweise: 2 (Gerüst, Sterne mit Herausforderung, 4 von 5 Karten), 6 (Alarm, Tor, Boss-Auftritt; offen: Front bricht während der Welle), 7 (Stufen sichtbar, Forschungsbaum; offen: Ausbau stärker + Bot), 8, 9 (Bot-Tests je Karte).
 
 ### 0.1 Hauptmenü (SL-020)
 
@@ -69,6 +69,7 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
   - Karte 1 **Kohlental:** 14 Wellen, Gegner mit 90 % Lebenspunkten. Kette A, Netz, Forschung (ohne Ketten), Ausbau. Finale: Dampfkoloss. Herausforderung: Höchstens 4 Depots.
   - Karte 2 **Messingküste:** 15 Wellen. Neu: Kette B, Kette C, Wartungshalle. Finale: 2 Dampfkolosse. Herausforderung: Kein Turm-Ausbau über Stufe 2.
   - Karte 3 **Kupferschlucht:** 15 Wellen. Neu: Kette D und Tesla-Spule (nach Welle 1, mit Karte). Kette B und C bringt der Spieler mit. Kupfer liegt links, Kohle rechts vom HQ: Das Netz wächst in zwei Richtungen. Flieger und Schildträger kommen früh. Finale: Dampfkoloss mit Fliegern. Herausforderung: Höchstens 12 Türme.
+  - Karte 4 **Rostfluss:** 15 Wellen. Neu: der Fluss. Träger kommen nicht über Wasser, nur über die 2 Brücken (auch nicht über die Stege des Pfads). Das Netz endet am Ufer (`bridgesOnly`, `supplyClear` in `sim/map.js`). HQ und Wald liegen links, Erz und Kohle rechts vom Fluss, das Tor am rechten Ufer. Panzerkäfer kommen ab Welle 5. Karte „Fluss und Brücken“ mit dem ersten Depot. Kette B, C, D bringt der Spieler mit. Finale: 2 Dampfkolosse. Herausforderung: Höchstens 6 Depots.
 - **Gestaffeltes Lernen (SL-022, `campaign.learn`):** Im Kohlental öffnen sich die Systeme nacheinander: Depot nach der ersten Armbrust,
   Labor und Forschung nach Welle 2, Turm-Ausbau nach Welle 4. Jede Freischaltung zeigt eine Karte (Wozu? Wann lohnt es sich?).
 - Spielstände von vor v0.15 behalten ihre Regeln: 40 Wellen und alle Forschung („klassisch“).

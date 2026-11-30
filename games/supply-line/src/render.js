@@ -745,7 +745,7 @@ function drawShore(g, map, col, r, T) {
   const D = THEME.decor;
   const x = col * T;
   const y = r * T;
-  const land = (c, rr) => c >= 0 && rr >= 0 && c < map.cols && rr < map.rows && map.terrainAt(c, rr) !== TERRAIN.water && map.terrainAt(c, rr) !== TERRAIN.path;
+  const land = (c, rr) => c >= 0 && rr >= 0 && c < map.cols && rr < map.rows && map.terrainAt(c, rr) !== TERRAIN.water && map.terrainAt(c, rr) !== TERRAIN.path && map.terrainAt(c, rr) !== TERRAIN.bridge;
   const sides = [[0, -1], [0, 1], [-1, 0], [1, 0]];
   for (const [dx, dy] of sides) {
     if (!land(col + dx, r + dy)) continue;
@@ -775,6 +775,33 @@ function drawShore(g, map, col, r, T) {
   }
 }
 
+/**
+ * SL-032 map 4: a bridge tile – a light deck across the river with plank gaps and brass rails on the
+ * water sides. It is brighter than the ground: a bridge is part of the supply puzzle.
+ */
+function drawBridge(g, map, col, r, T) {
+  const [, gap, rail] = THEME.terrain.bridge;
+  const x = col * T;
+  const y = r * T;
+  const wet = (c, rr) => map.terrainAt(c, rr) === TERRAIN.water;
+  // The deck runs from bank to bank: across (planks vertical) if water lies above or below.
+  const across = wet(col, r - 1) || wet(col, r + 1) || (!wet(col - 1, r) && !wet(col + 1, r));
+  g.strokeStyle = gap;
+  g.lineWidth = T * 0.035;
+  g.beginPath();
+  for (let i = 1; i < 4; i++) {
+    if (across) { g.moveTo(x + (i * T) / 4, y + T * 0.12); g.lineTo(x + (i * T) / 4, y + T * 0.88); }
+    else { g.moveTo(x + T * 0.12, y + (i * T) / 4); g.lineTo(x + T * 0.88, y + (i * T) / 4); }
+  }
+  g.stroke();
+  g.fillStyle = rail;
+  const w = T * 0.09;
+  if (wet(col, r - 1)) g.fillRect(x, y, T, w);
+  if (wet(col, r + 1)) g.fillRect(x, y + T - w, T, w);
+  if (wet(col - 1, r)) g.fillRect(x, y, w, T);
+  if (wet(col + 1, r)) g.fillRect(x + T - w, y, w, T);
+}
+
 export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   const W = map.cols * T;
   const H = map.rows * T;
@@ -788,7 +815,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   drawGroundPatches(g, map, T);
 
   const pattern = {
-    [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water',
+    [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water', [TERRAIN.bridge]: 'bridge',
   };
   // Fields: a flat fill first, then the marks in a second pass, so a mark may reach into the next tile.
   for (let r = 0; r < map.rows; r++) {
@@ -821,6 +848,10 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
         }
         g.lineCap = 'butt';
         drawShore(g, map, col, r, T);
+        continue;
+      }
+      if (kind === 'bridge') {
+        drawBridge(g, map, col, r, T);
         continue;
       }
       if (kind === 'forest') {

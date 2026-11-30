@@ -1,8 +1,9 @@
 // Static map data derived from config (never stored in the save).
 import { CONFIG } from '../config.js';
 
-export const TERRAIN = { ground: 0, path: 1, forest: 2, ore: 3, coal: 4, oil: 5, copper: 6, water: 7 };
-export const TERRAIN_NAMES = ['ground', 'path', 'forest', 'ore', 'coal', 'oil', 'copper', 'water'];
+// bridge (SL-032 map 4): a crossing over water. Nobody builds on it, carriers cross on it.
+export const TERRAIN = { ground: 0, path: 1, forest: 2, ore: 3, coal: 4, oil: 5, copper: 6, water: 7, bridge: 8 };
+export const TERRAIN_NAMES = ['ground', 'path', 'forest', 'ore', 'coal', 'oil', 'copper', 'water', 'bridge'];
 
 const cache = new Map();
 
@@ -67,6 +68,10 @@ function buildMap(def) {
     }
   }
 
+  // Water before the paths are drawn: a pier over the river is still water for carriers (river rule).
+  const wet = new Uint8Array(cols * rows);
+  for (let i = 0; i < wet.length; i++) wet[i] = terrain[i] === TERRAIN.water ? 1 : 0;
+
   // Paths: mark all in-bounds tiles on every polyline (paths may cross water as piers).
   const { routes, lines } = buildRoutes(def);
   for (const line of lines) {
@@ -92,6 +97,8 @@ function buildMap(def) {
     hq: def.hq,
     camera: def.camera,
     piers: def.piers ?? null, // names per route (maps with several routes), see CONFIG.maps
+    // SL-032 map 4: carriers do not cross water – only bridges (and the enemy path) lead over it.
+    bridgesOnly: !!def.bridgesOnly,
     routes,
     lines: lines.map((l) => l.map(([c, r]) => [c + 0.5, r + 0.5])),
     // Route 0 under the old names (single-path code and tests).
@@ -102,8 +109,29 @@ function buildMap(def) {
       if (col < 0 || row < 0 || col >= cols || row >= rows) return -1;
       return terrain[row * cols + col];
     },
+    /** Water tile, also under a pier (carriers cross only on bridges). */
+    wetAt(col, row) {
+      return col >= 0 && row >= 0 && col < cols && row < rows && wet[row * cols + col] === 1;
+    },
   };
 }
+
+/**
+ * SL-032 map 4 (river rule): can carriers go straight from (ax, ay) to (bx, by) (tile units)?
+ * False if the line touches water (a pier of the enemy path counts as water) on a map with `bridgesOnly`.
+ * Always true on other maps.
+ */
+export function supplyClear(map, ax, ay, bx, by) {
+  if (!map?.bridgesOnly) return true;
+  const len = Math.hypot(bx - ax, by - ay);
+  const steps = Math.ceil(len / SUPPLY_STEP);
+  for (let s = 0; s <= steps; s++) {
+    const t = steps ? s / steps : 0;
+    if (map.wetAt(Math.floor(ax + (bx - ax) * t), Math.floor(ay + (by - ay) * t))) return false;
+  }
+  return true;
+}
+const SUPPLY_STEP = 0.2; // sample spacing of the line test in tiles (finer than any water tile)
 
 /**
  * Exit gate (QA, SL-025): the spot just inside the map edge where the main route leaves the map.

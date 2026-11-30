@@ -18,7 +18,7 @@ import { SOLID_M, PASSIVE_M } from './bots-messing.js';
 const M2 = 'messingkueste';
 
 test('maps: every map is complete and consistent', () => {
-  assert.deepEqual(mapIds(), ['kohlental', 'messingkueste', 'kupferschlucht']);
+  assert.deepEqual(mapIds(), ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss']);
   for (const id of mapIds()) {
     const d = CONFIG.maps[id];
     const m = getMap(id);

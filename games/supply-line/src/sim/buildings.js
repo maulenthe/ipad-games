@@ -84,6 +84,7 @@ export function checkPlacement(state, type, col, row) {
   if (t < 0) return { ok: false, reason: 'Außerhalb der Karte' };
   if (t === TERRAIN.path) return { ok: false, reason: 'Auf dem Pfad kannst du nicht bauen' };
   if (t === TERRAIN.water) return { ok: false, reason: 'Im Wasser kannst du nicht bauen' };
+  if (t === TERRAIN.bridge) return { ok: false, reason: 'Auf der Brücke kannst du nicht bauen' };
   if (buildingAt(state, col, row)) return { ok: false, reason: 'Das Feld ist belegt' };
   if (d.terrain) {
     if (t !== TERRAIN[d.terrain]) return { ok: false, reason: `${d.name} nur auf ${terrainLabel(d.terrain)}` };
@@ -96,7 +97,7 @@ export function checkPlacement(state, type, col, row) {
   return { ok: true };
 }
 
-const TERRAIN_LABELS = { water: 'Wasser', forest: 'Wald', ore: 'Erzader', coal: 'Kohleflöz', oil: 'Ölquelle', copper: 'Kupferader', ground: 'Boden' };
+const TERRAIN_LABELS = { water: 'Wasser', bridge: 'Brücke', forest: 'Wald', ore: 'Erzader', coal: 'Kohleflöz', oil: 'Ölquelle', copper: 'Kupferader', ground: 'Boden' };
 export function terrainLabel(name) {
   return TERRAIN_LABELS[name] ?? name;
 }

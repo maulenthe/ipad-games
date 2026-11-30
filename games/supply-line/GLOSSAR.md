@@ -10,8 +10,11 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Pfad** | Fester Weg, auf dem die Gegner laufen. Auf dem Pfad kann man nicht bauen. | Gegnerpfad, Straße, Weg |
 | **Feld** | Ein Quadrat der Karte (48 px). Reichweiten und Radien zählen in Feldern. | Kachel, Tile |
 | **Rohstofffeld** | Feld mit Rohstoff: Wald, Erzader, Kohleflöz, Ölquelle, Kupferader. | Ressourcenfeld |
-| **Karte** | Spielfeld einer Partie: Kohlental, Messingküste oder Kupferschlucht. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
-| **Steg** | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. | Brücke, Pier |
+| **Karte** | Spielfeld einer Partie: Kohlental, Messingküste, Kupferschlucht oder Rostfluss. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
+| **Steg** | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. Träger nutzen keinen Steg. | Pier |
+| **Fluss** | Wasser, das eine Karte teilt (Rostfluss). Träger kommen nicht über den Fluss, das Netz endet am Ufer. | Strom, Bach |
+| **Brücke** | Übergang über den Fluss. Nur hier reicht das Netz ans andere Ufer. Auf einer Brücke kann man nicht bauen. | Steg, Furt |
+| **Ufer** | Seite des Flusses. „Das andere Ufer“ ist die Seite ohne HQ. | Flussseite |
 | **Nordsteg / Südsteg** | Die 2 Stege der Messingküste. Die Wellenvorschau zählt die Gegner je Steg (kurz: Nord, Süd). | Nordpier, oberer Steg |
 | **Wasser** | Felder am Kartenrand der Messingküste. Im Wasser kann man nicht bauen. | Meer, See (im Spieltext) |
 | **Kreuzung** | Stelle, an der sich 2 Pfade vereinen. Türme an der Kreuzung treffen Gegner von beiden Pfaden. | Knotenpunkt, Abzweig |

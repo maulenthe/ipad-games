@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.31.0 – 2026-11-30 · Karte 4: Rostfluss
+- **Neue Kampagnenkarte:** Gewinne die Kupferschlucht, dann ist der **Rostfluss** frei. 15 Wellen, etwa 25 Minuten.
+- **Die neue Idee: der Fluss.** Ein Fluss teilt die Karte. Träger kommen nicht über das Wasser, auch nicht über die Stege des Pfads. Dein Netz endet am Ufer.
+- **Brücken:** Nur über die 2 Brücken reicht dein Netz ans andere Ufer. Baue ein Depot direkt an die Brücke, dann das nächste am anderen Ufer. Die Netz-Ansicht zeigt genau, welche Felder versorgt sind.
+- **Erz und Kohle liegen drüben:** Dein HQ und der Wald liegen links vom Fluss, Erz, Kohle und das Tor rechts. Panzerkäfer kommen schon ab Welle 5. Ohne Mörser am anderen Ufer bricht die Front.
+- **Herausforderung:** Höchstens 6 Depots. Plane deine Übergänge.
+- Mit dem ersten Depot erklärt eine Karte den Fluss. Der Tipp zu Kette B zeigt dir den Weg über die Brücke.
+
 ## v0.30.0 – 2026-11-30 · Karte 3: Kupferschlucht
 - **Neue Kampagnenkarte:** Gewinne die Messingküste, dann ist die **Kupferschlucht** frei. Der Pfad windet sich um dein HQ, 15 Wellen, etwa 20–25 Minuten.
 - **Die neue Idee: Kette D.** Nach Welle 1 öffnet eine Karte die Kupfermine, die Wickelei und die Tesla-Spule. Kupfer liegt links vom HQ, Kohle rechts. Die Wickelei braucht beides: Dein Netz wächst in zwei Richtungen.
