@@ -7,15 +7,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.31.0.** Stadthinweise bleiben einzeilig. Anschlussfristen stehen vor neuen Stadtankündigungen. Tippe auf die Frist, um den Flughafen zu öffnen.
-- **Spielstand.** Version 24 ergänzt die Stadtkennung im Ereignis. Die Migration erhält bestehende Fristen und Meldungen.
-- **Tests.** Priorität, Spielstände und Anschluss geprüft. Die Kampagnen-Bots prüfen Kauf und Leasing für „Transatlantik“.
+- **Stand v0.32.0.** Die Flugzeugkarten der Route zeigen Typ, Größe und Finanzierung oben. Die zweite Zeile zeigt drei Wochenwerte.
+- **Spielstand.** Version 24. Die Vorschau liest den vorhandenen Routenstand.
+- **Tests.** Wochenwerte, Kauf und Leasing geprüft. Die Kampagnen-Bots prüfen beide Wege für „Transatlantik“.
 
 ## Als Nächstes
 
-1. **Erste Ankunft.** Verkürze die Wartezeit bis zu den ersten Passagieren in Berlin–Paris (QA).
-2. **Europanetz.** Prüfe, dass der dritte Stern weiteres Wachstum verlangt (Balance).
-3. **Freigabe.** Mauritz prüft den Umfang Europa plus „Transatlantik“ und spielt das Spiel auf seinem iPad.
+1. **Frühe Hinweise.** Vermeide doppelte Stadtmeldungen und prüfe die Pleitewarnung im Europanetz in Woche 2 (CEO).
+2. **Erste Ankunft.** Verkürze die Wartezeit bis zu den ersten Passagieren in Berlin–Paris (QA).
+3. **Konkurrenzbild.** Binde die neue Grafik von Nordlicht Air nach der Freigabe des Art-Directors ein.
+4. **Freigabe.** Mauritz entscheidet über Europa plus „Transatlantik“ und spielt auf seinem iPad.
 
 ## Später
 
@@ -34,6 +35,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-038 Kompakte Flugzeugkarten mit Routenvorschau – v0.32.0
 - HT-037 Lesbare Anschlussfristen und Stadtmeldungen – v0.31.0
 - HT-036 Flughafen-Baukasten mit Ausbaubildern und Vorher-Nachher-Werten – v0.30.0
 - HT-035 Kampagnenkapitel „Transatlantik“ mit Widebody und Nordatlantik-Karte – v0.29.0
