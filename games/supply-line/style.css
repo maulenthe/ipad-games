@@ -613,11 +613,13 @@ textarea {
 /* --- Map choice (SL-012) --- */
 /* QA 2026-11-30: 3 compact cards per row (5 maps in 2 rows), difficulty and start in a fixed footer. */
 .panel.maps { width: min(980px, 96vw); max-height: 92vh; }
-.map-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 2px; }
+.map-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 0; }
 .maps .map-card { gap: 4px; padding: 8px 10px; }
 .maps .card-head { display: flex; justify-content: space-between; align-items: center; }
-.maps .card-stars { font-size: 18px; min-height: 18px; }
-.maps .map-card .blurb { font-size: 14px; line-height: 1.3; }
+.maps .card-stars { font-size: 18px; min-height: 18px; line-height: 1; }
+.maps .map-card .blurb { font-size: 14px; line-height: 1.3; -webkit-line-clamp: 4; }
+/* QA 2026-11-30: the whole blurb (up to 4 lines) fits – the preview gives the room. */
+.maps .map-card .map-pic { height: 44px; }
 .panel.maps h2 { margin-bottom: 2px; }
 .panel.maps > p.muted { margin: 2px 0 0; }
 .maps .diff-row { margin-top: 6px; }
@@ -745,6 +747,14 @@ textarea {
 .rp-chart-box { display: flex; flex-direction: column; gap: 3px; }
 .rp-tip { font-size: 13px; color: var(--warn); line-height: 1.3; }
 .rp-tip.idle { color: var(--idle); font-weight: 600; }
+/* Spielgefühl: the bottleneck tip with a button to the tower (≥ 44 px tap target). */
+.rp-tip.rp-dry { display: flex; align-items: center; gap: 10px; }
+.rp-tip.rp-dry span { flex: 1; }
+.rp-go {
+  flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--warn); border-radius: 10px;
+  background: transparent; color: var(--warn); font: 600 14px var(--font); touch-action: manipulation;
+}
+.rp-go:active { transform: scale(.97); }
 /* QA 2026-11-30: a new stage card is the second page of the report (tap anywhere on the report). */
 .rp-next { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px;
   border: 2px solid var(--brass); background: var(--brass-tint); color: var(--text); font-size: 14px; }
@@ -769,7 +779,8 @@ textarea {
 .end-stars .star-list { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 22px; }
 .card-chal { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
 .card-chal .on { color: var(--gold); }
-.map-card.locked .card-chal { visibility: hidden; }
+/* QA 2026-11-30: locked maps show their star goals too (grey), so the next challenge is known before. */
+.map-card.locked .card-chal { opacity: .8; }
 
 /* SL-024 part 2: reason of the defeat with a button to the spot on the map. */
 .end-breach { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin: 8px 0 4px; border: 1.5px solid var(--danger); border-radius: 12px; }

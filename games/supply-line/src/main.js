@@ -81,6 +81,15 @@ const cam = createCamera({
 });
 
 const renderer = createRenderer(canvas);
+
+/** Spielgefühl: „Eine Armbrust stand 14 s ohne Bolzen“ – the tower that stood empty longest in the wave (or ''). */
+function dryLine(dry) {
+  if (!dry) return '';
+  const d = def(dry.type);
+  if (!d?.tower) return '';
+  return `${CONFIG.dryWarning.one[dry.type] ?? d.name} stand ${dry.secs} s ohne ${CONFIG.goods[d.tower.ammo].name}`;
+}
+
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -335,6 +344,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onToggleNet() { netOverlay = !netOverlay; },
   /** Art 2026-11-30: tap on the warning line – the camera shows the tower, its panel gives the advice. */
+  // Also the wave report: „Zeigen ›“ at the bottleneck goes to the tower that stood empty longest.
   onAlertTap(id) {
     const b = state.buildings.find((x) => x.id === id);
     if (!b) return;
@@ -1041,7 +1051,7 @@ function updateUI() {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
       const rep = waveReport(state);
       if (rep && !tutorialActive()) {
-        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '' });
+        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryLine(rep.dry) });
       } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥`, 3200, true); // QA: losses never read like a success
       else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record

@@ -163,7 +163,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
   }
 }
 
-/** Takes ammo for `units` shots-worth (fractional debt for "Munitionseffizienz"). */
+/** Takes ammo for `units` shots-worth (fractional debt for "Sparmunition"). */
 function consumeAmmo(state, b, good, units) {
   b.ammoDebt += ammoUse(state, units) * ammoFactor(state, b); // Sparbetrieb (SL-014)
   const take = Math.min(b.input[good], Math.floor(b.ammoDebt + 1e-9));
@@ -188,6 +188,7 @@ export function stepTowers(state, dt) {
       // Supply rate for the end screen: seconds with ammo and network vs. all tower seconds.
       state.stats.towerTime += dt;
       if (b.status === 'ok' || b.status === 'lowAmmo') state.stats.readyTime += dt;
+      else { const dry = (state.stats.waveDry ??= {}); dry[b.id] = (dry[b.id] ?? 0) + dt; }
     }
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;

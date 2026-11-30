@@ -28,6 +28,7 @@ export const THEME = {
     queuePaper: 'rgba(255,255,255,0.88)',
     queueAlert: '#a32820',
     good: '#3aa05a',
+    goodInk: '#247044',
     accent: '#2f6fdb',
     panel: '#ffffff',
     panelLine: 'rgba(43,45,49,0.10)',

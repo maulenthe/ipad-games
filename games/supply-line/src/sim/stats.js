@@ -20,6 +20,7 @@ export function newStats() {
     readyTime: 0, // ... of which they had ammo and were in the network
     history: [], // per finished (or lost) wave: { wave, lives, gold, leaked, time, earned, delivered, kills, towerTime, readyTime, top }
     waveKills: {}, // tower id -> kills in the running wave (SL-024: best tower of the wave)
+    waveDry: {}, // tower id -> seconds without ammo or network in the running wave (Engpass: which tower)
   };
 }
 
@@ -94,9 +95,16 @@ export function recordWave(state) {
     if (b && (!top || kills > top.kills)) top = { type: b.type, kills };
   }
   s.waveKills = {};
+  // Spielgefühl: the tower that stood empty longest in this wave (ties: lower id) – the report shows it.
+  let dry = null;
+  for (const [id, secs] of Object.entries(s.waveDry ?? {})) {
+    const b = state.buildings.find((x) => x.id === Number(id));
+    if (b && secs >= CONFIG.stats.drySeconds && (!dry || secs > dry.secs)) dry = { id: b.id, type: b.type, secs: Math.round(secs) };
+  }
+  s.waveDry = {};
   s.history.push({
     wave: state.wave, lives: state.lives, gold: state.gold, leaked: s.leaked, time: Math.round(state.time),
-    earned: s.earned, delivered: s.delivered, kills: s.kills, towerTime: s.towerTime, readyTime: s.readyTime, top,
+    earned: s.earned, delivered: s.delivered, kills: s.kills, towerTime: s.towerTime, readyTime: s.readyTime, top, dry,
   });
 }
 
@@ -126,7 +134,7 @@ export function waveReport(state) {
     wave: e.wave, earned: last.earned, lost: last.lost, lives: e.lives,
     delivered: Math.max(0, (e.delivered ?? 0) - (p?.delivered ?? 0)),
     kills: Math.max(0, (e.kills ?? 0) - (p?.kills ?? 0)),
-    supply, short: supply < CONFIG.stats.readyWarn * 100, top: e.top ?? null, series,
+    supply, short: supply < CONFIG.stats.readyWarn * 100, top: e.top ?? null, dry: e.dry ?? null, series,
     idle: last.lost ? idleGold(e.gold ?? 0, e.lives, startLives(state)) : null,
   };
 }

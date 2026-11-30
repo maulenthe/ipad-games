@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.47.0 – 2026-11-30 · Der Engpass hat einen Ort
+- **„Zeigen ›“ in der Bilanz:** Hatten deine Türme in der Welle zu oft keine Munition, nennt die Bilanz jetzt den Turm, der am längsten leer stand, z. B. „Engpass: Eine Armbrust stand 14 s ohne Bolzen.“ Tippe auf „Zeigen ›“. Die Kamera fährt zu diesem Turm und sein Panel öffnet sich. So weißt du sofort, wo ein Depot oder eine Fabrik fehlt.
+- Kurze Pausen unter 3 s zählen nicht. Ein abgerissener Turm zählt nicht.
+- Dein Spielstand bleibt erhalten.
+
+## v0.46.2 – 2026-11-30 · Sparmunition
+- **Kurzer Name in der Forschung:** Der Knoten „Munitionseffizienz“ im Ast Feuerkraft heißt jetzt „Sparmunition“. Der Name passt in eine Zeile, ohne Trennstrich. Die Wirkung bleibt gleich: Türme verbrauchen 20 % weniger Munition.
+
+## v0.46.1 – 2026-11-30 · Ganze Kartentexte in der Kampagne
+- **Beschreibung ganz lesbar:** Im Fenster „Kampagne“ zeigt jede Karte ihre Beschreibung jetzt mit bis zu 4 Zeilen. Vorher endete der Text der Karten 3, 4 und 5 nach 2 Zeilen mit „…“. Das Vorschaubild ist dafür etwas flacher.
+- **Sternziele auch auf gesperrten Karten:** Jede Karte zeigt grau ihre zwei Sternzeilen („Sieg mit mindestens … Leben“, „Herausforderung: …“). So weißt du vorher, welche Herausforderung auf der nächsten Karte wartet.
+
 ## v0.46.0 – 2026-11-30 · Die Welle im Blick
 - **Balken im Wellen-Knopf:** Während der Welle füllt sich unten im Knopf ein grüner Balken. Er zeigt, wie viel der Welle schon geschafft ist. So spürst du, wie die Welle schmilzt.
 - **„Zeigen ›“ führt zur Front:** Tippe während der Welle auf den Knopf. Die Kamera fährt zum vordersten Gegner, also zu dem Gegner mit dem kürzesten Weg zum Tor. Dort entscheidet sich die Welle.

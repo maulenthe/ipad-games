@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.32.0 – 2026-11-30 · Flugzeuge schneller vergleichen
+
+- Vergleiche zusätzliche Sitzplätze, die Änderung des Gewinns und das Ergebnis der Route pro Woche in einer Zeile.
+- Die Flugzeugkarte zeigt, ob die Vorschau den Hangar, Kauf oder Leasing berücksichtigt. Öffne den Vergleich, um die Kosten heute und pro Woche zu sehen.
+
 ## v0.31.0 – 2026-11-30 · Sieh, bis wann eine Stadt Anschluss braucht
 
 - Lies Stadt und Anschlussfrist in einer Zeile. Die rote Frist bleibt sichtbar, wenn das Spiel bereits die nächste Stadt ankündigt.

@@ -7,7 +7,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-040. Endlos wächst ab Nacht 10. Die Morgenbilanz zeigt den Burgverlauf. Die mittlere Bot-Partie endet nach rund 25 Minuten.
 - NK als Nächstes: Kamera nach dem Ostmark-Tutorial. Für die iPad-Freigabe und den Einbau der neuen Gelände-Bilder stehen Prüfungen aus.
-- HT 9/9 im vorgeschlagenen Umfang. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Spieltest stehen aus.
+- 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-038 zeigt die drei wöchentlichen Routeneffekte je Flugzeug in einer Zeile.
+- HT als Nächstes: doppelte Stadtmeldung und Pleitewarnung in Woche 2 prüfen. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
 
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-037 zeigt laufende Anschlussfristen einzeilig. Neue Städte melden sich mit ihrer Kartenfarbe.
 - HT als Nächstes: die erste Ankunft in Berlin–Paris. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
@@ -37,9 +38,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 - 30.11. · NK 8/9 mit NK-036. Der Angriffsdruck in Endlos wächst sichtbar. Fünf Bot-Partien enden bis Nacht 44, Median 36.
 - NK ist nach dem Merge von NK-035 und NK-036 v1.0-Kandidat. Festungsbau-Balance und Mauritz’ Freigabe auf dem iPad stehen aus.
-
-- 30.11. · NK 8/9 mit NK-034. Die Morgenbilanz zeigt, welches Gebäude Schaden nahm. Ein Haken zeigt die unversehrte Burg. Alte Spielstände behalten ihre Berichte.
-- NK als Nächstes: iPad-Spieltest. Das neue Schamanenbild braucht die Freigabe des Art-Directors.
 
 ## Vorschläge an den CEO
 
