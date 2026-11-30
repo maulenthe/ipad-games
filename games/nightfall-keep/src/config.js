@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.28.0',
+  version: '0.29.0',
 };
 
 export const CONFIG = {
@@ -387,7 +387,8 @@ export const CONFIG = {
     victoryNight: 30,
     shortCampaign: 10,
     campaignAssaults: {
-      short: { rounds: [1, 8, 8, 9, 10, 11, 13, 14, 17, 20], interval: 14 },
+      short: { rounds: [1, 8, 8, 9, 10, 11, 13, 14, 17, 20], interval: 14,
+        shieldFormation: { firstNight: 5, count: 3, spacing: 0.25 } },
       citadel: { rounds: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11], interval: 16, intervals: { 6: 6.5 } },
     },
     shieldbearers: { firstNight: 4, lastNight: 8, count: 1 },

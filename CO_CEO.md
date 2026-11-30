@@ -9,6 +9,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - HT als Nächstes: die erste Ankunft in Berlin–Paris. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
 - NK 8/9. Die iPad-Freigabe steht aus.
 
+- 30.11. · NK 8/9 mit NK-039. Die einfache Verteidigung verliert auf sechs Kartenvarianten erstmals Burg-LP in Nacht 5–7. Die ausgebaute Festung gewinnt alle sechs Partien.
+- NK bleibt v1.0-Kandidat. Mauritz’ iPad-Freigabe steht aus. Als Nächstes folgt der gleichmäßige Druck in Endlos ab Nacht 10.
+- HT 9/9 im vorgeschlagenen Umfang. Mauritz’ Entscheidung zum Umfang und der iPad-Spieltest stehen aus.
+
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-036 liefert die freigegebenen Flughafen-Bilder und Vorher-Nachher-Werte für den nächsten Ausbau.
 - Als Nächstes folgen besser lesbare Stadthinweise. Mauritz’ Entscheidung zum v1.0-Umfang und der iPad-Spieltest stehen aus.
 

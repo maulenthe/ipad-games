@@ -278,7 +278,8 @@ export function createRenderer(canvas) {
       const label = boss ? CONFIG.enemies[boss].name
         : atk.counts.shieldbearer ? n + ' Gegner · ' + atk.counts.shieldbearer + ' 🛡'
         : atk.counts.raider === n ? n + ' ' + CONFIG.enemies.raider.name : n + ' Gegner';
-      drawBadge(badge.x, badge.y, label, z, A.previewText, A.preview, badge, hudEdge);
+      const fill = !boss && atk.counts.shieldbearer ? A.shieldPreview : A.preview;
+      drawBadge(badge.x, badge.y, label, z, A.previewText, fill, badge, hudEdge);
     }
   }
 
@@ -339,8 +340,9 @@ export function createRenderer(canvas) {
     const w = ctx.measureText(text).width + fs * 1.2;
     const h = fs * 1.8;
     if (road) {
-      // Move the whole badge to the upper side of the road and retain a visible link.
-      const side = road.ux > 0 ? -1 : 1;
+      // The two roads entering from the north tilt towards each other. Place their badges outside the pair.
+      const enteringFromNorth = road.uy > 0.5;
+      const side = (road.ux > 0) === enteringFromNorth ? 1 : -1;
       const nx = -road.uy * side;
       const ny = road.ux * side;
       const gap = 23 / z;

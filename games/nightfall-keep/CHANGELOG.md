@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.29.0 – 2026-11-30 · Schildträger rücken in Formation an
+
+- In Kronland greift von Nacht 5 bis 8 je eine dichte Schildgruppe an. Magiertürme treffen mehrere Schildträger auf einmal.
+- Dunkle Schilder auf der Karte zeigen die betroffenen Angriffswege. In der Kopfleiste siehst du die Gesamtzahl der Schildträger.
+- Du kannst eine bereits geplante Nacht aus deinem Spielstand wie vorbereitet spielen.
+
 ## v0.28.0 – 2026-11-30 · Sieh, welchen Ausbau du wählst
 
 - Langbogen, Ballista, Feuer und Frost zeigen eigene Bilder vor dem Ausbau und auf der Karte. Auch beim Umrüsten siehst du Bild, Werte und Preis.

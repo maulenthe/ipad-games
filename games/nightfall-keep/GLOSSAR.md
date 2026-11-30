@@ -26,7 +26,7 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Tag** | Phase ohne Zeitablauf. Du baust und planst. | Bauphase |
 | **Nacht** | Phase mit Kampf. Gegner greifen an. | Welle (als Phase), Runde |
 | **Morgen** | Übergang nach einer überstandenen Nacht: Einkommen und Reparatur. | Tagesanbruch |
-| **Wellenvorschau** | Rote Pfeile und Zahlen am Tag. Sie zeigen, über welche Straßen wie viele Gegner kommen. | Angriffsanzeige |
+| **Wellenvorschau** | Pfeile und Zahlen zeigen am Tag, wie viele Gegner über welche Straßen kommen. Dunkle Schilder markieren Schildträger. | Angriffsanzeige |
 | **Erobern** | Eine Region im Nebel für Gold und Truppen zum Reich hinzufügen. | Einnehmen, Kaufen |
 | **Front** | Alle Regionen im Nebel, die an das Reich grenzen. Von dort kommen Gegner. | Grenze (als Begriff) |
 | **Angriffsrichtung** | Eine Straße, über die Gegner aus einer Front-Region kommen. | Spawn, Lane |
