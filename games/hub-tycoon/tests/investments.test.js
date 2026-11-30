@@ -7,7 +7,7 @@ import { weeklyDemand } from '../src/sim/demand.js';
 import { companyValueBreakdown } from '../src/sim/finance.js';
 import { planeCosts } from '../src/sim/fleet.js';
 import { updatePlanes } from '../src/sim/flights.js';
-import { investmentForecasts } from '../src/sim/investments.js';
+import { airportUpgradeEffect, investmentForecasts } from '../src/sim/investments.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createState, monthSettlement, SAVE_VERSION, weekSettlement } from '../src/sim/state.js';
 import { act } from './helpers.js';
@@ -105,4 +105,28 @@ test('v18 keeps previously built upgrades and ledgers through the investment mig
     assert.equal(ledger.loungeRevenue, 0);
   }
   assert.deepEqual(deserialize(serialize(loaded)), loaded);
+});
+
+
+test('airport cards compare the effect and price of the next action', () => {
+  const state = createState(7);
+  state.cash = 10_000_000;
+  state.hubs.push('LON');
+  const airport = state.airports.LON;
+  const expected = {
+    terminal: [480, 630], gates: [3, 4], runway: [100, 125],
+    lounge: [0, 6], marketing: [100, 125], hangar: [100, 80],
+  };
+  for (const [kind, [before, after]] of Object.entries(expected)) {
+    const quote = airportUpgradeEffect(state, 'LON', kind);
+    assert.deepEqual(quote, { level: 0, next: 1, before, after }, kind);
+    assert.equal(airport.upgrades[kind], 0, 'the preview does not build the upgrade');
+    const cash = state.cash;
+    const cost = upgradePrice('LON', airport.upgrades, kind);
+    upgrade(state, 'LON', kind);
+    assert.equal(cash - state.cash, cost, kind);
+    assert.equal(airportUpgradeEffect(state, 'LON', kind).before, after, kind);
+  }
+  assert.deepEqual(airportUpgradeEffect(state, 'LON', 'hangar'), { level: 1, next: 1, before: 80, after: 80 });
+  assert.equal(upgradePrice('LON', airport.upgrades, 'hangar'), null);
 });

@@ -26,6 +26,12 @@ function sprite(name) {
 }
 
 export const planeSpriteNames = { turboprop: 'plane-turboprop', narrow: 'plane-narrowbody', widebody: 'plane-widebody' };
+export const airportFacilitySpriteNames = {
+  gates: 'airport-gates',
+  runway: 'airport-runway-v2',
+  lounge: 'airport-lounge-v2',
+  hangar: 'airport-hangar',
+};
 export const terminalSpriteName = (level) => level ? 'airport-terminal-' + level : null;
 
 export function loadSprite(name) {

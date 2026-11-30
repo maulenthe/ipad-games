@@ -23,6 +23,8 @@ Die Herkunft steht nach der Erzeugung in `assets/ASSETS.md`. Zeichne Flugzeuge u
 
 Die Karte für „Transatlantik“ zeigt die Ostküste Nordamerikas, Grönland und Island. Der Schriftzug „NORDATLANTIK“ kennzeichnet die neue Karte. Küste und Meer nutzen die bestehende Palette.
 
+Die Ausbauwahl zeigt Gates, Startbahn, Lounge und Wartungshangar in Karten mit 56 px großen Bildern. Ungebaute Ausbauten sind grau und nutzen 40 % Deckkraft. Liegt das Bild noch nicht vor, zeigt die Karte ein Canvas-Symbol.
+
 Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Release.
 
 ## Formen und Details

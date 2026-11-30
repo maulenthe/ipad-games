@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.0 – 2026-11-30 · Flughafenausbau auf einen Blick
+
+- Gates, Startbahn, Lounge und Wartungshangar haben eigene Bilder in der Ausbauwahl. Die Karten zeigen Stufe und Preis.
+- Vergleiche vor dem Ausbau die Werte. Ein größeres Terminal zeigt die neuen Warteplätze, auch an einem Hub. Die Startbahn zeigt das neue Abfertigungstempo.
+- Die Lounge zeigt Erlös und Servicewirkung. Beim Wartungshangar siehst du, wie sich die Wartung ändert und wann sich der Ausbau voraussichtlich auszahlt.
+
 ## v0.29.0 – 2026-11-30 · London–New York
 
 - Verdiene in Alpenkreuz einen Stern. Danach kannst du „Transatlantik“ spielen. Verbinde London und New York auf der neuen Nordatlantik-Karte. Ein Schatten und ein Farbpunkt machen Flugzeuge auf der Karte sichtbar.
