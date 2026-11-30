@@ -33,7 +33,7 @@ test('the dawn report keeps losses, the strongest road and pre-repair castle dam
 });
 
 test('skipping a running night produces exactly the same result as watching it', () => {
-  for (const campaign of ['short', 'classic', 'citadel']) {
+  for (const campaign of ['short', 'classic', 'citadel', 'endless']) {
     const state = createState(7, 'normal', campaign);
     const slot = state.slots.find((s) => s.regionId === 0 && s.kind === 'build');
     assert.ok(applyAction(state, { type: 'build', slot: slot.id, building: 'archer' }).ok);
@@ -47,6 +47,38 @@ test('skipping a running night produces exactly the same result as watching it',
     assert.deepEqual(state, watched);
     assert.equal(applyAction(state, { type: 'skipNight' }).ok, false, 'do not collect the same income twice');
   }
+});
+
+test('Endlos remembers the last six nights before repairs even across saving and loading', () => {
+  const state = createState(7, 'normal', 'endless');
+  const cap = CONFIG.nights.endless.reportNights;
+  const maxHp = state.castle.maxHp;
+  for (let night = 1; night <= cap + 1; night++) {
+    startNight(state);
+    state.castle.hp -= night * 10;
+    morning(state);
+    assert.equal(state.castle.hp, maxHp);
+  }
+  const expected = Array.from({ length: cap }, (_, i) => ({ night: i + 2, hp: maxHp - (i + 2) * 10, maxHp }));
+  assert.deepEqual(state.castleHistory, expected);
+  assert.deepEqual(deserialize(serialize(state)).castleHistory, expected);
+});
+
+test('a version 17 Endlos save keeps its exact attack and recovers only the known castle reading', () => {
+  const old = createState(7, 'normal', 'endless');
+  old.night = 10;
+  startNight(old);
+  old.castle.hp -= 37;
+  morning(old);
+  old.saveVersion = 17;
+  delete old.castleHistory;
+  const restored = deserialize(serialize(old));
+  assert.equal(restored.saveVersion, SAVE_VERSION);
+  assert.deepEqual(restored.wave, old.wave);
+  assert.deepEqual(restored.report, old.report);
+  assert.deepEqual(restored.castleHistory, [{ night: 10, hp: old.castle.maxHp - 37, maxHp: old.castle.maxHp }]);
+  startNight(old);
+  assert.deepEqual(deserialize(serialize(old)).castleHistory, []);
 });
 
 test('skipping a losing battle preserves the cause and does not grant income', () => {

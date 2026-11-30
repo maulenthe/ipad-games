@@ -78,7 +78,7 @@ export const THEME = {
   },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
-    raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, hydra: 105, darkness: 112,
+    raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, shaman: 50, hydra: 105, darkness: 112,
   },
   battleLight: { roadOpacity: 0.3, roadWidth: 9, enemyOpacity: 0.2, enemyRadius: 0.6, enemyOffset: 9 },
   // DOM panels (light paper look, also at night).

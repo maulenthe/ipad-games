@@ -25,6 +25,21 @@ const el = (tag, attrs = {}, ...children) => {
   return n;
 };
 
+function castleHistoryChart(history) {
+  if (!history?.length) return null;
+  const bars = history.map(({ night, hp, maxHp }) => {
+    const damage = Math.ceil(maxHp - hp);
+    return el('li', { 'aria-label': `Nacht ${night}, ${fmt(Math.ceil(hp))} von ${fmt(maxHp)} Burg-LP` },
+      el('span', { class: damage ? 'history-damage' : 'history-intact', 'aria-hidden': 'true' }, damage ? '−' + fmt(damage) : '✓'),
+      el('span', { class: 'history-track', 'aria-hidden': 'true' },
+        el('span', { style: `height:${100 * hp / maxHp}%` })),
+      el('span', { 'aria-hidden': 'true' }, fmt(night)));
+  });
+  return el('section', { class: 'report-history' },
+    el('h3', {}, 'Burg-LP der letzten Nächte'),
+    el('ol', { 'aria-label': 'Nächte und Burg-LP vor Reparatur' }, ...bars));
+}
+
 export function createUI(root, handlers) {
   // --- Top bar -------------------------------------------------------------
   const resPill = el('div', { class: 'pill' });
@@ -327,6 +342,7 @@ export function createUI(root, handlers) {
     const castlePoints = fmt(Math.ceil(report.castleHp)) + ' / ' + fmt(report.castleMaxHp);
     const income = reportIncome(report);
     const expansion = reportRegions(state, regions);
+    const history = castleHistoryChart(state?.castleHistory);
     const title = (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night;
     const body = el('div', { class: 'report-body' },
       ...(income ? [income] : []),
@@ -334,6 +350,7 @@ export function createUI(root, handlers) {
         castleIntact ? el('b', { class: 'report-safe' }, '✓ Burg unversehrt · ' + castlePoints + ' LP')
           : el('b', {}, '🏰 ' + castlePoints + ' Burg-LP vor Reparatur' + castleLoss),
         el('meter', { min: 0, max: report.castleMaxHp, value: report.castleHp, 'aria-label': 'Burg-LP vor Reparatur' }))] : []),
+      ...(history ? [history] : []),
       ...(walls ? [el('div', { class: 'report-castle' },
         el('b', {}, '🛡 ' + fmt(report.wallsHeld) + ' / ' + fmt(walls) + ' Straßensperren intakt'),
         el('meter', { class: 'report-walls', min: 0, max: walls, value: report.wallsHeld,
@@ -640,7 +657,7 @@ export function createUI(root, handlers) {
         ...row('Besiegte Gegner', st.kills), ...row('Gebaute Gebäude', st.built),
         ...row('Zerstörte Gebäude', st.lost), ...row('Eroberte Regionen', st.conquered ?? 0),
         ...row('Verdientes Gold', st.goldEarned)),
-      ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, { back: () => showEnd(state) }))] : []),
+      ...(state.report ? [menuButton('Letzte Nacht im Detail', () => showNightReport(state.report, { state, back: () => showEnd(state) }))] : []),
       menuButton('Hauptmenü', openMenu, true),
     );
   }
@@ -736,8 +753,8 @@ export function createUI(root, handlers) {
         objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
       } else if (total === null) {
         const survived = 'Endlos · Überstanden: ' + fmt(state.night - 1);
-        const pressure = Math.round(100 * endlessPressure(state.night + 1));
-        const firstRise = CONFIG.nights.victoryNight + CONFIG.nights.endless.rampEvery;
+        const pressure = 100 * endlessPressure(state.night + 1);
+        const firstRise = CONFIG.nights.endless.firstRampNight;
         const forecast = pressure ? `Nacht ${state.night + 1} · +${fmt(pressure)} % Gegner` : `Mehr Gegner ab Nacht ${firstRise}`;
         objective.replaceChildren(survived, ...(day || night
           ? [el('b', { class: 'endless-pressure' }, forecast)] : []));

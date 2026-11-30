@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { campaignGoalMet, lastNight, victoryResult } from './campaign.js';
 import { synergyBonus } from './synergies.js';
-import { finishNightReport, openNightReport } from './night-report.js';
+import { openNightReport, recordNightReport } from './night-report.js';
 import { planNight } from './waves.js';
 import { castleMaxHp, maxHpOf, buildingDef, conqueredCount } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
@@ -55,7 +55,7 @@ export function morning(state) {
   const won = ended && campaignGoalMet(state);
   if (won) state.result = victoryResult(state);
   if (ended && !won) state.result = { objectiveMissed: true };
-  state.report = finishNightReport(state, ended ? null : morningIncomeSources(state));
+  recordNightReport(state, ended ? null : morningIncomeSources(state));
   const { income } = state.report;
   for (const s of state.slots) {
     const b = s.building;

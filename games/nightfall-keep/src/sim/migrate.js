@@ -2,7 +2,7 @@
 //   1. bump SAVE_VERSION in state.js
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
-import { openNightReport } from './night-report.js';
+import { castleReportEntry, openNightReport } from './night-report.js';
 import { CONFIG } from '../config.js';
 import { createCouncil } from './council.js';
 import { SAVE_VERSION, createState } from './state.js';
@@ -13,6 +13,8 @@ import { buildMap, buildPaths } from './map.js';
 const V13_FIRE_RAIN = Object.freeze({ radius: 75, damage: 40 });
 
 const STEPS = {
+  17: (s) => ({ ...s, castleHistory: s.campaign === 'endless' && s.report?.castleMaxHp > 0
+    ? [castleReportEntry(s.report)] : [] }),
   16: (s) => {
     const log = s.nightReport;
     log.buildingHits = {};

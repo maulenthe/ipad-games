@@ -1,4 +1,5 @@
 import { buildingDef, isRoadBarrier } from './rules.js';
+import { CONFIG } from '../config.js';
 
 export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
@@ -38,7 +39,21 @@ function damagedBuildings(state) {
   return rows.sort((a, b) => b.damage - a.damage);
 }
 
-export function finishNightReport(state, incomeSources = null) {
+export function castleReportEntry(report) {
+  return { night: report.night, hp: report.castleHp, maxHp: report.castleMaxHp };
+}
+
+export function recordNightReport(state, incomeSources = null) {
+  const report = finishNightReport(state, incomeSources);
+  state.report = report;
+  if (state.campaign === 'endless') {
+    const history = state.castleHistory;
+    history.push(castleReportEntry(report));
+    if (history.length > CONFIG.nights.endless.reportNights) history.shift();
+  }
+}
+
+function finishNightReport(state, incomeSources) {
   const log = state.nightReport;
   let strongest = null;
   let damage = 0;

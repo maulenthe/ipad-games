@@ -8,15 +8,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.29.0.** In Kronland greift von Nacht 5 bis 8 je eine dichte Schildgruppe an. Die Wellenvorschau hebt Schildträger hervor.
-- **Spielstand.** Version 17. Der gespeicherte Angriff bleibt erhalten. Die Verstärkung greift beim nächsten Planen einer Nacht.
-- **Tests.** Die einfache Verteidigung verliert auf sechs Kartenvarianten Burg-LP. Steinmauern, Langbögen und Magiertürme gewinnen in rund 26 Minuten.
+- **Stand v0.30.0.** Endlos verstärkt die Angriffe ab Nacht 10. Die Morgenbilanz zeigt sechs Nächte. Der Schamane hat ein eigenes Bild.
+- **Spielstand.** Version 18. Die Migration übernimmt die jüngste bekannte Burg-Bilanz. Der gespeicherte Angriff bleibt spielbar.
+- **Tests.** Fünf Bot-Partien zeigen vor der Niederlage Burgschaden. Die mittlere Partie endet in Nacht 31, nach rund 25 Minuten.
 
 ## Als Nächstes
 
-1. **Endlos-Druck.** Der Angriffsdruck soll ab Nacht 10 gleichmäßig steigen. Zeige die verlorenen Burg-LP in der Morgenbilanz (QA).
-2. **Gegnerbild.** Binde das freigegebene Schamanenbild nach dem Art-Auftrag ein.
-3. **Bauvorschau.** Kennzeichne aktive und mögliche Nachbarschaftsboni (QA).
+1. **Kamera.** Zeige nach dem Ostmark-Tutorial die Burg und alle aktiven Angriffswege (QA).
+2. **Gelände.** Binde Bäume und Rohstofffelder nach der Freigabe des Art-Directors ein.
+3. **Bauvorschau und Morgenbilanz.** Kennzeichne aktive Nachbarschaftsboni. Benenne Straßen und Gebäudestandorte eindeutig (QA).
 4. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
@@ -36,6 +36,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-040 Endlos-Druck, Burgverlauf und Schamanenbild – v0.30.0
 - NK-039 Schildformationen und Wellenvorschau in Kronland – v0.29.0
 - NK-038 Ausbaubilder für Turmpfade, Steinmetz und Steinmauer – v0.28.0
 - NK-037 Festungsbau mit Reichweitenbonus und fester Schaltfläche in der Morgenbilanz – v0.27.0
