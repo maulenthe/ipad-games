@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.23.0 – 2026-11-30 · Sieh auf einen Blick, wo der Angriff läuft
+
+- In der Nacht leuchten die angegriffenen Straßen warm. Ruhige Wege bleiben dunkel. Unter jedem Gegner hebt ein schwacher Lichtschein seine Silhouette hervor.
+- Schildträger, Oger und Fledermäuse haben klare Bilder. Schild, Keule und Flügel verraten, was da auf deine Festung zukommt.
+
 ## v0.22.0 – 2026-11-30 · Mauern halten im Kronland mehr aus
 
 - Die erste Nacht bleibt kurz. In Kronland kommen die Angriffe danach in immer mehr Gruppen. Die letzten Nächte fordern die ganze Festung.
