@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.47.0 – 2026-11-30 · Der Engpass hat einen Ort
+- **„Zeigen ›“ in der Bilanz:** Hatten deine Türme in der Welle zu oft keine Munition, nennt die Bilanz jetzt den Turm, der am längsten leer stand, z. B. „Engpass: Eine Armbrust stand 14 s ohne Bolzen.“ Tippe auf „Zeigen ›“. Die Kamera fährt zu diesem Turm und sein Panel öffnet sich. So weißt du sofort, wo ein Depot oder eine Fabrik fehlt.
+- Kurze Pausen unter 3 s zählen nicht. Ein abgerissener Turm zählt nicht.
+- Dein Spielstand bleibt erhalten.
+
 ## v0.46.2 – 2026-11-30 · Sparmunition
 - **Kurzer Name in der Forschung:** Der Knoten „Munitionseffizienz“ im Ast Feuerkraft heißt jetzt „Sparmunition“. Der Name passt in eine Zeile, ohne Trennstrich. Die Wirkung bleibt gleich: Türme verbrauchen 20 % weniger Munition.
 

@@ -122,6 +122,11 @@ const STEPS = {
     stepChallenge(s);
     return s;
   },
+  // v16 (v0.46) -> v17: seconds without ammo per tower in the running wave (wave report: "Zeigen ›" at the bottleneck).
+  16: (s) => {
+    ensureStats(s);
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

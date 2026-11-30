@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.46.2',
+  version: '0.47.0',
 };
 
 export const CONFIG = {
@@ -550,6 +550,7 @@ export const CONFIG = {
     // QA 2026-11-30: gold that buys this many crossbows while lives are missing counts as "nicht genutzt"
     // (wave report, end screen, HUD gold in orange).
     idleTowers: 3,
+    drySeconds: 3, // Engpass: the wave report shows the tower that stood empty longest, from this many seconds on
     retryTipSeconds: 9, // QA 2026-11-30: "Nochmal" after a defeat shows the reason of the lost match this long
     towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers
     fewResearch: 4, // fewer researched nodes than this: the tip points to the lab

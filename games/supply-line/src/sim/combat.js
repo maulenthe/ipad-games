@@ -188,6 +188,7 @@ export function stepTowers(state, dt) {
       // Supply rate for the end screen: seconds with ammo and network vs. all tower seconds.
       state.stats.towerTime += dt;
       if (b.status === 'ok' || b.status === 'lowAmmo') state.stats.readyTime += dt;
+      else { const dry = (state.stats.waveDry ??= {}); dry[b.id] = (dry[b.id] ?? 0) + dt; }
     }
     b.cooldown = Math.max(0, b.cooldown - dt);
     if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;
