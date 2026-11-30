@@ -2,7 +2,6 @@
 import { CONFIG } from '../config.js';
 import { random } from '../engine/rng.js';
 import { conqueredCount } from './rules.js';
-import { isShortCampaign } from './campaign.js';
 
 /** Waves definition of night n (1-based). Nights past the table reuse the last entry. */
 export function waveDef(n, campaign = 'classic') {
@@ -56,13 +55,14 @@ export function planNight(state, n) {
     }
     return start;
   }
-  const rounds = isShortCampaign(state) ? N.shortAssaults[n - 1] : 1;
+  const schedule = N.campaignAssaults[state.campaign];
+  const rounds = schedule?.rounds[n - 1] ?? 1;
   if (rounds > 1) {
     for (let i = 0; i < rounds; i++) {
       // Rotate the front before switching troop types. Opening patrols stay small.
       const attack = attacks[i % attacks.length];
       const group = def.groups[Math.floor(i / attacks.length) % def.groups.length];
-      addGroup(attack, group, i * N.shortAssaultInterval);
+      addGroup(attack, group, i * schedule.interval);
     }
   } else {
     for (const attack of attacks) {
@@ -75,7 +75,7 @@ export function planNight(state, n) {
   if (def.boss) {
     const attack = attacks.find(({ pathId }) => pathId === bossRoad);
     attack.counts[def.boss] = 1;
-    const arrival = rounds > 1 ? (rounds - 1) * N.shortAssaultInterval : N.bossDelay;
+    const arrival = rounds > 1 ? (rounds - 1) * schedule.interval : N.bossDelay;
     queue.push({ t: arrival, pathId: bossRoad, type: def.boss });
   }
   queue.sort((a, b) => a.t - b.t || a.pathId - b.pathId);

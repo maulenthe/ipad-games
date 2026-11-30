@@ -134,7 +134,7 @@ function rebuild(state) {
 
 /** A sensible player without expansion: towers at attacked fronts, a few houses, palisades. */
 export const turtleBot = {
-  day(state) {
+  day(state, allowTraps = true) {
     rebuild(state);
     defendAgainstShields(state);
     defend(state, 1);
@@ -142,7 +142,7 @@ export const turtleBot = {
     defend(state, 2);
     if (state.night >= 2) walls(state);
     defend(state, 3);
-    traps(state);
+    if (allowTraps) traps(state);
   },
 };
 

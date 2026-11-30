@@ -12,7 +12,7 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 4. [x] **Expansion:** Die Vorschau zeigt Beute, Rohstoffe, Bauplätze, neue Angriffswege und die konkreten Auswirkungen auf Verteidigung und Ertrag.
 5. [x] **Nacht:** Die Verteidigung kämpft automatisch. Überspringe sie mit einer fünf Sekunden langen Zusammenfassung. Die Morgenbilanz zeigt Burgschaden, Sperren, die gefährlichste Straße und die Wirkung der Feuerfallen.
 6. [x] **Kampagne und Endlos:** Überstehe im Kronland zehn Nächte und den Angriff des Nachtkönigs. Erobere in Steinkrone den Steinbruch und baue die Burg vor dem Ende der zehnten Nacht auf Stufe 3 aus. In Endlos zählt jede überstandene Nacht.
-7. [x] **Spielzeit und Balance:** Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. Magiertürme helfen gegen Schildträger. In Steinkrone gewinnt eine Verteidigung, die den Steinbruch erobert und ausbaut. Untätige Reiche verlieren auf beiden Karten früh.
+7. [x] **Spielzeit und Balance:** Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. In Kronland nehmen die Angriffsgruppen bis zum Ende zu. Steinmauern mit Bogentürmen und Langbögen bleiben in den Bot-Tests spielbar. Magiertürme helfen gegen Schildträger. In Steinkrone gewinnt eine Verteidigung, die den Steinbruch erobert und ausbaut. Untätige Reiche verlieren auf beiden Karten früh.
 8. [x] **Bilderbuch:** Gebäude-Sprites und Turmwimpel bleiben auch in der Nacht erkennbar. Die Startkamera zeigt die Festung größer. Beide iPad-Formate sind im Browser geprüft.
 9. [ ] **Freigabe:** Prüfe die vollständige Kampagne, Endlos, Spielstand und Bedienung auf einem iPad.
 

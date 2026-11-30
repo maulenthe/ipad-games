@@ -8,15 +8,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.21.0:** Die Morgenbilanz zeigt Einnahmequellen, Verluste und Ausbauvorschauen für Wald und Steinbruch. Vor der Nacht bleiben Angriffsschilder neben den Straßen sichtbar.
-- **Nächster Schritt:** Mauritz prüft 15 Minuten auf dem iPad. Prüfe anschließend die neuen Gegner-Sprites in Endlos.
-- **Spielstand:** Version 16 ergänzt Einkommen nach Quelle. Alte Bilanzen behalten den Gesamtbetrag. Laufende Nächte bleiben erhalten.
-- **Tests:** Aufteilung und Migration in `night-report.test.js`, Wald und Steinbruch in `expansion.test.js`.
+- **Stand v0.22.0:** Kronland steigert die Zahl der Angriffsgruppen. Steinmauern halten mehr aus, und Feuerfallen kosten 10 Gold.
+- **Nächster Schritt:** Gegnerbilder und Lesbarkeit nachts. Danach kompakte Baukarten und der iPad-Spieltest.
+- **Spielstand:** Version 16. Eine laufende Nacht behält ihren Angriffsplan. Steinkrone behält ihren Takt.
+- **Tests:** Beide Strategien bestehen Kronland bei 1×. Der Test mit 1,5-fachem Druck prüft Mauern, Langbögen und den Nutzen von Fallen.
 
 ## Als Nächstes
 
-1. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
-2. **Gegnerbilder.** Prüfe die fertigen Gegner-Sprites in Endlos, einschließlich des bestellten PNGs für die Finsternis.
+1. **Nachtlesbarkeit.** Binde die freigegebenen Gegnerbilder ein und trenne beleuchtete Angriffsrouten von ruhigen Straßen.
+2. **Baukarten.** Zeige Bild, Kosten und Wirkung auf fünf kompakten Karten.
+3. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
 
@@ -35,6 +36,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-032 Kronland-Balance und Feuerfalle – v0.22.0
 - NK-030 Morgenbilanz mit Einkommen, Verlusten und Eroberungsvergleich – v0.21.0
 
 - NK-029 Mittige Startkamera und unterscheidbare Gegner – v0.20.0

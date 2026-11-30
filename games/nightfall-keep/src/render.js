@@ -491,6 +491,12 @@ export function createRenderer(canvas) {
     const { x, y, building } = slot;
     const def = buildingDef(building.type, building.level, building.path);
     const charged = blend > 0.5 ? building.charges : def.charges;
+    if (charged && !building.cd) {
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(glow, x - 34, y - 34, 68, 68);
+      ctx.restore();
+    }
     if (!drawSprite(ctx, trapSprite, x, y, 60)) {
       shadow(x + 2, y + 7, 22, 9);
       oval(ctx, x, y + 1, 22, 14, P.stone);
@@ -500,8 +506,11 @@ export function createRenderer(canvas) {
     for (let i = 0; i < def.charges; i++) {
       ctx.fillStyle = i < charged ? A.light : A.ruin;
       ctx.beginPath();
-      ctx.arc(x + (i - (def.charges - 1) / 2) * 9, y + 19, 3, 0, TAU);
+      ctx.arc(x + (i - (def.charges - 1) / 2) * 11, y + 21, 3.8, 0, TAU);
       ctx.fill();
+      ctx.strokeStyle = A.woodDark;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
   }
 

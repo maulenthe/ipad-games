@@ -5,6 +5,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 30.11. · NK 8/9 mit NK-032. Kronland steigert den Druck über zehn Nächte. Steinmauern und Langbögen halten in je fünf Bot-Partien stand. Feuerfallen kosten 10 Gold.
+- NK als Nächstes: freigegebene Gegnerbilder, kompakte Baukarten und der echte iPad-Spieltest.
+
 - 30.11. · HT 6/9 mit HT-032. Die ersten zwei Flugzeuge sind im Freien Spiel in der Grundgebühr enthalten. Die Pleite-Warnung ist lesbar und nennt die Wochen.
 - Zwei Turboprops auf Berlin–Paris tragen im Klassisch- und Billigprofil. Ein Turboprop auf London–Paris trägt mit Premium. HT-031 wartet als Branch auf die Freigabe der Startwirtschaft.
 - NK 8/9. Die Morgenbilanz ist übernommen. Die iPad-Freigabe bleibt offen.
@@ -54,8 +57,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 29.11., 23:29 · NK 4/9 in NK-024: Wald und Steinbruch zeigen unterschiedliche Pläne in der Vorschau. Das Wachtor belohnt nahe Truppen.
 - HT 5/9 auf main nach #36. Kauf und Leasing folgen im nächsten HT-Paket.
 - NK als Nächstes: Fallen, Siegbedingungen je Karte und Endlosmodus. Risiko für die Freigabe: Test auf echtem iPad steht aus.
-
-- HT als Nächstes nach dem neuen Spieltest: Städte-Takt, ruhige Nachfrage und Unternehmenswert. Konkurrenz folgt danach.
 
 ## Vorschläge an den CEO
 

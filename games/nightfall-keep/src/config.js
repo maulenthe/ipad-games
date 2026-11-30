@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.21.0',
+  version: '0.22.0',
 };
 
 export const CONFIG = {
@@ -15,7 +15,7 @@ export const CONFIG = {
     distance: 132,
     bonuses: {
       house: { neighbor: 'farm', effect: 'income', amount: 3 },
-      archer: { neighbor: 'palisade', effect: 'range', amount: 28 },
+      archer: { neighbor: 'palisade', effect: 'range', amount: 80 },
       palisade: { neighbor: 'barracks', effect: 'armor', amount: 0.2 },
     },
   },
@@ -209,7 +209,7 @@ export const CONFIG = {
       desc: 'Sperrt die Straße. Truppen am Wachtor treffen härter.',
     },
     fireTrap: {
-      name: 'Feuerfalle', icon: '♨', slot: 'wall', cost: 18, hp: 50, blocksRoad: false,
+      name: 'Feuerfalle', icon: '♨', slot: 'wall', cost: 10, hp: 50, blocksRoad: false,
       triggerRadius: 38, blastRadius: 75, damage: 40, charges: 2, cooldown: 18,
       desc: 'Bodengegner lösen die Falle aus. Sie trifft Gegner im Kreis. Die Straße bleibt offen.',
     },
@@ -274,8 +274,8 @@ export const CONFIG = {
     },
     palisade: {
       stone: [
-        { name: 'Steinmauer', cost: 10, hp: 330, desc: 'Hält mehr Angriffe aus.' },
-        { cost: 18, hp: 540 },
+        { name: 'Steinmauer', cost: 8, hp: 460, desc: 'Hält mehr Angriffe aus.' },
+        { cost: 15, hp: 740 },
       ],
       spikes: [
         { name: 'Stachelwall', cost: 12, hp: 220, thorns: 5, desc: 'Verletzt Gegner, wenn sie den Stachelwall angreifen.' },
@@ -386,8 +386,10 @@ export const CONFIG = {
   nights: {
     victoryNight: 30,
     shortCampaign: 10,
-    shortAssaults: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11],
-    shortAssaultInterval: 16,
+    campaignAssaults: {
+      short: { rounds: [1, 8, 8, 9, 10, 11, 13, 14, 17, 20], interval: 14 },
+      citadel: { rounds: [1, 8, 8, 9, 9, 10, 10, 10, 11, 11], interval: 16 },
+    },
     shieldbearers: { firstNight: 4, lastNight: 8, count: 1 },
     starCastleShare: 0.5,
     summarySeconds: 5,

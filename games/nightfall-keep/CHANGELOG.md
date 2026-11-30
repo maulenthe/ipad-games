@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.22.0 – 2026-11-30 · Mauern halten im Kronland mehr aus
+
+- Die erste Nacht bleibt kurz. In Kronland kommen die Angriffe danach in immer mehr Gruppen. Die letzten Nächte fordern die ganze Festung.
+- Steinmauern halten länger und sind günstiger auszubauen. Bogentürme nahe Palisaden decken mehr von der Straße ab.
+- Feuerfallen kosten 10 Gold. Einsatzbereite Fallen leuchten. Die Punkte unter der Falle zeigen ihre verbleibenden Ladungen.
+
 ## v0.21.0 – 2026-11-30 · Die Morgenbilanz zeigt den nächsten Ausbau
 
 - Ein Balken zeigt, wie viel Gold von der Burg, aus Häusern, aus anderen Gebäuden und vom Kronrat kommt.
