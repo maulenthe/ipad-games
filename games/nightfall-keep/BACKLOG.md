@@ -8,16 +8,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-11-30)
 
-- **Stand v0.22.0:** Kronland steigert die Zahl der Angriffsgruppen. Steinmauern halten mehr aus, und Feuerfallen kosten 10 Gold.
-- **Nächster Schritt:** Gegnerbilder und Lesbarkeit nachts. Danach kompakte Baukarten und der iPad-Spieltest.
+- **Stand v0.23.0:** Angriffswege leuchten nachts. Schildträger, Oger und Fledermäuse nutzen freigegebene Gegnerbilder.
+- **Nächster Schritt:** Kompakte Baukarten, dann der iPad-Spieltest. Der Art-Director bereitet ein neues Schamanenbild vor.
 - **Spielstand:** Version 16. Eine laufende Nacht behält ihren Angriffsplan. Steinkrone behält ihren Takt.
 - **Tests:** Beide Strategien bestehen Kronland bei 1×. Der Test mit 1,5-fachem Druck prüft Mauern, Langbögen und den Nutzen von Fallen.
 
 ## Als Nächstes
 
-1. **Nachtlesbarkeit.** Binde die freigegebenen Gegnerbilder ein und trenne beleuchtete Angriffsrouten von ruhigen Straßen.
-2. **Baukarten.** Zeige Bild, Kosten und Wirkung auf fünf kompakten Karten.
-3. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+1. **Baukarten.** Zeige Bild, Kosten und Wirkung auf fünf kompakten Karten.
+2. **Freigabe.** Mauritz prüft die Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+3. **Gegnerbild.** Binde das nächste Schamanenbild nach Freigabe ein.
 
 ## Später
 
@@ -36,6 +36,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-033 Nachtlesbarkeit und freigegebene Gegnerbilder – v0.23.0
 - NK-032 Kronland-Balance und Feuerfalle – v0.22.0
 - NK-030 Morgenbilanz mit Einkommen, Verlusten und Eroberungsvergleich – v0.21.0
 

@@ -72,11 +72,14 @@ export const THEME = {
     groveDay: '#496a4c', groveNight: '#31465b',
     leafDay: '#9aba65', leafNight: '#637991',
     flowerDay: '#f9d996', flowerNight: '#697dad',
-    pathDay: '#f7e5bd', pathNight: '#77899d',
+    pathDay: '#f7e5bd',
     enemyCowl: '#443454',
   },
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
-  enemySpriteSize: { raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, hydra: 105, darkness: 112 },
+  enemySpriteSize: {
+    raider: 45, wolf: 40, ram: 58, king: 112, shieldbearer: 64, ogre: 72, bat: 50, hydra: 105, darkness: 112,
+  },
+  battleLight: { roadOpacity: 0.3, roadWidth: 9, enemyOpacity: 0.2, enemyRadius: 0.6, enemyOffset: 9 },
   // DOM panels (light paper look, also at night).
   ui: {
     panel: '#fbf7ef',
