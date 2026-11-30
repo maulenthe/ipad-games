@@ -62,7 +62,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 
 ### SL-029 v1.0-Abschluss (Checkliste 9)
 - [x] Balance aller Kampagnenkarten und Schwierigkeiten per Bot (Messung in `BALANCE.md`): Eisern in der Kampagne mit Gegner-LP wie Normal und 10 Leben. (v0.37.0)
-- [ ] Politur-Pass nach STANDARDS §9.
+- [x] Politur-Pass nach STANDARDS §9: alle 5 Karten bei 1180×820 bis zum Endfenster geprüft. (v0.44.1)
 
 ### SL-035 Befunde vom 30.11. (Balance, Art, QA)
 - [x] Armbrust-Ausbau lohnt sich mehr als eine weitere Armbrust, Bot `mixed` gewinnt Kohlental. (v0.38.0)
