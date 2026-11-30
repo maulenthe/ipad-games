@@ -6,11 +6,11 @@ import { playGame, solidBot } from './helpers.js';
 
 const seeds = [3, 7, 13, 17, 31];
 
-test('Endlos gains 40 percent of the base enemies every other night after the campaign', () => {
+test('Endlos gains 50 percent of the base enemies every other night after the campaign', () => {
   assert.equal(endlessPressure(31), 0);
-  assert.equal(endlessPressure(32), 0.40);
-  assert.equal(endlessPressure(33), 0.40);
-  assert.equal(endlessPressure(34), 0.80);
+  assert.equal(endlessPressure(32), 0.50);
+  assert.equal(endlessPressure(33), 0.50);
+  assert.equal(endlessPressure(34), 1);
   const early = planNight(createState(7, 'normal', 'endless'), 31);
   const late = planNight(createState(7, 'normal', 'endless'), 34);
   assert.ok(waveTotal(late) > waveTotal(early));

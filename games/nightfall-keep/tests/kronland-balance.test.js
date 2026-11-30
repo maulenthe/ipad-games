@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
+import { applyAction } from '../src/sim/actions.js';
 import { createState } from '../src/sim/state.js';
 import { planNight, waveTotal } from '../src/sim/waves.js';
-import { archerCampaignBot, playGame, turtleBot, wallCampaignBot } from './helpers.js';
+import { archerCampaignBot, runNight, turtleBot, wallCampaignBot } from './helpers.js';
 
 const seeds = [3, 7, 13, 17, 31];
 
@@ -22,13 +23,41 @@ test('at 1.5 times pressure stone walls match longbows and choosing fire traps i
   const previous = difficulty.enemies;
   difficulty.enemies = 1.5;
   try {
-    const wins = bot => seeds.filter(seed => playGame(createState(seed, 'hard', 'short'), bot).phase === 'won').length;
-    const walls = wins(wallCampaignBot);
-    const bows = wins(archerCampaignBot);
-    const withTraps = wins(turtleBot);
-    const withoutTraps = wins({ day: state => turtleBot.day(state, false) });
-    assert.ok(walls >= bows && walls > 0, 'with stone walls ' + walls + ', with longbows ' + bows);
-    assert.ok(withTraps > withoutTraps, 'with fire traps ' + withTraps + ', without them ' + withoutTraps);
+    const results = bot => seeds.map(seed => {
+      const state = createState(seed, 'hard', 'short');
+      let castleHp = state.castle.hp;
+      while (state.phase === 'day') {
+        bot.day(state);
+        runNight(state);
+        castleHp = Math.min(castleHp, state.report.castleHp);
+      }
+      const paths = new Set(state.slots.map(({ building }) => building?.path).filter(Boolean));
+      return { won: state.phase === 'won', castleHp, paths };
+    });
+    const median = outcomes => outcomes.map(result => result.castleHp).sort((a, b) => a - b)[Math.floor(seeds.length / 2)];
+    const fortifiedLongbows = {
+      day(state) {
+        for (const { id, building } of state.slots) {
+          if (building?.type === 'archer' && !building.ruined && building.level < 3) {
+            applyAction(state, { type: 'upgrade', slot: id, path: 'longbow' });
+          }
+        }
+        wallCampaignBot.day(state);
+      },
+    };
+    const walls = results(wallCampaignBot);
+    const bows = results(archerCampaignBot);
+    const combined = results(fortifiedLongbows);
+    const wallWins = walls.filter(result => result.won).length;
+    const bowWins = bows.filter(result => result.won).length;
+    const withTraps = median(results(turtleBot));
+    const withoutTraps = median(results({ day: state => turtleBot.day(state, false) }));
+    assert.ok(wallWins >= bowWins && wallWins > 0, 'with stone walls ' + wallWins + ', with longbows ' + bowWins);
+    assert.ok(median(walls) >= median(bows) * 0.9, `stone walls ${median(walls)} LP, longbows ${median(bows)} LP`);
+    assert.ok(combined.every(({ won, paths }) => won && paths.has('stone') && paths.has('longbow')));
+    assert.ok(median(combined) >= median(bows),
+      `fortified longbows ${median(combined)} LP, pure longbows ${median(bows)} LP`);
+    assert.ok(withTraps > withoutTraps, `with fire traps ${withTraps} LP, without them ${withoutTraps} LP`);
   } finally {
     difficulty.enemies = previous;
   }

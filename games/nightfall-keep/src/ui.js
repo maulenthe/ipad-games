@@ -61,12 +61,15 @@ export function createUI(root, handlers) {
   const modal = el('div', { class: 'modal hidden' });
   root.append(modal);
   let modalLocked = false;
-  function openModal(...content) {
+  function openModalPanel(panel) {
     modalLocked = false;
     const wasClosed = modal.classList.contains('hidden');
-    modal.replaceChildren(el('div', { class: 'panel' }, ...content));
+    modal.replaceChildren(panel);
     modal.classList.remove('hidden');
     if (wasClosed) handlers.onModal?.(true);
+  }
+  function openModal(...content) {
+    openModalPanel(el('div', { class: 'panel' }, ...content));
   }
   function closeModal() {
     if (modal.classList.contains('hidden')) return;
@@ -290,17 +293,19 @@ export function createUI(root, handlers) {
         : report.seconds === undefined ? 'Die frühere Bilanz enthält Einkommen und Ruinen.'
           : report.troopsLost ? 'Burg und Gebäude blieben unbeschädigt.' : 'Keine Verluste.');
     }
-    const shown = buildings.slice(0, 3);
+    const rows = buildings.map(({ type, name, direction, damage, ruined, multipleDirections }) => {
+      const label = multipleDirections && direction ? `${name} · vor allem aus ${direction}`
+        : direction ? `${direction} · ${name}` : name;
+      return el('li', {}, el('span', {}, CONFIG.buildings[type].icon + ' ' + label),
+        el('b', {}, ruined ? 'Zerstört' : '−' + fmt(Math.ceil(damage)) + ' LP'));
+    });
+    const extra = rows.slice(2);
     return el('section', { class: 'report-damage' },
       el('h3', {}, report.buildingHitsPartial ? 'Gebäudeschäden seit dem Laden' : 'Gebäudeschäden'),
-      el('ul', {}, ...shown.map(({ type, name, direction, damage, ruined, multipleDirections }) => {
-        const label = multipleDirections && direction ? `${name} · vor allem aus ${direction}`
-          : direction ? `${direction} · ${name}` : name;
-        return el('li', {}, el('span', {}, CONFIG.buildings[type].icon + ' ' + label),
-          el('b', {}, ruined ? 'Zerstört' : '−' + fmt(Math.ceil(damage)) + ' LP'));
-      })),
-      ...(buildings.length > shown.length
-        ? [el('small', {}, `Weitere beschädigte Gebäude: ${fmt(buildings.length - shown.length)}`)] : []));
+      el('ul', {}, ...rows.slice(0, 2)),
+      ...(extra.length ? [el('details', {},
+        el('summary', {}, `+ ${fmt(extra.length)} weitere Gebäudeschäden`),
+        el('ul', {}, ...extra))] : []));
   }
 
   function showNightReport(report, { advice = '', back = null, regions = [], state = null } = {}) {
@@ -320,7 +325,8 @@ export function createUI(root, handlers) {
     const castlePoints = fmt(Math.ceil(report.castleHp)) + ' / ' + fmt(report.castleMaxHp);
     const income = reportIncome(report);
     const expansion = reportRegions(state, regions);
-    openModal(el('h2', {}, (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night),
+    const title = (report.castleHp === 0 ? 'Nachtbilanz · Nacht ' : 'Morgenbilanz · Nacht ') + report.night;
+    const body = el('div', { class: 'report-body' },
       ...(income ? [income] : []),
       ...(report.castleMaxHp ? [el('div', { class: 'report-castle' },
         castleIntact ? el('b', { class: 'report-safe' }, '✓ Burg unversehrt · ' + castlePoints + ' LP')
@@ -335,8 +341,13 @@ export function createUI(root, handlers) {
       reportDamage(report),
       ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
       ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
-      ...(expansion ? [expansion] : []),
-      menuButton(back ? 'Zum Ergebnis' : 'Schließen', back ?? closeModal, true));
+      ...(expansion ? [expansion] : []));
+    openModalPanel(el('div', {
+      class: 'panel report-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'night-report-title',
+    },
+      el('header', { class: 'report-header' }, el('h2', { id: 'night-report-title' }, title)),
+      body,
+      el('footer', { class: 'report-actions' }, menuButton(back ? 'Zum Ergebnis' : 'Weiterbauen', back ?? closeModal, true))));
   }
 
   function showCouncil(state) {
