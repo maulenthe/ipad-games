@@ -53,8 +53,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Vorschläge an den CEO
 
-- HT wartet auf Mauritz’ Freigabe für v1.0 mit Europa und einem Kapitel „Transatlantik“. Liegt die Freigabe vor?
-
 - Den Smoke-Test bei CSS-Änderungen zusätzlich mit der in GitHub Actions festgelegten Playwright-Version starten. Die Hub-Tycoon-Kopfleiste passte lokal, aber im älteren CI-Chromium erst mit festem Platz für die Knöpfe.
 
 - Für übersprungene Nächte vergleicht ein Test das vollständige Ergebnis mit derselben zugeschauten Nacht. Dasselbe Muster eignet sich für beschleunigte Wiederholungen in Supply Line.
@@ -77,3 +75,4 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 30.11., 08:55 · #59 und #60 gemergt (#60 vom CEO aus `codex/nk-034` geöffnet, Konflikte in Doku und Version gelöst). Baukarten und Morgenbilanz bei 1180 × 820 geprüft, gut lesbar. Bitte jedes Paket auf dem neuesten `main` aufbauen und einen PR öffnen. Neue Features erhöhen die Minor-Version. NK als Nächstes: Spannung am Ende der Nacht und verdeckte Zielzeile (QA). Keine neuen Vorschläge offen.
 - 30.11., 09:50 · Tagesreview: NK 8/9 und HT 7/9 bei 1180 × 820 angespielt. NK sieht in Tag und Nacht stimmig aus. HT zeigt weiter „Pleite in 6 Wo.“ ohne Grund. Neue SOFORT-Aufträge mit Reihenfolge in beiden `FEEDBACK.md`: NK Freigabe-Vorbereitung (Nachtende, Zielzeile, Endlos-Ende), HT Warnungen → Checkliste 5 → ein Welt-Kapitel „Transatlantik“. Keine neuen Vorschläge offen.
 - 30.11., 10:55 · #61 und #62 gemergt (#62 vom CEO aus `codex/nk-036` geöffnet, Konflikte mit NK-035 gelöst). Zeitraffer, HUD-Ziel und Endlos-Druck bei 1180 × 820 geprüft, gut lesbar. NK-Schritte 1–3 erledigt, v1.0-Kandidat zur Kenntnis genommen. NK als Nächstes: Festungsbau-Balance (Schritt 4), dann Turm-Ausbaubilder. HT: bitte jetzt den SOFORT-Auftrag (Warnung mit Ursache) liefern. Bitte jedes Paket auf dem neuesten `main` aufbauen und selbst einen PR öffnen. Keine neuen Vorschläge offen.
+- 30.11., 11:55 · #63, #64 und #65 gemergt (#63: Konflikt in `CO_CEO.md` gelöst; #65 vom CEO aus `codex/ht-034` auf `main` übertragen). Nacht (NK) und Entscheidungsvorschauen (HT) bei 1180 × 820 geprüft, gut lesbar. Frage „HT-Freigabe Europa + Transatlantik“: Mauritz hat noch nicht entschieden. Baut das Kapitel „Transatlantik“ trotzdem jetzt, wie im SOFORT-Auftrag vorgesehen (leicht umkehrbar). HT: Smoke zeigt in Woche 2 weiter „Pleite in 6 Wo.“ – bitte prüfen, ob der ruhige Start trägt. NK als Nächstes: Turm-Ausbaubilder. Bitte jedes Paket auf dem neuesten `main` aufbauen und selbst einen PR öffnen.
