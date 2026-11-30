@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.29.0',
+  version: '0.30.0',
 };
 
 export const CONFIG = {
@@ -555,7 +555,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht'],
     stars: { lives: 0.75 },
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
@@ -664,6 +664,53 @@ export const CONFIG = {
         tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
         // Third star: no master tier – the mix of chains A, B and C has to carry the map.
         challenge: { kind: 'maxTier', n: 2 },
+      },
+    },
+    // SL-032 map 3: the new idea is chain D. Copper lies west, coal east of the HQ – the winder needs
+    // both, so the network has to grow in two directions. Flyers and shield bearers suit the Tesla coil.
+    kupferschlucht: {
+      name: 'Kupferschlucht',
+      blurb: 'Der Pfad windet sich um das HQ. Kupfer liegt links, Kohle rechts. Flieger und Schildträger kommen früh.',
+      cols: 40,
+      rows: 26,
+      path: [[3, 26], [3, 15], [16, 15], [16, 5], [27, 5], [27, 18], [36, 18], [36, -1]],
+      hq: { col: 21, row: 9 },
+      camera: { col: 20, row: 11 },
+      resources: {
+        forest: [[23, 11, 2, 3], [19, 12, 2, 2], [8, 18, 3, 3], [30, 7, 3, 2], [11, 4, 3, 3]],
+        ore: [[32, 8, 2, 2]],
+        coal: [[29, 11, 2, 3]],
+        oil: [[38, 22, 2, 2]],
+        copper: [[12, 9, 2, 2]],
+      },
+      where: {
+        forest: 'neben dem HQ',
+        chainB: 'Erz und Kohle liegen rechts vom HQ hinter dem Pfad. Baue Depots bis dorthin.',
+        chainC: 'Die Ölquelle liegt ganz rechts unten. Baue Depots bis dorthin.',
+        chainD: 'Kupfer liegt links vom HQ, Kohle rechts. Die Wickelei braucht beides: Baue Depots in beide Richtungen.',
+      },
+      wonTip: 'Die Kupferschlucht hält. Deine Spulen haben die Flieger vom Himmel geholt.',
+      campaign: {
+        // startTech: research the player brings from the earlier maps (chain B from map 2; chain C is
+        // only the path to chain D – this map has no oil near the HQ).
+        startTech: ['chainB', 'chainC', 'chainD'],
+        waves: [
+          1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['flyer', 6, 1, 6]] }, 7,
+          { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, { wave: 10, add: [['flyer', 8, 0.9, 6], ['shield', 4, 1.6, 12]] }, 11,
+          { wave: 12, add: [['shield', 6, 1.4, 8]] }, 13, { wave: 14, add: [['shield', 6, 1.4, 10]] },
+          { wave: 15, add: [['flyer', 10, 0.8, 6], ['colossus', 1, 1, 26]] },
+        ],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        // Third star: few, strong towers – Tesla coils that hit many enemies at once.
+        challenge: { kind: 'maxTowers', n: 12 },
+        learn: [
+          {
+            id: 'coils', opens: ['coppermine', 'winder', 'tesla'], when: { after: 1 }, locked: 'Kommt nach Welle 1.',
+            title: 'Neu: Kette D und Tesla-Spule', icon: 'tesla',
+            text: 'Die Kupfermine fördert Kupfer. Die Wickelei macht aus Kupfer und Kohle Spulen. Die Tesla-Spule schießt Blitze, die auf weitere Gegner springen.',
+            tip: 'Kupfer liegt links, Kohle rechts vom HQ. Baue Depots in beide Richtungen. Tesla trifft auch Flieger.',
+          },
+        ],
       },
     },
   },

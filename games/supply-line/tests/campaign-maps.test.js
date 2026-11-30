@@ -50,10 +50,12 @@ test('the last campaign wave of every map brings a boss; endless goes on with th
 test('a campaign map offers only its research; the lists are closed under requires', () => {
   for (const id of CONFIG.campaign.order) {
     const list = CONFIG.maps[id].campaign.tech;
-    for (const n of list) {
+    const brought = CONFIG.maps[id].campaign.startTech ?? []; // SL-032: research from earlier maps
+    for (const n of [...list, ...brought]) {
       assert.ok(CONFIG.tech.nodes[n], `${id}: ${n} exists`);
-      for (const r of CONFIG.tech.nodes[n].requires) assert.ok(list.includes(r), `${id}: ${n} needs ${r}`);
+      for (const r of CONFIG.tech.nodes[n].requires) assert.ok(list.includes(r) || brought.includes(r), `${id}: ${n} needs ${r}`);
     }
+    for (const n of brought) assert.ok(!list.includes(n), `${id}: ${n} is brought along, not researched again`);
   }
   const s = camp(K);
   s.fp = 1000;

@@ -10,7 +10,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Pfad** | Fester Weg, auf dem die Gegner laufen. Auf dem Pfad kann man nicht bauen. | Gegnerpfad, Straße, Weg |
 | **Feld** | Ein Quadrat der Karte (48 px). Reichweiten und Radien zählen in Feldern. | Kachel, Tile |
 | **Rohstofffeld** | Feld mit Rohstoff: Wald, Erzader, Kohleflöz, Ölquelle, Kupferader. | Ressourcenfeld |
-| **Karte** | Spielfeld einer Partie: Kohlental oder Messingküste. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
+| **Karte** | Spielfeld einer Partie: Kohlental, Messingküste oder Kupferschlucht. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
 | **Steg** | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. | Brücke, Pier |
 | **Nordsteg / Südsteg** | Die 2 Stege der Messingküste. Die Wellenvorschau zählt die Gegner je Steg (kurz: Nord, Süd). | Nordpier, oberer Steg |
 | **Wasser** | Felder am Kartenrand der Messingküste. Im Wasser kann man nicht bauen. | Meer, See (im Spieltext) |
