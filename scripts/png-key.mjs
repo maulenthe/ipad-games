@@ -65,13 +65,15 @@ export function encodePng({ w, h, rgba }) {
 // How magenta a pixel is: 0 = not at all, 255 = pure #FF00FF.
 const mag = (d, o) => Math.max(0, Math.min(d[o], d[o + 2]) - d[o + 1]);
 
-// Flood-fill the magenta background from the image border (so magenta-ish parts inside the subject stay),
-// then soften and despill the one-pixel rim. Returns the number of pixels made transparent.
-export function keyMagenta(img, hard = 110, soft = 35) {
+// Flood-fill the magenta background from the image border and from near-pure magenta pockets
+// (so only faintly magenta parts of the subject stay), then soften and despill the one-pixel rim. Returns the number of pixels made transparent.
+export function keyMagenta(img, hard = 110, soft = 35, pocket = 180) {
   const { w, h, rgba: d } = img; const seen = new Uint8Array(w * h); const stack = [];
   const push = (i) => { if (!seen[i] && mag(d, i * 4) >= hard) { seen[i] = 1; stack.push(i); } };
   for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
   for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+  // Near-pure magenta pockets enclosed by the subject (between beams, under roofs) are background too.
+  for (let i = 0; i < w * h; i++) if (!seen[i] && mag(d, i * 4) >= pocket) { seen[i] = 1; stack.push(i); }
   let cut = 0;
   while (stack.length) {
     const i = stack.pop(); d[i * 4 + 3] = 0; cut++;

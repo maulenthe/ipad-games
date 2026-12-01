@@ -52,7 +52,9 @@ for (const slug of (await readdir(ROOT))) {
       try { err = JSON.parse(t).error || {}; } catch { /* not JSON */ }
       // Model exists but cannot do transparency: ask for a magenta background and cut it out ourselves.
       if (err.param === 'background' && body.background === 'transparent') {
-        res = await call(m, { ...body, background: 'opaque', prompt: `${body.prompt}\n\n${KEY_PROMPT}` });
+        // The word "transparent" makes the model paint a fake checkerboard, so it is replaced by the key color.
+        const prompt = body.prompt.replace(/(a |an )?(fully )?transparent (png )?background/gi, 'flat pure magenta (#FF00FF) background');
+        res = await call(m, { ...body, background: 'opaque', prompt: `${prompt}\n\n${KEY_PROMPT}` });
         keyed = res.ok;
         if (res.ok || ![400, 404].includes(res.status)) break;
         continue;

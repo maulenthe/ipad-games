@@ -7,6 +7,10 @@ on:
     branches: [main]
     paths: ['games/*/assets/requests*.json', 'games/*/assets/style.txt']
   workflow_dispatch:
+    inputs:
+      max:
+        description: 'Höchstzahl neuer Bilder in diesem Lauf'
+        default: '8'
 
 permissions:
   contents: write
@@ -31,6 +35,7 @@ jobs:
           IMAGE_API_KEY: ${{ secrets.IMAGE_API_KEY }}
           IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
           IMAGE_QUALITY: ${{ vars.IMAGE_QUALITY }}
+          IMAGE_MAX: ${{ inputs.max || '8' }}
         run: node scripts/gen-assets.mjs
       - name: Commit
         run: |
