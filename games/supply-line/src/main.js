@@ -16,6 +16,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
+import { ammoBalance } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
@@ -1036,7 +1037,7 @@ function updateUI() {
   ]);
   watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
-  ui.setTool(tool, state.gold, unlockedSet(), availableCache);
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? ammoBalance(state, tool) : null);
   ui.setInfo(infoModel());
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
   ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);

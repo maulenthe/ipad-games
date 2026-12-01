@@ -1,0 +1,106 @@
+// QA 2026-12-01: ammo balance for the build hint (Design-Grundsatz 8). Before the player builds a tower or a
+// production building, the hint shows how many units of the ammo the network makes per minute and how
+// many the towers need in a fight – now and with the new building. Pure, no DOM.
+import { CONFIG } from '../config.js';
+import { def, getNetwork } from './network.js';
+import { recipeTime, ammoUse, hasTech } from './tech.js';
+import { towerStats, statsFor } from './towers.js';
+import { rateFactor, ammoFactor } from './service.js';
+
+const TECH = CONFIG.tech;
+
+/** Ammo good a building type feeds: the tower ammo itself, or the ammo its output (in ≤ 2 steps) becomes. */
+export function ammoGoodOf(type) {
+  const d = def(type);
+  if (d.tower) return d.tower.ammo ?? null;
+  let goods = Object.keys(d.recipe?.out ?? {});
+  for (let step = 0; step < 3 && goods.length; step++) {
+    const ammo = goods.find((g) => isAmmo(g));
+    if (ammo) return ammo;
+    const next = [];
+    for (const t of Object.keys(CONFIG.buildings)) {
+      const r = CONFIG.buildings[t].recipe;
+      if (r && goods.some((g) => r.in[g])) next.push(...Object.keys(r.out));
+    }
+    goods = next;
+  }
+  return null;
+}
+
+function isAmmo(g) {
+  for (const t of Object.keys(CONFIG.buildings)) if (CONFIG.buildings[t].tower?.ammo === g) return true;
+  return false;
+}
+
+/** Per-minute recipe rates of all online producers (plus an optional planned one). */
+function producers(state, extraType) {
+  const net = getNetwork(state);
+  const list = [];
+  for (const b of state.buildings) {
+    if (def(b.type).recipe && net.online(b)) list.push({ r: def(b.type).recipe, perMin: 60 / recipeTime(state, b) });
+  }
+  if (extraType && def(extraType).recipe) {
+    const t = def(extraType).recipe.time;
+    list.push({ r: def(extraType).recipe, perMin: 60 / (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) });
+  }
+  return list;
+}
+
+/** Units of good g the network can make per minute, limited by the chain behind it. */
+function capacity(list, g, memo = new Map(), depth = 0) {
+  if (memo.has(g)) return memo.get(g);
+  if (depth > 6) return 0;
+  memo.set(g, 0); // guards against cycles
+  const makers = list.filter((p) => p.r.out[g]);
+  let out = 0;
+  const need = {};
+  for (const p of makers) {
+    out += p.r.out[g] * p.perMin;
+    for (const i in p.r.in) need[i] = (need[i] ?? 0) + p.r.in[i] * p.perMin;
+  }
+  let scale = 1;
+  for (const i in need) scale = Math.min(scale, capacity(list, i, memo, depth + 1) / need[i]);
+  const v = out * Math.max(0, scale);
+  memo.set(g, v);
+  return v;
+}
+
+/** Ammo a tower uses per minute in a fight (constant fire × share of the time it fires). */
+function towerNeed(state, stats, rate = 1, ammoMul = 1) {
+  const perMin = (60 / stats.interval) * rate * stats.ammoPerShot * (stats.multi ?? 1);
+  return ammoUse(state, perMin) * ammoMul * CONFIG.supply.fightShare;
+}
+
+/**
+ * Ammo balance of good g: { good, made, need, withNew, newMade } per minute. made: what the chain
+ * makes, need: what the online towers use in a fight, withNew: need (tower) or made (producer) with
+ * the planned building of type `type`. Returns null for buildings that feed no ammo.
+ */
+export function ammoBalance(state, type) {
+  const good = ammoGoodOf(type);
+  if (!good) return null;
+  const net = getNetwork(state);
+  const list = producers(state, null);
+  const made = capacity(list, good);
+  let need = 0;
+  for (const b of state.buildings) {
+    if (def(b.type).tower?.ammo === good && net.online(b)) need += towerNeed(state, towerStats(b), rateFactor(state, b), ammoFactor(state, b));
+  }
+  const d = def(type);
+  const res = { good, made: Math.round(made), need: Math.round(need), tower: !!d.tower };
+  if (d.tower) res.withNew = Math.round(need + towerNeed(state, statsFor(type, 0, 0)));
+  else {
+    res.newMade = Math.round(capacity(producers(state, type), good));
+    if (res.newMade <= res.made) res.missing = missingFor(d);
+  }
+  return res;
+}
+
+/** What a production building lacks when it adds nothing: its input good, or the building that uses its output. */
+function missingFor(d) {
+  const ins = Object.keys(d.recipe.in);
+  if (ins.length) return ins.map((g) => CONFIG.goods[g].name).join(' + ');
+  const out = Object.keys(d.recipe.out);
+  const user = Object.values(CONFIG.buildings).find((x) => x.recipe && out.some((g) => x.recipe.in[g]));
+  return user ? (user.short ?? user.name) : null;
+}

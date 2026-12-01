@@ -30,6 +30,37 @@ function iconCanvas(type, size = 40) {
 }
 
 /** Small canvas with the icon of a good (Info-Pass, Punkt 1). */
+/**
+ * QA 2026-12-01: ammo balance as two bars (Design-Grundsatz 8/9). Top: what the chain makes per minute,
+ * bottom: what the towers need in a fight. The planned building shows as a lighter part; red when the
+ * need is bigger than what is made.
+ */
+function renderBalance(box, b) {
+  if (!b) { box.classList.add('hidden'); box.replaceChildren(); return; }
+  const madeTo = b.tower ? b.made : b.newMade;
+  const needTo = b.tower ? b.withNew : b.need;
+  const max = Math.max(1, b.made, b.need, madeTo, needTo);
+  const pct = (v) => `${Math.round((v / max) * 100)}%`;
+  const short = needTo > madeTo;
+  const bar = (cls, from, to) => el('span', { class: `bal-track ${cls}` },
+    el('i', { class: 'now', style: `width:${pct(Math.min(from, to))}` }),
+    ...(to > from ? [el('i', { class: 'add', style: `left:${pct(from)};width:${pct(to - from)}` })] : []));
+  const num = (from, to) => (to !== from ? `${from} → ${to}` : `${to}`);
+  const unit = CONFIG.goods[b.good].name;
+  const rows = [
+    el('div', { class: 'bal-row' }, el('span', { class: 'bal-label' }, 'Herstellung'), bar('made', b.made, madeTo),
+      el('b', {}, num(b.made, madeTo))),
+    el('div', { class: 'bal-row' }, el('span', { class: 'bal-label' }, 'Bedarf im Kampf'), bar('need', b.need, needTo),
+      el('b', {}, num(b.need, needTo))),
+  ];
+  const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, `${unit} pro Minute`),
+    el('em', {}, short ? 'zu wenig' : 'reicht'));
+  if (!b.tower && b.newMade <= b.made && b.missing) head.append(el('small', {}, `kein Zuwachs: ${b.missing} fehlt`));
+  box.replaceChildren(head, ...rows);
+  box.classList.toggle('short', short);
+  box.classList.remove('hidden');
+}
+
 function goodIcon(good, size = 18) {
   const c = el('canvas', { class: 'icon good', width: size * 2, height: size * 2 });
   c.style.width = `${size}px`;
@@ -410,7 +441,9 @@ export function createUI(root, handlers) {
   // Two lines: what the building does, then how to place it (SL-018: tap, or drag and release).
   const toolName = el('b', {});
   const toolHow = el('span', {}, 'Tippe auf ein grünes Feld, dann baue mit ✓. Ein Finger verschiebt die Karte.');
-  const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolHow);
+  // QA 2026-12-01: ammo balance of the chosen building (sim/supply.js) – made vs. needed in a fight, as bars.
+  const toolBal = el('div', { class: 'tool-bal hidden' });
+  const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolBal, toolHow);
   root.append(toolInfo);
   // SL-030: big X left of the build bar (cancel the choice) and the ✓ button next to a pinned preview.
   const cancelBtn = el('button', { class: 'tool-cancel hidden', 'aria-label': 'Auswahl aufheben', onclick: () => handlers.onToolCancel() },
@@ -796,17 +829,23 @@ export function createUI(root, handlers) {
   // QA 2026-11-30: the toast moves up (or down) when it would cover the ✓ button and its price.
   function placeToast() {
     toast.style.bottom = '';
-    if (!toast.classList.contains('show') || confirmBtn.classList.contains('hidden')) return;
+    if (!toast.classList.contains('show')) return;
     const box = root.getBoundingClientRect();
-    const bottom = parseFloat(getComputedStyle(toast).bottom) || 0;
+    const start = parseFloat(getComputedStyle(toast).bottom) || 0;
+    let bottom = start;
     const w = toast.offsetWidth;
     const h = toast.offsetHeight;
-    const rect = { x: (box.width - w) / 2, y: box.height - bottom - h, w, h };
-    const c = confirmBtn.getBoundingClientRect();
-    const avoid = { x: c.left - box.left, y: c.top - box.top, w: c.width, h: c.height };
     const T = CONFIG.toast;
-    const dy = toastShift(rect, avoid, T.gap, T.top, box.height - T.bottom);
-    if (dy) toast.style.bottom = `${bottom - dy}px`;
+    // QA: never over the ✓ button and its price; QA 2026-12-01: never over the build hint with its ammo balance.
+    for (const node of [toolInfo, confirmBtn]) {
+      if (node.classList.contains('hidden')) continue;
+      const c = node.getBoundingClientRect();
+      if (!c.width) continue; // hidden by CSS (tutorial coaching)
+      const rect = { x: (box.width - w) / 2, y: box.height - bottom - h, w, h };
+      const avoid = { x: c.left - box.left, y: c.top - box.top, w: c.width, h: c.height };
+      bottom -= toastShift(rect, avoid, T.gap, T.top, box.height - T.bottom);
+    }
+    if (bottom !== start) toast.style.bottom = `${bottom}px`;
   }
   function showToast(text, ms = 2000, bad = false) {
     toast.textContent = text;
@@ -1416,6 +1455,7 @@ export function createUI(root, handlers) {
   let lastWave = '';
   let lastTool = undefined;
   let lastGold = -1;
+  let lastBalKey = '';
   let lastUnlockedKey = '';
 
   return {
@@ -1517,9 +1557,11 @@ export function createUI(root, handlers) {
       }
       placeToast();
     },
-    setTool(tool, gold, unlocked, available = null) {
+    setTool(tool, gold, unlocked, available = null, balance = null) {
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
-      if (tool === lastTool && gold === lastGold && ukey === lastUnlockedKey) return;
+      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}` : '';
+      if (tool === lastTool && gold === lastGold && ukey === lastUnlockedKey && bkey === lastBalKey) return;
+      lastBalKey = bkey;
       lastTool = tool;
       lastGold = gold;
       if (ukey !== lastUnlockedKey) {
@@ -1546,7 +1588,9 @@ export function createUI(root, handlers) {
       if (tool) {
         const d = CONFIG.buildings[tool];
         toolName.textContent = `${d.name}: ${d.hint}`;
+        renderBalance(toolBal, balance);
         toolInfo.classList.remove('hidden');
+        placeToast();
       } else toolInfo.classList.add('hidden');
     },
     /**

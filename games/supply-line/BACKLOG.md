@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.51.0:** Bau-Hinweis mit Munitions-Bilanz: Herstellung und Bedarf im Kampf als Balken, rot bei zu wenig (QA, Kern-Puzzle, Lesbarkeit).
 > **Stand v0.50.5:** Kohlental: Panzerkäfer in Welle 8 und 10 warnen vor dem Boss (Balance, Spielgefühl).
 > **Stand v0.35.0:** Klare Kampagne, ein Grund bei der Niederlage, Depot-Vorschlag mit Wald (SL-034). v0.34.0: Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
@@ -121,6 +122,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA Bolzen-Bilanz im Bau-Hinweis: `ammoBalance()` in `sim/supply.js` (Herstellung der Kette, begrenzt durch das schwächste Glied; Bedarf = Dauerfeuer × `CONFIG.supply.fightShare` 0,25, gemessen 15–45 %), zwei Balken in `.tool-bal`, Toast weicht dem Bau-Hinweis aus. Test `ammo-balance.test.js`. (v0.51.0)
 - Balance Kohlental: Panzerkäfer in Welle 8 (2) und 10 (3), Bot-Test „armour warns before the boss“ in `campaign-maps.test.js`. (v0.50.5)
 - QA Eisenkessel-Startansicht: `camera.rows` je Karte, `fitRowsView()` in `engine/camera.js` passt Zoom und Lage zwischen obere Leiste und Bauleiste (Test `start-view.test.js`). (v0.50.4)
 - Art Ausbau-Karte: Nebenwerte als Icon-Chips ≥ 13 px, Mehrverbrauch als Kupfer-Chip mit Munitions-Icon statt Warndreieck, „je Gold“ als Abzeichen neben „Wirkung“ (`deltaList()` in `ui.js`). (v0.50.3)

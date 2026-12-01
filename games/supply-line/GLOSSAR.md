@@ -75,6 +75,8 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Brand** | Schaden über Zeit nach einem Stoß. Panzerung zieht von jedem Brandschaden ab. | Feuer-DoT, Verbrennung |
 | **Brandpfütze** | Brennende Fläche auf dem Pfad (Flammenwerfer, Glut II). | Feuerfeld |
 | **Munition** | Gut, das ein Turm pro Schuss verbraucht (Armbrust: Bolzen, Mörser: Granaten). | Ammo |
+| **Herstellung** | Munition pro Minute, die die Kette im Netz höchstens macht. Das schwächste Glied der Kette begrenzt sie. Steht im Bau-Hinweis. | Produktion (im Spieltext) |
+| **Bedarf im Kampf** | Munition pro Minute, die die Türme in einer Welle etwa brauchen. Ein Turm feuert etwa ein Viertel der Zeit. Steht im Bau-Hinweis. | Verbrauch (für die Summe aller Türme) |
 | **Trefferfläche** | Radius in Feldern, in dem eine Granate alle Gegner trifft. | Splash, Explosionsradius |
 | **Mindestabstand** | Ein Mörser trifft keine Gegner, die näher als 1,6 Felder sind. | Totzone |
 | **Netz-Ansicht** | Knopf unten links. Zeigt das Netz, die Depots und ihre Auslastung auf der Karte. | Netz-Knopf |

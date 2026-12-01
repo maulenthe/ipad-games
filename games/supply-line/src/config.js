@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.50.5',
+  version: '0.51.0',
 };
 
 export const CONFIG = {
@@ -549,6 +549,9 @@ export const CONFIG = {
   // Wave preview (QA): the strength chip turns orange from this ratio to the wave before.
   preview: { strongRatio: 1.3 },
   // --- End screen statistics (SL-011) -------------------------------------------
+  // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
+  // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.
+  supply: { fightShare: 0.25 },
   stats: {
     // Build categories -> spending bucket (everything else counts as "Netz und Labor").
     buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.51.0 – 2026-12-01 · Bolzen-Bilanz vor dem Bau
+- **Bilanz im Bau-Hinweis:** Wählst du einen Turm oder ein Gebäude seiner Kette, zeigt der Hinweis über der Bauleiste zwei Balken: **Herstellung** (wie viele Bolzen, Granaten usw. deine Kette pro Minute macht) und **Bedarf im Kampf** (was deine Türme in einer Welle etwa brauchen). Der helle Teil zeigt, was der neue Bau ändert, z. B. „Bedarf 82 → 109“.
+- **Rot heißt: zu wenig.** Braucht der neue Turm mehr, als deine Kette macht, wird der Bedarf-Balken rot. Dann baust du zuerst ein Sägewerk oder eine Werkstatt.
+- **Kein Zuwachs?** Bringt ein Gebäude allein nichts, sagt der Hinweis, was fehlt, z. B. „kein Zuwachs: Holz fehlt“ bei einer zweiten Werkstatt ohne neues Sägewerk.
+- Eine Meldung liegt nie über dem Bau-Hinweis.
+
 ## v0.50.5 – 2026-12-01 · Panzer kündigen sich an
 - **Kohlental warnt vor dem Boss:** In Welle 8 kommen 2 Panzerkäfer, in Welle 10 noch 3. Armbrüste ohne „Durchschlag“ verlieren dort schon ein paar Leben. Du merkst früh, dass deine Abwehr Panzerung nicht knackt, und kannst noch forschen oder ausbauen, bevor Welle 14 alles entscheidet.
 - Gute Aufbauten mit Labor und Ausbau halten weiter ohne großen Verlust (gemessen: 19 von 20 Leben).
