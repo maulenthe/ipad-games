@@ -8,8 +8,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const KEY = process.env.IMAGE_API_KEY;
-// Cheap by default (Gesellschafter): small model, low quality. The second model is the fallback if the first is gone.
-const MODELS = [process.env.IMAGE_MODEL || 'gpt-image-1-mini', 'gpt-image-2'];
+// Cheap by default (Gesellschafter): small model, low quality. The others are fallbacks if a model is gone
+// or rejects a parameter (gpt-image-2 rejects background=transparent, so it comes last).
+const MODELS = [...new Set([process.env.IMAGE_MODEL || 'gpt-image-1-mini', 'gpt-image-1-mini', 'gpt-image-1.5', 'gpt-image-1', 'gpt-image-2'])];
 const QUALITY = process.env.IMAGE_QUALITY || 'low';
 const MAX = Number(process.env.IMAGE_MAX || 8); // cost guard per run
 const ROOT = new URL('../games/', import.meta.url).pathname;
@@ -44,8 +45,11 @@ for (const slug of (await readdir(ROOT))) {
       });
       if (res.ok || ![400, 404].includes(res.status)) break;
       const t = await res.clone().text();
-      if (!/model/i.test(t)) break; // a real request error, not a missing model
-      console.log(`Modell ${m} nicht verfügbar, nehme das nächste.`);
+      let err = {};
+      try { err = JSON.parse(t).error || {}; } catch { /* not JSON */ }
+      // Model missing or a parameter this model does not support → try the next model. Otherwise a real request error.
+      if (!(err.param === 'model' || err.param === 'background' || /model/i.test(err.message || t))) break;
+      console.log(`Modell ${m} lehnt ab (${res.status}: ${(err.message || t).slice(0, 120)}), nehme das nächste.`);
     }
     if (!res.ok) { console.log(`FEHLER ${slug}/${r.name}: ${res.status} ${(await res.text()).slice(0, 300)}`); process.exitCode = 1; continue; }
     const json = await res.json();
