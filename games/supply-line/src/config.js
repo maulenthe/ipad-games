@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.57.0',
+  version: '0.57.1',
 };
 
 export const CONFIG = {
@@ -933,7 +933,9 @@ export const CONFIG = {
         ],
         tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
         // Third star: towers beside the HQ reach both fronts – place them well instead of building many.
-        challenge: { kind: 'maxTowers', n: 16 },
+        // Balance 2026-12-01: 16 did not bind (BOTH_E builds 14). With 8 the usual plan breaks it; 8 well
+        // mixed towers (LEAN_E, both fronts, mortars kept) win with 18 lives, 8 without the right mix only with 4.
+        challenge: { kind: 'maxTowers', n: 8 },
         learn: [
           {
             // Opens nothing: the card explains the two gates once the first enemies are on the way.

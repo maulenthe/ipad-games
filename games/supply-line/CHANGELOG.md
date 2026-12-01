@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.57.1 – 2026-12-01 · Eisenkessel: Höchstens 8 Türme
+- **Neue Herausforderung im Eisenkessel:** Höchstens 8 Türme (vorher 16). Die alte Grenze hat fast niemand erreicht, der dritte Stern kam von allein. Jetzt musst du planen: Türme neben dem HQ treffen beide Fronten, und dein Gold geht in den Ausbau statt in neue Türme.
+- Die Mischung entscheidet: Mit Armbrüsten und Dampfmörsern an beiden Fronten gewinnst du mit 8 Türmen sicher. Nur Armbrüste reichen knapp.
+
 ## v0.57.0 – 2026-12-01 · Hauptmenü zeigt dein Netz
 - **Ein lebendes Schaubild im Hauptmenü:** Ohne laufende Partie siehst du rechts von den Knöpfen ein kleines Netz am HQ: 2 Sägewerke, eine Werkstatt, 2 Depots und 5 Armbrüste. Holz und Bolzen fließen sichtbar zu den Türmen, Gegner laufen über den Pfad und fallen. So siehst du sofort, was du in Supply Line baust.
 - Das Schaubild ist fest und ändert deinen Spielstand nicht. Mit einer laufenden Partie fährt die Kamera wie bisher über deine eigene Karte.

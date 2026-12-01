@@ -11,7 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Stand v0.57.0:** Hauptmenü mit festem Schaubild (eigener Zustand aus `sim/showcase.js`, Werte in `config.js` unter `menu.showcase`): Netz mit fließenden Gütern, 5 Armbrüste, Gegner auf dem Pfad (Art, erster Eindruck, Grafik).
 > **Stand v0.56.4:** Leer-Warnung nur bei echter Not: Gegner in Reichweite oder 3 s der Welle leer, mit Munition unterwegs 8 s (QA, Spielgefühl).
-> **Messung Eisenkessel-Herausforderung (SL, 2026-12-01, `BOTH_E` + `spend`, Normal):** Basis S 13 ♥. Stufe ≤ 1: S 14 ♥ (788 Gold übrig) · höchstens 6 Armbrüste: S 12 ♥ · höchstens 1 Depot: Kette B unmöglich (Erz und Kohle an verschiedenen Fronten) · höchstens 3 / 2 Mörser: S 1 / 10 ♥ · Mörser gegen Armbrüste getauscht: N W14. Befund: Keine Grenze kostet den Bot verlässlich etwas, die Ergebnisse springen. Kandidat mit Bezug zur Idee: „Höchstens 2 Mörser“ (jede Front 1 Mörser) – erst nach stabilerem Bot wählen (Auftrag an Balance).
+> **Stand v0.57.1:** Eisenkessel „Höchstens 8 Türme“ (vorher 16, band nicht). Messung Normal / Eisern, `spend`: `BOTH_E` 14 Türme S 13 / 3 ♥ (bricht die Grenze) · `LEAN_E` 8 Türme (4 Armbrüste, 4 Mörser, beide Fronten) S 18 / 8 ♥ · `LEAN_BOWS_E` 8 Türme (nur 2 Armbrüste an den Fronten) S 4 ♥ / N W10. Befund: Die Grenze bindet, die Mischung ist die Entscheidung (Balance, Spielgefühl).
 > **Stand v0.56.3:** Wellen-Vorschau rechts neben den Reitern, Bau-Hinweis so breit wie die Reiterleiste, Test prüft die Rechtecke bei 1180 × 820 (QA, Grafik, Lesbarkeit).
 > **Stand v0.56.2:** Messingküste startet mit beiden Stegen über der Wellen-Vorschau (QA, Grafik, Lesbarkeit).
 > **Stand v0.56.1:** Kupferschlucht „Höchstens 4 Armbrüste“, Rostfluss „Höchstens 4 Depots“ (Balance: der dritte Stern kostet etwas). Rat zu ungenutztem Gold hält die Grenze (QA). **Offen:** Eisenkessel braucht eine Herausforderung, die bindet (16 Türme binden nicht) – erst messen, dann wählen.
@@ -145,6 +145,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Balance Eisenkessel-Herausforderung: `maxTowers 8`. Bot-Tests in `eisenkessel.test.js`: `BOTH_E` bricht sie, `LEAN_E` hält sie und gewinnt mit Leben-Stern, `LEAN_BOWS_E` (falsche Mischung) hält schlechter. (v0.57.1)
 - Art Menü-Schaubild: `createShowcase()`/`stepShowcase()` in `sim/showcase.js` (fester Seed, Wellen 2–4 wiederholt, Turmlager nie unter der Warnmarke), `showcaseFrame()` in `main.js` zeichnet es nur ohne laufende Partie. Test in `menu-showcase.test.js`. (v0.57.0)
 - QA Startansicht Messingküste: `camera.rows`/`cols` der Karte, `fitRowsView(…, width)` passt Zeilen und Spalten ein, unterer Rand = Wellen-Knopf − `camera.previewReserve` (80 px). Test in `start-view.test.js`. (v0.56.2)
 - Balance Herausforderungen: Kupferschlucht `maxBuilt crossbow 4`, Rostfluss `maxBuilt depot 4`. Bot-Tests: `TESLA_K`/`BRIDGE_R` brechen sie, `LEAN_K`/`LEAN_R` halten sie und gewinnen. QA Rat: `crossbowRoom()` in `sim/challenge.js`, `idleGold(…, room)` mit `limited`, `idleText()` in `ui.js`. Test in `challenge.test.js`. (v0.56.1)

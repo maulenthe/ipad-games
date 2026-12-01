@@ -29,3 +29,11 @@ export const BOTH_E = [...OPENING,
   ...RESEARCH,
   ['sawmill', 17, 13], ['boltshop', 21, 10], ['upgradeDepot', 20, 9], ['mine', 21, 6], ['upgradeDepot', 20, 16], ['colliery', 21, 19],
   ['smelter', 20, 15], ['mortar', 19, 9], ['mortar', 17, 16], ['crossbow', 17, 9], ['crossbow', 18, 17]];
+
+const without = (list, rm) => list.filter((o) => !rm.some((r) => r[0] === o[0] && r[1] === o[1] && r[2] === o[2]));
+const OUTER_BOWS = [['crossbow', 17, 9], ['crossbow', 18, 17], ['crossbow', 22, 12], ['crossbow', 23, 12]];
+
+// Challenge "at most 8 towers": both fronts, 4 crossbows and 4 mortars, the spare gold goes into upgrades.
+export const LEAN_E = without(BOTH_E, [...OUTER_BOWS, ['mortar', 19, 9], ['mortar', 17, 16]]);
+// 8 towers without the right mix: only 2 crossbows at the fronts, the rest at the HQ.
+export const LEAN_BOWS_E = without(BOTH_E, [...OUTER_BOWS, ['crossbow', 21, 9], ['crossbow', 19, 17]]);

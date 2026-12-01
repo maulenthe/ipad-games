@@ -9,7 +9,7 @@ import { spawnEnemy } from '../src/sim/combat.js';
 import { breachReport, pathCoverage } from '../src/sim/breach.js';
 import { challengeOf, challengeText } from '../src/sim/challenge.js';
 import { DT, playBot } from './helpers.js';
-import { PASSIVE_E, NORTH_E, BOTH_E } from './bots-eisen.js';
+import { PASSIVE_E, NORTH_E, BOTH_E, LEAN_E, LEAN_BOWS_E } from './bots-eisen.js';
 
 const K5 = 'eisenkessel';
 const camp = () => createState(1, K5, 'normal', 'campaign');
@@ -30,7 +30,7 @@ test('Eisenkessel is map 5, the last map of the campaign: two fronts, two gates'
   // The HQ lies between the inner lanes of both fronts.
   const hqRow = m.hq.row + 1;
   assert.ok(m.routes[0].pts[0][1] < hqRow && m.routes[1].pts[0][1] > hqRow);
-  assert.equal(challengeText(challengeOf(camp())), 'Höchstens 16 Türme');
+  assert.equal(challengeText(challengeOf(camp())), 'Höchstens 8 Türme');
 });
 
 test('Eisenkessel: every wave splits over both fronts; an enemy at the south gate costs lives', () => {
@@ -69,7 +69,7 @@ test('Eisenkessel: the two-fronts card opens with the first crossbow', () => {
   assert.ok(s.learned.fronts);
 });
 
-test('Eisenkessel balance: passive and one front lose, both fronts win in 20–30 minutes with ≤ 16 towers', () => {
+test('Eisenkessel balance: passive and one front lose, both fronts win in 20–30 minutes', () => {
   const passive = playBot(PASSIVE_E, { mapId: K5, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   assert.ok(passive.wave <= 4, `passive fell at wave ${passive.wave}`);
@@ -79,9 +79,22 @@ test('Eisenkessel balance: passive and one front lose, both fronts win in 20–3
   assert.equal(both.phase, 'won');
   const min = both.time / 60;
   assert.ok(min >= 20 && min <= 30, `${min.toFixed(1)} min`);
-  assert.ok(towersOf(both) <= 16 && !both.challenge.broken, 'the challenge star is reachable');
+  assert.ok(towersOf(both) > 8 && both.challenge.broken, 'the usual plan breaks the challenge (it binds)');
   const easy = playBot(BOTH_E, { mapId: K5, rules: 'campaign', spend: true, difficulty: 'easy' });
   assert.equal(easy.phase, 'won', 'Leicht holds too');
+});
+
+test('Eisenkessel challenge "at most 8 towers": the right mix of 8 towers wins with the lives star', () => {
+  const lean = playBot(LEAN_E, { mapId: K5, rules: 'campaign', spend: true });
+  assert.equal(lean.phase, 'won');
+  assert.ok(towersOf(lean) <= 8 && !lean.challenge.broken, 'the challenge holds');
+  assert.ok(lean.lives >= 15, `${lean.lives} lives (lives star from 15)`);
+  const min = lean.time / 60;
+  assert.ok(min >= 20 && min <= 30, `${min.toFixed(1)} min`);
+  // The limit is a decision: 8 towers without mortars at the fronts hold much worse.
+  const bows = playBot(LEAN_BOWS_E, { mapId: K5, rules: 'campaign', spend: true });
+  assert.ok(towersOf(bows) <= 8);
+  assert.ok(bows.phase !== 'won' || bows.lives <= lean.lives - 8, `wrong mix: ${bows.phase} ${bows.lives} lives`);
 });
 
 test('Eisenkessel tips: only the chain B tip (both directions)', async () => {
