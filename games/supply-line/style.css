@@ -852,6 +852,14 @@ textarea {
 .tool-bal .need i { background: var(--copper); }
 .tool-bal .bal-track i.add { opacity: .5; border-radius: 0 4px 4px 0; }
 .tool-bal.short .need i { background: var(--danger); }
+/* QA 2026-12-01: grey while no tower needs this ammo; the fix line names what closes the gap. */
+.tool-bal.idle .bal-head em { color: var(--muted); font-weight: 500; }
+.tool-bal .bal-fix { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding-top: 5px;
+  border-top: 1px solid var(--line); font-size: 13px; }
+.tool-bal .bal-fix .bal-arrow { color: var(--danger); font-weight: 700; }
+.tool-bal .bal-fix .bal-b { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.tool-bal .bal-fix b { color: var(--good); font-variant-numeric: tabular-nums; }
+.tool-bal .bal-fix small { color: var(--muted); font-size: 12px; }
 /* QA 2026-12-01: guide with chain rows and icon points; the ✕ stays visible while the panel scrolls. */
 .panel.help { width: min(680px, 94vw); position: relative; }
 .panel.help .help-x { position: sticky; top: 0; float: right; margin: -8px -8px 0 8px; z-index: 1; }

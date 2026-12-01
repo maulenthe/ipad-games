@@ -6,6 +6,7 @@ import { def, getNetwork } from './network.js';
 import { recipeTime, ammoUse, hasTech } from './tech.js';
 import { towerStats, statsFor } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
+import { isUnlocked } from './buildings.js';
 
 const TECH = CONFIG.tech;
 
@@ -32,14 +33,15 @@ function isAmmo(g) {
   return false;
 }
 
-/** Per-minute recipe rates of all online producers (plus an optional planned one). */
-function producers(state, extraType) {
+/** Per-minute recipe rates of all online producers (plus planned ones: one type or a list of types). */
+function producers(state, extra) {
   const net = getNetwork(state);
   const list = [];
   for (const b of state.buildings) {
     if (def(b.type).recipe && net.online(b)) list.push({ r: def(b.type).recipe, perMin: 60 / recipeTime(state, b) });
   }
-  if (extraType && def(extraType).recipe) {
+  for (const extraType of Array.isArray(extra) ? extra : [extra]) {
+    if (!extraType || !def(extraType).recipe) continue;
     const t = def(extraType).recipe.time;
     list.push({ r: def(extraType).recipe, perMin: 60 / (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) });
   }
@@ -93,7 +95,35 @@ export function ammoBalance(state, type) {
     res.newMade = Math.round(capacity(producers(state, type), good));
     if (res.newMade <= res.made) res.missing = missingFor(d);
   }
+  const made2 = d.tower ? res.made : res.newMade;
+  const need2 = d.tower ? res.withNew : res.need;
+  if (need2 > made2) res.fix = fixFor(state, good, d.tower ? [] : [type], made2, need2 - made2);
   return res;
+}
+
+/**
+ * QA 2026-12-01: what closes an ammo gap. Tries one more of each production building of the chain
+ * (alone and together, only unlocked types) on top of the planned ones (`base`). Returns
+ * { types: [type…], gain } per minute: the cheapest set that closes the gap, else the set with the
+ * most ammo per gold. null if nothing helps (e.g. a missing raw field).
+ */
+export function fixFor(state, good, base, made, gap) {
+  const tower = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
+  if (!tower) return null;
+  const chain = chainStages(tower).flatMap((st) => st.b ?? []).filter((t) => t !== tower && isUnlocked(state, t));
+  const cost = (set) => set.reduce((n, t) => n + CONFIG.buildings[t].cost, 0);
+  let closes = null;
+  let best = null;
+  for (let mask = 1; mask < 1 << chain.length; mask++) {
+    const set = chain.filter((_, i) => mask & (1 << i));
+    const gain = Math.round(capacity(producers(state, [...base, ...set]), good) - made);
+    if (gain <= 0) continue;
+    const c = { types: set, gain, cost: cost(set) };
+    if (gain >= gap) { if (!closes || c.cost < closes.cost || (c.cost === closes.cost && gain > closes.gain)) closes = c; }
+    else if (!best || gain / c.cost > best.gain / best.cost) best = c;
+  }
+  const pick = closes ?? best;
+  return pick ? { types: pick.types, gain: pick.gain } : null;
 }
 
 /** What a production building lacks when it adds nothing: its input good, or the building that uses its output. */

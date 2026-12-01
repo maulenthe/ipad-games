@@ -54,11 +54,21 @@ function renderBalance(box, b) {
     el('div', { class: 'bal-row' }, el('span', { class: 'bal-label' }, 'Bedarf im Kampf'), bar('need', b.need, needTo),
       el('b', {}, num(b.need, needTo))),
   ];
+  // QA 2026-12-01: no need yet (no tower of this ammo) is grey, not a green „reicht“.
+  const idle = needTo === 0;
   const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, `${unit} pro Minute`),
-    el('em', {}, short ? 'zu wenig' : 'reicht'));
+    el('em', {}, short ? 'zu wenig' : idle ? 'noch kein Bedarf' : 'reicht'));
   if (!b.tower && b.newMade <= b.made && b.missing) head.append(el('small', {}, `kein Zuwachs: ${b.missing} fehlt`));
+  // QA 2026-12-01: when short, one line says what closes the gap and how much it brings (sim/supply.js fixFor).
+  if (short && b.fix) {
+    const closes = madeTo + b.fix.gain >= needTo;
+    rows.push(el('div', { class: `bal-fix${closes ? '' : ' part'}` }, el('span', { class: 'bal-arrow' }, '→'),
+      ...b.fix.types.map((t) => el('span', { class: 'bal-b' }, iconCanvas(t, 18), `+1 ${CONFIG.buildings[t].short ?? CONFIG.buildings[t].name}`)),
+      el('b', {}, `+${b.fix.gain}/min`), closes ? '' : el('small', {}, 'reicht noch nicht')));
+  }
   box.replaceChildren(head, ...rows);
   box.classList.toggle('short', short);
+  box.classList.toggle('idle', idle);
   box.classList.remove('hidden');
 }
 
@@ -1602,7 +1612,7 @@ export function createUI(root, handlers) {
     },
     setTool(tool, gold, unlocked, available = null, balance = null) {
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
-      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}` : '';
+      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}` : '';
       if (tool === lastTool && gold === lastGold && ukey === lastUnlockedKey && bkey === lastBalKey) return;
       lastBalKey = bkey;
       lastTool = tool;

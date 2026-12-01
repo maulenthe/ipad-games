@@ -64,3 +64,32 @@ test('guide: every ammo tower has a chain row that follows the recipes from raw 
     }
   }
 });
+
+test('QA 2026-12-01: when short, the balance names what closes the gap and how much it brings', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  // No tower yet: no gap, no fix (the hint says „noch kein Bedarf“).
+  const saw = ammoBalance(s, 'sawmill');
+  assert.equal(saw.need, 0);
+  assert.equal(saw.fix, undefined);
+  // First crossbow without a chain: sawmill + workshop together bring 60 bolts a minute.
+  const first = ammoBalance(s, 'crossbow');
+  assert.deepEqual(first.fix, { types: ['sawmill', 'boltshop'], gain: 60 });
+  build(s, 'sawmill', 11, 7);
+  build(s, 'boltshop', 10, 9);
+  for (const [c, r] of [[9, 5], [7, 11], [7, 6]]) build(s, 'crossbow', c, r);
+  const b = ammoBalance(s, 'crossbow');
+  assert.ok(b.withNew > b.made, 'the fourth crossbow is short');
+  assert.ok(b.fix && b.fix.gain > 0, 'a fix is named');
+  // The fix is real: building it raises what the chain makes by the named amount.
+  const made = b.made;
+  const spots = { sawmill: [12, 7], boltshop: [10, 10] };
+  for (const t of b.fix.types) build(s, t, ...spots[t]);
+  assert.equal(ammoBalance(s, 'crossbow').made, made + b.fix.gain);
+});
+
+test('QA 2026-12-01: build hint wiring – fix line and grey „noch kein Bedarf“', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /'noch kein Bedarf'/);
+  assert.match(ui, /class: `bal-fix/);
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.52.0 – 2026-12-01 · Der Bau-Hinweis sagt, was fehlt
+- **Was fehlt, steht da:** Reicht die Munition nicht, zeigt der Bau-Hinweis eine Zeile mit Icons, z. B. „→ +1 Sägewerk +1 Werkstatt · +60/min“. Das ist der günstigste Bau, der die Lücke schließt. Schließt kein Bau sie ganz, steht „reicht noch nicht“ dabei.
+- **Grau statt grün:** Brauchen noch keine Türme diese Munition, sagt der Hinweis grau „noch kein Bedarf“ statt „reicht“.
+
 ## v0.51.2 – 2026-12-01 · Bau-Hinweis immer lesbar
 - **Der Bau-Hinweis bleibt frei:** Ein Tipp liegt nie mehr auf dem Bau-Hinweis mit der Munitions-Bilanz oder auf dem Knopf „✓ Bauen“. Ist kein freier Platz da, wartet der Tipp und kommt danach wieder.
 - **Herausforderung ohne Störung:** Die Meldung „★ Herausforderung“ zum Start wartet, solange du ein Gebäude zum Bauen gewählt hast. Die Ziel-Leiste oben zeigt die Herausforderung weiter.
