@@ -23,7 +23,7 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
-import { summarize, waveReport, idleGold } from './sim/stats.js';
+import { summarize, waveReport, idleGold, dryText } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
@@ -82,14 +82,6 @@ const cam = createCamera({
 });
 
 const renderer = createRenderer(canvas);
-
-/** Spielgefühl: „Eine Armbrust stand 14 s ohne Bolzen“ – the tower that stood empty longest in the wave (or ''). */
-function dryLine(dry) {
-  if (!dry) return '';
-  const d = def(dry.type);
-  if (!d?.tower) return '';
-  return `${CONFIG.dryWarning.one[dry.type] ?? d.name} stand ${dry.secs} s ohne ${CONFIG.goods[d.tower.ammo].name}`;
-}
 
 function resize() {
   const w = window.innerWidth;
@@ -734,7 +726,10 @@ function infoModel() {
       const fast = rateFactor(state, b);
       const thrift = ammoFactor(state, b);
       const perShot = ammoUse(state, t.ammoPerShot) * thrift;
-      lines.push(['Verbrauch', `${fmtNum(perShot)}/Schuss · ${rate(b, 'used', t.ammo, (60 * fast / t.interval) * perShot)}`, [t.ammo]]);
+      // QA 2026-12-01: two numbers, two words – measured use („zuletzt“) and the use at full fire („höchstens“, as on the upgrade card).
+      const most = `höchstens ${fmtNum(Math.round((60 * fast / t.interval) * perShot))}/min`;
+      const used = flow.perMinute(state, b, 'used', t.ammo);
+      lines.push(['Verbrauch', used === null ? most : `zuletzt ${fmtNum(Math.round(used))}/min · ${most}`, [t.ammo]]);
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
       if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} je Stoß`, ['damage'], 'stat'], ['Brand', `${fmtNum(t.burnDps)}/s · ${fmtNum(t.burnTime)} s`, ['burn'], 'stat']);
       else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} je Blitz`, ['damage'], 'stat'], ['Sprünge', `${t.chain}`, ['chain'], 'stat'], ['Schild', `${t.shieldMul}× Schaden`, null, 'stat']);
@@ -1089,7 +1084,7 @@ function updateUI() {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
       const rep = waveReport(state);
       if (rep && !tutorialActive()) {
-        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryLine(rep.dry) });
+        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry) });
       } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥`, 3200, true); // QA: losses never read like a success
       else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record

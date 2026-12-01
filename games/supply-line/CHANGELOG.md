@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.53.2 – 2026-12-01 · Klare Zahlen im Turm-Panel und im Wellen-Bericht
+- **Verbrauch ohne Raten:** Das Turm-Panel zeigt „zuletzt 24/min · höchstens 109/min“. Die Ausbau-Karte sagt bei der Munition auch „höchstens“. So passen beide Zahlen zusammen.
+- **Engpass mit Anzahl:** Stehen mehrere Türme ohne Munition, sagt der Wellen-Bericht z. B. „14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)“. „Zeigen ›“ führt weiter zum Turm, der am längsten leer stand.
+- **Titel frei:** Hat eine Welle Leben gekostet, steht der Titel „Welle 6 überstanden · −10 ♥“ allein. Das Wort „Bilanz“ klebt nicht mehr daran.
+
 ## v0.53.1 – 2026-12-01 · Tutorial nennt den Reiter, Forschung mit Einheit
 - **Tutorial zeigt den Weg:** Ist der Reiter eines Baus zu, nennt das Tutorial ihn zuerst, z. B. „Tippe auf ‚Verarbeitung‘, dann auf ‚Werkstatt‘ …“. Das gilt auch für Armbrust (Reiter „Türme“) und Depot (Reiter „Netz“). Ist der Reiter offen, nennt der Text nur den Bau.
 - **Forschung klar:** Fehlen FP für einen Knoten, zeigt er den Preis und darunter den Rest, z. B. „120 FP“ und „noch 21 FP“.

@@ -190,7 +190,7 @@ function deltaList(d) {
       // More ammo per minute is a cost, not a danger: copper with the ammo icon instead of a warning sign.
       const good = CONFIG.goods[d.ammo].name;
       chips.push(el('span', { class: `dchip ammo ${better ? 'less' : 'more'}`, title: `${good} pro Minute`, 'aria-label': `${good} pro Minute ${val}` },
-        goodIcon(d.ammo, 15), el('b', {}, val), el('small', {}, '/min')));
+        goodIcon(d.ammo, 15), el('small', {}, 'höchstens'), el('b', {}, val), el('small', {}, '/min'))); // QA 2026-12-01: same word as the panel
       continue;
     }
     const iconKey = ROW_ICON[r.key];
@@ -759,7 +759,8 @@ export function createUI(root, handlers) {
     const dot = (cls) => el('i', { class: `res-dot ${cls}` });
     const parts = [
       // QA: a wave that cost lives does not read like a success.
-      el('div', { class: `rp-head${m.lost ? ' bad' : ''}` }, el('b', {}, m.lost ? `Welle ${m.wave} überstanden · −${m.lost} ♥` : `Welle ${m.wave} geschafft`), el('span', { class: 'muted' }, 'Bilanz')),
+      // QA 2026-12-01: the long title (lives lost) stands alone – no „Bilanz“ glued to it.
+      el('div', { class: `rp-head${m.lost ? ' bad' : ''}` }, el('b', {}, m.lost ? `Welle ${m.wave} überstanden · −${m.lost} ♥` : `Welle ${m.wave} geschafft`), ...(m.lost ? [] : [el('span', { class: 'muted' }, 'Bilanz')])),
       el('div', { class: 'rp-grid' },
         cell(dot('gold'), 'Gold verdient', `+${fmt(m.earned)}`, 'good'),
         cell(dot('lives'), 'Leben verloren', m.lost ? `−${m.lost}` : '0', m.lost ? 'bad' : 'good'),

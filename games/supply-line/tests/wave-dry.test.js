@@ -48,7 +48,13 @@ test('short dry spells and demolished towers are no bottleneck; the longest one 
     s.wave = 2;
     st.waveDry = { 901: 8.4, 902: 12.2 };
     recordWave(s);
-    assert.deepEqual(waveReport(s).dry, { id: 902, type: 'mortar', secs: 12 });
+    assert.deepEqual(waveReport(s).dry, { id: 902, type: 'mortar', secs: 12, count: 2, towers: 2, ammo: null });
+    // QA 2026-12-01: towers with the same ammo name it.
+    s.wave = 3;
+    s.buildings.push({ id: 903, type: 'crossbow' });
+    st.waveDry = { 901: 9, 903: 30 };
+    recordWave(s);
+    assert.deepEqual(waveReport(s).dry, { id: 903, type: 'crossbow', secs: 30, count: 2, towers: 3, ammo: 'bolts' });
   });
 });
 
@@ -61,4 +67,13 @@ test('migration v16 -> v17: old saves get the empty-time counter', () => {
   assert.equal(back.saveVersion, SAVE_VERSION);
   assert.deepEqual(back.stats.waveDry, {});
   run(back, 2);
+});
+
+test('QA 2026-12-01: the bottleneck line counts the empty towers and names their ammo', async () => {
+  const { dryText } = await import('../src/sim/stats.js');
+  assert.equal(dryText(null), '');
+  assert.equal(dryText({ id: 1, type: 'crossbow', secs: 14 }), 'Eine Armbrust stand 14 s ohne Bolzen', 'old entries: one tower');
+  assert.equal(dryText({ id: 1, type: 'crossbow', secs: 14, count: 1, towers: 5, ammo: 'bolts' }), 'Eine Armbrust stand 14 s ohne Bolzen');
+  assert.equal(dryText({ id: 1, type: 'crossbow', secs: 100, count: 14, towers: 17, ammo: 'bolts' }), '14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)');
+  assert.equal(dryText({ id: 1, type: 'mortar', secs: 20, count: 3, towers: 3, ammo: null }), 'Alle 3 Türme standen ohne Munition (längste Zeit 20 s)');
 });

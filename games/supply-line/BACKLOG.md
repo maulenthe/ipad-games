@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.53.2:** Turm-Panel „zuletzt · höchstens“, Engpass im Wellen-Bericht mit Anzahl leerer Türme, Titel ohne „Bilanz“ bei Verlust (QA, Spielgefühl, Lesbarkeit).
 > **Stand v0.53.1:** Tutorial nennt den geschlossenen Reiter zuerst; Forschungsknoten mit Preis und „noch N FP“ (QA, Lesbarkeit).
 > **Stand v0.53.0:** Bauphase: Pfad ohne Turm-Reichweite rot gestrichelt, Wellen-Vorschau mit „Pfad gedeckt: N %“ (QA, Lesbarkeit, Spielgefühl).
 > **Stand v0.52.1:** Wellen-Karte voll deckend, auch gedämpft und während der Welle (Art, Grafik, Lesbarkeit).
@@ -128,6 +129,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA Zahlen: Verbrauch-Zeile aus `flow.perMinute` („zuletzt“) und Nennwert („höchstens“), Chip auf der Ausbau-Karte mit „höchstens“. `recordWave` speichert `dry.count/towers/ammo`, `dryText()` in `sim/stats.js` (aus main.js verschoben). `.rp-head` mit Umbruch. Tests in `wave-dry.test.js`. (v0.53.2)
 - QA Tutorial-Reiter: `stepText(step, state, openTab, tool)` in `tutorial.js` setzt „Tippe auf „Reiter““ vor Bau-Schritte, `ui.openTab()`. Forschungsknoten: Fußzeile „N FP“ + `.rest` „noch N FP“. Test in `tutorial.test.js`. (v0.53.1)
 - QA Pfad gedeckt: `coverageHint()` in `sim/breach.js` (nur Bauphase, nur mit Turm), `drawCover()` in `render.js` unter den Gebäuden, Zeile `.chip.cover` in der Vorschau, rot unter `breach.coverLow`. Test `path-cover.test.js`. (v0.53.0)
 - Art Wellen-Karte: `.wave-btn.dim`, `.running` und `:disabled` ohne `opacity`, Panel-Farbe auf `--bg` (deckend), kein Leuchten. Test in `wave-bar.test.js`. (v0.52.1)

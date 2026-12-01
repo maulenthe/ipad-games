@@ -7,9 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA, 2026-12-01) Turm-Panel einer Armbrust nach Welle 4: Die Zeile „Verbrauch“ sagt „1/Schuss · 24/min“. Die Ausbau-Karte daneben sagt „109 → 147 /min“. Ich sehe zwei Zahlen für denselben Wert und weiß nicht, welche gilt. Erwartung: Ich verstehe jede Zahl ohne Raten. Vorschlag: Schreibe im Panel „zuletzt 24/min · höchstens 109/min“. Schreibe auf dem Kupfer-Chip der Ausbau-Karte „höchstens“ oder „bei Dauerfeuer“.
 
-- [ ] [NORMAL] (QA, 2026-12-01) Wellen-Bericht nach Welle 6 mit Leben-Verlust: Der Titel „Welle 6 überstanden · −10 ♥“ stößt an das Wort „Bilanz“ („−10 ♥Bilanz“). Die Zeile „Engpass: Eine Armbrust stand 100 s ohne Bolzen“ nennt nur einen Turm. Auf der Karte zeigen aber fast alle Türme ein Warndreieck. Erwartung: Der Bericht zeigt das ganze Problem auf einen Blick. Vorschlag: Setze „Bilanz“ in eine eigene Zeile oder lass das Wort weg, wenn der Titel lang ist. Schreibe im Engpass die Anzahl, z. B. „14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)“.
 
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
   1. **v1.0 – Kampagne mit 5 Karten:** Jede Karte bringt genau eine neue Idee, die das Nachschub-Puzzle verändert (z. B. Karte 3 Kette D + Tesla, Karte 4 knappe Rohstoffe oder Flussquerung für Lieferwege, Karte 5 Finale mit zwei Fronten). Jede Karte hat 3 Sterne: Sieg, wenig Leben verloren und **eine Karten-Herausforderung** (z. B. „höchstens 4 Depots“, „kein Turm-Ausbau über Stufe 2“). Die Herausforderung steht vor dem Start sichtbar da.
@@ -25,6 +23,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA, 2026-12-01) Turm-Panel einer Armbrust nach Welle 4: Die Zeile „Verbrauch“ sagt „1/Schuss · 24/min“. Die Ausbau-Karte daneben sagt „109 → 147 /min“. Ich sehe zwei Zahlen für denselben Wert und weiß nicht, welche gilt. Erwartung: Ich verstehe jede Zahl ohne Raten. Vorschlag: Schreibe im Panel „zuletzt 24/min · höchstens 109/min“. Schreibe auf dem Kupfer-Chip der Ausbau-Karte „höchstens“ oder „bei Dauerfeuer“. → erledigt in v0.53.2
+- [x] [NORMAL] (QA, 2026-12-01) Wellen-Bericht nach Welle 6 mit Leben-Verlust: Der Titel „Welle 6 überstanden · −10 ♥“ stößt an das Wort „Bilanz“ („−10 ♥Bilanz“). Die Zeile „Engpass: Eine Armbrust stand 100 s ohne Bolzen“ nennt nur einen Turm. Auf der Karte zeigen aber fast alle Türme ein Warndreieck. Erwartung: Der Bericht zeigt das ganze Problem auf einen Blick. Vorschlag: Setze „Bilanz“ in eine eigene Zeile oder lass das Wort weg, wenn der Titel lang ist. Schreibe im Engpass die Anzahl, z. B. „14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)“. → erledigt in v0.53.2
 
 - [x] [NORMAL] (QA, 2026-12-01) Tutorial Schritt 3/10 sagt „Tippe auf ‚Werkstatt‘“. In der Bauleiste ist nur „Sägewerk“ sichtbar. Die Markierung liegt auf dem Reiter „Verarbeitung“. Schritt 5 und 8 haben dasselbe Muster (Armbrust im Reiter „Türme“, Depot im Reiter „Netz“). Erwartung: Der Text nennt den Knopf, den ich sehe und der markiert ist. Vorschlag: „Tippe auf ‚Verarbeitung‘, dann auf ‚Werkstatt‘ …“. Ist der Reiter schon offen, nennt der Text nur den Bau. → erledigt in v0.53.1
 - [x] [NORMAL] (QA, 2026-12-01) Forschung nach Welle 5 (99 FP): Der Knoten „Doppelschicht“ zeigt nur „noch 21“. Ich sehe keinen Preis und keine Einheit. Ich weiß nicht, ob 21 FP, Wellen oder Sekunden fehlen. Erwartung: Jeder Knoten zeigt Preis und Rest mit Einheit. Vorschlag: „120 FP · noch 21 FP“ (`ui.js`, Fußzeile der Knoten). → erledigt in v0.53.1

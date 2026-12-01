@@ -98,6 +98,20 @@ export function recordMade(state, good, n) {
   state.stats.made[good] = (state.stats.made[good] ?? 0) + n;
 }
 
+/**
+ * Bottleneck line of the wave report (Spielgefühl, QA 2026-12-01): one tower – „Eine Armbrust stand 14 s ohne Bolzen“;
+ * several – „14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)“. dry from recordWave (old entries: one tower).
+ */
+export function dryText(dry) {
+  if (!dry) return '';
+  const d = def(dry.type);
+  if (!d?.tower) return '';
+  if (!(dry.count > 1)) return `${CONFIG.dryWarning.one[dry.type] ?? d.name} stand ${dry.secs} s ohne ${CONFIG.goods[d.tower.ammo].name}`;
+  const what = dry.ammo ? CONFIG.goods[dry.ammo].name : 'Munition';
+  const who = dry.count >= dry.towers ? `Alle ${dry.count} Türme` : `${dry.count} von ${dry.towers} Türmen`;
+  return `${who} standen ohne ${what} (längste Zeit ${dry.secs} s)`;
+}
+
 /** Called once per finished wave (and once when the match is lost). */
 export function recordWave(state) {
   const s = state.stats;
@@ -111,10 +125,21 @@ export function recordWave(state) {
   }
   s.waveKills = {};
   // Spielgefühl: the tower that stood empty longest in this wave (ties: lower id) – the report shows it.
+  // QA 2026-12-01: count – how many towers stood empty, of towers – all towers; ammo – their shared ammo (else null).
   let dry = null;
+  let count = 0;
+  const ammo = new Set();
   for (const [id, secs] of Object.entries(s.waveDry ?? {})) {
     const b = state.buildings.find((x) => x.id === Number(id));
-    if (b && secs >= CONFIG.stats.drySeconds && (!dry || secs > dry.secs)) dry = { id: b.id, type: b.type, secs: Math.round(secs) };
+    if (!b || secs < CONFIG.stats.drySeconds) continue;
+    count++;
+    ammo.add(def(b.type)?.tower?.ammo ?? null);
+    if (!dry || secs > dry.secs) dry = { id: b.id, type: b.type, secs: Math.round(secs) };
+  }
+  if (dry) {
+    dry.count = count;
+    dry.towers = state.buildings.filter((b) => def(b.type)?.tower).length;
+    dry.ammo = ammo.size === 1 ? [...ammo][0] : null;
   }
   s.waveDry = {};
   s.history.push({
