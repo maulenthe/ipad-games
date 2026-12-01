@@ -158,6 +158,27 @@ export function mainDeltaRow(rows) {
   return best;
 }
 
+/** Art 2026-12-01: demolition icon (hammer over a broken wall), stroke in currentColor, 20 px. */
+function demolishIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '20');
+  svg.setAttribute('height', '20');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of ['M3 21h18', 'M5 21v-6h4l1 2 2-2v6', 'M14 4l6 6', 'M17 7l-6.5 6.5', 'M12.5 5.5l3-3 6 6-3 3']) {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', '1.8');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    svg.append(p);
+  }
+  return svg;
+}
+
 /**
  * Before → after of the next tier (Design-Grundsatz 8, Art 2026-11-30): one large headline with icon
  * („Schaden 7 → 9,45“), a before/after bar of the Wirkung, then the other changes and „Je Gold“.
@@ -183,11 +204,13 @@ function deltaList(d) {
   if (pct) {
     const before = Math.max(0, Math.min(100, (a / Math.max(a, b)) * 100));
     const after = Math.max(0, Math.min(100, (b / Math.max(a, b)) * 100));
+    // Art 2026-12-01 (panel must not scroll): „Wirkung“ beside the bar, „+69 %“ and „je Gold“ in one line below.
     parts.push(el('div', { class: `dbar ${pct > 0 ? 'up' : 'down'}`, 'aria-label': `Wirkung ${pct > 0 ? '+' : ''}${pct} %` },
-      el('div', { class: 'dbar-track' },
-        el('i', { class: 'after', style: `width:${after.toFixed(1)}%` }),
-        el('i', { class: 'before', style: `width:${before.toFixed(1)}%` })),
-      el('div', { class: 'dbar-row' }, el('span', {}, 'Wirkung ', el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`)), ...(perGold ? [perGold] : []))));
+      el('div', { class: 'dbar-top' }, el('span', {}, 'Wirkung'),
+        el('div', { class: 'dbar-track' },
+          el('i', { class: 'after', style: `width:${after.toFixed(1)}%` }),
+          el('i', { class: 'before', style: `width:${before.toFixed(1)}%` }))),
+      el('div', { class: 'dbar-row' }, el('span', {}, el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`)), ...(perGold ? [perGold] : []))));
   }
   // Art 2026-12-01: the other changes as one row of icon chips („◎ 3,2 → 4“, „Bolzen 109 → 147/min“), ≥ 13 px.
   const chips = [];
@@ -540,10 +563,30 @@ export function createUI(root, handlers) {
         'aria-label': model.tower.prio ? 'Vorrang aufheben' : 'Vorrang beim Nachschub geben',
         onclick: () => handlers.onPriority(model.id, !model.tower.prio),
       }, el('span', { class: 'star' }, model.tower.prio ? '★' : '☆'), el('small', {}, 'Vorrang')) : null;
+      // Art 2026-12-01: „Abriss“ is an icon button in the head (no wide button at the bottom, the panel does not scroll).
+      // Destructive (STANDARDS §4): the first tap arms it, a red line under the head names the refund, the second tap demolishes.
+      let demolish = null;
+      let confirm = null;
+      if (model.refund !== null) {
+        const id = model.id;
+        let armed = 0;
+        confirm = el('div', { class: 'pconfirm hidden' }, `Nochmal tippen: abreißen (+${fmt(model.refund)} Gold)`);
+        const disarm = () => { armed = 0; demolish.classList.remove('armed'); confirm.classList.add('hidden'); };
+        demolish = el('button', {
+          class: 'btn demolish', 'aria-label': `Abreißen (+${fmt(model.refund)} Gold)`,
+          onclick: () => {
+            if (armed) { clearTimeout(armed); disarm(); handlers.onDemolish(id); return; }
+            demolish.classList.add('armed');
+            confirm.classList.remove('hidden');
+            armed = setTimeout(disarm, CONFIG.panel.demolishArmSeconds * 1000);
+          },
+        }, demolishIcon(), el('small', {}, 'Abriss'));
+      }
       const parts = [
         el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('div', { class: 'info-title' }, el('b', {}, model.name), status),
-          ...(prio ? [prio] : []),
+          ...(prio ? [prio] : []), ...(demolish ? [demolish] : []),
           el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
+        ...(confirm ? [confirm] : []),
         ...lineEls,
         ...(tiles.length ? [el('div', { class: 'stats' }, ...tiles)] : []),
       ];
@@ -606,19 +649,6 @@ export function createUI(root, handlers) {
           onclick: () => handlers.onUpgrade(id),
         }, model.upgrade.label));
         if (model.upgrade.note) parts.push(el('div', { class: 'muted small' }, model.upgrade.note));
-      }
-      if (model.refund !== null) {
-        // Destructive: first tap arms, second tap within 3 s demolishes (STANDARDS §4).
-        const id = model.id;
-        const label = `Abreißen (+${fmt(model.refund)} Gold)`;
-        let armed = 0;
-        const btn = el('button', { class: 'btn wide danger', onclick: () => {
-          if (armed) { clearTimeout(armed); armed = 0; handlers.onDemolish(id); return; }
-          btn.textContent = 'Tippe nochmal, um abzureißen';
-          btn.classList.add('armed');
-          armed = setTimeout(() => { armed = 0; btn.textContent = label; btn.classList.remove('armed'); }, 3000);
-        } }, label);
-        parts.push(btn);
       }
       info.replaceChildren(...parts);
       infoRefs = { status, values, costs, panelWarn, warnKey: '' };

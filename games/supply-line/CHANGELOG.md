@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.55.1 – 2026-12-01 · Turm-Panel ohne Scrollen
+- **Abriss oben im Kopf:** Der Knopf „Abriss“ (Hammer-Symbol, rot) steht jetzt oben neben „Vorrang“ und ✕. Beim ersten Tippen zeigt eine rote Zeile „Nochmal tippen: abreißen (+35 Gold)“. Das zweite Tippen reißt ab. Nach 3 s ohne Tippen bleibt das Gebäude stehen.
+- **Ausbau kompakter:** „Wirkung“ steht neben dem Balken, darunter „+69 %“ und „je Gold 1,4×“ in einer Zeile.
+- **Alles auf einen Blick:** Bei 1180 × 820 zeigt das Panel von Armbrust, Werkstatt und HQ alle Werte und beide Ausbau-Spalten, ohne Scrollen und ohne Hinweis „▾ mehr“.
+
 ## v0.55.0 – 2026-12-01 · Deckung zählt je Gegner, Rat und Warnung passen zusammen
 - **In Reichweite statt Pfad gedeckt:** Die Wellen-Vorschau zeigt jetzt „In Reichweite: 12 s je Gegner“. Das ist die Zeit, die ein Läufer auf seinem schwächsten Weg in Reichweite deiner Türme läuft. Türme am Zusammenfluss zählen für jeden Weg, der dort vorbeiführt. Unter 8 s ist die Zeile rot und nennt bei 2 Stegen den schwachen Steg.
 - **Rot gestrichelt nur bei Gefahr:** Die rote Strichlinie zeigt nur noch Wege, auf denen Gegner zu kurz in Reichweite sind. Stehen deine Türme gut, bleibt der Pfad ruhig.

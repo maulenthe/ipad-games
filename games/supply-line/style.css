@@ -497,7 +497,11 @@ textarea {
 .dbar.down .dbar-track i.after { background: var(--warn); }
 .dbar span { color: var(--muted); white-space: nowrap; }
 .dbar { min-width: 0; }
-.dbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 4px; min-width: 0; }
+.dbar-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+/* Art 2026-12-01: „Wirkung“ beside the bar, so „+69 %“ and „je Gold“ share one line (panel without scrolling). */
+.dbar-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dbar-top > span { font-size: 12px; }
+.dbar-top .dbar-track { flex: 1; min-width: 24px; }
 /* Art 2026-12-01: „je Gold“ as a small badge beside „Wirkung“. */
 .pergold { font-style: normal; font-size: 13px; font-weight: 700; padding: 0 6px; border-radius: 8px; white-space: nowrap; line-height: 1.5; }
 .pergold.up { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
@@ -545,6 +549,15 @@ textarea {
 .delta-unit.down { color: var(--warn); }
 .delta-unit.up { color: var(--good); }
 .btn.close { min-width: 44px; min-height: 44px; padding: 0; }
+/* Art 2026-12-01: „Abriss“ as an icon button in the panel head (44 × 44), red; armed = filled red, refund in .pconfirm. */
+.info-head { gap: 6px; }
+.btn.prio, .btn.demolish { min-width: 48px; }
+.btn.demolish { min-height: 44px; padding: 2px 4px; display: grid; place-items: center; gap: 1px; line-height: 1; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.btn.demolish small { font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.btn.demolish.armed { background: var(--danger); color: var(--text); border-color: var(--danger); }
+.pconfirm { margin: -2px 0 6px; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.pconfirm.hidden { display: none; }
 .status { margin: 4px 0 8px; font-weight: 600; }
 .status.good { color: var(--good); }
 .status.warn { color: var(--warn); }
@@ -848,7 +861,6 @@ textarea {
 .info .path .btn.wide { margin-top: 4px; }
 .info .tree { margin-top: 4px; }
 .info .stats { margin: 4px 0 0; }
-.info > .btn.wide.danger { margin-top: 8px; }
 .info.more::after { bottom: -12px; margin-bottom: -12px; }
 /* v0.49.0 Spielgefühl: the lives star at risk glows orange; a lost lives star falls once. */
 .goal-stars i.life { display: inline-block; }

@@ -1299,6 +1299,8 @@ window.__game = {
   // QA scripts: start a map without the tutorial and pick a build tool as a player would.
   start: (mapId, difficulty) => newGame(false, mapId, difficulty),
   pick: (type) => { tool = type; ghost = null; selectedId = null; },
+  // Art checks: open the panel of a building (panel height at 1180×820).
+  select: (id) => { tool = null; ghost = null; selectedId = id; },
 };
 // Scripted smoke run: a small working defence, then fast-forward into wave 1.
 window.__smoke = () => {
