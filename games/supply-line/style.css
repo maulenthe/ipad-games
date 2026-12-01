@@ -617,6 +617,17 @@ textarea {
   animation: spot-pulse 2.4s ease-in-out infinite;
 }
 .spot.hidden { display: none; }
+/* Art 2026-12-01: second tutorial frame at the exit gate (step 1), same dashed steam white, label above. */
+.spot-gate {
+  position: absolute; left: 0; top: 0; border-radius: 12px; z-index: 5; pointer-events: none; box-sizing: border-box;
+  border: 3px dashed var(--steam); animation: spot-pulse 2.4s ease-in-out infinite;
+}
+.spot-gate.hidden { display: none; }
+.spot-gate span {
+  position: absolute; bottom: calc(100% + 6px); right: 0; white-space: nowrap; /* gates sit at the right map edge */
+  padding: 3px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--danger);
+  color: var(--text); font-size: 14px; font-weight: 700;
+}
 @keyframes spot-pulse { 50% { border-color: var(--steam-soft); } }
 .hint, .boss { z-index: 6; }
 .coach {

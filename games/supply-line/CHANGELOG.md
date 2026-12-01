@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.63.3 – 2026-12-01 · Der Weg bis zum Tor
+- **Der ganze Weg auf einen Blick:** Im ersten Tutorial-Schritt zeigt die Karte den ganzen Pfad, vom Eingang oben links bis zum Tor. Ein zweiter Rahmen mit „♥ Tor“ markiert das Tor am Pfadende. Vorher war nur der Eingang markiert, und das Tor lag außerhalb des Bilds.
+- **Karte frei:** Die Tutorial-Karte liegt jetzt unter dem Pfad und verdeckt keine Kurve mehr.
+- Mit „Los geht’s“ gleitet die Kamera zurück zum HQ.
+
 ## v0.63.2 – 2026-12-01 · Boss-Zeile in der Vorschau
 - **Boss-Welle lesbar:** Vor der Boss-Welle steht „Boss: Dampfkoloss“ jetzt als rote Zeile in der Wellen-Vorschau, wie jede andere Gegner-Zeile. Vorher sprang die Zeile als roter Balken aus der Vorschau heraus und verdeckte „Flieger“ und „Panzerkäfer“.
 

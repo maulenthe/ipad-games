@@ -155,6 +155,23 @@ export function gateSpot(map, route = 0) {
   return { x: e1[0] - dx * (d + 0.5), y: e1[1] - dy * (d + 0.5), dx, dy };
 }
 
+/**
+ * Art 2026-12-01 (tutorial step 1): box around all routes in tiles { x0, y0, x1, y1 }, `pad` tiles of margin,
+ * clipped to the map. The camera fits it so the player sees the whole way from the entrance to the gate.
+ */
+export function routeBox(map, pad = 0) {
+  const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const r of map.routes) {
+    for (const [x, y] of r.pts) {
+      box.x0 = Math.min(box.x0, x - 0.5 - pad);
+      box.y0 = Math.min(box.y0, y - 0.5 - pad);
+      box.x1 = Math.max(box.x1, x + 0.5 + pad);
+      box.y1 = Math.max(box.y1, y + 0.5 + pad);
+    }
+  }
+  return { x0: Math.max(0, box.x0), y0: Math.max(0, box.y0), x1: Math.min(map.cols, box.x1), y1: Math.min(map.rows, box.y1) };
+}
+
 /** Route index whose exit an enemy of `route` uses: its own for route 0 and fronts, else route 0 (via the junction). */
 export function exitRoute(map, route = 0) {
   return map.routes[route]?.front ? route : 0;

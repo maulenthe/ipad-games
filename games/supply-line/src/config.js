@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.63.2',
+  version: '0.63.3',
 };
 
 export const CONFIG = {
@@ -543,11 +543,16 @@ export const CONFIG = {
   // focusIn: show the spotlight only in this phase (e.g. the wave button is locked during a wave).
   // waitText: the card text outside that phase (QA 2026-11-30: never ask for what cannot be done now).
   // hold: the build countdown stops during this step (only while the player can pay the building).
+  // gate: a second frame marks the exit gate („♥ Tor“). view: 'route' – the camera shows the whole path
+  // (entrance to gate) above the card; the next step glides back to the start view (Art 2026-12-01).
   tutorial: {
+    routePad: 1, // tiles of margin around the path in the route view
+    gateFrame: 1.4, // tiles – size of the gate frame (on screen at least gateMinPx)
+    gateMinPx: 44,
     // The wave button stays dimmed before this step, so it does not lure the player before a crossbow has bolts.
     waveFrom: 'wave',
     steps: [
-      { id: 'welcome', text: 'Gegner kommen links über den Pfad. Jeder Gegner, der das Tor am Pfadende erreicht, kostet Leben.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, hold: true },
+      { id: 'welcome', text: 'Gegner kommen links über den Pfad. Jeder Gegner, der das Tor am Pfadende erreicht, kostet Leben.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, gate: true, view: 'route', hold: true },
       { id: 'sawmill', text: 'Tippe auf „Sägewerk“, dann auf ein Waldfeld und auf ✓. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },
       { id: 'boltshop', text: 'Tippe auf „Werkstatt“, dann auf ein Feld neben dem HQ und auf ✓. Die Werkstatt macht aus 1 Holz 3 Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
       { id: 'flow', text: 'Die Punkte sind Lieferungen. Das Netz bringt Holz zur Werkstatt und Bolzen ins HQ.', next: 'Weiter', focus: { tile: [8, 7, 5, 4] }, hold: true },

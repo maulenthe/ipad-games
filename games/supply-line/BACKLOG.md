@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.63.3:** Tutorial-Schritt 1 zeigt den ganzen Pfad über der Lernkarte (`view: 'route'`, `routeBox` in `sim/map.js`) und rahmt das Tor („♥ Tor“, `gate: true`, `.spot-gate`); der nächste Schritt gleitet zurück zur Startansicht (Art, Grafik, Lesbarkeit).
 > **Stand v0.63.2:** Boss-Zeile der Wellen-Vorschau hat die Klasse `chip is-boss` statt `boss` (die Regel `.boss` gilt nur für den Boss-Lebensbalken; QA, Lesbarkeit).
 > **Stand v0.63.1:** Richtwert „In Reichweite“ je Welle: bis Welle 3 gut ab 8 s, danach 12 s (`coverGoal` in `sim/breach.js`, `preview.coverEarly`). Messung Kohlental Normal: 2 Armbrüste 9,6 s halten Welle 1–3 ohne Verlust, Welle 4 −6 ♥; 3 Armbrüste 13,3 s halten bis Welle 5 (eigener Spieltest, Spielgefühl: kein Widerspruch zum Tutorial).
 > **Stand v0.63.0:** Kampagne: Rohstofffelder ohne Kette auf der Karte sind Boden (`terrainUnused` in `sim/tech.js`; Placement, Terrain-Schicht, Kartenbild, Turm-Plätze). Kohlental zeigt nur Wald (eigener Spieltest erste Minute, Grafik, Lesbarkeit).
@@ -171,6 +172,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Art-Befund Tutorial 1/10 ohne Tor: Routen-Ansicht und Tor-Rahmen, Test `tutorial-route.test.js`. (v0.63.3)
 - QA-Befund Boss-Zeile springt aus der Vorschau: Klasse `is-boss`, Test `boss-chip.test.js`. (v0.63.2)
 - Spielgefühl Forschung: Feld-Schild springt auf beim Freischalten (`signSeen`/`signOpened` in `render.js`), Meldung nennt neue Felder, `fieldSignState` „hidden“ ohne Kette auf der Kampagnenkarte; Tests in `field-signs.test.js`. (v0.60.0)
 - CEO-Befund „Kartenstart wirkt leer“: Feld-Schilder (`mapFields`/`fieldSignState` in `sim/fields.js`, `drawFieldSigns` in `render.js`), Test `field-signs.test.js`. (v0.59.0)

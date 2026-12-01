@@ -1042,7 +1042,21 @@ export function createUI(root, handlers) {
   const coachNext = el('button', { class: 'btn coach-next', onclick: () => handlers.onCoachNext?.() });
   const coachSkip = el('button', { class: 'btn coach-skip', onclick: () => handlers.onCoachSkip?.() }, 'Überspringen');
   const coach = el('div', { class: 'coach hidden' }, coachStep, coachText, el('div', { class: 'coach-row' }, coachSkip, coachNext));
-  root.append(spot, coach);
+  // Art 2026-12-01: a second frame marks the exit gate (tutorial step 1), so the player sees where the path ends.
+  const gateSpotEl = el('div', { class: 'spot-gate hidden' }, el('span', {}, '♥ Tor'));
+  root.append(spot, gateSpotEl, coach);
+  let lastGate = '';
+  /** Places the gate frame at rect (screen px) or hides it (null). */
+  function placeGate(r) {
+    const key = r ? `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.w)}` : '';
+    if (key === lastGate) return;
+    lastGate = key;
+    gateSpotEl.classList.toggle('hidden', !r);
+    if (!r) return;
+    const s = Math.max(r.w, CONFIG.tutorial.gateMinPx);
+    gateSpotEl.style.transform = `translate(${r.x + r.w / 2 - s / 2}px, ${r.y + r.h / 2 - s / 2}px)`;
+    gateSpotEl.style.width = gateSpotEl.style.height = `${s}px`;
+  }
   let lastCoach = '';
   let lastSpot = '';
   /** Screen rectangle of a UI target: 'wave', 'tech', 'net', 'build:<type>' (its tab while hidden). */
@@ -1087,6 +1101,7 @@ export function createUI(root, handlers) {
         coachSkip.classList.toggle('hidden', !!model.last);
       }
     }
+    placeGate(model?.gate ?? null);
     const r = model?.rect;
     const pad = 6;
     const skey = r ? `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.w)},${Math.round(r.h)}` : '';
