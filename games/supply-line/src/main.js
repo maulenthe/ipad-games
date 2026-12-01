@@ -387,6 +387,7 @@ const ui = createUI(document.getElementById('ui'), {
       if (lead) glideTo({ x: lead.x * T, y: lead.y * T, zoom: cam.zoom });
       return;
     }
+    if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
     const r = dispatch({ type: 'startWave' });
     if (r.ok && r.bonus) ui.showToast(`Rufbonus: +${fmt(r.bonus)} Gold`);
   },
@@ -1066,7 +1067,9 @@ function updateUI() {
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
     const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
-    ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
+    const news = ui.waitingTitle(); // QA 2026-12-01: the first tap shows the waiting card
+    if (news) ui.setWave(news, 'Zuerst lesen ›', true, true);
+    else ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
     ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown);
   } else if (state.phase === 'wave') {

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.54.0',
+  version: '0.54.1',
 };
 
 export const CONFIG = {
@@ -699,7 +699,7 @@ export const CONFIG = {
           {
             id: 'upgrade', opens: ['upgrade'], when: { after: 4 }, locked: 'Kommt nach Welle 4.',
             title: 'Neu: Turm-Ausbau', icon: 'crossbow',
-            text: 'Tippe auf einen Turm. Er hat 2 Ausbaulinien mit je 3 Stufen.',
+            text: 'Tippe auf einen Turm. Er hat 2 Ausbaulinien mit je 2 Stufen.',
             tip: 'Baue aus, wenn dein Nachschub hält. Gegen den Boss am Ende hilft „Durchschlag“.',
           },
         ],

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.54.1 – 2026-12-01 · Neue Systeme erklären sich auch bei schnellem Spiel
+- **Neu-Karte zuerst:** Wartet eine Karte wie „Neu: Labor und Forschung“, zeigt der Wellen-Knopf ihren Namen und „Zuerst lesen ›“. Das erste Tippen öffnet die Karte, die Bilanz klappt zum Knopf „Bilanz Welle N“. Das nächste Tippen ruft die Welle. So siehst du jede neue Idee, auch wenn du jede Welle sofort rufst.
+- **Turm-Ausbau richtig erklärt:** Die Karte „Neu: Turm-Ausbau“ nennt 2 Stufen je Ausbaulinie. So weit geht der Ausbau in der Kampagne.
+
 ## v0.54.0 – 2026-12-01 · Kampagne bis Stufe 2, neue Herausforderung Messingküste
 - **Kampagne ohne leere Forschung:** In der Kampagne gehen Türme bis Stufe 2. Die Forschung „Meisterstufe“ gibt es dort nicht mehr, denn das Gold reichte nie rechtzeitig für Stufe 3. Jeder Forschungspunkt geht jetzt in Forschung mit Wirkung. Der Ausbau-Baum im Turm-Panel zeigt in der Kampagne 2 Stufen.
 - **Klassisch behält Stufe 3:** In Klassisch erforschst du „Meisterstufe“ weiter und baust eine Ausbaulinie bis Stufe 3 aus (Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer).

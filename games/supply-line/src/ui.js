@@ -104,6 +104,15 @@ export function rectsMeet(a, b, gap = 0) {
  * alert: { x, y, w, h } of the line in its home place, cards: open card rectangles, rootH: screen height.
  * Returns the `bottom` in px that puts the line `gap` px above the highest card it meets, or null (home place).
  */
+/**
+ * QA 2026-12-01: a fast player calls each wave right from the report. A tap on the wave button in the build
+ * phase first shows a waiting stage card ('card'); a tap with the card open counts as read and starts the wave.
+ */
+export function waveTapAction({ waiting = 0, cardOpen = false, waveRunning = false } = {}) {
+  if (!waveRunning && !cardOpen && waiting > 0) return 'card';
+  return 'wave';
+}
+
 export function alertLift(alert, cards, rootH, gap = 8) {
   let top = Infinity;
   for (const c of cards) if (c && rectsMeet(alert, c, gap)) top = Math.min(top, c.y);
@@ -745,6 +754,24 @@ export function createUI(root, handlers) {
     const stage = waiting[0];
     if (!stage) return;
     report.append(el('div', { class: 'rp-next' }, iconCanvas(stage.icon, 20), el('b', {}, stage.title), el('i', { 'aria-hidden': 'true' }, 'Weiter ›')));
+  }
+  /**
+   * QA 2026-12-01: tap on „Welle rufen“. A waiting stage card opens first (the report folds into its chip),
+   * the wave waits. With the card open the tap counts as „Verstanden“. Returns true when the wave may start.
+   */
+  function waveTap() {
+    const open = !unlockCard.classList.contains('hidden'); // a stage card or the goal card
+    if (waveTapAction({ waiting: waiting.length, cardOpen: open, waveRunning }) === 'card') {
+      if (!report.classList.contains('hidden')) hideReport(); // hideReport opens the oldest waiting card
+      else releaseUnlock();
+      return false;
+    }
+    if (open) { shownStage = null; unlockCard.classList.add('hidden'); }
+    return true;
+  }
+  /** Title of the oldest stage card that waits (null: none). The wave button names it. */
+  function waitingTitle() {
+    return !waveRunning && waiting.length ? waiting[0].title : null;
   }
   /** A new stage card is open or waits behind the report: the build countdown stands. */
   function stagePending() {
@@ -1601,6 +1628,8 @@ export function createUI(root, handlers) {
     showUnlock,
     cardOpen,
     stagePending,
+    waveTap,
+    waitingTitle,
     showWaveReport,
     foldReport,
     setWaveRunning,
