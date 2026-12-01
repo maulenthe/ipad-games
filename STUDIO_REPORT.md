@@ -9,10 +9,10 @@
 > **Supply Line ist das Lieblingsspiel des Gesellschafters.** Ziel: langer Spielspaß (Kampagne mit 5 Karten und Herausforderungen → Kommandant mit Talentbaum → neue Ketten → Endlos-Modifikatoren). Der Art-Director und der QA-Agent geben SL gleiche Aufmerksamkeit wie NK und HT, mit Fokus auf Lesbarkeit und Motivation.
 
 > ## Offene Entscheidungen für Mauritz
-> 1. **SL v1.0 freigeben** nach 15 Minuten Spiel (Empfehlung: heute Abend, nach dem Politur-Pass).
-> 2. **NK-Freigabe** auf dem iPad, 15 Minuten Kronland (Empfehlung: nach dem NK-Paket von heute).
-> 3. **HT v1.0 = Europa + ein Kapitel „Transatlantik“**, weitere Kontinente nach v1.0 (Empfehlung: ja).
-> Details im Tages-Review 2026-11-30.
+> 1. **SL v1.0 freigeben** nach 15 Minuten Spiel. Kannst du bis 02.12. nicht testen: Darf SL mit dem Talentbaum (v1.1) beginnen? (Empfehlung: ja.)
+> 2. **NK-Freigabe** auf dem iPad, 15 Minuten Kronland (Empfehlung: nach dem Balance-Paket von heute).
+> 3. **HT v1.0 = Europa + Kapitel „Transatlantik“**, weitere Kontinente nach v1.0 (Empfehlung: ja, Kapitel ist gebaut).
+> Details im Tages-Review 2026-12-01.
 
 > ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
 > | Agent | Wer | Takt (Berlin) | Aufgabe |
@@ -67,6 +67,28 @@
 > **CEO-Plan ab 21:00:** Je Spiel 3 Major Upgrades in fester Reihenfolge (SOFORT-Auftrag oben in `FEEDBACK.md`). Ziel: alle drei Spiele auf v1.0 bis 30.11. abends.
 > Reihenfolge je Spiel: 1. Partie mit Anfang, Ziel und Ende (Sterne, Ursache bei Niederlage). 2. Die eine Kern-Entscheidung, die fehlt (SL Netz, NK Expansion/Synergien, HT Airline-Profil/Finanzen). 3. Spektakel + Balance-Bot.
 > **CI ab sofort:** `npm test` **und** `npm run smoke` laufen bei jedem PR und Push. Screenshots liegen als Artefakt „screenshots“ am Lauf. Merge nur bei grünem CI.
+
+## 2026-12-01 · Tages-Review (09:45)
+
+**Seit dem letzten Review (30.11., 09:50):** 148 Commits. Supply Line v0.43.0 → v0.56.4 (40 Versionen, davon 27 seit 20:00), Nightfall Keep v0.24.1 → v0.31.0, Hub Tycoon v0.26.0 → v0.32.0. 11 Codex-PRs gemergt (#61–#73). Art-, QA- und Balance-Läufe im Takt, Bild-Pipeline 5/5 grün.
+**Prüfung:** `npm test` 665/665 grün, `npm run smoke` grün in beiden Formaten, Deploy grün. 3 rote CI-Läufe am Abend, alle vom nächsten Commit behoben. Keine offenen PRs, keine Sperren.
+**Codex-Stillstand:** Seit #73 (30.11., 22:48) keine Lieferung für NK und HT. Die Codex-Aufgabe läuft auf dem Rechner des Gesellschafters. Wahrscheinlich schlief der Rechner.
+CEO-Spieltest per Playwright (1180 × 820, Touch): Hauptmenü → erste Partie → Smoke-Stand je Spiel.
+
+**Stand je Spiel:**
+- **Supply Line v0.56.4 – Checkliste 10/10, v1.0-Kandidat seit v0.44.1.** Nachschub-Puzzle gut lesbar: Wellen-Vorschau mit Deckung und Nachschub-Zeile, Turm-Panel mit Vorher/Nachher, Lücken im Pfad sichtbar. Schwach: Menü und Kartenstart wirken leer und dunkel. Die Nacht brachte viele kleine Politur-Versionen mit kleinem Nutzen.
+- **Nightfall Keep v0.31.0 – Checkliste 8/9** (offen nur die iPad-Freigabe). Bilderbuch-Grafik bei Tag und Nacht stimmig, Tutorial führt zum ersten Bauplatz. Schwach (Balance): Eroberung lohnt sich nicht, Steinkrone ohne Gefahr; Steinkrone ist im neuen Spielstand sofort frei.
+- **Hub Tycoon v0.32.0 – Checkliste 9/9 (Umfang Europa + Transatlantik).** Karte, Figuren-Balken und Vorschauen sind klar. Drei Brüche vor dem Test: „Pleite in 6 Wo.“ steht bei gutem Spiel, Premium ist 2,5-mal besser als Billig, doppelte Stadtmeldung.
+
+**Vorgaben für heute** (SOFORT in den `FEEDBACK.md`):
+1. **SL:** Menü-Schaubild (erster Eindruck) → bindende Eisenkessel-Herausforderung → nur Befunde der ersten 15 Minuten. Talentbaum als Entwurf in VISION.md, Code erst nach Freigabe.
+2. **NK (Codex):** Balance Eroberung und Steinkrone → Steinkrone erst nach Kronland → Ausbaubilder einbinden.
+3. **HT (Codex):** Die drei Brüche beheben, danach die Monatsbilanz-Box.
+
+**Offene Entscheidungen für Mauritz:**
+1. **SL v1.0 freigeben:** 15 Minuten Kohlental mit Tutorial, dann Kupferschlucht. *Empfehlung: heute. Ohne Test bis 02.12. darf SL mit dem Talentbaum beginnen.*
+2. **NK-Freigabe:** 15 Minuten Kronland auf dem iPad. *Empfehlung: nach dem Balance-Paket von heute.*
+3. **HT-Umfang v1.0:** Europa (3 Kapitel) plus „Transatlantik“. *Empfehlung: ja, das Kapitel ist gebaut. HT erst nach den drei Fixes testen.*
 
 ## 2026-11-30 · Tages-Review (09:50)
 
