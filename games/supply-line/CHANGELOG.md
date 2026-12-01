@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.51.2 – 2026-12-01 · Bau-Hinweis immer lesbar
+- **Der Bau-Hinweis bleibt frei:** Ein Tipp liegt nie mehr auf dem Bau-Hinweis mit der Munitions-Bilanz oder auf dem Knopf „✓ Bauen“. Ist kein freier Platz da, wartet der Tipp und kommt danach wieder.
+- **Herausforderung ohne Störung:** Die Meldung „★ Herausforderung“ zum Start wartet, solange du ein Gebäude zum Bauen gewählt hast. Die Ziel-Leiste oben zeigt die Herausforderung weiter.
+
 ## v0.51.1 – 2026-12-01 · Anleitung mit Ketten als Bild
 - **Die Ketten auf einen Blick:** Die Anleitung zeigt jede Kette als Bildzeile, z. B. Sägewerk › Holz › Werkstatt › Bolzen › HQ · Depot › Armbrust. Kette B bis D stehen darunter, mit dem Hinweis „Forschung“.
 - **Kurze Punkte mit Icons:** Statt 11 Textpunkten stehen 7 kurze Sätze mit je einem Icon da (Netz, Lieferungen, Bauen, Ausbau, Labor, Wartungshalle, Wellen).

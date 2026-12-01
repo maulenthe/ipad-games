@@ -94,6 +94,8 @@ textarea {
   opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* QA 2026-12-01: a soft toast waits while the build hint is open. */
+.toast.show.away { opacity: 0; }
 
 /* --- Resources --- */
 .res { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; }
@@ -112,7 +114,7 @@ textarea {
   background: var(--panel); border: 1px solid var(--brass); color: var(--text);
   font-size: 15px; text-align: center; pointer-events: none;
 }
-.hint.hidden { display: none; }
+.hint.hidden, .hint.away { display: none; }
 /* SL-025: the front breaks – red edge and text, a soft pulse (warning line below). */
 @keyframes front-pulse { 50% { box-shadow: 0 0 0 5px var(--front-glow-soft); } }
 /* Warning line (Art 2026-11-30): bottom left above „Netz-Ansicht“, one line, red bar – never over the path.

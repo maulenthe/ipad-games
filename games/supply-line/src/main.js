@@ -185,7 +185,8 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   saver.save(state);
   const c = challengeOf(state);
   // QA: no challenge while the tutorial runs; setTutorial explains it at the end.
-  if (c && !tutorialActive()) ui.showToast(`★ Herausforderung: ${challengeText(c)}`, 3600);
+  // QA 2026-12-01: soft – it waits while a build hint is open (the goal bar keeps the challenge visible).
+  if (c && !tutorialActive()) ui.showToast(`★ Herausforderung: ${challengeText(c)}`, 3600, false, true);
 }
 
 // --- Main menu (SL-020, VISION §0.1) -------------------------------------------------
@@ -861,11 +862,15 @@ function updateBanner(bossAlive) {
 
 /** Lesbarkeit (v0.45.4): the open tip moves to the slot with the least path under it (src/dodge.js). */
 let tipCheck = 0;
+let tipTool = null;
 function dodgeTip(now) {
+  // QA 2026-12-01: a new build hint opens at once – check the tip slots now, not after the next interval.
+  if (tool !== tipTool) { tipTool = tool; tipCheck = 0; }
   if (now - tipCheck < CONFIG.tips.checkSeconds * 1000) return;
   tipCheck = now;
   const slots = ui.hintSlots();
-  if (!slots.length) return;
+  if (!slots) return;
+  if (!slots.length) { ui.setHintSlot(null); return; }
   const map = getMap(state.mapId);
   for (const s of slots) {
     const a = screenToWorld(cam, s.x, s.y);
@@ -1273,7 +1278,12 @@ window.addEventListener('error', (e) => handleCrash(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => handleCrash(e.reason));
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
-window.__game = { get state() { return state; }, dispatch, cam };
+window.__game = {
+  get state() { return state; }, dispatch, cam,
+  // QA scripts: start a map without the tutorial and pick a build tool as a player would.
+  start: (mapId, difficulty) => newGame(false, mapId, difficulty),
+  pick: (type) => { tool = type; ghost = null; selectedId = null; },
+};
 // Scripted smoke run: a small working defence, then fast-forward into wave 1.
 window.__smoke = () => {
   closeTitle(); // the scripted run plays the match behind the main menu

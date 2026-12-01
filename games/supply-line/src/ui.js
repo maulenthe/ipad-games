@@ -260,10 +260,13 @@ export function createUI(root, handlers) {
     const r = n.getBoundingClientRect();
     return r.width > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
   };
-  /** Candidate slots of the open tip in screen px, in order of preference ([] without a tip). */
+  /** Candidate slots of the open tip in screen px, in order of preference (null without a tip, [] if none is free). */
   function hintSlots() {
-    if (hint.classList.contains('hidden') || !hint.classList.contains('tip')) return [];
+    if (hint.classList.contains('hidden') || !hint.classList.contains('tip')) return null;
+    const away = hint.classList.contains('away');
+    if (away) hint.classList.remove('away'); // measure the waiting tip in its last slot
     const r = hint.getBoundingClientRect();
+    if (away) hint.classList.add('away');
     if (hintSlot === 'top' || hintHome === null) hintHome = r.top; // under the HUD (CSS)
     const w = r.width;
     const h = r.height;
@@ -276,11 +279,17 @@ export function createUI(root, handlers) {
       { id: 'right', x: W - w - edge, y: hintHome, w, h },
     ];
     if (bar) slots.push({ id: 'low', x: (W - w) / 2, y: bar.y - h - edge, w, h });
-    const panels = [info, preview, alert, report, reportChip, unlockCard, bossCard, coach, waveBtn, netBtn, techBtn].map(boxOf).filter(Boolean);
+    // QA 2026-12-01: the build hint (ammo balance) and the ✓ button count as panels – a tip never covers them.
+    const panels = [info, preview, alert, report, reportChip, unlockCard, bossCard, coach, waveBtn, netBtn, techBtn, toolInfo, confirmBtn]
+      .map(boxOf).filter(Boolean);
     return slots.filter((s) => !panels.some((p) => rectsMeet(s, p, 6)));
   }
-  /** Moves the tip to a slot from hintSlots(); 'top' is its home under the HUD. */
+  /**
+   * Moves the tip to a slot from hintSlots(); 'top' is its home under the HUD.
+   * null: no slot is free – the tip waits (hidden) until a panel closes; it comes back by itself.
+   */
   function setHintSlot(slot) {
+    hint.classList.toggle('away', !slot);
     if (!slot) return;
     const left = slot.id === 'top' ? '' : `${Math.round(slot.x)}px`;
     const top = slot.id === 'top' ? '' : `${Math.round(slot.y)}px`;
@@ -827,9 +836,12 @@ export function createUI(root, handlers) {
   const toast = el('div', { class: 'toast' });
   root.append(toast);
   let toastTimer = 0;
+  let toastSoft = false;
   // QA 2026-11-30: the toast moves up (or down) when it would cover the ✓ button and its price.
   function placeToast() {
     toast.style.bottom = '';
+    // QA 2026-12-01: a soft toast (only information, e.g. the challenge at the start) waits while a build hint is open.
+    toast.classList.toggle('away', toastSoft && !toolInfo.classList.contains('hidden'));
     if (!toast.classList.contains('show')) return;
     const box = root.getBoundingClientRect();
     const start = parseFloat(getComputedStyle(toast).bottom) || 0;
@@ -848,8 +860,10 @@ export function createUI(root, handlers) {
     }
     if (bottom !== start) toast.style.bottom = `${bottom}px`;
   }
-  function showToast(text, ms = 2000, bad = false) {
+  /** soft: only information – hidden while a build hint is open (the build hint wins). */
+  function showToast(text, ms = 2000, bad = false, soft = false) {
     toast.textContent = text;
+    toastSoft = soft;
     toast.classList.toggle('bad', bad);
     toast.classList.add('show');
     placeToast();
@@ -1620,7 +1634,7 @@ export function createUI(root, handlers) {
         renderBalance(toolBal, balance);
         toolInfo.classList.remove('hidden');
         placeToast();
-      } else toolInfo.classList.add('hidden');
+      } else { toolInfo.classList.add('hidden'); placeToast(); }
     },
     /**
      * items: [{ type, count, byRoute }] or null to hide. piers: short pier names (maps with several routes)

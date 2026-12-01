@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.51.2:** Tipp und Herausforderungs-Meldung liegen nie auf dem Bau-Hinweis (QA, Lesbarkeit).
 > **Stand v0.51.1:** Anleitung: Ketten als Icon-Zeilen, 7 kurze Punkte mit Icons, ✕ immer sichtbar (QA, Grafik, Lesbarkeit).
 > **Stand v0.51.0:** Bau-Hinweis mit Munitions-Bilanz: Herstellung und Bedarf im Kampf als Balken, rot bei zu wenig (QA, Kern-Puzzle, Lesbarkeit).
 > **Stand v0.50.5:** Kohlental: Panzerkäfer in Welle 8 und 10 warnen vor dem Boss (Balance, Spielgefühl).
@@ -123,6 +124,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA Bau-Hinweis frei: `toolInfo` und `confirmBtn` sperren Tipp-Plätze in `hintSlots()`, ohne freien Platz wartet der Tipp (`.hint.away`); weiche Meldung (`showToast(…, soft)`) wartet bei offenem Bau-Hinweis. Test in `tip-dodge.test.js`. (v0.51.2)
 - QA Anleitung: `chainStages()` in `sim/supply.js` leitet jede Kette aus den Rezepten ab, `chainRow()` in `ui.js` zeichnet sie als Icon-Zeile, Punkte mit Icons, ✕ sticky (`.panel.help`). Test in `ammo-balance.test.js`. (v0.51.1)
 - QA Bolzen-Bilanz im Bau-Hinweis: `ammoBalance()` in `sim/supply.js` (Herstellung der Kette, begrenzt durch das schwächste Glied; Bedarf = Dauerfeuer × `CONFIG.supply.fightShare` 0,25, gemessen 15–45 %), zwei Balken in `.tool-bal`, Toast weicht dem Bau-Hinweis aus. Test `ammo-balance.test.js`. (v0.51.0)
 - Balance Kohlental: Panzerkäfer in Welle 8 (2) und 10 (3), Bot-Test „armour warns before the boss“ in `campaign-maps.test.js`. (v0.50.5)

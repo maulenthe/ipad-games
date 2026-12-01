@@ -46,3 +46,20 @@ test('the tip is rated in the frame loop and gets free slots (wiring)', () => {
   assert.match(css, /\.hint\.free \{ transform: none; \}/);
   assert.ok(CONFIG.tips.edge > 0 && CONFIG.tips.checkSeconds > 0);
 });
+
+test('QA 2026-12-01: tip and challenge toast never cover the build hint (wiring)', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  // The build hint and the ✓ button block tip slots; with no free slot the tip waits.
+  assert.match(ui, /techBtn, toolInfo, confirmBtn\]/);
+  assert.match(ui, /hint\.classList\.toggle\('away', !slot\)/);
+  assert.match(main, /if \(!slots\.length\) \{ ui\.setHintSlot\(null\); return; \}/);
+  assert.match(css, /\.hint\.away \{ display: none; \}/);
+  // A new tool rates the slots at once.
+  assert.match(main, /if \(tool !== tipTool\) \{ tipTool = tool; tipCheck = 0; \}/);
+  // The challenge toast is soft: it waits while a build hint is open.
+  assert.match(main, /Herausforderung: \$\{challengeText\(c\)\}`, 3600, false, true\)/);
+  assert.match(ui, /toast\.classList\.toggle\('away', toastSoft && !toolInfo\.classList\.contains\('hidden'\)\)/);
+  assert.match(css, /\.toast\.show\.away \{ opacity: 0; \}/);
+});
