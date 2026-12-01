@@ -445,10 +445,11 @@ export function createUI(root, handlers) {
     });
   }
   /** Screen rects of open cards and the wave preview (gate signs move off them) and of the building panel (signs under it hide). */
+  // QA 2026-12-01: the build hint („Depot: Erweitert das Netz …“) and the ✓ button count as cards, too – a sign never covers them.
   function cardRects() {
     const o = root.getBoundingClientRect();
     // The building panel (right) is tall: a sign under it is dropped, not moved (drop).
-    return [unlockCard, coach, preview, previewMini, info].filter((n) => !n.classList.contains('hidden') && n.offsetParent !== null).map((n) => {
+    return [unlockCard, coach, preview, previewMini, toolInfo, confirmBtn, info].filter((n) => !n.classList.contains('hidden') && n.offsetParent !== null).map((n) => {
       const r = n.getBoundingClientRect();
       return { left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top, drop: n === info };
     });

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.68.3 – 2026-12-01 · Bau-Hinweis ganz lesbar
+- **Schild „♥ Tor“:** Wählst du ein Gebäude, steht unten der Bau-Hinweis (z. B. „Depot: Erweitert das Netz um 3 Felder“). Das Tor-Schild am Bildrand rückt jetzt neben diesen Hinweis. Vorher lag es auf dem Ende der Zeile „Ein Finger verschiebt die Karte“.
+- Dasselbe gilt für den Knopf „✓ Bauen“: Kein Tor- oder Anmarsch-Schild liegt auf ihm.
+
 ## v0.68.2 – 2026-12-01 · „je Gold“ ohne Rätsel
 - **Turm-Panel, Ausbau:** Neben der Überschrift „Ausbau“ steht jetzt: „je Gold 1× = so gut wie ein neuer Turm“. So weißt du auch ohne Maus: „je Gold 1,7×“ heißt, dieser Ausbau bringt für dein Gold 1,7-mal so viel wie eine weitere Armbrust.
 - Die Werte der Ausbau-Karten haben höchstens eine Nachkommastelle: „Schaden 7 → 9,5“ statt „7 → 9,45“.

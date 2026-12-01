@@ -72,3 +72,16 @@ test('a sign on the bottom edge slides along the edge past a card, not up into t
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.gate-sign \{[^}]*height: 44px/);
 });
+
+test('the build hint and the ✓ button count as cards: a sign on the bottom edge slides past the hint (QA Rostfluss 2026-12-01)', () => {
+  const src = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const list = src.match(/function cardRects\(\) \{[\s\S]*?return \[([^\]]*)\]/)[1];
+  assert.match(list, /toolInfo/);
+  assert.match(list, /confirmBtn/);
+  // Measured at 1180 × 820, Rostfluss, depot chosen: hint 373..807 × 582..658, gate off screen below the hint.
+  const hint = { left: 373, top: 582, right: 807, bottom: 658 };
+  const [s] = gateSigns([{ route: 0, name: 'Tor', s: { x: 700, y: 900 } }], box, [hint]);
+  const G = CONFIG.gateSign;
+  assert.ok(s.x - G.halfW >= hint.right || s.x + G.halfW <= hint.left, 'sign beside the hint, not on it');
+  assert.equal(s.y, box.b, 'stays on the bottom edge');
+});
