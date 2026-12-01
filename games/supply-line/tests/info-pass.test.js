@@ -90,6 +90,21 @@ test('SL-024 wave report: old history entries without the new fields count as 0'
   assert.equal(r.supply, 100);
 });
 
+test('Spielgefühl: the wave report counts the waves in a row without a lost life', async () => {
+  const { createState } = await import('../src/sim/state.js');
+  const { waveReport } = await import('../src/sim/stats.js');
+  const s = createState(1, 'kohlental', 'normal');
+  const start = s.lives;
+  const at = (wave, lives) => ({ wave, lives, gold: 0, leaked: 0, time: wave * 30 });
+  s.stats.history = [at(1, start)];
+  assert.equal(waveReport(s).clean, 1);
+  s.stats.history = [at(1, start), at(2, start), at(3, start - 2), at(4, start - 2), at(5, start - 2), at(6, start - 2)];
+  assert.equal(waveReport(s).clean, 3, 'waves 4–6 after the loss in wave 3');
+  s.stats.history.push(at(7, start - 3));
+  assert.equal(waveReport(s).clean, 0, 'a loss ends the streak');
+  assert.ok(CONFIG.stats.cleanStreak >= 2, 'one clean wave is no streak yet');
+});
+
 test('SL-027 research tree: every node has an icon, the tree fits three rows, every predecessor sits higher', async () => {
   const { hasTechIcon } = await import('../src/icons.js');
   const { techDepth } = await import('../src/sim/tech.js');

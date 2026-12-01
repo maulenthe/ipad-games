@@ -112,6 +112,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Schild** | Schluckt Schaden, bevor ein Schildträger Leben verliert. Panzerung gilt nicht für den Schild. | Barriere |
 | **Panzerung** | Wird von jedem Treffer abgezogen (Panzerkäfer: 4). Mindestens 1 Schaden kommt immer durch. | Rüstung |
 | **Leben** | Ein Gegner am Pfadende kostet Leben (Panzerkäfer: 2, sonst 1). Bei 0 Leben ist die Partie verloren. | HP (für den Spieler) |
+| **Ohne Verlust** | Welle, in der kein Gegner das Tor erreicht hat. Ab 2 Wellen in Folge zeigt die Bilanz die Serie („✓ 3 ohne Verlust“). | fehlerfrei, perfekt |
 | **Zielmodus** | Wen ein Turm angreift: Erster, Letzter, Stärkster, Nächster. | Zielwahl |
 
 ## Forschung

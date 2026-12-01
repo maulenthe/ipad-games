@@ -1221,7 +1221,7 @@ function updateUI() {
       if (rep && !tutorialActive()) {
         ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), link: rep.short ? towersLinkAdvice(state) : null });
       } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥`, 3200, true); // QA: losses never read like a success
-      else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
+      else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold${rep && rep.clean >= CONFIG.stats.cleanStreak ? ` · ✓ ${rep.clean} ohne Verlust` : ''}`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
       announceBoss();
       ui.releaseUnlock();

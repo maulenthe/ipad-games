@@ -198,8 +198,11 @@ export function waveReport(state) {
   const readyTime = (e.readyTime ?? 0) - (p?.readyTime ?? 0);
   const supply = towerTime > 0 ? pct(readyTime, towerTime) : 100;
   const last = series[series.length - 1];
+  // Spielgefühl: waves in a row without a lost life (the report head counts the streak).
+  let clean = 0;
+  for (let i = series.length - 1; i >= 0 && series[i].lost === 0; i--) clean++;
   return {
-    wave: e.wave, earned: last.earned, lost: last.lost, lives: e.lives,
+    wave: e.wave, earned: last.earned, lost: last.lost, lives: e.lives, clean,
     delivered: Math.max(0, (e.delivered ?? 0) - (p?.delivered ?? 0)),
     kills: Math.max(0, (e.kills ?? 0) - (p?.kills ?? 0)),
     supply, short: supply < CONFIG.stats.readyWarn * 100, top: e.top ?? null, dry: e.dry ?? null, series,

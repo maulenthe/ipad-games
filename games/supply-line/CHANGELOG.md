@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.62.0 – 2026-12-01 · Serie ohne Verlust
+- **Wellen in Folge ohne Verlust:** Hältst du 2 oder mehr Wellen nacheinander ohne Leben-Verlust, zeigt die Bilanz oben einen grünen Chip „✓ 3 ohne Verlust“. Im Tutorial steht die Serie in der Meldung „Welle 3 geschafft“. Verlierst du ein Leben, beginnt die Serie neu. So spürst du, dass deine Verteidigung steht, und der Stern für wenig Verluste bleibt im Blick.
+
 ## v0.61.1 – 2026-12-01 · Reichweite in Ampelfarben
 - **Reicht meine Reichweite?** Die Zeile „In Reichweite“ in der Wellen-Vorschau hat jetzt 3 Farben: rot unter 8 s, orange von 8 bis 12 s mit „knapp“, grün ab 12 s mit Häkchen. So siehst du auf einen Blick, ob du handeln musst.
 - **Mit Rat:** Bei rot und orange steht darunter, was du baust: „Baue eine Armbrust näher am Pfad“. Hält dich die Herausforderung an der Turm-Grenze, rät die Zeile „Baue Türme am Pfad aus“.

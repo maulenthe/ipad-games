@@ -850,6 +850,8 @@ textarea {
 .rp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; font-size: 17px; }
 .rp-head b { color: var(--brass); }
 .rp-head span { font-size: 13px; }
+/* Spielgefühl: streak of waves without a lost life (green chip, no animation – calm like the rest of the report). */
+.rp-head .rp-streak { color: var(--good); font-weight: 700; padding: 2px 8px; border: 1px solid var(--good); border-radius: 10px; }
 .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .rp-cell { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center;
   padding: 6px 8px; border-radius: 10px; background: var(--subtle); }
