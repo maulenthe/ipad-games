@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.54.3',
+  version: '0.55.0',
 };
 
 export const CONFIG = {
@@ -65,13 +65,14 @@ export const CONFIG = {
   // Defeat on the map (SL-024 part 2, src/sim/breach.js): where the front broke and why.
   // step: path sample distance (tiles). gapMin: shortest uncovered stretch that counts as a gap (tiles).
   // emptyShare: this share of towers without ammo (or a supply rate in the last wave below supplyLow) blames the supply.
-  // coverLow: below this share of the path in reach of a tower the defeat blames the reach.
+  // coverLowSeconds (QA 2026-12-01): a standard enemy (refEnemy) walks less than this in tower reach on its weakest
+  // route – the build phase warns and the defeat blames the reach. Shared stretches count for every route.
   // plural: tower names in the defeat text (QA 2026-11-30: "Deine Armbrüste hatten keine Bolzen").
-  breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLow: 0.25,
+  breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner',
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     makers: { boltshop: 'Werkstätten', foundry: 'Gießereien', refinery: 'Raffinerien', winder: 'Wickeleien' } },
   // QA 2026-12-01: in the build phase the map shows the path stretches without a tower in reach (red dashes)
-  // and the wave preview the covered share ("Pfad gedeckt: 21 %", warning colour below breach.coverLow).
+  // and the wave preview the time in reach ("In Reichweite 12 s je Gegner", warning colour below breach.coverLowSeconds).
   // refreshSeconds: recompute at most this often (buildings changed: at once). look: alpha, width and dash in tiles.
   cover: { refreshSeconds: 0.5, look: { alpha: 0.6, width: 0.13, dash: 0.32, gap: 0.24 } },
   // SL-025: the front breaks during a wave – enemies pass towers without ammo, no armed tower reaches them.

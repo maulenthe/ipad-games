@@ -9,6 +9,9 @@ import { ensureStats } from './stats.js';
 
 const B = CONFIG.breach;
 
+/** Seconds for texts: "7 s" (QA 2026-12-01: time in reach). */
+export const fmtSeconds = (s) => `${Math.round(s)} s`;
+
 /** Reach of every tower: { id, x, y, r, min } in tiles (range incl. signal bonus). */
 function reaches(state) {
   const out = [];
@@ -41,10 +44,12 @@ export function pathCoverage(state) {
   let all = 0;
   let hit = 0;
   const gaps = [];
+  const reach = []; // per enemy route: tiles of its whole way (shared tail included) in reach of a tower
   map.routes.forEach((route, ri) => {
     const { pts, segLen, len } = route;
     const jd = route.junction ? junctionDistance(route) : Infinity; // after the junction the stretch belongs to route 0
     let run = null;
+    let own = 0;
     const close = () => { if (run && run.pts.length * B.step >= B.gapMin) gaps.push(run); run = null; };
     let start = 0;
     for (let i = 1; i < pts.length; i++) {
@@ -55,9 +60,12 @@ export function pathCoverage(state) {
         const d = start + s;
         const x = x0 + ((x1 - x0) * s) / l;
         const y = y0 + ((y1 - y0) * s) / l;
-        if (d >= jd || !inside(x, y)) { close(); continue; }
+        if (!inside(x, y)) { close(); continue; }
+        const hitHere = covered(list, x, y);
+        if (hitHere) own++;
+        if (d >= jd) { close(); continue; }
         all++;
-        if (covered(list, x, y)) { hit++; close(); continue; }
+        if (hitHere) { hit++; close(); continue; }
         run ??= { route: ri, pts: [] };
         run.pts.push([x, y]);
         run.end = len - d;
@@ -65,21 +73,42 @@ export function pathCoverage(state) {
       start += l;
     }
     close();
+    reach.push(own * B.step);
   });
   for (const g of gaps) g.len = g.pts.length * B.step;
-  return { share: all ? hit / all : 0, gaps };
+  // QA 2026-12-01 (Messingküste): towers at a junction cover every route that runs through it. The weakest
+  // route decides: how long a standard enemy walks in reach on it (seconds, CONFIG.breach.refEnemy speed).
+  const speed = CONFIG.enemies[B.refEnemy].speed;
+  const seconds = reach.map((t) => t / speed);
+  const weakest = seconds.reduce((a, b, i) => (b < seconds[a] ? i : a), 0);
+  return { share: all ? hit / all : 0, gaps, seconds, weakest, inReach: seconds[weakest] ?? 0 };
 }
 
 /**
- * QA 2026-12-01: what the build phase shows before a wave – { share, low, gaps } (see pathCoverage), or null
+ * QA 2026-12-01: what the build phase shows before a wave – { seconds, low, route, gaps, share } or null
  * outside the build phase or without a tower (then the whole path would be red, which says nothing new).
- * low: the share is below CONFIG.breach.coverLow, the defeat would blame the reach.
+ * seconds: how long a standard enemy walks in reach on its weakest route (shared stretches count for every
+ * route that uses them). low: below CONFIG.breach.coverLowSeconds – the defeat would blame the reach.
+ * gaps: red dashes only on low routes (with the shared tail they walk), none when every route is in reach long enough.
  */
 export function coverageHint(state) {
   if (state.phase !== 'build') return null;
   if (!state.buildings.some((b) => def(b.type).tower)) return null;
-  const { share, gaps } = pathCoverage(state);
-  return { share, low: share < B.coverLow, gaps };
+  const cov = pathCoverage(state);
+  const low = cov.inReach < B.coverLowSeconds;
+  return { seconds: cov.inReach, low, route: cov.weakest, share: cov.share, gaps: low ? lowGaps(state, cov) : [] };
+}
+
+/** Gaps on the routes whose enemies stay too short in reach; a branch also gets the shared tail of route 0. */
+function lowGaps(state, cov) {
+  const map = getMap(state.mapId);
+  const lowRoutes = cov.seconds.map((s, i) => (s < B.coverLowSeconds ? i : -1)).filter((i) => i >= 0);
+  let tail = lowRoutes.includes(0) ? Infinity : 0; // length of route 0 (from its exit) that low branches walk
+  for (const i of lowRoutes) {
+    const r = map.routes[i];
+    if (r.junction) tail = Math.max(tail, r.len - junctionDistance(r));
+  }
+  return cov.gaps.filter((g) => lowRoutes.includes(g.route) || (g.route === 0 && g.end < tail));
 }
 
 /**
@@ -162,7 +191,7 @@ export function breachReport(state) {
   const closest = (list) => list.reduce((best, g) => (!best || g.end < best.end ? g : best), null);
   const gap = closest(cov.gaps.filter((g) => exitRoute(map, g.route) === er)) ?? closest(cov.gaps);
   const supply = lastSupply(state);
-  const base = { gate: { x: gate.x, y: gate.y, dx: gate.dx, dy: gate.dy, route: er }, empty, gap, cover: Math.round(cov.share * 100), supply: Math.round(supply * 100) };
+  const base = { gate: { x: gate.x, y: gate.y, dx: gate.dx, dy: gate.dy, route: er }, empty, gap, cover: Math.round(cov.share * 100), inReach: cov.inReach, supply: Math.round(supply * 100) };
   if (!towers.length) {
     return { ...base, reason: 'none', title: 'Durchbruch: kein Turm', text: 'Kein Turm stand am Pfad. Baue Armbrüste direkt am Pfad.' };
   }
@@ -182,10 +211,10 @@ export function breachReport(state) {
       text: `${empty.length} von ${towers.length} Türmen hatten keine Munition. Dein Nachschub kam nicht an. Baue mehr ${B.makers[g?.maker] ?? 'Fabriken'} oder ein Depot am Engpass.`,
     };
   }
-  if (cov.share < B.coverLow) {
+  if (cov.inReach < B.coverLowSeconds) {
     return {
       ...base, reason: 'range', title: 'Durchbruch: zu wenig Reichweite',
-      text: `Deine Türme erreichen nur ${base.cover} % des Pfads. Auf der roten Strecke schießt kein Turm. Baue dort Türme.`,
+      text: `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm. Baue dort Türme.`,
     };
   }
   return {

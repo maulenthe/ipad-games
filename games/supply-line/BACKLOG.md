@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.55.0:** Vorschau „In Reichweite: N s je Gegner“ (schwächster Weg, Zusammenfluss zählt für jeden Weg), rote Strichlinie nur bei Gefahr (QA, Lesbarkeit, Spielgefühl).
 > **Stand v0.54.3:** Meldung prüft den Platz über großen Fenstern (Kampagne, Anleitung, Endfenster) erneut und wartet sonst (Lesbarkeit).
 > **Stand v0.54.2:** Warnung in 2 Zeilen (was passiert, was du baust), Kampagne passt ohne Scrollen in 820 px (QA, Lesbarkeit).
 > **Stand v0.54.1:** Wartende Neu-Karte öffnet mit dem ersten Tippen auf den Wellen-Knopf, der Knopf nennt sie (QA, Spielgefühl).
@@ -135,6 +136,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA Deckung je Weg: `pathCoverage()` liefert `seconds` je Route (ganzer Weg mit gemeinsamem Abschnitt, Läufer-Tempo `breach.refEnemy`), `inReach`, `weakest`. `coverageHint()` warnt unter `breach.coverLowSeconds` (8 s) und zeigt Lücken nur auf schwachen Wegen (`lowGaps`). Niederlage „zu wenig Reichweite“ nutzt dieselbe Zeit. Tests in `path-cover.test.js`. (v0.55.0)
 - QA Zahlen: Verbrauch-Zeile aus `flow.perMinute` („zuletzt“) und Nennwert („höchstens“), Chip auf der Ausbau-Karte mit „höchstens“. `recordWave` speichert `dry.count/towers/ammo`, `dryText()` in `sim/stats.js` (aus main.js verschoben). `.rp-head` mit Umbruch. Tests in `wave-dry.test.js`. (v0.53.2)
 - QA Tutorial-Reiter: `stepText(step, state, openTab, tool)` in `tutorial.js` setzt „Tippe auf „Reiter““ vor Bau-Schritte, `ui.openTab()`. Forschungsknoten: Fußzeile „N FP“ + `.rest` „noch N FP“. Test in `tutorial.test.js`. (v0.53.1)
 - QA Pfad gedeckt: `coverageHint()` in `sim/breach.js` (nur Bauphase, nur mit Turm), `drawCover()` in `render.js` unter den Gebäuden, Zeile `.chip.cover` in der Vorschau, rot unter `breach.coverLow`. Test `path-cover.test.js`. (v0.53.0)

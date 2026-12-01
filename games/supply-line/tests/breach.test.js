@@ -60,7 +60,7 @@ test('reason: empty towers blame the supply, a short reach blames the range, els
   // crossbows along the first two lanes of the Kohlental: most of the path is in reach
   for (let c = 2; c <= 32; c += 3) { tower(wide, c, 5); tower(wide, c, 13); tower(wide, c + 4, 19); }
   const w = breachReport(wide);
-  assert.ok(w.cover >= CONFIG.breach.coverLow * 100, `cover ${w.cover}`);
+  assert.ok(w.inReach >= CONFIG.breach.coverLowSeconds, `in reach ${w.inReach} s`);
   assert.equal(w.reason, 'power');
 });
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.55.0 – 2026-12-01 · Deckung zählt je Gegner, Rat und Warnung passen zusammen
+- **In Reichweite statt Pfad gedeckt:** Die Wellen-Vorschau zeigt jetzt „In Reichweite: 12 s je Gegner“. Das ist die Zeit, die ein Läufer auf seinem schwächsten Weg in Reichweite deiner Türme läuft. Türme am Zusammenfluss zählen für jeden Weg, der dort vorbeiführt. Unter 8 s ist die Zeile rot und nennt bei 2 Stegen den schwachen Steg.
+- **Rot gestrichelt nur bei Gefahr:** Die rote Strichlinie zeigt nur noch Wege, auf denen Gegner zu kurz in Reichweite sind. Stehen deine Türme gut, bleibt der Pfad ruhig.
+- **Klarer Grund bei der Niederlage:** „Zu wenig Reichweite“ nennt jetzt dieselbe Zeit: „Ein Gegner war nur 5 s in Reichweite deiner Türme.“
+
 ## v0.54.3 – 2026-12-01 · Meldungen auch auf großen Fenstern nie im Weg
 - **Meldung wartet:** Öffnest du kurz nach dem Start die Kampagne (☰ → Hauptmenü → Kampagne), lag „★ Herausforderung: …“ auf dem oberen Rand des Fensters. Jetzt prüft das Spiel den Platz, nachdem das Fenster ganz aufgebaut ist. Ist oben kein Platz, wartet die Meldung und kommt, wenn du das Fenster schließt.
 
