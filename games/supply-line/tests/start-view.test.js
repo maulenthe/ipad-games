@@ -36,3 +36,29 @@ test('fitRowsView never zooms in past the start zoom for a small band', () => {
   setViewport(cam, 1180, 820);
   assert.equal(fitRowsView(cam, 0, 2 * T, 56, 700, 1).zoom, 1);
 });
+
+// QA 2026-12-01: Messingküste starts with both piers in view, the south pier above the wave preview.
+test('Messingküste start rows hold both pier paths', () => {
+  const m = CONFIG.maps.messingkueste;
+  const rows = m.camera.rows;
+  const pierRows = [m.path[0][1], m.branches[0][0][1]];
+  for (const r of pierRows) assert.ok(r >= rows[0] && r <= rows[1], `pier row ${r} in ${rows}`);
+});
+
+for (const [w, h, top, btnTop, previewTop] of [[1180, 820, 56, 727, 650], [1366, 1024, 56, 931, 854]]) {
+  test(`Messingküste at ${w}×${h}: both piers on screen, the south pier above the wave preview`, () => {
+    const m = CONFIG.maps.messingkueste;
+    const cam = createCamera({ minZoom: CONFIG.camera.minZoom, maxZoom: CONFIG.camera.maxZoom });
+    setViewport(cam, w, h);
+    const [c0, c1] = m.camera.cols;
+    const fit = fitRowsView(cam, m.camera.rows[0] * T, (m.camera.rows[1] + 1) * T, top, btnTop - CONFIG.camera.previewReserve, CONFIG.camera.startZoom, (c1 - c0 + 1) * T);
+    cam.zoom = fit.zoom;
+    cam.x = ((c0 + c1 + 1) / 2) * T;
+    cam.y = fit.y;
+    const south = worldToScreen(cam, c1 * T, (m.branches[0][0][1] + 1) * T);
+    const north = worldToScreen(cam, c1 * T, m.path[0][1] * T);
+    assert.ok(south.y <= previewTop, `south pier bottom ${south.y} above the preview ${previewTop}`);
+    assert.ok(north.y >= top - 0.5, `north pier ${north.y} below the top bar`);
+    assert.ok(south.x <= w && south.x >= 0, `pier column on screen (${south.x})`);
+  });
+}

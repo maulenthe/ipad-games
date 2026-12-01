@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.56.2:** Messingküste startet mit beiden Stegen über der Wellen-Vorschau (QA, Grafik, Lesbarkeit).
 > **Stand v0.56.1:** Kupferschlucht „Höchstens 4 Armbrüste“, Rostfluss „Höchstens 4 Depots“ (Balance: der dritte Stern kostet etwas). Rat zu ungenutztem Gold hält die Grenze (QA). **Offen:** Eisenkessel braucht eine Herausforderung, die bindet (16 Türme binden nicht) – erst messen, dann wählen.
 > **Stand v0.56.0:** Wellen-Vorschau mit Nachschub-Zeile (rot „Bolzen: 4 von 5 Türmen leer in Welle 6“, grün „Nachschub reicht“) und Richtwert „gut ab 12 s“ (QA, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.55.2:** Wellen-Vorschau mit „Gegner N (+M)“, orange ab +15 % (QA, Spielgefühl, Nachschub-Puzzle).
@@ -140,6 +141,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA Startansicht Messingküste: `camera.rows`/`cols` der Karte, `fitRowsView(…, width)` passt Zeilen und Spalten ein, unterer Rand = Wellen-Knopf − `camera.previewReserve` (80 px). Test in `start-view.test.js`. (v0.56.2)
 - Balance Herausforderungen: Kupferschlucht `maxBuilt crossbow 4`, Rostfluss `maxBuilt depot 4`. Bot-Tests: `TESLA_K`/`BRIDGE_R` brechen sie, `LEAN_K`/`LEAN_R` halten sie und gewinnen. QA Rat: `crossbowRoom()` in `sim/challenge.js`, `idleGold(…, room)` mit `limited`, `idleText()` in `ui.js`. Test in `challenge.test.js`. (v0.56.1)
 - QA Nachschub-Vorschau: `supplyCheck()`/`supplyLine()` in `sim/stats.js` aus dem letzten `history`-Eintrag (`dry`), `.chip.supply.ok/.low` in der Vorschau, Hersteller-Name aus `recipe.out`. Richtwert `preview.coverGoodSeconds` (12 s). Test `supply-preview.test.js`. (v0.56.0)
 - QA Gegner-Zahl: `countChange()` in `sim/waves.js`, `.chip.str .cnt` in der Vorschau, orange ab `preview.moreRatio`. Test in `wave-strength.test.js`. (v0.55.2)

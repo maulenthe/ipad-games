@@ -115,7 +115,13 @@ function resetCamera() {
   if (v.rows) {
     const top = document.querySelector('.hud-bar')?.getBoundingClientRect().bottom || 0;
     const barTop = document.querySelector('.build-bar')?.getBoundingClientRect().top || cam.viewH;
-    const fit = fitRowsView(cam, v.rows[0] * T, (v.rows[1] + 1) * T, top, Math.min(barTop, cam.viewH), CONFIG.camera.startZoom);
+    // QA 2026-12-01 (Messingküste): the rows also stay above the wave preview (bottom right, over the wave button),
+    // so the south pier is visible at the start. The preview may not be drawn yet: reserve its wave-1 height.
+    const btnTop = document.querySelector('.wave-btn')?.getBoundingClientRect().top || cam.viewH;
+    const bottom = Math.min(barTop, btnTop - CONFIG.camera.previewReserve, cam.viewH);
+    const width = v.cols ? (v.cols[1] - v.cols[0] + 1) * T : 0;
+    const fit = fitRowsView(cam, v.rows[0] * T, (v.rows[1] + 1) * T, top, bottom, CONFIG.camera.startZoom, width);
+    if (v.cols) cam.x = ((v.cols[0] + v.cols[1] + 1) / 2) * T;
     cam.y = fit.y;
     cam.zoom = fit.zoom;
   }

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.56.1',
+  version: '0.56.2',
 };
 
 export const CONFIG = {
@@ -52,6 +52,8 @@ export const CONFIG = {
     // New match: show the whole map first (exit gate visible), then glide to the start view (QA).
     intro: { holdSeconds: 1.4, glideSeconds: 1.6 },
     glideSeconds: 0.6, // tap on the alarm arrow: glide to the gate
+    // QA 2026-12-01: start rows (map camera.rows) stay this many px above the wave button – room for the wave preview.
+    previewReserve: 80,
   },
   // Alarm (QA, SL-025): red edge flash on lost lives, arrow to the exit gate while it is off screen.
   alarm: {
@@ -722,7 +724,8 @@ export const CONFIG = {
       path: [[40, 2], [10, 2], [10, 6], [31, 6], [31, 9], [22, 9], [22, 11], [-1, 11]],
       branches: [[[40, 21], [10, 21], [10, 17], [31, 17], [31, 13], [22, 13], [22, 11]]],
       hq: { col: 24, row: 10 },
-      camera: { col: 22, row: 11 },
+      // QA 2026-12-01: the start view shows both piers (paths on rows 2 and 21) above the wave preview.
+      camera: { col: 19, row: 11, rows: [2, 21], cols: [1, 39] },
       // One pier per route (same order as the routes): name, short name for the wave preview, label spot (tiles).
       piers: [
         { name: 'Nordsteg', short: 'Nord', label: [38.5, 3.6] },

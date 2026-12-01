@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.56.2 – 2026-12-01 · Messingküste zeigt beide Stege
+- **Beide Eingänge beim Start:** Die Messingküste startet mit einer Ansicht, die den Nordsteg und den Südsteg mit ihren roten Pfeilen zeigt. Der Südsteg liegt jetzt über der Wellen-Vorschau, nicht mehr darunter. So siehst du sofort, wo beide Gegnergruppen landen und wo sich ihre Pfade vereinen.
+- **Startansichten halten Platz für die Vorschau:** Auch der Eisenkessel zeigt seine Startreihen jetzt über der Wellen-Vorschau.
+
 ## v0.56.1 – 2026-12-01 · Der dritte Stern verlangt einen Verzicht
 - **Kupferschlucht: „Höchstens 4 Armbrüste“** statt „Höchstens 12 Türme“. Die Grenze von 12 Türmen hat nie gebunden, denn ein Ausbau ersetzt einen neuen Turm. Jetzt müssen die Tesla-Spulen die Karte tragen.
 - **Rostfluss: „Höchstens 4 Depots“** statt 6. Du planst die Flussquerung genau: Jedes Depot zählt.

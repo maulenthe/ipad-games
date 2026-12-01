@@ -61,9 +61,11 @@ export function applyCamera(ctx, cam, dpr) {
  * the top bar (bottom edge `top`) and the build bar (top edge `bottom`) – QA 2026-12-01, Eisenkessel.
  * Returns { y, zoom }: zoom never above `maxZoom`, never below cam.minZoom; y centres the band in the free area.
  */
-export function fitRowsView(cam, y0, y1, top, bottom, maxZoom) {
+export function fitRowsView(cam, y0, y1, top, bottom, maxZoom, width = 0) {
   const free = Math.max(1, bottom - top);
-  const zoom = Math.max(cam.minZoom, Math.min(maxZoom, free / Math.max(1, y1 - y0)));
+  // width (QA 2026-12-01, Messingküste): world px that must also fit across the screen (both piers).
+  const across = width > 0 ? cam.viewW / width : Infinity;
+  const zoom = Math.max(cam.minZoom, Math.min(maxZoom, free / Math.max(1, y1 - y0), across));
   const offset = (top + bottom) / 2 - cam.viewH / 2; // screen px from the screen centre to the free-area centre
   return { y: (y0 + y1) / 2 - offset / zoom, zoom };
 }
