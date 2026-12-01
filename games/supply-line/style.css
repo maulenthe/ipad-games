@@ -702,14 +702,27 @@ textarea {
   display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(250px, 34%); grid-template-rows: auto auto 1fr;
   column-gap: 14px; row-gap: 2px; padding: 6px 12px 6px 6px; align-items: start;
 }
-.maps .map-card .map-pic { grid-column: 1; grid-row: 1 / 4; width: auto; border-radius: 8px; align-self: center; }
+.maps .map-card .pic-box { grid-column: 1; grid-row: 1 / 4; align-self: center; position: relative; display: block; line-height: 0; }
+.maps .map-card .map-pic { width: auto; border-radius: 8px; }
 .maps .card-title { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: 10px; }
 .maps .card-stars { margin-left: auto; font-size: 18px; min-height: 18px; line-height: 1; }
 .maps .map-card.locked .card-title b { color: var(--muted); }
 .maps .map-card .blurb { grid-column: 2; grid-row: 2 / 4; font-size: 14px; line-height: 1.3; -webkit-line-clamp: 3; }
 .maps .map-card .card-chal { grid-column: 3; grid-row: 1 / 3; padding-top: 3px; }
 .maps .map-card .rec { grid-column: 3; grid-row: 3; }
-.maps .map-card.locked .map-pic { opacity: .72; filter: grayscale(.3); } /* pale, but readable */
+/* Art 2026-12-01: locked, open and won differ at one glance – locked: pale grey plan with a lock,
+   won: tick on the plan, every card shows its 3 star places (outline = free, brass = earned). */
+.maps .map-card.locked .map-pic { opacity: .5; filter: grayscale(1); }
+.pic-badge { position: absolute; display: none; align-items: center; justify-content: center; border-radius: 50%; line-height: 1; }
+.pic-badge.locked { display: flex; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  background: var(--lock-disc); color: var(--steam); font-size: 16px; box-shadow: 0 0 0 1px var(--line); }
+.pic-badge.won { display: flex; right: -5px; top: -5px; width: 22px; height: 22px;
+  background: var(--brass); color: var(--ink); font-size: 14px; font-weight: 700; box-shadow: 0 0 0 2px var(--panel); }
+.lock-ico { display: inline-flex; vertical-align: -2px; margin-right: 5px; }
+.pic-badge .lock-ico { margin: 0; }
+.maps .map-card.locked .rec { color: var(--muted); }
+.stars.slots i { opacity: 1; color: var(--muted); }
+.stars.slots i.on { color: var(--brass); }
 /* QA 2026-12-01: difficulty text and the „Spielstand“ warning in one line, so 5 cards fit at 1180 × 820. */
 .maps-foot .diff-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .maps-foot .diff-line .diff-blurb { margin-top: 6px; }

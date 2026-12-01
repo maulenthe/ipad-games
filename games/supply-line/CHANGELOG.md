@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.60.8 – 2026-12-01 · Kampagne: frei, gesperrt und gewonnen auf einen Blick
+- **Schloss auf gesperrten Karten:** Eine gesperrte Karte zeigt ihren Plan grau und blass, mit einem Schloss in der Mitte. Die Zeile „Gesperrt: Gewinne zuerst …“ steht grau mit Schloss, nicht mehr in Gold wie ein Rekord.
+- **Häkchen auf gewonnenen Karten:** Hast du eine Karte auf der gewählten Schwierigkeit gewonnen, steht ein Messing-Häkchen am Plan.
+- **3 Sternplätze auf jeder Karte:** Jede Karte zeigt rechts oben 3 Sterne. Ein leerer Stern ist ein Umriss, ein verdienter Stern ist Messing. So siehst du, wie viele Sterne du noch holen kannst, auch auf gesperrten Karten.
+
 ## v0.60.7 – 2026-12-01 · Kampagne mit klaren Karten-Plänen
 - **Jede Karte als Plan:** Im Fenster „Kampagne“ steht jede Karte in einer eigenen Zeile mit einem großen Bild der ganzen Karte. Der Pfad ist hell, die Tore sind rot, das HQ ist gold, Wasser ist blau. So siehst du sofort, was die Karte anders macht: 2 Stege an der Messingküste, den Fluss mit Brücken am Rostfluss, 2 Tore im Eisenkessel.
 - **Gesperrte Karten lesbar:** Ihr Bild ist blasser, aber du erkennst Pfad, Tore und HQ.

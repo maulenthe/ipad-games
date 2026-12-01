@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.60.8:** Kampagne: gesperrte Karte grau mit Schloss (Plan und Zeile), gewonnene Karte mit Häkchen, jede Karte mit 3 Sternplätzen (`cardState` in `campaign.js`; Art, Grafik, Lesbarkeit).
 > **Stand v0.60.7:** Kampagne als Liste, eine Zeile je Karte mit Plan-Bild der ganzen Karte (`mapplan.js`, `drawMapPlan`, Farben `THEME.plan`, Größe `campaign.pic`; QA, Grafik, Lesbarkeit).
 > **Stand v0.60.6:** Neuer Turm in der Bauphase mit Munition unterwegs zeigt grau „Bolzen unterwegs“, kein ⚠, kein roter Ring (`ammoComing` in `marks.js`; QA, Spielgefühl).
 > **Stand v0.60.5:** Engpass im Turm-Panel und Ring auf der Karte nur bei echtem Mangel (`starving` in `netplan.js`): in der Welle wenig/keine Munition oder `drySeconds` leer, in der Bauphase der Turm aus der letzten Bilanz. Vorher riet das Panel beim Auffüllen des ersten Turms „HQ ausbauen“ (eigener Spieltest, erste Minute, Spielgefühl).

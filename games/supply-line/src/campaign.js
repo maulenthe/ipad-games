@@ -41,6 +41,15 @@ export function starsOf(stars, mapId, difficulty) {
   return countMarks(marksOf(stars, mapId, difficulty));
 }
 
+/**
+ * Art 2026-12-01: look of a campaign card at one glance – 'locked' (lock, pale plan), 'won' (tick on the plan,
+ * at least one star on this difficulty) or 'open' (free, not won yet).
+ */
+export function cardState(unlocked, marks) {
+  if (!unlocked) return 'locked';
+  return marks?.win ? 'won' : 'open';
+}
+
 /** Is the map won on any difficulty? */
 function wonAny(stars, mapId) {
   return Object.values(stars?.[mapId] ?? {}).some((m) => m?.win);

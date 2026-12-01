@@ -7,7 +7,7 @@ import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
 import { chainStages } from './sim/supply.js';
-import { starReveal } from './campaign.js';
+import { starReveal, cardState } from './campaign.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1169,8 +1169,18 @@ export function createUI(root, handlers) {
   const stars = (n, max = 3) => el('span', { class: 'stars', 'aria-label': `${n} von ${max} Sternen` },
     ...Array.from({ length: max }, (_, i) => el('i', { class: i < n ? 'on' : '' }, '★')));
   // Stars of one map: victory, lives, challenge – in this order, each one on or off.
-  const markStars = (k = {}) => el('span', { class: 'stars', 'aria-label': `${(k.win ? 1 : 0) + (k.lives ? 1 : 0) + (k.challenge ? 1 : 0)} von 3 Sternen` },
-    el('i', { class: k.win ? 'on' : '' }, '★'), el('i', { class: k.lives ? 'on' : '' }, '★'), el('i', { class: k.challenge ? 'on' : '' }, '★'));
+  // Art 2026-12-01: slots = true shows a free star place as an outline (☆), so each campaign card shows its 3 places.
+  const markStars = (k = {}, slots = false) => {
+    const star = (on) => el('i', { class: on ? 'on' : '' }, on || !slots ? '★' : '☆');
+    return el('span', { class: `stars${slots ? ' slots' : ''}`, 'aria-label': `${(k.win ? 1 : 0) + (k.lives ? 1 : 0) + (k.challenge ? 1 : 0)} von 3 Sternen` },
+      star(k.win), star(k.lives), star(k.challenge));
+  };
+  /** Art 2026-12-01: small padlock as inline SVG (currentColor), for locked campaign cards. */
+  const lockIcon = () => {
+    const s = el('span', { class: 'lock-ico', 'aria-hidden': 'true' });
+    s.innerHTML = '<svg viewBox="0 0 16 16" width="1em" height="1em"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></svg>';
+    return s;
+  };
   const titleBtn = (label, sub, onclick, cls = '') =>
     el('button', { class: `title-btn ${cls}`, onclick }, el('b', {}, label), sub ? el('span', {}, sub) : '');
 
@@ -1233,14 +1243,17 @@ export function createUI(root, handlers) {
       const pic = el('canvas', { class: 'map-pic' });
       // QA 2026-12-01: the whole map as a plan (path, gates, HQ, water), so its idea shows at one look.
       drawMapPlan(pic, m.id, CONFIG.campaign.pic.h);
+      // Art 2026-12-01: a badge on the plan – lock (locked) or tick (won).
+      const badge = el('span', { class: 'pic-badge' });
+      const picBox = el('span', { class: 'pic-box' }, pic, badge);
       const info = el('span', { class: 'rec' }, '');
       const st = el('span', { class: 'card-stars' });
       // Third star: the map challenge is visible before the start (FEEDBACK Gesellschafter 2026-11-30).
       const chal = el('span', { class: 'card-chal' });
       const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
-        pic, el('span', { class: 'card-title' }, el('b', {}, m.name), el('span', { class: 'map-no' }, `Karte ${i + 1}`), st),
+        picBox, el('span', { class: 'card-title' }, el('b', {}, m.name), el('span', { class: 'map-no' }, `Karte ${i + 1}`), st),
         el('span', { class: 'blurb' }, m.blurb), chal, info);
-      return { card, info, st, chal, m };
+      return { card, info, st, chal, badge, m };
     });
     const diffBtns = levels.map((l) => el('button', { class: 'seg-btn', 'data-diff': l.id, onclick: () => setDiff(l.id) }, l.name));
     const diffText = el('p', { class: 'diff-blurb' }, '');
@@ -1265,14 +1278,18 @@ export function createUI(root, handlers) {
       for (const b of diffBtns) b.classList.toggle('active', b.dataset.diff === id);
       const l = levels.find((x) => x.id === id);
       diffText.textContent = l.campaignBlurb ?? l.blurb;
-      for (const { card, info, st, chal, m } of cards) {
-        card.classList.toggle('locked', !m.unlocked);
-        st.replaceChildren(m.unlocked ? markStars(m.marks[id]) : '');
+      for (const { card, info, st, chal, badge, m } of cards) {
+        const look = cardState(m.unlocked, m.marks[id]);
+        card.classList.toggle('locked', look === 'locked');
+        card.classList.toggle('won', look === 'won');
+        badge.className = `pic-badge ${look}`;
+        badge.replaceChildren(look === 'locked' ? lockIcon() : look === 'won' ? '✓' : '');
+        st.replaceChildren(markStars(m.marks[id], true));
         const k = m.marks[id] ?? {};
         chal.replaceChildren(
           el('span', { class: k.lives ? 'on' : '' }, `★ Sieg mit mindestens ${m.lives[id]} Leben`),
           m.challenge ? el('span', { class: k.challenge ? 'on' : '' }, `★ Herausforderung: ${m.challenge}`) : '');
-        info.textContent = m.unlocked ? `Rekord (${l.name}): ${m.records[id]}` : `Gesperrt: Gewinne zuerst ${m.lockedBy}.`;
+        info.replaceChildren(...(m.unlocked ? [`Rekord (${l.name}): ${m.records[id]}`] : [lockIcon(), `Gesperrt: Gewinne zuerst ${m.lockedBy}.`]));
       }
       label();
     }

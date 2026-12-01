@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { waveCount } from '../src/sim/waves.js';
 import {
-  campaignOrder, starsFor, starsOf, marksOf, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, livesForStar,
+  campaignOrder, starsFor, starsOf, marksOf, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, livesForStar, cardState,
 } from '../src/campaign.js';
 
 const [FIRST, SECOND] = CONFIG.campaign.order;
@@ -98,4 +98,11 @@ test('"Neues Spiel" picks the first free map without a victory on this difficult
   assert.equal(nextMap(all, {}, 'normal', FIRST), FIRST, 'all won: the last played map');
   assert.equal(nextMap(all, {}, 'normal', null), campaignOrder().at(-1));
   assert.equal(nextMap({}, {}, 'normal', SECOND), FIRST, 'a locked map is never picked');
+});
+
+test('Art 2026-12-01: campaign card look – locked, open and won differ', () => {
+  assert.equal(cardState(false, { win: true }), 'locked');
+  assert.equal(cardState(true, undefined), 'open');
+  assert.equal(cardState(true, { win: false, lives: false, challenge: false }), 'open');
+  assert.equal(cardState(true, { win: true, lives: false, challenge: false }), 'won');
 });

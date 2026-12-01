@@ -165,6 +165,7 @@ export const THEME = {
     'front-glow-soft': 'rgba(229,96,79,0.12)',
     'hurt-glow-soft': 'rgba(229,96,79,0.12)',
     ink: '#1a1a1a', // SL-030: text and tick on the gold ✓ button
+    'lock-disc': 'rgba(16,20,18,0.82)', // Art 2026-12-01: dark disc under the lock on a locked campaign card
     'ink-line': 'rgba(0,0,0,0.4)',
     'drop-shadow': 'rgba(0,0,0,0.45)',
   },
