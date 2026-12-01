@@ -1,6 +1,6 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
-import { toastShift } from './dodge.js';
+import { toastShift, toastFitsAbove } from './dodge.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from './render.js';
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
@@ -190,7 +190,7 @@ function deltaList(d) {
       // More ammo per minute is a cost, not a danger: copper with the ammo icon instead of a warning sign.
       const good = CONFIG.goods[d.ammo].name;
       chips.push(el('span', { class: `dchip ammo ${better ? 'less' : 'more'}`, title: `${good} pro Minute`, 'aria-label': `${good} pro Minute ${val}` },
-        goodIcon(d.ammo, 15), el('small', {}, 'höchstens'), el('b', {}, val), el('small', {}, '/min'))); // QA 2026-12-01: same word as the panel
+        goodIcon(d.ammo, 15), el('small', {}, 'höchstens'), el('span', { class: 'dv' }, el('b', {}, val), el('small', {}, '/min')))); // QA 2026-12-01: same word as the panel
       continue;
     }
     const iconKey = ROW_ICON[r.key];
@@ -853,7 +853,7 @@ export function createUI(root, handlers) {
     toast.style.bottom = '';
     // QA 2026-12-01: a soft toast (only information, e.g. the challenge at the start) waits while a build hint is open.
     toast.classList.toggle('away', toastSoft && !toolInfo.classList.contains('hidden'));
-    if (!toast.classList.contains('show')) return;
+    if (!toast.classList.contains('show') || toast.classList.contains('top')) return;
     const box = root.getBoundingClientRect();
     const start = parseFloat(getComputedStyle(toast).bottom) || 0;
     let bottom = start;
@@ -871,15 +871,43 @@ export function createUI(root, handlers) {
     }
     if (bottom !== start) toast.style.bottom = `${bottom}px`;
   }
+  // QA 2026-12-01: an open window is always free to read. The toast sits above the window in the free band
+  // at the top of the screen; without room there it waits (toastHeld) and comes when the window closes.
+  let toastArgs = null;
+  let toastHeld = null;
   /** soft: only information – hidden while a build hint is open (the build hint wins). */
   function showToast(text, ms = 2000, bad = false, soft = false) {
+    toastArgs = [text, ms, bad, soft];
     toast.textContent = text;
     toastSoft = soft;
     toast.classList.toggle('bad', bad);
+    const inWindow = !modal.classList.contains('hidden');
+    toast.classList.toggle('top', inWindow);
+    if (inWindow) {
+      const panel = modal.firstElementChild?.getBoundingClientRect();
+      const W = CONFIG.toast.window;
+      if (panel && !toastFitsAbove(toast.offsetHeight, panel.top - root.getBoundingClientRect().top, W.top, W.gap)) {
+        holdToast();
+        return;
+      }
+    }
     toast.classList.add('show');
     placeToast();
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); toastArgs = null; }, ms);
+  }
+  /** The window covers the toast's place: hide it and show it again (full time) when the window closes. */
+  function holdToast() {
+    if (toastArgs) toastHeld = toastArgs;
+    clearTimeout(toastTimer);
+    toast.classList.remove('show');
+    toastArgs = null;
+  }
+  function releaseToast() {
+    toast.classList.remove('top');
+    const held = toastHeld;
+    toastHeld = null;
+    if (held) showToast(...held);
   }
 
   // --- Tutorial: spotlight + coach card (STANDARDS §7, ART.md) ---------------------------
@@ -958,12 +986,17 @@ export function createUI(root, handlers) {
     const wasOpen = !modal.classList.contains('hidden');
     modal.replaceChildren(el('div', { class: 'panel' }, ...content));
     modal.classList.remove('hidden');
-    if (!wasOpen) handlers.onModal?.(true); // nested screens keep the speed from before the first one
+    if (!wasOpen) {
+      // QA 2026-12-01: a toast on screen moves above the window, or waits when there is no room.
+      if (toast.classList.contains('show') && toastArgs) showToast(...toastArgs);
+      handlers.onModal?.(true); // nested screens keep the speed from before the first one
+    }
   }
   function closeModal() {
     modal.classList.add('hidden');
     modalLocked = false;
     handlers.onModal?.(false);
+    releaseToast();
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 

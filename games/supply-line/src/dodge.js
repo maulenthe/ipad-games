@@ -50,3 +50,13 @@ export function toastShift(toast, avoid, gap, minTop, maxBottom) {
   if (down + toast.h <= maxBottom) return down - toast.y;
   return Math.max(minTop, Math.min(up, maxBottom - toast.h)) - toast.y;
 }
+
+/**
+ * QA 2026-12-01: an open window (research, campaign, report) is always free to read.
+ * While a window is open the toast sits above it, in the free band at the top of the screen.
+ * toastH = toast height (px), panelTop = top edge of the window (px), top / gap from CONFIG.toast.window.
+ * Returns true when the toast fits above the window; else it waits until the window is closed.
+ */
+export function toastFitsAbove(toastH, panelTop, top, gap) {
+  return top + toastH + gap <= panelTop;
+}

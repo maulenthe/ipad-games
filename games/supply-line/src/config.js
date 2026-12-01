@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.53.2',
+  version: '0.53.3',
 };
 
 export const CONFIG = {
@@ -543,7 +543,8 @@ export const CONFIG = {
   tips: { minSeconds: 6, edge: 14, checkSeconds: 0.25 },
   // QA 2026-11-30: a toast moves away from the ✓ button. gap = free space (px), top / bottom = screen band kept free
   // for the goal bar and the build bar.
-  toast: { gap: 12, top: 76, bottom: 190 },
+  // window: QA 2026-12-01 – while a window is open the toast sits `top` px below the screen edge and needs `gap` px to the window.
+  toast: { gap: 12, top: 76, bottom: 190, window: { top: 6, gap: 4 } },
   // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
   // HQ, or when a maker of that ammo stands with a full store.
   dryWarning: { hqStock: 10,

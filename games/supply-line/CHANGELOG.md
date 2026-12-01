@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.53.3 – 2026-12-01 · Ausbau-Spalten klar, Fenster frei lesbar
+- **Ausbau-Spalten sauber:** Im Turm-Panel bleibt jede Ausbau-Spalte („Präzision“, „Kadenz“) in ihrer Breite. „Wirkung“ und „je Gold“ überlappen nicht mehr. Ist die Spalte schmal, steht „je Gold“ in einer eigenen Zeile. Die Munition steht in zwei Zeilen: „höchstens“ und darunter „109 → 182/min“.
+- **Fenster immer frei:** Eine Meldung liegt nie mehr auf einem offenen Fenster (Forschung, Kampagne, Bericht). Sie steht oben über dem Fenster. Ist dort kein Platz, wartet sie und kommt, wenn du das Fenster schließt.
+
 ## v0.53.2 – 2026-12-01 · Klare Zahlen im Turm-Panel und im Wellen-Bericht
 - **Verbrauch ohne Raten:** Das Turm-Panel zeigt „zuletzt 24/min · höchstens 109/min“. Die Ausbau-Karte sagt bei der Munition auch „höchstens“. So passen beide Zahlen zusammen.
 - **Engpass mit Anzahl:** Stehen mehrere Türme ohne Munition, sagt der Wellen-Bericht z. B. „14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)“. „Zeigen ›“ führt weiter zum Turm, der am längsten leer stand.
