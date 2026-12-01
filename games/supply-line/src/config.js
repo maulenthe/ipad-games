@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.56.4',
+  version: '0.57.0',
 };
 
 export const CONFIG = {
@@ -650,6 +650,26 @@ export const CONFIG = {
   menu: {
     zoom: 1.05,
     drift: { tilesX: 7, tilesY: 3.5, speed: 0.045 }, // amplitude in tiles, radians per second
+    // Art 2026-12-01: without a running match the menu shows this fixed network (src/sim/showcase.js):
+    // goods flow from the sawmills over the workshop to the crossbows, enemies of waves[0..1] walk the path.
+    // focus: tile at the left third of the screen (right of the buttons); drift: small, the scene stays in view.
+    showcase: {
+      mapId: 'kohlental',
+      seed: 7,
+      gold: 9999,
+      lives: 999,
+      waves: [2, 4], // repeat these waves, no growth
+      warmSeconds: 24,
+      ammoMargin: 0.1, // store floor = lowAmmoAt + this (no warning in the menu)
+      builds: [
+        ['sawmill', 11, 7], ['sawmill', 12, 8], ['boltshop', 10, 9], ['depot', 12, 6], ['depot', 11, 10],
+        ['crossbow', 7, 5], ['crossbow', 10, 5], ['crossbow', 14, 5], ['crossbow', 9, 11], ['crossbow', 13, 11],
+      ],
+      focus: { col: 8, row: 8 },
+      zoom: 1.05,
+      drift: { tilesX: 1.2, tilesY: 0.6, speed: 0.06 },
+      maxStepsPerFrame: 8, // the menu steps the showcase with the real frame time (max this many ticks)
+    },
   },
 
   // --- Maps (VISION §10) ---------------------------------------------------------

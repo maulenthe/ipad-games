@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.57.0:** Hauptmenü mit festem Schaubild (eigener Zustand aus `sim/showcase.js`, Werte in `config.js` unter `menu.showcase`): Netz mit fließenden Gütern, 5 Armbrüste, Gegner auf dem Pfad (Art, erster Eindruck, Grafik).
 > **Stand v0.56.4:** Leer-Warnung nur bei echter Not: Gegner in Reichweite oder 3 s der Welle leer, mit Munition unterwegs 8 s (QA, Spielgefühl).
 > **Messung Eisenkessel-Herausforderung (SL, 2026-12-01, `BOTH_E` + `spend`, Normal):** Basis S 13 ♥. Stufe ≤ 1: S 14 ♥ (788 Gold übrig) · höchstens 6 Armbrüste: S 12 ♥ · höchstens 1 Depot: Kette B unmöglich (Erz und Kohle an verschiedenen Fronten) · höchstens 3 / 2 Mörser: S 1 / 10 ♥ · Mörser gegen Armbrüste getauscht: N W14. Befund: Keine Grenze kostet den Bot verlässlich etwas, die Ergebnisse springen. Kandidat mit Bezug zur Idee: „Höchstens 2 Mörser“ (jede Front 1 Mörser) – erst nach stabilerem Bot wählen (Auftrag an Balance).
 > **Stand v0.56.3:** Wellen-Vorschau rechts neben den Reitern, Bau-Hinweis so breit wie die Reiterleiste, Test prüft die Rechtecke bei 1180 × 820 (QA, Grafik, Lesbarkeit).
@@ -144,6 +145,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Art Menü-Schaubild: `createShowcase()`/`stepShowcase()` in `sim/showcase.js` (fester Seed, Wellen 2–4 wiederholt, Turmlager nie unter der Warnmarke), `showcaseFrame()` in `main.js` zeichnet es nur ohne laufende Partie. Test in `menu-showcase.test.js`. (v0.57.0)
 - QA Startansicht Messingküste: `camera.rows`/`cols` der Karte, `fitRowsView(…, width)` passt Zeilen und Spalten ein, unterer Rand = Wellen-Knopf − `camera.previewReserve` (80 px). Test in `start-view.test.js`. (v0.56.2)
 - Balance Herausforderungen: Kupferschlucht `maxBuilt crossbow 4`, Rostfluss `maxBuilt depot 4`. Bot-Tests: `TESLA_K`/`BRIDGE_R` brechen sie, `LEAN_K`/`LEAN_R` halten sie und gewinnen. QA Rat: `crossbowRoom()` in `sim/challenge.js`, `idleGold(…, room)` mit `limited`, `idleText()` in `ui.js`. Test in `challenge.test.js`. (v0.56.1)
 - QA Nachschub-Vorschau: `supplyCheck()`/`supplyLine()` in `sim/stats.js` aus dem letzten `history`-Eintrag (`dry`), `.chip.supply.ok/.low` in der Vorschau, Hersteller-Name aus `recipe.out`. Richtwert `preview.coverGoodSeconds` (12 s). Test `supply-preview.test.js`. (v0.56.0)

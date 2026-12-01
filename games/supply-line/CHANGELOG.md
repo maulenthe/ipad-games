@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.57.0 – 2026-12-01 · Hauptmenü zeigt dein Netz
+- **Ein lebendes Schaubild im Hauptmenü:** Ohne laufende Partie siehst du rechts von den Knöpfen ein kleines Netz am HQ: 2 Sägewerke, eine Werkstatt, 2 Depots und 5 Armbrüste. Holz und Bolzen fließen sichtbar zu den Türmen, Gegner laufen über den Pfad und fallen. So siehst du sofort, was du in Supply Line baust.
+- Das Schaubild ist fest und ändert deinen Spielstand nicht. Mit einer laufenden Partie fährt die Kamera wie bisher über deine eigene Karte.
+
 ## v0.56.4 – 2026-12-01 · Warnung nur bei echter Not
 - **Kein Fehlalarm beim Wellenstart:** Die Warnung „ohne Bolzen“ kommt erst, wenn ein Turm wirklich ohne Munition kämpfen muss: Ein Gegner ist in seiner Reichweite, oder der Turm steht 3 s der Welle leer. Wer genau nach dem Tutorial baut, sieht beim Start von Welle 1 keine Warnung mehr.
 - **Bolzen unterwegs zählen:** Ist Munition schon auf dem Weg zum Turm, wartet die Warnung 8 s. Erst dann meldet sie, dass der Nachschub zu spät kommt.

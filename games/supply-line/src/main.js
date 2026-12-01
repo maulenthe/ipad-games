@@ -33,6 +33,7 @@ import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeP
 import { placementPreview, confirmPlace, buildTap } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute, supplyText } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
+import { createShowcase, stepShowcase } from './sim/showcase.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -220,6 +221,26 @@ function driftCamera(t) {
   cam.x = (hq.col + 1) * T - (cam.viewW * 0.22) / cam.zoom + Math.sin(t * M.drift.speed) * M.drift.tilesX * T;
   cam.y = (hq.row + 1) * T + Math.sin(t * M.drift.speed * 1.7) * M.drift.tilesY * T;
   clampCamera(cam);
+}
+
+// Art 2026-12-01: without a running match the main menu shows a fixed showcase network (src/sim/showcase.js).
+let showcase = null;
+let showcaseLast = 0;
+let showcaseAcc = 0;
+
+/** The showcase state for this frame, or null while a match runs (then the menu drifts over its map). */
+function showcaseFrame(t) {
+  if (!ui.isTitleOpen() || (!isOver(state) && (state.wave > 0 || state.buildings.length > 1))) { showcaseLast = 0; return null; }
+  const S = CONFIG.menu.showcase;
+  showcase ??= createShowcase(S);
+  const dt = 1 / CONFIG.sim.tickRate;
+  if (showcaseLast) showcaseAcc = Math.min(showcaseAcc + (t - showcaseLast), dt * S.maxStepsPerFrame);
+  showcaseLast = t;
+  while (showcaseAcc >= dt) { stepShowcase(showcase, dt, S); showcaseAcc -= dt; }
+  cam.zoom = S.zoom;
+  cam.x = (S.focus.col + 1) * T - (cam.viewW * 0.22) / cam.zoom + Math.sin(t * S.drift.speed) * S.drift.tilesX * T;
+  cam.y = (S.focus.row + 1) * T + Math.sin(t * S.drift.speed * 1.7) * S.drift.tilesY * T;
+  return showcase;
 }
 
 /** Map names for the campaign cards: who unlocks whom. */
@@ -1232,7 +1253,8 @@ const loop = createLoop({
   render: () => {
     const t0 = performance.now();
     if (devOn) devFrame(t0);
-    if (ui.isTitleOpen()) { driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); } else stepGlide(t0 / 1000);
+    const show = showcaseFrame(t0 / 1000);
+    if (ui.isTitleOpen()) { if (!show) driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); } else stepGlide(t0 / 1000);
     updateValidGrid();
     updateSuggestions();
     updateSupply(t0 / 1000);
@@ -1240,7 +1262,8 @@ const loop = createLoop({
     updateUI();
     refreshGhost();
     ui.setConfirm(confirmSpot());
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, time: state.time, now: performance.now() / 1000 });
+    if (show) renderer.draw(show, cam, { showNet: false, time: show.time, now: performance.now() / 1000 });
+    else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });
