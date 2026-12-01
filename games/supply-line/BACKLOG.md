@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.61.0:** Sieg mit offenen Sternen: Knopf „Nochmal“ mit dem offenen Ziel, Meldung „Ziel dieser Partie“ (`openStars` in `campaign.js`, `replayView` in `main.js`); Kampagne zeigt Sterne je Schwierigkeit „★ 4/15“ (Gesellschafter-Frage „Will ich sofort weiterspielen? Gibt es nach 2 Stunden neue Ziele?“, Spielgefühl, Motivation).
 > **Stand v0.60.8:** Kampagne: gesperrte Karte grau mit Schloss (Plan und Zeile), gewonnene Karte mit Häkchen, jede Karte mit 3 Sternplätzen (`cardState` in `campaign.js`; Art, Grafik, Lesbarkeit).
 > **Stand v0.60.7:** Kampagne als Liste, eine Zeile je Karte mit Plan-Bild der ganzen Karte (`mapplan.js`, `drawMapPlan`, Farben `THEME.plan`, Größe `campaign.pic`; QA, Grafik, Lesbarkeit).
 > **Stand v0.60.6:** Neuer Turm in der Bauphase mit Munition unterwegs zeigt grau „Bolzen unterwegs“, kein ⚠, kein roter Ring (`ammoComing` in `marks.js`; QA, Spielgefühl).

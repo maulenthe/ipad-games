@@ -7,7 +7,7 @@ import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
 import { chainStages } from './sim/supply.js';
-import { starReveal, cardState } from './campaign.js';
+import { starReveal, cardState, countMarks } from './campaign.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1255,7 +1255,13 @@ export function createUI(root, handlers) {
         el('span', { class: 'blurb' }, m.blurb), chal, info);
       return { card, info, st, chal, badge, m };
     });
-    const diffBtns = levels.map((l) => el('button', { class: 'seg-btn', 'data-diff': l.id, onclick: () => setDiff(l.id) }, l.name));
+    // Motivation (Gesellschafter: „Gibt es nach 2 Stunden noch neue Ziele?“): each difficulty shows its own stars, e.g. „★ 4/15“.
+    const diffBtns = levels.map((l) => {
+      const got = maps.reduce((n, m) => n + countMarks(m.marks[l.id]), 0);
+      const max = maps.length * 3;
+      return el('button', { class: 'seg-btn', 'data-diff': l.id, onclick: () => setDiff(l.id) }, l.name,
+        el('span', { class: `seg-stars${got >= max ? ' full' : ''}`, 'aria-label': `${got} von ${max} Sternen` }, `★ ${got}/${max}`));
+    });
     const diffText = el('p', { class: 'diff-blurb' }, '');
     const start = el('button', { class: 'btn primary', onclick: () => {
       if (!maps.find((m) => m.id === pick)?.unlocked) return;
@@ -1620,6 +1626,9 @@ export function createUI(root, handlers) {
         opts.onRetry ? el('button', { class: 'btn', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, 'Kampagne') : '',
         opts.onRetry ? el('button', { class: 'btn primary', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } }, `Nochmal · ${opts.mapName} · ${m.difficulty}`) : '',
         opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, 'Weiterspielen (Endlos)') : '',
+        // Spielgefühl: a won map with open stars – play it again with the open star as the goal.
+        opts.replay ? el('button', { class: 'btn replay', onclick: () => { modalLocked = false; closeModal(); opts.replay.start(); } },
+          el('b', {}, 'Nochmal'), el('span', {}, opts.replay.label)) : '',
         opts.onRetry ? '' : el('button', { class: `btn${opts.next ? '' : ' primary'}`, onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.next || !opts.unlocked?.length ? 'Kampagne' : 'Zur nächsten Karte'),
         opts.next ? nextButton(opts.next) : ''),
     );

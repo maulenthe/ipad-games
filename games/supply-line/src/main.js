@@ -29,7 +29,7 @@ import { getMap, gateSpot, gatesOf, exitRoute, routeLen } from './sim/map.js';
 import { gateSigns, gateName } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap } from './placement.js';
@@ -1292,6 +1292,7 @@ function openEndScreen() {
     },
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
     onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,
+    replay: replayView(),
     next: nextView(),
   });
 }
@@ -1306,6 +1307,29 @@ function nextView() {
     id, name: mapName(id), no: campaignOrder().indexOf(id) + 1, idea: CONFIG.maps[id].idea ?? '',
     challenge: challengeText(mapChallenge(id)),
     start: () => newGame(false, id, difficulty),
+  };
+}
+
+/**
+ * Spielgefühl: after a victory with stars still open on this map – the same map again with the open star as its goal.
+ * { label, start } or null (all stars, endless or no victory).
+ */
+function replayView() {
+  if (state.phase !== 'won' || state.endless || !endStars) return null;
+  const open = openStars(endStars.marks, !!endStars.challenge);
+  if (!open.length) return null;
+  const { need, challenge } = endStars; // copied: newGame() clears endStars
+  const goals = open.map((k) => (k === 'lives' ? `Sieg mit mindestens ${need} Leben` : challenge));
+  // Short on the button (the end screen has up to 5 buttons), the full goal in the toast of the new match.
+  const label = goals.length > 1 ? `${goals.length} Sterne offen` : open[0] === 'lives' ? `★ mit ${need} Leben` : `★ ${challenge}`;
+  const mapId = state.mapId;
+  const difficulty = state.difficulty;
+  return {
+    label,
+    start: () => {
+      newGame(false, mapId, difficulty);
+      ui.showToast(`Ziel dieser Partie: ${goals.map((g) => `★ ${g}`).join(' · ')}`, CONFIG.stats.retryTipSeconds * 1000);
+    },
   };
 }
 

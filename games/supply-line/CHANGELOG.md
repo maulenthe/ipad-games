@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.61.0 – 2026-12-01 · Nochmal für den fehlenden Stern
+- **„Nochmal“ nach dem Sieg:** Fehlt dir auf der Karte noch ein Stern, zeigt das Fenster „Sieg!“ den Knopf „Nochmal“ mit dem offenen Ziel, z. B. „★ mit 15 Leben“ oder „★ Höchstens 4 Depots“. Ein Tipp startet dieselbe Karte auf derselben Schwierigkeit. Zu Beginn nennt eine Meldung das Ziel dieser Partie.
+- **Sterne je Schwierigkeit:** Im Fenster „Kampagne“ zeigt jeder Schwierigkeits-Knopf seine Sterne, z. B. „Normal ★ 4/15“. Sind alle 15 geholt, leuchtet die Zahl in Messing. So siehst du, wo noch Ziele warten.
+
 ## v0.60.8 – 2026-12-01 · Kampagne: frei, gesperrt und gewonnen auf einen Blick
 - **Schloss auf gesperrten Karten:** Eine gesperrte Karte zeigt ihren Plan grau und blass, mit einem Schloss in der Mitte. Die Zeile „Gesperrt: Gewinne zuerst …“ steht grau mit Schloss, nicht mehr in Gold wie ein Rekord.
 - **Häkchen auf gewonnenen Karten:** Hast du eine Karte auf der gewählten Schwierigkeit gewonnen, steht ein Messing-Häkchen am Plan.

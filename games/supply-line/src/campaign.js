@@ -159,6 +159,15 @@ export function starReveal(marks, before, hasChallenge = true) {
   return { rows, after: lead + rows.length * step };
 }
 
+/**
+ * Spielgefühl (Gesellschafter: „Will ich nach einer Karte sofort weiterspielen?“): stars still open on a won map,
+ * in star order – ['lives'], ['challenge'] or both. Empty when the map has all its stars (or was not won).
+ */
+export function openStars(marks, hasChallenge = true) {
+  if (!marks?.win) return [];
+  return (hasChallenge ? ['lives', 'challenge'] : ['lives']).filter((k) => !marks[k]);
+}
+
 /** Sum of stars on one difficulty and the maximum (main menu). */
 export function starTotal(stars, difficulty) {
   const order = campaignOrder();

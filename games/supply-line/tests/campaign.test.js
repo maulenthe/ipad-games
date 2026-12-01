@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { waveCount } from '../src/sim/waves.js';
 import {
-  campaignOrder, starsFor, starsOf, marksOf, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, livesForStar, cardState,
+  campaignOrder, starsFor, starsOf, marksOf, normalizeStars, isMapUnlocked, nextMap, enterVictory, starTotal, livesForStar, cardState, openStars,
 } from '../src/campaign.js';
 
 const [FIRST, SECOND] = CONFIG.campaign.order;
@@ -105,4 +105,13 @@ test('Art 2026-12-01: campaign card look – locked, open and won differ', () =>
   assert.equal(cardState(true, undefined), 'open');
   assert.equal(cardState(true, { win: false, lives: false, challenge: false }), 'open');
   assert.equal(cardState(true, { win: true, lives: false, challenge: false }), 'won');
+});
+
+test('Spielgefühl: open stars after a victory name what is still to earn', () => {
+  assert.deepEqual(openStars({ win: true, lives: false, challenge: true }), ['lives']);
+  assert.deepEqual(openStars({ win: true, lives: true, challenge: false }), ['challenge']);
+  assert.deepEqual(openStars({ win: true, lives: false, challenge: false }), ['lives', 'challenge']);
+  assert.deepEqual(openStars({ win: true, lives: true, challenge: true }), []);
+  assert.deepEqual(openStars({ win: true, lives: true, challenge: false }, false), [], 'no challenge: 2 stars are all');
+  assert.deepEqual(openStars({ win: false }), [], 'no victory: the defeat screen has its own „Nochmal“');
 });
