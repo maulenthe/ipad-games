@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 04:57 – v0.32.0 (unverändert), Freies Spiel mit ruhigem Start, Seeds 1/3/7/17/31 (alle gleich), 84 Tage
+
+| Netz | Wartende max. | Tag zu Tag (Median / 90 %) | Warnung „Terminal voll“ |
+|---|---|---|---|
+| LON–PAR, 2 Narrowbodys | 79 | 47–49 % / 66–73 % | nie |
+| BER–PAR, 1 Turboprop | 66 | 24–27 % / 74–75 % | nie |
+| Dreieck LON–PAR–BER, je 1 Flugzeug | 320 / 320 / 200 | 17–27 % / 43–54 % | BER 7× je 0,8–1,5 Tage im 6-Tage-Takt |
+| Gleich, `overloadConfirmDays` 1 → 2 | – | – | BER 4× je 0,2–0,5 Tage |
+
+Befund: Die Zahl springt mit jeder Abholung (Sägezahn). Die Warnung ist echt: Im Netz werden 1162 Passagiere abgewiesen (9 %), der Ruf bleibt 98. Kein neuer Auftrag, die drei offenen Aufträge gelten weiter.
+
 ## 2026-12-01 01:57 – v0.32.0, Seeds 3/17/31 (alle Seeds gleich)
 
 | Szenario / Strategie | Ergebnis | Befund |

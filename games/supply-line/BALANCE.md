@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 04:57 – v0.53.2, Kampagne Normal, Seeds 1–5 (alle gleich)
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Alle 5 Karten: passiv / Hauptbot + `spend` / `mixed` | N W3 / S (19 · 13 · 19 · 15 · 13 ♥) / N W10–14 | unverändert seit v0.50.5, Dauer 22–28 Min. |
+| 1. Lebensverlust (Hauptbot) | Kohlental W10 · Messing W10 · Kupfer W7 · Rost W7 · Eisen W8 | Druck kommt in der zweiten Hälfte |
+| Meisterstufe erforscht (Liste / direkt nach Sparmunition) | nie–W15 / W11 · W14 · W12 · W13 · W14 | zu spät für Stufe 3 |
+| Meisterstufe früh: Leben Kohlental / Rost / Eisen | 19 → 18 · 15 → 14 · 13 → 10 ♥ | Forschung ohne Nutzen (Auftrag) |
+| Stufe 3 an 2 Armbrüsten (Meisterstufe 70 FP, Stufe 3 −35 %) | bezahlt erst W13–14, Leben ± Rauschen | Gold ist der Engpass |
+| Messingküste `SOLID_M`: Stufe ≤ 2 / ≤ 1 | S 13 ♥ / S 13 ♥ | Herausforderung ohne Verzicht |
+| Klassisch Kohlental `LAB_K`: ohne / mit Scharfschütze + Kadenz an 4 Armbrüsten | N W20 / N W24 | Stufe 3 wirkt in langen Partien |
+
+Befund: Stufe 3 gehört in Klassisch, nicht in die Kampagne (Auftrag). Korrektur zu 01:57: Die Zeile „Stufe 3 ab Welle 11“ nutzte Gold, das der Bot ohne Stufe 3 nicht hat. Bolzenhagel als Falle ist nicht belegt.
+
 ## 2026-12-01 01:57 – v0.50.4, Kampagne Normal, Seeds 1–5 (alle gleich)
 
 | Karte | passiv | Hauptbot ohne / mit `spend` | `mixed` | Nebenbot + `spend` | 1. Lebensverlust |

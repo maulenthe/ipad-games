@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 04:57 – v0.31.0 (unverändert), Kronland, Seeds 3/7/13/17/31
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Gebäude der Bots am Ende (solid / turtle / Langbogen / Mauer) | Haus, Bogenturm, Magierturm, Palisade, Feuerfalle | Hof, Wachtor, Holzfäller baut kein Bot |
+| Merkmal-Plätze (Mine, Wald, Steinbruch, Hain) in der Startregion | 0 von 12 | Mine, Holzfäller, Steinmetz nur nach Eroberung |
+| Kronland Normal / Anspruchsvoll | wie 01:57 (turtle 5/5, solid 5/5 / 1/5) | Eroberung lohnt nicht, Auftrag offen |
+
+Befund: Die ungenutzten Gebäude hängen am offenen Auftrag „Eroberung“. Kein neuer Auftrag.
+
 ## 2026-12-01 01:57 – v0.31.0, Seeds 3/7/13/17/31 (Burg-LP = Median der niedrigsten LP)
 
 | Messung | Ergebnis | Befund |
