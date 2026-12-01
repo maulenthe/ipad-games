@@ -7,7 +7,7 @@ import { createState } from '../src/sim/state.js';
 import { makeBuilding } from '../src/sim/buildings.js';
 import { centerOf } from '../src/sim/network.js';
 import { frontBreak } from '../src/sim/breach.js';
-import { warning, shortDry } from '../src/hints.js';
+import { warning, shortDry, actDry } from '../src/hints.js';
 
 const camp = () => {
   const s = createState(1, 'kohlental', 'normal', 'campaign');
@@ -55,7 +55,8 @@ test('the front break gives a short line and points to a dry tower', () => {
   const f = frontBreak(s);
   const w = warning(s, f);
   assert.equal(w.kind, 'danger');
-  assert.equal(w.short, '3 Gegner kommen durch'.replace(/^/, 'Front bricht: '));
+  assert.equal(w.short, 'Front bricht: 3 durch');
+  assert.match(w.act, /^Baue /, 'the second line says what to build');
   assert.equal(w.focus, dry.id);
 });
 
@@ -67,4 +68,27 @@ test('the warning line sits at the bottom left, narrow, and is not under the HUD
   assert.doesNotMatch(rule, /\btop:/);
   assert.match(rule, /max-width: min\(360px/);
   assert.match(rule, /white-space|height: 44px/);
+});
+
+// QA 2026-12-01: the banner shows both lines whole at 1180 × 820 – no „…“ hides the advice.
+test('the front line and every action line are short (front ≤ 28, action ≤ 32 characters)', () => {
+  for (const n of [1, 9, 99]) {
+    const line = `⚠ Front bricht: ${n} durch`;
+    assert.ok(line.length <= 28, line);
+  }
+  for (const type of ['crossbow', 'mortar', 'flamer', 'tesla']) {
+    const act = actDry(type);
+    assert.ok(act.length <= 32, `${act} (${act.length})`);
+  }
+  const s = camp();
+  s.buildings.find((b) => b.type === 'hq').store.bolts = 40;
+  tower(s, 'crossbow', 8, 10, 'noAmmo');
+  assert.equal(warning(s).act, 'Baue ein Depot nahe den Türmen', 'slow network: build a depot');
+});
+
+test('ui: the warning has two lines, each one line high', () => {
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /el\('small', \{\}, warn\.act\)/);
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.alert \.alert-t > b, \.alert \.alert-t > small \{ display: block; white-space: nowrap/);
 });

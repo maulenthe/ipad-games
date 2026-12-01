@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.54.2 – 2026-12-01 · Warnung ganz lesbar, Kampagne passt aufs iPad
+- **Warnung in 2 Zeilen:** Die Warnung unten links zeigt oben, was passiert („⚠ Front bricht: 4 durch“), und darunter, was du baust („Baue mehr Fabriken für Bolzen“ oder „Baue ein Depot nahe den Türmen“). Nichts ist mehr mit „…“ abgeschnitten. „Zeigen ›“ führt weiter zum leeren Turm.
+- **Kampagne ohne Scrollen:** Alle 5 Karten passen bei 1180 × 820 ganz ins Fenster, auch während einer laufenden Partie. Die Vorschaubilder sind etwas flacher. Text zur Schwierigkeit und „⚠ Dein Spielstand geht verloren“ stehen in einer Zeile. Bei „Eisern“ steht in der Kampagne nur, was für die Kampagne gilt.
+
 ## v0.54.1 – 2026-12-01 · Neue Systeme erklären sich auch bei schnellem Spiel
 - **Neu-Karte zuerst:** Wartet eine Karte wie „Neu: Labor und Forschung“, zeigt der Wellen-Knopf ihren Namen und „Zuerst lesen ›“. Das erste Tippen öffnet die Karte, die Bilanz klappt zum Knopf „Bilanz Welle N“. Das nächste Tippen ruft die Welle. So siehst du jede neue Idee, auch wenn du jede Welle sofort rufst.
 - **Turm-Ausbau richtig erklärt:** Die Karte „Neu: Turm-Ausbau“ nennt 2 Stufen je Ausbaulinie. So weit geht der Ausbau in der Kampagne.

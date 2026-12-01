@@ -13,7 +13,7 @@ export function level(id) {
   const key = difficultyId(id);
   const l = D.levels[key];
   const hp = l.hp ?? 1;
-  return { id: key, name: l.name, blurb: l.blurb, hp, campaignHp: l.campaignHp ?? hp, gold: l.gold ?? CONFIG.economy.startGold, lives: l.lives ?? CONFIG.economy.startLives };
+  return { id: key, name: l.name, blurb: l.blurb, campaignBlurb: l.campaignBlurb ?? l.blurb, hp, campaignHp: l.campaignHp ?? hp, gold: l.gold ?? CONFIG.economy.startGold, lives: l.lives ?? CONFIG.economy.startLives };
 }
 
 /** SL-029: enemy HP factor of the difficulty for this match (the campaign can differ from endless). */

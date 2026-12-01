@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.54.2:** Warnung in 2 Zeilen (was passiert, was du baust), Kampagne passt ohne Scrollen in 820 px (QA, Lesbarkeit).
 > **Stand v0.54.1:** Wartende Neu-Karte öffnet mit dem ersten Tippen auf den Wellen-Knopf, der Knopf nennt sie (QA, Spielgefühl).
 > **Stand v0.54.0:** Kampagne ohne Meisterstufe (Türme bis Stufe 2), Messingküste „Höchstens 8 Armbrüste“ (Balance, Spielgefühl).
 > **Stand v0.53.4:** Letzte Tutorial-Karte schließt sich nach 8 s oder mit der nächsten Welle, danach kommen die Tipps (QA, Spielgefühl).

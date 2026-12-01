@@ -251,11 +251,12 @@ export function createUI(root, handlers) {
   function setHint(model) {
     const warn = model && model.kind !== 'tip' ? model : null;
     const tipModel = warn ? null : model;
-    const akey = warn ? `${warn.kind}|${warn.short ?? warn.text}|${warn.focus}` : '';
+    const akey = warn ? `${warn.kind}|${warn.short ?? warn.text}|${warn.act}|${warn.focus}` : '';
     lastAlert = warn;
     if (akey !== lastAlertKey) {
       lastAlertKey = akey;
-      alertText.textContent = warn ? `⚠ ${warn.short ?? warn.text}` : '';
+      // QA 2026-12-01: two lines – what happens (whole, no „…“) and what to build.
+      alertText.replaceChildren(...(warn ? [el('b', {}, `⚠ ${warn.short ?? warn.text}`), ...(warn.act ? [el('small', {}, warn.act)] : [])] : []));
       alert.classList.toggle('hidden', !warn);
       alert.classList.toggle('danger', warn?.kind === 'danger');
       alert.setAttribute('aria-label', warn?.text ?? '');
@@ -1162,7 +1163,7 @@ export function createUI(root, handlers) {
       handlers.onDifficulty(id);
       for (const b of diffBtns) b.classList.toggle('active', b.dataset.diff === id);
       const l = levels.find((x) => x.id === id);
-      diffText.textContent = l.blurb;
+      diffText.textContent = l.campaignBlurb ?? l.blurb;
       for (const { card, info, st, chal, m } of cards) {
         card.classList.toggle('locked', !m.unlocked);
         st.replaceChildren(m.unlocked ? markStars(m.marks[id]) : '');
@@ -1181,8 +1182,9 @@ export function createUI(root, handlers) {
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },
         el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
-        diffText,
-        handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein aktueller Spielstand geht verloren.') : '',
+        // QA 2026-12-01: difficulty text and the warning share one line – all 5 cards fit in 820 px.
+        el('div', { class: 'diff-line' }, diffText,
+          handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein Spielstand geht verloren.') : ''),
         el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück'), start)),
     );
     modal.firstChild.classList.add('maps');
