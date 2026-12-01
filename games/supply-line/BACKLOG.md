@@ -11,6 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Stand v0.35.0:** Klare Kampagne, ein Grund bei der Niederlage, Depot-Vorschlag mit Wald (SL-034). v0.34.0: Ausbau stärker als Neubau (SL-026 Teil 2, Checkliste 7 ✅). v0.33.0: Karte 5 Eisenkessel (zwei Fronten). Damit hat die Kampagne 5 Karten (Checkliste 2 ✅). v0.32.0: QA-Befunde: „Nochmal“ nach der Niederlage, Meldungen nacheinander. Davor v0.31.0: Karte 4 Rostfluss mit Fluss und Brücken (SL-032). Davor: Karte 3 Kupferschlucht. Ruhige Karte und klare Munition (Art, SL-028 Teil 1). Tutorial wartet beim Depot, Karte weicht dem Ziel aus (QA). Sterne mit Karten-Herausforderung (SL-033) und Niederlage auf der Karte (SL-024) fertig. Davor: Netz-Vorschläge (SL-023), Bauen mit Bestätigen (SL-030), Turmstufen sichtbar (SL-026 Teil 1), Boss-Auftritt (SL-025).
 > **Lieblingsspiel (Gesellschafter, 2026-11-30):** v1.0 = 5 Karten, jede mit genau einer neuen Idee und einer Herausforderung. SL-032 (Karten 3–5) ist der größte offene Block.
+> **Stand v0.50.4:** Eisenkessel startet mit einer Ansicht, die Erz, Kohle und beide Fronten zeigt (QA, Lesbarkeit).
 > **Stand v0.50.3:** Ausbau-Karte: Nebenwerte als Icon-Chips, Munition in Kupfer, „je Gold“ als Abzeichen (Art, Grafik).
 > **Stand v0.50.2:** Niederlage-Tipp nennt nur Türme, die die Karte hat, sonst die nötige Forschung (QA).
 > **Stand v0.50.1:** Ausbau-Karten zeigen Munition pro Minute vorher → nachher, auch bei Kadenz (Lesbarkeit, Nachschub-Puzzle).
@@ -119,6 +120,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA Eisenkessel-Startansicht: `camera.rows` je Karte, `fitRowsView()` in `engine/camera.js` passt Zoom und Lage zwischen obere Leiste und Bauleiste (Test `start-view.test.js`). (v0.50.4)
 - Art Ausbau-Karte: Nebenwerte als Icon-Chips ≥ 13 px, Mehrverbrauch als Kupfer-Chip mit Munitions-Icon statt Warndreieck, „je Gold“ als Abzeichen neben „Wirkung“ (`deltaList()` in `ui.js`). (v0.50.3)
 - QA Niederlage-Tipp: Konter nur mit Türmen der Karte, sonst mit der nötigen Forschung (`counterTip()`, `towerAccess()`, Test `counter-tip.test.js`). (v0.50.2)
 - Spielgefühl laufende Welle: Balken im Wellen-Knopf (Anteil der Gegner, die weg sind), Tippen führt die Kamera zum Gegner mit dem kürzesten Weg zum Tor (`src/wavebar.js`, Test `wave-bar.test.js`). (v0.46.0)

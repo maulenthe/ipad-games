@@ -10,7 +10,7 @@ import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { waveProgress, leadEnemy } from './wavebar.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
@@ -117,6 +117,15 @@ function resetCamera() {
   cam.x = (v.col + 0.5) * T;
   cam.y = (v.row + 0.5) * T;
   cam.zoom = CONFIG.camera.startZoom;
+  // QA 2026-12-01: a map may name rows that must be visible at the start (Eisenkessel: ore and coal
+  // behind both fronts). Zoom out just enough to show them between the top bar and the build bar.
+  if (v.rows) {
+    const top = document.querySelector('.hud-bar')?.getBoundingClientRect().bottom || 0;
+    const barTop = document.querySelector('.build-bar')?.getBoundingClientRect().top || cam.viewH;
+    const fit = fitRowsView(cam, v.rows[0] * T, (v.rows[1] + 1) * T, top, Math.min(barTop, cam.viewH), CONFIG.camera.startZoom);
+    cam.y = fit.y;
+    cam.zoom = fit.zoom;
+  }
   cam.bounds = { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T };
   setViewport(cam, cam.viewW, cam.viewH);
 }

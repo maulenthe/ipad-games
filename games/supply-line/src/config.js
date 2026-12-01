@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.50.3',
+  version: '0.50.4',
 };
 
 export const CONFIG = {
@@ -857,7 +857,8 @@ export const CONFIG = {
       path: [[40, 11], [8, 11], [8, 7], [32, 7], [32, 3], [-1, 3]],
       fronts: [[[40, 14], [8, 14], [8, 18], [32, 18], [32, 22], [-1, 22]]],
       hq: { col: 19, row: 12 },
-      camera: { col: 19, row: 13 },
+      // QA 2026-12-01: the start view shows ore (row 5) and coal (row 20) and both inner fronts.
+      camera: { col: 20, row: 13, rows: [4, 21] },
       piers: [
         { name: 'Nordfront', short: 'Nord', label: [37.5, 9.6] },
         { name: 'Südfront', short: 'Süd', label: [37.5, 16.4] },

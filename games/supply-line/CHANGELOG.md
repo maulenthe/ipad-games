@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.50.4 – 2026-12-01 · Eisenkessel zeigt Erz und Kohle
+- **Bessere Startansicht im Eisenkessel:** Nach der Kamerafahrt siehst du das Erz hinter der Nordfront, die Kohle hinter der Südfront und beide inneren Fronten. Die Kamera zoomt dafür etwas heraus. Der Tipp „Erz liegt hinter der Nordfront, Kohle hinter der Südfront“ zeigt jetzt auf Felder, die du sofort siehst.
+- Die Ansicht passt sich der Bildschirmgröße an und liegt zwischen der oberen Leiste und der Bauleiste.
+
 ## v0.50.3 – 2026-12-01 · Ausbau auf einen Blick
 - **Nebenwerte als Chips:** Unter dem Wirkungs-Balken jeder Ausbau-Karte stehen die anderen Änderungen jetzt als kleine Chips mit Icon, z. B. ◎ „3,2 → 4“ für die Reichweite. Die Schrift ist größer (13 px).
 - **Munition in Kupfer:** Braucht ein Ausbau mehr Munition, zeigt ein Kupfer-Chip mit dem Bolzen-Icon „109 → 147 /min“. Das Warndreieck ist weg, denn mehr Verbrauch ist ein Preis, keine Gefahr. Weniger Verbrauch steht grün.
