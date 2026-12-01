@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.56.0 – 2026-12-01 · Die Vorschau warnt vor leeren Türmen
+- **Nachschub in der Vorschau:** Nach jeder Welle zeigt die Wellen-Vorschau eine neue Zeile. Standen Türme ohne Munition, steht dort rot zum Beispiel „Bolzen: 4 von 5 Türmen leer in Welle 6“ und darunter, was hilft („Mehr Bolzen: Werkstatt, Depot oder Weg“). Standen alle Türme voll, steht dort grün „Nachschub reicht in Welle 6“. So siehst du vor der nächsten Welle, ob deine Abwehr wirklich hält.
+- **Richtwert bei „In Reichweite“:** Unter der Zeit steht jetzt „je Gegner · gut ab 12 s“. So weißt du, ob 9 s viel oder wenig sind.
+
 ## v0.55.2 – 2026-12-01 · Die Vorschau warnt vor mehr Gegnern
 - **Gegner-Zahl in der Vorschau:** Neben „Stärke ×0,9“ steht jetzt „Gegner 34 (+6)“. Die Stärke zählt nur Lebenspunkte. Mehr Gegner brauchen aber mehr Munition. Kommen mindestens 15 % mehr Gegner als in der letzten Welle, ist die Zahl orange, und darunter steht „Mehr Gegner: mehr Munition nötig“.
 

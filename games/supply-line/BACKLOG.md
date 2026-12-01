@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.56.0:** Wellen-Vorschau mit Nachschub-Zeile (rot „Bolzen: 4 von 5 Türmen leer in Welle 6“, grün „Nachschub reicht“) und Richtwert „gut ab 12 s“ (QA, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.55.2:** Wellen-Vorschau mit „Gegner N (+M)“, orange ab +15 % (QA, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.55.1:** Turm-Panel ohne Scrollen: Abriss als Symbol-Knopf im Kopf, Wirkung und je Gold in einer Zeile (Art, Grafik, Lesbarkeit).
 > **Stand v0.55.0:** Vorschau „In Reichweite: N s je Gegner“ (schwächster Weg, Zusammenfluss zählt für jeden Weg), rote Strichlinie nur bei Gefahr (QA, Lesbarkeit, Spielgefühl).
@@ -138,6 +139,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA Nachschub-Vorschau: `supplyCheck()`/`supplyLine()` in `sim/stats.js` aus dem letzten `history`-Eintrag (`dry`), `.chip.supply.ok/.low` in der Vorschau, Hersteller-Name aus `recipe.out`. Richtwert `preview.coverGoodSeconds` (12 s). Test `supply-preview.test.js`. (v0.56.0)
 - QA Gegner-Zahl: `countChange()` in `sim/waves.js`, `.chip.str .cnt` in der Vorschau, orange ab `preview.moreRatio`. Test in `wave-strength.test.js`. (v0.55.2)
 - Art Turm-Panel: `.btn.demolish` mit `demolishIcon()` (SVG) im `.info-head`, Bestätigung `.pconfirm` (`CONFIG.panel.demolishArmSeconds`), breiter Knopf unten entfällt. `.dbar-top` (Wirkung + Balken), `.dbar-row` ohne Umbruch. Debug-Hook `__game.select(id)` für Panel-Messungen. (v0.55.1)
 - QA Deckung je Weg: `pathCoverage()` liefert `seconds` je Route (ganzer Weg mit gemeinsamem Abschnitt, Läufer-Tempo `breach.refEnemy`), `inReach`, `weakest`. `coverageHint()` warnt unter `breach.coverLowSeconds` (8 s) und zeigt Lücken nur auf schwachen Wegen (`lowGaps`). Niederlage „zu wenig Reichweite“ nutzt dieselbe Zeit. Tests in `path-cover.test.js`. (v0.55.0)

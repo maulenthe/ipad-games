@@ -112,6 +112,30 @@ export function dryText(dry) {
   return `${who} standen ohne ${what} (längste Zeit ${dry.secs} s)`;
 }
 
+/**
+ * Supply line of the wave preview (QA 2026-12-01: "the preview warns about the supply, too"): how the ammo held in the
+ * last finished wave. null before the first wave. { ok: true, wave } – no tower stood empty; else
+ * { ok: false, wave, count, towers, ammo } – count of towers stood empty (ammo: their shared good or null).
+ */
+export function supplyCheck(state) {
+  const h = state.stats?.history;
+  const e = h?.length ? h[h.length - 1] : null;
+  if (!e || !(e.wave > 0)) return null;
+  const dry = e.dry;
+  if (!dry) return { ok: true, wave: e.wave };
+  const count = dry.count ?? 1;
+  return { ok: false, wave: e.wave, count, towers: Math.max(count, dry.towers ?? count), ammo: dry.count > 1 ? dry.ammo ?? null : def(dry.type)?.tower?.ammo ?? null };
+}
+
+/** Text of supplyCheck for the preview: „Bolzen: 4 von 5 Türmen leer in Welle 6“ / „Nachschub reicht in Welle 6“. */
+export function supplyLine(check) {
+  if (!check) return '';
+  if (check.ok) return `Nachschub reicht in Welle ${check.wave}`;
+  const what = check.ammo ? CONFIG.goods[check.ammo].name : 'Munition';
+  const who = check.towers <= 1 ? '1 Turm' : check.count >= check.towers ? `alle ${check.count} Türme` : `${check.count} von ${check.towers} Türmen`;
+  return `${what}: ${who} leer in Welle ${check.wave}`;
+}
+
 /** Called once per finished wave (and once when the match is lost). */
 export function recordWave(state) {
   const s = state.stats;

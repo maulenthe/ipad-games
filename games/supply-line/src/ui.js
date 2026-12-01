@@ -1763,9 +1763,10 @@ export function createUI(root, handlers) {
     /** ratio: strength compared to the wave before (strengthRatio in sim/waves.js) or null. */
     /** cover: { seconds, low, route } from coverageHint (QA 2026-12-01: "In Reichweite 12 s je Gegner") or null. */
     /** more: { count, diff, ratio } from countChange (QA 2026-12-01: „Gegner 34 (+6)“, more enemies need more ammo) or null. */
-    setPreview(label, items, piers = null, ratio = null, cover = null, more = null) {
+    /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
+    setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
       const sec = cover ? Math.round(cover.seconds) : null;
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.route, more]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.route, more, supply]);
       if (key === lastPreview) return;
       lastPreview = key;
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
@@ -1788,7 +1789,11 @@ export function createUI(root, handlers) {
         // QA 2026-12-01: time in reach on the weakest route, not the share of the path (towers at a junction count for every route).
         ...(sec != null ? [el('span', { class: `chip cover${cover.low ? ' low' : ''}` },
           el('span', {}, 'In Reichweite'), el('b', {}, `${sec} s`),
-          el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm` : 'je Gegner'))] : []));
+          el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm`
+            : `je Gegner · gut ab ${CONFIG.preview.coverGoodSeconds} s`))] : []),
+        // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
+        ...(supply ? [el('span', { class: `chip supply ${supply.ok ? 'ok' : 'low'}` },
+          el('b', {}, supply.text), el('small', {}, supply.hint))] : []));
       preview.classList.remove('hidden');
     },
     /** Tutorial: the wave button is dimmed (still tappable) before the step that asks for it. */

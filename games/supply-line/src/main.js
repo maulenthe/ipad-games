@@ -23,7 +23,7 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
-import { summarize, waveReport, idleGold, dryText } from './sim/stats.js';
+import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
@@ -995,6 +995,16 @@ function updateCover(now) {
   cover.shown = coverageHint(state);
 }
 
+/** Supply line of the wave preview: { ok, text } or null before the first wave. */
+function supplyPreview(st) {
+  const c = supplyCheck(st);
+  if (!c) return null;
+  // The maker of the missing ammo by its short name („Werkstatt“), else the general word.
+  const maker = c.ammo && Object.values(CONFIG.buildings).find((d) => d.recipe?.out?.[c.ammo]);
+  const hint = c.ok ? 'kein Turm stand leer' : `Mehr ${c.ammo ? CONFIG.goods[c.ammo].name : 'Munition'}: ${maker ? maker.short ?? maker.name : 'Hersteller'}, Depot oder Weg`;
+  return { ok: c.ok, text: supplyLine(c), hint };
+}
+
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
 const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null }; // gate: exit route the alarm points to; spot: front break (tiles)
 
@@ -1071,7 +1081,7 @@ function updateUI() {
     if (news) ui.setWave(news, 'Zuerst lesen ›', true, true);
     else ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
-    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown, countChange(state.wave + 1, state));
+    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown, countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
