@@ -5,6 +5,7 @@ import { def } from './network.js';
 import { towerAccess } from './tech.js';
 import { level, startLives } from './difficulty.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
+import { towersLinkAdvice } from './supply.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /**
@@ -253,7 +254,13 @@ export function summarize(state) {
   const fewTowers = spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow && towerRoom(state) > 0;
   if (state.endless) tip = C.tips.endless.replace('{n}', String(Math.max(0, state.wave - 1 - waveCount(state))));
   else if (won) tip = state.lives >= startLives(state) ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;
-  else if (ready < C.readyWarn * 100) { tip = C.tips.ammo.replace('{n}', String(100 - ready)); tip2 = leakTip; tipKind = 'ammo'; }
+  else if (ready < C.readyWarn * 100) {
+    tip = C.tips.ammo.replace('{n}', String(100 - ready));
+    // QA 2026-12-01: a missing link of the chain replaces „Baue mehr Depots und Fabriken“.
+    const link = towersLinkAdvice(state);
+    if (link) tip = `${tip.split('. ')[0]}. ${link.text}`;
+    tip2 = leakTip; tipKind = 'ammo';
+  }
   else if (leakTip) { tip = leakTip; tipKind = 'leak'; tip2 = fewTowers ? C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal))) : null; }
   else if (fewTowers) tip = C.tips.fewTowers.replace('{n}', String(pct(s.spent.towers, spentTotal)));
   else if (Object.keys(state.tech ?? {}).length < C.fewResearch) tip = C.tips.research;

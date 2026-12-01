@@ -7,6 +7,7 @@ import { def, centerOf } from './network.js';
 import { towerStats, signalFactor } from './towers.js';
 import { ensureStats } from './stats.js';
 import { towerRoom } from './challenge.js';
+import { missingLink, linkAdvice } from './supply.js';
 
 const B = CONFIG.breach;
 
@@ -200,11 +201,20 @@ export function breachReport(state) {
     // QA 2026-11-30: name the one missing building and the one action (icon = that building).
     const g = supplyGap(state, empty);
     const goodName = g ? CONFIG.goods[g.good]?.name ?? g.good : '';
-    const makerName = g?.maker ? def(g.maker).name : '';
-    if (g?.missing) {
+    // QA 2026-12-01: name the missing link of the whole chain (Werkstatt without Sägewerk → „Holz fehlt“).
+    const link = g ? missingLink(state, g.good) : null;
+    const adv = linkAdvice(link);
+    if (link && !link.offline) {
+      const why = link.good === g.good ? '' : `, denn ${adv.lack}`;
       return {
-        ...base, reason: 'ammo', icon: g.maker, title: `Durchbruch: keine ${makerName}`,
-        text: `Du hast keine ${makerName}. Deine ${B.plural[g.tower] ?? def(g.tower).name} hatten keine ${goodName}. Baue zuerst eine ${makerName} im Netz.`,
+        ...base, reason: 'ammo', icon: link.maker, title: `Durchbruch: ${adv.lack}`,
+        text: `${adv.none} Deine ${B.plural[g.tower] ?? def(g.tower).name} hatten keine ${goodName}${why}. ${adv.build}`,
+      };
+    }
+    if (link?.offline) {
+      return {
+        ...base, reason: 'ammo', icon: link.maker, title: `Durchbruch: ${adv.lack}`,
+        text: `Deine ${B.plural[g.tower] ?? def(g.tower).name} hatten keine ${goodName}. ${adv.text}`,
       };
     }
     return {

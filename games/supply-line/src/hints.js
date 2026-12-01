@@ -7,6 +7,7 @@ import { towerStats, signalFactor, tiersOf } from './sim/towers.js';
 import { hasTech, techAllowed } from './sim/tech.js';
 import { wavePreview } from './sim/waves.js';
 import { learnBlock } from './sim/learn.js';
+import { missingLink, linkAdvice } from './sim/supply.js';
 
 const DRY = [
   ['crossbow', (n) => `⚠ ${n === 1 ? 'Eine Armbrust hat' : `${n} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`],
@@ -61,8 +62,15 @@ export function shortDry(type, n, net = false) {
 // QA 2026-12-01: second line of the warning on the map – what to build, at most 32 characters.
 const ACT_NET = 'Baue ein Depot nahe den Türmen';
 /** „Baue mehr Fabriken für Bolzen“ – the maker chain of the tower's ammo (full advice in the tower panel). */
-export function actDry(type) {
-  return `Baue mehr Fabriken für ${CONFIG.goods[def(type).tower.ammo].name}`;
+export function actDry(type, state = null) {
+  const link = state ? linkAdvice(missingLink(state, def(type).tower.ammo)) : null;
+  return link?.act ?? `Baue mehr Fabriken für ${CONFIG.goods[def(type).tower.ammo].name}`;
+}
+
+/** QA 2026-12-01: full advice for dry towers of a type – the missing link of the chain if there is one. */
+function dryAdvice(state, type, text, n) {
+  const link = linkAdvice(missingLink(state, def(type).tower.ammo));
+  return link ? `${text(n).split('. ')[0]}. ${link.text}` : text(n);
 }
 
 const OFF_NET = 'Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.';
@@ -77,12 +85,13 @@ export function warning(state, front = null) {
   if (state.phase !== 'wave') return null;
   if (front) {
     const plural = CONFIG.front.dative[front.type] ?? def(front.type).name;
-    const advice = front.offline ? OFF_NET : deliveryStuck(state, front.type) ? SLOW_NET : (DRY.find(([t]) => t === front.type)?.[1](2).split('. ').slice(1).join('. ') ?? '');
+    const dry = DRY.find(([t]) => t === front.type);
+    const advice = front.offline ? OFF_NET : deliveryStuck(state, front.type) ? SLOW_NET : (dry ? dryAdvice(state, front.type, dry[1], 2).split('. ').slice(1).join('. ') : '');
     const who = front.enemies === 1 ? 'Ein Gegner zieht' : `${front.enemies} Gegner ziehen`;
     const net = front.offline || deliveryStuck(state, front.type);
     // QA 2026-12-01: the short line fits the banner whole („Front bricht: 4 durch“), the second line says what to build.
     return { kind: 'danger', id: `front:${front.type}`, text: `⚠ Front bricht: ${who} an leeren ${plural} vorbei. ${advice}`.trim(),
-      short: `Front bricht: ${front.enemies} durch`, act: net ? ACT_NET : actDry(front.type), focus: front.towers?.[0] ?? null };
+      short: `Front bricht: ${front.enemies} durch`, act: net ? ACT_NET : actDry(front.type, state), focus: front.towers?.[0] ?? null };
   }
   for (const [type, text] of DRY) {
     let n = 0;
@@ -94,7 +103,7 @@ export function warning(state, front = null) {
       const head = text(n).split('. ')[0];
       return { kind: 'warn', id: `dry:${type}:net`, text: `${head}. ${SLOW_NET}`, short: shortDry(type, n, true), act: ACT_NET, focus };
     }
-    return { kind: 'warn', id: `dry:${type}`, text: text(n), short: shortDry(type, n), act: actDry(type), focus };
+    return { kind: 'warn', id: `dry:${type}`, text: dryAdvice(state, type, text, n), short: shortDry(type, n), act: actDry(type, state), focus };
   }
   return null;
 }

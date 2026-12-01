@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.60.0',
+  version: '0.60.1',
 };
 
 export const CONFIG = {
@@ -570,6 +570,11 @@ export const CONFIG = {
   // HQ, or when a maker of that ammo stands with a full store.
   // QA 2026-12-01: a dry tower warns only when it really must fire without ammo: an enemy is in its range,
   // or it stands dry for minDry s of the wave. With ammo on the way it waits slowDry s (the carrier is late).
+  // QA 2026-12-01: a missing link of the ammo chain („Holz fehlt“) – warning, tower panel, wave report, defeat.
+  // neuter: building types with „ein/das“ (all others „eine/die“); plural: goods with „fehlen“.
+  missingLink: { neuter: ['sawmill'], plural: ['bolts', 'grenades', 'coils'],
+    terrain: { forest: 'einem Waldfeld', ore: 'einem Erzfeld', coal: 'einem Kohlefeld', oil: 'einem Ölfeld', copper: 'einem Kupferfeld' } },
+
   dryWarning: { hqStock: 10, minDry: 3, slowDry: 8,
     // Art 2026-11-30: one short line on the map – „Eine Armbrust ohne Bolzen“, „3 Armbrüste ohne Bolzen“.
     one: { crossbow: 'Eine Armbrust', mortar: 'Ein Mörser', flamer: 'Ein Flammenwerfer', tesla: 'Eine Tesla-Spule' } },

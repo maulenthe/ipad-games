@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.60.1 – 2026-12-01 · Der Rat nennt das fehlende Glied
+- **Fehlt ein Glied der Kette, sagt das Spiel welches:** Steht eine Werkstatt ohne Sägewerk, sagt die Warnung „2 Armbrüste ohne Bolzen · Baue ein Sägewerk für Holz“ statt „Baue mehr Fabriken“. Das Turm-Panel sagt „Holz fehlt. Baue ein Sägewerk auf einem Waldfeld.“
+- Gleiche Logik für alle Ketten: Fehlt Kohle hinter der Schmelze, nennt der Rat die Zeche. Steht ein Hersteller außerhalb des Netzes, sagt der Rat „Baue ein Depot an der Werkstatt“.
+- Auch das Fenster „Niederlage“ („Durchbruch: Holz fehlt“), der Engpass in der Wellen-Bilanz, die Nachschub-Zeile der Wellen-Vorschau und der Tipp am Ende nennen das fehlende Glied.
+
 ## v0.60.0 – 2026-12-01 · Neue Felder leuchten auf
 - **Forschung spürst du auf der Karte:** Schaltet eine Forschung neue Rohstoffe frei (z. B. Kette B: Erz und Kohle), springen ihre Feld-Schilder auf und senden zwei goldene Ringe aus. Die Meldung nennt die Felder: „Erforscht: … · Neue Felder: Erz, Kohle“.
 - **Keine falschen Versprechen:** Bietet eine Kampagnenkarte eine Kette nicht an, zeigen ihre Felder kein Schild (z. B. Erz und Kohle im Kohlental).

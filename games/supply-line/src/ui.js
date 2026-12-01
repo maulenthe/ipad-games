@@ -880,9 +880,9 @@ export function createUI(root, handlers) {
     // Spielgefühl: the bottleneck has a place – „Zeigen ›“ selects the tower that stood empty longest.
     if (m.short && m.dryText && m.dry) {
       parts.push(el('div', { class: 'rp-tip rp-dry' },
-        el('span', {}, `Engpass: ${m.dryText}. Baue mehr Fabriken oder ein Depot in der Nähe.`),
+        el('span', {}, `Engpass: ${m.dryText}. ${m.link?.text ?? 'Baue mehr Fabriken oder ein Depot in der Nähe.'}`),
         el('button', { class: 'rp-go', onclick: () => handlers.onAlertTap?.(m.dry.id) }, 'Zeigen ›')));
-    } else if (m.short) parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. Baue mehr Fabriken oder ein Depot nahe der Front.`));
+    } else if (m.short) parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. ${m.link?.text ?? 'Baue mehr Fabriken oder ein Depot nahe der Front.'}`));
     else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} ${m.idle.limited ? 'So hältst du die Herausforderung.' : 'Baue Türme am Pfad oder baue Türme aus.'}`));
     else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
     report.replaceChildren(...parts);

@@ -30,7 +30,7 @@ test('a dry tower gives a short line and names the tower it means', () => {
   const w = warning(s);
   assert.equal(w.short, 'Eine Armbrust ohne Bolzen');
   assert.equal(w.focus, dry.id);
-  assert.match(w.text, /Baue mehr Sägewerke/, 'the full advice stays for the panel');
+  assert.match(w.text, /Bolzen fehlen\. Baue eine Bolzenwerkstatt\./, 'the full advice stays for the panel (QA 2026-12-01: the missing link)');
   tower(s, 'crossbow', 7, 6, 'noAmmo');
   assert.equal(warning(s).short, '2 Armbrüste ohne Bolzen');
   s.buildings.find((b) => b.type === 'hq').store.bolts = 40; // the bolts wait in the HQ: the network is slow

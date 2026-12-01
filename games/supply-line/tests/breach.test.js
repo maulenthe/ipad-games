@@ -50,7 +50,11 @@ test('reason: empty towers blame the supply, a short reach blames the range, els
   assert.equal(r.empty.length, 2);
   assert.match(r.text, /^Du hast keine Bolzenwerkstatt\./, 'QA 2026-11-30: the missing building comes first');
   s.buildings.push(makeBuilding(s, 'boltshop', 11, 8));
-  assert.match(breachReport(s).text, /2 von 3 Türmen/);
+  s.netRev = (s.netRev ?? 0) + 1;
+  assert.match(breachReport(s).text, /Holz fehlt\. Baue ein Sägewerk auf einem Waldfeld\./, 'QA 2026-12-01: the missing link of the chain');
+  s.buildings.push(makeBuilding(s, 'sawmill', 11, 7));
+  s.netRev++;
+  assert.match(breachReport(s).text, /2 von 3 Türmen/, 'the whole chain stands: the supply is too slow');
 
   const few = camp();
   tower(few, 9, 5);
@@ -83,7 +87,7 @@ test('QA 2026-11-30: no bolt workshop – one reason, one action, no contradicti
   const b = breachReport(s);
   assert.equal(b.reason, 'ammo');
   assert.equal(b.icon, 'boltshop');
-  assert.equal(b.title, 'Durchbruch: keine Bolzenwerkstatt');
+  assert.equal(b.title, 'Durchbruch: Bolzen fehlen');
   assert.match(b.text, /^Du hast keine Bolzenwerkstatt\. Deine Armbrüste hatten keine Bolzen\./);
   const m = summarize(s);
   assert.ok(m.tip && m.tip2, 'the summary still has its tips (used without a breach report)');

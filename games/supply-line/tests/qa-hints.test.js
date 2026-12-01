@@ -18,6 +18,10 @@ function dryCrossbow() {
 
 test('dry warning: empty HQ and no full maker -> build more makers', () => {
   const s = dryCrossbow();
+  // QA 2026-12-01: the whole chain stands, so the advice asks for more makers (not for a missing link).
+  applyAction(s, { type: 'build', building: 'sawmill', col: 11, row: 7 });
+  applyAction(s, { type: 'build', building: 'boltshop', col: 10, row: 9 });
+  s.netRev = (s.netRev ?? 0) + 1;
   s.buildings.find((b) => b.type === 'hq').store.bolts = 0;
   assert.equal(deliveryStuck(s, 'crossbow'), false);
   const w = warning(s);

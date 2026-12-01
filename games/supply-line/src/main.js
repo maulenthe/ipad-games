@@ -16,7 +16,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
-import { ammoBalance } from './sim/supply.js';
+import { ammoBalance, missingLink, linkAdvice, towersLinkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
@@ -1031,7 +1031,8 @@ function supplyPreview(st) {
   if (!c) return null;
   // The maker of the missing ammo by its short name („Werkstatt“), else the general word.
   const maker = c.ammo && Object.values(CONFIG.buildings).find((d) => d.recipe?.out?.[c.ammo]);
-  const hint = c.ok ? 'kein Turm stand leer' : `Mehr ${c.ammo ? CONFIG.goods[c.ammo].name : 'Munition'}: ${maker ? maker.short ?? maker.name : 'Hersteller'}, Depot oder Weg`;
+  const link = c.ok ? null : linkAdvice(missingLink(st, c.ammo));
+  const hint = c.ok ? 'kein Turm stand leer' : link ? link.act : `Mehr ${c.ammo ? CONFIG.goods[c.ammo].name : 'Munition'}: ${maker ? maker.short ?? maker.name : 'Hersteller'}, Depot oder Weg`;
   return { ok: c.ok, text: supplyLine(c), hint };
 }
 
@@ -1158,7 +1159,7 @@ function updateUI() {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
       const rep = waveReport(state);
       if (rep && !tutorialActive()) {
-        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry) });
+        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), link: rep.short ? towersLinkAdvice(state) : null });
       } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥`, 3200, true); // QA: losses never read like a success
       else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record

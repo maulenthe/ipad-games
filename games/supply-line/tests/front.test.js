@@ -38,7 +38,7 @@ test('an enemy in reach of a dry tower, and of no armed tower, breaks the front'
   s.buildings.find((b) => b.type === 'hq').store.bolts = 0; // nothing waits in the HQ: build makers
   const w = warning(s, f);
   assert.equal(w.kind, 'danger');
-  assert.match(w.text, /^⚠ Front bricht: Ein Gegner zieht an leeren Armbrüsten vorbei\. Baue mehr Sägewerke/);
+  assert.match(w.text, /^⚠ Front bricht: Ein Gegner zieht an leeren Armbrüsten vorbei\. Bolzen fehlen\. Baue eine Bolzenwerkstatt\./);
 });
 
 test('an armed tower in reach holds the front; outside a wave nothing breaks', () => {

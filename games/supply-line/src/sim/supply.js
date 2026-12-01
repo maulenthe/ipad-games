@@ -162,3 +162,71 @@ export function chainStages(towerType) {
   };
   return [...seq(ammo), { b: [towerType] }];
 }
+
+/**
+ * QA 2026-12-01: the first missing link of the chain behind ammo good g. Walks from the ammo to the raw goods
+ * through the online producers. Returns { good, maker, offline } – no online maker of `good` exists
+ * (offline: one stands outside the network) – or null when every link of the chain stands in the network.
+ */
+export function missingLink(state, g) {
+  const list = producers(state, null);
+  const walk = (good, depth) => {
+    if (depth > 6) return null;
+    const makers = list.filter((p) => p.r.out[good]);
+    if (!makers.length) {
+      const maker = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].recipe?.out[good]);
+      if (!maker) return null;
+      return { good, maker, offline: state.buildings.some((b) => b.type === maker) };
+    }
+    for (const i of Object.keys(makers[0].r.in)) {
+      const m = walk(i, depth + 1);
+      if (m) return m;
+    }
+    return null;
+  };
+  return g ? walk(g, 0) : null;
+}
+
+/**
+ * Texts for a missing link: { act (≤ 32 characters, „Baue ein Sägewerk für Holz“), text („Holz fehlt. Baue ein
+ * Sägewerk auf Wald.“), lack („Holz fehlt“) }. Offline: „Baue ein Depot am Sägewerk“.
+ */
+export function linkAdvice(link) {
+  if (!link) return null;
+  const L = CONFIG.missingLink;
+  const d = CONFIG.buildings[link.maker];
+  const neuter = L.neuter.includes(link.maker);
+  const good = CONFIG.goods[link.good].name;
+  const short = d.short ?? d.name;
+  if (link.offline) {
+    return {
+      lack: `${good} kommt nicht an`,
+      act: `Baue ein Depot ${neuter ? 'am' : 'an der'} ${short}`,
+      text: `${neuter ? 'Dein' : 'Deine'} ${d.name} liegt außerhalb des Netzes. Baue ein Depot ${neuter ? 'am' : 'an der'} ${short}.`,
+    };
+  }
+  const lack = `${good} ${L.plural.includes(link.good) ? 'fehlen' : 'fehlt'}`;
+  const where = d.terrain && L.terrain[d.terrain] ? ` auf ${L.terrain[d.terrain]}` : '';
+  const build = `Baue ${neuter ? 'ein' : 'eine'} ${d.name}${where}.`;
+  return {
+    lack,
+    none: `Du hast ${neuter ? 'kein' : 'keine'} ${d.name}.`,
+    build,
+    act: `Baue ${neuter ? 'ein' : 'eine'} ${short} für ${good}`,
+    text: `${lack}. ${build}`,
+  };
+}
+
+/** Advice for the missing link of the towers in the match (most towers first), or null. */
+export function towersLinkAdvice(state) {
+  const count = {};
+  for (const b of state.buildings) {
+    const a = def(b.type).tower?.ammo;
+    if (a) count[a] = (count[a] ?? 0) + (b.status === 'noAmmo' ? 2 : 1);
+  }
+  for (const [g] of Object.entries(count).sort((x, y) => y[1] - x[1])) {
+    const adv = linkAdvice(missingLink(state, g));
+    if (adv) return adv;
+  }
+  return null;
+}
