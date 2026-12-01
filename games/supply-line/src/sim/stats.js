@@ -2,8 +2,23 @@
 // Pure and deterministic like the rest of src/sim – the UI only reads summarize().
 import { CONFIG } from '../config.js';
 import { def } from './network.js';
+import { towerAccess } from './tech.js';
 import { level, startLives } from './difficulty.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
+
+/**
+ * Counter advice for enemy `type` that names only towers of this map (QA 2026-12-01).
+ * First option with every needed tower buildable; a single tower that needs research gives its research text.
+ */
+export function counterTip(state, type) {
+  const options = CONFIG.stats.counters[type] ?? CONFIG.stats.counters.runner;
+  for (const o of options) {
+    const access = (o.needs ?? []).map((t) => towerAccess(state, t));
+    if (access.every((a) => a === 'have')) return o.text;
+    if (o.research && access.every((a) => a !== 'none')) return o.research;
+  }
+  return CONFIG.stats.counters.runner[0].text;
+}
 
 /** Fresh statistics block for a new match (state.stats). */
 export function newStats() {
@@ -179,7 +194,7 @@ export function summarize(state) {
   let tipKind = null; // 'ammo' | 'leak' | null – the end screen drops tips that repeat the breach reason
   const leak = topLeak(s);
   const leakTip = leak ? C.tips.leak.replace('{name}', leak.name).replace('{n}', String(leak.lives))
-    .replace('{of}', String(startLives(state))).replace('{counter}', C.counters[leak.type] ?? C.counters.runner) : null;
+    .replace('{of}', String(startLives(state))).replace('{counter}', counterTip(state, leak.type)) : null;
   const fewTowers = spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow;
   if (state.endless) tip = C.tips.endless.replace('{n}', String(Math.max(0, state.wave - 1 - waveCount(state))));
   else if (won) tip = state.lives >= startLives(state) ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;

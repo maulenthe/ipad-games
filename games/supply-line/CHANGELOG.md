@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.50.2 – 2026-12-01 · Tipp nennt nur Türme dieser Karte
+- **Niederlage-Tipp passt zur Karte:** Der Tipp gegen den gefährlichsten Gegner nennt nur Türme, die du auf dieser Karte bauen kannst. Auf dem Kohlental steht gegen Schwärme jetzt „Baue Armbrüste mit „Kadenz“ gegen Schwärme.“ und gegen Panzerkäfer „Baue Armbrüste mit „Durchschlag“ …“. Flammenwerfer und Dampfmörser gibt es dort nicht.
+- **Forschung im Tipp:** Brauchst du für den besten Konter erst Forschung, nennt der Tipp sie, z. B. „Baue Armbrüste mit „Durchschlag“ oder erforsche „Kette B“ für Dampfmörser.“
+
 ## v0.50.1 – 2026-12-01 · Ausbau zeigt den Nachschub
 - **Bolzen pro Minute auf jeder Ausbau-Karte:** Die Karte zeigt jetzt, wie viel Munition der Turm pro Minute braucht, vorher → nachher. Bisher sah nur „Präzision“ einen Nachteil. Jetzt siehst du auch bei „Kadenz“: Doppelmagazin braucht 109 → 182 Bolzen pro Minute. So planst du Depot und Werkstatt mit, bevor der Turm leer läuft.
 - Braucht ein Ausbau weniger Munition pro Minute (z. B. Scharfschütze: langsamer, aber 2 Bolzen pro Schuss), steht dort grün „▼ weniger“.

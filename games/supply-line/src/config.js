@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.50.1',
+  version: '0.50.2',
 };
 
 export const CONFIG = {
@@ -573,17 +573,45 @@ export const CONFIG = {
       // After a defeat: the enemy type that cost the most lives (SL-018). {of} = start lives.
       leak: 'Du hast {n} von {of} Leben durch {name} verloren. {counter}',
     },
-    // Counter advice per enemy type for the defeat tip (≤ 2 sentences each).
-    // One sentence each: the leak tip has 2 sentences in total (STANDARDS §10).
+    // Counter advice per enemy type for the defeat tip: one sentence each (the leak tip has 2 sentences).
+    // QA 2026-12-01: the tip names only towers this map has. The first option whose `needs` towers
+    // are all buildable wins; `research` is used when the only missing tower needs research this map offers.
     counters: {
-      runner: 'Baue mehr Türme direkt am Pfad und baue sie aus.',
-      swarm: 'Baue Flammenwerfer oder Armbrüste mit „Kadenz“ gegen Schwärme.',
-      flyer: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser und Flammenwerfer treffen keine Flieger.',
-      shield: 'Baue Tesla-Spulen, denn ihr Blitz macht doppelten Schaden am Schild.',
-      healer: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.',
-      beetle: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.',
-      colossus: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.',
-      leviathan: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.',
+      runner: [{ text: 'Baue mehr Türme direkt am Pfad und baue sie aus.' }],
+      swarm: [
+        { needs: ['flamer'], text: 'Baue Flammenwerfer oder Armbrüste mit „Kadenz“ gegen Schwärme.',
+          research: 'Baue Armbrüste mit „Kadenz“ oder erforsche „Kette C“ für Flammenwerfer.' },
+        { text: 'Baue Armbrüste mit „Kadenz“ gegen Schwärme.' },
+      ],
+      flyer: [
+        { needs: ['tesla', 'mortar', 'flamer'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser und Flammenwerfer treffen keine Flieger.' },
+        { needs: ['tesla', 'mortar'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser treffen keine Flieger.' },
+        { needs: ['tesla'], text: 'Baue Armbrüste oder Tesla-Spulen gegen Flieger.',
+          research: 'Baue mehr Armbrüste oder erforsche „Kette D“ für Tesla-Spulen gegen Flieger.' },
+        { needs: ['mortar'], text: 'Baue mehr Armbrüste am Pfad, denn Mörser treffen keine Flieger.' },
+        { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.' },
+      ],
+      shield: [
+        { needs: ['tesla'], text: 'Baue Tesla-Spulen, denn ihr Blitz macht doppelten Schaden am Schild.',
+          research: 'Erforsche „Kette D“ und baue Tesla-Spulen, denn ihr Blitz bricht Schilde.' },
+        { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.' },
+      ],
+      healer: [{ text: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.' }],
+      beetle: [
+        { needs: ['mortar'], text: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.',
+          research: 'Baue Armbrüste mit „Durchschlag“ oder erforsche „Kette B“ für Dampfmörser.' },
+        { text: 'Baue Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.' },
+      ],
+      colossus: [
+        { needs: ['mortar'], text: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.' },
+        { text: 'Baue Armbrüste mit „Durchschlag“ und halte die Munition voll.' },
+      ],
+      leviathan: [
+        { needs: ['mortar', 'tesla'], text: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.' },
+        { needs: ['mortar'], text: 'Baue Mörser mit „Großkaliber“ und halte alle Munition voll.' },
+        { needs: ['tesla'], text: 'Baue Tesla-Spulen und Armbrüste mit „Durchschlag“ und halte alle Munition voll.' },
+        { text: 'Baue Armbrüste mit „Durchschlag“ und halte alle Munition voll.' },
+      ],
     },
     chart: { width: 420, height: 112 }, // css px of the wave history chart (QA: left column, no overlap with the buttons)
   },

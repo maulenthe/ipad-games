@@ -17,6 +17,24 @@ export function techAllowed(state, id) {
   return !list || list.includes(id);
 }
 
+/**
+ * Can the player use tower `type` on this map (QA 2026-12-01: defeat tips name only usable towers)?
+ * 'have' = buildable now, 'research' = needs a node this match still offers, 'none' = not on this map.
+ * A chain whose raw material (terrain of its producers) is missing on the map counts as 'none'.
+ */
+export function towerAccess(state, type) {
+  const d = CONFIG.buildings[type];
+  if (!d) return 'none';
+  if (d.tech) {
+    const res = CONFIG.maps[state.mapId]?.resources ?? {};
+    for (const b of Object.values(CONFIG.buildings)) {
+      if (b.tech === d.tech && b.terrain && !(res[b.terrain]?.length)) return 'none';
+    }
+  }
+  if (!d.tech || hasTech(state, d.tech)) return 'have';
+  return techAllowed(state, d.tech) ? 'research' : 'none';
+}
+
 /** Row of a node in the research tree (SL-027): 0 for roots, else one below its deepest predecessor. */
 export function techDepth(id) {
   const req = TECH.nodes[id].requires;

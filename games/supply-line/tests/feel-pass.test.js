@@ -9,7 +9,7 @@ import { deserialize, serialize } from '../src/sim/save-format.js';
 import { startWave, wavePreview, waveGroups, waveCount } from '../src/sim/waves.js';
 import { spawnEnemy, stepEnemies } from '../src/sim/combat.js';
 import { getMap, routeLen } from '../src/sim/map.js';
-import { summarize, topLeak } from '../src/sim/stats.js';
+import { summarize, topLeak, counterTip } from '../src/sim/stats.js';
 import { placementPreview } from '../src/placement.js';
 import { waveDimmed, stepCount } from '../src/tutorial.js';
 import { run } from './helpers.js';
@@ -90,7 +90,7 @@ test('defeat tip names the enemy type that cost the most lives and its counter',
   const sum = summarize(s);
   assert.equal(sum.leak.type, 'flyer');
   assert.ok(sum.tip.startsWith('Du hast 14 von 20 Leben durch Flieger verloren.'), sum.tip);
-  assert.ok(sum.tip.includes(CONFIG.stats.counters.flyer));
+  assert.ok(sum.tip.includes(counterTip(s, 'flyer')));
   assert.equal(sum.tip2, null);
   // Empty towers are the root cause: the ammo tip leads, the enemy tip follows.
   s.stats.readyTime = 40;
@@ -118,6 +118,13 @@ test('counter texts: one for every enemy type, the full tip follows the writing 
     const sentences = tip.split(/(?<=[.!])\s+/).filter(Boolean);
     assert.ok(sentences.length <= 2, `${type}: ${sentences.length} sentences`);
     for (const x of sentences) assert.ok(x.split(/\s+/).length <= 20, `${type}: "${x}"`);
+    // Every variant (QA 2026-12-01: map-dependent counters) is one sentence with at most 20 words.
+    for (const o of counter) {
+      for (const t of [o.text, o.research].filter(Boolean)) {
+        assert.equal(t.split(/(?<=[.!])\s+/).length, 1, t);
+        assert.ok(t.split(/\s+/).length <= 20, t);
+      }
+    }
   }
 });
 
