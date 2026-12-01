@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.6 – 2026-12-01 · Neuer Turm ohne falschen Alarm
+- **„Bolzen unterwegs“ statt Rot:** Baust du einen Turm, bringt das Netz seine erste Munition. Bisher stand dabei sofort ein rotes ⚠ über dem Turm und im Panel „Keine Bolzen. Prüfe den Nachschub!“. Jetzt zeigt das Panel in der Bauphase grau „Bolzen unterwegs“ (bei anderen Türmen „Granaten unterwegs“ usw.). Auf der Karte siehst du nur den Füllbalken, ohne ⚠ und ohne roten Ring.
+- **Echter Mangel bleibt rot:** Ist keine Munition unterwegs oder läuft eine Welle, warnt der Turm wie bisher.
+
 ## v0.60.5 – 2026-12-01 · Kein falscher Alarm beim ersten Turm
 - **Engpass nur bei echtem Mangel:** Baust du einen Turm, füllt das HQ ihn auf. Früher stand dabei im Turm-Panel sofort „HQ ausgelastet · HQ ausbauen“, auch wenn alles in Ordnung war. Jetzt zeigt das Panel den Engpass (Zeile und pulsierender Ring auf der Karte) nur, wenn der Turm wirklich Munition braucht: in der Welle mit wenig oder keiner Munition, oder wenn er in dieser Welle leer stand.
 - **Der Rat bleibt nach der Welle:** Tippst du in der Bilanz beim Engpass auf „Zeigen ›“, nennt das Panel des Turms in der Bauphase weiter, welches Depot oder HQ du ausbauen sollst.

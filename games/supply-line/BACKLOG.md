@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.60.6:** Neuer Turm in der Bauphase mit Munition unterwegs zeigt grau „Bolzen unterwegs“, kein ⚠, kein roter Ring (`ammoComing` in `marks.js`; QA, Spielgefühl).
 > **Stand v0.60.5:** Engpass im Turm-Panel und Ring auf der Karte nur bei echtem Mangel (`starving` in `netplan.js`): in der Welle wenig/keine Munition oder `drySeconds` leer, in der Bauphase der Turm aus der letzten Bilanz. Vorher riet das Panel beim Auffüllen des ersten Turms „HQ ausbauen“ (eigener Spieltest, erste Minute, Spielgefühl).
 > **Stand v0.60.4:** Auswahl unter dem Gebäude-Panel gleitet links neben das Panel (`revealLeftOf`), „Netz-Ansicht“ rahmt alle Gebäude in den freien Bereich (`fitBoxView`, Werte unter `camera.panelGap/netPad/freeMargin`; Art, Grafik, Lesbarkeit).
 > **Talentbaum-Entwurf (v1.1) in VISION.md §0.3:** 3 Äste × 5 Knoten, 1 Stern = 1 TP (höchstens 45), Kosten 1/2/2/3/4, jederzeit neu verteilbar. **Kein Code vor der Freigabe** (Mauritz oder CEO-Review).

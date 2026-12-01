@@ -9,7 +9,7 @@ import { capOf } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
-import { statusMark } from './marks.js';
+import { statusMark, ammoComing } from './marks.js';
 import { mapFields, fieldSignState } from './sim/fields.js';
 
 /** Resource terrain -> good icon (SL-023 suggestion markers). */
@@ -1448,9 +1448,12 @@ export function createRenderer(canvas) {
         const cap = capOf(state, b, ts.ammo);
         const ammo = b.input[ts.ammo];
         const frac = ammo / cap;
-        const empty = ammo < ts.ammoPerShot;
-        const color = empty ? THEME.danger : frac < CONFIG.logistics.lowAmmoAt ? THEME.warn : THEME.goods[ts.ammo];
-        ammoGauge(x, y, s, frac, color, frac < CONFIG.logistics.lowAmmoAt, empty, now);
+        // QA 2026-12-01: ammo on the way in the build phase: plain bar, no ⚠, no red ring.
+        const calm = ammoComing(state, b);
+        const empty = !calm && ammo < ts.ammoPerShot;
+        const low = !calm && frac < CONFIG.logistics.lowAmmoAt;
+        const color = empty ? THEME.danger : low ? THEME.warn : THEME.goods[ts.ammo];
+        ammoGauge(x, y, s, frac, color, low, empty, now);
         if (b.prio) {
           ctx.fillStyle = THEME.gold;
           ctx.font = `700 ${Math.round(s * 0.3)}px ${THEME.font}`;

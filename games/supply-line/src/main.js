@@ -1,4 +1,5 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
+import { ammoComing } from './marks.js';
 import { CONFIG, GAME } from './config.js';
 import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
@@ -613,7 +614,7 @@ function updateValidGrid() {
 }
 
 const STATUS_TEXT = {
-  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine {ammo}. Prüfe den Nachschub!', 'bad'], offline: ['Außerhalb des Netzes', 'bad'] },
+  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine {ammo}. Prüfe den Nachschub!', 'bad'], coming: ['{ammo} unterwegs', 'calm'], offline: ['Außerhalb des Netzes', 'bad'] },
   producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Nachschub (Türme haben Vorrang)', 'warn'], paused: ['Pausiert: nimmt keine Güter', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   hall: { working: ['In Betrieb', 'good'], noInput: ['Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.', 'warn'], idle: ['Kein Turm im Umkreis', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
@@ -795,6 +796,8 @@ function infoModel() {
     lab = { paused: !!b.paused };
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
+    // QA 2026-12-01: ammo on the way in the build phase is no alarm („Bolzen unterwegs“, neutral).
+    if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
     if (kind === 'tower') status = [status[0].replace('{ammo}', goodName(d.tower.ammo)), status[1]];
     if (b.status === 'noInput' && kind === 'processor') status = [status[0].replace('{missing}', missingInputs(b)), status[1]];
     if (kind === 'tower') {

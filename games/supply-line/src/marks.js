@@ -26,3 +26,15 @@ export function statusMark(b) {
   }
   return null;
 }
+
+/**
+ * QA 2026-12-01: a tower that waits for its first ammo in the build phase is no alarm. True when tower b
+ * is empty or low, no wave runs and ammo for it is on the way (a carrier has it). The panel then says
+ * „Bolzen unterwegs“ in a neutral colour and the map shows no ⚠ and no red ring.
+ */
+export function ammoComing(state, b) {
+  const d = def(b.type);
+  if (!d.tower || state.phase === 'wave') return false;
+  if (b.status !== 'noAmmo' && b.status !== 'lowAmmo') return false;
+  return (b.incoming?.[d.tower.ammo] ?? 0) > 0;
+}

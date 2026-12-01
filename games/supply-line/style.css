@@ -589,6 +589,7 @@ textarea {
 .status.good { color: var(--good); }
 .status.warn { color: var(--warn); }
 .status.bad { color: var(--danger); }
+.status.calm { color: var(--muted); }
 .line { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 15px; border-top: 1px solid var(--hairline); }
 .line span { color: var(--muted); }
 .line .lk { display: inline-flex; align-items: center; gap: 5px; }
