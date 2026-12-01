@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.60.0 – 2026-12-01 · Neue Felder leuchten auf
+- **Forschung spürst du auf der Karte:** Schaltet eine Forschung neue Rohstoffe frei (z. B. Kette B: Erz und Kohle), springen ihre Feld-Schilder auf und senden zwei goldene Ringe aus. Die Meldung nennt die Felder: „Erforscht: … · Neue Felder: Erz, Kohle“.
+- **Keine falschen Versprechen:** Bietet eine Kampagnenkarte eine Kette nicht an, zeigen ihre Felder kein Schild (z. B. Erz und Kohle im Kohlental).
+- Feld-Schilder etwas größer (mindestens 32 px) mit ruhigem Messingrand, so bleiben Holz und Kohle auf dunklem Boden lesbar.
+
 ## v0.59.0 – 2026-12-01 · Feld-Schilder
 - **Du siehst beim Start, was wo liegt:** Jedes freie Rohstofffeld zeigt ein rundes Schild mit dem Icon seines Rohstoffs (Holz, Erz, Kohle, Öl, Kupfer). Steht die passende Förderung auf dem Feld, verschwindet das Schild.
 - **Wo baue ich das?** Wählst du ein Sägewerk, eine Mine, eine Zeche, eine Ölpumpe oder eine Kupfermine, leuchten die passenden Felder gold. Die anderen Schilder treten zurück.

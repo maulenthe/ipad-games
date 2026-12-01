@@ -1104,6 +1104,8 @@ export function createRenderer(canvas) {
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
   const appeared = new Map();
+  const signSeen = new Map(); // field -> last sign state (feel: locked -> open pops)
+  const signOpened = new Map(); // field -> time its sign opened
   const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
   const shownAim = new Map();
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
@@ -1333,9 +1335,12 @@ export function createRenderer(canvas) {
     const want = tool && def(tool)?.terrain;
     const d = Math.min(F.maxPx / zoomNow, Math.max(F.world * T, F.px / zoomNow));
     const r = d / 2;
-    const k = d / 28;
+    const k = d / 32;
     for (const f of mapFields(map)) {
       const st = fieldSignState(state, map, f);
+      // Feel: a field that research opens right now pops once with gold rings (not on load: seen is reset).
+      if (signSeen.get(f) === 'locked' && st === 'open') signOpened.set(f, now);
+      signSeen.set(f, st);
       if (st === 'hidden') continue;
       const cx = (f.col + 0.5) * T;
       const cy = (f.row + 0.5) * T;
@@ -1348,12 +1353,28 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.arc(cx, cy, r * (1.3 + 0.15 * p), 0, TAU); ctx.fill();
         ctx.globalAlpha = 1;
       }
+      const age = signOpened.has(f) ? now - signOpened.get(f) : Infinity;
+      const fresh = age < F.unlockSeconds;
+      let rr = r;
+      if (fresh) {
+        const p = age / F.unlockSeconds;
+        rr = r * (1 + F.pop * Math.sin(Math.PI * Math.min(1, p * 2)));
+        ctx.strokeStyle = THEME.gold;
+        ctx.lineWidth = 2.5 * k;
+        for (let i = 0; i < F.rings; i++) {
+          const q = p * F.rings - i;
+          if (q <= 0 || q >= 1) continue;
+          ctx.globalAlpha = 1 - q;
+          ctx.beginPath(); ctx.arc(cx, cy, r * (1 + (F.reach - 1) * q), 0, TAU); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      } else if (age !== Infinity) signOpened.delete(f);
       ctx.fillStyle = THEME.panel;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
-      ctx.strokeStyle = hit ? THEME.gold : THEME.goods[f.good] ?? THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.fill();
+      ctx.strokeStyle = hit || fresh ? THEME.gold : THEME.brassDark; // one quiet brass rim: wood and coal colours vanish on dark ground
       ctx.lineWidth = (hit ? 2.5 : 1.8) * k;
       ctx.stroke();
-      drawGoodIcon(ctx, f.good, cx, cy, d * 0.62);
+      drawGoodIcon(ctx, f.good, cx, cy, rr * 2 * 0.62);
     }
     ctx.globalAlpha = 1;
   }
@@ -1921,6 +1942,8 @@ export function createRenderer(canvas) {
       knownState = state;
       appeared.clear();
       shownAim.clear();
+      signSeen.clear();
+      signOpened.clear();
       for (const b of state.buildings) appeared.set(b.id, -1e9);
     }
     if (appeared.size > state.buildings.length * 2 + 16) {

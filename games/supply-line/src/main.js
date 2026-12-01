@@ -35,6 +35,7 @@ import { placementPreview, confirmPlace, buildTap } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute, supplyText } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase } from './sim/showcase.js';
+import { fieldsOpenedBy } from './sim/fields.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
@@ -395,7 +396,9 @@ const ui = createUI(document.getElementById('ui'), {
   onResearch(node) {
     const r = applyAction(state, { type: 'research', node });
     if (!r.ok) return r.reason;
-    ui.showToast(`Erforscht: ${CONFIG.tech.nodes[node].name}`);
+    // Feel 2026-12-01: the toast names the fields that open now; their signs light up on the map.
+    const opened = fieldsOpenedBy(getMap(state.mapId), node).map((g) => CONFIG.goods[g].name);
+    ui.showToast(`Erforscht: ${CONFIG.tech.nodes[node].name}${opened.length ? ` · Neue Felder: ${opened.join(', ')}` : ''}`);
     return null;
   },
   onTowerUpgrade(id, path) {

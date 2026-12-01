@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { getMap, mapIds, TERRAIN_NAMES } from '../src/sim/map.js';
-import { mapFields, fieldSignState } from '../src/sim/fields.js';
+import { mapFields, fieldSignState, fieldsOpenedBy } from '../src/sim/fields.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 
@@ -52,4 +52,37 @@ test('the sign hides when its extractor stands on the field, ore is faded before
   const s2 = createState(1, 'kohlental');
   s2.buildings.push({ id: 999, type: 'sawmill', col: wood.col, row: wood.row });
   assert.equal(fieldSignState(s2, map, wood), 'hidden');
+});
+
+test('research chain B opens the ore and coal fields of Kohlental and the toast names them', () => {
+  const map = getMap('kohlental');
+  const opened = fieldsOpenedBy(map, 'chainB');
+  assert.deepEqual([...opened].sort(), ['coal', 'ore']);
+  assert.deepEqual(fieldsOpenedBy(map, 'depot2'), []);
+  const s = createState(1, 'kohlental');
+  const ore = mapFields(map).find((f) => f.good === 'ore');
+  assert.equal(fieldSignState(s, map, ore), 'locked');
+  s.fp = CONFIG.tech.nodes.chainB.cost + 10;
+  const r = applyAction(s, { type: 'research', node: 'chainB' });
+  assert.ok(r.ok, r.reason);
+  assert.equal(fieldSignState(s, map, ore), 'open', 'the sign lights up (render pops it once)');
+});
+
+test('a campaign map without the chain shows no sign on its fields (no false promise)', () => {
+  const map = getMap('kohlental');
+  const s = createState(1, 'kohlental', CONFIG.difficulty.default, 'campaign');
+  const ore = mapFields(map).find((f) => f.good === 'ore');
+  const wood = mapFields(map).find((f) => f.good === 'wood');
+  const allowed = CONFIG.maps.kohlental.campaign?.tech;
+  if (allowed && !allowed.includes('chainB')) assert.equal(fieldSignState(s, map, ore), 'hidden');
+  assert.equal(fieldSignState(s, map, wood), 'open');
+  // Maps that hand out a chain at the start show its fields open.
+  for (const id of mapIds()) {
+    const m = getMap(id);
+    const st = createState(1, id, CONFIG.difficulty.default, 'campaign');
+    for (const f of mapFields(m)) {
+      const tech = CONFIG.buildings[f.extractor].tech;
+      if (tech && st.tech?.[tech]) assert.equal(fieldSignState(st, m, f), 'open', `${id}: ${f.good}`);
+    }
+  }
 });

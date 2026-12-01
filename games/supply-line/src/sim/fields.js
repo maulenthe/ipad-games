@@ -3,7 +3,7 @@
 // player sees at the start what lies where. Pure functions, no DOM.
 import { CONFIG } from '../config.js';
 import { TERRAIN_NAMES } from './map.js';
-import { hasTech } from './tech.js';
+import { hasTech, techAllowed } from './tech.js';
 
 const cache = new WeakMap(); // map -> fields
 
@@ -74,7 +74,7 @@ export function mapFields(map) {
 
 /**
  * Sign state of one field: 'hidden' when its extractor already stands on it (or any building covers the
- * sign tile), 'locked' when the extractor still needs research, else 'open'.
+ * sign tile) or the campaign map never offers its research, 'locked' when the extractor still needs research, else 'open'.
  */
 export function fieldSignState(state, map, f) {
   const cols = map.cols;
@@ -84,5 +84,15 @@ export function fieldSignState(state, map, f) {
     if (b.type === f.extractor && f.tiles.has(b.row * cols + b.col)) return 'hidden';
   }
   const tech = CONFIG.buildings[f.extractor].tech;
-  return tech && !hasTech(state, tech) ? 'locked' : 'open';
+  if (!tech || hasTech(state, tech)) return 'open';
+  return techAllowed(state, tech) ? 'locked' : 'hidden'; // campaign map without this chain: no false promise
+}
+
+/** Goods whose fields research node `node` opens on this map (extractor needs that node), in field order. */
+export function fieldsOpenedBy(map, node) {
+  const out = [];
+  for (const f of mapFields(map)) {
+    if (CONFIG.buildings[f.extractor].tech === node && !out.includes(f.good)) out.push(f.good);
+  }
+  return out;
 }
