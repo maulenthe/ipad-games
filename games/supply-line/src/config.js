@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.65.0',
+  version: '0.66.0',
 };
 
 export const CONFIG = {
@@ -490,7 +490,7 @@ export const CONFIG = {
   ],
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
   // SL-030 safe building: the ✓ button next to a pinned preview (screen px). bottom = space kept free for the build bar.
-  buildConfirm: { w: 132, h: 56, gap: 12, margin: 12, top: 76, bottom: 190 },
+  buildConfirm: { w: 132, wWarn: 178, h: 56, gap: 12, margin: 12, top: 76, bottom: 190 },
   // SL-023 network planning: depot suggestions while placing, supply route of a selected tower.
   netplan: {
     suggestions: 3, // max. markers while you place a depot

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.66.0 – 2026-12-01 · Der dritte Stern vor der Wahl
+- **Grenze auf der Bau-Karte:** Hat die Karte eine Herausforderung wie „Höchstens 4 Armbrüste“, zeigt die Bau-Karte oben rechts, wie viele du schon hast: „3 / 4 ★“. Bei „Höchstens 8 Türme“ steht die Zahl auf jeder Turm-Karte. An der Grenze werden Zahl und Rahmen rot.
+- **Warnung am Bauen-Knopf:** Verfehlt der nächste Bau die Herausforderung, ist der Knopf rot und sagt „Bauen · ★ verlieren“. So siehst du vor dem Tippen, dass der dritte Stern verloren geht.
+
 ## v0.65.0 – 2026-12-01 · Wo fehlten die Bolzen?
 - **Zeigen statt suchen:** Standen in der letzten Welle Türme ohne Munition, hat die Nachschub-Zeile der Wellen-Vorschau jetzt „Zeigen ›“. Tippe darauf: Die Karte fährt zu diesen Türmen. Jeder leere Turm hat einige Sekunden lang einen Ring und ein Schild mit seiner Zeit ohne Munition, z. B. „18 s leer“.
 - Der Turm, der am längsten leer stand, ist rot, die anderen orange. So siehst du, wo dein Netz zuerst ein Depot, eine Werkstatt oder einen kürzeren Weg braucht.

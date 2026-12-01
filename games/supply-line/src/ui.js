@@ -497,6 +497,7 @@ export function createUI(root, handlers) {
 
   // --- Build bar with tabs (VISION §11) -----------------------------------------
   const buildButtons = new Map();
+  let lastLimKey = '';
   const buildBar = el('div', { class: 'build-bar' });
   const tabsRow = el('div', { class: 'build-tabs' });
   const tabButtons = new Map();
@@ -513,9 +514,11 @@ export function createUI(root, handlers) {
       const d = CONFIG.buildings[type];
       const cost = el('span', { class: 'cost' }, String(d.cost));
       const lock = el('span', { class: 'lock' }, '⚗ Forschung');
+      const lim = el('span', { class: 'blim hidden' }); // QA 2026-12-01: challenge limit "4 / 4 ★"
       const btn = el('button', { class: 'build-btn', 'data-tab': tab.id, onclick: () => handlers.onTool(type) },
-        iconCanvas(type), el('span', { class: 'name' }, d.short), cost, lock);
+        iconCanvas(type), el('span', { class: 'name' }, d.short), cost, lock, lim);
       btn._cost = cost;
+      btn._lim = lim;
       buildButtons.set(type, btn);
       buildBar.append(btn);
     }
@@ -564,7 +567,7 @@ export function createUI(root, handlers) {
   buildBar.append(cancelBtn);
   const confirmCost = el('span', { class: 'cost' });
   const confirmBtn = el('button', { class: 'confirm hidden', 'aria-label': 'Bauen', onclick: () => handlers.onConfirm() },
-    el('span', { class: 'tick' }, '✓'), el('span', { class: 'lbl' }, 'Bauen'), confirmCost);
+    el('span', { class: 'tick' }, '✓'), el('span', { class: 'lbl' }, 'Bauen', el('small', { class: 'lose' }, '★ verlieren')), confirmCost);
   root.append(confirmBtn);
   let confirmKey = '';
 
@@ -1844,19 +1847,34 @@ export function createUI(root, handlers) {
     /** unlocked: Set of building types the player may build. */
     /** SL-030: shows the ✓ button at spot = { x, y, ok, cost } (screen px) or hides it (null or not buildable). */
     setConfirm(spot) {
-      const key = spot && spot.ok ? `${spot.x}|${spot.y}|${spot.cost}` : '';
+      const key = spot && spot.ok ? `${spot.x}|${spot.y}|${spot.cost}|${spot.breaks ? 1 : 0}` : '';
       if (key === confirmKey) return;
       confirmKey = key;
       confirmBtn.classList.toggle('hidden', !key);
       if (key) {
         confirmBtn.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+        confirmBtn.style.width = `${spot.w}px`;
         confirmCost.textContent = String(spot.cost);
+        // QA 2026-12-01: this build breaks the map challenge – the button says so in red before the tap.
+        confirmBtn.classList.toggle('warn', !!spot.breaks);
+        confirmBtn.setAttribute('aria-label', spot.breaks ? 'Bauen, verliert den dritten Stern' : 'Bauen');
       }
       placeToast();
     },
-    setTool(tool, gold, unlocked, available = null, balance = null) {
+    /** limits: QA 2026-12-01, challenge limits per build card { type: { value, n, full } } (buildLimit) or null. */
+    setTool(tool, gold, unlocked, available = null, balance = null, limits = null) {
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
       const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}` : '';
+      const lkey = limits ? JSON.stringify(limits) : '';
+      if (lkey !== lastLimKey) {
+        lastLimKey = lkey;
+        for (const [type, btn] of buildButtons) {
+          const l = limits?.[type];
+          btn._lim.classList.toggle('hidden', !l);
+          btn.classList.toggle('at-limit', !!l?.full);
+          if (l) btn._lim.textContent = `${l.value} / ${l.n} ★`;
+        }
+      }
       if (tool === lastTool && gold === lastGold && ukey === lastUnlockedKey && bkey === lastBalKey) return;
       lastBalKey = bkey;
       lastTool = tool;

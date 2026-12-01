@@ -113,6 +113,20 @@ export function wouldBreak(state, action) {
   return false;
 }
 
+/**
+ * QA 2026-12-01 (Kupferschlucht): the limit on one build card, so the player sees the room before the choice.
+ * { value, n, full } for a type the challenge counts ("Höchstens 4 Armbrüste": crossbow; "Höchstens 8 Türme": every
+ * tower), else null. null without a challenge, for maxTier and once the challenge is broken.
+ */
+export function buildLimit(state, type) {
+  const c = challengeOf(state);
+  if (!c || state.challenge?.broken) return null;
+  const counts = (c.kind === 'maxBuilt' && c.type === type) || (c.kind === 'maxTowers' && !!CONFIG.buildings[type]?.tower);
+  if (!counts) return null;
+  const value = challengeValue(state, c);
+  return { value, n: c.n, full: value >= c.n };
+}
+
 /** HUD / goal card model: { text, value, n, broken, kind } or null. */
 export function challengeStatus(state) {
   const c = challengeOf(state);

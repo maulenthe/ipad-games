@@ -219,6 +219,13 @@ textarea {
 .build-btn.poor .icon { opacity: .5; }
 .build-btn.hidden { display: none; }
 .build-btn.absent { display: none; }
+/* QA 2026-12-01: challenge limit on the card, top right; red at the limit (the next one costs the third star). */
+.build-btn { position: relative; }
+.build-btn .blim { position: absolute; top: 3px; right: 4px; padding: 1px 5px; border-radius: 8px; background: var(--ink); color: var(--gold);
+  font: 700 11px var(--font); font-variant-numeric: tabular-nums; line-height: 15px; pointer-events: none; }
+.build-btn .blim.hidden { display: none; }
+.build-btn.at-limit .blim { background: var(--danger); color: var(--ink); }
+.build-btn.at-limit { border-color: var(--danger); }
 .build-btn .lock { display: none; color: var(--research); font-size: 13px; }
 .build-btn.locked .lock { display: inline; }
 .build-btn.locked .cost { display: none; }
@@ -258,6 +265,11 @@ textarea {
 .confirm .cost { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .confirm .cost::before { content: '● '; font-size: 10px; vertical-align: 2px; }
 .confirm.hidden { display: none; }
+.confirm .lbl { display: flex; flex-direction: column; line-height: 1.1; }
+.confirm .lose { display: none; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.confirm.warn { background: var(--danger); }
+.confirm.warn .tick { color: var(--danger); }
+.confirm.warn .lose { display: block; }
 .confirm:active { filter: brightness(.92); }
 @keyframes confirm-in { from { opacity: 0; } to { opacity: 1; } }
 .tool-info {
@@ -1019,3 +1031,4 @@ textarea {
 .preview .chip.supply.go b { flex: 1; min-width: 0; }
 .preview .chip.supply.go .sgo { color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .preview .chip.supply.go:active { filter: brightness(1.2); }
+.build-btn.locked .blim { display: none; }

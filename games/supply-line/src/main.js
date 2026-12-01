@@ -31,7 +31,7 @@ import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
-import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
+import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -573,12 +573,23 @@ attachInput(canvas, {
 
 // --- Derived view data -------------------------------------------------------
 
+/** QA 2026-12-01: challenge limits on the build cards ("4 / 4 ★"), { type: { value, n, full } }; null without one. */
+function limitsView() {
+  if (tutorialActive()) return null;
+  let out = null;
+  for (const type of Object.keys(CONFIG.buildings)) {
+    const l = buildLimit(state, type);
+    if (l) (out ??= {})[type] = l;
+  }
+  return out;
+}
+
 /** SL-030: where the ✓ button sits (screen px, next to the pinned preview), or null. */
 function confirmSpot() {
   if (!tool || !ghost?.pinned || ui.isTitleOpen()) return null;
   const a = worldToScreen(cam, ghost.col * T, ghost.row * T);
   const b = worldToScreen(cam, (ghost.col + ghost.size) * T, (ghost.row + ghost.size) * T);
-  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, def(tool).cost);
+  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, def(tool).cost, ghost.breaks);
 }
 
 // SL-023: depot suggestions while a depot is chosen; supply route of the selected tower (refreshed a few times per second).
@@ -1240,7 +1251,7 @@ function updateUI() {
   ]);
   watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
-  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? ammoBalance(state, tool) : null);
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? ammoBalance(state, tool) : null, limitsView());
   ui.setInfo(infoModel());
   revealSelection();
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);

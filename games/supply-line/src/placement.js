@@ -64,10 +64,11 @@ export function placementPreview(state, type, col, row) {
 /**
  * SL-030: screen spot of the ✓ button for a pinned preview whose tile rectangle spans a..b (screen px).
  * Prefers the right side of the building, then the left, then above; always inside the free screen area.
- * Returns { x, y, w, h, ok, cost } (x, y = top-left corner).
+ * Returns { x, y, w, h, ok, cost, breaks } (x, y = top-left corner; breaks: QA 2026-12-01, the button warns
+ * in red „★ verlieren“ when this build breaks the map challenge).
  */
-export function confirmPlace(a, b, viewW, viewH, ok, cost) {
-  const C = CONFIG.buildConfirm;
+export function confirmPlace(a, b, viewW, viewH, ok, cost, breaks = false) {
+  const C = { ...CONFIG.buildConfirm, w: breaks ? CONFIG.buildConfirm.wWarn : CONFIG.buildConfirm.w };
   const midY = (a.y + b.y) / 2;
   let x = b.x + C.gap;
   let y = midY - C.h / 2;
@@ -75,7 +76,7 @@ export function confirmPlace(a, b, viewW, viewH, ok, cost) {
   if (x < C.margin) { x = (a.x + b.x) / 2 - C.w / 2; y = a.y - C.gap - C.h; } // no room on either side: above
   x = Math.max(C.margin, Math.min(viewW - C.margin - C.w, x));
   y = Math.max(C.top, Math.min(viewH - C.bottom - C.h, y));
-  return { x: Math.round(x), y: Math.round(y), w: C.w, h: C.h, ok, cost };
+  return { x: Math.round(x), y: Math.round(y), w: C.w, h: C.h, ok, cost, breaks: !!breaks };
 }
 
 /**
