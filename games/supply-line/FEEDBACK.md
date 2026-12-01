@@ -7,6 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Art, 2026-12-01) Befund: Fenster „Kampagne“ bei 1180 × 820 (v0.60.7): Gesperrte Karten sehen fast aus wie freie Karten. Es gibt kein Schloss. „Gesperrt: …“ steht im selben Gold wie „Rekord“ auf der freien Karte. Nur Kohlental zeigt drei leere Sterne, die Karten 2–5 zeigen keine. Ich sehe nicht auf einen Blick, welche Karte frei ist und wie viele Sterne ich noch holen kann. Erwartung: Frei, gesperrt und gewonnen sind auf einen Blick verschieden. Jede Karte zeigt ihre 3 Sternplätze (Motivation, Flaggschiff-Vorgabe). Vorschlag: 1. Zeige eine gesperrte Karte mit entsättigtem Kartenbild (50 % Deckkraft) und einem Schloss-Icon darauf (ca. 24 px, Dampfweiß #f1ede4 auf dunklem Kreis). 2. Setze die Zeile „Gesperrt: …“ in Grau #9aa39c mit Schloss davor, nicht in Gold. 3. Zeige auf jeder Karte rechts oben 3 Sternplätze (leer = Umriss, verdient = Messing #d4a24c). 4. Zeige auf einer gewonnenen Karte ein kleines Häkchen am Kartenbild. Canvas oder SVG, kein neues Bild nötig.
 
 
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
