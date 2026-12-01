@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.64.0 – 2026-12-01 · Ein Panel rechts
+- **Kein Panel über dem anderen:** Tippst du auf einen Turm oder ein Gebäude, verschwindet die große Wellen-Vorschau. Rechts steht nur noch das Panel. Vorher lag das Panel über der Vorschau, und ihre roten Zeilen sahen aus wie ein Teil des Panels.
+- **Die nächste Welle bleibt sichtbar:** Über dem Knopf „Welle rufen“ steht dann eine Zeile, z. B. „Welle 14 · 34 Gegner · Boss · ⚠ Nachschub“. Rot oder orange heißt: Nachschub oder Reichweite reicht nicht.
+- Tippe auf die Zeile („Vorschau ›“): Das Panel schließt, und du siehst die ganze Vorschau.
+
 ## v0.63.4 – 2026-12-01 · Nachschub-Zeile mit Schwere und Rat
 - **Wie schlimm war der Mangel?** Die Nachschub-Zeile der Wellen-Vorschau zeigt jetzt, wie lange deine Türme in der letzten Welle ohne Munition standen: „Welle 13: Türme 21 % der Zeit ohne Bolzen“. Ab 10 % ist die Zeile rot, darunter orange. Vorher zählte sie jeden Turm, der auch nur kurz leer war („14 von 15 Türmen leer“).
 - **Ein Rat statt drei:** Unter der Zeile steht der eine beste Schritt, gemessen an deinem Netz: Fehlt ein Glied der Kette („Baue eine Werkstatt für Bolzen“)? Macht die Kette zu wenig („Zu wenig Bolzen: baue eine Werkstatt“)? Ist ein Knoten auf dem Weg ausgelastet („HQ überlastet · HQ ausbauen“)? Sonst: „Baue ein Depot nahe den leeren Türmen“. Waren die Türme nur kurz leer, weil sie sich noch füllten: „Kurz leer: rufe, wenn die Türme voll sind“.

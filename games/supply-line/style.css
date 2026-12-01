@@ -989,3 +989,25 @@ textarea {
 .help-points li { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 15px; }
 .help-points li canvas { flex: none; }
 .help-stars { color: var(--muted); font-size: 14px; }
+
+/* QA 2026-12-01: only one panel on the right. With an open building panel the wave preview is one line
+   above the wave button (tap: close the panel, show the whole preview); the panel ends above that line. */
+#ui.panel-open > .preview { display: none; }
+#ui.has-mini > .info { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 226px); }
+.preview-mini {
+  position: absolute; right: calc(var(--safe-r) + 14px); bottom: calc(var(--safe-b) + 104px); z-index: 5;
+  width: 344px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border-radius: 12px;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  font: 14px var(--font); touch-action: manipulation; animation: fadein .2s ease-out;
+}
+.preview-mini.hidden { display: none; }
+.preview-mini b { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.preview-mini .cnt { font-variant-numeric: tabular-nums; }
+.preview-mini .mboss { color: var(--danger); font-weight: 700; }
+.preview-mini .mwarn { font-weight: 600; }
+.preview-mini .mwarn.low { color: var(--danger); }
+.preview-mini .mwarn.fair { color: var(--warn); }
+.preview-mini .mwarn.hidden, .preview-mini .mboss.hidden { display: none; }
+.preview-mini .go { margin-left: auto; color: var(--brass); font-weight: 600; }
+.preview-mini:active { filter: brightness(.92); }

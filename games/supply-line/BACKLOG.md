@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.64.0:** Offenes Gebäude-Panel blendet die Wellen-Vorschau aus (`#ui.panel-open`), eine Zeile über „Welle rufen“ zeigt Welle, Gegner, Boss und die schlimmste Warnung (`previewSummary` in `wavebar.js`); Tipp schließt das Panel (QA, Grafik, Lesbarkeit).
 > **Stand v0.63.4:** Nachschub-Zeile der Vorschau mit Schwere „Türme 21 % der Zeit ohne Bolzen“ (`lost`, `level` in `supplyCheck`, rot ab `preview.supplyLowShare` = 10 %) und einem gemessenen Rat (`supplyAdvice` in `netplan.js`: Glied fehlt → Produktion zu klein → Knoten ausgelastet → Weg; QA, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.63.3:** Tutorial-Schritt 1 zeigt den ganzen Pfad über der Lernkarte (`view: 'route'`, `routeBox` in `sim/map.js`) und rahmt das Tor („♥ Tor“, `gate: true`, `.spot-gate`); der nächste Schritt gleitet zurück zur Startansicht (Art, Grafik, Lesbarkeit).
 > **Stand v0.63.2:** Boss-Zeile der Wellen-Vorschau hat die Klasse `chip is-boss` statt `boss` (die Regel `.boss` gilt nur für den Boss-Lebensbalken; QA, Lesbarkeit).
@@ -150,6 +151,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Ausbau-Karte: Munition pro Minute vorher → nachher, „▲ mehr“ orange, „▼ weniger“ grün, auch bei Kadenz (Lesbarkeit). (v0.50.1)
 - [x] Engpass im Turm-Panel nur bei echtem Mangel, kein „HQ ausbauen“ beim Auffüllen des ersten Turms (eigener Spieltest). (v0.60.5)
 - [x] Bilanz mit Serie „✓ N ohne Verlust“ (Spielgefühl, Erfolg spürbar). (v0.62.0)
+- [x] Nur ein Panel rechts: Gebäude-Panel blendet die Wellen-Vorschau aus, Zeile über „Welle rufen“ (QA 2026-12-01). (v0.64.0)
 - [x] Kampagne: ungenutzte Rohstofffelder sind Boden, Kohlental zeigt nur Wald (eigener Spieltest, Lesbarkeit). (v0.63.0)
 - [x] Richtwert „In Reichweite“ passt zur Welle: kein „knapp“ vor Welle 1–3, Warnung vor dem Schwarm in Welle 4 (eigener Spieltest, Spielgefühl). (v0.63.1)
 - [x] Wellen-Vorschau: „In Reichweite“ rot / orange mit Rat / grün (QA 2026-12-01). (v0.61.1)

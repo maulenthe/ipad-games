@@ -8,6 +8,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
 import { chainStages } from './sim/supply.js';
 import { starReveal, cardState, countMarks } from './campaign.js';
+import { previewSummary } from './wavebar.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -325,7 +326,7 @@ export function createUI(root, handlers) {
     ];
     if (bar) slots.push({ id: 'low', x: (W - w) / 2, y: bar.y - h - edge, w, h });
     // QA 2026-12-01: the build hint (ammo balance) and the ✓ button count as panels – a tip never covers them.
-    const panels = [info, preview, alert, report, reportChip, unlockCard, bossCard, coach, waveBtn, netBtn, techBtn, toolInfo, confirmBtn]
+    const panels = [info, preview, previewMini, alert, report, reportChip, unlockCard, bossCard, coach, waveBtn, netBtn, techBtn, toolInfo, confirmBtn]
       .map(boxOf).filter(Boolean);
     return slots.filter((s) => !panels.some((p) => rectsMeet(s, p, 6)));
   }
@@ -433,7 +434,7 @@ export function createUI(root, handlers) {
   function cardRects() {
     const o = root.getBoundingClientRect();
     // The building panel (right) is tall: a sign under it is dropped, not moved (drop).
-    return [unlockCard, coach, preview, info].filter((n) => !n.classList.contains('hidden')).map((n) => {
+    return [unlockCard, coach, preview, previewMini, info].filter((n) => !n.classList.contains('hidden') && n.offsetParent !== null).map((n) => {
       const r = n.getBoundingClientRect();
       return { left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top, drop: n === info };
     });
@@ -577,6 +578,31 @@ export function createUI(root, handlers) {
   const preview = el('div', { class: 'preview hidden' });
   root.append(preview);
   let lastPreview = '';
+  // QA 2026-12-01: only one panel on the right. While a building panel is open, the preview is one line
+  // above the wave button; a tap closes the panel and shows the whole preview again.
+  const miniLabel = el('b', {});
+  const miniCount = el('span', { class: 'cnt' });
+  const miniBoss = el('span', { class: 'mboss hidden' }, 'Boss');
+  const miniWarn = el('span', { class: 'mwarn hidden' });
+  const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': 'Wellen-Vorschau zeigen', onclick: () => handlers.onDeselect() },
+    miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, 'Vorschau ›'));
+  root.append(previewMini);
+  let miniData = null; // { label, sum } of the last preview, null without a preview
+  function syncMini() {
+    const open = !info.classList.contains('hidden');
+    root.classList.toggle('panel-open', open);
+    const show = open && !!miniData;
+    root.classList.toggle('has-mini', show);
+    previewMini.classList.toggle('hidden', !show);
+    if (!show) return;
+    const { label, sum } = miniData;
+    miniLabel.textContent = label;
+    miniCount.textContent = `${sum.count} Gegner`;
+    miniBoss.classList.toggle('hidden', !sum.boss);
+    miniWarn.classList.toggle('hidden', !sum.warn);
+    miniWarn.className = `mwarn ${sum.warn ? sum.warn.level : 'hidden'}`;
+    miniWarn.textContent = sum.warn ? `⚠ ${sum.warn.what}` : '';
+  }
 
   // --- Info panel ----------------------------------------------------------
   // Rebuilt only when its structure changes; values are patched in place so that
@@ -594,7 +620,7 @@ export function createUI(root, handlers) {
   const TARGET_LABELS = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', near: 'Nächster' };
   function setInfo(model) {
     if (!model) {
-      if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; }
+      if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; syncMini(); }
       return;
     }
     // The lock text ("fehlen 12 Gold") changes with every kill: it is patched in place, not part of the structure.
@@ -712,6 +738,7 @@ export function createUI(root, handlers) {
       info.replaceChildren(...parts);
       infoRefs = { status, values, costs, panelWarn, warnKey: '' };
       info.classList.remove('hidden');
+      syncMini();
     }
     const wkey = model.warn ? `${model.warn.kind}|${model.warn.text}` : '';
     if (infoRefs.warnKey !== wkey) {
@@ -1877,6 +1904,9 @@ export function createUI(root, handlers) {
       const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, more, supply]);
       if (key === lastPreview) return;
       lastPreview = key;
+      const sum = previewSummary(items, cover, supply);
+      miniData = sum ? { label, sum } : null;
+      syncMini();
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
       const split = !!piers && piers.length > 1;
       preview.classList.toggle('split', split);

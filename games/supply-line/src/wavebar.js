@@ -2,6 +2,7 @@
 // Pure view data (no DOM): main.js feeds it to the wave button and the camera.
 import { waveGroups } from './sim/waves.js';
 import { getMap, routeLen } from './sim/map.js';
+import { CONFIG } from './config.js';
 
 /**
  * Progress of the running wave: { total, left, done, share } – left = enemies alive plus enemies still to come,
@@ -27,4 +28,27 @@ export function leadEnemy(state) {
     if (!lead || rest < lead.rest) lead = { x: e.x, y: e.y, route: e.route, rest };
   }
   return lead;
+}
+
+const WARN_RANK = { low: 2, fair: 1 };
+
+/**
+ * QA 2026-12-01: while a building panel is open, the wave preview shrinks to one line above the wave button
+ * (only one panel on the right). Pure view data: { count, boss, warn: { level: 'low'|'fair', what } | null }.
+ * warn is the worst of supply (red/orange) and time in reach; on a tie the supply wins (core of the game).
+ */
+export function previewSummary(items, cover = null, supply = null) {
+  if (!items || !items.length) return null;
+  let count = 0;
+  let boss = false;
+  for (const it of items) {
+    count += it.count;
+    if (CONFIG.enemies[it.type]?.boss) boss = true;
+  }
+  const supplyLevel = supply && !supply.ok ? (supply.level ?? 'low') : null;
+  const coverLevel = cover ? (cover.low ? 'low' : cover.level === 'fair' ? 'fair' : null) : null;
+  let warn = null;
+  if (supplyLevel) warn = { level: supplyLevel, what: 'Nachschub' };
+  if (coverLevel && (!warn || WARN_RANK[coverLevel] > WARN_RANK[warn.level])) warn = { level: coverLevel, what: 'Reichweite' };
+  return { count, boss, warn };
 }
