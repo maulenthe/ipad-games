@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.58.0',
+  version: '0.59.0',
 };
 
 export const CONFIG = {
@@ -68,6 +68,11 @@ export const CONFIG = {
   // halfW/halfH: half size of the sign in px (style.css .gate-sign), gap: px to an open card or another sign,
   // inset: px the sign stays inside the alarm box at the sides.
   gateSign: { name: 'Tor', halfW: 62, halfH: 20, gap: 8, inset: 12 },
+  // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
+  // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
+  // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.
+  // With an extractor tool picked, matching signs pulse gold (pulse seconds) and the others fade to otherAlpha.
+  fieldSign: { px: 28, world: 0.62, maxPx: 44, minTiles: 2, lockedAlpha: 0.45, otherAlpha: 0.25, pulse: 1.2 },
   // Defeat on the map (SL-024 part 2, src/sim/breach.js): where the front broke and why.
   // step: path sample distance (tiles). gapMin: shortest uncovered stretch that counts as a gap (tiles).
   // emptyShare: this share of towers without ammo (or a supply rate in the last wave below supplyLow) blames the supply.

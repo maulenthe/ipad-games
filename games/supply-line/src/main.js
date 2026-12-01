@@ -1285,8 +1285,8 @@ const loop = createLoop({
     updateUI();
     refreshGhost();
     ui.setConfirm(confirmSpot());
-    if (show) renderer.draw(show, cam, { showNet: false, time: show.time, now: performance.now() / 1000 });
-    else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, time: state.time, now: performance.now() / 1000 });
+    if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
+    else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

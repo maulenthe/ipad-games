@@ -10,6 +10,7 @@ import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark } from './marks.js';
+import { mapFields, fieldSignState } from './sim/fields.js';
 
 /** Resource terrain -> good icon (SL-023 suggestion markers). */
 const RES_GOOD = { forest: 'wood', ore: 'ore', coal: 'coal', oil: 'oil', copper: 'copper' };
@@ -1322,6 +1323,41 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
+  /**
+   * Field signs (CEO 2026-12-01): one round chip with the good's icon on every free resource field, so the
+   * start shows what lies where. Faded while the extractor needs research. With an extractor tool picked,
+   * matching fields pulse gold and the others fade (where can I build this?).
+   */
+  function drawFieldSigns(state, map, T, now, tool) {
+    const F = CONFIG.fieldSign;
+    const want = tool && def(tool)?.terrain;
+    const d = Math.min(F.maxPx / zoomNow, Math.max(F.world * T, F.px / zoomNow));
+    const r = d / 2;
+    const k = d / 28;
+    for (const f of mapFields(map)) {
+      const st = fieldSignState(state, map, f);
+      if (st === 'hidden') continue;
+      const cx = (f.col + 0.5) * T;
+      const cy = (f.row + 0.5) * T;
+      const hit = want && want === f.kind;
+      ctx.globalAlpha = want && !hit ? F.otherAlpha : st === 'locked' ? F.lockedAlpha : 1;
+      if (hit) {
+        const p = 0.5 + 0.5 * Math.sin((now / F.pulse) * TAU);
+        ctx.fillStyle = THEME.gold;
+        ctx.globalAlpha = 0.16 + 0.2 * p;
+        ctx.beginPath(); ctx.arc(cx, cy, r * (1.3 + 0.15 * p), 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = THEME.panel;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+      ctx.strokeStyle = hit ? THEME.gold : THEME.goods[f.good] ?? THEME.brass;
+      ctx.lineWidth = (hit ? 2.5 : 1.8) * k;
+      ctx.stroke();
+      drawGoodIcon(ctx, f.good, cx, cy, d * 0.62);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function drawBuildings(state, view, T, time, now, dt) {
     for (const b of state.buildings) {
       const d = def(b.type);
@@ -1905,6 +1941,7 @@ export function createRenderer(canvas) {
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
 
     const vr = visibleRange(cam, map, T);
+    if (view.fields !== false) drawFieldSigns(state, map, T, now, view.tool);
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
     drawBuildings(state, view, T, time, now, dt);

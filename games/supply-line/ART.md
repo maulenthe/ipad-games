@@ -25,6 +25,7 @@ Güterfarben: Holz `#8b5e3c`, Bolzen `#d9b98a`, Erz `#8d8f96`, Kohle `#3a3a3f`, 
 - Gebäude: einfache geometrische Grundformen mit **einem** charakteristischen Detail (Sägewerk = Sägeblatt, Werkstatt = Amboss,
   Schmelze = Schornstein mit Glut, Depot = Ring mit Speichen). Linienstärke einheitlich 2 px (Weltmaß), Radien 6 px.
 - Türme: rund, Lauf zeigt zum Ziel und dreht sich weich (max. Drehgeschwindigkeit in config). Upgrade-Stufen sichtbar (Ringe/Läufe).
+- Feld-Schild (v0.59.0): ein runder Chip in der Mitte jedes freien Rohstofffelds, dunkle Füllung, Rand in der Farbe des Guts, Gut-Icon. Mindestens 28 px, höchstens 44 px auf dem Bildschirm. Blass (45 %) ohne Forschung. Bei gewählter Förderung: passende Schilder mit goldenem Rand und sanftem Puls, die anderen 25 %. Fehlt auf dem Menü-Schaubild.
 - Rohstofffelder: ruhige Muster (Wald = flache Patinafläche mit wenigen großen Baum-Dreiecken, Erz = Punkte, Kohle = dunkle Punkte, Öl = Tropfen, Kupfer = Rauten; je Feld 3 Zeichen, gedämpft).
 - Boden: ruhig wie bei Mini Metro, nur sehr schwache Flecken. Keine Grasstriche, keine Steine. Netz, Gebäude und Güter sind die hellsten Elemente.
 - Fluss und Brücke (Rostfluss): Wasser dunkel wie das Meer der Messingküste. Die Brücke ist heller als der Boden (Holzdeck mit Fugen, Messing-Geländer zur Wasserseite), denn sie gehört zum Nachschub-Puzzle.

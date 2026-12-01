@@ -10,6 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Talentbaum-Entwurf (v1.1) in VISION.md §0.3:** 3 Äste × 5 Knoten, 1 Stern = 1 TP (höchstens 45), Kosten 1/2/2/3/4, jederzeit neu verteilbar. **Kein Code vor der Freigabe** (Mauritz oder CEO-Review).
+> **Stand v0.59.0:** Feld-Schilder: jedes freie Rohstofffeld zeigt das Icon seines Guts, bei gewählter Förderung leuchten die passenden Felder gold (`src/sim/fields.js`, Werte unter `fieldSign`; CEO-Befund „Kartenstart wirkt leer“, Grafik, Lesbarkeit).
 > **Stand v0.58.0:** Tor-Schilder am Bildrand („♥ Nordtor“ mit Pfeil, `src/gatesign.js`, Werte unter `gateSign`), Tipp fährt zum Tor, weichen Lernkarte, Tutorial und Wellen-Vorschau aus, fehlen unter dem Gebäude-Panel (QA, Grafik, Lesbarkeit).
 > **Stand v0.57.3:** Turm-Panel „Engpass: HQ überlastet“ rot, „ausgelastet“ orange; Begriff im GLOSSAR (QA, Lesbarkeit).
 > **Stand v0.57.2:** An der Turm-Grenze der Herausforderung (`towerRoom` = 0) raten Durchbruch-Kasten, Gegner-Tipp und End-Tipp nur zum Ausbau (QA, Spielgefühl, Lesbarkeit).
@@ -149,6 +150,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- CEO-Befund „Kartenstart wirkt leer“: Feld-Schilder (`mapFields`/`fieldSignState` in `sim/fields.js`, `drawFieldSigns` in `render.js`), Test `field-signs.test.js`. (v0.59.0)
 - Balance Eisenkessel-Herausforderung: `maxTowers 8`. Bot-Tests in `eisenkessel.test.js`: `BOTH_E` bricht sie, `LEAN_E` hält sie und gewinnt mit Leben-Stern, `LEAN_BOWS_E` (falsche Mischung) hält schlechter. (v0.57.1)
 - Art Menü-Schaubild: `createShowcase()`/`stepShowcase()` in `sim/showcase.js` (fester Seed, Wellen 2–4 wiederholt, Turmlager nie unter der Warnmarke), `showcaseFrame()` in `main.js` zeichnet es nur ohne laufende Partie. Test in `menu-showcase.test.js`. (v0.57.0)
 - QA Startansicht Messingküste: `camera.rows`/`cols` der Karte, `fitRowsView(…, width)` passt Zeilen und Spalten ein, unterer Rand = Wellen-Knopf − `camera.previewReserve` (80 px). Test in `start-view.test.js`. (v0.56.2)

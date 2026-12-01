@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.59.0 – 2026-12-01 · Feld-Schilder
+- **Du siehst beim Start, was wo liegt:** Jedes freie Rohstofffeld zeigt ein rundes Schild mit dem Icon seines Rohstoffs (Holz, Erz, Kohle, Öl, Kupfer). Steht die passende Förderung auf dem Feld, verschwindet das Schild.
+- **Wo baue ich das?** Wählst du ein Sägewerk, eine Mine, eine Zeche, eine Ölpumpe oder eine Kupfermine, leuchten die passenden Felder gold. Die anderen Schilder treten zurück.
+- Felder, für die dir noch die Forschung fehlt, zeigen ihr Schild blass.
+
 ## v0.58.0 – 2026-12-01 · Tor-Schilder am Rand
 - **Du siehst immer, wo du Leben verlierst:** Liegt ein Tor außerhalb der Ansicht oder unter der oberen Leiste, steht am Bildrand ein Schild mit Herz und Pfeil. Im Eisenkessel heißen die Schilder „Nordtor“ und „Südtor“, auf den anderen Karten „Tor“.
 - **Antippen genügt:** Ein Tipp auf das Schild fährt die Kamera zum Tor.
