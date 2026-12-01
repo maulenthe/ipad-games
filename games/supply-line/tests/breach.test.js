@@ -103,3 +103,35 @@ test('QA 2026-11-30: with a workshop the ammo reason names the maker in plural',
   assert.deepEqual(endTips({ tip: 'A', tip2: 'L', tipKind: 'ammo' }, { reason: 'range' }), ['L']);
   assert.deepEqual(endTips({ tip: 'L', tip2: 'F', tipKind: 'leak' }, { reason: 'power' }), ['L']);
 });
+
+// QA 2026-12-01 (Eisenkessel „Höchstens 8 Türme“): at the tower limit no advice asks for more towers.
+test('at the tower limit of the challenge breach, counter and end tips ask only for upgrades', async () => {
+  const { towerRoom } = await import('../src/sim/challenge.js');
+  const { counterTip } = await import('../src/sim/stats.js');
+  const camp0 = CONFIG.maps.kohlental.campaign;
+  const wide = camp();
+  for (let c = 2; c <= 32; c += 3) { tower(wide, c, 5); tower(wide, c, 13); tower(wide, c + 4, 19); }
+  const n = wide.buildings.filter((b) => CONFIG.buildings[b.type].tower).length;
+  assert.match(breachReport(wide).text, /mehr Türme/, 'without a limit the old advice stays');
+  assert.match(counterTip(wide, 'runner'), /mehr Türme/);
+  try {
+    CONFIG.maps.kohlental.campaign = { ...camp0, challenge: { kind: 'maxTowers', n } };
+    assert.equal(towerRoom(wide), 0);
+    const r = breachReport(wide);
+    assert.equal(r.reason, 'power');
+    assert.doesNotMatch(r.text, /mehr Türme/);
+    assert.match(r.text, /Grenze der Herausforderung.*aus\./);
+    for (const type of ['runner', 'flyer', 'shield', 'swarm', 'beetle', 'healer']) {
+      assert.doesNotMatch(counterTip(wide, type), /[Bb]aue (mehr|Flammen|Dampf|Tesla|Scharf)/, type);
+    }
+    const few = camp();
+    tower(few, 9, 5);
+    CONFIG.maps.kohlental.campaign = { ...camp0, challenge: { kind: 'maxTowers', n: 1 } };
+    assert.match(breachReport(few).text, /Reiße einen Turm abseits ab/);
+    CONFIG.maps.kohlental.campaign = { ...camp0, challenge: { kind: 'maxTowers', n: n + 1 } };
+    assert.equal(towerRoom(wide), 1);
+    assert.match(breachReport(wide).text, /mehr Türme/, 'below the limit more towers are fine');
+  } finally {
+    CONFIG.maps.kohlental.campaign = camp0;
+  }
+});

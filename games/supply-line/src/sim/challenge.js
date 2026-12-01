@@ -90,6 +90,16 @@ export function crossbowRoom(state) {
   return Infinity;
 }
 
+/**
+ * QA 2026-12-01: how many more towers of any type the challenge allows ("Höchstens 8 Türme").
+ * 0 = the limit is reached: advice may only ask for upgrades. Infinity without a tower limit or when broken.
+ */
+export function towerRoom(state) {
+  const c = challengeOf(state);
+  if (!c || state.challenge?.broken || c.kind !== 'maxTowers') return Infinity;
+  return Math.max(0, c.n - challengeValue(state, c));
+}
+
 /** Would this action break the challenge? (warning in the build and upgrade preview) */
 export function wouldBreak(state, action) {
   const c = challengeOf(state);

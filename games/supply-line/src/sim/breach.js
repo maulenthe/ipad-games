@@ -6,6 +6,7 @@ import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, signalFactor } from './towers.js';
 import { ensureStats } from './stats.js';
+import { towerRoom } from './challenge.js';
 
 const B = CONFIG.breach;
 
@@ -211,15 +212,20 @@ export function breachReport(state) {
       text: `${empty.length} von ${towers.length} Türmen hatten keine Munition. Dein Nachschub kam nicht an. Baue mehr ${B.makers[g?.maker] ?? 'Fabriken'} oder ein Depot am Engpass.`,
     };
   }
+  // QA 2026-12-01: at the tower limit of the challenge the advice never asks for more towers.
+  const capped = towerRoom(state) === 0;
   if (cov.inReach < B.coverLowSeconds) {
     return {
       ...base, reason: 'range', title: 'Durchbruch: zu wenig Reichweite',
-      text: `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm. Baue dort Türme.`,
+      text: `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm. `
+        + (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.' : 'Baue dort Türme.'),
     };
   }
   return {
     ...base, reason: 'power', title: 'Durchbruch: zu wenig Feuerkraft',
-    text: 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus. Baue Türme aus oder baue mehr Türme.',
+    text: capped
+      ? 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus. Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.'
+      : 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus. Baue Türme aus oder baue mehr Türme.',
   };
 }
 

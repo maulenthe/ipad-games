@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.57.2 – 2026-12-01 · Ein Rat an der Turm-Grenze
+- **Kein Widerspruch mehr an der Grenze:** Hast du so viele Türme, wie die Herausforderung erlaubt (z. B. Eisenkessel „Höchstens 8 Türme“), dann rät dir das Spiel nur noch zum Ausbau. Der Kasten „Durchbruch“, der Tipp zum Gegnertyp und die Gold-Zeile sagen jetzt dasselbe.
+- **Zu wenig Reichweite an der Grenze:** Der Durchbruch-Kasten rät dann, einen Turm abseits abzureißen und an der roten Strecke neu zu bauen.
+- Unter der Grenze bleibt der Rat wie bisher: mehr Türme oder Ausbau.
+
 ## v0.57.1 – 2026-12-01 · Eisenkessel: Höchstens 8 Türme
 - **Neue Herausforderung im Eisenkessel:** Höchstens 8 Türme (vorher 16). Die alte Grenze hat fast niemand erreicht, der dritte Stern kam von allein. Jetzt musst du planen: Türme neben dem HQ treffen beide Fronten, und dein Gold geht in den Ausbau statt in neue Türme.
 - Die Mischung entscheidet: Mit Armbrüsten und Dampfmörsern an beiden Fronten gewinnst du mit 8 Türmen sicher. Nur Armbrüste reichen knapp.

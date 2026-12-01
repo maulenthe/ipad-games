@@ -4,7 +4,7 @@ import { CONFIG } from '../config.js';
 import { def } from './network.js';
 import { towerAccess } from './tech.js';
 import { level, startLives } from './difficulty.js';
-import { crossbowRoom } from './challenge.js';
+import { crossbowRoom, towerRoom } from './challenge.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /**
@@ -13,12 +13,14 @@ import { waveCount } from './waves.js'; // circular with waves.js, used only at 
  */
 export function counterTip(state, type) {
   const options = CONFIG.stats.counters[type] ?? CONFIG.stats.counters.runner;
+  // QA 2026-12-01: at the tower limit of the challenge the advice asks only for upgrades (or tower settings).
+  const capped = towerRoom(state) === 0;
   for (const o of options) {
     const access = (o.needs ?? []).map((t) => towerAccess(state, t));
-    if (access.every((a) => a === 'have')) return o.text;
-    if (o.research && access.every((a) => a !== 'none')) return o.research;
+    if (access.every((a) => a === 'have')) return capped ? o.capped ?? CONFIG.stats.capped : o.text;
+    if (o.research && access.every((a) => a !== 'none')) return capped ? o.capped ?? CONFIG.stats.capped : o.research;
   }
-  return CONFIG.stats.counters.runner[0].text;
+  return capped ? CONFIG.stats.capped : CONFIG.stats.counters.runner[0].text;
 }
 
 /** Fresh statistics block for a new match (state.stats). */
@@ -247,7 +249,8 @@ export function summarize(state) {
   const leak = topLeak(s);
   const leakTip = leak ? C.tips.leak.replace('{name}', leak.name).replace('{n}', String(leak.lives))
     .replace('{of}', String(startLives(state))).replace('{counter}', counterTip(state, leak.type)) : null;
-  const fewTowers = spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow;
+  // QA 2026-12-01: no "baue mehr Türme" at the tower limit of the challenge.
+  const fewTowers = spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow && towerRoom(state) > 0;
   if (state.endless) tip = C.tips.endless.replace('{n}', String(Math.max(0, state.wave - 1 - waveCount(state))));
   else if (won) tip = state.lives >= startLives(state) ? C.tips.flawless : CONFIG.maps[state.mapId]?.wonTip ?? CONFIG.maps[CONFIG.defaultMap].wonTip;
   else if (ready < C.readyWarn * 100) { tip = C.tips.ammo.replace('{n}', String(100 - ready)); tip2 = leakTip; tipKind = 'ammo'; }

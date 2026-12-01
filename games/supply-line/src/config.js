@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.57.1',
+  version: '0.57.2',
 };
 
 export const CONFIG = {
@@ -594,6 +594,8 @@ export const CONFIG = {
       // After a defeat: the enemy type that cost the most lives (SL-018). {of} = start lives.
       leak: 'Du hast {n} von {of} Leben durch {name} verloren. {counter}',
     },
+    // QA 2026-12-01: counter advice at the tower limit of the challenge (towerRoom 0): only upgrades.
+    capped: 'Die Grenze der Herausforderung ist erreicht, baue deine Türme aus.',
     // Counter advice per enemy type for the defeat tip: one sentence each (the leak tip has 2 sentences).
     // QA 2026-12-01: the tip names only towers this map has. The first option whose `needs` towers
     // are all buildable wins; `research` is used when the only missing tower needs research this map offers.
@@ -617,7 +619,8 @@ export const CONFIG = {
           research: 'Erforsche „Kette D“ und baue Tesla-Spulen, denn ihr Blitz bricht Schilde.' },
         { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.' },
       ],
-      healer: [{ text: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.' }],
+      healer: [{ text: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.',
+        capped: 'Stelle Türme auf „Stärkster“, dann fällt der Heiler zuerst.' }], // campaign: no tier 3 (no sniper)
       beetle: [
         { needs: ['mortar'], text: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.',
           research: 'Baue Armbrüste mit „Durchschlag“ oder erforsche „Kette B“ für Dampfmörser.' },
