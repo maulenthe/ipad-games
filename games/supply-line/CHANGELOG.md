@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.60.2 – 2026-12-01 · Tor-Schild nur, wenn du das Tor nicht siehst
+- **Kein Schild mitten auf der Karte:** Siehst du das Tor schon (z. B. im Rostfluss zwischen Bau-Leiste und Wellen-Knopf), zeigt das Spiel kein Tor-Schild. Liegt das Tor unter der Bau-Leiste oder außerhalb des Bildes, erscheint das Schild am Rand.
+- **Schild bleibt am Rand:** Liegt eine Karte (z. B. die Wellen-Vorschau) im Weg, rückt das Schild am unteren oder oberen Rand zur Seite und nicht in die Karte hinein.
+- Das Schild ist jetzt 44 px hoch und leichter zu treffen.
+
 ## v0.60.1 – 2026-12-01 · Der Rat nennt das fehlende Glied
 - **Fehlt ein Glied der Kette, sagt das Spiel welches:** Steht eine Werkstatt ohne Sägewerk, sagt die Warnung „2 Armbrüste ohne Bolzen · Baue ein Sägewerk für Holz“ statt „Baue mehr Fabriken“. Das Turm-Panel sagt „Holz fehlt. Baue ein Sägewerk auf einem Waldfeld.“
 - Gleiche Logik für alle Ketten: Fehlt Kohle hinter der Schmelze, nennt der Rat die Zeche. Steht ein Hersteller außerhalb des Netzes, sagt der Rat „Baue ein Depot an der Werkstatt“.

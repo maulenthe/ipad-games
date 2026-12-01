@@ -1100,7 +1100,7 @@ function updateGateSigns() {
     .filter((g) => g.route !== alarm.showing);
   const A = CONFIG.alarm.inset;
   const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
-  ui.setGateSigns(gateSigns(gates, box, ui.cardRects()));
+  ui.setGateSigns(gateSigns(gates, box, ui.cardRects(), { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, ui.hudRects()));
 }
 
 function updateUI() {

@@ -21,21 +21,41 @@ export function edgePoint(s, box) {
 const inside = (s, box) => s.x >= box.l && s.x <= box.r && s.y >= box.t && s.y <= box.b;
 
 /**
+ * QA 2026-12-01 (Rostfluss): can the player see the gate? Inside the free box, or on the screen and under no HUD
+ * element (`hud`: screen rects { left, top, right, bottom }). A gate between the build bar and the wave button is seen.
+ */
+export function gateSeen(s, box, view = null, hud = []) {
+  if (inside(s, box)) return true;
+  if (!view) return false;
+  const m = CONFIG.gateSign.seenMargin;
+  if (s.x < view.l + m || s.x > view.r - m || s.y < view.t + m || s.y > view.b - m) return false;
+  return !hud.some((a) => a && s.x >= a.left - m && s.x <= a.right + m && s.y >= a.top - m && s.y <= a.bottom + m);
+}
+
+/**
  * Signs for all gates outside `box`. gates: [{ route, name, s: { x, y } (screen px) }].
  * avoid: screen rects { left, top, right, bottom } of open cards – a sign that would lie on one moves above it
  * (or below it when there is no room above); a sign under a rect with `drop` (building panel) is left out. Returns [{ route, name, x, y, angle }] (angle: radians, sign → gate).
  */
-export function gateSigns(gates, box, avoid = []) {
+export function gateSigns(gates, box, avoid = [], view = null, hud = []) {
   const G = CONFIG.gateSign;
   const out = [];
   for (const g of gates) {
-    if (inside(g.s, box)) continue;
+    if (gateSeen(g.s, box, view, hud)) continue;
     let { x, y } = edgePoint(g.s, box);
     x = Math.max(box.l + G.inset, Math.min(box.r - G.inset, x));
     const hits = (a) => a && !(x + G.halfW < a.left || x - G.halfW > a.right || y + G.halfH < a.top || y - G.halfH > a.bottom);
     if (avoid.some((a) => a?.drop && hits(a))) continue; // under the building panel: no sign
+    // QA 2026-12-01: a sign on the top or bottom edge slides along the edge past a card, never into the map.
+    const flat = Math.abs(y - box.b) < 1 || Math.abs(y - box.t) < 1;
     for (const a of avoid) {
       if (a.drop || !hits(a)) continue;
+      if (flat) {
+        const xs = [a.left - G.halfW - G.gap, a.right + G.halfW + G.gap]
+          .filter((v) => v >= box.l + G.inset && v <= box.r - G.inset)
+          .sort((p, q) => Math.abs(p - x) - Math.abs(q - x));
+        if (xs.length) { x = xs[0]; continue; }
+      }
       const up = a.top - G.halfH - G.gap;
       y = up >= box.t ? up : a.bottom + G.halfH + G.gap;
     }

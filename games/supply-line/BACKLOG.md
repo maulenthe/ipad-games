@@ -10,6 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Talentbaum-Entwurf (v1.1) in VISION.md §0.3:** 3 Äste × 5 Knoten, 1 Stern = 1 TP (höchstens 45), Kosten 1/2/2/3/4, jederzeit neu verteilbar. **Kein Code vor der Freigabe** (Mauritz oder CEO-Review).
+> **Stand v0.60.2:** Tor-Schild nur bei verdecktem Tor (`gateSeen`: im Bild und unter keinem HUD-Element), am oberen und unteren Rand rückt es seitlich an Karten vorbei, Höhe 44 px (QA, Grafik, Lesbarkeit).
 > **Stand v0.60.1:** Fehlt ein Glied der Kette (Werkstatt ohne Sägewerk), nennen Warnung, Turm-Panel, Bilanz, Vorschau und Niederlage es: „Baue ein Sägewerk für Holz“ (`missingLink`, `linkAdvice` in `sim/supply.js`; QA, Spielgefühl).
 > **Stand v0.60.0:** Forschung öffnet Felder sichtbar: Schilder springen auf mit goldenen Ringen, Meldung „Neue Felder: Erz, Kohle“ (`fieldsOpenedBy`); kein Schild für Ketten, die die Kampagnenkarte nicht anbietet (Spielgefühl, Progression mit Gefühl).
 > **Stand v0.59.0:** Feld-Schilder: jedes freie Rohstofffeld zeigt das Icon seines Guts, bei gewählter Förderung leuchten die passenden Felder gold (`src/sim/fields.js`, Werte unter `fieldSign`; CEO-Befund „Kartenstart wirkt leer“, Grafik, Lesbarkeit).

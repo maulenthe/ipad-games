@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.60.1',
+  version: '0.60.2',
 };
 
 export const CONFIG = {
@@ -67,7 +67,8 @@ export const CONFIG = {
   // QA 2026-12-01 (Eisenkessel): sign at the screen edge while a gate is off screen (src/gatesign.js).
   // halfW/halfH: half size of the sign in px (style.css .gate-sign), gap: px to an open card or another sign,
   // inset: px the sign stays inside the alarm box at the sides.
-  gateSign: { name: 'Tor', halfW: 62, halfH: 20, gap: 8, inset: 12 },
+  // seenMargin (QA 2026-12-01): px – a gate this far inside the screen and off every HUD element counts as seen (no sign).
+  gateSign: { name: 'Tor', halfW: 62, halfH: 22, gap: 8, inset: 12, seenMargin: 16 },
   // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
   // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
   // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.

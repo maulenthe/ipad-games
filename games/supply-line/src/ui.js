@@ -436,6 +436,16 @@ export function createUI(root, handlers) {
       return { left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top, drop: n === info };
     });
   }
+  /** QA 2026-12-01: screen rects of the fixed HUD (top bar, build bar, wave button, corner buttons): a gate under them is not seen. */
+  function hudRects() {
+    const o = root.getBoundingClientRect();
+    const out = [];
+    for (const n of [bar, buildBar, tabsRow, waveBtn, netBtn, techBtn]) {
+      const r = n.getBoundingClientRect();
+      if (r.width && r.height) out.push({ left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top });
+    }
+    return out;
+  }
   function flashHurt() {
     hurt.classList.remove('on');
     void hurt.offsetWidth; // restart the animation
@@ -1686,6 +1696,7 @@ export function createUI(root, handlers) {
     setAlarm,
     setGateSigns,
     cardRects,
+    hudRects,
     flashHurt,
     setDev,
     setInfo,
