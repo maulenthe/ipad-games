@@ -48,13 +48,15 @@ test('short dry spells and demolished towers are no bottleneck; the longest one 
     s.wave = 2;
     st.waveDry = { 901: 8.4, 902: 12.2 };
     recordWave(s);
-    assert.deepEqual(waveReport(s).dry, { id: 902, type: 'mortar', secs: 12, count: 2, towers: 2, ammo: null });
+    assert.deepEqual(waveReport(s).dry, { id: 902, type: 'mortar', secs: 12, count: 2, towers: 2, ammo: null,
+      list: [{ id: 902, secs: 12 }, { id: 901, secs: 8 }] }); // v0.65.0: every empty tower, longest first
     // QA 2026-12-01: towers with the same ammo name it.
     s.wave = 3;
     s.buildings.push({ id: 903, type: 'crossbow' });
     st.waveDry = { 901: 9, 903: 30 };
     recordWave(s);
-    assert.deepEqual(waveReport(s).dry, { id: 903, type: 'crossbow', secs: 30, count: 2, towers: 3, ammo: 'bolts' });
+    assert.deepEqual(waveReport(s).dry, { id: 903, type: 'crossbow', secs: 30, count: 2, towers: 3, ammo: 'bolts',
+      list: [{ id: 903, secs: 30 }, { id: 901, secs: 9 }] });
   });
 });
 

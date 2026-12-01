@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.65.0 – 2026-12-01 · Wo fehlten die Bolzen?
+- **Zeigen statt suchen:** Standen in der letzten Welle Türme ohne Munition, hat die Nachschub-Zeile der Wellen-Vorschau jetzt „Zeigen ›“. Tippe darauf: Die Karte fährt zu diesen Türmen. Jeder leere Turm hat einige Sekunden lang einen Ring und ein Schild mit seiner Zeit ohne Munition, z. B. „18 s leer“.
+- Der Turm, der am längsten leer stand, ist rot, die anderen orange. So siehst du, wo dein Netz zuerst ein Depot, eine Werkstatt oder einen kürzeren Weg braucht.
+
 ## v0.64.0 – 2026-12-01 · Ein Panel rechts
 - **Kein Panel über dem anderen:** Tippst du auf einen Turm oder ein Gebäude, verschwindet die große Wellen-Vorschau. Rechts steht nur noch das Panel. Vorher lag das Panel über der Vorschau, und ihre roten Zeilen sahen aus wie ein Teil des Panels.
 - **Die nächste Welle bleibt sichtbar:** Über dem Knopf „Welle rufen“ steht dann eine Zeile, z. B. „Welle 14 · 34 Gegner · Boss · ⚠ Nachschub“. Rot oder orange heißt: Nachschub oder Reichweite reicht nicht.

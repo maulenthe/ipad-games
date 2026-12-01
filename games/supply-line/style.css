@@ -1011,3 +1011,11 @@ textarea {
 .preview-mini .mwarn.hidden, .preview-mini .mboss.hidden { display: none; }
 .preview-mini .go { margin-left: auto; color: var(--brass); font-weight: 600; }
 .preview-mini:active { filter: brightness(.92); }
+
+/* Spielgefühl (v0.65.0): the supply line with empty towers is a button (the rest of the preview lets taps through). */
+.preview .chip.supply.go { pointer-events: auto; min-height: 44px; align-items: baseline; width: 100%; box-sizing: border-box;
+  border: none; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left;
+  padding: 5px 0 0; touch-action: manipulation; cursor: pointer; }
+.preview .chip.supply.go b { flex: 1; min-width: 0; }
+.preview .chip.supply.go .sgo { color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.preview .chip.supply.go:active { filter: brightness(1.2); }

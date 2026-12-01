@@ -2031,6 +2031,45 @@ export function createRenderer(canvas) {
     drawShells(state, T);
     drawFx(state, T);
     drawBreach(state, view.breach, T, now);
+    drawDryMarks(state, view.dry, T, now);
+  }
+
+  /**
+   * Spielgefühl (v0.65.0, QA 2026-12-01): after a tap on the supply line of the preview, every tower that stood
+   * empty in the last wave gets a pulsing dashed ring and its empty time („14 s leer“). Longest first: red, else orange.
+   */
+  function drawDryMarks(state, dry, T, now) {
+    if (!dry) return;
+    const fade = Math.min(1, dry.left / 0.6);
+    const pulse = 0.5 + 0.5 * Math.sin(now * 4);
+    const top = dry.list[0]?.secs ?? 0;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(T * 0.28)}px ${THEME.font}`;
+    for (const { id, secs } of dry.list) {
+      const b = state.buildings.find((x) => x.id === id);
+      if (!b) continue;
+      const c = centerOf(b);
+      const col = secs >= top ? THEME.danger : THEME.warn;
+      const x = c.x * T;
+      const y = c.y * T;
+      ctx.globalAlpha = fade * (0.65 + 0.35 * pulse);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = T * 0.09;
+      ctx.setLineDash([T * 0.2, T * 0.14]);
+      ctx.beginPath(); ctx.arc(x, y, T * (0.62 + 0.06 * pulse), 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      const text = `${secs} s leer`;
+      const w = ctx.measureText(text).width + T * 0.3;
+      const ly = y - T * 1.05;
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = THEME.panel;
+      ctx.beginPath(); ctx.roundRect(x - w / 2, ly - T * 0.21, w, T * 0.42, T * 0.21); ctx.fill();
+      ctx.fillStyle = col;
+      ctx.fillText(text, x, ly + T * 0.01);
+    }
+    ctx.restore();
   }
 
   /**

@@ -450,6 +450,7 @@ const ui = createUI(document.getElementById('ui'), {
     glideToGate(alarm.gate ?? 0);
   },
   onGateSign(route) { glideToGate(route); },
+  onSupplyTap() { showDryTowers(); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
@@ -1124,7 +1125,36 @@ function supplyPreview(st) {
   if (!c) return null;
   // QA 2026-12-01: severity (share of fire time, red/orange) and the one measured best step, not three options.
   const hint = c.ok ? 'kein Turm stand leer' : supplyAdvice(st, c);
-  return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint };
+  return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint, show: !c.ok && !!c.list?.length };
+}
+
+// Spielgefühl (v0.65.0, QA 2026-12-01): a tap on the supply line of the preview shows where the ammo was missing –
+// the towers that stood empty in the last wave get a ring with their empty time, the camera frames them.
+let dryMark = null; // { list: [{ id, secs }], until } (real seconds)
+function showDryTowers() {
+  const c = supplyCheck(state);
+  if (!c || c.ok) return;
+  const list = c.list.filter(({ id }) => state.buildings.some((b) => b.id === id));
+  if (!list.length) { ui.showToast('Diese Türme stehen nicht mehr'); return; }
+  tool = null; ghost = null; selectedId = null;
+  dryMark = { list, until: performance.now() / 1000 + CONFIG.preview.dryMarkSeconds };
+  const pad = CONFIG.camera.netPad;
+  const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const { id } of list) {
+    const b = state.buildings.find((x) => x.id === id);
+    const s = def(b.type).size;
+    box.x0 = Math.min(box.x0, (b.col - pad) * T);
+    box.y0 = Math.min(box.y0, (b.row - pad) * T);
+    box.x1 = Math.max(box.x1, (b.col + s + pad) * T);
+    box.y1 = Math.max(box.y1, (b.row + s + pad) * T);
+  }
+  glideTo(fitBoxView(cam, box, freeArea(), CONFIG.camera.startZoom));
+}
+/** Marks of the empty towers while they last (null otherwise); a new wave ends them. */
+function dryMarkView(now) {
+  if (!dryMark) return null;
+  if (now >= dryMark.until || state.phase === 'wave') { dryMark = null; return null; }
+  return { list: dryMark.list, left: dryMark.until - now };
 }
 
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
@@ -1406,7 +1436,7 @@ const loop = createLoop({
     refreshGhost();
     ui.setConfirm(confirmSpot());
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
-    else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, time: state.time, now: performance.now() / 1000 });
+    else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

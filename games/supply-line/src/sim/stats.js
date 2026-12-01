@@ -138,6 +138,8 @@ export function supplyCheck(state) {
   return {
     ok: false, wave: e.wave, count, towers: Math.max(count, dry.towers ?? count), ammo: dry.count > 1 ? dry.ammo ?? null : def(dry.type)?.tower?.ammo ?? null,
     lost, level, id: dry.id,
+    // Towers that stood empty, longest first (old entries: only the longest one).
+    list: Array.isArray(dry.list) ? dry.list : [{ id: dry.id, secs: dry.secs }],
   };
 }
 
@@ -171,10 +173,12 @@ export function recordWave(state) {
   let dry = null;
   let count = 0;
   const ammo = new Set();
+  const list = []; // Spielgefühl (v0.65.0): every tower that stood empty, so the preview can show them on the map
   for (const [id, secs] of Object.entries(s.waveDry ?? {})) {
     const b = state.buildings.find((x) => x.id === Number(id));
     if (!b || secs < CONFIG.stats.drySeconds) continue;
     count++;
+    list.push({ id: b.id, secs: Math.round(secs) });
     ammo.add(def(b.type)?.tower?.ammo ?? null);
     if (!dry || secs > dry.secs) dry = { id: b.id, type: b.type, secs: Math.round(secs) };
   }
@@ -182,6 +186,7 @@ export function recordWave(state) {
     dry.count = count;
     dry.towers = state.buildings.filter((b) => def(b.type)?.tower).length;
     dry.ammo = ammo.size === 1 ? [...ammo][0] : null;
+    dry.list = list.sort((a, b) => b.secs - a.secs || a.id - b.id);
   }
   s.waveDry = {};
   s.history.push({

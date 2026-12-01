@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.65.0:** Nachschub-Zeile der Vorschau antippbar („Zeigen ›“): Kamera rahmt die Türme, die in der letzten Welle leer standen, Ring und Schild „18 s leer“ für `preview.dryMarkSeconds` (`dry.list` in `recordWave`, `list` in `supplyCheck`, `drawDryMarks`; QA-Idee, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.64.0:** Offenes Gebäude-Panel blendet die Wellen-Vorschau aus (`#ui.panel-open`), eine Zeile über „Welle rufen“ zeigt Welle, Gegner, Boss und die schlimmste Warnung (`previewSummary` in `wavebar.js`); Tipp schließt das Panel (QA, Grafik, Lesbarkeit).
 > **Stand v0.63.4:** Nachschub-Zeile der Vorschau mit Schwere „Türme 21 % der Zeit ohne Bolzen“ (`lost`, `level` in `supplyCheck`, rot ab `preview.supplyLowShare` = 10 %) und einem gemessenen Rat (`supplyAdvice` in `netplan.js`: Glied fehlt → Produktion zu klein → Knoten ausgelastet → Weg; QA, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.63.3:** Tutorial-Schritt 1 zeigt den ganzen Pfad über der Lernkarte (`view: 'route'`, `routeBox` in `sim/map.js`) und rahmt das Tor („♥ Tor“, `gate: true`, `.spot-gate`); der nächste Schritt gleitet zurück zur Startansicht (Art, Grafik, Lesbarkeit).
@@ -151,6 +152,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Ausbau-Karte: Munition pro Minute vorher → nachher, „▲ mehr“ orange, „▼ weniger“ grün, auch bei Kadenz (Lesbarkeit). (v0.50.1)
 - [x] Engpass im Turm-Panel nur bei echtem Mangel, kein „HQ ausbauen“ beim Auffüllen des ersten Turms (eigener Spieltest). (v0.60.5)
 - [x] Bilanz mit Serie „✓ N ohne Verlust“ (Spielgefühl, Erfolg spürbar). (v0.62.0)
+- [x] Nachschub-Zeile „Zeigen ›“ markiert die leeren Türme der letzten Welle auf der Karte (QA 2026-12-01, Idee). (v0.65.0)
 - [x] Nur ein Panel rechts: Gebäude-Panel blendet die Wellen-Vorschau aus, Zeile über „Welle rufen“ (QA 2026-12-01). (v0.64.0)
 - [x] Kampagne: ungenutzte Rohstofffelder sind Boden, Kohlental zeigt nur Wald (eigener Spieltest, Lesbarkeit). (v0.63.0)
 - [x] Richtwert „In Reichweite“ passt zur Welle: kein „knapp“ vor Welle 1–3, Warnung vor dem Schwarm in Welle 4 (eigener Spieltest, Spielgefühl). (v0.63.1)
@@ -167,7 +169,6 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- Nachschub-Zeile der Vorschau antippbar: markiert die Türme, die in der letzten Welle leer standen, auf der Karte (QA 2026-12-01; die Vorschau nimmt heute keine Taps an).
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
 - **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.
