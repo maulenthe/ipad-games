@@ -39,3 +39,13 @@ test('style.css: full preview hides under an open panel, the panel ends above th
   // The panel's top is 72 px; with max-height = 100vh − cut its bottom sits cut − 72 px above the screen bottom.
   assert.ok(cut - 72 >= bottom + minH, 'panel ends above the line');
 });
+
+test('style.css: a pinned build with ✓ hides the full preview, the ✓ button never lies on the line (QA 2026-12-01)', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(css, /#ui\.pin-open > \.preview \{ display: none; \}/);
+  const block = css.match(/\.preview-mini \{([^}]*)\}/)[1];
+  const bottom = Number(block.match(/bottom: calc\(var\(--safe-b\) \+ (\d+)px\)/)[1]);
+  const minH = Number(block.match(/min-height: (\d+)px/)[1]);
+  // confirmPlace keeps the button at least buildConfirm.bottom px above the screen bottom.
+  assert.ok(CONFIG.buildConfirm.bottom >= bottom + minH, '✓ button above the line');
+});

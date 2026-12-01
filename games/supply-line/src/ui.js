@@ -593,13 +593,19 @@ export function createUI(root, handlers) {
   const miniCount = el('span', { class: 'cnt' });
   const miniBoss = el('span', { class: 'mboss hidden' }, 'Boss');
   const miniWarn = el('span', { class: 'mwarn hidden' });
-  const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': 'Wellen-Vorschau zeigen', onclick: () => handlers.onDeselect() },
+  // QA 2026-12-01: a pinned build with its ✓ button hides the preview, too (the button and its warning stay free);
+  // a tap on the line drops the pin and shows the whole preview again.
+  const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': 'Wellen-Vorschau zeigen',
+    onclick: () => (confirmOpen ? handlers.onUnpin() : handlers.onDeselect()) },
     miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, 'Vorschau ›'));
   root.append(previewMini);
   let miniData = null; // { label, sum } of the last preview, null without a preview
+  let confirmOpen = false; // the ✓ button of a pinned build is on screen
   function syncMini() {
-    const open = !info.classList.contains('hidden');
-    root.classList.toggle('panel-open', open);
+    const panel = !info.classList.contains('hidden');
+    const open = panel || confirmOpen;
+    root.classList.toggle('panel-open', panel);
+    root.classList.toggle('pin-open', confirmOpen && !panel);
     const show = open && !!miniData;
     root.classList.toggle('has-mini', show);
     previewMini.classList.toggle('hidden', !show);
@@ -1857,6 +1863,7 @@ export function createUI(root, handlers) {
       if (key === confirmKey) return;
       confirmKey = key;
       confirmBtn.classList.toggle('hidden', !key);
+      if (confirmOpen !== !!key) { confirmOpen = !!key; syncMini(); }
       if (key) {
         confirmBtn.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
         confirmBtn.style.width = `${spot.w}px`;

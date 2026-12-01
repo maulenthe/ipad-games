@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.68.1 – 2026-12-01 · Der ✓-Knopf ist immer frei
+- **Bauen mit ✓:** Wählst du ein Feld und der Knopf „✓ Bauen“ erscheint, macht die Wellen-Vorschau Platz. Sie wird zu einer Zeile über „Welle rufen“ (wie beim offenen Turm-Panel). Vorher lag die Vorschau rechts über dem Knopf. Bei einem fünften Depot im Rostfluss sahst du nur „…uen · 40“ und nicht die Warnung „★ verlieren“.
+- Tippe auf die Zeile: Die Wahl des Felds endet, die ganze Vorschau ist wieder da. Das Gebäude bleibt gewählt.
+
 ## v0.68.0 – 2026-12-01 · Neuer Gegner, passender Rat
 - **„Neu“ in der Wellen-Vorschau:** Kommt eine Gegnerart zum ersten Mal, trägt ihre Zeile in der Vorschau ein goldenes Schild „neu“. Im Kohlental siehst du so vor Welle 8: Jetzt kommen Panzerkäfer.
 - **Rat passt zur Karte:** Der Tipp „Neu in Welle 8: Panzerkäfer“ sagt jetzt, was du auf dieser Karte dagegen tust: „Baue Armbrüste mit „Durchschlag“ …“. Vorher riet er im Kohlental zu Dampfmörsern, die es dort nicht gibt. Dasselbe gilt für Flieger, Heiler und alle anderen Gegner auf allen 5 Karten.

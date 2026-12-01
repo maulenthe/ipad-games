@@ -1012,6 +1012,7 @@ textarea {
 /* QA 2026-12-01: only one panel on the right. With an open building panel the wave preview is one line
    above the wave button (tap: close the panel, show the whole preview); the panel ends above that line. */
 #ui.panel-open > .preview { display: none; }
+#ui.pin-open > .preview { display: none; } /* QA 2026-12-01: the ✓ button and its challenge warning are always free */
 #ui.panel-open > .spot-gate { display: none; } /* QA 2026-12-01: the tutorial gate frame never lies on the building panel */
 #ui.has-mini > .info { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 226px); }
 .preview-mini {

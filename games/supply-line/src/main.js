@@ -416,6 +416,8 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onConfirm: confirmBuild,
   onDeselect() { selectedId = null; },
+  /** QA 2026-12-01: tap on the preview line while a build waits for ✓ – drop the pin, the tool stays chosen. */
+  onUnpin() { if (ghost?.pinned) ghost = null; },
   onDemolish(id) {
     const r = dispatch({ type: 'demolish', id });
     if (r.ok) { ui.showToast(`Abgerissen: +${fmt(r.refund)} Gold`); selectedId = null; }
