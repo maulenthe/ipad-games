@@ -486,6 +486,7 @@ textarea {
 .chip.supply small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
 .chip.supply.ok b { color: var(--good); }
 .chip.supply.low b { color: var(--danger); }
+.chip.supply.fair b { color: var(--warn); }
 
 /* --- Info panel --- */
 .info {

@@ -7,6 +7,8 @@ import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { ensureStats, recordWave, supplyCheck, supplyLine } from '../src/sim/stats.js';
 import { run } from './helpers.js';
+import { supplyAdvice } from '../src/netplan.js';
+import { ammoBalance } from '../src/sim/supply.js';
 
 test('no supply line before the first wave', () => {
   const s = createState(1);
@@ -57,7 +59,58 @@ test('a real wave with a crossbow without bolts ends with the red supply line', 
   while (s.phase === 'wave' && guard++ < 400) run(s, 1);
   const c = supplyCheck(s);
   assert.equal(c.ok, false, 'the empty crossbow is reported');
-  assert.match(supplyLine(c), /^Bolzen: .* leer in Welle 1$/);
+  // QA 2026-12-01: the line tells how bad it was (share of fire time) – the only crossbow had no bolts at all.
+  assert.ok(c.lost >= CONFIG.preview.supplyLowShare, `lost ${c.lost} %`);
+  assert.equal(c.level, 'low');
+  assert.match(supplyLine(c), /^Welle 1: Türme \d+ % der Zeit ohne Bolzen$/);
+  // Its one step: the chain has no sawmill and no workshop – build the first missing link.
+  assert.equal(supplyAdvice(s, c), 'Baue eine Werkstatt für Bolzen');
+});
+
+test('severity: a short gap is orange, a long one red; at least 1 %', () => {
+  const s = createState(1);
+  const st = ensureStats(s);
+  s.buildings.push({ id: 901, type: 'crossbow' }, { id: 902, type: 'crossbow' });
+  s.wave = 3;
+  st.towerTime = 100; st.readyTime = 100;
+  recordWave(s);
+  s.wave = 4;
+  st.towerTime = 300; st.readyTime = 290; // 200 s of tower time, 10 s without ammo: 5 %
+  st.waveDry = { 901: 10 };
+  recordWave(s);
+  const fair = supplyCheck(s);
+  assert.equal(fair.lost, 5);
+  assert.equal(fair.level, 'fair');
+  assert.equal(fair.id, 901);
+  assert.equal(supplyLine(fair), 'Welle 4: Türme 5 % der Zeit ohne Bolzen');
+  s.wave = 5;
+  st.towerTime = 400; st.readyTime = 350; // 40 % of 100 s
+  st.waveDry = { 902: 40 };
+  recordWave(s);
+  assert.equal(supplyCheck(s).level, 'low');
+  assert.equal(supplyCheck(s).lost, 40);
+  s.wave = 6;
+  st.towerTime = 1400; st.readyTime = 1349.9; // 0.01 % rounds to 0: shows 1 %
+  st.waveDry = { 902: 3 };
+  recordWave(s);
+  assert.equal(supplyCheck(s).lost, 1);
+});
+
+test('one best step: too little production names the building that closes the gap', () => {
+  const s = createState(3);
+  s.gold = 5000;
+  for (const [building, col, row] of [['sawmill', 11, 7], ['boltshop', 10, 9]]) assert.ok(applyAction(s, { type: 'build', building, col, row }).ok);
+  // Many crossbows on one small chain: the towers use more bolts than it makes.
+  let n = 0;
+  for (let r = 0; r < s.world.rows && n < 12; r++) {
+    for (let c = 0; c < s.world.cols && n < 12; c++) if (applyAction(s, { type: 'build', building: 'crossbow', col: c, row: r }).ok) n++;
+  }
+  const b = s.buildings.find((x) => x.type === 'crossbow');
+  const check = { ok: false, wave: 3, count: 5, towers: n, ammo: 'bolts', lost: 30, level: 'low', id: b.id };
+  const bal = ammoBalance(s, 'crossbow');
+  assert.ok(bal.need > bal.made, `need ${bal.need} > made ${bal.made}`);
+  assert.match(supplyAdvice(s, check), /^Zu wenig Bolzen: baue /);
+  assert.equal(supplyAdvice(s, { ok: true, wave: 3 }), null);
 });
 
 test('the guide value for the time in reach is above the warning value', () => {

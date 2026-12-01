@@ -1903,7 +1903,7 @@ export function createUI(root, handlers) {
               : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
           ...(cover.advice ? [el('small', { class: 'act' }, COVER_ADVICE[cover.advice])] : []))] : []),
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
-        ...(supply ? [el('span', { class: `chip supply ${supply.ok ? 'ok' : 'low'}` },
+        ...(supply ? [el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
           el('b', {}, supply.text), el('small', {}, supply.hint))] : []));
       preview.classList.remove('hidden');
       layoutBottom();

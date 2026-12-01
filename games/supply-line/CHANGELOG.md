@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.63.4 – 2026-12-01 · Nachschub-Zeile mit Schwere und Rat
+- **Wie schlimm war der Mangel?** Die Nachschub-Zeile der Wellen-Vorschau zeigt jetzt, wie lange deine Türme in der letzten Welle ohne Munition standen: „Welle 13: Türme 21 % der Zeit ohne Bolzen“. Ab 10 % ist die Zeile rot, darunter orange. Vorher zählte sie jeden Turm, der auch nur kurz leer war („14 von 15 Türmen leer“).
+- **Ein Rat statt drei:** Unter der Zeile steht der eine beste Schritt, gemessen an deinem Netz: Fehlt ein Glied der Kette („Baue eine Werkstatt für Bolzen“)? Macht die Kette zu wenig („Zu wenig Bolzen: baue eine Werkstatt“)? Ist ein Knoten auf dem Weg ausgelastet („HQ überlastet · HQ ausbauen“)? Sonst: „Baue ein Depot nahe den leeren Türmen“. Waren die Türme nur kurz leer, weil sie sich noch füllten: „Kurz leer: rufe, wenn die Türme voll sind“.
+
 ## v0.63.3 – 2026-12-01 · Der Weg bis zum Tor
 - **Der ganze Weg auf einen Blick:** Im ersten Tutorial-Schritt zeigt die Karte den ganzen Pfad, vom Eingang oben links bis zum Tor. Ein zweiter Rahmen mit „♥ Tor“ markiert das Tor am Pfadende. Vorher war nur der Eingang markiert, und das Tor lag außerhalb des Bilds.
 - **Karte frei:** Die Tutorial-Karte liegt jetzt unter dem Pfad und verdeckt keine Kurve mehr.

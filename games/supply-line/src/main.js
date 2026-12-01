@@ -17,7 +17,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
-import { ammoBalance, missingLink, linkAdvice, towersLinkAdvice } from './sim/supply.js';
+import { ammoBalance, towersLinkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
@@ -33,7 +33,7 @@ import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterV
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap } from './placement.js';
-import { depotSuggestions, suggestionText, supplyRoute, supplyText } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -1122,11 +1122,9 @@ function updateCover(now) {
 function supplyPreview(st) {
   const c = supplyCheck(st);
   if (!c) return null;
-  // The maker of the missing ammo by its short name („Werkstatt“), else the general word.
-  const maker = c.ammo && Object.values(CONFIG.buildings).find((d) => d.recipe?.out?.[c.ammo]);
-  const link = c.ok ? null : linkAdvice(missingLink(st, c.ammo));
-  const hint = c.ok ? 'kein Turm stand leer' : link ? link.act : `Mehr ${c.ammo ? CONFIG.goods[c.ammo].name : 'Munition'}: ${maker ? maker.short ?? maker.name : 'Hersteller'}, Depot oder Weg`;
-  return { ok: c.ok, text: supplyLine(c), hint };
+  // QA 2026-12-01: severity (share of fire time, red/orange) and the one measured best step, not three options.
+  const hint = c.ok ? 'kein Turm stand leer' : supplyAdvice(st, c);
+  return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint };
 }
 
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------

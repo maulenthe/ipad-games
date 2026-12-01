@@ -128,14 +128,28 @@ export function supplyCheck(state) {
   const dry = e.dry;
   if (!dry) return { ok: true, wave: e.wave };
   const count = dry.count ?? 1;
-  return { ok: false, wave: e.wave, count, towers: Math.max(count, dry.towers ?? count), ammo: dry.count > 1 ? dry.ammo ?? null : def(dry.type)?.tower?.ammo ?? null };
+  // QA 2026-12-01: how bad was it? lost = share of the towers' fire time without ammo in this wave (%, at least 1),
+  // null for old entries without times. level: 'low' (red) from preview.supplyLowShare, else 'fair' (orange).
+  const p = h.length > 1 ? h[h.length - 2] : null;
+  const tt = (e.towerTime ?? 0) - (p?.towerTime ?? 0);
+  const rt = (e.readyTime ?? 0) - (p?.readyTime ?? 0);
+  const lost = e.towerTime !== undefined && tt > 0 ? Math.max(1, Math.round(100 * (1 - rt / tt))) : null;
+  const level = lost !== null && lost < CONFIG.preview.supplyLowShare ? 'fair' : 'low';
+  return {
+    ok: false, wave: e.wave, count, towers: Math.max(count, dry.towers ?? count), ammo: dry.count > 1 ? dry.ammo ?? null : def(dry.type)?.tower?.ammo ?? null,
+    lost, level, id: dry.id,
+  };
 }
 
-/** Text of supplyCheck for the preview: „Bolzen: 4 von 5 Türmen leer in Welle 6“ / „Nachschub reicht in Welle 6“. */
+/**
+ * Text of supplyCheck for the preview: „Welle 6: Türme 21 % der Zeit ohne Bolzen“ / „Nachschub reicht in Welle 6“.
+ * Old entries without times: „Bolzen: 4 von 5 Türmen leer in Welle 6“.
+ */
 export function supplyLine(check) {
   if (!check) return '';
   if (check.ok) return `Nachschub reicht in Welle ${check.wave}`;
   const what = check.ammo ? CONFIG.goods[check.ammo].name : 'Munition';
+  if (check.lost != null) return `Welle ${check.wave}: Türme ${check.lost} % der Zeit ohne ${what}`;
   const who = check.towers <= 1 ? '1 Turm' : check.count >= check.towers ? `alle ${check.count} Türme` : `${check.count} von ${check.towers} Türmen`;
   return `${what}: ${who} leer in Welle ${check.wave}`;
 }

@@ -7,6 +7,7 @@ import { checkPlacement, isAvailable } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
 import { terrainUnused } from './sim/tech.js';
+import { ammoBalance, fixFor, missingLink, linkAdvice } from './sim/supply.js';
 
 const P = CONFIG.netplan;
 
@@ -212,6 +213,35 @@ export function supplyText(sr) {
     bottleneck = `${name} ${level === 'full' ? 'überlastet' : 'ausgelastet'} · ${name} ausbauen`;
   }
   return { source, bottleneck, level };
+}
+
+/**
+ * QA 2026-12-01: the one best step after a wave with empty towers (check from supplyCheck), measured in this order:
+ * 1. a link of the chain is missing („Baue ein Sägewerk für Holz“), 2. the chain makes less ammo than the towers
+ * use („Zu wenig Bolzen: baue eine Werkstatt“), 3. a node on the way of the emptiest tower is busy („HQ überlastet ·
+ * HQ ausbauen“), 4. else the way is too long („Baue ein Depot nahe den leeren Türmen“) or, for a short gap, new towers
+ * were still filling up („Kurz leer: rufe, wenn die Türme voll sind“). null without a shortage.
+ */
+export function supplyAdvice(state, check) {
+  if (!check || check.ok) return null;
+  const good = check.ammo;
+  const link = good ? linkAdvice(missingLink(state, good)) : null;
+  if (link) return link.act;
+  const tower = good && Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
+  const bal = tower ? ammoBalance(state, tower) : null;
+  if (bal && bal.need > bal.made) {
+    const fix = fixFor(state, good, [], bal.made, bal.need - bal.made);
+    if (fix?.types.length) {
+      const names = fix.types.map((t) => def(t).short ?? def(t).name);
+      const one = fix.types.length === 1 ? `${CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine'} ${names[0]}` : names.join(' + ');
+      return `Zu wenig ${CONFIG.goods[good].name}: baue ${one}`;
+    }
+  }
+  const b = check.id != null ? state.buildings.find((x) => x.id === check.id) : null;
+  const st = b ? supplyText(supplyRoute(state, b)) : null;
+  if (st?.bottleneck) return st.bottleneck;
+  // Nothing measured: a short gap is mostly new towers still filling up; a long one is a long way.
+  return check.level === 'fair' ? 'Kurz leer: rufe, wenn die Türme voll sind' : 'Baue ein Depot nahe den leeren Türmen';
 }
 
 /**
