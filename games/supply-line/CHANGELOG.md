@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.63.1 – 2026-12-01 · Richtwert passt zur Welle
+- **Kein falscher Alarm am Anfang:** Vor den Wellen 1 bis 3 gilt „In Reichweite“ schon ab 8 s als gut. Mit den 2 Armbrüsten aus dem Tutorial (10 s) zeigt die Vorschau jetzt grün „gut ab 8 s ✓“. Vorher stand dort orange „knapp“ mit dem Rat „Baue eine Armbrust“, obwohl das Tutorial gerade ein Depot verlangt und die Wellen 1 bis 3 ohne Verlust gehen.
+- **Ab Welle 4 gilt wieder 12 s:** Dann kommt der Schwarm. Mit 10 s verlierst du dort 6 Leben, darum warnt die Vorschau jetzt genau vor dieser Welle.
+
 ## v0.63.0 – 2026-12-01 · Die Karte zeigt nur, was du nutzt
 - **Ruhigere Karte:** Rohstofffelder, die du auf einer Kampagnenkarte nie nutzen kannst, sind jetzt normaler Boden. Kohlental zeigt nur noch Wald, denn hier baust du nur Kette A. Vorher lagen 4 graue Felder (Erz, Kohle, Öl, Kupfer) ohne Nutzen auf der Karte. Auf der Messingküste fällt das Kupferfeld weg.
 - **Mehr Bauplatz:** Auf diesem Boden baust du Türme, Werkstätten und Depots wie überall.

@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.63.1:** Richtwert „In Reichweite“ je Welle: bis Welle 3 gut ab 8 s, danach 12 s (`coverGoal` in `sim/breach.js`, `preview.coverEarly`). Messung Kohlental Normal: 2 Armbrüste 9,6 s halten Welle 1–3 ohne Verlust, Welle 4 −6 ♥; 3 Armbrüste 13,3 s halten bis Welle 5 (eigener Spieltest, Spielgefühl: kein Widerspruch zum Tutorial).
 > **Stand v0.63.0:** Kampagne: Rohstofffelder ohne Kette auf der Karte sind Boden (`terrainUnused` in `sim/tech.js`; Placement, Terrain-Schicht, Kartenbild, Turm-Plätze). Kohlental zeigt nur Wald (eigener Spieltest erste Minute, Grafik, Lesbarkeit).
 > **Stand v0.62.0:** Bilanz zeigt die Serie „✓ N ohne Verlust“ ab 2 Wellen (`clean` in `waveReport`, Wert `stats.cleanStreak`; Spielgefühl, Erfolg spürbar).
 > **Stand v0.61.1:** „In Reichweite“ in 3 Stufen: rot < 8 s, orange 8–12 s „knapp“ mit Rat, grün ab 12 s (`level`, `advice` in `coverageHint`; Rat hält die Turm-Grenze; QA, Lesbarkeit).
@@ -147,6 +148,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Engpass im Turm-Panel nur bei echtem Mangel, kein „HQ ausbauen“ beim Auffüllen des ersten Turms (eigener Spieltest). (v0.60.5)
 - [x] Bilanz mit Serie „✓ N ohne Verlust“ (Spielgefühl, Erfolg spürbar). (v0.62.0)
 - [x] Kampagne: ungenutzte Rohstofffelder sind Boden, Kohlental zeigt nur Wald (eigener Spieltest, Lesbarkeit). (v0.63.0)
+- [x] Richtwert „In Reichweite“ passt zur Welle: kein „knapp“ vor Welle 1–3, Warnung vor dem Schwarm in Welle 4 (eigener Spieltest, Spielgefühl). (v0.63.1)
 - [x] Wellen-Vorschau: „In Reichweite“ rot / orange mit Rat / grün (QA 2026-12-01). (v0.61.1)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 

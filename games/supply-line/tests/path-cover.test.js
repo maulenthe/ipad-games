@@ -61,6 +61,7 @@ test('a low branch gets its own gaps and the shared tail, not the start of the o
 
 test('QA 2026-12-01: three levels – low red, fair orange with advice, good green without advice', () => {
   const s = camp();
+  s.wave = CONFIG.preview.coverEarly.untilWave; // the next wave needs the full guide value
   tower(s, 15, 5);
   const low = coverageHint(s);
   assert.equal(low.level, 'low');
@@ -69,7 +70,7 @@ test('QA 2026-12-01: three levels – low red, fair orange with advice, good gre
   for (const [c, r] of [[9, 5], [21, 5], [12, 8], [18, 8], [6, 5], [24, 5]]) {
     tower(s, c, r);
     const h = coverageHint(s);
-    const want = h.seconds < CONFIG.breach.coverLowSeconds ? 'low' : h.seconds < CONFIG.preview.coverGoodSeconds ? 'fair' : 'good';
+    const want = h.seconds < CONFIG.breach.coverLowSeconds ? 'low' : h.seconds < h.goal ? 'fair' : 'good';
     assert.equal(h.level, want, `${h.seconds} s`);
     assert.equal(h.advice == null, want === 'good');
     seen.add(h.level);
@@ -87,4 +88,20 @@ test('QA 2026-12-01: the advice keeps the tower limit of the challenge', () => {
   const h = coverageHint(s);
   assert.notEqual(h.level, 'good', `corner towers cover little (${h.seconds} s)`);
   assert.equal(h.advice, 'upgrade', 'at the limit: only upgrades');
+});
+
+test('Own play test 2026-12-01: the first waves need less reach – 2 tutorial crossbows read green, before wave 4 orange', () => {
+  const s = camp();
+  tower(s, 9, 5);
+  tower(s, 7, 11); // the tutorial build: about 9.6 s in reach, holds waves 1–3 without loss
+  const early = coverageHint(s);
+  assert.ok(early.seconds >= CONFIG.preview.coverEarly.seconds && early.seconds < CONFIG.preview.coverGoodSeconds, `${early.seconds} s`);
+  assert.equal(early.goal, CONFIG.preview.coverEarly.seconds);
+  assert.equal(early.level, 'good');
+  assert.equal(early.advice, null);
+  s.wave = CONFIG.preview.coverEarly.untilWave; // next: wave 4 with the swarm – the same build loses lives
+  const later = coverageHint(s);
+  assert.equal(later.goal, CONFIG.preview.coverGoodSeconds);
+  assert.equal(later.level, 'fair');
+  assert.equal(later.advice, 'crossbow');
 });

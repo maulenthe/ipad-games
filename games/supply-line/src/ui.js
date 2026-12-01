@@ -1884,8 +1884,8 @@ export function createUI(root, handlers) {
         ...(sec != null ? [el('span', { class: `chip cover ${cover.level ?? (cover.low ? 'low' : 'good')}` },
           el('span', {}, 'In Reichweite'), el('b', {}, `${sec} s`),
           el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm`
-            : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${CONFIG.preview.coverGoodSeconds} s`
-              : `je Gegner · gut ab ${CONFIG.preview.coverGoodSeconds} s ✓`),
+            : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s`
+              : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
           ...(cover.advice ? [el('small', { class: 'act' }, COVER_ADVICE[cover.advice])] : []))] : []),
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
         ...(supply ? [el('span', { class: `chip supply ${supply.ok ? 'ok' : 'low'}` },

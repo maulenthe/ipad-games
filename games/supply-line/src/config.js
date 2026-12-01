@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.63.0',
+  version: '0.63.1',
 };
 
 export const CONFIG = {
@@ -590,7 +590,10 @@ export const CONFIG = {
   // coverGoodSeconds (QA 2026-12-01): guide value next to „In Reichweite“ – „20 s · gut ab 12 s“; below it orange
   // „knapp“ with advice, from it green (coverageHint level).
   // QA 2026-12-01: tabsGap = free space (px) between the wave preview and the build tabs.
-  preview: { strongRatio: 1.3, moreRatio: 1.15, coverGoodSeconds: 12, tabsGap: 12 },
+  // coverEarly (own play test 2026-12-01): up to wave untilWave the guide value is `seconds`. Measured on Kohlental
+  // (campaign, Normal, tutorial build): 2 crossbows with 9.6 s hold waves 1–3 without loss and lose 6 ♥ in wave 4
+  // (swarm); 3 crossbows with 13.3 s hold waves 2–5. So „knapp“ before wave 2 was a false alarm, before wave 4 it is right.
+  preview: { strongRatio: 1.3, moreRatio: 1.15, coverGoodSeconds: 12, coverEarly: { untilWave: 3, seconds: 8 }, tabsGap: 12 },
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.
