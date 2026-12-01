@@ -28,7 +28,13 @@ jobs:
       - name: Smoke (Playwright, Chromium)
         run: |
           npm i --no-save playwright@1.49.1
-          npx playwright install --with-deps chromium
+          # apt mirrors fail now and then: retry the browser install up to 3 times
+          ok=0
+          for i in 1 2 3; do
+            if npx playwright install --with-deps chromium; then ok=1; break; fi
+            echo "playwright install failed (attempt $i), retrying"; sleep 20
+          done
+          [ "$ok" = 1 ]
           npm run smoke
       - uses: actions/upload-artifact@v4
         if: always()
