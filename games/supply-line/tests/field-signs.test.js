@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { getMap, mapIds, TERRAIN_NAMES } from '../src/sim/map.js';
-import { mapFields, fieldSignState, fieldsOpenedBy } from '../src/sim/fields.js';
+import { mapFields, fieldSignState, fieldsOpenedBy, fieldSignQuiet } from '../src/sim/fields.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 
@@ -85,4 +85,22 @@ test('a campaign map without the chain shows no sign on its fields (no false pro
       if (tech && st.tech?.[tech]) assert.equal(fieldSignState(st, m, f), 'open', `${id}: ${f.good}`);
     }
   }
+});
+
+// Art 2026-12-02: once the player extracts a good, the other fields of that good step back, own buildings stand out.
+test('signs of a good the player already extracts are quiet, other goods stay in full', () => {
+  const s = createState(1, 'kohlental');
+  const map = getMap('kohlental');
+  const woods = mapFields(map).filter((f) => f.good === 'wood');
+  assert.ok(woods.length >= 2);
+  for (const f of woods) assert.equal(fieldSignQuiet(s, f), false, 'no sawmill yet: every wood sign in full');
+  const [first, other] = woods;
+  const j = [...first.tiles].find((t) => t !== first.row * map.cols + first.col);
+  const col = j % map.cols;
+  s.buildings.push({ id: 998, type: 'sawmill', col, row: (j - col) / map.cols });
+  assert.equal(fieldSignState(s, map, other), 'open', 'the other wood field keeps its sign');
+  assert.equal(fieldSignQuiet(s, other), true, '… but quiet');
+  for (const f of mapFields(map).filter((x) => x.good !== 'wood')) assert.equal(fieldSignQuiet(s, f), false);
+  const F = CONFIG.fieldSign;
+  assert.ok(F.quietScale < 1 && F.quietAlpha < 1 && F.quietAlpha > F.otherAlpha, 'quiet, yet visible');
 });

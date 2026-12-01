@@ -10,7 +10,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Pfad** | Fester Weg, auf dem die Gegner laufen. Auf dem Pfad kann man nicht bauen. | Gegnerpfad, Straße, Weg |
 | **Feld** | Ein Quadrat der Karte (48 px). Reichweiten und Radien zählen in Feldern. | Kachel, Tile |
 | **Rohstofffeld** | Feld mit Rohstoff: Wald, Erzader, Kohleflöz, Ölquelle, Kupferader. | Ressourcenfeld |
-| **Feld-Schild** | Rundes Schild mit Rohstoff-Icon auf einem freien Rohstofffeld. | Marker, Label |
+| **Feld-Schild** | Rundes Schild mit Rohstoff-Icon auf einem freien Rohstofffeld. Klein und blass, wenn du das Gut schon förderst. | Marker, Label |
 | **Karte** | Spielfeld einer Partie: Kohlental, Messingküste, Kupferschlucht, Rostfluss oder Eisenkessel. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
 | **Steg** | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. Träger nutzen keinen Steg. | Pier |
 | **Fluss** | Wasser, das eine Karte teilt (Rostfluss). Träger kommen nicht über den Fluss, das Netz endet am Ufer. | Strom, Bach |

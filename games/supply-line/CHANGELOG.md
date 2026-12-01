@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.69.0 – 2026-12-02 · Deine Gebäude zuerst
+- **Feld-Schilder treten zurück:** Steht dein erstes Sägewerk, werden die Schilder der anderen Waldfelder klein und blass, ohne Messingrand. Dasselbe gilt für Erz, Kohle, Öl und Kupfer, sobald du dort förderst. So siehst du auf der Karte zuerst deine Türme, Fabriken und Depots.
+- Felder für ein Gut, das du noch nicht förderst, behalten ihr volles Schild. Wählst du ein Förder-Gebäude (z. B. Sägewerk), leuchten alle passenden Felder wieder groß in Gold.
+
 ## v0.68.4 – 2026-12-02 · Kohlental: Finale ohne Klippe
 - **Welle 14 im Kohlental:** Die letzte Welle bleibt die stärkste der Karte, mit Dampfkoloss, ersten Fliegern und Panzerkäfern. Die Läufer kommen jetzt in drei Gruppen nacheinander, nicht mehr als ein dichter Zug von 40 Läufern.
 - Vorher hielten gute Verteidigungen 13 Wellen ohne Verlust und verloren dann in der letzten Welle 10 bis 18 Leben auf einmal. Jetzt gilt: Baust du Türme und baust sie zugleich aus (wie das Tutorial zeigt), verlierst du wenige Leben und behältst den Leben-Stern. Sparst du das Gold, statt auszubauen, kostet das Finale den Stern.

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.68.4',
+  version: '0.69.0',
 };
 
 export const CONFIG = {
@@ -81,7 +81,10 @@ export const CONFIG = {
   // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.
   // With an extractor tool picked, matching signs pulse gold (pulse seconds) and the others fade to otherAlpha.
   // Research that opens a field: the toast names the goods (fieldsOpenedBy).
+  // quietScale / quietAlpha (Art 2026-12-02): size and opacity of a sign whose good the player already extracts
+  // (src/sim/fields.js fieldSignQuiet); the matching build tool shows it in full again.
   fieldSign: { px: 32, world: 0.66, maxPx: 44, minTiles: 2, lockedAlpha: 0.45, otherAlpha: 0.25, pulse: 1.2,
+    quietScale: 0.75, quietAlpha: 0.6,
     // Feel: a sign whose field opens by research pops once (pop = extra scale) and sends `rings` gold rings
     // out to `reach` × its radius, during `unlockSeconds`.
     unlockSeconds: 1.6, pop: 0.35, rings: 2, reach: 2.6 },

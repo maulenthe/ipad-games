@@ -88,6 +88,15 @@ export function fieldSignState(state, map, f) {
   return techAllowed(state, tech) ? 'locked' : 'hidden'; // campaign map without this chain: no false promise
 }
 
+/**
+ * Art 2026-12-02: a sign steps back (smaller, fainter) once the player runs an extractor of its kind somewhere.
+ * The good is known then; the player's own buildings must stand out on the map, not the free fields.
+ */
+export function fieldSignQuiet(state, f) {
+  for (const b of state.buildings) if (b.type === f.extractor) return true;
+  return false;
+}
+
 /** Goods whose fields research node `node` opens on this map (extractor needs that node), in field order. */
 export function fieldsOpenedBy(map, node) {
   const out = [];

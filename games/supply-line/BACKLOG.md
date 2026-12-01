@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.69.0:** Feld-Schilder eines Guts, das der Spieler schon fördert, sind klein und blass ohne Rand (`fieldSignQuiet` in `sim/fields.js`, Werte `fieldSign.quietScale/quietAlpha`); das passende Förder-Werkzeug zeigt sie wieder voll (eigener Blick auf die Karte mit Netz: leere Felder waren größer als die eigenen Gebäude, Grafik, Lesbarkeit).
 > **Stand v0.68.4:** Kohlental-Finale ohne Klippe: Welle 14 = Skelett 13 + 6 Flieger + 16 Läufer ab 30 s + Dampfkoloss (`campaign.waves` in `config.js`). Bot `mixed` S 17 ♥ (vorher 10), Eisern `mixed` S 7 ♥ (vorher N W14). Messung in `BALANCE.md` (eigener Spieltest-Befund aus den Ideen, Spielgefühl).
 > **Stand v0.68.3:** Tor- und Anmarsch-Schilder weichen dem Bau-Hinweis und dem ✓-Knopf aus (`cardRects` in `ui.js` mit `toolInfo`, `confirmBtn`; QA Rostfluss, Grafik, Lesbarkeit).
 > **Stand v0.68.2:** Turm-Panel: Legende „je Gold 1× = so gut wie ein neuer Turm“ neben „Ausbau“ (`PER_GOLD_NOTE`, `hasPerGold` in `ui.js`, `.ctl-note`), Ausbau-Werte mit einer Nachkommastelle (QA, Lesbarkeit, kein Hover auf dem iPad).
@@ -171,6 +172,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Tor-Schild nie auf dem Bau-Hinweis oder dem ✓-Knopf (QA 2026-12-01). (v0.68.3)
 - [x] Turm-Panel: „je Gold“ ohne Hover erklärt, Werte mit einer Nachkommastelle (QA 2026-12-01). (v0.68.2)
 - [x] ✓-Knopf und Warnung „★ verlieren“ nie unter der Wellen-Vorschau (QA 2026-12-01, SOFORT). (v0.68.1)
+- [x] Feld-Schilder treten zurück, sobald das Gut gefördert wird; eigene Gebäude stehen vorn (Grafik, Lesbarkeit). (v0.69.0)
 - [x] Kohlental-Finale ohne Klippe: Läufer in drei Gruppen, Bauen und Ausbauen behält den Leben-Stern (Idee „Kohlental-Finale prüfen“, Spielgefühl). (v0.68.4)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 

@@ -11,7 +11,7 @@ import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, ammoComing, warnBadgeSize } from './marks.js';
 import { mapPlan, PLAN } from './mapplan.js';
-import { mapFields, fieldSignState } from './sim/fields.js';
+import { mapFields, fieldSignState, fieldSignQuiet } from './sim/fields.js';
 
 /** Resource terrain -> good icon (SL-023 suggestion markers). */
 const RES_GOOD = { forest: 'wood', ore: 'ore', coal: 'coal', oil: 'oil', copper: 'copper' };
@@ -1395,7 +1395,8 @@ export function createRenderer(canvas) {
       const cx = (f.col + 0.5) * T;
       const cy = (f.row + 0.5) * T;
       const hit = want && want === f.kind;
-      ctx.globalAlpha = want && !hit ? F.otherAlpha : st === 'locked' ? F.lockedAlpha : 1;
+      const quiet = !hit && st === 'open' && fieldSignQuiet(state, f);
+      ctx.globalAlpha = want && !hit ? F.otherAlpha : st === 'locked' ? F.lockedAlpha : quiet ? F.quietAlpha : 1;
       if (hit) {
         const p = 0.5 + 0.5 * Math.sin((now / F.pulse) * TAU);
         ctx.fillStyle = THEME.gold;
@@ -1405,7 +1406,7 @@ export function createRenderer(canvas) {
       }
       const age = signOpened.has(f) ? now - signOpened.get(f) : Infinity;
       const fresh = age < F.unlockSeconds;
-      let rr = r;
+      let rr = quiet ? r * F.quietScale : r;
       if (fresh) {
         const p = age / F.unlockSeconds;
         rr = r * (1 + F.pop * Math.sin(Math.PI * Math.min(1, p * 2)));
@@ -1423,7 +1424,7 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.fill();
       ctx.strokeStyle = hit || fresh ? THEME.gold : THEME.brassDark; // one quiet brass rim: wood and coal colours vanish on dark ground
       ctx.lineWidth = (hit ? 2.5 : 1.8) * k;
-      ctx.stroke();
+      if (!quiet) ctx.stroke(); // a known good: no rim, the icon alone marks the field
       drawGoodIcon(ctx, f.good, cx, cy, rr * 2 * 0.62);
     }
     ctx.globalAlpha = 1;
