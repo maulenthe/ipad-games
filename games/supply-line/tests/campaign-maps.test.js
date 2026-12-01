@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, SAVE_VERSION } from '../src/sim/state.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
-import { waveCount, waveSpec, waveBonus, planned } from '../src/sim/waves.js';
+import { waveCount, waveSpec, waveBonus, planned, waveStrength } from '../src/sim/waves.js';
 import { checkResearch, techAllowed } from '../src/sim/tech.js';
 import { isAvailable } from '../src/sim/buildings.js';
 import { applyAction } from '../src/sim/actions.js';
@@ -25,10 +25,17 @@ test('every campaign map has a short wave plan; classic matches keep 40 waves', 
     assert.ok(c.waves.length >= 10 && c.waves.length <= 18, `${id}: ${c.waves.length} waves`);
     assert.equal(waveCount(camp(id)), c.waves.length);
     let prev = 0;
-    for (const e of c.waves) {
+    c.waves.forEach((e, i) => {
       const at = typeof e === 'number' ? e : e.wave;
-      assert.ok(at > prev && at <= CONFIG.waves.list.length, `${id}: plan rises`);
+      // Spielgefühl 2026-12-02: the finale may repeat the skeleton wave before it with extra groups.
+      const finale = i === c.waves.length - 1 && at === prev && e.add?.length > 0;
+      assert.ok((at > prev || finale) && at <= CONFIG.waves.list.length, `${id}: plan rises`);
       prev = at;
+    });
+    const n = c.waves.length;
+    const last = c.waves[n - 1];
+    if (typeof last !== 'number' && last.wave === (typeof c.waves[n - 2] === 'number' ? c.waves[n - 2] : c.waves[n - 2].wave)) {
+      assert.ok(waveStrength(n, camp(id)) > waveStrength(n - 1, camp(id)) * 1.3, `${id}: a repeated finale is clearly stronger`);
     }
   }
   assert.equal(waveCount(createState(1, K)), 40);
@@ -123,7 +130,14 @@ test('Kohlental: passive loses early, a solid bot with research wins in 20–30 
   assert.equal(half.phase, 'lost', 'a small defence does not hold the map');
   const lab = playBot(LAB, { rules: 'campaign', spend: true });
   assert.equal(lab.phase, 'won');
-  assert.ok(lab.lives < CONFIG.economy.startLives, 'the boss wave costs lives');
+  // Spielgefühl 2026-12-02: building and upgrading at the same time (as the tutorial teaches) keeps the
+  // lives star, but the boss wave costs lives; hoarding gold instead of upgrading loses the star.
+  const mixed = playBot(LAB, { rules: 'campaign', spend: 'mixed' });
+  assert.equal(mixed.phase, 'won');
+  assert.ok(mixed.lives < CONFIG.economy.startLives, 'the boss wave costs lives');
+  assert.ok(mixed.lives >= CONFIG.economy.startLives * CONFIG.campaign.stars.lives, `${mixed.lives} lives: no cliff in the finale`);
+  const hoard = playBot(LAB, { rules: 'campaign' });
+  assert.ok(hoard.lives < CONFIG.economy.startLives * CONFIG.campaign.stars.lives, `${hoard.lives} lives: gold without upgrades costs the star`);
   assert.ok(minutes(lab) >= 20 && minutes(lab) <= 30, `${minutes(lab).toFixed(1)} min`);
   const easy = playBot(SOLID, { rules: 'campaign', difficulty: 'easy' });
   assert.equal(easy.phase, 'won', 'Leicht: even without research the map holds');

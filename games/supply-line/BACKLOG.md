@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.68.4:** Kohlental-Finale ohne Klippe: Welle 14 = Skelett 13 + 6 Flieger + 16 Läufer ab 30 s + Dampfkoloss (`campaign.waves` in `config.js`). Bot `mixed` S 17 ♥ (vorher 10), Eisern `mixed` S 7 ♥ (vorher N W14). Messung in `BALANCE.md` (eigener Spieltest-Befund aus den Ideen, Spielgefühl).
 > **Stand v0.68.3:** Tor- und Anmarsch-Schilder weichen dem Bau-Hinweis und dem ✓-Knopf aus (`cardRects` in `ui.js` mit `toolInfo`, `confirmBtn`; QA Rostfluss, Grafik, Lesbarkeit).
 > **Stand v0.68.2:** Turm-Panel: Legende „je Gold 1× = so gut wie ein neuer Turm“ neben „Ausbau“ (`PER_GOLD_NOTE`, `hasPerGold` in `ui.js`, `.ctl-note`), Ausbau-Werte mit einer Nachkommastelle (QA, Lesbarkeit, kein Hover auf dem iPad).
 > **Stand v0.68.1:** Offener Bau-Vorschlag mit ✓ blendet die Wellen-Vorschau aus (`#ui.pin-open`, `confirmOpen` in `ui.js`), die Zeile über „Welle rufen“ hebt den Vorschlag auf (`onUnpin`; QA Rostfluss, Spielgefühl, Lesbarkeit).
@@ -170,6 +171,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Tor-Schild nie auf dem Bau-Hinweis oder dem ✓-Knopf (QA 2026-12-01). (v0.68.3)
 - [x] Turm-Panel: „je Gold“ ohne Hover erklärt, Werte mit einer Nachkommastelle (QA 2026-12-01). (v0.68.2)
 - [x] ✓-Knopf und Warnung „★ verlieren“ nie unter der Wellen-Vorschau (QA 2026-12-01, SOFORT). (v0.68.1)
+- [x] Kohlental-Finale ohne Klippe: Läufer in drei Gruppen, Bauen und Ausbauen behält den Leben-Stern (Idee „Kohlental-Finale prüfen“, Spielgefühl). (v0.68.4)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
 ## Später
@@ -182,7 +184,6 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- **Kohlental-Finale prüfen (Balance):** Messung v0.68.0, Bot `LAB_K` mit `mixed`: Welle 1–13 ohne Lebensverlust, Welle 14 (40 Läufer, 5 Panzerkäfer, 6 Flieger, Boss) kostet 10 Leben (13 Läufer, 7 durch Käfer), der Leben-Stern (≥ 15) fällt. Die Vorschau warnt vorher rot („Türme 16 % der Zeit ohne Bolzen“). Prüfen, ob die Lernkarte am Ende zu steil ist.
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
 - **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.

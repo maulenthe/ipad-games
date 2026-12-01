@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.68.3',
+  version: '0.68.4',
 };
 
 export const CONFIG = {
@@ -754,7 +754,11 @@ export const CONFIG = {
         hp: 1.0, // SL-026: upgrades are stronger now (was 0.9)
         // Balance 2026-12-01: armoured beetles in waves 8 and 10 warn a build without „Durchschlag“
         // before the boss wave 14 decides everything.
-        waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13, { wave: 14, add: [['colossus', 1, 1, 26]] }],
+        // Spielgefühl 2026-12-02: the finale is skeleton wave 13 plus flyers, a late runner group and the boss
+        // (was skeleton 14: 40 runners in one dense group – a cliff after 13 calm waves; a build that
+        // upgrades and builds at the same time lost 10 lives there). Measurement in BALANCE.md.
+        waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13,
+          { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
         tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
         // Third star: a small network that still supplies every tower.
         challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },

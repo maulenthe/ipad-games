@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 00:30 – v0.68.4, Kohlental-Finale, Kampagne, Seed 1 (SL-Agent)
+
+| Messung (Bot `LAB_K`) | vorher (Skelett 14) | jetzt (Skelett 13 + 6 Flieger + 16 Läufer ab 30 s + Boss) | Befund |
+|---|---|---|---|
+| Normal: `spend` / `mixed` / ohne Ausbau / `SOLID` | S 19 / S 10 / S 3 ♥ / N W14 | S 20 / S 17 / S 4 ♥ / N W14 | Bauen und Ausbauen behält den Stern |
+| Eisern: `spend` / `mixed` | S 9 / N W14 | S 10 / S 7 ♥ | Eisern schaffbar mit dem Tutorial-Weg |
+| Leicht: alle Bots | S 27–30 ♥ | S 28–30 ♥ | unverändert |
+| Stärke Welle 13 → 14 (LP) | 4140 → 6865 | 4140 → 7213 | Finale bleibt stärkste Welle, aber verteilt |
+
+Befund: Die Klippe kam von der Dichte (40 Läufer im Abstand 0,5 s), nicht von der Stärke. Mit 10–20 Läufern in der späten Gruppe steigt der Verlust gleichmäßig (`mixed` 20 → 11 ♥), vorher sprang er bei kleinen Änderungen von 15 auf 0 ♥.
+
 ## 2026-12-01 08:03 – v0.55.2, Kampagne Normal, Seeds 1–5 (alle gleich)
 
 | Messung | Ergebnis | Befund |
@@ -94,16 +105,3 @@ Bots: Kohlental `LAB_K`, Messingküste `OPEN_M + CHAIN_B_M`, Kupferschlucht `TES
 | Eisenkessel | Sieg 30 ♥, 18 Min. | Sieg 10 ♥, 23 Min. | Niederlage W10 | Niederlage W14 (Finale) |
 
 Passiv auf Leicht: Niederlage in Welle 4 auf allen Karten. Befund: Die Bots liegen auf Normal nah an der Kante. Schon +3 % Gegner-LP lassen 4 von 5 Karten fallen (+5 %: 3 von 5). Darum hält Eisern in der Kampagne die LP von Normal, nur die 10 Leben machen es schwer. Das Finale braucht auf Eisern besseres Spiel als der Bot. Leicht bleibt entspannt (auch mit LP 85 % 29–30 ♥).
-
-## 2026-11-30 02:11 – v0.30.0, Kampagne Normal, Seeds 1–5
-
-| Karte | Bot | Sieg | Min. | Leben | Türme / Ausbau | 1. Lebensverlust | Befund |
-|---|---|---|---|---|---|---|---|
-| Kohlental | passiv / Wirtschaft zuerst | 0/5 | 6–7 | 0 | 2 / 0 | Welle 2 | Wirtschaft ohne Türme fällt in Welle 3 |
-| Kohlental | LAB + Ausbau | 5/5 | 22,4 | 17 | 23 / 10 | Welle 14 (Boss) | Welle 3–13 ohne Gefahr |
-| Kohlental | LAB ohne Ausbau | 5/5 | 22,5 | 12 | 23 / 0 | Welle 14 | 669 Gold am Ende übrig |
-| Kohlental | 4 Armbrüste + nur Ausbau | 0/5 | 18,2 | 0 | 4 / 16 | Welle 10 | Ausbau ersetzt keinen Turm |
-| Messingküste | OPEN_M + CHAIN_B_M | 5/5 | 27,3 | 18 | 15 / 10 | Welle 10 | passt, 4 Mörser |
-| Kupferschlucht | TESLA_K | 5/5 | 23,0 | 17 | 10 / 20 | Welle 7 | Gegner-LP +10 % → Niederlage Welle 6 |
-| Kupferschlucht | TESLA_K ohne Ausbau | 0/5 | 23,2 | 0 | 10 / 0 | Welle 7 | 1061 Gold am Ende übrig |
-| alle 3 | Referenz auf Eisern / Leicht | 0/3 / 3/3 | 10–23 / 21–26 | 0 / 30 | – | – | Eisern: Kupferschlucht fällt in Welle 7. Seeds ändern nichts. |

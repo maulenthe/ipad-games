@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.68.4 – 2026-12-02 · Kohlental: Finale ohne Klippe
+- **Welle 14 im Kohlental:** Die letzte Welle bleibt die stärkste der Karte, mit Dampfkoloss, ersten Fliegern und Panzerkäfern. Die Läufer kommen jetzt in drei Gruppen nacheinander, nicht mehr als ein dichter Zug von 40 Läufern.
+- Vorher hielten gute Verteidigungen 13 Wellen ohne Verlust und verloren dann in der letzten Welle 10 bis 18 Leben auf einmal. Jetzt gilt: Baust du Türme und baust sie zugleich aus (wie das Tutorial zeigt), verlierst du wenige Leben und behältst den Leben-Stern. Sparst du das Gold, statt auszubauen, kostet das Finale den Stern.
+- **Eisern:** Wer baut und ausbaut, gewinnt das Kohlental jetzt knapp. Vorher fiel auch diese Verteidigung in Welle 14.
+
 ## v0.68.3 – 2026-12-01 · Bau-Hinweis ganz lesbar
 - **Schild „♥ Tor“:** Wählst du ein Gebäude, steht unten der Bau-Hinweis (z. B. „Depot: Erweitert das Netz um 3 Felder“). Das Tor-Schild am Bildrand rückt jetzt neben diesen Hinweis. Vorher lag es auf dem Ende der Zeile „Ein Finger verschiebt die Karte“.
 - Dasselbe gilt für den Knopf „✓ Bauen“: Kein Tor- oder Anmarsch-Schild liegt auf ihm.

@@ -23,9 +23,10 @@ test('Eisern: campaign enemies as on Normal, endless enemies +15 %', () => {
   assert.ok(camp.lives < norm.lives, 'fewer lives make Eisern hard');
 });
 
-for (const [mapId, list] of [['kohlental', LAB_K], ['kupferschlucht', TESLA_K]]) {
+// Kohlental: the bot that builds and upgrades at the same time (spend 'mixed', Spielgefühl 2026-12-02).
+for (const [mapId, list, spend] of [['kohlental', LAB_K, 'mixed'], ['kupferschlucht', TESLA_K, true]]) {
   test(`${mapId} on Eisern: the good bot wins, but loses lives`, () => {
-    const s = playBot(list, { mapId, rules: 'campaign', difficulty: 'iron', spend: true });
+    const s = playBot(list, { mapId, rules: 'campaign', difficulty: 'iron', spend });
     assert.equal(s.phase, 'won', `lost in wave ${s.wave}`);
     assert.ok(s.lives < level('iron').lives, `${s.lives} lives: Eisern must cost something`);
   });
