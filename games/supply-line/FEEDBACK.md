@@ -7,8 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-
-
+- [ ] [NORMAL] (Art, 2026-12-01) Befund: Turm-Panel, Bereich „Ausbau“, bei 1180 × 820 (v0.53.2, Armbrust): Die zwei Spalten „Präzision“ und „Kadenz“ überlappen. Der Balken „Wirkung“ der linken Spalte läuft in die rechte Spalte. „je Gold 1,4×“ liegt über „Wirkung +67 %“. Rechts ist „je Gold 1…“ am Panelrand abgeschnitten. Erwartung: Jede Spalte bleibt in ihrer Breite. Ich lese Wirkung und „je Gold“ beider Pfade ohne Überlappung. Vorschlag: Gib den Spalten-Containern im Ausbau-Raster `min-width: 0` und `overflow: hidden` (Grid-Spalte `minmax(0, 1fr)`). Stelle „je Gold“ in eine eigene Zeile unter „Wirkung“, wenn die Spalte schmaler als 150 px ist. Prüfe bei 1180 × 820 und 1366 × 1024 mit Screenshot.
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
   1. **v1.0 – Kampagne mit 5 Karten:** Jede Karte bringt genau eine neue Idee, die das Nachschub-Puzzle verändert (z. B. Karte 3 Kette D + Tesla, Karte 4 knappe Rohstoffe oder Flussquerung für Lieferwege, Karte 5 Finale mit zwei Fronten). Jede Karte hat 3 Sterne: Sieg, wenig Leben verloren und **eine Karten-Herausforderung** (z. B. „höchstens 4 Depots“, „kein Turm-Ausbau über Stufe 2“). Die Herausforderung steht vor dem Start sichtbar da.
   2. **v1.1 – Kommandant mit Talentbaum:** Sterne geben Talentpunkte. Ein kleiner Baum (3 Äste: Logistik, Industrie, Feuerkraft, je 4–5 Knoten) mit spürbaren, aber fairen Boni. Wiederspielen alter Karten lohnt sich, weil neue Sterne neue Punkte bringen. Talente sind jederzeit neu verteilbar (kein Grind-Zwang).
