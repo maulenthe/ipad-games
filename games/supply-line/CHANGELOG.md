@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.67.1 – 2026-12-01 · Verbrauch in zwei Zeilen
+- **Turm-Panel:** Die Zeile „Verbrauch“ zeigt die zwei Werte untereinander: „zuletzt 3/min“ und darunter „höchstens 10/min“. Vorher brach die Zeile mitten im Wert um, und „10/min“ stand allein.
+- **Tutorial:** Der Rahmen „♥ Tor“ liegt nicht mehr über dem Gebäude-Panel.
+
 ## v0.67.0 – 2026-12-01 · Hier kommen sie
 - **Schild „Anmarsch“:** Liegt der Anfang des Pfads außerhalb des Bilds oder unter einem Knopf, steht am Bildrand ein Schild „» Anmarsch“ mit Pfeil. Es zeigt, wo die Gegner auf die Karte kommen. Auf der Messingküste heißen die Schilder „Nordsteg“ und „Südsteg“.
 - Tippe auf das Schild: Die Karte fährt zum Anmarsch und zeigt den ersten Teil des Pfads.

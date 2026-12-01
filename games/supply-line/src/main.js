@@ -834,7 +834,8 @@ function infoModel() {
       // QA 2026-12-01: two numbers, two words – measured use („zuletzt“) and the use at full fire („höchstens“, as on the upgrade card).
       const most = `höchstens ${fmtNum(Math.round((60 * fast / t.interval) * perShot))}/min`;
       const used = flow.perMinute(state, b, 'used', t.ammo);
-      lines.push(['Verbrauch', used === null ? most : `zuletzt ${fmtNum(Math.round(used))}/min · ${most}`, [t.ammo]]);
+      // QA 2026-12-01 (Tesla): each value in its own row ('two': CSS pre-line), so „höchstens 10/min“ never breaks apart.
+      lines.push(used === null ? ['Verbrauch', most, [t.ammo]] : ['Verbrauch', `zuletzt ${fmtNum(Math.round(used))}/min\n${most}`, [t.ammo], 'two']);
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
       if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} je Stoß`, ['damage'], 'stat'], ['Brand', `${fmtNum(t.burnDps)}/s · ${fmtNum(t.burnTime)} s`, ['burn'], 'stat']);
       else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} je Blitz`, ['damage'], 'stat'], ['Sprünge', `${t.chain}`, ['chain'], 'stat'], ['Schild', `${t.shieldMul}× Schaden`, null, 'stat']);
