@@ -477,6 +477,11 @@ textarea {
 .preview .chip.cover, .preview.split .chip.cover { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
 .chip.cover small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
 .chip.cover.low b, .chip.cover.low span { color: var(--danger); }
+/* QA 2026-12-01: orange below the guide value (with advice), green from it. */
+.chip.cover.fair b, .chip.cover.fair span, .chip.cover.fair small.act { color: var(--warn); }
+.chip.cover.low small.act { color: var(--danger); }
+.chip.cover.good b { color: var(--good); }
+.chip.cover small.act { font-weight: 700; }
 .preview .chip.supply, .preview.split .chip.supply { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
 .chip.supply small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
 .chip.supply.ok b { color: var(--good); }

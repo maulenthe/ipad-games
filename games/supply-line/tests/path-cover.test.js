@@ -58,3 +58,33 @@ test('a low branch gets its own gaps and the shared tail, not the start of the o
   assert.ok(h.low);
   assert.ok(h.gaps.some((g) => g.route === 1));
 });
+
+test('QA 2026-12-01: three levels – low red, fair orange with advice, good green without advice', () => {
+  const s = camp();
+  tower(s, 15, 5);
+  const low = coverageHint(s);
+  assert.equal(low.level, 'low');
+  assert.equal(low.advice, 'crossbow');
+  const seen = new Set(['low']);
+  for (const [c, r] of [[9, 5], [21, 5], [12, 8], [18, 8], [6, 5], [24, 5]]) {
+    tower(s, c, r);
+    const h = coverageHint(s);
+    const want = h.seconds < CONFIG.breach.coverLowSeconds ? 'low' : h.seconds < CONFIG.preview.coverGoodSeconds ? 'fair' : 'good';
+    assert.equal(h.level, want, `${h.seconds} s`);
+    assert.equal(h.advice == null, want === 'good');
+    seen.add(h.level);
+  }
+  assert.deepEqual([...seen].sort(), ['fair', 'good', 'low']);
+});
+
+test('QA 2026-12-01: the advice keeps the tower limit of the challenge', () => {
+  const s = createState(1, 'eisenkessel', 'normal', 'campaign');
+  const c = CONFIG.maps.eisenkessel.campaign.challenge;
+  assert.equal(c.kind, 'maxTowers');
+  tower(s, 0, 0);
+  assert.equal(coverageHint(s).advice, 'crossbow', 'room left: a crossbow');
+  for (let i = 1; i < c.n; i++) tower(s, i, 0);
+  const h = coverageHint(s);
+  assert.notEqual(h.level, 'good', `corner towers cover little (${h.seconds} s)`);
+  assert.equal(h.advice, 'upgrade', 'at the limit: only upgrades');
+});

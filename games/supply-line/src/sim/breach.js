@@ -6,7 +6,7 @@ import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, signalFactor } from './towers.js';
 import { ensureStats } from './stats.js';
-import { towerRoom } from './challenge.js';
+import { towerRoom, crossbowRoom } from './challenge.js';
 import { missingLink, linkAdvice } from './supply.js';
 
 const B = CONFIG.breach;
@@ -98,7 +98,12 @@ export function coverageHint(state) {
   if (!state.buildings.some((b) => def(b.type).tower)) return null;
   const cov = pathCoverage(state);
   const low = cov.inReach < B.coverLowSeconds;
-  return { seconds: cov.inReach, low, route: cov.weakest, share: cov.share, gaps: low ? lowGaps(state, cov) : [] };
+  // QA 2026-12-01: three levels so one glance tells whether the value is enough (red / orange / green).
+  const level = low ? 'low' : cov.inReach < CONFIG.preview.coverGoodSeconds ? 'fair' : 'good';
+  // Advice that keeps the challenge: at the tower limit only upgrades, at the crossbow limit another tower.
+  const advice = level === 'good' ? null
+    : towerRoom(state) === 0 ? 'upgrade' : crossbowRoom(state) === 0 ? 'tower' : 'crossbow';
+  return { seconds: cov.inReach, low, level, advice, route: cov.weakest, share: cov.share, gaps: low ? lowGaps(state, cov) : [] };
 }
 
 /** Gaps on the routes whose enemies stay too short in reach; a branch also gets the shared tail of route 0. */

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.61.1 – 2026-12-01 · Reichweite in Ampelfarben
+- **Reicht meine Reichweite?** Die Zeile „In Reichweite“ in der Wellen-Vorschau hat jetzt 3 Farben: rot unter 8 s, orange von 8 bis 12 s mit „knapp“, grün ab 12 s mit Häkchen. So siehst du auf einen Blick, ob du handeln musst.
+- **Mit Rat:** Bei rot und orange steht darunter, was du baust: „Baue eine Armbrust näher am Pfad“. Hält dich die Herausforderung an der Turm-Grenze, rät die Zeile „Baue Türme am Pfad aus“.
+
 ## v0.61.0 – 2026-12-01 · Nochmal für den fehlenden Stern
 - **„Nochmal“ nach dem Sieg:** Fehlt dir auf der Karte noch ein Stern, zeigt das Fenster „Sieg!“ den Knopf „Nochmal“ mit dem offenen Ziel, z. B. „★ mit 15 Leben“ oder „★ Höchstens 4 Depots“. Ein Tipp startet dieselbe Karte auf derselben Schwierigkeit. Zu Beginn nennt eine Meldung das Ziel dieser Partie.
 - **Sterne je Schwierigkeit:** Im Fenster „Kampagne“ zeigt jeder Schwierigkeits-Knopf seine Sterne, z. B. „Normal ★ 4/15“. Sind alle 15 geholt, leuchtet die Zahl in Messing. So siehst du, wo noch Ziele warten.

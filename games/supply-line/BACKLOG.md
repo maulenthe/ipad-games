@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.61.1:** „In Reichweite“ in 3 Stufen: rot < 8 s, orange 8–12 s „knapp“ mit Rat, grün ab 12 s (`level`, `advice` in `coverageHint`; Rat hält die Turm-Grenze; QA, Lesbarkeit).
 > **Stand v0.61.0:** Sieg mit offenen Sternen: Knopf „Nochmal“ mit dem offenen Ziel, Meldung „Ziel dieser Partie“ (`openStars` in `campaign.js`, `replayView` in `main.js`); Kampagne zeigt Sterne je Schwierigkeit „★ 4/15“ (Gesellschafter-Frage „Will ich sofort weiterspielen? Gibt es nach 2 Stunden neue Ziele?“, Spielgefühl, Motivation).
 > **Stand v0.60.8:** Kampagne: gesperrte Karte grau mit Schloss (Plan und Zeile), gewonnene Karte mit Häkchen, jede Karte mit 3 Sternplätzen (`cardState` in `campaign.js`; Art, Grafik, Lesbarkeit).
 > **Stand v0.60.7:** Kampagne als Liste, eine Zeile je Karte mit Plan-Bild der ganzen Karte (`mapplan.js`, `drawMapPlan`, Farben `THEME.plan`, Größe `campaign.pic`; QA, Grafik, Lesbarkeit).
@@ -142,6 +143,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Turm wieder bereit: grüner Ring „bereit“ nach mindestens 2 s ohne Munition oder Netz (Spielgefühl, Nachschub sichtbar). (v0.50.0)
 - [x] Ausbau-Karte: Munition pro Minute vorher → nachher, „▲ mehr“ orange, „▼ weniger“ grün, auch bei Kadenz (Lesbarkeit). (v0.50.1)
 - [x] Engpass im Turm-Panel nur bei echtem Mangel, kein „HQ ausbauen“ beim Auffüllen des ersten Turms (eigener Spieltest). (v0.60.5)
+- [x] Wellen-Vorschau: „In Reichweite“ rot / orange mit Rat / grün (QA 2026-12-01). (v0.61.1)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
 ## Später

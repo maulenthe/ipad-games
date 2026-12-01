@@ -133,6 +133,8 @@ export function formatTime(sec) {
 const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 // Stats where a smaller number is the better one (shown green when it falls).
 const LOWER_IS_BETTER = new Set(['ammo']);
+/** QA 2026-12-01: what to do when the time in reach is short (coverageHint advice keeps the challenge). */
+const COVER_ADVICE = { crossbow: 'Baue eine Armbrust näher am Pfad', tower: 'Baue einen Turm näher am Pfad', upgrade: 'Baue Türme am Pfad aus' };
 
 /** Upgrade path as a small tree: three nodes on a line – done (✓), next (glows), later, locked (🔒). */
 function upgradeTree(p, i) {
@@ -1855,7 +1857,7 @@ export function createUI(root, handlers) {
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
     setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
       const sec = cover ? Math.round(cover.seconds) : null;
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.route, more, supply]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, more, supply]);
       if (key === lastPreview) return;
       lastPreview = key;
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
@@ -1876,10 +1878,13 @@ export function createUI(root, handlers) {
             el('b', {}, String(more.count)), more.diff ? el('em', {}, ` (${more.diff > 0 ? '+' : '−'}${Math.abs(more.diff)})`) : '')] : []),
           el('small', {}, more && more.ratio >= CONFIG.preview.moreRatio ? 'Mehr Gegner: mehr Munition nötig' : 'zur letzten Welle'))] : []),
         // QA 2026-12-01: time in reach on the weakest route, not the share of the path (towers at a junction count for every route).
-        ...(sec != null ? [el('span', { class: `chip cover${cover.low ? ' low' : ''}` },
+        // QA 2026-12-01: three levels – red below coverLowSeconds, orange below the guide value with advice, green from it.
+        ...(sec != null ? [el('span', { class: `chip cover ${cover.level ?? (cover.low ? 'low' : 'good')}` },
           el('span', {}, 'In Reichweite'), el('b', {}, `${sec} s`),
           el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm`
-            : `je Gegner · gut ab ${CONFIG.preview.coverGoodSeconds} s`))] : []),
+            : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${CONFIG.preview.coverGoodSeconds} s`
+              : `je Gegner · gut ab ${CONFIG.preview.coverGoodSeconds} s ✓`),
+          ...(cover.advice ? [el('small', { class: 'act' }, COVER_ADVICE[cover.advice])] : []))] : []),
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
         ...(supply ? [el('span', { class: `chip supply ${supply.ok ? 'ok' : 'low'}` },
           el('b', {}, supply.text), el('small', {}, supply.hint))] : []));

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.61.0',
+  version: '0.61.1',
 };
 
 export const CONFIG = {
@@ -587,7 +587,8 @@ export const CONFIG = {
 
   // Wave preview (QA): the strength chip turns orange from this ratio to the wave before.
   // moreRatio (QA 2026-12-01): the enemy count line turns orange from this growth on (more enemies = more ammo).
-  // coverGoodSeconds (QA 2026-12-01): guide value next to „In Reichweite“ – „20 s · gut ab 12 s“.
+  // coverGoodSeconds (QA 2026-12-01): guide value next to „In Reichweite“ – „20 s · gut ab 12 s“; below it orange
+  // „knapp“ with advice, from it green (coverageHint level).
   // QA 2026-12-01: tabsGap = free space (px) between the wave preview and the build tabs.
   preview: { strongRatio: 1.3, moreRatio: 1.15, coverGoodSeconds: 12, tabsGap: 12 },
   // --- End screen statistics (SL-011) -------------------------------------------
