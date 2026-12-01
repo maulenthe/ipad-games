@@ -1938,8 +1938,10 @@ export function createUI(root, handlers) {
         ? el('span', { class: 'chip head' }, el('span', { class: 'preview-label' }, label), ...piers.map((p) => el('i', {}, p)))
         : el('span', { class: 'preview-label' }, label);
       preview.replaceChildren(head,
-        ...items.map(({ type, count, byRoute }) => el('span', { class: `chip${CONFIG.enemies[type].boss ? ' is-boss' : ''}` }, enemyIcon(type),
+        // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.
+        ...items.map(({ type, count, byRoute, fresh }) => el('span', { class: `chip${CONFIG.enemies[type].boss ? ' is-boss' : ''}${fresh ? ' is-new' : ''}` }, enemyIcon(type),
           el('span', {}, CONFIG.enemies[type].boss ? `Boss: ${CONFIG.enemies[type].name}` : CONFIG.enemies[type].name), el('b', {}, `×${count}`),
+          ...(fresh ? [el('em', { class: 'new' }, 'neu')] : []),
           ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))),
         // QA: one glance tells whether the next wave is much stronger than the last one.
         // QA 2026-12-01: the strength counts HP only; the enemy count tells whether the ammo will last.

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.67.2',
+  version: '0.68.0',
 };
 
 export const CONFIG = {
@@ -197,14 +197,14 @@ export const CONFIG = {
     runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, hint: 'Der Standardgegner.' },
     swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, hint: 'Schnell und zahlreich. Fällt mit 1 Bolzen, braucht aber viel Munition.' },
     // armor: subtracted from every hit (VISION §7), at least combat.minDamage gets through.
-    flyer: { name: 'Flieger', hp: 16, speed: 1.6, gold: 4, leak: 1, radius: 0.27, air: true, hint: 'Fliegt. Dampfmörser und Flammenwerfer treffen ihn nicht. Baue Armbrüste.' },
+    flyer: { name: 'Flieger', hp: 16, speed: 1.6, gold: 4, leak: 1, radius: 0.27, air: true, hint: 'Fliegt und ist schneller als ein Läufer.' },
     shield: { name: 'Schildträger', hp: 24, speed: 1.1, gold: 6, leak: 1, radius: 0.3, shield: 30, hint: 'Sein Schild schluckt die ersten 30 Schaden (wächst mit der Welle).' },
     // heal: share of max HP per second for every other enemy within healRange (not itself).
-    healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, hint: 'Heilt Gegner in seiner Nähe. Schalte ihn zuerst aus (Zielmodus „Stärkster“ oder Scharfschütze).' },
+    healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, hint: 'Heilt Gegner in seiner Nähe.' },
     // Bosses (VISION §7): huge, armoured, release a swarm when they fall.
     colossus: { name: 'Dampfkoloss', hp: 220, speed: 0.55, gold: 120, leak: 5, radius: 0.62, armor: 4, boss: true, spawnOnDeath: [['swarm', 12]], hint: 'Boss: riesig, Panzerung 4, kostet 5 Leben. Lässt beim Tod 12 Schwärme frei.' },
     leviathan: { name: 'Eiserner Leviathan', hp: 450, speed: 0.45, gold: 300, leak: 10, radius: 0.78, armor: 6, boss: true, spawnOnDeath: [['swarm', 24], ['beetle', 4]], hint: 'Endboss: Panzerung 6, kostet 10 Leben. Lässt beim Tod 24 Schwärme und 4 Panzerkäfer frei.' },
-    beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben. Baue Dampfmörser.' },
+    beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben.' },
   },
   combat: {
     minDamage: 1, // armour never blocks a hit completely

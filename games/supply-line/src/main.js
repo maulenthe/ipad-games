@@ -6,7 +6,7 @@ import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf } from './sim/network.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
@@ -1278,7 +1278,7 @@ function updateUI() {
     if (news) ui.setWave(news, 'Zuerst lesen ›', true, true);
     else ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
-    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown, countChange(state.wave + 1, state), supplyPreview(state));
+    ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown, countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
@@ -1318,6 +1318,16 @@ function updateUI() {
     endRecord = updateRecord();
     openEndScreen();
   }
+}
+
+// Spielgefühl 2026-12-01: the preview marks enemy types the match has not met yet („neu“). Cached per wave.
+let freshOf = null;
+let freshWave = -1;
+let freshList = [];
+function freshMarked(items) {
+  if (freshOf !== state || freshWave !== state.wave) { freshOf = state; freshWave = state.wave; freshList = newEnemyTypes(state.wave + 1, state); }
+  for (const it of items) if (freshList.includes(it.type)) it.fresh = true;
+  return items;
 }
 
 // SL-024 part 2: after a defeat the map shows where the front broke and why (src/sim/breach.js).

@@ -5,7 +5,8 @@ import { def, centerOf } from './sim/network.js';
 import { findTarget } from './sim/combat.js';
 import { towerStats, signalFactor, tiersOf } from './sim/towers.js';
 import { hasTech, techAllowed } from './sim/tech.js';
-import { wavePreview } from './sim/waves.js';
+import { newEnemyTypes } from './sim/waves.js';
+import { counterTip } from './sim/stats.js';
 import { learnBlock } from './sim/learn.js';
 import { missingLink, linkAdvice } from './sim/supply.js';
 
@@ -108,6 +109,15 @@ export function warning(state, front = null) {
   return null;
 }
 
+/**
+ * Spielgefühl 2026-12-01 (own play test, Kohlental Welle 8): the tip for a new enemy names what it does and a
+ * counter this map offers (counterTip). Before, the Panzerkäfer asked for Dampfmörser on a map without them.
+ */
+export function newEnemyText(state, type, wave) {
+  const e = CONFIG.enemies[type];
+  return `Neu in Welle ${wave}: ${e.name}. ${e.hint} ${counterTip(state, type)}`;
+}
+
 /** All context tips that fit the moment, most important first: [{ id, text }]. */
 /**
  * Art 2026-11-30: does warning w mean tower b? The tower panel shows a warning only for its own tower;
@@ -134,13 +144,8 @@ export function tipCandidates(state, tool = null) {
   const build = state.phase === 'build';
   if (build && state.wave > 0) {
     const next = state.wave + 1;
-    const seen = new Set();
-    for (let n = 1; n < next; n++) for (const p of wavePreview(n, 1, state)) seen.add(p.type);
-    const fresh = wavePreview(next, 1, state).find((p) => !seen.has(p.type));
-    if (fresh) {
-      const e = CONFIG.enemies[fresh.type];
-      out.push({ id: `enemy:${fresh.type}`, text: `Neu in Welle ${next}: ${e.name}. ${e.hint}` });
-    }
+    const fresh = newEnemyTypes(next, state)[0];
+    if (fresh) out.push({ id: `enemy:${fresh}`, text: newEnemyText(state, fresh, next) });
   }
   if (build && !tool) {
     if (state.wave >= 3 && state.wave <= 6 && !has('lab')) {

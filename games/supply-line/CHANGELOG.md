@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.68.0 – 2026-12-01 · Neuer Gegner, passender Rat
+- **„Neu“ in der Wellen-Vorschau:** Kommt eine Gegnerart zum ersten Mal, trägt ihre Zeile in der Vorschau ein goldenes Schild „neu“. Im Kohlental siehst du so vor Welle 8: Jetzt kommen Panzerkäfer.
+- **Rat passt zur Karte:** Der Tipp „Neu in Welle 8: Panzerkäfer“ sagt jetzt, was du auf dieser Karte dagegen tust: „Baue Armbrüste mit „Durchschlag“ …“. Vorher riet er im Kohlental zu Dampfmörsern, die es dort nicht gibt. Dasselbe gilt für Flieger, Heiler und alle anderen Gegner auf allen 5 Karten.
+
 ## v0.67.2 – 2026-12-01 · Warnung an der Ecke
 - **Turm ohne Munition:** Das Warnzeichen ⚠ sitzt jetzt als kleine Plakette an der oberen rechten Ecke des Turms. Vorher war es so groß wie der Turm und lag mitten auf ihm. Jetzt erkennst du auch mit Warnung, welcher Turm es ist (Armbrust, Mörser, Flamme oder Tesla).
 - Das Zeichen ist auf jedem Zoom mindestens 16 px groß und deckt höchstens ein Viertel des Turms. Es liegt über allen Gebäuden, kein Nachbar verdeckt es.

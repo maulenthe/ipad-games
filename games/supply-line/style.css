@@ -440,6 +440,9 @@ textarea {
 .bc-facts { display: flex; flex-wrap: wrap; gap: 4px; }
 .bc-facts i { font-style: normal; font-size: 12px; padding: 2px 6px; border-radius: 8px; background: var(--subtle); color: var(--muted); }
 .preview .chip.is-boss span { color: var(--danger); font-weight: 700; }
+/* Spielgefühl 2026-12-01: an enemy type this match has not met yet – gold „neu“ badge (theme tokens only). */
+.preview .chip .new { font-style: normal; font-size: 11px; font-weight: 800; line-height: 16px; padding: 0 6px; margin-left: 2px;
+  border-radius: 8px; background: var(--gold); color: var(--bg); text-transform: uppercase; letter-spacing: .05em; }
 
 /* --- Wave banner --- */
 .banner {

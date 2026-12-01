@@ -101,6 +101,18 @@ export function wavePreview(num, routes = 1, ctx) {
 }
 
 /**
+ * Spielgefühl 2026-12-01: enemy types of wave num that no earlier wave of this match had (the preview marks
+ * them „neu“, the tip names them with a counter this map offers). Returns an array of type ids, wave order.
+ */
+export function newEnemyTypes(num, ctx) {
+  const seen = new Set();
+  for (let n = 1; n < num; n++) for (const g of waveGroups(n, ctx)) seen.add(g.type);
+  const out = [];
+  for (const g of waveGroups(num, ctx)) if (!seen.has(g.type) && !out.includes(g.type)) out.push(g.type);
+  return out;
+}
+
+/**
  * Strength of a wave: total enemy HP (shields included) with the wave and map HP factors.
  * The difficulty factor is the same for all waves of a match, so ratios between waves ignore it.
  */
