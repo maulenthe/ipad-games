@@ -2,10 +2,10 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
-import { getMap, TERRAIN, gatesOf } from './sim/map.js';
+import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
 import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
-import { capOf } from './sim/tech.js';
+import { capOf, terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
@@ -728,11 +728,12 @@ function tree(g, x, y, s, color) {
  * Ground: a few very soft patches, nothing else (Art 2026-11-30, Mini Metro: the ground is quiet –
  * network, buildings and goods are the brightest things on the map).
  */
-function drawGroundPatches(g, map, T) {
+function drawGroundPatches(g, map, T, unused) {
   const D = THEME.decor;
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
-      if (map.terrainAt(col, r) !== TERRAIN.ground) continue;
+      const t = map.terrainAt(col, r);
+      if (t !== TERRAIN.ground && !unused.has(TERRAIN_NAMES[t])) continue;
       const h = tileHash(col, r, 1);
       if (h > 0.22) continue;
       g.fillStyle = h < 0.11 ? D.patchLight : D.patchDark;
@@ -805,7 +806,11 @@ function drawBridge(g, map, col, r, T) {
   if (wet(col + 1, r)) g.fillRect(x + T - w, y, w, T);
 }
 
-export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
+/**
+ * unused: Set of resource terrain names this match never uses (terrainUnused) – drawn as plain ground, so the map
+ * shows only what the player can work (Lesbarkeit 2026-12-01: Kohlental showed 4 grey fields without use).
+ */
+export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -815,7 +820,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
   g.fillStyle = THEME.ground;
   g.fillRect(0, 0, W, H);
-  drawGroundPatches(g, map, T);
+  drawGroundPatches(g, map, T, unused);
 
   const pattern = {
     [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water', [TERRAIN.bridge]: 'bridge',
@@ -824,7 +829,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
-      if (!kind) continue;
+      if (!kind || unused.has(kind)) continue;
       g.fillStyle = THEME.terrain[kind][0];
       g.fillRect(col * T, r * T, T, T);
     }
@@ -833,7 +838,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE) {
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
-      if (!kind) continue;
+      if (!kind || unused.has(kind)) continue;
       const x = col * T;
       const y = r * T;
       const mark = THEME.terrain[kind][1];
@@ -1134,7 +1139,10 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let dpr = 1;
   let terrain = {}; // scale -> canvas
-  let terrainMap = null;
+  let terrainMap = null; // map id + unused fields of the cached terrain layer
+  let terrainState = null;
+  let terrainMapId = null;
+  let terrainUnusedSet = new Set();
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
   const appeared = new Map();
@@ -1987,11 +1995,18 @@ export function createRenderer(canvas) {
       const alive = new Set(state.buildings.map((b) => b.id));
       for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
     }
-    if (terrainMap !== state.mapId) { terrain = {}; terrainMap = state.mapId; }
+    // Unused fields depend on map and rules only (fixed per match): check again for a new state or map.
+    if (terrainState !== state || terrainMapId !== state.mapId) {
+      terrainState = state;
+      terrainMapId = state.mapId;
+      const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
+      const key = `${state.mapId}|${[...unused].join(',')}`;
+      if (terrainMap !== key) { terrain = {}; terrainMap = key; terrainUnusedSet = unused; }
+    }
     zoomNow = cam.zoom;
     const want = cam.zoom * dpr;
     const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
-    terrain[scale] ??= buildTerrainLayer(map, T, scale);
+    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = THEME.bg;

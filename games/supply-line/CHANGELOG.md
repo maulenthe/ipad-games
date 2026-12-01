@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.63.0 – 2026-12-01 · Die Karte zeigt nur, was du nutzt
+- **Ruhigere Karte:** Rohstofffelder, die du auf einer Kampagnenkarte nie nutzen kannst, sind jetzt normaler Boden. Kohlental zeigt nur noch Wald, denn hier baust du nur Kette A. Vorher lagen 4 graue Felder (Erz, Kohle, Öl, Kupfer) ohne Nutzen auf der Karte. Auf der Messingküste fällt das Kupferfeld weg.
+- **Mehr Bauplatz:** Auf diesem Boden baust du Türme, Werkstätten und Depots wie überall.
+- **Kampagne:** Das Kartenbild jeder Karte zeigt dieselben Felder wie die Partie. Im freien Spiel bleiben alle Felder.
+
 ## v0.62.0 – 2026-12-01 · Serie ohne Verlust
 - **Wellen in Folge ohne Verlust:** Hältst du 2 oder mehr Wellen nacheinander ohne Leben-Verlust, zeigt die Bilanz oben einen grünen Chip „✓ 3 ohne Verlust“. Im Tutorial steht die Serie in der Meldung „Welle 3 geschafft“. Verlierst du ein Leben, beginnt die Serie neu. So spürst du, dass deine Verteidigung steht, und der Stern für wenig Verluste bleibt im Blick.
 

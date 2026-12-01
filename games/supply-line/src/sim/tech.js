@@ -17,6 +17,25 @@ export function techAllowed(state, id) {
   return !list || list.includes(id);
 }
 
+/** Research node an extractor of resource terrain `name` needs (null for forest and unknown names). */
+let extractorTech = null;
+function techOfTerrain(name) {
+  if (!extractorTech) {
+    extractorTech = {};
+    for (const d of Object.values(CONFIG.buildings)) if (d.terrain && !(d.terrain in extractorTech)) extractorTech[d.terrain] = d.tech ?? null;
+  }
+  return extractorTech[name] ?? null;
+}
+
+/**
+ * Lesbarkeit 2026-12-01 (own play test, first minute on Kohlental): resource terrain this match never uses – its
+ * extractor needs research the campaign map does not offer. Such a field is plain ground: buildable and drawn as ground.
+ */
+export function terrainUnused(state, name) {
+  const t = techOfTerrain(name);
+  return !!t && !hasTech(state, t) && !techAllowed(state, t);
+}
+
 /**
  * Can the player use tower `type` on this map (QA 2026-12-01: defeat tips name only usable towers)?
  * 'have' = buildable now, 'research' = needs a node this match still offers, 'none' = not on this map.

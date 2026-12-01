@@ -6,6 +6,7 @@ import { def, centerOf, getNetwork, networkWith } from './sim/network.js';
 import { checkPlacement, isAvailable } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
+import { terrainUnused } from './sim/tech.js';
 
 const P = CONFIG.netplan;
 
@@ -13,16 +14,19 @@ const P = CONFIG.netplan;
 const EXTRACTOR = {};
 for (const [type, d] of Object.entries(CONFIG.buildings)) if (d.terrain && !EXTRACTOR[d.terrain]) EXTRACTOR[d.terrain] = type;
 
-/** Per map: 1 = buildable ground within P.pathNear tiles of the path (a tower spot). */
+/** Per map: 1 = buildable ground within P.pathNear tiles of the path (a tower spot). Unused resource fields count as ground. */
 const pathNearCache = new Map();
-function pathNearGrid(map) {
-  let g = pathNearCache.get(map.id);
+function pathNearGrid(state, map) {
+  const unused = TERRAIN_NAMES.map((name) => terrainUnused(state, name));
+  const key = `${map.id}|${unused.map(Number).join('')}`;
+  let g = pathNearCache.get(key);
   if (g) return g;
   g = new Uint8Array(map.cols * map.rows);
   const n = P.pathNear;
   for (let r = 0; r < map.rows; r++) {
     for (let c = 0; c < map.cols; c++) {
-      if (map.terrainAt(c, r) !== TERRAIN.ground) continue;
+      const t = map.terrainAt(c, r);
+      if (t !== TERRAIN.ground && !unused[t]) continue;
       search: for (let dr = -n; dr <= n; dr++) {
         for (let dc = -n; dc <= n; dc++) {
           if (map.terrainAt(c + dc, r + dr) === TERRAIN.path) { g[r * map.cols + c] = 1; break search; }
@@ -30,7 +34,7 @@ function pathNearGrid(map) {
       }
     }
   }
-  pathNearCache.set(map.id, g);
+  pathNearCache.set(key, g);
   return g;
 }
 
@@ -61,7 +65,7 @@ export function depotGain(state, type, col, row) {
   const map = getMap(state.mapId);
   const before = getNetwork(state);
   const after = networkWith(state, { id: -1, type, col, row, level: 1 });
-  const near = pathNearGrid(map);
+  const near = pathNearGrid(state, map);
   const had = coveredResources(state, map, before);
   const gain = { connected: after.depotById.has(-1), tiles: [], count: 0, pathSpots: 0, resources: {}, newResources: [], online: [] };
   for (let r = 0; r < map.rows; r++) {
@@ -109,7 +113,7 @@ export function depotSuggestions(state, type = 'depot') {
   if (!d?.depot) return [];
   const map = getMap(state.mapId);
   const net = getNetwork(state);
-  const near = pathNearGrid(map);
+  const near = pathNearGrid(state, map);
   const had = coveredResources(state, map, net);
   const cols = map.cols;
   const covered = new Uint8Array(cols * map.rows);

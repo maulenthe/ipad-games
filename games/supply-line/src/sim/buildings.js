@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { getMap, TERRAIN, TERRAIN_NAMES } from './map.js';
 import { getNetwork, def } from './network.js';
-import { hasTech, techAllowed } from './tech.js';
+import { hasTech, techAllowed, terrainUnused } from './tech.js';
 import { learnBlock } from './learn.js';
 
 export function kindOf(type) {
@@ -88,7 +88,7 @@ export function checkPlacement(state, type, col, row) {
   if (buildingAt(state, col, row)) return { ok: false, reason: 'Das Feld ist belegt' };
   if (d.terrain) {
     if (t !== TERRAIN[d.terrain]) return { ok: false, reason: `${d.name} nur auf ${terrainLabel(d.terrain)}` };
-  } else if (t !== TERRAIN.ground) {
+  } else if (t !== TERRAIN.ground && !terrainUnused(state, TERRAIN_NAMES[t])) {
     return { ok: false, reason: `Rohstofffeld (${terrainLabel(TERRAIN_NAMES[t])}). Baue hier nur das passende Rohstoffgebäude.` };
   }
   if (!getNetwork(state).covered(col, row)) {
