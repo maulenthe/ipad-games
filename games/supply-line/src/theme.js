@@ -55,6 +55,12 @@ export const THEME = {
   suggestFill: 'rgba(255,211,107,0.16)',
   route: 'rgba(241,237,228,0.85)',
 
+  // QA 2026-12-01: campaign map plan – few, clear colours (path light, gates red, HQ gold, water blue).
+  plan: {
+    ground: '#252d27', forest: '#2f4538', field: '#3a3d3c', water: '#2f6b80', path: '#e2cfa8',
+    bridge: '#d4a24c', hq: '#ffd36b', hqRim: '#121613', gate: '#e5604f', gateRim: '#f1ede4',
+  },
+
   // --- Content colours --------------------------------------------------------
   terrain: {
     forest: ['#2b3f32', '#3b5a45'], // flat patina-green wood (~25 %), big quiet trees

@@ -10,6 +10,7 @@ import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, ammoComing } from './marks.js';
+import { mapPlan, PLAN } from './mapplan.js';
 import { mapFields, fieldSignState } from './sim/fields.js';
 
 /** Resource terrain -> good icon (SL-023 suggestion markers). */
@@ -1078,20 +1079,53 @@ export function drawEmblem(ctx, size, t) {
   ctx.restore();
 }
 
-/** Small map picture for the map choice: terrain, paths and the HQ, w css px wide (2× pixels). */
-export function drawMapPreview(canvas, mapId, w) {
-  const map = getMap(mapId);
-  const T = CONFIG.world.tile;
-  const scale = w / (map.cols * T);
-  const h = Math.round(map.rows * T * scale);
-  canvas.width = w * 2;
-  canvas.height = h * 2;
+/**
+ * QA 2026-12-01: campaign map picture as a plan (mapPlan): the whole map at height h, path light, gates red,
+ * HQ gold, water blue. The width follows the map (40 × 26 → about 1.5 × h).
+ */
+export function drawMapPlan(canvas, mapId, h) {
+  const P = CONFIG.campaign.pic;
+  const C = THEME.plan;
+  const plan = mapPlan(mapId);
+  const k = h / plan.rows; // px per tile
+  const w = Math.round(plan.cols * k);
+  const dpr = 2;
+  canvas.width = w * dpr;
+  canvas.height = Math.round(h * dpr);
   canvas.style.width = `${w}px`;
   canvas.style.height = `${h}px`;
   const g = canvas.getContext('2d');
-  g.drawImage(buildTerrainLayer(map, T, scale * 2), 0, 0);
-  g.scale(scale * 2, scale * 2);
-  drawBuildingShape(g, 'hq', map.hq.col * T, map.hq.row * T, T * 2);
+  g.scale(dpr, dpr);
+  g.fillStyle = C.ground;
+  g.fillRect(0, 0, w, h);
+  const colour = [null, C.forest, C.field, C.water, C.path, C.bridge];
+  for (let kind = 1; kind < colour.length; kind++) {
+    g.fillStyle = colour[kind];
+    // The path is one tile wide – at least P.pathMin px, so it reads as a line.
+    const pad = kind === PLAN.path ? Math.max(0, (P.pathMin - k) / 2) : 0;
+    for (let r = 0; r < plan.rows; r++) {
+      for (let c = 0; c < plan.cols; c++) {
+        if (plan.cells[r * plan.cols + c] !== kind) continue;
+        g.fillRect(c * k - pad, r * k - pad, k + 2 * pad + 0.5, k + 2 * pad + 0.5);
+      }
+    }
+  }
+  const hs = Math.max(P.hqMin, plan.hq.size * k);
+  const hx = (plan.hq.col + plan.hq.size / 2) * k - hs / 2;
+  const hy = (plan.hq.row + plan.hq.size / 2) * k - hs / 2;
+  g.fillStyle = C.hqRim;
+  g.fillRect(hx - 1.5, hy - 1.5, hs + 3, hs + 3);
+  g.fillStyle = C.hq;
+  g.fillRect(hx, hy, hs, hs);
+  const gr = Math.max(P.gate, P.gateTiles * k);
+  for (const gt of plan.gates) {
+    const x = Math.min(w - gr - 1, Math.max(gr + 1, gt.x * k));
+    const y = Math.min(h - gr - 1, Math.max(gr + 1, gt.y * k));
+    g.fillStyle = C.gateRim;
+    g.beginPath(); g.arc(x, y, gr + 1.5, 0, TAU); g.fill();
+    g.fillStyle = C.gate;
+    g.beginPath(); g.arc(x, y, gr, 0, TAU); g.fill();
+  }
 }
 
 // --- Renderer ------------------------------------------------------------------

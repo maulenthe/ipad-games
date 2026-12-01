@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.60.6',
+  version: '0.60.7',
 };
 
 export const CONFIG = {
@@ -672,6 +672,9 @@ export const CONFIG = {
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
+    // QA 2026-12-01: map picture as a plan (whole map, path light, gates red, HQ gold, water blue).
+    // h: picture height in px (campaign list); gate (radius), hqMin, pathMin: minimum mark sizes in px.
+    pic: { h: 78, gate: 4.5, gateTiles: 1.1, hqMin: 9, pathMin: 2.5 },
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
   menu: {

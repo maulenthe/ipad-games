@@ -30,7 +30,7 @@ test('every campaign map names its new idea in one short line', () => {
 test('the victory end screen has a main button „Weiter: <Karte>“ with preview and challenge', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /`Weiter: Karte \$\{n\.no\} · \$\{n\.name\} ›`/);
-  assert.match(ui, /drawMapPreview\(pic, n\.id/);
+  assert.match(ui, /drawMapPlan\(pic, n\.id/); // QA 2026-12-01: the same plan as in the campaign
   assert.match(ui, /opts\.next \? nextButton\(opts\.next\)/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /next: nextView\(\)/);

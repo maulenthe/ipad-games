@@ -1,7 +1,7 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { toastShift, toastFitsAbove, bottomRoom } from './dodge.js';
-import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from './render.js';
+import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './render.js';
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
@@ -1231,15 +1231,14 @@ export function createUI(root, handlers) {
     let pick = handlers.suggestMap(diff);
     const cards = maps.map((m, i) => {
       const pic = el('canvas', { class: 'map-pic' });
-      drawMapPreview(pic, m.id, 300);
-      pic.style.width = ''; // size from style.css: a compact, cropped preview (QA 2026-11-30)
-      pic.style.height = '';
+      // QA 2026-12-01: the whole map as a plan (path, gates, HQ, water), so its idea shows at one look.
+      drawMapPlan(pic, m.id, CONFIG.campaign.pic.h);
       const info = el('span', { class: 'rec' }, '');
       const st = el('span', { class: 'card-stars' });
       // Third star: the map challenge is visible before the start (FEEDBACK Gesellschafter 2026-11-30).
       const chal = el('span', { class: 'card-chal' });
       const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
-        el('span', { class: 'card-head' }, el('span', { class: 'map-no' }, `Karte ${i + 1}`), st), pic, el('b', {}, m.name),
+        pic, el('span', { class: 'card-title' }, el('b', {}, m.name), el('span', { class: 'map-no' }, `Karte ${i + 1}`), st),
         el('span', { class: 'blurb' }, m.blurb), chal, info);
       return { card, info, st, chal, m };
     });
@@ -1515,7 +1514,7 @@ export function createUI(root, handlers) {
    */
   function nextButton(n) {
     const pic = el('canvas', { class: 'next-pic' });
-    drawMapPreview(pic, n.id, 84);
+    drawMapPlan(pic, n.id, 56); // the same plan as in the campaign
     return el('button', { class: 'btn primary next-map', onclick: () => { modalLocked = false; closeModal(); n.start(); } },
       pic,
       el('span', { class: 'next-text' },

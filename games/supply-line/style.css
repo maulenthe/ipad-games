@@ -694,15 +694,22 @@ textarea {
 .btn.primary { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
 
 /* --- Map choice (SL-012) --- */
-/* QA 2026-11-30: 3 compact cards per row (5 maps in 2 rows), difficulty and start in a fixed footer. */
-.panel.maps { width: min(980px, 96vw); max-height: 92vh; }
-.map-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 0; }
-.maps .map-card { gap: 4px; padding: 8px 10px; }
-.maps .card-head { display: flex; justify-content: space-between; align-items: center; }
-.maps .card-stars { font-size: 18px; min-height: 18px; line-height: 1; }
-.maps .map-card .blurb { font-size: 14px; line-height: 1.3; -webkit-line-clamp: 4; }
-/* QA 2026-11-30: the whole blurb (up to 4 lines) fits – the preview gives the room. */
-.maps .map-card .map-pic { height: 38px; }
+/* QA 2026-12-01: one row per map – plan picture (whole map, CONFIG.campaign.pic.h px high) | name and idea | number, stars,
+   goals. 5 maps fit at 1180 × 820 without scrolling; difficulty and start in a fixed footer. */
+.panel.maps { width: min(980px, 96vw); max-height: 96vh; }
+.map-cards { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
+.maps .map-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(250px, 34%); grid-template-rows: auto auto 1fr;
+  column-gap: 14px; row-gap: 2px; padding: 6px 12px 6px 6px; align-items: start;
+}
+.maps .map-card .map-pic { grid-column: 1; grid-row: 1 / 4; width: auto; border-radius: 8px; align-self: center; }
+.maps .card-title { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: 10px; }
+.maps .card-stars { margin-left: auto; font-size: 18px; min-height: 18px; line-height: 1; }
+.maps .map-card.locked .card-title b { color: var(--muted); }
+.maps .map-card .blurb { grid-column: 2; grid-row: 2 / 4; font-size: 14px; line-height: 1.3; -webkit-line-clamp: 3; }
+.maps .map-card .card-chal { grid-column: 3; grid-row: 1 / 3; padding-top: 3px; }
+.maps .map-card .rec { grid-column: 3; grid-row: 3; }
+.maps .map-card.locked .map-pic { opacity: .72; filter: grayscale(.3); } /* pale, but readable */
 /* QA 2026-12-01: difficulty text and the „Spielstand“ warning in one line, so 5 cards fit at 1180 × 820. */
 .maps-foot .diff-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .maps-foot .diff-line .diff-blurb { margin-top: 6px; }

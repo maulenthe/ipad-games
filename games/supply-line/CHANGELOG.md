@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.60.7 – 2026-12-01 · Kampagne mit klaren Karten-Plänen
+- **Jede Karte als Plan:** Im Fenster „Kampagne“ steht jede Karte in einer eigenen Zeile mit einem großen Bild der ganzen Karte. Der Pfad ist hell, die Tore sind rot, das HQ ist gold, Wasser ist blau. So siehst du sofort, was die Karte anders macht: 2 Stege an der Messingküste, den Fluss mit Brücken am Rostfluss, 2 Tore im Eisenkessel.
+- **Gesperrte Karten lesbar:** Ihr Bild ist blasser, aber du erkennst Pfad, Tore und HQ.
+- **Alles auf einen Blick:** Name, Idee, Sterne, Sternziele und Herausforderung stehen neben dem Bild. Alle 5 Karten passen ohne Scrollen auf den Bildschirm.
+- Der Knopf „Weiter: Karte …“ nach dem Sieg zeigt denselben Plan.
+
 ## v0.60.6 – 2026-12-01 · Neuer Turm ohne falschen Alarm
 - **„Bolzen unterwegs“ statt Rot:** Baust du einen Turm, bringt das Netz seine erste Munition. Bisher stand dabei sofort ein rotes ⚠ über dem Turm und im Panel „Keine Bolzen. Prüfe den Nachschub!“. Jetzt zeigt das Panel in der Bauphase grau „Bolzen unterwegs“ (bei anderen Türmen „Granaten unterwegs“ usw.). Auf der Karte siehst du nur den Füllbalken, ohne ⚠ und ohne roten Ring.
 - **Echter Mangel bleibt rot:** Ist keine Munition unterwegs oder läuft eine Welle, warnt der Turm wie bisher.
