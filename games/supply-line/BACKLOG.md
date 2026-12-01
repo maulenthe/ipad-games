@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.63.2:** Boss-Zeile der Wellen-Vorschau hat die Klasse `chip is-boss` statt `boss` (die Regel `.boss` gilt nur für den Boss-Lebensbalken; QA, Lesbarkeit).
 > **Stand v0.63.1:** Richtwert „In Reichweite“ je Welle: bis Welle 3 gut ab 8 s, danach 12 s (`coverGoal` in `sim/breach.js`, `preview.coverEarly`). Messung Kohlental Normal: 2 Armbrüste 9,6 s halten Welle 1–3 ohne Verlust, Welle 4 −6 ♥; 3 Armbrüste 13,3 s halten bis Welle 5 (eigener Spieltest, Spielgefühl: kein Widerspruch zum Tutorial).
 > **Stand v0.63.0:** Kampagne: Rohstofffelder ohne Kette auf der Karte sind Boden (`terrainUnused` in `sim/tech.js`; Placement, Terrain-Schicht, Kartenbild, Turm-Plätze). Kohlental zeigt nur Wald (eigener Spieltest erste Minute, Grafik, Lesbarkeit).
 > **Stand v0.62.0:** Bilanz zeigt die Serie „✓ N ohne Verlust“ ab 2 Wellen (`clean` in `waveReport`, Wert `stats.cleanStreak`; Spielgefühl, Erfolg spürbar).
@@ -170,6 +171,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA-Befund Boss-Zeile springt aus der Vorschau: Klasse `is-boss`, Test `boss-chip.test.js`. (v0.63.2)
 - Spielgefühl Forschung: Feld-Schild springt auf beim Freischalten (`signSeen`/`signOpened` in `render.js`), Meldung nennt neue Felder, `fieldSignState` „hidden“ ohne Kette auf der Kampagnenkarte; Tests in `field-signs.test.js`. (v0.60.0)
 - CEO-Befund „Kartenstart wirkt leer“: Feld-Schilder (`mapFields`/`fieldSignState` in `sim/fields.js`, `drawFieldSigns` in `render.js`), Test `field-signs.test.js`. (v0.59.0)
 - Balance Eisenkessel-Herausforderung: `maxTowers 8`. Bot-Tests in `eisenkessel.test.js`: `BOTH_E` bricht sie, `LEAN_E` hält sie und gewinnt mit Leben-Stern, `LEAN_BOWS_E` (falsche Mischung) hält schlechter. (v0.57.1)

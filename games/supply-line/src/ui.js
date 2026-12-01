@@ -1869,7 +1869,7 @@ export function createUI(root, handlers) {
         ? el('span', { class: 'chip head' }, el('span', { class: 'preview-label' }, label), ...piers.map((p) => el('i', {}, p)))
         : el('span', { class: 'preview-label' }, label);
       preview.replaceChildren(head,
-        ...items.map(({ type, count, byRoute }) => el('span', { class: `chip${CONFIG.enemies[type].boss ? ' boss' : ''}` }, enemyIcon(type),
+        ...items.map(({ type, count, byRoute }) => el('span', { class: `chip${CONFIG.enemies[type].boss ? ' is-boss' : ''}` }, enemyIcon(type),
           el('span', {}, CONFIG.enemies[type].boss ? `Boss: ${CONFIG.enemies[type].name}` : CONFIG.enemies[type].name), el('b', {}, `×${count}`),
           ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))),
         // QA: one glance tells whether the next wave is much stronger than the last one.

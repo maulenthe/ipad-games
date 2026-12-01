@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.63.2 – 2026-12-01 · Boss-Zeile in der Vorschau
+- **Boss-Welle lesbar:** Vor der Boss-Welle steht „Boss: Dampfkoloss“ jetzt als rote Zeile in der Wellen-Vorschau, wie jede andere Gegner-Zeile. Vorher sprang die Zeile als roter Balken aus der Vorschau heraus und verdeckte „Flieger“ und „Panzerkäfer“.
+
 ## v0.63.1 – 2026-12-01 · Richtwert passt zur Welle
 - **Kein falscher Alarm am Anfang:** Vor den Wellen 1 bis 3 gilt „In Reichweite“ schon ab 8 s als gut. Mit den 2 Armbrüsten aus dem Tutorial (10 s) zeigt die Vorschau jetzt grün „gut ab 8 s ✓“. Vorher stand dort orange „knapp“ mit dem Rat „Baue eine Armbrust“, obwohl das Tutorial gerade ein Depot verlangt und die Wellen 1 bis 3 ohne Verlust gehen.
 - **Ab Welle 4 gilt wieder 12 s:** Dann kommt der Schwarm. Mit 10 s verlierst du dort 6 Leben, darum warnt die Vorschau jetzt genau vor dieser Welle.
