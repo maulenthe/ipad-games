@@ -7,6 +7,12 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA, 2026-12-01) Kohlental, Normal, Wellen 2–7: Ich baue nur Armbrüste (17 Türme, 1 Sägewerk, 1 Werkstatt). Erst der Bericht nach der Welle sagt „Versorgung 20 %“. Beim Bauen sehe ich nicht, ob meine Werkstätten genug Bolzen für einen weiteren Turm machen. Der Bau-Hinweis sagt nur „Armbrust: 1 Bolzen pro Schuss“. Erwartung: Vor dem Bau sehe ich, was der Turm vom Nachschub braucht (Design-Grundsatz 8). Das ist der Kern des Nachschub-Puzzles. Vorschlag: Zeige im Bau-Hinweis eine Bolzen-Bilanz als Balken, z. B. „Bolzen: Werkstätten 60/min · Türme 220/min → mit diesem Turm 330/min“. Färbe den Balken rot, wenn der Bedarf größer ist als die Herstellung.
+
+- [ ] [NORMAL] (QA, 2026-12-01) Turm-Panel einer Armbrust nach Welle 4: Die Zeile „Verbrauch“ sagt „1/Schuss · 24/min“. Die Ausbau-Karte daneben sagt „109 → 147 /min“. Ich sehe zwei Zahlen für denselben Wert und weiß nicht, welche gilt. Erwartung: Ich verstehe jede Zahl ohne Raten. Vorschlag: Schreibe im Panel „zuletzt 24/min · höchstens 109/min“. Schreibe auf dem Kupfer-Chip der Ausbau-Karte „höchstens“ oder „bei Dauerfeuer“.
+
+- [ ] [NORMAL] (QA, 2026-12-01) Wellen-Bericht nach Welle 6 mit Leben-Verlust: Der Titel „Welle 6 überstanden · −10 ♥“ stößt an das Wort „Bilanz“ („−10 ♥Bilanz“). Die Zeile „Engpass: Eine Armbrust stand 100 s ohne Bolzen“ nennt nur einen Turm. Auf der Karte zeigen aber fast alle Türme ein Warndreieck. Erwartung: Der Bericht zeigt das ganze Problem auf einen Blick. Vorschlag: Setze „Bilanz“ in eine eigene Zeile oder lass das Wort weg, wenn der Titel lang ist. Schreibe im Engpass die Anzahl, z. B. „14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)“.
+
 - [ ] [NORMAL] (QA, 2026-12-01) Hauptmenü → „Anleitung“: Das Fenster zeigt 11 Textpunkte ohne Icons und ohne Bild. Die Ketten A–D stehen nur als Satz in Punkt 9. Der Knopf „Zurück“ liegt unter dem Fensterrand, ich muss erst scrollen. Erwartung: Ich verstehe die Nachschub-Kette auf einen Blick (Design-Grundsatz 9). Vorschlag: Zeige je Kette eine Icon-Zeile mit Pfeilen, z. B. Wald → Sägewerk → Holz → Werkstatt → Bolzen → HQ → Armbrust. Kürze die Punkte auf je einen Satz. Setze ein ✕ oben rechts, das immer sichtbar ist.
 
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
