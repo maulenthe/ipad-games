@@ -401,6 +401,41 @@ export function createUI(root, handlers) {
     alarmArrow.style.transform = `rotate(${a.angle}rad)`;
     if (alarmText.textContent !== a.text) alarmText.textContent = a.text;
   }
+  // QA 2026-12-01 (Eisenkessel): gate signs at the screen edge (src/gatesign.js). Tap: the camera glides to the gate.
+  const gateEls = [];
+  let lastGates = '';
+  function setGateSigns(list) {
+    const key = list.map((g) => `${g.route}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle * 20)}|${g.name}`).join(';');
+    if (key === lastGates) return;
+    lastGates = key;
+    while (gateEls.length < list.length) {
+      const arr = el('i', { class: 'garr' });
+      const name = el('b', {});
+      const btn = el('button', { class: 'gate-sign hidden', onclick: () => handlers.onGateSign?.(btn.dataset.route | 0) },
+        arr, el('span', { class: 'gheart' }, '♥'), name);
+      gateEls.push({ btn, arr, name });
+      root.insertBefore(btn, alarmBtn);
+    }
+    gateEls.forEach((g, i) => {
+      const s = list[i];
+      g.btn.classList.toggle('hidden', !s);
+      if (!s) return;
+      g.btn.dataset.route = String(s.route);
+      g.btn.setAttribute('aria-label', `Zum ${s.name}`);
+      g.btn.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;
+      g.arr.style.transform = `rotate(${s.angle}rad)`;
+      if (g.name.textContent !== s.name) g.name.textContent = s.name;
+    });
+  }
+  /** Screen rects of open cards and the wave preview (gate signs move off them) and of the building panel (signs under it hide). */
+  function cardRects() {
+    const o = root.getBoundingClientRect();
+    // The building panel (right) is tall: a sign under it is dropped, not moved (drop).
+    return [unlockCard, coach, preview, info].filter((n) => !n.classList.contains('hidden')).map((n) => {
+      const r = n.getBoundingClientRect();
+      return { left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top, drop: n === info };
+    });
+  }
   function flashHurt() {
     hurt.classList.remove('on');
     void hurt.offsetWidth; // restart the animation
@@ -1649,6 +1684,8 @@ export function createUI(root, handlers) {
     uiRect,
     setBoss,
     setAlarm,
+    setGateSigns,
+    cardRects,
     flashHurt,
     setDev,
     setInfo,

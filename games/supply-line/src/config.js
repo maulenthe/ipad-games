@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.57.3',
+  version: '0.58.0',
 };
 
 export const CONFIG = {
@@ -64,6 +64,10 @@ export const CONFIG = {
     inset: { top: 84, bottom: 176, side: 62 }, // px: the arrow stays inside the HUD and the build bar
     gateView: 0.3, // tap on the arrow: the gate sits this share of the screen away from the centre
   },
+  // QA 2026-12-01 (Eisenkessel): sign at the screen edge while a gate is off screen (src/gatesign.js).
+  // halfW/halfH: half size of the sign in px (style.css .gate-sign), gap: px to an open card or another sign,
+  // inset: px the sign stays inside the alarm box at the sides.
+  gateSign: { name: 'Tor', halfW: 62, halfH: 20, gap: 8, inset: 12 },
   // Defeat on the map (SL-024 part 2, src/sim/breach.js): where the front broke and why.
   // step: path sample distance (tiles). gapMin: shortest uncovered stretch that counts as a gap (tiles).
   // emptyShare: this share of towers without ammo (or a supply rate in the last wave below supplyLow) blames the supply.
@@ -905,6 +909,7 @@ export const CONFIG = {
       path: [[40, 11], [8, 11], [8, 7], [32, 7], [32, 3], [-1, 3]],
       fronts: [[[40, 14], [8, 14], [8, 18], [32, 18], [32, 22], [-1, 22]]],
       hq: { col: 19, row: 12 },
+      gateNames: ['Nordtor', 'Südtor'], // gate signs at the screen edge (route 0 = north, front = south)
       // QA 2026-12-01: the start view shows ore (row 5) and coal (row 20) and both inner fronts.
       camera: { col: 20, row: 13, rows: [4, 21] },
       piers: [

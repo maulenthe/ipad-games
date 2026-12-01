@@ -24,7 +24,8 @@ import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
-import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
+import { getMap, gateSpot, gatesOf, exitRoute, routeLen } from './sim/map.js';
+import { gateSigns, gateName } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare } from './campaign.js';
@@ -386,11 +387,9 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onAlarm() {
     if (alarm.spot) { glideTo({ x: alarm.spot.x * T, y: alarm.spot.y * T, zoom: cam.zoom }); return; }
-    const g = gateSpot(getMap(state.mapId), alarm.gate ?? 0);
-    // The gate sits near the screen edge, so the view shows the last stretch of the path before it.
-    const k = CONFIG.alarm.gateView;
-    glideTo({ x: g.x * T - g.dx * k * cam.viewW / cam.zoom, y: g.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
+    glideToGate(alarm.gate ?? 0);
   },
+  onGateSign(route) { glideToGate(route); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
@@ -1034,9 +1033,10 @@ function supplyPreview(st) {
 }
 
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
-const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null }; // gate: exit route the alarm points to; spot: front break (tiles)
+const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null, showing: null }; // gate: exit route the alarm points to; spot: front break (tiles)
 
 function updateAlarm(now) {
+  alarm.showing = null; // exit route of the gate the alarm arrow points to (its gate sign hides)
   if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; alarm.gate = 0; }
   if (trackLoss(alarm, state.lives, state.phase, now)) ui.flashHurt();
   const map = getMap(state.mapId);
@@ -1072,16 +1072,38 @@ function updateAlarm(now) {
     x = cx + dx * f;
     y = cy + dy * f;
   }
+  if (!alarm.spot) alarm.showing = alarm.gate ?? 0;
   ui.setAlarm({
     x, y, off: !onScreen, angle: Math.atan2(s.y - y, s.x - x), fade: lossFading(alarm, now),
     text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? 'Front bricht' : 'Gegner am Tor',
   });
 }
 
+/** Camera glides to the gate of exit route `route`; the view shows the last stretch of the path before it. */
+function glideToGate(route) {
+  const g = gateSpot(getMap(state.mapId), route);
+  const k = CONFIG.alarm.gateView;
+  glideTo({ x: g.x * T - g.dx * k * cam.viewW / cam.zoom, y: g.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
+}
+
+/** QA 2026-12-01 (Eisenkessel): a sign at the screen edge for every gate off screen (src/gatesign.js). */
+function updateGateSigns() {
+  if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); return; }
+  const map = getMap(state.mapId);
+  const mapDef = CONFIG.maps[state.mapId];
+  const gates = gatesOf(map)
+    .map((g, i) => ({ route: g.route, name: gateName(mapDef, i), s: worldToScreen(cam, g.x * T, g.y * T) }))
+    .filter((g) => g.route !== alarm.showing);
+  const A = CONFIG.alarm.inset;
+  const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
+  ui.setGateSigns(gateSigns(gates, box, ui.cardRects()));
+}
+
 function updateUI() {
   flow.sample(state);
   updateFront(performance.now() / 1000);
   updateAlarm(performance.now() / 1000);
+  updateGateSigns();
   updateLearn();
   ui.setNetOverlay(netOverlay);
   ui.setFp(Math.floor(state.fp), anyResearchable());

@@ -82,6 +82,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Mindestabstand** | Ein Mörser trifft keine Gegner, die näher als 1,6 Felder sind. | Totzone |
 | **Netz-Ansicht** | Knopf unten links. Zeigt das Netz, die Depots und ihre Auslastung auf der Karte. | Netz-Knopf |
 | **Tor** | Ende des Pfads. Jeder Gegner, der das Tor erreicht, kostet Leben. Auf dem Eisenkessel hat jede Front ihr eigenes Tor. | Ausgang, Ziel |
+| **Tor-Schild** | Schild am Bildrand („♥ Nordtor“ mit Pfeil), solange ein Tor außerhalb der Ansicht liegt. Antippen fährt zum Tor. Eisenkessel: Nordtor und Südtor. | Marker, Wegweiser |
 | **Front / Nordfront / Südfront** | Ein Pfad mit eigenem Tor. Der Eisenkessel hat 2 Fronten. Die Wellenvorschau zählt die Gegner je Front (kurz: Nord, Süd). | Flanke, Seite |
 | **Bauleiste** | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
 | **Bauvorschau** | Umriss eines Gebäudes am Finger, bevor du baust. Zeigt Reichweite, Mindestabstand und Netzradius. Rot mit Kreuz: Hier kannst du nicht bauen. | Geist, Ghost |

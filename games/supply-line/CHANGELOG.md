@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.58.0 – 2026-12-01 · Tor-Schilder am Rand
+- **Du siehst immer, wo du Leben verlierst:** Liegt ein Tor außerhalb der Ansicht oder unter der oberen Leiste, steht am Bildrand ein Schild mit Herz und Pfeil. Im Eisenkessel heißen die Schilder „Nordtor“ und „Südtor“, auf den anderen Karten „Tor“.
+- **Antippen genügt:** Ein Tipp auf das Schild fährt die Kamera zum Tor.
+- Die Schilder weichen der Lernkarte und der Wellen-Vorschau aus und verschwinden unter dem Gebäude-Panel. Zeigt der rote Alarm schon auf ein Tor, hat dieses Tor kein Schild.
+
 ## v0.57.3 – 2026-12-01 · „Überlastet“ statt „voll“
 - **Das Turm-Panel zeigt das Problem klar:** Schafft das HQ oder ein Depot keine weiteren Lieferungen, steht dort jetzt „Engpass: HQ überlastet · HQ ausbauen“ in Rot. Vorher stand „HQ voll“, und das klang wie ein gut gefülltes Lager.
 - Ist ein Knoten nur fast am Limit, steht „ausgelastet“ in Orange.

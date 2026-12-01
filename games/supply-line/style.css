@@ -169,6 +169,18 @@ textarea {
 .alarm:not(.off) .arr::after { display: none; }
 .alarm b { position: relative; color: var(--text); font: 800 14px var(--font); white-space: nowrap; }
 .alarm:not(.off) { margin-top: -124px; } /* gate on screen: the marker floats above it */
+/* QA 2026-12-01 (Eisenkessel): gate sign at the screen edge (CONFIG.gateSign: 124 × 40 px); the arrow in front points to the gate. */
+.gate-sign { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 124px; height: 40px; margin: -20px 0 0 -62px; padding: 0 8px; border-radius: 20px; touch-action: manipulation;
+  background: var(--panel); border: 2px solid var(--danger); color: var(--text); font: 800 14px var(--font); }
+.gate-sign.hidden { display: none; }
+.gate-sign .gheart { color: var(--danger); font-size: 16px; line-height: 1; }
+.gate-sign b { white-space: nowrap; }
+.gate-sign .garr { position: relative; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--danger); }
+/* arrow = shaft (::before) + head (::after), pointing right before the rotation */
+.gate-sign .garr::before { content: ''; position: absolute; left: 4px; top: 8.5px; width: 7px; height: 3px; border-radius: 1px; background: var(--text); }
+.gate-sign .garr::after { content: ''; position: absolute; left: 9px; top: 4px; border-left: 8px solid var(--text);
+  border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .alarm.fade { opacity: 0; transition: opacity 0.8s ease-out; } /* CONFIG.alarm.fadeSeconds */
 @keyframes alarm-pulse { 50% { box-shadow: 0 0 0 10px var(--hurt-glow-soft); } }
 .boss {
