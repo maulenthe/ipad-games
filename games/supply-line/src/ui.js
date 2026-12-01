@@ -131,7 +131,8 @@ export function formatTime(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+// QA 2026-12-01: upgrade values with one decimal („Schaden 7 → 9,5“, not „9,45“).
+const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 // Stats where a smaller number is the better one (shown green when it falls).
 const LOWER_IS_BETTER = new Set(['ammo']);
 /** QA 2026-12-01: what to do when the time in reach is short (coverageHint advice keeps the challenge). */
@@ -182,6 +183,13 @@ function demolishIcon() {
   return svg;
 }
 
+/** QA 2026-12-01: legend of the „je Gold“ badge (Wirkung per gold of this upgrade vs. a new tower). */
+export const PER_GOLD_NOTE = 'je Gold 1× = so gut wie ein neuer Turm';
+/** True when an upgrade card shows the „je Gold“ badge (more Wirkung and a known ratio). */
+export function hasPerGold(d) {
+  return !!d && d.power[0] > 0 && Math.round((d.power[1] / d.power[0] - 1) * 100) > 0 && d.perGold > 0;
+}
+
 /**
  * Before → after of the next tier (Design-Grundsatz 8, Art 2026-11-30): one large headline with icon
  * („Schaden 7 → 9,45“), a before/after bar of the Wirkung, then the other changes and „Je Gold“.
@@ -200,8 +208,8 @@ function deltaList(d) {
   }
   // SL-026 "Wirkung" = towerPower(): damage per minute × reach × area and control effects. Bar: before grey, after green.
   // Art 2026-12-01: „Je Gold“ (Wirkung per gold vs. building another tower, 1,0× = equal) is a badge beside „Wirkung“.
-  const perGold = pct > 0 && d.perGold > 0
-    ? el('em', { class: `pergold ${d.perGold >= 1 ? 'up' : 'down'}`, title: 'Wirkung je Gold im Vergleich zu einem neuen Turm' },
+  const perGold = hasPerGold(d)
+    ? el('em', { class: `pergold ${d.perGold >= 1 ? 'up' : 'down'}`, title: PER_GOLD_NOTE },
       `je Gold ${DEC.format(Math.round(d.perGold * 10) / 10)}×`)
     : null;
   if (pct) {
@@ -701,7 +709,10 @@ export function createUI(root, handlers) {
       if (model.paths) {
         const id = model.id;
         costs = [];
-        parts.push(el('div', { class: 'ctl-label' }, 'Ausbau'));
+        // QA 2026-12-01: no hover on the iPad – the scale of „je Gold“ stands in the heading line.
+        const showsPerGold = model.paths.some((p) => p.next && hasPerGold(p.delta));
+        parts.push(el('div', { class: 'ctl-label' }, 'Ausbau',
+          ...(showsPerGold ? [el('span', { class: 'ctl-note' }, PER_GOLD_NOTE)] : [])));
         const row = el('div', { class: 'paths' });
         parts.push(row);
         model.paths.forEach((p, i) => {

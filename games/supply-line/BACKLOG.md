@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.68.2:** Turm-Panel: Legende „je Gold 1× = so gut wie ein neuer Turm“ neben „Ausbau“ (`PER_GOLD_NOTE`, `hasPerGold` in `ui.js`, `.ctl-note`), Ausbau-Werte mit einer Nachkommastelle (QA, Lesbarkeit, kein Hover auf dem iPad).
 > **Stand v0.68.1:** Offener Bau-Vorschlag mit ✓ blendet die Wellen-Vorschau aus (`#ui.pin-open`, `confirmOpen` in `ui.js`), die Zeile über „Welle rufen“ hebt den Vorschlag auf (`onUnpin`; QA Rostfluss, Spielgefühl, Lesbarkeit).
 > **Stand v0.68.0:** Neue Gegnerart mit Schild „neu“ in der Wellen-Vorschau (`newEnemyTypes` in `sim/waves.js`, `freshMarked` in `main.js`); Tipp „Neu in Welle N“ nennt den Konter der Karte (`newEnemyText` in `hints.js` mit `counterTip`), Gegner-Texte ohne Turm-Rat (eigener Spieltest Kohlental Welle 8, Spielgefühl, Lesbarkeit).
 > **Stand v0.67.2:** Munitions-Warnung als Plakette an der oberen rechten Ecke, höchstens 60 % der Turmgröße, mindestens 16 px, über allen Gebäuden (`warnBadgeSize` in `marks.js`, `drawBadges` in `render.js`; Art, Grafik, Lesbarkeit).
@@ -165,6 +166,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Wellen-Vorschau: „In Reichweite“ rot / orange mit Rat / grün (QA 2026-12-01). (v0.61.1)
 - [x] Munitions-Warnung als Plakette an der Turm-Ecke, Turm-Symbol bleibt sichtbar (Art 2026-12-01). (v0.67.2)
 - [x] Neuer Gegner: Schild „neu“ in der Vorschau, Tipp mit dem Konter der Karte statt „Baue Dampfmörser“ im Kohlental (eigener Spieltest). (v0.68.0)
+- [x] Turm-Panel: „je Gold“ ohne Hover erklärt, Werte mit einer Nachkommastelle (QA 2026-12-01). (v0.68.2)
 - [x] ✓-Knopf und Warnung „★ verlieren“ nie unter der Wellen-Vorschau (QA 2026-12-01, SOFORT). (v0.68.1)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 

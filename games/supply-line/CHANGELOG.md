@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.68.2 – 2026-12-01 · „je Gold“ ohne Rätsel
+- **Turm-Panel, Ausbau:** Neben der Überschrift „Ausbau“ steht jetzt: „je Gold 1× = so gut wie ein neuer Turm“. So weißt du auch ohne Maus: „je Gold 1,7×“ heißt, dieser Ausbau bringt für dein Gold 1,7-mal so viel wie eine weitere Armbrust.
+- Die Werte der Ausbau-Karten haben höchstens eine Nachkommastelle: „Schaden 7 → 9,5“ statt „7 → 9,45“.
+
 ## v0.68.1 – 2026-12-01 · Der ✓-Knopf ist immer frei
 - **Bauen mit ✓:** Wählst du ein Feld und der Knopf „✓ Bauen“ erscheint, macht die Wellen-Vorschau Platz. Sie wird zu einer Zeile über „Welle rufen“ (wie beim offenen Turm-Panel). Vorher lag die Vorschau rechts über dem Knopf. Bei einem fünften Depot im Rostfluss sahst du nur „…uen · 40“ und nicht die Warnung „★ verlieren“.
 - Tippe auf die Zeile: Die Wahl des Felds endet, die ganze Vorschau ist wieder da. Das Gebäude bleibt gewählt.

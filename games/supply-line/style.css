@@ -325,6 +325,7 @@ textarea {
 .btn.prio .star { font-size: 19px; }
 .btn.prio small { font-size: 10px; font-weight: 700; letter-spacing: .02em; }
 .ctl-label { margin-top: 10px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.ctl-label .ctl-note { float: right; text-transform: none; letter-spacing: 0; font-size: 12px; } /* QA 2026-12-01: legend of „je Gold“ */
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
 .seg.two { grid-template-columns: repeat(2, 1fr); gap: 8px; } /* SL-014: Wartungshalle modes */
 .seg.two .seg-btn { font-size: 15px; }
