@@ -71,6 +71,18 @@ export function pathCoverage(state) {
 }
 
 /**
+ * QA 2026-12-01: what the build phase shows before a wave – { share, low, gaps } (see pathCoverage), or null
+ * outside the build phase or without a tower (then the whole path would be red, which says nothing new).
+ * low: the share is below CONFIG.breach.coverLow, the defeat would blame the reach.
+ */
+export function coverageHint(state) {
+  if (state.phase !== 'build') return null;
+  if (!state.buildings.some((b) => def(b.type).tower)) return null;
+  const { share, gaps } = pathCoverage(state);
+  return { share, low: share < B.coverLow, gaps };
+}
+
+/**
  * SL-032 map 5 (two fronts): the exit where the front broke – the one the most advanced enemy heads
  * for. Maps with one exit: always route 0.
  */

@@ -443,6 +443,10 @@ textarea {
 .preview .chip.str, .preview.split .chip.str { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
 .chip.str small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
 .chip.str.up b { color: var(--brass); }
+/* QA 2026-12-01: share of the path in reach of a tower; red below CONFIG.breach.coverLow. */
+.preview .chip.cover, .preview.split .chip.cover { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
+.chip.cover small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+.chip.cover.low b, .chip.cover.low span { color: var(--danger); }
 
 /* --- Info panel --- */
 .info {

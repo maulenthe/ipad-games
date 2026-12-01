@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.52.1',
+  version: '0.53.0',
 };
 
 export const CONFIG = {
@@ -70,6 +70,10 @@ export const CONFIG = {
   breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLow: 0.25,
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     makers: { boltshop: 'Werkstätten', foundry: 'Gießereien', refinery: 'Raffinerien', winder: 'Wickeleien' } },
+  // QA 2026-12-01: in the build phase the map shows the path stretches without a tower in reach (red dashes)
+  // and the wave preview the covered share ("Pfad gedeckt: 21 %", warning colour below breach.coverLow).
+  // refreshSeconds: recompute at most this often (buildings changed: at once). look: alpha, width and dash in tiles.
+  cover: { refreshSeconds: 0.5, look: { alpha: 0.6, width: 0.13, dash: 0.32, gap: 0.24 } },
   // SL-025: the front breaks during a wave – enemies pass towers without ammo, no armed tower reaches them.
   // holdSeconds: shown only after it lasts this long (no flicker between two shots); keepSeconds: stays this long after.
   front: { minEnemies: 1, holdSeconds: 1, keepSeconds: 1.5, checkSeconds: 0.25,

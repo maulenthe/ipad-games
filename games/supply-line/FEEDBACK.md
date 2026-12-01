@@ -7,7 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA, 2026-12-01) Kohlental, Normal, v0.52.0: Bis Welle 7 verliere ich kein Leben. In Welle 8–10 verliere ich alle 20 Leben. Erst das Fenster „Niederlage“ sagt: „Deine Türme erreichen nur 21 % des Pfads.“ Erwartung: Ich sehe vor dem Ruf einer Welle, welcher Pfad-Abschnitt ohne Turm ist. Vorschlag: In der Bauphase die Pfad-Abschnitte ohne Turm-Reichweite rot gestrichelt zeichnen. In der Wellen-Vorschau unten rechts die Zeile „Pfad gedeckt: 21 %“ zeigen (Warnfarbe unter 25 %, Wert aus `pathCoverage`).
 - [ ] [NORMAL] (QA, 2026-12-01) Tutorial Schritt 3/10 sagt „Tippe auf ‚Werkstatt‘“. In der Bauleiste ist nur „Sägewerk“ sichtbar. Die Markierung liegt auf dem Reiter „Verarbeitung“. Schritt 5 und 8 haben dasselbe Muster (Armbrust im Reiter „Türme“, Depot im Reiter „Netz“). Erwartung: Der Text nennt den Knopf, den ich sehe und der markiert ist. Vorschlag: „Tippe auf ‚Verarbeitung‘, dann auf ‚Werkstatt‘ …“. Ist der Reiter schon offen, nennt der Text nur den Bau.
 - [ ] [NORMAL] (QA, 2026-12-01) Forschung nach Welle 5 (99 FP): Der Knoten „Doppelschicht“ zeigt nur „noch 21“. Ich sehe keinen Preis und keine Einheit. Ich weiß nicht, ob 21 FP, Wellen oder Sekunden fehlen. Erwartung: Jeder Knoten zeigt Preis und Rest mit Einheit. Vorschlag: „120 FP · noch 21 FP“ (`ui.js`, Fußzeile der Knoten).
 - [ ] [NORMAL] (QA, 2026-12-01) Turm-Panel einer Armbrust nach Welle 4: Die Zeile „Verbrauch“ sagt „1/Schuss · 24/min“. Die Ausbau-Karte daneben sagt „109 → 147 /min“. Ich sehe zwei Zahlen für denselben Wert und weiß nicht, welche gilt. Erwartung: Ich verstehe jede Zahl ohne Raten. Vorschlag: Schreibe im Panel „zuletzt 24/min · höchstens 109/min“. Schreibe auf dem Kupfer-Chip der Ausbau-Karte „höchstens“ oder „bei Dauerfeuer“.
@@ -28,6 +27,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA, 2026-12-01) Kohlental, Normal, v0.52.0: Bis Welle 7 verliere ich kein Leben. In Welle 8–10 verliere ich alle 20 Leben. Erst das Fenster „Niederlage“ sagt: „Deine Türme erreichen nur 21 % des Pfads.“ Erwartung: Ich sehe vor dem Ruf einer Welle, welcher Pfad-Abschnitt ohne Turm ist. Vorschlag: In der Bauphase die Pfad-Abschnitte ohne Turm-Reichweite rot gestrichelt zeichnen. In der Wellen-Vorschau unten rechts die Zeile „Pfad gedeckt: 21 %“ zeigen (Warnfarbe unter 25 %, Wert aus `pathCoverage`). → erledigt in v0.53.0
 
 - [x] [NORMAL] (Art, 2026-12-01) Befund: Während einer Welle ist die Karte „Welle 1 läuft · 4 Gegner übrig · Zeigen ›“ unten rechts nur zu 55 % deckend (`.wave-btn.dim`, `opacity: .55`). Die Karte scheint durch, zum Beispiel die Punkte eines Erzfelds. Die graue Schrift auf Grau ist bei 1180 × 820 schwer zu lesen. Erwartung: Ich lese die Zahl der übrigen Gegner auf einen Blick. Vorschlag: Lass Hintergrund und Text voll deckend (`opacity: 1`). Zeige den Zustand „läuft“ nur mit gedämpftem Rahmen und ohne Leuchten. Der Titel bleibt hell (`--text`), die Zeile „Gegner übrig“ in `--muted` mit Kontrast ≥ 4,5 : 1. Der Fortschrittsbalken bleibt. → erledigt in v0.52.1
 

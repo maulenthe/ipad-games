@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.53.0:** Bauphase: Pfad ohne Turm-Reichweite rot gestrichelt, Wellen-Vorschau mit „Pfad gedeckt: N %“ (QA, Lesbarkeit, Spielgefühl).
 > **Stand v0.52.1:** Wellen-Karte voll deckend, auch gedämpft und während der Welle (Art, Grafik, Lesbarkeit).
 > **Stand v0.52.0:** Bau-Hinweis nennt bei „zu wenig“ den Bau, der die Lücke schließt, mit +N/min; grau „noch kein Bedarf“ bei 0 (QA, Kern-Puzzle).
 > **Stand v0.51.2:** Tipp und Herausforderungs-Meldung liegen nie auf dem Bau-Hinweis (QA, Lesbarkeit).
@@ -126,6 +127,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA Pfad gedeckt: `coverageHint()` in `sim/breach.js` (nur Bauphase, nur mit Turm), `drawCover()` in `render.js` unter den Gebäuden, Zeile `.chip.cover` in der Vorschau, rot unter `breach.coverLow`. Test `path-cover.test.js`. (v0.53.0)
 - Art Wellen-Karte: `.wave-btn.dim`, `.running` und `:disabled` ohne `opacity`, Panel-Farbe auf `--bg` (deckend), kein Leuchten. Test in `wave-bar.test.js`. (v0.52.1)
 - QA Lücke schließen: `fixFor()` in `sim/supply.js` prüft je einen weiteren Bau jeder Kettenstufe (allein und zusammen, nur freie Typen), wählt den günstigsten, der die Lücke schließt, sonst den mit der meisten Munition je Gold; Zeile `.bal-fix` im Bau-Hinweis. Test in `ammo-balance.test.js`. (v0.52.0)
 - QA Bau-Hinweis frei: `toolInfo` und `confirmBtn` sperren Tipp-Plätze in `hintSlots()`, ohne freien Platz wartet der Tipp (`.hint.away`); weiche Meldung (`showToast(…, soft)`) wartet bei offenem Bau-Hinweis. Test in `tip-dodge.test.js`. (v0.51.2)

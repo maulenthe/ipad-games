@@ -28,7 +28,7 @@ import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare } from './campaign.js';
-import { breachReport, frontBreak } from './sim/breach.js';
+import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute, supplyText } from './netplan.js';
@@ -982,6 +982,15 @@ function updateFront(now) {
   }
 }
 
+// --- Path coverage in the build phase (QA 2026-12-01): red dashes where no tower reaches the path ----
+const cover = { shown: null, next: 0, of: null, key: '' };
+function updateCover(now) {
+  const key = `${state.phase}|${state.buildings.length}|${state.buildings.reduce((n, b) => n + (b.ups ? b.ups[0] + b.ups[1] : 0), 0)}`;
+  if (cover.of === state && cover.key === key && now < cover.next) return;
+  cover.of = state; cover.key = key; cover.next = now + CONFIG.cover.refreshSeconds;
+  cover.shown = coverageHint(state);
+}
+
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
 const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null }; // gate: exit route the alarm points to; spot: front break (tiles)
 
@@ -1056,7 +1065,7 @@ function updateUI() {
     const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
     ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
-    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state));
+    ui.setPreview(`Welle ${state.wave + 1}`, wavePreview(state.wave + 1, piers ? piers.length : 1, state), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown);
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
@@ -1205,10 +1214,11 @@ const loop = createLoop({
     updateValidGrid();
     updateSuggestions();
     updateSupply(t0 / 1000);
+    updateCover(t0 / 1000);
     updateUI();
     refreshGhost();
     ui.setConfirm(confirmSpot());
-    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), front: front.shown, time: state.time, now: performance.now() / 1000 });
+    renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

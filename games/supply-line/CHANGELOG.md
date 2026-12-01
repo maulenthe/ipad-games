@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.53.0 – 2026-12-01 · Lücken im Pfad vor der Welle sichtbar
+- **Lücken vor der Welle sehen:** In der Bauphase zeigt die Karte jeden Pfad-Abschnitt, den kein Turm erreicht, als rote gestrichelte Linie. Du siehst die Lücke also vor dem Ruf der Welle, nicht erst nach der Niederlage.
+- **Pfad gedeckt in %:** Die Wellen-Vorschau unten rechts zeigt die Zeile „Pfad gedeckt: 21 %“. Unter 25 % ist die Zeile rot. Ein neuer Turm oder Ausbau ändert den Wert sofort.
+
 ## v0.52.1 – 2026-12-01 · Wellen-Karte voll deckend
 - **Wellen-Karte klar lesbar:** Die Karte „Welle 1 läuft · 8 Gegner übrig · Zeigen ›“ unten rechts ist jetzt immer voll deckend, auch im Tutorial. Die Karte darunter scheint nicht mehr durch. Läuft die Welle, ist nur der Rahmen gedämpft, der Titel bleibt hell.
 

@@ -1651,8 +1651,10 @@ export function createUI(root, handlers) {
      * or null; then every row also shows how many enemies of the type come over which pier (SL-018).
      */
     /** ratio: strength compared to the wave before (strengthRatio in sim/waves.js) or null. */
-    setPreview(label, items, piers = null, ratio = null) {
-      const key = JSON.stringify([label, items, piers, ratio]);
+    /** cover: { share, low } from coverageHint (QA 2026-12-01: "Pfad gedeckt: 21 %") or null. */
+    setPreview(label, items, piers = null, ratio = null, cover = null) {
+      const pct = cover ? Math.round(cover.share * 100) : null;
+      const key = JSON.stringify([label, items, piers, ratio, pct]);
       if (key === lastPreview) return;
       lastPreview = key;
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
@@ -1667,7 +1669,9 @@ export function createUI(root, handlers) {
           ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))),
         // QA: one glance tells whether the next wave is much stronger than the last one.
         ...(ratio ? [el('span', { class: `chip str${ratio >= CONFIG.preview.strongRatio ? ' up' : ''}` },
-          el('span', {}, 'Stärke'), el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`), el('small', {}, 'zur letzten Welle'))] : []));
+          el('span', {}, 'Stärke'), el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`), el('small', {}, 'zur letzten Welle'))] : []),
+        ...(pct != null ? [el('span', { class: `chip cover${cover.low ? ' low' : ''}` },
+          el('span', {}, 'Pfad gedeckt'), el('b', {}, `${pct} %`), el('small', {}, 'Rot gestrichelt: Pfad ohne Turm'))] : []));
       preview.classList.remove('hidden');
     },
     /** Tutorial: the wave button is dimmed (still tappable) before the step that asks for it. */

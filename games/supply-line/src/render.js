@@ -1906,6 +1906,7 @@ export function createRenderer(canvas) {
 
     const vr = visibleRange(cam, map, T);
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
+    drawCover(view.cover, T);
     drawBuildings(state, view, T, time, now, dt);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
@@ -1968,6 +1969,28 @@ export function createRenderer(canvas) {
     for (const t of towers) {
       const sz = CONFIG.buildings[t.b.type].size * T;
       ctx.beginPath(); ctx.arc(t.x, t.y, sz * (0.62 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * QA 2026-12-01: build phase – every path stretch without a tower in reach as a calm red dashed line
+   * (no pulse, under the buildings), so the gap is visible before the wave, not only after the defeat.
+   */
+  function drawCover(cover, T) {
+    if (!cover || !cover.gaps.length) return;
+    const L = CONFIG.cover.look;
+    ctx.save();
+    ctx.strokeStyle = THEME.danger;
+    ctx.globalAlpha = L.alpha;
+    ctx.lineWidth = T * L.width;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([T * L.dash, T * L.gap]);
+    for (const g of cover.gaps) {
+      if (g.pts.length < 2) continue;
+      ctx.beginPath();
+      g.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x * T, y * T) : ctx.moveTo(x * T, y * T)));
+      ctx.stroke();
     }
     ctx.restore();
   }
