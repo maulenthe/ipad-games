@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA, 2026-12-01) Kohlental v0.60.8, Tutorial, Vorschau Welle 1 bis 3: Die Zeile „In Reichweite 10 s · je Gegner · gut ab 12 s“ steht in Weiß. Der Wert liegt unter dem Richtwert. Die Zeile warnt nicht und sagt nicht, was ich tun soll. Rot wird sie erst unter 8 s (`breach.coverLowSeconds`). Welle 1 und 2 halte ich trotzdem ohne Verlust. Ich weiß nicht, ob ich handeln muss. Erwartung: Ich sehe auf einen Blick, ob mein Wert reicht. Vorschlag: Drei Stufen mit Farbe: unter 8 s rot, 8–12 s orange mit Rat („Baue eine Armbrust näher am Pfad“), ab 12 s grün. Oder den Richtwert an die Welle anpassen, damit Richtwert und Ergebnis zusammenpassen.
+
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
   1. **v1.0 – Kampagne mit 5 Karten:** Jede Karte bringt genau eine neue Idee, die das Nachschub-Puzzle verändert (z. B. Karte 3 Kette D + Tesla, Karte 4 knappe Rohstoffe oder Flussquerung für Lieferwege, Karte 5 Finale mit zwei Fronten). Jede Karte hat 3 Sterne: Sieg, wenig Leben verloren und **eine Karten-Herausforderung** (z. B. „höchstens 4 Depots“, „kein Turm-Ausbau über Stufe 2“). Die Herausforderung steht vor dem Start sichtbar da.
   2. **v1.1 – Kommandant mit Talentbaum:** Sterne geben Talentpunkte. Ein kleiner Baum (3 Äste: Logistik, Industrie, Feuerkraft, je 4–5 Knoten) mit spürbaren, aber fairen Boni. Wiederspielen alter Karten lohnt sich, weil neue Sterne neue Punkte bringen. Talente sind jederzeit neu verteilbar (kein Grind-Zwang).
