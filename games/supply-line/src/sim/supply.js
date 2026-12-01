@@ -104,3 +104,31 @@ function missingFor(d) {
   const user = Object.values(CONFIG.buildings).find((x) => x.recipe && out.some((g) => x.recipe.in[g]));
   return user ? (user.short ?? user.name) : null;
 }
+
+/**
+ * QA 2026-12-01 (Anleitung): the supply chain of a tower as stages, from raw producers to the tower,
+ * e.g. crossbow → [{b:['sawmill']}, {g:['wood']}, {b:['boltshop']}, {g:['bolts']}, {b:['crossbow']}].
+ * Inputs of one recipe stand side by side (ore + coal). Derived from the recipes, so it never goes stale.
+ */
+export function chainStages(towerType) {
+  const ammo = def(towerType).tower?.ammo;
+  if (!ammo) return [];
+  const maker = (g) => Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].recipe?.out[g]);
+  const seq = (g, depth = 0) => {
+    const p = maker(g);
+    if (!p || depth > 5) return [];
+    const subs = Object.keys(CONFIG.buildings[p].recipe.in).map((i) => seq(i, depth + 1));
+    const len = Math.max(0, ...subs.map((x) => x.length));
+    const merged = [];
+    for (let k = 0; k < len; k++) {
+      const st = { b: [], g: [] };
+      for (const x of subs) {
+        const e = x[k - (len - x.length)];
+        if (e) { st.b.push(...(e.b ?? [])); st.g.push(...(e.g ?? [])); }
+      }
+      merged.push(st.b.length ? { b: st.b } : { g: st.g });
+    }
+    return [...merged, { b: [p] }, { g: [g] }];
+  };
+  return [...seq(ammo), { b: [towerType] }];
+}

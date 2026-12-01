@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.51.1 – 2026-12-01 · Anleitung mit Ketten als Bild
+- **Die Ketten auf einen Blick:** Die Anleitung zeigt jede Kette als Bildzeile, z. B. Sägewerk › Holz › Werkstatt › Bolzen › HQ · Depot › Armbrust. Kette B bis D stehen darunter, mit dem Hinweis „Forschung“.
+- **Kurze Punkte mit Icons:** Statt 11 Textpunkten stehen 7 kurze Sätze mit je einem Icon da (Netz, Lieferungen, Bauen, Ausbau, Labor, Wartungshalle, Wellen).
+- **✕ immer sichtbar:** Oben rechts schließt ein ✕ die Anleitung, auch wenn du scrollst.
+
 ## v0.51.0 – 2026-12-01 · Bolzen-Bilanz vor dem Bau
 - **Bilanz im Bau-Hinweis:** Wählst du einen Turm oder ein Gebäude seiner Kette, zeigt der Hinweis über der Bauleiste zwei Balken: **Herstellung** (wie viele Bolzen, Granaten usw. deine Kette pro Minute macht) und **Bedarf im Kampf** (was deine Türme in einer Welle etwa brauchen). Der helle Teil zeigt, was der neue Bau ändert, z. B. „Bedarf 82 → 109“.
 - **Rot heißt: zu wenig.** Braucht der neue Turm mehr, als deine Kette macht, wird der Bedarf-Balken rot. Dann baust du zuerst ein Sägewerk oder eine Werkstatt.

@@ -850,3 +850,21 @@ textarea {
 .tool-bal .need i { background: var(--copper); }
 .tool-bal .bal-track i.add { opacity: .5; border-radius: 0 4px 4px 0; }
 .tool-bal.short .need i { background: var(--danger); }
+/* QA 2026-12-01: guide with chain rows and icon points; the ✕ stays visible while the panel scrolls. */
+.panel.help { width: min(680px, 94vw); position: relative; }
+.panel.help .help-x { position: sticky; top: 0; float: right; margin: -8px -8px 0 8px; z-index: 1; }
+.panel.help .help-h { margin: 14px 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.chain-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.chain-name { width: 64px; flex: none; display: flex; flex-direction: column; }
+.chain-name b { font-size: 14px; font-weight: 600; }
+.chain-name small { font-size: 12px; color: var(--muted); }
+.chain-flow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.chain-step { display: flex; flex-direction: column; align-items: center; min-width: 44px; }
+.chain-step .chain-icons { display: flex; gap: 2px; height: 30px; align-items: center; }
+.chain-step small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.chain-step.good small { color: var(--brass); }
+.chain-arrow { color: var(--muted); font-size: 18px; padding-bottom: 14px; }
+.help-points { list-style: none; margin: 4px 0; padding: 0; }
+.help-points li { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 15px; }
+.help-points li canvas { flex: none; }
+.help-stars { color: var(--muted); font-size: 14px; }

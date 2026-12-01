@@ -6,6 +6,7 @@ import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
+import { chainStages } from './sim/supply.js';
 import { starReveal } from './campaign.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -1104,25 +1105,53 @@ export function createUI(root, handlers) {
     select(pick);
   }
 
+  /**
+   * QA 2026-12-01: the guide shows each supply chain as an icon row (Design-Grundsatz 9) and short points
+   * with icons. The ✕ stays visible at the top right while the panel scrolls.
+   */
+  function chainRow(tower) {
+    const B = CONFIG.buildings;
+    const stages = chainStages(tower);
+    stages.splice(stages.length - 1, 0, { b: ['hq'], label: 'HQ · Depot' }); // goods travel over the network
+    const parts = [];
+    stages.forEach((st, i) => {
+      if (i) parts.push(el('span', { class: 'chain-arrow', 'aria-hidden': 'true' }, '›'));
+      const goods = !!st.g;
+      const ids = st.b ?? st.g;
+      const label = st.label ?? ids.map((id) => (goods ? CONFIG.goods[id].name : B[id].short ?? B[id].name)).join(' + ');
+      parts.push(el('span', { class: `chain-step${goods ? ' good' : ''}` },
+        el('span', { class: 'chain-icons' }, ...ids.map((id) => (goods ? goodIcon(id, 22) : iconCanvas(id, 30)))),
+        el('small', {}, label)));
+    });
+    const tech = B[tower].tech;
+    const name = tech ? `Kette ${tech.slice(-1).toUpperCase()}` : 'Kette A';
+    return el('div', { class: 'chain-row' },
+      el('div', { class: 'chain-name' }, el('b', {}, name), el('small', {}, tech ? 'Forschung' : 'ab Start')),
+      el('div', { class: 'chain-flow' }, ...parts));
+  }
   function openHelp(back) {
+    const point = (icon, text) => el('li', {}, iconCanvas(icon, 26), el('span', {}, text));
+    const towers = Object.keys(CONFIG.buildings).filter((t) => CONFIG.buildings[t].tower?.ammo);
     openModal(
+      el('button', { class: 'btn close help-x', 'aria-label': 'Anleitung schließen', onclick: back }, '✕'),
       el('h2', {}, 'So spielst du'),
-      el('p', {}, 'Halte die Gegner auf, bevor sie das Ende des Pfads erreichen. Armbrüste schießen nur mit Bolzen.'),
-      el('ol', { class: 'steps' },
-        el('li', {}, 'Baue ein Sägewerk auf Wald. Es macht Holz.'),
-        el('li', {}, 'Baue eine Werkstatt (Bolzenwerkstatt). Sie macht aus 1 Holz 3 Bolzen.'),
-        el('li', {}, 'Baue Armbrüste am Pfad. Tippe ein Feld an, dann siehst du die Reichweite. Baue mit ✓. Halte den Finger still, dann ziehst du die Vorschau.'),
-        el('li', {}, 'Baue alles im Netz. Das Netz ist der Netzradius von HQ und Depots.'),
-        el('li', {}, 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen erzeugen einen Engpass.'),
-        el('li', {}, 'Tippe auf ein Gebäude für Infos. Abriss gibt 70 % zurück.'),
-        el('li', {}, 'Baue Türme aus. Jeder Turm hat 2 Ausbaulinien mit je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3.'),
-        el('li', {}, 'Die Wartungshalle (Forschung „Wartung“) braucht Eisen. Wähle Schnellfeuer für mehr Feuerrate oder Sparbetrieb für weniger Munition.'),
-        el('li', {}, 'Baue ein Labor für Forschung. Pausiere es, wenn deine Türme die Bolzen brauchen. Kette B bringt den Dampfmörser, Kette C den Flammenwerfer, Kette D die Tesla-Spule.'),
-        el('li', {}, 'Halte alle Wellen der Karte. In der letzten Welle kommt ein Boss. Nach dem Sieg spielst du mit „Weiterspielen (Endlos)“ weiter, bis deine Leben aufgebraucht sind.'),
-        el('li', {}, 'Kampagne: Gewinne eine Karte, dann ist die nächste frei. Jede Karte hat 3 Sterne: Sieg, Sieg mit mindestens 75 % deiner Leben und die Herausforderung der Karte (z. B. „Höchstens 4 Depots“).'),
+      el('p', {}, 'Halte die Gegner auf, bevor sie das Tor am Ende des Pfads erreichen. Türme schießen nur mit Munition aus deinen Ketten.'),
+      el('h3', { class: 'help-h' }, 'Die Ketten'),
+      ...towers.map(chainRow),
+      el('h3', { class: 'help-h' }, 'Das Wichtigste'),
+      el('ul', { class: 'help-points' },
+        point('depot', 'Baue nur im Netz. Ein Depot macht das Netz größer.'),
+        point('boltshop', 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen machen einen Engpass.'),
+        point('crossbow', 'Tippe ein Feld an, dann baue mit ✓. Der Bau-Hinweis zeigt Herstellung und Bedarf an Munition.'),
+        point('mortar', 'Tippe auf einen Turm, dann baust du ihn aus: 2 Ausbaulinien, nur eine bis Stufe 3.'),
+        point('lab', 'Das Labor macht aus Munition Forschung. Pausiere es, wenn deine Türme die Munition brauchen.'),
+        point('servicehall', 'Die Wartungshalle braucht Eisen. Sie gibt Schnellfeuer oder Sparbetrieb.'),
+        point('hq', `Halte alle Wellen, die letzte bringt einen Boss. Abriss gibt ${Math.round(CONFIG.economy.refundRate * 100)} % zurück.`),
       ),
+      el('p', { class: 'help-stars' }, `★ Kampagne: Jede Karte hat 3 Sterne: Sieg, Sieg mit mindestens ${Math.round(CONFIG.campaign.stars.lives * 100)} % deiner Leben und die Herausforderung der Karte.`),
       el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
     );
+    modal.firstChild.classList.add('help');
   }
 
   /**

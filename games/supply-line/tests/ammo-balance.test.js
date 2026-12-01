@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { ammoBalance, ammoGoodOf } from '../src/sim/supply.js';
+import { ammoBalance, ammoGoodOf, chainStages } from '../src/sim/supply.js';
 
 const build = (s, type, col, row) => {
   s.gold = 9999;
@@ -44,4 +44,23 @@ test('Kohlental: sawmill + workshop make 60 bolts a minute, each crossbow needs 
   const shop2 = ammoBalance(s, 'boltshop');
   assert.equal(shop2.newMade, shop2.made, 'a second workshop without more wood adds nothing');
   assert.equal(shop2.missing, 'Holz');
+});
+
+test('guide: every ammo tower has a chain row that follows the recipes from raw producer to tower', () => {
+  const B = CONFIG.buildings;
+  const towers = Object.keys(B).filter((t) => B[t].tower?.ammo);
+  assert.deepEqual(towers.map((t) => chainStages(t).length), [5, 7, 5, 5]);
+  for (const t of towers) {
+    const st = chainStages(t);
+    assert.ok(st[0].b.every((id) => Object.keys(B[id].recipe.in).length === 0), `${t}: starts with raw producers`);
+    assert.deepEqual(st[st.length - 1], { b: [t] });
+    assert.deepEqual(st[st.length - 2], { g: [B[t].tower.ammo] });
+    for (let i = 1; i < st.length - 1; i += 2) {
+      // goods between two building stages: made by the stage before, used by the stage after
+      const made = st[i - 1].b.flatMap((id) => Object.keys(B[id].recipe.out));
+      assert.deepEqual([...st[i].g].sort(), [...made].sort(), `${t}: stage ${i}`);
+      const next = st[i + 1].b[0];
+      if (B[next].recipe) assert.deepEqual(Object.keys(B[next].recipe.in).sort(), [...st[i].g].sort());
+    }
+  }
 });
