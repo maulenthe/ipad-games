@@ -129,6 +129,16 @@ test('Kohlental: passive loses early, a solid bot with research wins in 20–30 
   assert.equal(easy.phase, 'won', 'Leicht: even without research the map holds');
 });
 
+test('Kohlental: armour warns before the boss – no „Durchschlag“ costs lives before wave 14', () => {
+  // Balance 2026-12-01: beetles in waves 8 and 10 show the armour early.
+  let before = CONFIG.economy.startLives;
+  playBot(SOLID, { rules: 'campaign', spend: true, onWave: (s) => { if (s.wave < 14) before = s.lives; } });
+  assert.ok(before < CONFIG.economy.startLives, `crossbows without research lose lives before wave 14 (${before} ♥)`);
+  const lab = playBot(LAB, { rules: 'campaign', spend: true });
+  assert.equal(lab.phase, 'won');
+  assert.ok(lab.lives >= 15, `a good build keeps its lives (${lab.lives} ♥)`);
+});
+
 test('Messingküste: chain B decides the map, a match takes 20–30 minutes', () => {
   const passive = playBot(PASSIVE_M, { mapId: M, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');

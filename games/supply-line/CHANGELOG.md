@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.50.5 – 2026-12-01 · Panzer kündigen sich an
+- **Kohlental warnt vor dem Boss:** In Welle 8 kommen 2 Panzerkäfer, in Welle 10 noch 3. Armbrüste ohne „Durchschlag“ verlieren dort schon ein paar Leben. Du merkst früh, dass deine Abwehr Panzerung nicht knackt, und kannst noch forschen oder ausbauen, bevor Welle 14 alles entscheidet.
+- Gute Aufbauten mit Labor und Ausbau halten weiter ohne großen Verlust (gemessen: 19 von 20 Leben).
+
 ## v0.50.4 – 2026-12-01 · Eisenkessel zeigt Erz und Kohle
 - **Bessere Startansicht im Eisenkessel:** Nach der Kamerafahrt siehst du das Erz hinter der Nordfront, die Kohle hinter der Südfront und beide inneren Fronten. Die Kamera zoomt dafür etwas heraus. Der Tipp „Erz liegt hinter der Nordfront, Kohle hinter der Südfront“ zeigt jetzt auf Felder, die du sofort siehst.
 - Die Ansicht passt sich der Bildschirmgröße an und liegt zwischen der oberen Leiste und der Bauleiste.

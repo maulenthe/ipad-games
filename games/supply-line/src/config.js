@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.50.4',
+  version: '0.50.5',
 };
 
 export const CONFIG = {
@@ -667,7 +667,9 @@ export const CONFIG = {
       // tech: research nodes on this map (closed under `requires`, test). hp: enemy HP factor.
       campaign: {
         hp: 1.0, // SL-026: upgrades are stronger now (was 0.9)
-        waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, { wave: 14, add: [['colossus', 1, 1, 26]] }],
+        // Balance 2026-12-01: armoured beetles in waves 8 and 10 warn a build without „Durchschlag“
+        // before the boss wave 14 decides everything.
+        waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13, { wave: 14, add: [['colossus', 1, 1, 26]] }],
         tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'ammoEff', 'reserve', 'masterwork'],
         // Third star: a small network that still supplies every tower.
         challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
