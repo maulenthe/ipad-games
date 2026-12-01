@@ -233,3 +233,16 @@ test('tutorial step "call" says "wait" during wave 1 and asks for wave 2 only in
     if (st.until?.wave) assert.ok(st.focusIn || st.id === 'wave', `step ${st.id} asks for a wave`);
   }
 });
+
+test('QA 2026-12-01: a build step names the closed tab first, the open tab or the chosen tool needs no hint', () => {
+  const s = createState(1);
+  const shop = CONFIG.tutorial.steps.find((st) => st.id === 'boltshop');
+  assert.match(stepText(shop, s, 'rohstoffe', null), /^Tippe auf „Verarbeitung“, dann auf „Werkstatt“, dann auf ein Feld/);
+  assert.equal(stepText(shop, s, 'verarbeitung', null), shop.text);
+  assert.equal(stepText(shop, s, 'rohstoffe', 'boltshop'), shop.text);
+  const bow = CONFIG.tutorial.steps.find((st) => st.id === 'crossbow');
+  assert.match(stepText(bow, s, 'verarbeitung', null), /^Tippe auf „Türme“\. Baue eine Armbrust/);
+  const depot = CONFIG.tutorial.steps.find((st) => st.id === 'depot');
+  assert.match(stepText(depot, s, 'tuerme', null), /^Tippe auf „Netz“\. Baue ein Depot/);
+  assert.equal(stepText(depot, s), depot.text, 'without the tab (tests, old callers) the text stays');
+});

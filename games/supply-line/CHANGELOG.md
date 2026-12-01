@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.53.1 – 2026-12-01 · Tutorial nennt den Reiter, Forschung mit Einheit
+- **Tutorial zeigt den Weg:** Ist der Reiter eines Baus zu, nennt das Tutorial ihn zuerst, z. B. „Tippe auf ‚Verarbeitung‘, dann auf ‚Werkstatt‘ …“. Das gilt auch für Armbrust (Reiter „Türme“) und Depot (Reiter „Netz“). Ist der Reiter offen, nennt der Text nur den Bau.
+- **Forschung klar:** Fehlen FP für einen Knoten, zeigt er den Preis und darunter den Rest, z. B. „120 FP“ und „noch 21 FP“.
+
 ## v0.53.0 – 2026-12-01 · Lücken im Pfad vor der Welle sichtbar
 - **Lücken vor der Welle sehen:** In der Bauphase zeigt die Karte jeden Pfad-Abschnitt, den kein Turm erreicht, als rote gestrichelte Linie. Du siehst die Lücke also vor dem Ruf der Welle, nicht erst nach der Niederlage.
 - **Pfad gedeckt in %:** Die Wellen-Vorschau unten rechts zeigt die Zeile „Pfad gedeckt: 21 %“. Unter 25 % ist die Zeile rot. Ein neuer Turm oder Ausbau ändert den Wert sofort.

@@ -1208,7 +1208,8 @@ export function createUI(root, handlers) {
           const ctx = c.getContext('2d');
           ctx.scale(2, 2);
           drawTechIcon(ctx, n.id, 22, 22, 42);
-          const foot = n.state === 'done' ? '✓' : n.state === 'poor' ? `noch ${n.missing}` : n.state === 'soon' ? 'bald' : `${n.cost} FP`;
+          // QA 2026-12-01: price and rest with their unit – „120 FP“ and below „noch 21 FP“.
+          const foot = n.state === 'done' ? ['✓'] : n.state === 'poor' ? [`${n.cost} FP`, el('span', { class: 'rest' }, `noch ${n.missing} FP`)] : n.state === 'soon' ? ['bald'] : [`${n.cost} FP`];
           const b = el('button', {
             class: `tnode ${n.state}${n.id === picked ? ' picked' : ''}${n.id === fresh ? ' fresh' : ''}`,
             'aria-label': `${n.name}: ${STATE_TAG[n.state]}`,
@@ -1216,7 +1217,7 @@ export function createUI(root, handlers) {
           },
           el('span', { class: 'disc' }, c, n.state === 'locked' || n.state === 'soon' ? el('i', { class: 'lock' }, '🔒') : n.state === 'done' ? el('i', { class: 'tick' }, '✓') : ''),
           el('b', {}, n.name),
-          el('small', {}, foot));
+          el('small', {}, ...foot));
           nodeEls.set(n.id, b);
           return b;
         })));
@@ -1513,6 +1514,8 @@ export function createUI(root, handlers) {
 
   return {
     showToast,
+    /** Id of the open build tab (QA 2026-12-01: the tutorial names a closed tab). */
+    openTab: () => activeTab,
     hintSlots,
     setHintSlot,
     currentHintSlot,

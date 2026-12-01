@@ -827,7 +827,7 @@ function updateTutorial() {
   else if (focus?.ui) rect = ui.uiRect(focus.ui);
   ui.setCoach({
     step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
-    text: stepText(step, state),
+    text: stepText(step, state, ui.openTab(), tool),
     next: step.next ?? null,
     last: meta.tutorial === stepCount() - 1,
     rect: ui.isModalOpen() ? null : rect,

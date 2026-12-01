@@ -46,10 +46,18 @@ export function focusOf(step, tool, state = null) {
   return step.focus ?? null;
 }
 
-/** The card text: the waiting text while the asked action is not possible yet (step.focusIn). */
-export function stepText(step, state) {
+/**
+ * The card text: the waiting text while the asked action is not possible yet (step.focusIn).
+ * QA 2026-12-01: a build step names the button the player sees. Is the building's tab closed (openTab = id of
+ * the open build tab, tool = chosen building), the text starts with that tab: „Tippe auf „Verarbeitung“, dann …“.
+ */
+export function stepText(step, state, openTab = null, tool = null) {
   if (step.focusIn && step.waitText && state.phase !== step.focusIn) return step.waitText;
-  return step.text;
+  if (!step.build || openTab === null || tool === step.build) return step.text;
+  const tab = CONFIG.buildTabs.find((t) => t.items.includes(step.build));
+  if (!tab || tab.id === openTab) return step.text;
+  const open = `Tippe auf „${tab.name}“`;
+  return step.text.startsWith('Tippe auf „') ? `${open}, dann auf „${step.text.slice(11)}` : `${open}. ${step.text}`;
 }
 
 /** Should the build countdown stop? Never when the player cannot pay the asked building

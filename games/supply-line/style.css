@@ -349,7 +349,8 @@ textarea {
 .tnode.done small { color: var(--gold); }
 .tnode.ok .disc { border-color: var(--research); box-shadow: 0 0 0 3px var(--research-tint); animation: tnode-ready 1.8s ease-in-out infinite; }
 .tnode.ok small { color: var(--research); }
-.tnode.poor small { color: var(--warn); }
+.tnode.poor small { color: var(--muted); text-align: center; }
+.tnode.poor small .rest { display: block; color: var(--warn); }
 .tnode.locked .disc, .tnode.soon .disc { border-style: dashed; }
 .tnode.locked .disc canvas, .tnode.soon .disc canvas { opacity: .4; filter: grayscale(.8); }
 .tnode.locked b, .tnode.soon b { color: var(--muted); }

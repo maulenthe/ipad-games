@@ -7,8 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA, 2026-12-01) Tutorial Schritt 3/10 sagt „Tippe auf ‚Werkstatt‘“. In der Bauleiste ist nur „Sägewerk“ sichtbar. Die Markierung liegt auf dem Reiter „Verarbeitung“. Schritt 5 und 8 haben dasselbe Muster (Armbrust im Reiter „Türme“, Depot im Reiter „Netz“). Erwartung: Der Text nennt den Knopf, den ich sehe und der markiert ist. Vorschlag: „Tippe auf ‚Verarbeitung‘, dann auf ‚Werkstatt‘ …“. Ist der Reiter schon offen, nennt der Text nur den Bau.
-- [ ] [NORMAL] (QA, 2026-12-01) Forschung nach Welle 5 (99 FP): Der Knoten „Doppelschicht“ zeigt nur „noch 21“. Ich sehe keinen Preis und keine Einheit. Ich weiß nicht, ob 21 FP, Wellen oder Sekunden fehlen. Erwartung: Jeder Knoten zeigt Preis und Rest mit Einheit. Vorschlag: „120 FP · noch 21 FP“ (`ui.js`, Fußzeile der Knoten).
 - [ ] [NORMAL] (QA, 2026-12-01) Turm-Panel einer Armbrust nach Welle 4: Die Zeile „Verbrauch“ sagt „1/Schuss · 24/min“. Die Ausbau-Karte daneben sagt „109 → 147 /min“. Ich sehe zwei Zahlen für denselben Wert und weiß nicht, welche gilt. Erwartung: Ich verstehe jede Zahl ohne Raten. Vorschlag: Schreibe im Panel „zuletzt 24/min · höchstens 109/min“. Schreibe auf dem Kupfer-Chip der Ausbau-Karte „höchstens“ oder „bei Dauerfeuer“.
 
 - [ ] [NORMAL] (QA, 2026-12-01) Wellen-Bericht nach Welle 6 mit Leben-Verlust: Der Titel „Welle 6 überstanden · −10 ♥“ stößt an das Wort „Bilanz“ („−10 ♥Bilanz“). Die Zeile „Engpass: Eine Armbrust stand 100 s ohne Bolzen“ nennt nur einen Turm. Auf der Karte zeigen aber fast alle Türme ein Warndreieck. Erwartung: Der Bericht zeigt das ganze Problem auf einen Blick. Vorschlag: Setze „Bilanz“ in eine eigene Zeile oder lass das Wort weg, wenn der Titel lang ist. Schreibe im Engpass die Anzahl, z. B. „14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)“.
@@ -27,6 +25,9 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA, 2026-12-01) Tutorial Schritt 3/10 sagt „Tippe auf ‚Werkstatt‘“. In der Bauleiste ist nur „Sägewerk“ sichtbar. Die Markierung liegt auf dem Reiter „Verarbeitung“. Schritt 5 und 8 haben dasselbe Muster (Armbrust im Reiter „Türme“, Depot im Reiter „Netz“). Erwartung: Der Text nennt den Knopf, den ich sehe und der markiert ist. Vorschlag: „Tippe auf ‚Verarbeitung‘, dann auf ‚Werkstatt‘ …“. Ist der Reiter schon offen, nennt der Text nur den Bau. → erledigt in v0.53.1
+- [x] [NORMAL] (QA, 2026-12-01) Forschung nach Welle 5 (99 FP): Der Knoten „Doppelschicht“ zeigt nur „noch 21“. Ich sehe keinen Preis und keine Einheit. Ich weiß nicht, ob 21 FP, Wellen oder Sekunden fehlen. Erwartung: Jeder Knoten zeigt Preis und Rest mit Einheit. Vorschlag: „120 FP · noch 21 FP“ (`ui.js`, Fußzeile der Knoten). → erledigt in v0.53.1
 
 - [x] [NORMAL] (QA, 2026-12-01) Kohlental, Normal, v0.52.0: Bis Welle 7 verliere ich kein Leben. In Welle 8–10 verliere ich alle 20 Leben. Erst das Fenster „Niederlage“ sagt: „Deine Türme erreichen nur 21 % des Pfads.“ Erwartung: Ich sehe vor dem Ruf einer Welle, welcher Pfad-Abschnitt ohne Turm ist. Vorschlag: In der Bauphase die Pfad-Abschnitte ohne Turm-Reichweite rot gestrichelt zeichnen. In der Wellen-Vorschau unten rechts die Zeile „Pfad gedeckt: 21 %“ zeigen (Warnfarbe unter 25 %, Wert aus `pathCoverage`). → erledigt in v0.53.0
 
