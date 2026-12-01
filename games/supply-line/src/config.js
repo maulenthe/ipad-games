@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.60.3',
+  version: '0.60.4',
 };
 
 export const CONFIG = {
@@ -54,6 +54,11 @@ export const CONFIG = {
     glideSeconds: 0.6, // tap on the alarm arrow: glide to the gate
     // QA 2026-12-01: start rows (map camera.rows) stay this many px above the wave button – room for the wave preview.
     previewReserve: 80,
+    // Art 2026-12-01: a new selection under the open building panel moves left of it (px gap to the panel).
+    panelGap: 16,
+    // Art 2026-12-01 („Netz-Ansicht“): the camera frames all buildings plus this many tiles in the free area
+    // (between top bar, build bar, wave card and an open panel; freeMargin px gap to each).
+    netPad: 1, freeMargin: 12,
   },
   // Alarm (QA, SL-025): red edge flash on lost lives, arrow to the exit gate while it is off screen.
   alarm: {

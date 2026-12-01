@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.60.4:** Auswahl unter dem Gebäude-Panel gleitet links neben das Panel (`revealLeftOf`), „Netz-Ansicht“ rahmt alle Gebäude in den freien Bereich (`fitBoxView`, Werte unter `camera.panelGap/netPad/freeMargin`; Art, Grafik, Lesbarkeit).
 > **Talentbaum-Entwurf (v1.1) in VISION.md §0.3:** 3 Äste × 5 Knoten, 1 Stern = 1 TP (höchstens 45), Kosten 1/2/2/3/4, jederzeit neu verteilbar. **Kein Code vor der Freigabe** (Mauritz oder CEO-Review).
 > **Stand v0.60.3:** Wellen-Karte während der Welle einzeilig (48 px), Startansicht im freien Bereich zwischen HUD und Bau-Leiste zentriert (Art, Grafik, Lesbarkeit).
 > **Stand v0.60.2:** Tor-Schild nur bei verdecktem Tor (`gateSeen`: im Bild und unter keinem HUD-Element), am oberen und unteren Rand rückt es seitlich an Karten vorbei, Höhe 44 px (QA, Grafik, Lesbarkeit).
@@ -135,7 +136,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Leben-Stern in Gefahr: Stern pulsiert orange, fällt beim Verlust, je eine Meldung (Spielgefühl, Druck und Drama). (v0.49.0)
 - [x] Turm wieder bereit: grüner Ring „bereit“ nach mindestens 2 s ohne Munition oder Netz (Spielgefühl, Nachschub sichtbar). (v0.50.0)
 - [x] Ausbau-Karte: Munition pro Minute vorher → nachher, „▲ mehr“ orange, „▼ weniger“ grün, auch bei Kadenz (Lesbarkeit). (v0.50.1)
-- [ ] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest).
+- [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
 ## Später
 

@@ -10,7 +10,7 @@ import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { waveProgress, leadEnemy } from './wavebar.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
@@ -133,6 +133,59 @@ function resetCamera() {
   }
   cam.bounds = { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T };
   setViewport(cam, cam.viewW, cam.viewH);
+}
+
+// --- Free area (Art 2026-12-01): fields, signs and gates never lie under a HUD element -----------
+/** Visible rect of the first matching, shown element, or null. */
+function rectOf(sel) {
+  const e = document.querySelector(sel);
+  if (!e || e.classList.contains('hidden')) return null;
+  const r = e.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 ? r : null;
+}
+
+/** Screen rect free of HUD: below the top bar, above build bar and wave card, left of an open panel. */
+function freeArea() {
+  const m = CONFIG.camera.freeMargin;
+  const bottoms = ['.build-tabs', '.build-bar', '.preview', '.wave-btn'].map((s) => rectOf(s)?.top ?? cam.viewH);
+  return {
+    left: m,
+    top: (rectOf('.hud-bar')?.bottom ?? 0) + m,
+    right: (rectOf('.info') ? rectOf('.info').left : cam.viewW) - m,
+    bottom: Math.min(cam.viewH, ...bottoms) - m,
+  };
+}
+
+/** „Netz-Ansicht“: the camera glides to show all buildings in the free area. */
+function frameNet() {
+  if (!state.buildings.length) return;
+  const pad = CONFIG.camera.netPad;
+  const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const b of state.buildings) {
+    const s = def(b.type).size;
+    box.x0 = Math.min(box.x0, (b.col - pad) * T);
+    box.y0 = Math.min(box.y0, (b.row - pad) * T);
+    box.x1 = Math.max(box.x1, (b.col + s + pad) * T);
+    box.y1 = Math.max(box.y1, (b.row + s + pad) * T);
+  }
+  glideTo(fitBoxView(cam, box, freeArea(), CONFIG.camera.startZoom));
+}
+
+let revealedId = null; // the selection the camera already moved for (once per selection: the player may pan back)
+/** Art 2026-12-01: a selected building under the open panel glides left of the panel. */
+function revealSelection() {
+  if (selectedId === revealedId) return;
+  revealedId = selectedId;
+  const b = selectedId === null ? null : state.buildings.find((x) => x.id === selectedId);
+  const panel = b && rectOf('.info');
+  if (!panel) return;
+  const at = { ...cam, ...(glide ? glide.to : view()) }; // where the camera is going
+  const s = def(b.type).size;
+  const top = worldToScreen(at, 0, b.row * T).y;
+  const bottom = worldToScreen(at, 0, (b.row + s) * T).y;
+  if (bottom < panel.top || top > panel.bottom) return;
+  const x = revealLeftOf(at, b.col * T, (b.col + s) * T, panel.left, CONFIG.camera.panelGap);
+  if (x !== at.x) glideTo({ x, y: at.y, zoom: at.zoom });
 }
 
 // --- Camera glide (QA): overview at the match start, tap on the alarm arrow ---------------
@@ -377,7 +430,7 @@ const ui = createUI(document.getElementById('ui'), {
     const r = dispatch({ type: 'setService', id, mode });
     if (r.ok) ui.showToast(`Wartungshalle: ${CONFIG.buildings.servicehall.service.modes[mode].name}`);
   },
-  onToggleNet() { netOverlay = !netOverlay; },
+  onToggleNet() { netOverlay = !netOverlay; if (netOverlay) frameNet(); },
   /** Art 2026-11-30: tap on the warning line – the camera shows the tower, its panel gives the advice. */
   // Also the wave report: „Zeigen ›“ at the bottleneck goes to the tower that stood empty longest.
   onAlertTap(id) {
@@ -1124,6 +1177,7 @@ function updateUI() {
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? ammoBalance(state, tool) : null);
   ui.setInfo(infoModel());
+  revealSelection();
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
   ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
   if (boss) bossEntrance(boss);

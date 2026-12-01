@@ -69,3 +69,29 @@ export function fitRowsView(cam, y0, y1, top, bottom, maxZoom, width = 0) {
   const offset = (top + bottom) / 2 - cam.viewH / 2; // screen px from the screen centre to the free-area centre
   return { y: (y0 + y1) / 2 - offset / zoom, zoom };
 }
+
+/**
+ * Art 2026-12-01: camera x that moves the world span [x0, x1] (world px) left of a panel on the right
+ * (screen x `panelLeft`, `margin` px gap). Returns cam.x unchanged if the span is already clear of the panel.
+ * The span never moves past the left screen edge (`margin`): a span too wide for the free area keeps its left edge.
+ */
+export function revealLeftOf(cam, x0, x1, panelLeft, margin = 0) {
+  const right = (x1 - cam.x) * cam.zoom + cam.viewW / 2;
+  if (right <= panelLeft - margin) return cam.x;
+  const left = (x0 - cam.x) * cam.zoom + cam.viewW / 2;
+  const shift = Math.min(right - (panelLeft - margin), Math.max(0, left - margin)); // screen px to the left
+  return cam.x + shift / cam.zoom;
+}
+
+/**
+ * Art 2026-12-01 („Netz-Ansicht“): view { x, y, zoom } that fits the world box { x0, y0, x1, y1 } into the
+ * free screen rectangle { left, top, right, bottom }. Zoom never above `maxZoom`, never below cam.minZoom.
+ */
+export function fitBoxView(cam, box, free, maxZoom) {
+  const w = Math.max(1, free.right - free.left);
+  const h = Math.max(1, free.bottom - free.top);
+  const zoom = Math.max(cam.minZoom, Math.min(maxZoom, w / Math.max(1, box.x1 - box.x0), h / Math.max(1, box.y1 - box.y0)));
+  const ox = (free.left + free.right) / 2 - cam.viewW / 2; // screen px from the screen centre to the free-area centre
+  const oy = (free.top + free.bottom) / 2 - cam.viewH / 2;
+  return { x: (box.x0 + box.x1) / 2 - ox / zoom, y: (box.y0 + box.y1) / 2 - oy / zoom, zoom };
+}

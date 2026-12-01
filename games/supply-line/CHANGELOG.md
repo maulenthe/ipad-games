@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.4 – 2026-12-01 · Das Panel verdeckt nichts mehr
+- **Gebäude rückt neben das Panel:** Tippst du ein Gebäude am rechten Rand an, öffnet sich das Panel. Liegt das Gebäude darunter, gleitet die Karte nach links. Du siehst das Gebäude und seinen Reichweite-Kreis neben dem Panel. Die Karte bewegt sich nur einmal je Auswahl, danach schiebst du frei.
+- **Netz-Ansicht zeigt das ganze Netz:** Tippst du auf „Netz-Ansicht“, gleitet die Kamera so, dass alle deine Gebäude im freien Bereich stehen: unter der oberen Leiste, über Bau-Leiste und Wellen-Karte, links von einem offenen Panel. Ist das Netz groß, zoomt die Kamera heraus.
+
 ## v0.60.3 – 2026-12-01 · Mehr Karte, weniger Verdeckung
 - **Wellen-Karte schmal:** Während der Welle ist die Karte unten rechts nur noch eine Zeile hoch (48 px): „Welle 1 läuft · 8 Gegner übrig · Zeigen ›“. Der Fortschritt läuft als dünner Balken an ihrer Unterkante. So siehst du mehr vom Pfad und von den Feldern darunter.
 - **Startansicht im freien Bereich:** Die Kamera zentriert die Startansicht zwischen oberer Leiste und Bau-Leiste. Weniger Felder liegen beim Start unter der Bau-Leiste.
