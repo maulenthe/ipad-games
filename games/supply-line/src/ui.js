@@ -1762,9 +1762,10 @@ export function createUI(root, handlers) {
      */
     /** ratio: strength compared to the wave before (strengthRatio in sim/waves.js) or null. */
     /** cover: { seconds, low, route } from coverageHint (QA 2026-12-01: "In Reichweite 12 s je Gegner") or null. */
-    setPreview(label, items, piers = null, ratio = null, cover = null) {
+    /** more: { count, diff, ratio } from countChange (QA 2026-12-01: „Gegner 34 (+6)“, more enemies need more ammo) or null. */
+    setPreview(label, items, piers = null, ratio = null, cover = null, more = null) {
       const sec = cover ? Math.round(cover.seconds) : null;
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.route]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.route, more]);
       if (key === lastPreview) return;
       lastPreview = key;
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
@@ -1778,8 +1779,12 @@ export function createUI(root, handlers) {
           el('span', {}, CONFIG.enemies[type].boss ? `Boss: ${CONFIG.enemies[type].name}` : CONFIG.enemies[type].name), el('b', {}, `×${count}`),
           ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))),
         // QA: one glance tells whether the next wave is much stronger than the last one.
-        ...(ratio ? [el('span', { class: `chip str${ratio >= CONFIG.preview.strongRatio ? ' up' : ''}` },
-          el('span', {}, 'Stärke'), el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`), el('small', {}, 'zur letzten Welle'))] : []),
+        // QA 2026-12-01: the strength counts HP only; the enemy count tells whether the ammo will last.
+        ...(ratio ? [el('span', { class: 'chip str' },
+          el('span', { class: ratio >= CONFIG.preview.strongRatio ? 'up' : '' }, 'Stärke ', el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`)),
+          ...(more ? [el('span', { class: `cnt${more.ratio >= CONFIG.preview.moreRatio ? ' up' : ''}` }, 'Gegner ',
+            el('b', {}, String(more.count)), more.diff ? el('em', {}, ` (${more.diff > 0 ? '+' : '−'}${Math.abs(more.diff)})`) : '')] : []),
+          el('small', {}, more && more.ratio >= CONFIG.preview.moreRatio ? 'Mehr Gegner: mehr Munition nötig' : 'zur letzten Welle'))] : []),
         // QA 2026-12-01: time in reach on the weakest route, not the share of the path (towers at a junction count for every route).
         ...(sec != null ? [el('span', { class: `chip cover${cover.low ? ' low' : ''}` },
           el('span', {}, 'In Reichweite'), el('b', {}, `${sec} s`),

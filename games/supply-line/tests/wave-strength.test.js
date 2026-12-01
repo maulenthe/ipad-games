@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { waveStrength, strengthRatio, waveGroups } from '../src/sim/waves.js';
+import { waveStrength, strengthRatio, waveGroups, countChange } from '../src/sim/waves.js';
 import { stepDone } from '../src/tutorial.js';
 
 test('wave strength = enemy HP of the wave; ratio compares with the wave before', () => {
@@ -44,4 +44,15 @@ test('tutorial step "tower2" ends only with a second crossbow; "call" holds the 
   assert.ok(applyAction(s, { type: 'build', building: 'crossbow', col: 9, row: 6 }).ok);
   assert.equal(stepDone(step, s), true);
   assert.equal(CONFIG.tutorial.steps.find((x) => x.id === 'call').hold, true);
+});
+
+test('QA 2026-12-01: the preview names the enemy count and its change (more enemies need more ammo)', () => {
+  const s = createState(1, 'messingkueste', 'normal', 'campaign');
+  assert.equal(countChange(1, s), null, 'no change for wave 1');
+  const c = countChange(9, s);
+  const n = (k) => waveGroups(k, s).reduce((a, g) => a + g.count, 0);
+  assert.equal(c.count, n(9));
+  assert.equal(c.diff, n(9) - n(8));
+  assert.ok(c.diff > 0 && strengthRatio(9, s) < 1, `wave 9: weaker by HP (${strengthRatio(9, s)}), but ${c.diff} more enemies`);
+  assert.ok(c.ratio >= CONFIG.preview.moreRatio, 'the count line warns in orange');
 });

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.55.2 – 2026-12-01 · Die Vorschau warnt vor mehr Gegnern
+- **Gegner-Zahl in der Vorschau:** Neben „Stärke ×0,9“ steht jetzt „Gegner 34 (+6)“. Die Stärke zählt nur Lebenspunkte. Mehr Gegner brauchen aber mehr Munition. Kommen mindestens 15 % mehr Gegner als in der letzten Welle, ist die Zahl orange, und darunter steht „Mehr Gegner: mehr Munition nötig“.
+
 ## v0.55.1 – 2026-12-01 · Turm-Panel ohne Scrollen
 - **Abriss oben im Kopf:** Der Knopf „Abriss“ (Hammer-Symbol, rot) steht jetzt oben neben „Vorrang“ und ✕. Beim ersten Tippen zeigt eine rote Zeile „Nochmal tippen: abreißen (+35 Gold)“. Das zweite Tippen reißt ab. Nach 3 s ohne Tippen bleibt das Gebäude stehen.
 - **Ausbau kompakter:** „Wirkung“ steht neben dem Balken, darunter „+69 %“ und „je Gold 1,4×“ in einer Zeile.

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.55.1',
+  version: '0.55.2',
 };
 
 export const CONFIG = {
@@ -558,7 +558,8 @@ export const CONFIG = {
     one: { crossbow: 'Eine Armbrust', mortar: 'Ein Mörser', flamer: 'Ein Flammenwerfer', tesla: 'Eine Tesla-Spule' } },
 
   // Wave preview (QA): the strength chip turns orange from this ratio to the wave before.
-  preview: { strongRatio: 1.3 },
+  // moreRatio (QA 2026-12-01): the enemy count line turns orange from this growth on (more enemies = more ammo).
+  preview: { strongRatio: 1.3, moreRatio: 1.15 },
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.

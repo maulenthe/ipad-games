@@ -121,6 +121,19 @@ export function strengthRatio(num, ctx) {
   return prev > 0 ? waveStrength(num, ctx) / prev : null;
 }
 
+/**
+ * QA 2026-12-01: the strength counts HP only, but every enemy needs ammo. Enemy count of wave num and the
+ * change to the wave before: { count, diff, ratio } (ratio = count / previous count), null for wave 1.
+ */
+export function countChange(num, ctx) {
+  if (num < 2) return null;
+  const n = (k) => waveGroups(k, ctx).reduce((sum, g) => sum + g.count, 0);
+  const count = n(num);
+  const prev = n(num - 1);
+  if (!count || !prev) return null;
+  return { count, diff: count - prev, ratio: count / prev };
+}
+
 /** Total kill gold of a wave. */
 export function waveValue(num, ctx) {
   return waveGroups(num, ctx).reduce((n, g) => n + g.count * CONFIG.enemies[g.type].gold, 0);
