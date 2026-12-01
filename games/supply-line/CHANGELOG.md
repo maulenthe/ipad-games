@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.52.1 – 2026-12-01 · Wellen-Karte voll deckend
+- **Wellen-Karte klar lesbar:** Die Karte „Welle 1 läuft · 8 Gegner übrig · Zeigen ›“ unten rechts ist jetzt immer voll deckend, auch im Tutorial. Die Karte darunter scheint nicht mehr durch. Läuft die Welle, ist nur der Rahmen gedämpft, der Titel bleibt hell.
+
 ## v0.52.0 – 2026-12-01 · Der Bau-Hinweis sagt, was fehlt
 - **Was fehlt, steht da:** Reicht die Munition nicht, zeigt der Bau-Hinweis eine Zeile mit Icons, z. B. „→ +1 Sägewerk +1 Werkstatt · +60/min“. Das ist der günstigste Bau, der die Lücke schließt. Schließt kein Bau sie ganz, steht „reicht noch nicht“ dabei.
 - **Grau statt grün:** Brauchen noch keine Türme diese Munition, sagt der Hinweis grau „noch kein Bedarf“ statt „reicht“.

@@ -57,3 +57,15 @@ test('the wave button shows the bar and stays tappable during the wave (wiring)'
   assert.match(main, /const lead = leadEnemy\(state\);/);
   assert.match(ui, /waveBtn\.classList\.toggle\('running'/);
 });
+
+test('Art 2026-12-01: the wave card stays fully opaque while dimmed or running', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const rules = css.split('\n').filter((l) => /^\.wave-btn\.(dim|running) \{/.test(l));
+  assert.equal(rules.length, 2);
+  for (const r of rules) {
+    assert.doesNotMatch(r, /opacity/, r);
+    assert.match(r, /var\(--bg\)/, 'opaque ground under the panel colour');
+    assert.match(r, /box-shadow: none/, 'no glow');
+  }
+});

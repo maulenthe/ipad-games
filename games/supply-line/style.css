@@ -264,13 +264,15 @@ textarea {
 .wave-btn span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .wave-btn { transition: opacity .25s ease-out, background-color .25s ease-out, border-color .25s ease-out; }
 .wave-btn:active { transform: scale(.97); }
-.wave-btn:disabled { border-color: var(--line); background: var(--panel); }
+.wave-btn:disabled { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); }
 .wave-btn:disabled b { color: var(--text); }
 .wave-btn.urgent { animation: pulse 1s infinite; }
-.wave-btn.dim { border-color: var(--line); background: var(--panel); opacity: .55; animation: none; }
+/* Art 2026-12-01: dimmed (tutorial) and running stay fully opaque – no map shines through, the enemy count reads
+   at a glance. Only the frame is muted and nothing glows. */
+.wave-btn.dim { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); animation: none; box-shadow: none; }
 .wave-btn.dim b { color: var(--text); }
 /* Spielgefühl (v0.46.0): the running wave – calm look, tappable (shows the front), bar fills as the wave melts. */
-.wave-btn.running { border-color: var(--line); background: var(--panel); }
+.wave-btn.running { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: none; }
 .wave-btn.running b { color: var(--text); }
 .wave-btn .wave-bar { display: block; width: 100%; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .wave-btn .wave-bar.hidden { display: none; }

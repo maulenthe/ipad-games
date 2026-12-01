@@ -7,7 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (Art, 2026-12-01) Befund: Während einer Welle ist die Karte „Welle 1 läuft · 4 Gegner übrig · Zeigen ›“ unten rechts nur zu 55 % deckend (`.wave-btn.dim`, `opacity: .55`). Die Karte scheint durch, zum Beispiel die Punkte eines Erzfelds. Die graue Schrift auf Grau ist bei 1180 × 820 schwer zu lesen. Erwartung: Ich lese die Zahl der übrigen Gegner auf einen Blick. Vorschlag: Lass Hintergrund und Text voll deckend (`opacity: 1`). Zeige den Zustand „läuft“ nur mit gedämpftem Rahmen und ohne Leuchten. Der Titel bleibt hell (`--text`), die Zeile „Gegner übrig“ in `--muted` mit Kontrast ≥ 4,5 : 1. Der Fortschrittsbalken bleibt.
 - [ ] [NORMAL] (QA, 2026-12-01) Turm-Panel einer Armbrust nach Welle 4: Die Zeile „Verbrauch“ sagt „1/Schuss · 24/min“. Die Ausbau-Karte daneben sagt „109 → 147 /min“. Ich sehe zwei Zahlen für denselben Wert und weiß nicht, welche gilt. Erwartung: Ich verstehe jede Zahl ohne Raten. Vorschlag: Schreibe im Panel „zuletzt 24/min · höchstens 109/min“. Schreibe auf dem Kupfer-Chip der Ausbau-Karte „höchstens“ oder „bei Dauerfeuer“.
 
 - [ ] [NORMAL] (QA, 2026-12-01) Wellen-Bericht nach Welle 6 mit Leben-Verlust: Der Titel „Welle 6 überstanden · −10 ♥“ stößt an das Wort „Bilanz“ („−10 ♥Bilanz“). Die Zeile „Engpass: Eine Armbrust stand 100 s ohne Bolzen“ nennt nur einen Turm. Auf der Karte zeigen aber fast alle Türme ein Warndreieck. Erwartung: Der Bericht zeigt das ganze Problem auf einen Blick. Vorschlag: Setze „Bilanz“ in eine eigene Zeile oder lass das Wort weg, wenn der Titel lang ist. Schreibe im Engpass die Anzahl, z. B. „14 von 17 Türmen standen ohne Bolzen (längste Zeit 100 s)“.
@@ -26,6 +25,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (Art, 2026-12-01) Befund: Während einer Welle ist die Karte „Welle 1 läuft · 4 Gegner übrig · Zeigen ›“ unten rechts nur zu 55 % deckend (`.wave-btn.dim`, `opacity: .55`). Die Karte scheint durch, zum Beispiel die Punkte eines Erzfelds. Die graue Schrift auf Grau ist bei 1180 × 820 schwer zu lesen. Erwartung: Ich lese die Zahl der übrigen Gegner auf einen Blick. Vorschlag: Lass Hintergrund und Text voll deckend (`opacity: 1`). Zeige den Zustand „läuft“ nur mit gedämpftem Rahmen und ohne Leuchten. Der Titel bleibt hell (`--text`), die Zeile „Gegner übrig“ in `--muted` mit Kontrast ≥ 4,5 : 1. Der Fortschrittsbalken bleibt. → erledigt in v0.52.1
 
 - [x] [NORMAL] (QA, 2026-12-01) Bau-Hinweis „Armbrust“ nach Welle 1: Die Zeile sagt rot „zu wenig“ (Herstellung 90, Bedarf 109 → 136). Der Hinweis sagt nicht, was ich bauen soll und wie viel das bringt. Beim Sägewerk vor dem ersten Turm steht grün „reicht“, obwohl Herstellung und Bedarf 0 sind. Erwartung: Ich sehe vor dem Bau, welches Gebäude die Lücke schließt. Vorschlag: Schreibe bei „zu wenig“ eine Zeile mit Icon, z. B. „→ +1 Werkstatt (+45/min)“. Zeige bei 0 und 0 grau „noch kein Bedarf“ statt „reicht“. → erledigt in v0.52.0
 
