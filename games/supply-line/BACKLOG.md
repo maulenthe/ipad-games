@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.56.4:** Leer-Warnung nur bei echter Not: Gegner in Reichweite oder 3 s der Welle leer, mit Munition unterwegs 8 s (QA, Spielgefühl).
 > **Stand v0.56.3:** Wellen-Vorschau rechts neben den Reitern, Bau-Hinweis so breit wie die Reiterleiste, Test prüft die Rechtecke bei 1180 × 820 (QA, Grafik, Lesbarkeit).
 > **Stand v0.56.2:** Messingküste startet mit beiden Stegen über der Wellen-Vorschau (QA, Grafik, Lesbarkeit).
 > **Stand v0.56.1:** Kupferschlucht „Höchstens 4 Armbrüste“, Rostfluss „Höchstens 4 Depots“ (Balance: der dritte Stern kostet etwas). Rat zu ungenutztem Gold hält die Grenze (QA). **Offen:** Eisenkessel braucht eine Herausforderung, die bindet (16 Türme binden nicht) – erst messen, dann wählen.

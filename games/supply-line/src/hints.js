@@ -1,10 +1,11 @@
 // Banner texts under the HUD: warnings (always) and one-time context tips (STANDARDS §7).
 // Pure: reads the state, never changes it. main.js tracks which tips the player has seen.
 import { CONFIG } from './config.js';
-import { def } from './sim/network.js';
+import { def, centerOf } from './sim/network.js';
+import { findTarget } from './sim/combat.js';
+import { towerStats, signalFactor, tiersOf } from './sim/towers.js';
 import { hasTech, techAllowed } from './sim/tech.js';
 import { wavePreview } from './sim/waves.js';
-import { tiersOf } from './sim/towers.js';
 import { learnBlock } from './sim/learn.js';
 
 const DRY = [
@@ -26,6 +27,23 @@ export function deliveryStuck(state, type) {
     if (b.status === 'outputFull' && def(b.type).recipe?.out?.[g]) return true;
   }
   return false;
+}
+
+/**
+ * QA 2026-12-01: does dry tower b really fire without ammo? Not in the first moment of a wave, when the
+ * ammo is only on the way. True when an enemy is in its range (no ammo on the way), or the tower stands dry
+ * for CONFIG.dryWarning.minDry s of this wave (slowDry s with ammo on the way). Dry time of the build phase
+ * does not count.
+ */
+export function dryMatters(state, b) {
+  if (b.status !== 'noAmmo') return false;
+  const W = CONFIG.dryWarning;
+  const t = towerStats(b);
+  const dry = Math.min(b.dry ?? 0, state.waveTime ?? 0);
+  if ((b.incoming?.[t.ammo] ?? 0) > 0) return dry >= W.slowDry;
+  if (dry >= W.minDry) return true;
+  const c = centerOf(b);
+  return !!findTarget(state, c.x, c.y, t.range * signalFactor(state, b), 'first', t.minRange, t.ground);
 }
 
 /**
@@ -69,7 +87,7 @@ export function warning(state, front = null) {
   for (const [type, text] of DRY) {
     let n = 0;
     let focus = null;
-    for (const b of state.buildings) if (b.type === type && b.status === 'noAmmo') { n++; focus ??= b.id; }
+    for (const b of state.buildings) if (b.type === type && dryMatters(state, b)) { n++; focus ??= b.id; }
     if (!n) continue;
     if (deliveryStuck(state, type)) {
       // Keep the first sentence (which towers are dry), replace the advice.

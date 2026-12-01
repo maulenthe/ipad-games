@@ -158,7 +158,9 @@ test('context tips: one at a time, seen tips stay away, tips off or tutorial hid
   // Warnings win and ignore all tip settings.
   applyAction(s, { type: 'build', building: 'crossbow', col: 9, row: 5 });
   s.phase = 'wave';
-  s.buildings.find((b) => b.type === 'crossbow').status = 'noAmmo';
+  const dry = s.buildings.find((b) => b.type === 'crossbow');
+  dry.status = 'noAmmo';
+  s.waveTime = dry.dry = 10; // dry long enough to warn (QA 2026-12-01)
   const w = bannerFor(s, { tipsOn: false, quiet: true });
   assert.equal(w.kind, 'warn');
   assert.deepEqual(w, warning(s));

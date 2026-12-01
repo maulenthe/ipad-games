@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.56.4 – 2026-12-01 · Warnung nur bei echter Not
+- **Kein Fehlalarm beim Wellenstart:** Die Warnung „ohne Bolzen“ kommt erst, wenn ein Turm wirklich ohne Munition kämpfen muss: Ein Gegner ist in seiner Reichweite, oder der Turm steht 3 s der Welle leer. Wer genau nach dem Tutorial baut, sieht beim Start von Welle 1 keine Warnung mehr.
+- **Bolzen unterwegs zählen:** Ist Munition schon auf dem Weg zum Turm, wartet die Warnung 8 s. Erst dann meldet sie, dass der Nachschub zu spät kommt.
+- Die Zeit in der Bauphase zählt nicht mehr: Ein neuer Turm, der noch auf seine ersten Bolzen wartet, löst beim Wellenstart keine Warnung aus.
+
 ## v0.56.3 – 2026-12-01 · Alle Reiter frei
 - **Die Wellen-Vorschau liegt neben den Reitern:** Sie beginnt rechts vom Reiter „Netz“ und lässt Abstand. Du siehst alle 4 Reiter immer ganz, auch nach Welle 12 mit 3 Gegnertypen und der Nachschub-Zeile. Lange Zeilen in der Vorschau brechen um.
 - **Der Bau-Hinweis bleibt ganz sichtbar:** Er ist höchstens so breit wie die Reiterleiste. Die Vorschau schneidet ihn nicht mehr ab.

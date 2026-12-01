@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.56.3',
+  version: '0.56.4',
 };
 
 export const CONFIG = {
@@ -555,7 +555,9 @@ export const CONFIG = {
   toast: { gap: 12, top: 76, bottom: 190, window: { top: 6, gap: 4 } },
   // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
   // HQ, or when a maker of that ammo stands with a full store.
-  dryWarning: { hqStock: 10,
+  // QA 2026-12-01: a dry tower warns only when it really must fire without ammo: an enemy is in its range,
+  // or it stands dry for minDry s of the wave. With ammo on the way it waits slowDry s (the carrier is late).
+  dryWarning: { hqStock: 10, minDry: 3, slowDry: 8,
     // Art 2026-11-30: one short line on the map – „Eine Armbrust ohne Bolzen“, „3 Armbrüste ohne Bolzen“.
     one: { crossbow: 'Eine Armbrust', mortar: 'Ein Mörser', flamer: 'Ein Flammenwerfer', tesla: 'Eine Tesla-Spule' } },
 

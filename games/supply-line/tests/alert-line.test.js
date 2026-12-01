@@ -17,6 +17,7 @@ const camp = () => {
 const tower = (s, type, col, row, status) => {
   const b = makeBuilding(s, type, col, row);
   b.status = status;
+  if (status === 'noAmmo') s.waveTime = b.dry = 10; // dry long enough to warn (QA 2026-12-01)
   s.buildings.push(b);
   return b;
 };

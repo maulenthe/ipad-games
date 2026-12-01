@@ -10,7 +10,9 @@ function dryCrossbow() {
   const s = createState(11);
   applyAction(s, { type: 'build', building: 'crossbow', col: 9, row: 5 });
   s.phase = 'wave';
-  s.buildings.find((b) => b.type === 'crossbow').status = 'noAmmo';
+  const b = s.buildings.find((x) => x.type === 'crossbow');
+  b.status = 'noAmmo';
+  s.waveTime = b.dry = CONFIG.dryWarning.minDry; // dry long enough to warn (QA 2026-12-01)
   return s;
 }
 
