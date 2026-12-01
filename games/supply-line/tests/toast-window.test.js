@@ -26,3 +26,13 @@ test('UI holds a toast while a window covers it and shows it again when the wind
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.toast\.top \{[^}]*top:/);
 });
+
+test('UI checks the room again when a taller window replaces a small one (menu → Kampagne)', () => {
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /function toastRoom\(\)/);
+  assert.match(ui, /\} else fitToast\(\);/);
+  assert.match(ui, /requestAnimationFrame\(fitToast\);/);
+  // The size class (e.g. „maps“ at 92 % height) comes after openModal: the room is checked again then.
+  assert.match(ui, /function panelClass\(\.\.\.cls\) \{\s*modal\.firstChild\.classList\.add\(\.\.\.cls\);\s*fitToast\(\);/);
+  assert.doesNotMatch(ui, /modal\.firstChild\.classList\.add\('/);
+});

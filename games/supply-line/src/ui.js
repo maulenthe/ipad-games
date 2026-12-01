@@ -911,18 +911,20 @@ export function createUI(root, handlers) {
     toast.classList.toggle('bad', bad);
     const inWindow = !modal.classList.contains('hidden');
     toast.classList.toggle('top', inWindow);
-    if (inWindow) {
-      const panel = modal.firstElementChild?.getBoundingClientRect();
-      const W = CONFIG.toast.window;
-      if (panel && !toastFitsAbove(toast.offsetHeight, panel.top - root.getBoundingClientRect().top, W.top, W.gap)) {
-        holdToast();
-        return;
-      }
+    if (inWindow && !toastRoom()) {
+      holdToast();
+      return;
     }
     toast.classList.add('show');
     placeToast();
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toast.classList.remove('show'); toastArgs = null; }, ms);
+  }
+  /** Free band above the open window for the toast (CONFIG.toast.window). */
+  function toastRoom() {
+    const panel = modal.firstElementChild?.getBoundingClientRect();
+    const W = CONFIG.toast.window;
+    return !panel || toastFitsAbove(toast.offsetHeight, panel.top - root.getBoundingClientRect().top, W.top, W.gap);
   }
   /** The window covers the toast's place: hide it and show it again (full time) when the window closes. */
   function holdToast() {
@@ -1018,7 +1020,17 @@ export function createUI(root, handlers) {
       // QA 2026-12-01: a toast on screen moves above the window, or waits when there is no room.
       if (toast.classList.contains('show') && toastArgs) showToast(...toastArgs);
       handlers.onModal?.(true); // nested screens keep the speed from before the first one
-    }
+    } else fitToast(); // a taller window replaced a small one (menu → Kampagne)
+    requestAnimationFrame(fitToast); // the window fills after openModal (texts, stars, size class): check once more
+  }
+  /** QA 2026-12-01: a toast above the window waits when the window grew into its place. */
+  function fitToast() {
+    if (toast.classList.contains('show') && toast.classList.contains('top') && !toastRoom()) holdToast();
+  }
+  /** Size class of the open window (maps, help, wide …); the toast checks its room again. */
+  function panelClass(...cls) {
+    modal.firstChild.classList.add(...cls);
+    fitToast();
   }
   function closeModal() {
     modal.classList.add('hidden');
@@ -1187,7 +1199,7 @@ export function createUI(root, handlers) {
           handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein Spielstand geht verloren.') : ''),
         el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück'), start)),
     );
-    modal.firstChild.classList.add('maps');
+    panelClass('maps');
     setDiff(diff);
     select(pick);
   }
@@ -1238,7 +1250,7 @@ export function createUI(root, handlers) {
       el('p', { class: 'help-stars' }, `★ Kampagne: Jede Karte hat 3 Sterne: Sieg, Sieg mit mindestens ${Math.round(CONFIG.campaign.stars.lives * 100)} % deiner Leben und die Herausforderung der Karte.`),
       el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
     );
-    modal.firstChild.classList.add('help');
+    panelClass('help');
   }
 
   /**
@@ -1335,7 +1347,7 @@ export function createUI(root, handlers) {
       detail,
       el('button', { class: 'btn wide', onclick: closeModal }, 'Zurück zum Spiel'),
     );
-    modal.firstChild.classList.add('wide');
+    panelClass('wide');
 
     // Lines need the laid-out positions: draw them once the modal is in the DOM.
     requestAnimationFrame(() => {
@@ -1505,7 +1517,7 @@ export function createUI(root, handlers) {
         opts.onRetry ? '' : el('button', { class: `btn${opts.next ? '' : ' primary'}`, onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.next || !opts.unlocked?.length ? 'Kampagne' : 'Zur nächsten Karte'),
         opts.next ? nextButton(opts.next) : ''),
     );
-    modal.firstChild.classList.add('wide', 'end');
+    panelClass('wide', 'end');
     modalLocked = true;
   }
 

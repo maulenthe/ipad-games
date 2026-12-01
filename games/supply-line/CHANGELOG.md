@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.54.3 – 2026-12-01 · Meldungen auch auf großen Fenstern nie im Weg
+- **Meldung wartet:** Öffnest du kurz nach dem Start die Kampagne (☰ → Hauptmenü → Kampagne), lag „★ Herausforderung: …“ auf dem oberen Rand des Fensters. Jetzt prüft das Spiel den Platz, nachdem das Fenster ganz aufgebaut ist. Ist oben kein Platz, wartet die Meldung und kommt, wenn du das Fenster schließt.
+
 ## v0.54.2 – 2026-12-01 · Warnung ganz lesbar, Kampagne passt aufs iPad
 - **Warnung in 2 Zeilen:** Die Warnung unten links zeigt oben, was passiert („⚠ Front bricht: 4 durch“), und darunter, was du baust („Baue mehr Fabriken für Bolzen“ oder „Baue ein Depot nahe den Türmen“). Nichts ist mehr mit „…“ abgeschnitten. „Zeigen ›“ führt weiter zum leeren Turm.
 - **Kampagne ohne Scrollen:** Alle 5 Karten passen bei 1180 × 820 ganz ins Fenster, auch während einer laufenden Partie. Die Vorschaubilder sind etwas flacher. Text zur Schwierigkeit und „⚠ Dein Spielstand geht verloren“ stehen in einer Zeile. Bei „Eisern“ steht in der Kampagne nur, was für die Kampagne gilt.
