@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.67.0:** Schild „» Anmarsch“ am Bildrand (Begriff „Eingang“ ist im GLOSSAR schon belegt), wenn der Pfadanfang nicht frei sichtbar ist (`entriesOf`/`entrySpot` in `sim/map.js`, `entryName` und `kind` in `gatesign.js`, `.gate-sign.entry`); Tipp fährt zum Anmarsch (`glideToEntry`; QA Kupferschlucht, Grafik, Lesbarkeit).
 > **Stand v0.66.0:** Herausforderung vor der Wahl sichtbar: Bau-Karte mit „4 / 4 ★“ (`buildLimit` in `sim/challenge.js`, `limitsView` in `main.js`), rot an der Grenze; ✓-Knopf rot „Bauen · ★ verlieren“ und breiter (`breaks` in `confirmPlace`, `buildConfirm.wWarn`; QA, Spielgefühl, Lesbarkeit).
 > **Stand v0.65.0:** Nachschub-Zeile der Vorschau antippbar („Zeigen ›“): Kamera rahmt die Türme, die in der letzten Welle leer standen, Ring und Schild „18 s leer“ für `preview.dryMarkSeconds` (`dry.list` in `recordWave`, `list` in `supplyCheck`, `drawDryMarks`; QA-Idee, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.64.0:** Offenes Gebäude-Panel blendet die Wellen-Vorschau aus (`#ui.panel-open`), eine Zeile über „Welle rufen“ zeigt Welle, Gegner, Boss und die schlimmste Warnung (`previewSummary` in `wavebar.js`); Tipp schließt das Panel (QA, Grafik, Lesbarkeit).

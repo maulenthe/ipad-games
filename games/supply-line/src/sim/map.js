@@ -156,6 +156,36 @@ export function gateSpot(map, route = 0) {
 }
 
 /**
+ * QA 2026-12-01 (Kupferschlucht): entrance of route `route` – the first on-map spot of its path, where the red arrow
+ * stands (render.js). { x, y, dx, dy } in tiles, dx/dy = direction of the first segment (into the map).
+ */
+export function entrySpot(map, route = 0) {
+  const p = (map.routes[route] ?? map.routes[0]).pts;
+  const l = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) || 1;
+  const dx = (p[1][0] - p[0][0]) / l;
+  const dy = (p[1][1] - p[0][1]) / l;
+  const inside = (x, y, m) => x >= m && y >= m && x <= map.cols - m && y <= map.rows - m;
+  let d = 0;
+  while (d < 4 && !inside(p[0][0] + dx * d, p[0][1] + dy * d, 0.6)) d += 0.25;
+  return { x: p[0][0] + dx * (d + 0.6), y: p[0][1] + dy * (d + 0.6), dx, dy };
+}
+
+/** Entrances of a map, one per distinct start point (routes that share a start share the entrance; cached). */
+export function entriesOf(map) {
+  if (!map.entries) {
+    const seen = new Set();
+    map.entries = [];
+    map.routes.forEach((r, route) => {
+      const k = `${r.pts[0][0]},${r.pts[0][1]}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      map.entries.push({ route, ...entrySpot(map, route) });
+    });
+  }
+  return map.entries;
+}
+
+/**
  * Art 2026-12-01 (tutorial step 1): box around all routes in tiles { x0, y0, x1, y1 }, `pad` tiles of margin,
  * clipped to the map. The camera fits it so the player sees the whole way from the entrance to the gate.
  */

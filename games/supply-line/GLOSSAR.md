@@ -84,6 +84,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Netz-Ansicht** | Knopf unten links. Zeigt das Netz, die Depots und ihre Auslastung auf der Karte. | Netz-Knopf |
 | **Tor** | Ende des Pfads. Jeder Gegner, der das Tor erreicht, kostet Leben. Auf dem Eisenkessel hat jede Front ihr eigenes Tor. | Ausgang, Ziel |
 | **Tor-Schild** | Schild am Bildrand („♥ Nordtor“ mit Pfeil), solange ein Tor außerhalb der Ansicht liegt. Antippen fährt zum Tor. Eisenkessel: Nordtor und Südtor. | Marker, Wegweiser |
+| **Anmarsch** | Anfang des Pfads: Hier kommen die Gegner auf die Karte. Ein roter Pfeil steht auf dem Pfad. Liegt der Anmarsch außerhalb der Ansicht oder unter einem Knopf, steht am Bildrand das Schild „» Anmarsch“. Antippen fährt zum Anmarsch. Messingküste: Nordsteg und Südsteg. | Eingang (= Vorrat eines Gebäudes), Start, Spawn |
 | **Front / Nordfront / Südfront** | Ein Pfad mit eigenem Tor. Der Eisenkessel hat 2 Fronten. Die Wellenvorschau zählt die Gegner je Front (kurz: Nord, Süd). | Flanke, Seite |
 | **Bauleiste** | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
 | **Bauvorschau** | Umriss eines Gebäudes am Finger, bevor du baust. Zeigt Reichweite, Mindestabstand und Netzradius. Rot mit Kreuz: Hier kannst du nicht bauen. | Geist, Ghost |

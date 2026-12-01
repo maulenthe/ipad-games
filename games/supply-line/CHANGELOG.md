@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.67.0 – 2026-12-01 · Hier kommen sie
+- **Schild „Anmarsch“:** Liegt der Anfang des Pfads außerhalb des Bilds oder unter einem Knopf, steht am Bildrand ein Schild „» Anmarsch“ mit Pfeil. Es zeigt, wo die Gegner auf die Karte kommen. Auf der Messingküste heißen die Schilder „Nordsteg“ und „Südsteg“.
+- Tippe auf das Schild: Die Karte fährt zum Anmarsch und zeigt den ersten Teil des Pfads.
+- Das Schild „♥ Tor“ zeigt weiter, wo du Leben verlierst. Anmarsch (kupfer, ») und Tor (rot, ♥) sehen verschieden aus.
+
 ## v0.66.0 – 2026-12-01 · Der dritte Stern vor der Wahl
 - **Grenze auf der Bau-Karte:** Hat die Karte eine Herausforderung wie „Höchstens 4 Armbrüste“, zeigt die Bau-Karte oben rechts, wie viele du schon hast: „3 / 4 ★“. Bei „Höchstens 8 Türme“ steht die Zahl auf jeder Turm-Karte. An der Grenze werden Zahl und Rahmen rot.
 - **Warnung am Bauen-Knopf:** Verfehlt der nächste Bau die Herausforderung, ist der Knopf rot und sagt „Bauen · ★ verlieren“. So siehst du vor dem Tippen, dass der dritte Stern verloren geht.

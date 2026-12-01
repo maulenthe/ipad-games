@@ -18,6 +18,14 @@ export function edgePoint(s, box) {
   return { x: cx + dx * f, y: cy + dy * f };
 }
 
+/**
+ * QA 2026-12-01 (Kupferschlucht): player name of the entrance of route `route`: the pier name on maps with several
+ * piers (Messingküste: Nordsteg), else "Anmarsch" (GLOSSAR; „Eingang“ is the input stock of a building).
+ */
+export function entryName(map, route) {
+  return map?.piers?.[route]?.name ?? CONFIG.gateSign.entryName;
+}
+
 const inside = (s, box) => s.x >= box.l && s.x <= box.r && s.y >= box.t && s.y <= box.b;
 
 /**
@@ -33,7 +41,8 @@ export function gateSeen(s, box, view = null, hud = []) {
 }
 
 /**
- * Signs for all gates outside `box`. gates: [{ route, name, s: { x, y } (screen px) }].
+ * Signs for all gates outside `box`. gates: [{ route, name, s: { x, y } (screen px), kind? }] (kind 'entry': an entrance,
+ * QA 2026-12-01 – same rules, its own look).
  * avoid: screen rects { left, top, right, bottom } of open cards – a sign that would lie on one moves above it
  * (or below it when there is no room above); a sign under a rect with `drop` (building panel) is left out. Returns [{ route, name, x, y, angle }] (angle: radians, sign → gate).
  */
@@ -63,7 +72,7 @@ export function gateSigns(gates, box, avoid = [], view = null, hud = []) {
     for (const o of out) {
       if (Math.abs(o.x - x) < 2 * G.halfW && Math.abs(o.y - y) < 2 * G.halfH + G.gap) y = o.y + (y >= o.y ? 1 : -1) * (2 * G.halfH + G.gap);
     }
-    out.push({ route: g.route, name: g.name, x, y, angle: Math.atan2(g.s.y - y, g.s.x - x) });
+    out.push({ route: g.route, name: g.name, kind: g.kind ?? 'gate', x, y, angle: Math.atan2(g.s.y - y, g.s.x - x) });
   }
   return out;
 }

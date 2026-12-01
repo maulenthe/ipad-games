@@ -25,8 +25,8 @@ import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
-import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox } from './sim/map.js';
-import { gateSigns, gateName } from './gatesign.js';
+import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
+import { gateSigns, gateName, entryName } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare, openStars } from './campaign.js';
@@ -449,7 +449,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (alarm.spot) { glideTo({ x: alarm.spot.x * T, y: alarm.spot.y * T, zoom: cam.zoom }); return; }
     glideToGate(alarm.gate ?? 0);
   },
-  onGateSign(route) { glideToGate(route); },
+  onGateSign(route, kind) { if (kind === 'entry') glideToEntry(route); else glideToGate(route); },
   onSupplyTap() { showDryTowers(); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
@@ -1222,6 +1222,13 @@ function glideToGate(route) {
   glideTo({ x: g.x * T - g.dx * k * cam.viewW / cam.zoom, y: g.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
 }
 
+/** QA 2026-12-01 (Kupferschlucht): camera glides to an entrance; the view shows the first stretch of the path. */
+function glideToEntry(route) {
+  const e = entrySpot(getMap(state.mapId), route);
+  const k = CONFIG.alarm.gateView;
+  glideTo({ x: e.x * T + e.dx * k * cam.viewW / cam.zoom, y: e.y * T + e.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
+}
+
 /** QA 2026-12-01 (Eisenkessel): a sign at the screen edge for every gate off screen (src/gatesign.js). */
 function updateGateSigns() {
   if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); return; }
@@ -1230,6 +1237,8 @@ function updateGateSigns() {
   const gates = gatesOf(map)
     .map((g, i) => ({ route: g.route, name: gateName(mapDef, i), s: worldToScreen(cam, g.x * T, g.y * T) }))
     .filter((g) => g.route !== alarm.showing);
+  // QA 2026-12-01 (Kupferschlucht): the entrance gets a sign, too, so the player sees where the enemies come from.
+  for (const e of entriesOf(map)) gates.push({ route: e.route, name: entryName(map, e.route), kind: 'entry', s: worldToScreen(cam, e.x * T, e.y * T) });
   const A = CONFIG.alarm.inset;
   const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
   ui.setGateSigns(gateSigns(gates, box, ui.cardRects(), { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, ui.hudRects()));

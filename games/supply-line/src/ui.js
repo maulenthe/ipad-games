@@ -408,15 +408,16 @@ export function createUI(root, handlers) {
   const gateEls = [];
   let lastGates = '';
   function setGateSigns(list) {
-    const key = list.map((g) => `${g.route}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle * 20)}|${g.name}`).join(';');
+    const key = list.map((g) => `${g.kind}|${g.route}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle * 20)}|${g.name}`).join(';');
     if (key === lastGates) return;
     lastGates = key;
     while (gateEls.length < list.length) {
       const arr = el('i', { class: 'garr' });
       const name = el('b', {});
-      const btn = el('button', { class: 'gate-sign hidden', onclick: () => handlers.onGateSign?.(btn.dataset.route | 0) },
-        arr, el('span', { class: 'gheart' }, '♥'), name);
-      gateEls.push({ btn, arr, name });
+      const mark = el('span', { class: 'gheart' }, '♥');
+      const btn = el('button', { class: 'gate-sign hidden', onclick: () => handlers.onGateSign?.(btn.dataset.route | 0, btn.dataset.kind) },
+        arr, mark, name);
+      gateEls.push({ btn, arr, name, mark });
       root.insertBefore(btn, alarmBtn);
     }
     gateEls.forEach((g, i) => {
@@ -424,7 +425,12 @@ export function createUI(root, handlers) {
       g.btn.classList.toggle('hidden', !s);
       if (!s) return;
       g.btn.dataset.route = String(s.route);
-      g.btn.setAttribute('aria-label', `Zum ${s.name}`);
+      g.btn.dataset.kind = s.kind ?? 'gate';
+      // QA 2026-12-01: an entrance sign shows » (where the enemies come in) instead of ♥ (where lives are lost).
+      const entry = s.kind === 'entry';
+      g.btn.classList.toggle('entry', entry);
+      g.mark.textContent = entry ? '»' : '♥';
+      g.btn.setAttribute('aria-label', entry ? `Zum ${s.name}: hier kommen die Gegner` : `Zum ${s.name}`);
       g.btn.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;
       g.arr.style.transform = `rotate(${s.angle}rad)`;
       if (g.name.textContent !== s.name) g.name.textContent = s.name;
