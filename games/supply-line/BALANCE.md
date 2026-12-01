@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 08:03 – v0.55.2, Kampagne Normal, Seeds 1–5 (alle gleich)
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Alle 5 Karten: passiv / Hauptbot + `spend` / `mixed` | N W3 / S (19 · 13 · 19 · 15 · 13 ♥) / Kohlental S 10 ♥, sonst N W10–12 | unverändert, 22–28 Min. |
+| Nebenbot + `spend` (`SOLID`, `OPEN_M`, `CROSSBOWS_K`, `WEST_R`, `NORTH_E`) | N W14 · W14 · W12 · W12 · W14 | jede Karte verlangt ihre Idee |
+| 1. Lebensverlust Hauptbot / `SOLID` Kohlental | W14 · W10 · W7 · W7 · W8 / W10 | Käfer in W8/W10 treffen nur Bau ohne Forschung |
+| Herausforderung, Hauptbot: Wert / Grenze / gehalten | Depots 5/4 nein · Armbr. 13/8 nein · Türme 10/12 ja · Depots 5/6 ja · Türme 14/16 ja | 3 von 5 Grenzen kosten nichts (Auftrag) |
+| Kupferschlucht `TESLA_K` mit 7 / 8 / 10 / 12 Türmen | S 5 ♥ oder N W7–14 / S 19 / S 19 / S 17 ♥ | Turm-Grenze bindet nicht |
+| Kupferschlucht 4 Armbrüste · Rostfluss 4 Depots | S 5 ♥ · S 7 ♥ | echter Verzicht |
+| Eisenkessel `BOTH_E` mit 8 / 9 / 10 / 12 / 14 Türmen | S 2 / 15 / 17 / 6 / 13 ♥ | Ergebnis springt stark |
+| Gold am Ende ohne `spend` | 472–983 | Ausbau-Gold nötig, sonst verschenkt |
+
 ## 2026-12-01 04:57 – v0.53.2, Kampagne Normal, Seeds 1–5 (alle gleich)
 
 | Messung | Ergebnis | Befund |

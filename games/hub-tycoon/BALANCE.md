@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 08:03 – v0.32.0 (unverändert), Pleite-Warnung, Seeds 1/3/7/17/31 (alle gleich)
+
+| Szenario / Strategie | Ergebnis | Warnung „Pleite in N Wo.“ (Tage sichtbar, kleinster Wert) |
+|---|---|---|
+| Europanetz gestaffelt Billig / Premium | 3 ★, 21 Min. | 49 / 42 von 630 Tagen, 45 / 77 Wo. |
+| Europanetz 1 Route Billig / Premium | 0 ★, keine Pleite | 623 / 560 von 630 Tagen, 85 Wo. |
+| Alpenkreuz gestaffelt Billig / Premium | 2 ★, 24 Min. | 77 / 84 von 721 Tagen, 11 / 24 Wo. |
+| Transatlantik 1 Widebody gekauft / geleast | 1 ★, 24,3 Min. | Tag 7: 10 Wo. / 15 Wo. |
+| Transatlantik 2 Widebodies geleast | Pleite Min. 5,6 / 17,5 | Tag 7: 8 Wo. |
+
+Befund: Die Warnung steht auch bei gutem Spiel und weit über dem Szenario-Ende (Auftrag). Die drei älteren Aufträge gelten weiter.
+
 ## 2026-12-01 04:57 – v0.32.0 (unverändert), Freies Spiel mit ruhigem Start, Seeds 1/3/7/17/31 (alle gleich), 84 Tage
 
 | Netz | Wartende max. | Tag zu Tag (Median / 90 %) | Warnung „Terminal voll“ |

@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 08:03 – v0.31.0 (unverändert), Seeds 3/7/13/17/31
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Kronland Normal: passiv / gierig / turtle / solid / Mauer / Langbogen | 0/5 N2 / 0/5 N2 / 5/5 158 / 5/5 156 / 5/5 156 / 5/5 212 LP | unverändert |
+| Kronland Anspruchsvoll: turtle / solid / Mauer / Langbogen | 5/5 164 / 1/5 / 5/5 148 / 5/5 180 LP | Auftrag Eroberung offen |
+| Steinkrone Normal: alle Bauer-Bots | Ziel nie erreicht, Burg-LP ≥ 248 von 260 | Auftrag Burgbau offen |
+| Gold am Morgen übrig, Nacht 8–10 (Seed 3) | Langbogen 37–125 · turtle 34–72 · solid 1–47 · Mauer 0–5 | Langbogen-Bot findet spät nichts zu kaufen |
+| Nachtlänge Nacht 1 → 10 | 20 → 288–310 s | im Ziel |
+
+Befund: Keine Änderung seit 04:57. Kein neuer Auftrag, zwei Aufträge offen.
+
 ## 2026-12-01 04:57 – v0.31.0 (unverändert), Kronland, Seeds 3/7/13/17/31
 
 | Messung | Ergebnis | Befund |
