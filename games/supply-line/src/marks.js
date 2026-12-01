@@ -38,3 +38,14 @@ export function ammoComing(state, b) {
   if (b.status !== 'noAmmo' && b.status !== 'lowAmmo') return false;
   return (b.incoming?.[d.tower.ammo] ?? 0) > 0;
 }
+
+/**
+ * Art 2026-12-01: ammo warning badge of a tower. s = tower size in world px, zoom = camera zoom,
+ * G = CONFIG.anim.ammoGauge. Returns the badge width in world px: about `warn` screen px, at most
+ * `badgeMax` of the tower on screen (the tower symbol stays visible), never under `badgeMin` screen px.
+ * The centre sits on the top right corner, so the badge covers at most a quarter of the tower.
+ */
+export function warnBadgeSize(s, zoom, G) {
+  const fit = Math.min(G.badgeMax * s, Math.max(G.warn / zoom, G.warn));
+  return Math.max(fit, G.badgeMin / zoom);
+}

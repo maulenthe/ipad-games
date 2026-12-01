@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.67.2 – 2026-12-01 · Warnung an der Ecke
+- **Turm ohne Munition:** Das Warnzeichen ⚠ sitzt jetzt als kleine Plakette an der oberen rechten Ecke des Turms. Vorher war es so groß wie der Turm und lag mitten auf ihm. Jetzt erkennst du auch mit Warnung, welcher Turm es ist (Armbrust, Mörser, Flamme oder Tesla).
+- Das Zeichen ist auf jedem Zoom mindestens 16 px groß und deckt höchstens ein Viertel des Turms. Es liegt über allen Gebäuden, kein Nachbar verdeckt es.
+
 ## v0.67.1 – 2026-12-01 · Verbrauch in zwei Zeilen
 - **Turm-Panel:** Die Zeile „Verbrauch“ zeigt die zwei Werte untereinander: „zuletzt 3/min“ und darunter „höchstens 10/min“. Vorher brach die Zeile mitten im Wert um, und „10/min“ stand allein.
 - **Tutorial:** Der Rahmen „♥ Tor“ liegt nicht mehr über dem Gebäude-Panel.

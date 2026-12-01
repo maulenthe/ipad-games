@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.67.1',
+  version: '0.67.2',
 };
 
 export const CONFIG = {
@@ -26,7 +26,9 @@ export const CONFIG = {
     turnSpeed: 9, // max tower turn speed
     // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline, warning sign),
     // an empty tower pulses red once per `emptyPulse` seconds (soft, no blinking).
-    ammoGauge: { barW: 32, barH: 5, warn: 18, emptyPulse: 1 },
+    // Art 2026-12-01: the warning sign is a badge outside the top right corner (centre on the corner),
+    // `warn` screen px wide, at most `badgeMax` of the tower size on screen, never under `badgeMin` px.
+    ammoGauge: { barW: 32, barH: 5, warn: 18, badgeMax: 0.6, badgeMin: 16, emptyPulse: 1 },
     // Spielgefühl 2026-11-30: end screen stars appear one after another (seconds), a new star pops.
     starReveal: { lead: 0.25, step: 0.45 },
     // SL-028: status chip on a building (one icon: missing input, full store, offline, paused).

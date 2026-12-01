@@ -9,7 +9,7 @@ import { capOf, terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
-import { statusMark, ammoComing } from './marks.js';
+import { statusMark, ammoComing, warnBadgeSize } from './marks.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { mapFields, fieldSignState } from './sim/fields.js';
 
@@ -1146,6 +1146,7 @@ export function createRenderer(canvas) {
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
   const appeared = new Map();
+  const badges = []; // reused every frame: x, y, empty, width per hungry tower
   const signSeen = new Map(); // field -> last sign state (feel: locked -> open pops)
   const signOpened = new Map(); // field -> time its sign opened
   const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
@@ -1281,10 +1282,17 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * (0.44 + 0.04 * p), 0, TAU); ctx.stroke();
       ctx.globalAlpha = 1;
     }
-    if (low) {
-      const k = Math.min(2.2, Math.max(1.125, G.warn / 16 / z));
-      warnIcon(x + s - 8 * k + 4, y + 7 * k - 2, empty ? THEME.danger : THEME.warn, k);
+    // Art 2026-12-01: the sign is a badge on the top right corner, drawn after all buildings.
+    if (low) badges.push(x + s, y, empty ? 1 : 0, warnBadgeSize(s, z, G));
+  }
+
+  /** Warning badges of hungry towers, on top of every building (flat list: x, y, empty, width). */
+  function drawBadges() {
+    for (let i = 0; i < badges.length; i += 4) {
+      const k = badges[i + 3] / 16;
+      warnIcon(badges[i], badges[i + 1] - k, badges[i + 2] ? THEME.danger : THEME.warn, k);
     }
+    badges.length = 0;
   }
 
   function puff(x, y, r, a) {
@@ -1422,6 +1430,7 @@ export function createRenderer(canvas) {
   }
 
   function drawBuildings(state, view, T, time, now, dt) {
+    badges.length = 0;
     for (const b of state.buildings) {
       const d = def(b.type);
       const s = d.size * T;
@@ -1559,6 +1568,7 @@ export function createRenderer(canvas) {
         }
       }
     }
+    drawBadges();
   }
 
   /** Placement preview at the finger (SL-018): building silhouette, range, minimum range, network radius. */

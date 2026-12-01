@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.67.2:** Munitions-Warnung als Plakette an der oberen rechten Ecke, höchstens 60 % der Turmgröße, mindestens 16 px, über allen Gebäuden (`warnBadgeSize` in `marks.js`, `drawBadges` in `render.js`; Art, Grafik, Lesbarkeit).
 > **Stand v0.67.1:** Turm-Panel „Verbrauch“ in zwei Zeilen (Zeilenart `two`, CSS `pre-line`); Tutorial-Rahmen „♥ Tor“ fehlt bei offenem Panel (QA, Lesbarkeit).
 > **Stand v0.67.0:** Schild „» Anmarsch“ am Bildrand (Begriff „Eingang“ ist im GLOSSAR schon belegt), wenn der Pfadanfang nicht frei sichtbar ist (`entriesOf`/`entrySpot` in `sim/map.js`, `entryName` und `kind` in `gatesign.js`, `.gate-sign.entry`); Tipp fährt zum Anmarsch (`glideToEntry`; QA Kupferschlucht, Grafik, Lesbarkeit).
 > **Stand v0.66.0:** Herausforderung vor der Wahl sichtbar: Bau-Karte mit „4 / 4 ★“ (`buildLimit` in `sim/challenge.js`, `limitsView` in `main.js`), rot an der Grenze; ✓-Knopf rot „Bauen · ★ verlieren“ und breiter (`breaks` in `confirmPlace`, `buildConfirm.wWarn`; QA, Spielgefühl, Lesbarkeit).
@@ -160,6 +161,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Kampagne: ungenutzte Rohstofffelder sind Boden, Kohlental zeigt nur Wald (eigener Spieltest, Lesbarkeit). (v0.63.0)
 - [x] Richtwert „In Reichweite“ passt zur Welle: kein „knapp“ vor Welle 1–3, Warnung vor dem Schwarm in Welle 4 (eigener Spieltest, Spielgefühl). (v0.63.1)
 - [x] Wellen-Vorschau: „In Reichweite“ rot / orange mit Rat / grün (QA 2026-12-01). (v0.61.1)
+- [x] Munitions-Warnung als Plakette an der Turm-Ecke, Turm-Symbol bleibt sichtbar (Art 2026-12-01). (v0.67.2)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
 ## Später
