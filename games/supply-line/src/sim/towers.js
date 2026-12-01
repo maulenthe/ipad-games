@@ -1,8 +1,9 @@
 // Tower upgrade paths (VISION §6): two paths per tower with three tiers each.
-// Bloons rule: only one path may go beyond tier 2. Tier 3 needs the research "Meisterstufe".
+// Bloons rule: only one path may go beyond tier 2. Tier 3 needs the research "Meisterstufe"
+// (Balance 2026-12-01: only where the match offers it – the campaign stops at tier 2).
 // towerStats() returns the effective stats of a tower; everything that shoots asks here.
 import { CONFIG } from '../config.js';
-import { hasTech } from './tech.js';
+import { hasTech, techAllowed } from './tech.js';
 import { learnBlock } from './learn.js';
 import { def, getNetwork, centerOf } from './network.js';
 import { recordSpend } from './stats.js';
@@ -172,12 +173,18 @@ export function nextTier(b, path) {
   return t ? { tier: level + 1, name: t.name, cost: t.cost, desc: t.desc } : null;
 }
 
+/** Highest tower tier in this match: tier 3 only where the match offers „Meisterstufe“ (Balance 2026-12-01). */
+export function topTier(state) {
+  return techAllowed(state, U.tier3Tech) ? U.maxTier : U.otherMax;
+}
+
 /** { ok } or { ok: false, reason, rule } – rule: 'max' | 'other' | 'tech' | 'gold'. */
 export function checkTowerUpgrade(state, b, path) {
   const d = def(b.type);
   if (!d.tower || !d.paths?.[path]) return { ok: false, reason: 'Diesen Ausbau gibt es nicht', rule: 'max' };
   const next = nextTier(b, path);
   if (!next) return { ok: false, reason: 'Höchste Stufe erreicht', rule: 'max' };
+  if (next.tier > topTier(state)) return { ok: false, reason: 'Höchste Stufe erreicht', rule: 'max' };
   const stage = learnBlock(state, 'upgrade');
   if (stage) return { ok: false, reason: stage.locked, rule: 'learn' };
   const other = tiersOf(b)[1 - path];

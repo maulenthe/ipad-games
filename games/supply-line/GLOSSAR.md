@@ -89,7 +89,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Ausbaulinie** | Einer von zwei Wegen, einen Turm auszubauen (z. B. Präzision, Kadenz). Je 3 Stufen. Nur eine Ausbaulinie darf auf Stufe 3. | Pfad, Upgrade-Pfad, Zweig |
 | **Feuerrate** | Schüsse eines Turms pro Minute. | Kadenz (als Wert), Schussrate |
 | **Durchschlag** | Ein Treffer ignoriert so viel Panzerung. | Panzerbrechend (im Spieltext) |
-| **Meisterstufe** | Forschung in Feuerkraft. Erlaubt Stufe 3 bei Türmen. | Elite |
+| **Meisterstufe** | Forschung in Feuerkraft. Erlaubt Stufe 3 bei Türmen. Nur in Klassisch. | Elite |
 | **abreißen / Abriss** | Gebäude entfernen. Gibt 70 % des eingesetzten Golds zurück. | verkaufen, löschen |
 
 ## Kampf und Wellen

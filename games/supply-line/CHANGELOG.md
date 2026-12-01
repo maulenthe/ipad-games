@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.54.0 – 2026-12-01 · Kampagne bis Stufe 2, neue Herausforderung Messingküste
+- **Kampagne ohne leere Forschung:** In der Kampagne gehen Türme bis Stufe 2. Die Forschung „Meisterstufe“ gibt es dort nicht mehr, denn das Gold reichte nie rechtzeitig für Stufe 3. Jeder Forschungspunkt geht jetzt in Forschung mit Wirkung. Der Ausbau-Baum im Turm-Panel zeigt in der Kampagne 2 Stufen.
+- **Klassisch behält Stufe 3:** In Klassisch erforschst du „Meisterstufe“ weiter und baust eine Ausbaulinie bis Stufe 3 aus (Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer).
+- **Neue Herausforderung Messingküste:** „Höchstens 8 Armbrüste“ statt „Kein Turm-Ausbau über Stufe 2“. Mörser und Flammenwerfer müssen die Karte tragen. Das ist ein echter Verzicht: Mit 8 Armbrüsten gewinnt der Test-Bot noch, verliert aber 6 Leben mehr.
+
 ## v0.53.4 – 2026-12-01 · Tipps kommen direkt nach dem Tutorial
 - **Tipps nach dem Tutorial:** Die Karte „Tutorial 10/10 · Das Tutorial ist fertig“ schließt sich nach 8 s von selbst. Rufst du vorher die nächste Welle, schließt sie sich sofort. Danach kommen die Tipps, z. B. „Neu in Welle 4: Schwarm“, der Labor-Tipp und der Ausbau-Tipp. „Weiterspielen“ schließt die Karte weiter sofort.
 

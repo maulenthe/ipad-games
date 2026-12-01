@@ -5,7 +5,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { waveCount } from '../src/sim/waves.js';
 import { buildingAt } from '../src/sim/buildings.js';
 import { checkTowerUpgrade, nextTier, upgradeValue, tiersOf } from '../src/sim/towers.js';
-import { checkDepotUpgrade, nextDepotStage } from '../src/sim/tech.js';
+import { checkDepotUpgrade, nextDepotStage, techAllowed } from '../src/sim/tech.js';
 import { learnBlock } from '../src/sim/learn.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
@@ -30,6 +30,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   const pending = [];
   const maxTicks = Math.round(maxSeconds / DT);
   for (let i = 0; i < maxTicks && !isOver(s); i++) {
+    while (pending.length && !techAllowed(s, pending[0])) pending.shift(); // a node this match does not offer
     while (pending.length && s.fp >= CONFIG.tech.nodes[pending[0]].cost && !learnBlock(s, 'research')) {
       const r = applyAction(s, { type: 'research', node: pending.shift() });
       if (!r.ok) throw new Error(`Bot-Forschung fehlgeschlagen: ${r.reason}`);
@@ -49,6 +50,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         if (!b || !nextTier(b, path)) throw new Error(`Bot-Ausbau unmöglich @${col},${row}`);
         const check = checkTowerUpgrade(s, b, path);
         if (!check.ok && (check.rule === 'gold' || check.rule === 'tech' || check.rule === 'learn')) break;
+        if (!check.ok && check.rule === 'max') { next++; continue; } // a tier this match does not have (campaign: tier 3)
         const r = applyAction(s, { type: 'upgradeTower', id: b.id, path });
         if (!r.ok) throw new Error(`Bot-Ausbau fehlgeschlagen @${col},${row}: ${r.reason}`);
         next++;

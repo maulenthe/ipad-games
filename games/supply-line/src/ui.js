@@ -1201,7 +1201,7 @@ export function createUI(root, handlers) {
         point('depot', 'Baue nur im Netz. Ein Depot macht das Netz größer.'),
         point('boltshop', 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen machen einen Engpass.'),
         point('crossbow', 'Tippe ein Feld an, dann baue mit ✓. Der Bau-Hinweis zeigt Herstellung und Bedarf an Munition.'),
-        point('mortar', 'Tippe auf einen Turm, dann baust du ihn aus: 2 Ausbaulinien, nur eine bis Stufe 3.'),
+        point('mortar', 'Tippe auf einen Turm, dann baust du ihn aus: 2 Ausbaulinien bis Stufe 2. In Klassisch geht eine bis Stufe 3.'),
         point('lab', 'Das Labor macht aus Munition Forschung. Pausiere es, wenn deine Türme die Munition brauchen.'),
         point('servicehall', 'Die Wartungshalle braucht Eisen. Sie gibt Schnellfeuer oder Sparbetrieb.'),
         point('hq', `Halte alle Wellen, die letzte bringt einen Boss. Abriss gibt ${Math.round(CONFIG.economy.refundRate * 100)} % zurück.`),

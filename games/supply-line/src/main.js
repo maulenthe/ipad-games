@@ -18,7 +18,7 @@ import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
 import { ammoBalance } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
-import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta } from './sim/towers.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText, autoEnds } from './tutorial.js';
@@ -617,15 +617,16 @@ function pathModel(b) {
   return d.paths.map((p, i) => {
     const level = ups[i];
     const otherHigh = ups[1 - i] > U.otherMax;
-    const cap = otherHigh ? U.otherMax : U.maxTier;
+    const top = topTier(state); // Balance 2026-12-01: the campaign stops at tier 2 – its tree shows 2 nodes
+    const cap = otherHigh ? U.otherMax : top;
     // Tree nodes (Design-Grundsatz 9): done, next, or locked (by the other path or by research).
-    const nodes = p.tiers.map((t, k) => ({
+    const nodes = p.tiers.slice(0, top).map((t, k) => ({
       name: t.name, cost: t.cost,
       state: k < level ? 'done' : k >= cap ? 'locked' : k === level ? 'next' : 'later',
       tech: k === U.maxTier - 1 && !hasTech(state, U.tier3Tech),
     }));
     const next = nextTier(b, i);
-    if (!next) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: 'Höchste Stufe erreicht' };
+    if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: 'Höchste Stufe erreicht' };
     if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: 'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.' };
     const check = checkTowerUpgrade(state, b, i);
     const st = check.ok ? 'ok' : check.rule;

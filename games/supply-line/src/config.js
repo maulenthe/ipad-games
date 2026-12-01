@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.53.4',
+  version: '0.54.0',
 };
 
 export const CONFIG = {
@@ -576,7 +576,7 @@ export const CONFIG = {
       ammo: 'Deine Türme hatten {n} % der Wellenzeit keine Munition. Baue mehr Depots und Fabriken, bevor du neue Türme baust.',
       fewTowers: 'Nur {n} % deines Golds gingen in Türme. Baue mehr Türme, sobald deine Fabriken genug liefern.',
       research: 'Du hast wenig erforscht. Baue früh ein Labor, dann bekommst du neue Ketten und stärkere Türme.',
-      upgrade: 'Dein Nachschub hat gehalten. Baue deine besten Türme in einer Ausbaulinie bis Stufe 3 aus.',
+      upgrade: 'Dein Nachschub hat gehalten. Baue deine besten Türme in einer Ausbaulinie bis zur höchsten Stufe aus.',
       flawless: 'Kein Gegner ist durchgekommen. Perfekte Verteidigung.',
       endless: 'Du hast nach dem Sieg {n} Endlos-Wellen gehalten. Dein Rekord zählt die erreichte Welle.',
       // After a defeat: the enemy type that cost the most lives (SL-018). {of} = start lives.
@@ -679,7 +679,7 @@ export const CONFIG = {
         // Balance 2026-12-01: armoured beetles in waves 8 and 10 warn a build without „Durchschlag“
         // before the boss wave 14 decides everything.
         waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13, { wave: 14, add: [['colossus', 1, 1, 26]] }],
-        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'ammoEff', 'reserve', 'masterwork'],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
         // Third star: a small network that still supplies every tower.
         challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
         // SL-022: the systems open one after another (src/sim/learn.js). Each opening shows a card.
@@ -748,9 +748,10 @@ export const CONFIG = {
         waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
           { wave: 12, add: [['beetle', 6, 1.6, 4]] }, { wave: 13, add: [['beetle', 6, 1.6, 4]] },
           { wave: 14, add: [['beetle', 10, 1.6, 4]] }, { wave: 15, add: [['colossus', 2, 12, 22], ['beetle', 12, 1.6, 4]] }],
-        tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
-        // Third star: no master tier – the mix of chains A, B and C has to carry the map.
-        challenge: { kind: 'maxTier', n: 2 },
+        tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
+        // Third star (Balance 2026-12-01): at most 8 crossbows – mortars and flamers have to carry the map.
+        // Bot test: the main bot builds 13 crossbows (13 ♥); with 8 it still wins, with 7 ♥.
+        challenge: { kind: 'maxBuilt', type: 'crossbow', n: 8, plural: 'Armbrüste' },
       },
     },
     // SL-032 map 3: the new idea is chain D. Copper lies west, coal east of the HQ – the winder needs
@@ -789,7 +790,7 @@ export const CONFIG = {
           { wave: 12, add: [['shield', 6, 1.4, 8]] }, 13, { wave: 14, add: [['shield', 6, 1.4, 10]] },
           { wave: 15, add: [['flyer', 10, 0.8, 6], ['colossus', 1, 1, 26]] },
         ],
-        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
         // Third star: few, strong towers – Tesla coils that hit many enemies at once.
         challenge: { kind: 'maxTowers', n: 12 },
         learn: [
@@ -841,7 +842,7 @@ export const CONFIG = {
           { wave: 9, add: [['beetle', 4, 2.2, 8]] }, 10, 11, 12, 13, 14,
           { wave: 15, add: [['colossus', 2, 14, 24]] },
         ],
-        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
         // Third star: plan the crossings – every depot counts.
         challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
         learn: [
@@ -897,7 +898,7 @@ export const CONFIG = {
           { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, 10, 11, 12, 13, 14,
           { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
         ],
-        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve', 'masterwork'],
+        tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
         // Third star: towers beside the HQ reach both fronts – place them well instead of building many.
         challenge: { kind: 'maxTowers', n: 16 },
         learn: [

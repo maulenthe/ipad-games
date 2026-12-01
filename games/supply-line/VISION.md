@@ -68,7 +68,7 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
 - **Kartenlänge (SL-021, `CONFIG.maps[id].campaign`):** Jede Karte hat eigene Wellen (Auswahl aus dem Wellengerüst mit 40 Wellen) und eigene Forschung.
   Die letzte Welle jeder Karte bringt einen Boss. Nach dem Sieg geht Endlos mit dem Gerüst weiter.
   - Karte 1 **Kohlental:** 14 Wellen, Gegner mit 100 % Lebenspunkten. Kette A, Netz, Forschung (ohne Ketten), Ausbau. Finale: Dampfkoloss. Herausforderung: Höchstens 4 Depots.
-  - Karte 2 **Messingküste:** 15 Wellen, Gegner mit 110 % Lebenspunkten. Neu: Kette B, Kette C, Wartungshalle. Finale: 2 Dampfkolosse. Herausforderung: Kein Turm-Ausbau über Stufe 2.
+  - Karte 2 **Messingküste:** 15 Wellen, Gegner mit 110 % Lebenspunkten. Neu: Kette B, Kette C, Wartungshalle. Finale: 2 Dampfkolosse. Herausforderung: Höchstens 8 Armbrüste (Balance 2026-12-01).
   - Karte 3 **Kupferschlucht:** 15 Wellen, Gegner mit 105 % Lebenspunkten. Neu: Kette D und Tesla-Spule (nach Welle 1, mit Karte). Kette B und C bringt der Spieler mit. Kupfer liegt links, Kohle rechts vom HQ: Das Netz wächst in zwei Richtungen. Flieger und Schildträger kommen früh. Finale: Dampfkoloss mit Fliegern. Herausforderung: Höchstens 12 Türme.
   - Karte 4 **Rostfluss:** 15 Wellen, Gegner mit 115 % Lebenspunkten. Neu: der Fluss. Träger kommen nicht über Wasser, nur über die 2 Brücken (auch nicht über die Stege des Pfads). Das Netz endet am Ufer (`bridgesOnly`, `supplyClear` in `sim/map.js`). HQ und Wald liegen links, Erz und Kohle rechts vom Fluss, das Tor am rechten Ufer. Panzerkäfer kommen ab Welle 5. Karte „Fluss und Brücken“ mit dem ersten Depot. Kette B, C, D bringt der Spieler mit. Finale: 2 Dampfkolosse. Herausforderung: Höchstens 6 Depots.
   - Karte 5 **Eisenkessel** (Finale): 15 Wellen, Gegner mit 90 % Lebenspunkten. Neu: zwei Fronten (`fronts` in `CONFIG.maps`, je Front ein eigenes Tor, `gatesOf` und `exitRoute` in `sim/map.js`). Jede Welle teilt sich auf beide Fronten. Die inneren Pfade laufen am HQ vorbei, ein Turm daneben trifft beide Fronten. Erz hinter der Nordfront, Kohle hinter der Südfront. Karte „Zwei Fronten“ mit der ersten Armbrust. Finale: 2 Dampfkolosse und der Eiserne Leviathan. Herausforderung: Höchstens 16 Türme.
@@ -136,6 +136,7 @@ Freischaltung der Ketten B–D über den **Technologiebaum** (Abschnitt 8). Kohl
 ## 6. Türme
 
 Jeder Turm hat **2 Upgrade-Pfade à 3 Stufen** (Bloons-Regel: nur **ein** Pfad darf über Stufe 2 hinaus, der andere maximal Stufe 2).
+Stufe 3 braucht die Forschung „Meisterstufe“ und gibt es nur in Klassisch. In der Kampagne endet jeder Pfad bei Stufe 2 (Balance 2026-12-01: Gold reicht dort nicht für Stufe 3).
 Höhere Stufen kosten Gold **und** erhöhen den Munitionsverbrauch oder brauchen ein besseres Gut.
 
 | Turm | Rolle | Pfad 1 | Pfad 2 |

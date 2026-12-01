@@ -11,7 +11,7 @@ import {
   challengeOf, mapChallenge, challengeText, challengeValue, stepChallenge, wouldBreak, challengeStatus, challengeProgress,
 } from '../src/sim/challenge.js';
 import { playBot, SOLID } from './helpers.js';
-import { OPEN_M, CHAIN_B_M } from './bots-messing.js';
+import { OPEN_M, CHAIN_B_M, SOLID_M } from './bots-messing.js';
 
 const K = 'kohlental';
 const M = 'messingkueste';
@@ -26,7 +26,7 @@ test('every campaign map has a challenge with a player text; classic matches hav
     assert.deepEqual(challengeOf(camp(id)), c);
   }
   assert.equal(challengeText(mapChallenge(K)), 'Höchstens 4 Depots');
-  assert.equal(challengeText(mapChallenge(M)), 'Kein Turm-Ausbau über Stufe 2');
+  assert.equal(challengeText(mapChallenge(M)), 'Höchstens 8 Armbrüste');
   assert.equal(challengeOf(createState(1, K)), null);
   assert.equal(stepChallenge(createState(1, K)), false);
 });
@@ -49,17 +49,27 @@ test('Kohlental: the fifth depot breaks the challenge for good; demolishing does
   assert.equal(challengeProgress(challengeStatus(s)), 'Verfehlt');
 });
 
-test('Messingküste: a tower upgrade to tier 3 breaks the challenge; applyAction checks it', () => {
+test('Messingküste: the ninth crossbow breaks the challenge; applyAction checks it', () => {
   const s = camp(M);
-  const t = makeBuilding(s, 'crossbow', 20, 12);
-  s.buildings.push(t);
-  t.ups = [2, 1];
+  for (let i = 0; i < 8; i++) s.buildings.push(makeBuilding(s, 'crossbow', 2 + i * 2, 24));
   assert.equal(stepChallenge(s), false);
-  assert.equal(wouldBreak(s, { type: 'upgradeTower', tier: 3 }), true);
-  assert.equal(wouldBreak(s, { type: 'upgradeTower', tier: 2 }), false);
-  t.ups = [3, 1];
+  assert.equal(wouldBreak(s, { type: 'build', building: 'crossbow' }), true);
+  assert.equal(wouldBreak(s, { type: 'build', building: 'mortar' }), false);
+  s.buildings.push(makeBuilding(s, 'crossbow', 20, 24));
   applyAction(s, { type: 'startWave' });
   assert.equal(s.challenge.broken, true, 'every successful action checks the challenge');
+});
+
+test('kind maxTier still works (no map uses it since Balance 2026-12-01)', () => {
+  const c = { kind: 'maxTier', n: 2 };
+  assert.equal(challengeText(c), 'Kein Turm-Ausbau über Stufe 2');
+  const s = camp(M);
+  const t = makeBuilding(s, 'crossbow', 20, 12);
+  t.ups = [2, 1];
+  s.buildings.push(t);
+  assert.equal(challengeValue(s, c), 2);
+  t.ups = [3, 1];
+  assert.equal(challengeValue(s, c), 3);
 });
 
 test('save v15 -> v16: a running match gets the challenge; one that already broke it keeps that', () => {
@@ -91,8 +101,16 @@ test('Kohlental: a bot with 4 depots wins and keeps the challenge; the 5-depot b
   assert.equal(wide.challenge.broken, true);
 });
 
-test('Messingküste: a bot without master tier wins and keeps the challenge', () => {
-  const s = playBot([...OPEN_M, ...CHAIN_B_M], { mapId: M, rules: 'campaign', spend: true });
+// Balance 2026-12-01: a real trade-off – the main bot builds 13 crossbows and breaks it; 8 crossbows and the mortars still win.
+const EXTRA_BOWS = [['crossbow', 30, 8], ['crossbow', 30, 14], ['crossbow', 29, 8], ['crossbow', 29, 14]];
+test('Messingküste: a bot with 8 crossbows wins and keeps the challenge; the main bot breaks it', () => {
+  const lean = [...drop(OPEN_M, [['crossbow', 23, 8]]), ...drop(CHAIN_B_M, EXTRA_BOWS)];
+  const s = playBot(lean, { mapId: M, rules: 'campaign', spend: true });
   assert.equal(s.phase, 'won');
   assert.equal(s.challenge.broken, false);
+  assert.equal(s.buildings.filter((b) => b.type === 'crossbow').length, 8);
+  const wide = playBot(SOLID_M, { mapId: M, rules: 'campaign', spend: true });
+  assert.equal(wide.phase, 'won');
+  assert.equal(wide.challenge.broken, true);
+  assert.ok(wide.lives > s.lives, `the challenge costs lives: ${wide.lives} > ${s.lives}`);
 });
