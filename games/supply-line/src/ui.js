@@ -124,6 +124,11 @@ function deltaList(d) {
       el('span', { class: 'dval' }, el('s', {}, DEC.format(main.from)), ' → ', el('b', {}, DEC.format(main.to)))));
   }
   // SL-026 "Wirkung" = towerPower(): damage per minute × reach × area and control effects. Bar: before grey, after green.
+  // Art 2026-12-01: „Je Gold“ (Wirkung per gold vs. building another tower, 1,0× = equal) is a badge beside „Wirkung“.
+  const perGold = pct > 0 && d.perGold > 0
+    ? el('em', { class: `pergold ${d.perGold >= 1 ? 'up' : 'down'}`, title: 'Wirkung je Gold im Vergleich zu einem neuen Turm' },
+      `je Gold ${DEC.format(Math.round(d.perGold * 10) / 10)}×`)
+    : null;
   if (pct) {
     const before = Math.max(0, Math.min(100, (a / Math.max(a, b)) * 100));
     const after = Math.max(0, Math.min(100, (b / Math.max(a, b)) * 100));
@@ -131,28 +136,26 @@ function deltaList(d) {
       el('div', { class: 'dbar-track' },
         el('i', { class: 'after', style: `width:${after.toFixed(1)}%` }),
         el('i', { class: 'before', style: `width:${before.toFixed(1)}%` })),
-      el('span', {}, 'Wirkung ', el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`))));
+      el('div', { class: 'dbar-row' }, el('span', {}, 'Wirkung ', el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`)), ...(perGold ? [perGold] : []))));
   }
-  const rows = [];
+  // Art 2026-12-01: the other changes as one row of icon chips („◎ 3,2 → 4“, „Bolzen 109 → 147/min“), ≥ 13 px.
+  const chips = [];
   for (const r of d.rows) {
     if (r === main) continue;
     const better = LOWER_IS_BETTER.has(r.key) ? r.to < r.from : r.to > r.from;
+    const val = `${DEC.format(r.from)} → ${DEC.format(r.to)}`;
     if (r.key === 'ammo' && d.ammo) {
-      // QA 2026-11-30: a cost row has the panel's name, a unit and says plainly whether it is a drawback.
-      // Lesbarkeit 2026-12-01: ammo per minute (a faster tower needs more supply), two short lines.
-      rows.push(el('div', { class: `delta-unit ammo-head` }, goodIcon(d.ammo, 14), `${CONFIG.goods[d.ammo].name} pro Minute`),
-        el('div', { class: `delta ammo ${better ? 'up' : 'down'}` },
-          el('span', {}, better ? '▼ weniger' : '▲ mehr'),
-          el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));
+      // More ammo per minute is a cost, not a danger: copper with the ammo icon instead of a warning sign.
+      const good = CONFIG.goods[d.ammo].name;
+      chips.push(el('span', { class: `dchip ammo ${better ? 'less' : 'more'}`, title: `${good} pro Minute`, 'aria-label': `${good} pro Minute ${val}` },
+        goodIcon(d.ammo, 15), el('b', {}, val), el('small', {}, '/min')));
       continue;
     }
-    rows.push(el('div', { class: `delta ${better ? 'up' : 'down'}` }, el('span', {}, r.label), el('b', {}, `${DEC.format(r.from)} → ${DEC.format(r.to)}`)));
+    const iconKey = ROW_ICON[r.key];
+    const head = iconKey && hasIcon(iconKey) ? goodIcon(iconKey, 15) : el('span', {}, r.label);
+    chips.push(el('span', { class: `dchip ${better ? 'up' : 'down'}`, title: r.label, 'aria-label': `${r.label} ${val}` }, head, el('b', {}, val)));
   }
-  // Wirkung per gold compared to building another tower of this type (1,0× = equal).
-  if (pct > 0 && d.perGold > 0) {
-    rows.push(el('div', { class: `delta pergold ${d.perGold >= 1 ? 'up' : 'down'}` },
-      el('span', {}, 'Je Gold'), el('b', {}, `${DEC.format(Math.round(d.perGold * 10) / 10)}× Neubau`)));
-  }
+  const rows = chips.length ? [el('div', { class: 'dchips' }, ...chips)] : [];
   return el('div', { class: 'deltas' }, ...parts, ...rows);
 }
 

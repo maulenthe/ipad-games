@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.50.3 – 2026-12-01 · Ausbau auf einen Blick
+- **Nebenwerte als Chips:** Unter dem Wirkungs-Balken jeder Ausbau-Karte stehen die anderen Änderungen jetzt als kleine Chips mit Icon, z. B. ◎ „3,2 → 4“ für die Reichweite. Die Schrift ist größer (13 px).
+- **Munition in Kupfer:** Braucht ein Ausbau mehr Munition, zeigt ein Kupfer-Chip mit dem Bolzen-Icon „109 → 147 /min“. Das Warndreieck ist weg, denn mehr Verbrauch ist ein Preis, keine Gefahr. Weniger Verbrauch steht grün.
+- **„je Gold“ als Abzeichen:** Der Vergleich mit einem neuen Turm steht als kleines Abzeichen direkt bei „Wirkung“ („je Gold 1,4×“).
+
 ## v0.50.2 – 2026-12-01 · Tipp nennt nur Türme dieser Karte
 - **Niederlage-Tipp passt zur Karte:** Der Tipp gegen den gefährlichsten Gegner nennt nur Türme, die du auf dieser Karte bauen kannst. Auf dem Kohlental steht gegen Schwärme jetzt „Baue Armbrüste mit „Kadenz“ gegen Schwärme.“ und gegen Panzerkäfer „Baue Armbrüste mit „Durchschlag“ …“. Flammenwerfer und Dampfmörser gibt es dort nicht.
 - **Forschung im Tipp:** Brauchst du für den besten Konter erst Forschung, nennt der Tipp sie, z. B. „Baue Armbrüste mit „Durchschlag“ oder erforsche „Kette B“ für Dampfmörser.“
