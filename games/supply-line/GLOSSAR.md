@@ -33,6 +33,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Durchsatz** | Lieferungen pro Sekunde, die ein Depot schafft. | Kapazität, Bandbreite |
 | **Auslastung** | Genutzter Anteil des Durchsatzes in %. | Last |
 | **Engpass** | Ein Depot schafft nicht alle Lieferungen. Anzeige rot. | Stau |
+| **Überlastet** | Ein Depot oder das HQ schafft keine weiteren Lieferungen (Auslastung voll). Engpass-Zeile im Turm-Panel rot: „HQ überlastet · HQ ausbauen“. **Ausgelastet** = fast voll, orange. | voll (liest sich wie „gut gefüllt“) |
 | **Lieferweg** | Die Linie vom Hersteller über die Depots zu einem Turm. Erscheint, wenn du den Turm antippst. | Route |
 | **Depot-Vorschlag** | Goldener Stern auf einem guten Depot-Platz, solange du ein Depot wählst. | Tipp-Feld |
 | **Turmplatz** | Freies Feld direkt am Pfad, auf dem ein Turm stehen kann. Vorschlag und Bauvorschau zählen neue Turmplätze und neue Rohstofffelder („9 Turmplätze · 2 Wald“). | am Pfad |

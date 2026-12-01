@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.57.3 – 2026-12-01 · „Überlastet“ statt „voll“
+- **Das Turm-Panel zeigt das Problem klar:** Schafft das HQ oder ein Depot keine weiteren Lieferungen, steht dort jetzt „Engpass: HQ überlastet · HQ ausbauen“ in Rot. Vorher stand „HQ voll“, und das klang wie ein gut gefülltes Lager.
+- Ist ein Knoten nur fast am Limit, steht „ausgelastet“ in Orange.
+
 ## v0.57.2 – 2026-12-01 · Ein Rat an der Turm-Grenze
 - **Kein Widerspruch mehr an der Grenze:** Hast du so viele Türme, wie die Herausforderung erlaubt (z. B. Eisenkessel „Höchstens 8 Türme“), dann rät dir das Spiel nur noch zum Ausbau. Der Kasten „Durchbruch“, der Tipp zum Gegnertyp und die Gold-Zeile sagen jetzt dasselbe.
 - **Zu wenig Reichweite an der Grenze:** Der Durchbruch-Kasten rät dann, einen Turm abseits abzureißen und an der roten Strecke neu zu bauen.

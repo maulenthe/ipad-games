@@ -749,7 +749,8 @@ function infoModel() {
         // QA 2026-11-30: the HQ is not counted as a depot, a busy HQ is named as the one to upgrade.
         const txt = supplyText(sr);
         lines.push(['Nachschub', txt ? txt.source : `Kein Hersteller für ${goodName(t.ammo)}`, [t.ammo]]);
-        if (txt?.bottleneck) lines.push(['Engpass', txt.bottleneck]);
+        // QA 2026-12-01: an overloaded node is red, a busy one orange – the word and the colour say „Problem“.
+        if (txt?.bottleneck) lines.push(['Engpass', txt.bottleneck, null, txt.level === 'full' ? 'bad' : 'warn']);
       }
       // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
       const fast = rateFactor(state, b);

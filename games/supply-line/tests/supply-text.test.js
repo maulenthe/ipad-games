@@ -22,7 +22,12 @@ test('supply text: the HQ is not counted as a depot', () => {
 
 test('supply text: the bottleneck names the building to upgrade', () => {
   assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'busy' }).bottleneck, 'HQ ausgelastet · HQ ausbauen');
-  assert.equal(supplyText({ src: shop, depots: [depot], bottleneck: depot, level: 'full' }).bottleneck, 'Depot voll · Depot ausbauen');
+  assert.equal(supplyText({ src: shop, depots: [depot], bottleneck: depot, level: 'full' }).bottleneck, 'Depot überlastet · Depot ausbauen');
+  // QA 2026-12-01: „voll“ read like a good stock; the level drives the colour of the Engpass line.
+  assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'full' }).bottleneck, 'HQ überlastet · HQ ausbauen');
+  assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'full' }).level, 'full');
+  assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'busy' }).level, 'busy');
+  assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: null, level: 'ok' }).level, null);
   assert.equal(supplyText({ src: shop, depots: [depot], bottleneck: null, level: 'ok' }).bottleneck, null);
 });
 
@@ -42,5 +47,5 @@ test('real state: a crossbow next to the HQ gets bolts "direkt" and a full HQ is
   assert.equal(sr.src, h);
   assert.equal(supplyText(sr).source, 'Hauptquartier · direkt');
   h.load = CONFIG.logistics.loadFull + 0.1;
-  assert.equal(supplyText(supplyRoute(s, bow)).bottleneck, 'HQ voll · HQ ausbauen');
+  assert.equal(supplyText(supplyRoute(s, bow)).bottleneck, 'HQ überlastet · HQ ausbauen');
 });

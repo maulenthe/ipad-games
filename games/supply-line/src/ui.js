@@ -566,7 +566,7 @@ export function createUI(root, handlers) {
       model.lines.forEach(([k, , goods, kind], i) => {
         const icons = (goods ?? []).map((g) => goodIcon(g, kind === 'stat' ? 15 : 18));
         if (kind === 'stat') tiles.push(el('div', { class: 'stat' }, el('span', { class: 'lk' }, ...icons, k), values[i]));
-        else lineEls.push(el('div', { class: 'line' }, el('span', { class: 'lk' }, ...icons, k), values[i]));
+        else lineEls.push(el('div', { class: `line${kind ? ` ${kind}` : ''}` }, el('span', { class: 'lk' }, ...icons, k), values[i]));
         if (model.tower && k === 'Munition') lineEls.push(panelWarn);
       });
       // Tower: „Vorrang“ (supply first) is a star toggle in the head, next to ✕.

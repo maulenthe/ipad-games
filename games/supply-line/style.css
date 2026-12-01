@@ -578,6 +578,9 @@ textarea {
 .line .lk { display: inline-flex; align-items: center; gap: 5px; }
 .line .lk .icon.good { flex-shrink: 0; }
 .line b { font-variant-numeric: tabular-nums; text-align: right; }
+/* QA 2026-12-01: Engpass line – red when a node is overloaded, orange when it is busy. */
+.line.bad b { color: var(--danger); }
+.line.warn b { color: var(--warn); }
 .panel h2.win { color: var(--gold); }
 .panel h2.lose { color: var(--danger); }
 

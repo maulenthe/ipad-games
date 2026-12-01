@@ -10,6 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Talentbaum-Entwurf (v1.1) in VISION.md §0.3:** 3 Äste × 5 Knoten, 1 Stern = 1 TP (höchstens 45), Kosten 1/2/2/3/4, jederzeit neu verteilbar. **Kein Code vor der Freigabe** (Mauritz oder CEO-Review).
+> **Stand v0.57.3:** Turm-Panel „Engpass: HQ überlastet“ rot, „ausgelastet“ orange; Begriff im GLOSSAR (QA, Lesbarkeit).
 > **Stand v0.57.2:** An der Turm-Grenze der Herausforderung (`towerRoom` = 0) raten Durchbruch-Kasten, Gegner-Tipp und End-Tipp nur zum Ausbau (QA, Spielgefühl, Lesbarkeit).
 > **Stand v0.57.0:** Hauptmenü mit festem Schaubild (eigener Zustand aus `sim/showcase.js`, Werte in `config.js` unter `menu.showcase`): Netz mit fließenden Gütern, 5 Armbrüste, Gegner auf dem Pfad (Art, erster Eindruck, Grafik).
 > **Stand v0.56.4:** Leer-Warnung nur bei echter Not: Gegner in Reichweite oder 3 s der Welle leer, mit Munition unterwegs 8 s (QA, Spielgefühl).

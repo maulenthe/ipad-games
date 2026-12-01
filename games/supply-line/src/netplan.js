@@ -188,7 +188,8 @@ function nodeName(b) {
  * Texts for the tower panel rows "Nachschub" and "Engpass" (QA 2026-11-30).
  * The HQ is not counted as a depot: "Hauptquartier · direkt", "Werkstatt · über das HQ", "Werkstatt · 2 Depots + HQ".
  * The bottleneck names the building to upgrade: "HQ ausgelastet · HQ ausbauen".
- * Returns { source, bottleneck (string|null) } or null without a source.
+ * QA 2026-12-01: a full node is "überlastet" (not "voll", which reads like a good stock), shown red.
+ * Returns { source, bottleneck (string|null), level ('busy'|'full'|null) } or null without a source.
  */
 export function supplyText(sr) {
   if (!sr || !sr.src) return null;
@@ -200,11 +201,13 @@ export function supplyText(sr) {
   else way = viaHq && sr.src.type !== 'hq' ? 'über das HQ' : 'direkt';
   const source = `${def(sr.src.type).short ?? def(sr.src.type).name} · ${way}`;
   let bottleneck = null;
+  let level = null;
   if (sr.bottleneck) {
     const name = nodeName(sr.bottleneck);
-    bottleneck = `${name} ${sr.level === 'full' ? 'voll' : 'ausgelastet'} · ${name} ausbauen`;
+    level = sr.level === 'full' ? 'full' : 'busy';
+    bottleneck = `${name} ${level === 'full' ? 'überlastet' : 'ausgelastet'} · ${name} ausbauen`;
   }
-  return { source, bottleneck };
+  return { source, bottleneck, level };
 }
 
 /**
