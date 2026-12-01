@@ -252,9 +252,24 @@ export function supplyRoute(state, b) {
   push(centerOf(best));
   for (const dep of res.depots) push(centerOf(dep));
   push(bc);
+  if (!starving(state, b)) return res;
   for (const dep of res.depots) {
     const lvl = depotLoadLevel(dep);
     if (LOAD_RANK[lvl] > LOAD_RANK[res.level]) { res.level = lvl; res.bottleneck = dep; }
   }
   return res;
+}
+
+/**
+ * Spielgefühl 2026-12-01: a busy depot is only a bottleneck if the tower really lacks ammo. Before, a new
+ * tower in the first build phase said „HQ ausgelastet · HQ ausbauen“ while the HQ simply filled it.
+ * Wave: the tower is low or empty now, or stood empty for `stats.drySeconds` in this wave (stays, no flicker).
+ * Build phase: the tower is the one the last wave report names („Engpass … Zeigen ›“ leads to its panel).
+ */
+export function starving(state, b) {
+  if (state.phase === 'wave') {
+    if (b.status === 'noAmmo' || b.status === 'lowAmmo') return true;
+    return (state.stats?.waveDry?.[b.id] ?? 0) >= CONFIG.stats.drySeconds;
+  }
+  return state.stats?.history?.at(-1)?.dry?.id === b.id;
 }

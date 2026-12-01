@@ -107,8 +107,10 @@ test('supply route: tower ammo comes from the workshop over the depots, bottlene
   assert.ok(sr.depots.length >= 1);
   assert.ok(sr.pts.length >= 4);
   assert.equal(sr.bottleneck, null);
-  // A depot on the route at full load is the bottleneck.
+  // A depot on the route at full load is the bottleneck – while the tower lacks ammo in a wave.
   sr.depots[0].load = CONFIG.logistics.loadFull + 0.1;
+  s.phase = 'wave';
+  bow.status = 'noAmmo';
   const again = supplyRoute(s, bow);
   assert.equal(again.bottleneck, sr.depots[0]);
   assert.equal(again.level, 'full');

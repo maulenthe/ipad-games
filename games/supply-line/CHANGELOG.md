@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.5 – 2026-12-01 · Kein falscher Alarm beim ersten Turm
+- **Engpass nur bei echtem Mangel:** Baust du einen Turm, füllt das HQ ihn auf. Früher stand dabei im Turm-Panel sofort „HQ ausgelastet · HQ ausbauen“, auch wenn alles in Ordnung war. Jetzt zeigt das Panel den Engpass (Zeile und pulsierender Ring auf der Karte) nur, wenn der Turm wirklich Munition braucht: in der Welle mit wenig oder keiner Munition, oder wenn er in dieser Welle leer stand.
+- **Der Rat bleibt nach der Welle:** Tippst du in der Bilanz beim Engpass auf „Zeigen ›“, nennt das Panel des Turms in der Bauphase weiter, welches Depot oder HQ du ausbauen sollst.
+
 ## v0.60.4 – 2026-12-01 · Das Panel verdeckt nichts mehr
 - **Gebäude rückt neben das Panel:** Tippst du ein Gebäude am rechten Rand an, öffnet sich das Panel. Liegt das Gebäude darunter, gleitet die Karte nach links. Du siehst das Gebäude und seinen Reichweite-Kreis neben dem Panel. Die Karte bewegt sich nur einmal je Auswahl, danach schiebst du frei.
 - **Netz-Ansicht zeigt das ganze Netz:** Tippst du auf „Netz-Ansicht“, gleitet die Kamera so, dass alle deine Gebäude im freien Bereich stehen: unter der oberen Leiste, über Bau-Leiste und Wellen-Karte, links von einem offenen Panel. Ist das Netz groß, zoomt die Kamera heraus.

@@ -47,5 +47,20 @@ test('real state: a crossbow next to the HQ gets bolts "direkt" and a full HQ is
   assert.equal(sr.src, h);
   assert.equal(supplyText(sr).source, 'Hauptquartier · direkt');
   h.load = CONFIG.logistics.loadFull + 0.1;
+  // Spielgefühl 2026-12-01: in the build phase a filling tower has no bottleneck – nothing is wrong yet.
+  assert.equal(supplyText(supplyRoute(s, bow)).bottleneck, null);
+  s.phase = 'wave';
+  bow.status = 'ok';
+  assert.equal(supplyText(supplyRoute(s, bow)).bottleneck, null, 'full tower in the wave: no bottleneck');
+  bow.status = 'noAmmo';
+  assert.equal(supplyText(supplyRoute(s, bow)).bottleneck, 'HQ überlastet · HQ ausbauen');
+  // Stood empty in this wave: the line stays while the tower refills (no flicker).
+  bow.status = 'ok';
+  s.stats.waveDry = { [bow.id]: CONFIG.stats.drySeconds };
+  assert.equal(supplyText(supplyRoute(s, bow)).bottleneck, 'HQ überlastet · HQ ausbauen');
+  // Build phase after the wave: the tower the wave report names keeps its bottleneck.
+  s.phase = 'build';
+  s.stats.waveDry = {};
+  s.stats.history.push({ wave: 1, dry: { id: bow.id, secs: 9 } });
   assert.equal(supplyText(supplyRoute(s, bow)).bottleneck, 'HQ überlastet · HQ ausbauen');
 });
