@@ -34,7 +34,8 @@ jobs:
             if npx playwright install --with-deps chromium; then ok=1; break; fi
             echo "playwright install failed (attempt $i), retrying"; sleep 20
           done
-          [ "$ok" = 1 ]
+          # fallback: the runner image already has the Chromium system libs, so install the browser without apt
+          if [ "$ok" != 1 ]; then echo "apt still failing: installing Chromium without system deps"; npx playwright install chromium; fi
           npm run smoke
       - uses: actions/upload-artifact@v4
         if: always()
