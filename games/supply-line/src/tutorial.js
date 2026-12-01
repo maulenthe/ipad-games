@@ -21,6 +21,16 @@ export function stepDone(step, state) {
   return false;
 }
 
+/**
+ * QA 2026-12-01: a step with `auto` ends by itself – after auto.seconds on screen or auto.waves new waves.
+ * seconds = time the card is on screen, wavesSince = waves started since the card came.
+ */
+export function autoEnds(step, seconds, wavesSince) {
+  const a = step?.auto;
+  if (!a) return false;
+  return (a.seconds != null && seconds >= a.seconds) || (a.waves != null && wavesSince >= a.waves);
+}
+
 /** Skips steps the player has already done (e.g. built ahead). Returns the new index. */
 export function settle(index, state) {
   let i = index;

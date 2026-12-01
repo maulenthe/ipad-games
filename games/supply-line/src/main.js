@@ -21,7 +21,7 @@ import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockShort } from './sim/learn.js';
-import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText } from './tutorial.js';
+import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText } from './sim/stats.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './sim/map.js';
@@ -795,6 +795,7 @@ function tutorialActive() {
   return meta.tutorial !== 'done' && state.mapId === CONFIG.tutorialMap;
 }
 
+const autoStep = { index: null, at: 0, wave: 0 }; // when the current `auto` step came on screen
 /** Advances finished steps, keeps the countdown hold in sync, feeds the coach card. */
 function updateTutorial() {
   if (!tutorialActive()) {
@@ -814,6 +815,12 @@ function updateTutorial() {
   }
   const step = stepAt(meta.tutorial);
   if (!step) { ui.setCoach(null); return; }
+  if (step.auto) {
+    // QA 2026-12-01: the last card does not block the tips – it closes after a few seconds or with the next wave.
+    const now = performance.now() / 1000;
+    if (autoStep.index !== meta.tutorial) Object.assign(autoStep, { index: meta.tutorial, at: now, wave: state.wave });
+    if (autoEnds(step, now - autoStep.at, state.wave - autoStep.wave)) { setTutorial(meta.tutorial + 1); ui.setCoach(null); return; }
+  }
   const hold = wantsHold(step, state);
   if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
   const focus = focusOf(step, tool, state);

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.53.4 – 2026-12-01 · Tipps kommen direkt nach dem Tutorial
+- **Tipps nach dem Tutorial:** Die Karte „Tutorial 10/10 · Das Tutorial ist fertig“ schließt sich nach 8 s von selbst. Rufst du vorher die nächste Welle, schließt sie sich sofort. Danach kommen die Tipps, z. B. „Neu in Welle 4: Schwarm“, der Labor-Tipp und der Ausbau-Tipp. „Weiterspielen“ schließt die Karte weiter sofort.
+
 ## v0.53.3 – 2026-12-01 · Ausbau-Spalten klar, Fenster frei lesbar
 - **Ausbau-Spalten sauber:** Im Turm-Panel bleibt jede Ausbau-Spalte („Präzision“, „Kadenz“) in ihrer Breite. „Wirkung“ und „je Gold“ überlappen nicht mehr. Ist die Spalte schmal, steht „je Gold“ in einer eigenen Zeile. Die Munition steht in zwei Zeilen: „höchstens“ und darunter „109 → 182/min“.
 - **Fenster immer frei:** Eine Meldung liegt nie mehr auf einem offenen Fenster (Forschung, Kampagne, Bericht). Sie steht oben über dem Fenster. Ist dort kein Platz, wartet sie und kommt, wenn du das Fenster schließt.

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.53.3',
+  version: '0.53.4',
 };
 
 export const CONFIG = {
@@ -533,7 +533,8 @@ export const CONFIG = {
       { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
       { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
       { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build', waitText: 'Warte, bis Welle 1 vorbei ist. Dann rufst du Welle 2 selbst.', hold: true },
-      { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen' },
+      // QA 2026-12-01: the last card closes by itself after `auto.seconds` or when the next wave starts (then the tips come).
+      { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen', auto: { seconds: 8, waves: 1 } },
     ],
   },
   // Context tips (one-time, can be switched off in the menu): a tip counts as seen after it

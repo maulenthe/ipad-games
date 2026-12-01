@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.53.4:** Letzte Tutorial-Karte schließt sich nach 8 s oder mit der nächsten Welle, danach kommen die Tipps (QA, Spielgefühl).
 > **Stand v0.53.3:** Ausbau-Spalten im Turm-Panel ohne Überlappung, Meldungen nie auf offenen Fenstern (Art, QA, Lesbarkeit).
 > **Stand v0.53.2:** Turm-Panel „zuletzt · höchstens“, Engpass im Wellen-Bericht mit Anzahl leerer Türme, Titel ohne „Bilanz“ bei Verlust (QA, Spielgefühl, Lesbarkeit).
 > **Stand v0.53.1:** Tutorial nennt den geschlossenen Reiter zuerst; Forschungsknoten mit Preis und „noch N FP“ (QA, Lesbarkeit).
