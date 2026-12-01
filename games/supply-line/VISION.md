@@ -76,6 +76,54 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
   Labor und Forschung nach Welle 2, Turm-Ausbau nach Welle 4. Jede Freischaltung zeigt eine Karte (Wozu? Wann lohnt es sich?).
 - Spielstände von vor v0.15 behalten ihre Regeln: 40 Wellen und alle Forschung („klassisch“).
 
+### 0.3 Entwurf: Kommandant mit Talentbaum (v1.1, CEO-Auftrag 2026-12-01)
+
+> **Status: Entwurf, noch kein Code.** Code erst nach Freigabe durch Mauritz oder den CEO.
+
+**Idee:** Sterne aus der Kampagne werden zu **Talentpunkten (TP)**. Der Kommandant verteilt sie auf einen Baum mit 3 Ästen.
+Ein Talent macht eine Spielweise stärker, ersetzt aber nie den Nachschub. Die Kampagne bleibt ohne Talente schaffbar.
+
+**Regeln**
+- 1 Stern = 1 TP. Alle Sterne zählen: 5 Karten × 3 Sterne × 3 Schwierigkeiten = höchstens 45 TP.
+- 3 Äste mit je 5 Knoten. Ein Knoten braucht den Knoten darüber im selben Ast. Kosten je Ast: 1, 2, 2, 3, 4 TP (12 TP je Ast, 36 TP für alle Knoten).
+  Nach der Kampagne auf Normal (etwa 10–15 TP) hast du einen Ast ganz oder zwei Äste halb. Das ist die Entscheidung.
+- **Neu verteilen:** jederzeit im Hauptmenü, ohne Kosten. Eine laufende Partie behält die Talente von ihrem Start.
+- Talente gelten in Kampagne und Endlos. Sterne und Herausforderungen bleiben gleich.
+
+**Äste und Knoten** (Werte als Startwerte, Balance per Bot)
+
+| Ast | Knoten (TP) | Wirkung |
+|---|---|---|
+| **Logistik** | 1. Flinke Träger (1) | Träger laufen 15 % schneller. |
+| | 2. Weites Netz (2) | HQ und Depots: Radius +0,5 Felder. |
+| | 3. Volle Türme (2) | Ein neuer Turm startet mit vollem Lager. |
+| | 4. Großer Umschlag (3) | Durchsatz von HQ und Depots +25 %. |
+| | 5. Feldbahn (4) | Ein Träger bringt 2 Güter je Fahrt. Depots kosten 20 % mehr Gold. |
+| **Industrie** | 1. Startkapital (1) | Du startest mit 40 Gold mehr. |
+| | 2. Gute Werkzeuge (2) | Alle Fabriken arbeiten 10 % schneller. |
+| | 3. Günstige Rohstoffe (2) | Sägewerk, Erzmine, Zeche, Ölpumpe und Kupfermine kosten 15 % weniger Gold. |
+| | 4. Feldlabor (3) | Das Labor macht 20 % mehr FP. |
+| | 5. Voller Rückbau (4) | Abriss gibt den vollen Preis zurück (sonst 70 %). Du kannst dein Netz ohne Verlust umbauen. |
+| **Feuerkraft** | 1. Drill (1) | Alle Türme machen 5 % mehr Schaden. |
+| | 2. Größere Magazine (2) | Türme speichern 25 % mehr Munition. |
+| | 3. Scharfe Augen (2) | Alle Türme: Reichweite +0,3 Felder. |
+| | 4. Günstiger Ausbau (3) | Turm-Ausbau kostet 10 % weniger Gold. |
+| | 5. Ersatzmagazin (4) | Ein leerer Turm schießt einmal je Welle noch 5 Schuss ohne Nachschub. |
+
+**Echte Entscheidungen**
+- Logistik hilft bei großen Netzen und weiten Wegen (Rostfluss, Eisenkessel). Industrie hilft beim schnellen Aufbau. Feuerkraft hilft bei knappen Herausforderungen („Höchstens 8 Türme“).
+- Die letzten Knoten haben einen Preis oder eine Grenze: Feldbahn macht Depots teurer, das Ersatzmagazin wirkt nur einmal je Welle.
+
+**Darstellung**
+- Knopf **„Kommandant“** im Hauptmenü mit „N TP frei“. Das Fenster zeigt 3 Spalten (Ast = Spalte), Knoten als Icons mit Linien, gesperrte Knoten grau mit Schloss.
+- Jeder Knoten zeigt Kosten und Wirkung als Vorher/Nachher-Zahl (z. B. „Radius 3 → 3,5 Felder“). Oben steht „TP: 7 von 12 verteilt“ und der Knopf „Neu verteilen“.
+- Woher TP kommen: Unter jeder Karte in der Kampagne steht „+1 TP“ an jedem freien Stern.
+
+**Technik (für die Umsetzung)**
+- Werte in `CONFIG.commander` (Äste, Knoten, Kosten, Wirkung). Meta-Speicher `meta.talents`.
+- Beim Partiestart kopiert das Spiel die Talente in `state.talents`. Die Simulation liest nur `state.talents` (deterministisch, testbar). `SAVE_VERSION` + 1, Migration: alte Spielstände ohne Talente.
+- Tests: Jeder Knoten wirkt (Vorher/Nachher). Die Kampagne bleibt ohne Talente gewinnbar (Hauptbots unverändert). Mit allen 36 TP verliert der passive Bot weiter bis Welle 5, und Eisern bleibt knapp (Hauptbot höchstens 5 ♥ mehr als ohne Talente).
+
 ## 1. Pitch
 
 **Steampunk-Tower-Defense mit Nachschub.** Deine Dampfgeschütze feuern nur, solange deine Fabriken sie beliefern.
