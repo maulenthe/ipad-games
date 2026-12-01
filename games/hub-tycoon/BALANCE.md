@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 01:57 – v0.32.0, Seeds 3/17/31 (alle Seeds gleich)
+
+| Szenario / Strategie | Ergebnis | Befund |
+|---|---|---|
+| Europanetz untätig / 1 Route / 2 Routen | Ruf Min. 7 / 0 ★ / Billig 1 ★, Premium 0 ★ | passiv verliert |
+| Europanetz 4 Aktionen bis Min. 3, dann nichts | 3 ★, 94 Tsd. (Ziel 85 Tsd.), Kasse 4,4 / 7,6 Mio. € | unverändert, Auftrag offen |
+| Alpenkreuz 4 Aktionen | 2 ★, 76–81 Tsd. | gestaffelt |
+| Transatlantik untätig / 1 Widebody | Ruf Min. 1,9 / 1 ★, Kasse am Ende 6,7–10,7 Mio. € | passiv verliert |
+| Transatlantik Kauf / Leasing (2. Widebody ab Tag 84) | 3 ★ ab Min. 23,0 / ab Min. 17,0, Partie 24,3 Min. | Leasing schneller, Kauf +6 Mio. € (Premium) |
+| Transatlantik 2 Widebodies geleast ab Tag 0 | Pleite Min. 5,6 (Billig) / 17,5 (Premium) | Fehler wird bestraft |
+| Freies Spiel 52 Wo.: Dreieck still / + Flugzeuge / + Flughafen | Wert 5,16 / 4,28 / 5,59 Mio. € | Flugzeuge senken Wert weiter |
+
+Befund: Die drei offenen Balance-Aufträge gelten weiter. Kein neuer Auftrag.
+
 ## 2026-11-30 07:58 – v0.25.1, Szenarien, Seeds 1/3/7/17/31 (alle Seeds gleich)
 
 | Szenario / Profil | untätig | 1 Route | nur Turboprops | gestaffelt (4 Flugzeuge bis Min. 3) | aktiv (jede Minute Stadt oder Flugzeug) |

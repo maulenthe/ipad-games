@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 01:57 – v0.31.0, Seeds 3/7/13/17/31 (Burg-LP = Median der niedrigsten LP)
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Kronland Normal: passiv / gierig | 0/5, Nacht 2 | passiv verliert |
+| Kronland Normal: archer / wall / turtle / solid | 5/5 · 212 / 156 / 158 / 156 LP | 4 Langbögen + 2 Häuser am besten |
+| Kronland Anspruchsvoll: archer / wall / turtle / solid | 5/5 180 / 5/5 148 / 5/5 164 / 1/5 | Vielfalt mit Eroberung verliert |
+| solid Anspruchsvoll ohne Eroberung / Beute 60 / `perRegion` 0,06 | 4/5 (108) / 4/5 (74) / 2/5 | Auftrag Beute |
+| Feuerfallen (turtle mit / ohne) | Normal 158 / 156 · Anspruchsvoll 164 / 116 | Fallen wirken erst bei Druck |
+| Nachtlänge Kronland (Nacht 1 → 10) | 20 → 291 s, Partie 26,6 Min. Nachtzeit | im Ziel |
+| Steinkrone: Burg-LP aller Bots / Stufe 3 (Steinmetz-Bot) | ≥ 238 von 260 / Nacht 8–10 | kein Druck, Auftrag Burgbau |
+| Steinkrone Burgbau 45/70 / ×1,5 Gegner | Stufe 3 Nacht 9–10, 5/5 / LP 62–260, 4/5 | Kosten passen, Druck offen |
+
 ## 2026-11-30 – NK-036, Endlos auf Normal
 
 | Seeds | 3 | 7 | 13 | 17 | 31 | Median |

@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-01 01:57 – v0.50.4, Kampagne Normal, Seeds 1–5 (alle gleich)
+
+| Karte | passiv | Hauptbot ohne / mit `spend` | `mixed` | Nebenbot + `spend` | 1. Lebensverlust |
+|---|---|---|---|---|---|
+| Kohlental (`SOLID` / `LAB_K`) | N W3 | N W14 (441 G übrig) / N W14 · `LAB_K` S 4 ♥ / S 18 ♥ | N W14 | `LAB_K` S 18 ♥, 22,8 Min. | W14 (alle Bots) |
+| Messingküste (`SOLID_M` / `OPEN_M`) | N W3 | S 13 ♥ / S 13 ♥, 27,9 Min. | N W12 | N W14 | W10 |
+| Kupferschlucht (`TESLA_K` / `CROSSBOWS_K`) | N W3 | N W14 (790 G) / S 19 ♥, 22,1 Min. | N W10 | N W12 | W7 |
+| Rostfluss (`BRIDGE_R` / `WEST_R`) | N W3 | N W15 (983 G) / S 15 ♥, 24,1 Min. | N W12 | N W12 | W7 |
+| Eisenkessel (`BOTH_E` / `NORTH_E`) | N W3 | N W14 (551 G) / S 13 ♥, 22,9 Min. | N W12 | N W14 | W8 |
+| Kohlental Stufe 3 ab Welle 11 (Bot `LAB_K` + Meisterstufe) | – | 2× Bolzenhagel N W14 · mit Durchschlag S 11 ♥ · 2× Scharfschütze S 19 ♥ · + Kadenz S 20 ♥ | – | Neubau S 18 ♥ | – |
+| Abzeichen „je Gold“ Stufe 3 | – | Scharfschütze 0,39 · Bolzenhagel 1,07 · Großkaliber 1,20 · Tesla Pfad 2 0,65 | – | – | – |
+
+Befund: Kohlental hat 13 Wellen ohne Druck, Welle 14 entscheidet (Auftrag). Auf Karte 2–5 verliert jeder Nur-Armbrust-Bot (W12–14): Jede Karte verlangt ihre neue Idee. Das Abzeichen „je Gold“ rät von Scharfschütze ab, die Simulation zeigt das Gegenteil. Bolzenhagel ohne Durchschlag ist gegen Panzerung eine Falle (noch kein Auftrag, Messung folgt).
+
 ## 2026-11-30 07:58 – v0.39.0, Kampagne Normal, Seeds 1–5 (alle gleich)
 
 | Messung | Ergebnis | Befund |
