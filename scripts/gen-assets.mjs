@@ -6,6 +6,7 @@
 import { readdir, readFile, writeFile, appendFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { KEY_PROMPT, decodePng, encodePng, keyMagenta } from './png-key.mjs';
 
 const KEY = process.env.IMAGE_API_KEY;
 // Cheap by default (Gesellschafter): small model, low quality. The others are fallbacks if a model is gone
@@ -38,15 +39,24 @@ for (const slug of (await readdir(ROOT))) {
     if (r.background) body.background = r.background;
     let res = null;
     let MODEL = '';
+    let keyed = false;
+    const call = (m, b) => fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b, model: m }),
+    });
     for (const m of MODELS) {
       MODEL = m;
-      res = await fetch('https://api.openai.com/v1/images/generations', {
-        method: 'POST', headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, model: m }),
-      });
+      res = await call(m, body);
       if (res.ok || ![400, 404].includes(res.status)) break;
       const t = await res.clone().text();
       let err = {};
       try { err = JSON.parse(t).error || {}; } catch { /* not JSON */ }
+      // Model exists but cannot do transparency: ask for a magenta background and cut it out ourselves.
+      if (err.param === 'background' && body.background === 'transparent') {
+        res = await call(m, { ...body, background: 'opaque', prompt: `${body.prompt}\n\n${KEY_PROMPT}` });
+        keyed = res.ok;
+        if (res.ok || ![400, 404].includes(res.status)) break;
+        continue;
+      }
       // Model missing or a parameter this model does not support → try the next model. Otherwise a real request error.
       if (!(err.param === 'model' || err.param === 'background' || /model/i.test(err.message || t))) break;
       console.log(`Modell ${m} lehnt ab (${res.status}: ${(err.message || t).slice(0, 120)}), nehme das nächste.`);
@@ -55,8 +65,12 @@ for (const slug of (await readdir(ROOT))) {
     const json = await res.json();
     const b64 = json.data?.[0]?.b64_json;
     if (!b64) { console.log(`FEHLER ${slug}/${r.name}: keine Bilddaten`); process.exitCode = 1; continue; }
-    await writeFile(out, Buffer.from(b64, 'base64'));
-    await appendFile(join(dir, 'ASSETS.md'), `- \`${r.name}.png\` – ${MODEL}, ${body.size}, ${new Date().toISOString().slice(0, 10)}: ${r.prompt.replace(/\s+/g, ' ').slice(0, 200)}\n`);
+    let png = Buffer.from(b64, 'base64');
+    if (keyed) {
+      try { const img = decodePng(png); keyMagenta(img); png = encodePng(img); } catch (e) { console.log(`FEHLER ${slug}/${r.name}: Freistellen – ${e.message}`); process.exitCode = 1; continue; }
+    }
+    await writeFile(out, png);
+    await appendFile(join(dir, 'ASSETS.md'), `- \`${r.name}.png\` – ${MODEL}${keyed ? ' (Farbschlüssel freigestellt)' : ''}, ${body.size}, ${new Date().toISOString().slice(0, 10)}: ${r.prompt.replace(/\s+/g, ' ').slice(0, 200)}\n`);
     console.log(`ok ${slug}/${r.name}.png`);
     made++;
   }
