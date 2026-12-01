@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.60.3 – 2026-12-01 · Mehr Karte, weniger Verdeckung
+- **Wellen-Karte schmal:** Während der Welle ist die Karte unten rechts nur noch eine Zeile hoch (48 px): „Welle 1 läuft · 8 Gegner übrig · Zeigen ›“. Der Fortschritt läuft als dünner Balken an ihrer Unterkante. So siehst du mehr vom Pfad und von den Feldern darunter.
+- **Startansicht im freien Bereich:** Die Kamera zentriert die Startansicht zwischen oberer Leiste und Bau-Leiste. Weniger Felder liegen beim Start unter der Bau-Leiste.
+
 ## v0.60.2 – 2026-12-01 · Tor-Schild nur, wenn du das Tor nicht siehst
 - **Kein Schild mitten auf der Karte:** Siehst du das Tor schon (z. B. im Rostfluss zwischen Bau-Leiste und Wellen-Knopf), zeigt das Spiel kein Tor-Schild. Liegt das Tor unter der Bau-Leiste oder außerhalb des Bildes, erscheint das Schild am Rand.
 - **Schild bleibt am Rand:** Liegt eine Karte (z. B. die Wellen-Vorschau) im Weg, rückt das Schild am unteren oder oberen Rand zur Seite und nicht in die Karte hinein.

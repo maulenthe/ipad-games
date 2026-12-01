@@ -10,6 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Talentbaum-Entwurf (v1.1) in VISION.md §0.3:** 3 Äste × 5 Knoten, 1 Stern = 1 TP (höchstens 45), Kosten 1/2/2/3/4, jederzeit neu verteilbar. **Kein Code vor der Freigabe** (Mauritz oder CEO-Review).
+> **Stand v0.60.3:** Wellen-Karte während der Welle einzeilig (48 px), Startansicht im freien Bereich zwischen HUD und Bau-Leiste zentriert (Art, Grafik, Lesbarkeit).
 > **Stand v0.60.2:** Tor-Schild nur bei verdecktem Tor (`gateSeen`: im Bild und unter keinem HUD-Element), am oberen und unteren Rand rückt es seitlich an Karten vorbei, Höhe 44 px (QA, Grafik, Lesbarkeit).
 > **Stand v0.60.1:** Fehlt ein Glied der Kette (Werkstatt ohne Sägewerk), nennen Warnung, Turm-Panel, Bilanz, Vorschau und Niederlage es: „Baue ein Sägewerk für Holz“ (`missingLink`, `linkAdvice` in `sim/supply.js`; QA, Spielgefühl).
 > **Stand v0.60.0:** Forschung öffnet Felder sichtbar: Schilder springen auf mit goldenen Ringen, Meldung „Neue Felder: Erz, Kohle“ (`fieldsOpenedBy`); kein Schild für Ketten, die die Kampagnenkarte nicht anbietet (Spielgefühl, Progression mit Gefühl).
@@ -134,6 +135,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Leben-Stern in Gefahr: Stern pulsiert orange, fällt beim Verlust, je eine Meldung (Spielgefühl, Druck und Drama). (v0.49.0)
 - [x] Turm wieder bereit: grüner Ring „bereit“ nach mindestens 2 s ohne Munition oder Netz (Spielgefühl, Nachschub sichtbar). (v0.50.0)
 - [x] Ausbau-Karte: Munition pro Minute vorher → nachher, „▲ mehr“ orange, „▼ weniger“ grün, auch bei Kadenz (Lesbarkeit). (v0.50.1)
+- [ ] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest).
 
 ## Später
 

@@ -113,11 +113,14 @@ function resetCamera() {
   cam.x = (v.col + 0.5) * T;
   cam.y = (v.row + 0.5) * T;
   cam.zoom = CONFIG.camera.startZoom;
+  // Art 2026-12-01: the start view is centred in the free area between the top bar and the build bar
+  // (and the wave card), not in the screen centre – fewer fields lie under the HUD.
+  const top = document.querySelector('.hud-bar')?.getBoundingClientRect().bottom || 0;
+  const barTop = document.querySelector('.build-tabs')?.getBoundingClientRect().top || document.querySelector('.build-bar')?.getBoundingClientRect().top || cam.viewH;
+  if (!v.rows) cam.y -= ((top + Math.min(barTop, cam.viewH)) / 2 - cam.viewH / 2) / cam.zoom;
   // QA 2026-12-01: a map may name rows that must be visible at the start (Eisenkessel: ore and coal
   // behind both fronts). Zoom out just enough to show them between the top bar and the build bar.
   if (v.rows) {
-    const top = document.querySelector('.hud-bar')?.getBoundingClientRect().bottom || 0;
-    const barTop = document.querySelector('.build-bar')?.getBoundingClientRect().top || cam.viewH;
     // QA 2026-12-01 (Messingküste): the rows also stay above the wave preview (bottom right, over the wave button),
     // so the south pier is visible at the start. The preview may not be drawn yet: reserve its wave-1 height.
     const btnTop = document.querySelector('.wave-btn')?.getBoundingClientRect().top || cam.viewH;

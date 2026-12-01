@@ -292,7 +292,11 @@ textarea {
 .wave-btn.dim { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); animation: none; box-shadow: none; }
 .wave-btn.dim b { color: var(--text); }
 /* Spielgefühl (v0.46.0): the running wave – calm look, tappable (shows the front), bar fills as the wave melts. */
-.wave-btn.running { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: none; }
+.wave-btn.running { border-color: var(--line); background: linear-gradient(var(--panel), var(--panel)), var(--bg); box-shadow: none; min-height: 48px; flex-direction: row; gap: 10px; padding: 6px 16px 10px; }
+/* Art 2026-12-01: during the wave the card is one line (48 px high), the progress bar runs along its lower edge. */
+.wave-btn.running b { font-size: 16px; white-space: nowrap; }
+.wave-btn.running span { white-space: nowrap; }
+.wave-btn.running .wave-bar { position: absolute; left: 16px; right: 16px; bottom: 5px; width: auto; height: 4px; margin: 0; }
 .wave-btn.running b { color: var(--text); }
 .wave-btn .wave-bar { display: block; width: 100%; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .wave-btn .wave-bar.hidden { display: none; }
