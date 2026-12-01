@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.56.3 – 2026-12-01 · Alle Reiter frei
+- **Die Wellen-Vorschau liegt neben den Reitern:** Sie beginnt rechts vom Reiter „Netz“ und lässt Abstand. Du siehst alle 4 Reiter immer ganz, auch nach Welle 12 mit 3 Gegnertypen und der Nachschub-Zeile. Lange Zeilen in der Vorschau brechen um.
+- **Der Bau-Hinweis bleibt ganz sichtbar:** Er ist höchstens so breit wie die Reiterleiste. Die Vorschau schneidet ihn nicht mehr ab.
+
 ## v0.56.2 – 2026-12-01 · Messingküste zeigt beide Stege
 - **Beide Eingänge beim Start:** Die Messingküste startet mit einer Ansicht, die den Nordsteg und den Südsteg mit ihren roten Pfeilen zeigt. Der Südsteg liegt jetzt über der Wellen-Vorschau, nicht mehr darunter. So siehst du sofort, wo beide Gegnergruppen landen und wo sich ihre Pfade vereinen.
 - **Startansichten halten Platz für die Vorschau:** Auch der Eisenkessel zeigt seine Startreihen jetzt über der Wellen-Vorschau.

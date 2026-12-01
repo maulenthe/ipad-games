@@ -251,7 +251,9 @@ textarea {
 .tool-info {
   position: absolute; left: 50%; bottom: calc(var(--safe-b) + 162px); transform: translateX(-50%);
   padding: 8px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line);
-  font-size: 14px; white-space: nowrap; pointer-events: none;
+  font-size: 14px; pointer-events: none;
+  /* QA 2026-12-01: as wide as the build tabs at most (ui.js measures them), so the wave preview never cuts it. */
+  width: max-content; max-width: var(--hint-max, 430px); box-sizing: border-box;
 }
 .tool-info b, .tool-info span { display: block; text-align: center; }
 .tool-info b { font-weight: 600; }
@@ -435,6 +437,8 @@ textarea {
   display: flex; flex-direction: column; align-items: stretch; gap: 4px;
   min-width: 190px; padding: 8px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
   pointer-events: none; font-size: 14px;
+  /* QA 2026-12-01: never over the build tabs – ui.js measures the room right of the tabs (fallback for 1180 px). */
+  max-width: var(--preview-max, 340px); box-sizing: border-box;
 }
 .preview.hidden { display: none; }
 .preview-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }

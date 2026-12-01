@@ -1,6 +1,6 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
-import { toastShift, toastFitsAbove } from './dodge.js';
+import { toastShift, toastFitsAbove, bottomRoom } from './dodge.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPreview, drawEmblem } from './render.js';
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
@@ -498,6 +498,18 @@ export function createUI(root, handlers) {
   const toolBal = el('div', { class: 'tool-bal hidden' });
   const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolBal, toolHow);
   root.append(toolInfo);
+  // QA 2026-12-01: the wave preview starts right of the build tabs, the build hint stays inside their span.
+  // Measured on screen (tab widths come from the text); style.css has a fallback until the first layout.
+  function layoutBottom() {
+    const t = tabsRow.getBoundingClientRect();
+    const b = waveBtn.getBoundingClientRect();
+    if (!t.width || !b.width) return;
+    const box = root.getBoundingClientRect();
+    const room = bottomRoom({ x: t.left - box.left, y: t.top - box.top, w: t.width, h: t.height }, b.right - box.left, CONFIG.preview.tabsGap);
+    root.style.setProperty('--preview-max', `${room.preview}px`);
+    root.style.setProperty('--hint-max', `${room.hint}px`);
+  }
+  window.addEventListener('resize', layoutBottom);
   // SL-030: big X left of the build bar (cancel the choice) and the ✓ button next to a pinned preview.
   const cancelBtn = el('button', { class: 'tool-cancel hidden', 'aria-label': 'Auswahl aufheben', onclick: () => handlers.onToolCancel() },
     el('span', { class: 'x' }, '✕'), el('span', { class: 'lbl' }, 'Auswahl aufheben'));
@@ -1756,6 +1768,7 @@ export function createUI(root, handlers) {
         toolName.textContent = `${d.name}: ${d.hint}`;
         renderBalance(toolBal, balance);
         toolInfo.classList.remove('hidden');
+        layoutBottom();
         placeToast();
       } else { toolInfo.classList.add('hidden'); placeToast(); }
     },
@@ -1798,6 +1811,7 @@ export function createUI(root, handlers) {
         ...(supply ? [el('span', { class: `chip supply ${supply.ok ? 'ok' : 'low'}` },
           el('b', {}, supply.text), el('small', {}, supply.hint))] : []));
       preview.classList.remove('hidden');
+      layoutBottom();
     },
     /** Tutorial: the wave button is dimmed (still tappable) before the step that asks for it. */
     setWaveDim(on) {

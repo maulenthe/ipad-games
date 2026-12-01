@@ -60,3 +60,13 @@ export function toastShift(toast, avoid, gap, minTop, maxBottom) {
 export function toastFitsAbove(toastH, panelTop, top, gap) {
   return top + toastH + gap <= panelTop;
 }
+
+/**
+ * QA 2026-12-01: the wave preview (bottom right) never covers the build tabs, the build hint is never cut.
+ * tabs = screen rectangle { x, y, w, h } of the tab row (centred), rightEdge = right edge of the preview (px),
+ * gap = free space between preview and tabs. The build hint is centred like the tabs: as wide as the tabs at most,
+ * it stays inside their span. Returns { preview, hint }: the largest widths in px.
+ */
+export function bottomRoom(tabs, rightEdge, gap) {
+  return { preview: Math.max(0, Math.floor(rightEdge - (tabs.x + tabs.w) - gap)), hint: Math.floor(tabs.w) };
+}
