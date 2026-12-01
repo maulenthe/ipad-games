@@ -114,3 +114,19 @@ test('Messingküste: a bot with 8 crossbows wins and keeps the challenge; the ma
   assert.equal(wide.challenge.broken, true);
   assert.ok(wide.lives > s.lives, `the challenge costs lives: ${wide.lives} > ${s.lives}`);
 });
+
+// QA 2026-12-01: the advice for unused gold respects the tower limit of the challenge.
+test('idle gold names only the crossbows the challenge allows, the rest as upgrades', async () => {
+  const { crossbowRoom } = await import('../src/sim/challenge.js');
+  const { summarize, idleGold } = await import('../src/sim/stats.js');
+  const s = createState(1, 'kupferschlucht', 'normal', 'campaign');
+  assert.equal(crossbowRoom(s), 4);
+  s.gold = 1e5;
+  for (const [c, r] of [[18, 8], [25, 8], [21, 6]]) assert.ok(applyAction(s, { type: 'build', building: 'crossbow', col: c, row: r }).ok);
+  assert.equal(crossbowRoom(s), 1);
+  s.phase = 'lost'; s.lives = 0; s.gold = 788;
+  assert.deepEqual(summarize(s).idle, { gold: 788, towers: 1, limited: true });
+  assert.equal(crossbowRoom({ ...s, challenge: { broken: true } }), Infinity, 'a broken challenge sets no limit');
+  assert.equal(crossbowRoom(createState(1, 'rostfluss', 'normal', 'campaign')), Infinity, 'a depot limit is no tower limit');
+  assert.deepEqual(idleGold(788, 0, 20, 0), { gold: 788, towers: 0, limited: true });
+});

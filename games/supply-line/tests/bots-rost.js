@@ -21,7 +21,7 @@ export const WEST_R = [...OPENING, ['sawmill', 10, 11], ['boltshop', 11, 14], ['
   ['crossbow', 10, 16], ['crossbow', 17, 16]];
 
 // Over the bridge: two depots to the bridge, one on the far bank, chain B there and mortars at the
-// path on both banks. A depot south of the east bank guards the exit. 5 depots – the challenge allows 6.
+// path on both banks. A depot south of the east bank guards the exit. 5 depots – breaks the challenge (4), see LEAN_R in rostfluss.test.js.
 export const BRIDGE_R = [...OPENING,
   ['depot', 17, 13], ['depot', 20, 13], ['depot', 23, 13],
   ['mine', 25, 11], ['colliery', 25, 14], ['smelter', 24, 12], ['foundry', 24, 14],

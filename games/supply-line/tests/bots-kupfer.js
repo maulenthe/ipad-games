@@ -18,7 +18,7 @@ export const CROSSBOWS_K = [...OPENING, ['sawmill', 23, 12], ['boltshop', 19, 10
   ['crossbow', 22, 13], ['crossbow', 18, 9], ['crossbow', 25, 9], ['sawmill', 24, 12], ['boltshop', 19, 11]];
 
 // Chain D: two depots west to the copper, two depots east to the coal, winders at the HQ, Tesla coils
-// at the corners of the loop. 10 towers – the challenge allows 12.
+// at the corners of the loop. 5 crossbows – breaks the challenge (4), see LEAN_K in kupferschlucht.test.js.
 export const TESLA_K = [...OPENING,
   ['depot', 18, 10], ['depot', 15, 10], ['coppermine', 13, 10], ['coppermine', 13, 9],
   ['depot', 25, 10], ['depot', 28, 10], ['colliery', 29, 11], ['colliery', 29, 12], ['winder', 22, 12],

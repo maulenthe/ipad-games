@@ -809,8 +809,11 @@ export function createUI(root, handlers) {
     return waiting.length > 0 || (!!shownStage && !unlockCard.classList.contains('hidden'));
   }
   /** QA 2026-11-30: "704 Gold nicht genutzt – das sind 14 Armbrüste." */
+  // QA 2026-12-01: with a tower limit (challenge) only the crossbows up to the limit, the rest as upgrades.
   function idleText(idle) {
-    return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers} Armbrüste.`;
+    if (!idle.limited) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers} Armbrüste.`;
+    if (idle.towers > 0) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`} bis zur Grenze, den Rest für Turm-Ausbau.`;
+    return `${fmt(idle.gold)} Gold nicht genutzt – die Grenze der Herausforderung ist erreicht, baue damit Türme aus.`;
   }
   function showWaveReport(m) {
     const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
@@ -833,7 +836,7 @@ export function createUI(root, handlers) {
         el('span', {}, `Engpass: ${m.dryText}. Baue mehr Fabriken oder ein Depot in der Nähe.`),
         el('button', { class: 'rp-go', onclick: () => handlers.onAlertTap?.(m.dry.id) }, 'Zeigen ›')));
     } else if (m.short) parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. Baue mehr Fabriken oder ein Depot nahe der Front.`));
-    else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} Baue Türme am Pfad oder baue Türme aus.`));
+    else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} ${m.idle.limited ? 'So hältst du die Herausforderung.' : 'Baue Türme am Pfad oder baue Türme aus.'}`));
     else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
     report.replaceChildren(...parts);
     reportWave = m.wave;

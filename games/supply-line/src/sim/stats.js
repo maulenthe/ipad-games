@@ -4,6 +4,7 @@ import { CONFIG } from '../config.js';
 import { def } from './network.js';
 import { towerAccess } from './tech.js';
 import { level, startLives } from './difficulty.js';
+import { crossbowRoom } from './challenge.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /**
@@ -199,7 +200,7 @@ export function waveReport(state) {
     delivered: Math.max(0, (e.delivered ?? 0) - (p?.delivered ?? 0)),
     kills: Math.max(0, (e.kills ?? 0) - (p?.kills ?? 0)),
     supply, short: supply < CONFIG.stats.readyWarn * 100, top: e.top ?? null, dry: e.dry ?? null, series,
-    idle: last.lost ? idleGold(e.gold ?? 0, e.lives, startLives(state)) : null,
+    idle: last.lost ? idleGold(e.gold ?? 0, e.lives, startLives(state), crossbowRoom(state)) : null,
   };
 }
 
@@ -207,10 +208,12 @@ export function waveReport(state) {
  * QA 2026-11-30: gold the player leaves lying while enemies break through. Returns null while no
  * lives are missing or the gold buys fewer than CONFIG.stats.idleTowers crossbows.
  */
-export function idleGold(gold, lives, start) {
+export function idleGold(gold, lives, start, room = Infinity) {
   const cost = CONFIG.buildings.crossbow.cost;
   if (lives >= start || gold < CONFIG.stats.idleTowers * cost) return null;
-  return { gold: Math.floor(gold), towers: Math.floor(gold / cost) };
+  // QA 2026-12-01: room – crossbows the map challenge still allows (crossbowRoom); the rest goes into upgrades.
+  const all = Math.floor(gold / cost);
+  return { gold: Math.floor(gold), towers: Math.min(all, room), limited: room < all };
 }
 
 const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
@@ -278,7 +281,7 @@ export function summarize(state) {
     goods,
     history: s.history.map((h) => ({ wave: h.wave, lives: h.lives })),
     leak,
-    idle: won ? null : idleGold(state.gold, state.lives, startLives(state)),
+    idle: won ? null : idleGold(state.gold, state.lives, startLives(state), crossbowRoom(state)),
     tip,
     tip2,
     tipKind,

@@ -79,6 +79,17 @@ export function stepChallenge(state) {
   return true;
 }
 
+/**
+ * QA 2026-12-01: how many more crossbows the challenge allows (advice for idle gold must not break the star).
+ * Infinity without a limit on crossbows or when the challenge is already broken.
+ */
+export function crossbowRoom(state) {
+  const c = challengeOf(state);
+  if (!c || state.challenge?.broken) return Infinity;
+  if (c.kind === 'maxTowers' || (c.kind === 'maxBuilt' && c.type === 'crossbow')) return Math.max(0, c.n - challengeValue(state, c));
+  return Infinity;
+}
+
 /** Would this action break the challenge? (warning in the build and upgrade preview) */
 export function wouldBreak(state, action) {
   const c = challengeOf(state);

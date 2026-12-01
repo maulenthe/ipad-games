@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.56.1 – 2026-12-01 · Der dritte Stern verlangt einen Verzicht
+- **Kupferschlucht: „Höchstens 4 Armbrüste“** statt „Höchstens 12 Türme“. Die Grenze von 12 Türmen hat nie gebunden, denn ein Ausbau ersetzt einen neuen Turm. Jetzt müssen die Tesla-Spulen die Karte tragen.
+- **Rostfluss: „Höchstens 4 Depots“** statt 6. Du planst die Flussquerung genau: Jedes Depot zählt.
+- **Rat passt zur Herausforderung:** Das Fenster „Niederlage“ und die Bilanz nach einer Welle nennen bei ungenutztem Gold nur so viele Armbrüste, wie die Herausforderung noch erlaubt, zum Beispiel „das sind 3 Armbrüste bis zur Grenze, den Rest für Turm-Ausbau“. Ist die Grenze erreicht, rät das Spiel zum Ausbau.
+
 ## v0.56.0 – 2026-12-01 · Die Vorschau warnt vor leeren Türmen
 - **Nachschub in der Vorschau:** Nach jeder Welle zeigt die Wellen-Vorschau eine neue Zeile. Standen Türme ohne Munition, steht dort rot zum Beispiel „Bolzen: 4 von 5 Türmen leer in Welle 6“ und darunter, was hilft („Mehr Bolzen: Werkstatt, Depot oder Weg“). Standen alle Türme voll, steht dort grün „Nachschub reicht in Welle 6“. So siehst du vor der nächsten Welle, ob deine Abwehr wirklich hält.
 - **Richtwert bei „In Reichweite“:** Unter der Zeit steht jetzt „je Gegner · gut ab 12 s“. So weißt du, ob 9 s viel oder wenig sind.

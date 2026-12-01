@@ -22,7 +22,7 @@ const camp = () => {
 const build = (s, building, col, row) => applyAction(s, { type: 'build', building, col, row });
 const depots = (s) => s.buildings.filter((b) => b.type === 'depot').length;
 
-test('Rostfluss is map 4 of the campaign: river rule, bridges, challenge "at most 6 depots"', () => {
+test('Rostfluss is map 4 of the campaign: river rule, bridges, challenge "at most 4 depots"', () => {
   assert.equal(CONFIG.campaign.order[3], K4);
   const m = getMap(K4);
   assert.equal(m.bridgesOnly, true);
@@ -30,7 +30,7 @@ test('Rostfluss is map 4 of the campaign: river rule, bridges, challenge "at mos
   assert.ok(m.terrain.includes(TERRAIN.bridge));
   const s = camp();
   for (const t of ['chainB', 'chainC', 'chainD']) assert.ok(s.tech[t], `${t} brought along`);
-  assert.equal(challengeText(challengeOf(s)), 'Höchstens 6 Depots');
+  assert.equal(challengeText(challengeOf(s)), 'Höchstens 4 Depots');
   // Ore and coal lie east of the river, the HQ west of it.
   const res = CONFIG.maps[K4].resources;
   assert.ok(m.hq.col + 2 <= 19);
@@ -71,7 +71,7 @@ test('Rostfluss: the river card opens with the first depot', () => {
   assert.ok(s.learned.river);
 });
 
-test('Rostfluss balance: passive and the west bank alone lose, the bridge wins in 20–30 minutes with ≤ 6 depots', () => {
+test('Rostfluss balance: passive and the west bank alone lose, the bridge wins in 20–30 minutes', () => {
   const passive = playBot(PASSIVE_R, { mapId: K4, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   assert.ok(passive.wave <= 4, `passive fell at wave ${passive.wave}`);
@@ -81,7 +81,7 @@ test('Rostfluss balance: passive and the west bank alone lose, the bridge wins i
   assert.equal(bridge.phase, 'won');
   const min = bridge.time / 60;
   assert.ok(min >= 20 && min <= 30, `${min.toFixed(1)} min`);
-  assert.ok(depots(bridge) <= 6 && !bridge.challenge.broken, 'the challenge star is reachable');
+  assert.equal(bridge.challenge.broken, true, 'the main bot (5 depots) breaks the challenge');
   assert.ok(bridge.buildings.some((b) => b.type === 'mortar' && b.col >= 23), 'mortars on the far bank');
   const easy = playBot(BRIDGE_R, { mapId: K4, rules: 'campaign', spend: true, difficulty: 'easy' });
   assert.equal(easy.phase, 'won', 'Leicht holds too');
@@ -101,4 +101,17 @@ test('river rule: a pier of the enemy path is no bridge for carriers', () => {
   assert.equal(m.wetAt(19, 9), true);
   assert.equal(supplyClear(m, 17.5, 9.5, 22.5, 9.5), false, 'along the pier on row 9');
   assert.equal(m.wetAt(21, 13), false, 'the bridge is dry');
+});
+
+// Balance 2026-12-01: a real trade-off – without the south depot (23,16) and its 3 towers the bridge holds 4 depots and still wins.
+const drop = (list, keys) => list.filter((o) => !keys.some((k) => o[0] === k[0] && o[1] === k[1] && o[2] === k[2]));
+const LEAN_R = drop(BRIDGE_R, [['depot', 23, 16], ['mortar', 25, 17], ['crossbow', 24, 17], ['mortar', 26, 16]]);
+
+test('Rostfluss: the challenge star is reachable with 4 depots and costs lives', () => {
+  const lean = playBot(LEAN_R, { mapId: K4, rules: 'campaign', spend: true });
+  assert.equal(lean.phase, 'won');
+  assert.equal(lean.challenge.broken, false);
+  assert.equal(depots(lean), 4);
+  const wide = playBot(BRIDGE_R, { mapId: K4, rules: 'campaign', spend: true });
+  assert.ok(wide.lives > lean.lives, `the challenge costs lives: ${wide.lives} > ${lean.lives}`);
 });

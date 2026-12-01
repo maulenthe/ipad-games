@@ -43,19 +43,25 @@ test('Kupferschlucht: chain D opens after wave 1 with a card; copper and coal li
   assert.ok(res.coal.every(([c]) => c >= hq + 5), 'coal east, outside the HQ network');
 });
 
-test('Kupferschlucht challenge: at most 12 towers', () => {
+test('Kupferschlucht challenge: at most 4 crossbows (Balance 2026-12-01)', () => {
   const s = camp();
-  assert.equal(challengeText(challengeOf(s)), 'Höchstens 12 Türme');
+  assert.equal(challengeText(challengeOf(s)), 'Höchstens 4 Armbrüste');
   s.gold = 1e5;
   let n = 0;
-  for (let c = 18; c <= 25 && n < 12; c++) for (const r of [6, 7, 8]) if (n < 12 && applyAction(s, { type: 'build', building: 'crossbow', col: c, row: r }).ok) n++;
-  assert.equal(towersOf(s), 12);
+  for (let c = 18; c <= 25 && n < 4; c++) for (const r of [6, 7, 8]) if (n < 4 && applyAction(s, { type: 'build', building: 'crossbow', col: c, row: r }).ok) n++;
+  assert.equal(n, 4);
   assert.equal(s.challenge.broken, false);
   assert.equal(wouldBreak(s, { type: 'build', building: 'crossbow' }), true);
+  assert.equal(wouldBreak(s, { type: 'build', building: 'tesla' }), false, 'Tesla coils do not count');
   assert.equal(wouldBreak(s, { type: 'build', building: 'depot' }), false);
 });
 
-test('Kupferschlucht balance: passive and crossbows alone lose, chain D wins in 20–30 minutes with ≤ 12 towers', () => {
+// Balance 2026-12-01: a real trade-off – the main bot builds 5 crossbows and breaks the challenge;
+// without the crossbow at (21,6) it keeps it and still wins.
+const drop = (list, keys) => list.filter((o) => !keys.some((k) => o[0] === k[0] && o[1] === k[1] && o[2] === k[2]));
+const LEAN_K = drop(TESLA_K, [['crossbow', 21, 6]]);
+
+test('Kupferschlucht balance: passive and crossbows alone lose, chain D wins in 20–30 minutes', () => {
   const passive = playBot(PASSIVE_K, { mapId: K3, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
   assert.ok(passive.wave <= 4, `passive fell at wave ${passive.wave}`);
@@ -65,10 +71,19 @@ test('Kupferschlucht balance: passive and crossbows alone lose, chain D wins in 
   assert.equal(tesla.phase, 'won');
   const min = tesla.time / 60;
   assert.ok(min >= 20 && min <= 30, `${min.toFixed(1)} min`);
-  assert.ok(towersOf(tesla) <= 12 && !tesla.challenge.broken, 'the challenge star is reachable');
+  assert.equal(tesla.challenge.broken, true, 'the main bot breaks the challenge');
   assert.ok(tesla.stats && tesla.buildings.some((b) => b.type === 'tesla'));
   const easy = playBot(TESLA_K, { mapId: K3, rules: 'campaign', spend: true, difficulty: 'easy' });
   assert.equal(easy.phase, 'won', 'Leicht holds too');
+});
+
+test('Kupferschlucht: the challenge star is reachable with 4 crossbows and costs lives', () => {
+  const lean = playBot(LEAN_K, { mapId: K3, rules: 'campaign', spend: true });
+  assert.equal(lean.phase, 'won');
+  assert.equal(lean.challenge.broken, false);
+  assert.equal(lean.buildings.filter((b) => b.type === 'crossbow').length, 4);
+  const wide = playBot(TESLA_K, { mapId: K3, rules: 'campaign', spend: true });
+  assert.ok(wide.lives > lean.lives, `the challenge costs lives: ${wide.lives} > ${lean.lives}`);
 });
 
 test('Kupferschlucht tips: no tip for chains B and C brought along, the chain D tip waits for its stage', async () => {

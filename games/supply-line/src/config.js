@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.56.0',
+  version: '0.56.1',
 };
 
 export const CONFIG = {
@@ -798,8 +798,8 @@ export const CONFIG = {
           { wave: 15, add: [['flyer', 10, 0.8, 6], ['colossus', 1, 1, 26]] },
         ],
         tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
-        // Third star: few, strong towers – Tesla coils that hit many enemies at once.
-        challenge: { kind: 'maxTowers', n: 12 },
+        // Third star: the Tesla coils carry the map (Balance 2026-12-01: 12 towers did not bind – upgrades replace towers).
+        challenge: { kind: 'maxBuilt', type: 'crossbow', n: 4, plural: 'Armbrüste' },
         learn: [
           {
             id: 'coils', opens: ['coppermine', 'winder', 'tesla'], when: { after: 1 }, locked: 'Kommt nach Welle 1.',
@@ -851,7 +851,7 @@ export const CONFIG = {
         ],
         tech: ['doubleShift', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
         // Third star: plan the crossings – every depot counts.
-        challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
+        challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' }, // Balance 2026-12-01: 6 did not bind
         learn: [
           {
             // Opens nothing: the card explains the river rule when the network starts to grow.
