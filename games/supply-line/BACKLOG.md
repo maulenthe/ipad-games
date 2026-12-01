@@ -176,6 +176,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
+- **Kohlental-Finale prüfen (Balance):** Messung v0.68.0, Bot `LAB_K` mit `mixed`: Welle 1–13 ohne Lebensverlust, Welle 14 (40 Läufer, 5 Panzerkäfer, 6 Flieger, Boss) kostet 10 Leben (13 Läufer, 7 durch Käfer), der Leben-Stern (≥ 15) fällt. Die Vorschau warnt vorher rot („Türme 16 % der Zeit ohne Bolzen“). Prüfen, ob die Lernkarte am Ende zu steil ist.
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
 - **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.
