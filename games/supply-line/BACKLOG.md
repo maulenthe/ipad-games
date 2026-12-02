@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.69.12:** Tutorial sperrt „Welle rufen“ in der Bauphase vor dem Schritt `waveFrom` (`waveLocked` in `tutorial.js`, Texte `tutorial.waveLock`); der Countdown kann die Welle weiter starten, keine Sackgasse (QA Tutorial 2/10, Spielgefühl).
 > **Stand v0.69.11:** Leben-Stern-Meldung auch, wenn die Welle im selben Moment endet (`livesStarNotice` in `campaign.js`: Phase `wave` oder `build`; `starWatch.lostWave` in `main.js`), Bilanz mit Schild „★ Leben-Stern verloren“ (`starLost`, `.rp-starlost`; QA Kohlental, Spielgefühl, Lesbarkeit).
 > **Stand v0.69.10:** Schild am Tor nach der Niederlage in fester Bildschirmgröße (`breachPlate` in `render.js`, Werte `breachSign`: Schrift 15 px, Höhe 30 px), außerhalb des pulsierenden Rings (1,4 Felder); Gebäude-Panel `.info` deckend (`THEME.panelSolid`, CSS `--panel-solid`; QA Messingküste, Grafik, Lesbarkeit).
 > **Stand v0.69.9:** Niederlage „leere Türme“: ein Turm zählt erst ab `breach.dryWaveShare` = 20 % der Wellenzeit leer (`dryMinSeconds` in `sim/breach.js`, mindestens `stats.drySeconds`); in langen Wellen zählt `noAmmo` im Moment der Niederlage nur mit dieser Zeit. Kachel „Türme feuerbereit“ zeigt darunter „Welle N: X %“ (QA Messingküste, Spielgefühl, Lesbarkeit).

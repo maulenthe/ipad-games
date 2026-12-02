@@ -22,7 +22,7 @@ import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockShort } from './sim/learn.js';
-import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, stepText, autoEnds } from './tutorial.js';
+import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
@@ -478,6 +478,8 @@ const ui = createUI(document.getElementById('ui'), {
       if (lead) glideTo({ x: lead.x * T, y: lead.y * T, zoom: cam.zoom });
       return;
     }
+    // QA 2026-12-02: the tutorial calls no wave before the crossbows stand.
+    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.showToast(CONFIG.tutorial.waveLock.toast, 2600); return; }
     if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
     const r = dispatch({ type: 'startWave' });
     if (r.ok && r.bonus) ui.showToast(`Rufbonus: +${fmt(r.bonus)} Gold`);
@@ -1292,7 +1294,8 @@ function updateUI() {
     const bonus = earlyBonus(state);
     const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
     const news = ui.waitingTitle(); // QA 2026-12-01: the first tap shows the waiting card
-    if (news) ui.setWave(news, 'Zuerst lesen ›', true, true);
+    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(`Welle ${state.wave + 1} rufen`, CONFIG.tutorial.waveLock.sub, true, false);
+    else if (news) ui.setWave(news, 'Zuerst lesen ›', true, true);
     else ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
     ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown, countChange(state.wave + 1, state), supplyPreview(state));

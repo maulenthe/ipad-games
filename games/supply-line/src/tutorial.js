@@ -84,3 +84,12 @@ export function waveDimmed(progress) {
   const from = STEPS().findIndex((st) => st.id === CONFIG.tutorial.waveFrom);
   return from > 0 && progress < from;
 }
+
+/**
+ * QA 2026-12-02: the guided first match calls no wave without defence. Before CONFIG.tutorial.waveFrom the wave
+ * button is locked in the build phase (a tap only shows CONFIG.tutorial.waveLock). The countdown can still start
+ * the wave (wantsHold) – so the match never locks.
+ */
+export function waveLocked(progress, phase) {
+  return phase === 'build' && waveDimmed(progress);
+}

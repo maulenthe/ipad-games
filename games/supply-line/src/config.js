@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.69.11',
+  version: '0.69.12',
 };
 
 export const CONFIG = {
@@ -562,6 +562,8 @@ export const CONFIG = {
     gateMinPx: 44,
     // The wave button stays dimmed before this step, so it does not lure the player before a crossbow has bolts.
     waveFrom: 'wave',
+    // QA 2026-12-02: text on the locked wave button and toast after a tap on it.
+    waveLock: { sub: 'Baue zuerst deine Armbrüste', toast: 'Baue zuerst deine Armbrüste. Dann rufst du Welle 1.' },
     steps: [
       { id: 'welcome', text: 'Gegner kommen links über den Pfad. Jeder Gegner, der das Tor am Pfadende erreicht, kostet Leben.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, gate: true, view: 'route', hold: true },
       { id: 'sawmill', text: 'Tippe auf „Sägewerk“, dann auf ein Waldfeld und auf ✓. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.69.12 – 2026-12-02 · Erst die Armbrüste, dann Welle 1
+- **Geführte erste Partie:** Der Knopf „Welle 1 rufen“ ist blass, bis das Tutorial sagt „Rufe jetzt Welle 1“. Darunter steht „Baue zuerst deine Armbrüste“. Tippst du ihn trotzdem an, kommt keine Welle, sondern der Hinweis „Baue zuerst deine Armbrüste. Dann rufst du Welle 1.“
+- Vorher konnte Welle 1 ohne Turm starten. Du hast 4 ♥ verloren, und das Tutorial blieb stehen.
+
 ## v0.69.11 – 2026-12-02 · Der Stern und die Meldung passen zusammen
 - **Leben-Stern am Wellenende:** Erreichen die letzten Gegner das Tor genau, wenn die Welle endet, kommt jetzt trotzdem die Meldung „★ Leben-Stern verloren“. Sie ersetzt eine alte Meldung „Leben-Stern in Gefahr“ sofort. Vorher blieb die Gefahr-Meldung stehen, obwohl der Stern oben schon grau war.
 - **Bilanz nach der Welle:** Ging der Stern in dieser Welle verloren, steht neben „Welle 4 überstanden · −6 ♥“ ein rotes Schild „★ Leben-Stern verloren“.
