@@ -20,6 +20,8 @@ Die Steinkrone-Kampagnenkarte zeigt die ausgebaute Burg. Vor der Freigabe steht 
 
 In Steinkrone zeigt die Karte für Burgstufe 2 und 3 die freigegebenen Burgbilder. Bis zum Laden zeigt sie das Grundbild der Burg oder den Canvas-Ersatz.
 
+Im Kronrat zeigen Symbole die Wirkung der Beschlüsse. Linien verbinden die Stufen eines Pfads. Ein Schloss markiert einen Beschluss mit fehlender Voraussetzung.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Tag | Nacht |

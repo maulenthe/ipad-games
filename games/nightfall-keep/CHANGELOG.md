@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.36.0 · 2026-12-02 · Vergleiche Beschlüsse im Kronrat
+
+- Der Kronrat zeigt, wie viel Gold, Pfeilschaden und Mana du mit einem Beschluss gewinnst. Du siehst den alten und den neuen Wert vor der Wahl.
+- Symbole und Linien zeigen die drei Pfade. Ein Schloss und der Name der Voraussetzung zeigen, welchen Beschluss du zuerst brauchst.
+
 ## v0.35.0 · 2026-12-02 · Erkenne deine Truppen in der Schlacht
 
 - Soldaten, Ritter und Speerträger sehen als Figuren unterschiedlich aus. Die Kronwache erkennst du am goldenen Ring.

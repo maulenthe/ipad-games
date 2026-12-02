@@ -7,15 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.35.0.** Soldat, Ritter und Speerträger haben eigene Bilder. Der Kasernenpfad wählt das Bild. Die Kronwache trägt einen Goldring.
-- **Ausbauwahl.** Truppen-LP, Schaden und Reichweite zeigen bei einer Änderung den alten und neuen Wert. Spielstandversion 18.
-- **Als Nächstes.** Zeige Wirkung und Voraussetzungen im Kronrat mit Vorher-Nachher-Werten. Prüfe danach überdeckte Gebäude und den Tutorial-Übergang.
+- **Stand v0.36.0.** Im Kronrat zeigen Beschlüsse Vorher-Nachher-Werte, Pfade und Voraussetzungen. Die Vorschau liest dieselben Regeln wie die Partie.
+- **Spielstand.** Version 18. Die Vorschau verändert weder Beschlüsse noch Kronpunkte.
+- **Freigabe.** v1.0-Kandidat für Mauritz’ iPad-Test. Die Testfolge steht in VISION.md unter Punkt 9. Danach Tutorial-Übergang und überdeckte Gebäude prüfen.
 
 ## Als Nächstes
 
-1. **Kronrat.** Zeige Beschlüsse mit Werten, Symbolen und Voraussetzungen (QA).
-2. **Kamera und Bauvorschau.** Zeige nach dem Ostmark-Tutorial die Burg und aktive Angriffswege. Kennzeichne aktive Nachbarschaftsboni (QA).
-3. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+1. **Freigabe.** Mauritz prüft Kronland, Steinkrone, Endlos und Bedienung auf dem iPad.
+2. **Tutorial und Karte.** Erkläre das freie Bauen am Ende des Tutorials. Halte die Silhouetten der Gebäude frei (QA und Art).
+3. **Kamera und Bauvorschau.** Zeige nach dem Ostmark-Tutorial die Burg und aktive Angriffswege. Kennzeichne aktive Nachbarschaftsboni (QA).
 
 ## Später
 
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-046 Kronrat mit Vorher-Nachher-Werten – v0.36.0
 - NK-045 Truppenfiguren und Kasernenvergleich – v0.35.0
 - NK-044 Ausbaubilder und sichtbare Ausbauwerte – v0.34.0
 - NK-043 Steinkrone nach dem Tutorial freigeben – v0.33.0

@@ -6,7 +6,7 @@ import { buildingDef, isRoadBarrier } from './rules.js';
 import { noteDamage, recordNightReport } from './night-report.js';
 import { synergyBonus } from './synergies.js';
 import { morning } from './day.js';
-import { hasDecree } from './council.js';
+import { castleArrowDamage, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
 
 const isAlive = (b) => b && !b.ruined;
@@ -257,11 +257,8 @@ function stepShooters(state, dt) {
   if (c.cd <= 0) {
     const t = pickTarget(state, 0, 0, cd.range);
     if (t) {
-      const nodes = CONFIG.council.nodes;
-      const armory = hasDecree(state, 'armory') ? nodes.armory.damage : 0;
-      const volleys = hasDecree(state, 'volleys') ? nodes.volleys.damage : 0;
       c.cd = cd.interval;
-      shoot(state, 0, 0, t, cd, cd.damage + armory + volleys);
+      shoot(state, 0, 0, t, cd, castleArrowDamage(state));
     } else c.cd = 0;
   }
 }
@@ -349,7 +346,7 @@ function blast(state, x, y, radius, damage) {
 
 function stepTraps(state, dt) {
   const log = state.nightReport;
-  const discount = hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1;
+  const discount = trapCooldownFactor(state);
   for (const { x, y, building } of state.slots) {
     if (building?.type !== 'fireTrap' || building.ruined || building.charges <= 0) continue;
     building.cd = Math.max(0, building.cd - dt);
@@ -387,10 +384,8 @@ function stepFx(state, dt) {
 export function stepNight(state, dt) {
   state.nightTime += dt;
   if (hasDecree(state, 'blessing')) {
-    const { blessing, spring, reservoir } = CONFIG.council.nodes;
-    const cap = blessing.manaCap + (hasDecree(state, 'reservoir') ? reservoir.extraMana : 0);
-    const regen = blessing.regen + (hasDecree(state, 'spring') ? spring.regen : 0);
-    state.council.mana = Math.min(cap, state.council.mana + regen * dt);
+    const { blessing } = CONFIG.council.nodes;
+    state.council.mana = Math.min(councilManaCap(state), state.council.mana + councilManaRate(state) * dt);
     if (state.castle.maxHp - state.castle.hp >= blessing.heal && state.council.mana >= blessing.manaCost) {
       state.castle.hp += blessing.heal;
       state.council.mana -= blessing.manaCost;

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.35.0',
+  version: '0.36.0',
 };
 
 export const CONFIG = {
@@ -161,7 +161,7 @@ export const CONFIG = {
       trade: { name: 'Handelsrouten', cost: 2, requires: 'tax', gold: 6, desc: 'Jede eroberte Region bringt am Morgen 6 Gold.' },
       treasury: { name: 'Schatzkammer', cost: 3, requires: 'trade', gold: 18, desc: 'Die Burg bringt am Morgen weitere 18 Gold.' },
       charter: { name: 'Handelsrecht', cost: 8, requires: 'treasury', gold: 10, desc: 'Jede eroberte Region bringt am Morgen weitere 10 Gold.' },
-      armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Stufe 3 kostet 30 % weniger. Burgpfeile verursachen 4 Schaden mehr.' },
+      armory: { name: 'Waffenkammer', cost: 1, factor: 0.7, damage: 4, desc: 'Der Ausbau auf Stufe 3 kostet bei allen Gebäuden 30 % weniger.' },
       guard: { name: 'Kronwache', cost: 2, requires: 'armory', hp: 105, damage: 14, desc: 'Jede intakte Kaserne stellt eine starke Kronwache.' },
       volleys: { name: 'Salven', cost: 3, requires: 'guard', damage: 6, desc: 'Burgpfeile verursachen weitere 6 Schaden.' },
       drill: { name: 'Drill', cost: 8, requires: 'volleys', factor: 1.5, desc: 'Alle Truppen verursachen 50 % mehr Schaden.' },
