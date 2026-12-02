@@ -6,7 +6,7 @@ import { openNightReport, recordNightReport } from './night-report.js';
 import { planNight } from './waves.js';
 import { castleMaxHp, maxHpOf, buildingDef, conqueredCount } from './rules.js';
 import { troopsMorning, assignPosts } from './troops.js';
-import { hasDecree } from './council.js';
+import { councilGoldPerRegion, hasDecree } from './council.js';
 
 /** Gold the realm earns at the next morning, separated by source for the night report. */
 export function morningIncomeSources(state) {
@@ -20,9 +20,7 @@ export function morningIncomeSources(state) {
   const nodes = CONFIG.council.nodes;
   if (hasDecree(state, 'tax')) sources.council += nodes.tax.gold;
   if (hasDecree(state, 'treasury')) sources.council += nodes.treasury.gold;
-  const regions = conqueredCount(state);
-  if (hasDecree(state, 'trade')) sources.council += nodes.trade.gold * regions;
-  if (hasDecree(state, 'charter')) sources.council += nodes.charter.gold * regions;
+  sources.council += councilGoldPerRegion(state) * conqueredCount(state);
   return sources;
 }
 

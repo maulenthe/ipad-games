@@ -50,6 +50,7 @@ Feste Begriffe des Spiels. Verwende jeden Begriff immer gleich (STANDARDS §10).
 | **Nachbarschaftsbonus** | Vorteil durch ein passendes intaktes Gebäude in der Nähe. Die Bauvorschau zeigt ihn als Linie mit Zahl. | Synergie im Spieltext |
 | **Kronwache** | Starke Truppe. Jede intakte Kaserne stellt nach dem Beschluss eine Kronwache. | Elitewache |
 | **Burgsegen** | Beschluss im Kronrat. Heilt die Burg in der Nacht automatisch und verbraucht Mana. | Heilzauber |
+| **Mana** | Lädt in der Nacht. Der Burgsegen verbraucht Mana, um die Burg zu heilen. | Zauberenergie |
 | **Boss** | Starker Gegner in Nacht 10, 20 oder 30. Bringt beim Besiegen 3 Kronpunkte. | Endgegner |
 | **Rammbock** | Gegner, der Mauern besonders stark beschädigt. | Belagerungsramme |
 | **Schamane** | Gegner, der andere Gegner in seiner Nähe heilt. | Heiler |

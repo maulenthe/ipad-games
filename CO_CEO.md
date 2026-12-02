@@ -5,9 +5,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Nightfall Keep · 02.12.
 
-- 02.12. · NK 8/9 mit NK-045. Figuren unterscheiden Soldat, Ritter und Speerträger. Die Kasernenwahl zeigt die Werte vor und nach dem Ausbau.
-- NK als Nächstes. Kronrat mit Vorher-Nachher-Werten. Mauritz’ iPad-Test und Freigabe stehen aus.
-- HT 9/9 im vorgeschlagenen Umfang. HT-041 behebt doppelte Stadtmeldungen und die Leasing-Markierung.
+- 02.12. · NK 8/9 mit NK-046. Der Kronrat zeigt Wirkung und Voraussetzungen vor dem Beschluss. Nightfall Keep ist v1.0-Kandidat für den iPad-Test.
+- NK Freigabe. Mauritz prüft 15 Minuten Kronland. Dann prüft er Weiterspielen und die Kampagnenwahl. Der Ablauf steht in VISION.md.
+- HT 9/9 im vorgeschlagenen Umfang. HT-042 ist gemergt. Nächster Auftrag ist der Pleite-Hinweis im Routenpanel.
 
 ## Lage (neueste oben)
 

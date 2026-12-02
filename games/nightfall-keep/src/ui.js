@@ -9,8 +9,15 @@ import { castleProjectLevel, lastNight } from './sim/campaign.js';
 import { endlessPressure } from './sim/waves.js';
 import { buildOptions, conquestBenefits, conquestInfo } from './sim/actions.js';
 import { synergyBonus } from './sim/synergies.js';
-import { councilReason, hasDecree } from './sim/council.js';
+import { councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
+import { councilForecast } from './sim/council-forecast.js';
 import { buildCostOf, buildRequirement, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
+
+const councilIcons = {
+  tax: '🪙', trade: '↔', treasury: '♜', charter: '📜',
+  armory: '⚔', guard: '🛡', volleys: '➶', drill: '⚑',
+  blessing: '✚', spring: '◈', embers: '♨', reservoir: '✦',
+};
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -391,19 +398,28 @@ export function createUI(root, handlers) {
     const branches = CONFIG.council.branches.map(({ name, nodes }) =>
       el('section', { class: 'council-branch' }, el('h3', {}, name),
         ...nodes.map((id) => {
-          const { name: title, cost, desc } = CONFIG.council.nodes[id];
+          const { name: title, cost, desc, requires } = CONFIG.council.nodes[id];
           const bought = hasDecree(state, id);
+          const locked = requires && !hasDecree(state, requires);
           const reason = councilReason(state, id);
           const price = cost + ' ' + (cost === 1 ? 'Kronpunkt' : 'Kronpunkte');
           const label = bought ? 'Beschlossen' : reason ? price : 'Beschließen · ' + price;
-          const action = el('button', { class: 'btn wide', onclick: () => handlers.onBuyDecree(id) },
-            label, ...(reason && !bought ? [el('small', {}, reason)] : []));
+          const action = el('button', { class: 'btn wide', 'aria-label': title + ' · ' + label,
+            onclick: () => handlers.onBuyDecree(id) }, label, ...(reason && !bought ? [el('small', {}, reason)] : []));
           action.disabled = Boolean(reason);
-          return el('div', { class: 'council-node' }, el('strong', {}, title), el('p', {}, desc), action);
+          const effects = councilForecast(state, id);
+          return el('article', { class: 'council-node' + (bought ? ' bought' : locked ? ' locked' : '') },
+            el('h4', {}, el('span', { class: 'council-icon', 'aria-hidden': 'true' }, councilIcons[id]), title,
+              ...(locked ? [el('span', { class: 'council-lock', 'aria-hidden': 'true' }, '🔒')] : [])),
+            el('dl', { class: 'council-effects' }, ...effects.map(({ label, before, after, unit }) =>
+              el('div', {}, el('dt', {}, label), el('dd', {}, `${bought ? '' : fmt(before) + ' → '}${fmt(after)}${unit ? ' ' + unit : ''}`)))),
+            ...(['blessing', 'guard', 'armory'].includes(id) ? [el('p', {}, desc)] : []),
+            action);
         })));
     openModal(
       el('h2', {}, 'Kronrat'),
-      el('p', {}, 'Kronpunkte verfügbar · ' + fmt(state.council.points)),
+      el('div', { class: 'council-intro' }, el('b', {}, 'Kronpunkte verfügbar · ' + fmt(state.council.points)),
+        el('p', {}, 'Mana lädt nachts. Der Burgsegen heilt damit automatisch.')),
       el('div', { class: 'council-tree' }, ...branches),
       el('button', { class: 'btn wide', onclick: closeModal }, 'Schließen'),
     );
@@ -442,7 +458,7 @@ export function createUI(root, handlers) {
     if (def.wallHpFactor) parts.push(`+${Math.round((def.wallHpFactor - 1) * 100)} % Mauer-LP`);
     if (def.castleHpFactor) parts.push(`+${Math.round((def.castleHpFactor - 1) * 100)} % Burg-LP`);
     if (def.range) parts.push(`${def.damage} Schaden alle ${fmt(def.interval)} s · Reichweite ${fmt(def.range)}`);
-    if (def.blastRadius) parts.push(`${def.damage} Schaden im Kreis · Radius ${def.blastRadius} · ${def.charges} Ladungen · ${fmt(def.cooldown * (hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1))} s Abklingzeit`);
+    if (def.blastRadius) parts.push(`${def.damage} Schaden im Kreis · Radius ${def.blastRadius} · ${def.charges} Ladungen · ${fmt(def.cooldown * trapCooldownFactor(state))} s Abklingzeit`);
     if (def.guardDamage) parts.push(`+${def.guardDamage} Schaden je Treffer für Truppen im markierten Umkreis`);
     parts.push(`${compare(before?.maxHp, maxHpOf(state, type, level, path))} LP`);
     return parts.join(' · ');

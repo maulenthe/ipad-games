@@ -17,3 +17,30 @@ export function councilReason(state, id) {
   if (state.council.points < node.cost) return 'Nicht genug Kronpunkte';
   return null;
 }
+
+export function castleArrowDamage(state) {
+  const { armory, volleys } = CONFIG.council.nodes;
+  return CONFIG.castle.damage + (hasDecree(state, 'armory') ? armory.damage : 0) +
+    (hasDecree(state, 'volleys') ? volleys.damage : 0);
+}
+
+export function councilManaCap(state) {
+  if (!hasDecree(state, 'blessing')) return 0;
+  const { blessing, reservoir } = CONFIG.council.nodes;
+  return blessing.manaCap + (hasDecree(state, 'reservoir') ? reservoir.extraMana : 0);
+}
+
+export function councilManaRate(state) {
+  if (!hasDecree(state, 'blessing')) return 0;
+  const { blessing, spring } = CONFIG.council.nodes;
+  return blessing.regen + (hasDecree(state, 'spring') ? spring.regen : 0);
+}
+
+export function councilGoldPerRegion(state) {
+  const { trade, charter } = CONFIG.council.nodes;
+  return (hasDecree(state, 'trade') ? trade.gold : 0) + (hasDecree(state, 'charter') ? charter.gold : 0);
+}
+
+export function trapCooldownFactor(state) {
+  return hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1;
+}

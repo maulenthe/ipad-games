@@ -6,6 +6,8 @@ import { morning, morningIncome } from '../src/sim/day.js';
 import { createState, SAVE_VERSION, step } from '../src/sim/state.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { buildingDef, upgradeOptions } from '../src/sim/rules.js';
+import { councilForecast } from '../src/sim/council-forecast.js';
+import { castleArrowDamage, councilManaCap, councilManaRate } from '../src/sim/council.js';
 import { DT, playGame, runNight, turtleBot } from './helpers.js';
 
 const { nodes, branches, pointsPerNight, pointsPerBoss } = CONFIG.council;
@@ -35,6 +37,40 @@ test('the budget funds any one branch by night 30 and cannot fund every branch w
   const costs = branches.map((branch) => branch.nodes.reduce((sum, id) => sum + nodes[id].cost, 0));
   assert.ok(costs.every((cost) => cost <= 30 * pointsPerNight));
   assert.ok(costs.reduce((sum, cost) => sum + cost, 0) > 30 * pointsPerNight + 3 * pointsPerBoss);
+});
+
+test('council forecasts read actual morning income, upgrade prices and combat modifiers', () => {
+  const state = createState(1, 'normal', 'short');
+  state.council.points = 30;
+  const previous = serialize(state);
+  const [tax] = councilForecast(state, 'tax');
+  const [arrow, upgrade] = councilForecast(state, 'armory');
+  const [rate, cap] = councilForecast(state, 'blessing');
+  assert.equal(serialize(state), previous);
+  assert.equal(tax.before, morningIncome(state));
+  assert.equal(arrow.before, castleArrowDamage(state));
+  assert.equal(rate.before, 0);
+  assert.equal(cap.before, 0);
+  for (const id of ['tax', 'armory', 'blessing']) assert.ok(buy(state, id).ok);
+  assert.equal(tax.after, morningIncome(state));
+  assert.equal(arrow.after, castleArrowDamage(state));
+  assert.equal(upgrade.after, upgradeOptions(state, { type: 'archer', level: 2, path: 'longbow' })[0].cost);
+  assert.equal(rate.after, councilManaRate(state));
+  assert.equal(cap.after, councilManaCap(state));
+});
+
+test('locked council previews assume the prerequisite and quote the effect of that choice only', () => {
+  const state = createState(1, 'normal', 'short');
+  state.regions[1].owned = true;
+  const [perRegion, income] = councilForecast(state, 'charter');
+  assert.equal(perRegion.before, nodes.trade.gold);
+  assert.equal(perRegion.after, nodes.trade.gold + nodes.charter.gold);
+  assert.equal(income.after - income.before, nodes.charter.gold);
+  const [cap] = councilForecast(state, 'reservoir');
+  assert.equal(cap.before, nodes.blessing.manaCap);
+  assert.equal(cap.after, nodes.blessing.manaCap + nodes.reservoir.extraMana);
+  assert.deepEqual(state.council.decrees, {});
+  for (const id of Object.keys(nodes)) assert.ok(councilForecast(state, id).every(row => Number.isFinite(row.after)), id);
 });
 
 test('defeating a boss grants the boss bonus in addition to the night reward', () => {
