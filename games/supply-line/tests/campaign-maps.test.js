@@ -174,3 +174,30 @@ test('Messingküste: the bot that upgrades with spare gold wins with lives to sp
   const open = playBot(OPEN_M, { mapId: M, rules: 'campaign', spend: true });
   assert.equal(open.lives, 0, 'crossbows without a mortar still fall');
 });
+
+// Balance 2026-12-02: „Lagerhaus“ and „Depot III“ never paid off in the campaign (bots measured no gain, early
+// research cost lives). The campaign trees leave them out; classic and endless keep both.
+test('Kampagne ohne Lagerhaus und Depot III; die 5 Hauptbots gewinnen wie vorher', async () => {
+  for (const [id, m] of Object.entries(CONFIG.maps)) {
+    const list = m.campaign?.tech ?? [];
+    assert.ok(!list.includes('storage') && !list.includes('depot3'), id);
+  }
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  s.gold = 9999;
+  assert.equal(techAllowed(s, 'depot3'), false);
+  assert.equal(techAllowed({ ...s, rules: 'classic' }, 'depot3'), true);
+  // A depot on stage II is the top stage of a campaign map – no button that waits for research it cannot get.
+  const hq = s.buildings.find((b) => b.type === 'hq');
+  hq.level = 2;
+  assert.equal(applyAction(s, { type: 'upgradeDepot', id: hq.id }).reason, 'Höchste Stufe auf dieser Karte');
+  const { SOLID_M: m } = await import('./bots-messing.js');
+  const { TESLA_K } = await import('./bots-kupfer.js');
+  const { BRIDGE_R } = await import('./bots-rost.js');
+  const { BOTH_E } = await import('./bots-eisen.js');
+  const today = [['kohlental', LAB_K, 20], ['messingkueste', m, 15], ['kupferschlucht', TESLA_K, 19], ['rostfluss', BRIDGE_R, 15], ['eisenkessel', BOTH_E, 13]];
+  for (const [mapId, bot, lives] of today) {
+    const r = playBot(bot, { mapId, rules: 'campaign', spend: true });
+    assert.equal(r.phase, 'won', mapId);
+    assert.ok(r.lives >= lives, `${mapId}: ${r.lives} ♥ (vorher ${lives})`);
+  }
+});

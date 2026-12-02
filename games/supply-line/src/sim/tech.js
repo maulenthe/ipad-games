@@ -120,6 +120,8 @@ export function nextDepotStage(b) {
 export function checkDepotUpgrade(state, b) {
   const next = nextDepotStage(b);
   if (!next) return { ok: false, reason: 'Höchste Stufe erreicht' };
+  // Balance 2026-12-02: a campaign map without „Depot III“ stops depots at stage II.
+  if (!techAllowed(state, next.tech)) return { ok: false, reason: 'Höchste Stufe auf dieser Karte' };
   if (!hasTech(state, next.tech)) return { ok: false, reason: `Erforsche zuerst „${TECH.nodes[next.tech].name}“` };
   if (state.gold < next.cost) return { ok: false, reason: `Nicht genug Gold (${next.cost} benötigt)` };
   return { ok: true };

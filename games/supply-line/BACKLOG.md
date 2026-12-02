@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.72.2:** Kampagne ohne `storage`/`depot3` (Balance-Auftrag): `maps.<id>.campaign.tech` aller 5 Karten, `checkDepotUpgrade` → „Höchste Stufe auf dieser Karte“, `upgradeModel` ohne Knopf, wenn `techAllowed` fehlt. Hauptbots unverändert 20 · 15 · 19 · 15 · 13 ♥; Test in `campaign-maps.test.js`.
 > **Stand v0.72.1:** Armbrust-Icon (QA Kohlental, Grafik, Lesbarkeit): `drawBuildingShape` ohne Gebäude und ohne Zielwinkel = Icon-Pose (`icon` in `render.js`: nach oben, Bogen 0,34, Sehne gerade und mindestens 1,2 px, Bolzenspitze); Test `crossbow-icon.test.js`.
 > **Stand v0.72.0:** Prognose zählt die Leben (QA Kohlental W6/W7, Spielgefühl): `forecastResult` liefert `lives`/`fatal` (Kopie gegen echten Stand), `forecastLine` → „Prognose: −N ♥“ / „Niederlage“, `livesCause` (Grund + Schritt, `fireStep` in `sim/forecast.js`: Armbrust / Turm / Ausbau mit Herausforderungs-Grenze), Mini-Zeile „⚠ −N ♥“, `moreWarn` nur bei Munitionsmangel (`short`). Test `forecast-lives.test.js`.
 > **Stand v0.71.1:** Prognose auf einen Blick (QA Wellen-Vorschau, Lesbarkeit): `forecastLine` → „Prognose: N % leer“ (höchstens 20 Zeichen, Test in `forecast.test.js`), `.chip.supply small` 13 px, Titel `nowrap`, „Zeigen ›“ rechts.
@@ -224,6 +225,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Balance-Auftrag Lagerhaus und Depot III: aus den Kampagnen-Bäumen, Test in `campaign-maps.test.js`. (v0.72.2)
 - QA-Befund Armbrust-Icon wie Verbotszeichen: Icon-Pose nach oben, Test `crossbow-icon.test.js`. (v0.72.1)
 - QA-Befund grüne Prognose trotz Lebensverlust: Leben in der Prognose, Test `forecast-lives.test.js`. (v0.72.0)
 - QA-Befund drei verschiedene Räte bei leeren Türmen: `chainAdvice`, Test `advice-one.test.js`. (v0.69.5)

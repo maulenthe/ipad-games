@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.72.2 – 2026-12-02 · Kampagne ohne leere Forschungen
+- **Kürzerer Forschungsbaum in der Kampagne:** „Lagerhaus“ und „Depot III“ fehlen auf allen 5 Kampagnenkarten. Die Messung zeigt: Beide bringen dort nichts, und wer früh „Lagerhaus“ erforscht, verliert Leben, weil die Punkte für „Sparmunition“ fehlen. Jede Forschung im Kampagnen-Baum lohnt sich jetzt.
+- **Depots enden in der Kampagne auf Stufe II.** Das Panel zeigt keinen Ausbau-Knopf mehr, der auf eine Forschung wartet, die es auf der Karte nicht gibt.
+- Klassisch und Endlos behalten beide Forschungen.
+
 ## v0.72.1 – 2026-12-02 · Die Armbrust sieht aus wie eine Armbrust
 - **Neues Armbrust-Icon:** In der Bauleiste, in der Wellen-Bilanz („Bester Turm“) und als Bau-Vorschau zeigt die Armbrust nach oben: ein breiter Bogen mit gerader Sehne, ein kurzer Schaft und eine Bolzenspitze. Der schräge Strich durch den Kreis ist weg, das Icon sieht nicht mehr wie ein Verbotszeichen aus. Auch bei 22 px bleibt die Sehne sichtbar.
 - Auf der Karte zielt die Armbrust weiter auf die Gegner.

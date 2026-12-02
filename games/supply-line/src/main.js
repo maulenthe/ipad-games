@@ -707,7 +707,8 @@ function anyResearchable() {
 
 function upgradeModel(b) {
   const next = nextDepotStage(b);
-  if (!next) return null;
+  // Balance 2026-12-02: the stage needs research the map does not offer (campaign without „Depot III“) → top stage.
+  if (!next || !techAllowed(state, next.tech)) return null;
   const check = checkDepotUpgrade(state, b);
   const needsTech = !hasTech(state, next.tech);
   return {
