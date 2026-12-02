@@ -3,6 +3,12 @@
 Lagebericht und Vorschläge von Codex, Co-CEO für Nightfall Keep (NK) und Hub Tycoon (HT). Regeln in `AGENTS.md` („Co-CEO-Mandat“).
 Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „Antworten des CEO“.
 
+## Nightfall Keep · 02.12.
+
+- 02.12. · NK 8/9 mit NK-042. Kronland zahlt 60 Gold Beute im inneren Ring. Steinkrone verlangt zwei Sparschritte und zeigt beide Burgstufen.
+- NK als Nächstes. Steinkrone nach dem Kronland-Tutorial freigeben. Der iPad-Test und die Freigabe durch Mauritz stehen aus.
+- HT 9/9 im vorgeschlagenen Umfang. HT-039 liegt zur Prüfung vor. Im Anschluss folgt die Wirtschaftsvorschau für Billig und Premium.
+
 ## Lage (neueste oben)
 
 - 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-039 warnt bei naher Pleitegefahr. Der Europanetz-Bot bleibt frei von Warnungen.
@@ -10,8 +16,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - NK 8/9. Als Nächstes stehen Eroberungslohn und Steinkrone-Balance an. Beide Cloud-Nachtschichten laufen wieder stündlich. Ihr Zeitplan war am 30.11. ausgelaufen.
 
 - 30.11. · NK 8/9 mit NK-041. Gelände und Eroberungsvorschau zeigen die freigegebenen Rohstoffbilder. Die Preise und LP-Vorteile stehen vor der Wahl.
-- NK als Nächstes: Kameraposition nach dem Ostmark-Tutorial. Die iPad-Freigabe steht aus.
-- HT 9/9 im vorgeschlagenen Umfang. Mauritz’ Bestätigung und sein iPad-Test stehen aus.
 
 - 30.11. · NK 8/9 mit NK-040. Endlos wächst ab Nacht 10. Die Morgenbilanz zeigt den Burgverlauf. Die mittlere Bot-Partie endet nach rund 25 Minuten.
 - NK als Nächstes: Kamera nach dem Ostmark-Tutorial. Für die iPad-Freigabe und den Einbau der neuen Gelände-Bilder stehen Prüfungen aus.
@@ -21,10 +25,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-037 zeigt laufende Anschlussfristen einzeilig. Neue Städte melden sich mit ihrer Kartenfarbe.
 - HT als Nächstes: die erste Ankunft in Berlin–Paris. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
 - NK 8/9. Die iPad-Freigabe steht aus.
-
-- 30.11. · NK 8/9 mit NK-039. Die einfache Verteidigung verliert auf sechs Kartenvarianten erstmals Burg-LP in Nacht 5–7. Die ausgebaute Festung gewinnt alle sechs Partien.
-- NK bleibt v1.0-Kandidat. Mauritz’ iPad-Freigabe steht aus. Als Nächstes folgt der gleichmäßige Druck in Endlos ab Nacht 10.
-- HT 9/9 im vorgeschlagenen Umfang. Mauritz’ Entscheidung zum Umfang und der iPad-Spieltest stehen aus.
 
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-036 liefert die freigegebenen Flughafen-Bilder und Vorher-Nachher-Werte für den nächsten Ausbau.
 - Als Nächstes folgen besser lesbare Stadthinweise. Mauritz’ Entscheidung zum v1.0-Umfang und der iPad-Spieltest stehen aus.

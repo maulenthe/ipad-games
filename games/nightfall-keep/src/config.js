@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.31.0',
+  version: '0.32.0',
 };
 
 export const CONFIG = {
@@ -25,7 +25,7 @@ export const CONFIG = {
     hard: { name: 'Anspruchsvoll', enemies: 1.25, desc: 'Mehr gewöhnliche Gegner pro Nacht.' },
   },
   campaigns: {
-    short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.' },
+    short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.', innerConquestLoot: 60 },
     citadel: {
       name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der zehnten Nacht auf Stufe 3 aus.',
       targetLevel: 3, startingGoldBonus: 20,
@@ -338,8 +338,8 @@ export const CONFIG = {
         { cost: 30, hp: 135, wallHpFactor: 2.2 },
       ],
       keep: [
-        { name: 'Burgbau', cost: 22, hp: 105, castleHpFactor: 1.8, desc: 'Erhöht die LP der Burg.' },
-        { cost: 30, hp: 135, castleHpFactor: 2.2 },
+        { name: 'Burgbau', cost: 45, hp: 105, castleHpFactor: 1.8, desc: 'Erhöht die LP der Burg.' },
+        { cost: 70, hp: 135, castleHpFactor: 2.2 },
       ],
     },
   },
