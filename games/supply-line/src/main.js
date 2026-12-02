@@ -30,7 +30,7 @@ import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } fro
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
-import { gateSigns, gateName, entryName } from './gatesign.js';
+import { gateSigns, gateName, entryName, signRoutes } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
@@ -1458,9 +1458,10 @@ function glideToEntry(route) {
   glideTo({ x: e.x * T + e.dx * k * cam.viewW / cam.zoom, y: e.y * T + e.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
 }
 
+let entrySigned = []; // routes whose entrance has an edge sign (updateGateSigns)
 /** QA 2026-12-01 (Eisenkessel): a sign at the screen edge for every gate off screen (src/gatesign.js). */
 function updateGateSigns() {
-  if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); return; }
+  if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); entrySigned = []; return; }
   const map = getMap(state.mapId);
   const mapDef = CONFIG.maps[state.mapId];
   const gates = gatesOf(map)
@@ -1470,7 +1471,9 @@ function updateGateSigns() {
   for (const e of entriesOf(map)) gates.push({ route: e.route, name: entryName(map, e.route), kind: 'entry', s: worldToScreen(cam, e.x * T, e.y * T) });
   const A = CONFIG.alarm.inset;
   const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
-  ui.setGateSigns(gateSigns(gates, box, ui.cardRects(), { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, ui.hudRects()));
+  const signs = gateSigns(gates, box, ui.cardRects(), { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, ui.hudRects());
+  entrySigned = signRoutes(signs); // QA 2026-12-02: a front with an edge sign shows no name on the map
+  ui.setGateSigns(signs);
 }
 
 function updateUI() {
@@ -1709,7 +1712,7 @@ const loop = createLoop({
     ui.setConfirm(confirmSpot());
     toolFit();
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
-    else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), time: state.time, now: performance.now() / 1000 });
+    else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

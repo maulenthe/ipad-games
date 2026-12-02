@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.76.6 – 2026-12-02 · Jede Front hat ein Schild
+- **Eisenkessel und Messingküste:** Zeigt ein Schild am Bildrand auf den Anmarsch einer Front, steht ihr Name nicht noch einmal auf der Karte. Du liest „Nordfront“ und „Südfront“ je einmal.
+- **Ganz im Bild:** Siehst du den Anmarsch selbst, steht der Name der Front ganz im Bild und ist nicht mehr am Rand abgeschnitten.
+
 ## v0.76.5 – 2026-12-02 · Der Bau-Hinweis macht Platz
 - **Keine verdeckten Bauplätze mehr:** Liegt der Bau-Hinweis über freien Feldern für das gewählte Gebäude, wird er eine schmale Zeile, z. B. „Bolzen zu wenig → +1 Sägewerk 30 Gold“. Die Felder am unteren Pfad bleiben frei.
 - **Nach dem ersten Tipp auf ein Feld** ist der Hinweis auch eine Zeile. Den ganzen Hinweis mit Balken siehst du, wenn darunter kein freies Feld liegt.

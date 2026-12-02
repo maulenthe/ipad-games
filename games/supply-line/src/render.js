@@ -11,6 +11,7 @@ import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens } from './marks.js';
 import { mapPlan, PLAN } from './mapplan.js';
+import { pierLabelX } from './gatesign.js';
 import { mapFields, fieldSignState, fieldSignQuiet } from './sim/fields.js';
 
 /** Resource terrain -> good icon (SL-023 suggestion markers). */
@@ -998,14 +999,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     g.closePath();
     g.fill();
   }
-  // Pier names (maps with several routes): the wave preview counts the enemies per pier.
-  if (map.piers) {
-    g.fillStyle = THEME.text;
-    g.font = `700 ${Math.round(T * 0.36)}px ${THEME.font}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    for (const p of map.piers) g.fillText(p.name, p.label[0] * T, p.label[1] * T);
-  }
+  // Pier names: drawn each frame (drawPierNames), so a name never doubles a sign at the screen edge.
   for (const gate of gatesOf(map)) drawGate(g, gate, T); // SL-032 map 5: one gate per front
   return c;
 }
@@ -2075,6 +2069,7 @@ export function createRenderer(canvas) {
     if (view.fields !== false) drawFieldSigns(state, map, T, now, view.tool);
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
+    drawPierNames(map, view.signRoutes, T, cam);
     drawBuildings(state, view, T, time, now, dt);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
@@ -2088,6 +2083,27 @@ export function createRenderer(canvas) {
     drawFx(state, T);
     drawBreach(state, view.breach, T, now);
     drawDryMarks(state, view.dry, T, now);
+  }
+
+  /**
+   * Pier names (maps with several routes; the wave preview counts the enemies per pier). QA 2026-12-02 (Eisenkessel):
+   * every front has one readable name. A route whose entrance has a sign at the screen edge (signRoutes) shows no
+   * name on the map; else the name stands whole inside the view (pierLabelX).
+   */
+  function drawPierNames(map, signRoutes, T, cam) {
+    if (!map.piers) return;
+    const half = cam.viewW / 2 / cam.zoom;
+    const margin = CONFIG.gateSign.labelMargin / cam.zoom;
+    ctx.fillStyle = THEME.text;
+    ctx.font = `700 ${Math.round(T * 0.36)}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    map.piers.forEach((p, route) => {
+      if (signRoutes?.includes(route)) return;
+      const halfW = ctx.measureText(p.name).width / 2;
+      ctx.fillText(p.name, pierLabelX(p.label[0] * T, halfW, cam.x - half + margin, cam.x + half - margin), p.label[1] * T);
+    });
+    ctx.textBaseline = 'alphabetic';
   }
 
   /**

@@ -76,3 +76,20 @@ export function gateSigns(gates, box, avoid = [], view = null, hud = []) {
   }
   return out;
 }
+
+/**
+ * QA 2026-12-02 (Eisenkessel): routes whose entrance has a sign at the screen edge – their pier name on the map is
+ * hidden, so every front has one name. signs: gateSigns result.
+ */
+export function signRoutes(signs) {
+  return signs.filter((g) => g.kind === 'entry').map((g) => g.route);
+}
+
+/**
+ * QA 2026-12-02 (Eisenkessel): x of a pier name (centre, world px) so that the whole name (half width halfW) lies
+ * between l and r (the view minus a margin). A view narrower than the name centres it.
+ */
+export function pierLabelX(x, halfW, l, r) {
+  if (r - l <= 2 * halfW) return (l + r) / 2;
+  return Math.min(Math.max(x, l + halfW), r - halfW);
+}
