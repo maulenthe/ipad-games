@@ -1,19 +1,23 @@
 import { THEME, alpha } from './theme.js';
 import { loadSprite, drawSprite } from './sprites.js';
 
-export function menuArt(outcome, castleName = 'keep-castle') {
+export function menuArt(outcome, { castleName = 'keep-castle', showRealm = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'home-art';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 880;
   canvas.height = 360;
   const castle = outcome === 'lost' ? null : loadSprite(castleName);
-  if (castle && !castle.naturalWidth) castle.addEventListener('load', () => paintMenu(canvas, outcome, castle), { once: true });
-  paintMenu(canvas, outcome, castle);
+  const diorama = showRealm && castle ? loadSprite('menu-diorama') : null;
+  const paint = () => paintMenu(canvas, outcome, castle, diorama);
+  for (const image of [castle, diorama]) {
+    if (image && !image.naturalWidth) image.addEventListener('load', paint, { once: true });
+  }
+  paint();
   return canvas;
 }
 
-function paintMenu(canvas, outcome, castle) {
+function paintMenu(canvas, outcome, castle, diorama) {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   const { night, day, accent } = THEME;
@@ -59,6 +63,12 @@ function paintMenu(canvas, outcome, castle) {
     ctx.lineTo(x - h * 0.4, y - 7); ctx.closePath(); ctx.fill();
   }
 
+  if (diorama?.naturalWidth) {
+    const height = 162;
+    const width = height * diorama.naturalWidth / diorama.naturalHeight;
+    ctx.drawImage(diorama, (440 - width) / 2, (180 - height) / 2, width, height);
+    return;
+  }
   if (castle && drawSprite(ctx, castle, 216, 86, 178)) return;
   ctx.fillStyle = night.stone;
   ctx.fillRect(173, 94, 88, 51);

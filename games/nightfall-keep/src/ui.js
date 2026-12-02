@@ -125,7 +125,7 @@ export function createUI(root, handlers) {
       el('div', { class: 'home-layout' },
         el('div', { class: 'home-intro' },
           el('h1', {}, GAME.title),
-          menuArt(),
+          menuArt(undefined, { showRealm: true }),
           el('p', {}, 'Baue dein Reich am Tag. Sieh nachts, ob deine Verteidigung hält.'),
           ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
         el('div', { class: 'home-actions' },
@@ -148,7 +148,7 @@ export function createUI(root, handlers) {
         const stars = records[id + ':' + chosenDifficulty] ?? 0;
         const locked = id === 'citadel' && !citadelUnlocked;
         return el('section', {},
-          menuArt(id === 'citadel' && !locked ? 'won' : undefined, id === 'citadel' ? 'keep-castle-3' : undefined),
+          menuArt(id === 'citadel' && !locked ? 'won' : undefined, { castleName: id === 'citadel' ? 'keep-castle-3' : undefined }),
           el('h3', {}, choice.name),
           el('p', {}, choice.objective),
           ...(choice.startingGoldBonus ? [el('p', { class: 'muted' }, '+' + choice.startingGoldBonus + ' Gold zum Start')] : []),
@@ -416,10 +416,12 @@ export function createUI(root, handlers) {
   const sheet = el('div', { class: 'sheet hidden' });
   root.append(sheet);
 
-  function statLine(state, type, level, path) {
+  function statLine(state, type, level, path, before = null) {
     const def = buildingDef(type, level, path);
     const parts = [];
-    if (def.income) parts.push(`+${def.income} Gold/Morgen`);
+    const compare = (from, to) => from == null || from === to ? fmt(to) : `${fmt(from)} → ${fmt(to)}`;
+    const previous = before && buildingDef(type, before.level, before.path);
+    if (def.income) parts.push(`+${compare(previous?.income, def.income)} Gold/Morgen`);
     if (type === 'barracks') parts.push(`bis ${CONFIG.troops.capPerBarracks} Truppen · +${CONFIG.troops.perMorning} pro Morgen`);
     if (type === 'barracks') {
       parts.push(`${def.troopHp ?? CONFIG.troops.hp} LP und ${def.troopDamage ?? CONFIG.troops.damage} Schaden je Trupp`);
@@ -440,7 +442,7 @@ export function createUI(root, handlers) {
     if (def.range) parts.push(`${def.damage} Schaden alle ${fmt(def.interval)} s · Reichweite ${fmt(def.range)}`);
     if (def.blastRadius) parts.push(`${def.damage} Schaden im Kreis · Radius ${def.blastRadius} · ${def.charges} Ladungen · ${fmt(def.cooldown * (hasDecree(state, 'embers') ? CONFIG.council.nodes.embers.cooldownFactor : 1))} s Abklingzeit`);
     if (def.guardDamage) parts.push(`+${def.guardDamage} Schaden je Treffer für Truppen im markierten Umkreis`);
-    parts.push(`${fmt(maxHpOf(state, type, level, path))} LP`);
+    parts.push(`${compare(before?.maxHp, maxHpOf(state, type, level, path))} LP`);
     return parts.join(' · ');
   }
 
@@ -564,7 +566,7 @@ export function createUI(root, handlers) {
             el('span', { class: 'opt-text' },
               el('span', { class: 'opt-name' }, `${def.name} auf Stufe ${level} ausbauen`),
               el('span', { class: 'opt-desc' }, def.desc),
-              el('span', { class: 'opt-stat' }, statLine(state, b.type, level, path))),
+              el('span', { class: 'opt-stat' }, statLine(state, b.type, level, path, b))),
             el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
         }
       }
@@ -581,7 +583,7 @@ export function createUI(root, handlers) {
             onclick: () => handlers.onRefit(slot.id, alternate) },
             buildingIcon(b.type, def, alternate),
             el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Umrüsten auf ' + def.name),
-              el('span', { class: 'opt-stat' }, statLine(state, b.type, b.level, alternate))),
+              el('span', { class: 'opt-stat' }, statLine(state, b.type, b.level, alternate, b))),
             el('span', { class: 'opt-cost' }, `🪙 ${fmt(cost)}`)));
         }
       }
