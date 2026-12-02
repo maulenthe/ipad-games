@@ -207,13 +207,17 @@ export function supplyText(sr) {
   else way = viaHq && sr.src.type !== 'hq' ? 'über das HQ' : 'direkt';
   const source = `${def(sr.src.type).short ?? def(sr.src.type).name} · ${way}`;
   let bottleneck = null;
+  let short = null;
   let level = null;
   if (sr.bottleneck) {
     const name = nodeName(sr.bottleneck);
     level = sr.level === 'full' ? 'full' : 'busy';
-    bottleneck = `${name} ${level === 'full' ? 'überlastet' : 'ausgelastet'} · ${name} ausbauen`;
+    const state = `${name} ${level === 'full' ? 'überlastet' : 'ausgelastet'}`;
+    bottleneck = `${state} · ${name} ausbauen`;
+    // QA 2026-12-02 (panel height): the step alone – the tower panel row „Engpass“ (red/orange) names the problem.
+    short = `${name} ausbauen`;
   }
-  return { source, bottleneck, level };
+  return { source, bottleneck, short, level };
 }
 
 const chainMemo = new WeakMap();

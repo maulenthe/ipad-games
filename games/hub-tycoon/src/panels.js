@@ -82,7 +82,8 @@ function routeModelContent(option, model, preview, plan, forecastId) {
   const { compare, idle, quoteLease, detail } = option;
   const badge = idle ? 'Aus Hangar' : compare ? quoteLease ? 'Bei Leasing' : 'Bei Kauf' : money(model.price);
   const heading = el('span', { class: 'route-model-heading' }, preview,
-    el('b', {}, model.name), el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
+    el('span', { class: 'route-model-info' }, el('b', {}, model.name),
+      el('small', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`)),
     plan ? el('small', { class: 'route-model-badge' }, badge) : null);
   if (!plan) return [heading, el('small', { class: 'route-model-unavailable' }, detail)];
 

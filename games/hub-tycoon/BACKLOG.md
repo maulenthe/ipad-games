@@ -7,15 +7,14 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.33.0.** Beide Profile zeigen den Startpreis, Buchungen und das Routenergebnis mit einem oder zwei Flugzeugen.
-- **Vorschau.** Eine Beispielroute simuliert vier Wochen. Der Ruf wirkt auf Buchungen, wenn das Startlimit Raum lässt. Spielstände bleiben bei Version 24.
-- **Balance.** Beide Profile holen im Bot-Test dieselbe Sternzahl in Berlin–Paris und Europanetz. Als Nächstes folgen Stadtmeldung und Leasing-Markierung.
+- **Stand v0.33.1.** Eine sichtbare Anschlussfrist ersetzt die Ankunftsmeldung derselben Stadt. Andere Meldungen bleiben sichtbar.
+- **Flugzeugwahl.** Die Markierung für Kauf, Leasing oder Hangar hat eine eigene Spalte. Die Kosten stehen im Vergleich vor der Auswahl. Spielstandversion 24.
+- **Als Nächstes.** Kürze die leere Monatsbilanz und binde die geprüften Menü- und Konkurrenzbilder ein.
 
 ## Als Nächstes
 
-1. **Stadthinweis und Flugzeugkarten.** Entferne die doppelte Meldung und halte „Bei Leasing“ innerhalb der Karte (CEO).
-2. **Routenpanel.** Kürze die leere Monatsbilanz. Binde die freigegebenen Bilder für Menü und Konkurrenz ein (Art).
-3. **Freigabe.** Mauritz entscheidet über Europa plus „Transatlantik“ und spielt auf seinem iPad.
+1. **Routenpanel.** Kürze die leere Monatsbilanz. Binde die freigegebenen Bilder für Menü und Konkurrenz ein (Art).
+2. **Freigabe.** Mauritz entscheidet über Europa plus „Transatlantik“ und spielt auf seinem iPad.
 
 ## Später
 
@@ -34,6 +33,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-041 Eindeutige Stadtmeldung und lesbare Leasing-Markierung – v0.33.1
 - HT-040 Profilvergleich für ein und zwei Flugzeuge – v0.33.0
 - HT-039 Pleitewarnung bei naher Gefahr – v0.32.1
 - HT-038 Kompakte Flugzeugkarten mit Routenvorschau – v0.32.0

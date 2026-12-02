@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.10 – 2026-12-02 · Engpass in einer Zeile
+- **Ein Engpass, eine Zeile:** Liefert das HQ oder ein Depot zu langsam, zeigt das Turm-Panel nur noch die Zeile „Engpass · HQ ausbauen“ (rot oder orange). Die Zeile „Nachschub“ mit dem Weg entfällt dann. Den Weg zeigt die Karte.
+- **Kurzer Turm-Zustand:** Unter dem Turmnamen steht der Zustand in einer Zeile: „Feuerbereit“, „Munition knapp“, „Munition kommt“, „Keine Munition“ oder „Nicht im Netz“.
+- **Ohne Scrollen auch mit Engpass:** Das Panel passt bei 1180 × 820 auch mit Engpass und „zu wenig“ in beiden Ausbau-Spalten (gemessen: 584 von 592 px).
+
 ## v0.76.9 – 2026-12-02 · Turm-Panel in jeder Stufe
 - **Fertiger Pfad wird schmal:** Ist ein Ausbau-Pfad auf der höchsten Stufe, steht er als eine Zeile da („Präzision ✓ ✓ · Höchste Stufe“). Der offene Pfad nutzt die ganze Breite: Knopf mit Preis und Ketten-Bedarf links, Wirkung rechts.
 - **Ohne Scrollen:** Preis und Ketten-Bedarf des nächsten Ausbaus siehst du bei 1180 × 820 in jeder Stufe (geprüft: 0/0, II/0, II/I, II/II).
