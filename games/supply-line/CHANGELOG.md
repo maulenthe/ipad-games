@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.76.17 – 2026-12-02 · Ein erster Schritt im Tutorial
+- **Wellen-Knopf und Tutorial sagen dasselbe:** Solange die erste Partie den Wellen-Knopf sperrt, nennt der Knopf den Schritt der Tutorial-Karte: „Baue zuerst ein Sägewerk“, dann „Baue zuerst eine Werkstatt“, „Baue zuerst eine Armbrust“ und „Baue zuerst die 2. Armbrust“. Bei einer Karte mit Knopf steht dort „Tippe zuerst auf „Weiter““.
+- Tippst du trotzdem auf den Wellen-Knopf, sagt die Meldung denselben Schritt: „Baue zuerst ein Sägewerk. Dann rufst du Welle 1.“
+
 ## v0.76.16 – 2026-12-02 · Turm-Panel gut lesbar
 - **Größere Schrift im Turm-Panel:** Alle Beschriftungen haben jetzt mindestens 13 px („Vorrang“, „Abriss“, „Schaden“, „Ziel“, die Stufen „I/II“ und ihre Preise). Preise und Wirkung („25 Gold“, „+69 %“) haben 15 px.
 - **Sperre und Preis getrennt:** Auf einem gesperrten Ausbau-Knopf steht „🔒 Welle 4“ klein und „25 Gold“ groß. Passt beides nicht in eine Zeile, steht der Preis darunter.

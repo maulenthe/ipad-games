@@ -24,7 +24,7 @@ import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
-import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, stepText, autoEnds } from './tutorial.js';
+import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
@@ -515,7 +515,7 @@ const ui = createUI(document.getElementById('ui'), {
       return;
     }
     // QA 2026-12-02: the tutorial calls no wave before the crossbows stand.
-    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.showToast(CONFIG.tutorial.waveLock.toast, 2600); return; }
+    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.showToast(lockText(meta.tutorial).toast, 2600); return; }
     if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
     const r = dispatch({ type: 'startWave' });
     if (r.ok && r.bonus) ui.showToast(`Rufbonus: +${fmt(r.bonus)} Gold`);
@@ -1532,7 +1532,7 @@ function updateUI() {
     const bonus = earlyBonus(state);
     const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
     const news = ui.waitingTitle(); // QA 2026-12-01: the first tap shows the waiting card
-    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(`Welle ${state.wave + 1} rufen`, CONFIG.tutorial.waveLock.sub, true, false);
+    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(`Welle ${state.wave + 1} rufen`, lockText(meta.tutorial).sub, true, false);
     else if (news) ui.setWave(news, 'Zuerst lesen ›', true, true);
     else ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;

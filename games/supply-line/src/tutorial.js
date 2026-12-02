@@ -93,3 +93,15 @@ export function waveDimmed(progress) {
 export function waveLocked(progress, phase) {
   return phase === 'build' && waveDimmed(progress);
 }
+
+/**
+ * QA 2026-12-02 (Kohlental 1/10–3/10): the locked wave button names the same next step as the tutorial card.
+ * A build step has its own `lock` („Baue zuerst ein Sägewerk“), a card with a button asks for that button.
+ * Returns { sub, toast } for the button and the toast after a tap.
+ */
+export function lockText(progress) {
+  const lock = CONFIG.tutorial.waveLock;
+  const step = stepAt(progress);
+  const sub = step?.lock ?? (step?.next ? `Tippe zuerst auf „${step.next}“` : null);
+  return sub ? { sub, toast: `${sub}. ${lock.then}` } : { sub: lock.sub, toast: lock.toast };
+}

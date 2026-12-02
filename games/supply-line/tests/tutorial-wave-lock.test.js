@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
-import { waveLocked, stepCount, stepAt } from '../src/tutorial.js';
+import { waveLocked, lockText, stepCount, stepAt } from '../src/tutorial.js';
 
 const from = CONFIG.tutorial.steps.findIndex((s) => s.id === CONFIG.tutorial.waveFrom);
 
@@ -27,4 +27,23 @@ test('a tap on the locked button starts nothing and says why', () => {
   const start = main.indexOf("dispatch({ type: 'startWave' })", i);
   assert.ok(lock > i && lock < start, 'the lock is checked before the wave starts');
   assert.match(CONFIG.tutorial.waveLock.sub, /Armbrüste/);
+});
+
+// QA 2026-12-02 (Kohlental 1/10–3/10): button and card name the same first step.
+test('the locked button names the step of the tutorial card', () => {
+  for (let i = 0; i < from; i++) {
+    const st = stepAt(i);
+    const { sub, toast } = lockText(i);
+    if (st.build) {
+      const name = CONFIG.buildings[st.build].short ?? CONFIG.buildings[st.build].name;
+      assert.ok(sub.includes(name), `step ${st.id}: „${sub}“ names ${name}`);
+      assert.ok(st.text.includes(name) || st.text.includes('Armbrust'), `card ${st.id} names it too`);
+    } else assert.equal(sub, `Tippe zuerst auf „${st.next}“`, `step ${st.id}`);
+    assert.ok(sub.length <= 30, `step ${st.id}: „${sub}“ fits on the button`);
+    assert.ok(toast.startsWith(sub) && toast.endsWith(CONFIG.tutorial.waveLock.then));
+  }
+  assert.match(lockText(1).sub, /Sägewerk/);
+  assert.match(lockText(2).sub, /Werkstatt/);
+  assert.doesNotMatch(lockText(1).sub, /Armbr/, 'no crossbow while the card asks for the sawmill');
+  assert.equal(lockText(null).sub, CONFIG.tutorial.waveLock.sub, 'fallback');
 });
