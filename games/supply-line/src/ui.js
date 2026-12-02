@@ -248,6 +248,11 @@ function deltaList(d) {
   return el('div', { class: 'deltas' }, ...parts, ...rows);
 }
 
+/** QA 2026-12-02: more enemies are a warning only when the supply forecast of the next wave shows empty towers. */
+export function moreWarn(more, supply) {
+  return !!more && more.ratio >= CONFIG.preview.moreRatio && !!supply?.forecast && !supply.ok;
+}
+
 export function createUI(root, handlers) {
   // --- Top bar -------------------------------------------------------------
   const resources = el('div', { class: 'hud-resources', id: 'hud-resources' });
@@ -1981,11 +1986,12 @@ export function createUI(root, handlers) {
         }),
         // QA: one glance tells whether the next wave is much stronger than the last one.
         // QA 2026-12-01: the strength counts HP only; the enemy count tells whether the ammo will last.
+        // QA 2026-12-02: „Mehr Gegner: mehr Munition nötig“ only when the supply forecast says the ammo will not last.
         ...(ratio ? [el('span', { class: 'chip str' },
           el('span', { class: ratio >= CONFIG.preview.strongRatio ? 'up' : '' }, 'Stärke ', el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`)),
-          ...(more ? [el('span', { class: `cnt${more.ratio >= CONFIG.preview.moreRatio ? ' up' : ''}` }, 'Gegner ',
+          ...(more ? [el('span', { class: `cnt${moreWarn(more, supply) ? ' up' : ''}` }, 'Gegner ',
             el('b', {}, String(more.count)), more.diff ? el('em', {}, ` (${more.diff > 0 ? '+' : '−'}${Math.abs(more.diff)})`) : '')] : []),
-          el('small', {}, more && more.ratio >= CONFIG.preview.moreRatio ? 'Mehr Gegner: mehr Munition nötig' : 'zur letzten Welle'))] : []),
+          el('small', {}, moreWarn(more, supply) ? 'Mehr Gegner: mehr Munition nötig' : 'zur letzten Welle'))] : []),
         // QA 2026-12-01: time in reach on the weakest route, not the share of the path (towers at a junction count for every route).
         // QA 2026-12-01: three levels – red below coverLowSeconds, orange below the guide value with advice, green from it.
         ...(sec != null ? [el('span', { class: `chip cover ${cover.level ?? (cover.low ? 'low' : 'good')}` },
@@ -2000,7 +2006,8 @@ export function createUI(root, handlers) {
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show
           ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': 'Leere Türme zeigen', onclick: () => handlers.onSupplyTap?.() },
-            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'), el('small', {}, supply.hint))
+            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'), ...(supply.need ? [el('small', { class: 'need' }, supply.need)] : []),
+            el('small', { class: 'act' }, supply.hint))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
             el('b', {}, supply.text), el('small', {}, supply.hint))] : []));
       preview.classList.remove('hidden');

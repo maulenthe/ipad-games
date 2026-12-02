@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.70.0:** Nachschub-Prognose: Die Vorschau spielt die nächste Welle auf einer Kopie des Spielstands in Scheiben (`sim/forecast.js`: `forecastStart/Step/Result`, Werte `forecast` in `config.js`, höchstens 4 ms je Frame) und zeigt „Prognose: Türme ca. N % ohne …“ mit Bedarf gegen Herstellung (`demand`, `needLine` in `wavebar.js`) und Rat (`supplyAdvice` nutzt `demand` → `fixAdvice`); „Mehr Gegner“ nur bei Mangel in der Prognose (`moreWarn` in `ui.js`; QA Kupferschlucht W3, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.69.13:** „In Reichweite“ unter dem Richtwert nennt freies Gold ab `preview.idleTowers` = 2 Armbrüsten (`coverGold` in `sim/breach.js` mit Herausforderungs-Grenze und Depot-Kosten, `coverGoldText` in `wavebar.js`, `.act.gold`; QA Kohlental W4, Lesbarkeit, Spielgefühl).
 > **Stand v0.69.12:** Tutorial sperrt „Welle rufen“ in der Bauphase vor dem Schritt `waveFrom` (`waveLocked` in `tutorial.js`, Texte `tutorial.waveLock`); der Countdown kann die Welle weiter starten, keine Sackgasse (QA Tutorial 2/10, Spielgefühl).
 > **Stand v0.69.11:** Leben-Stern-Meldung auch, wenn die Welle im selben Moment endet (`livesStarNotice` in `campaign.js`: Phase `wave` oder `build`; `starWatch.lostWave` in `main.js`), Bilanz mit Schild „★ Leben-Stern verloren“ (`starLost`, `.rp-starlost`; QA Kohlental, Spielgefühl, Lesbarkeit).
@@ -193,6 +194,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Bauphase: „Baue zuerst ein Depot zur roten Strecke“, an der Depot-Grenze „Reiße ein Depot ab …“; genauere Prüfung „außerhalb des Netzes“ (eigener Spieltest zu QA 2026-12-02). (v0.69.8)
 - [x] Endfenster: „Nochmal“ groß, „Karte · Schwierigkeit“ klein darunter (QA 2026-12-02). (v0.69.7)
 - [x] Niederlage: rote Strecke außerhalb des Netzes → „Baue zuerst ein Depot zur roten Strecke“, Gold-Zeile mit Depot (QA 2026-12-02). (v0.69.6)
+- [x] Nachschub-Prognose für die nächste Welle mit Bedarf gegen Herstellung (QA 2026-12-02, Kupferschlucht W3). (v0.70.0)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
 ## Später

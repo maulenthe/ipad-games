@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.70.0 – 2026-12-02 · Prognose für die nächste Welle
+- **Nachschub-Prognose in der Wellen-Vorschau:** Die Nachschub-Zeile spielt die nächste Welle mit deinen jetzigen Türmen, Ausbauten und Lagern vorher durch. Sie zeigt grün „Prognose: Nachschub reicht“ oder orange/rot „Prognose: Türme ca. 16 % ohne Bolzen“.
+- Reicht die Herstellung nicht, steht darunter der Bedarf, z. B. „Braucht ca. 90 Bolzen/min, du machst 60“, und ein Rat: „Zu wenig Bolzen: baue ein Sägewerk“.
+- Baust du aus oder neu, rechnet die Prognose sofort neu. „Zeigen ›“ markiert die Türme, die in der nächsten Welle leer stehen würden.
+- „Mehr Gegner: mehr Munition nötig“ steht nur noch, wenn die Prognose leere Türme zeigt.
+- Vorher meldete die Zeile nur die letzte Welle. Nach einem Ausbau war sie grün, und erst nach der Welle kam der Rat.
+
 ## v0.69.13 – 2026-12-02 · Der Rat kommt vor der Welle
 - **Wellen-Vorschau nennt dein freies Gold:** Ist „In Reichweite“ knapp oder zu kurz und reicht dein Gold für mindestens 2 Armbrüste, steht darunter z. B. „430 Gold frei: das reicht für 8 Armbrüste“ (orange, mit Gold-Punkt).
 - Vorher kam dieser Rat erst in der Bilanz, nachdem du schon Leben und den Leben-Stern verloren hattest.

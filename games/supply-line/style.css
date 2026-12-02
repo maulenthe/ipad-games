@@ -1053,3 +1053,7 @@ textarea {
 .preview .chip.supply.go .sgo { color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .preview .chip.supply.go:active { filter: brightness(1.2); }
 .build-btn.locked .blim { display: none; }
+/* QA 2026-12-02: supply forecast – demand against the chain, then the one step. */
+.chip.supply small.need { color: var(--text); font-weight: 600; }
+.chip.supply.fair small.act { color: var(--warn); font-weight: 700; }
+.chip.supply.low small.act { color: var(--danger); font-weight: 700; }

@@ -242,7 +242,12 @@ function measureChain(state, good) {
   const tower = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
   const bal = tower ? ammoBalance(state, tower) : null;
   if (!bal || bal.need <= bal.made) return null;
-  const fix = fixFor(state, good, [], bal.made, bal.need - bal.made);
+  return fixAdvice(state, good, bal.made, bal.need);
+}
+
+/** „Zu wenig Bolzen: baue ein Sägewerk“ for a gap between made and need per minute (fixFor), or null. */
+function fixAdvice(state, good, made, need) {
+  const fix = fixFor(state, good, [], made, need - made);
   if (!fix?.types.length) return null;
   const names = fix.types.map((t) => def(t).short ?? def(t).name);
   const one = fix.types.length === 1 ? `${CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine'} ${names[0]}` : names.join(' + ');
@@ -263,6 +268,12 @@ export function supplyAdvice(state, check) {
   if (!check || check.ok) return null;
   const chain = check.ammo ? chainAdvice(state, check.ammo) : null;
   if (chain) return chain.hint;
+  // QA 2026-12-02: the forecast measured the wave's demand – more than the chain makes means more production.
+  const dem = check.demand;
+  if (dem && dem.need > dem.made) {
+    const fix = fixAdvice(state, dem.good, dem.made, dem.need);
+    if (fix) return fix.hint;
+  }
   const b = check.id != null ? state.buildings.find((x) => x.id === check.id) : null;
   const st = b ? supplyText(supplyRoute(state, b)) : null;
   if (st?.bottleneck) return st.bottleneck;

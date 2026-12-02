@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.69.13',
+  version: '0.70.0',
 };
 
 export const CONFIG = {
@@ -620,6 +620,11 @@ export const CONFIG = {
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.
   supply: { fightShare: 0.25 },
+  // QA 2026-12-02: supply forecast of the wave preview (sim/forecast.js). The next wave runs on a copy of the
+  // state in slices: at most frameMs of real time per frame (sliceTicks per check), a new run when buildings,
+  // upgrades or research change (checked every checkSeconds) and every refreshSeconds for the growing stocks.
+  // maxTicks caps one run (10 min of wave time); minReady caps the demand estimate (use ÷ ready share).
+  forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000, minReady: 0.4 },
   stats: {
     // Build categories -> spending bucket (everything else counts as "Netz und Labor").
     buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },

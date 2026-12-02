@@ -10,7 +10,7 @@ import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countCha
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, needLine, FORECAST_OK_HINT } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -25,6 +25,7 @@ import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
+import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult } from './sim/forecast.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
@@ -1150,8 +1151,37 @@ function reportAdvice() {
   return a ? { text: `${a}.` } : towersLinkAdvice(state);
 }
 
+// QA 2026-12-02 (Kupferschlucht W3): the preview forecasts the next wave instead of only reporting the last one.
+// The job plays the wave on a copy of the state in slices (at most forecast.frameMs per frame); a change of
+// buildings, upgrades or research starts a new run, the stocks refresh every refreshSeconds.
+const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null };
+function updateForecast(now) {
+  const F = CONFIG.forecast;
+  if (ui.isTitleOpen() || !forecastable(state)) { fc.job = null; fc.shown = null; fc.of = state; fc.key = ''; return; }
+  if (now >= fc.check) {
+    fc.check = now + F.checkSeconds;
+    const key = forecastKey(state);
+    if (fc.of !== state || key !== fc.key || (!fc.job && now >= fc.next)) {
+      if (fc.of !== state) fc.shown = null;
+      fc.of = state; fc.key = key;
+      fc.job = forecastStart(state);
+      fc.next = now + F.refreshSeconds;
+    }
+  }
+  if (!fc.job) return;
+  const t0 = performance.now();
+  while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
+  if (fc.job.done) { fc.shown = forecastResult(state, fc.job); fc.job = null; }
+}
+
 /** Supply line of the wave preview: { ok, text } or null before the first wave. */
 function supplyPreview(st) {
+  // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
+  const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
+  if (f) {
+    const hint = f.ok ? FORECAST_OK_HINT : supplyAdvice(st, f);
+    return { ok: f.ok, level: f.level ?? null, text: forecastLine(f), hint, need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
+  }
   const c = supplyCheck(st);
   if (!c) return null;
   // QA 2026-12-01: severity (share of fire time, red/orange) and the one measured best step, not three options.
@@ -1163,7 +1193,8 @@ function supplyPreview(st) {
 // the towers that stood empty in the last wave get a ring with their empty time, the camera frames them.
 let dryMark = null; // { list: [{ id, secs }], until } (real seconds)
 function showDryTowers() {
-  const c = supplyCheck(state);
+  // QA 2026-12-02: with a forecast the button shows the towers that would stand empty in the next wave.
+  const c = fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok ? fc.shown : supplyCheck(state);
   if (!c || c.ok) return;
   const list = c.list.filter(({ id }) => state.buildings.some((b) => b.id === id));
   if (!list.length) { ui.showToast('Diese Türme stehen nicht mehr'); return; }
@@ -1491,6 +1522,7 @@ const loop = createLoop({
     updateSuggestions();
     updateSupply(t0 / 1000);
     updateCover(t0 / 1000);
+    updateForecast(t0 / 1000);
     updateUI();
     refreshGhost();
     ui.setConfirm(confirmSpot());

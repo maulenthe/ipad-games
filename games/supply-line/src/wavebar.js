@@ -79,3 +79,27 @@ export function coverGoldText(g) {
   const what = g.tower ? (g.towers === 1 ? 'einen Turm' : `${g.towers} Türme`) : g.towers === 1 ? 'eine Armbrust' : `${g.towers} Armbrüste`;
   return `${g.gold} Gold frei: das reicht für ${g.depot ? 'ein Depot und ' : ''}${what}`;
 }
+
+/** QA 2026-12-02: second line of a forecast without empty towers. */
+export const FORECAST_OK_HINT = 'mit deinen Türmen, wenn du jetzt rufst';
+
+/**
+ * QA 2026-12-02: headline of the supply forecast for the next wave (forecastResult in sim/forecast.js):
+ * „Prognose: Nachschub reicht“ / „Prognose: Türme ca. 16 % ohne Bolzen“.
+ */
+export function forecastLine(f) {
+  if (!f) return '';
+  if (f.ok) return 'Prognose: Nachschub reicht';
+  const what = f.ammo ? CONFIG.goods[f.ammo].name : 'Munition';
+  if (f.lost != null) return `Prognose: Türme ca. ${f.lost} % ohne ${what}`;
+  return `Prognose: ${f.count > 1 ? `${f.count} Türme` : '1 Turm'} ohne ${what}`;
+}
+
+/**
+ * QA 2026-12-02: demand of the forecast wave against the chain – „Braucht ca. 90 Bolzen/min, du machst 60“.
+ * Only when the chain makes less than the wave needs (else the way, not the production, is the problem): null.
+ */
+export function needLine(demand) {
+  if (!demand || !(demand.need > demand.made)) return null;
+  return `Braucht ca. ${demand.need} ${CONFIG.goods[demand.good].name}/min, du machst ${demand.made}`;
+}
