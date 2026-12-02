@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
-import { bankruptcyCause, bankruptcyForecast, loanPayment, routeProfit, weeklyOverhead } from '../src/sim/finance.js';
+import { bankruptcyCause, bankruptcyForecast, bankruptcyWarning, loanPayment, routeProfit, weeklyOverhead } from '../src/sim/finance.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createNewGame, monthSettlement, routeAdd, weekSettlement } from '../src/sim/state.js';
 import { planeCosts } from '../src/sim/fleet.js';
-import { act } from './helpers.js';
+import { act, runDays } from './helpers.js';
 
 test('a loan pays out once and weekly interest reduces profit, while principal only reduces cash', () => {
   const state = createNewGame('free', 42, 'lowCost');
@@ -52,6 +52,42 @@ test('the estimate counts the first negative close and the insolvency grace peri
   assert.equal(bankruptcyForecast(state), 1);
   state.over = { reason: 'bankrupt', day: 7 };
   assert.equal(bankruptcyForecast(state), null);
+});
+
+test('only a close within the warning horizon and before the scenario ends turns a forecast into a warning', () => {
+  const state = createNewGame('network', 42);
+  const { daysPerWeek } = CONFIG.time;
+  const horizon = CONFIG.economy.bankruptcyWarningWeeks;
+  state.lastDay = daysPerWeek + 3;
+  state.lastWeek = { profit: -10_000 };
+  state.cash = (horizon + 1 - CONFIG.economy.bankruptWeeks) * 10_000;
+  assert.equal(bankruptcyForecast(state), horizon + 1);
+  assert.equal(bankruptcyWarning(state), null);
+  state.cash -= 10_000;
+  const closingDay = (horizon + 1) * daysPerWeek;
+  state.scenarioEndDay = closingDay - 1;
+  assert.equal(bankruptcyWarning(state), null);
+  state.scenarioEndDay = closingDay;
+  assert.equal(bankruptcyWarning(state), horizon);
+  state.cash = -1;
+  state.scenarioEndDay = state.lastDay + 1;
+  assert.equal(bankruptcyWarning(state), CONFIG.economy.bankruptWeeks);
+});
+
+test('taking two Atlantic leases at once triggers the warning before the airline goes bankrupt', () => {
+  for (const profile of ['lowCost', 'premium']) {
+    const state = createNewGame('transatlantic', 17, profile);
+    const [a, b] = state.unlocked;
+    const { routeId } = act(state, { type: 'openRoute', a, b });
+    for (let i = 0; i < 2; i++) act(state, { type: 'addPlane', routeId, planeType: 'widebody', leased: true });
+    let warned = false;
+    while (!state.over && state.lastDay < state.scenarioEndDay) {
+      runDays(state, 1);
+      warned ||= bankruptcyWarning(state) !== null;
+    }
+    assert.ok(warned, profile);
+    assert.equal(state.over?.reason, 'bankrupt', profile);
+  }
 });
 
 test('free play includes the first two aircraft and old accounts have no loan', () => {

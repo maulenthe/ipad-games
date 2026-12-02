@@ -5,17 +5,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### Übergabenotiz (2026-11-30)
+### Übergabenotiz (2026-12-02)
 
-- **Stand v0.32.0.** Die Flugzeugkarten der Route zeigen Typ, Größe und Finanzierung oben. Die zweite Zeile zeigt drei Wochenwerte.
-- **Spielstand.** Version 24. Die Vorschau liest den vorhandenen Routenstand.
-- **Tests.** Wochenwerte, Kauf und Leasing geprüft. Die Kampagnen-Bots prüfen beide Wege für „Transatlantik“.
+- **Stand v0.32.1.** Kopfleiste und Finanzen warnen gemeinsam bei Pleitegefahr. Die Kampagne berücksichtigt ihre verbleibenden Wochenabschlüsse.
+- **Spielstand.** Version 24. Die Warnung liest vorhandene Wochenbilanzen.
+- **Tests.** Der Europanetz-Bot meldet keine Pleite. Zwei ungestaffelte Widebody-Leasingverträge lösen die Warnung vor der Pleite aus.
 
 ## Als Nächstes
 
-1. **Frühe Hinweise.** Vermeide doppelte Stadtmeldungen und prüfe die Pleitewarnung im Europanetz in Woche 2 (CEO).
-2. **Erste Ankunft.** Verkürze die Wartezeit bis zu den ersten Passagieren in Berlin–Paris (QA).
-3. **Konkurrenzbild.** Binde die neue Grafik von Nordlicht Air nach der Freigabe des Art-Directors ein.
+1. **Profilwahl.** Mache den Vorteil von Billig und Premium vor der Wahl sichtbar (CEO).
+2. **Stadthinweis und Flugzeugkarten.** Entferne die doppelte Meldung und halte „Bei Leasing“ innerhalb der Karte (CEO).
+3. **Routenpanel.** Kürze die leere Monatsbilanz. Binde die freigegebenen Bilder für Menü und Konkurrenz ein (Art).
 4. **Freigabe.** Mauritz entscheidet über Europa plus „Transatlantik“ und spielt auf seinem iPad.
 
 ## Später
@@ -35,6 +35,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-039 Pleitewarnung bei naher Gefahr – v0.32.1
 - HT-038 Kompakte Flugzeugkarten mit Routenvorschau – v0.32.0
 - HT-037 Lesbare Anschlussfristen und Stadtmeldungen – v0.31.0
 - HT-036 Flughafen-Baukasten mit Ausbaubildern und Vorher-Nachher-Werten – v0.30.0

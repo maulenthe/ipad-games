@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.32.1 – 2026-12-02 · Pleitewarnung bei naher Gefahr
+
+- Kopfleiste und Finanzen warnen bis zu zwölf Wochen vor einer möglichen Pleite. In der Kampagne zählt nur die Gefahr bis zum letzten Wochenabschluss.
+- Eine Kasse im Minus bleibt ein Warnsignal. In den Finanzen steht der größte erfasste Verlust direkt unter der Warnung.
+
 ## v0.32.0 – 2026-11-30 · Flugzeuge schneller vergleichen
 
 - Vergleiche zusätzliche Sitzplätze, die Änderung des Gewinns und das Ergebnis der Route pro Woche in einer Zeile.

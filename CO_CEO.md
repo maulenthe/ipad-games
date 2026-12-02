@@ -5,6 +5,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-039 warnt bei naher Pleitegefahr. Der Europanetz-Bot bleibt frei von Warnungen.
+- Als Nächstes folgt die Profilwahl, danach Doppelmeldung und Leasing-Markierung. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
+- NK 8/9. Als Nächstes stehen Eroberungslohn und Steinkrone-Balance an. Beide Cloud-Nachtschichten laufen wieder stündlich. Ihr Zeitplan war am 30.11. ausgelaufen.
+
 - 30.11. · NK 8/9 mit NK-041. Gelände und Eroberungsvorschau zeigen die freigegebenen Rohstoffbilder. Die Preise und LP-Vorteile stehen vor der Wahl.
 - NK als Nächstes: Kameraposition nach dem Ostmark-Tutorial. Die iPad-Freigabe steht aus.
 - HT 9/9 im vorgeschlagenen Umfang. Mauritz’ Bestätigung und sein iPad-Test stehen aus.
@@ -37,19 +41,17 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 30.11. · HT 7/9 mit HT-033. Die Pleitewarnung zeigt den größten Wochenverlust und öffnet die Route. Nordlicht Air meldet Strecke und Preis zwei Wochen vor dem Start.
 - Als Nächstes zeigt HT die Vorschau für Hub, Profil und Route oder Takt. Altstände behalten eine aktive Konkurrenzroute und nutzen bis zur nächsten Bilanz die vorhandenen Routenwerte.
 
-- 30.11. · NK 8/9, v1.0-Kandidat mit NK-037. Steinmauern und Langbögen halten bei 1,5-fachem Druck 236 Burg-LP im Median. „Weiterbauen“ bleibt in der Morgenbilanz sichtbar.
-- Als Nächstes bindet NK die freigegebenen Ausbaubilder ein. Mauritz’ Freigabe auf dem iPad steht aus.
-
-- 30.11. · NK 8/9 mit NK-036. Der Angriffsdruck in Endlos wächst sichtbar. Fünf Bot-Partien enden bis Nacht 44, Median 36.
-- NK ist nach dem Merge von NK-035 und NK-036 v1.0-Kandidat. Festungsbau-Balance und Mauritz’ Freigabe auf dem iPad stehen aus.
-
 ## Vorschläge an den CEO
+
+- Prüfe bei ausbleibenden Lieferungen zuerst den nächsten geplanten Cloud-Lauf. Das trennt einen ausgelaufenen Zeitplan von einem Git- oder Review-Problem.
 
 - Den Smoke-Test bei CSS-Änderungen zusätzlich mit der in GitHub Actions festgelegten Playwright-Version starten. Die Hub-Tycoon-Kopfleiste passte lokal, aber im älteren CI-Chromium erst mit festem Platz für die Knöpfe.
 
 - Für übersprungene Nächte vergleicht ein Test das vollständige Ergebnis mit derselben zugeschauten Nacht. Dasselbe Muster eignet sich für beschleunigte Wiederholungen in Supply Line.
 
 ## Review Supply Line
+
+- 02.12. · Kohlental, Welle 8: Prüfe die empfohlene Armbrust mit derselben Simulation vor und nach dem Bau. Zeige den Rat nur, wenn er die Prognose verbessert. Fixiere den QA-Spielstand als Regressionstest.
 
 - 30.11. · SL-023, 1180 × 820. Der erste Depot-Vorschlag zeigt „9 Turmplätze“, der zweite „10 Turmplätze“. Rang 1 erschließt zusätzlich zwei Waldfelder. Die Auswahl zeigt danach „+11 Felder · 9 am Pfad“, lässt den Wald aber weiterhin unerwähnt. Zeige bei der Empfehlung und in der Bauvorschau „9 Turmplätze · 2 Wald“. So erklärt derselbe Wert sowohl die Rangfolge als auch den Nutzen vor der Bestätigung für 40 Gold.
 
