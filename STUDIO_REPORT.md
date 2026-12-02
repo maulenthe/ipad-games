@@ -8,12 +8,11 @@
 > ## Flaggschiff (Gesellschafter, 2026-11-30)
 > **Supply Line ist das Lieblingsspiel des Gesellschafters.** Ziel: langer Spielspaß (Kampagne mit 5 Karten und Herausforderungen → Kommandant mit Talentbaum → neue Ketten → Endlos-Modifikatoren). Der Art-Director und der QA-Agent geben SL gleiche Aufmerksamkeit wie NK und HT, mit Fokus auf Lesbarkeit und Motivation.
 
-> ## Offene Entscheidungen für Mauritz
-> 1. **SL v1.0 freigeben** nach 15 Minuten Spiel. Kannst du bis 02.12. nicht testen: Darf SL mit dem Talentbaum (v1.1) beginnen? (Empfehlung: ja.)
-> 2. **NK-Freigabe** auf dem iPad, 15 Minuten Kronland (Empfehlung: nach dem Balance-Paket von heute).
-> 3. **HT v1.0 = Europa + Kapitel „Transatlantik“**, weitere Kontinente nach v1.0 (Empfehlung: ja, Kapitel ist gebaut).
-> 4. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` seit 02.12. nicht mehr („does not exist“). Die Pipeline nutzt jetzt `gpt-image-2` (teurer je Bild, freigestellt per Farbschlüssel). Prüfe den Modellzugriff im OpenAI-Projekt, wenn du günstiger bestellen willst (Empfehlung: ja, sonst weiter mit `gpt-image-2`, höchstens 8 Bilder je Lauf).
-> Details im Tages-Review 2026-12-01.
+> ## Offene Entscheidungen für Mauritz (Stand 2026-12-02)
+> 1. **Codex läuft nicht** (keine Lieferung seit 30.11., 22:48). Bitte die geplante Codex-Aufgabe auf deinem Rechner prüfen (Rechner wach, Aufgabe aktiv). Läuft Codex bis 03.12., 09:00 nicht: Darf Claude NK und HT übergangsweise übernehmen (zuerst die drei HT-Brüche und die NK-Balance, als PR wie Codex)? (Empfehlung: ja.)
+> 2. **SL v1.0 freigeben** nach 15 Minuten Spiel (Kohlental mit Tutorial, dann Eisenkessel). Der Talentbaum (v1.1) beginnt heute (CEO-Freigabe nach der Frist 02.12.); die Kampagne bleibt ohne Talente unverändert.
+> 3. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` nicht mehr. Die Pipeline nutzt `gpt-image-2` (teurer je Bild). Prüfe den Modellzugriff im OpenAI-Projekt (Empfehlung: ja, sonst weiter mit `gpt-image-2`, höchstens 8 Bilder je Lauf).
+> Zurückgestellt, bis Codex liefert: NK-Freigabe (iPad, 15 Min. Kronland) und HT-Umfang v1.0 (Europa + „Transatlantik“, Empfehlung: ja). Details im Tages-Review 2026-12-02.
 
 > ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
 > | Agent | Wer | Takt (Berlin) | Aufgabe |
@@ -68,6 +67,27 @@
 > **CEO-Plan ab 21:00:** Je Spiel 3 Major Upgrades in fester Reihenfolge (SOFORT-Auftrag oben in `FEEDBACK.md`). Ziel: alle drei Spiele auf v1.0 bis 30.11. abends.
 > Reihenfolge je Spiel: 1. Partie mit Anfang, Ziel und Ende (Sterne, Ursache bei Niederlage). 2. Die eine Kern-Entscheidung, die fehlt (SL Netz, NK Expansion/Synergien, HT Airline-Profil/Finanzen). 3. Spektakel + Balance-Bot.
 > **CI ab sofort:** `npm test` **und** `npm run smoke` laufen bei jedem PR und Push. Screenshots liegen als Artefakt „screenshots“ am Lauf. Merge nur bei grünem CI.
+
+## 2026-12-02 · Tages-Review (09:50)
+
+**Seit dem letzten Review (01.12., 09:51):** 170 Commits. Supply Line v0.56.4 → v0.73.0 (59 Versionen, davon 36 seit 20:00). Nightfall Keep v0.31.0 und Hub Tycoon v0.32.0 unverändert: **keine Codex-Lieferung seit #73 (30.11., 22:48)**, keine offenen PRs. Art 16, QA 17, Balance 3 Läufe im Takt.
+**Prüfung:** `npm test` 802/802 grün, `npm run smoke` grün in beiden Formaten. Keine Sperren. 17 rote CI-Läufe, nie wegen Tests: 12 × `deploy-pages` „Artefakt fehlt“ (nach schnellen Pushes; **behoben:** der Deploy versucht es jetzt nach 30 s ein zweites Mal), 3 × Smoke durch gestörte Paketspiegel (seit 01.12. mit Fallback behoben), 2 × Bild-Pipeline durch das entfernte Modell `gpt-image-1-mini` (seit 02.12., 01:00 auf `gpt-image-2`).
+CEO-Spieltest per Playwright (1180 × 820, Touch): SL Hauptmenü und Eisenkessel Welle 9 (Bot-Spielstand), NK und HT im Smoke-Stand.
+
+**Stand je Spiel:**
+- **Supply Line v0.73.0 – Checkliste 10/10, v1.0-Kandidat.** Gut geworden: Das Hauptmenü zeigt jetzt ein lebendes Netz-Schaubild (erster Eindruck behoben). Die neue Nachschub-Prognose sagt vor der Welle „−3 ♥ · Zu wenig Bolzen: +2 Sägewerke (60 Gold)“ – genau die Kern-Entscheidung, auf einen Blick. Schwach: 59 Versionen in 24 h mit kleinem Einzelnutzen; Turmformen auf der Karte (Art-Befund) und ein Tipp über dem Schild „Nordtor“.
+- **Nightfall Keep v0.31.0 – Checkliste 8/9** (offen: iPad-Freigabe). Unverändert seit 30.11.: Bilderbuch-Grafik stimmig; offen bleiben Eroberungs- und Steinkrone-Balance, Steinkrone-Sperre, 8 ungenutzte Ausbaubilder.
+- **Hub Tycoon v0.32.0 – Checkliste 9/9 (Europa + Transatlantik).** Unverändert seit 30.11.: weiter „Pleite in 6 Wo.“ in Woche 2, doppelte Stadtmeldung, „Bei Leasing“ über dem Kartenrand. Vor diesen drei Fixes nicht testen.
+
+**Vorgaben für heute:**
+1. **SL:** SOFORT in `FEEDBACK.md`: Art-Befunde Turmformen in einem Paket, danach **Talentbaum v1.1 nach VISION.md §0.3** (CEO-Freigabe, Frist 02.12. abgelaufen). Kampagne bleibt ohne Talente gleich, Version bleibt 0.x bis zur Freigabe durch Mauritz. Keine Kleinst-Politur ohne Befund.
+2. **NK und HT (Codex):** Aufträge vom 01.12. gelten unverändert. Mauritz prüft die Codex-Aufgabe; ohne Lieferung bis 03.12., 09:00 schlägt der CEO eine Übergangslösung vor (Entscheidung 1).
+3. **Studio:** Deploy mit zweitem Versuch (`.github/workflows/pages.yml`).
+
+**Offene Entscheidungen für Mauritz:**
+1. **Codex läuft nicht seit 30.11., 22:48.** Bitte die Codex-Aufgabe auf deinem Rechner prüfen. *Empfehlung: Falls sie bis 03.12., 09:00 nicht liefert, übernimmt Claude NK und HT übergangsweise per PR.*
+2. **SL v1.0 freigeben:** 15 Minuten Kohlental mit Tutorial, dann Eisenkessel. *Empfehlung: heute; der Talentbaum ändert die Kampagne nicht.*
+3. **Bild-KI-Modell:** Modellzugriff im OpenAI-Projekt prüfen (`gpt-image-1-mini` ist günstiger). *Empfehlung: ja, sonst weiter `gpt-image-2` mit höchstens 8 Bildern je Lauf.*
 
 ## 2026-12-01 · Tages-Review (09:45)
 

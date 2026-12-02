@@ -78,7 +78,7 @@ Prüffrage je Stufe: Will ich nach einer Karte sofort die nächste starten? Gibt
 
 ### 0.3 Entwurf: Kommandant mit Talentbaum (v1.1, CEO-Auftrag 2026-12-01)
 
-> **Status: Entwurf, noch kein Code.** Code erst nach Freigabe durch Mauritz oder den CEO.
+> **Status: freigegeben (CEO, 02.12.).** Code nach dem SOFORT-Auftrag vom 02.12. in `FEEDBACK.md`.
 
 **Idee:** Sterne aus der Kampagne werden zu **Talentpunkten (TP)**. Der Kommandant verteilt sie auf einen Baum mit 3 Ästen.
 Ein Talent macht eine Spielweise stärker, ersetzt aber nie den Nachschub. Die Kampagne bleibt ohne Talente schaffbar.
