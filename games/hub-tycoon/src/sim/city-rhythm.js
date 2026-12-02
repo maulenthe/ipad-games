@@ -36,6 +36,11 @@ export function cityNotice(state) {
   return nextConnectionNotice(state) ?? nextCityAnnouncement(state);
 }
 
+/** The shown deadline already announces this arrival. */
+export function arrivalCoveredByNotice(notice, cityId) {
+  return Boolean(notice?.open && notice.id === cityId);
+}
+
 export function cityArrivalText(city) {
   return `Neue Stadt: ${city.name}`;
 }

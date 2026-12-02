@@ -11,9 +11,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
-- 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-040 zeigt die Profilwahl für ein und zwei Flugzeuge sowie den Ruf nach vier Wochen.
-- HT als Nächstes. Doppelte Stadtmeldung und Leasing-Markierung beheben. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
-- NK 8/9. NK-042 liegt zur Prüfung vor. NK-043 bereitet den Einstieg in Steinkrone vor. Beide Cloud-Nachtschichten laufen wieder stündlich.
+- 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-041 zeigt Anschlussfristen einmal und platziert die Leasing-Markierung innerhalb der Flugzeugkarte.
+- HT als Nächstes. Leere Monatsbilanz kürzen und freigegebene Bilder einbinden. iPad-Spieltest und Freigabe des Umfangs stehen aus.
+- NK 8/9. NK-044 mit den Ausbaubildern liegt zur Prüfung vor.
 
 - 30.11. · NK 8/9 mit NK-040. Endlos wächst ab Nacht 10. Die Morgenbilanz zeigt den Burgverlauf. Die mittlere Bot-Partie endet nach rund 25 Minuten.
 - NK als Nächstes: Kamera nach dem Ostmark-Tutorial. Für die iPad-Freigabe und den Einbau der neuen Gelände-Bilder stehen Prüfungen aus.
@@ -23,9 +23,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-037 zeigt laufende Anschlussfristen einzeilig. Neue Städte melden sich mit ihrer Kartenfarbe.
 - HT als Nächstes: die erste Ankunft in Berlin–Paris. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
 - NK 8/9. Die iPad-Freigabe steht aus.
-
-- 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-036 liefert die freigegebenen Flughafen-Bilder und Vorher-Nachher-Werte für den nächsten Ausbau.
-- Als Nächstes folgen besser lesbare Stadthinweise. Mauritz’ Entscheidung zum v1.0-Umfang und der iPad-Spieltest stehen aus.
 
 - 30.11. · NK 8/9 mit NK-038. Die vier Turmpfade, der Steinmetz und die Steinmauer sind auf Karte und Ausbaukarte erkennbar. Wald und Steinbruch zeigen ihre Vorteile in der Morgenbilanz.
 - Als Nächstes folgt NK-039 für Kronland ab Nacht 5. Der iPad-Spieltest bleibt Voraussetzung für die Freigabe.
