@@ -2107,7 +2107,7 @@ export function createUI(root, handlers) {
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
     setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
       const sec = cover ? Math.round(cover.seconds) : null;
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, more, supply]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, more, supply]);
       if (key === lastPreview) return;
       lastPreview = key;
       const sum = previewSummary(items, cover, supply);
@@ -2145,7 +2145,7 @@ export function createUI(root, handlers) {
             : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s`
               : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
           // SL-041: with an ammo shortage in the forecast the supply step comes first (coverStep).
-          ...(step.advice ? [el('small', { class: 'act' }, COVER_ADVICE[step.advice])] : []),
+          ...(step.advice ? [el('small', { class: 'act' }, step.text ?? COVER_ADVICE[step.advice])] : []),
           // QA 2026-12-02: idle gold before the wave, not only in the report after the lost lives.
           ...(step.gold ? [el('small', { class: 'act gold' }, coverGoldText(step.gold))] : []))] : []),
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?

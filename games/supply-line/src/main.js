@@ -1183,6 +1183,27 @@ function updateCover(now) {
 }
 
 /**
+ * QA 2026-12-02 (Kohlental W8): what a new crossbow needs that the chain does not make (fixFor), or null. The wave
+ * preview checks it before it advises a tower, so its advice never makes the forecast worse.
+ */
+const xfix = { of: null, key: '', needs: null, fix: null }; // cache: buildings and forecast change seldom
+function crossbowFix() {
+  const needs = forecastNeeds();
+  if (xfix.of !== state || xfix.key !== cover.key || xfix.needs !== needs) {
+    Object.assign(xfix, { of: state, key: cover.key, needs, fix: ammoBalance(state, 'crossbow', needs)?.fix ?? null });
+  }
+  return xfix.fix;
+}
+
+/** Cover hint for the wave preview, with ammoFix when the advice is a crossbow. */
+function coverView() {
+  const c = cover.shown;
+  if (c?.advice !== 'crossbow') return c;
+  const ammoFix = crossbowFix();
+  return ammoFix ? { ...c, ammoFix } : c;
+}
+
+/**
  * QA 2026-12-02 (Kohlental W4): the build hint and the wave preview say the same about the supply. The per-minute
  * balance is a long-term estimate; with a forecast of the next wave that shows no empty tower the hint is amber
  * „knapp“ (stocks carry the next wave), red „zu wenig“ only when the forecast shows empty towers.
@@ -1252,7 +1273,8 @@ function supplyPreview(st) {
     const hint = f.ok ? FORECAST_OK_HINT : supplyAdvice(st, f);
     // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
     if (f.lives > 0) {
-      const cause = livesCause(f, fireStep(st), !!cover.shown?.low);
+      const step = fireStep(st);
+      const cause = livesCause(f, step, !!cover.shown?.low, step === 'crossbow' ? crossbowFix() : null);
       return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastLine(f), cause, hint: f.ok ? null : hint,
         need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
     }
@@ -1408,7 +1430,7 @@ function updateUI() {
     // SL-041: the report of the last wave points to the preview as soon as the forecast gives the step.
     const nf = nextForecast();
     if (nf && ui.reportShownWave() === state.wave) ui.setReportLink(forecastLink(nf));
-    ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown, countChange(state.wave + 1, state), supplyPreview(state));
+    ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), coverView(), countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);

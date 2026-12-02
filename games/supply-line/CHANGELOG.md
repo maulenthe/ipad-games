@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.3 – 2026-12-02 · Ein Rat macht die Prognose nie schlechter
+- **Grüne Prognose = kein Bau-Rat:** Zeigt die Vorschau „Prognose: Nachschub reicht“, sagt „In Reichweite“ nur noch „knapp“. Sie rät dann keine neue Armbrust und nennt kein freies Gold für Türme. Ein Depot-Rat bleibt (es kostet keine Munition).
+- **Erst Bolzen, dann Armbrust:** Rät die Vorschau zu einer Armbrust, prüft sie vorher, ob deine Fabriken genug Bolzen für den neuen Turm machen. Sonst sagt sie zuerst, was fehlt, z. B. „Zuerst +1 Sägewerk, +1 Werkstatt (60 Gold), dann eine Armbrust“.
+- Dasselbe gilt für die Zeile unter „Prognose: −N ♥“: „Zu wenig Feuerkraft, Bolzen knapp: zuerst …, dann eine Armbrust“.
+
 ## v0.76.2 – 2026-12-02 · Talente mit echten Zahlen
 - **Ziel-Karte sagt, was jedes Talent tut:** Tippe in der Partie auf das Ziel oben. Unter „Kommandant“ steht je Talent eine Zeile mit der Zahl vorher → nachher, z. B. „Weites Netz: Netzradius HQ 4 → 4,5 Felder“. Bei vielen Talenten kannst du die Liste scrollen.
 - **Startgold passt zur Schwierigkeit:** Talentbaum und Ziel-Karte zeigen das Startgold der gewählten Schwierigkeit („Startgold Leicht 320 → 360 Gold“).

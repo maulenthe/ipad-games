@@ -10,6 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Nächstes Item:** Keins ohne Auftrag. Talente je Ast gemessen (`BALANCE.md`, 02.12. 11:30): jeder volle Ast hilft auf 4–5 Karten, Ausreißer einzelner Knoten sind Tempo-Effekte des starren Bots, Werte bleiben. Kommandant-Bildschirm bei 1180 × 820 geprüft (kein Befund). Nächste Session: nur QA-, Art- oder Gesellschafter-Befunde abarbeiten (kein Politur-Paket ohne Befund, CEO 02.12.). Ohne Befund: Session ohne Änderung beenden. v1.2 (neue Kette) erst nach Freigabe (Frage an Mauritz im Bericht 02.12.).
+> **Stand v0.76.3:** Ein Rat macht die Prognose nie schlechter (QA Kohlental W8, Spielgefühl): `coverStep` in `wavebar.js` gibt bei grüner Prognose (`supply.forecast && supply.ok`) keinen Turm-Rat und kein freies Gold; Armbrust-Rat prüft `ammoBalance(…, 'crossbow', forecastNeeds()).fix` (`crossbowFix` mit Cache, `coverView` in `main.js`) → Rat `chain` mit `chainFirst`; `livesCause(…, ammoFix)` ebenso. Test `advice-safe.test.js`.
 > **Stand v0.76.2:** Talente mit echten Zahlen (QA 02.12., Lesbarkeit): `nodeDelta(id, difficulty)` (Startgold je Schwierigkeit, Label „Startgold Leicht“), `commanderModel(…, difficulty)`, `matchTalents`/`talentRows(talents, difficulty)` mit `items` (Name, Label, Vorher → Nachher) je Talent; Ziel-Karte eine Zeile je Talent, Karte höchstens Bildschirmhöhe, Liste `.cmd-match` scrollt, 380 px breit; `levelWithTalents` für Hauptmenü- und Kampagnen-Text. Test in `match-talents.test.js`.
 > **Stand v0.76.1:** Talentbaum in Ast-Farben (Art 02.12., Grafik, Lesbarkeit): `THEME.branch` (Logistik `ok`, Industrie `copper`, Feuerkraft `brass`) als `--branch` je Spalte; Linie 3 px durch die Kreise (`::before`/`::after`, Farbe bis zum letzten genommenen Knoten über `:has(+ .on)`); Zustände `on`/`open`/`poor`/`locked` mit grauen Zahlen; Ast-Balken (`max` im Modell); Menü-Knopf mit `commanderModel().top` (28 px). Test in `commander.test.js`.
 > **Stand v0.76.0:** Kommandant in der Partie (Grafik, Lesbarkeit, Motivation): `matchTalents`, `talentRows` (je Ast eine Zeile, höchstens 3), `talentBadge` in `commander.js`; `hudGoal` → `goalModel({ talents })` → Schild `.goal-cmd` im Ziel-Knopf („15 Talente“ mit Ast-Icon); Ziel-Karte `.cmd-match` (`goalText` in `main.js`, `showGoalCard` in `ui.js`). Geprüft bei 1180 × 820 mit allen 15 Talenten (Karte passt). Test `match-talents.test.js`.
@@ -236,6 +237,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA-Befund Rat der Vorschau verschlechtert die Prognose: kein Turm-Rat bei grüner Prognose, Bolzen-Check vor der Armbrust, Test `advice-safe.test.js`. (v0.76.3)
 - QA-Befund Talente in der Partie ohne Wirkung, Startgold falsch: Zeile je Talent, Werte je Schwierigkeit, Test in `match-talents.test.js`. (v0.76.2)
 - Art-Befund Talentbaum grau und ohne Äste: Ast-Farben, Linie, Zustände, Menü-Icon, Test in `commander.test.js`. (v0.76.1)
 - Balance-Auftrag Lagerhaus und Depot III: aus den Kampagnen-Bäumen, Test in `campaign-maps.test.js`. (v0.72.2)
