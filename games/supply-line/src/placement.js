@@ -66,17 +66,59 @@ export function placementPreview(state, type, col, row) {
  * Prefers the right side of the building, then the left, then above; always inside the free screen area.
  * Returns { x, y, w, h, ok, cost, breaks } (x, y = top-left corner; breaks: QA 2026-12-01, the button warns
  * in red „★ verlieren“ when this build breaks the map challenge).
+ * QA 2026-12-02: with `covers(x, y, w, h)` (true = the rect lies over a tile where the chosen building may stand)
+ * the button tries right, below, above, left and takes the first side that covers no such tile, then the same
+ * sides one tile (`tile` px) further away. A tap on a free building tile then always moves the preview.
  */
-export function confirmPlace(a, b, viewW, viewH, ok, cost, breaks = false) {
+export function confirmPlace(a, b, viewW, viewH, ok, cost, breaks = false, covers = null, tile = 0) {
   const C = { ...CONFIG.buildConfirm, w: breaks ? CONFIG.buildConfirm.wWarn : CONFIG.buildConfirm.w };
+  const out = (x, y) => ({ x: Math.round(x), y: Math.round(y), w: C.w, h: C.h, ok, cost, breaks: !!breaks });
+  const clampX = (x) => Math.max(C.margin, Math.min(viewW - C.margin - C.w, x));
+  const clampY = (y) => Math.max(C.top, Math.min(viewH - C.bottom - C.h, y));
+  const midX = (a.x + b.x) / 2;
   const midY = (a.y + b.y) / 2;
+  if (covers) {
+    for (const extra of tile > 0 ? [0, tile] : [0]) {
+      const sides = [
+        [b.x + C.gap + extra, midY - C.h / 2], // right
+        [midX - C.w / 2, b.y + C.gap + extra], // below
+        [midX - C.w / 2, a.y - C.gap - extra - C.h], // above
+        [a.x - C.gap - extra - C.w, midY - C.h / 2], // left
+      ];
+      for (const [sx, sy] of sides) {
+        const x = clampX(sx);
+        const y = clampY(sy);
+        if (x < b.x && x + C.w > a.x && y < b.y && y + C.h > a.y) continue; // pushed onto the building
+        if (!covers(x, y, C.w, C.h)) return out(x, y);
+      }
+    }
+  }
   let x = b.x + C.gap;
   let y = midY - C.h / 2;
   if (x + C.w > viewW - C.margin) x = a.x - C.gap - C.w; // no room on the right: left side
-  if (x < C.margin) { x = (a.x + b.x) / 2 - C.w / 2; y = a.y - C.gap - C.h; } // no room on either side: above
-  x = Math.max(C.margin, Math.min(viewW - C.margin - C.w, x));
-  y = Math.max(C.top, Math.min(viewH - C.bottom - C.h, y));
-  return { x: Math.round(x), y: Math.round(y), w: C.w, h: C.h, ok, cost, breaks: !!breaks };
+  if (x < C.margin) { x = midX - C.w / 2; y = a.y - C.gap - C.h; } // no room on either side: above
+  return out(clampX(x), clampY(y));
+}
+
+/**
+ * QA 2026-12-02: does the screen rect (x, y, w, h) lie over a tile where the chosen building may stand?
+ * `toTile(sx, sy)` maps screen px to tile coordinates (fractions allowed), `canBuild(col, row)` is the placement check.
+ * Tiles of the pinned preview itself (`pin` = { col, row, size }) do not count.
+ */
+export function coversBuildable(x, y, w, h, toTile, canBuild, pin = null) {
+  const p = toTile(x, y);
+  const q = toTile(x + w, y + h);
+  const c0 = Math.floor(p.col);
+  const r0 = Math.floor(p.row);
+  const c1 = Math.ceil(q.col) - 1;
+  const r1 = Math.ceil(q.row) - 1;
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      if (pin && c >= pin.col && c < pin.col + pin.size && r >= pin.row && r < pin.row + pin.size) continue;
+      if (canBuild(c, r)) return true;
+    }
+  }
+  return false;
 }
 
 /**

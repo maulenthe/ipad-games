@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.4 – 2026-12-02 · Der ✓-Knopf gibt den Platz frei
+- **Bauen mit ✓:** Der Knopf „✓ Bauen“ liegt nie mehr auf einem Feld, auf dem das gewählte Gebäude stehen darf. Wählst du ein Sägewerk und tippst auf ein Waldfeld, kannst du danach jedes andere Waldfeld antippen. Die Vorschau springt dann dorthin, es wird nichts gebaut.
+- Vorher lag der Knopf oft genau auf dem nächsten Waldfeld. Ein Tipp dort baute sofort auf dem alten Feld und kostete Gold.
+- Der Knopf sucht seinen Platz in dieser Reihenfolge: rechts, unten, oben, links. Ist keine Seite frei, rückt er ein Feld weiter weg.
+
 ## v0.69.3 – 2026-12-02 · Messingküste: Ausbau lohnt sich
 - **Welle 12 an der Messingküste:** Die ersten Panzerkäfer kommen jetzt erst in Welle 13. So hast du eine Welle Zeit für deinen ersten Mörser.
 - Vorher kostete jeder Turm-Ausbau vor Welle 12 die Partie fast: Wer Gold in Ausbau steckte, behielt nur 2 Leben. Jetzt behält dieselbe Verteidigung 14 Leben. Auf Eisern gewinnt sie knapp, vorher fiel sie in Welle 12.

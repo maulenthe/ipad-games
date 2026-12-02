@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { confirmPlace, buildTap } from '../src/placement.js';
+import { confirmPlace, buildTap, coversBuildable } from '../src/placement.js';
+import { checkPlacement } from '../src/sim/buildings.js';
 import { createState } from '../src/sim/state.js';
 
 const C = CONFIG.buildConfirm;
@@ -53,4 +54,37 @@ test('tap on an own building in build mode selects it, a free tile pins the prev
   for (let r = 0; r < 30 && !free; r++) for (let c = 0; c < 30 && !free; c++) if (!buildTap(s, c, r).select) free = { c, r };
   assert.ok(free);
   assert.deepEqual(buildTap(s, free.c, free.r), { pin: true });
+});
+
+// QA 2026-12-02 (Tutorial 2/10): the ✓ button lay on the next forest tile, and a tap there built on the old tile.
+test('✓ never covers a tile where the chosen building may stand (forest next to the HQ)', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  const T = CONFIG.world.tile;
+  const { cols, rows } = s.world;
+  const canBuild = (c, r) => c >= 0 && r >= 0 && c < cols && r < rows && checkPlacement(s, 'sawmill', c, r).ok;
+  for (const zoom of [0.8, 1, 1.4]) {
+    const cam = { x: 11.5 * T, y: 8.5 * T };
+    const toScreen = (c, r) => ({ x: (c * T - cam.x) * zoom + W / 2, y: (r * T - cam.y) * zoom + H / 2 });
+    const toTile = (sx, sy) => ({ col: ((sx - W / 2) / zoom + cam.x) / T, row: ((sy - H / 2) / zoom + cam.y) / T });
+    for (const [col, row] of [[11, 8], [12, 8], [11, 7], [12, 9]]) {
+      assert.ok(canBuild(col, row), `forest tile ${col},${row}`);
+      const pin = { col, row, size: 1 };
+      const covers = (x, y, w, h) => coversBuildable(x, y, w, h, toTile, canBuild, pin);
+      const a = toScreen(col, row);
+      const b = toScreen(col + 1, row + 1);
+      const p = confirmPlace(a, b, W, H, true, 30, false, covers, T * zoom);
+      assert.ok(!covers(p.x, p.y, p.w, p.h), `zoom ${zoom}, ${col},${row}: ✓ lies on a free forest tile`);
+      assert.ok(!overlaps(p, a, b), 'never on the building');
+      assert.ok(inside(p), 'inside the free screen area');
+    }
+  }
+});
+
+test('✓ prefers right, then below: a free side keeps the old place', () => {
+  const a = { x: 400, y: 300 };
+  const b = { x: 448, y: 348 };
+  assert.equal(confirmPlace(a, b, W, H, true, 40, false, () => false, 48).x, b.x + C.gap);
+  const rightBlocked = (x) => x >= b.x;
+  const p = confirmPlace(a, b, W, H, true, 40, false, (x, y, w) => rightBlocked(x) && x + w > b.x && y < b.y, 48);
+  assert.ok(p.y >= b.y + C.gap, 'below the building');
 });

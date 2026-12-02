@@ -32,7 +32,7 @@ import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit } from './sim/challenge.js';
-import { placementPreview, confirmPlace, buildTap } from './placement.js';
+import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase } from './sim/showcase.js';
@@ -591,7 +591,12 @@ function confirmSpot() {
   if (!tool || !ghost?.pinned || ui.isTitleOpen()) return null;
   const a = worldToScreen(cam, ghost.col * T, ghost.row * T);
   const b = worldToScreen(cam, (ghost.col + ghost.size) * T, (ghost.row + ghost.size) * T);
-  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, def(tool).cost, ghost.breaks);
+  // QA 2026-12-02: the button never lies on a tile where the chosen building may stand.
+  const { cols, rows } = state.world;
+  const canBuild = (c, r) => c >= 0 && r >= 0 && c < cols && r < rows && (validGrid ? validGrid[r * cols + c] === 1 : checkPlacement(state, tool, c, r).ok);
+  const toTile = (sx, sy) => { const w = screenToWorld(cam, sx, sy); return { col: w.x / T, row: w.y / T }; };
+  const covers = (x, y, w, h) => coversBuildable(x, y, w, h, toTile, canBuild, ghost);
+  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, def(tool).cost, ghost.breaks, covers, T * cam.zoom);
 }
 
 // SL-023: depot suggestions while a depot is chosen; supply route of the selected tower (refreshed a few times per second).
