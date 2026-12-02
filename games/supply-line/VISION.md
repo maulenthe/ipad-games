@@ -203,8 +203,8 @@ und würde das Balancing aller 40 Wellen verschieben. Die Halle wirkt stattdesse
 
 | Regel | Wert (in `config.js`) |
 |---|---|
-| Freischaltung | Forschung **„Wartung“** (Logistik, 110 FP, braucht „Kette B“) |
-| Kosten | 90 Gold, Reiter „Türme“ |
+| Freischaltung | Forschung **„Wartung“** (Logistik, 60 FP, braucht „Kette B“) |
+| Kosten | 60 Gold, Reiter „Türme“ |
 | Umkreis | 3 Felder. Ein Turm bekommt nur die Wartung der **nächsten** Halle im Netz. Mehrere Hallen addieren sich nicht. |
 | Gut | **Eisen** (Eingang 4). 1 Eisen reicht für 30 s Wellenzeit. Die Halle verbraucht nur Eisen, wenn eine Welle läuft und ein Turm im Umkreis steht. |
 | Modus **Schnellfeuer** | +25 % Feuerrate. Jeder Schuss braucht 20 % weniger Munition, die Munition pro Minute bleibt gleich. |

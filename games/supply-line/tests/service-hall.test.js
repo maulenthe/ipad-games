@@ -13,6 +13,7 @@ import { serialize, deserialize } from '../src/sim/save-format.js';
 import { placementPreview } from '../src/placement.js';
 import { tipCandidates } from '../src/hints.js';
 import { DT, run, playBot, solidD } from './helpers.js';
+import { BOTH_E } from './bots-eisen.js';
 import { checkPlacement } from '../src/sim/buildings.js';
 import { def, centerOf } from '../src/sim/network.js';
 
@@ -212,7 +213,7 @@ function addHalls(s, n, mode) {
 }
 
 test('balance: the solid bot with 3 halls in Sparbetrieb wins wave 40 (Kohlental), the halls use iron', () => {
-  // Without halls this bot wins with 3 lives (core-loop / longrun tests). Halls cost 90 gold, 110 FP and iron.
+  // Without halls this bot wins with 3 lives (core-loop / longrun tests). Halls cost gold, FP and iron.
   const orders = solidD();
   orders.splice(orders.findIndex((o) => o[1] === 'chainC') + 1, 0, ['research', 'service']);
   const s = playBot(orders, { spend: true, onWave: (st) => addHalls(st, 3, 'save') });
@@ -221,4 +222,21 @@ test('balance: the solid bot with 3 halls in Sparbetrieb wins wave 40 (Kohlental
   assert.ok(s.lives >= 3, `lives ${s.lives}`);
   assert.equal(halls.length, 3);
   assert.ok(halls.every((h) => h.used.iron >= 20), `iron ${halls.map((h) => h.used.iron)}`);
+});
+
+test('SL-036 balance: Eisenkessel – 2 halls in Sparbetrieb pay off (at least the lives of the same bot without halls)', () => {
+  // Balance 2026-12-02: at 90 gold / 110 FP the halls came in wave 12 and the bot lost. Research „Wartung“ right after
+  // the lab, one hall per front after the second colliery, both in Sparbetrieb.
+  const opts = { mapId: 'eisenkessel', rules: 'campaign', spend: true };
+  const base = playBot(BOTH_E, opts);
+  const orders = BOTH_E.slice();
+  orders.splice(orders.findIndex((o) => o[0] === 'colliery' && o[1] === 21) + 1, 0, ['servicehall', 18, 10], ['servicehall', 19, 16]);
+  orders.splice(orders.findIndex((o) => o[0] === 'lab') + 1, 0, ['research', 'service']);
+  const s = playBot(orders, { ...opts, onWave: (st) => {
+    for (const b of st.buildings) if (b.type === 'servicehall' && b.mode !== 'save') applyAction(st, { type: 'setService', id: b.id, mode: 'save' });
+  } });
+  assert.equal(base.phase, 'won');
+  assert.equal(s.phase, 'won');
+  assert.equal(s.buildings.filter((b) => b.type === 'servicehall').length, 2);
+  assert.ok(s.lives >= base.lives, `mit Hallen ${s.lives} ♥, ohne ${base.lives} ♥`);
 });

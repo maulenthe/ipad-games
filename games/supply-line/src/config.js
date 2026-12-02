@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.70.1',
+  version: '0.70.2',
 };
 
 export const CONFIG = {
@@ -468,8 +468,10 @@ export const CONFIG = {
     // SL-014 (VISION §6): maintains the towers in its radius with iron. A tower is served only by
     // the nearest hall in reach. 1 iron lasts ironSeconds of wave time (only while it serves a tower).
     // Modes: interval / rate (fires faster) and ammo per shot × ammo.
+    // SL-036 (Balance 2026-12-02): cost 90 → 60 and research 110 → 60 FP – before, the hall came too late
+    // to pay off in the campaign (Eisenkessel BOTH_E + 2 halls Sparbetrieb: 90/110 N W12, 60/60 S 15 ♥, no halls S 13 ♥).
     servicehall: {
-      name: 'Wartungshalle', short: 'Wartung', size: 1, cost: 90, category: 'tuerme', tech: 'service',
+      name: 'Wartungshalle', short: 'Wartung', size: 1, cost: 60, category: 'tuerme', tech: 'service',
       support: { radius: 3 },
       service: {
         ironSeconds: 30,
@@ -531,7 +533,7 @@ export const CONFIG = {
       depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Baue Depots und HQ auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.' },
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },
       depot3: { branch: 'logistik', name: 'Depot III', cost: 150, requires: ['depot2'], desc: 'Baue Depots und HQ auf Stufe III aus: noch mehr Netzradius und Durchsatz.' },
-      service: { branch: 'logistik', name: 'Wartung', cost: 110, requires: ['chainB'], desc: 'Schaltet die Wartungshalle frei. Sie macht Türme mit Eisen schneller oder sparsamer.' },
+      service: { branch: 'logistik', name: 'Wartung', cost: 60, requires: ['chainB'], desc: 'Schaltet die Wartungshalle frei. Sie macht Türme mit Eisen schneller oder sparsamer.' },
       ammoEff: { branch: 'feuerkraft', name: 'Sparmunition', cost: 90, requires: [], desc: 'Türme verbrauchen 20 % weniger Munition.' },
       reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
       signal: { branch: 'feuerkraft', name: 'Signaltechnik', cost: 100, requires: [], desc: 'Schaltet den Signalturm frei: +15 % Reichweite für Türme im Umkreis.' },

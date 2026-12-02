@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.70.2 – 2026-12-02 · Die Wartungshalle lohnt sich
+- **Wartungshalle günstiger:** Sie kostet 60 statt 90 Gold, die Forschung „Wartung“ 60 statt 110 FP.
+- Vorher kam die Halle in der Kampagne erst in Welle 10–12 und kostete mehr, als sie brachte. Jetzt hast du sie zur Mitte der Partie.
+- Gemessen auf Eisenkessel: Zwei Hallen im Sparbetrieb (eine je Front) gewinnen mit 15 ♥, ohne Hallen mit 13 ♥. Zum alten Preis ging die Partie in Welle 12 verloren.
+
 ## v0.70.1 – 2026-12-02 · Die Ausbau-Karte rechnet mit der Kette
 - **Ausbau-Karte im Turm-Panel zeigt die Bilanz der Kette:** Braucht ein Ausbau mehr Munition, steht unter der Karte „Kette 60/min“ und „Bedarf 345 → 363“. Darunter grün „reicht“ oder orange „zu wenig → +1 Sägewerk“.
 - Das sind dieselben Zahlen wie im Bau-Hinweis. Du siehst vor dem Kauf, ob deine Kette den Ausbau trägt.
