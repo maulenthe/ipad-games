@@ -503,10 +503,16 @@ textarea {
 .route-choices .row b, .hub-quote .row b { flex: none; }
 .development-node.leading { border-color: var(--c-good); background: var(--c-paper); }
 .profile-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.profile-cards section { border: 1px solid var(--c-panelLine); border-radius: var(--r-panel); padding: 10px; }
+.profile-cards section { display: flex; flex-direction: column; border: 1px solid var(--c-panelLine); border-radius: var(--r-panel); padding: 12px; }
 .profile-cards h3 { margin: 0; }
 .profile-cards dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 8px 0; }
 .profile-cards dd { margin: 0; font-weight: 700; }
+.profile-cards section > .btn { margin-top: auto; }
+.profile-advantage { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: var(--c-accent); font-weight: 700; }
+.profile-outlook { display: grid; gap: 4px; padding: 8px 10px; margin-bottom: 12px; border-radius: var(--r-panel); background: var(--c-paper); }
+.profile-outlook progress { display: block; width: 100%; height: 8px; accent-color: var(--c-accent); }
+.profile-cost { margin-top: -4px; }
+
 
 .finance-count {
   align-self: center; flex: none; border-radius: 8px; padding: 1px 4px;

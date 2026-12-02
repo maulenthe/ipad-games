@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { capacity } from '../src/sim/demand.js';
 import { weeklyLeaseFee } from '../src/sim/fleet.js';
-import { developmentImpacts, fleetForecast, hubForecast, priceForecast, profileForecast, routeExpansionForecast } from '../src/sim/route-forecast.js';
+import { developmentImpacts, fleetForecast, hubForecast, priceForecast, profileForecast, routeExpansionForecast, weeklyRouteMarket } from '../src/sim/route-forecast.js';
 import { createNewGame } from '../src/sim/state.js';
-import { act } from './helpers.js';
+import { act, runDays } from './helpers.js';
 
 const atNormalPrice = (state, route) => priceForecast(state, route).find(row => row.tier === 'normal');
 
@@ -17,6 +17,40 @@ test('the profile quote uses the same initial route and shows the price and traf
     assert.equal(low.seats, high.seats, mode);
     assert.ok(low.price < high.price && low.demand > high.demand, mode);
     assert.equal(high.profit, high.revenue - high.costs, mode);
+  }
+});
+
+test('Premium leads with one plane and Billig leads with two on the first two chapters', () => {
+  for (const mode of ['scenario', 'network']) {
+    const low = profileForecast(mode, 'lowCost');
+    const high = profileForecast(mode, 'premium');
+    assert.ok(high.profit > low.profit, mode);
+    assert.ok(low.secondPlane.profit > high.secondPlane.profit, mode);
+    assert.equal(low.secondPlane.cost, CONFIG.planes.turboprop.price, mode);
+    assert.ok(high.outlook.reputation > low.outlook.reputation, mode);
+    assert.equal(low.outlook.demandChange, 0, mode);
+    assert.equal(high.outlook.demandChange, 0, mode);
+    assert.ok(high.outlook.potentialChange > low.outlook.potentialChange, mode);
+  }
+});
+
+test('the four-week outlook reproduces its route, fleet and reputation-dependent bookings', () => {
+  for (const mode of ['scenario', 'transatlantic']) {
+    const quote = profileForecast(mode, 'lowCost');
+    const state = createNewGame(mode, 0, 'lowCost');
+    const { routeId } = act(state, { type: 'openRoute', a: quote.a, b: quote.b });
+    act(state, { type: 'addPlane', routeId, planeType: quote.type });
+    const route = state.routes[0];
+    const start = state.reputation;
+    assert.equal(atNormalPrice(state, route).profit, quote.profit);
+    if (mode === 'transatlantic') assert.equal(quote.secondPlane, null);
+    runDays(state, CONFIG.profilePreviewWeeks * CONFIG.time.daysPerWeek);
+    assert.equal(quote.outlook.reputation, state.reputation);
+    assert.equal(quote.outlook.startReputation, start);
+    const expected = weeklyRouteMarket(state, route).demand;
+    const baseline = weeklyRouteMarket({ ...state, reputation: start }, route).demand;
+    assert.equal(quote.outlook.demandChange, 100 * (expected / baseline - 1));
+    if (mode === 'transatlantic') assert.ok(quote.outlook.demandChange < 0);
   }
 });
 

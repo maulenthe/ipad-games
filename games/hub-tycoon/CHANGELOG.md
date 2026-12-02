@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.33.0 · 2026-12-02 · Wähle dein Profil nach Flottengröße
+
+- Vergleiche Billig und Premium vor der Wahl. Sieh das Routenergebnis mit einem und mit zwei Flugzeugen. Der Preis des zweiten Flugzeugs steht beim Vergleich.
+- Der Vergleich zeigt den voraussichtlichen Ruf nach vier Wochen mit einem Flugzeug. Prüfe, wie der Ruf die Nachfrage beeinflusst und wann das Startlimit greift.
+
 ## v0.32.1 – 2026-12-02 · Pleitewarnung bei naher Gefahr
 
 - Kopfleiste und Finanzen warnen bis zu zwölf Wochen vor einer möglichen Pleite. In der Kampagne zählt nur die Gefahr bis zum letzten Wochenabschluss.

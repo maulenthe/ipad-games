@@ -58,6 +58,7 @@ test('Berlin–Paris takes 20–30 minutes, rewards a direct route, and gives id
     assert.ok(state.tick * dt >= 20 * 60 && state.tick * dt <= 30 * 60);
   }
   for (const seed of [3, 17, 31]) {
+    const stars = new Set();
     for (const profile of ['lowCost', 'premium']) {
       const state = createState(seed, 'scenario', false, profile);
       const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
@@ -65,7 +66,9 @@ test('Berlin–Paris takes 20–30 minutes, rewards a direct route, and gives id
       finish(state, () => assert.ok(applyAction(state, { type: 'addPlane', routeId, planeType: CONFIG.scenario.aircraft }).ok));
       assert.equal(state.planes.length, 2);
       assert.ok(state.over.stars >= 2, profile + ' seed ' + seed);
+      stars.add(state.over.stars);
     }
+    assert.equal(stars.size, 1, `both profiles earn the same stars at seed ${seed}`);
     const idle = createState(seed, 'scenario', false, 'lowCost');
     finish(idle);
     assert.equal(idle.over.stars, 0);

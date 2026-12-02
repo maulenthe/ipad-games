@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.32.1',
+  version: '0.33.0',
 };
 
 const BERLIN_PARIS = {
@@ -146,6 +146,7 @@ export const CONFIG = {
       contract: { name: 'Flottenvertrag', requires: 'widebody', cost: 2, factor: 0.85, desc: 'Die wöchentlichen Flottenkosten sinken um 15 %.' },
     },
   },
+  profilePreviewWeeks: 4,
   profiles: {
     classic: { name: 'Klassisch', fare: 1, demand: 1, reputation: 1 },
     lowCost: { name: 'Billig-Airline', fare: 0.87, demand: 1.18, reputation: 1.08 },
