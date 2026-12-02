@@ -7,13 +7,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.33.1.** Eine sichtbare Anschlussfrist ersetzt die Ankunftsmeldung derselben Stadt. Andere Meldungen bleiben sichtbar.
-- **Flugzeugwahl.** Die Markierung für Kauf, Leasing oder Hangar hat eine eigene Spalte. Die Kosten stehen im Vergleich vor der Auswahl. Spielstandversion 24.
-- **Als Nächstes.** Kürze die leere Monatsbilanz und binde die geprüften Menü- und Konkurrenzbilder ein.
+- **Stand v0.34.0.** Die Route zeigt vor der ersten Monatsbilanz einen Hinweis. Die Wahl von Turboprop und Narrowbody rückt nach oben.
+- **Bilder.** Nordlicht Air nutzt das geprüfte violette Flugzeug. Das Hauptmenü zeigt den Flughafen über dem Streckennetz. Spielstandversion 24.
+- **Als Nächstes.** Kläre das Wertziel für den dritten Stern in Berlin–Paris. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
 
 ## Als Nächstes
 
-1. **Routenpanel.** Kürze die leere Monatsbilanz. Binde die freigegebenen Bilder für Menü und Konkurrenz ein (Art).
+1. **Sternziel.** Erkläre Untergrenze und Ausgabenspielraum in Berlin–Paris (QA).
 2. **Freigabe.** Mauritz entscheidet über Europa plus „Transatlantik“ und spielt auf seinem iPad.
 
 ## Später
@@ -33,6 +33,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-042 Kompakte Routenwahl, Menü-Flughafen und Nordlicht Air – v0.34.0
 - HT-041 Eindeutige Stadtmeldung und lesbare Leasing-Markierung – v0.33.1
 - HT-040 Profilvergleich für ein und zwei Flugzeuge – v0.33.0
 - HT-039 Pleitewarnung bei naher Gefahr – v0.32.1

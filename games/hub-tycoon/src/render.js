@@ -1,6 +1,6 @@
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { openingGoal } from './sim/early-game.js';
-import { drawSprite, loadSprite, planeSpriteNames, terminalSpriteName } from './sprites.js';
+import { drawSprite, loadSprite, planeSpriteNames, rivalPlaneSpriteName, terminalSpriteName } from './sprites.js';
 import { CONFIG } from './config.js';
 import { colorWash, disk, drawAirportFacilities, drawPlaneSymbol } from './drawing.js';
 import { THEME } from './theme.js';
@@ -38,6 +38,7 @@ function ease(t) {
 }
 
 export function createRenderer(canvas) {
+  const rivalSprite = loadSprite(rivalPlaneSpriteName);
   const planeSprites = Object.fromEntries(Object.entries(planeSpriteNames).map(([type, name]) => [type, loadSprite(name)]));
   const terminalSprites = [1, 2, 3].map((level) => loadSprite(terminalSpriteName(level)));
   const ctx = canvas.getContext('2d');
@@ -173,7 +174,7 @@ export function createRenderer(canvas) {
     return state.routes.length % THEME.routes.length;
   }
 
-  function drawPlane(x, y, angle, color, px, type, size = 1) {
+  function drawPlane(x, y, angle, color, px, type, size = 1, sprite = planeSprites[type]) {
     const diameter = CONFIG.ui.planeSpritePx[type] * px * size;
     ctx.save();
     ctx.translate(x, y);
@@ -183,7 +184,7 @@ export function createRenderer(canvas) {
     ctx.shadowOffsetY = 2 * dpr;
     ctx.shadowBlur = 3 * dpr;
     ctx.rotate(Math.PI / 2); // Aircraft sprites face north; the route angle points east at zero.
-    const drawn = drawSprite(ctx, planeSprites[type], 0, 0, diameter);
+    const drawn = drawSprite(ctx, sprite, 0, 0, diameter);
     if (!drawn) {
       ctx.rotate(-Math.PI / 2);
       drawPlaneSymbol(ctx, diameter / 2.5, color, 2 * px);
@@ -228,7 +229,7 @@ export function createRenderer(canvas) {
     const outward = Math.floor(elapsed) % 2 === 0;
     const t = Math.min(1, (elapsed % 1) * cycle / flight);
     arcPoint(outward ? a : b, outward ? b : a, t, tmp, L.rivalArcBend);
-    drawPlane(tmp.x, tmp.y, tmp.angle, K.rival, px, model);
+    drawPlane(tmp.x, tmp.y, tmp.angle, K.rival, px, model, 0.8, rivalSprite);
   }
 
   function drawPlanes(state, px) {

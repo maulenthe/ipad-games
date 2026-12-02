@@ -11,9 +11,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
-- 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-041 zeigt Anschlussfristen einmal und platziert die Leasing-Markierung innerhalb der Flugzeugkarte.
-- HT als Nächstes. Leere Monatsbilanz kürzen und freigegebene Bilder einbinden. iPad-Spieltest und Freigabe des Umfangs stehen aus.
-- NK 8/9. NK-044 mit den Ausbaubildern liegt zur Prüfung vor.
+- 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-042 schafft Platz für die Flugzeugwahl und zeigt das Flughafenbild und Nordlicht Air.
+- HT als Nächstes. Sternziel in Berlin–Paris klären. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
+- NK 8/9. NK-045 zeigt die Truppenfiguren und Kasernenwerte. Der PR liegt zur Prüfung vor.
 
 - 30.11. · NK 8/9 mit NK-040. Endlos wächst ab Nacht 10. Die Morgenbilanz zeigt den Burgverlauf. Die mittlere Bot-Partie endet nach rund 25 Minuten.
 - NK als Nächstes: Kamera nach dem Ostmark-Tutorial. Für die iPad-Freigabe und den Einbau der neuen Gelände-Bilder stehen Prüfungen aus.
