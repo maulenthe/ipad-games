@@ -9,7 +9,7 @@ import { endlessPressure } from './sim/waves.js';
 import { buildOptions, conquestBenefits, conquestInfo } from './sim/actions.js';
 import { synergyBonus } from './sim/synergies.js';
 import { councilReason, hasDecree } from './sim/council.js';
-import { buildCostOf, buildRequirement, rebuildCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
+import { buildCostOf, buildRequirement, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 
 /** German number format (1.250 / 0,6). */
 export const fmt = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
@@ -313,6 +313,7 @@ export function createUI(root, handlers) {
           el('span', { class: 'report-region-copy' },
             el('b', {}, feature.icon + ' ' + region.name),
             el('span', {}, fmt(info.cost.gold) + ' Gold · ' + fmt(info.cost.troops) + ' Truppen'),
+            el('small', {}, '🪙 +' + fmt(info.loot) + ' Gold Beute'),
             el('small', {}, details + ' mit ' + CONFIG.buildings[benefit.building].name)));
       })));
   }
@@ -571,8 +572,8 @@ export function createUI(root, handlers) {
       if (!b.ruined && b.level > 1) {
         const alternate = Object.keys(CONFIG.upgrades[b.type]).find(path => path !== b.path);
         if (alternate) {
-          const def = buildingDef(b.type,b.level,alternate);
-          const cost = Math.ceil(def.cost * CONFIG.placement.refitFactor);
+          const def = buildingDef(b.type, b.level, alternate);
+          const cost = refitCostOf(b, alternate);
           body.push(el('button', { class: `btn option upgrade-option${state.gold >= cost ? '' : ' poor'}`,
             onclick: () => handlers.onRefit(slot.id, alternate) },
             buildingIcon(b.type, def, alternate),
@@ -763,7 +764,7 @@ export function createUI(root, handlers) {
       if (citadel) {
         const max = CONFIG.campaigns.citadel.targetLevel;
         const goal = castleLevel === 0 ? 'Erobere Kronstein. Baue einen Steinmetz.'
-          : castleLevel < max ? 'Baue den Steinmetz aus.' : 'Halte bis nach Nacht 10.';
+          : castleLevel < max ? 'Wähle Burgbau am Steinmetz.' : 'Halte bis nach Nacht 10.';
         objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
       } else if (total === null) {
         const survived = 'Endlos · Überstanden: ' + fmt(state.night - 1);

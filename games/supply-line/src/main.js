@@ -6,7 +6,7 @@ import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
-import { commanderModel, matchTalents, talentBadge, talentRows } from './commander.js';
+import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
@@ -343,9 +343,10 @@ function titleModel() {
     next: { id: next, name: mapName(next) },
     difficulty: l.id,
     diffName: l.name,
-    levels: CONFIG.difficulty.order.map((d) => level(d)),
+    // QA 2026-12-02: blurbs name the real start gold („260 Gold + 40 Startkapital“)
+    levels: CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
     stars: starTotal(meta.stars, l.id),
-    talents: commanderModel(meta.stars, meta.talents),
+    talents: commanderModel(meta.stars, meta.talents, l.id),
   };
 }
 
@@ -367,12 +368,12 @@ const ui = createUI(document.getElementById('ui'), {
     records: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, recordText(recordOf(meta.best, id, d))])),
   })),
   suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap),
-  difficulties: () => CONFIG.difficulty.order.map((d) => level(d)),
+  difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
   currentDifficulty: () => meta.difficulty,
   onDifficulty(id) { meta.difficulty = difficultyId(id); saver.saveMeta(meta); },
   titleModel,
   // v1.1 Kommandant (VISION §0.3): the tree, take/give back a talent, give back all. Saved in meta.talents.
-  commanderModel: () => commanderModel(meta.stars, meta.talents),
+  commanderModel: () => commanderModel(meta.stars, meta.talents, meta.difficulty),
   onTalent(id) {
     meta.talents = validTalents(toggleTalent(meta.talents, talentPoints(meta.stars), id), talentPoints(meta.stars));
     saver.saveMeta(meta);
@@ -407,8 +408,8 @@ const ui = createUI(document.getElementById('ui'), {
       st ? { on: g.marks.challenge, text: `Herausforderung: ${st.text} · ${challengeProgress(st)}`, bad: st.broken } : { on: true, text: 'Keine Herausforderung auf dieser Karte' },
     ];
     // Kommandant: the goal card lists the talents of this match with their effect (or how to get some).
-    const talents = matchTalents(state.talents);
-    const cmd = { talents, talentRows: talentRows(state.talents), none: talents.length ? null
+    const talents = matchTalents(state.talents, state.difficulty);
+    const cmd = { talents, talentRows: talentRows(state.talents, state.difficulty), none: talents.length ? null
       : state.mode === 'campaign' ? 'Keine Talente in dieser Partie. Jeder Stern gibt 1 Talentpunkt: Hauptmenü → Kommandant.' : 'Keine Talente in dieser Partie.' };
     if (g.endless || g.done > g.total) return { title: 'Endlos', text: 'Du hast die Karte gewonnen. Halte so lange durch, wie du kannst.', stars, ...cmd };
     const bosses = g.bossWaves.map((w) => `Welle ${w}: ${bossNameOf(w)}`).join(', ');
@@ -1182,6 +1183,27 @@ function updateCover(now) {
 }
 
 /**
+ * QA 2026-12-02 (Kohlental W8): what a new crossbow needs that the chain does not make (fixFor), or null. The wave
+ * preview checks it before it advises a tower, so its advice never makes the forecast worse.
+ */
+const xfix = { of: null, key: '', needs: null, fix: null }; // cache: buildings and forecast change seldom
+function crossbowFix() {
+  const needs = forecastNeeds();
+  if (xfix.of !== state || xfix.key !== cover.key || xfix.needs !== needs) {
+    Object.assign(xfix, { of: state, key: cover.key, needs, fix: ammoBalance(state, 'crossbow', needs)?.fix ?? null });
+  }
+  return xfix.fix;
+}
+
+/** Cover hint for the wave preview, with ammoFix when the advice is a crossbow. */
+function coverView() {
+  const c = cover.shown;
+  if (c?.advice !== 'crossbow') return c;
+  const ammoFix = crossbowFix();
+  return ammoFix ? { ...c, ammoFix } : c;
+}
+
+/**
  * QA 2026-12-02 (Kohlental W4): the build hint and the wave preview say the same about the supply. The per-minute
  * balance is a long-term estimate; with a forecast of the next wave that shows no empty tower the hint is amber
  * „knapp“ (stocks carry the next wave), red „zu wenig“ only when the forecast shows empty towers.
@@ -1251,7 +1273,8 @@ function supplyPreview(st) {
     const hint = f.ok ? FORECAST_OK_HINT : supplyAdvice(st, f);
     // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
     if (f.lives > 0) {
-      const cause = livesCause(f, fireStep(st), !!cover.shown?.low);
+      const step = fireStep(st);
+      const cause = livesCause(f, step, !!cover.shown?.low, step === 'crossbow' ? crossbowFix() : null);
       return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastLine(f), cause, hint: f.ok ? null : hint,
         need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
     }
@@ -1407,7 +1430,7 @@ function updateUI() {
     // SL-041: the report of the last wave points to the preview as soon as the forecast gives the step.
     const nf = nextForecast();
     if (nf && ui.reportShownWave() === state.wave) ui.setReportLink(forecastLink(nf));
-    ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown, countChange(state.wave + 1, state), supplyPreview(state));
+    ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), coverView(), countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);

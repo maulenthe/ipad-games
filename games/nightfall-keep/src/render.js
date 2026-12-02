@@ -32,6 +32,7 @@ export function createRenderer(canvas) {
   const palisadeSprite = loadSprite('palisade');
   const barracksSprite = loadSprite('barracks');
   const castleSprite = loadSprite('keep-castle');
+  const castleUpgrades = [null, null, loadSprite('keep-castle-2-v2'), loadSprite('keep-castle-3')];
   const stoneWallSprite = loadSprite('wall-segment');
   const gateSprite = loadSprite('gatehouse');
   const trapSprite = loadSprite('fire-trap');
@@ -743,12 +744,17 @@ export function createRenderer(canvas) {
   function drawCastle(state) {
     const R = CONFIG.map.castle.radius;
     const flash = state.castle.hit > 0;
+    const rank = state.campaign === 'citadel' ? castleProjectLevel(state) : 0;
+    const upgraded = castleUpgrades[rank];
     const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     shadow(5, R * 0.9, R * 1.2, R * 0.35);
-    if (drawSprite(ctx, castleSprite, 0, -R * 0.38, R * 3.65)) {
+    const spriteY = -R * 0.38;
+    const spriteSize = R * 3.65;
+    if ((upgraded && drawSprite(ctx, upgraded, 0, spriteY, spriteSize)) ||
+        drawSprite(ctx, castleSprite, 0, spriteY, spriteSize)) {
       if (flash) strikeLines(ctx, 0, 0, state.castle.hit, CONFIG.fx.hitFlash, A.fire);
       hpBar(0, R + 14, 70, state.castle.hp / state.castle.maxHp);
-      drawCastleRank(state, R);
+      if (state.campaign === 'citadel') drawCastleRank(rank, R);
       return;
     }
     ctx.fillStyle = flash ? A.flash : P.stone;
@@ -767,12 +773,10 @@ export function createRenderer(canvas) {
     ctx.fillStyle = windowColor();
     ctx.beginPath(); ctx.roundRect(-R * 0.12, R * 0.08, R * 0.24, R * 0.32, [R * 0.12, R * 0.12, 0, 0]); ctx.fill();
     hpBar(0, R + 14, 70, state.castle.hp / state.castle.maxHp);
-    drawCastleRank(state, R);
+    if (state.campaign === 'citadel') drawCastleRank(rank, R);
   }
 
-  function drawCastleRank(state, radius) {
-    if (state.campaign !== 'citadel') return;
-    const current = castleProjectLevel(state);
+  function drawCastleRank(current, radius) {
     const max = CONFIG.campaigns.citadel.targetLevel;
     for (let i = 0; i < max; i++) oval(ctx, (i - (max - 1) / 2) * 12, radius + 27, 5, 5,
       i < current ? A.gold : A.woodDark);

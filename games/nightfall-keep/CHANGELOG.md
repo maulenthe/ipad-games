@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.32.0 · 2026-12-02 · Plane Eroberung und Burgbau
+
+- Im Kronland geben nahe Regionen 60 Gold Beute. Die Morgenbilanz zeigt die Beute neben dem Preis und den benötigten Truppen.
+- Spare in Steinkrone für den Burgbau. Seine beiden Ausbauten kosten 45 und 70 Gold vor Rabatten. Du erkennst beide Stufen an neuen Bildern der Burg. Beim Wechsel von Mauerwerk zu Burgbau zahlst du den Preisunterschied.
+
 ## v0.31.0 – 2026-11-30 · Erkenne Rohstofffelder auf der Karte
 
 - Baumgruppen, Wald, Steinbruch, Goldmine und Hain haben gemalte Bilder. In der Nacht treten sie hinter der Festung zurück.

@@ -5,7 +5,7 @@ import { CONFIG } from '../config.js';
 import { startNight } from './day.js';
 import { buildPaths } from './map.js';
 import { planNight } from './waves.js';
-import { buildingDef, buildCostOf, buildRequirement, rebuildCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
+import { buildingDef, buildCostOf, buildRequirement, rebuildCostOf, refitCostOf, maxHpOf, castleMaxHp, conquestCost, isFrontier, upgradeOptions } from './rules.js';
 import { councilReason } from './council.js';
 import { onBarracksBuilt, spendTroops, refreshTroopHp } from './troops.js';
 import { finishBattle } from './state.js';
@@ -35,7 +35,9 @@ export function conquestInfo(state, region) {
   const completesRealm = !region.owned && state.regions.every((area) => area.owned || area === region);
   const nextApproaches = state.regions.filter((area) => completesRealm ? area.ring === CONFIG.map.rings
     : area.parent === region.id && !area.owned).map((area) => area.name);
-  const info = { cost, loot: CONFIG.conquest.loot[region.ring] || 0, completesRealm,
+  const campaignLoot = region.ring === 1 ? CONFIG.campaigns[state.campaign]?.innerConquestLoot : undefined;
+  const loot = campaignLoot ?? CONFIG.conquest.loot[region.ring] ?? 0;
+  const info = { cost, loot, completesRealm,
     nextApproaches, newFronts: nextApproaches.length - 1, slots: 0, reason: null };
   for (const s of state.slots) if (s.regionId === region.id && s.kind === 'build') info.slots++;
   if (state.phase !== 'day') info.reason = 'Erobern geht nur bei Tag';
@@ -132,7 +134,7 @@ export function applyAction(state, action) {
       if (!building || building.ruined || building.level < 2) return fail('Wähle ein intaktes Gebäude ab Stufe 2.');
       const paths = CONFIG.upgrades[building.type];
       if (!Object.hasOwn(paths, action.path) || action.path === building.path) return fail('Wähle den anderen Pfad.');
-      const cost = Math.ceil(buildingDef(building.type, building.level, action.path).cost * CONFIG.placement.refitFactor);
+      const cost = refitCostOf(building, action.path);
       if (state.gold < cost) return fail('Nicht genug Gold.');
       state.gold -= cost;
       building.path = action.path;
@@ -202,9 +204,8 @@ export function applyAction(state, action) {
       spendTroops(state, info.cost.troops);
       region.owned = true;
       state.stats.conquered += 1;
-      const loot = CONFIG.conquest.loot[region.ring] || 0;
-      state.gold += loot;
-      state.stats.goldEarned += loot;
+      state.gold += info.loot;
+      state.stats.goldEarned += info.loot;
       // The front moves: new roads, and the coming night is planned again.
       state.paths = buildPaths(state.regions, state.slots);
       state.wave = planNight(state, state.night);

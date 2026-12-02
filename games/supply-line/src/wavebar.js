@@ -3,6 +3,7 @@
 import { waveGroups } from './sim/waves.js';
 import { getMap, routeLen } from './sim/map.js';
 import { CONFIG } from './config.js';
+import { fixPart } from './sim/supply.js';
 
 /**
  * Progress of the running wave: { total, left, done, share } – left = enemies alive plus enemies still to come,
@@ -91,8 +92,24 @@ export function coverGoldText(g) {
 export function coverStep(cover, supply) {
   if (!cover) return { advice: null, gold: null };
   const tower = ['crossbow', 'tower', 'upgrade'].includes(cover.advice);
+  // QA 2026-12-02 (Kohlental W8): a green forecast holds the wave – „knapp“ stays as info, no tower advice and no
+  // idle gold. A new tower could only spread the ammo thinner and make the forecast worse.
+  if (tower && supply?.forecast && supply.ok) return { advice: null, gold: null };
   if (tower && supply?.short && supply.level === 'low') return { advice: 'first', gold: null };
+  // QA 2026-12-02: before a new crossbow the preview checks its ammo – too few bolts → the factories first.
+  if (cover.advice === 'crossbow' && cover.ammoFix) return { advice: 'chain', text: chainFirst(cover.ammoFix), gold: null };
   return { advice: cover.advice ?? null, gold: cover.gold ?? null };
+}
+
+/**
+ * QA 2026-12-02 (Kohlental W8): a new tower needs more ammo than the chain makes – the factories come first.
+ * fix: fixFor (sim/supply.js). „Zuerst +1 Sägewerk, +1 Werkstatt (60 Gold), dann eine Armbrust“.
+ * lower: start in lower case (inside a sentence).
+ */
+export function chainFirst(fix, lower = false) {
+  const parts = fix.types.map((t, i) => fixPart(t, fix.counts[i]));
+  const text = `Zuerst ${parts.join(', ')} (${fix.cost} Gold), dann eine Armbrust`;
+  return lower ? `z${text.slice(1)}` : text;
 }
 
 /**
@@ -131,11 +148,14 @@ const FIRE_ADVICE = {
  * QA 2026-12-02 (Kohlental W6/W7): second line of a forecast that costs lives. Supply short → the line about the
  * ammo („Türme 59 % leer“, the supply advice follows); else the cause and one step („Zu wenig Feuerkraft: …“).
  * reach: the reach is short (cover level 'low') – the cover chip carries its own advice.
+ * ammoFix: fixFor of a new crossbow (ammoBalance) when the chain cannot feed it, else null.
  */
-export function livesCause(f, step, reach = false) {
+export function livesCause(f, step, reach = false, ammoFix = null) {
   if (!f || !(f.lives > 0)) return null;
   if (!f.ok) return f.lost != null ? `Türme ${f.lost} % der Zeit leer` : 'Türme ohne Munition';
   if (reach) return 'Nachschub reicht · zu wenig Reichweite (rote Strecke)';
+  // QA 2026-12-02 (Kohlental W8): the bolts carry the towers of now, not one more – the factories first.
+  if (step === 'crossbow' && ammoFix) return `Zu wenig Feuerkraft, Bolzen knapp: ${chainFirst(ammoFix, true)}`;
   return `Nachschub reicht · zu wenig Feuerkraft: ${FIRE_ADVICE[step] ?? FIRE_ADVICE.crossbow}`;
 }
 

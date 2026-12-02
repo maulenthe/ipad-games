@@ -5,18 +5,17 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
+### Übergabenotiz (2026-12-02)
 
-### Übergabenotiz (2026-11-30)
-
-- **Stand v0.31.0.** Baumgruppen, Wald, Steinbruch, Goldmine und Hain zeigen die freigegebenen Motive. Karte und Eroberungsvorschau zeigen dieselben Rohstofffelder.
-- **Spielstand.** Version 18. Kartenbilder lesen die vorhandenen Rohstofffelder. Die Eroberungsvorteile gelten weiter wie in der Vorschau.
-- **Tests.** Geprüft bei Tag, Nacht und fehlendem Bild. Die Vorschau vergleicht weiter den Preis für Palisaden und die LP von Burg und Palisade.
+- **Stand v0.32.0.** Kronland zahlt 60 Gold Beute für nahe Regionen. Die Morgenbilanz zeigt den Betrag vor der Wahl.
+- **Steinkrone.** Burgbau kostet vor Rabatten 45 und 70 Gold. Stufe 2 und 3 haben eigene Burgbilder. Die Spielstandversion bleibt 18.
+- **Als Nächstes.** Steinkrone nach dem Tutorial in Kronland freigeben. Vorhandene Spielstände bleiben zugänglich.
 
 ## Als Nächstes
 
-1. **Kamera.** Zeige nach dem Ostmark-Tutorial die Burg und alle aktiven Angriffswege (QA).
-2. **Burg und Sperren.** Binde die Ausbaubilder für Burg, Stachelwall und Wachtore nach Freigabe ein.
-3. **Bauvorschau und Morgenbilanz.** Kennzeichne aktive Nachbarschaftsboni. Benenne Straßen und Gebäudestandorte eindeutig (QA).
+1. **Einstieg.** Gib Steinkrone nach dem Kronland-Tutorial frei. Führe Spieler zum Steinbruch (QA).
+2. **Ausbauten.** Binde die geprüften Bilder für Hof, Mine, Haus, Sperren und weitere Gebäude ein. Ergänze danach Truppenbilder (Art).
+3. **Kamera und Bauvorschau.** Zeige nach dem Ostmark-Tutorial die Burg und aktive Angriffswege. Kennzeichne aktive Nachbarschaftsboni (QA).
 4. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
@@ -36,6 +35,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-042 Beute im Kronland und Burgbau in Steinkrone – v0.32.0
 - NK-041 Bebilderte Landschaft und Rohstofffelder – v0.31.0
 - NK-040 Endlos-Druck, Burgverlauf und Schamanenbild – v0.30.0
 - NK-039 Schildformationen und Wellenvorschau in Kronland – v0.29.0
