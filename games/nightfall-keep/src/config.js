@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.36.0',
+  version: '0.37.0',
 };
 
 export const CONFIG = {
@@ -39,12 +39,12 @@ export const CONFIG = {
     endless: { name: 'Endlos', objective: 'Überstehe so viele Nächte wie möglich.' },
   },
   guide: [
-    { event: 'selectHouse', building: 'house', text: 'Schütze die Burg. Tippe auf den markierten Bauplatz für dein Haus.' },
+    { event: 'selectHouse', building: 'house', text: 'Tippe auf den markierten Bauplatz. Ein Haus bringt jeden Morgen Gold.' },
     { event: 'house', building: 'house', text: 'Baue ein Haus. Es bringt jeden Morgen Gold.' },
     { event: 'selectArcher', building: 'archer', text: 'Der Pfeil zeigt die Angriffsrichtung. Tippe auf den markierten Bauplatz an der Straße.' },
     { event: 'archer', building: 'archer', text: 'Baue einen Bogenturm. Er schützt diese Straße in der Nacht.' },
     { event: 'startNight', selector: '.main-action', text: 'Beginne die erste Nacht. Dein Bogenturm schießt selbst.' },
-    { event: 'watchNight', text: 'Deine Verteidigung kämpft selbst. Feuerfallen, die du am Tag baust, lösen von allein aus.' },
+    { event: 'watchNight', text: 'Dein Bogenturm schießt automatisch. Schau zu oder überspringe die Nacht.' },
     { event: 'inspect', text: 'Am Morgen erhältst du Gold. Tippe auf die markierte Region und prüfe die Eroberungskosten.' },
   ],
   render: { maxPixels: 2_000_000 },

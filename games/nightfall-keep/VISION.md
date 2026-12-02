@@ -15,7 +15,9 @@ Arbeite die Punkte in dieser Reihenfolge ab. Die Richtung vom 29. November 2026 
 7. [x] **Spielzeit und Balance:** Beide Kampagnenkarten bestehen den Bot-Test für 20–30 Minuten. In Kronland nehmen die Angriffsgruppen bis zum Ende zu. Nahe Palisaden oder Steinmauern geben Bogentürmen +115 Reichweite. Im Belastungstest halten Steinmauern und Langbögen gemeinsam mehr Burg-LP als reine Langbögen. Von Nacht 5 bis 8 greift je eine dichte Schildgruppe an. Magiertürme helfen gegen Schildträger. In Steinkrone gewinnt eine Verteidigung, die den Steinbruch erobert und ausbaut. In Kronland gewinnt der Expansionsbot auf „Anspruchsvoll“ mindestens vier von fünf Partien. In Steinkrone erreicht der Steinmetz-Bot Burgstufe 3 in Nacht 9 oder 10. Untätige Reiche verlieren auf beiden Karten früh.
 8. [x] **Bilderbuch:** Jeder Ausbaupfad und die Burgstufen in Steinkrone zeigen eigene Bilder. Karte und Auswahl verwenden dasselbe Bild. Die Ausbauwahl zeigt LP und Gold-Ertrag vor und nach dem Kauf. Gebäude und Turmwimpel bleiben auch in der Nacht erkennbar. Figuren unterscheiden Soldaten, Ritter und Speerträger. Die Kasernenwahl vergleicht Truppenwerte vor und nach dem Ausbau. Gelände und Eroberungsvorschau nutzen dieselben Bilder für Rohstofffelder. Die Startkamera zeigt die Festung größer. Beide iPad-Formate sind im Browser geprüft.
 9. [ ] **iPad-Freigabe:** Mauritz spielt den v1.0-Kandidaten 15 Minuten. Die Simulationstests decken den vollständigen Verlauf beider Kampagnen und Endlos ab.
-   - Starte Kronland. Baue nach dem Tutorial weiter. Prüfe Nacht überspringen, Morgenbilanz und den ersten Beschluss im Kronrat.
+   - Starte Kronland. Überspringe die erste Nacht. Prüfe die Morgenbilanz.
+   - Öffne nach Ostmark das Baumenü. Errichte ein Gebäude frei. Prüfe beim Nachtstart den Blick auf Burg und Angriffswege.
+   - Öffne den Kronrat. Vergleiche die Wirkung vor dem ersten Beschluss.
    - Wechsle kurz in eine andere App. Lade das Reich über „Weiterspielen“ und prüfe Gold, Gebäude und Nacht.
    - Prüfe am Ende die Kampagnenwahl für Steinkrone und Endlos. Starte einen neuen Spielstand erst nach der Bestätigung.
 

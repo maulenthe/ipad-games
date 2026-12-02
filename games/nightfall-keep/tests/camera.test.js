@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createCamera, fitBounds, setViewport, worldToScreen } from '../src/engine/camera.js';
-import { ownedBounds } from '../src/sim/map.js';
+import { attackEntrance, nightViewBounds, ownedBounds } from '../src/sim/map.js';
 import { createState } from '../src/sim/state.js';
+import { planNight } from '../src/sim/waves.js';
 
 test('the start camera centres the keep in the clear playfield in both iPad formats', () => {
   const { minZoom, maxZoom, startFitMargin, hudTop, hudBottom } = CONFIG.camera;
@@ -35,5 +36,25 @@ test('the Steinkrone start camera shows the castle and the quarry in both iPad f
     const bottomRight = worldToScreen(cam, bounds.maxX, bounds.maxY);
     assert.ok(topLeft.x > 0 && topLeft.y > hudTop);
     assert.ok(bottomRight.x < width && bottomRight.y < height - hudBottom);
+  }
+});
+
+
+test('the night camera includes attack entrances beyond the owned land', () => {
+  const { minZoom, maxZoom, startFitMargin, hudTop, hudBottom } = CONFIG.camera;
+  const state = createState(1, 'normal', 'short');
+  state.wave = planNight(state, 4);
+  const entrances = state.wave.attacks.map(({ pathId }) => attackEntrance(state.paths[pathId]));
+  const owned = ownedBounds(state.regions);
+  assert.ok(entrances.length > 1);
+  assert.ok(entrances.some(({ x, y }) => x < owned.minX || x > owned.maxX || y < owned.minY || y > owned.maxY));
+  for (const [width, height] of [[1180, 820], [1366, 1024]]) {
+    const cam = createCamera({ x: 400, y: 80, zoom: maxZoom, minZoom, maxZoom });
+    setViewport(cam, width, height);
+    fitBounds(cam, nightViewBounds(state), startFitMargin, hudTop, hudBottom);
+    for (const point of [{ x: 0, y: 0 }, ...entrances]) {
+      const { x, y } = worldToScreen(cam, point.x, point.y);
+      assert.ok(x > 0 && x < width && y > hudTop && y < height - hudBottom);
+    }
   }
 });

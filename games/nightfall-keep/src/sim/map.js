@@ -171,6 +171,11 @@ export function regionAt(regions, x, y) {
   return bestD <= s * s ? best : null;
 }
 
+/** The point where the day preview marks an incoming road. */
+export function attackEntrance(path, out) {
+  return pointOnPath(path, path.entryD - 30, out);
+}
+
 /** Camera bounds of the owned regions and, optionally, the campaign objective. */
 export function ownedBounds(regions, objectiveKey) {
   const s = CONFIG.map.regionSize;
@@ -181,6 +186,19 @@ export function ownedBounds(regions, objectiveKey) {
     minY = Math.min(minY, r.y - s); maxY = Math.max(maxY, r.y + s);
   }
   return { minX, minY, maxX, maxY };
+}
+
+/** Include the marked entrances of all active attack roads when framing the realm. */
+export function nightViewBounds(state, objectiveKey) {
+  const bounds = ownedBounds(state.regions, objectiveKey);
+  for (const { pathId } of state.wave.attacks) {
+    const { x, y } = attackEntrance(state.paths[pathId]);
+    bounds.minX = Math.min(bounds.minX, x);
+    bounds.minY = Math.min(bounds.minY, y);
+    bounds.maxX = Math.max(bounds.maxX, x);
+    bounds.maxY = Math.max(bounds.maxY, y);
+  }
+  return bounds;
 }
 
 /** Bounding box of the whole map. */
