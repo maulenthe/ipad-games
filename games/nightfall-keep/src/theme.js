@@ -77,6 +77,15 @@ export const THEME = {
     enemyCowl: '#443454',
   },
   terrain: { treeSize: 80, featureSize: 120, nightOpacity: 0.64 },
+  treeDecor: {
+    groups: [
+      [[-102, -69], [-172, -100], [0, -204]],
+      [[125, 59], [180, 104], [0, 204]],
+    ],
+    buildingClearance: 84,
+    castleClearance: 122,
+    featureClearance: 100,
+  },
   attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
   attackEdge: { sidePadding: 104, bottomPadding: 98 },
   troopSpriteSize: 36,
