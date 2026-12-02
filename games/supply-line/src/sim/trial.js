@@ -1,0 +1,203 @@
+// CEO 2026-12-02 (Codex review, QA Kohlental W8): a build advice of the wave preview must make the forecast better.
+// Before the preview shows „Baue eine Armbrust näher am Pfad“ (or a factory step first, or an upgrade), it plays the
+// next wave on a copy WITH that build. The advice stands only when the copy loses fewer lives than the forecast
+// without it. Pure and deterministic (the copy carries the seeded RNG, so both copies meet the same enemies);
+// main.js steps the trial job in slices like the forecast, tests run it in one go.
+import { CONFIG } from '../config.js';
+import { getMap } from './map.js';
+import { def, centerOf } from './network.js';
+import { applyAction } from './actions.js';
+import { checkPlacement } from './buildings.js';
+import { checkTowerUpgrade, upgradeValue, tiersOf, towerStats, towerRange } from './towers.js';
+import { forecastStart, forecastStep, forecastResult } from './forecast.js';
+
+const B = CONFIG.breach;
+const TOWER_STEPS = ['crossbow', 'tower', 'upgrade', 'chain'];
+
+/** True for a step of the preview that builds or upgrades a tower (the steps a trial checks). */
+export const trialStep = (step) => TOWER_STEPS.includes(step);
+
+/** Sample points of every enemy route inside the map: [[x, y], …] every CONFIG.breach.step tiles. */
+function routePoints(map) {
+  const out = [];
+  for (const route of map.routes) {
+    const { pts, segLen } = route;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      const l = segLen[i - 1];
+      for (let s = 0; s < l; s += B.step) {
+        const x = x0 + ((x1 - x0) * s) / l;
+        const y = y0 + ((y1 - y0) * s) / l;
+        if (x >= 0 && y >= 0 && x <= map.cols && y <= map.rows) out.push([x, y]);
+      }
+    }
+  }
+  return out;
+}
+
+/** Reach circles of the towers that stand now: [{ x, y, r, min }]. */
+function reachList(state) {
+  const out = [];
+  for (const b of state.buildings) {
+    if (!def(b.type).tower) continue;
+    const t = towerStats(b);
+    const c = centerOf(b);
+    out.push({ x: c.x, y: c.y, r: towerRange(state, b, t), min: t.minRange ?? 0 });
+  }
+  return out;
+}
+
+const inReach = (t, x, y) => { const d = Math.hypot(t.x - x, t.y - y); return d <= t.r && d >= t.min; };
+
+/**
+ * The tile where the preview's advice would put a new tower of `type`: a free tile in the network that reaches the
+ * most path, points no tower reaches yet count CONFIG.trial.openWeight times. { col, row } or null.
+ */
+export function trialSpot(state, type) {
+  const map = getMap(state.mapId);
+  const pts = routePoints(map);
+  const now = reachList(state);
+  const weight = pts.map(([x, y]) => (now.some((t) => inReach(t, x, y)) ? 1 : CONFIG.trial.openWeight));
+  const tw = def(type).tower;
+  const r = tw.range;
+  const min = tw.minRange ?? 0;
+  let best = null;
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < map.cols; col++) {
+      const x = col + 0.5;
+      const y = row + 0.5;
+      let score = 0;
+      for (let i = 0; i < pts.length; i++) if (inReach({ x, y, r, min }, pts[i][0], pts[i][1])) score += weight[i];
+      if (score <= (best?.score ?? 0)) continue;
+      if (!checkPlacement(state, type, col, row).ok) continue;
+      best = { col, row, score };
+    }
+  }
+  return best && { col: best.col, row: best.row };
+}
+
+/** A free tile in the network for a factory of `type`, the one closest to the HQ. { col, row } or null. */
+function factorySpot(state, type) {
+  const map = getMap(state.mapId);
+  const hq = state.buildings.find((b) => def(b.type).fixed);
+  const c = hq ? centerOf(hq) : { x: map.cols / 2, y: map.rows / 2 };
+  let best = null;
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < map.cols; col++) {
+      const d = Math.hypot(col + 0.5 - c.x, row + 0.5 - c.y);
+      if (best && d >= best.d) continue;
+      if (!checkPlacement(state, type, col, row).ok) continue;
+      best = { col, row, d };
+    }
+  }
+  return best;
+}
+
+/** The tower type of the step 'tower' (crossbow limit of the challenge reached): the cheapest other tower that fits. */
+function otherTower(state) {
+  const list = Object.keys(CONFIG.buildings).filter((t) => t !== 'crossbow' && CONFIG.buildings[t].tower)
+    .sort((a, b) => CONFIG.buildings[a].cost - CONFIG.buildings[b].cost);
+  return list.find((t) => trialSpot(state, t)) ?? null;
+}
+
+/** The upgrade the step 'upgrade' means: the tower that reaches the most path, its path with the most effect. */
+function bestUpgrade(state) {
+  const map = getMap(state.mapId);
+  const pts = routePoints(map);
+  let best = null;
+  for (const b of state.buildings) {
+    const d = def(b.type);
+    if (!d.tower) continue;
+    const t = towerStats(b);
+    const c = centerOf(b);
+    const reach = { x: c.x, y: c.y, r: towerRange(state, b, t), min: t.minRange ?? 0 };
+    const score = pts.reduce((n, [x, y]) => n + (inReach(reach, x, y) ? 1 : 0), 0);
+    for (const path of [0, 1]) {
+      const check = checkTowerUpgrade(state, b, path);
+      if (!check.ok && check.rule !== 'gold') continue;
+      const v = upgradeValue(b.type, tiersOf(b), path);
+      if (!v) continue;
+      const value = score * v.gain;
+      if (!best || value > best.value) best = { id: b.id, path, value };
+    }
+  }
+  return best;
+}
+
+/**
+ * Copy of the state with the advised build done, or null when it cannot be done. step: 'crossbow' | 'tower' |
+ * 'upgrade' | 'chain' (fix: fixFor of the crossbow – factories first, then the crossbow). The copy may spend any
+ * gold (the price stands in the advice); gold plays no part in the wave.
+ */
+export function trialState(state, step, fix = null) {
+  if (!trialStep(step)) return null;
+  const s = JSON.parse(JSON.stringify(state));
+  const gold = s.gold;
+  s.gold = Number.MAX_SAFE_INTEGER / 2;
+  const build = (type, spot) => spot && applyAction(s, { type: 'build', building: type, col: spot.col, row: spot.row }).ok;
+  let ok;
+  if (step === 'upgrade') {
+    const up = bestUpgrade(s);
+    ok = !!up && applyAction(s, { type: 'upgradeTower', id: up.id, path: up.path }).ok;
+  } else {
+    ok = true;
+    if (step === 'chain' && fix) {
+      fix.types.forEach((t, i) => { for (let n = 0; n < fix.counts[i] && ok; n++) ok = build(t, factorySpot(s, t)); });
+    }
+    const type = step === 'tower' ? otherTower(s) : 'crossbow';
+    ok = ok && !!type && build(type, trialSpot(s, type));
+  }
+  if (!ok) return null;
+  s.gold = gold;
+  return s;
+}
+
+/** Starts the trial job of one step (only the real copy, the demand stays the forecast's), or null. */
+export function trialStart(state, step, fix = null) {
+  const s = trialState(state, step, fix);
+  if (!s) return null;
+  const job = forecastStart(s, { realOnly: true });
+  return job ? { job, s, step } : null;
+}
+
+/** Advances a trial job by at most n ticks; true when it is done. */
+export const trialStepJob = (t, n) => forecastStep(t.job, n);
+
+/** Forecast result of a finished trial, or null. */
+export const trialResult = (t) => forecastResult(t.s, t.job);
+
+/**
+ * Is the forecast with the build better than without? Fewer lost lives, or the match no longer lost.
+ * A trial that failed (null) is not better.
+ */
+export function trialBetter(base, trial) {
+  if (!base || !trial) return false;
+  if (base.fatal && !trial.fatal) return true;
+  return trial.lives < base.lives;
+}
+
+/** Runs a trial in one go (tests, tools): the forecast result with the build, or null. */
+export function trialRun(state, step, fix = null) {
+  const t = trialStart(state, step, fix);
+  if (!t) return null;
+  while (!trialStepJob(t, 1000));
+  return trialResult(t);
+}
+
+/**
+ * The steps to try, in order: the advised one, then an upgrade as the second choice (a new tower can spread the ammo
+ * thinner; an upgrade of a tower at the path can hold more with the same supply).
+ */
+export function trialSteps(step) {
+  if (!trialStep(step)) return [];
+  return step === 'upgrade' ? ['upgrade'] : [step, 'upgrade'];
+}
+
+/** In one go: the first of trialSteps(step) that makes the forecast better, or null. base: forecast without a build. */
+export function checkedStep(state, base, step, fix = null) {
+  for (const st of trialSteps(step)) {
+    if (trialBetter(base, trialRun(state, st, st === 'chain' ? fix : null))) return st;
+  }
+  return null;
+}

@@ -45,7 +45,8 @@ test('real chain: one sawmill and one bolt shop cannot feed another crossbow nex
 test('main and ui use the checked advice', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /coverView\(\), countChange/);
-  assert.match(main, /livesCause\(f, step, !!cover\.shown\?\.low, step === 'crossbow' \? crossbowFix\(\) : null\)/);
+  // CEO 2026-12-02: the step is the one the trial proved (advice-trial.test.js); 'chain' carries the factory fix.
+  assert.match(main, /livesCause\(f, step, !!cover\.shown\?\.low, step === 'chain' \? crossbowFix\(\) : null\)/);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /step\.text \?\? COVER_ADVICE\[step\.advice\]/);
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.4 – 2026-12-02 · Jeder Bau-Rat ist geprüft
+- **Die Vorschau prüft ihren Rat vorher:** Bevor sie „Baue eine Armbrust näher am Pfad“ (oder „Zuerst +1 Sägewerk …, dann eine Armbrust“) zeigt, spielt sie die nächste Welle einmal mit diesem Bau durch. Den Rat siehst du nur, wenn du dann weniger ♥ verlierst.
+- **Hilft eine Armbrust nicht, rät sie zum Ausbau:** Bringt der Ausbau des besten Turms am Pfad mehr, sagt die Vorschau „Baue Türme am Pfad aus“.
+- **Ehrlich, wenn kein Bau hilft:** Rettet kein einzelner Bau ein Leben, steht unter „Prognose: −N ♥“: „Ein Bau allein rettet laut Prognose kein ♥“. Die Zeile mit dem freien Gold für Türme erscheint dann nicht.
+
 ## v0.76.3 – 2026-12-02 · Ein Rat macht die Prognose nie schlechter
 - **Grüne Prognose = kein Bau-Rat:** Zeigt die Vorschau „Prognose: Nachschub reicht“, sagt „In Reichweite“ nur noch „knapp“. Sie rät dann keine neue Armbrust und nennt kein freies Gold für Türme. Ein Depot-Rat bleibt (es kostet keine Munition).
 - **Erst Bolzen, dann Armbrust:** Rät die Vorschau zu einer Armbrust, prüft sie vorher, ob deine Fabriken genug Bolzen für den neuen Turm machen. Sonst sagt sie zuerst, was fehlt, z. B. „Zuerst +1 Sägewerk, +1 Werkstatt (60 Gold), dann eine Armbrust“.

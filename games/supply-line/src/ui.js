@@ -2107,7 +2107,7 @@ export function createUI(root, handlers) {
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
     setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
       const sec = cover ? Math.round(cover.seconds) : null;
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, more, supply]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply]);
       if (key === lastPreview) return;
       lastPreview = key;
       const sum = previewSummary(items, cover, supply);

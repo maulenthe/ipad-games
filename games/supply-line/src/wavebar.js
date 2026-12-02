@@ -96,6 +96,14 @@ export function coverStep(cover, supply) {
   // idle gold. A new tower could only spread the ammo thinner and make the forecast worse.
   if (tower && supply?.forecast && supply.ok) return { advice: null, gold: null };
   if (tower && supply?.short && supply.level === 'low') return { advice: 'first', gold: null };
+  // CEO 2026-12-02: with a forecast the tower advice stands only when a trial on a copy (sim/trial.js) loses fewer
+  // lives. checked: the proved step; undefined while the trial runs, null when no single build helps – no advice.
+  if (tower && supply?.forecast && 'checked' in cover) {
+    const st = cover.checked;
+    if (!st) return { advice: null, gold: null };
+    if (st === 'chain') return cover.ammoFix ? { advice: 'chain', text: chainFirst(cover.ammoFix), gold: null } : { advice: null, gold: null };
+    return { advice: st, gold: st === cover.advice ? cover.gold ?? null : null };
+  }
   // QA 2026-12-02: before a new crossbow the preview checks its ammo – too few bolts → the factories first.
   if (cover.advice === 'crossbow' && cover.ammoFix) return { advice: 'chain', text: chainFirst(cover.ammoFix), gold: null };
   return { advice: cover.advice ?? null, gold: cover.gold ?? null };
@@ -139,6 +147,9 @@ export function forecastLine(f) {
   return `Prognose: ${f.count > 1 ? `${f.count} Türme` : '1 Turm'} leer`;
 }
 
+/** CEO 2026-12-02: no single build makes the forecast better (sim/trial.js). */
+export const NO_STEP = 'Nachschub reicht · ein Bau allein rettet laut Prognose kein ♥';
+
 /** QA 2026-12-02 (Kohlental W6/W7): advice when the forecast loses lives with enough ammo (fireStep in sim/forecast.js). */
 const FIRE_ADVICE = {
   crossbow: 'baue eine Armbrust mehr am Pfad', tower: 'baue einen Turm mehr am Pfad', upgrade: 'baue Türme am Pfad aus',
@@ -154,8 +165,12 @@ export function livesCause(f, step, reach = false, ammoFix = null) {
   if (!f || !(f.lives > 0)) return null;
   if (!f.ok) return f.lost != null ? `Türme ${f.lost} % der Zeit leer` : 'Türme ohne Munition';
   if (reach) return 'Nachschub reicht · zu wenig Reichweite (rote Strecke)';
+  // CEO 2026-12-02: the step is the one a trial proved (sim/trial.js). undefined: the trial runs; null: no single build
+  // saves a life – the preview says so instead of a step that would not help.
+  if (step === undefined) return 'Nachschub reicht · zu wenig Feuerkraft';
+  if (step === null) return NO_STEP;
   // QA 2026-12-02 (Kohlental W8): the bolts carry the towers of now, not one more – the factories first.
-  if (step === 'crossbow' && ammoFix) return `Zu wenig Feuerkraft, Bolzen knapp: ${chainFirst(ammoFix, true)}`;
+  if ((step === 'crossbow' || step === 'chain') && ammoFix) return `Zu wenig Feuerkraft, Bolzen knapp: ${chainFirst(ammoFix, true)}`;
   return `Nachschub reicht · zu wenig Feuerkraft: ${FIRE_ADVICE[step] ?? FIRE_ADVICE.crossbow}`;
 }
 

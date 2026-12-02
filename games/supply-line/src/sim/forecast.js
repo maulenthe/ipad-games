@@ -63,13 +63,16 @@ function startCopy(state) {
   return s.phase === 'wave' ? s : null;
 }
 
-/** Starts a forecast job for the next wave, or null when none makes sense. */
-export function forecastStart(state) {
+/**
+ * Starts a forecast job for the next wave, or null when none makes sense. realOnly: skip the full-supply copy
+ * (CEO 2026-12-02: the trial of a build advice needs only the lives, sim/trial.js).
+ */
+export function forecastStart(state, { realOnly = false } = {}) {
   if (!forecastable(state)) return null;
   const s = startCopy(state);
   if (!s) return null;
   // Both copies start from the same moment (the live state goes on while the job runs in slices).
-  return { s, full: startCopy(state), realDone: false, wave: s.wave, ticks: 0, fullTicks: 0, used0: usedNow(s), done: false, failed: false };
+  return { s, full: realOnly ? null : startCopy(state), realDone: false, wave: s.wave, ticks: 0, fullTicks: 0, used0: usedNow(s), done: false, failed: false };
 }
 
 /** Advances one copy by one tick; true when its wave is over. */
@@ -93,6 +96,7 @@ export function forecastStep(job, n) {
       if (job.ticks >= CONFIG.forecast.maxTicks) { job.done = true; job.failed = true; return true; }
       continue;
     }
+    if (!job.full) { job.done = true; return true; }
     const over = tick(job.full, true);
     job.fullTicks++;
     if (over || job.fullTicks >= CONFIG.forecast.maxTicks) { job.done = true; return true; }

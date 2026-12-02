@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.76.3',
+  version: '0.76.4',
 };
 
 export const CONFIG = {
@@ -673,6 +673,9 @@ export const CONFIG = {
   // upgrades or research change (checked every checkSeconds) and every refreshSeconds for the growing stocks.
   // maxTicks caps one run (10 min of wave time); a job plays the wave twice (real supply, then full supply for the demand).
   forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000 },
+  // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path
+  // point no tower reaches counts this many times when the trial picks the tile of the new tower.
+  trial: { openWeight: 3 },
   stats: {
     // Build categories -> spending bucket (everything else counts as "Netz und Labor").
     buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },

@@ -28,6 +28,7 @@ import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDim
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
+import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
@@ -1195,12 +1196,69 @@ function crossbowFix() {
   return xfix.fix;
 }
 
-/** Cover hint for the wave preview, with ammoFix when the advice is a crossbow. */
+/**
+ * Cover hint for the wave preview, with ammoFix when the advice is a crossbow. CEO 2026-12-02: with a forecast a
+ * tower advice carries `checked` – the step that a trial on a copy proved better (undefined while it runs, null when
+ * no single build saves a life), so the preview never advises a build that makes the forecast worse.
+ */
 function coverView() {
   const c = cover.shown;
-  if (c?.advice !== 'crossbow') return c;
-  const ammoFix = crossbowFix();
-  return ammoFix ? { ...c, ammoFix } : c;
+  if (!trialStep(c?.advice)) return c;
+  const ammoFix = c.advice === 'crossbow' ? crossbowFix() : null;
+  const out = ammoFix ? { ...c, ammoFix } : { ...c };
+  if (nextForecast()) out.checked = checkedNow();
+  return out;
+}
+
+/**
+ * CEO 2026-12-02: the build step the preview wants to advise before the next wave, or null (green forecast, or the
+ * supply comes first). The reach advice of „In Reichweite“ first, else the firepower step of a forecast with lost
+ * lives; a crossbow the bolts cannot feed becomes 'chain' (factories first).
+ */
+function wantedStep() {
+  const f = nextForecast();
+  if (!f) return null;
+  if (f.ok && !(f.lives > 0)) return null; // green: no tower advice
+  if (!f.ok && (f.lives > 0 || f.level === 'low')) return null; // 'first': supply before towers
+  let st = trialStep(cover.shown?.advice) ? cover.shown.advice : f.lives > 0 ? fireStep(state) : null;
+  if (st === 'crossbow' && crossbowFix()) st = 'chain';
+  return st;
+}
+
+// CEO 2026-12-02: trial of the build advice – the next wave on a copy with the advised build (sim/trial.js), stepped in
+// slices after the forecast. steps: what is still to try; verdict: the first better step, null, or undefined (runs).
+const tr = { key: '', base: null, steps: [], job: null, verdict: undefined };
+function updateTrial(budgetMs) {
+  const f = nextForecast();
+  const want = f ? wantedStep() : null;
+  const key = want ? `${fc.key}|${want}|${crossbowFix()?.cost ?? ''}` : '';
+  if (key !== tr.key) Object.assign(tr, { key, base: null, steps: [], job: null, verdict: undefined });
+  if (!want) return;
+  if (tr.base !== f && !tr.job && !tr.steps.length) {
+    // a new forecast (stocks refreshed): try again; the old verdict stays shown until the new one is there
+    tr.base = f;
+    tr.steps = trialSteps(want);
+  }
+  const t0 = performance.now();
+  while (performance.now() - t0 < budgetMs) {
+    if (!tr.job) {
+      if (!tr.steps.length) return;
+      const st = tr.steps.shift();
+      tr.job = trialStart(state, st, st === 'chain' ? crossbowFix() : null);
+      if (!tr.job) { if (!tr.steps.length) tr.verdict = null; continue; }
+    }
+    if (!trialStepJob(tr.job, CONFIG.forecast.sliceTicks)) continue;
+    const ok = trialBetter(tr.base, trialResult(tr.job));
+    const st = tr.job.step;
+    tr.job = null;
+    if (ok) { tr.verdict = st; tr.steps = []; return; }
+    if (!tr.steps.length) tr.verdict = null;
+  }
+}
+
+/** CEO 2026-12-02: the checked build step (see tr), undefined while the trial runs. */
+function checkedNow() {
+  return wantedStep() ? tr.verdict : null;
 }
 
 /**
@@ -1251,10 +1309,13 @@ function updateForecast(now) {
       fc.next = now + F.refreshSeconds;
     }
   }
-  if (!fc.job) return;
   const t0 = performance.now();
-  while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
-  if (fc.job.done) { fc.shown = forecastResult(state, fc.job); fc.job = null; }
+  if (fc.job) {
+    while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
+    if (fc.job.done) { fc.shown = forecastResult(state, fc.job); fc.job = null; }
+  }
+  // CEO 2026-12-02: the trial of the build advice gets what is left of the frame budget.
+  if (!fc.job) updateTrial(F.frameMs - (performance.now() - t0));
 }
 
 /**
@@ -1273,8 +1334,9 @@ function supplyPreview(st) {
     const hint = f.ok ? FORECAST_OK_HINT : supplyAdvice(st, f);
     // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
     if (f.lives > 0) {
-      const step = fireStep(st);
-      const cause = livesCause(f, step, !!cover.shown?.low, step === 'crossbow' ? crossbowFix() : null);
+      // CEO 2026-12-02: only a step the trial proved better (undefined while it runs, null: no single build helps).
+      const step = checkedNow();
+      const cause = livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
       return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastLine(f), cause, hint: f.ok ? null : hint,
         need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
     }
