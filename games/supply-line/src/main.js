@@ -12,7 +12,7 @@ import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countCha
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy, forecastLine, needLine, livesCause, FORECAST_OK_HINT } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, needLine, livesCause, FORECAST_OK_HINT, forecastLink } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -1189,10 +1189,21 @@ function toolBalance(type) {
   return bal;
 }
 
-/** QA 2026-12-02: the report names the same measured step as the wave preview (supplyAdvice), the chain link as fallback. */
+/**
+ * QA 2026-12-02: the report names the same measured step as the wave preview (supplyAdvice), the chain link as fallback.
+ * SL-041 (QA Eisenkessel W8): once the forecast of the next wave is ready, the report gives no own amount –
+ * the preview holds the one step with amount and price (forecastLink).
+ */
 function reportAdvice() {
+  const f = nextForecast();
+  if (f) return { text: forecastLink(f) };
   const a = supplyAdvice(state, supplyCheck(state));
   return a ? { text: `${a}.` } : towersLinkAdvice(state);
+}
+
+/** SL-041: the forecast of the next wave, or null while it runs. */
+function nextForecast() {
+  return fc.shown && fc.shown.wave === state.wave + 1 ? fc.shown : null;
 }
 
 // QA 2026-12-02 (Kupferschlucht W3): the preview forecasts the next wave instead of only reporting the last one.
@@ -1387,6 +1398,9 @@ function updateUI() {
     else if (news) ui.setWave(news, 'Zuerst lesen ›', true, true);
     else ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
+    // SL-041: the report of the last wave points to the preview as soon as the forecast gives the step.
+    const nf = nextForecast();
+    if (nf && ui.reportShownWave() === state.wave) ui.setReportLink(forecastLink(nf));
     ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), cover.shown, countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.

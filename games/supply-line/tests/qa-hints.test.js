@@ -29,8 +29,16 @@ test('dry warning: empty HQ and no full maker -> build more makers', () => {
   assert.match(w.text, /Eine Armbrust hat keine Bolzen\. Baue mehr Sägewerke und Bolzenwerkstätten\./);
 });
 
+// SL-041: the chain stands (a missing link would come first), the bolts wait – the way is the bottleneck.
+const withChain = (s) => {
+  applyAction(s, { type: 'build', building: 'sawmill', col: 11, row: 7 });
+  applyAction(s, { type: 'build', building: 'boltshop', col: 10, row: 9 });
+  s.netRev = (s.netRev ?? 0) + 1;
+  return s;
+};
+
 test('dry warning: bolts wait in the HQ -> the network is too slow', () => {
-  const s = dryCrossbow();
+  const s = withChain(dryCrossbow());
   s.buildings.find((b) => b.type === 'hq').store.bolts = CONFIG.dryWarning.hqStock;
   const w = warning(s);
   assert.equal(w.id, 'dry:crossbow:net');
@@ -39,7 +47,7 @@ test('dry warning: bolts wait in the HQ -> the network is too slow', () => {
 });
 
 test('dry warning: a bolt workshop with a full store -> the network is too slow', () => {
-  const s = dryCrossbow();
+  const s = withChain(dryCrossbow());
   s.buildings.find((b) => b.type === 'hq').store.bolts = 0;
   s.buildings.push({ id: 999, type: 'boltshop', col: 0, row: 0, status: 'outputFull', output: { bolts: 12 } });
   assert.equal(deliveryStuck(s, 'crossbow'), true);

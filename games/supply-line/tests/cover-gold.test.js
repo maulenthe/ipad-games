@@ -39,5 +39,5 @@ test('text names crossbows or towers', () => {
 
 test('the reach chip shows the gold line', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /cover\.gold \? \[el\('small', \{ class: 'act gold' \}, coverGoldText\(cover\.gold\)\)\]/);
+  assert.match(ui, /step\.gold \? \[el\('small', \{ class: 'act gold' \}, coverGoldText\(step\.gold\)\)\]/); // SL-041: via coverStep
 });

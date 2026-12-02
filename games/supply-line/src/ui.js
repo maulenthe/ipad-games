@@ -8,7 +8,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks } from './campaign.js';
-import { previewSummary, previewRow, coverGoldText } from './wavebar.js';
+import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -150,6 +150,7 @@ const LOWER_IS_BETTER = new Set(['ammo']);
 const COVER_ADVICE = {
   crossbow: 'Baue eine Armbrust näher am Pfad', tower: 'Baue einen Turm näher am Pfad', upgrade: 'Baue Türme am Pfad aus',
   depot: 'Baue zuerst ein Depot zur roten Strecke', depotMove: 'Reiße ein Depot ab und baue es zur roten Strecke',
+  first: 'Zuerst Nachschub, dann Türme', // SL-041: the forecast says the ammo runs short
 };
 
 /** Upgrade path as a small tree: three nodes on a line – done (✓), next (glows), later, locked (🔒). */
@@ -986,6 +987,15 @@ export function createUI(root, handlers) {
     if (idle.towers > 0) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`} bis zur Grenze, den Rest für Turm-Ausbau.`;
     return `${fmt(idle.gold)} Gold nicht genutzt – die Grenze der Herausforderung ist erreicht, baue damit Türme aus.`;
   }
+  let reportLink = null; // span with the step of the open wave report (SL-041)
+  /** SL-041 (QA Eisenkessel W8): one advice – the report points to the preview once the forecast gives the step. */
+  function setReportLink(text) {
+    if (reportLink && text && reportLink.textContent !== text) reportLink.textContent = text;
+  }
+  /** Wave of the last report (open or folded into the chip), or null. */
+  function reportShownWave() {
+    return reportWave || null;
+  }
   function showWaveReport(m) {
     const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
     const dot = (cls) => el('i', { class: `res-dot ${cls}` });
@@ -1004,11 +1014,17 @@ export function createUI(root, handlers) {
     if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, 'Bester Turm: ', el('b', {}, m.topName), ` · ${m.top.kills} besiegt`)));
     parts.push(reportChart(m.series, m.total));
     // Spielgefühl: the bottleneck has a place – „Zeigen ›“ selects the tower that stood empty longest.
+    // SL-041: the step stands in its own span – setReportLink swaps it when the forecast of the next wave is ready.
+    reportLink = null;
     if (m.short && m.dryText && m.dry) {
+      reportLink = el('span', { class: 'rp-link' }, m.link?.text ?? 'Baue mehr Fabriken oder ein Depot in der Nähe.');
       parts.push(el('div', { class: 'rp-tip rp-dry' },
-        el('span', {}, `Engpass: ${m.dryText}. ${m.link?.text ?? 'Baue mehr Fabriken oder ein Depot in der Nähe.'}`),
+        el('span', {}, `Engpass: ${m.dryText}. `, reportLink),
         el('button', { class: 'rp-go', onclick: () => handlers.onAlertTap?.(m.dry.id) }, 'Zeigen ›')));
-    } else if (m.short) parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. ${m.link?.text ?? 'Baue mehr Fabriken oder ein Depot nahe der Front.'}`));
+    } else if (m.short) {
+      reportLink = el('span', { class: 'rp-link' }, m.link?.text ?? 'Baue mehr Fabriken oder ein Depot nahe der Front.');
+      parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. `, reportLink));
+    }
     else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} ${m.idle.limited ? 'So hältst du die Herausforderung.' : 'Baue Türme am Pfad oder baue Türme aus.'}`));
     else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
     report.replaceChildren(...parts);
@@ -1955,6 +1971,8 @@ export function createUI(root, handlers) {
     waveTap,
     waitingTitle,
     showWaveReport,
+    setReportLink,
+    reportShownWave,
     foldReport,
     setWaveRunning,
     releaseUnlock,
@@ -2073,6 +2091,7 @@ export function createUI(root, handlers) {
       if (key === lastPreview) return;
       lastPreview = key;
       const sum = previewSummary(items, cover, supply);
+      const step = coverStep(cover, supply); // SL-041
       miniData = sum ? { label, sum } : null;
       syncMini();
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
@@ -2105,9 +2124,10 @@ export function createUI(root, handlers) {
           el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm`
             : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s`
               : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
-          ...(cover.advice ? [el('small', { class: 'act' }, COVER_ADVICE[cover.advice])] : []),
+          // SL-041: with an ammo shortage in the forecast the supply step comes first (coverStep).
+          ...(step.advice ? [el('small', { class: 'act' }, COVER_ADVICE[step.advice])] : []),
           // QA 2026-12-02: idle gold before the wave, not only in the report after the lost lives.
-          ...(cover.gold ? [el('small', { class: 'act gold' }, coverGoldText(cover.gold))] : []))] : []),
+          ...(step.gold ? [el('small', { class: 'act gold' }, coverGoldText(step.gold))] : []))] : []),
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show

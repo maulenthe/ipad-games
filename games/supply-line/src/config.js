@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.75.0',
+  version: '0.75.1',
 };
 
 export const CONFIG = {
@@ -642,7 +642,8 @@ export const CONFIG = {
   missingLink: { neuter: ['sawmill'], plural: ['bolts', 'grenades', 'coils'],
     terrain: { forest: 'einem Waldfeld', ore: 'einem Erzfeld', coal: 'einem Kohlefeld', oil: 'einem Ölfeld', copper: 'einem Kupferfeld' } },
 
-  dryWarning: { hqStock: 10, minDry: 3, slowDry: 8,
+  // SL-041: nearShare – a dry tower within this share of its node's radius gets „Baue das HQ aus“, not a new depot.
+  dryWarning: { hqStock: 10, minDry: 3, slowDry: 8, nearShare: 0.6,
     // Art 2026-11-30: one short line on the map – „Eine Armbrust ohne Bolzen“, „3 Armbrüste ohne Bolzen“.
     one: { crossbow: 'Eine Armbrust', mortar: 'Ein Mörser', flamer: 'Ein Flammenwerfer', tesla: 'Eine Tesla-Spule' } },
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.75.1 – 2026-12-02 · Ein Rat für Banner, Bilanz und Vorschau
+- **„Front bricht“ nennt dieselbe Ursache wie die Wellen-Bilanz:** Machen deine Fabriken zu wenig Bolzen, sagt das Banner „Zu wenig Bolzen …“, auch wenn ein paar Bolzen im HQ liegen. Den Netz-Rat gibt es nur, wenn genug Munition entsteht und der Transport bremst.
+- **Kein sinnloses Depot mehr:** Steht ein leerer Turm direkt am HQ, rät das Spiel „Baue das HQ aus“ statt „Baue ein Depot nahe den Türmen“. Ein Depot schlägt es nur für Türme weit weg vom HQ oder Depot vor.
+- **Bilanz und Vorschau mit einer Zahl:** Sobald die Prognose der nächsten Welle fertig ist, sagt die Bilanz „Rat für Welle N mit Menge und Preis: siehe Vorschau.“ (oder „Der Vorrat reicht.“). Nur die Vorschau nennt Menge und Preis, mit deinem aktuellen Gold.
+- **Zuerst Nachschub, dann Türme:** Sagt die Prognose Munitionsmangel voraus, rät „In Reichweite“ keine neue Armbrust und keinen Ausbau mehr, sondern „Zuerst Nachschub, dann Türme“.
+
 ## v0.75.0 – 2026-12-02 · Der Kommandant: Talentbaum im Hauptmenü
 - **Neuer Knopf „Kommandant“ im Hauptmenü:** Jeder Stern der Kampagne gibt 1 Talentpunkt (TP). Der Knopf zeigt, wie viele TP frei sind.
 - **Talentbaum mit 3 Ästen:** Logistik, Industrie und Feuerkraft mit je 5 Talenten. Jedes Talent zeigt Kosten und Wirkung als Zahl vorher → nachher (z. B. „Netzradius HQ: 4 → 4,5 Felder“). Ein Talent braucht das Talent darüber; gesperrte Talente tragen ein Schloss.

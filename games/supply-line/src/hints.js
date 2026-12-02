@@ -8,7 +8,7 @@ import { hasTech, techAllowed } from './sim/tech.js';
 import { newEnemyTypes } from './sim/waves.js';
 import { counterTip } from './sim/stats.js';
 import { learnBlock } from './sim/learn.js';
-import { chainAdvice } from './netplan.js';
+import { chainAdvice, dryStep, deliveryStuck, ACT_NET } from './netplan.js';
 
 const DRY = [
   ['crossbow', (n) => `⚠ ${n === 1 ? 'Eine Armbrust hat' : `${n} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`],
@@ -17,19 +17,8 @@ const DRY = [
   ['flamer', (n) => `⚠ ${n === 1 ? 'Ein Flammenwerfer hat' : `${n} Flammenwerfer haben`} kein Brandöl. Baue mehr Ölpumpen und Raffinerien.`],
 ];
 
-/**
- * QA: is the ammo of a dry tower type made, but not delivered? True when the HQ holds a stock
- * of it or a maker of it stands with a full store.
- */
-export function deliveryStuck(state, type) {
-  const g = def(type).tower?.ammo;
-  if (!g) return false;
-  for (const b of state.buildings) {
-    if (b.type === 'hq' && (b.store?.[g] ?? 0) >= CONFIG.dryWarning.hqStock) return true;
-    if (b.status === 'outputFull' && def(b.type).recipe?.out?.[g]) return true;
-  }
-  return false;
-}
+// SL-041: deliveryStuck moved to netplan.js (one step for banner, warning and report); kept here for old imports.
+export { deliveryStuck };
 
 /**
  * QA 2026-12-01: does dry tower b really fire without ammo? Not in the first moment of a wave, when the
@@ -61,7 +50,6 @@ export function shortDry(type, n, net = false) {
 }
 
 // QA 2026-12-01: second line of the warning on the map – what to build, at most 32 characters.
-const ACT_NET = 'Baue ein Depot nahe den Türmen';
 /**
  * Second line of the warning: the measured step of the ammo chain (QA 2026-12-02: same step as the wave report and
  * the wave preview, `chainAdvice` in netplan.js). „Baue mehr Fabriken für Bolzen“ stays only as the last fallback.
@@ -70,15 +58,6 @@ export function actDry(type, state = null) {
   const chain = state ? chainAdvice(state, def(type).tower.ammo) : null;
   return chain?.act ?? `Baue mehr Fabriken für ${CONFIG.goods[def(type).tower.ammo].name}`;
 }
-
-/** QA 2026-12-01: full advice for dry towers of a type – the missing link or the short chain if measured. */
-function dryAdvice(state, type, text, n) {
-  const chain = chainAdvice(state, def(type).tower.ammo);
-  return chain ? `${text(n).split('. ')[0]}. ${chain.text}` : text(n);
-}
-
-const OFF_NET = 'Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.';
-const SLOW_NET = 'Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.';
 
 /**
  * Warning for the map, or null. Warnings are not tips: they always show.
@@ -90,24 +69,24 @@ export function warning(state, front = null) {
   if (front) {
     const plural = CONFIG.front.dative[front.type] ?? def(front.type).name;
     const dry = DRY.find(([t]) => t === front.type);
-    const advice = front.offline ? OFF_NET : deliveryStuck(state, front.type) ? SLOW_NET : (dry ? dryAdvice(state, front.type, dry[1], 2).split('. ').slice(1).join('. ') : '');
+    // SL-041 (QA Eisenkessel W8): the banner names the same cause and step as the wave report (dryStep).
+    const step = dryStep(state, front.type, front.towers ?? [], front.offline);
+    const advice = step ? step.text : dry ? dry[1](2).split('. ').slice(1).join('. ') : '';
     const who = front.enemies === 1 ? 'Ein Gegner zieht' : `${front.enemies} Gegner ziehen`;
-    const net = front.offline || deliveryStuck(state, front.type);
     // QA 2026-12-01: the short line fits the banner whole („Front bricht: 4 durch“), the second line says what to build.
     return { kind: 'danger', id: `front:${front.type}`, text: `⚠ Front bricht: ${who} an leeren ${plural} vorbei. ${advice}`.trim(),
-      short: `Front bricht: ${front.enemies} durch`, act: net ? ACT_NET : actDry(front.type, state), focus: front.towers?.[0] ?? null };
+      short: `Front bricht: ${front.enemies} durch`, act: step?.act ?? actDry(front.type), focus: front.towers?.[0] ?? null };
   }
   for (const [type, text] of DRY) {
-    let n = 0;
-    let focus = null;
-    for (const b of state.buildings) if (b.type === type && dryMatters(state, b)) { n++; focus ??= b.id; }
+    const ids = [];
+    for (const b of state.buildings) if (b.type === type && dryMatters(state, b)) ids.push(b.id);
+    const n = ids.length;
     if (!n) continue;
-    if (deliveryStuck(state, type)) {
-      // Keep the first sentence (which towers are dry), replace the advice.
-      const head = text(n).split('. ')[0];
-      return { kind: 'warn', id: `dry:${type}:net`, text: `${head}. ${SLOW_NET}`, short: shortDry(type, n, true), act: ACT_NET, focus };
-    }
-    return { kind: 'warn', id: `dry:${type}`, text: dryAdvice(state, type, text, n), short: shortDry(type, n), act: actDry(type, state), focus };
+    const step = dryStep(state, type, ids);
+    const head = text(n).split('. ')[0];
+    const net = step && step.kind !== 'chain';
+    return { kind: 'warn', id: `dry:${type}${net ? ':net' : ''}`, text: step ? `${head}. ${step.text}` : text(n),
+      short: shortDry(type, n, net), act: step?.act ?? actDry(type), focus: ids[0] };
   }
   return null;
 }

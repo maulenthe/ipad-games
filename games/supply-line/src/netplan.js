@@ -2,12 +2,12 @@
 // Pure view data (no DOM, no state change). main.js feeds it to render.js and ui.js.
 import { CONFIG } from './config.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, supplyClear } from './sim/map.js';
-import { def, centerOf, getNetwork, networkWith } from './sim/network.js';
+import { def, centerOf, getNetwork, networkWith, netRadius } from './sim/network.js';
 import { talentAdd } from './sim/talents.js';
 import { checkPlacement, isAvailable } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
-import { terrainUnused } from './sim/tech.js';
+import { terrainUnused, checkDepotUpgrade } from './sim/tech.js';
 import { ammoBalance, fixAdvice, missingLink, linkAdvice } from './sim/supply.js';
 
 const P = CONFIG.netplan;
@@ -273,7 +273,80 @@ export function supplyAdvice(state, check) {
   const st = b ? supplyText(supplyRoute(state, b)) : null;
   if (st?.bottleneck) return st.bottleneck;
   // Nothing measured: a short gap is mostly new towers still filling up; a long one is a long way.
-  return check.level === 'fair' ? 'Kurz leer: rufe, wenn die Türme voll sind' : 'Baue ein Depot nahe den leeren Türmen';
+  if (check.level === 'fair') return 'Kurz leer: rufe, wenn die Türme voll sind';
+  // SL-041: a tower next to its node has no long way – a depot there changes nothing, a larger node does.
+  const home = b ? homeNode(state, b) : null;
+  return home ? `${nodeName(home)} liefert zu langsam · ${nodeName(home)} ausbauen` : 'Baue ein Depot nahe den leeren Türmen';
+}
+
+/**
+ * QA 2026-11-30: is the ammo of a dry tower type made, but not delivered? True when the HQ holds a stock
+ * of it or a maker of it stands with a full store.
+ */
+export function deliveryStuck(state, type) {
+  const g = def(type).tower?.ammo;
+  if (!g) return false;
+  for (const b of state.buildings) {
+    if (b.type === 'hq' && (b.store?.[g] ?? 0) >= CONFIG.dryWarning.hqStock) return true;
+    if (b.status === 'outputFull' && def(b.type).recipe?.out?.[g]) return true;
+  }
+  return false;
+}
+
+/**
+ * SL-041: the node (HQ or depot) that serves tower b when the tower stands close to it (within
+ * CONFIG.dryWarning.nearShare of its radius) and the node can still grow, else null. For such a tower
+ * a new depot is no help: the node itself must deliver faster.
+ */
+export function homeNode(state, b) {
+  const net = getNetwork(state);
+  const id = net.homeOf.get(b.id);
+  const home = id != null ? net.depotById.get(id) : null;
+  if (!home || home === b) return null;
+  const c = centerOf(b);
+  const h = centerOf(home);
+  if (Math.hypot(c.x - h.x, c.y - h.y) > netRadius(state, home) * CONFIG.dryWarning.nearShare) return null;
+  return /^Höchste Stufe/.test(checkDepotUpgrade(state, home).reason ?? '') ? null : home;
+}
+
+const OFF_NET_TEXT = 'Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.';
+const SLOW_NET_TEXT = 'Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.';
+export const ACT_NET = 'Baue ein Depot nahe den Türmen';
+
+/** „das HQ“ / „das Depot“ for the step texts. */
+function nodeArticle(b) {
+  return b.type === 'hq' ? 'das HQ' : 'das Depot';
+}
+
+/**
+ * SL-041 (QA Eisenkessel W8): the one step for towers of `type` that stand without ammo, shared by the banner
+ * „Front bricht“, the warning on the map and the tower panel – in the same order as supplyAdvice (report, preview):
+ * 1. out of the network → a depot, 2. a link is missing or the chain makes too little → that fix (chainAdvice),
+ * 3. a node on the way of a dry tower is busy, or the ammo waits and the tower stands close to its node → grow
+ * that node („Baue das HQ aus“), 4. the ammo waits and the way is long → a depot near the towers.
+ * ids: the dry towers (first = the one the warning means). Returns { kind: 'net'|'chain'|'node', act (≤ 32
+ * characters), text (sentence for the panel) } or null (no measured step: the fallback text of the tower type).
+ */
+export function dryStep(state, type, ids = [], offline = false) {
+  if (offline) return { kind: 'net', act: ACT_NET, text: OFF_NET_TEXT };
+  const good = def(type).tower?.ammo;
+  const chain = good ? chainAdvice(state, good) : null;
+  if (chain) return { kind: 'chain', act: chain.act, text: chain.text };
+  const towers = ids.map((id) => state.buildings.find((x) => x.id === id)).filter(Boolean);
+  let node = null;
+  let rank = 0;
+  for (const b of towers) {
+    const sr = supplyRoute(state, b);
+    if (sr?.bottleneck && LOAD_RANK[sr.level] > rank) { rank = LOAD_RANK[sr.level]; node = sr.bottleneck; }
+  }
+  if (!node && deliveryStuck(state, type)) node = towers.length ? homeNode(state, towers[0]) : null;
+  if (node && /^Höchste Stufe/.test(checkDepotUpgrade(state, node).reason ?? '')) node = null;
+  if (node) {
+    const who = nodeArticle(node);
+    return { kind: 'node', act: `Baue ${who} aus`, text: `Der Vorrat ist da, aber ${who} liefert zu langsam. Baue ${who} aus.` };
+  }
+  if (deliveryStuck(state, type)) return { kind: 'net', act: ACT_NET, text: SLOW_NET_TEXT };
+  return null;
 }
 
 /**

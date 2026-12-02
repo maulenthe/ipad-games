@@ -82,6 +82,27 @@ export function coverGoldText(g) {
   return `${g.gold} Gold frei: das reicht für ${g.depot ? 'ein Depot und ' : ''}${what}`;
 }
 
+/**
+ * SL-041 (QA Eisenkessel W9): one order of steps in the preview. When the forecast says the ammo runs short (red),
+ * „In Reichweite“ gives no tower advice and no idle gold – a new tower would need still more ammo. It says
+ * „Zuerst Nachschub, dann Türme“ (advice 'first'); a depot step stays (it grows the network).
+ * cover: coverageHint, supply: supplyPreview (main.js). Returns { advice (key or null), gold (coverGold or null) }.
+ */
+export function coverStep(cover, supply) {
+  if (!cover) return { advice: null, gold: null };
+  const tower = ['crossbow', 'tower', 'upgrade'].includes(cover.advice);
+  if (tower && supply?.short && supply.level === 'low') return { advice: 'first', gold: null };
+  return { advice: cover.advice ?? null, gold: cover.gold ?? null };
+}
+
+/**
+ * SL-041 (QA Eisenkessel W8): the step in the wave report once the forecast of the next wave is ready – no own
+ * amount, the preview holds the one step with amount and price.
+ */
+export function forecastLink(f) {
+  return f.ok ? `Prognose Welle ${f.wave}: Der Vorrat reicht.` : `Rat für Welle ${f.wave} mit Menge und Preis: siehe Vorschau.`;
+}
+
 /** QA 2026-12-02: second line of a forecast without empty towers. */
 export const FORECAST_OK_HINT = 'mit deinen Türmen, wenn du jetzt rufst';
 

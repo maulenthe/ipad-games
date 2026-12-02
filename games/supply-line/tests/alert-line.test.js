@@ -33,7 +33,17 @@ test('a dry tower gives a short line and names the tower it means', () => {
   assert.match(w.text, /Bolzen fehlen\. Baue eine Bolzenwerkstatt\./, 'the full advice stays for the panel (QA 2026-12-01: the missing link)');
   tower(s, 'crossbow', 7, 6, 'noAmmo');
   assert.equal(warning(s).short, '2 Armbrüste ohne Bolzen');
-  s.buildings.find((b) => b.type === 'hq').store.bolts = 40; // the bolts wait in the HQ: the network is slow
+  // SL-041: one sawmill and one workshop make fewer bolts than three crossbows use – the chain comes first,
+  // even with bolts in the HQ (same cause as the wave report).
+  tower(s, 'sawmill', 11, 7, 'ok');
+  tower(s, 'boltshop', 10, 9, 'ok');
+  s.buildings.find((b) => b.type === 'hq').store.bolts = 40;
+  assert.equal(warning(s).short, '2 Armbrüste ohne Bolzen');
+  assert.match(warning(s).act, /Bolzen|Sägewerk|Werkstatt/);
+  // Enough makers: bolts waiting in the HQ mean the network is slow.
+  tower(s, 'boltshop', 6, 9, 'ok');
+  tower(s, 'sawmill', 11, 5, 'ok');
+  s.netRev = (s.netRev ?? 0) + 1;
   assert.equal(warning(s).short, 'Netz zu langsam: 2 Armbrüste leer');
 });
 
@@ -83,8 +93,10 @@ test('the front line and every action line are short (front ≤ 28, action ≤ 3
   }
   const s = camp();
   s.buildings.find((b) => b.type === 'hq').store.bolts = 40;
+  tower(s, 'sawmill', 11, 7, 'ok');
+  tower(s, 'boltshop', 10, 9, 'ok');
   tower(s, 'crossbow', 8, 10, 'noAmmo');
-  assert.equal(warning(s).act, 'Baue ein Depot nahe den Türmen', 'slow network: build a depot');
+  assert.equal(warning(s).act, 'Baue ein Depot nahe den Türmen', 'slow network, far from the HQ: build a depot');
 });
 
 test('ui: the warning has two lines, each one line high', () => {
