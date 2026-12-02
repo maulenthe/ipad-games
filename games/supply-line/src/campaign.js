@@ -213,6 +213,16 @@ export function livesToSpare(lives, startLives) {
   return Math.max(0, lives - livesForStar(startLives));
 }
 
+/**
+ * QA 2026-12-02: phases in which a change of the lives star shows. The last enemies can reach the gate
+ * in the frame the wave ends – then the phase is already 'build'. Lives never change in the build phase
+ * otherwise, so the change always belongs to the wave that just ended.
+ */
+export function livesStarNotice(phase, from, to, lives, startLives) {
+  if (phase !== 'wave' && phase !== 'build') return null;
+  return livesStarText(from, to, lives, startLives);
+}
+
 /** Toast text when the lives star changes during a wave (null = no toast). */
 export function livesStarText(from, to, lives, startLives) {
   if (to === 'lost' && from !== 'lost') return `★ Leben-Stern verloren: Du hast weniger als ${livesForStar(startLives)} ♥.`;

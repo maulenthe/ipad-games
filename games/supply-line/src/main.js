@@ -29,7 +29,7 @@ import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, en
 import { gateSigns, gateName, entryName } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -1100,14 +1100,18 @@ function hudGoal() {
 
 // Spielgefühl (v0.49.0): the lives star in the goal bar glows orange when it is at risk; a toast tells
 // when it comes into risk or is lost during a wave (not in the tutorial, not after the victory).
-const starWatch = { of: null, last: null };
+// QA 2026-12-02: the last enemies can reach the gate in the frame the wave ends – the phase is then
+// already 'build'. The change still shows (the new toast replaces an old risk toast at once), and
+// lostWave marks the wave for the wave report („★ Leben-Stern verloren“).
+const starWatch = { of: null, last: null, lostWave: 0 };
 function watchLivesStar(g) {
-  if (starWatch.of !== state) { starWatch.of = state; starWatch.last = g.livesState; return; }
+  if (starWatch.of !== state) { starWatch.of = state; starWatch.last = g.livesState; starWatch.lostWave = 0; return; }
   const from = starWatch.last;
   if (g.livesState === from) return;
   starWatch.last = g.livesState;
-  if (state.phase !== 'wave' || tutorialActive() || g.endless || g.done > g.total) return;
-  const text = livesStarText(from, g.livesState, state.lives, startLives(state));
+  if (tutorialActive() || g.endless || g.done > g.total) return;
+  const text = livesStarNotice(state.phase, from, g.livesState, state.lives, startLives(state));
+  if (g.livesState === 'lost' && text) starWatch.lostWave = state.wave;
   if (text) ui.showToast(text, 3200, g.livesState === 'lost');
 }
 
@@ -1314,9 +1318,10 @@ function updateUI() {
     if (state.phase === 'build' && prevPhase === 'wave') {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
       const rep = waveReport(state);
+      const starLost = starWatch.lostWave === state.wave; // QA 2026-12-02: the report names the lost star
       if (rep && !tutorialActive()) {
-        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), link: rep.short ? reportAdvice() : null });
-      } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥`, 3200, true); // QA: losses never read like a success
+        ui.showWaveReport({ ...rep, starLost, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), link: rep.short ? reportAdvice() : null });
+      } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥${starLost ? ' · ★ Leben-Stern verloren' : ''}`, 3200, true); // QA: losses never read like a success
       else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold${rep && rep.clean >= CONFIG.stats.cleanStreak ? ` · ✓ ${rep.clean} ohne Verlust` : ''}`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
       announceBoss();

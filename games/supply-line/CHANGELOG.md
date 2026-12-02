@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.69.11 – 2026-12-02 · Der Stern und die Meldung passen zusammen
+- **Leben-Stern am Wellenende:** Erreichen die letzten Gegner das Tor genau, wenn die Welle endet, kommt jetzt trotzdem die Meldung „★ Leben-Stern verloren“. Sie ersetzt eine alte Meldung „Leben-Stern in Gefahr“ sofort. Vorher blieb die Gefahr-Meldung stehen, obwohl der Stern oben schon grau war.
+- **Bilanz nach der Welle:** Ging der Stern in dieser Welle verloren, steht neben „Welle 4 überstanden · −6 ♥“ ein rotes Schild „★ Leben-Stern verloren“.
+
 ## v0.69.10 – 2026-12-02 · Klar lesbar auf der Karte
 - **Grund der Niederlage am Tor:** Nach „Auf der Karte zeigen“ steht das Schild „Durchbruch: …“ jetzt immer in gut lesbarer Größe (Schrift 15 px), auch wenn du die Karte weit herauszoomst. Es liegt über dem roten Ring am Tor und wird nicht mehr von ihm geschnitten.
 - **Gebäude-Panel deckt die Karte ab:** Der Hintergrund des Panels ist jetzt deckend. Vorher schien Text der Karte durch, z. B. „Süds“ von „Südsteg“ neben der Zahl unter „Taktik“.

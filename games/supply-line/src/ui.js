@@ -946,7 +946,7 @@ export function createUI(root, handlers) {
       // QA 2026-12-01: the long title (lives lost) stands alone – no „Bilanz“ glued to it.
       el('div', { class: `rp-head${m.lost ? ' bad' : ''}` }, el('b', {}, m.lost ? `Welle ${m.wave} überstanden · −${m.lost} ♥` : `Welle ${m.wave} geschafft`),
         // Spielgefühl: a streak of clean waves shows as a green chip (from CONFIG.stats.cleanStreak on), else „Bilanz“.
-        ...(m.lost ? [] : m.clean >= CONFIG.stats.cleanStreak ? [el('span', { class: 'rp-streak' }, `✓ ${m.clean} ohne Verlust`)] : [el('span', { class: 'muted' }, 'Bilanz')])),
+        ...(m.lost ? (m.starLost ? [el('span', { class: 'rp-starlost' }, '★ Leben-Stern verloren')] : []) : m.clean >= CONFIG.stats.cleanStreak ? [el('span', { class: 'rp-streak' }, `✓ ${m.clean} ohne Verlust`)] : [el('span', { class: 'muted' }, 'Bilanz')])),
       el('div', { class: 'rp-grid' },
         cell(dot('gold'), 'Gold verdient', `+${fmt(m.earned)}`, 'good'),
         cell(dot('lives'), 'Leben verloren', m.lost ? `−${m.lost}` : '0', m.lost ? 'bad' : 'good'),

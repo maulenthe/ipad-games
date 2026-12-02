@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { level } from '../src/sim/difficulty.js';
-import { goalModel, livesForStar, livesStarState, livesStarText, livesToSpare } from '../src/campaign.js';
+import { goalModel, livesForStar, livesStarNotice, livesStarState, livesStarText, livesToSpare } from '../src/campaign.js';
+import { createState, step } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
 
 test('lives star: safe, then risk a few lives above the limit, then lost', () => {
   const start = 20;
@@ -56,4 +58,48 @@ test('HUD: the risk star glows, a lost star falls, both calm with reduced motion
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.goal-stars i\.life\.risk/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /watchLivesStar\(ui\.setGoal\(hudGoal\(\)\)\)/);
+});
+
+// QA 2026-12-02 (Kohlental W4): the last enemies reach the gate in the frame the wave ends.
+// The star is lost while the phase is already 'build' – the notice must still come.
+function runWave(lives) {
+  const s = createState(1);
+  const start = level(s.difficulty).lives;
+  if (lives != null) s.lives = lives;
+  applyAction(s, { type: 'startWave' });
+  let last = livesStarState(s.lives, start);
+  const flips = [];
+  let leaks = [];
+  for (let i = 0; i < 20000 && s.phase === 'wave'; i++) {
+    const before = s.lives;
+    step(s, 1 / 30);
+    if (s.lives < before) leaks.push(before - s.lives);
+    const now = livesStarState(s.lives, start);
+    if (now !== last) flips.push({ phase: s.phase, from: last, to: now, lives: s.lives });
+    last = now;
+  }
+  return { s, start, flips, lost: leaks.reduce((a, b) => a + b, 0), lastLeak: leaks.at(-1) };
+}
+
+test('lives star lost with the last leak of a wave still shows (phase already build)', () => {
+  const dry = runWave(null); // no towers: every enemy reaches the gate
+  assert.ok(dry.lost > 0 && dry.lastLeak > 0);
+  const keep = livesForStar(dry.start);
+  const run = runWave(keep - 1 + dry.lost); // the last leak takes the star
+  assert.equal(run.s.phase, 'build');
+  const flip = run.flips.find((f) => f.to === 'lost');
+  assert.ok(flip, 'the star is lost in this wave');
+  assert.equal(flip.phase, 'build', 'scenario: wave already ended in the same frame');
+  assert.equal(livesStarNotice(flip.phase, flip.from, flip.to, flip.lives, run.start), `★ Leben-Stern verloren: Du hast weniger als ${keep} ♥.`);
+});
+
+test('lives star notice: only in wave and build phase', () => {
+  assert.equal(livesStarNotice('wave', 'safe', 'risk', 17, 20), livesStarText('safe', 'risk', 17, 20));
+  assert.equal(livesStarNotice('lost', 'risk', 'lost', 0, 20), null, 'defeat has its own end window');
+  assert.equal(livesStarNotice('won', 'risk', 'lost', 14, 20), null);
+});
+
+test('wave report names the lost lives star', () => {
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /m\.starLost \? \[el\('span', \{ class: 'rp-starlost' \}, '★ Leben-Stern verloren'\)\]/);
 });
