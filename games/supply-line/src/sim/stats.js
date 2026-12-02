@@ -233,12 +233,15 @@ export function waveReport(state) {
  * QA 2026-11-30: gold the player leaves lying while enemies break through. Returns null while no
  * lives are missing or the gold buys fewer than CONFIG.stats.idleTowers crossbows.
  */
-export function idleGold(gold, lives, start, room = Infinity) {
+export function idleGold(gold, lives, start, room = Infinity, depot = false) {
   const cost = CONFIG.buildings.crossbow.cost;
   if (lives >= start || gold < CONFIG.stats.idleTowers * cost) return null;
   // QA 2026-12-01: room – crossbows the map challenge still allows (crossbowRoom); the rest goes into upgrades.
-  const all = Math.floor(gold / cost);
-  return { gold: Math.floor(gold), towers: Math.min(all, room), limited: room < all };
+  // QA 2026-12-02: depot – the red stretch lies outside the network, one depot comes first and costs its price.
+  const all = Math.floor(Math.max(0, gold - (depot ? CONFIG.buildings.depot.cost : 0)) / cost);
+  const out = { gold: Math.floor(gold), towers: Math.min(all, room), limited: room < all };
+  if (depot) out.depot = true;
+  return out;
 }
 
 const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);

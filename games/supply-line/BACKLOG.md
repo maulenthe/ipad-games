@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.69.6:** Niederlage „zu wenig Reichweite“: Liegt kein Bauplatz im Netz in Armbrust-Reichweite der roten Strecke (`gapOffNet` in `sim/breach.js`, `offNet` im Bericht), rät der Grund „Baue zuerst ein Depot zur roten Strecke, dann Türme dort“; die Gold-Zeile im Endfenster zieht die Depot-Kosten ab (`idleGold(…, depot)`, `endSummary` in `main.js`; QA Kupferschlucht, Spielgefühl, Lesbarkeit).
 > **Stand v0.69.5:** Ein Nachschub-Rat: Warnung (`actDry`, `dryAdvice` in `hints.js`), Bilanz (`reportAdvice` in `main.js`) und Vorschau (`supplyAdvice`) nutzen `chainAdvice` in `netplan.js` (Glied fehlt → Kette zu klein, mit Zwischenspeicher je Netz-Stand); „Baue mehr Fabriken …“ nur als letzter Ersatz (QA Kohlental, Lesbarkeit).
 > **Stand v0.69.4:** ✓-Knopf liegt nie auf einem Feld, auf dem das gewählte Gebäude stehen darf: Seiten rechts, unten, oben, links, dann 1 Feld weiter (`confirmPlace` mit `covers`, `coversBuildable` in `placement.js`, `validGrid` in `main.js`; QA Tutorial 2/10, Spielgefühl, Lesbarkeit).
 > **Stand v0.69.3:** Messingküste ohne Panzerkäfer in Welle 12 (`maps.messingkueste.campaign.waves`): `SOLID_M` `spend` 15 ♥, `surplus` 14 ♥ (vorher 2), Eisern `surplus` S 4 ♥, `OPEN_M` weiter N W14 (Balance-Auftrag, Spielgefühl).
@@ -179,6 +180,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] ✓-Knopf und Warnung „★ verlieren“ nie unter der Wellen-Vorschau (QA 2026-12-01, SOFORT). (v0.68.1)
 - [x] Feld-Schilder treten zurück, sobald das Gut gefördert wird; eigene Gebäude stehen vorn (Grafik, Lesbarkeit). (v0.69.0)
 - [x] Kohlental-Finale ohne Klippe: Läufer in drei Gruppen, Bauen und Ausbauen behält den Leben-Stern (Idee „Kohlental-Finale prüfen“, Spielgefühl). (v0.68.4)
+- [x] Niederlage: rote Strecke außerhalb des Netzes → „Baue zuerst ein Depot zur roten Strecke“, Gold-Zeile mit Depot (QA 2026-12-02). (v0.69.6)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
 ## Später

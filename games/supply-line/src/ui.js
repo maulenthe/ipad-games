@@ -924,6 +924,12 @@ export function createUI(root, handlers) {
   /** QA 2026-11-30: "704 Gold nicht genutzt – das sind 14 Armbrüste." */
   // QA 2026-12-01: with a tower limit (challenge) only the crossbows up to the limit, the rest as upgrades.
   function idleText(idle) {
+    // QA 2026-12-02: the red stretch lies outside the network – the depot comes first.
+    if (idle.depot) {
+      const bows = idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`;
+      if (!idle.towers) return `${fmt(idle.gold)} Gold nicht genutzt – das ist ein Depot zur roten Strecke, den Rest für Turm-Ausbau.`;
+      return `${fmt(idle.gold)} Gold nicht genutzt – das sind ein Depot zur roten Strecke und ${bows}${idle.limited ? ' bis zur Grenze' : ''}.`;
+    }
     if (!idle.limited) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers} Armbrüste.`;
     if (idle.towers > 0) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`} bis zur Grenze, den Rest für Turm-Ausbau.`;
     return `${fmt(idle.gold)} Gold nicht genutzt – die Grenze der Herausforderung ist erreicht, baue damit Türme aus.`;

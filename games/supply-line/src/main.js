@@ -31,7 +31,7 @@ import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarText, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
-import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit } from './sim/challenge.js';
+import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -1381,9 +1381,16 @@ function updateRecord() {
   return r.badge;
 }
 
+/** End screen model; QA 2026-12-02: with the red stretch outside the network the gold line keeps one depot back. */
+function endSummary() {
+  const m = summarize(state);
+  if (m.idle && breachView()?.offNet) m.idle = idleGold(state.gold, state.lives, m.startLives, crossbowRoom(state), true);
+  return m;
+}
+
 function openEndScreen() {
   ui.clearReport();
-  ui.openEnd(summarize(state), {
+  ui.openEnd(endSummary(), {
     total: waveCount(state),
     waves: { mapId: state.mapId, rules: state.rules },
     mapName: getMap(state.mapId).name,

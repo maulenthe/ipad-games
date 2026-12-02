@@ -8,6 +8,7 @@ import { towerStats, signalFactor } from './towers.js';
 import { ensureStats } from './stats.js';
 import { towerRoom, crossbowRoom } from './challenge.js';
 import { missingLink, linkAdvice } from './supply.js';
+import { checkPlacement } from './buildings.js';
 
 const B = CONFIG.breach;
 
@@ -207,6 +208,28 @@ export function dryInWave(state) {
 }
 
 /**
+ * QA 2026-12-02 (Kupferschlucht): can the player build a crossbow at the red stretch right now? True if no tile
+ * on the network (and free for a crossbow) lies within crossbow range of the gap. Then the first step is a depot.
+ */
+export function gapOffNet(state, gap) {
+  if (!gap?.pts?.length) return false;
+  const r = CONFIG.buildings.crossbow.tower.range;
+  const seen = new Set();
+  for (const [x, y] of gap.pts) {
+    for (let row = Math.floor(y - r); row <= Math.ceil(y + r); row++) {
+      for (let col = Math.floor(x - r); col <= Math.ceil(x + r); col++) {
+        const k = col * 1000 + row;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        if (Math.hypot(col + 0.5 - x, row + 0.5 - y) > r) continue;
+        if (checkPlacement(state, 'crossbow', col, row).ok) return false;
+      }
+    }
+  }
+  return true;
+}
+
+/**
  * Why and where the front broke. Returns
  * { reason: 'none' | 'ammo' | 'range' | 'power', title, text, gate: { x, y }, empty: [tower ids], gap, cover, supply }.
  * gap = the uncovered stretch closest to the gate (or null). Texts follow GLOSSAR.md.
@@ -258,10 +281,16 @@ export function breachReport(state) {
   // QA 2026-12-02: unused gold is part of the reason ("628 Gold nicht genutzt").
   const spare = state.gold >= B.idleGold ? `Du hattest noch ${Math.floor(state.gold)} Gold übrig. ` : '';
   if (cov.inReach < B.coverLowSeconds) {
+    // QA 2026-12-02: the red stretch outside the network – the step that works now is a depot first.
+    const offNet = gapOffNet(state, gap);
+    const act = offNet
+      ? (capped ? 'Die Grenze der Herausforderung ist erreicht: Baue ein Depot zur roten Strecke, reiße einen Turm abseits ab und baue ihn dort neu.'
+        : 'Baue zuerst ein Depot zur roten Strecke, dann Türme dort.')
+      : (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.' : 'Baue dort Türme.');
     return {
-      ...base, reason: 'range', title: 'Durchbruch: zu wenig Reichweite',
-      text: `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm. `
-        + spare + (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.' : 'Baue dort Türme.'),
+      ...base, reason: 'range', offNet, title: 'Durchbruch: zu wenig Reichweite',
+      text: `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm`
+        + (offNet ? ', und sie liegt außerhalb des Netzes. ' : '. ') + spare + act,
     };
   }
   return {

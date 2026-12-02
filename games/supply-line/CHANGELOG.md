@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.6 – 2026-12-02 · Erst das Depot, dann die Türme
+- **Niederlage mit Rat, der sofort geht:** Liegt die rote Strecke außerhalb deines Netzes, sagt der Grund jetzt: „… und sie liegt außerhalb des Netzes. … Baue zuerst ein Depot zur roten Strecke, dann Türme dort.“ Vorher stand dort nur „Baue dort Türme“, und der Bau scheiterte mit „Außerhalb des Netzes“.
+- **Gold-Zeile rechnet das Depot ein:** „347 Gold nicht genutzt – das sind ein Depot zur roten Strecke und 3 Armbrüste bis zur Grenze.“ Die Zahl der Armbrüste zieht die Depot-Kosten ab.
+- Erreicht dein Netz die rote Strecke schon, bleibt der Rat „Baue dort Türme.“
+
 ## v0.69.5 – 2026-12-02 · Ein Rat statt drei
 - **Nachschub-Rat überall gleich:** Stehen deine Türme ohne Bolzen, nennen die Warnung auf der Karte, die Bilanz nach der Welle und die Wellen-Vorschau jetzt denselben gemessenen Schritt, mit dem Namen aus der Bauleiste. Beispiel mit 1 Sägewerk, 1 Werkstatt und 6 Armbrüsten: „Zu wenig Bolzen: baue ein Sägewerk“.
 - Vorher sagte die Warnung „Baue mehr Fabriken“, die Bilanz „Baue mehr Fabriken oder ein Depot“ und die Vorschau „baue ein Sägewerk“. Einen Knopf „Fabrik“ gibt es nicht.
