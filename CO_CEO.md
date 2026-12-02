@@ -17,10 +17,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
-- 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-042 schafft Platz für die Flugzeugwahl und zeigt das Flughafenbild und Nordlicht Air.
-- HT als Nächstes. Sternziel in Berlin–Paris klären. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
-- NK 8/9. NK-045 zeigt die Truppenfiguren und Kasernenwerte. Der PR liegt zur Prüfung vor.
-
+- 02.12. · HT 9/9 im vorgeschlagenen Umfang. Mit HT-044 zeigt die Kasse eine aktuelle Pleitewarnung. Die Finanzen zeigen dieselbe Zahl und ihre Ursache.
+- HT als Nächstes. Das Sternziel in Berlin–Paris klären. Die Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
+- NK 8/9. NK-048 mit Angriffsvorschau und Lagern liegt zur Prüfung vor. Die iPad-Freigabe steht aus.
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-038 zeigt die drei wöchentlichen Routeneffekte je Flugzeug in einer Zeile.
 - HT als Nächstes: doppelte Stadtmeldung und Pleitewarnung in Woche 2 prüfen. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
 

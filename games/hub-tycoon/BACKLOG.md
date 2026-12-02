@@ -7,8 +7,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.34.1.** Die Pleitewarnung erscheint auf der freien Seite der Karte. Die Kasse führt weiter zur Ursache.
-- **Prüfung.** Der Smoke-Test vergleicht die Position von Warnung und Panel. Spielstandversion 24.
+- **Stand v0.34.2.** Die Kasse zeigt die einzige Pleitewarnung. Ein Tipp öffnet die Finanzen mit derselben Prognose.
+- **Prüfung.** Der Smoke-Test vergleicht Kopfleiste und Finanzfenster. Spielstandversion 24.
 - **Als Nächstes.** Kläre das Wertziel für den dritten Stern in Berlin–Paris. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
 
 ## Als Nächstes
@@ -33,6 +33,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-044 Eine aktuelle Pleitewarnung in der Kasse – v0.34.2
 - HT-043 Pleitewarnung neben dem Routenpanel – v0.34.1
 - HT-042 Kompakte Routenwahl, Menü-Flughafen und Nordlicht Air – v0.34.0
 - HT-041 Eindeutige Stadtmeldung und lesbare Leasing-Markierung – v0.33.1

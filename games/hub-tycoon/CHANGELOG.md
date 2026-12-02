@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.34.2 · 2026-12-02 · Eine klare Pleitewarnung
+
+- Die Kasse zeigt die aktuelle Zahl der Wochen bis zur Pleite. Ein roter Rahmen und ein Pfeil kennzeichnen den Knopf.
+- Tippe auf die Kasse. Die Finanzen zeigen dieselbe Prognose und den größten erfassten Verlust. Das Routenpanel bleibt frei.
+
 ## v0.34.1 · 2026-12-02 · Vergleiche Flugzeuge trotz Pleitewarnung
 
 - Bei drohender Pleite erscheint der Hinweis neben dem offenen Panel. Die Flugzeugkarten bleiben frei.

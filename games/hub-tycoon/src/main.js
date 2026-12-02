@@ -79,7 +79,6 @@ let errored = false; // after an unexpected error: no autosave until the player 
 let devOverlay = false;
 let seenMonth = state.lastMonth?.no ?? 0;
 let lastWeekShown = Math.floor(state.day / CONFIG.time.daysPerWeek);
-let cashWarningActive = false;
 
 // View-only state (selection, drag preview) – never saved.
 const view = { selected: null, drag: null, confirmClose: false };
@@ -156,7 +155,6 @@ function newGame(mode, profile = state.profile) {
   started = true;
   speed = 1;
   state = createNewGame(mode, undefined, profile);
-  cashWarningActive = false;
   if (scenarioFor(mode) || meta.step < endTutorial) resetTutorial(0);
   lastWeekShown = 0;
   seenMonth = 0;
@@ -290,11 +288,6 @@ function updateHud(notice = cityNotice(state)) {
     meta.freeCompanyBest = state.company.best;
     saver.saveMeta(meta);
   }
-  if (warning !== null && !cashWarningActive && started) {
-    const then = warning === 1 ? 'einer Woche' : `${warning} Wochen`;
-    ui.showToast(`Bei diesem Verlust droht die Pleite in ${then}. Tippe auf die Kasse.`, { finance: true });
-  }
-  cashWarningActive = warning !== null && started;
   ui.setResources([
     ['chart', money(companyValueBreakdown(state).total), 'company-value', state.company.history],
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
@@ -303,6 +296,7 @@ function updateHud(notice = cityNotice(state)) {
     ['rep', `${rep}`, rep < 25 ? 'bad' : ''],
     ['pax', int(state.stats.delivered)],
   ]);
+  return warning;
 }
 
 function hintText() {
@@ -480,8 +474,9 @@ function showGameOver() {
 }
 
 function openFinance(confirm) {
+  const forecast = updateHud();
   ui.openModal(...financePanel(state, {
-    confirm,
+    confirm, forecast,
     close: confirm ? () => openFinance(false) : ui.closeModal,
     showRoute(id) {
       ui.closeModal();
@@ -622,15 +617,23 @@ window.__smoke = () => {
   if (notice?.open && arrivalToast?.textContent === cityArrivalText(CITY[notice.id])) {
     throw new Error(`Duplicate city notice: ${notice.id}`);
   }
-  updateHud(notice);
-  if (bankruptcyWarning(state) !== null) {
-    const warning = document.querySelector('.toast.finance-toast.show');
-    if (!warning) throw new Error('Bankruptcy warning is missing');
-    const toast = warning.getBoundingClientRect();
-    const panel = document.querySelector('.side:not(.hidden)').getBoundingClientRect();
-    if (toast.left < panel.right && toast.right > panel.left) {
-      throw new Error('Bankruptcy warning overlaps the route panel');
+  const warning = updateHud(notice);
+  if (warning !== null) {
+    const finance = document.querySelector('.finance-button');
+    const badges = document.querySelectorAll('.finance-count');
+    if (badges.length !== 1 || badges[0].textContent !== `Pleite in ${warning} Wo.` ||
+        document.querySelector('.toast.show')?.textContent.includes('Pleite')) {
+      throw new Error('The finance button must show the only bankruptcy warning');
     }
+    if (finance.getBoundingClientRect().bottom > document.querySelector('.side').getBoundingClientRect().top) {
+      throw new Error('The finance button overlaps the route panel');
+    }
+    finance.click();
+    const detail = document.querySelector('.finance-warning strong');
+    if (!detail?.textContent.startsWith(`Pleite in ${warning} Woche`)) {
+      throw new Error('The finance panel and HUD bankruptcy forecasts disagree');
+    }
+    ui.closeModal();
   }
   for (const badge of document.querySelectorAll('.route-model-badge')) {
     const card = badge.closest('.route-model').getBoundingClientRect();

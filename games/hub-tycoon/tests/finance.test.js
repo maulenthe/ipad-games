@@ -74,6 +74,20 @@ test('only a close within the warning horizon and before the scenario ends turns
   assert.equal(bankruptcyWarning(state), CONFIG.economy.bankruptWeeks);
 });
 
+test('a negative closing balance updates the warning without emitting a second notice', () => {
+  const state = createNewGame('free', 42);
+  state.cash = -1;
+  state.day = state.lastDay = CONFIG.time.daysPerWeek;
+  weekSettlement(state);
+  assert.equal(bankruptcyWarning(state), 1);
+  assert.equal(state.over, null);
+  assert.ok(state.events.every(({ text }) => !/pleite/i.test(text)));
+  state.day = state.lastDay = 2 * CONFIG.time.daysPerWeek;
+  weekSettlement(state);
+  assert.equal(state.over?.reason, 'bankrupt');
+  assert.equal(bankruptcyWarning(state), null);
+});
+
 test('taking two Atlantic leases at once triggers the warning before the airline goes bankrupt', () => {
   for (const profile of ['lowCost', 'premium']) {
     const state = createNewGame('transatlantic', 17, profile);
