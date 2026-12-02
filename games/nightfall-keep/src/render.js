@@ -1,6 +1,6 @@
 import { buildingDef, isFrontier } from './sim/rules.js';
 import { synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, spriteReady, terrainSpriteNames } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, spriteReady, terrainSpriteNames, troopSpriteName } from './sprites.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { oval, softLight, canopy, strikeLines, synergyText, archerBow } from './drawing.js';
@@ -591,24 +591,34 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.roundRect(x - 21, y - 16, 42, 9, 4); ctx.fill();
   }
 
+  function drawTroopFallback(t) {
+    ctx.fillStyle = t.hit > 0 ? A.flash : A.troop;
+    ctx.beginPath(); ctx.arc(t.x, t.y, 10, 0, TAU); ctx.fill();
+    ctx.strokeStyle = alpha(A.troopOutline, 0.8 * blend);
+    ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = P.stone;
+    ctx.beginPath(); ctx.arc(t.x, t.y - 7, 5, 0, TAU); ctx.fill();
+    ctx.fillStyle = A.gold;
+    ctx.beginPath(); ctx.roundRect(t.x + 3, t.y - 3, 6, 9, 2); ctx.fill();
+  }
+
   function drawTroops(state) {
+    const size = THEME.troopSpriteSize;
     for (const t of state.troops) {
       ctx.globalAlpha = t.retreat ? 0.55 : 1;
-      shadow(t.x + 2, t.y + 8, 8, 3);
-      ctx.fillStyle = t.hit > 0 ? A.flash : A.troop;
-      ctx.beginPath(); ctx.arc(t.x, t.y, 10, 0, TAU); ctx.fill();
-      ctx.strokeStyle = alpha(A.troopOutline, 0.8 * blend);
-      ctx.lineWidth = 2.5; ctx.stroke();
+      shadow(t.x + 2, t.y + 8, 10, 4);
+      const path = state.slots[t.home]?.building?.path;
+      const sprite = loadSprite(troopSpriteName(path));
+      const drawn = drawSprite(ctx, sprite, t.x, t.y + 8 - size / 2, size);
+      if (!drawn) drawTroopFallback(t);
+      if (drawn && t.hit > 0) strikeLines(ctx, t.x, t.y - 8, t.hit, CONFIG.fx.hitFlash, A.flash);
       if (t.guard) {
         ctx.strokeStyle = A.gold;
-        ctx.beginPath(); ctx.arc(t.x, t.y, 13, 0, TAU); ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(t.x, t.y + 8, 14, 5, 0, 0, TAU); ctx.stroke();
       }
-      ctx.fillStyle = P.stone;
-      ctx.beginPath(); ctx.arc(t.x, t.y - 7, 5, 0, TAU); ctx.fill();
-      ctx.fillStyle = A.gold;
-      ctx.beginPath(); ctx.roundRect(t.x + 3, t.y - 3, 6, 9, 2); ctx.fill();
       ctx.globalAlpha = 1;
-      hpBar(t.x, t.y - 20, 18, t.hp / t.maxHp);
+      hpBar(t.x, t.y - size + 2, 18, t.hp / t.maxHp);
     }
   }
 

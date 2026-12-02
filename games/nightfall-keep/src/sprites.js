@@ -30,6 +30,12 @@ export function buildingSpriteName(type, path) {
   return paths[type]?.[path] ?? buildings[type];
 }
 
+const troopSprites = { knights: 'troop-knight', spears: 'troop-spearman' };
+
+export function troopSpriteName(path) {
+  return troopSprites[path] ?? 'troop-soldier';
+}
+
 function sprite(name) {
   if (sprites.has(name)) return sprites.get(name);
   const image = new Image();
