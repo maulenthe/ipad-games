@@ -521,6 +521,20 @@ textarea {
 .preview .chip.supply, .preview.split .chip.supply { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
 .chip.supply small { flex-basis: 100%; color: var(--muted); font-size: 13px; line-height: 1.3; } /* QA 2026-12-02: demand and advice ≥ 13 px */
 .chip.supply.ok b { color: var(--good); }
+/* QA 2026-12-02 (Eisenkessel W10): demand against production as a bar – green made, red gap, light part after the build, mark = demand. */
+.chip.supply .need-bar { flex-basis: 100%; display: flex; flex-direction: column; gap: 4px; margin: 4px 0 2px; }
+.need-bar .nb-head { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.chip.supply .need-bar .nb-head b { color: var(--text); font-weight: 700; flex: 0 0 auto; }
+.need-bar .nb-head em { font-style: normal; font-weight: 700; color: var(--danger); }
+.need-bar .nb-head .nb-after { flex-basis: auto; margin-left: auto; color: var(--good); font-size: 12px; }
+.need-bar .nb-head, .need-bar .nb-track { flex: none; }
+.need-bar .nb-track { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--text) 10%, transparent); margin: 2px 3px 2px 0; }
+.need-bar .nb-track i { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.need-bar .nb-track .made { left: 0; background: var(--good); }
+.need-bar .nb-track .gap { background: var(--danger); border-radius: 0 5px 5px 0; }
+.need-bar .nb-track .add { top: 3px; bottom: 3px; background: color-mix(in srgb, var(--good) 45%, var(--text)); border-radius: 0 4px 4px 0; opacity: .9; }
+.need-bar .nb-track .mark { width: 3px; top: -3px; bottom: -3px; margin-left: -1.5px; background: var(--text); border-radius: 1px; }
+
 .chip.supply.low b { color: var(--danger); }
 .chip.supply.fair b { color: var(--warn); }
 

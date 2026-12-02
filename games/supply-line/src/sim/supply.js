@@ -209,7 +209,7 @@ export function fixAdvice(state, good, made, need) {
   const fix = fixFor(state, good, [], made, need - made);
   if (!fix?.types.length) return null;
   const name = CONFIG.goods[good].name;
-  const out = { types: fix.types, counts: fix.counts, cost: fix.cost };
+  const out = { types: fix.types, counts: fix.counts, cost: fix.cost, gain: fix.gain };
   if (fix.counts.some((n) => n > 1)) {
     const parts = fix.types.map((t, i) => fixPart(t, fix.counts[i]));
     const lack = fix.cost - Math.floor(state.gold ?? 0);

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.14 – 2026-12-02 · Nachschub als Balken
+- **Bedarf und Herstellung auf einen Blick:** Fehlt in der Wellen-Vorschau Munition, zeigt ein Balken „Bolzen/min“. Grün ist, was deine Kette macht. Rot ist die Lücke bis zum Strich. Der Strich ist der Bedarf der nächsten Welle. Daneben steht kurz „60 von 201 −141“.
+- **Der Rat im Balken:** Rät die Vorschau Fabriken, zeigt eine helle Linie die Herstellung nach dem Bau („mit Bau 240 ✓“). Reicht der Bau, geht die Linie über den Strich.
+- Der Satz „Braucht ca. … /min, du machst …“ entfällt. Der Rat mit Preis steht weiter darunter.
+
 ## v0.76.13 – 2026-12-02 · Bauzeit bleibt Bauzeit
 - **Tempo beschleunigt die Wellen, nicht die Bauzeit:** Mit 2× oder 3× läuft die Bauphase jetzt mit 1×. 30 s Bauzeit sind 30 echte Sekunden. Du musst vor der Bauphase nicht mehr auf 1× schalten. Die Welle läuft wieder mit deinem Tempo.
 - **Du siehst es an den Tempo-Knöpfen:** In der Bauphase hat 1× einen gestrichelten Rahmen, dein gewähltes Tempo ist blass. Beim ersten Mal sagt ein Hinweis: „Bauphase läuft mit 1×. Die Welle läuft wieder mit 3×.“

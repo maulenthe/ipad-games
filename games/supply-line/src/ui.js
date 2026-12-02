@@ -37,6 +37,25 @@ function iconCanvas(type, size = 40) {
  * bottom: what the towers need in a fight. The planned building shows as a lighter part; red when the
  * need is bigger than what is made.
  */
+/**
+ * QA 2026-12-02 (Eisenkessel W10): wave preview, demand against production as one bar (needBar in wavebar.js).
+ * Green up to what the chain makes, red gap up to the mark at the demand, light part = production after the advised
+ * build. Text only as a short label: „Bolzen/min 600 von 628 −28“.
+ */
+function needBarEl(n) {
+  const pct = (v) => `${(v * 100).toFixed(1)}%`;
+  const track = el('span', { class: 'nb-track' },
+    el('i', { class: 'made', style: `width:${pct(n.share.made)}` }),
+    el('i', { class: 'gap', style: `left:${pct(n.share.made)};width:${pct(n.share.need - n.share.made)}` }),
+    ...(n.after != null ? [el('i', { class: 'add', style: `left:${pct(n.share.made)};width:${pct(n.share.after - n.share.made)}` })] : []),
+    el('i', { class: 'mark', style: `left:${pct(n.share.need)}` }));
+  return el('span', { class: `need-bar${n.closes ? ' closes' : ''}`, 'aria-label': `${CONFIG.goods[n.good].name} pro Minute: ${n.made} von ${n.need}` },
+    el('span', { class: 'nb-head' }, goodIcon(n.good, 16), el('span', {}, `${CONFIG.goods[n.good].name}/min`),
+      el('b', {}, `${n.made} von ${n.need}`), el('em', {}, `−${n.gap}`),
+      ...(n.after != null ? [el('small', { class: 'nb-after' }, `mit Bau ${n.after}${n.closes ? ' ✓' : ''}`)] : [])),
+    track);
+}
+
 function renderBalance(box, b) {
   if (!b) { box.classList.add('hidden'); box.replaceChildren(); return; }
   const madeTo = b.tower ? b.made : b.newMade;
@@ -2217,7 +2236,7 @@ export function createUI(root, handlers) {
             el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'),
             // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
             ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
-            ...(supply.need ? [el('small', { class: 'need' }, supply.need)] : []),
+            ...(supply.need ? [needBarEl(supply.need)] : []),
             el('small', { class: 'act' }, supply.hint))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
             el('b', {}, supply.text), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),

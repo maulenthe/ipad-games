@@ -179,6 +179,23 @@ export function livesCause(f, step, reach = false, ammoFix = null) {
 }
 
 /**
+ * QA 2026-12-02 (Eisenkessel W10): demand of the forecast wave against the chain as one bar (Design-Grundsatz 9:
+ * Bilanzen als Balken). Filled up to what the chain makes, a mark at the demand, the gap red; gain (per minute, from
+ * the build advice) shows as a light part up to the production after the build. Shares 0..1 of the longest value.
+ * { good, made, need, gap, after, closes, share: { made, need, after } } or null without a shortage.
+ */
+export function needBar(demand, gain = 0) {
+  if (!demand || !(demand.need > demand.made)) return null;
+  const made = Math.max(0, Math.round(demand.made));
+  const need = Math.round(demand.need);
+  const after = gain > 0 ? made + Math.round(gain) : null;
+  const max = Math.max(1, need, after ?? 0);
+  const share = (v) => Math.round((v / max) * 1000) / 1000;
+  return { good: demand.good, made, need, gap: need - made, after, closes: after != null && after >= need,
+    share: { made: share(made), need: share(need), after: after == null ? null : share(after) } };
+}
+
+/**
  * QA 2026-12-02: demand of the forecast wave against the chain – „Braucht ca. 90 Bolzen/min, du machst 60“.
  * Only when the chain makes less than the wave needs (else the way, not the production, is the problem): null.
  */

@@ -309,7 +309,7 @@ export function supplyStep(state, check) {
     if (link) return { kind: 'link', text: link.act };
     if (dem.need > dem.made) {
       const fix = fixAdvice(state, dem.good, dem.made, dem.need);
-      if (fix) return { kind: 'chain', text: fix.hint };
+      if (fix) return { kind: 'chain', text: fix.hint, gain: fix.gain };
     }
   } else {
     const chain = check.ammo ? chainAdvice(state, check.ammo) : null;

@@ -78,6 +78,7 @@ test('Große Lücke: Rat nennt Anzahl und Preis, die Menge schließt die Lücke'
   assert.match(adv.hint, /^Zu wenig Bolzen: \+\d+ Sägewerke?, \+\d+ Werkstätte?n? \(\d+ Gold\)$/);
   assert.ok(adv.hint.includes(`(${cost} Gold)`));
   assert.ok(adv.act.length <= 32, adv.act);
+  assert.equal(adv.gain, fix.gain); // QA 2026-12-02: light part of the need bar in the wave preview
   s.gold = 50;
   assert.ok(fixAdvice(s, 'bolts', made, made + gap).hint.endsWith(`(${cost} Gold, fehlen ${cost - 50})`));
   // Upgrade card and build hint show the same counts and price.

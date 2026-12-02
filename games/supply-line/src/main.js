@@ -12,7 +12,7 @@ import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countCha
 import { createLoop, simSpeed } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy, forecastLine, needLine, livesCause, FORECAST_OK_HINT, forecastLink } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, needBar, livesCause, FORECAST_OK_HINT, forecastLink } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -1358,16 +1358,19 @@ function supplyPreview(st) {
   // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
   const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
   if (f) {
-    const hint = f.ok ? FORECAST_OK_HINT : supplyAdvice(st, f);
+    const sstep = f.ok ? null : supplyStep(st, f);
+    const hint = f.ok ? FORECAST_OK_HINT : sstep?.text ?? null;
+    // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
+    const need = needBar(f.demand, sstep?.kind === 'chain' ? sstep.gain : 0);
     // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
     if (f.lives > 0) {
       // CEO 2026-12-02: only a step the trial proved better (undefined while it runs, null: no single build helps).
       const step = checkedNow();
       const cause = livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
       return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastLine(f), cause, hint: f.ok ? null : hint,
-        need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
+        need, show: !f.ok && !!f.list?.length, forecast: true };
     }
-    return { ok: f.ok, short: !f.ok, level: f.level ?? null, text: forecastLine(f), hint, need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
+    return { ok: f.ok, short: !f.ok, level: f.level ?? null, text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true };
   }
   const c = supplyCheck(st);
   if (!c) return null;
