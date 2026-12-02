@@ -280,7 +280,7 @@ export function chainView(c) {
   if (!c || !(c.withUp > c.need)) return null;
   const short = c.withUp > c.made;
   const fix = short && c.fix?.types.length
-    ? { types: c.fix.types.map((t, i) => ({ type: t, name: CONFIG.buildings[t].short ?? CONFIG.buildings[t].name, text: fixPart(t, c.fix.counts?.[i] ?? 1) })),
+    ? { types: c.fix.types.map((t, i) => ({ type: t, name: CONFIG.buildings[t].short ?? CONFIG.buildings[t].name, count: c.fix.counts?.[i] ?? 1, text: fixPart(t, c.fix.counts?.[i] ?? 1) })),
       gain: c.fix.gain, cost: c.fix.cost }
     : null;
   return { good: c.good, made: c.made, from: c.need, to: c.withUp, short, fix };
@@ -290,11 +290,16 @@ function upChainRow(c) {
   const v = chainView(c);
   if (!v) return null;
   const unit = CONFIG.goods[v.good].name;
-  const box = el('div', { class: `upchain ${v.short ? 'short' : 'ok'}`, 'aria-label': `${unit} pro Minute: Kette ${v.made}, Bedarf ${v.from} → ${v.to}` },
-    el('div', { class: 'uc-row' }, goodIcon(v.good, 14), el('span', {}, 'Kette'), el('b', {}, `${v.made}/min`)),
-    el('div', { class: 'uc-row' }, el('span', {}, 'Bedarf'), el('b', { class: 'to' }, `${v.from} → ${v.to}`)),
-    el('div', { class: 'uc-fix' }, el('em', {}, v.short ? 'zu wenig' : 'reicht'),
-      ...(v.fix ? ['→', ...v.fix.types.map((t) => el('span', {}, iconCanvas(t.type, 14), t.text)), el('small', {}, `${v.fix.cost} Gold`)] : [])));
+  // Art 2026-12-02 (panel 31 px too high at 1180×820): two short lines plus the fix as icons with counts and price.
+  // „Bedarf 82 → 91“, „Kette 60/min · zu wenig“, „[Sägewerk] +1 [Werkstatt] +1 · 75 Gold“ (names in the label).
+  const fixText = v.fix ? v.fix.types.map((t) => t.text).join(', ') : '';
+  const box = el('div', { class: `upchain ${v.short ? 'short' : 'ok'}`,
+    'aria-label': `${unit} pro Minute: Kette ${v.made}, Bedarf ${v.from} → ${v.to}, ${v.short ? 'zu wenig' : 'reicht'}${fixText ? `: ${fixText}, ${v.fix.cost} Gold` : ''}` },
+    el('div', { class: 'uc-row' }, goodIcon(v.good, 14), el('span', {}, 'Bedarf'), el('b', { class: 'to' }, `${v.from} → ${v.to}`)),
+    el('div', { class: 'uc-row' }, el('span', {}, 'Kette'), el('b', {}, `${v.made}`, el('small', {}, '/min')), el('em', {}, v.short ? 'zu wenig' : 'reicht')),
+    ...(v.fix ? [el('div', { class: 'uc-fix' },
+      ...v.fix.types.map((t) => el('span', { title: t.text }, iconCanvas(t.type, 16), `+${t.count}`)),
+      el('small', {}, `${v.fix.cost} Gold`))] : []));
   return box;
 }
 

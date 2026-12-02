@@ -23,7 +23,7 @@ import { ammoBalance, towersLinkAdvice, upgradeBalance } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
-import { learnBlock, learnStages, lockShort } from './sim/learn.js';
+import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
@@ -796,7 +796,8 @@ function pathModel(b) {
     const st = check.ok ? 'ok' : check.rule;
     // QA 2026-11-30: the lock reason stands on the button itself (instead of the price), the tech name below it.
     const note = st === 'tech' ? `Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : '';
-    const lock = st === 'learn' ? `🔒 ${lockShort(learnBlock(state, 'upgrade'))}` : st === 'tech' ? '🔒 Forschung'
+    // Art 2026-12-02: the lock and the price, so the player can plan the upgrade („🔒 Welle 4 · 25 Gold“).
+    const lock = st === 'learn' ? lockPrice(learnBlock(state, 'upgrade'), fmtNum(next.cost)) : st === 'tech' ? lockPrice('Forschung', fmtNum(next.cost))
       : st === 'gold' ? `fehlen ${fmtNum(next.cost - state.gold)} Gold` : '';
     const delta = upgradeDelta(b.type, ups, i);
     const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? `⚠ Damit verfehlst du die Herausforderung „${challengeText(challengeOf(state))}“.` : '';

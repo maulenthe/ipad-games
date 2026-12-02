@@ -21,6 +21,15 @@ export function learnBlock(state, what) {
   return null;
 }
 
+/**
+ * Art 2026-12-02: a locked upgrade button names the lock and the price, so the player can plan ahead,
+ * e.g. "🔒 Welle 4 · 25 Gold" or "🔒 Forschung · 60 Gold". `why` is a stage or a short text.
+ */
+export function lockPrice(why, cost) {
+  const text = typeof why === 'string' ? why : why?.when?.after ? `Welle ${why.when.after}` : lockShort(why);
+  return `🔒 ${text} · ${cost} Gold`;
+}
+
 /** Short lock text for a button (QA 2026-11-30: the reason stands on the locked button), e.g. "nach Welle 4". */
 export function lockShort(stage) {
   if (!stage) return '';

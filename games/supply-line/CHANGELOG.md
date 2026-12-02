@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.7 – 2026-12-02 · Ausbau auf einen Blick
+- **Turm-Panel ohne Scrollen:** Beide Ausbau-Spalten passen bei 1180 × 820 ganz ins Panel. Preis und Ketten-Bedarf siehst du sofort.
+- **Gesperrter Ausbau mit Preis:** Der Knopf zeigt Sperre und Preis, z. B. „🔒 Welle 4 · 25 Gold“. So planst du den Ausbau vorher.
+- **Ketten-Block kürzer:** „Bedarf 82 → 91“, darunter „Kette 60/min · zu wenig“ und der Rat als Icons mit Anzahl und Preis („+1 +1 · 75 Gold“).
+
 ## v0.76.6 – 2026-12-02 · Jede Front hat ein Schild
 - **Eisenkessel und Messingküste:** Zeigt ein Schild am Bildrand auf den Anmarsch einer Front, steht ihr Name nicht noch einmal auf der Karte. Du liest „Nordfront“ und „Südfront“ je einmal.
 - **Ganz im Bild:** Siehst du den Anmarsch selbst, steht der Name der Front ganz im Bild und ist nicht mehr am Rand abgeschnitten.
