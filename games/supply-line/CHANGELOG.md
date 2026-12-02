@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.72.3 – 2026-12-02 · Lernkarten mit passender Überschrift
+- **Die Überschrift passt zum Tipp:** Auf den Lernkarten „Neu: …“ steht „Wann?“ nur noch, wenn der Tipp einen Zeitpunkt nennt (Kohlental). Kupferschlucht, Rostfluss und Eisenkessel zeigen „So geht’s:“, weil ihr Tipp sagt, wie du baust.
+
 ## v0.72.2 – 2026-12-02 · Kampagne ohne leere Forschungen
 - **Kürzerer Forschungsbaum in der Kampagne:** „Lagerhaus“ und „Depot III“ fehlen auf allen 5 Kampagnenkarten. Die Messung zeigt: Beide bringen dort nichts, und wer früh „Lagerhaus“ erforscht, verliert Leben, weil die Punkte für „Sparmunition“ fehlen. Jede Forschung im Kampagnen-Baum lohnt sich jetzt.
 - **Depots enden in der Kampagne auf Stufe II.** Das Panel zeigt keinen Ausbau-Knopf mehr, der auf eine Forschung wartet, die es auf der Karte nicht gibt.

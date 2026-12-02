@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.72.2',
+  version: '0.72.3',
 };
 
 export const CONFIG = {
@@ -784,23 +784,27 @@ export const CONFIG = {
         // Third star: a small network that still supplies every tower.
         challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
         // SL-022: the systems open one after another (src/sim/learn.js). Each opening shows a card.
+        // tipHead names what the tip says: „Wann?“ for a moment, „So geht’s:“ for a how-to.
         learn: [
           {
             id: 'network', opens: ['depot'], when: { built: 'crossbow' }, locked: 'Kommt, sobald deine erste Armbrust steht.',
             title: 'Neu: Depot', icon: 'depot',
             text: 'Ein Depot macht dein Netz größer. Träger bringen Güter über das Depot weiter.',
+            tipHead: 'Wann?',
             tip: 'Baue ein Depot, wenn Wald oder ein guter Platz am Pfad außerhalb deines Netzes liegen.',
           },
           {
             id: 'research', opens: ['lab', 'research'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
             title: 'Neu: Labor und Forschung', icon: 'lab',
             text: 'Das Labor macht aus Bolzen Forschungspunkte. Damit erforschst du stärkere Depots und Türme.',
+            tipHead: 'Wann?',
             tip: 'Forsche jetzt, denn ab Welle 5 kommen mehr Gegner. Halte aber zuerst deine Armbrüste voll.',
           },
           {
             id: 'upgrade', opens: ['upgrade'], when: { after: 4 }, locked: 'Kommt nach Welle 4.',
             title: 'Neu: Turm-Ausbau', icon: 'crossbow',
             text: 'Tippe auf einen Turm. Er hat 2 Ausbaulinien mit je 2 Stufen.',
+            tipHead: 'Wann?',
             tip: 'Baue aus, wenn dein Nachschub hält. Gegen den Boss am Ende hilft „Durchschlag“.',
           },
         ],
@@ -901,6 +905,7 @@ export const CONFIG = {
             id: 'coils', opens: ['coppermine', 'winder', 'tesla'], when: { after: 1 }, locked: 'Kommt nach Welle 1.',
             title: 'Neu: Kette D und Tesla-Spule', icon: 'tesla',
             text: 'Die Kupfermine fördert Kupfer. Die Wickelei macht aus Kupfer und Kohle Spulen. Die Tesla-Spule schießt Blitze, die auf weitere Gegner springen.',
+            tipHead: 'So geht’s:',
             tip: 'Kupfer liegt links, Kohle rechts vom HQ. Baue Depots in beide Richtungen. Tesla trifft auch Flieger.',
           },
         ],
@@ -954,6 +959,7 @@ export const CONFIG = {
             id: 'river', opens: [], when: { built: 'depot' }, locked: 'Kommt mit deinem ersten Depot.',
             title: 'Neu: Fluss und Brücken', icon: 'depot',
             text: 'Träger kommen nicht über das Wasser. Nur über eine Brücke reicht dein Netz ans andere Ufer.',
+            tipHead: 'So geht’s:',
             tip: 'Baue ein Depot direkt an die Brücke. Dann baue das nächste Depot am anderen Ufer.',
           },
         ],
@@ -1013,6 +1019,7 @@ export const CONFIG = {
             id: 'fronts', opens: [], when: { built: 'crossbow' }, locked: 'Kommt mit deiner ersten Armbrust.',
             title: 'Neu: Zwei Fronten', icon: 'crossbow',
             text: 'Gegner kommen auf 2 Pfaden. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
+            tipHead: 'So geht’s:',
             tip: 'Versorge beide Fronten. Baue Depots nach Norden und nach Süden, bevor die Tore weit weg vom HQ unter Druck geraten.',
           },
         ],

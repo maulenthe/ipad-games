@@ -914,7 +914,7 @@ export function createUI(root, handlers) {
     unlockCard.replaceChildren(
       el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
       el('p', {}, stage.text),
-      el('p', { class: 'unlock-tip' }, el('b', {}, 'Wann? '), stage.tip),
+      el('p', { class: 'unlock-tip' }, el('b', {}, `${stage.tipHead} `), stage.tip),
       // The countdown stands while this card is open (main.js): say so, the wave button reads „Countdown steht“.
       el('div', { class: 'unlock-foot' },
         el('span', { class: 'unlock-hold' }, 'Der Countdown wartet auf dich.'),

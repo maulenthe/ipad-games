@@ -88,3 +88,12 @@ test('the tutorial asks for a building only after its stage has opened', () => {
     assert.ok(steps.findIndex((x) => x.build === st.when.built) < ask, `${st.id}: trigger before the tutorial step`);
   }
 });
+
+test('every stage card names what its tip says: „Wann?“ only for a moment, else „So geht’s:“', () => {
+  for (const [id, map] of Object.entries(CONFIG.maps)) {
+    for (const st of map.campaign?.learn ?? []) {
+      assert.ok(['Wann?', 'So geht’s:'].includes(st.tipHead), `${id}/${st.id}: tipHead`);
+      if (st.tipHead === 'Wann?') assert.match(st.tip, /\b(wenn|jetzt|sobald|bevor|ab Welle)\b/i, `${id}/${st.id}: a „Wann?“ tip names a moment`);
+    }
+  }
+});

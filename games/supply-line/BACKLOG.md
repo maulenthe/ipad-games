@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.72.3:** Lernkarten-Überschrift je Karte (`tipHead` in `maps.<id>.campaign.learn`, `showUnlock` in `ui.js`): „Wann?“ nur bei Zeitpunkt, sonst „So geht’s:“ (QA, Lesbarkeit). Test in `learn.test.js`.
 > **Stand v0.72.2:** Kampagne ohne `storage`/`depot3` (Balance-Auftrag): `maps.<id>.campaign.tech` aller 5 Karten, `checkDepotUpgrade` → „Höchste Stufe auf dieser Karte“, `upgradeModel` ohne Knopf, wenn `techAllowed` fehlt. Hauptbots unverändert 20 · 15 · 19 · 15 · 13 ♥; Test in `campaign-maps.test.js`.
 > **Stand v0.72.1:** Armbrust-Icon (QA Kohlental, Grafik, Lesbarkeit): `drawBuildingShape` ohne Gebäude und ohne Zielwinkel = Icon-Pose (`icon` in `render.js`: nach oben, Bogen 0,34, Sehne gerade und mindestens 1,2 px, Bolzenspitze); Test `crossbow-icon.test.js`.
 > **Stand v0.72.0:** Prognose zählt die Leben (QA Kohlental W6/W7, Spielgefühl): `forecastResult` liefert `lives`/`fatal` (Kopie gegen echten Stand), `forecastLine` → „Prognose: −N ♥“ / „Niederlage“, `livesCause` (Grund + Schritt, `fireStep` in `sim/forecast.js`: Armbrust / Turm / Ausbau mit Herausforderungs-Grenze), Mini-Zeile „⚠ −N ♥“, `moreWarn` nur bei Munitionsmangel (`short`). Test `forecast-lives.test.js`.
@@ -204,6 +205,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Niederlage: rote Strecke außerhalb des Netzes → „Baue zuerst ein Depot zur roten Strecke“, Gold-Zeile mit Depot (QA 2026-12-02). (v0.69.6)
 - [x] Ausbau-Karte zeigt die Ketten-Bilanz wie der Bau-Hinweis (QA 2026-12-02, Teil 2). (v0.70.1)
 - [x] Nachschub-Prognose für die nächste Welle mit Bedarf gegen Herstellung (QA 2026-12-02, Kupferschlucht W3). (v0.70.0)
+- [x] Lernkarten: „Wann?“ nur bei Zeitpunkt, sonst „So geht’s:“ (QA 2026-12-02). (v0.72.3)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
 ## Später
