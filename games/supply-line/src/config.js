@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.69.2',
+  version: '0.69.3',
 };
 
 export const CONFIG = {
@@ -828,10 +828,11 @@ export const CONFIG = {
       wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
       campaign: {
         hp: 1.1, // SL-026: upgrades are stronger now
-        // Balance 2026-11-30: armoured beetles from wave 12 on, so upgraded crossbows alone do not hold –
+        // Balance 2026-11-30: armoured beetles from wave 13 on, so upgraded crossbows alone do not hold –
         // the mortar of chain B decides the map (bot test: crossbows only lose in wave 14).
+        // Balance 2026-12-02: no beetles in wave 12 – the first mortar comes then, so upgrading before it pays.
         waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
-          { wave: 12, add: [['beetle', 6, 1.6, 4]] }, { wave: 13, add: [['beetle', 6, 1.6, 4]] },
+          12, { wave: 13, add: [['beetle', 6, 1.6, 4]] },
           { wave: 14, add: [['beetle', 10, 1.6, 4]] }, { wave: 15, add: [['colossus', 2, 12, 22], ['beetle', 12, 1.6, 4]] }],
         tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'storage', 'depot3', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2
         // Third star (Balance 2026-12-01): at most 8 crossbows – mortars and flamers have to carry the map.

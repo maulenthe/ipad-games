@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.69.3:** Messingküste ohne Panzerkäfer in Welle 12 (`maps.messingkueste.campaign.waves`): `SOLID_M` `spend` 15 ♥, `surplus` 14 ♥ (vorher 2), Eisern `surplus` S 4 ♥, `OPEN_M` weiter N W14 (Balance-Auftrag, Spielgefühl).
 > **Stand v0.69.2:** Niederlagen-Grund zählt die Türme, die in der verlorenen Welle leer standen (`dryInWave` in `sim/breach.js` aus `dry.list` des Wellenberichts bzw. `waveDry`); 0 leere Türme → Reichweite oder Feuerkraft; ab `breach.idleGold` = 100 Gold nennt der Grund das übrige Gold (QA Eisenkessel, Spielgefühl, Lesbarkeit).
 > **Stand v0.69.1:** Wellen-Vorschau: Schild „neu“ in der Namenszelle (`previewRow` in `wavebar.js`, `.chip .nm`), Fronten-Spalten fest 42 px, Test `preview-columns.test.js` für Messingküste und Eisenkessel (QA Eisenkessel, Lesbarkeit).
 > **Stand v0.69.0:** Feld-Schilder eines Guts, das der Spieler schon fördert, sind klein und blass ohne Rand (`fieldSignQuiet` in `sim/fields.js`, Werte `fieldSign.quietScale/quietAlpha`); das passende Förder-Werkzeug zeigt sie wieder voll (eigener Blick auf die Karte mit Netz: leere Felder waren größer als die eigenen Gebäude, Grafik, Lesbarkeit).
@@ -196,6 +197,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Balance-Auftrag Messingküste Ausbau vor Welle 12: Käfer erst ab Welle 13, Test in `campaign-maps.test.js`. (v0.69.3)
 - QA-Befund Nachschub-Zeile ohne Schwere und Rat: `supplyCheck.lost/level`, `supplyAdvice`, Tests in `supply-preview.test.js`. (v0.63.4)
 - Art-Befund Tutorial 1/10 ohne Tor: Routen-Ansicht und Tor-Rahmen, Test `tutorial-route.test.js`. (v0.63.3)
 - QA-Befund Boss-Zeile springt aus der Vorschau: Klasse `is-boss`, Test `boss-chip.test.js`. (v0.63.2)

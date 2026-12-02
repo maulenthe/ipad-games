@@ -11,7 +11,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { enterResult, recordText, recordOf, isBetter } from '../src/records.js';
 import { normalizeStars } from '../src/campaign.js';
 import { playBot, SOLID, PASSIVE, LAB_K } from './helpers.js';
-import { PASSIVE_M, OPEN_M, CHAIN_B_M } from './bots-messing.js';
+import { PASSIVE_M, OPEN_M, CHAIN_B_M, SOLID_M } from './bots-messing.js';
 
 const K = 'kohlental';
 const M = 'messingkueste';
@@ -164,4 +164,13 @@ test('Messingküste: chain B decides the map, a match takes 20–30 minutes', ()
   assert.ok(noB.phase === 'lost' || noB.lives <= withB.lives - 5, `crossbows alone: ${noB.phase} with ${noB.lives} lives, chain B ${withB.lives}`);
   assert.equal(playBot(OPEN_M, { mapId: M, rules: 'campaign' }).phase, 'lost', 'crossbows without upgrades do not hold the Messingküste');
   assert.ok(minutes(withB) >= 20 && minutes(withB) <= 30, `${minutes(withB).toFixed(1)} min`);
+});
+
+// Balance 2026-12-02: on the Messingküste, gold put into upgrades before the first mortar must not cost the match.
+test('Messingküste: the bot that upgrades with spare gold wins with lives to spare', () => {
+  const s = playBot(SOLID_M, { mapId: M, rules: 'campaign', spend: 'surplus' });
+  assert.equal(s.lives > 0 && s.wave >= waveCount(s), true, `wave ${s.wave}, ${s.lives} ♥`);
+  assert.ok(s.lives >= 10, `${s.lives} ♥`);
+  const open = playBot(OPEN_M, { mapId: M, rules: 'campaign', spend: true });
+  assert.equal(open.lives, 0, 'crossbows without a mortar still fall');
 });

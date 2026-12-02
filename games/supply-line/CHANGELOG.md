@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.3 – 2026-12-02 · Messingküste: Ausbau lohnt sich
+- **Welle 12 an der Messingküste:** Die ersten Panzerkäfer kommen jetzt erst in Welle 13. So hast du eine Welle Zeit für deinen ersten Mörser.
+- Vorher kostete jeder Turm-Ausbau vor Welle 12 die Partie fast: Wer Gold in Ausbau steckte, behielt nur 2 Leben. Jetzt behält dieselbe Verteidigung 14 Leben. Auf Eisern gewinnt sie knapp, vorher fiel sie in Welle 12.
+- Der Mörser bleibt Pflicht: Nur mit Armbrüsten fällt die Küste weiter in Welle 14.
+
 ## v0.69.2 – 2026-12-02 · Der Grund passt zur Zahl
 - **Niederlage „leere Türme“:** Die Zahl zählt jetzt alle Türme, die in der verlorenen Welle mindestens 3 Sekunden leer standen, z. B. „2 von 3 Türmen waren in Welle 8 zeitweise leer“. Diese Türme sind auf der Karte markiert. Vorher zählte das Spiel nur die Türme, die im Moment der Niederlage leer waren, und schrieb manchmal „0 von 3“.
 - Stand kein Turm leer, nennt die Niederlage nicht mehr den Nachschub, sondern den echten Grund: zu wenig Reichweite oder zu wenig Feuerkraft.
