@@ -446,6 +446,9 @@ textarea {
   background: var(--c-paper); border-inline-start: 3px solid var(--c-danger);
 }
 .finance-warning small { display: block; margin-block: 6px 1px; }
+.finance-warning .finance-warning-status {
+  margin: 0 0 4px; color: var(--c-queueAlert); font-weight: 800;
+}
 .finance-warning .btn { margin-top: 6px; }
 .connection-note {
   display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 5px 8px;

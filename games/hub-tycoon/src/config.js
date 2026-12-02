@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.32.0',
+  version: '0.32.1',
 };
 
 const BERLIN_PARIS = {
@@ -158,7 +158,7 @@ export const CONFIG = {
     overheadBase: 8_000,
     freeIncludedPlanes: 2,
     overheadPerPlane: 3_000,
-    bankruptcyWarningWeeks: 6,
+    bankruptcyWarningWeeks: 12,
     loan: { amount: 400_000, termWeeks: 20, interestPerWeek: 0.004 },
     fareBase: 40, // € per passenger
     farePerKm: 0.16, // € per passenger-km

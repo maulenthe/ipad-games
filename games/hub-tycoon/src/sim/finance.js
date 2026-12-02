@@ -104,3 +104,13 @@ export function bankruptcyForecast(state) {
   const loss = currentCosts - (profit + loanInterest + leasing + pastOverhead);
   return loss > 0 ? Math.floor(state.cash / loss) + grace : null;
 }
+
+export function bankruptcyWarning(state) {
+  const forecast = bankruptcyForecast(state);
+  if (forecast === null || state.cash < 0) return forecast;
+  if (forecast > CONFIG.economy.bankruptcyWarningWeeks) return null;
+  const { daysPerWeek } = CONFIG.time;
+  const forecastDay = (Math.floor(state.lastDay / daysPerWeek) + forecast) * daysPerWeek;
+  if (Number.isFinite(state.scenarioEndDay) && forecastDay > state.scenarioEndDay) return null;
+  return forecast;
+}

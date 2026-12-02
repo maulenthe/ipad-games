@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createNewGame, SAVE_VERSION, step } from '../src/sim/state.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
+import { bankruptcyWarning } from '../src/sim/finance.js';
 import { act, DT } from './helpers.js';
 
 const NETWORKS = {
@@ -35,7 +36,11 @@ function play(mode, seed, profile, active, leased = false) {
       }
       chosen += 1;
     }
+    const lastDay = state.lastDay;
     step(state, DT);
+    if (active && mode === 'network' && state.lastDay !== lastDay) {
+      assert.equal(bankruptcyWarning(state), null, `${profile}, seed ${seed}, day ${state.lastDay}`);
+    }
   }
   return state;
 }
