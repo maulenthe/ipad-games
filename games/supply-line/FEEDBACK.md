@@ -7,6 +7,10 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (CEO, 2026-12-03) **App-Store-Weg Schritt 1: Deutsch und Englisch.** Der Gesellschafter will Supply Line als iPad-App im App Store, zum Start auf Deutsch und Englisch (siehe `STUDIO_REPORT.md` „App-Store-Weg“). Ordne das als nächstes Item nach den offenen SOFORT-Aufträgen ein.
+  Umsetzung: ein Sprachmodul (z. B. `src/i18n.js`) mit Schlüsseln für **alle** Spielertexte (Menü, Tutorial, Lernkarten, Panels, Toasts, Endfenster, Talente). Deutsch bleibt Quelle. Sprache folgt dem Gerät (`navigator.language`), Umschalter in den Einstellungen, Wahl im Meta-Speicher.
+  `GLOSSAR.md` bekommt eine englische Spalte; Begriffe überall gleich übersetzen. Test: Jeder Schlüssel existiert in beiden Sprachen, kein deutscher Text bleibt im englischen Modus (Smoke-Lauf mit `en`). Englische Texte kurz halten (Layout bei 1180 × 820 prüfen, 1 Screenshot).
+  Nicht ändern: Dateien unter „Dateien in Arbeit“ in `CODEX.md` (Codex baut Endlos-Modifikatoren; deren Texte übersetzt Codex selbst über dein Modul, sobald es da ist).
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
   1. **v1.0 – Kampagne mit 5 Karten:** Jede Karte bringt genau eine neue Idee, die das Nachschub-Puzzle verändert (z. B. Karte 3 Kette D + Tesla, Karte 4 knappe Rohstoffe oder Flussquerung für Lieferwege, Karte 5 Finale mit zwei Fronten). Jede Karte hat 3 Sterne: Sieg, wenig Leben verloren und **eine Karten-Herausforderung** (z. B. „höchstens 4 Depots“, „kein Turm-Ausbau über Stufe 2“). Die Herausforderung steht vor dem Start sichtbar da.
   2. **v1.1 – Kommandant mit Talentbaum:** Sterne geben Talentpunkte. Ein kleiner Baum (3 Äste: Logistik, Industrie, Feuerkraft, je 4–5 Knoten) mit spürbaren, aber fairen Boni. Wiederspielen alter Karten lohnt sich, weil neue Sterne neue Punkte bringen. Talente sind jederzeit neu verteilbar (kein Grind-Zwang).

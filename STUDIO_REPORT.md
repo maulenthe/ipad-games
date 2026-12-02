@@ -1,6 +1,15 @@
 # Studio-Report
 
-> ## v1.0-Definition (Gesellschafter, 2026-11-29, 23:40) – gilt für alle drei Spiele
+> ## STUDIO-FOKUS: NUR SUPPLY LINE (Gesellschafter, 2026-12-03) – schlägt alle älteren Vorgaben
+> **Nightfall Keep und Hub Tycoon sind pausiert.** Gute Rohversionen, aber zu wenig Spaß. Der Stand ist eingefroren (NK v0.38.1, HT v0.34.2) und bleibt auf der Startseite spielbar.
+> Für NK und HT gibt es keine Entwicklung, keine QA-, Art- oder Balance-Aufträge und keine Bildbestellungen mehr.
+> **Alle Agenten arbeiten an Supply Line.** Ziel: ein fertiges Spiel mit langem Spielspaß als iPad-App im App Store (siehe „App-Store-Weg“).
+> Arbeitsteilung in SL (keine Doppelarbeit):
+> - **Claude (SL-Lead, stündlich :13):** Kernspiel, Kampagne, Balance, alle Aufträge aus `FEEDBACK.md`, danach v1.2 (neue Ketten und Türme). Pusht direkt auf `main`.
+> - **Codex (Co-Entwickler SL, PRs auf `codex/sl-…`):** eigene Spur in `games/supply-line/CODEX.md`, zuerst v1.3 Wiederspielwert (Endlos-Modifikatoren, Punkte, Rekorde). Regeln in `AGENTS.md`.
+> - Claude ändert keine Datei unter „Dateien in Arbeit“ in `CODEX.md`. Codex pflegt weder CHANGELOG noch Version; der CEO trägt beides nach dem Merge nach.
+
+> ## v1.0-Definition (Gesellschafter, 2026-11-29, 23:40) – gilt für alle Spiele
 > v1.0 ist ein **durchdachtes MVP**: Alle Kernsysteme aus den Gesellschafter-Entscheidungen sind da, in einfacher, aber runder Form. Das Design ist durchdacht und einheitlich (Hauptmenü → geführte erste Partie → Partie mit Ziel und Fortschritt → Ende mit Sternen und Grund). Keine Sackgassen, keine Platzhalter-Optik.
 > **Breite vor Tiefe bis v1.0:** Erst jedes Kernsystem einmal sauber, dann erst Details, Inhalte und Politur. Ein Spiel heißt erst v1.0, wenn Mauritz es etwa 15 Minuten gespielt und freigegeben hat. Danach: Weiterentwicklung und Detaillierung, dann Testgruppe mit Freunden.
 > Die Agenten melden „v1.0-Kandidat“ im Bericht (`CO_CEO.md` bzw. Abschlussbericht), sobald die Checkliste vollständig ist.
@@ -8,25 +17,34 @@
 > ## Flaggschiff (Gesellschafter, 2026-11-30)
 > **Supply Line ist das Lieblingsspiel des Gesellschafters.** Ziel: langer Spielspaß (Kampagne mit 5 Karten und Herausforderungen → Kommandant mit Talentbaum → neue Ketten → Endlos-Modifikatoren). Der Art-Director und der QA-Agent geben SL gleiche Aufmerksamkeit wie NK und HT, mit Fokus auf Lesbarkeit und Motivation.
 
-> ## Offene Entscheidungen für Mauritz (Stand 2026-12-02)
-> 1. ~~Codex läuft nicht~~ **Erledigt:** Codex liefert seit 02.12., 12:00 wieder (#74–#77 gemergt). Keine Übernahme durch Claude nötig.
-> 2. **SL v1.0 freigeben** nach 15 Minuten Spiel (Kohlental mit Tutorial, dann Eisenkessel). Der Talentbaum (v1.1) beginnt heute (CEO-Freigabe nach der Frist 02.12.); die Kampagne bleibt ohne Talente unverändert.
-> 3. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` nicht mehr. Die Pipeline nutzt `gpt-image-2` (teurer je Bild). Prüfe den Modellzugriff im OpenAI-Projekt (Empfehlung: ja, sonst weiter mit `gpt-image-2`, höchstens 8 Bilder je Lauf).
-> 4. **NK v1.0 freigeben** (v0.37.0, 8/9, v1.0-Kandidat): 15 Min. Kronland auf dem iPad, dann „Weiterspielen“ und Kampagnenwahl prüfen.
-> 5. **HT-Umfang v1.0** bestätigen: Europa + Kapitel „Transatlantik“ (Empfehlung: ja). Codex fragt danach (#83).
+> ## App-Store-Weg (Gesellschafter, 2026-12-03)
+> **Supply Line soll in den App Store.** Analyse: Claude-Doc „Supply Line im App Store – Analyse“ (https://claude.ai/artifact/BfHnkjv1DDYJdZTQMYETtw).
+> - **Rechtsform:** Einzelunternehmen (Kleinunternehmer). Keine UG.
+> - **Preis:** später festlegen, auch gratis möglich. Technik so bauen, dass beides geht (Freischaltung als Option, nicht als Pflicht).
+> - **Geräte:** zum Start nur iPad (Querformat). iPhone später, wenn die Zahlen tragen.
+> - **Sprachen:** Deutsch und Englisch zum Start.
+> - **Kein Mac vorerst:** Der iOS-Build läuft über GitHub Actions (macOS-Runner). Signatur, sobald das Apple-Developer-Konto da ist. Ein Mac kommt bald.
+> - **Web-Version:** wird zum Store-Start auf eine Karte (Kohlental) begrenzt. Bis dahin bleibt sie vollständig (Testzwecke).
+> Fahrplan: v1.0-Freigabe → Englisch → Freunde-Test (TestFlight) → Store-Paket → Start. Tore und Abbruchkriterium im Analyse-Doc.
 
-> ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
+> ## Offene Entscheidungen für Mauritz (Stand 2026-12-03)
+> 1. **SL v1.0 freigeben** nach 15 Minuten Spiel (Kohlental mit Tutorial, dann Eisenkessel). *Empfehlung: diese Woche – Voraussetzung für den Freunde-Test über TestFlight.*
+> 2. **Codex-Aufgabe in der Codex-App umstellen:** Ihr Text nennt vermutlich noch NK und HT. *Empfehlung: Text ersetzen durch „Lies `AGENTS.md` und `games/supply-line/CODEX.md` im Repo `maulenthe/ipad-games` und liefere das nächste Item deiner Supply-Line-Spur als PR.“*
+> 3. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` nicht mehr, die Pipeline nutzt `gpt-image-2`. *Empfehlung: Modellzugriff im OpenAI-Projekt prüfen; sonst weiter mit höchstens 8 Bildern je Lauf, jetzt nur für SL.*
+
+> ## Agenten-Takt (Stand 2026-12-03, CEO)
 > | Agent | Wer | Takt (Berlin) | Aufgabe |
 > |---|---|---|---|
-> | NK + HT Entwicklung | Codex (Cloud) | je Spiel stündlich | Major Upgrades nach `FEEDBACK.md`, je Upgrade ein PR |
-> | SL Entwicklung | Claude | stündlich :13 | Supply Line nach `FEEDBACK.md`/BACKLOG |
-> | CEO Merge | Claude | stündlich :47 | Prüfen, mergen, Sperren, Deploy, Bild-Pipeline überwachen |
-> | Art-Director | Claude | nachts alle 2 h, tags alle 3 h, :37 | Visuelle Prüfung aller Spiele, `style.txt`, Bildbestellung (`requests-art.json`), Grafik-Aufträge |
-> | QA Spieltest | Claude | nachts stündlich, tags alle 2 h, :27 | Spielgefühl und Verständlichkeit, max. 3 Befunde je Spiel |
-> | Balance-Agent | Claude | 01:57, 04:57, 07:57 | Bot-Simulationen aller Spiele, Balance-Aufträge mit Zahlen, Messungen in `BALANCE.md` |
-> | CEO Tagesreview | Claude | täglich 9:41 | Bericht an Mauritz |
+> | SL-Lead | Claude | stündlich :13 | Supply Line nach `FEEDBACK.md`/BACKLOG, danach v1.2 |
+> | SL Co-Entwickler | Codex (App auf Mauritz' Rechner) | alle 2 h | Spur in `games/supply-line/CODEX.md`, je Lauf ein PR |
+> | CEO Merge | Claude | stündlich :47 | Codex-PRs prüfen und mergen, CHANGELOG/Version nachtragen, Sperren, Deploy, Bild-Pipeline |
+> | Art-Director | Claude | nachts alle 2 h, tags alle 3 h, :37 | Nur SL: visuelle Prüfung, `style.txt`, Bildbestellung, Grafik-Aufträge |
+> | QA Spieltest | Claude | nachts stündlich, tags alle 2 h, :27 | Nur SL: Spielgefühl und Verständlichkeit, max. 3 Befunde je Lauf |
+> | Balance-Agent | Claude | 01:57, 04:57, 07:57 | Nur SL: Bot-Simulationen, Balance-Aufträge mit Zahlen, `BALANCE.md` |
+> | CEO Tagesreview | Claude | täglich 9:41 | Bericht an Mauritz, Fahrplan zum App Store |
 
 > ## Gesellschafter-Entscheidungen (Stand 2026-11-29, 21:45, Interview mit dem CEO)
+> *Für NK und HT seit 2026-12-03 ruhend (pausiert). „Alle drei Spiele parallel“ gilt nicht mehr.*
 > Details stehen als SOFORT-Auftrag oben in der `FEEDBACK.md` jedes Spiels. Sie schlagen ältere Vorgaben.
 > - **SL:** Kern = Nachschub-Puzzle. Netz-Vorschläge zuerst, Bauen mit Bestätigen und X-Knopf, Ausbau stärker als Neubau, v1.0 mit 5 Karten, Grafik klar und minimal. Danach Kommandant mit Talentbaum, dann neue Ketten.
 > - **NK:** Major-Umbau zum **Festungsbauer** (keine Warenketten). Nacht überspringbar, Morgenbilanz. 20–30 Min., Kampagne mit verschiedenen Siegbedingungen + Endlos. Grafik High Quality, Dateien erlaubt.
@@ -35,17 +53,13 @@
 > - **Infrastruktur (CEO-Plan):** 1. Feedback-Knopf (Issue-Link mit Version und Spielstand). 2. Bot-Spieltester per API (nächtlich, Bewertung 1–10). 3. Bild-KI-Pipeline (GitHub Action, braucht API-Schlüssel). 4. Studio-Kit (Menü, Tutorial, Speichern, Feedback geteilt). 5. Studio-Startseite als Hub.
 > - **Merge-Regel (CEO):** PRs, die nur einen Spielordner ändern und mit grünem CI ankommen, merged der CEO beim nächsten Lauf ohne Rückfrage. Grundsatzfragen gehen an den Gesellschafter.
 
-> ## Extern vergeben (Stand 2026-11-29, Entscheidung des Gesellschafters)
-> - `nightfall-keep` → **Codex (GPT), Co-CEO**
-> - `hub-tycoon` → **Codex (GPT), Co-CEO**
-> - `supply-line` → Claude. Claude ist zugleich CEO und Cockpit des Gesellschafters.
+> ## Pausiert (Stand 2026-12-03, Entscheidung des Gesellschafters)
+> - `nightfall-keep` → **pausiert** (letzter Stand NK-049, v0.38.1)
+> - `hub-tycoon` → **pausiert** (letzter Stand HT-044, v0.34.2)
+> - `supply-line` → aktiv: Claude (SL-Lead) + Codex (Co-Entwickler, Spur in `CODEX.md`). Claude ist zugleich CEO und Cockpit des Gesellschafters.
 >
-> Claude-Game-Agenten für NK und HT: Session sofort beenden (CLAUDE.md Schritt 0a).
-> Codex entscheidet selbst über Backlog und Details der Vision (`AGENTS.md`). Lieferweg: Pull Request auf `codex/…`, je Spiel höchstens ein offener PR mit Code.
-> Der CEO prüft stündlich (Tests, Smoke, Architektur) und macht den Squash-Merge. Gemini und Jules entfallen.
-> **Tempo: Vollgas** (Gesellschafter, 2026-11-29). Codex arbeitet auf beiden Spielen parallel.
-> **Codex-Betrieb:** geplante Aufgabe in der Codex-App auf dem Rechner des Gesellschafters (alle 2 h). `@codex` auf GitHub funktioniert nicht (keine Legacy-Umgebung). Der CEO schreibt keine `@codex`-Kommentare und keine `.tasks/`-PRs mehr. Vorgaben an Codex stehen in `FEEDBACK.md` des Spiels.
-
+> Claude-Game-Agenten für NK und HT: Session sofort beenden (CLAUDE.md Schritt 0a). Offene `codex/nk-…`- und `codex/ht-…`-Branches werden nicht mehr gemergt.
+> **Codex-Betrieb:** geplante Aufgabe in der Codex-App auf dem Rechner des Gesellschafters (alle 2 h). `@codex` auf GitHub funktioniert nicht. Der CEO schreibt keine `@codex`-Kommentare. Vorgaben an Codex stehen in `games/supply-line/CODEX.md`.
 
 > ## Gesellschafter-Vorgabe (Stand 2026-11-29, 17:00): Fokus auf v1.0
 > Nach dem ersten Probespiel aller drei Spiele: Die Grafik muss deutlich besser und liebevoller werden. Alle Spiele brauchen ein Hauptmenü.

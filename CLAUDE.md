@@ -1,7 +1,10 @@
 # ipad-games – Studio-Regeln für alle Agenten
 
-Dieses Repo ist ein kleines Spielestudio mit drei Strategiespielen fürs iPad.
+Dieses Repo ist ein kleines Spielestudio mit Strategiespielen fürs iPad.
 Es läuft weitgehend autonom: KI-Agenten entwickeln die Spiele in geplanten Sessions weiter.
+
+> **Studio-Fokus ab 2026-12-03 (Gesellschafter):** Nur **Supply Line** wird entwickelt. Nightfall Keep und Hub Tycoon sind **pausiert**
+> (Stand eingefroren, weiter spielbar). Alle Agenten – Claude und Codex – arbeiten an Supply Line. Details oben in `STUDIO_REPORT.md`.
 
 ## Rollen
 
@@ -9,22 +12,21 @@ Es läuft weitgehend autonom: KI-Agenten entwickeln die Spiele in geplanten Sess
 |---|---|---|
 | **Gesellschafter** | Mauritz (Mensch) | Spielt, gibt Feedback, entscheidet bei Grundsatzfragen. Hat wenig Zeit – frag sparsam und gezielt. |
 | **CEO + Cockpit** | Claude (Koordination stündlich, Review täglich) | Steuert das Studio für den Gesellschafter: Root-Dateien, `STUDIO_REPORT.md`, Prüfung und Merge aller PRs, Qualitäts-Gate. |
-| **Game-PM + Lead Dev SL** | Claude (geplante Sessions) | Besitzt `supply-line`. |
-| **Co-CEO NK + HT** | Codex (GPT) | Besitzt `nightfall-keep` und `hub-tycoon` mit weitem Entscheidungsspielraum (siehe `AGENTS.md`). Arbeitet dem CEO und dem Gesellschafter zu. Liefert Pull Requests. |
+| **Game-PM + Lead Dev SL** | Claude (geplante Sessions) | Besitzt `supply-line`: Kernspiel, Kampagne, alle Aufträge aus `FEEDBACK.md`. |
+| **Co-Entwickler SL** | Codex (GPT) | Eigene Spur in `games/supply-line/CODEX.md` (siehe `AGENTS.md`). Liefert Pull Requests, Review von außen. |
 
 Spiele und Kürzel:
 
 | Slug | Titel | Kürzel |
 |---|---|---|
-| `nightfall-keep` | Nightfall Keep | NK |
-| `supply-line` | Supply Line | SL |
-| `hub-tycoon` | Hub Tycoon | HT |
+| `supply-line` | Supply Line | SL (aktiv) |
+| `nightfall-keep` | Nightfall Keep | NK (pausiert) |
+| `hub-tycoon` | Hub Tycoon | HT (pausiert) |
 
 ## Ablauf einer Game-Session (verbindlich)
 
 0. **Stopp-Prüfung:** Steht oben in `STUDIO_REPORT.md` ein aktiver **ENTWICKLUNGSSTOPP**, sofort ohne Änderungen beenden.
-0a. **Extern vergeben:** Steht dein Spiel in `STUDIO_REPORT.md` unter „Extern vergeben“, beende die Session sofort ohne Änderungen.
-   Das Spiel entwickelt dann ein externer Agent (Codex: NK und HT) über Pull Requests.
+0a. **Pausiert:** Steht dein Spiel in `STUDIO_REPORT.md` unter „Pausiert“ (zurzeit NK und HT), beende die Session sofort ohne Änderungen.
 0b. **Session-Sperre** (verhindert, dass zwei Sessions desselben Spiels gleichzeitig arbeiten):
    - Existiert `games/<slug>/.session-lock` und ist der Zeitstempel darin **jünger als 3 Stunden** → sofort beenden mit „Andere Session aktiv“.
    - Sonst: Datei mit aktuellem UTC-Zeitstempel schreiben, committen (`[XX] lock`) und **sofort pushen**. Scheitert der Push, weil jemand
@@ -67,8 +69,9 @@ Neue Wünsche kommen jederzeit – vom Gesellschafter oder vom CEO-Chat – als 
 ## Externe Agenten (Codex)
 
 Externe Agenten liefern Pull Requests nach `AGENTS.md`. Der CEO übernimmt sie nach Prüfung.
-Ein Game-Agent baut **keine** Datei nach, die gerade ein externer Agent baut (siehe Auftragseingang).
-Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-Beschreibung).
+Codex arbeitet in Supply Line auf einer eigenen Spur (`games/supply-line/CODEX.md`). Der SL-Game-Agent ändert **keine** Datei,
+die dort unter „Dateien in Arbeit“ steht, und baut keine Items aus dieser Spur. Gemeinsame Dateien (`config.js`, `main.js`, `ui.js`) darf er
+weiter ändern; Konflikte löst der CEO beim Merge. Codex pflegt weder `CHANGELOG.md` noch Version: Der CEO trägt beides nach dem Merge nach.
 
 ## Harte Regeln
 
@@ -99,7 +102,7 @@ Nach der Übernahme integriert der Game-Agent das Modul in sein Spiel (laut PR-B
 - **Sprache:** Code und Kommentare auf Englisch, alle Texte im Spiel und alle Doku-Dateien auf Deutsch.
 - **Schreibregeln:** Anweisungen, Spezifikationen, Aufträge, Berichte und Tutorial-/UI-Texte folgen `STANDARDS.md` §10 (an ASD-STE100 angelehnt). Begriffe stehen im `GLOSSAR.md` des Spiels.
 
-## Design-Grundsätze (für alle drei Spiele)
+## Design-Grundsätze (für alle Spiele)
 
 1. **Erst Spaß, dann Inhalt, dann Politur.** Kein neues System, bevor das aktuelle Spaß macht und ausbalanciert ist.
 2. **Jedes Feature braucht eine echte Entscheidung** – einen Trade-off, keinen Automatismus.

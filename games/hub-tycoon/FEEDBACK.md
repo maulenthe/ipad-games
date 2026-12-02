@@ -1,5 +1,8 @@
 # Auftragseingang
 
+> **PAUSIERT seit 2026-12-03 (Gesellschafter).** Keine Entwicklung, keine neuen Aufträge. Offene Aufträge unten ruhen.
+> Alle Agenten arbeiten an Supply Line (siehe `STUDIO_REPORT.md`).
+
 Hier landen Wünsche und Anforderungen von Gesellschafter (Mauritz) und CEO – jederzeit, auch während eine Session läuft.
 Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → „Auftragseingang“).
 
