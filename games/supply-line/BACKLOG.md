@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.69.13:** „In Reichweite“ unter dem Richtwert nennt freies Gold ab `preview.idleTowers` = 2 Armbrüsten (`coverGold` in `sim/breach.js` mit Herausforderungs-Grenze und Depot-Kosten, `coverGoldText` in `wavebar.js`, `.act.gold`; QA Kohlental W4, Lesbarkeit, Spielgefühl).
 > **Stand v0.69.12:** Tutorial sperrt „Welle rufen“ in der Bauphase vor dem Schritt `waveFrom` (`waveLocked` in `tutorial.js`, Texte `tutorial.waveLock`); der Countdown kann die Welle weiter starten, keine Sackgasse (QA Tutorial 2/10, Spielgefühl).
 > **Stand v0.69.11:** Leben-Stern-Meldung auch, wenn die Welle im selben Moment endet (`livesStarNotice` in `campaign.js`: Phase `wave` oder `build`; `starWatch.lostWave` in `main.js`), Bilanz mit Schild „★ Leben-Stern verloren“ (`starLost`, `.rp-starlost`; QA Kohlental, Spielgefühl, Lesbarkeit).
 > **Stand v0.69.10:** Schild am Tor nach der Niederlage in fester Bildschirmgröße (`breachPlate` in `render.js`, Werte `breachSign`: Schrift 15 px, Höhe 30 px), außerhalb des pulsierenden Rings (1,4 Felder); Gebäude-Panel `.info` deckend (`THEME.panelSolid`, CSS `--panel-solid`; QA Messingküste, Grafik, Lesbarkeit).
@@ -123,6 +124,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > **Nächste Session:** Befunde von Gesellschafter, QA und Art abarbeiten. v1.1 Talentbaum erst nach der Freigabe durch den Gesellschafter.
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
+
+### SL-036 Wartungshalle lohnt sich (Balance-Auftrag 2026-12-02)
+- [ ] Preis senken: `buildings.servicehall.cost` 90 → 60, `tech.nodes.service.cost` 110 → 60 (Vorschlag Balance). Messen mit `BOTH_E` + 2 Hallen Sparbetrieb auf Eisenkessel (Ziel: mindestens so viele ♥ wie ohne Hallen) und den Herausforderungs-Bots; Test in `service-hall.test.js`.
 
 ### SL-024 Erfolg spürbar machen (Checkliste 5)
 - [x] Wellenbilanz nach jeder Welle: Gold verdient, Leben verloren, Munition geliefert, bester Turm, Engpass. (v0.19.0)

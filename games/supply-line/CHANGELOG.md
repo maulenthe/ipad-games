@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.13 – 2026-12-02 · Der Rat kommt vor der Welle
+- **Wellen-Vorschau nennt dein freies Gold:** Ist „In Reichweite“ knapp oder zu kurz und reicht dein Gold für mindestens 2 Armbrüste, steht darunter z. B. „430 Gold frei: das reicht für 8 Armbrüste“ (orange, mit Gold-Punkt).
+- Vorher kam dieser Rat erst in der Bilanz, nachdem du schon Leben und den Leben-Stern verloren hattest.
+- Die Zahl hält die Grenze der Herausforderung ein. Muss zuerst ein Depot zur roten Strecke, zieht sie seine Kosten ab: „… das reicht für ein Depot und 3 Armbrüste“.
+
 ## v0.69.12 – 2026-12-02 · Erst die Armbrüste, dann Welle 1
 - **Geführte erste Partie:** Der Knopf „Welle 1 rufen“ ist blass, bis das Tutorial sagt „Rufe jetzt Welle 1“. Darunter steht „Baue zuerst deine Armbrüste“. Tippst du ihn trotzdem an, kommt keine Welle, sondern der Hinweis „Baue zuerst deine Armbrüste. Dann rufst du Welle 1.“
 - Vorher konnte Welle 1 ohne Turm starten. Du hast 4 ♥ verloren, und das Tutorial blieb stehen.

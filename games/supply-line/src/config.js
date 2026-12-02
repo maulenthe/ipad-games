@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.69.12',
+  version: '0.69.13',
 };
 
 export const CONFIG = {
@@ -613,6 +613,8 @@ export const CONFIG = {
   // (swarm); 3 crossbows with 13.3 s hold waves 2–5. So „knapp“ before wave 2 was a false alarm, before wave 4 it is right.
   preview: { strongRatio: 1.3, moreRatio: 1.15, coverGoodSeconds: 12, coverEarly: { untilWave: 3, seconds: 8 }, tabsGap: 12,
     supplyLowShare: 10, // QA 2026-12-01: supply line red from this share (%) of fire time without ammo, orange below
+    // QA 2026-12-02: „In Reichweite“ below the guide value names the idle gold from this many crossbows on.
+    idleTowers: 2,
     dryMarkSeconds: 7 }, // Spielgefühl: a tap on the supply line marks the towers that stood empty this long (s)
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:

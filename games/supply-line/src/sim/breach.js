@@ -116,7 +116,23 @@ export function coverageHint(state) {
   // QA 2026-12-02: no red stretch lies in the network → a depot first (a tower there cannot be built yet).
   const advice = level === 'good' ? null
     : (low && depotStep(state, gaps)) || (towerRoom(state) === 0 ? 'upgrade' : crossbowRoom(state) === 0 ? 'tower' : 'crossbow');
-  return { seconds: cov.inReach, goal, low, level, advice, route: cov.weakest, share: cov.share, gaps };
+  return { seconds: cov.inReach, goal, low, level, advice, route: cov.weakest, share: cov.share, gaps, gold: coverGold(state, advice) };
+}
+
+/**
+ * QA 2026-12-02 (Kohlental W4): the reach is short and the gold lies idle – the preview says it before the wave,
+ * not only the report after the lost lives. { gold, towers, tower, depot } or null when the gold buys fewer than
+ * CONFIG.preview.idleTowers towers (the challenge room counts; a depot first costs its price).
+ */
+export function coverGold(state, advice) {
+  if (!['crossbow', 'tower', 'depot'].includes(advice)) return null;
+  const cost = def('crossbow').cost;
+  const depot = advice === 'depot';
+  const free = Math.max(0, state.gold - (depot ? def('depot').cost : 0));
+  const room = advice === 'tower' ? towerRoom(state) : crossbowRoom(state);
+  const towers = Math.min(Math.floor(free / cost), room);
+  if (towers < CONFIG.preview.idleTowers) return null;
+  return { gold: Math.floor(state.gold), towers, tower: advice === 'tower', depot };
 }
 
 /** Gaps on the routes whose enemies stay too short in reach; a branch also gets the shared tail of route 0. */

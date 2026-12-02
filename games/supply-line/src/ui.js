@@ -8,7 +8,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
 import { chainStages } from './sim/supply.js';
 import { starReveal, cardState, countMarks } from './campaign.js';
-import { previewSummary, previewRow } from './wavebar.js';
+import { previewSummary, previewRow, coverGoldText } from './wavebar.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1958,7 +1958,7 @@ export function createUI(root, handlers) {
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
     setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
       const sec = cover ? Math.round(cover.seconds) : null;
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, more, supply]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, more, supply]);
       if (key === lastPreview) return;
       lastPreview = key;
       const sum = previewSummary(items, cover, supply);
@@ -1993,7 +1993,9 @@ export function createUI(root, handlers) {
           el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm`
             : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s`
               : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
-          ...(cover.advice ? [el('small', { class: 'act' }, COVER_ADVICE[cover.advice])] : []))] : []),
+          ...(cover.advice ? [el('small', { class: 'act' }, COVER_ADVICE[cover.advice])] : []),
+          // QA 2026-12-02: idle gold before the wave, not only in the report after the lost lives.
+          ...(cover.gold ? [el('small', { class: 'act gold' }, coverGoldText(cover.gold))] : []))] : []),
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show

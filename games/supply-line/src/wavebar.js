@@ -69,3 +69,13 @@ export function previewRow({ type, count, byRoute, fresh }, piers = null) {
     fronts: split ? piers.map((p, r) => String(byRoute?.[r] ?? 0)) : [],
   };
 }
+
+/**
+ * QA 2026-12-02: the idle gold next to the reach advice, before the wave – „430 Gold frei: das reicht für 4 Armbrüste“.
+ * g: coverGold from sim/breach.js or null.
+ */
+export function coverGoldText(g) {
+  if (!g) return null;
+  const what = g.tower ? (g.towers === 1 ? 'einen Turm' : `${g.towers} Türme`) : g.towers === 1 ? 'eine Armbrust' : `${g.towers} Armbrüste`;
+  return `${g.gold} Gold frei: das reicht für ${g.depot ? 'ein Depot und ' : ''}${what}`;
+}
