@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.37.0',
+  version: '0.38.0',
 };
 
 export const CONFIG = {
@@ -99,6 +99,7 @@ export const CONFIG = {
         { key: 'ese2', name: 'Sonnhang', feature: 'forest' },
       ],
     ],
+    attackEntranceOffset: 30, // marker in front of the road entrance
     spawnBeyond: 260, // enemies appear this far behind the centre of their source region
     // Build slots of the heart region, polar (distance, angle in degrees; 0° = east, 90° = south).
     buildSlots: [

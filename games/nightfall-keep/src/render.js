@@ -27,6 +27,7 @@ export function createRenderer(canvas) {
   const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type =>
     [type, loadSprite(`enemy-${enemySpriteVariants[type] ?? type}`)]));
   const castleSprite = loadSprite('keep-castle');
+  const campSprite = loadSprite('enemy-camp');
   const castleUpgrades = [null, null, loadSprite('keep-castle-2-v2'), loadSprite('keep-castle-3')];
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
@@ -253,6 +254,42 @@ export function createRenderer(canvas) {
     ctx.stroke();
   }
 
+  function drawAttackCamps(state, now) {
+    if (state.phase !== 'day' && state.phase !== 'night') return;
+    const { size, setback, roadside, glow: glowAlpha } = THEME.attackCamp;
+    for (const { pathId } of state.wave.attacks) {
+      const { x, y, ux, uy } = attackEntrance(state.paths[pathId], tmp);
+      const cx = x - ux * setback - uy * roadside;
+      const cy = y - uy * setback + ux * roadside;
+      if (!drawSprite(ctx, campSprite, cx, cy, size)) {
+        const r = size / 2;
+        oval(ctx, cx, cy + r * 0.38, r * 0.7, r * 0.21, P.shadow);
+        ctx.fillStyle = P.enemy;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.68, cy + r * 0.38);
+        ctx.lineTo(cx - r * 0.06, cy - r * 0.55);
+        ctx.lineTo(cx + r * 0.56, cy + r * 0.38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = A.woodDark;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + r * 0.57, cy + r * 0.38);
+        ctx.lineTo(cx + r * 0.57, cy - r * 0.55);
+        ctx.stroke();
+        ctx.fillStyle = P.enemy;
+        ctx.fillRect(cx + r * 0.57, cy - r * 0.55, r * 0.42, r * 0.25);
+        oval(ctx, cx + r * 0.38, cy + r * 0.45, r * 0.12, r * 0.09, A.fire);
+      }
+      if (blend > 0.05) {
+        const radius = size * (0.27 + 0.025 * Math.sin(now * 5 + pathId));
+        ctx.globalAlpha = blend * glowAlpha;
+        ctx.drawImage(glow, cx - radius, cy + size * 0.18 - radius, radius * 2, radius * 2);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
   // --- Wave preview ------------------------------------------------------------
 
   function drawPreviewPaths(state) {
@@ -275,10 +312,11 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawPreviewBadges(state, z, hudEdge) {
+  function drawPreviewBadges(state, z, hudEdge, attackEdges) {
     if (state.phase !== 'day') return;
     const R = CONFIG.map.regionSize;
     for (const atk of state.wave.attacks) {
+      if (attackEdges.some(edge => edge.pathId === atk.pathId)) continue;
       const path = state.paths[atk.pathId];
       let n = 0;
       let boss;
@@ -1084,6 +1122,7 @@ export function createRenderer(canvas) {
     drawNightRoads(state);
     drawLights(state);
     drawPreviewPaths(state);
+    drawAttackCamps(state, now);
     drawFrontierLabels(state, z, view.selectedRegion, hudEdge);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
@@ -1129,7 +1168,7 @@ export function createRenderer(canvas) {
     drawFx(state);
     drawFireflies(now);
     drawCoins(now);
-    drawPreviewBadges(state, z, hudEdge);
+    drawPreviewBadges(state, z, hudEdge, view.attackEdges);
     primed = true;
   }
 

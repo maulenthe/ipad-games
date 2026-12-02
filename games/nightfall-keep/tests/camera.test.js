@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { offscreenAttacks } from '../src/attack-view.js';
 import { CONFIG } from '../src/config.js';
 import { createCamera, fitBounds, setViewport, worldToScreen } from '../src/engine/camera.js';
 import { attackEntrance, nightViewBounds, ownedBounds } from '../src/sim/map.js';
@@ -56,5 +57,24 @@ test('the night camera includes attack entrances beyond the owned land', () => {
       const { x, y } = worldToScreen(cam, point.x, point.y);
       assert.ok(x > 0 && x < width && y > hudTop && y < height - hudBottom);
     }
+  }
+});
+
+
+test('an active road offscreen has a direction and its planned enemy count', () => {
+  const state = createState(7, 'normal', 'short');
+  state.wave = planNight(state, 4);
+  const { minZoom, maxZoom, startFitMargin, hudTop, hudBottom } = CONFIG.camera;
+  const cam = createCamera({ minZoom, maxZoom });
+  setViewport(cam, 1366, 1024);
+  fitBounds(cam, nightViewBounds(state), startFitMargin, hudTop, hudBottom);
+  assert.deepEqual(offscreenAttacks(state, cam, hudTop, 0), []);
+  cam.x += cam.viewW / cam.zoom;
+  const offscreen = offscreenAttacks(state, cam, hudTop, 0);
+  assert.deepEqual(offscreen.map(({ pathId }) => pathId), state.wave.attacks.map(({ pathId }) => pathId));
+  assert.ok(offscreen.every(({ arrow }) => ['↖', '←', '↙'].includes(arrow)));
+  for (const { pathId, name, count } of offscreen) {
+    assert.equal(name, state.regions[state.paths[pathId].sourceId].name);
+    assert.equal(count, state.wave.queue.filter(entry => entry.pathId === pathId).length);
   }
 });

@@ -6,12 +6,12 @@ import { buildingSpriteName, drawBuildingSprite, loadSprite, spriteReady, terrai
 import { archerBow, synergyText } from './drawing.js';
 import { GAME, CONFIG } from './config.js';
 import { castleProjectLevel, lastNight } from './sim/campaign.js';
-import { endlessPressure } from './sim/waves.js';
-import { buildOptions, conquestBenefits, conquestInfo } from './sim/actions.js';
+import { endlessPressure, waveTotal } from './sim/waves.js';
+import { buildOptions, conquestBenefits, conquestInfo, conquestNight } from './sim/actions.js';
 import { synergyBonus } from './sim/synergies.js';
 import { councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
 import { councilForecast } from './sim/council-forecast.js';
-import { buildCostOf, buildRequirement, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
+import { buildCostOf, buildRequirement, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, isFrontier, upgradeOptions } from './sim/rules.js';
 
 const councilIcons = {
   tax: '🪙', trade: '↔', treasury: '♜', charter: '📜',
@@ -267,7 +267,8 @@ export function createUI(root, handlers) {
   const councilBtn = el('button', { class: 'btn council-open hidden', onclick: handlers.onCouncil }, 'Kronrat');
   const constructionBtn = el('button', { class: 'btn construction-open hidden', onclick: handlers.onConstruction }, 'Bauen');
   const reportBtn = el('button', { class: 'btn report-open hidden', onclick: handlers.onNightReport }, 'Morgenbilanz');
-  root.append(mainBtn, councilBtn, constructionBtn, reportBtn);
+  const attackEdges = el('ul', { class: 'attack-edges hidden', 'aria-label': 'Angriffswege außerhalb des Sichtfelds' });
+  root.append(mainBtn, councilBtn, constructionBtn, reportBtn, attackEdges);
 
   const summary = el('div', { class: 'night-summary hidden' });
   const summaryProgress = el('progress', { max: CONFIG.nights.summarySeconds, 'aria-label': 'Verbleibende Zusammenfassung' });
@@ -630,6 +631,7 @@ export function createUI(root, handlers) {
       : approaches === 0 ? 'Ein Angriffsweg entfällt'
         : approaches === 1 ? '1 neuer Angriffsweg' : approaches + ' neue Angriffswege';
     const afford = !info.reason;
+    const forecast = isFrontier(state, region) && !guideHandoff ? conquestNight(state, region.id).wave : null;
     const comparison = [];
     if (benefit) {
       for (const [label, [before, after], unit] of [
@@ -657,10 +659,14 @@ export function createUI(root, handlers) {
       ...(guideHandoff ? [el('div', { class: 'guide-handoff' },
         el('p', {}, 'Wähle ein Gebäude und tippe auf den Bauort.'),
         el('button', { class: 'btn wide', onclick: handlers.onConstruction }, 'Baumenü öffnen'))] : []),
-      el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
+      el('button', { class: `btn option conquest-action${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
         el('span', { class: 'opt-icon' }, '⚑'),
         el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Region erobern'),
-          el('span', { class: 'opt-desc' }, info.reason ?? 'Deine Truppen erobern die Region sofort.')),
+          ...(forecast ? [el('span', { class: 'conquest-threat' },
+            el('span', {}, 'Nächste Nacht'),
+            el('span', {}, 'Wege ' + state.wave.attacks.length + ' → ' + forecast.attacks.length),
+            el('span', {}, 'Gegner ' + waveTotal(state.wave) + ' → ' + waveTotal(forecast)))] : []),
+          ...(info.reason ? [el('span', { class: 'opt-desc' }, info.reason)] : [])),
         el('span', { class: 'opt-cost' }, `🪙 ${fmt(info.cost.gold)}`, el('br'), `🛡 ${info.cost.troops}`)),
     );
     sheet.classList.remove('hidden');
@@ -765,6 +771,12 @@ export function createUI(root, handlers) {
     showCouncil,
     showError,
     isSheetOpen: () => !sheet.classList.contains('hidden'),
+    sheetWidth: () => sheet.offsetWidth,
+    setAttackEdges(edges) {
+      attackEdges.classList.toggle('hidden', edges.length === 0);
+      attackEdges.replaceChildren(...edges.map(({ arrow, name, count }) =>
+        el('li', {}, el('span', { 'aria-hidden': 'true' }, arrow), `${name} · ${count} Gegner`)));
+    },
     isModalOpen: () => !modal.classList.contains('hidden'),
     setDebug(text) {
       debug.classList.toggle('hidden', text == null);

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.38.0 · 2026-12-02 · Sieh den Angriff vor der Eroberung
+
+- Vergleiche in der Eroberungsvorschau, wie viele Wege und Gegner dich in der nächsten Nacht erwarten.
+- Nach einer Eroberung richtet sich die Kamera auf dein Reich und die aktiven Angriffswege. Rote Pfeile zeigen außerhalb des Blickfelds die Richtung, den Namen und die Gegnerzahl.
+- Lager mit violetten Bannern markieren aktive Straßen. Nachts leuchtet ihr Feuer.
+
 ## v0.37.0 · 2026-12-02 · Baue nach der ersten Nacht weiter
 
 - Die Ostmark-Vorschau führt nach dem Tutorial direkt ins Baumenü. Tippe auf freien Boden in deinem Reich, um es später erneut zu öffnen.

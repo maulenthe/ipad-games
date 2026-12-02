@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, step } from '../src/sim/state.js';
-import { applyAction, conquestBenefits, conquestInfo } from '../src/sim/actions.js';
+import { applyAction, conquestBenefits, conquestInfo, conquestNight } from '../src/sim/actions.js';
 import { buildCostOf, castleMaxHp, isFrontier } from '../src/sim/rules.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { runNight, solidBot, DT } from './helpers.js';
@@ -325,4 +325,24 @@ test('save v2 (before expansion) migrates: buildings, gold and night stay', () =
   assert.equal(m.regions.length, 19);
   assert.deepEqual(m.troops, []);
   runNight(m);
+});
+
+
+test('the conquest forecast leaves the realm untouched and matches the exact night after capture', () => {
+  for (const seed of [1, 7, 19]) {
+    const state = withTroops(seed, 'short');
+    state.night = 4;
+    state.wave = planNight(state, state.night);
+    const east = region(state, 'e1');
+    const before = serialize(state);
+    const forecast = conquestNight(state, east.id);
+    assert.equal(serialize(state), before);
+    assert.ok(forecast.wave.attacks.some(({ pathId }) =>
+      forecast.paths[pathId].sourceId !== east.id && state.regions[forecast.paths[pathId].sourceId].parent === east.id));
+
+    assert.ok(applyAction(state, { type: 'conquer', region: east.id }).ok);
+    assert.deepEqual(state.wave, forecast.wave);
+    assert.deepEqual(state.paths, forecast.paths);
+    assert.equal(state.rng, forecast.rng);
+  }
 });

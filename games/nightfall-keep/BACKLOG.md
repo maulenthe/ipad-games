@@ -7,9 +7,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.37.0.** Die Ostmark-Vorschau führt ins Baumenü. Die Nachtkamera erfasst die aktiven Angriffswege.
-- **Prüfung.** Der Smoke-Test zeigt den Kronrat bei 1180 × 820 und die Schlacht bei 1366 × 1024. Spielstandversion 18.
-- **Freigabe.** Der iPad-Test steht in VISION.md unter Punkt 9. Als Nächstes Baumgruppen und Bauvorschau prüfen.
+- **Stand v0.38.0.** Die Eroberungsvorschau vergleicht Angriffswege und Gegner. Die Karte markiert Angriffe mit Lagern und Randpfeilen.
+- **Prüfung.** Der Smoke-Test erobert Ostmark und zeigt die erweiterte Front bei 1366 × 1024. Bei 1180 × 820 prüft er den Kronrat. Spielstandversion 18.
+- **Freigabe.** Der iPad-Test steht in VISION.md unter Punkt 9. Als Nächstes Baumgruppen und Niederlagefenster prüfen.
 
 ## Als Nächstes
 
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-048 Angriffsvorschau bei Eroberung und Lager auf aktiven Straßen – v0.38.0
 - NK-047 Baumenü nach Ostmark und Überblick zum Nachtstart – v0.37.0
 - NK-046 Kronrat mit Vorher-Nachher-Werten – v0.36.0
 - NK-045 Truppenfiguren und Kasernenvergleich – v0.35.0

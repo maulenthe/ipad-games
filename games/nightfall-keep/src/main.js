@@ -1,8 +1,9 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
+import { offscreenAttacks } from './attack-view.js';
 import { canAdvanceApproach } from './sim/combat.js';
 import { CONFIG, GAME } from './config.js';
 import { createState, step } from './sim/state.js';
-import { applyAction } from './sim/actions.js';
+import { applyAction, conquestInfo } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
 import { isFrontier } from './sim/rules.js';
 import { mapBounds, nightViewBounds, ownedBounds, regionAt } from './sim/map.js';
@@ -71,12 +72,12 @@ const cam = createCamera({
 
 let focusedGuideRegion = null;
 
-function fitCamera() {
+function fitCamera(showAttacks = state.phase === 'night') {
   focusedGuideRegion = null;
   const expanded = state.regions.some(({ id, owned }) => id !== 0 && owned);
   const { fitMargin, startFitMargin, hudTop, hudBottom } = CONFIG.camera;
   const objective = state.campaign === 'citadel' ? CONFIG.campaigns.citadel.targetRegion : undefined;
-  const bounds = state.phase === 'night'
+  const bounds = showAttacks
     ? nightViewBounds(state, objective)
     : ownedBounds(state.regions, objective);
   fitBounds(cam, bounds, expanded ? fitMargin : startFitMargin, hudTop, hudBottom);
@@ -292,6 +293,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (dispatch({ type: 'conquer', region }).ok) {
       const g = state.regions[region];
       selectSlot(null);
+      fitCamera(true);
       ui.showToast(`⚑ ${g.name} gehört jetzt zu deinem Reich`);
       save();
     }
@@ -402,6 +404,21 @@ function onPhaseChange(prev) {
   save();
 }
 
+let attackEdges = [];
+let attackViewKey = '';
+let attackViewWave;
+function updateAttackEdges(guiding) {
+  const sheetOpen = ui.isSheetOpen();
+  const top = Math.max(CONFIG.camera.hudTop, ui.hudBottom());
+  const key = `${cam.x}|${cam.y}|${cam.zoom}|${cam.viewW}|${cam.viewH}|${top}|${sheetOpen}|${state.phase}|${guiding}`;
+  if (key === attackViewKey && state.wave === attackViewWave) return;
+  attackViewKey = key;
+  attackViewWave = state.wave;
+  const active = !guiding && (state.phase === 'day' || state.phase === 'night');
+  attackEdges = active ? offscreenAttacks(state, cam, top, sheetOpen ? ui.sheetWidth() : 0) : [];
+  ui.setAttackEdges(attackEdges);
+}
+
 let debugOn = false;
 let fpsFrames = 0;
 let fpsT0 = performance.now();
@@ -438,8 +455,11 @@ const loop = createLoop({
       approach: speed > 0 && canAdvanceApproach(state),
       guiding: Boolean(currentGuide()), inspectFirst: currentGuide()?.event === 'inspect' });
     updateGuide();
+    const guiding = Boolean(currentGuide());
+    updateAttackEdges(guiding);
     const t0 = performance.now();
-    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000, minCost, guiding: Boolean(currentGuide()), placement, hudBottom: ui.hudBottom() });
+    renderer.draw(state, cam, { selectedSlot, selectedRegion, now: t0 / 1000,
+      minCost, guiding, placement, attackEdges, hudBottom: ui.hudBottom() });
     if (debugOn) {
       fpsFrames++;
       const t1 = performance.now();
@@ -467,7 +487,7 @@ document.addEventListener('visibilitychange', () => {
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
 window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot };
 
-// Smoke run: show a first battle on the large iPad and the council on the compact iPad.
+// Smoke run: show the expanded night front on the large iPad and the council on the compact iPad.
 window.__smoke = () => {
   started = true;
   ui.closeModal();
@@ -485,10 +505,10 @@ window.__smoke = () => {
   const wall = state.slots[road.walls[0].slot];
   dispatch({ type: 'build', slot: wall.id, building: 'palisade' });
   dispatch({ type: 'startNight' });
+  if (!dispatch({ type: 'skipNight' }).ok || state.phase !== 'day' || state.council.points === 0) {
+    throw new Error('The Nightfall Keep smoke setup did not reach dawn');
+  }
   if (cam.viewW === 1180) {
-    if (!dispatch({ type: 'skipNight' }).ok || state.phase !== 'day' || state.council.points === 0) {
-      throw new Error('The council smoke setup did not reach dawn');
-    }
     ui.showCouncil(state);
     const cards = document.querySelectorAll('.council-node');
     const count = CONFIG.council.branches.reduce((total, branch) => total + branch.nodes.length, 0);
@@ -496,6 +516,21 @@ window.__smoke = () => {
       throw new Error('The council smoke run is missing a before-and-after value');
     }
     return;
+  }
+  const east = state.regions.find(region => region.key === 'e1');
+  const barracks = builds.find(slot => !slot.building);
+  state.gold = Math.max(state.gold, CONFIG.buildings.barracks.cost + conquestInfo(state, east).cost.gold);
+  dispatch({ type: 'build', slot: barracks.id, building: 'barracks' });
+  selectRegion(east.id);
+  const conquest = document.querySelector('.conquest-action');
+  if (!conquest?.querySelector('.conquest-threat')?.textContent.includes('Gegner')) {
+    throw new Error('The conquest smoke run is missing the attack forecast');
+  }
+  conquest.click();
+  dispatch({ type: 'startNight' });
+  fitCamera();
+  if (!east.owned || state.phase !== 'night' || offscreenAttacks(state, cam, CONFIG.camera.hudTop, 0).length) {
+    throw new Error('The expanded night smoke run did not frame every attack entrance');
   }
   const dt = 1 / CONFIG.sim.tickRate;
   for (let i = 0; i < 14 * CONFIG.sim.tickRate; i++) step(state, dt);
