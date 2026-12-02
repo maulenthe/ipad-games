@@ -152,6 +152,33 @@ export function fixFor(state, good, base, made, gap) {
   return pick ? { types: pick.types, gain: pick.gain } : null;
 }
 
+/**
+ * QA 2026-12-02: level of a build balance (ammoBalance with `next` from the forecast of the next wave):
+ * 'short' (red, need over made and the forecast shows empty towers or there is none), 'tight' (amber, need over
+ * made but the forecast shows no empty tower), 'idle' (no need yet), 'ok'.
+ */
+export function balanceLevel(b) {
+  const made = b.tower ? b.made : b.newMade;
+  const need = b.tower ? b.withNew : b.need;
+  if (need > made) return b.next === 'ok' ? 'tight' : 'short';
+  return need === 0 ? 'idle' : 'ok';
+}
+
+/**
+ * „Zu wenig Bolzen: baue ein Sägewerk“ for a gap between made and need per minute (fixFor), or null.
+ * One text for the wave preview, the wave report and the defeat (QA 2026-12-02). { act (≤ 32), hint, text, types }.
+ */
+export function fixAdvice(state, good, made, need) {
+  const fix = fixFor(state, good, [], made, need - made);
+  if (!fix?.types.length) return null;
+  const names = fix.types.map((t) => def(t).short ?? def(t).name);
+  const one = fix.types.length === 1 ? `${CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine'} ${names[0]}` : names.join(' + ');
+  const name = CONFIG.goods[good].name;
+  const hint = `Zu wenig ${name}: baue ${one}`;
+  const act = hint.length <= 32 ? hint : `Mehr ${name}: baue ${one}`.length <= 32 ? `Mehr ${name}: baue ${one}` : `Baue ${one}`;
+  return { act, hint, text: `${hint}.`, types: fix.types };
+}
+
 /** What a production building lacks when it adds nothing: its input good, or the building that uses its output. */
 function missingFor(d) {
   const ins = Object.keys(d.recipe.in);

@@ -78,3 +78,34 @@ test('a long lost wave: a tower empty for a fifth of the wave still counts', () 
   assert.equal(r.reason, 'ammo');
   assert.match(r.text, /2 von 3 Türmen waren in Welle 10 zeitweise leer/);
 });
+
+// QA 2026-12-02 (Kohlental W7, 1 Sägewerk, 1 Werkstatt, 8 Armbrüste): report and preview said „Zu wenig Bolzen:
+// baue ein Sägewerk“, the defeat said „Baue mehr Werkstätten oder ein Depot am Engpass“. Now one measured step.
+test('empty towers with a chain too small: the defeat names the same step as the preview (fixAdvice)', async () => {
+  const { ammoBalance, fixAdvice } = await import('../src/sim/supply.js');
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  const ids = [];
+  for (let i = 0; i < 8; i++) { const b = makeBuilding(s, 'crossbow', 6 + i * 2, 5); b.status = 'ok'; s.buildings.push(b); ids.push(b.id); }
+  s.buildings.push(makeBuilding(s, 'boltshop', 11, 8), makeBuilding(s, 'sawmill', 11, 7));
+  s.netRev = (s.netRev ?? 0) + 1;
+  s.wave = 7;
+  ensureStats(s).waveDry = {};
+  s.stats.history.push({ wave: 7, towerTime: 100, readyTime: 40, dry: { id: ids[0], list: ids.map((id) => ({ id, secs: 20 })) } });
+  const bal = ammoBalance(s, 'crossbow');
+  assert.ok(bal.need > bal.made, `need ${bal.need} > made ${bal.made}`);
+  const fix = fixAdvice(s, 'bolts', bal.made, bal.need);
+  const r = breachReport(s);
+  assert.equal(r.reason, 'ammo');
+  assert.ok(r.text.endsWith(fix.text), r.text);
+  assert.match(r.title, /zu wenig Bolzen/);
+  assert.doesNotMatch(r.text, / oder /);
+  assert.equal(r.icon, fix.types[0]);
+});
+
+test('empty towers with a chain large enough: one step, a depot near the empty towers', () => {
+  const { s } = lostAt(8, { dry: (ids) => ({ id: ids[0], list: ids.map((id) => ({ id, secs: 9 })) }) });
+  const r = breachReport(s);
+  assert.equal(r.reason, 'ammo');
+  assert.doesNotMatch(r.text, / oder /);
+  assert.match(r.text, /Baue ein Depot nahe den leeren Türmen\.$|Zu wenig Bolzen: baue/);
+});

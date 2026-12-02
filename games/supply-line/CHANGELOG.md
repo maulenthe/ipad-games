@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.70.3 – 2026-12-02 · Ein Rat für den Nachschub
+- **Niederlage nennt denselben Schritt wie Bilanz und Vorschau:** Waren Türme leer und macht die Kette zu wenig Munition, steht im Fenster „Niederlage“ jetzt zum Beispiel „Durchbruch: zu wenig Bolzen“ und „Zu wenig Bolzen: baue ein Sägewerk.“ Das Icon zeigt das Gebäude.
+- Reicht die Kette, kam die Munition nur zu langsam an. Dann steht dort ein Schritt: „Baue ein Depot nahe den leeren Türmen.“ Die zwei Möglichkeiten „Werkstätten oder Depot“ fallen weg.
+- **Bau-Hinweis passt zur Prognose:** Zeigt die Prognose der nächsten Welle keine leeren Türme, ist der Bau-Hinweis orange „knapp“ statt rot „zu wenig“. Darunter steht „Prognose Welle 4: Nachschub reicht. Auf Dauer zu wenig.“ Rot heißt jetzt: In der nächsten Welle stehen Türme leer.
+
 ## v0.70.2 – 2026-12-02 · Die Wartungshalle lohnt sich
 - **Wartungshalle günstiger:** Sie kostet 60 statt 90 Gold, die Forschung „Wartung“ 60 statt 110 FP.
 - Vorher kam die Halle in der Kampagne erst in Welle 10–12 und kostete mehr, als sie brachte. Jetzt hast du sie zur Mitte der Partie.

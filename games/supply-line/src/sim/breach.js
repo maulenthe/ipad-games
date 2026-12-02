@@ -7,7 +7,7 @@ import { def, centerOf } from './network.js';
 import { towerStats, signalFactor } from './towers.js';
 import { ensureStats } from './stats.js';
 import { towerRoom, crossbowRoom, buildLimit } from './challenge.js';
-import { missingLink, linkAdvice } from './supply.js';
+import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
 import { checkPlacement } from './buildings.js';
 
 const B = CONFIG.breach;
@@ -322,9 +322,17 @@ export function breachReport(state) {
         text: `Deine ${B.plural[g.tower] ?? def(g.tower).name} hatten keine ${goodName}. ${adv.text}`,
       };
     }
+    // QA 2026-12-02 (Kohlental W7): the same measured step as the wave report and the preview (fixAdvice),
+    // one action instead of „Werkstätten oder ein Depot“. The chain makes enough → the way is too long.
+    const bal = g ? ammoBalance(state, g.tower) : null;
+    const fix = bal && bal.need > bal.made ? fixAdvice(state, g.good, bal.made, bal.need) : null;
+    const head = `${empty.length} von ${towers.length} Türmen waren ${state.wave > 0 ? `in Welle ${state.wave} ` : ''}zeitweise leer.`;
+    if (fix) {
+      return { ...base, reason: 'ammo', icon: fix.types[0], title: `Durchbruch: zu wenig ${goodName}`, text: `${head} ${fix.text}` };
+    }
     return {
-      ...base, reason: 'ammo', icon: g?.maker ?? null, title: 'Durchbruch: leere Türme',
-      text: `${empty.length} von ${towers.length} Türmen waren ${state.wave > 0 ? `in Welle ${state.wave} ` : ''}zeitweise leer. Dein Nachschub kam nicht an. Baue mehr ${B.makers[g?.maker] ?? 'Fabriken'} oder ein Depot am Engpass.`,
+      ...base, reason: 'ammo', icon: 'depot', title: 'Durchbruch: leere Türme',
+      text: `${head} Dein Nachschub kam zu langsam an. ${B.slowFix}`,
     };
   }
   // QA 2026-12-01: at the tower limit of the challenge the advice never asks for more towers.

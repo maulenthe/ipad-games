@@ -1147,6 +1147,19 @@ function updateCover(now) {
   cover.shown = coverageHint(state);
 }
 
+/**
+ * QA 2026-12-02 (Kohlental W4): the build hint and the wave preview say the same about the supply. The per-minute
+ * balance is a long-term estimate; with a forecast of the next wave that shows no empty tower the hint is amber
+ * „knapp“ (stocks carry the next wave), red „zu wenig“ only when the forecast shows empty towers.
+ */
+function toolBalance(type) {
+  const bal = ammoBalance(state, type);
+  if (!bal) return null;
+  const f = fc.shown && fc.shown.wave === state.wave + 1 ? fc.shown : null;
+  if (f) { bal.next = f.ok ? 'ok' : 'short'; bal.nextWave = f.wave; }
+  return bal;
+}
+
 /** QA 2026-12-02: the report names the same measured step as the wave preview (supplyAdvice), the chain link as fallback. */
 function reportAdvice() {
   const a = supplyAdvice(state, supplyCheck(state));
@@ -1313,7 +1326,7 @@ function updateUI() {
   ]);
   watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
-  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? ammoBalance(state, tool) : null, limitsView());
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView());
   ui.setInfo(infoModel());
   revealSelection();
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);

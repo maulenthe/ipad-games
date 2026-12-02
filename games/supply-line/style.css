@@ -996,6 +996,10 @@ textarea {
 .tool-bal.short .need i { background: var(--danger); }
 /* QA 2026-12-01: grey while no tower needs this ammo; the fix line names what closes the gap. */
 .tool-bal.idle .bal-head em { color: var(--muted); font-weight: 500; }
+.tool-bal.tight .bal-head em { color: var(--warn); }
+.tool-bal.tight .need i { background: var(--warn); }
+.tool-bal.tight .bal-fix .bal-arrow { color: var(--warn); }
+.tool-bal .bal-note { margin-top: 4px; font-size: 13px; color: var(--muted); text-align: center; }
 .tool-bal .bal-fix { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding-top: 5px;
   border-top: 1px solid var(--line); font-size: 13px; }
 .tool-bal .bal-fix .bal-arrow { color: var(--danger); font-weight: 700; }

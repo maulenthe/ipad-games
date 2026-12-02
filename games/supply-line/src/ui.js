@@ -6,7 +6,7 @@ import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
-import { chainStages } from './sim/supply.js';
+import { chainStages, balanceLevel } from './sim/supply.js';
 import { starReveal, cardState, countMarks } from './campaign.js';
 import { previewSummary, previewRow, coverGoldText } from './wavebar.js';
 
@@ -57,8 +57,10 @@ function renderBalance(box, b) {
   ];
   // QA 2026-12-01: no need yet (no tower of this ammo) is grey, not a green „reicht“.
   const idle = needTo === 0;
+  // QA 2026-12-02: the forecast of the next wave shows no empty tower → the stocks carry it: amber „knapp“, not red.
+  const tight = balanceLevel(b) === 'tight';
   const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, `${unit} pro Minute`),
-    el('em', {}, short ? 'zu wenig' : idle ? 'noch kein Bedarf' : 'reicht'));
+    el('em', {}, tight ? 'knapp' : short ? 'zu wenig' : idle ? 'noch kein Bedarf' : 'reicht'));
   if (!b.tower && b.newMade <= b.made && b.missing) head.append(el('small', {}, `kein Zuwachs: ${b.missing} fehlt`));
   // QA 2026-12-01: when short, one line says what closes the gap and how much it brings (sim/supply.js fixFor).
   if (short && b.fix) {
@@ -67,8 +69,10 @@ function renderBalance(box, b) {
       ...b.fix.types.map((t) => el('span', { class: 'bal-b' }, iconCanvas(t, 18), `+1 ${CONFIG.buildings[t].short ?? CONFIG.buildings[t].name}`)),
       el('b', {}, `+${b.fix.gain}/min`), closes ? '' : el('small', {}, 'reicht noch nicht')));
   }
+  if (tight) rows.push(el('div', { class: 'bal-note' }, `Prognose Welle ${b.nextWave}: Nachschub reicht. Auf Dauer zu wenig.`));
   box.replaceChildren(head, ...rows);
-  box.classList.toggle('short', short);
+  box.classList.toggle('short', short && !tight);
+  box.classList.toggle('tight', tight);
   box.classList.toggle('idle', idle);
   box.classList.remove('hidden');
 }
@@ -1938,7 +1942,7 @@ export function createUI(root, handlers) {
     /** limits: QA 2026-12-01, challenge limits per build card { type: { value, n, full } } (buildLimit) or null. */
     setTool(tool, gold, unlocked, available = null, balance = null, limits = null) {
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
-      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}` : '';
+      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}|${balance.next ?? ''}` : '';
       const lkey = limits ? JSON.stringify(limits) : '';
       if (lkey !== lastLimKey) {
         lastLimKey = lkey;

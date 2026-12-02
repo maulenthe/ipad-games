@@ -95,7 +95,7 @@ test('QA 2026-11-30: no bolt workshop – one reason, one action, no contradicti
   assert.deepEqual(endTips(m, null), [m.tip, m.tip2]);
 });
 
-test('QA 2026-11-30: with a workshop the ammo reason names the maker in plural', () => {
+test('QA 2026-11-30/12-02: with a full chain the ammo reason names one step', () => {
   const s = playBot(SOLID.slice(0, 4), { rules: 'campaign' });
   const towers = s.buildings.filter((x) => x.type === 'crossbow');
   // QA 2026-12-02: in a long wave a tower counts as empty only with its dry seconds (here: the whole wave).
@@ -103,7 +103,9 @@ test('QA 2026-11-30: with a workshop the ammo reason names the maker in plural',
   const b = breachReport(s);
   assert.equal(b.reason, 'ammo');
   assert.equal(b.title, 'Durchbruch: leere Türme');
-  assert.match(b.text, /Baue mehr Werkstätten oder ein Depot am Engpass\./);
+  // QA 2026-12-02: one measured step (chain large enough → depot near the empty towers), never two options.
+  assert.match(b.text, /Baue ein Depot nahe den leeren Türmen\./);
+  assert.doesNotMatch(b.text, / oder /);
   // Other reasons keep one tip, never the ammo tip.
   assert.deepEqual(endTips({ tip: 'A', tip2: 'L', tipKind: 'ammo' }, { reason: 'range' }), ['L']);
   assert.deepEqual(endTips({ tip: 'L', tip2: 'F', tipKind: 'leak' }, { reason: 'power' }), ['L']);

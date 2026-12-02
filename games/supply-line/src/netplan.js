@@ -7,7 +7,7 @@ import { checkPlacement, isAvailable } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
 import { terrainUnused } from './sim/tech.js';
-import { ammoBalance, fixFor, missingLink, linkAdvice } from './sim/supply.js';
+import { ammoBalance, fixAdvice, missingLink, linkAdvice } from './sim/supply.js';
 
 const P = CONFIG.netplan;
 
@@ -243,18 +243,6 @@ function measureChain(state, good) {
   const bal = tower ? ammoBalance(state, tower) : null;
   if (!bal || bal.need <= bal.made) return null;
   return fixAdvice(state, good, bal.made, bal.need);
-}
-
-/** „Zu wenig Bolzen: baue ein Sägewerk“ for a gap between made and need per minute (fixFor), or null. */
-function fixAdvice(state, good, made, need) {
-  const fix = fixFor(state, good, [], made, need - made);
-  if (!fix?.types.length) return null;
-  const names = fix.types.map((t) => def(t).short ?? def(t).name);
-  const one = fix.types.length === 1 ? `${CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine'} ${names[0]}` : names.join(' + ');
-  const name = CONFIG.goods[good].name;
-  const hint = `Zu wenig ${name}: baue ${one}`;
-  const act = hint.length <= 32 ? hint : `Mehr ${name}: baue ${one}`.length <= 32 ? `Mehr ${name}: baue ${one}` : `Baue ${one}`;
-  return { act, hint, text: `${hint}.` };
 }
 
 /**

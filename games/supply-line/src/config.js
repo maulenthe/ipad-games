@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.70.2',
+  version: '0.70.3',
 };
 
 export const CONFIG = {
@@ -99,7 +99,8 @@ export const CONFIG = {
   breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner', idleGold: 100, netShare: 0.5,
     dryWaveShare: 0.2, // QA 2026-12-02: a tower counts as empty for the defeat from 20 % of the wave time without ammo
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
-    makers: { boltshop: 'Werkstätten', foundry: 'Gießereien', refinery: 'Raffinerien', winder: 'Wickeleien' } },
+    // QA 2026-12-02: the chain makes enough, the ammo came too slowly – one step, as in the wave preview.
+    slowFix: 'Baue ein Depot nahe den leeren Türmen.' },
   // QA 2026-12-02: the reason plate at the gate after a defeat in screen px (font, height, side padding, gap to the
   // ring); ringTiles = outer radius of the pulsing gate ring in tiles; topRows: gate this close to the top → plate below.
   breachSign: { font: 15, h: 30, padX: 12, gap: 6, ringTiles: 1.4, topRows: 2 },
