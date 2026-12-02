@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.37.0 · 2026-12-02 · Baue nach der ersten Nacht weiter
+
+- Die Ostmark-Vorschau führt nach dem Tutorial direkt ins Baumenü. Tippe auf freien Boden in deinem Reich, um es später erneut zu öffnen.
+- Das Tutorial erklärt, was dir das Haus am Morgen bringt und wie dein Bogenturm nachts kämpft.
+- Nach der Ostmark-Vorschau richtet sich die Kamera wieder auf dein Reich. Zum Nachtstart zeigt sie Burg und Einmündungen der aktiven Angriffswege.
+
 ## v0.36.0 · 2026-12-02 · Vergleiche Beschlüsse im Kronrat
 
 - Der Kronrat zeigt, wie viel Gold, Pfeilschaden und Mana du mit einem Beschluss gewinnst. Du siehst den alten und den neuen Wert vor der Wahl.

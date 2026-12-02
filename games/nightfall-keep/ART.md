@@ -61,6 +61,8 @@ Musik: Tag – leichte Laute/Harfe-artige Arpeggien; Nacht – tiefere, langsame
 
 ## Tutorial (geführte erste Partie)
 
+Die Ostmark-Vorschau hebt den Knopf „Baumenü öffnen“ in Gold hervor. Zum Nachtstart rahmt die Kamera die Burg und die Einmündungen der aktiven Angriffswege.
+
 1. Willkommen: Burg schützen, Reich wachsen lassen.
 2. Haus bauen (Gold am Morgen).
 3. Bogenturm an der markierten Angriffsrichtung bauen.

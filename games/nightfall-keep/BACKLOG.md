@@ -7,15 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.36.0.** Im Kronrat zeigen Beschlüsse Vorher-Nachher-Werte, Pfade und Voraussetzungen. Die Vorschau liest dieselben Regeln wie die Partie.
-- **Spielstand.** Version 18. Die Vorschau verändert weder Beschlüsse noch Kronpunkte.
-- **Freigabe.** v1.0-Kandidat für Mauritz’ iPad-Test. Die Testfolge steht in VISION.md unter Punkt 9. Danach Tutorial-Übergang und überdeckte Gebäude prüfen.
+- **Stand v0.37.0.** Die Ostmark-Vorschau führt ins Baumenü. Die Nachtkamera erfasst die aktiven Angriffswege.
+- **Prüfung.** Der Smoke-Test zeigt den Kronrat bei 1180 × 820 und die Schlacht bei 1366 × 1024. Spielstandversion 18.
+- **Freigabe.** Der iPad-Test steht in VISION.md unter Punkt 9. Als Nächstes Baumgruppen und Bauvorschau prüfen.
 
 ## Als Nächstes
 
 1. **Freigabe.** Mauritz prüft Kronland, Steinkrone, Endlos und Bedienung auf dem iPad.
-2. **Tutorial und Karte.** Erkläre das freie Bauen am Ende des Tutorials. Halte die Silhouetten der Gebäude frei (QA und Art).
-3. **Kamera und Bauvorschau.** Zeige nach dem Ostmark-Tutorial die Burg und aktive Angriffswege. Kennzeichne aktive Nachbarschaftsboni (QA).
+2. **Karte.** Halte die Silhouetten der Gebäude frei (Art).
+3. **Bauvorschau.** Kennzeichne aktive Nachbarschaftsboni (QA).
 
 ## Später
 
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-047 Baumenü nach Ostmark und Überblick zum Nachtstart – v0.37.0
 - NK-046 Kronrat mit Vorher-Nachher-Werten – v0.36.0
 - NK-045 Truppenfiguren und Kasernenvergleich – v0.35.0
 - NK-044 Ausbaubilder und sichtbare Ausbauwerte – v0.34.0

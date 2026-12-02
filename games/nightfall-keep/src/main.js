@@ -5,7 +5,7 @@ import { createState, step } from './sim/state.js';
 import { applyAction } from './sim/actions.js';
 import { hasDecree } from './sim/council.js';
 import { isFrontier } from './sim/rules.js';
-import { mapBounds, ownedBounds, regionAt } from './sim/map.js';
+import { mapBounds, nightViewBounds, ownedBounds, regionAt } from './sim/map.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { createCamera, setViewport, fitBounds, screenToWorld, worldToScreen, panBy, zoomAt } from './engine/camera.js';
@@ -57,6 +57,7 @@ let speedBeforeModal = 1;
 let selectedSlot = null;
 let placement = null;
 let selectedRegion = null;
+let guidePreviewOpen = false;
 let lastPhase = state.phase;
 let summaryStarted = null;
 
@@ -75,7 +76,10 @@ function fitCamera() {
   const expanded = state.regions.some(({ id, owned }) => id !== 0 && owned);
   const { fitMargin, startFitMargin, hudTop, hudBottom } = CONFIG.camera;
   const objective = state.campaign === 'citadel' ? CONFIG.campaigns.citadel.targetRegion : undefined;
-  fitBounds(cam, ownedBounds(state.regions, objective), expanded ? fitMargin : startFitMargin, hudTop, hudBottom);
+  const bounds = state.phase === 'night'
+    ? nightViewBounds(state, objective)
+    : ownedBounds(state.regions, objective);
+  fitBounds(cam, bounds, expanded ? fitMargin : startFitMargin, hudTop, hudBottom);
 }
 
 const renderer = createRenderer(canvas);
@@ -103,7 +107,14 @@ function dispatch(action) {
   return result;
 }
 
+function finishGuidePreview() {
+  if (!guidePreviewOpen) return;
+  guidePreviewOpen = false;
+  fitCamera();
+}
+
 function selectSlot(id) {
+  finishGuidePreview();
   const building = id == null ? null : state.slots[id].building;
   if (!currentGuide() && building?.level === 1 && CONFIG.upgrades[building.type] && firstTip(meta, 'upgrade')) {
     ui.showToast('Wähle beim ersten Upgrade einen Pfad für Stufe 2 und 3.'); saver.saveMeta(meta);
@@ -113,10 +124,18 @@ function selectSlot(id) {
   if (id == null) ui.closeSlot(); else ui.openSlot(state, state.slots[id]);
 }
 
-function selectRegion(id) {
+function selectRegion(id, guideHandoff = false) {
+  finishGuidePreview();
   selectedSlot = null;
   selectedRegion = id;
-  if (id == null) ui.closeSlot(); else ui.openRegion(state, state.regions[id]);
+  guidePreviewOpen = guideHandoff;
+  ui.openRegion(state, state.regions[id], guideHandoff);
+}
+
+function openConstruction() {
+  placement = null;
+  selectSlot(null);
+  ui.openConstruction(state);
 }
 
 function setState(next) {
@@ -124,6 +143,7 @@ function setState(next) {
   summaryStarted = null;
   ui.closeNightSummary();
   state = next;
+  guidePreviewOpen = false;
   lastPhase = state.phase;
   selectSlot(null);
   renderer.reset();
@@ -189,11 +209,7 @@ const ui = createUI(document.getElementById('ui'), {
     catch (e) { return e.message || 'Code ungültig'; }
   },
   guiding: () => Boolean(currentGuide()),
-  onConstruction() {
-    placement = null;
-    selectSlot(null);
-    ui.openConstruction(state);
-  },
+  onConstruction: openConstruction,
   onPickBuilding(type, slotId = null) {
     placement = { type, slotId, preview: null };
     selectSlot(null);
@@ -222,7 +238,11 @@ const ui = createUI(document.getElementById('ui'), {
   onMainAction() {
     placement = null;
     if (state.phase === 'day') {
-      if (dispatch({ type: 'startNight' }).ok) { selectSlot(null); save(); }
+      if (dispatch({ type: 'startNight' }).ok) {
+        selectSlot(null);
+        fitCamera();
+        save();
+      }
     } else if (state.phase === 'night') {
       if (dispatch({ type: 'skipNight' }).ok) {
         lastPhase = 'night';
@@ -312,10 +332,14 @@ attachInput(canvas, {
     if (s) { selectSlot(s.id !== selectedSlot ? s.id : null); return; }
     const g = regionAt(state.regions, w.x, w.y);
     if (g && !g.owned && g.id !== selectedRegion) {
-      if (currentGuide()?.event === 'inspect' && target()?.id === g.id) progress('inspect');
-      selectRegion(g.id);
+      const guideHandoff = currentGuide()?.event === 'inspect' && target()?.id === g.id;
+      if (guideHandoff) progress('inspect');
+      selectRegion(g.id, guideHandoff);
+    } else if (g?.owned && !currentGuide() && !ui.isSheetOpen() && Math.hypot(w.x, w.y) > CONFIG.map.castle.radius) {
+      openConstruction();
+    } else {
+      selectSlot(null);
     }
-    else selectSlot(null);
   },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
@@ -443,7 +467,7 @@ document.addEventListener('visibilitychange', () => {
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
 window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot };
 
-// Smoke run: on a fresh game build a small defence, start night 1 and fast-forward into the fight.
+// Smoke run: show a first battle on the large iPad and the council on the compact iPad.
 window.__smoke = () => {
   started = true;
   ui.closeModal();
@@ -461,6 +485,18 @@ window.__smoke = () => {
   const wall = state.slots[road.walls[0].slot];
   dispatch({ type: 'build', slot: wall.id, building: 'palisade' });
   dispatch({ type: 'startNight' });
+  if (cam.viewW === 1180) {
+    if (!dispatch({ type: 'skipNight' }).ok || state.phase !== 'day' || state.council.points === 0) {
+      throw new Error('The council smoke setup did not reach dawn');
+    }
+    ui.showCouncil(state);
+    const cards = document.querySelectorAll('.council-node');
+    const count = CONFIG.council.branches.reduce((total, branch) => total + branch.nodes.length, 0);
+    if (cards.length !== count || [...cards].some(card => !card.querySelector('.council-effects dd')?.textContent.includes('→'))) {
+      throw new Error('The council smoke run is missing a before-and-after value');
+    }
+    return;
+  }
   const dt = 1 / CONFIG.sim.tickRate;
   for (let i = 0; i < 14 * CONFIG.sim.tickRate; i++) step(state, dt);
 };

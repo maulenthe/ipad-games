@@ -6,7 +6,7 @@ import { CONFIG } from './config.js';
 import { oval, softLight, canopy, strikeLines, synergyText, archerBow } from './drawing.js';
 import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
-import { hexCorners, pointOnPath, mapBounds } from './sim/map.js';
+import { attackEntrance, hexCorners, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
 
 const A = THEME.accent;
@@ -270,7 +270,7 @@ export function createRenderer(canvas) {
       }
       ctx.stroke();
       ctx.setLineDash([]);
-      const a = pointOnPath(p, p.entryD - 30, tmp);
+      const a = attackEntrance(p, tmp);
       drawArrow(a, a.ux, a.uy, 34);
     }
   }

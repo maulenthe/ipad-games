@@ -197,6 +197,9 @@ textarea {
 .guide { position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 16px);
   width: min(300px, 25vw); padding: 14px; background: var(--panel-solid); border: 1px solid var(--line);
   border-radius: var(--r-panel); box-shadow: 0 4px 16px var(--shadow); }
+.guide-handoff { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--r-button); background: var(--field); }
+.guide-handoff p { margin: 0 0 6px; font-size: 15px; }
+.guide-handoff .btn { margin: 0; background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .guide strong { font-size: 15px; color: var(--accent-text); }
 .guide p { margin: 6px 0 12px; }
 #ui > .guide-ring { position: absolute; top: -23px; left: -23px; width: 46px; height: 46px;

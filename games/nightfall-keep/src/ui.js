@@ -619,7 +619,7 @@ export function createUI(root, handlers) {
 
   function closeSlot() { sheet.classList.add('hidden'); }
 
-  function openRegion(state, region) {
+  function openRegion(state, region, guideHandoff) {
     const info = conquestInfo(state, region);
     const benefit = conquestBenefits(state, region);
     const f = region.feature ? CONFIG.features[region.feature] : null;
@@ -654,6 +654,9 @@ export function createUI(root, handlers) {
       ...(info.completesRealm ? [el('p', { class: 'opt-desc' }, 'Gegner greifen über die Randregionen an.')]
         : approaches ? [el('p', { class: 'opt-desc' }, 'Neue Angriffswege: ' + info.nextApproaches.join(' und ')
           + '. Sie ersetzen den Weg über ' + region.name + '.')] : []),
+      ...(guideHandoff ? [el('div', { class: 'guide-handoff' },
+        el('p', {}, 'Wähle ein Gebäude und tippe auf den Bauort.'),
+        el('button', { class: 'btn wide', onclick: handlers.onConstruction }, 'Baumenü öffnen'))] : []),
       el('button', { class: `btn option${afford ? '' : ' poor'}`, onclick: () => handlers.onConquer(region.id) },
         el('span', { class: 'opt-icon' }, '⚑'),
         el('span', { class: 'opt-text' }, el('span', { class: 'opt-name' }, 'Region erobern'),
@@ -761,6 +764,7 @@ export function createUI(root, handlers) {
     showNightReport,
     showCouncil,
     showError,
+    isSheetOpen: () => !sheet.classList.contains('hidden'),
     isModalOpen: () => !modal.classList.contains('hidden'),
     setDebug(text) {
       debug.classList.toggle('hidden', text == null);
