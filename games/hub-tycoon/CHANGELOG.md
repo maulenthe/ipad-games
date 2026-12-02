@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.34.1 · 2026-12-02 · Vergleiche Flugzeuge trotz Pleitewarnung
+
+- Bei drohender Pleite erscheint der Hinweis neben dem offenen Panel. Die Flugzeugkarten bleiben frei.
+- Das rote Kassensymbol kennzeichnet den Hinweis. Tippe auf die Kasse, um den größten erfassten Wochenverlust zu sehen.
+
 ## v0.34.0 · 2026-12-02 · Sieh deine Flugzeugwahl früher
 
 - Bis zur ersten Monatsbilanz genügt im Routenpanel ein kurzer Hinweis. Die Flugzeugwahl beginnt weiter oben und zeigt größere Bilder.
