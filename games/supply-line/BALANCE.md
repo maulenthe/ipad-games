@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 08:00 – v0.71.1, Kampagne Normal, Seeds 1–5 (alle gleich)
+
+| Messung (Karten: Kohlental · Messing · Kupfer · Rost · Eisen) | Ergebnis | Befund |
+|---|---|---|
+| passiv / Hauptbot + `spend` | N W3 (5,5–6,9 Min.) / S 20 · 15 · 19 · 15 · 13 ♥, 22–27 Min. | unverändert, im Ziel |
+| 2 Wartungshallen Sparbetrieb / Schnellfeuer („Wartung“ nach Labor) | – · 10 · 19 · 15 · 17 ♥ / – · 12 · 19 · 15 · 14 ♥ | lohnt nur auf Eisenkessel (SL-036 wirkt) |
+| Gleich, Forschung gratis | Messing 7 / 9 ♥ (Hallen nehmen Eisen der Granaten) · Kupfer 16 ♥ (Halle ohne Eisen) | auf Messing eine Falle |
+| Lagerhaus gratis ab Depot II / ab W1 | 20 · 16 · 19 · 15 · 13 / 20 · 16 · 13 · 14 · 13 ♥ | lohnt nie (Auftrag) |
+| Depot III gratis ab W1 | keine Änderung auf allen 5 Karten, Depots an 10–21 Wellenenden voll | lohnt nie (Auftrag) |
+| Ohne Doppelschicht / ohne Notreserve | 20 · 15 · 19 · 15 · 12 / 20 · 15 · 19 · 15 · 13 ♥ | Bots spüren beide kaum |
+| Sparmunition / Kette B gratis früh | Messing 19 · Rost 16 · Eisen 17 ♥ / Messing 19 ♥ | wichtigste Forschungen |
+| FP am Partieende (Labor ab W9–10) | 7 · 62 · 402 · 349 · 265 FP | Überschuss erst in den letzten 2 Wellen |
+
 ## 2026-12-02 05:00 – v0.69.10, Kampagne Normal, Seeds 1/2/3/5 (alle gleich)
 
 | Messung (Karten: Kohlental · Messing · Kupfer · Rost · Eisen) | Ergebnis | Befund |
@@ -85,15 +98,3 @@ Befund: Stufe 3 gehört in Klassisch, nicht in die Kampagne (Auftrag). Korrektur
 | Abzeichen „je Gold“ Stufe 3 | – | Scharfschütze 0,39 · Bolzenhagel 1,07 · Großkaliber 1,20 · Tesla Pfad 2 0,65 | – | – | – |
 
 Befund: Kohlental hat 13 Wellen ohne Druck, Welle 14 entscheidet (Auftrag). Auf Karte 2–5 verliert jeder Nur-Armbrust-Bot (W12–14): Jede Karte verlangt ihre neue Idee. Das Abzeichen „je Gold“ rät von Scharfschütze ab, die Simulation zeigt das Gegenteil. Bolzenhagel ohne Durchschlag ist gegen Panzerung eine Falle (noch kein Auftrag, Messung folgt).
-
-## 2026-11-30 07:58 – v0.39.0, Kampagne Normal, Seeds 1–5 (alle gleich)
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| Kupferschlucht passiv / nur Armbrüste (`spend`) | N W3 / N W12 | passiv verliert |
-| Kupferschlucht `TESLA_K` ohne / mit `spend` / `mixed` | N W14 (790 Gold übrig) / S 19 ♥, 22,1 Min. / N W10 | `mixed`: Bot baut nur 2 Spulen |
-| `TESLA_K` + 3 Spulen (300 G) / + 5 Tesla-Stufen (280 G) / + Kette 1–2 ×2 (360 G) | S 14 ♥ / S 10 ♥ / S 14 ♥ | Ausbau nicht besser als Neubau |
-| Gleich, Tesla-Preise 40/80/35: Kette 1–2 ×2 (240 G) | S 14 ♥ | Ausbau = Neubau für 80 % des Golds |
-| `perGold` Stufe 1–2 | Armbrust 1,15–1,78 · Mörser 0,95–1,14 · Flamme 1,01–1,10 · Tesla 1,04–1,14 | Auftrag Tesla/Mörser |
-| Messingküste `SOLID_M` / Kette C statt B (Forschung früh) | S 13 ♥, 27,9 Min. / N W12 | Kette C (160 FP nach Kette B) kommt zu spät, 2 Flammen ohne Schaden |
-| Klassisch Kohlental `SOLID_D`, Schaden je Gold | Flamme 271 · Mörser 183 · Armbrust 128 · Tesla 42 | Flamme stark, aber in keinem Kampagnen-Bot |

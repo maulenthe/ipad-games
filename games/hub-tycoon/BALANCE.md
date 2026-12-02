@@ -2,6 +2,14 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 08:00 – v0.32.0 (unverändert)
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| `scenario-balance.test.js` + `finance.test.js` | 10 von 10 grün | Stand wie 01.12. 08:03 |
+
+Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, vier Balance-Aufträge offen.
+
 ## 2026-12-02 05:00 – v0.32.0 (unverändert)
 
 | Messung | Ergebnis | Befund |

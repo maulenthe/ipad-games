@@ -2,6 +2,14 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 08:00 – v0.31.0 (unverändert)
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| `kronland-balance`, `campaign`, `endless-balance`, `difficulty` | 19 von 19 grün | Stand wie 05:00 |
+
+Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, zwei Balance-Aufträge offen (Eroberung, Steinkrone).
+
 ## 2026-12-02 05:00 – v0.31.0 (unverändert), Kronland, Seeds 3/7/13/17/31
 
 | Messung (Burg-LP = niedrigster Wert, Median) | Normal | Anspruchsvoll |
