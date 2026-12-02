@@ -9,7 +9,7 @@ import { capOf, terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
-import { statusMark, ammoComing, warnBadgeSize } from './marks.js';
+import { statusMark, chipShown, ammoComing, warnBadgeSize } from './marks.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { mapFields, fieldSignState, fieldSignQuiet } from './sim/fields.js';
 
@@ -1206,17 +1206,22 @@ export function createRenderer(canvas) {
    */
   function statusChip(x, y, s, mark, now, side) {
     const M = CONFIG.anim.statusMark;
-    const k = Math.min(M.maxK, Math.max(1, M.px / 20 / zoomNow));
-    const r = 10 * k;
-    const cx = side === 'left' ? x + r - 3 : x + s - r + 3;
-    const cy = y + r - 3;
+    // Art 2026-12-02: the chip stays on its own building – at most M.edgePx screen px (halo included) over the
+    // edge, never wider than M.maxShare of the building, so in a dense network each chip shows its building.
+    const k0 = Math.min(M.maxK, Math.max(1, M.px / 20 / zoomNow));
+    const r = Math.min(10 * k0, s * M.maxShare / 2);
+    const k = r / 10;
+    const px = 1 / zoomNow;
+    const halo = (M.edgePx - 1) * px;
+    const cx = side === 'left' ? x + r - px : x + s - r + px;
+    const cy = y + r - px;
     const fill = mark.kind === 'offline' ? THEME.danger : mark.kind === 'noInput' ? THEME.warn : mark.kind === 'paused' ? THEME.muted : THEME.panel;
     if (mark.kind === 'noInput') {
       // Soft halo: the building asks for something.
       const p = 0.5 + 0.5 * Math.sin((now / M.pulse) * TAU);
       ctx.globalAlpha = 0.18 + 0.22 * p;
       ctx.fillStyle = THEME.warn;
-      ctx.beginPath(); ctx.arc(cx, cy, r * (1.25 + 0.15 * p), 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, r + halo * (0.6 + 0.4 * p), 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
     }
     ctx.fillStyle = fill;
@@ -1520,11 +1525,12 @@ export function createRenderer(canvas) {
       } else if (d.recipe) {
         let out = 0;
         for (const g in b.output) out += b.output[g];
-        bar(x + 6, y + s - 7, s - 12, 4, out / d.outCap, THEME.steam);
+        // Art 2026-12-02: „Lager voll“ needs no action – the store bar turns brass instead of a chip.
+        bar(x + 6, y + s - 7, s - 12, 4, out / d.outCap, b.status === 'outputFull' ? THEME.brass : THEME.steam);
       }
 
       const mark = statusMark(b);
-      if (mark) statusChip(x, y, s, mark, now, d.tower ? 'left' : 'right');
+      if (mark && chipShown(mark, view.showNet)) statusChip(x, y, s, mark, now, d.tower ? 'left' : 'right');
 
       if (view.selectedId === b.id) {
         ctx.strokeStyle = THEME.gold;

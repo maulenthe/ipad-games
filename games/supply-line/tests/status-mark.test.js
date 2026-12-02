@@ -25,3 +25,21 @@ test('status mark: the missing input is the one below the recipe amount', async 
   input[goods[1]] = 0;
   assert.equal(statusMark({ type: 'smelter', status: 'noInput', input }).good, goods[1]);
 });
+
+// Art 2026-12-02 (Eisenkessel W10): 8 dark „Lager voll“ chips around the HQ hid the 1–2 buildings with a problem.
+test('a chip means „act here“: store full only in the network view', async () => {
+  const { chipShown } = await import('../src/marks.js');
+  const full = statusMark({ type: 'boltshop', status: 'outputFull', output: { bolts: 12 } });
+  assert.equal(chipShown(full, false), false);
+  assert.equal(chipShown(full, true), true);
+  assert.equal(chipShown(statusMark({ type: 'boltshop', status: 'noInput', input: { wood: 0 } }), false), true);
+  assert.equal(chipShown(statusMark({ type: 'boltshop', status: 'offline' }), false), true);
+  assert.equal(chipShown(null, true), false);
+});
+
+test('the chip stays on its building: values for the edge and the size share', async () => {
+  const { CONFIG } = await import('../src/config.js');
+  const M = CONFIG.anim.statusMark;
+  assert.ok(M.edgePx <= 4);
+  assert.ok(M.maxShare > 0 && M.maxShare <= 0.8);
+});

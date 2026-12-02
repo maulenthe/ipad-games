@@ -28,6 +28,14 @@ export function statusMark(b) {
 }
 
 /**
+ * Art 2026-12-02: a chip on the map means „act here“. „Lager voll“ (outputFull) needs no action: it shows as a
+ * brass store bar and gets a chip only in the network view. Waiting for a good, offline and paused keep the chip.
+ */
+export function chipShown(mark, showNet) {
+  return !!mark && (mark.kind !== 'outputFull' || !!showNet);
+}
+
+/**
  * QA 2026-12-01: a tower that waits for its first ammo in the build phase is no alarm. True when tower b
  * is empty or low, no wave runs and ammo for it is on the way (a carrier has it). The panel then says
  * „Bolzen unterwegs“ in a neutral colour and the map shows no ⚠ and no red ring.

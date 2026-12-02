@@ -45,7 +45,10 @@ const DRAW = {
       ctx.strokeStyle = THEME.goods.wood; ctx.lineWidth = s * 0.025; ctx.stroke();
     }
   },
-  bolts(ctx, s) {
+  bolts(ctx, s, bold = s < BOLD_BELOW) {
+    // Art 2026-12-02: at small sizes (status chip, carrier token, 22 px) the thin bolt read as a slash („gesperrt“).
+    // Small icons (or bold = true, e.g. the token sprite) use a bolt with a shaft ≥ 2.5 px and a head ≥ 6 px on screen.
+    if (bold) { boldBolt(ctx, s); return; }
     ctx.save(); ctx.rotate(-Math.PI / 4);
     ctx.beginPath(); ctx.rect(-s * 0.34, -s * 0.055, s * 0.56, s * 0.11);
     ctx.fillStyle = THEME.goods.bolts; ctx.fill(); line(ctx, s * 0.04);
@@ -284,13 +287,29 @@ export function hasIcon(key) {
 }
 
 /** Draws the icon of a good or an effect (FX keys), centred at (x, y), fitting a box of size s. Unknown keys: a plain dot. */
-export function drawGoodIcon(ctx, good, x, y, s) {
+const BOLD_BELOW = 24;
+
+/** Short, thick bolt for small icons: shaft ≥ 2.5 px, head ≥ 6 px wide, no thin fletching. */
+function boldBolt(ctx, s) {
+  const w = Math.max(2.5, s * 0.18);
+  const head = Math.max(6, s * 0.42);
+  ctx.save(); ctx.rotate(-Math.PI / 4);
+  ctx.beginPath(); ctx.rect(-s * 0.34, -w / 2, s * 0.5, w);
+  ctx.fillStyle = THEME.goods.bolts; ctx.fill(); line(ctx, Math.max(1, s * 0.05));
+  ctx.beginPath(); ctx.moveTo(s * 0.42, 0); ctx.lineTo(s * 0.12, -head / 2); ctx.lineTo(s * 0.12, head / 2); ctx.closePath();
+  ctx.fillStyle = C.steel; ctx.fill(); line(ctx, Math.max(1, s * 0.05));
+  ctx.beginPath(); ctx.moveTo(-s * 0.4, 0); ctx.lineTo(-s * 0.3, -w); ctx.lineTo(-s * 0.2, 0); ctx.lineTo(-s * 0.3, w); ctx.closePath();
+  ctx.fillStyle = C.fletch; ctx.fill();
+  ctx.restore();
+}
+
+export function drawGoodIcon(ctx, good, x, y, s, bold) {
   ctx.save();
   ctx.translate(x, y);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   const f = DRAW[good] ?? FX[good];
-  if (f) f(ctx, s);
+  if (f) f(ctx, s, bold);
   else { ctx.beginPath(); ctx.arc(0, 0, s * 0.3, 0, TAU); ctx.fillStyle = THEME.goods[good] ?? THEME.muted; ctx.fill(); }
   ctx.restore();
 }
@@ -310,7 +329,7 @@ export function goodToken(good) {
     ctx.beginPath(); ctx.arc(r, r, r - 2, 0, TAU);
     ctx.fillStyle = C.token; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = THEME.goods[good] ?? THEME.muted; ctx.stroke();
-    drawGoodIcon(ctx, good, r, r, SPRITE * 0.86);
+    drawGoodIcon(ctx, good, r, r, SPRITE * 0.86, true); // shown at about 21 px: bold shapes (Art 2026-12-02)
     sprites.set(good, c);
   }
   return c;

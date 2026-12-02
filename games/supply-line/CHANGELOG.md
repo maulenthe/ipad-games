@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.71.0 – 2026-12-02 · Ein Zeichen heißt: hier handeln
+- **Weniger Zeichen auf der Karte:** Ein runder Chip an einem Gebäude heißt jetzt immer „hier handeln“. Bernstein: wartet auf ein Gut. Rot mit X: nicht im Netz. Grau: pausiert.
+- **„Lager voll“ ohne Chip:** Der Lagerbalken unter dem Gebäude wird messingfarben. In einem dichten Netz siehst du so auf einen Blick die 1–2 Gebäude mit Problem. In der Netz-Ansicht zeigt der Chip „Lager voll“ weiter.
+- **Chips bleiben auf ihrem Gebäude:** Der Chip ragt höchstens 4 px über die Kante und ist nie breiter als das Gebäude. Du siehst, zu welchem Gebäude er gehört.
+- **Bolzen-Icon klarer:** Auf Lieferungen und in kleinen Chips ist der Bolzen dicker und hat eine breite Spitze. Er sieht nicht mehr wie ein Schrägstrich („gesperrt“) aus.
+
 ## v0.70.3 – 2026-12-02 · Ein Rat für den Nachschub
 - **Niederlage nennt denselben Schritt wie Bilanz und Vorschau:** Waren Türme leer und macht die Kette zu wenig Munition, steht im Fenster „Niederlage“ jetzt zum Beispiel „Durchbruch: zu wenig Bolzen“ und „Zu wenig Bolzen: baue ein Sägewerk.“ Das Icon zeigt das Gebäude.
 - Reicht die Kette, kam die Munition nur zu langsam an. Dann steht dort ein Schritt: „Baue ein Depot nahe den leeren Türmen.“ Die zwei Möglichkeiten „Werkstätten oder Depot“ fallen weg.

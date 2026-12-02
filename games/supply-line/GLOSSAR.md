@@ -44,7 +44,7 @@ Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänz
 | **Vorrang** | Ein Turm mit Vorrang bekommt Nachschub vor allen anderen. | Priorität „hoch“ |
 | **Lager** | Vorrat eines Gebäudes (HQ: je Gut; Fabrik: fertige Güter). | Speicher, Puffer |
 | **Eingang** | Vorrat an Gütern, die ein Gebäude verbraucht. | Input |
-| **Status-Zeichen** | Runder Chip oben am Gebäude. Bernstein mit Gut-Icon: wartet auf dieses Gut. Dunkel mit Balken: Lager voll. Rot mit X: nicht im Netz. | Badge, Plakette |
+| **Status-Zeichen** | Runder Chip oben am Gebäude. Er heißt „hier handeln“. Bernstein mit Gut-Icon: wartet auf dieses Gut. Rot mit X: nicht im Netz. Grau: pausiert. Lager voll zeigt kein Zeichen: Der Lagerbalken unter dem Gebäude wird messingfarben (Chip nur in der Netz-Ansicht). | Badge, Plakette |
 
 ## Güter und Gebäude
 
