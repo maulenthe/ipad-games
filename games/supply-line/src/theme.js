@@ -172,6 +172,9 @@ export const THEME = {
   },
 };
 
+// Kommandant (Art 2026-12-02): one colour per talent branch – tree lines, card borders, branch bars.
+THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };
+
 /** Writes the theme as CSS custom properties (--bg, --panel, ...) onto an element. */
 export function applyTheme(el) {
   const vars = {

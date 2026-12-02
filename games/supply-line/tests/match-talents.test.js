@@ -29,7 +29,10 @@ test('the goal card groups by branch: at most 3 rows, even with all 15 talents',
   assert.deepEqual(rows.map((r) => r.count), [5, 5, 5]);
   assert.match(rows[0].names, /^Flinke Träger · Weites Netz/);
   const one = talentRows({ wideNet: true, quickCarriers: true });
-  assert.deepEqual(one, [{ icon: 'depot', name: 'Logistik', count: 2, names: 'Flinke Träger · Weites Netz' }]);
+  assert.deepEqual(one, [{ icon: 'depot', name: 'Logistik', count: 2, names: 'Flinke Träger · Weites Netz', items: [
+    { name: 'Flinke Träger', label: 'Träger', text: '6 → 6,9 Felder/s' },
+    { name: 'Weites Netz', label: 'Netzradius HQ', text: '4 → 4,5 Felder' },
+  ] }]);
 });
 
 test('the HUD badge counts the talents and shows the icon of the strongest branch', () => {
@@ -48,4 +51,25 @@ test('ui: badge in the goal button, talent list in the goal card', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.goal-cmd \{/);
   assert.match(css, /\.cmd-match-row \{/);
+});
+
+// QA 2026-12-02: every screen shows the numbers the player really plays with (difficulty + talents).
+test('start gold follows the difficulty: tree, goal card and menu blurb', async () => {
+  const { nodeDelta, levelWithTalents, commanderModel } = await import('../src/commander.js');
+  const { level } = await import('../src/sim/difficulty.js');
+  assert.equal(nodeDelta('startGold').text, '260 → 300 Gold');
+  assert.equal(nodeDelta('startGold', 'easy').text, '320 → 360 Gold');
+  assert.equal(nodeDelta('startGold', 'easy').label, 'Startgold Leicht');
+  const card = talentRows({ startGold: true }, 'easy');
+  assert.deepEqual(card[0].items[0], { name: 'Startkapital', label: 'Startgold Leicht', text: '320 → 360 Gold' });
+  const tree = commanderModel({ kohlental: { easy: { win: true } } }, { startGold: true }, 'easy');
+  assert.equal(tree.branches[1].nodes[0].delta.text, '320 → 360 Gold');
+  // menu: „260 Gold + 40 Startkapital“, without the talent unchanged
+  assert.match(levelWithTalents(level('normal'), { startGold: true }).blurb, /260 Gold \+ 40 Startkapital\./);
+  assert.match(levelWithTalents(level('iron'), { startGold: true }).campaignBlurb, /260 Gold \+ 40 Startkapital\./);
+  assert.match(levelWithTalents(level('easy'), { startGold: true }).blurb, /320 Gold \+ 40 Startkapital\./);
+  assert.deepEqual(levelWithTalents(level('normal'), {}), level('normal'));
+  assert.equal(levelWithTalents(level('normal'), { wideNet: true }).blurb, level('normal').blurb);
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /r\.items\.map\(\(i\) => el\('small'/);
 });

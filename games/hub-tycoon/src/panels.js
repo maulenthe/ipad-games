@@ -15,7 +15,7 @@ import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
-import { bankruptcyCause, bankruptcyForecast, companyValueBreakdown, loanPayment, routeProfit, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
+import { bankruptcyCause, bankruptcyWarning, companyValueBreakdown, loanPayment, routeProfit, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 import { developmentImpacts, fleetForecast, hubForecast, priceForecast, routeExpansionForecast, weeklyRouteMarket } from './sim/route-forecast.js';
 import { rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
@@ -743,6 +743,7 @@ function financeWarning(state, forecast, showRoute) {
     detail = row(`${labels[cause.kind]} · pro Woche`, money(-cause.loss), 'bad');
   }
   return el('section', { class: 'finance-warning' },
+    el('small', { class: 'finance-warning-status' }, state.cash < 0 ? 'Kasse im Minus' : 'Kasse unter Druck'),
     el('strong', {}, `Pleite in ${weeks} bei gleichem Verlauf`),
     label ? el('small', {}, label) : null,
     detail,
@@ -752,7 +753,7 @@ function financeWarning(state, forecast, showRoute) {
 
 export function financePanel(state, { confirm, request, close, showRoute }) {
   const { amount, termWeeks, interestPerWeek } = CONFIG.economy.loan;
-  const forecast = bankruptcyForecast(state);
+  const forecast = bankruptcyWarning(state);
   const loan = state.loanBalance;
   const restriction = chapterRestriction(state, 'finance');
   const leasing = weeklyLeasing(state);

@@ -1087,8 +1087,10 @@ export function createUI(root, handlers) {
       // Kommandant: what the talents of this match do, as before → after (or how to get talents).
       ...(t.talents ? [el('div', { class: 'cmd-match' },
         el('b', {}, t.talents.length ? `Kommandant · ${t.talents.length} ${t.talents.length === 1 ? 'Talent' : 'Talente'}` : 'Kommandant'),
+        // QA 2026-12-02: one line per talent with its effect (before → after), grouped by branch
         ...(t.talents.length ? t.talentRows.map((r) => el('div', { class: 'cmd-match-row' }, iconCanvas(r.icon, 24),
-          el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`), el('small', {}, r.names))))
+          el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`),
+            ...r.items.map((i) => el('small', {}, el('span', { class: 'cmd-tn' }, `${i.name}: `), `${i.label} `, el('b', {}, i.text))))))
           : [el('small', { class: 'muted' }, t.none)]))] : []),
       el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
     unlockCard.classList.remove('hidden');
@@ -1366,11 +1368,14 @@ export function createUI(root, handlers) {
       el('button', { class: 'title-btn', onclick: () => openCampaign(() => closeModal()) },
         el('b', {}, 'Kampagne'), el('span', { class: 'title-stars' }, stars(1, 1), ` ${m.stars.got} von ${m.stars.max} Sternen · ${m.diffName}`)),
       // v1.1 (VISION §0.3): the commander with the talent tree; the sub line says how many points wait.
+      // Art 2026-12-02: the icon of the strongest branch (like the HUD badge) marks the way to the talents.
       el('button', { class: `title-btn cmd-btn${m.talents.free > 0 ? ' has-free' : ''}`, onclick: () => openCommander(() => { closeModal(); renderTitle(); }) },
-        el('b', {}, 'Kommandant'),
-        el('span', {}, m.talents.points === 0 ? 'Talente: Jeder Stern gibt 1 Talentpunkt'
-          : m.talents.free > 0 ? el('em', { class: 'tp-free' }, `${m.talents.free} TP frei`) : `${m.talents.spent} TP verteilt`,
-        m.talents.points > 0 && m.talents.free > 0 ? ` · ${m.talents.spent} von ${m.talents.points} verteilt` : '')),
+        iconCanvas(m.talents.top, 28),
+        el('span', { class: 'cmd-btn-txt' },
+          el('b', {}, 'Kommandant'),
+          el('span', {}, m.talents.points === 0 ? 'Talente: Jeder Stern gibt 1 Talentpunkt'
+            : m.talents.free > 0 ? el('em', { class: 'tp-free' }, `${m.talents.free} TP frei`) : `${m.talents.spent} TP verteilt`,
+          m.talents.points > 0 && m.talents.free > 0 ? ` · ${m.talents.spent} von ${m.talents.points} verteilt` : ''))),
       el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
       el('p', { class: 'diff-blurb' }, blurb),
       el('div', { class: 'title-row' },
@@ -1411,8 +1416,13 @@ export function createUI(root, handlers) {
           el('span', { class: 'muted' }, m.free > 0 ? `${m.free} frei` : m.points ? 'alle verteilt' : 'Hol Sterne in der Kampagne')),
         reset);
       reset.disabled = m.spent === 0;
-      body.replaceChildren(...m.branches.map((br) => el('div', { class: `cmd-col cmd-${br.id}` },
-        el('div', { class: 'cmd-col-head' }, iconCanvas(br.icon, 30), el('b', {}, br.name), el('span', { class: 'muted' }, `${br.spent} / 12 TP`)),
+      // Art 2026-12-02: each branch has its colour (--branch): head bar, line through the nodes, borders.
+      body.replaceChildren(...m.branches.map((br) => el('div', { class: `cmd-col cmd-${br.id}`, style: `--branch:${THEME.branch[br.id]}` },
+        el('div', { class: 'cmd-col-head' }, iconCanvas(br.icon, 32),
+          el('span', { class: 'cmd-col-name' }, el('b', {}, br.name),
+            el('span', { class: 'cmd-col-tp' },
+              el('span', { class: 'cmd-bar br', 'aria-hidden': 'true' }, el('i', { style: `width:${Math.round((br.spent / br.max) * 100)}%` })),
+              `${br.spent} / ${br.max} TP`))),
         ...br.nodes.map((n) => el('button', {
           class: `cmd-node ${n.state}`,
           'aria-label': `${n.name}, ${n.cost} TP, ${n.state === 'on' ? 'gewählt' : n.state === 'open' ? 'wählbar' : 'gesperrt'}`,
@@ -2097,7 +2107,7 @@ export function createUI(root, handlers) {
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
     setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
       const sec = cover ? Math.round(cover.seconds) : null;
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, more, supply]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, more, supply]);
       if (key === lastPreview) return;
       lastPreview = key;
       const sum = previewSummary(items, cover, supply);
@@ -2135,7 +2145,7 @@ export function createUI(root, handlers) {
             : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s`
               : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
           // SL-041: with an ammo shortage in the forecast the supply step comes first (coverStep).
-          ...(step.advice ? [el('small', { class: 'act' }, COVER_ADVICE[step.advice])] : []),
+          ...(step.advice ? [el('small', { class: 'act' }, step.text ?? COVER_ADVICE[step.advice])] : []),
           // QA 2026-12-02: idle gold before the wave, not only in the report after the lost lives.
           ...(step.gold ? [el('small', { class: 'act gold' }, coverGoldText(step.gold))] : []))] : []),
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?

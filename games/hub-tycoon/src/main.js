@@ -14,7 +14,7 @@ import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
 import { routePanel, airportPanel, fleetBar, monthReport, yearReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel, routeExpansionPanel } from './panels.js';
 import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
-import { bankruptcyForecast, companyValueBreakdown } from './sim/finance.js';
+import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
 import { cityNotice } from './sim/city-rhythm.js';
@@ -284,8 +284,7 @@ function dateText() {
 function updateHud() {
   const lw = state.lastWeek;
   const rep = Math.round(state.reputation);
-  const forecast = bankruptcyForecast(state);
-  const warning = forecast !== null && forecast <= CONFIG.economy.bankruptcyWarningWeeks ? forecast : null;
+  const warning = bankruptcyWarning(state);
   const notice = cityNotice(state);
   ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state), notice, rivalNotice(state));
   if (started && !scenarioFor(state.mode) && state.company.best > (meta.freeCompanyBest ?? 0)) {
