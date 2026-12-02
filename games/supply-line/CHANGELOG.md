@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.73.1 – 2026-12-02 · Jeder Turm an seiner Form erkennbar
+- **Armbrust:** Auf der Karte siehst du einen breiten Bogen mit dunkler Sehne. Ein kurzer Schaft mit Bolzenspitze zeigt zum Ziel. Kein Strich geht mehr quer durch den Turm, er sieht nicht mehr wie ein Verbotszeichen aus.
+- **Mörser:** Du siehst von oben ein kurzes, dickes Rohr mit Kupferring und dunklem Loch. Größere Sprengkraft macht das Loch größer, „Sperrfeuer“ zeigt zwei Mündungen.
+- **Träger-Marken liegen nie übereinander:** Fahren mehrere Träger am selben Punkt, siehst du eine Marke mit einer Zahl („3“).
+- Die Tipp-Zeile oben verdeckt kein Tor-Schild mehr (Eisenkessel: „Nordtor“).
+
 ## v0.73.0 – 2026-12-02 · Ein Bedarf, ein Rat mit Menge und Preis
 - **Der Bedarf wandert nicht mehr:** Die Prognose spielt die nächste Welle ein zweites Mal mit vollen Türmen und misst, wie viel Munition sie dann verschießen. Diese eine Zahl steht in der Wellen-Vorschau („Braucht ca. 228 Bolzen/min“), im Bau-Hinweis („Bedarf im Kampf“) und auf der Ausbau-Karte („Bedarf“). Baust du nur mehr Sägewerke und Werkstätten, bleibt der Bedarf gleich – nur die Herstellung steigt.
 - **Der Rat nennt Menge und Preis:** Bei einer großen Lücke steht da zum Beispiel „Zu wenig Bolzen: +3 Sägewerke, +2 Werkstätten (180 Gold)“. Reicht dein Gold nicht, steht dabei, wie viel fehlt. Bei einer kleinen Lücke bleibt der eine Schritt („baue ein Sägewerk“).

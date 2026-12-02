@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.73.0',
+  version: '0.73.1',
 };
 
 export const CONFIG = {
@@ -42,6 +42,14 @@ export const CONFIG = {
     deathParticles: 7,
     carrierTail: 0.35, // tiles
     carrierToken: 0.44, // tiles – diameter of the carrier token with the goods icon
+    // Art 2026-12-02: carrier tokens closer than `tokenMerge` × token size draw as one token with a count –
+    // tokens never lie on top of each other.
+    tokenMerge: 0.8,
+    // Art 2026-12-02: tower shapes on the map (share of the tile). Crossbow: the stock runs from the centre
+    // to at most 0.3 (by Präzision tier). Mortar seen from above: a copper ring with a dark hole, the muzzle
+    // at most `off` towards the target, the hole grows with Sprengkraft.
+    crossbowStock: [0.22, 0.25, 0.28, 0.3],
+    mortarTop: { off: 0.12, hole: [0.14, 0.15, 0.16, 0.17], ring: 0.07, twinHole: 0.09, twinGap: 0.13 },
     bannerSeconds: 1.5,
     blastTime: 0.35, // mortar impact ring
     shellArc: 0.9, // tiles – peak height of a mortar shell

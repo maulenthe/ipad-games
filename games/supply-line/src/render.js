@@ -9,7 +9,7 @@ import { capOf, terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
-import { statusMark, chipShown, ammoComing, warnBadgeSize } from './marks.js';
+import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens } from './marks.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { mapFields, fieldSignState, fieldSignQuiet } from './sim/fields.js';
 
@@ -201,11 +201,12 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
       const ups = b?.ups ?? [0, 0];
       tierCollar(ctx, cx, cy, s, ups);
-      ctx.fillStyle = THEME.brassDark;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.28, 0, TAU); ctx.fill();
+      const icon = !b && aim == null;
+      // Art 2026-12-02: on the map a small steel plate – the brass bow and stock stand out against it
+      ctx.fillStyle = icon ? THEME.brassDark : THEME.steel;
+      ctx.beginPath(); ctx.arc(cx, cy, s * (icon ? 0.28 : 0.22), 0, TAU); ctx.fill();
       // QA 2026-12-02: as an icon (build bar, report, ghost) the bow points up – a level bow with its string reads
       // as a crossbow at 22 px; the old diagonal stock through the round base read as a „forbidden“ sign (Ø).
-      const icon = !b && aim == null;
       const a = aim ?? (b ? b.aim : -Math.PI / 2);
       ctx.save();
       ctx.translate(cx, cy);
@@ -219,35 +220,37 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.strokeStyle = THEME.brass;
       ctx.lineCap = 'round';
       ctx.lineWidth = s * 0.1;
-      // stock grows with Präzision: I and II longer, III (sniper) a long barrel
-      const stock = icon ? 0.24 : [0.36, 0.42, 0.46, 0.52][ups[0]];
-      ctx.beginPath(); ctx.moveTo(-s * (icon ? 0.22 : 0.18), 0); ctx.lineTo(s * stock, 0); ctx.stroke();
-      if (icon) { // bolt head in front of the stock
-        ctx.fillStyle = THEME.steelLight;
-        ctx.beginPath(); ctx.moveTo(s * 0.4, 0); ctx.lineTo(s * 0.25, -s * 0.08); ctx.lineTo(s * 0.25, s * 0.08); ctx.closePath(); ctx.fill();
-      }
+      // Art 2026-12-02: on the map the stock only runs from the centre to the edge (at most CONFIG.anim.crossbowStock) –
+      // a stock through the whole round base read as „Ø“. Präzision makes it a little longer up to that limit.
+      const stock = icon ? 0.24 : CONFIG.anim.crossbowStock[ups[0]];
+      ctx.beginPath(); ctx.moveTo(icon ? -s * 0.22 : 0, 0); ctx.lineTo(s * stock, 0); ctx.stroke();
+      // bolt head at the front of the stock (icon and map: it shows where the tower aims)
+      ctx.fillStyle = THEME.steelLight;
+      const tip = icon ? 0.4 : stock + 0.08;
+      ctx.beginPath(); ctx.moveTo(s * tip, 0); ctx.lineTo(s * (tip - 0.15), -s * 0.08); ctx.lineTo(s * (tip - 0.15), s * 0.08); ctx.closePath(); ctx.fill();
       if (ups[0] >= 2) { // Präzision II: scope on the stock
         ctx.fillStyle = THEME.ink;
-        ctx.beginPath(); ctx.arc(s * 0.12, 0, s * 0.055, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(s * 0.1, 0, s * 0.055, 0, TAU); ctx.fill();
         ctx.strokeStyle = THEME.gold; ctx.lineWidth = s * 0.02; ctx.stroke();
         ctx.strokeStyle = THEME.brass;
       }
-      // icon: a wider, thicker bow that reaches past the round base – the bow is the shape one reads first
-      const bowR = icon ? 0.34 : 0.26;
-      const bowX = icon ? -0.06 : 0.02;
-      ctx.lineWidth = s * (icon ? 0.09 : 0.07);
+      // a wide, thick bow – the bow is the shape one reads first (icon and map)
+      const bowR = icon ? 0.34 : 0.3;
+      const bowX = icon ? -0.06 : -0.02;
+      ctx.lineWidth = s * (icon ? 0.09 : 0.085);
       ctx.beginPath(); ctx.arc(s * bowX, 0, s * bowR, -1.15, 1.15); ctx.stroke(); // bow
       if (ups[1] === 3) { // Bolzenhagel: two extra bows
         ctx.lineWidth = s * 0.045;
-        ctx.beginPath(); ctx.arc(-s * 0.08, 0, s * 0.22, -1.15, 1.15); ctx.stroke();
-        ctx.beginPath(); ctx.arc(s * 0.12, 0, s * 0.2, -1.15, 1.15); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-s * 0.2, 0, s * 0.26, -1.1, 1.1); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-s * 0.02, 0, s * 0.26, -1.1, 1.1); ctx.stroke();
       }
-      ctx.strokeStyle = THEME.steam;
-      ctx.globalAlpha *= icon ? 0.95 : 0.7;
-      ctx.lineWidth = icon ? Math.max(1.2, s * 0.035) : s * 0.025; // icon: the string stays visible at 22 px
+      // string: steam-white on the icon (visible at 22 px), dark on the map (a dark string on the brass bow)
+      ctx.strokeStyle = icon ? THEME.steam : THEME.ink;
+      ctx.globalAlpha *= icon ? 0.95 : 0.9;
+      ctx.lineWidth = Math.max(1.2, s * 0.035);
       ctx.beginPath();
       ctx.moveTo(s * bowX + Math.cos(-1.15) * s * bowR, Math.sin(-1.15) * s * bowR);
-      if (!icon) ctx.lineTo(-s * 0.08, 0); // icon: the string at rest, straight across (a drawn V read as ☮)
+      if (!icon) ctx.lineTo(-s * 0.12, 0); // drawn back behind the centre: a clear V, never a slash; icon: the string at rest, straight across (a V read as ☮)
       ctx.lineTo(s * bowX + Math.cos(1.15) * s * bowR, Math.sin(1.15) * s * bowR);
       ctx.stroke();
       ctx.restore();
@@ -352,7 +355,7 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       break;
     }
     case 'mortar': {
-      // squat round base, short fat barrel pointing to the target, copper bands
+      // squat round base, short fat tube seen from above, tilted towards the target
       ctx.fillStyle = THEME.steelDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.42, 0, TAU); ctx.fill();
       ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
@@ -360,9 +363,6 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       tierCollar(ctx, cx, cy, s, ups);
       ctx.fillStyle = THEME.copperDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.3, 0, TAU); ctx.fill();
-      // QA 2026-12-02: as an icon (build bar, report, ghost) the bow points up – a level bow with its string reads
-      // as a crossbow at 22 px; the old diagonal stock through the round base read as a „forbidden“ sign (Ø).
-      const icon = !b && aim == null;
       const a = aim ?? (b ? b.aim : -Math.PI / 2);
       ctx.save();
       ctx.translate(cx, cy);
@@ -377,25 +377,26 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
         ctx.fillStyle = THEME.ink;
         for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(-s * (0.26 - i * 0.07), s * 0.15, s * 0.035, 0, TAU); ctx.fill(); }
       }
-      // Sprengkraft widens the barrel step by step (III = Großkaliber), Sperrfeuer (Taktik III) = twin barrels
-      const barrels = ups[1] === 3 ? [-0.1, 0.1] : [0];
-      const half = barrels.length > 1 ? 0.09 + ups[0] * 0.015 : [0.15, 0.165, 0.18, 0.2][ups[0]];
-      for (const off of barrels) {
-        ctx.save();
-        ctx.translate(0, off * s);
+      // Art 2026-12-02: seen from above – a short, fat barrel: copper ring with a dark hole, the muzzle at most
+      // M.off towards the target (a long barrel with bands read as a battery). Sprengkraft widens the hole
+      // (III = Großkaliber), Sperrfeuer (Taktik III) = twin muzzles.
+      const M = CONFIG.anim.mortarTop;
+      const twin = ups[1] === 3;
+      const muzzles = twin ? [-M.twinGap, M.twinGap] : [0];
+      const hole = twin ? M.twinHole + ups[0] * 0.01 : M.hole[ups[0]];
+      for (const off of muzzles) {
+        // tilted tube: its back end sits on the centre, the body joins it to the muzzle
+        const R = s * (hole + M.ring);
         ctx.fillStyle = THEME.steelLight;
-        ctx.beginPath(); ctx.roundRect(-s * 0.08, -s * half, s * 0.44, s * half * 2, s * 0.06); ctx.fill();
-        ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, s * off, R, 0, TAU); ctx.fill();
+        ctx.fillRect(0, s * off - R, s * M.off, R * 2);
         ctx.fillStyle = THEME.copper;
-        ctx.fillRect(s * 0.06, -s * (half + 0.01), s * 0.06, s * (half * 2 + 0.02));
-        ctx.fillRect(s * 0.24, -s * (half + 0.01), s * 0.06, s * (half * 2 + 0.02));
+        ctx.beginPath(); ctx.arc(s * M.off, s * off, R, 0, TAU); ctx.fill();
+        ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
         ctx.fillStyle = THEME.ink;
-        ctx.beginPath(); ctx.arc(s * 0.34, 0, s * half * 0.6, 0, TAU); ctx.fill();
-        ctx.restore();
+        ctx.beginPath(); ctx.arc(s * M.off, s * off, s * hole, 0, TAU); ctx.fill();
       }
       ctx.restore();
-      ctx.fillStyle = THEME.brass;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.08, 0, TAU); ctx.fill();
       break;
     }
     case 'pump': {
@@ -440,9 +441,6 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.fillStyle = THEME.steelDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
       ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
-      // QA 2026-12-02: as an icon (build bar, report, ghost) the bow points up – a level bow with its string reads
-      // as a crossbow at 22 px; the old diagonal stock through the round base read as a „forbidden“ sign (Ø).
-      const icon = !b && aim == null;
       const a = aim ?? (b ? b.aim : -Math.PI / 2);
       const ups = b?.ups ?? [0, 0];
       tierCollar(ctx, cx, cy, s, ups);
@@ -1750,23 +1748,48 @@ export function createRenderer(canvas) {
     }
   }
 
+  // Art 2026-12-02: token centres and merge counts of the carriers (grow once, reused each frame).
+  let tokX = new Float32Array(64), tokY = new Float32Array(64), tokN = new Uint16Array(64);
   function drawCarriers(state, T) {
+    const n = state.carriers.length;
+    if (n > tokX.length) { tokX = new Float32Array(n * 2); tokY = new Float32Array(n * 2); tokN = new Uint16Array(n * 2); }
     ctx.lineCap = 'round';
-    for (const k of state.carriers) {
+    for (let i = 0; i < n; i++) {
+      const k = state.carriers[i];
       carrierPos(k, tmp);
-      const color = THEME.goods[k.good];
+      tokX[i] = tmp.x * T; tokY[i] = tmp.y * T;
       // short tail behind the dot
       carrierPos(k, tmp2, Math.max(0, k.d - A.carrierTail));
       ctx.globalAlpha = 0.45;
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = THEME.goods[k.good];
       ctx.lineWidth = T * 0.12;
-      ctx.beginPath(); ctx.moveTo(tmp2.x * T, tmp2.y * T); ctx.lineTo(tmp.x * T, tmp.y * T); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tmp2.x * T, tmp2.y * T); ctx.lineTo(tokX[i], tokY[i]); ctx.stroke();
       ctx.globalAlpha = 1;
-      // Token with the icon of the good (Info-Pass, Punkt 1): you see what travels where.
-      const size = T * A.carrierToken;
-      ctx.drawImage(goodToken(k.good), tmp.x * T - size / 2, tmp.y * T - size / 2, size, size);
     }
     ctx.lineCap = 'butt';
+    // Token with the icon of the good (Info-Pass, Punkt 1): you see what travels where.
+    // Tokens on top of each other draw as one with a count (Art 2026-12-02: chips never overlap).
+    const size = T * A.carrierToken;
+    mergeTokens(tokX, tokY, n, size * A.tokenMerge, tokN);
+    for (let i = 0; i < n; i++) {
+      const c = tokN[i];
+      if (!c) continue;
+      ctx.drawImage(goodToken(state.carriers[i].good), tokX[i] - size / 2, tokY[i] - size / 2, size, size);
+      if (c > 1) {
+        const r = size * 0.26;
+        const bx = tokX[i] + size * 0.42;
+        const by = tokY[i] - size * 0.42;
+        ctx.fillStyle = THEME.brass;
+        ctx.beginPath(); ctx.arc(bx, by, r, 0, TAU); ctx.fill();
+        ctx.strokeStyle = THEME.outline; ctx.lineWidth = Math.max(1, size * 0.05); ctx.stroke();
+        ctx.fillStyle = THEME.ink;
+        ctx.font = `800 ${Math.round(r * 1.5)}px ${THEME.font}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(c), bx, by + r * 0.08);
+        ctx.textBaseline = 'alphabetic';
+      }
+    }
   }
 
   function drawEnemies(state, T, time) {

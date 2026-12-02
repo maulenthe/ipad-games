@@ -57,3 +57,21 @@ export function warnBadgeSize(s, zoom, G) {
   const fit = Math.min(G.badgeMax * s, Math.max(G.warn / zoom, G.warn));
   return Math.max(fit, G.badgeMin / zoom);
 }
+
+/**
+ * Art 2026-12-02: carrier tokens never lie on top of each other. xs/ys = token centres (n of them),
+ * minD = merge distance. Writes into `count` (length ≥ n): count[i] = how many tokens token i stands for
+ * (0 = drawn by an earlier token, it is not drawn itself). First come first served, no allocation.
+ */
+export function mergeTokens(xs, ys, n, minD, count) {
+  const d2 = minD * minD;
+  for (let i = 0; i < n; i++) {
+    count[i] = 1;
+    for (let j = 0; j < i; j++) {
+      if (count[j] === 0) continue;
+      const dx = xs[i] - xs[j];
+      const dy = ys[i] - ys[j];
+      if (dx * dx + dy * dy < d2) { count[j]++; count[i] = 0; break; }
+    }
+  }
+}

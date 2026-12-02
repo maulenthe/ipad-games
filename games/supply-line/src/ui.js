@@ -497,7 +497,8 @@ export function createUI(root, handlers) {
   function cardRects() {
     const o = root.getBoundingClientRect();
     // The building panel (right) is tall: a sign under it is dropped, not moved (drop).
-    return [unlockCard, coach, preview, previewMini, toolInfo, confirmBtn, info].filter((n) => !n.classList.contains('hidden') && n.offsetParent !== null).map((n) => {
+    // CEO 2026-12-02: the tip line counts, too (Eisenkessel: „Tippe auf einen Turm …“ covered „Nordtor“).
+    return [unlockCard, coach, preview, previewMini, toolInfo, confirmBtn, hint, info].filter((n) => !n.classList.contains('hidden') && n.offsetParent !== null).map((n) => {
       const r = n.getBoundingClientRect();
       return { left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top, drop: n === info };
     });
