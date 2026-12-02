@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.76.8',
+  version: '0.76.9',
 };
 
 export const CONFIG = {
@@ -631,7 +631,8 @@ export const CONFIG = {
   // for the goal bar and the build bar.
   // window: QA 2026-12-01 – while a window is open the toast sits `top` px below the screen edge and needs `gap` px to the window.
   // Art 2026-12-01: the demolish button in the panel head stays armed this long after the first tap.
-  panel: { demolishArmSeconds: 3 },
+  // QA 2026-12-02: doneNote – strip of an upgrade path at its top tier (one line next to the tree).
+  panel: { demolishArmSeconds: 3, doneNote: 'Höchste Stufe' },
   toast: { gap: 12, top: 76, bottom: 190, window: { top: 6, gap: 4 } },
   // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
   // HQ, or when a maker of that ammo stands with a full store.

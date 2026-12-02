@@ -532,6 +532,22 @@ textarea {
 .path { min-width: 0; padding: 8px; border-radius: 12px; background: var(--subtle); }
 .path .btn.wide { margin-top: 6px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; font-size: 15px; line-height: 1.2; }
 .path .btn.wide .cost { font-size: 13px; font-weight: 600; }
+/* QA 2026-12-02: one path done – a strip over a full-width card (button and chain left, effect right). */
+.paths.one { grid-template-columns: minmax(0, 1fr); }
+.path.done { display: flex; align-items: center; gap: 10px; padding: 5px 8px; }
+.path.done .path-head { flex: 0 0 auto; }
+.path.done .tree { flex: 0 0 auto; gap: 14px; margin: 0; }
+.path.done .tree .node small { display: none; }
+.path.done .muted { margin-left: auto; text-align: right; white-space: nowrap; }
+.seg.target { grid-template-columns: auto repeat(4, minmax(0, 1fr)); align-items: center; }
+.seg.target .ctl-label { margin: 0 4px 0 0; font-size: 12px; }
+.path.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start; }
+.path.wide > .path-head { grid-column: 1; grid-row: 1; align-self: center; }
+.path.wide > .tree { grid-column: 2; grid-row: 1; }
+.path.wide > .btn { grid-column: 1; grid-row: 2; }
+.path.wide > .upchain { grid-column: 1; grid-row: 3; }
+.path.wide > .deltas { grid-column: 2; grid-row: 2 / span 2; }
+.path.wide > .muted { grid-column: 1 / -1; }
 .path-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; }
 /* Upgrade path as a tree (Design-Grundsatz 9): three nodes on a line, the next one glows. */
 .tree { position: relative; display: flex; justify-content: space-between; margin: 6px 2px 0; }
@@ -634,6 +650,9 @@ textarea {
 .line .lk { display: inline-flex; align-items: center; gap: 5px; }
 .line .lk .icon.good { flex-shrink: 0; }
 .line b { font-variant-numeric: tabular-nums; text-align: right; }
+/* QA 2026-12-02 (panel height): „Verbrauch“ as a small line under „Munition“, „zuletzt“ and „höchstens“ in one row. */
+.line.use { justify-content: flex-start; flex-wrap: wrap; gap: 0 5px; padding: 0 0 3px 21px; margin-top: -2px; border-top: 0; font-size: 13px; }
+.line.use b { font-weight: 600; text-align: left; white-space: nowrap; }
 .line.two b { white-space: pre-line; } /* QA 2026-12-01: „zuletzt 3/min“ and „höchstens 10/min“ in two rows */
 /* QA 2026-12-01: Engpass line – red when a node is overloaded, orange when it is busy. */
 .line.bad b { color: var(--danger); }
@@ -995,6 +1014,12 @@ textarea {
 .info .path .btn.wide { margin-top: 4px; }
 .info .tree { margin-top: 4px; }
 .info .stats { margin: 4px 0 0; }
+/* QA 2026-12-02: every tier of the tower panel fits at 1180×820 (head, rows, tree a little tighter). */
+.info .info-head { margin-bottom: 3px; }
+.info .line { padding: 1px 0; }
+.info .line.use { padding: 0 0 3px 21px; }
+.info .paths { margin-top: 2px; }
+.info .path .tree { margin-top: 2px; }
 .info.more::after { bottom: -12px; margin-bottom: -12px; }
 /* v0.49.0 Spielgefühl: the lives star at risk glows orange; a lost lives star falls once. */
 .goal-stars i.life { display: inline-block; }

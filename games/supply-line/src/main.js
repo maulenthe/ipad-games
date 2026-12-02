@@ -884,6 +884,15 @@ function infoModel() {
       const t = towerStats(b);
       const one = CONFIG.goods[t.ammo].one;
       lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`, [t.ammo]]);
+      // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
+      const fast = rateFactor(state, b);
+      const thrift = ammoFactor(state, b);
+      const perShot = ammoUse(state, t.ammoPerShot) * thrift;
+      // QA 2026-12-01: two numbers, two words – measured use („zuletzt“) and the use at full fire („höchstens“, as on the upgrade card).
+      const most = `höchstens ${fmtNum(Math.round((60 * fast / t.interval) * perShot))}/min`;
+      const used = flow.perMinute(state, b, 'used', t.ammo);
+      // QA 2026-12-02 (panel height): the use is a small line right under „Munition“ – both words in one row.
+      lines.push(['Verbrauch', used === null ? most : `zuletzt ${fmtNum(Math.round(used))}/min · ${most}`, null, 'use']);
       // SL-023: where the ammo comes from (the map shows the route) and which depot slows it down.
       const sr = supplyRoute(state, b);
       if (sr && sr.online) {
@@ -893,15 +902,6 @@ function infoModel() {
         // QA 2026-12-01: an overloaded node is red, a busy one orange – the word and the colour say „Problem“.
         if (txt?.bottleneck) lines.push(['Engpass', txt.bottleneck, null, txt.level === 'full' ? 'bad' : 'warn']);
       }
-      // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
-      const fast = rateFactor(state, b);
-      const thrift = ammoFactor(state, b);
-      const perShot = ammoUse(state, t.ammoPerShot) * thrift;
-      // QA 2026-12-01: two numbers, two words – measured use („zuletzt“) and the use at full fire („höchstens“, as on the upgrade card).
-      const most = `höchstens ${fmtNum(Math.round((60 * fast / t.interval) * perShot))}/min`;
-      const used = flow.perMinute(state, b, 'used', t.ammo);
-      // QA 2026-12-01 (Tesla): each value in its own row ('two': CSS pre-line), so „höchstens 10/min“ never breaks apart.
-      lines.push(used === null ? ['Verbrauch', most, [t.ammo]] : ['Verbrauch', `zuletzt ${fmtNum(Math.round(used))}/min\n${most}`, [t.ammo], 'two']);
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
       if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} je Stoß`, ['damage'], 'stat'], ['Brand', `${fmtNum(t.burnDps)}/s · ${fmtNum(t.burnTime)} s`, ['burn'], 'stat']);
       else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} je Blitz`, ['damage'], 'stat'], ['Sprünge', `${t.chain}`, ['chain'], 'stat'], ['Schild', `${t.shieldMul}× Schaden`, null, 'stat']);

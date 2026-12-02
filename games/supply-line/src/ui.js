@@ -163,6 +163,16 @@ const COVER_ADVICE = {
   first: 'Zuerst Nachschub, dann Türme', // SL-041: the forecast says the ammo runs short
 };
 
+/**
+ * QA 2026-12-02: layout of the two upgrade paths. Exactly one path at its top tier (no next step):
+ * it becomes a strip (done) and the other path a full-width card (wide). Otherwise two columns.
+ */
+export function pathLayout(paths) {
+  const open = paths.map((p) => !!p.next);
+  const one = paths.length === 2 && open.filter(Boolean).length === 1;
+  return { one, done: open.map((o) => one && !o), wide: open.map((o) => one && o) };
+}
+
 /** Upgrade path as a small tree: three nodes on a line – done (✓), next (glows), later, locked (🔒). */
 function upgradeTree(p, i) {
   const ROMAN = ['I', 'II', 'III'];
@@ -734,7 +744,8 @@ export function createUI(root, handlers) {
         const icons = (goods ?? []).map((g) => goodIcon(g, kind === 'stat' ? 15 : 18));
         if (kind === 'stat') tiles.push(el('div', { class: 'stat' }, el('span', { class: 'lk' }, ...icons, k), values[i]));
         else lineEls.push(el('div', { class: `line${kind ? ` ${kind}` : ''}` }, el('span', { class: 'lk' }, ...icons, k), values[i]));
-        if (model.tower && k === 'Munition') lineEls.push(panelWarn);
+        // QA 2026-12-02: the warning follows the use line („Verbrauch“ stands right under „Munition“).
+        if (model.tower && k === 'Verbrauch') lineEls.push(panelWarn);
       });
       // Tower: „Vorrang“ (supply first) is a star toggle in the head, next to ✕.
       const prio = model.tower ? el('button', {
@@ -771,8 +782,8 @@ export function createUI(root, handlers) {
       ];
       if (model.tower) {
         const id = model.id;
-        parts.push(el('div', { class: 'ctl-label' }, 'Ziel'),
-          el('div', { class: 'seg' }, ...CONFIG.targetModes.map((m) => el('button', {
+        // QA 2026-12-02: „Ziel“ stands in the row of its buttons (one row less, the panel fits at 1180×820).
+        parts.push(el('div', { class: 'seg target' }, el('span', { class: 'ctl-label' }, 'Ziel'), ...CONFIG.targetModes.map((m) => el('button', {
             class: `seg-btn${model.tower.target === m ? ' active' : ''}`,
             onclick: () => handlers.onTarget(id, m),
           }, TARGET_LABELS[m] ?? m))));
@@ -784,10 +795,14 @@ export function createUI(root, handlers) {
         const showsPerGold = model.paths.some((p) => p.next && hasPerGold(p.delta));
         parts.push(el('div', { class: 'ctl-label' }, 'Ausbau',
           ...(showsPerGold ? [el('span', { class: 'ctl-note' }, PER_GOLD_NOTE)] : [])));
-        const row = el('div', { class: 'paths' });
+        // QA 2026-12-02: one path at its top tier shrinks to a strip, the open path takes the full width
+        // (button and chain left, effect right), so price and chain demand fit at 1180×820 in every tier.
+        const layout = pathLayout(model.paths);
+        const row = el('div', { class: `paths${layout.one ? ' one' : ''}` });
         parts.push(row);
         model.paths.forEach((p, i) => {
-          const box = el('div', { class: 'path' }, el('div', { class: 'path-head' }, el('b', {}, p.name)), upgradeTree(p, i));
+          const box = el('div', { class: `path${layout.done[i] ? ' done' : layout.wide[i] ? ' wide' : ''}` },
+            el('div', { class: 'path-head' }, el('b', {}, p.name)), upgradeTree(p, i));
           if (p.next) {
             box.append(el('button', {
               class: `btn wide upgrade${p.state === 'ok' ? '' : ' locked'}`,
@@ -800,7 +815,7 @@ export function createUI(root, handlers) {
             const textOnly = !p.delta || p.delta.rows.length === 0;
             if (p.note || textOnly) box.append(el('div', { class: 'muted small' }, p.note || p.next.desc));
           } else {
-            box.append(el('div', { class: 'muted small' }, p.note));
+            box.append(el('div', { class: 'muted small' }, layout.done[i] ? CONFIG.panel.doneNote : p.note));
           }
           row.append(box);
         });

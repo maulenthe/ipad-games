@@ -1,0 +1,40 @@
+// QA 2026-12-02: the tower panel fits at 1180×820 in every tier (0/0, II/0, II/I, II/II). A path at its top tier
+// becomes a strip, the open path takes the full width; „Ziel“ stands in its button row; „Verbrauch“ is a small
+// line right under „Munition“ with both words in one row.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CONFIG } from '../src/config.js';
+
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const open = { next: { name: 'X' } };
+const done = { next: null, note: 'Höchste Stufe erreicht' };
+
+test('pathLayout: exactly one finished path makes a strip and a full-width card', async () => {
+  const { pathLayout } = await import('../src/ui.js');
+  assert.deepEqual(pathLayout([open, open]), { one: false, done: [false, false], wide: [false, false] });
+  assert.deepEqual(pathLayout([done, open]), { one: true, done: [true, false], wide: [false, true] });
+  assert.deepEqual(pathLayout([open, done]), { one: true, done: [false, true], wide: [true, false] });
+  assert.deepEqual(pathLayout([done, done]), { one: false, done: [false, false], wide: [false, false] });
+});
+
+test('the strip says „Höchste Stufe“ in one line', () => {
+  assert.equal(CONFIG.panel.doneNote, 'Höchste Stufe');
+  const css = read('style.css');
+  assert.match(css, /\.paths\.one \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.path\.done \.muted \{[^}]*white-space: nowrap/);
+  assert.match(css, /\.path\.wide > \.deltas \{ grid-column: 2;/);
+});
+
+test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Munition“', () => {
+  const ui = read('src/ui.js');
+  assert.match(ui, /class: 'seg target' \}, el\('span', \{ class: 'ctl-label' \}, 'Ziel'\)/);
+  const all = read('src/main.js');
+  const main = all.slice(all.indexOf('const t = towerStats(b);'));
+  const mun = main.indexOf("lines.push(['Munition'");
+  const use = main.indexOf("lines.push(['Verbrauch'");
+  const sup = main.indexOf("lines.push(['Nachschub'");
+  assert.ok(mun > 0 && mun < use && use < sup, 'Munition, then Verbrauch, then Nachschub');
+  assert.match(main, /`zuletzt \$\{fmtNum\(Math\.round\(used\)\)\}\/min · \$\{most\}`, null, 'use'\]/);
+  assert.match(read('style.css'), /\.line\.use b \{[^}]*white-space: nowrap/);
+});

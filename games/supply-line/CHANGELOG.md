@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.76.9 – 2026-12-02 · Turm-Panel in jeder Stufe
+- **Fertiger Pfad wird schmal:** Ist ein Ausbau-Pfad auf der höchsten Stufe, steht er als eine Zeile da („Präzision ✓ ✓ · Höchste Stufe“). Der offene Pfad nutzt die ganze Breite: Knopf mit Preis und Ketten-Bedarf links, Wirkung rechts.
+- **Ohne Scrollen:** Preis und Ketten-Bedarf des nächsten Ausbaus siehst du bei 1180 × 820 in jeder Stufe (geprüft: 0/0, II/0, II/I, II/II).
+- **Verbrauch unter Munition:** „Verbrauch zuletzt … · höchstens …/min“ steht als kleine Zeile direkt unter „Munition“.
+- **Ziel in einer Zeile:** „Ziel“ steht links neben den vier Knöpfen.
+
 ## v0.76.8 – 2026-12-02 · Ehrliche Endbilanz
 - **Ohne Turm kein Lob:** Verlierst du ohne einen Turm, zeigt die Kachel „Türme feuerbereit“ in Grau „–“ und „kein Turm gebaut“. Sie zeigt nicht mehr „100 %“.
 - **Ein Rat:** Der Grund „Durchbruch: kein Turm“ steht allein. Kein zweiter Tipp sagt dasselbe noch einmal.
