@@ -286,6 +286,15 @@ textarea {
 .tool-info b { font-weight: 600; }
 .tool-info span { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .tool-info.hidden, #ui.coaching .tool-info { display: none; }
+/* QA 2026-12-02 (Kohlental): one line when the whole hint would cover free tiles, or once a tile is pinned. */
+.tool-info.slim { padding: 5px 12px; }
+.tool-info.slim > span { display: none; }
+.tool-info.slim:has(.tool-bal:not(.hidden)) > b { display: none; }
+.tool-info.slim .tool-bal { display: flex; align-items: center; gap: 8px; width: auto; margin: 0; white-space: nowrap; }
+.tool-info.slim .tool-bal.hidden { display: none; }
+.tool-info.slim .bal-head { margin: 0; }
+.tool-info.slim .bal-head .pm, .tool-info.slim .bal-row, .tool-info.slim .bal-note, .tool-info.slim .bal-fix > b { display: none; }
+.tool-info.slim .bal-fix { flex-wrap: nowrap; margin: 0; padding: 0; border: 0; }
 
 /* --- Wave button --- */
 .wave-btn {
@@ -1000,6 +1009,7 @@ textarea {
 .tool-bal .bal-head { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 4px; white-space: nowrap; }
 .tool-bal .bal-head em { margin-left: auto; font-style: normal; font-weight: 600; color: var(--good); }
 .tool-bal.short .bal-head em { color: var(--danger); }
+.tool-bal .bal-head .pm { font-style: normal; }
 .tool-bal .bal-head small { color: var(--muted); font-size: 12px; }
 .tool-bal .bal-row { display: grid; grid-template-columns: 112px 1fr 76px; align-items: center; gap: 8px; font-size: 13px; margin-top: 3px; }
 .tool-bal .bal-label { color: var(--muted); text-align: left; }

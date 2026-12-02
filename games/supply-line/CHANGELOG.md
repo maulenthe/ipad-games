@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.76.5 – 2026-12-02 · Der Bau-Hinweis macht Platz
+- **Keine verdeckten Bauplätze mehr:** Liegt der Bau-Hinweis über freien Feldern für das gewählte Gebäude, wird er eine schmale Zeile, z. B. „Bolzen zu wenig → +1 Sägewerk 30 Gold“. Die Felder am unteren Pfad bleiben frei.
+- **Nach dem ersten Tipp auf ein Feld** ist der Hinweis auch eine Zeile. Den ganzen Hinweis mit Balken siehst du, wenn darunter kein freies Feld liegt.
+
 ## v0.76.4 – 2026-12-02 · Jeder Bau-Rat ist geprüft
 - **Die Vorschau prüft ihren Rat vorher:** Bevor sie „Baue eine Armbrust näher am Pfad“ (oder „Zuerst +1 Sägewerk …, dann eine Armbrust“) zeigt, spielt sie die nächste Welle einmal mit diesem Bau durch. Den Rat siehst du nur, wenn du dann weniger ♥ verlierst.
 - **Hilft eine Armbrust nicht, rät sie zum Ausbau:** Bringt der Ausbau des besten Turms am Pfad mehr, sagt die Vorschau „Baue Türme am Pfad aus“.

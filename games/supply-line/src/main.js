@@ -629,11 +629,29 @@ function confirmSpot() {
   const a = worldToScreen(cam, ghost.col * T, ghost.row * T);
   const b = worldToScreen(cam, (ghost.col + ghost.size) * T, (ghost.row + ghost.size) * T);
   // QA 2026-12-02: the button never lies on a tile where the chosen building may stand.
-  const { cols, rows } = state.world;
-  const canBuild = (c, r) => c >= 0 && r >= 0 && c < cols && r < rows && (validGrid ? validGrid[r * cols + c] === 1 : checkPlacement(state, tool, c, r).ok);
-  const toTile = (sx, sy) => { const w = screenToWorld(cam, sx, sy); return { col: w.x / T, row: w.y / T }; };
-  const covers = (x, y, w, h) => coversBuildable(x, y, w, h, toTile, canBuild, ghost);
+  const covers = (x, y, w, h) => coversBuildable(x, y, w, h, screenTile, canBuildTool, ghost);
   return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, buildCost(state, tool), ghost.breaks, covers, T * cam.zoom);
+}
+
+/** Tiles where the chosen building may stand (validGrid, else the placement check). */
+function canBuildTool(c, r) {
+  const { cols, rows } = state.world;
+  return c >= 0 && r >= 0 && c < cols && r < rows && (validGrid ? validGrid[r * cols + c] === 1 : checkPlacement(state, tool, c, r).ok);
+}
+/** Screen px → tile coordinates (fractions). */
+function screenTile(sx, sy) {
+  const w = screenToWorld(cam, sx, sy);
+  return { col: w.x / T, row: w.y / T };
+}
+
+/**
+ * QA 2026-12-02 (Kohlental, Armbrust gewählt): the build hint never hides the tiles where the player wants to build.
+ * The ui gets a test „does this screen rect lie over a free tile for the chosen building?“ – then the hint shrinks
+ * to one line (ui.setToolFit). A pinned preview means the player has chosen: the hint is one line, too.
+ */
+function toolFit() {
+  if (!tool || ui.isTitleOpen()) return;
+  ui.setToolFit((x, y, w, h) => coversBuildable(x, y, w, h, screenTile, canBuildTool), !!ghost?.pinned);
 }
 
 // SL-023: depot suggestions while a depot is chosen; supply route of the selected tower (refreshed a few times per second).
@@ -1689,6 +1707,7 @@ const loop = createLoop({
     updateUI();
     refreshGhost();
     ui.setConfirm(confirmSpot());
+    toolFit();
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
     else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), time: state.time, now: performance.now() / 1000 });
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;

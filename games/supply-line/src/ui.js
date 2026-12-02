@@ -59,7 +59,8 @@ function renderBalance(box, b) {
   const idle = needTo === 0;
   // QA 2026-12-02: the forecast of the next wave shows no empty tower → the stocks carry it: amber „knapp“, not red.
   const tight = balanceLevel(b) === 'tight';
-  const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, `${unit} pro Minute`),
+  // QA 2026-12-02: the one-line hint (.slim) keeps „Bolzen“ and hides „pro Minute“.
+  const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, unit, el('i', { class: 'pm' }, ' pro Minute')),
     el('em', {}, tight ? 'knapp' : short ? 'zu wenig' : idle ? 'noch kein Bedarf' : 'reicht'));
   if (!b.tower && b.newMade <= b.made && b.missing) head.append(el('small', {}, `kein Zuwachs: ${b.missing} fehlt`));
   // QA 2026-12-01: when short, one line says what closes the gap and how much it brings (sim/supply.js fixFor).
@@ -75,6 +76,15 @@ function renderBalance(box, b) {
   box.classList.toggle('tight', tight);
   box.classList.toggle('idle', idle);
   box.classList.remove('hidden');
+}
+
+/**
+ * QA 2026-12-02 (Kohlental, Armbrust gewählt): is the build hint one line? Yes once a tile is pinned (the player has
+ * chosen), or when its whole form (rect, screen px) lies over a free tile for the chosen building (covers).
+ */
+export function hintSlim(pinned, rect, covers) {
+  if (pinned) return true;
+  return !!rect && covers(rect.x, rect.y, rect.w, rect.h);
 }
 
 /** QA 2026-12-02 (Rostfluss W14): price of a fix, with the missing gold („180 Gold, fehlen 40“). */
@@ -617,6 +627,8 @@ export function createUI(root, handlers) {
   const toolBal = el('div', { class: 'tool-bal hidden' });
   const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolBal, toolHow);
   root.append(toolInfo);
+  let fitTool = null; // QA 2026-12-02: tool of the last fit check, and the rect of its whole hint (setToolFit)
+  let fitRect = null;
   // QA 2026-12-01: the wave preview starts right of the build tabs, the build hint stays inside their span.
   // Measured on screen (tab widths come from the text); style.css has a fallback until the first layout.
   function layoutBottom() {
@@ -2043,6 +2055,24 @@ export function createUI(root, handlers) {
       }
       placeToast();
     },
+    /**
+     * QA 2026-12-02 (Kohlental, Armbrust gewählt): the build hint covers no free tile for the chosen building.
+     * covers(x, y, w, h): true when the screen rect lies over such a tile (main.js). The hint is one line (.slim:
+     * „Bolzen: zu wenig → +1 Werkstatt (35 Gold)“) when its whole form would cover one, or once a tile is pinned.
+     */
+    setToolFit(covers, pinned) {
+      if (toolInfo.classList.contains('hidden')) return;
+      const box = root.getBoundingClientRect();
+      if (!toolInfo.classList.contains('slim')) {
+        const r = toolInfo.getBoundingClientRect();
+        if (!r.width) return; // hidden by CSS (tutorial coaching)
+        fitRect = { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
+      }
+      const slim = hintSlim(pinned, fitRect, covers);
+      if (slim === toolInfo.classList.contains('slim')) return;
+      toolInfo.classList.toggle('slim', slim);
+      placeToast();
+    },
     /** limits: QA 2026-12-01, challenge limits per build card { type: { value, n, full } } (buildLimit) or null. */
     setTool(tool, gold, unlocked, available = null, balance = null, limits = null, prices = null) {
       // v1.1: talents may change prices for this match – the bar shows the match's price.
@@ -2092,6 +2122,8 @@ export function createUI(root, handlers) {
         const d = CONFIG.buildings[tool];
         toolName.textContent = `${d.name}: ${d.hint}`;
         renderBalance(toolBal, balance);
+        // QA 2026-12-02: a new tool shows the whole hint first; setToolFit shrinks it when it covers free tiles.
+        if (tool !== fitTool) { fitTool = tool; fitRect = null; toolInfo.classList.remove('slim'); }
         toolInfo.classList.remove('hidden');
         layoutBottom();
         placeToast();
