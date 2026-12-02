@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.8 – 2026-12-02 · Das Netz zur roten Strecke
+- **Genauere Prüfung „außerhalb des Netzes“:** Der Niederlagen-Grund zählt jetzt, wie viel der roten Strecke ein Turm aus deinem Netz erreicht. Ist es weniger als die Hälfte, steht dort „… und sie liegt größtenteils außerhalb des Netzes. Baue zuerst ein Depot zur roten Strecke, dann Türme dort.“ In v0.69.6 meldete die Prüfung manchmal „außerhalb“, obwohl ein Bauplatz direkt am Netz lag.
+- **Wellen-Vorschau in der Bauphase:** Erreicht kein Turm aus deinem Netz die rote Strecke, rät die Zeile „In Reichweite“ jetzt „Baue zuerst ein Depot zur roten Strecke“ statt „Baue eine Armbrust näher am Pfad“.
+- **Depot-Grenze (Rostfluss):** Sind alle 4 Depots gebaut, rät das Spiel „Reiße ein Depot ab und baue es zur roten Strecke“. So hältst du den Stern.
+
 ## v0.69.7 – 2026-12-02 · „Nochmal“ auf einen Blick
 - **Endfenster nach der Niederlage:** Der Hauptknopf zeigt oben groß „Nochmal“ und darunter klein „Kupferschlucht · Normal“, wie „Neues Spiel“ im Hauptmenü. Vorher brach der Knopf um, und „Normal“ stand allein in Zeile 2.
 - Auch lange Namen wie „Messingküste · Eisern“ bleiben in einer Zeile.

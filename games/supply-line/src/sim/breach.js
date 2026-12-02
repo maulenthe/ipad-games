@@ -6,7 +6,7 @@ import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, signalFactor } from './towers.js';
 import { ensureStats } from './stats.js';
-import { towerRoom, crossbowRoom } from './challenge.js';
+import { towerRoom, crossbowRoom, buildLimit } from './challenge.js';
 import { missingLink, linkAdvice } from './supply.js';
 import { checkPlacement } from './buildings.js';
 
@@ -112,9 +112,11 @@ export function coverageHint(state) {
   const goal = coverGoal(state);
   const level = low ? 'low' : cov.inReach < goal ? 'fair' : 'good';
   // Advice that keeps the challenge: at the tower limit only upgrades, at the crossbow limit another tower.
+  const gaps = low ? lowGaps(state, cov) : [];
+  // QA 2026-12-02: no red stretch lies in the network → a depot first (a tower there cannot be built yet).
   const advice = level === 'good' ? null
-    : towerRoom(state) === 0 ? 'upgrade' : crossbowRoom(state) === 0 ? 'tower' : 'crossbow';
-  return { seconds: cov.inReach, goal, low, level, advice, route: cov.weakest, share: cov.share, gaps: low ? lowGaps(state, cov) : [] };
+    : (low && depotStep(state, gaps)) || (towerRoom(state) === 0 ? 'upgrade' : crossbowRoom(state) === 0 ? 'tower' : 'crossbow');
+  return { seconds: cov.inReach, goal, low, level, advice, route: cov.weakest, share: cov.share, gaps };
 }
 
 /** Gaps on the routes whose enemies stay too short in reach; a branch also gets the shared tail of route 0. */
@@ -208,25 +210,43 @@ export function dryInWave(state) {
 }
 
 /**
- * QA 2026-12-02 (Kupferschlucht): can the player build a crossbow at the red stretch right now? True if no tile
- * on the network (and free for a crossbow) lies within crossbow range of the gap. Then the first step is a depot.
+ * QA 2026-12-02 (Kupferschlucht): share (0..1) of the gap's points that a crossbow could reach from a free
+ * tile in the network right now. 0 = the whole red stretch lies outside the network.
  */
-export function gapOffNet(state, gap) {
-  if (!gap?.pts?.length) return false;
+export function gapNetShare(state, gap) {
+  if (!gap?.pts?.length) return 1;
   const r = CONFIG.buildings.crossbow.tower.range;
-  const seen = new Set();
+  const tiles = new Map(); // tile key -> placement ok
+  let hit = 0;
   for (const [x, y] of gap.pts) {
-    for (let row = Math.floor(y - r); row <= Math.ceil(y + r); row++) {
-      for (let col = Math.floor(x - r); col <= Math.ceil(x + r); col++) {
-        const k = col * 1000 + row;
-        if (seen.has(k)) continue;
-        seen.add(k);
+    let ok = false;
+    for (let row = Math.floor(y - r); row <= Math.ceil(y + r) && !ok; row++) {
+      for (let col = Math.floor(x - r); col <= Math.ceil(x + r) && !ok; col++) {
         if (Math.hypot(col + 0.5 - x, row + 0.5 - y) > r) continue;
-        if (checkPlacement(state, 'crossbow', col, row).ok) return false;
+        const k = col * 1000 + row;
+        if (!tiles.has(k)) tiles.set(k, checkPlacement(state, 'crossbow', col, row).ok);
+        ok = tiles.get(k);
       }
     }
+    if (ok) hit++;
   }
-  return true;
+  return hit / gap.pts.length;
+}
+
+/** The red stretch counts as outside the network when less than CONFIG.breach.netShare of it can get a tower. */
+export function gapOffNet(state, gap) {
+  return !!gap?.pts?.length && gapNetShare(state, gap) < B.netShare;
+}
+
+/**
+ * QA 2026-12-02: the first step when no gap can get a tower yet (not one point of any gap in reach of a free
+ * tile in the network; stricter than the defeat, so the first minutes keep "Baue eine Armbrust"). null = towers fit now;
+ * 'depot' = build a depot towards the red stretch; 'depotMove' = the depot limit of the challenge is reached,
+ * tear one down and build it towards the red stretch.
+ */
+export function depotStep(state, gaps) {
+  if (!gaps.length || !gaps.every((g) => gapNetShare(state, g) === 0)) return null;
+  return buildLimit(state, 'depot')?.full ? 'depotMove' : 'depot';
 }
 
 /**
@@ -282,15 +302,18 @@ export function breachReport(state) {
   const spare = state.gold >= B.idleGold ? `Du hattest noch ${Math.floor(state.gold)} Gold übrig. ` : '';
   if (cov.inReach < B.coverLowSeconds) {
     // QA 2026-12-02: the red stretch outside the network – the step that works now is a depot first.
-    const offNet = gapOffNet(state, gap);
+    const share = gap ? gapNetShare(state, gap) : 1;
+    const offNet = share < B.netShare;
+    const depotFull = offNet && !!buildLimit(state, 'depot')?.full;
     const act = offNet
-      ? (capped ? 'Die Grenze der Herausforderung ist erreicht: Baue ein Depot zur roten Strecke, reiße einen Turm abseits ab und baue ihn dort neu.'
-        : 'Baue zuerst ein Depot zur roten Strecke, dann Türme dort.')
+      ? (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab. Baue ein Depot zur roten Strecke und den Turm dort neu.'
+        : depotFull ? 'Die Depot-Grenze ist erreicht: Reiße ein Depot abseits ab, baue es zur roten Strecke, dann Türme dort.'
+          : 'Baue zuerst ein Depot zur roten Strecke, dann Türme dort.')
       : (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.' : 'Baue dort Türme.');
     return {
       ...base, reason: 'range', offNet, title: 'Durchbruch: zu wenig Reichweite',
       text: `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm`
-        + (offNet ? ', und sie liegt außerhalb des Netzes. ' : '. ') + spare + act,
+        + (offNet ? `, und sie liegt ${share > 0 ? 'größtenteils ' : ''}außerhalb des Netzes. ` : '. ') + spare + act,
     };
   }
   return {

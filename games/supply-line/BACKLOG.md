@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.69.8:** `gapNetShare` in `sim/breach.js` misst den Anteil der roten Strecke, den eine Armbrust von einem freien Netz-Feld erreicht; Niederlage „Depot zuerst“ unter `breach.netShare` = 50 % („größtenteils“ ab > 0). Bauphase: `depotStep` rät `depot` / `depotMove` (Depot-Grenze) nur, wenn kein Punkt einer roten Strecke erreichbar ist (erste Minuten behalten „Baue eine Armbrust“). Fix zu v0.69.6: Feld-Cache prüfte Felder nur für den ersten Punkt (QA Kupferschlucht, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.69.7:** Endfenster nach der Niederlage: Knopf „Nochmal“ zweizeilig (`btn primary retry` in `openEnd`, `.btn.retry` in `style.css`), Karte und Schwierigkeit klein ohne Umbruch; geprüft bei 1180 × 820 mit Kupferschlucht · Normal und Messingküste · Eisern (QA, Grafik, Lesbarkeit).
 > **Stand v0.69.6:** Niederlage „zu wenig Reichweite“: Liegt kein Bauplatz im Netz in Armbrust-Reichweite der roten Strecke (`gapOffNet` in `sim/breach.js`, `offNet` im Bericht), rät der Grund „Baue zuerst ein Depot zur roten Strecke, dann Türme dort“; die Gold-Zeile im Endfenster zieht die Depot-Kosten ab (`idleGold(…, depot)`, `endSummary` in `main.js`; QA Kupferschlucht, Spielgefühl, Lesbarkeit).
 > **Stand v0.69.5:** Ein Nachschub-Rat: Warnung (`actDry`, `dryAdvice` in `hints.js`), Bilanz (`reportAdvice` in `main.js`) und Vorschau (`supplyAdvice`) nutzen `chainAdvice` in `netplan.js` (Glied fehlt → Kette zu klein, mit Zwischenspeicher je Netz-Stand); „Baue mehr Fabriken …“ nur als letzter Ersatz (QA Kohlental, Lesbarkeit).
@@ -181,6 +182,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] ✓-Knopf und Warnung „★ verlieren“ nie unter der Wellen-Vorschau (QA 2026-12-01, SOFORT). (v0.68.1)
 - [x] Feld-Schilder treten zurück, sobald das Gut gefördert wird; eigene Gebäude stehen vorn (Grafik, Lesbarkeit). (v0.69.0)
 - [x] Kohlental-Finale ohne Klippe: Läufer in drei Gruppen, Bauen und Ausbauen behält den Leben-Stern (Idee „Kohlental-Finale prüfen“, Spielgefühl). (v0.68.4)
+- [x] Bauphase: „Baue zuerst ein Depot zur roten Strecke“, an der Depot-Grenze „Reiße ein Depot ab …“; genauere Prüfung „außerhalb des Netzes“ (eigener Spieltest zu QA 2026-12-02). (v0.69.8)
 - [x] Endfenster: „Nochmal“ groß, „Karte · Schwierigkeit“ klein darunter (QA 2026-12-02). (v0.69.7)
 - [x] Niederlage: rote Strecke außerhalb des Netzes → „Baue zuerst ein Depot zur roten Strecke“, Gold-Zeile mit Depot (QA 2026-12-02). (v0.69.6)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)

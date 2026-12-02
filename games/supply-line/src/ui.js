@@ -136,7 +136,11 @@ const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 // Stats where a smaller number is the better one (shown green when it falls).
 const LOWER_IS_BETTER = new Set(['ammo']);
 /** QA 2026-12-01: what to do when the time in reach is short (coverageHint advice keeps the challenge). */
-const COVER_ADVICE = { crossbow: 'Baue eine Armbrust näher am Pfad', tower: 'Baue einen Turm näher am Pfad', upgrade: 'Baue Türme am Pfad aus' };
+// QA 2026-12-02: depot / depotMove – the red stretch lies outside the network, a tower there cannot be built yet.
+const COVER_ADVICE = {
+  crossbow: 'Baue eine Armbrust näher am Pfad', tower: 'Baue einen Turm näher am Pfad', upgrade: 'Baue Türme am Pfad aus',
+  depot: 'Baue zuerst ein Depot zur roten Strecke', depotMove: 'Reiße ein Depot ab und baue es zur roten Strecke',
+};
 
 /** Upgrade path as a small tree: three nodes on a line – done (✓), next (glows), later, locked (🔒). */
 function upgradeTree(p, i) {

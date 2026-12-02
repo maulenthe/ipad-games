@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.69.7',
+  version: '0.69.8',
 };
 
 export const CONFIG = {
@@ -95,7 +95,8 @@ export const CONFIG = {
   // route – the build phase warns and the defeat blames the reach. Shared stretches count for every route.
   // plural: tower names in the defeat text (QA 2026-11-30: "Deine Armbrüste hatten keine Bolzen").
   // idleGold (QA 2026-12-02): from this much unspent gold the defeat reason names it.
-  breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner', idleGold: 100,
+  // netShare (QA 2026-12-02): below this share of the red stretch reachable from the network, the advice is a depot first.
+  breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner', idleGold: 100, netShare: 0.5,
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     makers: { boltshop: 'Werkstätten', foundry: 'Gießereien', refinery: 'Raffinerien', winder: 'Wickeleien' } },
   // QA 2026-12-01: in the build phase the map shows the path stretches without a tower in reach (red dashes)
