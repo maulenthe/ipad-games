@@ -12,7 +12,7 @@
 > 1. ~~Codex läuft nicht~~ **Erledigt:** Codex liefert seit 02.12., 12:00 wieder (#74–#77 gemergt). Keine Übernahme durch Claude nötig.
 > 2. **SL v1.0 freigeben** nach 15 Minuten Spiel (Kohlental mit Tutorial, dann Eisenkessel). Der Talentbaum (v1.1) beginnt heute (CEO-Freigabe nach der Frist 02.12.); die Kampagne bleibt ohne Talente unverändert.
 > 3. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` nicht mehr. Die Pipeline nutzt `gpt-image-2` (teurer je Bild). Prüfe den Modellzugriff im OpenAI-Projekt (Empfehlung: ja, sonst weiter mit `gpt-image-2`, höchstens 8 Bilder je Lauf).
-> 4. **NK v1.0 freigeben** (v0.36.0, 8/9, v1.0-Kandidat): 15 Min. Kronland auf dem iPad, dann „Weiterspielen“ und Kampagnenwahl prüfen.
+> 4. **NK v1.0 freigeben** (v0.37.0, 8/9, v1.0-Kandidat): 15 Min. Kronland auf dem iPad, dann „Weiterspielen“ und Kampagnenwahl prüfen.
 > 5. **HT-Umfang v1.0** bestätigen: Europa + Kapitel „Transatlantik“ (Empfehlung: ja). Codex fragt danach (#83).
 
 > ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
