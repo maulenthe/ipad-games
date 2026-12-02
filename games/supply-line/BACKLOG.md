@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.70.1:** Ausbau-Karte mit Ketten-Bilanz (`upgradeBalance` in `sim/supply.js`, `chainView`/`upChainRow` in `ui.js`, `.upchain`): Kette, Bedarf vorher → nachher, „reicht“ / „zu wenig → +1 …“ (`fixFor`); ersetzt den Chip „höchstens … /min“, nur bei Mehrbedarf (QA Kupferschlucht W3 Teil 2, Lesbarkeit).
 > **Stand v0.70.0:** Nachschub-Prognose: Die Vorschau spielt die nächste Welle auf einer Kopie des Spielstands in Scheiben (`sim/forecast.js`: `forecastStart/Step/Result`, Werte `forecast` in `config.js`, höchstens 4 ms je Frame) und zeigt „Prognose: Türme ca. N % ohne …“ mit Bedarf gegen Herstellung (`demand`, `needLine` in `wavebar.js`) und Rat (`supplyAdvice` nutzt `demand` → `fixAdvice`); „Mehr Gegner“ nur bei Mangel in der Prognose (`moreWarn` in `ui.js`; QA Kupferschlucht W3, Spielgefühl, Nachschub-Puzzle).
 > **Stand v0.69.13:** „In Reichweite“ unter dem Richtwert nennt freies Gold ab `preview.idleTowers` = 2 Armbrüsten (`coverGold` in `sim/breach.js` mit Herausforderungs-Grenze und Depot-Kosten, `coverGoldText` in `wavebar.js`, `.act.gold`; QA Kohlental W4, Lesbarkeit, Spielgefühl).
 > **Stand v0.69.12:** Tutorial sperrt „Welle rufen“ in der Bauphase vor dem Schritt `waveFrom` (`waveLocked` in `tutorial.js`, Texte `tutorial.waveLock`); der Countdown kann die Welle weiter starten, keine Sackgasse (QA Tutorial 2/10, Spielgefühl).
@@ -194,6 +195,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Bauphase: „Baue zuerst ein Depot zur roten Strecke“, an der Depot-Grenze „Reiße ein Depot ab …“; genauere Prüfung „außerhalb des Netzes“ (eigener Spieltest zu QA 2026-12-02). (v0.69.8)
 - [x] Endfenster: „Nochmal“ groß, „Karte · Schwierigkeit“ klein darunter (QA 2026-12-02). (v0.69.7)
 - [x] Niederlage: rote Strecke außerhalb des Netzes → „Baue zuerst ein Depot zur roten Strecke“, Gold-Zeile mit Depot (QA 2026-12-02). (v0.69.6)
+- [x] Ausbau-Karte zeigt die Ketten-Bilanz wie der Bau-Hinweis (QA 2026-12-02, Teil 2). (v0.70.1)
 - [x] Nachschub-Prognose für die nächste Welle mit Bedarf gegen Herstellung (QA 2026-12-02, Kupferschlucht W3). (v0.70.0)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
@@ -204,9 +206,9 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - **v1.3 Wiederspielwert:** Endlos mit Modifikatoren („Gegner schneller“, „Depots teurer“), Rekord je Karte und Schwierigkeit.
 
 ## Ideen
-
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
+- „Bedarf im Kampf“ (Bau-Hinweis, Ausbau-Karte, fester Anteil `supply.fightShare`) mit dem gemessenen Bedarf der Prognose abgleichen: Beide Zahlen sollen sich nicht widersprechen (eigener Spieltest v0.70.1: Karte 345/min, Prognose ca. 162/min).
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
 - **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.

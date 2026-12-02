@@ -4,7 +4,7 @@
 import { CONFIG } from '../config.js';
 import { def, getNetwork } from './network.js';
 import { recipeTime, ammoUse, hasTech } from './tech.js';
-import { towerStats, statsFor } from './towers.js';
+import { towerStats, statsFor, tiersOf } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { isUnlocked } from './buildings.js';
 
@@ -98,6 +98,32 @@ export function ammoBalance(state, type) {
   const made2 = d.tower ? res.made : res.newMade;
   const need2 = d.tower ? res.withNew : res.need;
   if (need2 > made2) res.fix = fixFor(state, good, d.tower ? [] : [type], made2, need2 - made2);
+  return res;
+}
+
+/**
+ * QA 2026-12-02: the ammo balance of a tower upgrade – the same numbers as the build hint. { good, made, need,
+ * withUp, fix } per minute: made by the chain, need of the online towers in a fight now and with the next tier of
+ * `path` on tower b (fix: what closes a gap, fixFor). null for towers without ammo or without a next tier.
+ */
+export function upgradeBalance(state, b, path) {
+  const d = def(b.type);
+  const good = d.tower?.ammo;
+  const tiers = d.paths?.[path]?.tiers;
+  if (!good || !tiers) return null;
+  const ups = tiersOf(b);
+  if (ups[path] >= tiers.length) return null;
+  const next = path === 0 ? [ups[0] + 1, ups[1]] : [ups[0], ups[1] + 1];
+  const net = getNetwork(state);
+  let need = 0;
+  for (const x of state.buildings) {
+    if (def(x.type).tower?.ammo === good && net.online(x)) need += towerNeed(state, towerStats(x), rateFactor(state, x), ammoFactor(state, x));
+  }
+  const now = net.online(b) ? towerNeed(state, towerStats(b), rateFactor(state, b), ammoFactor(state, b)) : 0;
+  const up = towerNeed(state, statsFor(b.type, next[0], next[1]), rateFactor(state, b), ammoFactor(state, b));
+  const made = Math.round(capacity(producers(state, null), good));
+  const res = { good, made, need: Math.round(need), withUp: Math.round(need - now + up) };
+  if (res.withUp > made) res.fix = fixFor(state, good, [], made, res.withUp - made);
   return res;
 }
 

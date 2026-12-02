@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.70.1 – 2026-12-02 · Die Ausbau-Karte rechnet mit der Kette
+- **Ausbau-Karte im Turm-Panel zeigt die Bilanz der Kette:** Braucht ein Ausbau mehr Munition, steht unter der Karte „Kette 60/min“ und „Bedarf 345 → 363“. Darunter grün „reicht“ oder orange „zu wenig → +1 Sägewerk“.
+- Das sind dieselben Zahlen wie im Bau-Hinweis. Du siehst vor dem Kauf, ob deine Kette den Ausbau trägt.
+- Die Zeile „höchstens … /min“ fällt dafür weg, das Panel wird nicht länger.
+
 ## v0.70.0 – 2026-12-02 · Prognose für die nächste Welle
 - **Nachschub-Prognose in der Wellen-Vorschau:** Die Nachschub-Zeile spielt die nächste Welle mit deinen jetzigen Türmen, Ausbauten und Lagern vorher durch. Sie zeigt grün „Prognose: Nachschub reicht“ oder orange/rot „Prognose: Türme ca. 16 % ohne Bolzen“.
 - Reicht die Herstellung nicht, steht darunter der Bedarf, z. B. „Braucht ca. 90 Bolzen/min, du machst 60“, und ein Rat: „Zu wenig Bolzen: baue ein Sägewerk“.

@@ -198,7 +198,7 @@ export function hasPerGold(d) {
  * Before → after of the next tier (Design-Grundsatz 8, Art 2026-11-30): one large headline with icon
  * („Schaden 7 → 9,45“), a before/after bar of the Wirkung, then the other changes and „Je Gold“.
  */
-function deltaList(d) {
+function deltaList(d, chainShown = false) {
   const [a, b] = d.power;
   const pct = a > 0 ? Math.round((b / a - 1) * 100) : 0;
   const parts = [];
@@ -233,6 +233,8 @@ function deltaList(d) {
     if (r === main) continue;
     const better = LOWER_IS_BETTER.has(r.key) ? r.to < r.from : r.to > r.from;
     const val = `${DEC.format(r.from)} → ${DEC.format(r.to)}`;
+    // QA 2026-12-02: the chain balance below (upChainRow) already shows the ammo of the upgrade.
+    if (r.key === 'ammo' && d.ammo && chainShown) continue;
     if (r.key === 'ammo' && d.ammo) {
       // More ammo per minute is a cost, not a danger: copper with the ammo icon instead of a warning sign.
       const good = CONFIG.goods[d.ammo].name;
@@ -246,6 +248,32 @@ function deltaList(d) {
   }
   const rows = chips.length ? [el('div', { class: 'dchips' }, ...chips)] : [];
   return el('div', { class: 'deltas' }, ...parts, ...rows);
+}
+
+/**
+ * QA 2026-12-02: chain balance of an upgrade, the same numbers as the build hint – „Kette 60/min · Bedarf 48 → 56“
+ * with „reicht“ (green) or „zu wenig“ (orange) and the step that closes the gap. Only when the upgrade uses more ammo.
+ * Pure view data: { good, made, from, to, short, fix: [{ type, name }], gain } or null.
+ */
+export function chainView(c) {
+  if (!c || !(c.withUp > c.need)) return null;
+  const short = c.withUp > c.made;
+  const fix = short && c.fix?.types.length
+    ? { types: c.fix.types.map((t) => ({ type: t, name: CONFIG.buildings[t].short ?? CONFIG.buildings[t].name })), gain: c.fix.gain }
+    : null;
+  return { good: c.good, made: c.made, from: c.need, to: c.withUp, short, fix };
+}
+
+function upChainRow(c) {
+  const v = chainView(c);
+  if (!v) return null;
+  const unit = CONFIG.goods[v.good].name;
+  const box = el('div', { class: `upchain ${v.short ? 'short' : 'ok'}`, 'aria-label': `${unit} pro Minute: Kette ${v.made}, Bedarf ${v.from} → ${v.to}` },
+    el('div', { class: 'uc-row' }, goodIcon(v.good, 14), el('span', {}, 'Kette'), el('b', {}, `${v.made}/min`)),
+    el('div', { class: 'uc-row' }, el('span', {}, 'Bedarf'), el('b', { class: 'to' }, `${v.from} → ${v.to}`)),
+    el('div', { class: 'uc-fix' }, el('em', {}, v.short ? 'zu wenig' : 'reicht'),
+      ...(v.fix ? ['→', ...v.fix.types.map((t) => el('span', {}, iconCanvas(t.type, 14), `+1 ${t.name}`))] : [])));
+  return box;
 }
 
 /** QA 2026-12-02: more enemies are a warning only when the supply forecast of the next wave shows empty towers. */
@@ -732,7 +760,9 @@ export function createUI(root, handlers) {
               class: `btn wide upgrade${p.state === 'ok' ? '' : ' locked'}`,
               onclick: () => handlers.onTowerUpgrade(id, i),
             }, el('span', {}, p.next.name), costs[i] = el('span', { class: 'cost' })));
-            if (p.delta) box.append(deltaList(p.delta));
+            const chainEl = upChainRow(p.chain);
+            if (p.delta) box.append(deltaList(p.delta, !!chainEl));
+            if (chainEl) box.append(chainEl);
             // Effects without a number (mines, puddles, pulse) still need their text.
             const textOnly = !p.delta || p.delta.rows.length === 0;
             if (p.note || textOnly) box.append(el('div', { class: 'muted small' }, p.note || p.next.desc));

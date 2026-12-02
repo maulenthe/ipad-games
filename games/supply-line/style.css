@@ -1057,3 +1057,12 @@ textarea {
 .chip.supply small.need { color: var(--text); font-weight: 600; }
 .chip.supply.fair small.act { color: var(--warn); font-weight: 700; }
 .chip.supply.low small.act { color: var(--danger); font-weight: 700; }
+/* QA 2026-12-02: upgrade card – chain balance like the build hint. */
+.upchain { margin-top: 6px; padding: 5px 6px; border-radius: 8px; background: var(--panel); font-size: 12px; line-height: 1.4; }
+.upchain .uc-row { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+.upchain .uc-row b { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.upchain.short .uc-row b.to { color: var(--warn); }
+.upchain .uc-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; margin-top: 1px; font-weight: 600; color: var(--warn); }
+.upchain .uc-fix em { font-style: normal; font-weight: 700; }
+.upchain.ok .uc-fix em { color: var(--good); }
+.upchain .uc-fix span { display: inline-flex; align-items: center; gap: 3px; }

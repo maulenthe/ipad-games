@@ -17,7 +17,7 @@ import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
-import { ammoBalance, towersLinkAdvice } from './sim/supply.js';
+import { ammoBalance, towersLinkAdvice, upgradeBalance } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
@@ -747,7 +747,9 @@ function pathModel(b) {
       : st === 'gold' ? `fehlen ${fmtNum(next.cost - state.gold)} Gold` : '';
     const delta = upgradeDelta(b.type, ups, i);
     const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? `⚠ Damit verfehlst du die Herausforderung „${challengeText(challengeOf(state))}“.` : '';
-    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, lock, delta, state: st, note: note || warn };
+    // QA 2026-12-02: the upgrade card shows the chain balance like the build hint (made vs. need with the upgrade).
+    const chain = upgradeBalance(state, b, i);
+    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, lock, delta, chain, state: st, note: note || warn };
   });
 }
 
