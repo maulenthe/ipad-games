@@ -5,16 +5,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### Übergabenotiz (2026-12-02)
+### Übergabenotiz (2026-12-03)
 
-- **Stand v0.38.0.** Die Eroberungsvorschau vergleicht Angriffswege und Gegner. Die Karte markiert Angriffe mit Lagern und Randpfeilen.
-- **Prüfung.** Der Smoke-Test erobert Ostmark und zeigt die erweiterte Front bei 1366 × 1024. Bei 1180 × 820 prüft er den Kronrat. Spielstandversion 18.
-- **Freigabe.** Der iPad-Test steht in VISION.md unter Punkt 9. Als Nächstes Baumgruppen und Niederlagefenster prüfen.
+- **Stand v0.38.1.** Baumgruppen halten Abstand zu Gebäuden, Ruinen und Rohstofffeldern. Das Baumbild und Canvas nutzen dieselben Plätze.
+- **Prüfung.** Neubau, Versetzen und Abriss aktualisieren die Baumgruppen. Die Karte berechnet die Baumplätze aus Spielstandversion 18.
+- **Freigabe.** Der iPad-Test steht in VISION.md unter Punkt 9. Als Nächstes das Niederlagefenster prüfen.
 
 ## Als Nächstes
 
 1. **Freigabe.** Mauritz prüft Kronland, Steinkrone, Endlos und Bedienung auf dem iPad.
-2. **Karte.** Halte die Silhouetten der Gebäude frei (Art).
+2. **Niederlage.** Zeige einen passenden Rat und einen direkten Neustart für die Karte (QA).
 3. **Bauvorschau.** Kennzeichne aktive Nachbarschaftsboni (QA).
 
 ## Später
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-049 Freie Gebäudesilhouetten zwischen Baumgruppen – v0.38.1
 - NK-048 Angriffsvorschau bei Eroberung und Lager auf aktiven Straßen – v0.38.0
 - NK-047 Baumenü nach Ostmark und Überblick zum Nachtstart – v0.37.0
 - NK-046 Kronrat mit Vorher-Nachher-Werten – v0.36.0

@@ -16,7 +16,7 @@ Eigene Truppen tragen das Bild ihres Kasernenpfads. Soldaten führen ein Kurzsch
 
 Langbogen, Ballista, Feuer und Frost haben eigene Sprites. Karte und Ausbaukarte verwenden dieselbe Bildquelle. Alle Ausbaupfade nutzen ihre freigegebenen Bilder. Das Grundbild oder die Canvas-Zeichnung bleibt als Ersatz verfügbar. Fehlt ein Mauerbild, zeichnet Canvas den gewählten Pfad.
 
-Baumgruppen nutzen `decor-trees.png` mit 80 Weltpixeln. Wald, Steinbruch, Goldmine und Hain nutzen die freigegebenen Feldbilder mit 120 Weltpixeln. Nachts mischt die Karte die Gelände-Bilder mit dem dunklen Untergrund. Die Eroberungsvorschau zeigt dieselben Motive. Die Canvas-Landschaft bleibt als Ersatz sichtbar.
+Baumgruppen nutzen `decor-trees.png` mit 80 Weltpixeln. Sie halten Abstand zu Gebäuden, Ruinen und Rohstofffeldern. Bild und Canvas zeichnen dieselben freien Standorte. Wald, Steinbruch, Goldmine und Hain nutzen die freigegebenen Feldbilder mit 120 Weltpixeln. Nachts mischt die Karte die Gelände-Bilder mit dem dunklen Untergrund. Die Eroberungsvorschau zeigt dieselben Motive. Die Canvas-Landschaft bleibt als Ersatz sichtbar.
 
 Die Steinkrone-Kampagnenkarte zeigt die ausgebaute Burg. Vor der Freigabe steht sie im Nachtlicht. Danach erscheint sie im Morgenlicht.
 

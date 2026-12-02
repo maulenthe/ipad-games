@@ -104,7 +104,10 @@ function dispatch(action) {
   }
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
-  if (result.ok) progress(action.type === 'build' ? action.building : action.type);
+  if (result.ok) {
+    if (['build', 'place', 'relocate', 'demolish'].includes(action.type)) renderer.invalidateTrees();
+    progress(action.type === 'build' ? action.building : action.type);
+  }
   return result;
 }
 

@@ -8,6 +8,7 @@ import { THEME, alpha, mix, blendPalette } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { attackEntrance, hexCorners, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
+import { treeDecor } from './tree-decor.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -48,6 +49,8 @@ export function createRenderer(canvas) {
   const sctx = stat.getContext('2d');
   let statKey = '';
   let statBounds = null;
+  let trees = [];
+  let treesDirty = true;
   const terrainSprites = Object.fromEntries(Object.entries(terrainSpriteNames).map(([kind, name]) => {
     const image = loadSprite(name);
     // Repaint the static layer as each downloaded sprite replaces its Canvas fallback.
@@ -104,15 +107,13 @@ export function createRenderer(canvas) {
     const leaf = mix(THEME.painted.leafDay, THEME.painted.leafNight, t);
     const { treeSize, nightOpacity } = THEME.terrain;
     const opacity = 1 - t * (1 - nightOpacity);
-    for (const r of state.regions) {
-      if (!drawTerrainSprite(c, terrainSprites.trees, r.x - 102, r.y - 69, treeSize, opacity)) {
-        canopy(c, r.x - 118, r.y - 62, 27, shade, leaf);
-        canopy(c, r.x - 86, r.y - 77, 17, shade, leaf);
-      }
-      if (!drawTerrainSprite(c, terrainSprites.trees, r.x + 125, r.y + 59, treeSize, opacity)) {
-        canopy(c, r.x + 116, r.y + 70, 23, shade, leaf);
-        canopy(c, r.x + 135, r.y + 47, 15, shade, leaf);
-      }
+    for (const { x, y } of trees) {
+      if (drawTerrainSprite(c, terrainSprites.trees, x, y, treeSize, opacity)) continue;
+      c.save();
+      c.globalAlpha = opacity;
+      canopy(c, x - 14, y + 7, 27, shade, leaf);
+      canopy(c, x + 14, y - 8, 17, shade, leaf);
+      c.restore();
     }
     // Resource fields are visible as scenery, also through the fog.
     for (const sl of state.slots) if (sl.kind === 'feature') drawFeatureDecor(c, sl, pal, opacity);
@@ -184,6 +185,12 @@ export function createRenderer(canvas) {
   }
 
   function ensureStatic(state) {
+    if (treesDirty) {
+      const next = treeDecor(state.regions, state.slots);
+      if (trees.length !== next.length || trees.some(({ x, y }, i) => x !== next[i].x || y !== next[i].y)) statKey = '';
+      trees = next;
+      treesDirty = false;
+    }
     const step = Math.round(blend * BLEND_STEPS);
     let owned = '';
     for (const r of state.regions) owned += r.owned ? '1' : '0';
@@ -1172,8 +1179,19 @@ export function createRenderer(canvas) {
     primed = true;
   }
 
-  /** Forget render-only memory (new game / loaded save). */
-  function reset() { primed = false; builtAt.clear(); coins.length = 0; lifts.length = 0; ownedSeen = null; lastPhase = null; statKey = ''; }
+  function invalidateTrees() { treesDirty = true; }
 
-  return { resize, draw, reset };
+  /** Forget render-only memory (new game / loaded save). */
+  function reset() {
+    primed = false;
+    builtAt.clear();
+    coins.length = 0;
+    lifts.length = 0;
+    ownedSeen = null;
+    lastPhase = null;
+    statKey = '';
+    invalidateTrees();
+  }
+
+  return { resize, draw, reset, invalidateTrees };
 }

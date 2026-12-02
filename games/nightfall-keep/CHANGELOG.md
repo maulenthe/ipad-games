@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.38.1 · 2026-12-03 · Erkenne deine Gebäude zwischen den Bäumen
+
+- Baumgruppen weichen auf freie Wiesen aus, wenn du in ihrer Nähe baust. So bleiben Häuser, Türme und Ruinen am Tag und in der Nacht sichtbar.
+- Nach einem Abriss oder Umzug können die Bäume auf ihren alten Platz zurückkehren.
+
 ## v0.38.0 · 2026-12-02 · Sieh den Angriff vor der Eroberung
 
 - Vergleiche in der Eroberungsvorschau, wie viele Wege und Gegner dich in der nächsten Nacht erwarten.
