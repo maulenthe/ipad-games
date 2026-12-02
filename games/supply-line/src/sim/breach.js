@@ -282,8 +282,11 @@ export function depotStep(state, gaps) {
  * Why and where the front broke. Returns
  * { reason: 'none' | 'ammo' | 'range' | 'power', title, text, gate: { x, y }, empty: [tower ids], gap, cover, supply }.
  * gap = the uncovered stretch closest to the gate (or null). Texts follow GLOSSAR.md.
+ * QA 2026-12-02 (Kohlental W13): needs = the measured demand of the lost wave with full supply (forecastResult.needs),
+ * so the defeat names the same amount and price as the wave preview. With the reason 'ammo' the report has
+ * fix = { types, counts, cost } (fixAdvice) for the gold line of the end screen.
  */
-export function breachReport(state) {
+export function breachReport(state, needs = null) {
   const map = getMap(state.mapId);
   const er = brokenExit(state, map);
   const gate = gateSpot(map, er);
@@ -325,11 +328,14 @@ export function breachReport(state) {
     }
     // QA 2026-12-02 (Kohlental W7): the same measured step as the wave report and the preview (fixAdvice),
     // one action instead of „Werkstätten oder ein Depot“. The chain makes enough → the way is too long.
-    const bal = g ? ammoBalance(state, g.tower) : null;
+    const bal = g ? ammoBalance(state, g.tower, needs) : null;
     const fix = bal && bal.need > bal.made ? fixAdvice(state, g.good, bal.made, bal.need) : null;
     const head = `${empty.length} von ${towers.length} Türmen waren ${state.wave > 0 ? `in Welle ${state.wave} ` : ''}zeitweise leer.`;
     if (fix) {
-      return { ...base, reason: 'ammo', icon: fix.types[0], title: `Durchbruch: zu wenig ${goodName}`, text: `${head} ${fix.text}` };
+      return {
+        ...base, reason: 'ammo', icon: fix.types[0], title: `Durchbruch: zu wenig ${goodName}`, text: `${head} ${fix.text}`,
+        fix: { types: fix.types, counts: fix.counts, cost: fix.cost },
+      };
     }
     return {
       ...base, reason: 'ammo', icon: 'depot', title: 'Durchbruch: leere Türme',

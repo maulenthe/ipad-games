@@ -1317,7 +1317,7 @@ function nextForecast() {
 // QA 2026-12-02 (Kupferschlucht W3): the preview forecasts the next wave instead of only reporting the last one.
 // The job plays the wave on a copy of the state in slices (at most forecast.frameMs per frame); a change of
 // buildings, upgrades or research starts a new run, the stocks refresh every refreshSeconds.
-const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null };
+const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null, last: null };
 function updateForecast(now) {
   const F = CONFIG.forecast;
   if (ui.isTitleOpen() || !forecastable(state)) { fc.job = null; fc.shown = null; fc.of = state; fc.key = ''; return; }
@@ -1334,7 +1334,11 @@ function updateForecast(now) {
   const t0 = performance.now();
   if (fc.job) {
     while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
-    if (fc.job.done) { fc.shown = forecastResult(state, fc.job); fc.job = null; }
+    if (fc.job.done) {
+      fc.shown = forecastResult(state, fc.job); fc.job = null;
+      // QA 2026-12-02 (Kohlental W13): the demand stays for the defeat in that wave (fc.shown is cleared in the wave).
+      fc.last = { of: state, wave: fc.shown.wave, needs: fc.shown.needs ?? null };
+    }
   }
   // CEO 2026-12-02: the trial of the build advice gets what is left of the frame budget.
   if (!fc.job) updateTrial(F.frameMs - (performance.now() - t0));
@@ -1572,9 +1576,14 @@ function freshMarked(items) {
 
 // SL-024 part 2: after a defeat the map shows where the front broke and why (src/sim/breach.js).
 let breach = null; // { of: state, ...breachReport }
+/** QA 2026-12-02 (Kohlental W13): measured demand of the lost wave (last forecast of this wave), or null. */
+function lostWaveNeeds() {
+  return fc.last?.of === state && fc.last.wave === state.wave ? fc.last.needs : null;
+}
+
 function breachView() {
   if (state.phase !== 'lost') return null;
-  if (breach?.of !== state) breach = { of: state, ...breachReport(state) };
+  if (breach?.of !== state) breach = { of: state, ...breachReport(state, lostWaveNeeds()) };
   return breach;
 }
 
@@ -1611,7 +1620,10 @@ function updateRecord() {
 /** End screen model; QA 2026-12-02: with the red stretch outside the network the gold line keeps one depot back. */
 function endSummary() {
   const m = summarize(state);
-  if (m.idle && breachView()?.offNet) m.idle = idleGold(state.gold, state.lives, m.startLives, crossbowRoom(state), true);
+  const b = breachView();
+  if (m.idle && b?.offNet) m.idle = idleGold(state.gold, state.lives, m.startLives, crossbowRoom(state), true);
+  // QA 2026-12-02 (Kohlental W13): too little ammo → the gold line names the factories of the reason, not crossbows.
+  if (m.idle && b?.reason === 'ammo' && b.fix) m.idle = { ...m.idle, fix: b.fix };
   return m;
 }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.76.11 – 2026-12-02 · Ein Rat nach der Niederlage
+- **Menge und Preis im Grund:** Verlierst du wegen zu wenig Munition, rechnet der Grund mit dem Bedarf der verlorenen Welle, wie die Wellen-Vorschau. Er sagt z. B. „Zu wenig Bolzen: +5 Sägewerke, +2 Werkstätten (240 Gold).“ statt „baue ein Sägewerk“.
+- **Gold-Zeile passt zum Grund:** Die Zeile mit dem übrigen Gold nennt dieselben Fabriken mit Preis, z. B. „411 Gold nicht genutzt – das sind +5 Sägewerke, +2 Werkstätten (240 Gold).“ Sie rät nicht mehr zu Armbrüsten, die noch mehr Munition brauchen. Reicht das Gold nicht, steht da, wie viel fehlt.
+
 ## v0.76.10 – 2026-12-02 · Engpass in einer Zeile
 - **Ein Engpass, eine Zeile:** Liefert das HQ oder ein Depot zu langsam, zeigt das Turm-Panel nur noch die Zeile „Engpass · HQ ausbauen“ (rot oder orange). Die Zeile „Nachschub“ mit dem Weg entfällt dann. Den Weg zeigt die Karte.
 - **Kurzer Turm-Zustand:** Unter dem Turmnamen steht der Zustand in einer Zeile: „Feuerbereit“, „Munition knapp“, „Munition kommt“, „Keine Munition“ oder „Nicht im Netz“.

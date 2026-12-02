@@ -5,7 +5,7 @@ import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './re
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
-import { endTips, readyTile } from './sim/stats.js';
+import { endTips, readyTile, idleFixText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks } from './campaign.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
@@ -1011,6 +1011,7 @@ export function createUI(root, handlers) {
   /** QA 2026-11-30: "704 Gold nicht genutzt – das sind 14 Armbrüste." */
   // QA 2026-12-01: with a tower limit (challenge) only the crossbows up to the limit, the rest as upgrades.
   function idleText(idle) {
+    if (idle.fix) return idleFixText(idle);
     // QA 2026-12-02: the red stretch lies outside the network – the depot comes first.
     if (idle.depot) {
       const bows = idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`;

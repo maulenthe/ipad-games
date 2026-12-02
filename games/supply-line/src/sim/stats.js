@@ -5,7 +5,7 @@ import { def } from './network.js';
 import { towerAccess } from './tech.js';
 import { level, startLives } from './difficulty.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
-import { towersLinkAdvice } from './supply.js';
+import { towersLinkAdvice, fixPart } from './supply.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /**
@@ -242,6 +242,18 @@ export function idleGold(gold, lives, start, room = Infinity, depot = false) {
   const out = { gold: Math.floor(gold), towers: Math.min(all, room), limited: room < all };
   if (depot) out.depot = true;
   return out;
+}
+
+/**
+ * QA 2026-12-02 (Kohlental W13): the gold line when the defeat reason is too little ammo. It names the factories of
+ * the reason (idle.fix = { types, counts, cost } from breachReport) with amount and price, not more crossbows:
+ * „411 Gold nicht genutzt – das sind +5 Sägewerke, +2 Werkstätten (240 Gold).“ Gold below the price: „… kosten 240 Gold, es fehlen 29.“
+ */
+export function idleFixText(idle) {
+  const parts = idle.fix.types.map((t, i) => fixPart(t, idle.fix.counts[i])).join(', ');
+  const lack = idle.fix.cost - idle.gold;
+  if (lack > 0) return `${idle.gold} Gold nicht genutzt – ${parts} kosten ${idle.fix.cost} Gold, es fehlen ${lack}.`;
+  return `${idle.gold} Gold nicht genutzt – das sind ${parts} (${idle.fix.cost} Gold).`;
 }
 
 const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
