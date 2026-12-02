@@ -507,7 +507,7 @@ textarea {
 .chip.cover small.act.gold { color: var(--idle); font-weight: 600; }
 .chip.cover small.act.gold::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--gold); vertical-align: 0; }
 .preview .chip.supply, .preview.split .chip.supply { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
-.chip.supply small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+.chip.supply small { flex-basis: 100%; color: var(--muted); font-size: 13px; line-height: 1.3; } /* QA 2026-12-02: demand and advice ≥ 13 px */
 .chip.supply.ok b { color: var(--good); }
 .chip.supply.low b { color: var(--danger); }
 .chip.supply.fair b { color: var(--warn); }
@@ -1053,8 +1053,8 @@ textarea {
 .preview .chip.supply.go { pointer-events: auto; min-height: 44px; align-items: baseline; width: 100%; box-sizing: border-box;
   border: none; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left;
   padding: 5px 0 0; touch-action: manipulation; cursor: pointer; }
-.preview .chip.supply.go b { flex: 1; min-width: 0; }
-.preview .chip.supply.go .sgo { color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.preview .chip.supply.go b { flex: 1; min-width: 0; white-space: nowrap; }
+.preview .chip.supply.go .sgo { margin-left: auto; color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .preview .chip.supply.go:active { filter: brightness(1.2); }
 .build-btn.locked .blim { display: none; }
 /* QA 2026-12-02: supply forecast – demand against the chain, then the one step. */

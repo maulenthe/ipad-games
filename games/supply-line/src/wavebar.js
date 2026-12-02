@@ -90,9 +90,10 @@ export const FORECAST_OK_HINT = 'mit deinen Türmen, wenn du jetzt rufst';
 export function forecastLine(f) {
   if (!f) return '';
   if (f.ok) return 'Prognose: Nachschub reicht';
-  const what = f.ammo ? CONFIG.goods[f.ammo].name : 'Munition';
-  if (f.lost != null) return `Prognose: Türme ca. ${f.lost} % ohne ${what}`;
-  return `Prognose: ${f.count > 1 ? `${f.count} Türme` : '1 Turm'} ohne ${what}`;
+  // QA 2026-12-02: a short title in one line, the number first („Zeigen ›“ beside it). The good stands in the
+  // demand line below („Braucht ca. 134 Bolzen/min, du machst 60“).
+  if (f.lost != null) return `Prognose: ${f.lost} % leer`;
+  return `Prognose: ${f.count > 1 ? `${f.count} Türme` : '1 Turm'} leer`;
 }
 
 /**

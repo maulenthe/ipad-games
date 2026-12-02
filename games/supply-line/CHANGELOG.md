@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.71.1 – 2026-12-02 · Prognose auf einen Blick
+- **Kurzer Titel:** Die Wellen-Vorschau zeigt „Prognose: 59 % leer“ in einer Zeile, „Zeigen ›“ steht rechts daneben. Die wichtigste Zahl bricht nicht mehr um.
+- **Bedarf und Rat größer:** „Braucht ca. 134 Bolzen/min, du machst 60“ und der Rat darunter haben jetzt 13 px statt 11 px Schrift.
+
 ## v0.71.0 – 2026-12-02 · Ein Zeichen heißt: hier handeln
 - **Weniger Zeichen auf der Karte:** Ein runder Chip an einem Gebäude heißt jetzt immer „hier handeln“. Bernstein: wartet auf ein Gut. Rot mit X: nicht im Netz. Grau: pausiert.
 - **„Lager voll“ ohne Chip:** Der Lagerbalken unter dem Gebäude wird messingfarben. In einem dichten Netz siehst du so auf einen Blick die 1–2 Gebäude mit Problem. In der Netz-Ansicht zeigt der Chip „Lager voll“ weiter.

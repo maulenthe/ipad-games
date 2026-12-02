@@ -55,7 +55,9 @@ test('Prognose mit Mangel: Bedarf über der Herstellung, Rat zur Produktion, Zah
   assert.equal(f.ammo, 'bolts');
   assert.ok(f.demand.need > f.demand.made, `Bedarf ${f.demand.need} > Herstellung ${f.demand.made}`);
   assert.match(supplyAdvice(s, f), /^Zu wenig Bolzen: baue/);
-  assert.match(forecastLine(f), /^Prognose: Türme ca\. \d+ % ohne Bolzen$/);
+  assert.match(forecastLine(f), /^Prognose: \d+ % leer$/);
+  // QA 2026-12-02: the title fits one line beside „Zeigen ›“ at 1180 × 820.
+  assert.ok(forecastLine(f).length <= 20);
   assert.match(needLine(f.demand), /^Braucht ca\. \d+ Bolzen\/min, du machst \d+$/);
   // „Mehr Gegner“ warns only with a forecast that shows empty towers.
   const more = { count: 40, diff: 8, ratio: 1.3 };

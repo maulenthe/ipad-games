@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.71.1:** Prognose auf einen Blick (QA Wellen-Vorschau, Lesbarkeit): `forecastLine` → „Prognose: N % leer“ (höchstens 20 Zeichen, Test in `forecast.test.js`), `.chip.supply small` 13 px, Titel `nowrap`, „Zeigen ›“ rechts.
 > **Stand v0.71.0:** Ein Zeichen heißt: hier handeln (Art Eisenkessel W10, Lesbarkeit): `chipShown` in `marks.js` (Lager voll nur in der Netz-Ansicht), Lagerbalken Messing bei `outputFull` (`render.js`), Chip-Größe und -Lage `anim.statusMark.edgePx`/`maxShare`, `boldBolt` in `icons.js` (unter 24 px und im Lieferungs-Sprite). Test `status-mark.test.js`, Bild mit `BOTH_E` bis Welle 10 geprüft.
 > **Stand v0.70.3:** Ein Rat für den Nachschub (QA Kohlental W7 und W4, Spielgefühl): `fixAdvice` von `netplan.js` nach `sim/supply.js`, die Niederlage „leere Türme“ nutzt `ammoBalance` + `fixAdvice` (Titel „Durchbruch: zu wenig …“, Icon = Gebäude), sonst `breach.slowFix` (Depot). Bau-Hinweis: `toolBalance` in `main.js` hängt die Prognose an (`next`), `balanceLevel` → `tight` (orange „knapp“, `.bal-note`). Tests `breach-dry`, `balance-forecast`.
 > **Stand v0.70.2:** SL-036 Wartungshalle 60 Gold, Forschung „Wartung“ 60 FP (`buildings.servicehall.cost`, `tech.nodes.service.cost`). Messung Eisenkessel Normal, `BOTH_E` + `spend`, „Wartung“ nach dem Labor, 2 Hallen Sparbetrieb nach der 2. Zeche: 90/110 N W12, 60/60 S 15 ♥ (Schnellfeuer S 9 ♥), ohne Hallen S 13 ♥; Test in `service-hall.test.js` (Balance-Auftrag, Spielgefühl).
