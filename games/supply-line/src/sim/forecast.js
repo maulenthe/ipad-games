@@ -9,6 +9,7 @@ import { startWave, waveCount } from './waves.js';
 import { supplyCheck } from './stats.js';
 import { def } from './network.js';
 import { ammoBalance } from './supply.js';
+import { crossbowRoom, towerRoom } from './challenge.js';
 
 const DT = 1 / CONFIG.sim.tickRate;
 
@@ -72,7 +73,8 @@ export function forecastRun(state) {
 }
 
 /**
- * Result of a finished job, same shape as supplyCheck plus { forecast: true }. For a shortage also
+ * Result of a finished job, same shape as supplyCheck plus { forecast: true, lives, fatal } (lives the wave would
+ * cost; fatal when the match would be lost). For a shortage also
  * demand: { good, need, made } per minute – what the towers would fire in this wave if they never
  * stood empty (use ÷ ready share ÷ wave minutes) and what the chain makes (ammoBalance). null when
  * the job failed or did not reach the end of the wave.
@@ -81,7 +83,9 @@ export function forecastResult(state, job) {
   if (!job?.done || job.failed) return null;
   const c = supplyCheck(job.s);
   if (!c || c.wave !== job.wave) return null;
-  const res = { ...c, forecast: true };
+  // QA 2026-12-02 (Kohlental W6/W7): the forecast also counts the lives the wave would cost. Green means
+  // „I hold this wave“ only when the supply lasts AND no enemy reaches the gate. fatal: the match would end.
+  const res = { ...c, forecast: true, lives: Math.max(0, state.lives - Math.max(0, job.s.lives)), fatal: job.s.lives <= 0 };
   if (c.ok) return res;
   const worst = state.buildings.find((b) => b.id === c.id);
   const good = c.ammo ?? (worst ? def(worst.type).tower?.ammo : null);
@@ -97,4 +101,17 @@ export function forecastResult(state, job) {
   const bal = tower ? ammoBalance(state, tower) : null;
   if (minutes > 0 && bal) res.demand = { good, need: Math.round(used / ready / minutes), made: bal.made };
   return res;
+}
+
+/**
+ * QA 2026-12-02 (Kohlental W6/W7): the step against lost lives when the supply holds (the towers lack firepower):
+ * 'tower' / 'crossbow' – the gold buys another tower (at the crossbow limit of the challenge a tower of another
+ * kind), 'upgrade' – at the tower limit or without gold for a tower. The preview runs the forecast again after
+ * each step, so one tower at a time is enough.
+ */
+export function fireStep(state) {
+  if (towerRoom(state) === 0) return 'upgrade';
+  const cost = def('crossbow').cost;
+  if (state.gold < cost) return 'upgrade';
+  return crossbowRoom(state) === 0 ? 'tower' : 'crossbow';
 }

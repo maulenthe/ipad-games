@@ -282,7 +282,7 @@ function upChainRow(c) {
 
 /** QA 2026-12-02: more enemies are a warning only when the supply forecast of the next wave shows empty towers. */
 export function moreWarn(more, supply) {
-  return !!more && more.ratio >= CONFIG.preview.moreRatio && !!supply?.forecast && !supply.ok;
+  return !!more && more.ratio >= CONFIG.preview.moreRatio && !!supply?.forecast && !!(supply.short ?? !supply.ok);
 }
 
 export function createUI(root, handlers) {
@@ -2040,10 +2040,14 @@ export function createUI(root, handlers) {
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show
           ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': 'Leere Türme zeigen', onclick: () => handlers.onSupplyTap?.() },
-            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'), ...(supply.need ? [el('small', { class: 'need' }, supply.need)] : []),
+            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'),
+            // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
+            ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
+            ...(supply.need ? [el('small', { class: 'need' }, supply.need)] : []),
             el('small', { class: 'act' }, supply.hint))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
-            el('b', {}, supply.text), el('small', {}, supply.hint))] : []));
+            el('b', {}, supply.text), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
+            ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []));
       preview.classList.remove('hidden');
       layoutBottom();
     },

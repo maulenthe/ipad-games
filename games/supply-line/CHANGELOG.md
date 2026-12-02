@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.72.0 – 2026-12-02 · Grün heißt: diese Welle hältst du
+- **Prognose zählt die Leben:** Die Wellen-Vorschau spielt die nächste Welle schon durch. Jetzt zeigt sie auch, wie viele Leben die Welle kostet, zum Beispiel rot „Prognose: −5 ♥“. Grün „Nachschub reicht“ steht nur noch, wenn der Nachschub reicht **und** kein Gegner das Tor erreicht.
+- **Grund und Schritt:** Darunter steht der Grund. Reicht der Nachschub, heißt es zum Beispiel „Nachschub reicht · zu wenig Feuerkraft: baue eine Armbrust mehr am Pfad“. Fehlt Munition, nennt die Zeile den Anteil leerer Zeit und den Rat zur Kette. Baust du, rechnet die Prognose neu.
+- **„Prognose: Niederlage“**, wenn die Welle alle Leben kosten würde. Die kleine Zeile über „Welle rufen“ warnt mit „⚠ −5 ♥“.
+
 ## v0.71.1 – 2026-12-02 · Prognose auf einen Blick
 - **Kurzer Titel:** Die Wellen-Vorschau zeigt „Prognose: 59 % leer“ in einer Zeile, „Zeigen ›“ steht rechts daneben. Die wichtigste Zahl bricht nicht mehr um.
 - **Bedarf und Rat größer:** „Braucht ca. 134 Bolzen/min, du machst 60“ und der Rat darunter haben jetzt 13 px statt 11 px Schrift.

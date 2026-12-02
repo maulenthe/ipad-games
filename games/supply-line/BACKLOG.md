@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.72.0:** Prognose zählt die Leben (QA Kohlental W6/W7, Spielgefühl): `forecastResult` liefert `lives`/`fatal` (Kopie gegen echten Stand), `forecastLine` → „Prognose: −N ♥“ / „Niederlage“, `livesCause` (Grund + Schritt, `fireStep` in `sim/forecast.js`: Armbrust / Turm / Ausbau mit Herausforderungs-Grenze), Mini-Zeile „⚠ −N ♥“, `moreWarn` nur bei Munitionsmangel (`short`). Test `forecast-lives.test.js`.
 > **Stand v0.71.1:** Prognose auf einen Blick (QA Wellen-Vorschau, Lesbarkeit): `forecastLine` → „Prognose: N % leer“ (höchstens 20 Zeichen, Test in `forecast.test.js`), `.chip.supply small` 13 px, Titel `nowrap`, „Zeigen ›“ rechts.
 > **Stand v0.71.0:** Ein Zeichen heißt: hier handeln (Art Eisenkessel W10, Lesbarkeit): `chipShown` in `marks.js` (Lager voll nur in der Netz-Ansicht), Lagerbalken Messing bei `outputFull` (`render.js`), Chip-Größe und -Lage `anim.statusMark.edgePx`/`maxShare`, `boldBolt` in `icons.js` (unter 24 px und im Lieferungs-Sprite). Test `status-mark.test.js`, Bild mit `BOTH_E` bis Welle 10 geprüft.
 > **Stand v0.70.3:** Ein Rat für den Nachschub (QA Kohlental W7 und W4, Spielgefühl): `fixAdvice` von `netplan.js` nach `sim/supply.js`, die Niederlage „leere Türme“ nutzt `ammoBalance` + `fixAdvice` (Titel „Durchbruch: zu wenig …“, Icon = Gebäude), sonst `breach.slowFix` (Depot). Bau-Hinweis: `toolBalance` in `main.js` hängt die Prognose an (`next`), `balanceLevel` → `tight` (orange „knapp“, `.bal-note`). Tests `breach-dry`, `balance-forecast`.
@@ -222,6 +223,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA-Befund grüne Prognose trotz Lebensverlust: Leben in der Prognose, Test `forecast-lives.test.js`. (v0.72.0)
 - QA-Befund drei verschiedene Räte bei leeren Türmen: `chainAdvice`, Test `advice-one.test.js`. (v0.69.5)
 - QA-Befund ✓-Knopf auf dem nächsten Waldfeld: Seitenwahl mit `coversBuildable`, Tests in `build-confirm.test.js`. (v0.69.4)
 - Balance-Auftrag Messingküste Ausbau vor Welle 12: Käfer erst ab Welle 13, Test in `campaign-maps.test.js`. (v0.69.3)

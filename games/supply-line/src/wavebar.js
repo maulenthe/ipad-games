@@ -48,6 +48,8 @@ export function previewSummary(items, cover = null, supply = null) {
   const supplyLevel = supply && !supply.ok ? (supply.level ?? 'low') : null;
   const coverLevel = cover ? (cover.low ? 'low' : cover.level === 'fair' ? 'fair' : null) : null;
   let warn = null;
+  // QA 2026-12-02: a forecast that costs lives is the strongest warning.
+  if (supply?.lives > 0) return { count, boss, warn: { level: 'low', what: `−${supply.lives} ♥` } };
   if (supplyLevel) warn = { level: supplyLevel, what: 'Nachschub' };
   if (coverLevel && (!warn || WARN_RANK[coverLevel] > WARN_RANK[warn.level])) warn = { level: coverLevel, what: 'Reichweite' };
   return { count, boss, warn };
@@ -89,11 +91,31 @@ export const FORECAST_OK_HINT = 'mit deinen Türmen, wenn du jetzt rufst';
  */
 export function forecastLine(f) {
   if (!f) return '';
+  // QA 2026-12-02 (Kohlental W6/W7): lost lives come first – green only when the wave costs no life.
+  if (f.fatal) return 'Prognose: Niederlage';
+  if (f.lives > 0) return `Prognose: −${f.lives} ♥`;
   if (f.ok) return 'Prognose: Nachschub reicht';
   // QA 2026-12-02: a short title in one line, the number first („Zeigen ›“ beside it). The good stands in the
   // demand line below („Braucht ca. 134 Bolzen/min, du machst 60“).
   if (f.lost != null) return `Prognose: ${f.lost} % leer`;
   return `Prognose: ${f.count > 1 ? `${f.count} Türme` : '1 Turm'} leer`;
+}
+
+/** QA 2026-12-02 (Kohlental W6/W7): advice when the forecast loses lives with enough ammo (fireStep in sim/forecast.js). */
+const FIRE_ADVICE = {
+  crossbow: 'baue eine Armbrust mehr am Pfad', tower: 'baue einen Turm mehr am Pfad', upgrade: 'baue Türme am Pfad aus',
+};
+
+/**
+ * QA 2026-12-02 (Kohlental W6/W7): second line of a forecast that costs lives. Supply short → the line about the
+ * ammo („Türme 59 % leer“, the supply advice follows); else the cause and one step („Zu wenig Feuerkraft: …“).
+ * reach: the reach is short (cover level 'low') – the cover chip carries its own advice.
+ */
+export function livesCause(f, step, reach = false) {
+  if (!f || !(f.lives > 0)) return null;
+  if (!f.ok) return f.lost != null ? `Türme ${f.lost} % der Zeit leer` : 'Türme ohne Munition';
+  if (reach) return 'Nachschub reicht · zu wenig Reichweite (rote Strecke)';
+  return `Nachschub reicht · zu wenig Feuerkraft: ${FIRE_ADVICE[step] ?? FIRE_ADVICE.crossbow}`;
 }
 
 /**

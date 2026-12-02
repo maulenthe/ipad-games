@@ -10,7 +10,7 @@ import { forecastRun, forecastStart, forecastStep, forecastResult, forecastKey, 
 import { supplyAdvice } from '../src/netplan.js';
 import { applyAction } from '../src/sim/actions.js';
 import { buildingAt } from '../src/sim/buildings.js';
-import { forecastLine, needLine } from '../src/wavebar.js';
+import { forecastLine, needLine, livesCause } from '../src/wavebar.js';
 import { moreWarn } from '../src/ui.js';
 import { serialize } from '../src/sim/save-format.js';
 
@@ -55,8 +55,14 @@ test('Prognose mit Mangel: Bedarf über der Herstellung, Rat zur Produktion, Zah
   assert.equal(f.ammo, 'bolts');
   assert.ok(f.demand.need > f.demand.made, `Bedarf ${f.demand.need} > Herstellung ${f.demand.made}`);
   assert.match(supplyAdvice(s, f), /^Zu wenig Bolzen: baue/);
-  assert.match(forecastLine(f), /^Prognose: \d+ % leer$/);
+  // QA 2026-12-02 (Kohlental W6/W7): this wave also costs lives – they lead, the empty share follows.
+  assert.ok(f.lives > 0);
+  assert.equal(forecastLine(f), `Prognose: −${f.lives} ♥`);
+  assert.match(livesCause(f, 'crossbow'), /^Türme \d+ % der Zeit leer$/);
+  const noLives = { ...f, lives: 0 };
+  assert.match(forecastLine(noLives), /^Prognose: \d+ % leer$/);
   // QA 2026-12-02: the title fits one line beside „Zeigen ›“ at 1180 × 820.
+  assert.ok(forecastLine(noLives).length <= 20);
   assert.ok(forecastLine(f).length <= 20);
   assert.match(needLine(f.demand), /^Braucht ca\. \d+ Bolzen\/min, du machst \d+$/);
   // „Mehr Gegner“ warns only with a forecast that shows empty towers.

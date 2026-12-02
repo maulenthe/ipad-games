@@ -10,7 +10,7 @@ import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countCha
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy, forecastLine, needLine, FORECAST_OK_HINT } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, needLine, livesCause, FORECAST_OK_HINT } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -25,7 +25,7 @@ import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
-import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult } from './sim/forecast.js';
+import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
@@ -1195,7 +1195,13 @@ function supplyPreview(st) {
   const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
   if (f) {
     const hint = f.ok ? FORECAST_OK_HINT : supplyAdvice(st, f);
-    return { ok: f.ok, level: f.level ?? null, text: forecastLine(f), hint, need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
+    // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
+    if (f.lives > 0) {
+      const cause = livesCause(f, fireStep(st), !!cover.shown?.low);
+      return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastLine(f), cause, hint: f.ok ? null : hint,
+        need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
+    }
+    return { ok: f.ok, short: !f.ok, level: f.level ?? null, text: forecastLine(f), hint, need: needLine(f.demand), show: !f.ok && !!f.list?.length, forecast: true };
   }
   const c = supplyCheck(st);
   if (!c) return null;
