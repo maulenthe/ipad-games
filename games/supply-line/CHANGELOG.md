@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.2 – 2026-12-02 · Der Grund passt zur Zahl
+- **Niederlage „leere Türme“:** Die Zahl zählt jetzt alle Türme, die in der verlorenen Welle mindestens 3 Sekunden leer standen, z. B. „2 von 3 Türmen waren in Welle 8 zeitweise leer“. Diese Türme sind auf der Karte markiert. Vorher zählte das Spiel nur die Türme, die im Moment der Niederlage leer waren, und schrieb manchmal „0 von 3“.
+- Stand kein Turm leer, nennt die Niederlage nicht mehr den Nachschub, sondern den echten Grund: zu wenig Reichweite oder zu wenig Feuerkraft.
+- **Gold nicht genutzt:** Hattest du bei der Niederlage noch 100 Gold oder mehr, sagt der Grund es dir: „Du hattest noch 628 Gold übrig.“
+
 ## v0.69.1 – 2026-12-02 · Fronten-Spalten bleiben stehen
 - **Wellen-Vorschau mit zwei Fronten:** Das Schild „neu“ steht jetzt direkt hinter dem Gegnernamen. Die Zahlen unter „Nord“ und „Süd“ bleiben in derselben Zeile wie der Gegner. Vorher schob das Schild die Spalten weg, und eine Zahl rutschte allein in die nächste Zeile (Eisenkessel und Messingküste, Welle 1).
 - Die Spalten „Nord“ und „Süd“ haben eine feste Breite. Ist der Name lang, steht das Schild unter dem Namen.

@@ -194,6 +194,19 @@ export function supplyGap(state, emptyIds) {
 }
 
 /**
+ * QA 2026-12-02: ids of the towers that stood empty (no ammo or no network) for at least CONFIG.stats.drySeconds
+ * in the running or just lost wave. After a defeat the wave report already holds them (stats reset waveDry).
+ */
+export function dryInWave(state) {
+  const s = state.stats;
+  const ids = new Set();
+  const e = s?.history?.[s.history.length - 1];
+  if (e && e.wave === state.wave && e.dry) for (const d of e.dry.list ?? [{ id: e.dry.id }]) ids.add(d.id);
+  for (const [id, secs] of Object.entries(s?.waveDry ?? {})) if (secs >= CONFIG.stats.drySeconds) ids.add(Number(id));
+  return ids;
+}
+
+/**
  * Why and where the front broke. Returns
  * { reason: 'none' | 'ammo' | 'range' | 'power', title, text, gate: { x, y }, empty: [tower ids], gap, cover, supply }.
  * gap = the uncovered stretch closest to the gate (or null). Texts follow GLOSSAR.md.
@@ -203,7 +216,9 @@ export function breachReport(state) {
   const er = brokenExit(state, map);
   const gate = gateSpot(map, er);
   const towers = state.buildings.filter((b) => def(b.type).tower);
-  const empty = towers.filter((b) => b.status === 'noAmmo' || b.status === 'offline').map((b) => b.id);
+  // QA 2026-12-02: count the towers that stood empty during the lost wave, not only at the moment of the defeat.
+  const dried = dryInWave(state);
+  const empty = towers.filter((b) => b.status === 'noAmmo' || b.status === 'offline' || dried.has(b.id)).map((b) => b.id);
   const cov = pathCoverage(state);
   const closest = (list) => list.reduce((best, g) => (!best || g.end < best.end ? g : best), null);
   const gap = closest(cov.gaps.filter((g) => exitRoute(map, g.route) === er)) ?? closest(cov.gaps);
@@ -212,7 +227,8 @@ export function breachReport(state) {
   if (!towers.length) {
     return { ...base, reason: 'none', title: 'Durchbruch: kein Turm', text: 'Kein Turm stand am Pfad. Baue Armbrüste direkt am Pfad.' };
   }
-  if (supply < B.supplyLow || empty.length / towers.length >= B.emptyShare) {
+  // QA 2026-12-02: no tower stood empty → the supply is not the reason, even with a low ready share.
+  if (empty.length && (supply < B.supplyLow || empty.length / towers.length >= B.emptyShare)) {
     // QA 2026-11-30: name the one missing building and the one action (icon = that building).
     const g = supplyGap(state, empty);
     const goodName = g ? CONFIG.goods[g.good]?.name ?? g.good : '';
@@ -234,23 +250,24 @@ export function breachReport(state) {
     }
     return {
       ...base, reason: 'ammo', icon: g?.maker ?? null, title: 'Durchbruch: leere Türme',
-      text: `${empty.length} von ${towers.length} Türmen hatten keine Munition. Dein Nachschub kam nicht an. Baue mehr ${B.makers[g?.maker] ?? 'Fabriken'} oder ein Depot am Engpass.`,
+      text: `${empty.length} von ${towers.length} Türmen waren ${state.wave > 0 ? `in Welle ${state.wave} ` : ''}zeitweise leer. Dein Nachschub kam nicht an. Baue mehr ${B.makers[g?.maker] ?? 'Fabriken'} oder ein Depot am Engpass.`,
     };
   }
   // QA 2026-12-01: at the tower limit of the challenge the advice never asks for more towers.
   const capped = towerRoom(state) === 0;
+  // QA 2026-12-02: unused gold is part of the reason ("628 Gold nicht genutzt").
+  const spare = state.gold >= B.idleGold ? `Du hattest noch ${Math.floor(state.gold)} Gold übrig. ` : '';
   if (cov.inReach < B.coverLowSeconds) {
     return {
       ...base, reason: 'range', title: 'Durchbruch: zu wenig Reichweite',
       text: `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm. `
-        + (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.' : 'Baue dort Türme.'),
+        + spare + (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.' : 'Baue dort Türme.'),
     };
   }
   return {
     ...base, reason: 'power', title: 'Durchbruch: zu wenig Feuerkraft',
-    text: capped
-      ? 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus. Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.'
-      : 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus. Baue Türme aus oder baue mehr Türme.',
+    text: 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus. ' + spare
+      + (capped ? 'Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.' : 'Baue Türme aus oder baue mehr Türme.'),
   };
 }
 

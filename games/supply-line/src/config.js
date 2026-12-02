@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.69.1',
+  version: '0.69.2',
 };
 
 export const CONFIG = {
@@ -94,7 +94,8 @@ export const CONFIG = {
   // coverLowSeconds (QA 2026-12-01): a standard enemy (refEnemy) walks less than this in tower reach on its weakest
   // route – the build phase warns and the defeat blames the reach. Shared stretches count for every route.
   // plural: tower names in the defeat text (QA 2026-11-30: "Deine Armbrüste hatten keine Bolzen").
-  breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner',
+  // idleGold (QA 2026-12-02): from this much unspent gold the defeat reason names it.
+  breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner', idleGold: 100,
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     makers: { boltshop: 'Werkstätten', foundry: 'Gießereien', refinery: 'Raffinerien', winder: 'Wickeleien' } },
   // QA 2026-12-01: in the build phase the map shows the path stretches without a tower in reach (red dashes)
