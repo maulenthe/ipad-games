@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.76.7',
+  version: '0.76.8',
 };
 
 export const CONFIG = {
@@ -690,6 +690,11 @@ export const CONFIG = {
     retryTipSeconds: 9, // QA 2026-11-30: "Nochmal" after a defeat shows the reason of the lost match this long
     towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers
     fewResearch: 4, // fewer researched nodes than this: the tip points to the lab
+    // QA 2026-12-02: end screen without a tower in any wave – the tile shows „–“ in grey, never „100 %“.
+    noTowerText: 'kein Turm gebaut',
+    noGoodsText: 'Nichts hergestellt.',
+    noKillsText: 'Deine Türme haben keinen Gegner besiegt.',
+    noTowerKillsText: 'Du hast keinen Turm gebaut.',
     // Tip texts (STANDARDS §10: ≤ 2 sentences, active, Du-Form). {n} = a percentage.
     tips: {
       ammo: 'Deine Türme hatten {n} % der Wellenzeit keine Munition. Baue mehr Depots und Fabriken, bevor du neue Türme baust.',

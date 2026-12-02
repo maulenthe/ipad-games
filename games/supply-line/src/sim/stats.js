@@ -309,6 +309,7 @@ export function summarize(state) {
     // Research brought along from earlier campaign maps (campaign.startTech) does not count.
     researched: Object.keys(state.tech ?? {}).filter((t) => !(state.rules === 'campaign' && CONFIG.maps[state.mapId]?.campaign?.startTech?.includes(t))).length,
     ready,
+    noTowers: s.towerTime === 0, // QA 2026-12-02: no tower stood in any wave – „ready“ is no praise then
     towers,
     best,
     spent,
@@ -324,12 +325,24 @@ export function summarize(state) {
 }
 
 /**
+ * QA 2026-12-02: the tile „Türme feuerbereit“ of the end screen. Without a tower in any wave it shows „–“
+ * and „kein Turm gebaut“ in grey (none: true), so it never praises towers the player does not have.
+ * After a defeat after wave 1 the sub line names the lost wave. Returns { value, sub, none }.
+ */
+export function readyTile(m, breach) {
+  if (m.noTowers) return { value: '–', sub: CONFIG.stats.noTowerText, none: true };
+  const sub = breach && !m.won && m.wave > 1 ? `Welle ${m.wave}: ${breach.supply} %` : '';
+  return { value: `${m.ready} %`, sub, none: false };
+}
+
+/**
  * Tips under the end screen. Without a breach report: the summary tips. With one (QA 2026-11-30):
  * empty towers say it all (no tip); otherwise at most one tip that is not about ammo (the enemy counter).
  */
 export function endTips(m, breach) {
   if (!breach) return [m.tip, m.tip2].filter(Boolean);
-  if (breach.reason === 'ammo') return [];
+  // QA 2026-12-02: „kein Turm“ already says „Baue Armbrüste direkt am Pfad“ – no second tower tip.
+  if (breach.reason === 'ammo' || breach.reason === 'none') return [];
   const t = m.tipKind === 'ammo' ? m.tip2 : m.tip;
   return t ? [t] : [];
 }

@@ -5,7 +5,7 @@ import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './re
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
-import { endTips } from './sim/stats.js';
+import { endTips, readyTile } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks } from './campaign.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
@@ -1784,14 +1784,14 @@ export function createUI(root, handlers) {
   }
 
   function openEnd(m, opts) {
-    const tile = (label, value, sub = '') => el('div', { class: 'end-tile' }, el('b', {}, value), el('span', {}, label),
+    const tile = (label, value, sub = '', none = false) => el('div', { class: `end-tile${none ? ' none' : ''}` }, el('b', {}, value), el('span', {}, label),
       sub ? el('span', { class: 'sub' }, sub) : '');
     const maxKills = Math.max(1, ...m.towers.map((t) => t.kills));
     const towerRows = m.towers.length
       ? m.towers.map((t) => el('div', { class: 'end-row' }, iconCanvas(t.type, 28), el('span', { class: 'name' }, t.name),
         el('div', { class: 'bar' }, el('i', { style: `width:${Math.max(3, Math.round((100 * t.kills) / maxKills))}%` })),
         el('b', {}, `${fmt(t.kills)} · ${t.share} %`)))
-      : [el('p', { class: 'muted' }, 'Deine Türme haben keinen Gegner besiegt.')];
+      : [el('p', { class: 'muted' }, m.noTowers ? CONFIG.stats.noTowerKillsText : CONFIG.stats.noKillsText)];
     let bestLine = null;
     if (m.best) {
       const paths = CONFIG.buildings[m.best.type].paths ?? [];
@@ -1849,7 +1849,8 @@ export function createUI(root, handlers) {
         tile('Leben übrig', String(m.lives)),
         tile('Besiegte Gegner', fmt(m.kills)),
         // QA 2026-12-02: after a defeat the tile also shows the lost wave, so title and tile never disagree.
-        tile('Türme feuerbereit', `${m.ready} %`, opts.breach && !m.won && m.wave > 1 ? `Welle ${m.wave}: ${opts.breach.supply} %` : '')),
+        // QA 2026-12-02 (2): without a tower the tile shows „–“ and „kein Turm gebaut“ in grey.
+        ...[readyTile(m, opts.breach)].map((r) => tile('Türme feuerbereit', r.value, r.sub, r.none))),
       el('div', { class: 'end-cols' },
         // QA 2026-11-30: the lives chart sits in the left column, so the buttons never cover it.
         el('section', {}, el('h3', {}, 'Besiegt von'), ...towerRows, bestLine ?? '',
@@ -1860,7 +1861,8 @@ export function createUI(root, handlers) {
           el('div', { class: 'line' }, el('span', {}, 'Gold verdient (davon Rufbonus)'), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
           el('div', { class: 'line' }, el('span', {}, 'Lieferungen'), el('b', {}, fmt(m.delivered))),
           el('div', { class: 'line' }, el('span', {}, 'Forschung'), el('b', {}, `${m.researched} erforscht · ${fmt(m.fpMade)} FP`)),
-          el('h3', {}, 'Hergestellt'), goods)),
+          // QA 2026-12-02: an empty „Hergestellt“ says so instead of standing empty.
+          el('h3', {}, 'Hergestellt'), m.goods.length ? goods : el('p', { class: 'muted' }, CONFIG.stats.noGoodsText))),
       el('div', { class: 'end-buttons' },
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
         // QA 2026-11-30: after a defeat the same map again is the main button, the campaign the second one.

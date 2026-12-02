@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.8 – 2026-12-02 · Ehrliche Endbilanz
+- **Ohne Turm kein Lob:** Verlierst du ohne einen Turm, zeigt die Kachel „Türme feuerbereit“ in Grau „–“ und „kein Turm gebaut“. Sie zeigt nicht mehr „100 %“.
+- **Ein Rat:** Der Grund „Durchbruch: kein Turm“ steht allein. Kein zweiter Tipp sagt dasselbe noch einmal.
+- **Leere Abschnitte:** „Besiegt von“ sagt „Du hast keinen Turm gebaut.“ Unter „Hergestellt“ steht „Nichts hergestellt.“, wenn deine Fabriken nichts hergestellt haben.
+
 ## v0.76.7 – 2026-12-02 · Ausbau auf einen Blick
 - **Turm-Panel ohne Scrollen:** Beide Ausbau-Spalten passen bei 1180 × 820 ganz ins Panel. Preis und Ketten-Bedarf siehst du sofort.
 - **Gesperrter Ausbau mit Preis:** Der Knopf zeigt Sperre und Preis, z. B. „🔒 Welle 4 · 25 Gold“. So planst du den Ausbau vorher.
