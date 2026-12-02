@@ -132,6 +132,11 @@ const STEPS = {
     for (const b of s.buildings) if (CONFIG.buildings[b.type]?.tower) b.dry ??= 0;
     return s;
   },
+  // v18 (v0.73) -> v19: talents of the commander (v1.1). An old match had none.
+  18: (s) => {
+    s.talents ??= {};
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

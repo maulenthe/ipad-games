@@ -122,7 +122,8 @@ Ein Talent macht eine Spielweise stärker, ersetzt aber nie den Nachschub. Die K
 **Technik (für die Umsetzung)**
 - Werte in `CONFIG.commander` (Äste, Knoten, Kosten, Wirkung). Meta-Speicher `meta.talents`.
 - Beim Partiestart kopiert das Spiel die Talente in `state.talents`. Die Simulation liest nur `state.talents` (deterministisch, testbar). `SAVE_VERSION` + 1, Migration: alte Spielstände ohne Talente.
-- Tests: Jeder Knoten wirkt (Vorher/Nachher). Die Kampagne bleibt ohne Talente gewinnbar (Hauptbots unverändert). Mit allen 36 TP verliert der passive Bot weiter bis Welle 5, und Eisern bleibt knapp (Hauptbot höchstens 5 ♥ mehr als ohne Talente).
+- Tests: Jeder Knoten wirkt (Vorher/Nachher). Die Kampagne bleibt ohne Talente gewinnbar (Hauptbots unverändert). Mit allen 36 TP verliert der passive Bot weiter bis Welle 5 (Kohlental und Eisenkessel), und ein Bot mit nur einer Front verliert Eisenkessel weiter: Talente ersetzen den Nachschub nicht.
+  *Messung v0.74.0:* „Hauptbot höchstens 5 ♥ mehr auf Eisern“ ist kein stabiles Maß. Die Hauptbots verlieren auf Eisern nur an 1–2 knappen Stellen; schon ein einzelner Knoten (z. B. Ersatzmagazin mit 3 Schuss) schließt sie (Eisenkessel 3 → 10 ♥), auch mit halbierten Werten. Darum gelten die Startwerte der Tabelle; der Balance-Agent misst die Wirkung je Ast mit eigenen Bots.
 
 ## 1. Pitch
 

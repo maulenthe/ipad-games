@@ -7,6 +7,7 @@ import { hasTech, techAllowed } from './tech.js';
 import { learnBlock } from './learn.js';
 import { def, getNetwork, centerOf } from './network.js';
 import { recordSpend } from './stats.js';
+import { upgradeCost, talentAdd } from './talents.js';
 
 const U = CONFIG.upgrades;
 const cache = new Map(); // "type:p0:p1" -> frozen stats object (no allocation per shot)
@@ -56,6 +57,11 @@ export function statsFor(type, p0, p1) {
     cache.set(key, s);
   }
   return s;
+}
+
+/** Effective range of tower b in tiles: tiers, signal tower and talent „Scharfe Augen“. */
+export function towerRange(state, b, t = towerStats(b)) {
+  return t.range * signalFactor(state, b) + talentAdd(state, 'range');
 }
 
 const signalCache = new WeakMap(); // state -> { rev, boosted: Set of tower ids }
@@ -164,13 +170,13 @@ export function upgradeDelta(type, ups, path) {
   return { dpm: [damagePerMinute(now), damagePerMinute(next)], power: [towerPower(now), towerPower(next)], perGold: v.perGold, rows, ammo: def(type).tower?.ammo };
 }
 
-/** Next tier of a path: { tier (1-based), name, cost, desc } or null at the top. */
-export function nextTier(b, path) {
+/** Next tier of a path: { tier (1-based), name, cost, desc } or null at the top. With a state the cost is this match's price („Günstiger Ausbau“). */
+export function nextTier(b, path, state = null) {
   const paths = def(b.type).paths;
   if (!paths?.[path]) return null;
   const level = tiersOf(b)[path];
   const t = paths[path].tiers[level];
-  return t ? { tier: level + 1, name: t.name, cost: t.cost, desc: t.desc } : null;
+  return t ? { tier: level + 1, name: t.name, cost: state ? upgradeCost(state, t.cost) : t.cost, desc: t.desc } : null;
 }
 
 /** Highest tower tier in this match: tier 3 only where the match offers „Meisterstufe“ (Balance 2026-12-01). */
@@ -182,7 +188,7 @@ export function topTier(state) {
 export function checkTowerUpgrade(state, b, path) {
   const d = def(b.type);
   if (!d.tower || !d.paths?.[path]) return { ok: false, reason: 'Diesen Ausbau gibt es nicht', rule: 'max' };
-  const next = nextTier(b, path);
+  const next = nextTier(b, path, state);
   if (!next) return { ok: false, reason: 'Höchste Stufe erreicht', rule: 'max' };
   if (next.tier > topTier(state)) return { ok: false, reason: 'Höchste Stufe erreicht', rule: 'max' };
   const stage = learnBlock(state, 'upgrade');
@@ -201,7 +207,7 @@ export function checkTowerUpgrade(state, b, path) {
 export function upgradeTower(state, b, path) {
   const check = checkTowerUpgrade(state, b, path);
   if (!check.ok) return check;
-  const next = nextTier(b, path);
+  const next = nextTier(b, path, state);
   state.gold -= next.cost;
   recordSpend(state, b.type, next.cost);
   b.invested = (b.invested ?? 0) + next.cost;

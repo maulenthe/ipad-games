@@ -4,7 +4,8 @@ import { CONFIG, GAME } from './config.js';
 import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
-import { getNetwork, def, depotStats, centerOf } from './sim/network.js';
+import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
+import { buildCost, talentAdd, talentMul, validTalents, talentPoints } from './sim/talents.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
@@ -19,7 +20,7 @@ import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
 import { ammoBalance, towersLinkAdvice, upgradeBalance } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
-import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, upgradeDelta, topTier } from './sim/towers.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockShort } from './sim/learn.js';
 import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, stepText, autoEnds } from './tutorial.js';
@@ -70,6 +71,7 @@ meta.best = normalizeBest(meta.best); // v0.9 kept one record (Kohlental)
 meta.stars = normalizeStars(meta.stars, meta.best); // victories before v0.14 become stars
 meta.difficulty = difficultyId(meta.difficulty ?? state.difficulty);
 meta.lastMap ??= state.mapId;
+meta.talents = validTalents(meta.talents, talentPoints(meta.stars)); // v1.1: Kommandant (VISION §0.3)
 saver.saveMeta(meta);
 let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
 let endStars = null; // stars of the finished match for the end screen (SL-020)
@@ -223,10 +225,23 @@ function startIntro() {
   glideTo(start, I.holdSeconds, I.glideSeconds);
 }
 
+// v1.1: build prices of a match (talents change some). One object per match, so the build bar updates only on a new match.
+let priceCache = { state: null, prices: null };
+function pricesOf(s) {
+  if (priceCache.state !== s) {
+    const prices = {};
+    let changed = false;
+    for (const type in CONFIG.buildings) { prices[type] = buildCost(s, type); changed ||= prices[type] !== CONFIG.buildings[type].cost; }
+    priceCache = { state: s, prices: changed ? prices : null };
+  }
+  return priceCache.prices;
+}
+
 /** Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty. */
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty) {
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
-  state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty, 'campaign');
+  // v1.1: the match keeps the talents of its start (the menu may change them later)
+  state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty, 'campaign', withTutorial ? null : meta.talents);
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
   meta.lastMap = id;
   saver.saveMeta(meta);
@@ -501,7 +516,7 @@ function select(x, y) {
 
 function build(col, row) {
   const r = dispatch({ type: 'build', building: tool, col, row });
-  if (r.ok && state.gold < def(tool).cost) tool = null; // out of money -> leave build mode
+  if (r.ok && state.gold < buildCost(state, tool)) tool = null; // out of money -> leave build mode
   return r;
 }
 
@@ -599,7 +614,7 @@ function confirmSpot() {
   const canBuild = (c, r) => c >= 0 && r >= 0 && c < cols && r < rows && (validGrid ? validGrid[r * cols + c] === 1 : checkPlacement(state, tool, c, r).ok);
   const toTile = (sx, sy) => { const w = screenToWorld(cam, sx, sy); return { col: w.x / T, row: w.y / T }; };
   const covers = (x, y, w, h) => coversBuildable(x, y, w, h, toTile, canBuild, ghost);
-  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, def(tool).cost, ghost.breaks, covers, T * cam.zoom);
+  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, buildCost(state, tool), ghost.breaks, covers, T * cam.zoom);
 }
 
 // SL-023: depot suggestions while a depot is chosen; supply route of the selected tower (refreshed a few times per second).
@@ -716,7 +731,7 @@ function upgradeModel(b) {
     enabled: check.ok,
     note: needsTech
       ? `Erforsche zuerst „${CONFIG.tech.nodes[next.tech].name}“.`
-      : `Danach: Netzradius ${next.radius} Felder, Durchsatz ${next.throughput} Güter/s`,
+      : `Danach: Netzradius ${fmtNum(next.radius + talentAdd(state, 'radius'))} Felder, Durchsatz ${fmtNum(next.throughput * talentMul(state, 'throughput'))} Güter/s`,
   };
 }
 
@@ -737,7 +752,7 @@ function pathModel(b) {
       state: k < level ? 'done' : k >= cap ? 'locked' : k === level ? 'next' : 'later',
       tech: k === U.maxTier - 1 && !hasTech(state, U.tier3Tech),
     }));
-    const next = nextTier(b, i);
+    const next = nextTier(b, i, state);
     if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: 'Höchste Stufe erreicht' };
     if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: 'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.' };
     const check = checkTowerUpgrade(state, b, i);
@@ -787,7 +802,7 @@ function infoModel() {
       if (tech && !hasTech(state, tech)) continue;
       lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`, [a, z]]);
     }
-    lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
+    lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${fmtNum(netRadius(state, b))} Felder`], ['Durchsatz', `${fmtNum(depotStats(b).throughput * talentMul(state, 'throughput'))} Güter/s`]);
     upgrade = upgradeModel(b);
   } else if (d.service) {
     // SL-014: Wartungshalle – mode, served towers, iron stock and how long the loaded iron lasts.
@@ -809,7 +824,7 @@ function infoModel() {
       const lvl = loadLine();
       status = lvl === 'full' ? ['Engpass! Baue ein Depot daneben oder baue dieses aus.', 'bad'] : ['Verbunden', 'good'];
     }
-    lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${depotStats(b).radius} Felder`], ['Durchsatz', `${depotStats(b).throughput} Güter/s`]);
+    lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${fmtNum(netRadius(state, b))} Felder`], ['Durchsatz', `${fmtNum(depotStats(b).throughput * talentMul(state, 'throughput'))} Güter/s`]);
     upgrade = upgradeModel(b);
   } else if (kind === 'lab') {
     status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
@@ -860,7 +875,7 @@ function infoModel() {
       if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · '), [t.pierce ? 'pierce' : 'damage']]);
       if (t.splash) lines.push(['Fläche', `${fmtNum(t.splash)} Felder`, ['splash'], 'stat']);
       const sig = signalFactor(state, b);
-      const reach = t.range * sig;
+      const reach = towerRange(state, b, t);
       lines.push([sig > 1 ? 'Reichweite (Signal)' : 'Reichweite', `${t.minRange ? `${fmtNum(t.minRange)}–` : ''}${fmtNum(reach)} Felder`, ['range'], 'stat']);
       tower = { target: b.target, prio: b.prio };
       paths = pathModel(b);
@@ -881,7 +896,7 @@ function infoModel() {
   }
   return {
     id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, warn: tower ? panelWarn : null,
-    refund: d.fixed ? null : refundFor(b),
+    refund: d.fixed ? null : refundFor(b, state),
   };
 }
 
@@ -1342,7 +1357,7 @@ function updateUI() {
   ]);
   watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
-  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView());
+  ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
   ui.setInfo(infoModel());
   revealSelection();
   const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);

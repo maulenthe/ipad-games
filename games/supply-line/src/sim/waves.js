@@ -5,6 +5,8 @@ import { spawnEnemy } from './combat.js';
 import { recordEarn, recordWave } from './stats.js';
 import { getMap } from './map.js';
 import { levelHp } from './difficulty.js';
+import { talentAdd } from './talents.js';
+import { def } from './network.js';
 
 const W = CONFIG.waves;
 
@@ -195,6 +197,9 @@ export function startWave(state, early = false) {
   state.phase = 'wave';
   state.waveTime = 0;
   state.spawnQueue = queue;
+  // Ersatzmagazin (talent): every tower gets its spare shots for this wave.
+  const spare = talentAdd(state, 'shots');
+  if (spare) for (const b of state.buildings) if (def(b.type).tower) b.spare = spare;
   state.waveHp = spec.hp * mapHpFactor(state.mapId, planned(num, state).at) * planHp(state) * levelHp(state);
   state.countdown = 0;
   return bonus;

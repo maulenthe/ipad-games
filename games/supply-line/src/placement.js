@@ -3,6 +3,7 @@
 import { CONFIG } from './config.js';
 import { checkPlacement, buildingAt } from './sim/buildings.js';
 import { def, centerOf, getNetwork } from './sim/network.js';
+import { talentAdd } from './sim/talents.js';
 import { statsFor } from './sim/towers.js';
 import { depotGain, gainLabel } from './netplan.js';
 import { wouldBreak } from './sim/challenge.js';
@@ -38,11 +39,11 @@ export function placementPreview(state, type, col, row) {
   if (d.tower) {
     const t = statsFor(type, 0, 0);
     p.signal = signalAt(state, p.cx, p.cy);
-    p.range = t.range * (p.signal ? 1 + CONFIG.buildings.signal.support.rangeBonus : 1);
+    p.range = t.range * (p.signal ? 1 + CONFIG.buildings.signal.support.rangeBonus : 1) + talentAdd(state, 'range');
     p.minRange = t.minRange ?? 0;
   }
   if (d.depot) {
-    p.net = d.depot.radius;
+    p.net = d.depot.radius + talentAdd(state, 'radius');
     // SL-023: new tiles and buildings that come online, plus a short label at the finger.
     if (check.ok) { p.gain = depotGain(state, type, col, row); p.label = gainLabel(p.gain); }
   }

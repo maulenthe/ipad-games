@@ -3,7 +3,7 @@
 import { CONFIG } from './config.js';
 import { def, centerOf } from './sim/network.js';
 import { findTarget } from './sim/combat.js';
-import { towerStats, signalFactor, tiersOf } from './sim/towers.js';
+import { towerStats, towerRange, tiersOf } from './sim/towers.js';
 import { hasTech, techAllowed } from './sim/tech.js';
 import { newEnemyTypes } from './sim/waves.js';
 import { counterTip } from './sim/stats.js';
@@ -45,7 +45,7 @@ export function dryMatters(state, b) {
   if ((b.incoming?.[t.ammo] ?? 0) > 0) return dry >= W.slowDry;
   if (dry >= W.minDry) return true;
   const c = centerOf(b);
-  return !!findTarget(state, c.x, c.y, t.range * signalFactor(state, b), 'first', t.minRange, t.ground);
+  return !!findTarget(state, c.x, c.y, towerRange(state, b, t), 'first', t.minRange, t.ground);
 }
 
 /**

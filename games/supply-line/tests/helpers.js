@@ -7,6 +7,7 @@ import { buildingAt } from '../src/sim/buildings.js';
 import { checkTowerUpgrade, nextTier, upgradeValue, tiersOf } from '../src/sim/towers.js';
 import { checkDepotUpgrade, nextDepotStage, techAllowed } from '../src/sim/tech.js';
 import { learnBlock } from '../src/sim/learn.js';
+import { buildCost } from '../src/sim/talents.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 // spend 'mixed': average upgrade tiers per tower before the bot prefers an upgrade to the next new tower.
@@ -22,8 +23,8 @@ export function run(state, seconds) {
  * Waves start on their own when the build countdown runs out.
  * Returns the final state after `untilWave` waves are over (or the game ended).
  */
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null } = {}) {
-  const s = createState(seed, mapId, difficulty, rules);
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null } = {}) {
+  const s = createState(seed, mapId, difficulty, rules, talents);
   untilWave ??= waveCount(s);
   let lastWave = 0;
   let next = 0;
@@ -68,7 +69,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       if (learnBlock(s, building)) break; // SL-022: wait until the stage opens
       const need = CONFIG.buildings[building].tech;
       if (need && !s.tech[need]) break; // wait for the research
-      if (s.gold < CONFIG.buildings[building].cost) break;
+      if (s.gold < buildCost(s, building)) break;
       const r = applyAction(s, { type: 'build', building, col, row });
       if (!r.ok) throw new Error(`Bot-Bau fehlgeschlagen: ${building} @${col},${row}: ${r.reason}`);
       next++;
@@ -101,9 +102,9 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
 /** Gold the bot keeps for an order (0 for research and orders that wait for something else). */
 function orderCost(s, [building, col, row, path]) {
   if (building === 'research') return 0;
-  if (building === 'upgrade') return nextTier(buildingAt(s, col, row), path)?.cost ?? 0;
+  if (building === 'upgrade') return nextTier(buildingAt(s, col, row), path, s)?.cost ?? 0;
   if (building === 'upgradeDepot') return nextDepotStage(buildingAt(s, col, row))?.cost ?? 0;
-  return CONFIG.buildings[building].cost;
+  return buildCost(s, building);
 }
 
 export function spendGold(s, reserve = 0, minPerGold = 0) {
@@ -118,7 +119,7 @@ export function spendGold(s, reserve = 0, minPerGold = 0) {
   for (const b of s.buildings) {
     if (!CONFIG.buildings[b.type].tower) continue;
     for (const path of [0, 1]) {
-      const n = nextTier(b, path);
+      const n = nextTier(b, path, s);
       if (!n || !checkTowerUpgrade(s, b, path).ok) continue;
       if (minPerGold && (upgradeValue(b.type, tiersOf(b), path)?.perGold ?? 0) < minPerGold) continue;
       if (!best || n.cost < best.cost) best = { id: b.id, path, cost: n.cost };

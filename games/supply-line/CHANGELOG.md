@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.74.0 – 2026-12-02 · Der Kommandant bekommt Talente (Teil 1: Regeln)
+- **Talentbaum (v1.1) in der Simulation:** Jeder Stern der Kampagne gibt 1 Talentpunkt. 3 Äste mit je 5 Talenten: **Logistik** (Flinke Träger, Weites Netz, Volle Türme, Großer Umschlag, Feldbahn), **Industrie** (Startkapital, Gute Werkzeuge, Günstige Rohstoffe, Feldlabor, Voller Rückbau) und **Feuerkraft** (Drill, Größere Magazine, Scharfe Augen, Günstiger Ausbau, Ersatzmagazin).
+- Eine Partie behält die Talente von ihrem Start. Preise in der Bauleiste, Reichweiten und Netzradien zeigen die Werte mit Talenten.
+- Den Bildschirm „Kommandant“ zum Verteilen der Punkte bringt die nächste Version. Bis dahin spielt sich alles wie vorher.
+- Alte Spielstände laufen weiter (ohne Talente).
+
 ## v0.73.1 – 2026-12-02 · Jeder Turm an seiner Form erkennbar
 - **Armbrust:** Auf der Karte siehst du einen breiten Bogen mit dunkler Sehne. Ein kurzer Schaft mit Bolzenspitze zeigt zum Ziel. Kein Strich geht mehr quer durch den Turm, er sieht nicht mehr wie ein Verbotszeichen aus.
 - **Mörser:** Du siehst von oben ein kurzes, dickes Rohr mit Kupferring und dunklem Loch. Größere Sprengkraft macht das Loch größer, „Sperrfeuer“ zeigt zwei Mündungen.

@@ -4,7 +4,8 @@
 import { CONFIG } from '../config.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
-import { towerStats, signalFactor } from './towers.js';
+import { towerStats, towerRange } from './towers.js';
+import { buildCost } from './talents.js';
 import { ensureStats } from './stats.js';
 import { towerRoom, crossbowRoom, buildLimit } from './challenge.js';
 import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
@@ -22,7 +23,7 @@ function reaches(state) {
     if (!def(b.type).tower) continue;
     const t = towerStats(b);
     const c = centerOf(b);
-    out.push({ id: b.id, x: c.x, y: c.y, r: t.range * signalFactor(state, b), min: t.minRange ?? 0 });
+    out.push({ id: b.id, x: c.x, y: c.y, r: towerRange(state, b, t), min: t.minRange ?? 0 });
   }
   return out;
 }
@@ -126,9 +127,9 @@ export function coverageHint(state) {
  */
 export function coverGold(state, advice) {
   if (!['crossbow', 'tower', 'depot'].includes(advice)) return null;
-  const cost = def('crossbow').cost;
+  const cost = buildCost(state, 'crossbow');
   const depot = advice === 'depot';
-  const free = Math.max(0, state.gold - (depot ? def('depot').cost : 0));
+  const free = Math.max(0, state.gold - (depot ? buildCost(state, 'depot') : 0));
   const room = advice === 'tower' ? towerRoom(state) : crossbowRoom(state);
   const towers = Math.min(Math.floor(free / cost), room);
   if (towers < CONFIG.preview.idleTowers) return null;
@@ -377,7 +378,7 @@ export function frontBreak(state) {
     if (!def(b.type).tower) continue;
     const t = towerStats(b);
     const c = centerOf(b);
-    const r = { id: b.id, type: b.type, x: c.x, y: c.y, r: t.range * signalFactor(state, b), min: t.minRange ?? 0, off: b.status === 'offline' };
+    const r = { id: b.id, type: b.type, x: c.x, y: c.y, r: towerRange(state, b, t), min: t.minRange ?? 0, off: b.status === 'offline' };
     (b.status === 'noAmmo' || b.status === 'offline' ? dry : armed).push(r);
   }
   if (!dry.length) return null;

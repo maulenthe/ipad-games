@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.73.1',
+  version: '0.74.0',
 };
 
 export const CONFIG = {
@@ -552,6 +552,38 @@ export const CONFIG = {
       doubleShiftSpeed: 1.25, // production speed factor
       ammoSaving: 0.2, // share of ammo saved per shot
       reserveFactor: 1.5, // tower ammo capacity factor
+    },
+  },
+
+  // --- Kommandant mit Talentbaum (v1.1, VISION §0.3, CEO-Freigabe 2026-12-02) ---------------------
+  // 1 star = 1 talent point (TP). 3 branches, 5 nodes each; a node needs the node above it in its branch.
+  // `costs` per position in a branch. The match copies the talents at its start (state.talents).
+  // Effect keys: carrierSpeed/throughput/speed/fp/cap/damage = factor; radius/range = + tiles; gold = + gold;
+  // costMul on `costTypes` (build cost); upgradeMul (tower upgrades); refund = demolish rate;
+  // carry = goods per carrier trip (a unit uses 1/carry throughput); shots = spare shots per wave.
+  commander: {
+    costs: [1, 2, 2, 3, 4],
+    branches: [
+      { id: 'logistics', name: 'Logistik', icon: 'depot', nodes: ['quickCarriers', 'wideNet', 'fullTowers', 'bigHub', 'fieldRail'] },
+      { id: 'industry', name: 'Industrie', icon: 'boltshop', nodes: ['startGold', 'goodTools', 'cheapRaw', 'fieldLab', 'fullRefund'] },
+      { id: 'firepower', name: 'Feuerkraft', icon: 'crossbow', nodes: ['drill', 'bigMags', 'sharpEyes', 'cheapUpgrade', 'spareMag'] },
+    ],
+    nodes: {
+      quickCarriers: { name: 'Flinke Träger', desc: 'Träger laufen 15 % schneller.', carrierSpeed: 1.15 },
+      wideNet: { name: 'Weites Netz', desc: 'HQ und Depots: Netzradius +0,5 Felder.', radius: 0.5 },
+      fullTowers: { name: 'Volle Türme', desc: 'Ein neuer Turm startet mit vollem Lager.', fullStart: true },
+      bigHub: { name: 'Großer Umschlag', desc: 'HQ und Depots: Durchsatz +25 %.', throughput: 1.25 },
+      fieldRail: { name: 'Feldbahn', desc: 'Ein Träger bringt 2 Güter je Fahrt. Depots kosten 20 % mehr Gold.', carry: 2, costMul: 1.2, costTypes: ['depot'] },
+      startGold: { name: 'Startkapital', desc: 'Du startest mit 40 Gold mehr.', gold: 40 },
+      goodTools: { name: 'Gute Werkzeuge', desc: 'Alle Fabriken arbeiten 10 % schneller.', speed: 1.1 },
+      cheapRaw: { name: 'Günstige Rohstoffe', desc: 'Sägewerk, Erzmine, Zeche, Ölpumpe und Kupfermine kosten 15 % weniger Gold.', costMul: 0.85, costTypes: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine'] },
+      fieldLab: { name: 'Feldlabor', desc: 'Das Labor macht 20 % mehr FP.', fp: 1.2 },
+      fullRefund: { name: 'Voller Rückbau', desc: 'Abriss gibt den vollen Preis zurück (sonst 70 %).', refund: 1 },
+      drill: { name: 'Drill', desc: 'Alle Türme machen 5 % mehr Schaden.', damage: 1.05 },
+      bigMags: { name: 'Größere Magazine', desc: 'Türme fassen 25 % mehr Munition.', cap: 1.25 },
+      sharpEyes: { name: 'Scharfe Augen', desc: 'Alle Türme: Reichweite +0,3 Felder.', range: 0.3 },
+      cheapUpgrade: { name: 'Günstiger Ausbau', desc: 'Turm-Ausbau kostet 10 % weniger Gold.', upgradeMul: 0.9 },
+      spareMag: { name: 'Ersatzmagazin', desc: 'Ein leerer Turm schießt einmal je Welle noch 5 Schuss ohne Nachschub.', shots: 5 },
     },
   },
 

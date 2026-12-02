@@ -562,6 +562,7 @@ export function createUI(root, handlers) {
   // --- Build bar with tabs (VISION §11) -----------------------------------------
   const buildButtons = new Map();
   let lastLimKey = '';
+  let lastPrices = null; // v1.1: build prices of the match (talents), same object while the match runs
   const buildBar = el('div', { class: 'build-bar' });
   const tabsRow = el('div', { class: 'build-tabs' });
   const tabButtons = new Map();
@@ -1948,7 +1949,13 @@ export function createUI(root, handlers) {
       placeToast();
     },
     /** limits: QA 2026-12-01, challenge limits per build card { type: { value, n, full } } (buildLimit) or null. */
-    setTool(tool, gold, unlocked, available = null, balance = null, limits = null) {
+    setTool(tool, gold, unlocked, available = null, balance = null, limits = null, prices = null) {
+      // v1.1: talents may change prices for this match – the bar shows the match's price.
+      if (prices !== lastPrices) {
+        lastPrices = prices;
+        for (const [type, btn] of buildButtons) btn._cost.textContent = String(prices?.[type] ?? CONFIG.buildings[type].cost);
+        lastGold = -1; // re-check „poor“
+      }
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
       const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}|${balance.fix?.counts?.join() ?? ''}|${balance.fix && balance.gold < balance.fix.cost ? balance.gold : ''}|${balance.next ?? ''}` : '';
       const lkey = limits ? JSON.stringify(limits) : '';
@@ -1979,7 +1986,7 @@ export function createUI(root, handlers) {
       }
       for (const [type, btn] of buildButtons) {
         btn.classList.toggle('active', type === tool);
-        btn.classList.toggle('poor', CONFIG.buildings[type].cost > gold);
+        btn.classList.toggle('poor', (prices?.[type] ?? CONFIG.buildings[type].cost) > gold);
       }
       if (tool) {
         const tab = CONFIG.buildTabs.find((t) => t.items.includes(tool));

@@ -17,6 +17,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   3. Status-Zeile in VISION.md §0.3 auf „freigegeben (CEO, 02.12.)“ setzen.
   Regeln: Die Kampagne bleibt ohne Talente unverändert schaffbar (Hauptbots gleich), damit Mauritz' v1.0-Test gültig bleibt. Versionsnummer bleibt 0.x, bis Mauritz v1.0 freigibt. Kein weiteres Kleinst-Politur-Paket ohne QA- oder Art-Befund. Kleiner Befund dazu: Der Tipp oben links („Tippe auf einen Turm …“) verdeckt das Schild „Nordtor“ in Eisenkessel – mit Paket 1 beheben.
   → Schritt 1 (zwei Art-Befunde + Tipp über „Nordtor“) erledigt in v0.73.1.
+  → Schritt 2b (Wirkung in der Simulation über `state.talents`, `SAVE_VERSION` 19 + Migration + Tests) erledigt in v0.74.0. Schritt 3: Status-Zeile in VISION.md §0.3 steht auf „freigegeben (CEO, 02.12.)“. Offen: 2a Bildschirm „Kommandant“, 2c „+N Talentpunkte“ in der Endbilanz (Backlog SL-040b).
 
 
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.

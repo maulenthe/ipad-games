@@ -2,6 +2,15 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 10:50 – v0.74.0, Talentbaum (SL), Kampagne Eisern, Hauptbot + `spend`
+
+| Messung (Eisenkessel `BOTH_E` · Rostfluss `BRIDGE_R` · Messing `SOLID_M`, Eisern = 10 ♥) | Ergebnis | Befund |
+|---|---|---|
+| ohne Talente / alle 36 TP | 3 · 5 · 5 ♥ / 10 · 10 · 10 ♥ (Normal: Eisen 13 → 20) | alle Lecks zu |
+| je ein Knoten, Eisenkessel | Feldbahn 10, Ersatzmagazin 9, Großer Umschlag 8, Drill 7, Volle Türme 6 ♥; Flinke Träger, Größere Magazine, Günstiger Ausbau N W14, Scharfe Augen N W12 | Bot spielt chaotisch, einzelne Knoten ändern seine Ziele |
+| alle Werte halbiert / Ersatzmagazin 3 Schuss allein | 10 · 9 · 10 ♥ / Eisen 10 ♥ | auch kleine Werte schließen die knappen Stellen |
+| alle 36 TP: passiv Kohlental / passiv Eisen / nur Nordfront | N W4 / N W4 / N W15 | Talente ersetzen den Nachschub nicht |
+
 ## 2026-12-02 08:00 – v0.71.1, Kampagne Normal, Seeds 1–5 (alle gleich)
 
 | Messung (Karten: Kohlental · Messing · Kupfer · Rost · Eisen) | Ergebnis | Befund |

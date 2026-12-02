@@ -3,9 +3,10 @@ import { CONFIG } from '../config.js';
 import { getMap, pointOnPath, routeLen } from './map.js';
 import { getNetwork, def, centerOf } from './network.js';
 import { capOf, ammoUse } from './tech.js';
-import { towerStats, signalFactor } from './towers.js';
+import { towerStats, towerRange } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { recordKill, recordEarn, recordLeak } from './stats.js';
+import { talentMul } from './talents.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -136,6 +137,7 @@ export function hitDamage(type, amount, pierce = 0) {
 /** Applies a hit; src (a tower, optional) gets the dealt damage credited for its info panel. */
 export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul = 1) {
   if (e.hp <= 0) return;
+  if (src) amount *= talentMul(state, 'damage'); // Drill
   if (e.shield > 0) {
     // The shield absorbs raw damage first (armour does not apply to it). Tesla hits it harder.
     const vsShield = amount * shieldMul;
@@ -163,8 +165,12 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
   }
 }
 
+// Ersatzmagazin (talent): true while a dry tower fires one of its spare shots – that shot takes no ammo.
+let spareShot = false;
+
 /** Takes ammo for `units` shots-worth (fractional debt for "Sparmunition"). */
 function consumeAmmo(state, b, good, units) {
+  if (spareShot) return;
   b.ammoDebt += ammoUse(state, units) * ammoFactor(state, b); // Sparbetrieb (SL-014)
   const take = Math.min(b.input[good], Math.floor(b.ammoDebt + 1e-9));
   b.ammoDebt = Math.max(0, b.ammoDebt - take);
@@ -176,6 +182,7 @@ const hitList = []; // reused list of enemies hit by a multi-shot
 
 export function stepTowers(state, dt) {
   const net = getNetwork(state);
+  spareShot = false;
   for (const b of state.buildings) {
     if (!def(b.type).tower) continue;
     const t = towerStats(b);
@@ -192,13 +199,16 @@ export function stepTowers(state, dt) {
       else { const dry = (state.stats.waveDry ??= {}); dry[b.id] = (dry[b.id] ?? 0) + dt; }
     }
     b.cooldown = Math.max(0, b.cooldown - dt);
-    if (b.cooldown > 0 || ammo < t.ammoPerShot) continue;
+    // Ersatzmagazin: a dry tower in the network fires its spare shots of this wave (set in startWave).
+    spareShot = ammo < t.ammoPerShot && state.phase === 'wave' && (b.spare ?? 0) > 0 && b.status !== 'offline';
+    if (b.cooldown > 0 || (ammo < t.ammoPerShot && !spareShot)) continue;
     const c = centerOf(b);
-    const range = t.range * signalFactor(state, b);
+    const range = towerRange(state, b, t);
     const target = findTarget(state, c.x, c.y, range, b.target, t.minRange, t.ground);
     if (!target) { b.cooldown = CONFIG.combat.rescan; continue; } // look again a moment later
     if (t.splash && state.shells.length >= CONFIG.combat.maxShells) continue;
     b.cooldown = t.interval / rateFactor(state, b); // Schnellfeuer (SL-014)
+    if (spareShot) b.spare -= 1;
     b.shots += 1;
     state.stats.shots += 1;
     if (t.cone) {

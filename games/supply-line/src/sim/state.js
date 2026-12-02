@@ -10,15 +10,18 @@ import { newStats } from './stats.js';
 import { stepService } from './service.js';
 import { level } from './difficulty.js';
 import { stepLearn } from './learn.js';
+import { talentAdd } from './talents.js';
 
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
  * CONFIG.maps[id].campaign) – every new match in the game. 'classic' = 40 waves and all research:
  * saves from before v0.15 and the long balance tests.
+ * talents (v1.1, VISION §0.3): { id: true } of CONFIG.commander.nodes – copied for this match, the menu may change
+ * them later without touching the running match.
  */
-export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default, rules = 'classic') {
+export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default, rules = 'classic', talents = null) {
   const map = getMap(mapId);
   const lvl = level(difficulty);
   const state = {
@@ -56,7 +59,10 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     puddles: [], // burning puddles on the path
     fx: [],
     stats: newStats(),
+    talents: {},
   };
+  for (const id in talents ?? {}) if (talents[id] && CONFIG.commander.nodes[id]) state.talents[id] = true;
+  state.gold += talentAdd(state, 'gold'); // Startkapital
   state.buildings.push(makeBuilding(state, 'hq', map.hq.col, map.hq.row));
   // SL-032: a campaign map may start with research from the earlier maps (campaign.startTech).
   if (state.rules === 'campaign') for (const t of CONFIG.maps[mapId]?.campaign?.startTech ?? []) state.tech[t] = true;

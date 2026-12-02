@@ -3,6 +3,7 @@
 import { CONFIG } from '../config.js';
 import { def } from './network.js';
 import { learnBlock } from './learn.js';
+import { talentMul } from './talents.js';
 
 const TECH = CONFIG.tech;
 
@@ -87,14 +88,17 @@ export function research(state, id) {
 export function recipeTime(state, b) {
   const d = def(b.type);
   const t = (d.recipe ?? d.lab).time;
-  return hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t;
+  const tools = d.recipe ? talentMul(state, 'speed') : 1; // Gute Werkzeuge: factories, not the lab
+  return (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) / tools;
 }
 
 /** Input capacity of building b for good g, including "Notreserve" for towers. */
 export function capOf(state, b, g) {
   const d = def(b.type);
   const base = d.inCap?.[g] ?? 0;
-  return d.tower && hasTech(state, 'reserve') ? Math.round(base * TECH.effects.reserveFactor) : base;
+  if (!d.tower) return base;
+  const f = (hasTech(state, 'reserve') ? TECH.effects.reserveFactor : 1) * talentMul(state, 'cap'); // Größere Magazine
+  return f === 1 ? base : Math.round(base * f);
 }
 
 /** HQ storage capacity per good, including "Lagerhaus". */

@@ -2,6 +2,7 @@
 // which depot serves a building, and depot-to-depot routes. Derived data, cached per state.netRev.
 import { CONFIG } from '../config.js';
 import { getMap, supplyClear } from './map.js';
+import { talentAdd } from './talents.js';
 
 const cache = new WeakMap();
 
@@ -20,6 +21,12 @@ export function depotStats(b) {
   if (!d.depot) return null;
   const level = b.level ?? 1;
   return level > 1 ? d.upgrades[level - 2] : d.depot;
+}
+
+/** Network radius of depot/HQ b in this match (stage + talent „Weites Netz“), or 0 for other buildings. */
+export function netRadius(state, b) {
+  const d = depotStats(b);
+  return d ? d.radius + talentAdd(state, 'radius') : 0;
 }
 
 export function getNetwork(state) {
@@ -48,7 +55,7 @@ function buildNetwork(state) {
   // SL-032 map 4: a link or a delivery never crosses water (only bridges lead over it).
   const clear = map?.bridgesOnly ? (a, b) => supplyClear(map, a.x, a.y, b.x, b.y) : () => true;
   const all = state.buildings.filter((b) => depotStats(b));
-  const nodes = all.map((b) => ({ b, c: centerOf(b), r: depotStats(b).radius }));
+  const nodes = all.map((b) => ({ b, c: centerOf(b), r: netRadius(state, b) }));
   const hqIdx = nodes.findIndex((n) => n.b.type === 'hq');
 
   // Adjacency: two depots are linked if one lies within the other's radius.

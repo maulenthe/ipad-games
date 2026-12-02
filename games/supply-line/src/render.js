@@ -3,10 +3,10 @@ import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
-import { getNetwork, def, centerOf, depotStats } from './sim/network.js';
+import { getNetwork, def, centerOf, netRadius } from './sim/network.js';
 import { carrierPos, depotLoadLevel } from './sim/logistics.js';
 import { capOf, terrainUnused } from './sim/tech.js';
-import { towerStats, tiersOf, signalFactor } from './sim/towers.js';
+import { towerStats, tiersOf, towerRange } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens } from './marks.js';
@@ -1334,7 +1334,7 @@ export function createRenderer(canvas) {
       const c = centerOf(d);
       ctx.strokeStyle = view.valid ? THEME.netRing : THEME.load[depotLoadLevel(d)];
       ctx.beginPath();
-      ctx.arc(c.x * T, c.y * T, depotStats(d).radius * T, 0, TAU);
+      ctx.arc(c.x * T, c.y * T, netRadius(state, d) * T, 0, TAU);
       ctx.stroke();
     }
     ctx.setLineDash([]);
@@ -1376,7 +1376,7 @@ export function createRenderer(canvas) {
   }
 
   /** SL-020: warm glow under the HQ and a slow pulse out to its network radius ("the network grows from here"). */
-  function drawHqAura(b, x, y, s, T, now) {
+  function drawHqAura(state, b, x, y, s, T, now) {
     const cx = x + s / 2;
     const cy = y + s / 2;
     const g = ctx.createRadialGradient(cx, cy, s * 0.3, cx, cy, s * 1.1);
@@ -1386,7 +1386,7 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(cx, cy, s * 1.1, 0, TAU); ctx.fill();
     const H = CONFIG.anim.hqPulse;
     const p = (now % H.period) / H.period;
-    const r = s * 0.6 + (depotStats(b).radius * T - s * 0.6) * easeOut(p);
+    const r = s * 0.6 + (netRadius(state, b) * T - s * 0.6) * easeOut(p);
     ctx.globalAlpha = H.alpha * (1 - p);
     ctx.strokeStyle = THEME.brass;
     ctx.lineWidth = 2;
@@ -1472,7 +1472,7 @@ export function createRenderer(canvas) {
       else ctx.roundRect(x + s * 0.1, y + s * 0.14, s * 0.92, s * 0.92, THEME.radius * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
-      if (b.type === 'hq') drawHqAura(b, x, y, s, T, now);
+      if (b.type === 'hq') drawHqAura(state, b, x, y, s, T, now);
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up);
       if (grow !== 1) {
         ctx.save();
@@ -1556,7 +1556,7 @@ export function createRenderer(canvas) {
           ctx.fillStyle = THEME.range;
           ctx.strokeStyle = THEME.rangeEdge;
           ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, ts.range * signalFactor(state, b) * T, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, towerRange(state, b, ts) * T, 0, TAU); ctx.fill(); ctx.stroke();
           if (ts.minRange) {
             ctx.fillStyle = THEME.minRange;
             ctx.strokeStyle = THEME.minRangeEdge;
@@ -1585,7 +1585,7 @@ export function createRenderer(canvas) {
         if (d.depot) {
           ctx.strokeStyle = THEME.netRing;
           ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, depotStats(b).radius * T, 0, TAU); ctx.stroke();
+          ctx.beginPath(); ctx.arc(c.x * T, c.y * T, netRadius(state, b) * T, 0, TAU); ctx.stroke();
         }
       }
     }
@@ -2143,7 +2143,7 @@ export function createRenderer(canvas) {
       const b = state.buildings.find((x) => x.id === id);
       if (!b) continue;
       const c = centerOf(b);
-      towers.push({ b, x: c.x * T, y: c.y * T, r: towerStats(b).range * signalFactor(state, b) * T });
+      towers.push({ b, x: c.x * T, y: c.y * T, r: towerRange(state, b) * T });
     }
     if (!towers.length) return;
     ctx.save();

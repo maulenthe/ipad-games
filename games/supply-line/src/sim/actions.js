@@ -10,10 +10,12 @@ import { isOver } from './state.js';
 import { recordSpend } from './stats.js';
 import { setMode } from './service.js';
 import { stepChallenge } from './challenge.js';
+import { buildCost, refundRate, hasTalent } from './talents.js';
+import { capOf } from './tech.js';
 
-/** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
-export function refundFor(b) {
-  return Math.floor((b.invested ?? def(b.type).cost) * CONFIG.economy.refundRate);
+/** Refund for demolishing building b (70 % of everything invested, incl. upgrades; „Voller Rückbau“: 100 %). */
+export function refundFor(b, state = null) {
+  return Math.floor((b.invested ?? def(b.type).cost) * (state ? refundRate(state) : CONFIG.economy.refundRate));
 }
 
 export function applyAction(state, action) {
@@ -32,11 +34,14 @@ function runAction(state, action) {
       const { building, col, row } = action;
       const check = checkPlacement(state, building, col, row);
       if (!check.ok) return check;
-      const cost = def(building).cost;
+      const cost = buildCost(state, building);
       if (state.gold < cost) return { ok: false, reason: `Nicht genug Gold (${cost} benötigt)` };
       state.gold -= cost;
       recordSpend(state, building, cost);
       const b = makeBuilding(state, building, col, row);
+      b.invested = cost;
+      const tw = def(building).tower;
+      if (tw && hasTalent(state, 'fullTowers')) b.input[tw.ammo] = capOf(state, b, tw.ammo); // Volle Türme
       state.buildings.push(b);
       state.netRev += 1;
       state.stats.built += 1;
@@ -48,7 +53,7 @@ function runAction(state, action) {
         : buildingAt(state, action.col, action.row);
       if (!b) return { ok: false, reason: 'Hier steht nichts' };
       if (def(b.type).fixed) return { ok: false, reason: 'Das HQ kannst du nicht abreißen' };
-      const refund = refundFor(b);
+      const refund = refundFor(b, state);
       state.gold += refund;
       state.buildings.splice(state.buildings.indexOf(b), 1);
       state.netRev += 1;

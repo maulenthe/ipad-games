@@ -7,6 +7,7 @@ import { recipeTime, ammoUse, hasTech } from './tech.js';
 import { towerStats, statsFor, tiersOf } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { isUnlocked } from './buildings.js';
+import { talentMul, buildCost } from './talents.js';
 
 const TECH = CONFIG.tech;
 
@@ -42,7 +43,7 @@ function producers(state, extra) {
   }
   for (const extraType of Array.isArray(extra) ? extra : [extra]) {
     if (!extraType || !def(extraType).recipe) continue;
-    const t = def(extraType).recipe.time;
+    const t = def(extraType).recipe.time / talentMul(state, 'speed'); // Gute Werkzeuge
     list.push({ r: def(extraType).recipe, perMin: 60 / (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) });
   }
   return list;
@@ -156,7 +157,7 @@ export function fixFor(state, good, base, made, gap) {
   const tower = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
   if (!tower) return null;
   const chain = chainStages(tower).flatMap((st) => st.b ?? []).filter((t) => t !== tower && isUnlocked(state, t));
-  const cost = (set) => set.reduce((n, t) => n + CONFIG.buildings[t].cost, 0);
+  const cost = (set) => set.reduce((n, t) => n + buildCost(state, t), 0);
   const picked = [];
   let gain = 0;
   for (let round = 0; round < CONFIG.supply.fixRounds && gain < gap; round++) {

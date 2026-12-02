@@ -3,6 +3,7 @@
 import { CONFIG } from './config.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, supplyClear } from './sim/map.js';
 import { def, centerOf, getNetwork, networkWith } from './sim/network.js';
+import { talentAdd } from './sim/talents.js';
 import { checkPlacement, isAvailable } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
@@ -120,7 +121,7 @@ export function depotSuggestions(state, type = 'depot') {
   const covered = new Uint8Array(cols * map.rows);
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < cols; c++) covered[r * cols + c] = net.covered(c, r) ? 1 : 0;
   const offline = state.buildings.filter((b) => b.type !== 'hq' && !net.online(b)).map(centerOf);
-  const rad = d.depot.radius;
+  const rad = d.depot.radius + talentAdd(state, 'radius');
   const R = Math.ceil(rad);
   const W = P.weight;
   const cand = [];

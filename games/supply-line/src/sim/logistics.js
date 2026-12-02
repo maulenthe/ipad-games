@@ -4,6 +4,7 @@ import { getNetwork, def, centerOf, depotStats } from './network.js';
 import { recipeTime, capOf, hqCap } from './tech.js';
 import { kindOf } from './buildings.js';
 import { recordMade } from './stats.js';
+import { talentMul } from './talents.js';
 
 const L = CONFIG.logistics;
 
@@ -15,12 +16,14 @@ function byId(state, id) {
 /** Refill depot throughput tokens (burst = one second of throughput). */
 export function refillTokens(state, dt) {
   const k = Math.min(1, dt / L.loadSmoothing);
+  const hub = talentMul(state, 'throughput'); // Großer Umschlag
   for (const b of state.buildings) {
     const d = depotStats(b);
     if (!d) continue;
-    b.tokens = Math.min(d.throughput, b.tokens + d.throughput * dt);
+    const tp = d.throughput * hub;
+    b.tokens = Math.min(tp, b.tokens + tp * dt);
     // Load = moving average of deliveries per second relative to throughput.
-    b.load += ((b.sent / dt) / d.throughput - b.load) * k;
+    b.load += ((b.sent / dt) / tp - b.load) * k;
     b.sent = 0;
     b.blocked = Math.max(0, b.blocked - dt / L.blockedHold);
   }
@@ -59,7 +62,7 @@ function stepLab(state, b, lab, dt) {
   b.status = 'working';
   b.progress += dt;
   if (b.progress >= recipeTime(state, b) - 1e-9) {
-    const fp = lab.fp[b.fuel] ?? 0;
+    const fp = (lab.fp[b.fuel] ?? 0) * talentMul(state, 'fp'); // Feldlabor
     state.fp += fp;
     state.stats.fpMade = (state.stats.fpMade ?? 0) + fp;
     count(b.made, 'fp', fp);
@@ -130,10 +133,11 @@ export function send(state, src, dst, g) {
   const route = net.route(a, z);
   if (!route) return false;
   const depots = route.map((id) => net.depotById.get(id));
+  const use = 1 / talentMul(state, 'carry'); // Feldbahn: a carrier brings 2 goods, a unit uses half a token
   let ok = true;
-  for (const d of depots) if (d.tokens < 1) { d.blocked = 1; ok = false; }
+  for (const d of depots) if (d.tokens < use) { d.blocked = 1; ok = false; }
   if (!ok) return false;
-  for (const d of depots) { d.tokens -= 1; d.sent += 1; }
+  for (const d of depots) { d.tokens -= use; d.sent += use; }
   takeFrom(src, g);
   dst.incoming[g] = (dst.incoming[g] ?? 0) + 1;
 
@@ -250,10 +254,11 @@ export function dispatch(state) {
 
 export function stepCarriers(state, dt) {
   const list = state.carriers;
+  const v = L.carrierSpeed * talentMul(state, 'carrierSpeed'); // Flinke Träger
   let w = 0;
   for (let i = 0; i < list.length; i++) {
     const k = list[i];
-    k.d += L.carrierSpeed * dt;
+    k.d += v * dt;
     if (k.d >= k.len) {
       const dst = byId(state, k.to);
       if (dst) {
