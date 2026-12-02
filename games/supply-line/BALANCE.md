@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 05:00 – v0.69.10, Kampagne Normal, Seeds 1/2/3/5 (alle gleich)
+
+| Messung (Karten: Kohlental · Messing · Kupfer · Rost · Eisen) | Ergebnis | Befund |
+|---|---|---|
+| passiv / Hauptbot + `spend` | N W3 / S 20 · 15 · 19 · 15 · 13 ♥, 22–27 Min. | Messing 13 → 15 ♥ (v0.69.3) |
+| Hauptbot ohne Ausbau / + `surplus` / + `mixed` (2 Stufen) | S 4 · S 15 · N W14 · N W15 · N W14 / S 20 · 14 · 19 · 15 · 10 / S 17 · N W13 · W10 · W12 · W12 | Ausbau Pflicht, Ausbau vor Neubau verliert |
+| Eisern / Leicht (Nebenbot) | wie Normal / S 30 · 30 · 7 · 6 · 4 ♥ | unverändert |
+| Kohlental Tutorial-Aufbau (2 Armbr., Depot), danach nichts | W1–3 0 ♥, W4 −6 ♥ mit 252 Gold übrig, N W6 | erste Gefahr in W4 (QA-Auftrag) |
+| Tutorial-Aufbau + 1 / + 2 Armbrüste (je 50 Gold) | W1–5 0 ♥ / W1–6 0 ♥ | 1 Armbrust genügt für W4 |
+| Wartungshalle: Hauptbot + „Wartung“ + 2 Hallen (Schnell / Spar) | Messing N W14 / N W14 · Eisen N W13 / S 7 ♥ · Kupfer kein Eisen | Halle schadet (Auftrag) |
+| Gleich, ohne Eisenverbrauch / mit Halle 60 Gold + Forschung 60 FP | wie oben / Messing S 12 / 10 · Eisen S 14 / 17 ♥ (ohne Hallen 13) | Preis ist das Problem |
+| Lagerhaus, Depot III zusätzlich erforscht | keine Änderung auf allen 5 Karten | kein Bot braucht sie |
+
 ## 2026-12-02 01:30 – v0.69.3, Messingküste ohne Käfer in Welle 12, Kampagne, Seed 1 (SL-Agent)
 
 | Bot `SOLID_M` | v0.69.2 | v0.69.3 | Befund |
@@ -84,29 +97,3 @@ Befund: Kohlental hat 13 Wellen ohne Druck, Welle 14 entscheidet (Auftrag). Auf 
 | `perGold` Stufe 1–2 | Armbrust 1,15–1,78 · Mörser 0,95–1,14 · Flamme 1,01–1,10 · Tesla 1,04–1,14 | Auftrag Tesla/Mörser |
 | Messingküste `SOLID_M` / Kette C statt B (Forschung früh) | S 13 ♥, 27,9 Min. / N W12 | Kette C (160 FP nach Kette B) kommt zu spät, 2 Flammen ohne Schaden |
 | Klassisch Kohlental `SOLID_D`, Schaden je Gold | Flamme 271 · Mörser 183 · Armbrust 128 · Tesla 42 | Flamme stark, aber in keinem Kampagnen-Bot |
-
-## 2026-11-30 05:00 – v0.38.0, Armbrust-Ausbau (Game-Agent, nach Balance-Auftrag)
-
-Armbrust: Doppelmagazin 20 Gold / `interval` ×0,6, Dreifachlauf 25 Gold / ×0,65, Langer Lauf 25 Gold. Messingküste Kampagne: Panzerkäfer ab Welle 12 (6/6/10/12), klassisch `hpRamp` 2 → 1,96.
-
-| Karte | `spend` Normal | `mixed` Normal | Eisern (10 ♥) | Befund |
-|---|---|---|---|---|
-| Kohlental | S 18 ♥ (vorher 14) | S 5 ♥ (vorher N W14) | S 8 ♥ | Ziel erreicht |
-| Messingküste | S 13 ♥ | N W12 | S 3 ♥ | Nur Armbrüste + Ausbau: N W14 (ohne Käfer S 14 ♥) |
-| Kupferschlucht | S 19 ♥ | N W10 | S 9 ♥ | |
-| Rostfluss | S 12 ♥ | N W12 | S 2 ♥ | |
-| Eisenkessel | S 13 ♥ | N W12 | S 3 ♥ (vorher N W14) | |
-
-Befund: Auf Karte 2–5 verliert `mixed`, weil der Bot Armbrüste ausbaut statt Mörser und Tesla zu bauen (Bot-Logik, kein Spielfehler). Mörser und Tesla mit derselben Frage noch offen. Klassisch Messingküste 40 Wellen: S 8 ♥, 79 Min.
-
-## 2026-11-30 04:58 – v0.37.0, Kampagne Normal, Seeds 1–5 (alle gleich)
-
-| Karte | passiv | Liste ohne Ausbau | Liste + Ausbau (`spend`) | erst Ausbau (`mixed`) | 6 Türme + Ausbau | 1. Lebensverlust |
-|---|---|---|---|---|---|---|
-| Kohlental | N W3 | S 4 ♥, 23,8 Min., 504 Gold übrig | S 14 ♥, 22,9 Min. | N W14 (15 T / 30 St.) | N W10 | W14 (Boss) |
-| Messingküste | N W3 | S 14 ♥, 27,4 Min. | S 14 ♥, 27,4 Min. | N W14 | N W10 | W10 |
-| Kupferschlucht | N W3 | N W14, 790 Gold übrig | S 19 ♥, 22,1 Min. | N W9 | N W10 | W7 |
-| Rostfluss | N W3 | N W15, 983 Gold übrig | S 15 ♥, 24,7 Min. | N W9 | N W10 | W7 |
-| Eisenkessel | N W3 | N W14, 551 Gold übrig | S 10 ♥, 23,3 Min. | N W12 | N W9 | W8 |
-
-Befund: Bei gleichem Turm-Gold verliert „erst Ausbau“ gegen „erst Turm“ (Kohlental 1600 vs. 1550 Gold). Kein Kampagnen-Bot nutzt den Flammenwerfer (Karte 2–5 frei). Kohlental Welle 1–13 ohne Lebensverlust.
