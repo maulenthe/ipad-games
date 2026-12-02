@@ -7,6 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Art, 2026-12-02) Befund: Turm-Panel Armbrust, Welle 1, 1180 × 820 (v0.76.6). Der Bereich „Ausbau“ ist 31 px zu hoch. Unten verdeckt „▾ mehr“ die Zeile „+1 Werkstatt“. Die Kosten „75 Gold“ sind nur halb sichtbar. Der gesperrte Knopf „Langer Lauf · 🔒 nach Welle 4“ nennt keinen Preis. Ich kann den Ausbau nicht vorplanen. Erwartung: Beide Ausbau-Spalten mit Preis und Ketten-Bedarf sind ohne Scrollen sichtbar (Design-Grundsatz 8). Vorschlag: Zeige im gesperrten Knopf Sperre und Preis („🔒 Welle 4 · 120 Gold“). Kürze den Ketten-Block je Spalte auf zwei Zeilen: „Kette 82 → 91/min · zu wenig“ und darunter Icons mit Kosten „+1 Sägewerk +1 Werkstatt · 75 Gold“.
 
 
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
