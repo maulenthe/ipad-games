@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.75.0 – 2026-12-02 · Der Kommandant: Talentbaum im Hauptmenü
+- **Neuer Knopf „Kommandant“ im Hauptmenü:** Jeder Stern der Kampagne gibt 1 Talentpunkt (TP). Der Knopf zeigt, wie viele TP frei sind.
+- **Talentbaum mit 3 Ästen:** Logistik, Industrie und Feuerkraft mit je 5 Talenten. Jedes Talent zeigt Kosten und Wirkung als Zahl vorher → nachher (z. B. „Netzradius HQ: 4 → 4,5 Felder“). Ein Talent braucht das Talent darüber; gesperrte Talente tragen ein Schloss.
+- **Neu verteilen kostet nichts:** Tippe auf ein gewähltes Talent, dann bekommst du seine TP zurück (mit den Talenten darunter). „Neu verteilen“ gibt alle TP zurück. Eine laufende Partie behält ihre Talente; neue gelten ab der nächsten Partie.
+- **Kampagne:** An jedem freien Stern steht „+1 TP“. Nach einem Sieg mit neuen Sternen sagt die Endbilanz „+N Talentpunkte“.
+- Ohne Talente spielt sich die Kampagne genau wie vorher.
+
 ## v0.74.0 – 2026-12-02 · Der Kommandant bekommt Talente (Teil 1: Regeln)
 - **Talentbaum (v1.1) in der Simulation:** Jeder Stern der Kampagne gibt 1 Talentpunkt. 3 Äste mit je 5 Talenten: **Logistik** (Flinke Träger, Weites Netz, Volle Türme, Großer Umschlag, Feldbahn), **Industrie** (Startkapital, Gute Werkzeuge, Günstige Rohstoffe, Feldlabor, Voller Rückbau) und **Feuerkraft** (Drill, Größere Magazine, Scharfe Augen, Günstiger Ausbau, Ersatzmagazin).
 - Eine Partie behält die Talente von ihrem Start. Preise in der Bauleiste, Reichweiten und Netzradien zeigen die Werte mit Talenten.

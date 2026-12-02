@@ -1,0 +1,43 @@
+// Kommandant (v1.1, VISION §0.3): the menu model of the talent tree – points from stars, states, Vorher/Nachher.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { commanderModel, nodeDelta } from '../src/commander.js';
+
+const stars = {
+  kohlental: { normal: { win: true, lives: true, challenge: true } },
+  messingkueste: { normal: { win: true, lives: true, challenge: false } },
+  kupferschlucht: { normal: { win: true, lives: false, challenge: false } },
+};
+
+test('Modell: TP aus Sternen, verteilt und frei; 3 Äste in fester Reihenfolge', () => {
+  const m = commanderModel(stars, { quickCarriers: true, wideNet: true });
+  assert.equal(m.points, 6);
+  assert.equal(m.spent, 3);
+  assert.equal(m.free, 3);
+  assert.deepEqual(m.branches.map((b) => b.name), ['Logistik', 'Industrie', 'Feuerkraft']);
+  assert.equal(m.branches[0].spent, 3);
+});
+
+test('Jeder Knoten zeigt Zustand, Kosten, Grund und eine Vorher/Nachher-Zahl', () => {
+  const m = commanderModel(stars, { quickCarriers: true, wideNet: true });
+  const n = Object.fromEntries(m.branches.flatMap((b) => b.nodes).map((x) => [x.id, x]));
+  assert.equal(n.quickCarriers.state, 'on');
+  assert.equal(n.fullTowers.state, 'open');
+  assert.equal(n.bigHub.state, 'locked');
+  assert.match(n.bigHub.need, /Wähle zuerst „Volle Türme“/);
+  assert.equal(commanderModel(stars, { quickCarriers: true, wideNet: true, fullTowers: true, startGold: true }).branches[1].nodes[1].need, 'Dir fehlen 2 TP.');
+  for (const id of Object.keys(CONFIG.commander.nodes)) {
+    const d = nodeDelta(id);
+    assert.ok(d && d.before !== d.after, `${id}: keine Wirkung in der Vorschau`);
+    assert.match(d.text, /→/);
+  }
+  assert.equal(nodeDelta('wideNet').text, '4 → 4,5 Felder');
+  assert.equal(nodeDelta('fullRefund').text, '70 → 100 %');
+});
+
+test('Ohne Sterne: 0 TP, alles erste Knoten „zu wenig TP“', () => {
+  const m = commanderModel({}, {});
+  assert.equal(m.points, 0);
+  for (const br of m.branches) assert.equal(br.nodes[0].state, 'poor');
+});

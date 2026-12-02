@@ -3,6 +3,16 @@
 Feste Begriffe für Spieltexte, Doku, Backlog und Berichte (STANDARDS §10).
 Verwende jeden Begriff nur in dieser Bedeutung. Verwende keine Synonyme. Ergänze neue Begriffe hier, bevor du sie verwendest.
 
+## Kommandant (v1.1)
+
+| Begriff | Bedeutung | Nicht verwenden |
+|---|---|---|
+| **Kommandant** | Bildschirm im Hauptmenü mit dem Talentbaum. | Held, Profil |
+| **Talentpunkt (TP)** | 1 Stern der Kampagne = 1 TP. Bezahlt Talente. | Skillpunkt, Punkt |
+| **Talent** | Ein Knoten im Talentbaum mit fester Wirkung für die ganze Partie. | Skill, Perk, Bonus |
+| **Ast** | Eine Spalte des Talentbaums: Logistik, Industrie oder Feuerkraft. | Zweig, Pfad (Pfad = Weg der Gegner) |
+| **Neu verteilen** | Alle TP zurückgeben, ohne Kosten. | Zurücksetzen, Reset |
+
 ## Karte
 
 | Begriff | Bedeutung | Nicht verwenden |

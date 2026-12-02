@@ -1341,6 +1341,12 @@ export function createUI(root, handlers) {
       m.last ? titleBtn('Letzte Partie ansehen', m.last, () => handlers.onLastMatch()) : '',
       el('button', { class: 'title-btn', onclick: () => openCampaign(() => closeModal()) },
         el('b', {}, 'Kampagne'), el('span', { class: 'title-stars' }, stars(1, 1), ` ${m.stars.got} von ${m.stars.max} Sternen · ${m.diffName}`)),
+      // v1.1 (VISION §0.3): the commander with the talent tree; the sub line says how many points wait.
+      el('button', { class: `title-btn cmd-btn${m.talents.free > 0 ? ' has-free' : ''}`, onclick: () => openCommander(() => { closeModal(); renderTitle(); }) },
+        el('b', {}, 'Kommandant'),
+        el('span', {}, m.talents.points === 0 ? 'Talente: Jeder Stern gibt 1 Talentpunkt'
+          : m.talents.free > 0 ? el('em', { class: 'tp-free' }, `${m.talents.free} TP frei`) : `${m.talents.spent} TP verteilt`,
+        m.talents.points > 0 && m.talents.free > 0 ? ` · ${m.talents.spent} von ${m.talents.points} verteilt` : '')),
       el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
       el('p', { class: 'diff-blurb' }, blurb),
       el('div', { class: 'title-row' },
@@ -1359,6 +1365,53 @@ export function createUI(root, handlers) {
     title.classList.add('hidden');
     root.classList.remove('in-title');
     titleOpen = false;
+  }
+
+  /**
+   * Kommandant (v1.1, VISION §0.3): the talent tree as 3 columns (branch = column), nodes from top to bottom joined by
+   * a line. Each node shows cost, effect as before → after and its state (taken, open, too few TP, locked with a
+   * padlock). Tap = take or give back (with the nodes below). „Neu verteilen“ gives back every point, free of cost.
+   */
+  function openCommander(back) {
+    const body = el('div', { class: 'cmd-tree' });
+    const head = el('div', { class: 'cmd-head' });
+    const note = el('p', { class: 'cmd-note' }, '');
+    const reset = el('button', { class: 'btn', onclick: () => { handlers.onTalentReset(); render('Alle Punkte sind wieder frei.'); } }, 'Neu verteilen');
+    function render(msg = '') {
+      const m = handlers.commanderModel();
+      const pct = m.points ? Math.round((m.spent / m.points) * 100) : 0;
+      head.replaceChildren(
+        el('div', { class: 'cmd-tp' },
+          el('b', {}, `TP: ${m.spent} von ${m.points} verteilt`),
+          el('span', { class: 'cmd-bar', 'aria-hidden': 'true' }, el('i', { style: `width:${pct}%` })),
+          el('span', { class: 'muted' }, m.free > 0 ? `${m.free} frei` : m.points ? 'alle verteilt' : 'Hol Sterne in der Kampagne')),
+        reset);
+      reset.disabled = m.spent === 0;
+      body.replaceChildren(...m.branches.map((br) => el('div', { class: `cmd-col cmd-${br.id}` },
+        el('div', { class: 'cmd-col-head' }, iconCanvas(br.icon, 30), el('b', {}, br.name), el('span', { class: 'muted' }, `${br.spent} / 12 TP`)),
+        ...br.nodes.map((n) => el('button', {
+          class: `cmd-node ${n.state}`,
+          'aria-label': `${n.name}, ${n.cost} TP, ${n.state === 'on' ? 'gewählt' : n.state === 'open' ? 'wählbar' : 'gesperrt'}`,
+          onclick: () => {
+            if (n.state === 'on' || n.state === 'open') { handlers.onTalent(n.id); render(n.state === 'on' ? `„${n.name}“ zurückgegeben.` : `„${n.name}“ gewählt.`); }
+            else render(n.need);
+          },
+        },
+        el('span', { class: 'cmd-cost' }, n.state === 'locked' ? lockIcon() : n.state === 'on' ? '✓' : String(n.cost)),
+        el('span', { class: 'cmd-txt' },
+          el('b', {}, n.name, el('small', {}, ` · ${n.cost} TP`)),
+          el('span', { class: 'cmd-desc' }, n.desc),
+          n.delta ? el('span', { class: 'cmd-delta' }, `${n.delta.label}: `, el('b', {}, n.delta.text)) : ''))))));
+      note.textContent = msg || (handlers.matchRunning() ? 'Die laufende Partie behält ihre Talente. Neue Talente gelten ab der nächsten Partie.' : 'Tippe auf ein Talent, um es zu wählen oder zurückzugeben.');
+    }
+    openModal(
+      el('h2', {}, 'Kommandant'),
+      el('p', { class: 'muted' }, 'Jeder Stern der Kampagne gibt 1 Talentpunkt (TP). Ein Talent braucht das Talent darüber. Neu verteilen kostet nichts.'),
+      head, body, note,
+      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück')),
+    );
+    panelClass('cmd');
+    render();
   }
 
   /**
@@ -1423,16 +1476,18 @@ export function createUI(root, handlers) {
         badge.replaceChildren(look === 'locked' ? lockIcon() : look === 'won' ? '✓' : '');
         st.replaceChildren(markStars(m.marks[id], true));
         const k = m.marks[id] ?? {};
+        // v1.1: a free star shows the talent point it brings (VISION §0.3).
+        const tp = (on) => (on ? '' : el('em', { class: 'tp' }, ' +1 TP'));
         chal.replaceChildren(
-          el('span', { class: k.lives ? 'on' : '' }, `★ Sieg mit mindestens ${m.lives[id]} Leben`),
-          m.challenge ? el('span', { class: k.challenge ? 'on' : '' }, `★ Herausforderung: ${m.challenge}`) : '');
+          el('span', { class: k.lives ? 'on' : '' }, `★ Sieg mit mindestens ${m.lives[id]} Leben`, tp(k.lives)),
+          m.challenge ? el('span', { class: k.challenge ? 'on' : '' }, `★ Herausforderung: ${m.challenge}`, tp(k.challenge)) : '');
         info.replaceChildren(...(m.unlocked ? [`Rekord (${l.name}): ${m.records[id]}`] : [lockIcon(), `Gesperrt: Gewinne zuerst ${m.lockedBy}.`]));
       }
       label();
     }
     openModal(
       el('h2', {}, 'Kampagne'),
-      el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Sterne: Sieg, wenig Leben verloren und die Herausforderung der Karte.'),
+      el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Sterne: Sieg, wenig Leben verloren und die Herausforderung der Karte. Jeder Stern gibt 1 Talentpunkt für den Kommandanten.'),
       el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },
@@ -1723,6 +1778,8 @@ export function createUI(root, handlers) {
     const camp = S ? el('div', { class: 'end-stars' },
       el('div', { class: 'star-list' }, ...reveal.rows.map(starRow)),
       later(el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`)),
+      // v1.1: new stars are new talent points – the commander waits in the main menu.
+      S.total > S.prev ? later(el('span', { class: 'badge new tp-gain' }, `+${S.total - S.prev} ${S.total - S.prev === 1 ? 'Talentpunkt' : 'Talentpunkte'} · Kommandant im Hauptmenü`)) : '',
       ...(opts.unlocked ?? []).map((n) => later(el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`)))) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
     // QA 2026-11-30: one main reason with the icon of the building to build, no contradicting tips.

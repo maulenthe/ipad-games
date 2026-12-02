@@ -5,7 +5,8 @@ import { createState, step, isOver } from './sim/state.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
-import { buildCost, talentAdd, talentMul, validTalents, talentPoints } from './sim/talents.js';
+import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
+import { commanderModel } from './commander.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
@@ -344,6 +345,7 @@ function titleModel() {
     diffName: l.name,
     levels: CONFIG.difficulty.order.map((d) => level(d)),
     stars: starTotal(meta.stars, l.id),
+    talents: commanderModel(meta.stars, meta.talents),
   };
 }
 
@@ -369,6 +371,16 @@ const ui = createUI(document.getElementById('ui'), {
   currentDifficulty: () => meta.difficulty,
   onDifficulty(id) { meta.difficulty = difficultyId(id); saver.saveMeta(meta); },
   titleModel,
+  // v1.1 Kommandant (VISION §0.3): the tree, take/give back a talent, give back all. Saved in meta.talents.
+  commanderModel: () => commanderModel(meta.stars, meta.talents),
+  onTalent(id) {
+    meta.talents = validTalents(toggleTalent(meta.talents, talentPoints(meta.stars), id), talentPoints(meta.stars));
+    saver.saveMeta(meta);
+  },
+  onTalentReset() {
+    meta.talents = {};
+    saver.saveMeta(meta);
+  },
   onContinue: () => closeTitle(),
   onLastMatch() {
     closeTitle();
