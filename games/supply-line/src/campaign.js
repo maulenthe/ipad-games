@@ -232,3 +232,15 @@ export function livesStarText(from, to, lives, startLives) {
   }
   return null;
 }
+
+/**
+ * QA 2026-12-02: the three star goals of a campaign map in star order (victory, lives, challenge), each worth one
+ * talent point. [{ key, text }]; without a challenge only two rows.
+ */
+export function starRows(lives, challenge) {
+  return [
+    { key: 'win', text: 'Sieg' },
+    { key: 'lives', text: `Mindestens ${lives} Leben` },
+    ...(challenge ? [{ key: 'challenge', text: `Herausforderung: ${challenge}` }] : []),
+  ];
+}

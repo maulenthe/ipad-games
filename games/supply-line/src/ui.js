@@ -7,7 +7,7 @@ import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
-import { starReveal, cardState, countMarks } from './campaign.js';
+import { starReveal, cardState, countMarks, starRows } from './campaign.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -1564,17 +1564,17 @@ export function createUI(root, handlers) {
         st.replaceChildren(markStars(m.marks[id], true));
         const k = m.marks[id] ?? {};
         // v1.1: a free star shows the talent point it brings (VISION §0.3).
-        const tp = (on) => (on ? '' : el('em', { class: 'tp' }, ' +1 TP'));
-        chal.replaceChildren(
-          el('span', { class: k.lives ? 'on' : '' }, `★ Sieg mit mindestens ${m.lives[id]} Leben`, tp(k.lives)),
-          m.challenge ? el('span', { class: k.challenge ? 'on' : '' }, `★ Herausforderung: ${m.challenge}`, tp(k.challenge)) : '');
+        // QA 2026-12-02: three stars, three rows – each with its talent point; „+1 TP“ never breaks.
+        const row = (on, text) => el('span', { class: `star-row${on ? ' on' : ''}` }, el('span', {}, `★ ${text}`),
+          on ? '' : el('em', { class: 'tp' }, '+1 TP'));
+        chal.replaceChildren(...starRows(m.lives[id], m.challenge).map((r) => row(!!k[r.key], r.text)));
         info.replaceChildren(...(m.unlocked ? [`Rekord (${l.name}): ${m.records[id]}`] : [lockIcon(), `Gesperrt: Gewinne zuerst ${m.lockedBy}.`]));
       }
       label();
     }
     openModal(
       el('h2', {}, 'Kampagne'),
-      el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Sterne: Sieg, wenig Leben verloren und die Herausforderung der Karte. Jeder Stern gibt 1 Talentpunkt für den Kommandanten.'),
+      el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Jeder Stern gibt 1 Talentpunkt für den Kommandanten.'),
       el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },

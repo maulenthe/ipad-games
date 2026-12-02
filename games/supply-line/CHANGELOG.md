@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.15 – 2026-12-02 · Drei Sterne, drei Ziele
+- **Jeder Stern hat seine Zeile:** Im Fenster „Kampagne“ stehen je Karte drei Ziele: „★ Sieg“, „★ Mindestens 15 Leben“ und „★ Herausforderung: …“. Jedes zeigt rechts seinen Talentpunkt „+1 TP“. Du zählst 3 TP je Karte, wie die 3 Sterne.
+- „+1 TP“ bricht nicht mehr um. Die Ziel-Spalte ist breiter, alle 5 Karten passen weiter ohne Scrollen auf den Bildschirm (1180 × 820).
+- Der Kopf des Fensters ist kürzer: „Jeder Stern gibt 1 Talentpunkt für den Kommandanten.“
+
 ## v0.76.14 – 2026-12-02 · Nachschub als Balken
 - **Bedarf und Herstellung auf einen Blick:** Fehlt in der Wellen-Vorschau Munition, zeigt ein Balken „Bolzen/min“. Grün ist, was deine Kette macht. Rot ist die Lücke bis zum Strich. Der Strich ist der Bedarf der nächsten Welle. Daneben steht kurz „60 von 201 −141“.
 - **Der Rat im Balken:** Rät die Vorschau Fabriken, zeigt eine helle Linie die Herstellung nach dem Bau („mit Bau 240 ✓“). Reicht der Bau, geht die Linie über den Strich.

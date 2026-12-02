@@ -796,7 +796,7 @@ textarea {
 .panel.maps { width: min(980px, 96vw); max-height: 96vh; }
 .map-cards { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
 .maps .map-card {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(250px, 34%); grid-template-rows: auto auto 1fr;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(385px, 42%); grid-template-rows: auto auto 1fr;
   column-gap: 14px; row-gap: 2px; padding: 6px 12px 6px 6px; align-items: start;
 }
 .maps .map-card .pic-box { grid-column: 1; grid-row: 1 / 4; align-self: center; position: relative; display: block; line-height: 0; }
@@ -1014,7 +1014,7 @@ textarea {
 @media (prefers-reduced-motion: reduce) { .end-stars .reveal, .end-stars .star-row.fresh i { animation: none; } }
 /* Politur-Pass: on the end screen the three stars stand in one row, so the statistics fit at 1180×820. */
 .end-stars .star-list { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 22px; }
-.card-chal { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
+.card-chal { display: flex; flex-direction: column; gap: 1px; font-size: 13px; line-height: 1.25; color: var(--muted); }
 .card-chal .on { color: var(--gold); }
 /* QA 2026-11-30: locked maps show their star goals too (grey), so the next challenge is known before. */
 .map-card.locked .card-chal { opacity: .8; }
@@ -1201,5 +1201,8 @@ textarea {
 .title-btn.cmd-btn .cmd-btn-txt { display: flex; flex-direction: column; gap: 2px; font-size: 19px; color: var(--text); }
 .title-btn.cmd-btn .tp-free { font-style: normal; font-weight: 700; color: var(--gold); }
 .title-btn.cmd-btn.has-free { border-color: var(--brass); }
-.card-chal .tp { font-style: normal; color: var(--gold); font-weight: 600; }
+.card-chal .tp { font-style: normal; color: var(--gold); font-weight: 600; white-space: nowrap; flex: none; }
+/* QA 2026-12-02: one row per star – text left, „+1 TP“ right and never broken. */
+.card-chal .star-row { display: flex; align-items: baseline; gap: 8px; }
+.card-chal .star-row > span { flex: 1; min-width: 0; }
 .end-stars .tp-gain { align-self: flex-start; }
