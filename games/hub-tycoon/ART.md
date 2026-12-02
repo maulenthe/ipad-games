@@ -3,6 +3,8 @@
 **Leitbild: „Streckennetz auf Kartenpapier“** (Richtung Mini Metro): heller, ruhiger Hintergrund, kräftige Routenfarben,
 viel Weißraum, perfekte Lesbarkeit. Elegant, aufgeräumt, fast wie ein Designplakat.
 
+Flugzeugkarten zeigen zuerst das Bild und die Modelldaten. Die Markierung für Kauf, Leasing oder Hangar steht mit Abstand im rechten Bereich.
+
 Vergleiche die Airline-Profile in zwei Karten mit festen Zeilen. Symbole kennzeichnen Buchungen und Ticketerlös. Ein Balken zeigt den Ruf nach vier Wochen.
 
 ## Palette (`src/theme.js`)
@@ -18,7 +20,7 @@ Vergleiche die Airline-Profile in zwei Karten mit festen Zeilen. Symbole kennzei
 | Panels | Weiß `#ffffff`, Schatten weich, Text `#2b2d31` | |
 
 Das Meer erhält einen kühlen Verlauf und dünne Kartenlinien. Gelände und Küsten behalten den ruhigen Papierstil.
-Eine gestrichelte Linie zeigt den empfohlenen Anschluss einer neuen Stadt. Ein Ausrufezeichen markiert den Flughafen, bis ein Flugzeug die Route bedient. Der Stadthinweis bleibt einzeilig. Eine laufende Anschlussfrist steht in einem roten Feld. Neue Städte melden sich auf Weiß mit anthrazitfarbener Schrift und einem Punkt in der Stadtfarbe.
+Eine gestrichelte Linie zeigt den empfohlenen Anschluss einer neuen Stadt. Ein Ausrufezeichen markiert den Flughafen, bis ein Flugzeug die Route bedient. Der Stadthinweis bleibt einzeilig. Eine laufende Anschlussfrist steht in einem roten Feld. Neue Städte melden sich auf Weiß mit anthrazitfarbener Schrift und einem Punkt in der Stadtfarbe. Ist die Anschlussfrist derselben Stadt sichtbar, ersetzt sie die Meldung unten.
 Für Schatten, Verläufe und Flughafen-Ausbau nutze `src/drawing.js`. Die Palette steht in `src/theme.js`.
 Die Bild-KI erzeugt aus `assets/requests.json` transparente Sprites im Stil aus `assets/style.txt`.
 Die Herkunft steht nach der Erzeugung in `assets/ASSETS.md`. Zeichne Flugzeuge und Flughäfen auf Canvas, solange ein Sprite fehlt.

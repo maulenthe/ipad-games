@@ -5,6 +5,7 @@ import { int, money } from './sim/format.js';
 import { CITY } from './sim/geo.js';
 import { profileForecast } from './sim/route-forecast.js';
 import { destinationColor } from './shapes.js';
+import { arrivalCoveredByNotice } from './sim/city-rhythm.js';
 
 export const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -119,12 +120,17 @@ export function createUI(root, handlers) {
   root.append(toast, weekBand, dev);
   let bandTimer = 0;
   let toastTimer = 0;
+  let toastCityId;
   function showToast(text, cityId) {
+    toastCityId = cityId;
     toast.classList.toggle('city-toast', Boolean(cityId));
     toast.replaceChildren(...(cityId ? [cityDot(cityId), text] : [text]));
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      toastCityId = undefined;
+    }, 2400);
   }
 
   // --- Modal ---------------------------------------------------------------
@@ -379,6 +385,12 @@ export function createUI(root, handlers) {
       }));
     },
     setScenario(progress, minute, city, rival) {
+      if (arrivalCoveredByNotice(city, toastCityId)) {
+        toast.classList.remove('show');
+        toast.replaceChildren();
+        clearTimeout(toastTimer);
+        toastCityId = undefined;
+      }
       const key = JSON.stringify([progress, minute, city, rival]);
       if (objectiveKey === key) return;
       objectiveKey = key;

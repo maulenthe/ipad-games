@@ -17,7 +17,7 @@ import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, sce
 import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
 import { clockFactor, openingGoal } from './sim/early-game.js';
-import { cityNotice } from './sim/city-rhythm.js';
+import { arrivalCoveredByNotice, cityArrivalText, cityNotice } from './sim/city-rhythm.js';
 import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
@@ -281,11 +281,10 @@ function dateText() {
   return `Jahr ${year + 1} · Woche ${(week % CONFIG.time.weeksPerYear) + 1}`;
 }
 
-function updateHud() {
+function updateHud(notice = cityNotice(state)) {
   const lw = state.lastWeek;
   const rep = Math.round(state.reputation);
   const warning = bankruptcyWarning(state);
-  const notice = cityNotice(state);
   ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state), notice, rivalNotice(state));
   if (started && !scenarioFor(state.mode) && state.company.best > (meta.freeCompanyBest ?? 0)) {
     meta.freeCompanyBest = state.company.best;
@@ -435,11 +434,11 @@ function updateTutorial() {
   ui.showTutorial(text, meta.step, target?.selector, points, canContinue, tutorialSteps(state).length);
 }
 
-function showEvents() {
+function showEvents(notice) {
   for (const e of state.events) {
     if (e.id <= lastEventId) continue;
     lastEventId = e.id;
-    ui.showToast(e.text, e.cityId);
+    if (!arrivalCoveredByNotice(notice, e.cityId)) ui.showToast(e.text, e.cityId);
   }
 }
 
@@ -552,8 +551,9 @@ const loop = createLoop({
     const now = performance.now();
     if (now - uiTimer > 200) {
       uiTimer = now;
-      showEvents();
-      updateHud();
+      const notice = cityNotice(state);
+      showEvents(notice);
+      updateHud(notice);
       updatePanels();
       showWeekChange();
       updateReportBadge();
@@ -615,7 +615,20 @@ window.__smoke = () => {
   const dt = 1 / CONFIG.sim.tickRate;
   for (let i = 0; i < 12 * state.secondsPerDay * CONFIG.sim.tickRate; i++) step(state, dt);
   select({ kind: 'route', id: state.routes[0].id });
-  updateHud();
+  const notice = cityNotice(state);
+  showEvents(notice);
+  const arrivalToast = document.querySelector('.toast.city-toast.show');
+  if (notice?.open && arrivalToast?.textContent === cityArrivalText(CITY[notice.id])) {
+    throw new Error(`Duplicate city notice: ${notice.id}`);
+  }
+  updateHud(notice);
+  for (const badge of document.querySelectorAll('.route-model-badge')) {
+    const card = badge.closest('.route-model').getBoundingClientRect();
+    const mark = badge.getBoundingClientRect();
+    if (mark.left - card.left < 6 || card.right - mark.right < 6) {
+      throw new Error(`Aircraft badge touches the card edge: ${badge.textContent}`);
+    }
+  }
   for (const button of document.querySelectorAll('.hud-bar button')) {
     if (button.hidden) continue;
     const { left, right, top, bottom, width, height } = button.getBoundingClientRect();

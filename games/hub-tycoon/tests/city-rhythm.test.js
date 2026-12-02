@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { cityNotice, nextCityAnnouncement, nextConnectionNotice } from '../src/sim/city-rhythm.js';
+import { arrivalCoveredByNotice, cityNotice, nextCityAnnouncement, nextConnectionNotice } from '../src/sim/city-rhythm.js';
 import { capacity, queueStatus } from '../src/sim/demand.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { createNewGame, pushEvent, SAVE_VERSION, waitingTotal } from '../src/sim/state.js';
@@ -37,6 +37,18 @@ test('the notice prioritizes an open connection deadline over the next city open
   runDays(state, arrivalInterval);
   assert.equal(nextConnectionNotice(state), null);
   assert.deepEqual(cityNotice(state), { id: 'MUC', days: 3 });
+});
+
+test('only the visible deadline for the same city covers its arrival message', () => {
+  const state = createNewGame('network', 17);
+  runDays(state, rhythm.firstDay - rhythm.announceDays);
+  assert.equal(arrivalCoveredByNotice(cityNotice(state), 'AMS'), false, 'an announcement has no deadline yet');
+  runDays(state, rhythm.announceDays);
+  const notice = cityNotice(state);
+  assert.equal(arrivalCoveredByNotice(notice, 'AMS'), true);
+  assert.equal(arrivalCoveredByNotice(notice, 'MUC'), false, 'another city still gets an arrival message');
+  assert.equal(arrivalCoveredByNotice(notice, undefined), false, 'other messages stay visible');
+  assert.equal(arrivalCoveredByNotice(null, 'AMS'), false);
 });
 
 test('city arrivals include the marker id and a version 23 save keeps every pending day and notification', () => {

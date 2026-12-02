@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.33.1 · 2026-12-02 · Lies Anschlussfrist und Leasing auf einen Blick
+
+- Die Anschlussfrist in der Kopfleiste ersetzt die Ankunftsmeldung derselben Stadt.
+- Die Flugzeugkarte zeigt das Modell, Sitze und Reichweite links. Rechts bleibt Platz für „Bei Leasing“ und „Bei Kauf“.
+
 ## v0.33.0 · 2026-12-02 · Wähle dein Profil nach Flottengröße
 
 - Vergleiche Billig und Premium vor der Wahl. Sieh das Routenergebnis mit einem und mit zwei Flugzeugen. Der Preis des zweiten Flugzeugs steht beim Vergleich.
