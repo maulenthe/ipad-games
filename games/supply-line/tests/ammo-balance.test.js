@@ -73,7 +73,7 @@ test('QA 2026-12-01: when short, the balance names what closes the gap and how m
   assert.equal(saw.fix, undefined);
   // First crossbow without a chain: sawmill + workshop together bring 60 bolts a minute.
   const first = ammoBalance(s, 'crossbow');
-  assert.deepEqual(first.fix, { types: ['sawmill', 'boltshop'], gain: 60 });
+  assert.deepEqual(first.fix, { types: ['sawmill', 'boltshop'], counts: [1, 1], gain: 60, cost: 75 });
   build(s, 'sawmill', 11, 7);
   build(s, 'boltshop', 10, 9);
   for (const [c, r] of [[9, 5], [7, 11], [7, 6]]) build(s, 'crossbow', c, r);

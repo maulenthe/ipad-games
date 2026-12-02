@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.73.0 – 2026-12-02 · Ein Bedarf, ein Rat mit Menge und Preis
+- **Der Bedarf wandert nicht mehr:** Die Prognose spielt die nächste Welle ein zweites Mal mit vollen Türmen und misst, wie viel Munition sie dann verschießen. Diese eine Zahl steht in der Wellen-Vorschau („Braucht ca. 228 Bolzen/min“), im Bau-Hinweis („Bedarf im Kampf“) und auf der Ausbau-Karte („Bedarf“). Baust du nur mehr Sägewerke und Werkstätten, bleibt der Bedarf gleich – nur die Herstellung steigt.
+- **Der Rat nennt Menge und Preis:** Bei einer großen Lücke steht da zum Beispiel „Zu wenig Bolzen: +3 Sägewerke, +2 Werkstätten (180 Gold)“. Reicht dein Gold nicht, steht dabei, wie viel fehlt. Bei einer kleinen Lücke bleibt der eine Schritt („baue ein Sägewerk“).
+- Bau-Hinweis und Ausbau-Karte zeigen dieselbe Menge mit Preis.
+
 ## v0.72.3 – 2026-12-02 · Lernkarten mit passender Überschrift
 - **Die Überschrift passt zum Tipp:** Auf den Lernkarten „Neu: …“ steht „Wann?“ nur noch, wenn der Tipp einen Zeitpunkt nennt (Kohlental). Kupferschlucht, Rostfluss und Eisenkessel zeigen „So geht’s:“, weil ihr Tipp sagt, wie du baust.
 

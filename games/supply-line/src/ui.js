@@ -6,7 +6,7 @@ import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
-import { chainStages, balanceLevel } from './sim/supply.js';
+import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks } from './campaign.js';
 import { previewSummary, previewRow, coverGoldText } from './wavebar.js';
 
@@ -66,8 +66,8 @@ function renderBalance(box, b) {
   if (short && b.fix) {
     const closes = madeTo + b.fix.gain >= needTo;
     rows.push(el('div', { class: `bal-fix${closes ? '' : ' part'}` }, el('span', { class: 'bal-arrow' }, '→'),
-      ...b.fix.types.map((t) => el('span', { class: 'bal-b' }, iconCanvas(t, 18), `+1 ${CONFIG.buildings[t].short ?? CONFIG.buildings[t].name}`)),
-      el('b', {}, `+${b.fix.gain}/min`), closes ? '' : el('small', {}, 'reicht noch nicht')));
+      ...b.fix.types.map((t, i) => el('span', { class: 'bal-b' }, iconCanvas(t, 18), fixPart(t, b.fix.counts?.[i] ?? 1))),
+      el('b', {}, `+${b.fix.gain}/min`), closes ? el('small', {}, priceText(b.fix.cost, b.gold)) : el('small', {}, 'reicht noch nicht')));
   }
   if (tight) rows.push(el('div', { class: 'bal-note' }, `Prognose Welle ${b.nextWave}: Nachschub reicht. Auf Dauer zu wenig.`));
   box.replaceChildren(head, ...rows);
@@ -75,6 +75,12 @@ function renderBalance(box, b) {
   box.classList.toggle('tight', tight);
   box.classList.toggle('idle', idle);
   box.classList.remove('hidden');
+}
+
+/** QA 2026-12-02 (Rostfluss W14): price of a fix, with the missing gold („180 Gold, fehlen 40“). */
+export function priceText(cost, gold) {
+  const lack = gold == null ? 0 : cost - gold;
+  return lack > 0 ? `${cost} Gold, fehlen ${lack}` : `${cost} Gold`;
 }
 
 function goodIcon(good, size = 18) {
@@ -263,7 +269,8 @@ export function chainView(c) {
   if (!c || !(c.withUp > c.need)) return null;
   const short = c.withUp > c.made;
   const fix = short && c.fix?.types.length
-    ? { types: c.fix.types.map((t) => ({ type: t, name: CONFIG.buildings[t].short ?? CONFIG.buildings[t].name })), gain: c.fix.gain }
+    ? { types: c.fix.types.map((t, i) => ({ type: t, name: CONFIG.buildings[t].short ?? CONFIG.buildings[t].name, text: fixPart(t, c.fix.counts?.[i] ?? 1) })),
+      gain: c.fix.gain, cost: c.fix.cost }
     : null;
   return { good: c.good, made: c.made, from: c.need, to: c.withUp, short, fix };
 }
@@ -276,7 +283,7 @@ function upChainRow(c) {
     el('div', { class: 'uc-row' }, goodIcon(v.good, 14), el('span', {}, 'Kette'), el('b', {}, `${v.made}/min`)),
     el('div', { class: 'uc-row' }, el('span', {}, 'Bedarf'), el('b', { class: 'to' }, `${v.from} → ${v.to}`)),
     el('div', { class: 'uc-fix' }, el('em', {}, v.short ? 'zu wenig' : 'reicht'),
-      ...(v.fix ? ['→', ...v.fix.types.map((t) => el('span', {}, iconCanvas(t.type, 14), `+1 ${t.name}`))] : [])));
+      ...(v.fix ? ['→', ...v.fix.types.map((t) => el('span', {}, iconCanvas(t.type, 14), t.text)), el('small', {}, `${v.fix.cost} Gold`)] : [])));
   return box;
 }
 
@@ -1942,7 +1949,7 @@ export function createUI(root, handlers) {
     /** limits: QA 2026-12-01, challenge limits per build card { type: { value, n, full } } (buildLimit) or null. */
     setTool(tool, gold, unlocked, available = null, balance = null, limits = null) {
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;
-      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}|${balance.next ?? ''}` : '';
+      const bkey = balance ? `${balance.made}|${balance.need}|${balance.withNew}|${balance.newMade}|${balance.fix?.types.join() ?? ''}|${balance.fix?.counts?.join() ?? ''}|${balance.fix && balance.gold < balance.fix.cost ? balance.gold : ''}|${balance.next ?? ''}` : '';
       const lkey = limits ? JSON.stringify(limits) : '';
       if (lkey !== lastLimKey) {
         lastLimKey = lkey;

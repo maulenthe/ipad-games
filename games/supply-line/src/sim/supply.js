@@ -73,24 +73,43 @@ function towerNeed(state, stats, rate = 1, ammoMul = 1) {
   return ammoUse(state, perMin) * ammoMul * CONFIG.supply.fightShare;
 }
 
-/**
- * Ammo balance of good g: { good, made, need, withNew, newMade } per minute. made: what the chain
- * makes, need: what the online towers use in a fight, withNew: need (tower) or made (producer) with
- * the planned building of type `type`. Returns null for buildings that feed no ammo.
- */
-export function ammoBalance(state, type) {
-  const good = ammoGoodOf(type);
-  if (!good) return null;
+/** Estimated fight need of the online towers of good g per minute (constant fire × supply.fightShare). */
+function estNeed(state, good) {
   const net = getNetwork(state);
-  const list = producers(state, null);
-  const made = capacity(list, good);
   let need = 0;
   for (const b of state.buildings) {
     if (def(b.type).tower?.ammo === good && net.online(b)) need += towerNeed(state, towerStats(b), rateFactor(state, b), ammoFactor(state, b));
   }
+  return need;
+}
+
+/**
+ * QA 2026-12-02 (Rostfluss W12): one demand in build hint, upgrade card and wave preview. `needs` is the demand of
+ * the next wave with full supply (forecastResult: { bolts: 281 }). With it, need is that measured number and a
+ * planned tower or upgrade changes it by its estimate × (measured ÷ estimate). Without it: the estimate.
+ * Returns { need, k, measured }.
+ */
+function needOf(state, good, needs) {
+  const est = estNeed(state, good);
+  const m = needs?.[good];
+  if (m == null) return { need: est, k: 1, measured: false };
+  return { need: m, k: est > 0 ? m / est : 1, measured: true };
+}
+
+/**
+ * Ammo balance of good g: { good, made, need, withNew, newMade, measured } per minute. made: what the chain
+ * makes, need: what the online towers use in a fight (measured: from the forecast, needs), withNew: need (tower)
+ * or made (producer) with the planned building of type `type`. Returns null for buildings that feed no ammo.
+ */
+export function ammoBalance(state, type, needs = null) {
+  const good = ammoGoodOf(type);
+  if (!good) return null;
+  const list = producers(state, null);
+  const made = capacity(list, good);
+  const n = needOf(state, good, needs);
   const d = def(type);
-  const res = { good, made: Math.round(made), need: Math.round(need), tower: !!d.tower };
-  if (d.tower) res.withNew = Math.round(need + towerNeed(state, statsFor(type, 0, 0)));
+  const res = { good, made: Math.round(made), need: Math.round(n.need), tower: !!d.tower, measured: n.measured };
+  if (d.tower) res.withNew = Math.round(n.need + towerNeed(state, statsFor(type, 0, 0)) * n.k);
   else {
     res.newMade = Math.round(capacity(producers(state, type), good));
     if (res.newMade <= res.made) res.missing = missingFor(d);
@@ -103,10 +122,11 @@ export function ammoBalance(state, type) {
 
 /**
  * QA 2026-12-02: the ammo balance of a tower upgrade – the same numbers as the build hint. { good, made, need,
- * withUp, fix } per minute: made by the chain, need of the online towers in a fight now and with the next tier of
- * `path` on tower b (fix: what closes a gap, fixFor). null for towers without ammo or without a next tier.
+ * withUp, fix, measured } per minute: made by the chain, need of the online towers in a fight now and with the
+ * next tier of `path` on tower b (needs: see ammoBalance; fix: what closes a gap, fixFor). null for towers without
+ * ammo or without a next tier.
  */
-export function upgradeBalance(state, b, path) {
+export function upgradeBalance(state, b, path, needs = null) {
   const d = def(b.type);
   const good = d.tower?.ammo;
   const tiers = d.paths?.[path]?.tiers;
@@ -115,41 +135,55 @@ export function upgradeBalance(state, b, path) {
   if (ups[path] >= tiers.length) return null;
   const next = path === 0 ? [ups[0] + 1, ups[1]] : [ups[0], ups[1] + 1];
   const net = getNetwork(state);
-  let need = 0;
-  for (const x of state.buildings) {
-    if (def(x.type).tower?.ammo === good && net.online(x)) need += towerNeed(state, towerStats(x), rateFactor(state, x), ammoFactor(state, x));
-  }
+  const n = needOf(state, good, needs);
   const now = net.online(b) ? towerNeed(state, towerStats(b), rateFactor(state, b), ammoFactor(state, b)) : 0;
   const up = towerNeed(state, statsFor(b.type, next[0], next[1]), rateFactor(state, b), ammoFactor(state, b));
   const made = Math.round(capacity(producers(state, null), good));
-  const res = { good, made, need: Math.round(need), withUp: Math.round(need - now + up) };
+  const res = { good, made, need: Math.round(n.need), withUp: Math.round(n.need + (up - now) * n.k), measured: n.measured };
   if (res.withUp > made) res.fix = fixFor(state, good, [], made, res.withUp - made);
   return res;
 }
 
 /**
- * QA 2026-12-01: what closes an ammo gap. Tries one more of each production building of the chain
- * (alone and together, only unlocked types) on top of the planned ones (`base`). Returns
- * { types: [type…], gain } per minute: the cheapest set that closes the gap, else the set with the
- * most ammo per gold. null if nothing helps (e.g. a missing raw field).
+ * QA 2026-12-01: what closes an ammo gap. Each round tries one more of each production building of the chain
+ * (alone and together, only unlocked types) on top of the planned ones (`base`) and the rounds before: the
+ * cheapest set that closes the rest of the gap ends the search, else the set with the most ammo per gold is added.
+ * QA 2026-12-02 (Rostfluss W14): a large gap needs several rounds („+3 Sägewerke, +3 Werkstätten“), at most
+ * supply.fixRounds. Returns { types: [type…] (each once, chain order), counts: [n…], gain, cost } per minute,
+ * or null if nothing helps (e.g. a missing raw field).
  */
 export function fixFor(state, good, base, made, gap) {
   const tower = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
   if (!tower) return null;
   const chain = chainStages(tower).flatMap((st) => st.b ?? []).filter((t) => t !== tower && isUnlocked(state, t));
   const cost = (set) => set.reduce((n, t) => n + CONFIG.buildings[t].cost, 0);
-  let closes = null;
-  let best = null;
-  for (let mask = 1; mask < 1 << chain.length; mask++) {
-    const set = chain.filter((_, i) => mask & (1 << i));
-    const gain = Math.round(capacity(producers(state, [...base, ...set]), good) - made);
-    if (gain <= 0) continue;
-    const c = { types: set, gain, cost: cost(set) };
-    if (gain >= gap) { if (!closes || c.cost < closes.cost || (c.cost === closes.cost && gain > closes.gain)) closes = c; }
-    else if (!best || gain / c.cost > best.gain / best.cost) best = c;
+  const picked = [];
+  let gain = 0;
+  for (let round = 0; round < CONFIG.supply.fixRounds && gain < gap; round++) {
+    let closes = null;
+    let best = null;
+    for (let mask = 1; mask < 1 << chain.length; mask++) {
+      const set = chain.filter((_, i) => mask & (1 << i));
+      const g = Math.round(capacity(producers(state, [...base, ...picked, ...set]), good) - made) - gain;
+      if (g <= 0) continue;
+      const c = { set, g, cost: cost(set) };
+      if (gain + g >= gap) { if (!closes || c.cost < closes.cost || (c.cost === closes.cost && g > closes.g)) closes = c; }
+      else if (!best || g / c.cost > best.g / best.cost) best = c;
+    }
+    const pick = closes ?? best;
+    if (!pick) break;
+    picked.push(...pick.set);
+    gain += pick.g;
   }
-  const pick = closes ?? best;
-  return pick ? { types: pick.types, gain: pick.gain } : null;
+  if (!picked.length) return null;
+  const types = chain.filter((t) => picked.includes(t));
+  return { types, counts: types.map((t) => picked.filter((x) => x === t).length), gain, cost: cost(picked) };
+}
+
+/** „+3 Sägewerke“ / „+1 Werkstatt“ for type t (count n), with supply.plural. */
+export function fixPart(t, n) {
+  const d = CONFIG.buildings[t];
+  return `+${n} ${n > 1 ? (CONFIG.supply.plural[t] ?? d.short ?? d.name) : (d.short ?? d.name)}`;
 }
 
 /**
@@ -166,17 +200,28 @@ export function balanceLevel(b) {
 
 /**
  * „Zu wenig Bolzen: baue ein Sägewerk“ for a gap between made and need per minute (fixFor), or null.
- * One text for the wave preview, the wave report and the defeat (QA 2026-12-02). { act (≤ 32), hint, text, types }.
+ * One text for the wave preview, the wave report and the defeat (QA 2026-12-02). { act (≤ 32), hint, text, types,
+ * counts, cost }. QA 2026-12-02 (Rostfluss W14): a gap that needs more than one of a building names the number
+ * and the price – „Zu wenig Bolzen: +3 Sägewerke, +3 Werkstätten (225 Gold)“, with the missing gold if any.
  */
 export function fixAdvice(state, good, made, need) {
   const fix = fixFor(state, good, [], made, need - made);
   if (!fix?.types.length) return null;
+  const name = CONFIG.goods[good].name;
+  const out = { types: fix.types, counts: fix.counts, cost: fix.cost };
+  if (fix.counts.some((n) => n > 1)) {
+    const parts = fix.types.map((t, i) => fixPart(t, fix.counts[i]));
+    const lack = fix.cost - Math.floor(state.gold ?? 0);
+    const price = lack > 0 ? `${fix.cost} Gold, fehlen ${lack}` : `${fix.cost} Gold`;
+    const hint = `Zu wenig ${name}: ${parts.join(', ')} (${price})`;
+    const act = `Mehr ${name}: ${parts.join(' ')}`;
+    return { ...out, act: act.length <= 32 ? act : parts.join(' '), hint, text: `${hint}.` };
+  }
   const names = fix.types.map((t) => def(t).short ?? def(t).name);
   const one = fix.types.length === 1 ? `${CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine'} ${names[0]}` : names.join(' + ');
-  const name = CONFIG.goods[good].name;
   const hint = `Zu wenig ${name}: baue ${one}`;
   const act = hint.length <= 32 ? hint : `Mehr ${name}: baue ${one}`.length <= 32 ? `Mehr ${name}: baue ${one}` : `Baue ${one}`;
-  return { act, hint, text: `${hint}.`, types: fix.types };
+  return { ...out, act, hint, text: `${hint}.` };
 }
 
 /** What a production building lacks when it adds nothing: its input good, or the building that uses its output. */

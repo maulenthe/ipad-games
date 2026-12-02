@@ -749,7 +749,7 @@ function pathModel(b) {
     const delta = upgradeDelta(b.type, ups, i);
     const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? `⚠ Damit verfehlst du die Herausforderung „${challengeText(challengeOf(state))}“.` : '';
     // QA 2026-12-02: the upgrade card shows the chain balance like the build hint (made vs. need with the upgrade).
-    const chain = upgradeBalance(state, b, i);
+    const chain = upgradeBalance(state, b, i, forecastNeeds());
     return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, lock, delta, chain, state: st, note: note || warn };
   });
 }
@@ -1154,9 +1154,10 @@ function updateCover(now) {
  * „knapp“ (stocks carry the next wave), red „zu wenig“ only when the forecast shows empty towers.
  */
 function toolBalance(type) {
-  const bal = ammoBalance(state, type);
-  if (!bal) return null;
   const f = fc.shown && fc.shown.wave === state.wave + 1 ? fc.shown : null;
+  const bal = ammoBalance(state, type, f?.needs);
+  if (!bal) return null;
+  bal.gold = Math.floor(state.gold); // the fix line says when its price is more than the gold
   if (f) { bal.next = f.ok ? 'ok' : 'short'; bal.nextWave = f.wave; }
   return bal;
 }
@@ -1188,6 +1189,14 @@ function updateForecast(now) {
   const t0 = performance.now();
   while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
   if (fc.job.done) { fc.shown = forecastResult(state, fc.job); fc.job = null; }
+}
+
+/**
+ * QA 2026-12-02 (Rostfluss W12): demand of the next wave with full supply ({ bolts: 281 }) from the forecast, or null
+ * while it runs. Build hint, upgrade card and wave preview use this one number.
+ */
+function forecastNeeds() {
+  return fc.shown && fc.shown.wave === state.wave + 1 ? fc.shown.needs ?? null : null;
 }
 
 /** Supply line of the wave preview: { ok, text } or null before the first wave. */

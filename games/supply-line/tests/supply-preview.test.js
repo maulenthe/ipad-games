@@ -109,7 +109,8 @@ test('one best step: too little production names the building that closes the ga
   const check = { ok: false, wave: 3, count: 5, towers: n, ammo: 'bolts', lost: 30, level: 'low', id: b.id };
   const bal = ammoBalance(s, 'crossbow');
   assert.ok(bal.need > bal.made, `need ${bal.need} > made ${bal.made}`);
-  assert.match(supplyAdvice(s, check), /^Zu wenig Bolzen: baue /);
+  // QA 2026-12-02 (Rostfluss W14): a large gap names the number and the price.
+  assert.match(supplyAdvice(s, check), /^Zu wenig Bolzen: \+\d+ Sägewerke, \+\d+ Werkstätten \(\d+ Gold\)$/);
   assert.equal(supplyAdvice(s, { ok: true, wave: 3 }), null);
 });
 

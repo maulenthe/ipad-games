@@ -10,6 +10,8 @@ import { supplyCheck } from './stats.js';
 import { def } from './network.js';
 import { ammoBalance } from './supply.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
+import { capOf } from './tech.js';
+import { getNetwork } from './network.js';
 
 const DT = 1 / CONFIG.sim.tickRate;
 
@@ -40,27 +42,61 @@ function usedNow(s) {
   return m;
 }
 
-/** Starts a forecast job for the next wave, or null when none makes sense. */
-export function forecastStart(state) {
-  if (!forecastable(state)) return null;
+/**
+ * QA 2026-12-02 (Rostfluss W12): the demand must not wander when the player only builds more production. A second
+ * copy plays the same wave with full supply – every online tower is topped up before each tick – and measures
+ * what the towers fire when they never stand empty. Production does not change this copy (the RNG drives only
+ * the enemies), so build hint, upgrade card and wave preview show one demand from one source.
+ */
+function topUp(s) {
+  const net = getNetwork(s);
+  for (const b of s.buildings) {
+    const g = def(b.type).tower?.ammo;
+    if (g && net.online(b)) b.input[g] = Math.max(b.input[g] ?? 0, capOf(s, b, g));
+  }
+}
+
+function startCopy(state) {
   const s = JSON.parse(JSON.stringify(state));
   s.hold = false;
   startWave(s, false); // returns the early bonus (0 here), not success
-  if (s.phase !== 'wave') return null;
-  return { s, wave: s.wave, ticks: 0, used0: usedNow(s), done: false, failed: false };
+  return s.phase === 'wave' ? s : null;
 }
 
-/** Advances the job by at most n ticks. Returns true when it is done (wave over or tick cap reached). */
+/** Starts a forecast job for the next wave, or null when none makes sense. */
+export function forecastStart(state) {
+  if (!forecastable(state)) return null;
+  const s = startCopy(state);
+  if (!s) return null;
+  // Both copies start from the same moment (the live state goes on while the job runs in slices).
+  return { s, full: startCopy(state), realDone: false, wave: s.wave, ticks: 0, fullTicks: 0, used0: usedNow(s), done: false, failed: false };
+}
+
+/** Advances one copy by one tick; true when its wave is over. */
+function tick(s, full) {
+  if (s.phase !== 'wave') return true;
+  if (full) topUp(s);
+  step(s, DT);
+  return s.phase !== 'wave';
+}
+
+/**
+ * Advances the job by at most n ticks: first the real copy, then the full-supply copy. Returns true when both
+ * are done (wave over or tick cap reached).
+ */
 export function forecastStep(job, n) {
   if (job.done) return true;
-  const s = job.s;
   for (let i = 0; i < n; i++) {
-    if (s.phase !== 'wave') { job.done = true; return true; }
-    step(s, DT);
-    job.ticks++;
-    if (job.ticks >= CONFIG.forecast.maxTicks) { job.done = true; job.failed = true; return true; }
+    if (!job.realDone) {
+      job.realDone = tick(job.s, false);
+      job.ticks++;
+      if (job.ticks >= CONFIG.forecast.maxTicks) { job.done = true; job.failed = true; return true; }
+      continue;
+    }
+    const over = tick(job.full, true);
+    job.fullTicks++;
+    if (over || job.fullTicks >= CONFIG.forecast.maxTicks) { job.done = true; return true; }
   }
-  if (s.phase !== 'wave') job.done = true;
   return job.done;
 }
 
@@ -72,12 +108,25 @@ export function forecastRun(state) {
   return forecastResult(state, job);
 }
 
+/** Ammo per minute that the towers of the full-supply copy fired, by good: { bolts: 281, … }. */
+function fullNeeds(job) {
+  const f = job.full;
+  const minutes = (f?.waveTime ?? 0) / 60;
+  if (!(minutes > 0)) return null;
+  const used = {};
+  for (const b of f.buildings) {
+    const g = def(b.type).tower?.ammo;
+    if (g) used[g] = (used[g] ?? 0) + (b.used?.[g] ?? 0) - (job.used0[b.id] ?? 0);
+  }
+  for (const g in used) used[g] = Math.round(used[g] / minutes);
+  return used;
+}
+
 /**
- * Result of a finished job, same shape as supplyCheck plus { forecast: true, lives, fatal } (lives the wave would
- * cost; fatal when the match would be lost). For a shortage also
- * demand: { good, need, made } per minute – what the towers would fire in this wave if they never
- * stood empty (use ÷ ready share ÷ wave minutes) and what the chain makes (ammoBalance). null when
- * the job failed or did not reach the end of the wave.
+ * Result of a finished job, same shape as supplyCheck plus { forecast: true, lives, fatal, needs } (lives the wave
+ * would cost; fatal when the match would be lost; needs: ammo per minute by good with full supply, fullNeeds).
+ * For a shortage also demand: { good, need, made } per minute – need with full supply, made by the chain
+ * (ammoBalance). null when the job failed or did not reach the end of the wave.
  */
 export function forecastResult(state, job) {
   if (!job?.done || job.failed) return null;
@@ -86,20 +135,14 @@ export function forecastResult(state, job) {
   // QA 2026-12-02 (Kohlental W6/W7): the forecast also counts the lives the wave would cost. Green means
   // „I hold this wave“ only when the supply lasts AND no enemy reaches the gate. fatal: the match would end.
   const res = { ...c, forecast: true, lives: Math.max(0, state.lives - Math.max(0, job.s.lives)), fatal: job.s.lives <= 0 };
+  res.needs = fullNeeds(job);
   if (c.ok) return res;
   const worst = state.buildings.find((b) => b.id === c.id);
   const good = c.ammo ?? (worst ? def(worst.type).tower?.ammo : null);
   if (!good) return res;
-  let used = 0;
-  for (const b of job.s.buildings) {
-    if (def(b.type).tower?.ammo !== good) continue;
-    used += (b.used?.[good] ?? 0) - (job.used0[b.id] ?? 0);
-  }
-  const minutes = (job.s.waveTime ?? 0) / 60;
-  const ready = c.lost != null ? Math.max(CONFIG.forecast.minReady, 1 - c.lost / 100) : 1;
   const tower = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
-  const bal = tower ? ammoBalance(state, tower) : null;
-  if (minutes > 0 && bal) res.demand = { good, need: Math.round(used / ready / minutes), made: bal.made };
+  const bal = tower ? ammoBalance(state, tower, res.needs) : null;
+  if (bal && res.needs?.[good] != null) res.demand = { good, need: res.needs[good], made: bal.made };
   return res;
 }
 

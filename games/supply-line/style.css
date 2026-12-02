@@ -1000,7 +1000,7 @@ textarea {
 .tool-bal.tight .need i { background: var(--warn); }
 .tool-bal.tight .bal-fix .bal-arrow { color: var(--warn); }
 .tool-bal .bal-note { margin-top: 4px; font-size: 13px; color: var(--muted); text-align: center; }
-.tool-bal .bal-fix { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding-top: 5px;
+.tool-bal .bal-fix { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin-top: 6px; padding-top: 5px;
   border-top: 1px solid var(--line); font-size: 13px; }
 .tool-bal .bal-fix .bal-arrow { color: var(--danger); font-weight: 700; }
 .tool-bal .bal-fix .bal-b { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
@@ -1070,3 +1070,4 @@ textarea {
 .upchain .uc-fix em { font-style: normal; font-weight: 700; }
 .upchain.ok .uc-fix em { color: var(--good); }
 .upchain .uc-fix span { display: inline-flex; align-items: center; gap: 3px; }
+.upchain .uc-fix small { color: var(--muted); font-weight: 500; font-size: 12px; }

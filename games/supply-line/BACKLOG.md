@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.73.0:** Ein Bedarf (QA Rostfluss W12/W14, Spielgefühl, Lesbarkeit): `forecastStep` spielt nach der echten Kopie eine Kopie mit vollen Türmen (`topUp`), `forecastResult.needs` je Gut; `ammoBalance(…, needs)` und `upgradeBalance(…, needs)` (`needOf` in `sim/supply.js`), `forecastNeeds()` in `main.js`; `supplyAdvice` rechnet mit `demand` statt `chainAdvice`. `fixFor` in Runden mit `counts`/`cost`, `fixPart`, `supply.plural`, `priceText` in `ui.js`. Test `one-demand.test.js`.
 > **Stand v0.72.3:** Lernkarten-Überschrift je Karte (`tipHead` in `maps.<id>.campaign.learn`, `showUnlock` in `ui.js`): „Wann?“ nur bei Zeitpunkt, sonst „So geht’s:“ (QA, Lesbarkeit). Test in `learn.test.js`.
 > **Stand v0.72.2:** Kampagne ohne `storage`/`depot3` (Balance-Auftrag): `maps.<id>.campaign.tech` aller 5 Karten, `checkDepotUpgrade` → „Höchste Stufe auf dieser Karte“, `upgradeModel` ohne Knopf, wenn `techAllowed` fehlt. Hauptbots unverändert 20 · 15 · 19 · 15 · 13 ♥; Test in `campaign-maps.test.js`.
 > **Stand v0.72.1:** Armbrust-Icon (QA Kohlental, Grafik, Lesbarkeit): `drawBuildingShape` ohne Gebäude und ohne Zielwinkel = Icon-Pose (`icon` in `render.js`: nach oben, Bogen 0,34, Sehne gerade und mindestens 1,2 px, Bolzenspitze); Test `crossbow-icon.test.js`.
@@ -205,6 +206,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - [x] Niederlage: rote Strecke außerhalb des Netzes → „Baue zuerst ein Depot zur roten Strecke“, Gold-Zeile mit Depot (QA 2026-12-02). (v0.69.6)
 - [x] Ausbau-Karte zeigt die Ketten-Bilanz wie der Bau-Hinweis (QA 2026-12-02, Teil 2). (v0.70.1)
 - [x] Nachschub-Prognose für die nächste Welle mit Bedarf gegen Herstellung (QA 2026-12-02, Kupferschlucht W3). (v0.70.0)
+- [x] Ein Bedarf in Vorschau, Bau-Hinweis und Ausbau-Karte; Rat mit Menge und Preis (QA 2026-12-02, Rostfluss W12/W14). (v0.73.0)
 - [x] Lernkarten: „Wann?“ nur bei Zeitpunkt, sonst „So geht’s:“ (QA 2026-12-02). (v0.72.3)
 - [x] Kamera rückt nach links, wenn die Auswahl unter dem offenen Gebäude-Panel liegt; „Netz-Ansicht“ rahmt das Netz in den freien Bereich (Art 2026-12-01, Rest). (v0.60.4)
 
@@ -218,7 +220,6 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
-- „Bedarf im Kampf“ (Bau-Hinweis, Ausbau-Karte, fester Anteil `supply.fightShare`) mit dem gemessenen Bedarf der Prognose abgleichen: Beide Zahlen sollen sich nicht widersprechen (eigener Spieltest v0.70.1: Karte 345/min, Prognose ca. 162/min).
 - **Sieg-Welle mitwachsen lassen:** `waves.victoryWave` mit jedem neuen Turm anheben (Mörser → 20 erledigt in v0.5.0, Flamme → 30, Tesla → 40).
 - **Gold-Überschuss im späten Spiel:** erledigt in v0.8.0 – der Bot gibt Restgold für Ausbau aus (`spend: true`). Prüfe in SL-010, ob menschliche Spieler genauso knapp gewinnen.
 - **Auto-Ausbau-Hinweis:** Zeige im Netz-Overlay Depots mit Engpass deutlicher – der Bot verlor vor allem durch überlastete Depots und leere Armbrüste.

@@ -54,7 +54,7 @@ test('Prognose mit Mangel: Bedarf über der Herstellung, Rat zur Produktion, Zah
   assert.equal(f.ok, false);
   assert.equal(f.ammo, 'bolts');
   assert.ok(f.demand.need > f.demand.made, `Bedarf ${f.demand.need} > Herstellung ${f.demand.made}`);
-  assert.match(supplyAdvice(s, f), /^Zu wenig Bolzen: baue/);
+  assert.match(supplyAdvice(s, f), /^Zu wenig Bolzen: (baue |\+\d)/);
   // QA 2026-12-02 (Kohlental W6/W7): this wave also costs lives – they lead, the empty share follows.
   assert.ok(f.lives > 0);
   assert.equal(forecastLine(f), `Prognose: −${f.lives} ♥`);

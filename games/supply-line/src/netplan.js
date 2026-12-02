@@ -254,13 +254,19 @@ function measureChain(state, good) {
  */
 export function supplyAdvice(state, check) {
   if (!check || check.ok) return null;
-  const chain = check.ammo ? chainAdvice(state, check.ammo) : null;
-  if (chain) return chain.hint;
-  // QA 2026-12-02: the forecast measured the wave's demand – more than the chain makes means more production.
+  // QA 2026-12-02: the forecast measured the wave's demand with full supply – more than the chain makes means more
+  // production, sized from that one number (Rostfluss W12: the estimate of chainAdvice may differ).
   const dem = check.demand;
-  if (dem && dem.need > dem.made) {
-    const fix = fixAdvice(state, dem.good, dem.made, dem.need);
-    if (fix) return fix.hint;
+  if (dem) {
+    const link = linkAdvice(missingLink(state, dem.good));
+    if (link) return link.act;
+    if (dem.need > dem.made) {
+      const fix = fixAdvice(state, dem.good, dem.made, dem.need);
+      if (fix) return fix.hint;
+    }
+  } else {
+    const chain = check.ammo ? chainAdvice(state, check.ammo) : null;
+    if (chain) return chain.hint;
   }
   const b = check.id != null ? state.buildings.find((x) => x.id === check.id) : null;
   const st = b ? supplyText(supplyRoute(state, b)) : null;
