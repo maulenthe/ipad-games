@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.72.1 – 2026-12-02 · Die Armbrust sieht aus wie eine Armbrust
+- **Neues Armbrust-Icon:** In der Bauleiste, in der Wellen-Bilanz („Bester Turm“) und als Bau-Vorschau zeigt die Armbrust nach oben: ein breiter Bogen mit gerader Sehne, ein kurzer Schaft und eine Bolzenspitze. Der schräge Strich durch den Kreis ist weg, das Icon sieht nicht mehr wie ein Verbotszeichen aus. Auch bei 22 px bleibt die Sehne sichtbar.
+- Auf der Karte zielt die Armbrust weiter auf die Gegner.
+
 ## v0.72.0 – 2026-12-02 · Grün heißt: diese Welle hältst du
 - **Prognose zählt die Leben:** Die Wellen-Vorschau spielt die nächste Welle schon durch. Jetzt zeigt sie auch, wie viele Leben die Welle kostet, zum Beispiel rot „Prognose: −5 ♥“. Grün „Nachschub reicht“ steht nur noch, wenn der Nachschub reicht **und** kein Gegner das Tor erreicht.
 - **Grund und Schritt:** Darunter steht der Grund. Reicht der Nachschub, heißt es zum Beispiel „Nachschub reicht · zu wenig Feuerkraft: baue eine Armbrust mehr am Pfad“. Fehlt Munition, nennt die Zeile den Anteil leerer Zeit und den Rat zur Kette. Baust du, rechnet die Prognose neu.

@@ -203,7 +203,10 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       tierCollar(ctx, cx, cy, s, ups);
       ctx.fillStyle = THEME.brassDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.28, 0, TAU); ctx.fill();
-      const a = aim ?? (b ? b.aim : -Math.PI / 4);
+      // QA 2026-12-02: as an icon (build bar, report, ghost) the bow points up – a level bow with its string reads
+      // as a crossbow at 22 px; the old diagonal stock through the round base read as a „forbidden“ sign (Ø).
+      const icon = !b && aim == null;
+      const a = aim ?? (b ? b.aim : -Math.PI / 2);
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
@@ -217,28 +220,35 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.lineCap = 'round';
       ctx.lineWidth = s * 0.1;
       // stock grows with Präzision: I and II longer, III (sniper) a long barrel
-      const stock = [0.36, 0.42, 0.46, 0.52][ups[0]];
-      ctx.beginPath(); ctx.moveTo(-s * 0.18, 0); ctx.lineTo(s * stock, 0); ctx.stroke();
+      const stock = icon ? 0.24 : [0.36, 0.42, 0.46, 0.52][ups[0]];
+      ctx.beginPath(); ctx.moveTo(-s * (icon ? 0.22 : 0.18), 0); ctx.lineTo(s * stock, 0); ctx.stroke();
+      if (icon) { // bolt head in front of the stock
+        ctx.fillStyle = THEME.steelLight;
+        ctx.beginPath(); ctx.moveTo(s * 0.4, 0); ctx.lineTo(s * 0.25, -s * 0.08); ctx.lineTo(s * 0.25, s * 0.08); ctx.closePath(); ctx.fill();
+      }
       if (ups[0] >= 2) { // Präzision II: scope on the stock
         ctx.fillStyle = THEME.ink;
         ctx.beginPath(); ctx.arc(s * 0.12, 0, s * 0.055, 0, TAU); ctx.fill();
         ctx.strokeStyle = THEME.gold; ctx.lineWidth = s * 0.02; ctx.stroke();
         ctx.strokeStyle = THEME.brass;
       }
-      ctx.lineWidth = s * 0.07;
-      ctx.beginPath(); ctx.arc(s * 0.02, 0, s * 0.26, -1.15, 1.15); ctx.stroke(); // bow
+      // icon: a wider, thicker bow that reaches past the round base – the bow is the shape one reads first
+      const bowR = icon ? 0.34 : 0.26;
+      const bowX = icon ? -0.06 : 0.02;
+      ctx.lineWidth = s * (icon ? 0.09 : 0.07);
+      ctx.beginPath(); ctx.arc(s * bowX, 0, s * bowR, -1.15, 1.15); ctx.stroke(); // bow
       if (ups[1] === 3) { // Bolzenhagel: two extra bows
         ctx.lineWidth = s * 0.045;
         ctx.beginPath(); ctx.arc(-s * 0.08, 0, s * 0.22, -1.15, 1.15); ctx.stroke();
         ctx.beginPath(); ctx.arc(s * 0.12, 0, s * 0.2, -1.15, 1.15); ctx.stroke();
       }
       ctx.strokeStyle = THEME.steam;
-      ctx.globalAlpha *= 0.7;
-      ctx.lineWidth = s * 0.025;
+      ctx.globalAlpha *= icon ? 0.95 : 0.7;
+      ctx.lineWidth = icon ? Math.max(1.2, s * 0.035) : s * 0.025; // icon: the string stays visible at 22 px
       ctx.beginPath();
-      ctx.moveTo(s * 0.02 + Math.cos(-1.15) * s * 0.26, Math.sin(-1.15) * s * 0.26);
-      ctx.lineTo(-s * 0.08, 0);
-      ctx.lineTo(s * 0.02 + Math.cos(1.15) * s * 0.26, Math.sin(1.15) * s * 0.26);
+      ctx.moveTo(s * bowX + Math.cos(-1.15) * s * bowR, Math.sin(-1.15) * s * bowR);
+      if (!icon) ctx.lineTo(-s * 0.08, 0); // icon: the string at rest, straight across (a drawn V read as ☮)
+      ctx.lineTo(s * bowX + Math.cos(1.15) * s * bowR, Math.sin(1.15) * s * bowR);
       ctx.stroke();
       ctx.restore();
       ctx.lineCap = 'butt';
@@ -350,7 +360,10 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       tierCollar(ctx, cx, cy, s, ups);
       ctx.fillStyle = THEME.copperDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.3, 0, TAU); ctx.fill();
-      const a = aim ?? (b ? b.aim : -Math.PI / 4);
+      // QA 2026-12-02: as an icon (build bar, report, ghost) the bow points up – a level bow with its string reads
+      // as a crossbow at 22 px; the old diagonal stock through the round base read as a „forbidden“ sign (Ø).
+      const icon = !b && aim == null;
+      const a = aim ?? (b ? b.aim : -Math.PI / 2);
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
@@ -427,7 +440,10 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.fillStyle = THEME.steelDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
       ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
-      const a = aim ?? (b ? b.aim : -Math.PI / 4);
+      // QA 2026-12-02: as an icon (build bar, report, ghost) the bow points up – a level bow with its string reads
+      // as a crossbow at 22 px; the old diagonal stock through the round base read as a „forbidden“ sign (Ø).
+      const icon = !b && aim == null;
+      const a = aim ?? (b ? b.aim : -Math.PI / 2);
       const ups = b?.ups ?? [0, 0];
       tierCollar(ctx, cx, cy, s, ups);
       ctx.save();
