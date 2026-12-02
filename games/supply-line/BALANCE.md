@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 11:30 – v0.76.0, Talentbaum je Ast, Kampagne, Hauptbot + `spend` (SL-Agent)
+
+| Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`) | Ergebnis | Befund |
+|---|---|---|
+| Normal: ohne / Logistik voll / Industrie voll / Feuerkraft voll (je 12 TP) | 20·15·19·15·13 / 20·20·20·13·20 / 20·18·20·20·16 / 20·20·20·16·20 ♥ | jeder Ast hilft auf 4–5 Karten, keiner auf allen gleich |
+| Eisern: ohne / Logistik / Industrie / Feuerkraft | 10·5·9·5·3 / 10·10·10·3·10 / 10·8·10·10·6 / 10·10·10·6·10 ♥ | Industrie stark auf Rostfluss, Logistik und Feuerkraft auf Eisenkessel |
+| Normal, halber Ast (Knoten 1–3, 5 TP): L / I / F | 20·15·11·14·15 / 20·18·20·20·10 / 20·20·20·13·13 ♥ | Ausreißer nach unten (Kupfer L, Eisen I) |
+| Einzelknoten mit Ausreißer, Seeds 1–4 gleich | Kupfer Volle Türme 19 → 13 ♥, Rost Flinke Träger / Weites Netz 15 → 11 ♥, Kupfer Flinke Träger / Weites Netz ohne Wirkung | Tempo: Wellen enden früher (Kupfer W7 bei 573 s statt 597 s), die starre Bauliste hat weniger Produktionszeit bis W10. Kein Regelfehler, ein Spieler sieht die Prognose |
+| Grenze der Messung | Bots nutzen Voller Rückbau, Feldlabor und Startkapital kaum (feste Bauliste) | Industrie misst der Bot zu schwach; Werte bleiben, bis QA oder Gesellschafter spielen |
+
 ## 2026-12-02 10:50 – v0.74.0, Talentbaum (SL), Kampagne Eisern, Hauptbot + `spend`
 
 | Messung (Eisenkessel `BOTH_E` · Rostfluss `BRIDGE_R` · Messing `SOLID_M`, Eisern = 10 ♥) | Ergebnis | Befund |
@@ -93,17 +103,3 @@ Befund: Die Klippe kam von der Dichte (40 Läufer im Abstand 0,5 s), nicht von d
 | Klassisch Kohlental `LAB_K`: ohne / mit Scharfschütze + Kadenz an 4 Armbrüsten | N W20 / N W24 | Stufe 3 wirkt in langen Partien |
 
 Befund: Stufe 3 gehört in Klassisch, nicht in die Kampagne (Auftrag). Korrektur zu 01:57: Die Zeile „Stufe 3 ab Welle 11“ nutzte Gold, das der Bot ohne Stufe 3 nicht hat. Bolzenhagel als Falle ist nicht belegt.
-
-## 2026-12-01 01:57 – v0.50.4, Kampagne Normal, Seeds 1–5 (alle gleich)
-
-| Karte | passiv | Hauptbot ohne / mit `spend` | `mixed` | Nebenbot + `spend` | 1. Lebensverlust |
-|---|---|---|---|---|---|
-| Kohlental (`SOLID` / `LAB_K`) | N W3 | N W14 (441 G übrig) / N W14 · `LAB_K` S 4 ♥ / S 18 ♥ | N W14 | `LAB_K` S 18 ♥, 22,8 Min. | W14 (alle Bots) |
-| Messingküste (`SOLID_M` / `OPEN_M`) | N W3 | S 13 ♥ / S 13 ♥, 27,9 Min. | N W12 | N W14 | W10 |
-| Kupferschlucht (`TESLA_K` / `CROSSBOWS_K`) | N W3 | N W14 (790 G) / S 19 ♥, 22,1 Min. | N W10 | N W12 | W7 |
-| Rostfluss (`BRIDGE_R` / `WEST_R`) | N W3 | N W15 (983 G) / S 15 ♥, 24,1 Min. | N W12 | N W12 | W7 |
-| Eisenkessel (`BOTH_E` / `NORTH_E`) | N W3 | N W14 (551 G) / S 13 ♥, 22,9 Min. | N W12 | N W14 | W8 |
-| Kohlental Stufe 3 ab Welle 11 (Bot `LAB_K` + Meisterstufe) | – | 2× Bolzenhagel N W14 · mit Durchschlag S 11 ♥ · 2× Scharfschütze S 19 ♥ · + Kadenz S 20 ♥ | – | Neubau S 18 ♥ | – |
-| Abzeichen „je Gold“ Stufe 3 | – | Scharfschütze 0,39 · Bolzenhagel 1,07 · Großkaliber 1,20 · Tesla Pfad 2 0,65 | – | – | – |
-
-Befund: Kohlental hat 13 Wellen ohne Druck, Welle 14 entscheidet (Auftrag). Auf Karte 2–5 verliert jeder Nur-Armbrust-Bot (W12–14): Jede Karte verlangt ihre neue Idee. Das Abzeichen „je Gold“ rät von Scharfschütze ab, die Simulation zeigt das Gegenteil. Bolzenhagel ohne Durchschlag ist gegen Panzerung eine Falle (noch kein Auftrag, Messung folgt).
