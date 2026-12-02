@@ -1703,7 +1703,9 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
         // QA 2026-11-30: after a defeat the same map again is the main button, the campaign the second one.
         opts.onRetry ? el('button', { class: 'btn', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, 'Kampagne') : '',
-        opts.onRetry ? el('button', { class: 'btn primary', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } }, `Nochmal · ${opts.mapName} · ${m.difficulty}`) : '',
+        // QA 2026-12-02: two lines like „Neues Spiel“ in the main menu – „Nochmal“ large, map and difficulty small.
+        opts.onRetry ? el('button', { class: 'btn primary retry', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } },
+          el('b', {}, 'Nochmal'), el('span', {}, `${opts.mapName} · ${m.difficulty}`)) : '',
         opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, 'Weiterspielen (Endlos)') : '',
         // Spielgefühl: a won map with open stars – play it again with the open star as the goal.
         opts.replay ? el('button', { class: 'btn replay', onclick: () => { modalLocked = false; closeModal(); opts.replay.start(); } },

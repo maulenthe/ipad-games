@@ -7,7 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA, 2026-12-02) Ende-Fenster v0.69.5, 1180 × 820, Kupferschlucht: Der Hauptknopf „Nochmal · Kupferschlucht · Normal“ bricht in zwei Zeilen um. „Normal“ steht allein in Zeile 2. Erwartung: Der wichtigste Knopf liest sich auf einen Blick. Vorschlag: Gleiche Form wie „Neues Spiel“ im Hauptmenü: oben groß „Nochmal“, darunter klein „Kupferschlucht · Normal“. Prüfe auch „Messingküste · Eisern“.
 - [ ] [SOFORT] (Gesellschafter, 2026-11-30 00:05) **Supply Line ist das Lieblingsspiel – sorge für langen Spielspaß.** Plane und baue in dieser Reihenfolge (Breite vor Tiefe, jede Stufe einzeln rund). Passe VISION.md §0 und BACKLOG.md an.
   1. **v1.0 – Kampagne mit 5 Karten:** Jede Karte bringt genau eine neue Idee, die das Nachschub-Puzzle verändert (z. B. Karte 3 Kette D + Tesla, Karte 4 knappe Rohstoffe oder Flussquerung für Lieferwege, Karte 5 Finale mit zwei Fronten). Jede Karte hat 3 Sterne: Sieg, wenig Leben verloren und **eine Karten-Herausforderung** (z. B. „höchstens 4 Depots“, „kein Turm-Ausbau über Stufe 2“). Die Herausforderung steht vor dem Start sichtbar da.
   2. **v1.1 – Kommandant mit Talentbaum:** Sterne geben Talentpunkte. Ein kleiner Baum (3 Äste: Logistik, Industrie, Feuerkraft, je 4–5 Knoten) mit spürbaren, aber fairen Boni. Wiederspielen alter Karten lohnt sich, weil neue Sterne neue Punkte bringen. Talente sind jederzeit neu verteilbar (kein Grind-Zwang).
@@ -22,6 +21,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA, 2026-12-02) Ende-Fenster v0.69.5, 1180 × 820, Kupferschlucht: Der Hauptknopf „Nochmal · Kupferschlucht · Normal“ bricht in zwei Zeilen um. „Normal“ steht allein in Zeile 2. Erwartung: Der wichtigste Knopf liest sich auf einen Blick. Vorschlag: Gleiche Form wie „Neues Spiel“ im Hauptmenü: oben groß „Nochmal“, darunter klein „Kupferschlucht · Normal“. Prüfe auch „Messingküste · Eisern“. → erledigt in v0.69.7
 
 - [x] [NORMAL] (QA, 2026-12-02) Niederlage Kupferschlucht v0.69.5, Normal, Welle 3: Der Grund sagt „zu wenig Reichweite … Auf der roten Strecke schießt kein Turm. Baue dort Türme.“ Die rote Strecke liegt aber außerhalb des Netzes. Tippe ich dort mit „Armbrust“, kommt „Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.“ Die Zeile „347 Gold nicht genutzt – das sind 3 Armbrüste“ rechnet ebenfalls ohne Depot. Erwartung: Der Rat nennt einen Schritt, der sofort geht. Vorschlag: Liegt die rote Strecke außerhalb des Netzes, sagt der Grund „Baue zuerst ein Depot zur roten Strecke, dann Türme dort.“ Die Gold-Zeile zieht die Depot-Kosten ab. → erledigt in v0.69.6
 

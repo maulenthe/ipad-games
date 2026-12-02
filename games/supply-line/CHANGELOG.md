@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.69.7 – 2026-12-02 · „Nochmal“ auf einen Blick
+- **Endfenster nach der Niederlage:** Der Hauptknopf zeigt oben groß „Nochmal“ und darunter klein „Kupferschlucht · Normal“, wie „Neues Spiel“ im Hauptmenü. Vorher brach der Knopf um, und „Normal“ stand allein in Zeile 2.
+- Auch lange Namen wie „Messingküste · Eisern“ bleiben in einer Zeile.
+
 ## v0.69.6 – 2026-12-02 · Erst das Depot, dann die Türme
 - **Niederlage mit Rat, der sofort geht:** Liegt die rote Strecke außerhalb deines Netzes, sagt der Grund jetzt: „… und sie liegt außerhalb des Netzes. … Baue zuerst ein Depot zur roten Strecke, dann Türme dort.“ Vorher stand dort nur „Baue dort Türme“, und der Bau scheiterte mit „Außerhalb des Netzes“.
 - **Gold-Zeile rechnet das Depot ein:** „347 Gold nicht genutzt – das sind ein Depot zur roten Strecke und 3 Armbrüste bis zur Grenze.“ Die Zahl der Armbrüste zieht die Depot-Kosten ab.

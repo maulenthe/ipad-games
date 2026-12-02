@@ -20,3 +20,10 @@ test('the lives star names lives left of the start lives', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /Wenig Leben verloren \(\$\{m\.lives\} von \$\{m\.startLives\} übrig\)/);
 });
+
+test('QA 2026-12-02: „Nochmal“ after a defeat in two lines, map and difficulty never wrap', () => {
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /class: 'btn primary retry'[^\n]*\n\s*el\('b', \{\}, 'Nochmal'\), el\('span', \{\}, `\$\{opts\.mapName\} · \$\{m\.difficulty\}`\)/);
+  assert.match(rule('.end-buttons .btn.retry'), /flex-direction: column/);
+  assert.match(rule('.btn.retry span'), /white-space: nowrap/);
+});
