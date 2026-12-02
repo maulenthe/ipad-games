@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.69.1 – 2026-12-02 · Fronten-Spalten bleiben stehen
+- **Wellen-Vorschau mit zwei Fronten:** Das Schild „neu“ steht jetzt direkt hinter dem Gegnernamen. Die Zahlen unter „Nord“ und „Süd“ bleiben in derselben Zeile wie der Gegner. Vorher schob das Schild die Spalten weg, und eine Zahl rutschte allein in die nächste Zeile (Eisenkessel und Messingküste, Welle 1).
+- Die Spalten „Nord“ und „Süd“ haben eine feste Breite. Ist der Name lang, steht das Schild unter dem Namen.
+
 ## v0.69.0 – 2026-12-02 · Deine Gebäude zuerst
 - **Feld-Schilder treten zurück:** Steht dein erstes Sägewerk, werden die Schilder der anderen Waldfelder klein und blass, ohne Messingrand. Dasselbe gilt für Erz, Kohle, Öl und Kupfer, sobald du dort förderst. So siehst du auf der Karte zuerst deine Türme, Fabriken und Depots.
 - Felder für ein Gut, das du noch nicht förderst, behalten ihr volles Schild. Wählst du ein Förder-Gebäude (z. B. Sägewerk), leuchten alle passenden Felder wieder groß in Gold.

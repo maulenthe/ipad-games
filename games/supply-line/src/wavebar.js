@@ -52,3 +52,20 @@ export function previewSummary(items, cover = null, supply = null) {
   if (coverLevel && (!warn || WARN_RANK[coverLevel] > WARN_RANK[warn.level])) warn = { level: coverLevel, what: 'Reichweite' };
   return { count, boss, warn };
 }
+
+/**
+ * QA 2026-12-02: one preview row as fixed cells, so the „neu“ badge never adds a grid cell and pushes the front
+ * counts into the next line. Cells: icon, name (with the badge inside), count, then one count per front (split).
+ * Pure view data: { boss, fresh, name, count, fronts: string[] }.
+ */
+export function previewRow({ type, count, byRoute, fresh }, piers = null) {
+  const def = CONFIG.enemies[type];
+  const split = !!piers && piers.length > 1;
+  return {
+    boss: !!def.boss,
+    fresh: !!fresh,
+    name: def.boss ? `Boss: ${def.name}` : def.name,
+    count: `×${count}`,
+    fronts: split ? piers.map((p, r) => String(byRoute?.[r] ?? 0)) : [],
+  };
+}

@@ -8,7 +8,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips } from './sim/stats.js';
 import { chainStages } from './sim/supply.js';
 import { starReveal, cardState, countMarks } from './campaign.js';
-import { previewSummary } from './wavebar.js';
+import { previewSummary, previewRow } from './wavebar.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1958,10 +1958,13 @@ export function createUI(root, handlers) {
         : el('span', { class: 'preview-label' }, label);
       preview.replaceChildren(head,
         // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.
-        ...items.map(({ type, count, byRoute, fresh }) => el('span', { class: `chip${CONFIG.enemies[type].boss ? ' is-boss' : ''}${fresh ? ' is-new' : ''}` }, enemyIcon(type),
-          el('span', {}, CONFIG.enemies[type].boss ? `Boss: ${CONFIG.enemies[type].name}` : CONFIG.enemies[type].name), el('b', {}, `×${count}`),
-          ...(fresh ? [el('em', { class: 'new' }, 'neu')] : []),
-          ...(split ? piers.map((p, r) => el('i', {}, String(byRoute?.[r] ?? 0))) : []))),
+        // QA 2026-12-02: the badge sits in the name cell, so the front counts keep their columns.
+        ...items.map((it) => {
+          const row = previewRow(it, piers);
+          return el('span', { class: `chip${row.boss ? ' is-boss' : ''}${row.fresh ? ' is-new' : ''}` }, enemyIcon(it.type),
+            el('span', { class: 'nm' }, row.name, ...(row.fresh ? [el('em', { class: 'new' }, 'neu')] : [])), el('b', {}, row.count),
+            ...row.fronts.map((n) => el('i', {}, n)));
+        }),
         // QA: one glance tells whether the next wave is much stronger than the last one.
         // QA 2026-12-01: the strength counts HP only; the enemy count tells whether the ammo will last.
         ...(ratio ? [el('span', { class: 'chip str' },

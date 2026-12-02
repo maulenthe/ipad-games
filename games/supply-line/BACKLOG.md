@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.69.1:** Wellen-Vorschau: Schild „neu“ in der Namenszelle (`previewRow` in `wavebar.js`, `.chip .nm`), Fronten-Spalten fest 42 px, Test `preview-columns.test.js` für Messingküste und Eisenkessel (QA Eisenkessel, Lesbarkeit).
 > **Stand v0.69.0:** Feld-Schilder eines Guts, das der Spieler schon fördert, sind klein und blass ohne Rand (`fieldSignQuiet` in `sim/fields.js`, Werte `fieldSign.quietScale/quietAlpha`); das passende Förder-Werkzeug zeigt sie wieder voll (eigener Blick auf die Karte mit Netz: leere Felder waren größer als die eigenen Gebäude, Grafik, Lesbarkeit).
 > **Stand v0.68.4:** Kohlental-Finale ohne Klippe: Welle 14 = Skelett 13 + 6 Flieger + 16 Läufer ab 30 s + Dampfkoloss (`campaign.waves` in `config.js`). Bot `mixed` S 17 ♥ (vorher 10), Eisern `mixed` S 7 ♥ (vorher N W14). Messung in `BALANCE.md` (eigener Spieltest-Befund aus den Ideen, Spielgefühl).
 > **Stand v0.68.3:** Tor- und Anmarsch-Schilder weichen dem Bau-Hinweis und dem ✓-Knopf aus (`cardRects` in `ui.js` mit `toolInfo`, `confirmBtn`; QA Rostfluss, Grafik, Lesbarkeit).
