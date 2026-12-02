@@ -690,7 +690,9 @@ function updateValidGrid() {
 }
 
 const STATUS_TEXT = {
-  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine {ammo}. Prüfe den Nachschub!', 'bad'], coming: ['{ammo} unterwegs', 'calm'], offline: ['Außerhalb des Netzes', 'bad'] },
+  // QA 2026-12-02 (panel height): tower states fit in one line next to „Vorrang“, „Abriss“ and ✕ (113 px at 1180×820).
+  // The ammo name stands one row below („Munition 3 / 20 Bolzen“), the step in the rows „Engpass“ and ⚠.
+  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine Munition', 'bad'], coming: ['Munition kommt', 'calm'], offline: ['Nicht im Netz', 'bad'] },
   producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Nachschub (Türme haben Vorrang)', 'warn'], paused: ['Pausiert: nimmt keine Güter', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
   hall: { working: ['In Betrieb', 'good'], noInput: ['Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.', 'warn'], idle: ['Kein Turm im Umkreis', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
@@ -876,9 +878,8 @@ function infoModel() {
     lab = { paused: !!b.paused };
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
-    // QA 2026-12-01: ammo on the way in the build phase is no alarm („Bolzen unterwegs“, neutral).
+    // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
     if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
-    if (kind === 'tower') status = [status[0].replace('{ammo}', goodName(d.tower.ammo)), status[1]];
     if (b.status === 'noInput' && kind === 'processor') status = [status[0].replace('{missing}', missingInputs(b)), status[1]];
     if (kind === 'tower') {
       const t = towerStats(b);
@@ -898,9 +899,11 @@ function infoModel() {
       if (sr && sr.online) {
         // QA 2026-11-30: the HQ is not counted as a depot, a busy HQ is named as the one to upgrade.
         const txt = supplyText(sr);
-        lines.push(['Nachschub', txt ? txt.source : `Kein Hersteller für ${goodName(t.ammo)}`, [t.ammo]]);
         // QA 2026-12-01: an overloaded node is red, a busy one orange – the word and the colour say „Problem“.
-        if (txt?.bottleneck) lines.push(['Engpass', txt.bottleneck, null, txt.level === 'full' ? 'bad' : 'warn']);
+        // QA 2026-12-02 (panel height): with a bottleneck one row „Engpass · HQ ausbauen“ replaces the route row.
+        // The map still draws the route and rings the node, so the panel needs one row less exactly when it is busiest.
+        if (txt?.bottleneck) lines.push(['Engpass', txt.short, [t.ammo], txt.level === 'full' ? 'bad' : 'warn']);
+        else lines.push(['Nachschub', txt ? txt.source : `Kein Hersteller für ${goodName(t.ammo)}`, [t.ammo]]);
       }
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
       if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} je Stoß`, ['damage'], 'stat'], ['Brand', `${fmtNum(t.burnDps)}/s · ${fmtNum(t.burnTime)} s`, ['burn'], 'stat']);

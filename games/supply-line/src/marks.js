@@ -38,7 +38,7 @@ export function chipShown(mark, showNet) {
 /**
  * QA 2026-12-01: a tower that waits for its first ammo in the build phase is no alarm. True when tower b
  * is empty or low, no wave runs and ammo for it is on the way (a carrier has it). The panel then says
- * „Bolzen unterwegs“ in a neutral colour and the map shows no ⚠ and no red ring.
+ * „Munition kommt“ in a neutral colour and the map shows no ⚠ and no red ring.
  */
 export function ammoComing(state, b) {
   const d = def(b.type);

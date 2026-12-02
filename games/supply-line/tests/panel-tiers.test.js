@@ -38,3 +38,28 @@ test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Mun
   assert.match(main, /`zuletzt \$\{fmtNum\(Math\.round\(used\)\)\}\/min · \$\{most\}`, null, 'use'\]/);
   assert.match(read('style.css'), /\.line\.use b \{[^}]*white-space: nowrap/);
 });
+
+// QA 2026-12-02 (rest): with the row „Engpass“ the panel at 0/0 scrolled by about 20 px, and a two-line tower
+// state („Bolzen unterwegs“, „Keine Bolzen. Prüfe den Nachschub!“) made the head taller.
+test('a bottleneck replaces the route row with one short row „Engpass · HQ ausbauen“', async () => {
+  const { supplyText } = await import('../src/netplan.js');
+  const hq = { type: 'hq' };
+  const depot = { type: 'depot' };
+  assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'full' }).short, 'HQ ausbauen');
+  assert.equal(supplyText({ src: hq, depots: [hq, depot], bottleneck: depot, level: 'busy' }).short, 'Depot ausbauen');
+  assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: null, level: 'ok' }).short, null);
+  const all = read('src/main.js');
+  const main = all.slice(all.indexOf('const t = towerStats(b);'));
+  assert.match(main, /if \(txt\?\.bottleneck\) lines\.push\(\['Engpass', txt\.short, \[t\.ammo\], txt\.level === 'full' \? 'bad' : 'warn'\]\);\n\s+else lines\.push\(\['Nachschub'/);
+});
+
+test('every tower state fits in one line of the panel head (at most 14 characters)', () => {
+  const src = read('src/main.js');
+  const row = src.match(/^ {2}tower: \{(.+)\},$/m)[1];
+  const texts = [...row.matchAll(/\['([^']+)', '\w+'\]/g)].map((m) => m[1]);
+  assert.equal(texts.length, 5);
+  for (const t of texts) {
+    assert.ok(t.length <= 14, `${t} ist zu lang`);
+    assert.ok(!t.includes('{'), `${t} hat einen Platzhalter`);
+  }
+});
