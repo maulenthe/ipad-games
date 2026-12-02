@@ -7,13 +7,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.34.0.** Alle Ausbaupfade zeigen eigene Bilder auf der Karte und in der Auswahl. Das Hauptmenü zeigt das Reich.
-- **Ausbauwahl.** LP und Gold-Ertrag zeigen den alten und den neuen Wert. Die Spielstandversion bleibt 18.
-- **Als Nächstes.** Binde die geprüften Bilder für Soldat, Ritter und Speerträger ein. Erhalte den LP-Balken und den Ring der Kronwache.
+- **Stand v0.35.0.** Soldat, Ritter und Speerträger haben eigene Bilder. Der Kasernenpfad wählt das Bild. Die Kronwache trägt einen Goldring.
+- **Ausbauwahl.** Truppen-LP, Schaden und Reichweite zeigen bei einer Änderung den alten und neuen Wert. Spielstandversion 18.
+- **Als Nächstes.** Zeige Wirkung und Voraussetzungen im Kronrat mit Vorher-Nachher-Werten. Prüfe danach überdeckte Gebäude und den Tutorial-Übergang.
 
 ## Als Nächstes
 
-1. **Truppenbilder.** Zeige den Truppentyp anhand der Figur auf der Karte (Art).
+1. **Kronrat.** Zeige Beschlüsse mit Werten, Symbolen und Voraussetzungen (QA).
 2. **Kamera und Bauvorschau.** Zeige nach dem Ostmark-Tutorial die Burg und aktive Angriffswege. Kennzeichne aktive Nachbarschaftsboni (QA).
 3. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
@@ -34,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-045 Truppenfiguren und Kasernenvergleich – v0.35.0
 - NK-044 Ausbaubilder und sichtbare Ausbauwerte – v0.34.0
 - NK-043 Steinkrone nach dem Tutorial freigeben – v0.33.0
 - NK-042 Beute im Kronland und Burgbau in Steinkrone – v0.32.0

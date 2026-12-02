@@ -10,6 +10,8 @@ Die Herkunft steht in `assets/ASSETS.md`, sobald die Action die Dateien erzeugt.
 Gegner zeigen ihre Rolle durch die Silhouette: Kapuze und Klinge, Schild, Wolfsprofil, Räder, Flügel, Stab, Keule oder Krone.
 Der Renderer lädt nur freigegebene Gegnerbilder aus dem Manifest. Schildträger, Oger und Fledermausschwarm tragen die freigegebenen Bilder mit Endung `-v3`. Der Schamane trägt im freigegebenen Bild `enemy-shaman-v4.png` eine violette Robe und einen leuchtenden Stab. Unter der Figur liegt ein Schatten. Das Bild spiegelt sich horizontal mit der Laufrichtung. Der Canvas-Ersatz zeigt dieselbe Ausrüstung.
 
+Eigene Truppen tragen das Bild ihres Kasernenpfads. Soldaten führen ein Kurzschwert, Ritter tragen Rüstung und Speerträger halten einen langen Speer. Der LP-Balken steht oberhalb der Figur. Ein goldener Ring markiert die Kronwache.
+
 Langbogen, Ballista, Feuer und Frost haben eigene Sprites. Karte und Ausbaukarte verwenden dieselbe Bildquelle. Alle Ausbaupfade nutzen ihre freigegebenen Bilder. Das Grundbild oder die Canvas-Zeichnung bleibt als Ersatz verfügbar. Fehlt ein Mauerbild, zeichnet Canvas den gewählten Pfad.
 
 Baumgruppen nutzen `decor-trees.png` mit 80 Weltpixeln. Wald, Steinbruch, Goldmine und Hain nutzen die freigegebenen Feldbilder mit 120 Weltpixeln. Nachts mischt die Karte die Gelände-Bilder mit dem dunklen Untergrund. Die Eroberungsvorschau zeigt dieselben Motive. Die Canvas-Landschaft bleibt als Ersatz sichtbar.

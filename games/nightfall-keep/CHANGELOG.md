@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.35.0 · 2026-12-02 · Erkenne deine Truppen in der Schlacht
+
+- Soldaten, Ritter und Speerträger sehen als Figuren unterschiedlich aus. Die Kronwache erkennst du am goldenen Ring.
+- Vor dem Ausbau der Kaserne siehst du, wie sich die LP, der Schaden und die Reichweite deiner Truppen ändern.
+
 ## v0.34.0 · 2026-12-02 · Erkenne deine Ausbauten
 
 - Erkenne Markt, Gilde, Stachelwall und die anderen Ausbauten an ihren Bildern. Karte und Bauwahl zeigen dasselbe Motiv.
