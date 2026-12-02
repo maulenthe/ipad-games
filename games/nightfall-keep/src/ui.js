@@ -422,10 +422,12 @@ export function createUI(root, handlers) {
     const compare = (from, to) => from == null || from === to ? fmt(to) : `${fmt(from)} → ${fmt(to)}`;
     const previous = before && buildingDef(type, before.level, before.path);
     if (def.income) parts.push(`+${compare(previous?.income, def.income)} Gold/Morgen`);
-    if (type === 'barracks') parts.push(`bis ${CONFIG.troops.capPerBarracks} Truppen · +${CONFIG.troops.perMorning} pro Morgen`);
     if (type === 'barracks') {
-      parts.push(`${def.troopHp ?? CONFIG.troops.hp} LP und ${def.troopDamage ?? CONFIG.troops.damage} Schaden je Trupp`);
-      if (def.troopReach) parts.push(`Reichweite ${def.troopReach}`);
+      const { capPerBarracks, perMorning, hp, damage, reach } = CONFIG.troops;
+      parts.push(`bis ${capPerBarracks} Truppen · +${perMorning} pro Morgen`);
+      parts.push(`${compare(before && (previous.troopHp ?? hp), def.troopHp ?? hp)} Truppen-LP`);
+      parts.push(`${compare(before && (previous.troopDamage ?? damage), def.troopDamage ?? damage)} Schaden je Trupp`);
+      if (def.troopReach || previous?.troopReach) parts.push(`Reichweite ${compare(before && (previous.troopReach ?? reach), def.troopReach ?? reach)}`);
       if (def.antiHeavy) parts.push(`${fmt(def.antiHeavy)}× Schaden gegen Reiter und Bosse`);
     }
     if (def.food) parts.push(`Nahrung für ${def.food} zusätzliche Truppen`);

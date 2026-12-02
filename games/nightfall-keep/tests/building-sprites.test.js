@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildingSpriteName, drawBuildingSprite, loadSprite, spriteReady } from '../src/sprites.js';
+import { buildingSpriteName, drawBuildingSprite, loadSprite, spriteReady, troopSpriteName } from '../src/sprites.js';
 
 const assets = new URL('../assets/', import.meta.url);
 
@@ -70,5 +70,15 @@ test('a missing upgrade image uses the base sprite and shared callers reuse a lo
     globalThis.fetch = originalFetch;
     if (originalImage === undefined) delete globalThis.Image;
     else globalThis.Image = originalImage;
+  }
+});
+
+
+test('each barracks path uses its approved troop artwork', async () => {
+  const manifest = await readFile(new URL('ASSETS.md', assets), 'utf8');
+  for (const [path, name] of [[null, 'troop-soldier'], ['knights', 'troop-knight'], ['spears', 'troop-spearman']]) {
+    assert.equal(troopSpriteName(path), name);
+    assert.ok(manifest.includes('`' + name + '.png`'), name);
+    assert.equal((await readFile(new URL(name + '.png', assets))).subarray(1, 4).toString(), 'PNG', name);
   }
 });

@@ -5,9 +5,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Nightfall Keep · 02.12.
 
-- 02.12. · NK 8/9 mit NK-044. Karte und Ausbauwahl zeigen die freigegebenen Gebäudebilder. LP und Gold-Ertrag stehen vor und nach der Wahl.
-- NK als Nächstes. Zeige Soldaten, Ritter und Speerträger als Figuren. Mauritz’ iPad-Test und Freigabe stehen aus.
-- HT 9/9 im vorgeschlagenen Umfang. HT-040 ist gemergt. Als Nächstes kommen Stadtmeldung und Leasing-Markierung.
+- 02.12. · NK 8/9 mit NK-045. Figuren unterscheiden Soldat, Ritter und Speerträger. Die Kasernenwahl zeigt die Werte vor und nach dem Ausbau.
+- NK als Nächstes. Kronrat mit Vorher-Nachher-Werten. Mauritz’ iPad-Test und Freigabe stehen aus.
+- HT 9/9 im vorgeschlagenen Umfang. HT-041 behebt doppelte Stadtmeldungen und die Leasing-Markierung.
 
 ## Lage (neueste oben)
 
@@ -15,8 +15,6 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - HT als Nächstes. Doppelte Stadtmeldung und Leasing-Markierung beheben. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
 - NK 8/9. NK-042 liegt zur Prüfung vor. NK-043 bereitet den Einstieg in Steinkrone vor. Beide Cloud-Nachtschichten laufen wieder stündlich.
 
-- 30.11. · NK 8/9 mit NK-040. Endlos wächst ab Nacht 10. Die Morgenbilanz zeigt den Burgverlauf. Die mittlere Bot-Partie endet nach rund 25 Minuten.
-- NK als Nächstes: Kamera nach dem Ostmark-Tutorial. Für die iPad-Freigabe und den Einbau der neuen Gelände-Bilder stehen Prüfungen aus.
 - 30.11. · HT 9/9 im vorgeschlagenen Umfang. HT-038 zeigt die drei wöchentlichen Routeneffekte je Flugzeug in einer Zeile.
 - HT als Nächstes: doppelte Stadtmeldung und Pleitewarnung in Woche 2 prüfen. Mauritz’ Entscheidung zu Europa plus „Transatlantik“ und der iPad-Test stehen aus.
 
