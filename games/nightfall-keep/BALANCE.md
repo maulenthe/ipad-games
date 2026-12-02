@@ -2,6 +2,16 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 02:02 – v0.31.0 (unverändert), Seeds 3/7/13/17/31
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| Kronland Normal: passiv / gierig / turtle / solid / Mauer / Langbogen | 0/5 N2 / 0/5 N2 / 5/5 158 / 5/5 156 / 5/5 156 / 5/5 212 LP | unverändert |
+| Kronland Anspruchsvoll: turtle / solid / Mauer / Langbogen | 5/5 164 / 1/5 (N6) / 5/5 148 / 5/5 180 LP | Auftrag Eroberung offen |
+| Steinkrone Normal: alle Bauer-Bots | Ziel nie erreicht, Burg-LP ≥ 200 von 260 | Auftrag Burgbau offen |
+
+Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, zwei Aufträge offen.
+
 ## 2026-12-01 08:03 – v0.31.0 (unverändert), Seeds 3/7/13/17/31
 
 | Messung | Ergebnis | Befund |

@@ -2,6 +2,14 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 02:02 – v0.32.0 (unverändert)
+
+| Messung | Ergebnis | Befund |
+|---|---|---|
+| `scenario-balance.test.js` + `finance.test.js` (Europanetz, Alpenkreuz, Leasing) | 10 von 10 grün | Stand wie 01.12. 08:03 |
+
+Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, vier Balance-Aufträge offen.
+
 ## 2026-12-01 08:03 – v0.32.0 (unverändert), Pleite-Warnung, Seeds 1/3/7/17/31 (alle gleich)
 
 | Szenario / Strategie | Ergebnis | Warnung „Pleite in N Wo.“ (Tage sichtbar, kleinster Wert) |

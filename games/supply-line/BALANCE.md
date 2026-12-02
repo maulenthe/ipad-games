@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-02 02:02 – v0.69.2, Kampagne Normal, Seeds 1/2/3/5 (alle gleich)
+
+| Messung (Karten: Kohlental · Messing · Kupfer · Rost · Eisen) | Ergebnis | Befund |
+|---|---|---|
+| passiv / Hauptbot + `spend` | N W3 / S 20 · 13 · 19 · 15 · 13 ♥, 22–28 Min. | unverändert |
+| Hauptbot ohne Ausbau | S 4 · S 13 · N W14 · N W15 · N W14, 551–983 Gold übrig | Ausbau ist Pflicht |
+| Hauptbot + `surplus` (übriges Gold sofort in Ausbau) | S 20 · 2 · 19 · 15 · 10 ♥ | Messing bricht ein (Auftrag) |
+| Hauptbot + `mixed` 0,5 / 1 / 2 Stufen je Turm | Kohlental S; Messing N W12; Kupfer S 19 / N W10 / N W10; Rost S 18 / S 14 / N W12; Eisen S 6 / S 3 / N W12 | Ausbau vor Neubau nur in Maßen |
+| Bauliste fertig nach Welle | 13 · nie · 11 · 11 · 12; Gold am Wellenende 30–170 | Gold bis zur Schlussphase knapp |
+| Kohlental W1–8 ohne Labor: 1 Kette + 4 / 5 / 6 / 8 Armbrüste | bereit in W8: 90 / 72 / 64 / 51 %; mit 6 Armbr. ab W5 83 → 64 % | 1 Kette trägt ca. 5 Armbrüste; QA-Befund ist Lesbarkeit |
+| Eisenkessel Hauptbot W14 / W15 | 10 / 8 von 14 Türmen leer (Armbrüste 367 / 585 s); Stufe 2+2 = 4,3× Bolzen | Ausbau braucht Kette, kein Auftrag |
+| Messing ohne Käfer in W12 (Vorschlag) | `spend` 15 · `surplus` 14 · Eisern `surplus` S 4 ♥ · `OPEN_M` N W14 · ≤ 8 Armbr. S 8 ♥ | Mörser bleibt Pflicht |
+
 ## 2026-12-02 00:30 – v0.68.4, Kohlental-Finale, Kampagne, Seed 1 (SL-Agent)
 
 | Messung (Bot `LAB_K`) | vorher (Skelett 14) | jetzt (Skelett 13 + 6 Flieger + 16 Läufer ab 30 s + Boss) | Befund |
@@ -91,17 +104,3 @@ Befund: Auf Karte 2–5 verliert `mixed`, weil der Bot Armbrüste ausbaut statt 
 | Eisenkessel | N W3 | N W14, 551 Gold übrig | S 10 ♥, 23,3 Min. | N W12 | N W9 | W8 |
 
 Befund: Bei gleichem Turm-Gold verliert „erst Ausbau“ gegen „erst Turm“ (Kohlental 1600 vs. 1550 Gold). Kein Kampagnen-Bot nutzt den Flammenwerfer (Karte 2–5 frei). Kohlental Welle 1–13 ohne Lebensverlust.
-
-## 2026-11-30 03:30 – v0.36.0 → v0.37.0, Kampagne, alle Schwierigkeiten (SL-029, Game-Agent)
-
-Bots: Kohlental `LAB_K`, Messingküste `OPEN_M + CHAIN_B_M`, Kupferschlucht `TESLA_K`, Rostfluss `BRIDGE_R`, Eisenkessel `BOTH_E`, alle mit Ausbau (`spend`). Seeds ändern nichts (geprüft 1–2).
-
-| Karte | Leicht | Normal | Eisern alt (LP 115 %) | Eisern neu (LP 100 %, 10 Leben) |
-|---|---|---|---|---|
-| Kohlental | Sieg 30 ♥, 21 Min. | Sieg 14 ♥, 23 Min. | Niederlage W12 | Sieg 4 ♥ |
-| Messingküste | Sieg 30 ♥, 26 Min. | Sieg 14 ♥, 27 Min. | Niederlage W12 | Sieg 4 ♥ |
-| Kupferschlucht | Sieg 30 ♥, 20 Min. | Sieg 19 ♥, 22 Min. | Niederlage W7 | Sieg 9 ♥ |
-| Rostfluss | Sieg 30 ♥, 21 Min. | Sieg 15 ♥, 25 Min. | Niederlage W7 | Sieg 5 ♥ |
-| Eisenkessel | Sieg 30 ♥, 18 Min. | Sieg 10 ♥, 23 Min. | Niederlage W10 | Niederlage W14 (Finale) |
-
-Passiv auf Leicht: Niederlage in Welle 4 auf allen Karten. Befund: Die Bots liegen auf Normal nah an der Kante. Schon +3 % Gegner-LP lassen 4 von 5 Karten fallen (+5 %: 3 von 5). Darum hält Eisern in der Kampagne die LP von Normal, nur die 10 Leben machen es schwer. Das Finale braucht auf Eisern besseres Spiel als der Bot. Leicht bleibt entspannt (auch mit LP 85 % 29–30 ♥).
