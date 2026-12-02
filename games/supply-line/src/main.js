@@ -6,7 +6,7 @@ import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
-import { commanderModel } from './commander.js';
+import { commanderModel, matchTalents, talentBadge, talentRows } from './commander.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
@@ -406,13 +406,18 @@ const ui = createUI(document.getElementById('ui'), {
       { on: g.marks.lives, text: `Mindestens ${livesForStar(start)} von ${start} Leben (jetzt ${state.lives}${g.livesState === 'risk' ? `, noch ${livesToSpare(state.lives, start)} ♥ Puffer` : ''})`, warn: g.livesState === 'risk' },
       st ? { on: g.marks.challenge, text: `Herausforderung: ${st.text} · ${challengeProgress(st)}`, bad: st.broken } : { on: true, text: 'Keine Herausforderung auf dieser Karte' },
     ];
-    if (g.endless || g.done > g.total) return { title: 'Endlos', text: 'Du hast die Karte gewonnen. Halte so lange durch, wie du kannst.', stars };
+    // Kommandant: the goal card lists the talents of this match with their effect (or how to get some).
+    const talents = matchTalents(state.talents);
+    const cmd = { talents, talentRows: talentRows(state.talents), none: talents.length ? null
+      : state.mode === 'campaign' ? 'Keine Talente in dieser Partie. Jeder Stern gibt 1 Talentpunkt: Hauptmenü → Kommandant.' : 'Keine Talente in dieser Partie.' };
+    if (g.endless || g.done > g.total) return { title: 'Endlos', text: 'Du hast die Karte gewonnen. Halte so lange durch, wie du kannst.', stars, ...cmd };
     const bosses = g.bossWaves.map((w) => `Welle ${w}: ${bossNameOf(w)}`).join(', ');
     const left = g.total - g.done;
     return {
       title: `Ziel: ${g.total} Wellen überstehen`,
       text: `Noch ${left} ${left === 1 ? 'Welle' : 'Wellen'}.${bosses ? ` Boss in ${bosses}.` : ''} Verlierst du alle Leben, ist die Karte verloren.`,
       stars,
+      ...cmd,
     };
   },
   onCoachNext() {
@@ -1128,6 +1133,7 @@ function hudGoal() {
     done: running ? state.wave - 1 : state.wave, running, total, lives: state.lives,
     startLives: level(state.difficulty).lives, bossWaves: bossWaves(total), endless: state.endless,
     challenge: challengeStatus(state),
+    talents: talentBadge(state.talents), // Kommandant: the talents of this match in the HUD
   });
 }
 

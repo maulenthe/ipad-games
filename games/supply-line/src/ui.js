@@ -300,7 +300,9 @@ export function createUI(root, handlers) {
   const goalLabel = el('b', {});
   const goalTrack = el('span', { class: 'goal-track' });
   const goalStars = el('span', { class: 'goal-stars' });
-  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, 'Welle ', goalLabel), goalTrack, goalStars);
+  // Kommandant: a small badge with the icon of the strongest branch and the number of talents in this match.
+  const goalCmd = el('span', { class: 'goal-cmd hidden' });
+  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, 'Welle ', goalLabel), goalTrack, goalStars, goalCmd);
   let goalKey = '';
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
@@ -1082,6 +1084,12 @@ export function createUI(root, handlers) {
       el('div', { class: 'unlock-head' }, iconCanvas('hq', 36), el('b', {}, t.title)),
       el('p', {}, t.text),
       el('div', { class: 'star-list' }, ...t.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}${x.warn ? ' warn' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
+      // Kommandant: what the talents of this match do, as before → after (or how to get talents).
+      ...(t.talents ? [el('div', { class: 'cmd-match' },
+        el('b', {}, t.talents.length ? `Kommandant · ${t.talents.length} ${t.talents.length === 1 ? 'Talent' : 'Talente'}` : 'Kommandant'),
+        ...(t.talents.length ? t.talentRows.map((r) => el('div', { class: 'cmd-match-row' }, iconCanvas(r.icon, 24),
+          el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`), el('small', {}, r.names))))
+          : [el('small', { class: 'muted' }, t.none)]))] : []),
       el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
     unlockCard.classList.remove('hidden');
   }
@@ -1981,7 +1989,7 @@ export function createUI(root, handlers) {
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
     /** Returns m (main.js passes it on). */
     setGoal(m) {
-      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0])]);
+      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents]);
       goal = m;
       if (key === goalKey) return m;
       goalKey = key;
@@ -1997,7 +2005,9 @@ export function createUI(root, handlers) {
       const lifeCls = `life${m.marks.lives ? ' on' : ''}${m.marks.lives && m.livesState === 'risk' ? ' risk' : ''}${drop ? ' drop' : ''}`;
       goalStars.replaceChildren(el('i', { class: m.marks.win ? 'on' : '' }, '★'), el('i', { class: lifeCls }, '★'),
         el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
-      goalBtn.setAttribute('aria-label', `Welle ${m.done} von ${m.total}, ${m.stars} Sterne${m.livesState === 'risk' ? ', Leben-Stern in Gefahr' : ''}`);
+      goalCmd.classList.toggle('hidden', !m.talents);
+      if (m.talents) goalCmd.replaceChildren(iconCanvas(m.talents.icon, 16), el('b', {}, String(m.talents.count)), el('span', {}, m.talents.count === 1 ? 'Talent' : 'Talente'));
+      goalBtn.setAttribute('aria-label', `Welle ${m.done} von ${m.total}, ${m.stars} Sterne${m.livesState === 'risk' ? ', Leben-Stern in Gefahr' : ''}${m.talents ? `, ${m.talents.count} Talente` : ''}`);
       return m;
     },
     setFp(fp, canResearch) {

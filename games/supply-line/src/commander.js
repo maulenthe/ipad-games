@@ -69,3 +69,43 @@ export function commanderModel(stars, sel) {
     })),
   };
 }
+
+/**
+ * Talents of the running match (state.talents), in branch order: [{ id, name, icon (branch icon), branch, delta }].
+ * The HUD shows their count, the goal card lists them with the before → after number (Design-Grundsatz 8).
+ */
+export function matchTalents(talents) {
+  const out = [];
+  for (const br of CONFIG.commander.branches) {
+    for (const id of br.nodes) {
+      if (!talents?.[id]) continue;
+      out.push({ id, name: CONFIG.commander.nodes[id].name, icon: br.icon, branch: br.name, delta: nodeDelta(id) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Goal card: the talents of the match grouped by branch (at most 3 rows, so even 15 talents fit at 1180 × 820).
+ * [{ icon, name (branch), count, names: 'Flinke Träger · Weites Netz' }]
+ */
+export function talentRows(talents) {
+  const rows = [];
+  for (const t of matchTalents(talents)) {
+    let r = rows.find((x) => x.name === t.branch);
+    if (!r) rows.push((r = { icon: t.icon, name: t.branch, count: 0, list: [] }));
+    r.count++;
+    r.list.push(t.name);
+  }
+  return rows.map(({ list, ...r }) => ({ ...r, names: list.join(' · ') }));
+}
+
+/** HUD badge: { count, icon (icon of the branch with the most talents) } or null without talents. */
+export function talentBadge(talents) {
+  const list = matchTalents(talents);
+  if (!list.length) return null;
+  const n = {};
+  for (const t of list) n[t.icon] = (n[t.icon] ?? 0) + 1;
+  const icon = Object.keys(n).reduce((a, b) => (n[b] > n[a] ? b : a));
+  return { count: list.length, icon };
+}

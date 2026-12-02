@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.76.0 – 2026-12-02 · Der Kommandant spielt mit
+- **Talente in der Partie sichtbar:** Startest du eine Partie mit Talenten, steht im Ziel oben ein Schild „5 Talente“ mit dem Icon deines stärksten Asts.
+- **Ziel-Karte mit Kommandant:** Tippe auf das Ziel oben. Unter den Sternen steht jetzt „Kommandant · N Talente“, je Ast eine Zeile mit Icon, Anzahl und Namen der Talente. Ohne Talente sagt die Karte, wie du Talentpunkte bekommst.
+
 ## v0.75.1 – 2026-12-02 · Ein Rat für Banner, Bilanz und Vorschau
 - **„Front bricht“ nennt dieselbe Ursache wie die Wellen-Bilanz:** Machen deine Fabriken zu wenig Bolzen, sagt das Banner „Zu wenig Bolzen …“, auch wenn ein paar Bolzen im HQ liegen. Den Netz-Rat gibt es nur, wenn genug Munition entsteht und der Transport bremst.
 - **Kein sinnloses Depot mehr:** Steht ein leerer Turm direkt am HQ, rät das Spiel „Baue das HQ aus“ statt „Baue ein Depot nahe den Türmen“. Ein Depot schlägt es nur für Türme weit weg vom HQ oder Depot vor.

@@ -185,7 +185,7 @@ export function livesForStar(startLives) {
  * and the challenge status (challengeStatus in sim/challenge.js, or null).
  * done = waves survived, running = a wave is in progress, bossWaves = wave numbers with a boss.
  */
-export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false, challenge = null }) {
+export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false, challenge = null, talents = null }) {
   const alive = lives > 0;
   const marks = { win: alive, lives: alive && lives >= livesForStar(startLives), challenge: alive && !!challenge && !challenge.broken };
   const keep = livesForStar(startLives);
@@ -194,7 +194,7 @@ export function goalModel({ done, running, total, lives, startLives, bossWaves =
   for (let w = 1; w <= total; w++) {
     segments.push({ wave: w, state: w <= done ? 'done' : running && w === done + 1 ? 'now' : 'todo', boss: bossWaves.includes(w) });
   }
-  return { done, total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves };
+  return { done, total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves, talents };
 }
 
 /**

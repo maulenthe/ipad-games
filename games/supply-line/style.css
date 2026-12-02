@@ -936,6 +936,16 @@ textarea {
 .star-row { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
 .star-row i { font-style: normal; font-size: 20px; color: var(--muted); opacity: .4; width: 22px; text-align: center; }
 .star-row.on, .star-row.kept { color: var(--text); }
+/* Kommandant: talents of the running match – a badge in the HUD goal, a list in the goal card. */
+.goal-cmd { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 6px 1px 4px; border-radius: 9px;
+  background: var(--panel-solid); border: 1px solid var(--brass); font-size: 13px; font-variant-numeric: tabular-nums; }
+.goal-cmd b { color: var(--brass); }
+.goal-cmd span { color: var(--muted); font-size: 12px; }
+.cmd-match { display: flex; flex-direction: column; gap: 5px; margin: 8px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.cmd-match > b { font-size: 15px; }
+.cmd-match-row { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 8px; font-size: 15px; }
+.cmd-match-row em { font-style: normal; color: var(--brass); font-variant-numeric: tabular-nums; }
+.cmd-match-row small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
 .star-row.on i { color: var(--gold); opacity: 1; }
 .star-row.kept i { color: var(--gold); opacity: .6; }
 .star-row.bad, .star-row.bad i { color: var(--danger); opacity: 1; }
