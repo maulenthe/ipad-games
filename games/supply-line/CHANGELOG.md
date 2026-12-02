@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.12 – 2026-12-02 · Depot-Rat mit Preis und Ort
+- **Depot-Rat mit Preis:** Rät die Vorschau ein Depot, steht dort z. B. „+1 Depot nahe den Türmen · 40 Gold · noch 4 von 4 frei“. Du siehst den Preis und, ob die Herausforderung „Höchstens 4 Depots“ noch ein Depot erlaubt. Fehlt Gold, steht da, wie viel. Ist die Grenze erreicht: „Depots 4 von 4 · versetze ein Depot nahe den Türmen“.
+- **„Zeigen ›“ markiert das Feld:** Beim Depot-Rat zeigt „Zeigen ›“ die leeren Türme und ein grünes Feld „+ Depot“. Dort steht das neue Depot am nächsten an den leeren Türmen.
+- **Die Bilanz verspricht nur, was die Vorschau zeigt:** „Rat für Welle 6 mit Menge und Preis“ steht nur, wenn der Rat der Vorschau einen Preis hat. Sonst steht „Rat für Welle 6: siehe Vorschau.“
+
 ## v0.76.11 – 2026-12-02 · Ein Rat nach der Niederlage
 - **Menge und Preis im Grund:** Verlierst du wegen zu wenig Munition, rechnet der Grund mit dem Bedarf der verlorenen Welle, wie die Wellen-Vorschau. Er sagt z. B. „Zu wenig Bolzen: +5 Sägewerke, +2 Werkstätten (240 Gold).“ statt „baue ein Sägewerk“.
 - **Gold-Zeile passt zum Grund:** Die Zeile mit dem übrigen Gold nennt dieselben Fabriken mit Preis, z. B. „411 Gold nicht genutzt – das sind +5 Sägewerke, +2 Werkstätten (240 Gold).“ Sie rät nicht mehr zu Armbrüsten, die noch mehr Munition brauchen. Reicht das Gold nicht, steht da, wie viel fehlt.

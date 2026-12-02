@@ -37,7 +37,7 @@ import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterV
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
-import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice, supplyStep, depotSpotFor } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -1304,7 +1304,7 @@ function toolBalance(type) {
  */
 function reportAdvice() {
   const f = nextForecast();
-  if (f) return { text: forecastLink(f) };
+  if (f) return { text: forecastLink(f, f.ok ? null : supplyAdvice(state, f)) };
   const a = supplyAdvice(state, supplyCheck(state));
   return a ? { text: `${a}.` } : towersLinkAdvice(state);
 }
@@ -1385,9 +1385,16 @@ function showDryTowers() {
   const list = c.list.filter(({ id }) => state.buildings.some((b) => b.id === id));
   if (!list.length) { ui.showToast('Diese Türme stehen nicht mehr'); return; }
   tool = null; ghost = null; selectedId = null;
-  dryMark = { list, until: performance.now() / 1000 + CONFIG.preview.dryMarkSeconds };
+  // QA 2026-12-02 (Rostfluss W5): with the depot step the button also marks the free tile for the new depot.
+  const spot = supplyStep(state, c)?.kind === 'depot' ? depotSpotFor(state, list.map((x) => x.id)) : null;
+  dryMark = { list, spot, until: performance.now() / 1000 + CONFIG.preview.dryMarkSeconds };
   const pad = CONFIG.camera.netPad;
   const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  if (spot) {
+    const s = def('depot').size;
+    box.x0 = (spot.col - pad) * T; box.y0 = (spot.row - pad) * T;
+    box.x1 = (spot.col + s + pad) * T; box.y1 = (spot.row + s + pad) * T;
+  }
   for (const { id } of list) {
     const b = state.buildings.find((x) => x.id === id);
     const s = def(b.type).size;
@@ -1402,7 +1409,7 @@ function showDryTowers() {
 function dryMarkView(now) {
   if (!dryMark) return null;
   if (now >= dryMark.until || state.phase === 'wave') { dryMark = null; return null; }
-  return { list: dryMark.list, left: dryMark.until - now };
+  return { list: dryMark.list, spot: dryMark.spot, left: dryMark.until - now };
 }
 
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
@@ -1520,7 +1527,7 @@ function updateUI() {
     const piers = getMap(state.mapId).piers;
     // SL-041: the report of the last wave points to the preview as soon as the forecast gives the step.
     const nf = nextForecast();
-    if (nf && ui.reportShownWave() === state.wave) ui.setReportLink(forecastLink(nf));
+    if (nf && ui.reportShownWave() === state.wave) ui.setReportLink(forecastLink(nf, nf.ok ? null : supplyAdvice(state, nf)));
     ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), coverView(), countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.

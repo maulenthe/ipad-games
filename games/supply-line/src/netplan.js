@@ -3,7 +3,8 @@
 import { CONFIG } from './config.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, supplyClear } from './sim/map.js';
 import { def, centerOf, getNetwork, networkWith, netRadius } from './sim/network.js';
-import { talentAdd } from './sim/talents.js';
+import { talentAdd, buildCost } from './sim/talents.js';
+import { buildLimit } from './sim/challenge.js';
 import { checkPlacement, isAvailable } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
@@ -258,29 +259,71 @@ function measureChain(state, good) {
  * were still filling up („Kurz leer: rufe, wenn die Türme voll sind“). null without a shortage.
  */
 export function supplyAdvice(state, check) {
+  return supplyStep(state, check)?.text ?? null;
+}
+
+/**
+ * QA 2026-12-02 (Rostfluss W5): the depot step with price and the rest of the challenge limit, so the player
+ * sees the cost and whether the challenge still allows a depot: „+1 Depot nahe den Türmen · 40 Gold · noch 4 von 4
+ * frei“, „… · 40 Gold, fehlen 12“, at the limit „Depots 4 von 4 · versetze ein Depot nahe den Türmen“.
+ */
+export function depotAdvice(state) {
+  const lim = buildLimit(state, 'depot');
+  if (lim?.full) return `Depots ${lim.value} von ${lim.n} · versetze ein Depot nahe den Türmen`;
+  const cost = buildCost(state, 'depot');
+  const lack = cost - Math.floor(state.gold ?? 0);
+  const parts = ['+1 Depot nahe den Türmen', lack > 0 ? `${cost} Gold, fehlen ${lack}` : `${cost} Gold`];
+  if (lim) parts.push(`noch ${lim.n - lim.value} von ${lim.n} frei`);
+  return parts.join(' · ');
+}
+
+/**
+ * QA 2026-12-02 (Rostfluss W5): the free tile for a new depot closest to the dry towers (ids), for „Zeigen ›“.
+ * Sum of the distances from the depot centre to the tower centres, ties: upper row, left column. { col, row } or null.
+ */
+export function depotSpotFor(state, ids) {
+  const towers = ids.map((id) => state.buildings.find((b) => b.id === id)).filter(Boolean).map(centerOf);
+  if (!towers.length) return null;
+  const { cols, rows } = state.world;
+  const half = def('depot').size / 2;
+  let best = null;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      if (!checkPlacement(state, 'depot', col, row).ok) continue;
+      let d = 0;
+      for (const t of towers) d += Math.hypot(col + half - t.x, row + half - t.y);
+      if (!best || d < best.d - 1e-9) best = { col, row, d };
+    }
+  }
+  return best ? { col: best.col, row: best.row } : null;
+}
+
+/** supplyAdvice with its kind: { kind: 'link'|'chain'|'node'|'fair'|'depot', text } or null. */
+export function supplyStep(state, check) {
   if (!check || check.ok) return null;
   // QA 2026-12-02: the forecast measured the wave's demand with full supply – more than the chain makes means more
   // production, sized from that one number (Rostfluss W12: the estimate of chainAdvice may differ).
   const dem = check.demand;
   if (dem) {
     const link = linkAdvice(missingLink(state, dem.good));
-    if (link) return link.act;
+    if (link) return { kind: 'link', text: link.act };
     if (dem.need > dem.made) {
       const fix = fixAdvice(state, dem.good, dem.made, dem.need);
-      if (fix) return fix.hint;
+      if (fix) return { kind: 'chain', text: fix.hint };
     }
   } else {
     const chain = check.ammo ? chainAdvice(state, check.ammo) : null;
-    if (chain) return chain.hint;
+    if (chain) return { kind: 'chain', text: chain.hint };
   }
   const b = check.id != null ? state.buildings.find((x) => x.id === check.id) : null;
   const st = b ? supplyText(supplyRoute(state, b)) : null;
-  if (st?.bottleneck) return st.bottleneck;
+  if (st?.bottleneck) return { kind: 'node', text: st.bottleneck };
   // Nothing measured: a short gap is mostly new towers still filling up; a long one is a long way.
-  if (check.level === 'fair') return 'Kurz leer: rufe, wenn die Türme voll sind';
+  if (check.level === 'fair') return { kind: 'fair', text: 'Kurz leer: rufe, wenn die Türme voll sind' };
   // SL-041: a tower next to its node has no long way – a depot there changes nothing, a larger node does.
   const home = b ? homeNode(state, b) : null;
-  return home ? `${nodeName(home)} liefert zu langsam · ${nodeName(home)} ausbauen` : 'Baue ein Depot nahe den leeren Türmen';
+  if (home) return { kind: 'node', text: `${nodeName(home)} liefert zu langsam · ${nodeName(home)} ausbauen` };
+  return { kind: 'depot', text: depotAdvice(state) };
 }
 
 /**

@@ -87,7 +87,7 @@ test('the report step: a tower next to the HQ never gets „Baue ein Depot“', 
   const near = put(s, 'crossbow', 10, 6);
   const far = put(s, 'crossbow', 6, 5);
   assert.equal(supplyAdvice(s, { ok: false, level: 'low', id: near.id }), 'HQ liefert zu langsam · HQ ausbauen');
-  assert.equal(supplyAdvice(s, { ok: false, level: 'low', id: far.id }), 'Baue ein Depot nahe den leeren Türmen');
+  assert.match(supplyAdvice(s, { ok: false, level: 'low', id: far.id }), /^\+1 Depot nahe den Türmen · \d+ Gold/);
 });
 
 test('preview: with an ammo shortage in the forecast the reach chip gives no tower advice and no idle gold', () => {
@@ -103,7 +103,9 @@ test('preview: with an ammo shortage in the forecast the reach chip gives no tow
 });
 
 test('report: once the forecast is ready it points to the preview, no own amount', () => {
-  assert.equal(forecastLink({ ok: false, wave: 9 }), 'Rat für Welle 9 mit Menge und Preis: siehe Vorschau.');
+  assert.equal(forecastLink({ ok: false, wave: 9 }, 'Zu wenig Bolzen: +2 Sägewerke (60 Gold)'), 'Rat für Welle 9 mit Menge und Preis: siehe Vorschau.');
+  // QA 2026-12-02 (Rostfluss W5): a step without a price is no promise of amount and price
+  assert.equal(forecastLink({ ok: false, wave: 9 }, 'HQ liefert zu langsam · HQ ausbauen'), 'Rat für Welle 9: siehe Vorschau.');
   assert.equal(forecastLink({ ok: true, wave: 9 }), 'Prognose Welle 9: Der Vorrat reicht.');
   assert.doesNotMatch(forecastLink({ ok: false, wave: 9 }), /\d+ Gold/);
 });

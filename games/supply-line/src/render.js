@@ -2141,6 +2141,30 @@ export function createRenderer(canvas) {
       ctx.fillStyle = col;
       ctx.fillText(text, x, ly + T * 0.01);
     }
+    // QA 2026-12-02 (Rostfluss W5): the free tile for the advised depot – dashed square in the network colour, „+ Depot“.
+    if (dry.spot) {
+      const size = CONFIG.buildings.depot.size * T;
+      const x = dry.spot.col * T;
+      const y = dry.spot.row * T;
+      ctx.globalAlpha = fade * (0.7 + 0.3 * pulse);
+      ctx.fillStyle = THEME.ok;
+      ctx.globalAlpha *= 0.18;
+      ctx.fillRect(x, y, size, size);
+      ctx.globalAlpha = fade * (0.7 + 0.3 * pulse);
+      ctx.strokeStyle = THEME.ok;
+      ctx.lineWidth = T * 0.08;
+      ctx.setLineDash([T * 0.18, T * 0.12]);
+      ctx.strokeRect(x + T * 0.04, y + T * 0.04, size - T * 0.08, size - T * 0.08);
+      ctx.setLineDash([]);
+      const text = '+ Depot';
+      const w = ctx.measureText(text).width + T * 0.3;
+      const ly = y - T * 0.32;
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = THEME.panel;
+      ctx.beginPath(); ctx.roundRect(x + size / 2 - w / 2, ly - T * 0.21, w, T * 0.42, T * 0.21); ctx.fill();
+      ctx.fillStyle = THEME.ok;
+      ctx.fillText(text, x + size / 2, ly + T * 0.01);
+    }
     ctx.restore();
   }
 
