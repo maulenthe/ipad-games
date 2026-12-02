@@ -98,7 +98,8 @@ test('QA 2026-11-30: no bolt workshop – one reason, one action, no contradicti
 test('QA 2026-11-30: with a workshop the ammo reason names the maker in plural', () => {
   const s = playBot(SOLID.slice(0, 4), { rules: 'campaign' });
   const towers = s.buildings.filter((x) => x.type === 'crossbow');
-  for (const t of towers) t.status = 'noAmmo';
+  // QA 2026-12-02: in a long wave a tower counts as empty only with its dry seconds (here: the whole wave).
+  for (const t of towers) { t.status = 'noAmmo'; s.stats.waveDry[t.id] = Math.max(s.waveTime, CONFIG.stats.drySeconds); }
   const b = breachReport(s);
   assert.equal(b.reason, 'ammo');
   assert.equal(b.title, 'Durchbruch: leere Türme');

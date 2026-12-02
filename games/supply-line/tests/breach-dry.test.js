@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { makeBuilding } from '../src/sim/buildings.js';
 import { ensureStats } from '../src/sim/stats.js';
-import { breachReport, dryInWave } from '../src/sim/breach.js';
+import { breachReport, dryInWave, dryMinSeconds } from '../src/sim/breach.js';
 
 function lostAt(wave, { ready = 0.5, dry = null, gold = 0 } = {}) {
   const s = createState(1, 'kohlental', 'normal', 'campaign');
@@ -54,4 +54,27 @@ test('a running wave counts the towers dry for at least stats.drySeconds', () =>
 test('old wave reports without a list still count their driest tower', () => {
   const { s, ids } = lostAt(5, { dry: (ids) => ({ id: ids[1], secs: 7 }) });
   assert.deepEqual([...dryInWave(s)], [ids[1]]);
+});
+
+// QA 2026-12-02 (Messingküste, Welle 10): 3 of 6 towers stood a few seconds empty, the tile said 97 % feuerbereit,
+// the title still said „leere Türme“. In a long wave a tower counts only from breach.dryWaveShare of the wave time.
+test('a long lost wave: short dry spells are no „leere Türme“, the next reason follows', () => {
+  const { s, ids } = lostAt(10, { ready: 0.97, dry: (ids) => ({ id: ids[0], list: ids.map((id) => ({ id, secs: 6 })) }) });
+  s.waveTime = 90;
+  assert.equal(dryMinSeconds(s), 90 * CONFIG.breach.dryWaveShare);
+  for (const b of s.buildings) if (b.id === ids[1]) b.status = 'noAmmo'; // empty only at the very end
+  assert.equal(dryInWave(s).size, 0);
+  const r = breachReport(s);
+  assert.notEqual(r.reason, 'ammo');
+  assert.doesNotMatch(r.title, /leere Türme/);
+  assert.equal(r.supply, 97);
+});
+
+test('a long lost wave: a tower empty for a fifth of the wave still counts', () => {
+  const { s, ids } = lostAt(10, { ready: 0.6, dry: (ids) => ({ id: ids[0], list: [{ id: ids[0], secs: 40 }, { id: ids[1], secs: 18 }, { id: ids[2], secs: 5 }] }) });
+  s.waveTime = 90;
+  assert.deepEqual([...dryInWave(s)].sort(), [ids[0], ids[1]].sort());
+  const r = breachReport(s);
+  assert.equal(r.reason, 'ammo');
+  assert.match(r.text, /2 von 3 Türmen waren in Welle 10 zeitweise leer/);
 });

@@ -1630,7 +1630,8 @@ export function createUI(root, handlers) {
   }
 
   function openEnd(m, opts) {
-    const tile = (label, value) => el('div', { class: 'end-tile' }, el('b', {}, value), el('span', {}, label));
+    const tile = (label, value, sub = '') => el('div', { class: 'end-tile' }, el('b', {}, value), el('span', {}, label),
+      sub ? el('span', { class: 'sub' }, sub) : '');
     const maxKills = Math.max(1, ...m.towers.map((t) => t.kills));
     const towerRows = m.towers.length
       ? m.towers.map((t) => el('div', { class: 'end-row' }, iconCanvas(t.type, 28), el('span', { class: 'name' }, t.name),
@@ -1691,7 +1692,8 @@ export function createUI(root, handlers) {
         tile('Wellen', m.endless ? `${m.wave} / ∞` : `${m.wave} / ${opts.total}`),
         tile('Leben übrig', String(m.lives)),
         tile('Besiegte Gegner', fmt(m.kills)),
-        tile('Türme feuerbereit', `${m.ready} %`)),
+        // QA 2026-12-02: after a defeat the tile also shows the lost wave, so title and tile never disagree.
+        tile('Türme feuerbereit', `${m.ready} %`, opts.breach && !m.won && m.wave > 1 ? `Welle ${m.wave}: ${opts.breach.supply} %` : '')),
       el('div', { class: 'end-cols' },
         // QA 2026-11-30: the lives chart sits in the left column, so the buttons never cover it.
         el('section', {}, el('h3', {}, 'Besiegt von'), ...towerRows, bestLine ?? '',

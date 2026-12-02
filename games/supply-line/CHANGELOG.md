@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.9 – 2026-12-02 · Der Grund passt zur Zahl
+- **Niederlage „leere Türme“ nur bei echtem Mangel:** Ein Turm zählt jetzt nur als leer, wenn er mindestens ein Fünftel der verlorenen Welle ohne Munition stand. In einer Welle von 90 Sekunden sind das 18 Sekunden. Vorher reichten 3 Sekunden. Dann stand „3 von 6 Türmen waren zeitweise leer“, obwohl 97 % der Zeit alle Türme feuerbereit waren.
+- Reicht der Nachschub, nennt der Grund jetzt die echte Ursache: „zu wenig Reichweite“ oder „zu wenig Feuerkraft“.
+- **Kachel „Türme feuerbereit“:** Nach einer Niederlage steht darunter auch der Wert der verlorenen Welle, z. B. „Welle 10: 97 %“. So passen Titel und Kachel zusammen.
+
 ## v0.69.8 – 2026-12-02 · Das Netz zur roten Strecke
 - **Genauere Prüfung „außerhalb des Netzes“:** Der Niederlagen-Grund zählt jetzt, wie viel der roten Strecke ein Turm aus deinem Netz erreicht. Ist es weniger als die Hälfte, steht dort „… und sie liegt größtenteils außerhalb des Netzes. Baue zuerst ein Depot zur roten Strecke, dann Türme dort.“ In v0.69.6 meldete die Prüfung manchmal „außerhalb“, obwohl ein Bauplatz direkt am Netz lag.
 - **Wellen-Vorschau in der Bauphase:** Erreicht kein Turm aus deinem Netz die rote Strecke, rät die Zeile „In Reichweite“ jetzt „Baue zuerst ein Depot zur roten Strecke“ statt „Baue eine Armbrust näher am Pfad“.

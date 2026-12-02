@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.69.8',
+  version: '0.69.9',
 };
 
 export const CONFIG = {
@@ -97,6 +97,7 @@ export const CONFIG = {
   // idleGold (QA 2026-12-02): from this much unspent gold the defeat reason names it.
   // netShare (QA 2026-12-02): below this share of the red stretch reachable from the network, the advice is a depot first.
   breach: { step: 0.5, gapMin: 3, emptyShare: 0.35, supplyLow: 0.7, coverLowSeconds: 8, refEnemy: 'runner', idleGold: 100, netShare: 0.5,
+    dryWaveShare: 0.2, // QA 2026-12-02: a tower counts as empty for the defeat from 20 % of the wave time without ammo
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     makers: { boltshop: 'Werkstätten', foundry: 'Gießereien', refinery: 'Raffinerien', winder: 'Wickeleien' } },
   // QA 2026-12-01: in the build phase the map shows the path stretches without a tower in reach (red dashes)

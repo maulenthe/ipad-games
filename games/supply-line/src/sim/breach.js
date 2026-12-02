@@ -197,15 +197,27 @@ export function supplyGap(state, emptyIds) {
 }
 
 /**
- * QA 2026-12-02: ids of the towers that stood empty (no ammo or no network) for at least CONFIG.stats.drySeconds
+ * QA 2026-12-02 (Messingküste, Welle 10): seconds a tower must stand empty in the running or lost wave to count
+ * as empty – CONFIG.stats.drySeconds, in longer waves CONFIG.breach.dryWaveShare of the wave time.
+ * 3 s of a 90 s wave are no reason for a defeat.
+ */
+export function dryMinSeconds(state) {
+  return Math.max(CONFIG.stats.drySeconds, (state.waveTime ?? 0) * B.dryWaveShare);
+}
+
+/**
+ * QA 2026-12-02: ids of the towers that stood empty (no ammo or no network) for at least dryMinSeconds
  * in the running or just lost wave. After a defeat the wave report already holds them (stats reset waveDry).
  */
 export function dryInWave(state) {
   const s = state.stats;
+  const min = dryMinSeconds(state);
   const ids = new Set();
   const e = s?.history?.[s.history.length - 1];
-  if (e && e.wave === state.wave && e.dry) for (const d of e.dry.list ?? [{ id: e.dry.id }]) ids.add(d.id);
-  for (const [id, secs] of Object.entries(s?.waveDry ?? {})) if (secs >= CONFIG.stats.drySeconds) ids.add(Number(id));
+  if (e && e.wave === state.wave && e.dry) {
+    for (const d of e.dry.list ?? [{ id: e.dry.id, secs: e.dry.secs }]) if ((d.secs ?? min) >= min) ids.add(d.id);
+  }
+  for (const [id, secs] of Object.entries(s?.waveDry ?? {})) if (secs >= min) ids.add(Number(id));
   return ids;
 }
 
@@ -261,7 +273,10 @@ export function breachReport(state) {
   const towers = state.buildings.filter((b) => def(b.type).tower);
   // QA 2026-12-02: count the towers that stood empty during the lost wave, not only at the moment of the defeat.
   const dried = dryInWave(state);
-  const empty = towers.filter((b) => b.status === 'noAmmo' || b.status === 'offline' || dried.has(b.id)).map((b) => b.id);
+  // QA 2026-12-02 (Messingküste): in a long wave a tower without ammo at the defeat counts only when it stood
+  // empty for dryMinSeconds (the wave report has the seconds); out of the network always counts.
+  const shortWave = dryMinSeconds(state) <= CONFIG.stats.drySeconds;
+  const empty = towers.filter((b) => b.status === 'offline' || dried.has(b.id) || (shortWave && b.status === 'noAmmo')).map((b) => b.id);
   const cov = pathCoverage(state);
   const closest = (list) => list.reduce((best, g) => (!best || g.end < best.end ? g : best), null);
   const gap = closest(cov.gaps.filter((g) => exitRoute(map, g.route) === er)) ?? closest(cov.gaps);

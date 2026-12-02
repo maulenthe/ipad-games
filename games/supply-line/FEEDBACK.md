@@ -7,8 +7,6 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-- [ ] [NORMAL] (QA, 2026-12-02) Niederlage Messingküste v0.69.7, Normal, Welle 10, mit 4 Armbrüsten und 2 Mörsern: Der Titel sagt „Durchbruch: leere Türme“. Der Text sagt „3 von 6 Türmen waren in Welle 10 zeitweise leer … Baue mehr Werkstätten oder ein Depot am Engpass.“ Die Kachel daneben zeigt „97 % Türme feuerbereit“. Die Leben fallen in Welle 10 von 20 auf 0. Ich lese daraus: Der Nachschub war gut, der Grund passt nicht. Ein Turm zählt schon ab 3 s ohne Munition als leer (`stats.drySeconds`, seit dem Fix in v0.69.2). Erwartung: Der Titel nennt die Hauptursache, und Titel und Kachel widersprechen sich nicht. Vorschlag: Ein Turm zählt nur als leer, wenn er einen spürbaren Teil der verlorenen Welle leer stand (z. B. ab 20 %). Sonst gilt „zu wenig Feuerkraft“. Die Kachel zeigt zusätzlich den Wert der verlorenen Welle („Welle 10: X % feuerbereit“).
-
 - [ ] [NORMAL] (QA, 2026-12-02) Niederlage Messingküste v0.69.7, Welle 6, Knopf „Auf der Karte zeigen“, 1180 × 820: Das Schild „Durchbruch: zu wenig Reichweite“ am Tor ist ca. 140 × 12 px groß, die Schrift ca. 8 px. Der rote Ring am Tor schneidet das Schild. Ich lese es nur mit Mühe. Erwartung: Ich lese den Grund an der Stelle auf einen Blick, ohne Zoom. Vorschlag: Das Schild in fester Bildschirmgröße zeichnen (Schrift mindestens 13 px, unabhängig vom Zoom) und über den Ring legen.
 
 - [ ] [NORMAL] (QA, 2026-12-02) Turm-Panel Dampfmörser v0.69.7, Messingküste, 1180 × 820: Unter „Taktik“ steht rechts neben der Zahl „30“ blass „Süds“. Das ist der Karten-Text „Südsteg“. Er scheint durch das Panel. Ich lese „Süds 30“. Erwartung: Das Panel deckt die Karte ganz ab. Text der Karte stört die Zahlen im Panel nicht. Vorschlag: Panel-Hintergrund deckend machen (oder mit Unschärfe wie das Fenster „Niederlage“).
@@ -27,6 +25,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 
 ## Übernommen
+
+- [x] [NORMAL] (QA, 2026-12-02) Niederlage Messingküste v0.69.7, Normal, Welle 10, mit 4 Armbrüsten und 2 Mörsern: Der Titel sagt „Durchbruch: leere Türme“. Der Text sagt „3 von 6 Türmen waren in Welle 10 zeitweise leer … Baue mehr Werkstätten oder ein Depot am Engpass.“ Die Kachel daneben zeigt „97 % Türme feuerbereit“. Die Leben fallen in Welle 10 von 20 auf 0. Ich lese daraus: Der Nachschub war gut, der Grund passt nicht. Ein Turm zählt schon ab 3 s ohne Munition als leer (`stats.drySeconds`, seit dem Fix in v0.69.2). Erwartung: Der Titel nennt die Hauptursache, und Titel und Kachel widersprechen sich nicht. Vorschlag: Ein Turm zählt nur als leer, wenn er einen spürbaren Teil der verlorenen Welle leer stand (z. B. ab 20 %). Sonst gilt „zu wenig Feuerkraft“. Die Kachel zeigt zusätzlich den Wert der verlorenen Welle („Welle 10: X % feuerbereit“). → erledigt in v0.69.9
 
 - [x] [NORMAL] (QA, 2026-12-02) Ende-Fenster v0.69.5, 1180 × 820, Kupferschlucht: Der Hauptknopf „Nochmal · Kupferschlucht · Normal“ bricht in zwei Zeilen um. „Normal“ steht allein in Zeile 2. Erwartung: Der wichtigste Knopf liest sich auf einen Blick. Vorschlag: Gleiche Form wie „Neues Spiel“ im Hauptmenü: oben groß „Nochmal“, darunter klein „Kupferschlucht · Normal“. Prüfe auch „Messingküste · Eisern“. → erledigt in v0.69.7
 
