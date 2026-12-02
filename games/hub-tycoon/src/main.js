@@ -292,7 +292,7 @@ function updateHud(notice = cityNotice(state)) {
   }
   if (warning !== null && !cashWarningActive && started) {
     const then = warning === 1 ? 'einer Woche' : `${warning} Wochen`;
-    ui.showToast(`Bei diesem Verlust droht die Pleite in ${then}. Tippe auf die Kasse.`);
+    ui.showToast(`Bei diesem Verlust droht die Pleite in ${then}. Tippe auf die Kasse.`, { finance: true });
   }
   cashWarningActive = warning !== null && started;
   ui.setResources([
@@ -438,7 +438,7 @@ function showEvents(notice) {
   for (const e of state.events) {
     if (e.id <= lastEventId) continue;
     lastEventId = e.id;
-    if (!arrivalCoveredByNotice(notice, e.cityId)) ui.showToast(e.text, e.cityId);
+    if (!arrivalCoveredByNotice(notice, e.cityId)) ui.showToast(e.text, { cityId: e.cityId });
   }
 }
 
@@ -615,6 +615,7 @@ window.__smoke = () => {
   const dt = 1 / CONFIG.sim.tickRate;
   for (let i = 0; i < 12 * state.secondsPerDay * CONFIG.sim.tickRate; i++) step(state, dt);
   select({ kind: 'route', id: state.routes[0].id });
+  updatePanels();
   const notice = cityNotice(state);
   showEvents(notice);
   const arrivalToast = document.querySelector('.toast.city-toast.show');
@@ -622,6 +623,15 @@ window.__smoke = () => {
     throw new Error(`Duplicate city notice: ${notice.id}`);
   }
   updateHud(notice);
+  if (bankruptcyWarning(state) !== null) {
+    const warning = document.querySelector('.toast.finance-toast.show');
+    if (!warning) throw new Error('Bankruptcy warning is missing');
+    const toast = warning.getBoundingClientRect();
+    const panel = document.querySelector('.side:not(.hidden)').getBoundingClientRect();
+    if (toast.left < panel.right && toast.right > panel.left) {
+      throw new Error('Bankruptcy warning overlaps the route panel');
+    }
+  }
   for (const badge of document.querySelectorAll('.route-model-badge')) {
     const card = badge.closest('.route-model').getBoundingClientRect();
     const mark = badge.getBoundingClientRect();

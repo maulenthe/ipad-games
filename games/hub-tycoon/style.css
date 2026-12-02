@@ -17,7 +17,11 @@ html, body {
   overscroll-behavior: none;
 }
 canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
-#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui {
+  --side-width: 344px;
+  --side-inset: 14px;
+  position: fixed; inset: 0; pointer-events: none;
+}
 #ui > * { pointer-events: auto; }
 
 .card {
@@ -138,6 +142,22 @@ textarea {
   background: var(--c-panel); color: var(--c-ink); box-shadow: 0 4px 20px var(--c-shadow);
   border: 1px solid var(--c-panelLine);
 }
+.toast.finance-toast {
+  --toast-left: calc(var(--safe-l) + var(--side-inset));
+  --toast-right: calc(var(--safe-r) + var(--side-inset));
+  display: flex; align-items: center; gap: 8px;
+  left: var(--toast-left); right: var(--toast-right); width: fit-content; margin-inline: auto;
+  background: var(--c-panel); color: var(--c-ink); border: 1px solid var(--c-panelLine);
+  box-shadow: 0 4px 20px var(--c-shadow);
+  transform: none; transition: opacity .2s ease-out;
+}
+.finance-toast .ico { color: var(--c-queueAlert); flex: none; }
+.side:not(.hidden):not(.left) ~ .finance-toast {
+  --toast-right: calc(var(--safe-r) + 2 * var(--side-inset) + var(--side-width));
+}
+.side.left:not(.hidden) ~ .finance-toast {
+  --toast-left: calc(var(--safe-l) + 2 * var(--side-inset) + var(--side-width));
+}
 .city-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
 .week-band {
   position: absolute; left: 50%; top: calc(var(--safe-t) + 72px); transform: translate(-50%, -8px);
@@ -167,12 +187,12 @@ textarea {
 
 /* --- Side panel --- */
 .side {
-  position: absolute; right: calc(var(--safe-r) + 14px); top: calc(var(--safe-t) + 74px);
-  width: 344px; max-height: calc(100% - var(--safe-t) - var(--safe-b) - 192px); overflow: auto;
+  position: absolute; right: calc(var(--safe-r) + var(--side-inset)); top: calc(var(--safe-t) + 74px);
+  width: var(--side-width); max-height: calc(100% - var(--safe-t) - var(--safe-b) - 192px); overflow: auto;
   padding: 14px 16px 16px; font-variant-numeric: tabular-nums; font-size: 15px;
   animation: fade .18s ease-out;
 }
-.side.left { right: auto; left: calc(var(--safe-l) + 14px); }
+.side.left { right: auto; left: calc(var(--safe-l) + var(--side-inset)); }
 .side.hidden { display: none; }
 .side-head { display: flex; align-items: center; gap: 10px; }
 .side-head h3 { flex: 1; margin: 0; font-size: 19px; }

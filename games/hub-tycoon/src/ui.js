@@ -121,10 +121,11 @@ export function createUI(root, handlers) {
   let bandTimer = 0;
   let toastTimer = 0;
   let toastCityId;
-  function showToast(text, cityId) {
+  function showToast(text, { cityId, finance = false } = {}) {
     toastCityId = cityId;
     toast.classList.toggle('city-toast', Boolean(cityId));
-    toast.replaceChildren(...(cityId ? [cityDot(cityId), text] : [text]));
+    toast.classList.toggle('finance-toast', finance);
+    toast.replaceChildren(...(cityId ? [cityDot(cityId)] : finance ? [icon('cash', 20)] : []), text);
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {

@@ -7,8 +7,8 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.34.0.** Die Route zeigt vor der ersten Monatsbilanz einen Hinweis. Die Wahl von Turboprop und Narrowbody rückt nach oben.
-- **Bilder.** Nordlicht Air nutzt das geprüfte violette Flugzeug. Das Hauptmenü zeigt den Flughafen über dem Streckennetz. Spielstandversion 24.
+- **Stand v0.34.1.** Die Pleitewarnung erscheint auf der freien Seite der Karte. Die Kasse führt weiter zur Ursache.
+- **Prüfung.** Der Smoke-Test vergleicht die Position von Warnung und Panel. Spielstandversion 24.
 - **Als Nächstes.** Kläre das Wertziel für den dritten Stern in Berlin–Paris. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
 
 ## Als Nächstes
@@ -33,6 +33,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-043 Pleitewarnung neben dem Routenpanel – v0.34.1
 - HT-042 Kompakte Routenwahl, Menü-Flughafen und Nordlicht Air – v0.34.0
 - HT-041 Eindeutige Stadtmeldung und lesbare Leasing-Markierung – v0.33.1
 - HT-040 Profilvergleich für ein und zwei Flugzeuge – v0.33.0
