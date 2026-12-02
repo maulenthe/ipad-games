@@ -1,5 +1,6 @@
 // DOM HUD + menus. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
+import { citadelGuide } from './tutorial.js';
 import { THEME } from './theme.js';
 import { buildingSpriteName, drawBuildingSprite, loadSprite, spriteReady, terrainSpriteNames } from './sprites.js';
 import { archerBow, synergyText } from './drawing.js';
@@ -139,20 +140,22 @@ export function createUI(root, handlers) {
   }
 
   function openCampaigns() {
-    const { records } = handlers.sessionInfo();
+    const { records, citadelUnlocked } = handlers.sessionInfo();
     showMenuPanel(
       el('h2', {}, 'Kampagne'),
       el('div', { class: 'campaign-choices' }, ...['short', 'citadel'].map((id) => {
         const choice = CONFIG.campaigns[id];
         const stars = records[id + ':' + chosenDifficulty] ?? 0;
+        const locked = id === 'citadel' && !citadelUnlocked;
         return el('section', {},
-          menuArt(id === 'citadel' ? 'won' : undefined),
+          menuArt(id === 'citadel' && !locked ? 'won' : undefined, id === 'citadel' ? 'keep-castle-3' : undefined),
           el('h3', {}, choice.name),
           el('p', {}, choice.objective),
           ...(choice.startingGoldBonus ? [el('p', { class: 'muted' }, '+' + choice.startingGoldBonus + ' Gold zum Start')] : []),
           ...(stars ? [el('p', { class: 'campaign-card-stars', 'aria-label': stars + ' von 3 Sternen' },
             '★'.repeat(stars) + '☆'.repeat(3 - stars))] : []),
-          menuButton(choice.name + ' spielen', () => confirmNewGame(false, id), true));
+          locked ? el('p', { class: 'campaign-locked' }, '🔒 Schließe zuerst das Kronland-Tutorial ab.')
+            : menuButton(choice.name + ' spielen', () => confirmNewGame(false, id), true));
       })),
       menuButton('Zurück', openMenu),
     );
@@ -750,8 +753,9 @@ export function createUI(root, handlers) {
       const total = lastNight(state);
       const citadel = state.campaign === 'citadel';
       const castleLevel = citadel ? castleProjectLevel(state) : 0;
+      const task = citadel && castleLevel === 0 ? citadelGuide(state) : '';
       const left = night ? state.enemies.length + state.wave.queue.length - state.wave.next : 0;
-      const key = `${state.campaign}|${total}|${castleLevel}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}`;
+      const key = `${state.campaign}|${total}|${castleLevel}|${task}|${view.guiding}|${view.inspectFirst}|${state.council.points}|${state.phase}|${state.night}|${left}|${view.approach}|${view.hint}`;
       if (key === lastHud) return;
       lastHud = key;
       progress.classList.toggle('hidden', total === null);
@@ -763,7 +767,7 @@ export function createUI(root, handlers) {
       strategy.classList.toggle('hidden', !citadel && total !== null && !view.hint);
       if (citadel) {
         const max = CONFIG.campaigns.citadel.targetLevel;
-        const goal = castleLevel === 0 ? 'Erobere Kronstein. Baue einen Steinmetz.'
+        const goal = castleLevel === 0 ? task
           : castleLevel < max ? 'Wähle Burgbau am Steinmetz.' : 'Halte bis nach Nacht 10.';
         objective.textContent = 'Burgbau ' + castleLevel + '/' + max + ' · ' + goal;
       } else if (total === null) {

@@ -7,16 +7,16 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.32.0.** Kronland zahlt 60 Gold Beute für nahe Regionen. Die Morgenbilanz zeigt den Betrag vor der Wahl.
-- **Steinkrone.** Burgbau kostet vor Rabatten 45 und 70 Gold. Stufe 2 und 3 haben eigene Burgbilder. Die Spielstandversion bleibt 18.
-- **Als Nächstes.** Steinkrone nach dem Tutorial in Kronland freigeben. Vorhandene Spielstände bleiben zugänglich.
+- **Stand v0.33.0.** Steinkrone öffnet nach dem Kronland-Tutorial. Frühere Steinkrone-Partien lassen sich weiterladen.
+- **Steinkrone.** Die Kopfleiste führt von der Kaserne über Kronstein zum Steinmetz. Die Karte hebt Kronstein hervor.
+- **Spielstände.** Version 18. Die Freigabe liest den Tutorial-Fortschritt und vorhandene Sterne. Ein Tutorial-Neustart erhält die Freigabe im bestehenden Metadaten-Speicher.
+- **Als Nächstes.** Binde die geprüften Ausbaubilder ein. Verwende den Canvas-Ersatz, solange ein Bild fehlt.
 
 ## Als Nächstes
 
-1. **Einstieg.** Gib Steinkrone nach dem Kronland-Tutorial frei. Führe Spieler zum Steinbruch (QA).
-2. **Ausbauten.** Binde die geprüften Bilder für Hof, Mine, Haus, Sperren und weitere Gebäude ein. Ergänze danach Truppenbilder (Art).
-3. **Kamera und Bauvorschau.** Zeige nach dem Ostmark-Tutorial die Burg und aktive Angriffswege. Kennzeichne aktive Nachbarschaftsboni (QA).
-4. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
+1. **Ausbauten.** Binde die geprüften Bilder für Hof, Mine, Haus, Sperren und weitere Gebäude ein. Ergänze danach Truppenbilder (Art).
+2. **Kamera und Bauvorschau.** Zeige nach dem Ostmark-Tutorial die Burg und aktive Angriffswege. Kennzeichne aktive Nachbarschaftsboni (QA).
+3. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
 ## Später
 
@@ -35,6 +35,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-043 Steinkrone nach dem Tutorial freigeben – v0.33.0
 - NK-042 Beute im Kronland und Burgbau in Steinkrone – v0.32.0
 - NK-041 Bebilderte Landschaft und Rohstofffelder – v0.31.0
 - NK-040 Endlos-Druck, Burgverlauf und Schamanenbild – v0.30.0

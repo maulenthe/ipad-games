@@ -171,12 +171,12 @@ export function regionAt(regions, x, y) {
   return bestD <= s * s ? best : null;
 }
 
-/** Bounding box of all owned regions (for camera fitting). */
-export function ownedBounds(regions) {
+/** Camera bounds of the owned regions and, optionally, the campaign objective. */
+export function ownedBounds(regions, objectiveKey) {
   const s = CONFIG.map.regionSize;
   let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
   for (const r of regions) {
-    if (!r.owned) continue;
+    if (!r.owned && (!objectiveKey || r.key !== objectiveKey)) continue;
     minX = Math.min(minX, r.x - s * SQRT3 / 2); maxX = Math.max(maxX, r.x + s * SQRT3 / 2);
     minY = Math.min(minY, r.y - s); maxY = Math.max(maxY, r.y + s);
   }

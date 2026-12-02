@@ -18,7 +18,7 @@ import { inspectSite } from './sim/placement.js';
 import { placementLinks } from './sim/synergies.js';
 import { nightLabel, registerResult } from './sim/campaign.js';
 import { waveDef } from './sim/waves.js';
-import { guideStep, advance, buildTarget, firstTip } from './tutorial.js';
+import { guideStep, advance, buildTarget, campaignUnlocked, firstTip, restartGuide } from './tutorial.js';
 
 applyCssTheme();
 
@@ -74,7 +74,8 @@ function fitCamera() {
   focusedGuideRegion = null;
   const expanded = state.regions.some(({ id, owned }) => id !== 0 && owned);
   const { fitMargin, startFitMargin, hudTop, hudBottom } = CONFIG.camera;
-  fitBounds(cam, ownedBounds(state.regions), expanded ? fitMargin : startFitMargin, hudTop, hudBottom);
+  const objective = state.campaign === 'citadel' ? CONFIG.campaigns.citadel.targetRegion : undefined;
+  fitBounds(cam, ownedBounds(state.regions, objective), expanded ? fitMargin : startFitMargin, hudTop, hudBottom);
 }
 
 const renderer = createRenderer(canvas);
@@ -130,6 +131,7 @@ function setState(next) {
 }
 
 function newGame(difficulty, campaign = 'short') {
+  if (!campaignUnlocked(meta, campaign)) return;
   started = true;
   ui.clearToast();
   if (campaign === 'short' && guideStep(meta)) { meta.step = 0; saver.saveMeta(meta); }
@@ -171,9 +173,13 @@ const ui = createUI(document.getElementById('ui'), {
   onNewGame: newGame,
   sessionInfo: () => ({ started, canResume: started && (state.phase === 'day' || state.phase === 'night'),
     difficulty: state.difficulty, progress: nightLabel(state) + ' · ' + CONFIG.difficulty[state.difficulty].name,
-    records: meta.records }),
+    records: meta.records, citadelUnlocked: campaignUnlocked(meta, 'citadel') }),
   debugEnabled: () => debugOn,
-  onGuideRestart(difficulty) { meta.step = 0; newGame(difficulty); },
+  onGuideRestart(difficulty) {
+    restartGuide(meta);
+    saver.saveMeta(meta);
+    newGame(difficulty);
+  },
   onGuideSkip() { finishGuide(); fitCamera(); },
   tipsEnabled: () => meta.tips,
   onTips() { meta.tips = !meta.tips; saver.saveMeta(meta); },

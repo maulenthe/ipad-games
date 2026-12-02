@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.32.0',
+  version: '0.33.0',
 };
 
 export const CONFIG = {
@@ -28,7 +28,7 @@ export const CONFIG = {
     short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.', innerConquestLoot: 60 },
     citadel: {
       name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der zehnten Nacht auf Stufe 3 aus.',
-      targetLevel: 3, startingGoldBonus: 20,
+      targetLevel: 3, targetRegion: 'e1', startingGoldBonus: 20,
       layout: {
         heart: { name: 'Burggrund' },
         e1: { name: 'Kronstein', feature: 'quarry' },

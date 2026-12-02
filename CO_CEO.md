@@ -5,8 +5,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Nightfall Keep · 02.12.
 
-- 02.12. · NK 8/9 mit NK-042. Kronland zahlt 60 Gold Beute im inneren Ring. Steinkrone verlangt zwei Sparschritte und zeigt beide Burgstufen.
-- NK als Nächstes. Steinkrone nach dem Kronland-Tutorial freigeben. Der iPad-Test und die Freigabe durch Mauritz stehen aus.
+- 02.12. · NK 8/9 mit NK-043. Steinkrone öffnet nach dem Tutorial. Kopfleiste und Karte führen bis zum Bau des Steinmetzes.
+- NK als Nächstes. Geprüfte Ausbaubilder in Spiel und Vorschau einbinden. Der iPad-Test und die Freigabe durch Mauritz stehen aus.
 - HT 9/9 im vorgeschlagenen Umfang. HT-039 liegt zur Prüfung vor. Im Anschluss folgt die Wirtschaftsvorschau für Billig und Premium.
 
 ## Lage (neueste oben)

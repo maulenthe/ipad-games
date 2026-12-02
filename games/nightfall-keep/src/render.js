@@ -327,10 +327,11 @@ export function createRenderer(canvas) {
       const regionRadius = CONFIG.map.regionSize;
       if (labelY < hudEdge - regionRadius * 0.5) continue;
       const y = Math.max(labelY, hudEdge + h / 2);
-      const sel = selectedRegion === g.id;
-      ctx.fillStyle = alpha(THEME.ui.panel, sel ? 1 : 0.85);
-      ctx.strokeStyle = sel ? A.select : alpha(THEME.ui.text, 0.2);
-      ctx.lineWidth = (sel ? 3 : 1) / z;
+      const objective = state.campaign === 'citadel' && g.key === CONFIG.campaigns.citadel.targetRegion;
+      const emphasized = selectedRegion === g.id || objective;
+      ctx.fillStyle = alpha(THEME.ui.panel, emphasized ? 1 : 0.85);
+      ctx.strokeStyle = emphasized ? A.select : alpha(THEME.ui.text, 0.2);
+      ctx.lineWidth = (emphasized ? 3 : 1) / z;
       ctx.beginPath(); ctx.roundRect(g.x - w / 2, y - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = THEME.ui.text;
       ctx.fillText(text, g.x, y + fs * 0.05);
