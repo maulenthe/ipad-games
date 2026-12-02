@@ -12,6 +12,7 @@
 > 1. **SL v1.0 freigeben** nach 15 Minuten Spiel. Kannst du bis 02.12. nicht testen: Darf SL mit dem Talentbaum (v1.1) beginnen? (Empfehlung: ja.)
 > 2. **NK-Freigabe** auf dem iPad, 15 Minuten Kronland (Empfehlung: nach dem Balance-Paket von heute).
 > 3. **HT v1.0 = Europa + Kapitel „Transatlantik“**, weitere Kontinente nach v1.0 (Empfehlung: ja, Kapitel ist gebaut).
+> 4. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` seit 02.12. nicht mehr („does not exist“). Die Pipeline nutzt jetzt `gpt-image-2` (teurer je Bild, freigestellt per Farbschlüssel). Prüfe den Modellzugriff im OpenAI-Projekt, wenn du günstiger bestellen willst (Empfehlung: ja, sonst weiter mit `gpt-image-2`, höchstens 8 Bilder je Lauf).
 > Details im Tages-Review 2026-12-01.
 
 > ## Agenten-Takt (Stand 2026-11-29, 22:45, CEO)
