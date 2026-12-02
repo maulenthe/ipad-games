@@ -40,6 +40,19 @@ export function upgradeOptions(state, building) {
   });
 }
 
+export function refitCostOf(building, path) {
+  const { type, level } = building;
+  const fee = Math.ceil(buildingDef(type, level, path).cost * CONFIG.placement.refitFactor);
+  if (type !== 'mason') return fee;
+
+  // Cover the difference between the two upgrade paths already reached.
+  let difference = 0;
+  for (let rank = 2; rank <= level; rank++) {
+    difference += buildingDef(type, rank, path).cost - buildingDef(type, rank, building.path).cost;
+  }
+  return Math.max(fee, difference);
+}
+
 export function farmSupport(state) {
   let food = 0;
   let heal = 0;

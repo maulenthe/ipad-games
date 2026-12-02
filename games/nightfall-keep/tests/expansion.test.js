@@ -15,8 +15,8 @@ const heartSlot = (s) => s.slots.find((x) => x.kind === 'build' && x.regionId ==
 const region = (s, key) => s.regions.find((g) => g.key === key);
 
 /** Realm with a barracks (3 troops) and plenty of gold. */
-function withTroops(seed = 1) {
-  const s = createState(seed);
+function withTroops(seed = 1, campaign) {
+  const s = createState(seed, undefined, campaign);
   s.gold = 1000;
   assert.ok(applyAction(s, { type: 'build', slot: heartSlot(s).id, building: 'barracks' }).ok);
   assert.equal(s.troops.length, CONFIG.troops.onBuild);
@@ -44,6 +44,43 @@ test('conquest needs troops and gold, and only frontier regions', () => {
   assert.match(applyAction(s, { type: 'conquer', region: far.id }).reason, /angrenzende/);
   s.gold = 10;
   assert.match(applyAction(s, { type: 'conquer', region: east.id }).reason, /Gold/);
+});
+
+test('Kronland pays the extra inner-ring loot shown before conquest', () => {
+  for (const [campaign, loot] of [['short', 60], ['citadel', 30], ['endless', 30]]) {
+    const state = withTroops(1, campaign);
+    const east = region(state, 'e1');
+    const { cost, loot: preview } = conquestInfo(state, east);
+    const gold = state.gold;
+    const earned = state.stats.goldEarned;
+    assert.equal(preview, loot, campaign);
+    assert.ok(applyAction(state, { type: 'conquer', region: east.id }).ok);
+    assert.equal(state.gold, gold - cost.gold + preview, campaign);
+    assert.equal(state.stats.goldEarned, earned + preview, campaign);
+  }
+});
+
+test('changing from masonry to castle construction covers the price difference', () => {
+  for (const [level, minimum] of [[2, 23], [3, 63]]) {
+    const state = withTroops(1, 'citadel');
+    const quarry = region(state, 'e1');
+    assert.ok(applyAction(state, { type: 'conquer', region: quarry.id }).ok);
+    const slot = state.slots.find(({ regionId, feature }) => regionId === quarry.id && feature === 'quarry');
+    assert.ok(applyAction(state, { type: 'build', slot: slot.id, building: 'mason' }).ok);
+    for (let rank = 2; rank <= level; rank++) {
+      assert.ok(applyAction(state, { type: 'upgrade', slot: slot.id, path: 'walls' }).ok);
+    }
+    const refit = { type: 'refit', slot: slot.id, path: 'keep' };
+    state.gold = minimum - 1;
+    assert.equal(applyAction(state, refit).ok, false);
+    assert.equal(slot.building.path, 'walls');
+    assert.equal(state.gold, minimum - 1);
+    state.gold = minimum;
+    assert.ok(applyAction(state, refit).ok);
+    assert.equal(slot.building.path, 'keep');
+    assert.equal(slot.building.level, level);
+    assert.equal(state.gold, 0);
+  }
 });
 
 test('conquest: pays gold and troops, brings loot, slots and new roads', () => {

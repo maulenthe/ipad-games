@@ -61,6 +61,23 @@ test('short campaign finishes in 20–30 minutes with either walls or archers', 
   }
 });
 
+test('expansion is viable in Kronland on hard across different maps', () => {
+  let wins = 0;
+  for (const seed of [3, 7, 13, 17, 31]) {
+    const state = createState(seed, 'hard', 'short');
+    while (state.phase === 'day') {
+      solidBot.day(state);
+      runNight(state);
+    }
+    assert.ok(state.stats.conquered > 0, `seed ${seed}: conquered a region`);
+    if (state.phase === 'won') {
+      wins++;
+      assert.ok(state.time >= 20 * 60 && state.time <= 30 * 60, `seed ${seed}: ${state.time} s`);
+    }
+  }
+  assert.ok(wins >= 4, `${wins}/5 wins with expansion`);
+});
+
 test('the final wave schedules the king last and its preview matches the reinforcements', () => {
   const state = createState(7, 'normal', 'short');
   const night = CONFIG.nights.shortCampaign;
@@ -141,11 +158,12 @@ test('surviving Steinkrone without completing the castle project gives a distinc
   assert.deepEqual(state.result, { objectiveMissed: true });
 });
 
-test('a quarry-first defense wins Steinkrone in 20–30 minutes and an idle kingdom falls', () => {
+test('a quarry-first defense saves for the castle until night 9 or 10 and an idle kingdom falls', () => {
   for (const seed of [3, 7, 13, 17, 31]) {
     const state = createState(seed, 'normal', 'citadel');
     const quarry = state.regions.find(({ key }) => key === 'e1');
     const slot = state.slots.find(({ regionId, feature }) => regionId === quarry.id && feature === 'quarry');
+    let completionNight;
     while (state.phase === 'day') {
       if (!quarry.owned && state.night >= 4 && state.gold >= 60) {
         applyAction(state, { type: 'conquer', region: quarry.id });
@@ -156,11 +174,13 @@ test('a quarry-first defense wins Steinkrone in 20–30 minutes and an idle king
         else if (slot.building.level < 3) applyAction(state, { type: 'upgrade', slot: slot.id, path: 'keep' });
       }
       solidBot.day(state);
+      if (castleProjectLevel(state) === 3) completionNight ??= state.night;
       runNight(state);
       if (state.report?.night === 6) assert.ok(state.report.seconds <= 90, `seed ${seed}: ${state.report.seconds} s`);
     }
     assert.equal(state.phase, 'won', 'seed ' + seed);
     assert.equal(castleProjectLevel(state), 3);
+    assert.ok(completionNight >= 9 && completionNight <= 10, `seed ${seed}: night ${completionNight}`);
     assert.ok(state.time >= 20 * 60 && state.time <= 30 * 60, 'party seconds ' + state.time);
 
     const idle = createState(seed, 'normal', 'citadel');
