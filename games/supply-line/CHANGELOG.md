@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.76.16 – 2026-12-02 · Turm-Panel gut lesbar
+- **Größere Schrift im Turm-Panel:** Alle Beschriftungen haben jetzt mindestens 13 px („Vorrang“, „Abriss“, „Schaden“, „Ziel“, die Stufen „I/II“ und ihre Preise). Preise und Wirkung („25 Gold“, „+69 %“) haben 15 px.
+- **Sperre und Preis getrennt:** Auf einem gesperrten Ausbau-Knopf steht „🔒 Welle 4“ klein und „25 Gold“ groß. Passt beides nicht in eine Zeile, steht der Preis darunter.
+- **Ketten-Zeile nur bei Mangel:** Reicht deine Kette für den Ausbau, zeigt die Ausbaukarte keine Ketten-Zeile mehr. Liefert die Kette zu wenig, steht dort eine Warnung „⚠ Bedarf 37 → 62 · Kette 60/min“ und der Rat mit Preis.
+- Das Panel ist 30 px kürzer und passt weiter ohne Scrollen auf den Bildschirm (1180 × 820).
+
 ## v0.76.15 – 2026-12-02 · Drei Sterne, drei Ziele
 - **Jeder Stern hat seine Zeile:** Im Fenster „Kampagne“ stehen je Karte drei Ziele: „★ Sieg“, „★ Mindestens 15 Leben“ und „★ Herausforderung: …“. Jedes zeigt rechts seinen Talentpunkt „+1 TP“. Du zählst 3 TP je Karte, wie die 3 Sterne.
 - „+1 TP“ bricht nicht mehr um. Die Ziel-Spalte ist breiter, alle 5 Karten passen weiter ohne Scrollen auf den Bildschirm (1180 × 820).

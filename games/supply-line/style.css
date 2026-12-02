@@ -335,9 +335,9 @@ textarea {
 .ctl-row .ctl-label { margin-top: 0; }
 .btn.prio { min-height: 44px; min-width: 52px; padding: 2px 4px; display: grid; place-items: center; gap: 0; line-height: 1; }
 .btn.prio .star { font-size: 19px; }
-.btn.prio small { font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.btn.prio small { font-size: 13px; font-weight: 700; letter-spacing: 0; } /* Art 2026-12-02: ≥ 13 px */
 .ctl-label { margin-top: 10px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
-.ctl-label .ctl-note { float: right; text-transform: none; letter-spacing: 0; font-size: 12px; } /* QA 2026-12-01: legend of „je Gold“ */
+.ctl-label .ctl-note { float: right; text-transform: none; letter-spacing: 0; font-size: 13px; } /* QA 2026-12-01: legend of „je Gold“ */
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
 .seg.two { grid-template-columns: repeat(2, 1fr); gap: 8px; } /* SL-014: Wartungshalle modes */
 .seg.two .seg-btn { font-size: 15px; }
@@ -548,7 +548,6 @@ textarea {
 .paths { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin-top: 4px; }
 .path { min-width: 0; padding: 8px; border-radius: 12px; background: var(--subtle); }
 .path .btn.wide { margin-top: 6px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; font-size: 15px; line-height: 1.2; }
-.path .btn.wide .cost { font-size: 13px; font-weight: 600; }
 /* QA 2026-12-02: one path done – a strip over a full-width card (button and chain left, effect right). */
 .paths.one { grid-template-columns: minmax(0, 1fr); }
 .path.done { display: flex; align-items: center; gap: 10px; padding: 5px 8px; }
@@ -557,7 +556,7 @@ textarea {
 .path.done .tree .node small { display: none; }
 .path.done .muted { margin-left: auto; text-align: right; white-space: nowrap; }
 .seg.target { grid-template-columns: auto repeat(4, minmax(0, 1fr)); align-items: center; }
-.seg.target .ctl-label { margin: 0 4px 0 0; font-size: 12px; }
+.seg.target .ctl-label { margin: 0 4px 0 0; font-size: 13px; }
 .path.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start; }
 .path.wide > .path-head { grid-column: 1; grid-row: 1; align-self: center; }
 .path.wide > .tree { grid-column: 2; grid-row: 1; }
@@ -570,14 +569,14 @@ textarea {
 .tree { position: relative; display: flex; justify-content: space-between; margin: 6px 2px 0; }
 .tree::before { content: ''; position: absolute; left: 14px; right: 14px; top: 13px; height: 3px; border-radius: 2px; background: var(--muted); opacity: .35; }
 .tree .node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 34px; }
-.tree .node i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; font-size: 11px; font-weight: 800;
+.tree .node i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; font-size: 13px; font-weight: 800;
   background: var(--panel); border: 2px solid var(--muted); color: var(--muted); }
-.tree .node small { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 15px; }
+.tree .node small { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 15px; }
 .tree.p0 .node.done i { background: var(--brass); border-color: var(--brass); color: var(--panel); }
 .tree.p1 .node.done i { background: var(--copper); border-color: var(--copper); color: var(--panel); }
 .tree .node.next i { color: var(--text); border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-glow); animation: node-glow 1.8s ease-in-out infinite; }
 .tree .node.later i { opacity: .7; }
-.tree .node.locked i { opacity: .45; border-style: dashed; font-size: 10px; }
+.tree .node.locked i { opacity: .45; border-style: dashed; font-size: 13px; }
 @keyframes node-glow { 50% { box-shadow: 0 0 0 5px var(--gold-glow-soft); } }
 /* Before → after of the next tier (Design-Grundsatz 8, Art 2026-11-30): headline ≥ 15 px, other rows 13 px. */
 /* Art 2026-12-01: one track that never grows past the column (a wide chip used to push both columns apart). */
@@ -599,7 +598,7 @@ textarea {
 .dbar-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
 /* Art 2026-12-01: „Wirkung“ beside the bar, so „+69 %“ and „je Gold“ share one line (panel without scrolling). */
 .dbar-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.dbar-top > span { font-size: 12px; }
+.dbar-top > span { font-size: 13px; }
 .dbar-top .dbar-track { flex: 1; min-width: 24px; }
 /* Art 2026-12-01: „je Gold“ as a small badge beside „Wirkung“. */
 .pergold { font-style: normal; font-size: 13px; font-weight: 700; padding: 0 6px; border-radius: 8px; white-space: nowrap; line-height: 1.5; }
@@ -611,7 +610,7 @@ textarea {
   font-size: 13px; line-height: 1.3; white-space: nowrap; }
 .dchip > span { color: var(--muted); }
 .dchip b { font-weight: 700; }
-.dchip small { font-size: 12px; color: var(--muted); }
+.dchip small { font-size: 13px; color: var(--muted); }
 .dchip.up b { color: var(--good); }
 .dchip.down b { color: var(--warn); }
 .dchip { max-width: 100%; }
@@ -621,6 +620,7 @@ textarea {
 .dchip.ammo.more { background: color-mix(in srgb, var(--copper) 16%, transparent); }
 .dchip.ammo.more b { color: var(--copper); }
 .dchip.ammo.less b { color: var(--good); }
+.dbar-row > span b { font-size: 15px; } /* Art 2026-12-02: effect ≥ 15 px */
 .dbar.up span b { color: var(--good); }
 .dbar.down span b { color: var(--warn); }
 .delta { display: flex; justify-content: space-between; gap: 4px; }
@@ -635,7 +635,7 @@ textarea {
 /* Combat values as tiles, three per row (QA 2026-11-30: the panel must fit at 1180×820). */
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 6px 0 2px; }
 .stat { display: grid; gap: 1px; padding: 5px 7px; border-radius: 10px; background: var(--subtle); font-variant-numeric: tabular-nums; }
-.stat .lk { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; line-height: 1.2; }
+.stat .lk { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 13px; line-height: 1.2; }
 /* Politur-Pass: long values („42 je 1,4 Granaten“, „1,6–5 Felder“) wrap at a space instead of „…“. */
 .stat b { font-size: 15px; line-height: 1.2; overflow-wrap: break-word; }
 /* Scroll hint at the bottom while content is hidden below (no layout height: margin-top = -height). */
@@ -643,16 +643,24 @@ textarea {
   text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--panel-solid) 65%); }
 /* Locked upgrade: the reason stands on the button (QA 2026-11-30). */
-.path .btn.wide .cost.why { color: var(--warn); font-size: 12px; white-space: nowrap; letter-spacing: -0.1px; }
-.delta-unit { font-size: 12px; line-height: 1.2; margin-top: -1px; }
+/* Art 2026-12-02: lock reason 13 px and price 15 px as two parts; the line wraps between them, never inside. */
+.path .btn.wide .cost { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 5px; font-size: 15px; }
+.path .btn.wide .cost > * { white-space: nowrap; }
+.path .btn.wide .cost b { font-weight: 700; }
+.path .btn.wide .cost .why-t { font-size: 13px; font-weight: 600; }
+.path .btn.wide .cost.why, .path .btn.wide .cost.short { color: var(--warn); }
+.delta-unit { font-size: 13px; line-height: 1.2; margin-top: -1px; }
 .delta-unit.down { color: var(--warn); }
 .delta-unit.up { color: var(--good); }
 .btn.close { min-width: 44px; min-height: 44px; padding: 0; }
 /* Art 2026-12-01: „Abriss“ as an icon button in the panel head (44 × 44), red; armed = filled red, refund in .pconfirm. */
 .info-head { gap: 6px; }
 .btn.prio, .btn.demolish { min-width: 48px; }
+/* Art 2026-12-02: labels at 13 px – tighter head, so the longest status („Munition kommt“) stays on one line. */
+.info-head { gap: 4px; }
+.info-head .btn.prio, .info-head .btn.demolish { padding-left: 2px; padding-right: 2px; }
 .btn.demolish { min-height: 44px; padding: 2px 4px; display: grid; place-items: center; gap: 1px; line-height: 1; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
-.btn.demolish small { font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.btn.demolish small { font-size: 13px; font-weight: 700; letter-spacing: 0; }
 .btn.demolish.armed { background: var(--danger); color: var(--text); border-color: var(--danger); }
 .pconfirm { margin: -2px 0 6px; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--danger);
   background: color-mix(in srgb, var(--danger) 14%, transparent); }
@@ -1130,18 +1138,17 @@ textarea {
 .chip.supply small.need { color: var(--text); font-weight: 600; }
 .chip.supply.fair small.act { color: var(--warn); font-weight: 700; }
 .chip.supply.low small.act { color: var(--danger); font-weight: 700; }
-/* QA 2026-12-02: upgrade card – chain balance like the build hint. */
-.upchain { margin-top: 6px; padding: 4px 5px; border-radius: 8px; background: var(--panel); font-size: 12px; line-height: 1.35; }
-.upchain .uc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 3px; color: var(--muted); white-space: nowrap; }
+/* QA 2026-12-02: upgrade card – chain balance like the build hint. Art 2026-12-02: only when the chain is short,
+   one warning line (13 px) and the fix with its price (15 px). */
+.upchain { margin-top: 6px; padding: 4px 6px; border-radius: 8px; background: color-mix(in srgb, var(--warn) 12%, var(--panel)); font-size: 13px; line-height: 1.35; }
+.upchain .uc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; color: var(--muted); }
+.upchain .uc-seg { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.upchain .uc-warn { font-style: normal; font-weight: 800; color: var(--warn); }
 .upchain .uc-row b { color: var(--text); font-variant-numeric: tabular-nums; }
-.upchain .uc-row b.to { margin-left: auto; }
-.upchain .uc-row b small { color: var(--muted); font-weight: 500; font-size: 11px; }
-.upchain.short .uc-row b.to { color: var(--warn); }
-.upchain .uc-row em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--warn); }
-.upchain.ok .uc-row em { color: var(--good); }
-.upchain .uc-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-top: 1px; font-weight: 700; color: var(--warn); white-space: nowrap; }
+.upchain .uc-row b.to { color: var(--warn); }
+.upchain .uc-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-top: 2px; font-weight: 700; color: var(--warn); white-space: nowrap; }
 .upchain .uc-fix span { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
-.upchain .uc-fix small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 12px; }
+.upchain .uc-fix .uc-cost { margin-left: auto; color: var(--gold); font-size: 15px; }
 
 /* --- Kommandant (v1.1, VISION §0.3): talent tree, branch = column, nodes joined by a line --- */
 .panel.cmd { width: min(1060px, 96vw); max-height: 96vh; padding: 18px 22px; }

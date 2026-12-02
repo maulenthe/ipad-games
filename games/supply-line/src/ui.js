@@ -238,7 +238,7 @@ function demolishIcon() {
 }
 
 /** QA 2026-12-01: legend of the „je Gold“ badge (Wirkung per gold of this upgrade vs. a new tower). */
-export const PER_GOLD_NOTE = 'je Gold 1× = so gut wie ein neuer Turm';
+export const PER_GOLD_NOTE = 'je Gold 1× = wie ein neuer Turm'; // Art 2026-12-02: one line at 13 px
 /** True when an upgrade card shows the „je Gold“ badge (more Wirkung and a known ratio). */
 export function hasPerGold(d) {
   return !!d && d.power[0] > 0 && Math.round((d.power[1] / d.power[0] - 1) * 100) > 0 && d.perGold > 0;
@@ -315,20 +315,41 @@ export function chainView(c) {
   return { good: c.good, made: c.made, from: c.need, to: c.withUp, short, fix };
 }
 
-function upChainRow(c) {
+/**
+ * Art 2026-12-02: the upgrade card shows the chain only when it delivers too little (one warning line plus the fix).
+ * A chain that suffices needs no line – the card keeps name, effect, bar and price. Pure: chainView or null.
+ */
+export function chainWarn(c) {
   const v = chainView(c);
+  return v && v.short ? v : null;
+}
+
+/**
+ * Art 2026-12-02: the button line of an upgrade – lock reason (13 px) and price (15 px) as separate parts, so the
+ * price stays large and the line wraps between the parts instead of shrinking („🔒 Welle 4“ | „25 Gold“).
+ * Pure: { why, price, warn } from the text of `pathModel` (`lockPrice`, „fehlen N Gold“ or „N Gold“).
+ */
+export function costParts(text) {
+  if (!text) return { why: '', price: '', warn: false };
+  const cut = text.lastIndexOf(' · ');
+  if (text.startsWith('🔒') && cut > 0) return { why: text.slice(0, cut), price: text.slice(cut + 3), warn: true };
+  return { why: '', price: text, warn: text.startsWith('fehlen') };
+}
+
+function upChainRow(c) {
+  const v = chainWarn(c);
   if (!v) return null;
   const unit = CONFIG.goods[v.good].name;
-  // Art 2026-12-02 (panel 31 px too high at 1180×820): two short lines plus the fix as icons with counts and price.
-  // „Bedarf 82 → 91“, „Kette 60/min · zu wenig“, „[Sägewerk] +1 [Werkstatt] +1 · 75 Gold“ (names in the label).
+  // Art 2026-12-02: one line „⚠ [Bolzen] Bedarf 82 → 91 · Kette 60/min“, then the fix as icons with counts and price.
   const fixText = v.fix ? v.fix.types.map((t) => t.text).join(', ') : '';
-  const box = el('div', { class: `upchain ${v.short ? 'short' : 'ok'}`,
-    'aria-label': `${unit} pro Minute: Kette ${v.made}, Bedarf ${v.from} → ${v.to}, ${v.short ? 'zu wenig' : 'reicht'}${fixText ? `: ${fixText}, ${v.fix.cost} Gold` : ''}` },
-    el('div', { class: 'uc-row' }, goodIcon(v.good, 14), el('span', {}, 'Bedarf'), el('b', { class: 'to' }, `${v.from} → ${v.to}`)),
-    el('div', { class: 'uc-row' }, el('span', {}, 'Kette'), el('b', {}, `${v.made}`, el('small', {}, '/min')), el('em', {}, v.short ? 'zu wenig' : 'reicht')),
+  const box = el('div', { class: 'upchain short',
+    'aria-label': `${unit} pro Minute: Kette ${v.made}, Bedarf ${v.from} → ${v.to}, zu wenig${fixText ? `: ${fixText}, ${v.fix.cost} Gold` : ''}` },
+    el('div', { class: 'uc-row' },
+      el('span', { class: 'uc-seg' }, el('i', { class: 'uc-warn' }, '⚠'), goodIcon(v.good, 15), el('span', {}, 'Bedarf'), el('b', { class: 'to' }, `${v.from} → ${v.to}`)),
+      el('span', { class: 'uc-seg' }, el('span', {}, 'Kette'), el('b', {}, `${v.made}/min`))),
     ...(v.fix ? [el('div', { class: 'uc-fix' },
       ...v.fix.types.map((t) => el('span', { title: t.text }, iconCanvas(t.type, 16), `+${t.count}`)),
-      el('small', {}, `${v.fix.cost} Gold`))] : []));
+      el('b', { class: 'uc-cost' }, `${v.fix.cost} Gold`))] : []));
   return box;
 }
 
@@ -829,7 +850,8 @@ export function createUI(root, handlers) {
               onclick: () => handlers.onTowerUpgrade(id, i),
             }, el('span', {}, p.next.name), costs[i] = el('span', { class: 'cost' })));
             const chainEl = upChainRow(p.chain);
-            if (p.delta) box.append(deltaList(p.delta, !!chainEl));
+            // A known chain balance replaces the ammo chip – also when it suffices (Art 2026-12-02: no extra line).
+            if (p.delta) box.append(deltaList(p.delta, !!chainView(p.chain)));
             if (chainEl) box.append(chainEl);
             // Effects without a number (mines, puddles, pulse) still need their text.
             const textOnly = !p.delta || p.delta.rows.length === 0;
@@ -888,7 +910,13 @@ export function createUI(root, handlers) {
     infoRefs.costs?.forEach((c, i) => {
       const n = model.paths[i]?.next;
       const t = n ? model.paths[i].lock || `${fmt(n.cost)} Gold` : '';
-      if (c && c.textContent !== t) { c.textContent = t; c.classList.toggle('why', !!model.paths[i].lock); }
+      if (c && c.dataset.t !== t) {
+        c.dataset.t = t;
+        const cp = costParts(t);
+        c.replaceChildren(...(cp.why ? [el('span', { class: 'why-t' }, cp.why)] : []), el('b', {}, cp.price));
+        c.classList.toggle('why', !!model.paths[i].lock);
+        c.classList.toggle('short', cp.warn);
+      }
     });
     updateMore();
   }
