@@ -215,6 +215,43 @@ export function supplyText(sr) {
   return { source, bottleneck, level };
 }
 
+const chainMemo = new WeakMap();
+
+/**
+ * QA 2026-12-02: the one measured step for the ammo chain of good `good`, shared by the warning on the map,
+ * the wave report and the wave preview (same step, same name as in the build bar):
+ * 1. a link of the chain is missing („Baue ein Sägewerk für Holz“), 2. the chain makes less ammo than the
+ * towers use in a fight („Zu wenig Bolzen: baue ein Sägewerk“). Returns { act (≤ 32 characters, the warning line),
+ * hint (wave preview), text (full sentence, report) } or null when the chain is complete and large enough.
+ */
+export function chainAdvice(state, good) {
+  const ups = state.buildings.reduce((n, b) => n + (b.ups ? b.ups[0] + b.ups[1] : 0), 0);
+  const key = `${good}|${state.netRev}|${state.buildings.length}|${ups}|${Object.keys(state.tech ?? {}).length}`;
+  let memo = chainMemo.get(state);
+  if (!memo) chainMemo.set(state, (memo = new Map()));
+  if (memo.has(key)) return memo.get(key);
+  if (memo.size > 8) memo.clear();
+  const res = measureChain(state, good);
+  memo.set(key, res);
+  return res;
+}
+
+function measureChain(state, good) {
+  const link = linkAdvice(missingLink(state, good));
+  if (link) return { act: link.act, hint: link.act, text: link.text };
+  const tower = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
+  const bal = tower ? ammoBalance(state, tower) : null;
+  if (!bal || bal.need <= bal.made) return null;
+  const fix = fixFor(state, good, [], bal.made, bal.need - bal.made);
+  if (!fix?.types.length) return null;
+  const names = fix.types.map((t) => def(t).short ?? def(t).name);
+  const one = fix.types.length === 1 ? `${CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine'} ${names[0]}` : names.join(' + ');
+  const name = CONFIG.goods[good].name;
+  const hint = `Zu wenig ${name}: baue ${one}`;
+  const act = hint.length <= 32 ? hint : `Mehr ${name}: baue ${one}`.length <= 32 ? `Mehr ${name}: baue ${one}` : `Baue ${one}`;
+  return { act, hint, text: `${hint}.` };
+}
+
 /**
  * QA 2026-12-01: the one best step after a wave with empty towers (check from supplyCheck), measured in this order:
  * 1. a link of the chain is missing („Baue ein Sägewerk für Holz“), 2. the chain makes less ammo than the towers
@@ -224,19 +261,8 @@ export function supplyText(sr) {
  */
 export function supplyAdvice(state, check) {
   if (!check || check.ok) return null;
-  const good = check.ammo;
-  const link = good ? linkAdvice(missingLink(state, good)) : null;
-  if (link) return link.act;
-  const tower = good && Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].tower?.ammo === good);
-  const bal = tower ? ammoBalance(state, tower) : null;
-  if (bal && bal.need > bal.made) {
-    const fix = fixFor(state, good, [], bal.made, bal.need - bal.made);
-    if (fix?.types.length) {
-      const names = fix.types.map((t) => def(t).short ?? def(t).name);
-      const one = fix.types.length === 1 ? `${CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine'} ${names[0]}` : names.join(' + ');
-      return `Zu wenig ${CONFIG.goods[good].name}: baue ${one}`;
-    }
-  }
+  const chain = check.ammo ? chainAdvice(state, check.ammo) : null;
+  if (chain) return chain.hint;
   const b = check.id != null ? state.buildings.find((x) => x.id === check.id) : null;
   const st = b ? supplyText(supplyRoute(state, b)) : null;
   if (st?.bottleneck) return st.bottleneck;

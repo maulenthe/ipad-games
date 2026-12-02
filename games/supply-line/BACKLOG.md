@@ -9,6 +9,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Stand v0.69.5:** Ein Nachschub-Rat: Warnung (`actDry`, `dryAdvice` in `hints.js`), Bilanz (`reportAdvice` in `main.js`) und Vorschau (`supplyAdvice`) nutzen `chainAdvice` in `netplan.js` (Glied fehlt → Kette zu klein, mit Zwischenspeicher je Netz-Stand); „Baue mehr Fabriken …“ nur als letzter Ersatz (QA Kohlental, Lesbarkeit).
 > **Stand v0.69.4:** ✓-Knopf liegt nie auf einem Feld, auf dem das gewählte Gebäude stehen darf: Seiten rechts, unten, oben, links, dann 1 Feld weiter (`confirmPlace` mit `covers`, `coversBuildable` in `placement.js`, `validGrid` in `main.js`; QA Tutorial 2/10, Spielgefühl, Lesbarkeit).
 > **Stand v0.69.3:** Messingküste ohne Panzerkäfer in Welle 12 (`maps.messingkueste.campaign.waves`): `SOLID_M` `spend` 15 ♥, `surplus` 14 ♥ (vorher 2), Eisern `surplus` S 4 ♥, `OPEN_M` weiter N W14 (Balance-Auftrag, Spielgefühl).
 > **Stand v0.69.2:** Niederlagen-Grund zählt die Türme, die in der verlorenen Welle leer standen (`dryInWave` in `sim/breach.js` aus `dry.list` des Wellenberichts bzw. `waveDry`); 0 leere Türme → Reichweite oder Feuerkraft; ab `breach.idleGold` = 100 Gold nennt der Grund das übrige Gold (QA Eisenkessel, Spielgefühl, Lesbarkeit).
@@ -198,6 +199,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA-Befund drei verschiedene Räte bei leeren Türmen: `chainAdvice`, Test `advice-one.test.js`. (v0.69.5)
 - QA-Befund ✓-Knopf auf dem nächsten Waldfeld: Seitenwahl mit `coversBuildable`, Tests in `build-confirm.test.js`. (v0.69.4)
 - Balance-Auftrag Messingküste Ausbau vor Welle 12: Käfer erst ab Welle 13, Test in `campaign-maps.test.js`. (v0.69.3)
 - QA-Befund Nachschub-Zeile ohne Schwere und Rat: `supplyCheck.lost/level`, `supplyAdvice`, Tests in `supply-preview.test.js`. (v0.63.4)

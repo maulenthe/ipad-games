@@ -1138,6 +1138,12 @@ function updateCover(now) {
   cover.shown = coverageHint(state);
 }
 
+/** QA 2026-12-02: the report names the same measured step as the wave preview (supplyAdvice), the chain link as fallback. */
+function reportAdvice() {
+  const a = supplyAdvice(state, supplyCheck(state));
+  return a ? { text: `${a}.` } : towersLinkAdvice(state);
+}
+
 /** Supply line of the wave preview: { ok, text } or null before the first wave. */
 function supplyPreview(st) {
   const c = supplyCheck(st);
@@ -1309,7 +1315,7 @@ function updateUI() {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
       const rep = waveReport(state);
       if (rep && !tutorialActive()) {
-        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), link: rep.short ? towersLinkAdvice(state) : null });
+        ui.showWaveReport({ ...rep, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry), link: rep.short ? reportAdvice() : null });
       } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥`, 3200, true); // QA: losses never read like a success
       else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold${rep && rep.clean >= CONFIG.stats.cleanStreak ? ` · ✓ ${rep.clean} ohne Verlust` : ''}`, 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record

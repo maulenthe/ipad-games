@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.69.5 – 2026-12-02 · Ein Rat statt drei
+- **Nachschub-Rat überall gleich:** Stehen deine Türme ohne Bolzen, nennen die Warnung auf der Karte, die Bilanz nach der Welle und die Wellen-Vorschau jetzt denselben gemessenen Schritt, mit dem Namen aus der Bauleiste. Beispiel mit 1 Sägewerk, 1 Werkstatt und 6 Armbrüsten: „Zu wenig Bolzen: baue ein Sägewerk“.
+- Vorher sagte die Warnung „Baue mehr Fabriken“, die Bilanz „Baue mehr Fabriken oder ein Depot“ und die Vorschau „baue ein Sägewerk“. Einen Knopf „Fabrik“ gibt es nicht.
+- Fehlt ein Glied der Kette (z. B. kein Sägewerk), steht das wie bisher an erster Stelle.
+
 ## v0.69.4 – 2026-12-02 · Der ✓-Knopf gibt den Platz frei
 - **Bauen mit ✓:** Der Knopf „✓ Bauen“ liegt nie mehr auf einem Feld, auf dem das gewählte Gebäude stehen darf. Wählst du ein Sägewerk und tippst auf ein Waldfeld, kannst du danach jedes andere Waldfeld antippen. Die Vorschau springt dann dorthin, es wird nichts gebaut.
 - Vorher lag der Knopf oft genau auf dem nächsten Waldfeld. Ein Tipp dort baute sofort auf dem alten Feld und kostete Gold.

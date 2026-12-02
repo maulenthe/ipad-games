@@ -8,7 +8,7 @@ import { hasTech, techAllowed } from './sim/tech.js';
 import { newEnemyTypes } from './sim/waves.js';
 import { counterTip } from './sim/stats.js';
 import { learnBlock } from './sim/learn.js';
-import { missingLink, linkAdvice } from './sim/supply.js';
+import { chainAdvice } from './netplan.js';
 
 const DRY = [
   ['crossbow', (n) => `⚠ ${n === 1 ? 'Eine Armbrust hat' : `${n} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`],
@@ -62,16 +62,19 @@ export function shortDry(type, n, net = false) {
 
 // QA 2026-12-01: second line of the warning on the map – what to build, at most 32 characters.
 const ACT_NET = 'Baue ein Depot nahe den Türmen';
-/** „Baue mehr Fabriken für Bolzen“ – the maker chain of the tower's ammo (full advice in the tower panel). */
+/**
+ * Second line of the warning: the measured step of the ammo chain (QA 2026-12-02: same step as the wave report and
+ * the wave preview, `chainAdvice` in netplan.js). „Baue mehr Fabriken für Bolzen“ stays only as the last fallback.
+ */
 export function actDry(type, state = null) {
-  const link = state ? linkAdvice(missingLink(state, def(type).tower.ammo)) : null;
-  return link?.act ?? `Baue mehr Fabriken für ${CONFIG.goods[def(type).tower.ammo].name}`;
+  const chain = state ? chainAdvice(state, def(type).tower.ammo) : null;
+  return chain?.act ?? `Baue mehr Fabriken für ${CONFIG.goods[def(type).tower.ammo].name}`;
 }
 
-/** QA 2026-12-01: full advice for dry towers of a type – the missing link of the chain if there is one. */
+/** QA 2026-12-01: full advice for dry towers of a type – the missing link or the short chain if measured. */
 function dryAdvice(state, type, text, n) {
-  const link = linkAdvice(missingLink(state, def(type).tower.ammo));
-  return link ? `${text(n).split('. ')[0]}. ${link.text}` : text(n);
+  const chain = chainAdvice(state, def(type).tower.ammo);
+  return chain ? `${text(n).split('. ')[0]}. ${chain.text}` : text(n);
 }
 
 const OFF_NET = 'Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.';
