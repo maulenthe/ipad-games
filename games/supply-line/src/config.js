@@ -4,13 +4,15 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.76.12',
+  version: '0.76.13',
 };
 
 export const CONFIG = {
   sim: {
     tickRate: 20, // simulation steps per second
     speeds: [0, 1, 2, 3],
+    buildSpeedMax: 1, // QA 2026-12-02: the build phase runs at most at this speed (2×/3× only in the wave)
+    buildSpeedNote: 'Bauphase läuft mit 1×. Die Welle läuft wieder mit {n}×.',
     maxFx: 160, // cap for short-lived visual effects kept in state
   },
   world: {

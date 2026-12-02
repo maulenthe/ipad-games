@@ -9,7 +9,7 @@ import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTale
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
-import { createLoop } from './engine/loop.js';
+import { createLoop, simSpeed } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { waveProgress, leadEnemy, forecastLine, needLine, livesCause, FORECAST_OK_HINT, forecastLink } from './wavebar.js';
@@ -57,6 +57,7 @@ let validGrid = null;
 let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
+let capNoted = false; // QA 2026-12-02: the note „build phase runs at 1×“ once per page load
 let endRecord = null; // record badge of the finished match (meta.best survives "Neue Partie")
 let netOverlay = false;
 let devOn = false; // developer overlay (menu)
@@ -1517,6 +1518,13 @@ function updateUI() {
   updateTutorial();
 
   ui.setWaveDim(tutorialActive() && waveDimmed(meta.tutorial));
+  // QA 2026-12-02 (Kohlental W6): 2×/3× speeds up the waves, the build phase runs at 1× (simSpeed).
+  const capped = simSpeed(speed, state.phase, CONFIG.sim.buildSpeedMax) !== speed;
+  ui.setSpeedCap(capped ? CONFIG.sim.buildSpeedMax : null);
+  if (capped && !capNoted && !ui.isModalOpen() && !tutorialActive()) {
+    capNoted = true;
+    ui.showToast(CONFIG.sim.buildSpeedNote.replace('{n}', speed), 3600, false, true);
+  }
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
     const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
@@ -1713,7 +1721,7 @@ function startEndless() {
 
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
-  getSpeed: () => speed,
+  getSpeed: () => simSpeed(speed, state.phase, CONFIG.sim.buildSpeedMax),
   update: (dt) => {
     const t0 = devOn ? performance.now() : 0;
     step(state, dt);

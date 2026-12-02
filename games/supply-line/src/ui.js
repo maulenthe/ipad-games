@@ -331,6 +331,7 @@ export function createUI(root, handlers) {
   let goalKey = '';
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
+  let speedCap = null;
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
       s === 0 ? '❚❚' : `${s}×`));
@@ -2002,6 +2003,12 @@ export function createUI(root, handlers) {
     toastVisible: () => toast.classList.contains('show'),
     setSpeed(speed) {
       for (const b of speedButtons) b.classList.toggle('active', Number(b.dataset.speed) === speed);
+    },
+    /** QA 2026-12-02: n = the speed the build phase really runs at (ring on that button), null: no cap. */
+    setSpeedCap(n) {
+      if (speedCap === n) return;
+      speedCap = n;
+      for (const b of speedButtons) b.classList.toggle('run', n != null && Number(b.dataset.speed) === n);
     },
     /** Replace the resource display: [[iconClass, label, value], ...]. */
     setResources(items) {

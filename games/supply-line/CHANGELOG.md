@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.13 – 2026-12-02 · Bauzeit bleibt Bauzeit
+- **Tempo beschleunigt die Wellen, nicht die Bauzeit:** Mit 2× oder 3× läuft die Bauphase jetzt mit 1×. 30 s Bauzeit sind 30 echte Sekunden. Du musst vor der Bauphase nicht mehr auf 1× schalten. Die Welle läuft wieder mit deinem Tempo.
+- **Du siehst es an den Tempo-Knöpfen:** In der Bauphase hat 1× einen gestrichelten Rahmen, dein gewähltes Tempo ist blass. Beim ersten Mal sagt ein Hinweis: „Bauphase läuft mit 1×. Die Welle läuft wieder mit 3×.“
+- „Welle rufen“ zeigt die echte Restzeit. Pause bleibt Pause.
+
 ## v0.76.12 – 2026-12-02 · Depot-Rat mit Preis und Ort
 - **Depot-Rat mit Preis:** Rät die Vorschau ein Depot, steht dort z. B. „+1 Depot nahe den Türmen · 40 Gold · noch 4 von 4 frei“. Du siehst den Preis und, ob die Herausforderung „Höchstens 4 Depots“ noch ein Depot erlaubt. Fehlt Gold, steht da, wie viel. Ist die Grenze erreicht: „Depots 4 von 4 · versetze ein Depot nahe den Türmen“.
 - **„Zeigen ›“ markiert das Feld:** Beim Depot-Rat zeigt „Zeigen ›“ die leeren Türme und ein grünes Feld „+ Depot“. Dort steht das neue Depot am nächsten an den leeren Türmen.

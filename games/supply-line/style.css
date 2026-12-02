@@ -64,6 +64,9 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 }
 .btn:active { transform: scale(.96); }
 .btn.active { border-color: var(--accent); color: var(--accent); }
+/* QA 2026-12-02: build phase at 1× while 2×/3× is chosen – the chosen button fades, the running one gets a dashed ring. */
+.btn.speed.run { border-style: dashed; border-color: var(--accent); }
+.hud-right:has(.btn.speed.run) .btn.speed.active { opacity: .55; }
 .btn.wide { display: block; width: 100%; margin: 10px 0 0; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .btn:disabled { opacity: .4; }

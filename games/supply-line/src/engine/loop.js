@@ -1,6 +1,14 @@
 // Fixed-timestep game loop with speed control.
 // update(dt) is called with a constant dt; render(alpha) once per frame.
 
+/**
+ * QA 2026-12-02 (Kohlental W6, Tempo 3×): the speed speeds up the waves, not the build time. In the build phase the
+ * simulation runs at most at buildMax (1×), so the countdown shows real seconds. Pause (0) stays pause.
+ */
+export function simSpeed(speed, phase, buildMax) {
+  return phase === 'build' && speed > buildMax ? buildMax : speed;
+}
+
 // An exception in update/render never kills the loop: it is passed to onError and the frame is skipped.
 export function createLoop({ tickRate, update, render, getSpeed, onError }) {
   const dt = 1 / tickRate;
