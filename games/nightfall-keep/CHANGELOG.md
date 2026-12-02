@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.34.0 · 2026-12-02 · Erkenne deine Ausbauten
+
+- Erkenne Markt, Gilde, Stachelwall und die anderen Ausbauten an ihren Bildern. Karte und Bauwahl zeigen dasselbe Motiv.
+- Vergleiche die LP und den Gold-Ertrag vor dem Ausbau oder Umrüsten. Der Preis steht neben der Wahl.
+- Das Hauptmenü zeigt jetzt ein Reich mit Burg, Turm, Häusern und Palisade.
+
 ## v0.33.0 · 2026-12-02 · Finde den Weg nach Steinkrone
 
 - Schließe das Kronland-Tutorial ab oder überspringe es. Danach kannst du Steinkrone starten. Vorhandene Partien kannst du weiterladen.

@@ -1,6 +1,6 @@
 import { buildingDef, isFrontier } from './sim/rules.js';
 import { synergyBonus } from './sim/synergies.js';
-import { loadSprite, drawSprite, drawBuildingSprite, spriteReady, terrainSpriteNames } from './sprites.js';
+import { loadSprite, drawSprite, drawBuildingSprite, buildingSpriteName, spriteReady, terrainSpriteNames } from './sprites.js';
 // Drawing only – never mutates game state. Colours come from theme.js (ART.md: pastel fairy-tale realm).
 import { CONFIG } from './config.js';
 import { oval, softLight, canopy, strikeLines, synergyText, archerBow } from './drawing.js';
@@ -26,17 +26,8 @@ const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
 export function createRenderer(canvas) {
   const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type =>
     [type, loadSprite(`enemy-${enemySpriteVariants[type] ?? type}`)]));
-  const farmSprite = loadSprite('farm');
-  const mineSprite = loadSprite('gold-mine');
-  const lumberSprite = loadSprite('lumber-camp');
-  const palisadeSprite = loadSprite('palisade');
-  const barracksSprite = loadSprite('barracks');
   const castleSprite = loadSprite('keep-castle');
   const castleUpgrades = [null, null, loadSprite('keep-castle-2-v2'), loadSprite('keep-castle-3')];
-  const stoneWallSprite = loadSprite('wall-segment');
-  const gateSprite = loadSprite('gatehouse');
-  const trapSprite = loadSprite('fire-trap');
-  const houseSprite = loadSprite('village-house');
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
@@ -461,13 +452,13 @@ export function createRenderer(canvas) {
   function drawPalisade(s, flash, path) {
     const p = s;
     const px = -p.uy; const py = p.ux;
-    if (path !== 'spikes' && !flash) {
+    if (!flash) {
       const angle = Math.atan2(py, px);
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(Math.cos(angle) < 0 ? angle + Math.PI : angle);
-      const drawn = drawSprite(ctx, path === 'stone' ? stoneWallSprite : palisadeSprite,
-        0, -5, path === 'stone' ? 76 : 68);
+      const sprite = loadSprite(buildingSpriteName('palisade', path));
+      const drawn = drawSprite(ctx, sprite, 0, -5, path === 'stone' ? 76 : 68);
       ctx.restore();
       if (drawn) return;
     }
@@ -503,7 +494,7 @@ export function createRenderer(canvas) {
     ctx.stroke();
     ctx.restore();
     ctx.rotate(Math.sin(2 * angle) * 0.22);
-    if (flash || !drawSprite(ctx, gateSprite, 0, -7, 90)) {
+    if (flash || !drawBuildingSprite(ctx, 'gate', slot.building.path, 0, -7, 90)) {
       shadow(2, 9, 35, 10);
       ctx.fillStyle = flash ? A.flash : P.stone;
       ctx.beginPath();
@@ -536,7 +527,7 @@ export function createRenderer(canvas) {
       ctx.drawImage(glow, x - 34, y - 34, 68, 68);
       ctx.restore();
     }
-    if (!drawSprite(ctx, trapSprite, x, y, 60)) {
+    if (!drawBuildingSprite(ctx, building.type, building.path, x, y, 60)) {
       shadow(x + 2, y + 7, 22, 9);
       oval(ctx, x, y + 1, 22, 14, P.stone);
       oval(ctx, x, y, 16, 10, A.woodDark);
@@ -660,7 +651,7 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.ellipse(s.x, s.y + 8, 24, 16, 0, 0, TAU); ctx.stroke();
     }
     if (b.type === 'house') {
-      if (flash || !drawSprite(ctx, houseSprite, s.x, s.y - 6, 61)) drawHouse(s.x, s.y, flash);
+      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 6, 61)) drawHouse(s.x, s.y, flash);
     }
     else if (b.type === 'archer') {
       if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
@@ -677,7 +668,7 @@ export function createRenderer(canvas) {
         ctx.lineTo(s.x, s.y + 1); ctx.lineTo(s.x - 9, s.y - 8); ctx.closePath(); ctx.fill();
       }
     } else if (b.type === 'farm') {
-      if (flash || !drawSprite(ctx, farmSprite, s.x, s.y - 5, 64)) {
+      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) {
         ctx.fillStyle = A.forest;
         ctx.beginPath(); ctx.roundRect(s.x - 25, s.y + 4, 50, 17, 6); ctx.fill();
         drawHouse(s.x, s.y - 9, flash);
@@ -688,13 +679,13 @@ export function createRenderer(canvas) {
     else if (b.type === 'gate') drawGate(s, flash);
     else if (b.type === 'fireTrap') drawTrap(s);
     else if (b.type === 'barracks') {
-      if (!drawSprite(ctx, barracksSprite, s.x, s.y - 3, 66)) drawBarracks(s.x, s.y, flash);
+      if (!drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 3, 66)) drawBarracks(s.x, s.y, flash);
     }
     else if (b.type === 'mine') {
-      if (flash || !drawSprite(ctx, mineSprite, s.x, s.y - 5, 64)) drawMine(s.x, s.y, flash);
+      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 64)) drawMine(s.x, s.y, flash);
     }
     else if (b.type === 'lumber') {
-      if (flash || !drawSprite(ctx, lumberSprite, s.x, s.y - 5, 61)) drawLumber(s.x, s.y, flash);
+      if (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 5, 61)) drawLumber(s.x, s.y, flash);
     }
     else if (b.type === 'mason' && (flash || !drawBuildingSprite(ctx, b.type, b.path, s.x, s.y - 4, 64))) {
       drawMason(s.x, s.y, flash);

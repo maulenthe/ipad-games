@@ -7,14 +7,13 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.33.0.** Steinkrone öffnet nach dem Kronland-Tutorial. Frühere Steinkrone-Partien lassen sich weiterladen.
-- **Steinkrone.** Die Kopfleiste führt von der Kaserne über Kronstein zum Steinmetz. Die Karte hebt Kronstein hervor.
-- **Spielstände.** Version 18. Die Freigabe liest den Tutorial-Fortschritt und vorhandene Sterne. Ein Tutorial-Neustart erhält die Freigabe im bestehenden Metadaten-Speicher.
-- **Als Nächstes.** Binde die geprüften Ausbaubilder ein. Verwende den Canvas-Ersatz, solange ein Bild fehlt.
+- **Stand v0.34.0.** Alle Ausbaupfade zeigen eigene Bilder auf der Karte und in der Auswahl. Das Hauptmenü zeigt das Reich.
+- **Ausbauwahl.** LP und Gold-Ertrag zeigen den alten und den neuen Wert. Die Spielstandversion bleibt 18.
+- **Als Nächstes.** Binde die geprüften Bilder für Soldat, Ritter und Speerträger ein. Erhalte den LP-Balken und den Ring der Kronwache.
 
 ## Als Nächstes
 
-1. **Ausbauten.** Binde die geprüften Bilder für Hof, Mine, Haus, Sperren und weitere Gebäude ein. Ergänze danach Truppenbilder (Art).
+1. **Truppenbilder.** Zeige den Truppentyp anhand der Figur auf der Karte (Art).
 2. **Kamera und Bauvorschau.** Zeige nach dem Ostmark-Tutorial die Burg und aktive Angriffswege. Kennzeichne aktive Nachbarschaftsboni (QA).
 3. **Freigabe.** Mauritz prüft Kampagne, Endlos, Spielstand und Bedienung auf dem iPad.
 
@@ -35,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-044 Ausbaubilder und sichtbare Ausbauwerte – v0.34.0
 - NK-043 Steinkrone nach dem Tutorial freigeben – v0.33.0
 - NK-042 Beute im Kronland und Burgbau in Steinkrone – v0.32.0
 - NK-041 Bebilderte Landschaft und Rohstofffelder – v0.31.0
