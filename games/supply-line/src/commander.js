@@ -43,31 +43,30 @@ export function nodeDelta(id) {
 
 /**
  * Model of the commander screen. stars = meta.stars, sel = meta.talents (cleaned).
- * { points, spent, free, branches: [{ id, name, icon, spent, nodes: [{ id, name, desc, cost, state, delta, need }] }] }
+ * { points, spent, free, top (icon), branches: [{ id, name, icon, spent, max, nodes: [{ id, name, desc, cost, state, delta, need }] }] }
  * need: what is missing for a 'poor' or 'locked' node („Dir fehlen 2 TP“, „Wähle zuerst …“).
  */
 export function commanderModel(stars, sel) {
   const points = talentPoints(stars);
   const spent = spentPoints(sel);
-  return {
-    points,
-    spent,
-    free: points - spent,
-    branches: CONFIG.commander.branches.map((br) => ({
-      id: br.id,
-      name: br.name,
-      icon: br.icon,
-      spent: br.nodes.reduce((n, id) => n + (sel?.[id] ? nodeInfo(id).cost : 0), 0),
-      nodes: br.nodes.map((id, i) => {
-        const n = CONFIG.commander.nodes[id];
-        const cost = nodeInfo(id).cost;
-        const state = nodeState(sel, points, id);
-        const need = state === 'poor' ? `Dir fehlen ${spent + cost - points} TP.`
-          : state === 'locked' ? `Wähle zuerst „${CONFIG.commander.nodes[br.nodes[i - 1]].name}“.` : '';
-        return { id, name: n.name, desc: n.desc, cost, state, delta: nodeDelta(id), need };
-      }),
-    })),
-  };
+  const branches = CONFIG.commander.branches.map((br) => ({
+    id: br.id,
+    name: br.name,
+    icon: br.icon,
+    spent: br.nodes.reduce((n, id) => n + (sel?.[id] ? nodeInfo(id).cost : 0), 0),
+    max: br.nodes.reduce((n, id) => n + nodeInfo(id).cost, 0),
+    nodes: br.nodes.map((id, i) => {
+      const n = CONFIG.commander.nodes[id];
+      const cost = nodeInfo(id).cost;
+      const state = nodeState(sel, points, id);
+      const need = state === 'poor' ? `Dir fehlen ${spent + cost - points} TP.`
+        : state === 'locked' ? `Wähle zuerst „${CONFIG.commander.nodes[br.nodes[i - 1]].name}“.` : '';
+      return { id, name: n.name, desc: n.desc, cost, state, delta: nodeDelta(id), need };
+    }),
+  }));
+  // icon of the strongest branch (most TP, first on a tie) for the menu button, like the HUD badge
+  const top = branches.reduce((a, b) => (b.spent > a.spent ? b : a));
+  return { points, spent, free: points - spent, top: top.icon, branches };
 }
 
 /**

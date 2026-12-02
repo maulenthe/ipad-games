@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.76.1 – 2026-12-02 · Der Talentbaum in drei Farben
+- **Jeder Ast hat seine Farbe:** Logistik grün, Industrie kupfer, Feuerkraft messing. Unter dem Namen des Asts zeigt ein kleiner Balken, wie viele TP du dort verteilt hast.
+- **Eine Linie je Ast:** Eine durchgehende Linie verbindet die Talente. Bis zum letzten gewählten Talent hat sie die Farbe des Asts.
+- **Zustand auf einen Blick:** Gewählt = getönte Karte mit Haken. Jetzt wählbar = Rand und gefüllter Kreis in Ast-Farbe. Zu wenig TP oder gesperrt = grauer Kreis, graue Zahlen (kein Grün mehr).
+- **Hauptmenü:** Der Knopf „Kommandant“ zeigt links das Icon deines stärksten Asts.
+
 ## v0.76.0 – 2026-12-02 · Der Kommandant spielt mit
 - **Talente in der Partie sichtbar:** Startest du eine Partie mit Talenten, steht im Ziel oben ein Schild „5 Talente“ mit dem Icon deines stärksten Asts.
 - **Ziel-Karte mit Kommandant:** Tippe auf das Ziel oben. Unter den Sternen steht jetzt „Kommandant · N Talente“, je Ast eine Zeile mit Icon, Anzahl und Namen der Talente. Ohne Talente sagt die Karte, wie du Talentpunkte bekommst.

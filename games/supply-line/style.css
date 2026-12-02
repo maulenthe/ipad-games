@@ -1093,22 +1093,27 @@ textarea {
 .cmd-bar i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
 .cmd-tree { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .cmd-col { display: flex; flex-direction: column; gap: 8px; }
-.cmd-col-head { display: flex; align-items: center; gap: 8px; padding: 0 4px 2px; font-size: 17px; }
-.cmd-col-head .muted { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cmd-col-head { display: flex; align-items: center; gap: 10px; padding: 0 4px 2px; font-size: 17px; }
+.cmd-col-name { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.cmd-col-tp { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.cmd-bar.br { width: 72px; height: 6px; }
+.cmd-bar.br i { background: var(--branch); }
 .cmd-node {
   position: relative; display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text);
   font: 400 13px var(--font); text-align: left; touch-action: manipulation;
 }
 .cmd-node:active { transform: scale(.98); }
-/* the line to the node above (same branch) */
-.cmd-node + .cmd-node::before {
-  content: ''; position: absolute; left: 27px; top: -9px; width: 3px; height: 9px; background: var(--line);
-}
-.cmd-node.on + .cmd-node::before { background: var(--brass); }
+/* Art 2026-12-02: one line (3 px) runs through the circles of a branch. Up to the last taken talent it has the
+   branch colour, below it --line. ::before = from the card above to the circle, ::after = from the circle down. */
+.cmd-node + .cmd-node::before,
+.cmd-node:not(:last-child)::after { content: ''; position: absolute; left: 25.5px; width: 3px; background: var(--line); }
+.cmd-node + .cmd-node::before { top: -10px; height: 18px; }
+.cmd-node:not(:last-child)::after { top: 42px; bottom: -1px; }
+.cmd-node.on::before, .cmd-node:has(+ .cmd-node.on)::after { background: var(--branch); }
 .cmd-cost {
-  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  border: 2px solid var(--brass); color: var(--brass); font: 700 16px var(--font);
+  position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--branch); background: var(--panel-solid); color: var(--branch); font: 700 16px var(--font);
 }
 .cmd-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3; }
 .cmd-txt > b { font-size: 15px; font-weight: 700; }
@@ -1116,14 +1121,23 @@ textarea {
 .cmd-desc { color: var(--muted); }
 .cmd-delta { font-variant-numeric: tabular-nums; }
 .cmd-delta b { color: var(--good); font-weight: 700; }
-.cmd-node.on { border-color: var(--brass); background: var(--brass-tint); }
-.cmd-node.on .cmd-cost { background: var(--gold); border-color: var(--gold); color: var(--ink); }
-.cmd-node.open .cmd-cost { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brass) 22%, transparent); }
-.cmd-node.poor { opacity: .72; }
-.cmd-node.poor .cmd-cost { border-color: var(--muted); color: var(--muted); }
-.cmd-node.locked { opacity: .5; }
-.cmd-node.locked .cmd-cost { border-color: var(--muted); color: var(--muted); font-size: 14px; }
+/* taken: border + light tint in branch colour, tick in a filled circle */
+.cmd-node.on { border-color: var(--branch); background: color-mix(in srgb, var(--branch) 14%, var(--panel)); }
+.cmd-node.on .cmd-cost { background: var(--branch); color: var(--ink); }
+/* open now (enough TP, talent above taken): border in branch colour, filled circle with the cost, soft halo */
+.cmd-node.open { border-color: var(--branch); box-shadow: inset 0 0 0 1px var(--branch); }
+.cmd-node.open .cmd-cost { background: var(--branch); color: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--branch) 25%, transparent); }
+/* too few TP / locked: grey circle, text and numbers grey, no green */
+.cmd-node.poor .cmd-cost, .cmd-node.locked .cmd-cost { border-color: var(--muted); color: var(--muted); }
+.cmd-node.locked .cmd-cost { font-size: 14px; }
+.cmd-node.poor .cmd-txt > b, .cmd-node.locked .cmd-txt > b,
+.cmd-node.poor .cmd-delta, .cmd-node.locked .cmd-delta,
+.cmd-node.poor .cmd-delta b, .cmd-node.locked .cmd-delta b { color: var(--muted); }
+.cmd-node.locked { opacity: .72; }
 .cmd-note { margin: 10px 0 0; min-height: 20px; color: var(--brass); font-size: 14px; }
+.title-btn.cmd-btn { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
+.title-btn.cmd-btn .icon { flex: none; }
+.title-btn.cmd-btn .cmd-btn-txt { display: flex; flex-direction: column; gap: 2px; font-size: 19px; color: var(--text); }
 .title-btn.cmd-btn .tp-free { font-style: normal; font-weight: 700; color: var(--gold); }
 .title-btn.cmd-btn.has-free { border-color: var(--brass); }
 .card-chal .tp { font-style: normal; color: var(--gold); font-weight: 600; }

@@ -1366,11 +1366,14 @@ export function createUI(root, handlers) {
       el('button', { class: 'title-btn', onclick: () => openCampaign(() => closeModal()) },
         el('b', {}, 'Kampagne'), el('span', { class: 'title-stars' }, stars(1, 1), ` ${m.stars.got} von ${m.stars.max} Sternen · ${m.diffName}`)),
       // v1.1 (VISION §0.3): the commander with the talent tree; the sub line says how many points wait.
+      // Art 2026-12-02: the icon of the strongest branch (like the HUD badge) marks the way to the talents.
       el('button', { class: `title-btn cmd-btn${m.talents.free > 0 ? ' has-free' : ''}`, onclick: () => openCommander(() => { closeModal(); renderTitle(); }) },
-        el('b', {}, 'Kommandant'),
-        el('span', {}, m.talents.points === 0 ? 'Talente: Jeder Stern gibt 1 Talentpunkt'
-          : m.talents.free > 0 ? el('em', { class: 'tp-free' }, `${m.talents.free} TP frei`) : `${m.talents.spent} TP verteilt`,
-        m.talents.points > 0 && m.talents.free > 0 ? ` · ${m.talents.spent} von ${m.talents.points} verteilt` : '')),
+        iconCanvas(m.talents.top, 28),
+        el('span', { class: 'cmd-btn-txt' },
+          el('b', {}, 'Kommandant'),
+          el('span', {}, m.talents.points === 0 ? 'Talente: Jeder Stern gibt 1 Talentpunkt'
+            : m.talents.free > 0 ? el('em', { class: 'tp-free' }, `${m.talents.free} TP frei`) : `${m.talents.spent} TP verteilt`,
+          m.talents.points > 0 && m.talents.free > 0 ? ` · ${m.talents.spent} von ${m.talents.points} verteilt` : ''))),
       el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
       el('p', { class: 'diff-blurb' }, blurb),
       el('div', { class: 'title-row' },
@@ -1411,8 +1414,13 @@ export function createUI(root, handlers) {
           el('span', { class: 'muted' }, m.free > 0 ? `${m.free} frei` : m.points ? 'alle verteilt' : 'Hol Sterne in der Kampagne')),
         reset);
       reset.disabled = m.spent === 0;
-      body.replaceChildren(...m.branches.map((br) => el('div', { class: `cmd-col cmd-${br.id}` },
-        el('div', { class: 'cmd-col-head' }, iconCanvas(br.icon, 30), el('b', {}, br.name), el('span', { class: 'muted' }, `${br.spent} / 12 TP`)),
+      // Art 2026-12-02: each branch has its colour (--branch): head bar, line through the nodes, borders.
+      body.replaceChildren(...m.branches.map((br) => el('div', { class: `cmd-col cmd-${br.id}`, style: `--branch:${THEME.branch[br.id]}` },
+        el('div', { class: 'cmd-col-head' }, iconCanvas(br.icon, 32),
+          el('span', { class: 'cmd-col-name' }, el('b', {}, br.name),
+            el('span', { class: 'cmd-col-tp' },
+              el('span', { class: 'cmd-bar br', 'aria-hidden': 'true' }, el('i', { style: `width:${Math.round((br.spent / br.max) * 100)}%` })),
+              `${br.spent} / ${br.max} TP`))),
         ...br.nodes.map((n) => el('button', {
           class: `cmd-node ${n.state}`,
           'aria-label': `${n.name}, ${n.cost} TP, ${n.state === 'on' ? 'gewählt' : n.state === 'open' ? 'wählbar' : 'gesperrt'}`,
