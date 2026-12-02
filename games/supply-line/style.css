@@ -512,7 +512,7 @@ textarea {
 /* --- Info panel --- */
 .info {
   position: absolute; right: calc(var(--safe-r) + 14px); top: calc(var(--safe-t) + 72px); z-index: 5; /* over .alarm (QA) */
-  width: 344px; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line);
+  width: 344px; padding: 14px; border-radius: 16px; background: var(--panel-solid); border: 1px solid var(--line);
 }
 .info.hidden { display: none; }
 .info { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 176px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -596,7 +596,7 @@ textarea {
 /* Scroll hint at the bottom while content is hidden below (no layout height: margin-top = -height). */
 .info.more::after { content: '▾ mehr'; position: sticky; bottom: -14px; display: block; height: 34px; margin: -34px -14px -14px; padding-top: 14px;
   text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); pointer-events: none;
-  background: linear-gradient(to bottom, transparent, var(--panel) 65%); }
+  background: linear-gradient(to bottom, transparent, var(--panel-solid) 65%); }
 /* Locked upgrade: the reason stands on the button (QA 2026-11-30). */
 .path .btn.wide .cost.why { color: var(--warn); }
 .delta-unit { font-size: 12px; line-height: 1.2; margin-top: -1px; }

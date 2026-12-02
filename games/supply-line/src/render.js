@@ -2199,11 +2199,34 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(gx, gy, T * (0.9 + 0.5 * pulse), 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.arc(gx, gy, T * 0.8, 0, Math.PI * 2); ctx.stroke();
-    // The plate stays on the map: above the gate, or below it near the top edge.
-    const y = br.gate.y < 2 ? gy + T * 1.7 : gy - T * 1.05;
-    const x = Math.min(Math.max(gx, T * 3), state.world.cols * T - T * 3);
-    pill(br.title, x, y, T, THEME.danger);
+    breachPlate(state, br, gx, gy, T);
     ctx.restore();
+  }
+
+  /**
+   * QA 2026-12-02 (Messingküste, Welle 6): the reason at the gate in a fixed screen size (CONFIG.breachSign,
+   * text ≥ 13 px at every zoom), outside the pulsing ring: above the gate, or below it near the top edge.
+   */
+  function breachPlate(state, br, gx, gy, T) {
+    const P = CONFIG.breachSign;
+    const k = 1 / zoomNow; // screen px -> world px
+    ctx.font = `700 ${P.font * k}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const w = ctx.measureText(br.title).width + 2 * P.padX * k;
+    const h = P.h * k;
+    const ring = T * P.ringTiles + P.gap * k; // outer edge of the pulsing ring plus a gap
+    const below = br.gate.y < P.topRows;
+    const top = below ? gy + ring : gy - ring - h;
+    const maxX = state.world.cols * T;
+    const x = w >= maxX ? maxX / 2 : Math.min(Math.max(gx, w / 2 + 2 * k), maxX - w / 2 - 2 * k);
+    ctx.fillStyle = THEME.panel;
+    ctx.strokeStyle = THEME.danger;
+    ctx.lineWidth = 2 * k;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, top, w, h, h / 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = THEME.text;
+    ctx.fillText(br.title, x, top + h / 2 + k);
+    ctx.textBaseline = 'alphabetic';
   }
 
   return { resize, draw };

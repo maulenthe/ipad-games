@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.69.10 – 2026-12-02 · Klar lesbar auf der Karte
+- **Grund der Niederlage am Tor:** Nach „Auf der Karte zeigen“ steht das Schild „Durchbruch: …“ jetzt immer in gut lesbarer Größe (Schrift 15 px), auch wenn du die Karte weit herauszoomst. Es liegt über dem roten Ring am Tor und wird nicht mehr von ihm geschnitten.
+- **Gebäude-Panel deckt die Karte ab:** Der Hintergrund des Panels ist jetzt deckend. Vorher schien Text der Karte durch, z. B. „Süds“ von „Südsteg“ neben der Zahl unter „Taktik“.
+
 ## v0.69.9 – 2026-12-02 · Der Grund passt zur Zahl
 - **Niederlage „leere Türme“ nur bei echtem Mangel:** Ein Turm zählt jetzt nur als leer, wenn er mindestens ein Fünftel der verlorenen Welle ohne Munition stand. In einer Welle von 90 Sekunden sind das 18 Sekunden. Vorher reichten 3 Sekunden. Dann stand „3 von 6 Türmen waren zeitweise leer“, obwohl 97 % der Zeit alle Türme feuerbereit waren.
 - Reicht der Nachschub, nennt der Grund jetzt die echte Ursache: „zu wenig Reichweite“ oder „zu wenig Feuerkraft“.

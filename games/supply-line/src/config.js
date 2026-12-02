@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.69.9',
+  version: '0.69.10',
 };
 
 export const CONFIG = {
@@ -100,6 +100,9 @@ export const CONFIG = {
     dryWaveShare: 0.2, // QA 2026-12-02: a tower counts as empty for the defeat from 20 % of the wave time without ammo
     plural: { crossbow: 'Armbrüste', mortar: 'Mörser', flamer: 'Flammenwerfer', tesla: 'Tesla-Spulen' },
     makers: { boltshop: 'Werkstätten', foundry: 'Gießereien', refinery: 'Raffinerien', winder: 'Wickeleien' } },
+  // QA 2026-12-02: the reason plate at the gate after a defeat in screen px (font, height, side padding, gap to the
+  // ring); ringTiles = outer radius of the pulsing gate ring in tiles; topRows: gate this close to the top → plate below.
+  breachSign: { font: 15, h: 30, padX: 12, gap: 6, ringTiles: 1.4, topRows: 2 },
   // QA 2026-12-01: in the build phase the map shows the path stretches without a tower in reach (red dashes)
   // and the wave preview the time in reach ("In Reichweite 12 s je Gegner", warning colour below breach.coverLowSeconds).
   // refreshSeconds: recompute at most this often (buildings changed: at once). look: alpha, width and dash in tiles.

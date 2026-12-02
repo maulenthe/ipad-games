@@ -32,6 +32,7 @@ export const THEME = {
   gaugeTrack: 'rgba(241,237,228,0.22)', // Art 2026-11-30: empty part of the tower ammo bar, visible on dark ground
   gaugeRim: 'rgba(0,0,0,0.85)',
   panel: 'rgba(22,27,24,0.94)',
+  panelSolid: '#161b18', // QA 2026-12-02: the building panel covers the map fully (no map text shines through)
   panelLine: '#2c342f',
   text: '#f1ede4',
   muted: '#9aa39c',
@@ -174,7 +175,7 @@ export const THEME = {
 /** Writes the theme as CSS custom properties (--bg, --panel, ...) onto an element. */
 export function applyTheme(el) {
   const vars = {
-    bg: THEME.bg, panel: THEME.panel, line: THEME.panelLine, text: THEME.text, muted: THEME.muted,
+    bg: THEME.bg, panel: THEME.panel, 'panel-solid': THEME.panelSolid, line: THEME.panelLine, text: THEME.text, muted: THEME.muted,
     accent: THEME.brass, brass: THEME.brass, steam: THEME.steam, copper: THEME.copper, good: THEME.ok, warn: THEME.warn, idle: THEME.idle,
     danger: THEME.danger, gold: THEME.gold, research: THEME.research, field: THEME.field, font: THEME.font,
     ...THEME.css,
