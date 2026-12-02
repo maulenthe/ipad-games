@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.33.0 · 2026-12-02 · Finde den Weg nach Steinkrone
+
+- Schließe das Kronland-Tutorial ab oder überspringe es. Danach kannst du Steinkrone starten. Vorhandene Partien kannst du weiterladen.
+- Steinkrone zeigt dir den nächsten Schritt. Baue eine Kaserne, erobere den markierten Steinbruch und baue dort einen Steinmetz. Die Startkamera zeigt Burg und Steinbruch.
+- Die Kampagnenkarte zeigt das Burgbild von Steinkrone. Nach der Freigabe erscheint die Burg im Morgenlicht.
+
 ## v0.32.0 · 2026-12-02 · Plane Eroberung und Burgbau
 
 - Im Kronland geben nahe Regionen 60 Gold Beute. Die Morgenbilanz zeigt die Beute neben dem Preis und den benötigten Truppen.

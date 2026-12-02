@@ -11,6 +11,27 @@ export function advance(meta, event) {
   return true;
 }
 
+const citadelUnlock = 'citadel-unlocked';
+
+export function campaignUnlocked(meta, campaign) {
+  return campaign !== 'citadel' || meta.step >= CONFIG.guide.length ||
+    meta.seen.includes(citadelUnlock) || Object.keys(CONFIG.difficulty).some(difficulty =>
+      meta.records?.[`citadel:${difficulty}`] > 0);
+}
+
+export function restartGuide(meta) {
+  if (campaignUnlocked(meta, 'citadel') && !meta.seen.includes(citadelUnlock)) meta.seen.push(citadelUnlock);
+  meta.step = 0;
+}
+
+export function citadelGuide(state) {
+  const quarry = state.regions.find(region => region.key === CONFIG.campaigns.citadel.targetRegion);
+  if (quarry.owned) return 'Baue am Steinbruch einen Steinmetz.';
+  if (state.slots.some(({ building }) => building?.type === 'barracks' && !building.ruined) ||
+      state.troops.length >= CONFIG.conquest.cost[quarry.ring].troops) return 'Erobere Kronstein im Osten.';
+  return 'Baue eine Kaserne für die Eroberung.';
+}
+
 export function buildTarget(state, building) {
   const road = state.paths[state.wave.attacks[0].pathId];
   const threat = road.pts[road.pts.length - 2];

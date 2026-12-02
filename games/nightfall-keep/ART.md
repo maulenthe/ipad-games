@@ -14,6 +14,8 @@ Langbogen, Ballista, Feuer und Frost haben eigene Sprites. Karte und Ausbaukarte
 
 Baumgruppen nutzen `decor-trees.png` mit 80 Weltpixeln. Wald, Steinbruch, Goldmine und Hain nutzen die freigegebenen Feldbilder mit 120 Weltpixeln. Nachts mischt die Karte die Gelände-Bilder mit dem dunklen Untergrund. Die Eroberungsvorschau zeigt dieselben Motive. Die Canvas-Landschaft bleibt als Ersatz sichtbar.
 
+Die Steinkrone-Kampagnenkarte zeigt die ausgebaute Burg. Vor der Freigabe steht sie im Nachtlicht. Danach erscheint sie im Morgenlicht.
+
 In Steinkrone zeigt die Karte für Burgstufe 2 und 3 die freigegebenen Burgbilder. Bis zum Laden zeigt sie das Grundbild der Burg oder den Canvas-Ersatz.
 
 ## Palette (`src/theme.js`)

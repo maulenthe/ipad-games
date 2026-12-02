@@ -1,13 +1,13 @@
 import { THEME, alpha } from './theme.js';
 import { loadSprite, drawSprite } from './sprites.js';
 
-export function menuArt(outcome) {
+export function menuArt(outcome, castleName = 'keep-castle') {
   const canvas = document.createElement('canvas');
   canvas.className = 'home-art';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 880;
   canvas.height = 360;
-  const castle = outcome === 'lost' ? null : loadSprite('keep-castle');
+  const castle = outcome === 'lost' ? null : loadSprite(castleName);
   if (castle && !castle.naturalWidth) castle.addEventListener('load', () => paintMenu(canvas, outcome, castle), { once: true });
   paintMenu(canvas, outcome, castle);
   return canvas;
