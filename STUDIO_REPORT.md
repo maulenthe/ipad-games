@@ -9,7 +9,7 @@
 > **Supply Line ist das Lieblingsspiel des Gesellschafters.** Ziel: langer Spielspaß (Kampagne mit 5 Karten und Herausforderungen → Kommandant mit Talentbaum → neue Ketten → Endlos-Modifikatoren). Der Art-Director und der QA-Agent geben SL gleiche Aufmerksamkeit wie NK und HT, mit Fokus auf Lesbarkeit und Motivation.
 
 > ## Offene Entscheidungen für Mauritz (Stand 2026-12-02)
-> 1. **Codex läuft nicht** (keine Lieferung seit 30.11., 22:48). Bitte die geplante Codex-Aufgabe auf deinem Rechner prüfen (Rechner wach, Aufgabe aktiv). Läuft Codex bis 03.12., 09:00 nicht: Darf Claude NK und HT übergangsweise übernehmen (zuerst die drei HT-Brüche und die NK-Balance, als PR wie Codex)? (Empfehlung: ja.)
+> 1. ~~Codex läuft nicht~~ **Erledigt:** Codex liefert seit 02.12., 12:00 wieder (#74–#77 gemergt). Keine Übernahme durch Claude nötig.
 > 2. **SL v1.0 freigeben** nach 15 Minuten Spiel (Kohlental mit Tutorial, dann Eisenkessel). Der Talentbaum (v1.1) beginnt heute (CEO-Freigabe nach der Frist 02.12.); die Kampagne bleibt ohne Talente unverändert.
 > 3. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` nicht mehr. Die Pipeline nutzt `gpt-image-2` (teurer je Bild). Prüfe den Modellzugriff im OpenAI-Projekt (Empfehlung: ja, sonst weiter mit `gpt-image-2`, höchstens 8 Bilder je Lauf).
 > Zurückgestellt, bis Codex liefert: NK-Freigabe (iPad, 15 Min. Kronland) und HT-Umfang v1.0 (Europa + „Transatlantik“, Empfehlung: ja). Details im Tages-Review 2026-12-02.
