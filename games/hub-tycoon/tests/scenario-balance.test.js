@@ -48,15 +48,18 @@ function play(mode, seed, profile, active, leased = false) {
 test('Europanetz and Alpenkreuz reward a staged network in both profiles and idle play loses', () => {
   for (const mode of Object.keys(NETWORKS)) {
     for (const seed of [3, 17, 31]) {
+      const stars = new Set();
       for (const profile of ['lowCost', 'premium']) {
         const strong = play(mode, seed, profile, true);
         const label = mode + ' · ' + profile + ' · ' + seed;
         assert.equal(strong.over?.reason, 'scenario', label);
         assert.ok(strong.over.stars >= 2, label + ': ' + strong.stats.delivered);
+        stars.add(strong.over.stars);
         assert.ok(strong.cash > 0, label);
         assert.equal(Boolean(strong.competition), mode === 'alpine', label);
         assert.ok(strong.tick * DT >= 20 * 60 && strong.tick * DT <= 30 * 60, label);
       }
+      if (mode === 'network') assert.equal(stars.size, 1, `both profiles earn the same stars at seed ${seed}`);
       const idle = play(mode, seed, 'lowCost', false);
       assert.equal(idle.over?.reason, 'reputation');
       assert.equal(idle.stats.delivered, 0);

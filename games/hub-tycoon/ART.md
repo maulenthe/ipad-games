@@ -3,6 +3,8 @@
 **Leitbild: „Streckennetz auf Kartenpapier“** (Richtung Mini Metro): heller, ruhiger Hintergrund, kräftige Routenfarben,
 viel Weißraum, perfekte Lesbarkeit. Elegant, aufgeräumt, fast wie ein Designplakat.
 
+Vergleiche die Airline-Profile in zwei Karten mit festen Zeilen. Symbole kennzeichnen Buchungen und Ticketerlös. Ein Balken zeigt den Ruf nach vier Wochen.
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Farbe | Hex |

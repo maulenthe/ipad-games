@@ -1,10 +1,11 @@
 import { CONFIG } from '../config.js';
+import { applyAction } from './actions.js';
 import { distanceKm } from './geo.js';
 import { canServe, legFuelCost, planeCosts, planeUnlocked, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
-import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
+import { capacity, reputationDemandFactor, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { rivalOnRoute } from './competition.js';
-import { createNewGame, planesOnRoute } from './state.js';
+import { createNewGame, planesOnRoute, step } from './state.js';
 import { itineraries, routeBetween } from './network.js';
 import { chapterRestriction } from './scenarios.js';
 
@@ -82,9 +83,26 @@ export function routeExpansionForecast(state, a, b) {
 export function profileForecast(mode, profile) {
   const state = createNewGame(mode, 0, profile);
   const [a, b] = state.unlocked;
-  const route = { id: state.nextId, a, b, tier: 'normal' };
-  const { type, after } = fleetPlan(state, route);
-  return { a, b, type, ...after };
+  const { routeId } = applyAction(state, { type: 'openRoute', a, b });
+  const route = state.routes[0];
+  const { type, leased, after } = fleetPlan(state, route);
+  applyAction(state, { type: 'addPlane', routeId, planeType: type, leased });
+
+  const cost = planeCosts(state, type, route).purchase;
+  const secondPlane = cost <= state.cash
+    ? { cost, profit: fleetForecast(state, route, type).after.profit }
+    : null;
+
+  const startReputation = state.reputation;
+  const endDay = CONFIG.profilePreviewWeeks * CONFIG.time.daysPerWeek;
+  const dt = 1 / CONFIG.sim.tickRate;
+  while (!state.over && state.lastDay < endDay) step(state, dt);
+  const demandAtStartReputation = weeklyRouteMarket({ ...state, reputation: startReputation }, route).demand;
+  const currentDemand = weeklyRouteMarket(state, route).demand;
+  const demandChange = demandAtStartReputation > 0 ? (currentDemand / demandAtStartReputation - 1) * 100 : 0;
+  const reputation = state.reputation;
+  const potentialChange = (reputationDemandFactor(reputation) / reputationDemandFactor(startReputation) - 1) * 100;
+  return { a, b, type, ...after, secondPlane, outlook: { startReputation, reputation, demandChange, potentialChange } };
 }
 
 export function hubForecast(state, city) {

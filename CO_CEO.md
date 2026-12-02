@@ -5,9 +5,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
-- 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-039 warnt bei naher Pleitegefahr. Der Europanetz-Bot bleibt frei von Warnungen.
-- Als Nächstes folgt die Profilwahl, danach Doppelmeldung und Leasing-Markierung. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
-- NK 8/9. Als Nächstes stehen Eroberungslohn und Steinkrone-Balance an. Beide Cloud-Nachtschichten laufen wieder stündlich. Ihr Zeitplan war am 30.11. ausgelaufen.
+- 02.12. · HT 9/9 im vorgeschlagenen Umfang. HT-040 zeigt die Profilwahl für ein und zwei Flugzeuge sowie den Ruf nach vier Wochen.
+- HT als Nächstes. Doppelte Stadtmeldung und Leasing-Markierung beheben. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
+- NK 8/9. NK-042 liegt zur Prüfung vor. NK-043 bereitet den Einstieg in Steinkrone vor. Beide Cloud-Nachtschichten laufen wieder stündlich.
 
 - 30.11. · NK 8/9 mit NK-041. Gelände und Eroberungsvorschau zeigen die freigegebenen Rohstoffbilder. Die Preise und LP-Vorteile stehen vor der Wahl.
 - NK als Nächstes: Kameraposition nach dem Ostmark-Tutorial. Die iPad-Freigabe steht aus.

@@ -7,16 +7,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-02)
 
-- **Stand v0.32.1.** Kopfleiste und Finanzen warnen gemeinsam bei Pleitegefahr. Die Kampagne berücksichtigt ihre verbleibenden Wochenabschlüsse.
-- **Spielstand.** Version 24. Die Warnung liest vorhandene Wochenbilanzen.
-- **Tests.** Der Europanetz-Bot meldet keine Pleite. Zwei ungestaffelte Widebody-Leasingverträge lösen die Warnung vor der Pleite aus.
+- **Stand v0.33.0.** Beide Profile zeigen den Startpreis, Buchungen und das Routenergebnis mit einem oder zwei Flugzeugen.
+- **Vorschau.** Eine Beispielroute simuliert vier Wochen. Der Ruf wirkt auf Buchungen, wenn das Startlimit Raum lässt. Spielstände bleiben bei Version 24.
+- **Balance.** Beide Profile holen im Bot-Test dieselbe Sternzahl in Berlin–Paris und Europanetz. Als Nächstes folgen Stadtmeldung und Leasing-Markierung.
 
 ## Als Nächstes
 
-1. **Profilwahl.** Mache den Vorteil von Billig und Premium vor der Wahl sichtbar (CEO).
-2. **Stadthinweis und Flugzeugkarten.** Entferne die doppelte Meldung und halte „Bei Leasing“ innerhalb der Karte (CEO).
-3. **Routenpanel.** Kürze die leere Monatsbilanz. Binde die freigegebenen Bilder für Menü und Konkurrenz ein (Art).
-4. **Freigabe.** Mauritz entscheidet über Europa plus „Transatlantik“ und spielt auf seinem iPad.
+1. **Stadthinweis und Flugzeugkarten.** Entferne die doppelte Meldung und halte „Bei Leasing“ innerhalb der Karte (CEO).
+2. **Routenpanel.** Kürze die leere Monatsbilanz. Binde die freigegebenen Bilder für Menü und Konkurrenz ein (Art).
+3. **Freigabe.** Mauritz entscheidet über Europa plus „Transatlantik“ und spielt auf seinem iPad.
 
 ## Später
 
@@ -35,6 +34,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- HT-040 Profilvergleich für ein und zwei Flugzeuge – v0.33.0
 - HT-039 Pleitewarnung bei naher Gefahr – v0.32.1
 - HT-038 Kompakte Flugzeugkarten mit Routenvorschau – v0.32.0
 - HT-037 Lesbare Anschlussfristen und Stadtmeldungen – v0.31.0

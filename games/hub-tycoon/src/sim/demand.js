@@ -34,11 +34,15 @@ function networkDemand(state, nominal, distance) {
   return initial + (nominal - initial) * networkShare;
 }
 
+export function reputationDemandFactor(reputation) {
+  return D.repFactorMin + (D.repFactorMax - D.repFactorMin) * (reputation / R.max);
+}
+
 export function uncontestedDemand(state, a, b, tier = 'normal') {
   const dist = Math.max(D.minDistKm, distanceKm(a, b));
   const years = state.day / (CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear);
   const growth = 1 + D.growthPerYear * years;
-  const rep = D.repFactorMin + (D.repFactorMax - D.repFactorMin) * (state.reputation / R.max);
+  const rep = reputationDemandFactor(state.reputation);
   const w = D.sizeWeight;
   const nodes = CONFIG.development.nodes;
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;

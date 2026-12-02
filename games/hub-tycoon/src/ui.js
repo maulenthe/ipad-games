@@ -173,29 +173,39 @@ export function createUI(root, handlers) {
   }
 
   function chooseProfile(mode) {
-    const modifier = (factor) => {
-      const change = Math.round((factor - 1) * 100);
-      return (change > 0 ? '+' : '') + change + ' %';
-    };
     const profiles = ['lowCost', 'premium'].map(id => ({ id, ...profileForecast(mode, id) }));
-    const cards = profiles.map(({ id, price, demand, seats, profit }) => {
+    const signed = change => `${change > 0 ? '+' : change < 0 ? '−' : ''}${int(Math.abs(change))} %`;
+    const result = value => el('dd', { class: value < 0 ? 'quote-loss' : 'quote-gain' }, money(value));
+    const cards = profiles.map(({ id, price, demand, seats, profit, secondPlane, outlook }) => {
       const profile = CONFIG.profiles[id];
+      const change = Math.round(outlook.demandChange);
+      const potential = Math.round(outlook.potentialChange);
+      const effect = change === 0 ? 'Nachfrage im Startnetz unverändert' : `Nachfrage durch Ruf ${signed(change)}`;
       return el('section', {},
         el('h3', {}, profile.name),
+        el('p', { class: 'profile-advantage' }, icon(id === 'lowCost' ? 'pax' : 'cash', 18),
+          id === 'lowCost' ? 'Mehr Buchungen' : 'Mehr Erlös je Ticket'),
         el('dl', {},
-          el('dt', {}, 'Ticketpreis'), el('dd', {}, price.toLocaleString('de-DE') + ' €'),
+          el('dt', {}, 'Ticketpreis'), el('dd', {}, int(price) + ' €'),
           el('dt', {}, 'Direktnachfrage / Wo.'), el('dd', {}, int(demand)),
-          el('dt', {}, 'Sitzplätze / Wo.'), el('dd', {}, int(seats)),
-          el('dt', {}, 'Routenergebnis / Wo.'), el('dd', { class: profit < 0 ? 'quote-loss' : 'quote-gain' }, money(profit)),
-          el('dt', {}, 'Reputation je Ankunft'), el('dd', {}, modifier(profile.reputation))),
+          el('dt', {}, 'Sitze mit 1 Flugzeug / Wo.'), el('dd', {}, int(seats)),
+          el('dt', {}, 'Ergebnis mit 1 Flugzeug / Wo.'), result(profit),
+          ...(secondPlane ? [el('dt', {}, 'Mit 2 Flugzeugen / Wo.'), result(secondPlane.profit)] : [])),
+        el('div', { class: 'profile-outlook' },
+          el('b', {}, `Nach ${CONFIG.profilePreviewWeeks} Wochen mit 1 Flugzeug`),
+          el('div', {}, 'Ruf ', el('strong', {}, `${int(outlook.startReputation)} → ${int(outlook.reputation)}`)),
+          el('progress', { max: CONFIG.reputation.max, value: outlook.reputation, 'aria-label': `Ruf nach ${CONFIG.profilePreviewWeeks} Wochen` }),
+          el('span', {}, effect),
+          change !== potential ? el('small', {}, `${signed(potential)} ohne Startlimit`) : null),
         menuButton(profile.name + ' starten', () => {
           closeModal();
           handlers.onNewGame(mode, id);
         }, true));
     });
-    const { a, b, type } = profiles[0];
+    const { a, b, type, secondPlane } = profiles[0];
     showMenuPanel(el('h2', {}, 'Airline-Profil wählen'),
-      el('p', { class: 'muted' }, `Beispiel ${CITY[a].name} – ${CITY[b].name} mit ${CONFIG.planes[type].name}. Schätzung für Direktflüge zum Standardpreis.`),
+      el('p', { class: 'muted' }, `${CITY[a].name} – ${CITY[b].name} mit ${CONFIG.planes[type].name}. Schätzung zum Standardpreis ohne Verwaltungskosten.`),
+      secondPlane ? el('p', { class: 'muted profile-cost' }, `Zweites Flugzeug kostet ${money(secondPlane.cost)}.`) : null,
       el('div', { class: 'profile-cards' }, ...cards), menuButton('Abbrechen', openMenu));
     modal.firstElementChild.classList.add('decision-panel');
   }
