@@ -1,0 +1,3 @@
+- `app-icon-a.png` – gpt-image-2, 1024x1024, 2026-12-02: Override for this image only: this is an iOS app icon. One fully opaque square, the dark olive #1b211d background fills the whole canvas edge to edge, no rounded corners, no border, no transparency, n
+- `app-icon-b.png` – gpt-image-2, 1024x1024, 2026-12-02: Override for this image only: this is an iOS app icon. One fully opaque square, the dark olive #1b211d background fills the whole canvas edge to edge, no rounded corners, no border, no transparency, n
+- `app-icon-c.png` – gpt-image-2, 1024x1024, 2026-12-02: Override for this image only: this is an iOS app icon. One fully opaque square, the dark olive #1b211d background fills the whole canvas edge to edge, no rounded corners, no border, no transparency, n
