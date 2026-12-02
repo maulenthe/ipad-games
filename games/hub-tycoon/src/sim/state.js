@@ -182,7 +182,6 @@ export function weekSettlement(state) {
   if (state.cash < 0) {
     state.negativeWeeks += 1;
     if (state.negativeWeeks >= E.bankruptWeeks) endGame(state, 'bankrupt');
-    else pushEvent(state, 'Die Kasse ist negativ. Ist sie nächste Woche noch negativ, bist du pleite.');
   } else {
     state.negativeWeeks = 0;
   }

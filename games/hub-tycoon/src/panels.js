@@ -15,7 +15,7 @@ import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
-import { bankruptcyCause, bankruptcyWarning, companyValueBreakdown, loanPayment, routeProfit, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
+import { bankruptcyCause, companyValueBreakdown, loanPayment, routeProfit, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
 import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
 import { developmentImpacts, fleetForecast, hubForecast, priceForecast, routeExpansionForecast, weeklyRouteMarket } from './sim/route-forecast.js';
 import { rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
@@ -752,9 +752,8 @@ function financeWarning(state, forecast, showRoute) {
       ? el('button', { class: 'btn wide', onclick: () => showRoute(cause.id) }, 'Zur Route') : null);
 }
 
-export function financePanel(state, { confirm, request, close, showRoute }) {
+export function financePanel(state, { confirm, forecast, request, close, showRoute }) {
   const { amount, termWeeks, interestPerWeek } = CONFIG.economy.loan;
-  const forecast = bankruptcyWarning(state);
   const loan = state.loanBalance;
   const restriction = chapterRestriction(state, 'finance');
   const leasing = weeklyLeasing(state);

@@ -121,11 +121,10 @@ export function createUI(root, handlers) {
   let bandTimer = 0;
   let toastTimer = 0;
   let toastCityId;
-  function showToast(text, { cityId, finance = false } = {}) {
+  function showToast(text, { cityId } = {}) {
     toastCityId = cityId;
     toast.classList.toggle('city-toast', Boolean(cityId));
-    toast.classList.toggle('finance-toast', finance);
-    toast.replaceChildren(...(cityId ? [cityDot(cityId)] : finance ? [icon('cash', 20)] : []), text);
+    toast.replaceChildren(...(cityId ? [cityDot(cityId)] : []), text);
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
@@ -373,10 +372,12 @@ export function createUI(root, handlers) {
         }
         if (ico === 'cash') {
           const weeks = detail;
-          const warning = weeks === null ? '' : ' · Pleite droht in ' + weeks + (weeks === 1 ? ' Woche' : ' Wochen');
-          return el('button', { class: className + ' resource-button finance-button',
+          const atRisk = weeks !== null;
+          const warning = !atRisk ? '' : ' · Pleite droht in ' + weeks + (weeks === 1 ? ' Woche' : ' Wochen');
+          return el('button', { class: className + ' resource-button finance-button' + (atRisk ? ' at-risk' : ''),
             'aria-label': 'Finanzen · Kasse ' + value + warning, onclick: handlers.onFinance }, ...content,
-          weeks === null ? null : el('span', { class: 'finance-count', 'aria-hidden': 'true' }, `Pleite in ${weeks} Wo.`));
+          atRisk ? el('span', { class: 'finance-count', 'aria-hidden': 'true' }, `Pleite in ${weeks} Wo.`) : null,
+          atRisk ? el('span', { class: 'finance-chevron', 'aria-hidden': 'true' }, '›') : null);
         }
         if (ico === 'rep') {
           return el('button', { class: className + ' resource-button',
