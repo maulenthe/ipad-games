@@ -64,6 +64,15 @@ export function conquestBenefits(state, region) {
   };
 }
 
+/** Re-plan the next attack for a hypothetical conquest without advancing the live RNG. */
+export function conquestNight(state, regionId) {
+  const regions = state.regions.map(region => region.id === regionId ? { ...region, owned: true } : region);
+  const paths = buildPaths(regions, state.slots);
+  const preview = { ...state, regions, paths };
+  const wave = planNight(preview, state.night);
+  return { paths, wave, rng: preview.rng };
+}
+
 function slotFrom(state, id) {
   return Number.isInteger(id) ? state.slots[id] : undefined;
 }
@@ -200,6 +209,7 @@ export function applyAction(state, action) {
       if (!region) return fail('Ungültige Region');
       const info = conquestInfo(state, region);
       if (info.reason) return fail(info.reason);
+      const night = conquestNight(state, region.id);
       state.gold -= info.cost.gold;
       spendTroops(state, info.cost.troops);
       region.owned = true;
@@ -207,8 +217,7 @@ export function applyAction(state, action) {
       state.gold += info.loot;
       state.stats.goldEarned += info.loot;
       // The front moves: new roads, and the coming night is planned again.
-      state.paths = buildPaths(state.regions, state.slots);
-      state.wave = planNight(state, state.night);
+      Object.assign(state, night);
       return { ok: true };
     }
     case 'startNight': {

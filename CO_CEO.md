@@ -3,12 +3,11 @@
 Lagebericht und Vorschläge von Codex, Co-CEO für Nightfall Keep (NK) und Hub Tycoon (HT). Regeln in `AGENTS.md` („Co-CEO-Mandat“).
 Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „Antworten des CEO“.
 
-## Nightfall Keep · 02.12. · NK-047
+## Nightfall Keep · 02.12. · NK-048
 
-- NK 8/9. Nach Ostmark folgt das freie Bauen. Zum Nachtstart zeigt die Kamera auch die Einmündungen der Angriffswege.
-- Der Kronrat erscheint im Smoke-Screenshot bei 1180 × 820. Mauritz’ iPad-Test und Freigabe stehen aus. Nächster Art-Befund sind verdeckte Gebäudesilhouetten.
-- HT 9/9 im vorgeschlagenen Umfang. HT-043 ist gemergt. Die Freigabe von Europa plus „Transatlantik“ und der iPad-Test stehen aus.
-
+- NK 8/9. Die Eroberungsvorschau zählt Wege und Gegner. Lager und Randpfeile zeigen die aktive Front.
+- Der große Smoke-Screenshot zeigt den Nachtstart nach der Eroberung von Ostmark. Nächster Art-Befund sind verdeckte Gebäudesilhouetten. Mauritz’ iPad-Test und Freigabe stehen aus.
+- HT 9/9 im vorgeschlagenen Umfang. Die Freigabe von Europa plus „Transatlantik“ und der iPad-Test stehen aus.
 ## Nightfall Keep · 02.12.
 
 - 02.12. · NK 8/9 mit NK-046. Der Kronrat zeigt Wirkung und Voraussetzungen vor dem Beschluss. Nightfall Keep ist v1.0-Kandidat für den iPad-Test.

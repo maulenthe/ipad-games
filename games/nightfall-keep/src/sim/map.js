@@ -173,7 +173,7 @@ export function regionAt(regions, x, y) {
 
 /** The point where the day preview marks an incoming road. */
 export function attackEntrance(path, out) {
-  return pointOnPath(path, path.entryD - 30, out);
+  return pointOnPath(path, path.entryD - CONFIG.map.attackEntranceOffset, out);
 }
 
 /** Camera bounds of the owned regions and, optionally, the campaign objective. */

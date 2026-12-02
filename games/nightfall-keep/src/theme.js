@@ -77,6 +77,8 @@ export const THEME = {
     enemyCowl: '#443454',
   },
   terrain: { treeSize: 80, featureSize: 120, nightOpacity: 0.64 },
+  attackCamp: { size: 112, setback: 48, roadside: 68, glow: 0.58 },
+  attackEdge: { sidePadding: 104, bottomPadding: 98 },
   troopSpriteSize: 36,
   // Approved enemy sprites. Sizes account for the transparent margins of each asset.
   enemySpriteSize: {
