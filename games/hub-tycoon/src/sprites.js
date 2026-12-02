@@ -1,9 +1,11 @@
 const assets = new URL('../assets/', import.meta.url);
 const sprites = new Map();
 let manifest;
-const preferredTerminalSprites = {
-  'airport-terminal-2': 'airport-terminal-2-v2',
-  'airport-terminal-3': 'airport-terminal-3-v2',
+export const rivalPlaneSpriteName = 'plane-rival-narrowbody';
+const approvedVariants = {
+  'airport-terminal-2': ['airport-terminal-2-v2', 'airport-terminal-2'],
+  'airport-terminal-3': ['airport-terminal-3-v2', 'airport-terminal-3'],
+  [rivalPlaneSpriteName]: ['plane-rival-narrowbody-v4', 'plane-rival-narrowbody-v2'],
 };
 
 function sprite(name) {
@@ -13,12 +15,17 @@ function sprite(name) {
     .then((response) => response.ok ? response.text() : '')
     .catch(() => '');
   const ready = manifest.then(async (entries) => {
-    const preferred = preferredTerminalSprites[name];
-    const options = preferred ? [preferred, name] : [name];
-    const filename = options.map(id => id + '.png').find(file => entries.includes('`' + file + '`'));
-    if (!filename) return;
-    image.src = new URL(filename, assets).href;
-    await image.decode();
+    for (const id of approvedVariants[name] ?? [name]) {
+      const filename = id + '.png';
+      if (!entries.includes('`' + filename + '`')) continue;
+      try {
+        image.src = new URL(filename, assets).href;
+        await image.decode();
+        return;
+      } catch {
+        // A missing preferred file may still have an approved alternative.
+      }
+    }
   });
   const entry = { image, ready: ready.catch(() => {}) };
   sprites.set(name, entry);
@@ -36,6 +43,10 @@ export const terminalSpriteName = (level) => level ? 'airport-terminal-' + level
 
 export function loadSprite(name) {
   return sprite(name).image;
+}
+
+export function spriteReady(name) {
+  return sprite(name).ready;
 }
 
 export function spritePreview(name, size, fallback) {

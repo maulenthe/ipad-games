@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.34.0 · 2026-12-02 · Sieh deine Flugzeugwahl früher
+
+- Bis zur ersten Monatsbilanz genügt im Routenpanel ein kurzer Hinweis. Die Flugzeugwahl beginnt weiter oben und zeigt größere Bilder.
+- Nordlicht Air hat ein violettes Flugzeug auf der Karte und in der Konkurrenz-Info. Das Hauptmenü zeigt einen Flughafen auf dem Streckennetz.
+
 ## v0.33.1 · 2026-12-02 · Lies Anschlussfrist und Leasing auf einen Blick
 
 - Die Anschlussfrist in der Kopfleiste ersetzt die Ankunftsmeldung derselben Stadt.

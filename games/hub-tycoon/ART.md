@@ -21,6 +21,7 @@ Vergleiche die Airline-Profile in zwei Karten mit festen Zeilen. Symbole kennzei
 
 Das Meer erhält einen kühlen Verlauf und dünne Kartenlinien. Gelände und Küsten behalten den ruhigen Papierstil.
 Eine gestrichelte Linie zeigt den empfohlenen Anschluss einer neuen Stadt. Ein Ausrufezeichen markiert den Flughafen, bis ein Flugzeug die Route bedient. Der Stadthinweis bleibt einzeilig. Eine laufende Anschlussfrist steht in einem roten Feld. Neue Städte melden sich auf Weiß mit anthrazitfarbener Schrift und einem Punkt in der Stadtfarbe. Ist die Anschlussfrist derselben Stadt sichtbar, ersetzt sie die Meldung unten.
+Das Hauptmenü zeigt das geprüfte Flughafenbild über dem gezeichneten Streckennetz. Die Stadtnamen bleiben sichtbar. Nordlicht Air nutzt das violette Flugzeug auf der Karte und in der Konkurrenz-Info.
 Für Schatten, Verläufe und Flughafen-Ausbau nutze `src/drawing.js`. Die Palette steht in `src/theme.js`.
 Die Bild-KI erzeugt aus `assets/requests.json` transparente Sprites im Stil aus `assets/style.txt`.
 Die Herkunft steht nach der Erzeugung in `assets/ASSETS.md`. Zeichne Flugzeuge und Flughäfen auf Canvas, solange ein Sprite fehlt.

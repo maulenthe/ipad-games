@@ -5,7 +5,7 @@ import { destinationColor, symbolIcon } from './shapes.js';
 import { routeColor } from './render.js';
 import { THEME } from './theme.js';
 import { disk, drawAirportUpgradeSymbol, drawPlaneSymbol } from './drawing.js';
-import { airportFacilitySpriteNames, planeSpriteNames, spritePreview, terminalSpriteName } from './sprites.js';
+import { airportFacilitySpriteNames, planeSpriteNames, rivalPlaneSpriteName, spritePreview, terminalSpriteName } from './sprites.js';
 import { CITY, distanceKm, pairKey } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
 import { fare } from './sim/flights.js';
@@ -68,12 +68,12 @@ function fleetOptions(state, route = null) {
   });
 }
 
-function planePreview(type, size) {
-  return spritePreview(planeSpriteNames[type], size, (ctx, center) => {
+function planePreview(type, size, sprite = planeSpriteNames[type], color = THEME.color.gate) {
+  return spritePreview(sprite, size, (ctx, center) => {
     ctx.save();
     ctx.translate(center, center);
     ctx.rotate(-Math.PI / 2);
-    drawPlaneSymbol(ctx, center / 2, THEME.color.gate, 3);
+    drawPlaneSymbol(ctx, center / 2, color, 3);
     ctx.restore();
   });
 }
@@ -191,9 +191,7 @@ export function movePanel(state, planeId, ctx) {
 
 function routeMonth(number, monthly) {
   if (!monthly) {
-    return el('section', { class: 'route-month' },
-      el('h4', {}, 'Monatsbilanz'),
-      el('p', { class: 'muted' }, 'Für diese Route liegt noch keine Monatsbilanz vor.'));
+    return el('p', { class: 'muted route-month-pending' }, 'Bilanz nach dem ersten Monat');
   }
   const loss = monthly.profit < 0;
   const costs = monthly.fuel === null
@@ -679,7 +677,9 @@ function drawPriceCurve(canvas, estimates, selected) {
 
 function rivalCard(route, diverted = null, weeks = null) {
   return el('div', { class: 'rival-card' },
-    row(CONFIG.competition.name, exactPrice(rivalPrice(route.a, route.b))),
+    el('div', { class: 'rival-card-heading' },
+      planePreview(CONFIG.competition.model, 84, rivalPlaneSpriteName, THEME.color.rival),
+      row(CONFIG.competition.name, exactPrice(rivalPrice(route.a, route.b)))),
     weeks !== null ? el('small', {}, weeks === 1 ? 'Geplanter Start in 1 Woche' : `Geplanter Start in ${int(weeks)} Wochen`) : null,
     diverted === null ? null : el('small', {}, `Rund ${int(diverted)} deiner Direktbuchungen pro Woche gehen an die Konkurrenz.`));
 }

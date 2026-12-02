@@ -1,4 +1,5 @@
 import { THEME } from './theme.js';
+import { loadSprite, spriteReady } from './sprites.js';
 
 export function menuArt() {
   const canvas = document.createElement('canvas');
@@ -6,8 +7,18 @@ export function menuArt() {
   canvas.setAttribute('aria-hidden', 'true');
   canvas.width = 880;
   canvas.height = 360;
+  const name = 'menu-diorama-v2';
+  const image = loadSprite(name);
+  drawMenuArt(canvas, image);
+  if (!image.naturalWidth) {
+    spriteReady(name).then(() => { if (canvas.isConnected) drawMenuArt(canvas, image); });
+  }
+  return canvas;
+}
+
+function drawMenuArt(canvas, illustration) {
   const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
   const { color, routes } = THEME;
   ctx.fillStyle = color.paper;
   ctx.fillRect(0, 0, 440, 180);
@@ -40,6 +51,12 @@ export function menuArt() {
   route(london, [162, 63], paris, routes[0]);
   route(paris, [247, 117], rome, routes[5]);
 
+  if (illustration.naturalWidth) {
+    const width = 242;
+    const height = width * illustration.naturalHeight / illustration.naturalWidth;
+    ctx.drawImage(illustration, 440 - width, 180 - height, width, height);
+  }
+
   ctx.textBaseline = 'middle';
   ctx.font = '600 14px ' + THEME.font;
   for (const [[x, y], label, dx, dy] of [
@@ -50,8 +67,10 @@ export function menuArt() {
     ctx.strokeStyle = color.ink;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x, y, 6.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = color.paper;
+    ctx.lineWidth = 4;
+    ctx.strokeText(label, x + dx, y + dy);
     ctx.fillStyle = color.ink;
     ctx.fillText(label, x + dx, y + dy);
   }
-  return canvas;
 }
