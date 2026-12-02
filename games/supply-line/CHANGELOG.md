@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.76.2 – 2026-12-02 · Talente mit echten Zahlen
+- **Ziel-Karte sagt, was jedes Talent tut:** Tippe in der Partie auf das Ziel oben. Unter „Kommandant“ steht je Talent eine Zeile mit der Zahl vorher → nachher, z. B. „Weites Netz: Netzradius HQ 4 → 4,5 Felder“. Bei vielen Talenten kannst du die Liste scrollen.
+- **Startgold passt zur Schwierigkeit:** Talentbaum und Ziel-Karte zeigen das Startgold der gewählten Schwierigkeit („Startgold Leicht 320 → 360 Gold“).
+- **Hauptmenü und Kampagne:** Mit „Startkapital“ sagt der Text unter der Schwierigkeit „260 Gold + 40 Startkapital“.
+
 ## v0.76.1 – 2026-12-02 · Der Talentbaum in drei Farben
 - **Jeder Ast hat seine Farbe:** Logistik grün, Industrie kupfer, Feuerkraft messing. Unter dem Namen des Asts zeigt ein kleiner Balken, wie viele TP du dort verteilt hast.
 - **Eine Linie je Ast:** Eine durchgehende Linie verbindet die Talente. Bis zum letzten gewählten Talent hat sie die Farbe des Asts.

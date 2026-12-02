@@ -943,9 +943,15 @@ textarea {
 .goal-cmd span { color: var(--muted); font-size: 12px; }
 .cmd-match { display: flex; flex-direction: column; gap: 5px; margin: 8px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .cmd-match > b { font-size: 15px; }
-.cmd-match-row { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 8px; font-size: 15px; }
+.cmd-match-row { display: grid; grid-template-columns: 28px 1fr; align-items: start; gap: 8px; font-size: 15px; }
 .cmd-match-row em { font-style: normal; color: var(--brass); font-variant-numeric: tabular-nums; }
 .cmd-match-row small { display: block; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.cmd-match-row small .cmd-tn { color: var(--text); }
+.cmd-match-row small b { color: var(--good); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* QA 2026-12-02: with many talents the card stays on screen; only the talent list scrolls */
+.unlock-card:has(.cmd-match) { width: 380px; max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 124px); }
+.cmd-match { flex: 0 1 auto; min-height: 72px; overflow-y: auto; overscroll-behavior: contain; }
+.cmd-match-row small b { white-space: nowrap; }
 .star-row.on i { color: var(--gold); opacity: 1; }
 .star-row.kept i { color: var(--gold); opacity: .6; }
 .star-row.bad, .star-row.bad i { color: var(--danger); opacity: 1; }

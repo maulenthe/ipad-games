@@ -6,7 +6,7 @@ import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
-import { commanderModel, matchTalents, talentBadge, talentRows } from './commander.js';
+import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop } from './engine/loop.js';
@@ -343,9 +343,10 @@ function titleModel() {
     next: { id: next, name: mapName(next) },
     difficulty: l.id,
     diffName: l.name,
-    levels: CONFIG.difficulty.order.map((d) => level(d)),
+    // QA 2026-12-02: blurbs name the real start gold („260 Gold + 40 Startkapital“)
+    levels: CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
     stars: starTotal(meta.stars, l.id),
-    talents: commanderModel(meta.stars, meta.talents),
+    talents: commanderModel(meta.stars, meta.talents, l.id),
   };
 }
 
@@ -367,12 +368,12 @@ const ui = createUI(document.getElementById('ui'), {
     records: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, recordText(recordOf(meta.best, id, d))])),
   })),
   suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap),
-  difficulties: () => CONFIG.difficulty.order.map((d) => level(d)),
+  difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
   currentDifficulty: () => meta.difficulty,
   onDifficulty(id) { meta.difficulty = difficultyId(id); saver.saveMeta(meta); },
   titleModel,
   // v1.1 Kommandant (VISION §0.3): the tree, take/give back a talent, give back all. Saved in meta.talents.
-  commanderModel: () => commanderModel(meta.stars, meta.talents),
+  commanderModel: () => commanderModel(meta.stars, meta.talents, meta.difficulty),
   onTalent(id) {
     meta.talents = validTalents(toggleTalent(meta.talents, talentPoints(meta.stars), id), talentPoints(meta.stars));
     saver.saveMeta(meta);
@@ -407,8 +408,8 @@ const ui = createUI(document.getElementById('ui'), {
       st ? { on: g.marks.challenge, text: `Herausforderung: ${st.text} · ${challengeProgress(st)}`, bad: st.broken } : { on: true, text: 'Keine Herausforderung auf dieser Karte' },
     ];
     // Kommandant: the goal card lists the talents of this match with their effect (or how to get some).
-    const talents = matchTalents(state.talents);
-    const cmd = { talents, talentRows: talentRows(state.talents), none: talents.length ? null
+    const talents = matchTalents(state.talents, state.difficulty);
+    const cmd = { talents, talentRows: talentRows(state.talents, state.difficulty), none: talents.length ? null
       : state.mode === 'campaign' ? 'Keine Talente in dieser Partie. Jeder Stern gibt 1 Talentpunkt: Hauptmenü → Kommandant.' : 'Keine Talente in dieser Partie.' };
     if (g.endless || g.done > g.total) return { title: 'Endlos', text: 'Du hast die Karte gewonnen. Halte so lange durch, wie du kannst.', stars, ...cmd };
     const bosses = g.bossWaves.map((w) => `Welle ${w}: ${bossNameOf(w)}`).join(', ');

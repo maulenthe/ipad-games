@@ -9,14 +9,16 @@ import {
 const B = CONFIG.buildings;
 const bow = B.crossbow;
 
-// [label, value(state with talents), unit, decimals] – one row per node (Vorher/Nachher).
+// [label, value(state with talents, difficulty), unit, decimals] – one row per node (Vorher/Nachher).
+// QA 2026-12-02: values depend on the chosen difficulty where it matters (start gold), so every screen shows the
+// numbers the player really plays with.
 const ROWS = {
   quickCarriers: ['Träger', (s) => CONFIG.logistics.carrierSpeed * talentMul(s, 'carrierSpeed'), 'Felder/s', 1],
   wideNet: ['Netzradius HQ', (s) => B.hq.depot.radius + talentAdd(s, 'radius'), 'Felder', 1],
   fullTowers: ['Neue Armbrust', (s) => (hasTalent(s, 'fullTowers') ? bow.inCap.bolts : 0), 'Bolzen', 0],
   bigHub: ['Durchsatz HQ', (s) => B.hq.depot.throughput * talentMul(s, 'throughput'), 'Güter/s', 1],
   fieldRail: ['Güter je Fahrt', (s) => talentMul(s, 'carry'), '', 0],
-  startGold: ['Startgold', (s) => level('normal').gold + talentAdd(s, 'gold'), 'Gold', 0],
+  startGold: [(d) => `Startgold ${level(d).name}`, (s, d) => level(d).gold + talentAdd(s, 'gold'), 'Gold', 0],
   goodTools: ['Fabrik-Tempo', (s) => 100 * talentMul(s, 'speed'), '%', 0],
   cheapRaw: ['Sägewerk', (s) => buildCost(s, 'sawmill'), 'Gold', 0],
   fieldLab: ['FP je Bolzen', (s) => B.lab.lab.fp.bolts * talentMul(s, 'fp'), 'FP', 1],
@@ -30,15 +32,27 @@ const ROWS = {
 
 const NUM = [0, 1, 2].map((d) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: d }));
 
-/** „6 → 6,9 Felder/s“ for node id (the node alone against no talent). */
-export function nodeDelta(id) {
+/** „6 → 6,9 Felder/s“ for node id (the node alone against no talent) on difficulty d. */
+export function nodeDelta(id, d = CONFIG.difficulty.default) {
   const r = ROWS[id];
   if (!r) return null;
-  const [label, value, unit, dec] = r;
-  const before = value({ talents: {} });
-  const after = value({ talents: { [id]: true } });
+  const [name, value, unit, dec] = r;
+  const label = typeof name === 'function' ? name(d) : name;
+  const before = value({ talents: {} }, d);
+  const after = value({ talents: { [id]: true } }, d);
   const u = unit ? ` ${unit}` : '';
   return { label, before, after, text: `${NUM[dec].format(before)} → ${NUM[dec].format(after)}${u}` };
+}
+
+/**
+ * Difficulty l (from level()) with blurbs that name the real start gold of these talents:
+ * „… und 260 Gold + 40 Startkapital.“ (QA 2026-12-02). Without a gold talent: l unchanged.
+ */
+export function levelWithTalents(l, talents) {
+  const add = talentAdd({ talents }, 'gold');
+  if (!add) return l;
+  const fix = (t) => t?.replace(`${l.gold} Gold`, `${l.gold} Gold + ${add} Startkapital`);
+  return { ...l, blurb: fix(l.blurb), campaignBlurb: fix(l.campaignBlurb) };
 }
 
 /**
@@ -46,7 +60,7 @@ export function nodeDelta(id) {
  * { points, spent, free, top (icon), branches: [{ id, name, icon, spent, max, nodes: [{ id, name, desc, cost, state, delta, need }] }] }
  * need: what is missing for a 'poor' or 'locked' node („Dir fehlen 2 TP“, „Wähle zuerst …“).
  */
-export function commanderModel(stars, sel) {
+export function commanderModel(stars, sel, difficulty) {
   const points = talentPoints(stars);
   const spent = spentPoints(sel);
   const branches = CONFIG.commander.branches.map((br) => ({
@@ -61,7 +75,7 @@ export function commanderModel(stars, sel) {
       const state = nodeState(sel, points, id);
       const need = state === 'poor' ? `Dir fehlen ${spent + cost - points} TP.`
         : state === 'locked' ? `Wähle zuerst „${CONFIG.commander.nodes[br.nodes[i - 1]].name}“.` : '';
-      return { id, name: n.name, desc: n.desc, cost, state, delta: nodeDelta(id), need };
+      return { id, name: n.name, desc: n.desc, cost, state, delta: nodeDelta(id, difficulty), need };
     }),
   }));
   // icon of the strongest branch (most TP, first on a tie) for the menu button, like the HUD badge
@@ -73,30 +87,31 @@ export function commanderModel(stars, sel) {
  * Talents of the running match (state.talents), in branch order: [{ id, name, icon (branch icon), branch, delta }].
  * The HUD shows their count, the goal card lists them with the before → after number (Design-Grundsatz 8).
  */
-export function matchTalents(talents) {
+export function matchTalents(talents, difficulty) {
   const out = [];
   for (const br of CONFIG.commander.branches) {
     for (const id of br.nodes) {
       if (!talents?.[id]) continue;
-      out.push({ id, name: CONFIG.commander.nodes[id].name, icon: br.icon, branch: br.name, delta: nodeDelta(id) });
+      out.push({ id, name: CONFIG.commander.nodes[id].name, icon: br.icon, branch: br.name, delta: nodeDelta(id, difficulty) });
     }
   }
   return out;
 }
 
 /**
- * Goal card: the talents of the match grouped by branch (at most 3 rows, so even 15 talents fit at 1180 × 820).
- * [{ icon, name (branch), count, names: 'Flinke Träger · Weites Netz' }]
+ * Goal card: the talents of the match grouped by branch (at most 3 groups). Each talent has one short line with its
+ * effect as before → after (QA 2026-12-02: the player sees in the match what „Weites Netz“ does).
+ * [{ icon, name (branch), count, names: 'Flinke Träger · Weites Netz', items: [{ name, label, text }] }]
  */
-export function talentRows(talents) {
+export function talentRows(talents, difficulty) {
   const rows = [];
-  for (const t of matchTalents(talents)) {
+  for (const t of matchTalents(talents, difficulty)) {
     let r = rows.find((x) => x.name === t.branch);
-    if (!r) rows.push((r = { icon: t.icon, name: t.branch, count: 0, list: [] }));
+    if (!r) rows.push((r = { icon: t.icon, name: t.branch, count: 0, items: [] }));
     r.count++;
-    r.list.push(t.name);
+    r.items.push({ name: t.name, label: t.delta?.label ?? '', text: t.delta?.text ?? '' });
   }
-  return rows.map(({ list, ...r }) => ({ ...r, names: list.join(' · ') }));
+  return rows.map((r) => ({ ...r, names: r.items.map((i) => i.name).join(' · ') }));
 }
 
 /** HUD badge: { count, icon (icon of the branch with the most talents) } or null without talents. */

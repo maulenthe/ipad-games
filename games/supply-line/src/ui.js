@@ -1087,8 +1087,10 @@ export function createUI(root, handlers) {
       // Kommandant: what the talents of this match do, as before → after (or how to get talents).
       ...(t.talents ? [el('div', { class: 'cmd-match' },
         el('b', {}, t.talents.length ? `Kommandant · ${t.talents.length} ${t.talents.length === 1 ? 'Talent' : 'Talente'}` : 'Kommandant'),
+        // QA 2026-12-02: one line per talent with its effect (before → after), grouped by branch
         ...(t.talents.length ? t.talentRows.map((r) => el('div', { class: 'cmd-match-row' }, iconCanvas(r.icon, 24),
-          el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`), el('small', {}, r.names))))
+          el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`),
+            ...r.items.map((i) => el('small', {}, el('span', { class: 'cmd-tn' }, `${i.name}: `), `${i.label} `, el('b', {}, i.text))))))
           : [el('small', { class: 'muted' }, t.none)]))] : []),
       el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
     unlockCard.classList.remove('hidden');
