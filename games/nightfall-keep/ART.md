@@ -2,7 +2,7 @@
 
 **Leitbild für v1.0: Bilderbuch-Märchen.** Nutze weiche, verspielte Formen in kräftigen Farben.
 Am Tag bleibt das Reich einladend. Nachts zeigen warmes Licht und klare Silhouetten, wo gekämpft wird.
-Das Hauptmenü zeigt den aktuellen Spielstand vor der Karte.
+Das Hauptmenü zeigt den aktuellen Spielstand vor der Karte. Die Illustration zeigt eine Insel mit Burg, Turm, Häusern und Palisade. Die Illustration erhält ihre Proportionen. Hinter der Insel bleiben Mond und Sterne sichtbar.
 Für Gelände, Schatten, Licht und Treffer nutze `src/drawing.js` und die Palette aus `src/theme.js`.
 Grafik-Dateien liegen in `assets/`. `style.txt` beschreibt den festen Bilderbuchstil. Die Bild-KI erzeugt aus `requests.json` transparente PNGs.
 Die Herkunft steht in `assets/ASSETS.md`, sobald die Action die Dateien erzeugt. Zeichne das Gebäude auf Canvas, solange sein Bild fehlt.
@@ -10,7 +10,7 @@ Die Herkunft steht in `assets/ASSETS.md`, sobald die Action die Dateien erzeugt.
 Gegner zeigen ihre Rolle durch die Silhouette: Kapuze und Klinge, Schild, Wolfsprofil, Räder, Flügel, Stab, Keule oder Krone.
 Der Renderer lädt nur freigegebene Gegnerbilder aus dem Manifest. Schildträger, Oger und Fledermausschwarm tragen die freigegebenen Bilder mit Endung `-v3`. Der Schamane trägt im freigegebenen Bild `enemy-shaman-v4.png` eine violette Robe und einen leuchtenden Stab. Unter der Figur liegt ein Schatten. Das Bild spiegelt sich horizontal mit der Laufrichtung. Der Canvas-Ersatz zeigt dieselbe Ausrüstung.
 
-Langbogen, Ballista, Feuer und Frost haben eigene Sprites. Karte und Ausbaukarte verwenden dieselbe Bildquelle. Der Steinmetz und die Steinmauer nutzen die freigegebenen Bilder. Das Grundbild oder die Canvas-Zeichnung bleibt als Ersatz verfügbar.
+Langbogen, Ballista, Feuer und Frost haben eigene Sprites. Karte und Ausbaukarte verwenden dieselbe Bildquelle. Alle Ausbaupfade nutzen ihre freigegebenen Bilder. Das Grundbild oder die Canvas-Zeichnung bleibt als Ersatz verfügbar. Fehlt ein Mauerbild, zeichnet Canvas den gewählten Pfad.
 
 Baumgruppen nutzen `decor-trees.png` mit 80 Weltpixeln. Wald, Steinbruch, Goldmine und Hain nutzen die freigegebenen Feldbilder mit 120 Weltpixeln. Nachts mischt die Karte die Gelände-Bilder mit dem dunklen Untergrund. Die Eroberungsvorschau zeigt dieselben Motive. Die Canvas-Landschaft bleibt als Ersatz sichtbar.
 

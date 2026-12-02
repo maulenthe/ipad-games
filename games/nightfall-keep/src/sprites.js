@@ -8,14 +8,22 @@ export const terrainSpriteNames = {
 };
 
 const buildings = {
-  house: 'village-house', archer: 'tower-archer', mage: 'tower-mage', farm: 'farm', barracks: 'barracks',
-  palisade: 'palisade', gate: 'gatehouse', fireTrap: 'fire-trap', mine: 'gold-mine',
+  house: 'village-house', archer: 'tower-archer', mage: 'tower-mage', farm: 'farm', barracks: 'barracks-v2',
+  palisade: 'palisade', gate: 'gatehouse', fireTrap: 'fire-trap-v3', mine: 'gold-mine',
   lumber: 'lumber-camp', mason: 'stone-mason',
 };
 const paths = {
   archer: { longbow: 'tower-archer-longbow', ballista: 'tower-archer-ballista' },
   mage: { fire: 'tower-mage-fire', frost: 'tower-mage-frost' },
-  palisade: { stone: 'wall-segment' },
+  house: { market: 'village-market', guild: 'village-guild' },
+  farm: { estate: 'farm-large', pantry: 'farm-storehouse' },
+  palisade: { stone: 'wall-segment', spikes: 'palisade-spikes' },
+  gate: { watch: 'gatehouse-watch', iron: 'gatehouse-iron' },
+  fireTrap: { spread: 'fire-trap-spread', embers: 'fire-trap-embers' },
+  barracks: { knights: 'barracks-knights', spears: 'barracks-spears' },
+  mine: { deep: 'gold-mine-deep', fortified: 'gold-mine-fortified' },
+  lumber: { sawmill: 'lumber-sawmill', beams: 'lumber-beams' },
+  mason: { walls: 'stone-mason-walls', keep: 'stone-mason-keep' },
 };
 
 export function buildingSpriteName(type, path) {
