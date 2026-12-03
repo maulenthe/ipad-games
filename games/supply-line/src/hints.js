@@ -173,9 +173,9 @@ export function tipCandidates(state, tool = null, guided = false) {
   // Erstspieler-Pass 2026-12-03: the guided first match names unused gold, once per build phase (id with the wave).
   const G = CONFIG.tutorial.guided;
   if (guided && build && !tool && state.wave >= G.spendFrom && state.gold >= G.spendGold) {
-    // More crossbows would only spread short ammo thinner – then the tip sends the player to the preview (it names the build).
+    // More crossbows would only spread short ammo thinner – then the tip sends the player to the preview (a build, or „rufe, wenn die Türme voll sind“).
     const text = guided === 'supply'
-      ? t('Du hast {gold} Gold übrig. Deinen Türmen fehlt Munition: Tippe auf die Vorschau unten rechts, sie nennt den Bau.', { gold: Math.floor(state.gold) })
+      ? t('Du hast {gold} Gold übrig. Deinen Türmen fehlt Munition: Tippe auf die Vorschau unten rechts, sie sagt, was hilft.', { gold: Math.floor(state.gold) })
       // Own play test: 11 plain crossbows lose wave 10 – once the upgrades are open the tip names them too.
       : learnBlock(state, 'upgrade') ? t('Du hast {gold} Gold übrig. Baue mehr Armbrüste am Pfad, denn jede Welle wird stärker.', { gold: Math.floor(state.gold) })
         : t('Du hast {gold} Gold übrig. Baue mehr Armbrüste, oder tippe auf einen Turm und baue ihn aus.', { gold: Math.floor(state.gold) });

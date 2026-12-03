@@ -389,7 +389,7 @@ export const EN = {
     'Welle {n}': 'Wave {n}',
     // Wave button and tutorial card (QA 2026-12-03: German remnants on the first screen).
     'Du hast {gold} Gold übrig. Baue mehr Armbrüste am Pfad, denn jede Welle wird stärker.': 'You have {gold} gold left. Build more crossbows next to the path: every wave gets stronger.',
-    'Du hast {gold} Gold übrig. Deinen Türmen fehlt Munition: Tippe auf die Vorschau unten rechts, sie nennt den Bau.': 'You have {gold} gold left. Your towers lack ammo: tap the preview at the bottom right, it names the build.',
+    'Du hast {gold} Gold übrig. Deinen Türmen fehlt Munition: Tippe auf die Vorschau unten rechts, sie sagt, was hilft.': 'You have {gold} gold left. Your towers lack ammo: tap the preview at the bottom right, it says what helps.',
     'Du hast {gold} Gold übrig. Baue mehr Armbrüste, oder tippe auf einen Turm und baue ihn aus.': 'You have {gold} gold left. Build more crossbows, or tap a tower and upgrade it.',
     'Welle {n} rufen': 'Call wave {n}',
     '+{gold} Gold · {when}': '+{gold} gold · {when}',

@@ -1,8 +1,11 @@
 # Changelog
 
+## v0.102.1 – 2026-12-03 · Erstspieler-Pass: Wortlaut des Gold-Tipps
+- Der Tipp der ersten Partie bei fehlender Munition sagt jetzt „Tippe auf die Vorschau unten rechts, sie sagt, was hilft“. Vorher versprach er einen Bau, auch wenn die Vorschau nur „rufe, wenn die Türme voll sind“ riet.
+
 ## v0.102.0 – 2026-12-03 · Erstspieler-Pass, Teil 2: Gold nicht liegen lassen
 - **Die erste Partie sagt dir, wenn Gold liegen bleibt:** Solange du noch keine Karte gewonnen hast, erscheint in jeder Bauphase ab Welle 2 ein Tipp, sobald du 150 Gold oder mehr übrig hast: „Du hast 400 Gold übrig. Baue mehr Armbrüste am Pfad, denn jede Welle wird stärker.“
-- Fehlt deinen Türmen Munition, schickt dich der Tipp zur Wellen-Vorschau – sie nennt den Bau. Sind Turm-Ausbauten frei (nach Welle 4), nennt der Tipp auch den Ausbau.
+- Fehlt deinen Türmen Munition, schickt dich der Tipp zur Wellen-Vorschau – sie sagt, was hilft. Sind Turm-Ausbauten frei (nach Welle 4), nennt der Tipp auch den Ausbau.
 - **Klarere Worte in der Vorschau:** „Hilft jetzt am meisten: Ausbau „Langer Lauf“ (Armbrust, 25 Gold). Tippe dazu auf den Turm.“ statt „Mehr Munition rettet weniger: …“. Daneben steht dann nicht mehr „Zuerst Nachschub, dann Türme“.
 - **Labor-Karte:** Der Tipp sagt jetzt „Das Labor verbraucht Bolzen. Forsche, wenn deine Armbrüste voll bleiben“ statt „Forsche jetzt“.
 - **Hauptmenü:** Bis zum ersten Sieg heißt der Hauptknopf „Spielen“, nicht „Nächste Karte“.
