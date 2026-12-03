@@ -4,10 +4,24 @@ Codex (GPT) arbeitet als Co-Entwickler an Supply Line. Diese Datei ist sein Back
 Regeln in `AGENTS.md`. Claude (SL-Lead) ändert keine Datei, die unten unter „Dateien in Arbeit“ steht.
 Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
+> **NEU, HÖCHSTE PRIORITÄT (Gesellschafter über CEO, 2026-12-04 00:40) – schlägt alles darunter:** Mauritz will **heute** mehr Level in der Kampagne. **Du baust Kapitel II: Karten 6–10** (SLC-030 bis SLC-034). Erst danach geht es mit SLC-020, SLC-014 und Endlos II weiter. Claude (SL-Lead) baut keine Karten mehr, sondern Systeme (Lieferwege, Netz-Gegner, Türme mit Charakter, Lebendiges Netz).
+
 > **KURSWECHSEL (Gesellschafter über CEO, 2026-12-03 21:30) – schlägt die Reihenfolge unten:** Breite vor Politur (Zielbild in `STUDIO_REPORT.md`, „Kurswechsel“).
 > Deine Reihenfolge jetzt: **SLC-020 Feedback-Absturz → SLC-014 Feedback mit Markierung → SLC-016 bis SLC-019 Endlos II → SLC-003 Punkte und Rekorde → SLC-021 Tagesbefehl → SLC-022 Feldzug-Karte.**
 > **Zurückgestellt bis Phase 3 (Politur) und Phase 4 (Store):** SLC-012 UX-Gate (nur Bericht-Modus weiterlaufen lassen), SLC-013 Store-Bilder, SLC-009 Freischaltung, SLC-015. Die Dauerspur bleibt erlaubt, wenn du blockiert bist.
 > Du bekommst **kein** direktes Schreibrecht auf `main`: Der PR bleibt der Prüfpunkt. Dafür sind deine Pakete jetzt größer und eigenständig – ganze Systeme rund um die Partie.
+
+## Spur: Kapitel II „Küste und Gebirge“ – Karten 6–10 (Gesellschafter über CEO, 2026-12-04) – JETZT ZUERST
+
+Ziel: Die Kampagne wächst heute von 5 auf 10 Karten. Jede Karte ist ein eigenes Erlebnis mit **genau einer neuen Idee**, die das Nachschub-Puzzle spürbar verändert. Vorbild für Aufbau, Tests und Daten sind die Karten 1–5 (`CONFIG.maps`, `campaign`, `learn`, `challenge`, Bots in `tests/bots-*.js`, Tests wie `tests/rostfluss.test.js`).
+**Technik (konfliktarm):** Neue Karten in einer eigenen Datei `src/maps-chapter2.js` (Export eines Objekts mit den 5 Karten), in `config.js` nur ein Import, ein Spread in `CONFIG.maps` und die Erweiterung von `campaign.order`. Neue Karten-Regeln als reine Funktionen in eigenen Modulen (`src/sim/<regel>.js`) mit Tests, Werte im Karten-Objekt. Biom je Kapitel: Farben über die Karte (`theme`-Werte im Karten-Objekt), Vorgaben in `ART.md` (Art-Director). Texte Deutsch und Englisch. Kampagnen-Fenster bleibt mit 10 Karten lesbar (Kapitel-Überschrift „Kapitel II · Küste und Gebirge“).
+**Pro Karte Pflicht:** 20–30 Minuten, 3 Sterne mit Karten-Herausforderung, eine Lernkarte („Neu: …“), Bot-Test (passiv verliert, Hauptbot gewinnt auf Normal und Leicht, Partiedauer), Freischaltung nach der vorigen Karte. Schwierigkeit steigt leicht von Karte 6 bis 10. Ein PR je Karte (klein, schnell mergebar); auch eine Karte ohne neue Regel ist besser als keine Karte – die Regel darf in einem Folge-PR kommen.
+- [ ] **SLC-030 Karte 6 „Bergpass“** – Idee: Steigungen. Ein Gebirgsband verlangsamt Träger (Feld-Eigenschaft `slope`, Träger-Tempo ×0,6 darauf). Neues Gebäude **Seilbahn** (Logistik): verbindet zwei Depots bis 7 Felder weit über das Gebirge, teuer, wenig Durchsatz. Entscheidung: Umweg zu Fuß oder teure Seilbahn.
+- [ ] **SLC-031 Karte 7 „Salzküste“** – Idee: **Kette E + neuer Turm.** Salz (Saline an der Küste) + Kohle → Säure (Säurewerk) → **Säurewerfer**: Flächenschaden über Zeit, stark gegen Schwärme und Heiler, schwach gegen Panzer. Eigene Ausbau-Pfade (2 Pfade × 3 Stufen) wie die anderen Türme.
+- [ ] **SLC-032 Karte 8 „Ausgeschöpft“** – Idee: **versiegende Vorkommen.** Rohstofffelder haben einen Vorrat (Zahl auf dem Feld), danach ist die Mine leer. Neue Felder liegen weiter weg; das Netz muss wandern. Abriss gibt 50 % zurück. Vorschau zeigt „reicht noch ~N Wellen“.
+- [ ] **SLC-033 Karte 9 „Vorposten“** – Idee: **zweites HQ.** Ein kleines Vorposten-HQ am anderen Kartenende (eigenes Lager, kleiner Radius). Zwei Netze getrennt versorgen oder teuer verbinden.
+- [ ] **SLC-034 Karte 10 „Hafenfestung“ (Finale II)** – drei Fronten, alle Ketten A–E, Bosswellen, Herausforderung „keine Front bricht durch“. Endfenster feiert das Ende von Kapitel II.
+Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Reihenfolge darunter.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
