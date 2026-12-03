@@ -248,7 +248,7 @@ export const EN = {
         campaign: { challenge: { plural: 'depots' },
           learn: [
           { locked: 'Comes once your first crossbow stands.', title: 'New: Depot', text: 'A depot makes your network bigger. Carriers bring goods on through the depot.', tipHead: 'When?', tip: 'Build a depot when forest or a good spot at the path lies outside your network.' },
-          { locked: 'Comes after wave 2.', title: 'New: Lab and research', text: 'The lab turns bolts into research points. With them you research stronger depots and towers.', tipHead: 'When?', tip: 'Research now: from wave 5 on, more enemies come. But keep your crossbows full first.' },
+          { locked: 'Comes after wave 2.', title: 'New: Lab and research', text: 'The lab turns bolts into research points. With them you research stronger depots and towers.', tipHead: 'When?', tip: 'The lab uses up bolts. Research when your crossbows stay full – more enemies come from wave 5 on.' },
           { locked: 'Comes after wave 4.', title: 'New: Tower upgrades', text: 'Tap a tower. It has 2 upgrade paths with 2 levels each.', tipHead: 'When?', tip: 'Upgrade when your supply holds. Against the boss at the end, “Pierce” helps.' },
         ] } },
       messingkueste: { wonTip: 'Brass Coast holds. Both jetties are secure.', name: 'Brass Coast', blurb: 'Enemies land at 2 jetties. Their paths meet at the HQ. Coal is scarce.',
@@ -388,6 +388,9 @@ export const EN = {
     'Sieg mit {n} Leben': 'Victory with {n} lives',
     'Welle {n}': 'Wave {n}',
     // Wave button and tutorial card (QA 2026-12-03: German remnants on the first screen).
+    'Du hast {gold} Gold übrig. Baue mehr Armbrüste am Pfad, denn jede Welle wird stärker.': 'You have {gold} gold left. Build more crossbows next to the path: every wave gets stronger.',
+    'Du hast {gold} Gold übrig. Deinen Türmen fehlt Munition: Tippe auf die Vorschau unten rechts, sie nennt den Bau.': 'You have {gold} gold left. Your towers lack ammo: tap the preview at the bottom right, it names the build.',
+    'Du hast {gold} Gold übrig. Baue mehr Armbrüste, oder tippe auf einen Turm und baue ihn aus.': 'You have {gold} gold left. Build more crossbows, or tap a tower and upgrade it.',
     'Welle {n} rufen': 'Call wave {n}',
     '+{gold} Gold · {when}': '+{gold} gold · {when}',
     'Countdown steht': 'Countdown paused',
@@ -693,8 +696,8 @@ export const EN = {
     'Nur eine Ausbaulinie darf auf Stufe 3. „{name}“ ist schon dort.': 'Only one upgrade path may reach level 3. “{name}” is already there.',
     'Nicht genug Gold ({n} benötigt)': 'Not enough gold ({n} needed)',
     // SL-042: the fire step that saves more lives than more ammo.
-    'Mehr Munition rettet weniger: baue eine Tesla-Spule gegen Schilde ({cost} Gold)': 'More ammo saves less: build a tesla coil against shields ({cost} gold)',
-    'Mehr Munition rettet weniger: Ausbau „{tier}“ ({tower}, {cost} Gold)': 'More ammo saves less: upgrade “{tier}” ({tower}, {cost} gold)',
+    'Hilft jetzt am meisten: baue eine Tesla-Spule gegen Schilde ({cost} Gold)': 'Helps most now: build a tesla coil against shields ({cost} gold)',
+    'Hilft jetzt am meisten: Ausbau „{tier}“ ({tower}, {cost} Gold). Tippe dazu auf den Turm.': 'Helps most now: upgrade “{tier}” ({tower}, {cost} gold). Tap the tower to do it.',
     // English step 8: expanded wave preview, banner, toasts.
     'einen Turm': 'a tower',
     '{n} Türme': '{n} towers',

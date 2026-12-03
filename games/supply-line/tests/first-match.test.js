@@ -26,7 +26,7 @@ test('guided: only the tutorial map on the default difficulty while no map is wo
 });
 
 test('guided changes no value of the match: same gold, lives and enemies as Normal', () => {
-  assert.deepEqual(Object.keys(CONFIG.tutorial.guided).sort(), ['advice', 'hold'], 'help only: countdown and advice');
+  assert.deepEqual(Object.keys(CONFIG.tutorial.guided).sort(), ['advice', 'hold', 'spendFrom', 'spendGold'], 'help only: countdown, advice, gold tip');
   assert.equal(showsAdvice('normal'), false, 'Normal itself still names no build step');
   assert.equal(showsAdvice('iron'), false);
 });
@@ -63,4 +63,41 @@ test('main menu after a defeat: the same map is „Nochmal spielen“', async ()
   const m = { cont: null, last: 'Niederlage · Kohlental', next: { id: 'kohlental', name: 'Kohlental' }, diffName: 'Normal', stars: { got: 0, max: 15 }, talents: { points: 0, spent: 0, free: 0 } };
   assert.equal(titleButtons({ ...m, again: true })[0].label, 'Nochmal spielen');
   assert.equal(titleButtons(m)[0].label, 'Nächste Karte');
+  assert.equal(titleButtons({ ...m, first: true })[0].label, 'Spielen', 'no victory yet: there is no „next“ map');
+  assert.equal(titleButtons({ ...m, first: true })[0].sub, 'Kohlental · Normal');
+});
+
+test('a proven fire step stands alone: the reach chip does not say „Zuerst Nachschub“ next to it', async () => {
+  const { coverStep, fireFirst } = await import('../src/wavebar.js');
+  const cover = { advice: 'crossbow', gold: null };
+  assert.equal(coverStep(cover, { short: true, level: 'low' }).advice, 'first');
+  assert.equal(coverStep(cover, { short: true, level: 'low', fire: true }).advice, null);
+  assert.match(fireFirst('upgrade', { type: 'crossbow', cost: 25, name: 'Langer Lauf' }), /^Hilft jetzt am meisten: Ausbau „Langer Lauf“ \(Armbrust, 25 Gold\)\. Tippe dazu auf den Turm\.$/);
+});
+
+test('guided: unused gold gets a tip in every build phase from wave 2 on, never on a normal match', async () => {
+  const { tipCandidates, bannerFor } = await import('../src/hints.js');
+  const G = CONFIG.tutorial.guided;
+  const s = match(CONFIG.tutorialMap, 'normal');
+  s.wave = G.spendFrom;
+  s.gold = G.spendGold + 250;
+  const ids = (guided) => tipCandidates(s, null, guided).map((x) => x.id);
+  assert.equal(ids(true)[0], `spend:${s.wave}`, 'the most important tip');
+  assert.ok(!ids(false).some((id) => id.startsWith('spend:')), 'Normal after the first victory: no gold tip');
+  assert.match(bannerFor(s, { guided: true }).text, new RegExp(`^Tipp: Du hast ${s.gold} Gold übrig\\. Baue mehr Armbrüste am Pfad`));
+  assert.match(bannerFor(s, { guided: 'supply' }).text, /Deinen Türmen fehlt Munition: Tippe auf die Vorschau/, 'short ammo: no more crossbows, the preview names the build');
+  assert.notEqual(bannerFor(s, { guided: true, seen: { [`spend:${s.wave}`]: true } })?.id, `spend:${s.wave}`, 'closed: gone for this build phase');
+  s.wave += 1;
+  assert.equal(ids(true)[0], `spend:${s.wave}`, 'the next build phase names it again');
+  s.learned = { upgrade: true };
+  assert.match(bannerFor(s, { guided: 'towers' }).text, /oder tippe auf einen Turm und baue ihn aus/, 'upgrades open: the tip names them');
+  s.gold = G.spendGold - 1;
+  assert.ok(!ids(true).some((id) => id.startsWith('spend:')), 'little gold: no tip');
+  s.gold = 999;
+  s.wave = G.spendFrom - 1;
+  assert.ok(!ids(true).some((id) => id.startsWith('spend:')), 'not before wave 2 – the tutorial speaks');
+  s.wave = 5;
+  s.phase = 'wave';
+  assert.ok(!ids(true).some((id) => id.startsWith('spend:')), 'only in the build phase');
+  assert.ok(!tipCandidates({ ...s, phase: 'build' }, 'crossbow', true).some((x) => x.id.startsWith('spend:')), 'not while the player builds');
 });

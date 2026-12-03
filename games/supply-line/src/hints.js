@@ -158,7 +158,8 @@ export function warnMeans(w, b, front = null) {
   return false;
 }
 
-export function tipCandidates(state, tool = null) {
+/** guided: false, or 'towers' | 'supply' in the guided first match ('supply': the forecast says the ammo runs short). */
+export function tipCandidates(state, tool = null, guided = false) {
   const out = [];
   const map = CONFIG.maps[state.mapId] ?? CONFIG.maps[CONFIG.defaultMap];
   const where = map.where;
@@ -169,6 +170,17 @@ export function tipCandidates(state, tool = null) {
   }
   const has = (type) => state.buildings.some((b) => b.type === type);
   const build = state.phase === 'build';
+  // Erstspieler-Pass 2026-12-03: the guided first match names unused gold, once per build phase (id with the wave).
+  const G = CONFIG.tutorial.guided;
+  if (guided && build && !tool && state.wave >= G.spendFrom && state.gold >= G.spendGold) {
+    // More crossbows would only spread short ammo thinner – then the tip sends the player to the preview (it names the build).
+    const text = guided === 'supply'
+      ? t('Du hast {gold} Gold übrig. Deinen Türmen fehlt Munition: Tippe auf die Vorschau unten rechts, sie nennt den Bau.', { gold: Math.floor(state.gold) })
+      // Own play test: 11 plain crossbows lose wave 10 – once the upgrades are open the tip names them too.
+      : learnBlock(state, 'upgrade') ? t('Du hast {gold} Gold übrig. Baue mehr Armbrüste am Pfad, denn jede Welle wird stärker.', { gold: Math.floor(state.gold) })
+        : t('Du hast {gold} Gold übrig. Baue mehr Armbrüste, oder tippe auf einen Turm und baue ihn aus.', { gold: Math.floor(state.gold) });
+    out.push({ id: `spend:${state.wave}`, text });
+  }
   // Clean-Pass 2026-12-03 (QA): a new enemy type is no tip any more – its line stands in the wave preview (enemyLine).
   if (build && !tool) {
     // Clean-Pass 2026-12-03 (QA): a map whose learning card opens the lab already says this – no second tip.
@@ -220,13 +232,13 @@ export const LOSS_QUIET = ['upgrade'];
  * opts: { tool, tipsOn, seen: { [id]: true }, quiet, front, loss } – quiet hides tips (tutorial running), front: see warning(),
  * loss: the forecast of the next wave costs lives.
  */
-export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false, front = null, loss = false } = {}) {
+export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false, front = null, loss = false, guided = false } = {}) {
   const warn = warning(state, front);
   if (warn) return warn;
   if (!tipsOn || quiet) return null;
   // Clean-Pass 2026-12-03 (CEO, Eisenkessel W10): with a forecast loss the wave preview names the one step –
   // the general tip „Tippe auf einen Turm und baue ihn aus“ waits (LOSS_QUIET), so one advice stands, not two.
-  const tip = tipCandidates(state, tool).find((t) => !seen[t.id] && !(loss && LOSS_QUIET.includes(t.id)));
+  const tip = tipCandidates(state, tool, guided).find((t) => !seen[t.id] && !(loss && LOSS_QUIET.includes(t.id)));
   if (!tip) return null;
   return { kind: 'tip', id: tip.id, text: tip.id.startsWith('enemy:') ? tip.text : t('Tipp: {text}', { text: tip.text }) };
 }

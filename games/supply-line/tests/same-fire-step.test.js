@@ -1,5 +1,5 @@
 // SL-042 rest (QA 2026-12-03, Kupferschlucht W8–9): the preview named a fire step that saves more lives than more
-// ammo („Mehr Munition rettet weniger: …“). The line of a new enemy type gives no other counter, and the defeat window
+// ammo („Hilft jetzt am meisten: …“). The line of a new enemy type gives no other counter, and the defeat window
 // of that wave names the same step instead of the ammo fix.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +27,7 @@ function lost() {
 
 test('the line of a new enemy names its counter only without a proven fire step', () => {
   assert.equal(enemyAdvise(false, true, null), true);
-  assert.equal(enemyAdvise(false, true, 'Mehr Munition rettet weniger: …'), false);
+  assert.equal(enemyAdvise(false, true, 'Hilft jetzt am meisten: …'), false);
   assert.equal(enemyAdvise(true, true, null), false); // tutorial: no counter
   assert.equal(enemyAdvise(false, false, null), false); // no forecast loss: no counter
 });

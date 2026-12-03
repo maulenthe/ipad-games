@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.102.0 – 2026-12-03 · Erstspieler-Pass, Teil 2: Gold nicht liegen lassen
+- **Die erste Partie sagt dir, wenn Gold liegen bleibt:** Solange du noch keine Karte gewonnen hast, erscheint in jeder Bauphase ab Welle 2 ein Tipp, sobald du 150 Gold oder mehr übrig hast: „Du hast 400 Gold übrig. Baue mehr Armbrüste am Pfad, denn jede Welle wird stärker.“
+- Fehlt deinen Türmen Munition, schickt dich der Tipp zur Wellen-Vorschau – sie nennt den Bau. Sind Turm-Ausbauten frei (nach Welle 4), nennt der Tipp auch den Ausbau.
+- **Klarere Worte in der Vorschau:** „Hilft jetzt am meisten: Ausbau „Langer Lauf“ (Armbrust, 25 Gold). Tippe dazu auf den Turm.“ statt „Mehr Munition rettet weniger: …“. Daneben steht dann nicht mehr „Zuerst Nachschub, dann Türme“.
+- **Labor-Karte:** Der Tipp sagt jetzt „Das Labor verbraucht Bolzen. Forsche, wenn deine Armbrüste voll bleiben“ statt „Forsche jetzt“.
+- **Hauptmenü:** Bis zum ersten Sieg heißt der Hauptknopf „Spielen“, nicht „Nächste Karte“.
+- Die Balance der Karten 1–5 bleibt gleich. Der Gold-Tipp erscheint nur in der ersten Partie auf Kohlental (Normal).
+
 ## v0.101.0 – 2026-12-03 · Erstspieler-Pass, Teil 1: Einstieg ohne Erklärung
 - **Ein Knopf zum Start:** Wer das Spiel zum ersten Mal öffnet, sieht im Hauptmenü nur „Spielen · Kohlental · mit Tutorial“. „Kampagne“ kommt nach dem Tutorial, „Kommandant“ mit dem ersten Stern.
 - **Das Tutorial zeigt, wohin du tippst:** Die Markierung wandert vom Bau-Knopf zum Feld und dann zum Knopf „✓ Bauen“. Ein goldener Ring pulsiert an jeder Stelle, die du antippen sollst.

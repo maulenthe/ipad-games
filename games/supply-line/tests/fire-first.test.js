@@ -32,7 +32,7 @@ test('more bolts save no life, one upgrade does: the preview names the upgrade w
   assert.equal(duelStep(s, base, step.fix, base.wave), 'upgrade');
   const price = firePrice(s, 'upgrade');
   assert.ok(price.cost > 0 && price.name);
-  assert.match(fireFirst('upgrade', price), new RegExp(`^Mehr Munition rettet weniger: Ausbau „${price.name}“ \\(Armbrust, ${price.cost} Gold\\)$`));
+  assert.match(fireFirst('upgrade', price), new RegExp(`^Hilft jetzt am meisten: Ausbau „${price.name}“ \\(Armbrust, ${price.cost} Gold\\)\\. Tippe dazu auf den Turm\\.$`));
 });
 
 test('the supply step stays the advice when it saves the lives', () => {
@@ -51,9 +51,9 @@ test('duel rules: Tesla first in waves with shield bearers, a tie keeps the supp
   assert.equal(duelBetter(base, { lives: 8, fatal: false }, { lives: 3, fatal: false }), true);
   assert.equal(duelBetter(base, { lives: 10, fatal: true }, { lives: 9, fatal: false }), true);
   assert.equal(duelBetter(base, null, { lives: 10, fatal: false }), false, 'no better than no build');
-  assert.equal(fireFirst('tesla', { type: 'tesla', cost: 100 }), 'Mehr Munition rettet weniger: baue eine Tesla-Spule gegen Schilde (100 Gold)');
-  assert.equal(tr('en', 'Mehr Munition rettet weniger: baue eine Tesla-Spule gegen Schilde ({cost} Gold)', { cost: 100 }),
-    'More ammo saves less: build a tesla coil against shields (100 gold)');
+  assert.equal(fireFirst('tesla', { type: 'tesla', cost: 100 }), 'Hilft jetzt am meisten: baue eine Tesla-Spule gegen Schilde (100 Gold)');
+  assert.equal(tr('en', 'Hilft jetzt am meisten: baue eine Tesla-Spule gegen Schilde ({cost} Gold)', { cost: 100 }),
+    'Helps most now: build a tesla coil against shields (100 gold)');
 });
 
 test('the preview shows the fire step first and moves the supply step behind „Details“', () => {

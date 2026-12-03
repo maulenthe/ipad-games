@@ -365,6 +365,7 @@ function titleModel() {
     last: isOver(state) ? `${lastResult()} · ${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
     next: { id: next, name: mapName(next) },
     again: state.phase === 'lost' && next === state.mapId, // QA 2026-12-03: after a defeat the same map is no „next map“
+    first: !Object.keys(meta.stars ?? {}).length, // Erstspieler-Pass: „Spielen“ until the first victory – there is no „next“ map yet
     difficulty: l.id,
     diffName: l.name,
     // Erstspieler-Pass 2026-12-03: a newcomer sees one button („Spielen“) – no campaign, no commander yet.
@@ -1131,6 +1132,8 @@ function updateBanner(bossAlive) {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
     tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen() || bossAlive, front: front.shown,
     loss: state.phase === 'build' && forecastLoss(state),
+    // Erstspieler-Pass: the tip „Du hast … Gold übrig“ – towers, or the supply first when the forecast says it runs short
+    guided: isGuided(meta.stars, state) ? (nextForecast() && !nextForecast().ok ? 'supply' : 'towers') : false,
   });
   // UX-Pass U3 (one diagnosis, one place): no line for empty towers, a breaking front with its state only (mapAlert).
   // The tower panel shows the own state with „Ursache zeigen ›“, the wave preview names the cause.
@@ -1523,7 +1526,7 @@ function supplyPreview(st) {
       // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
       return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
         cause: f.ok ? cause : null, detail: f.ok ? null : fire ? `${cause} · ${sstep.text}` : cause, hint: f.ok ? null : hint,
-        need, show: !f.ok && !!f.list?.length, forecast: true };
+        need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire };
     }
     // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
     return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true };

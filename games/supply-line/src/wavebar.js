@@ -113,7 +113,9 @@ export function coverStep(cover, supply) {
   // QA 2026-12-02 (Kohlental W8): a green forecast holds the wave – „knapp“ stays as info, no tower advice and no
   // idle gold. A new tower could only spread the ammo thinner and make the forecast worse.
   if (tower && supply?.forecast && supply.ok) return { advice: null, gold: null };
-  if (tower && supply?.short && supply.level === 'low') return { advice: 'first', gold: null };
+  // Erstspieler-Pass 2026-12-03: when the proven step is a fire step (supply.fire), the chip does not say
+  // „Zuerst Nachschub“ next to it – one advice, the same one.
+  if (tower && supply?.short && supply.level === 'low') return { advice: supply.fire ? null : 'first', gold: null };
   // CEO 2026-12-02: with a forecast the tower advice stands only when a trial on a copy (sim/trial.js) loses fewer
   // lives. checked: the proved step; undefined while the trial runs, null when no single build helps – no advice.
   if (tower && supply?.forecast && 'checked' in cover) {
@@ -263,8 +265,9 @@ export function needLine(demand) {
  * step. The preview names that step first, with the price: price = firePrice() of sim/trial.js ({ type, cost, name }).
  */
 export function fireFirst(step, price) {
+  // Erstspieler-Pass 2026-12-03: plain words („Hilft jetzt am meisten“) and how to do it (tap the tower).
   if (!price) return null;
-  if (step === 'tesla') return t('Mehr Munition rettet weniger: baue eine Tesla-Spule gegen Schilde ({cost} Gold)', { cost: price.cost });
+  if (step === 'tesla') return t('Hilft jetzt am meisten: baue eine Tesla-Spule gegen Schilde ({cost} Gold)', { cost: price.cost });
   const tower = CONFIG.buildings[price.type]?.short ?? CONFIG.buildings[price.type]?.name ?? price.type;
-  return t('Mehr Munition rettet weniger: Ausbau „{tier}“ ({tower}, {cost} Gold)', { tier: price.name, tower, cost: price.cost });
+  return t('Hilft jetzt am meisten: Ausbau „{tier}“ ({tower}, {cost} Gold). Tippe dazu auf den Turm.', { tier: price.name, tower, cost: price.cost });
 }

@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.101.0',
+  version: '0.102.0',
 };
 
 export const CONFIG = {
@@ -644,7 +644,9 @@ export const CONFIG = {
     // Erstspieler-Pass 2026-12-03: the guided first match (tutorial map, default difficulty, no map won yet) forgives.
     // hold: the build countdown waits for the player in every build phase. advice: the wave preview names the build
     // step, as on Leicht. Enemies, gold and lives stay those of Normal (src/campaign.js isGuided).
-    guided: { hold: true, advice: true },
+    // spendGold / spendFrom: in every build phase from wave `spendFrom` on, a tip names unused gold from `spendGold`
+    // on („Du hast 400 Gold übrig“). Own play test: a newcomer who only followed the preview lost wave 8 with 821 gold.
+    guided: { hold: true, advice: true, spendGold: 150, spendFrom: 2 },
     // QA 2026-12-02: text on the locked wave button and toast after a tap on it. The button names the step of the
     // card (QA 2026-12-02, v0.76.17: one first step): a step's `lock`, else „Tippe zuerst auf „<next>““ (lockText).
     // `sub` is the fallback; the toast adds `then` to the step.
@@ -984,7 +986,8 @@ export const CONFIG = {
             title: 'Neu: Labor und Forschung', icon: 'lab',
             text: 'Das Labor macht aus Bolzen Forschungspunkte. Damit erforschst du stärkere Depots und Türme.',
             tipHead: 'Wann?',
-            tip: 'Forsche jetzt, denn ab Welle 5 kommen mehr Gegner. Halte aber zuerst deine Armbrüste voll.',
+            // Erstspieler-Pass 2026-12-03: towers first – „Forsche jetzt“ led newcomers to a lab that starved 2 crossbows.
+            tip: 'Das Labor verbraucht Bolzen. Forsche, wenn deine Armbrüste voll bleiben – ab Welle 5 kommen mehr Gegner.',
           },
           {
             id: 'upgrade', opens: ['upgrade'], when: { after: 4 }, locked: 'Kommt nach Welle 4.',
