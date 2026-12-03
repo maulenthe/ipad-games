@@ -234,13 +234,19 @@ export function livesStarText(from, to, lives, startLives) {
 }
 
 /**
- * QA 2026-12-02: the three star goals of a campaign map in star order (victory, lives, challenge), each worth one
- * talent point. [{ key, text }]; without a challenge only two rows.
+ * The three star goals of a campaign map in star order (victory, lives, challenge) as short chip texts.
+ * Clean-Pass (Art 2026-12-03): the campaign head explains the stars and the talent point once, each card shows
+ * one row of chips „★ Sieg“, „★ 15 ♥“, „★ Höchstens 4 Depots“. [{ key, text, title }]; without a challenge two chips.
  */
 export function starRows(lives, challenge) {
   return [
-    { key: 'win', text: 'Sieg' },
-    { key: 'lives', text: `Mindestens ${lives} Leben` },
-    ...(challenge ? [{ key: 'challenge', text: `Herausforderung: ${challenge}` }] : []),
+    { key: 'win', text: 'Sieg', title: 'Sieg' },
+    { key: 'lives', text: `${lives} ♥`, title: `Mindestens ${lives} Leben` },
+    ...(challenge ? [{ key: 'challenge', text: challenge, title: `Herausforderung: ${challenge}` }] : []),
   ];
+}
+
+/** Clean-Pass (Art 2026-12-03): the one sentence in the campaign head about stars and talent points. */
+export function starHead(lives) {
+  return `3 Sterne je Karte: Sieg · mindestens ${lives} ♥ · Herausforderung. Jeder Stern = 1 Talentpunkt.`;
 }

@@ -7,7 +7,7 @@ import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
-import { starReveal, cardState, countMarks, starRows } from './campaign.js';
+import { starReveal, cardState, countMarks, starRows, starHead } from './campaign.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -1453,13 +1453,6 @@ export function createUI(root, handlers) {
   let titleOpen = false;
   const stars = (n, max = 3) => el('span', { class: 'stars', 'aria-label': `${n} von ${max} Sternen` },
     ...Array.from({ length: max }, (_, i) => el('i', { class: i < n ? 'on' : '' }, '★')));
-  // Stars of one map: victory, lives, challenge – in this order, each one on or off.
-  // Art 2026-12-01: slots = true shows a free star place as an outline (☆), so each campaign card shows its 3 places.
-  const markStars = (k = {}, slots = false) => {
-    const star = (on) => el('i', { class: on ? 'on' : '' }, on || !slots ? '★' : '☆');
-    return el('span', { class: `stars${slots ? ' slots' : ''}`, 'aria-label': `${(k.win ? 1 : 0) + (k.lives ? 1 : 0) + (k.challenge ? 1 : 0)} von 3 Sternen` },
-      star(k.win), star(k.lives), star(k.challenge));
-  };
   /** Art 2026-12-01: small padlock as inline SVG (currentColor), for locked campaign cards. */
   const lockIcon = () => {
     const s = el('span', { class: 'lock-ico', 'aria-hidden': 'true' });
@@ -1593,13 +1586,12 @@ export function createUI(root, handlers) {
       const badge = el('span', { class: 'pic-badge' });
       const picBox = el('span', { class: 'pic-box' }, pic, badge);
       const info = el('span', { class: 'rec' }, '');
-      const st = el('span', { class: 'card-stars' });
-      // Third star: the map challenge is visible before the start (FEEDBACK Gesellschafter 2026-11-30).
+      // Clean-Pass (Art 2026-12-03): one row of star chips (the challenge is visible before the start).
       const chal = el('span', { class: 'card-chal' });
       const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
-        picBox, el('span', { class: 'card-title' }, el('b', {}, m.name), el('span', { class: 'map-no' }, `Karte ${i + 1}`), st),
-        el('span', { class: 'blurb' }, m.blurb), chal, info);
-      return { card, info, st, chal, badge, m };
+        picBox, el('span', { class: 'card-title' }, el('b', {}, m.name), el('span', { class: 'map-no' }, `Karte ${i + 1}`)),
+        chal, el('span', { class: 'blurb' }, m.blurb), info);
+      return { card, info, chal, badge, m };
     });
     // Motivation (Gesellschafter: „Gibt es nach 2 Stunden noch neue Ziele?“): each difficulty shows its own stars, e.g. „★ 4/15“.
     const diffBtns = levels.map((l) => {
@@ -1630,26 +1622,26 @@ export function createUI(root, handlers) {
       for (const b of diffBtns) b.classList.toggle('active', b.dataset.diff === id);
       const l = levels.find((x) => x.id === id);
       diffText.textContent = l.campaignBlurb ?? l.blurb;
-      for (const { card, info, st, chal, badge, m } of cards) {
+      head.textContent = `Gewinne eine Karte, dann ist die nächste frei. ${starHead(maps[0].lives[id])}`;
+      for (const { card, info, chal, badge, m } of cards) {
         const look = cardState(m.unlocked, m.marks[id]);
         card.classList.toggle('locked', look === 'locked');
         card.classList.toggle('won', look === 'won');
         badge.className = `pic-badge ${look}`;
         badge.replaceChildren(look === 'locked' ? lockIcon() : look === 'won' ? '✓' : '');
-        st.replaceChildren(markStars(m.marks[id], true));
         const k = m.marks[id] ?? {};
-        // v1.1: a free star shows the talent point it brings (VISION §0.3).
-        // QA 2026-12-02: three stars, three rows – each with its talent point; „+1 TP“ never breaks.
-        const row = (on, text) => el('span', { class: `star-row${on ? ' on' : ''}` }, el('span', {}, `★ ${text}`),
-          on ? '' : el('em', { class: 'tp' }, '+1 TP'));
-        chal.replaceChildren(...starRows(m.lives[id], m.challenge).map((r) => row(!!k[r.key], r.text)));
+        // Filled in brass = won, outline = open. What a star brings stands once in the head.
+        const chip = (r) => el('span', { class: `star-chip${k[r.key] ? ' on' : ''}`, title: r.title }, el('i', {}, k[r.key] ? '★' : '☆'), r.text);
+        chal.replaceChildren(...starRows(m.lives[id], m.challenge).map(chip));
+        chal.setAttribute('aria-label', `${countMarks(k)} von 3 Sternen`);
         info.replaceChildren(...(m.unlocked ? [`Rekord (${l.name}): ${m.records[id]}`] : [lockIcon(), `Gesperrt: Gewinne zuerst ${m.lockedBy}.`]));
       }
       label();
     }
+    const head = el('p', { class: 'muted' }, '');
     openModal(
       el('h2', {}, 'Kampagne'),
-      el('p', { class: 'muted' }, 'Gewinne eine Karte, dann ist die nächste frei. Jeder Stern gibt 1 Talentpunkt für den Kommandanten.'),
+      head,
       el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },
