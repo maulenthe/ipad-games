@@ -23,10 +23,10 @@ Ziel: Nach der Kampagne will der Spieler weiter Endlos spielen, weil er neue Zie
 **Lean (Gesellschafter, 03.12.):** Das Spiel ist schon voll. Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). In der Partie höchstens ein kleines Zeichen für aktive Modifikatoren in der Kopfleiste. Gleiche Bauteile wie die bestehenden Panels (siehe `ART.md`, „Clean-Pass“).
 
 - [ ] **SLC-001 Modifikatoren in der Simulation.** `CONFIG.modifiers` mit 6 Modifikatoren, jeder mit Wirkung und Punkte-Faktor.
-  Vorschlag: „Gegner schneller“ (+15 % Tempo, ×1,3), „Depots teurer“ (+30 % Preis, ×1,2), „Knappe Rohstoffe“ (−25 % Förderung, ×1,4), „Zähe Bosse“ (+40 % LP, ×1,2), „Ohne Forschung“ (×1,5), „Kurze Bauphase“ (−40 % Zeit, ×1,2).
+  Vorschlag: „Gegner schneller“ (+10 % Tempo, ×1,3), „Depots teurer“ (+30 % Preis, ×1,2), „Knappe Rohstoffe“ (−25 % Förderung, ×1,4), „Zähe Bosse“ (+40 % LP, ×1,2), „Ohne Forschung“ (×1,5), „Kurze Bauphase“ (−40 % Zeit, ×1,2).
   `sim/modifiers.js`: reine Funktionen (`applyModifiers(state)`, `modMul(state, key)`, `scoreFactor(mods)`), Auswahl im State gespeichert (Migration + Test).
-  Wirkung über dieselben Stellen wie die Talente (`sim/talents.js` als Muster). Tests: jede Wirkung, Faktor, Bot-Test: Die solide Strategie erreicht mit jedem Modifikator spürbar weniger Wellen, aber keiner macht Endlos unspielbar (Messung in `BALANCE.md`).
-- [ ] **SLC-002 Auswahl vor dem Endlos-Start.** Nach dem Sieg und im Menü „Endlos“: Karten mit Icon, Wirkung in Zahlen, Punkte-Faktor. Summe der Faktoren sichtbar. Tap-Ziele ≥ 44 px. Kein Modifikator = normales Endlos.
+  Wirkung über dieselben Stellen wie die Talente (`sim/talents.js` als Muster). Modifikatoren wirken **ab Welle 1** und bleiben im Endlos aktiv (CEO, 03.12., nach Balance-Messung). Tests: jede Wirkung, Faktor, Bot-Test (`BRIDGE_R`, Rostfluss): Jeder Modifikator kostet mindestens 1 Welle; mit jedem Modifikator erreicht der Hauptbot auf allen 5 Karten mindestens Welle 12 (Messung in `BALANCE.md`).
+- [ ] **SLC-002 Auswahl vor dem Start der Partie.** In der Kartenwahl, vor dem Start (nicht nach dem Sieg): Karten mit Icon, Wirkung in Zahlen, Punkte-Faktor. Summe der Faktoren sichtbar. Tap-Ziele ≥ 44 px. Kein Modifikator = normales Endlos.
 - [ ] **SLC-003 Punkte und Rekorde.** Punkte = erreichte Welle × Faktor. Rekord je Karte, Schwierigkeit und Punkte (Erweiterung von `records.js`, alte Rekorde bleiben gültig). Rekord-Übersicht im Hauptmenü, neuer Rekord im Endfenster gefeiert.
 
 Texte: Nutze das Sprachmodul von Claude (`src/i18n.js`, kommt als Auftrag „Deutsch und Englisch“), sobald es auf `main` liegt, und liefere Deutsch und Englisch. Bis dahin Texte in `CONFIG.modifiers`.
