@@ -11,6 +11,7 @@ import { starReveal, cardState, countMarks, starRows, starHead } from './campaig
 import { nodeMark } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 import { techNodeView } from './techview.js';
+import { titleButtons } from './titleview.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1597,16 +1598,12 @@ export function createUI(root, handlers) {
   const title = el('div', { class: 'title hidden' });
   root.append(title);
   let titleOpen = false;
-  const stars = (n, max = 3) => el('span', { class: 'stars', 'aria-label': `${n} von ${max} Sternen` },
-    ...Array.from({ length: max }, (_, i) => el('i', { class: i < n ? 'on' : '' }, '★')));
   /** Art 2026-12-01: small padlock as inline SVG (currentColor), for locked campaign cards. */
   const lockIcon = () => {
     const s = el('span', { class: 'lock-ico', 'aria-hidden': 'true' });
     s.innerHTML = '<svg viewBox="0 0 16 16" width="1em" height="1em"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></svg>';
     return s;
   };
-  const titleBtn = (label, sub, onclick, cls = '') =>
-    el('button', { class: `title-btn ${cls}`, onclick }, el('b', {}, label), sub ? el('span', {}, sub) : '');
 
   function renderTitle() {
     const m = handlers.titleModel();
@@ -1626,23 +1623,21 @@ export function createUI(root, handlers) {
           el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(m.next.id, m.difficulty); } }, 'Neues Spiel')),
       );
     };
+    const titleAction = {
+      cont: () => handlers.onContinue(),
+      next: newGame,
+      last: () => handlers.onLastMatch(),
+      campaign: () => openCampaign(() => closeModal()),
+      commander: () => openCommander(() => { closeModal(); renderTitle(); }),
+    };
     title.replaceChildren(el('div', { class: 'title-col' },
       el('div', { class: 'title-head' }, mark, emblem,
         el('div', {}, el('h1', {}, GAME.title), el('p', { class: 'title-tag' }, 'Halte den Nachschub am Laufen.'))),
-      m.cont ? titleBtn('Weiterspielen', m.cont, () => handlers.onContinue(), 'primary') : '',
-      titleBtn('Neues Spiel', `${m.next.name} · ${m.diffName}`, newGame, m.cont ? '' : 'primary'),
-      m.last ? titleBtn('Letzte Partie ansehen', m.last, () => handlers.onLastMatch()) : '',
-      el('button', { class: 'title-btn', onclick: () => openCampaign(() => closeModal()) },
-        el('b', {}, 'Kampagne'), el('span', { class: 'title-stars' }, stars(1, 1), ` ${m.stars.got} von ${m.stars.max} Sternen · ${m.diffName}`)),
-      // v1.1 (VISION §0.3): the commander with the talent tree; the sub line says how many points wait.
-      // Art 2026-12-02: the icon of the strongest branch (like the HUD badge) marks the way to the talents.
-      el('button', { class: `title-btn cmd-btn${m.talents.free > 0 ? ' has-free' : ''}`, onclick: () => openCommander(() => { closeModal(); renderTitle(); }) },
-        iconCanvas(m.talents.top, 28),
-        el('span', { class: 'cmd-btn-txt' },
-          el('b', {}, 'Kommandant'),
-          el('span', {}, m.talents.points === 0 ? 'Talente: Jeder Stern gibt 1 Talentpunkt'
-            : m.talents.free > 0 ? el('em', { class: 'tp-free' }, `${m.talents.free} TP frei`) : `${m.talents.spent} TP verteilt`,
-          m.talents.points > 0 && m.talents.free > 0 ? ` · ${m.talents.spent} von ${m.talents.points} verteilt` : ''))),
+      // Clean-Pass 2026-12-03: all buttons built the same (name + one line), the difficulty only at its switch.
+      ...titleButtons(m).map((b) => el('button', {
+        class: `title-btn${b.primary ? ' primary' : ''}${b.tone ? ` has-${b.tone}` : ''}`,
+        onclick: () => titleAction[b.id](),
+      }, el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))),
       el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
       el('p', { class: 'diff-blurb' }, blurb),
       el('div', { class: 'title-row' },

@@ -42,7 +42,7 @@ test('Ohne Sterne: 0 TP, alles erste Knoten „zu wenig TP“', () => {
   for (const br of m.branches) assert.equal(br.nodes[0].state, 'poor');
 });
 
-// Art 2026-12-02: three coloured branches, one line per branch, clear states, icon on the menu button.
+// Art 2026-12-02: three coloured branches, one line per branch, clear states, icon of the strongest branch.
 test('Ast-Farben, Ast-Balken und Icon des stärksten Asts', async () => {
   const { THEME } = await import('../src/theme.js');
   const { readFileSync } = await import('node:fs');
@@ -53,7 +53,7 @@ test('Ast-Farben, Ast-Balken und Icon des stärksten Asts', async () => {
   assert.equal(commanderModel({}, {}).top, 'depot'); // nothing taken: first branch
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /--branch:\$\{THEME\.branch\[br\.id\]\}/);
-  assert.match(ui, /iconCanvas\(m\.talents\.top, 28\)/);
+  // Clean-Pass 2026-12-03 (Hauptmenü): the menu button has no icon any more; the HUD badge keeps `top`.
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.cmd-node:has\(\+ \.cmd-node\.on\)::after/);
   assert.match(css, /\.cmd-node\.locked \.cmd-delta b \{ color: var\(--muted\)/);

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.16',
+  version: '0.78.17',
 };
 
 export const CONFIG = {
@@ -839,6 +839,18 @@ export const CONFIG = {
       drift: { tilesX: 1.2, tilesY: 0.6, speed: 0.06 },
       maxStepsPerFrame: 8, // the menu steps the showcase with the real frame time (max this many ticks)
     },
+    // Clean-Pass 2026-12-03: every menu button is name + one line. The difficulty stands only at its switch.
+    buttons: {
+      cont: 'Weiterspielen',
+      next: 'Neues Spiel',
+      last: 'Letzte Partie ansehen',
+      campaign: 'Kampagne',
+      commander: 'Kommandant',
+    },
+    starsLine: '{got} von {max} Sternen',
+    talentHint: 'Jeder Stern gibt 1 Talentpunkt',
+    talentFree: '{n} TP frei',
+    talentSpent: '{n} TP verteilt',
   },
 
   // --- Maps (VISION §10) ---------------------------------------------------------

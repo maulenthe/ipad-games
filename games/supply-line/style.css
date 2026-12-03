@@ -876,6 +876,10 @@ textarea {
 .title-btn span { font-size: 15px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .title-btn.primary { border-color: var(--brass); background: var(--brass-tint); }
 .title-btn.primary b { color: var(--gold); }
+/* Clean-Pass 2026-12-03: one build for every menu button; free talent points = brass border + gold line. */
+.title-btn .title-star { font-style: normal; color: var(--gold); }
+.title-btn.has-free { border-color: var(--brass); }
+.title-btn.has-free span { font-weight: 700; color: var(--gold); }
 .title-diff { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
 .title-diff .ctl-label { margin-top: 0; white-space: nowrap; }
 .title .diff-blurb { margin: 0; }
@@ -893,7 +897,6 @@ textarea {
 .stars i { font-style: normal; color: var(--muted); opacity: .4; }
 .stars i.on { opacity: 1; }
 .stars i.on { color: var(--gold); }
-.title-stars .stars { font-size: 15px; vertical-align: -1px; }
 .card-stars { font-size: 22px; line-height: 1; min-height: 22px; }
 .map-no { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .map-card.locked .map-pic { opacity: .35; filter: grayscale(1); }
@@ -1202,11 +1205,6 @@ textarea {
 .cmd-node.poor .cmd-delta b, .cmd-node.locked .cmd-delta b { color: var(--muted); }
 .cmd-node.locked { opacity: .72; }
 .cmd-note { margin: 10px 0 0; min-height: 20px; color: var(--brass); font-size: 14px; }
-.title-btn.cmd-btn { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
-.title-btn.cmd-btn .icon { flex: none; }
-.title-btn.cmd-btn .cmd-btn-txt { display: flex; flex-direction: column; gap: 2px; font-size: 19px; color: var(--text); }
-.title-btn.cmd-btn .tp-free { font-style: normal; font-weight: 700; color: var(--gold); }
-.title-btn.cmd-btn.has-free { border-color: var(--brass); }
 /* v1.1: talent points won in this match. */
 .end-stars .tp-gain { align-self: flex-start; }
 

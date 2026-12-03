@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.17 – 2026-12-03 · Clean-Pass: Hauptmenü
+- **Alle Knöpfe gleich gebaut:** Jeder Knopf im Hauptmenü hat einen Namen und eine Zeile darunter. „Kommandant“ hat kein eigenes Symbol mehr und sieht aus wie „Kampagne“.
+- **Schwierigkeit einmal:** Die Schwierigkeit steht nur noch am Schalter „Schwierigkeit“ („Neues Spiel: Kohlental“ statt „Kohlental · Normal“, „★ 4 von 15 Sternen“ ohne „· Normal“). Eine laufende Partie nennt weiter ihre eigene Schwierigkeit.
+- **Kommandant mit einer Aussage:** „2 TP frei“ in Gold mit Messing-Rand – oder „5 TP verteilt“. Nicht mehr beides zugleich.
+
 ## v0.78.16 – 2026-12-03 · Ein Rat für ein Problem
 - **Warnung und Niederlage sagen dasselbe:** Sagt die Warnung in der Welle „Netz zu langsam … Baue das HQ aus“, sagt das Fenster „Niederlage“ jetzt auch „Durchbruch: Netz zu langsam … Baue das HQ aus.“ (vorher: „Baue ein Depot nahe den leeren Türmen“). Gleiches gilt für ein Depot.
 - **Auf der Karte zeigen:** Nach der Niederlage hat das HQ (oder Depot), das du ausbauen sollst, einen roten Ring mit Warnzeichen – wie in der Welle.
