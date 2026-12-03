@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const store = new URL('../store/', import.meta.url);
 const screenshots = new URL('screenshots/', store);
@@ -14,7 +15,7 @@ test('store draft contains five PNG motifs per language and iPad size', () => {
       for (const [logical, width, height] of [['1194x834', 2388, 1668], ['1366x1024', 2732, 2048]]) {
         const file = `${motif}-${lang}-${logical}.png`;
         assert.ok(files.includes(file), file);
-        const bytes = readFileSync(join(screenshots.pathname, file));
+        const bytes = readFileSync(join(fileURLToPath(screenshots), file));
         assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file);
         assert.equal(bytes.readUInt32BE(16), width, file);
         assert.equal(bytes.readUInt32BE(20), height, file);
