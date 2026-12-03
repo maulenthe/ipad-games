@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.80.3',
+  version: '0.80.4',
 };
 
 export const CONFIG = {
@@ -695,7 +695,7 @@ export const CONFIG = {
     maxWidth: 300, // Art 2026-12-03: the preview covers little of the map (css px)
     dryMarkSeconds: 7, // Spielgefühl: a tap on the supply line marks the towers that stood empty this long (s)
     // Clean-Pass 2026-12-03 (QA): a new enemy type gets one line under its row (traits from its values + counter).
-    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', leak: 'kostet {n} ♥' } },
+    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', leak: 'kostet {n} ♥', plain: 'Standardgegner' } },
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.

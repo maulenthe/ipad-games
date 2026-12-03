@@ -117,8 +117,14 @@ export function enemyTraits(type) {
   return out;
 }
 
-export function enemyLine(state, type) {
-  return [...enemyTraits(type), counterShort(state, type)].join(' · ');
+/**
+ * QA 2026-12-03 (Kohlental, tutorial step 7): the counter is advice – it stands only when the forecast shows a loss
+ * and never in the tutorial (advise = false), so the preview never contradicts the step next to it.
+ * Without advice and without traits the line says „Standardgegner“.
+ */
+export function enemyLine(state, type, advise = true) {
+  const parts = [...enemyTraits(type), ...(advise ? [counterShort(state, type)] : [])];
+  return parts.length ? parts.join(' · ') : CONFIG.preview.trait.plain;
 }
 
 /** All context tips that fit the moment, most important first: [{ id, text }]. */

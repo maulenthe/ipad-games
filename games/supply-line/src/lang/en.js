@@ -118,6 +118,7 @@ export const EN = {
         { text: 'The tutorial is done. New tips show at the top when something new comes.', next: 'Resume' },
       ],
     },
+    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', leak: 'costs {n} ♥', plain: 'standard enemy' } },
     buildTabs: [{ name: 'Resources' }, { name: 'Processing' }, { name: 'Towers' }, { name: 'Network' }],
     maps: {
       kohlental: { name: 'Coal Vale', blurb: 'A long path, plenty of forest near the HQ. Good for your first match.', campaign: { challenge: { plural: 'depots' } } },

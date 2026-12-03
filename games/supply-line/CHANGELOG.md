@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.80.4 – 2026-12-03 · Ein Rat zur Zeit in der Wellen-Vorschau
+- **Tutorial und Vorschau sagen dasselbe:** Ein neuer Gegner zeigt in der Vorschau nur noch, was ihn ausmacht („Standardgegner“, „Panzerung 4 · kostet 2 ♥“). Einen Bau-Rat wie „baue mehr Türme am Pfad“ gibt es nur, wenn die Prognose Leben kostet – und im Tutorial nie. So steht neben „Baue zuerst ein Sägewerk“ kein zweiter Rat mehr.
+
 ## v0.80.3 – 2026-12-03 · Talentpunkte direkt nach dem Sieg verteilen
 - **Keine Sackgasse mehr nach dem Sieg:** Neue Sterne zeigen im Fenster „Sieg“ den Knopf „+2 TP verteilen ›“. Er öffnet den Kommandanten. „Zurück“ führt wieder zum Sieg, und „Weiter: <Karte> ›“ startet die nächste Karte schon mit den neuen Talenten.
 - Die neue Karte steht nur noch einmal da: im Knopf „Weiter“. Das Schild „Neue Karte frei“ erscheint nur, wenn kein Knopf „Weiter“ die Karte nennt.

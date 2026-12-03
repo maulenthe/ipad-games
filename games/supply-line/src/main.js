@@ -1375,6 +1375,11 @@ function forecastNeeds() {
 }
 
 /** Supply line of the wave preview: { ok, text } or null before the first wave. */
+/** QA 2026-12-03: does the forecast of the next wave cost lives? (false while it runs) */
+function forecastLoss(st) {
+  return !!(fc.shown && fc.shown.wave === st.wave + 1 && fc.shown.lives > 0);
+}
+
 function supplyPreview(st) {
   // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
   const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
@@ -1625,7 +1630,9 @@ let freshList = [];
 function freshMarked(items) {
   if (freshOf !== state || freshWave !== state.wave) { freshOf = state; freshWave = state.wave; freshList = newEnemyTypes(state.wave + 1, state); }
   // Clean-Pass 2026-12-03 (QA): the new type carries its one line (traits + counter) – no tip card any more.
-  for (const it of items) if (freshList.includes(it.type)) { it.fresh = true; it.line = enemyLine(state, it.type); }
+  // QA 2026-12-03: the counter only with a forecast loss and never in the tutorial (one advice, not two).
+  const advise = !tutorialActive() && forecastLoss(state);
+  for (const it of items) if (freshList.includes(it.type)) { it.fresh = true; it.line = enemyLine(state, it.type, advise); }
   return items;
 }
 

@@ -1,0 +1,35 @@
+// QA 2026-12-03 (Kohlental tutorial step 7, CEO play test step 2/10): the wave preview shows the counter of a new
+// enemy only when the forecast shows a loss and never in the tutorial – one advice, not two that disagree.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createState } from '../src/sim/state.js';
+import { enemyLine } from '../src/hints.js';
+import { EN } from '../src/lang/en.js';
+import { CONFIG } from '../src/config.js';
+
+test('without advice a new enemy shows only its traits, a plain runner „Standardgegner“', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  assert.equal(enemyLine(s, 'runner', false), 'Standardgegner');
+  s.wave = 7;
+  assert.equal(enemyLine(s, 'beetle', false), 'Panzerung 4 · kostet 2 ♥');
+  assert.doesNotMatch(enemyLine(s, 'runner', false), /baue/);
+});
+
+test('with a forecast loss the counter stays', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  assert.equal(enemyLine(s, 'runner', true), 'baue mehr Türme am Pfad');
+});
+
+test('the preview asks for advice only outside the tutorial and with a forecast loss', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /const advise = !tutorialActive\(\) && forecastLoss\(state\);/);
+  assert.match(main, /enemyLine\(state, it\.type, advise\)/);
+  assert.match(main, /fc\.shown\.lives > 0/);
+});
+
+test('every trait has an English text', () => {
+  for (const k of Object.keys(CONFIG.preview.trait)) {
+    if (typeof CONFIG.preview.trait[k] === 'string') assert.ok(EN.config.preview.trait[k], k);
+  }
+});
