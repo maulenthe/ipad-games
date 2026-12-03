@@ -9,7 +9,7 @@ import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchTex
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards } from './campaign.js';
 import { nodeMark, tpHead } from './commander.js';
-import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
+import { previewSummary, previewRow, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
 import { t, LOCALE } from './i18n.js';
@@ -2474,7 +2474,7 @@ export function createUI(root, handlers) {
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
     setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
       previewArgs = [label, items, piers, ratio, cover, more, supply];
-      const sec = cover ? Math.round(cover.seconds) : null;
+      const sec = coverSeconds(cover);
       const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, previewMore]);
       if (key === lastPreview) return;
       lastPreview = key;

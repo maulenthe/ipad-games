@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.87.2 – 2026-12-03 · Ein Rat in der Wellen-Vorschau
+- **Kein doppelter Armbrust-Rat mehr.** Kostet die nächste Welle Leben und nennt die Prognose schon den Bau-Schritt („zu wenig Feuerkraft: baue eine Armbrust mehr am Pfad“), gibt „In Reichweite“ keinen zweiten Rat und keine Gold-Zeile mehr. Der Wert steht dann unter „Details“.
+- Ist die Reichweite zu kurz (rot), behält „In Reichweite“ den eigenen Rat. Die Prognose nennt dann nur den Grund.
+- **Wert und Stufe passen zusammen:** „In Reichweite“ zeigt ganze Sekunden abgerundet. 11,6 s heißt jetzt „11 s · knapp · gut ab 12 s“, nicht mehr „12 s · knapp“.
+
 ## v0.87.1 – 2026-12-03 · Englisch: der erste Bildschirm ganz auf Englisch
 - **Der Wellen-Knopf spricht Englisch:** „Call wave 2“, „+34 gold · else in 0:20“, „Countdown paused“, „Read first ›“, in der Welle „12 enemies left“ und „Show the lead enemy ›“, am Ende „Victory“, „Defeat“ und „Show statistics“.
 - **Forschungspunkte heißen überall „RP“:** Kopfleiste, Knopf „Research“ und Endfenster („3 researched · 120 RP“).

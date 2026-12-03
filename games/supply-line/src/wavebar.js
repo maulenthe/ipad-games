@@ -93,6 +93,10 @@ export function coverGoldText(g) {
 export function coverStep(cover, supply) {
   if (!cover) return { advice: null, gold: null };
   const tower = ['crossbow', 'tower', 'upgrade'].includes(cover.advice);
+  // Clean-Pass 2026-12-03 (QA Kohlental W6): a forecast with lost lives names its cause and step in its own row
+  // (livesCause). The reach chip then shows only value and guide – one advice, once. A short reach (red) keeps its
+  // own advice: the forecast row then says only „zu wenig Reichweite“.
+  if (tower && supply?.forecast && supply.cause && !cover.low) return { advice: null, gold: null };
   // QA 2026-12-02 (Kohlental W8): a green forecast holds the wave – „knapp“ stays as info, no tower advice and no
   // idle gold. A new tower could only spread the ammo thinner and make the forecast worse.
   if (tower && supply?.forecast && supply.ok) return { advice: null, gold: null };
@@ -108,6 +112,14 @@ export function coverStep(cover, supply) {
   // QA 2026-12-02: before a new crossbow the preview checks its ammo – too few bolts → the factories first.
   if (cover.advice === 'crossbow' && cover.ammoFix) return { advice: 'chain', text: chainFirst(cover.ammoFix), gold: null };
   return { advice: cover.advice ?? null, gold: cover.gold ?? null };
+}
+
+/**
+ * Clean-Pass 2026-12-03 (QA Kohlental W6): the shown seconds in reach, cut to whole seconds. The level compares the
+ * exact value with a whole guide value, so 11.6 s shows „11 s · knapp · gut ab 12 s“, never „12 s · knapp“.
+ */
+export function coverSeconds(cover) {
+  return cover ? Math.floor(cover.seconds + 1e-9) : null;
 }
 
 /**
