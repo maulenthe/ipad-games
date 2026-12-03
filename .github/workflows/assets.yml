@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   generate:
+    # The paid key is only used on main of this repo, never on another branch or a fork.
+    if: github.repository == 'maulenthe/ipad-games' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       # Queued runs must see the PNGs of the run before them (no double orders, no rebase conflicts).
@@ -36,6 +38,7 @@ jobs:
           IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
           IMAGE_QUALITY: ${{ vars.IMAGE_QUALITY }}
           IMAGE_MAX: ${{ inputs.max || '8' }}
+          IMAGE_MONTHLY_MAX: ${{ vars.IMAGE_MONTHLY_MAX }}
         run: node scripts/gen-assets.mjs
       - name: Commit
         run: |

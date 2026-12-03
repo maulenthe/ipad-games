@@ -2,8 +2,9 @@
   "name": "ipad-games",
   "private": true,
   "type": "module",
-  "description": "Studio mit drei Strategiespielen fürs iPad – entwickelt von KI-Agenten.",
+  "description": "Studio für iPad-Strategiespiele – entwickelt von KI-Agenten.",
   "scripts": {
+    "guard": "node scripts/guard.mjs",
     "test": "node --test \"games/*/tests/*.test.js\"",
     "smoke": "node scripts/smoke.mjs",
     "serve": "node scripts/serve.mjs"

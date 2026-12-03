@@ -14,10 +14,22 @@ const KEY = process.env.IMAGE_API_KEY;
 const MODELS = [...new Set([process.env.IMAGE_MODEL || 'gpt-image-1-mini', 'gpt-image-1-mini', 'gpt-image-1.5', 'gpt-image-1', 'gpt-image-2'])];
 const QUALITY = process.env.IMAGE_QUALITY || 'low';
 const MAX = Number(process.env.IMAGE_MAX || 8); // cost guard per run
+const MONTH_MAX = Number(process.env.IMAGE_MONTHLY_MAX || 200); // cost guard per calendar month (all games), counted from the ASSETS.md logs
 const ROOT = new URL('../games/', import.meta.url).pathname;
 const NAME = /^[a-z0-9][a-z0-9-]{0,48}$/;
 
 if (!KEY) { console.log('IMAGE_API_KEY fehlt – nichts zu tun.'); process.exit(0); }
+
+// Monthly cap (CEO, 2026-12-03): the number of runs is not limited, so the month is.
+const month = new Date().toISOString().slice(0, 7);
+let monthMade = 0;
+for (const slug of (await readdir(ROOT))) {
+  const log = join(ROOT, slug, 'assets', 'ASSETS.md');
+  if (!existsSync(log)) continue;
+  monthMade += (await readFile(log, 'utf8')).split('\n').filter((l) => l.startsWith('- `') && l.includes(`, ${month}-`)).length;
+}
+if (monthMade >= MONTH_MAX) { console.log(`Monatsgrenze erreicht: ${monthMade}/${MONTH_MAX} Bilder in ${month}. Nichts erzeugt.`); process.exit(0); }
+console.log(`Bilder in ${month}: ${monthMade}/${MONTH_MAX}.`);
 
 let made = 0;
 for (const slug of (await readdir(ROOT))) {
@@ -31,7 +43,7 @@ for (const slug of (await readdir(ROOT))) {
   }
   const style = existsSync(join(dir, 'style.txt')) ? (await readFile(join(dir, 'style.txt'), 'utf8')).trim() : '';
   for (const r of reqs) {
-    if (made >= MAX) break;
+    if (made >= MAX || monthMade + made >= MONTH_MAX) break;
     if (!NAME.test(r.name ?? '')) { console.log(`skip ${slug}: ungültiger Name ${r.name}`); continue; }
     const out = join(dir, `${r.name}.png`);
     if (existsSync(out)) continue;
