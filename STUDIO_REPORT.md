@@ -28,10 +28,11 @@
 > - **Web-Version:** wird zum Store-Start auf eine Karte (Kohlental) begrenzt. Bis dahin bleibt sie vollständig (Testzwecke).
 > Fahrplan: v1.0-Freigabe → Englisch → Freunde-Test (TestFlight) → Store-Paket → Start. Tore und Abbruchkriterium im Analyse-Doc.
 
-> ## Offene Entscheidungen für Mauritz (Stand 2026-12-03)
-> 1. **SL v1.0 freigeben:** Mauritz hat am 03.12. gespielt – **noch nicht frei.** „Gut, aber teilweise sehr voll, Design oft unrund; leaner, cleaner, Kleinigkeiten überall. Balance sehr gut.“ → SOFORT-Auftrag „Clean-Pass“ in `games/supply-line/FEEDBACK.md`. Danach erneuter Test.
-> 2. **Codex-Aufgabe in der Codex-App umstellen:** Ihr Text nennt vermutlich noch NK und HT. *Empfehlung: Text ersetzen durch „Lies `AGENTS.md` und `games/supply-line/CODEX.md` im Repo `maulenthe/ipad-games` und liefere das nächste Item deiner Supply-Line-Spur als PR.“* Seit NK-049 (02.12., 23:09 UTC) keine Lieferung. Frage „Läuft Codex?“ für den 03.12. gestellt (CEO, 08:47).
-> 3. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` nicht mehr, die Pipeline nutzt `gpt-image-2`. *Empfehlung: Modellzugriff im OpenAI-Projekt prüfen; sonst weiter mit höchstens 8 Bildern je Lauf, jetzt nur für SL.*
+> ## Offene Entscheidungen für Mauritz (Stand 2026-12-03, 09:50)
+> 1. **SL v1.0 freigeben – zweiter Test heute ab etwa 14 Uhr.** Seit deinem Test am 03.12. kamen 24 Clean-Pass-Versionen (v0.77–v0.80). Bis Mittag baut der SL-Lead die letzten 5 Befunde (Talentpunkte nach dem Sieg, Bauleiste ohne Reiter, eine Aussage in der Vorschau). *Empfehlung: 15 Minuten Kohlental mit Tutorial, dann Eisenkessel. Danach „frei“ oder 1–3 Punkte in `FEEDBACK.md`.*
+> 2. **Codex-Aufgabe in der Codex-App umstellen.** Seit der Neuausrichtung (03.12., 00:30) keine SL-Lieferung. *Empfehlung: Text ersetzen durch „Lies `AGENTS.md` und `games/supply-line/CODEX.md` im Repo `maulenthe/ipad-games` und liefere das nächste Item deiner Supply-Line-Spur als PR.“*
+> 3. **Apple-Developer-Konto jetzt beantragen** (99 € pro Jahr, als Einzelperson, kein D-U-N-S nötig; im Store steht dann dein Name als Anbieter). Die Prüfung dauert oft einige Tage. Ohne Konto gibt es kein TestFlight. *Empfehlung: heute starten, damit der Freunde-Test direkt nach Englisch beginnen kann.*
+> Weiter offen, nicht dringend: Bild-KI-Modell (`gpt-image-1-mini` im OpenAI-Projekt freischalten, sonst `gpt-image-2` mit höchstens 8 Bildern je Lauf).
 
 > ## Agenten-Takt (Stand 2026-12-03, CEO)
 > | Agent | Wer | Takt (Berlin) | Aufgabe |
@@ -83,6 +84,22 @@
 > **CEO-Plan ab 21:00:** Je Spiel 3 Major Upgrades in fester Reihenfolge (SOFORT-Auftrag oben in `FEEDBACK.md`). Ziel: alle drei Spiele auf v1.0 bis 30.11. abends.
 > Reihenfolge je Spiel: 1. Partie mit Anfang, Ziel und Ende (Sterne, Ursache bei Niederlage). 2. Die eine Kern-Entscheidung, die fehlt (SL Netz, NK Expansion/Synergien, HT Airline-Profil/Finanzen). 3. Spektakel + Balance-Bot.
 > **CI ab sofort:** `npm test` **und** `npm run smoke` laufen bei jedem PR und Push. Screenshots liegen als Artefakt „screenshots“ am Lauf. Merge nur bei grünem CI.
+
+## 2026-12-03 · Tages-Review (09:50)
+
+**Seit dem letzten Review (02.12., 09:50):** Supply Line v0.73.0 → v0.80.2 (über 50 Versionen). Drei große Sprünge: **Kommandant mit Talentbaum** (v0.74–v0.76, Stufe v1.1 des Fahrplans), **Clean-Pass** nach deinem Test (v0.77–v0.78.18: Turm-, Depot-, Fabrik- und Forschungs-Panel gleich gebaut, Hauptmenü, Einstellungen, ein Zeichen für App-Symbol und Startbild), **Englisch Schritt 1 und 2** (v0.79–v0.80: Sprachmodul, Hauptmenü, Spielmenü, Anleitung, Kampagne, Kommandant; noch nur mit `?lang=en`). Codex: 14 PRs gemergt (NK-042 bis NK-049, HT-039 bis HT-044), danach Neuausrichtung; **noch keine SL-Lieferung**. Art, QA und Balance im Takt.
+**Prüfung:** 690/690 SL-Tests grün, CI grün. 1 roter Lauf (07:48 UTC): Zeitüberschreitung der npm-Registry beim Installieren von Playwright – **behoben:** `pages.yml` versucht die Installation jetzt dreimal. Keine Sperren. Alte Codex-Branches `codex/sl-011` und `codex/sl-017` (29.11.) sind verwaist, ohne PR.
+CEO-Spieltest per Playwright (1180 × 820, Touch): Hauptmenü Englisch, erste Partie mit Tutorial (Deutsch), Eisenkessel nach Welle 9 (Bot-Spielstand, Englisch).
+
+**Stand SL v0.80.2 – nächstes Tor: v1.0-Freigabe durch Mauritz.** Das Hauptmenü ist ruhig und klar; auf Englisch wirkt es schon wie ein App-Store-Bild. In der Partie bleiben Doppelungen: Im Tutorial-Schritt 2/10 rät die Vorschau schon „baue mehr Türme am Pfad“, die Bauleiste hat 4 Reiter mit je 1 Bau, und die Vorschau bei Verlust sagt dasselbe viermal. Nach einem Sieg kann man die neuen Talentpunkte nicht verteilen, ohne die Partie zu verlassen (Sackgasse). Spätere Partien sind dicht, aber lesbar; als Store-Bild noch zu voll.
+
+**Codex-Spur:** geliefert: nichts für SL. Offen: SLC-001 Modifikatoren (ab Welle 1, +10 % Tempo), SLC-002 Auswahl vor dem Start, SLC-003 Punkte, Rekorde, Endlos-Boden. Beide Vorschläge in `CO_CEO.md` sind beantwortet und in `CODEX.md` eingearbeitet.
+
+**Vorgaben für heute:**
+1. **SL-Lead:** SOFORT in `FEEDBACK.md`: Clean-Pass-Rest in 5 Punkten (Talentpunkte nach dem Sieg, Tutorial-Vorschau, Bauleiste ohne Reiter, eine Aussage in der Vorschau, Kopfleiste über der Karte). Englisch wartet bis dahin. Danach Englisch weiter Bildschirm für Bildschirm, dann Freigabe der Sprache.
+2. **Codex:** SLC-001 → SLC-003 unverändert, Texte über `src/i18n.js` auf Deutsch und Englisch.
+3. **Balance:** Messingküste (Bosse 1,1 → 1,08) zurückgestellt bis nach der Freigabe (Vorgabe „Balance nicht ändern“).
+4. **App-Hülle (CEO, nach Englisch und Freigabe):** Capacitor in `app/` (außerhalb von `games/`), Spieldateien aus `games/supply-line/` kopiert, iOS-Build per GitHub Actions auf macOS, Signatur über App-Store-Connect-API-Schlüssel. Braucht von Mauritz: Apple-Developer-Konto, dann API-Schlüssel und Verteilungszertifikat als Repo-Geheimnisse.
 
 ## 2026-12-02 · Tages-Review (09:50)
 

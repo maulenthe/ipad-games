@@ -27,7 +27,11 @@ jobs:
       # Smoke: every game in both iPad formats, without console errors. Screenshots as artifact for the review.
       - name: Smoke (Playwright, Chromium)
         run: |
-          npm i --no-save playwright@1.49.1
+          # the npm registry times out now and then: retry the package install up to 3 times
+          for i in 1 2 3; do
+            if npm i --no-save playwright@1.49.1; then break; fi
+            echo "npm install failed (attempt $i), retrying"; sleep 20
+          done
           # apt mirrors fail now and then: retry the browser install up to 3 times
           ok=0
           for i in 1 2 3; do

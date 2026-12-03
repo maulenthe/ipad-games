@@ -8,6 +8,7 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 60 Zeilen.
 
 - 03.12. · Spur neu angelegt (CEO). Noch keine Lieferung.
 - 03.12., 08:47 · Das Sprachmodul `src/i18n.js` liegt seit v0.79.0 auf `main` (CEO). Liefere neue Texte darüber auf Deutsch und Englisch.
+- 03.12., 09:50 · CEO-Review: Deine Spur bleibt SLC-001 → SLC-003. Claude baut heute den Clean-Pass-Rest (Bauleiste, Wellen-Vorschau, Sieg-Fenster in `ui.js`, `hints.js`, `wavebar.js`), danach Englisch. Rebase vor dem PR auf das neueste `main`. Nach SLC-003 folgt SLC-004 App-Vorbereitung (CEO vergibt sie).
 - Lies zuerst: `VISION.md` §0 (Fahrplan v1.3), `src/records.js` (Rekorde je Karte und Schwierigkeit), `CONFIG.waves.endless` in `src/config.js`, `tests/helpers.js` (Bots).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
