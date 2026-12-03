@@ -2,6 +2,21 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-03 07:57 – v0.78.16, Talentbaum × Schwierigkeit, Druck je Welle, Leicht
+
+| Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`, Hauptbot + `spend`, Seeds 1–5 gleich) | Ergebnis | Befund |
+|---|---|---|
+| passiv Leicht / Normal · Hauptbot Leicht / Normal / Eisern | N W4 / N W3 · S 30 (kein ♥ verloren) / 20 · 15 · 19 · 15 · 13 / 10 · 5 · 9 · 5 · 3 ♥, 17,7–27,4 Min. | unverändert seit v0.78.7 |
+| Eisern, ein voller Ast (12 TP): Logistik / Industrie / Feuerkraft | 10 · 10 · 10 · 3 · 10 / 10 · 8 · 10 · 10 · 6 / 10 · 10 · 10 · 6 · 10 ♥ | jeder Ast schließt 3–4 Karten, keiner alle |
+| Knoten 1–3 je Ast (15 TP): Eisern / Normal | 10 · 10 · 10 · 10 · 9 / 20 · 20 · 20 · 20 · 19 ♥; Eisen 22,9 → 18,5 Min. | nicht nötig, aber stark: mit den TP der Normal-Kampagne ist Eisern fast ohne Verlust, Stern „Leben“ überall sicher |
+| Eisern, 5 TP: Logistik 1–3 / Feuerkraft 1–3 | 10 · 5 · 1 · 4 · 5 / 10 · 10 · 10 · 3 · 3 ♥ | Logistik 1–3 kostet den Bot auf Kupfer 9 → 1 ♥ (Tempo, starre Bauliste, wie 02.12.) |
+| Nebenbots und Bauliste 50 / 70 / 85 % + `spend`: Leicht · Normal | Leicht S in 19 von 22 Läufen · Normal Nebenbots N W12–14, 70 % gewinnt 5 von 5 (Kupfer 1 ♥) · `LEAN_E` (8 Türme) S 18 / Eisern S 8 statt 13 / 3 ♥ | Leicht verzeiht viel; Ausbau schlägt mehr Türme |
+| ♥-Verlust je Welle, Normal | Messing −4 in W10 · Kupfer −1 in W7 · Rost −5 in W7 · Eisen −7 in W8–14 | Verlust kommt meist in einer Welle |
+| Tiefster Gegner je Welle in % des Pfads, Normal | Kohlental ≤ 69 % · Kupfer 100 % in W7, danach 45–58 % (W8–15) · Rost 90 % in W9–10 · Eisen 100 % in W8, 10, 12, 14 | Kupfer ab W8 ohne Druck für den Tesla-Bot; `CROSSBOWS_K` und 50 % verlieren dort |
+| Gold beim Wellenende · FP am Partieende | 31–234 Gold · 7 · 62 · 402 · 349 · 265 FP | kein Überschuss; FP erst in den letzten 2 Wellen |
+
+Kein neuer Auftrag: kein neuer klarer Befund, und die Vorgabe „Balance nicht ändern“ (Gesellschafter, 03.12.) gilt. Talentstärke und Kupfer-Spätphase beobachten, wenn Mauritz Eisern spielt. Auftrag Messingküste `hp` 1,08 bleibt offen.
+
 ## 2026-12-03 04:57 – v0.78.7, Kampagne Normal/Eisern, Strategie-Vielfalt je Karte
 
 | Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`, Seeds 1–5 gleich) | Ergebnis | Befund |
@@ -90,14 +105,3 @@ Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neues
 | Kohlental W1–8 ohne Labor: 1 Kette + 4 / 5 / 6 / 8 Armbrüste | bereit in W8: 90 / 72 / 64 / 51 %; mit 6 Armbr. ab W5 83 → 64 % | 1 Kette trägt ca. 5 Armbrüste; QA-Befund ist Lesbarkeit |
 | Eisenkessel Hauptbot W14 / W15 | 10 / 8 von 14 Türmen leer (Armbrüste 367 / 585 s); Stufe 2+2 = 4,3× Bolzen | Ausbau braucht Kette, kein Auftrag |
 | Messing ohne Käfer in W12 (Vorschlag) | `spend` 15 · `surplus` 14 · Eisern `surplus` S 4 ♥ · `OPEN_M` N W14 · ≤ 8 Armbr. S 8 ♥ | Mörser bleibt Pflicht |
-
-## 2026-12-02 00:30 – v0.68.4, Kohlental-Finale, Kampagne, Seed 1 (SL-Agent)
-
-| Messung (Bot `LAB_K`) | vorher (Skelett 14) | jetzt (Skelett 13 + 6 Flieger + 16 Läufer ab 30 s + Boss) | Befund |
-|---|---|---|---|
-| Normal: `spend` / `mixed` / ohne Ausbau / `SOLID` | S 19 / S 10 / S 3 ♥ / N W14 | S 20 / S 17 / S 4 ♥ / N W14 | Bauen und Ausbauen behält den Stern |
-| Eisern: `spend` / `mixed` | S 9 / N W14 | S 10 / S 7 ♥ | Eisern schaffbar mit dem Tutorial-Weg |
-| Leicht: alle Bots | S 27–30 ♥ | S 28–30 ♥ | unverändert |
-| Stärke Welle 13 → 14 (LP) | 4140 → 6865 | 4140 → 7213 | Finale bleibt stärkste Welle, aber verteilt |
-
-Befund: Die Klippe kam von der Dichte (40 Läufer im Abstand 0,5 s), nicht von der Stärke. Mit 10–20 Läufern in der späten Gruppe steigt der Verlust gleichmäßig (`mixed` 20 → 11 ♥), vorher sprang er bei kleinen Änderungen von 15 auf 0 ♥.
