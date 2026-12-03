@@ -1,7 +1,7 @@
 // Kommandant (v1.1, VISION §0.3): view model of the talent tree for the menu. Pure (no DOM): ui.js draws it.
 // Every node shows its effect as a before → after number, computed with the same rules the match uses.
 import { CONFIG } from './config.js';
-import { t } from './i18n.js';
+import { t, LOCALE } from './i18n.js';
 import { level } from './sim/difficulty.js';
 import {
   talentMul, talentAdd, hasTalent, buildCost, upgradeCost, refundRate, talentPoints, spentPoints, nodeState, nodeInfo,
@@ -14,24 +14,24 @@ const bow = B.crossbow;
 // QA 2026-12-02: values depend on the chosen difficulty where it matters (start gold), so every screen shows the
 // numbers the player really plays with.
 const ROWS = {
-  quickCarriers: ['Träger', (s) => CONFIG.logistics.carrierSpeed * talentMul(s, 'carrierSpeed'), 'Felder/s', 1],
-  wideNet: ['Netzradius HQ', (s) => B.hq.depot.radius + talentAdd(s, 'radius'), 'Felder', 1],
-  fullTowers: ['Neue Armbrust', (s) => (hasTalent(s, 'fullTowers') ? bow.inCap.bolts : 0), 'Bolzen', 0],
-  bigHub: ['Durchsatz HQ', (s) => B.hq.depot.throughput * talentMul(s, 'throughput'), 'Güter/s', 1],
-  fieldRail: ['Güter je Fahrt', (s) => talentMul(s, 'carry'), '', 0],
-  startGold: [(d) => `Startgold ${level(d).name}`, (s, d) => level(d).gold + talentAdd(s, 'gold'), 'Gold', 0],
-  goodTools: ['Fabrik-Tempo', (s) => 100 * talentMul(s, 'speed'), '%', 0],
-  cheapRaw: ['Sägewerk', (s) => buildCost(s, 'sawmill'), 'Gold', 0],
-  fieldLab: ['FP je Bolzen', (s) => B.lab.lab.fp.bolts * talentMul(s, 'fp'), 'FP', 1],
-  fullRefund: ['Abriss', (s) => 100 * refundRate(s), '%', 0],
-  drill: ['Armbrust-Schaden', (s) => bow.tower.damage * talentMul(s, 'damage'), '', 2],
-  bigMags: ['Armbrust-Lager', (s) => Math.round(bow.inCap.bolts * talentMul(s, 'cap')), 'Bolzen', 0],
-  sharpEyes: ['Armbrust-Reichweite', (s) => bow.tower.range + talentAdd(s, 'range'), 'Felder', 1],
-  cheapUpgrade: [`${bow.paths[0].name} I`, (s) => upgradeCost(s, bow.paths[0].tiers[0].cost), 'Gold', 0],
-  spareMag: ['Schuss ohne Nachschub', (s) => talentAdd(s, 'shots'), 'je Welle', 0],
+  quickCarriers: [t('Träger'), (s) => CONFIG.logistics.carrierSpeed * talentMul(s, 'carrierSpeed'), t('Felder/s'), 1],
+  wideNet: [t('Netzradius HQ'), (s) => B.hq.depot.radius + talentAdd(s, 'radius'), t('Felder'), 1],
+  fullTowers: [t('Neue {tower}', { tower: bow.name }), (s) => (hasTalent(s, 'fullTowers') ? bow.inCap.bolts : 0), t('Bolzen'), 0],
+  bigHub: [t('Durchsatz HQ'), (s) => B.hq.depot.throughput * talentMul(s, 'throughput'), t('Güter/s'), 1],
+  fieldRail: [t('Güter je Fahrt'), (s) => talentMul(s, 'carry'), '', 0],
+  startGold: [(d) => t('Startgold {diff}', { diff: level(d).name }), (s, d) => level(d).gold + talentAdd(s, 'gold'), t('Gold'), 0],
+  goodTools: [t('Fabrik-Tempo'), (s) => 100 * talentMul(s, 'speed'), '%', 0],
+  cheapRaw: [B.sawmill.name, (s) => buildCost(s, 'sawmill'), t('Gold'), 0],
+  fieldLab: [t('FP je Bolzen'), (s) => B.lab.lab.fp.bolts * talentMul(s, 'fp'), t('FP'), 1],
+  fullRefund: [t('Abriss'), (s) => 100 * refundRate(s), '%', 0],
+  drill: [t('{tower}-Schaden', { tower: bow.name }), (s) => bow.tower.damage * talentMul(s, 'damage'), '', 2],
+  bigMags: [t('{tower}-Lager', { tower: bow.name }), (s) => Math.round(bow.inCap.bolts * talentMul(s, 'cap')), t('Bolzen'), 0],
+  sharpEyes: [t('{tower}-Reichweite', { tower: bow.name }), (s) => bow.tower.range + talentAdd(s, 'range'), t('Felder'), 1],
+  cheapUpgrade: [`${bow.paths[0].name} I`, (s) => upgradeCost(s, bow.paths[0].tiers[0].cost), t('Gold'), 0],
+  spareMag: [t('Schuss ohne Nachschub'), (s) => talentAdd(s, 'shots'), t('je Welle'), 0],
 };
 
-const NUM = [0, 1, 2].map((d) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: d }));
+const NUM = [0, 1, 2].map((d) => new Intl.NumberFormat(LOCALE, { maximumFractionDigits: d }));
 
 /** „6 → 6,9 Felder/s“ for node id (the node alone against no talent) on difficulty d. */
 export function nodeDelta(id, d = CONFIG.difficulty.default) {
@@ -83,8 +83,8 @@ export function commanderModel(stars, sel, difficulty) {
       const n = CONFIG.commander.nodes[id];
       const cost = nodeInfo(id).cost;
       const state = nodeState(sel, points, id);
-      const need = state === 'poor' ? `Dir fehlen ${spent + cost - points} TP.`
-        : state === 'locked' ? `Wähle zuerst „${CONFIG.commander.nodes[br.nodes[i - 1]].name}“.` : '';
+      const need = state === 'poor' ? t('Dir fehlen {n} TP.', { n: spent + cost - points })
+        : state === 'locked' ? t('Wähle zuerst „{name}“.', { name: CONFIG.commander.nodes[br.nodes[i - 1]].name }) : '';
       return { id, name: n.name, desc: n.desc, cost, state, delta: nodeDelta(id, difficulty), need };
     }),
   }));

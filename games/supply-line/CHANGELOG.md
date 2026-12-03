@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.80.0 – 2026-12-03 · Englisch, Schritt 2: Menü, Anleitung, Kampagne, Kommandant
+- **Mehr Bildschirme auf Englisch:** Das Spielmenü ☰, die Anleitung „So spielst du“, die Kampagne und der Kommandant gibt es jetzt auch auf Englisch. Talente zeigen ihre Wirkung mit englischen Zahlen („6 → 6.9 tiles/s“).
+- **Gleiche Namen überall:** Gebäude, Güter und Ausbaulinien haben feste englische Namen (Armbrust = „Crossbow“, Bolzen = „Bolts“). Sie stehen im Glossar.
+- Weiter nur zum Ansehen mit `?lang=en` (oder `?dev` → Einstellungen → Sprache). Für Spieler bleibt alles auf Deutsch, bis jeder Bildschirm übersetzt ist.
+
 ## v0.79.0 – 2026-12-03 · Englisch, Schritt 1: Sprachmodul
 - **Supply Line lernt Englisch (für den App Store):** Das Hauptmenü und die Einstellungen gibt es jetzt auch auf Englisch, mit englischen Kartennamen (Kohlental = „Coal Vale“) und Schwierigkeiten („Easy“, „Normal“, „Iron“).
 - **Noch nicht für Spieler sichtbar:** Solange nicht jeder Bildschirm übersetzt ist, bleibt das Spiel auf Deutsch. Zum Ansehen: Adresse mit `?lang=en` öffnen oder mit `?dev` in den Einstellungen die Zeile „Sprache: Deutsch | English“ nutzen.

@@ -5,6 +5,9 @@ import { EN } from './lang/en.js';
 
 export { LANG };
 
+/** Number format of this page view: 1.234,5 (de) or 1,234.5 (en). */
+export const LOCALE = LANG === 'en' ? 'en-US' : 'de-DE';
+
 /** Fills {name} marks with vals. */
 export function fill(text, vals) {
   return vals ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? String(vals[k]) : m)) : text;

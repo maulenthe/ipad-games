@@ -3,6 +3,7 @@
 // v0.9 stored a single record (Kohlental), v0.10 one record per map (both count as "Normal").
 import { CONFIG } from './config.js';
 import { waveCount } from './sim/waves.js';
+import { t } from './i18n.js';
 
 const isRecord = (r) => !!r && typeof r === 'object' && typeof r.wave === 'number';
 
@@ -36,9 +37,9 @@ export function recordTotal(r) {
 
 /** Short text for a record: "Sieg mit 7 Leben", "Endlos bis Welle 47" or "Welle 23". */
 export function recordText(r) {
-  if (!r) return 'Noch keine Partie';
-  if (r.won && r.wave > recordTotal(r)) return `Endlos bis Welle ${r.wave}`;
-  return r.won ? `Sieg mit ${r.lives} Leben` : `Welle ${r.wave}`;
+  if (!r) return t('Noch keine Partie');
+  if (r.won && r.wave > recordTotal(r)) return t('Endlos bis Welle {n}', { n: r.wave });
+  return r.won ? t('Sieg mit {n} Leben', { n: r.lives }) : t('Welle {n}', { n: r.wave });
 }
 
 /** Record of one map and difficulty (or undefined). best must be normalized. */

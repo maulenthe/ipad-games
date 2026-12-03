@@ -43,3 +43,39 @@ test('difficulty blurbs in English keep the starting funds of the talents', () =
   assert.match(level('normal').blurb, /260 gold/);
   assert.match(l.blurb, /260 gold \+ 40 starting funds\./);
 });
+
+// Englisch Schritt 2 (v0.80.0): campaign, commander, records and challenges in English.
+const { commanderModel } = await import('../src/commander.js');
+const { starRows, starHead } = await import('../src/campaign.js');
+const { challengeText } = await import('../src/sim/challenge.js');
+const { recordText } = await import('../src/records.js');
+
+test('campaign texts in English: star chips, head, challenges, records', () => {
+  const texts = [
+    starHead(15),
+    ...starRows(15, 'At most 4 depots').flatMap((r) => [r.text, r.title]),
+    recordText(null), recordText({ wave: 9, won: false }), recordText({ wave: 15, won: true, lives: 12, total: 15 }),
+    recordText({ wave: 22, won: true, lives: 3, total: 15 }),
+  ];
+  for (const m of CONFIG.campaign.order) {
+    const c = CONFIG.maps[m].campaign?.challenge;
+    if (c) texts.push(challengeText(c));
+  }
+  for (const x of texts) assert.doesNotMatch(x, GERMAN, x);
+  assert.equal(challengeText(CONFIG.maps.kohlental.campaign.challenge), 'At most 4 depots');
+  assert.equal(recordText({ wave: 15, won: true, lives: 12, total: 15 }), 'Victory with 12 lives');
+});
+
+test('commander in English: branches, talents, before → after rows and hints', () => {
+  const m = commanderModel({ kohlental: { normal: { win: true, lives: true, challenge: false } } }, {}, 'normal');
+  assert.deepEqual(m.branches.map((b) => b.name), ['Logistics', 'Industry', 'Firepower']);
+  for (const b of m.branches) {
+    for (const n of b.nodes) {
+      const line = `${n.name} ${n.desc} ${n.need} ${n.delta?.label ?? ''} ${n.delta?.text ?? ''}`;
+      assert.doesNotMatch(line, GERMAN, line);
+    }
+  }
+  const gold = m.branches[1].nodes[0].delta;
+  assert.equal(gold.label, 'Start gold Normal');
+  assert.equal(gold.text, '260 → 300 gold');
+});

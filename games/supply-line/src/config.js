@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.79.0',
+  version: '0.80.0',
 };
 
 export const CONFIG = {

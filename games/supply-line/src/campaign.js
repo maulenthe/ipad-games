@@ -3,6 +3,7 @@
 import { CONFIG } from './config.js';
 import { recordTotal } from './records.js';
 import { level } from './sim/difficulty.js';
+import { t } from './i18n.js';
 
 const C = CONFIG.campaign;
 
@@ -250,13 +251,13 @@ export function livesStarText(from, to, lives, startLives) {
  */
 export function starRows(lives, challenge) {
   return [
-    { key: 'win', text: 'Sieg', title: 'Sieg' },
-    { key: 'lives', text: `${lives} ♥`, title: `Mindestens ${lives} Leben` },
-    ...(challenge ? [{ key: 'challenge', text: challenge, title: `Herausforderung: ${challenge}` }] : []),
+    { key: 'win', text: t('Sieg'), title: t('Sieg') },
+    { key: 'lives', text: `${lives} ♥`, title: t('Mindestens {n} Leben', { n: lives }) },
+    ...(challenge ? [{ key: 'challenge', text: challenge, title: t('Herausforderung: {text}', { text: challenge }) }] : []),
   ];
 }
 
 /** Clean-Pass (Art 2026-12-03): the one sentence in the campaign head about stars and talent points. */
 export function starHead(lives) {
-  return `3 Sterne je Karte: Sieg · mindestens ${lives} ♥ · Herausforderung. Jeder Stern = 1 Talentpunkt.`;
+  return t('3 Sterne je Karte: Sieg · mindestens {n} ♥ · Herausforderung. Jeder Stern = 1 Talentpunkt.', { n: lives });
 }

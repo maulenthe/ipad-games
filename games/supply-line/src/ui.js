@@ -1552,11 +1552,11 @@ export function createUI(root, handlers) {
   function openMenu() {
     openModal(
       el('h2', {}, GAME.title),
-      el('button', { class: 'btn wide primary', onclick: closeModal }, 'Weiterspielen'),
-      el('button', { class: 'btn wide', onclick: () => openHelp(openMenu) }, 'Anleitung zeigen'),
-      el('button', { class: 'btn wide', onclick: () => openSettings(openMenu) }, 'Einstellungen'),
-      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onMainMenu(); } }, 'Zum Hauptmenü'),
-      el('p', { class: 'muted' }, `Version ${GAME.version} · Autosave aktiv`),
+      el('button', { class: 'btn wide primary', onclick: closeModal }, t('Weiterspielen')),
+      el('button', { class: 'btn wide', onclick: () => openHelp(openMenu) }, t('Anleitung zeigen')),
+      el('button', { class: 'btn wide', onclick: () => openSettings(openMenu) }, t('Einstellungen')),
+      el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onMainMenu(); } }, t('Zum Hauptmenü')),
+      el('p', { class: 'muted' }, t('Version {v} · Autosave aktiv', { v: GAME.version })),
     );
   }
 
@@ -1671,15 +1671,15 @@ export function createUI(root, handlers) {
     const body = el('div', { class: 'cmd-tree' });
     const head = el('div', { class: 'cmd-head' });
     const note = el('p', { class: 'cmd-note' }, '');
-    const reset = el('button', { class: 'btn', onclick: () => { handlers.onTalentReset(); render('Alle Punkte sind wieder frei.'); } }, 'Neu verteilen');
+    const reset = el('button', { class: 'btn', onclick: () => { handlers.onTalentReset(); render(t('Alle Punkte sind wieder frei.')); } }, t('Neu verteilen'));
     function render(msg = '') {
       const m = handlers.commanderModel();
       const pct = m.points ? Math.round((m.spent / m.points) * 100) : 0;
       head.replaceChildren(
         el('div', { class: 'cmd-tp' },
-          el('b', {}, `TP: ${m.spent} von ${m.points} verteilt`),
+          el('b', {}, t('TP: {spent} von {points} verteilt', { spent: m.spent, points: m.points })),
           el('span', { class: 'cmd-bar', 'aria-hidden': 'true' }, el('i', { style: `width:${pct}%` })),
-          el('span', { class: 'muted' }, m.free > 0 ? `${m.free} frei` : m.points ? 'alle verteilt' : 'Hol Sterne in der Kampagne')),
+          el('span', { class: 'muted' }, m.free > 0 ? t('{n} frei', { n: m.free }) : m.points ? t('alle verteilt') : t('Hol Sterne in der Kampagne'))),
         reset);
       reset.disabled = m.spent === 0;
       // Art 2026-12-02: each branch has its colour (--branch): head bar, line through the nodes, borders.
@@ -1691,9 +1691,9 @@ export function createUI(root, handlers) {
               `${br.spent} / ${br.max} TP`))),
         ...br.nodes.map((n) => el('button', {
           class: `cmd-node ${n.state}`,
-          'aria-label': `${n.name}, ${n.cost} TP, ${n.state === 'on' ? 'gewählt' : n.state === 'open' ? 'wählbar' : 'gesperrt'}`,
+          'aria-label': `${n.name}, ${n.cost} TP, ${n.state === 'on' ? t('gewählt') : n.state === 'open' ? t('wählbar') : t('gesperrt')}`,
           onclick: () => {
-            if (n.state === 'on' || n.state === 'open') { handlers.onTalent(n.id); render(n.state === 'on' ? `„${n.name}“ zurückgegeben.` : `„${n.name}“ gewählt.`); }
+            if (n.state === 'on' || n.state === 'open') { handlers.onTalent(n.id); render(n.state === 'on' ? t('„{name}“ zurückgegeben.', { name: n.name }) : t('„{name}“ gewählt.', { name: n.name })); }
             else render(n.need);
           },
         },
@@ -1702,13 +1702,13 @@ export function createUI(root, handlers) {
           el('b', {}, n.name, el('small', {}, ` · ${n.cost} TP`)),
           el('span', { class: 'cmd-desc' }, n.desc),
           n.delta ? el('span', { class: 'cmd-delta' }, `${n.delta.label}: `, el('b', {}, n.delta.text)) : ''))))));
-      note.textContent = msg || (handlers.matchRunning() ? 'Die laufende Partie behält ihre Talente. Neue Talente gelten ab der nächsten Partie.' : 'Tippe auf ein Talent, um es zu wählen oder zurückzugeben.');
+      note.textContent = msg || (handlers.matchRunning() ? t('Die laufende Partie behält ihre Talente. Neue Talente gelten ab der nächsten Partie.') : t('Tippe auf ein Talent, um es zu wählen oder zurückzugeben.'));
     }
     openModal(
-      el('h2', {}, 'Kommandant'),
-      el('p', { class: 'muted' }, 'Jeder Stern der Kampagne gibt 1 Talentpunkt (TP). Ein Talent braucht das Talent darüber. Neu verteilen kostet nichts.'),
+      el('h2', {}, t('Kommandant')),
+      el('p', { class: 'muted' }, t('Jeder Stern der Kampagne gibt 1 Talentpunkt (TP). Ein Talent braucht das Talent darüber. Neu verteilen kostet nichts.')),
       head, body, note,
-      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück')),
+      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, t('Zurück'))),
     );
     panelClass('cmd');
     render();
@@ -1734,7 +1734,7 @@ export function createUI(root, handlers) {
       // Clean-Pass (Art 2026-12-03): one row of star chips (the challenge is visible before the start).
       const chal = el('span', { class: 'card-chal' });
       const card = el('button', { class: 'map-card', 'data-map': m.id, onclick: () => select(m.id) },
-        picBox, el('span', { class: 'card-title' }, el('b', {}, m.name), el('span', { class: 'map-no' }, `Karte ${i + 1}`)),
+        picBox, el('span', { class: 'card-title' }, el('b', {}, m.name), el('span', { class: 'map-no' }, t('Karte {n}', { n: i + 1 }))),
         chal, el('span', { class: 'blurb' }, m.blurb), info);
       return { card, info, chal, badge, m };
     });
@@ -1743,7 +1743,7 @@ export function createUI(root, handlers) {
       const got = maps.reduce((n, m) => n + countMarks(m.marks[l.id]), 0);
       const max = maps.length * 3;
       return el('button', { class: 'seg-btn', 'data-diff': l.id, onclick: () => setDiff(l.id) }, l.name,
-        el('span', { class: `seg-stars${got >= max ? ' full' : ''}`, 'aria-label': `${got} von ${max} Sternen` }, `★ ${got}/${max}`));
+        el('span', { class: `seg-stars${got >= max ? ' full' : ''}`, 'aria-label': t('{got} von {max} Sternen', { got, max }) }, `★ ${got}/${max}`));
     });
     const diffText = el('p', { class: 'diff-blurb' }, '');
     const start = el('button', { class: 'btn primary', onclick: () => {
@@ -1754,7 +1754,7 @@ export function createUI(root, handlers) {
       const l = levels.find((x) => x.id === diff);
       const m = maps.find((x) => x.id === pick);
       start.disabled = !m.unlocked;
-      start.textContent = m.unlocked ? `${m.name} starten · ${l.name}` : `${m.name} ist gesperrt`;
+      start.textContent = m.unlocked ? t('{map} starten · {diff}', { map: m.name, diff: l.name }) : t('{map} ist gesperrt', { map: m.name });
     }
     function select(id) {
       pick = id;
@@ -1767,7 +1767,7 @@ export function createUI(root, handlers) {
       for (const b of diffBtns) b.classList.toggle('active', b.dataset.diff === id);
       const l = levels.find((x) => x.id === id);
       diffText.textContent = l.campaignBlurb ?? l.blurb;
-      head.textContent = `Gewinne eine Karte, dann ist die nächste frei. ${starHead(maps[0].lives[id])}`;
+      head.textContent = `${t('Gewinne eine Karte, dann ist die nächste frei.')} ${starHead(maps[0].lives[id])}`;
       for (const { card, info, chal, badge, m } of cards) {
         const look = cardState(m.unlocked, m.marks[id]);
         card.classList.toggle('locked', look === 'locked');
@@ -1778,23 +1778,23 @@ export function createUI(root, handlers) {
         // Filled in brass = won, outline = open. What a star brings stands once in the head.
         const chip = (r) => el('span', { class: `star-chip${k[r.key] ? ' on' : ''}`, title: r.title }, el('i', {}, k[r.key] ? '★' : '☆'), r.text);
         chal.replaceChildren(...starRows(m.lives[id], m.challenge).map(chip));
-        chal.setAttribute('aria-label', `${countMarks(k)} von 3 Sternen`);
-        info.replaceChildren(...(m.unlocked ? [`Rekord (${l.name}): ${m.records[id]}`] : [lockIcon(), `Gesperrt: Gewinne zuerst ${m.lockedBy}.`]));
+        chal.setAttribute('aria-label', t('{got} von {max} Sternen', { got: countMarks(k), max: 3 }));
+        info.replaceChildren(...(m.unlocked ? [t('Rekord ({diff}): {rec}', { diff: l.name, rec: m.records[id] })] : [lockIcon(), t('Gesperrt: Gewinne zuerst {map}.', { map: m.lockedBy })]));
       }
       label();
     }
     const head = el('p', { class: 'muted' }, '');
     openModal(
-      el('h2', {}, 'Kampagne'),
+      el('h2', {}, t('Kampagne')),
       head,
       el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },
-        el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
+        el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, t('Schwierigkeit')), el('div', { class: 'seg diff' }, ...diffBtns)),
         // QA 2026-12-01: difficulty text and the warning share one line – all 5 cards fit in 820 px.
         el('div', { class: 'diff-line' }, diffText,
-          handlers.matchRunning() ? el('p', { class: 'warn-line' }, '⚠ Dein Spielstand geht verloren.') : ''),
-        el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, 'Zurück'), start)),
+          handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : ''),
+        el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, t('Zurück')), start)),
     );
     panelClass('maps');
     setDiff(diff);
@@ -1808,7 +1808,7 @@ export function createUI(root, handlers) {
   function chainRow(tower) {
     const B = CONFIG.buildings;
     const stages = chainStages(tower);
-    stages.splice(stages.length - 1, 0, { b: ['hq'], label: 'HQ · Depot' }); // goods travel over the network
+    stages.splice(stages.length - 1, 0, { b: ['hq'], label: t('HQ · Depot') }); // goods travel over the network
     const parts = [];
     stages.forEach((st, i) => {
       if (i) parts.push(el('span', { class: 'chain-arrow', 'aria-hidden': 'true' }, '›'));
@@ -1820,32 +1820,32 @@ export function createUI(root, handlers) {
         el('small', {}, label)));
     });
     const tech = B[tower].tech;
-    const name = tech ? `Kette ${tech.slice(-1).toUpperCase()}` : 'Kette A';
+    const name = t('Kette {id}', { id: tech ? tech.slice(-1).toUpperCase() : 'A' });
     return el('div', { class: 'chain-row' },
-      el('div', { class: 'chain-name' }, el('b', {}, name), el('small', {}, tech ? 'Forschung' : 'ab Start')),
+      el('div', { class: 'chain-name' }, el('b', {}, name), el('small', {}, tech ? t('Forschung') : t('ab Start'))),
       el('div', { class: 'chain-flow' }, ...parts));
   }
   function openHelp(back) {
     const point = (icon, text) => el('li', {}, iconCanvas(icon, 26), el('span', {}, text));
     const towers = Object.keys(CONFIG.buildings).filter((t) => CONFIG.buildings[t].tower?.ammo);
     openModal(
-      el('button', { class: 'btn close help-x', 'aria-label': 'Anleitung schließen', onclick: back }, '✕'),
-      el('h2', {}, 'So spielst du'),
-      el('p', {}, 'Halte die Gegner auf, bevor sie das Tor am Ende des Pfads erreichen. Türme schießen nur mit Munition aus deinen Ketten.'),
-      el('h3', { class: 'help-h' }, 'Die Ketten'),
+      el('button', { class: 'btn close help-x', 'aria-label': t('Anleitung schließen'), onclick: back }, '✕'),
+      el('h2', {}, t('So spielst du')),
+      el('p', {}, t('Halte die Gegner auf, bevor sie das Tor am Ende des Pfads erreichen. Türme schießen nur mit Munition aus deinen Ketten.')),
+      el('h3', { class: 'help-h' }, t('Die Ketten')),
       ...towers.map(chainRow),
-      el('h3', { class: 'help-h' }, 'Das Wichtigste'),
+      el('h3', { class: 'help-h' }, t('Das Wichtigste')),
       el('ul', { class: 'help-points' },
-        point('depot', 'Baue nur im Netz. Ein Depot macht das Netz größer.'),
-        point('boltshop', 'Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen machen einen Engpass.'),
-        point('crossbow', 'Tippe ein Feld an, dann baue mit ✓. Der Bau-Hinweis zeigt Herstellung und Bedarf an Munition.'),
-        point('mortar', 'Tippe auf einen Turm, dann baust du ihn aus: 2 Ausbaulinien bis Stufe 2. In Klassisch geht eine bis Stufe 3.'),
-        point('lab', 'Das Labor macht aus Munition Forschung. Pausiere es, wenn deine Türme die Munition brauchen.'),
-        point('servicehall', 'Die Wartungshalle braucht Eisen. Sie gibt Schnellfeuer oder Sparbetrieb.'),
-        point('hq', `Halte alle Wellen, die letzte bringt einen Boss. Abriss gibt ${Math.round(CONFIG.economy.refundRate * 100)} % zurück.`),
+        point('depot', t('Baue nur im Netz. Ein Depot macht das Netz größer.')),
+        point('boltshop', t('Jeder farbige Punkt ist eine Lieferung. Zu viele Lieferungen machen einen Engpass.')),
+        point('crossbow', t('Tippe ein Feld an, dann baue mit ✓. Der Bau-Hinweis zeigt Herstellung und Bedarf an Munition.')),
+        point('mortar', t('Tippe auf einen Turm, dann baust du ihn aus: 2 Ausbaulinien bis Stufe 2. In Klassisch geht eine bis Stufe 3.')),
+        point('lab', t('Das Labor macht aus Munition Forschung. Pausiere es, wenn deine Türme die Munition brauchen.')),
+        point('servicehall', t('Die Wartungshalle braucht Eisen. Sie gibt Schnellfeuer oder Sparbetrieb.')),
+        point('hq', t('Halte alle Wellen, die letzte bringt einen Boss. Abriss gibt {pct} % zurück.', { pct: Math.round(CONFIG.economy.refundRate * 100) })),
       ),
-      el('p', { class: 'help-stars' }, `★ Kampagne: Jede Karte hat 3 Sterne: Sieg, Sieg mit mindestens ${Math.round(CONFIG.campaign.stars.lives * 100)} % deiner Leben und die Herausforderung der Karte.`),
-      el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
+      el('p', { class: 'help-stars' }, t('★ Kampagne: Jede Karte hat 3 Sterne: Sieg, Sieg mit mindestens {pct} % deiner Leben und die Herausforderung der Karte.', { pct: Math.round(CONFIG.campaign.stars.lives * 100) })),
+      el('button', { class: 'btn wide', onclick: back }, t('Zurück')),
     );
     panelClass('help');
   }

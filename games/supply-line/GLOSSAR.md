@@ -15,6 +15,11 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Eisenkessel | Iron Cauldron |
 | Leicht / Normal / Eisern | Easy / Normal / Iron |
 | Supply Line (Titel) | Supply Line |
+| Armbrust / Dampfmörser (Mörser) / Flammenwerfer (Flamme) / Tesla-Spule (Tesla) | Crossbow / Steam mortar (Mortar) / Flamethrower (Flame) / Tesla coil (Tesla) |
+| Sägewerk / Bolzenwerkstatt (Werkstatt) / Erzmine (Mine) / Zeche / Schmelze / Gießerei | Sawmill / Bolt workshop (Workshop) / Ore mine (Mine) / Colliery / Smelter / Foundry |
+| Ölpumpe (Pumpe) / Raffinerie / Kupfermine / Wickelei / Signalturm / Wartungshalle (Wartung) / Labor | Oil pump (Pump) / Refinery / Copper mine / Coil works / Signal tower / Service hall (Service) / Lab |
+| Holz / Bolzen / Erz / Kohle / Eisen / Granaten / Öl / Brandöl / Kupfer / Spulen | Wood / Bolts / Ore / Coal / Iron / Grenades / Oil / Fire oil / Copper / Coils |
+| Logistik / Industrie / Feuerkraft (Äste) | Logistics / Industry / Firepower |
 
 ## Kommandant (v1.1)
 

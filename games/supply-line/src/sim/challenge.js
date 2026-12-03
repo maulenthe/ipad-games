@@ -6,6 +6,7 @@
 //   { kind: 'maxTier', n: 2 }                 – no tower upgrade path above tier n
 //   { kind: 'maxTowers', n: 12 }              – at most n towers at any time
 import { CONFIG } from '../config.js';
+import { t } from '../i18n.js';
 
 /** Challenge of the match, or null (classic matches and maps without a challenge). */
 export function challengeOf(state) {
@@ -27,8 +28,8 @@ export function challengeIntro(state) {
   if (!c) return null;
   const text = challengeText(c);
   return state.challenge?.broken
-    ? `★ Herausforderung dieser Karte: ${text}. Diesmal ist sie verfehlt. Spiel die Karte noch einmal für den dritten Stern.`
-    : `★ Herausforderung dieser Karte: ${text}. Halte die Grenze bis zum Sieg, dann bekommst du den dritten Stern.`;
+    ? t('★ Herausforderung dieser Karte: {text}. Diesmal ist sie verfehlt. Spiel die Karte noch einmal für den dritten Stern.', { text })
+    : t('★ Herausforderung dieser Karte: {text}. Halte die Grenze bis zum Sieg, dann bekommst du den dritten Stern.', { text });
 }
 
 /** Player text of a challenge: "Höchstens 4 Depots". */
@@ -36,10 +37,10 @@ export function challengeText(c) {
   if (!c) return '';
   if (c.kind === 'maxBuilt') {
     const d = CONFIG.buildings[c.type];
-    return `Höchstens ${c.n} ${c.n === 1 ? d.name : c.plural ?? d.name}`;
+    return t('Höchstens {n} {what}', { n: c.n, what: c.n === 1 ? d.name : c.plural ?? d.name });
   }
-  if (c.kind === 'maxTier') return `Kein Turm-Ausbau über Stufe ${c.n}`;
-  if (c.kind === 'maxTowers') return `Höchstens ${c.n} Türme`;
+  if (c.kind === 'maxTier') return t('Kein Turm-Ausbau über Stufe {n}', { n: c.n });
+  if (c.kind === 'maxTowers') return t('Höchstens {n} Türme', { n: c.n });
   return '';
 }
 
