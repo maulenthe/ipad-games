@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.78.9 – 2026-12-03 · Clean-Pass: Wellen-Vorschau schlank
+- **In 2 Sekunden lesbar:** Die Wellen-Vorschau nennt oben die Welle und ihre Größe („Welle 15 · 73 Gegner“). Darunter stehen die Gegner, dann die Prognose mit einem Balken und genau ein Rat mit Preis.
+- **Details auf Antippen:** „Stärke ×1,3“, „Gegner 73 (+12)“ und eine gute Reichweite stehen jetzt hinter dem Knopf „Details: Stärke, Reichweite“ – derselbe Knopf wie im Turm-Panel. „In Reichweite“ erscheint nur noch oben, wenn sie einen Schritt verlangt (zu kurz, ein Bau oder freies Gold).
+- **Kein Rot neben Grün:** Der Bolzen-Balken zeigt eine Zahl („180 von 191“). Die rote Lücke und der helle Teil „mit Bau“ sprechen über den Balken – ohne zweite Zahl und ohne grünes ✓.
+- **Rot nur bei echter Gefahr:** Unter 5 % leer sind Prognose und Rat bernsteinfarben, ab 5 % rot.
+- **Schmaler:** Die Vorschau ist höchstens 300 px breit und verdeckt weniger Gebäude. Der Boss steht als „Dampfkoloss“ mit rotem Abzeichen „Boss“ in einer Zeile.
+- **Schilder mit Luft:** Die Schilder „Anmarsch“, „Tor“ und „Nordsteg“ am Rand sind so breit wie ihr Text, mit Abstand zum Rahmen. Das „»“ am Anmarsch ist weg – der Pfeil zeigt die Richtung.
+
 ## v0.78.8 – 2026-12-03 · Clean-Pass: eine Karte in der Bauphase
 - **Neuer Gegner an einer Stelle:** Kommt ein neuer Gegner, steht sein Rat jetzt als eine goldene Zeile direkt unter seiner Zeile in der Wellen-Vorschau, z. B. „Panzerung 4 · kostet 5 ♥ · baue „Durchschlag“ oder „Großkaliber““. Die große Tipp-Karte oben links ist weg – sie hat dasselbe gesagt und Pfad und Türme verdeckt.
 - **Lernkarte zuerst:** Ist eine Lernkarte offen (z. B. „Neu: Turm-Ausbau“), zeigt die Wellen-Vorschau nur ihre kleine Zeile unten rechts. Nach „Verstanden“ (oder einem Tipp auf die Zeile) kommt die ganze Vorschau.

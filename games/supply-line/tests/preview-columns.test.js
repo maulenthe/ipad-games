@@ -45,7 +45,7 @@ test('two fronts with a new enemy: every row fills the grid, the badge is in the
     assert.ok(seen > 0, `${mapId}: at least one row with the badge`);
   }
   // The badge is a child of the name span, not a sibling cell of the row.
-  assert.match(ui, /el\('span', \{ class: 'nm' \}, row\.name, \.\.\.\(row\.fresh \? \[el\('em', \{ class: 'new' \}, 'neu'\)\]/);
+  assert.match(ui, /el\('span', \{ class: 'nm' \}, row\.name, \.\.\.\(row\.boss \? \[el\('em', \{ class: 'new boss-tag' \}, 'Boss'\)\] : \[\]\),\s+\.\.\.\(row\.fresh \? \[el\('em', \{ class: 'new' \}, 'neu'\)\]/);
 });
 
 test('one front: no front cells', () => {

@@ -52,15 +52,17 @@ export function gateSigns(gates, box, avoid = [], view = null, hud = []) {
   for (const g of gates) {
     if (gateSeen(g.s, box, view, hud)) continue;
     let { x, y } = edgePoint(g.s, box);
+    // Art 2026-12-03 (Rostfluss W12): the sign is as wide as its text (g.halfW from main.js), else the old fixed size.
+    const hw = g.halfW ?? G.halfW;
     x = Math.max(box.l + G.inset, Math.min(box.r - G.inset, x));
-    const hits = (a) => a && !(x + G.halfW < a.left || x - G.halfW > a.right || y + G.halfH < a.top || y - G.halfH > a.bottom);
+    const hits = (a) => a && !(x + hw < a.left || x - hw > a.right || y + G.halfH < a.top || y - G.halfH > a.bottom);
     if (avoid.some((a) => a?.drop && hits(a))) continue; // under the building panel: no sign
     // QA 2026-12-01: a sign on the top or bottom edge slides along the edge past a card, never into the map.
     const flat = Math.abs(y - box.b) < 1 || Math.abs(y - box.t) < 1;
     for (const a of avoid) {
       if (a.drop || !hits(a)) continue;
       if (flat) {
-        const xs = [a.left - G.halfW - G.gap, a.right + G.halfW + G.gap]
+        const xs = [a.left - hw - G.gap, a.right + hw + G.gap]
           .filter((v) => v >= box.l + G.inset && v <= box.r - G.inset)
           .sort((p, q) => Math.abs(p - x) - Math.abs(q - x));
         if (xs.length) { x = xs[0]; continue; }
@@ -70,9 +72,9 @@ export function gateSigns(gates, box, avoid = [], view = null, hud = []) {
     }
     // Two signs on the same edge never overlap: the later one moves away from the first.
     for (const o of out) {
-      if (Math.abs(o.x - x) < 2 * G.halfW && Math.abs(o.y - y) < 2 * G.halfH + G.gap) y = o.y + (y >= o.y ? 1 : -1) * (2 * G.halfH + G.gap);
+      if (Math.abs(o.x - x) < o.halfW + hw && Math.abs(o.y - y) < 2 * G.halfH + G.gap) y = o.y + (y >= o.y ? 1 : -1) * (2 * G.halfH + G.gap);
     }
-    out.push({ route: g.route, name: g.name, kind: g.kind ?? 'gate', x, y, angle: Math.atan2(g.s.y - y, g.s.x - x) });
+    out.push({ route: g.route, name: g.name, kind: g.kind ?? 'gate', x, y, halfW: hw, angle: Math.atan2(g.s.y - y, g.s.x - x) });
   }
   return out;
 }
@@ -92,4 +94,14 @@ export function signRoutes(signs) {
 export function pierLabelX(x, halfW, l, r) {
   if (r - l <= 2 * halfW) return (l + r) / 2;
   return Math.min(Math.max(x, l + halfW), r - halfW);
+}
+
+/**
+ * Art 2026-12-03 (Rostfluss W12): half width (px) of a sign from its text – padding and border on both sides,
+ * the arrow, and the ♥ of a gate (an entrance shows only the arrow). textW: measured width of the name.
+ */
+export function signHalfW(textW, kind = 'gate') {
+  const S = CONFIG.gateSign.size;
+  const parts = 2 * (S.pad + S.border) + S.arrow + S.gap + (kind === 'entry' ? 0 : S.heart + S.gap);
+  return Math.ceil((parts + textW) / 2);
 }

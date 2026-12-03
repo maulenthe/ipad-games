@@ -51,9 +51,11 @@ function needBarEl(n) {
     ...(n.after != null ? [el('i', { class: 'add', style: `left:${pct(n.share.made)};width:${pct(n.share.after - n.share.made)}` })] : []),
     el('i', { class: 'mark', style: `left:${pct(n.share.need)}` }));
   return el('span', { class: `need-bar${n.closes ? ' closes' : ''}`, 'aria-label': `${CONFIG.goods[n.good].name} pro Minute: ${n.made} von ${n.need}` },
+    // Clean-Pass 2026-12-03 (QA): one number pair; the red gap and the light „mit Bau“ part speak through the bar
+    // (no second number, no green check mark beside a red value).
     el('span', { class: 'nb-head' }, goodIcon(n.good, 16), el('span', {}, `${CONFIG.goods[n.good].name}/min`),
-      el('b', {}, `${n.made} von ${n.need}`), el('em', {}, `−${n.gap}`),
-      ...(n.after != null ? [el('small', { class: 'nb-after' }, `mit Bau ${n.after}${n.closes ? ' ✓' : ''}`)] : [])),
+      el('b', {}, `${n.made} von ${n.need}`),
+      ...(n.after != null ? [el('small', { class: 'nb-after' }, el('i', {}), 'mit Bau')] : [])),
     track);
 }
 
@@ -372,6 +374,26 @@ export const DETAILS_LABEL = { closed: 'Details: Nachschub, Werte, Ziel ▾', op
 export const END_BUTTONS = { look: 'Karte', endless: 'Endlos', retry: 'Nochmal' };
 const END_PIC = 40;
 
+// Clean-Pass 2026-12-03 (QA): details of the wave preview behind one button.
+export const PREVIEW_MORE = { closed: 'Details: Stärke, Reichweite ▾', open: 'Details schließen ▴' };
+
+/** Clean-Pass 2026-12-03 (QA): head of the preview – „Welle 5 · 20 Läufer“ for one type, else „Welle 15 · 73 Gegner“. */
+export function previewTitle(label, items) {
+  if (!items?.length) return label;
+  const n = items.reduce((a, it) => a + it.count, 0);
+  const one = items.length === 1 ? CONFIG.enemies[items[0].type] : null;
+  return `${label} · ${n} ${one?.plural ?? 'Gegner'}`;
+}
+
+/**
+ * Clean-Pass 2026-12-03 (QA): „In Reichweite“ stands in the preview only when it asks for something – too short
+ * (red) or a step (advice, idle gold). A good or only „knapp“ reach without a step waits behind „Details“.
+ */
+export function previewCoverShown(cover, step) {
+  if (!cover) return false;
+  return !!cover.low || !!step?.advice || !!step?.gold;
+}
+
 /** QA 2026-12-02: more enemies are a warning only when the supply forecast of the next wave shows empty towers. */
 export function moreWarn(more, supply) {
   return !!more && more.ratio >= CONFIG.preview.moreRatio && !!supply?.forecast && !!(supply.short ?? !supply.ok);
@@ -552,7 +574,7 @@ export function createUI(root, handlers) {
   const gateEls = [];
   let lastGates = '';
   function setGateSigns(list) {
-    const key = list.map((g) => `${g.kind}|${g.route}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle * 20)}|${g.name}`).join(';');
+    const key = list.map((g) => `${g.kind}|${g.route}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle * 20)}|${g.name}|${g.halfW}`).join(';');
     if (key === lastGates) return;
     lastGates = key;
     while (gateEls.length < list.length) {
@@ -570,12 +592,14 @@ export function createUI(root, handlers) {
       if (!s) return;
       g.btn.dataset.route = String(s.route);
       g.btn.dataset.kind = s.kind ?? 'gate';
-      // QA 2026-12-01: an entrance sign shows » (where the enemies come in) instead of ♥ (where lives are lost).
+      // Art 2026-12-03: an entrance sign shows only the arrow (the » said the same); a gate keeps its ♥.
+      // The width follows the text (gatesign.js signHalfW), the sign is centred on its point.
       const entry = s.kind === 'entry';
       g.btn.classList.toggle('entry', entry);
-      g.mark.textContent = entry ? '»' : '♥';
+      g.mark.classList.toggle('hidden', entry);
+      g.btn.style.width = `${2 * s.halfW}px`;
       g.btn.setAttribute('aria-label', entry ? `Zum ${s.name}: hier kommen die Gegner` : `Zum ${s.name}`);
-      g.btn.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;
+      g.btn.style.transform = `translate(${Math.round(s.x - s.halfW)}px, ${Math.round(s.y)}px)`;
       g.arr.style.transform = `rotate(${s.angle}rad)`;
       if (g.name.textContent !== s.name) g.name.textContent = s.name;
     });
@@ -712,7 +736,8 @@ export function createUI(root, handlers) {
     if (!t.width || !b.width) return;
     const box = root.getBoundingClientRect();
     const room = bottomRoom({ x: t.left - box.left, y: t.top - box.top, w: t.width, h: t.height }, b.right - box.left, CONFIG.preview.tabsGap);
-    root.style.setProperty('--preview-max', `${room.preview}px`);
+    // Art 2026-12-03: at most CONFIG.preview.maxWidth wide, so the preview covers little of the map.
+    root.style.setProperty('--preview-max', `${Math.min(room.preview, CONFIG.preview.maxWidth)}px`);
     root.style.setProperty('--hint-max', `${room.hint}px`);
   }
   window.addEventListener('resize', layoutBottom);
@@ -736,6 +761,8 @@ export function createUI(root, handlers) {
   const preview = el('div', { class: 'preview hidden' });
   root.append(preview);
   let lastPreview = '';
+  let previewArgs = []; // Clean-Pass 2026-12-03: the last preview data (the „Details“ button redraws it)
+  let previewMore = false; // Clean-Pass 2026-12-03: preview details open (per page load)
   // QA 2026-12-01: only one panel on the right. While a building panel is open, the preview is one line
   // above the wave button; a tap closes the panel and shows the whole preview again.
   const miniLabel = el('b', {});
@@ -2306,8 +2333,9 @@ export function createUI(root, handlers) {
     /** more: { count, diff, ratio } from countChange (QA 2026-12-01: „Gegner 34 (+6)“, more enemies need more ammo) or null. */
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
     setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
+      previewArgs = [label, items, piers, ratio, cover, more, supply];
       const sec = cover ? Math.round(cover.seconds) : null;
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, previewMore]);
       if (key === lastPreview) return;
       lastPreview = key;
       const sum = previewSummary(items, cover, supply);
@@ -2317,39 +2345,41 @@ export function createUI(root, handlers) {
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
       const split = !!piers && piers.length > 1;
       preview.classList.toggle('split', split);
+      // Clean-Pass 2026-12-03 (QA): the head names the wave and its size once („Welle 15 · 73 Gegner“).
+      const title = previewTitle(label, items);
       const head = split
-        ? el('span', { class: 'chip head' }, el('span', { class: 'preview-label' }, label), ...piers.map((p) => el('i', {}, p)))
-        : el('span', { class: 'preview-label' }, label);
+        ? el('span', { class: 'chip head' }, el('span', { class: 'preview-label' }, title), ...piers.map((p) => el('i', {}, p)))
+        : el('span', { class: 'preview-label' }, title);
+      // Clean-Pass 2026-12-03 (QA + Art): the preview shows what to do; „In Reichweite“ only when it asks for a step.
+      // Strength, enemy growth and a good reach stand behind „Details“ (Studio rule: details on a tap).
+      const coverAct = sec != null && previewCoverShown(cover, step);
+      const coverChip = sec != null ? el('span', { class: `chip cover ${cover.level ?? (cover.low ? 'low' : 'good')}` },
+        el('span', {}, 'In Reichweite'), el('b', {}, `${sec} s`),
+        el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm`
+          : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s`
+            : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
+        // SL-041: with an ammo shortage in the forecast the supply step comes first (coverStep).
+        ...(step.advice ? [el('small', { class: 'act' }, step.text ?? COVER_ADVICE[step.advice])] : []),
+        // QA 2026-12-02: idle gold before the wave, not only in the report after the lost lives.
+        ...(step.gold ? [el('small', { class: 'act gold' }, coverGoldText(step.gold))] : [])) : null;
+      const strChip = ratio ? el('span', { class: 'chip str' },
+        el('span', { class: ratio >= CONFIG.preview.strongRatio ? 'up' : '' }, 'Stärke ', el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`)),
+        ...(more ? [el('span', { class: `cnt${moreWarn(more, supply) ? ' up' : ''}` }, 'Gegner ',
+          el('b', {}, String(more.count)), more.diff ? el('em', {}, ` (${more.diff > 0 ? '+' : '−'}${Math.abs(more.diff)})`) : '')] : []),
+        el('small', {}, moreWarn(more, supply) ? 'Mehr Gegner: mehr Munition nötig' : 'zur letzten Welle')) : null;
+      const extra = [strChip, coverAct ? null : coverChip].filter(Boolean);
       preview.replaceChildren(head,
         // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.
         // QA 2026-12-02: the badge sits in the name cell, so the front counts keep their columns.
         ...items.flatMap((it) => {
           const row = previewRow(it, piers);
           const chip = el('span', { class: `chip${row.boss ? ' is-boss' : ''}${row.fresh ? ' is-new' : ''}` }, enemyIcon(it.type),
-            el('span', { class: 'nm' }, row.name, ...(row.fresh ? [el('em', { class: 'new' }, 'neu')] : [])), el('b', {}, row.count),
+            el('span', { class: 'nm' }, row.name, ...(row.boss ? [el('em', { class: 'new boss-tag' }, 'Boss')] : []),
+              ...(row.fresh ? [el('em', { class: 'new' }, 'neu')] : [])), el('b', {}, row.count),
             ...row.fronts.map((n) => el('i', {}, n)));
           // Clean-Pass 2026-12-03 (QA): what the new type does and its counter, once, under its row.
           return it.line ? [chip, el('small', { class: 'new-line' }, it.line)] : [chip];
         }),
-        // QA: one glance tells whether the next wave is much stronger than the last one.
-        // QA 2026-12-01: the strength counts HP only; the enemy count tells whether the ammo will last.
-        // QA 2026-12-02: „Mehr Gegner: mehr Munition nötig“ only when the supply forecast says the ammo will not last.
-        ...(ratio ? [el('span', { class: 'chip str' },
-          el('span', { class: ratio >= CONFIG.preview.strongRatio ? 'up' : '' }, 'Stärke ', el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`)),
-          ...(more ? [el('span', { class: `cnt${moreWarn(more, supply) ? ' up' : ''}` }, 'Gegner ',
-            el('b', {}, String(more.count)), more.diff ? el('em', {}, ` (${more.diff > 0 ? '+' : '−'}${Math.abs(more.diff)})`) : '')] : []),
-          el('small', {}, moreWarn(more, supply) ? 'Mehr Gegner: mehr Munition nötig' : 'zur letzten Welle'))] : []),
-        // QA 2026-12-01: time in reach on the weakest route, not the share of the path (towers at a junction count for every route).
-        // QA 2026-12-01: three levels – red below coverLowSeconds, orange below the guide value with advice, green from it.
-        ...(sec != null ? [el('span', { class: `chip cover ${cover.level ?? (cover.low ? 'low' : 'good')}` },
-          el('span', {}, 'In Reichweite'), el('b', {}, `${sec} s`),
-          el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm`
-            : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s`
-              : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
-          // SL-041: with an ammo shortage in the forecast the supply step comes first (coverStep).
-          ...(step.advice ? [el('small', { class: 'act' }, step.text ?? COVER_ADVICE[step.advice])] : []),
-          // QA 2026-12-02: idle gold before the wave, not only in the report after the lost lives.
-          ...(step.gold ? [el('small', { class: 'act gold' }, coverGoldText(step.gold))] : []))] : []),
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show
@@ -2361,7 +2391,12 @@ export function createUI(root, handlers) {
             el('small', { class: 'act' }, supply.hint))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
             el('b', {}, supply.text), ...restEl(supply.rest), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
-            ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []));
+            ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),
+        ...(coverAct ? [coverChip] : []),
+        ...(extra.length ? [el('button', { class: 'btn pmore', 'aria-expanded': String(previewMore),
+          onclick: () => { previewMore = !previewMore; lastPreview = ''; this.setPreview(...previewArgs); } },
+        previewMore ? PREVIEW_MORE.open : PREVIEW_MORE.closed)] : []),
+        ...(previewMore ? extra : []));
       preview.classList.remove('hidden');
       layoutBottom();
     },

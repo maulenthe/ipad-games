@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.8',
+  version: '0.78.9',
 };
 
 export const CONFIG = {
@@ -85,7 +85,8 @@ export const CONFIG = {
   // halfW/halfH: half size of the sign in px (style.css .gate-sign), gap: px to an open card or another sign,
   // inset: px the sign stays inside the alarm box at the sides.
   // seenMargin (QA 2026-12-01): px – a gate this far inside the screen and off every HUD element counts as seen (no sign).
-  gateSign: { name: 'Tor', entryName: 'Anmarsch', halfW: 62, halfH: 22, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02)
+  // Art 2026-12-03: the sign width comes from its text (signHalfW): size = padding, border, arrow, ♥, gaps (css px); halfW is the fallback.
+  gateSign: { name: 'Tor', entryName: 'Anmarsch', halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02)
   // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
   // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
   // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.
@@ -215,17 +216,17 @@ export const CONFIG = {
 
   // --- Enemies -------------------------------------------------------------
   enemies: {
-    runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, hint: 'Der Standardgegner.' },
-    swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, hint: 'Schnell und zahlreich. Fällt mit 1 Bolzen, braucht aber viel Munition.' },
+    runner: { name: 'Läufer', hp: 22, speed: 1.35, gold: 4, leak: 1, radius: 0.28, plural: 'Läufer', hint: 'Der Standardgegner.' },
+    swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, plural: 'Schwärme', hint: 'Schnell und zahlreich. Fällt mit 1 Bolzen, braucht aber viel Munition.' },
     // armor: subtracted from every hit (VISION §7), at least combat.minDamage gets through.
-    flyer: { name: 'Flieger', hp: 16, speed: 1.6, gold: 4, leak: 1, radius: 0.27, air: true, hint: 'Fliegt und ist schneller als ein Läufer.' },
-    shield: { name: 'Schildträger', hp: 24, speed: 1.1, gold: 6, leak: 1, radius: 0.3, shield: 30, hint: 'Sein Schild schluckt die ersten 30 Schaden (wächst mit der Welle).' },
+    flyer: { name: 'Flieger', hp: 16, speed: 1.6, gold: 4, leak: 1, radius: 0.27, air: true, plural: 'Flieger', hint: 'Fliegt und ist schneller als ein Läufer.' },
+    shield: { name: 'Schildträger', hp: 24, speed: 1.1, gold: 6, leak: 1, radius: 0.3, shield: 30, plural: 'Schildträger', hint: 'Sein Schild schluckt die ersten 30 Schaden (wächst mit der Welle).' },
     // heal: share of max HP per second for every other enemy within healRange (not itself).
-    healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, hint: 'Heilt Gegner in seiner Nähe.' },
+    healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, plural: 'Heiler', hint: 'Heilt Gegner in seiner Nähe.' },
     // Bosses (VISION §7): huge, armoured, release a swarm when they fall.
     colossus: { name: 'Dampfkoloss', hp: 220, speed: 0.55, gold: 120, leak: 5, radius: 0.62, armor: 4, boss: true, spawnOnDeath: [['swarm', 12]], hint: 'Boss: riesig, Panzerung 4, kostet 5 Leben. Lässt beim Tod 12 Schwärme frei.' },
     leviathan: { name: 'Eiserner Leviathan', hp: 450, speed: 0.45, gold: 300, leak: 10, radius: 0.78, armor: 6, boss: true, spawnOnDeath: [['swarm', 24], ['beetle', 4]], hint: 'Endboss: Panzerung 6, kostet 10 Leben. Lässt beim Tod 24 Schwärme und 4 Panzerkäfer frei.' },
-    beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben.' },
+    beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, plural: 'Panzerkäfer', hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben.' },
   },
   combat: {
     minDamage: 1, // armour never blocks a hit completely
@@ -675,6 +676,9 @@ export const CONFIG = {
     idleTowers: 2,
     // QA 2026-12-03 (Kupferschlucht W8): a forecast with lost lives names the lives left; red and bold from this few on.
     tightLives: 2,
+    // Art 2026-12-03 (Rostfluss W12): a forecast with empty towers is amber below this share (%), red from it.
+    forecastLowShare: 5,
+    maxWidth: 300, // Art 2026-12-03: the preview covers little of the map (css px)
     dryMarkSeconds: 7, // Spielgefühl: a tap on the supply line marks the towers that stood empty this long (s)
     // Clean-Pass 2026-12-03 (QA): a new enemy type gets one line under its row (traits from its values + counter).
     trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', leak: 'kostet {n} ♥' } },

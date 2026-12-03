@@ -67,7 +67,7 @@ export function previewRow({ type, count, byRoute, fresh }, piers = null) {
   return {
     boss: !!def.boss,
     fresh: !!fresh,
-    name: def.boss ? `Boss: ${def.name}` : def.name,
+    name: def.name, // Clean-Pass 2026-12-03: „Boss“ is a red badge beside the name (the name stays one line)
     count: `×${count}`,
     fronts: split ? piers.map((p, r) => String(byRoute?.[r] ?? 0)) : [],
   };
@@ -137,6 +137,15 @@ export function forecastLine(f) {
   // demand line below („Braucht ca. 134 Bolzen/min, du machst 60“).
   if (f.lost != null) return `Prognose: ${f.lost} % leer`;
   return `Prognose: ${f.count > 1 ? `${f.count} Türme` : '1 Turm'} leer`;
+}
+
+/**
+ * Art 2026-12-03 (Rostfluss W12): colour of a forecast without lost lives. Green when the supply holds; amber
+ * („fair“) below CONFIG.preview.forecastLowShare % empty, red („low“) from it or without a share.
+ */
+export function forecastLevel(f) {
+  if (!f || f.ok) return null;
+  return f.lost != null && f.lost < CONFIG.preview.forecastLowShare ? 'fair' : 'low';
 }
 
 /**

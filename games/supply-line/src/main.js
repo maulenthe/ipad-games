@@ -1,6 +1,7 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
 import { CONFIG, GAME } from './config.js';
+import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { depotView } from './depotview.js';
 import { applyAction, refundFor } from './sim/actions.js';
@@ -13,7 +14,7 @@ import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countCha
 import { createLoop, simSpeed } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy, forecastLine, needBar, livesCause, livesLeft, FORECAST_OK_HINT } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, forecastLevel, needBar, livesCause, livesLeft, FORECAST_OK_HINT } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -31,7 +32,7 @@ import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } fro
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
-import { gateSigns, gateName, entryName, signRoutes } from './gatesign.js';
+import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
@@ -1366,7 +1367,8 @@ function supplyPreview(st) {
       return { ok: false, short: !f.ok, lives: f.lives, rest: livesLeft(f, st.lives), level: 'low', text: forecastLine(f), cause, hint: f.ok ? null : hint,
         need, show: !f.ok && !!f.list?.length, forecast: true };
     }
-    return { ok: f.ok, short: !f.ok, level: f.level ?? null, text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true };
+    // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
+    return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true };
   }
   const c = supplyCheck(st);
   if (!c) return null;
@@ -1474,6 +1476,19 @@ function glideToEntry(route) {
 }
 
 let entrySigned = []; // routes whose entrance has an edge sign (updateGateSigns)
+// Art 2026-12-03 (Rostfluss W12): text width of a gate sign (bold 14 px like .gate-sign), cached per name.
+const signWidths = new Map();
+let signCtx = null;
+function signTextW(name) {
+  let w = signWidths.get(name);
+  if (w == null) {
+    signCtx ??= document.createElement('canvas').getContext('2d');
+    signCtx.font = `800 14px ${THEME.font}`;
+    w = Math.ceil(signCtx.measureText(name).width);
+    signWidths.set(name, w);
+  }
+  return w;
+}
 /** QA 2026-12-01 (Eisenkessel): a sign at the screen edge for every gate off screen (src/gatesign.js). */
 function updateGateSigns() {
   if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); entrySigned = []; return; }
@@ -1484,6 +1499,7 @@ function updateGateSigns() {
     .filter((g) => g.route !== alarm.showing);
   // QA 2026-12-01 (Kupferschlucht): the entrance gets a sign, too, so the player sees where the enemies come from.
   for (const e of entriesOf(map)) gates.push({ route: e.route, name: entryName(map, e.route), kind: 'entry', s: worldToScreen(cam, e.x * T, e.y * T) });
+  for (const g of gates) g.halfW = signHalfW(signTextW(g.name), g.kind);
   const A = CONFIG.alarm.inset;
   const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
   const signs = gateSigns(gates, box, ui.cardRects(), { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, ui.hudRects());
