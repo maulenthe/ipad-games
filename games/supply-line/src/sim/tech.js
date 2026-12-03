@@ -132,10 +132,10 @@ export function nextDepotStage(b) {
 /** { ok } or { ok: false, reason } – whether depot b can be upgraded now (incl. gold). */
 export function checkDepotUpgrade(state, b) {
   const next = nextDepotStage(b);
-  if (!next) return { ok: false, reason: 'Höchste Stufe erreicht' };
+  if (!next) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
   // Balance 2026-12-02: a campaign map without „Depot III“ stops depots at stage II.
-  if (!techAllowed(state, next.tech)) return { ok: false, reason: 'Höchste Stufe auf dieser Karte' };
-  if (!hasTech(state, next.tech)) return { ok: false, reason: `Erforsche zuerst „${TECH.nodes[next.tech].name}“` };
-  if (state.gold < next.cost) return { ok: false, reason: `Nicht genug Gold (${next.cost} benötigt)` };
+  if (!techAllowed(state, next.tech)) return { ok: false, reason: t('Höchste Stufe auf dieser Karte'), rule: 'max' };
+  if (!hasTech(state, next.tech)) return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: TECH.nodes[next.tech].name }) };
+  if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }) };
   return { ok: true };
 }

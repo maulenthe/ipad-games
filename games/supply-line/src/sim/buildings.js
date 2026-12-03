@@ -1,5 +1,6 @@
 // Building creation and placement rules.
 import { CONFIG } from '../config.js';
+import { t } from '../i18n.js';
 import { getMap, TERRAIN, TERRAIN_NAMES } from './map.js';
 import { getNetwork, def } from './network.js';
 import { hasTech, techAllowed, terrainUnused } from './tech.js';
@@ -75,29 +76,33 @@ export function buildingAt(state, col, row) {
  */
 export function checkPlacement(state, type, col, row) {
   const d = def(type);
-  if (!d || d.fixed) return { ok: false, reason: 'Unbekanntes Gebäude' };
+  if (!d || d.fixed) return { ok: false, reason: t('Unbekanntes Gebäude') };
   const stage = learnBlock(state, type);
   if (stage) return { ok: false, reason: stage.locked };
-  if (!isUnlocked(state, type)) return { ok: false, reason: `Erforsche zuerst „${CONFIG.tech.nodes[d.tech].name}“` };
+  if (!isUnlocked(state, type)) return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: CONFIG.tech.nodes[d.tech].name }) };
   const map = getMap(state.mapId);
-  const t = map.terrainAt(col, row);
-  if (t < 0) return { ok: false, reason: 'Außerhalb der Karte' };
-  if (t === TERRAIN.path) return { ok: false, reason: 'Auf dem Pfad kannst du nicht bauen' };
-  if (t === TERRAIN.water) return { ok: false, reason: 'Im Wasser kannst du nicht bauen' };
-  if (t === TERRAIN.bridge) return { ok: false, reason: 'Auf der Brücke kannst du nicht bauen' };
-  if (buildingAt(state, col, row)) return { ok: false, reason: 'Das Feld ist belegt' };
+  const ter = map.terrainAt(col, row);
+  if (ter < 0) return { ok: false, reason: t('Außerhalb der Karte') };
+  if (ter === TERRAIN.path) return { ok: false, reason: t('Auf dem Pfad kannst du nicht bauen') };
+  if (ter === TERRAIN.water) return { ok: false, reason: t('Im Wasser kannst du nicht bauen') };
+  if (ter === TERRAIN.bridge) return { ok: false, reason: t('Auf der Brücke kannst du nicht bauen') };
+  if (buildingAt(state, col, row)) return { ok: false, reason: t('Das Feld ist belegt') };
   if (d.terrain) {
-    if (t !== TERRAIN[d.terrain]) return { ok: false, reason: `${d.name} nur auf ${terrainLabel(d.terrain)}` };
-  } else if (t !== TERRAIN.ground && !terrainUnused(state, TERRAIN_NAMES[t])) {
-    return { ok: false, reason: `Rohstofffeld (${terrainLabel(TERRAIN_NAMES[t])}). Baue hier nur das passende Rohstoffgebäude.` };
+    if (ter !== TERRAIN[d.terrain]) return { ok: false, reason: t('{name} nur auf {terrain}', { name: d.name, terrain: terrainLabel(d.terrain) }) };
+  } else if (ter !== TERRAIN.ground && !terrainUnused(state, TERRAIN_NAMES[ter])) {
+    return { ok: false, reason: t('Rohstofffeld ({terrain}). Baue hier nur das passende Rohstoffgebäude.', { terrain: terrainLabel(TERRAIN_NAMES[ter]) }) };
   }
   if (!getNetwork(state).covered(col, row)) {
-    return { ok: false, reason: 'Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.' };
+    return { ok: false, reason: t('Außerhalb des Netzes. Baue zuerst ein Depot in der Nähe.') };
   }
   return { ok: true };
 }
 
-const TERRAIN_LABELS = { water: 'Wasser', bridge: 'Brücke', forest: 'Wald', ore: 'Erzader', coal: 'Kohleflöz', oil: 'Ölquelle', copper: 'Kupferader', ground: 'Boden' };
+// English step 11: in the page language (fixed for the page view); English in lower case inside the sentence.
+const TERRAIN_LABELS = {
+  water: t('Wasser'), bridge: t('Brücke'), forest: t('Wald'), ore: t('Erzader'), coal: t('Kohleflöz'), oil: t('Ölquelle'),
+  copper: t('Kupferader'), ground: t('Boden'),
+};
 export function terrainLabel(name) {
   return TERRAIN_LABELS[name] ?? name;
 }

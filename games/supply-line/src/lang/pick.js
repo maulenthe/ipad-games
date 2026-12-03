@@ -11,7 +11,7 @@ export function pickLang({ search = '', stored = null, device = '', released = f
   const q = new URLSearchParams(search || '').get('lang');
   if (LANGS.includes(q)) return q;
   if (LANGS.includes(stored)) return stored;
-  if (!released) return 'de';
+  if (!released || !device) return 'de'; // no device language (Node tests): the German source
   return /^de\b/i.test(device || '') ? 'de' : 'en';
 }
 
@@ -19,7 +19,8 @@ export function pickLang({ search = '', stored = null, device = '', released = f
 export function langInputs(slug, storage = persistentStorage) {
   const out = { search: '', stored: null, device: '' };
   try { out.search = globalThis.location?.search ?? ''; } catch { /* ignore */ }
-  try { out.device = globalThis.navigator?.language ?? ''; } catch { /* ignore */ }
+  // Node has navigator.language too (en-US): read the device only in a page, so the tests stay German.
+  try { if (globalThis.document) out.device = globalThis.navigator?.language ?? ''; } catch { /* ignore */ }
   try {
     const raw = storage.getItem(`${slug}:meta`);
     if (raw) out.stored = JSON.parse(raw)?.lang ?? null;

@@ -6,8 +6,10 @@ import { CONFIG } from '../src/config.js';
 
 test('tips are a switch with their state', () => {
   const on = settingsModel({ tipsOn: true });
-  assert.deepEqual(on.toggles, [{ id: 'tips', label: 'Tipps', on: true }]);
-  assert.equal(settingsModel({ tipsOn: false }).toggles[0].on, false);
+  // v0.93.0: English is released – the language switch stands first, then the tips.
+  assert.deepEqual(on.toggles.map((r) => r.id), ['lang', 'tips']);
+  assert.deepEqual(on.toggles[1], { id: 'tips', label: 'Tipps', on: true });
+  assert.equal(settingsModel({ tipsOn: false }).toggles[1].on, false);
   assert.deepEqual(on.choices.map((c) => c.label), [CONFIG.settings.on, CONFIG.settings.off]);
 });
 
