@@ -6,6 +6,8 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 03.12. · SLC-007 auf `codex/sl-c007` vorbereitet: Bildschirmprüfung mit 96 Zuständen und Befundliste.
+
 - 03.12. · SLC-006 auf `codex/sl-c006` vorbereitet. Kartenansicht nach Spielende zeigt nur Statistik-Knopf; nächstes Item SLC-007.
 
 - 03.12. · SLC-005 auf `codex/sl-c005` vorbereitet. Endlos zeigt die laufende Welle, Rekorde zählen gehaltene Wellen. Nächstes Item SLC-006.
@@ -21,8 +23,7 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/modifiers-ui.js`, `tests/modifiers-ui.test.js` (SLC-002)
-- Nächster Lauf: `src/feedback.js` und sein Test (neu, SLC-004).
+- `tests/screen-check.mjs` (SLC-007).
 
 Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`):
 Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifiers`-Block, ein Aufruf, ein Knopf). Vor dem PR auf das neueste `main` rebasen.
@@ -33,8 +34,6 @@ Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte ko
 Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-011, SLC-004 bis SLC-007, dann SLC-003.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
-- [ ] **SLC-007 Bildschirm-Prüfung.** Prüfskript unter `games/supply-line/tests/` (Browser wie `scripts/smoke.mjs`, keine neuen Pakete) geht alle Bildschirme durch: Hauptmenü, Kartenwahl, Tutorial 1–10, Start jeder Karte, Bauphase, Welle, Forschung, Talente, Sieg, Niederlage, Einstellungen – bei 1180 × 820 und 1366 × 1024, Deutsch und Englisch.
-  Prüft: nichts ragt aus dem Bild, keine Überlappung mit der Kopfleiste, Tap-Ziele ≥ 44 px, kein abgeschnittener Text. Befunde als Liste in die PR-Beschreibung (der CEO verteilt sie). Der Screenshot-Satz ist die Basis der Store-Screenshots. `scripts/` nicht ändern, den CI-Anschluss macht der CEO.
 
 Danach v1.3 Wiederspielwert:
 
@@ -62,6 +61,8 @@ Nie in der Dauerspur: Kampagnen-Balance, Tutorial, neue Systeme, Dateien unter C
 
 
 ## Erledigt
+
+- [x] **SLC-007 Bildschirm-Prüfung.** 96 Zustände mit Screenshots und maschinenlesbarer Befundliste.
 
 - [x] **SLC-006 Nach dem Ende nur, was noch geht.** Kartenansicht ohne Bau- und Spielsteuerung, Rückkehr zur Statistik.
 
