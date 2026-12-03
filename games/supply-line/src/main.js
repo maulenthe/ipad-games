@@ -5,12 +5,13 @@ import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { depotView } from './depotview.js';
 import { factoryView } from './factoryview.js';
+import { offeredDepth } from './techview.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
-import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -733,6 +734,7 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 function techModel() {
   const T = CONFIG.tech;
   const ids = Object.keys(T.nodes).filter((id) => techAllowed(state, id));
+  const offered = new Set(ids);
   return {
     fp: Math.floor(state.fp),
     labs: state.buildings.filter((b) => b.type === 'lab').length, // SL-031: no lab → the panel shows the next step
@@ -756,7 +758,8 @@ function techModel() {
         else if (st === 'soon') reason = `Kommt mit ${n.soon}.`;
         return {
           id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason,
-          depth: techDepth(id), requires: n.requires.filter((r) => ids.includes(r)),
+          // Clean-Pass 2026-12-03 (Art): depth from the offered prerequisites – a node never floats below a gap without a line.
+          depth: offeredDepth(id, T.nodes, offered), requires: n.requires.filter((r) => ids.includes(r)),
           // FP still missing (poor) – shown as "noch 40 FP" on the node
           missing: st === 'poor' ? Math.max(0, Math.ceil(n.cost - state.fp)) : 0,
         };

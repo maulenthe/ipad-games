@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.78.15 – 2026-12-03 · Clean-Pass: Forschung
+- **Jede Zahl einmal:** Ein Knoten zeigt nur seinen Preis („120 FP“). In Messing kannst du ihn bezahlen, in Grau noch nicht. Was fehlt, steht nur auf dem Knopf: „Noch 108 FP“. Der Chip „Zu wenig FP“ und die Zeile „Dir fehlen …“ sind weg.
+- **Alle Knoten gleich gebaut:** Kreis, Name, eine Preis-Zeile. Erforscht = grüner Kreis mit Häkchen, ohne Preis. Gesperrt = blasser Kreis mit Schloss (kein gestrichelter Rand mehr). Der gewählte Knoten hat einen Messing-Ring statt einer Karte.
+- **Klare Linien:** Alle Verbindungen sind durchgezogen, grau offen und grün erforscht. Ein Knoten steht nicht mehr allein in Reihe 2, wenn seine Voraussetzung auf der Karte schon da ist (Eisenkessel: „Wartung“ neben „Depot II“).
+- Die Detail-Karte zeigt „Braucht: …“ nur, wenn es eine Voraussetzung gibt.
+
 ## v0.78.14 – 2026-12-03 · Clean-Pass: Fabrik-Panel als Bild
 - **Auf einen Blick:** Tippst du auf eine Fabrik, siehst du ihr Rezept als eine Bild-Zeile: [Erz ▬ 4/4] + [Kohle ▬ 0/4] → [Eisen ▬ 0/6]. Jedes Lager hat einen Balken.
 - **Was fehlt, ist rot:** Wartet die Fabrik auf ein Gut, ist sein Balken rot. Ein volles Ausgangslager ist bernsteinfarben (niemand holt ab).

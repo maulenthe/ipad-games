@@ -10,6 +10,7 @@ import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, starRows, starHead } from './campaign.js';
 import { nodeMark } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
+import { techNodeView } from './techview.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1880,8 +1881,8 @@ export function createUI(root, handlers) {
           const ctx = c.getContext('2d');
           ctx.scale(2, 2);
           drawTechIcon(ctx, n.id, 22, 22, 42);
-          // QA 2026-12-01: price and rest with their unit – „120 FP“ and below „noch 21 FP“.
-          const foot = n.state === 'done' ? ['✓'] : n.state === 'poor' ? [`${n.cost} FP`, el('span', { class: 'rest' }, `noch ${n.missing} FP`)] : n.state === 'soon' ? ['bald'] : [`${n.cost} FP`];
+          // Clean-Pass 2026-12-03 (Art): one price line (brass = affordable, grey = not yet), none when researched.
+          const v = techNodeView(n);
           const b = el('button', {
             class: `tnode ${n.state}${n.id === picked ? ' picked' : ''}${n.id === fresh ? ' fresh' : ''}`,
             'aria-label': `${n.name}: ${STATE_TAG[n.state]}`,
@@ -1889,7 +1890,7 @@ export function createUI(root, handlers) {
           },
           el('span', { class: 'disc' }, c, n.state === 'locked' || n.state === 'soon' ? el('i', { class: 'lock' }, '🔒') : n.state === 'done' ? el('i', { class: 'tick' }, '✓') : ''),
           el('b', {}, n.name),
-          el('small', {}, ...foot));
+          el('small', { class: v.footTone }, v.foot));
           nodeEls.set(n.id, b);
           return b;
         })));
@@ -1908,26 +1909,26 @@ export function createUI(root, handlers) {
       const ctx = c.getContext('2d');
       ctx.scale(2, 2);
       drawTechIcon(ctx, n.id, 28, 28, 54);
-      const label = n.state === 'done' ? 'Erforscht ✓' : `Erforschen · ${n.cost} FP`;
+      // Clean-Pass 2026-12-03 (Art): the button carries the state („Erforschen · 120 FP“ or „Noch 108 FP“);
+      // no state chip, no „Dir fehlen …“ line, the prerequisite line only when there is one.
+      const v = techNodeView(n);
       const action = el('button', {
-        class: `btn ${n.state === 'ok' ? 'primary' : ''}`,
+        class: `btn ${v.button.ok ? 'primary' : 'off'}`,
         onclick: () => {
-          if (n.state !== 'ok') { showToast(n.reason || STATE_TAG[n.state]); return; }
+          if (!v.button.ok) { if (n.reason) showToast(n.reason); return; }
           const err = handlers.onResearch(n.id);
           if (err) showToast(err); else openTech(n.id, n.id);
         },
-      }, label);
-      if (n.state !== 'ok') action.classList.add('off');
+      }, v.button.label);
       const reqLine = n.requires.length
         ? el('span', { class: 'req' }, 'Braucht: ', ...n.requires.map((r) => el('em', { class: byId.get(r)?.state === 'done' ? 'met' : '' }, byId.get(r)?.name ?? r)))
-        : el('span', { class: 'req' }, 'Keine Voraussetzung');
+        : '';
       detail = el('div', { class: `tdetail ${n.state}` },
         el('span', { class: 'disc big' }, c),
         el('div', { class: 'txt' },
-          el('div', { class: 'tname' }, el('b', {}, n.name), el('span', { class: `tag ${n.state}` }, STATE_TAG[n.state])),
+          el('div', { class: 'tname' }, el('b', {}, n.name)),
           el('p', {}, n.desc),
-          reqLine,
-          n.reason && n.state !== 'locked' ? el('span', { class: 'why' }, n.reason) : ''), // locked: the "Braucht" line says it
+          reqLine),
         action);
     }
 
@@ -1964,7 +1965,8 @@ export function createUI(root, handlers) {
           const my = (y1 + y2) / 2;
           const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           p.setAttribute('d', `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`);
-          const st = byId.get(r).state === 'done' ? (node.state === 'done' ? 'done' : 'open') : 'shut';
+          // Clean-Pass 2026-12-03 (Art): every line solid – patina green when both are researched, grey otherwise.
+          const st = byId.get(r).state === 'done' && node.state === 'done' ? 'done' : 'shut';
           p.setAttribute('class', `${st}${branchOf.get(r) !== branchOf.get(node.id) ? ' far' : ''}`);
           svg.append(p);
         }

@@ -1,0 +1,28 @@
+// Clean-Pass 2026-12-03 (Art, Forschung): every number once. A node shows its price in one line (none when researched),
+// the button of the detail card carries the state („Erforschen · 120 FP“ or „Noch 108 FP“). No state chip, no extra line.
+// Pure: no DOM, no state access.
+
+/**
+ * n: node of techModel() – { state: 'done' | 'ok' | 'poor' | 'locked' | 'soon', cost, missing, reason, requires }
+ * Returns {
+ *   foot: price line under the node ('' when researched), footTone: 'afford' | 'short' | '',
+ *   button: { label, ok } for the detail card,
+ * }
+ */
+export function techNodeView(n) {
+  const foot = n.state === 'done' ? '' : n.state === 'soon' ? 'bald' : `${n.cost} FP`;
+  const footTone = n.state === 'ok' ? 'afford' : n.state === 'done' ? '' : 'short';
+  let label;
+  if (n.state === 'done') label = 'Erforscht ✓';
+  else if (n.state === 'ok') label = `Erforschen · ${n.cost} FP`;
+  else if (n.state === 'poor') label = n.missing > 0 ? `Noch ${n.missing} FP` : (n.reason || 'Nicht möglich').replace(/\.$/, '');
+  else if (n.state === 'locked') label = '🔒 Gesperrt';
+  else label = 'Bald';
+  return { foot, footTone, button: { label, ok: n.state === 'ok' } };
+}
+
+/** Depth of a node in the tree from the prerequisites this map offers (a given chain does not push a node down). */
+export function offeredDepth(id, nodes, offered) {
+  const req = (nodes[id]?.requires ?? []).filter((r) => offered.has(r));
+  return req.length ? 1 + Math.max(...req.map((r) => offeredDepth(r, nodes, offered))) : 0;
+}

@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.14',
+  version: '0.78.15',
 };
 
 export const CONFIG = {
