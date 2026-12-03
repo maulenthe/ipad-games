@@ -28,6 +28,7 @@ Ziel: Nach der Kampagne will der Spieler weiter Endlos spielen, weil er neue Zie
   Wirkung über dieselben Stellen wie die Talente (`sim/talents.js` als Muster). Modifikatoren wirken **ab Welle 1** und bleiben im Endlos aktiv (CEO, 03.12., nach Balance-Messung). Tests: jede Wirkung, Faktor, Bot-Test (`BRIDGE_R`, Rostfluss): Jeder Modifikator kostet mindestens 1 Welle; mit jedem Modifikator erreicht der Hauptbot auf allen 5 Karten mindestens Welle 12 (Messung in `BALANCE.md`).
 - [ ] **SLC-002 Auswahl vor dem Start der Partie.** In der Kartenwahl, vor dem Start (nicht nach dem Sieg): Karten mit Icon, Wirkung in Zahlen, Punkte-Faktor. Summe der Faktoren sichtbar. Tap-Ziele ≥ 44 px. Kein Modifikator = normales Endlos.
 - [ ] **SLC-003 Punkte und Rekorde.** Punkte = erreichte Welle × Faktor. Rekord je Karte, Schwierigkeit und Punkte (Erweiterung von `records.js`, alte Rekorde bleiben gültig). Rekord-Übersicht im Hauptmenü, neuer Rekord im Endfenster gefeiert.
+  Endlos-Boden (QA, 03.12.): Die erste Endlos-Welle ist nie schwächer als die Boss-Welle der Karte (Stärke und Anzahl ≥ ×1,0), danach steigend (`CONFIG.waves.endless`). Sonst zählen Gratis-Wellen als Punkte. Test: Welle Boss+1 ≥ Boss-Welle.
 
 Texte: Nutze das Sprachmodul von Claude (`src/i18n.js`, kommt als Auftrag „Deutsch und Englisch“), sobald es auf `main` liegt, und liefere Deutsch und Englisch. Bis dahin Texte in `CONFIG.modifiers`.
 Danach vergibt der CEO die nächste Spur (vermutlich App-Vorbereitung: App-Speicher, optionale Freischaltung, Store-Screenshots per Playwright).
