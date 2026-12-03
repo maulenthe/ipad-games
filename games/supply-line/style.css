@@ -1147,8 +1147,10 @@ textarea {
 .preview .chip.supply.go { pointer-events: auto; min-height: 44px; align-items: baseline; width: 100%; box-sizing: border-box;
   border: none; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left;
   padding: 5px 0 0; touch-action: manipulation; cursor: pointer; }
-.preview .chip.supply.go b { flex: 1; min-width: 0; white-space: normal; } /* Clean-Pass 2026-12-03: a long head wraps, never runs under „Zeigen ›“ */
-.preview .chip.supply.go .sgo { margin-left: auto; color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
+/* Clean-Pass 2026-12-03 (Art, Eisenkessel W12): the head stays one line, „Zeigen ›“ right-aligned in the same line –
+   built like the warning card. .sgo must not take the generic `.chip span { flex: 1 }` (it took half the row). */
+.preview .chip.supply.go b { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview .chip.supply.go .sgo { flex: 0 0 auto; margin-left: auto; color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .preview .chip.supply.go:active { filter: brightness(1.2); }
 .build-btn.locked .blim { display: none; }
 /* QA 2026-12-02: supply forecast – demand against the chain, then the one step. */

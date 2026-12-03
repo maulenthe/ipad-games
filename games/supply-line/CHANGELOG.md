@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.89.1 – 2026-12-03 · Prognose in einer Zeile
+- **Die Prognose in der Wellen-Vorschau steht in einer Zeile.** „Prognose: Niederlage“ bricht nicht mehr um, „Zeigen ›“ steht rechtsbündig in derselben Zeile – so wie bei der Warn-Karte unten links. Auch auf Englisch („Forecast: 4 of 20 ♥ left“).
+
 ## v0.89.0 – 2026-12-03 · Englisch, Schritt 8: Wellen-Vorschau, Banner und Meldungen
 - **Die aufgeklappte Wellen-Vorschau spricht Englisch:** Prognose („Forecast: supply holds“, „Forecast: 4 of 20 ♥ left“, „Forecast: 16 % empty“), Grund und Rat („Supply holds · too little firepower: build one more crossbow at the path“), der Bedarfsbalken („Bolts/min 60 of 90“, „with build“), „In range“, „Strength“, „Enemies“ und „Details: strength, range ▾“.
 - **Das Banner zum Wellenstart** sagt „Wave 4“.
