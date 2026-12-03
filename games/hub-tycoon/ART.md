@@ -52,6 +52,16 @@ Optionaler **Nachtmodus** später (dunkles Kartenpapier), nicht im ersten Releas
 - Ein-/Aussteigen: Symbole gleiten ins Flugzeug, kleines Häkchen bei Ankunft.
 - Wochenwechsel: dezentes Band oben („Woche 14“), Monatsbilanz als ruhiges Panel.
 
+### Bewegung seit v0.41 (Richtung 2.0)
+
+Jede Bewegung trägt eine Information. Werte stehen in `CONFIG.ui`.
+
+- **Kondensstreifen:** weiß, 5 Segmente, 20 % der Route hinter dem Flugzeug. Zeigt Flugrichtung und Tempo.
+- **Steigflug:** Das Flugzeug wächst bis zur Mitte des Flugs um 30 % und sinkt vor der Landung.
+- **Erlös:** Bei der Landung steigt eine goldene Münze mit dem Betrag 26 px über die Stadt und verblasst in 2,4 Sekunden.
+- **Ungeduld:** Wartende Figuren hüpfen 3 px, sobald das Terminal zu 70 % voll ist. Bei `prefers-reduced-motion` stehen sie still.
+- **Lob:** Meilensteine und Boni erscheinen als helle Meldung mit goldenem Rand (5 Sekunden).
+
 ## Audio
 
 Gestrichen (Entscheidung des Gesellschafters, 2026-11-29). Baue kein Audio.

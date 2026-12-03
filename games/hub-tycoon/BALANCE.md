@@ -2,27 +2,38 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-03 – v0.41.0 „Richtung 2.0“ (CEO-Push, neue Wirtschaft)
+
+Alle älteren Messungen unten gelten für die alte Wirtschaft (bis v0.34.2) und sind nur noch Geschichte.
+Bots: `tests/bots.js` (echte Sekunden bei 1×). Prüfung: `tests/first-minutes.test.js`.
+
+| Messung (Freies Spiel, 1×) | v0.34.2 | v0.41.0 |
+|---|---|---|
+| Flug Berlin–Paris | 102 s (Kapitel 1), 11,5 s (frei) | 6,4 s |
+| Erste Landung nach dem Start | 109 s (Kapitel 1) | 3 bis 8 s |
+| Erste Woche mit Gewinn | nie in 10 Minuten | nach 56 s |
+| Zweites Flugzeug (aktiver Bot) | – (Geld für 8 Flugzeuge ab Sekunde 0, jedes mit Verlust) | nach 86 s |
+| Unternehmenswert nach 10 Minuten (aktiv) | sinkt von 2,03 auf 1,93 Mio € | steigt von 0,19 auf 1,70 Mio € |
+| Käufe und Einsätze in 10 Minuten (aktiv) | 2 beim Aufbau, danach keine sinnvolle | 19 |
+| Passiv (1 Route, 1 Flugzeug) | verliert jede Woche Geld | verdient, verliert aber Ruf: Ende nach 30 Minuten |
+| Untätig (keine Route) | Ende nach etwa 5 Minuten (frei) | Ende nach 8 Minuten |
+| Überdehnt (alle Routen, 1 Flugzeug) | nicht gemessen | Ende nach 5 Minuten |
+
+| Kapitel (aktiver Bot / 1 Flugzeug / untätig) | Dauer | Passagiere | Sterne |
+|---|---|---|---|
+| Berlin–Paris | 7,5 min | 6.564 / 2.740 / 0 | 3 / 1 / 0 |
+| Europanetz | 15 min | 50.956 / 10.890 / 0 | 3 / 0 / 0 |
+| Alpenkreuz | 20,5 min | 58.546 / 9.962 / 0 | 3 / 0 / 0 |
+| Transatlantik (1 Widebody / 2 / keiner) | 15 min | 10.436 / 13.313 / 0 | 2 / 3 / 0 |
+
+Befund: Die ersten 10 Minuten sind eine positive Schleife. Offen: Mittelspiel (28 Flugzeuge nach 30 Minuten ist zu viel, HT-104).
+Der aktive Bot schafft in Europanetz und Alpenkreuz die 3 Sterne mit großem Abstand: Ziele nach einem Spieltest von Hand anheben (HT-108).
+
 ## 2026-12-02 08:00 – v0.32.0 (unverändert)
 
 | Messung | Ergebnis | Befund |
 |---|---|---|
 | `scenario-balance.test.js` + `finance.test.js` | 10 von 10 grün | Stand wie 01.12. 08:03 |
-
-Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, vier Balance-Aufträge offen.
-
-## 2026-12-02 05:00 – v0.32.0 (unverändert)
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| `scenario-balance.test.js` + `finance.test.js` | 10 von 10 grün | Stand wie 01.12. 08:03 |
-
-Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, vier Balance-Aufträge offen.
-
-## 2026-12-02 02:02 – v0.32.0 (unverändert)
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| `scenario-balance.test.js` + `finance.test.js` (Europanetz, Alpenkreuz, Leasing) | 10 von 10 grün | Stand wie 01.12. 08:03 |
 
 Befund: Kein neuer Code seit 01.12. Kein neuer Auftrag, vier Balance-Aufträge offen.
 
