@@ -6,7 +6,7 @@ import { towerAccess, checkResearch } from './tech.js';
 import { level, startLives } from './difficulty.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
 import { towersLinkAdvice, fixPart } from './supply.js';
-import { t, low } from '../i18n.js';
+import { t, low, LANG } from '../i18n.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /**
@@ -356,7 +356,9 @@ export function summarize(state) {
   let tip2 = null;
   let tipKind = null; // 'ammo' | 'leak' | null – the end screen drops tips that repeat the breach reason
   const leak = topLeak(s);
-  const leakTip = leak ? C.tips.leak.replace('{name}', leak.name).replace('{n}', String(leak.lives))
+  // English: „You lost 6 of 20 lives to swarms.“ (plural, lower case); German keeps the name.
+  const leakName = leak && LANG === 'en' ? low(CONFIG.enemies[leak.type].plural ?? leak.name) : leak?.name;
+  const leakTip = leak ? C.tips.leak.replace('{name}', leakName).replace('{n}', String(leak.lives))
     .replace('{of}', String(startLives(state))).replace('{counter}', counterTip(state, leak.type)) : null;
   // QA 2026-12-01: no "baue mehr Türme" at the tower limit of the challenge.
   const fewTowers = spentTotal > 0 && s.spent.towers / spentTotal < C.towerShareLow && towerRoom(state) > 0;
@@ -415,7 +417,7 @@ export function summarize(state) {
  */
 export function readyTile(m, breach) {
   if (m.noTowers) return { value: '–', sub: CONFIG.stats.noTowerText, none: true };
-  const sub = breach && !m.won && m.wave > 1 ? `Welle ${m.wave}: ${breach.supply} %` : '';
+  const sub = breach && !m.won && m.wave > 1 ? t('Welle {n}: {p} %', { n: m.wave, p: breach.supply }) : '';
   return { value: `${m.ready} %`, sub, none: false };
 }
 

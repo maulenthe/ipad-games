@@ -18,7 +18,7 @@ test('tower values wrap instead of ending in an ellipsis', () => {
 
 test('the lives star names lives left of the start lives', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /Wenig Leben verloren \(\$\{m\.lives\} von \$\{m\.startLives\} übrig\)/);
+  assert.match(ui, /t\('Wenig Leben verloren \(\{n\} von \{of\} übrig\)', \{ n: m\.lives, of: m\.startLives \}\)/);
 });
 
 test('Clean-Pass 2026-12-03: every end button has one line and the same height', () => {

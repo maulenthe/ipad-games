@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.90.0 – 2026-12-03 · Englisch, Schritt 9: Endfenster
+- **Das Endfenster spricht Englisch:** „Victory!“ / „Defeat“, „Coal Vale · Normal · Wave 9 of 14“, die Sterne („Few lives lost (18 of 20 left)“, „Challenge missed: …“, „Stars on this map: 1 → 3“), die Kacheln („Enemies defeated“, „Towers ready to fire“, „Deliveries“, „Play time“), „Defeated by“, „Best tower“, „Gold spent“, „Gold earned (call bonus)“, „Produced“ und die Knöpfe „Map“, „Campaign“, „Retry“, „Next: Brass Coast ›“.
+- Das Leben-Diagramm beschriftet seine Achsen auf Englisch („20 lives“, „Wave 10“, „Boss 14“).
+- Die Tipps unter dem Endfenster sind englisch („You lost 6 of 20 lives to swarms. …“, „Your supply held. …“), ebenso die Sieg-Sätze der 5 Karten.
+- Noch deutsch: die rote Box „Durchbruch“ mit ihrem Rat (nächster Schritt), danach Texte auf der Karte.
+
 ## v0.89.4 – 2026-12-03 · Hauptmenü: Titel auf ruhiger Fläche
 - **Der Name „Supply Line“ steht frei.** Die linke Seite mit Titel und Knöpfen ist jetzt bis 40 % der Breite ruhig und dunkel. Keine Gegner und kein roter Pfeil laufen mehr hinter dem Schriftzug.
 - Das Schaubild beginnt rechts der Knöpfe: Das HQ mit seinen Türmen steht in der Mitte der rechten Fläche, die Gegner tauchen erst dort auf. Die Kamera schwankt etwas weniger.

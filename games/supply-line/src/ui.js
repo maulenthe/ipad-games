@@ -373,7 +373,7 @@ function upChainRow(c) {
 export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
-export const END_BUTTONS = { look: 'Karte', endless: 'Endlos', retry: 'Nochmal' };
+export const END_BUTTONS = { look: t('Karte'), endless: t('Endlos'), retry: t('Nochmal') };
 const END_PIC = 40;
 
 // Clean-Pass 2026-12-03 (QA): details of the wave preview behind one button.
@@ -2084,7 +2084,7 @@ export function createUI(root, handlers) {
     drawMapPlan(pic, n.id, END_PIC); // the same plan as in the campaign
     // Clean-Pass (Art 2026-12-03): one line like every end button – idea and challenge stand in the campaign.
     return el('button', { class: 'btn primary next-map', onclick: () => { modalLocked = false; closeModal(); n.start(); } },
-      pic, el('b', {}, `Weiter: ${n.name} ›`));
+      pic, el('b', {}, t('Weiter: {name} ›', { name: n.name })));
   }
 
   function openEnd(m, opts) {
@@ -2100,7 +2100,7 @@ export function createUI(root, handlers) {
     if (m.best) {
       const paths = CONFIG.buildings[m.best.type].paths ?? [];
       const ups = m.best.ups.map((n, i) => (n > 0 ? `${paths[i]?.name} ${n}` : null)).filter(Boolean).join(' · ');
-      bestLine = el('p', { class: 'end-best' }, el('span', {}, 'Bester Turm '), el('b', {}, `${m.best.name}: ${fmt(m.best.kills)} Gegner`),
+      bestLine = el('p', { class: 'end-best' }, el('span', {}, t('Bester Turm ')), el('b', {}, t('{name}: {n} Gegner', { name: m.best.name, n: fmt(m.best.kills) })),
         ups ? el('span', {}, ` (${ups})`) : '');
     }
     const spendBar = el('div', { class: 'stack' }, ...m.spent.filter((x) => x.share > 0)
@@ -2109,33 +2109,33 @@ export function createUI(root, handlers) {
       el('span', {}, el('i', { class: x.key }), `${x.label} `, el('b', {}, `${x.share} %`))));
     const goods = el('div', { class: 'goods' }, ...m.goods.slice(0, 4).map((g) =>
       el('span', {}, el('i', { style: `background:${THEME.goods[g.good] ?? THEME.muted}` }), `${g.name} `, el('b', {}, fmt(g.n)))));
-    const title = m.endless ? `Endlos bis Welle ${m.wave}` : m.won ? 'Sieg!' : 'Niederlage';
-    const waves = m.endless ? `Welle ${m.wave} (Endlos)` : `Welle ${m.wave} von ${opts.total}`;
+    const title = m.endless ? t('Endlos bis Welle {n}', { n: m.wave }) : m.won ? t('Sieg!') : t('Niederlage');
+    const waves = m.endless ? t('Welle {n} (Endlos)', { n: m.wave }) : t('Welle {n} von {total}', { n: m.wave, total: opts.total });
     // Clean-Pass (Art 2026-12-03): the waves stand only here, the play time only in its tile.
     const head = el('div', { class: 'end-head' },
       el('h2', { class: m.won ? 'win' : 'lose' }, title),
       el('span', { class: 'muted' }, `${opts.mapName} · ${m.difficulty} · ${waves}`),
-      opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? '★ Neuer Rekord' : `Rekord: ${opts.record.text}`) : '');
+      opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? t('★ Neuer Rekord') : t('Rekord: {text}', { text: opts.record.text })) : '');
     // SL-020: stars of this victory and maps it set free.
     // Each star with its reason; a star from an earlier match stays (stars of different matches add up).
     const S = opts.stars;
     // Spielgefühl 2026-11-30: the stars appear one after another, a new star pops and says „neu“.
     const reveal = S ? starReveal(S.marks, S.before, !!S.challenge) : null;
     const starText = {
-      win: () => 'Sieg',
+      win: () => t('Sieg'),
       // Clean-Pass (Art 2026-12-03): the lives left stand only here (no tile „Leben übrig“).
-      lives: () => (S.marks.lives ? `Wenig Leben verloren (${m.lives} von ${m.startLives} übrig)` : `Gewinne mit mindestens ${S.need} Leben (${m.lives} übrig)`),
-      challenge: () => (S.marks.challenge ? `Herausforderung: ${S.challenge}` : `Herausforderung verfehlt: ${S.challenge}`),
+      lives: () => (S.marks.lives ? t('Wenig Leben verloren ({n} von {of} übrig)', { n: m.lives, of: m.startLives }) : t('Gewinne mit mindestens {need} Leben ({n} übrig)', { need: S.need, n: m.lives })),
+      challenge: () => (S.marks.challenge ? t('Herausforderung: {text}', { text: S.challenge }) : t('Herausforderung verfehlt: {text}', { text: S.challenge })),
     };
     const starRow = (r) => el('div', { class: `star-row reveal${r.on ? ' on' : r.kept ? ' kept' : ''}${r.fresh ? ' fresh' : ''}`, style: `animation-delay:${r.delay}s` },
       el('i', { style: `animation-delay:${r.delay}s` }, '★'),
-      el('span', {}, starText[r.key](), r.kept ? ' (schon früher geholt)' : ''),
+      el('span', {}, starText[r.key](), r.kept ? t(' (schon früher geholt)') : ''),
       r.fresh ? el('b', { class: 'star-new' }, t('neu')) : '');
     const rewards = S ? victoryRewards(S.total - S.prev, opts.unlocked ?? [], opts.next?.name ?? null) : null;
     const later = (node) => { node.classList.add('reveal'); node.style.animationDelay = `${reveal.after}s`; return node; };
     const camp = S ? el('div', { class: 'end-stars' },
       el('div', { class: 'star-list' }, ...reveal.rows.map(starRow)),
-      later(el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`)),
+      later(el('span', {}, S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total }))),
       // QA 2026-12-03 (Rostfluss): new talent points are a button – spend them before the next map.
       // A map the button „Weiter“ already names gets no own sign.
       rewards.tp ? later(el('button', { class: 'btn tp-gain', onclick: () => { modalLocked = false; openCommander(() => openEnd(m, opts)); } }, rewards.tp.label)) : '',
@@ -2149,7 +2149,7 @@ export function createUI(root, handlers) {
     const br = opts.breach && !m.won ? el('div', { class: 'end-breach' },
       opts.breach.icon ? iconCanvas(opts.breach.icon, 40) : '',
       el('div', {}, el('b', {}, opts.breach.title), el('p', {}, [fpLine, merged.text].filter(Boolean).join(' '))),
-      el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Auf der Karte zeigen')) : '';
+      el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, t('Auf der Karte zeigen'))) : '';
     openModal(
       head,
       camp,
@@ -2158,35 +2158,35 @@ export function createUI(root, handlers) {
       ...[...(!br && fpLine ? [fpLine] : []), ...endTips(m, br ? opts.breach : null)].slice(0, 2).map((t, i) => el('p', { class: i ? 'end-tip second' : 'end-tip' }, t)),
       // Clean-Pass (Art 2026-12-03): waves stand in the head, lives in the star row – the tiles show what stands nowhere else.
       el('div', { class: 'end-tiles' },
-        tile('Besiegte Gegner', fmt(m.kills)),
+        tile(t('Besiegte Gegner'), fmt(m.kills)),
         // QA 2026-12-02: after a defeat the tile also shows the lost wave, so title and tile never disagree.
         // QA 2026-12-02 (2): without a tower the tile shows „–“ and „kein Turm gebaut“ in grey.
-        ...[readyTile(m, opts.breach)].map((r) => tile('Türme feuerbereit', r.value, r.sub, r.none)),
-        tile('Lieferungen', fmt(m.delivered)),
-        tile('Spielzeit', formatTime(m.time))),
+        ...[readyTile(m, opts.breach)].map((r) => tile(t('Türme feuerbereit'), r.value, r.sub, r.none)),
+        tile(t('Lieferungen'), fmt(m.delivered)),
+        tile(t('Spielzeit'), formatTime(m.time))),
       el('div', { class: 'end-cols' },
         // QA 2026-11-30: the lives chart sits in the left column, so the buttons never cover it.
         // Clean-Pass (QA 2026-12-03): one tower type – its row repeats the tile „Besiegte Gegner“; „Bester Turm“ stays.
-        el('section', {}, ...(m.towers.length === 1 ? [] : [el('h3', {}, 'Besiegt von'), ...towerRows]), bestLine ?? '',
-          el('h3', {}, 'Leben nach jeder Welle'),
+        el('section', {}, ...(m.towers.length === 1 ? [] : [el('h3', {}, t('Besiegt von')), ...towerRows]), bestLine ?? '',
+          el('h3', {}, t('Leben nach jeder Welle')),
           livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves)),
         el('section', {},
-          el('h3', {}, `Gold ausgegeben: ${fmt(m.spentTotal)}`), spendBar, spendLegend,
-          el('div', { class: 'line' }, el('span', {}, 'Gold verdient (davon Rufbonus)'), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
+          el('h3', {}, t('Gold ausgegeben: {n}', { n: fmt(m.spentTotal) })), spendBar, spendLegend,
+          el('div', { class: 'line' }, el('span', {}, t('Gold verdient (davon Rufbonus)')), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
           el('div', { class: 'line' }, el('span', {}, t('Forschung')), el('b', {}, t('{n} erforscht · {fp} FP', { n: m.researched, fp: fmt(m.fpMade) }))),
           // QA 2026-12-02: an empty „Hergestellt“ says so instead of standing empty.
-          el('h3', {}, 'Hergestellt'), m.goods.length ? goods : el('p', { class: 'muted' }, CONFIG.stats.noGoodsText))),
+          el('h3', {}, t('Hergestellt')), m.goods.length ? goods : el('p', { class: 'muted' }, CONFIG.stats.noGoodsText))),
       // Clean-Pass (Art 2026-12-03): every button one line and the same height. Map and difficulty stand in the head,
       // the open challenge in the star row.
       el('div', { class: 'end-buttons' },
         el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, END_BUTTONS.look),
         // QA 2026-11-30: after a defeat the same map again is the main button, the campaign the second one.
-        opts.onRetry ? el('button', { class: 'btn', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, 'Kampagne') : '',
+        opts.onRetry ? el('button', { class: 'btn', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, t('Kampagne')) : '',
         opts.onRetry ? el('button', { class: 'btn primary retry', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } }, END_BUTTONS.retry) : '',
         opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, END_BUTTONS.endless) : '',
         // Spielgefühl: a won map with open stars – play it again with the open star as the goal.
         opts.replay ? el('button', { class: 'btn replay', onclick: () => { modalLocked = false; closeModal(); opts.replay.start(); } }, END_BUTTONS.retry) : '',
-        opts.onRetry ? '' : el('button', { class: `btn${opts.next ? '' : ' primary'}`, onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.next || !opts.unlocked?.length ? 'Kampagne' : 'Zur nächsten Karte'),
+        opts.onRetry ? '' : el('button', { class: `btn${opts.next ? '' : ' primary'}`, onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.next || !opts.unlocked?.length ? t('Kampagne') : t('Zur nächsten Karte')),
         opts.next ? nextButton(opts.next) : ''),
     );
     panelClass('wide', 'end');
@@ -2217,7 +2217,7 @@ export function createUI(root, handlers) {
     ctx.textAlign = 'right';
     for (const v of [0, maxLives]) {
       ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(W - padR, y(v)); ctx.stroke();
-      ctx.fillText(`${v} Leben`, padL - 8, y(v));
+      ctx.fillText(t('{n} Leben', { n: v }), padL - 8, y(v));
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
@@ -2228,14 +2228,14 @@ export function createUI(root, handlers) {
       ctx.beginPath(); ctx.moveTo(x(w), padT); ctx.lineTo(x(w), H - padB); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = THEME.brass;
-      ctx.fillText(`Boss ${w}`, Math.min(x(w), W - padR - 26), H - 6);
+      ctx.fillText(t('Boss {n}', { n: w }), Math.min(x(w), W - padR - 26), H - 6);
     }
     ctx.fillStyle = THEME.muted;
     for (let w = 10; w < total; w += 10) {
       if (isBoss(w)) continue; // boss label sits there
-      ctx.fillText(`Welle ${w}`, x(w), H - 6);
+      ctx.fillText(t('Welle {n}', { n: w }), x(w), H - 6);
     }
-    ctx.fillText('Welle 1', x(1) + 8, H - 6);
+    ctx.fillText(t('Welle {n}', { n: 1 }), x(1) + 8, H - 6);
     if (!history.length) return c;
     const pts = [{ wave: 0, lives: startLives }, ...history];
     ctx.strokeStyle = THEME.ok;

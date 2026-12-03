@@ -29,8 +29,8 @@ test('the gold line with the same step as the reason merges into the box', () =>
 test('waves stand only in the head, lives only in the star row, time and deliveries only in a tile', () => {
   assert.ok(!end.includes("tile('Wellen'"));
   assert.ok(!end.includes("tile('Leben übrig'"));
-  assert.ok(end.includes("tile('Lieferungen', fmt(m.delivered))"));
-  assert.ok(end.includes("tile('Spielzeit', formatTime(m.time))"));
+  assert.ok(end.includes("tile(t('Lieferungen'), fmt(m.delivered))"));
+  assert.ok(end.includes("tile(t('Spielzeit'), formatTime(m.time))"));
   assert.ok(!end.includes("'Lieferungen'), el('b'"), 'no second deliveries line');
   assert.match(end, /`\$\{opts\.mapName\} · \$\{m\.difficulty\} · \$\{waves\}`\)/);
 });
