@@ -19,7 +19,7 @@ import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, FORECAST_OK_HINT } from './wavebar.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { createUI, formatTime, fmt } from './ui.js';
@@ -136,19 +136,25 @@ function resetCamera() {
   const top = document.querySelector('.hud-bar')?.getBoundingClientRect().bottom || 0;
   const barTop = document.querySelector('.build-tabs')?.getBoundingClientRect().top || document.querySelector('.build-bar')?.getBoundingClientRect().top || cam.viewH;
   if (!v.rows) cam.y -= ((top + Math.min(barTop, cam.viewH)) / 2 - cam.viewH / 2) / cam.zoom;
+  // Clean-Pass 2026-12-03 (CEO, Eisenkessel W9): no map row lies under the top bar at the start. A plain view that
+  // would put the map top under the bar shows the rows from the map top to CONFIG.camera.focusBelow rows below its
+  // focus instead (startRows in camera.js).
+  const rows = startRows(v, worldToScreen(cam, 0, 0).y < top, state.world.rows, CONFIG.camera);
   // QA 2026-12-01: a map may name rows that must be visible at the start (Eisenkessel: ore and coal
   // behind both fronts). Zoom out just enough to show them between the top bar and the build bar.
-  if (v.rows) {
+  if (rows) {
     // QA 2026-12-01 (Messingküste): the rows also stay above the wave preview (bottom right, over the wave button),
     // so the south pier is visible at the start. The preview may not be drawn yet: reserve its wave-1 height.
     const btnTop = document.querySelector('.wave-btn')?.getBoundingClientRect().top || cam.viewH;
     const bottom = Math.min(barTop, btnTop - CONFIG.camera.previewReserve, cam.viewH);
     const width = v.cols ? (v.cols[1] - v.cols[0] + 1) * T : 0;
-    const fit = fitRowsView(cam, v.rows[0] * T, (v.rows[1] + 1) * T, top, bottom, CONFIG.camera.startZoom, width);
+    const fit = fitRowsView(cam, rows[0] * T, (rows[1] + 1) * T, top, bottom, CONFIG.camera.startZoom, width);
     if (v.cols) cam.x = ((v.cols[0] + v.cols[1] + 1) / 2) * T;
     cam.y = fit.y;
     cam.zoom = fit.zoom;
   }
+  // The last guard: the zoom limit may leave the band taller than the free area – the map top still wins.
+  cam.y = belowBar({ x: cam.x, y: cam.y, zoom: cam.zoom }, cam.viewH, top).y;
   cam.bounds = { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T };
   setViewport(cam, cam.viewW, cam.viewH);
 }
@@ -1049,7 +1055,9 @@ function showRoute() {
   const b = routeBox(getMap(state.mapId), CONFIG.tutorial.routePad);
   const free = freeArea();
   free.bottom = Math.min(free.bottom, card.top - CONFIG.camera.freeMargin);
-  glideTo(fitBoxView(cam, { x0: b.x0 * T, y0: b.y0 * T, x1: b.x1 * T, y1: b.y1 * T }, free, CONFIG.camera.startZoom));
+  // Clean-Pass 2026-12-03 (CEO): a path near the map top takes the map top along – no row under the top bar.
+  const box = { x0: b.x0 * T, y0: snapTop(b.y0 * T, CONFIG.camera.topSnap * T), x1: b.x1 * T, y1: b.y1 * T };
+  glideTo(belowBar(fitBoxView(cam, box, free, CONFIG.camera.startZoom), cam.viewH, free.top));
 }
 /** The step is over: the camera glides back to the start view of the map. */
 function leaveRouteView() {

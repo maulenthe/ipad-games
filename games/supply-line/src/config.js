@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.81.1',
+  version: '0.81.2',
 };
 
 export const CONFIG = {
@@ -73,6 +73,10 @@ export const CONFIG = {
     glideSeconds: 0.6, // tap on the alarm arrow: glide to the gate
     // QA 2026-12-01: start rows (map camera.rows) stay this many px above the wave button – room for the wave preview.
     previewReserve: 80,
+    // Clean-Pass 2026-12-03 (CEO, Eisenkessel W9): start rows within this many tiles of the map top start at the map top.
+    topSnap: 4,
+    // … and a start view without named rows shows the map top down to this many rows below its focus (map camera.row).
+    focusBelow: 3,
     // Art 2026-12-01: a new selection under the open building panel moves left of it (px gap to the panel).
     panelGap: 16,
     // Art 2026-12-01 („Netz-Ansicht“): the camera frames all buildings plus this many tiles in the free area

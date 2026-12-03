@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.81.2 – 2026-12-03 · Start ohne verdeckte Kartenzeile
+- **Nichts liegt mehr unter der Kopfleiste:** Beim Start jeder Karte beginnt die Karte direkt unter der Kopfleiste. Eine Mine oder ein Wald in der obersten Zeile ist nicht mehr halb verdeckt – auch nicht in der Pfad-Ansicht des Tutorials.
+- Karten mit HQ weiter unten (Kupferschlucht, Rostfluss) starten etwas weiter herausgezoomt: Du siehst die Karte von oben bis knapp unter das HQ.
+
 ## v0.81.1 – 2026-12-03 · Wellen-Vorschau: eine Aussage, eine Farbe
 - **Klare Prognose bei Verlust:** Die Vorschau sagt den Verlust jetzt in einer Zeile: „Prognose: 4 von 20 ♥ bleiben“. Die zweite Zeile „4 von 20 ♥ bleiben“ unter „−16 ♥“ entfällt.
 - **Der Balken sagt dasselbe wie der Kopf:** Kostet die Welle Leben, ist der Balken „Bolzen/min“ rot – nicht mehr grün neben einem roten Kopf. Knapp ohne Verlust: Bernstein.

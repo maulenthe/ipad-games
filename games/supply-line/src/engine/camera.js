@@ -84,6 +84,32 @@ export function revealLeftOf(cam, x0, x1, panelLeft, margin = 0) {
 }
 
 /**
+ * Clean-Pass 2026-12-03 (CEO, Eisenkessel W9): a start view never puts map rows under the top bar. The world top
+ * edge lies at or below screen y `top` (bottom edge of the top bar). Returns the view with y moved if needed.
+ */
+export function belowBar(view, viewH, top) {
+  const maxY = (viewH / 2 - top) / view.zoom; // cam.y at which world y 0 meets screen y `top`
+  return view.y > maxY ? { ...view, y: maxY } : view;
+}
+
+/**
+ * Clean-Pass 2026-12-03 (CEO, Eisenkessel W9): rows [first, last] the start view fits between the top bar and the
+ * build bar, or null for the plain view. v = map camera { col, row, rows? }; underBar: the plain view puts the map
+ * top under the top bar; total: map rows; C = CONFIG.camera ({ topSnap, focusBelow }).
+ * Named rows near the map top start at row 0; a plain view under the bar shows row 0 to focusBelow rows below the focus.
+ */
+export function startRows(v, underBar, total, C) {
+  if (v.rows) return [v.rows[0] <= C.topSnap ? 0 : v.rows[0], v.rows[1]];
+  if (!underBar) return null;
+  return [0, Math.min(total - 1, v.row + C.focusBelow)];
+}
+
+/** Clean-Pass 2026-12-03: a band that starts within `snap` world px of the map top starts at the map top. */
+export function snapTop(y0, snap) {
+  return y0 <= snap ? 0 : y0;
+}
+
+/**
  * Art 2026-12-01 („Netz-Ansicht“): view { x, y, zoom } that fits the world box { x0, y0, x1, y1 } into the
  * free screen rectangle { left, top, right, bottom }. Zoom never above `maxZoom`, never below cam.minZoom.
  */
