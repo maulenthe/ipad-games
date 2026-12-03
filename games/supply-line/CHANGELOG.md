@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.89.3 – 2026-12-03 · Englisch: Bilanz, Boss-Karte und Tempo-Hinweis
+- **Die Bilanz nach jeder Welle spricht Englisch:** Chip oben links („Wave 6 cleared · ✓ 6 without loss ›“, „Wave 12 survived · −8 ♥ ›“) und das Fenster dahinter („Report“, „Gold earned“, „Lives lost“, „Deliveries“, „Supply“, „Best tower“, „Bottleneck: …“, „★ Lives star lost“).
+- **Die Boss-Karte spricht Englisch:** „ANNOUNCEMENT · Wave 14: Steam colossus · Armor 4 · costs 5 ♥ · releases 12× Swarm · Upgrade before the call“ und beim Auftritt „Steam colossus is here!“ mit „HP“.
+- Der Hinweis nach jeder Welle heißt „Build phase runs at 1×. The wave runs at 3× again.“
+- Die Zeilen zu ungenutztem Gold („420 gold unused – that is 6 crossbows.“) sind englisch.
+
 ## v0.89.2 – 2026-12-03 · Ein Schritt von der Vorschau bis zur Niederlage
 - **Vorschau, neuer Gegner und Niederlage sagen dasselbe.** Rät die Wellen-Vorschau zuerst zu Feuerkraft („Mehr Munition rettet weniger: baue eine Tesla-Spule gegen Schilde“), nennt die Zeile des neuen Gegners keinen zweiten, anderen Rat mehr.
 - Geht die Partie in dieser Welle verloren, nennt das Endfenster denselben Schritt mit Preis und zeigt das Gebäude dazu – nicht mehr die Fabriken, die laut Prognose weniger gerettet hätten.

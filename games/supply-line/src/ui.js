@@ -1134,7 +1134,7 @@ export function createUI(root, handlers) {
   const report = el('div', { class: 'wave-report hidden', onclick: () => hideReport() });
   // QA 2026-11-30: a closed report folds into a small button. It never covers the path entrance.
   const reportChipLabel = el('span', {});
-  const reportChip = el('button', { class: 'report-chip hidden', 'aria-label': 'Bilanz zeigen', onclick: () => openReport() },
+  const reportChip = el('button', { class: 'report-chip hidden', 'aria-label': t('Bilanz zeigen'), onclick: () => openReport() },
     iconCanvas('depot', 18), reportChipLabel);
   root.append(report, reportChip);
   let reportWave = 0;
@@ -1265,19 +1265,22 @@ export function createUI(root, handlers) {
   }
   /** QA 2026-11-30: "704 Gold nicht genutzt – das sind 14 Armbrüste." */
   // QA 2026-12-01: with a tower limit (challenge) only the crossbows up to the limit, the rest as upgrades.
+  function bowsText(n) {
+    return n === 1 ? t('eine Armbrust') : t('{n} Armbrüste', { n });
+  }
   function idleText(idle) {
     if (idle.fix) return idleFixText(idle);
     // QA 2026-12-02: the red stretch lies outside the network – the depot comes first.
     if (idle.depot) {
-      const bows = idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`;
-      if (!idle.towers) return `${fmt(idle.gold)} Gold nicht genutzt – das ist ein Depot zur roten Strecke, den Rest für Turm-Ausbau.`;
-      return `${fmt(idle.gold)} Gold nicht genutzt – das sind ein Depot zur roten Strecke und ${bows}${idle.limited ? ' bis zur Grenze' : ''}.`;
+      if (!idle.towers) return t('{gold} Gold nicht genutzt – das ist ein Depot zur roten Strecke, den Rest für Turm-Ausbau.', { gold: fmt(idle.gold) });
+      const v = { gold: fmt(idle.gold), bows: bowsText(idle.towers) };
+      return idle.limited ? t('{gold} Gold nicht genutzt – das sind ein Depot zur roten Strecke und {bows} bis zur Grenze.', v) : t('{gold} Gold nicht genutzt – das sind ein Depot zur roten Strecke und {bows}.', v);
     }
     // QA 2026-12-03: at most CONFIG.stats.idleMaxTowers crossbows, the rest goes into upgrades.
-    if (idle.capped) return `${fmt(idle.gold)} Gold nicht genutzt – genug für ${idle.towers} Armbrüste und Turm-Ausbau.`;
-    if (!idle.limited) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers} Armbrüste.`;
-    if (idle.towers > 0) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`} bis zur Grenze, den Rest für Turm-Ausbau.`;
-    return `${fmt(idle.gold)} Gold nicht genutzt – die Grenze der Herausforderung ist erreicht, baue damit Türme aus.`;
+    if (idle.capped) return t('{gold} Gold nicht genutzt – genug für {bows} und Turm-Ausbau.', { gold: fmt(idle.gold), bows: bowsText(idle.towers) });
+    if (!idle.limited) return t('{gold} Gold nicht genutzt – das sind {bows}.', { gold: fmt(idle.gold), bows: bowsText(idle.towers) });
+    if (idle.towers > 0) return t('{gold} Gold nicht genutzt – das sind {bows} bis zur Grenze, den Rest für Turm-Ausbau.', { gold: fmt(idle.gold), bows: bowsText(idle.towers) });
+    return t('{gold} Gold nicht genutzt – die Grenze der Herausforderung ist erreicht, baue damit Türme aus.', { gold: fmt(idle.gold) });
   }
   function showWaveReport(m) {
     const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
@@ -1285,29 +1288,29 @@ export function createUI(root, handlers) {
     const parts = [
       // QA: a wave that cost lives does not read like a success.
       // QA 2026-12-01: the long title (lives lost) stands alone – no „Bilanz“ glued to it.
-      el('div', { class: `rp-head${m.lost ? ' bad' : ''}` }, el('b', {}, m.lost ? `Welle ${m.wave} überstanden · −${m.lost} ♥` : `Welle ${m.wave} geschafft`),
+      el('div', { class: `rp-head${m.lost ? ' bad' : ''}` }, el('b', {}, m.lost ? t('Welle {n} überstanden · −{lost} ♥', { n: m.wave, lost: m.lost }) : t('Welle {n} geschafft', { n: m.wave })),
         // Spielgefühl: a streak of clean waves shows as a green chip (from CONFIG.stats.cleanStreak on), else „Bilanz“.
-        ...(m.lost ? (m.starLost ? [el('span', { class: 'rp-starlost' }, '★ Leben-Stern verloren')] : []) : m.clean >= CONFIG.stats.cleanStreak ? [el('span', { class: 'rp-streak' }, `✓ ${m.clean} ohne Verlust`)] : [el('span', { class: 'muted' }, 'Bilanz')])),
+        ...(m.lost ? (m.starLost ? [el('span', { class: 'rp-starlost' }, t('★ Leben-Stern verloren'))] : []) : m.clean >= CONFIG.stats.cleanStreak ? [el('span', { class: 'rp-streak' }, t('✓ {n} ohne Verlust', { n: m.clean }))] : [el('span', { class: 'muted' }, t('Bilanz'))])),
       el('div', { class: 'rp-grid' },
-        cell(dot('gold'), 'Gold verdient', `+${fmt(m.earned)}`, 'good'),
-        cell(dot('lives'), 'Leben verloren', m.lost ? `−${m.lost}` : '0', m.lost ? 'bad' : 'good'),
-        cell(iconCanvas('depot', 18), 'Lieferungen', fmt(m.delivered)),
-        cell(goodIcon('rate', 16), 'Versorgung', `${m.supply} %`, m.short ? 'bad' : 'good')),
+        cell(dot('gold'), t('Gold verdient'), `+${fmt(m.earned)}`, 'good'),
+        cell(dot('lives'), t('Leben verloren'), m.lost ? `−${m.lost}` : '0', m.lost ? 'bad' : 'good'),
+        cell(iconCanvas('depot', 18), t('Lieferungen'), fmt(m.delivered)),
+        cell(goodIcon('rate', 16), t('Versorgung'), `${m.supply}\u00a0%`, m.short ? 'bad' : 'good')),
     ];
-    if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, 'Bester Turm: ', el('b', {}, m.topName), ` · ${m.top.kills} besiegt`)));
+    if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, t('Bester Turm: '), el('b', {}, m.topName), t(' · {n} besiegt', { n: m.top.kills }))));
     parts.push(reportChart(m.series, m.total));
     // Spielgefühl: the bottleneck has a place – „Zeigen ›“ selects the tower that stood empty longest.
     // Clean-Pass 2026-12-03 (QA Kupferschlucht W8): the report names the cause only. The step for the next wave
     // stands once, in the wave preview.
     if (m.short && m.dryText && m.dry) {
       parts.push(el('div', { class: 'rp-tip rp-dry' },
-        el('span', {}, `Engpass: ${m.dryText}.`),
+        el('span', {}, t('Engpass: {what}.', { what: m.dryText })),
         el('button', { class: 'rp-go', onclick: () => handlers.onAlertTap?.(m.dry.id) }, t('Zeigen ›'))));
     } else if (m.short) {
-      parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition.`));
+      parts.push(el('div', { class: 'rp-tip' }, t('Engpass: Deine Türme hatten nur {n} % der Zeit Munition.', { n: m.supply })));
     }
-    else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} ${m.idle.limited ? 'So hältst du die Herausforderung.' : 'Baue Türme am Pfad oder baue Türme aus.'}`));
-    else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
+    else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} ${m.idle.limited ? t('So hältst du die Herausforderung.') : t('Baue Türme am Pfad oder baue Türme aus.')}`));
+    else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, t('Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.')));
     report.replaceChildren(...parts);
     reportWave = m.wave;
     // Clean-Pass 2026-12-03 (QA Kupferschlucht W8): one layer at a time – the report starts folded, the chip

@@ -122,10 +122,10 @@ export function dryText(dry) {
   if (!dry) return '';
   const d = def(dry.type);
   if (!d?.tower) return '';
-  if (!(dry.count > 1)) return `${CONFIG.dryWarning.one[dry.type] ?? d.name} stand ${dry.secs} s ohne ${CONFIG.goods[d.tower.ammo].name}`;
-  const what = dry.ammo ? CONFIG.goods[dry.ammo].name : 'Munition';
-  const who = dry.count >= dry.towers ? `Alle ${dry.count} Türme` : `${dry.count} von ${dry.towers} Türmen`;
-  return `${who} standen ohne ${what} (längste Zeit ${dry.secs} s)`;
+  if (!(dry.count > 1)) return t('{who} stand {n} s ohne {good}', { who: CONFIG.dryWarning.one[dry.type] ?? d.name, n: dry.secs, good: low(CONFIG.goods[d.tower.ammo].name) });
+  const what = dry.ammo ? low(CONFIG.goods[dry.ammo].name) : t('Munition');
+  const who = dry.count >= dry.towers ? t('Alle {n} Türme', { n: dry.count }) : t('{n} von {total} Türmen', { n: dry.count, total: dry.towers });
+  return t('{who} standen ohne {what} (längste Zeit {n} s)', { who, what, n: dry.secs });
 }
 
 /**
@@ -246,9 +246,9 @@ export function waveReport(state) {
  * a tap opens the numbers. tone: 'bad' (lives lost), 'good' (streak of clean waves) or ''.
  */
 export function reportHead(m) {
-  if (m.lost) return { text: `Welle ${m.wave} überstanden · −${m.lost} ♥`, tone: 'bad' };
-  if (m.clean >= CONFIG.stats.cleanStreak) return { text: `Welle ${m.wave} geschafft · ✓ ${m.clean} ohne Verlust`, tone: 'good' };
-  return { text: `Welle ${m.wave} geschafft`, tone: '' };
+  if (m.lost) return { text: t('Welle {n} überstanden · −{lost} ♥', { n: m.wave, lost: m.lost }), tone: 'bad' };
+  if (m.clean >= CONFIG.stats.cleanStreak) return { text: `${t('Welle {n} geschafft', { n: m.wave })} · ${t('✓ {n} ohne Verlust', { n: m.clean })}`, tone: 'good' };
+  return { text: t('Welle {n} geschafft', { n: m.wave }), tone: '' };
 }
 
 /**
@@ -292,8 +292,8 @@ export function idleResearchText(r) {
 export function idleFixText(idle) {
   const parts = idle.fix.types.map((t, i) => fixPart(t, idle.fix.counts[i])).join(', ');
   const lack = idle.fix.cost - idle.gold;
-  if (lack > 0) return `${idle.gold} Gold nicht genutzt – ${parts} kosten ${idle.fix.cost} Gold, es fehlen ${lack}.`;
-  return `${idle.gold} Gold nicht genutzt – das sind ${parts} (${idle.fix.cost} Gold).`;
+  if (lack > 0) return t('{gold} Gold nicht genutzt – {parts} kosten {cost} Gold, es fehlen {lack}.', { gold: idle.gold, parts, cost: idle.fix.cost, lack });
+  return t('{gold} Gold nicht genutzt – das sind {parts} ({cost} Gold).', { gold: idle.gold, parts, cost: idle.fix.cost });
 }
 
 /**

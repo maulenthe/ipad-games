@@ -1159,12 +1159,12 @@ function bossEntrance(boss) {
   if (bossSeen.st !== state) bossSeen = { st: state, ids: new Set() };
   if (bossSeen.ids.has(boss.id)) return;
   bossSeen.ids.add(boss.id);
-  ui.showBossCard(boss.type, 'Boss', `${CONFIG.enemies[boss.type].name} ist da!`, bossFacts(boss.type, boss.maxHp).map((f) => (typeof f === 'number' ? `${fmt(f)} LP` : f)), CONFIG.anim.bossCardSeconds * 1000);
+  ui.showBossCard(boss.type, t('Boss'), t('{name} ist da!', { name: CONFIG.enemies[boss.type].name }), bossFacts(boss.type, boss.maxHp).map((f) => (typeof f === 'number' ? t('{n} LP', { n: fmt(f) }) : f)), CONFIG.anim.bossCardSeconds * 1000);
 }
 function announceBoss() {
   const next = nextBoss(state);
   if (!next) return;
-  ui.showBossCard(next.type, 'Ankündigung', `Welle ${next.wave}: ${CONFIG.enemies[next.type].name}`, next.facts, CONFIG.anim.bossCardSeconds * 1000 * 1.5);
+  ui.showBossCard(next.type, t('Ankündigung'), t('Welle {n}: {name}', { n: next.wave, name: CONFIG.enemies[next.type].name }), next.facts, CONFIG.anim.bossCardSeconds * 1000 * 1.5);
 }
 
 let bossCache = { key: '', waves: [] };

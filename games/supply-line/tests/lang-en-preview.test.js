@@ -59,3 +59,30 @@ test('the code builds no German preview, banner or toast text by hand', () => {
   assert.doesNotMatch(wave, /return [`'](Prognose|Türme|Nachschub|Braucht|Zu wenig)/);
   assert.doesNotMatch(ui, /(?<!t\()'(In Reichweite|Zeigen ›)'|'Stärke '/);
 });
+
+// QA 2026-12-03: the wave report chip and window, the boss card and the build speed note were still German.
+test('the wave report, the boss card and the build speed note speak English', async () => {
+  const { reportHead, dryText, idleFixText } = await import('../src/sim/stats.js');
+  const { bossFacts } = await import('../src/boss.js');
+  const { CONFIG } = await import('../src/config.js');
+  const texts = [
+    reportHead({ wave: 6, lost: 0, clean: 6 }).text, reportHead({ wave: 12, lost: 8, clean: 0 }).text, reportHead({ wave: 2, lost: 0, clean: 1 }).text,
+    dryText({ type: 'crossbow', count: 1, towers: 3, secs: 12 }), dryText({ type: 'crossbow', count: 3, towers: 3, secs: 12, ammo: 'bolts' }),
+    dryText({ type: 'crossbow', count: 2, towers: 5, secs: 7 }),
+    idleFixText({ gold: 120, fix: { types: ['sawmill'], counts: [1], cost: 200 } }),
+    idleFixText({ gold: 420, fix: { types: ['sawmill'], counts: [2], cost: 200 } }),
+    ...bossFacts('colossus', 4200), CONFIG.sim.buildSpeedNote,
+    t('Ankündigung'), t('Welle {n}: {name}', { n: 14, name: CONFIG.enemies.colossus.name }), t('{name} ist da!', { name: 'X' }),
+    t('Bilanz'), t('Gold verdient'), t('Leben verloren'), t('Lieferungen'), t('Versorgung'), t('Bester Turm: '),
+    t('{gold} Gold nicht genutzt – genug für {bows} und Turm-Ausbau.', { gold: 900, bows: t('{n} Armbrüste', { n: 6 }) }),
+  ];
+  for (const s of texts) assert.ok(typeof s === 'number' || !GERMAN.test(s), String(s));
+  assert.equal(reportHead({ wave: 6, lost: 0, clean: 6 }).text, 'Wave 6 cleared · ✓ 6 without loss');
+  assert.equal(reportHead({ wave: 12, lost: 8, clean: 0 }).text, 'Wave 12 survived · −8 ♥');
+  assert.match(bossFacts('colossus').join(' · '), /releases \d+× Swarm/);
+  // nothing in the report, the boss card or the boss facts is built in German by hand
+  const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+  assert.doesNotMatch(src('boss.js'), /(?<!t\()[`'](Panzerung|kostet|lässt|Baue)/);
+  assert.doesNotMatch(src('main.js'), /showBossCard\([^)]*(?<!t\()'(Boss|Ankündigung)'/);
+  assert.doesNotMatch(src('ui.js'), /(?<!t\()[`'](Welle \$\{m\.wave\} (überstanden|geschafft)|Bilanz['`]|Gold verdient['`]|Engpass: |★ Leben-Stern verloren|Bester Turm: )/);
+});

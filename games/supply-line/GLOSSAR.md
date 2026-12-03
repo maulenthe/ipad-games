@@ -145,6 +145,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Panzerung** | Armor | Wird von jedem Treffer abgezogen (Panzerkäfer: 4). Mindestens 1 Schaden kommt immer durch. | Rüstung |
 | **Leben** | Lives | Ein Gegner am Pfadende kostet Leben (Panzerkäfer: 2, sonst 1). Bei 0 Leben ist die Partie verloren. | HP (für den Spieler) |
 | **Ohne Verlust** | Flawless | Welle, in der kein Gegner das Tor erreicht hat. Ab 2 Wellen in Folge zeigt die Bilanz die Serie („✓ 3 ohne Verlust“). | fehlerfrei, perfekt |
+| **Bilanz** | Report | Zusammenfassung nach jeder Welle: Chip oben links, Tap öffnet Gold, Leben, Lieferungen, Versorgung und den besten Turm. | Statistik (das ist das Endfenster) |
 | **Zielmodus** | Target mode | Wen ein Turm angreift: Erster, Letzter, Stärkster, Nächster. | Zielwahl |
 
 ## Forschung
