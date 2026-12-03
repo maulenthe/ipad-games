@@ -21,5 +21,5 @@ test('legend names the comparison without hover and fits beside „AUSBAU“', (
 
 test('upgrade values show one decimal', () => {
   const src = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(src, /const DEC = new Intl\.NumberFormat\('de-DE', \{ maximumFractionDigits: 1 \}\)/);
+  assert.match(src, /const DEC = new Intl\.NumberFormat\(LOCALE, \{ maximumFractionDigits: 1 \}\)/);
 });

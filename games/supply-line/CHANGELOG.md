@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.86.0 – 2026-12-03 · Englisch, Schritt 6: Panels
+- **Alle Gebäude-Panels sprechen Englisch:** Turm, Depot, HQ, Fabrik, Labor, Wartungshalle und Signalturm. Zustand („Ready“, „Ammo low“, „Storage full – waiting for pickup“), Zeilen („Ammo 5 / 20 Bolts“, „Use at most 109/min“, „Supply · Bottleneck“), Kampfwerte und Ziel-Knöpfe (First, Last, Strongest, Nearest).
+- **Ausbau-Karten auf Englisch:** alle 24 Ausbaustufen mit Wirkung („Long barrel: Range +0.8 tiles. Damage +35 %.“), Vorher/Nachher („Shots/min 109 → 182“), „Effect +67 %“, „per gold 1.7×“, Preis und Sperre („🔒 Wave 4 · 20 gold“, „need 12 more gold“).
+- Depot und HQ: „Load free / tight / full“, „Network radius 4 → 5 tiles“, „Throughput 6 → 10 goods/s“. Fabrik: „Details: recipe and cycle“, „1 Wood → 3 Bolts per 2 s“.
+- Zahlen im Panel folgen der Sprache (3.2 statt 3,2). Der Hinweis „▾ mehr“ heißt auf Englisch „▾ more“.
+- Weiter nur zum Ansehen mit `?lang=en`. Für Spieler bleibt alles auf Deutsch, bis jeder Bildschirm übersetzt ist.
+
 ## v0.85.0 – 2026-12-03 · Englisch, Schritt 5: Forschung
 - **Das Fenster „Forschung“ spricht Englisch:** Äste Industry, Logistics, Firepower; alle 12 Knoten mit Namen und Wirkung („Chain B: Iron & grenades“, „Lean ammo“, „Master level“).
 - Knöpfe und Gründe sind übersetzt: „Research · 120 RP“, „8 RP to go“, „Research first: Depot II.“, „You have no lab yet. Build one.“ Forschungspunkte heißen auf Englisch RP.

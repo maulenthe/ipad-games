@@ -3,6 +3,7 @@
 // (Balance 2026-12-01: only where the match offers it – the campaign stops at tier 2).
 // towerStats() returns the effective stats of a tower; everything that shoots asks here.
 import { CONFIG } from '../config.js';
+import { t } from '../i18n.js';
 import { hasTech, techAllowed } from './tech.js';
 import { learnBlock } from './learn.js';
 import { def, getNetwork, centerOf } from './network.js';
@@ -128,20 +129,20 @@ export function upgradeValue(type, ups, path) {
 
 // Stat rows for the before/after preview of a tower upgrade (label, value -> number shown).
 const DELTA_ROWS = [
-  ['damage', 'Schaden', (s) => s.damage],
-  ['rate', 'Schuss/min', (s) => Math.round(60 / s.interval)],
-  ['range', 'Reichweite', (s) => s.range],
-  ['splash', 'Fläche', (s) => s.splash],
-  ['pierce', 'Durchschlag', (s) => s.pierce],
-  ['multi', 'Ziele', (s) => s.multi],
-  ['chain', 'Sprünge', (s) => s.chain],
-  ['burn', 'Brand/s', (s) => s.burnDps],
-  ['burnTime', 'Brenndauer', (s) => s.burnTime],
-  ['slow', 'Bremse %', (s) => (s.slow ? Math.round((1 - s.slow) * 100) : 0)],
-  ['stun', 'Betäubung', (s) => s.stun],
+  ['damage', t('Schaden'), (s) => s.damage],
+  ['rate', t('Schuss/min'), (s) => Math.round(60 / s.interval)],
+  ['range', t('Reichweite'), (s) => s.range],
+  ['splash', t('Fläche'), (s) => s.splash],
+  ['pierce', t('Durchschlag'), (s) => s.pierce],
+  ['multi', t('Ziele'), (s) => s.multi],
+  ['chain', t('Sprünge'), (s) => s.chain],
+  ['burn', t('Brand/s'), (s) => s.burnDps],
+  ['burnTime', t('Brenndauer'), (s) => s.burnTime],
+  ['slow', t('Bremse %'), (s) => (s.slow ? Math.round((1 - s.slow) * 100) : 0)],
+  ['stun', t('Betäubung'), (s) => s.stun],
   // QA: same name as the panel line, a cost (lower is better). Lesbarkeit 2026-12-01: ammo per minute
   // (shots/min × ammo per shot × targets), so a faster tower also shows that it needs more supply.
-  ['ammo', 'Verbrauch', (s) => ammoPerMinute(s)],
+  ['ammo', t('Verbrauch'), (s) => ammoPerMinute(s)],
 ];
 
 /** Ammo a tower uses per minute of constant fire (multi-shots at most once per target). Rounded for display. */
@@ -187,20 +188,20 @@ export function topTier(state) {
 /** { ok } or { ok: false, reason, rule } – rule: 'max' | 'other' | 'tech' | 'gold'. */
 export function checkTowerUpgrade(state, b, path) {
   const d = def(b.type);
-  if (!d.tower || !d.paths?.[path]) return { ok: false, reason: 'Diesen Ausbau gibt es nicht', rule: 'max' };
+  if (!d.tower || !d.paths?.[path]) return { ok: false, reason: t('Diesen Ausbau gibt es nicht'), rule: 'max' };
   const next = nextTier(b, path, state);
-  if (!next) return { ok: false, reason: 'Höchste Stufe erreicht', rule: 'max' };
-  if (next.tier > topTier(state)) return { ok: false, reason: 'Höchste Stufe erreicht', rule: 'max' };
+  if (!next) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
+  if (next.tier > topTier(state)) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
   const stage = learnBlock(state, 'upgrade');
   if (stage) return { ok: false, reason: stage.locked, rule: 'learn' };
   const other = tiersOf(b)[1 - path];
   if (next.tier > U.otherMax && other > U.otherMax) {
-    return { ok: false, reason: `Nur eine Ausbaulinie darf auf Stufe 3. „${d.paths[1 - path].name}“ ist schon dort.`, rule: 'other' };
+    return { ok: false, reason: t('Nur eine Ausbaulinie darf auf Stufe 3. „{name}“ ist schon dort.', { name: d.paths[1 - path].name }), rule: 'other' };
   }
   if (next.tier > U.otherMax && !hasTech(state, U.tier3Tech)) {
-    return { ok: false, reason: `Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“`, rule: 'tech' };
+    return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: CONFIG.tech.nodes[U.tier3Tech].name }), rule: 'tech' };
   }
-  if (state.gold < next.cost) return { ok: false, reason: `Nicht genug Gold (${next.cost} benötigt)`, rule: 'gold' };
+  if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }), rule: 'gold' };
   return { ok: true };
 }
 

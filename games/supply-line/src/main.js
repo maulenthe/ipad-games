@@ -1,7 +1,7 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
 import { CONFIG, GAME } from './config.js';
-import { t, LANG } from './i18n.js';
+import { t, LANG, LOCALE, low } from './i18n.js';
 import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { depotView } from './depotview.js';
@@ -725,18 +725,18 @@ function updateValidGrid() {
 const STATUS_TEXT = {
   // QA 2026-12-02 (panel height): tower states fit in one line next to „Vorrang“, „Abriss“ and ✕ (113 px at 1180×820).
   // The ammo name stands one row below („Munition 3 / 20 Bolzen“), the step in the rows „Engpass“ and ⚠.
-  tower: { ok: ['Feuerbereit', 'good'], lowAmmo: ['Munition knapp', 'warn'], noAmmo: ['Keine Munition', 'bad'], coming: ['Munition kommt', 'calm'], offline: ['Nicht im Netz', 'bad'] },
-  producer: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
-  lab: { working: ['Forscht', 'good'], noInput: ['Wartet auf Nachschub (Türme haben Vorrang)', 'warn'], paused: ['Pausiert: nimmt keine Güter', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
-  hall: { working: ['In Betrieb', 'good'], noInput: ['Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.', 'warn'], idle: ['Kein Turm im Umkreis', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
-  processor: { working: ['Produziert', 'good'], outputFull: ['Lager voll – wartet auf Abholung', 'warn'], noInput: ['Wartet auf {missing}', 'warn'], offline: ['Außerhalb des Netzes', 'bad'] },
+  tower: { ok: [t('Feuerbereit'), 'good'], lowAmmo: [t('Munition knapp'), 'warn'], noAmmo: [t('Keine Munition'), 'bad'], coming: [t('Munition kommt'), 'calm'], offline: [t('Nicht im Netz'), 'bad'] },
+  producer: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
+  lab: { working: [t('Forscht'), 'good'], noInput: [t('Wartet auf Nachschub (Türme haben Vorrang)'), 'warn'], paused: [t('Pausiert: nimmt keine Güter'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
+  hall: { working: [t('In Betrieb'), 'good'], noInput: [t('Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.'), 'warn'], idle: [t('Kein Turm im Umkreis'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
+  processor: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], noInput: [t('Wartet auf Nachschub'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
 };
 
 function goodName(g) { return CONFIG.goods[g].name; }
 
 /** Decimal number in German format with up to 2 decimals (3,2). */
 function fmtNum(n) {
-  return (+n.toFixed(2)).toLocaleString('de-DE');
+  return (+n.toFixed(2)).toLocaleString(LOCALE);
 }
 
 /** Measured rate per minute; while the first seconds are measured, the nominal rate (≈). */
@@ -830,17 +830,17 @@ function pathModel(b) {
       tech: k === U.maxTier - 1 && !hasTech(state, U.tier3Tech),
     }));
     const next = nextTier(b, i, state);
-    if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: 'Höchste Stufe erreicht' };
-    if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: 'Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.' };
+    if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: t('Höchste Stufe erreicht') };
+    if (next.tier > cap) return { name: p.name, level, cap, nodes, next: null, state: 'other', note: t('Gesperrt: Nur eine Ausbaulinie darf auf Stufe 3.') };
     const check = checkTowerUpgrade(state, b, i);
     const st = check.ok ? 'ok' : check.rule;
     // QA 2026-11-30: the lock reason stands on the button itself (instead of the price), the tech name below it.
-    const note = st === 'tech' ? `Erforsche zuerst „${CONFIG.tech.nodes[U.tier3Tech].name}“.` : '';
+    const note = st === 'tech' ? t('Erforsche zuerst „{name}“.', { name: CONFIG.tech.nodes[U.tier3Tech].name }) : '';
     // Art 2026-12-02: the lock and the price, so the player can plan the upgrade („🔒 Welle 4 · 25 Gold“).
-    const lock = st === 'learn' ? lockPrice(learnBlock(state, 'upgrade'), fmtNum(next.cost)) : st === 'tech' ? lockPrice('Forschung', fmtNum(next.cost))
-      : st === 'gold' ? `fehlen ${fmtNum(next.cost - state.gold)} Gold` : '';
+    const lock = st === 'learn' ? lockPrice(learnBlock(state, 'upgrade'), fmtNum(next.cost)) : st === 'tech' ? lockPrice(t('Forschung'), fmtNum(next.cost))
+      : st === 'gold' ? t('fehlen {n} Gold', { n: fmtNum(next.cost - state.gold) }) : '';
     const delta = upgradeDelta(b.type, ups, i);
-    const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? `⚠ Damit verfehlst du die Herausforderung „${challengeText(challengeOf(state))}“.` : '';
+    const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? t('⚠ Damit verfehlst du die Herausforderung „{name}“.', { name: challengeText(challengeOf(state)) }) : '';
     // QA 2026-12-02: the upgrade card shows the chain balance like the build hint (made vs. need with the upgrade).
     const chain = upgradeBalance(state, b, i, forecastNeeds());
     // QA 2026-12-03: the warning box follows the forecast of the next wave like the build hint (balanceLevel).
@@ -870,9 +870,9 @@ function infoModel() {
   let hall = null;
   let factory = null;
   if (kind === 'hq') {
-    status = ['Lager und Mitte des Netzes', 'good'];
+    status = [t('Lager und Mitte des Netzes'), 'good'];
     // Goods in pairs per chain (only chains the player has), so the panel stays short.
-    lines.push(['Lager je Gut', `max. ${fmt(hqCap(state))}`]);
+    lines.push([t('Lager je Gut'), t('max. {n}', { n: fmt(hqCap(state)) })]);
     for (const [a, z, tech] of HQ_PAIRS) {
       if (tech && !hasTech(state, tech)) continue;
       lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`, [a, z]]);
@@ -883,48 +883,48 @@ function infoModel() {
     status = STATUS_TEXT.hall[b.status] ?? ['', 'good'];
     const m = modeOf(b);
     const S = d.service;
-    lines.push(['Wirkung', m.rate ? `+${Math.round((m.rate - 1) * 100)} % Feuerrate` : `−${Math.round((1 - m.ammo) * 100)} % Munition`]);
-    lines.push(['Gewartete Türme', `${servedCount(state, b)} · Umkreis ${d.support.radius} Felder`]);
-    lines.push(['Eisen', `${b.input.iron} / ${capOf(state, b, 'iron')} · Vorrat ${Math.ceil(b.charge ?? 0)} s`, ['iron']]);
-    lines.push(['Verbrauch', `1 Eisen pro ${S.ironSeconds} s Welle`]);
+    lines.push([t('Wirkung'), m.rate ? t('+{n} % Feuerrate', { n: Math.round((m.rate - 1) * 100) }) : t('−{n} % Munition', { n: Math.round((1 - m.ammo) * 100) })]);
+    lines.push([t('Gewartete Türme'), t('{n} · Umkreis {r} Felder', { n: servedCount(state, b), r: fmtNum(d.support.radius) })]);
+    lines.push([goodName('iron'), t('{have} / {cap} · Vorrat {s} s', { have: b.input.iron, cap: capOf(state, b, 'iron'), s: Math.ceil(b.charge ?? 0) }), ['iron']]);
+    lines.push([t('Verbrauch'), t('1 {good} pro {s} s Welle', { good: goodName('iron'), s: S.ironSeconds })]);
     hall = { mode: b.mode, modes: S.order.map((id) => ({ id, name: S.modes[id].name, desc: S.modes[id].desc })) };
   } else if (kind === 'support') {
-    status = online ? ['Sendet', 'good'] : ['Außerhalb des Netzes', 'bad'];
+    status = online ? [t('Sendet'), 'good'] : [t('Außerhalb des Netzes'), 'bad'];
     const n = state.buildings.filter((t) => def(t.type).tower && signalFactor(state, t) > 1).length;
-    lines.push(['Wirkung', `+${Math.round(d.support.rangeBonus * 100)} % Reichweite`], ['Umkreis', `${d.support.radius} Felder`], ['Verstärkte Türme', String(n)]);
+    lines.push([t('Wirkung'), t('+{n} % Reichweite', { n: Math.round(d.support.rangeBonus * 100) })], [t('Umkreis'), t('{n} Felder', { n: fmtNum(d.support.radius) })], [t('Verstärkte Türme'), String(n)]);
   } else if (kind === 'depot') {
     // Clean-Pass 2026-12-03 (Art): the state says only „Verbunden“; the load bar below says how busy it is.
-    status = online ? ['Verbunden', 'good'] : ['Nicht mit dem Netz verbunden', 'bad'];
+    status = online ? [t('Verbunden'), 'good'] : [t('Nicht mit dem Netz verbunden'), 'bad'];
     upgrade = depotModel(b, online);
   } else if (kind === 'lab') {
     status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
     // One line per good: stock in the input and research points per unit (best first).
     for (const g of Object.keys(d.lab.fp)) {
-      lines.push([goodName(g), `${b.input[g] ?? 0} / ${capOf(state, b, g)} · ${d.lab.fp[g]} FP je Stück`, [g]]);
+      lines.push([goodName(g), t('{have} / {cap} · {n} FP je Stück', { have: b.input[g] ?? 0, cap: capOf(state, b, g), n: d.lab.fp[g] }), [g]]);
     }
     const cycle = recipeTime(state, b);
-    lines.push(['Forschung', rate(b, 'made', 'fp', 60 / cycle).replace('/min', ' FP/min')]);
-    lines.push(['Takt', `1 Gut pro ${fmtNum(cycle)} s`]);
+    lines.push([t('Forschung'), rate(b, 'made', 'fp', 60 / cycle).replace('/min', ` ${t('FP')}/min`)]);
+    lines.push([t('Takt'), t('1 Gut pro {s} s', { s: fmtNum(cycle) })]);
     lab = { paused: !!b.paused };
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
     // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
     if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
-    // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): the red bar names the missing input – the state says it once in short.
-    if (b.status === 'noInput' && kind === 'processor') status = [status[0].replace('{missing}', 'Nachschub'), status[1]];
+    // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): the red bar names the missing input – the state says it once in short
+    // (STATUS_TEXT.processor.noInput „Wartet auf Nachschub“).
     if (kind === 'tower') {
-      const t = towerStats(b);
-      const one = CONFIG.goods[t.ammo].one;
-      lines.push(['Munition', `${b.input[t.ammo]} / ${capOf(state, b, t.ammo)} ${goodName(t.ammo)}`, [t.ammo]]);
+      const ts = towerStats(b);
+      const one = CONFIG.goods[ts.ammo].one;
+      lines.push([t('Munition'), `${b.input[ts.ammo]} / ${capOf(state, b, ts.ammo)} ${goodName(ts.ammo)}`, [ts.ammo]]);
       // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
       const fast = rateFactor(state, b);
       const thrift = ammoFactor(state, b);
-      const perShot = ammoUse(state, t.ammoPerShot) * thrift;
+      const perShot = ammoUse(state, ts.ammoPerShot) * thrift;
       // QA 2026-12-01: two numbers, two words – measured use („zuletzt“) and the use at full fire („höchstens“, as on the upgrade card).
-      const most = `höchstens ${fmtNum(Math.round((60 * fast / t.interval) * perShot))}/min`;
-      const used = flow.perMinute(state, b, 'used', t.ammo);
+      const most = t('höchstens {n}/min', { n: fmtNum(Math.round((60 * fast / ts.interval) * perShot)) });
+      const used = flow.perMinute(state, b, 'used', ts.ammo);
       // QA 2026-12-02 (panel height): the use is a small line right under „Munition“ – both words in one row.
-      lines.push(['Verbrauch', used === null ? most : `zuletzt ${fmtNum(Math.round(used))}/min · ${most}`, null, 'use']);
+      lines.push([t('Verbrauch'), used === null ? most : t('zuletzt {n}/min · {most}', { n: fmtNum(Math.round(used)), most }), null, 'use']);
       // SL-023: where the ammo comes from (the map shows the route) and which depot slows it down.
       const sr = supplyRoute(state, b);
       if (sr && sr.online) {
@@ -933,22 +933,22 @@ function infoModel() {
         // QA 2026-12-01: an overloaded node is red, a busy one orange – the word and the colour say „Problem“.
         // QA 2026-12-02 (panel height): with a bottleneck one row „Engpass · HQ ausbauen“ replaces the route row.
         // The map still draws the route and rings the node, so the panel needs one row less exactly when it is busiest.
-        if (txt?.bottleneck) lines.push(['Engpass', txt.short, [t.ammo], txt.level === 'full' ? 'bad' : 'warn']);
-        else lines.push(['Nachschub', txt ? txt.source : `Kein Hersteller für ${goodName(t.ammo)}`, [t.ammo]]);
+        if (txt?.bottleneck) lines.push([t('Engpass'), txt.short, [ts.ammo], txt.level === 'full' ? 'bad' : 'warn']);
+        else lines.push([t('Nachschub'), txt ? txt.source : t('Kein Hersteller für {good}', { good: goodName(ts.ammo) }), [ts.ammo]]);
       }
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
-      if (t.cone) lines.push(['Schaden', `${fmtNum(t.damage)} je Stoß`, ['damage'], 'stat'], ['Brand', `${fmtNum(t.burnDps)}/s · ${fmtNum(t.burnTime)} s`, ['burn'], 'stat']);
-      else if (t.chain) lines.push(['Schaden', `${fmtNum(t.damage)} je Blitz`, ['damage'], 'stat'], ['Sprünge', `${t.chain}`, ['chain'], 'stat'], ['Schild', `${t.shieldMul}× Schaden`, null, 'stat']);
-      else lines.push(['Schaden', `${fmtNum(t.damage)} je ${t.ammoPerShot > 1 ? `${fmtNum(t.ammoPerShot)} ${goodName(t.ammo)}` : one}`, ['damage'], 'stat']);
-      lines.push(['Feuerrate', `${Math.round((60 * fast) / t.interval)}/min`, ['rate'], 'stat']);
+      if (ts.cone) lines.push([t('Schaden'), t('{n} je Stoß', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [t('Brand'), `${fmtNum(ts.burnDps)}/s · ${fmtNum(ts.burnTime)} s`, ['burn'], 'stat']);
+      else if (ts.chain) lines.push([t('Schaden'), t('{n} je Blitz', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [t('Sprünge'), `${ts.chain}`, ['chain'], 'stat'], [t('Schild'), t('{n}× Schaden', { n: fmtNum(ts.shieldMul) }), null, 'stat']);
+      else lines.push([t('Schaden'), t('{n} je {what}', { n: fmtNum(ts.damage), what: ts.ammoPerShot > 1 ? `${fmtNum(ts.ammoPerShot)} ${low(goodName(ts.ammo))}` : low(one) }), ['damage'], 'stat']);
+      lines.push([t('Feuerrate'), `${Math.round((60 * fast) / ts.interval)}/min`, ['rate'], 'stat']);
       const h = hallOf(state, b);
       // The values above already include the hall; this line names it (or why it does not work).
-      if (h) lines.push(['Wartung', h.charge > 0 ? modeOf(h).name : 'Halle ohne Eisen']);
-      if (t.pierce || t.multi > 1) lines.push(['Extra', [t.pierce ? `Durchschlag ${t.pierce}` : '', t.multi > 1 ? `${t.multi} Ziele pro Schuss` : ''].filter(Boolean).join(' · '), [t.pierce ? 'pierce' : 'damage']]);
-      if (t.splash) lines.push(['Fläche', `${fmtNum(t.splash)} Felder`, ['splash'], 'stat']);
+      if (h) lines.push([t('Wartung'), h.charge > 0 ? modeOf(h).name : t('Halle ohne Eisen')]);
+      if (ts.pierce || ts.multi > 1) lines.push([t('Extra'), [ts.pierce ? t('Durchschlag {n}', { n: ts.pierce }) : '', ts.multi > 1 ? t('{n} Ziele pro Schuss', { n: ts.multi }) : ''].filter(Boolean).join(' · '), [ts.pierce ? 'pierce' : 'damage']]);
+      if (ts.splash) lines.push([t('Fläche'), t('{n} Felder', { n: fmtNum(ts.splash) }), ['splash'], 'stat']);
       const sig = signalFactor(state, b);
-      const reach = towerRange(state, b, t);
-      lines.push([sig > 1 ? 'Reichweite (Signal)' : 'Reichweite', `${t.minRange ? `${fmtNum(t.minRange)}–` : ''}${fmtNum(reach)} Felder`, ['range'], 'stat']);
+      const reach = towerRange(state, b, ts);
+      lines.push([sig > 1 ? t('Reichweite (Signal)') : t('Reichweite'), t('{n} Felder', { n: `${ts.minRange ? `${fmtNum(ts.minRange)}–` : ''}${fmtNum(reach)}` }), ['range'], 'stat']);
       tower = { target: b.target, prio: b.prio };
       paths = pathModel(b);
     } else {

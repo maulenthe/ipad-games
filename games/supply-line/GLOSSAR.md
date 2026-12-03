@@ -82,6 +82,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 |---|---|---|---|
 | **Gut / Güter** | Good / goods | Holz, Bolzen, Erz, Kohle, Eisen, Granaten, Öl, Brandöl, Kupfer, Spulen. | Ware, Ressource |
 | **Fabrik** | Factory | Gebäude, das Güter herstellt: Sägewerk, Bolzenwerkstatt, Erzmine, Zeche, Schmelze, Gießerei. | Produktionsgebäude |
+| **Rezept / Takt** | Recipe / Cycle | Rezept: Güter, die eine Fabrik je Durchgang nimmt und macht. Takt: Sekunden je Durchgang. Stehen im Fabrik-Panel unter „Details“. | Formel, Zyklus |
 | **Kette** | Chain | Fabriken, die nacheinander eine Munition herstellen. Kette A: Bolzen. Kette B: Granaten. Kette C: Brandöl. Kette D: Spulen. | Produktionskette (im Spieltext) |
 | **Erzmine** | Ore mine | Fabrik auf Erzader. Macht Erz. Kurzname: **Mine**. | Bergwerk |
 | **Zeche** | Colliery | Fabrik auf Kohleflöz. Macht Kohle. | Kohlemine |
@@ -103,7 +104,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Schnellfeuer / Sparbetrieb** | Rapid fire / Economy mode | Die 2 Modi der Wartungshalle. Schnellfeuer: +25 % Feuerrate bei gleicher Munition pro Minute. Sparbetrieb: −30 % Munition pro Schuss. | Turbo, Sparmodus |
 | **Blitz** | Lightning | Eine Entladung der Tesla-Spule. Springt vom Ziel zu weiteren Gegnern (**Sprünge**). | Strahl, Schuss (bei Tesla) |
 | **Betäubung** | Stun | Ein Gegner bleibt kurz stehen. | Stun |
-| **Stoß** | Knockback | Ein Schuss des Flammenwerfers. Trifft alle Bodengegner im Kegel. | Strahl |
+| **Stoß** | Burst | Ein Schuss des Flammenwerfers. Trifft alle Bodengegner im Kegel. | Strahl |
 | **Brand** | Burn | Schaden über Zeit nach einem Stoß. Panzerung zieht von jedem Brandschaden ab. | Feuer-DoT, Verbrennung |
 | **Brandpfütze** | Fire pool | Brennende Fläche auf dem Pfad (Flammenwerfer, Glut II). | Feuerfeld |
 | **Munition** | Ammo | Gut, das ein Turm pro Schuss verbraucht (Armbrust: Bolzen, Mörser: Granaten). | Ammo |

@@ -656,6 +656,8 @@ textarea {
 .info.more::after { content: '▾ mehr'; position: sticky; bottom: -14px; display: block; height: 34px; margin: -34px -14px -14px; padding-top: 14px;
   text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--panel-solid) 65%); }
+/* Englisch Schritt 6 (CEO 2026-12-03): the scroll hint in the language of the page (main.js sets <html lang>). */
+:root[lang="en"] .info.more::after { content: '▾ more'; }
 /* Locked upgrade: the reason stands on the button (QA 2026-11-30). */
 /* Art 2026-12-02: lock reason 13 px and price 15 px as two parts; the line wraps between them, never inside. */
 .path .btn.wide .cost { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 5px; font-size: 15px; }

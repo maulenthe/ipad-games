@@ -142,7 +142,7 @@ function enemyIcon(type, size = 26) {
   return c;
 }
 
-const NUM = new Intl.NumberFormat('de-DE');
+const NUM = new Intl.NumberFormat(LOCALE);
 /** German number format: 1.250 – large values compact (12,4 Tsd.). */
 /** Do two screen rectangles { x, y, w, h } overlap (with `gap` px of margin)? */
 export function rectsMeet(a, b, gap = 0) {
@@ -171,7 +171,7 @@ export function alertLift(alert, cards, rootH, gap = 8) {
 
 export function fmt(n) {
   if (typeof n !== 'number') return String(n);
-  if (Math.abs(n) >= 100000) return `${new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(n / 1000)} Tsd.`;
+  if (Math.abs(n) >= 100000) return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(n / 1000)} ${t('Tsd.')}`;
   return NUM.format(Math.round(n));
 }
 
@@ -181,15 +181,15 @@ export function formatTime(sec) {
 }
 
 // QA 2026-12-01: upgrade values with one decimal („Schaden 7 → 9,5“, not „9,45“).
-const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 // Stats where a smaller number is the better one (shown green when it falls).
 const LOWER_IS_BETTER = new Set(['ammo']);
 /** QA 2026-12-01: what to do when the time in reach is short (coverageHint advice keeps the challenge). */
 // QA 2026-12-02: depot / depotMove – the red stretch lies outside the network, a tower there cannot be built yet.
 const COVER_ADVICE = {
-  crossbow: 'Baue eine Armbrust näher am Pfad', tower: 'Baue einen Turm näher am Pfad', upgrade: 'Baue Türme am Pfad aus',
-  depot: 'Baue zuerst ein Depot zur roten Strecke', depotMove: 'Reiße ein Depot ab und baue es zur roten Strecke',
-  first: 'Zuerst Nachschub, dann Türme', // SL-041: the forecast says the ammo runs short
+  crossbow: t('Baue eine Armbrust näher am Pfad'), tower: t('Baue einen Turm näher am Pfad'), upgrade: t('Baue Türme am Pfad aus'),
+  depot: t('Baue zuerst ein Depot zur roten Strecke'), depotMove: t('Reiße ein Depot ab und baue es zur roten Strecke'),
+  first: t('Zuerst Nachschub, dann Türme'), // SL-041: the forecast says the ammo runs short
 };
 
 /**
@@ -205,7 +205,7 @@ export function pathLayout(paths) {
 /** Upgrade path as a small tree: three nodes on a line – done (✓), next (glows), later, locked (🔒). */
 function upgradeTree(p, i) {
   const ROMAN = ['I', 'II', 'III'];
-  return el('div', { class: `tree p${i}`, 'aria-label': `${p.name}: Stufe ${p.level} von ${p.nodes.length}` },
+  return el('div', { class: `tree p${i}`, 'aria-label': t('{name}: Stufe {n} von {max}', { name: p.name, n: p.level, max: p.nodes.length }) },
     ...p.nodes.map((n, k) => el('span', { class: `node ${n.state}` },
       // Clean-Pass 2026-12-03: no price under the node – it looked like a value; the price stands on the button.
       el('i', {}, n.state === 'done' ? '✓' : n.state === 'locked' || (n.tech && n.state !== 'done') ? '🔒' : ROMAN[k]))));
@@ -248,7 +248,7 @@ function demolishIcon() {
 }
 
 /** QA 2026-12-01: legend of the „je Gold“ badge (Wirkung per gold of this upgrade vs. a new tower). */
-export const PER_GOLD_NOTE = 'je Gold: neuer Turm = 1×'; // Clean-Pass 2026-12-03: short, one line at 13 px
+export const PER_GOLD_NOTE = t('je Gold: neuer Turm = 1×'); // Clean-Pass 2026-12-03: short, one line at 13 px
 /** True when an upgrade card shows the „je Gold“ badge (more Wirkung and a known ratio). */
 export function hasPerGold(d) {
   return !!d && d.power[0] > 0 && Math.round((d.power[1] / d.power[0] - 1) * 100) > 0 && d.perGold > 0;
@@ -274,14 +274,14 @@ function deltaList(d, chainShown = false) {
   // Art 2026-12-01: „Je Gold“ (Wirkung per gold vs. building another tower, 1,0× = equal) is a badge beside „Wirkung“.
   const perGold = hasPerGold(d)
     ? el('em', { class: `pergold ${d.perGold >= 1 ? 'up' : 'down'}`, title: PER_GOLD_NOTE },
-      `je Gold ${DEC.format(Math.round(d.perGold * 10) / 10)}×`)
+      t('je Gold {n}×', { n: DEC.format(Math.round(d.perGold * 10) / 10) }))
     : null;
   if (pct) {
     const before = Math.max(0, Math.min(100, (a / Math.max(a, b)) * 100));
     const after = Math.max(0, Math.min(100, (b / Math.max(a, b)) * 100));
     // Art 2026-12-01 (panel must not scroll): „Wirkung“ beside the bar, „+69 %“ and „je Gold“ in one line below.
-    parts.push(el('div', { class: `dbar ${pct > 0 ? 'up' : 'down'}`, 'aria-label': `Wirkung ${pct > 0 ? '+' : ''}${pct} %` },
-      el('div', { class: 'dbar-top' }, el('span', {}, 'Wirkung'),
+    parts.push(el('div', { class: `dbar ${pct > 0 ? 'up' : 'down'}`, 'aria-label': `${t('Wirkung')} ${pct > 0 ? '+' : ''}${pct} %` },
+      el('div', { class: 'dbar-top' }, el('span', {}, t('Wirkung')),
         el('div', { class: 'dbar-track' },
           el('i', { class: 'after', style: `width:${after.toFixed(1)}%` }),
           el('i', { class: 'before', style: `width:${before.toFixed(1)}%` }))),
@@ -298,8 +298,8 @@ function deltaList(d, chainShown = false) {
     if (r.key === 'ammo' && d.ammo) {
       // More ammo per minute is a cost, not a danger: copper with the ammo icon instead of a warning sign.
       const good = CONFIG.goods[d.ammo].name;
-      chips.push(el('span', { class: `dchip ammo ${better ? 'less' : 'more'}`, title: `${good} pro Minute`, 'aria-label': `${good} pro Minute ${val}` },
-        goodIcon(d.ammo, 15), el('small', {}, 'höchstens'), el('span', { class: 'dv' }, el('b', {}, val), el('small', {}, '/min')))); // QA 2026-12-01: same word as the panel
+      chips.push(el('span', { class: `dchip ammo ${better ? 'less' : 'more'}`, title: t('{good} pro Minute', { good }), 'aria-label': `${t('{good} pro Minute', { good })} ${val}` },
+        goodIcon(d.ammo, 15), el('small', {}, t('höchstens')), el('span', { class: 'dv' }, el('b', {}, val), el('small', {}, '/min')))); // QA 2026-12-01: same word as the panel
       continue;
     }
     const iconKey = ROW_ICON[r.key];
@@ -349,7 +349,7 @@ export function costParts(text) {
   if (!text) return { why: '', price: '', warn: false };
   const cut = text.lastIndexOf(' · ');
   if (text.startsWith('🔒') && cut > 0) return { why: text.slice(0, cut), price: text.slice(cut + 3), warn: true };
-  return { why: '', price: text, warn: text.startsWith('fehlen') };
+  return { why: '', price: text, warn: text.startsWith(t('fehlen {n} Gold').split('{n}')[0]) };
 }
 
 function upChainRow(c) {
@@ -359,19 +359,19 @@ function upChainRow(c) {
   // Art 2026-12-02: one line „⚠ [Bolzen] Bedarf 82 → 91 · Kette 60/min“, then the fix as icons with counts and price.
   const fixText = v.fix ? v.fix.types.map((t) => t.text).join(', ') : '';
   const box = el('div', { class: 'upchain short',
-    'aria-label': `${unit} pro Minute: Kette ${v.made}, Bedarf ${v.from} → ${v.to}, zu wenig${fixText ? `: ${fixText}, ${v.fix.cost} Gold` : ''}` },
+    'aria-label': `${t('{good} pro Minute', { good: unit })}: ${t('Kette')} ${v.made}, ${t('Bedarf')} ${v.from} → ${v.to}, ${t('zu wenig')}${fixText ? `: ${fixText}, ${t('{n} Gold', { n: v.fix.cost })}` : ''}` },
     el('div', { class: 'uc-row' },
-      el('span', { class: 'uc-seg' }, el('i', { class: 'uc-warn' }, '⚠'), goodIcon(v.good, 15), el('span', {}, 'Bedarf'), el('b', { class: 'to' }, `${v.from} → ${v.to}`)),
-      el('span', { class: 'uc-seg' }, el('span', {}, 'Kette'), el('b', {}, `${v.made}/min`))),
+      el('span', { class: 'uc-seg' }, el('i', { class: 'uc-warn' }, '⚠'), goodIcon(v.good, 15), el('span', {}, t('Bedarf')), el('b', { class: 'to' }, `${v.from} → ${v.to}`)),
+      el('span', { class: 'uc-seg' }, el('span', {}, t('Kette')), el('b', {}, `${v.made}/min`))),
     ...(v.fix ? [el('div', { class: 'uc-fix' },
       ...v.fix.types.map((t) => el('span', { title: t.text }, iconCanvas(t.type, 16), `+${t.count}`)),
-      el('b', { class: 'uc-cost' }, `${v.fix.cost} Gold`))] : []));
+      el('b', { class: 'uc-cost' }, t('{n} Gold', { n: v.fix.cost })))] : []));
   return box;
 }
 
 /** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
-export const TOWER_HEAD_LINES = new Set(['Munition', 'Engpass']);
-export const DETAILS_LABEL = { closed: 'Details: Nachschub, Werte, Ziel ▾', open: 'Details schließen ▴' };
+export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
+export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
 export const END_BUTTONS = { look: 'Karte', endless: 'Endlos', retry: 'Nochmal' };
 const END_PIC = 40;
@@ -834,7 +834,7 @@ export function createUI(root, handlers) {
     if (info.classList.contains('more') !== more) info.classList.toggle('more', more);
   }
   info.addEventListener('scroll', updateMore, { passive: true });
-  const TARGET_LABELS = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', near: 'Nächster' };
+  const TARGET_LABELS = { first: t('Erster'), last: t('Letzter'), strong: t('Stärkster'), near: t('Nächster') };
   let detailsOpen = false; // Clean-Pass 2026-12-03: tower details (use, route, values, target), closed by default
   /** Clean-Pass 2026-12-03 (Art): load bar and upgrade card of a depot or the HQ (view from depotview.js). */
   function depotParts(id, v) {
@@ -961,14 +961,14 @@ export function createUI(root, handlers) {
         // Clean-Pass 2026-12-03: a tower shows only „Munition“ and a bottleneck in the head part.
         if (model.tower && !TOWER_HEAD_LINES.has(k)) (kind === 'stat' ? detailTiles : detailLines).push(node);
         // The warning follows the head lines (QA 2026-12-02: right under the ammo).
-        if (model.tower && k === 'Munition') lineEls.push(panelWarn);
+        if (model.tower && k === t('Munition')) lineEls.push(panelWarn);
       });
       // Tower: „Vorrang“ (supply first) is a star toggle in the head, next to ✕.
       const prio = model.tower ? el('button', {
         class: `btn prio${model.tower.prio ? ' active' : ''}`,
-        'aria-label': model.tower.prio ? 'Vorrang aufheben' : 'Vorrang beim Nachschub geben',
+        'aria-label': model.tower.prio ? t('Vorrang aufheben') : t('Vorrang beim Nachschub geben'),
         onclick: () => handlers.onPriority(model.id, !model.tower.prio),
-      }, el('span', { class: 'star' }, model.tower.prio ? '★' : '☆'), el('small', {}, 'Vorrang')) : null;
+      }, el('span', { class: 'star' }, model.tower.prio ? '★' : '☆'), el('small', {}, t('Vorrang'))) : null;
       // Art 2026-12-01: „Abriss“ is an icon button in the head (no wide button at the bottom, the panel does not scroll).
       // Destructive (STANDARDS §4): the first tap arms it, a red line under the head names the refund, the second tap demolishes.
       let demolish = null;
@@ -976,17 +976,17 @@ export function createUI(root, handlers) {
       if (model.refund !== null) {
         const id = model.id;
         let armed = 0;
-        confirm = el('div', { class: 'pconfirm hidden' }, `Nochmal tippen: abreißen (+${fmt(model.refund)} Gold)`);
+        confirm = el('div', { class: 'pconfirm hidden' }, t('Nochmal tippen: abreißen (+{n} Gold)', { n: fmt(model.refund) }));
         const disarm = () => { armed = 0; demolish.classList.remove('armed'); confirm.classList.add('hidden'); };
         demolish = el('button', {
-          class: 'btn demolish', 'aria-label': `Abreißen (+${fmt(model.refund)} Gold)`,
+          class: 'btn demolish', 'aria-label': t('Abreißen (+{n} Gold)', { n: fmt(model.refund) }),
           onclick: () => {
             if (armed) { clearTimeout(armed); disarm(); handlers.onDemolish(id); return; }
             demolish.classList.add('armed');
             confirm.classList.remove('hidden');
             armed = setTimeout(disarm, CONFIG.panel.demolishArmSeconds * 1000);
           },
-        }, demolishIcon(), el('small', {}, 'Abriss'));
+        }, demolishIcon(), el('small', {}, t('Abriss')));
       }
       const parts = [
         el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('div', { class: 'info-title' }, el('b', {}, model.name), status),
@@ -999,7 +999,7 @@ export function createUI(root, handlers) {
       if (model.tower) {
         const id = model.id;
         // QA 2026-12-02: „Ziel“ stands in the row of its buttons (one row less, the panel fits at 1180×820).
-        const target = el('div', { class: 'seg target' }, el('span', { class: 'ctl-label' }, 'Ziel'), ...CONFIG.targetModes.map((m) => el('button', {
+        const target = el('div', { class: 'seg target' }, el('span', { class: 'ctl-label' }, t('Ziel')), ...CONFIG.targetModes.map((m) => el('button', {
             class: `seg-btn${model.tower.target === m ? ' active' : ''}`,
             onclick: () => handlers.onTarget(id, m),
           }, TARGET_LABELS[m] ?? m)));
@@ -1025,7 +1025,7 @@ export function createUI(root, handlers) {
         costs = [];
         // QA 2026-12-01: no hover on the iPad – the scale of „je Gold“ stands in the heading line.
         const showsPerGold = model.paths.some((p) => p.next && hasPerGold(p.delta));
-        parts.push(el('div', { class: 'ctl-label' }, 'Ausbau',
+        parts.push(el('div', { class: 'ctl-label' }, t('Ausbau'),
           ...(showsPerGold ? [el('span', { class: 'ctl-note' }, PER_GOLD_NOTE)] : [])));
         // QA 2026-12-02: one path at its top tier shrinks to a strip, the open path takes the full width
         // (button and chain left, effect right), so price and chain demand fit at 1180×820 in every tier.
@@ -1061,16 +1061,16 @@ export function createUI(root, handlers) {
         const id = model.id;
         const on = !model.lab.paused;
         parts.push(el('button', { class: `btn wide${model.lab.paused ? ' active' : ''}`, onclick: () => handlers.onLabPause(id, on) },
-          model.lab.paused ? '▶ Forschung fortsetzen' : '❚❚ Labor pausieren'));
+          model.lab.paused ? t('▶ Forschung fortsetzen') : t('❚❚ Labor pausieren')));
         parts.push(el('div', { class: 'muted small' }, model.lab.paused
-          ? 'Das Labor behält seine Güter und nimmt keine neuen.'
-          : 'Pausiere das Labor, wenn deine Türme die Güter brauchen.'));
+          ? t('Das Labor behält seine Güter und nimmt keine neuen.')
+          : t('Pausiere das Labor, wenn deine Türme die Güter brauchen.')));
       }
       if (model.hall) {
         // SL-014: one mode per hall – Schnellfeuer or Sparbetrieb. The text below explains the trade-off.
         const id = model.id;
         const cur = model.hall.modes.find((m) => m.id === model.hall.mode) ?? model.hall.modes[0];
-        parts.push(el('div', { class: 'ctl-label' }, 'Modus'),
+        parts.push(el('div', { class: 'ctl-label' }, t('Modus')),
           el('div', { class: 'seg two' }, ...model.hall.modes.map((m) => el('button', {
             class: `seg-btn${m.id === cur.id ? ' active' : ''}`,
             onclick: () => handlers.onService(id, m.id),
@@ -1084,7 +1084,7 @@ export function createUI(root, handlers) {
         // Clean-Pass 2026-12-03 (Art): depot and HQ like the tower – load bar under the head, one upgrade card.
         depot = depotParts(model.id, model.upgrade);
         if (depot.load) parts.splice(confirm ? 2 : 1, 0, depot.load);
-        parts.push(el('div', { class: 'ctl-label' }, 'Ausbau'), depot.card);
+        parts.push(el('div', { class: 'ctl-label' }, t('Ausbau')), depot.card);
       }
       info.replaceChildren(...parts);
       infoRefs = { status, values, costs, panelWarn, warnKey: '', depot, factory };
@@ -1107,10 +1107,10 @@ export function createUI(root, handlers) {
     if (infoRefs.factory) patchFactory(infoRefs.factory, model.factory);
     infoRefs.costs?.forEach((c, i) => {
       const n = model.paths[i]?.next;
-      const t = n ? model.paths[i].lock || `${fmt(n.cost)} Gold` : '';
-      if (c && c.dataset.t !== t) {
-        c.dataset.t = t;
-        const cp = costParts(t);
+      const txt = n ? model.paths[i].lock || t('{n} Gold', { n: fmt(n.cost) }) : '';
+      if (c && c.dataset.t !== txt) {
+        c.dataset.t = txt;
+        const cp = costParts(txt);
         c.replaceChildren(...(cp.why ? [el('span', { class: 'why-t' }, cp.why)] : []), el('b', {}, cp.price));
         c.classList.toggle('why', !!model.paths[i].lock);
         c.classList.toggle('short', cp.warn);

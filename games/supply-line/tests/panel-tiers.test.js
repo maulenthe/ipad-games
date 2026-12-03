@@ -28,14 +28,14 @@ test('the strip says „Höchste Stufe“ in one line', () => {
 
 test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Munition“', () => {
   const ui = read('src/ui.js');
-  assert.match(ui, /class: 'seg target' \}, el\('span', \{ class: 'ctl-label' \}, 'Ziel'\)/);
+  assert.match(ui, /class: 'seg target' \}, el\('span', \{ class: 'ctl-label' \}, t\('Ziel'\)\)/);
   const all = read('src/main.js');
-  const main = all.slice(all.indexOf('const t = towerStats(b);'));
-  const mun = main.indexOf("lines.push(['Munition'");
-  const use = main.indexOf("lines.push(['Verbrauch'");
-  const sup = main.indexOf("lines.push(['Nachschub'");
+  const main = all.slice(all.indexOf('const ts = towerStats(b);'));
+  const mun = main.indexOf("lines.push([t('Munition')");
+  const use = main.indexOf("lines.push([t('Verbrauch')");
+  const sup = main.indexOf("lines.push([t('Nachschub')");
   assert.ok(mun > 0 && mun < use && use < sup, 'Munition, then Verbrauch, then Nachschub');
-  assert.match(main, /`zuletzt \$\{fmtNum\(Math\.round\(used\)\)\}\/min · \$\{most\}`, null, 'use'\]/);
+  assert.match(main, /t\('zuletzt \{n\}\/min · \{most\}', \{ n: fmtNum\(Math\.round\(used\)\), most \}\), null, 'use'\]/);
   assert.match(read('style.css'), /\.line\.use b \{[^}]*white-space: nowrap/);
 });
 
@@ -49,14 +49,14 @@ test('a bottleneck replaces the route row with one short row „Engpass · HQ au
   assert.equal(supplyText({ src: hq, depots: [hq, depot], bottleneck: depot, level: 'busy' }).short, 'Depot ausbauen');
   assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: null, level: 'ok' }).short, null);
   const all = read('src/main.js');
-  const main = all.slice(all.indexOf('const t = towerStats(b);'));
-  assert.match(main, /if \(txt\?\.bottleneck\) lines\.push\(\['Engpass', txt\.short, \[t\.ammo\], txt\.level === 'full' \? 'bad' : 'warn'\]\);\n\s+else lines\.push\(\['Nachschub'/);
+  const main = all.slice(all.indexOf('const ts = towerStats(b);'));
+  assert.match(main, /if \(txt\?\.bottleneck\) lines\.push\(\[t\('Engpass'\), txt\.short, \[ts\.ammo\], txt\.level === 'full' \? 'bad' : 'warn'\]\);\n\s+else lines\.push\(\[t\('Nachschub'\)/);
 });
 
 test('every tower state fits in one line of the panel head (at most 14 characters)', () => {
   const src = read('src/main.js');
   const row = src.match(/^ {2}tower: \{(.+)\},$/m)[1];
-  const texts = [...row.matchAll(/\['([^']+)', '\w+'\]/g)].map((m) => m[1]);
+  const texts = [...row.matchAll(/\[t\('([^']+)'\), '\w+'\]/g)].map((m) => m[1]);
   assert.equal(texts.length, 5);
   for (const t of texts) {
     assert.ok(t.length <= 14, `${t} ist zu lang`);

@@ -2,10 +2,11 @@
 // Head (icon, name, state, Abriss, ✕) → load bar with one word → one upgrade card in the tower style
 // (tree of stages, button with price chip, values before → after). Pure: no DOM, no state access.
 import { CONFIG } from './config.js';
+import { t, LOCALE } from './i18n.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV'];
 const TONE = { ok: 'good', busy: 'warn', full: 'bad' };
-const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
 /**
  * d: {
@@ -35,10 +36,11 @@ export function depotView(d) {
   let next = null;
   if (d.next) {
     const n = d.next;
-    const price = n.tech ? `🔒 ${n.tech} · ${DEC.format(n.cost)} Gold`
-      : d.gold < n.cost ? `fehlen ${DEC.format(n.cost - d.gold)} Gold` : `${DEC.format(n.cost)} Gold`;
+    const gold = (v) => t('{n} Gold', { n: DEC.format(v) });
+    const price = n.tech ? `🔒 ${n.tech} · ${gold(n.cost)}`
+      : d.gold < n.cost ? t('fehlen {n} Gold', { n: DEC.format(n.cost - d.gold) }) : gold(n.cost);
     next = {
-      name: `Stufe ${ROMAN[n.level - 1]}`,
+      name: t('Stufe {n}', { n: ROMAN[n.level - 1] }),
       price,
       ok: !n.tech && d.gold >= n.cost,
       rows: [

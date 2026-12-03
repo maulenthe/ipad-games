@@ -2,8 +2,9 @@
 // [input icon + stock bar] + [input …] → [output icon + stock bar], the rate once under the arrow.
 // The time per cycle and the recipe amounts wait behind „Details“. Pure: no DOM, no state access.
 import { CONFIG } from './config.js';
+import { t, LOCALE } from './i18n.js';
 
-const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
 /**
  * f: {
@@ -34,6 +35,6 @@ export function factoryView(f) {
   const nominal = (f.recipe.out[first] * 60) / f.time;
   const rate = f.made === null ? `≈ ${DEC.format(Math.round(nominal))}/min` : `${DEC.format(Math.round(f.made))}/min`;
   const part = (r) => Object.entries(r).map(([g, n]) => `${n} ${name(g)}`).join(' + ');
-  const detail = `${ins.length ? `${part(f.recipe.in)} → ` : ''}${part(f.recipe.out)} je ${DEC.format(f.time)} s`;
+  const detail = t('{recipe} je {s} s', { recipe: `${ins.length ? `${part(f.recipe.in)} → ` : ''}${part(f.recipe.out)}`, s: DEC.format(f.time) });
   return { ins, outs, rate, detail };
 }

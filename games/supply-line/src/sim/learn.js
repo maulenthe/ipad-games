@@ -4,6 +4,7 @@
 // Texts: locked (why it is not there yet), title, text (what it does), tip (when it pays off).
 // Opened stages stay open (state.learned), even if the trigger building is torn down later.
 import { CONFIG } from '../config.js';
+import { t } from '../i18n.js';
 
 const NONE = [];
 
@@ -26,16 +27,16 @@ export function learnBlock(state, what) {
  * e.g. "🔒 Welle 4 · 25 Gold" or "🔒 Forschung · 60 Gold". `why` is a stage or a short text.
  */
 export function lockPrice(why, cost) {
-  const text = typeof why === 'string' ? why : why?.when?.after ? `Welle ${why.when.after}` : lockShort(why);
-  return `🔒 ${text} · ${cost} Gold`;
+  const text = typeof why === 'string' ? why : why?.when?.after ? t('Welle {n}', { n: why.when.after }) : lockShort(why);
+  return `🔒 ${text} · ${t('{n} Gold', { n: cost })}`;
 }
 
 /** Short lock text for a button (QA 2026-11-30: the reason stands on the locked button), e.g. "nach Welle 4". */
 export function lockShort(stage) {
   if (!stage) return '';
-  if (stage.when?.after) return `nach Welle ${stage.when.after}`;
-  if (stage.when?.built) return `nach ${CONFIG.buildings[stage.when.built]?.short ?? CONFIG.buildings[stage.when.built]?.name ?? 'Bau'}`;
-  return 'noch gesperrt';
+  if (stage.when?.after) return t('nach Welle {n}', { n: stage.when.after });
+  if (stage.when?.built) return t('nach {name}', { name: CONFIG.buildings[stage.when.built]?.short ?? CONFIG.buildings[stage.when.built]?.name ?? t('Bau') });
+  return t('noch gesperrt');
 }
 
 function triggered(state, when) {
