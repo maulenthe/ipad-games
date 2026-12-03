@@ -756,8 +756,6 @@ export const EN = {
     ' · ★ Leben-Stern verloren': ' · ★ lives star lost',
     'Welle {n} geschafft · +{gold} Gold': 'Wave {n} cleared · +{gold} gold',
     ' · ✓ {n} ohne Verlust': ' · ✓ {n} without loss',
-    'Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.': 'Red: the front broke here. Bottom right opens the statistics again.',
-    'Rechts unten öffnest du die Statistik wieder.': 'Bottom right opens the statistics again.',
     'Ziel dieser Partie: {list}': 'Goal of this match: {list}',
     'Letzte Partie · {title}. {text}': 'Last match · {title}. {text}',
     'Letzter Stand geladen': 'Last state loaded',
@@ -814,7 +812,7 @@ export const EN = {
     'lässt {what} frei': 'releases {what}',
     'Baue vor dem Ruf aus': 'Upgrade before the call',
     // CEO 2026-12-03 (English step 9): the end screen.
-    'Karte': 'Map',
+    'Karte ansehen': 'View map',
     'Nochmal': 'Retry',
     'Weiter: {name} ›': 'Next: {name} ›',
     'Bester Turm ': 'Best tower ',

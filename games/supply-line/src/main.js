@@ -258,6 +258,7 @@ function pricesOf(s) {
 
 /** Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty. */
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = []) {
+  ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
   // v1.1: the match keeps the talents of its start (the menu may change them later)
   state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty, 'campaign', withTutorial ? null : meta.talents, modifiers);
@@ -287,6 +288,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
 // --- Main menu (SL-020, VISION §0.1) -------------------------------------------------
 /** Shows the main menu. The match stands still; the camera drifts over its map. */
 function openTitle() {
+  ui.setEndMap(false);
   if (ui.isTitleOpen()) { ui.renderTitle(); return; }
   tool = null;
   ghost = null;
@@ -630,6 +632,7 @@ function confirmBuild() {
 // hold a finger still to pick up the preview and drag it. Two fingers move and zoom.
 attachInput(canvas, {
   onTap(x, y) {
+    if (isOver(state)) return;
     if (tool) {
       const { col, row } = tileAt(x, y);
       const t = buildTap(state, col, row);
@@ -640,6 +643,7 @@ attachInput(canvas, {
     select(x, y);
   },
   onLongPress(x, y) {
+    if (isOver(state)) return false;
     if (tool) { setGhost(x, y); return true; } // hold still, then drag the preview
     select(x, y);
     return false;
@@ -1677,8 +1681,7 @@ function updateUI() {
     ui.setWave(t('{n} Gegner übrig', { n: p.left }), front ? WAVE_RUN.show : WAVE_RUN.coming, front, false, p.share);
     ui.setPreview(null, null);
   } else {
-    const over = state.endless ? t('Endlos bis Welle {n}', { n: state.wave }) : state.phase === 'won' ? t('Sieg') : t('Niederlage');
-    ui.setWave(over, t('Statistik zeigen'), true, false);
+    ui.setWave(t('Statistik zeigen'), '', true, false);
     ui.setPreview(null, null);
   }
 
@@ -1783,6 +1786,7 @@ function endSummary() {
 }
 
 function openEndScreen() {
+  ui.setEndMap(false);
   ui.clearReport();
   ui.openEnd(endSummary(), {
     total: waveCount(state),
@@ -1794,8 +1798,12 @@ function openEndScreen() {
     breach: breachView(),
     onLook: () => {
       closeTitle();
+      tool = null;
+      ghost = null;
+      selectedId = null;
+      netOverlay = false;
+      ui.setEndMap(true);
       if (state.phase === 'lost') lookAtBreach();
-      ui.showToast(state.phase === 'lost' ? t('Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.') : t('Rechts unten öffnest du die Statistik wieder.'), 3600);
     },
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
     onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,

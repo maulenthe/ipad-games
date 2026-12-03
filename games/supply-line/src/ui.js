@@ -373,7 +373,7 @@ function upChainRow(c) {
 export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
-export const END_BUTTONS = { look: t('Karte'), endless: t('Endlos'), retry: t('Nochmal') };
+export const END_BUTTONS = { look: t('Karte ansehen'), endless: t('Endlos'), retry: t('Nochmal') };
 const END_PIC = 40;
 
 // Clean-Pass 2026-12-03 (QA): details of the wave preview behind one button.
@@ -2358,6 +2358,7 @@ export function createUI(root, handlers) {
       resources.replaceChildren(...items.map(([cls, label, value]) =>
         el('span', { class: `res ${cls}` }, el('i', {}), label ? `${label} ` : '', el('b', {}, fmt(value)))));
     },
+    setEndMap(on) { root.classList.toggle('end-map', on); },
     setNetOverlay(on) { netBtn.classList.toggle('active', on); },
     /** SL-022: closed learning stages – the research button stays away until its stage opens. */
     setLearn(locks) {

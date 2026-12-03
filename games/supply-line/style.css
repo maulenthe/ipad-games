@@ -1293,3 +1293,6 @@ textarea {
 
 .panel.feedback label { display: block; margin-top: 12px; }
 .panel.feedback textarea { min-height: 110px; font: 16px/1.4 var(--font); }
+
+/* Once a match ends, the map stays navigable and the statistics button remains available. */
+#ui.end-map > :not(.wave-btn):not(.modal) { visibility: hidden; }
