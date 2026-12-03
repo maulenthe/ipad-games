@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.102.1',
+  version: '0.103.0',
 };
 
 export const CONFIG = {
@@ -663,14 +663,16 @@ export const CONFIG = {
       { id: 'tower2', lock: 'Baue zuerst die 2. Armbrust', text: 'Baue eine zweite Armbrust unten an der Kurve. Zwei Armbrüste halten Welle 1.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
       { id: 'wave', text: 'Jetzt kommen die Gegner. Tippe rechts unten auf „Welle 1 rufen“.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
       // The first fight: nothing to do but watch (no new task before the first success).
-      { id: 'flow', text: 'Deine Armbrüste schießen von selbst. Die Punkte sind Träger: Sie bringen neue Bolzen.', until: { cleared: 1 } },
+      // then (QA 2026-12-03: 60 s at 1× without a task): from `kills` defeated enemies on the card shows the tempo
+      // button, until the game runs at least as fast as the focus says („speed:2“).
+      { id: 'flow', text: 'Deine Armbrüste schießen von selbst. Die Punkte sind Träger: Sie bringen neue Bolzen.', until: { cleared: 1 },
+        then: { kills: 3, text: 'Tippe oben auf das Tempo. Dann läuft die Welle schneller.', focus: { ui: 'speed:2' } } },
       { id: 'depot', title: 'Welle 1 geschafft!', text: 'Baue ein Depot am Rand des Kreises. Dann wird dein Netz größer, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
-      { id: 'call', text: 'Für besiegte Gegner bekommst du Gold. Baue damit mehr Armbrüste am Pfad, dann rufe Welle 2.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build',
-        // Only when wave 2 is not possible yet (the player built the depot during a wave).
-        waitText: 'Warte, bis die Welle vorbei ist. Dann rufst du Welle 2 selbst.', hold: true },
+      // QA 2026-12-03 (SOFORT): ring and text ask for the same thing – the third crossbow is a build step
+      // (button → field → ✓). Only the last card points at „Welle 2 rufen“.
+      { id: 'tower3', text: 'Für besiegte Gegner bekommst du Gold. Baue damit eine dritte Armbrust am Pfad.', build: 'crossbow', count: 3, tile: [7, 5, 1, 1], hold: true },
       // QA 2026-12-01: the last card closes by itself after `auto.seconds` or when the next wave starts (then the tips come).
-      // UX-Pass U2: one tempo button (1× → 2× → 3×) – the last card shows it while wave 2 runs.
-      { id: 'done', text: 'Tippe oben auf „1×“: Dann läuft das Spiel schneller. Ab jetzt spielst du allein.', next: 'Verstanden', focus: { ui: 'speed:3' }, auto: { seconds: 10, waves: 1 } },
+      { id: 'done', text: 'Rufe Welle 2, wenn du bereit bist. Ab jetzt spielst du allein, Tipps kommen von selbst.', next: 'Verstanden', focus: { ui: 'wave' }, hold: true, auto: { seconds: 10, waves: 1 } },
     ],
   },
   // Context tips (one-time, can be switched off in the menu): a tip counts as seen after it

@@ -135,7 +135,8 @@ export function checkDepotUpgrade(state, b) {
   if (!next) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
   // Balance 2026-12-02: a campaign map without „Depot III“ stops depots at stage II.
   if (!techAllowed(state, next.tech)) return { ok: false, reason: t('Höchste Stufe auf dieser Karte'), rule: 'max' };
-  if (!hasTech(state, next.tech)) return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: TECH.nodes[next.tech].name }) };
+  // rule 'tech' + tech (Erstspieler-Pass 2026-12-03): an advice „… ausbauen“ names the research it still needs.
+  if (!hasTech(state, next.tech)) return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: TECH.nodes[next.tech].name }), rule: 'tech', tech: next.tech };
   if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }) };
   return { ok: true };
 }

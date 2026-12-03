@@ -86,8 +86,11 @@ test('the report step: a tower next to the HQ never gets „Baue ein Depot“', 
   s.phase = 'build';
   const near = put(s, 'crossbow', 10, 6);
   const far = put(s, 'crossbow', 6, 5);
-  assert.equal(supplyAdvice(s, { ok: false, level: 'low', id: near.id }), 'HQ liefert zu langsam · HQ ausbauen');
+  // Erstspieler-Pass 2026-12-03: the upgrade is locked behind research – the step names it (withResearch).
+  assert.equal(supplyAdvice(s, { ok: false, level: 'low', id: near.id }), 'HQ liefert zu langsam · HQ ausbauen · baue zuerst ein Labor und erforsche „Depot II“');
   assert.match(supplyAdvice(s, { ok: false, level: 'low', id: far.id }), /^\+1 Depot nahe den Türmen · \d+ Gold/);
+  s.tech.depot2 = true;
+  assert.equal(supplyAdvice(s, { ok: false, level: 'low', id: near.id }), 'HQ liefert zu langsam · HQ ausbauen');
 });
 
 test('preview: with an ammo shortage in the forecast the reach chip gives no tower advice and no idle gold', () => {

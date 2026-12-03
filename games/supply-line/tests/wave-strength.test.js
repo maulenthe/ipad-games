@@ -31,7 +31,7 @@ test('every campaign wave has a strength; classic matches work too', () => {
   assert.ok(waveStrength(3, classic) > 0, 'classic matches work too');
 });
 
-test('tutorial step "tower2" ends only with a second crossbow; "call" holds the countdown', () => {
+test('tutorial step "tower2" ends only with a second crossbow; the last card holds the countdown', () => {
   const step = CONFIG.tutorial.steps.find((x) => x.id === 'tower2');
   assert.equal(step.build, 'crossbow');
   assert.equal(step.count, 2);
@@ -43,7 +43,7 @@ test('tutorial step "tower2" ends only with a second crossbow; "call" holds the 
   assert.equal(stepDone(step, s), false, 'one crossbow is not enough');
   assert.ok(applyAction(s, { type: 'build', building: 'crossbow', col: 9, row: 6 }).ok);
   assert.equal(stepDone(step, s), true);
-  assert.equal(CONFIG.tutorial.steps.find((x) => x.id === 'call').hold, true);
+  assert.equal(CONFIG.tutorial.steps.find((x) => x.id === 'done').hold, true);
 });
 
 test('QA 2026-12-01: the preview names the enemy count and its change (more enemies need more ammo)', () => {

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.103.0 – 2026-12-03 · Erstspieler-Pass, Teil 3: Ring und Text verlangen dasselbe
+- **Die dritte Armbrust ist ein eigener Schritt im Tutorial:** Nach dem Depot zeigt der Ring auf „Armbrust“, dann auf ein Feld am Pfad, dann auf „✓ Bauen“. Erst die letzte Karte zeigt auf „Welle 2 rufen“. Vorher zeigte der Ring auf die Welle, während der Text mehr Armbrüste verlangte.
+- **Das Tempo lernst du in Welle 1:** Sobald 3 Gegner besiegt sind, zeigt die Karte auf den Tempo-Knopf. Nach einem Tipp darauf läuft die Welle schneller, und die Karte ist wieder ruhig.
+- **Ein Rat nennt, was ihm noch fehlt:** Rät die Wellen-Vorschau „HQ ausbauen“ oder „Depot ausbauen“ und der Ausbau ist noch nicht erforscht, steht dahinter „baue zuerst ein Labor und erforsche „Depot II““.
+- Die Balance der Karten 1–5 bleibt gleich.
+
 ## v0.102.1 – 2026-12-03 · Erstspieler-Pass: Wortlaut des Gold-Tipps
 - Der Tipp der ersten Partie bei fehlender Munition sagt jetzt „Tippe auf die Vorschau unten rechts, sie sagt, was hilft“. Vorher versprach er einen Bau, auch wenn die Vorschau nur „rufe, wenn die Türme voll sind“ riet.
 

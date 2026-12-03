@@ -72,6 +72,17 @@ export function initialProgress(progress, state) {
   return fresh ? 0 : 'done';
 }
 
+/**
+ * QA 2026-12-03 (wave 1 takes 60 s at 1× without a task): the second half of a step (step.then) – from then.kills
+ * defeated enemies on, while the game runs slower than its speed focus („speed:2“). Else null.
+ */
+function thenOf(step, state, speed) {
+  const th = step?.then;
+  if (!th || !state || (state.stats?.kills ?? 0) < th.kills) return null;
+  const m = /^speed:(\d+)$/.exec(th.focus?.ui ?? '');
+  return m && speed >= Number(m[1]) ? null : th;
+}
+
 /** Speed a waitFocus on a speed button asks for („speed:3“ → 3), else null. */
 function waitSpeed(step) {
   const m = /^speed:(\d+)$/.exec(step.waitFocus?.ui ?? '');
@@ -86,6 +97,8 @@ function waitSpeed(step) {
  */
 export function focusOf(step, tool, state = null, speed = 1, placed = false) {
   if (!step) return null;
+  const th = thenOf(step, state, speed);
+  if (th) return th.focus ?? null;
   if (step.focusIn && state && state.phase !== step.focusIn) {
     const want = waitSpeed(step);
     return step.waitFocus && !(want && speed >= want) ? step.waitFocus : null;
@@ -98,7 +111,7 @@ export function focusOf(step, tool, state = null, speed = 1, placed = false) {
 
 /** Is the spotlight a place to tap now (build button, field, ✓, wave or speed button)? The welcome frame is not. */
 export function focusTaps(step) {
-  return !!step && !step.next || /^speed:/.test(step?.focus?.ui ?? '');
+  return !!step && (!step.next || !!step.focus?.ui);
 }
 
 /**
@@ -107,6 +120,8 @@ export function focusTaps(step) {
  * the open build tab, tool = chosen building), the text starts with that tab: „Tippe auf „Verarbeitung“, dann …“.
  */
 export function stepText(step, state, openTab = null, tool = null, speed = 1) {
+  const th = thenOf(step, state, speed);
+  if (th) return th.text;
   if (step.focusIn && step.waitText && state.phase !== step.focusIn) {
     const want = waitSpeed(step);
     return want && speed >= want && step.waitFast ? step.waitFast : step.waitText;

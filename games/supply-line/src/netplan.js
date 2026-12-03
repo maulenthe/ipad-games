@@ -302,6 +302,19 @@ export function depotSpotFor(state, ids) {
   return best ? { col: best.col, row: best.row } : null;
 }
 
+/**
+ * Erstspieler-Pass 2026-12-03 (own play test, Kohlental W9–W12): the preview said „HQ ausbauen“, but the upgrade was
+ * locked behind research the player did not have – and never said so. An upgrade step now names what it still needs:
+ * „… · baue zuerst ein Labor und erforsche „Depot II““ or, with a lab, „… · erforsche zuerst „Depot II““.
+ */
+export function withResearch(state, node, text) {
+  const c = node ? checkDepotUpgrade(state, node) : null;
+  if (!c || c.ok || c.rule !== 'tech') return text;
+  const name = CONFIG.tech.nodes[c.tech].name;
+  const lab = state.buildings.some((b) => b.type === 'lab');
+  return `${text} · ${lab ? t('erforsche zuerst „{name}“', { name }) : t('baue zuerst ein Labor und erforsche „{name}“', { name })}`;
+}
+
 /** supplyAdvice with its kind: { kind: 'link'|'chain'|'node'|'fair'|'depot', text } or null. */
 export function supplyStep(state, check) {
   if (!check || check.ok) return null;
@@ -320,13 +333,14 @@ export function supplyStep(state, check) {
     if (chain) return { kind: 'chain', text: chain.hint };
   }
   const b = check.id != null ? state.buildings.find((x) => x.id === check.id) : null;
-  const st = b ? supplyText(supplyRoute(state, b)) : null;
-  if (st?.bottleneck) return { kind: 'node', text: st.bottleneck };
+  const sr = b ? supplyRoute(state, b) : null;
+  const st = sr ? supplyText(sr) : null;
+  if (st?.bottleneck) return { kind: 'node', text: withResearch(state, sr.bottleneck, st.bottleneck) };
   // Nothing measured: a short gap is mostly new towers still filling up; a long one is a long way.
   if (check.level === 'fair') return { kind: 'fair', text: t('Kurz leer: rufe, wenn die Türme voll sind') };
   // SL-041: a tower next to its node has no long way – a depot there changes nothing, a larger node does.
   const home = b ? homeNode(state, b) : null;
-  if (home) return { kind: 'node', text: t('{name} liefert zu langsam · {name} ausbauen', { name: nodeName(home) }) };
+  if (home) return { kind: 'node', text: withResearch(state, home, t('{name} liefert zu langsam · {name} ausbauen', { name: nodeName(home) })) };
   return { kind: 'depot', text: depotAdvice(state) };
 }
 

@@ -101,3 +101,19 @@ test('guided: unused gold gets a tip in every build phase from wave 2 on, never 
   assert.ok(!ids(true).some((id) => id.startsWith('spend:')), 'only in the build phase');
   assert.ok(!tipCandidates({ ...s, phase: 'build' }, 'crossbow', true).some((x) => x.id.startsWith('spend:')), 'not while the player builds');
 });
+
+test('an upgrade advice names the research it still needs (Kohlental W9: „HQ ausbauen“ was locked)', async () => {
+  const { withResearch } = await import('../src/netplan.js');
+  const { applyAction } = await import('../src/sim/actions.js');
+  const s = match(CONFIG.tutorialMap, 'normal');
+  s.gold = 5000;
+  const hq = s.buildings.find((b) => b.type === 'hq');
+  const base = 'HQ überlastet · HQ ausbauen';
+  assert.equal(withResearch(s, hq, base), `${base} · baue zuerst ein Labor und erforsche „Depot II“`);
+  s.learned = { network: true, research: true, upgrade: true };
+  assert.ok(applyAction(s, { type: 'build', building: 'lab', col: 9, row: 9 }).ok);
+  assert.equal(withResearch(s, hq, base), `${base} · erforsche zuerst „Depot II“`);
+  s.tech.depot2 = true;
+  assert.equal(withResearch(s, hq, base), base, 'researched: the step alone');
+  assert.equal(withResearch(s, null, base), base);
+});

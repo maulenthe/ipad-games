@@ -196,10 +196,12 @@ Musik: ruhiger Industrie-Ambient (tiefe Drones, leiser Rhythmus wie ferne Maschi
 4. Armbrust am Pfad bauen.
 5. Zweite Armbrust an der Kurve unten bauen. Wer so baut, hält Welle 1 ohne Verlust.
 6. Welle 1 rufen.
-7. Zusehen: keine Aufgabe, bis Welle 1 vorbei ist (Träger und Bolzen erklären).
+7. Zusehen: keine Aufgabe, bis Welle 1 vorbei ist (Träger und Bolzen erklären). Ab 3 besiegten Gegnern zeigt die Karte auf den Tempo-Knopf, bis er einmal getippt ist.
 8. Lob als Titel „Welle 1 geschafft!“, dann Depot bauen.
-9. Mehr Armbrüste bauen, Welle 2 rufen.
-10. Tempo-Knopf zeigen. Danach frei spielen.
+9. Dritte Armbrust am Pfad bauen (Spotlight: Knopf → Feld → ✓).
+10. Letzte Karte zeigt auf „Welle 2 rufen“. Danach frei spielen.
+
+Ring und Text verlangen in jedem Schritt dasselbe (QA, 2026-12-03).
 
 Fingerzeig (Erstspieler-Pass, 2026-12-03): Ein Spotlight, das der Spieler antippen soll, trägt in der Mitte einen goldenen Ring (44 px), der alle 1,4 s nach außen pulsiert. Rahmen ohne Tipp-Ziel (Schritt 1) haben keinen Ring. Lob steht als Titel in Gold (20 px) über dem Text der Karte.
 

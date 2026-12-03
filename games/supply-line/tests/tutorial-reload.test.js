@@ -16,7 +16,7 @@ test('step „Depot“ with one crossbow in the save goes back to „2. Armbrust
 
 test('step „Welle 2“ before wave 1 in the save goes back to „Rufe Welle 1“', () => {
   const st = fake(['hq', 'sawmill', 'boltshop', 'crossbow', 'crossbow', 'depot']);
-  assert.equal(rewind(idx('call'), st), idx('wave'));
+  assert.equal(rewind(idx('tower3'), st), idx('wave'));
 });
 
 test('a step that fits the match stays; button and time steps never repeat', () => {
