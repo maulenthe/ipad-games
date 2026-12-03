@@ -130,6 +130,14 @@ export function enemyTraits(type) {
  * and never in the tutorial (advise = false), so the preview never contradicts the step next to it.
  * Without advice and without traits the line says „Standardgegner“.
  */
+/**
+ * SL-042 (QA 2026-12-03): does the line of a new enemy type name its counter? Only with a forecast loss, never in the
+ * tutorial, and not when the preview already names a proven fire step (fireFirst) – one advice, the same one.
+ */
+export function enemyAdvise(tutorial, loss, fire) {
+  return !tutorial && !!loss && !fire;
+}
+
 export function enemyLine(state, type, advise = true) {
   const parts = [...enemyTraits(type), ...(advise ? [counterShort(state, type)] : [])];
   return parts.length ? parts.join(' · ') : CONFIG.preview.trait.plain;

@@ -346,7 +346,7 @@ export function breachReport(state, needs = null) {
       return {
         // Clean-Pass (QA 2026-12-03): the title names the good – the text gives only the step.
         ...base, reason: 'ammo', icon: fix.types[0], title: `Durchbruch: zu wenig ${goodName}`, text: `${head} ${fixStep(fix.text, goodName)}`,
-        fix: { types: fix.types, counts: fix.counts, cost: fix.cost },
+        fix: { types: fix.types, counts: fix.counts, cost: fix.cost }, head,
       };
     }
     return {

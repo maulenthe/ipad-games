@@ -23,7 +23,9 @@ test('with a forecast loss the counter stays', () => {
 
 test('the preview asks for advice only outside the tutorial and with a forecast loss', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /const advise = !tutorialActive\(\) && forecastLoss\(state\);/);
+  // SL-042: the rule itself lives in enemyAdvise (hints.js, same-fire-step.test.js) and also drops the counter
+  // when the preview names a proven fire step.
+  assert.match(main, /const advise = enemyAdvise\(tutorialActive\(\), forecastLoss\(state\), duelAdvice\(\)\);/);
   assert.match(main, /enemyLine\(state, it\.type, advise\)/);
   assert.match(main, /fc\.shown\.lives > 0/);
 });

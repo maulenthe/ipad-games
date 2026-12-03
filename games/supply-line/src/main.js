@@ -31,7 +31,7 @@ import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRa
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
-import { bannerFor, trackLoss, lossFading, warnMeans, enemyLine } from './hints.js';
+import { bannerFor, trackLoss, lossFading, warnMeans, enemyLine, enemyAdvise } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice } from './sim/trial.js';
@@ -43,7 +43,7 @@ import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterV
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
-import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice, supplyStep, depotSpotFor, breachStep } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice, supplyStep, depotSpotFor, breachStep, breachFire } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -1442,6 +1442,12 @@ function duelAdvice() {
   if (!duelFix() || !duel.verdict) return null;
   return fireFirst(duel.verdict, duel.price);
 }
+// SL-042: the fire step the preview named in the build phase; the defeat window of that wave names the same step.
+let fireNote = null; // { of: state, wave, text, type }
+function noteFire() {
+  const text = duelAdvice();
+  fireNote = text ? { of: state, wave: state.wave + 1, text, type: duel.price?.type ?? null } : null;
+}
 
 function supplyPreview(st) {
   // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
@@ -1650,6 +1656,7 @@ function updateUI() {
     else if (news) ui.setWave(news, t('Zuerst lesen ›'), true, true);
     else ui.setWave(call, t('+{gold} Gold · {when}', { gold: fmt(bonus), when }), true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
+    noteFire();
     ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), coverView(), countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
@@ -1702,7 +1709,8 @@ function freshMarked(items) {
   if (freshOf !== state || freshWave !== state.wave) { freshOf = state; freshWave = state.wave; freshList = newEnemyTypes(state.wave + 1, state); }
   // Clean-Pass 2026-12-03 (QA): the new type carries its one line (traits + counter) – no tip card any more.
   // QA 2026-12-03: the counter only with a forecast loss and never in the tutorial (one advice, not two).
-  const advise = !tutorialActive() && forecastLoss(state);
+  // SL-042: a proven fire step in the preview is the one advice – the line then names no own counter.
+  const advise = enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice());
   for (const it of items) if (freshList.includes(it.type)) { it.fresh = true; it.line = enemyLine(state, it.type, advise); }
   return items;
 }
@@ -1716,7 +1724,10 @@ function lostWaveNeeds() {
 
 function breachView() {
   if (state.phase !== 'lost') return null;
-  if (breach?.of !== state) breach = { of: state, ...breachStep(state, breachReport(state, lostWaveNeeds())) };
+  if (breach?.of !== state) {
+    const fire = fireNote?.of === state && fireNote.wave === state.wave ? fireNote : null;
+    breach = { of: state, ...breachFire(breachStep(state, breachReport(state, lostWaveNeeds())), fire) };
+  }
   return breach;
 }
 

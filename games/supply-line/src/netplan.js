@@ -418,6 +418,16 @@ export function breachStep(state, report) {
 }
 
 /**
+ * SL-042 (QA 2026-12-03, Kupferschlucht W8–9): before the lost wave the preview named a fire step that saves more
+ * lives than more ammo (fireFirst in wavebar.js). The defeat window names the same step instead of the ammo fix.
+ * report: breachReport with reason 'ammo' and fix; fire: { text, type } of that wave or null. Pure.
+ */
+export function breachFire(report, fire) {
+  if (!report || report.reason !== 'ammo' || !report.fix || !report.head || !fire?.text) return report;
+  return { ...report, icon: fire.type ?? report.icon, text: `${report.head} ${fire.text}.`, fire: true };
+}
+
+/**
  * Supply route of a tower (SL-023): where its ammo comes from and which depot slows it down.
  * Returns null for buildings without inputs, else
  * { good, online, src (building|null), pts: [x, y, ...] (tiles), depots: [building], bottleneck (depot|null), level }.

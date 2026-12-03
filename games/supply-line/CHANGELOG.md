@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.89.2 – 2026-12-03 · Ein Schritt von der Vorschau bis zur Niederlage
+- **Vorschau, neuer Gegner und Niederlage sagen dasselbe.** Rät die Wellen-Vorschau zuerst zu Feuerkraft („Mehr Munition rettet weniger: baue eine Tesla-Spule gegen Schilde“), nennt die Zeile des neuen Gegners keinen zweiten, anderen Rat mehr.
+- Geht die Partie in dieser Welle verloren, nennt das Endfenster denselben Schritt mit Preis und zeigt das Gebäude dazu – nicht mehr die Fabriken, die laut Prognose weniger gerettet hätten.
+
 ## v0.89.1 – 2026-12-03 · Prognose in einer Zeile
 - **Die Prognose in der Wellen-Vorschau steht in einer Zeile.** „Prognose: Niederlage“ bricht nicht mehr um, „Zeigen ›“ steht rechtsbündig in derselben Zeile – so wie bei der Warn-Karte unten links. Auch auf Englisch („Forecast: 4 of 20 ♥ left“).
 
