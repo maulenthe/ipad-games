@@ -863,6 +863,50 @@ export function createUI(root, handlers) {
       r.btn.classList.toggle('locked', !v.next.ok);
     }
   }
+  let factoryOpen = false; // Clean-Pass 2026-12-03: factory details (recipe amounts, time), closed by default
+  /** Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row [in + in → out], the rate once under the arrow. */
+  function factoryParts(v, parts) {
+    const F = CONFIG.panel.factory;
+    const slotEl = (s) => {
+      const r = { fill: el('i', {}), count: el('b', {}) };
+      r.box = el('div', { class: 'fslot' }, el('div', { class: 'fslot-top' }, goodIcon(s.good, 22), r.count), el('div', { class: 'load-track' }, r.fill));
+      return r;
+    };
+    const ins = v.ins.map(slotEl);
+    const outs = v.outs.map(slotEl);
+    const rate = el('small', {});
+    const row = el('div', { class: `frecipe${v.ins.length ? '' : ' solo'}` });
+    ins.forEach((s, i) => { if (i) row.append(el('span', { class: 'fplus' }, '+')); row.append(s.box); });
+    row.append(el('div', { class: 'farrow' }, el('span', {}, '→'), rate));
+    outs.forEach((s) => row.append(s.box));
+    const detail = el('b', {});
+    const box = el('div', { class: `pdetails${factoryOpen ? '' : ' hidden'}` },
+      el('div', { class: 'line' }, el('span', { class: 'lk' }, F.recipeLabel), detail));
+    const label = el('span', {}, factoryOpen ? F.details.open : F.details.closed);
+    const toggle = el('button', { class: 'btn pmore', 'aria-expanded': String(factoryOpen), onclick: () => {
+      factoryOpen = !factoryOpen;
+      box.classList.toggle('hidden', !factoryOpen);
+      toggle.setAttribute('aria-expanded', String(factoryOpen));
+      label.textContent = factoryOpen ? F.details.open : F.details.closed;
+      updateMore();
+    } }, label);
+    parts.push(row, toggle, box);
+    const refs = { ins, outs, rate, detail };
+    patchFactory(refs, v);
+    return refs;
+  }
+  function patchFactory(r, v) {
+    const put = (s, m) => {
+      s.fill.style.width = `${(m.share * 100).toFixed(1)}%`;
+      const t = `${m.have}/${m.cap}`;
+      if (s.count.textContent !== t) s.count.textContent = t;
+      if (s.box.dataset.tone !== m.tone) s.box.dataset.tone = m.tone;
+    };
+    r.ins.forEach((s, i) => put(s, v.ins[i]));
+    r.outs.forEach((s, i) => put(s, v.outs[i]));
+    if (r.rate.textContent !== v.rate) r.rate.textContent = v.rate;
+    if (r.detail.textContent !== v.detail) r.detail.textContent = v.detail;
+  }
   function setInfo(model) {
     if (!model) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; syncMini(); }
@@ -872,7 +916,8 @@ export function createUI(root, handlers) {
     // Depot/HQ: load, price and „ok“ change all the time – they are patched in place like the lock text.
     const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows },
       done: model.upgrade.doneText, load: !!model.upgrade.load };
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall],
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall,
+      model.factory && [model.factory.ins.map((x) => x.good), model.factory.outs.map((x) => x.good)]],
       (k, v) => (k === 'lock' ? undefined : v));
     if (struct !== infoStruct) {
       infoStruct = struct;
@@ -1012,6 +1057,8 @@ export function createUI(root, handlers) {
           }, m.name))),
           el('div', { class: 'muted small' }, cur.desc));
       }
+      let factory = null;
+      if (model.factory) factory = factoryParts(model.factory, parts);
       let depot = null;
       if (model.upgrade) {
         // Clean-Pass 2026-12-03 (Art): depot and HQ like the tower – load bar under the head, one upgrade card.
@@ -1020,7 +1067,7 @@ export function createUI(root, handlers) {
         parts.push(el('div', { class: 'ctl-label' }, 'Ausbau'), depot.card);
       }
       info.replaceChildren(...parts);
-      infoRefs = { status, values, costs, panelWarn, warnKey: '', depot };
+      infoRefs = { status, values, costs, panelWarn, warnKey: '', depot, factory };
       if (info.classList.contains('hidden')) tuckReport(); // one card at a time
       info.classList.remove('hidden');
       syncMini();
@@ -1037,6 +1084,7 @@ export function createUI(root, handlers) {
     infoRefs.status.className = `status ${model.statusClass}`;
     model.lines.forEach(([, v], i) => { if (infoRefs.values[i].textContent !== v) infoRefs.values[i].textContent = v; });
     if (infoRefs.depot) patchDepot(infoRefs.depot, model.upgrade);
+    if (infoRefs.factory) patchFactory(infoRefs.factory, model.factory);
     infoRefs.costs?.forEach((c, i) => {
       const n = model.paths[i]?.next;
       const t = n ? model.paths[i].lock || `${fmt(n.cost)} Gold` : '';

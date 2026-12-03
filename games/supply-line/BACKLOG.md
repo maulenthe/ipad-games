@@ -9,7 +9,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Nächstes Item:** SOFORT Clean-Pass (Gesellschafter 03.12.): Bildschirm für Bildschirm, Regeln in `ART.md` „Clean-Pass“. Offen: übrige Bildschirme (Hauptmenü, Forschung, Fabrik-Panel) je einmal prüfen. Danach „v1.0-Kandidat (Clean-Pass)“ melden, dann Deutsch und Englisch (CEO 03.12.).
+> **Nächstes Item:** SOFORT Clean-Pass (Gesellschafter 03.12.): Bildschirm für Bildschirm, Regeln in `ART.md` „Clean-Pass“. Offen: übrige Bildschirme (Hauptmenü, Forschung) je einmal prüfen. Danach „v1.0-Kandidat (Clean-Pass)“ melden, dann Deutsch und Englisch (CEO 03.12.).
+> **Stand v0.78.14:** Clean-Pass Fabrik-Panel (Art 03.12., Grafik, Lesbarkeit): `factoryView(f)` in `src/factoryview.js` (rein) → `{ ins, outs: [{ good, have, cap, share, tone }], rate, detail }` (Eingang unter einem Rezept-Schritt: `bad` wenn `waiting`, sonst `warn`; volles Lager `warn`). `infoModel` setzt `factory` statt der Zeilen Eingang/Verbrauch/Lager/Ausstoß/Rezept; Zustand „Wartet auf Nachschub“ (`missingInputs` entfernt). `factoryParts`/`patchFactory` in `ui.js`: `.frecipe` mit `.fslot` (76 px, Icon 22 px, `.load-track`), `.farrow` mit Rate, `.btn.pmore` + `.pdetails` (`factoryOpen`, Texte `CONFIG.panel.factory`). Test `factory-panel.test.js`.
 > **Stand v0.78.13:** Clean-Pass Marke (Art 03.12., Grafik): `CONFIG.brand` (`mark` icon-512, `source` `assets/app-icon-b-v2.png`, `radius` 0,22). `icon-512/180.png` (RGB ohne Alpha) und `splash/*.png` aus der Quelle (Zeichen W×300/2360 px, unten bündig mit dem alten Bild); `#boot img` = icon-512. Hauptmenü: `img.title-mark` vor `canvas.title-emblem` (nur bei Ladefehler sichtbar, `tickTitle` zeichnet dann). Test `brand-mark.test.js` (PNG-Kopf, Mittelwert gegen Quelle).
 > **Stand v0.78.12:** Clean-Pass Einstellungen (QA 03.12., Grafik, Lesbarkeit): `src/settings.js` (`settingsModel({ tipsOn, devAllowed, devOn })` → `toggles`, `choices`, `save`; `devAllowed(search)` prüft `?dev`), Texte in `CONFIG.settings`. `openSettings` in `ui.js` baut Zeilen `.set-row` (Label + `.seg.two`), `.set-head` + `.title-row` für Export/Import. `onToggleTips` ohne Toast. Platz für den Sprach-Schalter: eine weitere Zeile in `toggles`/`.set-row`. Test `settings.test.js`.
 > **Stand v0.78.11:** Weiterspielen mit Pause (QA Eisenkessel W8, Spielgefühl): `resumeSpeed(phase, pausedPhases)` in `engine/loop.js`, `closeTitle` in `main.js` setzt in der Welle Tempo 0 + Toast `CONFIG.sim.pausedNote` (`CONFIG.sim.resumePausedPhases`). Test `resume-paused.test.js`.
@@ -272,6 +273,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Art-Befund Fabrik-Panel: Rezept als Bild-Zeile mit Balken, Rate einmal, Details hinter einem Knopf. (v0.78.14)
 - QA-Befund Niederlage Feuerkraft: Rat und freies Gold einmal in der Box, kein doppelter Tipp, „Besiegt von“ nur bei mehreren Turmarten. (v0.78.7)
 - Art-Befund Depot-Panel: Depot und HQ mit Auslastungs-Balken und Ausbau-Karte im Turm-Stil. (v0.78.6)
 - QA-Befund Bauphase: Bilanz startet als Kopfzeile, Rat nur in der Vorschau, Tempo-Hinweis einmal je Spieler. (v0.78.5)

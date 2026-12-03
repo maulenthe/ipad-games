@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.78.14 – 2026-12-03 · Clean-Pass: Fabrik-Panel als Bild
+- **Auf einen Blick:** Tippst du auf eine Fabrik, siehst du ihr Rezept als eine Bild-Zeile: [Erz ▬ 4/4] + [Kohle ▬ 0/4] → [Eisen ▬ 0/6]. Jedes Lager hat einen Balken.
+- **Was fehlt, ist rot:** Wartet die Fabrik auf ein Gut, ist sein Balken rot. Ein volles Ausgangslager ist bernsteinfarben (niemand holt ab).
+- **Die Rate steht einmal:** unter dem Pfeil („20/min“). Die Zeilen „Verbrauch …“, „Ausstoß …“ und „Rezept“ sind weg. Mengen und Zeit je Stück stehen hinter „Details“ (gleicher Knopf wie im Turm-Panel).
+- Alle Fabriken und Sägewerke haben dieselbe Höhe (167 px bei 1180 × 820).
+
 ## v0.78.13 – 2026-12-03 · Clean-Pass: ein Zeichen überall
 - **Ein Zeichen:** Home-Bildschirm, Startbild, Ladebild und Hauptmenü zeigen jetzt dasselbe Symbol: eine Messing-Linie wie ein Metro-Plan mit Kupfer-Zahnrad und drei Gütern. Es bleibt auch klein auf dem Home-Bildschirm klar.
 - **Hauptmenü:** Die runde Plakette mit zwei Zahnrädern ist weg; oben links steht das App-Symbol mit runden Ecken.

@@ -1249,6 +1249,21 @@ textarea {
 .loadbar[data-tone="warn"] .load-top b { color: var(--warn); }
 .loadbar[data-tone="bad"] .load-track i { background: var(--danger); }
 .loadbar[data-tone="bad"] .load-top b { color: var(--danger); }
+
+/* Clean-Pass 2026-12-03 (Art, Fabrik-Panel): recipe as one picture row – [in] + [in] → [out], rate once under the arrow.
+   Every slot has the same size, so factories with 1 or 2 inputs (or none) have the same height. */
+.frecipe { display: flex; align-items: center; gap: 6px; margin: 0; min-height: 44px; }
+.fslot { display: grid; gap: 5px; width: 76px; }
+.fslot-top { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.fslot-top b { font-variant-numeric: tabular-nums; }
+.fslot[data-tone="bad"] .load-track { background: var(--danger); opacity: 0.85; }
+.fslot[data-tone="bad"] .fslot-top b { color: var(--danger); }
+.fslot[data-tone="warn"] .load-track i { background: var(--warn); }
+.fslot[data-tone="warn"] .fslot-top b { color: var(--warn); }
+.fplus { color: var(--muted); font-size: 16px; }
+.farrow { display: grid; justify-items: center; min-width: 52px; color: var(--muted); }
+.farrow span { font-size: 20px; line-height: 1; }
+.farrow small { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
 .load-tip { font-size: 13px; color: var(--danger); }
 .load-tip.hidden { display: none; }
 .path.depot .deltas { display: grid; gap: 6px; }

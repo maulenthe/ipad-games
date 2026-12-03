@@ -4,6 +4,7 @@ import { CONFIG, GAME } from './config.js';
 import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { depotView } from './depotview.js';
+import { factoryView } from './factoryview.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
@@ -716,12 +717,6 @@ const STATUS_TEXT = {
 
 function goodName(g) { return CONFIG.goods[g].name; }
 
-/** Names of the recipe inputs a processor is short of, e.g. "Erz + Kohle". */
-function missingInputs(b) {
-  const r = def(b.type).recipe;
-  return Object.keys(r.in).filter((g) => (b.input[g] ?? 0) < r.in[g]).map(goodName).join(' + ') || 'Nachschub';
-}
-
 /** Decimal number in German format with up to 2 decimals (3,2). */
 function fmtNum(n) {
   return (+n.toFixed(2)).toLocaleString('de-DE');
@@ -854,6 +849,7 @@ function infoModel() {
   let paths = null;
   let lab = null;
   let hall = null;
+  let factory = null;
   if (kind === 'hq') {
     status = ['Lager und Mitte des Netzes', 'good'];
     // Goods in pairs per chain (only chains the player has), so the panel stays short.
@@ -895,7 +891,8 @@ function infoModel() {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
     // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
     if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
-    if (b.status === 'noInput' && kind === 'processor') status = [status[0].replace('{missing}', missingInputs(b)), status[1]];
+    // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): the red bar names the missing input – the state says it once in short.
+    if (b.status === 'noInput' && kind === 'processor') status = [status[0].replace('{missing}', 'Nachschub'), status[1]];
     if (kind === 'tower') {
       const t = towerStats(b);
       const one = CONFIG.goods[t.ammo].one;
@@ -936,22 +933,15 @@ function infoModel() {
       tower = { target: b.target, prio: b.prio };
       paths = pathModel(b);
     } else {
+      // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row as a picture, the rate once (factoryview.js).
       const r = d.recipe;
-      for (const g in d.inCap ?? {}) {
-        lines.push([`Eingang ${goodName(g)}`, `${b.input[g]} / ${d.inCap[g]}`, [g]]);
-        lines.push([`Verbrauch ${goodName(g)}`, rate(b, 'used', g, (r.in[g] * 60) / recipeTime(state, b))]);
-      }
-      for (const g in b.output) {
-        lines.push([`Lager ${goodName(g)}`, `${b.output[g]} / ${d.outCap}`, [g]]);
-        lines.push([`Ausstoß ${goodName(g)}`, rate(b, 'made', g, (r.out[g] * 60) / recipeTime(state, b))]);
-      }
-      const ins = Object.entries(r.in).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
-      const outs = Object.entries(r.out).map(([g, n]) => `${n} ${goodName(g)}`).join(' + ');
-      lines.push(['Rezept', `${ins ? `${ins} → ` : ''}${outs} / ${fmtNum(recipeTime(state, b))} s`]);
+      const first = r && Object.keys(r.out)[0];
+      if (r) factory = factoryView({ recipe: r, time: recipeTime(state, b), input: b.input, inCap: d.inCap, output: b.output, outCap: d.outCap,
+        made: flow.perMinute(state, b, 'made', first), waiting: b.status === 'noInput' });
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, warn: tower ? panelWarn : null,
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, warn: tower ? panelWarn : null,
     refund: d.fixed ? null : refundFor(b, state),
   };
 }

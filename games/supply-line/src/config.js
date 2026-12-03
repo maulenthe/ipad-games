@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.13',
+  version: '0.78.14',
 };
 
 export const CONFIG = {
@@ -650,6 +650,8 @@ export const CONFIG = {
       fullTip: { depot: 'Baue dieses Depot aus oder ein Depot daneben.', hq: 'Baue das HQ aus oder ein Depot daneben.' },
       pathName: 'Netz', radiusLabel: 'Netzradius', radiusUnit: 'Felder', throughputLabel: 'Durchsatz', throughputUnit: 'Güter/s',
     },
+    // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
+    factory: { details: { closed: 'Details: Rezept und Takt ▾', open: 'Details schließen ▴' }, recipeLabel: 'Rezept' },
   },
   toast: { gap: 12, top: 76, bottom: 190, window: { top: 6, gap: 4 } },
   // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
