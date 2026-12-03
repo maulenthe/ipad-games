@@ -32,29 +32,41 @@ export function leadEnemy(state) {
   return lead;
 }
 
-const WARN_RANK = { low: 2, fair: 1 };
+/** UX-Pass U4: true when the preview of difficulty `diff` names a build step (Leicht), false for Normal and Eisern. */
+export function showsAdvice(diff) {
+  return CONFIG.preview.adviceOn.includes(diff);
+}
+
+/** UX-Pass U4: the reach hint without a build step and without idle gold (problem and place only). */
+export function plainCover(cover) {
+  if (!cover) return cover;
+  const { advice, gold, ammoFix, checked, ...rest } = cover;
+  return rest;
+}
+
+/** UX-Pass U4: „Bolzen fehlen“ / „Brandöl fehlt“ (knapp: „Bolzen knapp“) for ammo good `good`, else „Munition“. */
+function ammoWord(good, short) {
+  if (!good || !CONFIG.goods[good]) return short ? t('Munition knapp') : t('Munition fehlt');
+  const name = CONFIG.goods[good].name;
+  if (short) return t('{good} knapp', { good: name });
+  return CONFIG.missingLink.plural.includes(good) ? t('{good} fehlen', { good: name }) : t('{good} fehlt', { good: name });
+}
 
 /**
- * QA 2026-12-01: while a building panel is open, the wave preview shrinks to one line above the wave button
- * (only one panel on the right). Pure view data: { count, boss, warn: { level: 'low'|'fair', what } | null }.
- * warn is the worst of supply (red/orange) and time in reach; on a tie the supply wins (core of the game).
+ * UX-Pass U4: verdict of the folded preview, one line above „Welle N rufen“: „✓ hält“, „! Bolzen knapp“ or
+ * „✗ Bolzen fehlen · −3 ♥“. Red (low) only when the forecast costs lives (STANDARDS §4a); that one opens the
+ * preview by itself. cover/supply as for setPreview. Returns { level: 'ok'|'fair'|'low', text } or null.
  */
-export function previewSummary(items, cover = null, supply = null) {
-  if (!items || !items.length) return null;
-  let count = 0;
-  let boss = false;
-  for (const it of items) {
-    count += it.count;
-    if (CONFIG.enemies[it.type]?.boss) boss = true;
+export function previewVerdict(cover, supply) {
+  const good = supply?.need?.good ?? null;
+  if (supply?.lives > 0) {
+    const what = supply.short ? ammoWord(good, false) : cover?.low ? t('Reichweite fehlt') : t('Feuerkraft fehlt');
+    return { level: 'low', text: `✗ ${what} · −${supply.lives} ♥` };
   }
-  const supplyLevel = supply && !supply.ok ? (supply.level ?? 'low') : null;
-  const coverLevel = cover ? (cover.low ? 'low' : cover.level === 'fair' ? 'fair' : null) : null;
-  let warn = null;
-  // QA 2026-12-02: a forecast that costs lives is the strongest warning.
-  if (supply?.lives > 0) return { count, boss, warn: { level: 'low', what: `−${supply.lives} ♥` } };
-  if (supplyLevel) warn = { level: supplyLevel, what: t('Nachschub') };
-  if (coverLevel && (!warn || WARN_RANK[coverLevel] > WARN_RANK[warn.level])) warn = { level: coverLevel, what: t('Reichweite') };
-  return { count, boss, warn };
+  if (supply && !supply.ok) return { level: 'fair', text: `! ${supply.forecast ? ammoWord(good, true) : t('Nachschub knapp')}` };
+  if (cover?.low) return { level: 'fair', text: `! ${t('Reichweite knapp')}` };
+  if (supply?.forecast && supply.ok) return { level: 'ok', text: `✓ ${t('hält')}` };
+  return null;
 }
 
 /**

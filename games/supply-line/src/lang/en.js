@@ -402,7 +402,6 @@ export const EN = {
     'Verstanden': 'Got it',
     'Tutorial übersprungen. Du startest es im Menü neu.': 'Tutorial skipped. You can restart it in the menu.',
     '{n} Gegner': '{n} enemies',
-    'Vorschau ›': 'Preview ›',
     'Mindestens {min} von {start} Leben (jetzt {now})': 'At least {min} of {start} lives (now {now})',
     'Mindestens {min} von {start} Leben (jetzt {now}, noch {spare} ♥ Puffer)': 'At least {min} of {start} lives (now {now}, {spare} ♥ to spare)',
     'Herausforderung: {text} · {progress}': 'Challenge: {text} · {progress}',
@@ -928,5 +927,15 @@ export const EN = {
     'Welle {n} von {total}, {stars} Sterne': 'Wave {n} of {total}, {stars} stars',
     ', Leben-Stern in Gefahr': ', lives star at risk',
     ', {n} Talente': ', {n} talents',
+    // UX-Pass U3/U4: folded wave preview and the tower panel button.
+    'Munition fehlt': 'Ammo missing',
+    '{good} knapp': '{good} low',
+    'Reichweite fehlt': 'Range missing',
+    'Feuerkraft fehlt': 'Firepower missing',
+    'Nachschub knapp': 'Supply low',
+    'Reichweite knapp': 'Range short',
+    'hält': 'holds',
+    'Vorschau zuklappen': 'Fold preview',
+    'Ursache zeigen ›': 'Show cause ›',
   },
 };

@@ -147,10 +147,10 @@ textarea {
 .alert.danger { color: var(--danger); box-shadow: 0 0 0 2px var(--front-glow); }
 .alert.danger:not(.hidden) { animation: fadein .2s ease-out, front-pulse 1.2s ease-in-out infinite; }
 .alert:active { filter: brightness(.92); }
-/* The same warning in the tower panel, under „Munition“. */
-.info .pwarn { margin: 2px 0 6px; padding: 6px 10px; border-left: 4px solid var(--danger); border-radius: 6px;
-  background: var(--front-glow-soft); font-size: 13px; line-height: 1.35; color: var(--text); }
-.info .pwarn.hidden { display: none; }
+/* UX-Pass U3: the tower panel shows its own state and „Ursache zeigen ›“ (the cause stands once, in the wave preview). */
+.info .pshow { display: block; width: 100%; min-height: 44px; margin: 2px 0 6px; text-align: left;
+  font-size: 14px; color: var(--brass); }
+.info .pshow.hidden { display: none; }
 /* Tips can be closed: room for the close button on the right. */
 .hint.tip { padding-right: 52px; }
 .hint .hint-x {
@@ -1121,6 +1121,9 @@ textarea {
 #ui.panel-open > .preview { display: none; }
 #ui.pin-open > .preview { display: none; } /* QA 2026-12-01: the ✓ button and its challenge warning are always free */
 #ui.card-open > .preview { display: none; } /* Clean-Pass 2026-12-03 (QA): one card at a time – a stage card folds the preview */
+#ui.preview-folded > .preview { display: none; } /* UX-Pass U4: the preview is one line until a tap (or a ✗) opens it */
+/* The head folds it again: a 44 px tap band without growing the card (padding + negative margin). */
+.preview .fold { pointer-events: auto; cursor: pointer; touch-action: manipulation; padding-block: 13px; margin-block: -13px; }
 #ui.panel-open > .spot-gate { display: none; } /* QA 2026-12-01: the tutorial gate frame never lies on the building panel */
 #ui.has-mini > .info { max-height: calc(100vh - var(--safe-t) - var(--safe-b) - 226px); }
 .preview-mini {
@@ -1134,9 +1137,11 @@ textarea {
 .preview-mini b { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .preview-mini .cnt { font-variant-numeric: tabular-nums; }
 .preview-mini .mboss { color: var(--danger); font-weight: 700; }
-.preview-mini .mwarn { font-weight: 600; }
+.preview-mini .mwarn { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.preview-mini b, .preview-mini .cnt, .preview-mini .go { flex: none; }
 .preview-mini .mwarn.low { color: var(--danger); }
 .preview-mini .mwarn.fair { color: var(--warn); }
+.preview-mini .mwarn.ok { color: var(--muted); font-weight: 500; }
 .preview-mini .mwarn.hidden, .preview-mini .mboss.hidden { display: none; }
 .preview-mini .go { margin-left: auto; color: var(--brass); font-weight: 600; }
 .preview-mini:active { filter: brightness(.92); }

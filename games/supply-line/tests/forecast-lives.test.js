@@ -6,7 +6,7 @@ import { playBot, DT } from './helpers.js';
 import { step } from '../src/sim/state.js';
 import { startWave } from '../src/sim/waves.js';
 import { forecastRun, fireStep } from '../src/sim/forecast.js';
-import { forecastLine, livesCause, previewSummary } from '../src/wavebar.js';
+import { forecastLine, livesCause, previewVerdict } from '../src/wavebar.js';
 import { moreWarn } from '../src/ui.js';
 
 // One chain, only two crossbows: the bolts last, the firepower does not.
@@ -36,9 +36,9 @@ test('Prognose mit Lebensverlust: rot, Grund Feuerkraft, ein Schritt', () => {
   assert.equal(fireStep(s), 'crossbow');
   assert.equal(livesCause(f, fireStep(s)), 'Nachschub reicht · zu wenig Feuerkraft: baue eine Armbrust mehr am Pfad');
   assert.match(livesCause(f, 'crossbow', true), /zu wenig Reichweite/);
-  // The mini line (panel open) warns with the lives, not with „Nachschub“.
-  const sum = previewSummary([{ type: 'runner', count: 5 }], null, { ok: false, lives: f.lives, level: 'low' });
-  assert.deepEqual(sum.warn, { level: 'low', what: `−${f.lives} ♥` });
+  // The folded line warns with the cause and the lives (UX-Pass U4), not with „Nachschub“.
+  const v = previewVerdict(null, { ok: false, short: false, lives: f.lives, level: 'low', forecast: true });
+  assert.deepEqual(v, { level: 'low', text: `✗ Feuerkraft fehlt · −${f.lives} ♥` });
   // „Mehr Gegner: mehr Munition nötig“ stays for an ammo shortage only.
   assert.equal(moreWarn({ count: 30, diff: 8, ratio: 1.5 }, { forecast: true, ok: false, short: false }), false);
   assert.equal(moreWarn({ count: 30, diff: 8, ratio: 1.5 }, { forecast: true, ok: false, short: true }), true);

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.98.0 – 2026-12-03 · Ruhe im Bild, Schritt 3: eine Diagnose, Vorschau in einer Zeile
+- **Die Wellen-Vorschau ist eine Zeile** über dem Knopf „Welle N rufen“: „Welle 7 · 26 Gegner · ✓ hält“. Ein Tipp darauf klappt sie auf, ein Tipp auf ihren Kopf klappt sie wieder zu. Die Karte bleibt in der Bauphase frei, auch die Front-Namen.
+- **Kostet die nächste Welle Leben, klappt die Vorschau einmal von selbst auf** und sagt, was fehlt: „✗ Bolzen fehlen · −3 ♥“, „✗ Reichweite fehlt“ oder „✗ Feuerkraft fehlt“. Nur das ist rot. „! Bolzen knapp“ ist bernsteinfarben.
+- **Auf Normal und Eisern zeigt die Vorschau das Problem und den Ort, keinen Bau-Vorschlag.** „Zeigen ›“ markiert die Türme, die leer stehen würden, die rote Strecke zeigt fehlende Reichweite. Was du baust, entscheidest du. Auf Leicht bleibt der genaue Vorschlag mit Gebäude und Gold.
+- **Eine Diagnose an einem Ort:** Leere Türme bekommen während der Welle keine eigene Meldung mehr (ihre Zeichen stehen auf der Karte). Das Turm-Panel zeigt nur noch seinen Zustand („Keine Munition“, „Engpass: HQ ausgelastet“) und den Knopf „Ursache zeigen ›“. Er öffnet die Vorschau. „Front bricht“ bleibt, weil es jetzt Leben kostet.
+
 ## v0.97.0 – 2026-12-03 · Ruhe im Bild, Schritt 2: Hauptmenü und leere Zeilen
 - **Das Hauptmenü hat einen Hauptknopf:** „Weiterspielen“, wenn eine Partie läuft, sonst „Nächste Karte“ mit Karte und Schwierigkeit („Kohlental · Normal“). Dazu „Kampagne“, „Kommandant“, „Einstellungen“ und „Feedback“.
 - Die Schwierigkeit wählst du nur noch in der Kampagne. Eine andere Karte startest du ebenfalls dort.

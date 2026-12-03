@@ -212,15 +212,17 @@ export function supplyText(sr) {
   let bottleneck = null;
   let short = null;
   let level = null;
+  let state = null;
   if (sr.bottleneck) {
     const name = nodeName(sr.bottleneck);
     level = sr.level === 'full' ? 'full' : 'busy';
-    const state = level === 'full' ? t('{name} überlastet', { name }) : t('{name} ausgelastet', { name });
+    state = level === 'full' ? t('{name} überlastet', { name }) : t('{name} ausgelastet', { name });
     bottleneck = `${state} · ${t('{name} ausbauen', { name })}`;
     // QA 2026-12-02 (panel height): the step alone – the tower panel row „Engpass“ (red/orange) names the problem.
     short = t('{name} ausbauen', { name });
   }
-  return { source, bottleneck, short, level };
+  // UX-Pass U3: state – the own state of the route for the tower panel („HQ ausgelastet“); the step stands in the preview.
+  return { source, bottleneck, short, state, level };
 }
 
 const chainMemo = new WeakMap();

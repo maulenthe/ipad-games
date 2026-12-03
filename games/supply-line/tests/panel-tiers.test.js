@@ -41,7 +41,7 @@ test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Mun
 
 // QA 2026-12-02 (rest): with the row „Engpass“ the panel at 0/0 scrolled by about 20 px, and a two-line tower
 // state („Bolzen unterwegs“, „Keine Bolzen. Prüfe den Nachschub!“) made the head taller.
-test('a bottleneck replaces the route row with one short row „Engpass · HQ ausbauen“', async () => {
+test('a bottleneck replaces the route row with one short row „Engpass · HQ ausgelastet“ (UX-Pass U3: state, no step)', async () => {
   const { supplyText } = await import('../src/netplan.js');
   const hq = { type: 'hq' };
   const depot = { type: 'depot' };
@@ -50,7 +50,9 @@ test('a bottleneck replaces the route row with one short row „Engpass · HQ au
   assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: null, level: 'ok' }).short, null);
   const all = read('src/main.js');
   const main = all.slice(all.indexOf('const ts = towerStats(b);'));
-  assert.match(main, /if \(txt\?\.bottleneck\) lines\.push\(\[t\('Engpass'\), txt\.short, \[ts\.ammo\], txt\.level === 'full' \? 'bad' : 'warn'\]\);\n\s+else lines\.push\(\[t\('Nachschub'\)/);
+  assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'busy' }).state, 'HQ ausgelastet');
+  assert.equal(supplyText({ src: hq, depots: [hq, depot], bottleneck: depot, level: 'full' }).state, 'Depot überlastet');
+  assert.match(main, /if \(txt\?\.bottleneck\) lines\.push\(\[t\('Engpass'\), txt\.state, \[ts\.ammo\], 'warn'\]\);\n\s+else lines\.push\(\[t\('Nachschub'\)/);
 });
 
 test('every tower state fits in one line of the panel head (at most 14 characters)', () => {

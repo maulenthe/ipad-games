@@ -9,7 +9,7 @@ import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchTex
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards } from './campaign.js';
 import { nodeMark, tpHead } from './commander.js';
-import { previewSummary, previewRow, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
+import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
 import { t, LOCALE, low } from './i18n.js';
@@ -382,9 +382,14 @@ export const PREVIEW_MORE = { closed: t('Details: Stärke, Reichweite ▾'), ope
 /** Clean-Pass 2026-12-03 (QA): head of the preview – „Welle 5 · 20 Läufer“ for one type, else „Welle 15 · 73 Gegner“. */
 export function previewTitle(label, items) {
   if (!items?.length) return label;
+  return `${label} · ${previewCount(items)}`;
+}
+
+/** UX-Pass U4: size of the wave – „36 Läufer“ for one type, else „73 Gegner“ (head and folded line). */
+export function previewCount(items) {
   const n = items.reduce((a, it) => a + it.count, 0);
   const one = items.length === 1 ? CONFIG.enemies[items[0].type] : null;
-  return one ? `${label} · ${n} ${low(one.plural)}` : `${label} · ${t('{n} Gegner', { n })}`;
+  return one ? `${n} ${low(one.plural)}` : t('{n} Gegner', { n });
 }
 
 /**
@@ -835,6 +840,11 @@ export function createUI(root, handlers) {
   let lastPreview = '';
   let previewArgs = []; // Clean-Pass 2026-12-03: the last preview data (the „Details“ button redraws it)
   let previewMore = false; // Clean-Pass 2026-12-03: preview details open (per page load)
+  // UX-Pass U4: the preview is one line above „Welle N rufen“; a tap opens it. A verdict that costs lives (✗)
+  // opens it once by itself. Each new wave starts folded.
+  let previewOpen = false;
+  let openFor = null; // label of the wave the open state belongs to
+  let autoFor = null; // label of the wave whose ✗ opened the preview by itself
   // QA 2026-12-01: only one panel on the right. While a building panel is open, the preview is one line
   // above the wave button; a tap closes the panel and shows the whole preview again.
   const miniLabel = el('b', {});
@@ -845,11 +855,16 @@ export function createUI(root, handlers) {
   // a tap on the line drops the pin and shows the whole preview again.
   // Clean-Pass 2026-12-03 (QA): with an open card the tap counts as „Verstanden“.
   const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': t('Wellen-Vorschau zeigen'),
-    onclick: () => (cardShown() && !panelShown() ? unlockCard.querySelector('.btn.primary')?.click()
-      : confirmOpen ? handlers.onUnpin() : handlers.onDeselect()) },
-    miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, t('Vorschau ›')));
+    onclick: () => {
+      if (cardShown() && !panelShown()) { unlockCard.querySelector('.btn.primary')?.click(); return; }
+      previewOpen = true;
+      if (confirmOpen) handlers.onUnpin();
+      else if (panelShown()) handlers.onDeselect();
+      syncMini();
+    } },
+    miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, '▴'));
   root.append(previewMini);
-  let miniData = null; // { label, sum } of the last preview, null without a preview
+  let miniData = null; // { label, count, boss, verdict } of the last preview, null without a preview
   let confirmOpen = false; // the ✓ button of a pinned build is on screen
   const panelShown = () => !info.classList.contains('hidden');
   const cardShown = () => !unlockCard.classList.contains('hidden');
@@ -860,17 +875,17 @@ export function createUI(root, handlers) {
     root.classList.toggle('panel-open', panel);
     root.classList.toggle('pin-open', confirmOpen && !panel);
     root.classList.toggle('card-open', card && !panel && !confirmOpen);
-    const show = open && !!miniData;
-    root.classList.toggle('has-mini', show);
+    root.classList.toggle('preview-folded', !previewOpen); // UX-Pass U4
+    const show = (open || !previewOpen) && !!miniData;
+    root.classList.toggle('has-mini', show && open);
     previewMini.classList.toggle('hidden', !show);
     if (!show) return;
-    const { label, sum } = miniData;
+    const { label, count, boss, verdict } = miniData;
     miniLabel.textContent = label;
-    miniCount.textContent = t('{n} Gegner', { n: sum.count });
-    miniBoss.classList.toggle('hidden', !sum.boss);
-    miniWarn.classList.toggle('hidden', !sum.warn);
-    miniWarn.className = `mwarn ${sum.warn ? sum.warn.level : 'hidden'}`;
-    miniWarn.textContent = sum.warn ? `⚠ ${sum.warn.what}` : '';
+    miniCount.textContent = count;
+    miniBoss.classList.toggle('hidden', !boss);
+    miniWarn.className = `mwarn ${verdict ? verdict.level : 'hidden'}`;
+    miniWarn.textContent = verdict ? verdict.text : '';
   }
 
   // --- Info panel ----------------------------------------------------------
@@ -999,8 +1014,9 @@ export function createUI(root, handlers) {
       // QA 2026-11-30: status under the name, combat values as tiles – so „Abreißen“ fits at 1180×820.
       const lineEls = [];
       const tiles = [];
-      // Art 2026-11-30: with the tower panel open, the warning stands here under „Munition“ (not on the map).
-      const panelWarn = el('div', { class: 'pwarn hidden' });
+      // UX-Pass U3: no advice box in the panel – the own state stands above, „Zeigen ›“ leads to the place of the cause
+      // (the wave preview names it once). Shown for a tower without ammo or with little.
+      const panelWarn = el('button', { class: 'btn pshow hidden', onclick: () => handlers.onShowCause?.() }, t('Ursache zeigen ›'));
       const detailLines = [];
       const detailTiles = [];
       model.lines.forEach(([k, , goods, kind], i) => {
@@ -1012,7 +1028,7 @@ export function createUI(root, handlers) {
         else lineEls.push(node);
         // Clean-Pass 2026-12-03: a tower shows only „Munition“ and a bottleneck in the head part.
         if (model.tower && !TOWER_HEAD_LINES.has(k)) (kind === 'stat' ? detailTiles : detailLines).push(node);
-        // The warning follows the head lines (QA 2026-12-02: right under the ammo).
+        // „Zeigen ›“ follows the head lines (QA 2026-12-02: right under the ammo).
         if (model.tower && k === t('Munition')) lineEls.push(panelWarn);
       });
       // Tower: „Vorrang“ (supply first) is a star toggle in the head, next to ✕.
@@ -1144,12 +1160,10 @@ export function createUI(root, handlers) {
       info.classList.remove('hidden');
       syncMini();
     }
-    const wkey = model.warn ? `${model.warn.kind}|${model.warn.text}` : '';
+    const wkey = model.show ? 'show' : '';
     if (infoRefs.warnKey !== wkey) {
       infoRefs.warnKey = wkey;
-      infoRefs.panelWarn.textContent = model.warn?.text ?? '';
-      infoRefs.panelWarn.classList.toggle('hidden', !model.warn);
-      infoRefs.panelWarn.classList.toggle('danger', model.warn?.kind === 'danger');
+      infoRefs.panelWarn.classList.toggle('hidden', !model.show);
       updateMore();
     }
     if (infoRefs.status.textContent !== model.status) infoRefs.status.textContent = model.status;
@@ -2556,18 +2570,24 @@ export function createUI(root, handlers) {
       const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, previewMore]);
       if (key === lastPreview) return;
       lastPreview = key;
-      const sum = previewSummary(items, cover, supply);
       const step = coverStep(cover, supply); // SL-041
-      miniData = sum ? { label, sum } : null;
+      // UX-Pass U4: one line „Welle 10 · 36 Läufer · ✓ hält“; a new wave starts folded, ✗ opens it once.
+      const verdict = items?.length ? previewVerdict(cover, supply) : null;
+      if (label !== openFor) { openFor = label; previewOpen = false; }
+      if (verdict?.level === 'low' && autoFor !== label) { autoFor = label; previewOpen = true; }
+      miniData = items?.length ? { label, count: previewCount(items), boss: items.some((it) => CONFIG.enemies[it.type]?.boss), verdict } : null;
       syncMini();
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
       const split = !!piers && piers.length > 1;
       preview.classList.toggle('split', split);
       // Clean-Pass 2026-12-03 (QA): the head names the wave and its size once („Welle 15 · 73 Gegner“).
       const title = previewTitle(label, items);
+      // UX-Pass U4: a tap on the head folds the preview back into its line.
+      const fold = () => { previewOpen = false; syncMini(); };
       const head = split
-        ? el('span', { class: 'chip head' }, el('span', { class: 'preview-label' }, title), ...piers.map((p) => el('i', {}, p)))
-        : el('span', { class: 'preview-label' }, title);
+        ? el('span', { class: 'chip head fold', role: 'button', 'aria-label': t('Vorschau zuklappen'), onclick: fold },
+          el('span', { class: 'preview-label' }, `${title} ▾`), ...piers.map((p) => el('i', {}, p)))
+        : el('span', { class: 'preview-label fold', role: 'button', 'aria-label': t('Vorschau zuklappen'), onclick: fold }, `${title} ▾`);
       // Clean-Pass 2026-12-03 (QA + Art): the preview shows what to do; „In Reichweite“ only when it asks for a step.
       // Strength, enemy growth and a good reach stand behind „Details“ (Studio rule: details on a tap).
       const coverAct = sec != null && previewCoverShown(cover, step);
@@ -2620,6 +2640,10 @@ export function createUI(root, handlers) {
       preview.classList.remove('hidden');
       layoutBottom();
     },
+    /** UX-Pass U3/U4: opens the wave preview (the one place of the diagnosis). */
+    openPreview() { previewOpen = true; syncMini(); },
+    /** UX-Pass U4: true while the preview is open (tests, screen check). */
+    previewIsOpen() { return previewOpen; },
     /** Tutorial: the wave button is dimmed (still tappable) before the step that asks for it. */
     setWaveDim(on) {
       if (waveBtn.classList.contains('dim') !== on) waveBtn.classList.toggle('dim', on);

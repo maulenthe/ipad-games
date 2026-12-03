@@ -21,10 +21,12 @@ test('a front warning means only the dry towers of the breach', () => {
   assert.equal(warnMeans(null, { id: 3 }), false);
 });
 
-test('main uses warnMeans for the panel; the map line has a „Zeigen“ button', () => {
+test('UX-Pass U3: the panel shows no warning box, only „Ursache zeigen ›“; the front line keeps „Zeigen“', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(main, /warnMeans\(warn, sel, front\.shown\)/);
+  assert.doesNotMatch(main, /warnMeans/);
+  assert.match(main, /show: tower \? showsCause\(b\) : false/);
+  assert.match(ui, /t\('Ursache zeigen ›'\)/);
   assert.match(ui, /'Zeigen ›'/);
 });
 

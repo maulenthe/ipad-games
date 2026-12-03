@@ -18,7 +18,7 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, showsAdvice, plainCover } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -31,7 +31,7 @@ import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRa
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
-import { bannerFor, trackLoss, lossFading, warnMeans, enemyLine, enemyAdvise } from './hints.js';
+import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice } from './sim/trial.js';
@@ -538,6 +538,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onGateSign(route, kind) { if (kind === 'entry') glideToEntry(route); else glideToGate(route); },
   onSupplyTap() { showDryTowers(); },
+  onShowCause() { showCause(); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
@@ -953,7 +954,8 @@ function infoModel() {
         // QA 2026-12-01: an overloaded node is red, a busy one orange – the word and the colour say „Problem“.
         // QA 2026-12-02 (panel height): with a bottleneck one row „Engpass · HQ ausbauen“ replaces the route row.
         // The map still draws the route and rings the node, so the panel needs one row less exactly when it is busiest.
-        if (txt?.bottleneck) lines.push([t('Engpass'), txt.short, [ts.ammo], txt.level === 'full' ? 'bad' : 'warn']);
+        // UX-Pass U3: the row names the own state („HQ ausgelastet“), amber – no build step (that stands in the preview).
+        if (txt?.bottleneck) lines.push([t('Engpass'), txt.state, [ts.ammo], 'warn']);
         else lines.push([t('Nachschub'), txt ? txt.source : t('Kein Hersteller für {good}', { good: goodName(ts.ammo) }), [ts.ammo]]);
       }
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
@@ -980,7 +982,7 @@ function infoModel() {
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, warn: tower ? panelWarn : null,
+    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) : false,
     refund: d.fixed ? null : refundFor(b, state),
   };
 }
@@ -1095,17 +1097,15 @@ function leaveRouteView() {
  * stands in its panel under „Munition“; a warning about another tower stays on the map.
  */
 let quietUntil = 0; // QA 2026-12-03: no build tempo note before this time (the endless toast stays readable)
-let panelWarn = null;
 function updateBanner(bossAlive) {
   let model = bannerFor(state, {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
     tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen() || bossAlive, front: front.shown,
     loss: state.phase === 'build' && forecastLoss(state),
   });
-  const sel = selectedId !== null ? state.buildings.find((b) => b.id === selectedId) : null;
-  const warn = model && model.kind !== 'tip' ? model : null;
-  panelWarn = sel && def(sel.type).tower && warnMeans(warn, sel, front.shown) ? warn : null;
-  if (panelWarn) model = null;
+  // UX-Pass U3 (one diagnosis, one place): no line for empty towers, a breaking front with its state only (mapAlert).
+  // The tower panel shows the own state with „Ursache zeigen ›“, the wave preview names the cause.
+  model = mapAlert(model);
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
   // (an open tower panel still shows it under „Munition“).
   if (model && model.kind !== 'tip' && tutorialActive()) model = null;
@@ -1295,6 +1295,11 @@ function coverView() {
   return out;
 }
 
+/** UX-Pass U4: the preview names build steps only on Leicht (CONFIG.preview.adviceOn). */
+function advise() {
+  return showsAdvice(level(state.difficulty).id);
+}
+
 /**
  * CEO 2026-12-02: the build step the preview wants to advise before the next wave, or null (green forecast, or the
  * supply comes first). The reach advice of „In Reichweite“ first, else the firepower step of a forecast with lost
@@ -1302,7 +1307,7 @@ function coverView() {
  */
 function wantedStep() {
   const f = nextForecast();
-  if (!f) return null;
+  if (!f || !advise()) return null; // UX-Pass U4: Normal and Eisern get no build step (no trial needed)
   if (f.ok && !(f.lives > 0)) return null; // green: no tower advice
   if (!f.ok && (f.lives > 0 || f.level === 'low')) return null; // 'first': supply before towers
   let st = trialStep(cover.shown?.advice) ? cover.shown.advice : f.lives > 0 ? fireStep(state) : null;
@@ -1417,7 +1422,7 @@ const duel = { key: '', base: null, steps: [], job: null, supply: null, verdict:
 const duelMemo = { key: null, f: null, fix: null };
 function duelFix() {
   const f = nextForecast();
-  if (!f || f.ok || !(f.lives > 0)) return null;
+  if (!f || f.ok || !(f.lives > 0) || !advise()) return null; // UX-Pass U4: no duel without a build step
   // supplyStep sizes the fix (fixFor); once per forecast and network, not every frame.
   const key = `${fc.key}|${state.netRev}|${state.buildings.length}`;
   if (duelMemo.key !== key || duelMemo.f !== f) {
@@ -1469,10 +1474,12 @@ function noteFire() {
 function supplyPreview(st) {
   // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
   const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
+  // UX-Pass U4 (CEO 2026-12-03): on Normal and Eisern the preview names problem and place, no build step.
+  const tell = advise();
   if (f) {
-    const sstep = f.ok ? null : supplyStep(st, f);
+    const sstep = f.ok || !tell ? null : supplyStep(st, f);
     // SL-042: a fire step that saves more lives than more ammo comes first; the supply step moves behind „Details“.
-    const fire = f.ok ? null : duelAdvice();
+    const fire = f.ok || !tell ? null : duelAdvice();
     const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? null;
     // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
     const need = needBar(f.demand, sstep?.kind === 'chain' && !fire ? sstep.gain : 0);
@@ -1480,7 +1487,7 @@ function supplyPreview(st) {
     // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
     if (f.lives > 0) {
       // CEO 2026-12-02: only a step the trial proved better (undefined while it runs, null: no single build helps).
-      const step = checkedNow();
+      const step = tell ? checkedNow() : undefined;
       const cause = livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
       // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
       // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
@@ -1494,7 +1501,7 @@ function supplyPreview(st) {
   const c = supplyCheck(st);
   if (!c) return null;
   // QA 2026-12-01: severity (share of fire time, red/orange) and the one measured best step, not three options.
-  const hint = c.ok ? t('kein Turm stand leer') : supplyAdvice(st, c);
+  const hint = c.ok ? t('kein Turm stand leer') : tell ? supplyAdvice(st, c) : null;
   return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint, show: !c.ok && !!c.list?.length };
 }
 
@@ -1511,6 +1518,28 @@ function showDryTowers() {
   // QA 2026-12-02 (Rostfluss W5): with the depot step the button also marks the free tile for the new depot.
   const spot = supplyStep(state, c)?.kind === 'depot' ? depotSpotFor(state, list.map((x) => x.id)) : null;
   dryMark = { list, spot, until: performance.now() / 1000 + CONFIG.preview.dryMarkSeconds };
+  frameTowers(list, spot);
+}
+
+/**
+ * UX-Pass U3: „Zeigen ›“ in the tower panel – where the ammo is missing. Build phase: the wave preview opens (the one
+ * place of the diagnosis) and the towers the forecast sees empty get their marks. Wave: the camera frames the towers
+ * that stand empty now (their marks stand on the map).
+ */
+function showCause() {
+  selectedId = null;
+  if (state.phase === 'build') { ui.openPreview(); showDryTowers(); return; }
+  const list = state.buildings.filter((b) => def(b.type).tower && b.status === 'noAmmo').map((b) => ({ id: b.id }));
+  if (list.length) frameTowers(list, null);
+}
+
+/** UX-Pass U3: the panel offers „Zeigen ›“ for a tower without ammo or with little (not while ammo is on the way). */
+function showsCause(b) {
+  return (b.status === 'noAmmo' || b.status === 'lowAmmo') && !ammoComing(state, b);
+}
+
+/** The camera frames towers `list` ([{ id }]) and a free depot tile `spot` (or null) in the free area. */
+function frameTowers(list, spot) {
   const pad = CONFIG.camera.netPad;
   const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   if (spot) {
@@ -1673,7 +1702,7 @@ function updateUI() {
     else ui.setWave(call, t('+{gold} Gold · {when}', { gold: fmt(bonus), when }), true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
     noteFire();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), coverView(), countChange(state.wave + 1, state), supplyPreview(state));
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);

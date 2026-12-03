@@ -2,30 +2,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { previewSummary } from '../src/wavebar.js';
+import { previewVerdict } from '../src/wavebar.js';
 import { CONFIG } from '../src/config.js';
 
 const boss = Object.keys(CONFIG.enemies).find((k) => CONFIG.enemies[k].boss);
 const plain = Object.keys(CONFIG.enemies).find((k) => !CONFIG.enemies[k].boss);
 
-test('summary counts all enemies and flags the boss', () => {
-  const s = previewSummary([{ type: plain, count: 12 }, { type: boss, count: 1 }]);
-  assert.equal(s.count, 13);
-  assert.equal(s.boss, true);
-  assert.equal(s.warn, null);
-  assert.equal(previewSummary([{ type: plain, count: 5 }]).boss, false);
-  assert.equal(previewSummary(null), null);
-  assert.equal(previewSummary([]), null);
-});
-
-test('summary warns with the worst of supply and reach; supply wins a tie', () => {
-  const items = [{ type: plain, count: 8 }];
-  assert.deepEqual(previewSummary(items, null, { ok: false, level: 'fair' }).warn, { level: 'fair', what: 'Nachschub' });
-  assert.deepEqual(previewSummary(items, { low: true }, { ok: false, level: 'fair' }).warn, { level: 'low', what: 'Reichweite' });
-  assert.deepEqual(previewSummary(items, { low: false, level: 'fair' }, { ok: false, level: 'low' }).warn, { level: 'low', what: 'Nachschub' });
-  assert.deepEqual(previewSummary(items, { low: false, level: 'fair' }, { ok: false, level: 'fair' }).warn.what, 'Nachschub');
-  assert.equal(previewSummary(items, { low: false, level: 'good' }, { ok: true }).warn, null);
-  assert.deepEqual(previewSummary(items, { low: false, level: 'fair' }, null).warn, { level: 'fair', what: 'Reichweite' });
+test('UX-Pass U4: the line names the verdict – ✓ hält, ! knapp (amber), ✗ only when lives are lost', () => {
+  assert.deepEqual(previewVerdict(null, { ok: true, forecast: true }), { level: 'ok', text: '✓ hält' });
+  assert.deepEqual(previewVerdict(null, { ok: false, forecast: true, short: true, need: { good: 'bolts' } }), { level: 'fair', text: '! Bolzen knapp' });
+  assert.deepEqual(previewVerdict(null, { ok: false, level: 'low' }), { level: 'fair', text: '! Nachschub knapp' });
+  assert.deepEqual(previewVerdict({ low: true }, { ok: true, forecast: true }), { level: 'fair', text: '! Reichweite knapp' });
+  assert.deepEqual(previewVerdict(null, { ok: false, short: true, lives: 3, forecast: true, need: { good: 'bolts' } }), { level: 'low', text: '✗ Bolzen fehlen · −3 ♥' });
+  assert.deepEqual(previewVerdict(null, { ok: false, short: true, lives: 2, forecast: true, need: { good: 'fireoil' } }).text, '✗ Brandöl fehlt · −2 ♥');
+  assert.deepEqual(previewVerdict({ low: true }, { ok: false, short: false, lives: 4, forecast: true }).text, '✗ Reichweite fehlt · −4 ♥');
+  assert.deepEqual(previewVerdict(null, { ok: false, short: false, lives: 1, forecast: true }).text, '✗ Feuerkraft fehlt · −1 ♥');
+  assert.equal(previewVerdict(null, null), null, 'no forecast yet: no verdict');
 });
 
 test('style.css: full preview hides under an open panel, the panel ends above the line, the line is a 44 px target', () => {

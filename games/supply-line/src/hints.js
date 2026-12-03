@@ -230,6 +230,16 @@ export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet 
 }
 
 /**
+ * UX-Pass U3 (one diagnosis, one place): what the map line shows of a banner model. Empty towers (kind 'warn') get no
+ * line – their marks stand on the map, the wave preview names the cause. A breaking front costs lives now: it stays
+ * with its state only („Front bricht: 4 durch“, no step). Tips pass unchanged.
+ */
+export function mapAlert(model) {
+  if (!model || model.kind === 'warn') return null;
+  return model.kind === 'danger' ? { ...model, act: null } : model;
+}
+
+/**
  * QA 2026-11-30: the „−N ♥“ label at the gate. Sums the lives lost in a row (a: the alarm record
  * of main.js, never the game state) and shows them CONFIG.alarm.showSeconds after the last loss.
  * The wave end clears it: the wave report names the loss, the label must not cover the preview.

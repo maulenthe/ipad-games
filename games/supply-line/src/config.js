@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.97.0',
+  version: '0.98.0',
 };
 
 export const CONFIG = {
@@ -711,6 +711,9 @@ export const CONFIG = {
     forecastLowShare: 5,
     maxWidth: 300, // Art 2026-12-03: the preview covers little of the map (css px)
     dryMarkSeconds: 7, // Spielgefühl: a tap on the supply line marks the towers that stood empty this long (s)
+    // UX-Pass U4 (CEO 2026-12-03): the preview names a build step only on these difficulties. On Normal and Eisern it
+    // names the problem and the place (Tap = Zeigen) – the supply puzzle is the player's decision (Grundsatz 2).
+    adviceOn: ['easy'],
     // Clean-Pass 2026-12-03 (QA): a new enemy type gets one line under its row (traits from its values + counter).
     trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', leak: 'kostet {n} ♥', plain: 'Standardgegner' } },
   // --- End screen statistics (SL-011) -------------------------------------------
