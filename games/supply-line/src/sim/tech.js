@@ -4,6 +4,7 @@ import { CONFIG } from '../config.js';
 import { def } from './network.js';
 import { learnBlock } from './learn.js';
 import { talentMul } from './talents.js';
+import { modMul } from './modifiers.js';
 
 const TECH = CONFIG.tech;
 
@@ -11,8 +12,13 @@ export function hasTech(state, id) {
   return !!state.tech?.[id];
 }
 
+function canUnlockResearch(state) {
+  return modMul(state, 'research') !== 0;
+}
+
 /** Is node id part of this match? Campaign maps offer only their own nodes (SL-021). */
 export function techAllowed(state, id) {
+  if (!canUnlockResearch(state) && !hasTech(state, id)) return false;
   if (state.rules !== 'campaign') return true;
   const list = CONFIG.maps[state.mapId]?.campaign?.tech;
   return !list || list.includes(id);
@@ -66,6 +72,7 @@ export function checkResearch(state, id) {
   const n = TECH.nodes[id];
   if (!n) return { ok: false, reason: 'Unbekannte Forschung' };
   if (hasTech(state, id)) return { ok: false, reason: 'Schon erforscht' };
+  if (!canUnlockResearch(state)) return { ok: false, reason: CONFIG.modifiers.noResearch.disabled };
   if (!techAllowed(state, id)) return { ok: false, reason: 'Gibt es auf dieser Karte nicht' };
   const stage = learnBlock(state, 'research');
   if (stage) return { ok: false, reason: stage.locked };
@@ -89,7 +96,8 @@ export function recipeTime(state, b) {
   const d = def(b.type);
   const t = (d.recipe ?? d.lab).time;
   const tools = d.recipe ? talentMul(state, 'speed') : 1; // Gute Werkzeuge: factories, not the lab
-  return (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) / tools;
+  const extraction = d.terrain ? modMul(state, 'extraction') : 1;
+  return (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) / tools / extraction;
 }
 
 /** Input capacity of building b for good g, including "Notreserve" for towers. */

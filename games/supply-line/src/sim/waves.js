@@ -1,6 +1,7 @@
 // Wave flow (VISION §3): build phase (countdown, production keeps running) -> wave (spawns)
 // -> bonus -> build phase ... -> victory. Calling a wave early pays bonus gold.
 import { CONFIG } from '../config.js';
+import { modMul } from './modifiers.js';
 import { spawnEnemy } from './combat.js';
 import { recordEarn, recordWave } from './stats.js';
 import { getMap } from './map.js';
@@ -230,7 +231,7 @@ export function checkWaveEnd(state) {
   recordWave(state);
   if (state.wave >= waveCount(state) && !state.endless) { state.phase = 'won'; return; }
   state.phase = 'build';
-  state.countdown = W.buildSeconds;
+  state.countdown = W.buildSeconds * modMul(state, 'buildTime');
 }
 
 /**
@@ -241,6 +242,6 @@ export function continueEndless(state) {
   if (state.phase !== 'won' || state.endless) return false;
   state.endless = true;
   state.phase = 'build';
-  state.countdown = W.buildSeconds;
+  state.countdown = W.buildSeconds * modMul(state, 'buildTime');
   return true;
 }

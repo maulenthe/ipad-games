@@ -2,6 +2,17 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-03 – SLC-001, Einzelmodifikatoren ab Welle 1
+
+Normal, Seed 1, Hauptbots mit Gold für Ausbauten. Zahlen sind die letzte erreichte Welle einschließlich der Verlustwelle. Bei „Ohne Forschung“ entfallen Aufträge, die neue Forschung brauchen, einschließlich zweier Rohstoffbetriebe außerhalb der Reichweite von Depots der Stufe I auf Eisenkessel.
+
+| Karte | Ohne Modifikator | Schnellere Gegner | Teurere Depots | Knappe Rohstoffe | Zähe Bosse | Ohne Forschung | Kurze Bauphase |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Rostfluss | 35 | 32 | 32 | 29 | 34 | 29 | 32 |
+| Minimum der übrigen vier Karten | 21 | 21 | 21 | 18 | 21 | 12 | 14 |
+
+Auf Rostfluss gewinnt `BRIDGE_R` ohne Modifikator die Kampagne und schließt 19 Endlos-Wellen ab. Alle Einzelregeln kosten dort 1–6 Wellen, alle Hauptbots erreichen Welle 12. +40 % Boss-LP kosteten `BRIDGE_R` keine Welle, +75 % kosteten eine.
+
 ## 2026-12-03 07:57 – v0.78.16, Talentbaum × Schwierigkeit, Druck je Welle, Leicht
 
 | Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`, Hauptbot + `spend`, Seeds 1–5 gleich) | Ergebnis | Befund |

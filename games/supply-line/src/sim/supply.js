@@ -3,13 +3,11 @@
 // many the towers need in a fight – now and with the new building. Pure, no DOM.
 import { CONFIG } from '../config.js';
 import { def, getNetwork } from './network.js';
-import { recipeTime, ammoUse, hasTech } from './tech.js';
+import { recipeTime, ammoUse } from './tech.js';
 import { towerStats, statsFor, tiersOf } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { isUnlocked } from './buildings.js';
-import { talentMul, buildCost } from './talents.js';
-
-const TECH = CONFIG.tech;
+import { buildCost } from './talents.js';
 
 /** Ammo good a building type feeds: the tower ammo itself, or the ammo its output (in ≤ 2 steps) becomes. */
 export function ammoGoodOf(type) {
@@ -43,8 +41,7 @@ function producers(state, extra) {
   }
   for (const extraType of Array.isArray(extra) ? extra : [extra]) {
     if (!extraType || !def(extraType).recipe) continue;
-    const t = def(extraType).recipe.time / talentMul(state, 'speed'); // Gute Werkzeuge
-    list.push({ r: def(extraType).recipe, perMin: 60 / (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) });
+    list.push({ r: def(extraType).recipe, perMin: 60 / recipeTime(state, { type: extraType }) });
   }
   return list;
 }

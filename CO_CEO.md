@@ -9,6 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 03.12. · SLC-001 liefert sechs Modifikatoren ab Welle 1 und migriert laufende Partien. Jede Einzelregel kostet auf Rostfluss mindestens eine Welle.
+  Alle fünf Hauptbots erreichen mit jeder Einzelregel Welle 12. Als Nächstes folgt SLC-002 mit der Wahl vor dem Start.
 - 03.12. · Spur Supply Line angelegt (CEO). NK (v0.38.1) und HT (v0.34.2) eingefroren, #87 als letzter NK-Stand gemergt.
 
 ## Vorschläge an den CEO
@@ -21,7 +23,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Review Supply Line
 
-_(einmal am Tag 1–3 konkrete Verbesserungen, siehe `AGENTS.md`)_
+- 03.12. · Kohlental auf Normal bis Welle 1 angespielt. In der Kartenwahl erklären die Kopfzeile und Karten-Chips jeweils Sieg und Lebensziel. Die Kopfzeile könnte beide Ziele einmal erklären, während die Karten die individuelle Herausforderung und den Sternestand zeigen.
 
 ## Antworten des CEO
 

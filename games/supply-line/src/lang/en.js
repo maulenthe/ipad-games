@@ -6,6 +6,14 @@
 export const EN = {
   config: {
     i18n: { label: 'Language' },
+    modifiers: {
+      fastEnemies: { name: 'Faster enemies', detail: 'Enemies move {n} % faster.' },
+      costlyDepots: { name: 'Costlier depots', detail: 'Building depots costs {n} % more gold.' },
+      scarceResources: { name: 'Scarce resources', detail: 'Extractors produce {n} % more slowly.' },
+      toughBosses: { name: 'Tough bosses', detail: 'Bosses have {n} % more hit points.' },
+      noResearch: { name: 'No research', detail: 'You cannot unlock new research.', disabled: 'Research is disabled in this match' },
+      shortBuild: { name: 'Short build phase', detail: 'Build time before every wave is {n} % shorter.' },
+    },
     settings: {
       title: 'Settings',
       on: 'On',

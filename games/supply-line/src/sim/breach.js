@@ -6,6 +6,7 @@ import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, towerRange } from './towers.js';
 import { buildCost } from './talents.js';
+import { modMul } from './modifiers.js';
 import { ensureStats } from './stats.js';
 import { towerRoom, crossbowRoom, buildLimit } from './challenge.js';
 import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
@@ -82,7 +83,7 @@ export function pathCoverage(state) {
   for (const g of gaps) g.len = g.pts.length * B.step;
   // QA 2026-12-01 (Messingküste): towers at a junction cover every route that runs through it. The weakest
   // route decides: how long a standard enemy walks in reach on it (seconds, CONFIG.breach.refEnemy speed).
-  const speed = CONFIG.enemies[B.refEnemy].speed;
+  const speed = CONFIG.enemies[B.refEnemy].speed * modMul(state, 'enemySpeed');
   const seconds = reach.map((t) => t / speed);
   const weakest = seconds.reduce((a, b, i) => (b < seconds[a] ? i : a), 0);
   return { share: all ? hit / all : 0, gaps, seconds, weakest, inReach: seconds[weakest] ?? 0 };

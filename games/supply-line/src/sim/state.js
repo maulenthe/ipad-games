@@ -11,8 +11,9 @@ import { stepService } from './service.js';
 import { level } from './difficulty.js';
 import { stepLearn } from './learn.js';
 import { talentAdd } from './talents.js';
+import { applyModifiers, modMul } from './modifiers.js';
 
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 20;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -21,10 +22,10 @@ export const SAVE_VERSION = 19;
  * talents (v1.1, VISION §0.3): { id: true } of CONFIG.commander.nodes – copied for this match, the menu may change
  * them later without touching the running match.
  */
-export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default, rules = 'classic', talents = null) {
+export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default, rules = 'classic', talents = null, modifiers = []) {
   const map = getMap(mapId);
   const lvl = level(difficulty);
-  const state = {
+  const state = applyModifiers({
     saveVersion: SAVE_VERSION,
     seed,
     rng: seedRng(seed),
@@ -60,7 +61,9 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     fx: [],
     stats: newStats(),
     talents: {},
-  };
+    modifiers,
+  });
+  state.countdown *= modMul(state, 'buildTime');
   for (const id in talents ?? {}) if (talents[id] && CONFIG.commander.nodes[id]) state.talents[id] = true;
   state.gold += talentAdd(state, 'gold'); // Startkapital
   state.buildings.push(makeBuilding(state, 'hq', map.hq.col, map.hq.row));

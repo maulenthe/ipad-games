@@ -7,6 +7,7 @@ import { towerStats, towerRange } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { recordKill, recordEarn, recordLeak } from './stats.js';
 import { talentMul } from './talents.js';
+import { modMul } from './modifiers.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -14,7 +15,7 @@ const tmp = { x: 0, y: 0 };
 export function spawnEnemy(state, type, hpMul, pos = 0, route = 0) {
   if (state.enemies.length >= CONFIG.combat.maxEnemies) return;
   const e = CONFIG.enemies[type];
-  const hp = Math.round(e.hp * hpMul);
+  const hp = Math.round(e.hp * hpMul * (e.boss ? modMul(state, 'bossHp') : 1));
   const map = getMap(state.mapId);
   pointOnPath(map, pos, tmp, route);
   const enemy = { id: state.nextId++, type, hp, maxHp: hp, pos, route, x: tmp.x, y: tmp.y };
@@ -75,13 +76,14 @@ export function stepEnemies(state, dt) {
   stepHealers(state, dt);
   const map = getMap(state.mapId);
   const list = state.enemies;
+  const speedMul = modMul(state, 'enemySpeed');
   let w = 0;
   for (let i = 0; i < list.length; i++) {
     const e = list[i];
     const d = CONFIG.enemies[e.type];
     if (e.hp <= 0) continue; // killed this tick (reward already paid)
     if (e.burnT > 0) { stepBurn(state, e, dt); if (e.hp <= 0) continue; }
-    let speed = d.speed;
+    let speed = d.speed * speedMul;
     if (e.stunT > 0) { e.stunT = Math.max(0, e.stunT - dt); speed = 0; }
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
     e.pos += speed * dt;
@@ -225,7 +227,7 @@ export function stepTowers(state, dt) {
       consumeAmmo(state, b, t.ammo, t.ammoPerShot);
       // Lob a shell to where the target will be when it lands.
       const e = CONFIG.enemies[target.type];
-      const ahead = target.pos + e.speed * (target.slowT > 0 ? target.slowF : 1) * t.flight;
+      const ahead = target.pos + e.speed * modMul(state, 'enemySpeed') * (target.slowT > 0 ? target.slowF : 1) * t.flight;
       pointOnPath(getMap(state.mapId), ahead, tmp, target.route);
       b.aim = Math.atan2(tmp.y - c.y, tmp.x - c.x);
       state.shells.push({ src: b.id, x0: c.x, y0: c.y, x: tmp.x, y: tmp.y, pos: ahead, t: 0, dur: t.flight });
