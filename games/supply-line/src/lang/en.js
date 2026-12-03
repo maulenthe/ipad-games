@@ -907,5 +907,14 @@ export const EN = {
     'Ölquelle': 'oil well',
     'Kupferader': 'copper vein',
     'Boden': 'ground',
+    // English sweep (?lang=en): labels for screen readers.
+    'Zum Tor': 'To the gate',
+    'Zum {name}: hier kommen die Gegner': 'To {name}: enemies come in here',
+    'Zum {name}': 'To {name}',
+    'Wellen-Vorschau zeigen': 'Show wave preview',
+    'Endlos, Welle {n}, {record}': 'Endless, wave {n}, {record}',
+    'Welle {n} von {total}, {stars} Sterne': 'Wave {n} of {total}, {stars} stars',
+    ', Leben-Stern in Gefahr': ', lives star at risk',
+    ', {n} Talente': ', {n} talents',
   },
 };

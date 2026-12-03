@@ -558,7 +558,7 @@ export function createUI(root, handlers) {
   const hurt = el('div', { class: 'hurt' });
   const alarmText = el('b', {});
   const alarmArrow = el('i', { class: 'arr' });
-  const alarmBtn = el('button', { class: 'alarm hidden', 'aria-label': 'Zum Tor', onclick: () => handlers.onAlarm?.() }, alarmArrow, alarmText);
+  const alarmBtn = el('button', { class: 'alarm hidden', 'aria-label': t('Zum Tor'), onclick: () => handlers.onAlarm?.() }, alarmArrow, alarmText);
   root.append(hurt, alarmBtn);
   let lastAlarm = '';
   function setAlarm(a) {
@@ -601,7 +601,7 @@ export function createUI(root, handlers) {
       g.btn.classList.toggle('entry', entry);
       g.mark.classList.toggle('hidden', entry);
       g.btn.style.width = `${2 * s.halfW}px`;
-      g.btn.setAttribute('aria-label', entry ? `Zum ${s.name}: hier kommen die Gegner` : `Zum ${s.name}`);
+      g.btn.setAttribute('aria-label', entry ? t('Zum {name}: hier kommen die Gegner', { name: s.name }) : t('Zum {name}', { name: s.name }));
       g.btn.style.transform = `translate(${Math.round(s.x - s.halfW)}px, ${Math.round(s.y)}px)`;
       g.arr.style.transform = `rotate(${s.angle}rad)`;
       if (g.name.textContent !== s.name) g.name.textContent = s.name;
@@ -792,7 +792,7 @@ export function createUI(root, handlers) {
   // QA 2026-12-01: a pinned build with its ✓ button hides the preview, too (the button and its warning stay free);
   // a tap on the line drops the pin and shows the whole preview again.
   // Clean-Pass 2026-12-03 (QA): with an open card the tap counts as „Verstanden“.
-  const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': 'Wellen-Vorschau zeigen',
+  const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': t('Wellen-Vorschau zeigen'),
     onclick: () => (cardShown() && !panelShown() ? unlockCard.querySelector('.btn.primary')?.click()
       : confirmOpen ? handlers.onUnpin() : handlers.onDeselect()) },
     miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, t('Vorschau ›')));
@@ -2361,7 +2361,8 @@ export function createUI(root, handlers) {
         el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
       goalCmd.classList.toggle('hidden', !m.talents);
       if (m.talents) goalCmd.replaceChildren(iconCanvas(m.talents.icon, 16), el('b', {}, String(m.talents.count)), el('span', {}, m.talents.count === 1 ? 'Talent' : 'Talente'));
-      goalBtn.setAttribute('aria-label', m.record ? `Endlos, Welle ${m.done}, ${m.record.text}` : `Welle ${m.done} von ${m.total}, ${m.stars} Sterne${m.livesState === 'risk' ? ', Leben-Stern in Gefahr' : ''}${m.talents ? `, ${m.talents.count} Talente` : ''}`);
+      goalBtn.setAttribute('aria-label', m.record ? t('Endlos, Welle {n}, {record}', { n: m.done, record: m.record.text })
+        : `${t('Welle {n} von {total}, {stars} Sterne', { n: m.done, total: m.total, stars: m.stars })}${m.livesState === 'risk' ? t(', Leben-Stern in Gefahr') : ''}${m.talents ? t(', {n} Talente', { n: m.talents.count }) : ''}`);
       return m;
     },
     setFp(fp, canResearch) {

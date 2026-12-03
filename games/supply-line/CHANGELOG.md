@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.93.0 – 2026-12-03 · Supply Line spricht Deutsch und Englisch
+- **Die Sprache folgt dem Gerät:** Ein iPad auf Deutsch zeigt das Spiel auf Deutsch, jedes andere Gerät auf Englisch. Unter „Einstellungen“ steht ganz oben der Schalter „Sprache: Deutsch | English“. Die Wahl bleibt gespeichert, die Partie läuft nach dem Umschalten weiter.
+- Geprüft im Browser auf Englisch: Hauptmenü, Kampagne, Kommandant, Tutorial, Partie mit Bau-Hinweisen und Panels, Wellen, Niederlage mit Box „Breach“ und Sieg. Kein deutsches Wort mehr.
+- Auch die Bildschirmleser-Texte sind übersetzt (Ziel-Knopf „Wave 3 of 14, 2 stars“, Tor-Schilder „To the gate“, „Show wave preview“).
+- Hinweis für Prüf-Skripte: Chromium meldet sich als „en-US“ und sieht jetzt Englisch. Für Deutsch `?lang=de` an die Adresse hängen.
+
 ## v0.92.0 – 2026-12-03 · Englisch, Schritt 11: Texte auf der Karte und Bau-Gründe
 - **Die Karte spricht Englisch:** Ein Turm, der wieder Munition hat, meldet „ready“. Ein Ausbau zeigt „Level II“ über dem Turm. Leere Türme der letzten Welle tragen „14 s empty“.
 - **Gründe beim Bauen sind englisch:** „You cannot build on the path“, „The tile is taken“, „Sawmill only on forest“, „Resource tile (coal seam). Build only the matching extractor here.“, „Outside the network. Build a depot nearby first.“, „Not enough gold (60 needed)“.

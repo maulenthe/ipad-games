@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.92.0',
+  version: '0.93.0',
 };
 
 export const CONFIG = {
@@ -826,10 +826,10 @@ export const CONFIG = {
   // Main menu background: the camera drifts slowly over the map of the save (render only).
   // QA 2026-12-03 (Clean-Pass Einstellungen): switches show their state, save code under its own line,
   // the developer overlay only with ?dev in the address.
-  // CEO 2026-12-03 (App Store): German and English. released: false → the device language is not used yet and the
-  // switch in the settings shows only with ?dev (no half-English game). Set true when every screen is translated.
+  // CEO 2026-12-03 (App Store): German and English. released: the device language picks the language (German device →
+  // German, any other → English) and the settings show the switch. Released in v0.93.0 after the English sweep.
   i18n: {
-    released: false,
+    released: true,
     label: 'Sprache',
     names: { de: 'Deutsch', en: 'English' }, // each language in its own words, never translated
   },

@@ -66,3 +66,20 @@ test('texts on the map go through t()', () => {
   const drawn = [...src.matchAll(/fillText\('([^']+)'/g)].map((m) => m[1]);
   for (const s of drawn) assert.doesNotMatch(s, GERMAN, s);
 });
+
+test('labels for screen readers go through t()', () => {
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  // a literal label in German would stay German in English mode
+  assert.doesNotMatch(ui, /'aria-label'[,:] ['`][A-ZÄÖÜ][a-zäöüß]/);
+  assert.equal(t('Welle {n} von {total}, {stars} Sterne', { n: 3, total: 14, stars: 2 }), 'Wave 3 of 14, 2 stars');
+  assert.equal(t('Zum {name}', { name: 'Gate' }), 'To Gate');
+});
+
+test('English is released: the device picks the language, Node tests stay German', async () => {
+  const { CONFIG } = await import('../src/config.js');
+  const { langInputs, pickLang } = await import('../src/lang/pick.js');
+  assert.equal(CONFIG.i18n.released, true);
+  assert.equal(langInputs('supply-line').device, '', 'no document → no device language');
+  assert.equal(pickLang({ device: 'de-DE', released: true }), 'de');
+  assert.equal(pickLang({ device: 'en-GB', released: true }), 'en');
+});
