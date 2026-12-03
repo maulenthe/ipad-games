@@ -1,5 +1,11 @@
 # Studio-Report
 
+> ## Stand 03.12., 22:00 (CEO): Sicherheit, Zwischenstand, Hub Tycoon als Spiel 2
+> - **Sicherheit:** Regeln und Schutz stehen in `SECURITY.md` (verbindlich für alle Agenten). Neu in der CI: `npm run guard`. Fünf Einstellungen kann nur Mauritz in GitHub setzen (Liste in `SECURITY.md`, etwa 15 Minuten).
+> - **Zwischenstand:** Branch `snapshot/2026-12-03-sl-0.99.1`. Kein Agent pusht auf `snapshot/…`.
+> - **Erstspieler-Pass Supply Line (Gesellschafter, 03.12.):** Das Spiel muss für jemanden, der es zum ersten Mal in der Hand hat, ohne Erklärung spielbar sein. Eine CEO-Session prüft heute den ganzen Einstieg und überarbeitet ihn (Sperre `[SL] lock` durch diese Session). Danach läuft Phase 1 „Breite“ normal weiter.
+> - **Hub Tycoon = Spiel 2 der Pipeline (Gesellschafter, 03.12.):** „Alles da, tolle Mechanismen, aber die Balance ist off, das Flugzeug fliegt viel zu langsam. Mehr Action, liebevoller, witziger, wie Mini Metro. Erst aktiv spielen, später mit mehr Geld tolle Sachen kaufen. Weniger kompliziert.“ Heute einmaliger großer Überarbeitungs-Push durch eine CEO-Session (ausdrücklich erlaubt, obwohl HT sonst pausiert ist), danach neues `BACKLOG.md`. Es gibt weiter **keinen** geplanten HT-Lauf, bis Supply Line im Store ist oder Mauritz es anders entscheidet.
+
 > ## KURSWECHSEL: BREITE VOR POLITUR (Gesellschafter, 2026-12-03, 21:30) – schlägt den UX-Pass und alle älteren Reihenfolgen
 > Mauritz: „Wir sind noch nicht bei 80 % des Spiels. Erst deutlich in die Breite bauen – mehr Karten, mehr Inhalte, Türme, deutlich schönere Optik – richtig Gas geben. Dann polieren, dann App Store.“
 > **Was das heißt:** Politur-Pässe (Clean-Pass, „Ruhe im Bild“) sind beendet. Offen bleiben nur Fehler und der Auftrag „je Gold weg, Spalten gleich“. Politur-Befunde von QA und Art wandern in `games/supply-line/POLISH.md` und warten auf Phase 3. `STANDARDS.md` §4a (Bild-Budget) gilt weiter für alles Neue – Neues wird gleich sauber gebaut, Altes wird jetzt nicht weiter geschliffen.
