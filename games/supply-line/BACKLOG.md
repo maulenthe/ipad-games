@@ -307,6 +307,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SLC-004 Feedback-Knopf (Grundform), SLC-005 Endlos-Wellennummer, SLC-006 Kartenansicht nach dem Ende, SLC-007 Bildschirm-Prüfung, SLC-008 App-Speicher, SLC-010 Store-Paket (Entwurf). (v0.95.0, Codex, #91)
 - SLC-011 Erschwernisse sauber: eigener Begriff, Icon-Chips, Kopfleisten-Knopf mit aktiven Regeln. (v0.94.0, Codex, #90)
 - Englisch Schritt 9: Endfenster (ohne Box „Durchbruch“), Bilanz, Boss-Karte. (v0.89.3, v0.90.0)
 - SL-043 Hauptmenü: Titel auf ruhiger Fläche, Schaubild rechts der Knöpfe. (v0.89.4)

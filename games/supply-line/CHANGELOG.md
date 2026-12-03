@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.95.0 – 2026-12-03 · Feedback aus dem Spiel, App-Vorbereitung (Codex #91)
+- **Feedback direkt aus dem Spiel:** Knopf „Feedback“ im Hauptmenü und im Spielmenü. Art wählen, Text schreiben, „Senden“ öffnet einen fertigen Bericht mit allen Spieldaten.
+- In Endlos zeigen Kopfleiste und „Weiterspielen“ dieselbe Wellennummer.
+- Nach Sieg oder Niederlage zeigt die Kartenansicht nur noch die Karte und den Weg zurück zur Statistik.
+- Spielstand, Sicherung und Sprache nutzen eine gemeinsame Speicherstelle (Vorbereitung für die App). Ein Speicherfehler bricht die Partie nicht ab.
+- Hinter den Kulissen: automatische Bildschirm-Prüfung (96 Zustände) und ein erster Entwurf des Store-Pakets.
+
 ## v0.94.0 – 2026-12-03 · Erschwernisse klar benannt (Codex #90)
 - Erschwernisse sind klar von den Karten-Herausforderungen getrennt. Aktive Regeln lassen sich in der Kopfleiste nachlesen.
 
