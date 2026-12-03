@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.5 – 2026-12-03 · Clean-Pass: Bauphase nach der Welle
+- **Eine Karte zur Zeit:** Nach einer Welle öffnet die Bilanz nicht mehr groß über dem linken Kartenrand. Oben links steht nur ihre Kopfzeile, z. B. „Welle 8 überstanden · −10 ♥ ›“ (rot bei Verlust, grün bei einer Serie ohne Verlust). Tippe darauf, dann siehst du alle Zahlen.
+- **Ein Rat, eine Stelle:** Die Bilanz nennt nur noch den Engpass der letzten Welle. Den Rat für die nächste Welle mit Menge und Preis zeigt nur die Wellen-Vorschau. Der Satz „siehe Vorschau“ ist weg.
+- **Tempo-Hinweis nur einmal:** „Bauphase läuft mit 1×“ erscheint nur noch beim ersten Mal, nicht in jeder Partie.
+
 ## v0.78.4 – 2026-12-03 · Prognose nennt die Leben, die bleiben
 - **Wie knapp ist es?** Kostet die nächste Welle laut Prognose Leben, steht in der Wellen-Vorschau direkt darunter, wie viele dir bleiben: „Prognose: −9 ♥“ · „1 von 10 ♥ bleibt“. So liest du „−9 ♥“ nicht mehr als „ich halte“.
 - **Rot, wenn es eng wird:** Bleiben höchstens 2 Leben, ist die Zeile rot und fett.

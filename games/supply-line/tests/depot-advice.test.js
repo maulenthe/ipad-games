@@ -8,7 +8,6 @@ import { makeBuilding, checkPlacement } from '../src/sim/buildings.js';
 import { buildLimit } from '../src/sim/challenge.js';
 import { buildCost } from '../src/sim/talents.js';
 import { depotAdvice, depotSpotFor, supplyStep } from '../src/netplan.js';
-import { forecastLink } from '../src/wavebar.js';
 
 const rost = (gold = 300) => {
   const s = createState(1, 'rostfluss', 'normal', 'campaign');
@@ -59,11 +58,10 @@ test('„Zeigen ›“: the free depot tile lies next to the dry towers', () => 
   assert.equal(depotSpotFor(s, []), null);
 });
 
-test('supplyStep names the kind, the report promises a price only with a price', () => {
+test('supplyStep names the kind of the step', () => {
   const s = createState(1, 'kohlental', 'normal', 'campaign');
   s.gold = 200;
   const step = supplyStep(s, { ok: false, level: 'low', id: null });
   assert.equal(step.kind, 'depot');
-  assert.match(forecastLink({ ok: false, wave: 6 }, step.text), /mit Menge und Preis/);
-  assert.equal(forecastLink({ ok: false, wave: 6 }, 'Kurz leer: rufe, wenn die Türme voll sind'), 'Rat für Welle 6: siehe Vorschau.');
+  assert.match(step.text, /\d+ Gold/);
 });

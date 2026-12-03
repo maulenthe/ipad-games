@@ -27,7 +27,7 @@ test('chain complete but too little wood: warning, report and preview all say â€
   const tower = s.buildings.find((b) => b.type === 'crossbow');
   const preview = supplyAdvice(s, { ok: false, wave: 5, ammo: 'bolts', level: 'low', id: tower.id });
   const act = actDry('crossbow', s);
-  const report = `${preview}.`; // main.js reportAdvice: the same step as the preview
+  const report = `${preview}.`; // the preview step, as the end screen names it
   for (const text of [preview, act, report, chainAdvice(s, 'bolts').text]) {
     assert.match(text, /SÃ¤gewerk/, text);
     assert.doesNotMatch(text, /Fabriken/, text);

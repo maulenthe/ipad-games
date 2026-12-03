@@ -230,6 +230,16 @@ export function waveReport(state) {
 }
 
 /**
+ * Clean-Pass 2026-12-03 (QA Kupferschlucht W8): after a wave the report stays folded. The chip shows its head line;
+ * a tap opens the numbers. tone: 'bad' (lives lost), 'good' (streak of clean waves) or ''.
+ */
+export function reportHead(m) {
+  if (m.lost) return { text: `Welle ${m.wave} überstanden · −${m.lost} ♥`, tone: 'bad' };
+  if (m.clean >= CONFIG.stats.cleanStreak) return { text: `Welle ${m.wave} geschafft · ✓ ${m.clean} ohne Verlust`, tone: 'good' };
+  return { text: `Welle ${m.wave} geschafft`, tone: '' };
+}
+
+/**
  * QA 2026-11-30: gold the player leaves lying while enemies break through. Returns null while no
  * lives are missing or the gold buys fewer than CONFIG.stats.idleTowers crossbows.
  */

@@ -5,7 +5,7 @@ import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './re
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
-import { endTips, readyTile, idleFixText, mergeIdle } from './sim/stats.js';
+import { endTips, readyTile, idleFixText, mergeIdle, reportHead } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, starRows, starHead } from './campaign.js';
 import { nodeMark } from './commander.js';
@@ -984,7 +984,6 @@ export function createUI(root, handlers) {
     iconCanvas('depot', 18), reportChipLabel);
   root.append(report, reportChip);
   let reportWave = 0;
-  let reportTimer = 0;
   // QA 2026-11-30: one card after the other. A new stage card waits until the wave report is closed.
   // Stage cards that wait, oldest first. The first one is the second page of the report („Neu: … Weiter ›“).
   const waiting = [];
@@ -996,7 +995,6 @@ export function createUI(root, handlers) {
   // QA 2026-11-30: stage cards only in the build phase. While a wave runs, a new card waits for the next report.
   let waveRunning = false;
   function hideReport() {
-    clearTimeout(reportTimer);
     const was = !report.classList.contains('hidden');
     report.classList.add('hidden');
     if (was && reportWave) reportChip.classList.remove('hidden');
@@ -1021,12 +1019,16 @@ export function createUI(root, handlers) {
   function releaseUnlock() {
     if (waiting.length && !waveRunning && report.classList.contains('hidden') && unlockCard.classList.contains('hidden')) showUnlock(waiting.shift());
   }
-  /** Tap on the chip: the last report again (it closes on tap or with the next wave). */
+  /** Tap on the chip: the report opens (it closes on tap or with the next wave). An open stage card waits behind it. */
   function openReport() {
     if (!reportWave) return;
+    if (shownStage && !unlockCard.classList.contains('hidden')) {
+      addWaiting(shownStage, true);
+      shownStage = null;
+      unlockCard.classList.add('hidden');
+    }
     reportChip.classList.add('hidden');
     report.classList.remove('hidden');
-    clearTimeout(reportTimer);
   }
   /** QA 2026-11-30: a new wave starts – the path entrance must be free. The report folds into the chip. */
   function foldReport() {
@@ -1034,7 +1036,6 @@ export function createUI(root, handlers) {
   }
   /** New match or end of the match: no report, no chip. */
   function clearReport() {
-    clearTimeout(reportTimer);
     waiting.length = 0;
     reportWave = 0;
     report.classList.add('hidden');
@@ -1083,7 +1084,6 @@ export function createUI(root, handlers) {
   /** Clean-Pass 2026-12-03 (QA): a panel opens – the report folds into its chip; a waiting card keeps waiting. */
   function tuckReport() {
     if (report.classList.contains('hidden')) return;
-    clearTimeout(reportTimer);
     report.classList.add('hidden');
     if (reportWave) reportChip.classList.remove('hidden');
   }
@@ -1123,15 +1123,6 @@ export function createUI(root, handlers) {
     if (idle.towers > 0) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`} bis zur Grenze, den Rest für Turm-Ausbau.`;
     return `${fmt(idle.gold)} Gold nicht genutzt – die Grenze der Herausforderung ist erreicht, baue damit Türme aus.`;
   }
-  let reportLink = null; // span with the step of the open wave report (SL-041)
-  /** SL-041 (QA Eisenkessel W8): one advice – the report points to the preview once the forecast gives the step. */
-  function setReportLink(text) {
-    if (reportLink && text && reportLink.textContent !== text) reportLink.textContent = text;
-  }
-  /** Wave of the last report (open or folded into the chip), or null. */
-  function reportShownWave() {
-    return reportWave || null;
-  }
   function showWaveReport(m) {
     const cell = (icon, label, value, cls = '') => el('div', { class: `rp-cell ${cls}` }, icon, el('span', {}, label), el('b', {}, value));
     const dot = (cls) => el('i', { class: `res-dot ${cls}` });
@@ -1150,33 +1141,30 @@ export function createUI(root, handlers) {
     if (m.top) parts.push(el('div', { class: 'rp-top' }, iconCanvas(m.top.type, 26), el('span', {}, 'Bester Turm: ', el('b', {}, m.topName), ` · ${m.top.kills} besiegt`)));
     parts.push(reportChart(m.series, m.total));
     // Spielgefühl: the bottleneck has a place – „Zeigen ›“ selects the tower that stood empty longest.
-    // SL-041: the step stands in its own span – setReportLink swaps it when the forecast of the next wave is ready.
-    reportLink = null;
+    // Clean-Pass 2026-12-03 (QA Kupferschlucht W8): the report names the cause only. The step for the next wave
+    // stands once, in the wave preview.
     if (m.short && m.dryText && m.dry) {
-      reportLink = el('span', { class: 'rp-link' }, m.link?.text ?? 'Baue mehr Fabriken oder ein Depot in der Nähe.');
       parts.push(el('div', { class: 'rp-tip rp-dry' },
-        el('span', {}, `Engpass: ${m.dryText}. `, reportLink),
+        el('span', {}, `Engpass: ${m.dryText}.`),
         el('button', { class: 'rp-go', onclick: () => handlers.onAlertTap?.(m.dry.id) }, 'Zeigen ›')));
     } else if (m.short) {
-      reportLink = el('span', { class: 'rp-link' }, m.link?.text ?? 'Baue mehr Fabriken oder ein Depot nahe der Front.');
-      parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition. `, reportLink));
+      parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition.`));
     }
     else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} ${m.idle.limited ? 'So hältst du die Herausforderung.' : 'Baue Türme am Pfad oder baue Türme aus.'}`));
     else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, 'Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.'));
     report.replaceChildren(...parts);
     reportWave = m.wave;
-    reportChipLabel.textContent = `Bilanz Welle ${m.wave}`;
-    reportChip.classList.add('hidden');
-    // A stage card that opened with the end of this wave waits behind the report (one card at a time).
-    if (shownStage && !unlockCard.classList.contains('hidden')) {
-      const st = shownStage;
-      shownStage = null;
-      unlockCard.classList.add('hidden');
-      queueUnlock(st, true);
-    } else if (waiting.length) queueUnlock(waiting[0]);
-    report.classList.remove('hidden');
-    clearTimeout(reportTimer);
-    reportTimer = setTimeout(hideReport, CONFIG.stats.reportSeconds * 1000);
+    // Clean-Pass 2026-12-03 (QA Kupferschlucht W8): one layer at a time – the report starts folded, the chip
+    // carries its head line and opens the numbers on tap. The wave preview stays the one card of the build phase.
+    const head = reportHead(m);
+    reportChipLabel.textContent = `${head.text} ›`;
+    reportChip.classList.toggle('bad', head.tone === 'bad');
+    reportChip.classList.toggle('good', head.tone === 'good');
+    report.classList.add('hidden');
+    reportChip.classList.remove('hidden');
+    reportChip.style.animation = 'none';
+    void reportChip.offsetWidth;
+    reportChip.style.animation = '';
   }
 
   /** Bars: gold earned per wave (the last wave in gold), a red mark on waves that cost lives; empty slots for the waves to come. */
@@ -2123,8 +2111,6 @@ export function createUI(root, handlers) {
     waveTap,
     waitingTitle,
     showWaveReport,
-    setReportLink,
-    reportShownWave,
     foldReport,
     setWaveRunning,
     releaseUnlock,

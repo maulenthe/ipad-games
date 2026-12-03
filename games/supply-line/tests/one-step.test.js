@@ -6,7 +6,7 @@ import { createState } from '../src/sim/state.js';
 import { makeBuilding } from '../src/sim/buildings.js';
 import { dryStep, supplyAdvice, homeNode } from '../src/netplan.js';
 import { warning } from '../src/hints.js';
-import { coverStep, forecastLink } from '../src/wavebar.js';
+import { coverStep } from '../src/wavebar.js';
 
 // Kohlental: HQ at col 8, row 7 (centre 9, 8), network radius 4.
 const camp = () => {
@@ -102,10 +102,3 @@ test('preview: with an ammo shortage in the forecast the reach chip gives no tow
   assert.deepEqual(coverStep(null, short), { advice: null, gold: null });
 });
 
-test('report: once the forecast is ready it points to the preview, no own amount', () => {
-  assert.equal(forecastLink({ ok: false, wave: 9 }, 'Zu wenig Bolzen: +2 Sägewerke (60 Gold)'), 'Rat für Welle 9 mit Menge und Preis: siehe Vorschau.');
-  // QA 2026-12-02 (Rostfluss W5): a step without a price is no promise of amount and price
-  assert.equal(forecastLink({ ok: false, wave: 9 }, 'HQ liefert zu langsam · HQ ausbauen'), 'Rat für Welle 9: siehe Vorschau.');
-  assert.equal(forecastLink({ ok: true, wave: 9 }), 'Prognose Welle 9: Der Vorrat reicht.');
-  assert.doesNotMatch(forecastLink({ ok: false, wave: 9 }), /\d+ Gold/);
-});

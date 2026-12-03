@@ -120,18 +120,6 @@ export function chainFirst(fix, lower = false) {
   return lower ? `z${text.slice(1)}` : text;
 }
 
-/**
- * SL-041 (QA Eisenkessel W8): the step in the wave report once the forecast of the next wave is ready – no own
- * amount, the preview holds the one step with amount and price.
- */
-export function forecastLink(f, hint = null) {
-  if (f.ok) return `Prognose Welle ${f.wave}: Der Vorrat reicht.`;
-  // QA 2026-12-02 (Rostfluss W5): promise amount and price only when the step of the preview (hint) has a price.
-  return PRICED.test(hint ?? '') ? `Rat für Welle ${f.wave} mit Menge und Preis: siehe Vorschau.` : `Rat für Welle ${f.wave}: siehe Vorschau.`;
-}
-
-const PRICED = /\d+ Gold/;
-
 /** QA 2026-12-02: second line of a forecast without empty towers. */
 export const FORECAST_OK_HINT = 'mit deinen Türmen, wenn du jetzt rufst';
 

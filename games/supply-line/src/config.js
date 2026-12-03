@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.4',
+  version: '0.78.5',
 };
 
 export const CONFIG = {
@@ -689,7 +689,6 @@ export const CONFIG = {
     buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },
     bucketNames: { industry: 'Industrie', towers: 'Türme', network: 'Netz und Labor' },
     readyWarn: 0.85, // below this share of wave time with ammo, the tip (and the wave report) blames the supply
-    reportSeconds: 9, // SL-024: the wave report stays this long (tap closes it earlier)
     cleanStreak: 2, // Spielgefühl: from this many waves in a row without a lost life the report shows „✓ N ohne Verlust“
     // QA 2026-11-30: gold that buys this many crossbows while lives are missing counts as "nicht genutzt"
     // (wave report, end screen, HUD gold in orange).
