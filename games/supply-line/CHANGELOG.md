@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.83.0 – 2026-12-03 · Herausforderungen vor dem Start
+- **Gewonnene Karten bieten optionale Herausforderungen.** Hat eine Karte auf dieser Schwierigkeit schon einen Stern, steht in der Kartenwahl „Herausforderungen: keine ›“. Ein Tap zeigt sechs Regeln mit ihrer Wirkung in Zahlen und ihrem Punktefaktor, darunter den gemeinsamen Faktor.
+- Die Regeln gelten ab Welle 1 und im Endlosspiel. Oben in der Kopfleiste zeigen kleine Symbole und der Faktor, welche Regeln aktiv sind.
+- Ohne Stern startet „Starten“ die Partie wie bisher mit einem Tap.
+
 ## v0.82.0 – 2026-12-03 · Englisch, Schritt 3: Bauleiste und Kopfleiste
 - **Die Bauleiste spricht Englisch:** Jeder Bau zeigt seine Wirkung auf Englisch („1 wood → 3 bolts“). Der Bau-Hinweis mit den Balken „Production“ und „Combat demand“, der Rat („+3 Sawmills“) und der Preis („180 gold, 40 missing“) sind übersetzt, ebenso „Cancel choice“, „Build“, „Network view“ und „Research“.
 - In der Kopfleiste steht „Wave“, der Knopf an Warnungen heißt „Show ›“.
