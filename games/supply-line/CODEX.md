@@ -64,6 +64,16 @@ Je Lauf ein kleiner PR (Titel „[Codex] Supply Line: Dauerspur D? …“). Reih
 - **D6 Review von außen:** eine Karte komplett spielen (Bot oder Smoke), 1–3 Befunde mit Karte, Welle und Erwartung in `CO_CEO.md`.
 Nie in der Dauerspur: Kampagnen-Balance, Tutorial, neue Systeme, Dateien unter Claudes laufendem Paket (siehe `BACKLOG.md` „Nächstes Item“).
 
+## Spur nach dem v1.0-Sprint: Endlos II (Gesellschafter über CEO, 2026-12-03 abends)
+
+Mauritz: „Den Endlos-Modus mit weiteren Upgrades und HQ-Stufen noch weiter ausbauen.“ Beginne erst, wenn SLC-014, SLC-012, SLC-009, SLC-003, SLC-013 und SLC-015 erledigt sind.
+Alles gilt **nur im Endlos-Spiel** (Kampagne bleibt unverändert). Eigene Module (`src/sim/endless.js`, `src/endless-ui.js`), Werte in `CONFIG.endless`. Jede Stufe ist ein Trade-off (teuer, hungriger), nie Pflicht. Lean: Bestehende Panels und Bauteile nutzen.
+- [ ] **SLC-016 HQ-Stufen IV und V.** Ab Endlos-Welle 5 bzw. 15. Großer Sprung bei Radius und Durchsatz plus je ein sichtbarer Spezialeffekt (z. B. IV: Notreserve füllt leere Türme einmal je Welle; V: zweiter Ausgang = doppelte Träger-Starts). Vorschau mit Vorher/Nachher und „je Gold“ wie bei Türmen.
+- [ ] **SLC-017 Meisterstufe für Türme.** Je Ausbau-Pfad eine weitere Stufe im Endlos, deutlich stärker und deutlich hungriger (Munition ×2). Neues Aussehen am Turm.
+- [ ] **SLC-018 Wiederholbare Forschung.** 3 Knoten (z. B. Förderung, Träger-Tempo, Turmschaden), je Stufe +5 %, FP-Kosten steigen je Stufe. Zeigt Stufe und nächste Wirkung.
+- [ ] **SLC-019 Meilenstein-Wahl.** Alle 10 Endlos-Wellen: 1 von 3 Boni (z. B. „+1 Leben je 5 Wellen“, „Depots −20 %“, „Bosse geben FP“), jeder mit Nachteil oder Gegenwert. Auswahl als Karte wie die Modifikatoren.
+Balance: Der Balance-Agent misst jede Stufe (Endlos-Welle mit und ohne). Ziel: Ein guter Spieler kommt mit Endlos II etwa 10–15 Wellen weiter, nicht unbegrenzt.
+
 ## Erledigt
 
 - [x] **SLC-010 Store-Paket (Entwurf).** Zweisprachige Texte, Datenschutzhinweis und fünf Motive je Sprache und Größe.

@@ -20,6 +20,13 @@
 > ## Flaggschiff (Gesellschafter, 2026-11-30)
 > **Supply Line ist das Lieblingsspiel des Gesellschafters.** Ziel: langer Spielspaß (Kampagne mit 5 Karten und Herausforderungen → Kommandant mit Talentbaum → neue Ketten → Endlos-Modifikatoren). Der Art-Director und der QA-Agent geben SL gleiche Aufmerksamkeit wie NK und HT, mit Fokus auf Lesbarkeit und Motivation.
 
+> ## Fahrplan nach v1.0: Supply Line wird groß (Gesellschafter, 2026-12-03 abends)
+> Mauritz hat die ganze Kampagne durchgespielt: „Wirklich sehr gut. Wir können es weiterentwickeln.“ **Rollen:** Mauritz ist Ideengeber und Feedbacker, der CEO (Claude) entscheidet und steuert.
+> 1. **Kampagne II: 10 Karten** (Ziel für v2.0), langfristig **15 Karten** (Kampagne III). Jede neue Karte bringt genau eine neue Idee für das Nachschub-Puzzle (Kette, Turm, Gegner oder Geländeregel) und dauert 20–30 Minuten. Neue Ketten kommen mit den Karten. → Claude (SL-Lead), Auftrag in `games/supply-line/FEEDBACK.md`.
+> 2. **Endlos II: mehr Tiefe im Endlos-Spiel** – HQ-Stufen IV und V, Meisterstufe für Türme, wiederholbare Forschung, Meilenstein-Wahl. → Codex, Spur in `games/supply-line/CODEX.md`.
+> 3. **Reihenfolge:** Erst der laufende UX-Pass und Codex' v1.0-Sprint. Dann beide Spuren parallel. Je neue Karte: Balance-Messung und QA-Lauf, bevor die nächste beginnt (Breite vor Tiefe, jede Karte rund).
+> 4. Die Balance der Karten 1–5 bleibt, wie sie ist („schwierig, aber machbar“).
+
 > ## App-Store-Weg (Gesellschafter, 2026-12-03)
 > **Supply Line soll in den App Store.** Analyse: Claude-Doc „Supply Line im App Store – Analyse“ (https://claude.ai/artifact/BfHnkjv1DDYJdZTQMYETtw).
 > - **Rechtsform:** Einzelunternehmen (Kleinunternehmer). Keine UG.

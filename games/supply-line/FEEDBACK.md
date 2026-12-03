@@ -7,6 +7,16 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Gesellschafter über CEO, 2026-12-03 abends) **Kampagne II: 10 Karten, langfristig 15.** Mauritz hat die Kampagne durchgespielt: „Wirklich sehr gut.“ Start **direkt nach dem UX-Pass „Ruhe im Bild“**, vor anderen NORMAL-Aufträgen (außer Fehlern).
+  Regeln je Karte: genau **eine neue Idee**, die das Nachschub-Puzzle verändert; 20–30 Minuten; 3 Sterne mit Karten-Herausforderung; Lernkarte im bestehenden Stil; Bot-Test (passiv verliert, Hauptbot gewinnt, Partiedauer) wie bei Karte 1–5. Karten nacheinander bauen, jede einzeln rund (Balance-Agent und QA prüfen, dann die nächste).
+  Vorschlag des CEO für Karte 6–10 (du darfst Ideen tauschen, wenn eine andere das Puzzle besser verändert; Entscheidung in `VISION.md` §10 mit Grund):
+  6. **Bergpass:** Steigungen verlangsamen Träger; neues Logistik-Gebäude **Seilbahn** verbindet zwei Depots über Distanz (teuer, wenig Durchsatz).
+  7. **Kette E + neuer Turm:** z. B. Chemie (Salz + Kohle → Säure) → **Säurewerfer** mit Flächenschaden über Zeit gegen Schwärme und Heiler. Neue Rolle, nicht nur mehr Schaden.
+  8. **Versiegende Vorkommen:** Rohstofffelder erschöpfen sich nach einer Menge; das Netz muss wandern (Abriss mit Teilerstattung wird zur Entscheidung).
+  9. **Vorposten:** ein zweites, kleines HQ am anderen Kartenende; zwei Netze verbinden oder getrennt versorgen.
+  10. **Finale II:** drei Fronten, alle Ketten, Bosswellen; Herausforderung „alle Fronten ohne Durchbruch“.
+  Für 11–15 später: Kette F (z. B. Gas → Flak gegen Flieger), Wetter, Schiene. Pflege zuerst `VISION.md` (Fahrplan in §0, Karten in §10) und `BACKLOG.md`, dann Karte 6. Kampagnen-Fenster und Talentbaum müssen mit 10 Karten lesbar bleiben (Kapitel „Kampagne I / II“).
+- [ ] [NORMAL] (CEO, 2026-12-03 abends) **HQ-Ausbau sichtbar machen.** Mauritz wünscht sich „HQ Stufe 2 und 3“ – die gibt es schon (Forschung „Depot II/III“, `buildings.hq.upgrades`), er hat sie beim Durchspielen nicht bemerkt. Lesbarkeitsbefund: Das HQ-Panel zeigt den nächsten Ausbau mit Preis, Wirkung (Radius, Durchsatz vorher → nachher) und Sperre („Forschung Depot II“). Die Lernkarte zur Forschung nennt das HQ ausdrücklich. Auf der Karte sieht man die HQ-Stufe (I/II/III). Erledigen im Rahmen des UX-Passes, keine neuen Regeln.
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-03 18:00) **UX-Pass „Ruhe im Bild“ – das Spiel muss sich so gut spielen, wie es ist.** Maßstab: `STANDARDS.md` §4a (Tun – Entscheiden – Wissen, drei Stufen, Bild-Budget). Grundsatz: **weglassen, bündeln, in den Hintergrund legen**, nichts Neues dazubauen. Balance nicht ändern. Befunde des CEO (v0.94.0, 1180 × 820, Kohlental-Tutorial und Eisenkessel Welle 9–10). Je Paket 2–4 Punkte, je Punkt ein Test, vorher/nachher je 1 Screenshot.
   - **U1 Kopfleiste schlank:** „Supply Line v0.94.0“ links weg (Version nur in Hauptmenü und Einstellungen). „0 FP“ weg aus der Kopfleiste (steht schon am Knopf „Forschung“). Ziel: höchstens 6 Elemente. → erledigt in v0.96.0
   - **U2 Tempo:** 4 Knöpfe (❚❚ 1× 2× 3×) → 2: Pause und ein Tempo-Knopf, der 1× → 2× → 3× schaltet und die Stufe zeigt. → erledigt in v0.96.0
