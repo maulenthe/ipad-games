@@ -930,6 +930,7 @@ export function createUI(root, handlers) {
       }
       info.replaceChildren(...parts);
       infoRefs = { status, values, costs, panelWarn, warnKey: '' };
+      if (info.classList.contains('hidden')) tuckReport(); // one card at a time
       info.classList.remove('hidden');
       syncMini();
     }
@@ -1066,10 +1067,16 @@ export function createUI(root, handlers) {
   }
   /** The report's second page names the oldest waiting card; no waiting card, no „Weiter ›“. */
   function renderNext() {
+    // Clean-Pass 2026-12-03 (QA): the new card has one entry – the wave button („Neu: … · Zuerst lesen ›“).
+    // The report shows no own „Weiter ›“ line any more.
     report.querySelector('.rp-next')?.remove();
-    const stage = waiting[0];
-    if (!stage) return;
-    report.append(el('div', { class: 'rp-next' }, iconCanvas(stage.icon, 20), el('b', {}, stage.title), el('i', { 'aria-hidden': 'true' }, 'Weiter ›')));
+  }
+  /** Clean-Pass 2026-12-03 (QA): a panel opens – the report folds into its chip; a waiting card keeps waiting. */
+  function tuckReport() {
+    if (report.classList.contains('hidden')) return;
+    clearTimeout(reportTimer);
+    report.classList.add('hidden');
+    if (reportWave) reportChip.classList.remove('hidden');
   }
   /**
    * QA 2026-12-01: tap on „Welle rufen“. A waiting stage card opens first (the report folds into its chip),

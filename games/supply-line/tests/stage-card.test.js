@@ -37,12 +37,11 @@ test('the tutorial card counts too, the highest card wins', () => {
 test('ui: the stage card queues behind the report as its second page and the line is lifted', () => {
   const ui = read('src/ui.js');
   assert.match(ui, /function queueUnlock\(stage, front = false\)/);
-  assert.match(ui, /'Weiter ›'/);
+  assert.ok(!/class: 'rp-next' \}/.test(ui), 'Clean-Pass: no second entry in the report – only the wave button');
   assert.match(ui, /stagePending,/);
   assert.match(ui, /liftAlert\(\);/);
   assert.match(ui, /box\(unlockCard\), box\(coach\)/);
-  const css = read('style.css');
-  assert.match(css, /\.rp-next \{[^}]*min-height: 44px/);
+  assert.match(ui, /if \(info\.classList\.contains\('hidden'\)\) tuckReport\(\);/);
 });
 
 test('main: the countdown stands while a stage card is open or waits', () => {

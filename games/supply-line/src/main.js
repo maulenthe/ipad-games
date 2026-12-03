@@ -117,6 +117,7 @@ function dispatch(action) {
   return result;
 }
 let challengeToast = null; // shown after the action's own toast
+const WAVE_RUN = { show: 'Vordersten zeigen ›', coming: 'Sie kommen gleich' };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
 
 /** Puts the camera on the start view of the current map. */
@@ -1066,6 +1067,9 @@ function updateBanner(bossAlive) {
   const warn = model && model.kind !== 'tip' ? model : null;
   panelWarn = sel && def(sel.type).tower && warnMeans(warn, sel, front.shown) ? warn : null;
   if (panelWarn) model = null;
+  // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
+  // (an open tower panel still shows it under „Munition“).
+  if (model && model.kind !== 'tip' && tutorialActive()) model = null;
   const id = model?.kind === 'tip' ? model.id : null;
   const now = performance.now();
   if (id !== tip.id) {
@@ -1551,7 +1555,8 @@ function updateUI() {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
     const front = p.left > state.spawnQueue.length;
-    ui.setWave(`Welle ${state.wave} läuft`, `${p.left} Gegner übrig${front ? ' · Zeigen ›' : ''}`, front, false, p.share);
+    // Clean-Pass 2026-12-03 (CEO 3): the wave number stands once, in the top bar – the button shows what is left.
+    ui.setWave(`${p.left} Gegner übrig`, front ? WAVE_RUN.show : WAVE_RUN.coming, front, false, p.share);
     ui.setPreview(null, null);
   } else {
     const over = state.endless ? `Endlos bis Welle ${state.wave}` : state.phase === 'won' ? 'Sieg' : 'Niederlage';
