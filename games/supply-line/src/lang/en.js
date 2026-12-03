@@ -196,6 +196,8 @@ export const EN = {
     'Kommandant': 'Commander',
     'Jeder Stern der Kampagne gibt 1 Talentpunkt (TP). Ein Talent braucht das Talent darüber. Neu verteilen kostet nichts.': 'Each campaign star gives 1 talent point (TP). A talent needs the talent above it. Reset talents is free.',
     'Alle Punkte sind wieder frei.': 'All points are free again.',
+    '+{n} TP verteilen ›': 'Spend +{n} TP ›',
+    'Neue Karte frei: {name}': 'New map unlocked: {name}',
     'Neu verteilen': 'Reset talents',
     'TP: {spent} von {points} verteilt': 'TP: {spent} of {points} spent',
     '{n} frei': '{n} free',

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.80.3 – 2026-12-03 · Talentpunkte direkt nach dem Sieg verteilen
+- **Keine Sackgasse mehr nach dem Sieg:** Neue Sterne zeigen im Fenster „Sieg“ den Knopf „+2 TP verteilen ›“. Er öffnet den Kommandanten. „Zurück“ führt wieder zum Sieg, und „Weiter: <Karte> ›“ startet die nächste Karte schon mit den neuen Talenten.
+- Die neue Karte steht nur noch einmal da: im Knopf „Weiter“. Das Schild „Neue Karte frei“ erscheint nur, wenn kein Knopf „Weiter“ die Karte nennt.
+
 ## v0.80.2 – 2026-12-03 · Tor-Schilder bleiben frei
 - **Du siehst immer, wohin die Gegner laufen:** Das Schild „♥ Nordtor“ am Bildrand liegt nicht mehr unter dem Chip „Welle 4 geschafft ›“, der Bilanz oder einer Warnung. Es weicht aus – liegt dort noch eine Karte, weicht es weiter aus, ohne hin und her zu springen.
 

@@ -1205,8 +1205,8 @@ textarea {
 .cmd-node.poor .cmd-delta b, .cmd-node.locked .cmd-delta b { color: var(--muted); }
 .cmd-node.locked { opacity: .72; }
 .cmd-note { margin: 10px 0 0; min-height: 20px; color: var(--brass); font-size: 14px; }
-/* v1.1: talent points won in this match. */
-.end-stars .tp-gain { align-self: flex-start; }
+/* QA 2026-12-03: talent points won in this match – a button to the commander (gold like a new star). */
+.end-stars .tp-gain { min-height: 44px; color: var(--gold); border-color: currentColor; font-weight: 700; }
 
 /* Clean-Pass 2026-12-03: both upgrade paths share one grid (subgrid) – name, tree, button, headline, bar,
    extra row, chain warning and note stand at the same height in both columns. Empty slots keep the row. */

@@ -261,3 +261,16 @@ export function starRows(lives, challenge) {
 export function starHead(lives) {
   return t('3 Sterne je Karte: Sieg · mindestens {n} ♥ · Herausforderung. Jeder Stern = 1 Talentpunkt.', { n: lives });
 }
+
+/**
+ * QA 2026-12-03 (Rostfluss, Sackgasse): the rewards of a victory as the end screen shows them.
+ * New talent points are a button „+2 TP verteilen ›“ (opens the commander before the next map), a map that the
+ * button „Weiter: <Karte> ›“ already names gets no own sign. gained: new stars, unlocked: names, nextName: name or null.
+ * → { tp: { n, label } | null, unlocked: [names] }
+ */
+export function victoryRewards(gained, unlocked = [], nextName = null) {
+  return {
+    tp: gained > 0 ? { n: gained, label: t('+{n} TP verteilen ›', { n: gained }) } : null,
+    unlocked: unlocked.filter((n) => n !== nextName),
+  };
+}

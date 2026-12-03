@@ -7,7 +7,7 @@ import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
-import { starReveal, cardState, countMarks, starRows, starHead } from './campaign.js';
+import { starReveal, cardState, countMarks, starRows, starHead, victoryRewards } from './campaign.js';
 import { nodeMark } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 import { techNodeView } from './techview.js';
@@ -2075,13 +2075,15 @@ export function createUI(root, handlers) {
       el('i', { style: `animation-delay:${r.delay}s` }, '★'),
       el('span', {}, starText[r.key](), r.kept ? ' (schon früher geholt)' : ''),
       r.fresh ? el('b', { class: 'star-new' }, 'neu') : '');
+    const rewards = S ? victoryRewards(S.total - S.prev, opts.unlocked ?? [], opts.next?.name ?? null) : null;
     const later = (node) => { node.classList.add('reveal'); node.style.animationDelay = `${reveal.after}s`; return node; };
     const camp = S ? el('div', { class: 'end-stars' },
       el('div', { class: 'star-list' }, ...reveal.rows.map(starRow)),
       later(el('span', {}, S.total > S.prev ? `Sterne auf dieser Karte: ${S.prev} → ${S.total}` : S.total >= 3 ? 'Alle Sterne geholt.' : `Sterne auf dieser Karte: ${S.total} von 3`)),
-      // v1.1: new stars are new talent points – the commander waits in the main menu.
-      S.total > S.prev ? later(el('span', { class: 'badge new tp-gain' }, `+${S.total - S.prev} ${S.total - S.prev === 1 ? 'Talentpunkt' : 'Talentpunkte'} · Kommandant im Hauptmenü`)) : '',
-      ...(opts.unlocked ?? []).map((n) => later(el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`)))) : '';
+      // QA 2026-12-03 (Rostfluss): new talent points are a button – spend them before the next map.
+      // A map the button „Weiter“ already names gets no own sign.
+      rewards.tp ? later(el('button', { class: 'btn tp-gain', onclick: () => { modalLocked = false; openCommander(() => openEnd(m, opts)); } }, rewards.tp.label)) : '',
+      ...rewards.unlocked.map((n) => later(el('span', { class: 'badge new' }, t('Neue Karte frei: {name}', { name: n }))))) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
     // QA 2026-11-30: one main reason with the icon of the building to build, no contradicting tips.
     // Clean-Pass (QA 2026-12-03): the same step as the gold line → one line in the box, no own gold line.
