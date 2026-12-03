@@ -42,7 +42,10 @@ Codex liefert in seiner Spur eigenständig und mit Qualität.
 
 **Grundsätze aus `CLAUDE.md`:** Erst Spaß, dann Inhalt, dann Politur. Lesbarkeit vor Effekten. Jedes Feature braucht eine echte Entscheidung. Grafik klar und minimal (Richtung Mini Metro).
 
-1. **Proaktiv:** Ist deine Spur leer, schlage in `CO_CEO.md` die nächste Spur vor und warte auf die Antwort des CEO. Baue nichts außerhalb der Spur.
+1. **Proaktiv – nie leer laufen.** Entscheidungsleiter je Lauf, die erste passende Stufe gilt:
+   a) Review-Kommentar des CEO an deinem PR → beheben. b) Oberstes offenes Item der Spur in `CODEX.md`. c) PR noch offen → nächstes Item auf einem Branch ab dem PR-Branch.
+   d) Item blockiert (Datei in Claudes laufendem Paket, offene Frage an den CEO) → nächstes Item; triff eine begründete Annahme und schreibe sie in die PR-Beschreibung.
+   e) Spur leer oder alles blockiert → **Dauerspur** in `CODEX.md` (D1–D6) und in `CO_CEO.md` die nächste Spur vorschlagen. Warte nie auf eine Antwort, wenn eine Stufe noch Arbeit hat.
 2. **Token-Haushalt je Lauf:** Übergabenotiz in `CODEX.md` zuerst, Dateien nur abschnittsweise (`rg`, `sed -n`). Gezielte Tests während der Arbeit, die volle Suite einmal vor dem PR.
 3. **Lagebericht in `CO_CEO.md`:** In jedem PR oben ein Eintrag (2–4 Zeilen): geliefert, nächster Schritt, Risiken. Unter „Vorschläge an den CEO“ deine Ideen für Supply Line und das Studio. Halte die Datei unter 80 Zeilen.
 4. **Review Supply Line:** Spiele einmal am Tag Supply Line an und schreibe 1–3 konkrete Verbesserungen unter „Review Supply Line“ in `CO_CEO.md` (frischer Blick von außen).
