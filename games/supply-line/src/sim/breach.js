@@ -2,6 +2,7 @@
 // Pure: reads the state, changes nothing. main.js / render.js show the result after a defeat:
 // the gate with a red label, towers without ammo with a red ring, the last gap before the gate as a red stretch.
 import { CONFIG } from '../config.js';
+import { t, low } from '../i18n.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, towerRange } from './towers.js';
@@ -284,9 +285,10 @@ export function depotStep(state, gaps) {
  * „Zu wenig Bolzen: baue ein Sägewerk.“ → „Baue ein Sägewerk.“ (the box title already names the good).
  */
 export function fixStep(text, goodName) {
-  const rest = text.replace(`Zu wenig ${goodName}: `, '');
+  // English: „Not enough bolts: build a sawmill.“ → „Build a sawmill.“ (fixAdvice names the good in lower case).
+  const rest = text.replace(t('Zu wenig {good}: ', { good: low(goodName) }), '');
   if (rest === text) return text;
-  return rest.startsWith('baue ') ? `B${rest.slice(1)}` : `Baue ${rest}`;
+  return rest.startsWith(t('baue ')) ? `${rest[0].toUpperCase()}${rest.slice(1)}` : t('Baue {one}', { one: rest });
 }
 
 /**
@@ -314,44 +316,48 @@ export function breachReport(state, needs = null) {
   const supply = lastSupply(state);
   const base = { gate: { x: gate.x, y: gate.y, dx: gate.dx, dy: gate.dy, route: er }, empty, gap, cover: Math.round(cov.share * 100), inReach: cov.inReach, supply: Math.round(supply * 100) };
   if (!towers.length) {
-    return { ...base, reason: 'none', title: 'Durchbruch: kein Turm', text: 'Kein Turm stand am Pfad. Baue Armbrüste direkt am Pfad.' };
+    return { ...base, reason: 'none', title: t('Durchbruch: kein Turm'), text: t('Kein Turm stand am Pfad. Baue Armbrüste direkt am Pfad.') };
   }
   // QA 2026-12-02: no tower stood empty → the supply is not the reason, even with a low ready share.
   if (empty.length && (supply < B.supplyLow || empty.length / towers.length >= B.emptyShare)) {
     // QA 2026-11-30: name the one missing building and the one action (icon = that building).
     const g = supplyGap(state, empty);
     const goodName = g ? CONFIG.goods[g.good]?.name ?? g.good : '';
+    const good = low(goodName); // English: the good in lower case inside the sentence
+    const towersName = g ? B.plural[g.tower] ?? def(g.tower).name : '';
     // QA 2026-12-01: name the missing link of the whole chain (Werkstatt without Sägewerk → „Holz fehlt“).
     const link = g ? missingLink(state, g.good) : null;
     const adv = linkAdvice(link);
     if (link && !link.offline) {
-      const why = link.good === g.good ? '' : `, denn ${adv.lack}`;
+      const why = link.good === g.good ? '' : t(', denn {lack}', { lack: low(adv.lack) });
       return {
-        ...base, reason: 'ammo', icon: link.maker, title: `Durchbruch: ${adv.lack}`,
-        text: `${adv.none} Deine ${B.plural[g.tower] ?? def(g.tower).name} hatten keine ${goodName}${why}. ${adv.build}`,
+        ...base, reason: 'ammo', icon: link.maker, title: t('Durchbruch: {what}', { what: low(adv.lack) }),
+        text: t('{none} Deine {towers} hatten keine {good}{why}. {build}', { none: adv.none, towers: towersName, good, why, build: adv.build }),
       };
     }
     if (link?.offline) {
       return {
-        ...base, reason: 'ammo', icon: link.maker, title: `Durchbruch: ${adv.lack}`,
-        text: `Deine ${B.plural[g.tower] ?? def(g.tower).name} hatten keine ${goodName}. ${adv.text}`,
+        ...base, reason: 'ammo', icon: link.maker, title: t('Durchbruch: {what}', { what: low(adv.lack) }),
+        text: t('Deine {towers} hatten keine {good}. {text}', { towers: towersName, good, text: adv.text }),
       };
     }
     // QA 2026-12-02 (Kohlental W7): the same measured step as the wave report and the preview (fixAdvice),
     // one action instead of „Werkstätten oder ein Depot“. The chain makes enough → the way is too long.
     const bal = g ? ammoBalance(state, g.tower, needs) : null;
     const fix = bal && bal.need > bal.made ? fixAdvice(state, g.good, bal.made, bal.need) : null;
-    const head = `${empty.length} von ${towers.length} Türmen waren ${state.wave > 0 ? `in Welle ${state.wave} ` : ''}zeitweise leer.`;
+    const dryVals = { n: empty.length, of: towers.length, wave: state.wave };
+    const head = state.wave > 0 ? t('{n} von {of} Türmen waren in Welle {wave} zeitweise leer.', dryVals)
+      : t('{n} von {of} Türmen waren zeitweise leer.', dryVals);
     if (fix) {
       return {
         // Clean-Pass (QA 2026-12-03): the title names the good – the text gives only the step.
-        ...base, reason: 'ammo', icon: fix.types[0], title: `Durchbruch: zu wenig ${goodName}`, text: `${head} ${fixStep(fix.text, goodName)}`,
+        ...base, reason: 'ammo', icon: fix.types[0], title: t('Durchbruch: zu wenig {good}', { good }), text: `${head} ${fixStep(fix.text, goodName)}`,
         fix: { types: fix.types, counts: fix.counts, cost: fix.cost }, head,
       };
     }
     return {
-      ...base, reason: 'ammo', icon: 'depot', title: 'Durchbruch: leere Türme',
-      text: `${head} Dein Nachschub kam zu langsam an. ${B.slowFix}`,
+      ...base, reason: 'ammo', icon: 'depot', title: t('Durchbruch: leere Türme'),
+      text: `${head} ${t('Dein Nachschub kam zu langsam an.')} ${B.slowFix}`,
       // QA 2026-12-03: netplan.breachStep replaces the general step with the one of the warning (dryStep).
       slow: { tower: g?.tower ?? null, head },
     };
@@ -359,28 +365,30 @@ export function breachReport(state, needs = null) {
   // QA 2026-12-01: at the tower limit of the challenge the advice never asks for more towers.
   const capped = towerRoom(state) === 0;
   // QA 2026-12-02: unused gold is part of the reason ("628 Gold nicht genutzt").
-  const spare = state.gold >= B.idleGold ? `Du hattest noch ${Math.floor(state.gold)} Gold übrig. ` : '';
+  const spare = state.gold >= B.idleGold ? `${t('Du hattest noch {n} Gold übrig.', { n: Math.floor(state.gold) })} ` : '';
   if (cov.inReach < B.coverLowSeconds) {
     // QA 2026-12-02: the red stretch outside the network – the step that works now is a depot first.
     const share = gap ? gapNetShare(state, gap) : 1;
     const offNet = share < B.netShare;
     const depotFull = offNet && !!buildLimit(state, 'depot')?.full;
     const act = offNet
-      ? (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab. Baue ein Depot zur roten Strecke und den Turm dort neu.'
-        : depotFull ? 'Die Depot-Grenze ist erreicht: Reiße ein Depot abseits ab, baue es zur roten Strecke, dann Türme dort.'
-          : 'Baue zuerst ein Depot zur roten Strecke, dann Türme dort.')
-      : (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.' : 'Baue dort Türme.');
+      ? (capped ? t('Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab. Baue ein Depot zur roten Strecke und den Turm dort neu.')
+        : depotFull ? t('Die Depot-Grenze ist erreicht: Reiße ein Depot abseits ab, baue es zur roten Strecke, dann Türme dort.')
+          : t('Baue zuerst ein Depot zur roten Strecke, dann Türme dort.'))
+      : (capped ? t('Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.') : t('Baue dort Türme.'));
     // Clean-Pass (QA 2026-12-03): cause and act stay apart – mergeIdle (stats.js) joins them with the free gold.
-    const cause = `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm`
-      + (offNet ? `, und sie liegt ${share > 0 ? 'größtenteils ' : ''}außerhalb des Netzes.` : '.');
+    const sec = { s: fmtSeconds(cov.inReach) };
+    const cause = !offNet ? t('Ein Gegner war nur {s} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm.', sec)
+      : share > 0 ? t('Ein Gegner war nur {s} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm, und sie liegt größtenteils außerhalb des Netzes.', sec)
+        : t('Ein Gegner war nur {s} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm, und sie liegt außerhalb des Netzes.', sec);
     return {
-      ...base, reason: 'range', offNet, title: 'Durchbruch: zu wenig Reichweite',
+      ...base, reason: 'range', offNet, title: t('Durchbruch: zu wenig Reichweite'),
       text: `${cause} ${spare}${act}`, cause, act, fixed: capped || depotFull,
     };
   }
-  const cause = 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus.';
-  const act = capped ? 'Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.' : 'Baue Türme aus oder baue mehr Türme.';
-  return { ...base, reason: 'power', title: 'Durchbruch: zu wenig Feuerkraft', text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
+  const cause = t('Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus.');
+  const act = capped ? t('Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.') : t('Baue Türme aus oder baue mehr Türme.');
+  return { ...base, reason: 'power', title: t('Durchbruch: zu wenig Feuerkraft'), text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
 }
 
 /**

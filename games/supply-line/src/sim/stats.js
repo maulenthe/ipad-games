@@ -304,13 +304,13 @@ export function mergeIdle(breach, idle) {
   const text = breach?.text ?? '';
   // Clean-Pass (QA 2026-12-03, Kupferschlucht W9): range and firepower – one step with the crossbows the gold buys.
   if (breach?.cause && idle && !idle.fix) {
-    return { text: `${breach.cause} ${idleStep(breach, idle)} – du hattest ${idle.gold} Gold übrig.`, idle: null };
+    return { text: `${breach.cause} ${idleStep(breach, idle)} – ${t('du hattest {n} Gold übrig.', { n: idle.gold })}`, idle: null };
   }
   const a = breach?.fix;
   const b = idle?.fix;
   const same = a && b && a.cost === b.cost && a.types.join() === b.types.join() && a.counts.join() === b.counts.join();
   if (!same) return { text, idle };
-  return { text: `${text.replace(/\.$/, '')} – du hattest ${idle.gold} Gold übrig.`, idle: null };
+  return { text: `${text.replace(/\.$/, '')} – ${t('du hattest {n} Gold übrig.', { n: idle.gold })}`, idle: null };
 }
 
 /**
@@ -320,11 +320,10 @@ export function mergeIdle(breach, idle) {
 export function idleStep(breach, idle) {
   const n = idle.towers;
   if (!n || breach.fixed) return breach.act.replace(/\.$/, '');
-  const bows = n === 1 ? 'eine Armbrust' : `${n} Armbrüste`;
-  const limit = idle.limited ? ' bis zur Grenze' : '';
-  if (breach.reason === 'range') return breach.offNet ? `Baue zuerst ein Depot zur roten Strecke, dann ${bows}${limit} dort` : `Baue dort ${bows}${limit}`;
-  if (idle.capped) return `Baue ${bows} direkt am Pfad und baue Türme aus`;
-  return idle.limited ? `Baue ${bows} bis zur Grenze am Pfad und baue Türme aus` : `Baue ${bows} direkt am Pfad oder baue Türme aus`;
+  const v = { bows: n === 1 ? t('eine Armbrust') : t('{n} Armbrüste', { n }), limit: idle.limited ? t(' bis zur Grenze') : '' };
+  if (breach.reason === 'range') return breach.offNet ? t('Baue zuerst ein Depot zur roten Strecke, dann {bows}{limit} dort', v) : t('Baue dort {bows}{limit}', v);
+  if (idle.capped) return t('Baue {bows} direkt am Pfad und baue Türme aus', v);
+  return idle.limited ? t('Baue {bows} bis zur Grenze am Pfad und baue Türme aus', v) : t('Baue {bows} direkt am Pfad oder baue Türme aus', v);
 }
 
 const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);

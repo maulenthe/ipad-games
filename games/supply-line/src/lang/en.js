@@ -832,5 +832,47 @@ export const EN = {
     'Welle {n}: {p} %': 'Wave {n}: {p} %',
     '{n} Leben': '{n} lives',
     'Boss {n}': 'Boss {n}',
+    // English step 10: the box „Breach“ in the end screen (sim/breach.js, sim/stats.js mergeIdle/idleStep).
+    'Zu wenig {good}: ': 'Not enough {good}: ',
+    'baue ': 'build ',
+    'Durchbruch: kein Turm': 'Breach: no tower',
+    'Kein Turm stand am Pfad. Baue Armbrüste direkt am Pfad.': 'No tower stood at the path. Build crossbows right at the path.',
+    ', denn {lack}': ' ({lack})',
+    'Durchbruch: {what}': 'Breach: {what}',
+    '{none} Deine {towers} hatten keine {good}{why}. {build}': '{none} Your {towers} had no {good}{why}. {build}',
+    'Deine {towers} hatten keine {good}. {text}': 'Your {towers} had no {good}. {text}',
+    '{n} von {of} Türmen waren in Welle {wave} zeitweise leer.': '{n} of {of} towers ran dry in wave {wave}.',
+    '{n} von {of} Türmen waren zeitweise leer.': '{n} of {of} towers ran dry at times.',
+    'Durchbruch: zu wenig {good}': 'Breach: not enough {good}',
+    'Durchbruch: leere Türme': 'Breach: empty towers',
+    'Dein Nachschub kam zu langsam an.': 'Your supply arrived too slowly.',
+    'Du hattest noch {n} Gold übrig.': 'You still had {n} gold left.',
+    'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab. Baue ein Depot zur roten Strecke und den Turm dort neu.':
+      'The challenge limit is reached: demolish a tower off the path. Build a depot toward the red stretch and rebuild the tower there.',
+    'Die Depot-Grenze ist erreicht: Reiße ein Depot abseits ab, baue es zur roten Strecke, dann Türme dort.':
+      'The depot limit is reached: demolish a depot off the path, rebuild it toward the red stretch, then towers there.',
+    'Baue zuerst ein Depot zur roten Strecke, dann Türme dort.': 'First build a depot toward the red stretch, then towers there.',
+    'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.':
+      'The challenge limit is reached: demolish a tower off the path and rebuild it there.',
+    'Baue dort Türme.': 'Build towers there.',
+    'Ein Gegner war nur {s} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm.':
+      'An enemy was in reach of your towers for only {s}. No tower fires on the red stretch.',
+    'Ein Gegner war nur {s} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm, und sie liegt größtenteils außerhalb des Netzes.':
+      'An enemy was in reach of your towers for only {s}. No tower fires on the red stretch, and most of it lies outside the network.',
+    'Ein Gegner war nur {s} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm, und sie liegt außerhalb des Netzes.':
+      'An enemy was in reach of your towers for only {s}. No tower fires on the red stretch, and it lies outside the network.',
+    'Durchbruch: zu wenig Reichweite': 'Breach: too little range',
+    'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus.':
+      'Your towers had ammo and reach the path. But the enemies took too much.',
+    'Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.': 'The challenge limit is reached: upgrade your towers.',
+    'Baue Türme aus oder baue mehr Türme.': 'Upgrade towers or build more towers.',
+    'Durchbruch: zu wenig Feuerkraft': 'Breach: too little firepower',
+    'du hattest {n} Gold übrig.': 'you had {n} gold left.',
+    ' bis zur Grenze': ' up to the limit',
+    'Baue zuerst ein Depot zur roten Strecke, dann {bows}{limit} dort': 'First build a depot toward the red stretch, then {bows}{limit} there',
+    'Baue dort {bows}{limit}': 'Build {bows}{limit} there',
+    'Baue {bows} direkt am Pfad und baue Türme aus': 'Build {bows} right at the path and upgrade towers',
+    'Baue {bows} bis zur Grenze am Pfad und baue Türme aus': 'Build {bows} at the path up to the limit and upgrade towers',
+    'Baue {bows} direkt am Pfad oder baue Türme aus': 'Build {bows} right at the path or upgrade towers',
   },
 };

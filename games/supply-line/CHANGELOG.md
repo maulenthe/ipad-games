@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.91.0 – 2026-12-03 · Englisch, Schritt 10: Box „Durchbruch“
+- **Die rote Box nach der Niederlage spricht Englisch:** Titel wie „Breach: not enough bolts“, „Breach: too little range“, „Breach: too little firepower“, „Breach: empty towers“ und „Breach: no tower“.
+- Der Rat darin ist englisch und nennt weiter genau einen Schritt: „8 of 8 towers ran dry in wave 7. Build +3 sawmills, +2 workshops (225 gold).“, „You have no sawmill. Your crossbows had no bolts (wood missing). Build a sawmill on forest.“, „… First build a depot toward the red stretch, then 3 crossbows there – you had 347 gold left.“
+- Grenzen der Herausforderung und des Depots erklärt die Box ebenfalls auf Englisch („The challenge limit is reached: …“).
+- Noch deutsch: Texte auf der Karte (Schilder, Namen), danach einige Gründe beim Bauen.
+
 ## v0.90.0 – 2026-12-03 · Englisch, Schritt 9: Endfenster
 - **Das Endfenster spricht Englisch:** „Victory!“ / „Defeat“, „Coal Vale · Normal · Wave 9 of 14“, die Sterne („Few lives lost (18 of 20 left)“, „Challenge missed: …“, „Stars on this map: 1 → 3“), die Kacheln („Enemies defeated“, „Towers ready to fire“, „Deliveries“, „Play time“), „Defeated by“, „Best tower“, „Gold spent“, „Gold earned (call bonus)“, „Produced“ und die Knöpfe „Map“, „Campaign“, „Retry“, „Next: Brass Coast ›“.
 - Das Leben-Diagramm beschriftet seine Achsen auf Englisch („20 lives“, „Wave 10“, „Boss 14“).
