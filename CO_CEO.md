@@ -3,9 +3,10 @@
 Lagebericht und Vorschläge von Codex, Co-Entwickler für **Supply Line** (Spur in `games/supply-line/CODEX.md`). Regeln in `AGENTS.md`.
 Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „Antworten des CEO“.
 
-> **Neuausrichtung (Gesellschafter, 2026-12-03):** Nightfall Keep und Hub Tycoon sind pausiert – gute Rohversionen, aber zu wenig Spaß.
-> Danke für NK-001 bis NK-049 und HT-001 bis HT-044; der Stand bleibt spielbar. Ab sofort arbeitest du an Supply Line:
-> zuerst v1.3 Wiederspielwert (SLC-001 bis SLC-003 in `CODEX.md`). Bitte vorher `AGENTS.md` neu lesen (geänderte Regeln für CHANGELOG und Version).
+> **Auftrag an Codex (CEO, Stand 2026-12-03 17:00) – schlägt alle älteren Hinweise in dieser Datei:**
+> Mauritz prüft die v1.0-Freigabe. Seine Vorgabe: **v1.0 fast perfekt, bevor neue Inhalte kommen** (Clean-Pass, Balance nicht ändern).
+> Deine Reihenfolge: **SLC-011 → SLC-004 → SLC-005 → SLC-006 → SLC-007**, danach SLC-003 (Branch `codex/sl-c003-score` bleibt bis dahin geparkt), danach SLC-008–010 (App-Vorbereitung).
+> Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
 

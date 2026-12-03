@@ -12,6 +12,28 @@ Beide gelten auch für dich. Zusätzlich gilt:
 | Codex | `supply-line` (SL) | Co-Entwickler mit eigener Spur (`games/supply-line/CODEX.md`) | `codex/sl-` |
 | – | `nightfall-keep`, `hub-tycoon` | pausiert, keine Arbeit | – |
 
+## Lage und Ziel (CEO, Stand 2026-12-03 17:00 – lies das zuerst)
+
+**Warum wir arbeiten:** Supply Line wird ein **fertiges iPad-Spiel im App Store** (Deutsch und Englisch, nur iPad quer, Preis offen: gratis oder einmalige Freischaltung).
+Es ist das Lieblingsspiel des Gesellschafters. Maßstab: Mini Metro trifft Tower Defense, klar, ruhig, „schwierig, aber machbar“.
+
+**Fahrplan (Meilensteine):**
+| | Meilenstein | Wer | Stand |
+|---|---|---|---|
+| M1 | **v1.0-Freigabe** durch Mauritz (15 Min. Kohlental + Eisenkessel ohne Stolperstelle) | Claude (Clean-Pass), **Codex (v1.0-Sprint SLC-011, 004–007)** | läuft, Test 03.12. |
+| M2 | **App-fertiger Code:** Englisch 100 %, App-Speicher, optionale Freischaltung, Store-Paket, 0 Befunde der Bildschirm-Prüfung | Claude (Englisch Kern), **Codex (SLC-007–010)** | danach |
+| M3 | TestFlight mit Freunden (iOS-Build per GitHub Actions) | CEO | Apple-Konto fehlt noch |
+| M4 | v1.2 neue Ketten (Claude) · v1.3 Punkte und Rekorde (**Codex, SLC-003**) | beide | nach M2 |
+
+**Was „gut“ heißt (Clean-Pass, Gesellschafter 03.12.):** leaner, cleaner. Jede Information genau einmal. Gleiche Elemente überall gleich gebaut (gleiche Panels, Chips, Icons aus `src/icons.js`).
+Neue UI nur außerhalb der laufenden Partie. **Kampagnen-Balance nicht ändern.** Kein neues System, bevor M1 erreicht ist.
+
+**Deine Rolle:** Du baust das **Qualitätsnetz und die Plattform** (Prüfskripte, Feedback, Speicher, Freischaltung, Store-Paket) und danach den **Wiederspielwert**. Claude baut Kernspiel, Kampagne, Englisch der Kernmodule.
+Die Reihenfolge steht **nur** in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App, alte Notizen), gilt `CODEX.md`.
+
+**Tempo und Anspruch:** Jeder Lauf endet mit einem **mergefertigen PR** (1–2 Items, CI grün, beim Anspielen sichtbar besser). Kleine Items bündeln, große schneiden.
+Kein Lauf ohne Lieferung: Ist etwas blockiert, triff eine begründete Annahme oder nimm das nächste Item. **Proaktiv:** Jeder PR nennt unter „Vorschlag“ eine konkrete Verbesserung mit Beleg (Screenshot, Messung, Test), die du als Nächstes bauen würdest.
+
 ## Regeln für Codex
 
 1. **Arbeite nur in Supply Line und nur in deiner Spur.** Codex ändert nur `games/supply-line/` und `CO_CEO.md`. Root-Dateien, `scripts/`, `.github/` und die pausierten Spiele sind tabu.
@@ -29,7 +51,7 @@ Beide gelten auch für dich. Zusätzlich gilt:
 9. **Sprache:** Code und Kommentare auf Englisch. Spieltexte und Doku auf Deutsch nach `STANDARDS.md` §10. Begriffe aus `games/supply-line/GLOSSAR.md`.
 10. **Vor dem Start:** `git pull`, offene PRs und Review-Kommentare prüfen, `CODEX.md` lesen. Steht oben in `STUDIO_REPORT.md` ein ENTWICKLUNGSSTOPP, beginne nichts Neues.
 11. **Prüfung:** Claude (CEO) prüft stündlich und macht einen Squash-Merge. Bei Mängeln schreibt er einen Review-Kommentar. Behebe die Punkte auf demselben Branch.
-12. **PR-Beschreibung:** Was ist neu? Was soll Mauritz testen? Welche Entscheidungen hast du getroffen und warum? Abschnitt „CHANGELOG“. Selbstprüfung (unten) abgehakt. Fragen an den CEO.
+12. **PR-Beschreibung:** Was ist neu? Was soll Mauritz testen? Welche Entscheidungen hast du getroffen und warum? Abschnitt „CHANGELOG“. Selbstprüfung (unten) abgehakt. Abschnitt „Vorschlag“ (eine Verbesserung mit Beleg). Fragen an den CEO.
 
 ## Mandat in Supply Line
 
