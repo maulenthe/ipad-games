@@ -12,7 +12,7 @@ import { nodeMark, tpHead } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
-import { t, LOCALE } from './i18n.js';
+import { t, LOCALE, low } from './i18n.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { modifierRows, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
@@ -384,7 +384,7 @@ export function previewTitle(label, items) {
   if (!items?.length) return label;
   const n = items.reduce((a, it) => a + it.count, 0);
   const one = items.length === 1 ? CONFIG.enemies[items[0].type] : null;
-  return `${label} · ${n} ${one?.plural ?? 'Gegner'}`;
+  return one ? `${label} · ${n} ${low(one.plural)}` : `${label} · ${t('{n} Gegner', { n })}`;
 }
 
 /**
@@ -795,7 +795,7 @@ export function createUI(root, handlers) {
   const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': 'Wellen-Vorschau zeigen',
     onclick: () => (cardShown() && !panelShown() ? unlockCard.querySelector('.btn.primary')?.click()
       : confirmOpen ? handlers.onUnpin() : handlers.onDeselect()) },
-    miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, 'Vorschau ›'));
+    miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, t('Vorschau ›')));
   root.append(previewMini);
   let miniData = null; // { label, sum } of the last preview, null without a preview
   let confirmOpen = false; // the ✓ button of a pinned build is on screen
@@ -814,7 +814,7 @@ export function createUI(root, handlers) {
     if (!show) return;
     const { label, sum } = miniData;
     miniLabel.textContent = label;
-    miniCount.textContent = `${sum.count} Gegner`;
+    miniCount.textContent = t('{n} Gegner', { n: sum.count });
     miniBoss.classList.toggle('hidden', !sum.boss);
     miniWarn.classList.toggle('hidden', !sum.warn);
     miniWarn.className = `mwarn ${sum.warn ? sum.warn.level : 'hidden'}`;
@@ -1212,7 +1212,7 @@ export function createUI(root, handlers) {
       // Clean-Pass 2026-12-03 (QA): the countdown stands while this card is open (main.js); the wave button
       // says so („Countdown steht“), the card does not repeat it.
       el('div', { class: 'unlock-foot' },
-        el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); releaseUnlock(); } }, 'Verstanden')));
+        el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); releaseUnlock(); } }, t('Verstanden'))));
     unlockCard.classList.remove('hidden');
     // Restart the entry animation for a second card in a row.
     unlockCard.style.animation = 'none';
@@ -1355,22 +1355,22 @@ export function createUI(root, handlers) {
   /** Tap on the HUD goal: what wins the map and what the stars need (texts from handlers.goalText). */
   function showGoalCard() {
     if (!goal) return;
-    const t = handlers.goalText?.(goal);
-    if (!t) return;
+    const g = handlers.goalText?.(goal);
+    if (!g) return;
     shownStage = null;
     unlockCard.replaceChildren(
-      el('div', { class: 'unlock-head' }, iconCanvas('hq', 36), el('b', {}, t.title)),
-      el('p', {}, t.text),
-      el('div', { class: 'star-list' }, ...t.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}${x.warn ? ' warn' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
+      el('div', { class: 'unlock-head' }, iconCanvas('hq', 36), el('b', {}, g.title)),
+      el('p', {}, g.text),
+      el('div', { class: 'star-list' }, ...g.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}${x.warn ? ' warn' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
       // Kommandant: what the talents of this match do, as before → after (or how to get talents).
-      ...(t.talents ? [el('div', { class: 'cmd-match' },
-        el('b', {}, t.talents.length ? `Kommandant · ${t.talents.length} ${t.talents.length === 1 ? 'Talent' : 'Talente'}` : 'Kommandant'),
+      ...(g.talents ? [el('div', { class: 'cmd-match' },
+        el('b', {}, g.talents.length ? (g.talents.length === 1 ? t('Kommandant · {n} Talent', { n: 1 }) : t('Kommandant · {n} Talente', { n: g.talents.length })) : t('Kommandant')),
         // QA 2026-12-02: one line per talent with its effect (before → after), grouped by branch
-        ...(t.talents.length ? t.talentRows.map((r) => el('div', { class: 'cmd-match-row' }, iconCanvas(r.icon, 24),
+        ...(g.talents.length ? g.talentRows.map((r) => el('div', { class: 'cmd-match-row' }, iconCanvas(r.icon, 24),
           el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`),
             ...r.items.map((i) => el('small', {}, el('span', { class: 'cmd-tn' }, `${i.name}: `), `${i.label} `, el('b', {}, i.text))))))
-          : [el('small', { class: 'muted' }, t.none)]))] : []),
-      el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, 'Verstanden'));
+          : [el('small', { class: 'muted' }, g.none)]))] : []),
+      el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, t('Verstanden')));
     unlockCard.classList.remove('hidden');
   }
   /** Short golden glow on a button that just opened (SL-022). */

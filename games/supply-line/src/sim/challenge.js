@@ -138,7 +138,7 @@ export function challengeStatus(state) {
 /** Short progress text: "3 von 4 Depots" / "höchste Stufe 1 von 2" / "Verfehlt in Welle 6". */
 export function challengeProgress(st) {
   if (!st) return '';
-  if (st.broken) return 'Verfehlt';
-  if (st.kind === 'maxTier') return `Höchste Stufe jetzt: ${st.value}`;
-  return `Jetzt ${st.value} von ${st.n}`;
+  if (st.broken) return t('Verfehlt');
+  if (st.kind === 'maxTier') return t('Höchste Stufe jetzt: {n}', { n: st.value });
+  return t('Jetzt {n} von {max}', { n: st.value, max: st.n });
 }

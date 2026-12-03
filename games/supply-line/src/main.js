@@ -432,25 +432,28 @@ const ui = createUI(document.getElementById('ui'), {
     const start = level(state.difficulty).lives;
     const st = challengeStatus(state);
     const stars = [
-      { on: g.marks.win, text: 'Sieg' },
-      { on: g.marks.lives, text: `Mindestens ${livesForStar(start)} von ${start} Leben (jetzt ${state.lives}${g.livesState === 'risk' ? `, noch ${livesToSpare(state.lives, start)} ♥ Puffer` : ''})`, warn: g.livesState === 'risk' },
-      st ? { on: g.marks.challenge, text: `Herausforderung: ${st.text} · ${challengeProgress(st)}`, bad: st.broken } : { on: true, text: 'Keine Herausforderung auf dieser Karte' },
+      { on: g.marks.win, text: t('Sieg') },
+      { on: g.marks.lives, text: g.livesState === 'risk'
+        ? t('Mindestens {min} von {start} Leben (jetzt {now}, noch {spare} ♥ Puffer)', { min: livesForStar(start), start, now: state.lives, spare: livesToSpare(state.lives, start) })
+        : t('Mindestens {min} von {start} Leben (jetzt {now})', { min: livesForStar(start), start, now: state.lives }), warn: g.livesState === 'risk' },
+      st ? { on: g.marks.challenge, text: t('Herausforderung: {text} · {progress}', { text: st.text, progress: challengeProgress(st) }), bad: st.broken } : { on: true, text: t('Keine Herausforderung auf dieser Karte') },
     ];
     // Kommandant: the goal card lists the talents of this match with their effect (or how to get some).
     const talents = matchTalents(state.talents, state.difficulty);
     const cmd = { talents, talentRows: talentRows(state.talents, state.difficulty), none: talents.length ? null
-      : state.mode === 'campaign' ? 'Keine Talente in dieser Partie. Jeder Stern gibt 1 Talentpunkt: Hauptmenü → Kommandant.' : 'Keine Talente in dieser Partie.' };
+      : state.mode === 'campaign' ? t('Keine Talente in dieser Partie. Jeder Stern gibt 1 Talentpunkt: Hauptmenü → Kommandant.') : t('Keine Talente in dieser Partie.') };
     // QA 2026-12-03: the endless goal is the record (the stars of the victory are final).
     if (g.endless || g.done > g.total) {
       const r = g.record;
-      const text = r?.beaten ? `${r.text}. Jede weitere Welle zählt.` : `Halte mehr als ${r?.wave ?? g.total} Wellen, dann hast du einen neuen Rekord.`;
-      return { title: 'Endlos', text, stars, ...cmd };
+      const text = r?.beaten ? t('{rec}. Jede weitere Welle zählt.', { rec: r.text }) : t('Halte mehr als {n} Wellen, dann hast du einen neuen Rekord.', { n: r?.wave ?? g.total });
+      return { title: t('Endlos'), text, stars, ...cmd };
     }
-    const bosses = g.bossWaves.map((w) => `Welle ${w}: ${bossNameOf(w)}`).join(', ');
+    const bosses = g.bossWaves.map((w) => t('Welle {n}: {boss}', { n: w, boss: bossNameOf(w) })).join(', ');
     const left = g.total - g.done;
     return {
-      title: `Ziel: ${g.total} Wellen überstehen`,
-      text: `Noch ${left} ${left === 1 ? 'Welle' : 'Wellen'}.${bosses ? ` Boss in ${bosses}.` : ''} Verlierst du alle Leben, ist die Karte verloren.`,
+      title: t('Ziel: {n} Wellen überstehen', { n: g.total }),
+      text: [left === 1 ? t('Noch 1 Welle.') : t('Noch {n} Wellen.', { n: left }), bosses ? t('Boss in {list}.', { list: bosses }) : '',
+        t('Verlierst du alle Leben, ist die Karte verloren.')].filter(Boolean).join(' '),
       stars,
       ...cmd,
     };
@@ -461,7 +464,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onCoachSkip() {
     setTutorial('done');
-    ui.showToast('Tutorial übersprungen. Du startest es im Menü neu.', 2600);
+    ui.showToast(t('Tutorial übersprungen. Du startest es im Menü neu.'), 2600);
   },
   getExportCode: () => saver.exportCode(state),
   onImport(code) {

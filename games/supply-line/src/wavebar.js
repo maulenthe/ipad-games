@@ -52,8 +52,8 @@ export function previewSummary(items, cover = null, supply = null) {
   let warn = null;
   // QA 2026-12-02: a forecast that costs lives is the strongest warning.
   if (supply?.lives > 0) return { count, boss, warn: { level: 'low', what: `−${supply.lives} ♥` } };
-  if (supplyLevel) warn = { level: supplyLevel, what: 'Nachschub' };
-  if (coverLevel && (!warn || WARN_RANK[coverLevel] > WARN_RANK[warn.level])) warn = { level: coverLevel, what: 'Reichweite' };
+  if (supplyLevel) warn = { level: supplyLevel, what: t('Nachschub') };
+  if (coverLevel && (!warn || WARN_RANK[coverLevel] > WARN_RANK[warn.level])) warn = { level: coverLevel, what: t('Reichweite') };
   return { count, boss, warn };
 }
 

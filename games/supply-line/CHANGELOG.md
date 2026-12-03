@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.88.0 – 2026-12-03 · Englisch, Schritt 7: Lernkarten und Ziel-Karte
+- **Alle Lernkarten sprechen Englisch:** „New: Depot“, „New: Lab and research“, „New: Tower upgrades“, „New: Chain D and Tesla coil“, „New: River and bridges“ und „New: Two fronts“, mit Tipp („When?“, „How to:“) und Knopf „Got it“.
+- **Die Ziel-Karte (Tipp auf die Wellen-Anzeige oben) spricht Englisch:** „Goal: survive 14 waves“, „Boss in wave 14: Steam colossus“, die drei Sterne mit Fortschritt („Challenge: At most 4 depots · Now 0 of 4“) und die Talente der Partie. Im Endlos-Modus: „New record: wave 20“.
+- Die eingeklappte Wellen-Vorschau zeigt „8 enemies“ und „Preview ›“, die Warnung „⚠ Supply“ bzw. „⚠ Range“. Der Kopf der Vorschau sagt „Wave 15 · 73 enemies“.
+- Der Hinweis nach „Skip“ im Tutorial ist englisch.
+
 ## v0.87.2 – 2026-12-03 · Ein Rat in der Wellen-Vorschau
 - **Kein doppelter Armbrust-Rat mehr.** Kostet die nächste Welle Leben und nennt die Prognose schon den Bau-Schritt („zu wenig Feuerkraft: baue eine Armbrust mehr am Pfad“), gibt „In Reichweite“ keinen zweiten Rat und keine Gold-Zeile mehr. Der Wert steht dann unter „Details“.
 - Ist die Reichweite zu kurz (rot), behält „In Reichweite“ den eigenen Rat. Die Prognose nennt dann nur den Grund.
