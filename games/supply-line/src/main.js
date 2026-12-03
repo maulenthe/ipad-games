@@ -1550,6 +1550,7 @@ function updateUI() {
     ['lives', '', state.lives],
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
+  ui.setModifiers(state.modifiers ?? []);
   watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));

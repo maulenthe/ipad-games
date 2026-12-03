@@ -1274,3 +1274,5 @@ textarea {
 .modifier-copy span { color: var(--muted); font-size: 14px; }
 .modifier-total { font-weight: 600; }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }
+.modifier-choice { width: 100%; min-height: 44px; text-align: left; }
+.hud-modifiers { align-self: center; color: var(--gold); white-space: nowrap; font-size: 13px; }

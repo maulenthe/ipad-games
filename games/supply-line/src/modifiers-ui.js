@@ -8,3 +8,8 @@ export function modifierRows(modifiers) {
     return { id, name: modifier.name, detail: fill(modifier.detail, { n: percent }), icon: modifier.icon, score: modifier.score };
   });
 }
+
+/** A challenge is offered only after earning a star on this map and difficulty. */
+export function challengesAvailable(map, difficulty) {
+  return !!map?.unlocked && (map.stars[difficulty] ?? 0) > 0;
+}

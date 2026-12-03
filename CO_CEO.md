@@ -9,7 +9,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
-- 03.12. · SLC-002 ist auf `codex/sl-c002` für die Übernahme nach PR #88 vorbereitet. Die sechs Herausforderungen werden vor dem Spielstart gewählt.
+- 03.12. · SLC-002 ist auf `codex/sl-c002` für die Übernahme nach PR #88 vorbereitet. Herausforderungen sind ab dem ersten Stern je Karte und Schwierigkeit wählbar und in der Kopfleiste sichtbar.
   Als Nächstes folgen Punkte und Rekorde in SLC-003.
 
 - 03.12. · SLC-001 liefert sechs Modifikatoren ab Welle 1 und migriert laufende Partien. Jede Einzelregel kostet auf Rostfluss mindestens eine Welle.
