@@ -13,8 +13,7 @@ import { previewSummary, previewRow, coverGoldText, coverStep, coverSeconds } fr
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
 import { t, LOCALE, low } from './i18n.js';
-import { scoreFactor } from './sim/modifiers.js';
-import { modifierRows, challengesAvailable } from './modifiers-ui.js';
+import { modifierRows, activeModifiers, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -415,7 +414,9 @@ export function createUI(root, handlers) {
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
   let speedCap = null;
-  const modifierBadge = el('span', { class: 'hud-modifiers hidden' });
+  let activeModifierRows = [];
+  let modifierKey = '';
+  const modifierBadge = el('button', { class: 'btn hud-modifiers hidden', onclick: () => openActiveModifiers() });
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
       s === 0 ? '❚❚' : `${s}×`));
@@ -426,6 +427,18 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
   root.append(bar);
+
+  function modifierIcon(row, size) {
+    return el('span', { class: 'modifier-icon', 'aria-hidden': 'true' }, goodIcon(row.icon, size));
+  }
+
+  function openActiveModifiers() {
+    openModal(el('h2', {}, t('Aktive Erschwernisse')),
+      ...activeModifierRows.map((row) => el('div', { class: 'modifier-active-row' },
+        modifierIcon(row, 28), el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)))),
+      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: closeModal }, t('Zurück'))));
+    panelClass('modifiers');
+  }
 
   // --- Hint banner ---------------------------------------------------------
   // Warnings always; tips (kind 'tip') get a close button – closed tips never come back.
@@ -1776,7 +1789,6 @@ export function createUI(root, handlers) {
     const modifierButton = el('button', { class: 'btn modifier-choice', onclick: () => openModifiers() });
     function openModifiers() {
       const list = el('div', { class: 'modifier-list' });
-      const total = el('p', { class: 'modifier-total' });
       function renderModifiers() {
         list.replaceChildren(...modifierRows(CONFIG.modifiers).map((row) => el('button', {
           class: `modifier-card ${selected.has(row.id) ? 'active' : ''}`,
@@ -1785,14 +1797,13 @@ export function createUI(root, handlers) {
             if (selected.has(row.id)) selected.delete(row.id); else selected.add(row.id);
             renderModifiers();
           },
-        }, el('span', { class: 'modifier-icon', 'aria-hidden': 'true' }, row.icon),
-        el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)),
-        el('strong', {}, `×${row.score.toLocaleString(LOCALE)}`))));
-        total.textContent = t('Punktefaktor: ×{factor}', { factor: scoreFactor([...selected]).toLocaleString(LOCALE, { maximumFractionDigits: 4 }) });
+        }, modifierIcon(row, 28),
+        el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)))));
       }
-      openModal(el('h2', {}, t('Herausforderungen')),
+      openModal(el('h2', {}, t('Erschwernisse')),
         el('p', { class: 'muted' }, t('Gelten ab Welle 1 und im Endlosspiel.')),
-        list, total,
+        el('p', { class: 'muted' }, t('Erschwernisse ändern die Sterne nicht.')),
+        list,
         handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : '',
         el('div', { class: 'end-buttons' },
           el('button', { class: 'btn primary', onclick: () => openCampaign(back, { pick, diff, selected: [...selected] }) }, t('Fertig'))));
@@ -1806,8 +1817,8 @@ export function createUI(root, handlers) {
       if (!eligible) selected.clear();
       modifierButton.classList.toggle('hidden', !eligible);
       modifierButton.textContent = selected.size
-        ? t('Herausforderungen: ×{factor} ›', { factor: scoreFactor([...selected]).toLocaleString(LOCALE, { maximumFractionDigits: 4 }) })
-        : t('Herausforderungen: keine ›');
+        ? t('Erschwernisse: {n} gewählt ›', { n: selected.size })
+        : t('Erschwernisse: keine ›');
       start.disabled = !m.unlocked;
       start.textContent = m.unlocked ? t('{map} starten · {diff}', { map: m.name, diff: l.name }) : t('{map} ist gesperrt', { map: m.name });
     }
@@ -2334,11 +2345,14 @@ export function createUI(root, handlers) {
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
     /** Returns m (main.js passes it on). */
     setModifiers(ids) {
-      const selected = ids.filter((id) => CONFIG.modifiers[id]);
-      modifierBadge.classList.toggle('hidden', !selected.length);
-      modifierBadge.textContent = selected.length ? `${selected.map((id) => CONFIG.modifiers[id].icon).join(' ')} ×${scoreFactor(selected).toLocaleString(LOCALE, { maximumFractionDigits: 4 })}` : '';
-      modifierBadge.title = selected.map((id) => CONFIG.modifiers[id].name).join(', ');
-      modifierBadge.setAttribute('aria-label', modifierBadge.title);
+      const key = JSON.stringify(ids);
+      if (key === modifierKey) return;
+      modifierKey = key;
+      activeModifierRows = activeModifiers(CONFIG.modifiers, ids);
+      modifierBadge.classList.toggle('hidden', !activeModifierRows.length);
+      modifierBadge.replaceChildren(...activeModifierRows.map((row) => modifierIcon(row, 22)));
+      modifierBadge.title = activeModifierRows.map((row) => row.name).join(', ');
+      modifierBadge.setAttribute('aria-label', t('Aktive Erschwernisse') + ': ' + modifierBadge.title);
     },
     setGoal(m) {
       const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record]);

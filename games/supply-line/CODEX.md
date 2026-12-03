@@ -6,6 +6,8 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 03.12. · SLC-011 fertig. Nächstes Item SLC-004 Feedback-Knopf; SLC-003 bleibt geparkt.
+
 - 03.12. · SLC-002 auf `codex/sl-c002` vorbereitet, baut auf PR #88 auf. Herausforderungen erscheinen nach dem ersten Stern je Karte und Schwierigkeit. Aktive Regeln stehen in der Kopfleiste. Gemergt als #89 (CEO).
 - 03.12. · SLC-001 auf `codex/sl-c001`. Sechs optionale Regeln ab Welle 1, einzeln auf allen Karten geprüft. Alte Partien werden ohne Modifikatoren geladen.
 - SLC-002 bindet die Auswahl in der Kartenwahl an `createState(…, talents, modifiers)`; `scoreFactor(modifiers)` liefert den gemeinsamen Faktor. SLC-003 speichert Punkte und hebt die erste Endlos-Welle an.
@@ -25,7 +27,6 @@ Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte ko
 Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-011, SLC-004 bis SLC-007, dann SLC-003.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
-- [ ] **SLC-011 Erschwernisse sauber** (QA + Art, 03.12., zuerst – Clean-Pass vor Neuem). 1. Neuer Begriff „Erschwernisse“ (en „Modifiers“) für die sechs Regeln in Knopf, Fenster, Kopfleiste und `GLOSSAR.md`; „Herausforderung“ bleibt nur der dritte Stern. 2. Faktor ausblenden, bis SLC-003 Punkte zeigt; ein Satz im Fenster: „Erschwernisse ändern die Sterne nicht.“ 3. Jede Erschwernis als Icon-Chip im Stil von `icons.js`/`iconCanvas` (28 px Fenster, 22 px Kopfleiste) statt Schriftzeichen; geschütztes Leerzeichen vor „%“. 4. Feld in der Kopfleiste wird Knopf (≥ 44 px), Tap zeigt die aktiven Erschwernisse mit Name und Wirkung (nur lesen). Tests: Fenster und Kopfleiste nutzen dieselbe Icon-Funktion; Partie mit 2 Erschwernissen zeigt beide Namen.
 - [ ] **SLC-004 Feedback-Knopf im Spiel** (Gesellschafter-Entscheidung 29.11., bisher nicht gebaut). Knopf „Feedback“ im Hauptmenü und im Pausen-/Einstellungsmenü, nicht in der Kopfleiste.
   Ein Tap öffnet ein kleines Panel: Art („Fehler“, „Unklar“, „Zu schwer/leicht“, „Idee“), Textfeld, Knopf „Senden“. „Senden“ öffnet ein neues GitHub-Issue in `maulenthe/ipad-games` (`issues/new?labels=feedback&title=…&body=…`).
   Automatisch im Text: Version, Karte, Schwierigkeit, Welle, ♥, Gold, Talente, Modifikatoren, Bildschirmgröße, Seed. Kein Server. Text bauen = reine Funktion in `src/feedback.js` mit Test (URL ≤ 8.000 Zeichen). Ziel-Kanal in `CONFIG.feedback` (später Mail für den Freunde-Test). Deutsch und Englisch.
@@ -60,6 +61,8 @@ Nie in der Dauerspur: Kampagnen-Balance, Tutorial, neue Systeme, Dateien unter C
 
 
 ## Erledigt
+
+- [x] **SLC-011 Erschwernisse sauber.** Gleiche Icons in Auswahl und Kopfleiste, lesbare Übersicht aktiver Regeln, klare Abgrenzung zum dritten Stern.
 
 - [x] **SLC-002 Auswahl vor dem Start.** Sechs Karten mit Wirkung und Faktor, kombinierter Punktefaktor und Start mit gewählten Regeln.
 

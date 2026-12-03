@@ -1282,10 +1282,11 @@ textarea {
 .modifier-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .modifier-card { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 10px; text-align: left; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 10px; font: inherit; }
 .modifier-card.active { border-color: var(--brass); background: var(--brass-tint); }
-.modifier-icon { color: var(--gold); font-size: 22px; }
+.modifier-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--brass-tint); border-radius: 6px; }
 .modifier-copy { display: grid; flex: 1; gap: 3px; }
 .modifier-copy span { color: var(--muted); font-size: 14px; }
 .modifier-total { font-weight: 600; }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }
 .modifier-choice { width: 100%; min-height: 44px; text-align: left; }
-.hud-modifiers { align-self: center; color: var(--gold); white-space: nowrap; font-size: 13px; }
+.hud-modifiers { align-self: center; display: flex; align-items: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 4px; }
+.modifier-active-row { display: flex; align-items: center; gap: 10px; min-height: 48px; }
