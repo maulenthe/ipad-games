@@ -33,8 +33,6 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
   pointer-events: none;
 }
 .hud-bar > * { pointer-events: auto; }
-.hud-title { font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
-.hud-ver { font-weight: 400; color: var(--muted); font-size: 13px; }
 .hud-mid { flex: 1; display: flex; gap: 18px; justify-content: center; align-items: center; min-width: 0; }
 .hud-resources { display: flex; gap: 18px; justify-content: center; font-variant-numeric: tabular-nums; }
 /* HUD goal: wave count, one segment per wave (boss = red, taller), stars of a victory with the lives left. */
@@ -71,7 +69,9 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .btn.active { border-color: var(--accent); color: var(--accent); }
 /* QA 2026-12-02: build phase at 1× while 2×/3× is chosen – the chosen button fades, the running one gets a dashed ring. */
 .btn.speed.run { border-style: dashed; border-color: var(--accent); }
-.hud-right:has(.btn.speed.run) .btn.speed.active { opacity: .55; }
+/* UX-Pass U2: pause + one tempo button. The tempo stays readable but quiet while the game is paused or capped. */
+.btn.speed.tempo { min-width: 56px; font-variant-numeric: tabular-nums; }
+.btn.speed.tempo.idle, .btn.speed.tempo.run { opacity: .6; }
 .btn.wide { display: block; width: 100%; margin: 10px 0 0; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .btn:disabled { opacity: .4; }
@@ -1288,7 +1288,8 @@ textarea {
 .modifier-total { font-weight: 600; }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }
 .modifier-choice { width: 100%; min-height: 44px; text-align: left; }
-.hud-modifiers { align-self: center; display: flex; align-items: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 4px; }
+.hud-modifiers { display: inline-flex; align-items: center; gap: 2px; }
+.goal-modifiers { display: grid; gap: 2px; }
 .modifier-active-row { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 
 .panel.feedback label { display: block; margin-top: 12px; }

@@ -401,6 +401,26 @@ export function moreWarn(more, supply) {
   return !!more && more.ratio >= CONFIG.preview.moreRatio && !!supply?.forecast && !!(supply.short ?? !supply.ok);
 }
 
+/** UX-Pass U2: the tempo after `n` (1× → 2× → 3× → 1×), from CONFIG.sim.speeds. */
+export function nextTempo(n) {
+  const fast = CONFIG.sim.speeds.filter((s) => s > 0);
+  return fast[(fast.indexOf(n) + 1) % fast.length] ?? fast[0];
+}
+
+/**
+ * UX-Pass U2: what the two speed buttons show. speed: now (0 = pause), tempo: the last tempo > 0,
+ * cap: the tempo the build phase really runs at (null: none). Pure, for tests.
+ */
+export function speedButtonsModel(speed, tempo, cap = null) {
+  const paused = speed === 0;
+  const capped = !paused && cap != null && cap < tempo;
+  return {
+    pause: { text: paused ? '▶' : '❚❚', active: paused, label: paused ? t('Weiterspielen') : t('Pause') },
+    tempo: { text: `${tempo}×`, active: !paused && tempo > 1, capped, idle: paused,
+      label: capped ? t('Tempo {n}×, Bauphase läuft mit {cap}×', { n: tempo, cap }) : t('Tempo {n}×', { n: tempo }) },
+  };
+}
+
 export function createUI(root, handlers) {
   // --- Top bar -------------------------------------------------------------
   const resources = el('div', { class: 'hud-resources', id: 'hud-resources' });
@@ -410,35 +430,53 @@ export function createUI(root, handlers) {
   const goalStars = el('span', { class: 'goal-stars' });
   // Kommandant: a small badge with the icon of the strongest branch and the number of talents in this match.
   const goalCmd = el('span', { class: 'goal-cmd hidden' });
-  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, `${t('Welle')} `, goalLabel), goalTrack, goalStars, goalCmd);
+  const modifierBadge = el('span', { class: 'hud-modifiers hidden' });
+  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, `${t('Welle')} `, goalLabel), goalTrack, goalStars, goalCmd, modifierBadge);
   let goalKey = '';
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
   let speedCap = null;
   let activeModifierRows = [];
   let modifierKey = '';
-  const modifierBadge = el('button', { class: 'btn hud-modifiers hidden', onclick: () => openActiveModifiers() });
-  const speedButtons = [0, 1, 2, 3].map((s) =>
-    el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
-      s === 0 ? '❚❚' : `${s}×`));
+  // UX-Pass U2 (Gesellschafter 2026-12-03): two buttons instead of four – pause (❚❚ / ▶) and one tempo button
+  // that steps 1× → 2× → 3× and shows the tempo. A tap on the tempo also ends a pause.
+  let speedNow = 1;
+  let tempo = 1;
+  const pauseBtn = el('button', { class: 'btn speed pause', 'data-speed': 0,
+    onclick: () => handlers.onSpeed(speedNow === 0 ? tempo : 0) }, '❚❚');
+  const tempoBtn = el('button', { class: 'btn speed tempo', 'data-speed': 'tempo',
+    onclick: () => handlers.onSpeed(speedNow === 0 ? tempo : nextTempo(tempo)) }, '1×');
+  // UX-Pass U1: no title, no version (main menu and settings show it), no FP (the research button shows them).
+  // Active modifiers sit in the goal button (one element less); its card lists them.
   const bar = el('div', { class: 'hud-bar' },
-    el('div', { class: 'hud-title' }, GAME.title, el('span', { class: 'hud-ver' }, ` v${GAME.version}`)),
     el('div', { class: 'hud-mid' }, resources, goalBtn),
-    el('div', { class: 'hud-right' }, modifierBadge, ...speedButtons,
-      el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
+    el('div', { class: 'hud-right' }, pauseBtn, tempoBtn,
+      el('button', { class: 'btn', 'aria-label': t('Menü'), onclick: () => openMenu() }, '☰')),
   );
   root.append(bar);
+
+  function paintSpeed() {
+    const m = speedButtonsModel(speedNow, tempo, speedCap);
+    pauseBtn.textContent = m.pause.text;
+    pauseBtn.classList.toggle('active', m.pause.active);
+    pauseBtn.setAttribute('aria-label', m.pause.label);
+    tempoBtn.textContent = m.tempo.text;
+    tempoBtn.classList.toggle('active', m.tempo.active);
+    tempoBtn.classList.toggle('run', m.tempo.capped);
+    tempoBtn.classList.toggle('idle', m.tempo.idle);
+    tempoBtn.setAttribute('aria-label', m.tempo.label);
+  }
 
   function modifierIcon(row, size) {
     return el('span', { class: 'modifier-icon', 'aria-hidden': 'true' }, goodIcon(row.icon, size));
   }
 
-  function openActiveModifiers() {
-    openModal(el('h2', {}, t('Aktive Erschwernisse')),
+  /** UX-Pass U1: the active modifiers as a block of the goal card (tap on the goal button), none without modifiers. */
+  function modifierBlock() {
+    if (!activeModifierRows.length) return [];
+    return [el('div', { class: 'cmd-match goal-modifiers' }, el('b', {}, t('Aktive Erschwernisse')),
       ...activeModifierRows.map((row) => el('div', { class: 'modifier-active-row' },
-        modifierIcon(row, 28), el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)))),
-      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: closeModal }, t('Zurück'))));
-    panelClass('modifiers');
+        modifierIcon(row, 28), el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)))))];
   }
 
   // --- Hint banner ---------------------------------------------------------
@@ -1387,6 +1425,7 @@ export function createUI(root, handlers) {
           el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`),
             ...r.items.map((i) => el('small', {}, el('span', { class: 'cmd-tn' }, `${i.name}: `), `${i.label} `, el('b', {}, i.text))))))
           : [el('small', { class: 'muted' }, g.none)]))] : []),
+      ...modifierBlock(),
       el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, t('Verstanden')));
     unlockCard.classList.remove('hidden');
   }
@@ -1498,7 +1537,7 @@ export function createUI(root, handlers) {
     if (key === 'wave') node = waveBtn;
     else if (key === 'tech') node = techBtn;
     else if (key === 'net') node = netBtn;
-    else if (key.startsWith('speed:')) node = speedButtons.find((b) => b.dataset.speed === key.slice(6)) ?? null;
+    else if (key.startsWith('speed:')) node = key === 'speed:0' ? pauseBtn : tempoBtn;
     else if (key.startsWith('build:')) {
       const btn = buildButtons.get(key.slice(6));
       if (btn && btn.classList.contains('hidden')) node = tabButtons.get(btn.dataset.tab);
@@ -2342,13 +2381,15 @@ export function createUI(root, handlers) {
     },
     toastVisible: () => toast.classList.contains('show'),
     setSpeed(speed) {
-      for (const b of speedButtons) b.classList.toggle('active', Number(b.dataset.speed) === speed);
+      speedNow = speed;
+      if (speed > 0) tempo = speed;
+      paintSpeed();
     },
-    /** QA 2026-12-02: n = the speed the build phase really runs at (ring on that button), null: no cap. */
+    /** QA 2026-12-02: n = the speed the build phase really runs at (dashed tempo button), null: no cap. */
     setSpeedCap(n) {
       if (speedCap === n) return;
       speedCap = n;
-      for (const b of speedButtons) b.classList.toggle('run', n != null && Number(b.dataset.speed) === n);
+      paintSpeed();
     },
     /** Replace the resource display: [[iconClass, label, value], ...]. */
     setResources(items) {
@@ -2385,7 +2426,7 @@ export function createUI(root, handlers) {
       modifierKey = key;
       activeModifierRows = activeModifiers(CONFIG.modifiers, ids);
       modifierBadge.classList.toggle('hidden', !activeModifierRows.length);
-      modifierBadge.replaceChildren(...activeModifierRows.map((row) => modifierIcon(row, 22)));
+      modifierBadge.replaceChildren(...activeModifierRows.map((row) => modifierIcon(row, 18)));
       modifierBadge.title = activeModifierRows.map((row) => row.name).join(', ');
       modifierBadge.setAttribute('aria-label', t('Aktive Erschwernisse') + ': ' + modifierBadge.title);
     },
@@ -2409,7 +2450,7 @@ export function createUI(root, handlers) {
       else goalStars.replaceChildren(el('i', { class: m.marks.win ? 'on' : '' }, '★'), el('i', { class: lifeCls }, '★'),
         el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
       goalCmd.classList.toggle('hidden', !m.talents);
-      if (m.talents) goalCmd.replaceChildren(iconCanvas(m.talents.icon, 16), el('b', {}, String(m.talents.count)), el('span', {}, m.talents.count === 1 ? 'Talent' : 'Talente'));
+      if (m.talents) goalCmd.replaceChildren(iconCanvas(m.talents.icon, 16), el('b', {}, String(m.talents.count)), el('span', {}, m.talents.count === 1 ? t('Talent') : t('Talente')));
       goalBtn.setAttribute('aria-label', m.record ? t('Endlos, Welle {n}, {record}', { n: m.wave, record: m.record.text })
         : `${t('Welle {n} von {total}, {stars} Sterne', { n: m.done, total: m.total, stars: m.stars })}${m.livesState === 'risk' ? t(', Leben-Stern in Gefahr') : ''}${m.talents ? t(', {n} Talente', { n: m.talents.count }) : ''}`);
       return m;
@@ -2600,6 +2641,8 @@ export function createUI(root, handlers) {
       if (waveBtn.classList.contains('dim') !== on) waveBtn.classList.toggle('dim', on);
     },
     /** progress: share 0..1 of the running wave (bar under the text), null in the build phase. */
+    /** UX-Pass U12: a tap on the locked wave button lights it up once (its text names the next step). */
+    nudgeWave() { glow(waveBtn); },
     setWave(title, sub, enabled, urgent, progress = null) {
       const pct = progress == null ? -1 : Math.round(progress * 100);
       const key = `${title}|${sub}|${enabled}|${urgent}|${pct}`;

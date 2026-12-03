@@ -563,7 +563,8 @@ const ui = createUI(document.getElementById('ui'), {
       return;
     }
     // QA 2026-12-02: the tutorial calls no wave before the crossbows stand.
-    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.showToast(lockText(meta.tutorial).toast, 2600); return; }
+    // UX-Pass U12: the button already names the next step – a tap only lights it up, no second text as a toast.
+    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.nudgeWave(); return; }
     if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
     const r = dispatch({ type: 'startWave' });
     if (r.ok && r.bonus) ui.showToast(t('Rufbonus: +{n} Gold', { n: fmt(r.bonus) }));
@@ -1638,8 +1639,7 @@ function updateUI() {
     // QA 2026-11-30: gold turns orange while lives are missing and it would buy 3 crossbows.
     [idleGold(state.gold, state.lives, startLives(state)) ? 'gold idle' : 'gold', '', state.gold],
     ['lives', '', state.lives],
-    ['fp', '', t('{n} FP', { n: Math.floor(state.fp) })],
-  ]);
+  ]); // UX-Pass U1: FP stand on the research button only
   ui.setModifiers(state.modifiers ?? []);
   watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }

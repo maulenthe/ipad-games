@@ -6,7 +6,7 @@
 export const EN = {
   config: {
     i18n: { label: 'Language' },
-    sim: { buildSpeedNote: 'Build phase runs at 1×. The wave runs at {n}× again.' },
+    sim: { buildSpeedNote: 'Build phase runs at 1×. The wave runs at {n}× again.', pausedNote: 'Paused – tap ▶ to resume' },
     modifiers: {
       fastEnemies: { name: 'Faster enemies', detail: 'Enemies move {n} % faster.' },
       costlyDepots: { name: 'Costlier depots', detail: 'Building depots costs {n} % more gold.' },
@@ -154,7 +154,7 @@ export const EN = {
         { text: 'Build a depot at the edge of the network. The network grows, and you can build farther away.' },
         {
           text: 'The countdown waits for you. Call wave 2 now to get a call bonus.',
-          waitText: 'Tap 3× to make wave 1 end sooner. Then you call wave 2 yourself.',
+          waitText: 'Tap the speed button until it shows 3×. Then wave 1 ends sooner, and you call wave 2 yourself.',
           waitFast: 'Wave 1 now runs 3× as fast. Then you call wave 2 yourself.',
         },
         { text: 'The tutorial is done. New tips show at the top when something new comes.', next: 'Resume' },
@@ -346,6 +346,13 @@ export const EN = {
     '{gold} Gold + {add} Startkapital': '{gold} gold + {add} starting funds',
     // In-match menu and guide
     'Weiterspielen': 'Resume',
+    // UX-Pass U1/U2: top bar
+    'Pause': 'Pause',
+    'Menü': 'Menu',
+    'Tempo {n}×': 'Speed {n}×',
+    'Tempo {n}×, Bauphase läuft mit {cap}×': 'Speed {n}×, build phase runs at {cap}×',
+    'Talent': 'talent',
+    'Talente': 'talents',
     'Anleitung zeigen': 'Show guide',
     'Zum Hauptmenü': 'Main menu',
     'Version {v} · Autosave aktiv': 'Version {v} · Autosave on',

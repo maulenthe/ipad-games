@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.95.0',
+  version: '0.96.0',
 };
 
 export const CONFIG = {
@@ -18,7 +18,7 @@ export const CONFIG = {
     buildSpeedNote: 'Bauphase läuft mit 1×. Die Welle läuft wieder mit {n}×.',
     // QA 2026-12-03 (Eisenkessel W8): back from the main menu or a reload during a wave, the match waits in pause.
     resumePausedPhases: ['wave'],
-    pausedNote: 'Pausiert – tippe auf 1×, um weiterzuspielen',
+    pausedNote: 'Pausiert – tippe auf ▶, um weiterzuspielen',
     maxFx: 160, // cap for short-lived visual effects kept in state
   },
   world: {
@@ -650,7 +650,8 @@ export const CONFIG = {
       { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
       { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build',
         // QA 2026-12-03: wave 1 takes about 70 s at 1× – the wait teaches the speed buttons (spotlight on 3×).
-        waitText: 'Tippe auf 3×, dann ist Welle 1 schneller vorbei. Danach rufst du Welle 2 selbst.', waitFocus: { ui: 'speed:3' },
+        // UX-Pass U2: one tempo button (1× → 2× → 3×), the spotlight sits on it until it shows 3×.
+        waitText: 'Tippe auf das Tempo, bis dort 3× steht. Dann ist Welle 1 schneller vorbei, und du rufst Welle 2 selbst.', waitFocus: { ui: 'speed:3' },
         waitFast: 'Welle 1 läuft jetzt 3× so schnell. Danach rufst du Welle 2 selbst.', hold: true },
       // QA 2026-12-01: the last card closes by itself after `auto.seconds` or when the next wave starts (then the tips come).
       { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen', auto: { seconds: 8, waves: 1 } },

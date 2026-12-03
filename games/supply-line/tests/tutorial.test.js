@@ -253,12 +253,12 @@ test('tutorial step "call" in wave 1: the card names 3×, the spotlight lies on 
   const step = CONFIG.tutorial.steps.find((st) => st.id === 'call');
   const s = createState(1);
   s.phase = 'wave';
-  assert.match(stepText(step, s, null, null, 1), /Tippe auf 3×/);
+  assert.match(stepText(step, s, null, null, 1), /Tippe auf das Tempo, bis dort 3× steht/); // UX-Pass U2: one tempo button
   assert.deepEqual(focusOf(step, null, s, 1), { ui: 'speed:3' });
   assert.deepEqual(focusOf(step, null, s, 2), { ui: 'speed:3' }, '2× is not yet 3×');
   assert.equal(focusOf(step, null, s, 3), null, 'at 3× the spotlight goes');
   assert.match(stepText(step, s, null, null, 3), /3× so schnell/);
-  assert.doesNotMatch(stepText(step, s, null, null, 3), /Tippe auf 3×/);
+  assert.doesNotMatch(stepText(step, s, null, null, 3), /Tippe auf das Tempo/);
   s.phase = 'build';
   assert.deepEqual(focusOf(step, null, s, 3), { ui: 'wave' }, 'build phase: wave button, at any speed');
   assert.match(stepText(step, s, null, null, 3), /Rufe Welle 2 jetzt/);

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.96.0 – 2026-12-03 · Ruhe im Bild, Schritt 1: Kopfleiste
+- **Die Kopfleiste zeigt nur, was du in jeder Sekunde brauchst:** Gold, Leben, Welle mit Fortschritt, Pause, Tempo und Menü. Spielname und Version stehen jetzt nur im Hauptmenü und im Menü ☰. Die Forschungspunkte stehen am Knopf „Forschung“.
+- **Zwei Knöpfe für das Tempo statt vier:** ❚❚ hält das Spiel an (dann zeigt er ▶ zum Weiterspielen). Der Tempo-Knopf schaltet 1× → 2× → 3× und zeigt die Stufe.
+- Aktive Erschwernisse stehen als kleine Icons im Ziel-Knopf. Ein Tipp darauf zeigt sie in der Ziel-Karte.
+- Tutorial: Der gesperrte Knopf „Welle 1 rufen“ nennt den nächsten Schritt. Ein Tipp darauf lässt ihn kurz aufleuchten, ohne den Satz noch einmal als Meldung zu zeigen.
+- Englisch: „Talente“ in der Kopfleiste und der Pause-Hinweis sind übersetzt.
+
 ## v0.95.0 – 2026-12-03 · Feedback aus dem Spiel, App-Vorbereitung (Codex #91)
 - **Feedback direkt aus dem Spiel:** Knopf „Feedback“ im Hauptmenü und im Spielmenü. Art wählen, Text schreiben, „Senden“ öffnet einen fertigen Bericht mit allen Spieldaten.
 - In Endlos zeigen Kopfleiste und „Weiterspielen“ dieselbe Wellennummer.
