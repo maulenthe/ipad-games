@@ -318,6 +318,7 @@ Jede Karte bringt **genau eine neue Idee** für das Nachschub-Puzzle, eine Herau
 - **v1.3 Wiederspielwert:** Endlos mit Modifikatoren („Gegner schneller“, „Depots teurer“), Rekord je Karte und Schwierigkeit.
 
 ## Ideen
+- Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
