@@ -21,9 +21,9 @@ test('the lives star names lives left of the start lives', () => {
   assert.match(ui, /Wenig Leben verloren \(\$\{m\.lives\} von \$\{m\.startLives\} übrig\)/);
 });
 
-test('QA 2026-12-02: „Nochmal“ after a defeat in two lines, map and difficulty never wrap', () => {
+test('Clean-Pass 2026-12-03: every end button has one line and the same height', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /class: 'btn primary retry'[^\n]*\n\s*el\('b', \{\}, 'Nochmal'\), el\('span', \{\}, `\$\{opts\.mapName\} · \$\{m\.difficulty\}`\)/);
-  assert.match(rule('.end-buttons .btn.retry'), /flex-direction: column/);
-  assert.match(rule('.btn.retry span'), /white-space: nowrap/);
+  assert.match(ui, /class: 'btn primary retry'[^\n]*END_BUTTONS\.retry\)/);
+  assert.match(rule('.end-buttons .btn'), /height: 56px; white-space: nowrap;/);
+  assert.ok(!/\.btn\.retry span|\.btn\.replay span|next-chal/.test(css), 'no second button line');
 });

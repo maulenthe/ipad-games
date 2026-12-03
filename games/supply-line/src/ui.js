@@ -5,7 +5,7 @@ import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './re
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
-import { endTips, readyTile, idleFixText } from './sim/stats.js';
+import { endTips, readyTile, idleFixText, mergeIdle } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, starRows } from './campaign.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
@@ -362,6 +362,9 @@ function upChainRow(c) {
 /** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
 export const TOWER_HEAD_LINES = new Set(['Munition', 'Engpass']);
 export const DETAILS_LABEL = { closed: 'Details: Nachschub, Werte, Ziel ▾', open: 'Details schließen ▴' };
+// Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
+export const END_BUTTONS = { look: 'Karte', endless: 'Endlos', retry: 'Nochmal' };
+const END_PIC = 40;
 
 /** QA 2026-12-02: more enemies are a warning only when the supply forecast of the next wave shows empty towers. */
 export function moreWarn(more, supply) {
@@ -1882,13 +1885,10 @@ export function createUI(root, handlers) {
    */
   function nextButton(n) {
     const pic = el('canvas', { class: 'next-pic' });
-    drawMapPlan(pic, n.id, 56); // the same plan as in the campaign
+    drawMapPlan(pic, n.id, END_PIC); // the same plan as in the campaign
+    // Clean-Pass (Art 2026-12-03): one line like every end button – idea and challenge stand in the campaign.
     return el('button', { class: 'btn primary next-map', onclick: () => { modalLocked = false; closeModal(); n.start(); } },
-      pic,
-      el('span', { class: 'next-text' },
-        el('b', {}, `Weiter: Karte ${n.no} · ${n.name} ›`),
-        el('span', {}, n.idea),
-        n.challenge ? el('span', { class: 'next-chal' }, `★ ${n.challenge}`) : ''));
+      pic, el('b', {}, `Weiter: ${n.name} ›`));
   }
 
   function openEnd(m, opts) {
@@ -1915,9 +1915,10 @@ export function createUI(root, handlers) {
       el('span', {}, el('i', { style: `background:${THEME.goods[g.good] ?? THEME.muted}` }), `${g.name} `, el('b', {}, fmt(g.n)))));
     const title = m.endless ? `Endlos bis Welle ${m.wave}` : m.won ? 'Sieg!' : 'Niederlage';
     const waves = m.endless ? `Welle ${m.wave} (Endlos)` : `Welle ${m.wave} von ${opts.total}`;
+    // Clean-Pass (Art 2026-12-03): the waves stand only here, the play time only in its tile.
     const head = el('div', { class: 'end-head' },
       el('h2', { class: m.won ? 'win' : 'lose' }, title),
-      el('span', { class: 'muted' }, `${opts.mapName} · ${m.difficulty} · ${waves} · ${formatTime(m.time)}`),
+      el('span', { class: 'muted' }, `${opts.mapName} · ${m.difficulty} · ${waves}`),
       opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? '★ Neuer Rekord' : `Rekord: ${opts.record.text}`) : '');
     // SL-020: stars of this victory and maps it set free.
     // Each star with its reason; a star from an earlier match stays (stars of different matches add up).
@@ -1926,7 +1927,8 @@ export function createUI(root, handlers) {
     const reveal = S ? starReveal(S.marks, S.before, !!S.challenge) : null;
     const starText = {
       win: () => 'Sieg',
-      lives: () => (S.marks.lives ? `Wenig Leben verloren (${m.lives} von ${m.startLives} übrig)` : `Gewinne mit mindestens ${S.need} Leben`),
+      // Clean-Pass (Art 2026-12-03): the lives left stand only here (no tile „Leben übrig“).
+      lives: () => (S.marks.lives ? `Wenig Leben verloren (${m.lives} von ${m.startLives} übrig)` : `Gewinne mit mindestens ${S.need} Leben (${m.lives} übrig)`),
       challenge: () => (S.marks.challenge ? `Herausforderung: ${S.challenge}` : `Herausforderung verfehlt: ${S.challenge}`),
     };
     const starRow = (r) => el('div', { class: `star-row reveal${r.on ? ' on' : r.kept ? ' kept' : ''}${r.fresh ? ' fresh' : ''}`, style: `animation-delay:${r.delay}s` },
@@ -1942,23 +1944,26 @@ export function createUI(root, handlers) {
       ...(opts.unlocked ?? []).map((n) => later(el('span', { class: 'badge new' }, `Neue Karte frei: ${n}`)))) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
     // QA 2026-11-30: one main reason with the icon of the building to build, no contradicting tips.
+    // Clean-Pass (QA 2026-12-03): the same step as the gold line → one line in the box, no own gold line.
+    const merged = mergeIdle(!m.won ? opts.breach : null, m.idle);
     const br = opts.breach && !m.won ? el('div', { class: 'end-breach' },
       opts.breach.icon ? iconCanvas(opts.breach.icon, 40) : '',
-      el('div', {}, el('b', {}, opts.breach.title), el('p', {}, opts.breach.text)),
+      el('div', {}, el('b', {}, opts.breach.title), el('p', {}, merged.text)),
       el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Auf der Karte zeigen')) : '';
     openModal(
       head,
       camp,
       br,
-      m.idle ? el('p', { class: 'end-idle' }, el('i', { class: 'res-dot gold' }), idleText(m.idle)) : '',
+      merged.idle ? el('p', { class: 'end-idle' }, el('i', { class: 'res-dot gold' }), idleText(merged.idle)) : '',
       ...endTips(m, br ? opts.breach : null).map((t, i) => el('p', { class: i ? 'end-tip second' : 'end-tip' }, t)),
+      // Clean-Pass (Art 2026-12-03): waves stand in the head, lives in the star row – the tiles show what stands nowhere else.
       el('div', { class: 'end-tiles' },
-        tile('Wellen', m.endless ? `${m.wave} / ∞` : `${m.wave} / ${opts.total}`),
-        tile('Leben übrig', String(m.lives)),
         tile('Besiegte Gegner', fmt(m.kills)),
         // QA 2026-12-02: after a defeat the tile also shows the lost wave, so title and tile never disagree.
         // QA 2026-12-02 (2): without a tower the tile shows „–“ and „kein Turm gebaut“ in grey.
-        ...[readyTile(m, opts.breach)].map((r) => tile('Türme feuerbereit', r.value, r.sub, r.none))),
+        ...[readyTile(m, opts.breach)].map((r) => tile('Türme feuerbereit', r.value, r.sub, r.none)),
+        tile('Lieferungen', fmt(m.delivered)),
+        tile('Spielzeit', formatTime(m.time))),
       el('div', { class: 'end-cols' },
         // QA 2026-11-30: the lives chart sits in the left column, so the buttons never cover it.
         el('section', {}, el('h3', {}, 'Besiegt von'), ...towerRows, bestLine ?? '',
@@ -1967,21 +1972,19 @@ export function createUI(root, handlers) {
         el('section', {},
           el('h3', {}, `Gold ausgegeben: ${fmt(m.spentTotal)}`), spendBar, spendLegend,
           el('div', { class: 'line' }, el('span', {}, 'Gold verdient (davon Rufbonus)'), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
-          el('div', { class: 'line' }, el('span', {}, 'Lieferungen'), el('b', {}, fmt(m.delivered))),
           el('div', { class: 'line' }, el('span', {}, 'Forschung'), el('b', {}, `${m.researched} erforscht · ${fmt(m.fpMade)} FP`)),
           // QA 2026-12-02: an empty „Hergestellt“ says so instead of standing empty.
           el('h3', {}, 'Hergestellt'), m.goods.length ? goods : el('p', { class: 'muted' }, CONFIG.stats.noGoodsText))),
+      // Clean-Pass (Art 2026-12-03): every button one line and the same height. Map and difficulty stand in the head,
+      // the open challenge in the star row.
       el('div', { class: 'end-buttons' },
-        el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Karte ansehen'),
+        el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, END_BUTTONS.look),
         // QA 2026-11-30: after a defeat the same map again is the main button, the campaign the second one.
         opts.onRetry ? el('button', { class: 'btn', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, 'Kampagne') : '',
-        // QA 2026-12-02: two lines like „Neues Spiel“ in the main menu – „Nochmal“ large, map and difficulty small.
-        opts.onRetry ? el('button', { class: 'btn primary retry', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } },
-          el('b', {}, 'Nochmal'), el('span', {}, `${opts.mapName} · ${m.difficulty}`)) : '',
-        opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, 'Weiterspielen (Endlos)') : '',
+        opts.onRetry ? el('button', { class: 'btn primary retry', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } }, END_BUTTONS.retry) : '',
+        opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, END_BUTTONS.endless) : '',
         // Spielgefühl: a won map with open stars – play it again with the open star as the goal.
-        opts.replay ? el('button', { class: 'btn replay', onclick: () => { modalLocked = false; closeModal(); opts.replay.start(); } },
-          el('b', {}, 'Nochmal'), el('span', {}, opts.replay.label)) : '',
+        opts.replay ? el('button', { class: 'btn replay', onclick: () => { modalLocked = false; closeModal(); opts.replay.start(); } }, END_BUTTONS.retry) : '',
         opts.onRetry ? '' : el('button', { class: `btn${opts.next ? '' : ' primary'}`, onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.next || !opts.unlocked?.length ? 'Kampagne' : 'Zur nächsten Karte'),
         opts.next ? nextButton(opts.next) : ''),
     );

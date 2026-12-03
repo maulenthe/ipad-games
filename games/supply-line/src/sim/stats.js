@@ -256,6 +256,19 @@ export function idleFixText(idle) {
   return `${idle.gold} Gold nicht genutzt – das sind ${parts} (${idle.fix.cost} Gold).`;
 }
 
+/**
+ * Clean-Pass (QA 2026-12-03, Rostfluss W9): the gold line names the same step as the reason box → one line in the box:
+ * „… Baue +6 Sägewerke, +3 Werkstätten (315 Gold) – du hattest 487 Gold übrig.“ Returns { text, idle } (idle null = merged).
+ */
+export function mergeIdle(breach, idle) {
+  const text = breach?.text ?? '';
+  const a = breach?.fix;
+  const b = idle?.fix;
+  const same = a && b && a.cost === b.cost && a.types.join() === b.types.join() && a.counts.join() === b.counts.join();
+  if (!same) return { text, idle };
+  return { text: `${text.replace(/\.$/, '')} – du hattest ${idle.gold} Gold übrig.`, idle: null };
+}
+
 const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
 
 /**

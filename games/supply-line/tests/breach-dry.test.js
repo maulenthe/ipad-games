@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { makeBuilding } from '../src/sim/buildings.js';
 import { ensureStats } from '../src/sim/stats.js';
-import { breachReport, dryInWave, dryMinSeconds } from '../src/sim/breach.js';
+import { breachReport, dryInWave, dryMinSeconds, fixStep } from '../src/sim/breach.js';
 
 function lostAt(wave, { ready = 0.5, dry = null, gold = 0 } = {}) {
   const s = createState(1, 'kohlental', 'normal', 'campaign');
@@ -96,7 +96,7 @@ test('empty towers with a chain too small: the defeat names the same step as the
   const fix = fixAdvice(s, 'bolts', bal.made, bal.need);
   const r = breachReport(s);
   assert.equal(r.reason, 'ammo');
-  assert.ok(r.text.endsWith(fix.text), r.text);
+  assert.ok(r.text.endsWith(fixStep(fix.text, 'Bolzen')), r.text); // Clean-Pass: the title names the good
   assert.match(r.title, /zu wenig Bolzen/);
   assert.doesNotMatch(r.text, / oder /);
   assert.equal(r.icon, fix.types[0]);

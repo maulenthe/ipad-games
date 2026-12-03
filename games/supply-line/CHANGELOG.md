@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.0 – 2026-12-03 · Clean-Pass: Endfenster
+- **Jede Zahl nur einmal:** Die Welle steht nur oben im Kopf, die übrigen Leben nur in der Stern-Zeile. Die Kacheln zeigen jetzt Besiegte Gegner, Türme feuerbereit, Lieferungen und Spielzeit.
+- **Ruhige Knopfleiste:** Alle Knöpfe sind einzeilig und gleich hoch: „Karte“, „Endlos“, „Nochmal“, „Kampagne“ und rechts „Weiter: Rostfluss ›“ mit dem Plan der Karte. Die Herausforderung steht nur in der Stern-Zeile.
+- **Niederlage mit einem Rat:** Die Grund-Box sagt „Durchbruch: zu wenig Bolzen“ und darunter einmal, was du bauen sollst – mit Preis und dem Gold, das du übrig hattest. Die eigene Gold-Zeile mit demselben Rat entfällt.
+
 ## v0.77.3 – 2026-12-03 · Clean-Pass: kein leerer Rahmen
 - **Kein leerer Rahmen mehr oben neben den Sternen:** Ohne Talente steht dort nichts. Das betraf jede erste Partie.
 - Ausgeblendete Elemente sind jetzt überall wirklich weg (eine Regel für das ganze Spiel).

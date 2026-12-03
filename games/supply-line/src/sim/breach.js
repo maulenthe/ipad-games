@@ -279,6 +279,16 @@ export function depotStep(state, gaps) {
 }
 
 /**
+ * Clean-Pass (QA 2026-12-03): „Zu wenig Bolzen: +6 Sägewerke (…).“ → „Baue +6 Sägewerke (…).“,
+ * „Zu wenig Bolzen: baue ein Sägewerk.“ → „Baue ein Sägewerk.“ (the box title already names the good).
+ */
+export function fixStep(text, goodName) {
+  const rest = text.replace(`Zu wenig ${goodName}: `, '');
+  if (rest === text) return text;
+  return rest.startsWith('baue ') ? `B${rest.slice(1)}` : `Baue ${rest}`;
+}
+
+/**
  * Why and where the front broke. Returns
  * { reason: 'none' | 'ammo' | 'range' | 'power', title, text, gate: { x, y }, empty: [tower ids], gap, cover, supply }.
  * gap = the uncovered stretch closest to the gate (or null). Texts follow GLOSSAR.md.
@@ -333,7 +343,8 @@ export function breachReport(state, needs = null) {
     const head = `${empty.length} von ${towers.length} Türmen waren ${state.wave > 0 ? `in Welle ${state.wave} ` : ''}zeitweise leer.`;
     if (fix) {
       return {
-        ...base, reason: 'ammo', icon: fix.types[0], title: `Durchbruch: zu wenig ${goodName}`, text: `${head} ${fix.text}`,
+        // Clean-Pass (QA 2026-12-03): the title names the good – the text gives only the step.
+        ...base, reason: 'ammo', icon: fix.types[0], title: `Durchbruch: zu wenig ${goodName}`, text: `${head} ${fixStep(fix.text, goodName)}`,
         fix: { types: fix.types, counts: fix.counts, cost: fix.cost },
       };
     }

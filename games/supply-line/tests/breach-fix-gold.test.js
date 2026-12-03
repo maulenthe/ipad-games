@@ -30,7 +30,8 @@ test('the measured demand of the lost wave gives the amount and the price', () =
   assert.equal(r.reason, 'ammo');
   assert.ok(r.fix, 'reason has the fix');
   assert.ok(r.fix.counts.some((n) => n > 1), `several factories: ${r.fix.counts}`);
-  assert.match(r.text, /Zu wenig Bolzen: \+\d+ Sägewerke?, \+\d+ Werkstätte?n? \(\d+ Gold/);
+  assert.match(r.text, /Baue \+\d+ Sägewerke?, \+\d+ Werkstätte?n? \(\d+ Gold/);
+  assert.doesNotMatch(r.text, /Zu wenig Bolzen/); // Clean-Pass 2026-12-03: the title says it
   assert.doesNotMatch(r.text, /baue ein Sägewerk/);
 });
 

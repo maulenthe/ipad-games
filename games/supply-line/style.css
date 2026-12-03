@@ -782,22 +782,11 @@ textarea {
   position: sticky; bottom: -22px; z-index: 1; margin: 14px 0 -22px; padding: 12px 0 22px;
   background: var(--panel); box-shadow: 0 -12px 14px -6px var(--panel);
 }
-.end-buttons .btn { flex: 1; }
-/* After a victory: the next map as the main button (preview, idea, challenge). */
-.end-buttons .btn.next-map { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 16px 6px 8px; text-align: left; }
+/* Clean-Pass (Art 2026-12-03): every end button one line and the same height; the main button is wider. */
+.end-buttons .btn { flex: 1; height: 56px; white-space: nowrap; font-size: 17px; }
+.end-buttons .btn.primary { flex: 1.6; }
+.end-buttons .btn.next-map { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 8px; }
 .next-map .next-pic { flex: none; border-radius: 6px; }
-.next-map .next-text { display: flex; flex-direction: column; gap: 1px; white-space: nowrap; }
-.next-map .next-text b { font-size: 17px; }
-.next-map .next-text span { font-size: 13px; color: var(--text); font-weight: 500; }
-.next-map .next-text .next-chal { color: var(--gold); }
-/* Spielgefühl: „Nochmal“ after a victory names the open star (two lines, the star in gold). */
-.end-buttons .btn.replay { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 10px; line-height: 1.2; }
-.btn.replay span { font-size: 13px; color: var(--gold); font-weight: 500; text-wrap: balance; line-height: 1.15; }
-.end-buttons .btn.replay, .end-buttons .btn.endless { flex: 1.3; }
-/* QA 2026-12-02: „Nochmal“ after a defeat in two lines (like „Neues Spiel“ in the main menu), never a lone word in line 2. */
-.end-buttons .btn.retry { flex: 1.3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 12px; line-height: 1.2; }
-.btn.retry b { font-size: 17px; }
-.btn.retry span { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; }
 .btn.primary { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
 
 /* --- Map choice (SL-012) --- */
