@@ -1,7 +1,116 @@
 # Supply Line – Gestaltung (Art Direction)
 
-**Leitbild: „Industrie-Blaupause bei Nacht“.** Eine dunkle, ruhige Fläche, auf der warmes Messing und Kupfer leuchten.
-Klar wie Mini Metro, warm wie eine Werkstatt. Dezent animiert: Dampf steigt, Zahnräder drehen sich langsam, Güter gleiten.
+**Leitbild (ab 2026-12-03): „Lebendiges Netz – eine Modellbahn in Messing. Das Netz bringt das Licht.“** Details und Regeln für die Karte: „Art Bible 2.0“ (direkt unten).
+Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD und Panels (Abschnitte ab „Palette“). Auf der Karte gilt bei Widerspruch die Art Bible 2.0.
+
+## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
+
+Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.). Nächste Läufe: D Türme je Ausbaustufe und Veteranen-Rang,
+E2 alle Gegner-Silhouetten, F Effekte und Treffer, G Wetter im Detail, H Kapitel-Titel, Menü und Feldzug-Karte.
+Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
+
+### A. Leitbild und Grundregeln
+
+**Schärfung des Leitbilds (Art, 03.12.):** Die Karte liegt im Dämmerlicht. **Licht gibt es nur, wo dein Netz reicht.** Jedes Depot ist eine Lampe,
+jede Verbindung ein Weg, der mit dem Verkehr zum Gleis wächst. Gründe: (1) Das Netz ist der Kern des Spiels und wird der schönste, hellste Teil des Bildes.
+(2) Die Netzreichweite ist ohne Netz-Ansicht lesbar: hell = versorgt. (3) Netz-Gegner haben eine sichtbare Wirkung: Wo der Saboteur kappt, geht das Licht aus.
+(4) Die drei Biome unterscheiden sich vor allem durch Licht und wenige Farben, nicht durch mehr Details.
+
+Regeln (prüfbar am Screenshot 1180×820, Zoom 1):
+1. **Helligkeit (hell → dunkel):** Gegner und Warnungen > Träger und Güter > Gebäude und Türme > Netz-Wege > Gegner-Pfad > Boden im Netzlicht > Boden außerhalb. Bricht ein Effekt diese Reihenfolge, ist er falsch.
+2. **Pfad ≠ Weg:** Der Gegner-Pfad ist ein breites, mattes Band in Erdtönen. Netz-Wege sind schmale Metall-Linien (Messing, Kupfer). Nie dieselbe Farbe für beides.
+3. **Bewegung = Information:** Ein Gebäude ohne Arbeit steht still und ist dunkel. Nur was arbeitet, dreht, raucht oder leuchtet.
+4. **Unruhe-Budget je Bildschirm:** höchstens 40 bewegte Effekt-Teile (jede Rauchwolke, jeder Funke zählt) plus ein Wetter-Effekt. Ist das Budget voll, fällt zuerst Wetter weg, dann Rauch. Träger, Gegner und Treffer fallen nie weg.
+5. **Canvas zuerst:** Alles auf der Karte wird mit Canvas gezeichnet (scharf bei jedem Zoom, drehbar). Bild-Dateien nur für Titelbilder, Menü und App-Symbol.
+
+**Ebenen (unten → oben):**
+1. Boden des Bioms und Gelände (Wald, Felder, Wasser, Höhenlinien, Deko) – Cache (`buildTerrainLayer`).
+2. Gegner-Pfad – Cache.
+3. Netzlicht (abdunkeln außerhalb, Schein innen) – eigener Cache, neu nur bei Netz-Änderung.
+4. Feld-Schilder (über dem Licht, damit man Rohstoffe immer findet).
+5. Netz-Wege (Pfad, Karrenweg, Gleis) – Cache, neu bei Stufen-Wechsel; nur das Wachsen ist live.
+6. Schlagschatten von Gebäuden und Türmen.
+7. Gebäude und Türme mit Licht im Takt.
+8. Träger (Kiepe, Lore, Zug).
+9. Rauch, Dampf, Funken.
+10. Gegner, Geschosse, Treffer.
+11. Wetter (Bildschirm-Raum, über der Karte, unter dem HUD).
+12. Markierungen (Warnschild, Tor-Schilder, Netz-Ansicht, Geist, Auswahl).
+
+**Schatten:** Licht kommt in allen Biomen von oben links. Gebäude und Türme werfen einen Schlagschatten mit Versatz (+0,06 | +0,08) Felder in der Biom-Schattenfarbe,
+weich bis höchstens 4 px. Leistung: je Gebäudetyp einmal vorrendern, nicht pro Frame mit `shadowBlur`.
+
+### B. Biome je Kapitel
+
+Messing, Kupfer, Patina, Signalrot, alle Güterfarben und alle HUD-Farben bleiben in jedem Biom gleich (Wiedererkennung). Ein Biom ändert nur die Zeilen unten.
+Daten: `THEME.biomes.{coal, coast, winter}`; jede Karte nennt ihr Biom in `CONFIG.maps.<id>.biome` (Karten 1–5 = `coal`).
+
+| Rolle | I Kohlerevier (Karten 1–5) | II Küste und Gebirge (6–10) | III Winterfront (11–15) |
+|---|---|---|---|
+| Stimmung | Abend, Lampenlicht, Kohlestaub | kühler Tag, Wind, klare Sicht | Nacht, Schnee, Kälte |
+| Boden | `#1b211d` (wie bisher) | Schiefer `#1d2429` | Schnee bei Nacht `#262d36` |
+| Boden-Flecken (höchstens ±3 % Helligkeit) | `#20271f` | Gras `#222b2a`, Fels `#2a3036` | Wehen `#303845` |
+| Gegner-Pfad / Rand | `#5a4632` / `#6e573f` | Schotter `#5b5448` / `#6f675a` | gefrorener Lehm `#4a4440` / Schneerand `#8a96a3` @ 0,35 |
+| Wald (Fläche / Baum) | `#2b3f32` / `#3b5a45` | Kiefer `#263a35` / `#35514a` | `#2c3a3a` / `#35514a` mit Schneekappe `#c9d3dc` @ 0,5 |
+| Wasser (Fläche / Welle) | `#14262b` / `#2b4a52` | Meer `#132a33` / Gischt `#f1ede4` @ 0,28 | Eis `#2f3c48` / Risse `#8a96a3` @ 0,4 |
+| Biom-Merkmal (nur Deko auf leeren Feldern, höchstens 6 % der Felder) | Halden: flache Hügel `#23262a`, 3 Kohle-Punkte `#3a3a3f` | **Höhenlinien** `#e8efe9` @ 0,07, 1 px; Linien-Abstand zeigt die Steigung (eng = steil) | Schneewehen: weiche Bögen `#3a4452`, 2 px |
+| Netzlicht innen (additiv) | `#ffd9a0` @ 0,07 | `#e6f0ff` @ 0,04 | `#ffc87a` @ 0,10 |
+| Abdunkeln außerhalb des Netzes | `#0c0f0d` @ 0,30 | `#0a0e12` @ 0,18 | `#06080c` @ 0,45 |
+| Schlagschatten | `#000000` @ 0,35 | `#0a0e12` @ 0,28 | `#000000` @ 0,40 |
+| Rauch und Dampf | `#f1ede4` | `#f1ede4` | `#dfe6ee` |
+| Wetter (Kurzform, Details in G) | Kohlestaub-Dunst | Nebelbänke, Gischt an der Küste | Schneefall; Sturm nur in Bosswellen |
+
+**Netzlicht (Ebene 3):** Je Depot und HQ ein weicher Kreis mit Radius = Netzradius + 0,5 Felder, Rand weich über 0,75 Felder. Innen: Schein der Biom-Farbe,
+zur Mitte hin stärker. Außerhalb aller Kreise: Abdunkeln laut Tabelle; der Gegner-Pfad und die Tore außerhalb nur mit der halben Deckkraft (man sieht Gegner kommen).
+Neues Depot: Der Lichtkreis wächst in 0,6 s (ease-out) – das ist der Moment „das Netz bringt Licht“. Leistung: Maske als Offscreen-Canvas mit 12 px je Feld,
+weich hochskaliert; ein wachsender Kreis wird live gezeichnet, bis er fertig ist, dann in den Cache übernommen.
+**Grenze:** Abdunkeln nie stärker als in der Tabelle. Feld-Schilder, Gegner, Tor-Schilder und Warnungen liegen immer über dem Licht.
+Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzfläche).
+
+**Wetter (Kurzform):** I: 2 Dunstbänder `#e8efe9` @ 0,03, 3 Felder hoch, ziehen in 60 s über das Bild (Grenze 0,05). II: höchstens 2 Nebelbänke `#dfe8ee` @ 0,05,
+4 Felder hoch, 45 s (Grenze 0,07; nie über einem Tor stehen bleiben). III: 50 Flocken im Bildschirm-Raum, 1,5–2,5 px, `#f1ede4` @ 0,35, fallen 40 px/s schräg
+(Grenze 80 Flocken, 0,45); Sturm nur in Bosswellen: Schleier `#dfe6ee` @ 0,10 und 80 schnellere Flocken, endet mit der Welle.
+Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusätzlich. Einstellung „Wetter An | Aus“ (Standard An).
+
+### C. Lebendiges Netz – Wege, Träger, Fabriken
+
+**C1 Wege je Durchsatz-Stufe.** Ein Weg ist eine Strecke, auf der Träger fahren (Gebäude ↔ Depot, Depot ↔ Depot, Depot ↔ HQ; die Punkte aus `k.pts`).
+Jede Strecke wird einmal gezeichnet, als gerade Linie zwischen den Gebäudemitten; die Enden verschwinden unter den Gebäuden.
+Durchsatz = Güter je Minute auf dieser Strecke, gleitender Mittelwert über 30 s. **Die Stufe ist der höchste Durchsatz, den die Strecke je erreicht hat – sie wächst und schrumpft nie**
+(nur Abriss löscht sie). So fühlt sich das Netz wie gebaut an, nichts flackert in der Bauphase. Die Stufe gehört in den State (bleibt beim Laden); Migration: alte Spielstände Stufe 0.
+Schwellen als Startwerte in `CONFIG.anim.ways` (Sägewerk 20/min → Karrenweg, eine volle Werkstatt im Kampf 90/min → Gleis). Prüfung: Kohlental Welle 5 zeigt alle drei Stufen.
+
+| Stufe | Name | ab | Linie (unten → oben) | Träger |
+|---|---|---|---|---|
+| 0 | Pfad | 0 | gestrichelt `#f1ede4` @ 0,20, 1,5 px, Strich 5 / Lücke 7 px | Kiepe |
+| 1 | Karrenweg | 15/min | Kante `#000000` @ 0,35, 5 px; darauf Kupfer `#c8743c` @ 0,75, 3 px, runde Enden | Lore |
+| 2 | Gleis | 60/min | Bettung `#000000` @ 0,25, 0,26 Felder breit; Schwellen `#3a2d20`, 2 px, 0,24 Felder lang, alle 0,25 Felder; zwei Schienen Messing `#d4a24c`, je 1,5 px, Abstand 0,14 Felder | Zug |
+
+- **Wachsen:** Bei einem Stufen-Wechsel zieht sich die neue Linie in 1,2 s (ease-in-out) von der Quelle zum Ziel, am Kopf ein Funke `#ffd36b` (Kreis 0,08 Felder). Höchstens 3 gleichzeitig, weitere wechseln sofort.
+- **Gesperrt (SL-050, Spieler):** Linie bleibt in ihrer Stufe, aber mit 35 % Deckkraft. In der Mitte ein Chip 0,5 Felder (mindestens 24 px auf dem Bildschirm, Tap-Fläche 44 px), Füllung `#161b18`, Messingrand, Symbol Schranke (Balken `#f1ede4` mit 2 Feldern `#e5604f`). Die Linie selbst ist nie rot: Rot heißt „ein Gegner war das“.
+- **Fließt gerade (Netz-Ansicht, SL-050):** Auf Strecken mit Verkehr wandern Pfeile ›, `#f1ede4` @ 0,5, alle 0,8 Felder, 0,6 Felder/s in Flussrichtung. Nur in der Netz-Ansicht.
+- **Gekappt (Saboteur, SL-052):** Linie gestrichelt 4/4 in `#e5604f` @ 0,8, in der Mitte eine Lücke von 0,4 Felder mit 3 Funken `#ffd36b` (0,4 s, alle 2 s). Das abgetrennte Netzlicht flackert 2× in 0,5 s und dunkelt dann ab. Wieder verbunden: Das Licht läuft in 0,6 s die Linie entlang zurück.
+- **Grenze:** Wege sind nie heller als Gebäude. Liegen mehr als 3 Wege parallel im Abstand unter 0,3 Felder, zeichne nur den mit der höchsten Stufe.
+
+**C2 Träger.** Das Gut-Icon ist immer das hellste Teil am Träger und mindestens 11 px groß auf dem Bildschirm. Unter Zoom 0,7 sind alle Träger Kiepen.
+- **Kiepe (Stufe 0):** die heutige runde Gut-Marke (0,30 Felder, Rand in Güterfarbe, kurzer Schweif) – unverändert.
+- **Lore (Stufe 1):** abgerundetes Rechteck 0,40 × 0,28 Felder, Radius 0,05, in Fahrtrichtung gedreht. Körper `#3e434b`, Rand Messing `#d4a24c` 1,5 px. Ladung: Gut-Icon 0,22 Felder in der Mitte, nicht gedreht. Ab Zoom 1,5 zwei Räder je Seite (Punkte `#1a1a1a`). Kein Schweif.
+- **Zug (Stufe 2):** Lok plus 1–3 Wagen (Wagen = zusammengefasste Träger, heute die Zahl am Token; mehr als 3 → Zahl am letzten Wagen). Lok 0,36 × 0,26 Felder, Kupfer `#c8743c`, vorn ein Messing-Kessel (Kreis 0,14 Felder), Schornstein-Punkt `#1a1a1a`, alle 1,2 s ein Dampfwölkchen (0,06 → 0,16 Felder, 0,8 s, `#f1ede4` @ 0,3 → 0). Wagen wie die Lore, 0,06 Felder Abstand, folgen auf der Strecke (Abstand entlang der Linie, nicht starr).
+- **Störsender (SL-052):** gebremste Träger haben einen violetten Rand `#a27bc9` statt Messing.
+
+**C3 Fabriken im Takt.**
+- **Licht:** Jede Fabrik hat genau eine Lichtquelle an ihrem Merkmal (Sägewerk = Fenster, Werkstatt = Esse am Amboss, Schmelze = Glut am Schornstein-Fuß, Gießerei = Gussform, Raffinerie = Ventil am Tank, Labor = Glaskolben in `#7fd1c4`). Arbeitet sie: `#f08a3c` mit Deckkraft 0,55 ↔ 0,9, ein Puls je Stück (Höhepunkt beim Fertigwerden), dazu ein Schein mit Radius 0,6 Felder @ 0,12. Wartet oder pausiert sie: Licht aus (`#3a2d20`). Eine dunkle Fabrik steht still – lesbar ohne Chip.
+- **Rauch:** Je fertigem Stück ein Wölkchen aus Schornstein oder Esse: Kreis 0,08 → 0,30 Felder, steigt 0,6 Felder und treibt 0,15 Felder nach rechts, 1,6 s, Deckkraft 0,35 → 0, Farbe Biom-Rauch. Rohstoffbetriebe (Sägewerk, Mine, Zeche, Pumpe, Kupfermine) rauchen nicht; Säge und Förderrad drehen nur, wenn sie arbeiten.
+- **HQ:** raucht immer langsam (ein Wölkchen alle 2,5 s) – es ist das Herz des Netzes.
+- **Grenze:** höchstens 24 Rauchwolken gleichzeitig im Bild; darüber bekommt nur jedes zweite Stück eine Wolke. Rauch nie dichter als 0,35 und nie über einem Warnschild (Warnschilder liegen in Ebene 12).
+
+### E1. Netz-Gegner (vorgezogen für SL-052)
+
+**Regel: Violett greift das Netz an.** Körper `#8e6bb8`, Kern `#e2d1f2`, Kontur `#2a1f38`. Kein anderer Gegner und kein HUD-Element nutzt Violett.
+Jeder Netz-Gegner zeigt sein Ziel, bevor er es erreicht (die Gegenmaßnahme ist sichtbar).
+- **Saboteur:** spitzes Dreieck, Spitze in Laufrichtung, 0,56 × 0,44 Felder; vorn eine Zange aus 2 Haken (2 px, Kern-Farbe). Verlässt er den Pfad, zeigt eine gepunktete Linie `#a27bc9` @ 0,5 zu seiner Ziel-Strecke. Am Ziel: Zange schließt 4× je Sekunde, Funken `#ffd36b`; danach „Gekappt“ (C1).
+- **Sappeur:** flacher Halbkreis 0,72 Felder breit (breiter als der Panzerkäfer, gerade Seite vorn), vorn ein Bohrkegel (Dreieck 0,2 Felder) mit 3 Rillen, die 3× je Sekunde durchlaufen. Ziel-Depot: gestrichelter violetter Ring um das Depot, solange er unterwegs ist. Am Depot: Lichtkreis des Depots auf 50 %, Lastbalken grau.
+- **Störsender:** Kreis 0,56 Felder mit senkrechter Antenne (0,3 Felder, Kugel in Kern-Farbe oben). Sendet einen Ring `#a27bc9` von 0 bis zum Wirkradius in 1,4 s, Deckkraft 0,30 → 0; immer nur ein Ring je Sender. **Grenze:** mehr als 4 Störsender im Bild → nur die 4 nächsten zum HQ senden sichtbare Ringe.
 
 ## Palette (`src/theme.js`)
 
