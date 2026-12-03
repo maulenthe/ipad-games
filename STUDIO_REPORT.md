@@ -30,7 +30,7 @@
 
 > ## Offene Entscheidungen für Mauritz (Stand 2026-12-03)
 > 1. **SL v1.0 freigeben:** Mauritz hat am 03.12. gespielt – **noch nicht frei.** „Gut, aber teilweise sehr voll, Design oft unrund; leaner, cleaner, Kleinigkeiten überall. Balance sehr gut.“ → SOFORT-Auftrag „Clean-Pass“ in `games/supply-line/FEEDBACK.md`. Danach erneuter Test.
-> 2. **Codex-Aufgabe in der Codex-App umstellen:** Ihr Text nennt vermutlich noch NK und HT. *Empfehlung: Text ersetzen durch „Lies `AGENTS.md` und `games/supply-line/CODEX.md` im Repo `maulenthe/ipad-games` und liefere das nächste Item deiner Supply-Line-Spur als PR.“*
+> 2. **Codex-Aufgabe in der Codex-App umstellen:** Ihr Text nennt vermutlich noch NK und HT. *Empfehlung: Text ersetzen durch „Lies `AGENTS.md` und `games/supply-line/CODEX.md` im Repo `maulenthe/ipad-games` und liefere das nächste Item deiner Supply-Line-Spur als PR.“* Seit NK-049 (02.12., 23:09 UTC) keine Lieferung. Frage „Läuft Codex?“ für den 03.12. gestellt (CEO, 08:47).
 > 3. **Bild-KI-Kosten:** Der API-Schlüssel erreicht `gpt-image-1-mini` nicht mehr, die Pipeline nutzt `gpt-image-2`. *Empfehlung: Modellzugriff im OpenAI-Projekt prüfen; sonst weiter mit höchstens 8 Bildern je Lauf, jetzt nur für SL.*
 
 > ## Agenten-Takt (Stand 2026-12-03, CEO)

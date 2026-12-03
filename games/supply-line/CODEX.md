@@ -7,6 +7,7 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 60 Zeilen.
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
 - 03.12. · Spur neu angelegt (CEO). Noch keine Lieferung.
+- 03.12., 08:47 · Das Sprachmodul `src/i18n.js` liegt seit v0.79.0 auf `main` (CEO). Liefere neue Texte darüber auf Deutsch und Englisch.
 - Lies zuerst: `VISION.md` §0 (Fahrplan v1.3), `src/records.js` (Rekorde je Karte und Schwierigkeit), `CONFIG.waves.endless` in `src/config.js`, `tests/helpers.js` (Bots).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
