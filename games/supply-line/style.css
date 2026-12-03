@@ -238,11 +238,10 @@ textarea {
 .build-btn .blim.hidden { display: none; }
 .build-btn.at-limit .blim { background: var(--danger); color: var(--ink); }
 .build-btn.at-limit { border-color: var(--danger); }
-.build-btn .lock { display: none; color: var(--research); font-size: 13px; }
-.build-btn.locked .lock { display: inline; }
-.build-btn.locked .cost { display: none; }
-.build-btn.locked .icon { opacity: .35; }
-.build-btn.locked .name { color: var(--muted); }
+/* QA 2026-12-03: locked buildings are not on the bar; one opened by research during the match carries the
+   same dot as a fresh tab (top left) until the first tap. */
+.build-btn .bdot { display: none; position: absolute; top: 6px; left: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--research); pointer-events: none; }
+.build-btn.fresh .bdot { display: block; }
 
 /* Tabs sit on top of the build bar like folder tabs. */
 .build-tabs {

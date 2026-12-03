@@ -15,7 +15,7 @@ import { titleButtons } from './titleview.js';
 import { t, LOCALE } from './i18n.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { modifierRows, challengesAvailable } from './modifiers-ui.js';
-import { barMode } from './buildbar.js';
+import { barMode, barTypes, freshTypes } from './buildbar.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -694,10 +694,10 @@ export function createUI(root, handlers) {
     for (const type of tab.items) {
       const d = CONFIG.buildings[type];
       const cost = el('span', { class: 'cost' }, String(d.cost));
-      const lock = el('span', { class: 'lock' }, t('⚗ Forschung'));
       const lim = el('span', { class: 'blim hidden' }); // QA 2026-12-01: challenge limit "4 / 4 ★"
-      const btn = el('button', { class: 'build-btn', 'data-tab': tab.id, onclick: () => handlers.onTool(type) },
-        iconCanvas(type), el('span', { class: 'name' }, d.short), cost, lock, lim);
+      // QA 2026-12-03: a building research opened during the match carries a green dot until the first tap.
+      const btn = el('button', { class: 'build-btn', 'data-tab': tab.id, onclick: () => { btn.classList.remove('fresh'); handlers.onTool(type); } },
+        iconCanvas(type), el('span', { class: 'name' }, d.short), cost, lim, el('i', { class: 'bdot' }));
       btn._cost = cost;
       btn._lim = lim;
       buildButtons.set(type, btn);
@@ -706,12 +706,19 @@ export function createUI(root, handlers) {
   }
   // Clean-Pass (QA 2026-12-03): up to CONFIG.buildBar.flatMax buildings stand in one row without tabs, one tap each.
   let flat = false;
-  function applyBarMode() {
-    const mode = barMode(CONFIG.buildTabs, [...buildButtons].filter(([, b]) => !b.classList.contains('absent')).map(([type]) => type));
+  // QA 2026-12-03: only buildable cards count – locked ones are not on the bar (research window names them).
+  function applyBarMode(shown) {
+    const mode = barMode(CONFIG.buildTabs, shown);
     flat = mode.flat;
     tabsRow.classList.toggle('hidden', flat);
     root.classList.toggle('bar-flat', flat);
     for (const [type, btn] of buildButtons) btn.classList.toggle('group-start', mode.starts.includes(type));
+    // A tab without a buildable card is not shown; the active tab moves to the first one with cards.
+    const set = new Set(shown);
+    for (const tab of CONFIG.buildTabs) tabButtons.get(tab.id).classList.toggle('hidden', !tab.items.some((i) => set.has(i)));
+    if (!flat && !CONFIG.buildTabs.find((tb) => tb.id === activeTab)?.items.some((i) => set.has(i))) {
+      activeTab = CONFIG.buildTabs.find((tb) => tb.items.some((i) => set.has(i)))?.id ?? activeTab;
+    }
   }
   function selectTab(id) {
     activeTab = id;
@@ -2420,15 +2427,19 @@ export function createUI(root, handlers) {
       lastGold = gold;
       if (ukey !== lastUnlockedKey) {
         // First call (new game or loaded save): everything open so far counts as seen.
-        if (!lastUnlockedKey) for (const t of unlocked) seenUnlocked.add(t);
+        const first = !lastUnlockedKey;
+        if (first) for (const t of unlocked) seenUnlocked.add(t);
+        const fresh = new Set(freshTypes(lastUnlocked, unlocked, first));
         lastUnlockedKey = ukey;
         lastUnlocked = new Set(unlocked);
+        const shown = new Set(barTypes([...buildButtons.keys()], available, unlocked));
         for (const [type, btn] of buildButtons) {
-          btn.classList.toggle('locked', !unlocked.has(type));
-          // SL-021: buildings of research this map does not offer are not shown at all.
-          btn.classList.toggle('absent', !!available && !available.has(type));
+          // SL-021 + QA 2026-12-03: buildings the map does not offer or research has not opened are not on the bar.
+          btn.classList.toggle('absent', !shown.has(type));
+          if (first) btn.classList.remove('fresh');
+          else if (fresh.has(type)) btn.classList.add('fresh');
         }
-        applyBarMode();
+        applyBarMode([...shown]);
         selectTab(activeTab);
         layoutBottom();
       }

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.84.2 – 2026-12-03 · Bauleiste: nur, was du jetzt bauen kannst
+- **Die Bauleiste zeigt nur Bauten, die du jetzt bauen kannst.** Gesperrte Bauten („⚗ Forschung“) stehen nicht mehr in der Leiste. Was eine Forschung freischaltet, steht im Fenster „Forschung“ beim Knoten.
+- **Ab Karte 2 wieder eine Reihe ohne Reiter:** In der Messingküste stehen Sägewerk, Werkstatt, Armbrust, Depot und Labor nebeneinander. Jede Armbrust kostet einen Tipp.
+- Erforschst du eine Kette, kommen ihre Bauten in die Leiste – mit einem Punkt, bis du sie das erste Mal antippst. Ab 7 Bauten kommen die Reiter zurück.
+
 ## v0.84.1 – 2026-12-03 · Kartenwahl: jedes Ziel nur einmal
 - **Die Kampagnen-Karten sind ruhiger:** Jede Karte zeigt nur noch ihren Sternestand (★★☆, Reihenfolge wie im Kopf: Sieg, Leben, Herausforderung) und ihre eigene Herausforderung („Höchstens 4 Depots“).
 - Sieg und Lebensziel stehen einmal im Kopf des Fensters, nicht mehr auf jeder Karte.

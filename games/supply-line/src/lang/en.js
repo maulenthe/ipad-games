@@ -334,7 +334,6 @@ export const EN = {
     'Welle': 'Wave',
     'Tipp schließen': 'Close tip',
     'Zeigen ›': 'Show ›',
-    '⚗ Forschung': '⚗ Research',
     'Tippe auf ein grünes Feld, dann baue mit ✓. Ein Finger verschiebt die Karte.': 'Tap a green tile, then build with ✓. One finger moves the map.',
     'Auswahl aufheben': 'Cancel choice',
     'Bauen': 'Build',
