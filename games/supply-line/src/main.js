@@ -45,7 +45,7 @@ import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeP
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice, supplyStep, depotSpotFor, breachStep, breachFire } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
-import { createShowcase, stepShowcase } from './sim/showcase.js';
+import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
 
 applyTheme(document.documentElement);
@@ -334,9 +334,10 @@ function showcaseFrame(t) {
   if (showcaseLast) showcaseAcc = Math.min(showcaseAcc + (t - showcaseLast), dt * S.maxStepsPerFrame);
   showcaseLast = t;
   while (showcaseAcc >= dt) { stepShowcase(showcase, dt, S); showcaseAcc -= dt; }
-  cam.zoom = S.zoom;
-  cam.x = (S.focus.col + 1) * T - (cam.viewW * 0.22) / cam.zoom + Math.sin(t * S.drift.speed) * S.drift.tilesX * T;
-  cam.y = (S.focus.row + 1) * T + Math.sin(t * S.drift.speed * 1.7) * S.drift.tilesY * T;
+  const v = showcaseView(cam.viewW, t, S);
+  cam.zoom = v.zoom;
+  cam.x = v.x;
+  cam.y = v.y;
   return showcase;
 }
 

@@ -10,6 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Nächstes Item:** CEO 03.12.: Deutsch und Englisch weiter, Bildschirm für Bildschirm (Reihenfolge: Endfenster (`sim/breach.js`, `stats.tips`, „Bester Turm“) → Canvas-Texte in `render.js`). Wellen-Knopf, „Skip“, Tor-Schilder und RP: erledigt in v0.87.1; Wellen-Vorschau aufgeklappt, Banner, Toasts aus `main.js`/`ui.js`: v0.89.0 (offen: Gründe aus `sim/actions.js`/`buildings.js`, `checkDepotUpgrade`); Lernkarten, Ziel-Karte, eingeklappte Vorschau: v0.88.0. Kopfleiste, Bauleiste, Tipps und Warnungen, Forschung, Panels: erledigt. Am Ende `CONFIG.i18n.released = true` und Smoke-Lauf mit `?lang=en` ohne deutsches Wort.
+> **Stand v0.89.4:** SL-043 Hauptmenü (Art 03.12., Grafik, Lesbarkeit): `showcaseView(viewW, t, cfg)` und `enterPos(mapId, cfg)` in `sim/showcase.js` (rein); `stepShowcase` setzt Gegner vor `CONFIG.menu.showcase.enterCol` (3) dorthin. `focusAt` (0,695, vorher fest 0,72 in `main.js`), `drift.tilesX` 1,2 → 0,6. `.title`-Verlauf deckend bis 40 %, Ende 75 %. Test `menu-calm.test.js` (1180 und 1366 breit). ART.md „Clean-Pass“ ergänzt.
 > **Stand v0.89.3:** QA-Befund Englisch-Reste (03.12.): `reportHead`, `dryText`, `idleFixText` (`sim/stats.js`), `showWaveReport`/`idleText` (`ui.js`, neuer Helfer `bowsText`), `bossFacts`/`nextBoss` (`boss.js`), `bossEntrance`/`announceBoss` (`main.js`) über `t()`; `EN.config.sim.buildSpeedNote`. Glossar: „Bilanz“ = Report. Test in `lang-en-preview.test.js`. Noch deutsch: Endfenster (`openEnd`: „Bester Turm“, „Gold verdient (davon Rufbonus)“, Wellen-Zeile).
 > **Stand v0.89.2:** SL-042 Rest (QA 03.12., Spielgefühl): `enemyAdvise(tutorial, loss, fire)` in `hints.js` – die Zeile des neuen Gegners nennt keinen Konter, wenn `duelAdvice()` einen Feuerkraft-Schritt zeigt. `noteFire()` in `main.js` merkt in der Bauphase `{ of, wave, text, type }` (`fireNote`); `breachView` → `breachFire(report, fire)` in `netplan.js` (rein): bei `reason: 'ammo'` mit `fix` Text `head + fireFirst`, Icon = Turm des Schritts, Titel bleibt. `breachReport` liefert im Fix-Fall `head`. SL-042 damit erledigt. Test `same-fire-step.test.js`.
 > **Stand v0.89.1:** Clean-Pass Wellen-Vorschau (Art 03.12., Grafik, Lesbarkeit): `.preview .chip.supply.go .sgo` mit `flex: 0 0 auto` (die allgemeine Regel `.chip span { flex: 1 }` gab „Zeigen ›“ die halbe Zeile), Kopf `b` mit `flex: 1 1 auto`, `nowrap`, Ellipse nur als Schutz. Budget: Prognose-Kopf ≤ 30 Zeichen (gemessen mit Inter 14 px fett, 1180 × 820). Test `preview-head-line.test.js`.
@@ -206,9 +207,6 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
-### SL-043 Hauptmenü: Titel auf ruhiger Fläche (Art 2026-12-03, Grafik)
-- [ ] Das Schaubild beginnt rechts der Knopf-Spalte: Kamera (`showcaseFrame` in `main.js`, `CONFIG.menu.showcase`) so, dass HQ und Türme bei x ≈ 820 px stehen und kein Gegner links von x = 480 px sichtbar ist. Verlauf `.title` bis 40 % deckend, Ende bei 75 %. Prüfen bei 1180 × 820 und 1366 × 1024, Deutsch und Englisch. Kein neues Bild.
-
 ### SL-042 Ein Rat für dieselbe Ursache (QA 2026-12-03, Kupferschlucht W8–9)
 - [x] (Vorschau, v0.87.0) Rettet der Bolzen-Rat laut `sim/trial.js` weniger ♥ als ein Feuerkraft-Schritt, zeigt die Vorschau zuerst den Feuerkraft-Schritt mit Menge und Preis (in Wellen mit Schildträgern: Tesla, sonst Ausbau). Lernkarte, Vorschau und Endfenster nennen dieselbe Ursache. Balance nicht ändern.
 - [x] Lernkarte („Neu: Schildträger“) und Endfenster nennen denselben Schritt wie die Vorschau (`duel.verdict`), wenn er gilt. (v0.89.2)
@@ -305,6 +303,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-043 Hauptmenü: Titel auf ruhiger Fläche, Schaubild rechts der Knöpfe. (v0.89.4)
 - SL-042 Teil Vorschau: Feuerkraft-Schritt vor dem Nachschub-Rat, wenn er laut Probelauf mehr Leben rettet. (v0.87.0)
 - Englisch Schritt 6: Panels (Turm, Depot, HQ, Fabrik, Labor, Wartungshalle, Signalturm) mit Ausbau-Karten. (v0.86.0)
 - Englisch Schritt 5: Fenster „Forschung“ (Baum, Detail, Gründe, Meldungen). (v0.85.0)

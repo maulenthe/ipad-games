@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.89.3',
+  version: '0.89.4',
 };
 
 export const CONFIG = {
@@ -869,9 +869,13 @@ export const CONFIG = {
         ['sawmill', 11, 7], ['sawmill', 12, 8], ['boltshop', 10, 9], ['depot', 12, 6], ['depot', 11, 10],
         ['crossbow', 7, 5], ['crossbow', 10, 5], ['crossbow', 14, 5], ['crossbow', 9, 11], ['crossbow', 13, 11],
       ],
+      // Art 2026-12-03 (SL-043): the title stands on a calm surface. The focus (HQ) sits at focusAt of the screen width
+      // (x ≈ 820 px at 1180), enemies appear from column enterCol on (x ≥ 480 px), the entrance arrow stays under the shade.
       focus: { col: 8, row: 8 },
+      focusAt: 0.695,
+      enterCol: 3,
       zoom: 1.05,
-      drift: { tilesX: 1.2, tilesY: 0.6, speed: 0.06 },
+      drift: { tilesX: 0.6, tilesY: 0.6, speed: 0.06 },
       maxStepsPerFrame: 8, // the menu steps the showcase with the real frame time (max this many ticks)
     },
     // Clean-Pass 2026-12-03: every menu button is name + one line. The difficulty stands only at its switch.

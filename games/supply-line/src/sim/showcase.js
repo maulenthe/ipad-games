@@ -7,6 +7,7 @@ import { applyAction } from './actions.js';
 import { startWave } from './waves.js';
 import { capOf } from './tech.js';
 import { def } from './network.js';
+import { getMap, pointOnPath } from './map.js';
 
 /** Builds the showcase state and lets it run `warmSeconds`, so goods and enemies are already on the way. */
 export function createShowcase(cfg = CONFIG.menu.showcase) {
@@ -44,6 +45,7 @@ export function stepShowcase(s, dt, cfg = CONFIG.menu.showcase) {
   }
   s.gold = cfg.gold;
   s.lives = cfg.lives;
+  enterLate(s, cfg);
   const floor = CONFIG.logistics.lowAmmoAt + cfg.ammoMargin;
   for (const b of s.buildings) {
     const t = def(b.type).tower;
@@ -51,4 +53,48 @@ export function stepShowcase(s, dt, cfg = CONFIG.menu.showcase) {
     const min = Math.ceil(capOf(s, b, t.ammo) * floor);
     if (b.input[t.ammo] < min) b.input[t.ammo] = min;
   }
+}
+
+/**
+ * Art 2026-12-03 (SL-043): the title stands on a calm surface. Enemies appear on the path only from tile column
+ * cfg.enterCol on (left of it the menu buttons stand); an enemy before that point moves there at once.
+ * Returns the path distance of that point (route 0), or 0 when cfg.enterCol is not set.
+ */
+export function enterPos(mapId, cfg = CONFIG.menu.showcase) {
+  if (cfg.enterCol == null) return 0;
+  const map = getMap(mapId);
+  const p = { x: 0, y: 0 };
+  const total = map.routes[0].len;
+  for (let d = 0; d <= total; d += 0.25) {
+    pointOnPath(map, d, p, 0);
+    if (p.x >= cfg.enterCol + 0.5) return d;
+  }
+  return 0;
+}
+
+const enterCache = { mapId: null, col: null, pos: 0 };
+function enterLate(s, cfg) {
+  if (enterCache.mapId !== s.mapId || enterCache.col !== cfg.enterCol) {
+    enterCache.mapId = s.mapId;
+    enterCache.col = cfg.enterCol;
+    enterCache.pos = enterPos(s.mapId, cfg);
+  }
+  const pos = enterCache.pos;
+  if (!pos) return;
+  const map = getMap(s.mapId);
+  for (const e of s.enemies) {
+    if (e.pos >= pos) continue;
+    e.pos = pos;
+    pointOnPath(map, pos, e, e.route);
+  }
+}
+
+/** Camera of the menu showcase (world px): the focus tile at cfg.focusAt of the screen width, a slow drift. t in s. */
+export function showcaseView(viewW, t, cfg = CONFIG.menu.showcase) {
+  const T = CONFIG.world.tile;
+  return {
+    zoom: cfg.zoom,
+    x: (cfg.focus.col + 1) * T - (viewW * (cfg.focusAt - 0.5)) / cfg.zoom + Math.sin(t * cfg.drift.speed) * cfg.drift.tilesX * T,
+    y: (cfg.focus.row + 1) * T + Math.sin(t * cfg.drift.speed * 1.7) * cfg.drift.tilesY * T,
+  };
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.89.4 – 2026-12-03 · Hauptmenü: Titel auf ruhiger Fläche
+- **Der Name „Supply Line“ steht frei.** Die linke Seite mit Titel und Knöpfen ist jetzt bis 40 % der Breite ruhig und dunkel. Keine Gegner und kein roter Pfeil laufen mehr hinter dem Schriftzug.
+- Das Schaubild beginnt rechts der Knöpfe: Das HQ mit seinen Türmen steht in der Mitte der rechten Fläche, die Gegner tauchen erst dort auf. Die Kamera schwankt etwas weniger.
+
 ## v0.89.3 – 2026-12-03 · Englisch: Bilanz, Boss-Karte und Tempo-Hinweis
 - **Die Bilanz nach jeder Welle spricht Englisch:** Chip oben links („Wave 6 cleared · ✓ 6 without loss ›“, „Wave 12 survived · −8 ♥ ›“) und das Fenster dahinter („Report“, „Gold earned“, „Lives lost“, „Deliveries“, „Supply“, „Best tower“, „Bottleneck: …“, „★ Lives star lost“).
 - **Die Boss-Karte spricht Englisch:** „ANNOUNCEMENT · Wave 14: Steam colossus · Armor 4 · costs 5 ♥ · releases 12× Swarm · Upgrade before the call“ und beim Auftritt „Steam colossus is here!“ mit „HP“.

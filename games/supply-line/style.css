@@ -868,7 +868,8 @@ textarea {
 /* --- Main menu (SL-020): full-screen layer above the HUD, below modals --- */
 .title {
   position: absolute; inset: 0; z-index: 15; display: flex; align-items: stretch;
-  background: linear-gradient(90deg, var(--title-shade) 0%, var(--title-shade) 34%, var(--title-shade-end) 72%);
+  /* Art 2026-12-03 (SL-043): the title and the buttons stand on a calm, dark surface – opaque to 40 %, open from 75 %. */
+  background: linear-gradient(90deg, var(--title-shade) 0%, var(--title-shade) 40%, var(--title-shade-end) 75%);
   animation: fadein-plain .3s ease-out;
 }
 .title.hidden { display: none; }
