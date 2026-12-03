@@ -889,6 +889,12 @@ textarea {
 .title-diff { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
 .title-diff .ctl-label { margin-top: 0; white-space: nowrap; }
 .title .diff-blurb { margin: 0; }
+/* Clean-Pass 2026-12-03: settings – label left, An | Aus right; the save code under its own small head. */
+.set-row { display: grid; grid-template-columns: 1fr 200px; align-items: center; gap: 14px; margin-top: 12px; }
+.set-row .ctl-label { margin-top: 0; }
+.set-row .seg.two { margin-top: 0; }
+.set-head { margin: 18px 0 0; }
+.btn.wide.set-back { margin-top: 18px; }
 .title-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 .title-ver { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 

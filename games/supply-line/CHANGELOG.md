@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.12 – 2026-12-03 · Clean-Pass: Einstellungen
+- **Du siehst, was gilt:** „Tipps“ ist jetzt ein Schalter „An | Aus“ wie die Schwierigkeit im Hauptmenü. Der aktive Teil leuchtet in Messing.
+- **Spielstand für sich:** „Exportieren“ und „Importieren“ stehen nebeneinander unter der Zwischenzeile „Spielstand“.
+- **Nur Optionen für Spieler:** Die Entwickler-Anzeige erscheint nur noch mit `?dev` in der Adresse.
+
 ## v0.78.11 – 2026-12-03 · Weiterspielen mit Pause
 - **Erst schauen, dann spielen:** Tippst du mitten in einer Welle auf „Weiterspielen“ (nach dem Neuladen oder aus dem Hauptmenü), steht das Spiel zuerst auf Pause. Ein Hinweis sagt: „Pausiert – tippe auf 1×, um weiterzuspielen“. In der Bauphase läuft das Spiel wie bisher mit 1× weiter.
 

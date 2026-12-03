@@ -1507,21 +1507,33 @@ export function createUI(root, handlers) {
     );
   }
 
-  /** Settings (SL-020): tips, tutorial, save code, developer overlay. back() reopens the screen before. */
+  /**
+   * Settings (SL-020, Clean-Pass QA 2026-12-03): switches with their state (Tipps An | Aus), tutorial, the save code
+   * under its own head. The developer overlay only with ?dev in the address. back() reopens the screen before.
+   */
   function openSettings(back) {
+    const m = handlers.settingsModel();
+    const set = { tips: handlers.onToggleTips, dev: handlers.onToggleDev };
+    const toggle = (t) => el('div', { class: 'set-row' },
+      el('span', { class: 'ctl-label' }, t.label),
+      el('div', { class: 'seg two' }, ...m.choices.map((c) => el('button', {
+        class: `seg-btn${c.value === t.on ? ' active' : ''}`,
+        'aria-pressed': String(c.value === t.on),
+        onclick: () => { if (c.value !== t.on) set[t.id](); openSettings(back); },
+      }, c.label))));
+    const save = { export: () => openExport(() => openSettings(back)), import: () => openImport(() => openSettings(back)) };
     openModal(
-      el('h2', {}, 'Einstellungen'),
-      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleTips(); openSettings(back); } }, handlers.tipsOn() ? 'Tipps ausschalten' : 'Tipps einschalten'),
+      el('h2', {}, m.title),
+      ...m.toggles.map(toggle),
       el('button', { class: 'btn wide', onclick: () => openModal(
         el('h2', {}, 'Tutorial neu starten?'),
         el('p', {}, 'Das Tutorial beginnt mit einer neuen Partie. Dein aktueller Spielstand geht verloren.'),
         el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onRestartTutorial(); } }, 'Neue Partie mit Tutorial'),
         el('button', { class: 'btn wide', onclick: () => openSettings(back) }, 'Abbrechen'),
-      ) }, 'Tutorial neu starten'),
-      el('button', { class: 'btn wide', onclick: () => openExport(() => openSettings(back)) }, 'Spielstand exportieren'),
-      el('button', { class: 'btn wide', onclick: () => openImport(() => openSettings(back)) }, 'Spielstand importieren'),
-      el('button', { class: 'btn wide', onclick: () => { handlers.onToggleDev(); showToast(handlers.devOn() ? 'Entwickler-Anzeige an' : 'Entwickler-Anzeige aus'); } }, 'Entwickler-Anzeige ein/aus'),
-      el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
+      ) }, m.tutorial),
+      el('p', { class: 'ctl-label set-head' }, m.save.head),
+      el('div', { class: 'title-row' }, ...m.save.buttons.map((b) => el('button', { class: 'btn', onclick: save[b.id] }, b.label))),
+      el('button', { class: 'btn wide set-back', onclick: back }, m.back),
     );
   }
 

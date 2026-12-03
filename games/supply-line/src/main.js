@@ -12,6 +12,7 @@ import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
+import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { waveProgress, leadEnemy, forecastLine, forecastLevel, needBar, livesCause, livesLeft, FORECAST_OK_HINT } from './wavebar.js';
@@ -402,11 +403,12 @@ const ui = createUI(document.getElementById('ui'), {
   matchRunning: () => !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
   onRestartTutorial: () => newGame(true),
   tipsOn: () => meta.tipsOn,
+  // Clean-Pass 2026-12-03: the switch shows the state, no toast.
   onToggleTips() {
     meta.tipsOn = !meta.tipsOn;
     saver.saveMeta(meta);
-    ui.showToast(meta.tipsOn ? 'Tipps sind an' : 'Tipps sind aus');
   },
+  settingsModel: () => settingsModel({ tipsOn: meta.tipsOn, devAllowed: devAllowed(location.search), devOn }),
   onTipClose(id) { markTipSeen(id); },
   goalText(g) {
     const start = level(state.difficulty).lives;

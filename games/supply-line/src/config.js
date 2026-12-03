@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.11',
+  version: '0.78.12',
 };
 
 export const CONFIG = {
@@ -794,6 +794,19 @@ export const CONFIG = {
     pic: { h: 78, gate: 4.5, gateTiles: 1.1, hqMin: 9, pathMin: 2.5 },
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
+  // QA 2026-12-03 (Clean-Pass Einstellungen): switches show their state, save code under its own line,
+  // the developer overlay only with ?dev in the address.
+  settings: {
+    title: 'Einstellungen',
+    on: 'An',
+    off: 'Aus',
+    toggles: { tips: 'Tipps', dev: 'Entwickler-Anzeige' },
+    tutorial: 'Tutorial neu starten',
+    saveHead: 'Spielstand',
+    save: { export: 'Exportieren', import: 'Importieren' },
+    back: 'Zurück',
+    devParam: 'dev',
+  },
   menu: {
     zoom: 1.05,
     drift: { tilesX: 7, tilesY: 3.5, speed: 0.045 }, // amplitude in tiles, radians per second
