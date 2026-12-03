@@ -2,6 +2,18 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-03 01:57 – v0.77.2, Endlos nach der Kampagne, Modifikatoren der Codex-Spur (SLC-001) simuliert
+
+| Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`, Hauptbot + `spend`, Seeds 1–5 gleich) | Ergebnis | Befund |
+|---|---|---|
+| passiv Leicht / Normal · Hauptbot Leicht / Normal / Eisern | N W4 / N W3 · S 30 auf allen 5 / 20 · 15 · 19 · 15 · 13 / 10 · 5 · 9 · 5 · 3 ♥, 17,7–27,4 Min. | unverändert, im Ziel (Leicht Eisen 17,7 Min. knapp kurz) |
+| Endlos-Wellen nach dem Sieg: Normal / Leicht / Eisern / Normal + alle 15 Talente | +6 · 16 · 6 · 19 · 13 / +10 · 22 · 8 · 26 · 16 / +4 · 16 · 6 · 16 · 10 / +9 · 22 · 8 · 20 · 16 | Basis für SLC-001; Kohlental und Kupfer kurz (nur Kette A bzw. Tesla) |
+| Endlos: Ende | Kupfer 19 → 0 ♥ in einer Welle (W22, erste Heiler), Messing 15 → 0 ♥ (W32); Rost und Eisen über 3–6 Wellen | Abbruch kommt in den großen Wellen (17, 20, 23 …) |
+| Endlos: Gold / mehr Armbrüste / Stufe 3 frei | Gold +450 je Welle bis 5 000 · 13–49 Armbrüste mehr: Messing +3, Kupfer +1, Rost ±0, Eisen 13 → 10 · Stufe 3: Kupfer +2, Eisen 13 → 10 | Grenze ist der Nachschub, nicht das Gold – Kern-Puzzle hält |
+| Modifikator ab Endlos-Start: schneller +15 % / knapp −25 % / Bosse +40 % / Bauphase −40 % | +4 · 16 · 7 · 16 · 10 / +4 · 14 · 6 · 19 · 10 / +6 · 16 · 6 · 19 · 10 / +4 · 16 · 6 · 19 · 10 | kostet 0–3 Wellen |
+| Modifikator ab Endlos-Start: Depots +30 % / ohne Forschung | +6 · 16 · 6 · 19 · 13 / gleich | keine Wirkung, Faktor ×1,2 / ×1,5 gratis (Vorschlag in `CO_CEO.md`) |
+| Modifikator ab Welle 1: schneller +15 % / +10 % · ohne Forschung · Bauphase −40 % / −25 % | 3 von 5 N / 5 von 5 S (Messing, Eisen 1 ♥) · 3 von 5 N · Eisen N W14 / Eisen N W14 | +15 % zu stark; Eisenkessel reagiert am stärksten |
+
 ## 2026-12-02 11:30 – v0.76.0, Talentbaum je Ast, Kampagne, Hauptbot + `spend` (SL-Agent)
 
 | Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`) | Ergebnis | Befund |
@@ -89,17 +101,3 @@ Befund: Die Klippe kam von der Dichte (40 Läufer im Abstand 0,5 s), nicht von d
 | Kupferschlucht 4 Armbrüste · Rostfluss 4 Depots | S 5 ♥ · S 7 ♥ | echter Verzicht |
 | Eisenkessel `BOTH_E` mit 8 / 9 / 10 / 12 / 14 Türmen | S 2 / 15 / 17 / 6 / 13 ♥ | Ergebnis springt stark |
 | Gold am Ende ohne `spend` | 472–983 | Ausbau-Gold nötig, sonst verschenkt |
-
-## 2026-12-01 04:57 – v0.53.2, Kampagne Normal, Seeds 1–5 (alle gleich)
-
-| Messung | Ergebnis | Befund |
-|---|---|---|
-| Alle 5 Karten: passiv / Hauptbot + `spend` / `mixed` | N W3 / S (19 · 13 · 19 · 15 · 13 ♥) / N W10–14 | unverändert seit v0.50.5, Dauer 22–28 Min. |
-| 1. Lebensverlust (Hauptbot) | Kohlental W10 · Messing W10 · Kupfer W7 · Rost W7 · Eisen W8 | Druck kommt in der zweiten Hälfte |
-| Meisterstufe erforscht (Liste / direkt nach Sparmunition) | nie–W15 / W11 · W14 · W12 · W13 · W14 | zu spät für Stufe 3 |
-| Meisterstufe früh: Leben Kohlental / Rost / Eisen | 19 → 18 · 15 → 14 · 13 → 10 ♥ | Forschung ohne Nutzen (Auftrag) |
-| Stufe 3 an 2 Armbrüsten (Meisterstufe 70 FP, Stufe 3 −35 %) | bezahlt erst W13–14, Leben ± Rauschen | Gold ist der Engpass |
-| Messingküste `SOLID_M`: Stufe ≤ 2 / ≤ 1 | S 13 ♥ / S 13 ♥ | Herausforderung ohne Verzicht |
-| Klassisch Kohlental `LAB_K`: ohne / mit Scharfschütze + Kadenz an 4 Armbrüsten | N W20 / N W24 | Stufe 3 wirkt in langen Partien |
-
-Befund: Stufe 3 gehört in Klassisch, nicht in die Kampagne (Auftrag). Korrektur zu 01:57: Die Zeile „Stufe 3 ab Welle 11“ nutzte Gold, das der Bot ohne Stufe 3 nicht hat. Bolzenhagel als Falle ist nicht belegt.
