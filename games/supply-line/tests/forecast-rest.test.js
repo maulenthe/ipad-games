@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { livesLeft } from '../src/wavebar.js';
+import { livesLeft, forecastHead, barLevel } from '../src/wavebar.js';
 import { CONFIG } from '../src/config.js';
 
 test('Prognose nennt die Leben, die bleiben – rot ab höchstens 2', () => {
@@ -18,11 +18,29 @@ test('Kein Rest ohne Verlust und bei Niederlage (dort sagt der Titel es schon)',
   assert.equal(livesLeft(null, 10), null);
 });
 
-test('Die Vorschau zeigt den Rest in beiden Formen der Nachschub-Zeile', () => {
+test('Clean-Pass (Art, Kohlental W12): der Kopf nennt den Rest in einer Zeile, keine eigene Zeile mehr', () => {
+  assert.equal(forecastHead({ lives: 16 }, 20), 'Prognose: 4 von 20 ♥ bleiben');
+  assert.equal(forecastHead({ lives: 0, ok: true }, 20), 'Prognose: Nachschub reicht');
+  assert.equal(forecastHead({ lives: 20, fatal: true }, 20), 'Prognose: Niederlage');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.equal((ui.match(/\.\.\.restEl\(supply\.rest\)/g) || []).length, 2);
-  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-  assert.match(css, /\.chip\.supply small\.rest\.tight \{ color: var\(--danger\); font-weight: 700; \}/);
+  assert.doesNotMatch(ui, /restEl/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /rest: livesLeft\(f, st\.lives\)/);
+  assert.match(main, /text: forecastHead\(f, st\.lives\)/);
+});
+
+test('Clean-Pass (Art): der Balken nimmt die Farbe der Prognose, bei Verlust immer Rot', () => {
+  assert.equal(barLevel({ lives: 3, ok: true }), 'low');
+  assert.equal(barLevel({ lives: 3, ok: false, lost: 1 }), 'low');
+  assert.equal(barLevel({ lives: 0, ok: true }), null);
+  assert.equal(barLevel({ lives: 0, ok: false, lost: 1 }), CONFIG.preview.forecastLowShare > 1 ? 'fair' : 'low');
+  assert.equal(barLevel({ lives: 0, ok: false, lost: 50 }), 'low');
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.need-bar\.lv-low \.nb-track \.made \{ background: var\(--danger\); \}/);
+});
+
+test('Clean-Pass (Art): bei Munitionsmangel steht „Türme N % leer“ nur hinter „Details“', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /cause: f\.ok \? cause : null, detail: f\.ok \? null : cause/);
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /const extra = \[detailChip, strChip/);
 });

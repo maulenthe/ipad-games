@@ -30,7 +30,7 @@ test('main, ui and css: fit check each frame, one-line form', () => {
   assert.match(main, /ui\.setToolFit\(\(x, y, w, h\) => coversBuildable\(x, y, w, h, screenTile, canBuildTool\), !!ghost\?\.pinned\)/);
   assert.match(main, /ui\.setConfirm\(confirmSpot\(\)\);\n\s+toolFit\(\);/);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /el\('i', \{ class: 'pm' \}, ' pro Minute'\)/);
+  assert.match(ui, /el\('i', \{ class: 'pm' \}, t\(' pro Minute'\)\)/);
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.tool-info\.slim > span \{ display: none; \}/);
   assert.match(css, /\.tool-info\.slim \.bal-head \.pm, \.tool-info\.slim \.bal-row, \.tool-info\.slim \.bal-note/);

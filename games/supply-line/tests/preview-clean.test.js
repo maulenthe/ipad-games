@@ -27,7 +27,7 @@ test('„In Reichweite“ stands in the preview only when it asks for a step', (
   assert.equal(previewCoverShown({ low: false, level: 'fair' }, { advice: 'crossbow', gold: null }), true);
   assert.equal(previewCoverShown({ low: false, level: 'fair' }, { advice: null, gold: { gold: 90 } }), true);
   // Strength and enemy growth wait behind the same details button as in the tower panel.
-  assert.match(ui, /const extra = \[strChip, coverAct \? null : coverChip\]/);
+  assert.match(ui, /const extra = \[detailChip, strChip, coverAct \? null : coverChip\]/);
   assert.match(ui, /class: 'btn pmore', 'aria-expanded'/);
   assert.match(PREVIEW_MORE.closed, /^Details/);
   assert.match(css, /\.preview \.btn\.pmore \{ pointer-events: auto;/);
