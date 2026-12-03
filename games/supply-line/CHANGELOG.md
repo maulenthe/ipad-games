@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.84.0 – 2026-12-03 · Englisch, Schritt 4: Tipps und Warnungen
+- **Tipps und Warnungen sprechen Englisch:** „One crossbow without bolts“, „Network too slow: 2 crossbows empty“, „Front breaking: 3 through“ und alle Tipps („Tip: Build a lab …“) mit den Orten jeder Karte.
+- Der Rat dazu ist übersetzt: fehlende Glieder („Build a sawmill for wood“), zu wenig Munition („Not enough bolts: build a workshop“), Depot und HQ („Upgrade the HQ“), Gegen-Rat je Gegner („build crossbows with “Pierce”“).
+- Gegner heißen auf Englisch Runner, Swarm, Armored beetle, Flyer, Shield bearer, Healer, Steam colossus und Iron leviathan.
+- Weiter nur zum Ansehen mit `?lang=en`. Für Spieler bleibt alles auf Deutsch, bis jeder Bildschirm übersetzt ist.
+
 ## v0.83.0 – 2026-12-03 · Herausforderungen vor dem Start
 - **Gewonnene Karten bieten optionale Herausforderungen.** Hat eine Karte auf dieser Schwierigkeit schon einen Stern, steht in der Kartenwahl „Herausforderungen: keine ›“. Ein Tap zeigt sechs Regeln mit ihrer Wirkung in Zahlen und ihrem Punktefaktor, darunter den gemeinsamen Faktor.
 - Die Regeln gelten ab Welle 1 und im Endlosspiel. Oben in der Kopfleiste zeigen kleine Symbole und der Faktor, welche Regeln aktiv sind.

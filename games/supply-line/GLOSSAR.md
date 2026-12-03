@@ -136,8 +136,8 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Rufbonus** | Call bonus | Gold für das Rufen einer Welle: 10 % des Wellenwerts + 1 Gold je gesparte Sekunde. | Frühstartbonus |
 | **Stärke** | Strength | Summe der Lebenspunkte aller Gegner einer Welle. Die Wellenvorschau zeigt sie im Vergleich zur letzten Welle („Stärke ×1,4“). | Härte, Power |
 | **Wellenbonus** | Wave bonus | Gold am Ende jeder Welle. | Rundenbonus |
-| **Gegner** | Enemy | Alles, was den Pfad entlangläuft oder -fliegt: Läufer, Schwarm, Panzerkäfer, Flieger, Schildträger, Heiler. | Feind, Monster |
-| **Boss** | Boss | Sehr großer Gegner mit Panzerung: Dampfkoloss (Welle 20), Eiserner Leviathan (Welle 40). Lässt beim Tod kleinere Gegner frei. Eine rote Karte kündigt ihn nach der Welle davor an („Ankündigung“) und zeigt seinen Auftritt. | Endgegner (außer im Flavor-Text) |
+| **Gegner** | Enemy (Runner, Swarm, Armored beetle, Flyer, Shield bearer, Healer) | Alles, was den Pfad entlangläuft oder -fliegt: Läufer, Schwarm, Panzerkäfer, Flieger, Schildträger, Heiler. | Feind, Monster |
+| **Boss** | Boss (Steam colossus, Iron leviathan) | Sehr großer Gegner mit Panzerung: Dampfkoloss (Welle 20), Eiserner Leviathan (Welle 40). Lässt beim Tod kleinere Gegner frei. Eine rote Karte kündigt ihn nach der Welle davor an („Ankündigung“) und zeigt seinen Auftritt. | Endgegner (außer im Flavor-Text) |
 | **Heiler** | Healer | Gegner, der andere Gegner in seiner Nähe heilt (nicht sich selbst). | Sanitäter |
 | **Flieger** | Flyer | Gegner in der Luft. Mörser, Minen, Flammen und Brandpfützen treffen ihn nicht. | Flugzeug, Luftgegner |
 | **Schild** | Shield | Schluckt Schaden, bevor ein Schildträger Leben verliert. Panzerung gilt nicht für den Schild. | Barriere |

@@ -1,6 +1,7 @@
 // Banner texts under the HUD: warnings (always) and one-time context tips (STANDARDS §7).
 // Pure: reads the state, never changes it. main.js tracks which tips the player has seen.
 import { CONFIG } from './config.js';
+import { t, low } from './i18n.js';
 import { def, centerOf } from './sim/network.js';
 import { findTarget } from './sim/combat.js';
 import { towerStats, towerRange, tiersOf } from './sim/towers.js';
@@ -9,12 +10,18 @@ import { counterTip, counterShort } from './sim/stats.js';
 import { learnBlock, learnStages } from './sim/learn.js';
 import { chainAdvice, dryStep, deliveryStuck, ACT_NET } from './netplan.js';
 
+// [tower, head (n towers), fallback step] – German source texts, English through t() (lang/en.js).
 const DRY = [
-  ['crossbow', (n) => `⚠ ${n === 1 ? 'Eine Armbrust hat' : `${n} Armbrüste haben`} keine Bolzen. Baue mehr Sägewerke und Bolzenwerkstätten.`],
-  ['mortar', (n) => `⚠ ${n === 1 ? 'Ein Dampfmörser hat' : `${n} Dampfmörser haben`} keine Granaten. Baue mehr Minen, Zechen, Schmelzen und Gießereien.`],
-  ['tesla', (n) => `⚠ ${n === 1 ? 'Eine Tesla-Spule hat' : `${n} Tesla-Spulen haben`} keine Spulen. Baue mehr Kupferminen und Wickeleien.`],
-  ['flamer', (n) => `⚠ ${n === 1 ? 'Ein Flammenwerfer hat' : `${n} Flammenwerfer haben`} kein Brandöl. Baue mehr Ölpumpen und Raffinerien.`],
+  ['crossbow', (n) => (n === 1 ? t('Eine Armbrust hat keine Bolzen') : t('{n} Armbrüste haben keine Bolzen', { n })),
+    t('Baue mehr Sägewerke und Bolzenwerkstätten.')],
+  ['mortar', (n) => (n === 1 ? t('Ein Dampfmörser hat keine Granaten') : t('{n} Dampfmörser haben keine Granaten', { n })),
+    t('Baue mehr Minen, Zechen, Schmelzen und Gießereien.')],
+  ['tesla', (n) => (n === 1 ? t('Eine Tesla-Spule hat keine Spulen') : t('{n} Tesla-Spulen haben keine Spulen', { n })),
+    t('Baue mehr Kupferminen und Wickeleien.')],
+  ['flamer', (n) => (n === 1 ? t('Ein Flammenwerfer hat kein Brandöl') : t('{n} Flammenwerfer haben kein Brandöl', { n })),
+    t('Baue mehr Ölpumpen und Raffinerien.')],
 ];
+const dryHead = (d, n) => `⚠ ${d[1](n)}`;
 
 // SL-041: deliveryStuck moved to netplan.js (one step for banner, warning and report); kept here for old imports.
 export { deliveryStuck };
@@ -44,8 +51,8 @@ export function shortDry(type, n, net = false) {
   const d = def(type);
   const name = n === 1 ? (CONFIG.dryWarning.one[type] ?? `Ein ${d.name}`) : `${n} ${CONFIG.breach.plural[type] ?? d.name}`;
   // The ammo is there, the network is slow: „Netz zu langsam: 2 Armbrüste leer“.
-  if (net) return `Netz zu langsam: ${n === 1 ? `1 ${name.split(' ').slice(1).join(' ')}` : name} leer`;
-  return `${name} ohne ${CONFIG.goods[d.tower.ammo].name}`;
+  if (net) return t('Netz zu langsam: {what} leer', { what: n === 1 ? `1 ${name.split(' ').slice(1).join(' ')}` : name });
+  return t('{name} ohne {good}', { name, good: low(CONFIG.goods[d.tower.ammo].name) });
 }
 
 // QA 2026-12-01: second line of the warning on the map – what to build, at most 32 characters.
@@ -55,7 +62,7 @@ export function shortDry(type, n, net = false) {
  */
 export function actDry(type, state = null) {
   const chain = state ? chainAdvice(state, def(type).tower.ammo) : null;
-  return chain?.act ?? `Baue mehr Fabriken für ${CONFIG.goods[def(type).tower.ammo].name}`;
+  return chain?.act ?? t('Baue mehr Fabriken für {good}', { good: low(CONFIG.goods[def(type).tower.ammo].name) });
 }
 
 /**
@@ -70,21 +77,22 @@ export function warning(state, front = null) {
     const dry = DRY.find(([t]) => t === front.type);
     // SL-041 (QA Eisenkessel W8): the banner names the same cause and step as the wave report (dryStep).
     const step = dryStep(state, front.type, front.towers ?? [], front.offline);
-    const advice = step ? step.text : dry ? dry[1](2).split('. ').slice(1).join('. ') : '';
-    const who = front.enemies === 1 ? 'Ein Gegner zieht' : `${front.enemies} Gegner ziehen`;
+    const advice = step ? step.text : dry ? dry[2] : '';
+    const who = front.enemies === 1 ? t('Ein Gegner zieht') : t('{n} Gegner ziehen', { n: front.enemies });
     // QA 2026-12-01: the short line fits the banner whole („Front bricht: 4 durch“), the second line says what to build.
-    return { kind: 'danger', id: `front:${front.type}`, text: `⚠ Front bricht: ${who} an leeren ${plural} vorbei. ${advice}`.trim(),
-      short: `Front bricht: ${front.enemies} durch`, act: step?.act ?? actDry(front.type), focus: front.towers?.[0] ?? null };
+    return { kind: 'danger', id: `front:${front.type}`, text: `${t('⚠ Front bricht: {who} an leeren {plural} vorbei.', { who, plural })} ${advice}`.trim(),
+      short: t('Front bricht: {n} durch', { n: front.enemies }), act: step?.act ?? actDry(front.type), focus: front.towers?.[0] ?? null };
   }
-  for (const [type, text] of DRY) {
+  for (const d of DRY) {
+    const type = d[0];
     const ids = [];
     for (const b of state.buildings) if (b.type === type && dryMatters(state, b)) ids.push(b.id);
     const n = ids.length;
     if (!n) continue;
     const step = dryStep(state, type, ids);
-    const head = text(n).split('. ')[0];
+    const head = dryHead(d, n);
     const net = step && step.kind !== 'chain';
-    return { kind: 'warn', id: `dry:${type}${net ? ':net' : ''}`, text: step ? `${head}. ${step.text}` : text(n),
+    return { kind: 'warn', id: `dry:${type}${net ? ':net' : ''}`, text: `${head}. ${step ? step.text : d[2]}`,
       short: shortDry(type, n, net), act: step?.act ?? actDry(type), focus: ids[0] };
   }
   return null;
@@ -96,7 +104,7 @@ export function warning(state, front = null) {
  */
 export function newEnemyText(state, type, wave) {
   const e = CONFIG.enemies[type];
-  return `Neu in Welle ${wave}: ${e.name}. ${e.hint} ${counterTip(state, type)}`;
+  return t('Neu in Welle {wave}: {name}. {hint} {counter}', { wave, name: e.name, hint: e.hint, counter: counterTip(state, type) });
 }
 
 /**
@@ -147,7 +155,7 @@ export function tipCandidates(state, tool = null) {
   // Tips that name places exist once per map (Kohlental keeps its old ids).
   const local = (id) => (state.mapId === CONFIG.defaultMap ? id : `${id}:${state.mapId}`);
   if (map.branches?.length && state.wave <= 1 && state.phase === 'build') {
-    out.push({ id: local('routes'), text: `Hier kommen Gegner über ${map.branches.length + 1} Pfade. Wo sich die Pfade vereinen, treffen deine Türme alle Gegner.` });
+    out.push({ id: local('routes'), text: t('Hier kommen Gegner über {n} Pfade. Wo sich die Pfade vereinen, treffen deine Türme alle Gegner.', { n: map.branches.length + 1 }) });
   }
   const has = (type) => state.buildings.some((b) => b.type === type);
   const build = state.phase === 'build';
@@ -156,39 +164,40 @@ export function tipCandidates(state, tool = null) {
     // Clean-Pass 2026-12-03 (QA): a map whose learning card opens the lab already says this – no second tip.
     const labCard = learnStages(state).some((st) => st.opens.includes('lab'));
     if (state.wave >= 3 && state.wave <= 6 && !has('lab') && !labCard) {
-      out.push({ id: 'lab', text: 'Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.' });
+      out.push({ id: 'lab', text: t('Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.') });
     }
     if (!hasTech(state, 'chainB') && techAllowed(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
-      out.push({ id: 'researchB', text: 'Erforsche „Kette B“. Dann baust du Dampfmörser gegen Panzerkäfer.' });
+      out.push({ id: 'researchB', text: t('Erforsche „Kette B“. Dann baust du Dampfmörser gegen Panzerkäfer.') });
     }
     // SL-032: research brought along from earlier maps (campaign.startTech) gets no tip – only the
     // newest chain of the map does, once its learning stage is open.
     const brought = state.rules === 'campaign' ? CONFIG.maps[state.mapId]?.campaign?.startTech ?? [] : [];
     const tipFor = (chain, tower) => hasTech(state, chain) && !has(tower) && !learnBlock(state, tower)
       && (!brought.includes(chain) || brought[brought.length - 1] === chain);
-    if (tipFor('chainB', 'mortar')) out.push({ id: local('chainB'), text: `Kette B ist frei. ${where.chainB}` });
-    if (tipFor('chainD', 'tesla')) out.push({ id: local('chainD'), text: `Kette D ist frei. ${where.chainD}` });
-    if (tipFor('chainC', 'flamer')) out.push({ id: local('chainC'), text: `Kette C ist frei. ${where.chainC}` });
+    if (tipFor('chainB', 'mortar')) out.push({ id: local('chainB'), text: t('Kette B ist frei. {where}', { where: where.chainB }) });
+    if (tipFor('chainD', 'tesla')) out.push({ id: local('chainD'), text: t('Kette D ist frei. {where}', { where: where.chainD }) });
+    if (tipFor('chainC', 'flamer')) out.push({ id: local('chainC'), text: t('Kette C ist frei. {where}', { where: where.chainC }) });
     if (state.wave >= 4 && state.wave <= 9) {
       const towers = state.buildings.filter((b) => def(b.type).tower);
       if (towers.length && !towers.some((b) => tiersOf(b)[0] + tiersOf(b)[1] > 0)) {
-        out.push({ id: 'upgrade', text: 'Tippe auf einen Turm und baue ihn aus. Jeder Turm hat 2 Ausbaulinien.' });
+        out.push({ id: 'upgrade', text: t('Tippe auf einen Turm und baue ihn aus. Jeder Turm hat 2 Ausbaulinien.') });
       }
     }
   }
   // SL-014: Wartungshalle – once researched, and on the first build (mode choice + iron).
   if (has('servicehall')) {
     const M = CONFIG.buildings.servicehall.service.modes;
-    out.push({ id: 'service', text: `Die Wartungshalle braucht Eisen. Tippe auf sie und wähle ${M.rapid.name} (+${Math.round((M.rapid.rate - 1) * 100)} % Feuerrate) oder ${M.save.name} (−${Math.round((1 - M.save.ammo) * 100)} % Munition).` });
+    out.push({ id: 'service', text: t('Die Wartungshalle braucht Eisen. Tippe auf sie und wähle {rapid} (+{rate} % Feuerrate) oder {save} (−{ammo} % Munition).',
+      { rapid: M.rapid.name, rate: Math.round((M.rapid.rate - 1) * 100), save: M.save.name, ammo: Math.round((1 - M.save.ammo) * 100) }) });
   } else if (build && !tool && hasTech(state, 'service')) {
-    out.push({ id: 'serviceFree', text: 'Wartung ist frei. Baue eine Wartungshalle zwischen mehrere Türme, denn sie wirkt auf alle Türme im Umkreis.' });
+    out.push({ id: 'serviceFree', text: t('Wartung ist frei. Baue eine Wartungshalle zwischen mehrere Türme, denn sie wirkt auf alle Türme im Umkreis.') });
   }
   // First steps (for players who skipped the tutorial).
   if (state.wave <= 2) {
-    if (!has('sawmill')) out.push({ id: local('sawmill'), text: `Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder ${where.forest}.` });
-    else if (!has('boltshop')) out.push({ id: 'boltshop', text: 'Baue eine Werkstatt (Bolzenwerkstatt). Sie macht aus 1 Holz 3 Bolzen.' });
-    else if (!has('crossbow')) out.push({ id: 'crossbow', text: 'Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.' });
-    else if (build && state.wave < 2 && !tool) out.push({ id: 'call', text: 'Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.' });
+    if (!has('sawmill')) out.push({ id: local('sawmill'), text: t('Baue ein Sägewerk auf Wald. Wald sind die dunkelgrünen Felder {where}.', { where: where.forest }) });
+    else if (!has('boltshop')) out.push({ id: 'boltshop', text: t('Baue eine Werkstatt (Bolzenwerkstatt). Sie macht aus 1 Holz 3 Bolzen.') });
+    else if (!has('crossbow')) out.push({ id: 'crossbow', text: t('Baue Armbrüste am Pfad. Das Netz liefert ihnen die Bolzen.') });
+    else if (build && state.wave < 2 && !tool) out.push({ id: 'call', text: t('Rufe die Welle früher, dann bekommst du Rufbonus. Deine Fabriken haben dann weniger Zeit für Bolzen.') });
   }
   return out;
 }
@@ -209,7 +218,7 @@ export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet 
   // the general tip „Tippe auf einen Turm und baue ihn aus“ waits (LOSS_QUIET), so one advice stands, not two.
   const tip = tipCandidates(state, tool).find((t) => !seen[t.id] && !(loss && LOSS_QUIET.includes(t.id)));
   if (!tip) return null;
-  return { kind: 'tip', id: tip.id, text: tip.id.startsWith('enemy:') ? tip.text : `Tipp: ${tip.text}` };
+  return { kind: 'tip', id: tip.id, text: tip.id.startsWith('enemy:') ? tip.text : t('Tipp: {text}', { text: tip.text }) };
 }
 
 /**

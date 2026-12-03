@@ -2,6 +2,7 @@
 // production building, the hint shows how many units of the ammo the network makes per minute and how
 // many the towers need in a fight – now and with the new building. Pure, no DOM.
 import { CONFIG } from '../config.js';
+import { t, low, indef } from '../i18n.js';
 import { def, getNetwork } from './network.js';
 import { recipeTime, ammoUse } from './tech.js';
 import { towerStats, statsFor, tiersOf } from './towers.js';
@@ -205,20 +206,21 @@ export function balanceLevel(b) {
 export function fixAdvice(state, good, made, need) {
   const fix = fixFor(state, good, [], made, need - made);
   if (!fix?.types.length) return null;
-  const name = CONFIG.goods[good].name;
+  const name = low(CONFIG.goods[good].name);
   const out = { types: fix.types, counts: fix.counts, cost: fix.cost, gain: fix.gain };
   if (fix.counts.some((n) => n > 1)) {
     const parts = fix.types.map((t, i) => fixPart(t, fix.counts[i]));
     const lack = fix.cost - Math.floor(state.gold ?? 0);
-    const price = lack > 0 ? `${fix.cost} Gold, fehlen ${lack}` : `${fix.cost} Gold`;
-    const hint = `Zu wenig ${name}: ${parts.join(', ')} (${price})`;
-    const act = `Mehr ${name}: ${parts.join(' ')}`;
+    const price = lack > 0 ? t('{cost} Gold, fehlen {lack}', { cost: fix.cost, lack }) : t('{cost} Gold', { cost: fix.cost });
+    const hint = t('Zu wenig {good}: {parts} ({price})', { good: name, parts: parts.join(', '), price });
+    const act = t('Mehr {good}: {parts}', { good: name, parts: parts.join(' ') });
     return { ...out, act: act.length <= 32 ? act : parts.join(' '), hint, text: `${hint}.` };
   }
-  const names = fix.types.map((t) => def(t).short ?? def(t).name);
-  const one = fix.types.length === 1 ? `${CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine'} ${names[0]}` : names.join(' + ');
-  const hint = `Zu wenig ${name}: baue ${one}`;
-  const act = hint.length <= 32 ? hint : `Mehr ${name}: baue ${one}`.length <= 32 ? `Mehr ${name}: baue ${one}` : `Baue ${one}`;
+  const names = fix.types.map((x) => low(def(x).short ?? def(x).name));
+  const one = fix.types.length === 1 ? indef(names[0], CONFIG.missingLink.neuter.includes(fix.types[0]) ? 'ein' : 'eine') : names.join(' + ');
+  const hint = t('Zu wenig {good}: baue {one}', { good: name, one });
+  const more = t('Mehr {good}: baue {one}', { good: name, one });
+  const act = hint.length <= 32 ? hint : more.length <= 32 ? more : t('Baue {one}', { one });
   return { ...out, act, hint, text: `${hint}.` };
 }
 
@@ -293,22 +295,25 @@ export function linkAdvice(link) {
   const d = CONFIG.buildings[link.maker];
   const neuter = L.neuter.includes(link.maker);
   const good = CONFIG.goods[link.good].name;
-  const short = d.short ?? d.name;
+  const short = low(d.short ?? d.name);
+  const name = low(d.name);
   if (link.offline) {
     return {
-      lack: `${good} kommt nicht an`,
-      act: `Baue ein Depot ${neuter ? 'am' : 'an der'} ${short}`,
-      text: `${neuter ? 'Dein' : 'Deine'} ${d.name} liegt außerhalb des Netzes. Baue ein Depot ${neuter ? 'am' : 'an der'} ${short}.`,
+      lack: t('{good} kommt nicht an', { good }),
+      act: neuter ? t('Baue ein Depot am {short}', { short }) : t('Baue ein Depot an der {short}', { short }),
+      text: neuter ? t('Dein {name} liegt außerhalb des Netzes. Baue ein Depot am {short}.', { name, short })
+        : t('Deine {name} liegt außerhalb des Netzes. Baue ein Depot an der {short}.', { name, short }),
     };
   }
-  const lack = `${good} ${L.plural.includes(link.good) ? 'fehlen' : 'fehlt'}`;
-  const where = d.terrain && L.terrain[d.terrain] ? ` auf ${L.terrain[d.terrain]}` : '';
-  const build = `Baue ${neuter ? 'ein' : 'eine'} ${d.name}${where}.`;
+  const lack = L.plural.includes(link.good) ? t('{good} fehlen', { good }) : t('{good} fehlt', { good });
+  const where = d.terrain && L.terrain[d.terrain] ? ` ${t('auf {terrain}', { terrain: L.terrain[d.terrain] })}` : '';
+  const art = neuter ? 'ein' : 'eine';
+  const build = t('Baue {one}{where}.', { one: indef(name, art), where });
   return {
     lack,
-    none: `Du hast ${neuter ? 'kein' : 'keine'} ${d.name}.`,
+    none: neuter ? t('Du hast kein {name}.', { name }) : t('Du hast keine {name}.', { name }),
     build,
-    act: `Baue ${neuter ? 'ein' : 'eine'} ${short} für ${good}`,
+    act: t('Baue {one} für {good}', { one: indef(short, art), good: low(good) }),
     text: `${lack}. ${build}`,
   };
 }

@@ -18,6 +18,16 @@ export function tr(lang, de, vals) {
   return fill(lang === 'en' ? (EN.text[de] ?? de) : de, vals);
 }
 
+/** A building or good name inside an English sentence in lower case („2 crossbows without bolts“); German keeps it. */
+export function low(word) {
+  return LANG === 'en' ? String(word).toLowerCase() : word;
+}
+
+/** Name with its indefinite article: en „a sawmill“ / „an ore mine“, de „<de> Sägewerk“ (de = ein, eine). */
+export function indef(name, de) {
+  return LANG === 'en' ? `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}` : `${de} ${name}`;
+}
+
 /** Text in the language of this page view (see tr). */
 export function t(de, vals) {
   return tr(LANG, de, vals);

@@ -1,6 +1,7 @@
 // Network planning (SL-023): what a new depot adds, where a depot pays off, and where a tower's ammo comes from.
 // Pure view data (no DOM, no state change). main.js feeds it to render.js and ui.js.
 import { CONFIG } from './config.js';
+import { t } from './i18n.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, supplyClear } from './sim/map.js';
 import { def, centerOf, getNetwork, networkWith, netRadius } from './sim/network.js';
 import { talentAdd, buildCost } from './sim/talents.js';
@@ -94,17 +95,18 @@ export function depotGain(state, type, col, row) {
 
 /** Short text for the placement label: "+14 Felder · 3 am Pfad · Erz neu". */
 export function gainLabel(gain) {
-  if (!gain.connected) return 'Nicht mit dem HQ verbunden';
-  const parts = [`+${gain.count} Felder`];
-  if (gain.pathSpots) parts.push(`${gain.pathSpots} Turmplätze`);
+  if (!gain.connected) return t('Nicht mit dem HQ verbunden');
+  const parts = [t('+{n} Felder', { n: gain.count })];
+  if (gain.pathSpots) parts.push(t('{n} Turmplätze', { n: gain.pathSpots }));
   // CEO 2026-11-30: name every resource field the depot adds ("2 Wald"), new kinds with "neu".
-  for (const [n, k] of Object.entries(gain.resources)) parts.push(`${k} ${RES_LABEL[n] ?? n}${gain.newResources.includes(n) ? ' neu' : ''}`);
+  for (const [n, k] of Object.entries(gain.resources)) parts.push(`${k} ${resLabel(n)}${gain.newResources.includes(n) ? ` ${t('neu')}` : ''}`);
   const towers = gain.online.filter((o) => o.tower).length;
-  if (towers) parts.push(`${towers} ${towers === 1 ? 'Turm' : 'Türme'} versorgt`);
+  if (towers) parts.push(towers === 1 ? t('1 Turm versorgt') : t('{n} Türme versorgt', { n: towers }));
   return parts.join(' · ');
 }
 
-const RES_LABEL = { forest: 'Wald', ore: 'Erz', coal: 'Kohle', oil: 'Öl', copper: 'Kupfer' };
+const RES_LABEL = { forest: t('Wald'), ore: t('Erz'), coal: t('Kohle'), oil: t('Öl'), copper: t('Kupfer') };
+const resLabel = (n) => RES_LABEL[n] ?? n;
 
 /**
  * Up to P.suggestions good spots for a new depot (SL-023), best first:
@@ -177,11 +179,11 @@ export function depotSuggestions(state, type = 'depot') {
 
 /** Text for a suggestion marker. */
 export function suggestionText(s) {
-  if (s.reason === 'online') return `Verbindet ${s.online} Gebäude`;
-  if (s.reason === 'resource') return `${RES_LABEL[s.res] ?? s.res} · +${s.tiles} Felder`;
+  if (s.reason === 'online') return t('Verbindet {n} Gebäude', { n: s.online });
+  if (s.reason === 'resource') return `${resLabel(s.res)} · ${t('+{n} Felder', { n: s.tiles })}`;
   // CEO 2026-11-30: resource fields next to the tower spots show why one suggestion beats another.
-  if (s.reason === 'path') return [`${s.spots} Turmplätze`, ...Object.entries(s.resTiles ?? {}).map(([n, k]) => `${k} ${RES_LABEL[n] ?? n}`)].join(' · ');
-  return `+${s.tiles} Felder`;
+  if (s.reason === 'path') return [t('{n} Turmplätze', { n: s.spots }), ...Object.entries(s.resTiles ?? {}).map(([n, k]) => `${k} ${resLabel(n)}`)].join(' · ');
+  return t('+{n} Felder', { n: s.tiles });
 }
 
 const LOAD_RANK = { ok: 0, busy: 1, full: 2 };
@@ -205,7 +207,7 @@ export function supplyText(sr) {
   const word = n === 1 ? 'Depot' : 'Depots';
   let way;
   if (n) way = `${n} ${word}${viaHq && sr.src.type !== 'hq' ? ' + HQ' : ''}`;
-  else way = viaHq && sr.src.type !== 'hq' ? 'über das HQ' : 'direkt';
+  else way = viaHq && sr.src.type !== 'hq' ? t('über das HQ') : t('direkt');
   const source = `${def(sr.src.type).short ?? def(sr.src.type).name} · ${way}`;
   let bottleneck = null;
   let short = null;
@@ -213,10 +215,10 @@ export function supplyText(sr) {
   if (sr.bottleneck) {
     const name = nodeName(sr.bottleneck);
     level = sr.level === 'full' ? 'full' : 'busy';
-    const state = `${name} ${level === 'full' ? 'überlastet' : 'ausgelastet'}`;
-    bottleneck = `${state} · ${name} ausbauen`;
+    const state = level === 'full' ? t('{name} überlastet', { name }) : t('{name} ausgelastet', { name });
+    bottleneck = `${state} · ${t('{name} ausbauen', { name })}`;
     // QA 2026-12-02 (panel height): the step alone – the tower panel row „Engpass“ (red/orange) names the problem.
-    short = `${name} ausbauen`;
+    short = t('{name} ausbauen', { name });
   }
   return { source, bottleneck, short, level };
 }
@@ -269,11 +271,11 @@ export function supplyAdvice(state, check) {
  */
 export function depotAdvice(state) {
   const lim = buildLimit(state, 'depot');
-  if (lim?.full) return `Depots ${lim.value} von ${lim.n} · versetze ein Depot nahe den Türmen`;
+  if (lim?.full) return t('Depots {v} von {n} · versetze ein Depot nahe den Türmen', { v: lim.value, n: lim.n });
   const cost = buildCost(state, 'depot');
   const lack = cost - Math.floor(state.gold ?? 0);
-  const parts = ['+1 Depot nahe den Türmen', lack > 0 ? `${cost} Gold, fehlen ${lack}` : `${cost} Gold`];
-  if (lim) parts.push(`noch ${lim.n - lim.value} von ${lim.n} frei`);
+  const parts = [t('+1 Depot nahe den Türmen'), lack > 0 ? t('{cost} Gold, fehlen {lack}', { cost, lack }) : t('{cost} Gold', { cost })];
+  if (lim) parts.push(t('noch {free} von {n} frei', { free: lim.n - lim.value, n: lim.n }));
   return parts.join(' · ');
 }
 
@@ -319,10 +321,10 @@ export function supplyStep(state, check) {
   const st = b ? supplyText(supplyRoute(state, b)) : null;
   if (st?.bottleneck) return { kind: 'node', text: st.bottleneck };
   // Nothing measured: a short gap is mostly new towers still filling up; a long one is a long way.
-  if (check.level === 'fair') return { kind: 'fair', text: 'Kurz leer: rufe, wenn die Türme voll sind' };
+  if (check.level === 'fair') return { kind: 'fair', text: t('Kurz leer: rufe, wenn die Türme voll sind') };
   // SL-041: a tower next to its node has no long way – a depot there changes nothing, a larger node does.
   const home = b ? homeNode(state, b) : null;
-  if (home) return { kind: 'node', text: `${nodeName(home)} liefert zu langsam · ${nodeName(home)} ausbauen` };
+  if (home) return { kind: 'node', text: t('{name} liefert zu langsam · {name} ausbauen', { name: nodeName(home) }) };
   return { kind: 'depot', text: depotAdvice(state) };
 }
 
@@ -356,13 +358,13 @@ export function homeNode(state, b) {
   return /^Höchste Stufe/.test(checkDepotUpgrade(state, home).reason ?? '') ? null : home;
 }
 
-const OFF_NET_TEXT = 'Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.';
-const SLOW_NET_TEXT = 'Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.';
-export const ACT_NET = 'Baue ein Depot nahe den Türmen';
+const OFF_NET_TEXT = t('Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.');
+const SLOW_NET_TEXT = t('Der Vorrat ist da, aber das Netz liefert zu langsam. Baue ein Depot nahe den Türmen oder baue ein Depot aus.');
+export const ACT_NET = t('Baue ein Depot nahe den Türmen');
 
 /** „das HQ“ / „das Depot“ for the step texts. */
 function nodeArticle(b) {
-  return b.type === 'hq' ? 'das HQ' : 'das Depot';
+  return b.type === 'hq' ? t('das HQ') : t('das Depot');
 }
 
 /**
@@ -390,7 +392,7 @@ export function dryStep(state, type, ids = [], offline = false) {
   if (node && /^Höchste Stufe/.test(checkDepotUpgrade(state, node).reason ?? '')) node = null;
   if (node) {
     const who = nodeArticle(node);
-    return { kind: 'node', act: `Baue ${who} aus`, text: `Der Vorrat ist da, aber ${who} liefert zu langsam. Baue ${who} aus.`, node: node.id };
+    return { kind: 'node', act: t('Baue {who} aus', { who }), text: t('Der Vorrat ist da, aber {who} liefert zu langsam. Baue {who} aus.', { who }), node: node.id };
   }
   if (deliveryStuck(state, type)) return { kind: 'net', act: ACT_NET, text: SLOW_NET_TEXT };
   return null;
@@ -408,7 +410,7 @@ export function breachStep(state, report) {
   const node = step.node != null ? state.buildings.find((b) => b.id === step.node) : null;
   return {
     ...report,
-    title: step.kind === 'node' ? 'Durchbruch: Netz zu langsam' : report.title,
+    title: step.kind === 'node' ? t('Durchbruch: Netz zu langsam') : report.title,
     icon: node ? node.type : report.icon,
     text: `${report.slow.head} ${step.text}`,
     node: node ? node.id : null,
