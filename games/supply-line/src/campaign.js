@@ -174,8 +174,28 @@ export function openStars(marks, hasChallenge = true) {
  * won on any difficulty. It forgives (CONFIG.tutorial.guided): the countdown waits, the preview names the build step.
  */
 export function isGuided(stars, state) {
+  const D = CONFIG.difficulty;
   return state.rules === 'campaign' && !state.endless && state.mapId === CONFIG.tutorialMap
-    && state.difficulty === CONFIG.difficulty.default && !Object.keys(stars ?? {}).length;
+    && (state.difficulty === D.default || state.difficulty === D.first) && !Object.keys(stars ?? {}).length;
+}
+
+/**
+ * CEO 2026-12-03 (Erstspieler-Pass): the difficulty the main menu and the campaign start with. Until the first
+ * victory on any map it is CONFIG.difficulty.first (Leicht), unless the player chose a level (meta.diffChosen).
+ * After that it is the chosen level (meta.difficulty) as before.
+ */
+export function menuDifficulty(meta) {
+  if (!meta.diffChosen && !Object.keys(meta.stars ?? {}).length) return CONFIG.difficulty.first;
+  return level(meta.difficulty ?? CONFIG.difficulty.default).id;
+}
+
+/**
+ * Difficulty of the „Weiter“ button after a victory. A player who never chose a level goes on with the menu level
+ * (after the first victory on Leicht that is Normal: `up` is true, the button names it). Otherwise the match level.
+ */
+export function nextDifficulty(meta, matchDifficulty) {
+  const id = meta.diffChosen ? matchDifficulty : menuDifficulty(meta);
+  return { id, up: id !== matchDifficulty };
 }
 
 /** Sum of stars on one difficulty and the maximum (main menu). */

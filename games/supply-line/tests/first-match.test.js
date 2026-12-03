@@ -5,19 +5,21 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
-import { isGuided } from '../src/campaign.js';
+import { isGuided, menuDifficulty, nextDifficulty } from '../src/campaign.js';
+import { titleButtons } from '../src/titleview.js';
 import { showsAdvice } from '../src/wavebar.js';
 
 const match = (map, diff, rules = 'campaign') => createState(1, map, diff, rules);
 const won = { kohlental: { normal: { win: true, lives: false, challenge: false } } };
 
-test('guided: only the tutorial map on the default difficulty while no map is won', () => {
+test('guided: only the tutorial map on the default or first difficulty while no map is won', () => {
   assert.equal(isGuided({}, match(CONFIG.tutorialMap, 'normal')), true);
   assert.equal(isGuided(undefined, match(CONFIG.tutorialMap, 'normal')), true);
   assert.equal(isGuided(won, match(CONFIG.tutorialMap, 'normal')), false, 'after the first victory Normal is Normal');
   assert.equal(isGuided({ messingkueste: { easy: { win: true } } }, match(CONFIG.tutorialMap, 'normal')), false, 'a win on any map and difficulty');
   assert.equal(isGuided({}, match(CONFIG.tutorialMap, 'iron')), false, 'Eisern is never softened');
-  assert.equal(isGuided({}, match(CONFIG.tutorialMap, 'easy')), false, 'Leicht has its own help');
+  assert.equal(isGuided({}, match(CONFIG.tutorialMap, 'easy')), true, 'CEO 03.12.: the first match runs on Leicht');
+  assert.equal(isGuided(won, match(CONFIG.tutorialMap, 'easy')), false);
   assert.equal(isGuided({}, match('messingkueste', 'normal')), false, 'from map 2 on Normal is Normal');
   assert.equal(isGuided({}, match(CONFIG.tutorialMap, 'normal', 'classic')), false);
   const endless = match(CONFIG.tutorialMap, 'normal');
@@ -116,4 +118,38 @@ test('an upgrade advice names the research it still needs (Kohlental W9: „HQ a
   s.tech.depot2 = true;
   assert.equal(withResearch(s, hq, base), base, 'researched: the step alone');
   assert.equal(withResearch(s, null, base), base);
+});
+
+// CEO 2026-12-03: the first match starts on Leicht until the first victory; the end window then offers Normal.
+test('menu level: a new meta save starts on Leicht, a victory or a choice keeps the chosen level', () => {
+  assert.equal(CONFIG.difficulty.first, 'easy');
+  assert.equal(menuDifficulty({ stars: {}, difficulty: 'normal' }), 'easy', 'new meta save');
+  assert.equal(menuDifficulty({ difficulty: 'normal' }), 'easy', 'no stars at all');
+  assert.equal(menuDifficulty({ stars: won, difficulty: 'normal', diffChosen: true }), 'normal', 'with a victory: last choice');
+  assert.equal(menuDifficulty({ stars: won, difficulty: 'iron', diffChosen: true }), 'iron');
+  assert.equal(menuDifficulty({ stars: won, difficulty: 'normal' }), 'normal', 'first victory just now: Normal');
+  assert.equal(menuDifficulty({ stars: {}, difficulty: 'normal', diffChosen: true }), 'normal', 'chosen in the campaign');
+  assert.equal(menuDifficulty({ stars: {}, difficulty: 'iron', diffChosen: true }), 'iron');
+});
+
+test('after the first victory on Leicht the next map is offered on Normal', () => {
+  assert.deepEqual(nextDifficulty({ stars: won, difficulty: 'normal' }, 'easy'), { id: 'normal', up: true });
+  assert.deepEqual(nextDifficulty({ stars: won, difficulty: 'normal', diffChosen: true }, 'easy'), { id: 'easy', up: false }, 'a chosen Leicht stays');
+  assert.deepEqual(nextDifficulty({ stars: won, difficulty: 'normal', diffChosen: true }, 'iron'), { id: 'iron', up: false });
+  assert.deepEqual(nextDifficulty({ stars: won, difficulty: 'normal' }, 'normal'), { id: 'normal', up: false });
+});
+
+test('the one button of a newcomer names the level: „Kohlental · Leicht · mit Tutorial“', () => {
+  const m = { fresh: true, next: { id: 'kohlental', name: 'Kohlental' }, diffName: 'Leicht', talents: { points: 0 }, stars: { got: 0, max: 15 } };
+  const b = titleButtons(m)[0];
+  assert.equal(b.label, 'Spielen');
+  assert.equal(b.sub, 'Kohlental · Leicht · mit Tutorial');
+});
+
+test('main.js: menu, campaign and the „Weiter“ button use the menu level', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /meta\.diffChosen \?\?= Object\.keys\(meta\.stars\)\.length > 0/, 'players with a victory notice no change');
+  assert.match(main, /currentDifficulty: \(\) => menuDifficulty\(meta\)/);
+  assert.match(main, /meta\.diffChosen = true/);
+  assert.match(main, /nextDifficulty\(meta, state\.difficulty\)/);
 });

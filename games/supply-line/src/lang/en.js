@@ -31,7 +31,7 @@ export const EN = {
     },
     menu: {
       buttons: { cont: 'Continue', play: 'Play', again: 'Play again', next: 'Next map', last: 'View last match', campaign: 'Campaign', commander: 'Commander' },
-      playLine: '{map} · with tutorial',
+      playLine: '{map} · {diff} · with tutorial',
       starsLine: '{got} of {max} stars',
       talentHint: 'Each star gives 1 talent point',
       talentFree: '{n} TP free',
@@ -816,6 +816,7 @@ export const EN = {
     'Karte ansehen': 'View map',
     'Nochmal': 'Retry',
     'Weiter: {name} ›': 'Next: {name} ›',
+    'Auf {diff}: {name} ›': 'On {diff}: {name} ›',
     'Bester Turm ': 'Best tower ',
     '{name}: {n} Gegner': '{name}: {n} enemies',
     'Endlos bis Welle {n}': 'Endless to wave {n}',

@@ -39,7 +39,7 @@ import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, en
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -79,6 +79,8 @@ meta.tutorial = rewind(initialProgress(meta.tutorial, state), state); // QA 2026
 meta.best = normalizeBest(meta.best); // v0.9 kept one record (Kohlental)
 meta.stars = normalizeStars(meta.stars, meta.best); // victories before v0.14 become stars
 meta.difficulty = difficultyId(meta.difficulty ?? state.difficulty);
+// CEO 2026-12-03: a player with a victory keeps his level – only the first match without a choice starts on Leicht.
+meta.diffChosen ??= Object.keys(meta.stars).length > 0;
 meta.lastMap ??= state.mapId;
 meta.talents = validTalents(meta.talents, talentPoints(meta.stars)); // v1.1: Kommandant (VISION §0.3)
 saver.saveMeta(meta);
@@ -257,12 +259,16 @@ function pricesOf(s) {
   return priceCache.prices;
 }
 
-/** Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty. */
+/**
+ * Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty – before the first
+ * victory on the menu level (CEO 2026-12-03: Leicht, menuDifficulty).
+ */
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = []) {
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
   // v1.1: the match keeps the talents of its start (the menu may change them later)
-  state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty, 'campaign', withTutorial ? null : meta.talents, modifiers);
+  const guideLevel = Object.keys(meta.stars).length ? CONFIG.difficulty.default : menuDifficulty(meta);
+  state = createState(Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', withTutorial ? null : meta.talents, modifiers);
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
   meta.lastMap = id;
   saver.saveMeta(meta);
@@ -355,7 +361,7 @@ function lastResult() {
 
 function titleModel() {
   const total = waveCount(state);
-  const l = level(meta.difficulty);
+  const l = level(menuDifficulty(meta));
   const running = !isOver(state) && (state.wave > 0 || state.buildings.length > 1);
   const wave = state.endless ? t('Welle {n}/∞', { n: state.wave }) : state.wave > 0 ? t('Welle {n}/{total}', { n: state.wave, total }) : t('vor Welle 1');
   const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap);
@@ -407,11 +413,11 @@ const ui = createUI(document.getElementById('ui'), {
   })),
   suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap),
   difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
-  currentDifficulty: () => meta.difficulty,
-  onDifficulty(id) { meta.difficulty = difficultyId(id); saver.saveMeta(meta); },
+  currentDifficulty: () => menuDifficulty(meta),
+  onDifficulty(id) { meta.difficulty = difficultyId(id); meta.diffChosen = true; saver.saveMeta(meta); },
   titleModel,
   // v1.1 Kommandant (VISION §0.3): the tree, take/give back a talent, give back all. Saved in meta.talents.
-  commanderModel: () => commanderModel(meta.stars, meta.talents, meta.difficulty),
+  commanderModel: () => commanderModel(meta.stars, meta.talents, menuDifficulty(meta)),
   onTalent(id) {
     meta.talents = validTalents(toggleTalent(meta.talents, talentPoints(meta.stars), id), talentPoints(meta.stars));
     saver.saveMeta(meta);
@@ -1880,10 +1886,12 @@ function nextView() {
   if (state.phase !== 'won' && !state.endless) return null;
   const id = mapAfter(meta.stars, meta.best, state.mapId);
   if (!id) return null;
-  const difficulty = state.difficulty;
+  // CEO 2026-12-03: after the first victory on Leicht (no level chosen) the button offers Normal („Auf Normal: <Karte> ›“).
+  const { id: difficulty, up } = nextDifficulty(meta, state.difficulty);
   return {
     id, name: mapName(id), no: campaignOrder().indexOf(id) + 1, idea: CONFIG.maps[id].idea ?? '',
     challenge: challengeText(mapChallenge(id)),
+    diff: up ? level(difficulty).name : null,
     start: () => newGame(false, id, difficulty),
   };
 }
