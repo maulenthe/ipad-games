@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.77.3 – 2026-12-03 · Clean-Pass: kein leerer Rahmen
+- **Kein leerer Rahmen mehr oben neben den Sternen:** Ohne Talente steht dort nichts. Das betraf jede erste Partie.
+- Ausgeblendete Elemente sind jetzt überall wirklich weg (eine Regel für das ganze Spiel).
+- Der Knopf „Verstanden“ der Lernkarte ist 48 px hoch.
+
 ## v0.77.2 – 2026-12-03 · Clean-Pass: eine Karte zur Zeit
 - **Welle nur noch einmal:** Die Wellen-Nummer steht oben in der Kopfleiste. Der Knopf unten rechts zeigt in der Welle nur noch „4 Gegner übrig“ und „Vordersten zeigen ›“.
 - **Das Tutorial spricht allein:** Solange die Tutorial-Karte offen ist, wartet die rote Warnung unten links. Ein offenes Turm-Panel zeigt die Warnung weiter unter „Munition“.

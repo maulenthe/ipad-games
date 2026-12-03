@@ -7,6 +7,8 @@
 }
 
 * { box-sizing: border-box; }
+/* QA 2026-12-03: one rule for every element – `hidden` always means gone (no empty frame without its own rule). */
+.hidden { display: none !important; }
 html, body {
   margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
   font: 16px/1.4 var(--font);
@@ -924,7 +926,7 @@ textarea {
 .unlock-card .unlock-head { display: flex; align-items: center; gap: 10px; font-size: 18px; color: var(--brass); }
 .unlock-card .unlock-tip { color: var(--muted); }
 .unlock-card .unlock-tip b { color: var(--text); }
-.unlock-card .btn { min-height: 44px; }
+.unlock-card .btn { min-height: 48px; } /* QA 2026-12-03: ≥ 44 px even while the card scales in */
 .unlock-card .unlock-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .unlock-card .unlock-hold { color: var(--muted); font-size: 13px; }
 .unlock-fx { animation: unlock-ring 0.85s ease-out 3; }
