@@ -63,9 +63,9 @@ test('U2: build phase capped at 1× – the tempo button shows the chosen tempo 
 
 test('U2: paused note and tutorial name the new buttons', () => {
   assert.match(CONFIG.sim.pausedNote, /▶/);
-  const wait = CONFIG.tutorial.steps.find((s) => s.waitFocus?.ui === 'speed:3');
-  assert.ok(wait);
-  assert.match(wait.waitText, /Tempo.*3×/);
+  const tempo = CONFIG.tutorial.steps.find((s) => s.focus?.ui === 'speed:3'); // Erstspieler-Pass: the last card
+  assert.ok(tempo);
+  assert.match(tempo.text, /1×.*schneller/);
 });
 
 test('U12: a tap on the locked wave button gives no toast – the button text is the only place', () => {

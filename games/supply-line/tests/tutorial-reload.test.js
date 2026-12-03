@@ -22,7 +22,8 @@ test('step „Welle 2“ before wave 1 in the save goes back to „Rufe Welle 1�
 test('a step that fits the match stays; button and time steps never repeat', () => {
   const st = fake(['hq', 'sawmill', 'boltshop', 'crossbow', 'crossbow'], 1);
   assert.equal(rewind(idx('depot'), st), idx('depot'));
-  assert.equal(rewind(idx('flow'), fake(['hq', 'sawmill', 'boltshop'])), idx('flow'));
+  assert.equal(rewind(idx('flow'), fake(['hq', 'sawmill', 'boltshop', 'crossbow', 'crossbow'], 1)), idx('flow'), 'the watched wave');
+  assert.equal(rewind(idx('flow'), fake(['hq', 'sawmill', 'boltshop', 'crossbow', 'crossbow'], 0)), idx('wave'), 'wave 1 not in the save');
   assert.equal(rewind('done', fake(['hq'])), 'done');
   assert.equal(rewind(null, fake(['hq'])), null);
 });

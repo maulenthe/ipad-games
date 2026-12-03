@@ -6,7 +6,7 @@ import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { checkPlacement } from '../src/sim/buildings.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
-import { stepAt, stepCount, stepDone, settle, initialProgress, focusOf, wantsHold, stepText } from '../src/tutorial.js';
+import { stepAt, stepCount, stepDone, settle, initialProgress, focusOf, focusTaps, wantsHold, stepText } from '../src/tutorial.js';
 import { bannerFor, tipCandidates, warning } from '../src/hints.js';
 import { run } from './helpers.js';
 
@@ -21,15 +21,15 @@ test('tutorial: 5–10 steps, ≤ 2 sentences of ≤ 20 words each, every step c
     const sentences = s.text.split(/(?<=[.!?])\s+/).filter(Boolean);
     assert.ok(sentences.length <= 2, `${s.id}: ${sentences.length} sentences`);
     for (const x of sentences) assert.ok(x.split(/\s+/).length <= 20, `${s.id}: "${x}"`);
-    const ends = [s.next, s.build, s.until?.wave].filter((v) => v !== undefined);
+    const ends = [s.next, s.build, s.until?.wave, s.until?.cleared].filter((v) => v !== undefined);
     assert.equal(ends.length, 1, `${s.id} has exactly one way to end`);
     if (s.build) {
       assert.ok(CONFIG.buildings[s.build], `${s.id}: building ${s.build}`);
       assert.equal(s.tile.length, 4, `${s.id}: suggested tile block`);
     }
   }
-  // ART.md order: sawmill, bolt workshop, two crossbows, wave, depot, call early.
-  const order = ['sawmill', 'boltshop', 'crossbow', 'tower2', 'wave', 'depot', 'call'].map((id) => STEPS.findIndex((s) => s.id === id));
+  // Erstspieler-Pass 2026-12-03: sawmill, bolt workshop, two crossbows, wave, watch the wave (flow), depot, call.
+  const order = ['sawmill', 'boltshop', 'crossbow', 'tower2', 'wave', 'flow', 'depot', 'call'].map((id) => STEPS.findIndex((s) => s.id === id));
   assert.ok(order.every((i, k) => i >= 0 && (k === 0 || i > order[k - 1])), `order ${order}`);
   assert.ok(stepAt(stepCount() - 1).next, 'the last step ends with a button');
 });
@@ -50,7 +50,7 @@ test('tutorial: playing the steps as asked works on the suggested fields and end
     } else if (st.until?.wave) {
       if (s.phase === 'build') applyAction(s, { type: 'startWave' });
       else run(s, 60);
-    }
+    } else if (st.until?.cleared) run(s, 30); // the player watches the wave
     i = settle(i, s);
   }
   assert.equal(i, stepCount(), 'all steps done');
@@ -71,6 +71,7 @@ test('tutorial (QA 2026-11-30): who follows the steps holds wave 1 without losin
         assert.ok(applyAction(s, { type: 'build', building: st.build, col: c, row: r }).ok, `${st.id}`);
         run(s, 4); // the player reads the next card
       } else if (st.until?.wave) applyAction(s, { type: 'startWave' });
+      else if (st.until?.cleared) run(s, 1); // the watched first wave
       i = settle(i, s);
     }
     while (s.phase !== 'build') run(s, 1);
@@ -83,8 +84,12 @@ test('tutorial: building ahead skips steps; an existing match does not start it'
   const s = createState(4);
   applyAction(s, { type: 'build', building: 'sawmill', col: 11, row: 8 });
   applyAction(s, { type: 'build', building: 'boltshop', col: 10, row: 9 });
-  assert.equal(settle(1, s), 3, 'sawmill and workshop done -> the flow step');
-  assert.equal(settle(3, s), 3, 'a button step waits for the tap');
+  assert.equal(settle(1, s), 3, 'sawmill and workshop done -> the crossbow step');
+  assert.equal(settle(0, s), 0, 'a button step waits for the tap');
+  const flow = STEPS.findIndex((x) => x.id === 'flow');
+  assert.equal(stepDone(STEPS[flow], { wave: 1, phase: 'wave', buildings: [] }), false, 'the watched wave still runs');
+  assert.equal(stepDone(STEPS[flow], { wave: 1, phase: 'build', buildings: [] }), true, 'wave 1 is over');
+  assert.equal(stepDone(STEPS[flow], { wave: 2, phase: 'wave', buildings: [] }), true);
   assert.equal(initialProgress(null, s), 'done', 'match already running');
   assert.equal(initialProgress(2, s), 2, 'stored progress stays');
   assert.equal(initialProgress('done', createState(1)), 'done');
@@ -95,13 +100,17 @@ test('tutorial: spotlight shows the build button first, then the suggested field
   assert.deepEqual(focusOf(st, null), { ui: 'build:sawmill' });
   assert.deepEqual(focusOf(st, 'crossbow'), { ui: 'build:sawmill' });
   assert.deepEqual(focusOf(st, 'sawmill'), { tile: st.tile });
+  assert.deepEqual(focusOf(st, 'sawmill', null, 1, true), { ui: 'confirm' }, 'Erstspieler-Pass: a valid preview stands -> ✓');
+  assert.deepEqual(focusOf(st, 'crossbow', null, 1, true), { ui: 'build:sawmill' }, 'another tool: back to the button');
+  assert.equal(focusTaps(st), true, 'a build step asks for taps');
+  assert.equal(focusTaps(STEPS[0]), false, 'the welcome frame only shows the entrance');
   assert.deepEqual(focusOf(STEPS.find((s) => s.id === 'wave'), null), { ui: 'wave' });
   assert.equal(focusOf(null, null), null);
   const call = STEPS.find((s) => s.id === 'call');
   const s = createState(12);
   assert.deepEqual(focusOf(call, null, s), { ui: 'wave' }, 'build phase: wave button');
   s.phase = 'wave';
-  assert.deepEqual(focusOf(call, null, s), { ui: 'speed:3' }, 'no spotlight on the locked wave button – on 3× instead');
+  assert.equal(focusOf(call, null, s), null, 'no spotlight on the locked wave button');
 });
 
 test('hold stops the build countdown, production keeps running; never locks a poor player', () => {
@@ -188,10 +197,10 @@ test('tutorial on the campaign map: wave 2 never starts before the call step, a 
   const callIndex = STEPS.findIndex((x) => x.id === 'call');
   let i = 0;
   let guard = 0;
-  while (i < stepCount() && guard++ < 60) {
+  while (i < stepCount() && guard++ < 200) {
     const st = stepAt(i);
     if (i < callIndex) {
-      slow(i, st.until?.wave && s.phase === 'wave' ? 0 : 90);
+      slow(i, (st.until?.wave || st.until?.cleared) && s.phase === 'wave' ? 0 : 90);
       assert.ok(s.wave <= 1, `${st.id}: wave ${s.wave} started before the call step`);
     }
     if (st.next) i += 1;
@@ -202,7 +211,7 @@ test('tutorial on the campaign map: wave 2 never starts before the call step, a 
     } else if (st.until?.wave) {
       if (s.phase === 'build') applyAction(s, { type: 'startWave' });
       else { sync(i); run(s, 1); }
-    }
+    } else if (st.until?.cleared) { sync(i); run(s, 1); }
     i = settle(i, s);
   }
   assert.equal(i, stepCount(), 'all steps done');
@@ -224,10 +233,10 @@ test('tutorial step "call" says "wait" during wave 1 and asks for wave 2 only in
   const step = CONFIG.tutorial.steps.find((st) => st.id === 'call');
   const s = createState(1);
   s.phase = 'wave';
-  assert.match(stepText(step, s), /Welle 1 schneller vorbei/);
+  assert.match(stepText(step, s), /Warte, bis die Welle vorbei ist/);
   assert.notDeepEqual(focusOf(step, null, s), { ui: 'wave' }, 'no spotlight on the locked wave button');
   s.phase = 'build';
-  assert.match(stepText(step, s), /Rufe Welle 2 jetzt/);
+  assert.match(stepText(step, s), /dann rufe Welle 2/);
   assert.deepEqual(focusOf(step, null, s), { ui: 'wave' });
   for (const st of CONFIG.tutorial.steps) {
     if (st.until?.wave) assert.ok(st.focusIn || st.id === 'wave', `step ${st.id} asks for a wave`);
@@ -237,29 +246,33 @@ test('tutorial step "call" says "wait" during wave 1 and asks for wave 2 only in
 test('QA 2026-12-01: a build step names the closed tab first, the open tab or the chosen tool needs no hint', () => {
   const s = createState(1);
   const shop = CONFIG.tutorial.steps.find((st) => st.id === 'boltshop');
-  assert.match(stepText(shop, s, 'rohstoffe', null), /^Tippe auf „Verarbeitung“, dann auf „Werkstatt“, dann auf ein Feld/);
+  assert.match(stepText(shop, s, 'rohstoffe', null), /^Tippe auf „Verarbeitung“, dann auf „Werkstatt“, dann auf das markierte Feld/);
   assert.equal(stepText(shop, s, 'verarbeitung', null), shop.text);
   assert.equal(stepText(shop, s, 'rohstoffe', 'boltshop'), shop.text);
   const bow = CONFIG.tutorial.steps.find((st) => st.id === 'crossbow');
-  assert.match(stepText(bow, s, 'verarbeitung', null), /^Tippe auf „Türme“\. Baue eine Armbrust/);
+  assert.match(stepText(bow, s, 'verarbeitung', null), /^Tippe auf „Türme“, dann auf „Armbrust“/);
   const depot = CONFIG.tutorial.steps.find((st) => st.id === 'depot');
   assert.match(stepText(depot, s, 'tuerme', null), /^Tippe auf „Netz“\. Baue ein Depot/);
   assert.equal(stepText(depot, s), depot.text, 'without the tab (tests, old callers) the text stays');
 });
 
-// QA 2026-12-03: wave 1 takes about 70 s at 1×. The wait teaches the speed buttons: the card names 3×,
-// the spotlight lies on 3× until the game runs that fast.
-test('tutorial step "call" in wave 1: the card names 3×, the spotlight lies on 3× until the game runs 3×', () => {
-  const step = CONFIG.tutorial.steps.find((st) => st.id === 'call');
+// Erstspieler-Pass 2026-12-03: the first wave is watched without a task; the tempo comes with the last card
+// (wave 2 runs). The spotlight lies on the tempo button until the game runs 3×.
+test('the last card shows the tempo button; the watched wave has no spotlight and no task', () => {
+  const done = CONFIG.tutorial.steps.find((st) => st.id === 'done');
   const s = createState(1);
   s.phase = 'wave';
-  assert.match(stepText(step, s, null, null, 1), /Tippe auf das Tempo, bis dort 3× steht/); // UX-Pass U2: one tempo button
-  assert.deepEqual(focusOf(step, null, s, 1), { ui: 'speed:3' });
-  assert.deepEqual(focusOf(step, null, s, 2), { ui: 'speed:3' }, '2× is not yet 3×');
-  assert.equal(focusOf(step, null, s, 3), null, 'at 3× the spotlight goes');
-  assert.match(stepText(step, s, null, null, 3), /3× so schnell/);
-  assert.doesNotMatch(stepText(step, s, null, null, 3), /Tippe auf das Tempo/);
+  assert.match(done.text, /1×/);
+  assert.deepEqual(focusOf(done, null, s, 1), { ui: 'speed:3' });
+  assert.deepEqual(focusOf(done, null, s, 2), { ui: 'speed:3' }, '2× is not yet 3×');
+  assert.equal(focusOf(done, null, s, 3), null, 'at 3× the spotlight goes');
+  assert.equal(focusTaps(done), true, 'the tempo button is a place to tap');
+  const flow = CONFIG.tutorial.steps.find((st) => st.id === 'flow');
+  assert.equal(focusOf(flow, null, s, 1), null);
+  assert.ok(!flow.build && !flow.next && !flow.hold, 'nothing to do but watch');
+  const depot = CONFIG.tutorial.steps.find((st) => st.id === 'depot');
+  assert.match(depot.title, /Welle 1 geschafft/, 'the praise comes right after the first wave');
+  const call = CONFIG.tutorial.steps.find((st) => st.id === 'call');
   s.phase = 'build';
-  assert.deepEqual(focusOf(step, null, s, 3), { ui: 'wave' }, 'build phase: wave button, at any speed');
-  assert.match(stepText(step, s, null, null, 3), /Rufe Welle 2 jetzt/);
+  assert.deepEqual(focusOf(call, null, s, 3), { ui: 'wave' }, 'build phase: wave button, at any speed');
 });

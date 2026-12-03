@@ -19,7 +19,13 @@ export function stepDone(step, state) {
   if (!step || step.next) return false;
   if (step.build) return state.buildings.filter((b) => b.type === step.build).length >= (step.count ?? 1);
   if (step.until?.wave) return state.wave >= step.until.wave;
+  if (step.until?.cleared) return waveCleared(state, step.until.cleared);
   return false;
+}
+
+/** Is wave n over (Erstspieler-Pass: the first fight is watched to its end)? */
+function waveCleared(state, n) {
+  return state.wave > n || (state.wave === n && state.phase !== 'wave');
 }
 
 /**
@@ -49,6 +55,7 @@ export function rewind(index, state) {
   const last = Math.min(index, stepCount());
   for (let i = 0; i < last; i++) {
     const step = STEPS()[i];
+    // A watched wave (until.cleared) is never asked again: the wave call before it carries the rewind.
     if (step.next || !(step.build || step.until?.wave)) continue;
     if (!stepDone(step, state)) return i;
   }
@@ -74,15 +81,24 @@ function waitSpeed(step) {
 /**
  * What the spotlight shows: { tile: [c, r, w, h] } | { ui: key } | null. speed: the game speed now (1, 2, 3).
  * Outside step.focusIn: step.waitFocus (QA 2026-12-03: 3× in wave 1), gone once the game runs that fast.
+ * placed (Erstspieler-Pass): the asked building stands as a valid preview – the spotlight moves on to ✓.
+ * A focus on a speed button goes once the game runs that fast.
  */
-export function focusOf(step, tool, state = null, speed = 1) {
+export function focusOf(step, tool, state = null, speed = 1, placed = false) {
   if (!step) return null;
   if (step.focusIn && state && state.phase !== step.focusIn) {
     const want = waitSpeed(step);
     return step.waitFocus && !(want && speed >= want) ? step.waitFocus : null;
   }
-  if (step.build) return tool === step.build ? { tile: step.tile } : { ui: `build:${step.build}` };
+  if (step.build) return tool !== step.build ? { ui: `build:${step.build}` } : placed ? { ui: 'confirm' } : { tile: step.tile };
+  const fast = /^speed:(\d+)$/.exec(step.focus?.ui ?? '');
+  if (fast && speed >= Number(fast[1])) return null;
   return step.focus ?? null;
+}
+
+/** Is the spotlight a place to tap now (build button, field, ✓, wave or speed button)? The welcome frame is not. */
+export function focusTaps(step) {
+  return !!step && !step.next || /^speed:/.test(step?.focus?.ui ?? '');
 }
 
 /**

@@ -14,7 +14,7 @@ test('the main menu offers the finished match as a button', async () => {
   assert.match(main, /last: isOver\(state\) \?/);
   const { titleButtons } = await import('../src/titleview.js');
   const m = { cont: null, last: 'Sieg · Kohlental', next: { name: 'Kohlental' }, stars: { got: 0, max: 15 }, talents: { points: 0, spent: 0, free: 0 } };
-  assert.deepEqual(titleButtons(m).map((b) => b.id), ['next', 'last', 'campaign', 'commander']);
+  assert.deepEqual(titleButtons(m).map((b) => b.id), ['next', 'last', 'campaign']); // Erstspieler-Pass: commander from the first star on
   assert.match(ui, /last: \(\) => handlers\.onLastMatch\(\)/);
   assert.match(main, /onLastMatch\(\) \{\s*closeTitle\(\);\s*if \(endShown\) openEndScreen\(\);/);
 });

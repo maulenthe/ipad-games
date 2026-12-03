@@ -112,7 +112,9 @@ textarea {
 .res { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; }
 .res i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; }
 .res.gold i { background: var(--gold); box-shadow: inset 0 0 0 3px var(--gold-ring); }
-.res.lives i { background: var(--danger); border-radius: 4px 50% 50% 50%; transform: rotate(45deg) scale(.85); }
+/* Erstspieler-Pass 2026-12-03: lives are a heart everywhere (HUD, gate sign „♥ Tor“, reports „−8 ♥“). */
+.res.lives i { width: auto; height: auto; border-radius: 0; font-style: normal; font-size: 19px; line-height: 1; color: var(--danger); }
+.res.lives i::before { content: '♥'; }
 .res.wave i { background: none; width: 0; }
 .res.fp i { background: var(--research); border-radius: 3px; transform: rotate(45deg) scale(.8); }
 
@@ -715,6 +717,13 @@ textarea {
   animation: spot-pulse 2.4s ease-in-out infinite;
 }
 .spot.hidden { display: none; }
+/* Erstspieler-Pass 2026-12-03: a spotlight the player shall tap gets a ring that pulses from its centre („tap here“). */
+.spot.tap::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border-radius: 50%; border: 3px solid var(--gold); opacity: 0; pointer-events: none;
+  animation: spot-tap 1.4s ease-out infinite;
+}
+@keyframes spot-tap { 0% { transform: scale(.35); opacity: .95; } 80%, 100% { transform: scale(1.25); opacity: 0; } }
 /* Art 2026-12-01: second tutorial frame at the exit gate (step 1), same dashed steam white, label above. */
 .spot-gate {
   position: absolute; left: 0; top: 0; border-radius: 12px; z-index: 5; pointer-events: none; box-sizing: border-box;
@@ -737,6 +746,8 @@ textarea {
 .coach.up { bottom: auto; top: calc(var(--safe-t) + 66px); }
 .coach.hidden { display: none; }
 .coach-step { color: var(--brass); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.coach-title { display: block; margin-top: 4px; color: var(--gold); font-size: 20px; font-weight: 700; }
+.coach-title.hidden { display: none; }
 .coach p { margin: 4px 0 10px; font-size: 16px; line-height: 1.4; }
 .coach-row { display: flex; justify-content: space-between; gap: 8px; }
 .coach .btn { min-height: 44px; font-size: 15px; }

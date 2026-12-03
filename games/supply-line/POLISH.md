@@ -8,6 +8,13 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (CEO, Erstspieler-Pass 03.12.) **Herausforderungs-Toast direkt nach dem Tutorial** („★ Herausforderung dieser Karte: Höchstens 4 Depots …“, 2 Zeilen in der Kartenmitte, während Welle 2 läuft). Ein Neuling kennt Sterne noch nicht. – In der ersten Partie erst in der Bauphase nach Welle 2 zeigen, eine Zeile, am Platz der Tipps.
+- [ ] (CEO, Erstspieler-Pass 03.12.) **Nach Welle 2 stehen drei Hinweise zugleich:** Karte „Neu: Labor und Forschung“, Chip „Welle 2 geschafft“, Toast „Bauphase läuft mit 1× …“. – Tempo-Toast in der ersten Partie weglassen, solange eine Lernkarte offen ist.
+- [ ] (CEO, Erstspieler-Pass 03.12.) **Fachwörter ohne Erklärung:** „Rufbonus“ (Toast), „FP“ am Forschungs-Knopf, „Countdown steht“ am Wellen-Knopf, „Feuerkraft“ und „Nachschub“ in der Vorschau. – Beim ersten Auftreten ein Halbsatz („Früh gerufen: +78 Gold“), „FP“ erst zeigen, wenn es Punkte gibt.
+- [ ] (CEO, Erstspieler-Pass 03.12.) **Toasts liegen in der Kartenmitte** (y ≈ 490 von 820), z. B. „Gebaut: Sägewerk“ über dem Bauplatz. – Fester Platz oben unter der Kopfleiste (wie U6).
+- [ ] (CEO, Erstspieler-Pass 03.12.) **Karte ziehen und zoomen wird nie gezeigt.** Auf Kohlental passt alles ins Bild, ab Karte 2 nicht mehr. – Einmaliger Tipp mit Fingerzeig beim ersten Start von Karte 2.
+- [ ] (CEO, Erstspieler-Pass 03.12.) **Die Karte „Neu: Labor und Forschung“ rät „Forsche jetzt“**, obwohl die Vorschau vor Welle 4 eine dritte Armbrust verlangt. Ein Neuling baut das Labor und verliert Bolzen. – Tipp-Text: „Baue zuerst eine dritte Armbrust. Forsche danach.“
+
 - [ ] (CEO/Gesellschafter, 03.12.) **U6 Eine Meldung zur Zeit:** Tipp, Herausforderungs-Toast und Wellen-Banner stehen gleichzeitig. – Eine Warteschlange, ein fester Platz oben Mitte mit Abstand zur Kopfleiste (Tipp beginnt bei y 66, Kopfleiste endet bei y 68), nie über der Kartenmitte, Auto-Ausblenden. Herausforderung nur melden, wenn sie kippt.
 - [ ] (CEO/Gesellschafter, 03.12.) **U7 Rot sparen:** Mehrere rote Warnschilder an Türmen, roter Text und roter Toast für dieselbe Ursache. – Rot nur für „kostet jetzt Leben“. Ein Warnschild je Ursache am Ort (an der schwachen Kette), nicht an jedem Turm.
 - [ ] (CEO/Gesellschafter, 03.12.) **U8 Bauleiste:** Türkise Punkte auf Reitern und Gebäuden, Bedeutung unklar. – Punkt nur für wirklich Neues, weg nach dem ersten Antippen. Reiter nur bei mehr als 5 Gebäuden.

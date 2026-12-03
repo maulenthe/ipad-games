@@ -134,8 +134,10 @@ export function enemyTraits(type) {
  * SL-042 (QA 2026-12-03): does the line of a new enemy type name its counter? Only with a forecast loss, never in the
  * tutorial, and not when the preview already names a proven fire step (fireFirst) – one advice, the same one.
  */
-export function enemyAdvise(tutorial, loss, fire) {
-  return !tutorial && !!loss && !fire;
+export function enemyAdvise(tutorial, loss, fire, locked = false) {
+  // Erstspieler-Pass 2026-12-03: locked = tower upgrades are not open yet (learning stage) – the counter of a new
+  // enemy is an upgrade path („Kadenz“), so the line names no step the player cannot take.
+  return !tutorial && !!loss && !fire && !locked;
 }
 
 export function enemyLine(state, type, advise = true) {

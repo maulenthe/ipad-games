@@ -46,7 +46,8 @@ test('ui: the stage card queues behind the report as its second page and the lin
 
 test('main: the countdown stands while a stage card is open or waits', () => {
   const main = read('src/main.js');
-  assert.match(main, /const hold = state\.phase === 'build' && ui\.stagePending\(\);/);
+  // Erstspieler-Pass 2026-12-03: … or in the guided first match (first-match.test.js)
+  assert.match(main, /const hold = state\.phase === 'build' && \(ui\.stagePending\(\) \|\|/);
 });
 
 test('sim: a held countdown does not start the wave, released it does', () => {

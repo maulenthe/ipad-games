@@ -30,7 +30,7 @@ import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
-import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
+import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
@@ -39,7 +39,7 @@ import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, en
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -364,8 +364,11 @@ function titleModel() {
     // QA 2026-11-30: a finished match waits behind this button, never as a window over the menu.
     last: isOver(state) ? `${lastResult()} · ${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
     next: { id: next, name: mapName(next) },
+    again: state.phase === 'lost' && next === state.mapId, // QA 2026-12-03: after a defeat the same map is no „next map“
     difficulty: l.id,
     diffName: l.name,
+    // Erstspieler-Pass 2026-12-03: a newcomer sees one button („Spielen“) – no campaign, no commander yet.
+    fresh: meta.tutorial !== 'done' && !Object.keys(meta.stars ?? {}).length && !Object.keys(meta.best ?? {}).length,
     // QA 2026-12-02: blurbs name the real start gold („260 Gold + 40 Startkapital“)
     levels: CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
     stars: starTotal(meta.stars, l.id),
@@ -1046,7 +1049,8 @@ function updateTutorial() {
     if (routeView !== null) leaveRouteView(); // „Überspringen“ in step 1
     ui.setCoach(null);
     // QA 2026-11-30: a new stage card is read in the build phase – the countdown stands until „Verstanden“.
-    const hold = state.phase === 'build' && ui.stagePending();
+    // Erstspieler-Pass 2026-12-03: in the guided first match the countdown always waits for the player.
+    const hold = state.phase === 'build' && (ui.stagePending() || (CONFIG.tutorial.guided.hold && isGuided(meta.stars, state)));
     if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
     return;
   }
@@ -1069,14 +1073,16 @@ function updateTutorial() {
   }
   const hold = wantsHold(step, state);
   if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
-  const focus = focusOf(step, tool, state, speed);
+  const focus = focusOf(step, tool, state, speed, !!(ghost?.pinned && ghost.ok && ghost.type === step.build));
   let rect = null;
   if (focus?.tile) rect = tileRect(focus.tile);
   else if (focus?.ui) rect = ui.uiRect(focus.ui);
   const modal = ui.isModalOpen();
   ui.setCoach({
     step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
+    title: step.title ?? null,
     text: stepText(step, state, ui.openTab(), tool, speed),
+    tap: !!rect && focusTaps(step),
     next: step.next ?? null,
     last: meta.tutorial === stepCount() - 1,
     rect: modal ? null : rect,
@@ -1320,7 +1326,8 @@ function coverView() {
 
 /** UX-Pass U4: the preview names build steps only on Leicht (CONFIG.preview.adviceOn). */
 function advise() {
-  return showsAdvice(level(state.difficulty).id);
+  // Erstspieler-Pass 2026-12-03: the guided first match gets the build step too (CONFIG.tutorial.guided).
+  return showsAdvice(level(state.difficulty).id) || (CONFIG.tutorial.guided.advice && isGuided(meta.stars, state));
 }
 
 /**
@@ -1777,7 +1784,7 @@ function freshMarked(items) {
   // Clean-Pass 2026-12-03 (QA): the new type carries its one line (traits + counter) – no tip card any more.
   // QA 2026-12-03: the counter only with a forecast loss and never in the tutorial (one advice, not two).
   // SL-042: a proven fire step in the preview is the one advice – the line then names no own counter.
-  const advise = enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice());
+  const advise = enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice(), !!learnBlock(state, 'upgrade'));
   for (const it of items) if (freshList.includes(it.type)) { it.fresh = true; it.line = enemyLine(state, it.type, advise); }
   return items;
 }

@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.100.0',
+  version: '0.101.0',
 };
 
 export const CONFIG = {
@@ -641,27 +641,34 @@ export const CONFIG = {
     gateMinPx: 44,
     // The wave button stays dimmed before this step, so it does not lure the player before a crossbow has bolts.
     waveFrom: 'wave',
+    // Erstspieler-Pass 2026-12-03: the guided first match (tutorial map, default difficulty, no map won yet) forgives.
+    // hold: the build countdown waits for the player in every build phase. advice: the wave preview names the build
+    // step, as on Leicht. Enemies, gold and lives stay those of Normal (src/campaign.js isGuided).
+    guided: { hold: true, advice: true },
     // QA 2026-12-02: text on the locked wave button and toast after a tap on it. The button names the step of the
     // card (QA 2026-12-02, v0.76.17: one first step): a step's `lock`, else „Tippe zuerst auf „<next>““ (lockText).
     // `sub` is the fallback; the toast adds `then` to the step.
     waveLock: { sub: 'Baue zuerst deine Armbrüste', toast: 'Baue zuerst deine Armbrüste. Dann rufst du Welle 1.', then: 'Dann rufst du Welle 1.' },
     steps: [
-      { id: 'welcome', text: 'Gegner kommen links über den Pfad. Jeder Gegner, der das Tor am Pfadende erreicht, kostet Leben.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, gate: true, view: 'route', hold: true },
+      // Erstspieler-Pass 2026-12-03 (Gesellschafter): simple words, one action at a time. The supply runs first, the
+      // first wave is watched without a new task (`flow`), the praise comes as a title, the tempo comes last.
+      // title: a brass headline on the card (praise). until.cleared: n – the step ends when wave n is over.
+      { id: 'welcome', text: 'Gegner laufen über den Pfad zum Tor. Jeder Gegner, der das Tor erreicht, kostet Leben.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, gate: true, view: 'route', hold: true },
       { id: 'sawmill', lock: 'Baue zuerst ein Sägewerk', text: 'Tippe auf „Sägewerk“, dann auf ein Waldfeld und auf ✓. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },
-      { id: 'boltshop', lock: 'Baue zuerst eine Werkstatt', text: 'Tippe auf „Werkstatt“, dann auf ein Feld neben dem HQ und auf ✓. Die Werkstatt macht aus 1 Holz 3 Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
-      { id: 'flow', text: 'Die Punkte sind Lieferungen. Das Netz bringt Holz zur Werkstatt und Bolzen ins HQ.', next: 'Weiter', focus: { tile: [8, 7, 5, 4] }, hold: true },
-      { id: 'crossbow', lock: 'Baue zuerst eine Armbrust', text: 'Baue eine Armbrust direkt am Pfad. Der Balken unter dem Turm zeigt seine Bolzen.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
+      { id: 'boltshop', lock: 'Baue zuerst eine Werkstatt', text: 'Tippe auf „Werkstatt“, dann auf das markierte Feld und auf ✓. Die Werkstatt macht aus Holz Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
+      { id: 'crossbow', lock: 'Baue zuerst eine Armbrust', text: 'Tippe auf „Armbrust“, dann auf das Feld am Pfad und auf ✓. Die Armbrust schießt mit Bolzen auf Gegner.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
       // QA 2026-11-30: one crossbow alone loses 4 lives in wave 1 – the second one (lower path, curve) comes before the wave.
-      { id: 'tower2', lock: 'Baue zuerst die 2. Armbrust', text: 'Eine Armbrust allein hält Welle 1 nicht. Baue eine zweite Armbrust an der Kurve unten, dann schützt sie einen zweiten Pfad-Abschnitt.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
-      { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
-      { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
-      { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build',
-        // QA 2026-12-03: wave 1 takes about 70 s at 1× – the wait teaches the speed buttons (spotlight on 3×).
-        // UX-Pass U2: one tempo button (1× → 2× → 3×), the spotlight sits on it until it shows 3×.
-        waitText: 'Tippe auf das Tempo, bis dort 3× steht. Dann ist Welle 1 schneller vorbei, und du rufst Welle 2 selbst.', waitFocus: { ui: 'speed:3' },
-        waitFast: 'Welle 1 läuft jetzt 3× so schnell. Danach rufst du Welle 2 selbst.', hold: true },
+      { id: 'tower2', lock: 'Baue zuerst die 2. Armbrust', text: 'Baue eine zweite Armbrust unten an der Kurve. Zwei Armbrüste halten Welle 1.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
+      { id: 'wave', text: 'Jetzt kommen die Gegner. Tippe rechts unten auf „Welle 1 rufen“.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
+      // The first fight: nothing to do but watch (no new task before the first success).
+      { id: 'flow', text: 'Deine Armbrüste schießen von selbst. Die Punkte sind Träger: Sie bringen neue Bolzen.', until: { cleared: 1 } },
+      { id: 'depot', title: 'Welle 1 geschafft!', text: 'Baue ein Depot am Rand des Kreises. Dann wird dein Netz größer, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
+      { id: 'call', text: 'Für besiegte Gegner bekommst du Gold. Baue damit mehr Armbrüste am Pfad, dann rufe Welle 2.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build',
+        // Only when wave 2 is not possible yet (the player built the depot during a wave).
+        waitText: 'Warte, bis die Welle vorbei ist. Dann rufst du Welle 2 selbst.', hold: true },
       // QA 2026-12-01: the last card closes by itself after `auto.seconds` or when the next wave starts (then the tips come).
-      { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen', auto: { seconds: 8, waves: 1 } },
+      // UX-Pass U2: one tempo button (1× → 2× → 3×) – the last card shows it while wave 2 runs.
+      { id: 'done', text: 'Tippe oben auf „1×“: Dann läuft das Spiel schneller. Ab jetzt spielst du allein.', next: 'Verstanden', focus: { ui: 'speed:3' }, auto: { seconds: 10, waves: 1 } },
     ],
   },
   // Context tips (one-time, can be switched off in the menu): a tip counts as seen after it
@@ -902,11 +909,14 @@ export const CONFIG = {
     // Clean-Pass 2026-12-03: every menu button is name + one line. The difficulty stands only at its switch.
     buttons: {
       cont: 'Weiterspielen',
+      play: 'Spielen', // Erstspieler-Pass 2026-12-03: the one button of a newcomer (first match with the tutorial)
+      again: 'Nochmal spielen', // the map of the last match, not won yet (QA 2026-12-03)
       next: 'Nächste Karte',
       last: 'Letzte Partie ansehen',
       campaign: 'Kampagne',
       commander: 'Kommandant',
     },
+    playLine: '{map} · mit Tutorial',
     starsLine: '{got} von {max} Sternen',
     talentHint: 'Jeder Stern gibt 1 Talentpunkt',
     talentFree: '{n} TP frei',

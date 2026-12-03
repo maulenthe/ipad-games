@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.101.0 – 2026-12-03 · Erstspieler-Pass, Teil 1: Einstieg ohne Erklärung
+- **Ein Knopf zum Start:** Wer das Spiel zum ersten Mal öffnet, sieht im Hauptmenü nur „Spielen · Kohlental · mit Tutorial“. „Kampagne“ kommt nach dem Tutorial, „Kommandant“ mit dem ersten Stern.
+- **Das Tutorial zeigt, wohin du tippst:** Die Markierung wandert vom Bau-Knopf zum Feld und dann zum Knopf „✓ Bauen“. Ein goldener Ring pulsiert an jeder Stelle, die du antippen sollst.
+- **Kürzere, einfachere Texte:** Jede Karte hat höchstens 2 kurze Sätze. Ein Zwischenschritt mit „Weiter“ ist weg – bis zur ersten Welle sind es jetzt 15 statt 16 Tipps.
+- **Die erste Welle gehört dir:** Während Welle 1 läuft, gibt es keine neue Aufgabe. Danach steht groß „Welle 1 geschafft!“ auf der Karte, erst dann kommt das Depot.
+- **Das Tempo kommt zum Schluss:** Die letzte Karte zeigt auf den Tempo-Knopf, während Welle 2 läuft.
+- **Die erste Partie verzeiht:** Solange du noch keine Karte gewonnen hast, wartet der Countdown auf Kohlental (Normal) immer auf dich. Die Wellen-Vorschau nennt dann auch den Bau-Schritt („baue eine Armbrust mehr am Pfad“). Gegner, Gold und Leben bleiben wie auf Normal.
+- **Leben sind überall ein Herz:** In der Kopfleiste steht jetzt ♥ wie am Tor und in den Meldungen.
+- Die Vorschau rät bei einem neuen Gegner keinen Turm-Ausbau mehr, solange der Ausbau noch gesperrt ist (Kohlental, vor Welle 4: „Kadenz“).
+- Nach einer Niederlage heißt der Hauptknopf im Menü „Nochmal spielen“ statt „Nächste Karte“.
+- Die Balance der Karten 1–5 bleibt gleich.
+
 ## v0.100.0 – 2026-12-03 · Lieferwege: Umweg und Sperre
 - **Träger weichen aus:** Ist ein Depot auf dem Weg ausgelastet, fahren die Träger über freie Depots – wenn der Umweg höchstens 2 Depots länger ist. Ein volles HQ in der Mitte bremst dein Netz also nicht mehr, wenn es einen Weg außen herum gibt.
 - **Verbindungen sperren:** In der Netz-Ansicht liegt in der Mitte jeder Verbindung zwischen zwei Depots ein Punkt. Ein Tipp sperrt die Verbindung (Schloss, graue Linie), die Träger nehmen dann einen anderen Weg. Ein zweiter Tipp gibt sie frei. Die einzige Verbindung zu einem Depot lässt sich nicht sperren.

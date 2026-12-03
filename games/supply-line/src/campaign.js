@@ -169,6 +169,15 @@ export function openStars(marks, hasChallenge = true) {
   return (hasChallenge ? ['lives', 'challenge'] : ['lives']).filter((k) => !marks[k]);
 }
 
+/**
+ * Erstspieler-Pass 2026-12-03: the guided first match – the tutorial map on the default difficulty while no map is
+ * won on any difficulty. It forgives (CONFIG.tutorial.guided): the countdown waits, the preview names the build step.
+ */
+export function isGuided(stars, state) {
+  return state.rules === 'campaign' && !state.endless && state.mapId === CONFIG.tutorialMap
+    && state.difficulty === CONFIG.difficulty.default && !Object.keys(stars ?? {}).length;
+}
+
 /** Sum of stars on one difficulty and the maximum (main menu). */
 export function starTotal(stars, difficulty) {
   const order = campaignOrder();

@@ -1535,10 +1535,11 @@ export function createUI(root, handlers) {
   // The spotlight dims everything but one rectangle; it never takes taps (pointer-events: none).
   const spot = el('div', { class: 'spot hidden' });
   const coachStep = el('span', { class: 'coach-step' });
+  const coachTitle = el('b', { class: 'coach-title hidden' }); // Erstspieler-Pass: praise („Welle 1 geschafft!“)
   const coachText = el('p', {});
   const coachNext = el('button', { class: 'btn coach-next', onclick: () => handlers.onCoachNext?.() });
   const coachSkip = el('button', { class: 'btn coach-skip', onclick: () => handlers.onCoachSkip?.() }, t('Überspringen'));
-  const coach = el('div', { class: 'coach hidden' }, coachStep, coachText, el('div', { class: 'coach-row' }, coachSkip, coachNext));
+  const coach = el('div', { class: 'coach hidden' }, coachStep, coachTitle, coachText, el('div', { class: 'coach-row' }, coachSkip, coachNext));
   // Art 2026-12-01: a second frame marks the exit gate (tutorial step 1), so the player sees where the path ends.
   const gateSpotEl = el('div', { class: 'spot-gate hidden' }, el('span', {}, `♥ ${CONFIG.gateSign.name}`));
   root.append(spot, gateSpotEl, coach);
@@ -1562,6 +1563,7 @@ export function createUI(root, handlers) {
     if (key === 'wave') node = waveBtn;
     else if (key === 'tech') node = techBtn;
     else if (key === 'net') node = netBtn;
+    else if (key === 'confirm') node = confirmBtn.classList.contains('hidden') ? null : confirmBtn;
     else if (key.startsWith('speed:')) node = key === 'speed:0' ? pauseBtn : tempoBtn;
     else if (key.startsWith('build:')) {
       const btn = buildButtons.get(key.slice(6));
@@ -1586,13 +1588,15 @@ export function createUI(root, handlers) {
   }
   /** model: { step, text, next, rect } or null. rect in screen px (null = no spotlight). */
   function setCoach(model) {
-    const key = model ? `${model.step}|${model.text}|${model.next}` : '';
+    const key = model ? `${model.step}|${model.title}|${model.text}|${model.next}` : '';
     if (key !== lastCoach) {
       lastCoach = key;
       coach.classList.toggle('hidden', !model);
       root.classList.toggle('coaching', !!model); // the coach card replaces the tool info line
       if (model) {
         coachStep.textContent = model.step;
+        coachTitle.textContent = model.title ?? '';
+        coachTitle.classList.toggle('hidden', !model.title);
         coachText.textContent = model.text;
         coachNext.textContent = model.next ?? '';
         coachNext.classList.toggle('hidden', !model.next);
@@ -1600,6 +1604,7 @@ export function createUI(root, handlers) {
       }
     }
     placeGate(model?.gate ?? null);
+    spot.classList.toggle('tap', !!model?.tap); // a pulsing ring: „tap here“
     const r = model?.rect;
     const pad = 6;
     const skey = r ? `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.w)},${Math.round(r.h)}` : '';

@@ -169,6 +169,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Begriff | English | Bedeutung | Nicht verwenden |
 |---|---|---|---|
 | **Tutorial** | Tutorial | Geführte erste Partie in 10 Schritten. Überspringbar, im Menü neu startbar. | Einführung, Lernmodus |
+| **Erste Partie** | First match | Kohlental auf Normal, solange noch keine Karte gewonnen ist. Der Countdown wartet, die Wellen-Vorschau nennt den Bau-Schritt. Werte wie auf Normal. | Schonmodus, Anfängermodus |
 | **Tipp** | Tip | Einmaliger Hinweis oben unter der Leiste. Du schließt ihn mit ✕ oder schaltest Tipps im Menü aus. | Hilfe, Info |
 | **Warnung** | Warning | Hinweis mit ⚠ oben unter der Leiste, z. B. „keine Bolzen“. Warnungen erscheinen immer. | Alarm, Fehler |
 | **Countdown** | Countdown | Zeit bis zur nächsten Welle in der Bauphase. Im Tutorial steht er, bis du den Schritt erledigst. | Timer |

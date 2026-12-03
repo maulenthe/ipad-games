@@ -9,8 +9,20 @@ const base = {
   stars: { got: 4, max: 15 }, talents: { points: 0, spent: 0, free: 0 },
 };
 
-test('a fresh menu: Nächste Karte is the main button and names map and difficulty once', () => {
-  const b = titleButtons(base);
+test('Erstspieler-Pass: a newcomer sees one button „Spielen“ – no campaign, no commander', () => {
+  const b = titleButtons({ ...base, fresh: true, stars: { got: 0, max: 15 } });
+  assert.deepEqual(b.map((x) => x.id), ['next']);
+  assert.equal(b[0].label, 'Spielen');
+  assert.equal(b[0].primary, true);
+  assert.equal(b[0].sub, 'Kohlental · mit Tutorial');
+  const running = titleButtons({ ...base, fresh: true, cont: 'Kohlental · vor Welle 1 · Normal' });
+  assert.deepEqual(running.map((x) => x.id), ['cont'], 'a tutorial match in progress: only „Weiterspielen“');
+  // after the tutorial the campaign comes; the commander waits for the first talent point
+  assert.deepEqual(titleButtons({ ...base, stars: { got: 0, max: 15 } }).map((x) => x.id), ['next', 'campaign']);
+});
+
+test('a menu with talent points: Nächste Karte is the main button and names map and difficulty once', () => {
+  const b = titleButtons({ ...base, talents: { points: 4, spent: 0, free: 4 } });
   assert.deepEqual(b.map((x) => x.id), ['next', 'campaign', 'commander']);
   assert.equal(b[0].primary, true);
   assert.equal(b[0].label, 'Nächste Karte');
@@ -18,11 +30,11 @@ test('a fresh menu: Nächste Karte is the main button and names map and difficul
   assert.equal(b[1].sub, '4 von 15 Sternen');
   assert.equal(b[1].star, true);
   for (const x of b.slice(1)) assert.ok(!x.sub.includes('Normal'), x.sub);
-  assert.equal(b[2].sub, 'Jeder Stern gibt 1 Talentpunkt');
+  assert.equal(b[2].sub, '4 TP frei');
 });
 
 test('a running match: Weiterspielen is the one main button, no second way to a new map (U10)', () => {
-  const b = titleButtons({ ...base, cont: 'Kohlental · Welle 3/14 · Normal', last: null });
+  const b = titleButtons({ ...base, cont: 'Kohlental · Welle 3/14 · Normal', last: null, talents: { points: 1, spent: 0, free: 1 } });
   assert.deepEqual(b.map((x) => x.id), ['cont', 'campaign', 'commander']);
   assert.deepEqual(b.filter((x) => x.primary).map((x) => x.id), ['cont']);
 });
@@ -37,7 +49,7 @@ test('the commander line says one thing: free points, or points spent', () => {
 });
 
 test('every button has the same fields', () => {
-  const b = titleButtons({ ...base, cont: 'x', last: 'y' });
+  const b = titleButtons({ ...base, cont: 'x', last: 'y', talents: { points: 2, spent: 1, free: 1 } });
   for (const x of b) assert.deepEqual(Object.keys(x).sort(), ['id', 'label', 'primary', 'star', 'sub', 'tone']);
 });
 
