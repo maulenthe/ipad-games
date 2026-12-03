@@ -1270,10 +1270,10 @@ export function createRenderer(canvas) {
 
   /**
    * Tower ammo gauge (Art 2026-11-30): never smaller on screen than CONFIG.anim.ammoGauge, so a hungry
-   * tower is visible at the overview zoom. Bar with a dark outline at the bottom, warning sign top right,
-   * an empty tower pulses with a soft red ring.
+   * tower is visible at the overview zoom. Bar with a dark outline at the bottom, warning sign top right.
+   * Art 2026-12-03 (Clean-Pass): an empty tower has exactly one red sign – the red badge (no extra ring).
    */
-  function ammoGauge(x, y, s, frac, color, low, empty, now) {
+  function ammoGauge(x, y, s, frac, color, low, empty) {
     const G = CONFIG.anim.ammoGauge;
     const z = zoomNow;
     const w = Math.min(s + 4, Math.max(s - 12, G.barW / z));
@@ -1287,14 +1287,6 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = THEME.gaugeRim;
     ctx.lineWidth = Math.max(1.5, 1.5 / z);
     ctx.strokeRect(bx, by, w, h);
-    if (empty) {
-      const p = 0.5 + 0.5 * Math.sin((now / G.emptyPulse) * TAU);
-      ctx.globalAlpha = 0.3 + 0.5 * p;
-      ctx.strokeStyle = THEME.danger;
-      ctx.lineWidth = Math.max(3, 3 / z);
-      ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * (0.44 + 0.04 * p), 0, TAU); ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
     // Art 2026-12-01: the sign is a badge on the top right corner, drawn after all buildings.
     if (low) badges.push(x + s, y, empty ? 1 : 0, warnBadgeSize(s, z, G));
   }
@@ -1518,7 +1510,7 @@ export function createRenderer(canvas) {
         const empty = !calm && ammo < ts.ammoPerShot;
         const low = !calm && frac < CONFIG.logistics.lowAmmoAt;
         const color = empty ? THEME.danger : low ? THEME.warn : THEME.goods[ts.ammo];
-        ammoGauge(x, y, s, frac, color, low, empty, now);
+        ammoGauge(x, y, s, frac, color, low, empty);
         if (b.prio) {
           ctx.fillStyle = THEME.gold;
           ctx.font = `700 ${Math.round(s * 0.3)}px ${THEME.font}`;
@@ -2171,8 +2163,9 @@ export function createRenderer(canvas) {
   /**
    * SL-025: the front breaks during the wave (frontBreak in src/sim/breach.js). Each tower without ammo that
    * lets enemies pass shows its silent reach. Art (v0.45.0, lesbarkeit): the red marks only the path inside
-   * that reach (one union, so overlapping reaches never stack), the edge is a thin dashed ring, and a red
-   * ring sits around the tower. HQ and buildings stay readable; the enemies walk visibly on the red path.
+   * that reach (one union, so overlapping reaches never stack). Art 2026-12-03 (Clean-Pass): no reach ring and
+   * no tower ring – the red path stretch shows the gap, the tower's red badge is its one sign; the path red stays
+   * light (≤ 0.25), so the red enemies on it stay clear.
    */
   function drawFront(state, f, T, now, map) {
     if (!f) return;
@@ -2186,7 +2179,6 @@ export function createRenderer(canvas) {
       towers.push({ b, x: c.x * T, y: c.y * T, r: towerRange(state, b) * T });
     }
     if (!towers.length) return;
-    ctx.save();
     // Path inside the reach: clip to the union of all reaches, then paint the path once.
     ctx.save();
     ctx.beginPath();
@@ -2202,20 +2194,6 @@ export function createRenderer(canvas) {
       ctx.moveTo(pts[0][0] * T, pts[0][1] * T);
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * T, pts[i][1] * T);
       ctx.stroke();
-    }
-    ctx.restore();
-    ctx.strokeStyle = THEME.danger;
-    ctx.globalAlpha = F.ringAlpha + F.ringPulse * pulse;
-    ctx.lineWidth = T * F.ringWidth;
-    ctx.setLineDash([T * 0.22, T * 0.22]);
-    ctx.lineDashOffset = -now * T * 0.6;
-    for (const t of towers) { ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.setLineDash([]);
-    ctx.globalAlpha = 1;
-    ctx.lineWidth = 3;
-    for (const t of towers) {
-      const sz = CONFIG.buildings[t.b.type].size * T;
-      ctx.beginPath(); ctx.arc(t.x, t.y, sz * (0.62 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
   }

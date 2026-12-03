@@ -1,11 +1,13 @@
 // Art (v0.45.0): the broken front marks the path in reach of dry towers, not a red area over HQ and buildings.
+// Art 2026-12-03 (Clean-Pass): a tower without ammo has exactly one red sign (the badge); no reach or tower ring.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 
 const src = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
-const body = src.slice(src.indexOf('function drawFront('), src.indexOf('function drawBreach('));
+const body = src.slice(src.indexOf('function drawFront('), src.indexOf('function drawCover('));
+const gauge = src.slice(src.indexOf('function ammoGauge('), src.indexOf('function drawBadges('));
 
 test('the broken front paints only the path inside the silent reach', () => {
   assert.match(body, /ctx\.clip\(\)/, 'clipped to the union of all reaches');
@@ -13,9 +15,16 @@ test('the broken front paints only the path inside the silent reach', () => {
   assert.doesNotMatch(body, /ctx\.fill\(\)/, 'no filled circle over buildings');
 });
 
-test('the reach edge stays thin and the red path never hides the enemies', () => {
+test('the red path stays light, so the red enemies stay clear on it', () => {
   const L = CONFIG.front.look;
-  assert.ok(L.ringWidth <= 0.05, 'thin ring');
-  assert.ok(L.pathAlpha + L.pathPulse <= 0.6, 'path red at most 60 %');
-  assert.ok(L.ringAlpha + L.ringPulse <= 0.6, 'ring at most 60 %');
+  assert.ok(L.pathAlpha + L.pathPulse <= 0.25, 'path red at most 25 %');
+});
+
+test('a dry tower has one red sign: no reach ring, no tower ring, no empty ring', () => {
+  assert.doesNotMatch(body, /setLineDash/, 'no dashed reach ring');
+  assert.equal((body.match(/ctx\.arc\(/g) || []).length, 1, 'only the clip arcs, no ring around the tower');
+  assert.doesNotMatch(gauge, /ctx\.arc\(/, 'the ammo gauge draws no empty ring');
+  assert.match(gauge, /badges\.push\(/, 'the badge stays');
+  assert.equal(CONFIG.front.look.ringAlpha, undefined);
+  assert.equal(CONFIG.anim.ammoGauge.emptyPulse, undefined);
 });

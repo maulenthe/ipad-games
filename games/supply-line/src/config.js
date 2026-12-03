@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.2',
+  version: '0.78.3',
 };
 
 export const CONFIG = {
@@ -26,11 +26,11 @@ export const CONFIG = {
     upgradePop: 0.18, // ... the tower grows by this share and back
     bossCardSeconds: 4, // SL-025: boss card on entrance (the announcement stays 1.5× as long)
     turnSpeed: 9, // max tower turn speed
-    // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline, warning sign),
-    // an empty tower pulses red once per `emptyPulse` seconds (soft, no blinking).
+    // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline, warning sign).
+    // Art 2026-12-03 (Clean-Pass): an empty tower has one red sign only – the red badge, no pulsing ring.
     // Art 2026-12-01: the warning sign is a badge outside the top right corner (centre on the corner),
     // `warn` screen px wide, at most `badgeMax` of the tower size on screen, never under `badgeMin` px.
-    ammoGauge: { barW: 32, barH: 5, warn: 18, badgeMax: 0.6, badgeMin: 16, emptyPulse: 1 },
+    ammoGauge: { barW: 32, barH: 5, warn: 18, badgeMax: 0.6, badgeMin: 16 },
     // Spielgefühl 2026-11-30: end screen stars appear one after another (seconds), a new star pops.
     starReveal: { lead: 0.25, step: 0.45 },
     // SL-028: status chip on a building (one icon: missing input, full store, offline, paused).
@@ -121,8 +121,9 @@ export const CONFIG = {
   // SL-025: the front breaks during a wave – enemies pass towers without ammo, no armed tower reaches them.
   // holdSeconds: shown only after it lasts this long (no flicker between two shots); keepSeconds: stays this long after.
   front: { minEnemies: 1, holdSeconds: 1, keepSeconds: 1.5, checkSeconds: 0.25,
-    // Look (v0.45.0): red path inside the silent reach (alpha + pulse), thin dashed ring (width in tiles).
-    look: { pathAlpha: 0.34, pathPulse: 0.2, ringAlpha: 0.35, ringPulse: 0.25, ringWidth: 0.045 },
+    // Look (Art 2026-12-03, Clean-Pass): only the path inside the silent reach turns red (alpha + pulse ≤ 0.25, so
+    // the red enemies stay clear on it). No reach ring and no tower ring: the tower's red badge is its one sign.
+    look: { pathAlpha: 0.17, pathPulse: 0.08 },
     dative: { crossbow: 'Armbrüsten', mortar: 'Mörsern', flamer: 'Flammenwerfern', tesla: 'Tesla-Spulen' } },
   save: {
     autosaveSeconds: 15,

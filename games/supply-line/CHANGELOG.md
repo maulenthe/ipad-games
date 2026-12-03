@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.78.3 – 2026-12-03 · Clean-Pass: Front bricht
+- **Ein rotes Zeichen je Turm:** Ein Turm ohne Munition zeigt nur noch das rote Warnschild oben rechts. Der pulsierende rote Ring um den Turm ist weg, auch wenn die Front bricht.
+- **Ruhige Karte:** Bricht die Front, färbt sich nur der Pfad-Abschnitt in der Reichweite der leeren Türme – und nur leicht. Die gestrichelten roten Reichweiten-Ringe sind weg. Die roten Gegner sind auf dem Pfad klar zu sehen.
+
 ## v0.78.2 – 2026-12-03 · Clean-Pass: Kommandant
 - **Kosten nur einmal:** Jedes Talent nennt seine Kosten nur noch neben dem Namen („Drill · 1 TP“). Die Zahl im Kreis links ist weg – sie sah wie eine Stufe aus.
 - **Kreis zeigt den Zustand:** ✓ = gewählt, Schloss = gesperrt, voller Kreis in Ast-Farbe = jetzt wählbar, grauer Kreis = zu wenig TP.
