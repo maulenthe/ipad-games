@@ -30,7 +30,7 @@
 
 > ## Offene Entscheidungen für Mauritz (Stand 2026-12-03, 09:50)
 > 1. **SL v1.0 freigeben – zweiter Test heute ab etwa 14 Uhr.** Seit deinem Test am 03.12. kamen 24 Clean-Pass-Versionen (v0.77–v0.80). Bis Mittag baut der SL-Lead die letzten 5 Befunde (Talentpunkte nach dem Sieg, Bauleiste ohne Reiter, eine Aussage in der Vorschau). *Empfehlung: 15 Minuten Kohlental mit Tutorial, dann Eisenkessel. Danach „frei“ oder 1–3 Punkte in `FEEDBACK.md`.*
-> 2. **Codex-Aufgabe in der Codex-App umstellen.** Seit der Neuausrichtung (03.12., 00:30) keine SL-Lieferung. *Empfehlung: Text ersetzen durch „Lies `AGENTS.md` und `games/supply-line/CODEX.md` im Repo `maulenthe/ipad-games` und liefere das nächste Item deiner Supply-Line-Spur als PR.“*
+> 2. ~~Codex-Aufgabe umstellen~~ – erledigt: Codex liefert wieder SL (#88 gemergt am 03.12., 10:50).
 > 3. **Apple-Developer-Konto jetzt beantragen** (99 € pro Jahr, als Einzelperson, kein D-U-N-S nötig; im Store steht dann dein Name als Anbieter). Die Prüfung dauert oft einige Tage. Ohne Konto gibt es kein TestFlight. *Empfehlung: heute starten, damit der Freunde-Test direkt nach Englisch beginnen kann.*
 > Weiter offen, nicht dringend: Bild-KI-Modell (`gpt-image-1-mini` im OpenAI-Projekt freischalten, sonst `gpt-image-2` mit höchstens 8 Bildern je Lauf).
 
