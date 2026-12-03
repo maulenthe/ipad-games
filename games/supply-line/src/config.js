@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.80.4',
+  version: '0.80.5',
 };
 
 export const CONFIG = {
@@ -521,6 +521,8 @@ export const CONFIG = {
     { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall'] },
     { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
   ],
+  // Clean-Pass (QA 2026-12-03): up to flatMax buildings on offer stand in one row without tabs (src/buildbar.js).
+  buildBar: { flatMax: 6 },
   // Delivery priority (lower = served first), VISION §4: towers > processors > lab.
   // SL-030 safe building: the ✓ button next to a pinned preview (screen px). bottom = space kept free for the build bar.
   buildConfirm: { w: 132, wWarn: 178, h: 56, gap: 12, margin: 12, top: 76, bottom: 190 },

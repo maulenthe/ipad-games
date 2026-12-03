@@ -13,6 +13,7 @@ import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
 import { t } from './i18n.js';
+import { barMode } from './buildbar.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -704,11 +705,20 @@ export function createUI(root, handlers) {
       buildBar.append(btn);
     }
   }
+  // Clean-Pass (QA 2026-12-03): up to CONFIG.buildBar.flatMax buildings stand in one row without tabs, one tap each.
+  let flat = false;
+  function applyBarMode() {
+    const mode = barMode(CONFIG.buildTabs, [...buildButtons].filter(([, b]) => !b.classList.contains('absent')).map(([type]) => type));
+    flat = mode.flat;
+    tabsRow.classList.toggle('hidden', flat);
+    root.classList.toggle('bar-flat', flat);
+    for (const [type, btn] of buildButtons) btn.classList.toggle('group-start', mode.starts.includes(type));
+  }
   function selectTab(id) {
     activeTab = id;
     for (const [tid, tb] of tabButtons) tb.classList.toggle('active', tid === id);
     for (const [type, btn] of buildButtons) {
-      const show = btn.dataset.tab === id;
+      const show = flat || btn.dataset.tab === id;
       btn.classList.toggle('hidden', !show);
       if (show && lastUnlocked.has(type)) seenUnlocked.add(type);
       if (show) freshLearn.delete(type);
@@ -735,7 +745,7 @@ export function createUI(root, handlers) {
   // QA 2026-12-01: the wave preview starts right of the build tabs, the build hint stays inside their span.
   // Measured on screen (tab widths come from the text); style.css has a fallback until the first layout.
   function layoutBottom() {
-    const t = tabsRow.getBoundingClientRect();
+    const t = (flat ? buildBar : tabsRow).getBoundingClientRect();
     const b = waveBtn.getBoundingClientRect();
     if (!t.width || !b.width) return;
     const box = root.getBoundingClientRect();
@@ -1940,7 +1950,7 @@ export function createUI(root, handlers) {
       el('p', { class: 'muted' }, 'Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen.'),
       // SL-031: without a lab the panel shows the next step first (FP come only from labs).
       m.labs ? '' : el('div', { class: 'tnext' }, iconCanvas('lab', 30),
-        el('span', {}, el('b', {}, 'Du hast noch kein Labor.'), ' Baue eins (Reiter „Netz“). Dann bekommst du FP.'),
+        el('span', {}, el('b', {}, 'Du hast noch kein Labor.'), ' Baue eins. Dann bekommst du FP.'),
         el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onPickTool('lab'); } }, 'Labor wählen')),
       tree,
       detail,
@@ -2206,7 +2216,7 @@ export function createUI(root, handlers) {
   return {
     showToast,
     /** Id of the open build tab (QA 2026-12-01: the tutorial names a closed tab). */
-    openTab: () => activeTab,
+    openTab: () => (flat ? null : activeTab), // Clean-Pass 2026-12-03: no tab to open in the flat bar
     hintSlots,
     setHintSlot,
     currentHintSlot,
@@ -2376,7 +2386,9 @@ export function createUI(root, handlers) {
           // SL-021: buildings of research this map does not offer are not shown at all.
           btn.classList.toggle('absent', !!available && !available.has(type));
         }
+        applyBarMode();
         selectTab(activeTab);
+        layoutBottom();
       }
       for (const [type, btn] of buildButtons) {
         btn.classList.toggle('active', type === tool);

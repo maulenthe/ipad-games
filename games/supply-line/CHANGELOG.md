@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.80.5 – 2026-12-03 · Bauleiste in einer Reihe
+- **Ein Tap pro Bau:** Solange du höchstens 6 Bauten bauen kannst (im Kohlental die ganze Karte), stehen alle in einer Reihe – ohne Reiter. Ein dünner Strich trennt Rohstoffe, Verarbeitung, Türme und Netz. Ab 7 Bauten kommen die Reiter zurück.
+- Das Tutorial sagt nur noch „Tippe auf „Werkstatt““ – ohne „Tippe auf „Verarbeitung““ davor. Die Tutorial-Karte steht etwas höher, damit sie die breitere Bauleiste nicht berührt.
+
 ## v0.80.4 – 2026-12-03 · Ein Rat zur Zeit in der Wellen-Vorschau
 - **Tutorial und Vorschau sagen dasselbe:** Ein neuer Gegner zeigt in der Vorschau nur noch, was ihn ausmacht („Standardgegner“, „Panzerung 4 · kostet 2 ♥“). Einen Bau-Rat wie „baue mehr Türme am Pfad“ gibt es nur, wenn die Prognose Leben kostet – und im Tutorial nie. So steht neben „Baue zuerst ein Sägewerk“ kein zweiter Rat mehr.
 
