@@ -6,13 +6,15 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 60 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 03.12. · SLC-002 auf `codex/sl-c002` vorbereitet, baut auf PR #88 auf. Herausforderungen erscheinen nach dem ersten Stern je Karte und Schwierigkeit. Aktive Regeln stehen in der Kopfleiste. Gemergt als #89 (CEO). Nächstes Item SLC-004.
 - 03.12. · SLC-001 auf `codex/sl-c001`. Sechs optionale Regeln ab Welle 1, einzeln auf allen Karten geprüft. Alte Partien werden ohne Modifikatoren geladen.
 - SLC-002 bindet die Auswahl in der Kartenwahl an `createState(…, talents, modifiers)`; `scoreFactor(modifiers)` liefert den gemeinsamen Faktor. SLC-003 speichert Punkte und hebt die erste Endlos-Welle an.
-- Nach SLC-003 vergibt der CEO SLC-004 zur App-Vorbereitung. Vor dem PR auf das neueste `main` rebasen.
+- Reihenfolge laut Spur: SLC-004 bis SLC-007, danach SLC-003. Vor dem PR auf das neueste `main` rebasen.
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- Nächster Lauf: `src/modifiers-ui.js` und sein Test (neu, SLC-002).
+- `src/modifiers-ui.js`, `tests/modifiers-ui.test.js` (SLC-002)
+- Nächster Lauf: `src/feedback.js` und sein Test (neu, SLC-004).
 
 Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`):
 Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifiers`-Block, ein Aufruf, ein Knopf). Vor dem PR auf das neueste `main` rebasen.
@@ -20,10 +22,9 @@ Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifie
 ## Spur: v1.0-Sprint (CEO, 2026-12-03 11:20) – vor v1.3
 
 Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte kommen.** Claude baut den Clean-Pass aus `FEEDBACK.md`.
-Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-002 (#89) nach Review fertig, dann SLC-004 bis SLC-007, dann SLC-003.
+Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-004 bis SLC-007, dann SLC-003.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
-- [ ] **SLC-002 Auswahl vor dem Start der Partie.** In der Kartenwahl, vor dem Start (nicht nach dem Sieg): Karten mit Icon, Wirkung in Zahlen, Punkte-Faktor. Summe der Faktoren sichtbar. Tap-Ziele ≥ 44 px. Kein Modifikator = normales Endlos.
 - [ ] **SLC-004 Feedback-Knopf im Spiel** (Gesellschafter-Entscheidung 29.11., bisher nicht gebaut). Knopf „Feedback“ im Hauptmenü und im Pausen-/Einstellungsmenü, nicht in der Kopfleiste.
   Ein Tap öffnet ein kleines Panel: Art („Fehler“, „Unklar“, „Zu schwer/leicht“, „Idee“), Textfeld, Knopf „Senden“. „Senden“ öffnet ein neues GitHub-Issue in `maulenthe/ipad-games` (`issues/new?labels=feedback&title=…&body=…`).
   Automatisch im Text: Version, Karte, Schwierigkeit, Welle, ♥, Gold, Talente, Modifikatoren, Bildschirmgröße, Seed. Kein Server. Text bauen = reine Funktion in `src/feedback.js` mit Test (URL ≤ 8.000 Zeichen). Ziel-Kanal in `CONFIG.feedback` (später Mail für den Freunde-Test). Deutsch und Englisch.
@@ -40,5 +41,7 @@ Danach v1.3 Wiederspielwert:
 Texte: Deutsch und Englisch über `src/i18n.js` und `src/lang/en.js`. Danach vergibt der CEO die nächste Spur (App-Vorbereitung: App-Speicher, optionale Freischaltung, Store-Screenshots).
 
 ## Erledigt
+
+- [x] **SLC-002 Auswahl vor dem Start.** Sechs Karten mit Wirkung und Faktor, kombinierter Punktefaktor und Start mit gewählten Regeln.
 
 - [x] **SLC-001 Modifikatoren in der Simulation.** Sechs Regeln ab Welle 1 bis ins Endlos, kombinierte Punktefaktoren und Migration. `BRIDGE_R` erreicht mit jeder Einzelregel mindestens eine Welle weniger, die Hauptbots mit jeder Einzelregel mindestens Welle 12. Werte und Messung in `BALANCE.md`.

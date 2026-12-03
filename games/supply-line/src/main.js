@@ -257,10 +257,10 @@ function pricesOf(s) {
 }
 
 /** Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty. */
-function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty) {
+function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = []) {
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
   // v1.1: the match keeps the talents of its start (the menu may change them later)
-  state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty, 'campaign', withTutorial ? null : meta.talents);
+  state = createState(Date.now(), id, withTutorial ? CONFIG.difficulty.default : difficulty, 'campaign', withTutorial ? null : meta.talents, modifiers);
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
   meta.lastMap = id;
   saver.saveMeta(meta);
@@ -375,7 +375,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
-  onNewGame: (mapId, difficulty) => newGame(false, mapId, difficulty),
+  onNewGame: (mapId, difficulty, modifiers) => newGame(false, mapId, difficulty, modifiers),
   maps: () => campaignOrder().map((id, i, order) => ({
     id, name: CONFIG.maps[id].name, blurb: CONFIG.maps[id].blurb,
     unlocked: isMapUnlocked(meta.stars, meta.best, id),
@@ -1563,6 +1563,7 @@ function updateUI() {
     ['lives', '', state.lives],
     ['fp', '', `${Math.floor(state.fp)} FP`],
   ]);
+  ui.setModifiers(state.modifiers ?? []);
   watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));

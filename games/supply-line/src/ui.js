@@ -12,7 +12,9 @@ import { nodeMark } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
-import { t } from './i18n.js';
+import { t, LOCALE } from './i18n.js';
+import { scoreFactor } from './sim/modifiers.js';
+import { modifierRows, challengesAvailable } from './modifiers-ui.js';
 import { barMode } from './buildbar.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -413,13 +415,14 @@ export function createUI(root, handlers) {
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
   let speedCap = null;
+  const modifierBadge = el('span', { class: 'hud-modifiers hidden' });
   const speedButtons = [0, 1, 2, 3].map((s) =>
     el('button', { class: 'btn speed', 'data-speed': s, onclick: () => handlers.onSpeed(s) },
       s === 0 ? '❚❚' : `${s}×`));
   const bar = el('div', { class: 'hud-bar' },
     el('div', { class: 'hud-title' }, GAME.title, el('span', { class: 'hud-ver' }, ` v${GAME.version}`)),
     el('div', { class: 'hud-mid' }, resources, goalBtn),
-    el('div', { class: 'hud-right' }, ...speedButtons,
+    el('div', { class: 'hud-right' }, modifierBadge, ...speedButtons,
       el('button', { class: 'btn', onclick: () => openMenu() }, '☰')),
   );
   root.append(bar);
@@ -1726,11 +1729,12 @@ export function createUI(root, handlers) {
    * Campaign (SL-020, VISION §0.2): maps in order with lock, stars and record, plus the difficulty.
    * back() reopens the screen the player came from. Warns when a running match gets lost.
    */
-  function openCampaign(back) {
+  function openCampaign(back, choice = null) {
     const maps = handlers.maps();
     const levels = handlers.difficulties();
-    let diff = handlers.currentDifficulty();
-    let pick = handlers.suggestMap(diff);
+    let diff = choice?.diff ?? handlers.currentDifficulty();
+    let pick = choice?.pick ?? handlers.suggestMap(diff);
+    const selected = new Set(choice?.selected ?? []);
     const cards = maps.map((m, i) => {
       const pic = el('canvas', { class: 'map-pic' });
       // QA 2026-12-01: the whole map as a plan (path, gates, HQ, water), so its idea shows at one look.
@@ -1756,11 +1760,43 @@ export function createUI(root, handlers) {
     const diffText = el('p', { class: 'diff-blurb' }, '');
     const start = el('button', { class: 'btn primary', onclick: () => {
       if (!maps.find((m) => m.id === pick)?.unlocked) return;
-      closeModal(); handlers.onNewGame(pick, diff);
+      closeModal(); handlers.onNewGame(pick, diff, [...selected]);
     } }, '');
+    const modifierButton = el('button', { class: 'btn modifier-choice', onclick: () => openModifiers() });
+    function openModifiers() {
+      const list = el('div', { class: 'modifier-list' });
+      const total = el('p', { class: 'modifier-total' });
+      function renderModifiers() {
+        list.replaceChildren(...modifierRows(CONFIG.modifiers).map((row) => el('button', {
+          class: `modifier-card ${selected.has(row.id) ? 'active' : ''}`,
+          'aria-pressed': String(selected.has(row.id)),
+          onclick: () => {
+            if (selected.has(row.id)) selected.delete(row.id); else selected.add(row.id);
+            renderModifiers();
+          },
+        }, el('span', { class: 'modifier-icon', 'aria-hidden': 'true' }, row.icon),
+        el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)),
+        el('strong', {}, `×${row.score.toLocaleString(LOCALE)}`))));
+        total.textContent = t('Punktefaktor: ×{factor}', { factor: scoreFactor([...selected]).toLocaleString(LOCALE, { maximumFractionDigits: 4 }) });
+      }
+      openModal(el('h2', {}, t('Herausforderungen')),
+        el('p', { class: 'muted' }, t('Gelten ab Welle 1 und im Endlosspiel.')),
+        list, total,
+        handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : '',
+        el('div', { class: 'end-buttons' },
+          el('button', { class: 'btn primary', onclick: () => openCampaign(back, { pick, diff, selected: [...selected] }) }, t('Fertig'))));
+      panelClass('modifiers');
+      renderModifiers();
+    }
     function label() {
       const l = levels.find((x) => x.id === diff);
       const m = maps.find((x) => x.id === pick);
+      const eligible = challengesAvailable(m, diff);
+      if (!eligible) selected.clear();
+      modifierButton.classList.toggle('hidden', !eligible);
+      modifierButton.textContent = selected.size
+        ? t('Herausforderungen: ×{factor} ›', { factor: scoreFactor([...selected]).toLocaleString(LOCALE, { maximumFractionDigits: 4 }) })
+        : t('Herausforderungen: keine ›');
       start.disabled = !m.unlocked;
       start.textContent = m.unlocked ? t('{map} starten · {diff}', { map: m.name, diff: l.name }) : t('{map} ist gesperrt', { map: m.name });
     }
@@ -1798,6 +1834,7 @@ export function createUI(root, handlers) {
       el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },
+        modifierButton,
         el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, t('Schwierigkeit')), el('div', { class: 'seg diff' }, ...diffBtns)),
         // QA 2026-12-01: difficulty text and the warning share one line – all 5 cards fit in 820 px.
         el('div', { class: 'diff-line' }, diffText,
@@ -2283,6 +2320,13 @@ export function createUI(root, handlers) {
     showBossCard,
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
     /** Returns m (main.js passes it on). */
+    setModifiers(ids) {
+      const selected = ids.filter((id) => CONFIG.modifiers[id]);
+      modifierBadge.classList.toggle('hidden', !selected.length);
+      modifierBadge.textContent = selected.length ? `${selected.map((id) => CONFIG.modifiers[id].icon).join(' ')} ×${scoreFactor(selected).toLocaleString(LOCALE, { maximumFractionDigits: 4 })}` : '';
+      modifierBadge.title = selected.map((id) => CONFIG.modifiers[id].name).join(', ');
+      modifierBadge.setAttribute('aria-label', modifierBadge.title);
+    },
     setGoal(m) {
       const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record]);
       goal = m;
