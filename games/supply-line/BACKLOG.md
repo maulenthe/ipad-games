@@ -284,6 +284,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SLC-001 Modifikatoren in der Simulation: sechs optionale Regeln ab Welle 1, Punktefaktor, Migration v20. (v0.81.0, Codex, #88)
 - QA-Befund Niederlage-Rat: Endfenster nimmt den Rat der Warnung („Baue das HQ aus“) und markiert den Knoten. (v0.78.16)
 - Art-Befund Forschung: jede Zahl einmal, Knoten gleich gebaut, Linien durchgezogen. (v0.78.15)
 - Art-Befund Fabrik-Panel: Rezept als Bild-Zeile mit Balken, Rate einmal, Details hinter einem Knopf. (v0.78.14)
