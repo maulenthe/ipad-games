@@ -14,7 +14,7 @@ test('Erstspieler-Pass: a newcomer sees one button „Spielen“ – no campaign
   assert.deepEqual(b.map((x) => x.id), ['next']);
   assert.equal(b[0].label, 'Spielen');
   assert.equal(b[0].primary, true);
-  assert.equal(b[0].sub, 'Kohlental · mit Tutorial');
+  assert.equal(b[0].sub, 'Kohlental · Normal · mit Tutorial'); // CEO 03.12.: the button names the level
   const running = titleButtons({ ...base, fresh: true, cont: 'Kohlental · vor Welle 1 · Normal' });
   assert.deepEqual(running.map((x) => x.id), ['cont'], 'a tutorial match in progress: only „Weiterspielen“');
   // after the tutorial the campaign comes; the commander waits for the first talent point

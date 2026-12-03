@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.104.1 – 2026-12-04 · Netz-Ansicht: Ein Tipp auf ein Gebäude öffnet das Gebäude
+- **Kein Sperren aus Versehen mehr:** Lag der Sperr-Punkt einer Verbindung auf einem Gebäude (zum Beispiel einer Werkstatt neben dem HQ), sperrte ein Tipp auf das Gebäude die Verbindung. Jetzt öffnet ein Tipp auf ein Gebäude immer sein Panel.
+- **Der Sperr-Punkt rückt auf ein freies Feld:** Steht in der Mitte einer Verbindung ein Gebäude, sitzt der Punkt auf der Linie daneben, auf dem nächsten freien Feld.
+
+## v0.104.0 – 2026-12-04 · Die erste Partie startet auf „Leicht“
+- **Neu im Spiel? Dann startet „Spielen“ auf Leicht.** Der Knopf im Hauptmenü sagt es: „Kohlental · Leicht · mit Tutorial“. Das gilt bis zu deinem ersten Sieg. Wählst du in der Kampagne selbst eine Schwierigkeit, gilt deine Wahl.
+- **Nach dem ersten Sieg geht es auf Normal weiter:** Der Hauptknopf im Endfenster heißt „Auf Normal: Messingküste ›“. Die Schwierigkeit wählst du wie bisher in der Kampagne.
+- Die Hilfen der ersten Partie (der Countdown wartet, der Gold-Tipp) gelten jetzt auch auf Leicht.
+- Hast du schon einen Sieg, ändert sich für dich nichts. Normal und Eisern bleiben, wie sie sind.
+
 ## v0.103.0 – 2026-12-03 · Erstspieler-Pass, Teil 3: Ring und Text verlangen dasselbe
 - **Die dritte Armbrust ist ein eigener Schritt im Tutorial:** Nach dem Depot zeigt der Ring auf „Armbrust“, dann auf ein Feld am Pfad, dann auf „✓ Bauen“. Erst die letzte Karte zeigt auf „Welle 2 rufen“. Vorher zeigte der Ring auf die Welle, während der Text mehr Armbrüste verlangte.
 - **Das Tempo lernst du in Welle 1:** Sobald 3 Gegner besiegt sind, zeigt die Karte auf den Tempo-Knopf. Nach einem Tipp darauf läuft die Welle schneller, und die Karte ist wieder ruhig.

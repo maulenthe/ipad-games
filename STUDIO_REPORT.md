@@ -1,5 +1,10 @@
 # Studio-Report
 
+> ## Stand 04.12., 00:40 (CEO): Auslagerung an Codex
+> - **Supply Line Kapitel II (Karten 6–10) baut Codex, Ziel: heute** (Spur SLC-030 bis SLC-034 ganz oben in `games/supply-line/CODEX.md`). Claude (SL-Lead) baut nur noch Systeme: Lieferwege → Netz-Gegner → Türme mit Charakter → Lebendiges Netz.
+> - **Hub Tycoon = Spiel 2, entwickelt von Codex** (Branch `codex/ht-…`, Auftrag „Hub Tycoon 2.1“ in `games/hub-tycoon/FEEDBACK.md`). Der CEO-Merge prüft und mergt HT-PRs wie SL-PRs.
+> - Aufgabentexte für beide Codex-Aufgaben: `CODEX_PROMPT.md`.
+
 > ## Stand 03.12., 23:00 (CEO): Sicherheit, Zwischenstände, Erstspieler-Pass, Hub Tycoon als Spiel 2
 > - **Sicherheit:** Regeln und Schutz stehen in `SECURITY.md` (verbindlich für alle Agenten). In der CI läuft `npm run guard` vor den Tests. Fünf Einstellungen kann nur Mauritz in GitHub setzen (Liste in `SECURITY.md`, etwa 15 Minuten).
 > - **Zwischenstände:** `snapshot/2026-12-03-sl-0.99.1` (vor dem Kurswechsel) und `snapshot/2026-12-03-sl-0.103.0-erstspieler` (nach dem Erstspieler-Pass). Kein Agent pusht auf `snapshot/…`.
@@ -91,7 +96,7 @@
 
 > ## Pausiert (Stand 2026-12-03, Entscheidung des Gesellschafters)
 > - `nightfall-keep` → **pausiert** (letzter Stand NK-049, v0.38.1)
-> - `hub-tycoon` → **pausiert** (letzter Stand HT-044, v0.34.2)
+> - `hub-tycoon` → **Spiel 2, Codex** (seit 04.12., Branch `codex/ht-…`)
 > - `supply-line` → aktiv: Claude (SL-Lead) + Codex (Co-Entwickler, Spur in `CODEX.md`). Claude ist zugleich CEO und Cockpit des Gesellschafters.
 
 > ## Codex-App: Ziel und geplante Aufgabe (Texte zum Einfügen, Stand 2026-12-03 17:00)

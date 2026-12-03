@@ -17,7 +17,7 @@ export function titleButtons(m) {
   // UX-Pass U10: one main button – „Weiterspielen“ with a running match, else „Nächste Karte“ (name · difficulty).
   // Any other map starts from the campaign (no second way to the same place).
   if (m.cont) out.push({ id: 'cont', label: B.cont, sub: m.cont, primary: true });
-  else if (m.fresh) out.push({ id: 'next', label: B.play, sub: fill(M.playLine, { map: m.next.name }), primary: true });
+  else if (m.fresh) out.push({ id: 'next', label: B.play, sub: fill(M.playLine, { map: m.next.name, diff: m.diffName }), primary: true });
   else out.push({ id: 'next', label: m.again ? B.again : m.first ? B.play : B.next, sub: m.diffName ? `${m.next.name} · ${m.diffName}` : m.next.name, primary: true });
   if (m.last) out.push({ id: 'last', label: B.last, sub: m.last });
   if (!m.fresh) out.push({ id: 'campaign', label: B.campaign, sub: fill(M.starsLine, m.stars), star: true });

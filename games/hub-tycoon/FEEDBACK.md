@@ -1,7 +1,6 @@
 # Auftragseingang
 
-> **In Vorbereitung als Spiel 2 – keine geplanten Läufe (Gesellschafter, 2026-12-03).** Der große Überarbeitungs-Push vom 03.12. ist gelaufen (v0.40+).
-> Bis Supply Line im Store ist oder Mauritz es anders entscheidet, arbeitet kein geplanter Agent an Hub Tycoon. Richtung: `VISION.md` → „Richtung 2.0“. Nächste Schritte: `BACKLOG.md`.
+> **Spiel 2 der Pipeline (Gesellschafter, 2026-12-04).** Codex entwickelt Hub Tycoon per PR auf `codex/ht-…` nach diesem Auftragseingang und `BACKLOG.md`. Claude-Game-Agenten bauen hier nicht.
 
 Hier landen Wünsche und Anforderungen von Gesellschafter (Mauritz) und CEO – jederzeit, auch während eine Session läuft.
 Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → „Auftragseingang“).
@@ -10,6 +9,13 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-04 00:40) **Hub Tycoon 2.1: lean, klar, Ressourcen statt Hektik.** Mauritz hat v0.42 gespielt (Screenshots im Chat, 03.12. 23:02–23:23): „Deutlich besser und mehr Spaß. Aber:“ Umsetzung durch **Codex** (Branch `codex/ht-…`), Reihenfolge:
+  1. **Warteanzeige ist viel zu voll.** Heute hängt an jeder Stadt eine Tafel mit Figurenreihen je Ziel plus „+N Ziele“; bei 10 Städten ist die Karte zugedeckt. Lösung wie Mini Metro: an der Stadt nur **eine kleine Reihe Ziel-Symbole** (höchstens 6, je Symbol ein wartender Fahrgast-Block, darüber ein Ring, der sich bei Überfüllung rot füllt). Zahlen und Aufschlüsselung nur beim Antippen der Stadt. Karte bleibt frei.
+  2. **Wirtschaftskurve glätten.** Anfang: zu schwer, nur eine Verbindung möglich, zu wenig Geld für die Kosten. Später: zu viel Geld (Woche 24: 1,77 Mio € Kasse, Gewinn 1,5 Mio €/Monat, Geld hat keinen Zweck mehr). Ziel: am Anfang 2–3 Routen in den ersten Minuten möglich, später steigen Kosten mit der Größe (Hub-Betrieb, Wartung, Slots) und es gibt **sinnvolle teure Ziele** (Stationen ausbauen, Hubs). Geld soll immer knapp-aber-machbar sein. Bot-Test mit Geldkurve Woche 1–30.
+  3. **Kauf vs. Leasing vereinfachen.** Mauritz versteht den Unterschied nicht, beide senken den Unternehmenswert, manchmal ergibt keins ein Plus. Leasing kommt erst spät, gebraucht wird es am Anfang. Lösung: Leasing ab Start (das Werkzeug für knappes Geld), Kauf lohnt sich später (günstiger auf Dauer). Das Fenster zeigt nur: „Heute“, „pro Woche“, „bringt pro Woche“, und **einen Satz Empfehlung**. Unternehmenswert raus aus diesem Fenster (Wert im Hintergrund behalten).
+  4. **Schwerpunkt: gut ausbauen statt hektisch groß.** Mauritz mag die Hub-Idee (Hub bringt mehr Geld). Stärke sie: Stationen-Ausbau und Umsteigen am Hub sind der Weg zu Gewinn; viele dünne Routen kosten mehr, als sie bringen. Jede Ausbau-Entscheidung zeigt vorher, was sie bringt.
+  5. **Letzte Kampagnen-Karte „Transatlantik“ ist kein Spiel** (eine Route, man schaut zu, bis man gewinnt). Neu bauen: mehrere Städte auf beiden Seiten, Zubringer zu einem Hub, Langstrecke als knappe, teure Ressource, Ziel erfordert echte Entscheidungen.
+  6. **Lean insgesamt:** wenige Zahlen im Bild, kluge Logik im Hintergrund, simpel und trotzdem cool. Entwicklungsbaum: Werte mit „≈ 0 € / Woche“ gar nicht erst anbieten.
 - [ ] [SOFORT] (Gesellschafter, 2026-12-03) **Hub Tycoon wird Spiel 2: großer Überarbeitungs-Push.** „Alles da und viele tolle Mechanismen, aber die Balance ist komplett off. Das Flugzeug fliegt viel zu langsam – man fragt sich, wozu man es gekauft hat. Mehr Action, liebevoll, so etwas wie Mini Metro. Die Ausbaumöglichkeiten sind toll, es muss beim Spielen nur mehr Spaß machen: erst aktiv spielen, später mit mehr Geld tolle Sachen kaufen. Nicht ganz so kompliziert. Liebevoller, spielbarer, witziger. Bitte den kompletten Code überarbeiten.“ Zielbild: `VISION.md` → „Richtung 2.0“.
   - [x] Tempo und Uhr → erledigt in v0.40.0 (Berlin–Paris 6,4 s statt 102 s).
   - [x] Balance der ersten 10 Minuten mit Bot-Tests → erledigt in v0.40.0.

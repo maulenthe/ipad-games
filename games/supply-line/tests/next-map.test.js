@@ -29,7 +29,8 @@ test('every campaign map names its new idea in one short line', () => {
 
 test('the victory end screen has a main button „Weiter: <Karte> ›“ with preview in one line', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /pic, el\('b', \{\}, t\('Weiter: \{name\} ›', \{ name: n\.name \}\)\)\);/); // Clean-Pass 2026-12-03
+  assert.match(ui, /: t\('Weiter: \{name\} ›', \{ name: n\.name \}\)\)\);/); // Clean-Pass 2026-12-03
+  assert.match(ui, /n\.diff \? t\('Auf \{diff\}: \{name\} ›'/); // CEO 03.12.: after the first victory on Leicht
   assert.match(ui, /drawMapPlan\(pic, n\.id/); // QA 2026-12-01: the same plan as in the campaign
   assert.match(ui, /next: \(\) => nextButton\(opts\.next\)/); // Fehler 03.12.: buttons from endButtonIds
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');

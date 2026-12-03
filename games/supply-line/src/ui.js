@@ -2183,7 +2183,7 @@ export function createUI(root, handlers) {
     drawMapPlan(pic, n.id, END_PIC); // the same plan as in the campaign
     // Clean-Pass (Art 2026-12-03): one line like every end button – idea and challenge stand in the campaign.
     return el('button', { class: 'btn primary next-map', onclick: () => { modalLocked = false; closeModal(); n.start(); } },
-      pic, el('b', {}, t('Weiter: {name} ›', { name: n.name })));
+      pic, el('b', {}, n.diff ? t('Auf {diff}: {name} ›', { diff: n.diff, name: n.name }) : t('Weiter: {name} ›', { name: n.name })));
   }
 
   function openEnd(m, opts) {

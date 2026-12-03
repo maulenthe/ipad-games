@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.103.0',
+  version: '0.104.1',
 };
 
 export const CONFIG = {
@@ -153,6 +153,9 @@ export const CONFIG = {
   // The tutorial always runs on the default level. Every blurb names the real numbers (test).
   difficulty: {
     default: 'normal',
+    // CEO 2026-12-03 (Erstspieler-Pass): until the first victory „Spielen“ starts on this level, unless the player
+    // chose a level in the campaign (meta.diffChosen). After the first victory the end window offers Normal.
+    first: 'easy',
     order: ['easy', 'normal', 'iron'],
     levels: {
       easy: { name: 'Leicht', hp: 0.75, gold: 320, lives: 30, blurb: 'Gegner haben 25 % weniger Lebenspunkte. Du startest mit 30 Leben und 320 Gold.' },
@@ -315,6 +318,9 @@ export const CONFIG = {
     detourHomes: false,
     flowSeconds: 1.5, // network view: a link counts as „flowing“ this long after goods ran over it
     linkTapPx: 26, // network view: tap radius (screen px) of the lock chip in the middle of a link
+    // QA 2026-12-03: a chip on a building tile slides along its line to the nearest free tile, in this many steps
+    // to each side of the middle (sim/network.js linkSpot). A tap on a building always opens the building.
+    linkSpotSteps: 12,
   },
 
   // --- Buildings -----------------------------------------------------------
@@ -920,7 +926,7 @@ export const CONFIG = {
       campaign: 'Kampagne',
       commander: 'Kommandant',
     },
-    playLine: '{map} · mit Tutorial',
+    playLine: '{map} · {diff} · mit Tutorial',
     starsLine: '{got} von {max} Sternen',
     talentHint: 'Jeder Stern gibt 1 Talentpunkt',
     talentFree: '{n} TP frei',
