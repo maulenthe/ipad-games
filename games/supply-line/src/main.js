@@ -806,6 +806,9 @@ function pathModel(b) {
     const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? `⚠ Damit verfehlst du die Herausforderung „${challengeText(challengeOf(state))}“.` : '';
     // QA 2026-12-02: the upgrade card shows the chain balance like the build hint (made vs. need with the upgrade).
     const chain = upgradeBalance(state, b, i, forecastNeeds());
+    // QA 2026-12-03: the warning box follows the forecast of the next wave like the build hint (balanceLevel).
+    const f = nextForecast();
+    if (chain && f) chain.next = f.ok ? 'ok' : 'short';
     return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc }, lock, delta, chain, state: st, note: note || warn };
   });
 }

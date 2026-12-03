@@ -22,7 +22,7 @@ function sizeOf(selector) {
 
 test('Turm-Panel: alle Beschriftungen mindestens 13 px', () => {
   for (const sel of ['.btn.prio small', '.btn.demolish small', '.stat .lk', '.seg.target .ctl-label', '.tree .node i',
-    '.tree .node small', '.tree .node.locked i', '.dbar-top > span', '.dchip small', '.upchain', '.path .btn.wide .cost .why-t']) {
+    '.tree .node.locked i', '.dbar-top > span', '.dchip small', '.upchain', '.path .btn.wide .cost .why-t']) {
     const px = sizeOf(sel);
     assert.ok(px !== null, `${sel} hat eine Schriftgröße`);
     assert.ok(px >= 13, `${sel}: ${px} px`);
@@ -55,6 +55,9 @@ test('Ketten-Zeile nur, wenn die Kette zu wenig liefert', () => {
   assert.equal(v.from, 27);
   assert.equal(v.to, 82);
   assert.equal(v.fix.cost, 30);
+  // QA 2026-12-03: the forecast of the next wave says „Nachschub reicht“ – no warning box (like the build hint).
+  assert.equal(chainWarn({ ...base, withUp: 82, next: 'ok' }), null, 'Prognose reicht: kein Warnkasten');
+  assert.ok(chainWarn({ ...base, withUp: 82, next: 'short' }), 'Prognose leer: Warnkasten');
 });
 
 test('„je Gold“-Legende passt in eine Zeile neben „Ausbau“', () => {

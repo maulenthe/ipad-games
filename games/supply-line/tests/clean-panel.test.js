@@ -1,0 +1,31 @@
+// Clean-Pass 2026-12-03 (Gesellschafter + CEO): the tower panel shows each fact once and both upgrade paths
+// are built the same way – no price under the tree nodes, one grid for both columns, details behind a toggle.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { TOWER_HEAD_LINES, DETAILS_LABEL, PER_GOLD_NOTE } from '../src/ui.js';
+
+const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+
+test('Turm-Panel: Kopf zeigt nur Munition und Engpass, der Rest liegt hinter „Details“', () => {
+  assert.deepEqual([...TOWER_HEAD_LINES].sort(), ['Engpass', 'Munition']);
+  for (const k of ['Verbrauch', 'Nachschub', 'Schaden', 'Feuerrate', 'Reichweite']) assert.ok(!TOWER_HEAD_LINES.has(k), k);
+  assert.ok(DETAILS_LABEL.closed.length <= 36, DETAILS_LABEL.closed);
+  assert.match(css, /\.pdetails\.hidden \{ display: none; \}/);
+  assert.match(css, /\.btn\.pmore \{[^}]*min-height: 44px/);
+});
+
+test('Ausbau-Pfade: gleiche Zeilen in beiden Spalten (Subgrid), keine Preise unter den Stufen', () => {
+  assert.match(css, /\.paths:not\(\.one\) > \.path \{[^}]*grid-template-rows: subgrid/);
+  assert.match(css, /\.paths:not\(\.one\) > \.path > \.deltas \{ display: contents; \}/);
+  assert.ok(!/el\('small', \{\}, n\.state === 'done'/.test(ui), 'kein Preis unter dem Stufen-Kreis');
+  // Each open path has the same 8 slots: head, tree, button, headline, bar, extra row, chain, note.
+  assert.match(ui, /slot\('dmain', mainEl\), slot\('dbar', barEl\)/);
+  assert.match(ui, /chainEl \?\? el\('div', \{ class: 'dslot upchain' \}\)/);
+});
+
+test('„je Gold“-Legende kurz und eindeutig', () => {
+  assert.match(PER_GOLD_NOTE, /neuer Turm = 1×/);
+  assert.ok(PER_GOLD_NOTE.length <= 26);
+});

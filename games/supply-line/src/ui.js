@@ -197,8 +197,8 @@ function upgradeTree(p, i) {
   const ROMAN = ['I', 'II', 'III'];
   return el('div', { class: `tree p${i}`, 'aria-label': `${p.name}: Stufe ${p.level} von ${p.nodes.length}` },
     ...p.nodes.map((n, k) => el('span', { class: `node ${n.state}` },
-      el('i', {}, n.state === 'done' ? '✓' : n.state === 'locked' || (n.tech && n.state !== 'done') ? '🔒' : ROMAN[k]),
-      el('small', {}, n.state === 'done' ? '' : `${fmt(n.cost)}`))));
+      // Clean-Pass 2026-12-03: no price under the node – it looked like a value; the price stands on the button.
+      el('i', {}, n.state === 'done' ? '✓' : n.state === 'locked' || (n.tech && n.state !== 'done') ? '🔒' : ROMAN[k]))));
 }
 
 // Art 2026-11-30: icon of the headline stat of an upgrade card (FX icons in icons.js).
@@ -238,7 +238,7 @@ function demolishIcon() {
 }
 
 /** QA 2026-12-01: legend of the „je Gold“ badge (Wirkung per gold of this upgrade vs. a new tower). */
-export const PER_GOLD_NOTE = 'je Gold 1× = wie ein neuer Turm'; // Art 2026-12-02: one line at 13 px
+export const PER_GOLD_NOTE = 'je Gold: neuer Turm = 1×'; // Clean-Pass 2026-12-03: short, one line at 13 px
 /** True when an upgrade card shows the „je Gold“ badge (more Wirkung and a known ratio). */
 export function hasPerGold(d) {
   return !!d && d.power[0] > 0 && Math.round((d.power[1] / d.power[0] - 1) * 100) > 0 && d.perGold > 0;
@@ -296,8 +296,12 @@ function deltaList(d, chainShown = false) {
     const head = iconKey && hasIcon(iconKey) ? goodIcon(iconKey, 15) : el('span', {}, r.label);
     chips.push(el('span', { class: `dchip ${better ? 'up' : 'down'}`, title: r.label, 'aria-label': `${r.label} ${val}` }, head, el('b', {}, val)));
   }
-  const rows = chips.length ? [el('div', { class: 'dchips' }, ...chips)] : [];
-  return el('div', { class: 'deltas' }, ...parts, ...rows);
+  // Clean-Pass 2026-12-03: always three slots (headline, bar, extra row), so both paths share one grid.
+  const slot = (cls, n) => n ?? el('div', { class: `dslot ${cls}` });
+  const mainEl = parts.find((n) => n.classList.contains('dmain'));
+  const barEl = parts.find((n) => n.classList.contains('dbar'));
+  return el('div', { class: 'deltas' }, slot('dmain', mainEl), slot('dbar', barEl),
+    slot('dchips', chips.length ? el('div', { class: 'dchips' }, ...chips) : null));
 }
 
 /**
@@ -321,7 +325,9 @@ export function chainView(c) {
  */
 export function chainWarn(c) {
   const v = chainView(c);
-  return v && v.short ? v : null;
+  // QA 2026-12-03: the same rule as the build hint (balanceLevel) – while the forecast of the next wave shows
+  // no empty tower („Nachschub reicht“), the card shows no warning. One statement about the supply.
+  return v && v.short && c.next !== 'ok' ? v : null;
 }
 
 /**
@@ -352,6 +358,10 @@ function upChainRow(c) {
       el('b', { class: 'uc-cost' }, `${v.fix.cost} Gold`))] : []));
   return box;
 }
+
+/** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
+export const TOWER_HEAD_LINES = new Set(['Munition', 'Engpass']);
+export const DETAILS_LABEL = { closed: 'Details: Nachschub, Werte, Ziel ▾', open: 'Details schließen ▴' };
 
 /** QA 2026-12-02: more enemies are a warning only when the supply forecast of the next wave shows empty towers. */
 export function moreWarn(more, supply) {
@@ -763,6 +773,7 @@ export function createUI(root, handlers) {
   }
   info.addEventListener('scroll', updateMore, { passive: true });
   const TARGET_LABELS = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', near: 'Nächster' };
+  let detailsOpen = false; // Clean-Pass 2026-12-03: tower details (use, route, values, target), closed by default
   function setInfo(model) {
     if (!model) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; syncMini(); }
@@ -781,12 +792,19 @@ export function createUI(root, handlers) {
       const tiles = [];
       // Art 2026-11-30: with the tower panel open, the warning stands here under „Munition“ (not on the map).
       const panelWarn = el('div', { class: 'pwarn hidden' });
+      const detailLines = [];
+      const detailTiles = [];
       model.lines.forEach(([k, , goods, kind], i) => {
         const icons = (goods ?? []).map((g) => goodIcon(g, kind === 'stat' ? 15 : 18));
-        if (kind === 'stat') tiles.push(el('div', { class: 'stat' }, el('span', { class: 'lk' }, ...icons, k), values[i]));
-        else lineEls.push(el('div', { class: `line${kind ? ` ${kind}` : ''}` }, el('span', { class: 'lk' }, ...icons, k), values[i]));
-        // QA 2026-12-02: the warning follows the use line („Verbrauch“ stands right under „Munition“).
-        if (model.tower && k === 'Verbrauch') lineEls.push(panelWarn);
+        const node = kind === 'stat'
+          ? el('div', { class: 'stat' }, el('span', { class: 'lk' }, ...icons, k), values[i])
+          : el('div', { class: `line${kind ? ` ${kind}` : ''}` }, el('span', { class: 'lk' }, ...icons, k), values[i]);
+        if (kind === 'stat') tiles.push(node);
+        else lineEls.push(node);
+        // Clean-Pass 2026-12-03: a tower shows only „Munition“ and a bottleneck in the head part.
+        if (model.tower && !TOWER_HEAD_LINES.has(k)) (kind === 'stat' ? detailTiles : detailLines).push(node);
+        // The warning follows the head lines (QA 2026-12-02: right under the ammo).
+        if (model.tower && k === 'Munition') lineEls.push(panelWarn);
       });
       // Tower: „Vorrang“ (supply first) is a star toggle in the head, next to ✕.
       const prio = model.tower ? el('button', {
@@ -824,10 +842,26 @@ export function createUI(root, handlers) {
       if (model.tower) {
         const id = model.id;
         // QA 2026-12-02: „Ziel“ stands in the row of its buttons (one row less, the panel fits at 1180×820).
-        parts.push(el('div', { class: 'seg target' }, el('span', { class: 'ctl-label' }, 'Ziel'), ...CONFIG.targetModes.map((m) => el('button', {
+        const target = el('div', { class: 'seg target' }, el('span', { class: 'ctl-label' }, 'Ziel'), ...CONFIG.targetModes.map((m) => el('button', {
             class: `seg-btn${model.tower.target === m ? ' active' : ''}`,
             onclick: () => handlers.onTarget(id, m),
-          }, TARGET_LABELS[m] ?? m))));
+          }, TARGET_LABELS[m] ?? m)));
+        // Clean-Pass 2026-12-03 (CEO 5): head, ammo and upgrades stay visible; use, route, values and target
+        // wait behind one toggle („Details“). A bottleneck and the warning stay in the head part.
+        const moved = new Set([...detailLines, ...detailTiles]);
+        const keep = parts.filter((n) => !moved.has(n) && !n.classList.contains('stats'));
+        const box = el('div', { class: `pdetails${detailsOpen ? '' : ' hidden'}` },
+          ...detailLines, ...(detailTiles.length ? [el('div', { class: 'stats' }, ...detailTiles)] : []), target);
+        const label = el('span', {}, detailsOpen ? DETAILS_LABEL.open : DETAILS_LABEL.closed);
+        const toggle = el('button', { class: 'btn pmore', 'aria-expanded': String(detailsOpen), onclick: () => {
+          detailsOpen = !detailsOpen;
+          box.classList.toggle('hidden', !detailsOpen);
+          toggle.setAttribute('aria-expanded', String(detailsOpen));
+          label.textContent = detailsOpen ? DETAILS_LABEL.open : DETAILS_LABEL.closed;
+          updateMore();
+        } }, label);
+        parts.length = 0;
+        parts.push(...keep, toggle, box);
       }
       if (model.paths) {
         const id = model.id;
@@ -851,11 +885,14 @@ export function createUI(root, handlers) {
             }, el('span', {}, p.next.name), costs[i] = el('span', { class: 'cost' })));
             const chainEl = upChainRow(p.chain);
             // A known chain balance replaces the ammo chip – also when it suffices (Art 2026-12-02: no extra line).
-            if (p.delta) box.append(deltaList(p.delta, !!chainView(p.chain)));
-            if (chainEl) box.append(chainEl);
+            // Clean-Pass 2026-12-03: every slot exists in both paths (empty .dslot), so headline, bar, extra row,
+            // chain box and note stand at the same height in both columns (CSS subgrid in .paths).
+            box.append(p.delta ? deltaList(p.delta, !!chainView(p.chain))
+              : el('div', { class: 'deltas' }, ...['dmain', 'dbar', 'dchips'].map((c) => el('div', { class: `dslot ${c}` }))));
+            box.append(chainEl ?? el('div', { class: 'dslot upchain' }));
             // Effects without a number (mines, puddles, pulse) still need their text.
             const textOnly = !p.delta || p.delta.rows.length === 0;
-            if (p.note || textOnly) box.append(el('div', { class: 'muted small' }, p.note || p.next.desc));
+            box.append((p.note || textOnly) ? el('div', { class: 'muted small' }, p.note || p.next.desc) : el('div', { class: 'dslot note' }));
           } else {
             box.append(el('div', { class: 'muted small' }, layout.done[i] ? CONFIG.panel.doneNote : p.note));
           }

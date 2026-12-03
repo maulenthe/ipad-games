@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.77.0 – 2026-12-03 · Clean-Pass: Turm-Panel
+- **Beide Ausbau-Pfade sind gleich gebaut:** Name, Stufen, Knopf mit Preis, Hauptwert vorher → nachher, Wirkung, Zusatz-Zeile und Warnung stehen in beiden Spalten auf derselben Höhe. „Präzision“ und „Kadenz“ sehen jetzt gleich aus.
+- **Keine Zahlen mehr unter den Stufen-Kreisen.** Sie sahen aus wie Werte, waren aber Preise. Der Preis steht nur auf dem Knopf.
+- **Weniger auf einen Blick:** Das Turm-Panel zeigt oben nur Munition und einen Engpass. Verbrauch, Nachschub-Weg, Werte und die Ziel-Wahl liegen hinter „Details“. Das Panel ist deutlich kürzer.
+- **Eine Aussage zum Nachschub:** Sagt die Wellen-Vorschau „Nachschub reicht“, zeigt die Ausbau-Karte keinen Warnkasten mehr. Der Kasten kommt nur, wenn die Prognose leere Türme zeigt.
+- Legende kürzer: „je Gold: neuer Turm = 1×“. „Vorrang“ und „Abriss“ haben Rand zum Text.
+
 ## v0.76.17 – 2026-12-02 · Ein erster Schritt im Tutorial
 - **Wellen-Knopf und Tutorial sagen dasselbe:** Solange die erste Partie den Wellen-Knopf sperrt, nennt der Knopf den Schritt der Tutorial-Karte: „Baue zuerst ein Sägewerk“, dann „Baue zuerst eine Werkstatt“, „Baue zuerst eine Armbrust“ und „Baue zuerst die 2. Armbrust“. Bei einer Karte mit Knopf steht dort „Tippe zuerst auf „Weiter““.
 - Tippst du trotzdem auf den Wellen-Knopf, sagt die Meldung denselben Schritt: „Baue zuerst ein Sägewerk. Dann rufst du Welle 1.“

@@ -333,7 +333,7 @@ textarea {
 /* --- Info controls --- */
 .ctl-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .ctl-row .ctl-label { margin-top: 0; }
-.btn.prio { min-height: 44px; min-width: 52px; padding: 2px 4px; display: grid; place-items: center; gap: 0; line-height: 1; }
+.btn.prio { min-height: 44px; min-width: 52px; padding: 2px 8px; display: grid; place-items: center; gap: 0; line-height: 1; }
 .btn.prio .star { font-size: 19px; }
 .btn.prio small { font-size: 13px; font-weight: 700; letter-spacing: 0; } /* Art 2026-12-02: ≥ 13 px */
 .ctl-label { margin-top: 10px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
@@ -658,8 +658,8 @@ textarea {
 .btn.prio, .btn.demolish { min-width: 48px; }
 /* Art 2026-12-02: labels at 13 px – tighter head, so the longest status („Munition kommt“) stays on one line. */
 .info-head { gap: 4px; }
-.info-head .btn.prio, .info-head .btn.demolish { padding-left: 2px; padding-right: 2px; }
-.btn.demolish { min-height: 44px; padding: 2px 4px; display: grid; place-items: center; gap: 1px; line-height: 1; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.info-head .btn.prio, .info-head .btn.demolish { padding-left: 6px; padding-right: 6px; } /* Clean-Pass: text never touches the edge */
+.btn.demolish { min-height: 44px; padding: 2px 8px; display: grid; place-items: center; gap: 1px; line-height: 1; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
 .btn.demolish small { font-size: 13px; font-weight: 700; letter-spacing: 0; }
 .btn.demolish.armed { background: var(--danger); color: var(--text); border-color: var(--danger); }
 .pconfirm { margin: -2px 0 6px; padding: 6px 10px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--danger);
@@ -1213,3 +1213,19 @@ textarea {
 .card-chal .star-row { display: flex; align-items: baseline; gap: 8px; }
 .card-chal .star-row > span { flex: 1; min-width: 0; }
 .end-stars .tp-gain { align-self: flex-start; }
+
+/* Clean-Pass 2026-12-03: both upgrade paths share one grid (subgrid) – name, tree, button, headline, bar,
+   extra row, chain warning and note stand at the same height in both columns. Empty slots keep the row. */
+.paths:not(.one) { grid-template-rows: repeat(8, auto); row-gap: 0; }
+.paths:not(.one) > .path { grid-row: span 8; display: grid; grid-template-rows: subgrid; row-gap: 3px; align-content: start; }
+.paths:not(.one) > .path > .deltas { display: contents; }
+.paths:not(.one) .tree { margin-bottom: 2px; }
+.paths:not(.one) .dmain { margin-top: 4px; }
+.paths.one .dslot { display: none; }
+.dslot { min-height: 0; }
+.tree .node { min-height: 26px; }
+/* Details toggle of the tower panel */
+.btn.pmore { width: 100%; min-height: 44px; margin: 4px 0 2px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: var(--muted);
+  background: transparent; border-style: dashed; justify-content: center; }
+.pdetails { display: grid; gap: 2px; }
+.pdetails.hidden { display: none; }
