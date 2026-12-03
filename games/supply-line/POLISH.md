@@ -1,0 +1,19 @@
+# Politur-Liste (Phase 3)
+
+Kurswechsel des Gesellschafters (2026-12-03, 21:30): **Breite vor Politur.** Politur-Befunde von QA und Art warten hier auf Phase 3.
+Eine Zeile je Befund. Den vollen Text mit Messwerten findest du in der Git-Historie von `FEEDBACK.md` (Stand v0.99.0).
+Neues wird sofort nach `STANDARDS.md` §4a gebaut. Diese Liste betrifft nur Altes.
+
+Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
+
+## Offen
+
+- [ ] (CEO/Gesellschafter, 03.12.) **U6 Eine Meldung zur Zeit:** Tipp, Herausforderungs-Toast und Wellen-Banner stehen gleichzeitig. – Eine Warteschlange, ein fester Platz oben Mitte mit Abstand zur Kopfleiste (Tipp beginnt bei y 66, Kopfleiste endet bei y 68), nie über der Kartenmitte, Auto-Ausblenden. Herausforderung nur melden, wenn sie kippt.
+- [ ] (CEO/Gesellschafter, 03.12.) **U7 Rot sparen:** Mehrere rote Warnschilder an Türmen, roter Text und roter Toast für dieselbe Ursache. – Rot nur für „kostet jetzt Leben“. Ein Warnschild je Ursache am Ort (an der schwachen Kette), nicht an jedem Turm.
+- [ ] (CEO/Gesellschafter, 03.12.) **U8 Bauleiste:** Türkise Punkte auf Reitern und Gebäuden, Bedeutung unklar. – Punkt nur für wirklich Neues, weg nach dem ersten Antippen. Reiter nur bei mehr als 5 Gebäuden.
+- [ ] (CEO/Gesellschafter, 03.12.) **U9 Karte frei:** Auf Eisenkessel liegen der untere Pfad und das untere Tor unter der Bauleiste. – Start-Kamera passt die Karte in die freie Fläche zwischen Kopf- und Bauleiste. Test: kein Pfad-Feld unter einem HUD-Element (alle Karten).
+- [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10, Normal): Vorschau „Zu wenig Bolzen“, Endfenster „zu wenig Feuerkraft“. – Eine Funktion „Was fehlt?“ liefert beide Texte; die Vorschau nennt den größten Mangel, nicht den billigsten. Test: gleicher Stand → gleiche Ursache.
+- [ ] (QA, 03.12.) **Hauptknopf nach einer Niederlage** heißt „Nächste Karte · Kohlental“, ist aber dieselbe Karte; dazu ein großer Knopf „Letzte Partie ansehen“, „Feedback“ zweimal. – Nach Niederlage „Nochmal: Kohlental · Normal“, „Letzte Partie ansehen“ als kleine Textzeile, „Feedback“ nur an einer Stelle.
+- [ ] (QA, 03.12.) **Aufgeklappte Wellen-Vorschau verdeckt den Namen „Süd-Front“** (Eisenkessel, W4 und W10). Die eingeklappte Zeile ist seit v0.98.0 frei. – Front-Namen wie die Tor-Schilder wegschieben oder mit U9 lösen.
+- [ ] (Art, 03.12.) **Kampagne: Rekord-Zeile in Gold** zieht den Blick wie ein Ziel (leere Zeile seit v0.97.0 weg). – Rekord in Grau, 13 px, ohne Schwierigkeit („Rekord: Welle 12 · 17 ♥“); Gold nur für Sterne und den gewählten Rahmen.
+- [ ] (Art, 03.12.) **Partie-Start: drei Hinweise in drei Stilen** (Tipp, Herausforderungs-Toast auf dem Pfad, Wellen-Vorschau). – Mit Zähler in der Bauleiste entfällt der Toast (Zähler pulsiert einmal golden). Tipp und Vorschau mit gleichem Rahmen und Text links. Mit U6 lösen.

@@ -117,7 +117,7 @@ function dispatch(action) {
   if (result.ok && SAVE_NOW.has(action.type)) saver.save(state);
   // Third star: say at once when an action breaks the map challenge (it stays broken).
   if (result.ok && kept && state.challenge?.broken && !tutorialActive()) {
-    challengeToast = `Herausforderung verfehlt: ${challengeText(challengeOf(state))}`;
+    challengeToast = t('Herausforderung verfehlt: {text}', { text: challengeText(challengeOf(state)) });
   }
   return result;
 }
@@ -1607,7 +1607,7 @@ function updateAlarm(now) {
   if (!alarm.spot) alarm.showing = alarm.gate ?? 0;
   ui.setAlarm({
     x, y, off: !onScreen, angle: Math.atan2(s.y - y, s.x - x), fade: lossFading(alarm, now),
-    text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? 'Front bricht' : 'Gegner am Tor',
+    text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? t('Front bricht') : t('Gegner am Tor'),
   });
 }
 

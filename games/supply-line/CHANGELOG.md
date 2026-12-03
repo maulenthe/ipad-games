@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.99.1 – 2026-12-03 · Fehler: Englisch am Tor, neuer Kurs
+- Englisch: Der Alarm am Tor sagt „Enemies at the gate“ bzw. „Front breaking“, die Meldung beim Verfehlen der Herausforderung „Challenge missed: …“.
+- Neuer Kurs des Studios: Supply Line wächst jetzt in die Breite (mehr Karten, Netz-Gegner, neue Türme, schönere Optik). Die restlichen Politur-Punkte warten in einer eigenen Liste auf später.
+
 ## v0.99.0 – 2026-12-03 · Ruhe im Bild, Schritt 4: Turm-Panel auf das Nötige
 - **Jeder Ausbau-Pfad zeigt nur noch, was du zum Entscheiden brauchst:** den Knopf mit Name und Preis, den wichtigsten Wert vorher → nachher („Schaden 7 → 9,5“) und eine Zeile „Wirkung“ mit Balken und Prozent („+69 %“).
 - **„je Gold“ steht nicht mehr im Spiel**, auch nicht die Zeile „je Gold: neuer Turm = 1×“. Das Spiel rechnet den Wert weiter für seine Ratschläge.

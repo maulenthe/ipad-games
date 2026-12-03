@@ -3,7 +3,40 @@
 > **Status:** Fokus-Spiel des Studios. Release-Kandidat v0.9 erreicht. **Neues Ziel: v1.0** (Gesellschafter, 2026-11-29, nach dem ersten Probespiel).
 > Die v1.0-Checkliste in Abschnitt 0 schlägt ältere Angaben in diesem Dokument. Zielbild: v1.0 in 4–6 Tagen.
 
-## 0. v1.0-Checkliste (Gesellschafter, 2026-11-29)
+## 0. Zielbild „Supply Line 1.0“ – Breite vor Politur (Gesellschafter, 2026-12-03, 21:30) – schlägt alles darunter
+
+Mauritz: „Wir sind noch nicht bei 80 % des Spiels. Erst deutlich in die Breite bauen – mehr Karten, mehr Inhalte, Türme,
+deutlich schönere Optik. Dann polieren, dann App Store.“ Politur-Pässe sind beendet; alte Befunde warten in `POLISH.md`.
+Alles Neue wird sofort nach `STANDARDS.md` §4a gebaut (Tun – Entscheiden – Wissen, Bild-Budget).
+
+**Sieben Säulen:**
+1. **Welt in 3 Kapiteln, 15 Karten.** I Kohlerevier (Karten 1–5, fertig), II Küste und Gebirge (6–10), III Winterfront (11–15).
+   Je Kapitel ein eigenes Biom, eine eigene Logistik-Regel und ein Finale. Jede Karte bringt genau eine neue Idee, 20–30 Minuten.
+2. **Das Netz ist die Front.** Gegner greifen die Versorgung an: Saboteur (kappt eine Depot-Verbindung für N s), Sappeur (legt ein
+   Depot lahm), Störsender (bremst Träger im Umkreis). Jeder mit Vorschau in der Wellen-Zeile und klarer Gegenmaßnahme.
+3. **Türme mit Charakter.** Zwei neue Türme mit eigenen Ketten (E in Kapitel II, F in Kapitel III). Veteranen-Ränge (3 Ränge durch
+   Einsatz, Stern am Turm). Verbund-Bonus für benachbarte Türme derselben Kette. Jede Ausbaustufe sieht deutlich anders aus.
+4. **Lebendiges Netz (Optik).** Modellbahn in Messing: Träger als Loren und kleine Züge, Wege wachsen mit dem Durchsatz
+   (Pfad → Karrenweg → Gleis), Fabriken mit Rauch und Licht im Takt, Wetter und Tageslicht je Kapitel. 60 FPS bleibt Pflicht.
+5. **Feldzug-Karte** (Codex): Gewonnene Karten liefern einen Startbonus an die nächste Front.
+6. **Tagesbefehl** (Codex): jeden Tag dieselbe Karte mit festem Seed für alle, Ergebnis als Code teilbar, ohne Server.
+7. **Endlos II** (Codex): HQ-Stufen IV/V, Meisterstufe, wiederholbare Forschung, Meilenstein-Wahl.
+
+**Phasen:** 1 Breite I (jetzt): Lieferwege, Kapitel II, Netz-Gegner, neue Türme, Lebendiges Netz. 2 Breite II: Kapitel III,
+Feldzug-Karte, Forschung. 3 Politur (`POLISH.md`, UX-Gate). 4 App Store.
+
+**Reihenfolge Phase 1 (SL-Lead, je Session ein großes Inhaltspaket in spielbaren Scheiben):**
+1. Lieferwege (Umweg bei vollem Depot, Verbindung sperren) mit „Netz verständlich“ Teil 1 und 2 (Lücke zeigen, Lieferweg beim Antippen).
+2. Kapitel II, Karte 6 als Probe (Bergpass mit Seilbahn), dann Karten 7–10.
+3. Netz-Gegner als Probe auf einer Karte von Kapitel II: zuerst der Saboteur, dann Sappeur und Störsender.
+4. Türme mit Charakter: Veteranen-Ränge, Verbund, Kette E + neuer Turm.
+5. Lebendiges Netz.
+
+**Spaß-Tor:** Jede neue Idee kommt zuerst als **Probe** – spielbar auf genau einer Karte, in 1–2 Sessions. Der Abschlussbericht meldet
+„Probe bereit: <Karte>, bitte 10 Minuten spielen“. Mauritz sagt Ja, Nein oder Anders; erst nach Ja wird ausgebaut. Ohne Antwort nach
+24 Stunden entscheidet der CEO nach Bot-Messung und QA. Die Balance der Karten 1–5 bleibt, wie sie ist.
+
+## 0b. v1.0-Checkliste (Gesellschafter, 2026-11-29) – Geschichte, erfüllt bis v0.99
 
 **Befund aus dem Probespiel:** Verstanden, aber zäh. Der Nachschub ist der Reiz. Unklar, was passiert. Die Grafik wirkt leer wie ein Prototyp.
 Unklar, warum das HQ dort steht und wie das Netz wächst. Forschung und Türme wirken lieblos.

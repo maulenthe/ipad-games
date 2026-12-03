@@ -515,6 +515,8 @@ export const EN = {
     '{n} Gegner ziehen': '{n} enemies walk',
     '⚠ Front bricht: {who} an leeren {plural} vorbei.': '⚠ Front breaking: {who} past empty {plural}.',
     'Front bricht: {n} durch': 'Front breaking: {n} through',
+    'Front bricht': 'Front breaking',
+    'Gegner am Tor': 'Enemies at the gate',
     'Neu in Welle {wave}: {name}. {hint} {counter}': 'New in wave {wave}: {name}. {hint} {counter}',
     'Hier kommen Gegner über {n} Pfade. Wo sich die Pfade vereinen, treffen deine Türme alle Gegner.': 'Enemies come along {n} paths here. Where the paths meet, your towers hit every enemy.',
     'Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.': 'Build a lab. It turns bolts into research points for stronger depots and towers.',

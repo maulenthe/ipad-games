@@ -9,7 +9,15 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **UX-Pass „Ruhe im Bild“ (SOFORT, `FEEDBACK.md` U1–U12) vor allem anderen.** Erledigt: U1, U2, U12 (v0.96.0), U10, U11 (v0.97.0), U3, U4 (v0.98.0), U5 (v0.99.0). Nächste: U6/U7, U8/U9.
+> **KURSWECHSEL (Gesellschafter, 03.12., 21:30): Breite vor Politur.** Zielbild und Phasen in `VISION.md` §0. Politur-Befunde (U6–U9, QA, Art) stehen in `POLISH.md` (Phase 3). Neues gleich nach `STANDARDS.md` §4a.
+> **Phase 1 – Reihenfolge (je Session ein großes Inhaltspaket, neue Ideen zuerst als Probe auf einer Karte):**
+> 1. **SL-050 Lieferwege:** Umweg über Depots, wenn das HQ voll ist; Verbindung sperren (Tap auf eine Verbindung); dazu „Netz verständlich“ Teil 1 (Lücke zeigen) und Teil 2 (Lieferweg beim Antippen). Aufträge in `FEEDBACK.md` vom 03.12., 20:00.
+> 2. **SL-051 Kapitel II, Karte 6 als Probe** (Bergpass mit Seilbahn, eigenes Biom nach `ART.md`), danach Karten 7–10 (Auftrag „Kampagne II“). Je Karte Bot-Test.
+> 3. **SL-052 Netz-Gegner – Probe Saboteur** auf einer Karte von Kapitel II, dann Sappeur und Störsender.
+> 4. **SL-053 Türme mit Charakter:** Veteranen-Ränge, Verbund-Bonus, Kette E + neuer Turm (Kapitel II).
+> 5. **SL-054 Lebendiges Netz:** Loren, wachsende Wege, Fabriken mit Rauch und Licht (60 FPS).
+> Danach (Phase 2): Kapitel III mit Kette F, Forschung vertiefen, HQ-Ausbau sichtbar. Nicht bauen (Codex): Endlos II, Tagesbefehl, Feldzug-Karte, Rekorde.
+> **UX-Pass beendet:** U1–U5, U10–U12 erledigt (v0.96.0–v0.99.0).
 > **Stand v0.99.0:** U5: `deltaList` ohne „je Gold“ (`PER_GOLD_NOTE`, `hasPerGold`, `.pergold`, `.ctl-note` entfernt; `upgradeValue().perGold` bleibt intern). „Wirkung“-Zeile = Label, Balken, `.dpct`. `.paths.brief` blendet `.dchips` und `.upchain` aus, solange die Turm-Details zu sind (Toggle schaltet mit). `next.effect` (kurze Zeile für Ausbauten ohne Zahl, `CONFIG`/EN-Tier `effect`) steht im Kopf-Slot `.dmain.text`; `num()` = ganze Zahl ab 10. „Vorrang“ als `.prio-row` in `.pdetails`, ★ `.prio-mark` am Namen. Test `ux-panel-brief.test.js`.
 > **Stand v0.97.0:** Hauptmenü: `titleButtons` zeigt genau einen Hauptknopf (`cont` oder `next` „Nächste Karte · Karte · Schwierigkeit“); ohne laufende Partie startet `next` direkt (Bestätigungsfenster entfällt). Schwierigkeit nur noch in der Kampagne, „Anleitung zeigen“ in den Einstellungen. Kampagnen-Karte: `records[d]` ist `null` ohne Rekord (Zeile leer), Text „Rekord: …“. Ziel-Karte: Kommandant-Block nur mit Talenten. Tests `title-buttons.test.js`, `ux-empty-lines.test.js`.
 > **Stand v0.96.0:** Kopfleiste = Gold, Leben, Ziel, Pause, Tempo, Menü. `speedButtonsModel`/`nextTempo` in `ui.js` (rein, Test `ux-top-bar.test.js`); Tutorial-Spotlight `speed:N` zeigt auf den Tempo-Knopf (`speed:0` auf Pause). Erschwernisse: Icons im Ziel-Knopf, Liste in der Ziel-Karte (`modifierBlock`). Tutorial-Sperre am Wellen-Knopf: `ui.nudgeWave()` statt Toast (`lockText().toast` bleibt für Tests, ungenutzt).
@@ -311,6 +319,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Fehler: englische Reste (Alarm am Tor, „Herausforderung verfehlt“); Kurswechsel übertragen (VISION §0, SL-050–054, `POLISH.md`). (v0.99.1)
 - UX-Pass U5 Turm-Panel auf das Nötige: je Pfad Knopf mit Preis, Wert vorher → nachher, eine Zeile „Wirkung“; „je Gold“ entfernt; Zusatzwerte und Kettenbedarf hinter „Details“; beide Spalten gleich, voller Turmname, „Vorrang“ in den Details. (v0.99.0)
 - Fehler: Endfenster ohne Weg ins Hauptmenü – jetzt „Zum Hauptmenü“ nach Sieg, Niederlage und Endlos-Ende, keine Schleife über „Kampagne“. (v0.98.1)
 - UX-Pass U3 eine Diagnose an einem Ort (keine Leer-Meldung auf der Karte, kein Rat-Kasten im Turm-Panel, „Ursache zeigen ›“), U4 Wellen-Vorschau als eine Zeile („✓ hält“ / „✗ Bolzen fehlen · −3 ♥“), klappt bei ✗ einmal auf; Bau-Vorschlag nur auf Leicht. (v0.98.0)
