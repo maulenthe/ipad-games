@@ -19,6 +19,7 @@ const M2 = 'messingkueste';
 
 test('maps: every map is complete and consistent', () => {
   assert.deepEqual(mapIds().slice(0, 5), ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel']);
+  assert.ok(mapIds().includes('bergpass'), 'chapter II map 6');
   assert.ok(mapIds().includes('ausgeschoepft'), 'chapter II map 8');
   for (const id of mapIds()) {
     const d = CONFIG.maps[id];
