@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.92.0 – 2026-12-03 · Englisch, Schritt 11: Texte auf der Karte und Bau-Gründe
+- **Die Karte spricht Englisch:** Ein Turm, der wieder Munition hat, meldet „ready“. Ein Ausbau zeigt „Level II“ über dem Turm. Leere Türme der letzten Welle tragen „14 s empty“.
+- **Gründe beim Bauen sind englisch:** „You cannot build on the path“, „The tile is taken“, „Sawmill only on forest“, „Resource tile (coal seam). Build only the matching extractor here.“, „Outside the network. Build a depot nearby first.“, „Not enough gold (60 needed)“.
+- Ebenso die übrigen Meldungen: „You cannot demolish the HQ“, „The wave is already running“, „Top level on this map“ beim Depot.
+- Glossar: englische Namen der Rohstofffelder (forest, ore vein, coal seam, oil well, copper vein).
+- Nächster Schritt: ein ganzer Durchlauf auf Englisch ohne deutsches Wort, dann folgt die Sprache dem Gerät.
+
 ## v0.91.0 – 2026-12-03 · Englisch, Schritt 10: Box „Durchbruch“
 - **Die rote Box nach der Niederlage spricht Englisch:** Titel wie „Breach: not enough bolts“, „Breach: too little range“, „Breach: too little firepower“, „Breach: empty towers“ und „Breach: no tower“.
 - Der Rat darin ist englisch und nennt weiter genau einen Schritt: „8 of 8 towers ran dry in wave 7. Build +3 sawmills, +2 workshops (225 gold).“, „You have no sawmill. Your crossbows had no bolts (wood missing). Build a sawmill on forest.“, „… First build a depot toward the red stretch, then 3 crossbows there – you had 347 gold left.“
