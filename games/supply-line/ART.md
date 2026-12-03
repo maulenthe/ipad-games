@@ -5,9 +5,10 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.). Nächste Läufe: D Türme je Ausbaustufe und Veteranen-Rang,
+Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12.). Nächste Läufe:
 E2 alle Gegner-Silhouetten, F Effekte und Treffer, G Wetter im Detail, H Kapitel-Titel, Menü und Feldzug-Karte.
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
+Zielbilder für Entwickler (nur Referenz, nicht im Spiel geladen): `assets/ref-tower-crossbow-tiers.png` (D), `assets/ref-living-network.png` (C).
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
 ### A. Leitbild und Grundregeln
@@ -104,6 +105,54 @@ Schwellen als Startwerte in `CONFIG.anim.ways` (Sägewerk 20/min → Karrenweg, 
 - **Rauch:** Je fertigem Stück ein Wölkchen aus Schornstein oder Esse: Kreis 0,08 → 0,30 Felder, steigt 0,6 Felder und treibt 0,15 Felder nach rechts, 1,6 s, Deckkraft 0,35 → 0, Farbe Biom-Rauch. Rohstoffbetriebe (Sägewerk, Mine, Zeche, Pumpe, Kupfermine) rauchen nicht; Säge und Förderrad drehen nur, wenn sie arbeiten.
 - **HQ:** raucht immer langsam (ein Wölkchen alle 2,5 s) – es ist das Herz des Netzes.
 - **Grenze:** höchstens 24 Rauchwolken gleichzeitig im Bild; darüber bekommt nur jedes zweite Stück eine Wolke. Rauch nie dichter als 0,35 und nie über einem Warnschild (Warnschilder liegen in Ebene 12).
+
+### D. Türme – Ausbaustufen, Veteranen-Rang, Verbund (Art, 04.12., für SL-053)
+
+**Lesart in einem Blick:** Der **Sockel** zeigt, *wie weit* ein Turm ausgebaut ist. Die **Waffe** obendrauf zeigt, *welchen Pfad* er hat (Pfad A macht sie größer oder länger, Pfad B gibt ihr mehr Teile).
+Die **Winkel** links am Sockel zeigen den Veteranen-Rang. Befund 04.12. (Kohlental W10, Zoom 2,2): Alle Armbrüste sehen gleich aus, ob 0/0 oder II/II – das ändert dieses Kapitel.
+**Prüfung:** Screenshot bei Zoom 1 mit 8 Türmen in verschiedenen Stufen. Ein Tester nennt Stufe und Pfad jedes Turms ohne Panel richtig. Testszene: `?dev` mit allen 4 Türmen × (0 · A I · A II · A III · B I · B II · B III · A III + B II) in einer Reihe.
+Maße in Feldern ab der Turmmitte, „vorn“ = zum Ziel. Sockel dreht nie, Waffe dreht weich (wie heute).
+
+**D1 Sockel (Ebene 7, unter der Waffe).** Die Stufe ist die höchste der beiden Pfade.
+
+| Stufe | Form | Maße | Farben |
+|---|---|---|---|
+| 0 | Kreis (wie heute) | Ø 0,80 | Füllung `#3a4049`, Kontur `#1a1f1c` 2 px |
+| I | Kreis + Messing-Ring | Ring 2 px, 0,04 innen vom Rand | Ring `#d4a24c` |
+| II | Zahnkranz: 8 Zähne | Ø 0,84 mit Zähnen; Zahn 0,10 breit, 0,06 tief | Zähne `#d4a24c`, Füllung `#424955` |
+| III (Meister) | Zahnkranz + Signallampe | Ø 0,90; Lampe Kreis Ø 0,10 vorn rechts am Rand (bei 4 Uhr, Licht kommt von oben links) | Lampe = Netzlicht-Farbe des Bioms (B) @ 0,9, Schein Ø 0,5 @ 0,10, kein Puls |
+
+- Schlagschatten wie A. Die Waffe hat einen eigenen Schatten mit halbem Versatz (+0,03 | +0,04) und halber Deckkraft – so steht sie sichtbar *auf* dem Sockel.
+- Ausbau-Moment: Der Sockel springt in 250 ms von Skala 0,92 auf 1 (ease-out), die neuen Messing-Teile blitzen einmal `#ffd36b` (150 ms). Kein Ring, kein Text.
+- Leistung: Sockel je (Turmart, Stufe, Biom) einmal vorrendern (Offscreen, 2× Auflösung). Die Waffe wird live gezeichnet.
+
+**D2 Waffe je Turm und Pfad.** Die Teile der Pfade A und B kommen zusammen (ein Turm II/I zeigt A II *und* B I). Eine höhere Stufe ersetzt das Teil der niedrigeren.
+
+| Turm | 0 (wie heute) | Pfad A I · II · III | Pfad B I · II · III |
+|---|---|---|---|
+| Armbrust (A Präzision, B Kadenz) | Stahlplatte, Bogen Messing 0,3 vor der Mitte, Schaft bis 0,30 | I Langer Lauf: Schaft bis 0,40, Bogen 0,10 breiter · II Durchschlag: Bolzenspitze als Kupfer-Keil 0,10, Bogen doppelt (2 Linien, Abstand 0,04) · III Scharfschütze: Schaft bis 0,48, Zielrohr Messing 0,20 × 0,05 rechts parallel zum Schaft | I Doppelmagazin: Kasten 0,14 × 0,10 `#5b6068` hinter der Sehne · II Dreifachlauf: 3 Bolzen im Fächer ±14° · III Bolzenhagel: Trommel Ø 0,20 mit 6 Kammer-Punkten statt Kasten, dreht je Schuss um 60° |
+| Dampfmörser (A Sprengkraft, B Taktik) | von oben: Kupferring, Loch `THEME.ink`, Mündung 0,12 | I Große Ladung: Loch Ø +20 % · II Splitter: 4 Messing-Bänder quer über den Ring (45°, 2 px) · III Großkaliber: Ring Ø 0,56, Messing-Kranz 3 px an der Mündung, Rückstoß: Ring Skala 0,94 für 120 ms je Schuss | I Rauch: Kessel Ø 0,14 `#5b6068` hinten links, je Schuss ein Wölkchen (C3-Regeln) · II Haftminen: 3 Minen Ø 0,08 auf dem Sockelrand, Messing mit dunklem Kern · III Sperrfeuer: Zwilling (wie heute) |
+| Flammenwerfer (A Glut, B Druck) | kurze Düse, Tank hinten Ø 0,16 Kupfer | I Langes Brennen: Tank Ø 0,20 · II Brandpfütze: zweiter Tank daneben · III Inferno: Tanks glühen `#f08a3c` (0,5 ↔ 0,8 in 1,2 s, nur wenn Munition da ist), dauernde Zündflamme Ø 0,06 `#ffd36b` an der Düse | I Hochdruck: Manometer Ø 0,10 `#f1ede4` mit Zeiger am Tank · II Panzerbrecher: Düse 0,40 lang, 0,06 schmal, Messing-Spitze · III Feuerwalze: Doppeldüse (2 parallel, Abstand 0,10) |
+| Tesla-Spule (A Kette, B Überladung; dreht nicht) | Spule Ø 0,30 mit 3 Windungen Kupfer, Kugel Messing Ø 0,14 in der Mitte | I Weiter Sprung: Kugel Ø 0,18 · II Kettenreaktion: 2 Neben-Kugeln Ø 0,08 auf dem Spulenrand · III Gewitterturm: 3 Neben-Kugeln im Dreieck, alle 2,5 s ein Funkenbogen zwischen zweien, `#e6f0ff` 1,5 px, 150 ms | I Betäubung: Ring-Kondensator 2 px Eisen `#b8bcc4` um die Spule · II Schildbrecher: Gabel aus 2 Zinken 0,14 zum nächsten Gegner · III Überlast-Puls: Kondensator-Ring wächst je Puls von Ø 0,40 auf 0,50 (300 ms) |
+
+- **Grenze:** Keine Waffe ragt mehr als 0,50 Felder über die Turmmitte hinaus (Nachbarfelder bleiben lesbar). Kein Teil in Rot oder Violett (Rot = Gefahr, Violett = Netz-Gegner).
+- Mündungsblitz und Treffer folgen in Kapitel F. Bis dahin gilt „Bewegung (dezent)“ unten.
+
+**D3 Neue Türme E und F (SL-053).** Die **Sockelform** unterscheidet die Turmart auf einen Blick, nicht die Farbe: rund = die vier Türme aus Kapitel I, **Sechseck** = Turm E (Kapitel II), **Quadrat mit Radius 0,12** = Turm F (Kapitel III).
+Gleiche Stufen-Regel wie D1 (Ring, dann Zähne an den Kanten, dann Signallampe). Waffe: eine Grundform und ein Detail; Pfad A = größer oder länger, Pfad B = mehr Teile.
+Die Farbe des Guts, das der Turm verschießt, erscheint als ein Akzent an der Waffe (Lesbarkeit der Kette: Spulen `#e0a06a` → Turm mit Spulen-Akzent).
+
+**D4 Veteranen-Rang.** **Schärfung (Art):** Winkel statt Stern. Grund: Sterne bewerten in der Kampagne die Karte (★ Sieg, ★ 15 ♥, ★ Herausforderung) – ein Stern am Turm wäre ein zweiter Sinn für dasselbe Zeichen.
+- Rang 1–3 = 1–3 Winkel (Chevron, Spitze nach oben) links am Sockel, Mitte 0,46 links der Turmmitte, von unten nach oben gestapelt. Winkel 0,16 breit, 0,06 hoch, Abstand 0,05, Linie 2,5 px Messing `#d4a24c`, Kontur 1 px `#1a1f1c`. Rang 3: der oberste Winkel in Hellmessing `#ffd36b`.
+- Mindestens 10 px auf dem Bildschirm; unter Zoom 0,7 keine Winkel. Der Fortschritt zum nächsten Rang steht nur im Turm-Panel (Balken), nie auf der Karte.
+- Rang-Aufstieg: Ring `#d4a24c` von Ø 0,5 auf 0,9 Felder in 0,8 s, Deckkraft 0,6 → 0, dazu das Wort „Rang II“ wie „bereit“ (gleiche Größe und Dauer). Höchstens ein Aufstieg-Effekt gleichzeitig je Bildschirm, weitere ohne Effekt.
+- Abriss eines Veteranen: Die Abriss-Bestätigung zeigt die Winkel und „Rang geht verloren“ (Abriss tut sichtbar weh).
+
+**D5 Verbund-Bonus.** Zwei benachbarte Türme derselben Kette (auch diagonal) mit aktivem Bonus: eine **Messing-Klammer** von Sockelrand zu Sockelrand, Linie 3 px `#d4a24c` @ 0,55, zwei Nieten Ø 0,05 `#f1ede4` @ 0,6. Ebene 6 (unter den Sockeln, über den Wegen). Kein Puls, kein Leuchten.
+- Vorher sichtbar: Der Bau-Geist zeigt die Klammern, die entstehen würden, gestrichelt (4/4 px), dazu die Zahl des Bonus im Bestätigungs-Chip.
+- **Grenze:** höchstens eine Klammer je Paar, höchstens 4 Klammern je Turm. Bei mehr als 12 Klammern im Bild: Deckkraft 0,35.
+
+**Zielbild:** `assets/ref-tower-crossbow-tiers.png` (bestellt 04.12., nur Referenz für Entwickler, wird nicht im Spiel geladen). Bei Widerspruch gilt der Text.
 
 ### E1. Netz-Gegner (vorgezogen für SL-052)
 
