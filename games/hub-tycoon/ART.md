@@ -60,6 +60,7 @@ Jede Bewegung trägt eine Information. Werte stehen in `CONFIG.ui`.
 - **Steigflug:** Das Flugzeug wächst bis zur Mitte des Flugs um 30 % und sinkt vor der Landung.
 - **Erlös:** Bei der Landung steigt eine goldene Münze mit dem Betrag 26 px über die Stadt und verblasst in 2,4 Sekunden.
 - **Ungeduld:** Wartende Figuren hüpfen 3 px, sobald das Terminal zu 70 % voll ist. Bei `prefers-reduced-motion` stehen sie still.
+- **Münze zur Kasse:** Eine goldene Münze (14 px) fliegt in 0,65 Sekunden von der Stadt zur Kasse. Die Zahl der Kasse wächst kurz um 16 %.
 - **Lob:** Meilensteine und Boni erscheinen als helle Meldung mit goldenem Rand (5 Sekunden).
 
 ## Audio

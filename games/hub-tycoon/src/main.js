@@ -378,7 +378,8 @@ function updatePanels() {
   if (panel) ui.showSide(...panel, selectionScreenX(s) > cam.viewW * 0.55 ? 'left' : 'right');
   else if (s) select(null);
   ui.setFleet(...fleetBar(state, panelCtx));
-  ui.setHint(state.mode === 'transatlantic' || tutorialStep(meta, state) ? null : hintText());
+  // One message at the top: a city notice replaces the hint line.
+  ui.setHint(state.mode === 'transatlantic' || tutorialStep(meta, state) || cityNotice(state) ? null : hintText());
 }
 
 function updateTutorial() {
@@ -390,12 +391,43 @@ function updateTutorial() {
   ui.showTutorial(text, meta.step, null, points, step?.event === 'watch', tutorialSteps(state).length);
 }
 
+/** A new city must be visible: show the whole network when it appears under the HUD or outside the screen. */
+function showNewCity(id) {
+  if (view.drag || !state.unlocked.includes(id)) return;
+  const at = worldToScreen(cam, CITY[id].x, CITY[id].y);
+  const m = C.cityMargin;
+  if (at.x < m || at.x > cam.viewW - m || at.y < C.hudTop + m || at.y > cam.viewH - C.hudBottom - m) fitToCities();
+}
+
 function showEvents(notice) {
   for (const e of state.events) {
     if (e.id <= lastEventId) continue;
     lastEventId = e.id;
+    if (e.cityId && !e.kind) showNewCity(e.cityId);
     const praise = e.kind === 'milestone' || e.kind === 'bonus';
     if (praise || !arrivalCoveredByNotice(notice, e.cityId)) ui.showToast(e.text, { cityId: e.cityId, praise });
+  }
+}
+
+// Landings that already sent their coin: aircraft id -> day of the landing.
+const coinSent = new Map();
+let coinState = null;
+
+/** Every paid landing sends one coin from its city to the cash display. */
+function showLandings() {
+  const fresh = coinState !== state; // a new or loaded game starts without old coins
+  coinState = state;
+  if (fresh) coinSent.clear();
+  let coins = 0;
+  for (const plane of state.planes) {
+    if (plane.route === null || plane.mode !== 'ground' || !(plane.lastRevenue > 0)) continue;
+    if (coinSent.get(plane.id) === plane.groundSince) continue;
+    coinSent.set(plane.id, plane.groundSince);
+    if (fresh || speed === 0 || coins >= CONFIG.ui.coinsPerUpdate) continue;
+    coins += 1;
+    const city = CITY[plane.from];
+    const at = worldToScreen(cam, city.x, city.y);
+    if (at.x >= 0 && at.y >= 0 && at.x <= cam.viewW && at.y <= cam.viewH) ui.flyCoin(at.x, at.y);
   }
 }
 
@@ -513,6 +545,7 @@ const loop = createLoop({
       const notice = cityNotice(state);
       showEvents(notice);
       updateHud(notice);
+      showLandings();
       updatePanels();
       showWeekChange();
       updateReportBadge();

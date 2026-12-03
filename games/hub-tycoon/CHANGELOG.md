@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.42.0 · 2026-12-03 · Münzen zur Kasse, schlanker Flughafen
+
+- **Münzen fliegen zur Kasse.** Jede bezahlte Landung schickt eine Münze von der Stadt zur Kasse. Die Kasse zuckt kurz, wenn die Münze ankommt.
+- **Schlankes Flughafen-Panel.** Oben stehen die belegten Plätze und genau ein empfohlener Ausbau mit Preis und Wirkung. Bei vollem Terminal heißt er „Jetzt hilft“. Alles andere liegt hinter „Details“.
+- **Neue Städte sind immer im Bild.** Erscheint eine Stadt am Rand oder unter einer Leiste, zeigt die Karte das ganze Netz.
+- **Eine Meldung oben.** Die Frist einer neuen Stadt ersetzt die Hinweiszeile.
+- Hubs zeigen vor ihrem Meilenstein einen Satz statt eines gesperrten Knopfes.
+
 ## v0.41.0 · 2026-12-03 · Liebe, Witz und ein ruhiger Bildschirm
 
 - **Flugzeuge leben.** Jedes Flugzeug zieht einen Kondensstreifen. Es steigt nach dem Start und sinkt vor der Landung.

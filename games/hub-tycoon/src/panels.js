@@ -396,7 +396,14 @@ export function airportPanel(state, id, ctx) {
     const price = upgradePrice(id, ap.upgrades, kind);
     return { kind, name: def.name, price, max: def.maxLevel ?? c.size, available: price !== null && state.cash >= price };
   });
-  const key = JSON.stringify([id, total, cap, ap.upgrades, upgrades.map(u => u.available), forecasts,
+  // One recommendation: the terminal when people crowd, otherwise the upgrade that pays back first.
+  const crowded = full || total >= cap * CONFIG.ui.queueImpatientShare;
+  const buildable = upgrades.filter(upgrade => upgrade.price !== null);
+  const payback = upgrade => forecasts[upgrade.kind]?.paybackWeeks ?? Infinity;
+  const best = (crowded && buildable.find(upgrade => upgrade.kind === 'terminal'))
+    || [...buildable].sort((a, b) => payback(a) - payback(b))[0] || null;
+  const hubLock = featureRestriction(state, 'hubs');
+  const key = JSON.stringify([id, best?.kind, openDetails.has('airport'), hubLock, total, cap, ap.upgrades, upgrades.map(u => u.available), forecasts,
     [...groups], state.routes.map(route => [route.id, route.tier]), state.hubs, state.development.upgrades, Math.round(state.reputation), state.lastDay, full, overloadDaysLeft, hub, state.cash >= N.hubCost, connectionDays, connection?.charged]);
   const sizeName = { 1: 'kleine Stadt', 2: 'mittlere Stadt', 3: 'Großstadt' }[c.size];
   const build = () => [
@@ -416,9 +423,12 @@ export function airportPanel(state, id, ctx) {
     full ? el('p', { class: 'warn-text' }, overloadDaysLeft === 0
       ? 'Terminal voll. Die Reputation sinkt. ' + fullHint
       : `Terminal voll. Noch ${overloadDaysLeft} ${overloadDaysLeft === 1 ? 'Tag' : 'Tage'} bis zum Rufverlust. ` + fullHint) : null,
-    airportLock ? el('p', { class: 'muted' }, 'Flughafenausbau und Hubs: ' + airportLock) : el('h4', {}, 'Flughafen ausbauen'),
+    airportLock ? el('p', { class: 'muted' }, 'Flughafenausbau: ' + airportLock)
+      : best ? el('h4', {}, crowded ? 'Jetzt hilft' : 'Empfohlener Ausbau') : el('p', { class: 'muted' }, 'Dieser Flughafen ist voll ausgebaut.'),
+    best ? airportUpgradeCard(state, id, best, forecasts[best.kind], ctx.dispatch) : null,
+    details('airport',
     !airportLock ? terminalStages(c, ap.upgrades) : null,
-    ...upgrades.map(upgrade => airportUpgradeCard(state, id, upgrade, forecasts[upgrade.kind], ctx.dispatch)),
+    ...upgrades.filter(upgrade => upgrade !== best).map(upgrade => airportUpgradeCard(state, id, upgrade, forecasts[upgrade.kind], ctx.dispatch)),
     el('h4', {}, 'Wartend nach Ziel'),
     groups.size === 0
       ? el('p', { class: 'muted' }, routes.length ? 'Niemand wartet.' : 'Ziehe eine Route von hier zu einer anderen Stadt.')
@@ -431,8 +441,8 @@ export function airportPanel(state, id, ctx) {
           el('div', { class: 'meter', 'aria-hidden': 'true' }, el('div', { class: 'meter-fill',
             style: `width:${Math.min(100, 100 * n / cap)}%;background:${destinationColor(dest)}` })));
       })),
-    !airportLock ? el('h4', {}, 'Hub') : null,
-    airportLock ? null : hub
+    el('h4', {}, 'Hub'),
+    hubLock ? el('p', { class: 'muted' }, hubLock) : hub
       ? el('p', {}, `Umsteiger bringen hier +${Math.round(N.hubBonus * 100)} % Erlös. Das Terminal hat +${Math.round(N.hubCapacityBonus * 100)} % Plätze. Mehr Reisende wählen Verbindungen über ${c.name}. Gebühr: ${money(N.hubFeePerWeek)} pro Woche.`)
       : el('div', {},
         el('p', { class: 'muted' }, canHub
@@ -444,7 +454,7 @@ export function airportPanel(state, id, ctx) {
           disabled: !canHub || state.cash < N.hubCost ? '' : null,
           onclick: () => ctx.dispatch({ type: 'makeHub', city: id }),
         }, `Zum Hub machen · ${money(N.hubCost)}`),
-        el('p', { class: 'muted' }, `Danach ${money(N.hubFeePerWeek)} Gebühr pro Woche.`)),
+        el('p', { class: 'muted' }, `Danach ${money(N.hubFeePerWeek)} Gebühr pro Woche.`))),
   ];
   return [key, build];
 }

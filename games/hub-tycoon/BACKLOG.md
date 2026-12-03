@@ -3,27 +3,27 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
-## Übergabenotiz (2026-12-03, nach dem Überarbeitungs-Push, Stand v0.41.0)
+## Übergabenotiz (2026-12-03, nach dem Überarbeitungs-Push)
 
-- **Stand.** Eine Uhr (8 s je Tag, Woche ≈ 1 Minute). Berlin–Paris fliegt 6,4 s. Start mit 100 Tsd. € und einem Turboprop. Meilensteine schalten Werkzeuge frei. Spielstandversion 25.
+- **Stand v0.42.0.** Eine Uhr (8 s je Tag, Woche ≈ 1 Minute). Berlin–Paris fliegt 6,4 s. Start mit 100 Tsd. € und einem Turboprop. Meilensteine schalten Werkzeuge frei. Spielstandversion 25.
 - **Messung.** `tests/bots.js` spielt aktiv, passiv, untätig und überdehnt in echten Sekunden. `tests/first-minutes.test.js` prüft das Zielbild. Ändere Balance nur mit diesen Bots.
 - **Falle 1: drei Arten von Spielständen.** `createNewGame('free')` = neues Spiel mit Leiter (`progress.gated`). Kapitel = feste Werkzeuge. `createState(seed)` = Sandbox ohne Leiter und mit 2 Mio € (nur Tests und alte Stände).
 - **Falle 2: alte Schalter.** `quietStart`, `rhythm` und `chapterRules` leben weiter, weil alte Stände sie brauchen. Neue Regeln hängen nur an `progress` und `rhythm`. Siehe HT-109.
 - **Falle 3: Fixkosten laufen täglich** (`chargeFixedCosts`). Tests, die eine Woche von Hand abrechnen, nutzen `weekSettlement` aus `tests/funded.js`.
 - **Falle 4: Reisenden-Vorrat.** `cityShare` verteilt die Nachfrage einer Stadt auf alle ihre Routen. Die Prognose für eine noch nicht gebaute Route rechnet mit dem alten Netz.
 - **Falle 5: Kapitel.** Die Sternziele sind mit dem aktiven Bot gemessen, nicht von Hand gespielt. Kapitel 2 bis 4 brauchen einen Spieltest (HT-108).
-- **Offen aus dem Push.** Flughafen-Panel, Finanz- und Bilanzfenster sind noch die alten, dichten Fenster. Das Mittelspiel (Minute 10 bis 30) ist nur grob gebremst.
+- **Offen aus dem Push.** Finanz-, Bilanz- und Preisfenster sind noch die alten, dichten Fenster. Das Mittelspiel (Minute 10 bis 30) ist nur grob gebremst. Die Karte folgt neuen Städten nur mit einem Sprung.
 
 ## Jetzt
 
 Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur.
 
-### HT-101 Flughafen-Panel schlank: ein Flughafen, eine Hauptaktion (M)
-**Nutzen:** Ich sehe meinen Flughafen als Ganzes und weiß sofort, welcher Ausbau jetzt hilft.
-- Oben stehen höchstens 3 Zeilen: belegte Plätze als Balken, Warnung bei „voll“, der empfohlene Ausbau mit Preis und Wirkung (Vorher → Nachher).
-- Alle weiteren Ausbauten, „Wartend nach Ziel“ und der Hub stehen hinter „Details“.
-- Vor dem Meilenstein „Ausbau“ zeigt das Panel einen Satz: „Ausbau kommt bei 1.000 Passagieren.“
-- Bei 1180 × 820 braucht das Panel ohne „Details“ kein Scrollen. Die offenen Art-Befunde zum Stadt-Panel sind erledigt.
+### HT-101 Gegenprobe am iPad und Feinschliff der ersten 10 Minuten (M)
+**Nutzen:** Die ersten 10 Minuten fühlen sich auf dem echten Gerät so an, wie die Bots es messen.
+- Mauritz spielt 10 Minuten „Neues Spiel“. Jeder Punkt aus seinem Feedback steht als Auftrag in `FEEDBACK.md`.
+- Ein Playwright-Lauf spielt 10 Minuten bei 1× mit Tippen und Ziehen (nicht mit `dispatch`) und endet ohne Fehler.
+- Zwischen zwei sinnvollen Entscheidungen liegen in Minute 1 bis 10 höchstens 45 Sekunden (Messung im Lauf).
+- Das zweite Flugzeug kommt nach 1,5 bis 3 Minuten. Falls Mauritz es zu früh findet: Startgeld senken, nicht das Tempo.
 
 ### HT-102 Warteschlange als Figuren-Reihe wie in Mini Metro (M)
 **Nutzen:** Ich sehe auf einen Blick, wo es brennt, ohne ein Panel zu öffnen.
@@ -55,7 +55,8 @@ Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur
 
 ### HT-106 Kopfleiste und Meldungen nach §4a (S)
 **Nutzen:** Der Bildschirm bleibt ruhig. Ich sehe nur, was ich jetzt brauche.
-- Höchstens eine Meldung zur Zeit an einem festen Platz (Hinweis, Wochenband und Toast teilen sich einen Platz).
+- Höchstens eine Meldung zur Zeit an einem festen Platz (Hinweis, Wochenband und Toast teilen sich einen Platz; die Stadt-Frist ersetzt den Hinweis schon seit v0.42.0).
+- Die Karte gleitet in 0,4 Sekunden zum neuen Ausschnitt, wenn eine Stadt erscheint (heute: Sprung).
 - Die Kasse zeigt den Wochenstand als kleinen Pfeil. Ein Tipp öffnet eine Bilanz mit 5 Zeilen.
 - Monats- und Jahresbilanz erscheinen erst mit dem Meilenstein „Finanzen“.
 - Der Smoke-Test zählt die Elemente der Kopfleiste (≤ 6) und prüft, dass keine zwei Meldungen überlappen.
@@ -82,7 +83,7 @@ Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur
 
 ### HT-110 Ausbau mit sichtbarer Wirkung (M)
 **Nutzen:** Ein Kauf fühlt sich sofort gut an: Ich sehe den Flughafen wachsen.
-- Jede Terminal-Stufe, Gates, Startbahn, Lounge und Hangar zeichnen sich sichtbar an der Stadt (Canvas, mit Bild als Ersatz).
+- Jede Terminal-Stufe, Gates, Startbahn, Lounge und Hangar zeichnen sich sichtbar an der Stadt (Canvas, mit Bild als Ersatz). Das Panel zeigt den Flughafen als ein Bild (offene Art-Befunde zum Stadt-Panel).
 - Nach dem Kauf wächst der Flughafen in 0,5 Sekunden und der neue Wert blinkt einmal.
 - „Stadtwerbung“ hat 3 Stufen und zeigt „Reisende je Woche: vorher → nachher“.
 - Die Ausbauwahl nennt für jede Option die Wirkung in einer Zahl.
@@ -134,6 +135,7 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
 **Überarbeitungs-Push „Richtung 2.0“ (CEO-Session, 2026-12-03)**
 
+- Münzen fliegen zur Kasse, schlankes Flughafen-Panel mit einem empfohlenen Ausbau, neue Städte immer im Bild, eine Meldung oben – v0.42.0
 - Schlanke Kopfleiste, schlankes Routen-Panel mit Urteil und „Details“, Kondensstreifen, Steigflug, Münze bei der Landung, ungeduldige Figuren, Flugzeugnamen, Städte-Sprüche, Lob-Meldungen – v0.41.0
 - „Neues Spiel“ ohne Profilwahl, Route öffnet sofort, freies Flugzeug startet von selbst, Tutorial mit 2 Schritten – v0.40.0
 - Meilensteine mit Geld, Lob und Freischaltung (Ausbau, Narrowbody, Preise, Entwicklung, Hubs, Finanzen) – v0.40.0

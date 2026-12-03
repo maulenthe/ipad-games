@@ -268,6 +268,7 @@ export function createUI(root, handlers) {
     );
   }
 
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let lastResources = '';
   let lastFleet = '';
   let lastHint = '';
@@ -401,6 +402,23 @@ export function createUI(root, handlers) {
       const button = bar.querySelector('#report-btn');
       button.classList.toggle('new', on);
       button.hidden = !available;
+    },
+    /** A coin flies from a screen point to the cash display, then the amount pulses once. */
+    flyCoin(x, y) {
+      const cash = resources.querySelector('.finance-button');
+      if (!cash || reducedMotion.matches) return;
+      const goal = cash.getBoundingClientRect();
+      const coin = el('div', { class: 'coin', 'aria-hidden': 'true', style: `transform:translate(${x}px,${y}px)` });
+      root.append(coin);
+      requestAnimationFrame(() => {
+        coin.style.transform = `translate(${goal.left + 16}px,${goal.top + goal.height / 2}px) scale(0.6)`;
+        coin.style.opacity = '0.3';
+      });
+      setTimeout(() => {
+        coin.remove();
+        resources.querySelector('.finance-button b')?.animate?.(
+          [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], CONFIG.ui.cashBumpMs);
+      }, CONFIG.ui.coinFlightMs);
     },
     showWeekBand(text) {
       weekBand.textContent = text;

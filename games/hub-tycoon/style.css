@@ -567,3 +567,9 @@ details.more > summary {
 details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary::after { content: '›'; margin-left: 8px; font-size: 20px; transition: transform .15s ease-out; }
 details.more[open] > summary::after { transform: rotate(90deg); }
+
+.coin {
+  position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: var(--c-gold); border: 2px solid var(--c-white); box-shadow: 0 1px 4px var(--c-shadow);
+  pointer-events: none; transition: transform .65s cubic-bezier(.5, 0, .3, 1), opacity .65s ease-in;
+}

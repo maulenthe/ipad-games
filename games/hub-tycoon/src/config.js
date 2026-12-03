@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.41.0',
+  version: '0.42.0',
 };
 
 const BERLIN_PARIS = {
@@ -122,6 +122,7 @@ export const CONFIG = {
     hudTop: 64,
     hudBottom: 84,
     cityNoticeTop: 225,
+    cityMargin: 48, // a new city closer than this to the HUD or the screen edge makes the camera show the whole network
     tutorialCityBottom: 230,
   },
   save: {
@@ -363,6 +364,9 @@ export const CONFIG = {
     cruiseScale: 0.3, // an aircraft looks this much larger at the middle of its flight
     incomeRisePx: 26, // the income of a landing rises this far above the aircraft
     praiseToastMs: 5200,
+    coinFlightMs: 650, // a coin flies from the landing to the cash display
+    coinsPerUpdate: 3, // at most this many new coins per HUD update
+    cashBumpMs: 260,
     toastMs: 2400,
     routeTightShare: 0.9, // fewer seats than this share of the demand: "zu wenig Sitze"
     routeEmptyShare: 1.4, // more seats than this share of the demand: "viele leere Sitze"
