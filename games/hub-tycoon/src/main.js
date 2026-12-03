@@ -2,7 +2,7 @@
 import { CONFIG, GAME } from './config.js';
 import { createNewGame, step, isOver, routeById } from './sim/state.js';
 import { applyAction, routeOpeningCost, routeOpeningReason } from './sim/actions.js';
-import { featureUnlocked } from './sim/progress.js';
+import { featureUnlocked, nextMilestone } from './sim/progress.js';
 import { CITY, MAP_BOUNDS, ATLANTIC_BOUNDS, distanceKm, pairKey } from './sim/geo.js';
 import { money, int } from './sim/format.js';
 import { createLoop } from './engine/loop.js';
@@ -275,13 +275,16 @@ function updateHud(notice = cityNotice(state)) {
     meta.freeCompanyBest = state.company.best;
     saver.saveMeta(meta);
   }
+  const goal = nextMilestone(state);
+  const delivered = int(state.stats.delivered);
+  // At most six elements. The company value appears together with the finance tools.
   ui.setResources([
-    ['chart', money(companyValueBreakdown(state).total), 'company-value', state.company.history],
+    ...(featureUnlocked(state, 'finance') ? [['chart', money(companyValueBreakdown(state).total), 'company-value', state.company.history]] : []),
     ['cash', money(state.cash), state.cash < 0 ? 'bad' : '', warning],
     ['', lw ? `${lw.profit >= 0 ? '+' : ''}${money(lw.profit)} / Woche` : '– / Woche', lw && lw.profit < 0 ? 'hud-weekly bad small' : 'hud-weekly small'],
-    ['date', dateText()],
+    ['pax', goal ? delivered + ' / ' + int(goal.passengers) : delivered],
     ['rep', `${rep}`, rep < 25 ? 'bad' : ''],
-    ['pax', int(state.stats.delivered)],
+    ['date', dateText()],
   ]);
   return warning;
 }
@@ -391,7 +394,8 @@ function showEvents(notice) {
   for (const e of state.events) {
     if (e.id <= lastEventId) continue;
     lastEventId = e.id;
-    if (!arrivalCoveredByNotice(notice, e.cityId)) ui.showToast(e.text, { cityId: e.cityId });
+    const praise = e.kind === 'milestone' || e.kind === 'bonus';
+    if (praise || !arrivalCoveredByNotice(notice, e.cityId)) ui.showToast(e.text, { cityId: e.cityId, praise });
   }
 }
 
@@ -468,14 +472,15 @@ function openDevelopment() {
 
 function updateReportBadge() {
   ui.setDevelopmentBadge(state.development.points > 0, featureUnlocked(state, 'development'));
-  ui.setReportBadge((state.lastMonth?.no ?? 0) > seenMonth);
+  ui.setReportBadge((state.lastMonth?.no ?? 0) > seenMonth, Boolean(state.lastMonth));
 }
 
 function showWeekChange() {
   const week = Math.floor(state.day / CONFIG.time.daysPerWeek);
   if (week === lastWeekShown) return;
   lastWeekShown = week;
-  ui.showWeekBand(`Woche ${(week % CONFIG.time.weeksPerYear) + 1}`);
+  const result = state.lastWeek ? ' · ' + (state.lastWeek.profit >= 0 ? '+' : '') + money(state.lastWeek.profit) : '';
+  ui.showWeekBand(`Woche ${(week % CONFIG.time.weeksPerYear) + 1}${result}`);
 }
 
 // Developer overlay: FPS and frame time (simulation + rendering).

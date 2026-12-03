@@ -408,6 +408,7 @@ textarea {
 }
 .scenario-objective.with-city { width: min(308px, 76vw); }
 .scenario-objective.with-atlantic { width: min(310px, 44vw); }
+.scenario-objective.hidden { display: none; }
 .scenario-objective:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 148px); }
 .scenario-objective:not(.hidden) ~ .week-band { display: none; }
 .scenario-objective.opening:not(.hidden) ~ .hint { top: calc(var(--safe-t) + 173px); }
@@ -544,3 +545,25 @@ textarea {
 .rival-card-heading canvas { width: 40px; height: 40px; flex: none; }
 .rival-card-heading .row { flex: 1; }
 .rival-card small { display: block; margin-block: 2px 4px; font-size: 12px; }
+
+/* --- Richtung 2.0: praise, slim panels --- */
+.toast.praise {
+  max-width: min(560px, 86vw); text-align: center; line-height: 1.35;
+  background: var(--c-panel); color: var(--c-ink); border: 2px solid var(--c-gold);
+  box-shadow: 0 6px 24px var(--c-shadow);
+}
+.route-status { margin: 2px 0 4px; font-size: 16px; }
+.route-status .big { font-size: 30px; font-weight: 800; margin-right: 4px; }
+.route-verdict { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--c-hintBg); font-size: 15px; font-weight: 600; }
+.route-verdict.warn { color: var(--c-gold); }
+.route-verdict.bad { color: var(--c-queueAlert); }
+.route-verdict.good { color: var(--c-goodInk); }
+.quip { margin: 0 0 8px; font-size: 15px; font-style: italic; color: var(--c-inkSoft); }
+details.more { margin-top: 12px; border-top: 1px solid var(--c-panelLine); }
+details.more > summary {
+  min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; font-size: 15px; color: var(--c-accent);
+  list-style: none;
+}
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: '›'; margin-left: 8px; font-size: 20px; transition: transform .15s ease-out; }
+details.more[open] > summary::after { transform: rotate(90deg); }

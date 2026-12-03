@@ -238,6 +238,22 @@ test('chapters: active play earns three stars, one lonely aircraft does not, idl
   assert.ok(minutes >= 6 && minutes <= 10, 'the first chapter is a short lesson');
 });
 
+test('flavour: every city has a short line and every aircraft a stable name', async () => {
+  const { planeName } = await import('../src/sim/fleet.js');
+  for (const city of CONFIG.cities.list) {
+    const quip = CONFIG.cityQuips[city.id];
+    assert.ok(quip, city.name + ' has no line');
+    assert.ok(quip.split(/\s+/).length <= 8, quip);
+  }
+  const names = new Set(Array.from({ length: CONFIG.planeNames.length }, (_, id) => planeName({ id })));
+  assert.equal(names.size, CONFIG.planeNames.length, 'the first aircraft all have different names');
+  assert.equal(planeName({ id: 3 }), planeName({ id: 3 }));
+  for (const step of CONFIG.milestones) {
+    assert.ok(step.praise.split(/\s+/).length <= 12, step.praise);
+    assert.ok(step.reward > 0);
+  }
+});
+
 test('Transatlantik: one bought Widebody earns two stars, a second leased one earns three', () => {
   const dt = 1 / CONFIG.sim.tickRate;
   const play = (plan) => {

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.40.0',
+  version: '0.41.0',
 };
 
 const BERLIN_PARIS = {
@@ -338,6 +338,18 @@ export const CONFIG = {
     ],
     startCount: 6,
   },
+  // Flavour: every aircraft gets a name from this list (by its id), every city a short line in its panel.
+  planeNames: ['Brummbär', 'Dicke Berta', 'Wolke 7', 'Kranich', 'Flotte Lotte', 'Rosinenbomber', 'Luftikus', 'Sturmvogel',
+    'Pünktchen', 'Fernweh', 'Himmelsstürmer', 'Kolibri', 'Zugvogel', 'Sonntagsflieger', 'Windbeutel', 'Möwe Jonathan'],
+  cityQuips: {
+    LON: 'Tee gibt es auch im Steigflug.', PAR: 'Croissants an Gate 3.', BER: 'Arm, aber abflugbereit.',
+    MAD: 'Abflug erst nach der Siesta.', ROM: 'Alle Wege führen zum Gate.', STO: 'Im Sommer hell bis Mitternacht.',
+    AMS: 'Mit dem Rad bis zum Rollfeld.', VIE: 'Erst die Melange, dann das Boarding.', BCN: 'Tapas bis zum letzten Aufruf.',
+    MUC: 'Weißwurst nur vor dem Mittagsflug.', IST: 'Zwei Kontinente, ein Terminal.', WAW: 'Piroggen im Handgepäck.',
+    LIS: 'Nächster Halt: Atlantik.', ATH: 'Hier landeten schon die Götter.', DUB: 'Regen ist kein Grund für Verspätung.',
+    PRG: 'Hundert Türme, eine Startbahn.', CPH: 'Hygge in der Abflughalle.', ZRH: 'Pünktlich. Natürlich.',
+    JFK: 'Die Stadt, die niemals landet.',
+  },
   routeColorCount: 8, // route colours themselves live in theme.js
   ui: {
     airportHitPx: 34,
@@ -345,5 +357,14 @@ export const CONFIG = {
     planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
     queueDestinations: 3,
     queueFigures: 8,
+    queueImpatientShare: 0.7, // waiting figures start to hop when the terminal is this full
+    contrailLength: 0.2, // share of the route behind an aircraft
+    contrailSteps: 5,
+    cruiseScale: 0.3, // an aircraft looks this much larger at the middle of its flight
+    incomeRisePx: 26, // the income of a landing rises this far above the aircraft
+    praiseToastMs: 5200,
+    toastMs: 2400,
+    routeTightShare: 0.9, // fewer seats than this share of the demand: "zu wenig Sitze"
+    routeEmptyShare: 1.4, // more seats than this share of the demand: "viele leere Sitze"
   },
 };

@@ -13,6 +13,12 @@ export function createPlane(id, type, day, leased = false) {
     mode: 'ground', t: 0, wait: 0, load: [], pendingRoute: null };
 }
 
+/** Flavour name of an aircraft. It follows from the id, so a save does not need to store it. */
+export function planeName(plane) {
+  const names = CONFIG.planeNames;
+  return names[(plane.id * 7) % names.length];
+}
+
 export function weeklyLeaseFee(type) {
   return Math.round(CONFIG.planes[type].price * CONFIG.fleet.lease.weeklyRate);
 }

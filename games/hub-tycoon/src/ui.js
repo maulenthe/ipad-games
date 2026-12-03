@@ -119,16 +119,17 @@ export function createUI(root, handlers) {
   let bandTimer = 0;
   let toastTimer = 0;
   let toastCityId;
-  function showToast(text, { cityId } = {}) {
-    toastCityId = cityId;
-    toast.classList.toggle('city-toast', Boolean(cityId));
+  function showToast(text, { cityId, praise = false } = {}) {
+    toastCityId = praise ? undefined : cityId;
+    toast.classList.toggle('city-toast', Boolean(cityId) && !praise);
+    toast.classList.toggle('praise', praise);
     toast.replaceChildren(...(cityId ? [cityDot(cityId)] : []), text);
     toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.classList.remove('show');
       toastCityId = undefined;
-    }, 2400);
+    }, praise ? CONFIG.ui.praiseToastMs : CONFIG.ui.toastMs);
   }
 
   // --- Modal ---------------------------------------------------------------
@@ -396,8 +397,10 @@ export function createUI(root, handlers) {
       button.classList.toggle('new', on);
       button.hidden = !available;
     },
-    setReportBadge(on) {
-      bar.querySelector('#report-btn').classList.toggle('new', on);
+    setReportBadge(on, available = true) {
+      const button = bar.querySelector('#report-btn');
+      button.classList.toggle('new', on);
+      button.hidden = !available;
     },
     showWeekBand(text) {
       weekBand.textContent = text;

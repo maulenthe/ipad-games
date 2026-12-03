@@ -10,12 +10,13 @@ import { CITY, ATLANTIC_BOUNDS, MAP_BOUNDS, project, arcControl, arcPoint, dista
 import { capacity, queueStatus } from './sim/demand.js';
 import { nextCityAnnouncement } from './sim/city-rhythm.js';
 import { destinationColor, drawCitySymbol } from './shapes.js';
+import { money } from './sim/format.js';
 
 const K = THEME.color;
 const L = THEME.line;
 const RADIUS = { 1: 9, 2: 11, 3: 13.5 }; // screen px by city size
 const NEW_CITY_DAYS = 4; // pulse + fade-in duration of a new city
-const CHECK_DAYS = 0.4; // how long the arrival tick stays visible
+const CHECK_DAYS = 0.3; // how long the income of a landing stays visible
 const QUEUE_WIDTH = 133; // screen pixels
 const tmp = { x: 0, y: 0, angle: 0 };
 
@@ -194,17 +195,41 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
-  function drawCheck(x, y, color, px, alpha) {
+  /** The income of a landing rises above the aircraft as a coin with its amount. */
+  function drawIncome(x, y, amount, px, alpha) {
     ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.5 * px;
-    ctx.lineCap = 'round';
+    const label = '+' + money(amount);
+    ctx.font = `700 ${14 * px}px ${THEME.font}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    disk(ctx, x - 9 * px, y, 6.5 * px, K.gold, K.white, 1.5 * px);
+    ctx.lineWidth = 4 * px;
     ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x - 5 * px, y);
-    ctx.lineTo(x - 1.5 * px, y + 3.5 * px);
-    ctx.lineTo(x + 5 * px, y - 4 * px);
-    ctx.stroke();
+    ctx.strokeStyle = K.labelHalo;
+    ctx.strokeText(label, x, y);
+    ctx.fillStyle = K.goodInk;
+    ctx.fillText(label, x, y);
+    ctx.globalAlpha = 1;
+  }
+
+  /** A short white trail behind an aircraft in the air. */
+  function drawContrail(p, t, px) {
+    const U = CONFIG.ui;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = K.white;
+    for (let i = 0; i < U.contrailSteps; i++) {
+      const head = t - U.contrailLength * i / U.contrailSteps;
+      if (head <= 0) break;
+      const tail = Math.max(0, t - U.contrailLength * (i + 1) / U.contrailSteps);
+      arcPoint(p.from, p.to, head, tmp);
+      ctx.beginPath();
+      ctx.moveTo(tmp.x, tmp.y);
+      arcPoint(p.from, p.to, tail, tmp);
+      ctx.lineTo(tmp.x, tmp.y);
+      ctx.globalAlpha = 0.7 * (1 - i / U.contrailSteps);
+      ctx.lineWidth = (3.5 - 2.5 * i / U.contrailSteps) * px;
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -239,8 +264,11 @@ export function createRenderer(canvas) {
       if (!r) continue;
       const color = routeColor(r);
       if (p.mode === 'air') {
-        arcPoint(p.from, p.to, ease(p.t), tmp);
-        drawPlane(tmp.x, tmp.y, tmp.angle, color, px, p.type);
+        const t = ease(p.t);
+        drawContrail(p, t, px);
+        arcPoint(p.from, p.to, t, tmp);
+        // The aircraft climbs after take-off and sinks before landing.
+        drawPlane(tmp.x, tmp.y, tmp.angle, color, px, p.type, 0.85 + CONFIG.ui.cruiseScale * Math.sin(Math.PI * p.t));
       } else {
         // Parked at the gate, pointing to the next destination.
         const rad = (airportRadius(p.from, state.airports[p.from].upgrades.terminal) + 12) * px;
@@ -250,7 +278,10 @@ export function createRenderer(canvas) {
         drawPlane(x, y, tmp.angle, color, px, p.type, 0.8);
         const T = CONFIG.planes[p.type];
         const since = T.turnaroundDays - p.wait;
-        if (p.mode === 'ground' && p.lastRevenue > 0 && since >= 0 && since < CHECK_DAYS) drawCheck(x, y - 14 * px, color, px, 1 - since / CHECK_DAYS);
+        if (p.mode === 'ground' && p.lastRevenue > 0 && since >= 0 && since < CHECK_DAYS) {
+          const k = since / CHECK_DAYS;
+          drawIncome(CITY[p.from].x + 14 * px, CITY[p.from].y - (22 + CONFIG.ui.incomeRisePx * k) * px, p.lastRevenue, px, 1 - k * k);
+        }
       }
     }
   }
@@ -417,16 +448,19 @@ export function createRenderer(canvas) {
       ctx.fillStyle = color;
       ctx.fillRect(barX, y + 7 * px, barWidth * fill, 3 * px);
       const figures = Math.max(1, Math.ceil(fill * U.queueFigures));
+      // Figures hop when the terminal fills up: impatience is information.
+      const impatient = !reducedMotion.matches && status.waiting >= cap * U.queueImpatientShare;
       ctx.strokeStyle = K.ink;
       ctx.lineWidth = px;
       for (let i = 0; i < figures; i++) {
         const x = barX + (i + 0.5) * barWidth / U.queueFigures;
+        const hop = impatient ? Math.abs(Math.sin(now / 230 + i * 1.3 + row)) * 3 * px : 0;
         ctx.beginPath();
-        ctx.arc(x, y - 6 * px, 3 * px, 0, Math.PI * 2);
+        ctx.arc(x, y - 6 * px - hop, 3 * px, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.beginPath();
-        ctx.roundRect(x - 3.5 * px, y - 2.5 * px, 7 * px, 7.5 * px, 2 * px);
+        ctx.roundRect(x - 3.5 * px, y - 2.5 * px - hop, 7 * px, 7.5 * px, 2 * px);
         ctx.fill();
         ctx.stroke();
       }

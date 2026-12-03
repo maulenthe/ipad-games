@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.41.0 · 2026-12-03 · Liebe, Witz und ein ruhiger Bildschirm
+
+- **Flugzeuge leben.** Jedes Flugzeug zieht einen Kondensstreifen. Es steigt nach dem Start und sinkt vor der Landung.
+- **Geld klingelt sichtbar.** Bei jeder Landung steigt eine Münze mit dem Erlös über der Stadt auf. Das Wochenband zeigt das Ergebnis der Woche.
+- **Ungeduldige Figuren.** Wartende hüpfen, sobald ein Terminal zu 70 % voll ist. So siehst du früh, wo du handeln musst.
+- **Flugzeuge mit Namen.** „Brummbär“, „Dicke Berta“ und „Wolke 7“ fliegen jetzt für dich. Jede Stadt hat einen eigenen Spruch.
+- **Schlankes Routen-Panel.** Oben stehen die Wartenden, ein Urteil in einem Satz und die Flugzeugwahl. Alle Zahlen liegen hinter „Details“.
+- **Ruhige Kopfleiste.** Kasse, Wochenergebnis, Passagiere mit dem nächsten Meilenstein, Reputation und Datum. Unternehmenswert und Bilanz erscheinen erst, wenn du sie brauchst.
+- Meilensteine und Boni erscheinen als eigene Lob-Meldung. Ein leerer Kasten unter der Kopfleiste ist behoben.
+
 ## v0.40.0 · 2026-12-03 · Richtung 2.0: schnelle Flüge, neuer Start
 
 - **Flugzeuge fliegen schnell.** Berlin–Paris dauert jetzt etwa 6 Sekunden statt 100. Eine Woche dauert etwa eine Minute. Alle Kapitel und das freie Spiel nutzen dieselbe Uhr.

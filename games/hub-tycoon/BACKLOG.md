@@ -1,36 +1,147 @@
 # Hub Tycoon – Backlog
 
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
-Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Spezifikation steht in `VISION.md` – sie ist verbindlich.
+Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
+
+## Übergabenotiz (2026-12-03, nach dem Überarbeitungs-Push, Stand v0.41.0)
+
+- **Stand.** Eine Uhr (8 s je Tag, Woche ≈ 1 Minute). Berlin–Paris fliegt 6,4 s. Start mit 100 Tsd. € und einem Turboprop. Meilensteine schalten Werkzeuge frei. Spielstandversion 25.
+- **Messung.** `tests/bots.js` spielt aktiv, passiv, untätig und überdehnt in echten Sekunden. `tests/first-minutes.test.js` prüft das Zielbild. Ändere Balance nur mit diesen Bots.
+- **Falle 1: drei Arten von Spielständen.** `createNewGame('free')` = neues Spiel mit Leiter (`progress.gated`). Kapitel = feste Werkzeuge. `createState(seed)` = Sandbox ohne Leiter und mit 2 Mio € (nur Tests und alte Stände).
+- **Falle 2: alte Schalter.** `quietStart`, `rhythm` und `chapterRules` leben weiter, weil alte Stände sie brauchen. Neue Regeln hängen nur an `progress` und `rhythm`. Siehe HT-109.
+- **Falle 3: Fixkosten laufen täglich** (`chargeFixedCosts`). Tests, die eine Woche von Hand abrechnen, nutzen `weekSettlement` aus `tests/funded.js`.
+- **Falle 4: Reisenden-Vorrat.** `cityShare` verteilt die Nachfrage einer Stadt auf alle ihre Routen. Die Prognose für eine noch nicht gebaute Route rechnet mit dem alten Netz.
+- **Falle 5: Kapitel.** Die Sternziele sind mit dem aktiven Bot gemessen, nicht von Hand gespielt. Kapitel 2 bis 4 brauchen einen Spieltest (HT-108).
+- **Offen aus dem Push.** Flughafen-Panel, Finanz- und Bilanzfenster sind noch die alten, dichten Fenster. Das Mittelspiel (Minute 10 bis 30) ist nur grob gebremst.
 
 ## Jetzt
 
-### Überarbeitungs-Push „Richtung 2.0“ (CEO-Session, 2026-12-03) – Plan in Scheiben
+Reihenfolge: Spaß der ersten 15 Minuten → Mittelspiel → Inhalte → Politur.
 
-1. [x] **Tempo und Uhr.** Eine Uhr (8 s je Tag), schnelle Flugzeuge, kurze Bodenzeiten – v0.40.0
-2. [x] **Wirtschaft der ersten 10 Minuten.** Kleiner Start, Gewinn in Woche 1, tägliche Fixkosten, Bot-Tests (aktiv, passiv, untätig, überdehnt) – v0.40.0
-3. [x] **Staffelung.** Meilensteine schalten Ausbau, Narrowbody, Preise, Entwicklung, Hubs und Finanzen frei – v0.40.0
-4. [x] **Einstieg.** „Neues Spiel“ ohne Profilwahl, Route öffnet sofort, Flugzeug startet von selbst, Tutorial mit 2 Schritten – v0.40.0
-5. [ ] **Schlanke Kopfleiste und Panels.** Eine Hauptzahl und eine Hauptaktion je Panel, Details auf Antippen.
-6. [ ] **Liebe und Witz.** Kondensstreifen, Münzen, hüpfende Figuren, Flugzeugnamen, Städte-Sprüche.
-7. [ ] **Nachher-Messung und neues Backlog.**
+### HT-101 Flughafen-Panel schlank: ein Flughafen, eine Hauptaktion (M)
+**Nutzen:** Ich sehe meinen Flughafen als Ganzes und weiß sofort, welcher Ausbau jetzt hilft.
+- Oben stehen höchstens 3 Zeilen: belegte Plätze als Balken, Warnung bei „voll“, der empfohlene Ausbau mit Preis und Wirkung (Vorher → Nachher).
+- Alle weiteren Ausbauten, „Wartend nach Ziel“ und der Hub stehen hinter „Details“.
+- Vor dem Meilenstein „Ausbau“ zeigt das Panel einen Satz: „Ausbau kommt bei 1.000 Passagieren.“
+- Bei 1180 × 820 braucht das Panel ohne „Details“ kein Scrollen. Die offenen Art-Befunde zum Stadt-Panel sind erledigt.
+
+### HT-102 Warteschlange als Figuren-Reihe wie in Mini Metro (M)
+**Nutzen:** Ich sehe auf einen Blick, wo es brennt, ohne ein Panel zu öffnen.
+- Jede Stadt zeigt eine Reihe aus Ziel-Symbolen (1 Symbol = 10 Passagiere) statt des Kastens mit Balken.
+- Ein Ring um die Stadt füllt sich, wenn das Terminal voll ist. Er ist das einzige rote Element auf der Karte.
+- Beim Einsteigen wandern Symbole sichtbar zum Flugzeug, beim Aussteigen fliegt eine Münze zur Kasse.
+- 60 FPS mit 18 Städten und 40 Flugzeugen (Messung im Entwickler-Overlay).
+
+### HT-103 Flugzeug per Ziehen einsetzen und verschieben (M)
+**Nutzen:** Ich reagiere mit einer Geste auf eine volle Stadt, statt drei Fenster zu öffnen.
+- Ziehe ein Flugzeug aus der Flottenleiste auf eine Route: Es startet dort.
+- Ziehe ein Flugzeug auf der Karte auf eine andere Route: Es wechselt nach der Landung.
+- Die Zielroute zeigt beim Ziehen „+ Sitze je Woche“ und das neue Urteil (zu wenig, passt, leer).
+- Der alte Weg über das Routen-Panel bleibt.
+
+### HT-104 Mittelspiel kalibrieren: Minute 10 bis 30 (L)
+**Nutzen:** Nach dem Start bleibt das Geld knapp genug für echte Entscheidungen und üppig genug für tolle Käufe.
+- Der aktive Bot hat nach 20 Minuten 12 bis 20 Flugzeuge und nach 30 Minuten 18 bis 30 (heute: 28 nach 30 Minuten).
+- Ein Narrowbody lohnt sich auf einer vollen Route messbar mehr als zwei Turboprops (Test).
+- Gates begrenzen spürbar: Ein Flughafen mit 3 Routen und 6 Flugzeugen braucht den Gate-Ausbau (Test).
+- Neuer Bot „Überdehnt im Mittelspiel“ (10 Routen, 6 Flugzeuge) verliert innerhalb von 10 Minuten Ruf oder Geld.
+
+### HT-105 Wünsche der Passagiere: kleine Aufträge mit Frist (M)
+**Nutzen:** Alle 1 bis 2 Minuten gibt es einen Grund, das Netz umzubauen – und einen Lacher.
+- Etwa alle 90 Sekunden erscheint ein Wunsch an einer Stadt („40 Fußballfans wollen von Berlin nach London“).
+- Ein Wunsch hat eine Frist als Ring und eine Belohnung in Euro. Erfüllt = Münzen und ein Satz Lob. Verpasst = kein Schaden.
+- Höchstens 2 Wünsche zur gleichen Zeit. Texte als Daten in `config.js` (mindestens 20).
+- Der aktive Bot erfüllt mindestens 60 % der Wünsche (Test).
+
+### HT-106 Kopfleiste und Meldungen nach §4a (S)
+**Nutzen:** Der Bildschirm bleibt ruhig. Ich sehe nur, was ich jetzt brauche.
+- Höchstens eine Meldung zur Zeit an einem festen Platz (Hinweis, Wochenband und Toast teilen sich einen Platz).
+- Die Kasse zeigt den Wochenstand als kleinen Pfeil. Ein Tipp öffnet eine Bilanz mit 5 Zeilen.
+- Monats- und Jahresbilanz erscheinen erst mit dem Meilenstein „Finanzen“.
+- Der Smoke-Test zählt die Elemente der Kopfleiste (≤ 6) und prüft, dass keine zwei Meldungen überlappen.
+
+### HT-107 Der nächste Meilenstein als Ziel-Karte (S)
+**Nutzen:** Ich weiß immer, worauf ich hinarbeite und was ich dafür bekomme.
+- Ein Tipp auf die Passagierzahl zeigt die Leiter: erreichte Stufen, nächste Stufe mit Belohnung und neuem Werkzeug.
+- Beim Erreichen pulsiert das neue Werkzeug einmal (zum Beispiel der Ausbau-Knopf einer Stadt).
+- Ein neues Werkzeug erklärt sich beim ersten Öffnen mit einem Satz (Daten in `config.js`).
+
+### HT-108 Kapitel neu spielen und einstellen (M)
+**Nutzen:** Die Kampagne führt in 4 kurzen Kapiteln durch alle Werkzeuge und fühlt sich fair an.
+- Jedes Kapitel ist einmal von Hand gespielt (Playwright-Lauf mit Bild). Die Sternziele passen: 1 Stern mit einfachem Spiel, 3 Sterne mit gutem Netz.
+- Jedes Kapitel dauert 7 bis 20 Minuten bei 1×. Das Menü nennt die Dauer.
+- Die Zielkarte verdeckt keine Startstadt (offener QA-Befund Alpenkreuz).
+- Transatlantik: Ein Widebody allein reicht für 2 Sterne, der dritte Stern braucht eine zweite Entscheidung (Test vorhanden, Werte prüfen).
+
+### HT-109 Code: alte Schalter zusammenlegen (M)
+**Nutzen:** Neue Regeln brauchen eine Stelle im Code statt vier. Das Spiel bleibt stabil.
+- `quietStart`, `rhythm` und `chapterRules` sind durch ein Feld `rules` ersetzt (Migration mit Test, alte Stände laufen).
+- `panels.js` ist in drei Dateien geteilt: Route, Flughafen, Fenster. Keine Datei über 400 Zeilen.
+- `demand.js` hat nur noch einen Ankunftsweg (die Tages-Welle der Sandbox entfällt, Tests ziehen um).
+- `npm test` und der Fuzz-Test bleiben grün. Kein Verhalten ändert sich für neue Spiele.
+
+### HT-110 Ausbau mit sichtbarer Wirkung (M)
+**Nutzen:** Ein Kauf fühlt sich sofort gut an: Ich sehe den Flughafen wachsen.
+- Jede Terminal-Stufe, Gates, Startbahn, Lounge und Hangar zeichnen sich sichtbar an der Stadt (Canvas, mit Bild als Ersatz).
+- Nach dem Kauf wächst der Flughafen in 0,5 Sekunden und der neue Wert blinkt einmal.
+- „Stadtwerbung“ hat 3 Stufen und zeigt „Reisende je Woche: vorher → nachher“.
+- Die Ausbauwahl nennt für jede Option die Wirkung in einer Zahl.
+
+### HT-111 Ende mit Gefühl: Ergebnis und „Noch einmal“ (S)
+**Nutzen:** Eine Niederlage erklärt sich selbst und macht Lust auf die nächste Partie.
+- Das Endfenster zeigt den Grund in einem Satz, 3 Zahlen (Passagiere, Flugzeuge, Wochen) und den Bestwert.
+- Ein Verlauf der Kasse als kleines Diagramm zeigt den Moment des Absturzes.
+- „Noch einmal“ startet sofort ein neues Spiel.
 
 ## Später
 
-- Ereignisse wie Messen, Ferien und Streiks
+**Inhalte**
+- Alle 24 Städte Europas mit Größen, Sprüchen und Symbolen. Zweite Karte „Nordamerika“ als spätes Kapitel.
+- Ereignisse: Ferien, Messe, Streik, Nebel (je eine sichtbare Regel und eine Frist).
+- Vierter Flugzeugtyp (Regionaljet, 90 Sitze) zwischen Turboprop und Narrowbody.
+- Kampagne mit 8 Kapiteln: je Kapitel ein Werkzeug und ein eigenes Ziel (nicht nur Passagiere).
 
-- HT-007 neu zuschneiden: Kredite und Unternehmenswert nach der v1.0-Checkliste. Das starre Fünf-Jahres-Ziel ist zurückgestellt.
+**Ausbau-Tiefe**
+- Airline-Profil als späte Wahl (Billig oder Premium) bei 30.000 Passagieren, mit sichtbarer Wirkung auf Flugzeuge und Figuren.
+- Hubs mit eigenen Stufen (Umsteigezeit, Kapazität). Zweite Konkurrenz-Airline im späten freien Spiel.
+- Airline-Entwicklung als sichtbarer Baum mit 12 Knoten.
 
-- HT-009 Alle 24 Städte, Endlos-Modus, Politur v1.0
+**Optik**
+- Tag und Nacht über der Karte (ruhig, alle 7 Tage). Wetter als dünne Wolkenschicht.
+- Flugzeug-Bilder je Typ in Routenfarbe. Sanfte Schatten unter fliegenden Flugzeugen.
+- Hauptmenü mit lebender Karte (Flugzeuge fliegen im Hintergrund).
+
+**App-Vorbereitung**
+- Englisch: alle Texte in eine Sprachdatei, Zahlen und Währung je Sprache. Witzige Texte brauchen eine eigene englische Fassung.
+- App-Speicher (Capacitor Preferences statt localStorage), Pause beim Wechsel der App, Safe Areas am iPad mit Home-Balken.
+- Store-Paket: Icon, 5 Bilder, kurzer Film der ersten 30 Sekunden.
+- Bildschirm-Prüfung wie in Supply Line (automatisch: Überlappung, Schriftgröße, Tap-Ziele).
 
 ## Ideen
 
-_(vom Agenten vorgeschlagen, noch nicht priorisiert)_
+_(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 
-- Balancing (Stand v0.4.0, Bot-Läufe): Passiv (3 Routen, 3 Flugzeuge) fällt in 5 Jahren auf Reputation ≈ 20. Wachsender Bot mit Premium + Hubs hält Reputation ≈ 99, kauft aber zu viele Flugzeuge und geht pleite. Terminal-Ausbau (HT-005) ist nötig, damit große Netze tragen. In HT-008 prüfen: Grenznutzen pro Flugzeug, Kauf-Heuristik des Bots.
+- **Sichtbare Passagiere mit Geschichte.** Tippe auf eine Figur: „Oma Erna fliegt zum Enkel nach Lissabon.“ Jede zehnte Figur hat einen Namen und einen Satz. Kommt sie an, erscheint ein Herz. Das gibt dem Netz ein Gesicht.
+- **Die Ansage.** Vor jedem zehnten Flug steht eine kurze Kabinen-Ansage im Wochenband („Wir bitten um Verständnis: Der Tomatensaft ist aus.“). Der Spieler sammelt die Ansagen in einem Heft.
+- **Tagesflug.** Jeden Tag dieselbe Startlage für alle (fester Seed): 10 Minuten, ein Ziel, ein Ergebnis als kurzer Code zum Teilen. Ohne Server.
+- **Lieblingsflugzeug.** Ein Flugzeug sammelt Flüge und bekommt Aufkleber (100, 500, 1.000 Flüge). Ein altes Flugzeug zu verkaufen tut dann ein wenig weh – eine echte Entscheidung mit Gefühl.
+- **Der Rivale mit Charakter.** Nordlicht Air schickt freche Postkarten („Schöne Route. Wäre schade drum.“). Wer den Rivalen von einer Route verdrängt, bekommt dessen Flugzeug günstig.
+- **Gewitterfront.** Eine Wolke zieht langsam über die Karte. Routen darunter fliegen langsamer. Der Spieler lenkt um oder wartet – Mini Metro kennt so etwas nicht.
+- **Nachtflug-Modus.** Die Karte wird dunkel, Städte leuchten, Flugzeuge ziehen Lichtspuren. Nachts ist die Nachfrage klein, aber Fracht bringt Geld.
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+**Überarbeitungs-Push „Richtung 2.0“ (CEO-Session, 2026-12-03)**
+
+- Schlanke Kopfleiste, schlankes Routen-Panel mit Urteil und „Details“, Kondensstreifen, Steigflug, Münze bei der Landung, ungeduldige Figuren, Flugzeugnamen, Städte-Sprüche, Lob-Meldungen – v0.41.0
+- „Neues Spiel“ ohne Profilwahl, Route öffnet sofort, freies Flugzeug startet von selbst, Tutorial mit 2 Schritten – v0.40.0
+- Meilensteine mit Geld, Lob und Freischaltung (Ausbau, Narrowbody, Preise, Entwicklung, Hubs, Finanzen) – v0.40.0
+- Neue Wirtschaft: kleiner Start, tägliche Fixkosten, steigende Eröffnungskosten, Reisenden-Vorrat je Stadt, Bonus für den ersten Flug einer neuen Stadt – v0.40.0
+- Eine Uhr für alle Modi, schnelle Flugzeuge, kurze Bodenzeiten, Kapitelziele neu gemessen – v0.40.0
+- Bot-Tests in echten Sekunden: aktiv gewinnt, passiv verliert langsam, untätig und überdehnt verlieren – v0.40.0
+
+**Vor dem Push**
 
 - HT-044 Eine aktuelle Pleitewarnung in der Kasse – v0.34.2
 - HT-043 Pleitewarnung neben dem Routenpanel – v0.34.1
