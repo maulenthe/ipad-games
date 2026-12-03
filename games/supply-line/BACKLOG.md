@@ -307,6 +307,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SLC-011 Erschwernisse sauber: eigener Begriff, Icon-Chips, Kopfleisten-Knopf mit aktiven Regeln. (v0.94.0, Codex, #90)
 - Englisch Schritt 9: Endfenster (ohne Box „Durchbruch“), Bilanz, Boss-Karte. (v0.89.3, v0.90.0)
 - SL-043 Hauptmenü: Titel auf ruhiger Fläche, Schaubild rechts der Knöpfe. (v0.89.4)
 - SL-042 Teil Vorschau: Feuerkraft-Schritt vor dem Nachschub-Rat, wenn er laut Probelauf mehr Leben rettet. (v0.87.0)

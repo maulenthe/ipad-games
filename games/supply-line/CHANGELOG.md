@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.94.0 – 2026-12-03 · Erschwernisse klar benannt (Codex #90)
+- Erschwernisse sind klar von den Karten-Herausforderungen getrennt. Aktive Regeln lassen sich in der Kopfleiste nachlesen.
+
 ## v0.93.0 – 2026-12-03 · Supply Line spricht Deutsch und Englisch
 - **Die Sprache folgt dem Gerät:** Ein iPad auf Deutsch zeigt das Spiel auf Deutsch, jedes andere Gerät auf Englisch. Unter „Einstellungen“ steht ganz oben der Schalter „Sprache: Deutsch | English“. Die Wahl bleibt gespeichert, die Partie läuft nach dem Umschalten weiter.
 - Geprüft im Browser auf Englisch: Hauptmenü, Kampagne, Kommandant, Tutorial, Partie mit Bau-Hinweisen und Panels, Wellen, Niederlage mit Box „Breach“ und Sieg. Kein deutsches Wort mehr.
