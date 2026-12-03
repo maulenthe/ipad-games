@@ -744,17 +744,23 @@ export function createUI(root, handlers) {
   const miniWarn = el('span', { class: 'mwarn hidden' });
   // QA 2026-12-01: a pinned build with its ✓ button hides the preview, too (the button and its warning stay free);
   // a tap on the line drops the pin and shows the whole preview again.
+  // Clean-Pass 2026-12-03 (QA): with an open card the tap counts as „Verstanden“.
   const previewMini = el('button', { class: 'preview-mini hidden', 'aria-label': 'Wellen-Vorschau zeigen',
-    onclick: () => (confirmOpen ? handlers.onUnpin() : handlers.onDeselect()) },
+    onclick: () => (cardShown() && !panelShown() ? unlockCard.querySelector('.btn.primary')?.click()
+      : confirmOpen ? handlers.onUnpin() : handlers.onDeselect()) },
     miniLabel, miniCount, miniBoss, miniWarn, el('span', { class: 'go' }, 'Vorschau ›'));
   root.append(previewMini);
   let miniData = null; // { label, sum } of the last preview, null without a preview
   let confirmOpen = false; // the ✓ button of a pinned build is on screen
+  const panelShown = () => !info.classList.contains('hidden');
+  const cardShown = () => !unlockCard.classList.contains('hidden');
   function syncMini() {
-    const panel = !info.classList.contains('hidden');
-    const open = panel || confirmOpen;
+    const panel = panelShown();
+    const card = cardShown();
+    const open = panel || confirmOpen || card;
     root.classList.toggle('panel-open', panel);
     root.classList.toggle('pin-open', confirmOpen && !panel);
+    root.classList.toggle('card-open', card && !panel && !confirmOpen);
     const show = open && !!miniData;
     root.classList.toggle('has-mini', show);
     previewMini.classList.toggle('hidden', !show);
@@ -1026,6 +1032,9 @@ export function createUI(root, handlers) {
   root.append(techBtn);
   const unlockCard = el('div', { class: 'unlock-card hidden' });
   root.append(unlockCard);
+  // Clean-Pass 2026-12-03 (QA): one card at a time – while a stage card (or the goal card) is open, the wave
+  // preview is its one line; the whole preview comes back after „Verstanden“.
+  new MutationObserver(() => syncMini()).observe(unlockCard, { attributes: true, attributeFilter: ['class'] });
   // --- Wave report (SL-024, Info-Pass Punkt 5): numbers of the last wave and a small bar chart -------------
   const report = el('div', { class: 'wave-report hidden', onclick: () => hideReport() });
   // QA 2026-11-30: a closed report folds into a small button. It never covers the path entrance.
@@ -1105,9 +1114,9 @@ export function createUI(root, handlers) {
       el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
       el('p', {}, stage.text),
       el('p', { class: 'unlock-tip' }, el('b', {}, `${stage.tipHead} `), stage.tip),
-      // The countdown stands while this card is open (main.js): say so, the wave button reads „Countdown steht“.
+      // Clean-Pass 2026-12-03 (QA): the countdown stands while this card is open (main.js); the wave button
+      // says so („Countdown steht“), the card does not repeat it.
       el('div', { class: 'unlock-foot' },
-        el('span', { class: 'unlock-hold' }, 'Der Countdown wartet auf dich.'),
         el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); releaseUnlock(); } }, 'Verstanden')));
     unlockCard.classList.remove('hidden');
     // Restart the entry animation for a second card in a row.
@@ -2314,11 +2323,13 @@ export function createUI(root, handlers) {
       preview.replaceChildren(head,
         // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.
         // QA 2026-12-02: the badge sits in the name cell, so the front counts keep their columns.
-        ...items.map((it) => {
+        ...items.flatMap((it) => {
           const row = previewRow(it, piers);
-          return el('span', { class: `chip${row.boss ? ' is-boss' : ''}${row.fresh ? ' is-new' : ''}` }, enemyIcon(it.type),
+          const chip = el('span', { class: `chip${row.boss ? ' is-boss' : ''}${row.fresh ? ' is-new' : ''}` }, enemyIcon(it.type),
             el('span', { class: 'nm' }, row.name, ...(row.fresh ? [el('em', { class: 'new' }, 'neu')] : [])), el('b', {}, row.count),
             ...row.fronts.map((n) => el('i', {}, n)));
+          // Clean-Pass 2026-12-03 (QA): what the new type does and its counter, once, under its row.
+          return it.line ? [chip, el('small', { class: 'new-line' }, it.line)] : [chip];
         }),
         // QA: one glance tells whether the next wave is much stronger than the last one.
         // QA 2026-12-01: the strength counts HP only; the enemy count tells whether the ammo will last.

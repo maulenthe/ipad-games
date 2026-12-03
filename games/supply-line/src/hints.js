@@ -5,8 +5,7 @@ import { def, centerOf } from './sim/network.js';
 import { findTarget } from './sim/combat.js';
 import { towerStats, towerRange, tiersOf } from './sim/towers.js';
 import { hasTech, techAllowed } from './sim/tech.js';
-import { newEnemyTypes } from './sim/waves.js';
-import { counterTip } from './sim/stats.js';
+import { counterTip, counterShort } from './sim/stats.js';
 import { learnBlock } from './sim/learn.js';
 import { chainAdvice, dryStep, deliveryStuck, ACT_NET } from './netplan.js';
 
@@ -100,6 +99,28 @@ export function newEnemyText(state, type, wave) {
   return `Neu in Welle ${wave}: ${e.name}. ${e.hint} ${counterTip(state, type)}`;
 }
 
+/**
+ * Clean-Pass 2026-12-03 (QA Messingküste W15): a new enemy type is told once – one line under its row in the
+ * wave preview („Panzerung 4 · kostet 5 ♥ · baue „Durchschlag“ oder „Großkaliber““). No own tip card any more.
+ */
+export function enemyTraits(type) {
+  const e = CONFIG.enemies[type];
+  const T = CONFIG.preview.trait;
+  const n = (text, v) => text.replace('{n}', String(v));
+  const out = [];
+  if (e.air) out.push(T.air);
+  if (e.speed >= T.fastSpeed) out.push(T.fast);
+  if (e.armor) out.push(n(T.armor, e.armor));
+  if (e.shield) out.push(n(T.shield, e.shield));
+  if (e.heal) out.push(T.heal);
+  if (e.leak > 1) out.push(n(T.leak, e.leak));
+  return out;
+}
+
+export function enemyLine(state, type) {
+  return [...enemyTraits(type), counterShort(state, type)].join(' · ');
+}
+
 /** All context tips that fit the moment, most important first: [{ id, text }]. */
 /**
  * Art 2026-11-30: does warning w mean tower b? The tower panel shows a warning only for its own tower;
@@ -124,11 +145,7 @@ export function tipCandidates(state, tool = null) {
   }
   const has = (type) => state.buildings.some((b) => b.type === type);
   const build = state.phase === 'build';
-  if (build && state.wave > 0) {
-    const next = state.wave + 1;
-    const fresh = newEnemyTypes(next, state)[0];
-    if (fresh) out.push({ id: `enemy:${fresh}`, text: newEnemyText(state, fresh, next) });
-  }
+  // Clean-Pass 2026-12-03 (QA): a new enemy type is no tip any more – its line stands in the wave preview (enemyLine).
   if (build && !tool) {
     if (state.wave >= 3 && state.wave <= 6 && !has('lab')) {
       out.push({ id: 'lab', text: 'Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.' });

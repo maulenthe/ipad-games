@@ -6,7 +6,7 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { newEnemyTypes, waveCount } from '../src/sim/waves.js';
 import { towerAccess } from '../src/sim/tech.js';
-import { newEnemyText, tipCandidates } from '../src/hints.js';
+import { newEnemyText, tipCandidates, enemyLine, enemyTraits } from '../src/hints.js';
 
 const TOWERS = Object.keys(CONFIG.buildings).filter((k) => CONFIG.buildings[k].category === 'tuerme');
 const names = (t) => [CONFIG.buildings[t].name, CONFIG.buildings[t].short, t === 'mortar' ? 'Mörser' : null].filter((n) => n && n.length > 3);
@@ -33,12 +33,31 @@ test('new enemy tip names only towers the map offers, on every campaign map', ()
   }
 });
 
-test('Kohlental wave 8 tip: Panzerkäfer with the crossbow counter', () => {
+test('Clean-Pass: the Panzerkäfer is no tip card on Kohlental W8; its preview line has the crossbow counter', () => {
   const s = createState(1, 'kohlental', 'normal', 'campaign');
   s.wave = 7;
   s.phase = 'build';
-  const tip = tipCandidates(s).find((t) => t.id === 'enemy:beetle');
-  assert.ok(tip, 'tip for the Panzerkäfer');
-  assert.match(tip.text, /Durchschlag/);
-  assert.doesNotMatch(tip.text, /Mörser/);
+  assert.ok(!tipCandidates(s).some((t) => t.id.startsWith('enemy:')), 'no enemy tip');
+  const line = enemyLine(s, 'beetle');
+  assert.equal(line, 'Panzerung 4 · kostet 2 ♥ · baue Armbrüste mit „Durchschlag“');
+  assert.doesNotMatch(line, /Mörser/);
+});
+
+test('Clean-Pass: the preview line of every new type is short and names only towers of the map', () => {
+  for (const mapId of CONFIG.campaign.order) {
+    const s = createState(1, mapId, 'normal', 'campaign');
+    for (let w = 2; w <= waveCount(s); w++) {
+      for (const type of newEnemyTypes(w, s)) {
+        const line = enemyLine(s, type);
+        assert.ok(line.length <= 70, `${mapId} W${w}: ${line}`);
+        assert.doesNotMatch(line, /undefined/);
+        for (const t of TOWERS) {
+          if (names(t).some((n) => line.includes(n))) assert.notEqual(towerAccess(s, t), 'none', `${mapId} W${w}: "${line}" names ${t}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(enemyTraits('colossus'), ['Panzerung 4', 'kostet 5 ♥']);
+  assert.deepEqual(enemyTraits('flyer'), ['fliegt']);
+  assert.deepEqual(enemyTraits('swarm'), ['schnell']);
 });

@@ -13,15 +13,26 @@ import { waveCount } from './waves.js'; // circular with waves.js, used only at 
  * First option with every needed tower buildable; a single tower that needs research gives its research text.
  */
 export function counterTip(state, type) {
+  return counterPick(state, type, false);
+}
+
+/** Clean-Pass 2026-12-03 (QA): the same advice in a few words for the preview line of a new enemy type. */
+export function counterShort(state, type) {
+  return counterPick(state, type, true);
+}
+
+function counterPick(state, type, short) {
   const options = CONFIG.stats.counters[type] ?? CONFIG.stats.counters.runner;
   // QA 2026-12-01: at the tower limit of the challenge the advice asks only for upgrades (or tower settings).
   const capped = towerRoom(state) === 0;
+  const cap = (o) => (short ? o?.cappedShort ?? CONFIG.stats.cappedShort : o?.capped ?? CONFIG.stats.capped);
   for (const o of options) {
     const access = (o.needs ?? []).map((t) => towerAccess(state, t));
-    if (access.every((a) => a === 'have')) return capped ? o.capped ?? CONFIG.stats.capped : o.text;
-    if (o.research && access.every((a) => a !== 'none')) return capped ? o.capped ?? CONFIG.stats.capped : o.research;
+    if (access.every((a) => a === 'have')) return capped ? cap(o) : short ? o.short : o.text;
+    if (o.research && access.every((a) => a !== 'none')) return capped ? cap(o) : short ? o.researchShort : o.research;
   }
-  return capped ? CONFIG.stats.capped : CONFIG.stats.counters.runner[0].text;
+  const base = CONFIG.stats.counters.runner[0];
+  return capped ? cap(null) : short ? base.short : base.text;
 }
 
 /** Fresh statistics block for a new match (state.stats). */

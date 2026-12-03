@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.7',
+  version: '0.78.8',
 };
 
 export const CONFIG = {
@@ -675,7 +675,9 @@ export const CONFIG = {
     idleTowers: 2,
     // QA 2026-12-03 (Kupferschlucht W8): a forecast with lost lives names the lives left; red and bold from this few on.
     tightLives: 2,
-    dryMarkSeconds: 7 }, // Spielgefühl: a tap on the supply line marks the towers that stood empty this long (s)
+    dryMarkSeconds: 7, // Spielgefühl: a tap on the supply line marks the towers that stood empty this long (s)
+    // Clean-Pass 2026-12-03 (QA): a new enemy type gets one line under its row (traits from its values + counter).
+    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', leak: 'kostet {n} ♥' } },
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.
@@ -723,45 +725,46 @@ export const CONFIG = {
     },
     // QA 2026-12-01: counter advice at the tower limit of the challenge (towerRoom 0): only upgrades.
     capped: 'Die Grenze der Herausforderung ist erreicht, baue deine Türme aus.',
+    cappedShort: 'baue deine Türme aus',
     // Counter advice per enemy type for the defeat tip: one sentence each (the leak tip has 2 sentences).
     // QA 2026-12-01: the tip names only towers this map has. The first option whose `needs` towers
     // are all buildable wins; `research` is used when the only missing tower needs research this map offers.
     counters: {
-      runner: [{ text: 'Baue mehr Türme direkt am Pfad und baue sie aus.' }],
+      runner: [{ text: 'Baue mehr Türme direkt am Pfad und baue sie aus.', short: 'baue mehr Türme am Pfad' }],
       swarm: [
-        { needs: ['flamer'], text: 'Baue Flammenwerfer oder Armbrüste mit „Kadenz“ gegen Schwärme.',
-          research: 'Baue Armbrüste mit „Kadenz“ oder erforsche „Kette C“ für Flammenwerfer.' },
-        { text: 'Baue Armbrüste mit „Kadenz“ gegen Schwärme.' },
+        { needs: ['flamer'], text: 'Baue Flammenwerfer oder Armbrüste mit „Kadenz“ gegen Schwärme.', short: 'baue Flammenwerfer oder „Kadenz“',
+          research: 'Baue Armbrüste mit „Kadenz“ oder erforsche „Kette C“ für Flammenwerfer.', researchShort: 'baue „Kadenz“ oder erforsche „Kette C“' },
+        { text: 'Baue Armbrüste mit „Kadenz“ gegen Schwärme.', short: 'baue Armbrüste mit „Kadenz“' },
       ],
       flyer: [
-        { needs: ['tesla', 'mortar', 'flamer'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser und Flammenwerfer treffen keine Flieger.' },
-        { needs: ['tesla', 'mortar'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser treffen keine Flieger.' },
-        { needs: ['tesla'], text: 'Baue Armbrüste oder Tesla-Spulen gegen Flieger.',
-          research: 'Baue mehr Armbrüste oder erforsche „Kette D“ für Tesla-Spulen gegen Flieger.' },
-        { needs: ['mortar'], text: 'Baue mehr Armbrüste am Pfad, denn Mörser treffen keine Flieger.' },
-        { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.' },
+        { needs: ['tesla', 'mortar', 'flamer'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser und Flammenwerfer treffen keine Flieger.', short: 'nur Armbrust und Tesla treffen' },
+        { needs: ['tesla', 'mortar'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser treffen keine Flieger.', short: 'nur Armbrust und Tesla treffen' },
+        { needs: ['tesla'], text: 'Baue Armbrüste oder Tesla-Spulen gegen Flieger.', short: 'baue Armbrüste oder Tesla-Spulen',
+          research: 'Baue mehr Armbrüste oder erforsche „Kette D“ für Tesla-Spulen gegen Flieger.', researchShort: 'baue Armbrüste oder erforsche „Kette D“' },
+        { needs: ['mortar'], text: 'Baue mehr Armbrüste am Pfad, denn Mörser treffen keine Flieger.', short: 'nur Armbrüste treffen' },
+        { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.', short: 'baue mehr Armbrüste' },
       ],
       shield: [
-        { needs: ['tesla'], text: 'Baue Tesla-Spulen, denn ihr Blitz macht doppelten Schaden am Schild.',
-          research: 'Erforsche „Kette D“ und baue Tesla-Spulen, denn ihr Blitz bricht Schilde.' },
-        { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.' },
+        { needs: ['tesla'], text: 'Baue Tesla-Spulen, denn ihr Blitz macht doppelten Schaden am Schild.', short: 'baue Tesla-Spulen',
+          research: 'Erforsche „Kette D“ und baue Tesla-Spulen, denn ihr Blitz bricht Schilde.', researchShort: 'erforsche „Kette D“ für Tesla' },
+        { text: 'Baue mehr Armbrüste am Pfad und baue sie aus.', short: 'baue mehr Armbrüste' },
       ],
-      healer: [{ text: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.',
-        capped: 'Stelle Türme auf „Stärkster“, dann fällt der Heiler zuerst.' }], // campaign: no tier 3 (no sniper)
+      healer: [{ text: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.', short: 'Ziel „Stärkster“ oder Scharfschütze',
+        capped: 'Stelle Türme auf „Stärkster“, dann fällt der Heiler zuerst.', cappedShort: 'Ziel „Stärkster“' }], // campaign: no tier 3 (no sniper)
       beetle: [
-        { needs: ['mortar'], text: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.',
-          research: 'Baue Armbrüste mit „Durchschlag“ oder erforsche „Kette B“ für Dampfmörser.' },
-        { text: 'Baue Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.' },
+        { needs: ['mortar'], text: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.', short: 'baue Mörser oder „Durchschlag“',
+          research: 'Baue Armbrüste mit „Durchschlag“ oder erforsche „Kette B“ für Dampfmörser.', researchShort: 'baue „Durchschlag“ oder erforsche „Kette B“' },
+        { text: 'Baue Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
       colossus: [
-        { needs: ['mortar'], text: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.' },
-        { text: 'Baue Armbrüste mit „Durchschlag“ und halte die Munition voll.' },
+        { needs: ['mortar'], text: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.', short: 'baue „Durchschlag“ oder „Großkaliber“' },
+        { text: 'Baue Armbrüste mit „Durchschlag“ und halte die Munition voll.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
       leviathan: [
-        { needs: ['mortar', 'tesla'], text: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.' },
-        { needs: ['mortar'], text: 'Baue Mörser mit „Großkaliber“ und halte alle Munition voll.' },
-        { needs: ['tesla'], text: 'Baue Tesla-Spulen und Armbrüste mit „Durchschlag“ und halte alle Munition voll.' },
-        { text: 'Baue Armbrüste mit „Durchschlag“ und halte alle Munition voll.' },
+        { needs: ['mortar', 'tesla'], text: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.', short: 'baue „Großkaliber“ und Tesla-Spulen' },
+        { needs: ['mortar'], text: 'Baue Mörser mit „Großkaliber“ und halte alle Munition voll.', short: 'baue Mörser mit „Großkaliber“' },
+        { needs: ['tesla'], text: 'Baue Tesla-Spulen und Armbrüste mit „Durchschlag“ und halte alle Munition voll.', short: 'baue Tesla und „Durchschlag“' },
+        { text: 'Baue Armbrüste mit „Durchschlag“ und halte alle Munition voll.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
     },
     chart: { width: 420, height: 112 }, // css px of the wave history chart (QA: left column, no overlap with the buttons)

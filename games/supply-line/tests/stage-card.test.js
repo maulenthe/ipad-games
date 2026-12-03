@@ -61,10 +61,12 @@ test('sim: a held countdown does not start the wave, released it does', () => {
   assert.notEqual(s.phase, 'build');
 });
 
-test('the stage card says that the countdown waits', () => {
+test('Clean-Pass: the stage card does not repeat „Countdown steht“ of the wave button; an open card folds the preview', () => {
   const ui = read('src/ui.js');
-  assert.match(ui, /Der Countdown wartet auf dich\./);
-  assert.match(read('style.css'), /\.unlock-card \.unlock-hold \{[^}]*font-size: 13px/);
+  assert.doesNotMatch(ui, /Der Countdown wartet auf dich\./);
+  assert.doesNotMatch(read('style.css'), /unlock-hold/);
+  assert.match(read('style.css'), /#ui\.card-open > \.preview \{ display: none; \}/);
+  assert.match(ui, /root\.classList\.toggle\('card-open'/);
 });
 
 // QA 2026-11-30 (Kohlental, Welle 8): a stage card never opens while a wave runs.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.8 – 2026-12-03 · Clean-Pass: eine Karte in der Bauphase
+- **Neuer Gegner an einer Stelle:** Kommt ein neuer Gegner, steht sein Rat jetzt als eine goldene Zeile direkt unter seiner Zeile in der Wellen-Vorschau, z. B. „Panzerung 4 · kostet 5 ♥ · baue „Durchschlag“ oder „Großkaliber““. Die große Tipp-Karte oben links ist weg – sie hat dasselbe gesagt und Pfad und Türme verdeckt.
+- **Lernkarte zuerst:** Ist eine Lernkarte offen (z. B. „Neu: Turm-Ausbau“), zeigt die Wellen-Vorschau nur ihre kleine Zeile unten rechts. Nach „Verstanden“ (oder einem Tipp auf die Zeile) kommt die ganze Vorschau.
+- **Ein Satz weniger:** „Der Countdown wartet auf dich.“ steht nicht mehr auf der Lernkarte. Der Wellen-Knopf sagt es schon („Countdown steht“).
+
 ## v0.78.7 – 2026-12-03 · Clean-Pass: Niederlage mit einem Schritt
 - **Ein Satz statt drei:** Verlierst du wegen zu wenig Feuerkraft oder Reichweite, steht der Rat nur noch einmal in der Box – mit Menge und deinem freien Gold, z. B. „Baue 4 Armbrüste direkt am Pfad oder baue Türme aus – du hattest 227 Gold übrig.“ Die extra Gold-Zeile und der gleiche Läufer-Tipp darunter sind weg.
 - **Reichweite:** Der Rat nennt die Armbrüste für die rote Strecke, liegt sie außerhalb des Netzes, zuerst ein Depot.

@@ -146,15 +146,13 @@ test('context tips: one at a time, seen tips stay away, tips off or tutorial hid
   assert.equal(bannerFor(s, { seen: { sawmill: true } }), null, 'seen -> gone');
   assert.equal(bannerFor(s, { tipsOn: false }), null);
   assert.equal(bannerFor(s, { quiet: true }), null);
-  // New enemy type before wave 4 (swarm).
+  // Clean-Pass 2026-12-03: a new enemy type before wave 4 (swarm) is no tip – its line stands in the preview.
   s.wave = 3;
   const ids = tipCandidates(s).map((t) => t.id);
-  assert.ok(ids.includes('enemy:swarm'), ids.join());
+  assert.ok(!ids.includes('enemy:swarm'), ids.join());
   assert.ok(ids.includes('lab'));
-  const first = bannerFor(s);
-  assert.equal(first.id, 'enemy:swarm');
-  assert.match(first.text, /^Neu in Welle 4: Schwarm/);
-  assert.equal(bannerFor(s, { seen: { 'enemy:swarm': true } }).id, 'lab', 'next unseen tip');
+  assert.equal(bannerFor(s).id, 'lab');
+  assert.equal(bannerFor(s, { seen: { lab: true } })?.id ?? null, ids.filter((i) => i !== 'lab')[0] ?? null, 'next unseen tip');
   // Warnings win and ignore all tip settings.
   applyAction(s, { type: 'build', building: 'crossbow', col: 9, row: 5 });
   s.phase = 'wave';

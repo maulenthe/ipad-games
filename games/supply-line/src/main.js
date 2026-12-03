@@ -26,7 +26,7 @@ import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRa
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
-import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
+import { bannerFor, trackLoss, lossFading, warnMeans, enemyLine } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter } from './sim/trial.js';
@@ -1584,7 +1584,8 @@ let freshWave = -1;
 let freshList = [];
 function freshMarked(items) {
   if (freshOf !== state || freshWave !== state.wave) { freshOf = state; freshWave = state.wave; freshList = newEnemyTypes(state.wave + 1, state); }
-  for (const it of items) if (freshList.includes(it.type)) it.fresh = true;
+  // Clean-Pass 2026-12-03 (QA): the new type carries its one line (traits + counter) – no tip card any more.
+  for (const it of items) if (freshList.includes(it.type)) { it.fresh = true; it.line = enemyLine(state, it.type); }
   return items;
 }
 
