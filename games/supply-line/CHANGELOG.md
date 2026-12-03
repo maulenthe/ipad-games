@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.105.2 – 2026-12-04 · Feedback senden ist robuster (Codex #93)
+- **Feedback senden ist robuster:** Das Spiel merkt sich die Bildschirmgröße ohne Bildschirmtastatur, und ein blockiertes Fenster führt nicht mehr zu einem Fehler. Die Partie bleibt beim Zurückkehren unverändert.
+
 ## v0.105.1 – 2026-12-04 · Nach dem ersten Sieg: Menü und Endfenster sagen dasselbe
 - **Das Menü schickt dich nicht zurück auf Karte 1:** Nach dem ersten Sieg auf Leicht nennt das Hauptmenü „Nächste Karte · Messingküste · Normal“, wie das Endfenster. Auch die Kampagne wählt die Messingküste. Vorher stand dort Kohlental, weil auf Normal noch kein Stern da war.
 - **Dein Sieg bleibt sichtbar:** Hast du auf Normal noch keinen Stern, zeigt der Knopf „Kampagne“ die Sterne der anderen Stufe mit ihrem Namen („★ 2 von 15 Sternen · Leicht“).

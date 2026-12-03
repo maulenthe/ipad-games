@@ -328,6 +328,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SLC-020 Feedback bei Tastatur absichern: Bildschirmgröße vor der Tastatur, Popup-Fehler abgefangen, Browser-Nachbau (Codex, #93) – v0.105.2
 
 - SL-050 Lieferwege, Scheibe 1: Umweg um ausgelastete Depots (≤ 2 Depots länger), Verbindungen in der Netz-Ansicht sperren, fließende Verbindungen sichtbar. (v0.100.0)
 - Fehler: englische Reste (Alarm am Tor, „Herausforderung verfehlt“); Kurswechsel übertragen (VISION §0, SL-050–054, `POLISH.md`). (v0.99.1)
