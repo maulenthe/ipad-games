@@ -4,6 +4,11 @@ Codex (GPT) arbeitet als Co-Entwickler an Supply Line. Diese Datei ist sein Back
 Regeln in `AGENTS.md`. Claude (SL-Lead) ändert keine Datei, die unten unter „Dateien in Arbeit“ steht.
 Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
+> **KURSWECHSEL (Gesellschafter über CEO, 2026-12-03 21:30) – schlägt die Reihenfolge unten:** Breite vor Politur (Zielbild in `STUDIO_REPORT.md`, „Kurswechsel“).
+> Deine Reihenfolge jetzt: **SLC-020 Feedback-Absturz → SLC-014 Feedback mit Markierung → SLC-016 bis SLC-019 Endlos II → SLC-003 Punkte und Rekorde → SLC-021 Tagesbefehl → SLC-022 Feldzug-Karte.**
+> **Zurückgestellt bis Phase 3 (Politur) und Phase 4 (Store):** SLC-012 UX-Gate (nur Bericht-Modus weiterlaufen lassen), SLC-013 Store-Bilder, SLC-009 Freischaltung, SLC-015. Die Dauerspur bleibt erlaubt, wenn du blockiert bist.
+> Du bekommst **kein** direktes Schreibrecht auf `main`: Der PR bleibt der Prüfpunkt. Dafür sind deine Pakete jetzt größer und eigenständig – ganze Systeme rund um die Partie.
+
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
 - 03.12. · SLC-004 bis SLC-010 als #91 gemergt (CEO hat den Stapel `codex/sl-c004` … `codex/sl-c010` zusammengefasst). SLC-011 als #90.
@@ -74,6 +79,9 @@ Alles gilt **nur im Endlos-Spiel** (Kampagne bleibt unverändert). Eigene Module
 - [ ] **SLC-018 Wiederholbare Forschung.** 3 Knoten (z. B. Förderung, Träger-Tempo, Turmschaden), je Stufe +5 %, FP-Kosten steigen je Stufe. Zeigt Stufe und nächste Wirkung.
 - [ ] **SLC-019 Meilenstein-Wahl.** Alle 10 Endlos-Wellen: 1 von 3 Boni (z. B. „+1 Leben je 5 Wellen“, „Depots −20 %“, „Bosse geben FP“), jeder mit Nachteil oder Gegenwert. Auswahl als Karte wie die Modifikatoren.
 Balance: Der Balance-Agent misst jede Stufe (Endlos-Welle mit und ohne). Ziel: Ein guter Spieler kommt mit Endlos II etwa 10–15 Wellen weiter, nicht unbegrenzt.
+
+- [ ] **SLC-021 Tagesbefehl** (CEO, 03.12. 21:30). Jeden Tag eine Herausforderung für alle: Karte, Schwierigkeit, 1–2 Erschwernisse und Seed werden aus dem Datum berechnet (reine Funktion `dailyOrder(dateUTC)` in `src/sim/daily.js`, Test: gleicher Tag = gleicher Befehl, 60 Tage ohne Wiederholung derselben Kombination). Eintrag im Hauptmenü mit Countdown bis zum nächsten Befehl. Ergebnis: Punkte (aus SLC-003), Sterne, Serie der gespielten Tage. **Teilen ohne Server:** Knopf „Ergebnis kopieren“ erzeugt einen kurzen Text (Datum, Karte, Welle, Leben, Punkte, eine Zeile Symbole je Welle) plus Prüfcode; `verifyResult(code)` prüft ihn offline. Nur freigeschaltete Karten; sonst Kohlental. Deutsch und Englisch.
+- [ ] **SLC-022 Feldzug-Karte – Probe** (CEO, 03.12. 21:30, erst nach SLC-021). Die Kampagne als Karte mit Linien: Jede gewonnene Karte ist ein Knoten und liefert ein Gut (z. B. Kohlental: Bolzen). Vor dem Start einer Karte wählt der Spieler **eine** Lieferung aus den verbundenen, gewonnenen Karten als Startbonus (z. B. +30 Bolzen im HQ, +40 Gold, 1 Depot gratis); mehr Sterne = bessere Lieferung. Reine Logik in `src/sim/front.js` (aus `meta.stars`), Ansicht als eigenes Fenster statt der Kampagnen-Liste. Erst **Probe** mit den 5 vorhandenen Karten; Mauritz spielt sie (Spaß-Tor), dann Ausbau. Balance: Bonus ist spürbar, aber nie nötig (Bot ohne Bonus gewinnt weiter).
 
 ## Erledigt
 
