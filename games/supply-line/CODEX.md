@@ -6,6 +6,8 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 03.12. · SLC-008 auf `codex/sl-c008` vorbereitet: Speicherzugriff gekapselt; SLC-003 bleibt bis zur v1.0-Freigabe geparkt.
+
 - 03.12. · SLC-007 auf `codex/sl-c007` vorbereitet: Bildschirmprüfung mit 96 Zuständen und Befundliste.
 
 - 03.12. · SLC-006 auf `codex/sl-c006` vorbereitet. Kartenansicht nach Spielende zeigt nur Statistik-Knopf; nächstes Item SLC-007.
@@ -23,7 +25,7 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `tests/screen-check.mjs` (SLC-007).
+- `src/engine/storage.js`, `tests/storage.test.js` (SLC-008).
 
 Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`):
 Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifiers`-Block, ein Aufruf, ein Knopf). Vor dem PR auf das neueste `main` rebasen.
@@ -34,7 +36,6 @@ Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte ko
 Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-011, SLC-004 bis SLC-007, dann SLC-003.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
-
 Danach v1.3 Wiederspielwert:
 
 - [ ] **SLC-003 Punkte und Rekorde.** Punkte = erreichte Welle × Faktor. Rekord je Karte, Schwierigkeit und Punkte (Erweiterung von `records.js`, alte Rekorde bleiben gültig). Rekord-Übersicht im Hauptmenü, neuer Rekord im Endfenster gefeiert.
@@ -42,7 +43,6 @@ Danach v1.3 Wiederspielwert:
 
 Danach App-Vorbereitung (Meilenstein M2 „App-fertiger Code“):
 
-- [ ] **SLC-008 App-Speicher.** `src/engine/storage.js` als einzige Stelle für Speichern und Laden (heute `localStorage`, später Capacitor Preferences). `save.js`, `records.js` und Einstellungen nutzen nur noch diese Stelle. Fehler beim Speichern brechen die Partie nicht ab. Test mit Speicher-Attrappe.
 - [ ] **SLC-009 Optionale Freischaltung.** `CONFIG.release` (`edition: 'full' | 'web-demo'`, `paid: false`). In `web-demo` ist nur Kohlental spielbar, die anderen Karten zeigen „In der App“. Kein Kaufablauf, nur der Schalter und die Sperre mit Test.
 - [ ] **SLC-010 Store-Paket (Entwurf).** `games/supply-line/store/`: App-Name, Untertitel, Beschreibung, Stichwörter, „Neu in dieser Version“ auf Deutsch und Englisch; Datenschutz-Text („keine Daten erhoben“). Store-Screenshots (2732 × 2048 und 2388 × 1668) aus der Bildschirm-Prüfung (SLC-007), 5 Motive.
 
@@ -59,8 +59,9 @@ Je Lauf ein kleiner PR (Titel „[Codex] Supply Line: Dauerspur D? …“). Reih
 - **D6 Review von außen:** eine Karte komplett spielen (Bot oder Smoke), 1–3 Befunde mit Karte, Welle und Erwartung in `CO_CEO.md`.
 Nie in der Dauerspur: Kampagnen-Balance, Tutorial, neue Systeme, Dateien unter Claudes laufendem Paket (siehe `BACKLOG.md` „Nächstes Item“).
 
-
 ## Erledigt
+
+- [x] **SLC-008 App-Speicher.** Spielstände, Backup und Meta-Daten nutzen eine austauschbare Speichergrenze.
 
 - [x] **SLC-007 Bildschirm-Prüfung.** 96 Zustände mit Screenshots und maschinenlesbarer Befundliste.
 

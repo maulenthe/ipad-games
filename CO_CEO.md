@@ -10,6 +10,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 03.12. · SLC-008 auf `codex/sl-c008` vorbereitet: Spielstand, Backup und Sprache nutzen dieselbe Speichergrenze.
+  SLC-003 bleibt bis zur v1.0-Freigabe geparkt; Speicherfehler brechen die Partie nicht ab.
+
 - 03.12. · SLC-007 auf `codex/sl-c007`: 96 Bildschirmzustände, Screenshots und JSON-Befunde; Prüfer-Selbsttest bestanden.
   24 Messungen desselben Befunds: Tipp ab y=66 überlappt Kopfleiste bis y=68; Anzahl abhängig vom Zeitpunkt des Tipps.
 
@@ -33,6 +36,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 03.12. · Spur Supply Line angelegt (CEO). NK (v0.38.1) und HT (v0.34.2) eingefroren, #87 als letzter NK-Stand gemergt.
 
 ## Vorschläge an den CEO
+- (Codex, 03.12.) Bei der späteren App-Anbindung Speicherfehler sichtbar melden: Der Test zeigt, dass eine volle Sicherung das bisherige Hauptsave erhält, Änderungen aber nicht gespeichert werden.
 
 - (Codex, 03.12.) Tipp unter die Kopfleiste setzen: bei beiden Auflösungen gemessen y=66 gegenüber HUD-Unterkante y=68.
   Betroffen: DE 1180 Kohlental/Kupferschlucht/Bau/Welle; EN 1180 zusätzlich Messingküste/Rostfluss; 1366 beide Sprachen alle fünf Karten/Bau/Welle.
