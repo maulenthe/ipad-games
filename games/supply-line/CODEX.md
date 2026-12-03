@@ -6,6 +6,8 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 03.12. · SLC-004 auf `codex/sl-c004` vorbereitet, auf PR #90 aufgebaut. Feedback öffnet einen vorausgefüllten Issue-Entwurf. Nächstes Item SLC-005.
+
 - 03.12. · SLC-011 fertig. Nächstes Item SLC-004 Feedback-Knopf; SLC-003 bleibt geparkt.
 
 - 03.12. · SLC-002 auf `codex/sl-c002` vorbereitet, baut auf PR #88 auf. Herausforderungen erscheinen nach dem ersten Stern je Karte und Schwierigkeit. Aktive Regeln stehen in der Kopfleiste. Gemergt als #89 (CEO).
@@ -27,9 +29,6 @@ Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte ko
 Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-011, SLC-004 bis SLC-007, dann SLC-003.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
-- [ ] **SLC-004 Feedback-Knopf im Spiel** (Gesellschafter-Entscheidung 29.11., bisher nicht gebaut). Knopf „Feedback“ im Hauptmenü und im Pausen-/Einstellungsmenü, nicht in der Kopfleiste.
-  Ein Tap öffnet ein kleines Panel: Art („Fehler“, „Unklar“, „Zu schwer/leicht“, „Idee“), Textfeld, Knopf „Senden“. „Senden“ öffnet ein neues GitHub-Issue in `maulenthe/ipad-games` (`issues/new?labels=feedback&title=…&body=…`).
-  Automatisch im Text: Version, Karte, Schwierigkeit, Welle, ♥, Gold, Talente, Modifikatoren, Bildschirmgröße, Seed. Kein Server. Text bauen = reine Funktion in `src/feedback.js` mit Test (URL ≤ 8.000 Zeichen). Ziel-Kanal in `CONFIG.feedback` (später Mail für den Freunde-Test). Deutsch und Englisch.
 - [ ] **SLC-005 Endlos-Wellennummer überall gleich** (QA, aus `FEEDBACK.md` übernommen). Kopfleiste zeigt in Endlos die laufende Welle wie in der Kampagne; „Weiterspielen“ und Kopfleiste zeigen dieselbe Zahl. Rekord zählt weiter die gehaltenen Wellen. Test: Endlos in Welle 17, beide zeigen 17.
 - [ ] **SLC-006 Nach dem Ende nur, was noch geht** (QA, aus `FEEDBACK.md` übernommen). Ansicht „Karte“ nach Sieg oder Niederlage: keine Bauleiste, kein „Forschung“, keine Netz-Ansicht, keine Tempo-Knöpfe. Sichtbar: Karte und Knopf zurück zur Statistik. Knopf im Endfenster heißt „Karte ansehen“. Test dazu.
 - [ ] **SLC-007 Bildschirm-Prüfung.** Prüfskript unter `games/supply-line/tests/` (Browser wie `scripts/smoke.mjs`, keine neuen Pakete) geht alle Bildschirme durch: Hauptmenü, Kartenwahl, Tutorial 1–10, Start jeder Karte, Bauphase, Welle, Forschung, Talente, Sieg, Niederlage, Einstellungen – bei 1180 × 820 und 1366 × 1024, Deutsch und Englisch.
@@ -61,6 +60,8 @@ Nie in der Dauerspur: Kampagnen-Balance, Tutorial, neue Systeme, Dateien unter C
 
 
 ## Erledigt
+
+- [x] **SLC-004 Feedback-Knopf.** Haupt- und Pausenmenü öffnen ein zweisprachiges Formular mit Spielkontext und begrenztem Issue-Link.
 
 - [x] **SLC-011 Erschwernisse sauber.** Gleiche Icons in Auswahl und Kopfleiste, lesbare Übersicht aktiver Regeln, klare Abgrenzung zum dritten Stern.
 

@@ -15,6 +15,7 @@ import { titleButtons } from './titleview.js';
 import { t, LOCALE, low } from './i18n.js';
 import { modifierRows, activeModifiers, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
+import { feedbackUrl } from './feedback.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1582,6 +1583,36 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
+  function openFeedback(back) {
+    const kinds = [t('Fehler'), t('Unklar'), t('Zu schwer/leicht'), t('Idee')];
+    let chosen = kinds[0];
+    const buttons = kinds.map((kind) => el('button', {
+      class: `seg-btn${kind === chosen ? ' active' : ''}`,
+      'aria-pressed': String(kind === chosen),
+      onclick: () => {
+        chosen = kind;
+        for (const button of buttons) {
+          const active = button.textContent === chosen;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        }
+      },
+    }, kind));
+    const message = el('textarea', { id: 'feedback-message', maxlength: CONFIG.feedback.textLimit, rows: 5 });
+    const send = el('button', { class: 'btn primary', disabled: '', onclick: () => {
+      const url = feedbackUrl({ kind: chosen, text: message.value, context: handlers.feedbackContext() });
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } }, t('Senden'));
+    message.addEventListener('input', () => { send.disabled = !message.value.trim(); });
+    openModal(el('h2', {}, t('Feedback')),
+      el('span', { id: 'feedback-kind-label' }, t('Art des Feedbacks')),
+      el('div', { class: 'seg two', role: 'group', 'aria-labelledby': 'feedback-kind-label' }, ...buttons),
+      el('label', { for: 'feedback-message' }, t('Nachricht (max. {n} Zeichen)', { n: CONFIG.feedback.textLimit })), message,
+      el('p', { class: 'muted' }, t('Öffnet ein vorbereitetes GitHub-Issue.')),
+      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, t('Zurück')), send));
+    panelClass('feedback');
+  }
+
   /** In-game menu (☰): the match stays paused behind it. */
   function openMenu() {
     openModal(
@@ -1589,6 +1620,7 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn wide primary', onclick: closeModal }, t('Weiterspielen')),
       el('button', { class: 'btn wide', onclick: () => openHelp(openMenu) }, t('Anleitung zeigen')),
       el('button', { class: 'btn wide', onclick: () => openSettings(openMenu) }, t('Einstellungen')),
+      el('button', { class: 'btn wide', onclick: () => openFeedback(openMenu) }, t('Feedback')),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onMainMenu(); } }, t('Zum Hauptmenü')),
       el('p', { class: 'muted' }, t('Version {v} · Autosave aktiv', { v: GAME.version })),
     );
@@ -1621,6 +1653,7 @@ export function createUI(root, handlers) {
       ) }, m.tutorial),
       el('p', { class: 'ctl-label set-head' }, m.save.head),
       el('div', { class: 'title-row' }, ...m.save.buttons.map((b) => el('button', { class: 'btn', onclick: save[b.id] }, b.label))),
+      el('button', { class: 'btn wide', onclick: () => openFeedback(() => openSettings(back)) }, t('Feedback')),
       el('button', { class: 'btn wide set-back', onclick: back }, m.back),
     );
   }
@@ -1680,7 +1713,8 @@ export function createUI(root, handlers) {
       el('p', { class: 'diff-blurb' }, blurb),
       el('div', { class: 'title-row' },
         el('button', { class: 'btn', onclick: () => openHelp(closeModal) }, t('Anleitung')),
-        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen'))),
+        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen')),
+        el('button', { class: 'btn', onclick: () => openFeedback(closeModal) }, t('Feedback'))),
       el('p', { class: 'title-ver' }, t('Version {v}', { v: GAME.version })),
     ));
   }

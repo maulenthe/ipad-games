@@ -371,6 +371,16 @@ function titleModel() {
 }
 
 const ui = createUI(document.getElementById('ui'), {
+  feedbackContext() {
+    const names = (selected, nodes) => Object.keys(selected ?? {}).filter((id) => selected[id] && nodes[id]).map((id) => nodes[id].name).join(', ');
+    const mods = (state.modifiers ?? []).map((id) => CONFIG.modifiers[id]?.name).filter(Boolean).join(', ');
+    return {
+      version: GAME.version, map: mapName(state.mapId), difficulty: level(state.difficulty).name,
+      wave: state.wave, lives: state.lives, gold: Math.floor(state.gold),
+      talents: names(state.talents, CONFIG.commander.nodes), modifiers: mods,
+      screen: `${window.innerWidth} × ${window.innerHeight}`, seed: state.seed,
+    };
+  },
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
   onModal(open) {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
