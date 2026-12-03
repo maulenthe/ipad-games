@@ -57,12 +57,12 @@ function needBarEl(n) {
     ...(n.after != null ? [el('i', { class: 'add', style: `left:${pct(n.share.made)};width:${pct(n.share.after - n.share.made)}` })] : []),
     el('i', { class: 'mark', style: `left:${pct(n.share.need)}` }));
   // Clean-Pass 2026-12-03 (Art): the filled part takes the colour of the forecast (n.level from barLevel).
-  return el('span', { class: `need-bar${n.closes ? ' closes' : ''}${n.level ? ` lv-${n.level}` : ''}`, 'aria-label': `${CONFIG.goods[n.good].name} pro Minute: ${n.made} von ${n.need}` },
+  return el('span', { class: `need-bar${n.closes ? ' closes' : ''}${n.level ? ` lv-${n.level}` : ''}`, 'aria-label': t('{good} pro Minute: {made} von {need}', { good: CONFIG.goods[n.good].name, made: n.made, need: n.need }) },
     // Clean-Pass 2026-12-03 (QA): one number pair; the red gap and the light „mit Bau“ part speak through the bar
     // (no second number, no green check mark beside a red value).
     el('span', { class: 'nb-head' }, goodIcon(n.good, 16), el('span', {}, `${CONFIG.goods[n.good].name}/min`),
-      el('b', {}, `${n.made} von ${n.need}`),
-      ...(n.after != null ? [el('small', { class: 'nb-after' }, el('i', {}), 'mit Bau')] : [])),
+      el('b', {}, t('{made} von {need}', { made: n.made, need: n.need })),
+      ...(n.after != null ? [el('small', { class: 'nb-after' }, el('i', {}), t('mit Bau'))] : [])),
     track);
 }
 
@@ -377,7 +377,7 @@ export const END_BUTTONS = { look: 'Karte', endless: 'Endlos', retry: 'Nochmal' 
 const END_PIC = 40;
 
 // Clean-Pass 2026-12-03 (QA): details of the wave preview behind one button.
-export const PREVIEW_MORE = { closed: 'Details: Stärke, Reichweite ▾', open: 'Details schließen ▴' };
+export const PREVIEW_MORE = { closed: t('Details: Stärke, Reichweite ▾'), open: t('Details schließen ▴') };
 
 /** Clean-Pass 2026-12-03 (QA): head of the preview – „Welle 5 · 20 Läufer“ for one type, else „Welle 15 · 73 Gegner“. */
 export function previewTitle(label, items) {
@@ -1302,7 +1302,7 @@ export function createUI(root, handlers) {
     if (m.short && m.dryText && m.dry) {
       parts.push(el('div', { class: 'rp-tip rp-dry' },
         el('span', {}, `Engpass: ${m.dryText}.`),
-        el('button', { class: 'rp-go', onclick: () => handlers.onAlertTap?.(m.dry.id) }, 'Zeigen ›')));
+        el('button', { class: 'rp-go', onclick: () => handlers.onAlertTap?.(m.dry.id) }, t('Zeigen ›'))));
     } else if (m.short) {
       parts.push(el('div', { class: 'rp-tip' }, `Engpass: Deine Türme hatten nur ${m.supply} % der Zeit Munition.`));
     }
@@ -2037,8 +2037,8 @@ export function createUI(root, handlers) {
       el('p', {}, 'Bewahre diesen Code sicher auf, zum Beispiel in Notizen.'),
       ta,
       el('button', { class: 'btn wide', onclick: async () => {
-        try { await navigator.clipboard.writeText(code); showToast('Kopiert'); }
-        catch { ta.select(); showToast('Kopiere den Code bitte von Hand'); }
+        try { await navigator.clipboard.writeText(code); showToast(t('Kopiert')); }
+        catch { ta.select(); showToast(t('Kopiere den Code bitte von Hand')); }
       } }, 'Kopieren'),
       el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
     );
@@ -2051,7 +2051,7 @@ export function createUI(root, handlers) {
       ta,
       el('button', { class: 'btn wide', onclick: () => {
         const err = handlers.onImport(ta.value);
-        if (err) showToast(err); else { closeModal(); handlers.onImported?.(); showToast('Spielstand geladen'); }
+        if (err) showToast(err); else { closeModal(); handlers.onImported?.(); showToast(t('Spielstand geladen')); }
       } }, 'Laden'),
       el('button', { class: 'btn wide', onclick: back }, 'Zurück'),
     );
@@ -2494,19 +2494,19 @@ export function createUI(root, handlers) {
       // Strength, enemy growth and a good reach stand behind „Details“ (Studio rule: details on a tap).
       const coverAct = sec != null && previewCoverShown(cover, step);
       const coverChip = sec != null ? el('span', { class: `chip cover ${cover.level ?? (cover.low ? 'low' : 'good')}` },
-        el('span', {}, 'In Reichweite'), el('b', {}, `${sec} s`),
-        el('small', {}, cover.low ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}zu kurz, rot: kein Turm`
-          : cover.level === 'fair' ? `${split ? `${piers[cover.route] ?? ''}: ` : ''}knapp · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s`
-            : `je Gegner · gut ab ${cover.goal ?? CONFIG.preview.coverGoodSeconds} s ✓`),
+        el('span', {}, t('In Reichweite')), el('b', {}, `${sec} s`),
+        el('small', {}, `${split && (cover.low || cover.level === 'fair') ? `${piers[cover.route] ?? ''}: ` : ''}${cover.low ? t('zu kurz, rot: kein Turm')
+          : cover.level === 'fair' ? t('knapp · gut ab {n} s', { n: cover.goal ?? CONFIG.preview.coverGoodSeconds })
+            : t('je Gegner · gut ab {n} s ✓', { n: cover.goal ?? CONFIG.preview.coverGoodSeconds })}`),
         // SL-041: with an ammo shortage in the forecast the supply step comes first (coverStep).
         ...(step.advice ? [el('small', { class: 'act' }, step.text ?? COVER_ADVICE[step.advice])] : []),
         // QA 2026-12-02: idle gold before the wave, not only in the report after the lost lives.
         ...(step.gold ? [el('small', { class: 'act gold' }, coverGoldText(step.gold))] : [])) : null;
       const strChip = ratio ? el('span', { class: 'chip str' },
-        el('span', { class: ratio >= CONFIG.preview.strongRatio ? 'up' : '' }, 'Stärke ', el('b', {}, `×${ratio.toFixed(1).replace('.', ',')}`)),
-        ...(more ? [el('span', { class: `cnt${moreWarn(more, supply) ? ' up' : ''}` }, 'Gegner ',
+        el('span', { class: ratio >= CONFIG.preview.strongRatio ? 'up' : '' }, `${t('Stärke')} `, el('b', {}, `×${ratio.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`)),
+        ...(more ? [el('span', { class: `cnt${moreWarn(more, supply) ? ' up' : ''}` }, `${t('Gegner')} `,
           el('b', {}, String(more.count)), more.diff ? el('em', {}, ` (${more.diff > 0 ? '+' : '−'}${Math.abs(more.diff)})`) : '')] : []),
-        el('small', {}, moreWarn(more, supply) ? 'Mehr Gegner: mehr Munition nötig' : 'zur letzten Welle')) : null;
+        el('small', {}, moreWarn(more, supply) ? t('Mehr Gegner: mehr Munition nötig') : t('zur letzten Welle'))) : null;
       // Clean-Pass 2026-12-03 (Art): the empty share of a forecast loss stands behind „Details“, first.
       const detailChip = supply?.detail ? el('span', { class: 'chip sdetail' }, el('span', {}, supply.detail)) : null;
       const extra = [detailChip, strChip, coverAct ? null : coverChip].filter(Boolean);
@@ -2525,8 +2525,8 @@ export function createUI(root, handlers) {
         // QA 2026-12-01: supply is the core of the game – did the ammo last in the last wave?
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show
-          ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': 'Leere Türme zeigen', onclick: () => handlers.onSupplyTap?.() },
-            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'),
+          ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': t('Leere Türme zeigen'), onclick: () => handlers.onSupplyTap?.() },
+            el('b', {}, supply.text), el('span', { class: 'sgo' }, t('Zeigen ›')),
             // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
             ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
             ...(supply.need ? [needBarEl(supply.need)] : []),

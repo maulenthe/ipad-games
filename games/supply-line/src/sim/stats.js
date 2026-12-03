@@ -6,6 +6,7 @@ import { towerAccess, checkResearch } from './tech.js';
 import { level, startLives } from './difficulty.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
 import { towersLinkAdvice, fixPart } from './supply.js';
+import { t, low } from '../i18n.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /**
@@ -160,11 +161,11 @@ export function supplyCheck(state) {
  */
 export function supplyLine(check) {
   if (!check) return '';
-  if (check.ok) return `Nachschub reicht in Welle ${check.wave}`;
-  const what = check.ammo ? CONFIG.goods[check.ammo].name : 'Munition';
-  if (check.lost != null) return `Welle ${check.wave}: Türme ${check.lost} % der Zeit ohne ${what}`;
-  const who = check.towers <= 1 ? '1 Turm' : check.count >= check.towers ? `alle ${check.count} Türme` : `${check.count} von ${check.towers} Türmen`;
-  return `${what}: ${who} leer in Welle ${check.wave}`;
+  if (check.ok) return t('Nachschub reicht in Welle {n}', { n: check.wave });
+  const what = check.ammo ? CONFIG.goods[check.ammo].name : t('Munition');
+  if (check.lost != null) return t('Welle {n}: Türme {lost} % der Zeit ohne {what}', { n: check.wave, lost: check.lost, what: low(what) });
+  const who = check.towers <= 1 ? t('1 Turm') : check.count >= check.towers ? t('alle {n} Türme', { n: check.count }) : t('{n} von {m} Türmen', { n: check.count, m: check.towers });
+  return t('{what}: {who} leer in Welle {n}', { what, who, n: check.wave });
 }
 
 /** Called once per finished wave (and once when the match is lost). */

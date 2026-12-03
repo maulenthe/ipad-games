@@ -80,8 +80,9 @@ export function previewRow({ type, count, byRoute, fresh }, piers = null) {
  */
 export function coverGoldText(g) {
   if (!g) return null;
-  const what = g.tower ? (g.towers === 1 ? 'einen Turm' : `${g.towers} Türme`) : g.towers === 1 ? 'eine Armbrust' : `${g.towers} Armbrüste`;
-  return `${g.gold} Gold frei: das reicht für ${g.depot ? 'ein Depot und ' : ''}${what}`;
+  const n = g.towers;
+  const what = g.tower ? (n === 1 ? t('einen Turm') : t('{n} Türme', { n })) : n === 1 ? t('eine Armbrust') : t('{n} Armbrüste', { n });
+  return t('{gold} Gold frei: das reicht für {what}', { gold: g.gold, what: g.depot ? t('ein Depot und {what}', { what }) : what });
 }
 
 /**
@@ -129,12 +130,12 @@ export function coverSeconds(cover) {
  */
 export function chainFirst(fix, lower = false) {
   const parts = fix.types.map((t, i) => fixPart(t, fix.counts[i]));
-  const text = `Zuerst ${parts.join(', ')} (${fix.cost} Gold), dann eine Armbrust`;
-  return lower ? `z${text.slice(1)}` : text;
+  const text = t('Zuerst {parts} ({cost} Gold), dann eine Armbrust', { parts: parts.join(', '), cost: fix.cost });
+  return lower ? text[0].toLowerCase() + text.slice(1) : text;
 }
 
 /** QA 2026-12-02: second line of a forecast without empty towers. */
-export const FORECAST_OK_HINT = 'mit deinen Türmen, wenn du jetzt rufst';
+export const FORECAST_OK_HINT = t('mit deinen Türmen, wenn du jetzt rufst');
 
 /**
  * QA 2026-12-02: headline of the supply forecast for the next wave (forecastResult in sim/forecast.js):
@@ -143,13 +144,13 @@ export const FORECAST_OK_HINT = 'mit deinen Türmen, wenn du jetzt rufst';
 export function forecastLine(f) {
   if (!f) return '';
   // QA 2026-12-02 (Kohlental W6/W7): lost lives come first – green only when the wave costs no life.
-  if (f.fatal) return 'Prognose: Niederlage';
-  if (f.lives > 0) return `Prognose: −${f.lives} ♥`;
-  if (f.ok) return 'Prognose: Nachschub reicht';
+  if (f.fatal) return t('Prognose: Niederlage');
+  if (f.lives > 0) return t('Prognose: −{n} ♥', { n: f.lives });
+  if (f.ok) return t('Prognose: Nachschub reicht');
   // QA 2026-12-02: a short title in one line, the number first („Zeigen ›“ beside it). The good stands in the
   // demand line below („Braucht ca. 134 Bolzen/min, du machst 60“).
-  if (f.lost != null) return `Prognose: ${f.lost} % leer`;
-  return `Prognose: ${f.count > 1 ? `${f.count} Türme` : '1 Turm'} leer`;
+  if (f.lost != null) return t('Prognose: {n} % leer', { n: f.lost });
+  return f.count > 1 ? t('Prognose: {n} Türme leer', { n: f.count }) : t('Prognose: 1 Turm leer');
 }
 
 /**
@@ -169,7 +170,8 @@ export function forecastLevel(f) {
 export function livesLeft(f, lives) {
   if (!f || f.fatal || !(f.lives > 0) || !(lives > 0)) return null;
   const left = Math.max(0, lives - f.lives);
-  return { left, text: `${left} von ${lives} ♥ ${left === 1 ? 'bleibt' : 'bleiben'}`, tight: left <= CONFIG.preview.tightLives };
+  const text = left === 1 ? t('{left} von {lives} ♥ bleibt', { left, lives }) : t('{left} von {lives} ♥ bleiben', { left, lives });
+  return { left, text, tight: left <= CONFIG.preview.tightLives };
 }
 
 /**
@@ -178,7 +180,7 @@ export function livesLeft(f, lives) {
  */
 export function forecastHead(f, lives) {
   const rest = livesLeft(f, lives);
-  return rest ? `Prognose: ${rest.text}` : forecastLine(f);
+  return rest ? t('Prognose: {text}', { text: rest.text }) : forecastLine(f);
 }
 
 /**
@@ -192,11 +194,11 @@ export function barLevel(f) {
 }
 
 /** CEO 2026-12-02: no single build makes the forecast better (sim/trial.js). */
-export const NO_STEP = 'Nachschub reicht · ein Bau allein rettet laut Prognose kein ♥';
+export const NO_STEP = t('Nachschub reicht · ein Bau allein rettet laut Prognose kein ♥');
 
 /** QA 2026-12-02 (Kohlental W6/W7): advice when the forecast loses lives with enough ammo (fireStep in sim/forecast.js). */
 const FIRE_ADVICE = {
-  crossbow: 'baue eine Armbrust mehr am Pfad', tower: 'baue einen Turm mehr am Pfad', upgrade: 'baue Türme am Pfad aus',
+  crossbow: t('baue eine Armbrust mehr am Pfad'), tower: t('baue einen Turm mehr am Pfad'), upgrade: t('baue Türme am Pfad aus'),
 };
 
 /**
@@ -207,15 +209,15 @@ const FIRE_ADVICE = {
  */
 export function livesCause(f, step, reach = false, ammoFix = null) {
   if (!f || !(f.lives > 0)) return null;
-  if (!f.ok) return f.lost != null ? `Türme ${f.lost} % der Zeit leer` : 'Türme ohne Munition';
-  if (reach) return 'Nachschub reicht · zu wenig Reichweite (rote Strecke)';
+  if (!f.ok) return f.lost != null ? t('Türme {n} % der Zeit leer', { n: f.lost }) : t('Türme ohne Munition');
+  if (reach) return t('Nachschub reicht · zu wenig Reichweite (rote Strecke)');
   // CEO 2026-12-02: the step is the one a trial proved (sim/trial.js). undefined: the trial runs; null: no single build
   // saves a life – the preview says so instead of a step that would not help.
-  if (step === undefined) return 'Nachschub reicht · zu wenig Feuerkraft';
+  if (step === undefined) return t('Nachschub reicht · zu wenig Feuerkraft');
   if (step === null) return NO_STEP;
   // QA 2026-12-02 (Kohlental W8): the bolts carry the towers of now, not one more – the factories first.
-  if ((step === 'crossbow' || step === 'chain') && ammoFix) return `Zu wenig Feuerkraft, Bolzen knapp: ${chainFirst(ammoFix, true)}`;
-  return `Nachschub reicht · zu wenig Feuerkraft: ${FIRE_ADVICE[step] ?? FIRE_ADVICE.crossbow}`;
+  if ((step === 'crossbow' || step === 'chain') && ammoFix) return t('Zu wenig Feuerkraft, Bolzen knapp: {step}', { step: chainFirst(ammoFix, true) });
+  return t('Nachschub reicht · zu wenig Feuerkraft: {step}', { step: FIRE_ADVICE[step] ?? FIRE_ADVICE.crossbow });
 }
 
 /**
@@ -241,7 +243,7 @@ export function needBar(demand, gain = 0) {
  */
 export function needLine(demand) {
   if (!demand || !(demand.need > demand.made)) return null;
-  return `Braucht ca. ${demand.need} ${CONFIG.goods[demand.good].name}/min, du machst ${demand.made}`;
+  return t('Braucht ca. {need} {good}/min, du machst {made}', { need: demand.need, good: CONFIG.goods[demand.good].name, made: demand.made });
 }
 
 /**

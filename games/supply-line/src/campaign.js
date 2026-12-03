@@ -236,10 +236,10 @@ export function livesStarNotice(phase, from, to, lives, startLives) {
 
 /** Toast text when the lives star changes during a wave (null = no toast). */
 export function livesStarText(from, to, lives, startLives) {
-  if (to === 'lost' && from !== 'lost') return `★ Leben-Stern verloren: Du hast weniger als ${livesForStar(startLives)} ♥.`;
+  if (to === 'lost' && from !== 'lost') return t('★ Leben-Stern verloren: Du hast weniger als {n} ♥.', { n: livesForStar(startLives) });
   if (to === 'risk' && from === 'safe') {
     const n = livesToSpare(lives, startLives);
-    return n ? `★ Leben-Stern in Gefahr: Du darfst noch ${n} ♥ verlieren.` : '★ Leben-Stern in Gefahr: Du darfst kein ♥ mehr verlieren.';
+    return n ? t('★ Leben-Stern in Gefahr: Du darfst noch {n} ♥ verlieren.', { n }) : t('★ Leben-Stern in Gefahr: Du darfst kein ♥ mehr verlieren.');
   }
   return null;
 }

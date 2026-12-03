@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.89.0 – 2026-12-03 · Englisch, Schritt 8: Wellen-Vorschau, Banner und Meldungen
+- **Die aufgeklappte Wellen-Vorschau spricht Englisch:** Prognose („Forecast: supply holds“, „Forecast: 4 of 20 ♥ left“, „Forecast: 16 % empty“), Grund und Rat („Supply holds · too little firepower: build one more crossbow at the path“), der Bedarfsbalken („Bolts/min 60 of 90“, „with build“), „In range“, „Strength“, „Enemies“ und „Details: strength, range ▾“.
+- **Das Banner zum Wellenstart** sagt „Wave 4“.
+- **Alle Meldungen beim Spielen sind englisch:** Bau, Abriss, Ausbau, Rufbonus, Vorrang, Labor, Wartungshalle, „Wave 3 cleared · +40 gold“, „Wave 3 survived · −2 ♥“ und die Warnungen zum Leben-Stern („★ Lives star at risk: you may lose 2 more ♥.“).
+- Die Bilanz nach der Welle zeigt „Show ›“ am Engpass.
+
 ## v0.88.0 – 2026-12-03 · Englisch, Schritt 7: Lernkarten und Ziel-Karte
 - **Alle Lernkarten sprechen Englisch:** „New: Depot“, „New: Lab and research“, „New: Tower upgrades“, „New: Chain D and Tesla coil“, „New: River and bridges“ und „New: Two fronts“, mit Tipp („When?“, „How to:“) und Knopf „Got it“.
 - **Die Ziel-Karte (Tipp auf die Wellen-Anzeige oben) spricht Englisch:** „Goal: survive 14 waves“, „Boss in wave 14: Steam colossus“, die drei Sterne mit Fortschritt („Challenge: At most 4 depots · Now 0 of 4“) und die Talente der Partie. Im Endlos-Modus: „New record: wave 20“.

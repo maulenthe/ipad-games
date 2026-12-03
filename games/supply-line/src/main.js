@@ -491,20 +491,20 @@ const ui = createUI(document.getElementById('ui'), {
   onUnpin() { if (ghost?.pinned) ghost = null; },
   onDemolish(id) {
     const r = dispatch({ type: 'demolish', id });
-    if (r.ok) { ui.showToast(`Abgerissen: +${fmt(r.refund)} Gold`); selectedId = null; }
+    if (r.ok) { ui.showToast(t('Abgerissen: +{n} Gold', { n: fmt(r.refund) })); selectedId = null; }
   },
   onTarget(id, mode) { dispatch({ type: 'setTarget', id, mode }); },
   onPriority(id, high) {
     const r = dispatch({ type: 'setPriority', id, high });
-    if (r.ok) ui.showToast(high ? 'Dieser Turm bekommt jetzt zuerst Nachschub' : 'Vorrang aufgehoben');
+    if (r.ok) ui.showToast(high ? t('Dieser Turm bekommt jetzt zuerst Nachschub') : t('Vorrang aufgehoben'));
   },
   onLabPause(id, on) {
     const r = dispatch({ type: 'pauseLab', id, on });
-    if (r.ok) ui.showToast(on ? 'Labor pausiert. Es nimmt keine Güter mehr.' : 'Labor forscht wieder');
+    if (r.ok) ui.showToast(on ? t('Labor pausiert. Es nimmt keine Güter mehr.') : t('Labor forscht wieder'));
   },
   onService(id, mode) {
     const r = dispatch({ type: 'setService', id, mode });
-    if (r.ok) ui.showToast(`Wartungshalle: ${CONFIG.buildings.servicehall.service.modes[mode].name}`);
+    if (r.ok) ui.showToast(t('{hall}: {mode}', { hall: CONFIG.buildings.servicehall.name, mode: CONFIG.buildings.servicehall.service.modes[mode].name }));
   },
   onToggleNet() { netOverlay = !netOverlay; if (netOverlay) frameNet(); },
   /** Art 2026-11-30: tap on the warning line – the camera shows the tower, its panel gives the advice. */
@@ -536,11 +536,11 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onTowerUpgrade(id, path) {
     const r = dispatch({ type: 'upgradeTower', id, path });
-    if (r.ok) ui.showToast(`Ausgebaut: ${r.name} (Stufe ${r.tier})`);
+    if (r.ok) ui.showToast(t('Ausgebaut: {name} (Stufe {n})', { name: r.name, n: r.tier }));
   },
   onUpgrade(id) {
     const r = dispatch({ type: 'upgradeDepot', id });
-    if (r.ok) ui.showToast(`Auf Stufe ${ROMAN[r.level]} ausgebaut`);
+    if (r.ok) ui.showToast(t('Auf Stufe {n} ausgebaut', { n: ROMAN[r.level] }));
   },
   onStartWave() {
     if (isOver(state)) { openEndScreen(); return; } // after "Karte ansehen": the button reopens the statistics
@@ -553,7 +553,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.showToast(lockText(meta.tutorial).toast, 2600); return; }
     if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
     const r = dispatch({ type: 'startWave' });
-    if (r.ok && r.bonus) ui.showToast(`Rufbonus: +${fmt(r.bonus)} Gold`);
+    if (r.ok && r.bonus) ui.showToast(t('Rufbonus: +{n} Gold', { n: fmt(r.bonus) }));
   },
 });
 ui.setSpeed(speed);
@@ -610,9 +610,9 @@ function confirmBuild() {
   if (!tool || !ghost?.pinned) return;
   if (!ghost.ok) { if (ghost.reason) ui.showToast(ghost.reason); return; }
   const { col, row } = ghost;
-  const t = tool;
+  const type = tool;
   const r = build(col, row);
-  if (r.ok) { ghost = null; ui.showToast(`Gebaut: ${def(t).short ?? def(t).name}`, 1200); }
+  if (r.ok) { ghost = null; ui.showToast(t('Gebaut: {name}', { name: def(type).short ?? def(type).name }), 1200); }
 }
 
 // SL-030 build mode: a tap pins the preview, ✓ builds. One finger always moves the map;
@@ -1471,7 +1471,7 @@ function supplyPreview(st) {
   const c = supplyCheck(st);
   if (!c) return null;
   // QA 2026-12-01: severity (share of fire time, red/orange) and the one measured best step, not three options.
-  const hint = c.ok ? 'kein Turm stand leer' : supplyAdvice(st, c);
+  const hint = c.ok ? t('kein Turm stand leer') : supplyAdvice(st, c);
   return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint, show: !c.ok && !!c.list?.length };
 }
 
@@ -1483,7 +1483,7 @@ function showDryTowers() {
   const c = fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok ? fc.shown : supplyCheck(state);
   if (!c || c.ok) return;
   const list = c.list.filter(({ id }) => state.buildings.some((b) => b.id === id));
-  if (!list.length) { ui.showToast('Diese Türme stehen nicht mehr'); return; }
+  if (!list.length) { ui.showToast(t('Diese Türme stehen nicht mehr')); return; }
   tool = null; ghost = null; selectedId = null;
   // QA 2026-12-02 (Rostfluss W5): with the depot step the button also marks the free tile for the new depot.
   const spot = supplyStep(state, c)?.kind === 'depot' ? depotSpotFor(state, list.map((x) => x.id)) : null;
@@ -1669,7 +1669,7 @@ function updateUI() {
     if (state.phase === 'wave') {
       const names = wavePreview(state.wave, 1, state).map((p) => CONFIG.enemies[p.type].name).join(' · ');
       ui.foldReport(); // QA: the path entrance is free when the wave starts
-      ui.showBanner(`Welle ${state.wave}`, names, CONFIG.anim.bannerSeconds * 1000);
+      ui.showBanner(t('Welle {n}', { n: state.wave }), names, CONFIG.anim.bannerSeconds * 1000);
     }
     if (state.phase === 'build' && prevPhase === 'wave') {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).
@@ -1677,8 +1677,8 @@ function updateUI() {
       const starLost = starWatch.lostWave === state.wave; // QA 2026-12-02: the report names the lost star
       if (rep && !tutorialActive()) {
         ui.showWaveReport({ ...rep, starLost, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry) });
-      } else if (rep?.lost) ui.showToast(`Welle ${state.wave} überstanden · −${rep.lost} ♥${starLost ? ' · ★ Leben-Stern verloren' : ''}`, 3200, true); // QA: losses never read like a success
-      else ui.showToast(`Welle ${state.wave} geschafft · +${state.lastBonus} Gold${rep && rep.clean >= CONFIG.stats.cleanStreak ? ` · ✓ ${rep.clean} ohne Verlust` : ''}`, 2600);
+      } else if (rep?.lost) ui.showToast(t('Welle {n} überstanden · −{lost} ♥', { n: state.wave, lost: rep.lost }) + (starLost ? t(' · ★ Leben-Stern verloren') : ''), 3200, true); // QA: losses never read like a success
+      else ui.showToast(t('Welle {n} geschafft · +{gold} Gold', { n: state.wave, gold: state.lastBonus }) + (rep && rep.clean >= CONFIG.stats.cleanStreak ? t(' · ✓ {n} ohne Verlust', { n: rep.clean }) : ''), 2600);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
       announceBoss();
       ui.releaseUnlock();
@@ -1773,7 +1773,7 @@ function openEndScreen() {
     onLook: () => {
       closeTitle();
       if (state.phase === 'lost') lookAtBreach();
-      ui.showToast(state.phase === 'lost' ? 'Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.' : 'Rechts unten öffnest du die Statistik wieder.', 3600);
+      ui.showToast(state.phase === 'lost' ? t('Rot: hier brach die Front. Rechts unten öffnest du die Statistik wieder.') : t('Rechts unten öffnest du die Statistik wieder.'), 3600);
     },
     onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
     onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,
@@ -1813,7 +1813,7 @@ function replayView() {
     label,
     start: () => {
       newGame(false, mapId, difficulty);
-      ui.showToast(`Ziel dieser Partie: ${goals.map((g) => `★ ${g}`).join(' · ')}`, CONFIG.stats.retryTipSeconds * 1000);
+      ui.showToast(t('Ziel dieser Partie: {list}', { list: goals.map((g) => `★ ${g}`).join(' · ') }), CONFIG.stats.retryTipSeconds * 1000);
     },
   };
 }
@@ -1821,7 +1821,7 @@ function replayView() {
 /** QA 2026-11-30: "Nochmal" after a defeat – same map, same difficulty, with the advice of the lost match. */
 function retryMap() {
   const b = breachView();
-  const advice = b ? `Letzte Partie · ${b.title}. ${b.text}` : summarize(state).tip;
+  const advice = b ? t('Letzte Partie · {title}. {text}', { title: b.title, text: b.text }) : summarize(state).tip;
   newGame(false, state.mapId, state.difficulty);
   if (advice) ui.showToast(advice, CONFIG.stats.retryTipSeconds * 1000);
 }
@@ -1925,8 +1925,8 @@ function handleCrash(err) {
     () => {
       crashed = false;
       const saved = saver.load();
-      if (saved) { state = saved; flow.reset(); ui.clearReport(); endShown = false; prevPhase = state.phase; selectedId = null; tool = null; ui.showToast('Letzter Stand geladen'); }
-      else ui.showToast('Kein gespeicherter Stand gefunden');
+      if (saved) { state = saved; flow.reset(); ui.clearReport(); endShown = false; prevPhase = state.phase; selectedId = null; tool = null; ui.showToast(t('Letzter Stand geladen')); }
+      else ui.showToast(t('Kein gespeicherter Stand gefunden'));
       speed = 1;
       ui.setSpeed(speed);
     },
