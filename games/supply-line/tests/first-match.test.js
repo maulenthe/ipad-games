@@ -170,9 +170,9 @@ test('menu stars: a first victory on Leicht shows its stars with the level name'
   assert.equal(s.level, 'Leicht');
   const both = { kohlental: { easy: { win: true }, normal: { win: true } } };
   assert.equal(menuStars(both, 'normal').level, null, 'stars on the menu level: no name');
-  assert.deepEqual(menuStars({}, 'normal'), { got: 0, max: 15, level: null });
+  assert.deepEqual(menuStars({}, 'normal'), { got: 0, max: CONFIG.campaign.order.length * 3, level: null });
   const m = { next: { id: 'messingkueste', name: 'Messingküste' }, diffName: 'Normal', talents: { points: 2 }, stars: s };
-  assert.equal(titleButtons(m).find((b) => b.id === 'campaign').sub, '2 von 15 Sternen · Leicht');
+  assert.equal(titleButtons(m).find((b) => b.id === 'campaign').sub, `2 von ${CONFIG.campaign.order.length * 3} Sternen · Leicht`);
 });
 
 test('the end window names the step to Normal in numbers', () => {

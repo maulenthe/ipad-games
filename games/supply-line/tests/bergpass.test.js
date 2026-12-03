@@ -21,13 +21,15 @@ test('Bergpass follows Eisenkessel and opens after a victory', () => {
   step(state, 1 / CONFIG.sim.tickRate);
   assert.equal(state.learned.pass, true);
 });
-test('Bergpass: passive loses; the active bot wins on normal and easy in 20–30 minutes', () => {
+test('Bergpass: passive loses; the active bot wins on normal and easy in 20–30 minutes', (t) => {
   const passive = playBot(PASSIVE, { mapId: ID, rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
+  t.diagnostic(`Passiv: Welle ${passive.wave}, ${passive.lives} Leben`);
   for (const difficulty of ['normal', 'easy']) {
     const result = playBot(LAB_K, { mapId: ID, rules: 'campaign', spend: true, difficulty });
     assert.equal(result.phase, 'won', `${difficulty}: wave ${result.wave}, lives ${result.lives}`);
     assert.ok(result.time / 60 >= 20 && result.time / 60 <= 30, `${difficulty}: ${result.time / 60} min`);
+    t.diagnostic(`${difficulty}: ${Math.round(result.time)} s, ${result.lives} Leben`);
   }
 });
 
@@ -36,4 +38,5 @@ test('Bergpass challenge can be won with at most five depots', () => {
   const result = playBot(plan, { mapId: ID, rules: 'campaign', spend: true });
   assert.equal(result.phase, 'won');
   assert.equal(result.challenge.broken, false);
+  assert.ok(result.lives >= 15, `Sternziel: ${result.lives} Leben`);
 });
