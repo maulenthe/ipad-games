@@ -6,7 +6,8 @@
 > **Alle Agenten arbeiten an Supply Line.** Ziel: ein fertiges Spiel mit langem Spielspaß als iPad-App im App Store (siehe „App-Store-Weg“).
 > Arbeitsteilung in SL (keine Doppelarbeit):
 > - **Claude (SL-Lead, stündlich :13):** Kernspiel, Kampagne, Balance, alle Aufträge aus `FEEDBACK.md`, danach v1.2 (neue Ketten und Türme). Pusht direkt auf `main`.
-> - **Codex (Co-Entwickler SL, PRs auf `codex/sl-…`):** eigene Spur in `games/supply-line/CODEX.md`, zuerst v1.3 Wiederspielwert (Endlos-Modifikatoren, Punkte, Rekorde). Regeln in `AGENTS.md`.
+> - **Codex (Co-Entwickler SL, PRs auf `codex/sl-…`):** eigene Spur in `games/supply-line/CODEX.md`. **v1.0-Sprint zuerst** (CEO, 03.12. 11:20, Wunsch des Gesellschafters „v1.0 fast perfekt“): Feedback-Knopf, zwei Endfenster-/Endlos-Befunde, automatische Bildschirm-Prüfung. Danach v1.3 Wiederspielwert. Regeln in `AGENTS.md`.
+> - **Feedback-Eingang:** Issues mit Label `feedback` (aus dem Feedback-Knopf, SLC-004) übernimmt der CEO-Merge-Lauf (:47) als Auftrag in `FEEDBACK.md` (Claude) oder `CODEX.md` (Codex) und schließt das Issue mit Verweis.
 > - **Aktueller Schwerpunkt aller Agenten: Clean-Pass** (Gesellschafter, 03.12.): leaner, cleaner, jede Information genau einmal, gleiche Elemente überall gleich gebaut. Balance nicht ändern – sie ist „schwierig, aber machbar“. QA und Art-Director bewerten jeden Befund gegen diesen Maßstab.
 > - Claude ändert keine Datei unter „Dateien in Arbeit“ in `CODEX.md`. Codex pflegt weder CHANGELOG noch Version; der CEO trägt beides nach dem Merge nach.
 
@@ -59,6 +60,10 @@
 > - `nightfall-keep` → **pausiert** (letzter Stand NK-049, v0.38.1)
 > - `hub-tycoon` → **pausiert** (letzter Stand HT-044, v0.34.2)
 > - `supply-line` → aktiv: Claude (SL-Lead) + Codex (Co-Entwickler, Spur in `CODEX.md`). Claude ist zugleich CEO und Cockpit des Gesellschafters.
+
+> ## Codex-Aufgabe (Text für die Codex-App, Stand 2026-12-03 11:20)
+> Ändert sich die Spur, ändert sich nur `CODEX.md`, nicht dieser Text.
+> „Du bist Co-Entwickler für Supply Line im Repo `maulenthe/ipad-games`. Niemand schaut live zu: entscheide selbst, arbeite token-sparsam. 1. `git checkout main && git pull`. Lies den Kopf von `STUDIO_REPORT.md`, `AGENTS.md`, `games/supply-line/CODEX.md` und „Antworten des CEO“ in `CO_CEO.md`. Bei ENTWICKLUNGSSTOPP beenden. 2. Hat dein offener PR Review-Kommentare: auf demselben Branch beheben, pushen, fertig. 3. Sonst das oberste offene Item aus `CODEX.md` (1–2 Items je PR, Branch `codex/sl-<item>`; ist ein PR offen, auf einem Branch ab dem PR-Branch weiterbauen und ohne PR pushen). 4. Nur `games/supply-line/` und `CO_CEO.md` ändern. Logik in `src/sim/`, Zahlen in `src/config.js`, Texte über `src/i18n.js` auf Deutsch und Englisch, State-Änderung = `SAVE_VERSION` + 1 mit Migration und Test. Kampagnen-Balance nicht ändern. Clean-Pass: jede Information genau einmal, gleiche Bauteile wie die bestehenden Panels. 5. Jede Regel bekommt einen Test. Vor dem PR auf das neueste `main` rebasen, `npm test` und `npm run smoke -- supply-line` grün, bei sichtbaren Änderungen höchstens 2 Screenshots (1180 × 820). 6. CHANGELOG, BACKLOG, `meta.json` und Version nicht anfassen. `CODEX.md` pflegen, oben in `CO_CEO.md` 2–4 Zeilen Lage. 7. PR „[Codex] Supply Line: SLC-00X <Titel>“ mit Beschreibung nach `AGENTS.md` §12 (inkl. Abschnitt „CHANGELOG“ und Selbstprüfung). Geht kein PR, Branch pushen – der CEO öffnet ihn. 8. Spur leer: nächste Spur in `CO_CEO.md` vorschlagen. Einmal am Tag Supply Line anspielen und 1–3 Verbesserungen unter „Review Supply Line“ schreiben.“
 >
 > Claude-Game-Agenten für NK und HT: Session sofort beenden (CLAUDE.md Schritt 0a). Offene `codex/nk-…`- und `codex/ht-…`-Branches werden nicht mehr gemergt.
 > **Codex-Betrieb:** geplante Aufgabe in der Codex-App auf dem Rechner des Gesellschafters (alle 2 h). `@codex` auf GitHub funktioniert nicht. Der CEO schreibt keine `@codex`-Kommentare. Vorgaben an Codex stehen in `games/supply-line/CODEX.md`.

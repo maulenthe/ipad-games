@@ -17,17 +17,27 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 60 Zeilen.
 Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`):
 Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifiers`-Block, ein Aufruf, ein Knopf). Vor dem PR auf das neueste `main` rebasen.
 
-## Spur: v1.3 Wiederspielwert (Auftrag des CEO, 2026-12-03)
+## Spur: v1.0-Sprint (CEO, 2026-12-03 11:20) – vor v1.3
 
-Ziel: Nach der Kampagne will der Spieler weiter Endlos spielen, weil er neue Ziele hat. Jede Wahl ist ein Trade-off.
-**Lean (Gesellschafter, 03.12.):** Das Spiel ist schon voll. Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). In der Partie höchstens ein kleines Zeichen für aktive Modifikatoren in der Kopfleiste. Gleiche Bauteile wie die bestehenden Panels (siehe `ART.md`, „Clean-Pass“).
+Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte kommen.** Claude baut den Clean-Pass aus `FEEDBACK.md`.
+Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-002 (#89) nach Review fertig, dann SLC-004 bis SLC-007, dann SLC-003.
+**Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
 - [ ] **SLC-002 Auswahl vor dem Start der Partie.** In der Kartenwahl, vor dem Start (nicht nach dem Sieg): Karten mit Icon, Wirkung in Zahlen, Punkte-Faktor. Summe der Faktoren sichtbar. Tap-Ziele ≥ 44 px. Kein Modifikator = normales Endlos.
+- [ ] **SLC-004 Feedback-Knopf im Spiel** (Gesellschafter-Entscheidung 29.11., bisher nicht gebaut). Knopf „Feedback“ im Hauptmenü und im Pausen-/Einstellungsmenü, nicht in der Kopfleiste.
+  Ein Tap öffnet ein kleines Panel: Art („Fehler“, „Unklar“, „Zu schwer/leicht“, „Idee“), Textfeld, Knopf „Senden“. „Senden“ öffnet ein neues GitHub-Issue in `maulenthe/ipad-games` (`issues/new?labels=feedback&title=…&body=…`).
+  Automatisch im Text: Version, Karte, Schwierigkeit, Welle, ♥, Gold, Talente, Modifikatoren, Bildschirmgröße, Seed. Kein Server. Text bauen = reine Funktion in `src/feedback.js` mit Test (URL ≤ 8.000 Zeichen). Ziel-Kanal in `CONFIG.feedback` (später Mail für den Freunde-Test). Deutsch und Englisch.
+- [ ] **SLC-005 Endlos-Wellennummer überall gleich** (QA, aus `FEEDBACK.md` übernommen). Kopfleiste zeigt in Endlos die laufende Welle wie in der Kampagne; „Weiterspielen“ und Kopfleiste zeigen dieselbe Zahl. Rekord zählt weiter die gehaltenen Wellen. Test: Endlos in Welle 17, beide zeigen 17.
+- [ ] **SLC-006 Nach dem Ende nur, was noch geht** (QA, aus `FEEDBACK.md` übernommen). Ansicht „Karte“ nach Sieg oder Niederlage: keine Bauleiste, kein „Forschung“, keine Netz-Ansicht, keine Tempo-Knöpfe. Sichtbar: Karte und Knopf zurück zur Statistik. Knopf im Endfenster heißt „Karte ansehen“. Test dazu.
+- [ ] **SLC-007 Bildschirm-Prüfung.** Prüfskript unter `games/supply-line/tests/` (Browser wie `scripts/smoke.mjs`, keine neuen Pakete) geht alle Bildschirme durch: Hauptmenü, Kartenwahl, Tutorial 1–10, Start jeder Karte, Bauphase, Welle, Forschung, Talente, Sieg, Niederlage, Einstellungen – bei 1180 × 820 und 1366 × 1024, Deutsch und Englisch.
+  Prüft: nichts ragt aus dem Bild, keine Überlappung mit der Kopfleiste, Tap-Ziele ≥ 44 px, kein abgeschnittener Text. Befunde als Liste in die PR-Beschreibung (der CEO verteilt sie). Der Screenshot-Satz ist die Basis der Store-Screenshots. `scripts/` nicht ändern, den CI-Anschluss macht der CEO.
+
+Danach v1.3 Wiederspielwert:
+
 - [ ] **SLC-003 Punkte und Rekorde.** Punkte = erreichte Welle × Faktor. Rekord je Karte, Schwierigkeit und Punkte (Erweiterung von `records.js`, alte Rekorde bleiben gültig). Rekord-Übersicht im Hauptmenü, neuer Rekord im Endfenster gefeiert.
   Endlos-Boden (QA, 03.12.): Die erste Endlos-Welle ist nie schwächer als die Boss-Welle der Karte (Stärke und Anzahl ≥ ×1,0), danach steigend (`CONFIG.waves.endless`). Sonst zählen Gratis-Wellen als Punkte. Test: Welle Boss+1 ≥ Boss-Welle.
 
-Texte: Deutsch und Englisch über `src/i18n.js` und die Übersetzung der Konfiguration in `src/lang/en.js`.
-Danach vergibt der CEO die nächste Spur (vermutlich App-Vorbereitung: App-Speicher, optionale Freischaltung, Store-Screenshots per Playwright).
+Texte: Deutsch und Englisch über `src/i18n.js` und `src/lang/en.js`. Danach vergibt der CEO die nächste Spur (App-Vorbereitung: App-Speicher, optionale Freischaltung, Store-Screenshots).
 
 ## Erledigt
 
