@@ -3,6 +3,7 @@
 import { pickLang, langInputs } from './lang/pick.js';
 import { overlay } from './lang/overlay.js';
 import { EN } from './lang/en.js';
+import { CHAPTER_2 } from './maps-chapter2.js';
 
 export const GAME = {
   slug: 'supply-line',
@@ -841,7 +842,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
     // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).
@@ -1195,7 +1196,7 @@ export const CONFIG = {
         chainC: 'Die Ölquelle liegt im Norden rechts zwischen den Pfaden.',
         chainD: 'Kupfer liegt im Süden links, Kohle hinter der Südfront.',
       },
-      wonTip: 'Der Eisenkessel hält. Beide Fronten stehen – die Kampagne ist gewonnen.',
+      wonTip: 'Der Eisenkessel hält. Beide Fronten stehen – Kapitel I ist gewonnen.',
       campaign: {
         hp: 0.9, // SL-026: upgrades are stronger now (was 0.85)
         // Chain B last: its tip ("ore behind the north front, coal behind the south front") is the one shown.
@@ -1222,6 +1223,7 @@ export const CONFIG = {
         ],
       },
     },
+    ...CHAPTER_2,
   },
 };
 

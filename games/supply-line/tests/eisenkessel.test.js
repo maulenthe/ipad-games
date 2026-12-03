@@ -15,9 +15,9 @@ const K5 = 'eisenkessel';
 const camp = () => createState(1, K5, 'normal', 'campaign');
 const towersOf = (s) => s.buildings.filter((b) => CONFIG.buildings[b.type].tower).length;
 
-test('Eisenkessel is map 5, the last map of the campaign: two fronts, two gates', () => {
+test('Eisenkessel ends chapter I: two fronts and two gates', () => {
   assert.equal(CONFIG.campaign.order[4], K5);
-  assert.equal(CONFIG.campaign.order.length, 5);
+  assert.equal(CONFIG.campaign.order[5], 'bergpass');
   const m = getMap(K5);
   assert.equal(m.routes.length, 2);
   assert.ok(m.routes[1].front && !m.routes[1].junction, 'route 1 is a front of its own');

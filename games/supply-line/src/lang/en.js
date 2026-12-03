@@ -1,3 +1,5 @@
+import { CHAPTER_2_EN } from '../maps-chapter2.js';
+
 // English texts (CEO 2026-12-03, App Store: German and English). German stays the source.
 // config: same paths as CONFIG in config.js – put over CONFIG once at start (lang/overlay.js).
 // text: German source text → English, for texts in the code (i18n.js t()). {name} marks a value.
@@ -240,6 +242,7 @@ export const EN = {
     campaign: { endlessGoal: { base: 'Record: wave {n}', beaten: 'New record: wave {n}',
       toast: 'Endless: the waves keep growing. Beat your record: wave {n}.' } },
     maps: {
+      ...CHAPTER_2_EN,
       kohlental: { wonTip: 'Coal Vale holds. Your supply never broke off completely.', name: 'Coal Vale', blurb: 'A long path, plenty of forest near the HQ. Good for your first match.',
         where: { forest: 'right of the HQ', chainB: 'Build depots to the ore and coal in the middle of the map.', chainC: 'The oil well lies at the right edge of the map. Build depots up to it.', chainD: 'The copper vein lies bottom left. The coil works also needs coal.' },
         campaign: { challenge: { plural: 'depots' },
@@ -264,7 +267,7 @@ export const EN = {
           learn: [
           { locked: 'Comes with your first depot.', title: 'New: River and bridges', text: 'Carriers cannot cross the water. Your network reaches the far bank only over a bridge.', tipHead: 'How to:', tip: 'Build a depot right at the bridge. Then build the next depot on the far bank.' },
         ] } },
-      eisenkessel: { wonTip: 'Iron Cauldron holds. Both fronts stand – the campaign is won.', name: 'Iron Cauldron', blurb: 'The finale: 2 fronts, 2 gates, one HQ in the middle. Your network must grow north and south.',
+      eisenkessel: { wonTip: 'Iron Cauldron holds. Both fronts stand – Chapter I is won.', name: 'Iron Cauldron', blurb: 'The finale: 2 fronts, 2 gates, one HQ in the middle. Your network must grow north and south.',
         where: { forest: 'next to the HQ', chainB: 'Ore lies behind the north front, coal behind the south front. Build depots in both directions.', chainC: 'The oil well lies in the north, right between the paths.', chainD: 'Copper lies in the south on the left, coal behind the south front.' },
         gateNames: ['North gate', 'South gate'],
         piers: [{ name: 'North front', short: 'North' }, { name: 'South front', short: 'South' }],
@@ -369,6 +372,7 @@ export const EN = {
     'Zurück': 'Back',
     // Campaign
     'Kampagne': 'Campaign',
+    'Kapitel II · Küste und Gebirge': 'Chapter II · Coast and mountains',
     'Karte {n}': 'Map {n}',
     '{got} von {max} Sternen': '{got} of {max} stars',
     '{map} starten · {diff}': 'Start {map} · {diff}',
