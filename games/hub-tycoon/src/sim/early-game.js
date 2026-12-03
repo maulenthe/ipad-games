@@ -1,34 +1,18 @@
 import { CONFIG } from '../config.js';
-import { scenarioOpeningMinute, scenarioOpeningSeconds } from './scenarios.js';
 
 const E = CONFIG.earlyGame;
 
-/** Free play uses a slower clock during its first five weeks. */
+/** The first steps of a new airline. The clock and the demand are the same as in the rest of the game. */
 export function openingActive(state) {
-  return state.quietStart && state.lastDay < E.openingDays;
+  return Boolean(state.quietStart) && state.planes.filter(plane => plane.route !== null).length < E.guideUntilPlanes;
 }
 
-export function clockFactor(state) {
-  return openingActive(state) ? E.speedFactor : 1;
-}
-
-export function demandFactor(state) {
-  if (scenarioOpeningMinute(state) !== null) {
-    const start = CONFIG.scenarioOpening.startDemand;
-    return start + (1 - start) * state.day * state.secondsPerDay / scenarioOpeningSeconds;
-  }
-  if (!openingActive(state)) return 1;
-  return E.demandFactor + (1 - E.demandFactor) * (state.day / E.openingDays);
-}
-
+/** Next step of the first minutes: 'route' → 'assign' → 'firstFlight' → 'save' → 'secondPlane'. */
 export function openingGoal(state) {
   if (!openingActive(state) || state.over) return null;
   if (!state.routes.length) return 'route';
   if (!state.planes.some(plane => plane.route !== null)) return 'assign';
-  if (!state.lastWeek) return 'week';
-  if (state.planes.length < 2) {
-    const profitable = state.routes.some(({ lastWeek }) => lastWeek && lastWeek.revenue > lastWeek.fuel + lastWeek.fixed);
-    return profitable ? 'secondPlane' : 'checkRoute';
-  }
-  return null;
+  if (state.stats.flights < 2) return 'firstFlight';
+  const hangar = state.planes.some(plane => plane.route === null);
+  return hangar || state.cash >= CONFIG.planes[E.aircraft].price ? 'secondPlane' : 'save';
 }

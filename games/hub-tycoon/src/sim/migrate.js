@@ -7,13 +7,26 @@ import { scenarioFor } from './scenarios.js';
 import { SAVE_VERSION, createState } from './state.js';
 
 import { createDevelopment } from './development.js';
+import { createProgress } from './progress.js';
 import { newUpgrades } from './airport.js';
 import { initCompany } from './finance.js';
 import { initYearReport } from './year-report.js';
 import { cityArrivalText } from './city-rhythm.js';
 import { CITIES } from './geo.js';
 
+const LEGACY_ARRIVALS_PER_DAY = 4; // rhythm saves before v0.40 counted four arrival ticks per day
+
 const STEPS = {
+  24: (s) => {
+    // v0.40 "Richtung 2.0": one clock and one demand rule for every game. Old games continue with the new economy.
+    if (s.rhythm) s.arrivalTick = Math.round(s.arrivalTick * CONFIG.demand.arrivalsPerDay / LEGACY_ARRIVALS_PER_DAY);
+    s.secondsPerDay = CONFIG.time.secondsPerDay;
+    delete s.scenarioOpening;
+    delete s.gentleDemand;
+    // Old games keep every tool they already had. Milestones that they passed pay no bonus.
+    s.progress = createProgress(s.stats.delivered, false);
+    return s;
+  },
   23: (s) => {
     // Restore the city marker for historical arrival notifications.
     const ids = new Map(CITIES.map(city => [cityArrivalText(city), city.id]));

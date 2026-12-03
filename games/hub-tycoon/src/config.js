@@ -3,18 +3,17 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.34.2',
+  version: '0.40.0',
 };
 
 const BERLIN_PARIS = {
   name: 'Berlin–Paris',
   cities: ['BER', 'PAR'],
   aircraft: 'turboprop',
-  days: 42,
-  secondsPerDay: 30, // six weeks take 21 minutes at 1×
+  days: 56, // eight weeks take about 7.5 minutes at 1×
+  startCash: 120_000,
   extraCities: 1,
-  passengers: [250, 450, 750],
-  valueTarget: 1_750_000,
+  passengers: [1_500, 3_200, 5_000],
   intro: 'Verbinde Berlin mit Paris. Setze den Turboprop aus deinem Hangar ein.',
   chapter: { title: 'Erster Linienflug', tools: 'Direktflüge und Turboprops', features: [] },
 };
@@ -23,29 +22,44 @@ export const CONFIG = {
   earlyGame: {
     cities: ['BER', 'LON', 'PAR'],
     aircraft: 'turboprop',
-    openingDays: 35,
-    speedFactor: 0.65,
-    demandFactor: 0.68,
+    guideUntilPlanes: 2, // the goal line guides the player until the second aircraft flies
     goalRingOffset: 11,
     goalDash: [4, 5],
   },
-  scenario: BERLIN_PARIS,
-  scenarioOpening: {
-    minutes: 5,
-    secondsPerMinute: 60,
-    startDemand: 0.85,
-    tutorialMinutes: { price: 1, passengers: 2, report: 4 },
+  // Passenger milestones: praise, a cash bonus and – in a new free game – the next tool (see sim/progress.js).
+  milestones: [
+    { passengers: 100, reward: 10_000, title: 'Die ersten 100 Fluggäste', praise: 'Kein Koffer ging verloren. Fast keiner.' },
+    { passengers: 500, reward: 20_000, title: '500 Fluggäste', praise: 'Die Brezeln an Bord kommen gut an.' },
+    { passengers: 1_000, reward: 30_000, unlock: 'airports', title: '1.000 Fluggäste', praise: 'Dein Hangar riecht schon nach Erfolg.' },
+    { passengers: 2_500, reward: 40_000, unlock: 'jets', title: '2.500 Fluggäste', praise: 'Die Stammgäste kennen jetzt die Sicherheitshinweise auswendig.' },
+    { passengers: 5_000, reward: 60_000, unlock: 'prices', title: '5.000 Fluggäste', praise: 'Jemand hat geklatscht. Nach der Landung, versteht sich.' },
+    { passengers: 7_500, reward: 70_000, unlock: 'development', title: '7.500 Fluggäste', praise: 'Die Konkurrenz liest heimlich deinen Flugplan.' },
+    { passengers: 12_000, reward: 80_000, unlock: 'hubs', title: '12.000 Fluggäste', praise: 'Dein Netz ist jetzt auf Servietten gedruckt.' },
+    { passengers: 20_000, reward: 100_000, unlock: 'finance', title: '20.000 Fluggäste', praise: 'Die Bank ruft plötzlich von selbst zurück.' },
+    { passengers: 40_000, reward: 150_000, title: '40.000 Fluggäste', praise: 'Kinder malen deine Flugzeuge in der Schule.' },
+    { passengers: 80_000, reward: 200_000, title: '80.000 Fluggäste', praise: 'Halb Europa hat schon bei dir Tomatensaft bestellt.' },
+    { passengers: 150_000, reward: 300_000, title: '150.000 Fluggäste', praise: 'Du bist jetzt offiziell ein Tycoon. Hut ab.' },
+  ],
+  // One sentence for every tool that a milestone unlocks.
+  unlockNews: {
+    airports: 'Neu: Flughafenausbau. Tippe auf eine Stadt.',
+    jets: 'Neu: Der Narrowbody mit 150 Sitzen.',
+    prices: 'Neu: Ticketpreise. Tippe auf eine Route.',
+    development: 'Neu: Airline-Entwicklung oben rechts.',
+    hubs: 'Neu: Mache eine Stadt mit 3 Routen zum Hub.',
+    finance: 'Neu: Kredit, Leasing und Unternehmenswert.',
   },
+  scenario: BERLIN_PARIS,
   scenarios: {
     scenario: BERLIN_PARIS,
     network: {
       name: 'Europanetz',
       cities: ['BER', 'LON', 'PAR'],
       aircraft: 'turboprop',
-      days: 630,
+      days: 112, // 16 weeks, about 15 minutes at 1×
+      startCash: 300_000,
       extraCities: 5,
-      passengers: [40_000, 65_000, 85_000],
-      valueTarget: 2_150_000,
+      passengers: [12_000, 25_000, 40_000],
       intro: 'Baue ein tragfähiges Netz aus Berlin, London und Paris. Weitere Städte kommen nach und nach dazu.',
       chapter: { title: 'Ein Netz für Europa', tools: 'Umsteigen und größere Flugzeuge', features: ['transfers', 'jets'] },
     },
@@ -53,32 +67,31 @@ export const CONFIG = {
       name: 'Alpenkreuz',
       cities: ['BER', 'ZRH', 'VIE', 'ROM'],
       aircraft: 'turboprop',
-      days: 721,
+      days: 154, // 22 weeks, about 20 minutes at 1×
       legacyDays: 665, // preserve the deadline of games started before v0.16
+      startCash: 450_000,
       extraCities: 6,
-      passengers: [48_000, 75_000, 100_000],
-      valueTarget: 2_250_000,
+      passengers: [15_000, 30_000, 48_000],
       intro: 'Verbinde vier Städte rund um die Alpen. Erreiche höhere Sternziele als im Europanetz.',
       chapter: {
         title: 'Drehkreuz in den Alpen', tools: 'Flughafenausbau, Hub, Finanzen und Konkurrenz',
-        features: ['transfers', 'jets', 'airports', 'finance'], financeMinute: 1,
+        features: ['transfers', 'jets', 'airports', 'finance'],
       },
     },
     transatlantic: {
       name: 'Transatlantik',
       cities: ['LON', 'JFK'],
-      days: 728,
+      days: 112,
+      startCash: 1_500_000,
       extraCities: 0,
-      opening: false,
-      passengers: [10_000, 16_000, 20_000],
-      valueTarget: 2_150_000,
+      passengers: [5_000, 9_000, 12_500],
       passengerLabel: 'Atlantik-Passagiere',
       intro: 'Verbinde London mit New York. Kaufe oder lease einen Widebody für den ersten Flug über den Atlantik.',
       chapter: {
         title: 'Über den Atlantik', tools: 'Langstrecke mit Widebody, Kauf oder Leasing',
-        features: ['transfers', 'jets', 'airports', 'finance'], financeMinute: 0,
+        features: ['transfers', 'jets', 'airports', 'finance'],
       },
-      longHaul: { weeklyDemand: 120, waitingAtStart: 190, patienceDays: 32 },
+      longHaul: { weeklyDemand: 380, waitingAtStart: 190, patienceDays: 20 },
     },
   },
   sim: {
@@ -86,7 +99,7 @@ export const CONFIG = {
     speeds: [0, 1, 2, 3],
   },
   time: {
-    secondsPerDay: 2, // real seconds per game day at 1× (5 years ≈ 60 min)
+    secondsPerDay: 8, // real seconds per game day at 1× (one week ≈ 1 minute, one year ≈ 50 minutes)
     daysPerWeek: 7,
     weeksPerYear: 52,
     startYear: 2027,
@@ -115,22 +128,15 @@ export const CONFIG = {
     autosaveSeconds: 15,
   },
   tutorial: {
-    cities: ['BER', 'LON'],
+    cities: ['BER', 'PAR'],
     steps: [
-      { event: 'start', text: 'Verbinde Städte. Passagiere wollen zur Stadt mit ihrem Symbol.' },
-      { event: 'route', text: 'Ziehe von Berlin nach London, um eine Route zu eröffnen.',
-        existingText: 'Sieh dir deine markierte Route auf der Karte an.' },
-      { event: 'selectRoute', text: 'Tippe auf die markierte Route.' },
-      { event: 'plane', text: 'Wähle ein verfügbares Flugzeug aus der Liste.' },
-      { event: 'price', text: 'Vergleiche die Ticketpreise. Bestätige eine Preisstufe für deine Route.' },
-      { event: 'passengers', text: 'Figuren und Farben zeigen die Zielstadt. Tippe auf einen Flughafen, um die genaue Zahl zu sehen.' },
-      { event: 'report', text: 'Warte auf die erste Monatsbilanz. Mit 3× läuft die Zeit schneller.',
-        readyText: 'Die Monatsbilanz ist da. Tippe oben auf das Diagramm.' },
+      { event: 'route', text: 'Ziehe mit dem Finger von {a} nach {b}. Dein Flugzeug startet sofort.' },
+      { event: 'watch', text: 'Jede Landung bringt Geld. Tippe auf eine Route oder eine Stadt, um mehr zu tun.' },
     ],
   },
   development: {
-    passengers: [1_000, 5_000, 20_000, 50_000, 100_000],
-    profitTarget: 100_000,
+    passengers: [3_000, 8_000, 20_000, 50_000, 100_000],
+    profitTarget: 400_000,
     profitPoints: 2,
     branches: [
       { name: 'Betrieb', nodes: ['fuel', 'turnaround'] },
@@ -146,7 +152,6 @@ export const CONFIG = {
       contract: { name: 'Flottenvertrag', requires: 'widebody', cost: 2, factor: 0.85, desc: 'Die wöchentlichen Flottenkosten sinken um 15 %.' },
     },
   },
-  profilePreviewWeeks: 4,
   profiles: {
     classic: { name: 'Klassisch', fare: 1, demand: 1, reputation: 1 },
     lowCost: { name: 'Billig-Airline', fare: 0.87, demand: 1.18, reputation: 1.08 },
@@ -154,18 +159,19 @@ export const CONFIG = {
   },
   economy: {
     valueHistoryWeeks: 24,
-    startCash: 2_000_000,
-    overheadPerWeek: 20_000, // legacy flat charge
-    overheadBase: 8_000,
+    startCash: 100_000, // a new airline: one turboprop in the hangar and money for the first routes
+    sandboxCash: 2_000_000, // open sandbox without a starter aircraft (tests and old saves)
+    overheadBase: 6_000,
     freeIncludedPlanes: 2,
-    overheadPerPlane: 3_000,
+    overheadPerPlane: 2_000,
     bankruptcyWarningWeeks: 12,
     loan: { amount: 400_000, termWeeks: 20, interestPerWeek: 0.004 },
     fareBase: 40, // € per passenger
     farePerKm: 0.16, // € per passenger-km
-    routeOpenCost: 100_000,
-    slotFeePerWeek: 5_000, // per route
-    bankruptWeeks: 2, // consecutive week-ends with negative cash -> bankrupt
+    routeOpenCost: 30_000,
+    routeOpenStep: 15_000, // every open route makes the next opening this much more expensive
+    slotFeePerWeek: 4_000, // per route
+    bankruptWeeks: 3, // consecutive week-ends with negative cash -> bankrupt
   },
   // Ticket price tiers per route: fare multiplier, demand multiplier, reputation per delivered passenger.
   pricing: {
@@ -204,7 +210,7 @@ export const CONFIG = {
     weeksPerMonth: 4, // the monthly report covers this many weeks
   },
   fleet: {
-    refitDays: 1,
+    refitDays: 0.25, // a moved aircraft is back in the air after two seconds
     depreciation: { newResale: 0.95, weeksToFloor: 104 },
     lease: { signingRate: 0.1, weeklyRate: 0.035, comparisonWeeks: 12 },
   },
@@ -212,63 +218,64 @@ export const CONFIG = {
     turboprop: {
       name: 'Turboprop',
       seats: 50,
-      speed: 260,
-      price: 220_000,
-      maintenancePerWeek: 4_000,
-      fuelPerKm: 1.4,
-      turnaroundDays: 0.5,
+      speed: 1100, // km per game day: Berlin–Paris takes about 6.5 seconds at 1×
+      price: 150_000,
+      maintenancePerWeek: 5_000,
+      fuelPerKm: 3,
+      turnaroundDays: 0.2,
       range: 1250,
       resale: 0.6,
     },
     narrow: {
       name: 'Narrowbody',
       seats: 150,
-      speed: 340, // km per game day
-      price: 500_000,
-      maintenancePerWeek: 10_000,
-      fuelPerKm: 3, // € per flown km
-      turnaroundDays: 0.75,
+      speed: 1500, // km per game day
+      price: 420_000,
+      maintenancePerWeek: 13_000,
+      fuelPerKm: 7.5, // € per flown km
+      turnaroundDays: 0.3,
       range: 4000,
       resale: 0.6,
     },
     widebody: {
       name: 'Widebody',
       seats: 300,
-      speed: 420,
-      price: 1_200_000,
-      maintenancePerWeek: 24_000,
-      fuelPerKm: 7,
-      turnaroundDays: 1,
+      speed: 2000,
+      price: 1_000_000,
+      maintenancePerWeek: 28_000,
+      fuelPerKm: 13,
+      turnaroundDays: 0.45,
       range: 6500,
       resale: 0.6,
       unlockYear: 2,
     },
   },
   demand: {
-    initialTurboprops: 1.6,
-    fullDemandRoutes: 3,
+    openingCrowd: 40, // passengers who wait at each end when a route opens
     // Passengers per week per direction between two connected cities:
     // base × weight(a) × weight(b) × (dist/1000)^-distExp × growth × reputation factor
-    base: 18,
+    base: 32,
     sizeWeight: { 1: 1, 2: 2, 3: 3 },
+    // Travellers per week that a city can send out at reputation 50, by city size.
+    // All routes and transfers of the city share this pool: ten routes from one city do not create ten times the demand.
+    cityPool: { 1: 200, 2: 360, 3: 600 },
     distExp: 0.4,
     minDistKm: 250,
-    growthPerYear: 0.2,
+    growthPerYear: 0.5,
     repFactorMin: 0.6, // demand multiplier at reputation 0
     repFactorMax: 1.4, // demand multiplier at reputation 100
     dailyNoise: 0.3, // ± share of random variation per day
-    arrivalsPerDay: 4,
-    rhythmicVolume: 0.95,
-    patienceDays: 10, // waiting passengers give up after this
+    arrivalsPerDay: 8, // passengers arrive once per second at 1×
+    patienceDays: 8, // waiting passengers give up after this
   },
   airports: {
     upgrades: {
-      terminal: { name: 'Terminal', price: 120_000 },
-      gates: { name: 'Gates', price: 95_000 },
-      runway: { name: 'Startbahn', price: 160_000 },
-      lounge: { name: 'Lounge', price: 85_000 },
-      marketing: { name: 'Stadtwerbung', price: 60_000, maxLevel: 1, asset: false },
-      hangar: { name: 'Wartungshangar', price: 140_000, maxLevel: 1 },
+      terminal: { name: 'Terminal', price: 90_000 },
+      gates: { name: 'Gates', price: 70_000 },
+      runway: { name: 'Startbahn', price: 120_000 },
+      lounge: { name: 'Lounge', price: 70_000 },
+      marketing: { name: 'Stadtwerbung', price: 50_000, maxLevel: 1, asset: false },
+      hangar: { name: 'Wartungshangar', price: 110_000, maxLevel: 1 },
     },
     seatsPerLevel: 100,
     baseGates: 3,
@@ -279,7 +286,7 @@ export const CONFIG = {
     hangarMaintenance: 0.20,
     hubTerminalLevel: 1,
     capacity: { 1: 120, 2: 200, 3: 320 }, // terminal seats by city size
-    overloadGraceDays: 3, // a full terminal may stay full this long before reputation suffers
+    overloadGraceDays: 4, // a full terminal may stay full this long before reputation suffers
     overloadRecoverPerDay: 0.25, // timer drains this fast once there is room again
     overloadConfirmDays: 1,
     overloadClearShare: 0.8,
@@ -289,7 +296,7 @@ export const CONFIG = {
     max: 100,
     // Service quote = happy / (happy + unhappy), smoothed over days. Reputation drifts toward a target from it:
     // quote ≤ quoteFloor → 0, quote ≥ quoteFull → 100. Scales with the size of the airline.
-    quoteFloor: 0.6,
+    quoteFloor: 0.5,
     quoteFull: 0.97,
     memory: 0.85, // daily decay of the smoothed counters (≈ last week counts most)
     driftPerDay: 0.06, // share of the gap to the target closed per day
@@ -300,8 +307,10 @@ export const CONFIG = {
   cities: {
     unlockEveryDays: 21,
     rhythm: {
-      firstDay: 7, interval: 14, announceDays: 3, connectionDays: 14,
-      reputationLoss: 2, passengersPerDay: 3,
+      firstDay: 10, interval: 21, announceDays: 3, connectionDays: 21,
+      reputationLoss: 3, // per week for every city that still has no flight after its deadline
+      connectionBonus: 25_000, // the city pays this when its first flight starts before the deadline
+      passengersPerDay: 3,
       nearby: ['AMS', 'MUC', 'VIE', 'ZRH', 'PRG', 'CPH'],
     },
     // size: 1 = S, 2 = M, 3 = L. Shape (+ hollow) is the city's symbol – passengers show their destination's symbol.

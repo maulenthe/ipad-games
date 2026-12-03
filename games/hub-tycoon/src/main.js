@@ -1,8 +1,9 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { CONFIG, GAME } from './config.js';
 import { createNewGame, step, isOver, routeById } from './sim/state.js';
-import { applyAction, routeOpeningReason } from './sim/actions.js';
-import { CITY, MAP_BOUNDS, ATLANTIC_BOUNDS, arcPoint, distanceKm, pairKey } from './sim/geo.js';
+import { applyAction, routeOpeningCost, routeOpeningReason } from './sim/actions.js';
+import { featureUnlocked } from './sim/progress.js';
+import { CITY, MAP_BOUNDS, ATLANTIC_BOUNDS, distanceKm, pairKey } from './sim/geo.js';
 import { money, int } from './sim/format.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -12,13 +13,14 @@ import { createRenderer } from './render.js';
 import { createUI, el } from './ui.js';
 import { applyCssTheme } from './theme.js';
 import { pickAirport, pickRoute } from './picking.js';
-import { routePanel, airportPanel, fleetBar, monthReport, yearReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel, routeExpansionPanel } from './panels.js';
-import { chapterIncludes, scenarioFor, scenarioIndex, scenarioOpeningMinute, scenarioProgress, openingTutorialReady, unlockedAfterScenario } from './sim/scenarios.js';
+import { routePanel, airportPanel, fleetBar, monthReport, yearReport, movePanel, acquisitionPanel, hangarPanel, developmentPanel, reputationPanel, scenarioResult, financePanel, companyPanel, pricePanel } from './panels.js';
+import { canServe } from './sim/fleet.js';
+import { scenarioFor, scenarioIndex, scenarioProgress, unlockedAfterScenario } from './sim/scenarios.js';
 import { bankruptcyWarning, companyValueBreakdown } from './sim/finance.js';
 import { rivalNotice } from './sim/competition.js';
-import { clockFactor, openingGoal } from './sim/early-game.js';
+import { openingGoal } from './sim/early-game.js';
 import { arrivalCoveredByNotice, cityArrivalText, cityNotice } from './sim/city-rhythm.js';
-import { advanceTutorial, tutorialCities, tutorialRoute, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
+import { advanceTutorial, tutorialCities, tutorialStep, tutorialSteps, tutorialTarget } from './tutorial.js';
 
 applyCssTheme();
 const canvas = document.getElementById('game');
@@ -48,13 +50,11 @@ function openAccounts(period = 'month') {
 function tutorialPaused() {
   const event = tutorialStep(meta, state)?.event;
   if (!event) return false;
-  if (!state.scenarioOpening) return state.routes.length === 0;
-  return ['start', 'route', 'selectRoute', 'plane'].includes(event)
-    && !state.planes.some((plane) => plane.route !== null);
+  return state.routes.length === 0;
 }
 
-function advance(event, routeId) {
-  if (!advanceTutorial(meta, state, event, routeId)) return;
+function advance(event) {
+  if (!advanceTutorial(meta, state, event)) return;
   saver.save(state);
   saver.saveMeta(meta);
   refreshSpeed();
@@ -62,7 +62,6 @@ function advance(event, routeId) {
 
 function resetTutorial(step) {
   meta.step = step;
-  delete meta.openingHint;
   saver.saveMeta(meta);
   refreshSpeed();
 }
@@ -126,11 +125,15 @@ function dispatch(action) {
   if (!result.ok && result.reason) ui.showToast(result.reason);
   if (result.ok && action.type === 'closeRoute') {
     select(null);
-    if (!state.routes.length && tutorialStep(meta, state)) resetTutorial(1);
+    if (!state.routes.length && tutorialStep(meta, state)) resetTutorial(0);
   }
-  if (result.ok && action.type === 'openRoute') advance('route');
-  if (result.ok && action.type === 'addPlane') advance('plane', action.routeId);
-  if (result.ok && action.type === 'setPriceTier') advance('price', action.routeId);
+  if (result.ok && action.type === 'openRoute') {
+    // A free aircraft in the hangar starts on the new route at once.
+    const route = routeById(state, result.routeId);
+    const idle = state.planes.find((plane) => plane.route === null && canServe(route, CONFIG.planes[plane.type]));
+    if (idle) applyAction(state, { type: 'assignPlane', routeId: route.id, planeId: idle.id });
+    advance('route');
+  }
   if (result.ok && action.type === 'upgradeAirport') {
     ui.showToast(CONFIG.airports.upgrades[action.kind].name + ' ausgebaut');
     updatePanels();
@@ -171,7 +174,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     refreshSpeed();
   },
-  onTutorialContinue() { advance(tutorialStep(meta, state)?.event, tutorialRoute(state)?.id); },
+  onTutorialContinue() { advance(tutorialStep(meta, state)?.event); },
   onTutorialSkip() { resetTutorial(endTutorial); },
   onTutorialRestart() { select(null); fitToCities(); resetTutorial(0); },
   onNewGame(mode, profile) { newGame(mode, profile); refreshSpeed(); },
@@ -198,7 +201,6 @@ const ui = createUI(document.getElementById('ui'), {
   onCompany() { ui.openModal(...companyPanel(state, meta.freeCompanyBest, ui.closeModal)); },
   onReputation() { ui.openModal(...reputationPanel(state, ui.closeModal)); },
   onReport() {
-    advance('report');
     seenMonth = state.lastMonth?.no ?? 0;
     ui.setReportBadge(false);
     openAccounts();
@@ -217,14 +219,13 @@ attachInput(canvas, {
     const ap = pickAirport(state, cam, x, y);
     if (ap) {
       select({ kind: 'airport', id: ap });
-      const route = tutorialRoute(state);
-      if (ap === route?.a || ap === route?.b) advance('passengers');
+      advance('watch');
       return;
     }
     const r = pickRoute(state, cam, x, y);
     if (r !== null) {
       select({ kind: 'route', id: r });
-      advance('selectRoute', r);
+      advance('watch');
       return;
     }
     select(null);
@@ -249,24 +250,10 @@ attachInput(canvas, {
     const d = view.drag;
     view.drag = null;
     if (!d?.target) return;
-    const addRoute = () => {
-      const r = dispatch({ type: 'openRoute', a: d.from, b: d.target });
-      if (!r.ok) return;
-      saver.save(state);
-      ui.closeModal();
-      if (tutorialStep(meta, state)?.event !== 'selectRoute') select({ kind: 'route', id: r.routeId });
-    };
-    // Keep the guided first route in the same gesture as its tutorial.
-    if (tutorialStep(meta, state)?.event === 'route') { addRoute(); return; }
-    const reason = routeOpeningReason(state, d.from, d.target);
-    if (reason) { ui.showToast(reason); return; }
-    ui.openDecisionModal(...routeExpansionPanel(state, d.from, d.target, {
-      addRoute, close: ui.closeModal,
-      moreFlights(id) {
-        ui.closeModal();
-        select({ kind: 'route', id });
-      },
-    }));
+    const opened = dispatch({ type: 'openRoute', a: d.from, b: d.target });
+    if (!opened.ok) return;
+    saver.save(state);
+    select({ kind: 'route', id: opened.routeId });
   },
   onPan: (dx, dy) => panBy(cam, dx, dy),
   onZoom: (x, y, f) => zoomAt(cam, x, y, f),
@@ -283,7 +270,7 @@ function updateHud(notice = cityNotice(state)) {
   const lw = state.lastWeek;
   const rep = Math.round(state.reputation);
   const warning = bankruptcyWarning(state);
-  ui.setScenario(isOver(state) ? null : scenarioProgress(state), scenarioOpeningMinute(state), notice, rivalNotice(state));
+  ui.setScenario(isOver(state) ? null : scenarioProgress(state), notice, rivalNotice(state));
   if (started && !scenarioFor(state.mode) && state.company.best > (meta.freeCompanyBest ?? 0)) {
     meta.freeCompanyBest = state.company.best;
     saver.saveMeta(meta);
@@ -304,15 +291,15 @@ function hintText() {
   if (d) {
     if (!d.target) return `Route ab ${CITY[d.from].name}: Ziehe zu einer anderen Stadt.`;
     if (!d.valid) return 'Diese Route gibt es schon';
-    return `${CITY[d.from].name} → ${CITY[d.target].name} · ${int(distanceKm(d.from, d.target))} km · Eröffnung ${money(CONFIG.economy.routeOpenCost)}`;
+    return `${CITY[d.from].name} → ${CITY[d.target].name} · ${int(distanceKm(d.from, d.target))} km · Eröffnung ${money(routeOpeningCost(state))}`;
   }
   if (view.selected) return null;
   const goal = openingGoal(state);
-  if (goal === 'route') return 'Erstes Ziel · Ziehe eine Route von Berlin nach London.';
+  if (goal === 'route') return 'Erstes Ziel · Ziehe eine Route zwischen zwei Städten.';
   if (goal === 'assign') return 'Dein Turboprop wartet im Hangar. Tippe auf die Route und setze ihn ein.';
-  if (goal === 'week') return 'Erste Woche · Beobachte die Flüge und warte auf die Wochenbilanz.';
-  if (goal === 'checkRoute') return 'Nächstes Ziel · Prüfe Auslastung und Gewinn im Routenpanel.';
-  if (goal === 'secondPlane') return 'Eine Route bringt Gewinn. Kaufe ein zweites Flugzeug, wenn du mehr Sitzplätze brauchst.';
+  if (goal === 'firstFlight') return 'Dein erster Flug ist unterwegs. Jede Landung bringt Geld in die Kasse.';
+  if (goal === 'save') return 'Nächstes Ziel · Spare ' + money(CONFIG.planes[CONFIG.earlyGame.aircraft].price) + ' für ein zweites Flugzeug.';
+  if (goal === 'secondPlane') return 'Du hast genug Geld. Ziehe eine zweite Route und setze ein zweites Flugzeug ein.';
   if (scenarioFor(state.mode) && state.planes.some((plane) => plane.route !== null)) return null;
   if (state.routes.length === 0) return 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.';
   if (!state.planes.some((p) => p.route !== null)) return 'Tippe auf deine Route. Setze dort ein Flugzeug ein.';
@@ -391,41 +378,13 @@ function updatePanels() {
   ui.setHint(state.mode === 'transatlantic' || tutorialStep(meta, state) ? null : hintText());
 }
 
-let visibleTutorialEvent = null;
 function updateTutorial() {
   const step = tutorialStep(meta, state);
-  if (step && !openingTutorialReady(state, step.event, meta.openingHint)) {
-    ui.showTutorial(null);
-    return;
-  }
-  const minute = scenarioOpeningMinute(state);
-  if (minute !== null && step && Object.hasOwn(CONFIG.scenarioOpening.tutorialMinutes, step.event)
-      && meta.openingHint?.event !== step.event) {
-    meta.openingHint = { minute, event: step.event };
-    saver.saveMeta(meta);
-  }
-  const route = tutorialRoute(state);
-  const reselect = (step?.event === 'plane' || step?.event === 'price')
-    && (view.selected?.kind !== 'route' || view.selected.id !== route?.id);
-  const target = reselect ? { route } : tutorialTarget(meta, state);
-  if (step?.event === 'passengers' && visibleTutorialEvent !== step.event && target?.cities) {
-    select(null);
-    fitToCities(target.cities, C.cityNoticeTop, C.tutorialCityBottom);
-  }
-  visibleTutorialEvent = step?.event ?? null;
-  const text = reselect ? 'Tippe auf die markierte Route, um weiterzumachen.'
-    : step?.event === 'route' && route ? step.existingText
-    : step?.event === 'route' && scenarioFor(state.mode) ? 'Ziehe von ' + CITY[tutorialCities(state)[0]].name + ' nach ' + CITY[tutorialCities(state)[1]].name + ', um deine erste Route zu eröffnen.'
-    : step?.event === 'plane' && scenarioFor(state.mode) ? 'Setze den Turboprop aus dem Hangar ein.'
-    : step?.event === 'report' && state.lastMonth ? step.readyText : step?.text;
-  let points = target?.cities?.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));
-  if (target?.route) {
-    const middle = {};
-    arcPoint(route.a, route.b, 0.5, middle);
-    points = [worldToScreen(cam, middle.x, middle.y)];
-  }
-  const canContinue = step?.event === 'start' || (step?.event === 'route' && Boolean(route));
-  ui.showTutorial(text, meta.step, target?.selector, points, canContinue, tutorialSteps(state).length);
+  const target = tutorialTarget(meta, state);
+  const [a, b] = tutorialCities(state);
+  const text = step?.text.replace('{a}', CITY[a].name).replace('{b}', CITY[b].name) ?? null;
+  const points = target?.cities.map((id) => worldToScreen(cam, CITY[id].x, CITY[id].y));
+  ui.showTutorial(text, meta.step, null, points, step?.event === 'watch', tutorialSteps(state).length);
 }
 
 function showEvents(notice) {
@@ -494,7 +453,7 @@ function openFinance(confirm) {
 }
 
 function openDevelopment() {
-  if (!chapterIncludes(state, 'airports')) return;
+  if (!featureUnlocked(state, 'development')) return;
   ui.openModal(...developmentPanel(state, {
     close: ui.closeModal,
     buy(id) {
@@ -508,7 +467,7 @@ function openDevelopment() {
 }
 
 function updateReportBadge() {
-  ui.setDevelopmentBadge(state.development.points > 0, chapterIncludes(state, 'airports'));
+  ui.setDevelopmentBadge(state.development.points > 0, featureUnlocked(state, 'development'));
   ui.setReportBadge((state.lastMonth?.no ?? 0) > seenMonth);
 }
 
@@ -536,7 +495,7 @@ function updateDev(now) {
 let uiTimer = 0;
 const loop = createLoop({
   tickRate: CONFIG.sim.tickRate,
-  getSpeed: () => tutorialPaused() ? 0 : speed * clockFactor(state),
+  getSpeed: () => tutorialPaused() ? 0 : speed,
   update: (dt) => {
     const t0 = performance.now();
     step(state, dt);
@@ -603,10 +562,9 @@ window.__smoke = () => {
   ui.closeModal();
   if (state.routes.length > 0) return;
   resetTutorial(endTutorial);
-  for (const [a, b, n] of [['LON', 'PAR', 1], ['LON', 'BER', 1], ['PAR', 'BER', 1]]) {
-    const r = dispatch({ type: 'openRoute', a, b });
-    for (let i = 0; i < n; i++) dispatch({ type: 'addPlane', routeId: r.routeId });
-  }
+  // One drawn route is enough: the starter aircraft takes off on it at once.
+  dispatch({ type: 'openRoute', a: 'BER', b: 'PAR' });
+  if (!state.planes.some((plane) => plane.route !== null)) throw new Error('The starter aircraft did not take off');
   const dt = 1 / CONFIG.sim.tickRate;
   for (let i = 0; i < 12 * state.secondsPerDay * CONFIG.sim.tickRate; i++) step(state, dt);
   select({ kind: 'route', id: state.routes[0].id });

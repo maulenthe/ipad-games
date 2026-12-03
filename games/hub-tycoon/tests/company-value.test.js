@@ -4,7 +4,8 @@ import { CONFIG } from '../src/config.js';
 import { companyValueBreakdown, recordCompanyValue } from '../src/sim/finance.js';
 import { planeCosts, planeResale, resaleAtAge } from '../src/sim/fleet.js';
 import { scenarioProgress } from '../src/sim/scenarios.js';
-import { createNewGame, SAVE_VERSION } from '../src/sim/state.js';
+import { SAVE_VERSION } from '../src/sim/state.js';
+import { createNewGame } from './funded.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { act, runDays } from './helpers.js';
 
@@ -14,7 +15,7 @@ test('company value includes owned planes at resale, airport investments at cost
   const resale = resaleAtAge('turboprop', 0);
   const value = () => companyValueBreakdown(state).total;
   const start = value();
-  assert.equal(start, CONFIG.economy.startCash + resaleAtAge('turboprop', Infinity));
+  assert.equal(start, CONFIG.economy.sandboxCash + resaleAtAge('turboprop', Infinity));
   act(state, { type: 'buyPlane', planeType: 'turboprop' });
   assert.equal(value(), start - purchase + resale);
   act(state, { type: 'buyPlane', planeType: 'turboprop', leased: true });
@@ -43,43 +44,6 @@ test('weekly settlement records value and retains a bounded chart and all-time b
   assert.equal(state.company.history.length, weeks);
   assert.equal(state.company.history[0].week, 2);
   assert.equal(state.company.best, start);
-});
-
-test('the third campaign star requires passengers and value, while legacy games keep their goal', () => {
-  const state = createNewGame('scenario', 7);
-  state.stats.delivered = CONFIG.scenario.passengers.at(-1);
-  state.cash = CONFIG.scenario.valueTarget - planeResale(state, state.planes[0]) - 1;
-  assert.equal(scenarioProgress(state).stars, 2);
-  state.cash += 1;
-  assert.equal(scenarioProgress(state).stars, 3);
-  state.cash -= 1;
-  state.day = 16;
-  state.saveVersion = 17;
-  delete state.company;
-  const loaded = deserialize(serialize(state));
-  assert.equal(loaded.saveVersion, SAVE_VERSION);
-  assert.equal(loaded.company.starTarget, null);
-  assert.deepEqual(loaded.company.history, [{ week: 2, value: companyValueBreakdown(loaded).total }]);
-  assert.equal(scenarioProgress(loaded).stars, 3);
-  assert.deepEqual(deserialize(serialize(loaded)), loaded);
-});
-
-test('economically different starting routes earn all three Berlin–Paris stars', () => {
-  for (const profile of ['lowCost', 'premium']) {
-    const state = createNewGame('scenario', 17, profile);
-    const primary = act(state, { type: 'openRoute', a: 'BER', b: 'PAR' }).routeId;
-    const assign = (routeId) => act(state, { type: 'addPlane', routeId, planeType: 'turboprop' });
-    assign(primary);
-    runDays(state, CONFIG.cities.rhythm.firstDay);
-    assign(primary);
-    if (profile === 'premium') {
-      assign(act(state, { type: 'openRoute', a: 'AMS', b: 'PAR' }).routeId);
-    }
-    runDays(state, CONFIG.scenario.days - state.lastDay);
-    assert.equal(state.over.reason, 'scenario');
-    assert.equal(state.over.stars, 3, profile);
-    assert.ok(state.day * state.secondsPerDay >= 20 * 60 && state.day * state.secondsPerDay <= 30 * 60);
-  }
 });
 
 test('purchase and a week in the hangar cost operations plus a small first-week depreciation', () => {

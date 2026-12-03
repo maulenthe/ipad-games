@@ -5,16 +5,15 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### Übergabenotiz (2026-12-02)
+### Überarbeitungs-Push „Richtung 2.0“ (CEO-Session, 2026-12-03) – Plan in Scheiben
 
-- **Stand v0.34.2.** Die Kasse zeigt die einzige Pleitewarnung. Ein Tipp öffnet die Finanzen mit derselben Prognose.
-- **Prüfung.** Der Smoke-Test vergleicht Kopfleiste und Finanzfenster. Spielstandversion 24.
-- **Als Nächstes.** Kläre das Wertziel für den dritten Stern in Berlin–Paris. Mauritz’ iPad-Spieltest und Freigabe des Umfangs stehen aus.
-
-## Als Nächstes
-
-1. **Sternziel.** Erkläre Untergrenze und Ausgabenspielraum in Berlin–Paris (QA).
-2. **Freigabe.** Mauritz entscheidet über Europa plus „Transatlantik“ und spielt auf seinem iPad.
+1. [x] **Tempo und Uhr.** Eine Uhr (8 s je Tag), schnelle Flugzeuge, kurze Bodenzeiten – v0.40.0
+2. [x] **Wirtschaft der ersten 10 Minuten.** Kleiner Start, Gewinn in Woche 1, tägliche Fixkosten, Bot-Tests (aktiv, passiv, untätig, überdehnt) – v0.40.0
+3. [x] **Staffelung.** Meilensteine schalten Ausbau, Narrowbody, Preise, Entwicklung, Hubs und Finanzen frei – v0.40.0
+4. [x] **Einstieg.** „Neues Spiel“ ohne Profilwahl, Route öffnet sofort, Flugzeug startet von selbst, Tutorial mit 2 Schritten – v0.40.0
+5. [ ] **Schlanke Kopfleiste und Panels.** Eine Hauptzahl und eine Hauptaktion je Panel, Details auf Antippen.
+6. [ ] **Liebe und Witz.** Kondensstreifen, Münzen, hüpfende Figuren, Flugzeugnamen, Städte-Sprüche.
+7. [ ] **Nachher-Messung und neues Backlog.**
 
 ## Später
 

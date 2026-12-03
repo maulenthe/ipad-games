@@ -2,9 +2,11 @@
 import { CONFIG } from '../config.js';
 import { hasDevelopment } from './development.js';
 import { distanceKm } from './geo.js';
-import { chapterIncludes } from './scenarios.js';
+import { featureUnlocked } from './progress.js';
 
 import { turnaroundFactor } from './airport.js';
+
+const AGE_EPS = 1e-6; // float drift of the accumulated day counter
 
 export function createPlane(id, type, day, leased = false) {
   return { groundSince: day, acquiredDay: null, id, type, leased, route: null, from: null, to: null,
@@ -30,7 +32,7 @@ export function resaleAtAge(type, weeksOwned) {
 export function planeResale(state, plane) {
   if (plane.leased) return 0;
   const age = plane.acquiredDay == null ? Infinity
-    : Math.floor((state.day - plane.acquiredDay) / CONFIG.time.daysPerWeek);
+    : Math.floor((state.day - plane.acquiredDay) / CONFIG.time.daysPerWeek + AGE_EPS);
   return resaleAtAge(plane.type, age);
 }
 
@@ -48,7 +50,7 @@ export function planeCosts(state, type, route = null) {
 }
 
 export function planeUnlocked(state, model) {
-  if (model !== CONFIG.planes.turboprop && !chapterIncludes(state, 'jets')) return false;
+  if (model !== CONFIG.planes.turboprop && !featureUnlocked(state, 'jets')) return false;
   if (model === CONFIG.planes.widebody && hasDevelopment(state, 'widebody')) return true;
   const daysPerYear = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
   return state.day >= ((model.unlockYear ?? 1) - 1) * daysPerYear;

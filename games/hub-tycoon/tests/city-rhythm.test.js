@@ -4,13 +4,14 @@ import { CONFIG } from '../src/config.js';
 import { arrivalCoveredByNotice, cityNotice, nextCityAnnouncement, nextConnectionNotice } from '../src/sim/city-rhythm.js';
 import { capacity, queueStatus } from '../src/sim/demand.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { createNewGame, pushEvent, SAVE_VERSION, waitingTotal } from '../src/sim/state.js';
+import { pushEvent, SAVE_VERSION, waitingTotal } from '../src/sim/state.js';
+import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
 
 const rhythm = CONFIG.cities.rhythm;
 const arrivalInterval = 1 / CONFIG.demand.arrivalsPerDay;
 
-test('Amsterdam is announced three days before week two and the next city follows two weeks later', () => {
+test('Amsterdam is announced three days before it opens and the next city follows one interval later', () => {
   const state = createNewGame('network', 17);
   const first = rhythm.firstDay;
   runDays(state, first - rhythm.announceDays - 1);
@@ -18,7 +19,7 @@ test('Amsterdam is announced three days before week two and the next city follow
   runDays(state, 1);
   assert.deepEqual(nextCityAnnouncement(state), { id: 'AMS', days: 3 });
   runDays(state, rhythm.announceDays);
-  assert.equal(state.lastDay, CONFIG.time.daysPerWeek);
+  assert.equal(state.lastDay, first);
   assert.ok(state.unlocked.includes('AMS'));
   assert.equal(state.airports.AMS.connection.due, first + rhythm.connectionDays);
   runDays(state, rhythm.interval - rhythm.announceDays);
@@ -59,6 +60,9 @@ test('city arrivals include the marker id and a version 23 save keeps every pend
   pushEvent(state, 'Kredit ausgezahlt');
   const previous = serialize(state);
   state.saveVersion = 23;
+  const savedTick = state.arrivalTick;
+  state.arrivalTick = savedTick * 4 / CONFIG.demand.arrivalsPerDay; // a real v23 save counted four arrivals per day
+  delete state.progress;
   delete arrival.cityId;
   const restored = deserialize(serialize(state));
   assert.equal(restored.saveVersion, SAVE_VERSION);
@@ -76,23 +80,30 @@ test('a bot that provides service avoids the connection penalty and flies the wa
   runDays(active, arrivalInterval);
   assert.ok(active.airports.AMS.connection, 'an empty route has no service');
   act(active, { type: 'addPlane', routeId, planeType: 'turboprop' });
+  const cashBefore = active.cash;
   runDays(active, arrivalInterval);
   assert.equal(active.airports.AMS.connection, null);
+  assert.ok(active.cash - cashBefore >= rhythm.connectionBonus - 5_000, 'the city pays a bonus for its first flight');
+  assert.ok(active.events.some(({ kind, cityId }) => kind === 'bonus' && cityId === 'AMS'));
   runDays(active, due - active.day);
-  runDays(idle, due - idle.day);
+  runDays(idle, due - idle.day - 1);
+  const before = idle.reputation;
+  runDays(idle, 1);
   assert.ok(active.stats.delivered > 0);
   assert.ok(idle.airports.AMS.connection.charged);
-  assert.equal(idle.reputation, CONFIG.reputation.start - rhythm.reputationLoss);
-  assert.equal(idle.events.filter(({ text }) => text.startsWith('Amsterdam hat')).length, 1);
+  assert.equal(idle.reputation, before - rhythm.reputationLoss);
+  const complaints = () => idle.events.filter(({ text }) => text.startsWith('Amsterdam wartet')).length;
+  assert.equal(complaints(), 1);
   runDays(idle, 1);
-  assert.equal(idle.events.filter(({ text }) => text.startsWith('Amsterdam hat')).length, 1);
+  assert.equal(complaints(), 1);
+  assert.ok(idle.airports.AMS.connection.nextCharge === due + CONFIG.time.daysPerWeek, 'the city complains again one week later');
 });
 
 test('ordinary bookings accumulate at several evenly spaced points within the same day', () => {
   const state = createNewGame('scenario', 17);
   act(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
   const berlin = state.airports.BER;
-  let previous = 0;
+  let previous = waitingTotal(berlin); // the opening crowd already waits
   for (let slice = 0; slice < CONFIG.demand.arrivalsPerDay; slice += 1) {
     runDays(state, arrivalInterval);
     const waiting = waitingTotal(berlin);
@@ -113,7 +124,7 @@ test('a terminal must stay full for one day and clears its warning below 80 perc
   assert.equal(queueStatus(airport, cap, state.rhythm).full, false);
   runDays(state, arrivalInterval);
   assert.equal(queueStatus(airport, cap, state.rhythm).full, true);
-  assert.equal(queueStatus(airport, cap, state.rhythm).overloadDaysLeft, 2);
+  assert.equal(queueStatus(airport, cap, state.rhythm).overloadDaysLeft, CONFIG.airports.overloadGraceDays - CONFIG.airports.overloadConfirmDays);
   waiting.n = Math.ceil(cap * 0.85);
   runDays(state, arrivalInterval);
   assert.equal(queueStatus(airport, cap, state.rhythm).full, true);

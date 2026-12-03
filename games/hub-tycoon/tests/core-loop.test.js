@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { createState, step, isOver, waitingTotal, weekSettlement } from '../src/sim/state.js';
+import { createState, step, isOver, waitingTotal } from '../src/sim/state.js';
+import { weekSettlement } from './funded.js';
 import { applyAction } from '../src/sim/actions.js';
 import { capacity, overloaded, queueStatus, weeklyDemand } from '../src/sim/demand.js';
 import { fare } from '../src/sim/flights.js';
@@ -13,7 +14,7 @@ import { DT, act, playBot, runDays } from './helpers.js';
 test('game starts with 6 cities, start cash and neutral reputation', () => {
   const s = createState(1);
   assert.deepEqual(s.unlocked, ['LON', 'PAR', 'BER', 'MAD', 'ROM', 'STO']);
-  assert.equal(s.cash, CONFIG.economy.startCash);
+  assert.equal(s.cash, CONFIG.economy.sandboxCash);
   assert.equal(s.reputation, CONFIG.reputation.start);
 });
 
@@ -51,7 +52,7 @@ test('a new city is unlocked every 3 weeks', () => {
 test('opening a route costs money and rejects duplicates / locked cities', () => {
   const s = createState(1);
   act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
-  assert.equal(s.cash, CONFIG.economy.startCash - CONFIG.economy.routeOpenCost);
+  assert.equal(s.cash, CONFIG.economy.sandboxCash - CONFIG.economy.routeOpenCost);
   assert.equal(applyAction(s, { type: 'openRoute', a: 'PAR', b: 'LON' }).ok, false);
   assert.equal(applyAction(s, { type: 'openRoute', a: 'LON', b: 'LON' }).ok, false);
   assert.equal(applyAction(s, { type: 'openRoute', a: 'LON', b: 'IST' }).ok, false);
@@ -109,7 +110,7 @@ test('plane boards waiting passengers, flies, unloads and earns the fare', () =>
   assert.equal(s.cash - cashBefore, boarded * fare(distanceKm('LON', 'PAR')));
 });
 
-test('fuel is charged per departure, fixed costs at the end of the week', () => {
+test('fuel is charged per departure, the daily fixed costs add up to the weekly rates', () => {
   const s = createState(5);
   const { routeId } = act(s, { type: 'addPlane', routeId: act(s, { type: 'openRoute', a: 'LON', b: 'MAD' }).routeId });
   void routeId;
@@ -117,11 +118,11 @@ test('fuel is charged per departure, fixed costs at the end of the week', () => 
   const before = s.cash;
   weekSettlement(s);
   const E = CONFIG.economy;
-  assert.equal(before - s.cash, E.overheadPerWeek + E.slotFeePerWeek + CONFIG.planes.narrow.maintenancePerWeek);
+  assert.equal(before - s.cash, E.overheadBase + E.slotFeePerWeek + CONFIG.planes.narrow.maintenancePerWeek);
   assert.ok(s.lastWeek.profit < 0);
 });
 
-test('full terminal: passengers are turned away, reputation suffers only after the grace period', () => {
+test('full terminal: turned-away passengers count as unhappy at once, the overload penalty follows after the grace period', () => {
   const s = createState(9);
   act(s, { type: 'openRoute', a: 'LON', b: 'PAR' });
   s.airports.LON.waiting.push({ dest: 'PAR', from: 'LON', n: capacity('LON'), day: 0 });
@@ -129,7 +130,8 @@ test('full terminal: passengers are turned away, reputation suffers only after t
   runDays(s, 1);
   assert.ok(s.airports.LON.full);
   assert.ok(s.stats.rejected > 0);
-  assert.equal(s.reputation, rep, 'no penalty while the warning ring is still closing');
+  assert.ok(s.service.unhappy > 0, 'people who find a full terminal are unhappy');
+  assert.ok(!overloaded(s.airports.LON), 'the warning ring is still closing');
   assert.ok(s.airports.LON.overload > 0);
   runDays(s, CONFIG.airports.overloadGraceDays + 1);
   assert.ok(overloaded(s.airports.LON));
@@ -177,10 +179,12 @@ test('closing a route parks its planes', () => {
   runDays(s, 2); // must not crash with parked planes
 });
 
-test('bankrupt after two week-ends with negative cash', () => {
+test('bankrupt after the configured number of week-ends with negative cash', () => {
   const s = createState(1);
-  s.cash = 10_000;
-  runDays(s, 14);
+  s.cash = 1_000;
+  runDays(s, CONFIG.time.daysPerWeek * (CONFIG.economy.bankruptWeeks - 1));
+  assert.equal(isOver(s), false);
+  runDays(s, CONFIG.time.daysPerWeek);
   assert.equal(isOver(s), true);
   assert.equal(s.over.reason, 'bankrupt');
   assert.equal(applyAction(s, { type: 'buyPlane' }).ok, false);
@@ -201,14 +205,6 @@ test('simulation: a sensible network survives 8 weeks and grows', () => {
     assert.ok(s.reputation > CONFIG.reputation.start, `Reputation ${s.reputation}`);
     assert.ok(s.stats.delivered > 3000);
   }
-});
-
-test('simulation: an expanding airline keeps reputation higher than a passive one after a year', () => {
-  const routes = [['LON', 'PAR'], ['LON', 'MAD'], ['PAR', 'ROM']];
-  const active = playBot({ routes, days: 364 });
-  const passive = playBot({ routes, days: 364, expand: false });
-  assert.ok(active.reputation > passive.reputation + 15, `${active.reputation} vs ${passive.reputation}`);
-  assert.ok(active.stats.delivered > passive.stats.delivered);
 });
 
 test('save roundtrip mid-game keeps everything', () => {

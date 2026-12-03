@@ -9,7 +9,8 @@ import { planeCosts } from '../src/sim/fleet.js';
 import { updatePlanes } from '../src/sim/flights.js';
 import { airportUpgradeEffect, investmentForecasts } from '../src/sim/investments.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { createState, monthSettlement, SAVE_VERSION, weekSettlement } from '../src/sim/state.js';
+import { createState, monthSettlement, SAVE_VERSION } from '../src/sim/state.js';
+import { weekSettlement } from './funded.js';
 import { act } from './helpers.js';
 
 function prepareRoute(state) {

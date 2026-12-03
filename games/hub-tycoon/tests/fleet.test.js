@@ -6,7 +6,8 @@ import { planeCosts, resaleAtAge, seatsPerWeek } from '../src/sim/fleet.js';
 import { bankruptcyForecast, weeklyLeasing } from '../src/sim/finance.js';
 import { onboard, updatePlanes } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
-import { createState, routeById, weekSettlement, SAVE_VERSION } from '../src/sim/state.js';
+import { createState, routeById, SAVE_VERSION } from '../src/sim/state.js';
+import { weekSettlement } from './funded.js';
 import { migrate } from '../src/sim/migrate.js';
 
 const firstDayYearTwo = CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear;
@@ -23,6 +24,8 @@ function add(state, routeId, planeType) {
   assert.equal(result.ok, true, result.reason);
   return state.planes.find((p) => p.id === result.planeId);
 }
+
+CONFIG.demand.openingCrowd = 0; // these tests count single passengers
 
 test('lease costs match the route and company reports and stop after return', () => {
   const state = createState(3);
@@ -207,7 +210,7 @@ test('Mixed fleet uses actual seats and speed for capacity and the model fuel co
   assert.equal(route.week.seats, 500);
   assert.equal(route.week.fuel, [turboprop, narrow, widebody].reduce(
     (total, model) => total + Math.round(dist * model.fuelPerKm), 0));
-  const dayFraction = 0.25;
+  const dayFraction = 0.1;
   updatePlanes(state, dayFraction);
   assert.deepEqual(planes.map((p) => p.t), [turboprop, narrow, widebody].map((model) =>
     dayFraction * model.speed / dist));

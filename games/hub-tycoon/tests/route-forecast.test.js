@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { routeById, createNewGame } from '../src/sim/state.js';
+import { routeById } from '../src/sim/state.js';
+import { createNewGame } from './funded.js';
 import { priceForecast } from '../src/sim/route-forecast.js';
 import { weeklyLeaseFee } from '../src/sim/fleet.js';
 import { act } from './helpers.js';

@@ -8,7 +8,9 @@ import { modelSeatsPerWeek } from '../src/sim/fleet.js';
 import { distanceKm } from '../src/sim/geo.js';
 import { priceForecast } from '../src/sim/route-forecast.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { createNewGame, SAVE_VERSION, weekSettlement } from '../src/sim/state.js';
+import { SAVE_VERSION } from '../src/sim/state.js';
+import { weekSettlement } from './funded.js';
+import { createNewGame } from './funded.js';
 import { act, runDays } from './helpers.js';
 
 const C = CONFIG.competition;

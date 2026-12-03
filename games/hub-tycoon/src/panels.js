@@ -15,9 +15,10 @@ import { money, int } from './sim/format.js';
 
 import { developmentReason, hasDevelopment } from './sim/development.js';
 import { upgradePrice } from './sim/airport.js';
-import { bankruptcyCause, companyValueBreakdown, loanPayment, routeProfit, usesFreePlayOverhead, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
-import { chapterIncludes, chapterRestriction } from './sim/scenarios.js';
-import { developmentImpacts, fleetForecast, hubForecast, priceForecast, routeExpansionForecast, weeklyRouteMarket } from './sim/route-forecast.js';
+import { bankruptcyCause, companyValueBreakdown, loanPayment, routeProfit, weeklyLeasing, weeklyOverhead } from './sim/finance.js';
+import { chapterIncludes } from './sim/scenarios.js';
+import { featureRestriction, featureUnlocked } from './sim/progress.js';
+import { developmentImpacts, fleetForecast, hubForecast, priceForecast, weeklyRouteMarket } from './sim/route-forecast.js';
 import { rivalNotice, rivalOnRoute, rivalPrice } from './sim/competition.js';
 import { airportUpgradeEffect, investmentForecasts } from './sim/investments.js';
 
@@ -50,8 +51,8 @@ const models = Object.entries(CONFIG.planes);
 const routeName = (r) => `${CITY[r.a].name} – ${CITY[r.b].name}`;
 
 function fleetOptions(state, route = null) {
-  const leaseAvailable = !chapterRestriction(state, 'finance');
-  return models.filter(([type]) => type === 'turboprop' || chapterIncludes(state, 'jets')).map(([type, model]) => {
+  const leaseAvailable = featureUnlocked(state, 'finance');
+  return models.filter(([type]) => type === 'turboprop' || featureUnlocked(state, 'jets')).map(([type, model]) => {
     const idle = route && state.planes.some((p) => p.route === null && p.type === type);
     const inRange = !route || canServe(route, model);
     const unlocked = planeUnlocked(state, model);
@@ -230,7 +231,7 @@ export function routePanel(state, routeId, ctx) {
   const upcoming = rivalNotice(state);
   const rivalWeeks = upcoming && pairKey(r.a, r.b) === pairKey(upcoming.a, upcoming.b) ? upcoming.weeks : null;
   const weeklySeats = seatsPerWeek(r, planes, state);
-  const priceLock = chapterRestriction(state, 'finance');
+  const priceLock = featureRestriction(state, 'prices');
   const key = JSON.stringify([r.id, fleet.map((p) => [p.id, p.type, p.leased, p.pending?.id, p.refit, p.canMove]),
     options, wAB, wBA, lw, ctx.confirmClose, demand, weeklySeats, state.development.upgrades, r.tier, monthNo, monthly, priceLock, rival, rivalWeeks, diverted]);
   const build = () => {
@@ -301,39 +302,6 @@ function hubComparison(state, city) {
     row('Umsteige-Nachfrage / Wo.', `${int(transfers)} → ${int(nextTransfers)}`));
 }
 
-export function routeExpansionPanel(state, a, b, { addRoute, moreFlights, close }) {
-  const { openingCost, first, alternative } = routeExpansionForecast(state, a, b);
-  const delta = alternative ? alternative.plan.after.profit - alternative.plan.before.profit : null;
-  return [
-    el('h2', {}, 'Streckenausbau vergleichen'),
-    el('p', { class: 'muted' }, 'Schätzung für Direktflüge. Wochenwerte enthalten Betriebskosten der Route.'),
-    el('div', { class: 'profile-cards route-choices' },
-      el('section', {},
-        el('h3', {}, 'Neue Route'),
-        el('strong', {}, routeName({ a, b })),
-        row('Eröffnung heute', money(openingCost)),
-        first ? el('div', {},
-          row(`${first.leased ? 'Leasingstart' : 'Flugzeug heute'} · ${CONFIG.planes[first.type].name}`, money(first.today)),
-          row('Direktnachfrage / Wo.', int(first.after.demand)),
-          row('Sitzplätze / Wo.', int(first.after.seats)),
-          row('Routenergebnis / Wo.', money(first.after.profit), first.after.profit < 0 ? 'bad' : 'good'),
-          first.today + openingCost > state.cash ? el('p', { class: 'muted' }, 'Für das Flugzeug fehlt Geld.') : null)
-          : el('p', { class: 'muted' }, 'Kein verfügbares Flugzeug erreicht das Ziel. Die Route bleibt zunächst ohne Flüge.'),
-        el('button', { class: 'btn wide accent', onclick: addRoute }, 'Route eröffnen')),
-      el('section', {},
-        el('h3', {}, 'Mehr Takt'),
-        alternative ? el('div', {},
-          el('strong', {}, routeName(alternative.route)),
-          row(`${alternative.plan.leased ? 'Leasingstart' : 'Flugzeug heute'} · ${CONFIG.planes[alternative.plan.type].name}`, money(alternative.plan.today)),
-          row('Direktnachfrage / Wo.', int(alternative.plan.after.demand)),
-          row('Sitzplätze / Wo.', `${int(alternative.plan.before.seats)} → ${int(alternative.plan.after.seats)}`),
-          row('Zusätzlich / Wo.', signed(delta, money), delta < 0 ? 'bad' : 'good'),
-          el('button', { class: 'btn wide', onclick: () => moreFlights(alternative.route.id) }, 'Zur bestehenden Route'))
-          : el('p', { class: 'muted' }, 'Ab diesem Flughafen lässt sich derzeit keine bestehende Route verstärken.'))),
-    el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
-  ];
-}
-
 function terminalStages(city, upgrades) {
   return el('div', { class: 'terminal-stages', 'aria-label': 'Terminal-Ausbaustufen' },
     ...[1, 2, 3].map(level => {
@@ -400,8 +368,8 @@ export function airportPanel(state, id, ctx) {
   const routes = state.routes.filter((r) => r.a === id || r.b === id);
   const hub = state.hubs.includes(id);
   const A = CONFIG.airports;
-  const airportLock = chapterRestriction(state, 'airports');
-  const flightHint = chapterIncludes(state, 'jets') ? 'Setze mehr oder größere Flugzeuge ein.' : 'Setze mehr Flugzeuge ein.';
+  const airportLock = featureRestriction(state, 'airports');
+  const flightHint = featureUnlocked(state, 'jets') ? 'Setze mehr oder größere Flugzeuge ein.' : 'Setze mehr Flugzeuge ein.';
   const fullHint = flightHint + (airportLock ? '' : ' Du kannst auch das Terminal ausbauen.');
   const canHub = routes.length >= N.hubMinRoutes && ap.upgrades.terminal >= A.hubTerminalLevel;
   const forecasts = airportLock ? {} : investmentForecasts(state, id);
@@ -557,10 +525,7 @@ export function monthReport(state, ctx) {
     row('Slotgebühren', `−${money(t.slots)}`),
     t.hubs ? row('Hub-Gebühren', `−${money(t.hubs)}`) : null,
     row('Verwaltung', `−${money(t.overhead)}`),
-    el('p', { class: 'muted' }, usesFreePlayOverhead(state)
-      ? `Die Grundgebühr deckt ${CONFIG.economy.freeIncludedPlanes} Flugzeuge ab. Für jedes weitere Flugzeug zahlst du einen Beitrag.`
-      : state.profile === 'classic' ? 'Die Airline zahlt eine feste Verwaltungspauschale.'
-        : 'Die Verwaltung berechnet einen Grundbetrag und einen Beitrag pro Flugzeug.'),
+    el('p', { class: 'muted' }, `Die Grundgebühr deckt ${CONFIG.economy.freeIncludedPlanes} Flugzeuge ab. Für jedes weitere Flugzeug zahlst du einen Beitrag.`),
     t.loanInterest ? row('Kreditzinsen', money(-t.loanInterest)) : null,
     t.loanPrincipal ? row('Kredit getilgt', money(t.loanPrincipal)) : null,
     row(t.profit < 0 ? 'Verlust' : 'Gewinn', money(t.profit), t.profit < 0 ? 'bad total' : 'good total'),
@@ -755,7 +720,7 @@ function financeWarning(state, forecast, showRoute) {
 export function financePanel(state, { confirm, forecast, request, close, showRoute }) {
   const { amount, termWeeks, interestPerWeek } = CONFIG.economy.loan;
   const loan = state.loanBalance;
-  const restriction = chapterRestriction(state, 'finance');
+  const restriction = featureRestriction(state, 'finance');
   const leasing = weeklyLeasing(state);
   const payment = loanPayment(loan || amount);
   return [

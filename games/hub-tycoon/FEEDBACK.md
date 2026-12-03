@@ -1,7 +1,7 @@
 # Auftragseingang
 
-> **PAUSIERT seit 2026-12-03 (Gesellschafter).** Keine Entwicklung, keine neuen Aufträge. Offene Aufträge unten ruhen.
-> Alle Agenten arbeiten an Supply Line (siehe `STUDIO_REPORT.md`).
+> **In Vorbereitung als Spiel 2 – keine geplanten Läufe (Gesellschafter, 2026-12-03).** Der große Überarbeitungs-Push vom 03.12. ist gelaufen (v0.40+).
+> Bis Supply Line im Store ist oder Mauritz es anders entscheidet, arbeitet kein geplanter Agent an Hub Tycoon. Richtung: `VISION.md` → „Richtung 2.0“. Nächste Schritte: `BACKLOG.md`.
 
 Hier landen Wünsche und Anforderungen von Gesellschafter (Mauritz) und CEO – jederzeit, auch während eine Session läuft.
 Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → „Auftragseingang“).
@@ -9,6 +9,12 @@ Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → 
 Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
+
+- [ ] [SOFORT] (Gesellschafter, 2026-12-03) **Hub Tycoon wird Spiel 2: großer Überarbeitungs-Push.** „Alles da und viele tolle Mechanismen, aber die Balance ist komplett off. Das Flugzeug fliegt viel zu langsam – man fragt sich, wozu man es gekauft hat. Mehr Action, liebevoll, so etwas wie Mini Metro. Die Ausbaumöglichkeiten sind toll, es muss beim Spielen nur mehr Spaß machen: erst aktiv spielen, später mit mehr Geld tolle Sachen kaufen. Nicht ganz so kompliziert. Liebevoller, spielbarer, witziger. Bitte den kompletten Code überarbeiten.“ Zielbild: `VISION.md` → „Richtung 2.0“.
+  - [x] Tempo und Uhr → erledigt in v0.40.0 (Berlin–Paris 6,4 s statt 102 s).
+  - [x] Balance der ersten 10 Minuten mit Bot-Tests → erledigt in v0.40.0.
+  - [x] Staffelung über Meilensteine, Start ohne Profilwahl, Tutorial mit 2 Schritten → erledigt in v0.40.0.
+  - [ ] Schlanke Panels, Liebe und Witz, Mittelspiel → `BACKLOG.md` (HT-101 ff.).
 
 - [ ] [NORMAL] (QA, 2026-12-02) Alpenkreuz v0.34.1, 1180 × 820, nach dem Start und nach dem Neuladen: Die Zielkarte oben in der Mitte (ca. 310 × 180 px) verdeckt Berlin, meinen Startort. Alle drei Routen enden unter der Karte. Ich sehe weder die Stadt noch ihre Wartenden. Erwartung: Mein Hub ist immer sichtbar. Vorschlag: Die Startkamera lässt oben Platz für die Zielkarte (wie beim Bau-Panel). Oder die Zielkarte klappt nach dem Start auf eine Zeile zusammen (Name, Passagiere, Sterne) und öffnet sich beim Tippen.
 - [ ] [NORMAL] (Art, 2026-12-02) Befund: Stadt-Panel London, 1180 × 820 (v0.34.1). Der Ausbau zeigt drei Terminal-Karten und vier Zeilen mit Einzelbildern. Ich sehe meinen Flughafen nie als Ganzes. Ein Kauf ändert nur eine Zahl. Erwartung: Jeder Ausbau verändert sichtbar das Bild meines Flughafens. Vorschlag: Oben im Panel steht ein Flughafen-Bild (etwa 300 × 170 px). Die Grundplatte zeichnet Canvas: flache isometrische Platte mit runden Ecken, Beton #d9dcdf, Kontur #2b2d31, dünne gelbe Rollwege, schmaler Grasrand. `airport-apron.png` nicht verwenden (Hintergrund weiß statt transparent). Darauf steht das Terminal der aktuellen Stufe (`airport-terminal-1`, `-2-v2`, `-3-v2`). Gebaute Ausbauten stehen an festen Plätzen: `airport-runway-v2` vorn, `airport-gates` links, `airport-lounge-v2` rechts, `airport-hangar` hinten. Stufe 2 und 3 zeigen eine kleine Stufenmarke (Punkte). Ungebaute Plätze zeigen einen gestrichelten Umriss. Beim Kauf erscheint das Teil mit kurzer Einblendung (höchstens 300 ms). Fehlt ein Bild, zeichnet Canvas einen einfachen Block.

@@ -6,25 +6,31 @@ import { pairKey } from './geo.js';
 import { emptyRouteStats, planesOnRoute, routeById } from './state.js';
 import { money } from './format.js';
 import { onboard } from './flights.js';
-import { chapterIncludes, chapterRestriction } from './scenarios.js';
+import { featureRestriction, featureUnlocked } from './progress.js';
 import { canServe, createPlane, placePlane, planeCosts, planeResale, planeUnlocked } from './fleet.js';
 
 import { upgradePrice } from './airport.js';
-import { capacity } from './demand.js';
+import { addWaiting, capacity } from './demand.js';
 import { waitingTotal } from './state.js';
 import { recordYearRoute } from './year-report.js';
 
 const fail = (reason) => ({ ok: false, reason });
 
 
+/** Every open route makes the next one more expensive: a wide network needs a plan. */
+export function routeOpeningCost(state) {
+  const E = CONFIG.economy;
+  return E.routeOpenCost + state.routes.length * E.routeOpenStep;
+}
+
 export function routeOpeningReason(state, a, b) {
   if (!state.unlocked.includes(a) || !state.unlocked.includes(b)) return 'Stadt noch nicht erschlossen';
   if (a === b) return 'Start und Ziel sind gleich';
   const key = pairKey(a, b);
   if (state.routes.some((r) => pairKey(r.a, r.b) === key)) return 'Diese Route gibt es schon';
-  const models = chapterIncludes(state, 'jets') ? Object.values(CONFIG.planes) : [CONFIG.planes.turboprop];
+  const models = featureUnlocked(state, 'jets') ? Object.values(CONFIG.planes) : [CONFIG.planes.turboprop];
   if (!models.some((model) => canServe({ a, b }, model))) return 'Zu weit für unsere Flugzeuge';
-  const cost = CONFIG.economy.routeOpenCost;
+  const cost = routeOpeningCost(state);
   if (state.cash < cost) return `Zu wenig Geld (Route kostet ${money(cost)})`;
   return null;
 }
@@ -32,7 +38,7 @@ export function routeOpeningReason(state, a, b) {
 function openRoute(state, { a, b }) {
   const reason = routeOpeningReason(state, a, b);
   if (reason) return fail(reason);
-  const cost = CONFIG.economy.routeOpenCost;
+  const cost = routeOpeningCost(state);
   state.cash -= cost;
   const used = new Set(state.routes.map((r) => r.colorIndex));
   let colorIndex = 0;
@@ -43,7 +49,18 @@ function openRoute(state, { a, b }) {
     tier: 'normal', week: emptyRouteStats(), month: emptyRouteStats(), lastWeek: null, totalPax: 0,
   };
   state.routes.push(route);
+  welcomeCrowd(state, a, b);
+  welcomeCrowd(state, b, a);
   return { ok: true, routeId: route.id };
+}
+
+/** The first passengers already wait when a route opens, so the first flight is not empty. */
+function welcomeCrowd(state, from, to) {
+  const airport = state.airports[from];
+  if (airport.connection) return;
+  const room = capacity(from, state) - waitingTotal(airport);
+  const n = Math.min(CONFIG.demand.openingCrowd, Math.max(0, room));
+  if (n > 0) addWaiting(airport, to, to, n, state.lastDay);
 }
 
 function closeRoute(state, { routeId }) {
@@ -72,9 +89,9 @@ function buyPlane(state, { planeType = 'narrow', leased = false }) {
   if (!Object.hasOwn(CONFIG.planes, planeType)) return fail('Unbekannter Flugzeugtyp');
   if (typeof leased !== 'boolean') return fail('Wähle Kauf oder Leasing.');
   const T = CONFIG.planes[planeType];
-  const restriction = T === CONFIG.planes.turboprop ? null : chapterRestriction(state, 'jets');
+  const restriction = T === CONFIG.planes.turboprop ? null : featureRestriction(state, 'jets');
   if (restriction) return fail(restriction);
-  const leaseRestriction = leased ? chapterRestriction(state, 'finance') : null;
+  const leaseRestriction = leased ? featureRestriction(state, 'finance') : null;
   if (leaseRestriction) return fail(leaseRestriction);
   if (!planeUnlocked(state, T)) return fail(`${T.name} ist über Airline-Entwicklung oder ab Jahr ${T.unlockYear} verfügbar`);
   const { purchase, signing } = planeCosts(state, planeType);
@@ -206,7 +223,7 @@ function takeLoan(state) {
 
 const HANDLERS = { takeLoan, buyDevelopment, upgradeAirport, openRoute, closeRoute, buyPlane, assignPlane, addPlane, movePlane, unassignPlane, sellPlane, setPriceTier, makeHub };
 const REQUIRED_FEATURE = {
-  setPriceTier: 'finance', takeLoan: 'finance', upgradeAirport: 'airports', makeHub: 'airports', buyDevelopment: 'airports',
+  setPriceTier: 'prices', takeLoan: 'finance', upgradeAirport: 'airports', makeHub: 'hubs', buyDevelopment: 'development',
 };
 
 export function applyAction(state, action) {
@@ -214,7 +231,7 @@ export function applyAction(state, action) {
   const h = action && Object.hasOwn(HANDLERS, action.type) ? HANDLERS[action.type] : null;
   if (!h) return fail(`Unbekannte Aktion: ${action?.type}`);
   if (Object.hasOwn(REQUIRED_FEATURE, action.type)) {
-    const reason = chapterRestriction(state, REQUIRED_FEATURE[action.type]);
+    const reason = featureRestriction(state, REQUIRED_FEATURE[action.type]);
     if (reason) return fail(reason);
   }
   return h(state, action);

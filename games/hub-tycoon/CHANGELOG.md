@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.40.0 · 2026-12-03 · Richtung 2.0: schnelle Flüge, neuer Start
+
+- **Flugzeuge fliegen schnell.** Berlin–Paris dauert jetzt etwa 6 Sekunden statt 100. Eine Woche dauert etwa eine Minute. Alle Kapitel und das freie Spiel nutzen dieselbe Uhr.
+- **Sofort Betrieb.** Ziehe eine Route. Dein Turboprop startet von selbst. An beiden Städten warten schon die ersten Passagiere.
+- **Neue Wirtschaft.** Du startest klein mit 100 Tsd. € und einem Turboprop. Die erste Woche bringt Gewinn. Das zweite Flugzeug kaufst du nach 2 bis 3 Minuten.
+- **Meilensteine.** 100, 500, 1.000 Passagiere und mehr: Jeder Meilenstein bringt Geld, ein Lob und oft ein neues Werkzeug (Ausbau, Narrowbody, Preise, Entwicklung, Hubs, Finanzen).
+- **Weniger Fenster.** Der Start fragt kein Airline-Profil mehr ab. Eine neue Route öffnet ohne Vergleichsfenster. Das Tutorial hat 2 Schritte.
+- **Neue Städte lohnen sich.** Der erste Flug vor der Frist bringt 25 Tsd. €. Eine Stadt ohne Flug kostet nach der Frist jede Woche Reputation.
+- **Fixkosten laufen täglich.** Ein Kauf kann die Wochenrechnung nicht mehr ins Minus drücken. Pleite bist du erst nach 3 Wochen im Minus.
+- **Netz mit Plan.** Jede weitere Route kostet bei der Eröffnung mehr. Eine Stadt hat eine begrenzte Zahl Reisender, die sich auf ihre Routen verteilen.
+- Kapitelziele sind neu berechnet. Der dritte Stern braucht nur noch Passagiere. Alte Spielstände laufen mit den neuen Regeln weiter.
+
 ## v0.34.2 · 2026-12-02 · Eine klare Pleitewarnung
 
 - Die Kasse zeigt die aktuelle Zahl der Wochen bis zur Pleite. Ein roter Rahmen und ein Pfeil kennzeichnen den Knopf.

@@ -1,40 +1,35 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { advanceTutorial, tutorialStep, tutorialTarget } from '../src/tutorial.js';
+import { createNewGame } from '../src/sim/state.js';
+import { advanceTutorial, tutorialCities, tutorialStep, tutorialSteps, tutorialTarget } from '../src/tutorial.js';
 
-test('the tutorial follows the first route and waits for a real monthly report', () => {
-  const state = createState(17);
+test('the tutorial has two short steps: draw the first route, then watch the first flight', () => {
+  const state = createNewGame('free', 1);
   const meta = { step: 0 };
-  const advance = (event, routeId) => advanceTutorial(meta, state, event, routeId);
-  assert.equal(advance('route'), false);
-  assert.equal(advance('start'), true);
-  assert.equal(advance('route'), false);
-  assert.deepEqual(tutorialTarget(meta, state), { cities: ['BER', 'LON'] });
-  const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'LON' });
-  assert.equal(advance('route'), true);
-  assert.equal(advance('selectRoute', routeId + 1), false);
-  assert.equal(advance('selectRoute', routeId), true);
-  assert.equal(advance('plane', routeId), true);
-  assert.equal(advance('price', routeId), true);
-  assert.equal(advance('passengers'), true);
-  assert.equal(advance('report'), false);
-  state.lastMonth = { no: 1 };
-  assert.equal(advance('report'), true);
-  assert.equal(meta.step, CONFIG.tutorial.steps.length);
+  assert.deepEqual(tutorialSteps(state).map(step => step.event), ['route', 'watch']);
+  for (const { text } of CONFIG.tutorial.steps) {
+    const sentences = text.split(/(?<=[.!?])\s+/);
+    assert.ok(sentences.length <= 2, text);
+    assert.ok(sentences.every(sentence => sentence.split(/\s+/).length <= 20), text);
+  }
+  assert.deepEqual(tutorialTarget(meta, state), { cities: tutorialCities(state) });
+  assert.equal(advanceTutorial(meta, state, 'route'), false, 'the step needs a route');
+  assert.ok(applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' }).ok);
+  assert.equal(advanceTutorial(meta, state, 'watch'), false, 'steps advance in order');
+  assert.equal(advanceTutorial(meta, state, 'route'), true);
+  assert.equal(tutorialStep(meta, state).event, 'watch');
+  assert.equal(tutorialTarget(meta, state), null);
+  assert.equal(advanceTutorial(meta, state, 'watch'), true);
   assert.equal(tutorialStep(meta, state), null);
 });
 
-test('Berlin–Paris ends the tutorial after inspecting passengers, ahead of the monthly report', () => {
-  const state = createState(17, 'scenario');
-  const { routeId } = applyAction(state, { type: 'openRoute', a: 'BER', b: 'PAR' });
-  assert.ok(routeId);
-  const meta = { step: 4 };
-  assert.equal(tutorialStep(meta, state).event, 'passengers');
-  assert.match(tutorialStep(meta, state).text, /Monatsbilanz/);
-  assert.equal(advanceTutorial(meta, state, 'passengers'), true);
-  assert.equal(tutorialStep(meta, state), null);
-  assert.equal(state.lastMonth, null);
+test('chapters guide to their own first cities and the Atlantic chapter has no tutorial', () => {
+  assert.deepEqual(tutorialCities(createNewGame('free', 1)), CONFIG.tutorial.cities);
+  assert.deepEqual(tutorialCities(createNewGame('alpine', 1)), CONFIG.scenarios.alpine.cities.slice(0, 2));
+  assert.deepEqual(tutorialSteps(createNewGame('transatlantic', 1)), []);
+  const over = createNewGame('free', 1);
+  over.over = { reason: 'bankrupt', day: 1 };
+  assert.equal(tutorialStep({ step: 0 }, over), null);
 });

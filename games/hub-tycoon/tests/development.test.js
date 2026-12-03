@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
-import { createState, SAVE_VERSION, weekSettlement } from '../src/sim/state.js';
+import { createState, SAVE_VERSION } from '../src/sim/state.js';
+import { weekSettlement } from './funded.js';
 import { recordPassengers } from '../src/sim/development.js';
 import { updatePlanes } from '../src/sim/flights.js';
 import { distanceKm } from '../src/sim/geo.js';
@@ -49,7 +50,7 @@ test('weekly accounts grant points only at a profitable year end', () => {
   const { profitTarget, profitPoints } = CONFIG.development;
   const { daysPerWeek, weeksPerYear } = CONFIG.time;
   s.day = daysPerWeek * (weeksPerYear - 1);
-  s.week.revenue = profitTarget + CONFIG.economy.overheadPerWeek * 2;
+  s.week.revenue = profitTarget + CONFIG.economy.overheadBase * 2;
   weekSettlement(s);
   assert.equal(s.development.points, 0);
   s.day += daysPerWeek;

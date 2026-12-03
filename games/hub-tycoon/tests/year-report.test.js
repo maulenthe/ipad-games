@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { companyValueBreakdown } from '../src/sim/finance.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
-import { createState, SAVE_VERSION, weekSettlement } from '../src/sim/state.js';
+import { createState, SAVE_VERSION } from '../src/sim/state.js';
+import { weekSettlement } from './funded.js';
 import { act } from './helpers.js';
 
 function open(state, a, b) {
@@ -28,7 +29,7 @@ test('year-to-date totals include the registered costs and company value', () =>
   }
   const { year } = state;
   assert.equal(year.revenue, 38_000);
-  assert.equal(year.costs, 6000 + 2 * (CONFIG.economy.overheadPerWeek + CONFIG.economy.slotFeePerWeek));
+  assert.equal(year.costs, 6000 + 2 * (CONFIG.economy.overheadBase + CONFIG.economy.slotFeePerWeek));
   assert.equal(year.routes[route.id].revenue, 38_000);
   assert.equal(year.routes[route.id].costs, 6000 + 2 * CONFIG.economy.slotFeePerWeek);
   assert.equal(year.startValue, initialValue);

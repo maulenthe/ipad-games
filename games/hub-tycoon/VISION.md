@@ -1,5 +1,34 @@
 # Hub Tycoon – Spezifikation
 
+## Richtung 2.0 (Gesellschafter, 2026-12-03) – gilt vor allen Abschnitten darunter
+
+> Feedback von Mauritz: „Alles da, tolle Mechanismen, aber die Balance ist komplett off. Das Flugzeug fliegt viel zu langsam. Mehr Action, liebevoll, wie Mini Metro.
+> Erst aktiv spielen, später mit mehr Geld tolle Sachen kaufen. Nicht ganz so kompliziert. Liebevoller, spielbarer, witziger.“
+> Hub Tycoon wird voraussichtlich Spiel 2 des Studios im App Store.
+
+**Zielbild: „Mini Metro mit Flugzeugen und Herz.“**
+
+1. **Die ersten 60 Sekunden.** Der Spieler zieht eine Route. Ein Flugzeug hebt sofort ab. Passagiere steigen sichtbar ein und aus. Geld fliegt sichtbar in die Kasse.
+2. **Tempo.** Eine kurze Strecke (Berlin–Paris) dauert bei 1× 5 bis 8 Sekunden. Ein Umlauf dauert unter 20 Sekunden. Eine Woche dauert etwa 1 Minute. Es gibt eine Uhr für alle Modi.
+3. **Aktives Spielen.** Der Kern: Routen ziehen, Flugzeuge einsetzen und verschieben, auf Warteschlangen reagieren. Ziel: alle 10 bis 20 Sekunden eine kleine Entscheidung.
+4. **Positive erste 10 Minuten.** Gewinn in Woche 1. Zweites Flugzeug nach 2 bis 5 Minuten. Erster Ausbau nach etwa 10 Minuten. Keine Pleite-Warnung bei normalem Spiel.
+   Untätigkeit verliert langsam. Überdehnung (viele Routen, wenige Flugzeuge) ist die Gefahr.
+5. **Drei Verben am Anfang:** verbinden, Flugzeug einsetzen, ausbauen. Alle anderen Systeme kommen über **Meilensteine** (Passagiere), je mit einem Satz Erklärung:
+   1.000 Ausbau · 2.500 Narrowbody · 5.000 Ticketpreise · 7.500 Airline-Entwicklung · 12.000 Hubs · 20.000 Finanzen (Kredit, Leasing, Unternehmenswert).
+6. **Schlanke Panels.** Je Panel eine Hauptzahl und eine Hauptaktion. Details auf Antippen (`STANDARDS.md` §4a).
+7. **Liebe und Witz.** Kleine Animationen (Start, Landung, Kondensstreifen, Figuren, Münzen). Kurze, witzige Texte (Städte, Flugzeugnamen, Meilensteine). Lesbarkeit geht vor Effekten. 60 FPS bleibt Pflicht.
+8. **Tycoon-Tiefe bleibt, aber später.** Größere Flugzeuge, Terminals, Gates, Lounge, Hangar, Hubs, Preise, Leasing, Kredit und Konkurrenz sind Belohnungen für Fortschritt.
+
+**Was dieser Abschnitt überschreibt:**
+
+- „Ruhiger Start“ (Version 1.0, Punkt 2) und die langsame Uhr der Kapitel (30 s je Tag): gestrichen. Eine Uhr: 8 s je Tag.
+- Wahl des Airline-Profils vor dem Start (Punkt 5): entfällt am Start. Profile bleiben im Code für alte Spielstände. Eine spätere Wahl steht im Backlog.
+- Vergleichsfenster beim Streckenausbau (Punkt 5): entfällt. Die Eröffnung zeigt ihren Preis beim Ziehen.
+- Dritter Stern über den Unternehmenswert (Punkt 3 und 7): entfällt. Sterne zählen Passagiere.
+- Freischaltung im freien Spiel über Kapitel und Spielminuten (Punkt 4): ersetzt durch Meilensteine. Kapitel behalten ihre festen Werkzeuge.
+- Wirtschaft (§4) und Flotte (§5): neue Werte in `src/config.js`. Fixkosten laufen täglich. Jede weitere Route kostet mehr. Städte haben einen begrenzten Vorrat an Reisenden.
+- Partiedauer: Kapitel dauern 7 bis 20 Minuten. Das freie Spiel bleibt offen.
+
 > Festgelegt mit dem Gesellschafter am 2026-11-29. Entwicklungstempo: normal (Fokus des Studios liegt zuerst auf Supply Line).
 
 ## Version 1.0

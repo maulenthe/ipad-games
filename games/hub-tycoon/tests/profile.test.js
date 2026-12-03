@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, createState, SAVE_VERSION, step } from '../src/sim/state.js';
+import { createState, SAVE_VERSION, step } from '../src/sim/state.js';
+import { createNewGame } from './funded.js';
 import { fare } from '../src/sim/flights.js';
 import { weeklyDemand } from '../src/sim/demand.js';
 import { act, DT, runDays } from './helpers.js';

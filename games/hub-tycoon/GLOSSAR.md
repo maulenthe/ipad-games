@@ -9,7 +9,10 @@ Feste Begriffe im Spiel und in der Doku. Verwende jeden Begriff nur in dieser Be
 | **Route** | Feste Verbindung zwischen zwei Städten. Du eröffnest sie per Ziehen. Kostet eine **Eröffnungsgebühr** und eine **Slotgebühr** pro Woche. |
 | **Flugzeug** | Fliegt eine Route hin und her. Typen: **Turboprop** (50 Sitze), **Narrowbody** (150 Sitze), **Widebody** (300 Sitze). |
 | **Reichweite** | Größte Distanz, die ein Flugzeugtyp auf einer Route fliegen kann. |
-| **Umrüstung** | Wartezeit von einem Spieltag nach dem Wechsel auf eine andere Route. |
+| **Umrüstung** | Kurze Wartezeit (2 Sekunden bei 1×) nach dem Wechsel auf eine andere Route. |
+| **Meilenstein** | Eine Zahl beförderter Passagiere. Bringt Geld, ein Lob und im freien Spiel oft ein neues Werkzeug. |
+| **Reisenden-Vorrat** | Zahl der Reisenden, die eine Stadt pro Woche losschickt. Alle Routen der Stadt teilen sich diesen Vorrat. |
+| **Erster Flug** | Der erste Flug zu einer neuen Stadt. Vor der Frist bringt er einen Bonus. Nach der Frist kostet die Stadt jede Woche Reputation. |
 | **Hangar** | Hier stehen Flugzeuge ohne Route. Wartung und Leasingrate laufen weiter. |
 | **Leasing** | Vertrag mit Startgebühr und Wochenrate. Die Rückgabe im Hangar beendet die Rate. Du erhältst dabei kein Geld. |
 | **Terminal** | Wartebereich eines Flughafens. Hat eine feste **Kapazität** (Plätze). |

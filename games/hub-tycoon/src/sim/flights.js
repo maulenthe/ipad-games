@@ -6,6 +6,7 @@ import { noteHappy, noteUnhappy, pushEvent, routeAdd, routeById } from './state.
 import { isHub, nextHop } from './network.js';
 import { addWaiting } from './demand.js';
 import { legFuelCost, placePlane } from './fleet.js';
+import { milestoneText, recordMilestones } from './progress.js';
 
 /** Ticket price for one passenger over distKm at a price tier. */
 export function fare(distKm, tier = 'normal', profile = 'classic') {
@@ -98,7 +99,10 @@ function arrive(state, plane) {
   state.week.transfers += transferred;
   state.stats.delivered += delivered;
   const earned = delivered > 0 ? recordPassengers(state) : 0;
-  if (earned > 0) pushEvent(state, 'Passagier-Meilenstein: +' + earned + ' Entwicklungspunkt' + (earned > 1 ? 'e.' : '.'));
+  if (earned > 0) pushEvent(state, 'Neue Idee im Büro: +' + earned + ' Entwicklungspunkt' + (earned > 1 ? 'e.' : '.'));
+  if (delivered > 0) {
+    for (const step of recordMilestones(state)) pushEvent(state, milestoneText(step, state.progress.gated), undefined, 'milestone');
+  }
   if (route) {
     routeAdd(route, 'pax', deplaned);
     routeAdd(route, 'revenue', revenue);

@@ -1,0 +1,157 @@
+// Player bots for the first minutes of a new airline (not a test file itself).
+// Time is measured in real seconds at 1×, the way a player experiences it.
+import { CONFIG } from '../src/config.js';
+import { createNewGame, isOver, step, waitingTotal } from '../src/sim/state.js';
+import { applyAction, routeOpeningCost } from '../src/sim/actions.js';
+import { upgradePrice } from '../src/sim/airport.js';
+import { capacity, weeklyDemand } from '../src/sim/demand.js';
+import { canServe, seatsPerWeek } from '../src/sim/fleet.js';
+import { distanceKm, pairKey } from '../src/sim/geo.js';
+
+const DT = 1 / CONFIG.sim.tickRate;
+const THINK_SECONDS = 2; // the bot looks at the map every two seconds
+const STARTER = CONFIG.earlyGame.aircraft;
+
+function waitingOn(state, route) {
+  let n = 0;
+  for (const [from, to] of [[route.a, route.b], [route.b, route.a]]) {
+    for (const group of state.airports[from].waiting) if (group.next === to) n += group.n;
+  }
+  return n;
+}
+
+function planesOn(state, route) {
+  return state.planes.filter(plane => plane.route === route.id);
+}
+
+/** Share of the weekly demand that the current aircraft of a route can carry. */
+function coverage(state, route) {
+  const demand = weeklyDemand(state, route.a, route.b, route.tier) + weeklyDemand(state, route.b, route.a, route.tier);
+  return seatsPerWeek(route, planesOn(state, route), state) / Math.max(1, demand);
+}
+
+function bestNewRoute(state) {
+  const exists = new Set(state.routes.map(route => pairKey(route.a, route.b)));
+  const connected = new Set(state.routes.flatMap(route => [route.a, route.b]));
+  let best = null;
+  for (const a of state.unlocked) {
+    for (const b of state.unlocked) {
+      if (a >= b || exists.has(pairKey(a, b))) continue;
+      if (connected.size && !connected.has(a) && !connected.has(b)) continue;
+      if (!canServe({ a, b }, CONFIG.planes[STARTER])) continue;
+      // A city without any route comes first, then the strongest market.
+      const fresh = !connected.has(a) || !connected.has(b) ? 1 : 0;
+      const score = fresh * 1e6 + weeklyDemand(state, a, b) - distanceKm(a, b) / 100;
+      if (!best || score > best.score) best = { a, b, score };
+    }
+  }
+  return best;
+}
+
+function neediestRoute(state, type) {
+  let best = null;
+  for (const route of state.routes) {
+    if (!canServe(route, CONFIG.planes[type])) continue;
+    const need = waitingOn(state, route) / CONFIG.planes[type].seats - 2 * planesOn(state, route).length;
+    const empty = planesOn(state, route).length === 0 ? 1000 : 0;
+    const score = empty + need - coverage(state, route) * 2;
+    if (!best || score > best.score) best = { route, score };
+  }
+  return best;
+}
+
+/** A sensible player: connect, fill routes, add aircraft where people wait, relieve full terminals. */
+function activeTurn(state, log) {
+  const act = (action, note) => {
+    const result = applyAction(state, action);
+    if (result.ok) log.push({ ...note, type: action.type });
+    return result;
+  };
+  const price = CONFIG.planes[STARTER].price;
+  const routeCost = routeOpeningCost(state);
+  const reserve = 10_000;
+  if (!state.routes.length) {
+    const first = bestNewRoute(state);
+    if (first) act({ type: 'openRoute', a: first.a, b: first.b }, {});
+  }
+  const idle = state.planes.find(plane => plane.route === null);
+  if (idle) {
+    const target = neediestRoute(state, idle.type);
+    if (target) { act({ type: 'assignPlane', routeId: target.route.id, planeId: idle.id }, {}); return; }
+  }
+  for (const city of state.unlocked) {
+    const airport = state.airports[city];
+    if (!airport.full) continue;
+    const cost = upgradePrice(city, airport.upgrades, 'terminal');
+    if (cost !== null && state.cash >= cost + routeCost && act({ type: 'upgradeAirport', city, kind: 'terminal' }, {}).ok) return;
+  }
+  // Grow: every existing route is covered -> open the best new route, otherwise add an aircraft where people wait.
+  const weakest = state.routes.reduce((low, route) => Math.min(low, coverage(state, route)), Infinity);
+  const candidate = bestNewRoute(state);
+  if (candidate && weakest >= 0.6 && state.cash >= price + routeCost + reserve) {
+    const opened = act({ type: 'openRoute', a: candidate.a, b: candidate.b }, {});
+    if (opened.ok) act({ type: 'addPlane', routeId: opened.routeId, planeType: STARTER }, {});
+    return;
+  }
+  if (state.cash >= price + reserve) {
+    const target = neediestRoute(state, STARTER);
+    if (target && coverage(state, target.route) < 1.1) act({ type: 'addPlane', routeId: target.route.id, planeType: STARTER }, {});
+  }
+}
+
+/** A passive player opens the first route, sets the starter aircraft and never acts again. */
+function passiveTurn(state, log) {
+  if (state.routes.length) return;
+  activeTurn(state, log);
+}
+
+/** A greedy player opens every possible route at once and spreads too few aircraft. */
+function overstretchedTurn(state, log) {
+  for (;;) {
+    const candidate = bestNewRoute(state);
+    if (!candidate || state.cash < routeOpeningCost(state)) break;
+    if (!applyAction(state, { type: 'openRoute', a: candidate.a, b: candidate.b }).ok) break;
+    log.push({ type: 'openRoute' });
+  }
+  const idle = state.planes.find(plane => plane.route === null);
+  if (idle && state.routes.length) applyAction(state, { type: 'assignPlane', routeId: state.routes[0].id, planeId: idle.id });
+}
+
+const TURNS = { active: activeTurn, passive: passiveTurn, overstretched: overstretchedTurn, idle: () => {} };
+
+/**
+ * Play `seconds` of real time at 1×. Returns the state, the cash at the end of every minute,
+ * the list of bot actions with their time and the first time each event happened.
+ */
+export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode = 'free' } = {}) {
+  const state = createNewGame(mode, seed);
+  const turn = TURNS[strategy];
+  const log = [];
+  const cashByMinute = [];
+  const first = { landing: null, profitWeek: null, secondPlane: null, upgrade: null };
+  const startCash = state.cash;
+  let seen = 0;
+  const steps = Math.round(seconds / DT);
+  const think = Math.round(THINK_SECONDS / DT);
+  const minute = Math.round(60 / DT);
+  for (let i = 0; i < steps && !isOver(state); i++) {
+    const t = i * DT;
+    if (i % think === 0) {
+      turn(state, log);
+      for (; seen < log.length; seen++) {
+        log[seen].t = t;
+        if (log[seen].type === 'upgradeAirport' && first.upgrade === null) first.upgrade = t;
+      }
+      if (first.secondPlane === null && state.planes.filter(plane => plane.route !== null).length >= 2) first.secondPlane = t;
+    }
+    step(state, DT);
+    if (first.landing === null && state.week.revenue + (state.lastWeek?.revenue ?? 0) > 0) first.landing = t;
+    if (first.profitWeek === null && state.lastWeek && state.lastWeek.profit > 0) first.profitWeek = t;
+    if ((i + 1) % minute === 0) cashByMinute.push(Math.round(state.cash));
+  }
+  return { state, log, cashByMinute, first, startCash };
+}
+
+export function terminalLoad(state) {
+  return Math.max(...state.unlocked.map(id => waitingTotal(state.airports[id]) / capacity(id, state)));
+}

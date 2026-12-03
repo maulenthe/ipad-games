@@ -3,7 +3,6 @@ import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
 import { int, money } from './sim/format.js';
 import { CITY } from './sim/geo.js';
-import { profileForecast } from './sim/route-forecast.js';
 import { destinationColor } from './shapes.js';
 import { arrivalCoveredByNotice } from './sim/city-rhythm.js';
 
@@ -80,7 +79,6 @@ export function createUI(root, handlers) {
     onclick: () => handlers.onSpeed(paused ? runningSpeed : rates[(rates.indexOf(runningSpeed) + 1) % rates.length]) },
   runningSpeed + '×');
   const bar = el('div', { class: 'hud-bar' },
-    el('div', { class: 'hud-title' }, GAME.title, el('span', { class: 'hud-ver' }, ` v${GAME.version}`)),
     el('div', { class: 'hud-resources' }, resources),
     el('div', { class: 'hud-right' },
       el('button', { class: 'btn report-btn', id: 'report-btn', 'aria-label': 'Monatsbilanz', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
@@ -166,77 +164,39 @@ export function createUI(root, handlers) {
         el('div', { class: 'home-intro' },
           el('h1', {}, GAME.title),
           menuArt(),
-          el('p', {}, 'Starte zwischen Berlin und Paris. Im freien Spiel baust du dein Netz über Europa.'),
+          el('p', {}, 'Ziehe Routen, schicke Flugzeuge los und bringe Europa zum Abheben.'),
           ...(started ? [el('p', { class: 'home-progress' }, progress)] : [])),
         el('div', { class: 'home-actions' },
           ...(canResume ? [menuButton('Weiterspielen', closeModal, true)] : []),
-          menuButton('Kampagne', openScenarios, !canResume),
-          menuButton('Freies Spiel', () => confirmNewGame('free')),
+          menuButton('Neues Spiel', () => confirmNewGame('free'), !canResume),
+          menuButton('Kampagne', openScenarios),
           menuButton('Anleitung', openHelp),
           menuButton('Einstellungen', openSettings))),
     );
     modal.firstElementChild.classList.add('home-panel');
   }
 
-  function chooseProfile(mode) {
-    const profiles = ['lowCost', 'premium'].map(id => ({ id, ...profileForecast(mode, id) }));
-    const signed = change => `${change > 0 ? '+' : change < 0 ? '−' : ''}${int(Math.abs(change))} %`;
-    const result = value => el('dd', { class: value < 0 ? 'quote-loss' : 'quote-gain' }, money(value));
-    const cards = profiles.map(({ id, price, demand, seats, profit, secondPlane, outlook }) => {
-      const profile = CONFIG.profiles[id];
-      const change = Math.round(outlook.demandChange);
-      const potential = Math.round(outlook.potentialChange);
-      const effect = change === 0 ? 'Nachfrage im Startnetz unverändert' : `Nachfrage durch Ruf ${signed(change)}`;
-      return el('section', {},
-        el('h3', {}, profile.name),
-        el('p', { class: 'profile-advantage' }, icon(id === 'lowCost' ? 'pax' : 'cash', 18),
-          id === 'lowCost' ? 'Mehr Buchungen' : 'Mehr Erlös je Ticket'),
-        el('dl', {},
-          el('dt', {}, 'Ticketpreis'), el('dd', {}, int(price) + ' €'),
-          el('dt', {}, 'Direktnachfrage / Wo.'), el('dd', {}, int(demand)),
-          el('dt', {}, 'Sitze mit 1 Flugzeug / Wo.'), el('dd', {}, int(seats)),
-          el('dt', {}, 'Ergebnis mit 1 Flugzeug / Wo.'), result(profit),
-          ...(secondPlane ? [el('dt', {}, 'Mit 2 Flugzeugen / Wo.'), result(secondPlane.profit)] : [])),
-        el('div', { class: 'profile-outlook' },
-          el('b', {}, `Nach ${CONFIG.profilePreviewWeeks} Wochen mit 1 Flugzeug`),
-          el('div', {}, 'Ruf ', el('strong', {}, `${int(outlook.startReputation)} → ${int(outlook.reputation)}`)),
-          el('progress', { max: CONFIG.reputation.max, value: outlook.reputation, 'aria-label': `Ruf nach ${CONFIG.profilePreviewWeeks} Wochen` }),
-          el('span', {}, effect),
-          change !== potential ? el('small', {}, `${signed(potential)} ohne Startlimit`) : null),
-        menuButton(profile.name + ' starten', () => {
-          closeModal();
-          handlers.onNewGame(mode, id);
-        }, true));
-    });
-    const { a, b, type, secondPlane } = profiles[0];
-    showMenuPanel(el('h2', {}, 'Airline-Profil wählen'),
-      el('p', { class: 'muted' }, `${CITY[a].name} – ${CITY[b].name} mit ${CONFIG.planes[type].name}. Schätzung zum Standardpreis ohne Verwaltungskosten.`),
-      secondPlane ? el('p', { class: 'muted profile-cost' }, `Zweites Flugzeug kostet ${money(secondPlane.cost)}.`) : null,
-      el('div', { class: 'profile-cards' }, ...cards), menuButton('Abbrechen', openMenu));
-    modal.firstElementChild.classList.add('decision-panel');
-  }
-
   function confirmNewGame(mode) {
-    const { canResume } = handlers.sessionInfo();
-    if (!canResume) { chooseProfile(mode); return; }
+    const start = () => { closeModal(); handlers.onNewGame(mode, 'classic'); };
+    if (!handlers.sessionInfo().canResume) { start(); return; }
     showMenuPanel(
-      el('h2', {}, mode === 'free' ? 'Freies Spiel beginnen?' : 'Kapitel beginnen?'),
+      el('h2', {}, mode === 'free' ? 'Neues Spiel beginnen?' : 'Kapitel beginnen?'),
       el('p', {}, 'Der aktuelle Spielstand wird ersetzt.'),
-      menuButton('Profil wählen', () => chooseProfile(mode), true),
+      menuButton('Neu beginnen', start, true),
       menuButton('Abbrechen', openMenu),
     );
   }
 
   function openScenarios() {
     const { unlockedScenario } = handlers.sessionInfo();
-    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, secondsPerDay, passengers, passengerLabel = 'Passagiere', valueTarget, intro, chapter }], index) =>
+    const choices = Object.entries(CONFIG.scenarios).map(([mode, { name, days, passengers, passengerLabel = 'Passagiere', valueTarget, intro, chapter }], index) =>
       el('section', { class: index <= unlockedScenario ? 'chapter-ready' : 'chapter-locked' },
         el('div', { class: 'chapter-label' }, icon(index <= unlockedScenario ? 'plane' : 'lock', 16),
           'Kapitel ' + (index + 1) + ' · ' + chapter.title),
         el('h3', {}, name),
         el('p', {}, intro),
         el('p', { class: 'chapter-tools' }, chapter.tools),
-        el('p', { class: 'muted' }, 'Ca. ' + Math.round(days * (secondsPerDay ?? CONFIG.time.secondsPerDay) / CONFIG.scenarioOpening.secondsPerMinute) + ' Min. bei 1×'),
+        el('p', { class: 'muted' }, 'Ca. ' + Math.round(days * CONFIG.time.secondsPerDay / 60) + ' Min. bei 1×'),
         el('ul', { class: 'scenario-targets' }, ...passengers.map((count, index) =>
           el('li', {}, (index + 1) + ' ' + (index ? 'Sterne' : 'Stern') + ' · ' + int(count) + ' ' + passengerLabel,
             index === passengers.length - 1 && valueTarget ? el('small', {}, ' + ' + money(valueTarget) + ' Unternehmenswert') : null))),
@@ -254,6 +214,7 @@ export function createUI(root, handlers) {
       started ? menuButton('Tutorial neu starten', () => { closeModal(); handlers.onTutorialRestart(); }) : null,
       started ? menuButton('Spielstand exportieren', openExport) : null,
       menuButton('Spielstand importieren', openImport),
+      el('p', { class: 'muted' }, GAME.title + ' v' + GAME.version),
       menuButton(handlers.debugEnabled() ? 'FPS-Anzeige ausschalten' : 'FPS-Anzeige einschalten', () => {
         handlers.onToggleDev();
         openSettings();
@@ -266,16 +227,13 @@ export function createUI(root, handlers) {
     const line = (icon, text) => el('div', { class: 'help-row' }, el('span', { class: 'help-icon' }, icon), el('span', {}, text));
     showMenuPanel(
       el('h2', {}, 'So spielst du'),
-      line('1', 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route.'),
-      line('2', 'Tippe auf eine Route. Wähle einen Flugzeugtyp mit passender Reichweite.'),
-      line('✈', 'Tippe neben einem Flugzeug auf „Verschieben“. Wähle eine andere Route in Reichweite.'),
-      line('3', 'Die Symbole an einer Stadt sind wartende Passagiere. Das Symbol zeigt ihre Zielstadt. 1 Symbol = 10 Passagiere.'),
-      line('4', 'Der dunkle Ring zeigt, wie voll das Terminal ist. Ist es voll, schließt sich ein roter Ring. Danach sinkt die Reputation.'),
-      line('★', 'Die Reputation folgt deiner Service-Quote: Wie viele Passagiere kommen an, wie viele geben auf?'),
-      line('5', 'Bei Reputation 0 oder 2 Wochen mit negativem Kontostand ist das Spiel vorbei.'),
-      line('6', 'Alle 3 Wochen erscheint eine neue Stadt.'),
-      line('7', 'Passagiere steigen bis zu 1-mal um. Baue das Terminal aus. Ab 3 Routen kannst du einen Hub einrichten. Umsteiger am Hub bringen Bonus-Erlös.'),
-      line('8', 'Wähle pro Route einen Ticketpreis. Das Diagramm-Symbol oben öffnet die Monatsbilanz.'),
+      line('1', 'Ziehe mit dem Finger von Stadt zu Stadt. So eröffnest du eine Route. Ein freies Flugzeug startet sofort.'),
+      line('2', 'Tippe auf eine Route. Setze dort weitere Flugzeuge ein oder verschiebe sie.'),
+      line('3', 'Die Figuren an einer Stadt warten auf ihren Flug. Das Symbol zeigt ihre Zielstadt.'),
+      line('4', 'Ein roter Rahmen bedeutet: Das Terminal ist voll. Setze mehr Flugzeuge ein oder baue das Terminal aus.'),
+      line('★', 'Meilensteine bringen Geld und neue Werkzeuge: Ausbau, größere Flugzeuge, Preise, Hubs und Finanzen.'),
+      line('5', 'Neue Städte warten auf ihren ersten Flug. Der erste Flug vor der Frist bringt einen Bonus.'),
+      line('6', 'Bei Reputation 0 oder ' + CONFIG.economy.bankruptWeeks + ' Wochen mit negativer Kasse ist das Spiel vorbei.'),
       menuButton('Zurück', openMenu),
     );
   }
@@ -386,14 +344,14 @@ export function createUI(root, handlers) {
         return el('span', { class: className }, ...content);
       }));
     },
-    setScenario(progress, minute, city, rival) {
+    setScenario(progress, city, rival) {
       if (arrivalCoveredByNotice(city, toastCityId)) {
         toast.classList.remove('show');
         toast.replaceChildren();
         clearTimeout(toastTimer);
         toastCityId = undefined;
       }
-      const key = JSON.stringify([progress, minute, city, rival]);
+      const key = JSON.stringify([progress, city, rival]);
       if (objectiveKey === key) return;
       objectiveKey = key;
       objective.classList.toggle('hidden', !progress && !city && !rival);
@@ -402,8 +360,6 @@ export function createUI(root, handlers) {
       objective.classList.toggle('with-goals', Boolean(progress));
       objective.classList.toggle('with-value', Boolean(progress?.valueTarget));
       objective.classList.toggle('with-atlantic', Boolean(progress?.passengerLabel));
-      const opening = Boolean(progress) && Number.isInteger(minute);
-      objective.classList.toggle('opening', opening);
       const notice = city ? cityNoticeButton(city, handlers.onCityNotice) : null;
       const arrival = rival ? el('button', { class: 'btn rival-notice', onclick: () => handlers.onRivalNotice(rival) },
         icon('plane', 17), el('span', { class: 'rival-notice-route' }, el('strong', {}, CONFIG.competition.name + ' plant'),
@@ -426,11 +382,6 @@ export function createUI(root, handlers) {
         el('progress', { max: target, value: delivered, 'aria-label': 'Fortschritt zum Sternziel' }),
         valueTarget ? el('p', { class: 'value-objective' }, '3. Stern · ' + money(value) + ' / ' + money(valueTarget)) : null,
         advice ? el('p', { class: 'value-objective' }, advice) : null,
-        opening ? el('div', { class: 'opening-meter' },
-          el('span', {}, 'Ruhiger Start · ' + (minute + 1) + ' / ' + CONFIG.scenarioOpening.minutes + ' Min.'),
-          el('span', { class: 'opening-ticks', 'aria-hidden': 'true' },
-            ...Array.from({ length: CONFIG.scenarioOpening.minutes }, (_, index) =>
-              el('i', { class: index <= minute ? 'current' : '' })))) : null,
       ];
       objective.replaceChildren(...[...details, notice, arrival].filter(Boolean));
     },

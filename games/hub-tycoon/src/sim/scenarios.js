@@ -14,29 +14,7 @@ export function chapterRestriction(state, feature) {
     const availableIn = Object.values(CONFIG.scenarios).find((scenario) => scenario.chapter.features.includes(feature));
     return 'Verfügbar ab ' + availableIn.name + '.';
   }
-  if (state.chapterRules && feature === 'finance') {
-    const minute = scenarioOpeningMinute(state);
-    if (minute !== null && minute < scenarioFor(state.mode).chapter.financeMinute) {
-      return 'Finanzen folgen nach der ersten Spielminute.';
-    }
-  }
   return null;
-}
-
-export const scenarioOpeningSeconds = CONFIG.scenarioOpening.minutes * CONFIG.scenarioOpening.secondsPerMinute;
-
-export function scenarioOpeningMinute(state) {
-  if (!state.scenarioOpening) return null;
-  const elapsed = state.day * state.secondsPerDay;
-  if (elapsed + 1e-6 >= scenarioOpeningSeconds) return null;
-  return Math.floor((elapsed + 1e-6) / CONFIG.scenarioOpening.secondsPerMinute);
-}
-
-export function openingTutorialReady(state, event, previousHint) {
-  const firstMinute = CONFIG.scenarioOpening.tutorialMinutes[event];
-  const minute = scenarioOpeningMinute(state);
-  if (minute === null || firstMinute === undefined) return true;
-  return minute >= firstMinute && (!previousHint || previousHint.event === event || previousHint.minute < minute);
 }
 
 export function scenarioProgress(state) {

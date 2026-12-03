@@ -8,17 +8,18 @@ import { updatePlanes } from './flights.js';
 
 import { createDevelopment, recordProfit } from './development.js';
 import { createPlane, planeCosts } from './fleet.js';
-import { scenarioFor, scenarioOpeningMinute, scenarioProgress } from './scenarios.js';
+import { scenarioFor, scenarioProgress } from './scenarios.js';
 import { newUpgrades } from './airport.js';
 import { initCompany, loanPayment, recordCompanyValue, routeProfit, weakestRoute, weeklyOverhead } from './finance.js';
 
 import { initYearReport, settleYearWeek } from './year-report.js';
+import { createProgress } from './progress.js';
 
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
-  return { revenue: 0, loungeRevenue: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
+  return { revenue: 0, bonus: 0, loungeRevenue: 0, fuel: 0, maintenance: 0, leasing: 0, slots: 0, hubs: 0, overhead: 0, loanInterest: 0, loanPrincipal: 0, delivered: 0, gaveUp: 0, rejected: 0, transfers: 0 };
 }
 
 export function emptyRouteStats() {
@@ -42,7 +43,6 @@ export function createNewGame(mode = 'free', seed = Date.now(), profile = 'class
 
 export function createState(seed = Date.now(), mode = 'free', quietStart = false, profile = 'classic') {
   const scenario = scenarioFor(mode);
-  const secondsPerDay = scenario?.secondsPerDay ?? CONFIG.time.secondsPerDay;
   const startingCities = scenario?.cities ?? (quietStart ? CONFIG.earlyGame.cities : null);
   const unlocked = startingCities ? [...startingCities] : CITIES.slice(0, CONFIG.cities.startCount).map(c => c.id);
   const aircraft = scenario?.aircraft ?? (quietStart ? CONFIG.earlyGame.aircraft : null);
@@ -58,17 +58,17 @@ export function createState(seed = Date.now(), mode = 'free', quietStart = false
     rng: seedRng(seed),
     tick: 0,
     day: 0, // game days since start (float)
-    secondsPerDay,
-    scenarioOpening: Boolean(scenario && scenario.opening !== false),
+    secondsPerDay: CONFIG.time.secondsPerDay,
     chapterRules: Boolean(scenario),
-    gentleDemand: quietStart || Boolean(scenario),
     rhythm,
     arrivalTick: 0,
     scenarioEndDay: scenario?.days ?? null,
     lastDay: 0, // last processed whole day
-    cash: CONFIG.economy.startCash,
+    cash: scenario?.startCash ?? (quietStart ? CONFIG.economy.startCash : CONFIG.economy.sandboxCash),
     loanBalance: 0,
     development: createDevelopment(),
+    // Sandbox states (no starter aircraft) have no milestone ladder.
+    progress: quietStart || scenario ? createProgress(0, !scenario) : null,
     reputation: CONFIG.reputation.start,
     service: { happy: 0, unhappy: 0 }, // smoothed counters for the service quote
     unlocked,
@@ -104,9 +104,10 @@ export function isOver(state) {
   return state.over !== null;
 }
 
-export function pushEvent(state, text, cityId) {
+export function pushEvent(state, text, cityId, kind) {
   const event = { id: state.nextEventId++, day: state.day, text };
   if (cityId) event.cityId = cityId;
+  if (kind) event.kind = kind;
   state.events.push(event);
   if (state.events.length > 20) state.events.shift();
 }
@@ -125,32 +126,61 @@ export function waitingTotal(airport) {
   return n;
 }
 
+/** One day's share of a weekly amount. Seven shares add up to the exact weekly amount. */
+export function dailyShare(weekly, day) {
+  const { daysPerWeek } = CONFIG.time;
+  const share = Math.floor(weekly / daysPerWeek);
+  return day % daysPerWeek === 0 ? weekly - share * (daysPerWeek - 1) : share;
+}
+
+/**
+ * Fixed costs run every day (maintenance, leasing, slots, hubs, administration).
+ * A purchase can therefore never spend money that the week-end bill still needs.
+ */
+export function chargeFixedCosts(state) {
+  const E = CONFIG.economy;
+  const w = state.week;
+  const day = state.lastDay;
+  let total = 0;
+  for (const p of state.planes) {
+    const route = p.route !== null ? routeById(state, p.route) : null;
+    const { maintenance, leaseWeek } = planeCosts(state, p.type, route);
+    const upkeep = dailyShare(maintenance, day);
+    const rent = p.leased ? dailyShare(leaseWeek, day) : 0;
+    w.maintenance += upkeep;
+    w.leasing += rent;
+    total += upkeep + rent;
+    if (route) routeAdd(route, 'fixed', upkeep + rent);
+  }
+  const slot = dailyShare(E.slotFeePerWeek, day);
+  for (const r of state.routes) routeAdd(r, 'fixed', slot);
+  const slots = state.routes.length * slot;
+  const overhead = dailyShare(weeklyOverhead(state), day);
+  const hubs = state.hubs.length * dailyShare(CONFIG.network.hubFeePerWeek, day);
+  w.slots += slots;
+  w.overhead += overhead;
+  w.hubs += hubs;
+  state.cash -= total + slots + overhead + hubs;
+}
+
 export function weekSettlement(state) {
   const E = CONFIG.economy;
   const w = state.week;
   let hangarLoss = null;
   for (const p of state.planes) {
-    const route = p.route !== null ? routeById(state, p.route) : null;
-    const { maintenance, leaseWeek } = planeCosts(state, p.type, route);
-    const rent = p.leased ? leaseWeek : 0;
-    w.maintenance += maintenance;
-    w.leasing += rent;
-    const fixed = maintenance + rent;
-    if (route) routeAdd(route, 'fixed', fixed);
-    else if (fixed > (hangarLoss?.loss ?? 0)) hangarLoss = { kind: 'hangar', id: p.id, type: p.type, loss: fixed };
+    if (p.route !== null) continue;
+    const { maintenance, leaseWeek } = planeCosts(state, p.type, null);
+    const fixed = maintenance + (p.leased ? leaseWeek : 0);
+    if (fixed > (hangarLoss?.loss ?? 0)) hangarLoss = { kind: 'hangar', id: p.id, type: p.type, loss: fixed };
   }
-  for (const r of state.routes) routeAdd(r, 'fixed', E.slotFeePerWeek);
-  w.slots += state.routes.length * E.slotFeePerWeek;
-  w.overhead += weeklyOverhead(state);
-  w.hubs += state.hubs.length * CONFIG.network.hubFeePerWeek;
   const payment = loanPayment(state.loanBalance);
   w.loanInterest = payment.interest;
   w.loanPrincipal = payment.principal;
   state.loanBalance -= w.loanPrincipal;
-  state.cash -= w.maintenance + w.leasing + w.slots + w.hubs + w.overhead + w.loanInterest + w.loanPrincipal;
+  state.cash -= w.loanInterest + w.loanPrincipal;
 
   const weekNo = Math.round(state.day / CONFIG.time.daysPerWeek);
-  if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks && scenarioOpeningMinute(state) === null) {
+  if (w.delivered === 0 && weekNo > CONFIG.reputation.graceWeeks) {
     changeReputation(state, CONFIG.reputation.idleWeek);
     pushEvent(state, `Diese Woche keine Passagiere. Die Reputation sinkt um ${-CONFIG.reputation.idleWeek}.`);
   }
@@ -169,7 +199,7 @@ export function weekSettlement(state) {
       : `fliegt jetzt ${route}. Tippe auf die Route und vergleiche die Preise.`;
     pushEvent(state, `${CONFIG.competition.name} ${message}`);
   }
-  w.profit = w.revenue - w.fuel - w.maintenance - w.leasing - w.slots - w.hubs - w.overhead - w.loanInterest;
+  w.profit = w.revenue + (w.bonus ?? 0) - w.fuel - w.maintenance - w.leasing - w.slots - w.hubs - w.overhead - w.loanInterest;
   const earned = recordProfit(state, w.profit, weekNo);
   if (earned) pushEvent(state, 'Jahresgewinn: +' + earned + ' Entwicklungspunkte.');
   state.lastWeek = w;
@@ -190,7 +220,7 @@ export function weekSettlement(state) {
 /** Close the month: snapshot per-route results for the report panel. */
 export function monthSettlement(state) {
   const m = state.month;
-  m.profit = m.revenue - m.fuel - m.maintenance - m.leasing - m.slots - m.hubs - m.overhead - m.loanInterest;
+  m.profit = m.revenue + (m.bonus ?? 0) - m.fuel - m.maintenance - m.leasing - m.slots - m.hubs - m.overhead - m.loanInterest;
   const routes = state.routes.map((r) => {
     const s = r.month;
     const costs = s.fuel + s.fixed;
@@ -263,6 +293,7 @@ export function step(state, dt) {
     state.lastDay = Math.floor(state.arrivalTick / arrivalsPerDay);
     dailyUpdate(state);
     if (!state.over) updateReputation(state);
+    if (!state.over) chargeFixedCosts(state);
     if (state.lastDay % CONFIG.time.daysPerWeek === 0) weekSettlement(state);
     if (!state.over && endDay !== null && state.lastDay >= endDay) {
       const { stars } = scenarioProgress(state);

@@ -1,13 +1,11 @@
 import { CONFIG } from '../config.js';
-import { applyAction } from './actions.js';
 import { distanceKm } from './geo.js';
-import { canServe, legFuelCost, planeCosts, planeUnlocked, seatsPerWeek } from './fleet.js';
+import { legFuelCost, planeCosts, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
-import { capacity, reputationDemandFactor, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
+import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { rivalOnRoute } from './competition.js';
-import { createNewGame, planesOnRoute, step } from './state.js';
+import { planesOnRoute } from './state.js';
 import { itineraries, routeBetween } from './network.js';
-import { chapterRestriction } from './scenarios.js';
 
 export function weeklyRouteMarket(state, route, tier = route.tier) {
   const { a, b } = route;
@@ -55,54 +53,6 @@ export function fleetForecast(state, route, type, { idle = null, leased = false 
   const projected = { ...state, planes: [...state.planes.filter(plane => plane !== idle), aircraft] };
   const before = routeWeek(state, route, planes);
   return { before, after: routeWeek(projected, route, [...planes, aircraft]) };
-}
-
-function fleetPlan(state, route) {
-  const models = Object.keys(CONFIG.planes);
-  const available = models.filter(type => canServe(route, CONFIG.planes[type]));
-  const idle = available.map(type => state.planes.find(plane => plane.route === null && plane.type === type)).find(Boolean);
-  const type = idle?.type ?? available.find(type => planeUnlocked(state, CONFIG.planes[type]));
-  if (!type) return null;
-  const { purchase, signing } = planeCosts(state, type, route);
-  const leased = !idle && state.cash < purchase && !chapterRestriction(state, 'finance');
-  const today = idle ? 0 : leased ? signing : purchase;
-  return { type, today, leased, ...fleetForecast(state, route, type, { idle, leased }) };
-}
-
-export function routeExpansionForecast(state, a, b) {
-  const route = { id: state.nextId, a, b, tier: 'normal' };
-  const openingCost = CONFIG.economy.routeOpenCost;
-  const first = fleetPlan({ ...state, cash: state.cash - openingCost }, route);
-  const alternatives = state.routes.filter(existing => (existing.a === a || existing.b === a)
-    && routeFleet(state, existing).length > 0).map(existing => ({ route: existing, plan: fleetPlan(state, existing) }))
-    .filter(({ plan }) => plan && plan.today <= state.cash);
-  alternatives.sort((a, b) => (b.plan.after.profit - b.plan.before.profit) - (a.plan.after.profit - a.plan.before.profit));
-  return { openingCost, first, alternative: alternatives[0] ?? null };
-}
-
-export function profileForecast(mode, profile) {
-  const state = createNewGame(mode, 0, profile);
-  const [a, b] = state.unlocked;
-  const { routeId } = applyAction(state, { type: 'openRoute', a, b });
-  const route = state.routes[0];
-  const { type, leased, after } = fleetPlan(state, route);
-  applyAction(state, { type: 'addPlane', routeId, planeType: type, leased });
-
-  const cost = planeCosts(state, type, route).purchase;
-  const secondPlane = cost <= state.cash
-    ? { cost, profit: fleetForecast(state, route, type).after.profit }
-    : null;
-
-  const startReputation = state.reputation;
-  const endDay = CONFIG.profilePreviewWeeks * CONFIG.time.daysPerWeek;
-  const dt = 1 / CONFIG.sim.tickRate;
-  while (!state.over && state.lastDay < endDay) step(state, dt);
-  const demandAtStartReputation = weeklyRouteMarket({ ...state, reputation: startReputation }, route).demand;
-  const currentDemand = weeklyRouteMarket(state, route).demand;
-  const demandChange = demandAtStartReputation > 0 ? (currentDemand / demandAtStartReputation - 1) * 100 : 0;
-  const reputation = state.reputation;
-  const potentialChange = (reputationDemandFactor(reputation) / reputationDemandFactor(startReputation) - 1) * 100;
-  return { a, b, type, ...after, secondPlane, outlook: { startReputation, reputation, demandChange, potentialChange } };
 }
 
 export function hubForecast(state, city) {

@@ -1,17 +1,9 @@
+// The guided first minute: draw the first route, then watch the first flight. Steps are data in config.js.
 import { CONFIG } from './config.js';
-import { chapterIncludes, scenarioFor } from './sim/scenarios.js';
-
-const baseSteps = CONFIG.tutorial.steps;
-const directFareSteps = baseSteps.filter((step) => step.event !== 'price');
-const firstChapterSteps = directFareSteps.filter((step) => step.event !== 'report').map((step) =>
-  step.event === 'passengers'
-    ? { ...step, text: 'Tippe auf eine markierte Stadt. Die Monatsbilanz findest du später oben am Diagramm.' }
-    : step);
+import { scenarioFor } from './sim/scenarios.js';
 
 export function tutorialSteps(state) {
-  if (scenarioFor(state.mode)?.longHaul) return [];
-  if (state.mode === 'scenario' && state.chapterRules) return firstChapterSteps;
-  return chapterIncludes(state, 'finance') ? baseSteps : directFareSteps;
+  return scenarioFor(state.mode)?.longHaul ? [] : CONFIG.tutorial.steps;
 }
 
 export function tutorialStep(meta, state) {
@@ -29,24 +21,14 @@ export function tutorialRoute(state) {
 
 export function tutorialTarget(meta, state) {
   const route = tutorialRoute(state);
-  switch (tutorialStep(meta, state)?.event) {
-    case 'route': return { cities: route ? [route.a, route.b] : tutorialCities(state) };
-    case 'selectRoute': return route ? { route } : null;
-    case 'plane': return { selector: '.side .fleet-model:enabled' };
-    case 'price': return { selector: '.side [data-price-preview]' };
-    case 'passengers': return { cities: route ? [route.a, route.b] : tutorialCities(state) };
-    case 'report': return { selector: state.lastMonth ? '#report-btn' : '[data-speed-cycle]' };
-    default: return null;
-  }
+  if (tutorialStep(meta, state)?.event !== 'route') return null;
+  return { cities: route ? [route.a, route.b] : tutorialCities(state) };
 }
 
-export function advanceTutorial(meta, state, event, routeId) {
+export function advanceTutorial(meta, state, event) {
   const step = tutorialStep(meta, state);
   if (!step || step.event !== event) return false;
-  const route = tutorialRoute(state);
-  if (['selectRoute', 'plane', 'price'].includes(event) && (!route || route.id !== routeId)) return false;
-  if (event === 'route' && !route) return false;
-  if (event === 'report' && !state.lastMonth) return false;
+  if (!tutorialRoute(state)) return false;
   meta.step += 1;
   return true;
 }

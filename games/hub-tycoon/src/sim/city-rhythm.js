@@ -2,6 +2,7 @@ import { CONFIG } from '../config.js';
 import { CITIES, CITY, distanceKm } from './geo.js';
 import { scenarioFor } from './scenarios.js';
 import { changeReputation, pushEvent } from './state.js';
+import { money } from './format.js';
 
 const rhythm = CONFIG.cities.rhythm;
 
@@ -73,9 +74,16 @@ export function updateConnection(state, id) {
       batch.next = servedCity;
     }
     airport.connection = null;
-  } else if (!connection.charged && state.lastDay >= connection.due) {
+    if (!connection.charged && rhythm.connectionBonus > 0) {
+      state.cash += rhythm.connectionBonus;
+      state.week.bonus = (state.week.bonus ?? 0) + rhythm.connectionBonus;
+      pushEvent(state, CITY[id].name + ' feiert den ersten Flug: +' + money(rhythm.connectionBonus) + '.', id, 'bonus');
+    }
+  } else if (state.lastDay >= connection.due && state.lastDay >= (connection.nextCharge ?? connection.due)) {
+    // A city without a flight complains every week until an aircraft serves it.
+    if (!connection.charged) pushEvent(state, CITY[id].name + ' wartet noch auf den ersten Flug. Reputation −' + rhythm.reputationLoss + ' pro Woche.', id);
     connection.charged = true;
+    connection.nextCharge = state.lastDay + CONFIG.time.daysPerWeek;
     changeReputation(state, -rhythm.reputationLoss);
-    pushEvent(state, CITY[id].name + ' hat keinen Anschluss. Reputation −' + rhythm.reputationLoss + '.');
   }
 }

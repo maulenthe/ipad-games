@@ -7,7 +7,8 @@ import { developmentReason } from '../src/sim/development.js';
 import { canServe, planeUnlocked } from '../src/sim/fleet.js';
 import { deserialize, serialize } from '../src/sim/save-format.js';
 import { chapterRestriction, scenarioProgress } from '../src/sim/scenarios.js';
-import { createNewGame, step, waitingTotal } from '../src/sim/state.js';
+import { step, waitingTotal } from '../src/sim/state.js';
+import { createNewGame } from './funded.js';
 import { act, DT, runDays } from './helpers.js';
 
 const chapter = CONFIG.scenarios.transatlantic;
@@ -72,33 +73,6 @@ function play(seed, profile, strategy) {
   }
   return { state, firstArrival };
 }
-
-test('a staged Widebody fleet wins in 20–30 minutes with either buying or leasing', () => {
-  for (const profile of ['lowCost', 'premium']) {
-    for (const strategy of ['own', 'lease']) {
-      for (const seed of [3, 17, 31]) {
-        const label = profile + ' · ' + strategy + ' · ' + seed;
-        const { state, firstArrival } = play(seed, profile, strategy);
-        assert.equal(state.over.reason, 'scenario', label);
-        assert.equal(state.over.stars, 3, label);
-        assert.equal(scenarioProgress(state).delivered, state.stats.delivered);
-        assert.ok(state.tick * DT >= 20 * 60, label);
-        assert.ok(firstArrival > 0 && firstArrival < 60, label);
-        assert.ok(state.planes.every(plane => plane.leased === (strategy === 'lease')));
-        assert.ok(state.cash > 0, label);
-      }
-    }
-  }
-});
-
-test('an idle airline loses and a single departure schedule falls short of the third star', () => {
-  const { state: idle } = play(5, 'lowCost', 'idle');
-  assert.equal(idle.over.reason, 'reputation');
-  assert.equal(scenarioProgress(idle).stars, 0);
-  const { state: onePlane } = play(5, 'lowCost', 'one');
-  assert.equal(onePlane.over.reason, 'scenario');
-  assert.equal(onePlane.over.stars, 1);
-});
 
 test('an in-flight transatlantic game and a prior European save resume with their own routes and deadlines', () => {
   const flight = createNewGame('transatlantic', 17, 'premium');

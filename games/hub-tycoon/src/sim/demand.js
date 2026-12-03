@@ -1,9 +1,7 @@
 // Daily passenger demand, patience, terminal capacity and city unlocks.
-import { demandFactor } from './early-game.js';
 import { CONFIG } from '../config.js';
 import { scenarioFor } from './scenarios.js';
 import { hasDevelopment } from './development.js';
-import { modelSeatsPerWeek } from './fleet.js';
 import { random } from '../engine/rng.js';
 import { CITY, distanceKm } from './geo.js';
 import { changeReputation, createAirport, noteUnhappy, pushEvent, waitingTotal } from './state.js';
@@ -19,31 +17,28 @@ export function capacity(cityId, state = null, terminal = state?.airports[cityId
   return state && isHub(state, cityId) ? Math.round(base * (1 + CONFIG.network.hubCapacityBonus)) : base;
 }
 
-function networkDemand(state, nominal, distance) {
-  if (!state.gentleDemand) return nominal;
-  const connected = new Set();
-  for (const plane of state.planes) {
-    if (plane.route === null) continue;
-    connected.add(plane.route);
-    if (connected.size >= D.fullDemandRoutes) return nominal;
-  }
-  const fullRoutes = D.fullDemandRoutes - 1;
-  const networkShare = Math.max(0, connected.size - 1) / fullRoutes;
-  const starterDemand = modelSeatsPerWeek(distance, CONFIG.planes.turboprop) * D.initialTurboprops / 2;
-  const initial = Math.min(nominal, starterDemand);
-  return initial + (nominal - initial) * networkShare;
-}
-
 export function reputationDemandFactor(reputation) {
   return D.repFactorMin + (D.repFactorMax - D.repFactorMin) * (reputation / R.max);
 }
 
-export function uncontestedDemand(state, a, b, tier = 'normal') {
+/** Demand between two cities before growth, reputation and price. */
+function pairVolume(a, b) {
   const dist = Math.max(D.minDistKm, distanceKm(a, b));
+  return D.base * D.sizeWeight[CITY[a].size] * D.sizeWeight[CITY[b].size] * Math.pow(dist / 1000, -D.distExp);
+}
+
+/** Share of the nominal demand that a city can supply: all its connections share one pool of travellers. */
+export function cityShare(state, from) {
+  let nominal = 0;
+  for (const [dest, itinerary] of itineraries(state, from)) nominal += pairVolume(from, dest) * transferFactor(state, itinerary);
+  const pool = D.cityPool[CITY[from].size];
+  return nominal > pool ? pool / nominal : 1;
+}
+
+export function uncontestedDemand(state, a, b, tier = 'normal') {
   const years = state.day / (CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear);
   const growth = 1 + D.growthPerYear * years;
   const rep = reputationDemandFactor(state.reputation);
-  const w = D.sizeWeight;
   const nodes = CONFIG.development.nodes;
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
   const local = 1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand;
@@ -51,8 +46,7 @@ export function uncontestedDemand(state, a, b, tier = 'normal') {
   const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
   const longHaul = scenarioFor(state.mode)?.longHaul;
   if (longHaul) return longHaul.weeklyDemand * growth * rep * price * local;
-  const volume = D.base * w[CITY[a].size] * w[CITY[b].size] * Math.pow(dist / 1000, -D.distExp) * growth * rep;
-  return networkDemand(state, volume, dist) * price * local * demandFactor(state) * (state.rhythm ? D.rhythmicVolume : 1);
+  return pairVolume(a, b) * cityShare(state, a) * growth * rep * price * local;
 }
 
 /** Expected bookings for the player, per week and direction. */
@@ -83,7 +77,7 @@ function spawn(state, from, day, fraction = 1) {
     if (rejected > 0) {
       state.stats.rejected += rejected;
       state.week.rejected += rejected;
-      if (overloaded(ap)) noteUnhappy(state, rejected);
+      noteUnhappy(state, rejected); // people who find a full terminal fly with someone else
     }
     if (n <= 0) continue;
     total += n;
