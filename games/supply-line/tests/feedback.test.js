@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { feedbackUrl } from '../src/feedback.js';
+import { feedbackUrl, feedbackSession, openFeedbackLink } from '../src/feedback.js';
 
 test('issue link carries the chosen type, text and match context', () => {
   const context = { version: '0.90', map: 'Kohlental', difficulty: 'Normal', wave: 7, lives: 12,
@@ -23,4 +23,23 @@ test('long Unicode input stays within the URL limit without losing field labels'
   assert.ok(url.length <= CONFIG.feedback.maxUrlLength, url.length);
   const body = new URL(url).searchParams.get('body');
   for (const label of Object.values(CONFIG.feedback.fields)) assert.ok(body.includes(label + ':'), label);
+});
+
+
+test('keyboard resize does not replace the viewport captured before typing', () => {
+  let context = { screen: '1180 × 820', wave: 1 };
+  const feedback = feedbackSession(() => context);
+  context = { screen: '1180 × 189', wave: 2 };
+  assert.deepEqual(feedback(), { screen: '1180 × 820', wave: 2 });
+  const url = new URL(feedbackUrl({ kind: 'Fehler', text: 'Test', context: feedback() }));
+  assert.match(url.searchParams.get('body'), /1180 × 820/);
+});
+
+test('popup failure is contained and successful calls use a separate tab', () => {
+  const calls = [];
+  assert.equal(openFeedbackLink('https://github.com/', (...args) => calls.push(args)), true);
+  assert.deepEqual(calls, [['https://github.com/', '_blank', 'noopener,noreferrer']]);
+  assert.equal(openFeedbackLink('https://github.com/', () => { throw new Error('denied'); }), false);
+  // With noopener, browsers may return null even when the new tab opened.
+  assert.equal(openFeedbackLink('https://github.com/', () => null), true);
 });

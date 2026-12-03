@@ -27,3 +27,15 @@ export function feedbackUrl({ kind, text, context }, config = CONFIG.feedback) {
   url.searchParams.set('body', chars.slice(0, low).join('') + suffix);
   return url.toString();
 }
+
+// Capture the unobscured viewport when the form opens; the keyboard may resize it later.
+export function feedbackSession(getContext) {
+  const screen = getContext().screen;
+  return () => ({ ...getContext(), screen });
+}
+
+// A denied popup must not become an uncaught error that pauses the game as a crash.
+export function openFeedbackLink(url, open) {
+  try { open(url, '_blank', 'noopener,noreferrer'); return true; }
+  catch { return false; }
+}
