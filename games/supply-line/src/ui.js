@@ -8,6 +8,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, starRows, starHead } from './campaign.js';
+import { nodeMark } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -1552,7 +1553,7 @@ export function createUI(root, handlers) {
             else render(n.need);
           },
         },
-        el('span', { class: 'cmd-cost' }, n.state === 'locked' ? lockIcon() : n.state === 'on' ? '✓' : String(n.cost)),
+        el('span', { class: 'cmd-mark', 'aria-hidden': 'true' }, nodeMark(n.state) === 'lock' ? lockIcon() : nodeMark(n.state) === 'tick' ? '✓' : ''),
         el('span', { class: 'cmd-txt' },
           el('b', {}, n.name, el('small', {}, ` · ${n.cost} TP`)),
           el('span', { class: 'cmd-desc' }, n.desc),

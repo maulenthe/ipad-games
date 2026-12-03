@@ -1165,7 +1165,7 @@ textarea {
 .cmd-node + .cmd-node::before { top: -10px; height: 18px; }
 .cmd-node:not(:last-child)::after { top: 42px; bottom: -1px; }
 .cmd-node.on::before, .cmd-node:has(+ .cmd-node.on)::after { background: var(--branch); }
-.cmd-cost {
+.cmd-mark {
   position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   border: 2px solid var(--branch); background: var(--panel-solid); color: var(--branch); font: 700 16px var(--font);
 }
@@ -1177,13 +1177,13 @@ textarea {
 .cmd-delta b { color: var(--good); font-weight: 700; }
 /* taken: border + light tint in branch colour, tick in a filled circle */
 .cmd-node.on { border-color: var(--branch); background: color-mix(in srgb, var(--branch) 14%, var(--panel)); }
-.cmd-node.on .cmd-cost { background: var(--branch); color: var(--ink); }
-/* open now (enough TP, talent above taken): border in branch colour, filled circle with the cost, soft halo */
+.cmd-node.on .cmd-mark { background: var(--branch); color: var(--ink); }
+/* open now (enough TP, talent above taken): border in branch colour, filled circle (no number: the cost stands once next to the name), soft halo */
 .cmd-node.open { border-color: var(--branch); box-shadow: inset 0 0 0 1px var(--branch); }
-.cmd-node.open .cmd-cost { background: var(--branch); color: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--branch) 25%, transparent); }
+.cmd-node.open .cmd-mark { background: var(--branch); color: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--branch) 25%, transparent); }
 /* too few TP / locked: grey circle, text and numbers grey, no green */
-.cmd-node.poor .cmd-cost, .cmd-node.locked .cmd-cost { border-color: var(--muted); color: var(--muted); }
-.cmd-node.locked .cmd-cost { font-size: 14px; }
+.cmd-node.poor .cmd-mark, .cmd-node.locked .cmd-mark { border-color: var(--muted); color: var(--muted); }
+.cmd-node.locked .cmd-mark { font-size: 14px; }
 .cmd-node.poor .cmd-txt > b, .cmd-node.locked .cmd-txt > b,
 .cmd-node.poor .cmd-delta, .cmd-node.locked .cmd-delta,
 .cmd-node.poor .cmd-delta b, .cmd-node.locked .cmd-delta b { color: var(--muted); }

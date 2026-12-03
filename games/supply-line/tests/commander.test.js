@@ -58,3 +58,16 @@ test('Ast-Farben, Ast-Balken und Icon des stärksten Asts', async () => {
   assert.match(css, /\.cmd-node:has\(\+ \.cmd-node\.on\)::after/);
   assert.match(css, /\.cmd-node\.locked \.cmd-delta b \{ color: var\(--muted\)/);
 });
+
+// QA 2026-12-03 (Clean-Pass): the circle shows only the state; the cost stands once, next to the name.
+test('Talent-Kreis zeigt nur den Zustand, Kosten einmal neben dem Namen', async () => {
+  const { nodeMark } = await import('../src/commander.js');
+  assert.equal(nodeMark('on'), 'tick');
+  assert.equal(nodeMark('locked'), 'lock');
+  assert.equal(nodeMark('open'), '');
+  assert.equal(nodeMark('poor'), '');
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(ui, /String\(n\.cost\)/);
+  assert.equal((ui.match(/n\.cost\} TP`/g) || []).length, 1); // only the name line
+});

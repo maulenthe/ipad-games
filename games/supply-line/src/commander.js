@@ -56,6 +56,14 @@ export function levelWithTalents(l, talents) {
 }
 
 /**
+ * What the circle left of a talent shows (QA 2026-12-03, Clean-Pass): only the state, never the cost.
+ * The cost stands once, as „· 1 TP“ next to the name. 'on' → tick, 'locked' → padlock, 'open'/'poor' → empty.
+ */
+export function nodeMark(state) {
+  return state === 'on' ? 'tick' : state === 'locked' ? 'lock' : '';
+}
+
+/**
  * Model of the commander screen. stars = meta.stars, sel = meta.talents (cleaned).
  * { points, spent, free, top (icon), branches: [{ id, name, icon, spent, max, nodes: [{ id, name, desc, cost, state, delta, need }] }] }
  * need: what is missing for a 'poor' or 'locked' node („Dir fehlen 2 TP“, „Wähle zuerst …“).

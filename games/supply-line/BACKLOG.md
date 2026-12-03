@@ -9,7 +9,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Nächstes Item:** SOFORT Clean-Pass (Gesellschafter 03.12.): Bildschirm für Bildschirm, Regeln in `ART.md` „Clean-Pass“. Offen: Kommandant (QA 03.12.), dann übrige Bildschirme (Menü, Forschung, Talentbaum, Fabrik-/Depot-Panel, Einstellungen) je einmal prüfen. Danach „v1.0-Kandidat (Clean-Pass)“ melden, dann Deutsch und Englisch (CEO 03.12.).
+> **Nächstes Item:** SOFORT Clean-Pass (Gesellschafter 03.12.): Bildschirm für Bildschirm, Regeln in `ART.md` „Clean-Pass“. Offen: Front bricht (Art 03.12.), Bauphase-Bilanz (QA 03.12.), Depot-Panel (Art 03.12.), dann übrige Bildschirme (Menü, Forschung, Fabrik-Panel, Einstellungen) je einmal prüfen. Danach „v1.0-Kandidat (Clean-Pass)“ melden, dann Deutsch und Englisch (CEO 03.12.).
+> **Stand v0.78.2:** Clean-Pass Kommandant (QA 03.12., Lesbarkeit): `nodeMark(state)` in `commander.js` (`tick`, `lock`, leer); Kreis `.cmd-mark` ohne Zahl, Kosten nur in „· N TP“ am Namen. Test in `commander.test.js`.
 > **Stand v0.78.1:** Clean-Pass Kampagne (Art 03.12., Grafik, Lesbarkeit): `starRows` liefert kurze Chip-Texte (`text`, `title`), `starHead(lives)` in `campaign.js` für den Kopf (je Schwierigkeit in `setDiff`); Karte `.card-chal` als Zeile `.star-chip` (Spalte 3, Zeile 1), `.rec` darunter rechts; `markStars`, `.card-stars`, `.stars.slots`, `.tp` entfernt. Gemessen bei 1180 × 820: Fenster 761 px, kein Scrollen. Test `star-rows.test.js`.
 > **Stand v0.78.0:** Clean-Pass Endfenster (Art + QA 03.12., Grafik, Lesbarkeit): Kopf ohne Zeit; Kacheln Gegner, feuerbereit, `Lieferungen`, `Spielzeit` (Zeile „Lieferungen“ rechts entfällt); Leben-Stern nennt die Leben auch ohne Stern. `END_BUTTONS` in `ui.js`, Knöpfe `.end-buttons .btn` 56 px einzeilig, `nextButton` nur Plan (`END_PIC` 40) + „Weiter: <Karte> ›“. `fixStep(text, good)` in `sim/breach.js` (Text ohne „Zu wenig X:“), `mergeIdle(breach, idle)` in `sim/stats.js` (gleicher Rat → eine Zeile in der Box). Test `end-clean.test.js`.
 > **Stand v0.77.3:** Leerer Rahmen (QA-SOFORT 03.12., Grafik): globale Regel `.hidden { display: none !important; }` in `style.css` (vorher fehlte `.goal-cmd.hidden`), `.unlock-card .btn` 48 px. Test `hidden-rule.test.js`.
@@ -257,6 +258,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA-Befund Kommandant: Kosten eines Talents nur einmal neben dem Namen, Kreis zeigt nur den Zustand. (v0.78.2)
 - Art-Befund Turm-Panel: alle Texte ≥ 13 px, Preis und Wirkung 15 px, Ketten-Zeile nur bei Mangel. Test `panel-fonts.test.js`. (v0.76.16)
 - QA-Befund Rostfluss: Depot-Rat mit Preis, Rest der Depot-Grenze und Feld auf der Karte; Bilanz verspricht Preis nur mit Preis. Test `depot-advice.test.js`. (v0.76.12)
 - QA-Befund Niederlage-Grund und Gold-Zeile mit Fabriken, Menge und Preis statt Armbrüsten, Test `breach-fix-gold.test.js`. (v0.76.11)

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.78.2 – 2026-12-03 · Clean-Pass: Kommandant
+- **Kosten nur einmal:** Jedes Talent nennt seine Kosten nur noch neben dem Namen („Drill · 1 TP“). Die Zahl im Kreis links ist weg – sie sah wie eine Stufe aus.
+- **Kreis zeigt den Zustand:** ✓ = gewählt, Schloss = gesperrt, voller Kreis in Ast-Farbe = jetzt wählbar, grauer Kreis = zu wenig TP.
+
 ## v0.78.1 – 2026-12-03 · Clean-Pass: Kampagne
 - **Sterne auf einen Blick:** Jede Karte zeigt oben rechts nur noch eine Zeile mit 3 Stern-Chips: „★ Sieg“, „★ 15 ♥“ und ihre Herausforderung. Geholte Sterne leuchten in Messing.
 - **Einmal erklärt:** Der Kopf sagt einmal „3 Sterne je Karte … Jeder Stern = 1 Talentpunkt“. Die 15 × „+1 TP“ und die zweite Sternreihe ☆☆☆ sind weg.
