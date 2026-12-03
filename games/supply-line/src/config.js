@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.104.0',
+  version: '0.104.1',
 };
 
 export const CONFIG = {
@@ -318,6 +318,9 @@ export const CONFIG = {
     detourHomes: false,
     flowSeconds: 1.5, // network view: a link counts as „flowing“ this long after goods ran over it
     linkTapPx: 26, // network view: tap radius (screen px) of the lock chip in the middle of a link
+    // QA 2026-12-03: a chip on a building tile slides along its line to the nearest free tile, in this many steps
+    // to each side of the middle (sim/network.js linkSpot). A tap on a building always opens the building.
+    linkSpotSteps: 12,
   },
 
   // --- Buildings -----------------------------------------------------------

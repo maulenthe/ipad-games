@@ -45,11 +45,31 @@ export function networkWith(state, extra) {
   return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId, locks: state.locks });
 }
 
-/** SL-050: middle of a link in tile units (where its lock chip sits). */
+/** SL-050: where the lock chip of a link sits, in tile units (QA 03.12.: off buildings, see linkSpot). */
 export function linkMid(l) {
+  if (l.spot) return l.spot;
   const a = centerOf(l.a);
   const b = centerOf(l.b);
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+/**
+ * QA 2026-12-03: the point on the line a → b nearest to its middle whose tile has no building (blocked(col, row)).
+ * Without a free tile on the line: the middle (a tap on the building there opens the building).
+ */
+export function linkSpot(a, b, blocked) {
+  const A = centerOf(a);
+  const B = centerOf(b);
+  const n = CONFIG.logistics.linkSpotSteps;
+  for (let k = 0; k <= n; k++) {
+    for (const side of k ? [-1, 1] : [1]) {
+      const f = 0.5 + (side * k * 0.5) / (n + 1);
+      const x = A.x + (B.x - A.x) * f;
+      const y = A.y + (B.y - A.y) * f;
+      if (!blocked(Math.floor(x), Math.floor(y))) return { x, y };
+    }
+  }
+  return { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
 }
 
 /** SL-050: the link whose middle lies nearest to point (x, y) within r tiles, or null. */
@@ -80,6 +100,12 @@ function buildNetwork(state) {
   const clear = map?.bridgesOnly ? (a, b) => supplyClear(map, a.x, a.y, b.x, b.y) : () => true;
   const all = state.buildings.filter((b) => depotStats(b));
   const nodes = all.map((b) => ({ b, c: centerOf(b), r: netRadius(state, b) }));
+  const tiles = new Set();
+  for (const b of state.buildings) {
+    const s = def(b.type).size;
+    for (let c = 0; c < s; c++) for (let r = 0; r < s; r++) tiles.add(`${b.col + c},${b.row + r}`);
+  }
+  const taken = (col, row) => tiles.has(`${col},${row}`);
   const hqIdx = nodes.findIndex((n) => n.b.type === 'hq');
 
   // Adjacency: two depots are linked if one lies within the other's radius.
@@ -216,6 +242,6 @@ function buildNetwork(state) {
     detour,
     /** SL-050: links between depots (at least one end in the network): { a, b, key, locked }. */
     links: pairs.filter((p) => connected[p.i] || connected[p.j])
-      .map((p) => ({ a: nodes[p.i].b, b: nodes[p.j].b, key: p.key, locked: p.locked })),
+      .map((p) => ({ a: nodes[p.i].b, b: nodes[p.j].b, key: p.key, locked: p.locked, spot: linkSpot(nodes[p.i].b, nodes[p.j].b, taken) })),
   };
 }

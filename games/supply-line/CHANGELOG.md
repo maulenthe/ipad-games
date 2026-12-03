@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.104.1 – 2026-12-04 · Netz-Ansicht: Ein Tipp auf ein Gebäude öffnet das Gebäude
+- **Kein Sperren aus Versehen mehr:** Lag der Sperr-Punkt einer Verbindung auf einem Gebäude (zum Beispiel einer Werkstatt neben dem HQ), sperrte ein Tipp auf das Gebäude die Verbindung. Jetzt öffnet ein Tipp auf ein Gebäude immer sein Panel.
+- **Der Sperr-Punkt rückt auf ein freies Feld:** Steht in der Mitte einer Verbindung ein Gebäude, sitzt der Punkt auf der Linie daneben, auf dem nächsten freien Feld.
+
 ## v0.104.0 – 2026-12-04 · Die erste Partie startet auf „Leicht“
 - **Neu im Spiel? Dann startet „Spielen“ auf Leicht.** Der Knopf im Hauptmenü sagt es: „Kohlental · Leicht · mit Tutorial“. Das gilt bis zu deinem ersten Sieg. Wählst du in der Kampagne selbst eine Schwierigkeit, gilt deine Wahl.
 - **Nach dem ersten Sieg geht es auf Normal weiter:** Der Hauptknopf im Endfenster heißt „Auf Normal: Messingküste ›“. Die Schwierigkeit wählst du wie bisher in der Kampagne.

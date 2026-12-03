@@ -603,6 +603,8 @@ function tileAt(x, y) {
  * frees it. Returns true if the tap hit a link.
  */
 function tapLink(x, y) {
+  const { col, row } = tileAt(x, y);
+  if (buildingAt(state, col, row)) return false; // QA 2026-12-03: a tap on a building opens the building
   const w = screenToWorld(cam, x, y);
   const l = linkHit(getNetwork(state).links, w.x / T, w.y / T, CONFIG.logistics.linkTapPx / (T * cam.zoom));
   if (!l) return false;
