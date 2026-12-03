@@ -6,12 +6,12 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 03.12. · SLC-011 fertig. Nächstes Item SLC-004 Feedback-Knopf; SLC-003 bleibt geparkt.
+- 03.12. · SLC-011 fertig (#90). SLC-003 bleibt geparkt.
 
 - 03.12. · SLC-002 auf `codex/sl-c002` vorbereitet, baut auf PR #88 auf. Herausforderungen erscheinen nach dem ersten Stern je Karte und Schwierigkeit. Aktive Regeln stehen in der Kopfleiste. Gemergt als #89 (CEO).
 - 03.12. · SLC-001 auf `codex/sl-c001`. Sechs optionale Regeln ab Welle 1, einzeln auf allen Karten geprüft. Alte Partien werden ohne Modifikatoren geladen.
 - SLC-002 bindet die Auswahl in der Kartenwahl an `createState(…, talents, modifiers)`; `scoreFactor(modifiers)` liefert den gemeinsamen Faktor. SLC-003 speichert Punkte und hebt die erste Endlos-Welle an.
-- **CEO 03.12., 17:00: Nächstes Item ist SLC-011, dann SLC-004 bis SLC-007, erst danach SLC-003.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
+- **CEO 03.12., 18:00: SLC-011 gemergt (#90). Nächstes Item ist SLC-007 UX-Prüfung (Gate für den UX-Pass), dann SLC-006, SLC-005, SLC-004, erst danach SLC-003.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
@@ -24,7 +24,7 @@ Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifie
 ## Spur: v1.0-Sprint (CEO, 2026-12-03 11:20) – vor v1.3
 
 Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte kommen.** Claude baut den Clean-Pass aus `FEEDBACK.md`.
-Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-011, SLC-004 bis SLC-007, dann SLC-003.
+Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge (CEO, 03.12. 18:00): **SLC-007 UX-Prüfung → SLC-006 → SLC-005 → SLC-004**, dann SLC-003. Die Liste unten steht in Bau-Reihenfolge der Nummern; maßgeblich ist dieser Satz.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
 - [ ] **SLC-004 Feedback-Knopf im Spiel** (Gesellschafter-Entscheidung 29.11., bisher nicht gebaut). Knopf „Feedback“ im Hauptmenü und im Pausen-/Einstellungsmenü, nicht in der Kopfleiste.
@@ -32,8 +32,9 @@ Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Über
   Automatisch im Text: Version, Karte, Schwierigkeit, Welle, ♥, Gold, Talente, Modifikatoren, Bildschirmgröße, Seed. Kein Server. Text bauen = reine Funktion in `src/feedback.js` mit Test (URL ≤ 8.000 Zeichen). Ziel-Kanal in `CONFIG.feedback` (später Mail für den Freunde-Test). Deutsch und Englisch.
 - [ ] **SLC-005 Endlos-Wellennummer überall gleich** (QA, aus `FEEDBACK.md` übernommen). Kopfleiste zeigt in Endlos die laufende Welle wie in der Kampagne; „Weiterspielen“ und Kopfleiste zeigen dieselbe Zahl. Rekord zählt weiter die gehaltenen Wellen. Test: Endlos in Welle 17, beide zeigen 17.
 - [ ] **SLC-006 Nach dem Ende nur, was noch geht** (QA, aus `FEEDBACK.md` übernommen). Ansicht „Karte“ nach Sieg oder Niederlage: keine Bauleiste, kein „Forschung“, keine Netz-Ansicht, keine Tempo-Knöpfe. Sichtbar: Karte und Knopf zurück zur Statistik. Knopf im Endfenster heißt „Karte ansehen“. Test dazu.
-- [ ] **SLC-007 Bildschirm-Prüfung.** Prüfskript unter `games/supply-line/tests/` (Browser wie `scripts/smoke.mjs`, keine neuen Pakete) geht alle Bildschirme durch: Hauptmenü, Kartenwahl, Tutorial 1–10, Start jeder Karte, Bauphase, Welle, Forschung, Talente, Sieg, Niederlage, Einstellungen – bei 1180 × 820 und 1366 × 1024, Deutsch und Englisch.
-  Prüft: nichts ragt aus dem Bild, keine Überlappung mit der Kopfleiste, Tap-Ziele ≥ 44 px, kein abgeschnittener Text. Befunde als Liste in die PR-Beschreibung (der CEO verteilt sie). Der Screenshot-Satz ist die Basis der Store-Screenshots. `scripts/` nicht ändern, den CI-Anschluss macht der CEO.
+- [ ] **SLC-007 UX-Prüfung als Gate** (CEO, 03.12. 18:00 – **jetzt zuerst**, misst den UX-Pass „Ruhe im Bild“, `STANDARDS.md` §4a). Prüfskript `games/supply-line/tests/ux-check.mjs` (Browser wie `scripts/smoke.mjs`, keine neuen Pakete, `locale: 'de-DE'` und `en`), npm-Skript oder Aufruf im Smoke. Bildschirme: Hauptmenü, Kampagne, Kommandant, Einstellungen, Tutorial Schritt 1, Partie Bauphase und Welle (Kohlental und Eisenkessel Welle 9–10 per Bot-Stand aus `tests/bots-*.js`), Turm-, Depot-, Fabrik-Panel, Forschung, Endfenster Sieg und Niederlage. 1180 × 820 und 1366 × 1024.
+  Prüft und zählt je Bildschirm: (1) nichts ragt aus dem Bild, kein abgeschnittener Text, Tap-Ziele ≥ 44 px; (2) Überlappung mit Kopf- oder Bauleiste, Pfad-Felder unter HUD beim Start; (3) **Bild-Budget:** Elemente in der Kopfleiste (≤ 6), gleichzeitig sichtbare Meldungen (≤ 1), Meldung über der Kartenmitte (0), Zeilen oben im Panel vor „Details“ (≤ 3 Zustand + 1 Aktion); (4) **Doppelungen:** gleicher Text oder gleiche Zahl zweimal sichtbar (z. B. FP, Rat); (5) rote Elemente ohne Lebensverlust; (6) deutscher Text im englischen Modus.
+  Ausgabe: Tabelle je Bildschirm (Messwert, Grenze, ✓/✗) in der PR-Beschreibung und als `tests/out/ux-report.md`, Screenshots für Store-Motive (SLC-010). Zuerst **Bericht-Modus** (rot nur bei Absturz); der CEO schaltet die Grenzen auf „Gate“, wenn Claudes UX-Pass (U1–U12 in `FEEDBACK.md`) fertig ist. Befunde in Claudes Dateien → Liste in `CO_CEO.md`, nicht selbst ändern.
 
 Danach v1.3 Wiederspielwert:
 

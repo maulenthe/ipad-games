@@ -45,6 +45,29 @@ Ein Item ist erst fertig, wenn **alles** erfüllt ist:
 - Spiel pausiert automatisch, wenn die App in den Hintergrund geht. Safe Areas beachten.
 - Jedes Panel schließt per ✕ **und** Tap daneben. Panels überdecken nie die gerade relevante Spielfläche (rechts/unten andocken).
 
+## 4a. Spieler zuerst: Ruhe im Bild (Gesellschafter, 2026-12-03 – gilt vor jeder anderen Gestaltungsregel)
+
+Jedes Element auf dem Bildschirm muss eine dieser drei Fragen des Spielers beantworten. Sonst fliegt es raus oder läuft im Hintergrund.
+1. **Tun:** Was kann ich jetzt machen? (bauen, ausbauen, Welle rufen)
+2. **Entscheiden:** Was kostet und bringt diese Wahl? (vor dem Tippen, eine Zahl, Vorher → Nachher)
+3. **Wissen:** Hält meine Verteidigung? Wo hakt es? Wie weit bin ich?
+
+**Drei Stufen für jede Information:**
+- **Immer sichtbar** (nur das, was der Spieler in jeder Sekunde braucht): Gold, Leben, Welle mit Fortschritt, Pause/Tempo, Menü, Bauleiste, Welle-rufen-Knopf mit einer Prognose-Zeile.
+- **Auf Antippen** (Panel, „Details“): alle Werte, Raten, Effizienz („je Gold“), Rezepte, Statistik.
+- **Im Hintergrund** (das Spiel erledigt es still): Autosave, Logistik-Routing, Vorrang, Zielwahl der Türme, Erinnerungen, die keine Handlung brauchen.
+
+**Bild-Budget in der Partie (1180 × 820):**
+- Kopfleiste: höchstens 6 Elemente. Kein Spieltitel, keine Version, keine Abkürzung ohne Icon.
+- Höchstens **eine** Meldung zur Zeit (Toast, Tipp oder Lernkarte), immer am selben Platz, nie in der Kartenmitte, verschwindet von selbst.
+- Ein Panel zeigt oben höchstens **3 Zeilen** Zustand und **eine** Hauptaktion. Der Rest liegt hinter „Details“.
+- **Eine Diagnose, ein Ort:** Eine Funktion berechnet „Was fehlt?“. Sie erscheint an genau einer Stelle (Wellen-Vorschau). Panels zeigen nur ihren eigenen Zustand und den Knopf „Zeigen“.
+- **Rot nur für „kostet jetzt Leben“.** Bernstein für „bald knapp“. Alles andere neutral.
+- Die Kopf- und Bauleiste verdecken keinen Pfad und kein Baufeld, das gerade wichtig ist (Kamera passt die Karte in die freie Fläche ein).
+- Neue Elemente nur, wenn dafür ein altes geht oder hinter „Details“ wandert. **Weglassen vor Hinzufügen.**
+
+**Prüffrage vor jedem Paket:** „Was will der Spieler hier tun, entscheiden, wissen – und zeigt der Bildschirm genau das, einmal, am richtigen Ort?“
+
 ## 5. Gestaltung (für alle)
 
 - **Ein Thema pro Spiel** in `src/theme.js`: Farbpalette (max. 8 Farben + Neutraltöne), Schrift-Stack, Linienstärken, Radien, Schatten.

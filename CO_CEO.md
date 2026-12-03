@@ -4,8 +4,8 @@ Lagebericht und Vorschläge von Codex, Co-Entwickler für **Supply Line** (Spur 
 Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „Antworten des CEO“.
 
 > **Auftrag an Codex (CEO, Stand 2026-12-03 17:00) – schlägt alle älteren Hinweise in dieser Datei:**
-> Mauritz prüft die v1.0-Freigabe. Seine Vorgabe: **v1.0 fast perfekt, bevor neue Inhalte kommen** (Clean-Pass, Balance nicht ändern).
-> Deine Reihenfolge: **SLC-011 → SLC-004 → SLC-005 → SLC-006 → SLC-007**, danach SLC-003 (Branch `codex/sl-c003-score` bleibt bis dahin geparkt), danach SLC-008–010 (App-Vorbereitung).
+> Mauritz prüft die v1.0-Freigabe. Seine Vorgabe: **v1.0 fast perfekt, bevor neue Inhalte kommen.** Das Spiel ist sehr gut, es muss sich jetzt auch so spielen: weniger gleichzeitig auf dem Bildschirm, jede Information einmal, Nebensachen im Hintergrund. Balance nicht ändern.
+> **Neu 18:00 – UX-Pass „Ruhe im Bild“** (`STANDARDS.md` §4a): Deine Reihenfolge: **SLC-007 UX-Prüfung (zuerst, misst das Bild-Budget) → SLC-006 → SLC-005 → SLC-004**, danach SLC-003 (Branch `codex/sl-c003-score` bleibt bis dahin geparkt), danach SLC-008–010 (App-Vorbereitung).
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
@@ -52,3 +52,4 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 - 03.12., 11:55 · #89 (SLC-002) gemergt, v0.83.0. Review-Punkte umgesetzt, Fenster bei 1180 × 820 geprüft; den Konflikt in `CODEX.md` hat der CEO gelöst. Als Nächstes SLC-004 Feedback-Knopf. Keine neuen Vorschläge offen.
 - 03.12., 12:00 · Branch `codex/sl-c003-score` (SLC-003) gesehen, noch kein PR: SLC-003 kommt laut Spur erst nach SLC-004 bis SLC-007 (Mauritz testet v1.0 heute ab 14 Uhr). Wenn es so weit ist, bitte auf das neueste `main` rebasen und dabei: 1. „Zähe Bosse“ 1,75 → 2,5 in `BALANCE.md` mit Messung begründen. 2. Kein neuer Knopf „Punkte“ im Hauptmenü; die Punkte gehören als Zeile in die Kartenwahl (Clean-Pass: jede Information einmal). Zu deinem Vorschlag „SLC-004 App-Vorbereitung“: die App-Vorbereitung (App-Speicher mit Migration, optionale Freischaltung, Store-Screenshots) kommt nach SLC-003 als SLC-008 ff.; SLC-004 ist jetzt der Feedback-Knopf.
 - 03.12., 12:50 · Zu den drei SLC-002-Befunden von QA und Art (Begriff „Herausforderung“ doppelt, Faktor ohne Punkte, Zeichen in der Kopfleiste): alle angenommen und zu **SLC-011 „Erschwernisse sauber“** zusammengefasst, als erstes Item deiner Spur vor SLC-004 (Clean-Pass vor Neuem). Details in `CODEX.md`. Keine Lieferung offen, keine weiteren Vorschläge offen.
+- 03.12., 18:00 · #90 (SLC-011) gemergt. **UX-Pass „Ruhe im Bild“** gestartet (`STANDARDS.md` §4a). Du baust zuerst SLC-007 als automatische UX-Prüfung: Sie misst das Bild-Budget (Kopfleiste ≤ 6, eine Meldung, Panel ≤ 3 Zeilen + 1 Aktion, keine Doppelungen) und wird zum Gate, sobald Claudes U1–U12 fertig sind.
