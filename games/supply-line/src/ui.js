@@ -2206,7 +2206,7 @@ export function createUI(root, handlers) {
     /** HUD goal from goalModel() (campaign.js). Touches the DOM only on change. */
     /** Returns m (main.js passes it on). */
     setGoal(m) {
-      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents]);
+      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record]);
       goal = m;
       if (key === goalKey) return m;
       goalKey = key;
@@ -2220,11 +2220,13 @@ export function createUI(root, handlers) {
       // ★ victory · ★ lives · ★ challenge (the third one has a ring; crossed out once missed).
       const ch = m.challenge;
       const lifeCls = `life${m.marks.lives ? ' on' : ''}${m.marks.lives && m.livesState === 'risk' ? ' risk' : ''}${drop ? ' drop' : ''}`;
-      goalStars.replaceChildren(el('i', { class: m.marks.win ? 'on' : '' }, '★'), el('i', { class: lifeCls }, '★'),
+      // QA 2026-12-03: in endless mode the record is the goal (the campaign stars are final); gold once beaten.
+      if (m.record) goalStars.replaceChildren(el('span', { class: `goal-rec${m.record.beaten ? ' new' : ''}` }, m.record.text));
+      else goalStars.replaceChildren(el('i', { class: m.marks.win ? 'on' : '' }, '★'), el('i', { class: lifeCls }, '★'),
         el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
       goalCmd.classList.toggle('hidden', !m.talents);
       if (m.talents) goalCmd.replaceChildren(iconCanvas(m.talents.icon, 16), el('b', {}, String(m.talents.count)), el('span', {}, m.talents.count === 1 ? 'Talent' : 'Talente'));
-      goalBtn.setAttribute('aria-label', `Welle ${m.done} von ${m.total}, ${m.stars} Sterne${m.livesState === 'risk' ? ', Leben-Stern in Gefahr' : ''}${m.talents ? `, ${m.talents.count} Talente` : ''}`);
+      goalBtn.setAttribute('aria-label', m.record ? `Endlos, Welle ${m.done}, ${m.record.text}` : `Welle ${m.done} von ${m.total}, ${m.stars} Sterne${m.livesState === 'risk' ? ', Leben-Stern in Gefahr' : ''}${m.talents ? `, ${m.talents.count} Talente` : ''}`);
       return m;
     },
     setFp(fp, canResearch) {

@@ -185,7 +185,7 @@ export function livesForStar(startLives) {
  * and the challenge status (challengeStatus in sim/challenge.js, or null).
  * done = waves survived, running = a wave is in progress, bossWaves = wave numbers with a boss.
  */
-export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false, challenge = null, talents = null }) {
+export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false, challenge = null, talents = null, record = null }) {
   const alive = lives > 0;
   const marks = { win: alive, lives: alive && lives >= livesForStar(startLives), challenge: alive && !!challenge && !challenge.broken };
   const keep = livesForStar(startLives);
@@ -194,7 +194,17 @@ export function goalModel({ done, running, total, lives, startLives, bossWaves =
   for (let w = 1; w <= total; w++) {
     segments.push({ wave: w, state: w <= done ? 'done' : running && w === done + 1 ? 'now' : 'todo', boss: bossWaves.includes(w) });
   }
-  return { done, total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves, talents };
+  return { done, total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves, talents, record };
+}
+
+/**
+ * QA 2026-12-03 (Messingküste, Endlos W16–21): the goal in endless mode is the record. base: best wave of this map and
+ * difficulty when endless started; done: waves held. { wave, beaten, text } – beaten from the first wave above base.
+ */
+export function endlessGoal(done, base) {
+  const beaten = done > base;
+  const wave = beaten ? done : base;
+  return { wave, beaten, text: (beaten ? C.endlessGoal.beaten : C.endlessGoal.base).replace('{n}', String(wave)) };
 }
 
 /**

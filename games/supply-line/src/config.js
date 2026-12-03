@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.9',
+  version: '0.78.10',
 };
 
 export const CONFIG = {
@@ -24,6 +24,7 @@ export const CONFIG = {
     buildGrow: 0.25, // building grows from 0.85 to 1
     upgradeSeconds: 1.1, // SL-026: rings, rays and "Stufe II" after a tower upgrade
     upgradePop: 0.18, // ... the tower grows by this share and back
+    endlessToastSeconds: 4.5, // QA 2026-12-03: the endless toast with the record to beat (no other toast meanwhile)
     bossCardSeconds: 4, // SL-025: boss card on entrance (the announcement stays 1.5× as long)
     turnSpeed: 9, // max tower turn speed
     // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline, warning sign).
@@ -782,6 +783,9 @@ export const CONFIG = {
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
+    // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).
+    endlessGoal: { base: 'Rekord: Welle {n}', beaten: 'Neuer Rekord: Welle {n}',
+      toast: 'Endlos: Die Wellen wachsen weiter. Schlage deinen Rekord: Welle {n}.' },
     // QA 2026-12-01: map picture as a plan (whole map, path light, gates red, HQ gold, water blue).
     // h: picture height in px (campaign list); gate (radius), hqMin, pathMin: minimum mark sizes in px.
     pic: { h: 78, gate: 4.5, gateTiles: 1.1, hqMin: 9, pathMin: 2.5 },

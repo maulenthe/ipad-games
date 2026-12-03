@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.10 – 2026-12-03 · Endlos mit Ziel
+- **Ein Ziel nach dem Sieg:** Spielst du nach dem Sieg Endlos weiter, zeigt die Kopfleiste statt der Kampagnen-Sterne deinen Rekord: „Rekord: Welle 15“. Hältst du eine Welle mehr, wird daraus in Gold „Neuer Rekord: Welle 16“ – und wächst mit jeder Welle.
+- **Hinweis bleibt stehen:** Beim Start von Endlos nennt der Hinweis den Rekord, den du schlagen sollst. Der Tempo-Hinweis „Bauphase läuft mit 1×“ überschreibt ihn nicht mehr.
+- **Ziel-Karte:** Ein Tipp auf die Kopfleiste sagt in Endlos, ab welcher Welle du einen neuen Rekord hast.
+
 ## v0.78.9 – 2026-12-03 · Clean-Pass: Wellen-Vorschau schlank
 - **In 2 Sekunden lesbar:** Die Wellen-Vorschau nennt oben die Welle und ihre Größe („Welle 15 · 73 Gegner“). Darunter stehen die Gegner, dann die Prognose mit einem Balken und genau ein Rat mit Preis.
 - **Details auf Antippen:** „Stärke ×1,3“, „Gegner 73 (+12)“ und eine gute Reichweite stehen jetzt hinter dem Knopf „Details: Stärke, Reichweite“ – derselbe Knopf wie im Turm-Panel. „In Reichweite“ erscheint nur noch oben, wenn sie einen Schritt verlangt (zu kurz, ein Bau oder freies Gold).

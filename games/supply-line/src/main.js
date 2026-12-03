@@ -35,7 +35,7 @@ import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, en
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -419,7 +419,12 @@ const ui = createUI(document.getElementById('ui'), {
     const talents = matchTalents(state.talents, state.difficulty);
     const cmd = { talents, talentRows: talentRows(state.talents, state.difficulty), none: talents.length ? null
       : state.mode === 'campaign' ? 'Keine Talente in dieser Partie. Jeder Stern gibt 1 Talentpunkt: Hauptmenü → Kommandant.' : 'Keine Talente in dieser Partie.' };
-    if (g.endless || g.done > g.total) return { title: 'Endlos', text: 'Du hast die Karte gewonnen. Halte so lange durch, wie du kannst.', stars, ...cmd };
+    // QA 2026-12-03: the endless goal is the record (the stars of the victory are final).
+    if (g.endless || g.done > g.total) {
+      const r = g.record;
+      const text = r?.beaten ? `${r.text}. Jede weitere Welle zählt.` : `Halte mehr als ${r?.wave ?? g.total} Wellen, dann hast du einen neuen Rekord.`;
+      return { title: 'Endlos', text, stars, ...cmd };
+    }
     const bosses = g.bossWaves.map((w) => `Welle ${w}: ${bossNameOf(w)}`).join(', ');
     const left = g.total - g.done;
     return {
@@ -1055,6 +1060,7 @@ function leaveRouteView() {
  * (not while the tutorial runs or a boss lives). Art 2026-11-30: a warning about the open tower
  * stands in its panel under „Munition“; a warning about another tower stays on the map.
  */
+let quietUntil = 0; // QA 2026-12-03: no build tempo note before this time (the endless toast stays readable)
 let panelWarn = null;
 function updateBanner(bossAlive) {
   let model = bannerFor(state, {
@@ -1168,7 +1174,19 @@ function hudGoal() {
     startLives: level(state.difficulty).lives, bossWaves: bossWaves(total), endless: state.endless,
     challenge: challengeStatus(state),
     talents: talentBadge(state.talents), // Kommandant: the talents of this match in the HUD
+    // QA 2026-12-03: in endless mode the record replaces the campaign stars as the goal.
+    record: state.endless ? endlessGoal(state.wave - (running ? 1 : 0), endlessBase()) : null,
   });
+}
+
+// QA 2026-12-03: best wave of this map and difficulty when endless mode started (meta.best grows with every wave).
+let endlessFrom = null; // { of: state, wave }
+function endlessBase() {
+  if (endlessFrom?.of !== state) {
+    const r = recordOf(meta.best, state.mapId, level(state.difficulty).id);
+    endlessFrom = { of: state, wave: Math.max(waveCount(state), r?.wave ?? 0) };
+  }
+  return endlessFrom.wave;
 }
 
 // Spielgefühl (v0.49.0): the lives star in the goal bar glows orange when it is at risk; a toast tells
@@ -1537,7 +1555,7 @@ function updateUI() {
   const capped = simSpeed(speed, state.phase, CONFIG.sim.buildSpeedMax) !== speed;
   ui.setSpeedCap(capped ? CONFIG.sim.buildSpeedMax : null);
   // Clean-Pass 2026-12-03 (QA): the note shows once per player (meta), never again on top of other cards.
-  if (capped && !meta.tipsSeen.buildSpeed && !ui.isModalOpen() && !tutorialActive()) {
+  if (capped && !meta.tipsSeen.buildSpeed && !ui.isModalOpen() && !tutorialActive() && performance.now() >= quietUntil) {
     meta.tipsSeen.buildSpeed = true;
     saver.saveMeta(meta);
     ui.showToast(CONFIG.sim.buildSpeedNote.replace('{n}', speed), 3600, false, true);
@@ -1726,13 +1744,17 @@ function retryMap() {
 
 /** "Weiterspielen (Endlos)" after the victory (SL-013): the waves go on until the lives run out. */
 function startEndless() {
+  endlessFrom = null;
+  const base = endlessBase(); // read before the first endless wave counts for the record
   const r = dispatch({ type: 'endless' });
   if (!r.ok) return;
   closeTitle();
   endShown = false;
   prevPhase = state.phase;
   saver.save(state);
-  ui.showToast('Endlos-Modus: Die Wellen wachsen weiter. Dein Rekord zählt die erreichte Welle.', 3600);
+  // QA 2026-12-03: the endless toast stays; the build tempo note waits until it is gone.
+  quietUntil = performance.now() + CONFIG.anim.endlessToastSeconds * 1000;
+  ui.showToast(CONFIG.campaign.endlessGoal.toast.replace('{n}', String(base)), CONFIG.anim.endlessToastSeconds * 1000);
 }
 
 const loop = createLoop({

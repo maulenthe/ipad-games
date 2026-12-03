@@ -53,6 +53,9 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .goal-stars { display: inline-flex; gap: 1px; font-size: 15px; }
 .goal-stars i { font-style: normal; color: var(--muted); opacity: .4; }
 .goal-stars i.on { color: var(--gold); opacity: 1; }
+/* QA 2026-12-03: endless goal – the record to beat (muted), gold once beaten. */
+.goal-stars .goal-rec { font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.goal-stars .goal-rec.new { color: var(--gold); font-weight: 800; }
 .res b { font-weight: 700; }
 .hud-right { display: flex; gap: 8px; }
 
