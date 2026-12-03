@@ -1464,6 +1464,7 @@ export function createUI(root, handlers) {
     if (key === 'wave') node = waveBtn;
     else if (key === 'tech') node = techBtn;
     else if (key === 'net') node = netBtn;
+    else if (key.startsWith('speed:')) node = speedButtons.find((b) => b.dataset.speed === key.slice(6)) ?? null;
     else if (key.startsWith('build:')) {
       const btn = buildButtons.get(key.slice(6));
       if (btn && btn.classList.contains('hidden')) node = tabButtons.get(btn.dataset.tab);

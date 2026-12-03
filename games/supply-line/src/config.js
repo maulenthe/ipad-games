@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.80.0',
+  version: '0.80.1',
 };
 
 export const CONFIG = {
@@ -607,6 +607,8 @@ export const CONFIG = {
   // spotlight the build button first, then `tile` (a suggested place) once the tool is picked.
   // focusIn: show the spotlight only in this phase (e.g. the wave button is locked during a wave).
   // waitText: the card text outside that phase (QA 2026-11-30: never ask for what cannot be done now).
+  // waitFocus: the spotlight outside that phase ({ ui: 'speed:3' } = speed button 3×, gone once the game runs that fast);
+  // waitFast: the card text outside that phase once the game runs at that speed.
   // hold: the build countdown stops during this step (only while the player can pay the building).
   // gate: a second frame marks the exit gate („♥ Tor“). view: 'route' – the camera shows the whole path
   // (entrance to gate) above the card; the next step glides back to the start view (Art 2026-12-01).
@@ -630,7 +632,10 @@ export const CONFIG = {
       { id: 'tower2', lock: 'Baue zuerst die 2. Armbrust', text: 'Eine Armbrust allein hält Welle 1 nicht. Baue eine zweite Armbrust an der Kurve unten, dann schützt sie einen zweiten Pfad-Abschnitt.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
       { id: 'wave', text: 'Rufe jetzt Welle 1. Tippe dazu auf den Knopf rechts unten.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
       { id: 'depot', text: 'Baue ein Depot am Rand des Netzes. Dann wächst das Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
-      { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build', waitText: 'Warte, bis Welle 1 vorbei ist. Dann rufst du Welle 2 selbst.', hold: true },
+      { id: 'call', text: 'Der Countdown wartet auf dich. Rufe Welle 2 jetzt, dann bekommst du Rufbonus.', until: { wave: 2 }, focus: { ui: 'wave' }, focusIn: 'build',
+        // QA 2026-12-03: wave 1 takes about 70 s at 1× – the wait teaches the speed buttons (spotlight on 3×).
+        waitText: 'Tippe auf 3×, dann ist Welle 1 schneller vorbei. Danach rufst du Welle 2 selbst.', waitFocus: { ui: 'speed:3' },
+        waitFast: 'Welle 1 läuft jetzt 3× so schnell. Danach rufst du Welle 2 selbst.', hold: true },
       // QA 2026-12-01: the last card closes by itself after `auto.seconds` or when the next wave starts (then the tips come).
       { id: 'done', text: 'Das Tutorial ist fertig. Neue Tipps erscheinen oben, sobald etwas Neues kommt.', next: 'Weiterspielen', auto: { seconds: 8, waves: 1 } },
     ],

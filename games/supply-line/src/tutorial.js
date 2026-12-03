@@ -1,6 +1,7 @@
 // Guided first match (STANDARDS §7): pure step logic, no DOM. The steps are data in
 // CONFIG.tutorial.steps; main.js shows them, ui.js draws the card and the spotlight.
 import { CONFIG } from './config.js';
+import { t } from './i18n.js';
 
 const STEPS = () => CONFIG.tutorial.steps;
 
@@ -64,10 +65,22 @@ export function initialProgress(progress, state) {
   return fresh ? 0 : 'done';
 }
 
-/** What the spotlight shows: { tile: [c, r, w, h] } | { ui: key } | null. */
-export function focusOf(step, tool, state = null) {
+/** Speed a waitFocus on a speed button asks for („speed:3“ → 3), else null. */
+function waitSpeed(step) {
+  const m = /^speed:(\d+)$/.exec(step.waitFocus?.ui ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * What the spotlight shows: { tile: [c, r, w, h] } | { ui: key } | null. speed: the game speed now (1, 2, 3).
+ * Outside step.focusIn: step.waitFocus (QA 2026-12-03: 3× in wave 1), gone once the game runs that fast.
+ */
+export function focusOf(step, tool, state = null, speed = 1) {
   if (!step) return null;
-  if (step.focusIn && state && state.phase !== step.focusIn) return null;
+  if (step.focusIn && state && state.phase !== step.focusIn) {
+    const want = waitSpeed(step);
+    return step.waitFocus && !(want && speed >= want) ? step.waitFocus : null;
+  }
   if (step.build) return tool === step.build ? { tile: step.tile } : { ui: `build:${step.build}` };
   return step.focus ?? null;
 }
@@ -77,13 +90,17 @@ export function focusOf(step, tool, state = null) {
  * QA 2026-12-01: a build step names the button the player sees. Is the building's tab closed (openTab = id of
  * the open build tab, tool = chosen building), the text starts with that tab: „Tippe auf „Verarbeitung“, dann …“.
  */
-export function stepText(step, state, openTab = null, tool = null) {
-  if (step.focusIn && step.waitText && state.phase !== step.focusIn) return step.waitText;
+export function stepText(step, state, openTab = null, tool = null, speed = 1) {
+  if (step.focusIn && step.waitText && state.phase !== step.focusIn) {
+    const want = waitSpeed(step);
+    return want && speed >= want && step.waitFast ? step.waitFast : step.waitText;
+  }
   if (!step.build || openTab === null || tool === step.build) return step.text;
   const tab = CONFIG.buildTabs.find((t) => t.items.includes(step.build));
   if (!tab || tab.id === openTab) return step.text;
-  const open = `Tippe auf „${tab.name}“`;
-  return step.text.startsWith('Tippe auf „') ? `${open}, dann auf „${step.text.slice(11)}` : `${open}. ${step.text}`;
+  const open = t('Tippe auf „{tab}“', { tab: tab.name });
+  const tap = t('Tippe auf „');
+  return step.text.startsWith(tap) ? t('{open}, dann auf „{rest}', { open, rest: step.text.slice(tap.length) }) : `${open}. ${step.text}`;
 }
 
 /** Should the build countdown stop? Never when the player cannot pay the asked building
@@ -118,6 +135,6 @@ export function waveLocked(progress, phase) {
 export function lockText(progress) {
   const lock = CONFIG.tutorial.waveLock;
   const step = stepAt(progress);
-  const sub = step?.lock ?? (step?.next ? `Tippe zuerst auf „${step.next}“` : null);
+  const sub = step?.lock ?? (step?.next ? t('Tippe zuerst auf „{next}“', { next: step.next }) : null);
   return sub ? { sub, toast: `${sub}. ${lock.then}` } : { sub: lock.sub, toast: lock.toast };
 }

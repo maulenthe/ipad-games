@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.80.1 – 2026-12-03 · Tutorial: Welle 1 schneller laufen lassen
+- **Kein Warten mehr in der ersten Welle:** Nach dem Depot sagt das Tutorial jetzt „Tippe auf 3×, dann ist Welle 1 schneller vorbei.“ Ein Rahmen zeigt auf den Knopf 3×. Läuft das Spiel auf 3×, verschwindet der Rahmen, und die Karte sagt „Welle 1 läuft jetzt 3× so schnell.“
+- Das Tutorial gibt es jetzt auch auf Englisch (mit `?lang=en`), mit englischen Namen der Bauleisten-Reiter („Resources“, „Processing“, „Towers“, „Network“).
+
 ## v0.80.0 – 2026-12-03 · Englisch, Schritt 2: Menü, Anleitung, Kampagne, Kommandant
 - **Mehr Bildschirme auf Englisch:** Das Spielmenü ☰, die Anleitung „So spielst du“, die Kampagne und der Kommandant gibt es jetzt auch auf Englisch. Talente zeigen ihre Wirkung mit englischen Zahlen („6 → 6.9 tiles/s“).
 - **Gleiche Namen überall:** Gebäude, Güter und Ausbaulinien haben feste englische Namen (Armbrust = „Crossbow“, Bolzen = „Bolts“). Sie stehen im Glossar.

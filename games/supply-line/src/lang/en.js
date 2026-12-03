@@ -99,6 +99,26 @@ export const EN = {
       servicehall: { name: 'Service hall', short: 'Service' },
       lab: { name: 'Lab', short: 'Lab' },
     },
+    tutorial: {
+      waveLock: { sub: 'Build your crossbows first', toast: 'Build your crossbows first. Then you call wave 1.', then: 'Then you call wave 1.' },
+      steps: [
+        { text: 'Enemies come along the path from the left. Each enemy that reaches the gate at the end of the path costs lives.', next: 'Let’s go' },
+        { lock: 'Build a sawmill first', text: 'Tap “Sawmill”, then a forest tile and ✓. The sawmill makes wood.' },
+        { lock: 'Build a workshop first', text: 'Tap “Workshop”, then a tile next to the HQ and ✓. The workshop makes 3 bolts from 1 wood.' },
+        { text: 'The dots are deliveries. The network brings wood to the workshop and bolts to the HQ.', next: 'Next' },
+        { lock: 'Build a crossbow first', text: 'Build a crossbow right next to the path. The bar below the tower shows its bolts.' },
+        { lock: 'Build the 2nd crossbow first', text: 'One crossbow alone cannot hold wave 1. Build a second crossbow at the bend below, so it guards a second part of the path.' },
+        { text: 'Call wave 1 now. Tap the button at the bottom right.' },
+        { text: 'Build a depot at the edge of the network. The network grows, and you can build farther away.' },
+        {
+          text: 'The countdown waits for you. Call wave 2 now to get a call bonus.',
+          waitText: 'Tap 3× to make wave 1 end sooner. Then you call wave 2 yourself.',
+          waitFast: 'Wave 1 now runs 3× as fast. Then you call wave 2 yourself.',
+        },
+        { text: 'The tutorial is done. New tips show at the top when something new comes.', next: 'Resume' },
+      ],
+    },
+    buildTabs: [{ name: 'Resources' }, { name: 'Processing' }, { name: 'Towers' }, { name: 'Network' }],
     maps: {
       kohlental: { name: 'Coal Vale', blurb: 'A long path, plenty of forest near the HQ. Good for your first match.', campaign: { challenge: { plural: 'depots' } } },
       messingkueste: { name: 'Brass Coast', blurb: 'Enemies land at 2 jetties. Their paths meet at the HQ. Coal is scarce.', campaign: { challenge: { plural: 'crossbows' } } },
@@ -210,6 +230,11 @@ export const EN = {
     'Felder': 'tiles',
     'Schuss ohne Nachschub': 'Shots without supply',
     'je Welle': 'per wave',
+    // Tutorial
+    'Tippe auf „{tab}“': 'Tap “{tab}”',
+    'Tippe auf „': 'Tap “',
+    '{open}, dann auf „{rest}': '{open}, then “{rest}',
+    'Tippe zuerst auf „{next}“': 'Tap “{next}” first',
     // Settings
     'Tutorial neu starten?': 'Restart the tutorial?',
     'Das Tutorial beginnt mit einer neuen Partie. Dein aktueller Spielstand geht verloren.': 'The tutorial starts a new match. Your current game will be lost.',

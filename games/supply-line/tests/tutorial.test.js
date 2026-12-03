@@ -101,7 +101,7 @@ test('tutorial: spotlight shows the build button first, then the suggested field
   const s = createState(12);
   assert.deepEqual(focusOf(call, null, s), { ui: 'wave' }, 'build phase: wave button');
   s.phase = 'wave';
-  assert.equal(focusOf(call, null, s), null, 'no spotlight on the locked wave button');
+  assert.deepEqual(focusOf(call, null, s), { ui: 'speed:3' }, 'no spotlight on the locked wave button – on 3× instead');
 });
 
 test('hold stops the build countdown, production keeps running; never locks a poor player', () => {
@@ -224,8 +224,8 @@ test('tutorial step "call" says "wait" during wave 1 and asks for wave 2 only in
   const step = CONFIG.tutorial.steps.find((st) => st.id === 'call');
   const s = createState(1);
   s.phase = 'wave';
-  assert.match(stepText(step, s), /Warte, bis Welle 1 vorbei ist/);
-  assert.equal(focusOf(step, null, s), null, 'no spotlight on the locked wave button');
+  assert.match(stepText(step, s), /Welle 1 schneller vorbei/);
+  assert.notDeepEqual(focusOf(step, null, s), { ui: 'wave' }, 'no spotlight on the locked wave button');
   s.phase = 'build';
   assert.match(stepText(step, s), /Rufe Welle 2 jetzt/);
   assert.deepEqual(focusOf(step, null, s), { ui: 'wave' });
@@ -245,4 +245,21 @@ test('QA 2026-12-01: a build step names the closed tab first, the open tab or th
   const depot = CONFIG.tutorial.steps.find((st) => st.id === 'depot');
   assert.match(stepText(depot, s, 'tuerme', null), /^Tippe auf „Netz“\. Baue ein Depot/);
   assert.equal(stepText(depot, s), depot.text, 'without the tab (tests, old callers) the text stays');
+});
+
+// QA 2026-12-03: wave 1 takes about 70 s at 1×. The wait teaches the speed buttons: the card names 3×,
+// the spotlight lies on 3× until the game runs that fast.
+test('tutorial step "call" in wave 1: the card names 3×, the spotlight lies on 3× until the game runs 3×', () => {
+  const step = CONFIG.tutorial.steps.find((st) => st.id === 'call');
+  const s = createState(1);
+  s.phase = 'wave';
+  assert.match(stepText(step, s, null, null, 1), /Tippe auf 3×/);
+  assert.deepEqual(focusOf(step, null, s, 1), { ui: 'speed:3' });
+  assert.deepEqual(focusOf(step, null, s, 2), { ui: 'speed:3' }, '2× is not yet 3×');
+  assert.equal(focusOf(step, null, s, 3), null, 'at 3× the spotlight goes');
+  assert.match(stepText(step, s, null, null, 3), /3× so schnell/);
+  assert.doesNotMatch(stepText(step, s, null, null, 3), /Tippe auf 3×/);
+  s.phase = 'build';
+  assert.deepEqual(focusOf(step, null, s, 3), { ui: 'wave' }, 'build phase: wave button, at any speed');
+  assert.match(stepText(step, s, null, null, 3), /Rufe Welle 2 jetzt/);
 });

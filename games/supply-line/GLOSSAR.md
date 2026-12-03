@@ -20,6 +20,8 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Ölpumpe (Pumpe) / Raffinerie / Kupfermine / Wickelei / Signalturm / Wartungshalle (Wartung) / Labor | Oil pump (Pump) / Refinery / Copper mine / Coil works / Signal tower / Service hall (Service) / Lab |
 | Holz / Bolzen / Erz / Kohle / Eisen / Granaten / Öl / Brandöl / Kupfer / Spulen | Wood / Bolts / Ore / Coal / Iron / Grenades / Oil / Fire oil / Copper / Coils |
 | Logistik / Industrie / Feuerkraft (Äste) | Logistics / Industry / Firepower |
+| Rohstoffe / Verarbeitung / Türme / Netz (Reiter der Bauleiste) | Resources / Processing / Towers / Network |
+| 1× / 2× / 3× (Tempo) | 1× / 2× / 3× |
 
 ## Kommandant (v1.1)
 

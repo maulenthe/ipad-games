@@ -1018,14 +1018,14 @@ function updateTutorial() {
   }
   const hold = wantsHold(step, state);
   if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
-  const focus = focusOf(step, tool, state);
+  const focus = focusOf(step, tool, state, speed);
   let rect = null;
   if (focus?.tile) rect = tileRect(focus.tile);
   else if (focus?.ui) rect = ui.uiRect(focus.ui);
   const modal = ui.isModalOpen();
   ui.setCoach({
     step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
-    text: stepText(step, state, ui.openTab(), tool),
+    text: stepText(step, state, ui.openTab(), tool, speed),
     next: step.next ?? null,
     last: meta.tutorial === stepCount() - 1,
     rect: modal ? null : rect,
