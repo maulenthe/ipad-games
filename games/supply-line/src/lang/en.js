@@ -282,6 +282,7 @@ export const EN = {
     'Idee': 'Idea',
     'Nachricht (max. {n} Zeichen)': 'Message (max. {n} characters)',
     'Senden': 'Send',
+    'Feedback konnte nicht geöffnet werden.': 'Could not open feedback.',
     'Öffnet ein vorbereitetes GitHub-Issue.': 'Opens a prepared GitHub issue.',
     // Research window (Englisch Schritt 5)
     'Erforscht': 'Researched',

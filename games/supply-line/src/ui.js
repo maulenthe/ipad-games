@@ -15,7 +15,7 @@ import { titleButtons } from './titleview.js';
 import { t, LOCALE, low } from './i18n.js';
 import { modifierRows, activeModifiers, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
-import { feedbackUrl } from './feedback.js';
+import { feedbackUrl, feedbackSession, openFeedbackLink } from './feedback.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1653,6 +1653,7 @@ export function createUI(root, handlers) {
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
   function openFeedback(back) {
+    const context = feedbackSession(() => handlers.feedbackContext());
     const kinds = [t('Fehler'), t('Unklar'), t('Zu schwer/leicht'), t('Idee')];
     let chosen = kinds[0];
     const buttons = kinds.map((kind) => el('button', {
@@ -1669,8 +1670,8 @@ export function createUI(root, handlers) {
     }, kind));
     const message = el('textarea', { id: 'feedback-message', maxlength: CONFIG.feedback.textLimit, rows: 5 });
     const send = el('button', { class: 'btn primary', disabled: '', onclick: () => {
-      const url = feedbackUrl({ kind: chosen, text: message.value, context: handlers.feedbackContext() });
-      window.open(url, '_blank', 'noopener,noreferrer');
+      const url = feedbackUrl({ kind: chosen, text: message.value, context: context() });
+      if (!openFeedbackLink(url, (...args) => window.open(...args))) showToast(t('Feedback konnte nicht geöffnet werden.'));
     } }, t('Senden'));
     message.addEventListener('input', () => { send.disabled = !message.value.trim(); });
     openModal(el('h2', {}, t('Feedback')),
