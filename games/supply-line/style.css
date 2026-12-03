@@ -1032,6 +1032,10 @@ textarea {
 .card-chal { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; line-height: 1.25; color: var(--muted); }
 .star-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; font-weight: 600; }
 .star-chip i { font-style: normal; }
+/* Clean-Pass (CEO 03.12.): star count of a campaign card – brass = won, outline = open (order as in the head). */
+.card-stars { display: inline-flex; align-items: center; gap: 2px; font-size: 19px; line-height: 1; color: var(--muted); }
+.card-stars i { font-style: normal; opacity: .45; }
+.card-stars i.on { color: var(--gold); opacity: 1; }
 .star-chip.on { border-color: var(--brass); background: var(--brass-tint); color: var(--gold); }
 /* QA 2026-11-30: locked maps show their star goals too (grey), so the next challenge is known before. */
 .map-card.locked .card-chal { opacity: .8; }

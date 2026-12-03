@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.84.1 – 2026-12-03 · Kartenwahl: jedes Ziel nur einmal
+- **Die Kampagnen-Karten sind ruhiger:** Jede Karte zeigt nur noch ihren Sternestand (★★☆, Reihenfolge wie im Kopf: Sieg, Leben, Herausforderung) und ihre eigene Herausforderung („Höchstens 4 Depots“).
+- Sieg und Lebensziel stehen einmal im Kopf des Fensters, nicht mehr auf jeder Karte.
+
 ## v0.84.0 – 2026-12-03 · Englisch, Schritt 4: Tipps und Warnungen
 - **Tipps und Warnungen sprechen Englisch:** „One crossbow without bolts“, „Network too slow: 2 crossbows empty“, „Front breaking: 3 through“ und alle Tipps („Tip: Build a lab …“) mit den Orten jeder Karte.
 - Der Rat dazu ist übersetzt: fehlende Glieder („Build a sawmill for wood“), zu wenig Munition („Not enough bolts: build a workshop“), Depot und HQ („Upgrade the HQ“), Gegen-Rat je Gegner („build crossbows with “Pierce”“).

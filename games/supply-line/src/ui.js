@@ -7,7 +7,7 @@ import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
-import { starReveal, cardState, countMarks, starRows, starHead, victoryRewards } from './campaign.js';
+import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards } from './campaign.js';
 import { nodeMark } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 import { techNodeView } from './techview.js';
@@ -1819,10 +1819,12 @@ export function createUI(root, handlers) {
         badge.className = `pic-badge ${look}`;
         badge.replaceChildren(look === 'locked' ? lockIcon() : look === 'won' ? '✓' : '');
         const k = m.marks[id] ?? {};
-        // Filled in brass = won, outline = open. What a star brings stands once in the head.
-        const chip = (r) => el('span', { class: `star-chip${k[r.key] ? ' on' : ''}`, title: r.title }, el('i', {}, k[r.key] ? '★' : '☆'), r.text);
-        chal.replaceChildren(...starRows(m.lives[id], m.challenge).map(chip));
-        chal.setAttribute('aria-label', t('{got} von {max} Sternen', { got: countMarks(k), max: 3 }));
+        // Clean-Pass (CEO 03.12.): star count (brass = won, outline = open) and the map's own challenge.
+        // Win and lives are the same on every card – what a star brings stands once in the head.
+        const cs = cardStars(k, m.lives[id], m.challenge);
+        const stars = el('span', { class: 'card-stars' }, ...cs.stars.map((s) => el('i', { class: s.on ? 'on' : '', title: s.title }, s.on ? '★' : '☆')));
+        chal.replaceChildren(stars, ...(cs.challenge ? [el('span', { class: 'star-chip', title: t('Herausforderung: {text}', { text: cs.challenge }) }, cs.challenge)] : []));
+        chal.setAttribute('aria-label', t('{got} von {max} Sternen', { got: cs.got, max: cs.max }));
         info.replaceChildren(...(m.unlocked ? [t('Rekord ({diff}): {rec}', { diff: l.name, rec: m.records[id] })] : [lockIcon(), t('Gesperrt: Gewinne zuerst {map}.', { map: m.lockedBy })]));
       }
       label();

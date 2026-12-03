@@ -257,6 +257,17 @@ export function starRows(lives, challenge) {
   ];
 }
 
+/**
+ * Clean-Pass (CEO 2026-12-03, Codex-Review): a campaign card shows its star count and only its own challenge.
+ * Win and lives are the same on every card – they stand once in the head (starHead).
+ * → { stars: [{ key, on, title }] (order of the head: win, lives, challenge), challenge: text | null, got, max }
+ */
+export function cardStars(marks, lives, challenge) {
+  const k = marks ?? {};
+  const stars = starRows(lives, challenge).map((r) => ({ key: r.key, on: !!k[r.key], title: r.title }));
+  return { stars, challenge: challenge ?? null, got: stars.filter((s) => s.on).length, max: stars.length };
+}
+
 /** Clean-Pass (Art 2026-12-03): the one sentence in the campaign head about stars and talent points. */
 export function starHead(lives) {
   return t('3 Sterne je Karte: Sieg · mindestens {n} ♥ · Herausforderung. Jeder Stern = 1 Talentpunkt.', { n: lives });
