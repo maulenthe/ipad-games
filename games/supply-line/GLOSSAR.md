@@ -192,6 +192,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Stern** | Star | Bewertung je Karte und Schwierigkeit. 3 Sterne: Sieg, Sieg mit mindestens 75 % der Start-Leben, Sieg mit gehaltener Herausforderung. Sterne aus verschiedenen Partien zählen zusammen. | Punkte, Medaille, Wertung |
 | **Durchbruch** | Breach | Stelle, an der die Front nach einer Niederlage brach: das Tor, davor die letzte Strecke ohne Turm. Grund: leere Türme, zu wenig Reichweite oder zu wenig Feuerkraft. | Leck, Breach |
 | **Front bricht** | Front breaking | Während einer Welle laufen Gegner an Türmen ohne Munition vorbei, und kein Turm mit Munition erreicht sie. Die Reichweite der leeren Türme leuchtet rot, die Warnung nennt den Grund. | Lücke, Leck |
+| **Erschwernis** | Modifier | Optionale Regel für eine Partie; sie verändert die Sterne nicht. | Herausforderung |
 | **Herausforderung** | Challenge | Grenze einer Kampagnenkarte für die ganze Partie, z. B. „Höchstens 4 Depots“. Bringt den dritten Stern. Steht vor dem Start auf der Karte. Einmal verfehlt, bleibt sie verfehlt. | Challenge, Bonusziel, Aufgabe |
 | **Leben-Stern** | Lives star | Zweiter Stern einer Karte: Sieg mit mindestens 75 % der Start-Leben. Pulsiert in der Ziel-Leiste orange, wenn er in Gefahr ist. | Lebensstern, Herz-Stern |
 | **Talentpunkt (TP)** | Talent point (TP) | Ab v1.1 (Entwurf): 1 Stern = 1 TP. Der Kommandant verteilt TP auf den Talentbaum. | Skillpunkt, Sternpunkt |
