@@ -1,8 +1,7 @@
 // Main menu buttons as data (Clean-Pass 2026-12-03): each button is a name and one sub line, built the same way.
 // The difficulty stands only at its switch below the buttons; a running or finished match names its own.
 import { CONFIG } from './config.js';
-
-const fill = (text, vals) => text.replace(/\{(\w+)\}/g, (_, k) => String(vals[k] ?? ''));
+import { fill } from './i18n.js';
 
 /**
  * m: titleModel() from main.js. Returns the buttons from top to bottom:

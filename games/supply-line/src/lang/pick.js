@@ -1,0 +1,26 @@
+// Language of this page view (CEO 2026-12-03, App Store: German and English). German is the source text.
+// Picked once at start, before any text is read: ?lang= in the address, else the stored choice (meta.lang),
+// else – once English is released (CONFIG.i18n.released) – the device language. No CONFIG import (config.js uses this).
+
+export const LANGS = ['de', 'en'];
+
+/** search: location.search, stored: meta.lang, device: navigator.language. Returns 'de' or 'en'. */
+export function pickLang({ search = '', stored = null, device = '', released = false } = {}) {
+  const q = new URLSearchParams(search || '').get('lang');
+  if (LANGS.includes(q)) return q;
+  if (LANGS.includes(stored)) return stored;
+  if (!released) return 'de';
+  return /^de\b/i.test(device || '') ? 'de' : 'en';
+}
+
+/** Reads the inputs of pickLang in the browser; in Node (tests) everything is empty. */
+export function langInputs(slug) {
+  const out = { search: '', stored: null, device: '' };
+  try { out.search = globalThis.location?.search ?? ''; } catch { /* ignore */ }
+  try { out.device = globalThis.navigator?.language ?? ''; } catch { /* ignore */ }
+  try {
+    const raw = globalThis.localStorage?.getItem(`${slug}:meta`);
+    if (raw) out.stored = JSON.parse(raw)?.lang ?? null;
+  } catch { /* ignore */ }
+  return out;
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.79.0 – 2026-12-03 · Englisch, Schritt 1: Sprachmodul
+- **Supply Line lernt Englisch (für den App Store):** Das Hauptmenü und die Einstellungen gibt es jetzt auch auf Englisch, mit englischen Kartennamen (Kohlental = „Coal Vale“) und Schwierigkeiten („Easy“, „Normal“, „Iron“).
+- **Noch nicht für Spieler sichtbar:** Solange nicht jeder Bildschirm übersetzt ist, bleibt das Spiel auf Deutsch. Zum Ansehen: Adresse mit `?lang=en` öffnen oder mit `?dev` in den Einstellungen die Zeile „Sprache: Deutsch | English“ nutzen.
+- Das Glossar hat jetzt eine Spalte „English“: Jeder Begriff wird überall gleich übersetzt.
+
 ## v0.78.18 – 2026-12-03 · Ein Rat, den du wirklich machen kannst
 - **Keine unmöglichen Zahlen mehr:** Hattest du bei der Niederlage viel Gold übrig, sagt der Rat höchstens „Baue 6 Armbrüste direkt am Pfad und baue Türme aus“ – nicht mehr „Baue 33 Armbrüste“. Die Bilanz nach einer Welle sagt „genug für 6 Armbrüste und Turm-Ausbau“.
 - **Forschung zählt mit:** Lagen bei der Niederlage genug FP für einen Knoten bereit, nennt der Rat das zuerst: „458 FP lagen ungenutzt: Öffne „Forschung“ und erforsche z. B. „Doppelschicht“.“

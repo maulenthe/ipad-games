@@ -12,6 +12,7 @@ import { nodeMark } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
+import { t } from './i18n.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -1565,23 +1566,24 @@ export function createUI(root, handlers) {
    */
   function openSettings(back) {
     const m = handlers.settingsModel();
-    const set = { tips: handlers.onToggleTips, dev: handlers.onToggleDev };
-    const toggle = (t) => el('div', { class: 'set-row' },
-      el('span', { class: 'ctl-label' }, t.label),
-      el('div', { class: 'seg two' }, ...m.choices.map((c) => el('button', {
-        class: `seg-btn${c.value === t.on ? ' active' : ''}`,
-        'aria-pressed': String(c.value === t.on),
-        onclick: () => { if (c.value !== t.on) set[t.id](); openSettings(back); },
+    const set = { tips: handlers.onToggleTips, dev: handlers.onToggleDev, lang: handlers.onLang };
+    // CEO 2026-12-03: the language row has its own choices (Deutsch | English) and loads the page again.
+    const toggle = (row) => el('div', { class: 'set-row' },
+      el('span', { class: 'ctl-label' }, row.label),
+      el('div', { class: 'seg two' }, ...(row.choices ?? m.choices).map((c) => el('button', {
+        class: `seg-btn${c.value === row.on ? ' active' : ''}`,
+        'aria-pressed': String(c.value === row.on),
+        onclick: () => { if (c.value === row.on) return; set[row.id](c.value); if (row.id !== 'lang') openSettings(back); },
       }, c.label))));
     const save = { export: () => openExport(() => openSettings(back)), import: () => openImport(() => openSettings(back)) };
     openModal(
       el('h2', {}, m.title),
       ...m.toggles.map(toggle),
       el('button', { class: 'btn wide', onclick: () => openModal(
-        el('h2', {}, 'Tutorial neu starten?'),
-        el('p', {}, 'Das Tutorial beginnt mit einer neuen Partie. Dein aktueller Spielstand geht verloren.'),
-        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onRestartTutorial(); } }, 'Neue Partie mit Tutorial'),
-        el('button', { class: 'btn wide', onclick: () => openSettings(back) }, 'Abbrechen'),
+        el('h2', {}, t('Tutorial neu starten?')),
+        el('p', {}, t('Das Tutorial beginnt mit einer neuen Partie. Dein aktueller Spielstand geht verloren.')),
+        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onRestartTutorial(); } }, t('Neue Partie mit Tutorial')),
+        el('button', { class: 'btn wide', onclick: () => openSettings(back) }, t('Abbrechen')),
       ) }, m.tutorial),
       el('p', { class: 'ctl-label set-head' }, m.save.head),
       el('div', { class: 'title-row' }, ...m.save.buttons.map((b) => el('button', { class: 'btn', onclick: save[b.id] }, b.label))),
@@ -1617,12 +1619,12 @@ export function createUI(root, handlers) {
     const newGame = () => {
       if (!m.cont) { handlers.onNewGame(m.next.id, m.difficulty); return; }
       openModal(
-        el('h2', {}, 'Neues Spiel starten?'),
-        el('p', {}, `Du startest ${m.next.name} auf ${m.diffName}.`),
-        el('p', { class: 'warn-line' }, '⚠ Dein aktueller Spielstand geht verloren.'),
+        el('h2', {}, t('Neues Spiel starten?')),
+        el('p', {}, t('Du startest {map} auf {diff}.', { map: m.next.name, diff: m.diffName })),
+        el('p', { class: 'warn-line' }, t('⚠ Dein aktueller Spielstand geht verloren.')),
         el('div', { class: 'end-buttons' },
-          el('button', { class: 'btn', onclick: closeModal }, 'Abbrechen'),
-          el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(m.next.id, m.difficulty); } }, 'Neues Spiel')),
+          el('button', { class: 'btn', onclick: closeModal }, t('Abbrechen')),
+          el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(m.next.id, m.difficulty); } }, t('Neues Spiel'))),
       );
     };
     const titleAction = {
@@ -1634,18 +1636,18 @@ export function createUI(root, handlers) {
     };
     title.replaceChildren(el('div', { class: 'title-col' },
       el('div', { class: 'title-head' }, mark, emblem,
-        el('div', {}, el('h1', {}, GAME.title), el('p', { class: 'title-tag' }, 'Halte den Nachschub am Laufen.'))),
+        el('div', {}, el('h1', {}, GAME.title), el('p', { class: 'title-tag' }, t('Halte den Nachschub am Laufen.')))),
       // Clean-Pass 2026-12-03: all buttons built the same (name + one line), the difficulty only at its switch.
       ...titleButtons(m).map((b) => el('button', {
         class: `title-btn${b.primary ? ' primary' : ''}${b.tone ? ` has-${b.tone}` : ''}`,
         onclick: () => titleAction[b.id](),
       }, el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))),
-      el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, 'Schwierigkeit'), el('div', { class: 'seg diff' }, ...diffBtns)),
+      el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, t('Schwierigkeit')), el('div', { class: 'seg diff' }, ...diffBtns)),
       el('p', { class: 'diff-blurb' }, blurb),
       el('div', { class: 'title-row' },
-        el('button', { class: 'btn', onclick: () => openHelp(closeModal) }, 'Anleitung'),
-        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, 'Einstellungen')),
-      el('p', { class: 'title-ver' }, `Version ${GAME.version}`),
+        el('button', { class: 'btn', onclick: () => openHelp(closeModal) }, t('Anleitung')),
+        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen'))),
+      el('p', { class: 'title-ver' }, t('Version {v}', { v: GAME.version })),
     ));
   }
   function openTitle() {

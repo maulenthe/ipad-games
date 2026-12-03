@@ -1,10 +1,13 @@
 // All tunable numbers live here. Game logic must not contain magic numbers.
 // Units: distances in tiles, times in seconds, rates per second.
+import { pickLang, langInputs } from './lang/pick.js';
+import { overlay } from './lang/overlay.js';
+import { EN } from './lang/en.js';
 
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.18',
+  version: '0.79.0',
 };
 
 export const CONFIG = {
@@ -802,6 +805,13 @@ export const CONFIG = {
   // Main menu background: the camera drifts slowly over the map of the save (render only).
   // QA 2026-12-03 (Clean-Pass Einstellungen): switches show their state, save code under its own line,
   // the developer overlay only with ?dev in the address.
+  // CEO 2026-12-03 (App Store): German and English. released: false → the device language is not used yet and the
+  // switch in the settings shows only with ?dev (no half-English game). Set true when every screen is translated.
+  i18n: {
+    released: false,
+    label: 'Sprache',
+    names: { de: 'Deutsch', en: 'English' }, // each language in its own words, never translated
+  },
   settings: {
     title: 'Einstellungen',
     on: 'An',
@@ -1147,3 +1157,8 @@ export const CONFIG = {
     },
   },
 };
+
+// CEO 2026-12-03 (App Store): the language of this page view. English puts its texts over CONFIG once, here,
+// before any other module reads a text (src/lang/en.js, test lang.test.js).
+export const LANG = pickLang({ ...langInputs(GAME.slug), released: CONFIG.i18n.released });
+if (LANG === 'en') overlay(CONFIG, EN.config);

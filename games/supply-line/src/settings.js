@@ -7,12 +7,19 @@ export function devAllowed(search) {
 }
 
 /**
- * Rows of the settings window. toggles: switches with their state (`on`); the developer overlay only when allowed.
+ * Rows of the settings window. toggles: switches with their state (`on`; own `choices` for the language);
+ * the developer overlay only when allowed.
  * save: the two save-code buttons under their own head.
  */
-export function settingsModel({ tipsOn, devAllowed: dev = false, devOn = false }) {
+export function settingsModel({ tipsOn, devAllowed: dev = false, devOn = false, lang = 'de' }) {
   const S = CONFIG.settings;
   const toggles = [{ id: 'tips', label: S.toggles.tips, on: !!tipsOn }];
+  // CEO 2026-12-03 (App Store): language switch; before the release (CONFIG.i18n.released) only with ?dev.
+  // Its choices name each language in its own words.
+  if (CONFIG.i18n.released || dev) {
+    toggles.unshift({ id: 'lang', label: CONFIG.i18n.label, on: lang,
+      choices: Object.entries(CONFIG.i18n.names).map(([value, label]) => ({ value, label })) });
+  }
   if (dev) toggles.push({ id: 'dev', label: S.toggles.dev, on: !!devOn });
   return {
     title: S.title,

@@ -1,6 +1,7 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
 import { CONFIG, GAME } from './config.js';
+import { t, LANG } from './i18n.js';
 import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { depotView } from './depotview.js';
@@ -338,15 +339,15 @@ function mapName(id) { return CONFIG.maps[id]?.name ?? id; }
 
 /** Result word of a finished match for the main menu. */
 function lastResult() {
-  if (state.endless) return 'Endlos';
-  return state.phase === 'won' ? 'Sieg' : 'Niederlage';
+  if (state.endless) return t('Endlos');
+  return state.phase === 'won' ? t('Sieg') : t('Niederlage');
 }
 
 function titleModel() {
   const total = waveCount(state);
   const l = level(meta.difficulty);
   const running = !isOver(state) && (state.wave > 0 || state.buildings.length > 1);
-  const wave = state.endless ? `Welle ${state.wave}/∞` : state.wave > 0 ? `Welle ${state.wave}/${total}` : 'vor Welle 1';
+  const wave = state.endless ? t('Welle {n}/∞', { n: state.wave }) : state.wave > 0 ? t('Welle {n}/{total}', { n: state.wave, total }) : t('vor Welle 1');
   const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap);
   return {
     cont: running ? `${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
@@ -410,7 +411,16 @@ const ui = createUI(document.getElementById('ui'), {
     meta.tipsOn = !meta.tipsOn;
     saver.saveMeta(meta);
   },
-  settingsModel: () => settingsModel({ tipsOn: meta.tipsOn, devAllowed: devAllowed(location.search), devOn }),
+  settingsModel: () => settingsModel({ tipsOn: meta.tipsOn, devAllowed: devAllowed(location.search), devOn, lang: LANG }),
+  // CEO 2026-12-03: the language is picked once at start (config.js) – save, store the choice, load the page again.
+  onLang(lang) {
+    meta.lang = lang;
+    saver.saveMeta(meta);
+    saver.save(state);
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    location.replace(url.href);
+  },
   onTipClose(id) { markTipSeen(id); },
   goalText(g) {
     const start = level(state.difficulty).lives;
@@ -1790,6 +1800,7 @@ openTitle();
 requestAnimationFrame(() => requestAnimationFrame(() => {
   const boot = document.getElementById('boot');
   if (!boot) return;
+  if (LANG !== 'de') document.documentElement.lang = LANG;
   boot.classList.add('done');
   setTimeout(() => boot.remove(), CONFIG.anim.bootFadeMs);
 }));

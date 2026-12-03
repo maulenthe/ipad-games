@@ -1,6 +1,7 @@
 // Kommandant (v1.1, VISION §0.3): view model of the talent tree for the menu. Pure (no DOM): ui.js draws it.
 // Every node shows its effect as a before → after number, computed with the same rules the match uses.
 import { CONFIG } from './config.js';
+import { t } from './i18n.js';
 import { level } from './sim/difficulty.js';
 import {
   talentMul, talentAdd, hasTalent, buildCost, upgradeCost, refundRate, talentPoints, spentPoints, nodeState, nodeInfo,
@@ -51,7 +52,8 @@ export function nodeDelta(id, d = CONFIG.difficulty.default) {
 export function levelWithTalents(l, talents) {
   const add = talentAdd({ talents }, 'gold');
   if (!add) return l;
-  const fix = (t) => t?.replace(`${l.gold} Gold`, `${l.gold} Gold + ${add} Startkapital`);
+  // CEO 2026-12-03: both parts through t(), so the English blurb („260 gold“) gets its funds too.
+  const fix = (b) => b?.replace(t('{gold} Gold', { gold: l.gold }), t('{gold} Gold + {add} Startkapital', { gold: l.gold, add }));
   return { ...l, blurb: fix(l.blurb), campaignBlurb: fix(l.campaignBlurb) };
 }
 

@@ -1,0 +1,21 @@
+// Texts in German or English (CEO 2026-12-03, App Store). German is the source: CONFIG and the code hold German,
+// English comes from lang/en.js. CONFIG texts are switched once at start (config.js); texts in the code go through t().
+import { LANG } from './config.js';
+import { EN } from './lang/en.js';
+
+export { LANG };
+
+/** Fills {name} marks with vals. */
+export function fill(text, vals) {
+  return vals ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? String(vals[k]) : m)) : text;
+}
+
+/** Text in the language of this page view. de: the German source text (also the key), vals: {name} values. */
+export function tr(lang, de, vals) {
+  return fill(lang === 'en' ? (EN.text[de] ?? de) : de, vals);
+}
+
+/** Text in the language of this page view (see tr). */
+export function t(de, vals) {
+  return tr(LANG, de, vals);
+}
