@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.82.0 – 2026-12-03 · Englisch, Schritt 3: Bauleiste und Kopfleiste
+- **Die Bauleiste spricht Englisch:** Jeder Bau zeigt seine Wirkung auf Englisch („1 wood → 3 bolts“). Der Bau-Hinweis mit den Balken „Production“ und „Combat demand“, der Rat („+3 Sawmills“) und der Preis („180 gold, 40 missing“) sind übersetzt, ebenso „Cancel choice“, „Build“, „Network view“ und „Research“.
+- In der Kopfleiste steht „Wave“, der Knopf an Warnungen heißt „Show ›“.
+- Weiter nur zum Ansehen mit `?lang=en`. Für Spieler bleibt alles auf Deutsch, bis jeder Bildschirm übersetzt ist.
+
 ## v0.81.2 – 2026-12-03 · Start ohne verdeckte Kartenzeile
 - **Nichts liegt mehr unter der Kopfleiste:** Beim Start jeder Karte beginnt die Karte direkt unter der Kopfleiste. Eine Mine oder ein Wald in der obersten Zeile ist nicht mehr halb verdeckt – auch nicht in der Pfad-Ansicht des Tutorials.
 - Karten mit HQ weiter unten (Kupferschlucht, Rostfluss) starten etwas weiter herausgezoomt: Du siehst die Karte von oben bis knapp unter das HQ.

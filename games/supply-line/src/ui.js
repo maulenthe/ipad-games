@@ -77,9 +77,9 @@ function renderBalance(box, b) {
   const num = (from, to) => (to !== from ? `${from} → ${to}` : `${to}`);
   const unit = CONFIG.goods[b.good].name;
   const rows = [
-    el('div', { class: 'bal-row' }, el('span', { class: 'bal-label' }, 'Herstellung'), bar('made', b.made, madeTo),
+    el('div', { class: 'bal-row' }, el('span', { class: 'bal-label' }, t('Herstellung')), bar('made', b.made, madeTo),
       el('b', {}, num(b.made, madeTo))),
-    el('div', { class: 'bal-row' }, el('span', { class: 'bal-label' }, 'Bedarf im Kampf'), bar('need', b.need, needTo),
+    el('div', { class: 'bal-row' }, el('span', { class: 'bal-label' }, t('Bedarf im Kampf')), bar('need', b.need, needTo),
       el('b', {}, num(b.need, needTo))),
   ];
   // QA 2026-12-01: no need yet (no tower of this ammo) is grey, not a green „reicht“.
@@ -87,17 +87,17 @@ function renderBalance(box, b) {
   // QA 2026-12-02: the forecast of the next wave shows no empty tower → the stocks carry it: amber „knapp“, not red.
   const tight = balanceLevel(b) === 'tight';
   // QA 2026-12-02: the one-line hint (.slim) keeps „Bolzen“ and hides „pro Minute“.
-  const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, unit, el('i', { class: 'pm' }, ' pro Minute')),
-    el('em', {}, tight ? 'knapp' : short ? 'zu wenig' : idle ? 'noch kein Bedarf' : 'reicht'));
-  if (!b.tower && b.newMade <= b.made && b.missing) head.append(el('small', {}, `kein Zuwachs: ${b.missing} fehlt`));
+  const head = el('div', { class: 'bal-head' }, goodIcon(b.good, 16), el('span', {}, unit, el('i', { class: 'pm' }, t(' pro Minute'))),
+    el('em', {}, tight ? t('knapp') : short ? t('zu wenig') : idle ? t('noch kein Bedarf') : t('reicht')));
+  if (!b.tower && b.newMade <= b.made && b.missing) head.append(el('small', {}, t('kein Zuwachs: {what} fehlt', { what: b.missing })));
   // QA 2026-12-01: when short, one line says what closes the gap and how much it brings (sim/supply.js fixFor).
   if (short && b.fix) {
     const closes = madeTo + b.fix.gain >= needTo;
     rows.push(el('div', { class: `bal-fix${closes ? '' : ' part'}` }, el('span', { class: 'bal-arrow' }, '→'),
       ...b.fix.types.map((t, i) => el('span', { class: 'bal-b' }, iconCanvas(t, 18), fixPart(t, b.fix.counts?.[i] ?? 1))),
-      el('b', {}, `+${b.fix.gain}/min`), closes ? el('small', {}, priceText(b.fix.cost, b.gold)) : el('small', {}, 'reicht noch nicht')));
+      el('b', {}, `+${b.fix.gain}/min`), closes ? el('small', {}, priceText(b.fix.cost, b.gold)) : el('small', {}, t('reicht noch nicht'))));
   }
-  if (tight) rows.push(el('div', { class: 'bal-note' }, `Prognose Welle ${b.nextWave}: Nachschub reicht. Auf Dauer zu wenig.`));
+  if (tight) rows.push(el('div', { class: 'bal-note' }, t('Prognose Welle {n}: Nachschub reicht. Auf Dauer zu wenig.', { n: b.nextWave })));
   box.replaceChildren(head, ...rows);
   box.classList.toggle('short', short && !tight);
   box.classList.toggle('tight', tight);
@@ -117,7 +117,7 @@ export function hintSlim(pinned, rect, covers) {
 /** QA 2026-12-02 (Rostfluss W14): price of a fix, with the missing gold („180 Gold, fehlen 40“). */
 export function priceText(cost, gold) {
   const lack = gold == null ? 0 : cost - gold;
-  return lack > 0 ? `${cost} Gold, fehlen ${lack}` : `${cost} Gold`;
+  return lack > 0 ? t('{cost} Gold, fehlen {lack}', { cost, lack }) : t('{cost} Gold', { cost });
 }
 
 function goodIcon(good, size = 18) {
@@ -408,7 +408,7 @@ export function createUI(root, handlers) {
   const goalStars = el('span', { class: 'goal-stars' });
   // Kommandant: a small badge with the icon of the strongest branch and the number of talents in this match.
   const goalCmd = el('span', { class: 'goal-cmd hidden' });
-  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, 'Welle ', goalLabel), goalTrack, goalStars, goalCmd);
+  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, `${t('Welle')} `, goalLabel), goalTrack, goalStars, goalCmd);
   let goalKey = '';
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
@@ -427,7 +427,7 @@ export function createUI(root, handlers) {
   // --- Hint banner ---------------------------------------------------------
   // Warnings always; tips (kind 'tip') get a close button – closed tips never come back.
   const hintText = el('span', {});
-  const hintClose = el('button', { class: 'hint-x', 'aria-label': 'Tipp schließen', onclick: () => { if (lastHintId) handlers.onTipClose?.(lastHintId); } }, '✕');
+  const hintClose = el('button', { class: 'hint-x', 'aria-label': t('Tipp schließen'), onclick: () => { if (lastHintId) handlers.onTipClose?.(lastHintId); } }, '✕');
   const hint = el('div', { class: 'hint hidden' }, hintText, hintClose);
   root.append(hint);
   let lastHint = '';
@@ -436,7 +436,7 @@ export function createUI(root, handlers) {
   // Tap: the map shows the tower it means and its panel gives the full advice.
   const alertText = el('span', { class: 'alert-t' });
   const alert = el('button', { class: 'alert hidden', onclick: () => { if (lastAlert?.focus != null) handlers.onAlertTap?.(lastAlert.focus); } },
-    alertText, el('span', { class: 'alert-go', 'aria-hidden': 'true' }, 'Zeigen ›'));
+    alertText, el('span', { class: 'alert-go', 'aria-hidden': 'true' }, t('Zeigen ›')));
   root.append(alert);
   let lastAlert = null;
   let lastAlertKey = '';
@@ -691,7 +691,7 @@ export function createUI(root, handlers) {
     for (const type of tab.items) {
       const d = CONFIG.buildings[type];
       const cost = el('span', { class: 'cost' }, String(d.cost));
-      const lock = el('span', { class: 'lock' }, '⚗ Forschung');
+      const lock = el('span', { class: 'lock' }, t('⚗ Forschung'));
       const lim = el('span', { class: 'blim hidden' }); // QA 2026-12-01: challenge limit "4 / 4 ★"
       const btn = el('button', { class: 'build-btn', 'data-tab': tab.id, onclick: () => handlers.onTool(type) },
         iconCanvas(type), el('span', { class: 'name' }, d.short), cost, lock, lim);
@@ -731,7 +731,7 @@ export function createUI(root, handlers) {
   selectTab(activeTab);
   // Two lines: what the building does, then how to place it (SL-018: tap, or drag and release).
   const toolName = el('b', {});
-  const toolHow = el('span', {}, 'Tippe auf ein grünes Feld, dann baue mit ✓. Ein Finger verschiebt die Karte.');
+  const toolHow = el('span', {}, t('Tippe auf ein grünes Feld, dann baue mit ✓. Ein Finger verschiebt die Karte.'));
   // QA 2026-12-01: ammo balance of the chosen building (sim/supply.js) – made vs. needed in a fight, as bars.
   const toolBal = el('div', { class: 'tool-bal hidden' });
   const toolInfo = el('div', { class: 'tool-info hidden' }, toolName, toolBal, toolHow);
@@ -752,12 +752,12 @@ export function createUI(root, handlers) {
   }
   window.addEventListener('resize', layoutBottom);
   // SL-030: big X left of the build bar (cancel the choice) and the ✓ button next to a pinned preview.
-  const cancelBtn = el('button', { class: 'tool-cancel hidden', 'aria-label': 'Auswahl aufheben', onclick: () => handlers.onToolCancel() },
-    el('span', { class: 'x' }, '✕'), el('span', { class: 'lbl' }, 'Auswahl aufheben'));
+  const cancelBtn = el('button', { class: 'tool-cancel hidden', 'aria-label': t('Auswahl aufheben'), onclick: () => handlers.onToolCancel() },
+    el('span', { class: 'x' }, '✕'), el('span', { class: 'lbl' }, t('Auswahl aufheben')));
   buildBar.append(cancelBtn);
   const confirmCost = el('span', { class: 'cost' });
-  const confirmBtn = el('button', { class: 'confirm hidden', 'aria-label': 'Bauen', onclick: () => handlers.onConfirm() },
-    el('span', { class: 'tick' }, '✓'), el('span', { class: 'lbl' }, 'Bauen', el('small', { class: 'lose' }, '★ verlieren')), confirmCost);
+  const confirmBtn = el('button', { class: 'confirm hidden', 'aria-label': t('Bauen'), onclick: () => handlers.onConfirm() },
+    el('span', { class: 'tick' }, '✓'), el('span', { class: 'lbl' }, t('Bauen'), el('small', { class: 'lose' }, t('★ verlieren'))), confirmCost);
   root.append(confirmBtn);
   let confirmKey = '';
 
@@ -1110,10 +1110,10 @@ export function createUI(root, handlers) {
   }
 
   // --- Network overlay toggle ------------------------------------------------
-  const netBtn = el('button', { class: 'net-btn', onclick: () => handlers.onToggleNet() }, iconCanvas('depot', 34), el('span', { class: 'lbl' }, 'Netz-', el('wbr'), 'Ansicht'));
+  const netBtn = el('button', { class: 'net-btn', onclick: () => handlers.onToggleNet() }, iconCanvas('depot', 34), el('span', { class: 'lbl' }, t('Netz-'), el('wbr'), t('Ansicht')));
   root.append(netBtn);
   const techFp = el('b', {}, '0');
-  const techBtn = el('button', { class: 'net-btn tech-btn', onclick: () => openTech() }, el('span', { class: 'flask' }, '⚗'), el('span', {}, 'Forschung'), techFp);
+  const techBtn = el('button', { class: 'net-btn tech-btn', onclick: () => openTech() }, el('span', { class: 'flask' }, '⚗'), el('span', {}, t('Forschung')), techFp);
   root.append(techBtn);
   const unlockCard = el('div', { class: 'unlock-card hidden' });
   root.append(unlockCard);
