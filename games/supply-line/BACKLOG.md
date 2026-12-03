@@ -310,6 +310,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Fehler: Endfenster ohne Weg ins Hauptmenü – jetzt „Zum Hauptmenü“ nach Sieg, Niederlage und Endlos-Ende, keine Schleife über „Kampagne“. (v0.98.1)
 - UX-Pass U3 eine Diagnose an einem Ort (keine Leer-Meldung auf der Karte, kein Rat-Kasten im Turm-Panel, „Ursache zeigen ›“), U4 Wellen-Vorschau als eine Zeile („✓ hält“ / „✗ Bolzen fehlen · −3 ♥“), klappt bei ✗ einmal auf; Bau-Vorschlag nur auf Leicht. (v0.98.0)
 - UX-Pass U10 Hauptmenü ohne Doppelung (ein Hauptknopf, Schwierigkeit nur in der Kampagne, Anleitung in den Einstellungen), U11 leere Zeilen weg (Rekord, Kommandant). (v0.97.0)
 - UX-Pass U1 Kopfleiste schlank (ohne Titel, Version, FP; Erschwernisse im Ziel-Knopf), U2 Pause + ein Tempo-Knopf, U12 Tutorial ohne Echo-Toast. (v0.96.0)

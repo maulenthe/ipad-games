@@ -373,7 +373,17 @@ function upChainRow(c) {
 export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
-export const END_BUTTONS = { look: t('Karte ansehen'), endless: t('Endlos'), retry: t('Nochmal') };
+export const END_BUTTONS = { look: t('Karte ansehen'), endless: t('Endlos'), retry: t('Nochmal'), menu: t('Zum Hauptmenü') };
+
+/**
+ * Fehler (Gesellschafter, 03.12. 20:00): the end window always leads to the main menu – after a victory, a defeat and
+ * the end of an endless match. „Kampagne“ is gone from here (it is one tap further in the main menu, no loop back
+ * into the end window). Button ids from left to right; opts as for openEnd.
+ */
+export function endButtonIds({ onRetry = null, onEndless = null, replay = null, next = null } = {}) {
+  return ['look', ...(onRetry ? ['menu', 'retry'] : []), ...(onEndless ? ['endless'] : []), ...(replay ? ['replay'] : []),
+    ...(onRetry ? [] : ['menu']), ...(next ? ['next'] : [])];
+}
 const END_PIC = 40;
 
 // Clean-Pass 2026-12-03 (QA): details of the wave preview behind one button.
@@ -2260,16 +2270,16 @@ export function createUI(root, handlers) {
           el('h3', {}, t('Hergestellt')), m.goods.length ? goods : el('p', { class: 'muted' }, CONFIG.stats.noGoodsText))),
       // Clean-Pass (Art 2026-12-03): every button one line and the same height. Map and difficulty stand in the head,
       // the open challenge in the star row.
-      el('div', { class: 'end-buttons' },
-        el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, END_BUTTONS.look),
-        // QA 2026-11-30: after a defeat the same map again is the main button, the campaign the second one.
-        opts.onRetry ? el('button', { class: 'btn', onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, t('Kampagne')) : '',
-        opts.onRetry ? el('button', { class: 'btn primary retry', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } }, END_BUTTONS.retry) : '',
-        opts.onEndless ? el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, END_BUTTONS.endless) : '',
+      // Fehler 03.12.: „Zum Hauptmenü“ in every end window (endButtonIds); after a defeat „Nochmal“ stays the main button.
+      el('div', { class: 'end-buttons' }, ...endButtonIds(opts).map((id) => ({
+        look: () => el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, END_BUTTONS.look),
+        menu: () => el('button', { class: `btn menu${opts.onRetry || opts.next ? '' : ' primary'}`, onclick: () => { modalLocked = false; closeModal(); handlers.onMainMenu(); } }, END_BUTTONS.menu),
+        retry: () => el('button', { class: 'btn primary retry', onclick: () => { modalLocked = false; closeModal(); opts.onRetry(); } }, END_BUTTONS.retry),
+        endless: () => el('button', { class: 'btn endless', onclick: () => { closeModal(); opts.onEndless(); } }, END_BUTTONS.endless),
         // Spielgefühl: a won map with open stars – play it again with the open star as the goal.
-        opts.replay ? el('button', { class: 'btn replay', onclick: () => { modalLocked = false; closeModal(); opts.replay.start(); } }, END_BUTTONS.retry) : '',
-        opts.onRetry ? '' : el('button', { class: `btn${opts.next ? '' : ' primary'}`, onclick: () => { modalLocked = false; openCampaign(() => openEnd(m, opts)); } }, opts.next || !opts.unlocked?.length ? t('Kampagne') : t('Zur nächsten Karte')),
-        opts.next ? nextButton(opts.next) : ''),
+        replay: () => el('button', { class: 'btn replay', onclick: () => { modalLocked = false; closeModal(); opts.replay.start(); } }, END_BUTTONS.retry),
+        next: () => nextButton(opts.next),
+      })[id]())),
     );
     panelClass('wide', 'end');
     modalLocked = true;

@@ -839,7 +839,6 @@ export const EN = {
     'Gold ausgegeben: {n}': 'Gold spent: {n}',
     'Gold verdient (davon Rufbonus)': 'Gold earned (call bonus)',
     'Hergestellt': 'Produced',
-    'Zur nächsten Karte': 'To the next map',
     'Welle {n}: {p} %': 'Wave {n}: {p} %',
     '{n} Leben': '{n} lives',
     'Boss {n}': 'Boss {n}',

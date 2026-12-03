@@ -31,7 +31,7 @@ test('the victory end screen has a main button „Weiter: <Karte> ›“ with pr
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /pic, el\('b', \{\}, t\('Weiter: \{name\} ›', \{ name: n\.name \}\)\)\);/); // Clean-Pass 2026-12-03
   assert.match(ui, /drawMapPlan\(pic, n\.id/); // QA 2026-12-01: the same plan as in the campaign
-  assert.match(ui, /opts\.next \? nextButton\(opts\.next\)/);
+  assert.match(ui, /next: \(\) => nextButton\(opts\.next\)/); // Fehler 03.12.: buttons from endButtonIds
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /next: nextView\(\)/);
   // A won save opens behind the main menu: endless mode closes the menu (no toast over the menu).

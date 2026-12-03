@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.98.1 – 2026-12-03 · Fehler: Nach dem Spiel ins Hauptmenü
+- **Jedes Endfenster hat den Knopf „Zum Hauptmenü“** – nach einem Sieg, einer Niederlage und dem Ende einer Endlos-Partie. Ein Tipp genügt.
+- „Kampagne“ steht nicht mehr im Endfenster. Die Kampagne erreichst du über das Hauptmenü. So führt kein Weg mehr im Kreis zurück ins Endfenster.
+
 ## v0.98.0 – 2026-12-03 · Ruhe im Bild, Schritt 3: eine Diagnose, Vorschau in einer Zeile
 - **Die Wellen-Vorschau ist eine Zeile** über dem Knopf „Welle N rufen“: „Welle 7 · 26 Gegner · ✓ hält“. Ein Tipp darauf klappt sie auf, ein Tipp auf ihren Kopf klappt sie wieder zu. Die Karte bleibt in der Bauphase frei, auch die Front-Namen.
 - **Kostet die nächste Welle Leben, klappt die Vorschau einmal von selbst auf** und sagt, was fehlt: „✗ Bolzen fehlen · −3 ♥“, „✗ Reichweite fehlt“ oder „✗ Feuerkraft fehlt“. Nur das ist rot. „! Bolzen knapp“ ist bernsteinfarben.

@@ -18,7 +18,7 @@ test('the end screen texts speak English', () => {
     t('Wenig Leben verloren ({n} von {of} übrig)', { n: 18, of: 20 }), t('Gewinne mit mindestens {need} Leben ({n} übrig)', { need: 15, n: 9 }),
     t('Herausforderung verfehlt: {text}', { text: 'x' }), t(' (schon früher geholt)'), t('Sterne auf dieser Karte: {n} von 3', { n: 2 }),
     t('Besiegte Gegner'), t('Türme feuerbereit'), t('Spielzeit'), t('Besiegt von'), t('Leben nach jeder Welle'),
-    t('Gold ausgegeben: {n}', { n: 900 }), t('Gold verdient (davon Rufbonus)'), t('Hergestellt'), t('Zur nächsten Karte'),
+    t('Gold ausgegeben: {n}', { n: 900 }), t('Gold verdient (davon Rufbonus)'), t('Hergestellt'),
     readyTile({ ready: 80, wave: 9, won: false }, { supply: 64 }).sub, readyTile({ noTowers: true }).sub,
     CONFIG.stats.noGoodsText, CONFIG.stats.noKillsText, CONFIG.stats.noTowerKillsText, ...Object.values(CONFIG.stats.bucketNames),
     ...Object.values(CONFIG.stats.tips), CONFIG.stats.idleResearch, ...CONFIG.campaign.order.map((id) => CONFIG.maps[id].wonTip),
