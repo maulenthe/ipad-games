@@ -27,3 +27,15 @@ test('the endless toast names the record and holds the tempo note back', () => {
   assert.match(main, /quietUntil = performance\.now\(\) \+ CONFIG\.anim\.endlessToastSeconds \* 1000/);
   assert.match(main, /!tutorialActive\(\) && performance\.now\(\) >= quietUntil\)/);
 });
+
+test('wave 17 in progress is displayed as 17 while records count 16 held waves', () => {
+  const game = { wave: 17, phase: 'wave', endless: true };
+  const held = game.wave - 1;
+  const model = goalModel({ done: held, running: true, total: 15, lives: 9, startLives: 20,
+    endless: game.endless, record: endlessGoal(held, 15) });
+  assert.equal(model.wave, game.wave);
+  assert.equal(model.done, 16);
+  assert.equal(model.record.wave, 16);
+  const between = goalModel({ done: 17, running: false, total: 15, lives: 9, startLives: 20, endless: true });
+  assert.equal(between.wave, 17);
+});

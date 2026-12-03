@@ -2389,7 +2389,7 @@ export function createUI(root, handlers) {
       modifierBadge.setAttribute('aria-label', t('Aktive Erschwernisse') + ': ' + modifierBadge.title);
     },
     setGoal(m) {
-      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record]);
+      const key = JSON.stringify([m.done, m.running, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record]);
       goal = m;
       if (key === goalKey) return m;
       goalKey = key;
@@ -2397,7 +2397,7 @@ export function createUI(root, handlers) {
       const drop = m.livesState === 'lost' && goalLives && goalLives !== 'lost' && m.running;
       goalLives = m.livesState;
       const endless = m.endless || m.done > m.total;
-      goalLabel.textContent = endless ? `${m.done} · Endlos` : `${Math.min(m.total, m.done + (m.segments.some((g) => g.state === 'now') ? 1 : 0))}/${m.total}`;
+      goalLabel.textContent = endless ? `${m.wave} · ${t('Endlos')}` : `${Math.min(m.total, m.wave)}/${m.total}`;
       goalTrack.classList.toggle('hidden', endless);
       if (!endless) goalTrack.replaceChildren(...m.segments.map((g) => el('i', { class: `${g.state}${g.boss ? ' bw' : ''}` })));
       // ★ victory · ★ lives · ★ challenge (the third one has a ring; crossed out once missed).
@@ -2409,7 +2409,7 @@ export function createUI(root, handlers) {
         el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
       goalCmd.classList.toggle('hidden', !m.talents);
       if (m.talents) goalCmd.replaceChildren(iconCanvas(m.talents.icon, 16), el('b', {}, String(m.talents.count)), el('span', {}, m.talents.count === 1 ? 'Talent' : 'Talente'));
-      goalBtn.setAttribute('aria-label', m.record ? `Endlos, Welle ${m.done}, ${m.record.text}` : `Welle ${m.done} von ${m.total}, ${m.stars} Sterne${m.livesState === 'risk' ? ', Leben-Stern in Gefahr' : ''}${m.talents ? `, ${m.talents.count} Talente` : ''}`);
+      goalBtn.setAttribute('aria-label', m.record ? `${t('Endlos')}, ${t('Welle')} ${m.wave}, ${m.record.text}` : `Welle ${m.done} von ${m.total}, ${m.stars} Sterne${m.livesState === 'risk' ? ', Leben-Stern in Gefahr' : ''}${m.talents ? `, ${m.talents.count} Talente` : ''}`);
       return m;
     },
     setFp(fp, canResearch) {
