@@ -351,7 +351,6 @@ textarea {
 .btn.prio .star { font-size: 19px; }
 .btn.prio small { font-size: 13px; font-weight: 700; letter-spacing: 0; } /* Art 2026-12-02: ≥ 13 px */
 .ctl-label { margin-top: 10px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
-.ctl-label .ctl-note { float: right; text-transform: none; letter-spacing: 0; font-size: 13px; } /* QA 2026-12-01: legend of „je Gold“ */
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
 .seg.two { grid-template-columns: repeat(2, 1fr); gap: 8px; } /* SL-014: Wartungshalle modes */
 .seg.two .seg-btn { font-size: 15px; }
@@ -362,6 +361,10 @@ textarea {
 }
 .seg-btn.active { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
 .btn.prio.active { border-color: var(--brass); color: var(--gold); }
+/* U5: „Vorrang“ in the tower details, ★ after the name when active. */
+.prio-row { display: flex; align-items: center; gap: 8px; }
+.prio-row .ctl-label { margin: 0; font-size: 13px; }
+.info-title .prio-mark { color: var(--gold); }
 
 /* --- Network toggle --- */
 .net-btn {
@@ -601,6 +604,7 @@ textarea {
 .dmain .dval s { text-decoration: none; color: var(--muted); font-weight: 600; }
 .dmain.up .dval b { color: var(--good); }
 .dmain.down .dval b { color: var(--warn); }
+.dmain.text .dval { white-space: normal; font-size: 15px; line-height: 1.25; } /* U5: effect without a number */
 .dbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-bottom: 3px; }
 .dbar-track { position: relative; height: 7px; border-radius: 4px; background: var(--hairline); overflow: hidden; }
 .dbar-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
@@ -609,15 +613,11 @@ textarea {
 .dbar.down .dbar-track i.after { background: var(--warn); }
 .dbar span { color: var(--muted); white-space: nowrap; }
 .dbar { min-width: 0; }
-.dbar-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
 /* Art 2026-12-01: „Wirkung“ beside the bar, so „+69 %“ and „je Gold“ share one line (panel without scrolling). */
 .dbar-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .dbar-top > span { font-size: 13px; }
-.dbar-top .dbar-track { flex: 1; min-width: 24px; }
+.dbar-top .dbar-track { flex: 1; min-width: 36px; }
 /* Art 2026-12-01: „je Gold“ as a small badge beside „Wirkung“. */
-.pergold { font-style: normal; font-size: 13px; font-weight: 700; padding: 0 6px; border-radius: 8px; white-space: nowrap; line-height: 1.5; }
-.pergold.up { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
-.pergold.down { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 /* Art 2026-12-01: other changes as icon chips (≥ 13 px), more ammo in copper, not as a warning. */
 .dchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; min-width: 0; }
 .dchip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 9px; background: var(--subtle);
@@ -634,7 +634,10 @@ textarea {
 .dchip.ammo.more { background: color-mix(in srgb, var(--copper) 16%, transparent); }
 .dchip.ammo.more b { color: var(--copper); }
 .dchip.ammo.less b { color: var(--good); }
-.dbar-row > span b { font-size: 15px; } /* Art 2026-12-02: effect ≥ 15 px */
+.dbar-top > .dpct { font-size: 15px; } /* Art 2026-12-02: effect ≥ 15 px */
+.dbar-top > .dpct b { font-size: 15px; }
+/* U5 (Ruhe im Bild): per path button, headline and Wirkung; other values and the chain demand behind „Details“. */
+.paths.brief .dchips, .paths.brief .upchain { display: none; }
 .dbar.up span b { color: var(--good); }
 .dbar.down span b { color: var(--warn); }
 .delta { display: flex; justify-content: space-between; gap: 4px; }

@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.98.1',
+  version: '0.99.0',
 };
 
 export const CONFIG = {
@@ -415,7 +415,7 @@ export const CONFIG = {
         ] },
         { name: 'Taktik', tiers: [
           { name: 'Rauch', cost: 25, desc: 'Getroffene Gegner laufen 2 s lang 40 % langsamer.', set: { slow: 0.6, slowTime: 2 } },
-          { name: 'Haftminen', cost: 30, desc: 'Jede Granate lässt eine Mine auf dem Pfad liegen. Sie zündet beim nächsten Gegner.', set: { mine: 1 } },
+          { name: 'Haftminen', cost: 30, desc: 'Jede Granate lässt eine Mine auf dem Pfad liegen. Sie zündet beim nächsten Gegner.', effect: 'Minen auf dem Pfad', set: { mine: 1 } },
           { name: 'Sperrfeuer', cost: 280, desc: 'Schießt doppelt so schnell.', mul: { interval: 0.5 } },
         ] },
       ],
@@ -490,7 +490,7 @@ export const CONFIG = {
         { name: 'Überladung', tiers: [
           { name: 'Betäubung', cost: 35, desc: 'Getroffene Gegner bleiben 0,4 s stehen.', set: { stun: 0.4 } },
           { name: 'Schildbrecher', cost: 40, desc: 'Vierfacher Schaden an Schilden. Ignoriert 4 Panzerung.', set: { shieldMul: 4 }, add: { pierce: 4 } },
-          { name: 'Überlast-Puls', cost: 300, desc: 'Jede Entladung trifft auch alle Gegner um das Ziel (1,5 Felder).', set: { pulse: 1 } },
+          { name: 'Überlast-Puls', cost: 300, desc: 'Jede Entladung trifft auch alle Gegner um das Ziel (1,5 Felder).', effect: 'Trifft alle um das Ziel', set: { pulse: 1 } },
         ] },
       ],
     },

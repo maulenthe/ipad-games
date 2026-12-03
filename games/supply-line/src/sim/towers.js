@@ -177,7 +177,7 @@ export function nextTier(b, path, state = null) {
   if (!paths?.[path]) return null;
   const level = tiersOf(b)[path];
   const t = paths[path].tiers[level];
-  return t ? { tier: level + 1, name: t.name, cost: state ? upgradeCost(state, t.cost) : t.cost, desc: t.desc } : null;
+  return t ? { tier: level + 1, name: t.name, cost: state ? upgradeCost(state, t.cost) : t.cost, desc: t.desc, effect: t.effect ?? '' } : null;
 }
 
 /** Highest tower tier in this match: tier 3 only where the match offers „Meisterstufe“ (Balance 2026-12-01). */

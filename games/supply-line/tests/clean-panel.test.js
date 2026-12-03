@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOWER_HEAD_LINES, DETAILS_LABEL, PER_GOLD_NOTE } from '../src/ui.js';
+import { TOWER_HEAD_LINES, DETAILS_LABEL } from '../src/ui.js';
 
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
@@ -23,9 +23,4 @@ test('Ausbau-Pfade: gleiche Zeilen in beiden Spalten (Subgrid), keine Preise unt
   // Each open path has the same 8 slots: head, tree, button, headline, bar, extra row, chain, note.
   assert.match(ui, /slot\('dmain', mainEl\), slot\('dbar', barEl\)/);
   assert.match(ui, /chainEl \?\? el\('div', \{ class: 'dslot upchain' \}\)/);
-});
-
-test('„je Gold“-Legende kurz und eindeutig', () => {
-  assert.match(PER_GOLD_NOTE, /neuer Turm = 1×/);
-  assert.ok(PER_GOLD_NOTE.length <= 26);
 });

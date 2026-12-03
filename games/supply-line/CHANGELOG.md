@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.99.0 – 2026-12-03 · Ruhe im Bild, Schritt 4: Turm-Panel auf das Nötige
+- **Jeder Ausbau-Pfad zeigt nur noch, was du zum Entscheiden brauchst:** den Knopf mit Name und Preis, den wichtigsten Wert vorher → nachher („Schaden 7 → 9,5“) und eine Zeile „Wirkung“ mit Balken und Prozent („+69 %“).
+- **„je Gold“ steht nicht mehr im Spiel**, auch nicht die Zeile „je Gold: neuer Turm = 1×“. Das Spiel rechnet den Wert weiter für seine Ratschläge.
+- Weitere Werte des Ausbaus (z. B. Reichweite) und der Munitionsbedarf der Kette stehen jetzt hinter „Details“. Ein Tipp auf „Details“ zeigt sie in beiden Pfaden.
+- **Beide Ausbau-Spalten sind gleich gebaut**, bei allen vier Türmen und auf jeder Stufe. Ein Ausbau ohne Zahlenwert zeigt eine kurze Zeile statt eines langen Texts („Minen auf dem Pfad“, „Trifft alle um das Ziel“).
+- Hauptwerte ab 10 als ganze Zahl („42 → 70“), darunter mit einer Stelle nach dem Komma („7 → 9,5“).
+- **Der volle Turmname steht im Panel** („Dampfmörser“, „Flammenwerfer“). Dafür liegt „Vorrang“ jetzt hinter „Details“ (Zeile „Nachschub“). Ein Turm mit Vorrang zeigt ★ hinter seinem Namen.
+
 ## v0.98.1 – 2026-12-03 · Fehler: Nach dem Spiel ins Hauptmenü
 - **Jedes Endfenster hat den Knopf „Zum Hauptmenü“** – nach einem Sieg, einer Niederlage und dem Ende einer Endlos-Partie. Ein Tipp genügt.
 - „Kampagne“ steht nicht mehr im Endfenster. Die Kampagne erreichst du über das Hauptmenü. So führt kein Weg mehr im Kreis zurück ins Endfenster.

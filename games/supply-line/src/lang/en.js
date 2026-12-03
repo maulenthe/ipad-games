@@ -120,7 +120,7 @@ export const EN = {
       foundry: { name: 'Foundry', short: 'Foundry', hint: '1 iron → 2 grenades' },
       mortar: { name: 'Steam mortar', short: 'Mortar', hint: '1 grenade per shot. Area damage, not at close range', paths: [
         { name: 'Blast', tiers: [{ name: 'Big charge', desc: 'Blast area +0.4 tiles. Damage +40 %.' }, { name: 'Shrapnel', desc: 'Damage +12, then +30 %. Ignores 2 armor.' }, { name: 'Heavy calibre', desc: 'Damage ×3 against all. Slower, 2 grenades per shot.' }] },
-        { name: 'Tactics', tiers: [{ name: 'Smoke', desc: 'Enemies hit walk 40 % slower for 2 s.' }, { name: 'Sticky mines', desc: 'Each grenade leaves a mine on the path. It goes off at the next enemy.' }, { name: 'Barrage', desc: 'Fires twice as fast.' }] },
+        { name: 'Tactics', tiers: [{ name: 'Smoke', desc: 'Enemies hit walk 40 % slower for 2 s.' }, { name: 'Sticky mines', desc: 'Each grenade leaves a mine on the path. It goes off at the next enemy.', effect: 'Mines on the path' }, { name: 'Barrage', desc: 'Fires twice as fast.' }] },
       ] },
       pump: { name: 'Oil pump', short: 'Pump', hint: 'Oil well only. 1 oil per 3 s' },
       refinery: { name: 'Refinery', short: 'Refinery', hint: '1 oil → 4 fire oil' },
@@ -132,7 +132,7 @@ export const EN = {
       winder: { name: 'Coil works', short: 'Coil works', hint: '1 copper + 1 coal → 1 coil' },
       tesla: { name: 'Tesla coil', short: 'Tesla', hint: '1 coil per 6 discharges. Chain lightning, double damage to shields', paths: [
         { name: 'Chain', tiers: [{ name: 'Far jump', desc: 'The lightning jumps to 2 more enemies.' }, { name: 'Chain reaction', desc: 'The lightning jumps to 2 more enemies. Damage +30 %.' }, { name: 'Storm tower', desc: 'Damage ×2, range +1, 4 more jumps.' }] },
-        { name: 'Overcharge', tiers: [{ name: 'Stun', desc: 'Enemies hit stop for 0.4 s.' }, { name: 'Shield breaker', desc: 'Four times the damage to shields. Ignores 4 armor.' }, { name: 'Overload pulse', desc: 'Each discharge also hits all enemies around the target (1.5 tiles).' }] },
+        { name: 'Overcharge', tiers: [{ name: 'Stun', desc: 'Enemies hit stop for 0.4 s.' }, { name: 'Shield breaker', desc: 'Four times the damage to shields. Ignores 4 armor.' }, { name: 'Overload pulse', desc: 'Each discharge also hits all enemies around the target (1.5 tiles).', effect: 'Hits all around the target' }] },
       ] },
       signal: { name: 'Signal tower', short: 'Signal', hint: 'Towers within 3 tiles: +15 % range. Needs no ammo' },
       servicehall: { name: 'Service hall', short: 'Service', hint: 'Acts on towers within 3 tiles. Needs 1 iron per 30 s of wave', service: { modes: {
@@ -661,8 +661,6 @@ export const EN = {
     'Reiße ein Depot ab und baue es zur roten Strecke': 'Demolish a depot and rebuild it toward the red stretch',
     'Zuerst Nachschub, dann Türme': 'Supply first, then towers',
     '{name}: Stufe {n} von {max}': '{name}: level {n} of {max}',
-    'je Gold: neuer Turm = 1×': 'per gold: new tower = 1×',
-    'je Gold {n}×': 'per gold {n}×',
     '{good} pro Minute': '{good} per minute',
     'höchstens': 'at most',
     'Kette': 'Chain',

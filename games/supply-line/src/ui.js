@@ -182,6 +182,9 @@ export function formatTime(sec) {
 
 // QA 2026-12-01: upgrade values with one decimal („Schaden 7 → 9,5“, not „9,45“).
 const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const INT = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+/** U5 (Gesellschafter 03.12.): headline values as whole numbers („42 → 70“); below 10 one decimal stays („7 → 9,5“). */
+export const num = (v) => (Math.abs(v) >= 10 ? INT : DEC).format(v);
 // Stats where a smaller number is the better one (shown green when it falls).
 const LOWER_IS_BETTER = new Set(['ammo']);
 /** QA 2026-12-01: what to do when the time in reach is short (coverageHint advice keeps the challenge). */
@@ -247,18 +250,11 @@ function demolishIcon() {
   return svg;
 }
 
-/** QA 2026-12-01: legend of the „je Gold“ badge (Wirkung per gold of this upgrade vs. a new tower). */
-export const PER_GOLD_NOTE = t('je Gold: neuer Turm = 1×'); // Clean-Pass 2026-12-03: short, one line at 13 px
-/** True when an upgrade card shows the „je Gold“ badge (more Wirkung and a known ratio). */
-export function hasPerGold(d) {
-  return !!d && d.power[0] > 0 && Math.round((d.power[1] / d.power[0] - 1) * 100) > 0 && d.perGold > 0;
-}
-
 /**
  * Before → after of the next tier (Design-Grundsatz 8, Art 2026-11-30): one large headline with icon
  * („Schaden 7 → 9,45“), a before/after bar of the Wirkung, then the other changes and „Je Gold“.
  */
-function deltaList(d, chainShown = false) {
+function deltaList(d, chainShown = false, effect = '') {
   const [a, b] = d.power;
   const pct = a > 0 ? Math.round((b / a - 1) * 100) : 0;
   const parts = [];
@@ -268,24 +264,23 @@ function deltaList(d, chainShown = false) {
     const icon = ROW_ICON[main.key] && hasIcon(ROW_ICON[main.key]) ? goodIcon(ROW_ICON[main.key], 16) : null;
     parts.push(el('div', { class: `dmain ${better ? 'up' : 'down'}` },
       el('span', { class: 'dlabel' }, ...(icon ? [icon] : []), main.label),
-      el('span', { class: 'dval' }, el('s', {}, DEC.format(main.from)), ' → ', el('b', {}, DEC.format(main.to)))));
+      el('span', { class: 'dval' }, el('s', {}, num(main.from)), ' → ', el('b', {}, num(main.to)))));
+  } else if (effect) {
+    // U5: an effect without a number (mines, pulse) is one short line in the headline slot.
+    parts.push(el('div', { class: 'dmain text up' }, el('span', { class: 'dval' }, el('b', {}, effect))));
   }
   // SL-026 "Wirkung" = towerPower(): damage per minute × reach × area and control effects. Bar: before grey, after green.
-  // Art 2026-12-01: „Je Gold“ (Wirkung per gold vs. building another tower, 1,0× = equal) is a badge beside „Wirkung“.
-  const perGold = hasPerGold(d)
-    ? el('em', { class: `pergold ${d.perGold >= 1 ? 'up' : 'down'}`, title: PER_GOLD_NOTE },
-      t('je Gold {n}×', { n: DEC.format(Math.round(d.perGold * 10) / 10) }))
-    : null;
+  // U5 (Gesellschafter 03.12.): „je Gold“ is no longer shown – the ratio stays internal (advice, bots, tests).
   if (pct) {
     const before = Math.max(0, Math.min(100, (a / Math.max(a, b)) * 100));
     const after = Math.max(0, Math.min(100, (b / Math.max(a, b)) * 100));
-    // Art 2026-12-01 (panel must not scroll): „Wirkung“ beside the bar, „+69 %“ and „je Gold“ in one line below.
+    // U5 (Ruhe im Bild): „Wirkung“, the bar and „+69 %“ in one line.
     parts.push(el('div', { class: `dbar ${pct > 0 ? 'up' : 'down'}`, 'aria-label': `${t('Wirkung')} ${pct > 0 ? '+' : ''}${pct} %` },
       el('div', { class: 'dbar-top' }, el('span', {}, t('Wirkung')),
         el('div', { class: 'dbar-track' },
           el('i', { class: 'after', style: `width:${after.toFixed(1)}%` }),
-          el('i', { class: 'before', style: `width:${before.toFixed(1)}%` }))),
-      el('div', { class: 'dbar-row' }, el('span', {}, el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`)), ...(perGold ? [perGold] : []))));
+          el('i', { class: 'before', style: `width:${before.toFixed(1)}%` })),
+        el('span', { class: 'dpct' }, el('b', {}, `${pct > 0 ? '+' : ''}${pct} %`)))));
   }
   // Art 2026-12-01: the other changes as one row of icon chips („◎ 3,2 → 4“, „Bolzen 109 → 147/min“), ≥ 13 px.
   const chips = [];
@@ -1041,7 +1036,7 @@ export function createUI(root, handlers) {
         // „Zeigen ›“ follows the head lines (QA 2026-12-02: right under the ammo).
         if (model.tower && k === t('Munition')) lineEls.push(panelWarn);
       });
-      // Tower: „Vorrang“ (supply first) is a star toggle in the head, next to ✕.
+      // Tower: „Vorrang“ (supply first) is a star toggle in the details (U5), ★ after the name when active.
       const prio = model.tower ? el('button', {
         class: `btn prio${model.tower.prio ? ' active' : ''}`,
         'aria-label': model.tower.prio ? t('Vorrang aufheben') : t('Vorrang beim Nachschub geben'),
@@ -1067,8 +1062,11 @@ export function createUI(root, handlers) {
         }, demolishIcon(), el('small', {}, t('Abriss')));
       }
       const parts = [
-        el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('div', { class: 'info-title' }, el('b', {}, model.name), status),
-          ...(prio ? [prio] : []), ...(demolish ? [demolish] : []),
+        // U5: the head keeps name, state, „Abriss“ and ✕ (full tower name at 1180×820). „Vorrang“ waits behind
+        // „Details“ (it is about supply); an active priority shows as ★ after the name.
+        el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('div', { class: 'info-title' },
+          el('b', {}, model.name, ...(model.tower?.prio ? [el('span', { class: 'prio-mark', 'aria-label': t('Vorrang') }, ' ★')] : [])), status),
+          ...(demolish ? [demolish] : []),
           el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
         ...(confirm ? [confirm] : []),
         ...lineEls,
@@ -1085,12 +1083,14 @@ export function createUI(root, handlers) {
         // wait behind one toggle („Details“). A bottleneck and the warning stay in the head part.
         const moved = new Set([...detailLines, ...detailTiles]);
         const keep = parts.filter((n) => !moved.has(n) && !n.classList.contains('stats'));
+        const prioRow = el('div', { class: 'prio-row' }, el('span', { class: 'ctl-label' }, t('Nachschub')), prio);
         const box = el('div', { class: `pdetails${detailsOpen ? '' : ' hidden'}` },
-          ...detailLines, ...(detailTiles.length ? [el('div', { class: 'stats' }, ...detailTiles)] : []), target);
+          ...detailLines, ...(detailTiles.length ? [el('div', { class: 'stats' }, ...detailTiles)] : []), prioRow, target);
         const label = el('span', {}, detailsOpen ? DETAILS_LABEL.open : DETAILS_LABEL.closed);
         const toggle = el('button', { class: 'btn pmore', 'aria-expanded': String(detailsOpen), onclick: () => {
           detailsOpen = !detailsOpen;
           box.classList.toggle('hidden', !detailsOpen);
+          info.querySelector('.paths')?.classList.toggle('brief', !detailsOpen);
           toggle.setAttribute('aria-expanded', String(detailsOpen));
           label.textContent = detailsOpen ? DETAILS_LABEL.open : DETAILS_LABEL.closed;
           updateMore();
@@ -1101,14 +1101,13 @@ export function createUI(root, handlers) {
       if (model.paths) {
         const id = model.id;
         costs = [];
-        // QA 2026-12-01: no hover on the iPad – the scale of „je Gold“ stands in the heading line.
-        const showsPerGold = model.paths.some((p) => p.next && hasPerGold(p.delta));
-        parts.push(el('div', { class: 'ctl-label' }, t('Ausbau'),
-          ...(showsPerGold ? [el('span', { class: 'ctl-note' }, PER_GOLD_NOTE)] : [])));
+        parts.push(el('div', { class: 'ctl-label' }, t('Ausbau')));
         // QA 2026-12-02: one path at its top tier shrinks to a strip, the open path takes the full width
         // (button and chain left, effect right), so price and chain demand fit at 1180×820 in every tier.
         const layout = pathLayout(model.paths);
-        const row = el('div', { class: `paths${layout.one ? ' one' : ''}` });
+        // U5 (Ruhe im Bild): per path only button with price, headline and Wirkung. Other values and the
+        // chain demand of the upgrade wait behind „Details“ (class `brief` hides them).
+        const row = el('div', { class: `paths${layout.one ? ' one' : ''}${model.tower && !detailsOpen ? ' brief' : ''}` });
         parts.push(row);
         model.paths.forEach((p, i) => {
           const box = el('div', { class: `path${layout.done[i] ? ' done' : layout.wide[i] ? ' wide' : ''}` },
@@ -1122,12 +1121,14 @@ export function createUI(root, handlers) {
             // A known chain balance replaces the ammo chip – also when it suffices (Art 2026-12-02: no extra line).
             // Clean-Pass 2026-12-03: every slot exists in both paths (empty .dslot), so headline, bar, extra row,
             // chain box and note stand at the same height in both columns (CSS subgrid in .paths).
-            box.append(p.delta ? deltaList(p.delta, !!chainView(p.chain))
+            box.append(p.delta ? deltaList(p.delta, !!chainView(p.chain), p.next.effect)
               : el('div', { class: 'deltas' }, ...['dmain', 'dbar', 'dchips'].map((c) => el('div', { class: `dslot ${c}` }))));
             box.append(chainEl ?? el('div', { class: 'dslot upchain' }));
             // Effects without a number (mines, puddles, pulse) still need their text.
+            // U5: a short effect line (`effect`) replaces the long text; notes (locks, challenge) stay.
             const textOnly = !p.delta || p.delta.rows.length === 0;
-            box.append((p.note || textOnly) ? el('div', { class: 'muted small' }, p.note || p.next.desc) : el('div', { class: 'dslot note' }));
+            const longText = textOnly && !(p.delta && p.next.effect);
+            box.append((p.note || longText) ? el('div', { class: 'muted small' }, p.note || p.next.desc) : el('div', { class: 'dslot note' }));
           } else {
             box.append(el('div', { class: 'muted small' }, layout.done[i] ? CONFIG.panel.doneNote : p.note));
           }

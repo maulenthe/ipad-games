@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chainWarn, costParts, PER_GOLD_NOTE } from '../src/ui.js';
+import { chainWarn, costParts } from '../src/ui.js';
 import { lockPrice } from '../src/sim/learn.js';
 
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
@@ -27,11 +27,10 @@ test('Turm-Panel: alle Beschriftungen mindestens 13 px', () => {
     assert.ok(px !== null, `${sel} hat eine Schriftgröße`);
     assert.ok(px >= 13, `${sel}: ${px} px`);
   }
-  assert.ok(!/\.ctl-note[^}]*font-size:\s*(9|10|11|12)px/.test(css), '„je Gold“-Legende ≥ 13 px');
 });
 
 test('Turm-Panel: Preis und Wirkung mindestens 15 px', () => {
-  for (const sel of ['.path .btn.wide .cost', '.dmain .dval', '.dbar-row > span b', '.upchain .uc-fix .uc-cost']) {
+  for (const sel of ['.path .btn.wide .cost', '.dmain .dval', '.dbar-top > .dpct b', '.upchain .uc-fix .uc-cost']) {
     const px = sizeOf(sel);
     assert.ok(px !== null && px >= 15, `${sel}: ${px} px`);
   }
@@ -58,8 +57,4 @@ test('Ketten-Zeile nur, wenn die Kette zu wenig liefert', () => {
   // QA 2026-12-03: the forecast of the next wave says „Nachschub reicht“ – no warning box (like the build hint).
   assert.equal(chainWarn({ ...base, withUp: 82, next: 'ok' }), null, 'Prognose reicht: kein Warnkasten');
   assert.ok(chainWarn({ ...base, withUp: 82, next: 'short' }), 'Prognose leer: Warnkasten');
-});
-
-test('„je Gold“-Legende passt in eine Zeile neben „Ausbau“', () => {
-  assert.ok(PER_GOLD_NOTE.length <= 32, PER_GOLD_NOTE);
 });
