@@ -39,6 +39,22 @@ export function settle(index, state) {
 }
 
 /**
+ * QA 2026-12-03: after a reload the match may be older than the tutorial step (the step saves at once, the match
+ * every few seconds). Returns the first earlier step whose build or wave the match does not show, else index.
+ * Steps that end by a button or by time are never repeated.
+ */
+export function rewind(index, state) {
+  if (typeof index !== 'number') return index;
+  const last = Math.min(index, stepCount());
+  for (let i = 0; i < last; i++) {
+    const step = STEPS()[i];
+    if (step.next || !(step.build || step.until?.wave)) continue;
+    if (!stepDone(step, state)) return i;
+  }
+  return index;
+}
+
+/**
  * Tutorial progress for the meta save when the game boots: null (never decided) starts the
  * tutorial only in a fresh match; an existing match marks it done (the menu can restart it).
  */

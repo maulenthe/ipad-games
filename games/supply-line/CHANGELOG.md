@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.77.1 – 2026-12-03 · Tutorial passt nach dem Neuladen
+- **Bauen und Wellen werden sofort gespeichert:** Nach jedem Bau, Abriss, Ausbau, Forschungskauf und Wellen-Ruf sichert das Spiel den Stand. Lädt Safari die Seite neu, fehlt kein Gebäude.
+- **Tutorial-Karte und Partie passen zusammen:** Ist die Karte nach dem Laden weiter als die Partie (z. B. „Baue ein Depot“, aber die 2. Armbrust fehlt), springt sie zum ersten fehlenden Schritt zurück. Knopf und Karte sagen wieder dieselbe Welle.
+
 ## v0.77.0 – 2026-12-03 · Clean-Pass: Turm-Panel
 - **Beide Ausbau-Pfade sind gleich gebaut:** Name, Stufen, Knopf mit Preis, Hauptwert vorher → nachher, Wirkung, Zusatz-Zeile und Warnung stehen in beiden Spalten auf derselben Höhe. „Präzision“ und „Kadenz“ sehen jetzt gleich aus.
 - **Keine Zahlen mehr unter den Stufen-Kreisen.** Sie sahen aus wie Werte, waren aber Preise. Der Preis steht nur auf dem Knopf.

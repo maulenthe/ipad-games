@@ -24,7 +24,7 @@ import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
-import { stepAt, stepCount, settle, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
+import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
 import { bannerFor, trackLoss, lossFading, warnMeans } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
@@ -69,7 +69,7 @@ const flow = createFlowSampler();
 // tutorial: index of the current step | 'done' | null (never decided).
 // SL-020: stars per map and difficulty, the difficulty of the main menu, the last played map.
 const meta = saver.loadMeta({ tutorial: null, tipsOn: true, tipsSeen: {}, best: {}, stars: {} });
-meta.tutorial = initialProgress(meta.tutorial, state);
+meta.tutorial = rewind(initialProgress(meta.tutorial, state), state); // QA 2026-12-03: the step fits the loaded match
 meta.best = normalizeBest(meta.best); // v0.9 kept one record (Kohlental)
 meta.stars = normalizeStars(meta.stars, meta.best); // victories before v0.14 become stars
 meta.difficulty = difficultyId(meta.difficulty ?? state.difficulty);
@@ -107,6 +107,9 @@ function dispatch(action) {
   const kept = !state.challenge?.broken;
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
+  // QA 2026-12-03: a build, an upgrade or a wave call is saved at once, so a reload (Safari on the iPad may
+  // reload without warning) never loses it – the tutorial step and the match stay together.
+  if (result.ok && SAVE_NOW.has(action.type)) saver.save(state);
   // Third star: say at once when an action breaks the map challenge (it stays broken).
   if (result.ok && kept && state.challenge?.broken && !tutorialActive()) {
     challengeToast = `Herausforderung verfehlt: ${challengeText(challengeOf(state))}`;
@@ -114,6 +117,7 @@ function dispatch(action) {
   return result;
 }
 let challengeToast = null; // shown after the action's own toast
+const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
 
 /** Puts the camera on the start view of the current map. */
 function resetCamera() {
