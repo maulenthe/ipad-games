@@ -16,7 +16,7 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 60 Zeilen.
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
 - `src/modifiers-ui.js`, `tests/modifiers-ui.test.js` (SLC-002)
-- Nächster Lauf: Punkte und Rekorde (SLC-003).
+- Nächste Spur: SLC-004 App-Vorbereitung beim CEO vorgeschlagen.
 
 Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`):
 Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifiers`-Block, ein Aufruf, ein Knopf). Vor dem PR auf das neueste `main` rebasen.

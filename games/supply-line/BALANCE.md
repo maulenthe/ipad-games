@@ -1,5 +1,4 @@
 # Balance-Messungen
-
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
 ## 2026-12-03 – SLC-003, Endlos-Boden
