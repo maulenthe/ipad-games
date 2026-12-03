@@ -40,6 +40,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Pfad** | Path | Fester Weg, auf dem die Gegner laufen. Auf dem Pfad kann man nicht bauen. | Gegnerpfad, Straße, Weg |
 | **Feld** | Tile | Ein Quadrat der Karte (48 px). Reichweiten und Radien zählen in Feldern. | Kachel, Tile |
 | **Rohstofffeld** | Resource tile | Feld mit Rohstoff: Wald, Erzader, Kohleflöz, Ölquelle, Kupferader. | Ressourcenfeld |
+| Wald / Erzader / Kohleflöz / Ölquelle / Kupferader | forest / ore vein / coal seam / oil well / copper vein | Die Arten der Rohstofffelder (im englischen Satz klein). | – |
 | **Feld-Schild** | Tile label | Rundes Schild mit Rohstoff-Icon auf einem freien Rohstofffeld. Klein und blass, wenn du das Gut schon förderst. | Marker, Label |
 | **Karte** | Map | Spielfeld einer Partie: Kohlental, Messingküste, Kupferschlucht, Rostfluss oder Eisenkessel. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
 | **Steg** | Jetty | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. Träger nutzen keinen Steg. | Pier |

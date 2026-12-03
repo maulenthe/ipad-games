@@ -1,6 +1,7 @@
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
+import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
 import { getNetwork, def, centerOf, netRadius } from './sim/network.js';
@@ -19,6 +20,8 @@ const RES_GOOD = { forest: 'wood', ore: 'ore', coal: 'coal', oil: 'oil', copper:
 
 const A = CONFIG.anim;
 const ROMAN_TIER = ['', 'I', 'II', 'III'];
+// English step 11: canvas texts in the page language (fixed for the page view, so looked up once).
+const READY_TEXT = t('bereit');
 const TAU = Math.PI * 2;
 const tmp = { x: 0, y: 0 };
 const tmp2 = { x: 0, y: 0 };
@@ -1875,7 +1878,7 @@ export function createRenderer(canvas) {
     const ty = cy - s * (0.75 + k * 0.45);
     ctx.lineWidth = 4;
     ctx.strokeStyle = THEME.ink;
-    const label = `Stufe ${ROMAN_TIER[up.tier] ?? up.tier}`;
+    const label = t('Stufe {n}', { n: ROMAN_TIER[up.tier] ?? up.tier });
     ctx.strokeText(label, cx, ty);
     ctx.fillStyle = up.path === 0 ? THEME.gold : THEME.icons.copperLight;
     ctx.fillText(label, cx, ty);
@@ -2002,7 +2005,7 @@ export function createRenderer(canvas) {
         ctx.fillStyle = THEME.ok;
         ctx.font = `700 ${Math.round(T * 0.26)}px ${THEME.font}`;
         ctx.textAlign = 'center';
-        ctx.fillText('bereit', f.x * T, (f.y - 0.75 - p * 0.3) * T);
+        ctx.fillText(READY_TEXT, f.x * T, (f.y - 0.75 - p * 0.3) * T);
       } else if (f.kind === 'gold') {
         ctx.globalAlpha = a;
         ctx.fillStyle = THEME.gold;
@@ -2124,7 +2127,7 @@ export function createRenderer(canvas) {
       ctx.setLineDash([T * 0.2, T * 0.14]);
       ctx.beginPath(); ctx.arc(x, y, T * (0.62 + 0.06 * pulse), 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      const text = `${secs} s leer`;
+      const text = t('{n} s leer', { n: secs });
       const w = ctx.measureText(text).width + T * 0.3;
       const ly = y - T * 1.05;
       ctx.globalAlpha = fade;

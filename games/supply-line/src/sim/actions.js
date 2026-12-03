@@ -1,6 +1,7 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
 // Returns { ok: true } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
 import { CONFIG } from '../config.js';
+import { t } from '../i18n.js';
 import { checkPlacement, makeBuilding, buildingAt } from './buildings.js';
 import { def } from './network.js';
 import { startWave, continueEndless } from './waves.js';
@@ -26,16 +27,16 @@ export function applyAction(state, action) {
 
 function runAction(state, action) {
   if (action.type === 'endless') {
-    return continueEndless(state) ? { ok: true } : { ok: false, reason: 'Endlos geht erst nach dem Sieg' };
+    return continueEndless(state) ? { ok: true } : { ok: false, reason: t('Endlos geht erst nach dem Sieg') };
   }
-  if (isOver(state) && action.type !== 'noop') return { ok: false, reason: 'Die Partie ist vorbei' };
+  if (isOver(state) && action.type !== 'noop') return { ok: false, reason: t('Die Partie ist vorbei') };
   switch (action.type) {
     case 'build': {
       const { building, col, row } = action;
       const check = checkPlacement(state, building, col, row);
       if (!check.ok) return check;
       const cost = buildCost(state, building);
-      if (state.gold < cost) return { ok: false, reason: `Nicht genug Gold (${cost} benötigt)` };
+      if (state.gold < cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: cost }) };
       state.gold -= cost;
       recordSpend(state, building, cost);
       const b = makeBuilding(state, building, col, row);
@@ -51,8 +52,8 @@ function runAction(state, action) {
       const b = action.id !== undefined
         ? state.buildings.find((x) => x.id === action.id)
         : buildingAt(state, action.col, action.row);
-      if (!b) return { ok: false, reason: 'Hier steht nichts' };
-      if (def(b.type).fixed) return { ok: false, reason: 'Das HQ kannst du nicht abreißen' };
+      if (!b) return { ok: false, reason: t('Hier steht nichts') };
+      if (def(b.type).fixed) return { ok: false, reason: t('Das HQ kannst du nicht abreißen') };
       const refund = refundFor(b, state);
       state.gold += refund;
       state.buildings.splice(state.buildings.indexOf(b), 1);
@@ -60,15 +61,15 @@ function runAction(state, action) {
       return { ok: true, refund };
     }
     case 'startWave': {
-      if (state.phase !== 'build') return { ok: false, reason: 'Die Welle läuft bereits' };
+      if (state.phase !== 'build') return { ok: false, reason: t('Die Welle läuft bereits') };
       const bonus = startWave(state, true);
-      return bonus === false ? { ok: false, reason: 'Keine weitere Welle' } : { ok: true, bonus };
+      return bonus === false ? { ok: false, reason: t('Keine weitere Welle') } : { ok: true, bonus };
     }
     case 'research':
       return research(state, action.node);
     case 'upgradeDepot': {
       const b = state.buildings.find((x) => x.id === action.id);
-      if (!b || !def(b.type).depot) return { ok: false, reason: 'Nur für Depots und HQ' };
+      if (!b || !def(b.type).depot) return { ok: false, reason: t('Nur für Depots und HQ') };
       const check = checkDepotUpgrade(state, b);
       if (!check.ok) return check;
       const next = nextDepotStage(b);
@@ -81,14 +82,14 @@ function runAction(state, action) {
     }
     case 'upgradeTower': {
       const b = state.buildings.find((x) => x.id === action.id);
-      if (!b || !def(b.type).tower) return { ok: false, reason: 'Nur für Türme' };
-      if (action.path !== 0 && action.path !== 1) return { ok: false, reason: 'Unbekannter Pfad' };
+      if (!b || !def(b.type).tower) return { ok: false, reason: t('Nur für Türme') };
+      if (action.path !== 0 && action.path !== 1) return { ok: false, reason: t('Unbekannter Pfad') };
       return upgradeTower(state, b, action.path);
     }
     case 'setTarget': {
       const b = state.buildings.find((x) => x.id === action.id);
-      if (!b || !def(b.type).tower) return { ok: false, reason: 'Nur für Türme' };
-      if (!CONFIG.targetModes.includes(action.mode)) return { ok: false, reason: 'Unbekannter Zielmodus' };
+      if (!b || !def(b.type).tower) return { ok: false, reason: t('Nur für Türme') };
+      if (!CONFIG.targetModes.includes(action.mode)) return { ok: false, reason: t('Unbekannter Zielmodus') };
       b.target = action.mode;
       return { ok: true };
     }
@@ -100,23 +101,23 @@ function runAction(state, action) {
     case 'pauseLab': {
       // SL-018: a paused lab takes no goods and makes no research points; its stock stays.
       const b = state.buildings.find((x) => x.id === action.id);
-      if (!b || !def(b.type).lab) return { ok: false, reason: 'Nur für Labore' };
+      if (!b || !def(b.type).lab) return { ok: false, reason: t('Nur für Labore') };
       b.paused = !!action.on;
       return { ok: true };
     }
     case 'setService': {
       // SL-014: Wartungshalle mode – "rapid" (Schnellfeuer) or "save" (Sparbetrieb).
       const b = state.buildings.find((x) => x.id === action.id);
-      if (!b || !def(b.type).service) return { ok: false, reason: 'Nur für Wartungshallen' };
+      if (!b || !def(b.type).service) return { ok: false, reason: t('Nur für Wartungshallen') };
       return setMode(b, action.mode);
     }
     case 'setPriority': {
       const b = state.buildings.find((x) => x.id === action.id);
-      if (!b || !def(b.type).tower) return { ok: false, reason: 'Nur für Türme' };
+      if (!b || !def(b.type).tower) return { ok: false, reason: t('Nur für Türme') };
       b.prio = !!action.high;
       return { ok: true };
     }
     default:
-      return { ok: false, reason: `Unbekannte Aktion: ${action.type}` };
+      return { ok: false, reason: t('Unbekannte Aktion: {type}', { type: action.type }) };
   }
 }

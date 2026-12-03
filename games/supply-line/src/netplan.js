@@ -355,7 +355,7 @@ export function homeNode(state, b) {
   const c = centerOf(b);
   const h = centerOf(home);
   if (Math.hypot(c.x - h.x, c.y - h.y) > netRadius(state, home) * CONFIG.dryWarning.nearShare) return null;
-  return /^Höchste Stufe/.test(checkDepotUpgrade(state, home).reason ?? '') ? null : home;
+  return checkDepotUpgrade(state, home).rule === 'max' ? null : home;
 }
 
 const OFF_NET_TEXT = t('Diese Türme liegen außerhalb des Netzes. Baue ein Depot in ihrer Nähe.');
@@ -389,7 +389,7 @@ export function dryStep(state, type, ids = [], offline = false) {
     if (sr?.bottleneck && LOAD_RANK[sr.level] > rank) { rank = LOAD_RANK[sr.level]; node = sr.bottleneck; }
   }
   if (!node && deliveryStuck(state, type)) node = towers.length ? homeNode(state, towers[0]) : null;
-  if (node && /^Höchste Stufe/.test(checkDepotUpgrade(state, node).reason ?? '')) node = null;
+  if (node && checkDepotUpgrade(state, node).rule === 'max') node = null;
   if (node) {
     const who = nodeArticle(node);
     return { kind: 'node', act: t('Baue {who} aus', { who }), text: t('Der Vorrat ist da, aber {who} liefert zu langsam. Baue {who} aus.', { who }), node: node.id };
