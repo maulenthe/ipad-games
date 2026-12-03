@@ -5,7 +5,7 @@ import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './re
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
-import { endTips, readyTile, idleFixText, mergeIdle, reportHead } from './sim/stats.js';
+import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, starRows, starHead } from './campaign.js';
 import { nodeMark } from './commander.js';
@@ -1255,6 +1255,8 @@ export function createUI(root, handlers) {
       if (!idle.towers) return `${fmt(idle.gold)} Gold nicht genutzt – das ist ein Depot zur roten Strecke, den Rest für Turm-Ausbau.`;
       return `${fmt(idle.gold)} Gold nicht genutzt – das sind ein Depot zur roten Strecke und ${bows}${idle.limited ? ' bis zur Grenze' : ''}.`;
     }
+    // QA 2026-12-03: at most CONFIG.stats.idleMaxTowers crossbows, the rest goes into upgrades.
+    if (idle.capped) return `${fmt(idle.gold)} Gold nicht genutzt – genug für ${idle.towers} Armbrüste und Turm-Ausbau.`;
     if (!idle.limited) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers} Armbrüste.`;
     if (idle.towers > 0) return `${fmt(idle.gold)} Gold nicht genutzt – das sind ${idle.towers === 1 ? 'eine Armbrust' : `${idle.towers} Armbrüste`} bis zur Grenze, den Rest für Turm-Ausbau.`;
     return `${fmt(idle.gold)} Gold nicht genutzt – die Grenze der Herausforderung ist erreicht, baue damit Türme aus.`;
@@ -2080,16 +2082,18 @@ export function createUI(root, handlers) {
     // QA 2026-11-30: one main reason with the icon of the building to build, no contradicting tips.
     // Clean-Pass (QA 2026-12-03): the same step as the gold line → one line in the box, no own gold line.
     const merged = mergeIdle(!m.won ? opts.breach : null, m.idle);
+    // QA 2026-12-03 (Rostfluss W12): unused FP for a node are a reason too – the advice names the research first.
+    const fpLine = m.idleFp ? idleResearchText(m.idleFp) : '';
     const br = opts.breach && !m.won ? el('div', { class: 'end-breach' },
       opts.breach.icon ? iconCanvas(opts.breach.icon, 40) : '',
-      el('div', {}, el('b', {}, opts.breach.title), el('p', {}, merged.text)),
+      el('div', {}, el('b', {}, opts.breach.title), el('p', {}, [fpLine, merged.text].filter(Boolean).join(' '))),
       el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, 'Auf der Karte zeigen')) : '';
     openModal(
       head,
       camp,
       br,
       merged.idle ? el('p', { class: 'end-idle' }, el('i', { class: 'res-dot gold' }), idleText(merged.idle)) : '',
-      ...endTips(m, br ? opts.breach : null).map((t, i) => el('p', { class: i ? 'end-tip second' : 'end-tip' }, t)),
+      ...[...(!br && fpLine ? [fpLine] : []), ...endTips(m, br ? opts.breach : null)].slice(0, 2).map((t, i) => el('p', { class: i ? 'end-tip second' : 'end-tip' }, t)),
       // Clean-Pass (Art 2026-12-03): waves stand in the head, lives in the star row – the tiles show what stands nowhere else.
       el('div', { class: 'end-tiles' },
         tile('Besiegte Gegner', fmt(m.kills)),

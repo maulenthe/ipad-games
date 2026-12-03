@@ -117,12 +117,14 @@ test('unused gold: shown only while lives are missing and the gold buys 3 crossb
   const cost = CONFIG.buildings.crossbow.cost;
   assert.equal(idleGold(704, 20, 20), null, 'no lives missing');
   assert.equal(idleGold(3 * cost - 1, 10, 20), null, 'less than 3 crossbows');
-  assert.deepEqual(idleGold(704, 0, 20), { gold: 704, towers: Math.floor(704 / cost), limited: false });
+  // QA 2026-12-03: at most CONFIG.stats.idleMaxTowers crossbows, the rest goes into upgrades (capped).
+  assert.deepEqual(idleGold(704, 0, 20), { gold: 704, towers: CONFIG.stats.idleMaxTowers, limited: false, capped: true });
+  assert.deepEqual(idleGold(5 * cost, 0, 20), { gold: 5 * cost, towers: 5, limited: false });
   const s = createState(1);
   s.phase = 'lost';
   s.lives = 0;
   s.gold = 704;
-  assert.deepEqual(summarize(s).idle, { gold: 704, towers: 14, limited: false });
+  assert.deepEqual(summarize(s).idle, { gold: 704, towers: 6, limited: false, capped: true });
   s.phase = 'won';
   s.lives = 12;
   assert.equal(summarize(s).idle, null, 'no reproach after a victory');
@@ -135,7 +137,7 @@ test('wave report names the unused gold after a wave that cost lives', () => {
   const st = summarize(s); // ensures stats
   assert.ok(st);
   s.stats.history.push({ wave: 1, lives: 20, gold: 100 }, { wave: 2, lives: 14, gold: 400 });
-  assert.deepEqual(waveReport(s).idle, { gold: 400, towers: 8, limited: false });
+  assert.deepEqual(waveReport(s).idle, { gold: 400, towers: 6, limited: false, capped: true });
   s.stats.history.push({ wave: 3, lives: 14, gold: 600 });
   assert.equal(waveReport(s).idle, null, 'a clean wave brings no reproach');
 });

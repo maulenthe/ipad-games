@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.17',
+  version: '0.78.18',
 };
 
 export const CONFIG = {
@@ -713,6 +713,10 @@ export const CONFIG = {
     // QA 2026-11-30: gold that buys this many crossbows while lives are missing counts as "nicht genutzt"
     // (wave report, end screen, HUD gold in orange).
     idleTowers: 3,
+    // QA 2026-12-03 (Rostfluss W12): the advice never names more crossbows than this; more gold goes into upgrades.
+    idleMaxTowers: 6,
+    // QA 2026-12-03: FP for at least one node lay unused at the defeat – the advice names the research first.
+    idleResearch: '{fp} FP lagen ungenutzt: Öffne „Forschung“ und erforsche z. B. „{node}“.',
     drySeconds: 3, // Engpass: the wave report shows the tower that stood empty longest, from this many seconds on
     retryTipSeconds: 9, // QA 2026-11-30: "Nochmal" after a defeat shows the reason of the lost match this long
     towerShareLow: 0.35, // below this share of gold for towers, the tip asks for more towers

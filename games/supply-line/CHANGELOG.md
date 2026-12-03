@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.78.18 – 2026-12-03 · Ein Rat, den du wirklich machen kannst
+- **Keine unmöglichen Zahlen mehr:** Hattest du bei der Niederlage viel Gold übrig, sagt der Rat höchstens „Baue 6 Armbrüste direkt am Pfad und baue Türme aus“ – nicht mehr „Baue 33 Armbrüste“. Die Bilanz nach einer Welle sagt „genug für 6 Armbrüste und Turm-Ausbau“.
+- **Forschung zählt mit:** Lagen bei der Niederlage genug FP für einen Knoten bereit, nennt der Rat das zuerst: „458 FP lagen ungenutzt: Öffne „Forschung“ und erforsche z. B. „Doppelschicht“.“
+
 ## v0.78.17 – 2026-12-03 · Clean-Pass: Hauptmenü
 - **Alle Knöpfe gleich gebaut:** Jeder Knopf im Hauptmenü hat einen Namen und eine Zeile darunter. „Kommandant“ hat kein eigenes Symbol mehr und sieht aus wie „Kampagne“.
 - **Schwierigkeit einmal:** Die Schwierigkeit steht nur noch am Schalter „Schwierigkeit“ („Neues Spiel: Kohlental“ statt „Kohlental · Normal“, „★ 4 von 15 Sternen“ ohne „· Normal“). Eine laufende Partie nennt weiter ihre eigene Schwierigkeit.

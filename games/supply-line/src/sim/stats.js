@@ -2,7 +2,7 @@
 // Pure and deterministic like the rest of src/sim – the UI only reads summarize().
 import { CONFIG } from '../config.js';
 import { def } from './network.js';
-import { towerAccess } from './tech.js';
+import { towerAccess, checkResearch } from './tech.js';
 import { level, startLives } from './difficulty.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
 import { towersLinkAdvice, fixPart } from './supply.js';
@@ -260,9 +260,27 @@ export function idleGold(gold, lives, start, room = Infinity, depot = false) {
   // QA 2026-12-01: room – crossbows the map challenge still allows (crossbowRoom); the rest goes into upgrades.
   // QA 2026-12-02: depot – the red stretch lies outside the network, one depot comes first and costs its price.
   const all = Math.floor(Math.max(0, gold - (depot ? CONFIG.buildings.depot.cost : 0)) / cost);
-  const out = { gold: Math.floor(gold), towers: Math.min(all, room), limited: room < all };
+  // QA 2026-12-03 (Rostfluss W12): never „33 Armbrüste“ – at most idleMaxTowers, the rest goes into upgrades (capped).
+  const max = CONFIG.stats.idleMaxTowers;
+  const out = { gold: Math.floor(gold), towers: Math.min(all, room, max), limited: room < all && room <= max };
+  if (all > max && room > max) out.capped = true;
   if (depot) out.depot = true;
   return out;
+}
+
+/**
+ * QA 2026-12-03 (Rostfluss W12, 458 FP): research points that buy a node now, at a defeat.
+ * Returns { fp, node } (node = name of the first researchable node in tree order) or null.
+ */
+export function idleResearch(state) {
+  const fp = Math.floor(state.fp ?? 0);
+  const id = Object.keys(CONFIG.tech.nodes).find((n) => checkResearch(state, n).ok);
+  return id ? { fp, node: CONFIG.tech.nodes[id].name } : null;
+}
+
+/** The research line of the defeat advice: „458 FP lagen ungenutzt: Öffne „Forschung“ …“. */
+export function idleResearchText(r) {
+  return CONFIG.stats.idleResearch.replace('{fp}', String(r.fp)).replace('{node}', r.node);
 }
 
 /**
@@ -304,6 +322,7 @@ export function idleStep(breach, idle) {
   const bows = n === 1 ? 'eine Armbrust' : `${n} Armbrüste`;
   const limit = idle.limited ? ' bis zur Grenze' : '';
   if (breach.reason === 'range') return breach.offNet ? `Baue zuerst ein Depot zur roten Strecke, dann ${bows}${limit} dort` : `Baue dort ${bows}${limit}`;
+  if (idle.capped) return `Baue ${bows} direkt am Pfad und baue Türme aus`;
   return idle.limited ? `Baue ${bows} bis zur Grenze am Pfad und baue Türme aus` : `Baue ${bows} direkt am Pfad oder baue Türme aus`;
 }
 
@@ -381,6 +400,7 @@ export function summarize(state) {
     history: s.history.map((h) => ({ wave: h.wave, lives: h.lives })),
     leak,
     idle: won ? null : idleGold(state.gold, state.lives, startLives(state), crossbowRoom(state)),
+    idleFp: won ? null : idleResearch(state),
     tip,
     tip2,
     tipKind,
