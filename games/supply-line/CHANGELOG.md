@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.13 – 2026-12-03 · Clean-Pass: ein Zeichen überall
+- **Ein Zeichen:** Home-Bildschirm, Startbild, Ladebild und Hauptmenü zeigen jetzt dasselbe Symbol: eine Messing-Linie wie ein Metro-Plan mit Kupfer-Zahnrad und drei Gütern. Es bleibt auch klein auf dem Home-Bildschirm klar.
+- **Hauptmenü:** Die runde Plakette mit zwei Zahnrädern ist weg; oben links steht das App-Symbol mit runden Ecken.
+- Tipp: Hast du Supply Line schon auf dem Home-Bildschirm, entferne das Symbol und lege es neu an, damit iPadOS das neue Bild lädt.
+
 ## v0.78.12 – 2026-12-03 · Clean-Pass: Einstellungen
 - **Du siehst, was gilt:** „Tipps“ ist jetzt ein Schalter „An | Aus“ wie die Schwierigkeit im Hauptmenü. Der aktive Teil leuchtet in Messing.
 - **Spielstand für sich:** „Exportieren“ und „Importieren“ stehen nebeneinander unter der Zwischenzeile „Spielstand“.

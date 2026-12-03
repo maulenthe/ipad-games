@@ -873,7 +873,7 @@ textarea {
   padding: calc(var(--safe-t) + 24px) 28px calc(var(--safe-b) + 24px) calc(var(--safe-l) + 40px);
 }
 .title-head { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
-.title-emblem { width: 120px; height: 120px; flex: none; }
+.title-emblem, .title-mark { width: 120px; height: 120px; flex: none; }
 .title h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
 .title-tag { margin: 6px 0 0; color: var(--brass); font-size: 16px; }
 .title-btn {

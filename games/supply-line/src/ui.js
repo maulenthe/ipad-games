@@ -1539,7 +1539,12 @@ export function createUI(root, handlers) {
 
   // --- Main menu (SL-020, VISION §0.1) ------------------------------------------
   // A full-screen layer above the HUD and below modals. The map of the save drifts behind it.
-  const emblem = el('canvas', { class: 'title-emblem', width: 240, height: 240 });
+  // Art 2026-12-03: the main menu shows the app icon (CONFIG.brand); the canvas emblem stays as a stand-in
+  // while the image is missing.
+  const emblem = el('canvas', { class: 'title-emblem hidden', width: 240, height: 240 });
+  const mark = el('img', { class: 'title-mark', src: CONFIG.brand.mark, alt: '' });
+  mark.style.borderRadius = `${CONFIG.brand.radius * 100}%`;
+  mark.addEventListener('error', () => { mark.classList.add('hidden'); emblem.classList.remove('hidden'); });
   const title = el('div', { class: 'title hidden' });
   root.append(title);
   let titleOpen = false;
@@ -1573,7 +1578,7 @@ export function createUI(root, handlers) {
       );
     };
     title.replaceChildren(el('div', { class: 'title-col' },
-      el('div', { class: 'title-head' }, emblem,
+      el('div', { class: 'title-head' }, mark, emblem,
         el('div', {}, el('h1', {}, GAME.title), el('p', { class: 'title-tag' }, 'Halte den Nachschub am Laufen.'))),
       m.cont ? titleBtn('Weiterspielen', m.cont, () => handlers.onContinue(), 'primary') : '',
       titleBtn('Neues Spiel', `${m.next.name} · ${m.diffName}`, newGame, m.cont ? '' : 'primary'),
@@ -2173,7 +2178,7 @@ export function createUI(root, handlers) {
     isTitleOpen: () => titleOpen,
     /** Main menu emblem: slow gears and a line of goods (render loop, only while the menu shows). */
     tickTitle(t) {
-      if (!titleOpen) return;
+      if (!titleOpen || emblem.classList.contains('hidden')) return;
       const g = emblem.getContext('2d');
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, emblem.width, emblem.height);

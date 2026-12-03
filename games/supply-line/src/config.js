@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.12',
+  version: '0.78.13',
 };
 
 export const CONFIG = {
@@ -806,6 +806,13 @@ export const CONFIG = {
     save: { export: 'Exportieren', import: 'Importieren' },
     back: 'Zurück',
     devParam: 'dev',
+  },
+  // Art 2026-12-03 (Clean-Pass Marke): one sign for app icon, splash, boot screen and main menu.
+  // Source: assets/app-icon-b-v2.png (1024 px, App Store icon); icon-512/180 and splash/*.png are made from it.
+  brand: {
+    mark: 'icon-512.png',
+    source: 'assets/app-icon-b-v2.png',
+    radius: 0.22, // corner radius as share of the size (splash, boot screen, main menu)
   },
   menu: {
     zoom: 1.05,
