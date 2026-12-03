@@ -107,11 +107,14 @@ export function isMapUnlocked(stars, best, mapId) {
  * Map for "Neues Spiel": the first free map without a victory on this difficulty.
  * When every map is won: the last played map (if free), else the last map.
  */
-export function nextMap(stars, best, difficulty, lastMap = null) {
+export function nextMap(stars, best, difficulty, lastMap = null, anyLevel = false) {
   const order = campaignOrder();
+  // QA 2026-12-04: a player who never chose a level (first victory on Leicht, then Normal) goes on with the first
+  // map not won on any level – the menu never sends him back to a map he has won.
+  const won = (id) => (anyLevel ? CONFIG.difficulty.order.some((d) => starsOf(stars, id, d) > 0) : starsOf(stars, id, difficulty) > 0);
   for (const id of order) {
     if (!isMapUnlocked(stars, best, id)) break;
-    if (starsOf(stars, id, difficulty) === 0) return id;
+    if (!won(id)) return id;
   }
   return lastMap && order.includes(lastMap) && isMapUnlocked(stars, best, lastMap) ? lastMap : order[order.length - 1];
 }
@@ -196,6 +199,35 @@ export function menuDifficulty(meta) {
 export function nextDifficulty(meta, matchDifficulty) {
   const id = meta.diffChosen ? matchDifficulty : menuDifficulty(meta);
   return { id, up: id !== matchDifficulty };
+}
+
+/**
+ * QA 2026-12-04: stars for the main menu. On the menu level as before; with none there but stars on another level,
+ * the level with the most stars and its name (`level`), so a first victory on Leicht never reads „0 von 15“.
+ */
+export function menuStars(stars, difficulty) {
+  const own = starTotal(stars, difficulty);
+  if (own.got > 0) return { ...own, level: null };
+  let best = null;
+  for (const d of CONFIG.difficulty.order) {
+    const s = starTotal(stars, d);
+    if (s.got > (best?.got ?? 0)) best = { ...s, level: level(d).name };
+  }
+  return best ?? { ...own, level: null };
+}
+
+/**
+ * QA-Spaß 2026-12-04: the step from one level to the next as one line – „Ab jetzt Normal: 20 ♥ statt 30 · 260 Gold
+ * statt 320 · Gegner +33 % Lebenspunkte“. Campaign enemy factors (campaignHp). null for the same level.
+ */
+export function levelChange(from, to) {
+  if (from === to) return null;
+  const a = level(from);
+  const b = level(to);
+  const hp = Math.round(100 * (b.campaignHp / a.campaignHp - 1));
+  const parts = [t('{n} ♥ statt {m}', { n: b.lives, m: a.lives }), t('{n} Gold statt {m}', { n: b.gold, m: a.gold })];
+  if (hp) parts.push(hp > 0 ? t('Gegner +{p} % Lebenspunkte', { p: hp }) : t('Gegner −{p} % Lebenspunkte', { p: -hp }));
+  return `${t('Ab jetzt {name}', { name: b.name })}: ${parts.join(' · ')}`;
 }
 
 /** Sum of stars on one difficulty and the maximum (main menu). */

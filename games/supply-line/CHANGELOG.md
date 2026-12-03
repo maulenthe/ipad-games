@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.105.1 – 2026-12-04 · Nach dem ersten Sieg: Menü und Endfenster sagen dasselbe
+- **Das Menü schickt dich nicht zurück auf Karte 1:** Nach dem ersten Sieg auf Leicht nennt das Hauptmenü „Nächste Karte · Messingküste · Normal“, wie das Endfenster. Auch die Kampagne wählt die Messingküste. Vorher stand dort Kohlental, weil auf Normal noch kein Stern da war.
+- **Dein Sieg bleibt sichtbar:** Hast du auf Normal noch keinen Stern, zeigt der Knopf „Kampagne“ die Sterne der anderen Stufe mit ihrem Namen („★ 2 von 15 Sternen · Leicht“).
+- **Der Wechsel auf Normal kommt mit Ansage:** Im Endfenster steht unter den Sternen „Ab jetzt Normal: 20 ♥ statt 30 · 260 Gold statt 320 · Gegner +33 % Lebenspunkte“. Der Knopf heißt wieder „Weiter: Messingküste ›“, und „Zum Hauptmenü“ passt wieder ganz in seinen Knopf.
+
 ## v0.105.0 – 2026-12-04 · Der Rat der Wellen-Vorschau führt zum Ziel
 - **Ein Tipp auf den Rat bringt dich hin:** Rät die Vorschau „HQ ausbauen“ oder „Depot ausbauen“, sagt der Knopf jetzt, wohin er führt. „Labor ›“: Fehlt das Labor, ist das Labor zum Bauen gewählt. „Forschung ›“: Die Forschung öffnet sich beim fehlenden Knoten (zum Beispiel „Depot II“). „HQ ›“: Die Karte zeigt das HQ, und sein Panel mit dem Ausbau ist offen.
 - **„Kurz leer“ zeigt, wann die Türme voll sind:** Statt „rufe, wenn die Türme voll sind“ steht da „Türme zu 64 % voll · rufe bei 100 %“. Sind sie voll: „Türme voll · rufe jetzt die Welle“.

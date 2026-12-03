@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
-import { isGuided, menuDifficulty, nextDifficulty } from '../src/campaign.js';
+import { isGuided, menuDifficulty, nextDifficulty, nextMap, menuStars, levelChange } from '../src/campaign.js';
 import { titleButtons } from '../src/titleview.js';
 import { showsAdvice } from '../src/wavebar.js';
 
@@ -152,4 +152,32 @@ test('main.js: menu, campaign and the „Weiter“ button use the menu level', (
   assert.match(main, /currentDifficulty: \(\) => menuDifficulty\(meta\)/);
   assert.match(main, /meta\.diffChosen = true/);
   assert.match(main, /nextDifficulty\(meta, state\.difficulty\)/);
+  assert.match(main, /nextMap\(meta\.stars, meta\.best, l\.id, meta\.lastMap, !meta\.diffChosen\)/);
+  assert.match(main, /suggestMap: \(difficulty\) => nextMap\(meta\.stars, meta\.best, difficulty, meta\.lastMap, !meta\.diffChosen\)/);
+});
+
+// QA 2026-12-04: after the first victory on Leicht end window, menu and campaign name the same next map.
+const easyWin = { kohlental: { easy: { win: true, lives: true, challenge: false } } };
+test('first victory on Leicht: the menu goes on with map 2 on Normal, never back to map 1', () => {
+  assert.equal(menuDifficulty({ stars: easyWin, difficulty: 'normal', diffChosen: false }), 'normal');
+  assert.equal(nextMap(easyWin, {}, 'normal', 'kohlental', true), 'messingkueste', 'no level chosen: any victory counts');
+  assert.equal(nextMap(easyWin, {}, 'normal', 'kohlental', false), 'kohlental', 'a chosen Normal keeps its own stars');
+});
+
+test('menu stars: a first victory on Leicht shows its stars with the level name', () => {
+  const s = menuStars(easyWin, 'normal');
+  assert.equal(s.got, 2);
+  assert.equal(s.level, 'Leicht');
+  const both = { kohlental: { easy: { win: true }, normal: { win: true } } };
+  assert.equal(menuStars(both, 'normal').level, null, 'stars on the menu level: no name');
+  assert.deepEqual(menuStars({}, 'normal'), { got: 0, max: 15, level: null });
+  const m = { next: { id: 'messingkueste', name: 'Messingküste' }, diffName: 'Normal', talents: { points: 2 }, stars: s };
+  assert.equal(titleButtons(m).find((b) => b.id === 'campaign').sub, '2 von 15 Sternen · Leicht');
+});
+
+test('the end window names the step to Normal in numbers', () => {
+  assert.equal(levelChange('easy', 'normal'), 'Ab jetzt Normal: 20 ♥ statt 30 · 260 Gold statt 320 · Gegner +33 % Lebenspunkte');
+  assert.equal(levelChange('normal', 'normal'), null);
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /opts\.next\?\.change \? later\(el\('span', \{ class: 'level-change' \}, opts\.next\.change\)\)/);
 });

@@ -39,7 +39,7 @@ import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, en
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -364,7 +364,7 @@ function titleModel() {
   const l = level(menuDifficulty(meta));
   const running = !isOver(state) && (state.wave > 0 || state.buildings.length > 1);
   const wave = state.endless ? t('Welle {n}/∞', { n: state.wave }) : state.wave > 0 ? t('Welle {n}/{total}', { n: state.wave, total }) : t('vor Welle 1');
-  const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap);
+  const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap, !meta.diffChosen);
   return {
     cont: running ? `${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
     // QA 2026-11-30: a finished match waits behind this button, never as a window over the menu.
@@ -378,7 +378,7 @@ function titleModel() {
     fresh: meta.tutorial !== 'done' && !Object.keys(meta.stars ?? {}).length && !Object.keys(meta.best ?? {}).length,
     // QA 2026-12-02: blurbs name the real start gold („260 Gold + 40 Startkapital“)
     levels: CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
-    stars: starTotal(meta.stars, l.id),
+    stars: menuStars(meta.stars, l.id), // QA 2026-12-04: a first victory on Leicht shows its stars („· Leicht“)
     talents: commanderModel(meta.stars, meta.talents, l.id),
   };
 }
@@ -411,7 +411,7 @@ const ui = createUI(document.getElementById('ui'), {
     // UX-Pass U11: no record line before the first match (null = empty line).
     records: Object.fromEntries(CONFIG.difficulty.order.map((d) => { const r = recordOf(meta.best, id, d); return [d, r ? recordText(r) : null]; })),
   })),
-  suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap),
+  suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap, !meta.diffChosen),
   difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
   currentDifficulty: () => menuDifficulty(meta),
   onDifficulty(id) { meta.difficulty = difficultyId(id); meta.diffChosen = true; saver.saveMeta(meta); },
@@ -1925,12 +1925,12 @@ function nextView() {
   if (state.phase !== 'won' && !state.endless) return null;
   const id = mapAfter(meta.stars, meta.best, state.mapId);
   if (!id) return null;
-  // CEO 2026-12-03: after the first victory on Leicht (no level chosen) the button offers Normal („Auf Normal: <Karte> ›“).
+  // CEO 2026-12-03: after the first victory on Leicht (no level chosen) the button offers Normal (a line „Ab jetzt Normal: …“ above the buttons).
   const { id: difficulty, up } = nextDifficulty(meta, state.difficulty);
   return {
     id, name: mapName(id), no: campaignOrder().indexOf(id) + 1, idea: CONFIG.maps[id].idea ?? '',
     challenge: challengeText(mapChallenge(id)),
-    diff: up ? level(difficulty).name : null,
+    change: up ? levelChange(state.difficulty, difficulty) : null, // QA-Spaß 04.12.: what the new level means
     start: () => newGame(false, id, difficulty),
   };
 }

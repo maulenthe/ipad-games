@@ -2182,7 +2182,7 @@ export function createUI(root, handlers) {
     drawMapPlan(pic, n.id, END_PIC); // the same plan as in the campaign
     // Clean-Pass (Art 2026-12-03): one line like every end button – idea and challenge stand in the campaign.
     return el('button', { class: 'btn primary next-map', onclick: () => { modalLocked = false; closeModal(); n.start(); } },
-      pic, el('b', {}, n.diff ? t('Auf {diff}: {name} ›', { diff: n.diff, name: n.name }) : t('Weiter: {name} ›', { name: n.name })));
+      pic, el('b', {}, t('Weiter: {name} ›', { name: n.name })));
   }
 
   function openEnd(m, opts) {
@@ -2237,7 +2237,9 @@ export function createUI(root, handlers) {
       // QA 2026-12-03 (Rostfluss): new talent points are a button – spend them before the next map.
       // A map the button „Weiter“ already names gets no own sign.
       rewards.tp ? later(el('button', { class: 'btn tp-gain', onclick: () => { modalLocked = false; openCommander(() => openEnd(m, opts)); } }, rewards.tp.label)) : '',
-      ...rewards.unlocked.map((n) => later(el('span', { class: 'badge new' }, t('Neue Karte frei: {name}', { name: n }))))) : '';
+      ...rewards.unlocked.map((n) => later(el('span', { class: 'badge new' }, t('Neue Karte frei: {name}', { name: n })))),
+      // CEO/QA 2026-12-04: after the first victory on Leicht the next map runs on Normal – the change in numbers.
+      opts.next?.change ? later(el('span', { class: 'level-change' }, opts.next.change)) : '') : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
     // QA 2026-11-30: one main reason with the icon of the building to build, no contradicting tips.
     // Clean-Pass (QA 2026-12-03): the same step as the gold line → one line in the box, no own gold line.

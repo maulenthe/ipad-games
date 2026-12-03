@@ -20,7 +20,8 @@ export function titleButtons(m) {
   else if (m.fresh) out.push({ id: 'next', label: B.play, sub: fill(M.playLine, { map: m.next.name, diff: m.diffName }), primary: true });
   else out.push({ id: 'next', label: m.again ? B.again : m.first ? B.play : B.next, sub: m.diffName ? `${m.next.name} · ${m.diffName}` : m.next.name, primary: true });
   if (m.last) out.push({ id: 'last', label: B.last, sub: m.last });
-  if (!m.fresh) out.push({ id: 'campaign', label: B.campaign, sub: fill(M.starsLine, m.stars), star: true });
+  // QA 2026-12-04: stars of another level carry its name („2 von 15 Sternen · Leicht“).
+  if (!m.fresh) out.push({ id: 'campaign', label: B.campaign, sub: fill(M.starsLine, m.stars) + (m.stars.level ? ` · ${m.stars.level}` : ''), star: true });
   if (t.points > 0) out.push({
     id: 'commander', label: B.commander,
     sub: t.points === 0 ? M.talentHint : t.free > 0 ? fill(M.talentFree, { n: t.free }) : fill(M.talentSpent, { n: t.spent }),
