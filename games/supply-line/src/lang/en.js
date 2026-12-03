@@ -137,6 +137,9 @@ export const EN = {
     },
   },
   text: {
+    'Herausforderungen': 'Challenges',
+    'Gelten ab Welle 1 und im Endlosspiel.': 'Apply from wave 1 and throughout endless play.',
+    'Punktefaktor: ×{factor}': 'Score multiplier: ×{factor}',
     // Main menu
     'Halte den Nachschub am Laufen.': 'Keep the supply running.',
     'Neues Spiel starten?': 'Start a new game?',

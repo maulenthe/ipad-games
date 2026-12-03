@@ -1263,3 +1263,14 @@ textarea {
 .load-tip.hidden { display: none; }
 .path.depot .deltas { display: grid; gap: 6px; }
 .path.depot .dval small { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+/* Pre-game challenge choices */
+.panel.modifiers { width: min(660px, 94vw); }
+.modifier-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.modifier-card { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 10px; text-align: left; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.modifier-card.active { border-color: var(--brass); background: var(--brass-tint); }
+.modifier-icon { color: var(--gold); font-size: 22px; }
+.modifier-copy { display: grid; flex: 1; gap: 3px; }
+.modifier-copy span { color: var(--muted); font-size: 14px; }
+.modifier-total { font-weight: 600; }
+@media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }

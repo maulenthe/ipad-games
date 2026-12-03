@@ -12,7 +12,9 @@ import { nodeMark } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
-import { t } from './i18n.js';
+import { t, LOCALE } from './i18n.js';
+import { scoreFactor } from './sim/modifiers.js';
+import { modifierRows } from './modifiers-ui.js';
 import { barMode } from './buildbar.js';
 
 const el = (tag, attrs = {}, ...children) => {
@@ -1760,8 +1762,36 @@ export function createUI(root, handlers) {
     const diffText = el('p', { class: 'diff-blurb' }, '');
     const start = el('button', { class: 'btn primary', onclick: () => {
       if (!maps.find((m) => m.id === pick)?.unlocked) return;
-      closeModal(); handlers.onNewGame(pick, diff);
+      openModifiers();
     } }, '');
+    function openModifiers() {
+      const selected = new Set();
+      const list = el('div', { class: 'modifier-list' });
+      const total = el('p', { class: 'modifier-total' });
+      function renderModifiers() {
+        list.replaceChildren(...modifierRows(CONFIG.modifiers).map((row) => el('button', {
+          class: `modifier-card ${selected.has(row.id) ? 'active' : ''}`,
+          'aria-pressed': String(selected.has(row.id)),
+          onclick: () => {
+            if (selected.has(row.id)) selected.delete(row.id); else selected.add(row.id);
+            renderModifiers();
+          },
+        }, el('span', { class: 'modifier-icon', 'aria-hidden': 'true' }, row.icon),
+        el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)),
+        el('strong', {}, `×${row.score.toLocaleString(LOCALE)}`))));
+        total.textContent = t('Punktefaktor: ×{factor}', { factor: scoreFactor([...selected]).toLocaleString(LOCALE, { maximumFractionDigits: 4 }) });
+      }
+      openModal(el('h2', {}, t('Herausforderungen')),
+        el('p', { class: 'muted' }, t('Gelten ab Welle 1 und im Endlosspiel.')),
+        list, total,
+        handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : '',
+        el('div', { class: 'end-buttons' },
+          el('button', { class: 'btn', onclick: () => openCampaign(back) }, t('Zurück')),
+          el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(pick, diff, [...selected]); } },
+            t('{map} starten · {diff}', { map: maps.find((m) => m.id === pick).name, diff: levels.find((l) => l.id === diff).name }))));
+      panelClass('modifiers');
+      renderModifiers();
+    }
     function label() {
       const l = levels.find((x) => x.id === diff);
       const m = maps.find((x) => x.id === pick);
