@@ -137,6 +137,11 @@ const STEPS = {
     s.talents ??= {};
     return s;
   },
+  // v19 -> v20: existing matches keep their original rules.
+  19: (s) => {
+    s.modifiers = [];
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

@@ -161,6 +161,16 @@ export const CONFIG = {
     },
   },
 
+  // --- Optional run modifiers (SLC-001) -----------------------------------------
+  modifiers: {
+    fastEnemies: { name: 'Schnellere Gegner', detail: 'Gegner bewegen sich {n} % schneller.', icon: '»', score: 1.3, effects: { enemySpeed: 1.1 } },
+    costlyDepots: { name: 'Teurere Depots', detail: 'Der Bau von Depots kostet {n} % mehr Gold.', icon: '◆', score: 1.2, effects: { depotCost: 1.3 } },
+    scarceResources: { name: 'Knappe Rohstoffe', detail: 'Rohstoffbetriebe fördern {n} % langsamer.', icon: '◒', score: 1.4, effects: { extraction: 0.75 } },
+    toughBosses: { name: 'Zähe Bosse', detail: 'Bosse haben {n} % mehr Lebenspunkte.', icon: '⬢', score: 1.2, effects: { bossHp: 1.75 } },
+    noResearch: { name: 'Ohne Forschung', detail: 'Du kannst keine neue Forschung freischalten.', disabled: 'Forschung ist in dieser Partie deaktiviert', icon: '×', score: 1.5, effects: { research: 0 } },
+    shortBuild: { name: 'Kurze Bauphase', detail: 'Die Bauzeit vor jeder Welle sinkt um {n} %.', icon: '◷', score: 1.2, effects: { buildTime: 0.6 } },
+  },
+
   // --- Waves (VISION §3) -------------------------------------------------------
   waves: {
     firstBuildSeconds: 75, // time before wave 1 starts on its own

@@ -2,6 +2,7 @@
 // a tree with 3 branches. A match copies the chosen talents at its start into state.talents ({ id: true });
 // the simulation reads only state.talents (deterministic, testable). No DOM.
 import { CONFIG } from '../config.js';
+import { modMul } from './modifiers.js';
 
 const C = CONFIG.commander;
 
@@ -32,8 +33,7 @@ export function talentAdd(state, key) {
 export function buildCost(state, type) {
   const base = CONFIG.buildings[type].cost;
   const t = state.talents;
-  if (!t) return base;
-  let f = 1;
+  let f = type === 'depot' ? modMul(state, 'depotCost') : 1;
   for (const id in t) {
     const n = C.nodes[id];
     if (t[id] && n?.costMul && n.costTypes.includes(type)) f *= n.costMul;
