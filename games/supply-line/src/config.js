@@ -166,7 +166,7 @@ export const CONFIG = {
     fastEnemies: { name: 'Schnellere Gegner', detail: 'Gegner bewegen sich {n} % schneller.', icon: '»', score: 1.3, effects: { enemySpeed: 1.1 } },
     costlyDepots: { name: 'Teurere Depots', detail: 'Der Bau von Depots kostet {n} % mehr Gold.', icon: '◆', score: 1.2, effects: { depotCost: 1.3 } },
     scarceResources: { name: 'Knappe Rohstoffe', detail: 'Rohstoffbetriebe fördern {n} % langsamer.', icon: '◒', score: 1.4, effects: { extraction: 0.75 } },
-    toughBosses: { name: 'Zähe Bosse', detail: 'Bosse haben {n} % mehr Lebenspunkte.', icon: '⬢', score: 1.2, effects: { bossHp: 1.75 } },
+    toughBosses: { name: 'Zähe Bosse', detail: 'Bosse haben {n} % mehr Lebenspunkte.', icon: '⬢', score: 1.2, effects: { bossHp: 2.5 } },
     noResearch: { name: 'Ohne Forschung', detail: 'Du kannst keine neue Forschung freischalten.', disabled: 'Forschung ist in dieser Partie deaktiviert', icon: '×', score: 1.5, effects: { research: 0 } },
     shortBuild: { name: 'Kurze Bauphase', detail: 'Die Bauzeit vor jeder Welle sinkt um {n} %.', icon: '◷', score: 1.2, effects: { buildTime: 0.6 } },
   },
@@ -185,7 +185,7 @@ export const CONFIG = {
     // Endless mode after the victory (VISION §3.5): wave victory+k repeats the groups of the waves
     // cycle[0]..cycle[1] (so every 10th wave has the Leviathan). Per extra wave k the HP of the last
     // wave grows by hpGrowth (compound) and each group gets countGrowth·k more enemies in the same time.
-    endless: { cycle: [31, 40], hpGrowth: 0.05, countGrowth: 0.04 },
+    endless: { cycle: [31, 40], hpGrowth: 0.05, countGrowth: 0.04, floorFactor: 1.1 },
     // 40-wave skeleton. Each wave: HP multiplier + groups [type, count, interval s, delay s].
     list: [
       { hp: 1.0, groups: [['runner', 8, 1.6, 0]] }, // 1

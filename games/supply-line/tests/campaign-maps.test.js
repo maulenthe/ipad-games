@@ -42,14 +42,14 @@ test('every campaign map has a short wave plan; classic matches keep 40 waves', 
   assert.equal(waveCount(), 40);
 });
 
-test('the last campaign wave of every map brings a boss; endless goes on with the skeleton', () => {
+test('the last campaign wave brings a boss; endless follows the skeleton enemy types', () => {
   for (const id of CONFIG.campaign.order) {
     const s = camp(id);
     const n = waveCount(s);
     assert.ok(waveSpec(n, s).groups.some(([t]) => CONFIG.enemies[t].boss), `${id}: boss in the last wave`);
     const last = planned(n, s).at;
     assert.equal(planned(n + 1, s).at, last + 1);
-    assert.deepEqual(waveSpec(n + 1, s), waveSpec(last + 1));
+    assert.deepEqual(waveSpec(n + 1, s).groups.map(([type]) => type), waveSpec(last + 1).groups.map(([type]) => type));
     assert.equal(waveBonus(n, s), waveBonus(last));
   }
 });

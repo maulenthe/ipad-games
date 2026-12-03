@@ -70,6 +70,23 @@ export function waveSpec(num, ctx) {
   if (num < 1) return null;
   const { at, add } = planned(num, ctx);
   const spec = skeletonSpec(at);
+  const plan = planOf(ctx);
+  if (plan && num > plan.length) {
+    const last = waveSpec(plan.length, ctx);
+    const k = num - plan.length;
+    const baseCount = last.groups.reduce((sum, group) => sum + group[1], 0);
+    const count = spec.groups.reduce((sum, group) => sum + group[1], 0);
+    const more = Math.max(1, baseCount / count) * (1 + W.endless.countGrowth * (k - 1));
+    const groups = spec.groups.map(([type, n, interval, delay]) =>
+      [type, Math.ceil(n * more), interval / more, delay]);
+    const hpUnits = (list) => list.reduce((sum, [type, n]) =>
+      sum + n * (CONFIG.enemies[type].hp + (CONFIG.enemies[type].shield ?? 0)), 0);
+    const lastAt = planned(plan.length, ctx).at;
+    const floor = last.hp * mapHpFactor(ctx.mapId, lastAt) * hpUnits(last.groups)
+      * W.endless.floorFactor * (1 + W.endless.hpGrowth) ** (k - 1);
+    const hp = floor / (mapHpFactor(ctx.mapId, at) * hpUnits(groups));
+    return { hp, groups };
+  }
   return add ? { hp: spec.hp, groups: [...spec.groups, ...add] } : spec;
 }
 

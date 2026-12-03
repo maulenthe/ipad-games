@@ -2,6 +2,7 @@
 import { ammoComing } from './marks.js';
 import { CONFIG, GAME } from './config.js';
 import { t, LANG } from './i18n.js';
+import { scoreFactor } from './sim/modifiers.js';
 import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { depotView } from './depotview.js';
@@ -37,7 +38,7 @@ import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult,
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
-import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
+import { normalizeBest, enterResult, recordText, recordOf, enterScore } from './records.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
@@ -63,6 +64,7 @@ let validGrid = null;
 let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
+let endScore = null;
 let endRecord = null; // record badge of the finished match (meta.best survives "Neue Partie")
 let netOverlay = false;
 let devOn = false; // developer overlay (menu)
@@ -269,6 +271,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   selectedId = null;
   endShown = false;
   endRecord = null;
+  endScore = null;
   endStars = null;
   prevPhase = state.phase;
   saver.save(state);
@@ -354,6 +357,7 @@ function titleModel() {
     // QA 2026-11-30: a finished match waits behind this button, never as a window over the menu.
     last: isOver(state) ? `${lastResult()} · ${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
     next: { id: next, name: mapName(next) },
+    scoreRecords: campaignOrder().map((id) => ({ name: mapName(id), points: meta.scoreBest?.[id]?.[l.id] ?? null })),
     difficulty: l.id,
     diffName: l.name,
     // QA 2026-12-02: blurbs name the real start gold („260 Gold + 40 Startkapital“)
@@ -1665,6 +1669,9 @@ function updateRecord() {
   const diff = level(state.difficulty);
   const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives, total: waveCount(state) }, diff.id);
   meta.best = r.best;
+  const score = enterScore(meta.scoreBest, state.mapId, diff.id, state.wave, scoreFactor(state.modifiers ?? []));
+  meta.scoreBest = score.scores;
+  endScore = { points: score.points, isNew: score.isNew };
   endStars = null;
   if (state.phase === 'won' && !state.endless) {
     // SL-020: stars for the victory; the endless mode afterwards never changes them.
@@ -1697,6 +1704,7 @@ function openEndScreen() {
     waves: { mapId: state.mapId, rules: state.rules },
     mapName: getMap(state.mapId).name,
     record: endRecord,
+    score: endScore,
     stars: endStars,
     unlocked: endStars?.unlocked ?? [],
     breach: breachView(),

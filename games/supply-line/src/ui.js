@@ -1660,11 +1660,19 @@ export function createUI(root, handlers) {
       el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, t('Schwierigkeit')), el('div', { class: 'seg diff' }, ...diffBtns)),
       el('p', { class: 'diff-blurb' }, blurb),
       el('div', { class: 'title-row' },
+        el('button', { class: 'btn', onclick: () => openScores(m) }, t('Punkte')),
         el('button', { class: 'btn', onclick: () => openHelp(closeModal) }, t('Anleitung')),
         el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen'))),
       el('p', { class: 'title-ver' }, t('Version {v}', { v: GAME.version })),
     ));
   }
+  function openScores(model) {
+    openModal(el('h2', {}, t('Punkte · {difficulty}', { difficulty: model.diffName })),
+      ...model.scoreRecords.map((record) => el('p', {}, record.name, ' · ',
+        record.points == null ? t('Noch keine Punkte') : t('{points} Punkte', { points: record.points.toLocaleString(LOCALE) }))),
+      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: closeModal }, t('Zurück'))));
+  }
+
   function openTitle() {
     renderTitle();
     title.classList.remove('hidden');
@@ -2106,6 +2114,7 @@ export function createUI(root, handlers) {
     const head = el('div', { class: 'end-head' },
       el('h2', { class: m.won ? 'win' : 'lose' }, title),
       el('span', { class: 'muted' }, `${opts.mapName} · ${m.difficulty} · ${waves}`),
+      opts.score ? el('span', { class: `badge${opts.score.isNew ? ' new' : ''}` }, opts.score.isNew ? t('★ Neuer Punkterekord: {points}', { points: opts.score.points.toLocaleString(LOCALE) }) : t('{points} Punkte', { points: opts.score.points.toLocaleString(LOCALE) })) : '',
       opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? '★ Neuer Rekord' : `Rekord: ${opts.record.text}`) : '');
     // SL-020: stars of this victory and maps it set free.
     // Each star with its reason; a star from an earlier match stays (stars of different matches add up).

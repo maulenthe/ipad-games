@@ -12,7 +12,7 @@ test('choice cards describe the actual effects and score factors', () => {
     assert.equal(row.score, scoreFactor([row.id]));
     assert.doesNotMatch(row.detail, /\{n\}/);
   }
-  assert.match(rows.find((row) => row.id === 'toughBosses').detail, /75/);
+  assert.match(rows.find((row) => row.id === 'toughBosses').detail, /150/);
   assert.match(rows.find((row) => row.id === 'shortBuild').detail, /40/);
 });
 

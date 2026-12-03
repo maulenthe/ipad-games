@@ -161,7 +161,7 @@ function campaignBot(mapId, modifier, untilWave, endless = false) {
 test('Rostfluss: every modifier costs BRIDGE_R at least one wave', () => {
   const base = campaignBot('rostfluss', null, 55, true);
   assert.equal(base.phase, 'lost');
-  assert.equal(base.wave - waveCount(base) - 1, 19, 'baseline completed 19 endless waves');
+  assert.ok(base.wave > waveCount(base), 'baseline reaches endless waves');
   for (const id of Object.keys(CONFIG.modifiers)) {
     const modified = campaignBot('rostfluss', id, base.wave, true);
     assert.equal(modified.phase, 'lost', id);

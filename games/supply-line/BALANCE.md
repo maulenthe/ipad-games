@@ -2,6 +2,8 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-03 – SLC-003, Endlos-Boden
+Normal, Seed 1, Rostfluss `BRIDGE_R`: Verlustwellen ohne / schnell / Depot / Rohstoffe / Bosse / Forschung / Bauzeit = 48 / 45 / 45 / 45 / 45 / 38 / 45. Erste Endlos-Welle 110 % der Bossstärke, Bosse mit Herausforderung +150 % LP; alle Hauptbots erreichen mit jeder Einzelregel Welle 12. Die folgende SLC-001-Messung beschreibt den früheren Stand.
 ## 2026-12-03 – SLC-001, Einzelmodifikatoren ab Welle 1
 
 Normal, Seed 1, Hauptbots mit Gold für Ausbauten. Zahlen sind die letzte erreichte Welle einschließlich der Verlustwelle. Bei „Ohne Forschung“ entfallen Aufträge, die neue Forschung brauchen, einschließlich zweier Rohstoffbetriebe außerhalb der Reichweite von Depots der Stufe I auf Eisenkessel.

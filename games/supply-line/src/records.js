@@ -66,3 +66,15 @@ export function enterResult(best, mapId, result, difficulty = CONFIG.difficulty.
   else badge = { isNew: false, text: recordText(prev) };
   return { best: table, badge };
 }
+
+/** Store score records separately so legacy campaign records keep their original meaning. */
+export function enterScore(scores, mapId, difficulty, wave, factor) {
+  const points = Math.round(wave * factor);
+  const previous = scores?.[mapId]?.[difficulty] ?? 0;
+  if (points <= previous) return { scores: scores ?? {}, points, isNew: false };
+  return {
+    scores: { ...scores, [mapId]: { ...scores?.[mapId], [difficulty]: points } },
+    points,
+    isNew: true,
+  };
+}

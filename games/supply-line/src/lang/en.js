@@ -137,6 +137,11 @@ export const EN = {
     },
   },
   text: {
+    'Punkte': 'Scores',
+    'Punkte · {difficulty}': 'Scores · {difficulty}',
+    'Noch keine Punkte': 'No score yet',
+    '{points} Punkte': '{points} points',
+    '★ Neuer Punkterekord: {points}': '★ New high score: {points}',
     'Herausforderungen': 'Challenges',
     'Fertig': 'Done',
     'Herausforderungen: ×{factor} ›': 'Challenges: ×{factor} ›',

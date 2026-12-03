@@ -9,6 +9,9 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 
 ## Lage (neueste oben)
 
+- 03.12. · SLC-003 mit Punkteübersicht und Endlos-Boden auf `codex/sl-c003-score` vorbereitet. PR #89 ist die Grundlage.
+  Bot-Abgleich: Die erste Endlos-Welle startet mit 110 % Bossstärke, „Zähe Bosse“ mit +150 % LP. Alle Einzelregeln kosten auf Rostfluss Wellen.
+
 - 03.12. · SLC-002 ist auf `codex/sl-c002` für die Übernahme nach PR #88 vorbereitet. Herausforderungen sind ab dem ersten Stern je Karte und Schwierigkeit wählbar und in der Kopfleiste sichtbar.
   Als Nächstes folgen Punkte und Rekorde in SLC-003.
 
