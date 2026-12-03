@@ -331,6 +331,11 @@ export function chainWarn(c) {
   return v && v.short && c.next !== 'ok' ? v : null;
 }
 
+/** QA 2026-12-03: lives left after a forecast with lost lives (livesLeft in wavebar.js) – one line, red and bold when tight. */
+function restEl(rest) {
+  return rest ? [el('small', { class: `rest${rest.tight ? ' tight' : ''}` }, rest.text)] : [];
+}
+
 /**
  * Art 2026-12-02: the button line of an upgrade – lock reason (13 px) and price (15 px) as separate parts, so the
  * price stays large and the line wraps between the parts instead of shrinking („🔒 Welle 4“ | „25 Gold“).
@@ -2301,13 +2306,13 @@ export function createUI(root, handlers) {
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show
           ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': 'Leere Türme zeigen', onclick: () => handlers.onSupplyTap?.() },
-            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'),
+            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'), ...restEl(supply.rest),
             // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
             ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
             ...(supply.need ? [needBarEl(supply.need)] : []),
             el('small', { class: 'act' }, supply.hint))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
-            el('b', {}, supply.text), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
+            el('b', {}, supply.text), ...restEl(supply.rest), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
             ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []));
       preview.classList.remove('hidden');
       layoutBottom();

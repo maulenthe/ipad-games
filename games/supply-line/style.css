@@ -1122,6 +1122,9 @@ textarea {
 .build-btn.locked .blim { display: none; }
 /* QA 2026-12-02: supply forecast – demand against the chain, then the one step. */
 .chip.supply small.need { color: var(--text); font-weight: 600; }
+/* QA 2026-12-03: lives left after the forecast; red and bold when at most CONFIG.preview.tightLives remain */
+.chip.supply small.rest { color: var(--text); font-variant-numeric: tabular-nums; }
+.chip.supply small.rest.tight { color: var(--danger); font-weight: 700; }
 .chip.supply.fair small.act { color: var(--warn); font-weight: 700; }
 .chip.supply.low small.act { color: var(--danger); font-weight: 700; }
 /* QA 2026-12-02: upgrade card – chain balance like the build hint. Art 2026-12-02: only when the chain is short,

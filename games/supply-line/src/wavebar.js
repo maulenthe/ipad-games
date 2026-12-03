@@ -151,6 +151,17 @@ export function forecastLine(f) {
   return `Prognose: ${f.count > 1 ? `${f.count} Türme` : '1 Turm'} leer`;
 }
 
+/**
+ * QA 2026-12-03 (Kupferschlucht W8): a forecast with lost lives names what is left, so „−9 ♥“ with 10 ♥ does not
+ * read as „I hold“. f = forecast result, lives = lives now. null when the wave costs no life or ends the match
+ * (then the title says it). { left, text: „1 von 10 ♥ bleibt“, tight: left ≤ CONFIG.preview.tightLives }.
+ */
+export function livesLeft(f, lives) {
+  if (!f || f.fatal || !(f.lives > 0) || !(lives > 0)) return null;
+  const left = Math.max(0, lives - f.lives);
+  return { left, text: `${left} von ${lives} ♥ ${left === 1 ? 'bleibt' : 'bleiben'}`, tight: left <= CONFIG.preview.tightLives };
+}
+
 /** CEO 2026-12-02: no single build makes the forecast better (sim/trial.js). */
 export const NO_STEP = 'Nachschub reicht · ein Bau allein rettet laut Prognose kein ♥';
 

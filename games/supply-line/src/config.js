@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.3',
+  version: '0.78.4',
 };
 
 export const CONFIG = {
@@ -665,6 +665,8 @@ export const CONFIG = {
     supplyLowShare: 10, // QA 2026-12-01: supply line red from this share (%) of fire time without ammo, orange below
     // QA 2026-12-02: „In Reichweite“ below the guide value names the idle gold from this many crossbows on.
     idleTowers: 2,
+    // QA 2026-12-03 (Kupferschlucht W8): a forecast with lost lives names the lives left; red and bold from this few on.
+    tightLives: 2,
     dryMarkSeconds: 7 }, // Spielgefühl: a tap on the supply line marks the towers that stood empty this long (s)
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:

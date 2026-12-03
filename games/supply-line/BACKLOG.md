@@ -10,6 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Nächstes Item:** SOFORT Clean-Pass (Gesellschafter 03.12.): Bildschirm für Bildschirm, Regeln in `ART.md` „Clean-Pass“. Offen: Bauphase-Bilanz (QA 03.12.), Depot-Panel (Art 03.12.), dann übrige Bildschirme (Menü, Forschung, Fabrik-Panel, Einstellungen) je einmal prüfen. Danach „v1.0-Kandidat (Clean-Pass)“ melden, dann Deutsch und Englisch (CEO 03.12.).
+> **Stand v0.78.4:** Leben nach der Prognose (QA Kupferschlucht W8, Spielgefühl): `livesLeft(f, lives)` in `wavebar.js` → `{ left, text, tight }` (null ohne Verlust und bei `fatal`), `supplyPreview` liefert `rest`, `restEl` in `ui.js` (Zeile `small.rest`, `.tight` rot fett ab `CONFIG.preview.tightLives` = 2). Test `forecast-rest.test.js`. Offen: SL-042.
 > **Stand v0.78.3:** Clean-Pass Front bricht (Art 03.12., Grafik, Lesbarkeit): `drawFront` malt nur den Pfad im Clip (`CONFIG.front.look` nur noch `pathAlpha` 0,17 + `pathPulse` 0,08), kein Reichweiten- und kein Turm-Ring; `ammoGauge` ohne Leer-Ring (`emptyPulse` entfernt), das rote Schild bleibt. Test `front-look.test.js`.
 > **Stand v0.78.2:** Clean-Pass Kommandant (QA 03.12., Lesbarkeit): `nodeMark(state)` in `commander.js` (`tick`, `lock`, leer); Kreis `.cmd-mark` ohne Zahl, Kosten nur in „· N TP“ am Namen. Test in `commander.test.js`.
 > **Stand v0.78.1:** Clean-Pass Kampagne (Art 03.12., Grafik, Lesbarkeit): `starRows` liefert kurze Chip-Texte (`text`, `title`), `starHead(lives)` in `campaign.js` für den Kopf (je Schwierigkeit in `setDiff`); Karte `.card-chal` als Zeile `.star-chip` (Spalte 3, Zeile 1), `.rec` darunter rechts; `markStars`, `.card-stars`, `.stars.slots`, `.tp` entfernt. Gemessen bei 1180 × 820: Fenster 761 px, kein Scrollen. Test `star-rows.test.js`.
@@ -167,6 +168,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > **Richtung (Gesellschafter, 21:45):** Kern = Nachschub-Puzzle. Reihenfolge: QA-Befunde (SL-031) → Ausbau stärker → Ursache der Niederlage + Boss → Klarheits-Pass → Karten 3–5 → v1.0-Abschluss.
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
+### SL-042 Ein Rat für dieselbe Ursache (QA 2026-12-03, Kupferschlucht W8–9)
+- [ ] Rettet der Bolzen-Rat laut `sim/trial.js` weniger ♥ als ein Feuerkraft-Schritt, zeigt die Vorschau zuerst den Feuerkraft-Schritt mit Menge und Preis (in Wellen mit Schildträgern: Tesla, sonst Ausbau). Lernkarte, Vorschau und Endfenster nennen dieselbe Ursache. Balance nicht ändern.
+
 ### SL-036 Wartungshalle lohnt sich (Balance-Auftrag 2026-12-02)
 - [x] Preis senken: `buildings.servicehall.cost` 90 → 60, `tech.nodes.service.cost` 110 → 60 (Vorschlag Balance). Messen mit `BOTH_E` + 2 Hallen Sparbetrieb auf Eisenkessel (Ziel: mindestens so viele ♥ wie ohne Hallen) und den Herausforderungs-Bots; Test in `service-hall.test.js`. (v0.70.2)
 
@@ -259,6 +263,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- QA-Befund Kupferschlucht W8: Prognose nennt die Leben, die bleiben, rot ab höchstens 2. (v0.78.4)
 - Art-Befund Front bricht: ein rotes Zeichen je leerem Turm, kein Reichweiten-Ring, roter Pfad höchstens 0,25. (v0.78.3)
 - QA-Befund Kommandant: Kosten eines Talents nur einmal neben dem Namen, Kreis zeigt nur den Zustand. (v0.78.2)
 - Art-Befund Turm-Panel: alle Texte ≥ 13 px, Preis und Wirkung 15 px, Ketten-Zeile nur bei Mangel. Test `panel-fonts.test.js`. (v0.76.16)

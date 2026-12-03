@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.78.4 – 2026-12-03 · Prognose nennt die Leben, die bleiben
+- **Wie knapp ist es?** Kostet die nächste Welle laut Prognose Leben, steht in der Wellen-Vorschau direkt darunter, wie viele dir bleiben: „Prognose: −9 ♥“ · „1 von 10 ♥ bleibt“. So liest du „−9 ♥“ nicht mehr als „ich halte“.
+- **Rot, wenn es eng wird:** Bleiben höchstens 2 Leben, ist die Zeile rot und fett.
+
 ## v0.78.3 – 2026-12-03 · Clean-Pass: Front bricht
 - **Ein rotes Zeichen je Turm:** Ein Turm ohne Munition zeigt nur noch das rote Warnschild oben rechts. Der pulsierende rote Ring um den Turm ist weg, auch wenn die Front bricht.
 - **Ruhige Karte:** Bricht die Front, färbt sich nur der Pfad-Abschnitt in der Reichweite der leeren Türme – und nur leicht. Die gestrichelten roten Reichweiten-Ringe sind weg. Die roten Gegner sind auf dem Pfad klar zu sehen.
