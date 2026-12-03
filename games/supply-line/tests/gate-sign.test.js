@@ -85,3 +85,28 @@ test('the build hint and the ✓ button count as cards: a sign on the bottom edg
   assert.ok(s.x - G.halfW >= hint.right || s.x + G.halfW <= hint.left, 'sign beside the hint, not on it');
   assert.equal(s.y, box.b, 'stays on the bottom edge');
 });
+
+// QA 2026-12-03 (Eisenkessel W5): the chip „Welle 4 geschafft ›“ lay on the sign „♥ Nordtor“. The report, its chip and
+// the warning count as cards; a sign that moves off one card onto the next moves again.
+test('the report chip and the warning count as cards; a sign never ends on any card', () => {
+  const src = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const list = src.match(/function cardRects\(\) \{[\s\S]*?return \[([^\]]*)\]/)[1];
+  for (const n of ['reportChip', 'report', 'alert']) assert.match(list, new RegExp(`\\b${n}\\b`), n);
+  const G = CONFIG.gateSign;
+  // Gate north-west off screen: its sign sits on the left edge near the top, where the chip is.
+  const chip = { left: 14, top: 210, right: 330, bottom: 256 };
+  const alertBox = { left: 14, top: 160, right: 400, bottom: 208 };
+  const [s] = gateSigns([{ route: 0, name: 'Nordtor', s: { x: -200, y: 170 } }], box, [alertBox, chip]);
+  const over = (a) => !(s.x + s.halfW < a.left || s.x - s.halfW > a.right || s.y + G.halfH < a.top || s.y - G.halfH > a.bottom);
+  assert.ok(!over(chip), `sign off the chip: ${s.x}, ${s.y}`);
+  assert.ok(!over(alertBox), `sign off the warning: ${s.x}, ${s.y}`);
+  assert.ok(s.y >= box.t && s.y <= box.b, 'inside the box');
+});
+
+test('a sign pushed below a card keeps going down, never back up onto it', () => {
+  const G = CONFIG.gateSign;
+  const top = { left: 0, top: 80, right: 300, bottom: 150 }; // no room above it
+  const next = { left: 0, top: 152, right: 300, bottom: 200 };
+  const [s] = gateSigns([{ route: 0, name: 'Tor', s: { x: -50, y: 120 } }], box, [top, next]);
+  for (const a of [top, next]) assert.ok(s.y - G.halfH > a.bottom || s.y + G.halfH < a.top, `off ${a.top}: ${s.y}`);
+});

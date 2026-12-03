@@ -59,8 +59,12 @@ export function gateSigns(gates, box, avoid = [], view = null, hud = []) {
     if (avoid.some((a) => a?.drop && hits(a))) continue; // under the building panel: no sign
     // QA 2026-12-01: a sign on the top or bottom edge slides along the edge past a card, never into the map.
     const flat = Math.abs(y - box.b) < 1 || Math.abs(y - box.t) < 1;
-    for (const a of avoid) {
-      if (a.drop || !hits(a)) continue;
+    // QA 2026-12-03 (Eisenkessel W5): a move off one card can land on another (report chip above an alert) –
+    // so look again after each move (G.passes times at most).
+    let down = false; // once a sign had to go below a card, it keeps going down (no back and forth)
+    for (let pass = 0; pass < G.passes; pass++) {
+      const a = avoid.find((c) => c && !c.drop && hits(c));
+      if (!a) break;
       if (flat) {
         const xs = [a.left - hw - G.gap, a.right + hw + G.gap]
           .filter((v) => v >= box.l + G.inset && v <= box.r - G.inset)
@@ -68,7 +72,8 @@ export function gateSigns(gates, box, avoid = [], view = null, hud = []) {
         if (xs.length) { x = xs[0]; continue; }
       }
       const up = a.top - G.halfH - G.gap;
-      y = up >= box.t ? up : a.bottom + G.halfH + G.gap;
+      if (!down && up >= box.t) y = up;
+      else { down = true; y = a.bottom + G.halfH + G.gap; }
     }
     // Two signs on the same edge never overlap: the later one moves away from the first.
     for (const o of out) {

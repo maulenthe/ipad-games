@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.80.2 – 2026-12-03 · Tor-Schilder bleiben frei
+- **Du siehst immer, wohin die Gegner laufen:** Das Schild „♥ Nordtor“ am Bildrand liegt nicht mehr unter dem Chip „Welle 4 geschafft ›“, der Bilanz oder einer Warnung. Es weicht aus – liegt dort noch eine Karte, weicht es weiter aus, ohne hin und her zu springen.
+
 ## v0.80.1 – 2026-12-03 · Tutorial: Welle 1 schneller laufen lassen
 - **Kein Warten mehr in der ersten Welle:** Nach dem Depot sagt das Tutorial jetzt „Tippe auf 3×, dann ist Welle 1 schneller vorbei.“ Ein Rahmen zeigt auf den Knopf 3×. Läuft das Spiel auf 3×, verschwindet der Rahmen, und die Karte sagt „Welle 1 läuft jetzt 3× so schnell.“
 - Das Tutorial gibt es jetzt auch auf Englisch (mit `?lang=en`), mit englischen Namen der Bauleisten-Reiter („Resources“, „Processing“, „Towers“, „Network“).

@@ -613,7 +613,8 @@ export function createUI(root, handlers) {
     const o = root.getBoundingClientRect();
     // The building panel (right) is tall: a sign under it is dropped, not moved (drop).
     // CEO 2026-12-02: the tip line counts, too (Eisenkessel: „Tippe auf einen Turm …“ covered „Nordtor“).
-    return [unlockCard, coach, preview, previewMini, toolInfo, confirmBtn, hint, info].filter((n) => !n.classList.contains('hidden') && n.offsetParent !== null).map((n) => {
+    // QA 2026-12-03 (Eisenkessel W5): the report and its chip („Welle 4 geschafft ›“) and the warning count, too.
+    return [unlockCard, coach, preview, previewMini, toolInfo, confirmBtn, hint, alert, report, reportChip, info].filter((n) => !n.classList.contains('hidden') && n.offsetParent !== null).map((n) => {
       const r = n.getBoundingClientRect();
       return { left: r.left - o.left, top: r.top - o.top, right: r.right - o.left, bottom: r.bottom - o.top, drop: n === info };
     });

@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.80.1',
+  version: '0.80.2',
 };
 
 export const CONFIG = {
@@ -93,7 +93,7 @@ export const CONFIG = {
   // inset: px the sign stays inside the alarm box at the sides.
   // seenMargin (QA 2026-12-01): px – a gate this far inside the screen and off every HUD element counts as seen (no sign).
   // Art 2026-12-03: the sign width comes from its text (signHalfW): size = padding, border, arrow, ♥, gaps (css px); halfW is the fallback.
-  gateSign: { name: 'Tor', entryName: 'Anmarsch', halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02)
+  gateSign: { name: 'Tor', entryName: 'Anmarsch', halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); passes: how often a sign moves off cards
   // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
   // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
   // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.
