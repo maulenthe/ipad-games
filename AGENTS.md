@@ -25,7 +25,7 @@ Es ist das Lieblingsspiel des Gesellschafters. Maßstab: Mini Metro trifft Tower
 | M3 | TestFlight mit Freunden (iOS-Build per GitHub Actions) | CEO | Apple-Konto fehlt noch |
 | M4 | v1.2 neue Ketten (Claude) · v1.3 Punkte und Rekorde (**Codex, SLC-003**) | beide | nach M2 |
 
-**Was „gut“ heißt (Clean-Pass, Gesellschafter 03.12.):** leaner, cleaner. Jede Information genau einmal. Gleiche Elemente überall gleich gebaut (gleiche Panels, Chips, Icons aus `src/icons.js`).
+**Was „gut“ heißt (UX-Pass „Ruhe im Bild“, `STANDARDS.md` §4a, Gesellschafter 03.12.):** Jedes Element beantwortet „Was kann ich tun, entscheiden, wissen?“ – sonst weg oder in den Hintergrund. Leaner, cleaner. Jede Information genau einmal. Gleiche Elemente überall gleich gebaut (gleiche Panels, Chips, Icons aus `src/icons.js`).
 Neue UI nur außerhalb der laufenden Partie. **Kampagnen-Balance nicht ändern.** Kein neues System, bevor M1 erreicht ist.
 
 **Deine Rolle:** Du baust das **Qualitätsnetz und die Plattform** (Prüfskripte, Feedback, Speicher, Freischaltung, Store-Paket) und danach den **Wiederspielwert**. Claude baut Kernspiel, Kampagne, Englisch der Kernmodule.

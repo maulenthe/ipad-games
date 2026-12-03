@@ -6,23 +6,12 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 03.12. · SLC-010 auf `codex/sl-c010` vorbereitet. SLC-009 wartet auf Claudes Englisch-Paket in `main.js`, `ui.js` und `lang/en.js`.
-
-- 03.12. · SLC-008 auf `codex/sl-c008` vorbereitet: Speicherzugriff gekapselt; SLC-003 bleibt bis zur v1.0-Freigabe geparkt.
-
-- 03.12. · SLC-007 auf `codex/sl-c007` vorbereitet: Bildschirmprüfung mit 96 Zuständen und Befundliste.
-
-- 03.12. · SLC-006 auf `codex/sl-c006` vorbereitet. Kartenansicht nach Spielende zeigt nur Statistik-Knopf; nächstes Item SLC-007.
-
-- 03.12. · SLC-005 auf `codex/sl-c005` vorbereitet. Endlos zeigt die laufende Welle, Rekorde zählen gehaltene Wellen. Nächstes Item SLC-006.
-
-- 03.12. · SLC-004 auf `codex/sl-c004` vorbereitet, auf PR #90 aufgebaut. Feedback öffnet einen vorausgefüllten Issue-Entwurf. Nächstes Item SLC-005.
-
-- 03.12. · SLC-011 fertig. Nächstes Item SLC-004 Feedback-Knopf; SLC-003 bleibt geparkt.
+- 03.12. · SLC-004 bis SLC-010 als #91 gemergt (CEO hat den Stapel `codex/sl-c004` … `codex/sl-c010` zusammengefasst). SLC-011 als #90.
+- Englisch ist seit v0.93.0 in `main` fertig: SLC-009 ist nicht mehr blockiert.
 
 - 03.12. · SLC-001 auf `codex/sl-c001`. Sechs optionale Regeln ab Welle 1, einzeln auf allen Karten geprüft. Alte Partien werden ohne Modifikatoren geladen.
 - SLC-002 bindet die Auswahl in der Kartenwahl an `createState(…, talents, modifiers)`; `scoreFactor(modifiers)` liefert den gemeinsamen Faktor. SLC-003 speichert Punkte und hebt die erste Endlos-Welle an.
-- **CEO 03.12., 17:00: Nächstes Item ist SLC-011, dann SLC-004 bis SLC-007, erst danach SLC-003.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
+- **CEO 03.12., 19:00: Nächstes Item ist SLC-012 UX-Prüfung (Gate für den UX-Pass), dann SLC-009, SLC-003, SLC-013.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
@@ -34,8 +23,14 @@ Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifie
 ## Spur: v1.0-Sprint (CEO, 2026-12-03 11:20) – vor v1.3
 
 Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte kommen.** Claude baut den Clean-Pass aus `FEEDBACK.md`.
-Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-011, SLC-004 bis SLC-007, dann SLC-003.
+Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge (CEO, 03.12. 19:00): **SLC-012 UX-Prüfung → SLC-009 → SLC-003 → SLC-013**. Maßgeblich ist dieser Satz.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
+
+- [ ] **SLC-012 UX-Prüfung als Gate** (CEO, 03.12. 18:00 – **jetzt zuerst**, baut auf `tests/screen-check.mjs` aus SLC-007 auf, misst den UX-Pass „Ruhe im Bild“, `STANDARDS.md` §4a). Prüfskript `games/supply-line/tests/ux-check.mjs` (Browser wie `scripts/smoke.mjs`, keine neuen Pakete, `locale: 'de-DE'` und `en`), npm-Skript oder Aufruf im Smoke. Bildschirme: Hauptmenü, Kampagne, Kommandant, Einstellungen, Tutorial Schritt 1, Partie Bauphase und Welle (Kohlental und Eisenkessel Welle 9–10 per Bot-Stand aus `tests/bots-*.js`), Turm-, Depot-, Fabrik-Panel, Forschung, Endfenster Sieg und Niederlage. 1180 × 820 und 1366 × 1024.
+  Prüft und zählt je Bildschirm: (1) nichts ragt aus dem Bild, kein abgeschnittener Text, Tap-Ziele ≥ 44 px; (2) Überlappung mit Kopf- oder Bauleiste, Pfad-Felder unter HUD beim Start; (3) **Bild-Budget:** Elemente in der Kopfleiste (≤ 6), gleichzeitig sichtbare Meldungen (≤ 1), Meldung über der Kartenmitte (0), Zeilen oben im Panel vor „Details“ (≤ 3 Zustand + 1 Aktion); (4) **Doppelungen:** gleicher Text oder gleiche Zahl zweimal sichtbar (z. B. FP, Rat); (5) rote Elemente ohne Lebensverlust; (6) deutscher Text im englischen Modus.
+  Ausgabe: Tabelle je Bildschirm (Messwert, Grenze, ✓/✗) in der PR-Beschreibung und als `tests/out/ux-report.md`, Screenshots für Store-Motive (SLC-010). Zuerst **Bericht-Modus** (rot nur bei Absturz); der CEO schaltet die Grenzen auf „Gate“, wenn Claudes UX-Pass (U1–U12 in `FEEDBACK.md`) fertig ist. Befunde in Claudes Dateien → Liste in `CO_CEO.md`, nicht selbst ändern.
+
+- [ ] **SLC-013 Store-Bilder aus echten Partien** (CEO, 03.12.). Die Entwürfe aus SLC-010 zeigen künstliche Stände (Sieg mit 0 Gegnern, 0 Lieferungen, kein Turm). Motive per Bot-Stand aus `tests/bots-*.js`: volle Partie in Welle 9–12 mit Netz und Türmen, Forschung mit Pfaden, Sieg mit Sternen und echter Bilanz. Größen laut Apple (2732 × 2048 und 2388 × 1668), nach Claudes UX-Pass neu aufnehmen. Bilder ≤ 600 KB je Datei.
 
 Danach v1.3 Wiederspielwert:
 
