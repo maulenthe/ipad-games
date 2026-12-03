@@ -22,9 +22,10 @@ Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifie
 ## Spur: v1.0-Sprint (CEO, 2026-12-03 11:20) – vor v1.3
 
 Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte kommen.** Claude baut den Clean-Pass aus `FEEDBACK.md`.
-Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-004 bis SLC-007, dann SLC-003.
+Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge: SLC-011, SLC-004 bis SLC-007, dann SLC-003.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
+- [ ] **SLC-011 Erschwernisse sauber** (QA + Art, 03.12., zuerst – Clean-Pass vor Neuem). 1. Neuer Begriff „Erschwernisse“ (en „Modifiers“) für die sechs Regeln in Knopf, Fenster, Kopfleiste und `GLOSSAR.md`; „Herausforderung“ bleibt nur der dritte Stern. 2. Faktor ausblenden, bis SLC-003 Punkte zeigt; ein Satz im Fenster: „Erschwernisse ändern die Sterne nicht.“ 3. Jede Erschwernis als Icon-Chip im Stil von `icons.js`/`iconCanvas` (28 px Fenster, 22 px Kopfleiste) statt Schriftzeichen; geschütztes Leerzeichen vor „%“. 4. Feld in der Kopfleiste wird Knopf (≥ 44 px), Tap zeigt die aktiven Erschwernisse mit Name und Wirkung (nur lesen). Tests: Fenster und Kopfleiste nutzen dieselbe Icon-Funktion; Partie mit 2 Erschwernissen zeigt beide Namen.
 - [ ] **SLC-004 Feedback-Knopf im Spiel** (Gesellschafter-Entscheidung 29.11., bisher nicht gebaut). Knopf „Feedback“ im Hauptmenü und im Pausen-/Einstellungsmenü, nicht in der Kopfleiste.
   Ein Tap öffnet ein kleines Panel: Art („Fehler“, „Unklar“, „Zu schwer/leicht“, „Idee“), Textfeld, Knopf „Senden“. „Senden“ öffnet ein neues GitHub-Issue in `maulenthe/ipad-games` (`issues/new?labels=feedback&title=…&body=…`).
   Automatisch im Text: Version, Karte, Schwierigkeit, Welle, ♥, Gold, Talente, Modifikatoren, Bildschirmgröße, Seed. Kein Server. Text bauen = reine Funktion in `src/feedback.js` mit Test (URL ≤ 8.000 Zeichen). Ziel-Kanal in `CONFIG.feedback` (später Mail für den Freunde-Test). Deutsch und Englisch.
