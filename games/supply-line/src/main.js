@@ -43,7 +43,7 @@ import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterV
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
-import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice, supplyStep, depotSpotFor, breachStep, breachFire } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -1534,25 +1534,35 @@ function supplyPreview(st) {
       // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
       return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
         cause: f.ok ? cause : null, detail: f.ok ? null : fire ? `${cause} · ${sstep.text}` : cause, hint: f.ok ? null : hint,
-        need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire };
+        need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire, go: goLabel(st, fire ? null : sstep) };
     }
     // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
-    return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true };
+    return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
   }
   const c = supplyCheck(st);
   if (!c) return null;
   // QA 2026-12-01: severity (share of fire time, red/orange) and the one measured best step, not three options.
-  const hint = c.ok ? t('kein Turm stand leer') : tell ? supplyAdvice(st, c) : null;
-  return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint, show: !c.ok && !!c.list?.length };
+  const step = c.ok || !tell ? null : supplyStep(st, c);
+  const hint = c.ok ? t('kein Turm stand leer') : step?.text ?? null;
+  return { ok: c.ok, level: c.level ?? null, text: supplyLine(c), hint, show: !c.ok && !!c.list?.length, go: goLabel(st, step) };
 }
 
 // Spielgefühl (v0.65.0, QA 2026-12-01): a tap on the supply line of the preview shows where the ammo was missing –
 // the towers that stood empty in the last wave get a ring with their empty time, the camera frames them.
 let dryMark = null; // { list: [{ id, secs }], until } (real seconds)
+/** Erstspieler-Pass (CEO 2026-12-03): the button word of the preview advice – where a tap leads (stepTarget). */
+function goLabel(st, step) {
+  return step ? stepTarget(st, step).label : null;
+}
+
 function showDryTowers() {
   // QA 2026-12-02: with a forecast the button shows the towers that would stand empty in the next wave.
-  const c = fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok ? fc.shown : supplyCheck(state);
+  const forecast = fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok;
+  const c = forecast ? fc.shown : supplyCheck(state);
   if (!c || c.ok) return;
+  // Erstspieler-Pass (CEO 2026-12-03): a node step leads to its goal – the lab to build, the research, or the node.
+  const step = advise() && !(forecast && duelAdvice()) ? supplyStep(state, c) : null;
+  if (goToStep(stepTarget(state, step))) return;
   const list = c.list.filter(({ id }) => state.buildings.some((b) => b.id === id));
   if (!list.length) { ui.showToast(t('Diese Türme stehen nicht mehr')); return; }
   tool = null; ghost = null; selectedId = null;
@@ -1560,6 +1570,33 @@ function showDryTowers() {
   const spot = supplyStep(state, c)?.kind === 'depot' ? depotSpotFor(state, list.map((x) => x.id)) : null;
   dryMark = { list, spot, until: performance.now() / 1000 + CONFIG.preview.dryMarkSeconds };
   frameTowers(list, spot);
+}
+
+/**
+ * Erstspieler-Pass (CEO 2026-12-03): carries out a tap on a node advice. 'lab': the lab is picked for building,
+ * 'tech': research opens at the node, 'node': the HQ/depot is selected and framed (its panel shows the upgrade).
+ * Returns false for 'towers' (the caller marks the dry towers).
+ */
+function goToStep(target) {
+  if (target.kind === 'lab') {
+    if (!isAvailable(state, 'lab') || !isUnlocked(state, 'lab')) return false;
+    selectedId = null;
+    ghost = null;
+    tool = 'lab';
+    ui.showToast(t('Baue ein Labor – danach erforsche „{name}“', { name: CONFIG.tech.nodes[target.tech].name }), 3200);
+    return true;
+  }
+  if (target.kind === 'tech') { ui.openResearch(target.tech); return true; }
+  if (target.kind === 'node') {
+    const b = state.buildings.find((x) => x.id === target.id);
+    if (!b) return false;
+    tool = null; ghost = null;
+    selectedId = b.id;
+    const c = centerOf(b);
+    glideTo({ x: c.x * T, y: c.y * T, zoom: cam.zoom });
+    return true;
+  }
+  return false;
 }
 
 /**

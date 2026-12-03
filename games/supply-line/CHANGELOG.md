@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.105.0 – 2026-12-04 · Der Rat der Wellen-Vorschau führt zum Ziel
+- **Ein Tipp auf den Rat bringt dich hin:** Rät die Vorschau „HQ ausbauen“ oder „Depot ausbauen“, sagt der Knopf jetzt, wohin er führt. „Labor ›“: Fehlt das Labor, ist das Labor zum Bauen gewählt. „Forschung ›“: Die Forschung öffnet sich beim fehlenden Knoten (zum Beispiel „Depot II“). „HQ ›“: Die Karte zeigt das HQ, und sein Panel mit dem Ausbau ist offen.
+- **„Kurz leer“ zeigt, wann die Türme voll sind:** Statt „rufe, wenn die Türme voll sind“ steht da „Türme zu 64 % voll · rufe bei 100 %“. Sind sie voll: „Türme voll · rufe jetzt die Welle“.
+- Gilt überall, wo die Vorschau einen Bau-Schritt nennt (Leicht und die erste Partie). Die Balance bleibt gleich.
+
 ## v0.104.1 – 2026-12-04 · Netz-Ansicht: Ein Tipp auf ein Gebäude öffnet das Gebäude
 - **Kein Sperren aus Versehen mehr:** Lag der Sperr-Punkt einer Verbindung auf einem Gebäude (zum Beispiel einer Werkstatt neben dem HQ), sperrte ein Tipp auf das Gebäude die Verbindung. Jetzt öffnet ein Tipp auf ein Gebäude immer sein Panel.
 - **Der Sperr-Punkt rückt auf ein freies Feld:** Steht in der Mitte einer Verbindung ein Gebäude, sitzt der Punkt auf der Linie daneben, auf dem nächsten freien Feld.
