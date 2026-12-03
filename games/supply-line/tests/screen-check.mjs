@@ -1,5 +1,6 @@
 // SLC-007: run with Playwright already installed; no production or CI dependencies.
 // node games/supply-line/tests/screen-check.mjs [output-directory]
+// SL_STORE_CAPTURE=1 uses five store scenarios and iPad pixel dimensions.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
@@ -126,13 +127,23 @@ async function measure(page) {
   });
 }
 
-const scenarios = [
+function storeBuildFixture() {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  s.gold = 1000;
+  for (const [building, col, row] of [['sawmill', 11, 7], ['boltshop', 10, 9], ['crossbow', 9, 5], ['crossbow', 8, 10], ['crossbow', 7, 6]]) {
+    const result = applyAction(s, { type: 'build', building, col, row });
+    if (!result.ok) throw new Error(`Store fixture ${building}: ${result.reason}`);
+  }
+  return { save: serialize(s), meta: { tutorial: 'done', tipsSeen: {} } };
+}
+const storeCapture = process.env.SL_STORE_CAPTURE === '1';
+const allScenarios = [
   { id: 'menu', setup: async () => {} },
   { id: 'campaign', setup: async (p, t) => p.locator('.title-btn').filter({ hasText: t.campaign }).click() },
   { id: 'settings', setup: async (p, t) => p.locator('.title-row').getByRole('button', { name: t.settings, exact: true }).click() },
   { id: 'commander', setup: async (p, t) => p.locator('.title-btn').filter({ hasText: t.commander }).click() },
   ...CONFIG.campaign.order.map((mapId) => ({ id: `start-${mapId}`, setup: async (p) => p.evaluate((id) => window.__game.start(id, 'normal'), mapId) })),
-  { id: 'build', fixture: fixture(), setup: async (p, t) => p.locator('.title-btn').filter({ hasText: t.resume }).click() },
+  { id: 'build', fixture: storeCapture ? storeBuildFixture() : fixture(), setup: async (p, t) => p.locator('.title-btn').filter({ hasText: t.resume }).click() },
   { id: 'wave', fixture: fixture({ phase: 'wave' }), setup: async (p, t) => p.locator('.title-btn').filter({ hasText: t.resume }).click() },
   { id: 'research', fixture: fixture({ lab: true }), setup: async (p, t) => { await p.locator('.title-btn').filter({ hasText: t.resume }).click(); await p.locator('.tech-btn').click(); } },
   ...['won', 'lost'].map((phase) => ({ id: phase, fixture: fixture({ phase }), setup: async (p, t) => p.locator('.title-btn').filter({ hasText: t.last }).click() })),
@@ -148,6 +159,8 @@ const scenarios = [
     },
   })),
 ];
+
+const scenarios = storeCapture ? allScenarios.filter((s) => ['menu', 'campaign', 'build', 'research', 'won'].includes(s.id)) : allScenarios;
 
 // Guard the measurement itself: each rule must detect a deliberately faulty fixture.
 async function verifyDetector(browser) {
@@ -180,11 +193,12 @@ const browser = await chromium.launch();
 const report = [];
 try {
   await verifyDetector(browser);
-  for (const viewport of [{ width: 1180, height: 820 }, { width: 1366, height: 1024 }]) {
+  const viewports = storeCapture ? [{ width: 1194, height: 834 }, { width: 1366, height: 1024 }] : [{ width: 1180, height: 820 }, { width: 1366, height: 1024 }];
+  for (const viewport of viewports) {
     for (const lang of ['de', 'en']) {
       for (const scenario of scenarios) {
         const name = `${scenario.id}-${lang}-${viewport.width}x${viewport.height}`;
-        const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+        const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: storeCapture ? 2 : 1 });
         const page = await context.newPage();
         page.setDefaultTimeout(5000);
         page.setDefaultNavigationTimeout(10000);

@@ -6,6 +6,8 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 03.12. · SLC-010 auf `codex/sl-c010` vorbereitet. SLC-009 wartet auf Claudes Englisch-Paket in `main.js`, `ui.js` und `lang/en.js`.
+
 - 03.12. · SLC-008 auf `codex/sl-c008` vorbereitet: Speicherzugriff gekapselt; SLC-003 bleibt bis zur v1.0-Freigabe geparkt.
 
 - 03.12. · SLC-007 auf `codex/sl-c007` vorbereitet: Bildschirmprüfung mit 96 Zuständen und Befundliste.
@@ -18,14 +20,13 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 - 03.12. · SLC-011 fertig. Nächstes Item SLC-004 Feedback-Knopf; SLC-003 bleibt geparkt.
 
-- 03.12. · SLC-002 auf `codex/sl-c002` vorbereitet, baut auf PR #88 auf. Herausforderungen erscheinen nach dem ersten Stern je Karte und Schwierigkeit. Aktive Regeln stehen in der Kopfleiste. Gemergt als #89 (CEO).
 - 03.12. · SLC-001 auf `codex/sl-c001`. Sechs optionale Regeln ab Welle 1, einzeln auf allen Karten geprüft. Alte Partien werden ohne Modifikatoren geladen.
 - SLC-002 bindet die Auswahl in der Kartenwahl an `createState(…, talents, modifiers)`; `scoreFactor(modifiers)` liefert den gemeinsamen Faktor. SLC-003 speichert Punkte und hebt die erste Endlos-Welle an.
 - **CEO 03.12., 17:00: Nächstes Item ist SLC-011, dann SLC-004 bis SLC-007, erst danach SLC-003.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/engine/storage.js`, `tests/storage.test.js` (SLC-008).
+- `tests/screen-check.mjs`, `tests/store-package.test.js`, `store/` (SLC-010).
 
 Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`):
 Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifiers`-Block, ein Aufruf, ein Knopf). Vor dem PR auf das neueste `main` rebasen.
@@ -44,7 +45,6 @@ Danach v1.3 Wiederspielwert:
 Danach App-Vorbereitung (Meilenstein M2 „App-fertiger Code“):
 
 - [ ] **SLC-009 Optionale Freischaltung.** `CONFIG.release` (`edition: 'full' | 'web-demo'`, `paid: false`). In `web-demo` ist nur Kohlental spielbar, die anderen Karten zeigen „In der App“. Kein Kaufablauf, nur der Schalter und die Sperre mit Test.
-- [ ] **SLC-010 Store-Paket (Entwurf).** `games/supply-line/store/`: App-Name, Untertitel, Beschreibung, Stichwörter, „Neu in dieser Version“ auf Deutsch und Englisch; Datenschutz-Text („keine Daten erhoben“). Store-Screenshots (2732 × 2048 und 2388 × 1668) aus der Bildschirm-Prüfung (SLC-007), 5 Motive.
 
 Texte: Deutsch und Englisch über `src/i18n.js` und `src/lang/en.js`. Fällt diese Spur auf ≤ 2 offene Items, legt der CEO nach. Bis dahin gilt die Dauerspur.
 
@@ -60,6 +60,7 @@ Je Lauf ein kleiner PR (Titel „[Codex] Supply Line: Dauerspur D? …“). Reih
 Nie in der Dauerspur: Kampagnen-Balance, Tutorial, neue Systeme, Dateien unter Claudes laufendem Paket (siehe `BACKLOG.md` „Nächstes Item“).
 
 ## Erledigt
+- [x] **SLC-010 Store-Paket (Entwurf).** Zweisprachige Texte, Datenschutzhinweis und fünf Motive je Sprache und Größe.
 
 - [x] **SLC-008 App-Speicher.** Spielstände, Backup und Meta-Daten nutzen eine austauschbare Speichergrenze.
 
