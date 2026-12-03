@@ -6,17 +6,17 @@ Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 03.12. · SLC-011 fertig (#90). SLC-003 bleibt geparkt.
+- 03.12. · SLC-004 bis SLC-010 als #91 gemergt (CEO hat den Stapel `codex/sl-c004` … `codex/sl-c010` zusammengefasst). SLC-011 als #90.
+- Englisch ist seit v0.93.0 in `main` fertig: SLC-009 ist nicht mehr blockiert.
 
-- 03.12. · SLC-002 auf `codex/sl-c002` vorbereitet, baut auf PR #88 auf. Herausforderungen erscheinen nach dem ersten Stern je Karte und Schwierigkeit. Aktive Regeln stehen in der Kopfleiste. Gemergt als #89 (CEO).
 - 03.12. · SLC-001 auf `codex/sl-c001`. Sechs optionale Regeln ab Welle 1, einzeln auf allen Karten geprüft. Alte Partien werden ohne Modifikatoren geladen.
 - SLC-002 bindet die Auswahl in der Kartenwahl an `createState(…, talents, modifiers)`; `scoreFactor(modifiers)` liefert den gemeinsamen Faktor. SLC-003 speichert Punkte und hebt die erste Endlos-Welle an.
-- **CEO 03.12., 18:00: SLC-011 gemergt (#90). Nächstes Item ist SLC-004 Feedback-Knopf mit Markierung und Bild (Wunsch von Mauritz), dann SLC-007 UX-Prüfung, SLC-006, SLC-005, erst danach SLC-003.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
+- **CEO 03.12., 19:00: SLC-004 bis SLC-010 gemergt (#91). Nächstes Item ist SLC-014 Feedback mit Markierung, Bild und Nachbau (Wunsch von Mauritz), dann SLC-012 UX-Prüfung, SLC-009, SLC-003, SLC-013.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/modifiers-ui.js`, `tests/modifiers-ui.test.js` (SLC-002)
-- Nächster Lauf: `src/feedback.js`, `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-004).
+- `src/feedback.js`, `tests/feedback.test.js`, `tests/screen-check.mjs`, `store/`.
+- Nächster Lauf: `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-014).
 
 Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`):
 Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifiers`-Block, ein Aufruf, ein Knopf). Vor dem PR auf das neueste `main` rebasen.
@@ -24,10 +24,10 @@ Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifie
 ## Spur: v1.0-Sprint (CEO, 2026-12-03 11:20) – vor v1.3
 
 Ziel (Gesellschafter, 03.12.): **v1.0 fast perfekt machen, bevor neue Inhalte kommen.** Claude baut den Clean-Pass aus `FEEDBACK.md`.
-Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge (CEO, 03.12. 18:30): **SLC-004 Feedback-Knopf → SLC-007 UX-Prüfung → SLC-006 → SLC-005**, dann SLC-003. Die Liste unten steht in Bau-Reihenfolge der Nummern; maßgeblich ist dieser Satz.
+Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Überschneidung. Reihenfolge (CEO, 03.12. 19:00): **SLC-014 Feedback mit Markierung (Wunsch von Mauritz) → SLC-012 UX-Prüfung → SLC-009 → SLC-003 → SLC-013**. Maßgeblich ist dieser Satz.
 **Lean:** Neue UI nur außerhalb der laufenden Partie (Menü, Auswahl vor dem Start, Endfenster). Gleiche Bauteile wie die bestehenden Panels (`ART.md`, „Clean-Pass“).
 
-- [ ] **SLC-004 Feedback-Knopf mit Markierung und Bild** (Gesellschafter, 03.12. 18:30 – **jetzt zuerst**, vor SLC-007). Mauritz will beim Spielen direkt Dinge ansprechen: mit Bild und mit Hinweis auf eine Stelle. Er ist auf dem iPad bei GitHub angemeldet.
+- [ ] **SLC-014 Feedback mit Markierung, Bild und Nachbau** (Gesellschafter, 03.12. 18:30 – **jetzt zuerst**, vor SLC-012). Baut auf SLC-004 (#91) auf: `src/feedback.js`, `CONFIG.feedback` und das Formular existieren, erweitere sie. Mauritz will beim Spielen direkt Dinge ansprechen: mit Bild und mit Hinweis auf eine Stelle. Er ist auf dem iPad bei GitHub angemeldet.
   **Zugang:** Eintrag „Feedback“ ganz oben im Menü ☰ (pausiert die Partie) und im Hauptmenü. Kein Knopf in der Kopfleiste (Bild-Budget `STANDARDS.md` §4a).
   **Ablauf in 3 Schritten** (`src/feedback.js` reine Funktionen, `src/feedback-ui.js` Bedienung): 1. **Zeigen:** Das Bild friert ein. Oben steht ein Satz: „Tippe auf die Stelle, um die es geht (optional).“ Ein Tap setzt einen Messing-Ring (Ø 64 px), ein neuer Tap versetzt ihn. Knöpfe „Weiter“ und „Abbrechen“. 2. **Schreiben:** kleines Panel mit Art als Chips (Fehler · Unklar · Zu schwer/leicht · Idee), Textfeld, Knopf „Senden“. 3. **Senden** (beides synchron im selben Tap-Handler, Safari-tauglich): Bild der Karte mit Ring per `navigator.clipboard.write` (`ClipboardItem` mit Promise, PNG) in die Zwischenablage, dann `https://github.com/maulenthe/ipad-games/issues/new?labels=feedback&title=…&body=…` in neuem Tab. Toast: „Bild ist kopiert: im Textfeld lange drücken → Einsetzen, dann ‚Create‘.“ Scheitert die Zwischenablage, sagt der Toast das, nichts bricht.
   **Issue-Text** (`buildFeedback(state, ctx)`, Test): Titel „[SL] <Art>: <erste 60 Zeichen>“. Body: Text des Spielers, dann ein Block `<!-- sl-feedback v1 -->` mit Version, Sprache, Karte, Schwierigkeit, Welle, Phase, ♥, Gold, Talente, Erschwernisse, Bildschirm (CSS-px), Markierung (Bildschirm-px und Feld col/row), **Element unter der Markierung** (`elementFromPoint` → nächstes Element mit `id`, `data-ui` oder Text, max. 60 Zeichen), offenes Panel bzw. gewähltes Gebäude, und `state:` = Spielstand als JSON → `CompressionStream('deflate-raw')` → base64url (Messung CEO: Eisenkessel Welle 10 ≈ 3.200 Zeichen). URL höchstens 7.800 Zeichen: zu lang → erst Gegner und Geschosse aus dem Stand nehmen (`state-trimmed: yes`), dann den Stand weglassen (`state: omitted`).
@@ -35,9 +35,11 @@ Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Über
   Tests: Rundlauf Stand (kodieren → dekodieren = gleicher Stand), URL-Länge und Kürzen, Element-Name, Titel. Alle Texte Deutsch und Englisch über `src/i18n.js`. In die PR-Beschreibung: 1 Screenshot je Schritt (1180 × 820) und ein echter Rundlauf mit `feedback-replay.mjs` (Bild anhängen).
 - [ ] **SLC-005 Endlos-Wellennummer überall gleich** (QA, aus `FEEDBACK.md` übernommen). Kopfleiste zeigt in Endlos die laufende Welle wie in der Kampagne; „Weiterspielen“ und Kopfleiste zeigen dieselbe Zahl. Rekord zählt weiter die gehaltenen Wellen. Test: Endlos in Welle 17, beide zeigen 17.
 - [ ] **SLC-006 Nach dem Ende nur, was noch geht** (QA, aus `FEEDBACK.md` übernommen). Ansicht „Karte“ nach Sieg oder Niederlage: keine Bauleiste, kein „Forschung“, keine Netz-Ansicht, keine Tempo-Knöpfe. Sichtbar: Karte und Knopf zurück zur Statistik. Knopf im Endfenster heißt „Karte ansehen“. Test dazu.
-- [ ] **SLC-007 UX-Prüfung als Gate** (CEO, 03.12. 18:00 – **jetzt zuerst**, misst den UX-Pass „Ruhe im Bild“, `STANDARDS.md` §4a). Prüfskript `games/supply-line/tests/ux-check.mjs` (Browser wie `scripts/smoke.mjs`, keine neuen Pakete, `locale: 'de-DE'` und `en`), npm-Skript oder Aufruf im Smoke. Bildschirme: Hauptmenü, Kampagne, Kommandant, Einstellungen, Tutorial Schritt 1, Partie Bauphase und Welle (Kohlental und Eisenkessel Welle 9–10 per Bot-Stand aus `tests/bots-*.js`), Turm-, Depot-, Fabrik-Panel, Forschung, Endfenster Sieg und Niederlage. 1180 × 820 und 1366 × 1024.
+- [ ] **SLC-012 UX-Prüfung als Gate** (CEO, 03.12. 18:00 – **jetzt zuerst**, baut auf `tests/screen-check.mjs` aus SLC-007 auf, misst den UX-Pass „Ruhe im Bild“, `STANDARDS.md` §4a). Prüfskript `games/supply-line/tests/ux-check.mjs` (Browser wie `scripts/smoke.mjs`, keine neuen Pakete, `locale: 'de-DE'` und `en`), npm-Skript oder Aufruf im Smoke. Bildschirme: Hauptmenü, Kampagne, Kommandant, Einstellungen, Tutorial Schritt 1, Partie Bauphase und Welle (Kohlental und Eisenkessel Welle 9–10 per Bot-Stand aus `tests/bots-*.js`), Turm-, Depot-, Fabrik-Panel, Forschung, Endfenster Sieg und Niederlage. 1180 × 820 und 1366 × 1024.
   Prüft und zählt je Bildschirm: (1) nichts ragt aus dem Bild, kein abgeschnittener Text, Tap-Ziele ≥ 44 px; (2) Überlappung mit Kopf- oder Bauleiste, Pfad-Felder unter HUD beim Start; (3) **Bild-Budget:** Elemente in der Kopfleiste (≤ 6), gleichzeitig sichtbare Meldungen (≤ 1), Meldung über der Kartenmitte (0), Zeilen oben im Panel vor „Details“ (≤ 3 Zustand + 1 Aktion); (4) **Doppelungen:** gleicher Text oder gleiche Zahl zweimal sichtbar (z. B. FP, Rat); (5) rote Elemente ohne Lebensverlust; (6) deutscher Text im englischen Modus.
   Ausgabe: Tabelle je Bildschirm (Messwert, Grenze, ✓/✗) in der PR-Beschreibung und als `tests/out/ux-report.md`, Screenshots für Store-Motive (SLC-010). Zuerst **Bericht-Modus** (rot nur bei Absturz); der CEO schaltet die Grenzen auf „Gate“, wenn Claudes UX-Pass (U1–U12 in `FEEDBACK.md`) fertig ist. Befunde in Claudes Dateien → Liste in `CO_CEO.md`, nicht selbst ändern.
+
+- [ ] **SLC-013 Store-Bilder aus echten Partien** (CEO, 03.12.). Die Entwürfe aus SLC-010 zeigen künstliche Stände (Sieg mit 0 Gegnern, 0 Lieferungen, kein Turm). Motive per Bot-Stand aus `tests/bots-*.js`: volle Partie in Welle 9–12 mit Netz und Türmen, Forschung mit Pfaden, Sieg mit Sternen und echter Bilanz. Größen laut Apple (2732 × 2048 und 2388 × 1668), nach Claudes UX-Pass neu aufnehmen. Bilder ≤ 600 KB je Datei.
 
 Danach v1.3 Wiederspielwert:
 
@@ -46,9 +48,7 @@ Danach v1.3 Wiederspielwert:
 
 Danach App-Vorbereitung (Meilenstein M2 „App-fertiger Code“):
 
-- [ ] **SLC-008 App-Speicher.** `src/engine/storage.js` als einzige Stelle für Speichern und Laden (heute `localStorage`, später Capacitor Preferences). `save.js`, `records.js` und Einstellungen nutzen nur noch diese Stelle. Fehler beim Speichern brechen die Partie nicht ab. Test mit Speicher-Attrappe.
 - [ ] **SLC-009 Optionale Freischaltung.** `CONFIG.release` (`edition: 'full' | 'web-demo'`, `paid: false`). In `web-demo` ist nur Kohlental spielbar, die anderen Karten zeigen „In der App“. Kein Kaufablauf, nur der Schalter und die Sperre mit Test.
-- [ ] **SLC-010 Store-Paket (Entwurf).** `games/supply-line/store/`: App-Name, Untertitel, Beschreibung, Stichwörter, „Neu in dieser Version“ auf Deutsch und Englisch; Datenschutz-Text („keine Daten erhoben“). Store-Screenshots (2732 × 2048 und 2388 × 1668) aus der Bildschirm-Prüfung (SLC-007), 5 Motive.
 
 Texte: Deutsch und Englisch über `src/i18n.js` und `src/lang/en.js`. Fällt diese Spur auf ≤ 2 offene Items, legt der CEO nach. Bis dahin gilt die Dauerspur.
 
@@ -63,11 +63,14 @@ Je Lauf ein kleiner PR (Titel „[Codex] Supply Line: Dauerspur D? …“). Reih
 - **D6 Review von außen:** eine Karte komplett spielen (Bot oder Smoke), 1–3 Befunde mit Karte, Welle und Erwartung in `CO_CEO.md`.
 Nie in der Dauerspur: Kampagnen-Balance, Tutorial, neue Systeme, Dateien unter Claudes laufendem Paket (siehe `BACKLOG.md` „Nächstes Item“).
 
-
 ## Erledigt
 
+- [x] **SLC-010 Store-Paket (Entwurf).** Zweisprachige Texte, Datenschutzhinweis und fünf Motive je Sprache und Größe.
+- [x] **SLC-008 App-Speicher.** Spielstände, Backup und Meta-Daten nutzen eine austauschbare Speichergrenze.
+- [x] **SLC-007 Bildschirm-Prüfung.** 96 Zustände mit Screenshots und maschinenlesbarer Befundliste.
+- [x] **SLC-006 Nach dem Ende nur, was noch geht.** Kartenansicht ohne Bau- und Spielsteuerung, Rückkehr zur Statistik.
+- [x] **SLC-005 Endlos-Wellennummer.** Fortsetzen und Kopfleiste zeigen bei laufender Welle dieselbe Zahl.
+- [x] **SLC-004 Feedback-Knopf.** Haupt- und Pausenmenü öffnen ein zweisprachiges Formular mit Spielkontext und begrenztem Issue-Link.
 - [x] **SLC-011 Erschwernisse sauber.** Gleiche Icons in Auswahl und Kopfleiste, lesbare Übersicht aktiver Regeln, klare Abgrenzung zum dritten Stern.
-
 - [x] **SLC-002 Auswahl vor dem Start.** Sechs Karten mit Wirkung und Faktor, kombinierter Punktefaktor und Start mit gewählten Regeln.
-
 - [x] **SLC-001 Modifikatoren in der Simulation.** Sechs Regeln ab Welle 1 bis ins Endlos, kombinierte Punktefaktoren und Migration. `BRIDGE_R` erreicht mit jeder Einzelregel mindestens eine Welle weniger, die Hauptbots mit jeder Einzelregel mindestens Welle 12. Werte und Messung in `BALANCE.md`.

@@ -3,19 +3,16 @@
 // so they can be unit-tested in Node.
 
 import { serialize, deserialize } from '../sim/save-format.js';
+import { persistentStorage } from './storage.js';
 
-export function createSaver(slug) {
+export function createSaver(slug, storage = persistentStorage) {
   const key = `${slug}:save`;
   const backupKey = `${slug}:save-backup`; // previous autosave (STANDARDS §2)
   const metaKey = `${slug}:meta`;
 
   function read(k) {
-    const raw = storage()?.getItem(k);
+    const raw = storage.getItem(k);
     return raw ? deserialize(raw) : null;
-  }
-
-  function storage() {
-    try { return window.localStorage; } catch { return null; }
   }
 
   return {
@@ -23,12 +20,9 @@ export function createSaver(slug) {
     save(state) {
       try {
         const json = serialize(state);
-        const s = storage();
-        if (!s) return false;
-        const prev = s.getItem(key);
-        if (prev && prev !== json) s.setItem(backupKey, prev);
-        s.setItem(key, json);
-        return true;
+        const prev = storage.getItem(key);
+        if (prev && prev !== json && !storage.setItem(backupKey, prev)) return false;
+        return storage.setItem(key, json);
       } catch { return false; }
     },
     /** Main save, or the backup if the main one is missing or broken. */
@@ -42,17 +36,17 @@ export function createSaver(slug) {
       try { return read(backupKey); } catch { return null; }
     },
     clear() {
-      try { storage()?.removeItem(key); storage()?.removeItem(backupKey); } catch { /* ignore */ }
+      try { storage.removeItem(key); storage.removeItem(backupKey); } catch { /* ignore */ }
     },
     /** Persistent meta-progression (survives "Neues Spiel"). */
     loadMeta(fallback) {
       try {
-        const raw = storage()?.getItem(metaKey);
+        const raw = storage.getItem(metaKey);
         return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
       } catch { return fallback; }
     },
     saveMeta(meta) {
-      try { storage()?.setItem(metaKey, JSON.stringify(meta)); } catch { /* ignore */ }
+      try { storage.setItem(metaKey, JSON.stringify(meta)); } catch { /* ignore */ }
     },
     exportCode(state) {
       return toBase64(serialize(state));

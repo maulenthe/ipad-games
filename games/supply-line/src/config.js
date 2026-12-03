@@ -833,6 +833,16 @@ export const CONFIG = {
     label: 'Sprache',
     names: { de: 'Deutsch', en: 'English' }, // each language in its own words, never translated
   },
+  feedback: {
+    url: 'https://github.com/maulenthe/ipad-games/issues/new',
+    label: 'feedback',
+    maxUrlLength: 8000,
+    textLimit: 700,
+    fieldLimit: 500,
+    fields: { version: 'Version', map: 'Karte', difficulty: 'Schwierigkeit', wave: 'Welle', lives: 'Leben', gold: 'Gold',
+      talents: 'Talente', modifiers: 'Erschwernisse', screen: 'Bildschirm', seed: 'Seed' },
+  },
+
   settings: {
     title: 'Einstellungen',
     on: 'An',

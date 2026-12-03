@@ -15,6 +15,7 @@ import { titleButtons } from './titleview.js';
 import { t, LOCALE, low } from './i18n.js';
 import { modifierRows, activeModifiers, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
+import { feedbackUrl } from './feedback.js';
 
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
@@ -372,7 +373,7 @@ function upChainRow(c) {
 export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
-export const END_BUTTONS = { look: t('Karte'), endless: t('Endlos'), retry: t('Nochmal') };
+export const END_BUTTONS = { look: t('Karte ansehen'), endless: t('Endlos'), retry: t('Nochmal') };
 const END_PIC = 40;
 
 // Clean-Pass 2026-12-03 (QA): details of the wave preview behind one button.
@@ -1582,6 +1583,36 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
+  function openFeedback(back) {
+    const kinds = [t('Fehler'), t('Unklar'), t('Zu schwer/leicht'), t('Idee')];
+    let chosen = kinds[0];
+    const buttons = kinds.map((kind) => el('button', {
+      class: `seg-btn${kind === chosen ? ' active' : ''}`,
+      'aria-pressed': String(kind === chosen),
+      onclick: () => {
+        chosen = kind;
+        for (const button of buttons) {
+          const active = button.textContent === chosen;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        }
+      },
+    }, kind));
+    const message = el('textarea', { id: 'feedback-message', maxlength: CONFIG.feedback.textLimit, rows: 5 });
+    const send = el('button', { class: 'btn primary', disabled: '', onclick: () => {
+      const url = feedbackUrl({ kind: chosen, text: message.value, context: handlers.feedbackContext() });
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } }, t('Senden'));
+    message.addEventListener('input', () => { send.disabled = !message.value.trim(); });
+    openModal(el('h2', {}, t('Feedback')),
+      el('span', { id: 'feedback-kind-label' }, t('Art des Feedbacks')),
+      el('div', { class: 'seg two', role: 'group', 'aria-labelledby': 'feedback-kind-label' }, ...buttons),
+      el('label', { for: 'feedback-message' }, t('Nachricht (max. {n} Zeichen)', { n: CONFIG.feedback.textLimit })), message,
+      el('p', { class: 'muted' }, t('Öffnet ein vorbereitetes GitHub-Issue.')),
+      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, t('Zurück')), send));
+    panelClass('feedback');
+  }
+
   /** In-game menu (☰): the match stays paused behind it. */
   function openMenu() {
     openModal(
@@ -1589,6 +1620,7 @@ export function createUI(root, handlers) {
       el('button', { class: 'btn wide primary', onclick: closeModal }, t('Weiterspielen')),
       el('button', { class: 'btn wide', onclick: () => openHelp(openMenu) }, t('Anleitung zeigen')),
       el('button', { class: 'btn wide', onclick: () => openSettings(openMenu) }, t('Einstellungen')),
+      el('button', { class: 'btn wide', onclick: () => openFeedback(openMenu) }, t('Feedback')),
       el('button', { class: 'btn wide', onclick: () => { closeModal(); handlers.onMainMenu(); } }, t('Zum Hauptmenü')),
       el('p', { class: 'muted' }, t('Version {v} · Autosave aktiv', { v: GAME.version })),
     );
@@ -1621,6 +1653,7 @@ export function createUI(root, handlers) {
       ) }, m.tutorial),
       el('p', { class: 'ctl-label set-head' }, m.save.head),
       el('div', { class: 'title-row' }, ...m.save.buttons.map((b) => el('button', { class: 'btn', onclick: save[b.id] }, b.label))),
+      el('button', { class: 'btn wide', onclick: () => openFeedback(() => openSettings(back)) }, t('Feedback')),
       el('button', { class: 'btn wide set-back', onclick: back }, m.back),
     );
   }
@@ -1680,7 +1713,8 @@ export function createUI(root, handlers) {
       el('p', { class: 'diff-blurb' }, blurb),
       el('div', { class: 'title-row' },
         el('button', { class: 'btn', onclick: () => openHelp(closeModal) }, t('Anleitung')),
-        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen'))),
+        el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen')),
+        el('button', { class: 'btn', onclick: () => openFeedback(closeModal) }, t('Feedback'))),
       el('p', { class: 'title-ver' }, t('Version {v}', { v: GAME.version })),
     ));
   }
@@ -2324,6 +2358,7 @@ export function createUI(root, handlers) {
       resources.replaceChildren(...items.map(([cls, label, value]) =>
         el('span', { class: `res ${cls}` }, el('i', {}), label ? `${label} ` : '', el('b', {}, fmt(value)))));
     },
+    setEndMap(on) { root.classList.toggle('end-map', on); },
     setNetOverlay(on) { netBtn.classList.toggle('active', on); },
     /** SL-022: closed learning stages – the research button stays away until its stage opens. */
     setLearn(locks) {
@@ -2355,7 +2390,7 @@ export function createUI(root, handlers) {
       modifierBadge.setAttribute('aria-label', t('Aktive Erschwernisse') + ': ' + modifierBadge.title);
     },
     setGoal(m) {
-      const key = JSON.stringify([m.done, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record]);
+      const key = JSON.stringify([m.done, m.running, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record]);
       goal = m;
       if (key === goalKey) return m;
       goalKey = key;
@@ -2363,7 +2398,7 @@ export function createUI(root, handlers) {
       const drop = m.livesState === 'lost' && goalLives && goalLives !== 'lost' && m.running;
       goalLives = m.livesState;
       const endless = m.endless || m.done > m.total;
-      goalLabel.textContent = endless ? `${m.done} · Endlos` : `${Math.min(m.total, m.done + (m.segments.some((g) => g.state === 'now') ? 1 : 0))}/${m.total}`;
+      goalLabel.textContent = endless ? `${m.wave} · ${t('Endlos')}` : `${Math.min(m.total, m.wave)}/${m.total}`;
       goalTrack.classList.toggle('hidden', endless);
       if (!endless) goalTrack.replaceChildren(...m.segments.map((g) => el('i', { class: `${g.state}${g.boss ? ' bw' : ''}` })));
       // ★ victory · ★ lives · ★ challenge (the third one has a ring; crossed out once missed).
@@ -2375,7 +2410,7 @@ export function createUI(root, handlers) {
         el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
       goalCmd.classList.toggle('hidden', !m.talents);
       if (m.talents) goalCmd.replaceChildren(iconCanvas(m.talents.icon, 16), el('b', {}, String(m.talents.count)), el('span', {}, m.talents.count === 1 ? 'Talent' : 'Talente'));
-      goalBtn.setAttribute('aria-label', m.record ? t('Endlos, Welle {n}, {record}', { n: m.done, record: m.record.text })
+      goalBtn.setAttribute('aria-label', m.record ? t('Endlos, Welle {n}, {record}', { n: m.wave, record: m.record.text })
         : `${t('Welle {n} von {total}, {stars} Sterne', { n: m.done, total: m.total, stars: m.stars })}${m.livesState === 'risk' ? t(', Leben-Stern in Gefahr') : ''}${m.talents ? t(', {n} Talente', { n: m.talents.count }) : ''}`);
       return m;
     },

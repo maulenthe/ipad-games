@@ -195,7 +195,7 @@ export function goalModel({ done, running, total, lives, startLives, bossWaves =
   for (let w = 1; w <= total; w++) {
     segments.push({ wave: w, state: w <= done ? 'done' : running && w === done + 1 ? 'now' : 'todo', boss: bossWaves.includes(w) });
   }
-  return { done, total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves, talents, record };
+  return { done, wave: done + (running ? 1 : 0), total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves, talents, record };
 }
 
 /**
