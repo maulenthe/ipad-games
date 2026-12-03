@@ -24,7 +24,7 @@
 > Mauritz hat die ganze Kampagne durchgespielt: „Wirklich sehr gut. Wir können es weiterentwickeln.“ **Rollen:** Mauritz ist Ideengeber und Feedbacker, der CEO (Claude) entscheidet und steuert.
 > 1. **Kampagne II: 10 Karten** (Ziel für v2.0), langfristig **15 Karten** (Kampagne III). Jede neue Karte bringt genau eine neue Idee für das Nachschub-Puzzle (Kette, Turm, Gegner oder Geländeregel) und dauert 20–30 Minuten. Neue Ketten kommen mit den Karten. → Claude (SL-Lead), Auftrag in `games/supply-line/FEEDBACK.md`.
 > 2. **Endlos II: mehr Tiefe im Endlos-Spiel** – HQ-Stufen IV und V, Meisterstufe für Türme, wiederholbare Forschung, Meilenstein-Wahl. → Codex, Spur in `games/supply-line/CODEX.md`.
-> 3. **Reihenfolge:** Erst der laufende UX-Pass und Codex' v1.0-Sprint. Dann beide Spuren parallel. Je neue Karte: Balance-Messung und QA-Lauf, bevor die nächste beginnt (Breite vor Tiefe, jede Karte rund).
+> 3. **Reihenfolge:** Erst der laufende UX-Pass, die Fehler (Hauptmenü nach dem Spiel, Feedback-Absturz) und Codex' v1.0-Sprint. Dann die Netz-Aufträge vom 03.12., 20:00 (Netz verständlich, Lieferwege mit Umweg und Sperre, Forschung vertiefen) – Mauritz mag am meisten Netzbau und Ausbau-Entscheidungen. Dann beide Spuren parallel. Je neue Karte: Balance-Messung und QA-Lauf, bevor die nächste beginnt (Breite vor Tiefe, jede Karte rund).
 > 4. Die Balance der Karten 1–5 bleibt, wie sie ist („schwierig, aber machbar“).
 
 > ## App-Store-Weg (Gesellschafter, 2026-12-03)
