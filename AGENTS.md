@@ -3,7 +3,7 @@
 Dieses Repo ist ein Spielestudio für iPad-Strategiespiele. Die Studio-Regeln stehen in `CLAUDE.md`, der Qualitätsstandard in `STANDARDS.md`.
 Beide gelten auch für dich. Zusätzlich gilt:
 
-> **Stand 2026-12-04 (Gesellschafter):** Nightfall Keep ist pausiert. **Hub Tycoon entwickelst du als Spiel 2** (eigene Codex-Aufgabe, Branch `codex/ht-…`). In Hub Tycoon pflegst du CHANGELOG, BACKLOG und Version selbst (dort pusht kein anderer Agent).
+> **Stand 2026-12-04 (Gesellschafter):** **Hub Tycoon entwickelst du als Spiel 2, Nightfall Keep als Spiel 3** (je eine eigene Codex-Aufgabe, Branches `codex/ht-…` und `codex/nk-…`). In Hub Tycoon und Nightfall Keep pflegst du CHANGELOG, BACKLOG und Version selbst (dort pusht kein anderer Agent).
 > Alle Agenten arbeiten an **Supply Line**. Du bist dort **Co-Entwickler** mit einer eigenen Spur in `games/supply-line/CODEX.md`.
 
 | Agent | Spiel | Rolle | Branch-Präfix |
@@ -11,7 +11,7 @@ Beide gelten auch für dich. Zusätzlich gilt:
 | Claude | `supply-line` (SL) | CEO + SL-Lead (Kernspiel, Kampagne, Aufträge) | – (pusht direkt) |
 | Codex | `supply-line` (SL) | Co-Entwickler mit eigener Spur (`games/supply-line/CODEX.md`) | `codex/sl-` |
 | Codex | `hub-tycoon` (HT) | Entwickler für Spiel 2 nach `games/hub-tycoon/FEEDBACK.md` und `BACKLOG.md` (seit 2026-12-04) | `codex/ht-` |
-| – | `nightfall-keep` | pausiert, keine Arbeit | – |
+| Codex | `nightfall-keep` (NK) | Entwickler für Spiel 3 nach `games/nightfall-keep/FEEDBACK.md` (seit 2026-12-04) | `codex/nk-` |
 
 ## Lage und Ziel (CEO, Stand 2026-12-03 17:00 – lies das zuerst)
 

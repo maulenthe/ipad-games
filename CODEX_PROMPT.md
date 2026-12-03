@@ -72,3 +72,9 @@ Du bist Codex im Repo maulenthe/ipad-games, Co-Entwickler von Supply Line. Heute
 6. Nach Karte 10: Eintrag „Probe bereit: Kapitel II“ in CO_CEO.md, dann weiter mit der Reihenfolge in CODEX.md.
 Grenzen wie in AGENTS.md: nur games/supply-line/ und CO_CEO.md, nie auf main, keine Pakete, CHANGELOG und Version pflegt der CEO.
 ```
+
+## Dritte Aufgabe: Nightfall Keep (Spiel 3)
+
+Als eigene geplante Aufgabe in der Codex-App (Empfehlung: alle 2 Stunden zur Minute :35). Text wie bei Hub Tycoon, mit diesen Ersetzungen: „Hub Tycoon (Spiel 2)“ → „Nightfall Keep (Spiel 3)“, `games/hub-tycoon/` → `games/nightfall-keep/`, oberster Auftrag „Nightfall Keep 2.0: Burgausbau und Belagerung“, Branch `codex/nk-<thema>`, Smoke `npm run smoke -- nightfall-keep`, und dieses Zielbild:
+
+ZIELBILD: Burgausbau mit großer Belagerung. Tagsüber baust du deine Burg in Ringen (Mauern, Tore, Türme, Gräben) und versorgst sie; nachts stürmt der Feind mit Leitern, Rammen und Belagerungstürmen, und die Frage ist: Hält die Mauer bis zum Morgen? Kampagne mit 10 Karten und kleiner eigener Geschichte, Karten 20–40 Minuten. Eigene Welt und Namen, nichts aus fremden Werken.
