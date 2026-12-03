@@ -607,5 +607,8 @@ export const EN = {
     'Diesen Ausbau gibt es nicht': 'This upgrade does not exist',
     'Nur eine Ausbaulinie darf auf Stufe 3. „{name}“ ist schon dort.': 'Only one upgrade path may reach level 3. “{name}” is already there.',
     'Nicht genug Gold ({n} benötigt)': 'Not enough gold ({n} needed)',
+    // SL-042: the fire step that saves more lives than more ammo.
+    'Mehr Munition rettet weniger: baue eine Tesla-Spule gegen Schilde ({cost} Gold)': 'More ammo saves less: build a tesla coil against shields ({cost} gold)',
+    'Mehr Munition rettet weniger: Ausbau „{tier}“ ({tower}, {cost} Gold)': 'More ammo saves less: upgrade “{tier}” ({tower}, {cost} gold)',
   },
 };

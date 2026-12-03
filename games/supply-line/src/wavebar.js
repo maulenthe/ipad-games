@@ -4,6 +4,7 @@ import { waveGroups } from './sim/waves.js';
 import { getMap, routeLen } from './sim/map.js';
 import { CONFIG } from './config.js';
 import { fixPart } from './sim/supply.js';
+import { t } from './i18n.js';
 
 /**
  * Progress of the running wave: { total, left, done, share } – left = enemies alive plus enemies still to come,
@@ -229,4 +230,15 @@ export function needBar(demand, gain = 0) {
 export function needLine(demand) {
   if (!demand || !(demand.need > demand.made)) return null;
   return `Braucht ca. ${demand.need} ${CONFIG.goods[demand.good].name}/min, du machst ${demand.made}`;
+}
+
+/**
+ * SL-042 (QA 2026-12-03, Kupferschlucht W8–9): the trial showed that a fire step saves more lives than the supply
+ * step. The preview names that step first, with the price: price = firePrice() of sim/trial.js ({ type, cost, name }).
+ */
+export function fireFirst(step, price) {
+  if (!price) return null;
+  if (step === 'tesla') return t('Mehr Munition rettet weniger: baue eine Tesla-Spule gegen Schilde ({cost} Gold)', { cost: price.cost });
+  const tower = CONFIG.buildings[price.type]?.short ?? CONFIG.buildings[price.type]?.name ?? price.type;
+  return t('Mehr Munition rettet weniger: Ausbau „{tier}“ ({tower}, {cost} Gold)', { tier: price.name, tower, cost: price.cost });
 }

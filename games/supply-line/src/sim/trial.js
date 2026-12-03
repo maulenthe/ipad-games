@@ -8,11 +8,14 @@ import { getMap } from './map.js';
 import { def, centerOf } from './network.js';
 import { applyAction } from './actions.js';
 import { checkPlacement } from './buildings.js';
-import { checkTowerUpgrade, upgradeValue, tiersOf, towerStats, towerRange } from './towers.js';
+import { checkTowerUpgrade, upgradeValue, tiersOf, towerStats, towerRange, nextTier } from './towers.js';
+import { waveGroups } from './waves.js';
+import { buildCost } from './talents.js';
 import { forecastStart, forecastStep, forecastResult } from './forecast.js';
 
 const B = CONFIG.breach;
-const TOWER_STEPS = ['crossbow', 'tower', 'upgrade', 'chain'];
+// SL-042: 'supply' builds only the factories of the ammo fix, 'tesla' one Tesla coil (shield bearers).
+const TOWER_STEPS = ['crossbow', 'tower', 'upgrade', 'chain', 'supply', 'tesla'];
 
 /** True for a step of the preview that builds or upgrades a tower (the steps a trial checks). */
 export const trialStep = (step) => TOWER_STEPS.includes(step);
@@ -140,6 +143,11 @@ export function trialState(state, step, fix = null) {
   if (step === 'upgrade') {
     const up = bestUpgrade(s);
     ok = !!up && applyAction(s, { type: 'upgradeTower', id: up.id, path: up.path }).ok;
+  } else if (step === 'supply') {
+    ok = !!fix?.types.length;
+    fix?.types.forEach((t, i) => { for (let n = 0; n < fix.counts[i] && ok; n++) ok = build(t, factorySpot(s, t)); });
+  } else if (step === 'tesla') {
+    ok = build('tesla', trialSpot(s, 'tesla'));
   } else {
     ok = true;
     if (step === 'chain' && fix) {
@@ -198,6 +206,43 @@ export function trialSteps(step) {
 export function checkedStep(state, base, step, fix = null) {
   for (const st of trialSteps(step)) {
     if (trialBetter(base, trialRun(state, st, st === 'chain' ? fix : null))) return st;
+  }
+  return null;
+}
+
+/**
+ * SL-042 (QA 2026-12-03, Kupferschlucht W8–9): a wave with too little ammo that costs lives. The preview tries the
+ * supply step against one fire step: a Tesla coil when the wave brings shield bearers, else the best upgrade.
+ * Returns the fire steps to try, in order.
+ */
+export function duelFireSteps(state, wave) {
+  const shield = waveGroups(wave, state).some((g) => (CONFIG.enemies[g.type]?.shield ?? 0) > 0);
+  return shield ? ['tesla', 'upgrade'] : ['upgrade'];
+}
+
+/** SL-042: true when the fire step saves more lives than the supply step (and more than no build at all). */
+export function duelBetter(base, supply, fire) {
+  if (!trialBetter(base, fire)) return false;
+  if (!supply) return true;
+  if (supply.fatal !== fire.fatal) return supply.fatal;
+  return fire.lives < supply.lives;
+}
+
+/** SL-042: price of a fire step for the preview: { type, cost } (tesla: the coil, upgrade: the best next tier) or null. */
+export function firePrice(state, step) {
+  if (step === 'tesla') return { type: 'tesla', cost: buildCost(state, 'tesla') };
+  if (step !== 'upgrade') return null;
+  const up = bestUpgrade(state);
+  const b = up && state.buildings.find((x) => x.id === up.id);
+  const next = b && nextTier(b, up.path, state);
+  return next ? { type: b.type, cost: next.cost, name: next.name } : null;
+}
+
+/** In one go (tests, bots): the fire step that beats the supply step, or null. fix: the ammo fix (fixAdvice). */
+export function duelStep(state, base, fix, wave) {
+  const supply = trialRun(state, 'supply', fix);
+  for (const st of duelFireSteps(state, wave)) {
+    if (duelBetter(base, supply, trialRun(state, st))) return st;
   }
   return null;
 }

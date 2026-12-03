@@ -10,6 +10,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Nächstes Item:** CEO 03.12.: Deutsch und Englisch weiter, Bildschirm für Bildschirm (Reihenfolge: Lernkarten → Wellen-Vorschau, Wellen-Knopf („N Gegner übrig“), Banner („Welle 1“), Toasts → Endfenster (`sim/breach.js`, `stats.tips`) → Tutorial-Knopf „Überspringen“ → Canvas-Texte in `render.js`). Kopfleiste, Bauleiste, Tipps und Warnungen, Forschung, Panels: erledigt. Am Ende `CONFIG.i18n.released = true` und Smoke-Lauf mit `?lang=en` ohne deutsches Wort.
+> **Stand v0.87.0:** SL-042 Vorschau (QA 03.12., Spielgefühl): `sim/trial.js` neue Schritte `supply` (nur die Fabriken des Fix) und `tesla`; `duelFireSteps(state, wave)` (Schildträger → `tesla`, `upgrade`), `duelBetter(base, supply, fire)`, `firePrice(state, step)`, `duelStep` (in einem Zug, Tests). `supplyStep` (`netplan.js`) liefert bei `chain` auch `fix`. `main.js`: `duel`-Tracker + `updateDuel` (Restbudget nach `updateTrial`), `duelFix` (gemerkt je Prognose und Netz), `duelAdvice` → `fireFirst(step, price)` in `wavebar.js`; `supplyPreview` zeigt den Feuerkraft-Schritt als `hint`, den Nachschub-Rat in `detail`, ohne Zuwachs im Bedarfsbalken. Offen in SL-042: Lernkarte und Endfenster nennen noch nicht denselben Schritt. Test `fire-first.test.js`.
 > **Stand v0.86.0:** Englisch Schritt 6 (CEO 03.12.): Panels. `infoModel` in `main.js`: alle Zeilen-Labels und Zustände (`STATUS_TEXT`) als `t('…')` an der Quelle; lokale Variable `t = towerStats(b)` heißt jetzt `ts`. `processor.noInput` = „Wartet auf Nachschub“ (kein `{missing}` mehr). `DELTA_ROWS` (`sim/towers.js`) und Gründe in `checkTowerUpgrade`, `lockPrice`/`lockShort` (`sim/learn.js`) über `t()`. `ui.js`: `NUM`/`DEC`/`fmt` mit `LOCALE`, `TOWER_HEAD_LINES` und der Vergleich `k === t('Munition')`, `costParts` prüft den Anfang von `t('fehlen {n} Gold')`. `depotview.js`/`factoryview.js` mit `t()` + `LOCALE`. `EN.config.panel`, `EN.config.buildings.*.paths[].tiers[].desc`. CSS `:root[lang="en"] .info.more::after`. Noch deutsch: `checkDepotUpgrade`-Gründe in `sim/tech.js` (`netplan.js` prüft `/^Höchste Stufe/`), `actions.js`/`buildings.js`-Gründe (Toasts). Test `lang-panels.test.js`.
 > **Stand v0.85.0:** Englisch Schritt 5 (CEO 03.12.): Forschung. `EN.config.tech` (Äste, alle Knoten `name`/`desc`), `openTech` in `ui.js` (Kopf, Hinweis, „kein Labor“, `STATE_TAG`, „Braucht:“, Zurück), `techNodeView` in `techview.js`, Gründe in `techModel` (`main.js`) und `checkResearch` (`sim/tech.js`), Toasts „Erforscht: …“, „Erforsche zuerst …“, Start-Toast „★ Herausforderung: …“ über `t()`. FP → RP. `GLOSSAR.md`: Doppelschicht, Lagerhaus, Notreserve, Signaltechnik. Noch deutsch: `goalText` (Ziel-Karte), Endfenster-Sterne (`ui.js` „Herausforderung verfehlt“). Test `lang-tech.test.js`.
 > **Stand v0.84.3:** Clean-Pass Art 03.12. (Grafik, Lesbarkeit): `.build-btn .blim` mittig auf der oberen Kante (`top: -12px`, 16 px hoch, Rand `--line`; endet über der Icon-Zeichnung, gemessen 3 px Rand im 40-px-Icon). `tpHead(points, spent)` in `commander.js` (rein) → `{ text, tone: free | done | none }`; Kopf in `openCommander` nur noch `b.free/done/none` + Balken ohne Zahl (Balken fehlt ohne TP). EN-Schlüssel „{n} TP frei“, „Alle {n} TP verteilt“. Test `clean-chip-tp.test.js`.
@@ -199,7 +200,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > Hinweis Balancing: Prüfe Änderungen am Balancing immer mit mehreren Bot-Varianten.
 
 ### SL-042 Ein Rat für dieselbe Ursache (QA 2026-12-03, Kupferschlucht W8–9)
-- [ ] Rettet der Bolzen-Rat laut `sim/trial.js` weniger ♥ als ein Feuerkraft-Schritt, zeigt die Vorschau zuerst den Feuerkraft-Schritt mit Menge und Preis (in Wellen mit Schildträgern: Tesla, sonst Ausbau). Lernkarte, Vorschau und Endfenster nennen dieselbe Ursache. Balance nicht ändern.
+- [x] (Vorschau, v0.87.0) Rettet der Bolzen-Rat laut `sim/trial.js` weniger ♥ als ein Feuerkraft-Schritt, zeigt die Vorschau zuerst den Feuerkraft-Schritt mit Menge und Preis (in Wellen mit Schildträgern: Tesla, sonst Ausbau). Lernkarte, Vorschau und Endfenster nennen dieselbe Ursache. Balance nicht ändern.
+- [ ] Lernkarte („Neu: Schildträger“) und Endfenster nennen denselben Schritt wie die Vorschau (`duel.verdict`), wenn er gilt.
 
 ### SL-036 Wartungshalle lohnt sich (Balance-Auftrag 2026-12-02)
 - [x] Preis senken: `buildings.servicehall.cost` 90 → 60, `tech.nodes.service.cost` 110 → 60 (Vorschlag Balance). Messen mit `BOTH_E` + 2 Hallen Sparbetrieb auf Eisenkessel (Ziel: mindestens so viele ♥ wie ohne Hallen) und den Herausforderungs-Bots; Test in `service-hall.test.js`. (v0.70.2)
@@ -293,6 +295,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-042 Teil Vorschau: Feuerkraft-Schritt vor dem Nachschub-Rat, wenn er laut Probelauf mehr Leben rettet. (v0.87.0)
 - Englisch Schritt 6: Panels (Turm, Depot, HQ, Fabrik, Labor, Wartungshalle, Signalturm) mit Ausbau-Karten. (v0.86.0)
 - Englisch Schritt 5: Fenster „Forschung“ (Baum, Detail, Gründe, Meldungen). (v0.85.0)
 - Art-Befunde Grenz-Chip (Bau-Karte) und Kopf „Kommandant“ (TP genau einmal). (v0.84.3)

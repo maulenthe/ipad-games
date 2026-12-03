@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.87.0 – 2026-12-03 · Ein Rat, der wirklich rettet
+- **Die Wellen-Vorschau rät nicht mehr blind zu mehr Munition.** Fehlt Munition und kostet die Welle Leben, spielt die Vorschau im Hintergrund zwei Wege durch: den Nachschub-Rat (z. B. „baue ein Sägewerk“) und einen Feuerkraft-Schritt. Rettet der Feuerkraft-Schritt mehr Leben, steht er zuerst da, mit Preis: „Mehr Munition rettet weniger: Ausbau „Langer Lauf“ (Armbrust, 25 Gold)“.
+- In Wellen mit Schildträgern prüft die Vorschau zuerst eine Tesla-Spule („baue eine Tesla-Spule gegen Schilde (100 Gold)“), sonst den besten Turm-Ausbau.
+- Der Nachschub-Rat bleibt unter „Details“ sichtbar. Retten beide Wege gleich viel, bleibt der Nachschub-Rat vorn.
+- Beispiel Kupferschlucht vor Welle 7 (5 Armbrüste, 2 Sägewerke): Ein Sägewerk mehr rettet kein Leben (−18 ♥), ein Ausbau rettet 5.
+
 ## v0.86.0 – 2026-12-03 · Englisch, Schritt 6: Panels
 - **Alle Gebäude-Panels sprechen Englisch:** Turm, Depot, HQ, Fabrik, Labor, Wartungshalle und Signalturm. Zustand („Ready“, „Ammo low“, „Storage full – waiting for pickup“), Zeilen („Ammo 5 / 20 Bolts“, „Use at most 109/min“, „Supply · Bottleneck“), Kampfwerte und Ziel-Knöpfe (First, Last, Strongest, Nearest).
 - **Ausbau-Karten auf Englisch:** alle 24 Ausbaustufen mit Wirkung („Long barrel: Range +0.8 tiles. Damage +35 %.“), Vorher/Nachher („Shots/min 109 → 182“), „Effect +67 %“, „per gold 1.7×“, Preis und Sperre („🔒 Wave 4 · 20 gold“, „need 12 more gold“).

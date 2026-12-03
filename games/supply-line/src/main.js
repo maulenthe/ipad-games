@@ -18,7 +18,7 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, FORECAST_OK_HINT } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -34,7 +34,7 @@ import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, wantsHold,
 import { bannerFor, trackLoss, lossFading, warnMeans, enemyLine } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
-import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter } from './sim/trial.js';
+import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
@@ -1373,6 +1373,7 @@ function updateForecast(now) {
   }
   // CEO 2026-12-02: the trial of the build advice gets what is left of the frame budget.
   if (!fc.job) updateTrial(F.frameMs - (performance.now() - t0));
+  if (!fc.job) updateDuel(F.frameMs - (performance.now() - t0)); // SL-042
 }
 
 /**
@@ -1389,14 +1390,66 @@ function forecastLoss(st) {
   return !!(fc.shown && fc.shown.wave === st.wave + 1 && fc.shown.lives > 0);
 }
 
+// SL-042 (QA 2026-12-03, Kupferschlucht W8–9): too little ammo and the wave costs lives. The trial runs the supply
+// step ('supply', the factories of the fix) and then the fire steps (duelFireSteps). verdict: the fire step that saves
+// more lives (undefined while it runs, null: the supply step stays the advice).
+const duel = { key: '', base: null, steps: [], job: null, supply: null, verdict: undefined, price: null };
+const duelMemo = { key: null, f: null, fix: null };
+function duelFix() {
+  const f = nextForecast();
+  if (!f || f.ok || !(f.lives > 0)) return null;
+  // supplyStep sizes the fix (fixFor); once per forecast and network, not every frame.
+  const key = `${fc.key}|${state.netRev}|${state.buildings.length}`;
+  if (duelMemo.key !== key || duelMemo.f !== f) {
+    const sstep = supplyStep(state, f);
+    Object.assign(duelMemo, { key, f, fix: sstep?.kind === 'chain' && sstep.fix ? sstep.fix : null });
+  }
+  return duelMemo.fix;
+}
+function updateDuel(budgetMs) {
+  const f = nextForecast();
+  const fix = duelFix();
+  const key = fix ? `${fc.key}|${fix.types.join()}|${fix.counts.join()}` : '';
+  if (key !== duel.key) Object.assign(duel, { key, base: null, steps: [], job: null, supply: null, verdict: undefined, price: null });
+  if (!fix) return;
+  if (duel.base !== f && !duel.job && !duel.steps.length) {
+    duel.base = f;
+    duel.supply = null;
+    duel.steps = ['supply', ...duelFireSteps(state, f.wave)];
+  }
+  const t0 = performance.now();
+  while (performance.now() - t0 < budgetMs) {
+    if (!duel.job) {
+      if (!duel.steps.length) return;
+      const st = duel.steps.shift();
+      duel.job = trialStart(state, st, st === 'supply' ? fix : null);
+      if (!duel.job) { if (st !== 'supply' && !duel.steps.length) duel.verdict = null; continue; }
+    }
+    if (!trialStepJob(duel.job, CONFIG.forecast.sliceTicks)) continue;
+    const res = trialResult(duel.job);
+    const st = duel.job.step;
+    duel.job = null;
+    if (st === 'supply') { duel.supply = res; continue; }
+    if (duelBetter(duel.base, duel.supply, res)) { duel.verdict = st; duel.price = firePrice(state, st); duel.steps = []; return; }
+    if (!duel.steps.length) duel.verdict = null;
+  }
+}
+/** SL-042: the fire step to show before the supply step, with its price text, or null. */
+function duelAdvice() {
+  if (!duelFix() || !duel.verdict) return null;
+  return fireFirst(duel.verdict, duel.price);
+}
+
 function supplyPreview(st) {
   // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
   const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
   if (f) {
     const sstep = f.ok ? null : supplyStep(st, f);
-    const hint = f.ok ? FORECAST_OK_HINT : sstep?.text ?? null;
+    // SL-042: a fire step that saves more lives than more ammo comes first; the supply step moves behind „Details“.
+    const fire = f.ok ? null : duelAdvice();
+    const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? null;
     // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
-    const need = needBar(f.demand, sstep?.kind === 'chain' ? sstep.gain : 0);
+    const need = needBar(f.demand, sstep?.kind === 'chain' && !fire ? sstep.gain : 0);
     if (need) need.level = barLevel(f);
     // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
     if (f.lives > 0) {
@@ -1406,7 +1459,7 @@ function supplyPreview(st) {
       // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
       // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
       return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
-        cause: f.ok ? cause : null, detail: f.ok ? null : cause, hint: f.ok ? null : hint,
+        cause: f.ok ? cause : null, detail: f.ok ? null : fire ? `${cause} · ${sstep.text}` : cause, hint: f.ok ? null : hint,
         need, show: !f.ok && !!f.list?.length, forecast: true };
     }
     // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
