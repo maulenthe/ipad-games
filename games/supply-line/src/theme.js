@@ -41,6 +41,10 @@ export const THEME = {
   // --- Overlays ---------------------------------------------------------------
   netFill: 'rgba(127,191,154,0.09)',
   netRing: 'rgba(212,162,76,0.55)',
+  // SL-050 network view: depot links – idle (quiet), flowing (brass), locked by the player (grey, dashed).
+  link: 'rgba(212,162,76,0.30)',
+  linkFlow: '#d4a24c',
+  linkLocked: 'rgba(154,163,156,0.75)',
   valid: 'rgba(127,191,154,0.28)',
   validEdge: 'rgba(127,191,154,0.8)',
   range: 'rgba(241,237,228,0.10)',

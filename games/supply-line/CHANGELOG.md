@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.100.0 – 2026-12-03 · Lieferwege: Umweg und Sperre
+- **Träger weichen aus:** Ist ein Depot auf dem Weg ausgelastet, fahren die Träger über freie Depots – wenn der Umweg höchstens 2 Depots länger ist. Ein volles HQ in der Mitte bremst dein Netz also nicht mehr, wenn es einen Weg außen herum gibt.
+- **Verbindungen sperren:** In der Netz-Ansicht liegt in der Mitte jeder Verbindung zwischen zwei Depots ein Punkt. Ein Tipp sperrt die Verbindung (Schloss, graue Linie), die Träger nehmen dann einen anderen Weg. Ein zweiter Tipp gibt sie frei. Die einzige Verbindung zu einem Depot lässt sich nicht sperren.
+- **Die Netz-Ansicht zeigt, wo Güter fließen:** Verbindungen mit Verkehr leuchten in Messing und laufen in Fahrtrichtung, ruhige Verbindungen sind schwach.
+- Alte Spielstände laden ohne Sperren weiter. Die Balance der Karten 1–5 bleibt gleich.
+
 ## v0.99.1 – 2026-12-03 · Fehler: Englisch am Tor, neuer Kurs
 - Englisch: Der Alarm am Tor sagt „Enemies at the gate“ bzw. „Front breaking“, die Meldung beim Verfehlen der Herausforderung „Challenge missed: …“.
 - Neuer Kurs des Studios: Supply Line wächst jetzt in die Breite (mehr Karten, Netz-Gegner, neue Türme, schönere Optik). Die restlichen Politur-Punkte warten in einer eigenen Liste auf später.

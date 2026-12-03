@@ -142,6 +142,11 @@ const STEPS = {
     s.modifiers = [];
     return s;
   },
+  // v20 (v0.99) -> v21: SL-050 locked depot links. An old match has none.
+  20: (s) => {
+    s.locks ??= [];
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

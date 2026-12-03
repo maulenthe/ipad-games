@@ -1,6 +1,6 @@
 // Production, delivery requests over the depot network, throughput limits and carriers.
 import { CONFIG } from '../config.js';
-import { getNetwork, def, centerOf, depotStats } from './network.js';
+import { getNetwork, def, centerOf, depotStats, linkKey } from './network.js';
 import { recipeTime, capOf, hqCap } from './tech.js';
 import { kindOf } from './buildings.js';
 import { recordMade } from './stats.js';
@@ -132,11 +132,20 @@ export function send(state, src, dst, g) {
   if (a === undefined || z === undefined) return false;
   const route = net.route(a, z);
   if (!route) return false;
-  const depots = route.map((id) => net.depotById.get(id));
+  let depots = route.map((id) => net.depotById.get(id));
   const use = 1 / talentMul(state, 'carry'); // Feldbahn: a carrier brings 2 goods, a unit uses half a token
   let ok = true;
   for (const d of depots) if (d.tokens < use) { d.blocked = 1; ok = false; }
-  if (!ok) return false;
+  if (!ok) {
+    // SL-050 (Gesellschafter 03.12.): a busy depot on the way – the carrier takes a detour over free depots
+    // (also loading or unloading at another depot in reach), if it is at most `detourMax` depots longer.
+    const alt = L.detourMax > 0
+      ? net.detour(L.detourHomes ? net.homesOf(src) : [a], L.detourHomes ? net.homesOf(dst) : [z], (d) => d.tokens < use, route.length + L.detourMax)
+      : null;
+    if (!alt) return false;
+    depots = alt.map((id) => net.depotById.get(id));
+  }
+  noteFlow(state, depots);
   for (const d of depots) { d.tokens -= use; d.sent += use; }
   takeFrom(src, g);
   dst.incoming[g] = (dst.incoming[g] ?? 0) + 1;
@@ -155,6 +164,20 @@ export function send(state, src, dst, g) {
   state.carriers.push({ id: state.nextId++, good: g, to: dst.id, pts, len, d: 0 });
   state.stats.delivered += 1;
   return true;
+}
+
+// SL-050: links that carried goods lately (view only, not saved): state -> Map(linkKey -> sim time).
+const flows = new WeakMap();
+function noteFlow(state, depots) {
+  if (depots.length < 2) return;
+  let m = flows.get(state);
+  if (!m) { m = new Map(); flows.set(state, m); }
+  for (let i = 1; i < depots.length; i++) m.set(linkKey(depots[i - 1].id, depots[i].id), state.time);
+}
+/** SL-050: true if goods ran over this link within the last `L.flowSeconds` (network view). */
+export function linkFlowing(state, key) {
+  const at = flows.get(state)?.get(key);
+  return at !== undefined && state.time - at <= L.flowSeconds;
 }
 
 /** Cheapest source of good g for dst among `list` (online buildings that had g at dispatch start). */

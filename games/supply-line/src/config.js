@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.99.1',
+  version: '0.100.0',
 };
 
 export const CONFIG = {
@@ -308,6 +308,13 @@ export const CONFIG = {
     blockedHold: 2, // s – a depot stays marked as bottleneck this long after a refused delivery
     loadWarn: 0.5, // depot load colours: green below, yellow from here ...
     loadFull: 0.85, // ... red from here (or when deliveries were refused)
+    // SL-050 (Gesellschafter 03.12.): a carrier avoids a busy depot over free depots, at most this many depots longer.
+    detourMax: 2,
+    // Load or unload at another depot in reach, too (not only the nearest). Off: measured 03.12., it makes every bot of
+    // maps 1–5 clearly stronger (chain C no longer needed, long run 20 ♥) – the balance of maps 1–5 stays (CEO 21:30).
+    detourHomes: false,
+    flowSeconds: 1.5, // network view: a link counts as „flowing“ this long after goods ran over it
+    linkTapPx: 26, // network view: tap radius (screen px) of the lock chip in the middle of a link
   },
 
   // --- Buildings -----------------------------------------------------------

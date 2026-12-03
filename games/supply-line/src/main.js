@@ -9,7 +9,7 @@ import { factoryView } from './factoryview.js';
 import { offeredDepth } from './techview.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
-import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
+import { getNetwork, def, depotStats, centerOf, netRadius, linkHit } from './sim/network.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
@@ -65,6 +65,7 @@ let prevPhase = state.phase;
 let endShown = false;
 let endRecord = null; // record badge of the finished match (meta.best survives "Neue Partie")
 let netOverlay = false;
+let linkHintShown = false; // SL-050: the lock hint of the network view, once per visit
 let devOn = false; // developer overlay (menu)
 const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
 let crashed = false; // after an unexpected error: autosave paused until the player decides
@@ -520,7 +521,15 @@ const ui = createUI(document.getElementById('ui'), {
     const r = dispatch({ type: 'setService', id, mode });
     if (r.ok) ui.showToast(t('{hall}: {mode}', { hall: CONFIG.buildings.servicehall.name, mode: CONFIG.buildings.servicehall.service.modes[mode].name }));
   },
-  onToggleNet() { netOverlay = !netOverlay; if (netOverlay) frameNet(); },
+  onToggleNet() {
+    netOverlay = !netOverlay;
+    if (netOverlay) frameNet();
+    // SL-050: say once per visit how to lock a link (only when there is a link to lock).
+    if (netOverlay && !linkHintShown && getNetwork(state).links.length) {
+      linkHintShown = true;
+      ui.showToast(t('Tippe auf den Punkt zwischen zwei Depots, um die Verbindung zu sperren.'));
+    }
+  },
   /** Art 2026-11-30: tap on the warning line – the camera shows the tower, its panel gives the advice. */
   // Also the wave report: „Zeigen ›“ at the bottleneck goes to the tower that stood empty longest.
   onAlertTap(id) {
@@ -577,6 +586,19 @@ ui.setSpeed(speed);
 function tileAt(x, y) {
   const w = screenToWorld(cam, x, y);
   return { col: Math.floor(w.x / T), row: Math.floor(w.y / T) };
+}
+
+/**
+ * SL-050 (Gesellschafter 03.12.): in the network view a tap on the chip in the middle of a depot link locks or
+ * frees it. Returns true if the tap hit a link.
+ */
+function tapLink(x, y) {
+  const w = screenToWorld(cam, x, y);
+  const l = linkHit(getNetwork(state).links, w.x / T, w.y / T, CONFIG.logistics.linkTapPx / (T * cam.zoom));
+  if (!l) return false;
+  const r = dispatch({ type: 'lockLink', a: l.a.id, b: l.b.id, locked: !l.locked });
+  if (r.ok) ui.showToast(l.locked ? t('Verbindung frei') : t('Verbindung gesperrt – die Träger nehmen einen anderen Weg'));
+  return true;
 }
 
 function select(x, y) {
@@ -636,6 +658,7 @@ function confirmBuild() {
 attachInput(canvas, {
   onTap(x, y) {
     if (isOver(state)) return;
+    if (!tool && netOverlay && tapLink(x, y)) return;
     if (tool) {
       const { col, row } = tileAt(x, y);
       const t = buildTap(state, col, row);

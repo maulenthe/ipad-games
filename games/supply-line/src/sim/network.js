@@ -42,7 +42,31 @@ export function getNetwork(state) {
  * `extra` = { id, type, col, row, level }.
  */
 export function networkWith(state, extra) {
-  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId });
+  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId, locks: state.locks });
+}
+
+/** SL-050: middle of a link in tile units (where its lock chip sits). */
+export function linkMid(l) {
+  const a = centerOf(l.a);
+  const b = centerOf(l.b);
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+/** SL-050: the link whose middle lies nearest to point (x, y) within r tiles, or null. */
+export function linkHit(links, x, y, r) {
+  let best = null;
+  let bestD = r;
+  for (const l of links) {
+    const m = linkMid(l);
+    const d = Math.hypot(m.x - x, m.y - y);
+    if (d <= bestD) { best = l; bestD = d; }
+  }
+  return best;
+}
+
+/** SL-050: key of the link between depots a and b (ids), the same in both directions. */
+export function linkKey(a, b) {
+  return a < b ? `${a}-${b}` : `${b}-${a}`;
 }
 
 /** Map of a state for the river rule (test states without a known map: no rule). */
@@ -59,11 +83,18 @@ function buildNetwork(state) {
   const hqIdx = nodes.findIndex((n) => n.b.type === 'hq');
 
   // Adjacency: two depots are linked if one lies within the other's radius.
+  // SL-050: a link the player locked (state.locks) carries nothing; it is still listed for the network view.
+  const locks = new Set(state.locks ?? []);
   const adj = nodes.map(() => []);
+  const pairs = [];
   for (let i = 0; i < nodes.length; i++) {
     for (let j = i + 1; j < nodes.length; j++) {
       const d = Math.hypot(nodes[i].c.x - nodes[j].c.x, nodes[i].c.y - nodes[j].c.y);
-      if (d <= Math.max(nodes[i].r, nodes[j].r) + 1e-9 && clear(nodes[i].c, nodes[j].c)) { adj[i].push(j); adj[j].push(i); }
+      if (!(d <= Math.max(nodes[i].r, nodes[j].r) + 1e-9 && clear(nodes[i].c, nodes[j].c))) continue;
+      const key = linkKey(nodes[i].b.id, nodes[j].b.id);
+      const locked = locks.has(key);
+      pairs.push({ i, j, key, locked });
+      if (!locked) { adj[i].push(j); adj[j].push(i); }
     }
   }
   // Connected component of the HQ.
@@ -106,6 +137,45 @@ function buildNetwork(state) {
     if (home) homeOf.set(b.id, home.id);
   }
 
+  /** SL-050: every connected depot that may load or unload at building b (a depot itself: only b), nearest first. */
+  function homesOf(b) {
+    if (depotStats(b)) return connected[idxById.get(b.id)] ? [b.id] : [];
+    const c = centerOf(b);
+    return live.filter((n) => Math.hypot(n.c.x - c.x, n.c.y - c.y) <= n.r + 1e-9 && clear(n.c, c))
+      .sort((p, q) => Math.hypot(p.c.x - c.x, p.c.y - c.y) - Math.hypot(q.c.x - c.x, q.c.y - c.y) || p.b.id - q.b.id)
+      .map((n) => n.b.id);
+  }
+
+  /**
+   * SL-050 detour: shortest depot chain from any of `starts` to any of `ends` (depot ids) that uses no depot
+   * for which `skip(depot)` is true and has at most `maxLen` depots. Deterministic (BFS in adjacency order), or null.
+   */
+  function detour(starts, ends, skip, maxLen) {
+    const goal = new Set(ends);
+    const prev = new Array(nodes.length).fill(-2);
+    const dist = new Array(nodes.length).fill(0);
+    const queue = [];
+    for (const id of starts) {
+      const i = idxById.get(id);
+      if (i === undefined || !connected[i] || prev[i] !== -2 || skip(nodes[i].b)) continue;
+      prev[i] = -1; dist[i] = 1; queue.push(i);
+    }
+    for (let q = 0; q < queue.length; q++) {
+      const i = queue[q];
+      if (goal.has(nodes[i].b.id)) {
+        const out = [];
+        for (let k = i; k >= 0; k = prev[k]) out.push(nodes[k].b.id);
+        return out.reverse();
+      }
+      if (dist[i] >= maxLen) continue;
+      for (const j of adj[i]) {
+        if (prev[j] !== -2 || !connected[j] || skip(nodes[j].b)) continue;
+        prev[j] = i; dist[j] = dist[i] + 1; queue.push(j);
+      }
+    }
+    return null;
+  }
+
   const routeCache = new Map();
   /** Depot ids from depot a to depot b (inclusive) via BFS, or null. */
   function route(aId, bId) {
@@ -140,7 +210,12 @@ function buildNetwork(state) {
     depotAt,
     covered,
     homeOf,
+    homesOf,
     online: (b) => homeOf.has(b.id),
     route,
+    detour,
+    /** SL-050: links between depots (at least one end in the network): { a, b, key, locked }. */
+    links: pairs.filter((p) => connected[p.i] || connected[p.j])
+      .map((p) => ({ a: nodes[p.i].b, b: nodes[p.j].b, key: p.key, locked: p.locked })),
   };
 }

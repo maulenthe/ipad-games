@@ -4,8 +4,8 @@ import { THEME } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
-import { getNetwork, def, centerOf, netRadius } from './sim/network.js';
-import { carrierPos, depotLoadLevel } from './sim/logistics.js';
+import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
+import { carrierPos, depotLoadLevel, linkFlowing } from './sim/logistics.js';
 import { capOf, terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, towerRange } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
@@ -1327,6 +1327,7 @@ export function createRenderer(canvas) {
       ctx.stroke();
     }
     ctx.setLineDash([]);
+    drawLinks(state, net, T, view.now ?? 0);
     if (!view.valid) {
       for (const d of net.depots) {
         const s = def(d.type).size * T;
@@ -1351,6 +1352,49 @@ export function createRenderer(canvas) {
         }
       }
     }
+  }
+
+  /**
+   * SL-050 (Gesellschafter 03.12.): the links between depots – which ways carry goods right now (brass, moving dashes),
+   * which are idle (quiet) and which the player locked (grey, dashed). The tap chips follow in drawLinkChips.
+   */
+  function drawLinks(state, net, T, now) {
+    const px = 1 / zoomNow;
+    for (const l of net.links) {
+      const a = centerOf(l.a);
+      const b = centerOf(l.b);
+      const flow = !l.locked && linkFlowing(state, l.key);
+      ctx.strokeStyle = l.locked ? THEME.linkLocked : flow ? THEME.linkFlow : THEME.link;
+      ctx.lineWidth = (flow ? 3 : 2) * px;
+      ctx.setLineDash(l.locked ? [6 * px, 6 * px] : flow ? [10 * px, 8 * px] : []);
+      ctx.lineDashOffset = flow ? -(now * 24 * px) % (18 * px) : 0;
+      ctx.beginPath(); ctx.moveTo(a.x * T, a.y * T); ctx.lineTo(b.x * T, b.y * T); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+  }
+
+  /** SL-050: tap chip in the middle of every link, above the buildings (network view, not while building). */
+  function drawLinkChips(net, T) {
+    const px = 1 / zoomNow;
+    for (const l of net.links) {
+      const m = linkMid(l);
+      const r = (l.locked ? 11 : 7) * px;
+      ctx.fillStyle = THEME.panelSolid;
+      ctx.strokeStyle = l.locked ? THEME.linkLocked : THEME.brass;
+      ctx.lineWidth = 1.5 * px;
+      ctx.beginPath(); ctx.arc(m.x * T, m.y * T, r, 0, TAU); ctx.fill(); ctx.stroke();
+      if (l.locked) lockGlyph(m.x * T, m.y * T, 10 * px, THEME.steam);
+    }
+  }
+
+  /** SL-050: a small padlock (body + shackle), s = height in canvas px. */
+  function lockGlyph(cx, cy, s, color) {
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = s * 0.16;
+    ctx.beginPath(); ctx.arc(cx, cy - s * 0.12, s * 0.24, Math.PI, 0); ctx.stroke();
+    ctx.fillRect(cx - s * 0.36, cy - s * 0.1, s * 0.72, s * 0.52);
   }
 
   function towerAim(b, dt) {
@@ -2071,6 +2115,7 @@ export function createRenderer(canvas) {
     drawGhost(view.ghost, T, time);
     drawFront(state, view.front, T, now, map);
     drawCarriers(state, T);
+    if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
     drawPuddles(state, T, now);
     drawMines(state, T, now);
     drawEnemies(state, T, time);

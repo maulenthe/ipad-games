@@ -13,7 +13,7 @@ import { stepLearn } from './learn.js';
 import { talentAdd } from './talents.js';
 import { applyModifiers, modMul } from './modifiers.js';
 
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -54,6 +54,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     lastBonus: 0,
     buildings: [],
     carriers: [],
+    locks: [], // SL-050: locked depot links („3-7“), see sim/network.js
     enemies: [],
     shells: [], // mortar shells in flight
     mines: [], // sticky mines on the path

@@ -11,7 +11,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **KURSWECHSEL (Gesellschafter, 03.12., 21:30): Breite vor Politur.** Zielbild und Phasen in `VISION.md` §0. Politur-Befunde (U6–U9, QA, Art) stehen in `POLISH.md` (Phase 3). Neues gleich nach `STANDARDS.md` §4a.
 > **Phase 1 – Reihenfolge (je Session ein großes Inhaltspaket, neue Ideen zuerst als Probe auf einer Karte):**
-> 1. **SL-050 Lieferwege:** Umweg über Depots, wenn das HQ voll ist; Verbindung sperren (Tap auf eine Verbindung); dazu „Netz verständlich“ Teil 1 (Lücke zeigen) und Teil 2 (Lieferweg beim Antippen). Aufträge in `FEEDBACK.md` vom 03.12., 20:00.
+> 1. **SL-050 Lieferwege:** Scheibe 1 erledigt in v0.100.0 (Umweg, Sperre, Fluss in der Netz-Ansicht). **Nächste Scheibe:** „Netz verständlich“ Teil 1 (Lücke zeigen: gestrichelte Linie zum nächsten Netzpunkt, „Kein Weg zum HQ – baue ein Depot hier“ mit Geistbild) und Teil 2 (Lieferweg beim Antippen, ein Grund). Offen als Probe: `CONFIG.logistics.detourHomes` (auch an einem anderen Depot in Reichweite laden) – macht alle Bots der Karten 1–5 deutlich stärker, daher aus.
+> **Stand v0.100.0:** `network.js`: `links` ({ a, b, key, locked }), `homesOf(b)`, `detour(starts, ends, skip, maxLen)` (BFS, deterministisch), `linkKey`, `linkMid`, `linkHit`; Sperren in `state.locks` (SAVE_VERSION 21, Migration 20 → 21), Aktion `lockLink` (lehnt ab, wenn ein Depot aus dem Netz fiele; Abriss entfernt Sperren). `logistics.send` nimmt bei vollem Depot `net.detour` (nur Start-/Ziel-Depot wie bisher, `detourHomes: false`), `linkFlowing` (WeakMap, nicht gespeichert). `render.js`: `drawLinks` (unter den Gebäuden), `drawLinkChips` (darüber, nur Netz-Ansicht). `main.js`: `tapLink`, Hinweis einmal je Besuch. Test `delivery-routes.test.js`.
 > 2. **SL-051 Kapitel II, Karte 6 als Probe** (Bergpass mit Seilbahn, eigenes Biom nach `ART.md`), danach Karten 7–10 (Auftrag „Kampagne II“). Je Karte Bot-Test.
 > 3. **SL-052 Netz-Gegner – Probe Saboteur** auf einer Karte von Kapitel II, dann Sappeur und Störsender.
 > 4. **SL-053 Türme mit Charakter:** Veteranen-Ränge, Verbund-Bonus, Kette E + neuer Turm (Kapitel II).
@@ -319,6 +320,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- SL-050 Lieferwege, Scheibe 1: Umweg um ausgelastete Depots (≤ 2 Depots länger), Verbindungen in der Netz-Ansicht sperren, fließende Verbindungen sichtbar. (v0.100.0)
 - Fehler: englische Reste (Alarm am Tor, „Herausforderung verfehlt“); Kurswechsel übertragen (VISION §0, SL-050–054, `POLISH.md`). (v0.99.1)
 - UX-Pass U5 Turm-Panel auf das Nötige: je Pfad Knopf mit Preis, Wert vorher → nachher, eine Zeile „Wirkung“; „je Gold“ entfernt; Zusatzwerte und Kettenbedarf hinter „Details“; beide Spalten gleich, voller Turmname, „Vorrang“ in den Details. (v0.99.0)
 - Fehler: Endfenster ohne Weg ins Hauptmenü – jetzt „Zum Hauptmenü“ nach Sieg, Niederlage und Endlos-Ende, keine Schleife über „Kampagne“. (v0.98.1)

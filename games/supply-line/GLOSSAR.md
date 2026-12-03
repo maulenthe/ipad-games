@@ -62,6 +62,8 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Netzradius** | Network radius | Reichweite eines Depots oder des HQ in Feldern. | Radius (allein nur in Infozeilen) |
 | **Nachschub** | Supply | Der Fluss von Gütern zu Gebäuden über das Netz. | Versorgung, Logistik (im Spieltext) |
 | **Lieferung** | Delivery | Ein Gut unterwegs. Sichtbar als farbiger Punkt. | Drohne, Karren, Paket |
+| **Verbindung** | Link | Linie zwischen zwei Depots, über die Träger fahren. In der Netz-Ansicht sperrbar (SL-050). | Kante, Strecke |
+| **Umweg** | Detour | Ist ein Depot auf dem Weg ausgelastet, fährt der Träger über freie Depots (höchstens 2 Depots länger). | Ausweichroute |
 | **Durchsatz** | Throughput | Lieferungen pro Sekunde, die ein Depot schafft. | Kapazität, Bandbreite |
 | **Auslastung** | Load | Genutzter Anteil des Durchsatzes in %. | Last |
 | **Engpass** | Bottleneck | Ein Depot schafft nicht alle Lieferungen. Anzeige rot. | Stau |

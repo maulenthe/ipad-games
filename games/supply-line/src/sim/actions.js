@@ -3,7 +3,7 @@
 import { CONFIG } from '../config.js';
 import { t } from '../i18n.js';
 import { checkPlacement, makeBuilding, buildingAt } from './buildings.js';
-import { def } from './network.js';
+import { def, getNetwork, linkKey } from './network.js';
 import { startWave, continueEndless } from './waves.js';
 import { research, checkDepotUpgrade, nextDepotStage } from './tech.js';
 import { upgradeTower } from './towers.js';
@@ -57,6 +57,8 @@ function runAction(state, action) {
       const refund = refundFor(b, state);
       state.gold += refund;
       state.buildings.splice(state.buildings.indexOf(b), 1);
+      // SL-050: locks of its links go with the building.
+      if (state.locks?.length) state.locks = state.locks.filter((k) => !k.split('-').includes(String(b.id)));
       state.netRev += 1;
       return { ok: true, refund };
     }
@@ -117,7 +119,35 @@ function runAction(state, action) {
       b.prio = !!action.high;
       return { ok: true };
     }
+    case 'lockLink':
+      return lockLink(state, action.a, action.b, !!action.locked);
     default:
       return { ok: false, reason: t('Unbekannte Aktion: {type}', { type: action.type }) };
   }
+}
+
+/**
+ * SL-050 (Gesellschafter 03.12.): lock or free the link between depots a and b (network view). A locked link
+ * carries nothing, so the carriers take another way. A lock that would cut a depot off the HQ is refused.
+ */
+function lockLink(state, a, b, locked) {
+  const key = linkKey(a, b);
+  const link = getNetwork(state).links.find((l) => l.key === key);
+  if (!link) return { ok: false, reason: t('Hier ist keine Verbindung') };
+  state.locks ??= [];
+  if (!locked) {
+    state.locks = state.locks.filter((k) => k !== key);
+    state.netRev += 1;
+    return { ok: true };
+  }
+  if (state.locks.includes(key)) return { ok: true };
+  const before = getNetwork(state).depots.length;
+  state.locks.push(key);
+  state.netRev += 1;
+  if (getNetwork(state).depots.length < before) {
+    state.locks.pop();
+    state.netRev += 1;
+    return { ok: false, reason: t('Das ist der einzige Weg – sonst fällt ein Depot aus dem Netz') };
+  }
+  return { ok: true };
 }
