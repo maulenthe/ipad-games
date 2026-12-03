@@ -133,3 +133,14 @@ export function talentBadge(talents) {
   const icon = Object.keys(n).reduce((a, b) => (n[b] > n[a] ? b : a));
   return { count: list.length, icon };
 }
+
+/**
+ * Clean-Pass (Art 2026-12-03): the head of the Kommandant window says the TP number once – what the player may
+ * still set. The bar behind it shows spent/total without a number. → { text, tone: 'free' | 'done' | 'none' }.
+ */
+export function tpHead(points, spent) {
+  const free = points - spent;
+  if (!points) return { text: t('Hol Sterne in der Kampagne'), tone: 'none' };
+  if (free > 0) return { text: t('{n} TP frei', { n: free }), tone: 'free' };
+  return { text: t('Alle {n} TP verteilt', { n: points }), tone: 'done' };
+}

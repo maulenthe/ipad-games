@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.84.3 – 2026-12-03 · Grenz-Chip am Rand, Kommandant mit einer Zahl
+- **Die Grenze der Herausforderung verdeckt das Icon nicht mehr:** Der Chip „0 / 8 ★“ sitzt mittig auf der oberen Kante der Bau-Karte. Icon, Name und Preis bleiben frei. Am Limit bleibt er rot.
+- **Der Kommandant sagt die Talentpunkte einmal:** „6 TP frei“ in Messing, dahinter der Balken. Alles verteilt: „Alle 6 TP verteilt“ (grau). Ohne Sterne: „Hol Sterne in der Kampagne“.
+
 ## v0.84.2 – 2026-12-03 · Bauleiste: nur, was du jetzt bauen kannst
 - **Die Bauleiste zeigt nur Bauten, die du jetzt bauen kannst.** Gesperrte Bauten („⚗ Forschung“) stehen nicht mehr in der Leiste. Was eine Forschung freischaltet, steht im Fenster „Forschung“ beim Knoten.
 - **Ab Karte 2 wieder eine Reihe ohne Reiter:** In der Messingküste stehen Sägewerk, Werkstatt, Armbrust, Depot und Labor nebeneinander. Jede Armbrust kostet einen Tipp.

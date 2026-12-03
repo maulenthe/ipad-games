@@ -8,7 +8,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards } from './campaign.js';
-import { nodeMark } from './commander.js';
+import { nodeMark, tpHead } from './commander.js';
 import { previewSummary, previewRow, coverGoldText, coverStep } from './wavebar.js';
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
@@ -1693,11 +1693,12 @@ export function createUI(root, handlers) {
     function render(msg = '') {
       const m = handlers.commanderModel();
       const pct = m.points ? Math.round((m.spent / m.points) * 100) : 0;
+      // Clean-Pass (Art 2026-12-03): one statement – the TP still free; the bar shows spent/total without a number.
+      const tp = tpHead(m.points, m.spent);
       head.replaceChildren(
         el('div', { class: 'cmd-tp' },
-          el('b', {}, t('TP: {spent} von {points} verteilt', { spent: m.spent, points: m.points })),
-          el('span', { class: 'cmd-bar', 'aria-hidden': 'true' }, el('i', { style: `width:${pct}%` })),
-          el('span', { class: 'muted' }, m.free > 0 ? t('{n} frei', { n: m.free }) : m.points ? t('alle verteilt') : t('Hol Sterne in der Kampagne'))),
+          el('b', { class: tp.tone }, tp.text),
+          m.points ? el('span', { class: 'cmd-bar', 'aria-hidden': 'true' }, el('i', { style: `width:${pct}%` })) : ''),
         reset);
       reset.disabled = m.spent === 0;
       // Art 2026-12-02: each branch has its colour (--branch): head bar, line through the nodes, borders.

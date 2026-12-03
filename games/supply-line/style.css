@@ -231,10 +231,12 @@ textarea {
 .build-btn.poor .icon { opacity: .5; }
 .build-btn.hidden { display: none; }
 .build-btn.absent { display: none; }
-/* QA 2026-12-01: challenge limit on the card, top right; red at the limit (the next one costs the third star). */
+/* QA 2026-12-01: challenge limit on the card; red at the limit (the next one costs the third star).
+   Art 2026-12-03 (Clean-Pass): the chip sits centred on the top edge, half outside – icon, name and price stay free. */
 .build-btn { position: relative; }
-.build-btn .blim { position: absolute; top: 3px; right: 4px; padding: 1px 5px; border-radius: 8px; background: var(--ink); color: var(--gold);
-  font: 700 11px var(--font); font-variant-numeric: tabular-nums; line-height: 15px; pointer-events: none; }
+.build-btn .blim { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); height: 16px; padding: 0 6px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--ink); color: var(--gold); white-space: nowrap;
+  font: 700 11px var(--font); font-variant-numeric: tabular-nums; line-height: 14px; pointer-events: none; }
 .build-btn .blim.hidden { display: none; }
 .build-btn.at-limit .blim { background: var(--danger); color: var(--ink); }
 .build-btn.at-limit { border-color: var(--danger); }
@@ -1170,7 +1172,8 @@ textarea {
 .panel.cmd > .muted { margin: 0 0 8px; font-size: 14px; }
 .cmd-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
 .cmd-tp { display: flex; align-items: center; gap: 12px; font-size: 16px; font-variant-numeric: tabular-nums; }
-.cmd-tp .muted { font-size: 14px; }
+.cmd-tp b.free { color: var(--brass); font-weight: 600; }
+.cmd-tp b.done, .cmd-tp b.none { color: var(--muted); font-weight: 600; }
 .cmd-bar { display: inline-block; width: 160px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .cmd-bar i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
 .cmd-tree { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
