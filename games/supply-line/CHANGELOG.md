@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.81.0 – 2026-12-03 · Herausforderungen in der Simulation (Codex #88)
+- Die Simulation unterstützt sechs optionale Herausforderungen, darunter knappere Rohstoffe und kürzere Baupausen. Die Auswahl im Spielmenü folgt.
+
 ## v0.80.5 – 2026-12-03 · Bauleiste in einer Reihe
 - **Ein Tap pro Bau:** Solange du höchstens 6 Bauten bauen kannst (im Kohlental die ganze Karte), stehen alle in einer Reihe – ohne Reiter. Ein dünner Strich trennt Rohstoffe, Verarbeitung, Türme und Netz. Ab 7 Bauten kommen die Reiter zurück.
 - Das Tutorial sagt nur noch „Tippe auf „Werkstatt““ – ohne „Tippe auf „Verarbeitung““ davor. Die Tutorial-Karte steht etwas höher, damit sie die breitere Bauleiste nicht berührt.
