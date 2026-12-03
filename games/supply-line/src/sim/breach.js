@@ -351,6 +351,8 @@ export function breachReport(state, needs = null) {
     return {
       ...base, reason: 'ammo', icon: 'depot', title: 'Durchbruch: leere Türme',
       text: `${head} Dein Nachschub kam zu langsam an. ${B.slowFix}`,
+      // QA 2026-12-03: netplan.breachStep replaces the general step with the one of the warning (dryStep).
+      slow: { tower: g?.tower ?? null, head },
     };
   }
   // QA 2026-12-01: at the tower limit of the challenge the advice never asks for more towers.

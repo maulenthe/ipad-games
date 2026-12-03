@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.78.16 – 2026-12-03 · Ein Rat für ein Problem
+- **Warnung und Niederlage sagen dasselbe:** Sagt die Warnung in der Welle „Netz zu langsam … Baue das HQ aus“, sagt das Fenster „Niederlage“ jetzt auch „Durchbruch: Netz zu langsam … Baue das HQ aus.“ (vorher: „Baue ein Depot nahe den leeren Türmen“). Gleiches gilt für ein Depot.
+- **Auf der Karte zeigen:** Nach der Niederlage hat das HQ (oder Depot), das du ausbauen sollst, einen roten Ring mit Warnzeichen – wie in der Welle.
+
 ## v0.78.15 – 2026-12-03 · Clean-Pass: Forschung
 - **Jede Zahl einmal:** Ein Knoten zeigt nur seinen Preis („120 FP“). In Messing kannst du ihn bezahlen, in Grau noch nicht. Was fehlt, steht nur auf dem Knopf: „Noch 108 FP“. Der Chip „Zu wenig FP“ und die Zeile „Dir fehlen …“ sind weg.
 - **Alle Knoten gleich gebaut:** Kreis, Name, eine Preis-Zeile. Erforscht = grüner Kreis mit Häkchen, ohne Preis. Gesperrt = blasser Kreis mit Schloss (kein gestrichelter Rand mehr). Der gewählte Knoten hat einen Messing-Ring statt einer Karte.

@@ -42,7 +42,7 @@ import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterV
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
-import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice, supplyStep, depotSpotFor } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyAdvice, supplyStep, depotSpotFor, breachStep } from './netplan.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -1628,7 +1628,7 @@ function lostWaveNeeds() {
 
 function breachView() {
   if (state.phase !== 'lost') return null;
-  if (breach?.of !== state) breach = { of: state, ...breachReport(state, lostWaveNeeds()) };
+  if (breach?.of !== state) breach = { of: state, ...breachStep(state, breachReport(state, lostWaveNeeds())) };
   return breach;
 }
 

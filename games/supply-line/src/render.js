@@ -2254,6 +2254,15 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.arc(cx, cy, sz * (0.62 + 0.06 * pulse), 0, Math.PI * 2); ctx.stroke();
       }
     }
+    // QA 2026-12-03: the node the advice names („Baue das HQ aus“) gets the same ring as a busy node on a route.
+    const node = br.node != null ? state.buildings.find((b) => b.id === br.node) : null;
+    if (node) {
+      const c = centerOf(node);
+      ctx.strokeStyle = THEME.load.full;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(c.x * T, c.y * T, T * (0.6 + 0.08 * pulse) * CONFIG.buildings[node.type].size, 0, Math.PI * 2); ctx.stroke();
+      warnIcon(c.x * T + T * 0.45 * CONFIG.buildings[node.type].size, c.y * T - T * 0.5 * CONFIG.buildings[node.type].size, THEME.load.full);
+    }
     const gx = br.gate.x * T;
     const gy = br.gate.y * T;
     ctx.strokeStyle = THEME.danger;

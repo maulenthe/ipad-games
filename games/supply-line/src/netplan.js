@@ -390,10 +390,29 @@ export function dryStep(state, type, ids = [], offline = false) {
   if (node && /^Höchste Stufe/.test(checkDepotUpgrade(state, node).reason ?? '')) node = null;
   if (node) {
     const who = nodeArticle(node);
-    return { kind: 'node', act: `Baue ${who} aus`, text: `Der Vorrat ist da, aber ${who} liefert zu langsam. Baue ${who} aus.` };
+    return { kind: 'node', act: `Baue ${who} aus`, text: `Der Vorrat ist da, aber ${who} liefert zu langsam. Baue ${who} aus.`, node: node.id };
   }
   if (deliveryStuck(state, type)) return { kind: 'net', act: ACT_NET, text: SLOW_NET_TEXT };
   return null;
+}
+
+/**
+ * QA 2026-12-03 (Kohlental W12): one problem, one step – in the wave and after the defeat. A defeat by empty towers
+ * whose chain made enough („Nachschub kam zu langsam“) takes the step of the warning (dryStep): „Baue das HQ aus“
+ * and the node to mark on the map (`node`), or a depot near the towers. Other reports stay as they are.
+ */
+export function breachStep(state, report) {
+  if (!report?.slow?.tower) return report;
+  const step = dryStep(state, report.slow.tower, report.empty);
+  if (!step || step.kind === 'net') return report;
+  const node = step.node != null ? state.buildings.find((b) => b.id === step.node) : null;
+  return {
+    ...report,
+    title: step.kind === 'node' ? 'Durchbruch: Netz zu langsam' : report.title,
+    icon: node ? node.type : report.icon,
+    text: `${report.slow.head} ${step.text}`,
+    node: node ? node.id : null,
+  };
 }
 
 /**
