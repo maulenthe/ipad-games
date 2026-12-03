@@ -9,7 +9,7 @@ import { buildLimit } from './sim/challenge.js';
 import { checkPlacement, isAvailable } from './sim/buildings.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock } from './sim/learn.js';
-import { terrainUnused, checkDepotUpgrade } from './sim/tech.js';
+import { terrainUnused, checkDepotUpgrade, capOf } from './sim/tech.js';
 import { ammoBalance, fixAdvice, missingLink, linkAdvice } from './sim/supply.js';
 
 const P = CONFIG.netplan;
@@ -315,7 +315,57 @@ export function withResearch(state, node, text) {
   return `${text} · ${lab ? t('erforsche zuerst „{name}“', { name }) : t('baue zuerst ein Labor und erforsche „{name}“', { name })}`;
 }
 
-/** supplyAdvice with its kind: { kind: 'link'|'chain'|'node'|'fair'|'depot', text } or null. */
+/**
+ * Erstspieler-Pass (CEO 2026-12-03): what the node upgrade still needs – { tech, lab } (lab: a lab stands) or null
+ * when the upgrade is not locked by research.
+ */
+export function researchNeed(state, node) {
+  const c = node ? checkDepotUpgrade(state, node) : null;
+  if (!c || c.ok || c.rule !== 'tech') return null;
+  return { tech: c.tech, lab: state.buildings.some((b) => b.type === 'lab') };
+}
+
+/**
+ * Erstspieler-Pass (CEO 2026-12-03, Kohlental W11–W13): „Kurz leer“ said „rufe, wenn die Türme voll sind“ without
+ * showing when. Fill of the towers `ids` ([id]) as a share 0..1 of their ammo store (null without towers).
+ */
+export function towerFill(state, ids) {
+  let have = 0;
+  let cap = 0;
+  for (const id of ids) {
+    const b = state.buildings.find((x) => x.id === id);
+    const tw = b && def(b.type).tower;
+    if (!tw) continue;
+    const c = capOf(state, b, tw.ammo);
+    have += Math.min(c, b.input?.[tw.ammo] ?? 0);
+    cap += c;
+  }
+  return cap > 0 ? have / cap : null;
+}
+
+/** The text of the „fair“ step with the fill of the dry towers: „… zu 64 % voll · rufe bei 100 %“. */
+export function fairText(share) {
+  if (share == null) return t('Kurz leer: rufe, wenn die Türme voll sind');
+  const p = Math.floor(100 * share + 1e-9);
+  return p >= 100 ? t('Türme voll · rufe jetzt die Welle') : t('Kurz leer: Türme zu {p} % voll · rufe bei 100 %', { p });
+}
+
+/**
+ * Erstspieler-Pass (CEO 2026-12-03): where a tap on the advice of the preview leads. { kind, label, id?, tech? }:
+ * 'lab' (no lab yet: pick the lab to build), 'tech' (open research at the node), 'node' (select the HQ/depot – its
+ * panel shows the upgrade), else 'towers' (mark the dry towers, as before).
+ */
+export function stepTarget(state, step) {
+  if (step?.kind === 'node' && step.node) {
+    const need = researchNeed(state, step.node);
+    if (need && !need.lab) return { kind: 'lab', label: t('Labor ›'), tech: need.tech };
+    if (need) return { kind: 'tech', label: t('Forschung ›'), tech: need.tech };
+    return { kind: 'node', label: t('{name} ›', { name: nodeName(step.node) }), id: step.node.id };
+  }
+  return { kind: 'towers', label: t('Zeigen ›') };
+}
+
+/** supplyAdvice with its kind: { kind: 'link'|'chain'|'node'|'fair'|'depot', text, node? } or null. */
 export function supplyStep(state, check) {
   if (!check || check.ok) return null;
   // QA 2026-12-02: the forecast measured the wave's demand with full supply – more than the chain makes means more
@@ -335,12 +385,13 @@ export function supplyStep(state, check) {
   const b = check.id != null ? state.buildings.find((x) => x.id === check.id) : null;
   const sr = b ? supplyRoute(state, b) : null;
   const st = sr ? supplyText(sr) : null;
-  if (st?.bottleneck) return { kind: 'node', text: withResearch(state, sr.bottleneck, st.bottleneck) };
+  if (st?.bottleneck) return { kind: 'node', node: sr.bottleneck, text: withResearch(state, sr.bottleneck, st.bottleneck) };
   // Nothing measured: a short gap is mostly new towers still filling up; a long one is a long way.
-  if (check.level === 'fair') return { kind: 'fair', text: t('Kurz leer: rufe, wenn die Türme voll sind') };
+  // Erstspieler-Pass: the text shows how full the dry towers are now („zu 64 % voll · rufe bei 100 %“).
+  if (check.level === 'fair') return { kind: 'fair', text: fairText(check.list?.length ? towerFill(state, check.list.map((x) => x.id)) : null) };
   // SL-041: a tower next to its node has no long way – a depot there changes nothing, a larger node does.
   const home = b ? homeNode(state, b) : null;
-  if (home) return { kind: 'node', text: withResearch(state, home, t('{name} liefert zu langsam · {name} ausbauen', { name: nodeName(home) })) };
+  if (home) return { kind: 'node', node: home, text: withResearch(state, home, t('{name} liefert zu langsam · {name} ausbauen', { name: nodeName(home) })) };
   return { kind: 'depot', text: depotAdvice(state) };
 }
 

@@ -2640,7 +2640,8 @@ export function createUI(root, handlers) {
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show
           ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': t('Leere Türme zeigen'), onclick: () => handlers.onSupplyTap?.() },
-            el('b', {}, supply.text), el('span', { class: 'sgo' }, t('Zeigen ›')),
+            // Erstspieler-Pass (CEO 03.12.): the word names where the tap leads („Labor ›“, „Forschung ›“, „HQ ›“).
+            el('b', {}, supply.text), el('span', { class: 'sgo' }, supply.go ?? t('Zeigen ›')),
             // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
             ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
             ...(supply.need ? [needBarEl(supply.need)] : []),
@@ -2658,6 +2659,8 @@ export function createUI(root, handlers) {
     },
     /** UX-Pass U3/U4: opens the wave preview (the one place of the diagnosis). */
     openPreview() { previewOpen = true; syncMini(); },
+    /** Erstspieler-Pass (CEO 2026-12-03): research opens at node `id` (a tap on the preview advice). */
+    openResearch(id) { openTech(id); },
     /** UX-Pass U4: true while the preview is open (tests, screen check). */
     previewIsOpen() { return previewOpen; },
     /** Tutorial: the wave button is dimmed (still tappable) before the step that asks for it. */
