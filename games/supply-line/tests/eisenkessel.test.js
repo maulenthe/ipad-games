@@ -17,6 +17,7 @@ const towersOf = (s) => s.buildings.filter((b) => CONFIG.buildings[b.type].tower
 
 test('Eisenkessel ends chapter I: two fronts and two gates', () => {
   assert.equal(CONFIG.campaign.order[4], K5);
+  assert.equal(CONFIG.campaign.order[5], 'bergpass');
   assert.ok(CONFIG.campaign.order.length > 5, 'chapter II follows');
   const m = getMap(K5);
   assert.equal(m.routes.length, 2);

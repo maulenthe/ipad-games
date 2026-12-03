@@ -1,3 +1,4 @@
+import { CHAPTER_2_EN } from '../maps-chapter2.js';
 import { CHAPTER_2B_EN } from '../maps-chapter2b.js';
 
 // English texts (CEO 2026-12-03, App Store: German and English). German stays the source.
@@ -242,6 +243,7 @@ export const EN = {
     campaign: { endlessGoal: { base: 'Record: wave {n}', beaten: 'New record: wave {n}',
       toast: 'Endless: the waves keep growing. Beat your record: wave {n}.' } },
     maps: {
+      ...CHAPTER_2_EN,
       ...CHAPTER_2B_EN,
       kohlental: { wonTip: 'Coal Vale holds. Your supply never broke off completely.', name: 'Coal Vale', blurb: 'A long path, plenty of forest near the HQ. Good for your first match.',
         where: { forest: 'right of the HQ', chainB: 'Build depots to the ore and coal in the middle of the map.', chainC: 'The oil well lies at the right edge of the map. Build depots up to it.', chainD: 'The copper vein lies bottom left. The coil works also needs coal.' },
