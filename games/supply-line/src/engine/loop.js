@@ -9,6 +9,14 @@ export function simSpeed(speed, phase, buildMax) {
   return phase === 'build' && speed > buildMax ? buildMax : speed;
 }
 
+/**
+ * QA 2026-12-03 (Eisenkessel W8): speed after the main menu closes. During a wave the player first sees the
+ * situation (pause); in the build phase the match runs at 1×.
+ */
+export function resumeSpeed(phase, pausedPhases) {
+  return pausedPhases.includes(phase) ? 0 : 1;
+}
+
 // An exception in update/render never kills the loop: it is passed to onError and the frame is skipped.
 export function createLoop({ tickRate, update, render, getSpeed, onError }) {
   const dt = 1 / tickRate;

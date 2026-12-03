@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.78.11 – 2026-12-03 · Weiterspielen mit Pause
+- **Erst schauen, dann spielen:** Tippst du mitten in einer Welle auf „Weiterspielen“ (nach dem Neuladen oder aus dem Hauptmenü), steht das Spiel zuerst auf Pause. Ein Hinweis sagt: „Pausiert – tippe auf 1×, um weiterzuspielen“. In der Bauphase läuft das Spiel wie bisher mit 1× weiter.
+
 ## v0.78.10 – 2026-12-03 · Endlos mit Ziel
 - **Ein Ziel nach dem Sieg:** Spielst du nach dem Sieg Endlos weiter, zeigt die Kopfleiste statt der Kampagnen-Sterne deinen Rekord: „Rekord: Welle 15“. Hältst du eine Welle mehr, wird daraus in Gold „Neuer Rekord: Welle 16“ – und wächst mit jeder Welle.
 - **Hinweis bleibt stehen:** Beim Start von Endlos nennt der Hinweis den Rekord, den du schlagen sollst. Der Tempo-Hinweis „Bauphase läuft mit 1×“ überschreibt ihn nicht mehr.

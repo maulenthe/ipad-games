@@ -4,7 +4,7 @@
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.78.10',
+  version: '0.78.11',
 };
 
 export const CONFIG = {
@@ -13,6 +13,9 @@ export const CONFIG = {
     speeds: [0, 1, 2, 3],
     buildSpeedMax: 1, // QA 2026-12-02: the build phase runs at most at this speed (2×/3× only in the wave)
     buildSpeedNote: 'Bauphase läuft mit 1×. Die Welle läuft wieder mit {n}×.',
+    // QA 2026-12-03 (Eisenkessel W8): back from the main menu or a reload during a wave, the match waits in pause.
+    resumePausedPhases: ['wave'],
+    pausedNote: 'Pausiert – tippe auf 1×, um weiterzuspielen',
     maxFx: 160, // cap for short-lived visual effects kept in state
   },
   world: {

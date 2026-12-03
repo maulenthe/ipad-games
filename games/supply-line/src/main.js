@@ -11,7 +11,7 @@ import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTale
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
-import { createLoop, simSpeed } from './engine/loop.js';
+import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { waveProgress, leadEnemy, forecastLine, forecastLevel, needBar, livesCause, livesLeft, FORECAST_OK_HINT } from './wavebar.js';
@@ -295,8 +295,9 @@ function closeTitle() {
   if (camBeforeTitle) Object.assign(cam, camBeforeTitle);
   camBeforeTitle = null;
   clampCamera(cam);
-  speed = 1;
+  speed = resumeSpeed(state.phase, CONFIG.sim.resumePausedPhases);
   ui.setSpeed(speed);
+  if (speed === 0) ui.showToast(CONFIG.sim.pausedNote, 3500);
 }
 
 /** Camera path behind the main menu: a slow figure around the HQ, which sits right of the buttons. */
@@ -1825,7 +1826,7 @@ setInterval(autosave, CONFIG.save.autosaveSeconds * 1000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;
   autosave();
-  if (speed !== 0 && !ui.isModalOpen()) { speed = 0; ui.setSpeed(speed); ui.showToast('Pausiert – tippe auf 1×, um weiterzuspielen', 3500); }
+  if (speed !== 0 && !ui.isModalOpen()) { speed = 0; ui.setSpeed(speed); ui.showToast(CONFIG.sim.pausedNote, 3500); }
 });
 
 // --- Global error handling (STANDARDS §2) -----------------------------------------
