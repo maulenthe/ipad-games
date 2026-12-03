@@ -508,6 +508,7 @@ textarea {
 /* QA: strength compared to the wave before; orange from CONFIG.preview.strongRatio. */
 .preview .chip.str, .preview.split .chip.str { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); }
 .chip.str small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+.preview .chip.sdetail, .preview.split .chip.sdetail { display: flex; margin-top: 2px; padding-top: 5px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; } /* Clean-Pass 2026-12-03 (Art) */
 .chip.str .up b { color: var(--brass); }
 /* QA 2026-12-01: enemy count beside the strength, orange when it grows (more ammo needed). */
 .chip.str .cnt em { font-style: normal; font-weight: 700; }
@@ -538,6 +539,9 @@ textarea {
 .need-bar .nb-track { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--text) 10%, transparent); margin: 2px 3px 2px 0; }
 .need-bar .nb-track i { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
 .need-bar .nb-track .made { left: 0; background: var(--good); }
+.need-bar.lv-fair .nb-track .made { background: var(--warn); }
+.need-bar.lv-low .nb-track .made { background: var(--danger); }
+.need-bar.lv-low .nb-track .gap { background: color-mix(in srgb, var(--danger) 45%, transparent); }
 .need-bar .nb-track .gap { background: var(--danger); border-radius: 0 5px 5px 0; }
 .need-bar .nb-track .add { top: 3px; bottom: 3px; background: color-mix(in srgb, var(--good) 45%, var(--text)); border-radius: 0 4px 4px 0; opacity: .9; }
 .need-bar .nb-track .mark { width: 3px; top: -3px; bottom: -3px; margin-left: -1.5px; background: var(--text); border-radius: 1px; }
@@ -1136,15 +1140,13 @@ textarea {
 .preview .chip.supply.go { pointer-events: auto; min-height: 44px; align-items: baseline; width: 100%; box-sizing: border-box;
   border: none; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left;
   padding: 5px 0 0; touch-action: manipulation; cursor: pointer; }
-.preview .chip.supply.go b { flex: 1; min-width: 0; white-space: nowrap; }
+.preview .chip.supply.go b { flex: 1; min-width: 0; white-space: normal; } /* Clean-Pass 2026-12-03: a long head wraps, never runs under „Zeigen ›“ */
 .preview .chip.supply.go .sgo { margin-left: auto; color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .preview .chip.supply.go:active { filter: brightness(1.2); }
 .build-btn.locked .blim { display: none; }
 /* QA 2026-12-02: supply forecast – demand against the chain, then the one step. */
 .chip.supply small.need { color: var(--text); font-weight: 600; }
 /* QA 2026-12-03: lives left after the forecast; red and bold when at most CONFIG.preview.tightLives remain */
-.chip.supply small.rest { color: var(--text); font-variant-numeric: tabular-nums; }
-.chip.supply small.rest.tight { color: var(--danger); font-weight: 700; }
 .chip.supply.fair small.act { color: var(--warn); font-weight: 700; }
 .chip.supply.low small.act { color: var(--danger); font-weight: 700; }
 /* QA 2026-12-02: upgrade card – chain balance like the build hint. Art 2026-12-02: only when the chain is short,

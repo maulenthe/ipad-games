@@ -6,7 +6,7 @@ import { findTarget } from './sim/combat.js';
 import { towerStats, towerRange, tiersOf } from './sim/towers.js';
 import { hasTech, techAllowed } from './sim/tech.js';
 import { counterTip, counterShort } from './sim/stats.js';
-import { learnBlock } from './sim/learn.js';
+import { learnBlock, learnStages } from './sim/learn.js';
 import { chainAdvice, dryStep, deliveryStuck, ACT_NET } from './netplan.js';
 
 const DRY = [
@@ -153,7 +153,9 @@ export function tipCandidates(state, tool = null) {
   const build = state.phase === 'build';
   // Clean-Pass 2026-12-03 (QA): a new enemy type is no tip any more – its line stands in the wave preview (enemyLine).
   if (build && !tool) {
-    if (state.wave >= 3 && state.wave <= 6 && !has('lab')) {
+    // Clean-Pass 2026-12-03 (QA): a map whose learning card opens the lab already says this – no second tip.
+    const labCard = learnStages(state).some((st) => st.opens.includes('lab'));
+    if (state.wave >= 3 && state.wave <= 6 && !has('lab') && !labCard) {
       out.push({ id: 'lab', text: 'Baue ein Labor. Es macht aus Bolzen Forschungspunkte für stärkere Depots und Türme.' });
     }
     if (!hasTech(state, 'chainB') && techAllowed(state, 'chainB') && has('lab') && state.fp >= CONFIG.tech.nodes.chainB.cost) {
@@ -191,15 +193,21 @@ export function tipCandidates(state, tool = null) {
   return out;
 }
 
+/** Tips that wait while the forecast of the next wave costs lives (the preview gives the step then). */
+export const LOSS_QUIET = ['upgrade'];
+
 /**
  * The banner content: a warning, else the first unseen tip, else null.
- * opts: { tool, tipsOn, seen: { [id]: true }, quiet, front } – quiet hides tips (tutorial running), front: see warning().
+ * opts: { tool, tipsOn, seen: { [id]: true }, quiet, front, loss } – quiet hides tips (tutorial running), front: see warning(),
+ * loss: the forecast of the next wave costs lives.
  */
-export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false, front = null } = {}) {
+export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet = false, front = null, loss = false } = {}) {
   const warn = warning(state, front);
   if (warn) return warn;
   if (!tipsOn || quiet) return null;
-  const tip = tipCandidates(state, tool).find((t) => !seen[t.id]);
+  // Clean-Pass 2026-12-03 (CEO, Eisenkessel W10): with a forecast loss the wave preview names the one step –
+  // the general tip „Tippe auf einen Turm und baue ihn aus“ waits (LOSS_QUIET), so one advice stands, not two.
+  const tip = tipCandidates(state, tool).find((t) => !seen[t.id] && !(loss && LOSS_QUIET.includes(t.id)));
   if (!tip) return null;
   return { kind: 'tip', id: tip.id, text: tip.id.startsWith('enemy:') ? tip.text : `Tipp: ${tip.text}` };
 }

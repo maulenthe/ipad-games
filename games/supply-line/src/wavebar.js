@@ -159,6 +159,25 @@ export function livesLeft(f, lives) {
   return { left, text: `${left} von ${lives} ♥ ${left === 1 ? 'bleibt' : 'bleiben'}`, tight: left <= CONFIG.preview.tightLives };
 }
 
+/**
+ * Clean-Pass 2026-12-03 (Art, Kohlental W12): one statement about the loss. A forecast with lost lives names what is
+ * left in the head („Prognose: 4 von 20 ♥ bleiben“) instead of „−16 ♥“ plus a second line. Else forecastLine.
+ */
+export function forecastHead(f, lives) {
+  const rest = livesLeft(f, lives);
+  return rest ? `Prognose: ${rest.text}` : forecastLine(f);
+}
+
+/**
+ * Clean-Pass 2026-12-03 (Art): the filled part of the demand bar takes the colour of the forecast – one statement,
+ * one colour. Lost lives: always 'low' (red), else forecastLevel ('fair' amber, 'low' red, null green).
+ */
+export function barLevel(f) {
+  if (!f) return null;
+  if (f.lives > 0 || f.fatal) return 'low';
+  return forecastLevel(f);
+}
+
 /** CEO 2026-12-02: no single build makes the forecast better (sim/trial.js). */
 export const NO_STEP = 'Nachschub reicht · ein Bau allein rettet laut Prognose kein ♥';
 

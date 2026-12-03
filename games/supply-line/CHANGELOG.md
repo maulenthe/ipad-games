@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.81.1 – 2026-12-03 · Wellen-Vorschau: eine Aussage, eine Farbe
+- **Klare Prognose bei Verlust:** Die Vorschau sagt den Verlust jetzt in einer Zeile: „Prognose: 4 von 20 ♥ bleiben“. Die zweite Zeile „4 von 20 ♥ bleiben“ unter „−16 ♥“ entfällt.
+- **Der Balken sagt dasselbe wie der Kopf:** Kostet die Welle Leben, ist der Balken „Bolzen/min“ rot – nicht mehr grün neben einem roten Kopf. Knapp ohne Verlust: Bernstein.
+- **Ein Rat zur Zeit:** Fehlt Munition, steht unter dem Balken nur der Rat („Zu wenig Bolzen: baue ein Sägewerk“). „Türme 16 % der Zeit leer“ steht hinter „Details“. Der Tipp „Tippe auf einen Turm und baue ihn aus“ wartet, solange die Prognose Leben kostet.
+- **Labor nur einmal erklärt:** Im Kohlental erklärt die Lernkarte das Labor. Der Tipp „Baue ein Labor …“ kommt dort nicht mehr dazu.
+- Ein langer Prognose-Kopf bricht um und liegt nicht mehr unter „Zeigen ›“.
+
 ## v0.81.0 – 2026-12-03 · Herausforderungen in der Simulation (Codex #88)
 - Die Simulation unterstützt sechs optionale Herausforderungen, darunter knappere Rohstoffe und kürzere Baupausen. Die Auswahl im Spielmenü folgt.
 

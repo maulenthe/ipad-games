@@ -18,7 +18,7 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy, forecastLine, forecastLevel, needBar, livesCause, livesLeft, FORECAST_OK_HINT } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, FORECAST_OK_HINT } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -1072,6 +1072,7 @@ function updateBanner(bossAlive) {
   let model = bannerFor(state, {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
     tool, tipsOn: meta.tipsOn, seen: meta.tipsSeen, quiet: tutorialActive() || ui.cardOpen() || bossAlive, front: front.shown,
+    loss: state.phase === 'build' && forecastLoss(state),
   });
   const sel = selectedId !== null ? state.buildings.find((b) => b.id === selectedId) : null;
   const warn = model && model.kind !== 'tip' ? model : null;
@@ -1388,12 +1389,16 @@ function supplyPreview(st) {
     const hint = f.ok ? FORECAST_OK_HINT : sstep?.text ?? null;
     // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
     const need = needBar(f.demand, sstep?.kind === 'chain' ? sstep.gain : 0);
+    if (need) need.level = barLevel(f);
     // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
     if (f.lives > 0) {
       // CEO 2026-12-02: only a step the trial proved better (undefined while it runs, null: no single build helps).
       const step = checkedNow();
       const cause = livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
-      return { ok: false, short: !f.ok, lives: f.lives, rest: livesLeft(f, st.lives), level: 'low', text: forecastLine(f), cause, hint: f.ok ? null : hint,
+      // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
+      // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
+      return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
+        cause: f.ok ? cause : null, detail: f.ok ? null : cause, hint: f.ok ? null : hint,
         need, show: !f.ok && !!f.list?.length, forecast: true };
     }
     // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.

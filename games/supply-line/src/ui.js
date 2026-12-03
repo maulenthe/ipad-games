@@ -54,7 +54,8 @@ function needBarEl(n) {
     el('i', { class: 'gap', style: `left:${pct(n.share.made)};width:${pct(n.share.need - n.share.made)}` }),
     ...(n.after != null ? [el('i', { class: 'add', style: `left:${pct(n.share.made)};width:${pct(n.share.after - n.share.made)}` })] : []),
     el('i', { class: 'mark', style: `left:${pct(n.share.need)}` }));
-  return el('span', { class: `need-bar${n.closes ? ' closes' : ''}`, 'aria-label': `${CONFIG.goods[n.good].name} pro Minute: ${n.made} von ${n.need}` },
+  // Clean-Pass 2026-12-03 (Art): the filled part takes the colour of the forecast (n.level from barLevel).
+  return el('span', { class: `need-bar${n.closes ? ' closes' : ''}${n.level ? ` lv-${n.level}` : ''}`, 'aria-label': `${CONFIG.goods[n.good].name} pro Minute: ${n.made} von ${n.need}` },
     // Clean-Pass 2026-12-03 (QA): one number pair; the red gap and the light „mit Bau“ part speak through the bar
     // (no second number, no green check mark beside a red value).
     el('span', { class: 'nb-head' }, goodIcon(n.good, 16), el('span', {}, `${CONFIG.goods[n.good].name}/min`),
@@ -335,11 +336,6 @@ export function chainWarn(c) {
   // QA 2026-12-03: the same rule as the build hint (balanceLevel) – while the forecast of the next wave shows
   // no empty tower („Nachschub reicht“), the card shows no warning. One statement about the supply.
   return v && v.short && c.next !== 'ok' ? v : null;
-}
-
-/** QA 2026-12-03: lives left after a forecast with lost lives (livesLeft in wavebar.js) – one line, red and bold when tight. */
-function restEl(rest) {
-  return rest ? [el('small', { class: `rest${rest.tight ? ' tight' : ''}` }, rest.text)] : [];
 }
 
 /**
@@ -2453,7 +2449,9 @@ export function createUI(root, handlers) {
         ...(more ? [el('span', { class: `cnt${moreWarn(more, supply) ? ' up' : ''}` }, 'Gegner ',
           el('b', {}, String(more.count)), more.diff ? el('em', {}, ` (${more.diff > 0 ? '+' : '−'}${Math.abs(more.diff)})`) : '')] : []),
         el('small', {}, moreWarn(more, supply) ? 'Mehr Gegner: mehr Munition nötig' : 'zur letzten Welle')) : null;
-      const extra = [strChip, coverAct ? null : coverChip].filter(Boolean);
+      // Clean-Pass 2026-12-03 (Art): the empty share of a forecast loss stands behind „Details“, first.
+      const detailChip = supply?.detail ? el('span', { class: 'chip sdetail' }, el('span', {}, supply.detail)) : null;
+      const extra = [detailChip, strChip, coverAct ? null : coverChip].filter(Boolean);
       preview.replaceChildren(head,
         // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.
         // QA 2026-12-02: the badge sits in the name cell, so the front counts keep their columns.
@@ -2470,13 +2468,13 @@ export function createUI(root, handlers) {
         // Spielgefühl (v0.65.0): with empty towers the line is a button – „Zeigen ›“ marks them on the map.
         ...(supply ? [supply.show
           ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': 'Leere Türme zeigen', onclick: () => handlers.onSupplyTap?.() },
-            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'), ...restEl(supply.rest),
+            el('b', {}, supply.text), el('span', { class: 'sgo' }, 'Zeigen ›'),
             // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
             ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
             ...(supply.need ? [needBarEl(supply.need)] : []),
             el('small', { class: 'act' }, supply.hint))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
-            el('b', {}, supply.text), ...restEl(supply.rest), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
+            el('b', {}, supply.text), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
             ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),
         ...(coverAct ? [coverChip] : []),
         ...(extra.length ? [el('button', { class: 'btn pmore', 'aria-expanded': String(previewMore),
