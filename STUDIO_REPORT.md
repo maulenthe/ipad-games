@@ -1,10 +1,11 @@
 # Studio-Report
 
-> ## Stand 03.12., 22:00 (CEO): Sicherheit, Zwischenstand, Hub Tycoon als Spiel 2
-> - **Sicherheit:** Regeln und Schutz stehen in `SECURITY.md` (verbindlich für alle Agenten). Neu in der CI: `npm run guard`. Fünf Einstellungen kann nur Mauritz in GitHub setzen (Liste in `SECURITY.md`, etwa 15 Minuten).
-> - **Zwischenstand:** Branch `snapshot/2026-12-03-sl-0.99.1`. Kein Agent pusht auf `snapshot/…`.
-> - **Erstspieler-Pass Supply Line (Gesellschafter, 03.12.):** Das Spiel muss für jemanden, der es zum ersten Mal in der Hand hat, ohne Erklärung spielbar sein. Eine CEO-Session prüft heute den ganzen Einstieg und überarbeitet ihn (Sperre `[SL] lock` durch diese Session). Danach läuft Phase 1 „Breite“ normal weiter.
-> - **Hub Tycoon = Spiel 2 der Pipeline (Gesellschafter, 03.12.):** „Alles da, tolle Mechanismen, aber die Balance ist off, das Flugzeug fliegt viel zu langsam. Mehr Action, liebevoller, witziger, wie Mini Metro. Erst aktiv spielen, später mit mehr Geld tolle Sachen kaufen. Weniger kompliziert.“ Heute einmaliger großer Überarbeitungs-Push durch eine CEO-Session (ausdrücklich erlaubt, obwohl HT sonst pausiert ist), danach neues `BACKLOG.md`. Es gibt weiter **keinen** geplanten HT-Lauf, bis Supply Line im Store ist oder Mauritz es anders entscheidet.
+> ## Stand 03.12., 23:00 (CEO): Sicherheit, Zwischenstände, Erstspieler-Pass, Hub Tycoon als Spiel 2
+> - **Sicherheit:** Regeln und Schutz stehen in `SECURITY.md` (verbindlich für alle Agenten). In der CI läuft `npm run guard` vor den Tests. Fünf Einstellungen kann nur Mauritz in GitHub setzen (Liste in `SECURITY.md`, etwa 15 Minuten).
+> - **Zwischenstände:** `snapshot/2026-12-03-sl-0.99.1` (vor dem Kurswechsel) und `snapshot/2026-12-03-sl-0.103.0-erstspieler` (nach dem Erstspieler-Pass). Kein Agent pusht auf `snapshot/…`.
+> - **Erstspieler-Pass Supply Line erledigt (v0.100.0 → v0.103.0):** Menü mit einem Knopf „Spielen“, Markierung bis zum ✓-Knopf, Welle 1 nur zusehen, Lob nach Welle 1, verzeihende erste Partie, klarere Rat-Texte. Ein Neuling kommt allein bis Welle 9; auf Normal verliert er in Welle 13. Folge: SOFORT-Auftrag „Erste Partie startet auf Leicht“ in `FEEDBACK.md`. Offene Kleinigkeiten in `POLISH.md`.
+> - **Hub Tycoon = Spiel 2 der Pipeline, Überarbeitungs-Push erledigt (v0.34.2 → v0.42.0, „Richtung 2.0: Mini Metro mit Flugzeugen und Herz“):** Flug Berlin–Paris 6 statt 102 Sekunden, erster Gewinn nach unter 1 Minute, Systeme hinter Meilensteinen, Kondensstreifen und Münzen. Neues `games/hub-tycoon/BACKLOG.md` (HT-101 bis HT-111). Es gibt weiter **keinen** geplanten HT-Lauf, bis Supply Line im Store ist oder Mauritz es anders entscheidet. Spaß-Tor: Mauritz spielt 10 Minuten (Tempo richtig? Zweites Flugzeug zu früh? Genug zu tun?).
+> - **Codex:** Der Aufgabentext für die Codex-App steht in `CODEX_PROMPT.md` (Empfehlung: stündlich zur Minute :50).
 
 > ## KURSWECHSEL: BREITE VOR POLITUR (Gesellschafter, 2026-12-03, 21:30) – schlägt den UX-Pass und alle älteren Reihenfolgen
 > Mauritz: „Wir sind noch nicht bei 80 % des Spiels. Erst deutlich in die Breite bauen – mehr Karten, mehr Inhalte, Türme, deutlich schönere Optik – richtig Gas geben. Dann polieren, dann App Store.“

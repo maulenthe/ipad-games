@@ -48,3 +48,4 @@ Mit dem Ruleset aus Punkt 2 kann ihn auch technisch niemand überschreiben oder 
 | Zwischenstand | Inhalt |
 |---|---|
 | `snapshot/2026-12-03-sl-0.99.1` | Supply Line v0.99.1 vor dem Kurswechsel „Breite“: Kampagne mit 5 Karten, Talentbaum, Deutsch und Englisch. NK v0.38.1, HT v0.34.2. |
+| `snapshot/2026-12-03-sl-0.103.0-erstspieler` | Supply Line v0.103.0 nach dem Erstspieler-Pass (Menü mit einem Knopf, geführte und verzeihende erste Partie). Hub Tycoon v0.42.0 nach dem Überarbeitungs-Push. |
