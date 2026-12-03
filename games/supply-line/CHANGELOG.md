@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.7 – 2026-12-03 · Clean-Pass: Niederlage mit einem Schritt
+- **Ein Satz statt drei:** Verlierst du wegen zu wenig Feuerkraft oder Reichweite, steht der Rat nur noch einmal in der Box – mit Menge und deinem freien Gold, z. B. „Baue 4 Armbrüste direkt am Pfad oder baue Türme aus – du hattest 227 Gold übrig.“ Die extra Gold-Zeile und der gleiche Läufer-Tipp darunter sind weg.
+- **Reichweite:** Der Rat nennt die Armbrüste für die rote Strecke, liegt sie außerhalb des Netzes, zuerst ein Depot.
+- **Keine doppelte Zahl:** Hast du nur eine Turmart gebaut, entfällt „Besiegt von“ (die Zahl steht schon in der Kachel „Besiegte Gegner“). „Bester Turm“ bleibt.
+
 ## v0.78.6 – 2026-12-03 · Clean-Pass: Depot- und HQ-Panel
 - **Gebaut wie das Turm-Panel:** Depot und HQ haben jetzt dieselbe Ausbau-Karte wie ein Turm: Stufen-Kreise, ein Knopf „Stufe II“ mit Preis und darunter, was sich ändert: „Netzradius 3 → 4 Felder“ und „Durchsatz 4 → 8 Güter/s“ (vorher grau, nachher grün).
 - **Auslastung als Balken:** Statt „26 % · frei“ zeigt ein Balken mit einem Wort, wie voll das Depot ist: frei, knapp oder voll. Ist es voll, steht darunter in Rot, was du tun kannst.

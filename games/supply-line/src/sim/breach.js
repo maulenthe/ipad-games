@@ -367,17 +367,17 @@ export function breachReport(state, needs = null) {
         : depotFull ? 'Die Depot-Grenze ist erreicht: Reiße ein Depot abseits ab, baue es zur roten Strecke, dann Türme dort.'
           : 'Baue zuerst ein Depot zur roten Strecke, dann Türme dort.')
       : (capped ? 'Die Grenze der Herausforderung ist erreicht: Reiße einen Turm abseits ab und baue ihn dort neu.' : 'Baue dort Türme.');
+    // Clean-Pass (QA 2026-12-03): cause and act stay apart – mergeIdle (stats.js) joins them with the free gold.
+    const cause = `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm`
+      + (offNet ? `, und sie liegt ${share > 0 ? 'größtenteils ' : ''}außerhalb des Netzes.` : '.');
     return {
       ...base, reason: 'range', offNet, title: 'Durchbruch: zu wenig Reichweite',
-      text: `Ein Gegner war nur ${fmtSeconds(cov.inReach)} in Reichweite deiner Türme. Auf der roten Strecke schießt kein Turm`
-        + (offNet ? `, und sie liegt ${share > 0 ? 'größtenteils ' : ''}außerhalb des Netzes. ` : '. ') + spare + act,
+      text: `${cause} ${spare}${act}`, cause, act, fixed: capped || depotFull,
     };
   }
-  return {
-    ...base, reason: 'power', title: 'Durchbruch: zu wenig Feuerkraft',
-    text: 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus. ' + spare
-      + (capped ? 'Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.' : 'Baue Türme aus oder baue mehr Türme.'),
-  };
+  const cause = 'Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus.';
+  const act = capped ? 'Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.' : 'Baue Türme aus oder baue mehr Türme.';
+  return { ...base, reason: 'power', title: 'Durchbruch: zu wenig Feuerkraft', text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
 }
 
 /**

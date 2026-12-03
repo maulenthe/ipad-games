@@ -272,11 +272,28 @@ export function idleFixText(idle) {
  */
 export function mergeIdle(breach, idle) {
   const text = breach?.text ?? '';
+  // Clean-Pass (QA 2026-12-03, Kupferschlucht W9): range and firepower – one step with the crossbows the gold buys.
+  if (breach?.cause && idle && !idle.fix) {
+    return { text: `${breach.cause} ${idleStep(breach, idle)} – du hattest ${idle.gold} Gold übrig.`, idle: null };
+  }
   const a = breach?.fix;
   const b = idle?.fix;
   const same = a && b && a.cost === b.cost && a.types.join() === b.types.join() && a.counts.join() === b.counts.join();
   if (!same) return { text, idle };
   return { text: `${text.replace(/\.$/, '')} – du hattest ${idle.gold} Gold übrig.`, idle: null };
+}
+
+/**
+ * Clean-Pass (QA 2026-12-03): the one step of a range or firepower defeat with the free gold as crossbows
+ * („Baue 4 Armbrüste direkt am Pfad oder baue Türme aus“). At a limit (challenge, depots) the act of the reason stays.
+ */
+export function idleStep(breach, idle) {
+  const n = idle.towers;
+  if (!n || breach.fixed) return breach.act.replace(/\.$/, '');
+  const bows = n === 1 ? 'eine Armbrust' : `${n} Armbrüste`;
+  const limit = idle.limited ? ' bis zur Grenze' : '';
+  if (breach.reason === 'range') return breach.offNet ? `Baue zuerst ein Depot zur roten Strecke, dann ${bows}${limit} dort` : `Baue dort ${bows}${limit}`;
+  return idle.limited ? `Baue ${bows} bis zur Grenze am Pfad und baue Türme aus` : `Baue ${bows} direkt am Pfad oder baue Türme aus`;
 }
 
 const pct = (part, whole) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
@@ -379,5 +396,9 @@ export function endTips(m, breach) {
   // QA 2026-12-02: „kein Turm“ already says „Baue Armbrüste direkt am Pfad“ – no second tower tip.
   if (breach.reason === 'ammo' || breach.reason === 'none') return [];
   const t = m.tipKind === 'ammo' ? m.tip2 : m.tip;
+  // Clean-Pass (QA 2026-12-03): the box already asks for more towers or upgrades – a tip with the same
+  // generic counter („Baue mehr Türme direkt am Pfad …“, the challenge limit) says nothing new.
+  const same = [CONFIG.stats.counters.runner[0].text, CONFIG.stats.capped];
+  if (t && (breach.reason === 'power' || breach.reason === 'range') && same.some((x) => t.includes(x))) return [];
   return t ? [t] : [];
 }

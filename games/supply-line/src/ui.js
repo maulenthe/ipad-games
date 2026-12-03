@@ -2002,7 +2002,8 @@ export function createUI(root, handlers) {
         tile('Spielzeit', formatTime(m.time))),
       el('div', { class: 'end-cols' },
         // QA 2026-11-30: the lives chart sits in the left column, so the buttons never cover it.
-        el('section', {}, el('h3', {}, 'Besiegt von'), ...towerRows, bestLine ?? '',
+        // Clean-Pass (QA 2026-12-03): one tower type – its row repeats the tile „Besiegte Gegner“; „Bester Turm“ stays.
+        el('section', {}, ...(m.towers.length === 1 ? [] : [el('h3', {}, 'Besiegt von'), ...towerRows]), bestLine ?? '',
           el('h3', {}, 'Leben nach jeder Welle'),
           livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves)),
         el('section', {},
