@@ -1920,7 +1920,7 @@ export function createUI(root, handlers) {
     if (!byId.has(picked)) picked = (all.find((n) => n.state === 'ok') ?? all.find((n) => n.state !== 'done') ?? all[0])?.id;
     techPick = picked;
     const rows = 1 + Math.max(0, ...all.map((n) => n.depth));
-    const STATE_TAG = { done: 'Erforscht', ok: 'Bereit', poor: 'Zu wenig FP', locked: 'Gesperrt', soon: 'Bald' };
+    const STATE_TAG = { done: t('Erforscht'), ok: t('Bereit'), poor: t('Zu wenig FP'), locked: t('Gesperrt'), soon: t('Bald') };
     const nodeEls = new Map();
 
     const branchIx = new Map(m.branches.map((br, i) => [br.id, i]));
@@ -1975,7 +1975,7 @@ export function createUI(root, handlers) {
         },
       }, v.button.label);
       const reqLine = n.requires.length
-        ? el('span', { class: 'req' }, 'Braucht: ', ...n.requires.map((r) => el('em', { class: byId.get(r)?.state === 'done' ? 'met' : '' }, byId.get(r)?.name ?? r)))
+        ? el('span', { class: 'req' }, t('Braucht: '), ...n.requires.map((r) => el('em', { class: byId.get(r)?.state === 'done' ? 'met' : '' }, byId.get(r)?.name ?? r)))
         : '';
       detail = el('div', { class: `tdetail ${n.state}` },
         el('span', { class: 'disc big' }, c),
@@ -1987,17 +1987,17 @@ export function createUI(root, handlers) {
     }
 
     openModal(
-      el('div', { class: 'tech-head' }, el('h2', {}, 'Forschung'),
-        el('span', { class: 'prog' }, `${m.done}/${m.total} erforscht`),
-        el('span', { class: 'fp' }, `${m.fp} FP`)),
-      el('p', { class: 'muted' }, 'Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen.'),
+      el('div', { class: 'tech-head' }, el('h2', {}, t('Forschung')),
+        el('span', { class: 'prog' }, t('{done}/{total} erforscht', { done: m.done, total: m.total })),
+        el('span', { class: 'fp' }, t('{n} FP', { n: m.fp }))),
+      el('p', { class: 'muted' }, t('Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen.')),
       // SL-031: without a lab the panel shows the next step first (FP come only from labs).
       m.labs ? '' : el('div', { class: 'tnext' }, iconCanvas('lab', 30),
-        el('span', {}, el('b', {}, 'Du hast noch kein Labor.'), ' Baue eins. Dann bekommst du FP.'),
-        el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onPickTool('lab'); } }, 'Labor wählen')),
+        el('span', {}, el('b', {}, t('Du hast noch kein Labor.')), t(' Baue eins. Dann bekommst du FP.')),
+        el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onPickTool('lab'); } }, t('Labor wählen'))),
       tree,
       detail,
-      el('button', { class: 'btn wide', onclick: closeModal }, 'Zurück zum Spiel'),
+      el('button', { class: 'btn wide', onclick: closeModal }, t('Zurück zum Spiel')),
     );
     panelClass('wide');
 

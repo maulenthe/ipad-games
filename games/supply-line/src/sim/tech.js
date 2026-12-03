@@ -1,6 +1,7 @@
 // Technology tree (VISION §8) and every effect it has on the rules. Other modules ask here
 // instead of reading raw config values, so research applies everywhere consistently.
 import { CONFIG } from '../config.js';
+import { t } from '../i18n.js';
 import { def } from './network.js';
 import { learnBlock } from './learn.js';
 import { talentMul } from './talents.js';
@@ -70,16 +71,16 @@ export function techDepth(id) {
 /** { ok } or { ok: false, reason } – whether node id can be researched right now. */
 export function checkResearch(state, id) {
   const n = TECH.nodes[id];
-  if (!n) return { ok: false, reason: 'Unbekannte Forschung' };
-  if (hasTech(state, id)) return { ok: false, reason: 'Schon erforscht' };
+  if (!n) return { ok: false, reason: t('Unbekannte Forschung') };
+  if (hasTech(state, id)) return { ok: false, reason: t('Schon erforscht') };
   if (!canUnlockResearch(state)) return { ok: false, reason: CONFIG.modifiers.noResearch.disabled };
-  if (!techAllowed(state, id)) return { ok: false, reason: 'Gibt es auf dieser Karte nicht' };
+  if (!techAllowed(state, id)) return { ok: false, reason: t('Gibt es auf dieser Karte nicht') };
   const stage = learnBlock(state, 'research');
   if (stage) return { ok: false, reason: stage.locked };
-  if (n.soon) return { ok: false, reason: `Kommt mit ${n.soon}` };
+  if (n.soon) return { ok: false, reason: t('Kommt mit {v}', { v: n.soon }) };
   const missing = n.requires.filter((r) => !hasTech(state, r));
-  if (missing.length) return { ok: false, reason: `Erforsche zuerst: ${missing.map((r) => TECH.nodes[r].name).join(', ')}` };
-  if (state.fp < n.cost) return { ok: false, reason: `Nicht genug Forschungspunkte (${n.cost} benötigt)` };
+  if (missing.length) return { ok: false, reason: t('Erforsche zuerst: {list}', { list: missing.map((r) => TECH.nodes[r].name).join(', ') }) };
+  if (state.fp < n.cost) return { ok: false, reason: t('Nicht genug Forschungspunkte ({n} benötigt)', { n: n.cost }) };
   return { ok: true };
 }
 

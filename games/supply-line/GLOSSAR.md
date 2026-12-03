@@ -154,6 +154,10 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Forschung** | Research | Der Baum mit drei Ästen: Industrie, Logistik, Feuerkraft. | Tech-Baum (im Spieltext) |
 | **erforschen** | research | Einen Knoten der Forschung mit FP freischalten. | kaufen, lernen |
 | **Sparmunition** | Lean ammo | Knoten im Ast Feuerkraft: Türme verbrauchen 20 % weniger Munition. | Munitionseffizienz |
+| **Doppelschicht** | Double shift | Knoten im Ast Industrie: Alle Fabriken arbeiten 25 % schneller. | Überstunden |
+| **Lagerhaus** | Warehouse | Knoten im Ast Logistik: Das HQ lagert 400 statt 200 je Gut. | Speicher |
+| **Notreserve** | Emergency reserve | Knoten im Ast Feuerkraft: Türme fassen 50 % mehr Munition. | Reserve-Magazin |
+| **Signaltechnik** | Signal technology | Knoten im Ast Feuerkraft: Schaltet den Signalturm frei. | Funk |
 
 ## Hilfe im Spiel
 

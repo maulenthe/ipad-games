@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.85.0 – 2026-12-03 · Englisch, Schritt 5: Forschung
+- **Das Fenster „Forschung“ spricht Englisch:** Äste Industry, Logistics, Firepower; alle 12 Knoten mit Namen und Wirkung („Chain B: Iron & grenades“, „Lean ammo“, „Master level“).
+- Knöpfe und Gründe sind übersetzt: „Research · 120 RP“, „8 RP to go“, „Research first: Depot II.“, „You have no lab yet. Build one.“ Forschungspunkte heißen auf Englisch RP.
+- Die Meldung nach dem Forschen („Researched: …“) und der Start-Hinweis zur Herausforderung („★ Challenge: …“) sind englisch.
+- Weiter nur zum Ansehen mit `?lang=en`. Für Spieler bleibt alles auf Deutsch, bis jeder Bildschirm übersetzt ist.
+
 ## v0.84.3 – 2026-12-03 · Grenz-Chip am Rand, Kommandant mit einer Zahl
 - **Die Grenze der Herausforderung verdeckt das Icon nicht mehr:** Der Chip „0 / 8 ★“ sitzt mittig auf der oberen Kante der Bau-Karte. Icon, Name und Preis bleiben frei. Am Limit bleibt er rot.
 - **Der Kommandant sagt die Talentpunkte einmal:** „6 TP frei“ in Messing, dahinter der Balken. Alles verteilt: „Alle 6 TP verteilt“ (grau). Ohne Sterne: „Hol Sterne in der Kampagne“.

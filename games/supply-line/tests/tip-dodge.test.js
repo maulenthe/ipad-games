@@ -59,7 +59,7 @@ test('QA 2026-12-01: tip and challenge toast never cover the build hint (wiring)
   // A new tool rates the slots at once.
   assert.match(main, /if \(tool !== tipTool\) \{ tipTool = tool; tipCheck = 0; \}/);
   // The challenge toast is soft: it waits while a build hint is open.
-  assert.match(main, /Herausforderung: \$\{challengeText\(c\)\}`, 3600, false, true\)/);
+  assert.match(main, /Herausforderung: \{text\}', \{ text: challengeText\(c\) \}\), 3600, false, true\)/);
   assert.match(ui, /toast\.classList\.toggle\('away', toastSoft && !toolInfo\.classList\.contains\('hidden'\)\)/);
   assert.match(css, /\.toast\.show\.away \{ opacity: 0; \}/);
 });

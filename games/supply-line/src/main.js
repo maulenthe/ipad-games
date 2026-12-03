@@ -281,7 +281,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   const c = challengeOf(state);
   // QA: no challenge while the tutorial runs; setTutorial explains it at the end.
   // QA 2026-12-01: soft – it waits while a build hint is open (the goal bar keeps the challenge visible).
-  if (c && !tutorialActive()) ui.showToast(`★ Herausforderung: ${challengeText(c)}`, 3600, false, true);
+  if (c && !tutorialActive()) ui.showToast(t('★ Herausforderung: {text}', { text: challengeText(c) }), 3600, false, true);
 }
 
 // --- Main menu (SL-020, VISION §0.1) -------------------------------------------------
@@ -470,7 +470,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onTool(type) {
     if (!isUnlocked(state, type)) {
-      ui.showToast(`Erforsche zuerst „${CONFIG.tech.nodes[def(type).tech].name}“ (Knopf Forschung)`, 2600);
+      ui.showToast(t('Erforsche zuerst „{name}“ (Knopf Forschung)', { name: CONFIG.tech.nodes[def(type).tech].name }), 2600);
       return;
     }
     tool = tool === type ? null : type;
@@ -528,7 +528,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (!r.ok) return r.reason;
     // Feel 2026-12-01: the toast names the fields that open now; their signs light up on the map.
     const opened = fieldsOpenedBy(getMap(state.mapId), node).map((g) => CONFIG.goods[g].name);
-    ui.showToast(`Erforscht: ${CONFIG.tech.nodes[node].name}${opened.length ? ` · Neue Felder: ${opened.join(', ')}` : ''}`);
+    ui.showToast(t('Erforscht: {name}', { name: CONFIG.tech.nodes[node].name }) + (opened.length ? t(' · Neue Felder: {list}', { list: opened.join(', ') }) : ''));
     return null;
   },
   onTowerUpgrade(id, path) {
@@ -769,9 +769,9 @@ function techModel() {
         else if (!c.ok) st = 'poor';
         const missing = n.requires.filter((r) => !hasTech(state, r));
         let reason = '';
-        if (st === 'locked') reason = `Erforsche zuerst: ${missing.map((r) => T.nodes[r].name).join(', ')}.`;
-        else if (st === 'poor') reason = state.fp < n.cost ? `Dir fehlen ${Math.ceil(n.cost - state.fp)} FP.` : c.reason;
-        else if (st === 'soon') reason = `Kommt mit ${n.soon}.`;
+        if (st === 'locked') reason = t('Erforsche zuerst: {list}.', { list: missing.map((r) => T.nodes[r].name).join(', ') });
+        else if (st === 'poor') reason = state.fp < n.cost ? t('Dir fehlen {n} FP.', { n: Math.ceil(n.cost - state.fp) }) : c.reason;
+        else if (st === 'soon') reason = t('Kommt mit {v}.', { v: n.soon });
         return {
           id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason,
           // Clean-Pass 2026-12-03 (Art): depth from the offered prerequisites – a node never floats below a gap without a line.
