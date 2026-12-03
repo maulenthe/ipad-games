@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.87.1 – 2026-12-03 · Englisch: der erste Bildschirm ganz auf Englisch
+- **Der Wellen-Knopf spricht Englisch:** „Call wave 2“, „+34 gold · else in 0:20“, „Countdown paused“, „Read first ›“, in der Welle „12 enemies left“ und „Show the lead enemy ›“, am Ende „Victory“, „Defeat“ und „Show statistics“.
+- **Forschungspunkte heißen überall „RP“:** Kopfleiste, Knopf „Research“ und Endfenster („3 researched · 120 RP“).
+- Die Tutorial-Karte zeigt „Skip“, das Tor-Schild „♥ Gate“, das Anmarsch-Schild „» Approach“. Eisenkessel: „North gate“ und „South gate“, Messingküste: „North jetty“ und „South jetty“.
+- Das Abzeichen „neu“ in der Wellen-Vorschau und im Endfenster heißt auf Englisch „new“.
+
 ## v0.87.0 – 2026-12-03 · Ein Rat, der wirklich rettet
 - **Die Wellen-Vorschau rät nicht mehr blind zu mehr Munition.** Fehlt Munition und kostet die Welle Leben, spielt die Vorschau im Hintergrund zwei Wege durch: den Nachschub-Rat (z. B. „baue ein Sägewerk“) und einen Feuerkraft-Schritt. Rettet der Feuerkraft-Schritt mehr Leben, steht er zuerst da, mit Preis: „Mehr Munition rettet weniger: Ausbau „Langer Lauf“ (Armbrust, 25 Gold)“.
 - In Wellen mit Schildträgern prüft die Vorschau zuerst eine Tesla-Spule („baue eine Tesla-Spule gegen Schilde (100 Gold)“), sonst den besten Turm-Ausbau.

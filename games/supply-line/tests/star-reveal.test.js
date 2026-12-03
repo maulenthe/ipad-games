@@ -38,7 +38,7 @@ test('works with the result of enterVictory (first win on Kohlental)', () => {
 test('the end screen uses the reveal and the CSS pops new stars (with reduced motion respected)', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /starReveal\(S\.marks, S\.before/);
-  assert.match(ui, /'star-new' \}, 'neu'/);
+  assert.match(ui, /'star-new' \}, t\('neu'\)/);
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /\.end-stars \.star-row\.fresh i \{[^}]*star-pop/);
   assert.match(css, /prefers-reduced-motion: reduce[^\n]*\.end-stars \.reveal/);

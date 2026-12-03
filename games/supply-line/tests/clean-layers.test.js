@@ -13,6 +13,6 @@ test('a warning waits while the tutorial card speaks (the open tower panel still
 });
 
 test('the running wave names no wave number on its button (the top bar has it)', () => {
-  assert.match(main, /const WAVE_RUN = \{ show: '[^']+', coming: '[^']+' \}/);
+  assert.match(main, /const WAVE_RUN = \{ show: t\('[^']+'\), coming: t\('[^']+'\) \}/);
   assert.ok(!/`Welle \$\{state\.wave\} läuft`/.test(main));
 });

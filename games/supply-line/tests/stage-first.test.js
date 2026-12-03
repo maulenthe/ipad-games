@@ -48,7 +48,7 @@ test('ui and main use the tap rule and name the waiting card on the button', () 
   assert.match(ui, /waitingTitle,/);
   const main = read('src/main.js');
   assert.match(main, /if \(!ui\.waveTap\(\)\) return;/);
-  assert.match(main, /ui\.setWave\(news, 'Zuerst lesen ›'/);
+  assert.match(main, /ui\.setWave\(news, t\('Zuerst lesen ›'\)/);
 });
 
 test('the upgrade card names 2 tiers: the campaign stops at tier 2', () => {

@@ -1456,10 +1456,10 @@ export function createUI(root, handlers) {
   const coachStep = el('span', { class: 'coach-step' });
   const coachText = el('p', {});
   const coachNext = el('button', { class: 'btn coach-next', onclick: () => handlers.onCoachNext?.() });
-  const coachSkip = el('button', { class: 'btn coach-skip', onclick: () => handlers.onCoachSkip?.() }, 'Überspringen');
+  const coachSkip = el('button', { class: 'btn coach-skip', onclick: () => handlers.onCoachSkip?.() }, t('Überspringen'));
   const coach = el('div', { class: 'coach hidden' }, coachStep, coachText, el('div', { class: 'coach-row' }, coachSkip, coachNext));
   // Art 2026-12-01: a second frame marks the exit gate (tutorial step 1), so the player sees where the path ends.
-  const gateSpotEl = el('div', { class: 'spot-gate hidden' }, el('span', {}, '♥ Tor'));
+  const gateSpotEl = el('div', { class: 'spot-gate hidden' }, el('span', {}, `♥ ${CONFIG.gateSign.name}`));
   root.append(spot, gateSpotEl, coach);
   let lastGate = '';
   /** Places the gate frame at rect (screen px) or hides it (null). */
@@ -2127,7 +2127,7 @@ export function createUI(root, handlers) {
     const starRow = (r) => el('div', { class: `star-row reveal${r.on ? ' on' : r.kept ? ' kept' : ''}${r.fresh ? ' fresh' : ''}`, style: `animation-delay:${r.delay}s` },
       el('i', { style: `animation-delay:${r.delay}s` }, '★'),
       el('span', {}, starText[r.key](), r.kept ? ' (schon früher geholt)' : ''),
-      r.fresh ? el('b', { class: 'star-new' }, 'neu') : '');
+      r.fresh ? el('b', { class: 'star-new' }, t('neu')) : '');
     const rewards = S ? victoryRewards(S.total - S.prev, opts.unlocked ?? [], opts.next?.name ?? null) : null;
     const later = (node) => { node.classList.add('reveal'); node.style.animationDelay = `${reveal.after}s`; return node; };
     const camp = S ? el('div', { class: 'end-stars' },
@@ -2170,7 +2170,7 @@ export function createUI(root, handlers) {
         el('section', {},
           el('h3', {}, `Gold ausgegeben: ${fmt(m.spentTotal)}`), spendBar, spendLegend,
           el('div', { class: 'line' }, el('span', {}, 'Gold verdient (davon Rufbonus)'), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
-          el('div', { class: 'line' }, el('span', {}, 'Forschung'), el('b', {}, `${m.researched} erforscht · ${fmt(m.fpMade)} FP`)),
+          el('div', { class: 'line' }, el('span', {}, t('Forschung')), el('b', {}, t('{n} erforscht · {fp} FP', { n: m.researched, fp: fmt(m.fpMade) }))),
           // QA 2026-12-02: an empty „Hergestellt“ says so instead of standing empty.
           el('h3', {}, 'Hergestellt'), m.goods.length ? goods : el('p', { class: 'muted' }, CONFIG.stats.noGoodsText))),
       // Clean-Pass (Art 2026-12-03): every button one line and the same height. Map and difficulty stand in the head,
@@ -2362,8 +2362,8 @@ export function createUI(root, handlers) {
       return m;
     },
     setFp(fp, canResearch) {
-      const t = `${fp} FP`;
-      if (techFp.textContent !== t) techFp.textContent = t;
+      const text = t('{n} FP', { n: fp });
+      if (techFp.textContent !== text) techFp.textContent = text;
       techBtn.classList.toggle('ready', canResearch);
     },
     /** unlocked: Set of building types the player may build. */
@@ -2517,7 +2517,7 @@ export function createUI(root, handlers) {
           const row = previewRow(it, piers);
           const chip = el('span', { class: `chip${row.boss ? ' is-boss' : ''}${row.fresh ? ' is-new' : ''}` }, enemyIcon(it.type),
             el('span', { class: 'nm' }, row.name, ...(row.boss ? [el('em', { class: 'new boss-tag' }, 'Boss')] : []),
-              ...(row.fresh ? [el('em', { class: 'new' }, 'neu')] : [])), el('b', {}, row.count),
+              ...(row.fresh ? [el('em', { class: 'new' }, t('neu'))] : [])), el('b', {}, row.count),
             ...row.fronts.map((n) => el('i', {}, n)));
           // Clean-Pass 2026-12-03 (QA): what the new type does and its counter, once, under its row.
           return it.line ? [chip, el('small', { class: 'new-line' }, it.line)] : [chip];

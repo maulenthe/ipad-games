@@ -122,7 +122,7 @@ function dispatch(action) {
   return result;
 }
 let challengeToast = null; // shown after the action's own toast
-const WAVE_RUN = { show: 'Vordersten zeigen ›', coming: 'Sie kommen gleich' };
+const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
 
 /** Puts the camera on the start view of the current map. */
@@ -1614,7 +1614,7 @@ function updateUI() {
     // QA 2026-11-30: gold turns orange while lives are missing and it would buy 3 crossbows.
     [idleGold(state.gold, state.lives, startLives(state)) ? 'gold idle' : 'gold', '', state.gold],
     ['lives', '', state.lives],
-    ['fp', '', `${Math.floor(state.fp)} FP`],
+    ['fp', '', t('{n} FP', { n: Math.floor(state.fp) })],
   ]);
   ui.setModifiers(state.modifiers ?? []);
   watchLivesStar(ui.setGoal(hudGoal()));
@@ -1640,23 +1640,24 @@ function updateUI() {
   }
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
-    const when = state.hold ? 'Countdown steht' : `sonst in ${formatTime(state.countdown)}`;
+    const when = state.hold ? t('Countdown steht') : t('sonst in {time}', { time: formatTime(state.countdown) });
+    const call = t('Welle {n} rufen', { n: state.wave + 1 });
     const news = ui.waitingTitle(); // QA 2026-12-01: the first tap shows the waiting card
-    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(`Welle ${state.wave + 1} rufen`, lockText(meta.tutorial).sub, true, false);
-    else if (news) ui.setWave(news, 'Zuerst lesen ›', true, true);
-    else ui.setWave(`Welle ${state.wave + 1} rufen`, `+${fmt(bonus)} Gold · ${when}`, true, !state.hold && state.countdown < 10);
+    if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(call, lockText(meta.tutorial).sub, true, false);
+    else if (news) ui.setWave(news, t('Zuerst lesen ›'), true, true);
+    else ui.setWave(call, t('+{gold} Gold · {when}', { gold: fmt(bonus), when }), true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
-    ui.setPreview(`Welle ${state.wave + 1}`, freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), coverView(), countChange(state.wave + 1, state), supplyPreview(state));
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), coverView(), countChange(state.wave + 1, state), supplyPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
     const front = p.left > state.spawnQueue.length;
     // Clean-Pass 2026-12-03 (CEO 3): the wave number stands once, in the top bar – the button shows what is left.
-    ui.setWave(`${p.left} Gegner übrig`, front ? WAVE_RUN.show : WAVE_RUN.coming, front, false, p.share);
+    ui.setWave(t('{n} Gegner übrig', { n: p.left }), front ? WAVE_RUN.show : WAVE_RUN.coming, front, false, p.share);
     ui.setPreview(null, null);
   } else {
-    const over = state.endless ? `Endlos bis Welle ${state.wave}` : state.phase === 'won' ? 'Sieg' : 'Niederlage';
-    ui.setWave(over, 'Statistik zeigen', true, false);
+    const over = state.endless ? t('Endlos bis Welle {n}', { n: state.wave }) : state.phase === 'won' ? t('Sieg') : t('Niederlage');
+    ui.setWave(over, t('Statistik zeigen'), true, false);
     ui.setPreview(null, null);
   }
 
