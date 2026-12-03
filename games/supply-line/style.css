@@ -1221,3 +1221,19 @@ textarea {
 .pdetails.hidden { display: none; }
 /* Clean-Pass 2026-12-03: the price of the chain fix always stands on its own line, in both columns the same. */
 .paths:not(.one) .upchain .uc-fix .uc-cost { flex-basis: 100%; text-align: right; }
+
+/* Clean-Pass 2026-12-03 (Art): depot and HQ – load as a bar with one word (frei, knapp, voll), upgrade card like a tower path. */
+.loadbar { display: grid; gap: 4px; margin: 0 0 6px; }
+.load-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 14px; }
+.load-top .lk { color: var(--muted); }
+.load-track { height: 8px; border-radius: 4px; background: var(--subtle); overflow: hidden; }
+.load-track i { display: block; height: 100%; border-radius: 4px; background: var(--good); transition: width 0.4s ease-out; }
+.load-top b { min-width: 44px; text-align: right; color: var(--good); }
+.loadbar[data-tone="warn"] .load-track i { background: var(--warn); }
+.loadbar[data-tone="warn"] .load-top b { color: var(--warn); }
+.loadbar[data-tone="bad"] .load-track i { background: var(--danger); }
+.loadbar[data-tone="bad"] .load-top b { color: var(--danger); }
+.load-tip { font-size: 13px; color: var(--danger); }
+.load-tip.hidden { display: none; }
+.path.depot .deltas { display: grid; gap: 6px; }
+.path.depot .dval small { font-size: 13px; font-weight: 600; color: var(--muted); }

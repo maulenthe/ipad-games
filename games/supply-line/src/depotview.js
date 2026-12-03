@@ -1,0 +1,52 @@
+// Clean-Pass 2026-12-03 (Art, Depot-Panel): depot and HQ panels are built like the tower panel.
+// Head (icon, name, state, Abriss, ✕) → load bar with one word → one upgrade card in the tower style
+// (tree of stages, button with price chip, values before → after). Pure: no DOM, no state access.
+import { CONFIG } from './config.js';
+
+const ROMAN = ['I', 'II', 'III', 'IV'];
+const TONE = { ok: 'good', busy: 'warn', full: 'bad' };
+const DEC = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+
+/**
+ * d: {
+ *   kind: 'hq' | 'depot', level (1 = base stage), stages (stages this map offers, ≥ level),
+ *   load (0..1, null while the depot is outside the network), loadLevel ('ok' | 'busy' | 'full'),
+ *   now: { radius, throughput }, next: null | { level, cost, radius, throughput, tech (name of the missing research or null) },
+ *   gold,
+ * }
+ * Returns { load, nodes, next, doneText }:
+ *   load: null | { share (0..1), word, tone ('good' | 'warn' | 'bad'), tip ('' or what to do when full) }
+ *   nodes: stages as upgrade-tree nodes ({ state: 'done' | 'next' | 'later', tech })
+ *   next: null | { name, price (text for the price chip, costParts format), ok, rows: [{ key, label, from, to, unit }] }
+ *   doneText: current values in one line at the top stage (the upgrade card shows them otherwise)
+ */
+export function depotView(d) {
+  const P = CONFIG.panel.depot;
+  const load = d.load === null ? null : {
+    share: Math.max(0, Math.min(1, d.load)),
+    word: P.loadWords[d.loadLevel],
+    tone: TONE[d.loadLevel],
+    tip: d.loadLevel === 'full' ? P.fullTip[d.kind] : '',
+  };
+  const nodes = Array.from({ length: d.stages }, (_, k) => ({
+    state: k < d.level ? 'done' : k === d.level ? 'next' : 'later',
+    tech: k === d.level && !!d.next?.tech,
+  }));
+  let next = null;
+  if (d.next) {
+    const n = d.next;
+    const price = n.tech ? `🔒 ${n.tech} · ${DEC.format(n.cost)} Gold`
+      : d.gold < n.cost ? `fehlen ${DEC.format(n.cost - d.gold)} Gold` : `${DEC.format(n.cost)} Gold`;
+    next = {
+      name: `Stufe ${ROMAN[n.level - 1]}`,
+      price,
+      ok: !n.tech && d.gold >= n.cost,
+      rows: [
+        { key: 'range', label: P.radiusLabel, from: d.now.radius, to: n.radius, unit: P.radiusUnit },
+        { key: 'rate', label: P.throughputLabel, from: d.now.throughput, to: n.throughput, unit: P.throughputUnit },
+      ],
+    };
+  }
+  const doneText = next ? '' : `${P.radiusLabel} ${DEC.format(d.now.radius)} ${P.radiusUnit} · ${P.throughputLabel} ${DEC.format(d.now.throughput)} ${P.throughputUnit}`;
+  return { load, nodes, next, doneText };
+}

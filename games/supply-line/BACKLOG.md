@@ -9,7 +9,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **Nächstes Item:** SOFORT Clean-Pass (Gesellschafter 03.12.): Bildschirm für Bildschirm, Regeln in `ART.md` „Clean-Pass“. Offen: Depot-Panel (Art 03.12.), Boss-Lernkarte vs. Vorschau (QA 03.12.), Niederlage „zu wenig Feuerkraft“ (QA 03.12.), dann übrige Bildschirme (Menü, Forschung, Fabrik-Panel, Einstellungen) je einmal prüfen. Danach „v1.0-Kandidat (Clean-Pass)“ melden, dann Deutsch und Englisch (CEO 03.12.).
+> **Nächstes Item:** SOFORT Clean-Pass (Gesellschafter 03.12.): Bildschirm für Bildschirm, Regeln in `ART.md` „Clean-Pass“. Offen: Boss-Lernkarte vs. Vorschau (QA 03.12.), Niederlage „zu wenig Feuerkraft“ (QA 03.12.), dann übrige Bildschirme (Menü, Forschung, Fabrik-Panel, Einstellungen) je einmal prüfen. Danach „v1.0-Kandidat (Clean-Pass)“ melden, dann Deutsch und Englisch (CEO 03.12.).
+> **Stand v0.78.6:** Clean-Pass Depot-Panel (Art 03.12., Grafik, Lesbarkeit): `depotView(d)` in `src/depotview.js` (rein) → `{ load: { share, word, tone, tip }, nodes, next: { name, price, ok, rows }, doneText }`; `depotModel(b, online)` in `main.js` ersetzt `upgradeModel` und `LOAD_TEXT` (keine Zeilen Auslastung/Stufe/Netzradius/Durchsatz mehr). `depotParts`/`patchDepot` in `ui.js`: `.loadbar` unter dem Kopf (Last, Preis, `ok` werden live gepatcht, nicht Teil von `struct`), Karte `.paths.one > .path.wide.depot` bzw. `.path.done` mit `upgradeTree`. Texte in `CONFIG.panel.depot`. Test `depot-panel.test.js`.
 > **Stand v0.78.5:** Clean-Pass Bauphase (QA Kupferschlucht W8, Lesbarkeit): `showWaveReport` öffnet die Bilanz nicht mehr, der Chip `.report-chip` trägt `reportHead(m)` aus `sim/stats.js` (`text`, `tone` bad/good) und öffnet sie auf Antippen (`openReport` stellt eine offene Lernkarte zurück). Kein Rat mehr in der Bilanz (`forecastLink`, `reportAdvice`, `setReportLink`, `stats.reportSeconds` entfernt). Tempo-Hinweis einmal je Spieler (`meta.tipsSeen.buildSpeed`). Test `report-folded.test.js`.
 > **Stand v0.78.4:** Leben nach der Prognose (QA Kupferschlucht W8, Spielgefühl): `livesLeft(f, lives)` in `wavebar.js` → `{ left, text, tight }` (null ohne Verlust und bei `fatal`), `supplyPreview` liefert `rest`, `restEl` in `ui.js` (Zeile `small.rest`, `.tight` rot fett ab `CONFIG.preview.tightLives` = 2). Test `forecast-rest.test.js`. Offen: SL-042.
 > **Stand v0.78.3:** Clean-Pass Front bricht (Art 03.12., Grafik, Lesbarkeit): `drawFront` malt nur den Pfad im Clip (`CONFIG.front.look` nur noch `pathAlpha` 0,17 + `pathPulse` 0,08), kein Reichweiten- und kein Turm-Ring; `ammoGauge` ohne Leer-Ring (`emptyPulse` entfernt), das rote Schild bleibt. Test `front-look.test.js`.
@@ -264,6 +265,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- Art-Befund Depot-Panel: Depot und HQ mit Auslastungs-Balken und Ausbau-Karte im Turm-Stil. (v0.78.6)
 - QA-Befund Bauphase: Bilanz startet als Kopfzeile, Rat nur in der Vorschau, Tempo-Hinweis einmal je Spieler. (v0.78.5)
 - QA-Befund Kupferschlucht W8: Prognose nennt die Leben, die bleiben, rot ab höchstens 2. (v0.78.4)
 - Art-Befund Front bricht: ein rotes Zeichen je leerem Turm, kein Reichweiten-Ring, roter Pfad höchstens 0,25. (v0.78.3)

@@ -783,13 +783,63 @@ export function createUI(root, handlers) {
   info.addEventListener('scroll', updateMore, { passive: true });
   const TARGET_LABELS = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', near: 'Nächster' };
   let detailsOpen = false; // Clean-Pass 2026-12-03: tower details (use, route, values, target), closed by default
+  /** Clean-Pass 2026-12-03 (Art): load bar and upgrade card of a depot or the HQ (view from depotview.js). */
+  function depotParts(id, v) {
+    const P = CONFIG.panel.depot;
+    let load = null;
+    const refs = {};
+    if (v.load) {
+      refs.fill = el('i', {});
+      refs.word = el('b', {});
+      refs.tip = el('div', { class: 'load-tip hidden' });
+      load = el('div', { class: 'loadbar' },
+        el('div', { class: 'load-top' }, el('span', { class: 'lk' }, P.loadLabel), el('div', { class: 'load-track' }, refs.fill), refs.word), refs.tip);
+      refs.load = load;
+    }
+    const tree = upgradeTree({ name: P.pathName, level: v.nodes.filter((n) => n.state === 'done').length, nodes: v.nodes }, 0);
+    let card;
+    if (v.next) {
+      refs.cost = el('span', { class: 'cost' });
+      refs.btn = el('button', { class: 'btn wide upgrade', onclick: () => handlers.onUpgrade(id) }, el('span', {}, v.next.name), refs.cost);
+      const rows = v.next.rows.map((r) => el('div', { class: 'dmain up' },
+        el('span', { class: 'dlabel' }, ...(hasIcon(r.key) ? [goodIcon(r.key, 16)] : []), r.label),
+        el('span', { class: 'dval' }, el('s', {}, DEC.format(r.from)), ' → ', el('b', {}, DEC.format(r.to)), el('small', {}, ` ${r.unit}`))));
+      card = el('div', { class: 'paths one' }, el('div', { class: 'path wide depot' },
+        el('div', { class: 'path-head' }, el('b', {}, P.pathName)), tree, refs.btn, el('div', { class: 'deltas' }, ...rows)));
+    } else {
+      card = el('div', { class: 'paths one' }, el('div', { class: 'path done' },
+        el('div', { class: 'path-head' }, el('b', {}, P.pathName)), tree, el('div', { class: 'muted small' }, v.doneText)));
+    }
+    patchDepot(refs, v);
+    return { load, card, ...refs };
+  }
+  function patchDepot(r, v) {
+    if (r.fill && v.load) {
+      r.fill.style.width = `${(v.load.share * 100).toFixed(1)}%`;
+      if (r.word.textContent !== v.load.word) r.word.textContent = v.load.word;
+      r.load.dataset.tone = v.load.tone;
+      if (r.tip.textContent !== v.load.tip) r.tip.textContent = v.load.tip;
+      r.tip.classList.toggle('hidden', !v.load.tip);
+    }
+    if (r.cost && v.next && r.cost.dataset.t !== v.next.price) {
+      r.cost.dataset.t = v.next.price;
+      const cp = costParts(v.next.price);
+      r.cost.replaceChildren(...(cp.why ? [el('span', { class: 'why-t' }, cp.why)] : []), el('b', {}, cp.price));
+      r.cost.classList.toggle('why', !!cp.why);
+      r.cost.classList.toggle('short', cp.warn);
+      r.btn.classList.toggle('locked', !v.next.ok);
+    }
+  }
   function setInfo(model) {
     if (!model) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; syncMini(); }
       return;
     }
     // The lock text ("fehlen 12 Gold") changes with every kill: it is patched in place, not part of the structure.
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, model.upgrade, model.paths, model.lab, model.hall],
+    // Depot/HQ: load, price and „ok“ change all the time – they are patched in place like the lock text.
+    const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows },
+      done: model.upgrade.doneText, load: !!model.upgrade.load };
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall],
       (k, v) => (k === 'lock' ? undefined : v));
     if (struct !== infoStruct) {
       infoStruct = struct;
@@ -929,16 +979,15 @@ export function createUI(root, handlers) {
           }, m.name))),
           el('div', { class: 'muted small' }, cur.desc));
       }
+      let depot = null;
       if (model.upgrade) {
-        const id = model.id;
-        parts.push(el('button', {
-          class: `btn wide upgrade${model.upgrade.enabled ? '' : ' locked'}`,
-          onclick: () => handlers.onUpgrade(id),
-        }, model.upgrade.label));
-        if (model.upgrade.note) parts.push(el('div', { class: 'muted small' }, model.upgrade.note));
+        // Clean-Pass 2026-12-03 (Art): depot and HQ like the tower – load bar under the head, one upgrade card.
+        depot = depotParts(model.id, model.upgrade);
+        if (depot.load) parts.splice(confirm ? 2 : 1, 0, depot.load);
+        parts.push(el('div', { class: 'ctl-label' }, 'Ausbau'), depot.card);
       }
       info.replaceChildren(...parts);
-      infoRefs = { status, values, costs, panelWarn, warnKey: '' };
+      infoRefs = { status, values, costs, panelWarn, warnKey: '', depot };
       if (info.classList.contains('hidden')) tuckReport(); // one card at a time
       info.classList.remove('hidden');
       syncMini();
@@ -954,6 +1003,7 @@ export function createUI(root, handlers) {
     if (infoRefs.status.textContent !== model.status) infoRefs.status.textContent = model.status;
     infoRefs.status.className = `status ${model.statusClass}`;
     model.lines.forEach(([, v], i) => { if (infoRefs.values[i].textContent !== v) infoRefs.values[i].textContent = v; });
+    if (infoRefs.depot) patchDepot(infoRefs.depot, model.upgrade);
     infoRefs.costs?.forEach((c, i) => {
       const n = model.paths[i]?.next;
       const t = n ? model.paths[i].lock || `${fmt(n.cost)} Gold` : '';

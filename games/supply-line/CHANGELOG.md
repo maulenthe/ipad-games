@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.78.6 – 2026-12-03 · Clean-Pass: Depot- und HQ-Panel
+- **Gebaut wie das Turm-Panel:** Depot und HQ haben jetzt dieselbe Ausbau-Karte wie ein Turm: Stufen-Kreise, ein Knopf „Stufe II“ mit Preis und darunter, was sich ändert: „Netzradius 3 → 4 Felder“ und „Durchsatz 4 → 8 Güter/s“ (vorher grau, nachher grün).
+- **Auslastung als Balken:** Statt „26 % · frei“ zeigt ein Balken mit einem Wort, wie voll das Depot ist: frei, knapp oder voll. Ist es voll, steht darunter in Rot, was du tun kannst.
+- **Gesperrt mit Grund:** Fehlt die Forschung, steht sie direkt auf dem Knopf („🔒 Depot II · 80 Gold“). Die Zeilen „Stufe“, „Netzradius“ und „Durchsatz“ in der Tabelle sind weg – jede Zahl steht nur einmal.
+
 ## v0.78.5 – 2026-12-03 · Clean-Pass: Bauphase nach der Welle
 - **Eine Karte zur Zeit:** Nach einer Welle öffnet die Bilanz nicht mehr groß über dem linken Kartenrand. Oben links steht nur ihre Kopfzeile, z. B. „Welle 8 überstanden · −10 ♥ ›“ (rot bei Verlust, grün bei einer Serie ohne Verlust). Tippe darauf, dann siehst du alle Zahlen.
 - **Ein Rat, eine Stelle:** Die Bilanz nennt nur noch den Engpass der letzten Welle. Den Rat für die nächste Welle mit Menge und Preis zeigt nur die Wellen-Vorschau. Der Satz „siehe Vorschau“ ist weg.

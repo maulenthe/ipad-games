@@ -2,12 +2,13 @@
 import { ammoComing } from './marks.js';
 import { CONFIG, GAME } from './config.js';
 import { createState, step, isOver } from './sim/state.js';
+import { depotView } from './depotview.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius } from './sim/network.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
-import { capOf, hqCap, checkResearch, checkDepotUpgrade, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, techDepth } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop, simSpeed } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
@@ -764,19 +765,28 @@ function anyResearchable() {
   return Object.keys(CONFIG.tech.nodes).some((id) => checkResearch(state, id).ok);
 }
 
-function upgradeModel(b) {
+/** Clean-Pass 2026-12-03 (Art): depot and HQ panel – load bar and one upgrade card like a tower path (depotview.js). */
+function depotModel(b, online) {
+  const ups = def(b.type).upgrades ?? [];
+  // Balance 2026-12-02: stages that need research the map does not offer are not shown (campaign without „Depot III“).
+  let stages = 1;
+  while (stages <= ups.length && techAllowed(state, ups[stages - 1].tech)) stages++;
   const next = nextDepotStage(b);
-  // Balance 2026-12-02: the stage needs research the map does not offer (campaign without „Depot III“) → top stage.
-  if (!next || !techAllowed(state, next.tech)) return null;
-  const check = checkDepotUpgrade(state, b);
-  const needsTech = !hasTech(state, next.tech);
-  return {
-    label: `Ausbau auf Stufe ${ROMAN[next.level]} (${next.cost} Gold)`,
-    enabled: check.ok,
-    note: needsTech
-      ? `Erforsche zuerst „${CONFIG.tech.nodes[next.tech].name}“.`
-      : `Danach: Netzradius ${fmtNum(next.radius + talentAdd(state, 'radius'))} Felder, Durchsatz ${fmtNum(next.throughput * talentMul(state, 'throughput'))} Güter/s`,
-  };
+  const offered = next && techAllowed(state, next.tech);
+  return depotView({
+    kind: kindOf(b.type) === 'hq' ? 'hq' : 'depot',
+    level: b.level ?? 1,
+    stages,
+    load: online ? b.load : null,
+    loadLevel: depotLoadLevel(b),
+    now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput') },
+    next: offered ? {
+      level: next.level, cost: next.cost,
+      radius: next.radius + talentAdd(state, 'radius'), throughput: next.throughput * talentMul(state, 'throughput'),
+      tech: hasTech(state, next.tech) ? null : CONFIG.tech.nodes[next.tech].name,
+    } : null,
+    gold: state.gold,
+  });
 }
 
 /** Upgrade paths of a tower for the info panel (VISION §6). */
@@ -820,7 +830,6 @@ function pathModel(b) {
 // HQ store lines: [good, good, research needed].
 const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', 'grenades', 'chainB'], ['oil', 'fireoil', 'chainC'], ['copper', 'coils', 'chainD']];
 
-const LOAD_TEXT = { ok: ['frei', 'good'], busy: ['gut ausgelastet', 'warn'], full: ['Engpass!', 'bad'] };
 
 function infoModel() {
   if (selectedId === null) return null;
@@ -836,22 +845,15 @@ function infoModel() {
   let paths = null;
   let lab = null;
   let hall = null;
-  const loadLine = () => {
-    const lvl = depotLoadLevel(b);
-    lines.push(['Auslastung', `${Math.round(Math.min(1, b.load) * 100)} % · ${LOAD_TEXT[lvl][0]}`]);
-    return lvl;
-  };
   if (kind === 'hq') {
-    const lvl = loadLine();
-    status = lvl === 'full' ? ['Engpass! Baue ein Depot daneben oder baue das HQ aus.', 'bad'] : ['Lager und Mitte des Netzes', 'good'];
+    status = ['Lager und Mitte des Netzes', 'good'];
     // Goods in pairs per chain (only chains the player has), so the panel stays short.
     lines.push(['Lager je Gut', `max. ${fmt(hqCap(state))}`]);
     for (const [a, z, tech] of HQ_PAIRS) {
       if (tech && !hasTech(state, tech)) continue;
       lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`, [a, z]]);
     }
-    lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${fmtNum(netRadius(state, b))} Felder`], ['Durchsatz', `${fmtNum(depotStats(b).throughput * talentMul(state, 'throughput'))} Güter/s`]);
-    upgrade = upgradeModel(b);
+    upgrade = depotModel(b, true);
   } else if (d.service) {
     // SL-014: Wartungshalle – mode, served towers, iron stock and how long the loaded iron lasts.
     status = STATUS_TEXT.hall[b.status] ?? ['', 'good'];
@@ -867,13 +869,9 @@ function infoModel() {
     const n = state.buildings.filter((t) => def(t.type).tower && signalFactor(state, t) > 1).length;
     lines.push(['Wirkung', `+${Math.round(d.support.rangeBonus * 100)} % Reichweite`], ['Umkreis', `${d.support.radius} Felder`], ['Verstärkte Türme', String(n)]);
   } else if (kind === 'depot') {
-    if (!online) status = ['Nicht mit dem Netz verbunden', 'bad'];
-    else {
-      const lvl = loadLine();
-      status = lvl === 'full' ? ['Engpass! Baue ein Depot daneben oder baue dieses aus.', 'bad'] : ['Verbunden', 'good'];
-    }
-    lines.push(['Stufe', ROMAN[b.level ?? 1]], ['Netzradius', `${fmtNum(netRadius(state, b))} Felder`], ['Durchsatz', `${fmtNum(depotStats(b).throughput * talentMul(state, 'throughput'))} Güter/s`]);
-    upgrade = upgradeModel(b);
+    // Clean-Pass 2026-12-03 (Art): the state says only „Verbunden“; the load bar below says how busy it is.
+    status = online ? ['Verbunden', 'good'] : ['Nicht mit dem Netz verbunden', 'bad'];
+    upgrade = depotModel(b, online);
   } else if (kind === 'lab') {
     status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
     // One line per good: stock in the input and research points per unit (best first).
