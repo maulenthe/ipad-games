@@ -1418,13 +1418,13 @@ export function createUI(root, handlers) {
       el('p', {}, g.text),
       el('div', { class: 'star-list' }, ...g.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}${x.warn ? ' warn' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
       // Kommandant: what the talents of this match do, as before → after (or how to get talents).
-      ...(g.talents ? [el('div', { class: 'cmd-match' },
-        el('b', {}, g.talents.length ? (g.talents.length === 1 ? t('Kommandant · {n} Talent', { n: 1 }) : t('Kommandant · {n} Talente', { n: g.talents.length })) : t('Kommandant')),
+      // UX-Pass U11: the Kommandant block only with talents in this match.
+      ...(g.talents?.length ? [el('div', { class: 'cmd-match' },
+        el('b', {}, g.talents.length === 1 ? t('Kommandant · {n} Talent', { n: 1 }) : t('Kommandant · {n} Talente', { n: g.talents.length })),
         // QA 2026-12-02: one line per talent with its effect (before → after), grouped by branch
-        ...(g.talents.length ? g.talentRows.map((r) => el('div', { class: 'cmd-match-row' }, iconCanvas(r.icon, 24),
+        ...g.talentRows.map((r) => el('div', { class: 'cmd-match-row' }, iconCanvas(r.icon, 24),
           el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`),
-            ...r.items.map((i) => el('small', {}, el('span', { class: 'cmd-tn' }, `${i.name}: `), `${i.label} `, el('b', {}, i.text))))))
-          : [el('small', { class: 'muted' }, g.none)]))] : []),
+            ...r.items.map((i) => el('small', {}, el('span', { class: 'cmd-tn' }, `${i.name}: `), `${i.label} `, el('b', {}, i.text)))))))] : []),
       ...modifierBlock(),
       el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, t('Verstanden')));
     unlockCard.classList.remove('hidden');
@@ -1692,6 +1692,7 @@ export function createUI(root, handlers) {
       ) }, m.tutorial),
       el('p', { class: 'ctl-label set-head' }, m.save.head),
       el('div', { class: 'title-row' }, ...m.save.buttons.map((b) => el('button', { class: 'btn', onclick: save[b.id] }, b.label))),
+      el('button', { class: 'btn wide', onclick: () => openHelp(() => openSettings(back)) }, t('Anleitung zeigen')),
       el('button', { class: 'btn wide', onclick: () => openFeedback(() => openSettings(back)) }, t('Feedback')),
       el('button', { class: 'btn wide set-back', onclick: back }, m.back),
     );
@@ -1717,25 +1718,9 @@ export function createUI(root, handlers) {
 
   function renderTitle() {
     const m = handlers.titleModel();
-    const diffBtns = m.levels.map((l) => el('button', {
-      class: `seg-btn${l.id === m.difficulty ? ' active' : ''}`,
-      onclick: () => { handlers.onDifficulty(l.id); renderTitle(); },
-    }, l.name));
-    const blurb = m.levels.find((l) => l.id === m.difficulty)?.blurb ?? '';
-    const newGame = () => {
-      if (!m.cont) { handlers.onNewGame(m.next.id, m.difficulty); return; }
-      openModal(
-        el('h2', {}, t('Neues Spiel starten?')),
-        el('p', {}, t('Du startest {map} auf {diff}.', { map: m.next.name, diff: m.diffName })),
-        el('p', { class: 'warn-line' }, t('⚠ Dein aktueller Spielstand geht verloren.')),
-        el('div', { class: 'end-buttons' },
-          el('button', { class: 'btn', onclick: closeModal }, t('Abbrechen')),
-          el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onNewGame(m.next.id, m.difficulty); } }, t('Neues Spiel'))),
-      );
-    };
     const titleAction = {
       cont: () => handlers.onContinue(),
-      next: newGame,
+      next: () => handlers.onNewGame(m.next.id, m.difficulty), // UX-Pass U10: only shown without a running match
       last: () => handlers.onLastMatch(),
       campaign: () => openCampaign(() => closeModal()),
       commander: () => openCommander(() => { closeModal(); renderTitle(); }),
@@ -1748,10 +1733,8 @@ export function createUI(root, handlers) {
         class: `title-btn${b.primary ? ' primary' : ''}${b.tone ? ` has-${b.tone}` : ''}`,
         onclick: () => titleAction[b.id](),
       }, el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))),
-      el('div', { class: 'title-diff' }, el('span', { class: 'ctl-label' }, t('Schwierigkeit')), el('div', { class: 'seg diff' }, ...diffBtns)),
-      el('p', { class: 'diff-blurb' }, blurb),
+      // UX-Pass U10: the difficulty is chosen in the campaign only; the guide sits in the settings.
       el('div', { class: 'title-row' },
-        el('button', { class: 'btn', onclick: () => openHelp(closeModal) }, t('Anleitung')),
         el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen')),
         el('button', { class: 'btn', onclick: () => openFeedback(closeModal) }, t('Feedback'))),
       el('p', { class: 'title-ver' }, t('Version {v}', { v: GAME.version })),
@@ -1920,7 +1903,8 @@ export function createUI(root, handlers) {
         const stars = el('span', { class: 'card-stars' }, ...cs.stars.map((s) => el('i', { class: s.on ? 'on' : '', title: s.title }, s.on ? '★' : '☆')));
         chal.replaceChildren(stars, ...(cs.challenge ? [el('span', { class: 'star-chip', title: t('Herausforderung: {text}', { text: cs.challenge }) }, cs.challenge)] : []));
         chal.setAttribute('aria-label', t('{got} von {max} Sternen', { got: cs.got, max: cs.max }));
-        info.replaceChildren(...(m.unlocked ? [t('Rekord ({diff}): {rec}', { diff: l.name, rec: m.records[id] })] : [lockIcon(), t('Gesperrt: Gewinne zuerst {map}.', { map: m.lockedBy })]));
+        // UX-Pass U11 (+ Art 03.12.): the record line only once there is a record; the switch below names the difficulty.
+        info.replaceChildren(...(m.unlocked ? (m.records[id] ? [t('Rekord: {rec}', { rec: m.records[id] })] : []) : [lockIcon(), t('Gesperrt: Gewinne zuerst {map}.', { map: m.lockedBy })]));
       }
       label();
     }

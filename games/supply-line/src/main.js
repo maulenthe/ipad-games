@@ -397,7 +397,8 @@ const ui = createUI(document.getElementById('ui'), {
     marks: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, marksOf(meta.stars, id, d)])),
     challenge: challengeText(mapChallenge(id)),
     lives: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, livesForStar(level(d).lives)])),
-    records: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, recordText(recordOf(meta.best, id, d))])),
+    // UX-Pass U11: no record line before the first match (null = empty line).
+    records: Object.fromEntries(CONFIG.difficulty.order.map((d) => { const r = recordOf(meta.best, id, d); return [d, r ? recordText(r) : null]; })),
   })),
   suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap),
   difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
@@ -453,8 +454,8 @@ const ui = createUI(document.getElementById('ui'), {
     ];
     // Kommandant: the goal card lists the talents of this match with their effect (or how to get some).
     const talents = matchTalents(state.talents, state.difficulty);
-    const cmd = { talents, talentRows: talentRows(state.talents, state.difficulty), none: talents.length ? null
-      : state.mode === 'campaign' ? t('Keine Talente in dieser Partie. Jeder Stern gibt 1 Talentpunkt: Hauptmenü → Kommandant.') : t('Keine Talente in dieser Partie.') };
+    // UX-Pass U11: without talents the block stays away (no „Keine Talente“ line).
+    const cmd = talents.length ? { talents, talentRows: talentRows(state.talents, state.difficulty) } : {};
     // QA 2026-12-03: the endless goal is the record (the stars of the victory are final).
     if (g.endless || g.done > g.total) {
       const r = g.record;

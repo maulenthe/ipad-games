@@ -32,7 +32,7 @@ test('the goal card and the card button speak English', () => {
     t('Mindestens {min} von {start} Leben (jetzt {now})', { min: 15, start: 20, now: 18 }),
     t('Mindestens {min} von {start} Leben (jetzt {now}, noch {spare} ♥ Puffer)', { min: 15, start: 20, now: 16, spare: 1 }),
     t('Herausforderung: {text} · {progress}', { text: 'x', progress: 'y' }), t('Keine Herausforderung auf dieser Karte'),
-    t('Keine Talente in dieser Partie.'), t('Kommandant · {n} Talente', { n: 3 }),
+    t('Kommandant · {n} Talente', { n: 3 }),
     t('Halte mehr als {n} Wellen, dann hast du einen neuen Rekord.', { n: 14 }), endlessGoal(20, 14).text, endlessGoal(10, 14).text,
     challengeProgress({ broken: true }), challengeProgress({ kind: 'maxTier', value: 2 }), challengeProgress({ kind: 'maxBuilt', value: 3, n: 4 }),
   ];

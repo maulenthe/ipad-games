@@ -9,7 +9,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
-> **UX-Pass „Ruhe im Bild“ (SOFORT, `FEEDBACK.md` U1–U12) vor allem anderen.** Erledigt: U1, U2, U12 (v0.96.0). Nächste: U3 + U4 (eine Diagnose, Vorschau einzeilig), dann U5, U6/U7, U8/U9, U10/U11.
+> **UX-Pass „Ruhe im Bild“ (SOFORT, `FEEDBACK.md` U1–U12) vor allem anderen.** Erledigt: U1, U2, U12 (v0.96.0), U10, U11 (v0.97.0). Nächste: U3 + U4 (eine Diagnose, Vorschau einzeilig), dann U5, U6/U7, U8/U9.
+> **Stand v0.97.0:** Hauptmenü: `titleButtons` zeigt genau einen Hauptknopf (`cont` oder `next` „Nächste Karte · Karte · Schwierigkeit“); ohne laufende Partie startet `next` direkt (Bestätigungsfenster entfällt). Schwierigkeit nur noch in der Kampagne, „Anleitung zeigen“ in den Einstellungen. Kampagnen-Karte: `records[d]` ist `null` ohne Rekord (Zeile leer), Text „Rekord: …“. Ziel-Karte: Kommandant-Block nur mit Talenten. Tests `title-buttons.test.js`, `ux-empty-lines.test.js`.
 > **Stand v0.96.0:** Kopfleiste = Gold, Leben, Ziel, Pause, Tempo, Menü. `speedButtonsModel`/`nextTempo` in `ui.js` (rein, Test `ux-top-bar.test.js`); Tutorial-Spotlight `speed:N` zeigt auf den Tempo-Knopf (`speed:0` auf Pause). Erschwernisse: Icons im Ziel-Knopf, Liste in der Ziel-Karte (`modifierBlock`). Tutorial-Sperre am Wellen-Knopf: `ui.nudgeWave()` statt Toast (`lockText().toast` bleibt für Tests, ungenutzt).
 > **Nächstes Item:** v1.2 neue Ketten und Türme nach `VISION.md` §0 (Deutsch und Englisch erledigt in v0.93.0; jeder neue Spielertext kommt ab jetzt mit englischem Text in `src/lang/en.js`). Vorher: offene Aufträge in `FEEDBACK.md`. Wellen-Knopf, „Skip“, Tor-Schilder und RP: erledigt in v0.87.1; Wellen-Vorschau aufgeklappt, Banner, Toasts aus `main.js`/`ui.js`: v0.89.0 (offen: Gründe aus `sim/actions.js`/`buildings.js`, `checkDepotUpgrade`); Lernkarten, Ziel-Karte, eingeklappte Vorschau: v0.88.0. Kopfleiste, Bauleiste, Tipps und Warnungen, Forschung, Panels: erledigt. Am Ende `CONFIG.i18n.released = true` und Smoke-Lauf mit `?lang=en` ohne deutsches Wort.
 > **Stand v0.93.0:** Englisch freigegeben (CEO 03.12.): `CONFIG.i18n.released = true`. `pickLang` nimmt ohne Gerätesprache Deutsch, `langInputs` liest `navigator.language` nur mit `document` (Node 22 kennt `navigator` mit „en-US“ – die Tests bleiben deutsch). Browser-Durchlauf mit `?lang=en` (Menü, Kampagne, Kommandant, Tutorial, Panels, Bau-Werkzeuge, Wellen, Niederlage, Sieg): nur `aria-label` in `ui.js` (Ziel-Knopf, Tor-Schilder, „Zum Tor“, Vorschau-Knopf) war deutsch, jetzt über `t()`. Sprach-Schalter geprüft mit `locale` en-US und de-DE. Tests in `lang-en-reasons.test.js`, `settings.test.js` (Schalter steht vor „Tipps“).
@@ -309,6 +310,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- UX-Pass U10 Hauptmenü ohne Doppelung (ein Hauptknopf, Schwierigkeit nur in der Kampagne, Anleitung in den Einstellungen), U11 leere Zeilen weg (Rekord, Kommandant). (v0.97.0)
 - UX-Pass U1 Kopfleiste schlank (ohne Titel, Version, FP; Erschwernisse im Ziel-Knopf), U2 Pause + ein Tempo-Knopf, U12 Tutorial ohne Echo-Toast. (v0.96.0)
 - SLC-004 Feedback-Knopf (Grundform), SLC-005 Endlos-Wellennummer, SLC-006 Kartenansicht nach dem Ende, SLC-007 Bildschirm-Prüfung, SLC-008 App-Speicher, SLC-010 Store-Paket (Entwurf). (v0.95.0, Codex, #91)
 - SLC-011 Erschwernisse sauber: eigener Begriff, Icon-Chips, Kopfleisten-Knopf mit aktiven Regeln. (v0.94.0, Codex, #90)

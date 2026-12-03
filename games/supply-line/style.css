@@ -895,9 +895,6 @@ textarea {
 .title-btn .title-star { font-style: normal; color: var(--gold); }
 .title-btn.has-free { border-color: var(--brass); }
 .title-btn.has-free span { font-weight: 700; color: var(--gold); }
-.title-diff { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
-.title-diff .ctl-label { margin-top: 0; white-space: nowrap; }
-.title .diff-blurb { margin: 0; }
 /* Clean-Pass 2026-12-03: settings – label left, An | Aus right; the save code under its own small head. */
 .set-row { display: grid; grid-template-columns: 1fr 200px; align-items: center; gap: 14px; margin-top: 12px; }
 .set-row .ctl-label { margin-top: 0; }

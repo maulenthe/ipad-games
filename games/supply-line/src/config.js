@@ -7,7 +7,7 @@ import { EN } from './lang/en.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.96.0',
+  version: '0.97.0',
 };
 
 export const CONFIG = {
@@ -892,7 +892,7 @@ export const CONFIG = {
     // Clean-Pass 2026-12-03: every menu button is name + one line. The difficulty stands only at its switch.
     buttons: {
       cont: 'Weiterspielen',
-      next: 'Neues Spiel',
+      next: 'Nächste Karte',
       last: 'Letzte Partie ansehen',
       campaign: 'Kampagne',
       commander: 'Kommandant',

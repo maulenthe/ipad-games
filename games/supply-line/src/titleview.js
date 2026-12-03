@@ -1,5 +1,5 @@
 // Main menu buttons as data (Clean-Pass 2026-12-03): each button is a name and one sub line, built the same way.
-// The difficulty stands only at its switch below the buttons; a running or finished match names its own.
+// UX-Pass U10: the difficulty switch lives in the campaign; the main button names the difficulty it starts with.
 import { CONFIG } from './config.js';
 import { fill } from './i18n.js';
 
@@ -12,8 +12,10 @@ export function titleButtons(m) {
   const M = CONFIG.menu;
   const t = m.talents;
   const out = [];
+  // UX-Pass U10: one main button – „Weiterspielen“ with a running match, else „Nächste Karte“ (name · difficulty).
+  // Any other map starts from the campaign (no second way to the same place).
   if (m.cont) out.push({ id: 'cont', label: B.cont, sub: m.cont, primary: true });
-  out.push({ id: 'next', label: B.next, sub: m.next.name, primary: !m.cont });
+  else out.push({ id: 'next', label: B.next, sub: m.diffName ? `${m.next.name} · ${m.diffName}` : m.next.name, primary: true });
   if (m.last) out.push({ id: 'last', label: B.last, sub: m.last });
   out.push({ id: 'campaign', label: B.campaign, sub: fill(M.starsLine, m.stars), star: true });
   out.push({

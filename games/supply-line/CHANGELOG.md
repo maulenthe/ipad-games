@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.97.0 – 2026-12-03 · Ruhe im Bild, Schritt 2: Hauptmenü und leere Zeilen
+- **Das Hauptmenü hat einen Hauptknopf:** „Weiterspielen“, wenn eine Partie läuft, sonst „Nächste Karte“ mit Karte und Schwierigkeit („Kohlental · Normal“). Dazu „Kampagne“, „Kommandant“, „Einstellungen“ und „Feedback“.
+- Die Schwierigkeit wählst du nur noch in der Kampagne. Eine andere Karte startest du ebenfalls dort.
+- „Anleitung zeigen“ steht jetzt in den Einstellungen.
+- **Keine leeren Zeilen mehr:** Die Kampagnen-Karte zeigt „Rekord: …“ erst nach der ersten Partie. Die Ziel-Karte zeigt den Kommandanten nur, wenn die Partie Talente hat.
+
 ## v0.96.0 – 2026-12-03 · Ruhe im Bild, Schritt 1: Kopfleiste
 - **Die Kopfleiste zeigt nur, was du in jeder Sekunde brauchst:** Gold, Leben, Welle mit Fortschritt, Pause, Tempo und Menü. Spielname und Version stehen jetzt nur im Hauptmenü und im Menü ☰. Die Forschungspunkte stehen am Knopf „Forschung“.
 - **Zwei Knöpfe für das Tempo statt vier:** ❚❚ hält das Spiel an (dann zeigt er ▶ zum Weiterspielen). Der Tempo-Knopf schaltet 1× → 2× → 3× und zeigt die Stufe.
