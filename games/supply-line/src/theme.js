@@ -41,7 +41,8 @@ const BIOMES = {
     ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0.7, path: '#403b38', pathEdge: 'rgba(138,150,163,0.35)',
     terrain: { forest: ['#2c3a3a', '#35514a'], water: ['#2f3c48', 'rgba(138,150,163,0.4)'] },
     feature: { kind: 'drifts', color: '#3a4452', share: 0.06 },
-    light: { glow: '#ffc87a', glowA: 0.035, dusk: '#06080c', duskA: 0.45 },
+    // glowA 0.018: ART A2 – the socket plate stays ≥ 8 L* above the lit snow (lift +2.7 L*; ART B3 may retune).
+    light: { glow: '#ffc87a', glowA: 0.018, dusk: '#06080c', duskA: 0.45 },
     shadow: 'rgba(0,0,0,0.40)', smoke: '#dfe6ee',
     plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
   },
@@ -135,6 +136,7 @@ export const THEME = {
     wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',
     grenades: '#5b6068', oil: '#1e1e22', fireoil: '#f08a3c', copper: '#c8743c', coils: '#e0a06a',
     salt: '#ece6d6', acid: '#b5cf3c', // chain E (ART D3: the acid colour is the accent of the acid sprayer)
+    gas: '#8fc3e0', flak: '#9aa35e', // chain F (ART D3: the olive shell is the accent of the flak)
   },
   // Goods icons (src/icons.js) and carrier tokens on the map.
   icons: {
@@ -159,6 +161,7 @@ export const THEME = {
     brine: '#3f7486', // saltworks pans (water)
     brineEdge: '#5d93a3',
     vat: '#2e3a2c', // acid works / acid sprayer bulb (dark glass)
+    gasFlame: '#bfe3f5', // gas well flare (chain F)
   },
   enemies: {
     runner: { body: '#d9604c', core: '#f2a08f' },
@@ -169,6 +172,8 @@ export const THEME = {
     healer: { body: '#d8d2c4', core: '#7fbf9a' },
     colossus: { body: '#8c4a3c', core: '#f2a08f', plate: '#c9cdd2' },
     leviathan: { body: '#4f5560', core: '#e5604f', plate: '#d4a24c' },
+    // Kapitel III: armoured air ship – warm envelope with ribs, dark gondola, brass fins (flies: soft shadow below).
+    airship: { body: '#b8705a', core: '#3e2f2a', plate: '#e2b39a', fin: '#d4a24c' },
     // Probe Tross: olive wagon bed, canvas tarp, dark wheels – the enemy's supply, not a fighter (no red, no violet).
     convoy: { body: '#6f7a4c', core: '#d8c99a', plate: '#34332e', rope: '#8a6a3c' },
     // SL-052 net enemies (ART.md E1: violet attacks the network). Saboteur = pointed triangle with a pincer,

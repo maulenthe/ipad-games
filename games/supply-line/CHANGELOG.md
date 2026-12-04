@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.139.0 – 2026-12-04 · Probe: Kapitel III beginnt – Frostsee mit Kette F und Flak
+- **Neue Karte 11 „Frostsee“, die erste Karte von Kapitel III „Winterfront“.** Schnee bei Nacht, ein gefrorener See zwischen den Pfaden. Du schaltest sie mit einem Sieg auf der Hafenfestung frei.
+- **Angriff aus der Luft:** Flieger kommen in dichten Schwärmen, ab Welle 6 auch Luftschiffe. Ein Luftschiff ist langsam, hat Panzerung 3 und kostet 2 Leben. Mörser treffen es nicht.
+- **Kette F und der neue Turm Flak:** Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger, aber jeden im Umkreis der Explosion. Gegen Läufer am Boden hilft sie nicht.
+- **Deine Wahl:** Das Eisen brauchen auch deine Mörser. Gibst du es der Flak oder dem Boden? Mit Armbrüsten allein gewinnst du auch, verlierst aber viel mehr Leben an die Flieger. Dritter Stern: höchstens 6 Armbrüste.
+- **Die Flak sieht anders aus:** Sie steht auf einem quadratischen Sockel. Die Rohre zeigen den Ausbau „Lafette“ (am Ende zwei Rohre), die olive Trommel den Ausbau „Zünder“.
 ## v0.138.0 – 2026-12-04 · Probe: Störsender (Karte 8 „Ausgeschöpft“)
 - **Dritter Netz-Gegner: der Störsender.** Ab Welle 10 auf Ausgeschöpft. Er läuft den Pfad entlang und macht ein Funkloch: Im violetten Kreis um ihn (3 Felder) stehen deine Träger still, bis er weiterzieht oder fällt.
 - **Du siehst seine Reichweite:** Ein violetter Ring läuft von ihm aus bis zum Rand des Funklochs, eine feine gestrichelte Linie zeigt die Grenze. Die Vorschau sagt „hält Träger an“.

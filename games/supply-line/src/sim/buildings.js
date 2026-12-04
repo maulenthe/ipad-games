@@ -91,7 +91,7 @@ export function checkPlacement(state, type, col, row) {
   if (ter === TERRAIN.water) return { ok: false, reason: t('Im Wasser kannst du nicht bauen') };
   if (ter === TERRAIN.bridge) return { ok: false, reason: t('Auf der Brücke kannst du nicht bauen') };
   if (onLandmark(map, col, row)) return { ok: false, reason: t('Am Gipfel kannst du nicht bauen') };
-  if (d.coastal && !isCoastal(map, col, row)) return { ok: false, reason: t('Nur neben Wasser baubar') };
+  if (d.coastal && !isCoastal(map, col, row)) return { ok: false, reason: d.coastalText ?? t('Nur neben Wasser baubar') }; // chain F: „am Eis“
   if (buildingAt(state, col, row)) return { ok: false, reason: t('Das Feld ist belegt') };
   if (d.terrain) {
     if (ter !== TERRAIN[d.terrain]) return { ok: false, reason: t('{name} nur auf {terrain}', { name: d.name, terrain: terrainLabel(d.terrain) }) };

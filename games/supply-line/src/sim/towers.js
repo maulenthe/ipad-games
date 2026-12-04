@@ -43,7 +43,7 @@ export function statsFor(type, p0, p1) {
   let s = cache.get(key);
   if (!s) {
     s = {
-      pierce: 0, multi: 1, slow: 0, slowTime: 0, mine: 0, minRange: 0, splash: 0, ground: false,
+      pierce: 0, multi: 1, slow: 0, slowTime: 0, mine: 0, minRange: 0, splash: 0, ground: false, air: false, burst: 0,
       cone: 0, burnDps: 0, burnTime: 0, acidDps: 0, acidTime: 0, puddle: 0, chain: 0, shieldMul: 1, stun: 0, pulse: 0, ...d.tower,
     };
     const paths = d.paths ?? [];
@@ -102,7 +102,7 @@ export function damagePerMinute(s) {
  */
 export function towerPower(s) {
   const W = U.power;
-  let area = 1 + (s.splash ?? 0) * W.splash + (s.cone ?? 0) * W.cone + (s.pulse ? W.pulse : 0);
+  let area = 1 + ((s.splash ?? 0) + (s.burst ?? 0)) * W.splash + (s.cone ?? 0) * W.cone + (s.pulse ? W.pulse : 0); // burst: flak (chain F)
   if (s.mine) area += W.mine;
   if (s.puddle) area += W.puddle;
   let control = 1 + (s.pierce ?? 0) * W.pierce + Math.max(0, (s.shieldMul ?? 1) - 1) * W.shield;
@@ -134,6 +134,7 @@ const DELTA_ROWS = [
   ['rate', t('Schuss/min'), (s) => Math.round(60 / s.interval)],
   ['range', t('Reichweite'), (s) => s.range],
   ['splash', t('Fläche'), (s) => s.splash],
+  ['burst', t('Sprengradius'), (s) => s.burst],
   ['pierce', t('Durchschlag'), (s) => s.pierce],
   ['multi', t('Ziele'), (s) => s.multi],
   ['chain', t('Sprünge'), (s) => s.chain],

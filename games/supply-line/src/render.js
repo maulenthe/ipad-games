@@ -93,12 +93,18 @@ let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's bio
 function socketPath(ctx, cx, cy, r, sides) {
   ctx.beginPath();
   if (!sides) { ctx.arc(cx, cy, r, 0, TAU); return; }
+  const rot = socketRot(sides);
   for (let i = 0; i < sides; i++) {
-    const a = (i * TAU) / sides;
+    const a = (i * TAU) / sides + rot;
     if (i) ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
     else ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
   }
   ctx.closePath();
+}
+
+/** ART D3: a square socket (tower F) stands on its edge, not on a corner; hexagon and circle keep 0. */
+function socketRot(sides) {
+  return sides === 4 ? Math.PI / 4 : 0;
 }
 
 /** ART A2 Kantenlicht on a round or polygon socket: the arc (or the edges) facing the light from the top left. */
@@ -107,9 +113,10 @@ function edgeLightRim(ctx, cx, cy, r, sides, lw) {
   if (!sides) {
     ctx.arc(cx, cy, r, Math.PI * 0.8, Math.PI * 1.7);
   } else {
+    const rot = socketRot(sides);
     for (let i = 0; i < sides; i++) {
-      const a0 = (i * TAU) / sides;
-      const a1 = ((i + 1) * TAU) / sides;
+      const a0 = (i * TAU) / sides + rot;
+      const a1 = ((i + 1) * TAU) / sides + rot;
       const mid = (a0 + a1) / 2; // outward normal of this edge
       if (Math.cos(mid) + Math.sin(mid) > -0.3) continue; // faces right or down
       ctx.moveTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r);
@@ -123,7 +130,7 @@ function edgeLightRim(ctx, cx, cy, r, sides, lw) {
  * ART D1 (Art 04.12.): the socket shows how far a tower is upgraded – the highest stage of its two paths.
  * 0 plain plate (radius r0), I + brass ring, II brass gear with 8 teeth, III larger gear + signal lamp at 4 o'clock
  * in the net light colour of the biome. The weapon on top shows the path (D2). Returns the plate radius.
- * ART D3: `sides` 6 = hexagon socket of tower E (same stage rule; the teeth stand on the 6 edges).
+ * ART D3: `sides` 6 = hexagon socket of tower E (same stage rule; the teeth stand on the 6 edges), 4 = square of tower F.
  */
 function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
   const stage = Math.max(ups[0], ups[1]);
@@ -144,8 +151,9 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
     const foot = r - s * 0.02;
     ctx.fillStyle = THEME.brass;
     ctx.beginPath();
+    const rot = socketRot(sides);
     for (let i = 0; i < n; i++) {
-      const a = (i + 0.5) * (TAU / n);
+      const a = (i + 0.5) * (TAU / n) + rot;
       ctx.moveTo(cx + Math.cos(a - half * 1.2) * foot, cy + Math.sin(a - half * 1.2) * foot);
       ctx.lineTo(cx + Math.cos(a - half) * tip, cy + Math.sin(a - half) * tip);
       ctx.lineTo(cx + Math.cos(a + half) * tip, cy + Math.sin(a + half) * tip);
@@ -773,6 +781,100 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       for (const fy of [0.3, 0.62]) ctx.fillRect(vx - s * 0.02, vy + vh * fy, vw + s * 0.04, s * 0.03);
       break;
     }
+    case 'gaswell': {
+      // Chain F: a small derrick by the ice – dark base, steel A-frame, a pale blue gas tank (fill = stock) and a cold
+      // flare on top while the well works.
+      roundBox(ctx, x + m, y + s * 0.55, s - 2 * m, s * 0.35, R, THEME.steelDark, THEME.outline);
+      ctx.strokeStyle = THEME.steelLight;
+      ctx.lineWidth = Math.max(1, s * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.2, y + s * 0.58); ctx.lineTo(x + s * 0.36, y + s * 0.14); ctx.lineTo(x + s * 0.52, y + s * 0.58);
+      ctx.moveTo(x + s * 0.25, y + s * 0.44); ctx.lineTo(x + s * 0.47, y + s * 0.44);
+      ctx.stroke();
+      const level = b ? Math.min(1, (b.output?.gas ?? 0) / (CONFIG.buildings.gaswell.outCap || 1)) : 0.5;
+      const tx = x + s * 0.72;
+      const ty = y + s * 0.62;
+      const tr = s * 0.16;
+      ctx.fillStyle = THEME.buildings.cast;
+      ctx.beginPath(); ctx.arc(tx, ty, tr, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = Math.max(1, s * 0.03); ctx.stroke();
+      ctx.fillStyle = THEME.goods.gas;
+      ctx.beginPath(); ctx.arc(tx, ty, tr * (0.3 + 0.55 * level), 0, TAU); ctx.fill();
+      if (b && b.working) {
+        const flick = 0.75 + 0.25 * Math.sin(time * 9 + (b.id ?? 0));
+        ctx.fillStyle = THEME.buildings.gasFlame;
+        ctx.beginPath();
+        ctx.moveTo(x + s * 0.31, y + s * 0.14); ctx.quadraticCurveTo(x + s * 0.36, y + s * (0.14 - 0.12 * flick), x + s * 0.41, y + s * 0.14);
+        ctx.closePath(); ctx.fill();
+      }
+      break;
+    }
+    case 'flakworks': {
+      // Chain F: low hall with a chimney, a gas pipe and a rack of olive flak shells (one shell per 3 in stock).
+      roundBox(ctx, x + m, y + s * 0.38, s - 2 * m, s * 0.5, R, THEME.steelDark, THEME.outline);
+      chimney(ctx, x + s * 0.16, y + s * 0.14, s);
+      ctx.fillStyle = THEME.goods.gas;
+      ctx.beginPath(); ctx.arc(x + s * 0.24, y + s * 0.62, s * 0.07, 0, TAU); ctx.fill();
+      ctx.fillStyle = THEME.goods.iron;
+      ctx.fillRect(x + s * 0.17, y + s * 0.74, s * 0.14, s * 0.07);
+      const shells = b ? Math.min(4, Math.ceil((b.output?.flak ?? 0) / 3)) : 3;
+      for (let i = 0; i < 4; i++) {
+        const sx = x + s * (0.42 + i * 0.12);
+        ctx.fillStyle = i < shells ? THEME.goods.flak : THEME.steel;
+        ctx.beginPath(); ctx.roundRect(sx, y + s * 0.5, s * 0.08, s * 0.28, s * 0.04); ctx.fill();
+        if (i < shells) { ctx.fillStyle = THEME.brass; ctx.fillRect(sx, y + s * 0.7, s * 0.08, s * 0.03); }
+      }
+      if (b && b.working) {
+        ctx.fillStyle = THEME.buildings.glow;
+        ctx.globalAlpha *= 0.6;
+        ctx.fillRect(x + s * 0.42, y + s * 0.44, s * 0.44, s * 0.03);
+        ctx.globalAlpha /= 0.6;
+      }
+      break;
+    }
+    case 'flak': {
+      // Tower F (ART D3): square socket (stage), a turntable with raised barrels (path B: I longer, II long, III twin),
+      // an olive shell drum behind them (path A: I wider drum, II brass bands, III heavy shell glows olive).
+      const a = aim ?? (b ? b.aim : -Math.PI / 2);
+      const ups = b?.ups ?? [0, 0];
+      towerSocket(ctx, cx, cy, s, ups, 0.4, 4);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+      const reach = ups[1] >= 2 ? 0.46 : ups[1] >= 1 ? 0.42 : 0.38;
+      const barrels = ups[1] >= 3 ? [-0.07, 0.07] : [0];
+      for (const off of barrels) {
+        ctx.fillStyle = THEME.steelLight;
+        ctx.fillRect(0, s * (off - 0.035), s * reach, s * 0.07);
+        ctx.fillStyle = THEME.steelDark;
+        ctx.fillRect(s * (reach - 0.06), s * (off - 0.045), s * 0.06, s * 0.09); // muzzle brake
+      }
+      const dr = s * (ups[0] >= 1 ? 0.17 : 0.15);
+      const dx = -s * 0.1;
+      const fill = b ? Math.min(1, (b.input?.flak ?? 0) / (CONFIG.buildings.flak.inCap.flak || 1)) : 0.7;
+      ctx.fillStyle = THEME.steelDark;
+      ctx.beginPath(); ctx.roundRect(dx - dr, -dr, dr * 2, dr * 2, s * 0.05); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = Math.max(1, s * 0.02); ctx.stroke();
+      if (fill > 0) {
+        ctx.fillStyle = THEME.goods.flak; // ART D3: the colour of the ammunition as one accent at the weapon
+        const k = dr * (0.35 + 0.5 * fill);
+        ctx.beginPath(); ctx.roundRect(dx - k, -k, k * 2, k * 2, s * 0.03); ctx.fill();
+      }
+      if (ups[0] >= 2) {
+        ctx.strokeStyle = THEME.brass; ctx.lineWidth = Math.max(1, s * 0.03);
+        ctx.beginPath();
+        for (const k of [-0.5, 0.5]) { ctx.moveTo(dx + k * dr, -dr); ctx.lineTo(dx + k * dr, dr); }
+        ctx.stroke();
+      }
+      if (ups[0] >= 3 && fill > 0) {
+        ctx.strokeStyle = THEME.goods.flak; ctx.lineWidth = Math.max(1, s * 0.035);
+        ctx.beginPath(); ctx.roundRect(dx - dr * 1.25, -dr * 1.25, dr * 2.5, dr * 2.5, s * 0.06); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.06, 0, TAU); ctx.fill();
+      break;
+    }
     case 'acidSprayer': {
       // Tower E (ART D3): hexagon socket (stage), a dark-glass bulb with acid (path A) and a fan nozzle (path B).
       const a = aim ?? (b ? b.aim : -Math.PI / 2);
@@ -930,6 +1032,29 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
       ctx.moveTo(x - r * 0.35, y - r * 0.85 + step); ctx.lineTo(x, y - r * 1.35 + step); ctx.lineTo(x + r * 0.35, y - r * 0.85 + step);
       ctx.closePath(); ctx.fill();
     }
+  } else if (type === 'airship') {
+    // Kapitel III: air ship – soft shadow far below, a long envelope with ribs, brass fins at the tail, a dark gondola.
+    const bob = Math.sin(phase * 3) * r * 0.06;
+    ctx.fillStyle = THEME.shade;
+    ctx.globalAlpha *= 0.25;
+    ctx.beginPath(); ctx.ellipse(x, y + r * 1.3, r * 1.1, r * 0.22, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha /= 0.25;
+    ctx.fillStyle = c.fin;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.9, y + bob); ctx.lineTo(x - r * 1.35, y - r * 0.5 + bob); ctx.lineTo(x - r * 1.35, y + r * 0.5 + bob);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.core;
+    ctx.fillRect(x - r * 0.3, y + r * 0.42 + bob, r * 0.6, r * 0.24);
+    ctx.fillStyle = c.body;
+    ctx.beginPath(); ctx.ellipse(x, y + bob, r * 1.15, r * 0.55, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = c.plate;
+    ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.beginPath();
+    for (const k of [-0.5, 0, 0.5]) {
+      const h = Math.sqrt(1 - k * k * 0.75) * r * 0.5;
+      ctx.moveTo(x + k * r, y - h + bob); ctx.lineTo(x + k * r, y + h + bob);
+    }
+    ctx.stroke();
   } else if (type === 'convoy') {
     // Probe Tross: supply wagon – wide bed, canvas tarp with ropes, two spoked wheels that turn (ART: a cart, not a fighter)
     const roll = phase * 6;
@@ -2600,6 +2725,22 @@ export function createRenderer(canvas) {
           ctx.fillStyle = f.acid ? THEME.fx.acid : THEME.fx.flames[d < 0.33 ? 0 : d < 0.66 ? 1 : 2];
           ctx.beginPath(); ctx.arc(f.x * T + Math.cos(ang) * dist, f.y * T + Math.sin(ang) * dist, rad, 0, TAU); ctx.fill();
         }
+      } else if (f.kind === 'flak') {
+        // Chain F: a thin tracer to the burst point (first 40 %), then a dark smoke ring with an olive flash.
+        const p = 1 - a;
+        if (p < 0.4) {
+          ctx.globalAlpha = 1 - p / 0.4;
+          ctx.strokeStyle = THEME.goods.flak;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(f.x * T, f.y * T); ctx.lineTo(f.x2 * T, f.y2 * T); ctx.stroke();
+        }
+        ctx.globalAlpha = a * 0.5;
+        ctx.fillStyle = THEME.steelDark;
+        ctx.beginPath(); ctx.arc(f.x2 * T, f.y2 * T, f.r * T * (0.4 + 0.6 * easeOut(p)), 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = THEME.goods.flak;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(f.x2 * T, f.y2 * T, f.r * T * easeOut(p), 0, TAU); ctx.stroke();
       } else if (f.kind === 'blast') {
         // ART F3 Mörser-Einschlag: orange ring 0 → splash radius (splinters and scorch: fxview.js)
         ctx.globalAlpha = a * A.fx.blast.ringAlpha;

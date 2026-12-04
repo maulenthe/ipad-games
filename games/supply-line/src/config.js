@@ -5,11 +5,12 @@ import { overlay } from './lang/overlay.js';
 import { EN } from './lang/en.js';
 import { CHAPTER_2 } from './maps-chapter2.js';
 import { CHAPTER_2B } from './maps-chapter2b.js';
+import { CHAPTER_3 } from './maps-chapter3.js';
 
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.138.0',
+  version: '0.139.0',
 };
 
 export const CONFIG = {
@@ -279,6 +280,9 @@ export const CONFIG = {
     swarm: { name: 'Schwarm', hp: 6, speed: 2.2, gold: 1, leak: 1, radius: 0.17, plural: 'Schwärme', hint: 'Schnell und zahlreich. Fällt mit 1 Bolzen, braucht aber viel Munition.' },
     // armor: subtracted from every hit (VISION §7), at least combat.minDamage gets through.
     flyer: { name: 'Flieger', hp: 16, speed: 1.6, gold: 4, leak: 1, radius: 0.27, air: true, plural: 'Flieger', hint: 'Fliegt und ist schneller als ein Läufer.' },
+    // Kapitel III (map 11, probe chain F): slow armoured air ship – crossbows need „Durchschlag“, the flak breaks it.
+    airship: { name: 'Luftschiff', hp: 70, speed: 0.7, gold: 9, leak: 2, radius: 0.46, armor: 3, air: true, plural: 'Luftschiffe',
+      hint: 'Fliegt langsam, Panzerung 3, kostet 2 Leben. Nur Armbrust und Flak treffen es.' },
     shield: { name: 'Schildträger', hp: 24, speed: 1.1, gold: 6, leak: 1, radius: 0.3, shield: 30, plural: 'Schildträger', hint: 'Sein Schild schluckt die ersten 30 Schaden (wächst mit der Welle).' },
     // heal: share of max HP per second for every other enemy within healRange (not itself).
     healer: { name: 'Heiler', hp: 26, speed: 1.15, gold: 6, leak: 1, radius: 0.29, heal: 0.06, healRange: 1.6, plural: 'Heiler', hint: 'Heilt Gegner in seiner Nähe.' },
@@ -388,6 +392,8 @@ export const CONFIG = {
     coils: { name: 'Spulen', one: 'Spule' },
     salt: { name: 'Salz' },
     acid: { name: 'Säure' },
+    gas: { name: 'Gas' }, // chain F (Kapitel III): gas wells by the ice
+    flak: { name: 'Schrapnell', one: 'Schrapnell' }, // short: the link advice „Baue ein Flakwerk für Schrapnell“ fits 32 characters
   },
 
   // --- Logistics (VISION §4) -----------------------------------------------
@@ -598,6 +604,29 @@ export const CONFIG = {
           { name: 'Küstennebel', cost: 260, desc: 'Reichweite +0,5 und Kegel 50 % breiter.', add: { range: 0.5 }, mul: { cone: 1.5 } },
         ] },
       ] },
+    // Chain F (Kapitel III, probe on map 11 „Frostsee“): gas from under the ice + iron become shrapnel (flak shells).
+    // The flak hits only flyers – a strong answer to the air waves, useless on the ground (a real choice).
+    gaswell: { name: 'Gasbohrung', short: 'Gasbohrung', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainF', maps: ['frostsee'], coastal: true,
+      coastalText: 'Nur am Eis baubar',
+      recipe: { in: {}, out: { gas: 1 }, time: 3 }, outCap: 6, hint: 'Am Eis. 1 Gas pro 3 s' },
+    flakworks: { name: 'Flakwerk', short: 'Flakwerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainF', maps: ['frostsee'],
+      recipe: { in: { gas: 1, iron: 1 }, out: { flak: 4 }, time: 4 }, inCap: { gas: 4, iron: 4 }, outCap: 12, hint: '1 Gas + 1 Eisen → 4 Schrapnell' },
+    flak: { name: 'Flak', short: 'Flak', size: 1, cost: 90, category: 'tuerme', tech: 'chainF', maps: ['frostsee'],
+      // burst: radius of the air burst around the target (tiles), hits every flyer inside. air: hits only flyers.
+      tower: { range: 4.5, interval: 1, damage: 16, burst: 1.1, pierce: 2, ammo: 'flak', ammoPerShot: 1, air: true },
+      inCap: { flak: 8 }, hint: '1 Schrapnell pro Schuss. Trifft nur Flieger, die aber alle im Umkreis',
+      paths: [
+        { name: 'Zünder', tiers: [
+          { name: 'Zeitzünder', cost: 40, desc: 'Sprengradius +0,4 Felder. Schaden +25 %.', add: { burst: 0.4 }, mul: { damage: 1.25 } },
+          { name: 'Splitterhülle', cost: 80, desc: 'Schaden +40 %. Ignoriert 2 weitere Panzerung.', add: { pierce: 2 }, mul: { damage: 1.4 } },
+          { name: 'Großflak', cost: 280, desc: 'Schaden ×2,2, Sprengradius +0,4. Langsamer.', add: { burst: 0.4 }, mul: { damage: 2.2 }, set: { interval: 1.4 } },
+        ] },
+        { name: 'Lafette', tiers: [
+          { name: 'Drehlafette', cost: 30, desc: 'Schießt 43 % schneller.', mul: { interval: 0.7 } },
+          { name: 'Lange Rohre', cost: 60, desc: 'Reichweite +1,2 Felder.', add: { range: 1.2 } },
+          { name: 'Zwillingsrohr', cost: 260, desc: 'Schießt doppelt so schnell.', mul: { interval: 0.5 } },
+        ] },
+      ] },
     // --- Chain D (VISION §5), unlocked by research "chainD" ---
     coppermine: {
       name: 'Kupfermine', short: 'Kupfermine', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainD',
@@ -671,9 +700,9 @@ export const CONFIG = {
   },
   // Build bar: tabs (VISION §11) and their buildings in order.
   buildTabs: [
-    { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine', 'saline'] },
-    { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder', 'acidworks'] },
-    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall', 'acidSprayer'] },
+    { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine', 'saline', 'gaswell'] },
+    { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder', 'acidworks', 'flakworks'] },
+    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall', 'acidSprayer', 'flak'] },
     { id: 'logistik', name: 'Netz', items: ['depot', 'cableway', 'lab'] },
   ],
   // Clean-Pass (QA 2026-12-03): up to flatMax buildings on offer stand in one row without tabs (src/buildbar.js).
@@ -717,6 +746,7 @@ export const CONFIG = {
       chainB: { branch: 'industrie', name: 'Kette B: Eisen & Granaten', cost: 100, requires: [], desc: 'Schaltet Erzmine, Zeche, Schmelze, Gießerei und Dampfmörser frei.' },
       chainC: { branch: 'industrie', name: 'Kette C: Brandöl', cost: 160, requires: ['chainB'], desc: 'Schaltet Ölpumpe, Raffinerie und Flammenwerfer frei.' },
       chainE: { branch: 'industrie', name: 'Kette E: Säure', cost: 40, requires: ['chainB'], desc: 'Schaltet Saline, Säurewerk und Säurewerfer frei.' },
+      chainF: { branch: 'industrie', name: 'Kette F: Flak', cost: 40, requires: ['chainB'], desc: 'Schaltet Gasbohrung, Flakwerk und Flak frei.' },
       chainD: { branch: 'industrie', name: 'Kette D: Spulen', cost: 220, requires: ['chainC'], desc: 'Schaltet Kupfermine, Wickelei und Tesla-Spule frei.' },
       depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Baue Depots und HQ auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.' },
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },
@@ -858,7 +888,7 @@ export const CONFIG = {
   // or it stands dry for minDry s of the wave. With ammo on the way it waits slowDry s (the carrier is late).
   // QA 2026-12-01: a missing link of the ammo chain („Holz fehlt“) – warning, tower panel, wave report, defeat.
   // neuter: building types with „ein/das“ (all others „eine/die“); plural: goods with „fehlen“.
-  missingLink: { neuter: ['sawmill'], plural: ['bolts', 'grenades', 'coils'],
+  missingLink: { neuter: ['sawmill', 'flakworks'], plural: ['bolts', 'grenades', 'coils'],
     terrain: { forest: 'einem Waldfeld', ore: 'einem Erzfeld', coal: 'einem Kohlefeld', oil: 'einem Ölfeld', copper: 'einem Kupferfeld' } },
 
   // SL-041: nearShare – a dry tower within this share of its node's radius gets „Baue das HQ aus“, not a new depot.
@@ -952,6 +982,7 @@ export const CONFIG = {
         { text: 'Baue Armbrüste mit „Kadenz“ gegen Schwärme.', short: 'baue Armbrüste mit „Kadenz“' },
       ],
       flyer: [
+        { needs: ['flak'], text: 'Baue Flak, denn ihre Granaten treffen alle Flieger im Umkreis.', short: 'baue Flak' },
         { needs: ['tesla', 'mortar', 'flamer'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser und Flammenwerfer treffen keine Flieger.', short: 'nur Armbrust und Tesla treffen' },
         { needs: ['tesla', 'mortar'], text: 'Baue Armbrüste oder Tesla-Spulen, denn Mörser treffen keine Flieger.', short: 'nur Armbrust und Tesla treffen' },
         { needs: ['tesla'], text: 'Baue Armbrüste oder Tesla-Spulen gegen Flieger.', short: 'baue Armbrüste oder Tesla-Spulen',
@@ -978,6 +1009,10 @@ export const CONFIG = {
       saboteur: [{ text: 'Baue einen Turm dort, wo eine Depot-Verbindung den Pfad kreuzt.', short: 'Turm an die Kreuzung' }],
       sapper: [{ text: 'Baue Depots mindestens 3 Felder vom Pfad entfernt oder stelle einen Turm daneben.', short: 'Depots weg vom Pfad' }],
       jammer: [{ text: 'Stelle Türme an den Pfadanfang und führe deine Wege nicht am Pfad entlang.', short: 'Türme am Pfadanfang' }],
+      airship: [
+        { needs: ['flak'], text: 'Baue Flak, denn sie durchschlägt die Panzerung der Luftschiffe.', short: 'baue Flak' },
+        { text: 'Baue Armbrüste mit „Durchschlag“ gegen Luftschiffe.', short: 'baue Armbrüste mit „Durchschlag“' },
+      ],
       convoy: [{ text: 'Stelle Türme am Pfadende auf „Stärkster“, dann fällt der Trosswagen.', short: 'Ziel „Stärkster“ am Pfadende' }],
       leviathan: [
         { needs: ['mortar', 'tesla'], text: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.', short: 'baue „Großkaliber“ und Tesla-Spulen' },
@@ -994,7 +1029,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
     // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).
@@ -1009,7 +1044,7 @@ export const CONFIG = {
     chapters: [
       { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', biome: 'coal' },
       { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', biome: 'coast' },
-      { id: 'c3', numeral: 'III', name: 'Winterfront', first: null, image: 'assets/chapter-3-winterfront.png', biome: 'winter' },
+      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', biome: 'winter' },
     ],
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
@@ -1387,6 +1422,7 @@ export const CONFIG = {
     },
     ...CHAPTER_2,
     ...CHAPTER_2B,
+    ...CHAPTER_3,
   },
 };
 

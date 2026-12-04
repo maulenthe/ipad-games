@@ -371,5 +371,7 @@ export function chapterHeads(maps, difficulty, chapters = C.chapters) {
 export function chapterLine(h) {
   if (h.soon) return t('Kommt bald');
   if (h.locked) return t('Gewinne zuerst {map}', { map: h.lockedBy });
+  // Kapitel III starts with one map: „1 Karte“, not „1 Karten“.
+  if (h.maps.length === 1) return t('★ {got} / {max} · 1 Karte', { got: h.got, max: h.max });
   return t('★ {got} / {max} · {n} Karten', { got: h.got, max: h.max, n: h.maps.length });
 }

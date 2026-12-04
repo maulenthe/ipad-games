@@ -40,7 +40,7 @@ export function dryMatters(state, b) {
   if ((b.incoming?.[t.ammo] ?? 0) > 0) return dry >= W.slowDry;
   if (dry >= W.minDry) return true;
   const c = centerOf(b);
-  return !!findTarget(state, c.x, c.y, towerRange(state, b, t), 'first', t.minRange, t.ground);
+  return !!findTarget(state, c.x, c.y, towerRange(state, b, t), 'first', t.minRange, t.ground, t.air);
 }
 
 /**

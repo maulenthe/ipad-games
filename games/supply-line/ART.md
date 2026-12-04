@@ -249,7 +249,7 @@ Ebene 9 (Rauch, Funken) und 10 (Geschosse, Treffer). Alle Werte in `CONFIG.anim.
 | Flammenwerfer | Zündflamme an der Düse wird für die Dauer des Strahls Ø 0,10 | Kegel aus 8–12 Flammen-Teilen: Kreis 0,08 → 0,22 Felder, Farbe `#ffd36b` → `#f08a3c` → `#e5604f` @ 0,7 → 0, 350 ms. Höchstens 12 Teile je Turm. |
 | Tesla-Spule | Kugel blitzt `#e6f0ff` 80 ms | Bogen: Zickzack aus 5 Segmenten (Versatz ±0,08 Felder, neu je Frame), `#e6f0ff` 2 px + Schein 5 px @ 0,2, 120 ms. Kette: je Sprung ein Bogen, 40 ms versetzt. |
 | Säurewerfer | Sprühkopf tropft einmal (Tropfen Ø 0,06 `THEME.goods.acid`) | Sprühnebel: 8 Tropfen Ø 0,05–0,09 im Kegel, `#b5cf3c` @ 0,6 → 0, 400 ms; am Boden eine Lache (wie Brandpfütze) `#b5cf3c` @ 0,15, Rand @ 0,3. |
-| Turm F (Kapitel III) | folgt mit SL-053 | |
+| Turm F (Kapitel III) | Flak (v0.139.0, Probe Frostsee): quadratischer Sockel, Rohre zeigen Lafette (I länger, II lang, III Zwilling), Trommel in Schrapnell-Oliv `#9aa35e` zeigt Zünder | live gezeichnet |
 
 **F3 Treffer und Zustände (am Gegner).**
 - **Treffer:** Körper 80 ms aufgehellt (Mischung 50 % mit `#f1ede4`, nicht reines Weiß). Gepanzerte Gegner (Panzerkäfer, Bosse, Tross): zusätzlich 3 Funken `#ffd36b`, Strich 0,10 Felder, fliegen 0,25 Felder vom Treffpunkt weg, 200 ms – zeigt „Panzer schluckt Schaden“.

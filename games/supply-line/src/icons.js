@@ -317,6 +317,21 @@ const TECH = {
 DRAW.salt = (ctx, size) => drawAcidGoodIcon(ctx, 'salt', size);
 DRAW.acid = (ctx, size) => drawAcidGoodIcon(ctx, 'acid', size);
 TECH.chainE = (ctx, size) => drawAcidGoodIcon(ctx, 'acid', size);
+// Chain F: gas = three pale blue puffs, flak = an olive shell with a brass band and a dark tip.
+DRAW.gas = (ctx, size) => {
+  ctx.fillStyle = THEME.goods.gas;
+  for (const [px, py, pr] of [[-0.14, 0.06, 0.2], [0.14, 0.06, 0.2], [0, -0.12, 0.22]]) {
+    ctx.beginPath(); ctx.arc(px * size, py * size, pr * size, 0, TAU); ctx.fill();
+  }
+};
+DRAW.flak = (ctx, size) => {
+  ctx.fillStyle = THEME.goods.flak;
+  ctx.beginPath(); ctx.roundRect(-size * 0.14, -size * 0.18, size * 0.28, size * 0.5, size * 0.05); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-size * 0.14, -size * 0.18); ctx.quadraticCurveTo(0, -size * 0.5, size * 0.14, -size * 0.18); ctx.fill();
+  ctx.fillStyle = THEME.brass;
+  ctx.fillRect(-size * 0.14, size * 0.16, size * 0.28, size * 0.07);
+};
+TECH.chainF = (ctx, size) => DRAW.flak(ctx, size);
 
 /** True when a research node has its own icon (test: every node in CONFIG.tech has one). */
 export function hasTechIcon(id) {

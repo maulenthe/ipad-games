@@ -31,13 +31,14 @@ test('coal is chapter I exactly as before (maps 1–5 without visible change)', 
   for (const k of ['ground', 'forest', 'field', 'water']) assert.equal(c.plan[k], THEME.plan[k]);
 });
 
-test('every campaign map names a known biome; maps 1–5 are coal, chapter II is coast or mountain', () => {
+test('every campaign map names a known biome; maps 1–5 are coal, chapter II is coast or mountain, chapter III winter', () => {
   const order = CONFIG.campaign.order;
   order.forEach((id, i) => {
     const biome = CONFIG.maps[id].biome ?? 'coal';
     assert.ok(THEME.biomes[biome], `${id}: ${biome}`);
     if (i < 5) assert.equal(biome, 'coal', id);
-    else assert.ok(['coast', 'mountain'].includes(biome), `${id}: ${biome}`);
+    else if (i < 10) assert.ok(['coast', 'mountain'].includes(biome), `${id}: ${biome}`);
+    else assert.equal(biome, 'winter', id);
   });
   for (const head of CONFIG.campaign.chapters) assert.ok(THEME.biomes[head.biome], head.id);
 });

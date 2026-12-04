@@ -248,7 +248,7 @@ function upgradeTree(p, i) {
 }
 
 // Art 2026-11-30: icon of the headline stat of an upgrade card (FX icons in icons.js).
-const ROW_ICON = { damage: 'damage', rate: 'rate', range: 'range', splash: 'splash', pierce: 'pierce', burn: 'burn', burnTime: 'burn', acid: 'acid', acidTime: 'acid', chain: 'chain' };
+const ROW_ICON = { damage: 'damage', rate: 'rate', range: 'range', splash: 'splash', burst: 'splash', pierce: 'pierce', burn: 'burn', burnTime: 'burn', acid: 'acid', acidTime: 'acid', chain: 'chain' };
 
 /** Headline of an upgrade card: the stat that changes most (a new effect first). Munition is a cost, never the headline. */
 export function mainDeltaRow(rows) {

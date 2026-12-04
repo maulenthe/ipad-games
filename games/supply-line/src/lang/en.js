@@ -1,5 +1,6 @@
 import { CHAPTER_2_EN } from '../maps-chapter2.js';
 import { CHAPTER_2B_EN } from '../maps-chapter2b.js';
+import { CHAPTER_3_EN } from '../maps-chapter3.js';
 
 // English texts (CEO 2026-12-03, App Store: German and English). German stays the source.
 // config: same paths as CONFIG in config.js – put over CONFIG once at start (lang/overlay.js).
@@ -58,6 +59,7 @@ export const EN = {
         chainB: { name: 'Chain B: Iron & grenades', desc: 'Unlocks ore mine, colliery, smelter, foundry and steam mortar.' },
         chainC: { name: 'Chain C: Fire oil', desc: 'Unlocks oil pump, refinery and flamethrower.' },
         chainE: { name: 'Chain E: Acid', desc: 'Unlocks saltworks, acid works and acid sprayer.' },
+        chainF: { name: 'Chain F: Flak', desc: 'Unlocks gas well, flak works and flak.' },
         chainD: { name: 'Chain D: Coils', desc: 'Unlocks copper mine, coil works and tesla coil.' },
         depot2: { name: 'Depot II', desc: 'Upgrade depots and HQ to level II: larger network radius, double throughput.' },
         storage: { name: 'Warehouse', desc: 'The HQ stores 400 instead of 200 of each good.' },
@@ -108,6 +110,8 @@ export const EN = {
       coils: { name: 'Coils', one: 'Coil' },
       salt: { name: 'Salt' },
       acid: { name: 'Acid' },
+      gas: { name: 'Gas' },
+      flak: { name: 'Shrapnel', one: 'shrapnel' },
     },
     panel: {
       doneNote: 'Top level',
@@ -127,6 +131,12 @@ export const EN = {
       acidSprayer: { name: 'Acid sprayer', short: 'Acid', hint: '1 acid per 4 bursts. Area damage over time; weak against armour', paths: [
         { name: 'Corrosion', tiers: [{ name: 'Longer corrosion', desc: 'Acid lasts 2 s longer.' }, { name: 'Strong acid', desc: 'Corrosion damage +50%.' }, { name: 'Concentrate', desc: 'Corrosion damage doubled.' }] },
         { name: 'Nozzle', tiers: [{ name: 'Long spray', desc: 'Range +0.6 tiles.' }, { name: 'Wide spray', desc: 'Cone 50% wider.', effect: 'Wider cone' }, { name: 'Coastal mist', desc: 'Range +0.5 and cone 50% wider.' }] },
+      ] },
+      gaswell: { name: 'Gas well', short: 'Gas well', coastalText: 'Only by the ice', hint: 'By the ice. 1 gas per 3 s' },
+      flakworks: { name: 'Flak works', short: 'Flak works', hint: '1 gas + 1 iron → 4 shrapnel' },
+      flak: { name: 'Flak', short: 'Flak', hint: '1 shrapnel per shot. Hits only flyers, but every one nearby', paths: [
+        { name: 'Fuse', tiers: [{ name: 'Time fuse', desc: 'Burst radius +0.4 tiles. Damage +25 %.' }, { name: 'Splinter casing', desc: 'Damage +40 %. Ignores 2 more armour.' }, { name: 'Heavy flak', desc: 'Damage ×2.2, burst radius +0.4. Slower.' }] },
+        { name: 'Mount', tiers: [{ name: 'Swivel mount', desc: 'Fires 43 % faster.' }, { name: 'Long barrels', desc: 'Range +1.2 tiles.' }, { name: 'Twin barrel', desc: 'Fires twice as fast.' }] },
       ] },
       sawmill: { name: 'Sawmill', short: 'Sawmill', hint: 'Forest only. 1 wood per 3 s' },
       boltshop: { name: 'Bolt workshop', short: 'Workshop', hint: '1 wood → 3 bolts' },
@@ -180,6 +190,7 @@ export const EN = {
       runner: { name: 'Runner', plural: 'Runners', hint: 'The standard enemy.' },
       swarm: { name: 'Swarm', plural: 'Swarms', hint: 'Fast and many. Falls to 1 bolt, but needs a lot of ammo.' },
       flyer: { name: 'Flyer', plural: 'Flyers', hint: 'Flies and is faster than a runner.' },
+      airship: { name: 'Airship', plural: 'Airships', hint: 'Flies slowly, armour 3, costs 2 lives. Only crossbow and flak hit it.' },
       shield: { name: 'Shield bearer', plural: 'Shield bearers', hint: 'Its shield takes the first 30 damage (grows with the wave).' },
       healer: { name: 'Healer', plural: 'Healers', hint: 'Heals enemies near it.' },
       colossus: { name: 'Steam colossus', hint: 'Boss: huge, armor 4, costs 5 lives. Releases 12 swarms when it dies.' },
@@ -223,6 +234,7 @@ export const EN = {
           { text: 'Build crossbows with “Rate” against swarms.', short: 'build crossbows with “Rate”' },
         ],
         flyer: [
+          { text: 'Build flak: its shells hit every flyer nearby.', short: 'build flak' },
           { text: 'Build crossbows or tesla coils: mortars and flamethrowers do not hit flyers.', short: 'only crossbow and tesla hit' },
           { text: 'Build crossbows or tesla coils: mortars do not hit flyers.', short: 'only crossbow and tesla hit' },
           { text: 'Build crossbows or tesla coils against flyers.', short: 'build crossbows or tesla coils',
@@ -249,6 +261,10 @@ export const EN = {
         saboteur: [{ text: 'Build a tower where a depot link crosses the path.', short: 'tower at the crossing' }],
         sapper: [{ text: 'Build depots at least 3 tiles away from the path or put a tower next to them.', short: 'depots away from the path' }],
         jammer: [{ text: 'Put towers at the start of the path and keep your ways off the path.', short: 'towers at the path start' }],
+        airship: [
+          { text: 'Build flak: it pierces the armour of the airships.', short: 'build flak' },
+          { text: 'Build crossbows with “Pierce” against airships.', short: 'build crossbows with “Pierce”' },
+        ],
         convoy: [{ text: 'Set towers near the path end to “Strongest”, then the supply wagon falls.', short: 'target “Strongest” at the path end' }],
         leviathan: [
           { text: 'Build mortars with “Heavy calibre” and tesla coils and keep all ammo full.', short: 'build “Heavy calibre” and tesla coils' },
@@ -270,6 +286,7 @@ export const EN = {
     maps: {
       ...CHAPTER_2_EN,
       ...CHAPTER_2B_EN,
+      ...CHAPTER_3_EN,
       kohlental: { wonTip: 'Coal Vale holds. Your supply never broke off completely.', name: 'Coal Vale', blurb: 'A long path, plenty of forest near the HQ. Good for your first match.',
         where: { forest: 'right of the HQ', chainB: 'Build depots to the ore and coal in the middle of the map.', chainC: 'The oil well lies at the right edge of the map. Build depots up to it.', chainD: 'The copper vein lies bottom left. The coil works also needs coal.' },
         campaign: { challenge: { plural: 'depots' },
@@ -414,6 +431,7 @@ export const EN = {
     'Kommt bald': 'Coming soon',
     'Gewinne zuerst {map}': 'Win {map} first',
     '★ {got} / {max} · {n} Karten': '★ {got} / {max} · {n} maps',
+    '★ {got} / {max} · 1 Karte': '★ {got} / {max} · 1 map',
     'Karte {n}': 'Map {n}',
     '{got} von {max} Sternen': '{got} of {max} stars',
     '{map} starten · {diff}': 'Start {map} · {diff}',
@@ -715,6 +733,8 @@ export const EN = {
     'Wartung': 'Maintenance',
     'Extra': 'Extra',
     'Fläche': 'Blast area',
+    'Sprengradius': 'Burst radius',
+    'nur Flieger': 'flyers only',
     'Reichweite (Signal)': 'Range (signal)',
     'Reichweite': 'Range',
     'Schuss/min': 'Shots/min',

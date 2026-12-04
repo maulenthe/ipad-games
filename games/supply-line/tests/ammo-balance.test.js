@@ -49,7 +49,7 @@ test('Kohlental: sawmill + workshop make 60 bolts a minute, each crossbow needs 
 test('guide: every ammo tower has a chain row that follows the recipes from raw producer to tower', () => {
   const B = CONFIG.buildings;
   const towers = Object.keys(B).filter((t) => B[t].tower?.ammo);
-  assert.deepEqual(towers.map((t) => chainStages(t).length), [5, 7, 5, 5, 5]);
+  assert.deepEqual(towers.map((t) => chainStages(t).length), [5, 7, 5, 5, 7, 5]); // flak (chain F, 5th) needs iron like the mortar
   for (const t of towers) {
     const st = chainStages(t);
     assert.ok(st[0].b.every((id) => Object.keys(B[id].recipe.in).length === 0), `${t}: starts with raw producers`);
@@ -59,7 +59,8 @@ test('guide: every ammo tower has a chain row that follows the recipes from raw 
       // goods between two building stages: made by the stage before, used by the stage after
       const made = st[i - 1].b.flatMap((id) => Object.keys(B[id].recipe.out));
       assert.deepEqual([...st[i].g].sort(), [...made].sort(), `${t}: stage ${i}`);
-      const next = st[i + 1].b[0];
+      // chain F: a raw producer (gas well) may stand beside the smelter – compare with the stage's processor
+      const next = st[i + 1].b.find((id) => Object.keys(B[id].recipe?.in ?? {}).length) ?? st[i + 1].b[0];
       if (B[next].recipe) assert.deepEqual(Object.keys(B[next].recipe.in).sort(), [...st[i].g].sort());
     }
   }

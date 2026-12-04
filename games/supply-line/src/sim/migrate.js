@@ -9,6 +9,11 @@ import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
 
 const STEPS = {
+  // v29 -> v30: chain F (Kapitel III) brings gas and flak shells; every HQ stores them.
+  29: (s) => {
+    for (const b of s.buildings ?? []) if (b.type === 'hq') for (const g of ['gas', 'flak']) { b.store[g] ??= 0; b.incoming[g] ??= 0; }
+    return s;
+  },
   // v28 -> v29: older games are ordinary campaign matches.
   28: (s) => { s.daily ??= null; return s; },
   // v27 -> v28: an existing Mountain Pass cableway counts towards the depot star.

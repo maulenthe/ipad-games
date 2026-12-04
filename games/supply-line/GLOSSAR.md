@@ -17,6 +17,12 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Vorposten (Karte 9 und Gebäude: zweites, kleines HQ) | Outpost |
 | Saboteur (Netz-Gegner, Probe Karte 9) | Saboteur |
 | Trosswagen, Tross (Gegner-Nachschub, Probe Karte 10) | Supply wagon, supply |
+| Frostsee (Karte 11, Kapitel III „Winterfront“) | Frost Lake |
+| Gasbohrung (nur am Eis), Gas (Kette F) | Gas well, gas |
+| Flakwerk, Schrapnell (Munition der Flak) | Flak works, shrapnel |
+| Flak (Turm F: trifft nur Flieger, alle im Sprengradius) | Flak |
+| Sprengradius (Flak) | Burst radius |
+| Luftschiff (gepanzerter Flieger, Karte 11) | Airship |
 | Leicht / Normal / Eisern | Easy / Normal / Iron |
 | Supply Line (Titel) | Supply Line |
 | Armbrust / Dampfmörser (Mörser) / Flammenwerfer (Flamme) / Tesla-Spule (Tesla) | Crossbow / Steam mortar (Mortar) / Flamethrower (Flame) / Tesla coil (Tesla) |

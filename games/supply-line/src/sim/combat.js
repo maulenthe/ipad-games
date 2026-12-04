@@ -125,14 +125,14 @@ export function stepEnemies(state, dt) {
  * strong (most HP), near (closest to the tower). With two routes "first" compares the distance
  * left to the exit, not the distance walked.
  */
-export function findTarget(state, x, y, range, mode = 'first', minRange = 0, groundOnly = false) {
+export function findTarget(state, x, y, range, mode = 'first', minRange = 0, groundOnly = false, airOnly = false) {
   const map = getMap(state.mapId);
   let best = null;
   let bestScore = -Infinity;
   const r2 = range * range;
   const min2 = minRange * minRange;
   for (const e of state.enemies) {
-    if (e.hp <= 0 || (groundOnly && isAir(e))) continue;
+    if (e.hp <= 0 || (groundOnly && isAir(e)) || (airOnly && !isAir(e))) continue; // airOnly: flak (chain F)
     const dx = e.x - x;
     const dy = e.y - y;
     const d2 = dx * dx + dy * dy;
@@ -226,7 +226,7 @@ export function stepTowers(state, dt) {
     if (b.cooldown > 0 || (ammo < t.ammoPerShot && !spareShot)) continue;
     const c = centerOf(b);
     const range = towerRange(state, b, t);
-    const target = findTarget(state, c.x, c.y, range, b.target, t.minRange, t.ground);
+    const target = findTarget(state, c.x, c.y, range, b.target, t.minRange, t.ground, t.air);
     if (!target) { b.cooldown = CONFIG.combat.rescan; continue; } // look again a moment later
     if (t.splash && state.shells.length >= CONFIG.combat.maxShells) continue;
     b.cooldown = t.interval / (rateFactor(state, b) * bondMul(state, b)); // Schnellfeuer (SL-014), SL-053 Verbund
@@ -241,6 +241,11 @@ export function stepTowers(state, dt) {
     if (t.chain) {
       consumeAmmo(state, b, t.ammo, t.ammoPerShot);
       fireChain(state, b, t, c, target);
+      continue;
+    }
+    if (t.burst) {
+      consumeAmmo(state, b, t.ammo, t.ammoPerShot);
+      fireBurst(state, b, t, c, target);
       continue;
     }
     if (t.splash) {
@@ -268,6 +273,23 @@ export function stepTowers(state, dt) {
       damageEnemy(state, e, t.damage, b, t.pierce);
     }
   }
+}
+
+/**
+ * Chain F flak: the shell bursts at the target in the air; every flyer within `burst` tiles takes the full damage
+ * (armour counts per hit, `pierce` ignores some). Ground enemies are never hit.
+ */
+function fireBurst(state, b, t, c, target) {
+  b.aim = Math.atan2(target.y - c.y, target.x - c.x);
+  const r2 = t.burst * t.burst;
+  const bx = target.x;
+  const by = target.y;
+  for (const e of state.enemies) {
+    if (e.hp <= 0 || !isAir(e)) continue;
+    if ((e.x - bx) ** 2 + (e.y - by) ** 2 > r2) continue;
+    damageEnemy(state, e, t.damage, b, t.pierce);
+  }
+  pushFx(state, { kind: 'flak', x: c.x, y: c.y, x2: bx, y2: by, r: t.burst, ttl: 0.35, max: 0.35 });
 }
 
 /** Tesla: lightning hits the target and jumps to the nearest unhit enemies (air included). */
