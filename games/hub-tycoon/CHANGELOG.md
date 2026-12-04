@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.43.0 · 2026-12-04 · Mehr Platz auf der Karte
+
+- Städte zeigen wartende Reiseziele als kleine Symbolreihe; ein Ring zeigt, wie voll das Terminal ist.
+- Die genaue Aufteilung bleibt im Flughafenfenster.
+
 ## v0.42.0 · 2026-12-03 · Münzen zur Kasse, schlanker Flughafen
 
 - **Münzen fliegen zur Kasse.** Jede bezahlte Landung schickt eine Münze von der Stadt zur Kasse. Die Kasse zuckt kurz, wenn die Münze ankommt.

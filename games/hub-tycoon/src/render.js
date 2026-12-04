@@ -1,3 +1,4 @@
+import { queueView } from './queueview.js';
 // Drawing only – never mutates game state. Style: "Streckennetz auf Kartenpapier" (ART.md).
 import { openingGoal } from './sim/early-game.js';
 import { drawSprite, loadSprite, planeSpriteNames, rivalPlaneSpriteName, terminalSpriteName } from './sprites.js';
@@ -17,7 +18,7 @@ const L = THEME.line;
 const RADIUS = { 1: 9, 2: 11, 3: 13.5 }; // screen px by city size
 const NEW_CITY_DAYS = 4; // pulse + fade-in duration of a new city
 const CHECK_DAYS = 0.3; // how long the income of a landing stays visible
-const QUEUE_WIDTH = 133; // screen pixels
+const QUEUE_WIDTH = CONFIG.ui.queueDestinations * CONFIG.ui.queueSymbolSpacing; // screen pixels
 const tmp = { x: 0, y: 0, angle: 0 };
 
 const landPaths = LAND.map((poly) => poly.map(([lon, lat]) => project(lon, lat)));
@@ -407,75 +408,26 @@ export function createRenderer(canvas) {
       }
       if (c.x < left || c.x > right || c.y < top || c.y > bottom) continue;
       const queueX = onRight ? lx : Math.max(left + 9 * px, c.x - r - (QUEUE_WIDTH + 5) * px);
-      drawQueue(record.status, cap, queueX, c.y, bottom - CONFIG.camera.hudBottom * px, px, now);
+      drawQueue(record.status, cap, queueX, c.x, c.y, rr, bottom - CONFIG.camera.hudBottom * px, px);
     }
   }
 
-  function drawQueue(status, cap, x0, cityY, bottomLimit, px, now) {
+  function drawQueue(status, cap, x0, cityX, cityY, cityRadius, bottomLimit, px) {
+    const view = queueView(status, cap);
     if (!status.waiting) return;
-    const U = CONFIG.ui;
-    const { destinations, full } = status;
-    const count = Math.min(U.queueDestinations, destinations.length);
-    const barWidth = 103 * px;
-    const barX = x0 + 19 * px;
-    const rowHeight = 22 * px;
-    const remaining = destinations.length - count;
-    const height = rowHeight * (count + Number(remaining > 0) + Number(full));
-    const y0 = cityY + rowHeight + height <= bottomLimit ? cityY + rowHeight : cityY - height - rowHeight;
-    const bottom = y0 + height;
-    ctx.fillStyle = K.panel;
-    ctx.beginPath();
-    ctx.roundRect(x0 - 5 * px, y0 - 5 * px, QUEUE_WIDTH * px, height + 8 * px, 5 * px);
-    ctx.fill();
+    const u = CONFIG.ui;
+    // A single arc makes terminal pressure visible without a large table on the map.
+    const ring = cityRadius + u.queueRingOffset * px;
     ctx.strokeStyle = K.inkFaint;
-    ctx.lineWidth = px;
-    ctx.stroke();
-    if (full) {
-      ctx.strokeStyle = K.danger;
-      ctx.lineWidth = 2 * px;
-      ctx.globalAlpha = reducedMotion.matches ? 1 : 0.65 + 0.35 * Math.abs(Math.sin(now / 280));
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    for (let row = 0; row < count; row++) {
-      const [dest, n] = destinations[row];
-      const color = destinationColor(dest);
-      const y = y0 + (row + 0.5) * rowHeight;
-      const fill = Math.min(1, n / cap);
-      drawCitySymbol(ctx, dest, x0 + 5 * px, y - 2 * px, 6 * px, color);
-      ctx.fillStyle = K.inkFaint;
-      ctx.fillRect(barX, y + 7 * px, barWidth, 3 * px);
-      ctx.fillStyle = color;
-      ctx.fillRect(barX, y + 7 * px, barWidth * fill, 3 * px);
-      const figures = Math.max(1, Math.ceil(fill * U.queueFigures));
-      // Figures hop when the terminal fills up: impatience is information.
-      const impatient = !reducedMotion.matches && status.waiting >= cap * U.queueImpatientShare;
-      ctx.strokeStyle = K.ink;
-      ctx.lineWidth = px;
-      for (let i = 0; i < figures; i++) {
-        const x = barX + (i + 0.5) * barWidth / U.queueFigures;
-        const hop = impatient ? Math.abs(Math.sin(now / 230 + i * 1.3 + row)) * 3 * px : 0;
-        ctx.beginPath();
-        ctx.arc(x, y - 6 * px - hop, 3 * px, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.roundRect(x - 3.5 * px, y - 2.5 * px - hop, 7 * px, 7.5 * px, 2 * px);
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
-    ctx.font = `600 ${13 * px}px ${THEME.font}`;
-    if (remaining) {
-      ctx.fillStyle = K.ink;
-      ctx.fillText('+' + remaining + ' Ziele', x0, bottom - (full ? 33 : 11) * px);
-    }
-    if (full) {
-      const days = status.overloadDaysLeft;
-      const deadline = days === 0 ? 'Ruf fällt' : days === 1 ? '1 Tag' : days + ' Tage';
-      ctx.fillStyle = K.queueAlert;
-      ctx.fillText('Voll · ' + deadline, x0, bottom - 11 * px);
-    }
+    ctx.lineWidth = u.queueRingWidth * px;
+    ctx.beginPath(); ctx.arc(cityX, cityY, ring, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = view.full ? K.queueAlert : K.accent;
+    ctx.beginPath(); ctx.arc(cityX, cityY, ring, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * view.fill); ctx.stroke();
+    const rowY = cityY + 22 * px <= bottomLimit ? cityY + 18 * px : cityY - 18 * px;
+    view.symbols.forEach((dest, index) => {
+      drawCitySymbol(ctx, dest, x0 + (index + 0.5) * u.queueSymbolSpacing * px,
+        rowY, u.queueSymbolRadius * px, destinationColor(dest));
+    });
   }
 
   function draw(state, cam, view, now = 0) {

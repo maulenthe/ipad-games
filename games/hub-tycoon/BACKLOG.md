@@ -3,6 +3,12 @@
 Regeln: Oberstes Item in „Jetzt“ zuerst. Pro Session **ein** Item fertig und rund (Akzeptanzkriterien erfüllt, Tests grün).
 Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Richtung steht in `VISION.md` → „Richtung 2.0“. Sie ist verbindlich.
 
+## Übergabenotiz (2026-12-04)
+
+- **v0.43.0:** Wartende Ziele als maximal sechs Symbole, Terminalfüllung als Ring; keine Änderung an Nachfrage oder Spielständen.
+- **Als Nächstes:** Wirtschaftskurve von Hub Tycoon 2.1 mit Bots über Woche 1–30 glätten.
+- **Offen:** Sichtprüfung und Smoke; Playwright ist in der Cloud nicht vorhanden.
+
 ## Übergabenotiz (2026-12-03, nach dem Überarbeitungs-Push)
 
 - **Stand v0.42.0.** Eine Uhr (8 s je Tag, Woche ≈ 1 Minute). Berlin–Paris fliegt 6,4 s. Start mit 100 Tsd. € und einem Turboprop. Meilensteine schalten Werkzeuge frei. Spielstandversion 25.
@@ -132,6 +138,8 @@ _(vom CEO im Push vorgeschlagen, noch nicht priorisiert)_
 - Kamera: Doppeltipp auf eine Stadt zoomt hin. „Alles zeigen“-Knopf, wenn neue Städte außerhalb des Bildes erscheinen.
 
 ## Erledigt
+
+- **v0.43.0 – Warteanzeige:** Ziel-Symbole und Kapazitätsring schaffen Platz auf der Karte.
 
 **Überarbeitungs-Push „Richtung 2.0“ (CEO-Session, 2026-12-03)**
 

@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.42.0',
+  version: '0.43.0',
 };
 
 const BERLIN_PARIS = {
@@ -356,8 +356,11 @@ export const CONFIG = {
     airportHitPx: 34,
     routeHitPx: 22,
     planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
-    queueDestinations: 3,
-    queueFigures: 8,
+    queueDestinations: 6,
+    queueSymbolSpacing: 14,
+    queueSymbolRadius: 5,
+    queueRingOffset: 6,
+    queueRingWidth: 3,
     queueImpatientShare: 0.7, // waiting figures start to hop when the terminal is this full
     contrailLength: 0.2, // share of the route behind an aircraft
     contrailSteps: 5,
