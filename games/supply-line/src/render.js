@@ -1732,14 +1732,19 @@ export function createRenderer(canvas) {
           const ph = (time * 0.32 + i * 0.5) % 1;
           puff(x + s * (0.25 + i * 0.47) + ph * s * 0.12, y - ph * s * 0.38, s * (0.06 + ph * 0.09), 0.4 * (1 - ph));
         }
+        // CEO 03.12. („HQ-Ausbau sichtbar“): the plate names the stage too („HQ II“), so the player sees on the
+        // map that the HQ grows like a depot.
+        // The Vorposten keeps its short plate „V“ (a numeral next to it would read as a number).
+        const plate = b.outpost ? CONFIG.buildings.hq.outpost.plate : `HQ ${ROMAN_TIER[b.level ?? 1] ?? ''}`.trim();
+        const pw = s * (0.12 + 0.075 * plate.length);
         ctx.fillStyle = THEME.panel;
-        ctx.beginPath(); ctx.roundRect(x + s * 0.34, y + s * 0.86, s * 0.32, s * 0.2, 5); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x + (s - pw) / 2, y + s * 0.86, pw, s * 0.2, 5); ctx.fill();
         ctx.strokeStyle = THEME.brass; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.fillStyle = THEME.gold;
         ctx.font = `700 ${Math.round(s * 0.14)}px ${THEME.font}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(b.outpost ? CONFIG.buildings.hq.outpost.plate : 'HQ', x + s / 2, y + s * 0.965);
+        ctx.fillText(plate, x + s / 2, y + s * 0.965);
         ctx.textBaseline = 'alphabetic';
       }
 

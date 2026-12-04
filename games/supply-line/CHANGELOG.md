@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.126.1 – 2026-12-04 · Das HQ zeigt seine Stufe
+- Das Schild am HQ nennt jetzt die Stufe: „HQ I“, „HQ II“, „HQ III“. Du siehst auf der Karte, dass das HQ wächst wie ein Depot.
+- Die Lernkarte „Labor und Forschung“ sagt es direkt: Mit „Depot II“ baust du HQ und Depots auf Stufe II aus (größerer Netzradius, doppelter Durchsatz).
+
 ## v0.126.0 – 2026-12-04 · Probe: Forschung mit Weiche (Karte 10 „Hafenfestung“)
 - **Drei Weichen:** Auf der Hafenfestung hat jeder Ast der Forschung eine Weiche. Du erforschst einen von zwei Knoten, der andere bleibt zu („nicht gewählt“).
   - Industrie: **Fließband** (Fabriken +20 % schneller) oder **Forschungsflügel** (Labore +50 % FP).

@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.126.0',
+  version: '0.126.1',
 };
 
 export const CONFIG = {
@@ -1078,7 +1078,7 @@ export const CONFIG = {
           {
             id: 'research', opens: ['lab', 'research'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
             title: 'Neu: Labor und Forschung', icon: 'lab',
-            text: 'Das Labor macht aus Bolzen Forschungspunkte. Damit erforschst du stärkere Depots und Türme.',
+            text: 'Das Labor macht aus Bolzen Forschungspunkte. Mit „Depot II“ baust du HQ und Depots auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.',
             tipHead: 'Wann?',
             // Erstspieler-Pass 2026-12-03: towers first – „Forsche jetzt“ led newcomers to a lab that starved 2 crossbows.
             tip: 'Das Labor verbraucht Bolzen. Forsche, wenn deine Armbrüste voll bleiben – ab Welle 5 kommen mehr Gegner.',

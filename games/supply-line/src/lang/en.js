@@ -260,7 +260,7 @@ export const EN = {
         campaign: { challenge: { plural: 'depots' },
           learn: [
           { locked: 'Comes once your first crossbow stands.', title: 'New: Depot', text: 'A depot makes your network bigger. Carriers bring goods on through the depot.', tipHead: 'When?', tip: 'Build a depot when forest or a good spot at the path lies outside your network.' },
-          { locked: 'Comes after wave 2.', title: 'New: Lab and research', text: 'The lab turns bolts into research points. With them you research stronger depots and towers.', tipHead: 'When?', tip: 'The lab uses up bolts. Research when your crossbows stay full – more enemies come from wave 5 on.' },
+          { locked: 'Comes after wave 2.', title: 'New: Lab and research', text: 'The lab turns bolts into research points. With “Depot II” you upgrade the HQ and depots to level II: larger network radius, double throughput.', tipHead: 'When?', tip: 'The lab uses up bolts. Research when your crossbows stay full – more enemies come from wave 5 on.' },
           { locked: 'Comes after wave 4.', title: 'New: Tower upgrades', text: 'Tap a tower. It has 2 upgrade paths with 2 levels each.', tipHead: 'When?', tip: 'Upgrade when your supply holds. Against the boss at the end, “Pierce” helps.' },
         ] } },
       messingkueste: { wonTip: 'Brass Coast holds. Both jetties are secure.', name: 'Brass Coast', blurb: 'Enemies land at 2 jetties. Their paths meet at the HQ. Coal is scarce.',
