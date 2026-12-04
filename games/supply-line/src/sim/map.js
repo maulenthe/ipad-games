@@ -97,6 +97,7 @@ function buildMap(def) {
     id: def.id,
     name: def.name,
     biome: def.biome ?? 'coal',
+    slopes: def.slopes ?? [],
     cols,
     rows,
     terrain,

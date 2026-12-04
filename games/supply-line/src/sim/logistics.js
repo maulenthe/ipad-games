@@ -6,6 +6,8 @@ import { kindOf } from './buildings.js';
 import { recordMade } from './stats.js';
 import { talentMul } from './talents.js';
 import { takeReserve } from './reserves.js';
+import { getMap } from './map.js';
+import { advanceOnSlopes } from './slope.js';
 import { waysOn, noteWays } from './ways.js';
 import { bondRequest } from './bonds.js';
 
@@ -336,10 +338,11 @@ export function dispatch(state) {
 export function stepCarriers(state, dt) {
   const list = state.carriers;
   const v = L.carrierSpeed * talentMul(state, 'carrierSpeed'); // Flinke Träger
+  const slopes = CONFIG.maps[state.mapId] ? getMap(state.mapId).slopes : [];
   let w = 0;
   for (let i = 0; i < list.length; i++) {
     const k = list[i];
-    k.d += v * dt;
+    k.d = slopes.length ? advanceOnSlopes(k.pts, k.d, v * dt, slopes, L.slopeFactor) : k.d + v * dt;
     if (k.d >= k.len) {
       const dst = byId(state, k.to);
       if (dst) {
