@@ -91,3 +91,26 @@ test('daily panel offers a start and only offers sharing when a result exists', 
   share.attrs.onclick();
   assert.deepEqual(verifyResult(copied), result);
 });
+
+
+test('a victory replaces a defeat on the same wave, then lives break a tie', () => {
+  const base = { date: '2026-12-04', points: 1200, stars: 0, lives: 0 };
+  let h = recordDaily([], base);
+  h = recordDaily(h, { ...base, stars: 2, lives: 4 });
+  h = recordDaily(h, { ...base, stars: 2, lives: 9 });
+  h = recordDaily(h, { ...base, stars: 1, lives: 20 });
+  assert.equal(h[0].stars, 2);
+  assert.equal(h[0].lives, 9);
+});
+
+test('a seeded daily game keeps its order and modifiers when an active save is loaded', () => {
+  const order = dailyOrder('2026-12-04T12:00:00Z');
+  const s = createState(order.seed, order.mapId, order.difficulty, 'campaign', null, order.modifiers);
+  s.daily = order;
+  s.gold = 137;
+  const restored = migrate(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(restored.daily, order);
+  assert.equal(restored.seed, order.seed);
+  assert.deepEqual(restored.modifiers, order.modifiers);
+  assert.equal(restored.gold, 137);
+});
