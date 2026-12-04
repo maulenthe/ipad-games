@@ -223,6 +223,10 @@ export const THEME = {
 };
 
 // Kommandant (Art 2026-12-02): one colour per talent branch – tree lines, card borders, branch bars.
+// ART D1: tower socket by stage – plain plate (0/I), darker plate under the brass teeth (II/III), dark rim.
+THEME.socket = { plate: '#3a4049', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06 };
+// ART D2: crossbow parts – magazine box of path B.
+THEME.magazine = '#5b6068';
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 
 THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };

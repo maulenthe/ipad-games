@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.121.0',
+  version: '0.122.0',
 };
 
 export const CONFIG = {
@@ -59,7 +59,10 @@ export const CONFIG = {
     // Art 2026-12-02: tower shapes on the map (share of the tile). Crossbow: the stock runs from the centre
     // to at most 0.3 (by Präzision tier). Mortar seen from above: a copper ring with a dark hole, the muzzle
     // at most `off` towards the target, the hole grows with Sprengkraft.
-    crossbowStock: [0.22, 0.25, 0.28, 0.3],
+    // ART D2 (Art 04.12.): stock by stage of path A – I long barrel, II as I (copper wedge), III marksman. The bolt
+    // tip stops at 0.50 tiles (D2 limit: no weapon reaches further), so III is 0.42 instead of 0.48.
+    crossbowStock: [0.3, 0.38, 0.38, 0.42],
+    crossbow: { drumX: 0.2, fan: 14 * Math.PI / 180, bowWide: 0.055 }, // magazine/drum behind the string, path B II fan, path A bow
     mortarTop: { off: 0.12, hole: [0.14, 0.15, 0.16, 0.17], ring: 0.07, twinHole: 0.09, twinGap: 0.13 },
     bannerSeconds: 1.5,
     blastTime: 0.35, // mortar impact ring

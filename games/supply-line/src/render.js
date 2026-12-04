@@ -65,29 +65,56 @@ function chimney(ctx, x, y, s) {
  * Draws a building into the box (x, y, s). b may be null (icon); otherwise its state is shown
  * (aim, working, level). time drives the slow idle animations.
  */
+// ART D1: lamp colour of a stage-III socket = net light colour of the biome (set per frame in draw()).
+let socketLamp = THEME.biomes.coal.light.glow;
+
 /**
- * SL-026: tier collar around a tower base – path 1 brass on the left half, path 2 copper on the
- * right half, one segment per tier. Tier 3 closes its half with a bright outer line.
+ * ART D1 (Art 04.12.): the socket shows how far a tower is upgraded – the highest stage of its two paths.
+ * 0 plain plate (radius r0), I + brass ring, II brass gear with 8 teeth, III larger gear + signal lamp at 4 o'clock
+ * in the net light colour of the biome. The weapon on top shows the path (D2). Returns the plate radius.
  */
-function tierCollar(ctx, cx, cy, s, ups) {
-  const r = s * 0.47;
-  const seg = Math.PI / 3;
-  ctx.lineCap = 'butt';
-  for (let p = 0; p < 2; p++) {
-    const n = ups[p];
-    if (!n) continue;
-    const start = p === 0 ? Math.PI * 0.5 : -Math.PI * 0.5; // left half runs from bottom to top
-    ctx.strokeStyle = p === 0 ? THEME.brass : THEME.copper;
-    ctx.lineWidth = s * 0.07;
-    for (let i = 0; i < n; i++) {
-      ctx.beginPath(); ctx.arc(cx, cy, r, start + i * seg + 0.08, start + (i + 1) * seg - 0.08); ctx.stroke();
+function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4) {
+  const stage = Math.max(ups[0], ups[1]);
+  const S = THEME.socket;
+  const outer = s * (stage >= 3 ? 0.45 : 0.42);
+  const r = stage >= 2 ? outer - s * 0.06 : s * r0;
+  ctx.fillStyle = stage >= 2 ? S.gearPlate : S.plate;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = S.rim; ctx.lineWidth = Math.max(1, s * 0.04); ctx.stroke();
+  if (stage >= 2) {
+    // 8 brass teeth (0.10 wide, 0.06 deep) standing on the rim – a gear crown, drawn over the rim so they attach.
+    const half = (s * 0.05) / outer;
+    const foot = r - s * 0.02;
+    ctx.fillStyle = THEME.brass;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i + 0.5) * (TAU / 8);
+      ctx.moveTo(cx + Math.cos(a - half * 1.2) * foot, cy + Math.sin(a - half * 1.2) * foot);
+      ctx.lineTo(cx + Math.cos(a - half) * outer, cy + Math.sin(a - half) * outer);
+      ctx.lineTo(cx + Math.cos(a + half) * outer, cy + Math.sin(a + half) * outer);
+      ctx.lineTo(cx + Math.cos(a + half * 1.2) * foot, cy + Math.sin(a + half * 1.2) * foot);
+      ctx.closePath();
     }
-    if (n >= 3) {
-      ctx.strokeStyle = THEME.gold;
-      ctx.lineWidth = s * 0.025;
-      ctx.beginPath(); ctx.arc(cx, cy, r + s * 0.06, start + 0.08, start + Math.PI - 0.08); ctx.stroke();
-    }
+    ctx.fill();
   }
+  if (stage >= 1) {
+    ctx.strokeStyle = THEME.brass;
+    ctx.lineWidth = Math.max(1, s * 0.04);
+    ctx.beginPath(); ctx.arc(cx, cy, r - s * 0.04, 0, TAU); ctx.stroke();
+  }
+  if (stage >= 3) {
+    const lx = cx + Math.cos(Math.PI / 6) * (r - s * 0.02);
+    const ly = cy + Math.sin(Math.PI / 6) * (r - s * 0.02);
+    const a = ctx.globalAlpha;
+    ctx.fillStyle = socketLamp;
+    ctx.globalAlpha = a * S.glowA;
+    ctx.beginPath(); ctx.arc(lx, ly, s * 0.25, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * S.lampA;
+    ctx.beginPath(); ctx.arc(lx, ly, s * 0.06, 0, TAU); ctx.fill();
+    ctx.strokeStyle = S.rim; ctx.lineWidth = Math.max(1, s * 0.015); ctx.stroke();
+    ctx.globalAlpha = a;
+  }
+  return r;
 }
 
 export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = null) {
@@ -209,12 +236,10 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       break;
     }
     case 'crossbow': {
-      ctx.fillStyle = THEME.steelDark;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
       const ups = b?.ups ?? [0, 0];
-      tierCollar(ctx, cx, cy, s, ups);
+      towerSocket(ctx, cx, cy, s, ups); // ART D1
       const icon = !b && aim == null;
+      const X = CONFIG.anim.crossbow;
       // Art 2026-12-02: on the map a small steel plate – the brass bow and stock stand out against it
       ctx.fillStyle = icon ? THEME.brassDark : THEME.steel;
       ctx.beginPath(); ctx.arc(cx, cy, s * (icon ? 0.28 : 0.22), 0, TAU); ctx.fill();
@@ -224,38 +249,60 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
-      // Kadenz I/II: one or two magazines behind the bow
-      for (let i = 0; i < Math.min(2, ups[1]); i++) {
-        ctx.fillStyle = THEME.copper;
-        ctx.beginPath(); ctx.roundRect(-s * (0.17 + i * 0.1), -s * 0.15, s * 0.08, s * 0.3, s * 0.02); ctx.fill();
+      // ART D2 path B (Kadenz) behind the string: I/II magazine box, III drum with 6 chambers (turns 60° per shot).
+      if (ups[1] >= 3) {
+        const dx = -s * X.drumX;
+        ctx.fillStyle = THEME.magazine;
+        ctx.beginPath(); ctx.arc(dx, 0, s * 0.1, 0, TAU); ctx.fill();
+        ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.02; ctx.stroke();
+        ctx.fillStyle = THEME.brass;
+        const turn = ((b?.shots ?? 0) % 6) * (TAU / 6);
+        for (let i = 0; i < 6; i++) {
+          const k = turn + i * (TAU / 6);
+          ctx.beginPath(); ctx.arc(dx + Math.cos(k) * s * 0.06, Math.sin(k) * s * 0.06, s * 0.018, 0, TAU); ctx.fill();
+        }
+      } else if (ups[1] >= 1) {
+        ctx.fillStyle = THEME.magazine;
+        ctx.beginPath(); ctx.roundRect(-s * (X.drumX + 0.05), -s * 0.07, s * 0.1, s * 0.14, s * 0.02); ctx.fill();
         ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.02; ctx.stroke();
       }
-      ctx.strokeStyle = THEME.brass;
       ctx.lineCap = 'round';
-      ctx.lineWidth = s * 0.1;
-      // Art 2026-12-02: on the map the stock only runs from the centre to the edge (at most CONFIG.anim.crossbowStock) –
-      // a stock through the whole round base read as „Ø“. Präzision makes it a little longer up to that limit.
+      // Art 2026-12-02: the stock runs from the centre forward, never through the base („Ø“). ART D2 path A
+      // (Präzision): I long barrel 0.40, III marksman 0.48 (CONFIG.anim.crossbowStock by stage of path A).
       const stock = icon ? 0.24 : CONFIG.anim.crossbowStock[ups[0]];
-      ctx.beginPath(); ctx.moveTo(icon ? -s * 0.22 : 0, 0); ctx.lineTo(s * stock, 0); ctx.stroke();
-      // bolt head at the front of the stock (icon and map: it shows where the tower aims)
-      ctx.fillStyle = THEME.steelLight;
-      const tip = icon ? 0.4 : stock + 0.08;
-      ctx.beginPath(); ctx.moveTo(s * tip, 0); ctx.lineTo(s * (tip - 0.15), -s * 0.08); ctx.lineTo(s * (tip - 0.15), s * 0.08); ctx.closePath(); ctx.fill();
-      if (ups[0] >= 2) { // Präzision II: scope on the stock
-        ctx.fillStyle = THEME.ink;
-        ctx.beginPath(); ctx.arc(s * 0.1, 0, s * 0.055, 0, TAU); ctx.fill();
-        ctx.strokeStyle = THEME.gold; ctx.lineWidth = s * 0.02; ctx.stroke();
-        ctx.strokeStyle = THEME.brass;
+      // Path B II/III: three bolts in a fan (±14°) – the side bolts are thin steel lines.
+      if (!icon && ups[1] >= 2) {
+        ctx.strokeStyle = THEME.steelLight;
+        ctx.lineWidth = s * 0.04;
+        for (const k of [-1, 1]) {
+          const fa = k * X.fan;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(fa) * s * (stock + 0.04), Math.sin(fa) * s * (stock + 0.04)); ctx.stroke();
+        }
       }
-      // a wide, thick bow – the bow is the shape one reads first (icon and map)
-      const bowR = icon ? 0.34 : 0.3;
+      ctx.strokeStyle = THEME.brass;
+      ctx.lineWidth = s * 0.1;
+      ctx.beginPath(); ctx.moveTo(icon ? -s * 0.22 : 0, 0); ctx.lineTo(s * stock, 0); ctx.stroke();
+      // bolt head at the front of the stock (icon and map: it shows where the tower aims); Präzision II+: copper wedge
+      const tip = icon ? 0.4 : Math.min(stock + 0.08, 0.5);
+      const wedge = !icon && ups[0] >= 2;
+      ctx.fillStyle = wedge ? THEME.copper : THEME.steelLight;
+      const tl = wedge ? 0.18 : 0.15;
+      const tw = wedge ? 0.1 : 0.08;
+      ctx.beginPath(); ctx.moveTo(s * tip, 0); ctx.lineTo(s * (tip - tl), -s * tw); ctx.lineTo(s * (tip - tl), s * tw); ctx.closePath(); ctx.fill();
+      if (!icon && ups[0] >= 3) { // Präzision III: brass scope right of the stock, parallel to it
+        ctx.fillStyle = THEME.brass;
+        ctx.beginPath(); ctx.roundRect(s * 0.12, s * 0.07, s * 0.2, s * 0.05, s * 0.02); ctx.fill();
+        ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.015; ctx.stroke();
+      }
+      // a wide, thick bow – the bow is the shape one reads first (icon and map). Path A I+: 0.10 wider; II+: double.
+      const bowR = icon ? 0.34 : 0.3 + (ups[0] >= 1 ? X.bowWide : 0);
       const bowX = icon ? -0.06 : -0.02;
+      ctx.strokeStyle = THEME.brass;
       ctx.lineWidth = s * (icon ? 0.09 : 0.085);
       ctx.beginPath(); ctx.arc(s * bowX, 0, s * bowR, -1.15, 1.15); ctx.stroke(); // bow
-      if (ups[1] === 3) { // Bolzenhagel: two extra bows
-        ctx.lineWidth = s * 0.045;
-        ctx.beginPath(); ctx.arc(-s * 0.2, 0, s * 0.26, -1.1, 1.1); ctx.stroke();
-        ctx.beginPath(); ctx.arc(-s * 0.02, 0, s * 0.26, -1.1, 1.1); ctx.stroke();
+      if (!icon && ups[0] >= 2) {
+        ctx.lineWidth = s * 0.04;
+        ctx.beginPath(); ctx.arc(s * (bowX - 0.04), 0, s * (bowR - 0.04), -1.1, 1.1); ctx.stroke();
       }
       // string: steam-white on the icon (visible at 22 px), dark on the map (a dark string on the brass bow)
       ctx.strokeStyle = icon ? THEME.steam : THEME.ink;
@@ -369,11 +416,8 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
     }
     case 'mortar': {
       // squat round base, short fat tube seen from above, tilted towards the target
-      ctx.fillStyle = THEME.steelDark;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.42, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
       const ups = b?.ups ?? [0, 0];
-      tierCollar(ctx, cx, cy, s, ups);
+      towerSocket(ctx, cx, cy, s, ups, 0.42); // ART D1
       ctx.fillStyle = THEME.copperDark;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.3, 0, TAU); ctx.fill();
       const a = aim ?? (b ? b.aim : -Math.PI / 2);
@@ -451,12 +495,9 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
     }
     case 'flamer': {
       // round base, fuel tank on the back, short nozzle towards the target
-      ctx.fillStyle = THEME.steelDark;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
       const a = aim ?? (b ? b.aim : -Math.PI / 2);
       const ups = b?.ups ?? [0, 0];
-      tierCollar(ctx, cx, cy, s, ups);
+      towerSocket(ctx, cx, cy, s, ups); // ART D1
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
@@ -524,10 +565,7 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
     case 'tesla': {
       // round base, copper coil column, brass sphere on top; Gewitterturm = larger sphere
       const ups = b?.ups ?? [0, 0];
-      ctx.fillStyle = THEME.steelDark;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.4, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.04; ctx.stroke();
-      tierCollar(ctx, cx, cy, s, ups);
+      towerSocket(ctx, cx, cy, s, ups); // ART D1
       ctx.strokeStyle = THEME.buildings.coil;
       ctx.lineWidth = s * 0.05;
       for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx, cy, s * (0.3 - i * 0.07), 0, TAU); ctx.stroke(); }
@@ -2164,6 +2202,7 @@ export function createRenderer(canvas) {
     const T = CONFIG.world.tile;
     const map = getMap(state.mapId);
     const time = view.time ?? 0;
+    socketLamp = biomeOf(map.biome).light.glow;
     const now = view.now ?? 0;
     const dt = Math.min(0.1, Math.max(0, now - lastNow));
     lastNow = now;

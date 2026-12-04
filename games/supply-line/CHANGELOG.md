@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.122.0 – 2026-12-04 · Türme zeigen ihren Ausbau
+- **Der Sockel zeigt die Stufe:** Jeder Turm steht auf einem Sockel, der mit dem Ausbau wächst. Stufe 0: schlichte Platte. Stufe I: Messing-Ring. Stufe II: Zahnkranz aus Messing. Stufe III (Meister): größerer Zahnkranz mit einer Signallampe im Licht des Kapitels. Es zählt der höher ausgebaute Pfad.
+- **Die Armbrust zeigt ihren Pfad:** Präzision macht den Schaft länger (I), gibt ihr eine Kupfer-Spitze und einen doppelten Bogen (II) und ein Zielrohr (III). Kadenz gibt ihr ein Magazin (I), drei Bolzen im Fächer (II) und eine Trommel, die sich bei jedem Schuss dreht (III). Beide Pfade sind zugleich zu sehen.
+- So erkennst du auf der Karte ohne Panel, welcher Turm wie weit ausgebaut ist. Der alte Ring aus Bogen-Stücken entfällt.
+
 ## v0.121.0 – 2026-12-04 · Kapitel II sieht anders aus: Küste, Gebirge und Netzlicht
 - **Licht nur, wo dein Netz reicht:** In Kapitel II liegt die Karte in der Dämmerung. Jedes Depot und das HQ sind Lampen. Baust du ein neues Depot, öffnet sich sein Lichtkreis. So siehst du ohne Netz-Ansicht, welches Land versorgt ist. Kappt ein Saboteur eine Verbindung, geht dort das Licht aus.
 - Gegner-Pfad und Tore bleiben auch im Dunkeln gut sichtbar. Mit offener Netz-Ansicht ist die Dämmerung schwächer.

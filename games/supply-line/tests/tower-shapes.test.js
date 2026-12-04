@@ -35,18 +35,21 @@ function recorder() {
 
 const S = 48;
 
-test('Armbrust auf der Karte: Schaft nur von der Mitte bis höchstens 0,3 Felder, kein Strich durch den Kreis', () => {
-  for (const ups of [[0, 0], [1, 0], [2, 1], [3, 3]]) {
+test('Armbrust auf der Karte: Schaft nur von der Mitte nach vorn, höchstens 0,5 Felder, länger mit Pfad A (ART D2)', () => {
+  const reach = (ups) => {
     const { ctx, segs } = recorder();
     drawBuildingShape(ctx, 'crossbow', 0, 0, S, { ups, aim: 0.4 });
     const brass = segs.filter((g) => g.c === THEME.brass);
     assert.ok(brass.length >= 1, 'Schaft fehlt');
     for (const g of brass) {
       assert.ok(Math.min(g.a[1], g.b[1]) >= -0.01, `Schaft beginnt hinter der Mitte bei ${g.a[1]}`);
-      assert.ok(Math.max(g.a[1], g.b[1]) <= 0.3 * S + 1e-9, `Schaft ${Math.max(g.a[1], g.b[1]) / S} Felder (Stufe ${ups})`);
+      assert.ok(Math.max(g.a[1], g.b[1]) <= 0.5 * S + 1e-9, `Schaft ${Math.max(g.a[1], g.b[1]) / S} Felder (Stufe ${ups})`);
     }
-  }
-  for (const v of CONFIG.anim.crossbowStock) assert.ok(v <= 0.3);
+    return Math.max(...brass.map((g) => Math.max(g.a[1], g.b[1])));
+  };
+  for (const ups of [[0, 0], [2, 1], [3, 3], [0, 3]]) reach(ups);
+  assert.ok(reach([0, 0]) < reach([1, 0]) && reach([1, 0]) < reach([3, 0]), 'Pfad A verlängert den Schaft');
+  for (const v of CONFIG.anim.crossbowStock) assert.ok(v + 0.05 <= 0.5, 'Schaft mit runder Kappe bleibt in 0,5 Feldern');
 });
 
 test('Mörser auf der Karte: dunkles Loch, Mündung höchstens 0,15 Felder zum Ziel', () => {
