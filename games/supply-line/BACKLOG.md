@@ -41,6 +41,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- QA-Fehler Frostsee: Munitions-Zeile nur bei echter Not (Träger fehlt oder Tiefpunkte fallen, 2 s stabil), Schritt „Baue … aus“ im Radius des Knotens (`ammosoon.js`) – v0.144.1
 - Probe Störsender lesbar (QA-Spaß Note 5): Funkloch-Streifen und Wege im Funkloch vor der Welle, Zeile mit „Zeigen ›“, Störsender größer mit Leuchtpunkt, Rat korrigiert – v0.140.0
 - QA-Fehler: Endfenster ohne „undefined“ bei leeren Feldern; Funkloch als Ursache in Karten-Zeile, Turm-Panel und `feedcause.js` (`radioHole`) – v0.139.1
 - SLC-021 Tagesbefehl: Tagesauswahl je UTC-Tag (Karte, Schwierigkeit, Erschwernis, Seed), Serie, Prüfcode, Teilen, SAVE_VERSION 29; Wertung vorläufig bis SLC-003 (Codex, #100) – v0.136.0

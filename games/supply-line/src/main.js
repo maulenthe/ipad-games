@@ -43,7 +43,8 @@ import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
 import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
-import { createFlowSampler, ammoLeftSeconds } from './flow.js';
+import { createFlowSampler } from './flow.js';
+import { createSoonWatch, soonStep } from './ammosoon.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
@@ -63,7 +64,7 @@ import { placementPreview, confirmPlace, buildTap, coversBuildable } from './pla
 import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta } from './techdelta.js';
-import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, dryStep } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
@@ -94,6 +95,7 @@ let devOn = false; // developer overlay (menu)
 const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
 let crashed = false; // after an unexpected error: autosave paused until the player decides
 const flow = createFlowSampler();
+const soonWatch = createSoonWatch(); // QA 04.12.: only towers whose supply does not keep up
 
 // Meta save (survives "Neues Spiel"): tutorial progress and seen context tips (STANDARDS §7).
 // tutorial: index of the current step | 'done' | null (never decided).
@@ -1450,17 +1452,9 @@ let hole = null; // QA 2026-12-04: carriers to dry or soon-dry towers that stand
 function updateSoon(now) {
   if (now - soonAt < 0.25) return;
   soonAt = now;
-  soon = [];
   hole = null;
+  soon = soonWatch.update(state, flow);
   if (state.phase !== 'wave') return;
-  const A = CONFIG.ammoSoon;
-  for (const b of state.buildings) {
-    const tw = def(b.type).tower;
-    if (!tw || b.status === 'noAmmo' || b.status === 'offline') continue;
-    const secs = ammoLeftSeconds(b.input[tw.ammo], flow.drain(state, b, tw.ammo, A.window, A.minSeconds), A);
-    if (secs !== null) soon.push({ id: b.id, secs });
-  }
-  soon.sort((a, z) => a.secs - z.secs || a.id - z.id);
   const ids = soon.map((x) => x.id);
   for (const b of state.buildings) if (def(b.type).tower && (b.status === 'noAmmo' || b.status === 'lowAmmo')) ids.push(b.id);
   hole = ids.length ? radioHole(state, ids) : null;
@@ -1487,14 +1481,14 @@ function soonOf(id) {
   return soon.find((x) => x.id === id)?.secs ?? null;
 }
 
-/** Netz verständlich Teil 3: one map line before towers run dry, with the step of the empty warning (dryStep). */
+/** Netz verständlich Teil 3: one map line before towers run dry, with the step of the empty warning (soonStep). */
 function soonLine() {
   const first = soon[0];
   if (!first) return null;
   const b = state.buildings.find((x) => x.id === first.id);
   if (!b) return null;
   const ids = soon.filter((x) => state.buildings.find((y) => y.id === x.id)?.type === b.type).map((x) => x.id);
-  const step = dryStep(state, b.type, ids);
+  const step = soonStep(state, b, ids);
   const text = soon.length === 1 ? t('Munition reicht noch ~{n} s', { n: first.secs }) : t('{k} Türme: Munition reicht noch ~{n} s', { k: soon.length, n: first.secs });
   return { kind: 'warn', id: `soon:${b.type}`, focus: b.id, text, act: step?.act ?? actDry(b.type, state) };
 }

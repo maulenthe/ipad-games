@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.144.1 – 2026-12-04 · Munitions-Zeile nur bei echter Not
+- **„Munition reicht noch ~N s“ kommt nur noch, wenn ein Turm wirklich leer zu werden droht.** Ein belieferter Turm schießt sein Magazin halb leer, dann bringt ein Träger Nachschub. Das war für die Zeile schon „Munition knapp“: Auf Frostsee kam sie bis zu 12-mal je Welle, ohne dass ein Turm leer wurde. Jetzt zählt die Zeile nur Türme, zu denen kein Träger unterwegs ist oder deren Magazin trotz Nachschub immer tiefer fällt – und erst, wenn das 2 Sekunden lang so bleibt.
+- **Der Schritt passt zum Ort.** Steht der Turm schon im Radius seines Depots oder HQ, hilft ein neues Depot nicht. Die Zeile sagt dann „Baue das HQ aus“ (oder das Depot) statt „Baue ein Depot nahe den Türmen“.
+
 ## v0.144.0 – 2026-12-04 · Kapitel III, Karte 12 „Eisgang“: Das Eis bricht
 - **Neue Karte 12 „Eisgang“ (Probe):** Ein gefrorener Fluss teilt die Karte. Kohle liegt neben dem HQ, Erz nur am anderen Ufer. Bis Welle 7 reicht dein Netz über das Eis: Zwei Depots holen das Erz.
 - **Nach Welle 7 bricht das Eis.** Dann führen nur die zwei Brücken (oben und unten) ans andere Ufer. Du entscheidest: den langen Weg über die Brücke vorher bezahlen, solange das Gold knapp ist – oder nachher, wenn die Mörser schon leer laufen.

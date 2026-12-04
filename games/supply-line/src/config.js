@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.144.0',
+  version: '0.144.1',
 };
 
 export const CONFIG = {
@@ -735,7 +735,7 @@ export const CONFIG = {
   // Netz verständlich Teil 3: warn before a tower runs dry. A tower whose ammo falls (measured over `window` s, at least
   // `minSeconds` of data) and lasts at most `seconds` more gets „Munition reicht ~N s“; below `minLeft` s it says
   // nothing new (the empty warning follows). round: shown seconds are rounded to this step.
-  ammoSoon: { seconds: 45, window: 20, minSeconds: 6, minLeft: 4, round: 5 },
+  ammoSoon: { seconds: 45, window: 20, minSeconds: 6, minLeft: 4, round: 5, holdSeconds: 2 }, // holdSeconds: QA 04.12. (ammosoon.js)
   priority: { towerHigh: -1, tower: 0, support: 1, processor: 1, lab: 2, hq: 3 }, // support = Wartungshalle (iron)
   // Tower targeting modes (VISION §6). First entry is the default.
   targetModes: ['first', 'last', 'strong', 'near'],
