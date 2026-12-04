@@ -29,7 +29,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-021 auf `codex/sl-c021`: UTC-Auswahl und Tests vorbereitet; Menü, Start mit Seed, Ergebnis, Serie und Teilen fehlen. Kein PR.
+- 04.12. · SLC-021 auf `codex/sl-c021-v2`: UTC-Auswahl, Countdown, Serien und Ergebnis-Prüfcode als Logik getestet; Menü, Seed-Start, Ergebnisanzeige und Teilen fehlen. Kein PR.
 
 - 04.12. · SLC-030c auf `codex/sl-c030c-v2` (CEO hat auf `main` nach #98 neu aufgesetzt): breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern, Migration v27→v28.
 - 04.12. · SLC-031b gemergt (#98, v0.128.0): Saline, Säurewerk, Säurewerfer, Migration v26→v27.
