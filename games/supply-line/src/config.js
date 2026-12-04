@@ -338,10 +338,13 @@ export const CONFIG = {
     fireoil: { name: 'Brandöl', one: 'Brandöl' },
     copper: { name: 'Kupfer' },
     coils: { name: 'Spulen', one: 'Spule' },
+    salt: { name: 'Salz' },
+    acid: { name: 'Säure' },
   },
 
   // --- Logistics (VISION §4) -----------------------------------------------
   logistics: {
+    acidPulseSeconds: 0.5, // time between corrosion damage pulses
     slopeFactor: 0.6, // carrier speed on mountain slopes
     carrierSpeed: 6, // tiles per second
     requestBelow: 0.5, // consumers start requesting when stock+incoming < 50 % of capacity
@@ -526,6 +529,26 @@ export const CONFIG = {
         ] },
       ],
     },
+    // Chain E: salt and coal become acid ammunition on Salt Coast.
+    saline: { name: 'Saline', short: 'Saline', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainE', maps: ['salzkueste'], coastal: true,
+      recipe: { in: {}, out: { salt: 1 }, time: 3 }, outCap: 6, hint: 'Am Wasser. 1 Salz pro 3 s' },
+    acidworks: { name: 'Säurewerk', short: 'Säurewerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainE', maps: ['salzkueste'],
+      recipe: { in: { salt: 1, coal: 1 }, out: { acid: 4 }, time: 4 }, inCap: { salt: 4, coal: 4 }, outCap: 12, hint: '1 Salz + 1 Kohle → 4 Säure' },
+    acidSprayer: { name: 'Säurewerfer', short: 'Säure', size: 1, cost: 95, category: 'tuerme', tech: 'chainE', maps: ['salzkueste'],
+      tower: { range: 2.5, interval: 0.4, damage: 1, cone: 1.15, acidDps: 6, acidTime: 3, ammo: 'acid', ammoPerShot: 0.25, ground: true },
+      inCap: { acid: 12 }, hint: '1 Säure pro 4 Stöße. Flächenschaden über Zeit; schwach gegen Panzerung',
+      paths: [
+        { name: 'Ätzung', tiers: [
+          { name: 'Länger ätzen', cost: 45, desc: 'Säure wirkt 2 s länger.', add: { acidTime: 2 } },
+          { name: 'Starke Säure', cost: 90, desc: 'Ätzschaden +50 %.', mul: { acidDps: 1.5 } },
+          { name: 'Konzentrat', cost: 260, desc: 'Ätzschaden verdoppelt.', mul: { acidDps: 2 } },
+        ] },
+        { name: 'Düse', tiers: [
+          { name: 'Weiter Sprühstrahl', cost: 35, desc: 'Reichweite +0,6 Felder.', add: { range: 0.6 } },
+          { name: 'Breiter Sprühstrahl', cost: 70, desc: 'Kegel 50 % breiter.', effect: 'Breiterer Kegel', mul: { cone: 1.5 } },
+          { name: 'Küstennebel', cost: 260, desc: 'Reichweite +0,5 und Kegel 50 % breiter.', add: { range: 0.5 }, mul: { cone: 1.5 } },
+        ] },
+      ] },
     // --- Chain D (VISION §5), unlocked by research "chainD" ---
     coppermine: {
       name: 'Kupfermine', short: 'Kupfermine', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainD',
@@ -599,9 +622,9 @@ export const CONFIG = {
   },
   // Build bar: tabs (VISION §11) and their buildings in order.
   buildTabs: [
-    { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine'] },
-    { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder'] },
-    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall'] },
+    { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine', 'saline'] },
+    { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder', 'acidworks'] },
+    { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall', 'acidSprayer'] },
     { id: 'logistik', name: 'Netz', items: ['depot', 'cableway', 'lab'] },
   ],
   // Clean-Pass (QA 2026-12-03): up to flatMax buildings on offer stand in one row without tabs (src/buildbar.js).
@@ -642,6 +665,7 @@ export const CONFIG = {
       doubleShift: { branch: 'industrie', name: 'Doppelschicht', cost: 120, requires: [], desc: 'Alle Fabriken arbeiten 25 % schneller.' },
       chainB: { branch: 'industrie', name: 'Kette B: Eisen & Granaten', cost: 100, requires: [], desc: 'Schaltet Erzmine, Zeche, Schmelze, Gießerei und Dampfmörser frei.' },
       chainC: { branch: 'industrie', name: 'Kette C: Brandöl', cost: 160, requires: ['chainB'], desc: 'Schaltet Ölpumpe, Raffinerie und Flammenwerfer frei.' },
+      chainE: { branch: 'industrie', name: 'Kette E: Säure', cost: 40, requires: ['chainB'], desc: 'Schaltet Saline, Säurewerk und Säurewerfer frei.' },
       chainD: { branch: 'industrie', name: 'Kette D: Spulen', cost: 220, requires: ['chainC'], desc: 'Schaltet Kupfermine, Wickelei und Tesla-Spule frei.' },
       depot2: { branch: 'logistik', name: 'Depot II', cost: 60, requires: [], desc: 'Baue Depots und HQ auf Stufe II aus: größerer Netzradius, doppelter Durchsatz.' },
       storage: { branch: 'logistik', name: 'Lagerhaus', cost: 80, requires: ['depot2'], desc: 'Das HQ lagert 400 statt 200 je Gut.' },

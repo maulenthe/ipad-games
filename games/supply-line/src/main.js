@@ -1,3 +1,4 @@
+import { coneEffect } from './sim/corrosion.js';
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
 import { reserveInfo, reserveText, newlyEmpty } from './sim/reserves.js';
@@ -1053,7 +1054,7 @@ function infoModel() {
         else lines.push([t('Nachschub'), txt ? txt.source : t('Kein Hersteller für {good}', { good: goodName(ts.ammo) }), [ts.ammo]]);
       }
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
-      if (ts.cone) lines.push([t('Schaden'), t('{n} je Stoß', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [t('Brand'), `${fmtNum(ts.burnDps)}/s · ${fmtNum(ts.burnTime)} s`, ['burn'], 'stat']);
+      if (ts.cone) { const effect = coneEffect(ts); lines.push([t('Schaden'), t('{n} je Stoß', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [effect.kind === 'acid' ? t('Ätzung') : t('Brand'), `${fmtNum(effect.damage)}/s · ${fmtNum(effect.duration)} s`, [effect.kind], 'stat']); }
       else if (ts.chain) lines.push([t('Schaden'), t('{n} je Blitz', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [t('Sprünge'), `${ts.chain}`, ['chain'], 'stat'], [t('Schild'), t('{n}× Schaden', { n: fmtNum(ts.shieldMul) }), null, 'stat']);
       else lines.push([t('Schaden'), t('{n} je {what}', { n: fmtNum(ts.damage), what: ts.ammoPerShot > 1 ? `${fmtNum(ts.ammoPerShot)} ${low(goodName(ts.ammo))}` : low(one) }), ['damage'], 'stat']);
       lines.push([t('Feuerrate'), `${Math.round((60 * fast) / ts.interval)}/min`, ['rate'], 'stat']);

@@ -1,3 +1,4 @@
+import { drawAcidGoodIcon } from './acidview.js';
 // Goods icons (FEEDBACK Info-Pass, Punkt 1): every good has its own small Canvas picture.
 // Used on the map (carriers carry a token with the icon) and in the DOM panels (iconCanvas in ui.js).
 // Draw only – no state. Colours come from THEME.goods / THEME.icons.
@@ -263,6 +264,10 @@ const TECH = {
     ctx.fillText('3', 0, s * 0.05);
   },
 };
+
+DRAW.salt = (ctx, size) => drawAcidGoodIcon(ctx, 'salt', size);
+DRAW.acid = (ctx, size) => drawAcidGoodIcon(ctx, 'acid', size);
+TECH.chainE = (ctx, size) => drawAcidGoodIcon(ctx, 'acid', size);
 
 /** True when a research node has its own icon (test: every node in CONFIG.tech has one). */
 export function hasTechIcon(id) {

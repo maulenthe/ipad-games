@@ -44,7 +44,7 @@ export function statsFor(type, p0, p1) {
   if (!s) {
     s = {
       pierce: 0, multi: 1, slow: 0, slowTime: 0, mine: 0, minRange: 0, splash: 0, ground: false,
-      cone: 0, burnDps: 0, burnTime: 0, puddle: 0, chain: 0, shieldMul: 1, stun: 0, pulse: 0, ...d.tower,
+      cone: 0, burnDps: 0, burnTime: 0, acidDps: 0, acidTime: 0, puddle: 0, chain: 0, shieldMul: 1, stun: 0, pulse: 0, ...d.tower,
     };
     const paths = d.paths ?? [];
     // Within a path tiers apply in order; "set" values of a later tier win.
@@ -92,7 +92,7 @@ export function signalFactor(state, b) {
 /** Damage per minute of a tower at these stats, summed over all enemies one shot hits (burn counted per target). */
 export function damagePerMinute(s) {
   const targets = Math.max(1, s.multi) * (1 + (s.chain ?? 0));
-  return (s.damage * targets * 60) / s.interval + (s.burnDps ?? 0) * 60;
+  return (s.damage * targets * 60) / s.interval + ((s.burnDps ?? 0) + (s.acidDps ?? 0)) * 60;
 }
 
 /**
@@ -109,7 +109,8 @@ export function towerPower(s) {
   if (s.slow) control += (1 - s.slow) * Math.min(1, (s.slowTime ?? 0) / W.slowSeconds);
   if (s.stun) control += (s.stun / s.interval) * W.stun;
   const burn = (s.burnDps ?? 0) * 60 * Math.min(1, (s.burnTime ?? 0) / W.burnSeconds);
-  const dpm = damagePerMinute({ ...s, burnDps: 0 }) + burn;
+  const acid = (s.acidDps ?? 0) * 60 * Math.min(1, (s.acidTime ?? 0) / W.burnSeconds);
+  const dpm = damagePerMinute({ ...s, burnDps: 0, acidDps: 0 }) + burn + acid;
   return dpm * Math.max(0.5, s.range - (s.minRange ?? 0)) * area * control;
 }
 
@@ -138,6 +139,8 @@ const DELTA_ROWS = [
   ['chain', t('Sprünge'), (s) => s.chain],
   ['burn', t('Brand/s'), (s) => s.burnDps],
   ['burnTime', t('Brenndauer'), (s) => s.burnTime],
+  ['acid', t('Ätzung/s'), (s) => s.acidDps],
+  ['acidTime', t('Ätzdauer'), (s) => s.acidTime],
   ['slow', t('Bremse %'), (s) => (s.slow ? Math.round((1 - s.slow) * 100) : 0)],
   ['stun', t('Betäubung'), (s) => s.stun],
   // QA: same name as the panel line, a cost (lower is better). Lesbarkeit 2026-12-01: ammo per minute

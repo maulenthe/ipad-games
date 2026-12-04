@@ -11,6 +11,7 @@ import { modMul } from './modifiers.js';
 import { recordGateLeak } from './challenge.js';
 import { vetMul, checkRankUp } from './veterans.js';
 import { bondMul } from './bonds.js';
+import { applyCorrosion, stepCorrosion } from './corrosion.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -86,6 +87,15 @@ export function stepEnemies(state, dt) {
     const d = CONFIG.enemies[e.type];
     if (e.hp <= 0) continue; // killed this tick (reward already paid)
     if (e.burnT > 0) { stepBurn(state, e, dt); if (e.hp <= 0) continue; }
+    if (e.corrosion) {
+      const old = e.corrosion;
+      const pulse = CONFIG.logistics.acidPulseSeconds;
+      const next = stepCorrosion(old, dt, pulse);
+      e.corrosion = next.effect;
+      const src = state.buildings.find((b) => b.id === e.corrosionSrc) ?? null;
+      for (let n = 0; n < next.pulses && e.hp > 0; n++) damageEnemy(state, e, old.damagePerSecond * pulse, src);
+      if (e.hp <= 0) continue;
+    }
     let speed = d.speed * speedMul;
     if (e.stunT > 0) { e.stunT = Math.max(0, e.stunT - dt); speed = 0; }
     if (e.sab) speed = 0; // SL-052: a saboteur stands still while it cuts a link (sim/sabotage.js)
@@ -312,7 +322,10 @@ function fireCone(state, b, t, c, target) {
     da = Math.atan2(Math.sin(da), Math.cos(da));
     if (Math.abs(da) > half && e !== target) continue;
     damageEnemy(state, e, t.damage, b, t.pierce);
-    ignite(e, b, t);
+    if (t.acidDps) {
+      if (!e.corrosion || t.acidDps >= e.corrosion.damagePerSecond) e.corrosionSrc = b.id;
+      e.corrosion = applyCorrosion(e.corrosion, t.acidDps, t.acidTime);
+    } else ignite(e, b, t);
   }
   pushFx(state, { kind: 'flame', x: c.x, y: c.y, a: aim, r: t.range, cone: t.cone, ttl: 0.18, max: 0.18 });
   if (t.puddle && state.time >= (b.puddleAt ?? 0)) {

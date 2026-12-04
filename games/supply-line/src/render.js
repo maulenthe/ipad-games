@@ -1,3 +1,4 @@
+import { drawAcidBuilding } from './acidview.js';
 import { drawSlopes } from './slopeview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
@@ -119,6 +120,7 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4) {
 }
 
 export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = null) {
+  if (drawAcidBuilding(ctx, type, x, y, s)) return;
   const m = s * 0.1;
   const cx = x + s / 2;
   const cy = y + s / 2;

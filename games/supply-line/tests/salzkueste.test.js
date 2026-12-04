@@ -21,12 +21,25 @@ test('Salt Coast follows Mountain Pass and has a blocking lagoon', () => {
 test('Salt Coast: passive loses; active wins on easy and normal in 20–30 minutes with three stars', (t) => {
   const passive = playBot(PASSIVE, { mapId: 'salzkueste', rules: 'campaign' });
   assert.equal(passive.phase, 'lost');
+  const base = LAB_K.filter((order) => order[0] !== 'research');
+  const acid = [['research','chainB'], ['research','chainE'], ['research','ammoEff'], ['research','doubleShift'],
+    ['depot',11,10], ['depot',14,10], ['depot',17,10], ['depot',19,10], ['depot',22,10],
+    ['saline',24,8], ['colliery',17,7], ['acidworks',23,11], ['acidSprayer',22,11], ['acidSprayer',9,6]];
+  const plan = [...base.slice(0, 24), ...acid, ...base.slice(24)];
   for (const difficulty of ['easy', 'normal']) {
-    const s = playBot(LAB_K, { mapId: 'salzkueste', rules: 'campaign', difficulty, spend: true });
+    const s = playBot(plan, { mapId: 'salzkueste', rules: 'campaign', difficulty, spend: true });
     assert.equal(s.phase, 'won');
     assert.ok(s.time >= 1200 && s.time <= 1800, `${difficulty}: ${s.time} s`);
     assert.ok(s.lives >= (difficulty === 'easy' ? 23 : 15), `${difficulty}: ${s.lives} lives`);
     assert.equal(s.challenge.broken, false);
+    assert.ok(s.buildings.some((b) => b.type === 'acidSprayer' && b.shots > 0), 'acid sprayer must fire');
     t.diagnostic(`${difficulty}: ${Math.round(s.time)} s, ${s.lives} lives`);
   }
+});
+
+test('Salt Coast challenges the old Mountain Pass strategy more strongly', () => {
+  const mountain = playBot(LAB_K, { mapId: 'bergpass', rules: 'campaign', spend: true });
+  const coast = playBot(LAB_K, { mapId: 'salzkueste', rules: 'campaign', spend: true });
+  assert.equal(coast.phase, 'won');
+  assert.ok(coast.lives < mountain.lives, `${coast.lives} vs ${mountain.lives}`);
 });
