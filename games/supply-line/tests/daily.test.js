@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyOrder } from '../src/sim/daily.js';
+import { dailyOrder, dailyStreak, recordDaily, encodeResult, verifyResult, secondsToNextOrder } from '../src/sim/daily.js';
 import { CONFIG } from '../src/config.js';
 
 test('UTC dates choose a stable order independent of time of day', () => {
@@ -27,4 +27,30 @@ test('locked order maps fall back to Kohlental without changing the shared seed'
   assert.equal(locked.mapId, CONFIG.defaultMap);
   assert.equal(locked.seed, all.seed);
   assert.deepEqual(locked.modifiers, all.modifiers);
+});
+
+
+test('a streak counts distinct consecutive UTC dates and retains the best replay', () => {
+  let h = [];
+  for (const [date, points] of [['2026-12-02', 4], ['2026-12-03', 8], ['2026-12-03', 2], ['2026-12-04', 5]]) h = recordDaily(h, { date, points });
+  assert.equal(dailyStreak(h, '2026-12-04T23:00:00Z'), 3);
+  assert.equal(dailyStreak(h, '2026-12-06T00:00:00Z'), 0);
+  assert.equal(h.length, 3);
+  assert.equal(h[1].points, 8);
+});
+
+test('result code detects changed values and round trips without a server', () => {
+  const result = { date: '2026-12-04', mapId: 'kohlental', wave: 12, lives: 5, points: 1200, stars: 2 };
+  const code = encodeResult(result);
+  assert.deepEqual(verifyResult(code), result);
+  assert.equal(verifyResult(code.replace('.1200.', '.1300.')), null);
+  assert.equal(verifyResult('nonsense'), null);
+  assert.throws(() => encodeResult({ ...result, stars: 9 }), RangeError);
+});
+
+
+test('countdown rolls over precisely at midnight UTC', () => {
+  assert.equal(secondsToNextOrder('2026-12-04T23:59:59Z'), 1);
+  assert.equal(secondsToNextOrder('2026-12-05T00:00:00Z'), 86400);
+  assert.throws(() => secondsToNextOrder('invalid'), RangeError);
 });
