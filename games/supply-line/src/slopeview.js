@@ -1,8 +1,8 @@
 import { THEME } from './theme.js';
 
-export function drawSlopes(g, slopes, T) {
+export function drawSlopes(g, slopes, T, contour = THEME.grid) {
   // Mark steep fields before drawing the grid and paths.
-  g.strokeStyle = THEME.grid;
+  g.strokeStyle = contour;
   g.lineWidth = 1;
   g.beginPath();
   for (const [col, row, width, height] of slopes) {

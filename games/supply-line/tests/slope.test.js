@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { advanceOnSlopes } from '../src/sim/slope.js';
 import { createState } from '../src/sim/state.js';
 import { stepCarriers } from '../src/sim/logistics.js';
+import { THEME } from '../src/theme.js';
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 test('carriers slow only on the slope, including when crossing its edges in one tick', () => {
@@ -33,4 +34,10 @@ test('game simulation slows carriers on Bergpass while other maps stay unchanged
     stepCarriers(state, 1 / 6);
     near(state.carriers[0].d, expected);
   }
+});
+
+test('mountain contours use their own biome definition and the Art Bible colour', () => {
+  assert.notEqual(THEME.biomes.mountain, THEME.biomes.coast);
+  assert.equal(THEME.biomes.mountain.contour, 'rgba(232,239,233,0.07)');
+  assert.equal(THEME.biomes.coast.contour, undefined);
 });

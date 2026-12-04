@@ -25,7 +25,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-030b auf `codex/sl-c030b-v3`: Steigung und Seilbahn mit Migration und Bot-Test; Smoke, Sichtprüfung und unterschiedliche Biomfarben noch offen.
+- 04.12. · SLC-030b auf `codex/sl-c030b-v4`: Steigung und Seilbahn mit Migration und Bot-Test; Smoke und Sichtprüfung offen; Berg-Biom mit eigenen Höhenlinien nach Art Bible.
 
 - 04.12. · SLC-031 auf `codex/sl-c031-v2`: Kartenprobe Salzküste mit Lagune als Liefersperre, Kohle dahinter, Lernkarte und Bot-Test. Säurekette und Säurewerfer fehlen; Gegner-LP-Faktor 0,75 und Schwierigkeitsanstieg prüfen; Sichtprüfung und Smoke offen.
 

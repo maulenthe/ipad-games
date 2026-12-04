@@ -919,7 +919,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     }
   }
 
-  drawSlopes(g, map.slopes ?? [], T);
+  drawSlopes(g, map.slopes ?? [], T, biome?.contour);
 
   // Blueprint grid
   g.strokeStyle = THEME.grid;
