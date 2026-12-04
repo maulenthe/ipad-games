@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.123.0 – 2026-12-04 · Alle Türme zeigen ihren Pfad
+- **Dampfmörser:** Sprengkraft legt Messing-Bänder um das Rohr (II) und einen Messing-Kranz an die Mündung (III). Taktik bringt einen Rauch-Kessel (I), drei Haftminen auf dem Sockelrand (II) und das Zwillingsrohr (III).
+- **Flammenwerfer:** Glut macht den Tank größer (I), stellt einen zweiten Tank daneben (II) und lässt beide glühen, solange Brandöl da ist, mit dauernder Zündflamme (III). Druck bringt ein Manometer (I), eine lange, schmale Düse mit Messing-Spitze (II) und die Doppeldüse (III).
+- **Tesla-Spule:** Kette macht die Kugel größer (I) und setzt zwei (II) oder drei Neben-Kugeln auf die Spule (III); beim Gewitterturm springt alle 2,5 s ein Funke zwischen ihnen. Überladung bringt einen Eisen-Ring (I), eine Gabel zum Ziel (II) und einen Ring, der bei jedem Puls wächst (III).
+- Zusammen mit dem Sockel aus v0.122.0 siehst du an jedem Turm Stufe und Pfad ohne Panel.
+
 ## v0.122.0 – 2026-12-04 · Türme zeigen ihren Ausbau
 - **Der Sockel zeigt die Stufe:** Jeder Turm steht auf einem Sockel, der mit dem Ausbau wächst. Stufe 0: schlichte Platte. Stufe I: Messing-Ring. Stufe II: Zahnkranz aus Messing. Stufe III (Meister): größerer Zahnkranz mit einer Signallampe im Licht des Kapitels. Es zählt der höher ausgebaute Pfad.
 - **Die Armbrust zeigt ihren Pfad:** Präzision macht den Schaft länger (I), gibt ihr eine Kupfer-Spitze und einen doppelten Bogen (II) und ein Zielrohr (III). Kadenz gibt ihr ein Magazin (I), drei Bolzen im Fächer (II) und eine Trommel, die sich bei jedem Schuss dreht (III). Beide Pfade sind zugleich zu sehen.

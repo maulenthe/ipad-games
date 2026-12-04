@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.122.0',
+  version: '0.123.0',
 };
 
 export const CONFIG = {
@@ -62,6 +62,9 @@ export const CONFIG = {
     // ART D2 (Art 04.12.): stock by stage of path A – I long barrel, II as I (copper wedge), III marksman. The bolt
     // tip stops at 0.50 tiles (D2 limit: no weapon reaches further), so III is 0.42 instead of 0.48.
     crossbowStock: [0.3, 0.38, 0.38, 0.42],
+    // ART D2: flamer Inferno tanks glow 0.5 ↔ 0.8 in 1.2 s; tesla Gewitterturm spark arc every 2.5 s for 0.15 s, Überlast pulse.
+    flamer: { glowLow: 0.5, glowHigh: 0.8, glowPeriod: 1.2 },
+    tesla: { arcEvery: 2.5, arcTime: 0.15, pulse: 0.3 },
     crossbow: { drumX: 0.2, fan: 14 * Math.PI / 180, bowWide: 0.055 }, // magazine/drum behind the string, path B II fan, path A bow
     mortarTop: { off: 0.12, hole: [0.14, 0.15, 0.16, 0.17], ring: 0.07, twinHole: 0.09, twinGap: 0.13 },
     bannerSeconds: 1.5,

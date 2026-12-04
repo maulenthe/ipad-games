@@ -424,15 +424,22 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
-      // Taktik I: smoke canister at the back, II: a rack of mines beside it
+      // ART D2 path B (Taktik): I smoke kettle back left, II three sticky mines on the socket rim (brass, dark core)
       if (ups[1] >= 1) {
-        ctx.fillStyle = THEME.steam;
-        ctx.beginPath(); ctx.arc(-s * 0.2, -s * 0.12, s * 0.07, 0, TAU); ctx.fill();
+        ctx.fillStyle = THEME.magazine;
+        ctx.beginPath(); ctx.arc(-s * 0.2, -s * 0.14, s * 0.07, 0, TAU); ctx.fill();
         ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.02; ctx.stroke();
       }
       if (ups[1] >= 2) {
-        ctx.fillStyle = THEME.ink;
-        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(-s * (0.26 - i * 0.07), s * 0.15, s * 0.035, 0, TAU); ctx.fill(); }
+        for (let i = 0; i < 3; i++) {
+          const k = Math.PI * (0.62 + i * 0.16);
+          const mx = Math.cos(k) * s * 0.33;
+          const my = Math.sin(k) * s * 0.33;
+          ctx.fillStyle = THEME.brass;
+          ctx.beginPath(); ctx.arc(mx, my, s * 0.04, 0, TAU); ctx.fill();
+          ctx.fillStyle = THEME.ink;
+          ctx.beginPath(); ctx.arc(mx, my, s * 0.018, 0, TAU); ctx.fill();
+        }
       }
       // Art 2026-12-02: seen from above – a short, fat barrel: copper ring with a dark hole, the muzzle at most
       // M.off towards the target (a long barrel with bands read as a battery). Sprengkraft widens the hole
@@ -450,6 +457,23 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
         ctx.fillStyle = THEME.copper;
         ctx.beginPath(); ctx.arc(s * M.off, s * off, R, 0, TAU); ctx.fill();
         ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
+        // ART D2 path A (Sprengkraft): II four brass bands across the ring (45°), III brass rim at the muzzle
+        if (ups[0] >= 2) {
+          ctx.strokeStyle = THEME.brass;
+          ctx.lineWidth = Math.max(1, s * 0.03);
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const k = Math.PI / 4 + i * (Math.PI / 2);
+            ctx.moveTo(s * M.off + Math.cos(k) * s * hole, s * off + Math.sin(k) * s * hole);
+            ctx.lineTo(s * M.off + Math.cos(k) * R, s * off + Math.sin(k) * R);
+          }
+          ctx.stroke();
+        }
+        if (ups[0] >= 3) {
+          ctx.strokeStyle = THEME.brass;
+          ctx.lineWidth = Math.max(1.5, s * 0.05);
+          ctx.beginPath(); ctx.arc(s * M.off, s * off, R - s * 0.02, 0, TAU); ctx.stroke();
+        }
         ctx.fillStyle = THEME.ink;
         ctx.beginPath(); ctx.arc(s * M.off, s * off, s * hole, 0, TAU); ctx.fill();
       }
@@ -501,27 +525,45 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(a);
-      // Glut I: an orange band on the tank, II: a second tank
+      // ART D2 path A (Glut): I bigger tank, II a second tank beside it, III tanks glow (only with fuel) + pilot flame.
+      const F = CONFIG.anim.flamer;
       const tanks = ups[0] >= 2 ? [-0.1, 0.1] : [0];
+      const glowOn = ups[0] >= 3 && (!b?.status || b.status === 'ok' || b.status === 'lowAmmo');
       for (const off of tanks) {
-        const h = tanks.length > 1 ? 0.15 : 0.17;
+        const h = tanks.length > 1 ? 0.09 : (ups[0] >= 1 ? 0.1 : 0.08);
         ctx.fillStyle = THEME.buildings.tank;
-        ctx.beginPath(); ctx.roundRect(-s * 0.3, s * (off - h), s * 0.3, s * h * 2, s * 0.07); ctx.fill();
-        if (ups[0] >= 1) { ctx.fillStyle = THEME.fire; ctx.fillRect(-s * 0.2, s * (off - h), s * 0.05, s * h * 2); }
+        ctx.beginPath(); ctx.roundRect(-s * 0.32, s * (off - h), s * 0.28, s * h * 2, s * h); ctx.fill();
+        ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.02; ctx.stroke();
+        if (glowOn) {
+          const a0 = ctx.globalAlpha;
+          ctx.globalAlpha = a0 * (F.glowLow + (F.glowHigh - F.glowLow) * (0.5 + 0.5 * Math.sin(time * TAU / F.glowPeriod)));
+          ctx.fillStyle = THEME.fire;
+          ctx.beginPath(); ctx.roundRect(-s * 0.3, s * (off - h * 0.6), s * 0.24, s * h * 1.2, s * h * 0.6); ctx.fill();
+          ctx.globalAlpha = a0;
+        }
       }
-      ctx.fillStyle = THEME.steelLight;
-      const wide = ups[1] === 3 ? 0.13 : 0.08; // Feuerwalze: wide nozzle
-      const reach = [0.36, 0.42, 0.46, 0.46][ups[1]]; // Druck I/II: longer nozzle
-      ctx.beginPath();
-      ctx.moveTo(0, -s * 0.06); ctx.lineTo(s * reach, -s * wide); ctx.lineTo(s * reach, s * wide); ctx.lineTo(0, s * 0.06);
-      ctx.closePath(); ctx.fill();
-      if (ups[1] >= 2) { // Druck II: pressure gauge
-        ctx.fillStyle = THEME.panel;
-        ctx.beginPath(); ctx.arc(s * 0.12, -s * 0.13, s * 0.06, 0, TAU); ctx.fill();
-        ctx.strokeStyle = THEME.gold; ctx.lineWidth = s * 0.02; ctx.stroke();
+      // path B (Druck): I pressure gauge on the tank, II long narrow nozzle with a brass tip, III double nozzle
+      const reach = ups[1] >= 2 ? 0.4 : 0.34;
+      const half = ups[1] >= 2 ? 0.03 : 0.06;
+      const nozzles = ups[1] >= 3 ? [-0.05, 0.05] : [0];
+      for (const off of nozzles) {
+        ctx.fillStyle = THEME.steelLight;
+        ctx.beginPath();
+        ctx.moveTo(0, s * (off - 0.05)); ctx.lineTo(s * reach, s * (off - half)); ctx.lineTo(s * reach, s * (off + half)); ctx.lineTo(0, s * (off + 0.05));
+        ctx.closePath(); ctx.fill();
+        if (ups[1] >= 2) { ctx.fillStyle = THEME.brass; ctx.fillRect(s * (reach - 0.06), s * (off - half), s * 0.06, s * half * 2); }
       }
-      ctx.fillStyle = ups[0] === 3 ? THEME.fireCore : THEME.fire; // Inferno: white-hot pilot light
-      ctx.beginPath(); ctx.arc(s * (reach + 0.02), 0, s * 0.05, 0, TAU); ctx.fill();
+      if (ups[1] >= 1) {
+        const gx = -s * 0.18;
+        const gy = -s * (tanks.length > 1 ? 0.19 : 0.13);
+        ctx.fillStyle = THEME.steam;
+        ctx.beginPath(); ctx.arc(gx, gy, s * 0.05, 0, TAU); ctx.fill();
+        ctx.strokeStyle = THEME.ink; ctx.lineWidth = Math.max(1, s * 0.015); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + s * 0.03, gy - s * 0.025); ctx.stroke();
+      }
+      // pilot flame at the nozzle: Inferno (A III) burns all the time, white-hot
+      ctx.fillStyle = ups[0] >= 3 ? THEME.fireCore : THEME.fire;
+      for (const off of nozzles) { ctx.beginPath(); ctx.arc(s * (reach + 0.03), s * off, s * (ups[0] >= 3 ? 0.03 : 0.04), 0, TAU); ctx.fill(); }
       ctx.restore();
       ctx.fillStyle = THEME.brass;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
@@ -569,30 +611,54 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.strokeStyle = THEME.buildings.coil;
       ctx.lineWidth = s * 0.05;
       for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx, cy, s * (0.3 - i * 0.07), 0, TAU); ctx.stroke(); }
-      // Überladung I/II: 4 or 6 spark prongs around the coil
+      // ART D2 path B (Überladung): I iron capacitor ring, II fork of two prongs towards the target, III the ring pulses.
+      const Q = CONFIG.anim.tesla;
       if (ups[1] >= 1) {
-        const n = ups[1] >= 2 ? 6 : 4;
-        ctx.strokeStyle = THEME.bolt;
-        ctx.lineWidth = s * 0.03;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < n; i++) {
-          const t = (i / n) * TAU + Math.PI / 4;
-          ctx.beginPath(); ctx.moveTo(cx + Math.cos(t) * s * 0.31, cy + Math.sin(t) * s * 0.31);
-          ctx.lineTo(cx + Math.cos(t) * s * 0.39, cy + Math.sin(t) * s * 0.39); ctx.stroke();
-        }
+        const pulse = ups[1] >= 3 && b && b.cooldown > 0 ? Math.min(1, ((time % Q.pulse) / Q.pulse) * 2) : 0;
+        ctx.strokeStyle = THEME.goods.iron;
+        ctx.lineWidth = Math.max(1, s * 0.04);
+        ctx.beginPath(); ctx.arc(cx, cy, s * (0.2 + 0.05 * pulse), 0, TAU); ctx.stroke();
       }
+      if (ups[1] >= 2) {
+        const fa = aim ?? (b ? b.aim : -Math.PI / 2);
+        ctx.strokeStyle = THEME.goods.iron;
+        ctx.lineWidth = Math.max(1, s * 0.035);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (const k of [-0.22, 0.22]) {
+          ctx.moveTo(cx + Math.cos(fa + k) * s * 0.3, cy + Math.sin(fa + k) * s * 0.3);
+          ctx.lineTo(cx + Math.cos(fa + k * 0.6) * s * 0.44, cy + Math.sin(fa + k * 0.6) * s * 0.44);
+        }
+        ctx.stroke();
+        ctx.lineCap = 'butt';
+      }
+      // path A (Kette): I bigger sphere, II two side spheres on the coil, III three in a triangle with a spark arc
       const glow = b && b.cooldown > 0 ? 0.5 + 0.5 * Math.sin(time * 18) : 1;
       ctx.fillStyle = THEME.brass;
-      ctx.beginPath(); ctx.arc(cx, cy, s * [0.11, 0.12, 0.135, 0.15][ups[0]], 0, TAU); ctx.fill(); // Kette: sphere grows
+      ctx.beginPath(); ctx.arc(cx, cy, s * (ups[0] >= 1 ? 0.09 : 0.07), 0, TAU); ctx.fill();
+      if (ups[0] >= 2) {
+        const n = ups[0] >= 3 ? 3 : 2;
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+          const k = -Math.PI / 2 + i * (TAU / (n === 2 ? 2 : 3)) + (n === 2 ? Math.PI / 2 : 0);
+          pts.push([cx + Math.cos(k) * s * 0.3, cy + Math.sin(k) * s * 0.3]);
+        }
+        ctx.fillStyle = THEME.brass;
+        for (const [px, py] of pts) { ctx.beginPath(); ctx.arc(px, py, s * 0.04, 0, TAU); ctx.fill(); ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.015; ctx.stroke(); }
+        if (n === 3 && b && (time % Q.arcEvery) < Q.arcTime) {
+          const i0 = Math.floor(time / Q.arcEvery) % 3;
+          const [p0, p1] = [pts[i0], pts[(i0 + 1) % 3]];
+          ctx.strokeStyle = THEME.bolt;
+          ctx.lineWidth = Math.max(1, s * 0.03);
+          ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+          ctx.lineTo((p0[0] + p1[0]) / 2 + (p1[1] - p0[1]) * 0.12, (p0[1] + p1[1]) / 2 - (p1[0] - p0[0]) * 0.12);
+          ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+        }
+      }
       ctx.globalAlpha *= glow;
       ctx.fillStyle = THEME.bolt;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.05, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.04, 0, TAU); ctx.fill();
       ctx.globalAlpha /= glow || 1;
-      if (ups[1] === 3) { // Überlast-Puls: a second ring
-        ctx.strokeStyle = THEME.bolt;
-        ctx.lineWidth = s * 0.025;
-        ctx.beginPath(); ctx.arc(cx, cy, s * 0.36, 0, TAU); ctx.stroke();
-      }
       break;
     }
     case 'signal': {

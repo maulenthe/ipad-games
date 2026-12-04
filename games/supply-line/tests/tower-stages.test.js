@@ -65,3 +65,36 @@ test('D2 crossbow: path A shows copper wedge (II) and brass scope (III), path B 
   const both = record('crossbow', [2, 1]);
   assert.ok(has(both, 'fill', THEME.copper) && has(both, 'fill', THEME.magazine));
 });
+
+test('D2 mortar: brass bands (A II) and muzzle rim (A III); smoke kettle (B I), brass mines (B II), twin (B III)', () => {
+  const brassStrokes = (ups) => record('mortar', ups).filter((o) => o.kind === 'stroke' && o.style === THEME.brass).length;
+  assert.ok(brassStrokes([2, 0]) > brassStrokes([1, 0]), 'A II: bands');
+  assert.ok(brassStrokes([3, 0]) > brassStrokes([2, 0]), 'A III: muzzle rim');
+  assert.ok(!has(record('mortar', [0, 0]), 'fill', THEME.magazine));
+  assert.ok(has(record('mortar', [0, 1]), 'fill', THEME.magazine), 'B I: kettle');
+  const brassFills = (ups) => record('mortar', ups).filter((o) => o.kind === 'fill' && o.style === THEME.brass).length;
+  assert.equal(brassFills([2, 2]) - brassFills([2, 1]), 3, 'B II: three mines (same socket stage)');
+});
+
+test('D2 flamer: tank grows and doubles (A), gauge, long brass tip and double nozzle (B)', () => {
+  const tanks = (ups) => record('flamer', ups).filter((o) => o.kind === 'fill' && o.style === THEME.buildings.tank).length;
+  assert.equal(tanks([1, 0]), 1);
+  assert.equal(tanks([2, 0]), 2, 'A II: second tank');
+  assert.ok(has(record('flamer', [3, 0], { status: 'ok' }), 'fill', THEME.fireCore), 'A III: white-hot pilot flame');
+  const glow = (status) => record('flamer', [3, 0], { status }).filter((o) => o.kind === 'fill' && o.style === THEME.fire).length;
+  assert.ok(glow('ok') > glow('noAmmo'), 'A III: tanks glow only with fuel');
+  assert.ok(!has(record('flamer', [0, 0]), 'fill', THEME.steam));
+  assert.ok(has(record('flamer', [0, 1]), 'fill', THEME.steam), 'B I: gauge');
+  const nozzles = (ups) => record('flamer', ups).filter((o) => o.kind === 'fill' && o.style === THEME.steelLight).length;
+  assert.equal(nozzles([0, 3]), 2 * nozzles([0, 2]), 'B III: double nozzle');
+});
+
+test('D2 tesla: side spheres (A II/III), iron capacitor ring (B I) and fork (B II)', () => {
+  const brass = (ups) => record('tesla', ups).filter((o) => o.kind === 'fill' && o.style === THEME.brass).length;
+  assert.equal(brass([2, 2]) - brass([1, 2]), 2, 'A II: two side spheres (same socket stage)');
+  assert.equal(brass([3, 3]) - brass([1, 3]), 3, 'A III: three side spheres');
+  const iron = (ups) => record('tesla', ups).filter((o) => o.kind === 'stroke' && o.style === THEME.goods.iron).length;
+  assert.equal(iron([0, 0]), 0);
+  assert.equal(iron([0, 1]), 1, 'B I: ring');
+  assert.equal(iron([0, 2]), 2, 'B II: ring and fork');
+});
