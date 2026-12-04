@@ -116,6 +116,10 @@ function orderCost(s, [building, col, row, path]) {
 export function spendGold(s, reserve = 0, minPerGold = 0) {
   // First relieve bottlenecks: upgrade a busy depot (red in the network view).
   for (const b of s.buildings) {
+    // Endless HQ IV/V are strategic choices, not automatic congestion maintenance.
+    // Dedicated bots explicitly buy them and compare their opportunity cost.
+    if (s.endless && b.type === 'hq' && !b.outpost && ((b.level ?? 1) >= 3
+      || ((b.level ?? 1) === 2 && !techAllowed(s, 'depot3')))) continue;
     if (CONFIG.buildings[b.type].depot && b.load >= CONFIG.logistics.loadFull && checkDepotUpgrade(s, b).ok) {
       applyAction(s, { type: 'upgradeDepot', id: b.id });
       return;

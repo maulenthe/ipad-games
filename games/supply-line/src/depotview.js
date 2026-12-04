@@ -4,7 +4,7 @@
 import { CONFIG } from './config.js';
 import { t, LOCALE } from './i18n.js';
 
-const ROMAN = ['I', 'II', 'III', 'IV'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 const TONE = { ok: 'good', busy: 'warn', full: 'bad' };
 const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
@@ -47,6 +47,7 @@ export function depotView(d) {
     next = {
       name: t('Stufe {n}', { n: ROMAN[n.level - 1] }),
       price,
+      effect: n.effect ?? null,
       ok: !n.tech && d.gold >= n.cost,
       rows: [
         { key: 'range', label: P.radiusLabel, from: d.now.radius, to: n.radius, unit: P.radiusUnit },

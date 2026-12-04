@@ -9,6 +9,8 @@ import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
 
 const STEPS = {
+  // v30 -> v31: old matches have no HQ stage above III.
+  30: (s) => s,
   // v29 -> v30: chain F (Kapitel III) brings gas and flak shells; every HQ stores them.
   29: (s) => {
     for (const b of s.buildings ?? []) if (b.type === 'hq') for (const g of ['gas', 'flak']) { b.store[g] ??= 0; b.incoming[g] ??= 0; }

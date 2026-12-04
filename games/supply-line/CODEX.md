@@ -13,7 +13,9 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-021 auf `codex/sl-c021-v5`: Menü, Seed, Ergebnis, Serie, Teilen und Migration v28→v29. Erschwernisse multiplizieren die vorläufigen Punkte; Gleichstand und Spielstand-Rundlauf getestet. Smoke und Sichtprüfung fehlen; SLC-003-Wertung offen.
+- 04.12. · SLC-016 auf `codex/sl-c016-main` direkt von main vorbereitet: HQ IV/V, Migration v30→v31. Kontroll-Bot W46, mit explizitem HQ-IV/V-Ausbau W48; alter Erschwernis-Test unverändert grün. „Je Gold“ kollidiert mit dem UX-Test und bleibt intern. Guard und 1.376 Tests grün; Smoke: Supply Line 1180×820 und 1366×1024 grün, Index 1180×820 meldet fehlendes `/favicon.ico` (zweifach); Gesamtprüfung rot, Sichtprüfung offen. Branch hinter main; kein Force-Push.
+
+- 04.12. · SLC-021 gemergt (#100): Menü, Seed, Ergebnis, Serie, Teilen und Migration v28→v29. Erschwernisse multiplizieren die vorläufigen Punkte; Gleichstand und Spielstand-Rundlauf getestet. Smoke und Sichtprüfung fehlen; SLC-003-Wertung offen.
 
 - 04.12. · SLC-030c auf `codex/sl-c030c-v2` (CEO hat auf `main` nach #98 neu aufgesetzt): breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern, Migration v27→v28.
 - 04.12. · SLC-031b gemergt (#98, v0.128.0): Saline, Säurewerk, Säurewerfer, Migration v26→v27.
@@ -33,7 +35,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/sim/endless.js`, `src/endless-ui.js`, `tests/endless-*.test.js`, `tests/mastery*.` (SLC-016 bis SLC-019). `src/sim/daily.js`, `src/daily-ui.js` (SLC-021, für SLC-003).
+- `src/sim/endless.js`, `src/endless-ui.js`, `tests/endless-*.test.js`, `tests/endless-hq-analysis.mjs`, `tests/endless-hq-timing.mjs`, `tests/mastery*` (SLC-016 bis SLC-019). `src/sim/daily.js`, `src/daily-ui.js` (SLC-021, für SLC-003).
 
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.
 - Nächster Lauf: `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-014).
