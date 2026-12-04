@@ -200,6 +200,15 @@ export const CONFIG = {
     },
   },
 
+  // --- Endless HQ expansion (SLC-016; campaign values stay unchanged) -------------
+  endlessHQ: {
+    reserveUnits: 2,
+    stages: [
+      { level: 4, afterWave: 5, cost: 320, radius: 7, throughput: 24, starts: 1 },
+      { level: 5, afterWave: 15, cost: 600, radius: 8, throughput: 32, starts: 2 },
+    ],
+  },
+
   // --- Daily orders (SLC-021) --------------------------------------------------
   daily: { dayMs: 86400000, seedFactor: 2654435761, checksumStart: 2166136261, codeParts: 7, pointsPerWave: 100, difficulties: ['normal', 'iron'] },
 

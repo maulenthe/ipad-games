@@ -9,6 +9,8 @@ import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
 
 const STEPS = {
+  // v29 -> v30: old matches have no HQ stage above III.
+  29: (s) => s,
   // v28 -> v29: older games are ordinary campaign matches.
   28: (s) => { s.daily ??= null; return s; },
   // v27 -> v28: an existing Mountain Pass cableway counts towards the depot star.

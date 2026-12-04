@@ -29,6 +29,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 04.12. · SLC-016 auf `codex/sl-c016-hq-v9`, auf PR #100: HQ IV/V vorbereitet. Bot verliert W46 statt W48; Radius oder Durchsatz verändert die Munitionsverteilung. Balance, Smoke und Sichtprüfung offen.
+
 - 04.12. · SLC-021 auf `codex/sl-c021-v5`: Menü, Seed, Ergebnis, Serie, Teilen und Migration v28→v29. Erschwernisse multiplizieren die vorläufigen Punkte; Gleichstand und Spielstand-Rundlauf getestet. Smoke und Sichtprüfung fehlen; SLC-003-Wertung offen.
 
 - 04.12. · SLC-030c auf `codex/sl-c030c-v2` (CEO hat auf `main` nach #98 neu aufgesetzt): breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern, Migration v27→v28.
@@ -48,6 +50,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 - **CEO 03.12., 19:00: SLC-004 bis SLC-010 gemergt (#91). Nächstes Item ist SLC-014 Feedback mit Markierung, Bild und Nachbau (Wunsch von Mauritz), dann SLC-012 UX-Prüfung, SLC-009, SLC-003, SLC-013.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
+
+- `src/sim/endless.js`, `tests/endless-hq.test.js`, `tests/endless-hq-analysis.mjs`, `tests/endless-hq-timing.mjs` (SLC-016, vorbereitet).
 
 - `src/sim/daily.js`, `src/daily-ui.js`, `tests/daily.test.js` (SLC-021, vorbereitet).
 
