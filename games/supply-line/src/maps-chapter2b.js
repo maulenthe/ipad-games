@@ -105,6 +105,72 @@ export const CHAPTER_2B = {
       ],
     },
   },
+
+  // Map 10, finale of chapter II: three fronts. Enemies land at three piers in the west (the harbour) and march
+  // east in an S each to their own gate. Lanes every 3 rows: north 1/4/7, middle 10/13/16, south 19/22/25.
+  // The HQ sits between the first two middle lanes. A tower on rows 8–9 reaches the north and the middle front,
+  // one on rows 17–18 the middle and the south front – the south needs a depot first. Ore lies between the north
+  // lanes, coal between the south lanes. The new idea is the challenge: no gate may lose more than n lives
+  // (challenge kind maxGateLeak) – the player cannot give up one front.
+  hafenfestung: {
+    name: 'Hafenfestung',
+    blurb: 'Das Finale von Kapitel II: Gegner landen an 3 Stegen, jede Front hat ihr eigenes Tor. Keine Front darf brechen.',
+    idea: 'Neu: Drei Fronten',
+    biome: 'coast',
+    cols: 40,
+    rows: 27,
+    path: [[-1, 1], [30, 1], [30, 4], [10, 4], [10, 7], [40, 7]],
+    fronts: [
+      [[-1, 10], [30, 10], [30, 13], [10, 13], [10, 16], [40, 16]],
+      [[-1, 19], [30, 19], [30, 22], [10, 22], [10, 25], [40, 25]],
+    ],
+    hq: { col: 19, row: 11 },
+    gateNames: ['Nordtor', 'Mitteltor', 'Südtor'],
+    camera: { col: 20, row: 13, rows: [1, 25] },
+    piers: [
+      { name: 'Nordsteg', short: 'Nord', label: [3, 2.6] },
+      { name: 'Mittelsteg', short: 'Mitte', label: [3, 8.4] },
+      { name: 'Südsteg', short: 'Süd', label: [3, 17.4] },
+    ],
+    resources: {
+      water: [[0, 0, 2, 27]],
+      forest: [[15, 11, 2, 2], [23, 11, 2, 2], [12, 2, 3, 1], [26, 23, 3, 1], [33, 3, 3, 2], [4, 5, 3, 2]],
+      ore: [[19, 5, 2, 2]], // between the north lanes 4 and 7
+      coal: [[19, 20, 2, 2]], // between the south lanes 19 and 22
+      oil: [[34, 12, 2, 2]],
+      copper: [[5, 14, 2, 2]],
+    },
+    where: {
+      forest: 'neben dem HQ',
+      chainB: 'Erz liegt zwischen den Pfaden der Nordfront, Kohle zwischen den Pfaden der Südfront. Baue Depots nach Norden und nach Süden.',
+      chainC: 'Die Ölquelle liegt rechts in der Mittelfront.',
+      chainD: 'Kupfer liegt links am Hafen in der Mittelfront, Kohle im Süden.',
+    },
+    wonTip: 'Die Hafenfestung hält. Alle drei Fronten stehen – Kapitel II ist gewonnen.',
+    campaign: {
+      hp: 0.85,
+      startTech: ['chainC', 'chainD', 'chainB'],
+      // Boss waves 10, 13 and 15: the group index picks the front (waves.js routeOf, group g → front g mod 3),
+      // so the Dampfkoloss of wave 10 takes the middle front past the HQ, the one of wave 13 the middle front too.
+      waves: [
+        1, 2, 3, { wave: 4, add: [['flyer', 6, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 3, 2.4, 8]] }, 7,
+        { wave: 8, add: [['shield', 6, 1.6, 8]] }, 9, { wave: 10, add: [['colossus', 1, 1, 20]] }, 11, 12,
+        { wave: 13, add: [['colossus', 1, 1, 24]] }, 14,
+        { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
+      ],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      challenge: { kind: 'maxGateLeak', n: 2 },
+      learn: [
+        {
+          id: 'fronts3', opens: [], when: { built: 'crossbow' }, locked: 'Kommt mit deiner ersten Armbrust.',
+          title: 'Neu: Drei Fronten', icon: 'crossbow',
+          text: 'Gegner landen an 3 Stegen. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
+          tipHead: 'So geht’s:',
+          tip: 'Ein Turm zwischen zwei Fronten trifft beide. Die Südfront braucht zuerst ein Depot. Für den dritten Stern darf kein Tor mehr als 2 ♥ verlieren.',
+        },
+      ],
+    },
+  },
 };
 
 export const CHAPTER_2B_EN = {
@@ -145,6 +211,27 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first crossbow.', title: 'New: Outpost',
         text: 'The outpost is a small second HQ with its own store. Its network is small; you can upgrade it like a depot.',
         tipHead: 'How to:', tip: 'The enemies pass the outpost first. Build a sawmill, a workshop and crossbows there. Link both networks if you want to bring ore and coal together.',
+      }],
+    },
+  },
+  hafenfestung: {
+    name: 'Harbour Fortress',
+    blurb: 'The finale of Chapter II: enemies land at 3 piers, every front has its own gate. No front may break.',
+    idea: 'New: Three fronts',
+    gateNames: ['North gate', 'Middle gate', 'South gate'],
+    piers: [{ name: 'North pier', short: 'North' }, { name: 'Middle pier', short: 'Middle' }, { name: 'South pier', short: 'South' }],
+    where: {
+      forest: 'next to the HQ',
+      chainB: 'Ore lies between the paths of the north front, coal between the paths of the south front. Build depots north and south.',
+      chainC: 'The oil well lies on the right inside the middle front.',
+      chainD: 'Copper lies on the left at the harbour inside the middle front, coal in the south.',
+    },
+    wonTip: 'The Harbour Fortress holds. All three fronts stand – Chapter II is won.',
+    campaign: {
+      learn: [{
+        locked: 'Comes with your first crossbow.', title: 'New: Three fronts',
+        text: 'Enemies land at 3 piers. Each path has its own gate. The wave preview counts the enemies per front.',
+        tipHead: 'How to:', tip: 'A tower between two fronts hits both. The south front needs a depot first. For the third star no gate may lose more than 2 ♥.',
       }],
     },
   },

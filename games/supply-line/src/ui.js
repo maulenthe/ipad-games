@@ -2599,6 +2599,7 @@ export function createUI(root, handlers) {
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
       const split = !!piers && piers.length > 1;
       preview.classList.toggle('split', split);
+      preview.classList.toggle('fronts3', split && piers.length === 3); // SL-057 Hafenfestung: a third count column
       // Clean-Pass 2026-12-03 (QA): the head names the wave and its size once („Welle 15 · 73 Gegner“).
       const title = previewTitle(label, items);
       // UX-Pass U4: a tap on the head folds the preview back into its line.
@@ -2648,7 +2649,8 @@ export function createUI(root, handlers) {
             // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
             ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
             ...(supply.need ? [needBarEl(supply.need)] : []),
-            el('small', { class: 'act' }, supply.hint))
+            // v0.108.0: on Normal the forecast has no step (hint null) – no empty line, no „null“.
+            ...(supply.hint ? [el('small', { class: 'act' }, supply.hint)] : []))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
             el('b', {}, supply.text), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
             ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),

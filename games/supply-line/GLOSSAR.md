@@ -123,6 +123,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Tor-Schild** | Gate sign | Schild am Bildrand („♥ Nordtor“ mit Pfeil), solange ein Tor außerhalb der Ansicht liegt. Antippen fährt zum Tor. Eisenkessel: Nordtor und Südtor. | Marker, Wegweiser |
 | **Anmarsch** | Approach | Anfang des Pfads: Hier kommen die Gegner auf die Karte. Ein roter Pfeil steht auf dem Pfad. Liegt der Anmarsch außerhalb der Ansicht oder unter einem Knopf, steht am Bildrand das Schild „» Anmarsch“. Antippen fährt zum Anmarsch. Messingküste: Nordsteg und Südsteg. | Eingang (= Vorrat eines Gebäudes), Start, Spawn |
 | **Front / Nordfront / Südfront** | Front / North front / South front | Ein Pfad mit eigenem Tor. Der Eisenkessel hat 2 Fronten. Die Wellenvorschau zählt die Gegner je Front (kurz: Nord, Süd). | Flanke, Seite |
+| **Mitteltor / Mittelfront / Mittelsteg** | Middle gate / Middle front / Middle pier | Auf der Hafenfestung (Karte 10) gibt es 3 Fronten: Nord, Mitte, Süd. Jede Front beginnt an einem Steg und endet an ihrem eigenen Tor. | Zentrum |
 | **Bauleiste** | Build bar | Leiste unten mit den Reitern Rohstoffe, Verarbeitung, Türme, Netz. | Baumenü |
 | **Bauvorschau** | Build preview | Umriss eines Gebäudes am Finger, bevor du baust. Zeigt Reichweite, Mindestabstand und Netzradius. Rot mit Kreuz: Hier kannst du nicht bauen. | Geist, Ghost |
 | **Stufe** | Level | Ausbaustand eines Depots, des HQ oder einer Ausbaulinie eines Turms: I, II, III. Am Turm zeigt der Ring um den Sockel die Stufen (Messing links, Kupfer rechts). | Level |

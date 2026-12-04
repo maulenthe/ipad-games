@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.108.0 – 2026-12-04 · Karte 10 „Hafenfestung“: das Finale von Kapitel II (Probe)
+- **Neue Karte „Hafenfestung“** nach dem Vorposten. Neu: **drei Fronten.** Die Gegner landen an 3 Stegen im Hafen und ziehen in einer S-Kurve nach Osten. Jede Front hat ihr eigenes Tor: Nordtor, Mitteltor, Südtor.
+- **Dein HQ steht in der Mitte.** Ein Turm zwischen zwei Fronten trifft beide. Die Nordfront erreichst du vom HQ aus, die Südfront braucht zuerst ein Depot. Erz liegt im Norden, Kohle im Süden: Für Granaten muss dein Netz in beide Richtungen wachsen.
+- **3 Bosswellen:** Dampfkolosse in Welle 10 und 13, im Finale (Welle 15) 2 Dampfkolosse und der Eiserne Leviathan.
+- **Dritter Stern: Keine Front darf brechen.** Die Herausforderung heißt „Kein Tor verliert mehr als 2 ♥“. Die Zeile zur Herausforderung zeigt das schwächste Tor („Schwächstes Tor: 1 von 2 ♥ verloren“). Tipp: Sichere zuerst den Süden, dann Kette B und je einen Mörser für jede Front.
+- Die Wellen-Vorschau zählt die Gegner in 3 Spalten (Nord, Mitte, Süd).
+- **Fehler behoben:** Auf Normal stand unter „Prognose: … leer“ manchmal das Wort „null“. Jetzt steht dort nichts.
+- Nach dem Sieg: „Alle drei Fronten stehen – Kapitel II ist gewonnen.“ Alles auch auf Englisch. Die Karten 1–9 bleiben, wie sie sind.
+
 ## v0.107.0 – 2026-12-04 · Karte 9 „Vorposten“: ein zweites HQ (Probe)
 - **Neue Karte „Vorposten“** nach „Ausgeschöpft“. Neu: **ein zweites, kleines HQ.** Der Vorposten steht im Osten zwischen zwei Pfaden. Die Gegner kommen zuerst an ihm vorbei, erst danach am HQ.
 - **Der Vorposten hat ein eigenes Lager** (20 Bolzen zum Start, Platz für 80 je Gut) und ein kleines eigenes Netz. Du baust ihn aus wie ein Depot. Auf dem Schild steht „V“.

@@ -5,6 +5,7 @@
 //   { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' } – at most n buildings of this type at any time
 //   { kind: 'maxTier', n: 2 }                 – no tower upgrade path above tier n
 //   { kind: 'maxTowers', n: 12 }              – at most n towers at any time
+//   { kind: 'maxGateLeak', n: 2 }             – no exit gate loses more than n lives (SL-057, map 10: no front breaks)
 import { CONFIG } from '../config.js';
 import { t } from '../i18n.js';
 
@@ -41,6 +42,7 @@ export function challengeText(c) {
   }
   if (c.kind === 'maxTier') return t('Kein Turm-Ausbau über Stufe {n}', { n: c.n });
   if (c.kind === 'maxTowers') return t('Höchstens {n} Türme', { n: c.n });
+  if (c.kind === 'maxGateLeak') return t('Kein Tor verliert mehr als {n} ♥', { n: c.n });
   return '';
 }
 
@@ -65,7 +67,28 @@ export function challengeValue(state, c) {
     for (const b of state.buildings) if (CONFIG.buildings[b.type]?.tower) n++;
     return n;
   }
+  if (c.kind === 'maxGateLeak') return gateLeakMax(state);
   return 0;
+}
+
+/** SL-057: lives lost at the gate of exit route `route` (state.stats.gateLeak, filled by the enemy step). */
+export function gateLeak(state, route) {
+  return state.stats?.gateLeak?.[route] ?? 0;
+}
+
+/** SL-057: the most lives one gate has lost so far (0 without leaks). */
+export function gateLeakMax(state) {
+  let n = 0;
+  for (const v of Object.values(state.stats?.gateLeak ?? {})) n = Math.max(n, v);
+  return n;
+}
+
+/** SL-057: books lives lost at a gate and checks the challenge (called by the enemy step on every leak). */
+export function recordGateLeak(state, route, lives) {
+  if (lives <= 0) return;
+  const by = (state.stats.gateLeak ??= {});
+  by[route] = (by[route] ?? 0) + lives;
+  stepChallenge(state);
 }
 
 /** Latches state.challenge.broken once the limit is exceeded. Call after every successful action. */
@@ -140,5 +163,6 @@ export function challengeProgress(st) {
   if (!st) return '';
   if (st.broken) return t('Verfehlt');
   if (st.kind === 'maxTier') return t('Höchste Stufe jetzt: {n}', { n: st.value });
+  if (st.kind === 'maxGateLeak') return t('Schwächstes Tor: {n} von {max} ♥ verloren', { n: st.value, max: st.n });
   return t('Jetzt {n} von {max}', { n: st.value, max: st.n });
 }

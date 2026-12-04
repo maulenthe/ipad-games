@@ -432,6 +432,8 @@ export const EN = {
     'Höchstens {n} {what}': 'At most {n} {what}',
     'Kein Turm-Ausbau über Stufe {n}': 'No tower upgrade above level {n}',
     'Höchstens {n} Türme': 'At most {n} towers',
+    'Kein Tor verliert mehr als {n} ♥': 'No gate loses more than {n} ♥',
+    'Schwächstes Tor: {n} von {max} ♥ verloren': 'Weakest gate: {n} of {max} ♥ lost',
     // Commander
     'Kommandant': 'Commander',
     'Jeder Stern der Kampagne gibt 1 Talentpunkt (TP). Ein Talent braucht das Talent darüber. Neu verteilen kostet nichts.': 'Each campaign star gives 1 talent point (TP). A talent needs the talent above it. Reset talents is free.',
