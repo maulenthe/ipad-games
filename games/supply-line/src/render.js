@@ -3,10 +3,10 @@ import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomevi
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive } from './winterview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
-import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag } from './fxview.js';
+import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag, drawFalls, airShadow } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
-import { THEME, biomeOf } from './theme.js';
+import { THEME, biomeOf, hexAlpha } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
@@ -97,6 +97,7 @@ function chimney(ctx, x, y, s) {
 // ART D1: lamp colour of a stage-III socket = net light colour of the biome (set per frame in draw()).
 let socketLamp = THEME.biomes.coal.light.glow;
 let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's biome
+let flakKick = 0; // ART B3.5: barrel recoil of the flak being drawn, 0..1 (set by drawBuildings)
 let snowEdge = null; // ART B3.3: winter snow edge on buildings (set only while the map's buildings are drawn)
 
 /** Socket outline: a circle (sides 0) or a regular polygon with a corner at 3 o'clock (ART D3: 6 = tower E). */
@@ -860,11 +861,12 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.rotate(a);
       const reach = ups[1] >= 2 ? 0.46 : ups[1] >= 1 ? 0.42 : 0.38;
       const barrels = ups[1] >= 3 ? [-0.07, 0.07] : [0];
+      const kick = -flakKick * CONFIG.anim.fx.air.recoil * s; // ART B3.5: 0.05 tiles back for 60 ms after a shot
       for (const off of barrels) {
         ctx.fillStyle = THEME.steelLight;
-        ctx.fillRect(0, s * (off - 0.035), s * reach, s * 0.07);
+        ctx.fillRect(kick, s * (off - 0.035), s * reach, s * 0.07);
         ctx.fillStyle = THEME.steelDark;
-        ctx.fillRect(s * (reach - 0.06), s * (off - 0.045), s * 0.06, s * 0.09); // muzzle brake
+        ctx.fillRect(kick + s * (reach - 0.06), s * (off - 0.045), s * 0.06, s * 0.09); // muzzle brake
       }
       const dr = s * (ups[0] >= 1 ? 0.17 : 0.15);
       const dx = -s * 0.1;
@@ -999,8 +1001,14 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
   }
 }
 
-/** Enemy silhouette centred at (x, y) with radius r (also used for wave-preview icons). */
-export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
+// ART B3.5: heading of the air ship being drawn (1 = bow to the east, -1 = west); set by drawEnemies per ship.
+let shipDir = 1;
+
+/**
+ * Enemy silhouette centred at (x, y) with radius r (also used for wave-preview icons).
+ * shadow false: air enemies without their ground shadow (a falling flyer draws its shadow on the ground itself).
+ */
+export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow = true) {
   const c = THEME.enemies[type];
   ctx.strokeStyle = THEME.outline;
   ctx.lineWidth = Math.max(1.5, r * 0.15);
@@ -1014,10 +1022,12 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
     ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (type === 'flyer') {
     // flyer: propeller rhombus (ART.md) with a soft shadow below
-    ctx.fillStyle = THEME.shade;
-    ctx.globalAlpha *= 0.3;
-    ctx.beginPath(); ctx.ellipse(x, y + r * 1.4, r * 0.8, r * 0.25, 0, 0, TAU); ctx.fill();
-    ctx.globalAlpha /= 0.3;
+    if (shadow) {
+      ctx.fillStyle = THEME.shade;
+      ctx.globalAlpha *= 0.3;
+      ctx.beginPath(); ctx.ellipse(x, y + r * 1.4, r * 0.8, r * 0.25, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha /= 0.3;
+    }
     ctx.fillStyle = c.body;
     ctx.beginPath();
     ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 0.7); ctx.lineTo(x - r, y);
@@ -1050,28 +1060,55 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
       ctx.closePath(); ctx.fill();
     }
   } else if (type === 'airship') {
-    // Kapitel III: air ship – soft shadow far below, a long envelope with ribs, brass fins at the tail, a dark gondola.
-    const bob = Math.sin(phase * 3) * r * 0.06;
-    ctx.fillStyle = THEME.shade;
-    ctx.globalAlpha *= 0.25;
-    ctx.beginPath(); ctx.ellipse(x, y + r * 1.3, r * 1.1, r * 0.22, 0, 0, TAU); ctx.fill();
-    ctx.globalAlpha /= 0.25;
+    // ART B3.5: a cigar (1.2 × 0.5 tiles = 2.6 × 1.1 r) with a round bow ahead, 3 plate lines along it, a cross of
+    // 4 fins at the tail and the widest shadow in the game (+0.40 | +0.50 tiles = it flies highest). Rocks ±3°.
+    const B = CONFIG.anim.fx.air;
+    const L = r * 1.3;
+    const H = r * 0.54;
+    const T = r / CONFIG.enemies.airship.radius;
+    if (shadow) {
+      ctx.fillStyle = THEME.shade;
+      ctx.globalAlpha *= 0.25;
+      ctx.beginPath(); ctx.ellipse(x + B.shipShadow[0] * T, y + B.shipShadow[1] * T, L, H, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha /= 0.25;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(((B.rock * Math.PI) / 180) * Math.sin(phase * TAU * B.rockHz));
+    ctx.scale(shipDir, 1);
+    // tail cross: 4 fins on the diagonals, the forward ones tuck under the hull
+    const fin = 0.18 * T;
     ctx.fillStyle = c.fin;
     ctx.beginPath();
-    ctx.moveTo(x - r * 0.9, y + bob); ctx.lineTo(x - r * 1.35, y - r * 0.5 + bob); ctx.lineTo(x - r * 1.35, y + r * 0.5 + bob);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (const [dx, dy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      const bx = -L * 0.82;
+      ctx.moveTo(bx, 0);
+      ctx.lineTo(bx + dx * fin * 0.9 - fin * 0.25, dy * fin * 0.9 + dy * H * 0.35);
+      ctx.lineTo(bx + dx * fin * 0.9 + fin * 0.15, dy * fin * 0.9 + dy * H * 0.35);
+      ctx.closePath();
+    }
+    ctx.fill(); ctx.stroke();
+    // gondola under the middle
     ctx.fillStyle = c.core;
-    ctx.fillRect(x - r * 0.3, y + r * 0.42 + bob, r * 0.6, r * 0.24);
+    ctx.fillRect(-r * 0.3, H * 0.55, r * 0.6, r * 0.22);
+    // hull: round bow (+x), tapering tail (-x)
     ctx.fillStyle = c.body;
-    ctx.beginPath(); ctx.ellipse(x, y + bob, r * 1.15, r * 0.55, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, L, H, 0, -Math.PI / 2, Math.PI / 2);
+    ctx.quadraticCurveTo(-L * 0.55, H, -L, H * 0.3);
+    ctx.lineTo(-L, -H * 0.3);
+    ctx.quadraticCurveTo(-L * 0.55, -H, 0, -H);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
     ctx.strokeStyle = c.plate;
-    ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.lineWidth = 1;
     ctx.beginPath();
     for (const k of [-0.5, 0, 0.5]) {
-      const h = Math.sqrt(1 - k * k * 0.75) * r * 0.5;
-      ctx.moveTo(x + k * r, y - h + bob); ctx.lineTo(x + k * r, y + h + bob);
+      const span = Math.sqrt(1 - k * k) * 0.85;
+      ctx.moveTo(-L * span * 0.9, k * H); ctx.lineTo(L * span, k * H);
     }
     ctx.stroke();
+    ctx.restore();
   } else if (type === 'convoy') {
     // Probe Tross: supply wagon – wide bed, canvas tarp with ropes, two spoked wheels that turn (ART: a cart, not a fighter)
     const roll = phase * 6;
@@ -1733,6 +1770,8 @@ export function createRenderer(canvas) {
   const signOpened = new Map(); // field -> time its sign opened
   const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
   const shownAim = new Map();
+  const kicks = new Map(); // ART B3.5: flak id -> { shots, at } (recoil)
+  const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
   // ART F4: ammo per tower last frame and when a delivery lit the bar tip; buildings seen last frame (demolish).
   const lastAmmo = new Map();
@@ -1985,10 +2024,31 @@ export function createRenderer(canvas) {
     ctx.fillRect(cx - s * 0.36, cy - s * 0.1, s * 0.72, s * 0.52);
   }
 
-  function towerAim(b, dt) {
+  /** ART B3.5: the flak points at the nearest flyer in its range, otherwise its barrels rest to the top left. */
+  function flakAim(state, b) {
+    const c = centerOf(b);
+    const R = towerRange(state, b);
+    let best = R * R;
+    let aim = CONFIG.anim.fx.air.rest;
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || !CONFIG.enemies[e.type].air) continue;
+      const d = (e.x - c.x) ** 2 + (e.y - c.y) ** 2;
+      if (d <= best) { best = d; aim = Math.atan2(e.y - c.y, e.x - c.x); }
+    }
+    return aim;
+  }
+
+  /** ART B3.5: 1 right after the flak fired (its shot count rose), falling to 0 within the muzzle time. */
+  function kickOf(b, now) {
+    const k = kicks.get(b.id);
+    if (!k || k.shots !== b.shots) { kicks.set(b.id, { shots: b.shots, at: k ? now : -1e9 }); return k ? 1 : 0; }
+    return Math.max(0, 1 - (now - k.at) / CONFIG.anim.fx.air.muzzle);
+  }
+
+  function towerAim(b, dt, target = b.aim) {
     let shown = shownAim.get(b.id);
-    if (shown === undefined) shown = b.aim;
-    let diff = b.aim - shown;
+    if (shown === undefined) shown = target;
+    let diff = target - shown;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     const maxStep = A.turnSpeed * dt;
     shown += Math.max(-maxStep, Math.min(maxStep, diff));
@@ -2154,7 +2214,8 @@ export function createRenderer(canvas) {
         const ua = up.p * A.upgradeSeconds;
         grow = ua < U.grow ? U.from + (1 - U.from) * easeOut(ua / U.grow) : 1;
       }
-      const aim = d.tower ? towerAim(b, dt) : null;
+      const aim = d.tower ? towerAim(b, dt, b.type === 'flak' ? flakAim(state, b) : b.aim) : null;
+      flakKick = b.type === 'flak' ? kickOf(b, now) : 0;
       // SL-020: soft ground shadow (round for towers), the HQ also gets a warm glow.
       ctx.globalAlpha = grow < 1 ? 0.4 : 1;
       ctx.fillStyle = THEME.shadow;
@@ -2514,6 +2575,16 @@ export function createRenderer(canvas) {
     }
   }
 
+  /** ART B3.5: which way an air ship flies (bow ahead), from its last drawn position; keeps the last heading. */
+  function headingOf(e) {
+    const last = shipSeen.get(e.id);
+    let dir = last?.dir ?? 1;
+    if (last && Math.abs(e.x - last.x) > 1e-3) dir = e.x > last.x ? 1 : -1;
+    shipSeen.set(e.id, { x: e.x, dir });
+    if (shipSeen.size > 64) shipSeen.clear();
+    return dir;
+  }
+
   function drawEnemies(state, T, time) {
     hitIds.clear();
     for (const f of state.fx) {
@@ -2536,10 +2607,12 @@ export function createRenderer(canvas) {
         ctx.globalAlpha = 1;
       }
       if (e.slowT > 0) softPuff(ctx, x, y, r * 2.2, 0.35, smokeCol); // smoke ("Rauch") around slowed enemies, soft (ART F1)
+      const ship = e.type === 'airship';
+      if (ship) shipDir = headingOf(e);
       drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
       drawStatus(e, x, y, r, T, time);
       if (e.hp < e.maxHp) {
-        const w = Math.max(r, 10);
+        const w = ship ? (CONFIG.anim.fx.air.shipBar * T) / 2 : Math.max(r, 10); // ART B3.5: ship bar 0.8 tiles
         bar(x - w, y - r - 8, w * 2, 4, e.hp / e.maxHp, THEME.hp);
       }
       if (e.shield > 0 && e.shield < e.maxShield) {
@@ -2766,21 +2839,35 @@ export function createRenderer(canvas) {
           ctx.beginPath(); ctx.arc(f.x * T + Math.cos(ang) * dist, f.y * T + Math.sin(ang) * dist, rad, 0, TAU); ctx.fill();
         }
       } else if (f.kind === 'flak') {
-        // Chain F: a thin tracer to the burst point (first 40 %), then a dark smoke ring with an olive flash.
-        const p = 1 - a;
-        if (p < 0.4) {
-          ctx.globalAlpha = 1 - p / 0.4;
-          ctx.strokeStyle = THEME.goods.flak;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(f.x * T, f.y * T); ctx.lineTo(f.x2 * T, f.y2 * T); ctx.stroke();
+        // ART B3.5: muzzle flash for 60 ms, then the olive shell flies with a gold tracer and no ground shadow
+        // (it flies high). The burst itself (ring = blast radius, puff, sparks) comes from fxview.js.
+        const AIR = A.fx.air;
+        const age = f.max - f.ttl;
+        const ang = Math.atan2(f.y2 - f.y, f.x2 - f.x);
+        const mx = f.x + Math.cos(ang) * 0.42;
+        const my = f.y + Math.sin(ang) * 0.42;
+        if (age < AIR.muzzle) {
+          ctx.globalAlpha = 1 - age / AIR.muzzle;
+          ctx.fillStyle = THEME.fx.muzzle;
+          ctx.beginPath(); ctx.arc(mx * T, my * T, AIR.muzzleR * T, 0, TAU); ctx.fill();
         }
-        ctx.globalAlpha = a * 0.5;
-        ctx.fillStyle = THEME.steelDark;
-        ctx.beginPath(); ctx.arc(f.x2 * T, f.y2 * T, f.r * T * (0.4 + 0.6 * easeOut(p)), 0, TAU); ctx.fill();
-        ctx.globalAlpha = a * 0.9;
-        ctx.strokeStyle = THEME.goods.flak;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(f.x2 * T, f.y2 * T, f.r * T * easeOut(p), 0, TAU); ctx.stroke();
+        const p = age / (f.max * AIR.flight);
+        if (p < 1) {
+          const sx = mx + (f.x2 - mx) * p;
+          const sy = my + (f.y2 - my) * p;
+          const back = Math.min(AIR.tracer, Math.hypot(sx - mx, sy - my));
+          const tx = sx - Math.cos(ang) * back;
+          const ty = sy - Math.sin(ang) * back;
+          const g = ctx.createLinearGradient(sx * T, sy * T, tx * T, ty * T);
+          g.addColorStop(0, hexAlpha(THEME.fx.tracer, AIR.tracerAlpha));
+          g.addColorStop(1, hexAlpha(THEME.fx.tracer, 0));
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = g;
+          ctx.lineWidth = Math.max(1, T * 0.04);
+          ctx.beginPath(); ctx.moveTo(sx * T, sy * T); ctx.lineTo(tx * T, ty * T); ctx.stroke();
+          ctx.fillStyle = THEME.goods.flak;
+          ctx.beginPath(); ctx.arc(sx * T, sy * T, (AIR.shell / 2) * T, 0, TAU); ctx.fill();
+        }
       } else if (f.kind === 'blast') {
         // ART F3 Mörser-Einschlag: orange ring 0 → splash radius (splinters and scorch: fxview.js)
         ctx.globalAlpha = a * A.fx.blast.ringAlpha;
@@ -2905,6 +2992,7 @@ export function createRenderer(canvas) {
     snowEdge = biomeOf(map.biome).snowEdge ?? null;
     drawBuildings(state, view, T, time, now, dt);
     snowEdge = null;
+    flakKick = 0;
     drawNetGaps(view.gaps, T, now, !view.tool);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
@@ -2912,11 +3000,13 @@ export function createRenderer(canvas) {
     drawFront(state, view.front, T, now, map);
     drawCarriers(state, T);
     if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
-    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3); // ART F: new hits, deaths, impacts → particles
+    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1); // ART F: new hits, deaths, impacts → particles
     drawPuddles(state, T, now);
     drawScorch(ctx, T, now);
     drawMines(state, T, now);
     drawEnemies(state, T, time);
+    shipDir = 1;
+    drawFalls(ctx, T, now, drawEnemyShape); // ART B3.5: shot flyers fall onto their shadow
     drawShells(state, T);
     drawFx(state, T);
     drawParticles(ctx, T, now);

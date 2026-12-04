@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.141.0',
+  version: '0.142.0',
 };
 
 export const CONFIG = {
@@ -94,6 +94,13 @@ export const CONFIG = {
       acid: { parts: 8, from: 0.05, to: 0.09, alpha: 0.6 },
       tesla: { segs: 5, jitter: 0.08, width: 2, glow: 5, glowAlpha: 0.2, orb: 0.1, orbTime: 0.08, hop: 0.04 },
       status: { flame: 0.1, flicker: 6, bubble: 0.025, rise: 0.8, stunR: 0.25, stunTurn: 0.6, max: 2 },
+      // ART B3.5 Luftkampf (tiles, s): the flak shell flies `flight` of the shot time with a tracer; the burst shows a
+      // ring of the blast radius, a dark puff (at most maxPuffs, none from `crowd` flyers on) and 4 sparks.
+      // Shot flyers fall onto their shadow (shrink to 0.6) before they die; the air ship turns 90° and sinks.
+      air: { flight: 0.4, tracer: 0.3, tracerAlpha: 0.4, shell: 0.08, muzzle: 0.06, muzzleR: 0.06, recoil: 0.05,
+        ringLife: 0.3, ringAlpha: 0.5, ringW: 1.5, puff: [0.25, 0.6], puffAlpha: 0.55, puffLife: 0.5, maxPuffs: 6,
+        crowd: 30, sparks: 4, fall: 0.3, shrink: 0.6, shipFall: 0.6, shipGears: 2, shipRing: [0.5, 1.5], shipRingLife: 0.5,
+        shipShadow: [0.4, 0.5], shipBar: 0.8, rock: 3, rockHz: 0.5, rest: -2.356 },
     },
     hqPulse: { period: 3.2, alpha: 0.35 }, // SL-020: ring from the HQ out to its network radius
   },

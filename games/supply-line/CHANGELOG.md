@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.142.0 – 2026-12-04 · Luftkampf: Du siehst, was die Flak trifft (Frostsee)
+- **Jeder Flak-Treffer zeigt seinen Umkreis:** Wo das Schrapnell platzt, steht kurz ein olivgrüner Ring in genau der Größe, in der die Flak trifft. Jeder Flieger im Ring wird getroffen. Dazu ein dunkles Wölkchen und vier Funken. Bei sehr vielen Fliegern bleibt nur der Ring, damit das Bild ruhig bleibt.
+- **Die Flak schießt sichtbar:** Mündungsfeuer an den Rohren, das Rohr ruckt zurück, die Granate fliegt mit goldener Leuchtspur ohne Schatten (sie fliegt hoch). Ist kein Flieger in Reichweite, ruhen die Rohre nach oben links. Auf Läufer zielt die Flak nie.
+- **Flieger stürzen ab:** Ein getroffener Flieger fällt auf seinen Schatten und zerfällt erst dort. Ein Luftschiff kippt zur Seite, sinkt und verliert zwei Zahnräder.
+- **Das Luftschiff hat eine eigene Form:** eine lange Zigarre mit rundem Bug in Flugrichtung, drei Plattenlinien und einem Kreuz aus vier Flossen am Heck. Es schaukelt leicht und hat den weitesten Schatten im Spiel – es fliegt am höchsten.
+- Nur ein Bild: keine Regel ändert sich.
+
 ## v0.141.0 – 2026-12-04 · Winterfront: kalte Nacht, warme Lampen (Frostsee)
 - **Dein Netz ist auf Frostsee warm beleuchtet, das Land draußen bleibt kalt und blau.** Das Licht macht den Schnee nicht heller, nur wärmer. So siehst du auf einen Blick, wie weit dein Netz reicht. Unter jedem Depot und unter dem HQ liegt ein kleiner Lichtkreis.
 - **Der See ist jetzt Eis:** keine Wellen mehr, sondern Risse, Schnee auf dem Eis, ein stiller Glanz und ein Schneeband am Ufer. An der Gasbohrung siehst du das Eisloch mit einer kleinen blauen Flamme. Die Flamme brennt nur, solange die Bohrung fördert.

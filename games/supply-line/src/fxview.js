@@ -51,7 +51,7 @@ export function softPuff(ctx, x, y, r, alpha, color) {
 
 // ---------- particle pool ----------
 
-export const KIND = { SPARK: 1, SHARD: 2, GEAR: 3, RING: 4, ZAP: 5 };
+export const KIND = { SPARK: 1, SHARD: 2, GEAR: 3, RING: 4, ZAP: 5, PUFF: 6 };
 const POOL = 72;
 const parts = Array.from({ length: POOL }, () => ({
   live: false, kind: 0, x: 0, y: 0, dx: 0, dy: 0, t0: 0, life: 0, size: 0, size2: 0, rot: 0, color: '', alpha: 0, width: 0,
@@ -93,6 +93,7 @@ let scorchNext = 0;
 export function resetFx() {
   for (const p of parts) p.live = false;
   for (const s of scorch) s.live = false;
+  for (const f of falls) f.live = false;
   alive = 0;
   gears = 0;
 }
@@ -157,8 +158,12 @@ export function spawnDeath(type, x, y, T, now, zoom, fast) {
     const p = spawn(KIND.ZAP, x, y, now);
     if (p) { p.size = D.zapLen * T; p.life = D.zapLife; p.color = C().netZap; }
   } else {
-    const g = d.boss ? D.bossGears : 1;
+    const g = d.boss ? D.bossGears : type === 'airship' ? AIR().shipGears : 1;
     for (let i = 0; i < g; i++) spawnGear(x, y, T, now);
+  }
+  if (type === 'airship') {
+    const R = AIR().shipRing;
+    spawnRing(x, y, R[0] * T / 2, R[1] * T / 2, AIR().shipRingLife, C().gear, 0.5, 2, now);
   }
   if (d.boss) spawnRing(x, y, D.bossRing[0] * T / 2, D.bossRing[1] * T / 2, D.bossRingLife, C().gear, 0.5, 3, now);
   return alive + gears - before;
@@ -171,6 +176,100 @@ export function spawnImpact(x, y, T, now, zoom) {
   const s = scorch[scorchNext];
   scorchNext = (scorchNext + 1) % scorch.length;
   s.live = true; s.x = x; s.y = y; s.t0 = now;
+}
+
+// ---------- ART B3.5 Luftkampf ----------
+
+const AIR = () => X().air;
+const falls = Array.from({ length: 24 }, () => ({ live: false, type: '', x: 0, y: 0, t0: 0, dur: 0, phase: 0 }));
+
+/** Ground shadow of an air enemy in world px from its body (radius r): [dx, dy], or null for ground enemies. */
+export function airShadow(type, r, T) {
+  if (!CONFIG.enemies[type]?.air) return null;
+  if (type === 'airship') return [AIR().shipShadow[0] * T, AIR().shipShadow[1] * T];
+  return [0, r * 1.4];
+}
+
+/** Dark burst puffs in the picture right now (the B3.5 limit of 6). */
+function puffsAlive() {
+  let n = 0;
+  for (const p of parts) if (p.live && p.kind === KIND.PUFF) n++;
+  return n;
+}
+
+/**
+ * B3.5 flak burst at (x, y) world px with blast radius r px, starting `delay` s later (the shell is still flying):
+ * a ring of exactly the blast radius, a dark puff (≤ maxPuffs; none from `crowd` flyers on) and 4 gold sparks.
+ * Returns the parts started (tests).
+ */
+export function spawnBurst(x, y, r, T, now, zoom, flyers, delay = 0) {
+  const A = AIR();
+  const t0 = now + delay;
+  const before = alive + gears;
+  spawnRing(x, y, r * 0.92, r, A.ringLife, C().flakRing, A.ringAlpha, A.ringW, t0);
+  if (flyers >= A.crowd) return alive + gears - before;
+  if (puffsAlive() < A.maxPuffs) {
+    const p = spawn(KIND.PUFF, x, y, t0);
+    if (p) { p.size = A.puff[0] * T; p.size2 = A.puff[1] * T; p.life = A.puffLife; p.alpha = A.puffAlpha; p.color = C().flakPuff; }
+  }
+  if (zoom >= X().minZoom) {
+    for (let i = 0; i < A.sparks; i++) {
+      const a = (i / A.sparks) * TAU + Math.random() * 0.8;
+      const p = spawn(KIND.SPARK, x, y, t0);
+      if (!p) break;
+      p.dx = Math.cos(a) * X().spark.fly * T; p.dy = Math.sin(a) * X().spark.fly * T;
+      p.size = X().spark.len * T; p.life = X().spark.life; p.color = C().spark; p.width = 1.5;
+    }
+  }
+  return alive + gears - before;
+}
+
+/** B3.5: a shot flyer falls onto its shadow (air ship: turns 90° and sinks) – then dies there (F3). */
+function spawnFall(type, x, y, now) {
+  for (const f of falls) {
+    if (f.live) continue;
+    f.live = true; f.type = type; f.x = x; f.y = y; f.t0 = now;
+    f.dur = type === 'airship' ? AIR().shipFall : AIR().fall;
+    f.phase = Math.random() * 10;
+    return f.dur;
+  }
+  return 0;
+}
+
+/** Falls in progress (tests). */
+export function fallsAlive() {
+  let n = 0;
+  for (const f of falls) if (f.live) n++;
+  return n;
+}
+
+/**
+ * Draws the falling flyers (layer of the enemies). `shape(ctx, type, x, y, r, phase, flash, shadow)` is the enemy
+ * drawer of render.js; the shadow stays on the ground while the body sinks onto it.
+ */
+export function drawFalls(ctx, T, now, shape) {
+  const A = AIR();
+  for (const f of falls) {
+    if (!f.live) continue;
+    const k = (now - f.t0) / f.dur;
+    if (k >= 1 || k < 0) { f.live = false; continue; }
+    const e = k * k; // falls faster and faster
+    const r = CONFIG.enemies[f.type].radius * T;
+    const [sx, sy] = airShadow(f.type, r, T);
+    const ship = f.type === 'airship';
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = THEME.shade;
+    ctx.beginPath();
+    if (ship) ctx.ellipse(f.x + sx, f.y + sy, 0.6 * T, 0.25 * T, 0, 0, TAU);
+    else ctx.ellipse(f.x + sx, f.y + sy, r * 0.8, r * 0.25, 0, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.translate(f.x + sx * e, f.y + sy * e);
+    if (ship) ctx.rotate((Math.PI / 2) * e);
+    shape(ctx, f.type, 0, 0, r * (1 - (1 - A.shrink) * e), f.phase, 0, false);
+    ctx.restore();
+  }
 }
 
 // ---------- new sim effects → particles ----------
@@ -192,7 +291,7 @@ function enemyById(state, id) {
  * Starts particles for every new entry of state.fx (death, hits on armour, mortar impacts).
  * A new state (load, new match) marks its old entries as seen and clears the pool. Returns parts started.
  */
-export function noteFx(state, T, now, zoom, fast) {
+export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1) {
   const fresh = state !== seenState;
   if (fresh) { seenState = state; resetFx(); }
   const before = alive + gears;
@@ -200,7 +299,17 @@ export function noteFx(state, T, now, zoom, fast) {
     if (seen.has(f)) continue;
     seen.add(f);
     if (fresh) continue;
-    if (f.kind === 'death') spawnDeath(f.type, f.x * T, f.y * T, T, now, zoom, fast);
+    if (f.kind === 'death') {
+      const sh = airShadow(f.type, (CONFIG.enemies[f.type]?.radius ?? 0) * T, T);
+      if (!sh) { spawnDeath(f.type, f.x * T, f.y * T, T, now, zoom, fast); continue; }
+      const wait = spawnFall(f.type, f.x * T, f.y * T, now); // B3.5: the death shows where it lands
+      spawnDeath(f.type, f.x * T + sh[0], f.y * T + sh[1], T, now + wait, zoom, fast);
+    } else if (f.kind === 'flak') {
+      let flyers = 0;
+      for (const e of state.enemies) if (e.hp > 0 && CONFIG.enemies[e.type]?.air) flyers++;
+      const delay = (f.max * AIR().flight) / Math.max(1, speed); // the burst waits for its shell
+      spawnBurst(f.x2 * T, f.y2 * T, f.r * T, T, now, zoom, flyers, delay);
+    }
     else if (f.kind === 'blast') spawnImpact(f.x * T, f.y * T, T, now, zoom);
     else if (f.kind === 'shot' || f.kind === 'hit') {
       const e = enemyById(state, f.id);
@@ -248,7 +357,8 @@ export function drawParticles(ctx, T, now) {
   for (const p of parts) {
     if (!p.live) continue;
     const f = (now - p.t0) / p.life;
-    if (f >= 1 || f < 0) { kill(p); continue; }
+    if (f >= 1) { kill(p); continue; }
+    if (f < 0) continue; // delayed start (a flak burst waits for its shell, a shot flyer for its fall)
     const e = 1 - (1 - f) * (1 - f); // ease out
     if (p.kind === KIND.SPARK) {
       const x = p.x + p.dx * e;
@@ -292,6 +402,9 @@ export function drawParticles(ctx, T, now) {
       ctx.strokeStyle = p.color;
       ctx.lineWidth = p.width;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size + (p.size2 - p.size) * e, 0, TAU); ctx.stroke();
+    } else if (p.kind === KIND.PUFF) {
+      // ART B3.5: dark burst puff, Ø grows, fades, soft edge (F1)
+      softPuff(ctx, p.x, p.y, p.size + (p.size2 - p.size) * e, p.alpha * (1 - f), p.color);
     } else if (p.kind === KIND.ZAP) {
       ctx.globalAlpha = 1 - f;
       ctx.strokeStyle = p.color;
