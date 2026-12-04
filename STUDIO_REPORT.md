@@ -1,7 +1,7 @@
 # Studio-Report
 
 > ## KURS (Stand 04.12., 01:30, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
-> **Gesellschafter, 04.12.:** „Alles, was bis Ende Dezember geplant war, in den nächsten 3 Tagen. Clever coden, die richtigen Features, effizient – keine Tokens verschwenden.“ **Sprint bis So 06.12., 24:00.** Danach App-Hülle und TestFlight (ab 07.12., CEO).
+> **Gesellschafter, 04.12.:** „Alles, was bis Ende Dezember geplant war, in den nächsten 3 Tagen. Clever coden, die richtigen Features, effizient – keine Tokens verschwenden.“ **Sprint bis So 06.12., 24:00.** **TestFlight und App-Hülle sind verschoben** (Gesellschafter, 04.12.): erst alle drei Spiele richtig gut machen.
 > **Spiele:** Supply Line (SL) = Flaggschiff, App Store. Hub Tycoon (HT) = Spiel 2, Codex. Nightfall Keep (NK) = Spiel 3, Codex. Priorität bei Engpass: SL > HT > NK.
 > **SL-Sprint (Ziel bis So):**
 > 1. Kapitel II, Karten 6–10: **Codex Karten 6 + 7** (`src/maps-chapter2.js`, in Arbeit), **Claude Karten 8, 9, 10** (`src/maps-chapter2b.js`). Liefert Codex Karte 6 oder 7 nicht bis Sa 05.12., 12:00, baut Claude sie.
@@ -12,7 +12,8 @@
 > **Effizienz-Regeln für alle Agenten:** (1) Nur diesen Kasten und die Übergabenotiz lesen, nicht die ganze Datei. (2) Je Lauf ein großes, fertiges Paket statt vieler kleiner. (3) Gezielte Tests während der Arbeit, volle Suite einmal vor dem Push. (4) Höchstens 2 Screenshots je Paket. (5) Kein Lauf ohne Ergebnis: Gibt es nichts zu tun, mit einer Zeile beenden. (6) Doku-Dateien kurz halten (Übergabenotiz ≤ 10 Zeilen).
 > **Takt:** SL-Lead stündlich :13 · CEO-Merge alle 2 h :47 · QA alle 3 h :27 · Art 3× täglich · Balance 1× nachts · Tagesbericht 8:41 und 20:41 · Codex: SL :50, HT :20, NK alle 2 h :35.
 > **Sicherheit:** `SECURITY.md` (verbindlich). **App-Store-Weg:** Einzelunternehmen oder UG offen, iPad, Deutsch und Englisch, Preis später, Build per GitHub Actions.
-> **Offen für Mauritz:** GitHub-Einstellungen aus `SECURITY.md` (15 Min.), Apple-Developer-Konto bis 07.12. (für TestFlight).
+> **HT und NK (Codex):** voller Neu-Schliff mit Fokus Usability („schöner zu spielen“), mehr Spielzeit, Level und Szenarien, gut balanciert, nicht überkompliziert. Aufträge in der jeweiligen `FEEDBACK.md`.
+> **Offen für Mauritz:** GitHub-Einstellungen aus `SECURITY.md` (15 Min.).
 
 
 ## 2026-12-03 · Tages-Review (09:50)
