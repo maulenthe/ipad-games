@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyOrder, dailyStreak, recordDaily, encodeResult, verifyResult, secondsToNextOrder } from '../src/sim/daily.js';
+import { dailyOrder, dailyStreak, recordDaily, encodeResult, verifyResult, secondsToNextOrder, dailyResult } from '../src/sim/daily.js';
 import { CONFIG } from '../src/config.js';
 
 test('UTC dates choose a stable order independent of time of day', () => {
@@ -53,4 +53,41 @@ test('countdown rolls over precisely at midnight UTC', () => {
   assert.equal(secondsToNextOrder('2026-12-04T23:59:59Z'), 1);
   assert.equal(secondsToNextOrder('2026-12-05T00:00:00Z'), 86400);
   assert.throws(() => secondsToNextOrder('invalid'), RangeError);
+});
+
+
+test('daily result uses the actual wave history and ignores regular or unfinished games', () => {
+  const state = { daily: { date: '2026-12-04' }, phase: 'won', mapId: 'kohlental', wave: 2, lives: 7, stats: { history: [{ leaked: 0 }, { leaked: 1 }, { leaked: 1 }] } };
+  assert.deepEqual(dailyResult(state, 2), { date: '2026-12-04', mapId: 'kohlental', wave: 2, lives: 7, points: 2 * CONFIG.daily.pointsPerWave, stars: 2, series: '●◐●' });
+  assert.equal(dailyResult({ ...state, daily: null }, 0), null);
+  assert.equal(dailyResult({ ...state, phase: 'wave' }, 0), null);
+});
+
+import { createState, SAVE_VERSION } from '../src/sim/state.js';
+import { migrate } from '../src/sim/migrate.js';
+test('v28 save migration preserves the game and marks it as non-daily', () => {
+  const s = createState(42, 'kohlental', 'normal', 'campaign');
+  s.saveVersion = 28; delete s.daily; s.gold = 137;
+  const migrated = migrate(s);
+  assert.equal(migrated.saveVersion, SAVE_VERSION);
+  assert.equal(migrated.daily, null);
+  assert.equal(migrated.gold, 137);
+});
+
+import { dailyPanel } from '../src/daily-ui.js';
+test('daily panel offers a start and only offers sharing when a result exists', () => {
+  const el = (tag, attrs, ...children) => ({ tag, attrs, children });
+  const order = dailyOrder('2026-12-04T12:00:00Z');
+  let started = 0;
+  const model = { order, remaining: 3600, streak: 2, result: null, running: false };
+  const buttons = dailyPanel(el, model, () => started++, () => {}, () => {}).filter(node => node.tag === 'button');
+  assert.equal(buttons.length, 2);
+  buttons[0].attrs.onclick();
+  assert.equal(started, 1);
+  const result = { date: '2026-12-04', mapId: 'kohlental', wave: 2, lives: 7, points: 200, stars: 1 };
+  let copied = '';
+  const withResult = dailyPanel(el, { ...model, result }, () => {}, () => {}, (_, code) => { copied = code; });
+  const share = withResult.find(node => node.children.includes('Ergebnis kopieren'));
+  share.attrs.onclick();
+  assert.deepEqual(verifyResult(copied), result);
 });

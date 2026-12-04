@@ -9,8 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
-- 04.12. · SLC-021: UTC-Auswahl, Countdown, Serie und Prüfcode auf `codex/sl-c021-v2` vorbereitet und getestet.
-  Menü, Ergebnis und Teilen fehlen; noch kein PR. Kapitel II ist auf main.
+- 04.12. · SLC-021: Menü, Tagespartie, Ergebnis und Teilen auf `codex/sl-c021-v3`; Migration v28→v29.
+  Smoke und Sichtprüfung fehlen (Playwright nicht verfügbar); Wertung vorläufig 100 Punkte je Welle bis SLC-003. Probe bereit: Kapitel II.
 - 04.12. · SLC-030c auf `codex/sl-c030c-v2` (CEO: auf `main` nach #98 neu aufgesetzt, Migration v27→v28): breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern; Bots auf Normal 18/16 ♥ (ohne/mit Seilbahn).
 - 04.12. · SLC-031b als #98 gemergt (v0.128.0).
 - 04.12. · SLC-031b auf `codex/sl-c031b-v3`: Säurekette und Migration integriert, Steigungsmarkierung verstärkt; Säure-Bot gewinnt Leicht/Normal mit drei Sternen.

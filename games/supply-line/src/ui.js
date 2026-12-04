@@ -1,3 +1,5 @@
+import { encodeResult } from './sim/daily.js';
+import { dailyPanel } from './daily-ui.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { toastShift, toastFitsAbove, bottomRoom } from './dodge.js';
@@ -1791,6 +1793,41 @@ export function createUI(root, handlers) {
     return s;
   };
 
+  async function copyDaily(result, code, back) {
+    const summary = t('Tagesbefehl {date} · {map} · Welle {wave} · {lives} Leben · {points} Punkte',
+      { ...result, map: CONFIG.maps[result.mapId].name });
+    const text = `${summary}\n${result.series ?? ''}\n${code}`;
+    try { await navigator.clipboard.writeText(text); showToast(t('Kopiert')); }
+    catch {
+      const ta = el('textarea', { readonly: '', rows: 4 }); ta.value = text;
+      openModal(el('h2', {}, t('Ergebnis kopieren')), ta,
+        el('button', { class: 'btn wide', onclick: back }, t('Zurück')));
+      ta.select();
+    }
+  }
+
+  function openDaily() {
+    const model = handlers.dailyModel();
+    const start = () => {
+      if (!model.running) { closeModal(); handlers.onDaily(); return; }
+      openModal(el('h2', {}, t('Tagesbefehl starten?')),
+        el('p', {}, t('Dein laufender Spielstand wird ersetzt.')),
+        el('button', { class: 'btn wide danger', onclick: () => { closeModal(); handlers.onDaily(); } }, t('Tagesbefehl starten')),
+        el('button', { class: 'btn wide', onclick: openDaily }, t('Abbrechen')));
+    };
+    const copy = (result, code) => copyDaily(result, code, openDaily);
+    openModal(...dailyPanel(el, model, start, closeModal, copy));
+    const clock = modal.querySelector('[data-daily-clock]');
+    const timer = setInterval(() => {
+      if (!clock.isConnected || modal.classList.contains('hidden')) { clearInterval(timer); return; }
+      const current = handlers.dailyModel();
+      if (current.order.date !== model.order.date) { clearInterval(timer); openDaily(); return; }
+      clock.textContent = t('Neuer Befehl in {h} Std. {m} Min. · Serie: {n} Tage', {
+        h: Math.floor(current.remaining / 3600), m: Math.floor(current.remaining % 3600 / 60), n: current.streak,
+      });
+    }, 1000);
+  }
+
   function renderTitle() {
     const m = handlers.titleModel();
     const titleAction = {
@@ -1808,6 +1845,7 @@ export function createUI(root, handlers) {
         class: `title-btn${b.primary ? ' primary' : ''}${b.tone ? ` has-${b.tone}` : ''}`,
         onclick: () => titleAction[b.id](),
       }, el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))),
+      !m.fresh ? el('button', { class: 'title-btn', onclick: openDaily }, el('b', {}, t('Tagesbefehl')), el('span', {}, t('Jeden Tag eine neue Herausforderung'))) : '',
       // UX-Pass U10: the difficulty is chosen in the campaign only; the guide sits in the settings.
       el('div', { class: 'title-row' },
         el('button', { class: 'btn', onclick: () => openSettings(closeModal) }, t('Einstellungen')),
@@ -2339,6 +2377,8 @@ export function createUI(root, handlers) {
     openModal(
       head,
       camp,
+      opts.daily ? el('p', {}, t('Tagesbefehl: {points} Punkte', opts.daily)) : '',
+      opts.daily ? el('button', { class: 'btn', onclick: () => copyDaily(opts.daily, encodeResult(opts.daily), () => openEnd(m, opts)) }, t('Ergebnis kopieren')) : '',
       br,
       merged.idle ? el('p', { class: 'end-idle' }, el('i', { class: 'res-dot gold' }), idleText(merged.idle)) : '',
       ...[...(!br && fpLine ? [fpLine] : []), ...endTips(m, br ? opts.breach : null)].slice(0, 2).map((t, i) => el('p', { class: i ? 'end-tip second' : 'end-tip' }, t)),
