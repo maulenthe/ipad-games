@@ -113,6 +113,7 @@ test('HQ preview names the special effect, efficiency and level V', () => {
 });
 
 import { playBot, LAB_K, PASSIVE } from './helpers.js';
+import { validTalents } from '../src/sim/talents.js';
 test('campaign baseline still has an active win and a passive loss', t => {
   const passive = playBot(PASSIVE, { mapId: 'kohlental', rules: 'campaign' });
   const active = playBot(LAB_K, { mapId: 'kohlental', rules: 'campaign', spend: 'mixed' });
@@ -122,20 +123,23 @@ test('campaign baseline still has an active win and a passive loss', t => {
   t.diagnostic(`passiv W${passive.wave}; aktiv ${Math.round(active.time)}s, ${active.lives} Leben`);
 });
 
-test('endless bot measures the cost of reaching the HQ prerequisites', t => {
-  const opts = { mapId: 'kohlental', rules: 'campaign', spend: false, endless: true, untilWave: 30 };
+test('endless bot buys HQ IV and compares its result with the same strategy', t => {
+  const opts = { mapId: 'kohlental', difficulty: 'easy', rules: 'campaign', spend: 'mixed', endless: true, untilWave: 40,
+    talents: { quickCarriers: true, wideNet: true, fullTowers: true, bigHub: true, startGold: true, goodTools: true, cheapRaw: true, fieldLab: true, drill: true, bigMags: true, sharpEyes: true, cheapUpgrade: true, spareMag: true } };
+  assert.deepEqual(validTalents(opts.talents, 30), opts.talents, 'talent build must be attainable');
   const baseline = playBot(LAB_K, opts);
   const purchases = [];
   const withHq = playBot(LAB_K, { ...opts, onWave(s) {
     if (!s.endless) return;
     const hq = s.buildings.find(b => b.type === 'hq' && !b.outpost);
-    if (hq.level >= 4) return;
+    if (hq.level >= 5) return;
     const result = applyAction(s, { type: 'upgradeDepot', id: hq.id });
     if (result.ok) purchases.push({ level: result.level, wave: s.wave, gold: Math.round(s.gold) });
   } });
   t.diagnostic(`ohne HQ: W${baseline.wave}; mit HQ: W${withHq.wave}; Käufe: ${JSON.stringify(purchases)}`);
   assert.ok(baseline.wave >= waveCount(baseline), 'baseline must beat the campaign');
   assert.ok(withHq.wave >= waveCount(withHq), 'HQ strategy must beat the campaign');
+  assert.ok(purchases.some(p => p.level === 4), 'bot must actually buy HQ IV');
   assert.ok(purchases.every(p => p.level < 4 || p.wave - waveCount(withHq) >= 5));
 });
 

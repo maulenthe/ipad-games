@@ -29,7 +29,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-016 auf `codex/sl-c016-hq` nach SLC-021 vorbereitet: HQ IV/V, Notreserve, zweiter Ausgang und Migration v29→v30. Bot erreicht HQ IV noch nicht; Balance, Smoke und Sichtprüfung offen.
+- 04.12. · SLC-016 auf `codex/sl-c016-hq-v2` nach SLC-021 vorbereitet: HQ IV/V, Notreserve, zweiter Ausgang und Migration v29→v30. Bot kauft IV: W28 statt W27; V, Smoke und Sichtprüfung offen.
 
 - 04.12. · SLC-021 auf `codex/sl-c021-v4`: Tagesbefehl mit Menü, Seed, Ergebnis, Serie, Teilen und Migration v28→v29. Gleichstand bevorzugt mehr Sterne und Leben; Spielstand-Rundlauf getestet. Smoke und Sichtprüfung fehlen; Punkte vorläufig 100 je Welle bis SLC-003.
 
