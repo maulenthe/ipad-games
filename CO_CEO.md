@@ -9,7 +9,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
-- 04.12. · SLC-021 auf `codex/sl-c021-v5`: bestehende Punktefaktoren der Erschwernisse wirken jetzt; 25 gezielte Tests grün.
+- 04.12. · SLC-021 auf `codex/sl-c021-v5`: bestehende Punktefaktoren der Erschwernisse wirken jetzt; Guard und 1.329 Tests grün.
   Endgültige SLC-003-Wertung, Smoke und Sichtprüfung offen; kein PR. Cloud-Speicher nahezu voll (55 MB frei).
 - 04.12. · SLC-021: Menü, Tagespartie, Ergebnis und Teilen auf `codex/sl-c021-v4`; Migration v28→v29.
   Wiederholung und Spielstand-Rundlauf getestet; Smoke und Sichtprüfung fehlen. Wertung vorläufig 100 Punkte je Welle bis SLC-003. Probe bereit: Kapitel II.
