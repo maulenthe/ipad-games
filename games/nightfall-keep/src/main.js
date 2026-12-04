@@ -16,6 +16,7 @@ import { createUI, fmt } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
+import { planWallLine } from './sim/wall-line.js';
 import { placementLinks } from './sim/synergies.js';
 import { nightLabel, registerResult } from './sim/campaign.js';
 import { waveDef } from './sim/waves.js';
@@ -105,7 +106,7 @@ function dispatch(action) {
   const result = applyAction(state, action);
   if (!result.ok && result.reason) ui.showToast(result.reason);
   if (result.ok) {
-    if (['build', 'place', 'relocate', 'demolish'].includes(action.type)) renderer.invalidateTrees();
+    if (['build', 'place', 'buildWallLine', 'relocate', 'demolish'].includes(action.type)) renderer.invalidateTrees();
     progress(action.type === 'build' ? action.building : action.type);
   }
   return result;
@@ -222,7 +223,9 @@ const ui = createUI(document.getElementById('ui'), {
   onConfirmPlacement() {
     if (!placement?.preview) return;
     const { slotId, type, preview } = placement;
-    const action = slotId === null
+    const action = placement.wallLine
+      ? { type: 'buildWallLine', start: placement.wallLine.start, end: placement.wallLine.end }
+      : slotId === null
       ? { type: 'place', building: type, x: preview.x, y: preview.y }
       : { type: 'relocate', slot: slotId, x: preview.x, y: preview.y };
     const result = dispatch(action);
@@ -325,15 +328,34 @@ function previewPlacement(x, y, notify = false) {
 }
 
 attachInput(canvas, {
-  onDragStart() {
-    return state.phase === 'day' && Boolean(placement && CONFIG.buildings[placement.type].slot === 'wall');
+  onDragStart(x, y) {
+    if (state.phase !== 'day' || !placement || placement.type !== 'palisade' || placement.slotId !== null) return false;
+    placement.lineStart = screenToWorld(cam, x, y);
+    return true;
   },
-  onDragMove(x, y) { if (placement) previewPlacement(x, y); },
-  onDragEnd(x, y) { if (placement) previewPlacement(x, y, true); },
+  onDragMove(x, y) {
+    if (!placement?.lineStart) return;
+    const line = planWallLine(state, placement.lineStart, screenToWorld(cam, x, y));
+    placement.wallLine = line.reason ? null : line;
+    placement.preview = line.sites?.[0] ?? null;
+    placement.links = [];
+    ui.openPlacement(state, placement);
+  },
+  onDragEnd(x, y) {
+    if (!placement?.lineStart) return;
+    const line = planWallLine(state, placement.lineStart, screenToWorld(cam, x, y));
+    placement.wallLine = line.reason ? null : line;
+    placement.preview = line.sites?.[0] ?? null;
+    placement.links = [];
+    delete placement.lineStart;
+    if (line.reason) ui.showToast(line.reason);
+    ui.openPlacement(state, placement);
+  },
   onTap(x, y) {
     const w = screenToWorld(cam, x, y);
     if (state.phase !== 'day') return;
     if (placement) {
+      placement.wallLine = null;
       previewPlacement(x, y, true);
       return;
     }

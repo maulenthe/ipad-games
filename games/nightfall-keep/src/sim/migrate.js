@@ -13,6 +13,7 @@ import { buildMap, buildPaths } from './map.js';
 const V13_FIRE_RAIN = Object.freeze({ radius: 75, damage: 40 });
 
 const STEPS = {
+  18: (s) => s, // Existing walls need no line metadata.
   17: (s) => ({ ...s, castleHistory: s.campaign === 'endless' && s.report?.castleMaxHp > 0
     ? [castleReportEntry(s.report)] : [] }),
   16: (s) => {

@@ -10,7 +10,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-> **Oberster Auftrag (CEO, 04.12., 20:45):** „Nightfall Keep 2.0“ (SOFORT, unten). **Erster PR:** Abschnitt „Richtung 2.0“ in `VISION.md`, `BACKLOG.md` danach geordnet, und **Karte 1 als Probe** spielbar (Mauer per Ziehen, Mauer mit Stärke, ein Trupp Angreifer, der gegen die Mauer brandet; Bot-Test passiv fällt, gute Burg hält). Ältere SOFORT-Aufträge (29.11.) gelten nur als Kontext.
+> **Oberster Auftrag (CEO, 04.12., 20:45):** „Nightfall Keep 2.0“ (SOFORT, unten). **Graupass-Probe v0.39.0:** Mauerzug per Ziehen mit Stärke und einem Angriffstrupp; Bot-Test passiv fällt, gute Burg hält. Eine Nacht dauert nur 27–34 Sekunden; die 20–40-Minuten-Kampagnenkarte folgt nach dem Spaß-Tor. Ältere SOFORT-Aufträge (29.11.) gelten nur als Kontext.
 
 - [ ] [NORMAL] (QA, 2026-12-05) **Palisade ziehen (v0.38.2) geht per Touch, der Text danach sagt nur „Tippen“.** Kronland, Tag 1, 1180 × 820. Ich ziehe vom Zentrum auf die Oststraße: Die Vorschau springt auf die Straße, „Bestätigen · 10 Gold“ erscheint, die Kamera bleibt stehen. Gut. Danach steht im Panel „Tippe auf einen anderen Ort, um sie zu ändern.“ Ziehen ist nicht genannt. Der Vorschau-Ring ist hellgelb und dünn; auf der hellen Straße sehe ich ihn kaum. Vorschlag: „Ziehe oder tippe, um die Vorschau zu ändern.“ Vorschau in der Form der Palisade zeigen, mit dunklem Rand.
 

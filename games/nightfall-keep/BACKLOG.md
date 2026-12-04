@@ -7,7 +7,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Richtung 2.0 – Reihenfolge ab 04.12.
 
-1. **NK-051 Graupass – spielbare Probe:** Mauerzug mit Vorschau und Bestätigung, Tor und Turm; eine Nacht greift die Mauer an. Ein Bruch und die Morgenbilanz sind sichtbar. Passiver Bot verliert, eine gut gebaute Burg hält; Partiedauer messen. Mauritz prüft die Probe, bevor die restlichen Karten entstehen.
+1. **NK-051 Graupass – spielbare Probe (v0.39.0):** Mauerzug mit Vorschau und Bestätigung, Tor und Turm; eine Nacht greift die Mauer an. Passiv fällt, drei Türme und Mauer halten. Mauritz prüft die Probe; die gemessene Nacht dauert nur 27–34 Sekunden, die geplanten 20–40 Minuten bleiben für die Kampagne offen.
 2. **NK-052 Verteidigung lesbar machen:** Angriffspfade und schwache Abschnitte vor der Nacht zeigen. Niederlage erklärt den wichtigsten Durchbruch und bietet direkten Neustart.
 3. **NK-053 Burg in Ringen:** Vorwerk, Hauptmauer und Bergfried mit Rückzug. Tore bleiben nutzbare Durchgänge; Brüche öffnen den nächsten Ring.
 4. **NK-054 Belagerungsgeräte:** Leitern, Rammen und Belagerungstürme mit sichtbarem Ziel und klarer Gegenmaßnahme. Truppdarstellung und Leistung messen.
@@ -16,9 +16,9 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-04)
 
-- **Richtung 2.0:** Zielbild und Reihenfolge sind beschrieben. Mauerplatz lässt sich als Vorschau zur Straße ziehen und vor dem Bau bestätigen; Graupass und zusammenhängende Mauerzüge fehlen noch. Smoke: Spiel in beiden Größen grün, Startseite meldet fehlendes favicon.ico.
-- **Stand v0.38.2.** Die 2.0-Richtung ist geplant; die Spielmechanik entspricht v0.38.1. Baumgruppen halten Abstand zu Gebäuden, Ruinen und Rohstofffeldern.
-- **Prüfung.** Neubau, Versetzen und Abriss aktualisieren die Baumgruppen. Die Karte berechnet die Baumplätze aus Spielstandversion 18.
+- **Richtung 2.0:** Zielbild und Reihenfolge sind beschrieben. Graupass mit einer Belagerungsnacht und ziehbarem Mauerzug vorbereitet; 3 Türme + Mauer halten, passiv fällt. Nacht 27–34 Sekunden: kurze Probe, keine fertige 20–40-Minuten-Karte. 153 NK-Tests und 1.393 Gesamttests grün; Spiel-Smoke beide Größen grün, Gesamt-Smoke rot wegen fehlendem `/favicon.ico` der Startseite.
+- **Stand v0.39.0.** Graupass ist eine kurze Ein-Nacht-Probe, keine vollständige Kampagnenkarte.
+- **Prüfung.** Neubau, Versetzen und Abriss aktualisieren die Baumgruppen. Mauerzüge und ältere Spielstände laden mit Spielstandversion 19.
 - **Frühere Freigabe.** Der iPad-Test der bisherigen Fassung steht in VISION.md unter Punkt 9. Für 2.0 hat die Graupass-Probe Vorrang.
 
 ## Frühere Prüfpunkte
