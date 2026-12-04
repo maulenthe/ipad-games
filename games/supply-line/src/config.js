@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.145.0',
+  version: '0.146.0',
 };
 
 export const CONFIG = {
@@ -1085,7 +1085,7 @@ export const CONFIG = {
     title: 'Einstellungen',
     on: 'An',
     off: 'Aus',
-    toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: snowfall (ART B3.4)
+    toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: dust, fog, snow, storm (weatherview.js)
     tutorial: 'Tutorial neu starten',
     saveHead: 'Spielstand',
     save: { export: 'Exportieren', import: 'Importieren' },

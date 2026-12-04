@@ -384,28 +384,48 @@ export function drawWinterLive(ctx, state, map, T, now, sizeOf, weather = true) 
 // ---------- snowfall (ART B3.4, screen space) ----------
 
 /**
- * Snowfall in screen px (ctx without camera, CSS px): a far and a near layer, falling 20° to the bottom right, each
- * flake swaying ±6 px over 3 s. `clock` stands still while the game is paused (caller); speed 2×/3× does not hurry it.
+ * Snowfall in screen px (ctx without camera, CSS px): layers falling `angle`° to the bottom right (calm: a far and a
+ * near layer), each flake swaying ±6 px over 3 s. `clock` stands still while the game is paused (caller); speed 2×/3×
+ * does not hurry it. `counts` draws only the first k flakes of each layer (the storm blend, weatherview.js); the flakes
+ * keep their place when k changes. `fade` scales the opacity (effect budget).
  */
-export function drawSnowfall(ctx, w, h, clock) {
+export function drawSnowfall(ctx, w, h, clock, layers = W.snowfall.layers, counts = null, angle = W.snowfall.angle, fade = 1) {
   const S = W.snowfall;
-  const slant = Math.tan((S.angle * Math.PI) / 180);
+  const slant = Math.tan((angle * Math.PI) / 180);
   ctx.fillStyle = W.snow;
   let n = 0;
-  for (const layer of S.layers) {
-    ctx.globalAlpha = layer.alpha;
+  layers.forEach((layer, li) => {
+    const k = Math.min(layer.n, counts ? counts[li] : layer.n);
+    if (k <= 0) return;
+    ctx.globalAlpha = layer.alpha * fade;
+    const streak = layer.streak ?? 0; // storm: short streaks along the fall line instead of dots
+    const sx = streak * Math.sin((angle * Math.PI) / 180);
+    const sy = streak * Math.cos((angle * Math.PI) / 180);
+    if (streak) {
+      ctx.strokeStyle = W.snow;
+      ctx.lineWidth = layer.size;
+      ctx.lineCap = 'round';
+    }
     ctx.beginPath();
-    for (let i = 0; i < layer.n && n < S.max; i++, n++) {
+    for (let i = 0; i < k && n < S.max; i++, n++) {
       const x0 = tileNoise(i, layer.n, 71) * (w + 40);
       const y0 = tileNoise(i, layer.n, 72) * (h + 20);
       const ph = tileNoise(i, layer.n, 73) * Math.PI * 2;
       const fall = clock * layer.speed;
       const y = ((y0 + fall) % (h + 20)) - 10;
       const x = ((((x0 + fall * slant + Math.sin((clock * Math.PI * 2) / S.sway + ph) * S.swayPx) % (w + 40)) + w + 40) % (w + 40)) - 20;
-      ctx.moveTo(x + layer.size / 2, y);
-      ctx.arc(x, y, layer.size / 2, 0, Math.PI * 2);
+      if (streak) {
+        ctx.moveTo(x - sx, y - sy);
+        ctx.lineTo(x, y);
+      } else {
+        ctx.moveTo(x + layer.size / 2, y);
+        ctx.arc(x, y, layer.size / 2, 0, Math.PI * 2);
+      }
     }
-    ctx.fill();
-  }
+    if (streak) {
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    } else ctx.fill();
+  });
   ctx.globalAlpha = 1;
 }

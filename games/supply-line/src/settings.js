@@ -13,7 +13,8 @@ export function devAllowed(search) {
  */
 export function settingsModel({ tipsOn, weatherOn = true, devAllowed: dev = false, devOn = false, lang = 'de' }) {
   const S = CONFIG.settings;
-  // ART B3.4: „Wetter An | Aus“ – snowfall and the gas flame (chapter III); ice and drifts stay (they are ground).
+  // ART B/B3.4: „Wetter An | Aus“ – dust, fog banks, snowfall and storm (weatherview.js), surf and waves (coast), the
+  // gas flame (chapter III); ice, drifts and the lighthouse stay (ground and buildings).
   const toggles = [{ id: 'tips', label: S.toggles.tips, on: !!tipsOn }, { id: 'weather', label: S.toggles.weather, on: !!weatherOn }];
   // CEO 2026-12-03 (App Store): language switch; before the release (CONFIG.i18n.released) only with ?dev.
   // Its choices name each language in its own words.

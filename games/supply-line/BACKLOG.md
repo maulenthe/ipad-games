@@ -15,6 +15,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > 2. Restliche Probe-Ansichten (`veteranview`, `bondview`, `factoryglow`) in die Ebenen von `render.js`.
 > 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 13–15; Sturm bei Bosswellen (ART B3).
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
+> **Stand v0.146.0:** Wetter (ART G-Kurzform) auf allen Biomen: `src/weatherview.js` (`createWeather`, `bandsAt`, `stormWave`, `flakeCounts`), `THEME.weather`; Sturm nur in Bosswellen (Winter); `drawSnowfall` mit `counts`/`streak`; „Wetter Aus“ schaltet auch Brandung und Wellen ab. Keine Migration.
 > **Stand v0.145.0:** Probe Luftweg (Frostsee): `CONFIG.maps.frostsee.airway` → `map.air`/`map.airRoute` (Index nach den Bodenrouten, `routeAt` in `sim/map.js`; `waves.js` schickt `air`-Gegner dorthin; keine Migration). Ansicht `src/airview.js` (`airLegs`, `drawAirway`, `THEME.airway`). Bots: FLAK_F Flak zuerst am Ufer (20,12), 14 ♥; CROSS_F 7 ♥. v0.144.1: Munitions-Zeile `src/ammosoon.js` (Träger fehlt oder Tiefpunkte fallen, 2 s stabil; `soonStep`). Nächster Punkt: Karte 13 nach der CEO-Entscheidung 05.12., 08:45.
 
 ## Später
