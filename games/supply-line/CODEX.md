@@ -25,6 +25,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 04.12. · SLC-030 auf `codex/sl-c030-v2` vorbereitet: Bergpass mit Berg-Biom, Lernkarte und Bot-Test; Karten 8 bis 10 integriert. Steigungen und Seilbahn folgen; Browser-Sichtprüfung und Smoke fehlen noch.
 - 04.12. · SLC-020 erledigt (CEO-Merge): Bildschirmgröße wird beim Öffnen des Formulars erfasst (vor der Tastatur), Popup-Fehler werden abgefangen. Nachbau `tests/feedback-keyboard.mjs` läuft beim CEO mit Playwright grün (DE und EN, Spielstand nach Rückkehr unverändert). Ob Safari auf dem iPad noch abstürzt, prüft Mauritz.
 - 03.12. · SLC-004 bis SLC-010 als #91 gemergt (CEO hat den Stapel `codex/sl-c004` … `codex/sl-c010` zusammengefasst). SLC-011 als #90.
 - Englisch ist seit v0.93.0 in `main` fertig: SLC-009 ist nicht mehr blockiert.
@@ -35,6 +36,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
+- `src/maps-chapter2.js`, `src/sim/map.js`, `src/theme.js`, `src/render.js`, `tests/bergpass.test.js` (SLC-030).
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.
 - Nächster Lauf: `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-014).
 

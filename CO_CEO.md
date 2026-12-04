@@ -9,6 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
+- 04.12. · Bergpass auf `codex/sl-c030-v2` vorbereitet: Berg-Biom, Lernkarte und Bot-Test für Leicht und Normal; Karten 8 bis 10 sind integriert.
+  Steigungen und Seilbahn fehlen noch. Playwright fehlt; Smoke und Sichtprüfung sind offen.
 - 03.12. · SLC-020 auf `codex/sl-c020` vorbereitet: Bildschirmgröße vor Tastatur und abgefangene Popup-Fehler.
   Playwright fehlt; Nachbau und Absturzursache sind offen. Der Smoke-Test wurde übersprungen.
 - 03.12. · SLC-010 auf `codex/sl-c010`: Store-Texte und 20 Entwurfsbilder, je fünf Motive in zwei Sprachen und Größen.

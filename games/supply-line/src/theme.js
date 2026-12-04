@@ -2,7 +2,13 @@
 // Canvas code reads THEME directly; the DOM gets the same values as CSS custom properties
 // (applyTheme), so style.css contains no colour literals either.
 
+const chapter2Biome = {
+  ground: '#1d2429', path: '#5b5448', pathEdge: '#6f675a',
+  terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', '#f1ede4'] },
+};
+
 export const THEME = {
+  biomes: { coast: chapter2Biome, mountain: chapter2Biome },
   // --- Palette (ART.md) ---------------------------------------------------
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
