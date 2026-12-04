@@ -188,7 +188,13 @@ export const THEME = {
   minRangeEdge: 'rgba(229,96,79,0.55)',
   locked: 'rgba(0,0,0,0.55)',
   hp: '#7fbf9a',
-  flash: '#ffffff',
+  flash: '#f1ede4', // ART F3: a hit mixes the body 50 % with steam white, never pure white
+  // ART F „Kämpfe mit Uhrwerk-Gefühl“ (src/fxview.js): bolt, sparks, gears, impact, flames, acid, tesla arc.
+  fx: {
+    bolt: '#ffd36b', spark: '#ffd36b', gear: '#d4a24c', gearRim: '#7a5a22', impact: '#f08a3c', splinter: '#5b6068',
+    scorch: '#000000', shell: '#1a1a1a', shellRim: '#c8743c', steam: '#f1ede4',
+    flames: ['#ffd36b', '#f08a3c', '#e5604f'], acid: '#b5cf3c', arc: '#e6f0ff', netZap: '#a27bc9',
+  },
   shadow: 'rgba(0,0,0,0.28)', // ground shadow under buildings (SL-020)
   reserveSpent: 'rgba(20,24,22,0.55)', // SL-055 map 8: grey veil over a worked-out resource field
   hqGlow: 'rgba(212,162,76,0.16)', // warm light around the HQ
@@ -273,5 +279,14 @@ export function biomeOf(name) {
 /** Hex colour '#rrggbb' with an opacity as a CSS colour (Netzlicht gradients, netlight.js). */
 export function tint(hex, a) {
   const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+/** ART F1: '#rrggbb' or '#rgb' with opacity a as an rgba() string (null for any other colour). */
+export function hexAlpha(hex, a) {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex);
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
+  const n = parseInt(h, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }

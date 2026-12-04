@@ -9,6 +9,7 @@ import { def } from './sim/network.js';
 import { recipeTime } from './sim/tech.js';
 import { waysOn } from './sim/ways.js';
 import { FACTORY_COLORS } from './way-theme.js';
+import { softPuff } from './fxview.js';
 
 const F = CONFIG.ways.factory;
 const TAU = Math.PI * 2;
@@ -136,14 +137,14 @@ export function drawFactories(ctx, state, T, zoom, now) {
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }
   // smoke: grows, rises and drifts right, fades out (ART C3: never denser than F.puffAlpha)
-  ctx.fillStyle = FACTORY_COLORS.smoke;
+  ctx.globalAlpha = 1;
   for (const p of puffs) {
     if (!p.live) continue;
     const f = (now - p.t0) / F.puffLife;
     if (f >= 1 || f < 0) { p.live = false; alive--; continue; }
     const r = T * (F.puffFrom + (F.puffTo - F.puffFrom) * f);
-    ctx.globalAlpha = F.puffAlpha * (1 - f);
-    ctx.beginPath(); ctx.arc(p.x + T * F.puffDrift * f, p.y - T * F.puffRise * f, r, 0, TAU); ctx.fill();
+    // ART F1: soft edge (the sprite's visible core is smaller than its box, so the box is 1.4 × r)
+    softPuff(ctx, p.x + T * F.puffDrift * f, p.y - T * F.puffRise * f, r * 1.4, F.puffAlpha * (1 - f), FACTORY_COLORS.smoke);
   }
   ctx.restore();
 }

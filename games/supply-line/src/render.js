@@ -2,6 +2,7 @@ import { drawSlopes } from './slopeview.js';
 import { drawBiomeStatic, drawBiomeLive } from './biomeview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
+import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
 import { THEME, biomeOf } from './theme.js';
@@ -35,6 +36,8 @@ const tmp = { x: 0, y: 0 };
 const tmp2 = { x: 0, y: 0 };
 
 const easeOut = (t) => 1 - (1 - t) * (1 - t) * (1 - t);
+/** ART F3: x offset of status sign k of n above an enemy of radius r (two signs sit side by side). */
+const slotX = (n, k, r) => (n === 2 ? (k === 0 ? -0.5 : 0.5) * r : 0);
 
 // --- Shapes (shared by map and UI icons) -----------------------------------
 
@@ -84,6 +87,7 @@ function chimney(ctx, x, y, s) {
  */
 // ART D1: lamp colour of a stage-III socket = net light colour of the biome (set per frame in draw()).
 let socketLamp = THEME.biomes.coal.light.glow;
+let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's biome
 
 /** Socket outline: a circle (sides 0) or a regular polygon with a corner at 3 o'clock (ART D3: 6 = tower E). */
 function socketPath(ctx, cx, cy, r, sides) {
@@ -1015,7 +1019,7 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
   }
   if (flash > 0) {
     ctx.save();
-    ctx.globalAlpha = flash * 0.8;
+    ctx.globalAlpha = flash * 0.5; // ART F3: body mixed 50 % with steam white
     ctx.fillStyle = THEME.flash;
     ctx.beginPath(); ctx.arc(x, y, r * 1.05, 0, TAU); ctx.fill();
     ctx.restore();
@@ -1520,6 +1524,12 @@ export function createRenderer(canvas) {
   const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
   const shownAim = new Map();
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
+  // ART F4: ammo per tower last frame and when a delivery lit the bar tip; buildings seen last frame (demolish).
+  const lastAmmo = new Map();
+  const ammoLit = new Map();
+  const seenB = new Map(); // id -> { b, f }
+  const sinking = []; // { b, t0 } – demolished buildings sink and fade (at most 6)
+  let frameNo = 0;
   let lastNow = 0;
   let zoomNow = 1; // camera zoom of the current frame (screen-size marks)
 
@@ -1639,7 +1649,7 @@ export function createRenderer(canvas) {
    * tower is visible at the overview zoom. Bar with a dark outline at the bottom, warning sign top right.
    * Art 2026-12-03 (Clean-Pass): an empty tower has exactly one red sign – the red badge (no extra ring).
    */
-  function ammoGauge(x, y, s, frac, color, low, empty) {
+  function ammoGauge(x, y, s, frac, color, low, empty, lit = 0) {
     const G = CONFIG.anim.ammoGauge;
     const z = zoomNow;
     const w = Math.min(s + 4, Math.max(s - 12, G.barW / z));
@@ -1650,6 +1660,13 @@ export function createRenderer(canvas) {
     ctx.fillRect(bx, by, w, h);
     ctx.fillStyle = color;
     ctx.fillRect(bx, by, w * Math.max(0, Math.min(1, frac)), h);
+    if (lit > 0) { // ART F4: a delivery lights the new tip of the bar
+      const tw = Math.max(3 / z, w * 0.12);
+      ctx.globalAlpha = lit;
+      ctx.fillStyle = THEME.fx.bolt;
+      ctx.fillRect(bx + Math.max(0, w * Math.min(1, frac) - tw), by - h * 0.25, tw, h * 1.5);
+      ctx.globalAlpha = 1;
+    }
     ctx.strokeStyle = THEME.gaugeRim;
     ctx.lineWidth = Math.max(1.5, 1.5 / z);
     ctx.strokeRect(bx, by, w, h);
@@ -1666,11 +1683,9 @@ export function createRenderer(canvas) {
     badges.length = 0;
   }
 
+  /** ART F1: soft smoke puff in the biome's smoke colour (never a hard disc). */
   function puff(x, y, r, a) {
-    ctx.globalAlpha = a;
-    ctx.fillStyle = THEME.steam;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-    ctx.globalAlpha = 1;
+    softPuff(ctx, x, y, r * 1.4, a, smokeCol);
   }
 
   function drawNetwork(state, net, view, T, vr, map) {
@@ -1878,20 +1893,57 @@ export function createRenderer(canvas) {
     ctx.textBaseline = 'alphabetic';
   }
 
+  /** ART F4 „Abriss“: demolished buildings sink to 0.8 and fade out (a dust ring starts when they go). */
+  function drawSinking(T, now, time) {
+    const D = A.fx.demolish;
+    for (let i = sinking.length - 1; i >= 0; i--) {
+      const k = sinking[i];
+      const f = (now - k.t0) / D.life;
+      if (f >= 1 || f < 0) { sinking.splice(i, 1); continue; }
+      const s = def(k.b.type).size * T;
+      const x = k.b.col * T;
+      const y = k.b.row * T;
+      const sc = 1 - (1 - D.scale) * f;
+      ctx.save();
+      ctx.globalAlpha = 1 - f;
+      ctx.translate(x + s / 2, y + s);
+      ctx.scale(sc, sc);
+      ctx.translate(-(x + s / 2), -(y + s));
+      drawBuildingShape(ctx, k.b.type, x, y, s, k.b, time, null);
+      ctx.restore();
+    }
+  }
+
+  /** ART F4: steam-white dust ring around a building that appears or goes (diameter × building size). */
+  function dustRing(b, T, now) {
+    const s = def(b.type).size * T;
+    const B = A.fx.build;
+    spawnRing(b.col * T + s / 2, b.row * T + s / 2, s * B.ring[0] / 2, s * B.ring[1] / 2, B.life, THEME.fx.steam, B.alpha, Math.max(2, s * 0.05), now);
+  }
+
   function drawBuildings(state, view, T, time, now, dt) {
     badges.length = 0;
+    frameNo++;
+    drawSinking(T, now, time);
     for (const b of state.buildings) {
       const d = def(b.type);
       const s = d.size * T;
       const x = b.col * T;
       const y = b.row * T;
+      let seen = seenB.get(b.id);
+      if (!seen) { seen = { b, f: 0 }; seenB.set(b.id, seen); }
+      seen.b = b; seen.f = frameNo;
 
-      // Build animation: grow 0.85 -> 1 with a little steam cloud.
-      if (!appeared.has(b.id)) appeared.set(b.id, now);
+      // Build animation: grow 0.85 -> 1 with a little steam cloud and a dust ring (ART F4).
+      if (!appeared.has(b.id)) { appeared.set(b.id, now); dustRing(b, T, now); }
       const age = now - appeared.get(b.id);
       let grow = age < A.buildGrow ? 0.85 + 0.15 * easeOut(age / A.buildGrow) : 1;
       const up = d.tower ? upgradeAnim(b, now) : null;
-      if (up) grow = 1 + A.upgradePop * Math.sin(Math.PI * up.p); // the tower pops once
+      if (up) { // ART F4: the socket settles 0.92 -> 1 in 250 ms
+        const U = A.fx.upgrade;
+        const ua = up.p * A.upgradeSeconds;
+        grow = ua < U.grow ? U.from + (1 - U.from) * easeOut(ua / U.grow) : 1;
+      }
       const aim = d.tower ? towerAim(b, dt) : null;
       // SL-020: soft ground shadow (round for towers), the HQ also gets a warm glow.
       ctx.globalAlpha = grow < 1 ? 0.4 : 1;
@@ -1902,7 +1954,6 @@ export function createRenderer(canvas) {
       ctx.fill();
       ctx.globalAlpha = 1;
       if (b.type === 'hq') drawHqAura(state, b, x, y, s, T, now);
-      if (up) upgradeBurst(x + s / 2, y + s / 2, s, up);
       if (grow !== 1) {
         ctx.save();
         ctx.globalAlpha = up ? 1 : Math.min(1, 0.3 + age / A.buildGrow);
@@ -1914,6 +1965,7 @@ export function createRenderer(canvas) {
       } else {
         drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
       }
+      if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
       if (age < A.buildGrow * 3) {
         const p = age / (A.buildGrow * 3);
         puff(x + s * 0.3, y + s * (0.8 - p * 0.5), s * (0.12 + p * 0.12), 0.5 * (1 - p));
@@ -1958,7 +2010,11 @@ export function createRenderer(canvas) {
         const empty = !calm && ammo < ts.ammoPerShot;
         const low = !calm && frac < CONFIG.logistics.lowAmmoAt;
         const color = empty ? THEME.danger : low ? THEME.warn : THEME.goods[ts.ammo];
-        ammoGauge(x, y, s, frac, color, low, empty);
+        const was = lastAmmo.get(b.id);
+        if (was !== undefined && ammo > was) ammoLit.set(b.id, now);
+        lastAmmo.set(b.id, ammo);
+        const litAge = now - (ammoLit.get(b.id) ?? -1e9);
+        ammoGauge(x, y, s, frac, color, low, empty, litAge < A.fx.ammoFlash ? 1 - litAge / A.fx.ammoFlash : 0);
         if (b.prio) {
           ctx.fillStyle = THEME.gold;
           ctx.font = `700 ${Math.round(s * 0.3)}px ${THEME.font}`;
@@ -2021,6 +2077,17 @@ export function createRenderer(canvas) {
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.arc(c.x * T, c.y * T, netRadius(state, b) * T, 0, TAU); ctx.stroke();
         }
+      }
+    }
+    // ART F4 „Abriss“: a building gone since the last frame sinks and fades, with a dust ring.
+    if (seenB.size > state.buildings.length) {
+      for (const [id, k] of seenB) {
+        if (k.f === frameNo) continue;
+        seenB.delete(id);
+        lastAmmo.delete(id);
+        ammoLit.delete(id);
+        if (sinking.length < 6) sinking.push({ b: k.b, t0: now });
+        dustRing(k.b, T, now);
       }
     }
     drawBadges();
@@ -2258,28 +2325,9 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.arc(x, y, r * 1.55, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.globalAlpha = 1;
       }
-      if (e.burnT > 0) { // small flickering flame on burning enemies
-        const fl = 0.75 + 0.25 * Math.sin(time * 20 + e.id);
-        ctx.fillStyle = THEME.fire;
-        ctx.beginPath();
-        ctx.moveTo(x - r * 0.5, y - r * 0.6);
-        ctx.quadraticCurveTo(x, y - r * (0.6 + 1.1 * fl), x + r * 0.5, y - r * 0.6);
-        ctx.fill();
-      }
-      if (e.stunT > 0) { // stunned: small spark ring
-        ctx.strokeStyle = THEME.bolt;
-        ctx.lineWidth = 2;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath(); ctx.arc(x, y, r * 1.35, 0, TAU); ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      if (e.slowT > 0) { // smoke ("Rauch") around slowed enemies
-        ctx.globalAlpha = 0.35;
-        ctx.fillStyle = THEME.steam;
-        ctx.beginPath(); ctx.arc(x, y, r * 1.6, 0, TAU); ctx.fill();
-        ctx.globalAlpha = 1;
-      }
+      if (e.slowT > 0) softPuff(ctx, x, y, r * 2.2, 0.35, smokeCol); // smoke ("Rauch") around slowed enemies, soft (ART F1)
       drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
+      drawStatus(e, x, y, r, T, time);
       if (e.hp < e.maxHp) {
         const w = Math.max(r, 10);
         bar(x - w, y - r - 8, w * 2, 4, e.hp / e.maxHp, THEME.hp);
@@ -2288,6 +2336,53 @@ export function createRenderer(canvas) {
         const w = Math.max(r, 10);
         bar(x - w, y - r - 13, w * 2, 3, e.shield / e.maxShield, THEME.shieldRing);
       }
+    }
+  }
+
+  /**
+   * ART F3 „Zustände“ above the body (they never turn with it): stunned = 2 sparks circle, burning = 2 flickering
+   * flames, etched = 3 rising bubbles. At most `status.max` signs, rank stunned > burning > etched.
+   */
+  function drawStatus(e, x, y, r, T, time) {
+    const S = A.fx.status;
+    const stun = e.stunT > 0;
+    const burn = e.burnT > 0;
+    const acid = e.corrosion?.remaining > 0;
+    const n = Math.min(S.max, (stun ? 1 : 0) + (burn ? 1 : 0) + (acid ? 1 : 0));
+    if (!n) return;
+    let k = 0;
+    const top = y - r - T * 0.12;
+    if (stun) {
+      const ox = slotX(n, k++, r);
+      ctx.fillStyle = THEME.fx.arc;
+      for (let i = 0; i < 2; i++) {
+        const a = (time / S.stunTurn) * TAU + i * Math.PI;
+        const sx = x + ox + Math.cos(a) * S.stunR * T;
+        const sy = top + Math.sin(a) * S.stunR * T * 0.4;
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.5, T * 0.035), 0, TAU); ctx.fill();
+      }
+    }
+    if (burn && k < n) {
+      const ox = slotX(n, k++, r);
+      ctx.fillStyle = THEME.fx.impact;
+      for (let i = 0; i < 2; i++) {
+        const h = S.flame * T * (0.7 + 0.3 * Math.sin(time * S.flicker * TAU + i * 2.1 + e.id));
+        const fx = x + ox + (i - 0.5) * T * 0.09;
+        ctx.beginPath();
+        ctx.moveTo(fx - T * 0.035, top + T * 0.03);
+        ctx.quadraticCurveTo(fx, top - h * 1.4, fx + T * 0.035, top + T * 0.03);
+        ctx.fill();
+      }
+    }
+    if (acid && k < n) {
+      const ox = slotX(n, k++, r);
+      ctx.fillStyle = THEME.fx.acid;
+      for (let i = 0; i < 3; i++) {
+        const f = ((time + e.id * 0.13) / S.rise + i / 3) % 1;
+        ctx.globalAlpha = 1 - f;
+        ctx.beginPath(); ctx.arc(x + ox + (i - 1) * T * 0.06, top + T * 0.05 - f * T * 0.3, Math.max(1.2, S.bubble * T), 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -2305,29 +2400,46 @@ export function createRenderer(canvas) {
     return p >= 0 && p < 1 ? { p, path: e.path, tier: e.tier } : null;
   }
 
-  /** SL-026: upgrade "wow" – two rings and rays in the path colour, the new tier rises above the tower. */
-  function upgradeBurst(cx, cy, s, up) {
-    const k = easeOut(up.p);
-    const fade = 1 - up.p;
-    const col = up.path === 0 ? THEME.brass : THEME.copper;
+  /**
+   * ART F4 „Ausbau“ (after the tower shape): the new brass parts flash once, 4 sparks fly off the socket rim,
+   * stage III lights its signal lamp with a glow; the new stage rises above the tower as „Stufe II“.
+   */
+  function upgradeBurst(cx, cy, s, up, T) {
+    const U = A.fx.upgrade;
+    const age = up.p * A.upgradeSeconds;
+    const rim = s * (up.tier >= 3 ? 0.45 : 0.42);
     ctx.save();
-    ctx.globalAlpha = fade;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = s * 0.08 * fade + 1;
-    ctx.beginPath(); ctx.arc(cx, cy, s * (0.5 + k * 0.9), 0, TAU); ctx.stroke();
-    ctx.strokeStyle = THEME.gold;
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, s * (0.4 + k * 0.55), 0, TAU); ctx.stroke();
-    ctx.lineCap = 'round';
-    ctx.lineWidth = s * 0.05;
-    ctx.strokeStyle = col;
-    for (let i = 0; i < 8; i++) {
-      const t = (i / 8) * TAU + 0.2;
-      const r0 = s * (0.55 + k * 0.5);
-      const r1 = r0 + s * 0.22 * fade;
-      ctx.beginPath(); ctx.moveTo(cx + Math.cos(t) * r0, cy + Math.sin(t) * r0); ctx.lineTo(cx + Math.cos(t) * r1, cy + Math.sin(t) * r1); ctx.stroke();
+    if (age < U.flash) {
+      ctx.globalAlpha = 1 - age / U.flash;
+      ctx.strokeStyle = THEME.fx.spark;
+      ctx.lineWidth = Math.max(2, s * 0.08);
+      ctx.beginPath(); ctx.arc(cx, cy, rim - s * 0.03, 0, TAU); ctx.stroke();
     }
-    ctx.globalAlpha = Math.min(1, fade * 1.6);
+    if (age < U.sparkLife && zoomNow >= A.fx.minZoom) {
+      const f = age / U.sparkLife;
+      const e = easeOut(f);
+      ctx.globalAlpha = 1 - f;
+      ctx.strokeStyle = THEME.fx.spark;
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < U.sparks; i++) {
+        const a = (i / U.sparks) * TAU + Math.PI / 4;
+        const r0 = rim + U.spark * T * e;
+        const r1 = r0 + U.spark * T * 0.5 * (1 - f);
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+      }
+    }
+    if (up.tier >= 3 && age < U.lampLife) { // the signal lamp (4 o'clock) switches on with a glow
+      const f = age / U.lampLife;
+      const r = s * 0.39 - s * 0.02;
+      ctx.globalAlpha = U.lampAlpha[0] + (U.lampAlpha[1] - U.lampAlpha[0]) * f;
+      ctx.fillStyle = socketLamp;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(Math.PI / 6) * r, cy + Math.sin(Math.PI / 6) * r, T * (U.lamp[0] + (U.lamp[1] - U.lamp[0]) * easeOut(f)) / 2, 0, TAU);
+      ctx.fill();
+    }
+    const k = easeOut(up.p);
+    ctx.globalAlpha = Math.min(1, (1 - up.p) * 1.6);
     ctx.font = `800 ${Math.round(s * 0.36)}px ${THEME.font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -2366,22 +2478,36 @@ export function createRenderer(canvas) {
     }
   }
 
+  /**
+   * ART F2 Dampfmörser: a steam ring at the muzzle when the shell leaves; the shell (dark, copper rim) flies an arc,
+   * its ground shadow stays on the straight line – the shadow shows the height; the shell grows 20 % at the apex.
+   */
   function drawShells(state, T) {
+    const M = A.fx.mortar;
     for (const k of state.shells) {
       const p = Math.min(1, k.t / k.dur);
+      if (k.t < M.ringLife) {
+        const f = k.t / M.ringLife;
+        ctx.globalAlpha = M.ringAlpha * (1 - f);
+        ctx.strokeStyle = THEME.fx.steam;
+        ctx.lineWidth = Math.max(1.5, T * 0.05);
+        ctx.beginPath(); ctx.arc(k.x0 * T, k.y0 * T, T * (M.ring[0] + (M.ring[1] - M.ring[0]) * easeOut(f)), 0, TAU); ctx.stroke();
+      }
       const x = (k.x0 + (k.x - k.x0) * p) * T;
       const ground = (k.y0 + (k.y - k.y0) * p) * T;
-      const lift = Math.sin(p * Math.PI) * A.shellArc * T;
-      // shadow on the ground, shell above it
+      const arc = Math.sin(p * Math.PI);
+      const lift = arc * A.shellArc * T;
+      ctx.globalAlpha = M.shadowAlpha;
       ctx.fillStyle = THEME.shade;
-      ctx.globalAlpha = 0.35;
-      ctx.beginPath(); ctx.ellipse(x, ground, T * 0.1, T * 0.05, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, ground, M.shadow * T / 2 * 1.2, M.shadow * T / 2 * 0.7, 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
-      ctx.fillStyle = THEME.shell;
-      ctx.strokeStyle = THEME.steelLight;
+      const r = Math.max(M.shell * T / 2, 3 / zoomNow) * (1 + M.apexGrow * arc);
+      ctx.fillStyle = THEME.fx.shell;
+      ctx.strokeStyle = THEME.fx.shellRim;
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(x, ground - lift, T * 0.11, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, ground - lift, r, 0, TAU); ctx.fill(); ctx.stroke();
     }
+    ctx.globalAlpha = 1;
   }
 
   function drawFx(state, T) {
@@ -2389,19 +2515,23 @@ export function createRenderer(canvas) {
     for (const f of state.fx) {
       const a = Math.max(0, f.ttl / f.max);
       if (f.kind === 'bolt') {
-        // jagged lightning along the chain, deterministic jitter from the seed
-        ctx.globalAlpha = a;
-        for (const [color, width] of [[THEME.bolt, 4], [THEME.boltCore, 1.5]]) {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = width;
+        // ART F2 Tesla: the coil flashes 80 ms, then a zigzag arc per jump (5 segments, new each frame), 40 ms apart
+        const X = A.fx.tesla;
+        const age = f.max - f.ttl;
+        if (age < X.orbTime) {
+          ctx.globalAlpha = 1 - age / X.orbTime;
+          ctx.fillStyle = THEME.fx.arc;
+          ctx.beginPath(); ctx.arc(f.pts[0] * T, f.pts[1] * T, X.orb * T, 0, TAU); ctx.fill();
+        }
+        const seed = frameNo * 7 + f.seed; // same zigzag for glow and core, a new one each frame
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.globalAlpha = a * (pass ? 1 : X.glowAlpha);
+          ctx.strokeStyle = THEME.fx.arc;
+          ctx.lineWidth = pass ? X.width : X.glow;
           ctx.beginPath();
-          ctx.moveTo(f.pts[0] * T, f.pts[1] * T);
-          for (let i = 2; i < f.pts.length; i += 2) {
-            const mx = (f.pts[i - 2] + f.pts[i]) / 2;
-            const my = (f.pts[i - 1] + f.pts[i + 1]) / 2;
-            const j = Math.sin((f.seed + i) * 12.9898) * 0.25;
-            ctx.lineTo((mx + j) * T, (my - j) * T);
-            ctx.lineTo(f.pts[i] * T, f.pts[i + 1] * T);
+          for (let i = 2, hop = 0; i < f.pts.length; i += 2, hop++) {
+            if (age < Math.min(hop * X.hop, f.max * 0.5)) break;
+            zigzag(ctx, f.pts[i - 2] * T, f.pts[i - 1] * T, f.pts[i] * T, f.pts[i + 1] * T, X.segs, X.jitter * T, seed + hop * 13);
           }
           ctx.stroke();
         }
@@ -2411,46 +2541,49 @@ export function createRenderer(canvas) {
         ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(f.x * T, f.y * T, f.r * T * (1 - a * 0.5), 0, TAU); ctx.stroke();
       } else if (f.kind === 'flame') {
-        // soft cone of fire that fades quickly
-        ctx.globalAlpha = a * 0.55;
-        ctx.fillStyle = THEME.fire;
-        ctx.beginPath();
-        ctx.moveTo(f.x * T, f.y * T);
-        ctx.arc(f.x * T, f.y * T, f.r * T * (0.75 + 0.25 * (1 - a)), f.a - f.cone / 2, f.a + f.cone / 2);
-        ctx.closePath(); ctx.fill();
-        ctx.globalAlpha = a * 0.6;
-        ctx.fillStyle = THEME.fireCore;
-        ctx.beginPath();
-        ctx.moveTo(f.x * T, f.y * T);
-        ctx.arc(f.x * T, f.y * T, f.r * T * 0.45, f.a - f.cone / 4, f.a + f.cone / 4);
-        ctx.closePath(); ctx.fill();
-      } else if (f.kind === 'blast') {
+        // ART F2: flame parts (yellow → orange → red) or acid drops fly out in the cone; fixed per shot, no jitter
+        const P = f.acid ? A.fx.acid : A.fx.flame;
         const p = 1 - a;
-        ctx.globalAlpha = a * 0.8;
-        ctx.strokeStyle = THEME.blast;
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(f.x * T, f.y * T, f.r * T * (0.4 + 0.6 * easeOut(p)), 0, TAU); ctx.stroke();
-        ctx.globalAlpha = a * 0.25;
-        ctx.fillStyle = THEME.blast;
-        ctx.fill();
-      } else if (f.kind === 'shot') {
-        ctx.globalAlpha = a * 0.9;
-        ctx.strokeStyle = THEME.goods.bolts;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(f.x * T, f.y * T); ctx.lineTo(f.x2 * T, f.y2 * T); ctx.stroke();
-      } else if (f.kind === 'death') {
-        const p = 1 - a;
-        const n = A.deathParticles;
-        ctx.globalAlpha = a;
-        ctx.fillStyle = THEME.enemies[f.type]?.body ?? THEME.danger;
-        const r = CONFIG.enemies[f.type]?.radius ?? 0.25;
-        for (let i = 0; i < n; i++) {
-          const ang = (i / n) * TAU + f.seed;
-          const dist = (r + p * 0.45) * T;
-          ctx.beginPath();
-          ctx.arc(f.x * T + Math.cos(ang) * dist, f.y * T + Math.sin(ang) * dist, T * 0.05 * (1 - p * 0.5), 0, TAU);
-          ctx.fill();
+        for (let i = 0; i < P.parts; i++) {
+          const h = Math.sin((i + 1) * 12.9898 + f.x * 78.233 + f.y * 37.719) * 43758.5453;
+          const rnd = h - Math.floor(h);
+          const d = (p * 0.6 + i / P.parts) % 1;
+          const ang = f.a + (rnd - 0.5) * f.cone * 0.85;
+          const dist = f.r * T * (0.12 + 0.88 * d);
+          const rad = T * (f.acid ? P.from + (P.to - P.from) * rnd : P.from + (P.to - P.from) * d) / (f.acid ? 2 : 1);
+          ctx.globalAlpha = P.alpha * (1 - d * 0.8) * Math.min(1, a * 2);
+          ctx.fillStyle = f.acid ? THEME.fx.acid : THEME.fx.flames[d < 0.33 ? 0 : d < 0.66 ? 1 : 2];
+          ctx.beginPath(); ctx.arc(f.x * T + Math.cos(ang) * dist, f.y * T + Math.sin(ang) * dist, rad, 0, TAU); ctx.fill();
         }
+      } else if (f.kind === 'blast') {
+        // ART F3 Mörser-Einschlag: orange ring 0 → splash radius (splinters and scorch: fxview.js)
+        ctx.globalAlpha = a * A.fx.blast.ringAlpha;
+        ctx.strokeStyle = THEME.fx.impact;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(f.x * T, f.y * T, f.r * T * easeOut(1 - a), 0, TAU); ctx.stroke();
+      } else if (f.kind === 'shot') {
+        // ART F2 Armbrust: a golden bolt flies from the tower to the target, with a short tail
+        const B = A.fx.bolt;
+        const q = Math.min(1, (1 - a) / B.flight);
+        const dx = (f.x2 - f.x) * T;
+        const dy = (f.y2 - f.y) * T;
+        const len = Math.hypot(dx, dy) || 1;
+        const hx = f.x * T + dx * q;
+        const hy = f.y * T + dy * q;
+        const ux = dx / len;
+        const uy = dy / len;
+        const fade = q < 1 ? 1 : a / (1 - B.flight);
+        ctx.strokeStyle = THEME.fx.bolt;
+        if (zoomNow >= A.fx.minZoom) {
+          const tl = Math.min(B.tail * T, len * q);
+          ctx.globalAlpha = B.tailAlpha * fade;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(hx - ux * tl, hy - uy * tl); ctx.lineTo(hx, hy); ctx.stroke();
+        }
+        const bl = Math.min(B.len * T, len * q);
+        ctx.globalAlpha = fade;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(hx - ux * bl, hy - uy * bl); ctx.lineTo(hx, hy); ctx.stroke();
       } else if (f.kind === 'refill') {
         // Spielgefühl 2026-12-01: supply arrived, the tower can fire again – green ring and „bereit“.
         const p = 1 - a;
@@ -2491,6 +2624,7 @@ export function createRenderer(canvas) {
     const map = getMap(state.mapId);
     const time = view.time ?? 0;
     socketLamp = biomeOf(map.biome).light.glow;
+    smokeCol = biomeOf(map.biome).smoke;
     const now = view.now ?? 0;
     const dt = Math.min(0.1, Math.max(0, now - lastNow));
     lastNow = now;
@@ -2499,6 +2633,10 @@ export function createRenderer(canvas) {
     if (state !== knownState) {
       knownState = state;
       appeared.clear();
+      seenB.clear();
+      sinking.length = 0;
+      lastAmmo.clear();
+      ammoLit.clear();
       shownAim.clear();
       signSeen.clear();
       signOpened.clear();
@@ -2545,11 +2683,14 @@ export function createRenderer(canvas) {
     drawFront(state, view.front, T, now, map);
     drawCarriers(state, T);
     if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
+    noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3); // ART F: new hits, deaths, impacts → particles
     drawPuddles(state, T, now);
+    drawScorch(ctx, T, now);
     drawMines(state, T, now);
     drawEnemies(state, T, time);
     drawShells(state, T);
     drawFx(state, T);
+    drawParticles(ctx, T, now);
     drawBreach(state, view.breach, T, now);
     drawDryMarks(state, view.dry, T, now);
     drawSoonMarks(state, view.soon, T);

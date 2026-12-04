@@ -11,6 +11,7 @@ import { goodToken, drawGoodIcon } from './icons.js';
 import { mergeTokens } from './marks.js';
 import { THEME } from './theme.js';
 import { WAY_COLORS } from './way-theme.js';
+import { softPuff } from './fxview.js';
 
 const W = CONFIG.ways;
 const A = CONFIG.anim;
@@ -348,11 +349,7 @@ function loco(ctx, x, y, ux, uy, left, id, T, px, now) {
     const f = ph / W.puffLife;
     const sx = cx + ux * 0.11 * T - ux * f * 0.2 * T + f * 0.12 * T;
     const sy = cy + uy * 0.11 * T - uy * f * 0.2 * T - f * 0.1 * T;
-    ctx.save();
-    ctx.globalAlpha = 0.3 * (1 - f) * fade;
-    ctx.fillStyle = WAY_COLORS.steam;
-    ctx.beginPath(); ctx.arc(sx, sy, (0.03 + 0.05 * f) * T, 0, TAU); ctx.fill();
-    ctx.restore();
+    softPuff(ctx, sx, sy, (0.03 + 0.05 * f) * T * 1.4, 0.3 * (1 - f) * fade, THEME.fx.steam); // ART F1: soft edge
   }
 }
 

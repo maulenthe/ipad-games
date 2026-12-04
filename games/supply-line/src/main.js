@@ -34,7 +34,8 @@ import { rankInfo, rankName } from './sim/veterans.js';
 import { bondOn, bondCount, bondBonus, bondMul, bondPreview, bondLoad, bondGroup } from './sim/bonds.js';
 import { drawBonds } from './bondview.js';
 import { drawWayCarts, waysDrawCarriers } from './wayview.js';
-import { drawFactories } from './factoryglow.js';
+import { drawFactories, puffsAlive } from './factoryglow.js';
+import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
@@ -2321,7 +2322,7 @@ const loop = createLoop({
       const ownCarts = waysDrawCarriers(state);
       if (ownCarts) state.carriers = NO_CARRIERS;
       try {
-        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), gaps: netGaps(state), soon, signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
+        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), gaps: netGaps(state), soon, signRoutes: entrySigned, speed, time: state.time, now: performance.now() / 1000 });
       } finally {
         state.carriers = carriers;
       }
@@ -2383,7 +2384,7 @@ function devFrame(now) {
   perf.lastText = now;
   const f = (n) => n.toFixed(1).replace('.', ',');
   ui.setDev(`FPS ${Math.round(perf.fps)} · Frame ${f(perf.frameMs)} ms\nSimulation ${f(perf.simAvg)} ms · Zeichnen ${f(perf.renderMs)} ms\n`
-    + `Gegner ${state.enemies.length} · Lieferungen ${state.carriers.length} · Effekte ${state.fx.length}\n`
+    + `Gegner ${state.enemies.length} · Lieferungen ${state.carriers.length} · Effekte ${state.fx.length} · Teile ${fxAlive() + puffsAlive()}\n`
     + `Granaten ${state.shells.length} · Minen ${state.mines.length} · Pfützen ${state.puddles.length} · Gebäude ${state.buildings.length}`);
 }
 

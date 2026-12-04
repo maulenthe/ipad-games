@@ -330,7 +330,7 @@ function fireCone(state, b, t, c, target) {
       e.corrosion = applyCorrosion(e.corrosion, t.acidDps, t.acidTime);
     } else ignite(e, b, t);
   }
-  pushFx(state, { kind: 'flame', x: c.x, y: c.y, a: aim, r: t.range, cone: t.cone, ttl: 0.18, max: 0.18 });
+  pushFx(state, { kind: 'flame', x: c.x, y: c.y, a: aim, r: t.range, cone: t.cone, acid: t.acidDps ? 1 : 0, ttl: 0.18, max: 0.18 }); // acid: ART F2 mist
   if (t.puddle && state.time >= (b.puddleAt ?? 0)) {
     const C = CONFIG.combat;
     let own = 0;

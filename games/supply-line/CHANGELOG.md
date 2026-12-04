@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.133.0 – 2026-12-04 · Kämpfe mit Uhrwerk-Gefühl
+- **Die Gegner sind Uhrwerk-Automaten:** Stirbt ein Gegner, fliegen Teile in seiner Farbe weg, und ein Messing-Zahnrad rollt davon. Bosse verlieren drei Zahnräder und senden einen Messing-Ring aus. Netz-Gegner (violett) sterben mit einem violetten Kurzschluss, ohne Zahnrad.
+- **Panzer sieht man:** Trifft ein Schuss einen Panzerkäfer, einen Boss oder einen Trosswagen, sprühen goldene Funken vom Treffpunkt weg. Ein Treffer hellt den Gegner kurz in Dampfweiß auf, nicht mehr grell weiß.
+- **Jeder Turm schießt sichtbar:** Die Armbrust schießt einen goldenen Bolzen mit kurzem Schweif. Der Mörser stößt einen Dampfring aus; die Granate fliegt im Bogen, ihr Schatten am Boden zeigt die Höhe. Der Einschlag zieht einen orangen Ring, Splitter fliegen, und ein Brandfleck bleibt 4 s auf dem Pfad. Der Flammenwerfer sprüht Flammen von Gelb über Orange nach Rot, der Säurewerfer grüne Tropfen. Die Tesla-Spule blitzt auf und schlägt Zickzack-Bögen, Sprung für Sprung.
+- **Zustände über dem Gegner:** Brennen = zwei Flämmchen, Ätzen = drei aufsteigende Bläschen, Betäubt = zwei kreisende Funken (höchstens zwei Zeichen je Gegner).
+- **Weicher Rauch:** Rauch und Dampf (HQ, Fabriken, Lok, Mörser-Rauch am Gegner) haben jetzt einen weichen Rand statt einer harten grauen Scheibe.
+- **Deine Momente:** Ein neues Gebäude setzt einen Staubring. Ein Ausbau lässt den Sockel einrasten, das Messing blitzt, vier Funken fliegen, und auf Stufe III geht die Signallampe mit einem Schein an. Ein Abriss lässt das Gebäude einsinken. Jede Lieferung lässt den Munitionsbalken an seiner Spitze kurz golden aufleuchten – du siehst das Netz arbeiten.
+- Ruhe bleibt: höchstens 40 Effekt-Teile zugleich, in der Übersicht (Zoom unter 0,7) keine Funken und Schweife, bei Tempo 3× halb so viele Teile.
+
 ## v0.132.0 – 2026-12-04 · Kapitel II: Küste und Gebirge auf einen Blick
 - **Das Netz ist jetzt die hellste Fläche, nicht der Pfad.** Der Gegner-Pfad ist auf allen Karten eine ruhige, dunkle Bahn und ist im Netzlicht so dunkel wie außerhalb. Das Licht liegt nur noch auf deinem Land. Es ist schwächer, damit Türme und Werkstätten klar vom Boden abstehen.
 - **Kantenlicht:** Jedes Gebäude und jeder Turmsockel hat oben und links eine feine helle Kante (das Licht kommt von oben links). So siehst du jeden Bau auch auf dunklem Boden. Die Turmsockel sind etwas heller.

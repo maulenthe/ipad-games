@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.132.0',
+  version: '0.133.0',
 };
 
 export const CONFIG = {
@@ -35,8 +35,7 @@ export const CONFIG = {
     slopeFlash: { seconds: 1.6, alpha: 0.35 }, // short highlight when the slope lesson opens
     bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
     buildGrow: 0.25, // building grows from 0.85 to 1
-    upgradeSeconds: 1.1, // SL-026: rings, rays and "Stufe II" after a tower upgrade
-    upgradePop: 0.18, // ... the tower grows by this share and back
+    upgradeSeconds: 1.1, // SL-026: "Stufe II" rises after a tower upgrade (flash, sparks, lamp: fx.upgrade)
     endlessToastSeconds: 4.5, // QA 2026-12-03: the endless toast with the record to beat (no other toast meanwhile)
     bossCardSeconds: 4, // SL-025: boss card on entrance (the announcement stays 1.5× as long)
     turnSpeed: 9, // max tower turn speed
@@ -55,7 +54,6 @@ export const CONFIG = {
     refill: { minDry: 2, seconds: 0.9 },
     hitFlash: 0.08,
     deathTime: 0.3,
-    deathParticles: 7,
     carrierTail: 0.35, // tiles
     carrierToken: 0.44, // tiles – diameter of the carrier token with the goods icon
     // Art 2026-12-02: carrier tokens closer than `tokenMerge` × token size draw as one token with a count –
@@ -74,8 +72,28 @@ export const CONFIG = {
     crossbow: { drumX: 0.2, fan: 14 * Math.PI / 180, bowWide: 0.055 }, // magazine/drum behind the string, path B II fan, path A bow
     mortarTop: { off: 0.12, hole: [0.14, 0.15, 0.16, 0.17], ring: 0.07, twinHole: 0.09, twinGap: 0.13 },
     bannerSeconds: 1.5,
-    blastTime: 0.35, // mortar impact ring
-    shellArc: 0.9, // tiles – peak height of a mortar shell
+    blastTime: 0.25, // mortar impact ring: 0 → splash radius (ART F3)
+    shellArc: 0.6, // tiles – peak height of a mortar shell (ART F2)
+    // ART F „Kämpfe mit Uhrwerk-Gefühl“ (src/fxview.js; sizes in tiles, times in s). F5: at most maxParts effect
+    // parts in the picture (gears always stay); under minZoom no sparks, no tails, death with the gear only.
+    // puffStops: soft edge of every smoke puff (F1) – [position of the radius, opacity].
+    fx: {
+      maxParts: 40, minZoom: 0.7, puffPx: 64, puffStops: [[0, 1], [0.3, 0.85], [0.6, 0.4], [1, 0]],
+      spark: { n: 3, len: 0.1, fly: 0.25, life: 0.2 },
+      death: { shards: 6, shard: 0.08, fly: 0.3, life: 0.3, gear: 0.14, roll: 0.4, gearLife: 0.6, bossGears: 3,
+        bossRing: [0.5, 2.0], bossRingLife: 0.5, zapLen: 0.3, zapLife: 0.12 },
+      blast: { splinters: 6, splinter: 0.06, fly: 0.35, life: 0.3, scorch: 0.5, scorchLife: 4, scorchAlpha: 0.15, ringAlpha: 0.5 },
+      build: { ring: [0.8, 1.3], life: 0.3, alpha: 0.25 }, // ring diameter × building size
+      demolish: { life: 0.2, scale: 0.8 },
+      upgrade: { from: 0.92, grow: 0.25, flash: 0.15, sparks: 4, spark: 0.2, sparkLife: 0.25, lamp: [0.5, 1.0], lampAlpha: [0.3, 0.1], lampLife: 0.4 },
+      ammoFlash: 0.12, // a delivery lights the tip of the ammo bar
+      bolt: { len: 0.24, tail: 0.3, tailAlpha: 0.35, flight: 0.7 }, // flight: share of the shot time the bolt flies
+      mortar: { ring: [0.2, 0.45], ringLife: 0.3, ringAlpha: 0.35, shell: 0.12, shadow: 0.1, shadowAlpha: 0.3, apexGrow: 0.2 },
+      flame: { parts: 6, from: 0.08, to: 0.22, alpha: 0.7 },
+      acid: { parts: 8, from: 0.05, to: 0.09, alpha: 0.6 },
+      tesla: { segs: 5, jitter: 0.08, width: 2, glow: 5, glowAlpha: 0.2, orb: 0.1, orbTime: 0.08, hop: 0.04 },
+      status: { flame: 0.1, flicker: 6, bubble: 0.025, rise: 0.8, stunR: 0.25, stunTurn: 0.6, max: 2 },
+    },
     hqPulse: { period: 3.2, alpha: 0.35 }, // SL-020: ring from the HQ out to its network radius
   },
   camera: {
