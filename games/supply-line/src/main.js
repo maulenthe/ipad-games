@@ -11,7 +11,7 @@ import { offeredDepth } from './techview.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
-import { sabotageThreat, worstCut } from './sim/sabotage.js';
+import { sabotageThreat, worstCut, cutOnWay } from './sim/sabotage.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
@@ -34,7 +34,7 @@ import { drawWays, waysDrawCarriers } from './wayview.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
-import { ammoBalance, upgradeBalance } from './sim/supply.js';
+import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
@@ -1029,7 +1029,10 @@ function infoModel() {
         // QA 2026-12-02 (panel height): with a bottleneck one row „Engpass · HQ ausbauen“ replaces the route row.
         // The map still draws the route and rings the node, so the panel needs one row less exactly when it is busiest.
         // UX-Pass U3: the row names the own state („HQ ausgelastet“), amber – no build step (that stands in the preview).
-        if (txt?.bottleneck) lines.push([t('Engpass'), txt.state, [ts.ammo], 'warn']);
+        // QA 04.12. (Vorposten W11): a cut link between the tower and a part of the network is the cause, not a busy depot.
+        const cut = txt?.bottleneck || b.status === 'noAmmo' || b.status === 'lowAmmo' ? cutOnWay(state, b) : null;
+        if (cut) lines.push([t('Engpass'), t('Verbindung gekappt · noch {n} s', { n: Math.ceil(cut.left) }), [ts.ammo], 'warn']);
+        else if (txt?.bottleneck) lines.push([t('Engpass'), txt.state, [ts.ammo], 'warn']);
         else lines.push([t('Nachschub'), txt ? txt.source : t('Kein Hersteller für {good}', { good: goodName(ts.ammo) }), [ts.ammo]]);
       }
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
@@ -1600,6 +1603,20 @@ function noteFire() {
   fireNote = text ? { of: state, wave: state.wave + 1, text, type: duel.price?.type ?? null } : null;
 }
 
+/** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
+const brokenMemo = { key: '', text: null };
+function brokenChain(st, good) {
+  let empty = 0;
+  for (const b of st.buildings) if (b.status === 'depleted') empty++;
+  const key = `${st.mapId}|${good}|${st.netRev}|${st.buildings.length}|${empty}`;
+  if (brokenMemo.key !== key) {
+    const link = missingLink(st, good);
+    brokenMemo.key = key;
+    brokenMemo.text = link && (link.depleted || link.offline) ? linkAdvice(link).text : null;
+  }
+  return brokenMemo.text;
+}
+
 function supplyPreview(st) {
   // QA 2026-12-02: the forecast of the next wave comes first; the last wave is the fallback while it runs.
   const f = fc.shown && fc.shown.wave === st.wave + 1 ? fc.shown : null;
@@ -1609,7 +1626,10 @@ function supplyPreview(st) {
     const sstep = f.ok || !tell ? null : supplyStep(st, f);
     // SL-042: a fire step that saves more lives than more ammo comes first; the supply step moves behind „Details“.
     const fire = f.ok || !tell ? null : duelAdvice();
-    const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? null;
+    // QA 04.12. (Ausgeschöpft W8): a broken chain (field worked out, maker outside the network) is named on every
+    // difficulty – it is the cause, not a build advice („Holz fehlt: Das Feld ist leer. …“).
+    const broken = f.ok || tell || !f.demand ? null : brokenChain(st, f.demand.good);
+    const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? broken ?? null;
     // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
     const need = needBar(f.demand, sstep?.kind === 'chain' && !fire ? sstep.gain : 0);
     if (need) need.level = barLevel(f);
@@ -1940,7 +1960,8 @@ function freshMarked(items) {
   // Clean-Pass 2026-12-03 (QA): the new type carries its one line (traits + counter) – no tip card any more.
   // QA 2026-12-03: the counter only with a forecast loss and never in the tutorial (one advice, not two).
   // SL-042: a proven fire step in the preview is the one advice – the line then names no own counter.
-  const advise = enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice(), !!learnBlock(state, 'upgrade'));
+  const dry = !!(fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok);
+  const advise = enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice(), !!learnBlock(state, 'upgrade'), dry);
   for (const it of items) if (freshList.includes(it.type)) { it.fresh = true; it.line = enemyLine(state, it.type, advise); }
   return items;
 }

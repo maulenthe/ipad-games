@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.116.2 – 2026-12-04 · Fehler: Rat ohne Munition, Ursache bei Schnitt
+- **Ausgeschöpft:** Reicht die Munition laut Prognose nicht, rät die Zeile eines neuen Gegners nicht mehr zu neuen Türmen (eine neue Armbrust bliebe leer). Ist ein Feld leer oder steht ein Werk außerhalb des Netzes, nennt die Vorschau die Ursache auf jeder Schwierigkeit: „Holz fehlt: Das Feld ist leer. Reiß das leere Werk ab und baue auf dem nächsten Feld.“
+- **Vorposten:** Hängt ein Turm hinter einer gekappten Verbindung, sagt das Turm-Panel „Engpass: Verbindung gekappt · noch 42 s“ statt „Vorposten überlastet“. Du baust also nicht mehr das falsche Gebäude aus.
+
 ## v0.116.1 – 2026-12-04 · Salzküste: Die Lagune sperrt Lieferwege (Codex #96)
 - Salzküste: Die Lagune sperrt jetzt auch Lieferwege. Kohle liegt östlich der Lagune – dein Netz muss um das Wasser herum.
 

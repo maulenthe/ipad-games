@@ -125,3 +125,23 @@ export function worstCut(state) {
   }
   return best;
 }
+
+/**
+ * QA 04.12. (Vorposten W11): the cut link that separates tower (or building) b from a part of the network, as
+ * { link, left } or null. A cut is „on its way“ when one end of the link still reaches b's home depot and the other
+ * does not – b then pulls only from the smaller part, and the panel names the cut instead of a busy depot.
+ */
+export function cutOnWay(state, b) {
+  if (!state.cuts) return null;
+  const net = getNetwork(state);
+  const home = net.homeOf.get(b.id);
+  if (home == null) return null;
+  let best = null;
+  for (const l of net.links) {
+    const left = state.cuts[l.key] ?? 0;
+    if (!(left > 0)) continue;
+    if (!net.route(l.a.id, home) === !net.route(l.b.id, home)) continue;
+    if (!best || left > best.left) best = { link: l, left };
+  }
+  return best;
+}

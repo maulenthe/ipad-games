@@ -26,7 +26,8 @@ test('the preview asks for advice only outside the tutorial and with a forecast 
   // SL-042: the rule itself lives in enemyAdvise (hints.js, same-fire-step.test.js) and also drops the counter
   // when the preview names a proven fire step.
   // Erstspieler-Pass 2026-12-03: … and never an upgrade path while upgrades are locked (first-match.test.js).
-  assert.match(main, /const advise = enemyAdvise\(tutorialActive\(\), forecastLoss\(state\), duelAdvice\(\), !!learnBlock\(state, 'upgrade'\)\);/);
+  // QA 04.12.: … and never a tower while the forecast says the ammo runs short (dry, qa-dry-cut.test.js).
+  assert.match(main, /const advise = enemyAdvise\(tutorialActive\(\), forecastLoss\(state\), duelAdvice\(\), !!learnBlock\(state, 'upgrade'\), dry\);/);
   assert.match(main, /enemyLine\(state, it\.type, advise\)/);
   assert.match(main, /fc\.shown\.lives > 0/);
 });
