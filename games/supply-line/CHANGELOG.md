@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.115.0 – 2026-12-04 · Probe: Verbund – gleiche Türme nebeneinander schießen schneller (Karte 8 „Ausgeschöpft“)
+- **Zwei gleiche Türme, die sich berühren, bilden einen Verbund** – auch schräg. Jeder Nachbar gibt **+8 % Feuerrate**, höchstens 4 Nachbarn zählen (+32 %).
+- **Die Entscheidung:** Ein Verbund schießt schneller, braucht aber mehr Munition an einer Stelle und deckt weniger Pfad als einzeln verteilte Türme. Bündeln oder verteilen?
+- **Du siehst den Verbund auf der Karte:** eine Messing-Klammer mit zwei Nieten zwischen den Sockeln. **Vorher:** Beim Bauen zeigt der Geist die Klammern gestrichelt, und der Knopf sagt „Bauen · Verbund +8 %“.
+- **Im Turm-Panel** steht die Zeile „Verbund“ („+16 % Feuerrate“ oder „je Nachbar +8 % Feuerrate“). Feuerrate, Verbrauch und die Nachschub-Prognose rechnen den Verbund mit.
+- Lernkarte „Neu: Verbund“ nach Welle 1. Alles auch auf Englisch. Zusammen mit den Veteranen ist Karte 8 jetzt die Probe „Türme mit Charakter“. Die anderen Karten bleiben ohne Verbund.
+
 ## v0.114.0 – 2026-12-04 · Neue Karte 7 „Salzküste“ (Codex #95)
 - **Karte 7 „Salzküste“:** Ein langer Küstenweg umschließt eine Lagune. Wasser versperrt Bauplätze – plane dein Netz um die Lagune herum. Freigeschaltet nach dem Bergpass.
 - Lernkarte „Neu: An der Lagune“. Herausforderung für den dritten Stern: Kein Tor verliert mehr als 1 ♥. Auch auf Englisch.

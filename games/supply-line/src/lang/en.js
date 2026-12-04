@@ -946,6 +946,10 @@ export const EN = {
     '{head} · höchster Rang': '{head} · top rank',
     'Nochmal tippen: abreißen (+{n} Gold) · Rang {r} geht verloren': 'Tap again: demolish (+{n} gold) · rank {r} is lost',
     'Rang I: Dieser Turm hat {n} Gegner besiegt und macht jetzt +{p} % Schaden. Reißt du ihn ab, ist der Rang verloren.': 'Rank I: this tower defeated {n} enemies and now deals +{p} % damage. Tear it down and the rank is lost.',
+    // SL-053 Verbund (probe)
+    'Verbund': 'Bond',
+    'je Nachbar +{p} % Feuerrate': '+{p} % fire rate per neighbour',
+    'Verbund +{p} %': 'Bond +{p} %',
     'Verbindung gesperrt – hier lief zuletzt nichts, die Sperre ändert gerade nichts': 'Link locked – nothing ran here lately, the lock changes nothing right now',
     'Umweg +1 Depot': 'detour +1 depot',
     'Umweg +{n} Depots': 'detour +{n} depots',

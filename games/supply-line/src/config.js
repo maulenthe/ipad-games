@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.114.0',
+  version: '0.115.0',
 };
 
 export const CONFIG = {
@@ -264,6 +264,10 @@ export const CONFIG = {
   // (+10 % each). Maps switch them on with `veterans: true`. fxTime: rank-up ring and word on the map (s).
   // minZoom: below this camera zoom the chevrons are not drawn (ART D4 says 0.7; chapter II maps start at ~0.6). names: rank numerals (also in English).
   veterans: { ranks: [12, 30, 60], damage: 0.1, fxTime: 0.8, minZoom: 0.5, names: ['I', 'II', 'III'] },
+  // SL-053 Verbund (probe, map 8; sim/bonds.js, ART.md D5): two touching towers of the same kind (also diagonal) bond.
+  // per: fire rate per partner (+8 %), max: partners that count (and brackets per tower). Maps switch it on with `bonds: true`.
+  // dimOver / dimAlpha: with more brackets on screen they fade (ART D5).
+  bonds: { per: 0.08, max: 4, dimOver: 12, dimAlpha: 0.35 },
   combat: {
     minDamage: 1, // armour never blocks a hit completely
     maxShells: 80, // cap for mortar shells in flight

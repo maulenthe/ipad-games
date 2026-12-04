@@ -27,6 +27,8 @@ import { lockEffect, linkLockText } from './sim/lockplan.js';
 import { drawNetFoes } from './netfoes.js';
 import { drawVeterans } from './veteranview.js';
 import { rankInfo, rankName } from './sim/veterans.js';
+import { bondOn, bondCount, bondBonus, bondMul, bondPreview } from './sim/bonds.js';
+import { drawBonds } from './bondview.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
@@ -730,7 +732,8 @@ function confirmSpot() {
   const b = worldToScreen(cam, (ghost.col + ghost.size) * T, (ghost.row + ghost.size) * T);
   // QA 2026-12-02: the button never lies on a tile where the chosen building may stand.
   const covers = (x, y, w, h) => coversBuildable(x, y, w, h, screenTile, canBuildTool, ghost);
-  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, buildCost(state, tool), ghost.breaks, covers, T * cam.zoom);
+  const bond = ghost.ok ? Math.round((bondPreview(state, tool, ghost.col, ghost.row)?.bonus ?? 0) * 100) : 0; // SL-053 Verbund
+  return confirmPlace(a, b, cam.viewW, cam.viewH, ghost.ok, buildCost(state, tool), ghost.breaks, covers, T * cam.zoom, bond);
 }
 
 /** Tiles where the chosen building may stand (validGrid, else the placement check). */
@@ -922,6 +925,13 @@ function pathModel(b) {
 const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', 'grenades', 'chainB'], ['oil', 'fireoil', 'chainC'], ['copper', 'coils', 'chainD']];
 
 
+/** SL-053 probe Verbund: panel text in one row („+16 % Feuerrate“; without partner what one would give). The map shows the brackets. */
+function bondLine(state, b) {
+  const n = bondCount(state, b);
+  if (!n) return t('je Nachbar +{p} % Feuerrate', { p: Math.round(bondBonus(1) * 100) });
+  return t('+{n} % Feuerrate', { n: Math.round(bondBonus(n) * 100) });
+}
+
 /** SL-053: panel text of a veteran rank („II · +20 % Schaden · 34 / 60“). */
 function rankLine(v) {
   if (!v.rank) return t('{k} / {n} Gegner bis Rang {next}', { k: fmt(v.kills), n: fmt(v.next), next: rankName(1) });
@@ -994,8 +1004,10 @@ function infoModel() {
       // SL-053 probe: veteran rank with the progress to the next one (5th value: bar share, ui.js `.line.rank`).
       const vet = rankInfo(state, b);
       if (vet) lines.push([t('Rang'), rankLine(vet), null, 'rank', vet.progress]);
-      // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
-      const fast = rateFactor(state, b);
+      // SL-053 probe Verbund (ART.md D5): partners and their fire-rate bonus, or the step to the first partner.
+      if (bondOn(state)) lines.push([t('Verbund'), bondLine(state, b), ['rate']]);
+      // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb). SL-053: Verbund too.
+      const fast = rateFactor(state, b) * bondMul(state, b);
       const thrift = ammoFactor(state, b);
       const perShot = ammoUse(state, ts.ammoPerShot) * thrift;
       // QA 2026-12-01: two numbers, two words – measured use („zuletzt“) and the use at full fire („höchstens“, as on the upgrade card).
@@ -2054,6 +2066,7 @@ const loop = createLoop({
     else {
       renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
       drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-052: saboteurs and cut links (camera transform of the frame)
+      drawBonds(netFoeCtx, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
       drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;

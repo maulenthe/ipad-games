@@ -19,6 +19,8 @@ export const CHAPTER_2B = {
     deplete: { forest: 40, ore: 45, coal: 45, oil: 60, copper: 45 },
     // SL-053 probe: towers earn veteran ranks by kills (sim/veterans.js). Towers stay while the network wanders.
     veterans: true,
+    // SL-053 probe Verbund: touching towers of the same kind fire faster (sim/bonds.js, ART.md D5).
+    bonds: true,
     resources: {
       // Near the HQ: small forests (run dry first). Far out: big forests west, inside the loop and east.
       forest: [[10, 10, 2, 2], [14, 7, 2, 1], [5, 2, 3, 3], [20, 12, 3, 3], [33, 6, 4, 4], [8, 17, 5, 2], [1, 9, 3, 4]],
@@ -53,6 +55,14 @@ export const CHAPTER_2B = {
           text: 'Jedes Feld hat einen Vorrat. Die Zahl auf dem Feld zeigt, wie viel es noch hergibt. Bei 0 steht das Werk still.',
           tipHead: 'So geht’s:',
           tip: 'Baue rechtzeitig Depots zu den großen Feldern. Reiß leere Werke ab, dann bekommst du Gold zurück.',
+        },
+        {
+          // SL-053 probe: Verbund.
+          id: 'bonds', opens: [], when: { after: 1 }, locked: 'Kommt nach Welle 1.',
+          title: 'Neu: Verbund', icon: 'crossbow',
+          text: 'Zwei gleiche Türme nebeneinander bilden einen Verbund, auch schräg. Jeder Nachbar gibt +8 % Feuerrate. Höchstens 4 Nachbarn zählen. Eine Messing-Klammer zeigt den Verbund.',
+          tipHead: 'So geht’s:',
+          tip: 'Ein Verbund schießt schneller, braucht aber auch mehr Munition an einer Stelle. Er deckt weniger Pfad als einzelne Türme.',
         },
         {
           // SL-053 probe: veteran ranks.
@@ -213,6 +223,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first sawmill.', title: 'New: Fields run dry',
         text: 'Every field has a reserve. The number on the field shows how much it still yields. At 0 the works stop.',
         tipHead: 'How to:', tip: 'Build depots to the big fields in time. Tear down empty works to get gold back.',
+      }, {
+        locked: 'Comes after wave 1.', title: 'New: Bond',
+        text: 'Two towers of the same kind side by side form a bond, also diagonally. Each neighbour adds +8 % fire rate. At most 4 neighbours count. A brass bracket shows the bond.',
+        tipHead: 'How to:', tip: 'A bond fires faster, but it also needs more ammo at one spot. It covers less path than single towers.',
       }, {
         locked: 'Comes after wave 3.', title: 'New: Veterans',
         text: 'Towers gain experience. After 12, 30 and 60 defeated enemies a tower rises to rank I, II and III. Each rank adds 10 % damage. The chevrons on the base show the rank.',

@@ -71,9 +71,10 @@ export function placementPreview(state, type, col, row) {
  * the button tries right, below, above, left and takes the first side that covers no such tile, then the same
  * sides one tile (`tile` px) further away. A tap on a free building tile then always moves the preview.
  */
-export function confirmPlace(a, b, viewW, viewH, ok, cost, breaks = false, covers = null, tile = 0) {
-  const C = { ...CONFIG.buildConfirm, w: breaks ? CONFIG.buildConfirm.wWarn : CONFIG.buildConfirm.w };
-  const out = (x, y) => ({ x: Math.round(x), y: Math.round(y), w: C.w, h: C.h, ok, cost, breaks: !!breaks });
+export function confirmPlace(a, b, viewW, viewH, ok, cost, breaks = false, covers = null, tile = 0, bond = 0) {
+  // SL-053 Verbund (ART.md D5): the button names the bonus of the new tower („Verbund +16 %“) – wide like the warning.
+  const C = { ...CONFIG.buildConfirm, w: breaks || bond ? CONFIG.buildConfirm.wWarn : CONFIG.buildConfirm.w };
+  const out = (x, y) => ({ x: Math.round(x), y: Math.round(y), w: C.w, h: C.h, ok, cost, breaks: !!breaks, bond: breaks ? 0 : bond });
   const clampX = (x) => Math.max(C.margin, Math.min(viewW - C.margin - C.w, x));
   const clampY = (y) => Math.max(C.top, Math.min(viewH - C.bottom - C.h, y));
   const midX = (a.x + b.x) / 2;

@@ -7,6 +7,7 @@ import { def, getNetwork } from './network.js';
 import { recipeTime, ammoUse } from './tech.js';
 import { towerStats, statsFor, tiersOf } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
+import { bondMul } from './bonds.js';
 import { isUnlocked } from './buildings.js';
 import { buildCost } from './talents.js';
 
@@ -78,7 +79,7 @@ function estNeed(state, good) {
   const net = getNetwork(state);
   let need = 0;
   for (const b of state.buildings) {
-    if (def(b.type).tower?.ammo === good && net.online(b)) need += towerNeed(state, towerStats(b), rateFactor(state, b), ammoFactor(state, b));
+    if (def(b.type).tower?.ammo === good && net.online(b)) need += towerNeed(state, towerStats(b), rateFactor(state, b) * bondMul(state, b), ammoFactor(state, b));
   }
   return need;
 }
@@ -136,8 +137,8 @@ export function upgradeBalance(state, b, path, needs = null) {
   const next = path === 0 ? [ups[0] + 1, ups[1]] : [ups[0], ups[1] + 1];
   const net = getNetwork(state);
   const n = needOf(state, good, needs);
-  const now = net.online(b) ? towerNeed(state, towerStats(b), rateFactor(state, b), ammoFactor(state, b)) : 0;
-  const up = towerNeed(state, statsFor(b.type, next[0], next[1]), rateFactor(state, b), ammoFactor(state, b));
+  const now = net.online(b) ? towerNeed(state, towerStats(b), rateFactor(state, b) * bondMul(state, b), ammoFactor(state, b)) : 0;
+  const up = towerNeed(state, statsFor(b.type, next[0], next[1]), rateFactor(state, b) * bondMul(state, b), ammoFactor(state, b));
   const made = Math.round(capacity(producers(state, null), good));
   const res = { good, made, need: Math.round(n.need), withUp: Math.round(n.need + (up - now) * n.k), measured: n.measured };
   if (res.withUp > made) res.fix = fixFor(state, good, [], made, res.withUp - made);
