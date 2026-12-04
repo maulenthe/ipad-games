@@ -114,3 +114,12 @@ test('a seeded daily game keeps its order and modifiers when an active save is l
   assert.deepEqual(restored.modifiers, order.modifiers);
   assert.equal(restored.gold, 137);
 });
+
+
+test('daily points apply the existing modifier score factors', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign', null, ['fastEnemies', 'costlyDepots']);
+  s.daily = { date: '2026-12-04' }; s.phase = 'won'; s.wave = 10;
+  const result = dailyResult(s, 1);
+  const expected = Math.round(10 * CONFIG.daily.pointsPerWave * CONFIG.modifiers.fastEnemies.score * CONFIG.modifiers.costlyDepots.score);
+  assert.equal(result.points, expected);
+});

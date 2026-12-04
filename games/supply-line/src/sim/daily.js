@@ -1,5 +1,6 @@
 // Daily order selection is deterministic in UTC and does not read the clock or mutate the game.
 import { CONFIG } from '../config.js';
+import { scoreFactor } from './modifiers.js';
 
 /** Selects the same order for everyone; a locked map falls back to the tutorial map. */
 export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
@@ -91,6 +92,6 @@ export function dailyResult(state, stars) {
   }).join('');
   return {
     date: state.daily.date, mapId: state.mapId, wave: state.wave, lives: Math.max(0, state.lives),
-    points: state.wave * CONFIG.daily.pointsPerWave, stars, series,
+    points: Math.round(state.wave * CONFIG.daily.pointsPerWave * scoreFactor(state.modifiers)), stars, series,
   };
 }
