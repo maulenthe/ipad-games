@@ -8,8 +8,9 @@ import { disk, drawAirportUpgradeSymbol, drawPlaneSymbol } from './drawing.js';
 import { airportFacilitySpriteNames, planeSpriteNames, rivalPlaneSpriteName, spritePreview, terminalSpriteName } from './sprites.js';
 import { CITY, distanceKm, pairKey } from './sim/geo.js';
 import { capacity, queueStatus } from './sim/demand.js';
+import { acquisitionQuote } from './sim/acquisition.js';
 import { fare } from './sim/flights.js';
-import { canServe, planeCosts, planeName, planeResale, planeUnlocked, resaleAtAge, seatsPerWeek } from './sim/fleet.js';
+import { canServe, planeCosts, planeName, planeResale, planeUnlocked, seatsPerWeek } from './sim/fleet.js';
 import { planesOnRoute, routeById, serviceQuote } from './sim/state.js';
 import { money, int } from './sim/format.js';
 
@@ -59,12 +60,11 @@ function details(id, ...content) {
 const routeName = (r) => `${CITY[r.a].name} – ${CITY[r.b].name}`;
 
 function fleetOptions(state, route = null) {
-  const leaseAvailable = featureUnlocked(state, 'finance');
   return models.filter(([type]) => type === 'turboprop' || featureUnlocked(state, 'jets')).map(([type, model]) => {
     const idle = route && state.planes.some((p) => p.route === null && p.type === type);
     const inRange = !route || canServe(route, model);
     const unlocked = planeUnlocked(state, model);
-    const compare = leaseAvailable && !idle;
+    const compare = !idle;
     const signing = compare ? planeCosts(state, type).signing : model.price;
     const detail = !inRange ? 'Reichweite zu gering'
       : idle ? 'Aus Hangar einsetzen'
@@ -127,41 +127,25 @@ function modelButton(option, action, ctx, plan = null) {
 export function acquisitionPanel(state, { planeType, routeId }, { choose, close }) {
   const model = CONFIG.planes[planeType];
   const route = routeById(state, routeId);
-  const { purchase, signing, maintenance, leaseWeek } = planeCosts(state, planeType, route);
-  const weeks = CONFIG.fleet.lease.comparisonWeeks;
-  const choices = [
-    { label: 'Kaufen', leased: false, today: purchase, weekly: maintenance,
-      addedValue: resaleAtAge(planeType, 0), residual: resaleAtAge(planeType, weeks) },
-    { label: 'Leasen', leased: true, today: signing, weekly: maintenance + leaseWeek, addedValue: 0, residual: 0 },
-  ];
-  const seasonalCost = ({ today, weekly, residual }) => today + weekly * weeks - residual;
-  const scale = Math.max(...choices.map(seasonalCost));
+  const { choices, recommendLease, weeks } = acquisitionQuote(state, planeType, route);
   return [
     el('h2', {}, model.name + ' · Kauf oder Leasing'),
     el('div', { class: 'acquisition-model' }, planePreview(planeType, 136),
       el('div', {}, el('b', {}, `${int(model.seats)} Sitze · ${int(model.range)} km`),
         el('p', { class: 'muted' }, (route ? routeName(route) : 'Flugzeug für den Hangar') + ' · Kasse ' + exactPrice(state.cash)))),
-    el('div', { class: 'acquisition-choices' }, ...choices.map((choice) => {
-      const { label, leased, today, weekly, addedValue, residual } = choice;
-      const affordable = state.cash >= today;
-      const schedule = route ? fleetForecast(state, route, planeType, { leased }) : null;
-      const profit = schedule ? schedule.after.profit - schedule.before.profit : null;
+    el('div', { class: 'acquisition-choices' }, ...choices.map(({ leased, today, weekly, gain, affordable }) => {
+      const label = leased ? 'Leasen' : 'Kaufen';
       return el('section', { class: 'acquisition-choice' },
         el('h3', {}, label),
         row('Heute', exactPrice(today)),
         row('Pro Woche', exactPrice(weekly)),
-        profit !== null ? row('Routenergebnis / Wo. zusätzlich', signed(profit, money), profit < 0 ? 'bad' : 'good') : null,
-        el('div', { class: 'acquisition-value' },
-          el('span', {}, 'Änderung des Unternehmenswerts'),
-          el('strong', {}, exactPrice(addedValue - today))),
-        row(leased ? 'Rückgabe nach ' + weeks + ' Wo.' : 'Verkauf nach ' + weeks + ' Wo.', exactPrice(residual)),
-        row(`Nach ${weeks} Wochen`, exactPrice(seasonalCost(choice))),
-        el('meter', { class: 'acquisition-meter', min: 0, max: scale, value: seasonalCost(choice),
-          'aria-label': 'Kosten nach ' + weeks + ' Wochen' }),
+        row('Bringt pro Woche', gain === null ? 'Erst auf einer Route' : signed(gain, money), gain < 0 ? 'bad' : 'good'),
         el('button', { class: 'btn wide accent', disabled: affordable ? null : '', onclick: () => choose(leased) },
-          affordable ? label + ' · ' + exactPrice(today) : 'Zu wenig Geld'));
+          affordable ? label : 'Zu wenig Geld'));
     })),
-    el('p', { class: 'muted' }, 'Eigene Flugzeuge verlieren mit jeder Woche etwas an Wert. Der Vergleich enthält Wartung und den Wert bei Verkauf oder Rückgabe. Treibstoff, Flughafengebühren und Verwaltung kommen hinzu.'),
+    el('p', { class: 'muted' }, recommendLease
+      ? 'Leasing schont deine Kasse und kostet dafür jede Woche mehr.'
+      : `Kaufen ist über ${weeks} Wochen günstiger und das Flugzeug gehört dir.`),
     el('button', { class: 'btn wide', onclick: close }, 'Abbrechen'),
   ];
 }
