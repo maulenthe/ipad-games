@@ -8,6 +8,11 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 04.12.) **Englisch: „1 enemies left“** in der Leiste während der Welle (Hafenfestung W10, v0.126.1). – Einzahl: „1 enemy left“ (Text `{n} Gegner übrig` mit eigener Form für 1).
+- [ ] (QA, 04.12.) **Wellen-Vorschau abgeschnitten: „× Munition fe…“** (Hafenfestung W10, Deutsch, 1180 × 820, v0.126.1). – Kürzeres Wort („Munition knapp“) oder Boss-Zeichen und Warnung in 2 Zeilen.
+- [ ] (QA, 04.12.) **Forschung, geschlossene Seite einer Weiche:** Die Karte sagt nur „Weiche: andere Wahl“ („Switch: other choice“). Der Spieler sieht nicht, wofür er sich entschieden hat. – Die gewählte Seite nennen: „Weiche: du hast „Fließband“ gewählt“.
+- [ ] (QA, 04.12.) **Geist-Depot nach „Depot setzen ›“: Der Knopf „✓ Bauen ● 40“ verdeckt die Chips „+9 Felder · Verbindet … · Erz neu“** (Hafenfestung W9, Deutsch, v0.126.1). – Knopf über die Chips setzen oder Chips unter das Feld.
+- [ ] (QA, 04.12.) **Rand-Schilder der Stege und Tore liegen bei Zoom ~1 in der Kartenmitte** (Hafenfestung, „Südsteg“, „Südtor“, „Mitteltor“ bei y ≈ 620–645 neben dem HQ; 6 Schilder zugleich). „Südsteg“ steht auf dem Pfad der Mittelfront und wirkt wie dessen Name. – Schilder kleiner und nur am äußeren Bildrand, nie auf einem Pfad; Steg-Schilder nach Welle 1 ausblenden.
 - [ ] (QA, 04.12.) **Seilbahn-Panel: Zeile abgeschnitten** („Network radius 7 tiles · Throughpu…“, Bergpass W6, Englisch, 1180 × 820, v0.120.0). – Zeile umbrechen oder kürzen („7 Felder · 2 je s“).
 - [ ] (QA, 04.12.) **Während einer Welle verdeckt die Leiste „3 enemies left · Show the lead enemy ›“ den Knopf „Lab“** (Bergpass, 6 Bau-Knöpfe, 1180 × 820, v0.120.0). Man sieht nur „La“. – Leiste über die Bauleiste heben oder Bauleiste schmaler.
 - [ ] (QA, 04.12.) **Die Seilbahn sieht aus wie ein Depot** (gleiches Rad, nur ein weißer Strich oben; Bergpass, v0.120.0). Kein Seil zeigt, welche Strecke sie überspannt. – Seil als Linie zur verbundenen Station zeichnen, eigenes Zeichen (Gondel).
