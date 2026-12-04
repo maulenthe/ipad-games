@@ -112,6 +112,7 @@ export const EN = {
     buildings: {
       hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' } },
       depot: { name: 'Depot', short: 'Depot', hint: 'Extends the network by 3 tiles' },
+      cableway: { name: 'Cableway', short: 'Cableway', hint: '7 tiles of reach, 2 deliveries per second; bypasses slopes' },
       sawmill: { name: 'Sawmill', short: 'Sawmill', hint: 'Forest only. 1 wood per 3 s' },
       boltshop: { name: 'Bolt workshop', short: 'Workshop', hint: '1 wood → 3 bolts' },
       crossbow: { name: 'Crossbow', short: 'Crossbow', hint: '1 bolt per shot', paths: [

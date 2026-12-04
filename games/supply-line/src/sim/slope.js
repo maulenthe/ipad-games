@@ -1,6 +1,6 @@
 // Distance along a carrier polyline after spending a budget of flat-ground travel.
 // Rectangles use tile coordinates [column, row, width, height]. Overlaps do not stack.
-export function advanceOnSlopes(points, start, travel, slopes, speedFactor) {
+export function advanceOnSlopes(points, start, travel, slopes, speedFactor, cableSegments = []) {
   if (!(travel > 0) || !(speedFactor > 0)) return start;
   let offset = 0;
   let remaining = travel;
@@ -27,7 +27,7 @@ export function advanceOnSlopes(points, start, travel, slopes, speedFactor) {
       if (b <= a) continue;
       const mid = (a + b) / 2;
       const px = x + dx * mid, py = y + dy * mid;
-      const steep = slopes.some(([col, row, width, height]) => px >= col && px < col + width && py >= row && py < row + height);
+      const steep = !cableSegments.includes(i / 2 - 1) && slopes.some(([col, row, width, height]) => px >= col && px < col + width && py >= row && py < row + height);
       const factor = steep ? speedFactor : 1;
       const distance = (b - a) * length;
       const cost = distance / factor;
