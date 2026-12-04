@@ -15,6 +15,7 @@ import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
+import { sapThreat, worstJam } from './sim/sapper.js';
 import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
@@ -148,6 +149,7 @@ function dispatch(action) {
 let challengeToast = null; // shown after the action's own toast
 const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
 const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state object
+const jamsSeen = new WeakMap(); // SL-052 Sappeur: jammed depots already told, per state object
 const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state object
 const convoySeen = new WeakMap(); // Probe Tross: wagons caught/through already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
@@ -921,6 +923,7 @@ function depotModel(b, online) {
     stages,
     load: online ? b.load : null,
     loadLevel: depotLoadLevel(b),
+    jam: b.jam ?? 0, // SL-052 Sappeur
     now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput') },
     next: offered ? {
       level: next.level, cost: next.cost,
@@ -1246,12 +1249,18 @@ function showLink(key) {
   netPeekUntil = performance.now() + CONFIG.settings.netPeek * 1000;
 }
 
-let threatMemo = { key: '', threat: null }; // the path scan runs again only when the network or the wave changed
+let threatMemo = { key: '', threat: null, sap: null }; // the path scan runs again only when the network or the wave changed
 
 /** Key of the link the next wave's saboteurs aim at, in the build phase (netfoes.js rings it), else null. */
 function threatAim() {
   if (state.phase !== 'build' || threatMemo.key !== `${state.mapId}|${state.wave}|${state.netRev}`) return null;
   return threatMemo.threat?.link?.key ?? null;
+}
+
+/** SL-052 Sappeur: id of the depot the next wave's sappers aim at, in the build phase (netfoes.js rings it), else null. */
+function threatDepot() {
+  if (state.phase !== 'build' || threatMemo.key !== `${state.mapId}|${state.wave}|${state.netRev}`) return null;
+  return threatMemo.sap?.depot?.id ?? null;
 }
 
 function sabotageAlert() {
@@ -1261,17 +1270,30 @@ function sabotageAlert() {
       text: t('Verbindung gekappt · noch {n} s', { n: Math.ceil(cut.left) }),
       act: t('Ein Turm an der Kreuzung stoppt Saboteure.') };
   }
+  const jam = worstJam(state); // SL-052 Sappeur: a jammed depot, with the seconds until it works again
+  if (jam) {
+    return { kind: 'warn', id: 'jam', focus: jam.depot.id,
+      text: t('Depot lahm · noch {n} s', { n: Math.ceil(jam.left) }),
+      act: t('Ein Turm am Depot stoppt Sappeure.') };
+  }
   if (state.phase !== 'build' || state.wave >= waveCount(state)) return null;
   const key = `${state.mapId}|${state.wave}|${state.netRev}`;
   if (threatMemo.key !== key) {
     const piers = getMap(state.mapId).piers;
-    threatMemo = { key, threat: sabotageThreat(state, wavePreview(state.wave + 1, piers ? piers.length : 1, state)) };
+    const preview = wavePreview(state.wave + 1, piers ? piers.length : 1, state);
+    threatMemo = { key, threat: sabotageThreat(state, preview), sap: sapThreat(state, preview) };
   }
   const threat = threatMemo.threat;
-  if (!threat?.link) return null;
-  return { kind: 'warn', id: 'sabotage', focus: `link:${threat.link.key}`,
-    text: t('Saboteure in Welle {w}', { w: state.wave + 1 }),
-    act: t('Ein Turm an ihrem Ziel stoppt sie.') };
+  if (threat?.link) {
+    return { kind: 'warn', id: 'sabotage', focus: `link:${threat.link.key}`,
+      text: t('Saboteure in Welle {w}', { w: state.wave + 1 }),
+      act: t('Ein Turm an ihrem Ziel stoppt sie.') };
+  }
+  const sap = threatMemo.sap;
+  if (!sap?.depot) return null;
+  return { kind: 'warn', id: 'sapper', focus: sap.depot.id,
+    text: t('Sappeure in Welle {w}', { w: state.wave + 1 }),
+    act: t('Ein Turm am Depot stoppt sie.') };
 }
 
 /** Probe Tross: route of the first supply wagon of wave num, -1 without one. */
@@ -2055,6 +2077,12 @@ function updateUI() {
     ui.showToast(t('Ein Saboteur hat eine Verbindung gekappt. Sie trägt {n} s lang nichts.', { n: CONFIG.enemies.saboteur.saboteur.cut }), 4200);
   }
   cutsSeen.set(state, cutsNow);
+  // SL-052 Sappeur: one toast when a sapper jams a depot (per state object).
+  const jamsNow = state.stats.jams ?? 0;
+  if (jamsNow > (jamsSeen.get(state) ?? jamsNow)) {
+    ui.showToast(t('Ein Sappeur hat ein Depot lahmgelegt. Es gibt {n} s lang nichts weiter.', { n: CONFIG.enemies.sapper.sapper.jam }), 4200);
+  }
+  jamsSeen.set(state, jamsNow);
   // SL-053 probe: one toast at the first rank-up of a match (the map shows every later one with ring and word).
   const ranksNow = state.stats.rankUps ?? 0;
   if (ranksNow > 0 && (ranksSeen.get(state) ?? ranksNow) === 0) {
@@ -2348,7 +2376,7 @@ const loop = createLoop({
       drawSlopeFlash(netFoeCtx, getMap(state.mapId).slopes, T, slopeFlashStrength(performance.now() / 1000 - slopeFlashAt));
       drawWayCarts(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054: carts and trains (the ways lie under the buildings, render.js)
       drawFactories(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054 slice 2: factory lights and smoke
-      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim()); // SL-052: saboteurs and cut links (camera transform of the frame)
+      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim(), threatDepot()); // SL-052: saboteurs and cut links (camera transform of the frame)
       drawBonds(netFoeCtx, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
       drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)
     }

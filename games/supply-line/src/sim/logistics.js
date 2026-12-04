@@ -26,7 +26,7 @@ export function refillTokens(state, dt) {
     const d = depotStats(b);
     if (!d) continue;
     const tp = d.throughput * hub;
-    b.tokens = Math.min(tp, b.tokens + tp * dt);
+    b.tokens = b.jam > 0 ? 0 : Math.min(tp, b.tokens + tp * dt); // SL-052 Sappeur: a jammed depot passes nothing
     // Load = moving average of deliveries per second relative to throughput.
     b.load += ((b.sent / dt) / tp - b.load) * k;
     b.sent = 0;

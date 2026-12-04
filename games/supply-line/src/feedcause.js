@@ -8,6 +8,7 @@ import { def, getNetwork } from './sim/network.js';
 import { capOf } from './sim/tech.js';
 import { missingLink, linkAdvice } from './sim/supply.js';
 import { cutOnWay } from './sim/sabotage.js';
+import { jamOnWay } from './sim/sapper.js';
 import { supplyRoute, supplyText, starving, nodeStep } from './netplan.js';
 
 /** True when building b can hand out good g now (HQ stock or a maker's output). */
@@ -63,7 +64,7 @@ function moreText(g) {
  * { good, route (supplyRoute), kind, row: [label, value, goods, class?], step (sentence|null), act (button|null),
  *   target ({ tool } | { id } | { gap: id } | null) }.
  * kind: 'gap' (no route to the HQ: netgap.js speaks, no row), 'ok' (the row names the source and the way),
- * 'cut' (a saboteur cut a link on the way), 'chain' (no maker of the good, or the maker is outside the network),
+ * 'cut' (a saboteur cut a link on the way), 'jam' (a sapper jammed a depot on the way), 'chain' (no maker of the good, or the maker is outside the network),
  * 'node' (a depot on the way is busy), 'short' (the makers make too little; for the lab: the towers come first),
  * 'wait' (the good is on its way).
  * Order = the order of the warnings: cut, missing link, too little (nobody holds the good), busy node.
@@ -85,6 +86,16 @@ export function feedCause(state, b) {
     out.kind = 'cut';
     out.row = [t('Engpass'), t('Verbindung gekappt · noch {n} s', { n }), icons, 'warn'];
     out.step = t('Ein Saboteur hat die Verbindung gekappt. In {n} s fließt es wieder.', { n });
+    return out;
+  }
+  // SL-052 Sappeur: a jammed depot (the home or one on the route) passes nothing for a while.
+  const jam = hungry || src?.bottleneck ? jamOnWay(state, b, route.depots) : null;
+  if (jam) {
+    const n = Math.ceil(jam.left);
+    out.kind = 'jam';
+    out.row = [t('Engpass'), t('Depot lahm · noch {n} s', { n }), icons, 'warn'];
+    out.step = t('Ein Sappeur hat ein Depot auf dem Weg lahmgelegt. In {n} s arbeitet es wieder.', { n });
+    out.target = { id: jam.depot.id };
     return out;
   }
   if (!route.src || hungry) {

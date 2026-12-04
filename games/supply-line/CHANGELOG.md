@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.137.0 – 2026-12-04 · Probe: Sappeur (Karte 9 „Vorposten“)
+- **Neuer Netz-Gegner: der Sappeur.** Ab Welle 10 auf Vorposten. Er ist langsam und zäh und bohrt sich zum ersten Depot nahe am Pfad. Danach gibt das Depot 30 s lang nichts weiter: Türme dahinter bekommen keine Munition, außer ein anderer Weg führt um das Depot herum.
+- **Du siehst sein Ziel vorher:** Vor der Welle steht „Sappeure in Welle 10“ mit „Zeigen ›“, und ein violetter Ring liegt um das Ziel-Depot. Während er bohrt, wächst ein violetter Tunnel zum Depot. Du hast 4 s, um ihn zu stoppen.
+- **Gegenmittel:** ein Turm neben dem Depot, oder Depots mit mindestens 3 Feldern Abstand zum Pfad. Ein lahmes Depot zeigt „lahm · 27 s“, sein Panel einen grauen Balken, und Türme dahinter nennen es als Grund.
+- **Die Netz-Gegner haben eigene Formen:** Der Saboteur ist ein spitzes Dreieck, der Sappeur ein flacher Halbkreis mit Bohrer.
+
 ## v0.136.0 – 2026-12-04 · Tagesbefehl
 - **Tagesbefehl:** Jeden Tag eine neue Aufgabe, für alle gleich: eine Karte mit fester Schwierigkeit und einer Erschwernis. Erschwernisse erhöhen die Punkte. Das Ergebnis zeigt deine Serie und lässt sich kopieren und teilen. Du findest den Tagesbefehl im Hauptmenü nach deiner ersten Partie.
 

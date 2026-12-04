@@ -186,6 +186,7 @@ export const EN = {
       leviathan: { name: 'Iron leviathan', hint: 'Final boss: armor 6, costs 10 lives. Releases 24 swarms and 4 armored beetles when it dies.' },
       beetle: { name: 'Armored beetle', plural: 'Armored beetles', hint: 'Armor: −4 damage per hit. Costs 2 lives.' },
       saboteur: { name: 'Saboteur', plural: 'Saboteurs', hint: 'Stops at a depot link near the path and cuts it for 50 s.' },
+      sapper: { name: 'Sapper', plural: 'Sappers', hint: 'Drills towards the first depot near the path. The depot passes nothing on for 30 s.' },
       convoy: { name: 'Supply wagon', plural: 'Supply wagons', hint: 'Does not attack the gate. If it gets through, the next wave has +10 % HP. If it falls: loot and −10 %.' },
     },
     // Warnings on the map (hints.js shortDry, banner „Front bricht“).
@@ -245,6 +246,7 @@ export const EN = {
           { text: 'Build crossbows with “Pierce” and keep the ammo full.', short: 'build crossbows with “Pierce”' },
         ],
         saboteur: [{ text: 'Build a tower where a depot link crosses the path.', short: 'tower at the crossing' }],
+        sapper: [{ text: 'Build depots at least 3 tiles away from the path or put a tower next to them.', short: 'depots away from the path' }],
         convoy: [{ text: 'Set towers near the path end to “Strongest”, then the supply wagon falls.', short: 'target “Strongest” at the path end' }],
         leviathan: [
           { text: 'Build mortars with “Heavy calibre” and tesla coils and keep all ammo full.', short: 'build “Heavy calibre” and tesla coils' },
@@ -254,7 +256,7 @@ export const EN = {
         ],
       },
     },
-    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', cut: 'cuts a link', convoy: 'costs no ♥ · loot', leak: 'costs {n} ♥', plain: 'standard enemy' } },
+    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', cut: 'cuts a link', jam: 'jams a depot', convoy: 'costs no ♥ · loot', leak: 'costs {n} ♥', plain: 'standard enemy' } },
     // Plural names in build advice („+3 Sägewerke“, sim/supply.js fixPart).
     supply: { plural: { sawmill: 'Sawmills', boltshop: 'Workshops', mine: 'Mines', colliery: 'Collieries', smelter: 'Smelters',
       foundry: 'Foundries', pump: 'Pumps', refinery: 'Refineries', coppermine: 'Copper mines', winder: 'Coil works' } },
@@ -1017,6 +1019,15 @@ export const EN = {
     // QA-Spaß 04.12.: saboteur alert line
     'Verbindung gekappt · noch {n} s': 'Link cut · {n} s left',
     'Ein Turm an der Kreuzung stoppt Saboteure.': 'A tower at the crossing stops saboteurs.',
+    // SL-052 Sappeur (probe)
+    'Depot lahm · noch {n} s': 'Depot jammed · {n} s left',
+    'Ein Turm am Depot stoppt Sappeure.': 'A tower at the depot stops sappers.',
+    'Sappeure in Welle {w}': 'Sappers in wave {w}',
+    'Ein Turm am Depot stoppt sie.': 'A tower at the depot stops them.',
+    'Ein Sappeur hat ein Depot lahmgelegt. Es gibt {n} s lang nichts weiter.': 'A sapper jammed a depot. It passes nothing on for {n} s.',
+    'Ein Sappeur hat ein Depot auf dem Weg lahmgelegt. In {n} s arbeitet es wieder.': 'A sapper jammed a depot on the way. It works again in {n} s.',
+    'lahm · {n} s': 'jammed · {n} s',
+    'Ein Sappeur hat das Depot lahmgelegt. Ein Turm daneben stoppt den nächsten.': 'A sapper jammed this depot. A tower next to it stops the next one.',
     'Saboteure in Welle {w}': 'Saboteurs in wave {w}',
     'Ein Turm an ihrem Ziel stoppt sie.': 'A tower at their target stops them.',
     // Probe „Feindlicher Tross“ (enemy supply)

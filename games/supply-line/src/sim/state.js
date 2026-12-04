@@ -14,6 +14,7 @@ import { talentAdd } from './talents.js';
 import { applyModifiers, modMul } from './modifiers.js';
 import { initReserves } from './reserves.js';
 import { stepSabotage } from './sabotage.js';
+import { stepSappers } from './sapper.js';
 import { poolMagazines } from './bonds.js';
 
 export const SAVE_VERSION = 29;
@@ -108,6 +109,7 @@ export function step(state, dt) {
   stepService(state, dt);
   stepWaves(state, dt);
   stepSabotage(state, dt);
+  stepSappers(state, dt); // SL-052 Sappeur (probe)
   stepEnemies(state, dt);
   poolMagazines(state); // SL-053 Verbund: shared magazine
   stepTowers(state, dt);

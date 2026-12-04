@@ -100,6 +100,7 @@ export function stepEnemies(state, dt) {
     let speed = d.speed * speedMul;
     if (e.stunT > 0) { e.stunT = Math.max(0, e.stunT - dt); speed = 0; }
     if (e.sab) speed = 0; // SL-052: a saboteur stands still while it cuts a link (sim/sabotage.js)
+    if (e.sap) speed = 0; // SL-052: a sapper stands still while it drills (sim/sapper.js)
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
     e.pos += speed * dt;
     if (e.pos >= routeLen(map, e.route)) {

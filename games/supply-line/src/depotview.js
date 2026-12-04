@@ -13,7 +13,7 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
  *   kind: 'hq' | 'outpost' | 'depot', level (1 = base stage), stages (stages this map offers, ≥ level),
  *   load (0..1, null while the depot is outside the network), loadLevel ('ok' | 'busy' | 'full'),
  *   now: { radius, throughput }, next: null | { level, cost, radius, throughput, tech (name of the missing research or null) },
- *   gold,
+ *   gold, jam (seconds the depot stays jammed by a sapper, optional),
  * }
  * Returns { load, nodes, next, doneText }:
  *   load: null | { share (0..1), word, tone ('good' | 'warn' | 'bad'), tip ('' or what to do when full) }
@@ -29,6 +29,11 @@ export function depotView(d) {
     tone: TONE[d.loadLevel],
     tip: d.loadLevel === 'full' ? P.fullTip[d.kind] : '',
   };
+  // SL-052 Sappeur: a jammed depot passes nothing – grey bar, the seconds, and the counter.
+  if (load && d.jam > 0) {
+    Object.assign(load, { share: 0, tone: 'bad', word: t('Depot lahm · noch {n} s', { n: Math.ceil(d.jam) }),
+      tip: t('Ein Sappeur hat das Depot lahmgelegt. Ein Turm daneben stoppt den nächsten.') });
+  }
   const nodes = Array.from({ length: d.stages }, (_, k) => ({
     state: k < d.level ? 'done' : k === d.level ? 'next' : 'later',
     tech: k === d.level && !!d.next?.tech,

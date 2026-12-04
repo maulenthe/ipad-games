@@ -107,6 +107,14 @@ test('Vorposten: passive loses; two networks win narrowly, the link wins clearly
   try { calm = playBot(LINK_V, opts); } finally { CONFIG.maps[ID].campaign.waves = waves; }
   assert.ok(link.lives <= calm.lives + 1, `saboteurs cost lives: ${link.lives} ♥ with, ${calm.lives} ♥ without`);
   t.diagnostic(`Verbunden ohne Saboteure ${calm.lives} ♥`);
+  // SL-052 probe „Sappeur“ (waves 10, 12, 14): the linked network has depots next to the path – sappers jam them and
+  // cost lives (bot measurement 04.12.: 9 ♥ with, 12 ♥ without), the map stays winnable.
+  assert.ok((link.stats.jams ?? 0) >= 1, 'sappers jam a depot of the linked network');
+  CONFIG.maps[ID].campaign.waves = waves.map((w) => (w.add ? { ...w, add: w.add.filter((a) => a[0] !== 'sapper') } : w));
+  let noSap;
+  try { noSap = playBot(LINK_V, opts); } finally { CONFIG.maps[ID].campaign.waves = waves; }
+  assert.ok(link.lives < noSap.lives, `sappers cost lives: ${link.lives} ♥ with, ${noSap.lives} ♥ without`);
+  t.diagnostic(`Verbunden ohne Sappeure ${noSap.lives} ♥`);
   const lean = playBot(LEAN_V, opts);
   assert.equal(lean.phase, 'won');
   assert.equal(lean.challenge.broken, false, '4 depots with „Depot II“ reach the Vorposten');

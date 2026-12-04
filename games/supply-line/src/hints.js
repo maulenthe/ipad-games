@@ -122,6 +122,7 @@ export function enemyTraits(type) {
   if (e.shield) out.push(n(T.shield, e.shield));
   if (e.heal) out.push(T.heal);
   if (e.saboteur) out.push(T.cut); // SL-052
+  if (e.sapper) out.push(T.jam); // SL-052 Sappeur
   if (e.convoy) out.push(T.convoy); // Probe Tross
   if (e.leak > 1) out.push(n(T.leak, e.leak));
   return out;

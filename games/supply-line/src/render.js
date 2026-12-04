@@ -960,6 +960,37 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
     ctx.beginPath();
     for (const k of [-0.45, 0, 0.45]) { ctx.moveTo(x + k * r, y - r * (k === 0 ? 0.72 : 0.6)); ctx.lineTo(x + k * r * 1.1, y + r * 0.02); }
     ctx.stroke();
+  } else if (type === 'saboteur') {
+    // SL-052 (ART E1): pointed triangle, point to the front (up); the pincer is drawn by netfoes.js towards its target
+    ctx.fillStyle = c.body;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 1.1); ctx.lineTo(x + r * 0.85, y + r * 0.8); ctx.lineTo(x - r * 0.85, y + r * 0.8);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.core;
+    ctx.beginPath(); ctx.arc(x, y + r * 0.15, r * 0.26, 0, TAU); ctx.fill();
+  } else if (type === 'sapper') {
+    // SL-052 Sappeur (ART E1): flat half dome, straight side in front (up) with a drill cone and 3 running grooves
+    const turn = (phase * 3) % 1;
+    ctx.fillStyle = c.core;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.42, y - r * 0.2); ctx.lineTo(x, y - r * 1.15); ctx.lineTo(x + r * 0.42, y - r * 0.2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = c.plate;
+    ctx.lineWidth = Math.max(1, r * 0.09);
+    ctx.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const k = (i + turn) / 3; // 0 = base, 1 = tip
+      const yy = y - r * 0.2 - k * r * 0.95;
+      const half = r * 0.42 * (1 - k);
+      ctx.moveTo(x - half, yy); ctx.lineTo(x + half, yy - r * 0.08);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = THEME.outline;
+    ctx.lineWidth = Math.max(1.5, r * 0.12);
+    ctx.fillStyle = c.body;
+    ctx.beginPath(); ctx.ellipse(x, y - r * 0.2, r * 1.05, r * 0.9, 0, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.core;
+    ctx.beginPath(); ctx.arc(x, y + r * 0.2, r * 0.2, 0, TAU); ctx.fill();
   } else if (type === 'healer') {
     // healer: pale round body with a green cross
     ctx.fillStyle = c.body;

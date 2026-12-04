@@ -112,8 +112,10 @@ export const CHAPTER_2B = {
       waves: [
         1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 2, 2.4, 8]] },
         { wave: 7, add: [['saboteur', 3, 2.5, 4]] },
-        { wave: 8, add: [['shield', 4, 1.6, 8]] }, { wave: 9, add: [['saboteur', 4, 2.2, 2]] }, 10,
-        { wave: 11, add: [['saboteur', 5, 2, 6]] }, 12, { wave: 13, add: [['saboteur', 6, 1.8, 4]] }, 14,
+        // SL-052 probe „Sappeur“ from wave 10: it drills into the first depot near the path (sim/sapper.js).
+        { wave: 8, add: [['shield', 4, 1.6, 8]] }, { wave: 9, add: [['saboteur', 4, 2.2, 2]] }, { wave: 10, add: [['sapper', 2, 3, 6]] },
+        { wave: 11, add: [['saboteur', 5, 2, 6]] }, { wave: 12, add: [['sapper', 3, 2.6, 4]] }, { wave: 13, add: [['saboteur', 6, 1.8, 4]] },
+        { wave: 14, add: [['sapper', 3, 2.4, 6]] },
         { wave: 15, add: [['colossus', 2, 12, 22], ['saboteur', 4, 2, 10]] },
       ],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
@@ -133,6 +135,14 @@ export const CHAPTER_2B = {
           text: 'Der Saboteur greift dein Netz an. Er hält an der ersten Depot-Verbindung nahe am Pfad und kappt sie für 50 s. Ein violetter Ring zeigt vorher, welche.',
           tipHead: 'So geht’s:',
           tip: 'Baue einen Turm dort, wo eine Verbindung den Pfad kreuzt. Der Saboteur steht still, während er arbeitet.',
+        },
+        {
+          // SL-052 probe: the second net enemy.
+          id: 'sapper', opens: [], when: { after: 9 }, locked: 'Kommt nach Welle 9.',
+          title: 'Neu: Sappeur', icon: 'depot',
+          text: 'Der Sappeur bohrt sich zum ersten Depot nahe am Pfad. Danach gibt das Depot 30 s lang nichts weiter. Ein violetter Ring zeigt vorher, welches.',
+          tipHead: 'So geht’s:',
+          tip: 'Stelle einen Turm neben das Depot: Der Sappeur steht 4 s still, während er bohrt. Depots 3 Felder vom Pfad sind sicher, decken aber weniger.',
         },
       ],
     },
@@ -285,6 +295,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes after wave 6.', title: 'New: Saboteur',
         text: 'The saboteur attacks your network. It stops at the first depot link near the path and cuts it for 50 s. A violet ring shows which one first.',
         tipHead: 'How to:', tip: 'Build a tower where a link crosses the path. The saboteur stands still while it works.',
+      }, {
+        locked: 'Comes after wave 9.', title: 'New: Sapper',
+        text: 'The sapper drills towards the first depot near the path. After that the depot passes nothing on for 30 s. A violet ring shows which one first.',
+        tipHead: 'How to:', tip: 'Put a tower next to the depot: the sapper stands still for 4 s while it drills. Depots 3 tiles from the path are safe but cover less.',
       }],
     },
   },

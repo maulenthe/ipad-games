@@ -8,6 +8,7 @@ import { NET_FOE } from './netfoe-theme.js';
 import { t } from './i18n.js';
 import { getNetwork, centerOf, linkMid } from './sim/network.js';
 import { sabotageTarget, segDist } from './sim/sabotage.js';
+import { sapTarget, jamLeft } from './sim/sapper.js';
 
 const TAU = Math.PI * 2;
 
@@ -40,13 +41,21 @@ function targetOf(state, e) {
  * Draws cut links and saboteur marks. ctx carries the camera transform of the frame (render.js draw), T = tile px,
  * zoom = camera zoom (screen-size lines), now = wall clock seconds (animation only).
  */
-export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null) {
+export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null, aimDepot = null) {
   const cuts = state.cuts;
   let any = false;
   for (const k in cuts) { any = true; break; }
   let foes = false;
-  for (const e of state.enemies) if (e.hp > 0 && CONFIG.enemies[e.type]?.saboteur) { foes = true; break; }
-  if (!any && !foes && !aimKey) return;
+  let sappers = false;
+  for (const e of state.enemies) {
+    if (e.hp <= 0) continue;
+    const d = CONFIG.enemies[e.type];
+    if (d?.saboteur) foes = true;
+    else if (d?.sapper) sappers = true;
+  }
+  let jams = false;
+  for (const b of state.buildings) if (b.jam > 0) { jams = true; break; }
+  if (!any && !foes && !aimKey && !sappers && !jams && aimDepot == null) return;
   const px = 1 / zoom;
   const net = getNetwork(state);
   ctx.save();
@@ -59,7 +68,114 @@ export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null) {
       drawSaboteur(ctx, state, e, T, px, now);
     }
   }
+  // SL-052 Sappeur: jammed depots (grey veil, chip with seconds), the next wave's target, sappers and their targets.
+  if (jams) for (const b of state.buildings) if (b.jam > 0) drawJam(ctx, b, T, px, now);
+  if (aimDepot != null) {
+    const b = state.buildings.find((x) => x.id === aimDepot);
+    if (b) drawDepotRing(ctx, centerOf(b), T, px, now);
+  }
+  if (sappers) {
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || !CONFIG.enemies[e.type]?.sapper) continue;
+      drawSapper(ctx, state, e, T, px, now);
+    }
+  }
   ctx.restore();
+}
+
+// Target per sapper (view memory), like `aims` for saboteurs: id -> { rev, sap, target }.
+const sapAims = new Map();
+function sapTargetOf(state, e) {
+  const c = sapAims.get(e.id);
+  if (c && c.rev === state.netRev && c.sap === !!e.sap && (!c.target || c.target.pos >= e.pos)) return c.target;
+  const target = sapTarget(state, e);
+  sapAims.set(e.id, { rev: state.netRev, sap: !!e.sap, target });
+  if (sapAims.size > 64) sapAims.delete(sapAims.keys().next().value);
+  return target;
+}
+
+/** ART E1: dashed violet ring around the depot a sapper aims at (at least 22 screen px). */
+function drawDepotRing(ctx, c, T, px, now) {
+  const pulse = 0.5 + 0.5 * Math.sin(now * 5);
+  ctx.strokeStyle = NET_FOE.aim;
+  ctx.lineWidth = 2.5 * px;
+  ctx.globalAlpha = 0.55 + 0.35 * pulse;
+  ctx.setLineDash([6 * px, 4 * px]);
+  ctx.lineDashOffset = -now * 12 * px;
+  ctx.beginPath(); ctx.arc(c.x * T, c.y * T, Math.max(0.75 * T, 22 * px), 0, TAU); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
+  ctx.globalAlpha = 1;
+}
+
+/** A jammed depot: grey veil over it, violet cracks, chip „lahm · 23 s“ (the counter: the player knows when it works). */
+function drawJam(ctx, b, T, px, now) {
+  const c = centerOf(b);
+  const x = c.x * T;
+  const y = c.y * T;
+  ctx.fillStyle = NET_FOE.outline;
+  ctx.globalAlpha = 0.5;
+  ctx.beginPath(); ctx.arc(x, y, 0.55 * T, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 0.8;
+  ctx.strokeStyle = NET_FOE.aim;
+  ctx.lineWidth = 2 * px;
+  ctx.beginPath();
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * TAU + 0.4;
+    ctx.moveTo(x + Math.cos(a) * 0.12 * T, y + Math.sin(a) * 0.12 * T);
+    ctx.lineTo(x + Math.cos(a + 0.25) * 0.3 * T, y + Math.sin(a + 0.25) * 0.3 * T);
+    ctx.lineTo(x + Math.cos(a - 0.1) * 0.46 * T, y + Math.sin(a - 0.1) * 0.46 * T);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  const text = t('lahm · {n} s', { n: Math.ceil(jamLeft(b)) });
+  ctx.font = `700 ${Math.round(12 * px)}px ${THEME.font}`;
+  const w = ctx.measureText(text).width + 14 * px;
+  const cy = y - 0.5 * T - 14 * px;
+  ctx.fillStyle = THEME.panelSolid;
+  ctx.strokeStyle = NET_FOE.aim;
+  ctx.lineWidth = 1.5 * px;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, cy - 10 * px, w, 20 * px, 10 * px); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = NET_FOE.core;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, cy + 0.5 * px);
+}
+
+function drawSapper(ctx, state, e, T, px, now) {
+  const S = CONFIG.enemies[e.type].sapper;
+  const r = CONFIG.enemies[e.type].radius * T;
+  const x = e.x * T;
+  const y = e.y * T;
+  const target = e.sapDone ? null : sapTargetOf(state, e);
+  if (!target) return;
+  const c = centerOf(target.depot);
+  drawDepotRing(ctx, c, T, px, now);
+  const close = Math.hypot(c.x - e.x, c.y - e.y) <= S.reach + 0.05;
+  if (!close) return;
+  // Tunnel: dotted line from the sapper to the depot, the drilled part solid (the counter: stop it before it is through).
+  const k = e.sap ? Math.min(1, e.sap.t / S.work) : 0;
+  const tx = c.x * T;
+  const ty = c.y * T;
+  ctx.strokeStyle = NET_FOE.aim;
+  ctx.lineWidth = 2 * px;
+  ctx.globalAlpha = 0.5;
+  ctx.setLineDash([2 * px, 4 * px]);
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+  ctx.setLineDash([]);
+  if (k > 0) {
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 4 * px;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (tx - x) * k, y + (ty - y) * k); ctx.stroke();
+    // Work progress: arc around the sapper, sparks at the tunnel head.
+    ctx.lineWidth = 3 * px;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.5, -Math.PI / 2, -Math.PI / 2 + k * TAU); ctx.stroke();
+    if (now % 0.5 < 0.2) {
+      ctx.fillStyle = NET_FOE.spark;
+      ctx.beginPath(); ctx.arc(x + (tx - x) * k, y + (ty - y) * k, 2.5 * px, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 /** Pulsing violet ring at a link before the wave: at least 18 screen px, so it reads at zoom 0.6. */
