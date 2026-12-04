@@ -29,7 +29,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-016 auf `codex/sl-c016-hq-v6`: Messingküste: später Kauf ohne Netzwirkung W48, nur Radius oder nur Durchsatz W46. Vermutlich veränderte Versorgung; Balance, Smoke und Sichtprüfung offen.
+- 04.12. · SLC-016 auf `codex/sl-c016-hq-v7`: Messingküste W44: 18 Türme, 72 Ausbauten und sechs Depots in allen Läufen gleich; Munition anders verteilt. Später Kauf ohne Netzwirkung W48, nur Radius oder Durchsatz W46. Balance und Browserprüfung offen.
 
 - 04.12. · SLC-021 auf `codex/sl-c021-v4`: Tagesbefehl mit Menü, Seed, Ergebnis, Serie, Teilen und Migration v28→v29. Gleichstand bevorzugt mehr Sterne und Leben; Spielstand-Rundlauf getestet. Smoke und Sichtprüfung fehlen; Punkte vorläufig 100 je Welle bis SLC-003.
 

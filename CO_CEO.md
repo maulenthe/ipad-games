@@ -9,8 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
-- 04.12. · SLC-016 auf `codex/sl-c016-hq-v6`: später HQ-IV-Kauf ohne Netzwirkung erreicht W48, mit nur Radius oder nur Durchsatz W46 – jeweils ohne Notreserve.
-  Korrektur: Geldbindung erklärt den Nachteil nicht allein; veränderte Versorgung ist zu untersuchen. Balance, Smoke und Sichtprüfung offen; kein PR.
+- 04.12. · SLC-016 auf `codex/sl-c016-hq-v7`: W44 in allen Läufen 18 Türme, 72 Ausbauten und sechs Depots; die Munition liegt unterschiedlich verteilt.
+  Später HQ-Kauf ohne Netzwirkung erreicht W48, nur Radius oder Durchsatz W46. Balance und Browserprüfung offen; kein PR. Cloud-Speicher nahezu voll (55 MB frei).
 - 04.12. · SLC-021: Menü, Tagespartie, Ergebnis und Teilen auf `codex/sl-c021-v4`; Migration v28→v29.
   Wiederholung und Spielstand-Rundlauf getestet; Smoke und Sichtprüfung fehlen. Wertung vorläufig 100 Punkte je Welle bis SLC-003. Probe bereit: Kapitel II.
 - 04.12. · SLC-030c auf `codex/sl-c030c-v2` (CEO: auf `main` nach #98 neu aufgesetzt, Migration v27→v28): breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern; Bots auf Normal 18/16 ♥ (ohne/mit Seilbahn).

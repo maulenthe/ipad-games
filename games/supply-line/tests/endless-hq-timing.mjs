@@ -18,6 +18,7 @@ test('measure whether postponing the optional HQ IV purchase changes survival', 
     const locked = [first, stages[1]].map(stage => ({ ...stage, afterWave: Number.MAX_SAFE_INTEGER }));
     let bought = null;
     let max = 1;
+    let checkpoint = null;
     const reserveUnits = CONFIG.endlessHQ.reserveUnits;
     try {
       CONFIG.endlessHQ.reserveUnits = reserve ? reserveUnits : 0;
@@ -33,8 +34,14 @@ test('measure whether postponing the optional HQ IV purchase changes survival', 
           } finally { CONFIG.endlessHQ.stages = locked; }
         }
         max = Math.max(max, hq.level);
+        if (s.wave === 44 && !checkpoint) {
+          const towers = s.buildings.filter(b => CONFIG.buildings[b.type]?.tower);
+          const depots = s.buildings.filter(b => CONFIG.buildings[b.type]?.depot && b.type !== 'hq');
+          checkpoint = { ammunition: Object.fromEntries(towers.map(b => { const ammo = CONFIG.buildings[b.type].tower.ammo; return [`${b.type}:${b.col},${b.row}`, { stock: b.input[ammo] ?? 0, incoming: b.incoming[ammo] ?? 0 }]; })), towers: towers.length, tiers: towers.reduce((n, b) => n + (b.ups ?? []).reduce((a, v) => a + v, 0), 0),
+            depots: depots.map(b => `${b.col},${b.row}:${b.level}`), spent: { ...s.stats.spent }, delivered: s.stats.delivered };
+        }
       } });
-      return { wave: state.wave, phase: state.phase, seconds: Math.round(state.time), bought, max };
+      return { wave: state.wave, phase: state.phase, seconds: Math.round(state.time), bought, max, checkpoint };
     } finally { CONFIG.endlessHQ.stages = stages; CONFIG.endlessHQ.reserveUnits = reserveUnits; }
   }
   const control = run(null);
@@ -47,7 +54,16 @@ test('measure whether postponing the optional HQ IV purchase changes survival', 
   const lateNoReserve = run(12, {}, false);
   const lateRadius = run(12, { throughput: old.throughput }, false);
   const lateThroughput = run(12, { radius: old.radius }, false);
-  t.diagnostic(`kein HQ IV: ${JSON.stringify(control)}; früh: ${JSON.stringify(early)}; später: ${JSON.stringify(later)}; spät: ${JSON.stringify(late)}; spät nur Kauf: ${JSON.stringify(latePaidNoop)}; spät gratis ohne Wirkung: ${JSON.stringify(lateFreeNoop)}; spät ohne Reserve: ${JSON.stringify(lateNoReserve)}; nur Radius: ${JSON.stringify(lateRadius)}; nur Durchsatz: ${JSON.stringify(lateThroughput)}`);
+  const differences = (left, right) => Object.keys(left.ammunition).flatMap(key => {
+    const a = left.ammunition[key], b = right.ammunition[key];
+    return b && (a.stock !== b.stock || a.incoming !== b.incoming) ? [{ key, control: a, changed: b }] : [];
+  });
+  t.diagnostic(`W44 Munition Radius: ${JSON.stringify(differences(control.checkpoint, lateRadius.checkpoint))}`);
+  t.diagnostic(`W44 Munition Durchsatz: ${JSON.stringify(differences(control.checkpoint, lateThroughput.checkpoint))}`);
+  const brief = ({ checkpoint, ...rest }) => rest;
+  const counts = ({ ammunition, ...rest }) => rest;
+  t.diagnostic(`W44 Bauten: Kontrolle ${JSON.stringify(counts(control.checkpoint))}; nur Radius ${JSON.stringify(counts(lateRadius.checkpoint))}; nur Durchsatz ${JSON.stringify(counts(lateThroughput.checkpoint))}`);
+  t.diagnostic(`kein HQ IV: ${JSON.stringify(brief(control))}; früh: ${JSON.stringify(brief(early))}; später: ${JSON.stringify(brief(later))}; spät: ${JSON.stringify(brief(late))}; spät nur Kauf: ${JSON.stringify(brief(latePaidNoop))}; spät gratis ohne Wirkung: ${JSON.stringify(brief(lateFreeNoop))}; spät ohne Reserve: ${JSON.stringify(brief(lateNoReserve))}; nur Radius: ${JSON.stringify(brief(lateRadius))}; nur Durchsatz: ${JSON.stringify(brief(lateThroughput))}`);
   assert.equal(control.max, 3);
   for (const result of [early, later, late, latePaidNoop, lateFreeNoop, lateNoReserve, lateRadius, lateThroughput]) assert.ok(result.bought && result.max === 4, 'each strategy must buy HQ IV');
 });
