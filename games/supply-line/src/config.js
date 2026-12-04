@@ -859,7 +859,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'ausgeschoepft', 'vorposten', 'hafenfestung'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
     // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).

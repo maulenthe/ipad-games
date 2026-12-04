@@ -9,6 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
+- 04.12. · Salzküste auf `codex/sl-c031` als Kartenprobe vorbereitet; Bot gewinnt Leicht und Normal, passiv verliert.
+  Säurekette und Säurewerfer folgen; Gegner-LP 0,75 und Schwierigkeit prüfen, Browser-Sichtprüfung und Smoke fehlen.
 - 04.12. · Bergpass auf `codex/sl-c030-v2` vorbereitet: Berg-Biom, Lernkarte und Bot-Test für Leicht und Normal; Karten 8 bis 10 sind integriert.
   Steigungen und Seilbahn fehlen noch. Playwright fehlt; Smoke und Sichtprüfung sind offen.
 - 03.12. · SLC-020 auf `codex/sl-c020` vorbereitet: Bildschirmgröße vor Tastatur und abgefangene Popup-Fehler.
