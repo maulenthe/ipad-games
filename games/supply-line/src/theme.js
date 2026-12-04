@@ -9,6 +9,7 @@ const chapter2Biome = {
 
 export const THEME = {
   biomes: { coast: chapter2Biome, mountain: chapter2Biome },
+  slopeContour: 'rgba(232,239,233,0.07)', // mountain slope marking
   // --- Palette (ART.md) ---------------------------------------------------
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
