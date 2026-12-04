@@ -1,3 +1,4 @@
+import { canMaster, masterStats, masteryTier } from './mastery.js';
 // Tower upgrade paths (VISION §6): two paths per tower with three tiers each.
 // Bloons rule: only one path may go beyond tier 2. Tier 3 needs the research "Meisterstufe"
 // (Balance 2026-12-01: only where the match offers it – the campaign stops at tier 2).
@@ -30,9 +31,11 @@ const byBuilding = new WeakMap(); // building -> { p0, p1, stats } (avoids a str
 export function towerStats(b) {
   const [p0, p1] = tiersOf(b);
   const hit = byBuilding.get(b);
-  if (hit && hit.p0 === p0 && hit.p1 === p1) return hit.stats;
-  const s = statsFor(b.type, p0, p1);
-  byBuilding.set(b, { p0, p1, stats: s });
+  const mastery = b.mastery ?? null;
+  if (hit && hit.p0 === p0 && hit.p1 === p1 && hit.mastery === mastery) return hit.stats;
+  const ordinary = statsFor(b.type, p0, p1);
+  const s = mastery === null ? ordinary : masterStats(ordinary, mastery);
+  byBuilding.set(b, { p0, p1, mastery, stats: s });
   return s;
 }
 
@@ -118,13 +121,14 @@ export function towerPower(s) {
  * SL-026: value of the next tier on a path. gain = Wirkung after / before − 1; perGold = Wirkung added
  * per gold, relative to a new tower of the same type (1 = as good as building another one).
  */
-export function upgradeValue(type, ups, path) {
+export function upgradeValue(type, ups, path, state = null) {
   const tiers = def(type).paths?.[path]?.tiers;
-  if (!tiers || ups[path] >= tiers.length) return null;
+  const isMaster = !!state?.endless && !!tiers && ups[path] === tiers.length;
+  if (!tiers || (ups[path] >= tiers.length && !isMaster)) return null;
   const now = towerPower(statsFor(type, ups[0], ups[1]));
-  const next = towerPower(path === 0 ? statsFor(type, ups[0] + 1, ups[1]) : statsFor(type, ups[0], ups[1] + 1));
+  const next = towerPower(isMaster ? masterStats(statsFor(type, ups[0], ups[1]), path) : path === 0 ? statsFor(type, ups[0] + 1, ups[1]) : statsFor(type, ups[0], ups[1] + 1));
   const base = towerPower(statsFor(type, 0, 0)) / def(type).cost;
-  const cost = tiers[ups[path]].cost;
+  const cost = isMaster ? masteryTier(type, path).cost : tiers[ups[path]].cost;
   return { gain: next / now - 1, perGold: (next - now) / cost / base };
 }
 
@@ -159,18 +163,19 @@ export function ammoPerMinute(s) {
  * Returns { dpm: [before, after], power: [before, after] (Wirkung), perGold (vs. a new tower),
  * rows: [{ key, label, from, to }] } – only rows that change – or null at the top.
  */
-export function upgradeDelta(type, ups, path) {
+export function upgradeDelta(type, ups, path, state = null) {
   const tiers = def(type).paths?.[path]?.tiers;
-  if (!tiers || ups[path] >= tiers.length) return null;
+  const isMaster = !!state?.endless && !!tiers && ups[path] === tiers.length;
+  if (!tiers || (ups[path] >= tiers.length && !isMaster)) return null;
   const now = statsFor(type, ups[0], ups[1]);
-  const next = path === 0 ? statsFor(type, ups[0] + 1, ups[1]) : statsFor(type, ups[0], ups[1] + 1);
+  const next = isMaster ? masterStats(now, path) : path === 0 ? statsFor(type, ups[0] + 1, ups[1]) : statsFor(type, ups[0], ups[1] + 1);
   const rows = [];
   for (const [key, label, get] of DELTA_ROWS) {
     const from = get(now);
     const to = get(next);
     if (Math.abs(to - from) > 1e-6) rows.push({ key, label, from, to });
   }
-  const v = upgradeValue(type, ups, path);
+  const v = upgradeValue(type, ups, path, state);
   return { dpm: [damagePerMinute(now), damagePerMinute(next)], power: [towerPower(now), towerPower(next)], perGold: v.perGold, rows, ammo: def(type).tower?.ammo };
 }
 
@@ -179,13 +184,17 @@ export function nextTier(b, path, state = null) {
   const paths = def(b.type).paths;
   if (!paths?.[path]) return null;
   const level = tiersOf(b)[path];
-  const t = paths[path].tiers[level];
-  return t ? { tier: level + 1, name: t.name, cost: state ? upgradeCost(state, t.cost) : t.cost, desc: t.desc, effect: t.effect ?? '' } : null;
+  if (state && canMaster(state, b, path)) {
+    const m = masteryTier(b.type, path);
+    return { ...m, name: t(m.name), desc: t(m.desc), cost: upgradeCost(state, m.cost) };
+  }
+  const tier = paths[path].tiers[level];
+  return tier ? { tier: level + 1, name: tier.name, cost: state ? upgradeCost(state, tier.cost) : tier.cost, desc: tier.desc, effect: tier.effect ?? '' } : null;
 }
 
 /** Highest tower tier in this match: tier 3 only where the match offers „Meisterstufe“ (Balance 2026-12-01). */
 export function topTier(state) {
-  return techAllowed(state, U.tier3Tech) ? U.maxTier : U.otherMax;
+  return state.endless ? U.maxTier + 1 : techAllowed(state, U.tier3Tech) ? U.maxTier : U.otherMax;
 }
 
 /** { ok } or { ok: false, reason, rule } – rule: 'max' | 'other' | 'tech' | 'gold'. */
@@ -201,7 +210,10 @@ export function checkTowerUpgrade(state, b, path) {
   if (next.tier > U.otherMax && other > U.otherMax) {
     return { ok: false, reason: t('Nur eine Ausbaulinie darf auf Stufe 3. „{name}“ ist schon dort.', { name: d.paths[1 - path].name }), rule: 'other' };
   }
-  if (next.tier > U.otherMax && !hasTech(state, U.tier3Tech)) {
+  const mapCannotResearch = state.endless && state.rules === 'campaign'
+    && !CONFIG.maps[state.mapId]?.campaign?.tech?.includes(U.tier3Tech)
+    && !(state.modifiers ?? []).includes('noResearch');
+  if (next.tier === U.maxTier && !mapCannotResearch && !hasTech(state, U.tier3Tech)) {
     return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: CONFIG.tech.nodes[U.tier3Tech].name }), rule: 'tech' };
   }
   if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }), rule: 'gold' };
@@ -215,7 +227,7 @@ export function upgradeTower(state, b, path) {
   state.gold -= next.cost;
   recordSpend(state, b.type, next.cost);
   b.invested = (b.invested ?? 0) + next.cost;
-  b.ups = [...tiersOf(b)];
-  b.ups[path] = next.tier;
+  if (next.mastery) b.mastery = path;
+  else { b.ups = [...tiersOf(b)]; b.ups[path] = next.tier; }
   return { ok: true, tier: next.tier, name: next.name };
 }

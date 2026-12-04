@@ -9,6 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
+- 04.12. · SLC-017 auf `codex/sl-c017` nach PR #100: Endlos-Meisterstufen und Migration v29→v30 vorbereitet.
+  Messingküsten-Bot: Leicht W48 statt W45, Normal W42 statt W36. Vollsuite rot (alter Modifier-Bot 19 statt 22 Wellen); Gegenprobe, Smoke und Sichtprüfung offen, kein PR.
 - 04.12. · SLC-021 auf `codex/sl-c021-v5`: bestehende Punktefaktoren der Erschwernisse wirken jetzt; Guard und 1.329 Tests grün.
   Endgültige SLC-003-Wertung, Smoke und Sichtprüfung offen; kein PR. Cloud-Speicher nahezu voll (55 MB frei).
 - 04.12. · SLC-021: Menü, Tagespartie, Ergebnis und Teilen auf `codex/sl-c021-v4`; Migration v28→v29.

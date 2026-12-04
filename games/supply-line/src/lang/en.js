@@ -300,6 +300,10 @@ export const EN = {
     },
   },
   text: {
+    'Meisterschlag': 'Master strike',
+    'Meistertempo': 'Master tempo',
+    'Mehr Schaden, doppelte Munition je Schuss.': 'More damage, twice the ammunition per shot.',
+    'Schneller und stärker, doppelte Munition je Schuss.': 'Faster and stronger, twice the ammunition per shot.',
     'Tagesbefehl': 'Daily order',
     'Tagesbefehl: {points} Punkte': 'Daily order: {points} points',
     'Jeden Tag eine neue Herausforderung': 'A new challenge every day',

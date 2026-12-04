@@ -1,3 +1,4 @@
+import { masteryTier } from './sim/mastery.js';
 import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder } from './sim/daily.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
@@ -938,15 +939,17 @@ function pathModel(b) {
   const ups = tiersOf(b);
   const U = CONFIG.upgrades;
   return d.paths.map((p, i) => {
-    const level = ups[i];
+    const level = ups[i] + (b.mastery === i ? 1 : 0);
     const otherHigh = ups[1 - i] > U.otherMax;
     const top = topTier(state); // Balance 2026-12-01: the campaign stops at tier 2 – its tree shows 2 nodes
     const cap = otherHigh ? U.otherMax : top;
     // Tree nodes (Design-Grundsatz 9): done, next, or locked (by the other path or by research).
-    const nodes = p.tiers.slice(0, top).map((t, k) => ({
-      name: t.name, cost: t.cost,
+    const master = state.endless ? masteryTier(b.type, i) : null;
+    const tiers = master ? [...p.tiers, master] : p.tiers;
+    const nodes = tiers.slice(0, top).map((tier, k) => ({
+      name: tier.name, cost: tier.cost,
       state: k < level ? 'done' : k >= cap ? 'locked' : k === level ? 'next' : 'later',
-      tech: k === U.maxTier - 1 && !hasTech(state, U.tier3Tech),
+      tech: k === U.maxTier - 1 && !hasTech(state, U.tier3Tech) && (!state.endless || techAllowed(state, U.tier3Tech) || (state.modifiers ?? []).includes('noResearch')),
     }));
     const next = nextTier(b, i, state);
     if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: t('Höchste Stufe erreicht') };
@@ -958,7 +961,7 @@ function pathModel(b) {
     // Art 2026-12-02: the lock and the price, so the player can plan the upgrade („🔒 Welle 4 · 25 Gold“).
     const lock = st === 'learn' ? lockPrice(learnBlock(state, 'upgrade'), fmtNum(next.cost)) : st === 'tech' ? lockPrice(t('Forschung'), fmtNum(next.cost))
       : st === 'gold' ? t('fehlen {n} Gold', { n: fmtNum(next.cost - state.gold) }) : '';
-    const delta = upgradeDelta(b.type, ups, i);
+    const delta = upgradeDelta(b.type, ups, i, state);
     const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? t('⚠ Damit verfehlst du die Herausforderung „{name}“.', { name: challengeText(challengeOf(state)) }) : '';
     // QA 2026-12-02: the upgrade card shows the chain balance like the build hint (made vs. need with the upgrade).
     const chain = upgradeBalance(state, b, i, forecastNeeds());

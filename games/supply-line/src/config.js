@@ -203,6 +203,9 @@ export const CONFIG = {
   // --- Daily orders (SLC-021) --------------------------------------------------
   daily: { dayMs: 86400000, seedFactor: 2654435761, checksumStart: 2166136261, codeParts: 7, pointsPerWave: 100, difficulties: ['normal', 'iron'] },
 
+  // --- Endless tower mastery (SLC-017); never active in campaign ----------------
+  mastery: { costMultiplier: 1.8, damageMultiplier: 3.2, fastDamageMultiplier: 2.6, intervalMultiplier: 0.85, ammoMultiplier: 2 },
+
   // --- Optional run modifiers (SLC-001) -----------------------------------------
   modifiers: {
     fastEnemies: { name: 'Schnellere Gegner', detail: 'Gegner bewegen sich {n} % schneller.', icon: '»', score: 1.3, effects: { enemySpeed: 1.1 } },

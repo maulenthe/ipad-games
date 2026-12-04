@@ -1,3 +1,4 @@
+import { canMaster, masterStats } from './mastery.js';
 // QA 2026-12-01: ammo balance for the build hint (Design-Grundsatz 8). Before the player builds a tower or a
 // production building, the hint shows how many units of the ammo the network makes per minute and how
 // many the towers need in a fight – now and with the new building. Pure, no DOM.
@@ -133,12 +134,13 @@ export function upgradeBalance(state, b, path, needs = null) {
   const tiers = d.paths?.[path]?.tiers;
   if (!good || !tiers) return null;
   const ups = tiersOf(b);
-  if (ups[path] >= tiers.length) return null;
+  const isMaster = canMaster(state, b, path);
+  if (ups[path] >= tiers.length && !isMaster) return null;
   const next = path === 0 ? [ups[0] + 1, ups[1]] : [ups[0], ups[1] + 1];
   const net = getNetwork(state);
   const n = needOf(state, good, needs);
   const now = net.online(b) ? towerNeed(state, towerStats(b), rateFactor(state, b) * bondMul(state, b), ammoFactor(state, b)) : 0;
-  const up = towerNeed(state, statsFor(b.type, next[0], next[1]), rateFactor(state, b) * bondMul(state, b), ammoFactor(state, b));
+  const up = towerNeed(state, isMaster ? masterStats(towerStats(b), path) : statsFor(b.type, next[0], next[1]), rateFactor(state, b) * bondMul(state, b), ammoFactor(state, b));
   const made = Math.round(capacity(producers(state, null), good));
   const res = { good, made, need: Math.round(n.need), withUp: Math.round(n.need + (up - now) * n.k), measured: n.measured };
   if (res.withUp > made) res.fix = fixFor(state, good, [], made, res.withUp - made);

@@ -1,3 +1,4 @@
+import { drawMasteryMark } from './masteryview.js';
 import { drawSlopes } from './slopeview.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
 import { createNetLight } from './netlight.js';
@@ -1969,6 +1970,7 @@ export function createRenderer(canvas) {
       } else {
         drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
       }
+      drawMasteryMark(ctx, b, x, y, s);
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
       if (age < A.buildGrow * 3) {
         const p = age / (A.buildGrow * 3);
