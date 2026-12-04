@@ -24,6 +24,7 @@ import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt,
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { lockEffect, linkLockText } from './sim/lockplan.js';
+import { drawNetFoes } from './netfoes.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
@@ -52,6 +53,7 @@ import { fieldsOpenedBy } from './sim/fields.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
+const netFoeCtx = canvas.getContext('2d'); // SL-052: the same 2D context render.js draws with
 const saver = createSaver(GAME.slug);
 let state = saver.load() ?? createState(Date.now(), CONFIG.defaultMap, CONFIG.difficulty.default, 'campaign');
 let speed = 1;
@@ -128,6 +130,7 @@ function dispatch(action) {
 }
 let challengeToast = null; // shown after the action's own toast
 const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
+const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
 
@@ -1768,6 +1771,12 @@ function updateUI() {
       ui.showToast(t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good: CONFIG.goods[g].name }), 4200);
     }
   }
+  // SL-052: one toast when a saboteur cuts a link (per state object).
+  const cutsNow = state.stats.cuts ?? 0;
+  if (cutsNow > (cutsSeen.get(state) ?? cutsNow)) {
+    ui.showToast(t('Ein Saboteur hat eine Verbindung gekappt. Sie trägt {n} s lang nichts.', { n: CONFIG.enemies.saboteur.saboteur.cut }), 4200);
+  }
+  cutsSeen.set(state, cutsNow);
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
   ui.setInfo(infoModel());
   revealSelection();
@@ -2022,7 +2031,10 @@ const loop = createLoop({
     ui.setConfirm(confirmSpot());
     toolFit();
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
-    else renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
+    else {
+      renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
+      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-052: saboteurs and cut links (camera transform of the frame)
+    }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });

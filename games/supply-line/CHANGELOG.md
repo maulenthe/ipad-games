@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.111.0 – 2026-12-04 · Probe: Der Saboteur greift dein Netz an (Karte 9 „Vorposten“)
+- **Neuer Gegner Saboteur** (violett, ab Welle 7 auf dem Vorposten). Er läuft nicht nur zum Tor: An der ersten Depot-Verbindung nahe am Pfad hält er an und kappt sie. **Die Verbindung trägt dann 30 s lang nichts.** Danach geht sie von selbst wieder.
+- **Du siehst sein Ziel vorher:** Ein violetter Ring zeigt auf der Karte, welche Verbindung er kappen will. Während er arbeitet (2,5 s), steht er still, und ein Bogen zeigt, wie weit er ist.
+- **Gekappte Verbindungen** sind rot gestrichelt und tragen ein Schild „gekappt · 28 s“. Eine Meldung sagt, wenn es passiert. Hinter einer gekappten Verbindung kannst du nicht weiterbauen.
+- **Gegenmaßnahme:** Baue einen Turm dort, wo eine Verbindung den Pfad kreuzt. Ein Treffer während der Arbeit verhindert den Schnitt. Auf dem Vorposten wird die Wahl damit schärfer: Verbundene Netze bringen Granaten, aber die Brücke zwischen den Netzen ist angreifbar.
+- Lernkarte „Neu: Saboteur“ nach Welle 6, Zeile in der Wellen-Vorschau („kappt eine Verbindung“). Alles auch auf Englisch.
+
 ## v0.110.0 – 2026-12-04 · Sperren zeigt, was es bringt
 - **Eine Sperre sagt jetzt, was sie ändert.** Tippe in der Netz-Ansicht auf den Punkt zwischen zwei Depots. Die Meldung nennt das Depot, das frei wird, mit Auslastung vorher und nachher, und den Umweg: „Verbindung gesperrt · HQ 100 % → 70 % · Umweg +1 Depot“.
 - Läuft ein anderes Depot durch die Sperre voll, steht es dabei („Depot dann voll“). Lief über die Verbindung zuletzt nichts, sagt die Meldung das auch. So wird Sperren eine Wahl zwischen kurzem Weg und freiem HQ.

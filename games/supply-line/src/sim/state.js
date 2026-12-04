@@ -13,8 +13,9 @@ import { stepLearn } from './learn.js';
 import { talentAdd } from './talents.js';
 import { applyModifiers, modMul } from './modifiers.js';
 import { initReserves } from './reserves.js';
+import { stepSabotage } from './sabotage.js';
 
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -56,6 +57,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     buildings: [],
     carriers: [],
     locks: [], // SL-050: locked depot links („3-7“), see sim/network.js
+    cuts: {}, // SL-052: links a saboteur cut: { „3-7“: seconds left }, see sim/sabotage.js
     reserves: initReserves(mapId), // SL-055: units left per resource field (map 8), null = fields never run dry
     enemies: [],
     shells: [], // mortar shells in flight
@@ -101,6 +103,7 @@ export function step(state, dt) {
   stepCarriers(state, dt);
   stepService(state, dt);
   stepWaves(state, dt);
+  stepSabotage(state, dt);
   stepEnemies(state, dt);
   stepTowers(state, dt);
   stepShells(state, dt);

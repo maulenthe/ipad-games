@@ -74,6 +74,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       if (need && !s.tech[need]) break; // wait for the research
       if (s.gold < buildCost(s, building)) break;
       const r = applyAction(s, { type: 'build', building, col, row });
+      if (!r.ok && Object.keys(s.cuts ?? {}).length) break; // SL-052: a saboteur cut the network – wait until it works again
       if (!r.ok) throw new Error(`Bot-Bau fehlgeschlagen: ${building} @${col},${row}: ${r.reason}`);
       next++;
     }

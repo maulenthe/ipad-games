@@ -147,6 +147,11 @@ const STEPS = {
     s.locks ??= [];
     return s;
   },
+  // v22 (v0.110) -> v23: SL-052 saboteurs cut depot links for a while (state.cuts).
+  22: (s) => {
+    s.cuts ??= {};
+    return s;
+  },
   // v21 (v0.105) -> v22: SL-055 finite resource fields (map 8). Old matches run on maps without the rule.
   21: (s) => {
     s.reserves ??= null;

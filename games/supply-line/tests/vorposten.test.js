@@ -90,6 +90,7 @@ test('Vorposten: passive loses; two networks win narrowly, the link wins clearly
   const split = playBot(SPLIT_V, opts);
   const link = playBot(LINK_V, opts);
   assert.equal(link.phase, 'won', `link: wave ${link.wave}`);
+  assert.ok((link.stats.cuts ?? 0) >= 1, 'SL-052 probe: saboteurs cut the linked network');
   assert.ok(split.phase === 'lost' || split.lives < link.lives, 'linking the networks pays off');
   t.diagnostic(`Passiv W${passive.wave} · Getrennt ${split.phase} ${split.lives} ♥ · Verbunden ${link.lives} ♥`);
   for (const difficulty of ['normal', 'easy']) {

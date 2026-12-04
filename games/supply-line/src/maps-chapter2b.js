@@ -87,10 +87,14 @@ export const CHAPTER_2B = {
     campaign: {
       hp: 1.0,
       startTech: ['chainB'],
+      // SL-052 probe: saboteurs from wave 7. They stop where a depot link crosses the path (cols 11 and 20 between
+      // HQ and Vorposten) and cut it for a while. A linked network pays with guarded crossings.
       waves: [
-        1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 2, 2.4, 8]] }, 7,
-        { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, 10, 11, 12, 13, 14,
-        { wave: 15, add: [['colossus', 2, 12, 22]] },
+        1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 2, 2.4, 8]] },
+        { wave: 7, add: [['saboteur', 3, 2.5, 4]] },
+        { wave: 8, add: [['shield', 4, 1.6, 8]] }, { wave: 9, add: [['saboteur', 4, 2.2, 2]] }, 10,
+        { wave: 11, add: [['saboteur', 5, 2, 6]] }, 12, { wave: 13, add: [['saboteur', 6, 1.8, 4]] }, 14,
+        { wave: 15, add: [['colossus', 2, 12, 22], ['saboteur', 4, 2, 10]] },
       ],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
       challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
@@ -101,6 +105,14 @@ export const CHAPTER_2B = {
           text: 'Der Vorposten ist ein kleines zweites HQ mit eigenem Lager. Sein Netz ist klein, du kannst es ausbauen wie ein Depot.',
           tipHead: 'So geht’s:',
           tip: 'Die Gegner kommen zuerst am Vorposten vorbei. Baue dort Sägewerk, Werkstatt und Armbrüste. Verbinde beide Netze, wenn du Erz und Kohle zusammenbringen willst.',
+        },
+        {
+          // SL-052 probe: the first net enemy.
+          id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
+          title: 'Neu: Saboteur', icon: 'depot',
+          text: 'Der Saboteur greift dein Netz an. Er hält an der ersten Depot-Verbindung nahe am Pfad und kappt sie für 30 s. Ein violetter Ring zeigt vorher, welche.',
+          tipHead: 'So geht’s:',
+          tip: 'Baue einen Turm dort, wo eine Verbindung den Pfad kreuzt. Der Saboteur steht still, während er arbeitet.',
         },
       ],
     },
@@ -211,6 +223,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first crossbow.', title: 'New: Outpost',
         text: 'The outpost is a small second HQ with its own store. Its network is small; you can upgrade it like a depot.',
         tipHead: 'How to:', tip: 'The enemies pass the outpost first. Build a sawmill, a workshop and crossbows there. Link both networks if you want to bring ore and coal together.',
+      }, {
+        locked: 'Comes after wave 6.', title: 'New: Saboteur',
+        text: 'The saboteur attacks your network. It stops at the first depot link near the path and cuts it for 30 s. A violet ring shows which one first.',
+        tipHead: 'How to:', tip: 'Build a tower where a link crosses the path. The saboteur stands still while it works.',
       }],
     },
   },

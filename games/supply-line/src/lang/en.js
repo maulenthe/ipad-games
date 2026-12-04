@@ -169,6 +169,7 @@ export const EN = {
       colossus: { name: 'Steam colossus', hint: 'Boss: huge, armor 4, costs 5 lives. Releases 12 swarms when it dies.' },
       leviathan: { name: 'Iron leviathan', hint: 'Final boss: armor 6, costs 10 lives. Releases 24 swarms and 4 armored beetles when it dies.' },
       beetle: { name: 'Armored beetle', plural: 'Armored beetles', hint: 'Armor: −4 damage per hit. Costs 2 lives.' },
+      saboteur: { name: 'Saboteur', plural: 'Saboteurs', hint: 'Stops at a depot link near the path and cuts it for 30 s.' },
     },
     // Warnings on the map (hints.js shortDry, banner „Front bricht“).
     dryWarning: { one: { crossbow: 'One crossbow', mortar: 'One mortar', flamer: 'One flamethrower', tesla: 'One tesla coil' } },
@@ -226,6 +227,7 @@ export const EN = {
           { text: 'Build crossbows with “Pierce” or mortars with “Heavy calibre” and keep the ammo full.', short: 'build “Pierce” or “Heavy calibre”' },
           { text: 'Build crossbows with “Pierce” and keep the ammo full.', short: 'build crossbows with “Pierce”' },
         ],
+        saboteur: [{ text: 'Build a tower where a depot link crosses the path.', short: 'tower at the crossing' }],
         leviathan: [
           { text: 'Build mortars with “Heavy calibre” and tesla coils and keep all ammo full.', short: 'build “Heavy calibre” and tesla coils' },
           { text: 'Build mortars with “Heavy calibre” and keep all ammo full.', short: 'build mortars with “Heavy calibre”' },
@@ -234,7 +236,7 @@ export const EN = {
         ],
       },
     },
-    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', leak: 'costs {n} ♥', plain: 'standard enemy' } },
+    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', cut: 'cuts a link', leak: 'costs {n} ♥', plain: 'standard enemy' } },
     // Plural names in build advice („+3 Sägewerke“, sim/supply.js fixPart).
     supply: { plural: { sawmill: 'Sawmills', boltshop: 'Workshops', mine: 'Mines', colliery: 'Collieries', smelter: 'Smelters',
       foundry: 'Foundries', pump: 'Pumps', refinery: 'Refineries', coppermine: 'Copper mines', winder: 'Coil works' } },
@@ -931,6 +933,8 @@ export const EN = {
     'Das ist der einzige Weg – sonst fällt ein Depot aus dem Netz': 'This is the only way – a depot would drop out of the network',
     'Verbindung frei': 'Link open',
     'Verbindung gesperrt': 'Link locked',
+    'gekappt · {n} s': 'cut · {n} s',
+    'Ein Saboteur hat eine Verbindung gekappt. Sie trägt {n} s lang nichts.': 'A saboteur cut a link. It carries nothing for {n} s.',
     'Verbindung gesperrt – hier lief zuletzt nichts, die Sperre ändert gerade nichts': 'Link locked – nothing ran here lately, the lock changes nothing right now',
     'Umweg +1 Depot': 'detour +1 depot',
     'Umweg +{n} Depots': 'detour +{n} depots',

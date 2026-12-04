@@ -15,6 +15,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Eisenkessel | Iron Cauldron |
 | Ausgeschöpft | Worked Out |
 | Vorposten (Karte 9 und Gebäude: zweites, kleines HQ) | Outpost |
+| Saboteur (Netz-Gegner, Probe Karte 9) | Saboteur |
 | Leicht / Normal / Eisern | Easy / Normal / Iron |
 | Supply Line (Titel) | Supply Line |
 | Armbrust / Dampfmörser (Mörser) / Flammenwerfer (Flamme) / Tesla-Spule (Tesla) | Crossbow / Steam mortar (Mortar) / Flamethrower (Flame) / Tesla coil (Tesla) |
@@ -149,6 +150,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Heiler** | Healer | Gegner, der andere Gegner in seiner Nähe heilt (nicht sich selbst). | Sanitäter |
 | **Flieger** | Flyer | Gegner in der Luft. Mörser, Minen, Flammen und Brandpfützen treffen ihn nicht. | Flugzeug, Luftgegner |
 | **Schild** | Shield | Schluckt Schaden, bevor ein Schildträger Leben verliert. Panzerung gilt nicht für den Schild. | Barriere |
+| **gekappt** | cut | Eine Verbindung, die ein Saboteur unterbrochen hat. Sie trägt eine feste Zeit lang nichts, danach geht sie von selbst wieder. Nicht: gesperrt (das macht der Spieler). | zerstört, kaputt |
 | **Panzerung** | Armor | Wird von jedem Treffer abgezogen (Panzerkäfer: 4). Mindestens 1 Schaden kommt immer durch. | Rüstung |
 | **Leben** | Lives | Ein Gegner am Pfadende kostet Leben (Panzerkäfer: 2, sonst 1). Bei 0 Leben ist die Partie verloren. | HP (für den Spieler) |
 | **Ohne Verlust** | Flawless | Welle, in der kein Gegner das Tor erreicht hat. Ab 2 Wellen in Folge zeigt die Bilanz die Serie („✓ 3 ohne Verlust“). | fehlerfrei, perfekt |

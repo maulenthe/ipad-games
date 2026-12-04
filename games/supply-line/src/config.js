@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.110.0',
+  version: '0.111.0',
 };
 
 export const CONFIG = {
@@ -253,6 +253,12 @@ export const CONFIG = {
     colossus: { name: 'Dampfkoloss', hp: 220, speed: 0.55, gold: 120, leak: 5, radius: 0.62, armor: 4, boss: true, spawnOnDeath: [['swarm', 12]], hint: 'Boss: riesig, Panzerung 4, kostet 5 Leben. Lässt beim Tod 12 Schwärme frei.' },
     leviathan: { name: 'Eiserner Leviathan', hp: 450, speed: 0.45, gold: 300, leak: 10, radius: 0.78, armor: 6, boss: true, spawnOnDeath: [['swarm', 24], ['beetle', 4]], hint: 'Endboss: Panzerung 6, kostet 10 Leben. Lässt beim Tod 24 Schwärme und 4 Panzerkäfer frei.' },
     beetle: { name: 'Panzerkäfer', hp: 30, speed: 0.95, gold: 7, leak: 2, radius: 0.33, armor: 4, plural: 'Panzerkäfer', hint: 'Panzerung: −4 Schaden pro Treffer. Kostet 2 Leben.' },
+    // SL-052 net enemy (probe, map 9): stops at the first depot link within `reach` tiles of its path, works `work` s,
+    // then the link carries nothing for `cut` s (sim/sabotage.js). scanStep: tiles between the points of the target
+    // preview along its path. Only in the waves of a map that lists it.
+    saboteur: { name: 'Saboteur', hp: 34, speed: 1.3, gold: 5, leak: 1, radius: 0.27, plural: 'Saboteure',
+      saboteur: { reach: 1.0, work: 2.5, cut: 30, scanStep: 0.5 },
+      hint: 'Hält an einer Depot-Verbindung nahe am Pfad und kappt sie für 30 s.' },
   },
   combat: {
     minDamage: 1, // armour never blocks a hit completely
@@ -750,7 +756,7 @@ export const CONFIG = {
     // names the problem and the place (Tap = Zeigen) – the supply puzzle is the player's decision (Grundsatz 2).
     adviceOn: ['easy'],
     // Clean-Pass 2026-12-03 (QA): a new enemy type gets one line under its row (traits from its values + counter).
-    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', leak: 'kostet {n} ♥', plain: 'Standardgegner' } },
+    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', cut: 'kappt eine Verbindung', leak: 'kostet {n} ♥', plain: 'Standardgegner' } },
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.
@@ -837,6 +843,7 @@ export const CONFIG = {
         { needs: ['mortar'], text: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.', short: 'baue „Durchschlag“ oder „Großkaliber“' },
         { text: 'Baue Armbrüste mit „Durchschlag“ und halte die Munition voll.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
+      saboteur: [{ text: 'Baue einen Turm dort, wo eine Depot-Verbindung den Pfad kreuzt.', short: 'Turm an die Kreuzung' }],
       leviathan: [
         { needs: ['mortar', 'tesla'], text: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.', short: 'baue „Großkaliber“ und Tesla-Spulen' },
         { needs: ['mortar'], text: 'Baue Mörser mit „Großkaliber“ und halte alle Munition voll.', short: 'baue Mörser mit „Großkaliber“' },

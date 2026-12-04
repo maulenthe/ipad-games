@@ -44,12 +44,12 @@ export function getNetwork(state) {
  * `extra` = { id, type, col, row, level }.
  */
 export function networkWith(state, extra) {
-  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId, locks: state.locks });
+  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId, locks: state.locks, cuts: state.cuts });
 }
 
 /** SL-050 (QA 03.12.): network as it would be with other locked links (lock preview, never stored). */
 export function networkWithLocks(state, locks) {
-  return buildNetwork({ buildings: state.buildings, netRev: -1, mapId: state.mapId, locks });
+  return buildNetwork({ buildings: state.buildings, netRev: -1, mapId: state.mapId, locks, cuts: state.cuts });
 }
 
 /** SL-050: where the lock chip of a link sits, in tile units (QA 03.12.: off buildings, see linkSpot). */
@@ -128,8 +128,9 @@ function buildNetwork(state) {
       if (!(d <= Math.max(nodes[i].r, nodes[j].r) + 1e-9 && clear(nodes[i].c, nodes[j].c))) continue;
       const key = linkKey(nodes[i].b.id, nodes[j].b.id);
       const locked = locks.has(key);
-      pairs.push({ i, j, key, locked });
-      if (!locked) { adj[i].push(j); adj[j].push(i); }
+      const cut = (state.cuts?.[key] ?? 0) > 0; // SL-052: a saboteur cut this link for a while (sim/sabotage.js)
+      pairs.push({ i, j, key, locked, cut });
+      if (!locked && !cut) { adj[i].push(j); adj[j].push(i); }
     }
   }
   // Connected components of the HQs.
@@ -251,6 +252,6 @@ function buildNetwork(state) {
     detour,
     /** SL-050: links between depots (at least one end in the network): { a, b, key, locked }. */
     links: pairs.filter((p) => connected[p.i] || connected[p.j])
-      .map((p) => ({ a: nodes[p.i].b, b: nodes[p.j].b, key: p.key, locked: p.locked, spot: linkSpot(nodes[p.i].b, nodes[p.j].b, taken) })),
+      .map((p) => ({ a: nodes[p.i].b, b: nodes[p.j].b, key: p.key, locked: p.locked, cut: p.cut, spot: linkSpot(nodes[p.i].b, nodes[p.j].b, taken) })),
   };
 }
