@@ -133,6 +133,7 @@ export const THEME = {
   goods: {
     wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',
     grenades: '#5b6068', oil: '#1e1e22', fireoil: '#f08a3c', copper: '#c8743c', coils: '#e0a06a',
+    salt: '#ece6d6', acid: '#b5cf3c', // chain E (ART D3: the acid colour is the accent of the acid sprayer)
   },
   // Goods icons (src/icons.js) and carrier tokens on the map.
   icons: {
@@ -154,6 +155,9 @@ export const THEME = {
     pump: '#2b2a2e',
     tank: '#8a4a2a', // refinery / flamer fuel tank
     coil: '#e0a06a', // tesla winding
+    brine: '#3f7486', // saltworks pans (water)
+    brineEdge: '#5d93a3',
+    vat: '#2e3a2c', // acid works / acid sprayer bulb (dark glass)
   },
   enemies: {
     runner: { body: '#d9604c', core: '#f2a08f' },

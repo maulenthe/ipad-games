@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.129.0',
+  version: '0.130.0',
 };
 
 export const CONFIG = {
@@ -66,6 +66,7 @@ export const CONFIG = {
     // ART D2: flamer Inferno tanks glow 0.5 ↔ 0.8 in 1.2 s; tesla Gewitterturm spark arc every 2.5 s for 0.15 s, Überlast pulse.
     flamer: { glowLow: 0.5, glowHigh: 0.8, glowPeriod: 1.2 },
     tesla: { arcEvery: 2.5, arcTime: 0.15, pulse: 0.3 },
+    acid: { glowLow: 0.15, glowHigh: 0.35, glowPeriod: 1.6, bubbles: 0.7 }, // ART D3 tower E glow, acid works bubbles per s
     crossbow: { drumX: 0.2, fan: 14 * Math.PI / 180, bowWide: 0.055 }, // magazine/drum behind the string, path B II fan, path A bow
     mortarTop: { off: 0.12, hole: [0.14, 0.15, 0.16, 0.17], ring: 0.07, twinHole: 0.09, twinGap: 0.13 },
     bannerSeconds: 1.5,
@@ -538,11 +539,11 @@ export const CONFIG = {
       ],
     },
     // Chain E: salt and coal become acid ammunition on Salt Coast.
-    saline: { name: 'Saline', short: 'Saline', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainE', maps: ['salzkueste'], coastal: true,
+    saline: { name: 'Saline', short: 'Saline', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainE', maps: ['salzkueste', 'hafenfestung'], coastal: true,
       recipe: { in: {}, out: { salt: 1 }, time: 3 }, outCap: 6, hint: 'Am Wasser. 1 Salz pro 3 s' },
-    acidworks: { name: 'Säurewerk', short: 'Säurewerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainE', maps: ['salzkueste'],
+    acidworks: { name: 'Säurewerk', short: 'Säurewerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainE', maps: ['salzkueste', 'hafenfestung'],
       recipe: { in: { salt: 1, coal: 1 }, out: { acid: 4 }, time: 4 }, inCap: { salt: 4, coal: 4 }, outCap: 12, hint: '1 Salz + 1 Kohle → 4 Säure' },
-    acidSprayer: { name: 'Säurewerfer', short: 'Säure', size: 1, cost: 95, category: 'tuerme', tech: 'chainE', maps: ['salzkueste'],
+    acidSprayer: { name: 'Säurewerfer', short: 'Säure', size: 1, cost: 95, category: 'tuerme', tech: 'chainE', maps: ['salzkueste', 'hafenfestung'],
       tower: { range: 2.5, interval: 0.4, damage: 1, cone: 1.15, acidDps: 6, acidTime: 3, ammo: 'acid', ammoPerShot: 0.25, ground: true },
       inCap: { acid: 12 }, hint: '1 Säure pro 4 Stöße. Flächenschaden über Zeit; schwach gegen Panzerung',
       paths: [

@@ -147,7 +147,7 @@ export const CHAPTER_2B = {
   hafenfestung: {
     name: 'Hafenfestung',
     blurb: 'Das Finale von Kapitel II: Gegner landen an 3 Stegen, jede Front hat ihr eigenes Tor. Keine Front darf brechen.',
-    idea: 'Neu: Drei Fronten',
+    idea: 'Neu: Drei Fronten und Säure',
     biome: 'coast',
     cols: 40,
     rows: 27,
@@ -165,7 +165,7 @@ export const CHAPTER_2B = {
       { name: 'Südsteg', short: 'Süd', label: [3, 17.4] },
     ],
     resources: {
-      water: [[0, 0, 2, 27]],
+      water: [[0, 0, 2, 27], [2, 17, 12, 2]], // harbour canal (chain E): saltworks stand by the water
       forest: [[15, 11, 2, 2], [23, 11, 2, 2], [12, 2, 3, 1], [26, 23, 3, 1], [33, 3, 3, 2], [4, 5, 3, 2]],
       ore: [[19, 5, 2, 2]], // between the north lanes 4 and 7
       coal: [[19, 20, 2, 2]], // between the south lanes 19 and 22
@@ -177,11 +177,12 @@ export const CHAPTER_2B = {
       chainB: 'Erz liegt zwischen den Pfaden der Nordfront, Kohle zwischen den Pfaden der Südfront. Baue Depots nach Norden und nach Süden.',
       chainC: 'Die Ölquelle liegt rechts in der Mittelfront.',
       chainD: 'Kupfer liegt links am Hafen in der Mittelfront, Kohle im Süden.',
+      chainE: 'Salz gibt es am Hafenkanal links unter dem HQ, Kohle im Süden.',
     },
     wonTip: 'Die Hafenfestung hält. Alle drei Fronten stehen – Kapitel II ist gewonnen.',
     campaign: {
       hp: 0.85,
-      startTech: ['chainC', 'chainD', 'chainB'],
+      startTech: ['chainC', 'chainD', 'chainB', 'chainE'],
       // Boss waves 10, 13 and 15: the group index picks the front (waves.js routeOf, group g → front g mod 3),
       // so the Dampfkoloss of wave 10 takes the middle front past the HQ, the one of wave 13 the middle front too.
       // Probe „Feindlicher Tross“ (04.12.): a supply wagon in waves 4 (north), 8 (south) and two in 12 (north, middle).
@@ -218,6 +219,14 @@ export const CHAPTER_2B = {
           text: 'Auch der Gegner hat Nachschub. Ein langsamer Trosswagen fährt mit manchen Wellen. Er kostet kein ♥. Kommt er durch, hat die nächste Welle +10 % Lebenspunkte. Fällt er, bekommst du Gold und 15 Bolzen ins HQ, und die nächste Welle hat −10 %.',
           tipHead: 'So geht’s:',
           tip: 'Stelle Türme am Pfadende auf „Stärkster“. Dann schießen sie auf den Wagen, aber weniger auf die Läufer.',
+        },
+        {
+          // Kette E im Finale (04.12.): salt only by the water (harbour canal or harbour), coal from the south front.
+          id: 'acid', opens: ['saline', 'acidworks', 'acidSprayer'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
+          title: 'Neu: Säure am Hafenkanal', icon: 'acidSprayer',
+          text: 'Kette E ist frei. Die Saline steht nur am Wasser: am Hafenkanal links unter dem HQ oder am Hafen. Das Säurewerk macht aus Salz und Kohle Säure. Die Kohle liegt im Süden.',
+          tipHead: 'So geht’s:',
+          tip: 'Der Säurewerfer ätzt eine ganze Gruppe. Stelle ihn zwischen die zwei Pfade einer Front, dann trifft er beide. Gegen Panzer und Bosse hilft er wenig.',
         },
       ],
     },
@@ -280,7 +289,7 @@ export const CHAPTER_2B_EN = {
   hafenfestung: {
     name: 'Harbour Fortress',
     blurb: 'The finale of Chapter II: enemies land at 3 piers, every front has its own gate. No front may break.',
-    idea: 'New: Three fronts',
+    idea: 'New: Three fronts and acid',
     gateNames: ['North gate', 'Middle gate', 'South gate'],
     piers: [{ name: 'North pier', short: 'North' }, { name: 'Middle pier', short: 'Middle' }, { name: 'South pier', short: 'South' }],
     where: {
@@ -288,6 +297,7 @@ export const CHAPTER_2B_EN = {
       chainB: 'Ore lies between the paths of the north front, coal between the paths of the south front. Build depots north and south.',
       chainC: 'The oil well lies on the right inside the middle front.',
       chainD: 'Copper lies on the left at the harbour inside the middle front, coal in the south.',
+      chainE: 'Salt comes from the harbour canal below left of the HQ, coal from the south.',
     },
     wonTip: 'The Harbour Fortress holds. All three fronts stand – Chapter II is won.',
     campaign: {
@@ -303,6 +313,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes after wave 3.', title: 'Trial: Enemy supply',
         text: 'The enemy has supplies too. A slow supply wagon rides with some waves. It costs no ♥. If it gets through, the next wave has +10 % HP. If it falls, you get gold and 15 bolts in the HQ, and the next wave has −10 %.',
         tipHead: 'How to:', tip: 'Set towers near the path end to “Strongest”. They shoot at the wagon then, but less at the runners.',
+      }, {
+        locked: 'Comes after wave 2.', title: 'New: Acid at the harbour canal',
+        text: 'Chain E is open. The saltworks stands only by the water: at the harbour canal below left of the HQ or at the harbour. The acid works turns salt and coal into acid. Coal lies in the south.',
+        tipHead: 'How to:', tip: 'The acid sprayer corrodes a whole group. Place it between the two paths of one front, then it hits both. It does little against armour and bosses.',
       }],
     },
   },

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.130.0 – 2026-12-04 · Hafenfestung: Säure am Hafenkanal, Säurewerfer mit Charakter
+- **Das Finale von Kapitel II bringt Kette E.** Nach Welle 2 öffnet eine Lernkarte Saline, Säurewerk und Säurewerfer. Damit hast du auf der Hafenfestung alle fünf Ketten.
+- **Neuer Hafenkanal:** Links unter dem HQ führt ein Kanal vom Hafen ins Land. Die Saline steht nur am Wasser: am Ende des Kanals (nah am Netz) oder ganz im Westen am Hafen. Die Kohle für das Säurewerk kommt aus dem Süden. Du entscheidest, ob sich die Kette lohnt oder ob du das Gold in Armbrüste und Mörser steckst.
+- Tipp der Lernkarte: Stelle den Säurewerfer zwischen die zwei Pfade einer Front, dann ätzt er beide.
+- **Der Säurewerfer hat jetzt ein eigenes Gesicht:** Sechseck-Sockel (die vier Türme aus Kapitel I sind rund) mit denselben Stufen wie alle Türme – Messing-Ring, Zahnkranz, Signallampe. Pfad „Ätzung“ macht den Glaskolben größer, gibt ihm Messing-Bänder und lässt die Säure leuchten. Pfad „Düse“ verlängert das Rohr, macht den Sprühkopf breit und gibt ihm zuletzt zwei Köpfe.
+- **Saline und Säurewerk sind neu gezeichnet:** vier Salzbecken mit Salzhaufen (ein Haufen je 2 Salz im Lager), ein Säurewerk mit Glaskessel; der Säurestand zeigt den Vorrat, Blasen steigen, solange es arbeitet.
+- Salz und Säure haben eigene Farben auf Trägern und Munitionsbalken.
+
 ## v0.129.0 – 2026-12-04 · Bergpass: Steigung als echte Wahl (Codex #99)
 - **Bergpass: Die Steigung ist eine echte Wahl.** Ein breites Felsband liegt jetzt quer über der Karte zwischen HQ und Erz. Jede Verbindung über das Band liefert 40 % weniger. Du wählst: Umweg, Depot oben am Hang oder Seilbahn.
 - Die Seilbahn zählt jetzt zur Herausforderung „höchstens 4 Depots“.

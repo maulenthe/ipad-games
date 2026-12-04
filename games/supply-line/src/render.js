@@ -1,4 +1,3 @@
-import { drawAcidBuilding } from './acidview.js';
 import { drawSlopes } from './slopeview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
@@ -77,25 +76,47 @@ let socketLamp = THEME.biomes.coal.light.glow;
  * 0 plain plate (radius r0), I + brass ring, II brass gear with 8 teeth, III larger gear + signal lamp at 4 o'clock
  * in the net light colour of the biome. The weapon on top shows the path (D2). Returns the plate radius.
  */
-function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4) {
+/** Socket outline: a circle (sides 0) or a regular polygon with a corner at 3 o'clock (ART D3: 6 = tower E). */
+function socketPath(ctx, cx, cy, r, sides) {
+  ctx.beginPath();
+  if (!sides) { ctx.arc(cx, cy, r, 0, TAU); return; }
+  for (let i = 0; i < sides; i++) {
+    const a = (i * TAU) / sides;
+    if (i) ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    else ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+  }
+  ctx.closePath();
+}
+
+/**
+ * ART D1 (Art 04.12.): the socket shows how far a tower is upgraded – the highest stage of its two paths.
+ * 0 plain plate (radius r0), I + brass ring, II brass gear with 8 teeth, III larger gear + signal lamp at 4 o'clock
+ * in the net light colour of the biome. The weapon on top shows the path (D2). Returns the plate radius.
+ * ART D3: `sides` 6 = hexagon socket of tower E (same stage rule; the teeth stand on the 6 edges).
+ */
+function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
   const stage = Math.max(ups[0], ups[1]);
   const S = THEME.socket;
   const outer = s * (stage >= 3 ? 0.45 : 0.42);
   const r = stage >= 2 ? outer - s * 0.06 : s * r0;
+  // A polygon gets the plate radius as its inner radius (apothem), so its edges sit where the circle would.
+  const corner = sides ? r / Math.cos(Math.PI / sides) : r;
   ctx.fillStyle = stage >= 2 ? S.gearPlate : S.plate;
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+  socketPath(ctx, cx, cy, corner, sides); ctx.fill();
   ctx.strokeStyle = S.rim; ctx.lineWidth = Math.max(1, s * 0.04); ctx.stroke();
   if (stage >= 2) {
-    // 8 brass teeth (0.10 wide, 0.06 deep) standing on the rim – a gear crown, drawn over the rim so they attach.
-    const half = (s * 0.05) / outer;
+    // brass teeth (0.10 wide, 0.06 deep) standing on the rim – 8 on a circle, one per edge on a polygon.
+    const n = sides || 8;
+    const tip = outer;
+    const half = (s * 0.05) / tip;
     const foot = r - s * 0.02;
     ctx.fillStyle = THEME.brass;
     ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i + 0.5) * (TAU / 8);
+    for (let i = 0; i < n; i++) {
+      const a = (i + 0.5) * (TAU / n);
       ctx.moveTo(cx + Math.cos(a - half * 1.2) * foot, cy + Math.sin(a - half * 1.2) * foot);
-      ctx.lineTo(cx + Math.cos(a - half) * outer, cy + Math.sin(a - half) * outer);
-      ctx.lineTo(cx + Math.cos(a + half) * outer, cy + Math.sin(a + half) * outer);
+      ctx.lineTo(cx + Math.cos(a - half) * tip, cy + Math.sin(a - half) * tip);
+      ctx.lineTo(cx + Math.cos(a + half) * tip, cy + Math.sin(a + half) * tip);
       ctx.lineTo(cx + Math.cos(a + half * 1.2) * foot, cy + Math.sin(a + half * 1.2) * foot);
       ctx.closePath();
     }
@@ -104,7 +125,7 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4) {
   if (stage >= 1) {
     ctx.strokeStyle = THEME.brass;
     ctx.lineWidth = Math.max(1, s * 0.04);
-    ctx.beginPath(); ctx.arc(cx, cy, r - s * 0.04, 0, TAU); ctx.stroke();
+    socketPath(ctx, cx, cy, corner - s * 0.04 / (sides ? Math.cos(Math.PI / sides) : 1), sides); ctx.stroke();
   }
   if (stage >= 3) {
     const lx = cx + Math.cos(Math.PI / 6) * (r - s * 0.02);
@@ -122,7 +143,6 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4) {
 }
 
 export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = null) {
-  if (drawAcidBuilding(ctx, type, x, y, s)) return;
   const m = s * 0.1;
   const cx = x + s / 2;
   const cy = y + s / 2;
@@ -664,6 +684,117 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.fillStyle = THEME.bolt;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.04, 0, TAU); ctx.fill();
       ctx.globalAlpha /= glow || 1;
+      break;
+    }
+    case 'saline': {
+      // Chain E: evaporation pans by the water – 2 × 2 shallow brine pans in a wooden frame, salt heaps on the
+      // pans (one heap per 2 salt in stock, at least the pans); the brine shimmers while the works runs.
+      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R * 0.6, THEME.buildings.wood, THEME.outline);
+      const pw = (s - 2 * m - s * 0.12) / 2;
+      const ph = (s - 3 * m - s * 0.12) / 2;
+      const heaps = b ? Math.min(4, Math.ceil((b.output?.salt ?? 0) / 2)) : 2;
+      const shimmer = b && b.working ? (time * 0.5) % 1 : 0.5;
+      for (let i = 0; i < 4; i++) {
+        const px = x + m + s * 0.04 + (i % 2) * (pw + s * 0.04);
+        const py = y + m * 2 + s * 0.04 + Math.floor(i / 2) * (ph + s * 0.04);
+        ctx.fillStyle = THEME.buildings.brine;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.fillStyle = THEME.buildings.brineEdge;
+        ctx.fillRect(px + pw * 0.15, py + ph * (0.2 + 0.6 * ((shimmer + i * 0.25) % 1)), pw * 0.7, Math.max(1, s * 0.02));
+        if (i < heaps) {
+          ctx.fillStyle = THEME.goods.salt;
+          ctx.beginPath();
+          ctx.moveTo(px + pw * 0.2, py + ph * 0.85); ctx.lineTo(px + pw * 0.5, py + ph * 0.3); ctx.lineTo(px + pw * 0.8, py + ph * 0.85);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      break;
+    }
+    case 'acidworks': {
+      // Chain E: low hall with a chimney and a tall dark-glass vat; the acid level shows the stock, bubbles rise
+      // while it works (salt + coal → acid).
+      roundBox(ctx, x + m, y + s * 0.4, s - 2 * m, s * 0.48, R, THEME.steelDark, THEME.outline);
+      chimney(ctx, x + s * 0.18, y + s * 0.16, s);
+      ctx.fillStyle = THEME.goods.salt;
+      ctx.fillRect(x + s * 0.16, y + s * 0.56, s * 0.1, s * 0.1);
+      ctx.fillStyle = THEME.goods.coal;
+      ctx.fillRect(x + s * 0.3, y + s * 0.56, s * 0.1, s * 0.1);
+      const vx = x + s * 0.5;
+      const vy = y + s * 0.12;
+      const vw = s * 0.32;
+      const vh = s * 0.72;
+      ctx.fillStyle = THEME.buildings.vat;
+      ctx.beginPath(); ctx.roundRect(vx, vy, vw, vh, vw / 2); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = Math.max(1, s * 0.03); ctx.stroke();
+      const level = b ? Math.min(1, (b.output?.acid ?? 0) / (CONFIG.buildings.acidworks.outCap || 1)) : 0.6;
+      const lh = (vh - s * 0.1) * (0.25 + 0.75 * level);
+      ctx.fillStyle = THEME.goods.acid;
+      ctx.beginPath(); ctx.roundRect(vx + s * 0.05, vy + vh - s * 0.05 - lh, vw - s * 0.1, lh, (vw - s * 0.1) / 2); ctx.fill();
+      if (b && b.working) {
+        ctx.fillStyle = THEME.buildings.vat;
+        for (let i = 0; i < 3; i++) {
+          const k = (time * CONFIG.anim.acid.bubbles + i / 3) % 1;
+          ctx.beginPath(); ctx.arc(vx + vw * (0.35 + 0.15 * i), vy + vh - s * 0.08 - k * lh * 0.8, s * 0.025, 0, TAU); ctx.fill();
+        }
+      }
+      ctx.fillStyle = THEME.brass;
+      for (const fy of [0.3, 0.62]) ctx.fillRect(vx - s * 0.02, vy + vh * fy, vw + s * 0.04, s * 0.03);
+      break;
+    }
+    case 'acidSprayer': {
+      // Tower E (ART D3): hexagon socket (stage), a dark-glass bulb with acid (path A) and a fan nozzle (path B).
+      const a = aim ?? (b ? b.aim : -Math.PI / 2);
+      const ups = b?.ups ?? [0, 0];
+      towerSocket(ctx, cx, cy, s, ups, 0.4, 6);
+      const A = CONFIG.anim.acid;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+      // path B (Düse): I longer pipe, II wide fan head, III twin fan heads (Küstennebel). Tip ≤ 0.5 tiles.
+      const reach = ups[1] >= 1 ? 0.44 : 0.36;
+      const fan = ups[1] >= 2 ? 0.1 : 0.06;
+      const heads = ups[1] >= 3 ? [-0.08, 0.08] : [0];
+      for (const off of heads) {
+        ctx.fillStyle = THEME.steelLight;
+        ctx.fillRect(0, s * (off - 0.03), s * (reach - 0.08), s * 0.06);
+        ctx.fillStyle = THEME.brass;
+        ctx.beginPath();
+        ctx.moveTo(s * (reach - 0.1), s * (off - 0.035)); ctx.lineTo(s * reach, s * (off - fan));
+        ctx.lineTo(s * reach, s * (off + fan)); ctx.lineTo(s * (reach - 0.1), s * (off + 0.035));
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = THEME.goods.acid; // ART D3: the colour of the ammunition as one accent at the weapon
+        ctx.fillRect(s * (reach - 0.025), s * (off - fan), s * 0.025, s * fan * 2);
+      }
+      // path A (Ätzung): I bigger bulb, II two brass bands, III the acid glows (only with acid in the magazine).
+      const br = s * (ups[0] >= 1 ? 0.19 : 0.16);
+      const bx = -s * 0.12;
+      const fill = b ? Math.min(1, (b.input?.acid ?? 0) / (CONFIG.buildings.acidSprayer.inCap.acid || 1)) : 0.7;
+      if (ups[0] >= 3 && fill > 0) {
+        const a0 = ctx.globalAlpha;
+        ctx.globalAlpha = a0 * (A.glowLow + (A.glowHigh - A.glowLow) * (0.5 + 0.5 * Math.sin((time * TAU) / A.glowPeriod)));
+        ctx.fillStyle = THEME.goods.acid;
+        ctx.beginPath(); ctx.arc(bx, 0, br * 1.35, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a0;
+      }
+      ctx.fillStyle = THEME.buildings.vat;
+      ctx.beginPath(); ctx.arc(bx, 0, br, 0, TAU); ctx.fill();
+      ctx.strokeStyle = THEME.outline; ctx.lineWidth = Math.max(1, s * 0.02); ctx.stroke();
+      if (fill > 0) {
+        ctx.fillStyle = THEME.goods.acid;
+        ctx.beginPath(); ctx.arc(bx, 0, br * (0.35 + 0.45 * fill), 0, TAU); ctx.fill();
+      }
+      if (ups[0] >= 2) {
+        ctx.strokeStyle = THEME.brass; ctx.lineWidth = Math.max(1, s * 0.03);
+        ctx.beginPath();
+        for (const k of [-0.45, 0.45]) {
+          const h = Math.sqrt(1 - k * k) * br;
+          ctx.moveTo(bx + k * br, -h); ctx.lineTo(bx + k * br, h);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.06, 0, TAU); ctx.fill();
       break;
     }
     case 'signal': {

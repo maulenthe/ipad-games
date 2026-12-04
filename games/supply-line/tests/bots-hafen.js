@@ -46,3 +46,9 @@ export const FORT_H = [...OPENING,
 // ALL_H without the extra towers for the south front: still wins, but the south gate loses too much.
 const without = (list, rm) => list.filter((o) => !rm.some((r) => r[0] === o[0] && r[1] === o[1] && r[2] === o[2]));
 export const THIN_SOUTH_H = without(ALL_H, [['mortar', 17, 18], ['crossbow', 21, 18], ['crossbow', 21, 17]]);
+
+// Chain E in the finale (04.12.): the late towers of ALL_H go into acid instead – salt at the harbour canal (one depot
+// west of the south depot), coal from the south, acid sprayers between the two paths of the south and the north front.
+export const ACID_H = [...ALL_H.slice(0, ALL_H.length - 4),
+  ['depot', 16, 15], ['saline', 14, 17], ['colliery', 19, 21], ['acidworks', 15, 17],
+  ['acidSprayer', 18, 20], ['acidSprayer', 18, 6], ['acidSprayer', 21, 20]];
