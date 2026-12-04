@@ -140,6 +140,7 @@ export function drawWinterTracks(g, lines, T, path) {
 export function drawWinterStatic(g, map, T, ground, open = false) {
   drawFences(g, map, T);
   drawLoco(g, map, T);
+  if (map.slopes?.length) drawGlacier(g, map, T, ground); // map 13 „Gletscher“: the slope is a glacier
   const I = W.ice;
   const ice = [];
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (isIce(map, c, r)) ice.push(c, r);
@@ -147,6 +148,73 @@ export function drawWinterStatic(g, map, T, ground, open = false) {
   if (open) drawFloes(g, ice, T); // map 12 „Eisgang“: the ice broke – open water with floes
   else drawIce(g, map, ice, T, I);
   drawShoreBand(g, map, ice, T, ground);
+}
+
+/**
+ * Crevasses of a glacier block (2 × 2 tiles at c0, r0): a short zigzag across the slope, on about `share` of the
+ * blocks, or null. Points in tile units. Stable per map (tileNoise).
+ */
+export function crevasseOf(c0, r0, share = W.glacier.share) {
+  if (tileNoise(c0, r0, 81) >= share) return null;
+  const x = c0 + 0.3 + tileNoise(c0, r0, 82) * 1.2;
+  const y = r0 + 0.4 + tileNoise(c0, r0, 83) * 1.2;
+  const len = W.glacier.len[0] + tileNoise(c0, r0, 84) * (W.glacier.len[1] - W.glacier.len[0]);
+  const pts = [];
+  for (let k = 0; k <= 3; k++) pts.push([x + (len * k) / 3, y + (k % 2 ? -0.08 : 0.08) - (len * k) / 9]);
+  return pts;
+}
+
+/**
+ * Glacier (map 13, ART B3 in the winter palette): the slope tiles get a pale ice tint, crevasses with a light
+ * edge and a ragged snow band where the ice meets flat ground. The slope hatching (slopeview.js) stays visible.
+ */
+function drawGlacier(g, map, T, ground) {
+  const G = W.glacier;
+  const on = (c, r) => map.slopes.some(([a, b, w, h]) => c >= a && c < a + w && r >= b && r < b + h);
+  const free = (c, r) => on(c, r) && map.terrainAt(c, r) !== TERRAIN.path;
+  g.save();
+  g.globalAlpha = G.alpha;
+  g.fillStyle = G.fill;
+  for (const [a, b, w, h] of map.slopes) {
+    for (let r = b; r < b + h; r++) for (let c = a; c < a + w; c++) if (free(c, r)) g.fillRect(c * T, r * T, T, T);
+  }
+  g.globalAlpha = 1;
+  g.lineWidth = 1;
+  for (const [color, off] of [[G.crackLight, 1], [G.crack, 0]]) {
+    g.strokeStyle = color;
+    g.beginPath();
+    for (const [a, b, w, h] of map.slopes) {
+      for (let r0 = b; r0 < b + h; r0 += 2) {
+        for (let c0 = a; c0 < a + w; c0 += 2) {
+          const pts = crevasseOf(c0, r0);
+          if (!pts || !free(Math.floor(pts[0][0]), Math.floor(pts[0][1]))) continue;
+          g.moveTo(pts[0][0] * T + off, pts[0][1] * T + off);
+          for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0] * T + off, pts[k][1] * T + off);
+        }
+      }
+    }
+    g.stroke();
+  }
+  // Snow band on the flat side of every glacier edge (same shape as the shore band).
+  const color = mixHex(ground, W.band.color, G.edgeA);
+  const flat = (c, r) => { const t = map.terrainAt(c, r); return t !== -1 && t !== TERRAIN.path && !on(c, r); };
+  g.beginPath();
+  for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (!on(c, r)) g.rect(c * T, r * T, T, T);
+  g.clip();
+  for (const [a, b, w, h] of map.slopes) {
+    for (let r = b; r < b + h; r++) {
+      for (let c = a; c < a + w; c++) {
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          if (!flat(c + dx, r + dy)) continue;
+          const x0 = dx === 1 ? c + 1 : c;
+          const y0 = dy === 1 ? r + 1 : r;
+          const pts = dx ? [[x0, r], [x0, r + 1]] : [[c, y0], [c + 1, y0]];
+          raggedBand(g, pts, T, G.edge, color, c * 0.53 + r * 0.29);
+        }
+      }
+    }
+  }
+  g.restore();
 }
 
 /** Map 12 after the thaw: a few floes (5-corner polygons, 0.2–0.35 tiles) on about `open.floes` of the water tiles. */

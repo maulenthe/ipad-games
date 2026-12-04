@@ -128,6 +128,81 @@ export const CHAPTER_3 = {
       ],
     },
   },
+  // Map 13: no new rule – the building blocks of chapters II and III meet. A glacier (slope, map 6) splits the map;
+  // the ore lies on the far side. Three ways lead there: over the glacier (cheap, carriers 40 % slower), a cableway
+  // (140 gold, fast, 2 deliveries per second) or through the flat valley beside the path – there saboteurs (map 9) cut
+  // every link within reach from wave 7. Flyers and airships need the flak (chain F, map 11); beetles need mortars.
+  // Iron is the stake on both sides: mortars, flak shells and the glacier crossing all hang on the ore.
+  gletscher: {
+    name: 'Gletscher',
+    blurb: 'Ein Gletscher trennt dein HQ vom Erz. Über das Eis ist es weit, durch das Tal kommen Saboteure.',
+    idea: 'Gletscher, Seilbahn und Saboteure',
+    biome: 'winter',
+    cols: 40,
+    rows: 26,
+    // The glacier: columns 18–21, rows 0–17. Row 18 is the flat valley between the ice and the south lane.
+    slopes: [[18, 0, 4, 18]],
+    path: [[41, 3], [30, 3], [30, 11], [35, 11], [35, 19], [7, 19], [7, 7], [-1, 7]],
+    hq: { col: 10, row: 15 },
+    camera: { col: 18, row: 13 },
+    resources: {
+      water: [[12, 9, 4, 3], [32, 14, 2, 3]], // a frozen tarn above the HQ, a pond inside the eastern loop
+      forest: [[8, 11, 2, 2], [12, 17, 2, 2], [3, 15, 3, 2], [16, 11, 2, 2], [25, 9, 2, 2], [36, 6, 3, 2], [13, 22, 3, 2]],
+      coal: [[13, 13, 2, 2]], // beside the HQ
+      // Only beyond the glacier. Over the ice: 2 depots after the first; through the valley: 4 depots; or one cableway
+      // at (15,16) beside the HQ (140 gold, 7 fields).
+      ore: [[22, 15, 2, 2]],
+      oil: [[37, 22, 2, 2]],
+      copper: [[2, 3, 2, 2]],
+    },
+    where: {
+      forest: 'neben dem HQ',
+      chainB: 'Kohle liegt rechts über dem HQ. Erz gibt es nur hinter dem Gletscher: darüber, mit der Seilbahn oder durch das Tal.',
+      chainC: 'Die Ölquelle liegt rechts unten am Rand.',
+      chainD: 'Kupfer liegt links oben. Die Wickelei braucht auch Kohle.',
+      chainF: 'Gas gibt es am Eis: am See über dem HQ oder am Teich in der rechten Schleife.',
+    },
+    wonTip: 'Der Gletscher hält. Dein Erz kommt über das Eis.',
+    campaign: {
+      hp: 0.85,
+      startTech: ['chainB', 'chainF'],
+      // Beetles (armour: mortars), flyers and airships (flak), saboteurs from wave 7 (they cut the valley links).
+      waves: [
+        1, 2, { wave: 3, add: [['flyer', 4, 0.6, 6]] }, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
+        { wave: 7, add: [['saboteur', 3, 2.5, 4]] }, { wave: 8, add: [['flyer', 10, 0.4, 6], ['beetle', 3, 2.4, 10]] },
+        { wave: 9, add: [['saboteur', 4, 2.2, 2]] }, { wave: 10, add: [['airship', 3, 4, 10]] },
+        { wave: 11, add: [['saboteur', 5, 2, 6], ['beetle', 4, 2.2, 8]] }, { wave: 12, add: [['flyer', 16, 0.3, 4], ['airship', 3, 4, 12]] },
+        { wave: 13, add: [['saboteur', 6, 1.8, 4]] }, { wave: 14, add: [['airship', 5, 3, 10], ['beetle', 5, 2, 12]] },
+        { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 4, 3, 16]] },
+      ],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      // Third star: few depots and cableways – one good crossing instead of three.
+      challenge: { kind: 'maxBuilt', type: 'depot', additionalTypes: ['cableway'], n: 6, plural: 'Depots und Seilbahnen' },
+      learn: [
+        {
+          id: 'glacier', opens: [], when: { built: 'crossbow' }, slopeFlash: true, locked: 'Kommt mit deiner ersten Armbrust.',
+          title: 'Gletscher', icon: 'depot',
+          text: 'Auf dem Gletscher laufen Träger 40 % langsamer; Verbindungen schaffen 40 % weniger. Das Erz liegt dahinter.',
+          tipHead: 'So geht’s:',
+          tip: 'Drei Wege: über das Eis (billig, langsam), mit der Seilbahn (teuer, schnell) oder durch das Tal (Saboteure).',
+        },
+        {
+          id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
+          title: 'Kette F und Flak', icon: 'flak',
+          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          tipHead: 'So geht’s:',
+          tip: 'Auch die Flak braucht Eisen. Ohne Erz von hinter dem Gletscher steht sie still.',
+        },
+        {
+          id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
+          title: 'Saboteure im Tal', icon: 'saboteur',
+          text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Ein violetter Ring zeigt, welche zuerst.',
+          tipHead: 'So geht’s:',
+          tip: 'Ein Weg durch das Tal braucht einen Turm an der Kreuzung. Über den Gletscher und mit der Seilbahn bist du sicher.',
+        },
+      ],
+    },
+  },
 };
 
 export const CHAPTER_3_EN = {
@@ -174,6 +249,35 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 3.', title: 'Chain F and flak',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
         tipHead: 'How to:', tip: 'The flak needs iron too. Without a way over the river it stands still after the ice breaks.',
+      }],
+    },
+  },
+  gletscher: {
+    name: 'Glacier',
+    blurb: 'A glacier lies between your HQ and the ore. The way over the ice is long, saboteurs come through the valley.',
+    idea: 'Glacier, cableway and saboteurs',
+    where: {
+      forest: 'next to the HQ',
+      chainB: 'Coal lies above right of the HQ. Ore lies only beyond the glacier: over it, by cableway or through the valley.',
+      chainC: 'The oil well lies bottom right at the edge.',
+      chainD: 'Copper lies top left. The coil works also needs coal.',
+      chainF: 'Gas comes from the ice: at the lake above the HQ or at the pond in the right loop.',
+    },
+    wonTip: 'The glacier holds. Your ore comes over the ice.',
+    campaign: {
+      challenge: { plural: 'depots and cableways' },
+      learn: [{
+        locked: 'Comes with your first crossbow.', title: 'Glacier',
+        text: 'On the glacier carriers move 40% slower; links carry 40% less. The ore lies beyond it.',
+        tipHead: 'How to:', tip: 'Three ways: over the ice (cheap, slow), by cableway (costly, fast) or through the valley (saboteurs).',
+      }, {
+        locked: 'Comes after wave 2.', title: 'Chain F and flak',
+        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
+        tipHead: 'How to:', tip: 'The flak needs iron too. Without ore from beyond the glacier it stands still.',
+      }, {
+        locked: 'Comes after wave 6.', title: 'Saboteurs in the valley',
+        text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. A violet ring shows which one first.',
+        tipHead: 'How to:', tip: 'A way through the valley needs a tower at the crossing. Over the glacier and by cableway you are safe.',
       }],
     },
   },

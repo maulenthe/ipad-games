@@ -11,12 +11,12 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Sprint bis So 06.12. (CEO 04.12., 20:45):** Nachtplan in `FEEDBACK.md`: Störsender-Probe fertig, Lese-Last senken, dann **Kapitel III Karte 12** (eine Winter-Regel, sonst nur Bausteine auf `main`). Keine neue Probe, bis der CEO am 05.12., 08:45 über die offenen Proben entscheidet. Danach ausrollen und Karten 13–15.
 > **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak mit Luftweg (K11 Frostsee), Eisgang (K12).
-> 1. ~~**SL-060 Kapitel III, Karte 12 „Eisgang“**~~ (v0.144.0, Probe: Das Eis bricht nach Welle 7). Nächstes: Karte 13 – nur Bausteine von `main` plus höchstens eine neue Regel, nach dem Ja.
+> 1. ~~**SL-060 Kapitel III, Karte 12 „Eisgang“**~~ (v0.144.0, Probe: Das Eis bricht nach Welle 7). ~~**SL-061 Karte 13 „Gletscher“**~~ (v0.147.0, keine neue Regel, keine Probe). Nächstes: Karte 14 – Bausteine plus höchstens eine Regel, nach dem Ja.
 > 2. ~~Restliche Probe-Ansichten in die Ebenen von `render.js`~~ (v0.146.1: `view.layers` towers/carts/smoke/foes/marks, `probeLayers` in `main.js`).
-> 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 13–15; Sturm bei Bosswellen (ART B3).
+> 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 14–15.
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
+> **Stand v0.147.0:** Karte 13 `gletscher` (`maps-chapter3.js`): `slopes` [[18,0,4,18]], Seilbahn und Kette F über `maps` in `config.js`, Saboteure ab Welle 7, Stern ≤ 6 Depots + Seilbahnen. Lernkarte `slopeFlash: true` (main.js, statt nur Bergpass). Ansicht: `winterview.js` `drawGlacier`/`crevasseOf`, `THEME.winterArt.glacier`. Bots `tests/bots-glacier.js` (ICE 18 ♥, CABLE 11 ♥, VALLEY 16 ♥ mit 15 Schnitten). Keine Migration.
 > **Stand v0.146.0:** Wetter (ART G-Kurzform) auf allen Biomen: `src/weatherview.js` (`createWeather`, `bandsAt`, `stormWave`, `flakeCounts`), `THEME.weather`; Sturm nur in Bosswellen (Winter); `drawSnowfall` mit `counts`/`streak`; „Wetter Aus“ schaltet auch Brandung und Wellen ab. Keine Migration.
-> **Stand v0.145.0:** Probe Luftweg (Frostsee): `CONFIG.maps.frostsee.airway` → `map.air`/`map.airRoute` (Index nach den Bodenrouten, `routeAt` in `sim/map.js`; `waves.js` schickt `air`-Gegner dorthin; keine Migration). Ansicht `src/airview.js` (`airLegs`, `drawAirway`, `THEME.airway`). Bots: FLAK_F Flak zuerst am Ufer (20,12), 14 ♥; CROSS_F 7 ♥. v0.144.1: Munitions-Zeile `src/ammosoon.js` (Träger fehlt oder Tiefpunkte fallen, 2 s stabil; `soonStep`). Nächster Punkt: Karte 13 nach der CEO-Entscheidung 05.12., 08:45.
 
 ## Später
 
@@ -44,6 +44,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SL-061 Kapitel III, Karte 13 „Gletscher“: drei Wege ans Erz (Eis, Seilbahn, Tal mit Saboteuren), Flak, Gletscher-Ansicht, Bots – v0.147.0
 - Probe Luftweg Frostsee (QA-Spaß Punkt 1): Flieger und Luftschiffe fliegen über den See, gestrichelte Linie mit Flieger-Rauten, Lernkarte, Bots – v0.145.0
 - QA-Fehler Frostsee: Munitions-Zeile nur bei echter Not (Träger fehlt oder Tiefpunkte fallen, 2 s stabil), Schritt „Baue … aus“ im Radius des Knotens (`ammosoon.js`) – v0.144.1
 - Probe Störsender lesbar (QA-Spaß Note 5): Funkloch-Streifen und Wege im Funkloch vor der Welle, Zeile mit „Zeigen ›“, Störsender größer mit Leuchtpunkt, Rat korrigiert – v0.140.0
