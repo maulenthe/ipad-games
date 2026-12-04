@@ -243,7 +243,10 @@ THEME.magazine = '#5b6068';
 // ART B2 (Art 04.12.): three features per biome at the edge of the field – coast: beach and surf, quay wall,
 // lighthouse; mountain: rock ridge, avalanche fence, peak. Sizes in tiles.
 THEME.coastArt = {
-  gravel: '#3a3a36', gravelW: 0.25, foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
+  // QA-Spaß 04.12.: beach 0.45 tiles (L* 32) with pebbles; water by depth (shallow L* 26 → open sea L* 12),
+  // fewer wave marks on deep water – the coast line reads at zoom 0.45.
+  gravel: '#4d4a42', gravelW: 0.45, pebble: '#6a665b', pebbles: 3, pebbleR: 0.035,
+  depth: ['#1d424b', '#18363f', '#132a33', '#0f222a'], deepMarks: 0.35, foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
   quay: '#5a5f66', quayW: 0.14, joint: '#1a1f1c', jointStep: 0.5, bollard: '#1a1f1c', bollardR: 0.04, bollardStep: 2,
   waveA: 0.10, waveW: 0.3,
   tower: { r: 0.35, red: '#e5604f', white: 'rgba(241,237,228,0.8)', lantern: 0.11, rim: '#1a1f1c' },

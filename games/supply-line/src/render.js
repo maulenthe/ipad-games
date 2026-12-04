@@ -1,5 +1,5 @@
 import { drawSlopes } from './slopeview.js';
-import { drawBiomeStatic, drawBiomeLive } from './biomeview.js';
+import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag } from './fxview.js';
@@ -1191,6 +1191,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   const g = c.getContext('2d');
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
   const biome = biomeOf(map.biome);
+  const depth = map.biome === 'coast' ? waterDepth(map) : null; // coast: shallow to open sea (biomeview.js)
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
   drawGroundPatches(g, map, T, unused, biome);
@@ -1204,7 +1205,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind)) continue;
-      g.fillStyle = (biome.terrain[kind] ?? THEME.terrain[kind])[0];
+      g.fillStyle = kind === 'water' && depth ? THEME.coastArt.depth[depth[r * map.cols + col] - 1] : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
   }
@@ -1222,7 +1223,10 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
         g.lineWidth = T * 0.04;
         g.lineCap = 'round';
         const off = r % 2 ? 0.25 : 0;
+        // Coast: open sea gets only a few marks (QA-Spaß 04.12.: no even grid of arcs).
+        const deep = depth && depth[r * map.cols + col] >= THEME.coastArt.depth.length - 1;
         for (const [ox, oy] of [[0.15 + off, 0.3], [0.45 + off, 0.72]]) {
+          if (deep && tileNoise(col, r, oy > 0.5 ? 8 : 9) > THEME.coastArt.deepMarks) continue;
           g.beginPath();
           g.moveTo(x + ox * T, y + oy * T);
           g.quadraticCurveTo(x + (ox + 0.1) * T, y + (oy - 0.08) * T, x + (ox + 0.2) * T, y + oy * T);

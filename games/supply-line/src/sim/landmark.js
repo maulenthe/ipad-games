@@ -51,8 +51,18 @@ function findPeak(map) {
   const L = CONFIG.landmark;
   const n = L.peak;
   const away = hqs(map);
-  const corners = [[map.cols - n, 0], [0, 0], [map.cols - n, map.rows - n], [0, map.rows - n]]
-    .map(([col, row]) => ({ col, row, far: Math.min(...away.map((h) => Math.hypot(h.col - col, h.row - row))) }));
+  // QA-Spaß 04.12.: a peak flush in the corner lay half under the top bar – in each corner try up to `inset` tiles
+  // away from both edges first (rows before columns), then closer.
+  const corners = [];
+  for (const [right, bottom] of [[true, false], [false, false], [true, true], [false, true]]) {
+    for (let ri = L.inset; ri >= 0; ri--) {
+      for (let ci = L.inset; ci >= 0; ci--) {
+        const col = right ? map.cols - n - ci : ci;
+        const row = bottom ? map.rows - n - ri : ri;
+        corners.push({ col, row, far: Math.min(...away.map((h) => Math.hypot(h.col - col, h.row - row))) });
+      }
+    }
+  }
   // Top corners first: the bottom edge lies under the build bar.
   for (const k of corners) {
     if (k.far < L.hqGap) continue;

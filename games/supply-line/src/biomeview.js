@@ -12,6 +12,7 @@ import { landmarkOf } from './sim/landmark.js';
 const TAU = Math.PI * 2;
 const A = CONFIG.anim.biome;
 const edgeCache = new WeakMap();
+const depthCache = new WeakMap();
 const waveCache = new WeakMap();
 
 function hash(col, row, k) {
@@ -48,6 +49,44 @@ export function shoreEdges(map) {
   }
   edgeCache.set(map, e);
   return e;
+}
+
+/**
+ * QA-Spaß 04.12. (coast readable in the overview): depth of every water tile in steps from the land, 1 = touches land
+ * (also diagonally), capped at THEME.coastArt.depth.length; 0 for every other tile. Off-map counts as open sea; path,
+ * pier and bridge tiles do not count as land. Cached per map. Index = row * cols + col.
+ */
+export function waterDepth(map) {
+  let d = depthCache.get(map);
+  if (d) return d;
+  const { cols, rows } = map;
+  const max = THEME.coastArt.depth.length;
+  d = new Uint8Array(cols * rows);
+  const isLand = (c, r) => {
+    if (c < 0 || r < 0 || c >= cols || r >= rows) return false;
+    const t = map.terrainAt(c, r);
+    return t !== -1 && t !== TERRAIN.water && t !== TERRAIN.path && t !== TERRAIN.bridge;
+  };
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (map.terrainAt(c, r) !== TERRAIN.water) continue;
+      let best = max;
+      for (let dr = -max + 1; dr < max; dr++) {
+        for (let dc = -max + 1; dc < max; dc++) {
+          const k = Math.max(Math.abs(dr), Math.abs(dc));
+          if (k < best && isLand(c + dc, r + dr)) best = k;
+        }
+      }
+      d[r * cols + c] = Math.max(1, best);
+    }
+  }
+  depthCache.set(map, d);
+  return d;
+}
+
+/** Same stable 0..1 noise per tile as the biome features (render.js thins the wave marks on deep water). */
+export function tileNoise(col, row, k = 0) {
+  return hash(col, row, k);
 }
 
 /** One wave spot per 4 × 4 block of open water: { x, y, at } (centre in tiles, start offset in s), staggered. */
@@ -98,6 +137,17 @@ function drawCoastStatic(g, map, T) {
   const { beach, quay } = shoreEdges(map);
   g.fillStyle = C.gravel;
   for (const e of beach) bandRect(g, e, C.gravelW, T);
+  // Pebbles on the beach (QA-Spaß 04.12.: the strip reads in the overview, not only as a line).
+  g.fillStyle = C.pebble;
+  for (const e of beach) {
+    for (let k = 0; k < C.pebbles; k++) {
+      const along = hash(e.col * 4 + k, e.row * 4 + (e.nx + 2) * 7 + e.ny, 5);
+      const deep = 0.15 + 0.7 * hash(e.col, e.row * 9 + k, 6);
+      const x = e.x0 + (e.x1 - e.x0) * along + e.nx * C.gravelW * deep;
+      const y = e.y0 + (e.y1 - e.y0) * along + e.ny * C.gravelW * deep;
+      g.beginPath(); g.arc(x * T, y * T, C.pebbleR * T * (0.7 + 0.6 * hash(e.col, e.row, 7 + k)), 0, TAU); g.fill();
+    }
+  }
   g.fillStyle = C.quay;
   for (const e of quay) bandRect(g, e, C.quayW, T);
   // Joints across the quay stone every jointStep tiles, bollards every bollardStep tiles.

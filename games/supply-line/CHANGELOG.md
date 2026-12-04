@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.135.0 – 2026-12-04 · Die Küste erkennst du auch aus der Ferne
+- **Das Meer hat Tiefe:** Am Land ist das Wasser hell und flach, weiter draußen wird es dunkel. Auf dem offenen Meer stehen nur noch wenige Wellen statt eines gleichmäßigen Musters. So siehst du die Küste auch in der Übersicht (Salzküste, Hafenfestung).
+- **Breiter Kiesstrand:** Der Strand am offenen Meer ist fast ein halbes Feld breit, heller und mit Kieseln. Vorher war er nur eine dünne graue Linie.
+- **Der Gipfel steht ganz auf der Karte:** Auf dem Bergpass und auf Ausgeschöpft steht der Gipfel jetzt zwei Felder vom oberen Rand entfernt, nicht mehr halb unter der Kopfleiste. Seine Felder sind weiter kein Bauplatz.
+
 ## v0.134.0 – 2026-12-04 · Lebendiges Netz auf allen zehn Karten
 - **Dein Netz lebt jetzt auf jeder Karte, nicht nur auf Kohlental.** Wo deine Träger oft fahren, wird aus dem Trampelpfad ein Karrenweg und auf der Hauptstrecke ein Gleis mit Zug. Fabriken leuchten bei der Arbeit und stoßen je fertigem Stück ein Wölkchen aus.
 - **Netzlicht auch in Kapitel I:** Auf Messingküste, Kupferschlucht, Rostfluss und Eisenkessel liegt das Land außerhalb deines Netzes jetzt in der Dämmerung, wie schon auf Kohlental und in Kapitel II. Du siehst auf einen Blick, wie weit dein Netz reicht.

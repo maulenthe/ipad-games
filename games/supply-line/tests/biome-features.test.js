@@ -7,7 +7,7 @@ import { CONFIG } from '../src/config.js';
 import { THEME } from '../src/theme.js';
 import { getMap, TERRAIN, gatesOf } from '../src/sim/map.js';
 import { landmarkOf, onLandmark } from '../src/sim/landmark.js';
-import { shoreEdges, waveSpots, activeWaves } from '../src/biomeview.js';
+import { shoreEdges, waveSpots, activeWaves, waterDepth } from '../src/biomeview.js';
 import { createState } from '../src/sim/state.js';
 import { checkPlacement } from '../src/sim/buildings.js';
 
@@ -29,7 +29,10 @@ test('mountain maps have a peak in a corner on free ground; coal maps have no la
     const map = getMap(id);
     const m = landmarkOf(map);
     assert.equal(m?.kind, 'peak', id);
-    assert.ok((m.col === 0 || m.col + m.w === map.cols) && (m.row === 0 || m.row + m.h === map.rows), `${id}: corner`);
+    const I = CONFIG.landmark.inset;
+    const near = (a, edge) => Math.abs(a - edge) <= I;
+    assert.ok((near(m.col, 0) || near(m.col + m.w, map.cols)) && (near(m.row, 0) || near(m.row + m.h, map.rows)), `${id}: corner`);
+    assert.ok(m.row >= 1 && m.row + m.h <= map.rows / 2, `${id}: top half, not flush under the top bar (QA-Spaß 04.12.)`);
     for (let r = m.row; r < m.row + m.h; r++) for (let c = m.col; c < m.col + m.w; c++) assert.equal(map.terrainAt(c, r), TERRAIN.ground, id);
   }
   for (const id of CONFIG.campaign.order.slice(0, 5)) assert.equal(landmarkOf(getMap(id)), null, id);
@@ -43,6 +46,24 @@ test('the peak is no build field, the tile next to it is', () => {
   assert.equal(r.ok, false);
   assert.match(r.reason, /Gipfel|peak/);
   assert.equal(onLandmark(getMap('bergpass'), m.col - 1, m.row), false);
+});
+
+test('coast water is shallow at the land and deep in the open sea (QA-Spaß 04.12.)', () => {
+  const map = getMap('salzkueste');
+  const d = waterDepth(map);
+  const max = THEME.coastArt.depth.length;
+  let shallow = 0;
+  let deep = 0;
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) {
+      const k = d[r * map.cols + c];
+      if (map.terrainAt(c, r) !== TERRAIN.water) { assert.equal(k, 0); continue; }
+      assert.ok(k >= 1 && k <= max);
+      if (k === 1) shallow += 1;
+      if (k === max) deep += 1;
+    }
+  }
+  assert.ok(shallow > 0 && deep > 0, `shallow ${shallow}, deep ${deep}`);
 });
 
 test('shore: open sea gets a beach, harbour basins (quays) a quay wall', () => {
