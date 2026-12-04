@@ -29,7 +29,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-031b auf `codex/sl-c031b`: Korrosionsberechnung und Tests vorbereitet, noch nicht eingebunden. Saline, Säurewerk, Säurewerfer, Migration und Balance fehlen. Steigungsmarkierung kräftiger gezeichnet.
+- 04.12. · SLC-031b auf `codex/sl-c031b-v2`: Saline, Säurewerk, Säurewerfer und Migration v25→v26; Säure-Bot gewinnt Leicht/Normal mit drei Sternen, Küste ist schwerer als Bergpass. Smoke und Sichtprüfung offen. Steigungsmarkierung kräftiger gezeichnet.
 
 - 04.12. · SLC-030b auf `codex/sl-c030b-v3`: Steigung und Seilbahn mit Migration und Bot-Test; Smoke, Sichtprüfung und unterschiedliche Biomfarben noch offen.
 
@@ -46,7 +46,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/sim/corrosion.js`, `tests/corrosion.test.js`, `src/slopeview.js`, `tests/slopeview.test.js` (SLC-031b, in Arbeit).
+- `src/sim/corrosion.js`, `src/acidview.js`, `tests/corrosion.test.js`, `tests/acid-chain.test.js`, `src/slopeview.js`, `tests/slopeview.test.js` (SLC-031b, in Arbeit).
 
 - `src/maps-chapter2.js`, `tests/salzkueste.test.js` (SLC-031b; CEO 04.12.: ohne `render.js`, `theme.js`, `src/sim/map.js`).
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.
