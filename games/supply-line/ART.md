@@ -187,7 +187,7 @@ Maße = Außenmaß in Feldern. Farben = bestehende Werte in `THEME.enemies` (ble
 - **Mindestgröße:** Kein Gegner unter 12 px auf dem Bildschirm. Unter Zoom 0,6 entfallen Beine, Flügel und Nieten; Grundform und Farbe bleiben.
 - **Treffer und Tod:** bis Kapitel F gilt „Bewegung (dezent)“ (Blitz 80 ms, 6–8 Zerfall-Teile, 300 ms). Zerfall-Teile zählen ins Unruhe-Budget (A 4).
 - **Lebensbalken:** nur bei Schaden, 0,5 Felder breit, 3 px, 0,12 über dem Körper; Bosse 1,0 Felder breit, 4 px. Füllung `#e5604f`, Grund `#000000` @ 0,5.
-- **Zielbild:** `assets/ref-enemy-silhouettes.png` (bestellt 04.12., nur Referenz, nicht im Spiel geladen). Bei Widerspruch gilt der Text.
+- **Zielbild:** `assets/ref-enemy-silhouettes.png` (04.12., nur Referenz, nicht im Spiel geladen). Gut getroffen: Größen-Leiter, Farben, Netz-Gegner. Panzerkäfer, Flieger und Bosse stehen dort in Seitenansicht – im Spiel von oben nach der Tabelle; übernimm nur Umriss-Idee und Farben. Bei Widerspruch gilt der Text.
 
 ### H1. Kapitel in der Kampagne (Art, 04.12., 07:40)
 
