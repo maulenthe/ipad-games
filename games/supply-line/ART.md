@@ -98,7 +98,7 @@ Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusät
 | 3. Landmarke (1 je Karte, am Kartenrand, nie auf Pfad oder Baufeld) | **Leuchtturm** von oben: Kreis Ø 0,7 Felder, Ring rot-weiß (4 Segmente `#e5604f` / `#f1ede4` @ 0,8), Laterne Ø 0,22 Messing. Lichtkegel 40°, Länge 4 Felder, `#e6f0ff` @ 0,06 → 0, dreht in 10 s. | **Gipfel:** 2–3 Felder großes Felsmassiv aus 3 Flächen (`#2a3036`, `#323a41`, Lichtseite `#3a4148`), Schneekappe `#dfe6ee` @ 0,55 auf dem obersten Drittel. Kein Effekt. |
 - Wasser lebt leise: Je 4 × 4 Wasserfelder eine kurze Welle (Bogen 0,3 Felder, `#f1ede4` @ 0,10), die in 3 s auftaucht und verschwindet; höchstens 12 gleichzeitig. Zählt **nicht** ins Unruhe-Budget (A 4), solange sie unter 0,12 Deckkraft bleibt.
 - **Grenze:** Merkmale nehmen höchstens 8 % der Felder; der Leuchtturm-Kegel ist das einzige drehende Licht der Karte und streift nie ein Tor-Schild. Brandung und Wellen fallen mit „Wetter Aus“ weg.
-- **Prüfung:** Screenshot Karte 7 oder 10 neben Karte 1, beide W5: Ein Tester sagt ohne Kartennamen „Küste“ bzw. „Kohle“. Zielbild: `assets/ref-coast-harbour.png` (bestellt 04.12., nur Referenz). Bei Widerspruch gilt der Text.
+- **Prüfung:** Screenshot Karte 7 oder 10 neben Karte 1, beide W5: Ein Tester sagt ohne Kartennamen „Küste“ bzw. „Kohle“. Zielbilder: `assets/ref-coast-harbour.png` und `assets/ref-mountain-pass.png` (04.12., nur Referenz; gut getroffen: Kies und Gischt, Kaimauer mit Pollern, Leuchtturm mit Kegel, Felsgrat, Lawinenzaun, Gipfel mit Schneekappe, dunkle matte Pfade). Die Felsbrocken und Büsche dort sind zu viel Deko – höchstens 8 % der Felder. Bei Widerspruch gilt der Text.
 
 ### C. Lebendiges Netz – Wege, Träger, Fabriken
 
@@ -269,7 +269,7 @@ Ebene 9 (Rauch, Funken) und 10 (Geschosse, Treffer). Alle Werte in `CONFIG.anim.
 - Unter Zoom 0,7: keine Funken, keine Schweife, Tod nur mit Zahnrad. Bei Tempo 3×: Tod-Teile halbiert.
 - Kein Bildschirm-Wackeln, kein Vollbild-Blitz, nichts über 0,7 Deckkraft größer als 1 Feld – sonst wird die Karte unruhig.
 - Partikel aus einem festen Pool (keine Allokation je Frame); Effekte nutzen `Math.random` nur in der Ansicht, nie im Sim-State.
-- **Prüfung:** Kohlental W10 mit 6 Türmen, 3× Tempo, 10 s Video oder 3 Screenshots: (1) jede Kugel des Mörsers hat einen Bodenschatten, (2) man zählt beim Tod Zahnräder, (3) die Dev-Anzeige meldet ≤ 40 Effekte und 60 FPS. Zielbild: `assets/ref-effects-sheet.png` (bestellt 04.12., nur Referenz).
+- **Prüfung:** Kohlental W10 mit 6 Türmen, 3× Tempo, 10 s Video oder 3 Screenshots: (1) jede Kugel des Mörsers hat einen Bodenschatten, (2) man zählt beim Tod Zahnräder, (3) die Dev-Anzeige meldet ≤ 40 Effekte und 60 FPS. Zielbild: `assets/ref-effects-sheet.png` (04.12., nur Referenz). Es steht in Schrägansicht und ist detaillierter als das Spiel; übernimm nur Ideen und Farben (goldener Bolzen-Schweif, oranger Einschlag-Ring, blau-weißer Tesla-Bogen, Funken am Panzer, Zahnrad beim Tod, goldener Ausbau-Blitz). Im Spiel gilt die Draufsicht nach der Tabelle.
 
 ## Palette (`src/theme.js`)
 
