@@ -44,6 +44,7 @@ CEO-Spieltest per Playwright (1180 × 820, Touch, Deutsch): Kampagne mit Kapitel
 3. **Proben:** Ohne Antwort von Mauritz entscheidet der CEO am 05.12., 08:45 nach QA und Bot-Messung. Stand heute: Saboteur Ja (QA 6, echte Wahl), Lebendiges Netz Ja (nur Bild, 60 FPS), Türme mit Charakter Ja mit Magazin (v0.117.0).
 
 **Offene Entscheidungen für Mauritz:**
+0. **Spaß-Tor: Kapitel II komplett** (Bergpass mit Steigung und Seilbahn, Salzküste mit Säurewerfer), https://maulenthe.github.io/ipad-games/games/supply-line/, seit 04.12., 12:10 (v0.129.0).
 1. **Probe „Türme mit Charakter“ auf Karte 8:** `?probe=ausgeschoepft`, 10 Minuten. *Empfehlung: Ja – dann baut der SL-Lead die Ränge auf alle Karten aus.*
 2. **Probe Saboteur auf Karte 9:** `?probe=vorposten`. *Empfehlung: Ja – dann folgen Sappeur und Störsender.*
 3. **Idee des Tages „Feindlicher Tross“** (unten). *Empfehlung: Ja zur Probe auf Karte 10.*

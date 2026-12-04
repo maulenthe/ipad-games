@@ -351,6 +351,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SLC-030c Bergpass: Steigung als Band quer über die Karte, −40 % Durchsatz je Verbindung über das Band, Seilbahn zählt zu „höchstens 4 Depots“, SAVE_VERSION 28 (Codex, #99) – v0.129.0
 - SLC-031b Salzküste: Kette E (Saline, Säurewerk), Säurewerfer mit Ätzung (2 Pfade × 3 Stufen), SAVE_VERSION 27, Säure-Bot gewinnt Leicht/Normal mit 3 Sternen (Codex, #98) – v0.128.0
 - SLC-030b Bergpass: Steigungen (Träger ×0,6), Seilbahn (7 Felder, 2 Lieferungen/s, 140 Gold), Herausforderung „höchstens 4 Depots“, SAVE_VERSION 25 (Codex, #97) – v0.120.0
 - SLC-031 Salzküste: Lagune sperrt Lieferwege, Kohle östlich der Lagune, Lernkarte nennt die Regel (Codex, #96) – v0.116.1

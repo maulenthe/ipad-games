@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.129.0 – 2026-12-04 · Bergpass: Steigung als echte Wahl (Codex #99)
+- **Bergpass: Die Steigung ist eine echte Wahl.** Ein breites Felsband liegt jetzt quer über der Karte zwischen HQ und Erz. Jede Verbindung über das Band liefert 40 % weniger. Du wählst: Umweg, Depot oben am Hang oder Seilbahn.
+- Die Seilbahn zählt jetzt zur Herausforderung „höchstens 4 Depots“.
+- Beim Öffnen der Lernkarte leuchtet das Steigungsband kurz auf.
+
 ## v0.128.0 – 2026-12-04 · Salzküste: Kette E und Säurewerfer (Codex #98)
 - **Salzküste: Kette E und Säurewerfer.** Die Saline gewinnt Salz an der Küste, das Säurewerk macht daraus mit Kohle Säure. Der neue Säurewerfer ätzt Gegner im Kegel über Zeit: stark gegen Schwärme und Heiler, schwach gegen Panzer.
 - Steigungen auf dem Bergpass sind besser zu sehen.
