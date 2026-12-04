@@ -5,13 +5,23 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### Übergabenotiz (2026-12-03)
+### Richtung 2.0 – Reihenfolge ab 04.12.
 
-- **Stand v0.38.1.** Baumgruppen halten Abstand zu Gebäuden, Ruinen und Rohstofffeldern. Das Baumbild und Canvas nutzen dieselben Plätze.
+1. **NK-051 Graupass – spielbare Probe:** Mauerzug mit Vorschau und Bestätigung, Tor und Turm; eine Nacht greift die Mauer an. Ein Bruch und die Morgenbilanz sind sichtbar. Passiver Bot verliert, eine gut gebaute Burg hält; Partiedauer messen. Mauritz prüft die Probe, bevor die restlichen Karten entstehen.
+2. **NK-052 Verteidigung lesbar machen:** Angriffspfade und schwache Abschnitte vor der Nacht zeigen. Niederlage erklärt den wichtigsten Durchbruch und bietet direkten Neustart.
+3. **NK-053 Burg in Ringen:** Vorwerk, Hauptmauer und Bergfried mit Rückzug. Tore bleiben nutzbare Durchgänge; Brüche öffnen den nächsten Ring.
+4. **NK-054 Belagerungsgeräte:** Leitern, Rammen und Belagerungstürme mit sichtbarem Ziel und klarer Gegenmaßnahme. Truppdarstellung und Leistung messen.
+5. **NK-055 Ausbau und Burghof:** Holz, Stein und verstärkte Mauern, Türme und Gräben. Vor jedem Bau stehen Kosten und Wirkung; die Wirtschaft bleibt schlank.
+6. **NK-056 Kampagne und Szenarien:** Nach dem Spaß-Tor die übrigen neun Karten mit eigener Lage, Geschichte und drei Sternen bauen. Je Karte Bot- und Dauertest; Endlos erhalten.
+
+### Übergabenotiz (2026-12-04)
+
+- **Richtung 2.0:** Zielbild und Reihenfolge sind beschrieben. Mauerplatz lässt sich als Vorschau zur Straße ziehen und vor dem Bau bestätigen; Graupass und zusammenhängende Mauerzüge fehlen noch. Smoke: Spiel in beiden Größen grün, Startseite meldet fehlendes favicon.ico.
+- **Stand v0.38.2.** Die 2.0-Richtung ist geplant; die Spielmechanik entspricht v0.38.1. Baumgruppen halten Abstand zu Gebäuden, Ruinen und Rohstofffeldern.
 - **Prüfung.** Neubau, Versetzen und Abriss aktualisieren die Baumgruppen. Die Karte berechnet die Baumplätze aus Spielstandversion 18.
-- **Freigabe.** Der iPad-Test steht in VISION.md unter Punkt 9. Als Nächstes das Niederlagefenster prüfen.
+- **Frühere Freigabe.** Der iPad-Test der bisherigen Fassung steht in VISION.md unter Punkt 9. Für 2.0 hat die Graupass-Probe Vorrang.
 
-## Als Nächstes
+## Frühere Prüfpunkte
 
 1. **Freigabe.** Mauritz prüft Kronland, Steinkrone, Endlos und Bedienung auf dem iPad.
 2. **Niederlage.** Zeige einen passenden Rat und einen direkten Neustart für die Karte (QA).
@@ -34,6 +44,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-050 Zielbild und Reihenfolge für Burgbau und Belagerung – v0.38.2
 - NK-049 Freie Gebäudesilhouetten zwischen Baumgruppen – v0.38.1
 - NK-048 Angriffsvorschau bei Eroberung und Lager auf aktiven Straßen – v0.38.0
 - NK-047 Baumenü nach Ostmark und Überblick zum Nachtstart – v0.37.0

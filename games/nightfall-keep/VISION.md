@@ -1,6 +1,35 @@
 # Nightfall Keep – Spezifikation
 
-> Festgelegt mit dem Gesellschafter am 2026-11-29. Entwicklungstempo: normal (Fokus des Studios liegt zuerst auf Supply Line).
+> Richtung 2.0 gilt ab 2026-12-04. Der Stand vom 29.11. bleibt unten als Beschreibung der bisherigen Version erhalten.
+
+## Richtung 2.0: Burgbau und Belagerung
+
+**Ziel:** Baue eine Burg in Ringen. Halte nachts die Mauer bis zum Morgen. Die erste Karte ist eine spielbare Probe; Mauritz prüft sie vor dem Ausbau.
+
+**Ablauf:** Tagsüber planst du Mauern, Tore und Türme. Du siehst Kosten, Wirkung und Angriffspfade vor dem Bau. Nachts kämpft die Verteidigung automatisch; du kannst die Nacht weiterhin überspringen. Am Morgen zeigt die Bilanz, wo die Burg hielt oder brach und was die Reparatur kostet.
+
+**Burg:** Vorwerk, Hauptmauer und Bergfried bilden nacheinander sichere Linien. Ziehe Mauerzüge mit Vorschau und bestätige sie. Tore halten Durchgänge offen. Türme, Zinnen, Pechnasen, Torhaus und Gräben geben jedem Abschnitt eine Aufgabe. Holz, Stein und verstärkte Mauern unterscheiden sich sichtbar und in ihrer Widerstandskraft. Ein Bruch öffnet einen Weg in den nächsten Ring.
+
+**Versorgung:** Holz, Stein, Nahrung und Waffen dienen dem Bau und der Verteidigung. Die Wirtschaft bleibt übersichtlich. Vor jedem Ausbau stehen Preis und Nutzen. Rohstoffe entstehen im Burghof; es gibt keine langen Warenketten.
+
+**Belagerung:** Angreifer erscheinen in gut lesbaren Trupps. Leitern bedrohen Mauerabschnitte, Rammen bedrohen Tore und Belagerungstürme bringen Angreifer an die Mauer. Bogenschützen können einem Mauerabschnitt zugewiesen werden. Fällt die äußere Linie, ziehen sich Verteidiger in den nächsten Ring zurück. Angriffspfade, schwache Mauern und der drohende Durchbruch bleiben sichtbar.
+
+**Bedienung:** Baue mit einem Finger, Vorschau und Bestätigung. Halte Tap-Ziele groß. Zeige zuerst die nächste sinnvolle Aktion und den Zustand der bedrohten Mauer. Nach einer Niederlage führen ein konkreter Rat und ein Knopf direkt zum erneuten Versuch.
+
+**Kampagnenbogen – Entwurf:** Zehn eigenständige Karten erzählen in kurzen Zwischentexten vom Schutz der Berglande. Jede Karte hat ein eigenes Gelände, ein neues Element und drei Sterne. Bauten und Truppen werden nach und nach freigeschaltet; Endlos bleibt erhalten.
+
+1. **Graupass:** Erste Mauer und erstes Tor in einer engen Schlucht. Die Besatzung schützt den Weg ins Tal.
+2. **Furtwacht:** Ein Fluss bündelt den Angriff an einer Furt. Die Brücke braucht ein Vorwerk.
+3. **Klippenrain:** Eine offene Flanke zwingt zu längeren Mauerzügen. Ein Turm deckt die Kurve.
+4. **Tannengrund:** Ein Wald begrenzt Holz und Sicht. Leitern erreichen erstmals die Mauer.
+5. **Steinbruchwacht:** Stein liegt außerhalb des ersten Rings. Das Tor muss eine Ramme aufhalten.
+6. **Dornwall:** Zwei Wege bedrohen den Burghof. Ein zweiter Mauerring hält den Rückzug offen.
+7. **Windhöhe:** Angreifer sammeln sich auf einer Anhöhe. Bogenschützen müssen die richtige Seite halten.
+8. **Frostfurt:** Ein Winterangriff trifft eine knappe Nahrungsvorratskammer. Die Verteidigung muss sparsam ausbauen.
+9. **Nebelklamm:** Belagerungstürme drängen auf zwei Abschnitte. Der Spieler schützt den schwächeren Ring.
+10. **Hochfels:** Das Finale bündelt mehrere Angriffswege vor einer Bergfestung. Vorwerk, Hauptmauer und Bergfried entscheiden gemeinsam.
+
+**Probe und Balance:** Die erste Probe zeigt Mauerzug, Tor, Turm und eine lesbare Nacht mit möglichem Bruch und Morgenbilanz. Keine weiteren Karten gelten vor dem Spieltest als fertig. Pro Karte: 20–40 Minuten; ein passiver Bot verliert, eine gut geplante Burg hält. Viele Angreifer bleiben als günstige Figuren bei 60 FPS lesbar.
 
 ## Version 1.0
 
