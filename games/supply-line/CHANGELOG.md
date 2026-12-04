@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.144.0 – 2026-12-04 · Kapitel III, Karte 12 „Eisgang“: Das Eis bricht
+- **Neue Karte 12 „Eisgang“ (Probe):** Ein gefrorener Fluss teilt die Karte. Kohle liegt neben dem HQ, Erz nur am anderen Ufer. Bis Welle 7 reicht dein Netz über das Eis: Zwei Depots holen das Erz.
+- **Nach Welle 7 bricht das Eis.** Dann führen nur die zwei Brücken (oben und unten) ans andere Ufer. Du entscheidest: den langen Weg über die Brücke vorher bezahlen, solange das Gold knapp ist – oder nachher, wenn die Mörser schon leer laufen.
+- **Du siehst es vorher:** Jeder Weg über das Eis hat eine gestrichelte Linie mit Riss-Zeichen. Zwei Bauphasen vor dem Eisgang sagt eine Zeile „Eisgang nach Welle 7: 1 Weg · Zeigen ›“. Beim Eisgang wird der Fluss zu offenem Wasser mit Schollen, eine Meldung nennt die verlorenen Wege.
+- **Hilfe nach dem Eisgang:** Die Geister-Depots für Gebäude ohne Weg zum HQ führen jetzt zur nächsten Brücke, nicht ans Ufer gegenüber. Die Zeile zählt jedes Gebäude nur einmal (vorher „6 Gebäude“ statt 2). Gilt auch für Rostfluss und Salzküste.
+- Kette F und Flak gibt es auch hier (nach Welle 3). Käfer brauchen Mörser – das Eisen vom anderen Ufer ist der Einsatz.
+- Englisch: „Ice Break“, Begriff „Eisgang“ im Glossar.
+
 ## v0.143.1 – 2026-12-04 · Probe Störsender: eigene Lernkarte, keine verdeckte Karte
 - **Lernkarten über Gegner zeigen den Gegner.** „Neu: Störsender“ zeigt den violetten Kreis mit Antenne, „Neu: Saboteur“ das Dreieck, „Neu: Sappeur“ den Halbkreis mit Bohrer, der Tross seinen Wagen. Vorher stand dort ein Depot-Symbol.
 - **Meldungen weichen der Lernkarte aus.** Ist eine Lernkarte offen, steht eine Meldung wie „Ein Feld ist leer …“ darüber und nie auf der Karte.

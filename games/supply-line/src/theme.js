@@ -63,6 +63,10 @@ const WINTER_ART = {
   oreRim: 0.3,
   ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
     gloss: 'rgba(223,230,238,0.06)', glossW: 0.3 },
+  // Map 12 „Eisgang“ after the thaw: open water (the colour of the ice hole) with drifting floes (share of the tiles);
+  // before it, every link over the ice: a pale dashed line with a crack mark (screen px).
+  open: { water: '#132a33', mark: 'rgba(143,195,224,0.3)', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },
+  thaw: { line: '#c9e2f2', alpha: 0.75, width: 2.5, dash: 5, mark: 7, crack: '#132a33', ring: '#8fc3e0' },
   hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
   // B3.4: snowed-in train (landmark), snow fences, snowfall (screen px; at most 80 flakes, opacity ≤ 0.45)
   loco: { body: '#3a3330', rail: '#5a5f66', snowA: 0.5, tilt: 15 },

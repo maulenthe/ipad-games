@@ -1,7 +1,7 @@
 // Depot network (VISION §4): which depots are connected to the HQ, which tiles are covered,
 // which depot serves a building, and depot-to-depot routes. Derived data, cached per state.netRev.
 import { CONFIG } from '../config.js';
-import { getMap, supplyClear } from './map.js';
+import { getMap, supplyClear, riverOn } from './map.js';
 import { talentAdd } from './talents.js';
 
 const cache = new WeakMap();
@@ -44,12 +44,12 @@ export function getNetwork(state) {
  * `extra` = { id, type, col, row, level }.
  */
 export function networkWith(state, extra) {
-  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId, locks: state.locks, cuts: state.cuts });
+  return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId, locks: state.locks, cuts: state.cuts, thawed: state.thawed });
 }
 
 /** SL-050 (QA 03.12.): network as it would be with other locked links (lock preview, never stored). */
 export function networkWithLocks(state, locks) {
-  return buildNetwork({ buildings: state.buildings, netRev: -1, mapId: state.mapId, locks, cuts: state.cuts });
+  return buildNetwork({ buildings: state.buildings, netRev: -1, mapId: state.mapId, locks, cuts: state.cuts, thawed: state.thawed });
 }
 
 /** SL-050: where the lock chip of a link sits, in tile units (QA 03.12.: off buildings, see linkSpot). */
@@ -103,8 +103,8 @@ function mapOf(state) {
 
 function buildNetwork(state) {
   const map = mapOf(state);
-  // SL-032 map 4: a link or a delivery never crosses water (only bridges lead over it).
-  const clear = map?.bridgesOnly ? (a, b) => supplyClear(map, a.x, a.y, b.x, b.y) : () => true;
+  // SL-032 map 4: a link or a delivery never crosses water (only bridges lead over it). Map 12: after the thaw.
+  const clear = riverOn(map, state) ? (a, b) => supplyClear(map, a.x, a.y, b.x, b.y, state) : () => true;
   const all = state.buildings.filter((b) => depotStats(b));
   const nodes = all.map((b) => ({ b, c: centerOf(b), r: netRadius(state, b) }));
   const tiles = new Set();

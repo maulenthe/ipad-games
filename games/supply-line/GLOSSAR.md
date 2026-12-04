@@ -18,6 +18,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Saboteur (Netz-Gegner, Probe Karte 9) | Saboteur |
 | Trosswagen, Tross (Gegner-Nachschub, Probe Karte 10) | Supply wagon, supply |
 | Frostsee (Karte 11, Kapitel III „Winterfront“) | Frost Lake |
+| Eisgang (Karte 12, Kapitel III) | Ice Break |
 | Gasbohrung (nur am Eis), Gas (Kette F) | Gas well, gas |
 | Flakwerk, Schrapnell (Munition der Flak) | Flak works, shrapnel |
 | Flak (Turm F: trifft nur Flieger, alle im Sprengradius) | Flak |
@@ -57,6 +58,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Steg** | Jetty | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. Träger nutzen keinen Steg. | Pier |
 | **Fluss** | River | Wasser, das eine Karte teilt (Rostfluss). Träger kommen nicht über den Fluss, das Netz endet am Ufer. | Strom, Bach |
 | **Brücke** | Bridge | Übergang über den Fluss. Nur hier reicht das Netz ans andere Ufer. Auf einer Brücke kann man nicht bauen. | Steg, Furt |
+| **Eisgang** | Thaw | Karte 12: Nach einer festen Welle bricht das Eis auf dem Fluss. Danach reicht das Netz nur über Brücken ans andere Ufer. | Tauwetter, Eisbruch |
 | **Ufer** | Bank | Seite des Flusses. „Das andere Ufer“ ist die Seite ohne HQ. | Flussseite |
 | **Nordsteg / Südsteg** | North jetty / South jetty | Die 2 Stege der Messingküste. Die Wellenvorschau zählt die Gegner je Steg (kurz: Nord, Süd). | Nordpier, oberer Steg |
 | **Wasser** | Water | Felder am Kartenrand der Messingküste. Im Wasser kann man nicht bauen. | Meer, See (im Spieltext) |

@@ -107,6 +107,8 @@ function buildMap(def) {
     piers: def.piers ?? null, // names per route (maps with several routes), see CONFIG.maps
     // SL-032 map 4: carriers do not cross water – only bridges (and the enemy path) lead over it.
     bridgesOnly: !!def.bridgesOnly,
+    // Kapitel III map 12 „Eisgang“: the ice carries until this wave is over, then the river rule holds (sim/thaw.js).
+    thaw: def.thaw ?? null,
     routes,
     lines: lines.map((l) => l.map(([c, r]) => [c + 0.5, r + 0.5])),
     // Route 0 under the old names (single-path code and tests).
@@ -129,8 +131,8 @@ function buildMap(def) {
  * False if the line touches water (a pier of the enemy path counts as water) on a map with `bridgesOnly`.
  * Always true on other maps.
  */
-export function supplyClear(map, ax, ay, bx, by) {
-  if (!map?.bridgesOnly) return true;
+export function supplyClear(map, ax, ay, bx, by, state = null) {
+  if (!riverOn(map, state)) return true;
   const len = Math.hypot(bx - ax, by - ay);
   const steps = Math.ceil(len / SUPPLY_STEP);
   for (let s = 0; s <= steps; s++) {
@@ -138,6 +140,10 @@ export function supplyClear(map, ax, ay, bx, by) {
     if (map.wetAt(Math.floor(ax + (bx - ax) * t), Math.floor(ay + (by - ay) * t))) return false;
   }
   return true;
+}
+/** Does the river rule hold now? Map 4 always; map 12 „Eisgang“ once its ice broke (state.thawed, sim/thaw.js). */
+export function riverOn(map, state = null) {
+  return !!map && (map.bridgesOnly || (map.thaw != null && !!state?.thawed));
 }
 const SUPPLY_STEP = 0.2; // sample spacing of the line test in tiles (finer than any water tile)
 

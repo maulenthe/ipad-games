@@ -9,6 +9,7 @@ import { levelHp } from './difficulty.js';
 import { talentAdd } from './talents.js';
 import { def } from './network.js';
 import { takeConvoy } from './convoy.js';
+import { noteThaw } from './thaw.js';
 
 const W = CONFIG.waves;
 
@@ -232,6 +233,7 @@ export function checkWaveEnd(state) {
   state.lastBonus = bonus;
   recordWave(state);
   if (state.wave >= waveCount(state) && !state.endless) { state.phase = 'won'; return; }
+  noteThaw(state); // map 12 „Eisgang“: the ice breaks after its wave
   state.phase = 'build';
   state.countdown = W.buildSeconds * modMul(state, 'buildTime');
 }

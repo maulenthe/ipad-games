@@ -137,13 +137,45 @@ export function drawWinterTracks(g, lines, T, path) {
 }
 
 /** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */
-export function drawWinterStatic(g, map, T, ground) {
+export function drawWinterStatic(g, map, T, ground, open = false) {
   drawFences(g, map, T);
   drawLoco(g, map, T);
   const I = W.ice;
   const ice = [];
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (isIce(map, c, r)) ice.push(c, r);
   if (!ice.length) return;
+  if (open) drawFloes(g, ice, T); // map 12 „Eisgang“: the ice broke – open water with floes
+  else drawIce(g, map, ice, T, I);
+  drawShoreBand(g, map, ice, T, ground);
+}
+
+/** Map 12 after the thaw: a few floes (5-corner polygons, 0.2–0.35 tiles) on about `open.floes` of the water tiles. */
+function drawFloes(g, ice, T) {
+  const O = W.open;
+  g.fillStyle = O.floe;
+  g.globalAlpha = O.floeA;
+  g.beginPath();
+  for (let i = 0; i < ice.length; i += 2) {
+    const c = ice[i];
+    const r = ice[i + 1];
+    if (tileNoise(c, r, 61) >= O.floes) continue;
+    const cx = (c + 0.3 + tileNoise(c, r, 62) * 0.4) * T;
+    const cy = (r + 0.3 + tileNoise(c, r, 63) * 0.4) * T;
+    const rad = (0.2 + tileNoise(c, r, 64) * 0.15) * T;
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * TAU + tileNoise(c, r, 65 + k) * 0.8;
+      const rr = rad * (0.7 + tileNoise(c, r, 70 + k) * 0.3);
+      const x = cx + Math.cos(a) * rr;
+      const y = cy + Math.sin(a) * rr * 0.7;
+      if (k) g.lineTo(x, y); else g.moveTo(x, y);
+    }
+    g.closePath();
+  }
+  g.fill();
+  g.globalAlpha = 1;
+}
+
+function drawIce(g, map, ice, T, I) {
   g.save();
   g.beginPath();
   for (let i = 0; i < ice.length; i += 2) g.rect(ice[i] * T, ice[i + 1] * T, T, T);
@@ -187,7 +219,10 @@ export function drawWinterStatic(g, map, T, ground) {
     g.stroke();
   }
   g.restore();
-  // shore: a ragged snow band 0.15 tiles wide on the land side of every ice edge (no straight frame line)
+}
+
+/** Shore: a ragged snow band 0.15 tiles wide on the land side of every ice edge (no straight frame line). */
+function drawShoreBand(g, map, ice, T, ground) {
   const B = W.band;
   const color = mixHex(ground, B.color, B.alpha);
   const land = (c, r) => { const t = map.terrainAt(c, r); return t !== -1 && t !== TERRAIN.water && t !== TERRAIN.path && t !== TERRAIN.bridge; };

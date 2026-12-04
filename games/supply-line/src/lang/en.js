@@ -1054,6 +1054,13 @@ export const EN = {
     'Wege abseits vom Pfad fahren weiter.': 'Ways away from the path keep moving.',
     'Funkloch in Welle {w}: {n} Wege': 'Radio hole in wave {w}: {n} ways',
     'Störsender in Welle {w}': 'Jammers in wave {w}',
+    // Map 12 „Eisgang“ (sim/thaw.js)
+    'Eisgang nach Welle {w}: {n} Wege': 'Thaw after wave {w}: {n} ways',
+    'Eisgang nach Welle {w}: 1 Weg': 'Thaw after wave {w}: 1 way',
+    'Baue vorher einen Weg über eine Brücke.': 'Build a way over a bridge before that.',
+    'Das Eis ist gebrochen: {n} Wege über den Fluss sind weg. Nur die Brücken führen hinüber.': 'The ice has broken: {n} ways over the river are gone. Only the bridges lead across.',
+    'Das Eis ist gebrochen: 1 Weg über den Fluss ist weg. Nur die Brücken führen hinüber.': 'The ice has broken: 1 way over the river is gone. Only the bridges lead across.',
+    'Das Eis ist gebrochen. Nur die Brücken führen noch über den Fluss.': 'The ice has broken. Only the bridges still lead over the river.',
     'Funkloch in Welle {w}: 1 Weg': 'Radio hole in wave {w}: 1 way',
     'Volle Magazine überbrücken das Funkloch.': 'Full magazines bridge the radio hole.',
     'Ein Turm am Depot stoppt Sappeure.': 'A tower at the depot stops sappers.',

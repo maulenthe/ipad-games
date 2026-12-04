@@ -59,6 +59,72 @@ export const CHAPTER_3 = {
       ],
     },
   },
+  // Map 12: one winter rule – the ice breaks. A frozen river splits the map; the ore lies on the far bank. Until wave 7
+  // the network reaches over the ice (two depots). After wave 7 the ice breaks (sim/thaw.js): only the bridges in
+  // the north and the south lead over the water. The player decides when to pay for the long way – before the thaw
+  // (while gold is short) or after it (while the mortars run dry). Beetles need mortars: iron is the stake.
+  eisgang: {
+    name: 'Eisgang',
+    blurb: 'Der Fluss ist gefroren, dein Netz reicht über das Eis. Nach Welle 7 bricht es – dann zählen nur die Brücken.',
+    idea: 'Neu: Das Eis bricht',
+    biome: 'winter',
+    cols: 40,
+    rows: 26,
+    thaw: 7, // the ice carries until this wave is over (sim/thaw.js)
+    path: [[41, 6], [25, 6], [25, 12], [7, 12], [7, 19], [33, 19], [33, 26]],
+    hq: { col: 13, row: 15 },
+    camera: { col: 17, row: 13 },
+    resources: {
+      // The river runs in three steps from the north-west to the south (2 tiles wide, no corner gaps).
+      water: [[17, 0, 2, 9], [18, 8, 2, 9], [19, 16, 2, 10]],
+      bridge: [[17, 2, 2, 2], [19, 22, 2, 2]],
+      forest: [[10, 13, 2, 2], [15, 17, 2, 2], [3, 21, 3, 2], [30, 9, 3, 2], [26, 15, 2, 2], [2, 7, 3, 2]],
+      coal: [[9, 16, 2, 2]], // beside the HQ
+      ore: [[21, 13, 2, 2], [20, 4, 2, 2]], // only on the far bank: over the ice, or by the north bridge
+      oil: [[35, 22, 2, 2]],
+      copper: [[2, 3, 2, 2]],
+    },
+    where: {
+      forest: 'neben dem HQ',
+      chainB: 'Kohle liegt links vom HQ. Erz gibt es nur am anderen Ufer: über das Eis oder an der Brücke oben.',
+      chainC: 'Die Ölquelle liegt rechts unten hinter der Brücke.',
+      chainD: 'Kupfer liegt links oben. Die Wickelei braucht auch Kohle.',
+      chainF: 'Gas gibt es am Eis: eine Gasbohrung am Ufer neben dem HQ reicht.',
+    },
+    wonTip: 'Das Eis ist weg, dein Nachschub fließt über die Brücken.',
+    campaign: {
+      hp: 0.9,
+      startTech: ['chainB', 'chainF'],
+      // Ground waves with beetles (armour: mortars need iron from the far bank), flyers and airships for the flak.
+      waves: [
+        1, 2, 3, { wave: 4, add: [['flyer', 4, 0.6, 6]] }, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
+        { wave: 7, add: [['beetle', 3, 2.4, 8], ['flyer', 6, 0.5, 6]] }, 8, { wave: 9, add: [['beetle', 4, 2.2, 8]] },
+        { wave: 10, add: [['airship', 3, 4, 10]] }, 11, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 12, 0.3, 6]] },
+        13, { wave: 14, add: [['airship', 5, 3, 10], ['beetle', 5, 2, 12]] },
+        { wave: 15, add: [['colossus', 1, 1, 20], ['beetle', 6, 2, 8]] },
+      ],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      // Third star: few depots – plan one crossing instead of two.
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 9, plural: 'Depots' },
+      learn: [
+        {
+          // Opens nothing: the card explains the ice when the network starts to grow.
+          id: 'ice', opens: [], when: { built: 'depot' }, locked: 'Kommt mit deinem ersten Depot.',
+          title: 'Neu: Das Eis bricht', icon: 'depot',
+          text: 'Der Fluss ist gefroren: Dein Netz reicht über das Eis. Nach Welle 7 bricht das Eis. Dann führen nur die zwei Brücken ans andere Ufer.',
+          tipHead: 'So geht’s:',
+          tip: 'Hol das Erz zuerst über das Eis. Baue vor dem Eisgang einen Weg über eine Brücke.',
+        },
+        {
+          id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
+          title: 'Kette F und Flak', icon: 'flak',
+          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          tipHead: 'So geht’s:',
+          tip: 'Auch die Flak braucht Eisen. Ohne Weg über den Fluss steht sie nach dem Eisgang still.',
+        },
+      ],
+    },
+  },
 };
 
 export const CHAPTER_3_EN = {
@@ -80,6 +146,31 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 2.', title: 'New: Chain F and flak',
         text: 'Chain F is open. The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers, but every one near the burst.',
         tipHead: 'How to:', tip: 'A flak between two paths hits both. Your mortars need the iron too: share it wisely.',
+      }],
+    },
+  },
+  eisgang: {
+    name: 'Ice Break',
+    blurb: 'The river is frozen, your network reaches over the ice. After wave 7 it breaks – then only the bridges count.',
+    idea: 'New: The ice breaks',
+    where: {
+      forest: 'next to the HQ',
+      chainB: 'Coal lies left of the HQ. Ore lies only on the far bank: over the ice or at the bridge at the top.',
+      chainC: 'The oil well lies bottom right behind the bridge.',
+      chainD: 'Copper lies top left. The coil works also needs coal.',
+      chainF: 'Gas comes from the ice: one gas well on the bank next to the HQ is enough.',
+    },
+    wonTip: 'The ice is gone, your supply flows over the bridges.',
+    campaign: {
+      challenge: { plural: 'depots' },
+      learn: [{
+        locked: 'Comes with your first depot.', title: 'New: The ice breaks',
+        text: 'The river is frozen: your network reaches over the ice. After wave 7 the ice breaks. Then only the two bridges lead to the far bank.',
+        tipHead: 'How to:', tip: 'Fetch the ore over the ice first. Before the ice breaks, build a way over a bridge.',
+      }, {
+        locked: 'Comes after wave 3.', title: 'Chain F and flak',
+        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
+        tipHead: 'How to:', tip: 'The flak needs iron too. Without a way over the river it stands still after the ice breaks.',
       }],
     },
   },

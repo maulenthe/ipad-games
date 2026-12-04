@@ -17,6 +17,7 @@ import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } fr
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { sapThreat, worstJam } from './sim/sapper.js';
 import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
+import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost } from './sim/tech.js';
@@ -153,6 +154,7 @@ const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state
 const jamsSeen = new WeakMap(); // SL-052 Sappeur: jammed depots already told, per state object
 const slowSeen = new WeakMap(); // SL-052 Störsender: slowed carriers already told, per state object
 const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state object
+const thawSeen = new WeakMap(); // map 12 „Eisgang“: the break of the ice already told, per state object
 const convoySeen = new WeakMap(); // Probe Tross: wagons caught/through already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
@@ -1331,6 +1333,22 @@ function sabotageAlert() {
     act: n ? t('Wege abseits vom Pfad fahren weiter.') : t('Volle Magazine überbrücken das Funkloch.') };
 }
 
+/**
+ * Map 12 „Eisgang“: from `CONFIG.thaw.warn` build phases before the thaw, the ways over the ice and the wave after
+ * which they break. „Zeigen ›“ shows the first of them in the network view.
+ */
+function thawAlert() {
+  const at = thawAhead(state);
+  if (at == null || state.wave < at - CONFIG.thaw.warn) return null;
+  const ice = iceLinks(state);
+  if (!ice.length) return null;
+  const n = ice.length;
+  return { kind: 'warn', id: 'thaw', focus: `link:${ice[0].key}`,
+    // ≤ 30 characters: the line is cut at 1180 × 820 beyond that
+    text: n > 1 ? t('Eisgang nach Welle {w}: {n} Wege', { w: at, n }) : t('Eisgang nach Welle {w}: 1 Weg', { w: at }),
+    act: t('Baue vorher einen Weg über eine Brücke.') };
+}
+
 /** Probe Tross: route of the first supply wagon of wave num, -1 without one. */
 function convoyRoute(num) {
   const routes = getMap(state.mapId).routes.length;
@@ -1496,6 +1514,7 @@ function updateBanner(bossAlive) {
   if (!model || model.kind === 'tip') model = sabotageAlert() ?? model;
   // Netz verständlich (Gesellschafter 03.12.): a building without a route to the HQ, then ammo that runs out soon.
   if (!model || model.kind === 'tip') model = gapLine() ?? radioLine() ?? soonLine() ?? model;
+  if (!model || model.kind === 'tip') model = thawAlert() ?? model; // map 12: the ways over the ice before the thaw
   if (!model || model.kind === 'tip') model = convoyAlert() ?? model; // Probe Tross: after the own supply
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
   // (an open tower panel still shows it under „Munition“).
@@ -2158,6 +2177,15 @@ function updateUI() {
       { n: CONFIG.veterans.ranks[0], p: Math.round(CONFIG.veterans.damage * 100) }), 4200);
   }
   ranksSeen.set(state, ranksNow);
+  // Map 12 „Eisgang“: one toast when the ice breaks (the network view shows the gaps that it left).
+  const thawNow = !!state.thawed;
+  if (thawNow && thawSeen.get(state) === false) {
+    const n = state.stats.thawLinks ?? 0;
+    ui.showToast(n > 1 ? t('Das Eis ist gebrochen: {n} Wege über den Fluss sind weg. Nur die Brücken führen hinüber.', { n })
+      : n ? t('Das Eis ist gebrochen: 1 Weg über den Fluss ist weg. Nur die Brücken führen hinüber.')
+        : t('Das Eis ist gebrochen. Nur die Brücken führen noch über den Fluss.'), 4800, n > 0);
+  }
+  thawSeen.set(state, thawNow);
   // Probe Tross: one toast per wagon that fell or got through.
   const cv = (state.stats.convoyCaught ?? 0) * 1000 + (state.stats.convoyPassed ?? 0);
   const cvSeen = convoySeen.get(state) ?? cv;

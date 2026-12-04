@@ -10,12 +10,12 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Sprint bis So 06.12. (CEO 04.12., 20:45):** Nachtplan in `FEEDBACK.md`: Störsender-Probe fertig, Lese-Last senken, dann **Kapitel III Karte 12** (eine Winter-Regel, sonst nur Bausteine auf `main`). Keine neue Probe, bis der CEO am 05.12., 08:45 über die offenen Proben entscheidet. Danach ausrollen und Karten 13–15.
-> **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak (K11 Frostsee).
-> 1. **SL-060 Kapitel III, Karte 12** in `src/maps-chapter3.js` (Biom `winter`, Kette F, Flak, Netz-Gegner nur als Bausteine; Bot-Test passiv verliert, Hauptbot gewinnt, 20–30 Min.).
+> **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak (K11 Frostsee), Eisgang (K12).
+> 1. ~~**SL-060 Kapitel III, Karte 12 „Eisgang“**~~ (v0.144.0, Probe: Das Eis bricht nach Welle 7). Nächstes: Karte 13 – nur Bausteine von `main` plus höchstens eine neue Regel, nach dem Ja.
 > 2. Restliche Probe-Ansichten (`veteranview`, `bondview`, `factoryglow`) in die Ebenen von `render.js`.
 > 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 13–15; Sturm bei Bosswellen (ART B3).
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
-> **Stand v0.143.0:** ART B3.4: `sim/landmark.js` `findPeak(map, w, h, kind)` auch für `loco` (`CONFIG.landmark.loco` [3, 2], Winter), `onLandmark` sperrt Gipfel und Zug. `winterview.js` `fenceSpots` (je 4 × 4 höchstens 1, Abstand 2 zum Pfad), `drawFences`, `drawLoco` (im Terrain-Cache), `drawSnowfall(ctx, w, h, clock)` (Bildschirm-Raum, 2 Schichten aus `THEME.winterArt.snowfall`, ≤ 80 Flocken); `render.js` `snowClock` steht bei `view.speed === 0`. Einstellung `weather` (`settings.js`, `meta.weatherOn`, `view.weather`; Aus = kein Schnee, keine Gasflamme). Offen aus B3: Sturm bei Bosswellen (nach B/G).
+> **Stand v0.144.0:** Karte 12 „Eisgang“ (Probe Winter-Regel, `src/maps-chapter3.js`, `thaw: 7`): `sim/thaw.js` (`thawAhead`, `iceLinks` je `netRev`, `noteThaw` aus `waves.js` `checkWaveEnd` → optionales `state.thawed`, `netRev`+1, `stats.thawLinks`; keine Migration). `sim/map.js` `riverOn(map, state)`, `supplyClear(…, state)` (alle Aufrufer geben `state`; `networkWith*` reichen `thawed` weiter). Ansicht `src/thawview.js` `drawIceLinks` (nach `drawWayLines`), Terrain-Cache mit `open` (`THEME.winterArt.open/thaw`, `winterview.js` `drawFloes`, `drawIce`, `drawShoreBand`). `main.js` `thawAlert` (ab `CONFIG.thaw.warn` Bauphasen vorher), Toast beim Eisgang. `netgap.js`: Flussregel → Schritte zur Brücke (`bridgeToward`, `edgeSpots`), Kette ohne Fortschritt endet, `gapAlert` zählt Gebäude einmal. Bots `tests/bots-eis.js`: BRIDGE_E 17 ♥ (23,1 Min.), ICE_E verliert W12, passiv W3. Nächster Punkt: Karte 13 (CEO-Entscheidung 05.12., 08:45 abwarten).
 
 ## Später
 
