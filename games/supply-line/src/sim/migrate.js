@@ -9,6 +9,11 @@ import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
 
 const STEPS = {
+  // v24 -> v25: old in-flight deliveries have no cableway segments.
+  24: (s) => {
+    for (const carrier of s.carriers ?? []) carrier.cableSegments ??= [];
+    return s;
+  },
   // v1 (foundation build, only tap markers) -> v2 (real game). Nothing worth keeping:
   // start a fresh match with the same seed.
   1: (s) => {

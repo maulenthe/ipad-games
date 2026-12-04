@@ -25,6 +25,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 04.12. · SLC-030b auf `codex/sl-c030b-v3`: Steigung und Seilbahn mit Migration und Bot-Test; Smoke, Sichtprüfung und unterschiedliche Biomfarben noch offen.
+
 - 04.12. · SLC-031 auf `codex/sl-c031-v2`: Kartenprobe Salzküste mit Lagune als Liefersperre, Kohle dahinter, Lernkarte und Bot-Test. Säurekette und Säurewerfer fehlen; Gegner-LP-Faktor 0,75 und Schwierigkeitsanstieg prüfen; Sichtprüfung und Smoke offen.
 
 - 04.12. · SLC-030 auf `codex/sl-c030-v2` vorbereitet: Bergpass mit Berg-Biom, Lernkarte und Bot-Test; Karten 8 bis 10 integriert. Steigungen und Seilbahn folgen; Browser-Sichtprüfung und Smoke fehlen noch.
@@ -40,7 +42,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 - `src/maps-chapter2.js`, `tests/salzkueste.test.js` (SLC-031).
 
-- `src/maps-chapter2.js`, `src/sim/map.js`, `src/theme.js`, `src/render.js`, `tests/bergpass.test.js` (SLC-030).
+- `src/maps-chapter2.js`, `src/sim/map.js`, `src/sim/slope.js`, `src/slopeview.js`, `tests/bergpass.test.js`, `tests/slope.test.js`, `tests/cableway.test.js` (SLC-030b).
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.
 - Nächster Lauf: `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-014).
 

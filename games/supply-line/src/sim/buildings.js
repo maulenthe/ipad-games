@@ -54,11 +54,13 @@ export function makeBuilding(state, type, col, row) {
 /** Does this match offer the building at all? A campaign map hides buildings of its missing research. */
 export function isAvailable(state, type) {
   const d = def(type);
+  if (d.maps && !d.maps.includes(state.mapId)) return false;
   return !d.tech || techAllowed(state, d.tech) || hasTech(state, d.tech); // SL-032: or brought along (startTech)
 }
 
 export function isUnlocked(state, type) {
   const d = def(type);
+  if (d.maps && !d.maps.includes(state.mapId)) return false;
   return !d.tech || hasTech(state, d.tech);
 }
 
@@ -76,7 +78,7 @@ export function buildingAt(state, col, row) {
  */
 export function checkPlacement(state, type, col, row) {
   const d = def(type);
-  if (!d || d.fixed) return { ok: false, reason: t('Unbekanntes Gebäude') };
+  if (!d || d.fixed || (d.maps && !d.maps.includes(state.mapId))) return { ok: false, reason: t('Unbekanntes Gebäude') };
   const stage = learnBlock(state, type);
   if (stage) return { ok: false, reason: stage.locked };
   if (!isUnlocked(state, type)) return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: CONFIG.tech.nodes[d.tech].name }) };

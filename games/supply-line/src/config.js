@@ -389,6 +389,11 @@ export const CONFIG = {
       ],
       hint: 'Erweitert das Netz um 3 Felder',
     },
+    cableway: {
+      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass'],
+      depot: { radius: 7, throughput: 2 }, upgrades: [],
+      hint: '7 Felder Reichweite, 2 Lieferungen je Sekunde; umgeht Steigungen',
+    },
     sawmill: {
       name: 'Sägewerk', short: 'Sägewerk', size: 1, cost: 30, category: 'rohstoffe',
       terrain: 'forest',
@@ -586,7 +591,7 @@ export const CONFIG = {
     { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine'] },
     { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder'] },
     { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall'] },
-    { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
+    { id: 'logistik', name: 'Netz', items: ['depot', 'cableway', 'lab'] },
   ],
   // Clean-Pass (QA 2026-12-03): up to flatMax buildings on offer stand in one row without tabs (src/buildbar.js).
   buildBar: { flatMax: 6 },

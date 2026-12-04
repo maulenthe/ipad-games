@@ -31,7 +31,7 @@ export const CHAPTER_2 = {
       learn: [{ id: 'pass', opens: [], when: { built: 'crossbow' },
         locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Bergpass', icon: 'depot',
         text: 'Auf den markierten Steigungen laufen Träger 40 % langsamer.',
-        tipHead: 'So geht’s:', tip: 'Baue dein Netz um die Steigung herum, wenn du schneller liefern willst.' }],
+        tipHead: 'So geht’s:', tip: 'Umgehe die Steigung zu Fuß oder baue eine teure Seilbahn mit wenig Durchsatz.' }],
     },
   },
 };
@@ -45,7 +45,7 @@ export const CHAPTER_2_EN = {
     wonTip: 'Mountain Pass holds. Your carriers earned their way through.',
     campaign: { challenge: { plural: 'depots' }, learn: [{ locked: 'Comes with your first crossbow.', title: 'New: Mountain Pass',
       text: 'Carriers move 40% slower on the marked slopes.',
-      tipHead: 'How to:', tip: 'Route your network around the slope when you need faster deliveries.' }] },
+      tipHead: 'How to:', tip: 'Walk around the slope or build a costly cableway with limited throughput.' }] },
   },
 };
 
