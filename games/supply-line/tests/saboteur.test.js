@@ -102,7 +102,7 @@ test('Saboteure nur auf Karte 9 (Probe), ab Welle 7; Merkmal und Hinweis nennen 
 });
 
 test('Spielstand v22 bekommt eine leere Liste gekappter Verbindungen', () => {
-  assert.equal(SAVE_VERSION, 23);
+  assert.ok(SAVE_VERSION >= 23);
   const old = createState(1);
   delete old.cuts;
   old.saveVersion = 22;

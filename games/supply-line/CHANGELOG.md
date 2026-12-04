@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.116.0 – 2026-12-04 · Probe: Lebendiges Netz – Wege wachsen mit dem Verkehr (Karte 1 „Kohlental“)
+- **Wo viel fährt, wird gebaut:** Jede Strecke, auf der Träger laufen, ist ein Weg. Ein neuer Weg ist ein gestrichelter **Pfad**. Ab 30 Gütern je Minute wird er ein kupferner **Karrenweg**, ab 70 ein **Gleis** mit Schwellen und zwei Messing-Schienen. Ein Weg wächst nur und schrumpft nie – nur der Abriss nimmt ihn mit.
+- **Du siehst den Wechsel:** Die neue Stufe zieht sich in gut einer Sekunde von der Quelle zum Ziel, vorne ein Funke.
+- **Die Träger passen zum Weg:** Auf dem Pfad die runde Kiepe wie bisher, auf dem Karrenweg eine **Lore**, auf dem Gleis ein **Zug** – eine kupferne Lok mit Messing-Kessel und Dampfwölkchen zieht die Wagen. Das Gut ist auf jedem Wagen zu sehen.
+- **Ein Blick zeigt die Hauptstrecken:** Die Strecke zwischen HQ und erstem Depot ist bald ein Gleis, ein einzelner Turm hängt an einem Pfad. Gesperrte oder gekappte Wege werden blass.
+- Nur ein Bild: Die Regeln und die Balance von Kohlental bleiben gleich (Test: gleiche Partie mit und ohne). Spielstände bleiben gültig.
+- **Probe:** `?probe=kohlental`. Sagt sie dir zu, kommen die Wege auf alle Karten, danach Fabriken mit Licht und Rauch im Takt.
+
 ## v0.115.1 – 2026-12-04 · Saboteur: Du siehst vorher, wohin er will
 - **Vor der Welle:** Kommen in der nächsten Welle Saboteure, steht unten links „⚠ Saboteure in Welle 7 · Zeigen ›“. Ein violetter Ring markiert schon in der Bauphase die Verbindung, auf die sie zielen. Ein Turm dort stoppt sie.
 - **Während eines Schnitts:** Die Zeile sagt „Verbindung gekappt · noch 42 s“.

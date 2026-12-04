@@ -30,6 +30,7 @@ import { drawVeterans } from './veteranview.js';
 import { rankInfo, rankName } from './sim/veterans.js';
 import { bondOn, bondCount, bondBonus, bondMul, bondPreview } from './sim/bonds.js';
 import { drawBonds } from './bondview.js';
+import { drawWays, waysDrawCarriers } from './wayview.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
@@ -59,6 +60,7 @@ import { fieldsOpenedBy } from './sim/fields.js';
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
 const netFoeCtx = canvas.getContext('2d'); // SL-052: the same 2D context render.js draws with
+const NO_CARRIERS = Object.freeze([]); // SL-054: render.js skips the carriers wayview.js draws
 const saver = createSaver(GAME.slug);
 let state = saver.load() ?? createState(Date.now(), CONFIG.defaultMap, CONFIG.difficulty.default, 'campaign');
 let speed = 1;
@@ -2112,7 +2114,17 @@ const loop = createLoop({
     toolFit();
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
     else {
-      renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay || performance.now() < netPeekUntil, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
+      const netShown = !!tool || netOverlay || performance.now() < netPeekUntil;
+      // SL-054 (probe): on maps with living ways wayview.js draws the carriers – render.js gets an empty list for this frame.
+      const carriers = state.carriers;
+      const ownCarts = waysDrawCarriers(state);
+      if (ownCarts) state.carriers = NO_CARRIERS;
+      try {
+        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
+      } finally {
+        state.carriers = carriers;
+      }
+      drawWays(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, netShown); // SL-054: ways by traffic, carts and trains
       drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim()); // SL-052: saboteurs and cut links (camera transform of the frame)
       drawBonds(netFoeCtx, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
       drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)

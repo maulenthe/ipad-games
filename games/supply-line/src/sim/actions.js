@@ -13,6 +13,7 @@ import { setMode } from './service.js';
 import { stepChallenge } from './challenge.js';
 import { buildCost, refundRate, hasTalent } from './talents.js';
 import { capOf } from './tech.js';
+import { dropWays } from './ways.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades; „Voller Rückbau“: 100 %). */
 export function refundFor(b, state = null) {
@@ -59,6 +60,7 @@ function runAction(state, action) {
       state.buildings.splice(state.buildings.indexOf(b), 1);
       // SL-050: locks of its links go with the building.
       if (state.locks?.length) state.locks = state.locks.filter((k) => !k.split('-').includes(String(b.id)));
+      dropWays(state, b.id); // SL-054: its ways go with it
       state.netRev += 1;
       return { ok: true, refund };
     }

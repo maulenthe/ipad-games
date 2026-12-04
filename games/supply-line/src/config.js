@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.115.1',
+  version: '0.116.0',
 };
 
 export const CONFIG = {
@@ -268,6 +268,13 @@ export const CONFIG = {
   // per: fire rate per partner (+8 %), max: partners that count (and brackets per tower). Maps switch it on with `bonds: true`.
   // dimOver / dimAlpha: with more brackets on screen they fade (ART D5).
   bonds: { per: 0.08, max: 4, dimOver: 12, dimAlpha: 0.35 },
+  // SL-054 Lebendiges Netz (probe, map 1; sim/ways.js, src/wayview.js, ART.md C1/C2): a way grows with the goods per minute
+  // on it (exponential average over `window` s): stages = lower bounds of path, cart road, rails. Never shrinks.
+  // Measured 04.12. (LAB_K, Kohlental Normal): ART.md C1 start values 15/60 per min over 30 s made 80 % of the ways cart
+  // roads by wave 1 (bursts when towers fill). 30/70 over 60 s: wave 5 = 10 paths, 3 roads, 2 rails; wave 14 = 21/14/10.
+  // Maps switch it on with `ways: true`. View: grow = seconds a new stage needs from source to target (at most growMax
+  // at once), minZoom = below it every carrier is a basket, puff = seconds between two steam puffs of a locomotive.
+  ways: { window: 60, stages: [0, 30, 70], grow: 1.2, growMax: 3, minZoom: 0.7, puff: 1.2, puffLife: 0.8, trainGap: 0.7 },
   combat: {
     minDamage: 1, // armour never blocks a hit completely
     maxShells: 80, // cap for mortar shells in flight
@@ -972,6 +979,7 @@ export const CONFIG = {
       name: 'Kohlental',
       blurb: 'Ein langer Pfad, viel Wald am HQ. Gut für deine erste Partie.',
       idea: 'Kette A: Holz, Bolzen, Armbrust', // one line: the new idea of this map (end screen „Weiter“)
+      ways: true, // SL-054 Lebendiges Netz (probe): ways grow with their traffic
       cols: 40,
       rows: 26,
       path: [[-1, 4], [33, 4], [33, 12], [6, 12], [6, 20], [40, 20]],

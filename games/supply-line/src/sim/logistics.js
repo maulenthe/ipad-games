@@ -6,6 +6,7 @@ import { kindOf } from './buildings.js';
 import { recordMade } from './stats.js';
 import { talentMul } from './talents.js';
 import { takeReserve } from './reserves.js';
+import { waysOn, noteWays } from './ways.js';
 
 const L = CONFIG.logistics;
 
@@ -157,17 +158,21 @@ export function send(state, src, dst, g) {
   dst.incoming[g] = (dst.incoming[g] ?? 0) + 1;
 
   const pts = [];
-  const push = (p) => {
-    const n = pts.length;
-    if (n && Math.abs(pts[n - 2] - p.x) < 1e-6 && Math.abs(pts[n - 1] - p.y) < 1e-6) return;
+  const ids = []; // SL-054: building id of every point (the ways the carrier runs on)
+  const push = (b) => {
+    if (ids.length && ids[ids.length - 1] === b.id) return; // a building is its own home depot
+    const p = centerOf(b);
     pts.push(p.x, p.y);
+    ids.push(b.id);
   };
-  push(centerOf(src));
-  for (const d of depots) push(centerOf(d));
-  push(centerOf(dst));
+  push(src);
+  for (const d of depots) push(d);
+  push(dst);
   let len = 0;
   for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
-  state.carriers.push({ id: state.nextId++, good: g, to: dst.id, pts, len, d: 0 });
+  const k = { id: state.nextId++, good: g, to: dst.id, pts, len, d: 0 };
+  if (waysOn(state)) { k.w = ids; noteWays(state, ids); } // SL-054 Lebendiges Netz (probe)
+  state.carriers.push(k);
   state.stats.delivered += 1;
   return true;
 }
