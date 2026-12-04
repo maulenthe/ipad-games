@@ -29,6 +29,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 04.12. · SLC-021 auf `codex/sl-c021`: UTC-Auswahl und Tests vorbereitet; Menü, Start mit Seed, Ergebnis, Serie und Teilen fehlen. Kein PR.
+
 - 04.12. · SLC-030c auf `codex/sl-c030c-v2` (CEO hat auf `main` nach #98 neu aufgesetzt): breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern, Migration v27→v28.
 - 04.12. · SLC-031b gemergt (#98, v0.128.0): Saline, Säurewerk, Säurewerfer, Migration v26→v27.
 
@@ -46,6 +48,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 - **CEO 03.12., 19:00: SLC-004 bis SLC-010 gemergt (#91). Nächstes Item ist SLC-014 Feedback mit Markierung, Bild und Nachbau (Wunsch von Mauritz), dann SLC-012 UX-Prüfung, SLC-009, SLC-003, SLC-013.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
+
+- `src/sim/daily.js`, `tests/daily.test.js` (SLC-021, vorbereitet).
 
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.
 - Nächster Lauf: `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-014).
