@@ -2087,7 +2087,7 @@ export function createUI(root, handlers) {
     if (!byId.has(picked)) picked = (all.find((n) => n.state === 'ok') ?? all.find((n) => n.state !== 'done') ?? all[0])?.id;
     techPick = picked;
     const rows = 1 + Math.max(0, ...all.map((n) => n.depth));
-    const STATE_TAG = { done: t('Erforscht'), ok: t('Bereit'), poor: t('Zu wenig FP'), locked: t('Gesperrt'), soon: t('Bald') };
+    const STATE_TAG = { done: t('Erforscht'), ok: t('Bereit'), poor: t('Zu wenig FP'), locked: t('Gesperrt'), soon: t('Bald'), closed: t('Nicht gewählt') };
     const nodeEls = new Map();
 
     const branchIx = new Map(m.branches.map((br, i) => [br.id, i]));
@@ -2097,7 +2097,12 @@ export function createUI(root, handlers) {
         // Nodes that need research from a branch to the left sit on the left (short lines).
         const side = (n) => Math.min(bi, ...n.requires.map((r) => branchIx.get(branchOf.get(r))));
         const inRow = br.nodes.filter((n) => n.depth === d).sort((a, b) => side(a) - side(b));
-        rowEls.push(el('div', { class: 'trow' }, ...inRow.map((n) => {
+        // Probe „Forschung mit Weiche“: the two sides of a switch stand next to each other with „oder“ between them.
+        for (let i = 0; i < inRow.length; i++) {
+          const j = inRow.findIndex((x) => x.id === inRow[i].pair);
+          if (j > i + 1) inRow.splice(i + 1, 0, ...inRow.splice(j, 1));
+        }
+        const nodeBtns = inRow.map((n) => {
           const c = el('canvas', { width: 88, height: 88 });
           const ctx = c.getContext('2d');
           ctx.scale(2, 2);
@@ -2114,7 +2119,13 @@ export function createUI(root, handlers) {
           el('small', { class: v.footTone }, v.foot));
           nodeEls.set(n.id, b);
           return b;
-        })));
+        });
+        const cells = [];
+        inRow.forEach((n, i) => {
+          if (i && inRow[i - 1].pair === n.id) cells.push(el('span', { class: 'tor', 'aria-hidden': 'true' }, t('oder')));
+          cells.push(nodeBtns[i]);
+        });
+        rowEls.push(el('div', { class: 'trow' }, ...cells));
       }
       return el('div', { class: `tbranch ${br.id}` }, el('h3', {}, br.name), ...rowEls);
     });
@@ -2144,12 +2155,21 @@ export function createUI(root, handlers) {
       const reqLine = n.requires.length
         ? el('span', { class: 'req' }, t('Braucht: '), ...n.requires.map((r) => el('em', { class: byId.get(r)?.state === 'done' ? 'met' : '' }, byId.get(r)?.name ?? r)))
         : '';
+      // Probe „Forschung mit Weiche“: before → after in numbers, and which node the switch closes.
+      const delta = n.delta?.length
+        ? el('div', { class: 'tdelta' }, ...n.delta.map((r) => el('span', {}, `${r.label}: `, el('s', {}, r.before), ' → ', el('b', {}, r.after))))
+        : '';
+      const pairLine = n.pair && n.state !== 'closed' && n.state !== 'done'
+        ? el('span', { class: 'req switch' }, t('Weiche: schließt „{name}“', { name: byId.get(n.pair)?.name ?? n.pair }))
+        : '';
       detail = el('div', { class: `tdetail ${n.state}` },
         el('span', { class: 'disc big' }, c),
         el('div', { class: 'txt' },
           el('div', { class: 'tname' }, el('b', {}, n.name)),
           el('p', {}, n.desc),
-          reqLine),
+          delta,
+          reqLine,
+          pairLine),
         action);
     }
 

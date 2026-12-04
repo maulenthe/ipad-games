@@ -11,21 +11,28 @@ export function hasTalent(state, id) {
   return !!state.talents?.[id];
 }
 
-/** Product of `key` over the match's talents (1 without any). */
+const TN = CONFIG.tech.nodes;
+
+/**
+ * Product of `key` over the match's talents (1 without any). Probe „Forschung mit Weiche“ (04.12.): research nodes
+ * with `fx` use the same keys, so their effect reaches every rule that already asks for a talent.
+ */
 export function talentMul(state, key) {
   let f = 1;
   const t = state.talents;
-  if (!t) return f;
-  for (const id in t) if (t[id] && C.nodes[id]?.[key] !== undefined) f *= C.nodes[id][key];
+  if (t) for (const id in t) if (t[id] && C.nodes[id]?.[key] !== undefined) f *= C.nodes[id][key];
+  const r = state.tech;
+  if (r) for (const id in r) if (r[id] && TN[id]?.fx?.[key] !== undefined) f *= TN[id].fx[key];
   return f;
 }
 
-/** Sum of `key` over the match's talents (0 without any). */
+/** Sum of `key` over the match's talents and research `fx` (0 without any). */
 export function talentAdd(state, key) {
   let n = 0;
   const t = state.talents;
-  if (!t) return n;
-  for (const id in t) if (t[id] && typeof C.nodes[id]?.[key] === 'number') n += C.nodes[id][key];
+  if (t) for (const id in t) if (t[id] && typeof C.nodes[id]?.[key] === 'number') n += C.nodes[id][key];
+  const r = state.tech;
+  if (r) for (const id in r) if (r[id] && typeof TN[id]?.fx?.[key] === 'number') n += TN[id].fx[key];
   return n;
 }
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.126.0 – 2026-12-04 · Probe: Forschung mit Weiche (Karte 10 „Hafenfestung“)
+- **Drei Weichen:** Auf der Hafenfestung hat jeder Ast der Forschung eine Weiche. Du erforschst einen von zwei Knoten, der andere bleibt zu („nicht gewählt“).
+  - Industrie: **Fließband** (Fabriken +20 % schneller) oder **Forschungsflügel** (Labore +50 % FP).
+  - Logistik: **Schnellträger** (Träger +30 % schneller) oder **Lastkarren** (2 Güter je Fahrt, Träger 20 % langsamer).
+  - Feuerkraft: **Hartkern** (+20 % Schaden, +20 % Munition) oder **Weitblick** (+0,5 Felder Reichweite).
+- **Vorher → nachher:** Die Karte eines Knotens zeigt die Wirkung in Zahlen, zum Beispiel „Träger: 6 → 7,8 Felder/s“, und welchen Knoten die Weiche schließt. Im Baum steht „oder“ zwischen den beiden Seiten.
+- **Ein zweites Labor lohnt sich:** Jede Weiche kostet 200–240 FP. Mit einem Labor schaffst du eine oder zwei, für alle drei brauchst du mehr Labore – und jedes Labor nimmt deinen Türmen Munition.
+- Eine Lernkarte erklärt die Weiche, sobald dein erstes Labor steht. Andere Karten, Freies Spiel und Endlos bleiben unverändert.
+
 ## v0.125.0 – 2026-12-04 · Netz verständlich: Jede Fabrik sagt, warum nichts ankommt
 - **Lieferweg für alle:** Tippst du eine Fabrik, das Labor oder die Wartungshalle an, zeigt die Karte den Weg ihres Guts (Quelle → Depots → Gebäude), wie bisher beim Turm. Eine Schmelze folgt dem Gut, das ihr fehlt (Erz oder Kohle).
 - **Ein Grund, ein Schritt:** Wartet das Gebäude, steht unter dem Kopf genau ein Satz mit einem Knopf:

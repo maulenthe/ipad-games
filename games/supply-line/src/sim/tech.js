@@ -20,9 +20,16 @@ function canUnlockResearch(state) {
 /** Is node id part of this match? Campaign maps offer only their own nodes (SL-021). */
 export function techAllowed(state, id) {
   if (!canUnlockResearch(state) && !hasTech(state, id)) return false;
-  if (state.rules !== 'campaign') return true;
-  const list = CONFIG.maps[state.mapId]?.campaign?.tech;
+  const list = state.rules === 'campaign' ? CONFIG.maps[state.mapId]?.campaign?.tech : null;
+  // Probe „Forschung mit Weiche“: a probe node only where a campaign map lists it (not in free play or endless).
+  if (TECH.nodes[id]?.probe) return !!list?.includes(id);
   return !list || list.includes(id);
+}
+
+/** Probe „Forschung mit Weiche“: the other node of the switch of `id` when that one is researched, else null. */
+export function closedBy(state, id) {
+  const other = TECH.nodes[id]?.pair;
+  return other && hasTech(state, other) ? other : null;
 }
 
 /** Research node an extractor of resource terrain `name` needs (null for forest and unknown names). */
@@ -68,7 +75,7 @@ export function techDepth(id) {
   return req.length ? 1 + Math.max(...req.map((r) => techDepth(r))) : 0;
 }
 
-/** { ok } or { ok: false, reason } – whether node id can be researched right now. */
+/** { ok } or { ok: false, reason } – whether node id can be researched right now (a closed switch side cannot). */
 export function checkResearch(state, id) {
   const n = TECH.nodes[id];
   if (!n) return { ok: false, reason: t('Unbekannte Forschung') };
@@ -78,6 +85,8 @@ export function checkResearch(state, id) {
   const stage = learnBlock(state, 'research');
   if (stage) return { ok: false, reason: stage.locked };
   if (n.soon) return { ok: false, reason: t('Kommt mit {v}', { v: n.soon }) };
+  const other = closedBy(state, id);
+  if (other) return { ok: false, reason: t('Weiche: Du hast „{name}“ gewählt', { name: TECH.nodes[other].name }) };
   const missing = n.requires.filter((r) => !hasTech(state, r));
   if (missing.length) return { ok: false, reason: t('Erforsche zuerst: {list}', { list: missing.map((r) => TECH.nodes[r].name).join(', ') }) };
   if (state.fp < n.cost) return { ok: false, reason: t('Nicht genug Forschungspunkte ({n} benötigt)', { n: n.cost }) };
@@ -119,7 +128,8 @@ export function hqCap(state, b = null) {
 
 /** Ammo actually consumed for `base` units (fractional, see combat.js), incl. "Sparmunition". */
 export function ammoUse(state, base) {
-  return hasTech(state, 'ammoEff') ? base * (1 - TECH.effects.ammoSaving) : base;
+  const f = talentMul(state, 'ammo'); // Probe „Hartkern“: +20 % ammo per shot
+  return (hasTech(state, 'ammoEff') ? base * (1 - TECH.effects.ammoSaving) : base) * f;
 }
 
 /** Next depot stage of b: { level, radius, throughput, cost, tech } or null at max level. */

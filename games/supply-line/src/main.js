@@ -14,7 +14,7 @@ import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } fr
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
-import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -54,6 +54,7 @@ import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
+import { techDelta } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, dryStep } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -854,8 +855,10 @@ function techModel() {
         const n = T.nodes[id];
         const c = checkResearch(state, id);
         let st = 'ok';
+        const closed = closedBy(state, id); // Probe „Forschung mit Weiche“: the other side was chosen
         if (hasTech(state, id)) st = 'done';
         else if (n.soon) st = 'soon';
+        else if (closed) st = 'closed';
         else if (!c.ok && n.requires.some((r) => !hasTech(state, r))) st = 'locked';
         else if (!c.ok) st = 'poor';
         const missing = n.requires.filter((r) => !hasTech(state, r));
@@ -863,12 +866,16 @@ function techModel() {
         if (st === 'locked') reason = t('Erforsche zuerst: {list}.', { list: missing.map((r) => T.nodes[r].name).join(', ') });
         else if (st === 'poor') reason = state.fp < n.cost ? t('Dir fehlen {n} FP.', { n: Math.ceil(n.cost - state.fp) }) : c.reason;
         else if (st === 'soon') reason = t('Kommt mit {v}.', { v: n.soon });
+        else if (st === 'closed') reason = `${c.reason}.`;
         return {
           id, name: n.name, desc: n.desc, cost: n.cost, state: st, reason,
           // Clean-Pass 2026-12-03 (Art): depth from the offered prerequisites – a node never floats below a gap without a line.
           depth: offeredDepth(id, T.nodes, offered), requires: n.requires.filter((r) => ids.includes(r)),
           // FP still missing (poor) – shown as "noch 40 FP" on the node
           missing: st === 'poor' ? Math.max(0, Math.ceil(n.cost - state.fp)) : 0,
+          // Probe „Forschung mit Weiche“: the other side of the switch and the effect before → after (techdelta.js).
+          pair: n.pair && ids.includes(n.pair) ? n.pair : null,
+          delta: st === 'done' || st === 'closed' ? [] : techDelta(state, id),
         };
       }),
     })).filter((br) => br.nodes.length),

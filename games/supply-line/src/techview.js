@@ -4,17 +4,19 @@
 import { t } from './i18n.js';
 
 /**
- * n: node of techModel() – { state: 'done' | 'ok' | 'poor' | 'locked' | 'soon', cost, missing, reason, requires }
+ * n: node of techModel() – { state: 'done' | 'ok' | 'poor' | 'locked' | 'soon' | 'closed', cost, missing, reason, requires }
  * Returns {
  *   foot: price line under the node ('' when researched), footTone: 'afford' | 'short' | '',
  *   button: { label, ok } for the detail card,
  * }
  */
 export function techNodeView(n) {
-  const foot = n.state === 'done' ? '' : n.state === 'soon' ? t('bald') : t('{n} FP', { n: n.cost });
+  // Probe „Forschung mit Weiche“: the closed side of a switch shows no price – it cannot be bought any more.
+  const foot = n.state === 'done' ? '' : n.state === 'soon' ? t('bald') : n.state === 'closed' ? t('nicht gewählt') : t('{n} FP', { n: n.cost });
   const footTone = n.state === 'ok' ? 'afford' : n.state === 'done' ? '' : 'short';
   let label;
   if (n.state === 'done') label = t('Erforscht ✓');
+  else if (n.state === 'closed') label = t('Weiche: andere Wahl');
   else if (n.state === 'ok') label = t('Erforschen · {n} FP', { n: n.cost });
   else if (n.state === 'poor') label = n.missing > 0 ? t('Noch {n} FP', { n: n.missing }) : (n.reason || t('Nicht möglich')).replace(/\.$/, '');
   else if (n.state === 'locked') label = t('🔒 Gesperrt');

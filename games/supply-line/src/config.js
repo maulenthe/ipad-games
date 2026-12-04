@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.125.0',
+  version: '0.126.0',
 };
 
 export const CONFIG = {
@@ -651,6 +651,16 @@ export const CONFIG = {
       reserve: { branch: 'feuerkraft', name: 'Notreserve', cost: 80, requires: ['ammoEff'], desc: 'Türme fassen 50 % mehr Munition.' },
       signal: { branch: 'feuerkraft', name: 'Signaltechnik', cost: 100, requires: [], desc: 'Schaltet den Signalturm frei: +15 % Reichweite für Türme im Umkreis.' },
       masterwork: { branch: 'feuerkraft', name: 'Meisterstufe', cost: 140, requires: ['ammoEff'], desc: 'Türme dürfen auf Stufe 3 ausgebaut werden (Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer).' },
+      // Probe „Forschung mit Weiche“ (Gesellschafter 03.12., „Forschung vertiefen“): one switch per branch – research
+      // one of two nodes, the other one closes (`pair`). `probe`: only on maps that list the node in campaign.tech
+      // (never in free play or endless). `fx` uses the effect keys of the Kommandant (talents.js talentMul/talentAdd):
+      // speed, fp, carrierSpeed, carry, damage, range; `ammo` = factor on the ammo per shot (tech.js ammoUse).
+      assembly: { branch: 'industrie', name: 'Fließband', cost: 220, requires: ['doubleShift'], pair: 'labWing', probe: true, fx: { speed: 1.2 }, desc: 'Alle Fabriken arbeiten 20 % schneller.' },
+      labWing: { branch: 'industrie', name: 'Forschungsflügel', cost: 220, requires: ['doubleShift'], pair: 'assembly', probe: true, fx: { fp: 1.5 }, desc: 'Labore machen 50 % mehr FP aus jedem Gut.' },
+      fastCarts: { branch: 'logistik', name: 'Schnellträger', cost: 200, requires: ['depot2'], pair: 'bigCarts', probe: true, fx: { carrierSpeed: 1.3 }, desc: 'Träger laufen 30 % schneller.' },
+      bigCarts: { branch: 'logistik', name: 'Lastkarren', cost: 200, requires: ['depot2'], pair: 'fastCarts', probe: true, fx: { carry: 2, carrierSpeed: 0.8 }, desc: 'Ein Träger bringt 2 Güter je Fahrt, läuft aber 20 % langsamer.' },
+      hardCore: { branch: 'feuerkraft', name: 'Hartkern', cost: 240, requires: ['ammoEff'], pair: 'farSight', probe: true, fx: { damage: 1.2, ammo: 1.2 }, desc: 'Türme machen 20 % mehr Schaden und verbrauchen 20 % mehr Munition.' },
+      farSight: { branch: 'feuerkraft', name: 'Weitblick', cost: 240, requires: ['ammoEff'], pair: 'hardCore', probe: true, fx: { range: 0.5 }, desc: 'Alle Türme: Reichweite +0,5 Felder.' },
     },
     effects: {
       doubleShiftSpeed: 1.25, // production speed factor

@@ -190,7 +190,8 @@ export const CHAPTER_2B = {
         { wave: 13, add: [['colossus', 1, 1, 24]] }, 14,
         { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      // Probe „Forschung mit Weiche“ (04.12.): three switches – one of two nodes per branch (CONFIG.tech.nodes `pair`).
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', 'assembly', 'labWing', 'fastCarts', 'bigCarts', 'hardCore', 'farSight'],
       challenge: { kind: 'maxGateLeak', n: 2 },
       learn: [
         {
@@ -199,6 +200,14 @@ export const CHAPTER_2B = {
           text: 'Gegner landen an 3 Stegen. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
           tipHead: 'So geht’s:',
           tip: 'Ein Turm zwischen zwei Fronten trifft beide. Die Südfront braucht zuerst ein Depot. Für den dritten Stern darf kein Tor mehr als 2 ♥ verlieren.',
+        },
+        {
+          // Probe „Forschung mit Weiche“ (04.12.): the card comes with the first lab.
+          id: 'switches', opens: [], when: { built: 'lab' }, locked: 'Kommt mit deinem ersten Labor.',
+          title: 'Probe: Forschung mit Weiche', icon: 'lab',
+          text: 'Jeder Ast der Forschung hat eine Weiche: Du erforschst einen von zwei Knoten, der andere bleibt zu. Die Karte zeigt vorher, was sich ändert.',
+          tipHead: 'So geht’s:',
+          tip: 'Ein zweites Labor bringt dich schneller zur Weiche. Jedes Labor nimmt deinen Türmen Munition. Pausiere es in schweren Wellen.',
         },
       ],
     },
@@ -276,6 +285,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first crossbow.', title: 'New: Three fronts',
         text: 'Enemies land at 3 piers. Each path has its own gate. The wave preview counts the enemies per front.',
         tipHead: 'How to:', tip: 'A tower between two fronts hits both. The south front needs a depot first. For the third star no gate may lose more than 2 ♥.',
+      }, {
+        locked: 'Comes with your first lab.', title: 'Trial: Research with a switch',
+        text: 'Each branch of research has a switch: you research one of two nodes, the other one stays closed. The card shows first what changes.',
+        tipHead: 'How to:', tip: 'A second lab gets you to the switch sooner. Every lab takes ammo from your towers. Pause it in hard waves.',
       }],
     },
   },

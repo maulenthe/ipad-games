@@ -426,6 +426,16 @@ textarea {
 .tnode.ok .disc { border-color: var(--research); box-shadow: 0 0 0 3px var(--research-tint); animation: tnode-ready 1.8s ease-in-out infinite; }
 .tnode.locked .disc canvas, .tnode.soon .disc canvas { opacity: .4; filter: grayscale(.8); }
 .tnode.locked b, .tnode.soon b { color: var(--muted); }
+/* Probe „Forschung mit Weiche“: the two sides of a switch with „oder“ between them; the closed side fades. */
+.tor { align-self: center; margin: 0 -2px 30px; padding: 2px 7px; border-radius: 10px; border: 1.5px solid var(--brass); color: var(--brass);
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--panel); }
+.tnode.closed .disc { border-style: dashed; }
+.tnode.closed .disc canvas { opacity: .3; filter: grayscale(1); }
+.tnode.closed b { color: var(--muted); text-decoration: line-through; }
+.tdetail .tdelta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tdetail .tdelta s { color: var(--muted); }
+.tdetail .tdelta b { color: var(--good); }
+.tdetail .req.switch { color: var(--brass); font-weight: 600; }
 .tnode.picked .disc::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--brass); pointer-events: none; }
 .tnode.fresh .disc { animation: tnode-fresh .7s ease-out; }
 @keyframes tnode-ready { 50% { box-shadow: 0 0 0 6px var(--research-tint); } }

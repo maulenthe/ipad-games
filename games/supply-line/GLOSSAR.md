@@ -174,6 +174,10 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Lagerhaus** | Warehouse | Knoten im Ast Logistik: Das HQ lagert 400 statt 200 je Gut. | Speicher |
 | **Notreserve** | Emergency reserve | Knoten im Ast Feuerkraft: Türme fassen 50 % mehr Munition. | Reserve-Magazin |
 | **Signaltechnik** | Signal technology | Knoten im Ast Feuerkraft: Schaltet den Signalturm frei. | Funk |
+| **Weiche** | Switch | Probe Karte 10: Zwei Knoten eines Asts, von denen du nur einen erforschst. Der andere ist dann **nicht gewählt**. | Entweder-oder, Gabelung |
+| **Fließband** / **Forschungsflügel** | Assembly line / Research wing | Weiche im Ast Industrie: Fabriken +20 % schneller oder Labore +50 % FP. | – |
+| **Schnellträger** / **Lastkarren** | Fast carriers / Cargo carts | Weiche im Ast Logistik: Träger +30 % schneller oder 2 Güter je Fahrt bei −20 % Tempo. | – |
+| **Hartkern** / **Weitblick** | Hard core / Far sight | Weiche im Ast Feuerkraft: +20 % Schaden bei +20 % Munition oder +0,5 Felder Reichweite. | – |
 
 ## Hilfe im Spiel
 
