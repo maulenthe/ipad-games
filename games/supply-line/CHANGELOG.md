@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.128.0 – 2026-12-04 · Salzküste: Kette E und Säurewerfer (Codex #98)
+- **Salzküste: Kette E und Säurewerfer.** Die Saline gewinnt Salz an der Küste, das Säurewerk macht daraus mit Kohle Säure. Der neue Säurewerfer ätzt Gegner im Kegel über Zeit: stark gegen Schwärme und Heiler, schwach gegen Panzer.
+- Steigungen auf dem Bergpass sind besser zu sehen.
+
 ## v0.127.0 – 2026-12-04 · Probe: Feindlicher Tross (Karte 10 „Hafenfestung“)
 - **Auch der Gegner hat Nachschub.** In den Wellen 4, 8 und 12 fährt ein langsamer, gepanzerter **Trosswagen** mit (Welle 4 im Norden, Welle 8 im Süden, Welle 12 zwei Wagen im Norden und in der Mitte). Er greift das Tor nicht an und kostet kein ♥.
 - **Kommt er durch,** hat die nächste Welle **+10 % Lebenspunkte**. **Fällt er,** bekommst du Gold und **15 Bolzen ins HQ**, und die nächste Welle hat **−10 %**. Zwei Wagen zählen doppelt.
