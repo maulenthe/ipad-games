@@ -38,3 +38,23 @@ export function advanceOnSlopes(points, start, travel, slopes, speedFactor, cabl
   }
   return offset;
 }
+
+/** Cost in tokens at each depot when a delivery crosses a steep field.
+ * A cableway bypasses the slope on its own links. No stored state is changed.
+ */
+export function slopeRouteCosts(source, depots, destination, slopes, factor, use = 1) {
+  const costs = depots.map(() => use);
+  if (!slopes.length || !(factor > 0) || factor >= 1 || !depots.length) return costs;
+  const points = [source, ...depots, destination];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    if (a.type === 'cableway' || b.type === 'cableway') continue;
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!length) continue;
+    const advanced = advanceOnSlopes([a.x, a.y, b.x, b.y], 0, length, slopes, factor);
+    if (advanced >= length - 1e-9) continue;
+    if (i - 2 >= 0 && i - 2 < costs.length) costs[i - 2] = Math.max(costs[i - 2], use / factor);
+    if (i - 1 >= 0 && i - 1 < costs.length) costs[i - 1] = Math.max(costs[i - 1], use / factor);
+  }
+  return costs;
+}

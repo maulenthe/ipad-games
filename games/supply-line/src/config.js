@@ -28,6 +28,7 @@ export const CONFIG = {
   },
   // Render-only motion values (ART.md "Bewegung"), seconds / radians per second.
   anim: {
+    slopeFlash: { seconds: 1.6, alpha: 0.35 }, // short highlight when the slope lesson opens
     bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
     buildGrow: 0.25, // building grows from 0.85 to 1
     upgradeSeconds: 1.1, // SL-026: rings, rays and "Stufe II" after a tower upgrade
@@ -351,6 +352,7 @@ export const CONFIG = {
   // --- Logistics (VISION §4) -----------------------------------------------
   logistics: {
     acidPulseSeconds: 0.5, // time between corrosion damage pulses
+    slopeThroughput: 0.6, // throughput on links crossing a slope
     slopeFactor: 0.6, // carrier speed on mountain slopes
     carrierSpeed: 6, // tiles per second
     requestBelow: 0.5, // consumers start requesting when stock+incoming < 50 % of capacity

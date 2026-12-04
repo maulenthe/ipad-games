@@ -9,6 +9,11 @@ import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
 
 const STEPS = {
+  // v27 -> v28: an existing Mountain Pass cableway counts towards the depot star.
+  27: (s) => {
+    if (s.mapId === 'bergpass') stepChallenge(s);
+    return s;
+  },
   // v26 -> v27: new goods and independent corrosion on active enemies.
   26: (s) => {
     for (const b of s.buildings ?? []) if (b.type === 'hq') for (const g of ['salt', 'acid']) { b.store[g] ??= 0; b.incoming[g] ??= 0; }
