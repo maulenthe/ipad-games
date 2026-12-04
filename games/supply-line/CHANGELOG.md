@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.145.0 – 2026-12-04 · Frostsee: Flieger nehmen den Luftweg über den See (Probe)
+- **Flieger und Luftschiffe fliegen jetzt ihren eigenen Weg.** Auf Frostsee verlassen sie den mittleren Pfad und fliegen gerade über den gefrorenen See zum unteren Pfad. Das ist 15 Felder kürzer als der Weg der Läufer. Die Bodentürme am mittleren und unteren Pfad sehen sie darum kaum.
+- **Eine Flak am Ufer ist eine eigene Ortswahl.** Wo die Bodentürme stehen, entscheidest du für die Läufer. Wo die Flak steht, entscheidest du für den Luftweg. Der See zählt jetzt zweimal: Gas unter dem Eis und die Flugroute darüber.
+- **Du siehst den Luftweg vor der ersten Luftwelle:** eine gestrichelte Linie mit kleinen Flieger-Rauten, die zum Tor fließt. Während eine Luftwelle läuft, leuchtet sie stärker. Die Lernkarte „Neu: Kette F und Flak“ nennt die Abkürzung.
+- Balance (Normal): Hauptbot mit Flak am Ufer 14 ♥, ohne Flak 7 ♥, beide gewinnen. Englisch: „Air route“, Begriff im Glossar.
+
 ## v0.144.1 – 2026-12-04 · Munitions-Zeile nur bei echter Not
 - **„Munition reicht noch ~N s“ kommt nur noch, wenn ein Turm wirklich leer zu werden droht.** Ein belieferter Turm schießt sein Magazin halb leer, dann bringt ein Träger Nachschub. Das war für die Zeile schon „Munition knapp“: Auf Frostsee kam sie bis zu 12-mal je Welle, ohne dass ein Turm leer wurde. Jetzt zählt die Zeile nur Türme, zu denen kein Träger unterwegs ist oder deren Magazin trotz Nachschub immer tiefer fällt – und erst, wenn das 2 Sekunden lang so bleibt.
 - **Der Schritt passt zum Ort.** Steht der Turm schon im Radius seines Depots oder HQ, hilft ein neues Depot nicht. Die Zeile sagt dann „Baue das HQ aus“ (oder das Depot) statt „Baue ein Depot nahe den Türmen“.

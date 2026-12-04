@@ -188,9 +188,12 @@ export function startWave(state, early = false) {
   if (!spec || (num > waveCount(state) && !state.endless)) return false;
   const bonus = early ? earlyBonus(state) : 0;
   const queue = [];
-  const routes = getMap(state.mapId).routes.length;
+  const map = getMap(state.mapId);
+  const routes = map.routes.length;
   waveGroups(num, state).forEach((g, gi) => {
-    for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: routeOf(gi, i, routes) });
+    // Frostsee probe: on a map with an air route (map.airway) flyers and air ships take it, the ground keeps its routes.
+    const air = map.air && CONFIG.enemies[g.type]?.air;
+    for (let i = 0; i < g.count; i++) queue.push({ t: g.delay + i * g.interval, type: g.type, route: air ? map.airRoute : routeOf(gi, i, routes) });
   });
   queue.sort((a, b) => a.t - b.t);
   state.gold += bonus;

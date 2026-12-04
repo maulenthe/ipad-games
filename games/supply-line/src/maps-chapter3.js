@@ -14,6 +14,9 @@ export const CHAPTER_3 = {
     cols: 40,
     rows: 26,
     path: [[-1, 3], [31, 3], [31, 11], [7, 11], [7, 20], [40, 20]],
+    // Probe Luftweg (QA-Spaß 04.12.): flyers and air ships leave the middle lane at column 22 and fly straight over the
+    // frozen lake to the south lane (sim/map.js buildAir). A flak by the lake is its own choice of place.
+    airway: [[-1, 3], [31, 3], [31, 11], [22, 11], [12, 20], [40, 20]],
     hq: { col: 19, row: 7 },
     camera: { col: 19, row: 11 },
     resources: {
@@ -54,7 +57,7 @@ export const CHAPTER_3 = {
           title: 'Neu: Kette F und Flak', icon: 'flak',
           text: 'Kette F ist frei. Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger, aber alle im Umkreis der Explosion.',
           tipHead: 'So geht’s:',
-          tip: 'Eine Flak zwischen zwei Pfaden trifft beide. Das Eisen brauchen auch deine Mörser: Teile es klug auf.',
+          tip: 'Flieger kürzen über den See ab (gestrichelte Linie). Eine Flak am Ufer trifft sie dort. Das Eisen brauchen auch deine Mörser.',
         },
       ],
     },
@@ -145,7 +148,7 @@ export const CHAPTER_3_EN = {
       learn: [{
         locked: 'Comes after wave 2.', title: 'New: Chain F and flak',
         text: 'Chain F is open. The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers, but every one near the burst.',
-        tipHead: 'How to:', tip: 'A flak between two paths hits both. Your mortars need the iron too: share it wisely.',
+        tipHead: 'How to:', tip: 'Flyers cut across the lake (dashed line). A flak on the shore hits them there. Your mortars need the iron too.',
       }],
     },
   },

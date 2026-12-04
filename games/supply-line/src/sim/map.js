@@ -60,6 +60,22 @@ function buildRoutes(def) {
   return { routes, lines };
 }
 
+/**
+ * Frostsee probe (QA-Spaß 04.12.): the air route – flyers and air ships cut the corner over the frozen lake. It is no
+ * path (no terrain, not drawn as a lane, no gate of its own: it ends at the exit of route 0) and stands after the
+ * ground routes, so the ground routes keep their numbers and `routes.length` still counts only them.
+ */
+function buildAir(def, routes) {
+  if (!def.airway) return { air: null, airRoute: -1 };
+  return { air: { ...makeRoute(def.airway), air: true }, airRoute: routes.length };
+}
+
+/** The route object of route index `route`: a ground route, the air route, or route 0 for old saves. */
+export function routeAt(map, route = 0) {
+  if (route === map.airRoute && map.air) return map.air;
+  return map.routes[route] ?? map.routes[0];
+}
+
 function buildMap(def) {
   const { cols, rows } = def;
   const terrain = new Uint8Array(cols * rows);
@@ -110,6 +126,7 @@ function buildMap(def) {
     // Kapitel III map 12 „Eisgang“: the ice carries until this wave is over, then the river rule holds (sim/thaw.js).
     thaw: def.thaw ?? null,
     routes,
+    ...buildAir(def, routes),
     lines: lines.map((l) => l.map(([c, r]) => [c + 0.5, r + 0.5])),
     // Route 0 under the old names (single-path code and tests).
     pathPts: routes[0].pts,
@@ -152,7 +169,7 @@ const SUPPLY_STEP = 0.2; // sample spacing of the line test in tiles (finer than
  * Enemies that reach it cost lives. Returns { x, y } in tile units and the direction { dx, dy } of the last segment.
  */
 export function gateSpot(map, route = 0) {
-  const p = (map.routes[route] ?? map.routes[0]).pts;
+  const p = routeAt(map, route).pts;
   const e1 = p[p.length - 1];
   const e0 = p[p.length - 2];
   const l = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]) || 1;
@@ -224,12 +241,12 @@ export function gatesOf(map) {
 
 /** Length of an enemy's route (route 0 for old saves without a route). */
 export function routeLen(map, route = 0) {
-  return (map.routes[route] ?? map.routes[0]).len;
+  return routeAt(map, route).len;
 }
 
 /** Writes the position at distance d along a route into out = {x, y} (tile units). */
 export function pointOnPath(map, d, out, route = 0) {
-  const r = map.routes[route] ?? map.routes[0];
+  const r = routeAt(map, route);
   const pts = r.pts;
   let rest = d;
   for (let i = 0; i < r.segLen.length; i++) {

@@ -10,12 +10,12 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Sprint bis So 06.12. (CEO 04.12., 20:45):** Nachtplan in `FEEDBACK.md`: Störsender-Probe fertig, Lese-Last senken, dann **Kapitel III Karte 12** (eine Winter-Regel, sonst nur Bausteine auf `main`). Keine neue Probe, bis der CEO am 05.12., 08:45 über die offenen Proben entscheidet. Danach ausrollen und Karten 13–15.
-> **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak (K11 Frostsee), Eisgang (K12).
+> **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak mit Luftweg (K11 Frostsee), Eisgang (K12).
 > 1. ~~**SL-060 Kapitel III, Karte 12 „Eisgang“**~~ (v0.144.0, Probe: Das Eis bricht nach Welle 7). Nächstes: Karte 13 – nur Bausteine von `main` plus höchstens eine neue Regel, nach dem Ja.
 > 2. Restliche Probe-Ansichten (`veteranview`, `bondview`, `factoryglow`) in die Ebenen von `render.js`.
 > 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 13–15; Sturm bei Bosswellen (ART B3).
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
-> **Stand v0.144.0:** Karte 12 „Eisgang“ (Probe Winter-Regel, `src/maps-chapter3.js`, `thaw: 7`): `sim/thaw.js` (`thawAhead`, `iceLinks` je `netRev`, `noteThaw` aus `waves.js` `checkWaveEnd` → optionales `state.thawed`, `netRev`+1, `stats.thawLinks`; keine Migration). `sim/map.js` `riverOn(map, state)`, `supplyClear(…, state)` (alle Aufrufer geben `state`; `networkWith*` reichen `thawed` weiter). Ansicht `src/thawview.js` `drawIceLinks` (nach `drawWayLines`), Terrain-Cache mit `open` (`THEME.winterArt.open/thaw`, `winterview.js` `drawFloes`, `drawIce`, `drawShoreBand`). `main.js` `thawAlert` (ab `CONFIG.thaw.warn` Bauphasen vorher), Toast beim Eisgang. `netgap.js`: Flussregel → Schritte zur Brücke (`bridgeToward`, `edgeSpots`), Kette ohne Fortschritt endet, `gapAlert` zählt Gebäude einmal. Bots `tests/bots-eis.js`: BRIDGE_E 17 ♥ (23,1 Min.), ICE_E verliert W12, passiv W3. Nächster Punkt: Karte 13 (CEO-Entscheidung 05.12., 08:45 abwarten).
+> **Stand v0.145.0:** Probe Luftweg (Frostsee): `CONFIG.maps.frostsee.airway` → `map.air`/`map.airRoute` (Index nach den Bodenrouten, `routeAt` in `sim/map.js`; `waves.js` schickt `air`-Gegner dorthin; keine Migration). Ansicht `src/airview.js` (`airLegs`, `drawAirway`, `THEME.airway`). Bots: FLAK_F Flak zuerst am Ufer (20,12), 14 ♥; CROSS_F 7 ♥. v0.144.1: Munitions-Zeile `src/ammosoon.js` (Träger fehlt oder Tiefpunkte fallen, 2 s stabil; `soonStep`). Nächster Punkt: Karte 13 nach der CEO-Entscheidung 05.12., 08:45.
 
 ## Später
 
@@ -28,6 +28,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
+- **Eisen-Wahl Flak oder Mörser spürbar machen** (QA-Spaß 04.12., Frostsee Punkt 2): Im Bot-Stand liegen 122 Granaten und 16–26 Schrapnell im HQ. Balance-Lauf: Eisenvorkommen kleiner oder Flakwerk/Gießerei teurer in Eisen, bis eine Wahl entsteht. Erst nach dem Ja zu Frostsee.
+- **Luftweg auf weiteren Winterkarten** (SL-Lead 04.12.): je Karte ein eigener Luftweg, der ein Gelände doppelt zählen lässt (See, Schlucht). Nur nach dem Ja zur Probe Luftweg.
 - **Kapitel-III-Regel „Schnee“** (SL-Lead 04.12., für Karte 12): Wenig befahrene Verbindungen schneien zu (Träger 30 % langsamer), Karrenweg und Gleis (`sim/ways.js`) bleiben frei. Entscheidung: wenige starke Strecken statt vieler schwacher. Nutzt das Lebendige Netz als Regel, nicht nur als Bild.
 - **Helligkeits-Leiter Kapitel II: Netz-Boden heller als Pfad?** (QA-Spaß 04.12., Punkt 1; Entscheidung Art/CEO): Gemessen Hafenfestung v0.134.0, Zoom 0,45: Pfad L* 26,5, Boden im Netzlicht 16–18, außen 11,7. QA schlägt Pfad L* ≈ 18 und Netz-Boden L* ≈ 24 vor; das widerspricht ART A2 (Pfad 23–27, Boden im Licht ≤ 20, Sockel ≥ Boden + 8 → Sockel müsste auf L* 32). Umsetzung wäre klein (`THEME.biomes.coast/mountain` + `brightness-ladder.test.js`), wartet auf eine neue Leiter in `ART.md`.
 - **Säurekette läuft leer** (QA-Spaß 04.12., Punkt 3): Säurewerfer 10 % der Kills, Saline und Säurewerk stehen auf „Lager voll“. Mit der Idee unten prüfen (Balance-Lauf).
@@ -41,6 +43,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Probe Luftweg Frostsee (QA-Spaß Punkt 1): Flieger und Luftschiffe fliegen über den See, gestrichelte Linie mit Flieger-Rauten, Lernkarte, Bots – v0.145.0
 - QA-Fehler Frostsee: Munitions-Zeile nur bei echter Not (Träger fehlt oder Tiefpunkte fallen, 2 s stabil), Schritt „Baue … aus“ im Radius des Knotens (`ammosoon.js`) – v0.144.1
 - Probe Störsender lesbar (QA-Spaß Note 5): Funkloch-Streifen und Wege im Funkloch vor der Welle, Zeile mit „Zeigen ›“, Störsender größer mit Leuchtpunkt, Rat korrigiert – v0.140.0
 - QA-Fehler: Endfenster ohne „undefined“ bei leeren Feldern; Funkloch als Ursache in Karten-Zeile, Turm-Panel und `feedcause.js` (`radioHole`) – v0.139.1

@@ -4,6 +4,7 @@ import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, draw
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
+import { drawAirway } from './airview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag, drawFalls, airShadow } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
@@ -2994,6 +2995,7 @@ export function createRenderer(canvas) {
     if (state.reserves) drawReserves(state, map, T);
     drawWayLines(ctx, state, T, cam.zoom, now, !!view.showNet); // SL-054 probe: ways by traffic, layer 5
     drawIceLinks(ctx, state, T, cam.zoom, now); // map 12 „Eisgang“: links over the ice break after the thaw wave
+    drawAirway(ctx, state, map, T, cam.zoom, now); // Probe Luftweg (Frostsee): flyers cut over the lake
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);

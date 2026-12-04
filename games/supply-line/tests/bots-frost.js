@@ -23,9 +23,10 @@ export const CROSS_F = [...OPENING, ...CHAIN_B, ['foundry', 21, 5], ['mortar', 2
   ['sawmill', 24, 8], ['boltshop', 18, 9], ['crossbow', 20, 10], ['crossbow', 18, 5],
   ['upgradeDepot', 19, 7], ['mortar', 16, 10], ['crossbow', 23, 4]];
 
-// Main bot: chain F after wave 2 – gas from the lake, flak works at the HQ, flak between the lanes; mortars for the
+// Main bot: chain F after wave 2 – gas from the lake, flak works at the HQ, first flak on the lake shore (the air
+// route crosses it, v0.145.0), then between the lanes; mortars for the
 // ground. Crossbows stay at 6 (the third star).
 export const FLAK_F = [...OPENING, ...CHAIN_B, ['foundry', 21, 5], ['mortar', 23, 10],
-  ['depot', 19, 10], ['gaswell', 19, 13], ['flakworks', 18, 10], ['flak', 21, 7], ...RESEARCH,
+  ['depot', 19, 10], ['gaswell', 19, 13], ['flakworks', 18, 10], ['flak', 20, 12], ...RESEARCH,
   ['sawmill', 24, 8], ['boltshop', 18, 9], ['crossbow', 18, 5], ['crossbow', 20, 10], ['mortar', 16, 10],
-  ['flak', 20, 12], ['upgradeDepot', 19, 7], ['depot', 21, 12], ['gaswell', 22, 13], ['flak', 23, 6]];
+  ['flak', 21, 7], ['upgradeDepot', 19, 7], ['depot', 21, 12], ['gaswell', 22, 13], ['flak', 23, 6]];

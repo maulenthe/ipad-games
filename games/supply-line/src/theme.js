@@ -85,6 +85,10 @@ export const THEME = {
   path: '#4a3a2a', // ART A2: the enemy path is a quiet dark lane (L* 23–27), never the brightest surface
   pathEdge: '#5c4a36',
   pathArrow: 'rgba(241,237,228,0.16)', // SL-028: quiet chevrons along the path (direction to the gate)
+  // Probe Luftweg (Frostsee): the air route off the lanes – dashed line in flyer brass, flowing to the exit (screen px),
+  // flyer rhombs every `every` tiles (size in tiles). Stronger while air enemies are on the map.
+  airway: { line: '#c9a35a', glyph: 'rgba(201,163,90,0.8)', alpha: 0.55, alphaWave: 0.8, width: 2.5, dash: 8, gap: 6, flow: 14,
+    every: 2.4, size: 0.42 },
   brass: '#d4a24c',
   brassDark: '#8a6a2e',
   copper: '#c8743c',
