@@ -25,7 +25,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-030b auf `codex/sl-c030b`: reine Steigungsberechnung und Tests vorbereitet; noch nicht ins Spiel eingebunden. Seilbahn, Grafik, Balance und Migration bei State-Änderung fehlen.
+- 04.12. · SLC-030b auf `codex/sl-c030b-v2`: Steigung ×0,6 im Spiel, mit Markierung und Bot-Test; Seilbahn, finale Balance, Sichtprüfung und Migration bei State-Änderung fehlen.
 
 - 04.12. · SLC-031 auf `codex/sl-c031`: Kartenprobe Salzküste mit Lagune, Lernkarte und Bot-Test. Säurekette und Säurewerfer fehlen; Gegner-LP-Faktor 0,75 und Schwierigkeitsanstieg prüfen; Sichtprüfung und Smoke offen.
 

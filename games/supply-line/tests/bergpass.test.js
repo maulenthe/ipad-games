@@ -6,7 +6,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { getMap } from '../src/sim/map.js';
 import { isMapUnlocked } from '../src/campaign.js';
 import { challengeOf } from '../src/sim/challenge.js';
-import { playBot, PASSIVE, LAB_K } from './helpers.js';
+import { playBot, PASSIVE, LAB_K, SOLID } from './helpers.js';
 
 const ID = 'bergpass';
 test('Bergpass follows Eisenkessel and opens after a victory', () => {
@@ -29,15 +29,19 @@ test('Bergpass: passive loses; the active bot wins on normal and easy in 20–30
   for (const difficulty of ['normal', 'easy']) {
     const result = playBot(LAB_K, { mapId: ID, rules: 'campaign', spend: true, difficulty });
     assert.equal(result.phase, 'won', `${difficulty}: wave ${result.wave}, lives ${result.lives}`);
+    if (difficulty === 'normal') assert.ok(result.lives <= 18, `difficulty: ${result.lives} lives`);
     assert.ok(result.time / 60 >= 20 && result.time / 60 <= 30, `${difficulty}: ${result.time / 60} min`);
     t.diagnostic(`${difficulty}: ${Math.round(result.time)} s, ${result.lives} Leben`);
   }
 });
 
-test('Bergpass challenge can be won with at most five depots', () => {
-  const plan = LAB_K;
+test('Bergpass: four-depot strategy wins; a weaker defence loses', () => {
+  const omit = new Set(['depot,7,17', 'crossbow,5,17', 'crossbow,8,19', 'crossbow,7,19', 'crossbow,9,19']);
+  const plan = LAB_K.filter((order) => !omit.has(order.slice(0, 3).join(',')));
   const result = playBot(plan, { mapId: ID, rules: 'campaign', spend: true });
   assert.equal(result.phase, 'won');
   assert.equal(result.challenge.broken, false);
   assert.ok(result.lives >= 15, `Sternziel: ${result.lives} Leben`);
+  const weak = playBot(SOLID, { mapId: ID, rules: 'campaign', spend: true });
+  assert.equal(weak.phase, 'lost');
 });

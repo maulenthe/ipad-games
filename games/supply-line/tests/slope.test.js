@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { advanceOnSlopes } from '../src/sim/slope.js';
+import { createState } from '../src/sim/state.js';
+import { stepCarriers } from '../src/sim/logistics.js';
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 test('carriers slow only on the slope, including when crossing its edges in one tick', () => {
@@ -22,4 +24,13 @@ test('diagonal, boundary and empty movement have stable results', () => {
   const path = [0, 0, 4, 4];
   near(advanceOnSlopes(path, 0, Math.SQRT2 * 3, [[1, 1, 2, 2]], 0.5), Math.SQRT2 * 2);
   near(advanceOnSlopes(path, 1, 0, [[1, 1, 2, 2]], 0.6), 1);
+});
+
+test('game simulation slows carriers on Bergpass while other maps stay unchanged', () => {
+  for (const [mapId, expected] of [['bergpass', 0.8], ['kohlental', 1]]) {
+    const state = createState(1, mapId, 'normal', 'campaign');
+    state.carriers = [{ pts: [9.5, 8, 14.5, 8], d: 0, len: 5, to: -1, good: 'wood' }];
+    stepCarriers(state, 1 / 6);
+    near(state.carriers[0].d, expected);
+  }
 });
