@@ -24,7 +24,8 @@ export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
 export function recordDaily(history = [], result) {
   const dates = new Map(history.map(item => [item.date, item]));
   const old = dates.get(result.date);
-  if (!old || result.points > old.points) dates.set(result.date, { ...result });
+  if (!old || result.points > old.points || (result.points === old.points && (result.stars > old.stars
+    || (result.stars === old.stars && result.lives > old.lives)))) dates.set(result.date, { ...result });
   return [...dates.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
