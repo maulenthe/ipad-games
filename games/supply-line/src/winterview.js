@@ -1,0 +1,229 @@
+// Winterfront (ART.md B3, chapter III): „Kalte Nacht, warme Lampen“. Static parts go into the cached terrain layer
+// (render.js buildTerrainLayer): pines with snow caps, a frozen-clay path with wheel tracks and a ragged snow edge,
+// ice with cracks, snow, a still gloss and a snow band at the shore. Live part (drawWinterLive, after the net light):
+// the ice hole at every gas well with a cold flame that flickers only while the well works.
+// Pure parts (iceHoleOf, crackOf) are tested without a DOM.
+import { THEME, mixHex } from './theme.js';
+import { TERRAIN } from './sim/map.js';
+import { tileNoise } from './biomeview.js';
+
+const TAU = Math.PI * 2;
+const W = THEME.winterArt;
+
+const isIce = (map, c, r) => map.terrainAt(c, r) === TERRAIN.water;
+
+/**
+ * The ice tile where a gas well drills (ART B3.2): the ice tile next to its footprint nearest to its centre, or null.
+ * Returns { col, row } – the hole sits in the middle of that tile.
+ */
+export function iceHoleOf(map, b, size = 1) {
+  let best = null;
+  let bestD = Infinity;
+  const cx = b.col + size / 2;
+  const cy = b.row + size / 2;
+  for (let r = b.row - 1; r <= b.row + size; r++) {
+    for (let c = b.col - 1; c <= b.col + size; c++) {
+      if (!isIce(map, c, r)) continue;
+      const d = (c + 0.5 - cx) ** 2 + (r + 0.5 - cy) ** 2;
+      if (d < bestD) { bestD = d; best = { col: c, row: r }; }
+    }
+  }
+  return best;
+}
+
+/**
+ * One crack per 3 × 3 block of ice (ART B3.2): 3–4 segments, each turned ±35° from the last, 0.8–1.4 tiles long
+ * in total. Returns the points in tile units (or null when the block has no ice at its chosen tile).
+ */
+export function crackOf(map, c0, r0) {
+  const c = c0 + Math.floor(tileNoise(c0, r0, 21) * 3);
+  const r = r0 + Math.floor(tileNoise(c0, r0, 22) * 3);
+  if (!isIce(map, c, r)) return null;
+  const n = 3 + (tileNoise(c0, r0, 23) < 0.5 ? 0 : 1);
+  const len = 0.8 + tileNoise(c0, r0, 24) * 0.6;
+  let a = tileNoise(c0, r0, 25) * TAU;
+  let x = c + 0.2 + tileNoise(c0, r0, 26) * 0.6;
+  let y = r + 0.2 + tileNoise(c0, r0, 27) * 0.6;
+  const pts = [[x, y]];
+  for (let i = 0; i < n; i++) {
+    x += Math.cos(a) * (len / n);
+    y += Math.sin(a) * (len / n);
+    pts.push([x, y]);
+    a += ((tileNoise(c0 + i, r0, 28) - 0.5) * 2 * 35 * Math.PI) / 180;
+  }
+  return pts;
+}
+
+/** 2–3 pines per forest tile (ART B3.1): dark triangle, snow cap on the top third, a short shadow to the bottom right. */
+export function drawPines(g, col, r, T) {
+  const P = W.pine;
+  const n = tileNoise(col, r, 31) < 0.5 ? 2 : 3;
+  const spots = n === 2 ? [[0.32, 0.4], [0.68, 0.66]] : [[0.28, 0.34], [0.72, 0.42], [0.46, 0.74]];
+  for (const [ox, oy] of spots) {
+    const s = P.size * T * (0.9 + tileNoise(col, r, 32 + ox * 10) * 0.25);
+    const x = (col + ox + (tileNoise(col, r, 34 + oy * 10) - 0.5) * 0.1) * T;
+    const y = (r + oy) * T;
+    const top = y - s * 0.6;
+    const foot = y + s * 0.4;
+    // shadow (light from the top left)
+    g.fillStyle = P.shadow;
+    g.beginPath(); g.moveTo(x + s * 0.12, top + s * 0.12); g.lineTo(x + s * 0.62, foot + s * 0.1); g.lineTo(x - s * 0.3, foot + s * 0.1); g.closePath(); g.fill();
+    g.fillStyle = P.color;
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x + s * 0.5, foot); g.lineTo(x - s * 0.5, foot); g.closePath(); g.fill();
+    // snow cap: the top third of the triangle
+    g.globalAlpha = P.cap;
+    g.fillStyle = W.snow;
+    const k = 1 / 3;
+    const cy = top + (foot - top) * k;
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x + s * 0.5 * k, cy); g.lineTo(x - s * 0.5 * k, cy); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+  }
+}
+
+/**
+ * A ragged snow band along a line: circles every 1/8 tile whose radius swings ±wobble twice per tile, filled once,
+ * so the band has one even opacity (opaque colour from mixHex).
+ */
+function raggedBand(g, pts, T, half, color, seed) {
+  g.fillStyle = color;
+  g.beginPath();
+  let run = seed;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const l = Math.hypot(x1 - x0, y1 - y0);
+    const n = Math.max(1, Math.ceil(l * 8));
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      const d = run + l * t;
+      const r = (half + W.band.wobble * Math.sin(d * TAU * 2 + 0.7 * Math.sin(d * 3.1))) * T;
+      const x = (x0 + (x1 - x0) * t) * T;
+      const y = (y0 + (y1 - y0) * t) * T;
+      g.moveTo(x + r, y);
+      g.arc(x, y, r, 0, TAU);
+    }
+    run += l;
+  }
+  g.fill();
+}
+
+/** Path edge in snow (ART B3.1): a ragged band 0.10 tiles wide each side (under the path fill of 0.82 tiles). */
+export function drawWinterPathEdge(g, lines, T, ground) {
+  const B = W.band;
+  const color = mixHex(ground, B.color, B.alpha);
+  lines.forEach((pts, i) => raggedBand(g, pts, T, 0.41 + B.path, color, i * 1.7));
+}
+
+/** Two wheel tracks 0.18 tiles beside the middle of the path (ART B3.1), drawn after the path fill. */
+export function drawWinterTracks(g, lines, T, path) {
+  const K = W.tracks;
+  const stroke = (pts, w, color) => {
+    g.strokeStyle = color;
+    g.lineWidth = w;
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(pts[0][0] * T, pts[0][1] * T);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
+    g.stroke();
+  };
+  const track = mixHex(path, K.color, K.alpha);
+  // A wide stroke in track colour, then a slightly narrower one in path colour: two lines remain at ±off.
+  for (const pts of lines) stroke(pts, K.off * 2 * T + K.width, track);
+  for (const pts of lines) stroke(pts, K.off * 2 * T - K.width, path);
+  g.lineCap = 'butt';
+}
+
+/** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */
+export function drawWinterStatic(g, map, T, ground) {
+  const I = W.ice;
+  const ice = [];
+  for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (isIce(map, c, r)) ice.push(c, r);
+  if (!ice.length) return;
+  g.save();
+  g.beginPath();
+  for (let i = 0; i < ice.length; i += 2) g.rect(ice[i] * T, ice[i + 1] * T, T, T);
+  g.clip();
+  // snow on the ice: soft ellipses, about snowShare of the area
+  g.fillStyle = I.snow;
+  for (let i = 0; i < ice.length; i += 2) {
+    const c = ice[i];
+    const r = ice[i + 1];
+    if (tileNoise(c, r, 51) >= I.snowShare * 2.5) continue;
+    g.beginPath();
+    g.ellipse((c + tileNoise(c, r, 52)) * T, (r + tileNoise(c, r, 53)) * T, T * 0.5, T * 0.18, -0.35, 0, TAU);
+    g.fill();
+  }
+  // gloss: one diagonal stripe per 6 × 6 block
+  g.strokeStyle = I.gloss;
+  g.lineWidth = I.glossW * T;
+  g.beginPath();
+  for (let r0 = 0; r0 < map.rows; r0 += 6) {
+    for (let c0 = 0; c0 < map.cols; c0 += 6) {
+      const x = (c0 + 1 + tileNoise(c0, r0, 54) * 4) * T;
+      const y = (r0 + 1 + tileNoise(c0, r0, 55) * 4) * T;
+      g.moveTo(x - T * 1.2, y + T * 1.2); g.lineTo(x + T * 1.2, y - T * 1.2);
+    }
+  }
+  g.stroke();
+  // cracks: one per 3 × 3 block, a light edge 1 px beside the dark line
+  g.lineWidth = 1;
+  g.lineJoin = 'miter';
+  for (const [color, off] of [[I.crackLight, 1], [I.crack, 0]]) {
+    g.strokeStyle = color;
+    g.beginPath();
+    for (let r0 = 0; r0 < map.rows; r0 += 3) {
+      for (let c0 = 0; c0 < map.cols; c0 += 3) {
+        const pts = crackOf(map, c0, r0);
+        if (!pts) continue;
+        g.moveTo(pts[0][0] * T + off, pts[0][1] * T + off);
+        for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0] * T + off, pts[k][1] * T + off);
+      }
+    }
+    g.stroke();
+  }
+  g.restore();
+  // shore: a ragged snow band 0.15 tiles wide on the land side of every ice edge (no straight frame line)
+  const B = W.band;
+  const color = mixHex(ground, B.color, B.alpha);
+  const land = (c, r) => { const t = map.terrainAt(c, r); return t !== -1 && t !== TERRAIN.water && t !== TERRAIN.path && t !== TERRAIN.bridge; };
+  g.save();
+  g.beginPath();
+  for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (!isIce(map, c, r)) g.rect(c * T, r * T, T, T);
+  g.clip();
+  for (let i = 0; i < ice.length; i += 2) {
+    const c = ice[i];
+    const r = ice[i + 1];
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+      if (!land(c + dx, r + dy)) continue;
+      // the shared edge of the two tiles, as a line in tile units
+      const x0 = dx === 1 ? c + 1 : c;
+      const y0 = dy === 1 ? r + 1 : r;
+      const pts = dx ? [[x0, r], [x0, r + 1]] : [[c, y0], [c + 1, y0]];
+      raggedBand(g, pts, T, B.shore, color, c * 0.37 + r * 0.61);
+    }
+  }
+  g.restore();
+}
+
+/** Ice holes and cold flames at the gas wells (ART B3.2). World units, camera set; `now` in seconds. */
+export function drawWinterLive(ctx, state, map, T, now, sizeOf) {
+  if (map.biome !== 'winter') return;
+  const H = W.hole;
+  for (const b of state.buildings) {
+    if (b.type !== 'gaswell') continue;
+    const at = iceHoleOf(map, b, sizeOf(b));
+    if (!at) continue;
+    const x = (at.col + 0.5) * T;
+    const y = (at.row + 0.5) * T;
+    ctx.fillStyle = H.fill;
+    ctx.beginPath(); ctx.arc(x, y, H.r * T, 0, TAU); ctx.fill();
+    ctx.strokeStyle = H.rim; ctx.lineWidth = H.rimW; ctx.stroke();
+    if (!b.working) continue; // a still hole: the well stands
+    const f = 0.75 + 0.25 * Math.sin(now * TAU * H.flicker + b.id);
+    ctx.globalAlpha = H.flameA * f;
+    ctx.fillStyle = H.flame;
+    ctx.beginPath(); ctx.arc(x, y, H.flameR * T * (0.8 + 0.4 * f), 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}

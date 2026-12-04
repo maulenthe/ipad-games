@@ -20,7 +20,7 @@ const BIOMES = {
   },
   // Chapter II, sea side: slate, grass patches, wide contours (gentle hills), cool light.
   coast: {
-    ground: '#1d2429', patch: ['#222b2a', '#2a3036'], patchAlpha: 0.35, path: '#433e36', pathEdge: '#55503f',
+    ground: '#1d2429', patch: ['#222b2a', '#2a3036'], patchAlpha: 0, path: '#433e36', pathEdge: '#55503f',
     terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', 'rgba(241,237,228,0.28)'] },
     feature: { kind: 'contours', color: 'rgba(232,239,233,0.07)', share: 0.05, rings: 2, gap: 0.34 },
     light: { glow: '#e6f0ff', glowA: 0.03, dusk: '#0a0e12', duskA: 0.18 },
@@ -29,27 +29,46 @@ const BIOMES = {
   },
   // Chapter II, mountain side: the same chapter palette, rockier ground and tight contours (steil).
   mountain: {
-    ground: '#1f2428', patch: ['#2a3036', '#262c31'], patchAlpha: 0.5, path: '#433e36', pathEdge: '#55503f',
+    ground: '#1f2428', patch: ['#2a3036', '#262c31'], patchAlpha: 0, path: '#433e36', pathEdge: '#55503f',
     terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', 'rgba(241,237,228,0.28)'] },
     feature: { kind: 'contours', color: 'rgba(232,239,233,0.08)', share: 0.06, rings: 4, gap: 0.2 },
     light: { glow: '#e6f0ff', glowA: 0.03, dusk: '#0a0e12', duskA: 0.18 },
     shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
     plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
   },
-  // Chapter III (from map 11): snow by night, frozen water, warm lamps in a dark land.
+  // Chapter III (from map 11), ART B3 „Kalte Nacht, warme Lampen“: snow by night, ice instead of water, no patches
+  // (ART B3.1: patches read as camouflage; coast and mountain drop them too). The net light tints the snow warm
+  // (soft-light, B3.3) instead of brightening it; depots and the HQ add a small lamp pool; walls carry snow on top.
   winter: {
-    ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0.7, path: '#403b38', pathEdge: 'rgba(138,150,163,0.35)',
-    terrain: { forest: ['#2c3a3a', '#35514a'], water: ['#2f3c48', 'rgba(138,150,163,0.4)'] },
-    feature: { kind: 'drifts', color: '#3a4452', share: 0.06 },
-    // glowA 0.018: ART A2 – the socket plate stays ≥ 8 L* above the lit snow (lift +2.7 L*; ART B3 may retune).
-    light: { glow: '#ffc87a', glowA: 0.018, dusk: '#06080c', duskA: 0.45 },
+    ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0, path: '#403b38', pathEdge: 'rgba(138,150,163,0.35)',
+    terrain: { forest: ['#2a3436', '#2c3a3a'], water: ['#2f3c48', 'rgba(138,150,163,0.4)'] },
+    feature: { kind: 'drifts', color: 'rgba(70,80,94,0.6)', lee: 'rgba(30,36,44,0.5)', share: 0.06 },
+    // blend 'color' (B3.3 asks soft-light @ 0.20; measured that leaves the snow grey, R − B −7): hue of the lamp,
+    // brightness of the snow – warm R − B ≥ +6 with a lift of ≈ 1 L*, one even tint inside the network.
+    light: { glow: '#ffc87a', glowA: 0.3, blend: 'color', dusk: '#06080c', duskA: 0.45,
+      pool: { color: '#ffc87a', alpha: 0.06, depot: 0.8, hq: 1.2 } },
+    factory: { light: '#ffc87a', glowMul: 1.25, smoke: '#dfe6ee', lifeMul: 1.3 },
+    snowEdge: { color: 'rgba(223,230,238,0.45)', width: 2 },
     shadow: 'rgba(0,0,0,0.40)', smoke: '#dfe6ee',
     plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
   },
 };
 
+// ART B3.1/B3.2 (winter details, drawn by winterview.js). Sizes in tiles, line widths in px at zoom 1.
+const WINTER_ART = {
+  snow: '#dfe6ee',
+  band: { color: '#8a96a3', alpha: 0.35, path: 0.1, shore: 0.15, wobble: 0.03 },
+  tracks: { color: '#2f2b29', alpha: 0.6, width: 1.5, off: 0.18 },
+  pine: { size: 0.34, color: '#2c3a3a', cap: 0.55, shadow: 'rgba(0,0,0,0.35)' },
+  oreRim: 0.3,
+  ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
+    gloss: 'rgba(223,230,238,0.06)', glossW: 0.3 },
+  hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
+};
+
 export const THEME = {
   biomes: BIOMES,
+  winterArt: WINTER_ART,
   // --- Palette (ART.md) ---------------------------------------------------
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
@@ -302,4 +321,11 @@ export function hexAlpha(hex, a) {
   const h = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
   const n = parseInt(h, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+/** Opaque colour of `top` laid over `base` with opacity k (both #rrggbb) – no alpha piles up where shapes overlap. */
+export function mixHex(base, top, k) {
+  const p = (h, i) => parseInt(h.slice(i, i + 2), 16);
+  const c = [1, 3, 5].map((i) => Math.round(p(base, i) * (1 - k) + p(top, i) * k));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
 }

@@ -10,6 +10,7 @@ import { recipeTime } from './sim/tech.js';
 import { waysOn } from './sim/ways.js';
 import { FACTORY_COLORS } from './way-theme.js';
 import { softPuff } from './fxview.js';
+import { biomeOf } from './theme.js';
 
 const F = CONFIG.ways.factory;
 const TAU = Math.PI * 2;
@@ -114,6 +115,11 @@ export function puffsAlive() {
 export function drawFactories(ctx, state, T, zoom, now) {
   if (!waysOn(state)) return;
   notePieces(state, T, now);
+  // ART B3.3: winter windows glow warmer and wider; the smoke is snow-white and lives longer in the cold air.
+  const W = biomeOf(CONFIG.maps[state.mapId]?.biome).factory;
+  const glowR = F.glow * (W?.glowMul ?? 1);
+  const life = F.puffLife * (W?.lifeMul ?? 1);
+  const smoke = W?.smoke ?? FACTORY_COLORS.smoke;
   ctx.save();
   for (const b of state.buildings) {
     const l = factoryLight(state, b);
@@ -129,10 +135,10 @@ export function drawFactories(ctx, state, T, zoom, now) {
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
       continue;
     }
-    const color = l.lab ? FACTORY_COLORS.lab : FACTORY_COLORS.light;
+    const color = l.lab ? FACTORY_COLORS.lab : W?.light ?? FACTORY_COLORS.light;
     ctx.fillStyle = color;
     ctx.globalAlpha = F.glowAlpha * (l.alpha / F.lightHigh); // the glow breathes with the light
-    ctx.beginPath(); ctx.arc(x, y, T * F.glow, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, T * glowR, 0, TAU); ctx.fill();
     ctx.globalAlpha = l.alpha;
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }
@@ -140,11 +146,11 @@ export function drawFactories(ctx, state, T, zoom, now) {
   ctx.globalAlpha = 1;
   for (const p of puffs) {
     if (!p.live) continue;
-    const f = (now - p.t0) / F.puffLife;
+    const f = (now - p.t0) / life;
     if (f >= 1 || f < 0) { p.live = false; alive--; continue; }
     const r = T * (F.puffFrom + (F.puffTo - F.puffFrom) * f);
     // ART F1: soft edge (the sprite's visible core is smaller than its box, so the box is 1.4 × r)
-    softPuff(ctx, p.x + T * F.puffDrift * f, p.y - T * F.puffRise * f, r * 1.4, F.puffAlpha * (1 - f), FACTORY_COLORS.smoke);
+    softPuff(ctx, p.x + T * F.puffDrift * f, p.y - T * F.puffRise * f, r * 1.4, F.puffAlpha * (1 - f), smoke);
   }
   ctx.restore();
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.141.0 – 2026-12-04 · Winterfront: kalte Nacht, warme Lampen (Frostsee)
+- **Dein Netz ist auf Frostsee warm beleuchtet, das Land draußen bleibt kalt und blau.** Das Licht macht den Schnee nicht heller, nur wärmer. So siehst du auf einen Blick, wie weit dein Netz reicht. Unter jedem Depot und unter dem HQ liegt ein kleiner Lichtkreis.
+- **Der See ist jetzt Eis:** keine Wellen mehr, sondern Risse, Schnee auf dem Eis, ein stiller Glanz und ein Schneeband am Ufer. An der Gasbohrung siehst du das Eisloch mit einer kleinen blauen Flamme. Die Flamme brennt nur, solange die Bohrung fördert.
+- **Schnee statt Flecken:** Die großen dunklen Flecken im Boden sind weg (auch auf Küste und Gebirge). Auf Frostsee liegen lange Schneewehen, der Wind kommt von links oben. Wälder sind Kiefern mit Schneekappe, der Pfad ist gefrorener Lehm mit zwei Fahrspuren und einem unruhigen Schneerand.
+- **Schnee auf den Dächern:** Gebäude und Turmsockel tragen oben eine helle Schneekante. Fabrikfenster leuchten warm, ihr Rauch ist schneeweiß und steigt länger.
+- Nur ein Bild: keine Regel ändert sich.
+
 ## v0.140.0 – 2026-12-04 · Probe Störsender: Du siehst das Funkloch vorher
 - **Vor der Welle siehst du, welche Wege im Funkloch liegen.** Kommen Störsender, zeigt die Karte einen blassen violetten Streifen am Pfad (so weit reicht das Funkloch). Deine Wege darin laufen violett gestrichelt. Die Zeile sagt „Funkloch in Welle 10: 4 Wege“, „Zeigen ›“ springt zum ersten Weg.
 - **Deine Wahl vor der Welle:** Weg verlegen, Depot weg vom Pfad, oder die Magazine vorher füllen. Ein voller Turm hält das Funkloch aus.

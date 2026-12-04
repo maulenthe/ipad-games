@@ -1,5 +1,6 @@
 import { drawSlopes } from './slopeview.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
+import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive } from './winterview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag } from './fxview.js';
@@ -66,6 +67,14 @@ function roundBox(ctx, x, y, w, h, r, fill, stroke) {
   // ART A2 Kantenlicht: a hairline just inside the top and left contour (light from top left) separates the body
   // from the ground also where its shadow disappears on dark ground.
   const e = THEME.edgeLight;
+  if (snowEdge) {
+    // ART B3.3: in winter the light edge is snow – only the top edge, 2 px.
+    const k = lw * 0.5 + snowEdge.width * 0.5;
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath(); ctx.moveTo(x + rr, y + k); ctx.lineTo(x + w - rr, y + k);
+    ctx.strokeStyle = snowEdge.color; ctx.lineWidth = snowEdge.width; ctx.stroke();
+    return;
+  }
   const k = lw * 0.5 + lw * e.width * 0.5;
   const rr = Math.max(0, Math.min(r, w / 2, h / 2) - k);
   ctx.beginPath();
@@ -88,6 +97,7 @@ function chimney(ctx, x, y, s) {
 // ART D1: lamp colour of a stage-III socket = net light colour of the biome (set per frame in draw()).
 let socketLamp = THEME.biomes.coal.light.glow;
 let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's biome
+let snowEdge = null; // ART B3.3: winter snow edge on buildings (set only while the map's buildings are drawn)
 
 /** Socket outline: a circle (sides 0) or a regular polygon with a corner at 3 o'clock (ART D3: 6 = tower E). */
 function socketPath(ctx, cx, cy, r, sides) {
@@ -109,6 +119,12 @@ function socketRot(sides) {
 
 /** ART A2 Kantenlicht on a round or polygon socket: the arc (or the edges) facing the light from the top left. */
 function edgeLightRim(ctx, cx, cy, r, sides, lw) {
+  if (snowEdge && !sides) {
+    // ART B3.3: snow on the round socket, arc 200°–340° (the top), 2 px.
+    ctx.beginPath(); ctx.arc(cx, cy, r, (200 * Math.PI) / 180, (340 * Math.PI) / 180);
+    ctx.strokeStyle = snowEdge.color; ctx.lineWidth = snowEdge.width; ctx.stroke();
+    return;
+  }
   ctx.beginPath();
   if (!sides) {
     ctx.arc(cx, cy, r, Math.PI * 0.8, Math.PI * 1.7);
@@ -118,11 +134,12 @@ function edgeLightRim(ctx, cx, cy, r, sides, lw) {
       const a0 = (i * TAU) / sides + rot;
       const a1 = ((i + 1) * TAU) / sides + rot;
       const mid = (a0 + a1) / 2; // outward normal of this edge
-      if (Math.cos(mid) + Math.sin(mid) > -0.3) continue; // faces right or down
+      if (snowEdge ? Math.sin(mid) > -0.5 : Math.cos(mid) + Math.sin(mid) > -0.3) continue; // faces right or down (winter: only up)
       ctx.moveTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r);
       ctx.lineTo(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r);
     }
   }
+  if (snowEdge) { ctx.strokeStyle = snowEdge.color; ctx.lineWidth = snowEdge.width; ctx.stroke(); return; }
   ctx.strokeStyle = THEME.edgeLight.color; ctx.lineWidth = Math.max(0.5, lw); ctx.stroke();
 }
 
@@ -1224,6 +1241,7 @@ function tree(g, x, y, s, color) {
  * network, buildings and goods are the brightest things on the map).
  */
 function drawGroundPatches(g, map, T, unused, biome) {
+  if (!biome.patchAlpha) return; // ART B3.1: chapter II and III have no patches (they read as camouflage)
   const [light, dark] = biome.patch;
   g.globalAlpha = biome.patchAlpha;
   for (let r = 0; r < map.rows; r++) {
@@ -1269,13 +1287,20 @@ function drawBiomeFeature(g, map, T, unused, biome) {
           g.stroke();
         }
       } else {
-        // Snow drift: two soft arcs, wind from the left.
-        g.lineWidth = Math.max(2, T * 0.05);
-        for (const [ox, oy, w] of [[-0.2, -0.1, 0.9], [0.25, 0.25, 0.65]]) {
-          g.beginPath();
-          g.ellipse(cx + ox * T, cy + oy * T + w * T * 0.35, w * T, w * T * 0.35, rot * 0.3, Math.PI * 1.15, Math.PI * 1.85);
-          g.stroke();
-        }
+        // ART B3.1 snow drift: a long flat arc (1.5–3 tiles), open to east-south-east (wind from west-north-west),
+        // with a 1 px lee shadow 2 px further into the lee.
+        const len = (1.5 + tileHash(col, r, 43) * 1.5) * T;
+        const R = T * 2.6;
+        const span = len / (2 * R);
+        const wind = 0.38 + rot * 0.2; // direction of the lee (≈ ESE)
+        const ox = cx + Math.cos(wind) * R * 0.85;
+        const oy = cy + Math.sin(wind) * R * 0.85;
+        g.strokeStyle = f.color;
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(ox, oy, R, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
+        g.strokeStyle = f.lee;
+        g.lineWidth = 1;
+        g.beginPath(); g.arc(ox, oy, R - 2, wind + Math.PI - span, wind + Math.PI + span); g.stroke();
       }
     }
   }
@@ -1358,6 +1383,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
   const biome = biomeOf(map.biome);
   const depth = map.biome === 'coast' ? waterDepth(map) : null; // coast: shallow to open sea (biomeview.js)
+  const winter = map.biome === 'winter';
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
   drawGroundPatches(g, map, T, unused, biome);
@@ -1383,6 +1409,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
       const x = col * T;
       const y = r * T;
       const mark = (biome.terrain[kind] ?? THEME.terrain[kind])[1];
+      if (winter && kind === 'water') continue; // ART B3.2: ice, drawn by drawWinterStatic
+      if (winter && kind === 'forest') { drawPines(g, col, r, T); continue; } // ART B3.1: pines with snow caps
       if (kind === 'water') {
         // Calm water: two short wave strokes per tile, offset every other row.
         g.strokeStyle = mark;
@@ -1432,6 +1460,15 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
           g.arc(px, py, T * 0.07, 0, TAU);
         }
         g.fill();
+        if (winter) {
+          // ART B3.1: a thin snow rim on the top of every mark
+          g.save();
+          g.globalAlpha = THEME.winterArt.oreRim;
+          g.strokeStyle = THEME.winterArt.snow;
+          g.lineWidth = 1;
+          g.beginPath(); g.arc(px, py, T * 0.07, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+          g.restore();
+        }
       }
       g.globalAlpha = 1;
     }
@@ -1447,6 +1484,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
   drawBiomeStatic(g, map, T); // ART B2: beach, quay, lighthouse / ridge, fences, peak
+  if (winter) drawWinterStatic(g, map, T, biome.ground); // ART B3.2: ice with cracks, snow and a shore band
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.
   const line = (pts, w, color, dash) => {
@@ -1459,8 +1497,10 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
     g.stroke();
   };
-  for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
+  if (winter) drawWinterPathEdge(g, map.lines, T, biome.ground); // ART B3.1: ragged snow edge
+  else for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
   for (const pts of map.lines) line(pts, T * 0.82, biome.path);
+  if (winter) drawWinterTracks(g, map.lines, T, biome.path); // ART B3.1: frozen clay with two wheel tracks
   // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk.
   g.setLineDash([]);
   g.strokeStyle = THEME.pathArrow;
@@ -2853,6 +2893,7 @@ export function createRenderer(canvas) {
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
     netLight.draw(ctx, state, T, now, !!view.showNet);
     drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
+    drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1); // ART B3.2: ice holes
 
     const vr = visibleRange(cam, map, T);
     if (view.fields !== false) drawFieldSigns(state, map, T, now, view.tool);
@@ -2861,7 +2902,9 @@ export function createRenderer(canvas) {
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);
+    snowEdge = biomeOf(map.biome).snowEdge ?? null;
     drawBuildings(state, view, T, time, now, dt);
+    snowEdge = null;
     drawNetGaps(view.gaps, T, now, !view.tool);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);

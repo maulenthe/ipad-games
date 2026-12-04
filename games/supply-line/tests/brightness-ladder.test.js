@@ -19,13 +19,32 @@ const over = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k);
 const used = [...new Set(CONFIG.campaign.order.map((id) => CONFIG.maps[id].biome ?? 'coal'))];
 const cap = { coal: 18, coast: 20, mountain: 20, winter: 24 };
 
+// Canvas blend 'color' (W3C compositing): hue and saturation of the source, luminosity of the backdrop.
+const lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+function colorBlend(back, src) {
+  const d = lum(back) - lum(src);
+  let c = src.map((v) => v + d);
+  const l = lum(c);
+  const n = Math.min(...c);
+  const x = Math.max(...c);
+  if (n < 0) c = c.map((v) => l + ((v - l) * l) / (l - n));
+  if (x > 255) c = c.map((v) => l + ((v - l) * (255 - l)) / (x - l));
+  return c;
+}
+/** Ground inside the network light: additive glow core, or (winter, ART B3.3) an even 'color' tint. */
+function litGround(b) {
+  const ground = rgb(b.ground);
+  if (b.light.blend === 'color') return over(ground, colorBlend(ground, rgb(b.light.glow)), b.light.glowA);
+  return add(ground, rgb(b.light.glow), b.light.glowA * CONFIG.netLight.glowCore);
+}
+
 test('every used biome: dusk 8–12, lit ground ≤ ground + 6 and ≤ chapter cap', () => {
   assert.ok(used.includes('coal') && used.includes('coast') && used.includes('mountain'));
   for (const name of [...used, 'winter']) {
     const b = THEME.biomes[name];
     const ground = rgb(b.ground);
     const dusk = lstar(over(ground, rgb(b.light.dusk), b.light.duskA));
-    const lit = lstar(add(ground, rgb(b.light.glow), b.light.glowA * CONFIG.netLight.glowCore));
+    const lit = lstar(litGround(b));
     assert.ok(dusk >= 8 && dusk <= 12, `${name} dusk ${dusk.toFixed(1)}`);
     assert.ok(lit - lstar(ground) <= 6, `${name} light lift ${(lit - lstar(ground)).toFixed(1)}`);
     assert.ok(lit <= cap[name], `${name} lit ${lit.toFixed(1)}`);
@@ -51,9 +70,24 @@ test('socket plate stands ≥ 8 L* above the lit ground in every used biome', ()
   const plate = lstar(rgb(THEME.socket.plate));
   for (const name of used) {
     const b = THEME.biomes[name];
-    const lit = lstar(add(rgb(b.ground), rgb(b.light.glow), b.light.glowA * CONFIG.netLight.glowCore));
+    const lit = lstar(litGround(b));
     assert.ok(plate - lit >= 8, `${name}: plate ${plate.toFixed(1)} lit ${lit.toFixed(1)}`);
   }
+});
+
+test('ART B3.3 winter: snow in the network is warm (R − B ≥ +6), outside cold (B − R ≥ +8), lift ≤ 3 L*', () => {
+  const b = THEME.biomes.winter;
+  const ground = rgb(b.ground);
+  const lit = litGround(b);
+  const dusk = over(ground, rgb(b.light.dusk), b.light.duskA);
+  assert.ok(lit[0] - lit[2] >= 6, `warm ${lit.map(Math.round)}`);
+  assert.ok(dusk[2] - dusk[0] >= 8, `cold ${dusk.map(Math.round)}`);
+  assert.ok(Math.abs(lstar(lit) - lstar(ground)) <= 3, 'tint, not light');
+  // lamp pool: the socket plate stays ≥ 8 L* above it (ART A2) – measured at half the pool radius, where the
+  // building box ends and the pool shows (the linear gradient has half its opacity there)
+  const pool = add(lit, rgb(b.light.pool.color), b.light.pool.alpha / 2);
+  assert.ok(lstar(rgb(THEME.socket.plate)) - lstar(pool) >= 8, `pool L* ${lstar(pool).toFixed(1)}`);
+  assert.equal(b.patchAlpha, 0, 'no camouflage patches in winter');
 });
 
 test('Kantenlicht is a faint warm hairline', () => {

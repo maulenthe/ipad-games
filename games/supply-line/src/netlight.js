@@ -55,6 +55,7 @@ export function createNetLight() {
   const born = new Map();
   let dusk = null;
   let glow = null;
+  let pools = null; // ART B3.3: lamp pools under depots and HQ (winter), drawn additively
 
   function build(state, map, sources, biome) {
     const px = L.px;
@@ -63,8 +64,9 @@ export function createNetLight() {
     if (!dusk || dusk.width !== w || dusk.height !== h) {
       dusk = document.createElement('canvas');
       glow = document.createElement('canvas');
-      dusk.width = glow.width = w;
-      dusk.height = glow.height = h;
+      pools = document.createElement('canvas');
+      dusk.width = glow.width = pools.width = w;
+      dusk.height = glow.height = pools.height = h;
     }
     const d = dusk.getContext('2d');
     d.globalCompositeOperation = 'source-over';
@@ -96,20 +98,59 @@ export function createNetLight() {
     const g = glow.getContext('2d');
     g.clearRect(0, 0, w, h);
     const a = biome.light.glowA;
-    for (const s of sources) {
-      if (s.r <= 0) continue;
-      const R = s.r * px;
-      const grad = g.createRadialGradient(s.x * px, s.y * px, 0, s.x * px, s.y * px, R);
-      grad.addColorStop(0, tint(biome.light.glow, a * L.glowCore));
-      grad.addColorStop(L.glowMid, tint(biome.light.glow, a));
-      grad.addColorStop(1, tint(biome.light.glow, 0));
-      g.fillStyle = grad;
-      g.beginPath(); g.arc(s.x * px, s.y * px, R, 0, TAU); g.fill();
+    const p = pools.getContext('2d');
+    if (biome.light.blend) {
+      // ART B3.3 (winter): one even tint over the whole network – the union of the lamp circles as a mask (in the
+      // pool canvas for a moment), so overlapping lamps never stack into a brighter, yellower spot.
+      p.clearRect(0, 0, w, h);
+      for (const s of sources) {
+        if (s.r <= 0) continue;
+        const R = s.r * px;
+        const grad = p.createRadialGradient(s.x * px, s.y * px, 0, s.x * px, s.y * px, R);
+        grad.addColorStop(0, tint(THEME.mask, 1));
+        grad.addColorStop(Math.max(0, (s.r - L.edge) / s.r), tint(THEME.mask, 1));
+        grad.addColorStop(1, tint(THEME.mask, 0));
+        p.fillStyle = grad;
+        p.beginPath(); p.arc(s.x * px, s.y * px, R, 0, TAU); p.fill();
+      }
+      g.fillStyle = tint(biome.light.glow, a);
+      g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(pools, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+    } else {
+      for (const s of sources) {
+        if (s.r <= 0) continue;
+        const R = s.r * px;
+        const grad = g.createRadialGradient(s.x * px, s.y * px, 0, s.x * px, s.y * px, R);
+        grad.addColorStop(0, tint(biome.light.glow, a * L.glowCore));
+        grad.addColorStop(L.glowMid, tint(biome.light.glow, a));
+        grad.addColorStop(1, tint(biome.light.glow, 0));
+        g.fillStyle = grad;
+        g.beginPath(); g.arc(s.x * px, s.y * px, R, 0, TAU); g.fill();
+      }
     }
     g.globalCompositeOperation = 'destination-out';
     g.fillStyle = tint(THEME.mask, 1);
     clearPath(g, map, px);
     g.globalCompositeOperation = 'source-over';
+    // ART B3.3 lamp pools: a soft warm circle under every connected depot (Ø 1.6) and HQ (Ø 2.4).
+    p.clearRect(0, 0, w, h);
+    const P = biome.light.pool;
+    if (!P) return;
+    for (const s of sources) {
+      const b = state.buildings.find((x) => x.id === s.id);
+      const R = (b?.type === 'hq' ? P.hq : P.depot) * px;
+      const grad = p.createRadialGradient(s.x * px, s.y * px, 0, s.x * px, s.y * px, R);
+      grad.addColorStop(0, tint(P.color, P.alpha));
+      grad.addColorStop(1, tint(P.color, 0));
+      p.fillStyle = grad;
+      p.beginPath(); p.arc(s.x * px, s.y * px, R, 0, TAU); p.fill();
+    }
+    p.globalCompositeOperation = 'destination-out';
+    p.fillStyle = tint(THEME.mask, 1);
+    clearPath(p, map, px);
+    p.globalCompositeOperation = 'source-over';
   }
 
   /** Draws layer 3 in world units (camera transform set, T px per tile). netView: network view open (half dusk). */
@@ -132,10 +173,14 @@ export function createNetLight() {
     }
     const W = map.cols * T;
     const H = map.rows * T;
+    const light = biomeOf(map.biome).light;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.globalCompositeOperation = 'lighter';
+    // ART B3.3: winter tints (blend 'color') instead of adding light; other biomes add it ('lighter').
+    ctx.globalCompositeOperation = light.blend ?? 'lighter';
     ctx.drawImage(glow, 0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    if (light.pool) ctx.drawImage(pools, 0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = netView ? L.netViewShare : 1;
     ctx.drawImage(dusk, 0, 0, W, H);
