@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.107.0 – 2026-12-04 · Karte 9 „Vorposten“: ein zweites HQ (Probe)
+- **Neue Karte „Vorposten“** nach „Ausgeschöpft“. Neu: **ein zweites, kleines HQ.** Der Vorposten steht im Osten zwischen zwei Pfaden. Die Gegner kommen zuerst an ihm vorbei, erst danach am HQ.
+- **Der Vorposten hat ein eigenes Lager** (20 Bolzen zum Start, Platz für 80 je Gut) und ein kleines eigenes Netz. Du baust ihn aus wie ein Depot. Auf dem Schild steht „V“.
+- **Zwei Netze oder eins?** Erz liegt nur am HQ, Kohle nur am Vorposten. Getrennt halten dich Armbrüste knapp über Wasser. Verbindest du beide Netze mit Depots, bekommst du Granaten und Mörser – das kostet aber Gold, bevor es hilft.
+- **Dritter Stern:** höchstens 4 Depots. Tipp: Mit „Depot II“ reicht jedes Depot weiter.
+- Alles auch auf Englisch. Die Karten 1–5 bleiben, wie sie sind.
+
 ## v0.106.0 – 2026-12-04 · Kapitel II beginnt: Karte 8 „Ausgeschöpft“ (Probe)
 - **Neue Karte „Ausgeschöpft“:** ein altes Bergbautal nach dem Eisenkessel. Neu: **Felder versiegen.** Jedes Rohstofffeld hat einen Vorrat. Die Zahl unter dem Feld zeigt, wie viel es noch hergibt, der Balken darunter den Rest.
 - **Dein Netz muss wandern:** Die kleinen Wälder am HQ sind nach wenigen Wellen leer. Die großen Felder liegen weit draußen – baue rechtzeitig Depots dorthin. Ein leeres Feld wird grau, seine Werke stehen still und zeigen ein graues Abzeichen. Reiß sie ab, dann bekommst du Gold zurück.

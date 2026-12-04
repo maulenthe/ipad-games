@@ -10,7 +10,7 @@ const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
 /**
  * d: {
- *   kind: 'hq' | 'depot', level (1 = base stage), stages (stages this map offers, ≥ level),
+ *   kind: 'hq' | 'outpost' | 'depot', level (1 = base stage), stages (stages this map offers, ≥ level),
  *   load (0..1, null while the depot is outside the network), loadLevel ('ok' | 'busy' | 'full'),
  *   now: { radius, throughput }, next: null | { level, cost, radius, throughput, tech (name of the missing research or null) },
  *   gold,

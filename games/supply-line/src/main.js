@@ -856,7 +856,7 @@ function depotModel(b, online) {
   const next = nextDepotStage(b);
   const offered = next && techAllowed(state, next.tech);
   return depotView({
-    kind: kindOf(b.type) === 'hq' ? 'hq' : 'depot',
+    kind: b.outpost ? 'outpost' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten
     level: b.level ?? 1,
     stages,
     load: online ? b.load : null,
@@ -929,9 +929,9 @@ function infoModel() {
   let hall = null;
   let factory = null;
   if (kind === 'hq') {
-    status = [t('Lager und Mitte des Netzes'), 'good'];
+    status = b.outpost ? [t('Zweites Lager, eigenes Netz'), 'good'] : [t('Lager und Mitte des Netzes'), 'good'];
     // Goods in pairs per chain (only chains the player has), so the panel stays short.
-    lines.push([t('Lager je Gut'), t('max. {n}', { n: fmt(hqCap(state)) })]);
+    lines.push([t('Lager je Gut'), t('max. {n}', { n: fmt(hqCap(state, b)) })]);
     for (const [a, z, tech] of HQ_PAIRS) {
       if (tech && !hasTech(state, tech)) continue;
       lines.push([`${goodName(a)} · ${goodName(z)}`, `${fmt(b.store[a] ?? 0)} · ${fmt(b.store[z] ?? 0)}`, [a, z]]);
@@ -1024,7 +1024,7 @@ function infoModel() {
     }
   }
   return {
-    id: b.id, type: b.type, name: d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) : false,
+    id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) : false,
     refund: d.fixed ? null : refundFor(b, state),
   };
 }

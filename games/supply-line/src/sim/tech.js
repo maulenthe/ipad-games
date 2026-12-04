@@ -111,8 +111,9 @@ export function capOf(state, b, g) {
 }
 
 /** HQ storage capacity per good, including "Lagerhaus". */
-export function hqCap(state) {
+export function hqCap(state, b = null) {
   const d = def('hq');
+  if (b?.outpost) return d.outpost.storageCap; // SL-056: the Vorposten has a small store
   return hasTech(state, 'storage') ? d.storageCapTech : d.storageCap;
 }
 
@@ -123,7 +124,7 @@ export function ammoUse(state, base) {
 
 /** Next depot stage of b: { level, radius, throughput, cost, tech } or null at max level. */
 export function nextDepotStage(b) {
-  const ups = def(b.type).upgrades;
+  const ups = b.outpost ? def('depot').upgrades : def(b.type).upgrades; // SL-056: a Vorposten grows like a depot
   if (!ups) return null;
   const stage = ups[(b.level ?? 1) - 1];
   return stage ? { level: (b.level ?? 1) + 1, ...stage } : null;

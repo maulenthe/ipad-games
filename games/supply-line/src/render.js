@@ -1577,7 +1577,7 @@ export function createRenderer(canvas) {
         ctx.font = `700 ${Math.round(s * 0.14)}px ${THEME.font}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('HQ', x + s / 2, y + s * 0.965);
+        ctx.fillText(b.outpost ? CONFIG.buildings.hq.outpost.plate : 'HQ', x + s / 2, y + s * 0.965);
         ctx.textBaseline = 'alphabetic';
       }
 

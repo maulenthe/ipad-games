@@ -14,6 +14,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Rostfluss | Rust River |
 | Eisenkessel | Iron Cauldron |
 | Ausgeschöpft | Worked Out |
+| Vorposten (Karte 9 und Gebäude: zweites, kleines HQ) | Outpost |
 | Leicht / Normal / Eisern | Easy / Normal / Iron |
 | Supply Line (Titel) | Supply Line |
 | Armbrust / Dampfmörser (Mörser) / Flammenwerfer (Flamme) / Tesla-Spule (Tesla) | Crossbow / Steam mortar (Mortar) / Flamethrower (Flame) / Tesla coil (Tesla) |

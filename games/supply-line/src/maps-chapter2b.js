@@ -55,6 +55,56 @@ export const CHAPTER_2B = {
       ],
     },
   },
+
+  // Map 9: the new idea is a second, small HQ (Vorposten, CONFIG.buildings.hq.outpost) in the east, between the two
+  // middle lanes. The path passes the Vorposten first and the HQ last. Wood lies at both, ore only in the west, coal
+  // only at the Vorposten: two chain-A networks run on their own, grenades need ore and coal in one network – 5 depots.
+  vorposten: {
+    name: 'Vorposten',
+    blurb: 'Dein HQ steht im Westen, ein kleiner Vorposten im Osten. Versorge zwei Netze getrennt oder verbinde sie teuer.',
+    idea: 'Neu: Zweites HQ',
+    biome: 'coast',
+    cols: 40,
+    rows: 26,
+    path: [[40, 6], [29, 6], [29, 20], [20, 20], [20, 4], [11, 4], [11, 18], [-1, 18]],
+    hq: { col: 5, row: 10 },
+    outpost: { col: 23, row: 10 },
+    camera: { col: 15, row: 11 },
+    resources: {
+      forest: [[2, 6, 3, 3], [25, 7, 3, 3], [14, 8, 3, 3], [33, 9, 3, 3], [6, 20, 3, 2], [31, 23, 3, 2]],
+      ore: [[7, 14, 2, 2]],
+      coal: [[25, 13, 2, 2]],
+      oil: [[1, 22, 2, 2]],
+      copper: [[37, 1, 2, 2]],
+    },
+    where: {
+      forest: 'neben dem HQ und neben dem Vorposten',
+      chainB: 'Erz liegt beim HQ im Westen, Kohle beim Vorposten. Für Granaten brauchst du beides in einem Netz.',
+      chainC: 'Die Ölquelle liegt links unten hinter dem Ausgang.',
+      chainD: 'Kupfer liegt oben rechts am Eingang.',
+    },
+    wonTip: 'Beide Lager halten. Dein Nachschub reicht von einem Ende der Karte zum anderen.',
+    campaign: {
+      hp: 1.0,
+      startTech: ['chainB'],
+      waves: [
+        1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 2, 2.4, 8]] }, 7,
+        { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, 10, 11, 12, 13, 14,
+        { wave: 15, add: [['colossus', 2, 12, 22]] },
+      ],
+      tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
+      learn: [
+        {
+          id: 'outpost', opens: [], when: { built: 'crossbow' }, locked: 'Kommt mit deiner ersten Armbrust.',
+          title: 'Neu: Vorposten', icon: 'depot',
+          text: 'Der Vorposten ist ein kleines zweites HQ mit eigenem Lager. Sein Netz ist klein, du kannst es ausbauen wie ein Depot.',
+          tipHead: 'So geht’s:',
+          tip: 'Die Gegner kommen zuerst am Vorposten vorbei. Baue dort Sägewerk, Werkstatt und Armbrüste. Verbinde beide Netze, wenn du Erz und Kohle zusammenbringen willst.',
+        },
+      ],
+    },
+  },
 };
 
 export const CHAPTER_2B_EN = {
@@ -75,6 +125,26 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first sawmill.', title: 'New: Fields run dry',
         text: 'Every field has a reserve. The number on the field shows how much it still yields. At 0 the works stop.',
         tipHead: 'How to:', tip: 'Build depots to the big fields in time. Tear down empty works to get gold back.',
+      }],
+    },
+  },
+  vorposten: {
+    name: 'Outpost',
+    blurb: 'Your HQ stands in the west, a small outpost in the east. Supply two networks on their own or link them at a cost.',
+    idea: 'New: A second HQ',
+    where: {
+      forest: 'next to the HQ and next to the outpost',
+      chainB: 'Ore lies at the HQ in the west, coal at the outpost. Shells need both in one network.',
+      chainC: 'The oil well lies bottom left beyond the exit.',
+      chainD: 'Copper lies top right at the entrance.',
+    },
+    wonTip: 'Both stores hold. Your supply reaches from one end of the map to the other.',
+    campaign: {
+      challenge: { plural: 'depots' },
+      learn: [{
+        locked: 'Comes with your first crossbow.', title: 'New: Outpost',
+        text: 'The outpost is a small second HQ with its own store. Its network is small; you can upgrade it like a depot.',
+        tipHead: 'How to:', tip: 'The enemies pass the outpost first. Build a sawmill, a workshop and crossbows there. Link both networks if you want to bring ore and coal together.',
       }],
     },
   },

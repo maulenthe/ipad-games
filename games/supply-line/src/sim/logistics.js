@@ -246,6 +246,18 @@ function sourcesByGood(state, net) {
   return map;
 }
 
+/** SL-056: the HQ with the shortest depot route from building b (ties: the first HQ), or null. */
+function nearestHq(net, b, hqs) {
+  const home = net.homeOf.get(b.id);
+  let best = null;
+  let bestLen = Infinity;
+  for (const h of hqs) {
+    const r = net.route(home, h.id);
+    if (r && r.length < bestLen) { best = h; bestLen = r.length; }
+  }
+  return best;
+}
+
 export function dispatch(state) {
   // Requests are handled every few ticks – enough for the eye, much cheaper (STANDARDS §3).
   if (state.tick % L.dispatchEveryTicks !== 0) return;
@@ -266,13 +278,15 @@ export function dispatch(state) {
       if (have >= cap) c.req[g] = false;
     }
   }
-  // Surplus goes to the HQ storage.
-  const hq = state.buildings.find((b) => b.type === 'hq');
-  if (!hq) return;
-  const capHq = hqCap(state);
+  // Surplus goes to the HQ storage – SL-056 map 9: to the nearest HQ in reach (the main HQ or a Vorposten).
+  const hqs = state.buildings.filter((b) => b.type === 'hq');
+  if (!hqs.length) return;
   for (const b of state.buildings) {
     const d = def(b.type);
     if (!d.recipe || !net.online(b)) continue;
+    const hq = hqs.length === 1 ? hqs[0] : nearestHq(net, b, hqs);
+    if (!hq) continue;
+    const capHq = hqCap(state, hq);
     for (const g in b.output) {
       if (b.output[g] >= d.outCap * L.pushToHqAt && hq.store[g] + hq.incoming[g] < capHq) {
         send(state, b, hq, g);
@@ -292,7 +306,7 @@ export function stepCarriers(state, dt) {
       const dst = byId(state, k.to);
       if (dst) {
         dst.incoming[k.good] = Math.max(0, (dst.incoming[k.good] ?? 0) - 1);
-        if (dst.type === 'hq') dst.store[k.good] = Math.min(hqCap(state), dst.store[k.good] + 1);
+        if (dst.type === 'hq') dst.store[k.good] = Math.min(hqCap(state, dst), dst.store[k.good] + 1);
         else dst.input[k.good] += 1;
       }
       continue; // delivered (or lost if the target was demolished)

@@ -103,13 +103,13 @@ export const EN = {
       doneNote: 'Top level',
       depot: {
         loadLabel: 'Load', loadWords: { ok: 'free', busy: 'tight', full: 'full' },
-        fullTip: { depot: 'Upgrade this depot or build a depot next to it.', hq: 'Upgrade the HQ or build a depot next to it.' },
+        fullTip: { depot: 'Upgrade this depot or build a depot next to it.', hq: 'Upgrade the HQ or build a depot next to it.', outpost: 'Upgrade the outpost or build a depot next to it.' },
         pathName: 'Network', radiusLabel: 'Network radius', radiusUnit: 'tiles', throughputLabel: 'Throughput', throughputUnit: 'goods/s',
       },
       factory: { details: { closed: 'Details: recipe and cycle ▾', open: 'Close details ▴' }, recipeLabel: 'Recipe' },
     },
     buildings: {
-      hq: { name: 'Headquarters' },
+      hq: { name: 'Headquarters', outpost: { name: 'Outpost', plate: 'O' } },
       depot: { name: 'Depot', short: 'Depot', hint: 'Extends the network by 3 tiles' },
       sawmill: { name: 'Sawmill', short: 'Sawmill', hint: 'Forest only. 1 wood per 3 s' },
       boltshop: { name: 'Bolt workshop', short: 'Workshop', hint: '1 wood → 3 bolts' },
@@ -600,6 +600,9 @@ export const EN = {
     'Baue {one} für {good}': 'Build {one} for {good}',
     // Englisch Schritt 6 (CEO 2026-12-03): panels – tower, depot, HQ, factory, lab, service hall, signal tower.
     'Lager und Mitte des Netzes': 'Storage and centre of the network',
+    'Zweites Lager, eigenes Netz': 'Second store, own network',
+    'Baue den Vorposten aus': 'Upgrade the outpost',
+    'Der Vorrat ist da, aber der Vorposten liefert zu langsam. Baue den Vorposten aus.': 'The supply is there, but the outpost delivers too slowly. Upgrade the outpost.',
     'Feuerbereit': 'Ready',
     'Munition knapp': 'Ammo low',
     'Keine Munition': 'No ammo',

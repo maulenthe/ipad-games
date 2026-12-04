@@ -190,6 +190,7 @@ const LOAD_RANK = { ok: 0, busy: 1, full: 2 };
 
 /** Short name of a network node in the tower panel: the HQ is "HQ", never "Depot" (QA 2026-11-30). */
 function nodeName(b) {
+  if (b.outpost) return def('hq').outpost.name; // SL-056 map 9
   return b.type === 'hq' ? 'HQ' : (def(b.type).short ?? def(b.type).name);
 }
 
@@ -458,6 +459,8 @@ export function dryStep(state, type, ids = [], offline = false) {
   if (!node && deliveryStuck(state, type)) node = towers.length ? homeNode(state, towers[0]) : null;
   if (node && checkDepotUpgrade(state, node).rule === 'max') node = null;
   if (node) {
+    // SL-056 map 9: the Vorposten needs its own cases (den / der).
+    if (node.outpost) return { kind: 'node', act: t('Baue den Vorposten aus'), text: t('Der Vorrat ist da, aber der Vorposten liefert zu langsam. Baue den Vorposten aus.'), node: node.id };
     const who = nodeArticle(node);
     return { kind: 'node', act: t('Baue {who} aus', { who }), text: t('Der Vorrat ist da, aber {who} liefert zu langsam. Baue {who} aus.', { who }), node: node.id };
   }

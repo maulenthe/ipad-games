@@ -1,0 +1,105 @@
+// SL-056 map 9 "Vorposten": the new idea is a second, small HQ (b.outpost) with its own store and network.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { getNetwork, netRadius } from '../src/sim/network.js';
+import { hqCap, nextDepotStage } from '../src/sim/tech.js';
+import { isMapUnlocked } from '../src/campaign.js';
+import { challengeOf, challengeText } from '../src/sim/challenge.js';
+import { run, playBot } from './helpers.js';
+import { PASSIVE_V, SPLIT_V, LINK_V, LEAN_V } from './bots-vor.js';
+
+const ID = 'vorposten';
+const O = CONFIG.buildings.hq.outpost;
+const camp = () => {
+  const s = createState(1, ID, 'normal', 'campaign');
+  s.gold = 1e5;
+  return s;
+};
+const build = (s, building, col, row) => applyAction(s, { type: 'build', building, col, row });
+const hqs = (s) => s.buildings.filter((b) => b.type === 'hq');
+
+test('Vorposten follows Ausgeschöpft, opens after a victory, challenge „at most 4 depots“', () => {
+  const i = CONFIG.campaign.order.indexOf(ID);
+  assert.equal(CONFIG.campaign.order[i - 1], 'ausgeschoepft');
+  assert.equal(isMapUnlocked({}, {}, ID), false);
+  assert.equal(isMapUnlocked({ ausgeschoepft: { normal: { win: true } } }, {}, ID), true);
+  const s = camp();
+  assert.equal(challengeText(challengeOf(s)), 'Höchstens 4 Depots');
+  assert.ok(CONFIG.maps[ID].campaign.learn[0].title);
+});
+
+test('the map starts with two HQs: the Vorposten is small, has its own store and its own network', () => {
+  const s = camp();
+  const [hq, op] = hqs(s);
+  assert.ok(!hq.outpost && op.outpost);
+  assert.deepEqual([op.col, op.row], [CONFIG.maps[ID].outpost.col, CONFIG.maps[ID].outpost.row]);
+  assert.equal(op.store.bolts, O.startStock.bolts);
+  assert.equal(netRadius(s, op), O.radius);
+  assert.ok(netRadius(s, op) < netRadius(s, hq));
+  assert.equal(hqCap(s, op), O.storageCap);
+  assert.equal(hqCap(s, hq), CONFIG.buildings.hq.storageCap);
+  // Both are roots: a crossbow next to the Vorposten is in the network without any depot.
+  assert.ok(build(s, 'crossbow', 21, 10).ok);
+  assert.ok(getNetwork(s).online(s.buildings.at(-1)));
+  // Two networks: no route between the HQs until depots link them.
+  assert.equal(getNetwork(s).route(hq.id, op.id), null);
+  for (const c of [9, 12, 15, 18, 21]) assert.ok(build(s, 'depot', c, 11).ok, `depot ${c}`);
+  assert.ok(getNetwork(s).route(hq.id, op.id), 'linked');
+  // Other maps keep one HQ.
+  assert.equal(hqs(createState(1, 'kohlental', 'normal', 'campaign')).length, 1);
+});
+
+test('the Vorposten grows like a depot; a crossbow there takes bolts from its store', () => {
+  const s = camp();
+  const op = hqs(s)[1];
+  assert.deepEqual(nextDepotStage(op).radius, CONFIG.buildings.depot.upgrades[0].radius);
+  s.tech.depot2 = true;
+  assert.ok(applyAction(s, { type: 'upgradeDepot', id: op.id }).ok);
+  assert.equal(netRadius(s, op), CONFIG.buildings.depot.upgrades[0].radius);
+  const t = camp();
+  assert.ok(build(t, 'crossbow', 21, 10).ok);
+  const bow = t.buildings.at(-1);
+  run(t, 5);
+  assert.ok(bow.input.bolts > 0, 'bolts from the Vorposten');
+  assert.ok(hqs(t)[1].store.bolts < O.startStock.bolts);
+  assert.equal(hqs(t)[0].store.bolts, CONFIG.buildings.hq.startStock.bolts, 'the HQ store is a network of its own');
+});
+
+test('surplus goes to the HQ of its own network', () => {
+  const s = camp();
+  assert.ok(build(s, 'sawmill', 25, 9).ok);
+  const saw = s.buildings.at(-1);
+  run(s, 40);
+  assert.ok((saw.made.wood ?? 0) > 0);
+  assert.ok(hqs(s)[1].store.wood > 0, 'wood in the Vorposten store');
+  assert.equal(hqs(s)[0].store.wood, 0);
+});
+
+test('save v21 with one HQ loads unchanged (no Vorposten)', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  assert.ok(!s.buildings.some((b) => b.outpost));
+});
+
+test('Vorposten: passive loses; two networks win narrowly, the link wins clearly; the challenge can be kept', (t) => {
+  const opts = { mapId: ID, rules: 'campaign', spend: 'mixed' };
+  const passive = playBot(PASSIVE_V, { mapId: ID, rules: 'campaign' });
+  assert.equal(passive.phase, 'lost');
+  const split = playBot(SPLIT_V, opts);
+  const link = playBot(LINK_V, opts);
+  assert.equal(link.phase, 'won', `link: wave ${link.wave}`);
+  assert.ok(split.phase === 'lost' || split.lives < link.lives, 'linking the networks pays off');
+  t.diagnostic(`Passiv W${passive.wave} · Getrennt ${split.phase} ${split.lives} ♥ · Verbunden ${link.lives} ♥`);
+  for (const difficulty of ['normal', 'easy']) {
+    const r = playBot(LINK_V, { ...opts, difficulty });
+    assert.equal(r.phase, 'won', `${difficulty}: wave ${r.wave}`);
+    const min = r.time / 60;
+    assert.ok(min >= 20 && min <= 30, `${difficulty}: ${min.toFixed(1)} min`);
+    t.diagnostic(`${difficulty}: ${min.toFixed(1)} min, ${r.lives} Leben`);
+  }
+  const lean = playBot(LEAN_V, opts);
+  assert.equal(lean.phase, 'won');
+  assert.equal(lean.challenge.broken, false, '4 depots with „Depot II“ reach the Vorposten');
+});

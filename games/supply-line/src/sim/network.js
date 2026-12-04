@@ -20,6 +20,8 @@ export function depotStats(b) {
   const d = def(b.type);
   if (!d.depot) return null;
   const level = b.level ?? 1;
+  // SL-056: a Vorposten (second HQ) starts small and grows with the stages of a depot.
+  if (b.outpost) return level > 1 ? def('depot').upgrades[level - 2] : d.outpost;
   return level > 1 ? d.upgrades[level - 2] : d.depot;
 }
 
@@ -106,7 +108,9 @@ function buildNetwork(state) {
     for (let c = 0; c < s; c++) for (let r = 0; r < s; r++) tiles.add(`${b.col + c},${b.row + r}`);
   }
   const taken = (col, row) => tiles.has(`${col},${row}`);
-  const hqIdx = nodes.findIndex((n) => n.b.type === 'hq');
+  // SL-056 map 9: every HQ (also a Vorposten) is a root of the network.
+  const roots = [];
+  nodes.forEach((n, i) => { if (n.b.type === 'hq') roots.push(i); });
 
   // Adjacency: two depots are linked if one lies within the other's radius.
   // SL-050: a link the player locked (state.locks) carries nothing; it is still listed for the network view.
@@ -123,11 +127,11 @@ function buildNetwork(state) {
       if (!locked) { adj[i].push(j); adj[j].push(i); }
     }
   }
-  // Connected component of the HQ.
+  // Connected components of the HQs.
   const connected = new Array(nodes.length).fill(false);
-  if (hqIdx >= 0) {
-    const queue = [hqIdx];
-    connected[hqIdx] = true;
+  if (roots.length) {
+    const queue = [...roots];
+    for (const i of roots) connected[i] = true;
     while (queue.length) {
       const i = queue.shift();
       for (const j of adj[i]) if (!connected[j]) { connected[j] = true; queue.push(j); }

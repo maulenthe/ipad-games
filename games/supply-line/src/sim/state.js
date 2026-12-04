@@ -70,6 +70,16 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
   for (const id in talents ?? {}) if (talents[id] && CONFIG.commander.nodes[id]) state.talents[id] = true;
   state.gold += talentAdd(state, 'gold'); // Startkapital
   state.buildings.push(makeBuilding(state, 'hq', map.hq.col, map.hq.row));
+  // SL-056 map 9: a second, small HQ at the other end of the map (CONFIG.buildings.hq.outpost).
+  const op = CONFIG.maps[mapId]?.outpost;
+  if (op) {
+    const b = makeBuilding(state, 'hq', op.col, op.row);
+    const o = CONFIG.buildings.hq.outpost;
+    b.outpost = true;
+    b.tokens = o.throughput;
+    for (const g in b.store) b.store[g] = o.startStock[g] ?? 0;
+    state.buildings.push(b);
+  }
   // SL-032: a campaign map may start with research from the earlier maps (campaign.startTech).
   if (state.rules === 'campaign') for (const t of CONFIG.maps[mapId]?.campaign?.startTech ?? []) state.tech[t] = true;
   return state;

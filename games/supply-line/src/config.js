@@ -8,7 +8,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.106.0',
+  version: '0.107.0',
 };
 
 export const CONFIG = {
@@ -345,6 +345,8 @@ export const CONFIG = {
       storageCap: 200,
       storageCapTech: 400, // with research "Lagerhaus"
       startStock: { bolts: 30 },
+      // SL-056 map 9 „Vorposten“: a second, small HQ (b.outpost) – own store, small radius, stages like a depot.
+      outpost: { name: 'Vorposten', plate: 'V', radius: 3, throughput: 4, storageCap: 80, startStock: { bolts: 20 } },
     },
     depot: {
       name: 'Depot', short: 'Depot', size: 1, cost: 40, category: 'logistik',
@@ -702,7 +704,7 @@ export const CONFIG = {
     // Clean-Pass 2026-12-03 (Art): depot and HQ panel – load as a bar with one word, upgrade card like a tower path.
     depot: {
       loadLabel: 'Auslastung', loadWords: { ok: 'frei', busy: 'knapp', full: 'voll' },
-      fullTip: { depot: 'Baue dieses Depot aus oder ein Depot daneben.', hq: 'Baue das HQ aus oder ein Depot daneben.' },
+      fullTip: { depot: 'Baue dieses Depot aus oder ein Depot daneben.', hq: 'Baue das HQ aus oder ein Depot daneben.', outpost: 'Baue den Vorposten aus oder ein Depot daneben.' },
       pathName: 'Netz', radiusLabel: 'Netzradius', radiusUnit: 'Felder', throughputLabel: 'Durchsatz', throughputUnit: 'Güter/s',
     },
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
@@ -847,7 +849,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'ausgeschoepft'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'ausgeschoepft', 'vorposten'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
     // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).
