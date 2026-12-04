@@ -331,6 +331,7 @@ export const CONFIG = {
 
   // --- Logistics (VISION §4) -----------------------------------------------
   logistics: {
+    slopeFactor: 0.6, // carrier speed on mountain slopes
     carrierSpeed: 6, // tiles per second
     requestBelow: 0.5, // consumers start requesting when stock+incoming < 50 % of capacity
     pushToHqAt: 0.75, // producers send surplus to the HQ when their output is this full
@@ -387,6 +388,11 @@ export const CONFIG = {
         { radius: 5, throughput: 14, cost: 90, tech: 'depot3' },
       ],
       hint: 'Erweitert das Netz um 3 Felder',
+    },
+    cableway: {
+      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass'],
+      depot: { radius: 7, throughput: 2 }, upgrades: [],
+      hint: '7 Felder Reichweite, 2 Lieferungen je Sekunde; umgeht Steigungen',
     },
     sawmill: {
       name: 'Sägewerk', short: 'Sägewerk', size: 1, cost: 30, category: 'rohstoffe',
@@ -585,7 +591,7 @@ export const CONFIG = {
     { id: 'rohstoffe', name: 'Rohstoffe', items: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine'] },
     { id: 'verarbeitung', name: 'Verarbeitung', items: ['boltshop', 'smelter', 'foundry', 'refinery', 'winder'] },
     { id: 'tuerme', name: 'Türme', items: ['crossbow', 'mortar', 'flamer', 'tesla', 'signal', 'servicehall'] },
-    { id: 'logistik', name: 'Netz', items: ['depot', 'lab'] },
+    { id: 'logistik', name: 'Netz', items: ['depot', 'cableway', 'lab'] },
   ],
   // Clean-Pass (QA 2026-12-03): up to flatMax buildings on offer stand in one row without tabs (src/buildbar.js).
   buildBar: { flatMax: 6 },

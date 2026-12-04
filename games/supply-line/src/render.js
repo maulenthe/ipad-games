@@ -1,3 +1,4 @@
+import { drawSlopes } from './slopeview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
@@ -136,6 +137,7 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.fill();
       break;
     }
+    case 'cableway':
     case 'depot': {
       const level = b?.level ?? 1;
       roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R * 2, THEME.steelDark, THEME.outline);
@@ -154,6 +156,10 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.stroke();
       ctx.fillStyle = THEME.brass;
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
+      if (type === 'cableway') {
+        ctx.strokeStyle = THEME.steam; ctx.lineWidth = s * 0.06;
+        ctx.beginPath(); ctx.moveTo(x + s * 0.15, y + s * 0.2); ctx.lineTo(x + s * 0.85, y + s * 0.2); ctx.stroke();
+      }
       // stages: one brass ring per level above I
       ctx.strokeStyle = THEME.brass;
       ctx.lineWidth = s * 0.03;
@@ -912,6 +918,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
       g.globalAlpha = 1;
     }
   }
+
+  drawSlopes(g, map.slopes ?? [], T);
 
   // Blueprint grid
   g.strokeStyle = THEME.grid;

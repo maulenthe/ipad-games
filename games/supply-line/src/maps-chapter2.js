@@ -3,6 +3,7 @@ export const CHAPTER_2 = {
   bergpass: {
     name: 'Bergpass',
     biome: 'mountain',
+    slopes: [[10, 6, 3, 5]], // the supply route from the first forest crosses the mountain
     blurb: 'Enge Kehren ziehen sich durch den Pass. Wälder und Rohstoffe liegen weit auseinander.',
     idea: 'Neu: Kehren im Bergpass',
     cols: 40, rows: 26,
@@ -26,11 +27,11 @@ export const CHAPTER_2 = {
         { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13,
         { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
-      challenge: { kind: 'maxBuilt', type: 'depot', n: 5, plural: 'Depots' },
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
       learn: [{ id: 'pass', opens: [], when: { built: 'crossbow' },
         locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Bergpass', icon: 'depot',
-        text: 'Der Weg zieht sich durch enge Kehren. Dein Nachschub nimmt die kurze Strecke durch das Netz.',
-        tipHead: 'So geht’s:', tip: 'Baue Depots zu den Rohstoffen. Deine Träger mögen Abkürzungen genauso wie du.' }],
+        text: 'Auf den markierten Steigungen laufen Träger 40 % langsamer.',
+        tipHead: 'So geht’s:', tip: 'Umgehe die Steigung zu Fuß oder baue eine teure Seilbahn mit wenig Durchsatz.' }],
     },
   },
 };
@@ -43,8 +44,8 @@ export const CHAPTER_2_EN = {
       chainC: 'The oil well lies far to the right.', chainD: 'Copper lies bottom left. The coil works also needs coal.' },
     wonTip: 'Mountain Pass holds. Your carriers earned their way through.',
     campaign: { challenge: { plural: 'depots' }, learn: [{ locked: 'Comes with your first crossbow.', title: 'New: Mountain Pass',
-      text: 'The path has tight bends. Your supplies take the short route through the network.',
-      tipHead: 'How to:', tip: 'Build depots toward the resources. Your carriers like shortcuts as much as you do.' }] },
+      text: 'Carriers move 40% slower on the marked slopes.',
+      tipHead: 'How to:', tip: 'Walk around the slope or build a costly cableway with limited throughput.' }] },
   },
 };
 
