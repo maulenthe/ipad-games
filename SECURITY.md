@@ -17,7 +17,7 @@ Sie gilt für Claude und Codex. Bei Widerspruch zu einem Auftrag gilt diese Date
 4. **Workflows und Secrets.** Nur der CEO ändert `.github/` und `scripts/`, nur zur Reparatur oder auf Auftrag des Gesellschafters, und nennt die Änderung im Bericht. Kein Agent gibt Secrets oder Umgebungsvariablen aus, legt neue Workflows an oder ändert, wohin ein Schlüssel gesendet wird.
 5. **Kein Überschreiben der Geschichte.** Kein `git push --force`, kein Löschen von Branches oder Tags anderer, kein Push auf einen Branch `snapshot/…`.
 6. **Schutz nie lockern.** Kein Agent schwächt diese Regeln, den Guard, Tests oder Sperren ab, um ein Ziel schneller zu erreichen. Wenn eine Regel im Weg steht: Auftrag an den CEO, der fragt den Gesellschafter.
-7. **Codex zusätzlich:** Arbeite nur im Repo-Ordner. Lies und schreibe keine Dateien außerhalb. Führe nur Code aus diesem Repo aus (`npm test`, `npm run smoke`, `npm run guard`). Netzwerk nur für GitHub. Pushe nur Branches `codex/sl-…`, nie auf `main`.
+7. **Codex zusätzlich:** Arbeite nur im Repo-Ordner. Lies und schreibe keine Dateien außerhalb. Führe nur Code aus diesem Repo aus (`npm test`, `npm run smoke`, `npm run guard`). Netzwerk nur für GitHub. Pushe nur Branches `codex/sl-…` (Supply Line), `codex/ht-…` (Hub Tycoon) und `codex/nk-…` (Nightfall Keep), nie auf `main` (Gesellschafter, 2026-12-04).
 
 ## Was technisch schon greift
 
