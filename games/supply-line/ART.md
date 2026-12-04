@@ -139,7 +139,7 @@ Ebenen wie A (Boden-Cache → Merkmale → Licht → Wege → Gebäude …). All
 | Flieger stürzt | Körper schrumpft 1 → 0,6 und gleitet in 300 ms auf seinen Schatten; erst dort Tod nach F3 (Zahnrad am Boden) | 300 ms + F3 | – |
 | Luftschiff stürzt | dreht 90° und sinkt in 600 ms auf den Schatten; dann 2 Zahnräder + Ring `#d4a24c` Ø 0,5 → 1,5 @ 0,5 → 0 | 600 + 500 ms | – |
 - **Regel:** Die Flak schießt nie auf Erdgegner. Ihre Rohre zeigen darum immer zum nächsten Flieger oder ruhen nach oben links. So sieht der Spieler ohne Text: „Die Flak ist nur für die Luft.“
-- **Prüfung B3:** Screenshot Frostsee W8 neben Kohlental W8. Ein Tester sagt ohne Kartennamen „Winter, Nacht“. Pixel nach B3.3. In einer Luftwelle zählt man die Ringe der Flak und sieht Flieger auf ihren Schatten fallen. Zielbild: `assets/ref-winter-frostsee.png` (bestellt 04.12., 18:40; Winterkarte mit Flak, Sprengring und Luftschiff; nur Referenz, bei Widerspruch gilt der Text).
+- **Prüfung B3:** Screenshot Frostsee W8 neben Kohlental W8. Ein Tester sagt ohne Kartennamen „Winter, Nacht“. Pixel nach B3.3. In einer Luftwelle zählt man die Ringe der Flak und sieht Flieger auf ihren Schatten fallen. Zielbild: `assets/ref-winter-frostsee.png` (04.12., nur Referenz). Gut getroffen: warmes Licht gegen kalte Nacht, unruhiges Eisufer mit Schneeband, Kiefern mit Schneekappe, Eisloch mit blauer Flamme, eingeschneite Lok, Sprengring um den Flieger, Zigarre mit Heck-Kreuz. Zu viel: Das Licht ist dort viel heller und gelber als B3.3 erlaubt, Türme und Luftschiff stehen schräg, der Pfad sieht aus wie ein Gleis. Im Spiel gelten die Werte im Text.
 
 ### C. Lebendiges Netz – Wege, Träger, Fabriken
 
