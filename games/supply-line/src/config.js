@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.142.0',
+  version: '0.143.0',
 };
 
 export const CONFIG = {
@@ -350,7 +350,7 @@ export const CONFIG = {
   // Biome landmark (ART B2, sim/landmark.js): peak = side of the mountain peak in tiles (not a build field);
   // pathGap: tiles kept free between a landmark and path, fields or water; hqGap: least distance of the peak to an HQ;
   // inset: the peak first tries corners this many tiles from the map edges (flush corner lay under the top bar).
-  landmark: { peak: 3, pathGap: 2, hqGap: 8, inset: 2 }, // inset: tiles from the map edge tried first (QA-Spaß 04.12.)
+  landmark: { peak: 3, loco: [3, 2], pathGap: 2, hqGap: 8, inset: 2 }, // inset: tiles from the map edge tried first (QA-Spaß 04.12.)
   netLight: { px: 12, pad: 0.5, edge: 0.75, grow: 0.6, pathShare: 0.5, netViewShare: 0.5, gateRadius: 1.2, glowCore: 1.6, glowMid: 0.6 },
   combat: {
     minDamage: 1, // armour never blocks a hit completely
@@ -1082,7 +1082,7 @@ export const CONFIG = {
     title: 'Einstellungen',
     on: 'An',
     off: 'Aus',
-    toggles: { tips: 'Tipps', dev: 'Entwickler-Anzeige' },
+    toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: snowfall (ART B3.4)
     tutorial: 'Tutorial neu starten',
     saveHead: 'Spielstand',
     save: { export: 'Exportieren', import: 'Importieren' },

@@ -1,6 +1,7 @@
 // Biome landmark (ART.md "Art Bible 2.0" B2): one per map, at the map edge, never on the path or a build field.
 // Coast: a lighthouse on a water tile (nobody builds in water). Mountain: a peak of CONFIG.landmark.peak² ground
-// tiles in a corner – these tiles are not a build field (checkPlacement). Chapter I (coal) has none.
+// tiles in a corner – these tiles are not a build field (checkPlacement). Winter (ART B3.4): the snowed-in train,
+// 3 × 2 tiles in a corner, the same rule. Chapter I (coal) has none.
 // A map may name its spot (`landmark: [col, row]`); otherwise it is found from the map, always the same way.
 import { CONFIG } from '../config.js';
 import { TERRAIN } from './map.js';
@@ -47,9 +48,10 @@ function findLighthouse(map) {
   return best && { kind: 'lighthouse', col: best.col, row: best.row, w: 1, h: 1 };
 }
 
-function findPeak(map) {
+/** A free w × h block of ground in a corner (top corners first), away from path, fields and HQ. */
+function findPeak(map, w = CONFIG.landmark.peak, h = w, kind = 'peak') {
   const L = CONFIG.landmark;
-  const n = L.peak;
+  const n = Math.max(w, h);
   const away = hqs(map);
   // QA-Spaß 04.12.: a peak flush in the corner lay half under the top bar – in each corner try up to `inset` tiles
   // away from both edges first (rows before columns), then closer.
@@ -57,8 +59,8 @@ function findPeak(map) {
   for (const [right, bottom] of [[true, false], [false, false], [true, true], [false, true]]) {
     for (let ri = L.inset; ri >= 0; ri--) {
       for (let ci = L.inset; ci >= 0; ci--) {
-        const col = right ? map.cols - n - ci : ci;
-        const row = bottom ? map.rows - n - ri : ri;
+        const col = right ? map.cols - w - ci : ci;
+        const row = bottom ? map.rows - h - ri : ri;
         corners.push({ col, row, far: Math.min(...away.map((h) => Math.hypot(h.col - col, h.row - row))) });
       }
     }
@@ -67,30 +69,31 @@ function findPeak(map) {
   for (const k of corners) {
     if (k.far < L.hqGap) continue;
     let ok = true;
-    for (let r = k.row; r < k.row + n && ok; r++) {
-      for (let c = k.col; c < k.col + n; c++) {
+    for (let r = k.row; r < k.row + h && ok; r++) {
+      for (let c = k.col; c < k.col + w; c++) {
         if (map.terrainAt(c, r) !== TERRAIN.ground || clearance(map, c, r, L.pathGap, (t) => t !== TERRAIN.ground && t !== -1) <= L.pathGap) { ok = false; break; }
       }
     }
-    if (ok) return { kind: 'peak', col: k.col, row: k.row, w: n, h: n };
+    if (ok) return { kind, col: k.col, row: k.row, w, h };
   }
   return null;
 }
 
-/** { kind: 'lighthouse'|'peak', col, row, w, h } or null. Cached per map. */
+/** { kind: 'lighthouse'|'peak'|'loco', col, row, w, h } or null. Cached per map. */
 export function landmarkOf(map) {
   if (cache.has(map)) return cache.get(map);
   const def = CONFIG.maps[map.id];
   let mark = null;
   if (map.biome === 'coast') mark = findLighthouse(map);
   else if (map.biome === 'mountain') mark = findPeak(map);
+  else if (map.biome === 'winter') mark = findPeak(map, CONFIG.landmark.loco[0], CONFIG.landmark.loco[1], 'loco'); // ART B3.4
   if (mark && Array.isArray(def?.landmark)) { mark.col = def.landmark[0]; mark.row = def.landmark[1]; }
   cache.set(map, mark);
   return mark;
 }
 
-/** True when (col, row) lies under the peak (not a build field). The lighthouse stands in water anyway. */
+/** True when (col, row) lies under the peak or the snowed-in train (not a build field). The lighthouse stands in water. */
 export function onLandmark(map, col, row) {
   const m = landmarkOf(map);
-  return !!m && m.kind === 'peak' && col >= m.col && row >= m.row && col < m.col + m.w && row < m.row + m.h;
+  return !!m && (m.kind === 'peak' || m.kind === 'loco') && col >= m.col && row >= m.row && col < m.col + m.w && row < m.row + m.h;
 }

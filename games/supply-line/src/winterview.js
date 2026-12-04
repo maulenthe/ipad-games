@@ -1,11 +1,13 @@
 // Winterfront (ART.md B3, chapter III): „Kalte Nacht, warme Lampen“. Static parts go into the cached terrain layer
 // (render.js buildTerrainLayer): pines with snow caps, a frozen-clay path with wheel tracks and a ragged snow edge,
 // ice with cracks, snow, a still gloss and a snow band at the shore. Live part (drawWinterLive, after the net light):
-// the ice hole at every gas well with a cold flame that flickers only while the well works.
+// the ice hole at every gas well with a cold flame that flickers only while the well works. B3.4: the snowed-in
+// train at the map edge, snow fences beside the path, and snowfall in screen space (setting „Wetter“).
 // Pure parts (iceHoleOf, crackOf) are tested without a DOM.
 import { THEME, mixHex } from './theme.js';
 import { TERRAIN } from './sim/map.js';
 import { tileNoise } from './biomeview.js';
+import { landmarkOf } from './sim/landmark.js';
 
 const TAU = Math.PI * 2;
 const W = THEME.winterArt;
@@ -136,6 +138,8 @@ export function drawWinterTracks(g, lines, T, path) {
 
 /** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */
 export function drawWinterStatic(g, map, T, ground) {
+  drawFences(g, map, T);
+  drawLoco(g, map, T);
   const I = W.ice;
   const ice = [];
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (isIce(map, c, r)) ice.push(c, r);
@@ -206,8 +210,122 @@ export function drawWinterStatic(g, map, T, ground) {
   g.restore();
 }
 
+/**
+ * Snow fences (ART B3.4): at most one row per 4 × 4 block, on a ground tile two tiles from the path (one free tile
+ * between). Returns [{ col, row }] – the centre of the 5 posts. Stable per map.
+ */
+const fenceCache = new WeakMap();
+export function fenceSpots(map) {
+  let list = fenceCache.get(map);
+  if (list) return list;
+  list = [];
+  const ground = (c, r) => map.terrainAt(c, r) === TERRAIN.ground;
+  const near = (c, r, d) => {
+    for (let y = r - d; y <= r + d; y++) for (let x = c - d; x <= c + d; x++) if (map.terrainAt(x, y) === TERRAIN.path) return true;
+    return false;
+  };
+  const mark = landmarkOf(map);
+  for (let r0 = 0; r0 < map.rows; r0 += 4) {
+    for (let c0 = 0; c0 < map.cols; c0 += 4) {
+      if (tileNoise(c0, r0, 61) >= W.fence.share) continue;
+      let hit = null;
+      for (let k = 0; k < 16 && !hit; k++) {
+        const c = c0 + ((k + Math.floor(tileNoise(c0, r0, 62) * 16)) % 4);
+        const r = r0 + Math.floor(((k + Math.floor(tileNoise(c0, r0, 62) * 16)) % 16) / 4);
+        if (!ground(c, r) || !ground(c, r - 1) || !ground(c, r + 1)) continue;
+        if (near(c, r, 1) || !near(c, r, 2)) continue;
+        if (mark && c >= mark.col - 1 && r >= mark.row - 1 && c <= mark.col + mark.w && r <= mark.row + mark.h) continue;
+        hit = { col: c, row: r };
+      }
+      if (hit) list.push(hit);
+    }
+  }
+  fenceCache.set(map, list);
+  return list;
+}
+
+/** A row of 5 short posts across the wind (from west-north-west) with a snow drift on its lee side. */
+function drawFences(g, map, T) {
+  const F = W.fence;
+  const wind = 0.38; // lee direction (≈ ESE), as the drifts in render.js
+  const ax = -Math.sin(wind);
+  const ay = Math.cos(wind); // along the fence: across the wind
+  for (const { col, row } of fenceSpots(map)) {
+    const cx = (col + 0.5) * T;
+    const cy = (row + 0.5) * T;
+    // drift behind the fence (lee side)
+    g.strokeStyle = THEME.biomes.winter.feature.color;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(cx + Math.cos(wind) * T * 0.2, cy + Math.sin(wind) * T * 0.2, T * 0.75, T * 0.18, wind + Math.PI / 2, Math.PI * 1.1, Math.PI * 1.9);
+    g.stroke();
+    g.strokeStyle = F.color;
+    g.lineWidth = F.width;
+    g.lineCap = 'round';
+    g.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const u = (i - 2) * F.gap * T;
+      const px = cx + ax * u;
+      const py = cy + ay * u;
+      g.moveTo(px, py - F.post * T * 0.5); g.lineTo(px, py + F.post * T * 0.5);
+    }
+    g.moveTo(cx - ax * 2 * F.gap * T, cy - ay * 2 * F.gap * T); g.lineTo(cx + ax * 2 * F.gap * T, cy + ay * 2 * F.gap * T);
+    g.stroke();
+    g.lineCap = 'butt';
+  }
+}
+
+/**
+ * The snowed-in train (ART B3.4, landmark of the winter): engine 1.6 × 0.6 tiles with boiler and chimney, two wagons
+ * behind it, the top half of all under snow, turned 15° on a short piece of track. No light, no smoke.
+ */
+function drawLoco(g, map, T) {
+  const m = landmarkOf(map);
+  if (m?.kind !== 'loco') return;
+  const L = W.loco;
+  g.save();
+  g.translate((m.col + m.w / 2) * T, (m.row + m.h / 2) * T);
+  g.rotate((L.tilt * Math.PI) / 180);
+  // track: two rails and a few sleepers
+  g.strokeStyle = L.rail;
+  g.lineWidth = 2;
+  g.beginPath();
+  for (let i = -8; i <= 8; i++) { g.moveTo(i * 0.22 * T, -0.34 * T); g.lineTo(i * 0.22 * T, 0.34 * T); }
+  g.stroke();
+  g.lineWidth = 1.5;
+  g.beginPath();
+  for (const y of [-0.22, 0.22]) { g.moveTo(-1.85 * T, y * T); g.lineTo(1.85 * T, y * T); }
+  g.stroke();
+  // shadow, then engine (bow to the east) and two wagons
+  const parts = [[-0.2, 1.6, 0.6], [-0.85, 0.6, 0.5], [-1.5, 0.6, 0.5]]; // [left end, length, width] in tiles
+  g.fillStyle = THEME.biomes.winter.shadow;
+  for (const [x0, len, w] of parts) g.fillRect((x0 + 0.08) * T, (-w / 2 + 0.08) * T, len * T, w * T);
+  for (const [x0, len, w] of parts) {
+    const x = x0 * T;
+    const y = (-w / 2) * T;
+    g.fillStyle = L.body;
+    g.beginPath(); g.roundRect(x, y, len * T, w * T, T * 0.06); g.fill();
+    g.strokeStyle = THEME.outline; g.lineWidth = 1; g.stroke();
+    g.globalAlpha = L.snowA;
+    g.fillStyle = W.snow;
+    g.beginPath(); g.roundRect(x + T * 0.03, y + T * 0.03, len * T - T * 0.06, (w / 2) * T - T * 0.03, T * 0.05); g.fill();
+    g.globalAlpha = 1;
+  }
+  // boiler front and chimney
+  g.fillStyle = L.body;
+  g.beginPath(); g.arc(T * 1.25, 0, T * 0.225, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = THEME.outline; g.stroke();
+  g.globalAlpha = L.snowA;
+  g.fillStyle = W.snow;
+  g.beginPath(); g.arc(T * 1.25, 0, T * 0.2, Math.PI, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+  g.fillStyle = THEME.steelDark;
+  g.beginPath(); g.arc(T * 1.0, 0, T * 0.07, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
 /** Ice holes and cold flames at the gas wells (ART B3.2). World units, camera set; `now` in seconds. */
-export function drawWinterLive(ctx, state, map, T, now, sizeOf) {
+export function drawWinterLive(ctx, state, map, T, now, sizeOf, weather = true) {
   if (map.biome !== 'winter') return;
   const H = W.hole;
   for (const b of state.buildings) {
@@ -219,11 +337,40 @@ export function drawWinterLive(ctx, state, map, T, now, sizeOf) {
     ctx.fillStyle = H.fill;
     ctx.beginPath(); ctx.arc(x, y, H.r * T, 0, TAU); ctx.fill();
     ctx.strokeStyle = H.rim; ctx.lineWidth = H.rimW; ctx.stroke();
-    if (!b.working) continue; // a still hole: the well stands
+    if (!b.working || !weather) continue; // a still hole: the well stands (or „Wetter Aus“)
     const f = 0.75 + 0.25 * Math.sin(now * TAU * H.flicker + b.id);
     ctx.globalAlpha = H.flameA * f;
     ctx.fillStyle = H.flame;
     ctx.beginPath(); ctx.arc(x, y, H.flameR * T * (0.8 + 0.4 * f), 0, TAU); ctx.fill();
     ctx.globalAlpha = 1;
   }
+}
+
+// ---------- snowfall (ART B3.4, screen space) ----------
+
+/**
+ * Snowfall in screen px (ctx without camera, CSS px): a far and a near layer, falling 20° to the bottom right, each
+ * flake swaying ±6 px over 3 s. `clock` stands still while the game is paused (caller); speed 2×/3× does not hurry it.
+ */
+export function drawSnowfall(ctx, w, h, clock) {
+  const S = W.snowfall;
+  const slant = Math.tan((S.angle * Math.PI) / 180);
+  ctx.fillStyle = W.snow;
+  let n = 0;
+  for (const layer of S.layers) {
+    ctx.globalAlpha = layer.alpha;
+    ctx.beginPath();
+    for (let i = 0; i < layer.n && n < S.max; i++, n++) {
+      const x0 = tileNoise(i, layer.n, 71) * (w + 40);
+      const y0 = tileNoise(i, layer.n, 72) * (h + 20);
+      const ph = tileNoise(i, layer.n, 73) * Math.PI * 2;
+      const fall = clock * layer.speed;
+      const y = ((y0 + fall) % (h + 20)) - 10;
+      const x = ((((x0 + fall * slant + Math.sin((clock * Math.PI * 2) / S.sway + ph) * S.swayPx) % (w + 40)) + w + 40) % (w + 40)) - 20;
+      ctx.moveTo(x + layer.size / 2, y);
+      ctx.arc(x, y, layer.size / 2, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 }

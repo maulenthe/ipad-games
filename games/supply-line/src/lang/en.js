@@ -27,7 +27,7 @@ export const EN = {
       title: 'Settings',
       on: 'On',
       off: 'Off',
-      toggles: { tips: 'Tips', dev: 'Developer overlay' },
+      toggles: { tips: 'Tips', weather: 'Weather', dev: 'Developer overlay' },
       tutorial: 'Restart tutorial',
       saveHead: 'Save',
       save: { export: 'Export', import: 'Import' },

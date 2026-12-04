@@ -4,7 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THEME, mixHex } from '../src/theme.js';
 import { getMap, TERRAIN } from '../src/sim/map.js';
-import { iceHoleOf, crackOf } from '../src/winterview.js';
+import { iceHoleOf, crackOf, fenceSpots } from '../src/winterview.js';
+import { landmarkOf, onLandmark } from '../src/sim/landmark.js';
+import { checkPlacement } from '../src/sim/buildings.js';
+import { createState } from '../src/sim/state.js';
 
 const map = getMap('frostsee');
 
@@ -52,5 +55,31 @@ test('ART B3.3: only winter tints its light, has lamp pools, warm windows and a 
   for (const name of ['coal', 'coast', 'mountain']) {
     const b = THEME.biomes[name];
     assert.ok(!b.light.blend && !b.light.pool && !b.factory && !b.snowEdge, name);
+  }
+});
+
+test('ART B3.4: the snowed-in train stands in a corner, 3 × 2 tiles, never a build field', () => {
+  const m = landmarkOf(map);
+  assert.deepEqual([m.kind, m.w, m.h], ['loco', 3, 2]);
+  for (let r = m.row; r < m.row + m.h; r++) for (let c = m.col; c < m.col + m.w; c++) assert.equal(map.terrainAt(c, r), TERRAIN.ground);
+  assert.ok(onLandmark(map, m.col + 1, m.row + 1));
+  const s = createState(1, 'frostsee', 'normal', 'campaign');
+  assert.equal(checkPlacement(s, 'sawmill', m.col, m.row).ok, false);
+});
+
+test('ART B3.4: snow fences – at most one per 4 × 4 block, one free tile from the path, never on the train', () => {
+  const list = fenceSpots(map);
+  assert.ok(list.length >= 3, `${list.length} fences`);
+  const blocks = new Set(list.map((f) => `${Math.floor(f.col / 4)},${Math.floor(f.row / 4)}`));
+  assert.equal(blocks.size, list.length);
+  const m = landmarkOf(map);
+  for (const f of list) {
+    assert.equal(map.terrainAt(f.col, f.row), TERRAIN.ground);
+    let d = 9;
+    for (let r = f.row - 3; r <= f.row + 3; r++) for (let c = f.col - 3; c <= f.col + 3; c++) {
+      if (map.terrainAt(c, r) === TERRAIN.path) d = Math.min(d, Math.max(Math.abs(c - f.col), Math.abs(r - f.row)));
+    }
+    assert.equal(d, 2, `fence ${f.col},${f.row}`);
+    assert.ok(!onLandmark(map, f.col, f.row) && !(f.col >= m.col - 1 && f.col <= m.col + m.w && f.row >= m.row - 1 && f.row <= m.row + m.h));
   }
 });

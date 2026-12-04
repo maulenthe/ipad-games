@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.143.0 – 2026-12-04 · Winterfront: Schneefall, eingeschneiter Zug und Schneezäune
+- **Auf Frostsee schneit es.** Feine Flocken fallen schräg von links oben, nahe Flocken größer und schneller. Pausierst du, steht der Schnee still. Tempo 2× und 3× macht ihn nicht schneller.
+- **Neue Einstellung „Wetter An | Aus“:** Mit „Aus“ fallen Schneefall und die Gasflamme am Eisloch weg. Eis und Schneewehen bleiben, sie sind Boden.
+- **Ein eingeschneiter Zug** steht schräg auf einem Gleisstück in einer Ecke von Frostsee: Lok mit Kessel und zwei Wagen, halb unter Schnee, ohne Licht und ohne Rauch. Hier ist die Front erfroren. Seine Felder sind kein Bauplatz.
+- **Schneezäune am Pfad:** kurze Pfahlreihen quer zum Wind, mit einer Wehe dahinter.
+
 ## v0.142.0 – 2026-12-04 · Luftkampf: Du siehst, was die Flak trifft (Frostsee)
 - **Jeder Flak-Treffer zeigt seinen Umkreis:** Wo das Schrapnell platzt, steht kurz ein olivgrüner Ring in genau der Größe, in der die Flak trifft. Jeder Flieger im Ring wird getroffen. Dazu ein dunkles Wölkchen und vier Funken. Bei sehr vielen Fliegern bleibt nur der Ring, damit das Bild ruhig bleibt.
 - **Die Flak schießt sichtbar:** Mündungsfeuer an den Rohren, das Rohr ruckt zurück, die Granate fliegt mit goldener Leuchtspur ohne Schatten (sie fliegt hoch). Ist kein Flieger in Reichweite, ruhen die Rohre nach oben links. Auf Läufer zielt die Flak nie.

@@ -64,6 +64,11 @@ const WINTER_ART = {
   ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
     gloss: 'rgba(223,230,238,0.06)', glossW: 0.3 },
   hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
+  // B3.4: snowed-in train (landmark), snow fences, snowfall (screen px; at most 80 flakes, opacity ≤ 0.45)
+  loco: { body: '#3a3330', rail: '#5a5f66', snowA: 0.5, tilt: 15 },
+  fence: { color: '#5a5f66', width: 1.5, post: 0.16, gap: 0.16, share: 0.5 },
+  snowfall: { angle: 20, sway: 3, swayPx: 6, max: 80,
+    layers: [{ n: 30, size: 1.5, alpha: 0.25, speed: 25 }, { n: 20, size: 2.5, alpha: 0.4, speed: 45 }] },
 };
 
 export const THEME = {

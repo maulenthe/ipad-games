@@ -484,7 +484,12 @@ const ui = createUI(document.getElementById('ui'), {
     meta.tipsOn = !meta.tipsOn;
     saver.saveMeta(meta);
   },
-  settingsModel: () => settingsModel({ tipsOn: meta.tipsOn, devAllowed: devAllowed(location.search), devOn, lang: LANG }),
+  // ART B3.4: snowfall on/off (default on), stored with the other settings.
+  onToggleWeather() {
+    meta.weatherOn = meta.weatherOn === false;
+    saver.saveMeta(meta);
+  },
+  settingsModel: () => settingsModel({ tipsOn: meta.tipsOn, weatherOn: meta.weatherOn !== false, devAllowed: devAllowed(location.search), devOn, lang: LANG }),
   // CEO 2026-12-03: the language is picked once at start (config.js) – save, store the choice, load the page again.
   onLang(lang) {
     meta.lang = lang;
@@ -2424,7 +2429,7 @@ const loop = createLoop({
     refreshGhost();
     ui.setConfirm(confirmSpot());
     toolFit();
-    if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
+    if (show) renderer.draw(show, cam, { showNet: false, fields: false, weather: meta.weatherOn !== false, time: show.time, now: performance.now() / 1000 });
     else {
       const netShown = !!tool || netOverlay || performance.now() < netPeekUntil;
       // SL-054 (probe): on maps with living ways wayview.js draws the carriers – render.js gets an empty list for this frame.
@@ -2432,7 +2437,7 @@ const loop = createLoop({
       const ownCarts = waysDrawCarriers(state);
       if (ownCarts) state.carriers = NO_CARRIERS;
       try {
-        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), gaps: netGaps(state), soon, signRoutes: entrySigned, speed, time: state.time, now: performance.now() / 1000 });
+        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), gaps: netGaps(state), soon, signRoutes: entrySigned, speed, weather: meta.weatherOn !== false, time: state.time, now: performance.now() / 1000 });
       } finally {
         state.carriers = carriers;
       }

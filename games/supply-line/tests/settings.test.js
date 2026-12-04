@@ -7,10 +7,16 @@ import { CONFIG } from '../src/config.js';
 test('tips are a switch with their state', () => {
   const on = settingsModel({ tipsOn: true });
   // v0.93.0: English is released – the language switch stands first, then the tips.
-  assert.deepEqual(on.toggles.map((r) => r.id), ['lang', 'tips']);
+  assert.deepEqual(on.toggles.map((r) => r.id), ['lang', 'tips', 'weather']);
   assert.deepEqual(on.toggles[1], { id: 'tips', label: 'Tipps', on: true });
   assert.equal(settingsModel({ tipsOn: false }).toggles[1].on, false);
   assert.deepEqual(on.choices.map((c) => c.label), [CONFIG.settings.on, CONFIG.settings.off]);
+});
+
+test('ART B3.4: weather is a switch, on by default (snowfall in chapter III)', () => {
+  const w = (m) => m.toggles.find((r) => r.id === 'weather');
+  assert.deepEqual(w(settingsModel({ tipsOn: true })), { id: 'weather', label: 'Wetter', on: true });
+  assert.equal(w(settingsModel({ tipsOn: true, weatherOn: false })).on, false);
 });
 
 test('the developer overlay appears only with ?dev in the address', () => {
