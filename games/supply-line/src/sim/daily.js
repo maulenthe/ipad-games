@@ -77,3 +77,19 @@ export function secondsToNextOrder(dateUTC) {
   const remainder = ((time % CONFIG.daily.dayMs) + CONFIG.daily.dayMs) % CONFIG.daily.dayMs;
   return Math.ceil((CONFIG.daily.dayMs - remainder) / 1000);
 }
+
+/** Daily score is provisional until the shared SLC-003 score system exists. */
+export function dailyResult(state, stars) {
+  if (!state.daily || !['won', 'lost'].includes(state.phase) || state.endless) return null;
+  let previousLeaks = 0;
+  const series = (state.stats.history ?? []).map(w => {
+    const leaks = w.leaked ?? previousLeaks;
+    const symbol = leaks > previousLeaks ? '◐' : '●';
+    previousLeaks = leaks;
+    return symbol;
+  }).join('');
+  return {
+    date: state.daily.date, mapId: state.mapId, wave: state.wave, lives: Math.max(0, state.lives),
+    points: state.wave * CONFIG.daily.pointsPerWave, stars, series,
+  };
+}
