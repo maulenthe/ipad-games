@@ -300,6 +300,10 @@ export const EN = {
     },
   },
   text: {
+    'Ab Endlos-Welle {n}': 'From endless wave {n}',
+    '+{n} Lieferungen/s je Gold': '+{n} deliveries/s per gold',
+    'Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.': 'Emergency reserve: empty towers receive up to {n} ammo from the HQ.',
+    'Zweiter Ausgang: doppelte Abfahrten am HQ.': 'Second exit: twice as many HQ departures.',
     'Tagesbefehl': 'Daily order',
     'Tagesbefehl: {points} Punkte': 'Daily order: {points} points',
     'Jeden Tag eine neue Herausforderung': 'A new challenge every day',

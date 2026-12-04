@@ -240,7 +240,7 @@ export function pathLayout(paths) {
 
 /** Upgrade path as a small tree: three nodes on a line – done (✓), next (glows), later, locked (🔒). */
 function upgradeTree(p, i) {
-  const ROMAN = ['I', 'II', 'III'];
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
   return el('div', { class: `tree p${i}`, 'aria-label': t('{name}: Stufe {n} von {max}', { name: p.name, n: p.level, max: p.nodes.length }) },
     ...p.nodes.map((n, k) => el('span', { class: `node ${n.state}` },
       // Clean-Pass 2026-12-03: no price under the node – it looked like a value; the price stands on the button.
@@ -964,7 +964,8 @@ export function createUI(root, handlers) {
         el('span', { class: 'dlabel' }, ...(hasIcon(r.key) ? [goodIcon(r.key, 16)] : []), r.label),
         el('span', { class: 'dval' }, el('s', {}, DEC.format(r.from)), ' → ', el('b', {}, DEC.format(r.to)), el('small', {}, ` ${r.unit}`))));
       card = el('div', { class: 'paths one' }, el('div', { class: 'path wide depot' },
-        el('div', { class: 'path-head' }, el('b', {}, P.pathName)), tree, refs.btn, el('div', { class: 'deltas' }, ...rows)));
+        el('div', { class: 'path-head' }, el('b', {}, P.pathName)), tree, refs.btn, el('div', { class: 'deltas' }, ...rows),
+        v.next.effect ? el('p', { class: 'muted small' }, v.next.effect) : ''));
     } else {
       card = el('div', { class: 'paths one' }, el('div', { class: 'path done' },
         el('div', { class: 'path-head' }, el('b', {}, P.pathName)), tree, el('div', { class: 'muted small' }, v.doneText)));
@@ -1040,7 +1041,7 @@ export function createUI(root, handlers) {
     }
     // The lock text ("fehlen 12 Gold") changes with every kill: it is patched in place, not part of the structure.
     // Depot/HQ: load, price and „ok“ change all the time – they are patched in place like the lock text.
-    const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows },
+    const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows, effect: model.upgrade.next.effect },
       done: model.upgrade.doneText, load: !!model.upgrade.load };
     const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall, model.gap,
       model.factory && [model.factory.ins.map((x) => x.good), model.factory.outs.map((x) => x.good)]],

@@ -857,7 +857,7 @@ function rate(b, which, g, nominal) {
   return r === null ? `≈ ${fmtNum(Math.round(nominal))}/min` : `${fmtNum(Math.round(r))}/min`;
 }
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
 function techModel() {
   const T = CONFIG.tech;
@@ -913,8 +913,11 @@ function depotModel(b, online) {
   // Balance 2026-12-02: stages that need research the map does not offer are not shown (campaign without „Depot III“).
   let stages = 1;
   while (stages <= ups.length && techAllowed(state, ups[stages - 1].tech)) stages++;
-  const next = nextDepotStage(b);
-  const offered = next && techAllowed(state, next.tech);
+  if (state.endless && b.type === 'hq' && !b.outpost) stages = 5;
+  const next = nextDepotStage(b, state);
+  const freeEndlessHq = state.endless && b.type === 'hq' && !b.outpost && next?.level === 3 && !techAllowed(state, next.tech);
+  const offered = next && (next.afterWave != null || freeEndlessHq || techAllowed(state, next.tech));
+  const endlessLocked = next?.afterWave != null && state.wave - waveCount(state) < next.afterWave;
   return depotView({
     kind: b.outpost ? 'outpost' : b.type === 'cableway' ? 'cableway' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten; QA 04.12.: cableway has no upgrade
     level: b.level ?? 1,
@@ -924,8 +927,9 @@ function depotModel(b, online) {
     now: { radius: netRadius(state, b), throughput: depotStats(b).throughput * talentMul(state, 'throughput') },
     next: offered ? {
       level: next.level, cost: next.cost,
-      radius: next.radius + talentAdd(state, 'radius'), throughput: next.throughput * talentMul(state, 'throughput'),
-      tech: hasTech(state, next.tech) ? null : CONFIG.tech.nodes[next.tech].name,
+      radius: next.radius + talentAdd(state, 'radius'), throughput: next.throughput * (next.starts ?? 1) * talentMul(state, 'throughput'),
+      tech: next.afterWave != null ? (endlessLocked ? t('Ab Endlos-Welle {n}', { n: next.afterWave }) : null) : freeEndlessHq || hasTech(state, next.tech) ? null : CONFIG.tech.nodes[next.tech].name,
+      effect: next.level === 4 && next.afterWave != null ? t('Notreserve: leere Türme erhalten bis zu {n} Munition aus dem HQ.', { n: CONFIG.endlessHQ.reserveUnits }) : next.level === 5 && next.afterWave != null ? t('Zweiter Ausgang: doppelte Abfahrten am HQ.') : null,
     } : null,
     gold: state.gold,
   });

@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState } from '../src/sim/state.js';
+import { makeBuilding } from '../src/sim/buildings.js';
+import { def } from '../src/sim/network.js';
+import { waveCount } from '../src/sim/waves.js';
+import { endlessHqStage, endlessHqUnlock, distributeEmergencyReserve } from '../src/sim/endless.js';
+
+test('HQ IV and V unlock only at the required endless waves', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  const hq = s.buildings.find(b => b.type === 'hq');
+  hq.level = 3;
+  const iv = endlessHqStage(hq);
+  s.wave = waveCount(s) + iv.afterWave;
+  assert.equal(endlessHqUnlock(s, iv), false);
+  s.endless = true; s.wave--;
+  assert.equal(endlessHqUnlock(s, iv), false);
+  s.wave++;
+  assert.equal(endlessHqUnlock(s, iv), true);
+  hq.level = 4;
+  const v = endlessHqStage(hq);
+  assert.equal(endlessHqUnlock(s, v), false);
+  s.wave = waveCount(s) + v.afterWave;
+  assert.equal(endlessHqUnlock(s, v), true);
+  hq.outpost = true;
+  assert.equal(endlessHqStage(hq), null);
+});
+
+test('reserve takes real HQ stock only for connected empty towers and respects incoming ammo', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  s.endless = true;
+  const hq = s.buildings.find(b => b.type === 'hq'); hq.level = 4; hq.store.bolts = 3;
+  const a = makeBuilding(s, 'crossbow', 5, 5);
+  const b = makeBuilding(s, 'crossbow', 6, 5);
+  const c = makeBuilding(s, 'crossbow', 7, 5); c.incoming.bolts = CONFIG.buildings.crossbow.inCap.bolts;
+  const d = makeBuilding(s, 'crossbow', 8, 5); d.input.bolts = 1;
+  s.buildings.push(a, b, c, d);
+  assert.equal(distributeEmergencyReserve(s, tower => tower !== b, def), 2);
+  assert.equal(a.input.bolts, 2);
+  assert.equal(b.input.bolts, 0);
+  assert.equal(c.input.bolts, 0);
+  assert.equal(d.input.bolts, 1);
+  assert.equal(hq.store.bolts, 1);
+  assert.equal(distributeEmergencyReserve({ ...s, endless: false }, () => true, def), 0);
+});
+
+import { applyAction } from '../src/sim/actions.js';
+import { depotStats } from '../src/sim/network.js';
+import { migrate } from '../src/sim/migrate.js';
+import { SAVE_VERSION } from '../src/sim/state.js';
+import { startWave } from '../src/sim/waves.js';
+
+test('upgrade action enforces endless threshold, cost, and the doubled HQ exit', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  const hq = s.buildings.find(b => b.type === 'hq');
+  hq.level = 3; s.gold = 2000;
+  s.wave = waveCount(s) + 5;
+  assert.equal(applyAction(s, { type: 'upgradeDepot', id: hq.id }).ok, false);
+  s.endless = true; s.wave--;
+  assert.equal(applyAction(s, { type: 'upgradeDepot', id: hq.id }).ok, false);
+  s.wave++;
+  const before = s.gold;
+  assert.equal(applyAction(s, { type: 'upgradeDepot', id: hq.id }).ok, true);
+  assert.equal(hq.level, 4);
+  assert.equal(s.gold, before - CONFIG.endlessHQ.stages[0].cost);
+  assert.equal(applyAction(s, { type: 'upgradeDepot', id: hq.id }).ok, false);
+  s.wave = waveCount(s) + 15;
+  assert.equal(applyAction(s, { type: 'upgradeDepot', id: hq.id }).ok, true);
+  assert.equal(hq.level, 5);
+  assert.equal(depotStats(hq).throughput, CONFIG.endlessHQ.stages[1].throughput * 2);
+});
+
+test('wave start delivers the reserve once and an old save migrates without changing its HQ', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  const hq = s.buildings.find(b => b.type === 'hq');
+  const tower = makeBuilding(s, 'crossbow', hq.col + 2, hq.row);
+  s.buildings.push(tower); s.netRev++;
+  hq.level = 4; hq.store.bolts = 10; s.endless = true; s.wave = waveCount(s) + 5;
+  assert.notEqual(startWave(s), false);
+  assert.equal(tower.input.bolts, CONFIG.endlessHQ.reserveUnits);
+  assert.equal(hq.store.bolts, 10 - CONFIG.endlessHQ.reserveUnits);
+  assert.equal(startWave(s), false);
+  assert.equal(tower.input.bolts, CONFIG.endlessHQ.reserveUnits);
+  const old = createState(1, 'kohlental', 'normal', 'campaign');
+  old.saveVersion = 29; old.gold = 91;
+  const loaded = migrate(old);
+  assert.equal(loaded.saveVersion, SAVE_VERSION);
+  assert.equal(loaded.gold, 91);
+  assert.equal(loaded.buildings.find(b => b.type === 'hq').level, 1);
+});
+
+test('a map without depot III can reach HQ III only after entering endless mode', () => {
+  const s = createState(1, 'kohlental', 'normal', 'campaign');
+  const hq = s.buildings.find(b => b.type === 'hq');
+  hq.level = 2; s.gold = 2000;
+  const inCampaign = applyAction(s, { type: 'upgradeDepot', id: hq.id });
+  assert.equal(inCampaign.ok, false);
+  s.endless = true;
+  assert.equal(applyAction(s, { type: 'upgradeDepot', id: hq.id }).ok, true);
+  assert.equal(hq.level, 3);
+});
+
+import { depotView } from '../src/depotview.js';
+test('HQ preview names the special effect, efficiency and level V', () => {
+  const stage = CONFIG.endlessHQ.stages[1];
+  const view = depotView({ kind: 'hq', level: 4, stages: 5, load: null, gold: 1000,
+    now: { radius: 7, throughput: 24 }, next: { ...stage, throughput: stage.throughput * stage.starts, tech: null, effect: 'Zweiter Ausgang' } });
+  assert.equal(view.next.name, 'Stufe V');
+  assert.match(view.next.effect, /Zweiter Ausgang/);
+  assert.match(view.next.effect, /je Gold/);
+  assert.equal(view.next.rows[1].to, stage.throughput * stage.starts);
+});
+
+import { playBot, LAB_K, PASSIVE } from './helpers.js';
+test('campaign baseline still has an active win and a passive loss', t => {
+  const passive = playBot(PASSIVE, { mapId: 'kohlental', rules: 'campaign' });
+  const active = playBot(LAB_K, { mapId: 'kohlental', rules: 'campaign', spend: 'mixed' });
+  assert.equal(passive.phase, 'lost');
+  assert.equal(active.phase, 'won');
+  assert.ok(active.time >= 20 * 60 && active.time <= 30 * 60, `time ${active.time}`);
+  t.diagnostic(`passiv W${passive.wave}; aktiv ${Math.round(active.time)}s, ${active.lives} Leben`);
+});
+
+test('endless bot measures the cost of reaching the HQ prerequisites', t => {
+  const opts = { mapId: 'kohlental', rules: 'campaign', spend: false, endless: true, untilWave: 30 };
+  const baseline = playBot(LAB_K, opts);
+  const purchases = [];
+  const withHq = playBot(LAB_K, { ...opts, onWave(s) {
+    if (!s.endless) return;
+    const hq = s.buildings.find(b => b.type === 'hq' && !b.outpost);
+    if (hq.level >= 4) return;
+    const result = applyAction(s, { type: 'upgradeDepot', id: hq.id });
+    if (result.ok) purchases.push({ level: result.level, wave: s.wave, gold: Math.round(s.gold) });
+  } });
+  t.diagnostic(`ohne HQ: W${baseline.wave}; mit HQ: W${withHq.wave}; Käufe: ${JSON.stringify(purchases)}`);
+  assert.ok(baseline.wave >= waveCount(baseline), 'baseline must beat the campaign');
+  assert.ok(withHq.wave >= waveCount(withHq), 'HQ strategy must beat the campaign');
+  assert.ok(purchases.every(p => p.level < 4 || p.wave - waveCount(withHq) >= 5));
+});
+
+test('the emergency reserve never teleports ammunition to a separate outpost network', () => {
+  const s = createState(1, 'vorposten', 'normal', 'campaign');
+  const hq = s.buildings.find(b => b.type === 'hq' && !b.outpost);
+  const outpost = s.buildings.find(b => b.outpost);
+  const tower = makeBuilding(s, 'crossbow', 21, 10);
+  s.buildings.push(tower); s.netRev++;
+  hq.level = 4; hq.store.bolts = 10; outpost.store.bolts = 0;
+  s.endless = true; s.wave = waveCount(s) + 5;
+  assert.notEqual(startWave(s), false);
+  assert.equal(tower.input.bolts, 0);
+  assert.equal(hq.store.bolts, 10);
+});
