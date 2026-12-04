@@ -9,6 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
+- 04.12. · SLC-031b auf `codex/sl-c031b` begonnen: Korrosionsberechnung getestet, Steigungsmarkierung verstärkt.
+  Säurekette und Turm sind noch nicht spielbar; Einbindung, Migration, Balance und Sichtprüfung folgen.
 - 04.12. · SLC-030b auf `codex/sl-c030b-v3`: Steigung, Seilbahn, Migration und Bots; auf Normal bleiben mit Seilbahn 5 ♥.
   Sichtprüfung, Smoke und getrennte Biomfarben offen; `render.js` und `theme.js` für Art freigegeben.
 - 04.12. · Salzküste auf `codex/sl-c031-v2` als Kartenprobe vorbereitet; Bot gewinnt Leicht und Normal, passiv verliert.
