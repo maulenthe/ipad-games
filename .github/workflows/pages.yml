@@ -3,7 +3,10 @@ name: Test & Deploy
 on:
   push:
     branches: [main]
+    # Efficiency (CEO, 2026-12-04): docs and lock commits change nothing playable.
+    paths-ignore: ['**/*.md', '**/.session-lock']
   pull_request:
+    paths-ignore: ['**/*.md']
   workflow_dispatch:
 
 # Least privilege: the test job can only read. Only the deploy job may publish.
@@ -12,7 +15,8 @@ permissions:
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
-  cancel-in-progress: false
+  # A newer push to main replaces an older one still waiting or running; PR runs stay isolated per PR.
+  cancel-in-progress: ${{ github.event_name != 'pull_request' }}
 
 jobs:
   test:

@@ -4,7 +4,7 @@ Codex (GPT) arbeitet als Co-Entwickler an Supply Line. Diese Datei ist sein Back
 Regeln in `AGENTS.md`. Claude (SL-Lead) ändert keine Datei, die unten unter „Dateien in Arbeit“ steht.
 Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
-> **NEU, HÖCHSTE PRIORITÄT (Gesellschafter über CEO, 2026-12-04 00:40) – schlägt alles darunter:** Mauritz will **heute** mehr Level in der Kampagne. **Du baust Kapitel II: Karten 6–10** (SLC-030 bis SLC-034). Erst danach geht es mit SLC-020, SLC-014 und Endlos II weiter. Claude (SL-Lead) baut keine Karten mehr, sondern Systeme (Lieferwege, Netz-Gegner, Türme mit Charakter, Lebendiges Netz).
+> **NEU, HÖCHSTE PRIORITÄT (Gesellschafter über CEO, 2026-12-04 00:40) – schlägt alles darunter:** Mauritz will **heute** mehr Level in der Kampagne. **Du baust Karten 6 und 7** (SLC-030, SLC-031). Karten 8–10 (SLC-032 bis SLC-034) baut Claude parallel in `src/maps-chapter2b.js` – fass sie nicht an. Erst danach geht es mit SLC-020, SLC-014 und Endlos II weiter. Claude (SL-Lead) baut keine Karten mehr, sondern Systeme (Lieferwege, Netz-Gegner, Türme mit Charakter, Lebendiges Netz).
 
 > **KURSWECHSEL (Gesellschafter über CEO, 2026-12-03 21:30) – schlägt die Reihenfolge unten:** Breite vor Politur (Zielbild in `STUDIO_REPORT.md`, „Kurswechsel“).
 > Deine Reihenfolge jetzt: **SLC-020 Feedback-Absturz → SLC-014 Feedback mit Markierung → SLC-016 bis SLC-019 Endlos II → SLC-003 Punkte und Rekorde → SLC-021 Tagesbefehl → SLC-022 Feldzug-Karte.**
