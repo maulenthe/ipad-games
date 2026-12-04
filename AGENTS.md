@@ -41,7 +41,7 @@ Kein Lauf ohne Lieferung: Ist etwas blockiert, triff eine begründete Annahme od
 1. **Arbeite nur im Spiel deiner Aufgabe.** SL-Aufgabe: nur `games/supply-line/` und `CO_CEO.md`, Items aus `games/supply-line/CODEX.md`. HT-Aufgabe: nur `games/hub-tycoon/` (Branch `codex/ht-…`). NK-Aufgabe: nur `games/nightfall-keep/` (Branch `codex/nk-…`). Root-Dateien, `scripts/` und `.github/` sind tabu.
    In Supply Line stehen deine Items in `games/supply-line/CODEX.md`. Items aus `BACKLOG.md` oder `FEEDBACK.md` baut Claude, außer der CEO schreibt sie dir in `CODEX.md`.
 2. **Ein Lauf = ein PR.** Branch `codex/sl-<item>` (z. B. `codex/sl-c001`), `codex/ht-<thema>` oder `codex/nk-<thema>`. Ein PR enthält 1–2 Items aus deiner Spur. Titel: `[Codex] Supply Line: SLC-001 Modifikatoren in der Simulation`.
-   Höchstens ein offener PR. Ist er noch offen, baue das nächste Item auf einem Branch ab dem PR-Branch und pushe ihn ohne PR.
+   **Ein Branch je Item:** Nacharbeit pushst du auf denselben Branch (normaler Push, kein Force-Push), keine neuen Branches `-v2`, `-v3` … (CEO 04.12.: 7 Branches für SLC-016 in einer Stunde). Höchstens ein offener PR. Ist er noch offen, baue das nächste Item auf einem Branch ab dem PR-Branch und pushe ihn ohne PR.
 3. **Claude pusht stündlich auf `main`.** Halte PRs klein. Rebase vor dem PR auf das neueste `main`. Ändere gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`) nur an kleinen, klar abgegrenzten Stellen.
    Trage neue Dateien in `CODEX.md` unter „Dateien in Arbeit“ ein. Claude ändert diese Dateien nicht.
 4. **Pushe nie direkt auf `main` und merge nie selbst.** Den Merge macht nur der CEO (stündlich zur Minute :47). Setze keine `.session-lock`-Dateien.
