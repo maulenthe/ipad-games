@@ -2,6 +2,7 @@
 export const CHAPTER_2 = {
   bergpass: {
     name: 'Bergpass',
+    biome: 'mountain',
     blurb: 'Enge Kehren ziehen sich durch den Pass. Wälder und Rohstoffe liegen weit auseinander.',
     idea: 'Neu: Kehren im Bergpass',
     cols: 40, rows: 26,
