@@ -5,6 +5,7 @@ import { recipeTime, capOf, hqCap } from './tech.js';
 import { kindOf } from './buildings.js';
 import { recordMade } from './stats.js';
 import { talentMul } from './talents.js';
+import { takeReserve } from './reserves.js';
 
 const L = CONFIG.logistics;
 
@@ -89,6 +90,11 @@ export function stepProduction(state, dt) {
       let outAmount = 0;
       for (const g in r.out) outAmount += r.out[g];
       const room = outAmount === 0 || outTotal(b) + outAmount <= def(b.type).outCap;
+      // SL-055 map 8: an extractor takes its output from the field's reserve; a worked-out field stops it.
+      if (hasInput && room && state.reserves && d.terrain && !takeReserve(state, b, outAmount)) {
+        b.status = 'depleted';
+        continue;
+      }
       if (hasInput && room) {
         for (const g in r.in) { b.input[g] -= r.in[g]; count(b.used, g, r.in[g]); }
         b.working = true;

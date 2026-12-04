@@ -14,6 +14,7 @@ import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens } from '.
 import { mapPlan, PLAN } from './mapplan.js';
 import { pierLabelX } from './gatesign.js';
 import { mapFields, fieldSignState, fieldSignQuiet } from './sim/fields.js';
+import { fieldsLeft } from './sim/reserves.js';
 
 /** Resource terrain -> good icon (SL-023 suggestion markers). */
 const RES_GOOD = { forest: 'wood', ore: 'ore', coal: 'coal', oil: 'oil', copper: 'copper' };
@@ -1226,7 +1227,7 @@ export function createRenderer(canvas) {
     const halo = (M.edgePx - 1) * px;
     const cx = side === 'left' ? x + r - px : x + s - r + px;
     const cy = y + r - px;
-    const fill = mark.kind === 'offline' ? THEME.danger : mark.kind === 'noInput' ? THEME.warn : mark.kind === 'paused' ? THEME.muted : THEME.panel;
+    const fill = mark.kind === 'offline' ? THEME.danger : mark.kind === 'noInput' ? THEME.warn : mark.kind === 'paused' || mark.kind === 'depleted' ? THEME.muted : THEME.panel;
     if (mark.kind === 'noInput') {
       // Soft halo: the building asks for something.
       const p = 0.5 + 0.5 * Math.sin((now / M.pulse) * TAU);
@@ -1251,6 +1252,12 @@ export function createRenderer(canvas) {
       ctx.fillRect(cx + 1.2 * k, cy - 4.5 * k, 2.8 * k, 9 * k);
     } else if (mark.good) {
       drawGoodIcon(ctx, mark.good, cx, cy - (mark.kind === 'outputFull' ? 1.5 * k : 0), 14 * k);
+      if (mark.kind === 'depleted') {
+        // SL-055: the field is worked out – the good is struck through.
+        ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2 * k; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx - 5.5 * k, cy + 5.5 * k); ctx.lineTo(cx + 5.5 * k, cy - 5.5 * k); ctx.stroke();
+        ctx.lineCap = 'butt';
+      }
       if (mark.kind === 'outputFull') {
         // Full bar under the icon: the store is full, the network does not pick up.
         ctx.fillStyle = THEME.brass;
@@ -1480,6 +1487,39 @@ export function createRenderer(canvas) {
       drawGoodIcon(ctx, f.good, cx, cy, rr * 2 * 0.62);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /**
+   * SL-055 map 8 (finite fields): every field with a reserve carries a small label with the units left and a bar
+   * (left / start). A worked-out field turns grey, its label says 0. Screen size stays readable at any zoom.
+   */
+  function drawReserves(state, map, T) {
+    const R = CONFIG.reserves.look;
+    const fs = Math.min(R.maxPx / zoomNow, Math.max(R.world * T, R.px / zoomNow));
+    ctx.font = `800 ${fs}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const x of fieldsLeft(state)) {
+      const f = x.field;
+      if (x.left <= 0) {
+        ctx.fillStyle = THEME.reserveSpent;
+        for (const j of f.tiles) ctx.fillRect((j % map.cols) * T, Math.floor(j / map.cols) * T, T, T);
+      }
+      const label = String(Math.ceil(x.left));
+      const w = Math.max(fs * 2.2, ctx.measureText(label).width + fs);
+      const h = fs * 1.35;
+      const cx = (f.col + 0.5) * T;
+      const cy = (f.row + 0.5) * T + Math.max(CONFIG.fieldSign.world * T, CONFIG.fieldSign.px / zoomNow) / 2 + h * 0.6;
+      ctx.fillStyle = THEME.panel;
+      ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+      const share = x.max > 0 ? x.left / x.max : 0;
+      ctx.fillStyle = share <= R.lowShare ? THEME.warn : THEME.brass;
+      ctx.fillRect(cx - w / 2, cy + h / 2 - fs * 0.18, w * share, fs * 0.18);
+      ctx.fillStyle = x.left <= 0 ? THEME.muted : THEME.text;
+      ctx.fillText(label, cx, cy - fs * 0.05);
+    }
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
   }
 
   function drawBuildings(state, view, T, time, now, dt) {
@@ -2106,6 +2146,7 @@ export function createRenderer(canvas) {
 
     const vr = visibleRange(cam, map, T);
     if (view.fields !== false) drawFieldSigns(state, map, T, now, view.tool);
+    if (state.reserves) drawReserves(state, map, T);
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);

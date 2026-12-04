@@ -12,8 +12,9 @@ import { level } from './difficulty.js';
 import { stepLearn } from './learn.js';
 import { talentAdd } from './talents.js';
 import { applyModifiers, modMul } from './modifiers.js';
+import { initReserves } from './reserves.js';
 
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -55,6 +56,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     buildings: [],
     carriers: [],
     locks: [], // SL-050: locked depot links („3-7“), see sim/network.js
+    reserves: initReserves(mapId), // SL-055: units left per resource field (map 8), null = fields never run dry
     enemies: [],
     shells: [], // mortar shells in flight
     mines: [], // sticky mines on the path

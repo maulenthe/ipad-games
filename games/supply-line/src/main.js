@@ -1,5 +1,6 @@
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
+import { reserveInfo, reserveText, newlyEmpty } from './sim/reserves.js';
 import { CONFIG, GAME } from './config.js';
 import { t, LANG, LOCALE, low } from './i18n.js';
 import { THEME } from './theme.js';
@@ -125,6 +126,7 @@ function dispatch(action) {
   return result;
 }
 let challengeToast = null; // shown after the action's own toast
+const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
 
@@ -782,7 +784,8 @@ const STATUS_TEXT = {
   // QA 2026-12-02 (panel height): tower states fit in one line next to „Vorrang“, „Abriss“ and ✕ (113 px at 1180×820).
   // The ammo name stands one row below („Munition 3 / 20 Bolzen“), the step in the rows „Engpass“ and ⚠.
   tower: { ok: [t('Feuerbereit'), 'good'], lowAmmo: [t('Munition knapp'), 'warn'], noAmmo: [t('Keine Munition'), 'bad'], coming: [t('Munition kommt'), 'calm'], offline: [t('Nicht im Netz'), 'bad'] },
-  producer: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
+  producer: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'],
+    depleted: [t('Feld leer – reiß das Werk ab'), 'warn'] }, // SL-055 map 8: amber – no life is lost yet
   lab: { working: [t('Forscht'), 'good'], noInput: [t('Wartet auf Nachschub (Türme haben Vorrang)'), 'warn'], paused: [t('Pausiert: nimmt keine Güter'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
   hall: { working: [t('In Betrieb'), 'good'], noInput: [t('Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.'), 'warn'], idle: [t('Kein Turm im Umkreis'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
   processor: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], noInput: [t('Wartet auf Nachschub'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
@@ -1014,6 +1017,10 @@ function infoModel() {
       const first = r && Object.keys(r.out)[0];
       if (r) factory = factoryView({ recipe: r, time: recipeTime(state, b), input: b.input, inCap: d.inCap, output: b.output, outCap: d.outCap,
         made: flow.perMinute(state, b, 'made', first), waiting: b.status === 'noInput' });
+      // SL-055 map 8: what the field still holds and how long it lasts at this pace.
+      const res = d.terrain ? reserveInfo(state, b, recipeTime) : null;
+      // An empty field is said once, by the state line („Feld leer – reiß das Werk ab“).
+      if (res && res.left > 0) lines.push([t('Vorrat'), reserveText(res), [res.good], (res.waves ?? Infinity) < 1.5 ? 'warn' : undefined]);
     }
   }
   return {
@@ -1751,6 +1758,13 @@ function updateUI() {
   ui.setModifiers(state.modifiers ?? []);
   watchLivesStar(ui.setGoal(hudGoal()));
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
+  // SL-055 map 8: one toast when a field runs dry (per state object, so a new match starts fresh).
+  if (state.reserves) {
+    if (!emptySeen.has(state)) emptySeen.set(state, new Set());
+    for (const g of newlyEmpty(state, emptySeen.get(state))) {
+      ui.showToast(t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good: CONFIG.goods[g].name }), 4200);
+    }
+  }
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
   ui.setInfo(infoModel());
   revealSelection();

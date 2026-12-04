@@ -138,6 +138,7 @@ export const THEME = {
   hp: '#7fbf9a',
   flash: '#ffffff',
   shadow: 'rgba(0,0,0,0.28)', // ground shadow under buildings (SL-020)
+  reserveSpent: 'rgba(20,24,22,0.55)', // SL-055 map 8: grey veil over a worked-out resource field
   hqGlow: 'rgba(212,162,76,0.16)', // warm light around the HQ
   hqGlowEnd: 'rgba(212,162,76,0)',
   window: '#f6c878', // lit windows

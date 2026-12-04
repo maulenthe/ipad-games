@@ -3,7 +3,7 @@
 import { def } from './sim/network.js';
 
 /**
- * { kind: 'offline' | 'paused' | 'noInput' | 'outputFull', good: string | null } or null.
+ * { kind: 'offline' | 'paused' | 'depleted' | 'noInput' | 'outputFull', good: string | null } or null.
  * noInput names the first missing input good, outputFull the good that fills the store.
  * Towers show their own ammo gauge, so they get a mark only when offline.
  */
@@ -12,6 +12,8 @@ export function statusMark(b) {
   if (b.status === 'offline') return { kind: 'offline', good: null };
   if (d.tower) return null;
   if (b.status === 'paused') return { kind: 'paused', good: null };
+  // SL-055 map 8: the field under this extractor is worked out – tear it down, build on the next field.
+  if (b.status === 'depleted') return { kind: 'depleted', good: Object.keys(d.recipe?.out ?? {})[0] ?? null };
   if (b.status === 'noInput') {
     if (d.lab) return { kind: 'noInput', good: Object.keys(d.lab.fp).at(-1) ?? null };
     const r = d.recipe;

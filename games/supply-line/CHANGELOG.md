@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.106.0 – 2026-12-04 · Kapitel II beginnt: Karte 8 „Ausgeschöpft“ (Probe)
+- **Neue Karte „Ausgeschöpft“:** ein altes Bergbautal nach dem Eisenkessel. Neu: **Felder versiegen.** Jedes Rohstofffeld hat einen Vorrat. Die Zahl unter dem Feld zeigt, wie viel es noch hergibt, der Balken darunter den Rest.
+- **Dein Netz muss wandern:** Die kleinen Wälder am HQ sind nach wenigen Wellen leer. Die großen Felder liegen weit draußen – baue rechtzeitig Depots dorthin. Ein leeres Feld wird grau, seine Werke stehen still und zeigen ein graues Abzeichen. Reiß sie ab, dann bekommst du Gold zurück.
+- **Vorher wissen, wann es knapp wird:** Tippe auf ein Sägewerk, eine Mine oder eine Zeche. Die Zeile „Vorrat“ sagt zum Beispiel „292 Holz · noch ~5 Wellen“. Ist ein Feld leer, sagt es eine Meldung, und die Wellen-Vorschau nennt das leere Feld als Grund.
+- **Dritter Stern:** höchstens 4 Sägewerke gleichzeitig.
+- In der Kampagne steht über der Karte die Überschrift „Kapitel II · Küste und Gebirge“. Alles auch auf Englisch.
+- Die Karten 1–5 bleiben, wie sie sind.
+
 ## v0.105.2 – 2026-12-04 · Feedback senden ist robuster (Codex #93)
 - **Feedback senden ist robuster:** Das Spiel merkt sich die Bildschirmgröße ohne Bildschirmtastatur, und ein blockiertes Fenster führt nicht mehr zu einem Fehler. Die Partie bleibt beim Zurückkehren unverändert.
 

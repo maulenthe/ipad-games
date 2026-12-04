@@ -38,7 +38,8 @@ function producers(state, extra) {
   const net = getNetwork(state);
   const list = [];
   for (const b of state.buildings) {
-    if (def(b.type).recipe && net.online(b)) list.push({ r: def(b.type).recipe, perMin: 60 / recipeTime(state, b) });
+    // SL-055 map 8: an extractor on a worked-out field makes nothing.
+    if (def(b.type).recipe && net.online(b) && b.status !== 'depleted') list.push({ r: def(b.type).recipe, perMin: 60 / recipeTime(state, b) });
   }
   for (const extraType of Array.isArray(extra) ? extra : [extra]) {
     if (!extraType || !def(extraType).recipe) continue;
@@ -263,8 +264,8 @@ export function chainStages(towerType) {
 
 /**
  * QA 2026-12-01: the first missing link of the chain behind ammo good g. Walks from the ammo to the raw goods
- * through the online producers. Returns { good, maker, offline } – no online maker of `good` exists
- * (offline: one stands outside the network) – or null when every link of the chain stands in the network.
+ * through the online producers. Returns { good, maker, offline, depleted } – no online maker of `good` exists
+ * (offline: one stands outside the network; depleted: its field is worked out, SL-055) – or null when every link of the chain stands in the network.
  */
 export function missingLink(state, g) {
   const list = producers(state, null);
@@ -274,7 +275,10 @@ export function missingLink(state, g) {
     if (!makers.length) {
       const maker = Object.keys(CONFIG.buildings).find((t) => CONFIG.buildings[t].recipe?.out[good]);
       if (!maker) return null;
-      return { good, maker, offline: state.buildings.some((b) => b.type === maker) };
+      const offline = state.buildings.some((b) => b.type === maker && b.status !== 'depleted');
+      const link = { good, maker, offline };
+      if (!offline && state.buildings.some((b) => b.type === maker && b.status === 'depleted')) link.depleted = true;
+      return link;
     }
     for (const i of Object.keys(makers[0].r.in)) {
       const m = walk(i, depth + 1);
@@ -306,6 +310,14 @@ export function linkAdvice(link) {
     };
   }
   const lack = L.plural.includes(link.good) ? t('{good} fehlen', { good }) : t('{good} fehlt', { good });
+  if (link.depleted) {
+    // SL-055 map 8: the field under the extractors is worked out – the next field, not a depot, is the step.
+    return {
+      lack,
+      act: neuter ? t('Baue ein {short} auf neuem Feld', { short }) : t('Baue eine {short} auf neuem Feld', { short }),
+      text: t('{lack}: Das Feld ist leer. Reiß das leere Werk ab und baue auf dem nächsten Feld.', { lack }),
+    };
+  }
   const where = d.terrain && L.terrain[d.terrain] ? ` ${t('auf {terrain}', { terrain: L.terrain[d.terrain] })}` : '';
   const art = neuter ? 'ein' : 'eine';
   const build = t('Baue {one}{where}.', { one: indef(name, art), where });

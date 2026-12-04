@@ -147,6 +147,11 @@ const STEPS = {
     s.locks ??= [];
     return s;
   },
+  // v21 (v0.105) -> v22: SL-055 finite resource fields (map 8). Old matches run on maps without the rule.
+  21: (s) => {
+    s.reserves ??= null;
+    return s;
+  },
   // v5 (v0.5) -> v6: tower upgrade paths, sticky mines, shells carry only their tower.
   5: (s) => {
     s.mines ??= [];

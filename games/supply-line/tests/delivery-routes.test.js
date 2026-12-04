@@ -118,11 +118,11 @@ test('Tippen in der Netz-Ansicht trifft die Mitte einer Verbindung', () => {
 });
 
 test('Spielstand v20 bekommt eine leere Sperrliste', () => {
-  assert.equal(SAVE_VERSION, 21);
+  assert.ok(SAVE_VERSION >= 21);
   const old = createState(1);
   delete old.locks;
   old.saveVersion = 20;
   const s = migrate(old);
   assert.deepEqual(s.locks, []);
-  assert.equal(s.saveVersion, 21);
+  assert.equal(s.saveVersion, SAVE_VERSION);
 });

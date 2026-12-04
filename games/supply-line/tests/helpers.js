@@ -23,7 +23,9 @@ export function run(state, seconds) {
  * Waves start on their own when the build countdown runs out.
  * Returns the final state after `untilWave` waves are over (or the game ended).
  */
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false } = {}) {
+// SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
+// cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null } = {}) {
   const s = createState(seed, mapId, difficulty, rules, talents, modifiers);
   untilWave ??= waveCount(s);
   let lastWave = 0;
@@ -67,6 +69,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         continue;
       }
       if (learnBlock(s, building)) break; // SL-022: wait until the stage opens
+      if (cap?.[building] != null && s.buildings.filter((b) => b.type === building).length >= cap[building]) break;
       const need = CONFIG.buildings[building].tech;
       if (need && !s.tech[need]) break; // wait for the research
       if (s.gold < buildCost(s, building)) break;
@@ -79,6 +82,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
     // spend 'mixed' (SL-026): build and upgrade at the same time – gold above the cost of the next
     // order goes into the cheapest upgrade, like a player who improves towers between new builds.
     if (i % Math.round(1 / DT) === 0) {
+      if (retire) for (const b of s.buildings.filter((o) => o.status === 'depleted')) applyAction(s, { type: 'demolish', id: b.id });
       if (spend === 'surplus') spendGold(s, next < orders.length ? orderCost(s, orders[next]) : 0);
       else if (spend === 'mixed') {
         // Before the next tower: upgrade first (SL-026: a tier is worth more per gold than a new tower).

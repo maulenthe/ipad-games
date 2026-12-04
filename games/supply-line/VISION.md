@@ -288,6 +288,9 @@ die Gegnertypen der nächsten Welle als Icons.
 - **Karte 2 „Messingküste“** (Release-Kandidat): zwei Pfade, die sich vereinen; knappe Kohle.
 - Karte 3 + Schwierigkeitsgrade (Leicht / Normal / Eisern) für v1.0.
 - **v1.0:** Die Karten bilden eine Kampagne (Abschnitt 0.2).
+- **Kapitel II „Küste und Gebirge“ (Karten 6–10):** Karten 6 und 7 baut Codex (`src/maps-chapter2.js`), Karten 8–10 der SL-Lead (`src/maps-chapter2b.js`, CEO 04.12.).
+  - **Karte 8 „Ausgeschöpft“** (v0.106.0, Probe): **versiegende Vorkommen.** Jedes Rohstofffeld hat einen Vorrat (`deplete` je Feld-Art × Felder, `src/sim/reserves.js`). Kleine Wälder am HQ sind etwa in Welle 4–6 leer, große Felder liegen weit draußen. Das Netz muss wandern. Leere Werke stehen still (graues Abzeichen, Feld grau); Abriss gibt wie überall 70 % zurück (keine Sonderregel: eine Regel weniger zu lernen). Herausforderung: höchstens 4 Sägewerke gleichzeitig. Bot-Messung: passiv verliert (W3), wer am HQ bleibt, verliert (W8), wer wandert, gewinnt (Normal 25,7 Min., 13 ♥; Leicht 22,0 Min.).
+  - **Karte 9 „Vorposten“:** zweites, kleines HQ am anderen Kartenende. **Karte 10 „Hafenfestung“:** Finale II mit drei Fronten.
 - Kartengröße ca. 40×26 Felder à 48 px; Kamera mit Pan und Zoom, Startansicht zeigt HQ und Pfadanfang.
 
 ## 11. Bedienung (iPad)

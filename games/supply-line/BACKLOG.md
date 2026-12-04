@@ -9,6 +9,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 ## Jetzt
 
+> **Sprint bis So 06.12. (CEO 04.12., 01:30):** SL-Lead baut Karten 8–10 in `src/maps-chapter2b.js` (Codex 6–7 in `maps-chapter2.js`). Danach Lieferwege → Saboteur → Veteranen-Ränge → Lebendiges Netz.
+> 1. ~~**SL-055 Karte 8 „Ausgeschöpft“**~~ (v0.106.0, Probe). **Nächstes: SL-056 Karte 9 „Vorposten“** (zweites, kleines HQ am anderen Kartenende), dann **SL-057 Karte 10 „Hafenfestung“** (drei Fronten, Ketten A–E, Herausforderung „keine Front bricht durch“).
+> **Stand v0.106.0:** `src/sim/reserves.js`: `state.reserves` (Array in `mapFields`-Reihenfolge, `null` = endlos; SAVE_VERSION 22, Migration 21 → 22 setzt `null`), `deplete` je Feld-Art im Karten-Objekt. `logistics.stepProduction` nimmt den Ausstoß beim Start eines Takts vom Feld (`takeReserve`), leer → Status `depleted`. `reserveInfo`/`reserveText` (Panel-Zeile „Vorrat“), `fieldsLeft` (Zahl und Balken unter dem Feld-Schild, `render.js` `drawReserves`, `THEME.reserveSpent`), `newlyEmpty` (eine Meldung je Feld). `marks.js` `depleted` (graues Abzeichen, Gut durchgestrichen). `supply.js`: leere Werke zählen nicht als Hersteller, `missingLink` liefert `depleted: true`, `linkAdvice` nennt das leere Feld. Bot-Optionen `retire` und `cap` in `tests/helpers.js`, Bots `tests/bots-ausg.js`. Kapitel-Überschrift in der Kampagne (`ui.js`, gleiche Zeile wie Codex' PR). Biom: nur `biome: 'mountain'` als Daten (Farben folgen mit `THEME.biomes`).
 > **KURSWECHSEL (Gesellschafter, 03.12., 21:30): Breite vor Politur.** Zielbild und Phasen in `VISION.md` §0. Politur-Befunde (U6–U9, QA, Art) stehen in `POLISH.md` (Phase 3). Neues gleich nach `STANDARDS.md` §4a.
 > **Erstspieler-Pass (Gesellschafter, 03.12., CEO-Session):** Einstieg für Neulinge überarbeitet (v0.101.0 ff.). Offene Befunde: `POLISH.md` („Erstspieler“).
 > **Stand v0.105.1:** QA 04.12. nach dem ersten Sieg auf Leicht: `nextMap(stars, best, d, lastMap, anyLevel)` (Hauptmenü und `suggestMap` mit `!meta.diffChosen`), `menuStars(stars, d)` → `{ got, max, level }` (Name der Stufe, wenn die Menü-Stufe 0 Sterne hat), `levelChange(from, to)` als Zeile `.level-change` in `.end-stars` (statt Knopf „Auf {diff}: …“, der „Zum Hauptmenü“ abschnitt). Test `first-match.test.js`.
@@ -329,6 +332,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SL-055 Karte 8 „Ausgeschöpft“: versiegende Vorkommen (Vorrat je Feld, leere Werke, Vorrat im Panel, Meldung, Grund in der Vorschau), Herausforderung „höchstens 4 Sägewerke“, Bot-Test. (v0.106.0)
 - SLC-020 Feedback bei Tastatur absichern: Bildschirmgröße vor der Tastatur, Popup-Fehler abgefangen, Browser-Nachbau (Codex, #93) – v0.105.2
 
 - SL-050 Lieferwege, Scheibe 1: Umweg um ausgelastete Depots (≤ 2 Depots länger), Verbindungen in der Netz-Ansicht sperren, fließende Verbindungen sichtbar. (v0.100.0)

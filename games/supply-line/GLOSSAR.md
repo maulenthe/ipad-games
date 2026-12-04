@@ -13,6 +13,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Kupferschlucht | Copper Gorge |
 | Rostfluss | Rust River |
 | Eisenkessel | Iron Cauldron |
+| Ausgeschöpft | Worked Out |
 | Leicht / Normal / Eisern | Easy / Normal / Iron |
 | Supply Line (Titel) | Supply Line |
 | Armbrust / Dampfmörser (Mörser) / Flammenwerfer (Flamme) / Tesla-Spule (Tesla) | Crossbow / Steam mortar (Mortar) / Flamethrower (Flame) / Tesla coil (Tesla) |
@@ -41,6 +42,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Feld** | Tile | Ein Quadrat der Karte (48 px). Reichweiten und Radien zählen in Feldern. | Kachel, Tile |
 | **Rohstofffeld** | Resource tile | Feld mit Rohstoff: Wald, Erzader, Kohleflöz, Ölquelle, Kupferader. | Ressourcenfeld |
 | Wald / Erzader / Kohleflöz / Ölquelle / Kupferader | forest / ore vein / coal seam / oil well / copper vein | Die Arten der Rohstofffelder (im englischen Satz klein). | – |
+| **Vorrat** | Reserve | Menge, die ein Rohstofffeld noch hergibt (Karte 8 „Ausgeschöpft“). Die Zahl steht unter dem Feld-Schild. Bei 0 ist das Feld **leer**. | Restmenge, Bestand |
 | **Feld-Schild** | Tile label | Rundes Schild mit Rohstoff-Icon auf einem freien Rohstofffeld. Klein und blass, wenn du das Gut schon förderst. | Marker, Label |
 | **Karte** | Map | Spielfeld einer Partie: Kohlental, Messingküste, Kupferschlucht, Rostfluss oder Eisenkessel. Jede Karte hat einen eigenen Rekord. | Level, Mission, Welt |
 | **Steg** | Jetty | Pfadstück über Wasser. Auf der Messingküste kommen die Gegner über 2 Stege. Träger nutzen keinen Steg. | Pier |

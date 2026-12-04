@@ -1943,7 +1943,7 @@ export function createUI(root, handlers) {
     openModal(
       el('h2', {}, t('Kampagne')),
       head,
-      el('div', { class: 'map-cards' }, ...cards.map((c) => c.card)),
+      el('div', { class: 'map-cards' }, ...cards.flatMap((c, i) => i === 5 ? [el('h3', {}, t('Kapitel II · Küste und Gebirge')), c.card] : [c.card])),
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },
         modifierButton,
