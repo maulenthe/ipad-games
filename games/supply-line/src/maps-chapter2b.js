@@ -81,7 +81,7 @@ export const CHAPTER_2B = {
           title: 'Neu: Störsender', icon: 'depot',
           text: 'Der Störsender läuft den Pfad entlang und macht ein Funkloch. Im violetten Kreis um ihn (3 Felder) stehen deine Träger still.',
           tipHead: 'So geht’s:',
-          tip: 'Er ist schwach: Türme am Pfadanfang holen ihn früh. Wege, die am Pfad entlang oder über ihn führen, trifft er am stärksten.',
+          tip: 'Vor der Welle zeigt die Karte die Wege im Funkloch violett. Führe sie abseits vom Pfad, oder fülle die Magazine vorher: Ein voller Turm hält das Funkloch aus.',
         },
       ],
     },
@@ -285,7 +285,7 @@ export const CHAPTER_2B_EN = {
       }, {
         locked: 'Comes after wave 9.', title: 'New: Jammer',
         text: 'The jammer walks along the path and makes a radio hole. Inside the violet circle around it (3 tiles) your carriers stand still.',
-        tipHead: 'How to:', tip: 'It is weak: towers at the start of the path catch it early. Ways that run along or across the path suffer most.',
+        tipHead: 'How to:', tip: 'Before the wave the map shows the ways in the radio hole in violet. Run them away from the path, or fill the magazines first: a full tower outlasts the radio hole.',
       }],
     },
   },

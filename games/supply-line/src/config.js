@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.139.1',
+  version: '0.140.0',
 };
 
 export const CONFIG = {
@@ -304,8 +304,8 @@ export const CONFIG = {
     // SL-052 net enemy (probe, map 8): carriers within `range` tiles move at `slow` × speed while it lives
     // (sim/jammer.js; slow 0 = they stand still – bot test 04.12.: 0.2 changed nothing, 0 cost 4 ♥). Weak; it does not
     // stop. pulse: seconds of one ring on the map (ART.md E1), maxRings: rings drawn at once.
-    jammer: { name: 'Störsender', hp: 40, speed: 1.1, gold: 3, leak: 1, radius: 0.28, plural: 'Störsender',
-      jammer: { range: 3, slow: 0, pulse: 1.4, maxRings: 4 },
+    jammer: { name: 'Störsender', hp: 40, speed: 1.1, gold: 3, leak: 1, radius: 0.34, plural: 'Störsender',
+      jammer: { range: 3, slow: 0, pulse: 1.4, maxRings: 4, scanStep: 0.5 }, // scanStep: path sampling of jamZone (tiles)
       hint: 'Funkloch: Träger im Umkreis von 3 Feldern stehen still, solange er lebt.' },
     // Probe „Feindlicher Tross“ (map 10, sim/convoy.js): a slow, armoured supply wagon. It costs no lives at the gate.
     // Through: the next wave has `shift` more HP; fallen: `shift` less, its load (loot) goes to the HQ. minMul: lowest
@@ -1012,7 +1012,7 @@ export const CONFIG = {
       ],
       saboteur: [{ text: 'Baue einen Turm dort, wo eine Depot-Verbindung den Pfad kreuzt.', short: 'Turm an die Kreuzung' }],
       sapper: [{ text: 'Baue Depots mindestens 3 Felder vom Pfad entfernt oder stelle einen Turm daneben.', short: 'Depots weg vom Pfad' }],
-      jammer: [{ text: 'Stelle Türme an den Pfadanfang und führe deine Wege nicht am Pfad entlang.', short: 'Türme am Pfadanfang' }],
+      jammer: [{ text: 'Führe die violetten Wege abseits vom Pfad und fülle die Magazine vor der Welle.', short: 'Wege weg vom Pfad' }],
       airship: [
         { needs: ['flak'], text: 'Baue Flak, denn sie durchschlägt die Panzerung der Luftschiffe.', short: 'baue Flak' },
         { text: 'Baue Armbrüste mit „Durchschlag“ gegen Luftschiffe.', short: 'baue Armbrüste mit „Durchschlag“' },

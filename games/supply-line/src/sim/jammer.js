@@ -7,6 +7,9 @@
 // statistics, optional field – no migration).
 import { CONFIG } from '../config.js';
 import { carrierPos } from './logistics.js';
+import { getMap, pointOnPath, routeLen } from './map.js';
+import { getNetwork, centerOf } from './network.js';
+import { segDist } from './sabotage.js';
 
 /**
  * Positions and squared ranges of the living jammers as a flat array [x, y, r², x, y, r², …] (reused buffer), or null
@@ -66,4 +69,42 @@ export function radioHole(state, ids = null) {
   let best = 0;
   for (let j = 1; j < hold.length; j++) if (hold[j] > hold[best]) best = j;
   return { count, x: spots[best * 3], y: spots[best * 3 + 1] };
+}
+
+const zonePt = { x: 0, y: 0 };
+/**
+ * QA-Spaß 2026-12-04 (Probe Störsender, Note 5): before a wave with jammers the player sees which ways lie in the
+ * radio hole. The zone = every point within `range` of the path the jammers walk. Returns
+ * { count, routes: [route index], links: [link key] } for the wave preview `preview` (wavePreview), or null without
+ * jammers. links = open depot links whose way comes within `range` of that path (sorted by distance to the HQ is not
+ * needed – the view marks all of them, the alert glides to the first).
+ */
+export function jamZone(state, preview) {
+  let count = 0;
+  const routes = [];
+  for (const p of preview) {
+    if (!CONFIG.enemies[p.type]?.jammer) continue;
+    count += p.count;
+    for (let r = 0; r < p.byRoute.length; r++) if (p.byRoute[r] && !routes.includes(r)) routes.push(r);
+  }
+  if (!count) return null;
+  const J = CONFIG.enemies.jammer.jammer;
+  const map = getMap(state.mapId);
+  const links = [];
+  for (const l of getNetwork(state).links) {
+    if (l.locked) continue;
+    const a = centerOf(l.a);
+    const b = centerOf(l.b);
+    let hit = false;
+    for (const r of routes) {
+      const end = routeLen(map, r);
+      for (let d = 0; d <= end && !hit; d += J.scanStep) {
+        pointOnPath(map, d, zonePt, r);
+        hit = segDist(zonePt.x, zonePt.y, a, b) <= J.range;
+      }
+      if (hit) break;
+    }
+    if (hit) links.push(l.key);
+  }
+  return { count, routes, links };
 }

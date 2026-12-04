@@ -52,3 +52,35 @@ test('feedCause: a tower in a radio hole names the jammer, one step, „Zeigen �
   assert.doesNotMatch(`${f.row[1]} ${f.step}`, /Depot/);
   assert.deepEqual(f.target, { jammer: { x: e.x, y: e.y } });
 });
+
+test('jamZone: before a jammer wave it names the ways within range of the path, and only those', async () => {
+  const { jamZone } = await import('../src/sim/jammer.js');
+  const { wavePreview } = await import('../src/sim/waves.js');
+  const { getNetwork } = await import('../src/sim/network.js');
+  const { CONFIG } = await import('../src/config.js');
+  const s = createState(1, 'ausgeschoepft', 'normal', 'campaign');
+  assert.equal(jamZone(s, wavePreview(1, 1, s)), null, 'no jammers in wave 1');
+  const pre = wavePreview(10, 1, s);
+  assert.deepEqual(jamZone(s, pre), { count: jamZone(s, pre).count, routes: [0], links: [] }, 'no link yet');
+  assert.ok(jamZone(s, pre).count > 0, 'wave 10 has jammers');
+  // HQ (12, 7) → depot (15, 9): the way ends 2.5 tiles from the path bend at (17.5, 9.5) – inside the radio hole.
+  s.buildings.push(makeBuilding(s, 'depot', 15, 9));
+  s.netRev += 1;
+  const key = getNetwork(s).links[0].key;
+  assert.deepEqual(jamZone(s, pre).links, [key]);
+  // With a tiny range the same way lies outside.
+  const J = CONFIG.enemies.jammer.jammer;
+  const range = J.range;
+  J.range = 0.5;
+  try { assert.deepEqual(jamZone(s, pre).links, []); } finally { J.range = range; }
+});
+
+test('the jammer line before the wave fits the alert (≤ 30 characters, German and English)', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../src/lang/en.js', import.meta.url), 'utf8');
+  for (const de of ['Funkloch in Welle {w}: {n} Wege', 'Funkloch in Welle {w}: 1 Weg', 'Störsender in Welle {w}']) {
+    const fill = (x) => x.replace('{w}', '15').replace('{n}', '12');
+    assert.ok(fill(de).length <= 30, de);
+    const en = src.match(new RegExp(`'${de.replace(/[{}]/g, '\\$&')}': '([^']+)'`))?.[1];
+    assert.ok(en && fill(en).length <= 30, `${de} → ${en}`);
+  }
+});

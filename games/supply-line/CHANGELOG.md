@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.140.0 – 2026-12-04 · Probe Störsender: Du siehst das Funkloch vorher
+- **Vor der Welle siehst du, welche Wege im Funkloch liegen.** Kommen Störsender, zeigt die Karte einen blassen violetten Streifen am Pfad (so weit reicht das Funkloch). Deine Wege darin laufen violett gestrichelt. Die Zeile sagt „Funkloch in Welle 10: 4 Wege“, „Zeigen ›“ springt zum ersten Weg.
+- **Deine Wahl vor der Welle:** Weg verlegen, Depot weg vom Pfad, oder die Magazine vorher füllen. Ein voller Turm hält das Funkloch aus.
+- **Der Störsender fällt in der Kolonne auf:** Er ist größer, über seiner Antenne pulsiert ein heller Punkt (über allen anderen Gegnern), und sein Funkloch ist eine blasse violette Fläche mit deutlicherem Rand.
+- **Rat, der stimmt:** Lernkarte und Vorschau raten nicht mehr „Türme am Pfadanfang“, sondern „Wege weg vom Pfad“ und „Magazine vorher füllen“.
 ## v0.139.1 – 2026-12-04 · Fehler: Endfenster und Funkloch
 - **Endfenster ohne „undefined“:** Verlierst du, weil die Felder an deinem Netz leer sind, sagt das Endfenster jetzt ganze Sätze: „Die Wälder an deinem Netz sind leer. Deine Armbrüste hatten keine Bolzen, denn Holz fehlt. Reiß die leeren Werke ab und baue auf dem nächsten Feld neu.“ (Deutsch und Englisch).
 - **Funkloch als Ursache:** Hält ein Störsender die Träger zu deinen Türmen an, sagt die Zeile auf der Karte „Störsender hält 12 Träger an“ statt „Baue ein Depot“. „Zeigen ›“ springt zum Störsender. Das Turm-Panel zeigt „Funkloch“ und die Zeile „Funkloch · N Träger stehen“.

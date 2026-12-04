@@ -60,7 +60,7 @@ import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
-import { radioHole } from './sim/jammer.js';
+import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, dryStep } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
@@ -589,6 +589,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (id === 'gap:') { fixGap(null); return; }
     if (id === 'convoy:') { showConvoy(); return; }
     if (id === 'jammer:') { showJammer(); return; }
+    if (id === 'jamzone:') { showJamZone(); return; }
     const b = state.buildings.find((x) => x.id === id);
     if (!b) return;
     tool = null;
@@ -1254,12 +1255,26 @@ function showLink(key) {
   netPeekUntil = performance.now() + CONFIG.settings.netPeek * 1000;
 }
 
-let threatMemo = { key: '', threat: null, sap: null }; // the path scan runs again only when the network or the wave changed
+let threatMemo = { key: '', threat: null, sap: null, jam: null }; // the path scan runs again only when the network or the wave changed
 
 /** Key of the link the next wave's saboteurs aim at, in the build phase (netfoes.js rings it), else null. */
 function threatAim() {
   if (state.phase !== 'build' || threatMemo.key !== `${state.mapId}|${state.wave}|${state.netRev}`) return null;
   return threatMemo.threat?.link?.key ?? null;
+}
+
+/** QA-Spaß 04.12. (Probe Störsender): the radio-hole zone of the next wave in the build phase (netfoes.js), else null. */
+function threatJam() {
+  if (state.phase !== 'build' || threatMemo.key !== `${state.mapId}|${state.wave}|${state.netRev}`) return null;
+  return threatMemo.jam;
+}
+
+/** „Zeigen ›“ of the jammer line: the first way in the radio hole (network view), else the entry of the jammers. */
+function showJamZone() {
+  const z = threatJam();
+  if (!z) return;
+  if (z.links.length) { showLink(z.links[0]); return; }
+  glideToEntry(z.routes[0] ?? 0);
 }
 
 /** SL-052 Sappeur: id of the depot the next wave's sappers aim at, in the build phase (netfoes.js rings it), else null. */
@@ -1286,7 +1301,7 @@ function sabotageAlert() {
   if (threatMemo.key !== key) {
     const piers = getMap(state.mapId).piers;
     const preview = wavePreview(state.wave + 1, piers ? piers.length : 1, state);
-    threatMemo = { key, threat: sabotageThreat(state, preview), sap: sapThreat(state, preview) };
+    threatMemo = { key, threat: sabotageThreat(state, preview), sap: sapThreat(state, preview), jam: jamZone(state, preview) };
   }
   const threat = threatMemo.threat;
   if (threat?.link) {
@@ -1295,10 +1310,20 @@ function sabotageAlert() {
       act: t('Ein Turm an ihrem Ziel stoppt sie.') };
   }
   const sap = threatMemo.sap;
-  if (!sap?.depot) return null;
-  return { kind: 'warn', id: 'sapper', focus: sap.depot.id,
-    text: t('Sappeure in Welle {w}', { w: state.wave + 1 }),
-    act: t('Ein Turm am Depot stoppt sie.') };
+  if (sap?.depot) {
+    return { kind: 'warn', id: 'sapper', focus: sap.depot.id,
+      text: t('Sappeure in Welle {w}', { w: state.wave + 1 }),
+      act: t('Ein Turm am Depot stoppt sie.') };
+  }
+  // QA-Spaß 04.12. (Probe Störsender): which ways lie in the radio hole – a visible choice before the wave.
+  const zone = threatMemo.jam;
+  if (!zone) return null;
+  const n = zone.links.length;
+  return { kind: 'warn', id: 'jammer', focus: 'jamzone:',
+    // ≤ 30 characters: the line is cut at 1180 × 820 beyond that
+    text: n > 1 ? t('Funkloch in Welle {w}: {n} Wege', { w: state.wave + 1, n })
+      : n ? t('Funkloch in Welle {w}: 1 Weg', { w: state.wave + 1 }) : t('Störsender in Welle {w}', { w: state.wave + 1 }),
+    act: n ? t('Wege abseits vom Pfad fahren weiter.') : t('Volle Magazine überbrücken das Funkloch.') };
 }
 
 /** Probe Tross: route of the first supply wagon of wave num, -1 without one. */
@@ -2414,7 +2439,7 @@ const loop = createLoop({
       drawSlopeFlash(netFoeCtx, getMap(state.mapId).slopes, T, slopeFlashStrength(performance.now() / 1000 - slopeFlashAt));
       drawWayCarts(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054: carts and trains (the ways lie under the buildings, render.js)
       drawFactories(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054 slice 2: factory lights and smoke
-      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim(), threatDepot()); // SL-052: saboteurs and cut links (camera transform of the frame)
+      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim(), threatDepot(), threatJam()); // SL-052: saboteurs and cut links (camera transform of the frame)
       drawBonds(netFoeCtx, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
       drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)
     }

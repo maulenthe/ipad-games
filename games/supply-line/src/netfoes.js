@@ -9,6 +9,7 @@ import { t } from './i18n.js';
 import { getNetwork, centerOf, linkMid } from './sim/network.js';
 import { sabotageTarget, segDist } from './sim/sabotage.js';
 import { sapTarget, jamLeft } from './sim/sapper.js';
+import { getMap, pointOnPath, routeLen } from './sim/map.js';
 
 const TAU = Math.PI * 2;
 
@@ -41,7 +42,7 @@ function targetOf(state, e) {
  * Draws cut links and saboteur marks. ctx carries the camera transform of the frame (render.js draw), T = tile px,
  * zoom = camera zoom (screen-size lines), now = wall clock seconds (animation only).
  */
-export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null, aimDepot = null) {
+export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null, aimDepot = null, zone = null) {
   const cuts = state.cuts;
   let any = false;
   for (const k in cuts) { any = true; break; }
@@ -57,10 +58,12 @@ export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null, aimDepot = 
   }
   let jams = false;
   for (const b of state.buildings) if (b.jam > 0) { jams = true; break; }
-  if (!any && !foes && !aimKey && !sappers && !jams && !jammers && aimDepot == null) return;
+  if (!any && !foes && !aimKey && !sappers && !jams && !jammers && aimDepot == null && !zone) return;
   const px = 1 / zoom;
   const net = getNetwork(state);
   ctx.save();
+  // QA-Spaß 04.12. (Probe Störsender): before the wave the radio-hole strip along the path and the ways inside it.
+  if (zone) drawJamZone(ctx, state, net, zone, T, px, now);
   // QA-Spaß 04.12.: in the build phase the next saboteurs' target link gets the violet ring already (ART.md E1).
   if (aimKey) { const l = net.links.find((x) => x.key === aimKey); if (l) drawAim(ctx, linkMid(l), T, px, now); }
   if (any) for (const l of net.links) if (l.cut) drawCut(ctx, state, l, T, px, now);
@@ -102,20 +105,96 @@ function drawJammerRings(ctx, state, T, px, now) {
     ringPick.sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
     ringPick.length = J.maxRings;
   }
+  const Z = NET_FOE.zone;
   ctx.strokeStyle = NET_FOE.aim;
+  ctx.fillStyle = NET_FOE.aim;
   ctx.lineWidth = 2.5 * px;
   for (const e of ringPick) {
     const k = ((now + e.id * 0.37) % J.pulse) / J.pulse;
+    // QA-Spaß 04.12.: the hole is an area (pale fill), its edge reads at zoom 1.
+    ctx.globalAlpha = Z.holeFill;
+    ctx.beginPath(); ctx.arc(e.x * T, e.y * T, J.range * T, 0, TAU); ctx.fill();
     ctx.globalAlpha = 0.3 * (1 - k);
     ctx.beginPath(); ctx.arc(e.x * T, e.y * T, Math.max(1, k * J.range * T), 0, TAU); ctx.stroke();
-    // The reach itself: a faint dashed edge, so the player sees which ways it covers.
-    ctx.globalAlpha = 0.18;
+    // The reach itself: a dashed edge, so the player sees which ways it covers.
+    ctx.globalAlpha = Z.edge;
     ctx.setLineDash([3 * px, 6 * px]);
     ctx.beginPath(); ctx.arc(e.x * T, e.y * T, J.range * T, 0, TAU); ctx.stroke();
     ctx.setLineDash([]);
   }
+  // QA-Spaß 04.12. (in the column it was hidden): a beacon above every jammer, drawn over the other enemies –
+  // a pulsing violet dot of screen size at the antenna ball, with a dark rim.
+  const r = CONFIG.enemies.jammer.radius;
+  for (const e of state.enemies) {
+    if (e.hp <= 0 || !CONFIG.enemies[e.type]?.jammer) continue;
+    const bx = e.x * T;
+    const by = (e.y - r * 1.3) * T;
+    const pulse = 0.5 + 0.5 * Math.sin((now + e.id * 0.37) * TAU / J.pulse);
+    ctx.globalAlpha = 0.35 * pulse;
+    ctx.beginPath(); ctx.arc(bx, by, (Z.beacon + 4 * pulse) * px, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = NET_FOE.outline;
+    ctx.beginPath(); ctx.arc(bx, by, (Z.beacon + 1.5) * px, 0, TAU); ctx.fill();
+    ctx.fillStyle = NET_FOE.core;
+    ctx.beginPath(); ctx.arc(bx, by, Z.beacon * px, 0, TAU); ctx.fill();
+    ctx.fillStyle = NET_FOE.aim;
+  }
   ctx.globalAlpha = 1;
   ringPick.length = 0;
+}
+
+// Path of the jammers' routes as one polyline set per map (view cache: mapId|routes → [[x, y, …], …] in tiles).
+let zoneCache = { key: '', lines: [] };
+const zp = { x: 0, y: 0 };
+function zoneLines(state, routes) {
+  const key = `${state.mapId}|${routes.join(',')}`;
+  if (zoneCache.key === key) return zoneCache.lines;
+  const map = getMap(state.mapId);
+  const step = CONFIG.enemies.jammer.jammer.scanStep;
+  const lines = routes.map((r) => {
+    const pts = [];
+    const end = routeLen(map, r);
+    for (let d = 0; d < end + step; d += step) { pointOnPath(map, Math.min(d, end), zp, r); pts.push(zp.x, zp.y); }
+    return pts;
+  });
+  zoneCache = { key, lines };
+  return lines;
+}
+
+/**
+ * Build phase before a wave with jammers (ART E1, violet = attacks the network): a wide pale strip of 2 × range
+ * along the path = where carriers will stand still; the ways inside it are marked violet with a running dash.
+ */
+function drawJamZone(ctx, state, net, zone, T, px, now) {
+  const J = CONFIG.enemies.jammer.jammer;
+  const Z = NET_FOE.zone;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = NET_FOE.aim;
+  ctx.globalAlpha = Z.strip;
+  ctx.lineWidth = 2 * J.range * T;
+  for (const pts of zoneLines(state, zone.routes)) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0] * T, pts[1] * T);
+    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i] * T, pts[i + 1] * T);
+    ctx.stroke();
+  }
+  if (zone.links.length) {
+    ctx.globalAlpha = Z.way;
+    ctx.lineWidth = Z.wayWidth * px;
+    ctx.setLineDash([Z.dash * px, Z.dash * px]);
+    ctx.lineDashOffset = -((now * Z.dashSpeed) % (2 * Z.dash)) * px;
+    for (const l of net.links) {
+      if (!zone.links.includes(l.key)) continue;
+      const a = centerOf(l.a);
+      const b = centerOf(l.b);
+      ctx.beginPath(); ctx.moveTo(a.x * T, a.y * T); ctx.lineTo(b.x * T, b.y * T); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+  }
+  ctx.lineCap = 'butt';
+  ctx.globalAlpha = 1;
 }
 
 // Target per sapper (view memory), like `aims` for saboteurs: id -> { rev, sap, target }.
