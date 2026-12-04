@@ -45,6 +45,7 @@ test('cutOnWay: Turm hinter einer gekappten Verbindung nennt den Schnitt', () =>
   assert.ok(hit, 'the cut separates the outpost from the HQ side');
   assert.equal(hit.link.key, link.key);
   assert.ok(hit.left > 0);
-  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /if \(cut\) lines\.push\(\[t\('Engpass'\), t\('Verbindung gekappt · noch \{n\} s'/);
+  // Netz verständlich Teil 4: the panel row comes from feedcause.js (one model for towers, factories, lab, hall).
+  const feed = readFileSync(new URL('../src/feedcause.js', import.meta.url), 'utf8');
+  assert.match(feed, /out\.row = \[t\('Engpass'\), t\('Verbindung gekappt · noch \{n\} s', \{ n \}\), icons, 'warn'\];/);
 });

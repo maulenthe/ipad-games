@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.125.0 – 2026-12-04 · Netz verständlich: Jede Fabrik sagt, warum nichts ankommt
+- **Lieferweg für alle:** Tippst du eine Fabrik, das Labor oder die Wartungshalle an, zeigt die Karte den Weg ihres Guts (Quelle → Depots → Gebäude), wie bisher beim Turm. Eine Schmelze folgt dem Gut, das ihr fehlt (Erz oder Kohle).
+- **Ein Grund, ein Schritt:** Wartet das Gebäude, steht unter dem Kopf genau ein Satz mit einem Knopf:
+  - „Holz fehlt. Baue ein Sägewerk auf Wald.“ · **Bauen ›** wählt das Sägewerk (ist es noch nicht erforscht, öffnet sich die Forschung).
+  - „Dein Sägewerk liegt außerhalb des Netzes …“ · **Depot setzen ›** legt das Geist-Depot an das Sägewerk.
+  - „Zu wenig Holz: baue ein Sägewerk.“ · **Bauen ›**. Beim Labor zuerst: „Türme haben Vorrang.“
+  - „Der Vorrat ist da, aber das HQ liefert zu langsam. Baue das HQ aus.“ · **Zum Ausbau ›** öffnet das HQ.
+  - Gekappte Verbindung: „Ein Saboteur hat die Verbindung gekappt. In 20 s fließt es wieder.“
+- **Kommt es an:** Die Zeile „Nachschub“ nennt Quelle und Weg, beim Warten mit „unterwegs“.
+- **Ein Modell:** Turm, Fabrik, Labor und Halle nennen ihre Ursache aus derselben Quelle, in derselben Reihenfolge wie die Warnungen (gekappt → Glied fehlt → zu wenig → Knoten ausgelastet).
+
 ## v0.124.0 – 2026-12-04 · Netz verständlich: Lücke zeigen, Vorwarnung
 - **Ein Wort für „nicht verbunden“:** Jedes Gebäude ohne Verbindung heißt jetzt „Kein Weg zum HQ“ (vorher drei verschiedene Sätze). Turm, Fabrik, Labor, Depot und die Vorschau beim Bauen sagen dasselbe.
 - **Die Karte zeigt die Lücke:** Fällt ein Gebäude aus dem Netz (zum Beispiel nach dem Abriss eines Depots), führt eine rote gestrichelte Linie von ihm zum Rand des Netzes. An der richtigen Stelle steht ein grünes Geist-Depot mit dem Satz „Kein Weg zum HQ – baue ein Depot hier“. Ist die Lücke zu groß für ein Depot, zeigt die Karte eine Kette von bis zu 3 Geist-Depots.

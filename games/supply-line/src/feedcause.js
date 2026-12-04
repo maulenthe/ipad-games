@@ -1,0 +1,137 @@
+// Netz verständlich Teil 2 + 4 (Gesellschafter 03.12.): one answer to „why does nothing arrive here?“ for every
+// building that takes goods – tower, factory, lab and service hall. The panel row, the step under the head and the
+// route on the map all come from feedCause, built from the same parts as the warnings (linkAdvice, nodeStep, cutOnWay).
+// Pure view data (no DOM, no state change).
+import { CONFIG } from './config.js';
+import { t, low, indef } from './i18n.js';
+import { def, getNetwork } from './sim/network.js';
+import { capOf } from './sim/tech.js';
+import { missingLink, linkAdvice } from './sim/supply.js';
+import { cutOnWay } from './sim/sabotage.js';
+import { supplyRoute, supplyText, starving, nodeStep } from './netplan.js';
+
+/** True when building b can hand out good g now (HQ stock or a maker's output). */
+function holds(b, g) {
+  return b.type === 'hq' ? (b.store?.[g] ?? 0) >= 1 : (b.output?.[g] ?? 0) >= 1;
+}
+
+/** The building type that makes good g (first in CONFIG.buildings), or null. */
+export function makerOf(g) {
+  return Object.keys(CONFIG.buildings).find((x) => CONFIG.buildings[x].recipe?.out?.[g]) ?? null;
+}
+
+/**
+ * The input good to explain for building b: a tower its ammo; a factory the input it lacks for the next cycle
+ * (empty first, then the lowest share); the lab and the hall the good that is closest to arriving (a maker or HQ
+ * stock in the network), else their first good. null for buildings without inputs.
+ */
+export function feedGood(state, b) {
+  const d = def(b.type);
+  if (!d.inCap) return null;
+  if (d.tower) return d.tower.ammo;
+  const goods = Object.keys(d.inCap);
+  if (d.recipe) {
+    let best = null;
+    let least = Infinity;
+    for (const g of goods) {
+      const have = b.input?.[g] ?? 0;
+      if (have >= (d.recipe.in[g] ?? 0) && best !== null) continue;
+      const share = have / Math.max(1, capOf(state, b, g));
+      if (share < least) { least = share; best = g; }
+    }
+    return best ?? goods[0];
+  }
+  // Lab (goods in order of research points) and hall: the first good that someone in the network makes or stores.
+  const net = getNetwork(state);
+  for (const g of goods) {
+    if (state.buildings.some((s) => s !== b && net.online(s) && (holds(s, g) || def(s.type).recipe?.out?.[g]))) return g;
+  }
+  return goods[0];
+}
+
+/** „Zu wenig Holz: baue ein Sägewerk“ for the maker of g (same words as fixAdvice in sim/supply.js). */
+function moreText(g) {
+  const maker = makerOf(g);
+  if (!maker) return null;
+  const d = CONFIG.buildings[maker];
+  const one = indef(low(d.short ?? d.name), CONFIG.missingLink.neuter.includes(maker) ? 'ein' : 'eine');
+  return { maker, hint: t('Zu wenig {good}: baue {one}', { good: low(CONFIG.goods[g].name), one }) };
+}
+
+/**
+ * Why nothing arrives at building b – one cause, one step. Returns null for buildings without inputs, else
+ * { good, route (supplyRoute), kind, row: [label, value, goods, class?], step (sentence|null), act (button|null),
+ *   target ({ tool } | { id } | { gap: id } | null) }.
+ * kind: 'gap' (no route to the HQ: netgap.js speaks, no row), 'ok' (the row names the source and the way),
+ * 'cut' (a saboteur cut a link on the way), 'chain' (no maker of the good, or the maker is outside the network),
+ * 'node' (a depot on the way is busy), 'short' (the makers make too little; for the lab: the towers come first),
+ * 'wait' (the good is on its way).
+ * Order = the order of the warnings: cut, missing link, too little (nobody holds the good), busy node.
+ */
+export function feedCause(state, b) {
+  const good = feedGood(state, b);
+  if (!good) return null;
+  const d = def(b.type);
+  const route = supplyRoute(state, b, good);
+  const out = { good, route, kind: 'ok', row: null, step: null, act: null, target: null };
+  if (!route.online) { out.kind = 'gap'; return out; }
+  const icons = [good];
+  const src = supplyText(route);
+  const hungry = starving(state, b) || (d.tower && (b.status === 'noAmmo' || b.status === 'lowAmmo'));
+  // QA 04.12. (Vorposten W11): a cut link between the building and a part of the network is the cause.
+  const cut = hungry || src?.bottleneck ? cutOnWay(state, b) : null;
+  if (cut) {
+    const n = Math.ceil(cut.left);
+    out.kind = 'cut';
+    out.row = [t('Engpass'), t('Verbindung gekappt · noch {n} s', { n }), icons, 'warn'];
+    out.step = t('Ein Saboteur hat die Verbindung gekappt. In {n} s fließt es wieder.', { n });
+    return out;
+  }
+  if (!route.src || hungry) {
+    const miss = missingLink(state, good);
+    const link = linkAdvice(miss);
+    if (link) {
+      out.kind = 'chain';
+      out.row = [t('Engpass'), link.lack, icons, 'warn'];
+      out.step = link.text;
+      if (miss.offline) {
+        const net = getNetwork(state);
+        const maker = state.buildings.find((s) => s.type === miss.maker && !net.online(s));
+        if (maker) { out.act = t('Depot setzen ›'); out.target = { gap: maker.id }; }
+      } else {
+        out.act = t('Bauen ›');
+        out.target = { tool: miss.maker };
+      }
+      return out;
+    }
+  }
+  if (route.src && hungry && !holds(route.src, good) && !d.tower) {
+    // Nobody in the network holds the good: the makers make too little (the lab waits behind the towers).
+    // Before the busy node: a node with nothing to carry is not the cause.
+    const more = moreText(good);
+    const first = !!d.lab && state.buildings.some((x) => def(x.type).tower?.ammo === good);
+    out.kind = 'short';
+    out.row = [t('Engpass'), first ? t('Türme zuerst · zu wenig {good}', { good: low(CONFIG.goods[good].name) }) : t('Zu wenig {good}', { good: low(CONFIG.goods[good].name) }), icons, 'warn'];
+    out.step = more ? `${first ? `${t('Türme haben Vorrang.')} ` : ''}${more.hint}.` : null;
+    if (more) { out.act = t('Bauen ›'); out.target = { tool: more.maker }; }
+    return out;
+  }
+  if (src?.bottleneck) {
+    const ns = nodeStep(route.bottleneck);
+    out.kind = 'node';
+    out.row = [t('Engpass'), src.state, icons, 'warn'];
+    out.step = ns.text;
+    out.act = t('Zum Ausbau ›');
+    out.target = { id: route.bottleneck.id };
+    return out;
+  }
+  if (!route.src) {
+    out.row = [t('Nachschub'), t('Kein Hersteller für {good}', { good: CONFIG.goods[good].name }), icons];
+    return out;
+  }
+  // A tower names only its source: its warning and „Ursache zeigen ›“ explain a slow chain (dryStep).
+  const wait = hungry && !d.tower;
+  out.kind = wait ? 'wait' : 'ok';
+  out.row = [t('Nachschub'), wait ? t('{source} · unterwegs', { source: src.source }) : src.source, icons];
+  return out;
+}

@@ -38,7 +38,7 @@ test('U3: the tower panel has no advice box – own state, „Engpass“ as a st
   const ui = read('src/ui.js');
   assert.doesNotMatch(main, /panelWarn/);
   assert.match(main, /model = mapAlert\(model\);/);
-  assert.match(main, /lines\.push\(\[t\('Engpass'\), txt\.state,/);
+  assert.match(read('src/feedcause.js'), /out\.row = \[t\('Engpass'\), src\.state, icons, 'warn'\];/);
   assert.match(ui, /class: 'btn pshow hidden', onclick: \(\) => handlers\.onShowCause/);
   assert.doesNotMatch(ui, /panelWarn\.textContent/);
   // „Zeigen“ in the build phase opens the preview – the one place of the cause.

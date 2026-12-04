@@ -11,7 +11,7 @@ import { offeredDepth } from './techview.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
-import { sabotageThreat, worstCut, cutOnWay } from './sim/sabotage.js';
+import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
@@ -53,7 +53,8 @@ import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterV
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
-import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, dryStep } from './netplan.js';
+import { feedCause } from './feedcause.js';
+import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, dryStep } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
@@ -577,7 +578,7 @@ const ui = createUI(document.getElementById('ui'), {
   onGateSign(route, kind) { if (kind === 'entry') glideToEntry(route); else glideToGate(route); },
   onSupplyTap() { showDryTowers(); },
   onShowCause() { showCause(); },
-  onFixGap() { fixGap(selectedId); },
+  onFixGap() { fixCause(selectedId); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
@@ -789,11 +790,12 @@ let supplyAt = -1;
 let supplyFor = null;
 function updateSupply(now) {
   const b = selectedId === null || tool ? null : state.buildings.find((x) => x.id === selectedId);
-  if (!b || !CONFIG.buildings[b.type].tower) { supply = null; supplyFor = null; return; }
+  // Netz verständlich Teil 2: towers, factories, the lab and the hall show the way of the good they wait for.
+  if (!b || !CONFIG.buildings[b.type].inCap) { supply = null; supplyFor = null; return; }
   if (supplyFor === b.id && now - supplyAt < 0.25) return;
   supplyFor = b.id;
   supplyAt = now;
-  supply = supplyRoute(state, b);
+  supply = feedCause(state, b)?.route ?? null;
 }
 
 function updateValidGrid() {
@@ -965,6 +967,8 @@ function infoModel() {
   const d = def(b.type);
   const kind = kindOf(b.type);
   const online = getNetwork(state).online(b);
+  // Netz verständlich Teil 2: one cause and one step for every building that takes goods (null for the others).
+  const feed = feedCause(state, b);
   let status = ['', 'good'];
   const lines = [];
   let tower = null;
@@ -991,6 +995,7 @@ function infoModel() {
     lines.push([t('Gewartete Türme'), t('{n} · Umkreis {r} Felder', { n: servedCount(state, b), r: fmtNum(d.support.radius) })]);
     lines.push([goodName('iron'), t('{have} / {cap} · Vorrat {s} s', { have: b.input.iron, cap: capOf(state, b, 'iron'), s: Math.ceil(b.charge ?? 0) }), ['iron']]);
     lines.push([t('Verbrauch'), t('1 {good} pro {s} s Welle', { good: goodName('iron'), s: S.ironSeconds })]);
+    if (feed?.row && !feed.step) lines.push(feed.row); // with a step the sentence under the head names the cause once
     hall = { mode: b.mode, modes: S.order.map((id) => ({ id, name: S.modes[id].name, desc: S.modes[id].desc })) };
   } else if (kind === 'support') {
     status = online ? [t('Sendet'), 'good'] : [OFF_NET, 'bad'];
@@ -1009,6 +1014,7 @@ function infoModel() {
     const cycle = recipeTime(state, b);
     lines.push([t('Forschung'), rate(b, 'made', 'fp', 60 / cycle).replace('/min', ` ${t('FP')}/min`)]);
     lines.push([t('Takt'), t('1 Gut pro {s} s', { s: fmtNum(cycle) })]);
+    if (feed?.row && feed.kind !== 'ok' && !feed.step) lines.push(feed.row);
     lab = { paused: !!b.paused };
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
@@ -1038,20 +1044,9 @@ function infoModel() {
       // QA 2026-12-02 (panel height): the use is a small line right under „Munition“ – both words in one row.
       lines.push([t('Verbrauch'), used === null ? most : t('zuletzt {n}/min · {most}', { n: fmtNum(Math.round(used)), most }), null, 'use']);
       // SL-023: where the ammo comes from (the map shows the route) and which depot slows it down.
-      const sr = supplyRoute(state, b);
-      if (sr && sr.online) {
-        // QA 2026-11-30: the HQ is not counted as a depot, a busy HQ is named as the one to upgrade.
-        const txt = supplyText(sr);
-        // QA 2026-12-01: an overloaded node is red, a busy one orange – the word and the colour say „Problem“.
-        // QA 2026-12-02 (panel height): with a bottleneck one row „Engpass · HQ ausbauen“ replaces the route row.
-        // The map still draws the route and rings the node, so the panel needs one row less exactly when it is busiest.
-        // UX-Pass U3: the row names the own state („HQ ausgelastet“), amber – no build step (that stands in the preview).
-        // QA 04.12. (Vorposten W11): a cut link between the tower and a part of the network is the cause, not a busy depot.
-        const cut = txt?.bottleneck || b.status === 'noAmmo' || b.status === 'lowAmmo' ? cutOnWay(state, b) : null;
-        if (cut) lines.push([t('Engpass'), t('Verbindung gekappt · noch {n} s', { n: Math.ceil(cut.left) }), [ts.ammo], 'warn']);
-        else if (txt?.bottleneck) lines.push([t('Engpass'), txt.state, [ts.ammo], 'warn']);
-        else lines.push([t('Nachschub'), txt ? txt.source : t('Kein Hersteller für {good}', { good: goodName(ts.ammo) }), [ts.ammo]]);
-      }
+      // Netz verständlich Teil 4: the row comes from the one model of all buildings that take goods (feedcause.js):
+      // a cut link, a missing link of the chain, a busy node („HQ ausgelastet“, amber), else the source and the way.
+      if (feed?.row) lines.push(feed.row);
       // QA 2026-11-30 (panel too tall at 1180×820): combat values are compact tiles ('stat'), three per row.
       if (ts.cone) lines.push([t('Schaden'), t('{n} je Stoß', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [t('Brand'), `${fmtNum(ts.burnDps)}/s · ${fmtNum(ts.burnTime)} s`, ['burn'], 'stat']);
       else if (ts.chain) lines.push([t('Schaden'), t('{n} je Blitz', { n: fmtNum(ts.damage) }), ['damage'], 'stat'], [t('Sprünge'), `${ts.chain}`, ['chain'], 'stat'], [t('Schild'), t('{n}× Schaden', { n: fmtNum(ts.shieldMul) }), null, 'stat']);
@@ -1077,14 +1072,20 @@ function infoModel() {
       const res = d.terrain ? reserveInfo(state, b, recipeTime) : null;
       // An empty field is said once, by the state line („Feld leer – reiß das Werk ab“).
       if (res && res.left > 0) lines.push([t('Vorrat'), reserveText(res), [res.good], (res.waves ?? Infinity) < 1.5 ? 'warn' : undefined]);
+      // Netz verständlich Teil 2: where the input comes from („unterwegs“ while it waits). The reason it does not
+      // come stands once, as the step under the head (no second row with the same words).
+      if (feed?.row && !feed.step) lines.push(feed.row);
     }
   }
   // Netz verständlich: without a route to the HQ the panel names the one cause and the one step (src/netgap.js).
   const gt = online ? null : gapText(gapFor(state, b));
   if (gt) status = [gt.status, gt.act ? 'bad' : 'warn'];
+  // Netz verständlich Teil 2: a factory, the lab or the hall that waits names the one step under its head
+  // (towers keep „Ursache zeigen ›“ and their warning). The button leads to the place of the step (fixCause).
+  const fs = !gt && feed?.step && kind !== 'tower' ? { step: feed.step, act: feed.act } : null;
   return {
     id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) : false,
-    gap: gt ? { step: gt.step, act: gt.act } : null,
+    gap: gt ? { step: gt.step, act: gt.act } : fs,
     refund: d.fixed ? null : refundFor(b, state),
   };
 }
@@ -1255,6 +1256,32 @@ function gapLine() {
  * Netz verständlich Teil 1: carries out „Depot setzen ›“ – the depot tool with the preview pinned on the ghost of the
  * building's gap (or the first gap). The player still confirms with ✓ (SL-030).
  */
+/**
+ * The button under the panel head: a building without a route places the ghost depot (fixGap); a factory, the lab
+ * or the hall that waits goes to the place of its step (feedcause.js): the build tool of the missing maker, the
+ * busy node's panel, or the ghost depot of a maker outside the network.
+ */
+function fixCause(id) {
+  const b = id != null ? state.buildings.find((x) => x.id === id) : null;
+  const target = b && getNetwork(state).online(b) ? feedCause(state, b)?.target : null;
+  if (!target) { fixGap(id); return; }
+  if (target.gap != null) { fixGap(target.gap); return; }
+  if (target.tool) {
+    if (!isAvailable(state, target.tool)) return;
+    // Not researched yet: research opens at its node (the step names the maker, the tree says what it costs).
+    if (!isUnlocked(state, target.tool)) { ui.openResearch(def(target.tool).tech); return; }
+    selectedId = null;
+    ghost = null;
+    tool = target.tool;
+    return;
+  }
+  const node = state.buildings.find((x) => x.id === target.id);
+  if (!node) return;
+  selectedId = node.id;
+  const c = centerOf(node);
+  glideTo({ x: c.x * T, y: c.y * T, zoom: cam.zoom });
+}
+
 function fixGap(id) {
   const gaps = netGaps(state).filter((g) => g.spot);
   const b = id != null ? state.buildings.find((x) => x.id === id) : null;

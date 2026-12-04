@@ -436,6 +436,17 @@ function nodeArticle(b) {
 }
 
 /**
+ * The step for a node (HQ, depot, Vorposten) that delivers too slowly: { kind: 'node', act, text, node }.
+ * Shared by dryStep (towers) and feedCause (factories, lab, hall), so both name the node in the same words.
+ */
+export function nodeStep(node) {
+  // SL-056 map 9: the Vorposten needs its own cases (den / der).
+  if (node.outpost) return { kind: 'node', act: t('Baue den Vorposten aus'), text: t('Der Vorrat ist da, aber der Vorposten liefert zu langsam. Baue den Vorposten aus.'), node: node.id };
+  const who = nodeArticle(node);
+  return { kind: 'node', act: t('Baue {who} aus', { who }), text: t('Der Vorrat ist da, aber {who} liefert zu langsam. Baue {who} aus.', { who }), node: node.id };
+}
+
+/**
  * SL-041 (QA Eisenkessel W8): the one step for towers of `type` that stand without ammo, shared by the banner
  * „Front bricht“, the warning on the map and the tower panel – in the same order as supplyAdvice (report, preview):
  * 1. out of the network → a depot, 2. a link is missing or the chain makes too little → that fix (chainAdvice),
@@ -458,12 +469,7 @@ export function dryStep(state, type, ids = [], offline = false) {
   }
   if (!node && deliveryStuck(state, type)) node = towers.length ? homeNode(state, towers[0]) : null;
   if (node && checkDepotUpgrade(state, node).rule === 'max') node = null;
-  if (node) {
-    // SL-056 map 9: the Vorposten needs its own cases (den / der).
-    if (node.outpost) return { kind: 'node', act: t('Baue den Vorposten aus'), text: t('Der Vorrat ist da, aber der Vorposten liefert zu langsam. Baue den Vorposten aus.'), node: node.id };
-    const who = nodeArticle(node);
-    return { kind: 'node', act: t('Baue {who} aus', { who }), text: t('Der Vorrat ist da, aber {who} liefert zu langsam. Baue {who} aus.', { who }), node: node.id };
-  }
+  if (node) return nodeStep(node);
   if (deliveryStuck(state, type)) return { kind: 'net', act: ACT_NET, text: SLOW_NET_TEXT };
   return null;
 }
@@ -499,14 +505,16 @@ export function breachFire(report, fire) {
 
 /**
  * Supply route of a tower (SL-023): where its ammo comes from and which depot slows it down.
+ * Netz verständlich Teil 2: also for factories, the lab and the service hall – `good` names the input to follow
+ * (default: the first input; feedcause.js picks the one that is missing).
  * Returns null for buildings without inputs, else
  * { good, online, src (building|null), pts: [x, y, ...] (tiles), depots: [building], bottleneck (depot|null), level }.
  */
-export function supplyRoute(state, b) {
+export function supplyRoute(state, b, want = null) {
   const d = def(b.type);
   const goods = d.inCap ? Object.keys(d.inCap) : [];
   if (!goods.length) return null;
-  const good = goods[0];
+  const good = want && goods.includes(want) ? want : goods[0];
   const net = getNetwork(state);
   const res = { good, online: net.online(b), src: null, pts: [], depots: [], bottleneck: null, level: 'ok' };
   if (!res.online) return res;
@@ -554,6 +562,8 @@ export function supplyRoute(state, b) {
  * Build phase: the tower is the one the last wave report names („Engpass … Zeigen ›“ leads to its panel).
  */
 export function starving(state, b) {
+  // Netz verständlich Teil 2: a factory, the lab or the hall starves while it waits for an input.
+  if (!def(b.type).tower) return b.status === 'noInput';
   if (state.phase === 'wave') {
     if (b.status === 'noAmmo' || b.status === 'lowAmmo') return true;
     return (state.stats?.waveDry?.[b.id] ?? 0) >= CONFIG.stats.drySeconds;

@@ -33,7 +33,8 @@ test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Mun
   const main = all.slice(all.indexOf('const ts = towerStats(b);'));
   const mun = main.indexOf("lines.push([t('Munition')");
   const use = main.indexOf("lines.push([t('Verbrauch')");
-  const sup = main.indexOf("lines.push([t('Nachschub')");
+  // Netz verständlich Teil 4: the row „Nachschub“/„Engpass“ comes from feedcause.js (feed.row).
+  const sup = main.indexOf('if (feed?.row) lines.push(feed.row);');
   assert.ok(mun > 0 && mun < use && use < sup, 'Munition, then Verbrauch, then Nachschub');
   assert.match(main, /t\('zuletzt \{n\}\/min · \{most\}', \{ n: fmtNum\(Math\.round\(used\)\), most \}\), null, 'use'\]/);
   assert.match(read('style.css'), /\.line\.use b \{[^}]*white-space: nowrap/);
@@ -52,7 +53,8 @@ test('a bottleneck replaces the route row with one short row „Engpass · HQ au
   const main = all.slice(all.indexOf('const ts = towerStats(b);'));
   assert.equal(supplyText({ src: hq, depots: [hq], bottleneck: hq, level: 'busy' }).state, 'HQ ausgelastet');
   assert.equal(supplyText({ src: hq, depots: [hq, depot], bottleneck: depot, level: 'full' }).state, 'Depot überlastet');
-  assert.match(main, /if \(txt\?\.bottleneck\) lines\.push\(\[t\('Engpass'\), txt\.state, \[ts\.ammo\], 'warn'\]\);\n\s+else lines\.push\(\[t\('Nachschub'\)/);
+  // Netz verständlich Teil 4: one model (feedcause.js) – a busy node gives the row „Engpass“ with the state, amber.
+  assert.match(read('src/feedcause.js'), /out\.row = \[t\('Engpass'\), src\.state, icons, 'warn'\];/);
 });
 
 // Netz verständlich (04.12.): „Kein Weg zum HQ“ = 15. Since U5 „Vorrang“ stands in the details, the head has room

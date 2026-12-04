@@ -634,6 +634,13 @@ export const EN = {
     '{k} Türme: Munition reicht noch ~{n} s': '{k} towers: ammo lasts ~{n} s more',
     'Reicht noch ~{n} s': 'Lasts ~{n} s',
     '~{n} s': '~{n} s',
+    // Netz verständlich Teil 2 (04.12.): why a factory, the lab or the hall waits (feedcause.js).
+    'Bauen ›': 'Build ›',
+    'Zum Ausbau ›': 'To upgrade ›',
+    'Türme zuerst · zu wenig {good}': 'Towers first · too little {good}',
+    'Zu wenig {good}': 'Too little {good}',
+    'Türme haben Vorrang.': 'Towers come first.',
+    '{source} · unterwegs': '{source} · on the way',
     'Munition kommt': 'Ammo coming',
     'Produziert': 'Producing',
     'Lager voll – wartet auf Abholung': 'Storage full – waiting for pickup',
