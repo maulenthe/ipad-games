@@ -9,8 +9,8 @@ import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
 
 const STEPS = {
-  // v25 -> v26: new goods and independent corrosion on active enemies.
-  25: (s) => {
+  // v26 -> v27: new goods and independent corrosion on active enemies.
+  26: (s) => {
     for (const b of s.buildings ?? []) if (b.type === 'hq') for (const g of ['salt', 'acid']) { b.store[g] ??= 0; b.incoming[g] ??= 0; }
     for (const e of s.enemies ?? []) { e.corrosion ??= null; e.corrosionSrc ??= null; }
     return s;

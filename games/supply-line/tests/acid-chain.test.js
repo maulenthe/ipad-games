@@ -43,9 +43,9 @@ test('salt and coal make acid, sprayer applies corrosion alongside fire', () => 
   assert.ok(enemy.hp < hp);
 });
 
-test('v25 saves keep the match and receive empty acid state', () => {
+test('v26 saves keep the match and receive empty acid state', () => {
   const s = createState(42, 'salzkueste', 'normal', 'campaign');
-  s.saveVersion = 25;
+  s.saveVersion = 26;
   const hq = s.buildings.find((b) => b.type === 'hq');
   delete hq.store.salt; delete hq.store.acid;
   delete hq.incoming.salt; delete hq.incoming.acid;
@@ -82,7 +82,7 @@ test('a previously built tower stays connected even on a new coal field', () => 
   hq.col = 15; hq.row = 8;
   const tower = makeBuilding(s, 'crossbow', 17, 7);
   s.buildings.push(tower); s.netRev++;
-  s.saveVersion = 25;
+  s.saveVersion = 26;
   migrate(s);
   assert.ok(s.buildings.includes(tower));
   assert.equal(getNetwork(s).online(tower), true);
