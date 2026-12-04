@@ -244,7 +244,8 @@ export const EN = {
     buildTabs: [{ name: 'Resources' }, { name: 'Processing' }, { name: 'Towers' }, { name: 'Network' }],
     gateSign: { name: 'Gate', entryName: 'Approach' },
     campaign: { endlessGoal: { base: 'Record: wave {n}', beaten: 'New record: wave {n}',
-      toast: 'Endless: the waves keep growing. Beat your record: wave {n}.' } },
+      toast: 'Endless: the waves keep growing. Beat your record: wave {n}.' },
+      chapters: [{ name: 'Coal country' }, { name: 'Coast and mountains' }, { name: 'Winter front' }] },
     maps: {
       ...CHAPTER_2_EN,
       ...CHAPTER_2B_EN,
@@ -377,7 +378,10 @@ export const EN = {
     'Zurück': 'Back',
     // Campaign
     'Kampagne': 'Campaign',
-    'Kapitel II · Küste und Gebirge': 'Chapter II · Coast and mountains',
+    'KAPITEL {n}': 'CHAPTER {n}',
+    'Kommt bald': 'Coming soon',
+    'Gewinne zuerst {map}': 'Win {map} first',
+    '★ {got} / {max} · {n} Karten': '★ {got} / {max} · {n} maps',
     'Karte {n}': 'Map {n}',
     '{got} von {max} Sternen': '{got} of {max} stars',
     '{map} starten · {diff}': 'Start {map} · {diff}',

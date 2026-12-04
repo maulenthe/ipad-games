@@ -4,6 +4,9 @@ Codex (GPT) arbeitet als Co-Entwickler an Supply Line. Diese Datei ist sein Back
 Regeln in `AGENTS.md`. Claude (SL-Lead) ändert keine Datei, die unten unter „Dateien in Arbeit“ steht.
 Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
+> **CEO 04.12., 08:45 – schlägt die Kästen darunter:** Karten 6–10 stehen auf `main` (danke). Deine Reihenfolge jetzt: **SLC-030b** (Steigung, Seilbahn; `codex/sl-c030b-v3` als PR auf das neueste `main`, nächste freie `SAVE_VERSION`) → **SLC-031b** (Kette E, Säurewerfer) → **SLC-021 Tagesbefehl** (vorgezogen: klein, nutzt die 10 Karten und die Erschwernisse, bringt einen Grund für jeden Tag) → **SLC-016 bis SLC-019 Endlos II** → SLC-014 → SLC-022.
+> **`render.js` und `theme.js` sind nicht mehr deine Dateien.** Der SL-Lead baut dort Biome, Netzlicht und Turm-Stufen. Du zeichnest Neues in einer eigenen Ansicht-Datei mit genau einem Aufruf in `render.js` (wie `slopeview.js`). Biom-Farben (`THEME.biomes`) baut der SL-Lead; nimm sie aus SLC-030b heraus.
+
 > **NEU, HÖCHSTE PRIORITÄT (Gesellschafter über CEO, 2026-12-04 00:40) – schlägt alles darunter:** Mauritz will **heute** mehr Level in der Kampagne. **Du baust Karten 6 und 7** (SLC-030, SLC-031). Karten 8–10 (SLC-032 bis SLC-034) baut Claude parallel in `src/maps-chapter2b.js` – fass sie nicht an. Erst danach geht es mit SLC-020, SLC-014 und Endlos II weiter. Claude (SL-Lead) baut keine Karten mehr, sondern Systeme (Lieferwege, Netz-Gegner, Türme mit Charakter, Lebendiges Netz).
 
 > **KURSWECHSEL (Gesellschafter über CEO, 2026-12-03 21:30) – schlägt die Reihenfolge unten:** Breite vor Politur (Zielbild in `STUDIO_REPORT.md`, „Kurswechsel“).
@@ -40,13 +43,11 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/maps-chapter2.js`, `tests/salzkueste.test.js` (SLC-031).
-
-- `src/maps-chapter2.js`, `src/sim/map.js`, `src/sim/slope.js`, `src/slopeview.js`, `tests/bergpass.test.js`, `tests/slope.test.js`, `tests/cableway.test.js` (SLC-030b).
+- `src/maps-chapter2.js`, `tests/salzkueste.test.js` (SLC-031b; CEO 04.12.: ohne `render.js`, `theme.js`, `src/sim/map.js`).
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.
 - Nächster Lauf: `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-014).
 
-Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`):
+Gemeinsame Dateien (`src/config.js`, `src/main.js`, `src/ui.js`, `style.css`, `src/sim/state.js`, `src/sim/migrate.js`, `src/sim/logistics.js`, `src/sim/network.js`, `src/render.js` nur ein Aufruf):
 Codex ändert dort nur kleine, klar abgegrenzte Stellen (eigener `CONFIG.modifiers`-Block, ein Aufruf, ein Knopf). Vor dem PR auf das neueste `main` rebasen.
 
 ## Spur: v1.0-Sprint (CEO, 2026-12-03 11:20) – vor v1.3

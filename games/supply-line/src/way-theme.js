@@ -14,3 +14,11 @@ export const WAY_COLORS = {
   loco: '#c8743c',
   steam: 'rgba(241, 237, 228, 1)',
 };
+
+// SL-054 slice 2: factory lights and smoke (ART.md C3). light = working, off = waiting or paused, lab = flask.
+export const FACTORY_COLORS = {
+  light: '#f08a3c',
+  off: '#3a2d20',
+  lab: '#7fd1c4',
+  smoke: '#f1ede4',
+};

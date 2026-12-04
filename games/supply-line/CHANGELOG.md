@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.119.0 – 2026-12-04 · Kampagne mit Kapitel-Köpfen
+- **Jedes Kapitel ist eine eigene Welt:** Über den Karten jedes Kapitels steht jetzt ein großer Kopf mit dem Titelbild: „KAPITEL I · Kohlerevier“ (Zug im Kohlerevier), „KAPITEL II · Küste und Gebirge“, „KAPITEL III · Winterfront“.
+- **Fortschritt auf einen Blick:** Der Kopf zeigt die Sterne des Kapitels auf der gewählten Schwierigkeit („★ 3 / 15 · 5 Karten“). Ein gesperrtes Kapitel ist grau und nennt die Bedingung („Gewinne zuerst Eisenkessel“). Kapitel III zeigt „Kommt bald“.
+- **Gleich am richtigen Ort:** Ist deine nächste Karte in Kapitel II, öffnet die Kampagne dort.
+- Die Bilder laden erst, wenn ihr Kopf ins Bild kommt; bis dahin zeigt der Kopf die Bodenfarbe des Kapitels. Die Leiste mit Schwierigkeit und Start deckt die Karten darunter jetzt ganz ab.
+- Englisch: „CHAPTER I · Coal country“ usw.
+
+## v0.118.0 – 2026-12-04 · Probe: Fabriken im Takt (Karte 1 „Kohlental“)
+- **Licht zeigt Arbeit:** Jede Fabrik hat ein Licht an ihrem Merkmal: Fenster am Sägewerk, Esse an der Werkstatt, Glut am Schornstein der Schmelze, Gussform in der Gießerei, Ventil an der Raffinerie, Kolben im Labor (türkis). Arbeitet sie, glüht das Licht orange und wird mit jedem Stück heller, bis das Stück fertig ist.
+- **Dunkel heißt Stillstand:** Wartet eine Fabrik auf Rohstoffe, ist ihr Lager voll oder ist sie pausiert, ist das Licht aus. Du siehst ohne Schild, welche Fabrik steht.
+- **Rauch je Stück:** Jedes fertige Stück schickt ein Wölkchen aus Schornstein oder Esse. Sägewerke und Minen rauchen nicht. Viele Fabriken auf einmal: höchstens 24 Wolken, dann nur jedes zweite Stück.
+- Teil der Probe „Lebendiges Netz“ (Wege und Züge aus v0.116.0). Nur ein Bild: Balance und Spielstände bleiben gleich, andere Karten sehen aus wie bisher.
+- **Probe:** `?probe=kohlental`.
+
 ## v0.117.0 – 2026-12-04 · Probe: Der Verbund teilt ein Magazin (Karte 8 „Ausgeschöpft“)
 - **Ein Magazin für den ganzen Verbund:** Gleiche Türme, die sich berühren, teilen jetzt ihre Munition. Der Turm vorne am Pfad, der am meisten schießt, bekommt sie von seinen Nachbarn. Alle Türme eines Verbunds sind gleich voll.
 - **Eine Fahrt, volle Ladung:** Der Verbund fordert als einer an. Ein Träger bringt bis zu 3 Munition auf einmal (2 bei zwei Türmen) und belastet die Depots auf dem Weg nur einmal. Hinter einem vollen Depot kommt so etwa dreimal so viel Munition an wie bei einzelnen Türmen.

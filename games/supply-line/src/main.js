@@ -31,6 +31,7 @@ import { rankInfo, rankName } from './sim/veterans.js';
 import { bondOn, bondCount, bondBonus, bondMul, bondPreview, bondLoad, bondGroup } from './sim/bonds.js';
 import { drawBonds } from './bondview.js';
 import { drawWays, waysDrawCarriers } from './wayview.js';
+import { drawFactories } from './factoryglow.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
@@ -2154,6 +2155,7 @@ const loop = createLoop({
         state.carriers = carriers;
       }
       drawWays(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, netShown); // SL-054: ways by traffic, carts and trains
+      drawFactories(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054 slice 2: factory lights and smoke
       drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim()); // SL-052: saboteurs and cut links (camera transform of the frame)
       drawBonds(netFoeCtx, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
       drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)
