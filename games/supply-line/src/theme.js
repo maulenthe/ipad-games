@@ -2,13 +2,52 @@
 // Canvas code reads THEME directly; the DOM gets the same values as CSS custom properties
 // (applyTheme), so style.css contains no colour literals either.
 
-const chapter2Biome = {
-  ground: '#1d2429', path: '#5b5448', pathEdge: '#6f675a',
-  terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', '#f1ede4'] },
+// Biomes (ART.md "Art Bible 2.0" B): a biome changes only these rows – brass, copper, patina, signal red, all goods
+// and HUD colours stay the same in every chapter. Every map names its biome (CONFIG.maps.<id>.biome, default coal).
+// coal = chapter I exactly as before (CEO 04.12.: maps 1–5 without visible change, so no feature and the old patches).
+// feature: ground decoration on at most `share` of the empty tiles – contours (eng = steil) or snow drifts.
+// light: Netzlicht (ART B, layer 3) – glow inside the network (additive), dusk outside, both with their opacity.
+// plan: campaign map plan (drawMapPlan) – ground, forest, field, water in the biome, path/HQ/gates as everywhere.
+const BASE_PLAN = { ground: '#252d27', forest: '#2f4538', field: '#3a3d3c', water: '#2f6b80' };
+const BIOMES = {
+  coal: {
+    ground: '#1b211d', patch: ['rgba(127,191,154,0.02)', 'rgba(0,0,0,0.045)'], patchAlpha: 1, path: '#5a4632', pathEdge: '#6e573f',
+    terrain: { forest: ['#2b3f32', '#3b5a45'], water: ['#14262b', '#2b4a52'] },
+    feature: null,
+    light: { glow: '#ffd9a0', glowA: 0.07, dusk: '#0c0f0d', duskA: 0.30 },
+    shadow: 'rgba(0,0,0,0.35)', smoke: '#f1ede4', plan: BASE_PLAN,
+  },
+  // Chapter II, sea side: slate, grass patches, wide contours (gentle hills), cool light.
+  coast: {
+    ground: '#1d2429', patch: ['#222b2a', '#2a3036'], patchAlpha: 0.35, path: '#5b5448', pathEdge: '#6f675a',
+    terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', 'rgba(241,237,228,0.28)'] },
+    feature: { kind: 'contours', color: 'rgba(232,239,233,0.07)', share: 0.05, rings: 2, gap: 0.34 },
+    light: { glow: '#e6f0ff', glowA: 0.04, dusk: '#0a0e12', duskA: 0.18 },
+    shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
+    plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
+  },
+  // Chapter II, mountain side: the same chapter palette, rockier ground and tight contours (steil).
+  mountain: {
+    ground: '#1f2428', patch: ['#2a3036', '#262c31'], patchAlpha: 0.5, path: '#5b5448', pathEdge: '#6f675a',
+    terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', 'rgba(241,237,228,0.28)'] },
+    feature: { kind: 'contours', color: 'rgba(232,239,233,0.08)', share: 0.06, rings: 4, gap: 0.2 },
+    light: { glow: '#e6f0ff', glowA: 0.04, dusk: '#0a0e12', duskA: 0.18 },
+    shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
+    plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
+  },
+  // Chapter III (from map 11): snow by night, frozen water, warm lamps in a dark land.
+  winter: {
+    ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0.7, path: '#4a4440', pathEdge: 'rgba(138,150,163,0.35)',
+    terrain: { forest: ['#2c3a3a', '#35514a'], water: ['#2f3c48', 'rgba(138,150,163,0.4)'] },
+    feature: { kind: 'drifts', color: '#3a4452', share: 0.06 },
+    light: { glow: '#ffc87a', glowA: 0.10, dusk: '#06080c', duskA: 0.45 },
+    shadow: 'rgba(0,0,0,0.40)', smoke: '#dfe6ee',
+    plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
+  },
 };
 
 export const THEME = {
-  biomes: { coast: chapter2Biome, mountain: chapter2Biome },
+  biomes: BIOMES,
   // --- Palette (ART.md) ---------------------------------------------------
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
@@ -184,6 +223,8 @@ export const THEME = {
 };
 
 // Kommandant (Art 2026-12-02): one colour per talent branch – tree lines, card borders, branch bars.
+THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
+
 THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };
 
 /** Writes the theme as CSS custom properties (--bg, --panel, ...) onto an element. */
@@ -195,4 +236,15 @@ export function applyTheme(el) {
     ...THEME.css,
   };
   for (const [k, v] of Object.entries(vars)) el.style.setProperty(`--${k}`, v);
+}
+
+/** Biome of a map (ART.md B): its rows from THEME.biomes, chapter I (coal) for maps without one. */
+export function biomeOf(name) {
+  return THEME.biomes[name] ?? THEME.biomes.coal;
+}
+
+/** Hex colour '#rrggbb' with an opacity as a CSS colour (Netzlicht gradients, netlight.js). */
+export function tint(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.121.0 – 2026-12-04 · Kapitel II sieht anders aus: Küste, Gebirge und Netzlicht
+- **Licht nur, wo dein Netz reicht:** In Kapitel II liegt die Karte in der Dämmerung. Jedes Depot und das HQ sind Lampen. Baust du ein neues Depot, öffnet sich sein Lichtkreis. So siehst du ohne Netz-Ansicht, welches Land versorgt ist. Kappt ein Saboteur eine Verbindung, geht dort das Licht aus.
+- Gegner-Pfad und Tore bleiben auch im Dunkeln gut sichtbar. Mit offener Netz-Ansicht ist die Dämmerung schwächer.
+- **Probe „Lebendiges Netz“ (Kohlental):** Auch hier gibt es jetzt das Netzlicht. Die Wege liegen jetzt unter den Gebäuden, die Loren und Züge fahren darüber.
+- **Jedes Kapitel hat seinen eigenen Boden:** Kapitel II liegt auf kühlem Schiefer statt auf dunkler Kohle-Erde. Der Gegner-Pfad ist Schotter, die Wälder sind Kiefern, das Meer zeigt helle Gischt.
+- **Höhenlinien:** Auf freien Feldern zeigen Höhenlinien kleine Hügel. Im Gebirge (Bergpass, Ausgeschöpft) liegen sie eng (steil), an der Küste (Salzküste, Vorposten, Hafenfestung) weit (flach).
+- **Schon in der Kampagne:** Die Karten-Pläne zeigen Boden, Wald und Wasser in den Farben ihres Kapitels. Man sieht schon in der Liste, welche Karte an der Küste liegt.
+- Kapitel I (Karten 1–5) sieht aus wie bisher. Die Farben für Kapitel III (Winterfront) liegen schon bereit.
+- **Messingküste verzeiht einen kleinen Fehler:** Die Gegner haben 2 % weniger Leben (Kampagne). Wer nach Welle 6 einmal 50 Gold falsch ausgibt, kann die Karte trotzdem gewinnen. Der Mörser bleibt Pflicht.
+
 ## v0.120.0 – 2026-12-04 · Bergpass mit Steigung und Seilbahn (Codex #97)
 - **Bergpass mit echter Idee:** Auf den markierten Steigungen laufen Träger 40 % langsamer. Neu: die **Seilbahn** (140 Gold, 7 Felder Reichweite, wenig Durchsatz) überspannt die Steigung. Umweg zu Fuß oder teure Seilbahn – du entscheidest.
 - Bergpass-Herausforderung jetzt „höchstens 4 Depots“.

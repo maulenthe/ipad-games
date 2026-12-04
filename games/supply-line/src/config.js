@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.120.0',
+  version: '0.121.0',
 };
 
 export const CONFIG = {
@@ -282,6 +282,11 @@ export const CONFIG = {
     window: 60, stages: [0, 30, 70], grow: 1.2, growMax: 3, minZoom: 0.7, puff: 1.2, puffLife: 0.8, trainGap: 0.7,
     factory: { lightLow: 0.55, lightHigh: 0.9, lightSize: 0.07, glow: 0.6, glowAlpha: 0.12, puffFrom: 0.08, puffTo: 0.3, puffRise: 0.6, puffDrift: 0.15, puffLife: 1.6, puffAlpha: 0.35, maxPuffs: 24 },
   },
+  // Netzlicht (ART.md A/B, layer 3): the land outside the network lies in dusk, every connected depot and HQ is a lamp.
+  // px: mask pixels per tile; pad/edge: a light circle reaches netRadius + pad tiles with a soft edge of `edge` tiles;
+  // grow: seconds a new circle needs; pathShare: dusk on the enemy path and gates (enemies stay visible); netViewShare:
+  // dusk while the network view is open. On for chapter II+ (biome other than coal) and on maps with `ways: true`.
+  netLight: { px: 12, pad: 0.5, edge: 0.75, grow: 0.6, pathShare: 0.5, netViewShare: 0.5, gateRadius: 1.2, glowCore: 1.6, glowMid: 0.6 },
   combat: {
     minDamage: 1, // armour never blocks a hit completely
     maxShells: 80, // cap for mortar shells in flight
@@ -1102,7 +1107,7 @@ export const CONFIG = {
       },
       wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
       campaign: {
-        hp: 1.1, // SL-026: upgrades are stronger now
+        hp: 1.08, // SL-026: upgrades are stronger now; CEO 04.12.: 1.1 → 1.08, a 50-gold mistake no longer loses the map
         // Balance 2026-11-30: armoured beetles from wave 13 on, so upgraded crossbows alone do not hold –
         // the mortar of chain B decides the map (bot test: crossbows only lose in wave 14).
         // Balance 2026-12-02: no beetles in wave 12 – the first mortar comes then, so upgrading before it pays.

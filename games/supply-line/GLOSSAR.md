@@ -64,6 +64,8 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Depot** | Depot | Gebäude, das das Netz erweitert. Muss im Netz stehen. | Knoten, Lagerpunkt |
 | **Netz** | Network | Alle Felder im Netzradius von HQ und verbundenen Depots. Nur im Netz kann man bauen. | Versorgungsgebiet |
 | **Netzradius** | Network radius | Reichweite eines Depots oder des HQ in Feldern. | Radius (allein nur in Infozeilen) |
+| **Netzlicht** | Network light | Heller Schein um HQ und verbundene Depots; außerhalb liegt die Karte in der Dämmerung (ab Kapitel II). | Beleuchtung |
+| **Biom** | Biome | Boden, Licht und Farben eines Kapitels (Kohlerevier, Küste und Gebirge, Winterfront). Nur Optik. | Landschaft |
 | **Nachschub** | Supply | Der Fluss von Gütern zu Gebäuden über das Netz. | Versorgung, Logistik (im Spieltext) |
 | **Lieferung** | Delivery | Ein Gut unterwegs. Sichtbar als farbiger Punkt. | Drohne, Karren, Paket |
 | **Verbindung** | Link | Linie zwischen zwei Depots, über die Träger fahren. In der Netz-Ansicht sperrbar (SL-050). | Kante, Strecke |

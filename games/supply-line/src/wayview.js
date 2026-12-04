@@ -1,7 +1,7 @@
 // SL-054 Lebendiges Netz (probe): ways that grow with their traffic (ART.md C1) and the carriers on them as basket,
-// mine cart or train (C2). Drawn on top of the map after render.js (render.js and theme.js are in Codex' work list,
-// CODEX.md – this layer moves under the buildings into render.js once they are free). Until then: a way ends at the
-// tiles of a building (it never covers one) and is dimmed where it crosses the enemy path (enemies stay readable).
+// mine cart or train (C2). Since v0.121.0 render.js draws the ways under the buildings (layer 5, drawWayLines) and
+// main.js the carriers over them (layer 8, drawWayCarts). A way still ends at the tiles of a building and is dimmed
+// where it crosses the enemy path (enemies stay readable).
 // Maps without `ways: true` draw nothing here; render.js draws their carriers as before.
 import { CONFIG } from './config.js';
 import { def } from './sim/network.js';
@@ -103,6 +103,17 @@ function noteGrowth(state, now) {
  * now = seconds (view clock), netView = the network view is shown (render.js draws the links then, not the ways).
  */
 export function drawWays(ctx, state, T, zoom, now, netView) {
+  drawWayLines(ctx, state, T, zoom, now, netView);
+  drawWayCarts(ctx, state, T, zoom, now);
+}
+
+/** Carriers on the ways (layer 8, over the buildings): main.js after renderer.draw. */
+export function drawWayCarts(ctx, state, T, zoom, now) {
+  if (waysOn(state)) drawCarts(ctx, state, T, zoom, now);
+}
+
+/** The ways themselves (ART layer 5, under the buildings): render.js before drawBuildings. */
+export function drawWayLines(ctx, state, T, zoom, now, netView) {
   if (!waysOn(state)) return;
   if (geo.state !== state || geo.netRev !== state.netRev || geo.rev !== waysRev(state)) {
     const fresh = geo.state !== state;
@@ -134,7 +145,6 @@ export function drawWays(ctx, state, T, zoom, now, netView) {
     }
   }
   ctx.restore();
-  drawCarts(ctx, state, T, zoom, now);
 }
 
 /** One way in `stage`, only the part between lo and hi (tiles from a). */

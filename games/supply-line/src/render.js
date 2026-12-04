@@ -1,7 +1,9 @@
 import { drawSlopes } from './slopeview.js';
+import { createNetLight } from './netlight.js';
+import { drawWayLines } from './wayview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
-import { THEME } from './theme.js';
+import { THEME, biomeOf } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
@@ -753,20 +755,63 @@ function tree(g, x, y, s, color) {
  * Ground: a few very soft patches, nothing else (Art 2026-11-30, Mini Metro: the ground is quiet –
  * network, buildings and goods are the brightest things on the map).
  */
-function drawGroundPatches(g, map, T, unused) {
-  const D = THEME.decor;
+function drawGroundPatches(g, map, T, unused, biome) {
+  const [light, dark] = biome.patch;
+  g.globalAlpha = biome.patchAlpha;
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const t = map.terrainAt(col, r);
       if (t !== TERRAIN.ground && !unused.has(TERRAIN_NAMES[t])) continue;
       const h = tileHash(col, r, 1);
       if (h > 0.22) continue;
-      g.fillStyle = h < 0.11 ? D.patchLight : D.patchDark;
+      g.fillStyle = h < 0.11 ? light : dark;
       g.beginPath();
       g.ellipse(col * T + T * (0.3 + tileHash(col, r, 2) * 0.4), r * T + T * 0.5, T * (0.7 + h * 3), T * (0.45 + h * 2), tileHash(col, r, 3) * Math.PI, 0, TAU);
       g.fill();
     }
+  }  g.globalAlpha = 1;
+}
+
+/**
+ * Biome feature (ART.md B, chapter II/III): decoration on a few empty ground tiles away from path and fields –
+ * contours of a small hill (tight rings = steep, mountain) or soft snow drifts (winter). Chapter I has none.
+ */
+function drawBiomeFeature(g, map, T, unused, biome) {
+  const f = biome.feature;
+  if (!f) return;
+  const free = (col, r) => {
+    const t = map.terrainAt(col, r);
+    return t === TERRAIN.ground || (t !== undefined && t !== TERRAIN.path && t !== TERRAIN.water && t !== TERRAIN.bridge && unused.has(TERRAIN_NAMES[t]));
+  };
+  g.strokeStyle = f.color;
+  g.lineCap = 'round';
+  for (let r = 1; r < map.rows - 1; r++) {
+    for (let col = 1; col < map.cols - 1; col++) {
+      if (tileHash(col, r, 41) >= f.share) continue;
+      if (!free(col, r) || !free(col - 1, r) || !free(col + 1, r) || !free(col, r - 1) || !free(col, r + 1)) continue;
+      const cx = (col + 0.5) * T;
+      const cy = (r + 0.5) * T;
+      const rot = (tileHash(col, r, 42) - 0.5) * 0.8;
+      if (f.kind === 'contours') {
+        g.lineWidth = Math.max(1, T * 0.025);
+        for (let i = 0; i < f.rings; i++) {
+          const k = 1 - i * f.gap; // tight rings = steep (ART B)
+          g.beginPath();
+          g.ellipse(cx, cy, T * 1.35 * k, T * 0.8 * k, rot, 0, TAU);
+          g.stroke();
+        }
+      } else {
+        // Snow drift: two soft arcs, wind from the left.
+        g.lineWidth = Math.max(2, T * 0.05);
+        for (const [ox, oy, w] of [[-0.2, -0.1, 0.9], [0.25, 0.25, 0.65]]) {
+          g.beginPath();
+          g.ellipse(cx + ox * T, cy + oy * T + w * T * 0.35, w * T, w * T * 0.35, rot * 0.3, Math.PI * 1.15, Math.PI * 1.85);
+          g.stroke();
+        }
+      }
+    }
   }
+  g.lineCap = 'butt';
 }
 
 /** Shore of a water tile: a shallow strip and a foam line on every side that touches land. */
@@ -843,10 +888,11 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   c.height = H * TERRAIN_SCALE;
   const g = c.getContext('2d');
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
-  const biome = THEME.biomes[map.biome];
-  g.fillStyle = biome?.ground ?? THEME.ground;
+  const biome = biomeOf(map.biome);
+  g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
-  drawGroundPatches(g, map, T, unused);
+  drawGroundPatches(g, map, T, unused, biome);
+  drawBiomeFeature(g, map, T, unused, biome);
 
   const pattern = {
     [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water', [TERRAIN.bridge]: 'bridge',
@@ -856,7 +902,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind)) continue;
-      g.fillStyle = (biome?.terrain[kind] ?? THEME.terrain[kind])[0];
+      g.fillStyle = (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
   }
@@ -867,7 +913,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
       if (!kind || unused.has(kind)) continue;
       const x = col * T;
       const y = r * T;
-      const mark = (biome?.terrain[kind] ?? THEME.terrain[kind])[1];
+      const mark = (biome.terrain[kind] ?? THEME.terrain[kind])[1];
       if (kind === 'water') {
         // Calm water: two short wave strokes per tile, offset every other row.
         g.strokeStyle = mark;
@@ -940,8 +986,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
     g.stroke();
   };
-  for (const pts of map.lines) line(pts, T * 0.96, biome?.pathEdge ?? THEME.pathEdge);
-  for (const pts of map.lines) line(pts, T * 0.82, biome?.path ?? THEME.path);
+  for (const pts of map.lines) line(pts, T * 0.96, biome.pathEdge);
+  for (const pts of map.lines) line(pts, T * 0.82, biome.path);
   // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk.
   g.setLineDash([]);
   g.strokeStyle = THEME.pathArrow;
@@ -981,7 +1027,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     }
   }
   g.lineCap = 'butt';
-  g.fillStyle = THEME.pathEdge;
+  g.fillStyle = biome.pathEdge;
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       if (map.terrainAt(col, r) !== TERRAIN.path || !isWaterNear(map, col, r)) continue;
@@ -1111,7 +1157,8 @@ export function drawEmblem(ctx, size, t) {
  */
 export function drawMapPlan(canvas, mapId, h) {
   const P = CONFIG.campaign.pic;
-  const C = THEME.plan;
+  // Art H1: ground, forest, field and water in the biome of the map – Karte 7 reads as coast already in the list.
+  const C = { ...THEME.plan, ...biomeOf(CONFIG.maps[mapId]?.biome).plan };
   const plan = mapPlan(mapId);
   const k = h / plan.rows; // px per tile
   const w = Math.round(plan.cols * k);
@@ -1158,6 +1205,7 @@ export function drawMapPlan(canvas, mapId, h) {
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
+  const netLight = createNetLight(); // ART layer 3: dusk outside the network, a lamp per depot
   let dpr = 1;
   let terrain = {}; // scale -> canvas
   let terrainMap = null; // map id + unused fields of the cached terrain layer
@@ -2152,10 +2200,12 @@ export function createRenderer(canvas) {
     applyCamera(ctx, cam, dpr);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
+    netLight.draw(ctx, state, T, now, !!view.showNet);
 
     const vr = visibleRange(cam, map, T);
     if (view.fields !== false) drawFieldSigns(state, map, T, now, view.tool);
     if (state.reserves) drawReserves(state, map, T);
+    drawWayLines(ctx, state, T, cam.zoom, now, !!view.showNet); // SL-054 probe: ways by traffic, layer 5
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);

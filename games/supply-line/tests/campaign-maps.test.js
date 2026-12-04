@@ -201,3 +201,13 @@ test('Kampagne ohne Lagerhaus und Depot III; die 5 Hauptbots gewinnen wie vorher
     assert.ok(r.lives >= lives, `${mapId}: ${r.lives} ♥ (vorher ${lives})`);
   }
 });
+
+test('Messingküste forgives a small mistake: 50 gold less after wave 6 still wins (CEO 04.12., hp 1.08)', () => {
+  let paid = false;
+  const s = playBot(SOLID_M, {
+    mapId: M, rules: 'campaign', spend: true,
+    onWave: (st) => { if (!paid && st.wave >= 6) { st.gold = Math.max(0, st.gold - 50); paid = true; } },
+  });
+  assert.ok(paid);
+  assert.equal(s.phase, 'won', `wave ${s.wave}`);
+});
