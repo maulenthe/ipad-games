@@ -58,7 +58,7 @@ export function terrainUnused(state, name) {
  */
 export function towerAccess(state, type) {
   const d = CONFIG.buildings[type];
-  if (!d) return 'none';
+  if (!d || (d.maps && !d.maps.includes(state.mapId))) return 'none';
   if (d.tech) {
     const res = CONFIG.maps[state.mapId]?.resources ?? {};
     for (const b of Object.values(CONFIG.buildings)) {
