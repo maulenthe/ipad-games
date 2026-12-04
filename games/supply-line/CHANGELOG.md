@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.112.0 – 2026-12-04 · Probe-Link: neue Karten direkt anspielen
+- **Eine Probe startet mit einem Link**, auch wenn die Kampagne die Karte noch nicht geöffnet hat: `…/supply-line/?probe=vorposten` startet den Vorposten mit dem Saboteur. So lässt sich jede neue Idee in 10 Minuten testen, ohne die Karten davor zu spielen.
+- Läuft eine Partie auf einer anderen Karte, fragt das Spiel zuerst („Deine laufende Partie geht verloren“). Lädt das iPad die Seite neu, geht die Probe-Partie weiter und startet nicht von vorn.
+
 ## v0.111.0 – 2026-12-04 · Probe: Der Saboteur greift dein Netz an (Karte 9 „Vorposten“)
 - **Neuer Gegner Saboteur** (violett, ab Welle 7 auf dem Vorposten). Er läuft nicht nur zum Tor: An der ersten Depot-Verbindung nahe am Pfad hält er an und kappt sie. **Die Verbindung trägt dann 30 s lang nichts.** Danach geht sie von selbst wieder.
 - **Du siehst sein Ziel vorher:** Ein violetter Ring zeigt auf der Karte, welche Verbindung er kappen will. Während er arbeitet (2,5 s), steht er still, und ein Bogen zeigt, wie weit er ist.

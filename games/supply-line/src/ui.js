@@ -2360,8 +2360,21 @@ export function createUI(root, handlers) {
   let lastBalKey = '';
   let lastUnlockedKey = '';
 
+  /**
+   * Spaß-Tor (Probe-Link ?probe=<map>): a running match would be lost – ask first. onStart starts the probe map.
+   */
+  function openProbe(name, onStart) {
+    openModal(
+      el('h2', {}, t('Probe: {name}', { name })),
+      el('p', {}, t('Die Probe startet eine neue Partie auf dieser Karte. Deine laufende Partie geht verloren.')),
+      el('button', { class: 'btn wide danger', onclick: () => { closeModal(); onStart(); } }, t('Probe starten')),
+      el('button', { class: 'btn wide', onclick: closeModal }, t('Abbrechen')),
+    );
+  }
+
   return {
     showToast,
+    openProbe,
     /** Id of the open build tab (QA 2026-12-01: the tutorial names a closed tab). */
     openTab: () => (flat ? null : activeTab), // Clean-Pass 2026-12-03: no tab to open in the flat bar
     hintSlots,

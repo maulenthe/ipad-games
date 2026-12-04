@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.111.0',
+  version: '0.112.0',
 };
 
 export const CONFIG = {
@@ -899,6 +899,7 @@ export const CONFIG = {
     save: { export: 'Exportieren', import: 'Importieren' },
     back: 'Zurück',
     devParam: 'dev',
+    probeParam: 'probe', // Spaß-Tor: ?probe=<map id> starts a probe map directly, also before the campaign opens it
   },
   // Art 2026-12-03 (Clean-Pass Marke): one sign for app icon, splash, boot screen and main menu.
   // Source: assets/app-icon-b-v2.png (1024 px, App Store icon); icon-512/180 and splash/*.png are made from it.

@@ -2038,10 +2038,29 @@ const loop = createLoop({
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });
+// Spaß-Tor (CEO 04.12.): a probe link (?probe=<map id>) starts that map on the menu level, also before the campaign
+// opens it – Mauritz tests a probe in 10 minutes without playing the maps before it. A running match asks first.
+function startProbe(id) {
+  if (!id || !CONFIG.maps[id]) return;
+  const running = !isOver(state) && (state.wave > 0 || state.buildings.length > 1);
+  const go = () => newGame(false, id, menuDifficulty(meta));
+  if (running && state.mapId === id) closeTitle();
+  else if (running) ui.openProbe(mapName(id), go);
+  else go();
+}
 loop.start();
 
-// SL-020: the game always starts in the main menu.
+// SL-020: the game always starts in the main menu (a probe link closes it again).
 openTitle();
+{
+  const url = new URL(location.href);
+  const probe = url.searchParams.get(CONFIG.settings.probeParam);
+  if (probe) {
+    url.searchParams.delete(CONFIG.settings.probeParam); // a reload goes on with the match, it never starts it again
+    history.replaceState(null, '', url);
+    startProbe(probe);
+  }
+}
 
 // Boot screen (index.html): fade out after the first frame is drawn, so the start never flickers.
 requestAnimationFrame(() => requestAnimationFrame(() => {
