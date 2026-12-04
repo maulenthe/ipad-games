@@ -337,6 +337,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Balance Saboteur: gekappte Verbindung 50 s statt 30 s (Saboteure machen den Vorposten nicht mehr leichter), Bot-Test mit und ohne Saboteure. (v0.112.1)
 - SLC-030 Karte 6 „Bergpass“: Berg-Biom, Lernkarte, Herausforderung „höchstens 5 Depots“, Bot-Test; Steigungen und Seilbahn offen (Codex, #94) – v0.109.0
 - SL-057 Karte 10 „Hafenfestung“: drei Fronten mit eigenem Tor, 15 Wellen mit 3 Bosswellen, Herausforderung „Kein Tor verliert mehr als 2 ♥“ (neue Art `maxGateLeak`), Bot-Test. (v0.108.0)
 - SL-056 Karte 9 „Vorposten“: zweites, kleines HQ mit eigenem Lager und Netz, Ausbau wie ein Depot, Entscheidung getrennt oder verbunden, Herausforderung „höchstens 4 Depots“, Bot-Test. (v0.107.0)

@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.112.0',
+  version: '0.112.1',
 };
 
 export const CONFIG = {
@@ -257,8 +257,8 @@ export const CONFIG = {
     // then the link carries nothing for `cut` s (sim/sabotage.js). scanStep: tiles between the points of the target
     // preview along its path. Only in the waves of a map that lists it.
     saboteur: { name: 'Saboteur', hp: 34, speed: 1.3, gold: 5, leak: 1, radius: 0.27, plural: 'Saboteure',
-      saboteur: { reach: 1.0, work: 2.5, cut: 30, scanStep: 0.5 },
-      hint: 'Hält an einer Depot-Verbindung nahe am Pfad und kappt sie für 30 s.' },
+      saboteur: { reach: 1.0, work: 2.5, cut: 50, scanStep: 0.5 },
+      hint: 'Hält an einer Depot-Verbindung nahe am Pfad und kappt sie für 50 s.' },
   },
   combat: {
     minDamage: 1, // armour never blocks a hit completely

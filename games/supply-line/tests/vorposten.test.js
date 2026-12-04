@@ -100,6 +100,13 @@ test('Vorposten: passive loses; two networks win narrowly, the link wins clearly
     assert.ok(min >= 20 && min <= 30, `${difficulty}: ${min.toFixed(1)} min`);
     t.diagnostic(`${difficulty}: ${min.toFixed(1)} min, ${r.lives} Leben`);
   }
+  // Balance 04.12. (cut 30 → 50 s): saboteurs must not make the map easier than plain runners.
+  const waves = CONFIG.maps[ID].campaign.waves;
+  CONFIG.maps[ID].campaign.waves = waves.map((w) => (w.add ? { ...w, add: w.add.filter((a) => a[0] !== 'saboteur') } : w));
+  let calm;
+  try { calm = playBot(LINK_V, opts); } finally { CONFIG.maps[ID].campaign.waves = waves; }
+  assert.ok(link.lives <= calm.lives + 1, `saboteurs cost lives: ${link.lives} ♥ with, ${calm.lives} ♥ without`);
+  t.diagnostic(`Verbunden ohne Saboteure ${calm.lives} ♥`);
   const lean = playBot(LEAN_V, opts);
   assert.equal(lean.phase, 'won');
   assert.equal(lean.challenge.broken, false, '4 depots with „Depot II“ reach the Vorposten');

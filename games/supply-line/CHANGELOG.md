@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.112.1 – 2026-12-04 · Saboteur: Ein Schnitt tut jetzt weh
+- **Eine gekappte Verbindung trägt jetzt 50 s lang nichts** (vorher 30 s). Die Messung zeigte: Mit 30 s war der Vorposten mit Saboteuren *leichter* als ohne, weil jeder Saboteur 5 Gold bringt und der Schnitt kaum wirkte. Jetzt kostet ein verbundenes Netz ohne Turm an der Kreuzung spürbar Leben.
+
 ## v0.112.0 – 2026-12-04 · Probe-Link: neue Karten direkt anspielen
 - **Eine Probe startet mit einem Link**, auch wenn die Kampagne die Karte noch nicht geöffnet hat: `…/supply-line/?probe=vorposten` startet den Vorposten mit dem Saboteur. So lässt sich jede neue Idee in 10 Minuten testen, ohne die Karten davor zu spielen.
 - Läuft eine Partie auf einer anderen Karte, fragt das Spiel zuerst („Deine laufende Partie geht verloren“). Lädt das iPad die Seite neu, geht die Probe-Partie weiter und startet nicht von vorn.

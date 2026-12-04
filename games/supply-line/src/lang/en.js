@@ -169,7 +169,7 @@ export const EN = {
       colossus: { name: 'Steam colossus', hint: 'Boss: huge, armor 4, costs 5 lives. Releases 12 swarms when it dies.' },
       leviathan: { name: 'Iron leviathan', hint: 'Final boss: armor 6, costs 10 lives. Releases 24 swarms and 4 armored beetles when it dies.' },
       beetle: { name: 'Armored beetle', plural: 'Armored beetles', hint: 'Armor: −4 damage per hit. Costs 2 lives.' },
-      saboteur: { name: 'Saboteur', plural: 'Saboteurs', hint: 'Stops at a depot link near the path and cuts it for 30 s.' },
+      saboteur: { name: 'Saboteur', plural: 'Saboteurs', hint: 'Stops at a depot link near the path and cuts it for 50 s.' },
     },
     // Warnings on the map (hints.js shortDry, banner „Front bricht“).
     dryWarning: { one: { crossbow: 'One crossbow', mortar: 'One mortar', flamer: 'One flamethrower', tesla: 'One tesla coil' } },

@@ -110,7 +110,7 @@ export const CHAPTER_2B = {
           // SL-052 probe: the first net enemy.
           id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
           title: 'Neu: Saboteur', icon: 'depot',
-          text: 'Der Saboteur greift dein Netz an. Er hält an der ersten Depot-Verbindung nahe am Pfad und kappt sie für 30 s. Ein violetter Ring zeigt vorher, welche.',
+          text: 'Der Saboteur greift dein Netz an. Er hält an der ersten Depot-Verbindung nahe am Pfad und kappt sie für 50 s. Ein violetter Ring zeigt vorher, welche.',
           tipHead: 'So geht’s:',
           tip: 'Baue einen Turm dort, wo eine Verbindung den Pfad kreuzt. Der Saboteur steht still, während er arbeitet.',
         },
@@ -225,7 +225,7 @@ export const CHAPTER_2B_EN = {
         tipHead: 'How to:', tip: 'The enemies pass the outpost first. Build a sawmill, a workshop and crossbows there. Link both networks if you want to bring ore and coal together.',
       }, {
         locked: 'Comes after wave 6.', title: 'New: Saboteur',
-        text: 'The saboteur attacks your network. It stops at the first depot link near the path and cuts it for 30 s. A violet ring shows which one first.',
+        text: 'The saboteur attacks your network. It stops at the first depot link near the path and cuts it for 50 s. A violet ring shows which one first.',
         tipHead: 'How to:', tip: 'Build a tower where a link crosses the path. The saboteur stands still while it works.',
       }],
     },
