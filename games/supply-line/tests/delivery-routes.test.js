@@ -49,7 +49,7 @@ test('Umweg: Depot A auf dem Weg ausgelastet – der Träger fährt über D', ()
   assert.deepEqual(net.route(B.id, C.id), [B.id, A.id, C.id], 'kürzester Weg über A');
   A.tokens = 0;
   const d0 = D.tokens;
-  assert.equal(send(s, far, shop, 'wood'), true);
+  assert.equal(send(s, far, shop, 'wood'), 1);
   const k = s.carriers.at(-1);
   const pts = [];
   for (let i = 0; i < k.pts.length; i += 2) pts.push(`${k.pts[i]},${k.pts[i + 1]}`);

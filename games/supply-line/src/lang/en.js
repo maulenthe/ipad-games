@@ -954,6 +954,8 @@ export const EN = {
     // SL-053 Verbund (probe)
     'Verbund': 'Bond',
     'je Nachbar +{p} % Feuerrate': '+{p} % fire rate per neighbour',
+    '+{n} % Feuerrate · {m} je Fahrt': '+{n} % fire rate · {m} per trip',
+    'Verbund: {k} Türme · +{p} % Feuerrate · {m} je Fahrt': 'Bond: {k} towers · +{p} % fire rate · {m} per trip',
     'Verbund +{p} %': 'Bond +{p} %',
     'Verbindung gesperrt – hier lief zuletzt nichts, die Sperre ändert gerade nichts': 'Link locked – nothing ran here lately, the lock changes nothing right now',
     'Umweg +1 Depot': 'detour +1 depot',

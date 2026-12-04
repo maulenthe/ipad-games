@@ -3,8 +3,13 @@
 // adds CONFIG.bonds.per fire rate, at most CONFIG.bonds.max partners count. The decision: a tight battery fires
 // faster but covers less of the path, and it drinks its ammo faster at one spot (more fire = more ammo per minute).
 // Derived from the building positions only: no new state, no migration. Maps switch it on with `bonds: true`.
+// QA-Spaß 04.12. (Note 6, „+8 % merke ich nicht“): a bond also shares its magazine. All towers of a bond (the group of
+// touching partners) pool their ammo, and the bond asks for ammo as one: one carrier brings up to
+// CONFIG.bonds.loadMax units in one trip (one depot token). Bundling is now a network decision – fewer trips through
+// busy depots, but a cut link or an empty field drains the whole bond at once.
 import { CONFIG } from '../config.js';
-import { def } from './network.js';
+import { def, getNetwork } from './network.js';
+import { capOf } from './tech.js';
 
 const B = CONFIG.bonds;
 const cache = new WeakMap(); // state -> { rev, n, count: Map id -> partners, pairs: [[a, b], …] }
@@ -43,7 +48,27 @@ function data(state) {
       pairs.push([a, o]);
     }
   }
-  c = { rev: state.netRev, n: state.buildings.length, count, pairs };
+  // Groups: the connected parts of the bond graph (union by pairs), each sorted by id; the first one is the hub.
+  const parent = new Map();
+  const find = (id) => { while (parent.get(id) !== id) id = parent.get(id); return id; };
+  for (const [a, o] of pairs) {
+    if (!parent.has(a.id)) parent.set(a.id, a.id);
+    if (!parent.has(o.id)) parent.set(o.id, o.id);
+    const ra = find(a.id);
+    const ro = find(o.id);
+    if (ra !== ro) parent.set(Math.max(ra, ro), Math.min(ra, ro));
+  }
+  const byRoot = new Map();
+  for (const tw of towers) {
+    if (!parent.has(tw.id)) continue;
+    const r = find(tw.id);
+    if (!byRoot.has(r)) byRoot.set(r, []);
+    byRoot.get(r).push(tw);
+  }
+  const groups = [...byRoot.values()];
+  const groupOf = new Map();
+  for (const g of groups) for (const tw of g) groupOf.set(tw.id, g);
+  c = { rev: state.netRev, n: state.buildings.length, count, pairs, groups, groupOf };
   cache.set(state, c);
   return c;
 }
@@ -78,4 +103,74 @@ export function bondPreview(state, type, col, row) {
   const plan = { id: -1, type, col, row };
   const partners = state.buildings.filter((o) => bonds(plan, o));
   return { partners, bonus: bondBonus(partners.length) };
+}
+
+/** The bond group of tower b (towers sorted by id, the first is the hub), or null without a partner or bonds. */
+export function bondGroup(state, b) {
+  if (!bondOn(state) || !def(b.type)?.tower) return null;
+  return data(state).groupOf.get(b.id) ?? null;
+}
+
+/** Units one carrier brings to the bond of b in one trip (1 without a bond): min(group size, loadMax). */
+export function bondLoad(state, b) {
+  const g = bondGroup(state, b);
+  return g ? Math.min(g.length, B.loadMax) : 1;
+}
+
+/**
+ * Dispatch view of tower b for its ammo good: null when b has no bond (it asks alone), else
+ * { hub, cap, have, load } – only the hub asks, for the whole bond (online members).
+ */
+export function bondRequest(state, b, good, net = getNetwork(state)) {
+  const g = bondGroup(state, b);
+  if (!g) return null;
+  let hub = null;
+  let cap = 0;
+  let have = 0;
+  for (const m of g) {
+    if (!net.online(m)) continue;
+    hub ??= m;
+    cap += capOf(state, m, good);
+    have += (m.input[good] ?? 0) + (m.incoming[good] ?? 0);
+  }
+  return hub ? { hub, cap, have, load: Math.min(g.length, B.loadMax) } : null;
+}
+
+/**
+ * Shared magazine: every tick the ammo of each bond is spread over its online members by their capacity
+ * (whole units, the rest to the lowest ids). Runs before the towers fire. Deterministic, no allocation per tower.
+ */
+export function poolMagazines(state) {
+  if (!bondOn(state)) return;
+  const { groups } = data(state);
+  if (!groups.length) return;
+  const net = getNetwork(state);
+  for (const g of groups) {
+    const good = def(g[0].type).tower.ammo;
+    let total = 0;
+    let cap = 0;
+    let n = 0;
+    for (const m of g) {
+      if (!net.online(m)) continue;
+      total += m.input[good] ?? 0;
+      cap += capOf(state, m, good);
+      n++;
+    }
+    if (n < 2 || cap <= 0) continue;
+    let rest = total;
+    for (const m of g) {
+      if (!net.online(m)) continue;
+      const share = Math.floor((total * capOf(state, m, good)) / cap);
+      m.input[good] = share;
+      rest -= share;
+    }
+    for (const m of g) {
+      if (rest <= 0) break;
+      if (!net.online(m) || m.input[good] >= capOf(state, m, good)) continue;
+      m.input[good] += 1;
+      rest -= 1;
+    }
+    // Rounding never loses ammo: whatever is left (all members full) stays with the hub.
+    if (rest > 0) for (const m of g) if (net.online(m)) { m.input[good] += rest; break; }
+  }
 }

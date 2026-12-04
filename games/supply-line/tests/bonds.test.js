@@ -7,7 +7,9 @@ import { applyAction } from '../src/sim/actions.js';
 import { spawnEnemy, stepTowers } from '../src/sim/combat.js';
 import { buildingAt } from '../src/sim/buildings.js';
 import { towerStats } from '../src/sim/towers.js';
-import { bondOn, bondCount, bondMul, bondBonus, bondPairs, bondPreview } from '../src/sim/bonds.js';
+import { bondOn, bondCount, bondMul, bondBonus, bondPairs, bondPreview, bondGroup, bondLoad, poolMagazines } from '../src/sim/bonds.js';
+import { dispatch, stepCarriers, refillTokens } from '../src/sim/logistics.js';
+import { capOf } from '../src/sim/tech.js';
 import { confirmPlace } from '../src/placement.js';
 import { EN } from '../src/lang/en.js';
 import { playBot } from './helpers.js';
@@ -100,8 +102,9 @@ test('learn card „Neu: Verbund“ names the configured numbers, in German and 
   for (const text of [learn[i].text, EN.config.maps[ID].campaign.learn[i].text]) {
     assert.ok(text.includes(`${Math.round(B.per * 100)} %`), text);
     assert.ok(text.includes(String(B.max)), text);
+    assert.ok(text.includes(`${B.loadMax}`), text);
   }
-  for (const de of ['Verbund', 'je Nachbar +{p} % Feuerrate', '+{n} % Feuerrate', 'Verbund +{p} %']) {
+  for (const de of ['Verbund', 'je Nachbar +{p} % Feuerrate', '+{n} % Feuerrate · {m} je Fahrt', 'Verbund +{p} %']) {
     assert.ok(EN.text[de], `English for „${de}“`);
   }
 });
@@ -109,9 +112,85 @@ test('learn card „Neu: Verbund“ names the configured numbers, in German and 
 test('map 8 with bonds: the main bot still wins in 20–30 minutes and builds at least one bond', () => {
   let bonded = 0;
   const r = playBot(MAIN_A, {
-    mapId: ID, rules: 'campaign',
+    mapId: ID, rules: 'campaign', spend: true, retire: true, cap: { sawmill: 4 },
     onWave: (s) => { bonded = Math.max(bonded, bondPairs(s).length); },
   });
   assert.equal(r.phase, 'won', `wave ${r.wave}, lives ${r.lives}`);
   assert.ok(bonded >= 1, 'the bot has bonded towers');
+});
+
+// QA-Spaß 04.12. (Note 6): the bond shares its magazine – one carrier brings a full load to the whole bond.
+const block = () => {
+  const s = camp();
+  s.countdown = 1e6;
+  const a = build(s, 'crossbow', 15, 5);
+  const b = build(s, 'crossbow', 15, 6);
+  const c = build(s, 'crossbow', 16, 7);
+  const lone = build(s, 'crossbow', 13, 9);
+  return { s, a, b, c, lone };
+};
+
+test('Magazin: verbundene Türme bilden eine Gruppe, der kleinste Id ist der Knoten, Fuhre bis loadMax', () => {
+  const { s, a, b, c, lone } = block();
+  const g = bondGroup(s, c);
+  assert.deepEqual(g.map((x) => x.id), [a.id, b.id, c.id], '(16,7) joins over (15,6) diagonally');
+  assert.equal(bondGroup(s, lone), null);
+  assert.equal(bondLoad(s, a), Math.min(3, B.loadMax));
+  assert.equal(bondLoad(s, lone), 1);
+  const k = camp('kohlental');
+  build(k, 'crossbow', 6, 5);
+  assert.equal(bondGroup(k, build(k, 'crossbow', 7, 5)), null, 'maps 1–5: no bond, no magazine');
+});
+
+test('Magazin: die Munition wird nach Kapazität verteilt, nichts geht verloren', () => {
+  const { s, a, b, c, lone } = block();
+  a.input.bolts = 0; b.input.bolts = 0; c.input.bolts = 7; lone.input.bolts = 1;
+  poolMagazines(s);
+  assert.equal(a.input.bolts + b.input.bolts + c.input.bolts, 7);
+  assert.ok(Math.max(a.input.bolts, b.input.bolts, c.input.bolts) - Math.min(a.input.bolts, b.input.bolts, c.input.bolts) <= 1);
+  assert.equal(lone.input.bolts, 1, 'a lone tower keeps its own');
+  a.input.bolts = 0; b.input.bolts = 0; c.input.bolts = 1;
+  poolMagazines(s);
+  assert.equal(a.input.bolts, 1, 'a last bolt goes to the hub, so the bond still fires');
+});
+
+test('Magazin: nur der Knoten fragt an, ein Träger bringt die volle Fuhre und zahlt den Durchsatz einmal', () => {
+  const { s, a, b, c } = block();
+  const hq = s.buildings.find((x) => x.type === 'hq');
+  hq.store.bolts = 200;
+  for (const t of [a, b, c]) { t.input.bolts = 0; t.incoming.bolts = 0; }
+  for (const x of s.buildings) x.tokens = 1e3;
+  s.carriers.length = 0;
+  s.tick = 0;
+  dispatch(s);
+  const toBond = s.carriers.filter((k) => [a.id, b.id, c.id].includes(k.to));
+  assert.ok(toBond.length > 0);
+  assert.ok(toBond.every((k) => k.to === a.id), 'all loads go to the hub');
+  assert.ok(toBond.every((k) => (k.n ?? 1) === 3), 'full loads');
+  const units = toBond.reduce((n, k) => n + (k.n ?? 1), 0);
+  const cap = [a, b, c].reduce((n, t) => n + capOf(s, t, 'bolts'), 0);
+  assert.equal(units, cap, 'the whole magazine in one dispatch');
+  for (let i = 0; i < 600; i++) stepCarriers(s, 0.1);
+  assert.equal(a.input.bolts, cap);
+  poolMagazines(s);
+  for (const t of [a, b, c]) assert.equal(t.input.bolts, capOf(s, t, 'bolts'));
+});
+
+test('Magazin: hinter einem vollen Depot kommt beim Verbund mehr Munition an als bei Einzeltürmen', () => {
+  const fill = (bond) => {
+    const s = camp();
+    s.countdown = 1e6;
+    const spots = bond ? [[15, 5], [15, 6], [16, 7]] : [[15, 5], [16, 9], [13, 6]];
+    const ts = spots.map(([col, row]) => build(s, 'crossbow', col, row));
+    const hq = s.buildings.find((x) => x.type === 'hq');
+    hq.store.bolts = 500;
+    for (const t of ts) { t.input.bolts = 0; t.incoming.bolts = 0; }
+    s.carriers.length = 0;
+    const DT = 1 / 30;
+    for (let i = 0; i < 4 / DT; i++) { s.tick += 1; refillTokens(s, DT); hq.tokens = Math.min(hq.tokens, 1); dispatch(s); stepCarriers(s, DT); }
+    return ts.reduce((n, t) => n + t.input.bolts + (t.incoming.bolts ?? 0), 0);
+  };
+  const lone = fill(false);
+  const bonded = fill(true);
+  assert.ok(bonded >= lone * 2, `bond ${bonded} vs. single towers ${lone}`);
 });

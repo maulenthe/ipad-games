@@ -7,6 +7,7 @@ import { recordMade } from './stats.js';
 import { talentMul } from './talents.js';
 import { takeReserve } from './reserves.js';
 import { waysOn, noteWays } from './ways.js';
+import { bondRequest } from './bonds.js';
 
 const L = CONFIG.logistics;
 
@@ -122,16 +123,18 @@ function available(b, g) {
   return b.output[g] ?? 0;
 }
 
-function takeFrom(b, g) {
-  if (b.type === 'hq') b.store[g] -= 1;
-  else b.output[g] -= 1;
+function takeFrom(b, g, n = 1) {
+  if (b.type === 'hq') b.store[g] -= n;
+  else b.output[g] -= n;
 }
 
 /**
  * Try to send one unit of good g from src to dst. Consumes one throughput token on every
  * depot along the route. Returns false if the route is missing or a depot is saturated.
+ * n (SL-053 Verbund, shared magazine): units in this one carrier – the tokens are paid once. Returns the units sent
+ * (truthy) or false.
  */
-export function send(state, src, dst, g) {
+export function send(state, src, dst, g, n = 1) {
   if (state.carriers.length >= L.maxCarriers) return false;
   const net = getNetwork(state);
   const a = net.homeOf.get(src.id);
@@ -154,8 +157,9 @@ export function send(state, src, dst, g) {
   }
   noteFlow(state, depots, use);
   for (const d of depots) { d.tokens -= use; d.sent += use; }
-  takeFrom(src, g);
-  dst.incoming[g] = (dst.incoming[g] ?? 0) + 1;
+  n = Math.max(1, Math.min(n, Math.floor(available(src, g))));
+  takeFrom(src, g, n);
+  dst.incoming[g] = (dst.incoming[g] ?? 0) + n;
 
   const pts = [];
   const ids = []; // SL-054: building id of every point (the ways the carrier runs on)
@@ -171,10 +175,11 @@ export function send(state, src, dst, g) {
   let len = 0;
   for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
   const k = { id: state.nextId++, good: g, to: dst.id, pts, len, d: 0 };
+  if (n > 1) k.n = n; // SL-053 Verbund: a full load for a bond
   if (waysOn(state)) { k.w = ids; noteWays(state, ids); } // SL-054 Lebendiges Netz (probe)
   state.carriers.push(k);
-  state.stats.delivered += 1;
-  return true;
+  state.stats.delivered += n;
+  return n;
 }
 
 // SL-050: links that carried goods lately (view only, not saved): state -> Map(linkKey -> sim time).
@@ -296,13 +301,17 @@ export function dispatch(state) {
     if (c.paused || !net.online(c)) continue; // a paused lab takes no goods (SL-018)
     const caps = def(c.type).inCap;
     for (const g in caps) {
-      const cap = capOf(state, c, g);
-      let have = (c.input[g] ?? 0) + (c.incoming[g] ?? 0);
+      // SL-053 Verbund: a bond asks as one, at its hub, for the whole shared magazine; a carrier brings a full load.
+      const bond = bondRequest(state, c, g, net);
+      if (bond && bond.hub !== c) continue;
+      const cap = bond ? bond.cap : capOf(state, c, g);
+      let have = bond ? bond.have : (c.input[g] ?? 0) + (c.incoming[g] ?? 0);
       if (have < cap * L.requestBelow) c.req[g] = true;
       while (c.req[g] && have < cap) {
         const src = findSource(net, c, g, sources.get(g));
-        if (!src || !send(state, src, c, g)) break;
-        have += 1;
+        const sent = src ? send(state, src, c, g, bond ? Math.min(bond.load, cap - have) : 1) : false;
+        if (!sent) break;
+        have += sent;
       }
       if (have >= cap) c.req[g] = false;
     }
@@ -334,9 +343,10 @@ export function stepCarriers(state, dt) {
     if (k.d >= k.len) {
       const dst = byId(state, k.to);
       if (dst) {
-        dst.incoming[k.good] = Math.max(0, (dst.incoming[k.good] ?? 0) - 1);
-        if (dst.type === 'hq') dst.store[k.good] = Math.min(hqCap(state, dst), dst.store[k.good] + 1);
-        else dst.input[k.good] += 1;
+        const n = k.n ?? 1;
+        dst.incoming[k.good] = Math.max(0, (dst.incoming[k.good] ?? 0) - n);
+        if (dst.type === 'hq') dst.store[k.good] = Math.min(hqCap(state, dst), dst.store[k.good] + n);
+        else dst.input[k.good] += n;
       }
       continue; // delivered (or lost if the target was demolished)
     }

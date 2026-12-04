@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.116.2',
+  version: '0.117.0',
 };
 
 export const CONFIG = {
@@ -267,7 +267,8 @@ export const CONFIG = {
   // SL-053 Verbund (probe, map 8; sim/bonds.js, ART.md D5): two touching towers of the same kind (also diagonal) bond.
   // per: fire rate per partner (+8 %), max: partners that count (and brackets per tower). Maps switch it on with `bonds: true`.
   // dimOver / dimAlpha: with more brackets on screen they fade (ART D5).
-  bonds: { per: 0.08, max: 4, dimOver: 12, dimAlpha: 0.35 },
+  // loadMax (QA-Spaß 04.12.): shared magazine – one carrier brings min(bond size, loadMax) units in one trip (one token).
+  bonds: { per: 0.08, max: 4, loadMax: 3, dimOver: 12, dimAlpha: 0.35 },
   // SL-054 Lebendiges Netz (probe, map 1; sim/ways.js, src/wayview.js, ART.md C1/C2): a way grows with the goods per minute
   // on it (exponential average over `window` s): stages = lower bounds of path, cart road, rails. Never shrinks.
   // Measured 04.12. (LAB_K, Kohlental Normal): ART.md C1 start values 15/60 per min over 30 s made 80 % of the ways cart

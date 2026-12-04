@@ -29,7 +29,7 @@ function ring() {
 
 test('Sperre A–C: der Verkehr B → C weicht über D aus, A wird frei', () => {
   const { s, A, B, C, D, far, shop } = ring();
-  for (let i = 0; i < 6; i++) { s.time += 0.5; for (const d of [A, B, C, D]) d.tokens = 4; assert.equal(send(s, far, shop, 'wood'), true); }
+  for (let i = 0; i < 6; i++) { s.time += 0.5; for (const d of [A, B, C, D]) d.tokens = 4; assert.equal(send(s, far, shop, 'wood'), 1); }
   const traffic = routeTraffic(s);
   assert.equal(traffic.length, 1);
   assert.deepEqual(traffic[0].ids, [B.id, A.id, C.id]);

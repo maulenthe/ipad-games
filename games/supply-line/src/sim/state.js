@@ -14,6 +14,7 @@ import { talentAdd } from './talents.js';
 import { applyModifiers, modMul } from './modifiers.js';
 import { initReserves } from './reserves.js';
 import { stepSabotage } from './sabotage.js';
+import { poolMagazines } from './bonds.js';
 
 export const SAVE_VERSION = 24;
 
@@ -106,6 +107,7 @@ export function step(state, dt) {
   stepWaves(state, dt);
   stepSabotage(state, dt);
   stepEnemies(state, dt);
+  poolMagazines(state); // SL-053 Verbund: shared magazine
   stepTowers(state, dt);
   stepShells(state, dt);
   stepMines(state, dt);

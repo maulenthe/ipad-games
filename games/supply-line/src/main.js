@@ -28,7 +28,7 @@ import { lockEffect, linkLockText } from './sim/lockplan.js';
 import { drawNetFoes } from './netfoes.js';
 import { drawVeterans } from './veteranview.js';
 import { rankInfo, rankName } from './sim/veterans.js';
-import { bondOn, bondCount, bondBonus, bondMul, bondPreview } from './sim/bonds.js';
+import { bondOn, bondCount, bondBonus, bondMul, bondPreview, bondLoad, bondGroup } from './sim/bonds.js';
 import { drawBonds } from './bondview.js';
 import { drawWays, waysDrawCarriers } from './wayview.js';
 import { createUI, formatTime, fmt } from './ui.js';
@@ -680,7 +680,14 @@ function confirmBuild() {
   const { col, row } = ghost;
   const type = tool;
   const r = build(col, row);
-  if (r.ok) { ghost = null; ui.showToast(t('Gebaut: {name}', { name: def(type).short ?? def(type).name }), 1200); }
+  if (!r.ok) return;
+  ghost = null;
+  const name = def(type).short ?? def(type).name;
+  // QA-Spaß 04.12.: a new bond says what it brings – fire rate and the shared magazine (load per trip).
+  const nb = bondOn(state) ? state.buildings.at(-1) : null;
+  const n = nb && nb.type === type ? bondCount(state, nb) : 0;
+  if (n) ui.showToast(t('Verbund: {k} Türme · +{p} % Feuerrate · {m} je Fahrt', { k: bondGroup(state, nb).length, p: Math.round(bondBonus(n) * 100), m: bondLoad(state, nb) }), 2400);
+  else ui.showToast(t('Gebaut: {name}', { name }), 1200);
 }
 
 // SL-030 build mode: a tap pins the preview, ✓ builds. One finger always moves the map;
@@ -934,7 +941,8 @@ const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', '
 function bondLine(state, b) {
   const n = bondCount(state, b);
   if (!n) return t('je Nachbar +{p} % Feuerrate', { p: Math.round(bondBonus(1) * 100) });
-  return t('+{n} % Feuerrate', { n: Math.round(bondBonus(n) * 100) });
+  // QA-Spaß 04.12.: the shared magazine – one carrier brings `load` units to the whole bond.
+  return t('+{n} % Feuerrate · {m} je Fahrt', { n: Math.round(bondBonus(n) * 100), m: bondLoad(state, b) });
 }
 
 /** SL-053: panel text of a veteran rank („II · +20 % Schaden · 34 / 60“). */

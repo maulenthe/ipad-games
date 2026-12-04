@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.117.0 – 2026-12-04 · Probe: Der Verbund teilt ein Magazin (Karte 8 „Ausgeschöpft“)
+- **Ein Magazin für den ganzen Verbund:** Gleiche Türme, die sich berühren, teilen jetzt ihre Munition. Der Turm vorne am Pfad, der am meisten schießt, bekommt sie von seinen Nachbarn. Alle Türme eines Verbunds sind gleich voll.
+- **Eine Fahrt, volle Ladung:** Der Verbund fordert als einer an. Ein Träger bringt bis zu 3 Munition auf einmal (2 bei zwei Türmen) und belastet die Depots auf dem Weg nur einmal. Hinter einem vollen Depot kommt so etwa dreimal so viel Munition an wie bei einzelnen Türmen.
+- **Die Kehrseite:** Ein Verbund hängt an einem Weg. Kappt ein Saboteur die Verbindung oder wird der Wald leer, stehen alle seine Türme zugleich leer. Bündeln ist damit eine Netz-Entscheidung.
+- **Du siehst es:** Das Turm-Panel zeigt „Verbund +8 % Feuerrate · 3 je Fahrt“. Baust du einen Turm an einen anderen, sagt die Meldung „Verbund: 3 Türme · +8 % Feuerrate · 3 je Fahrt“. Die Lernkarte „Neu: Verbund“ erklärt das Magazin.
+- Nur auf Karte 8, Karten 1–7 und 9–10 bleiben gleich. Spielstände bleiben gültig. Balance Karte 8: Hauptbot gewinnt weiter (Normal 17 ♥, Leicht 30 ♥).
+- **Probe:** `?probe=ausgeschoepft`.
+
 ## v0.116.2 – 2026-12-04 · Fehler: Rat ohne Munition, Ursache bei Schnitt
 - **Ausgeschöpft:** Reicht die Munition laut Prognose nicht, rät die Zeile eines neuen Gegners nicht mehr zu neuen Türmen (eine neue Armbrust bliebe leer). Ist ein Feld leer oder steht ein Werk außerhalb des Netzes, nennt die Vorschau die Ursache auf jeder Schwierigkeit: „Holz fehlt: Das Feld ist leer. Reiß das leere Werk ab und baue auf dem nächsten Feld.“
 - **Vorposten:** Hängt ein Turm hinter einer gekappten Verbindung, sagt das Turm-Panel „Engpass: Verbindung gekappt · noch 42 s“ statt „Vorposten überlastet“. Du baust also nicht mehr das falsche Gebäude aus.
