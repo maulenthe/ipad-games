@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.118.0',
+  version: '0.119.0',
 };
 
 export const CONFIG = {
@@ -890,6 +890,14 @@ export const CONFIG = {
     // QA 2026-12-01: map picture as a plan (whole map, path light, gates red, HQ gold, water blue).
     // h: picture height in px (campaign list); gate (radius), hqMin, pathMin: minimum mark sizes in px.
     pic: { h: 78, gate: 4.5, gateTiles: 1.1, hqMin: 9, pathMin: 2.5 },
+    // H1 (Art 04.12., ART.md „Kapitel in der Kampagne“): one head per chapter over its map cards. first = first map of
+    // the chapter (it runs until the next chapter's first map; null = no maps yet, „Kommt bald“), image = title picture
+    // in assets/ (loads when the head comes into view), biome = ground colour while the picture is missing.
+    chapters: [
+      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', biome: 'coal' },
+      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', biome: 'coast' },
+      { id: 'c3', numeral: 'III', name: 'Winterfront', first: null, image: 'assets/chapter-3-winterfront.png', biome: 'winter' },
+    ],
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
   // QA 2026-12-03 (Clean-Pass Einstellungen): switches show their state, save code under its own line,

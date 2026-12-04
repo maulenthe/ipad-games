@@ -346,3 +346,30 @@ export function victoryRewards(gained, unlocked = [], nextName = null) {
     unlocked: unlocked.filter((n) => n !== nextName),
   };
 }
+
+/**
+ * H1 (Art 04.12.): chapter heads of the campaign. maps = campaign maps in order ({ id, unlocked, lockedBy, marks }).
+ * One entry per chapter: { ...chapter, maps: [indices into maps], got, max, locked, soon, lockedBy }.
+ * A chapter runs from its first map to the next chapter's first map. soon = no maps yet (always locked).
+ */
+export function chapterHeads(maps, difficulty, chapters = C.chapters) {
+  const starts = chapters.map((c) => (c.first ? maps.findIndex((m) => m.id === c.first) : -1));
+  return chapters.map((c, k) => {
+    const from = starts[k];
+    let to = maps.length;
+    for (let j = k + 1; j < chapters.length; j++) if (starts[j] > from) { to = starts[j]; break; }
+    const idx = [];
+    if (from >= 0) for (let i = from; i < to; i++) idx.push(i);
+    const own = idx.map((i) => maps[i]);
+    const got = own.reduce((n, m) => n + countMarks(m.marks?.[difficulty]), 0);
+    const soon = own.length === 0;
+    return { ...c, maps: idx, got, max: own.length * 3, soon, locked: soon || !own[0].unlocked, lockedBy: own[0]?.lockedBy ?? '' };
+  });
+}
+
+/** Third line of a chapter head: stars and maps, the lock condition, or „Kommt bald“. */
+export function chapterLine(h) {
+  if (h.soon) return t('Kommt bald');
+  if (h.locked) return t('Gewinne zuerst {map}', { map: h.lockedBy });
+  return t('★ {got} / {max} · {n} Karten', { got: h.got, max: h.max, n: h.maps.length });
+}

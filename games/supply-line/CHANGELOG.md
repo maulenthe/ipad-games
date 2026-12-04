@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.119.0 – 2026-12-04 · Kampagne mit Kapitel-Köpfen
+- **Jedes Kapitel ist eine eigene Welt:** Über den Karten jedes Kapitels steht jetzt ein großer Kopf mit dem Titelbild: „KAPITEL I · Kohlerevier“ (Zug im Kohlerevier), „KAPITEL II · Küste und Gebirge“, „KAPITEL III · Winterfront“.
+- **Fortschritt auf einen Blick:** Der Kopf zeigt die Sterne des Kapitels auf der gewählten Schwierigkeit („★ 3 / 15 · 5 Karten“). Ein gesperrtes Kapitel ist grau und nennt die Bedingung („Gewinne zuerst Eisenkessel“). Kapitel III zeigt „Kommt bald“.
+- **Gleich am richtigen Ort:** Ist deine nächste Karte in Kapitel II, öffnet die Kampagne dort.
+- Die Bilder laden erst, wenn ihr Kopf ins Bild kommt; bis dahin zeigt der Kopf die Bodenfarbe des Kapitels. Die Leiste mit Schwierigkeit und Start deckt die Karten darunter jetzt ganz ab.
+- Englisch: „CHAPTER I · Coal country“ usw.
+
 ## v0.118.0 – 2026-12-04 · Probe: Fabriken im Takt (Karte 1 „Kohlental“)
 - **Licht zeigt Arbeit:** Jede Fabrik hat ein Licht an ihrem Merkmal: Fenster am Sägewerk, Esse an der Werkstatt, Glut am Schornstein der Schmelze, Gussform in der Gießerei, Ventil an der Raffinerie, Kolben im Labor (türkis). Arbeitet sie, glüht das Licht orange und wird mit jedem Stück heller, bis das Stück fertig ist.
 - **Dunkel heißt Stillstand:** Wartet eine Fabrik auf Rohstoffe, ist ihr Lager voll oder ist sie pausiert, ist das Licht aus. Du siehst ohne Schild, welche Fabrik steht.
