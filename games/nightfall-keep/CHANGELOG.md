@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.38.2 · 2026-12-04 · Die nächste Burg ist geplant
+
+- Die Planung beschreibt eine Burg in Ringen, Belagerungsgeräte und zehn Karten. Die erste spielbare Probe folgt.
+
 ## v0.38.1 · 2026-12-03 · Erkenne deine Gebäude zwischen den Bäumen
 
 - Baumgruppen weichen auf freie Wiesen aus, wenn du in ihrer Nähe baust. So bleiben Häuser, Türme und Ruinen am Tag und in der Nacht sichtbar.
