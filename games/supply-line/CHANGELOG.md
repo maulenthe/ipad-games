@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.118.0 – 2026-12-04 · Probe: Fabriken im Takt (Karte 1 „Kohlental“)
+- **Licht zeigt Arbeit:** Jede Fabrik hat ein Licht an ihrem Merkmal: Fenster am Sägewerk, Esse an der Werkstatt, Glut am Schornstein der Schmelze, Gussform in der Gießerei, Ventil an der Raffinerie, Kolben im Labor (türkis). Arbeitet sie, glüht das Licht orange und wird mit jedem Stück heller, bis das Stück fertig ist.
+- **Dunkel heißt Stillstand:** Wartet eine Fabrik auf Rohstoffe, ist ihr Lager voll oder ist sie pausiert, ist das Licht aus. Du siehst ohne Schild, welche Fabrik steht.
+- **Rauch je Stück:** Jedes fertige Stück schickt ein Wölkchen aus Schornstein oder Esse. Sägewerke und Minen rauchen nicht. Viele Fabriken auf einmal: höchstens 24 Wolken, dann nur jedes zweite Stück.
+- Teil der Probe „Lebendiges Netz“ (Wege und Züge aus v0.116.0). Nur ein Bild: Balance und Spielstände bleiben gleich, andere Karten sehen aus wie bisher.
+- **Probe:** `?probe=kohlental`.
+
 ## v0.117.0 – 2026-12-04 · Probe: Der Verbund teilt ein Magazin (Karte 8 „Ausgeschöpft“)
 - **Ein Magazin für den ganzen Verbund:** Gleiche Türme, die sich berühren, teilen jetzt ihre Munition. Der Turm vorne am Pfad, der am meisten schießt, bekommt sie von seinen Nachbarn. Alle Türme eines Verbunds sind gleich voll.
 - **Eine Fahrt, volle Ladung:** Der Verbund fordert als einer an. Ein Träger bringt bis zu 3 Munition auf einmal (2 bei zwei Türmen) und belastet die Depots auf dem Weg nur einmal. Hinter einem vollen Depot kommt so etwa dreimal so viel Munition an wie bei einzelnen Türmen.

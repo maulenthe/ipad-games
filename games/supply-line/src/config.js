@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.117.0',
+  version: '0.118.0',
 };
 
 export const CONFIG = {
@@ -275,7 +275,13 @@ export const CONFIG = {
   // roads by wave 1 (bursts when towers fill). 30/70 over 60 s: wave 5 = 10 paths, 3 roads, 2 rails; wave 14 = 21/14/10.
   // Maps switch it on with `ways: true`. View: grow = seconds a new stage needs from source to target (at most growMax
   // at once), minZoom = below it every carrier is a basket, puff = seconds between two steam puffs of a locomotive.
-  ways: { window: 60, stages: [0, 30, 70], grow: 1.2, growMax: 3, minZoom: 0.7, puff: 1.2, puffLife: 0.8, trainGap: 0.7 },
+  // factory (slice 2, ART.md C3, src/factoryglow.js): light alpha lightLow → lightHigh over one piece, light disc
+  // lightSize × building, glow radius `glow` tiles at glowAlpha; one puff per piece (puffFrom → puffTo tiles, rises
+  // puffRise and drifts puffDrift tiles in puffLife s, alpha puffAlpha → 0); above maxPuffs only every second piece.
+  ways: {
+    window: 60, stages: [0, 30, 70], grow: 1.2, growMax: 3, minZoom: 0.7, puff: 1.2, puffLife: 0.8, trainGap: 0.7,
+    factory: { lightLow: 0.55, lightHigh: 0.9, lightSize: 0.07, glow: 0.6, glowAlpha: 0.12, puffFrom: 0.08, puffTo: 0.3, puffRise: 0.6, puffDrift: 0.15, puffLife: 1.6, puffAlpha: 0.35, maxPuffs: 24 },
+  },
   combat: {
     minDamage: 1, // armour never blocks a hit completely
     maxShells: 80, // cap for mortar shells in flight
