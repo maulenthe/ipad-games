@@ -881,7 +881,7 @@ function depotModel(b, online) {
   const next = nextDepotStage(b);
   const offered = next && techAllowed(state, next.tech);
   return depotView({
-    kind: b.outpost ? 'outpost' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten
+    kind: b.outpost ? 'outpost' : b.type === 'cableway' ? 'cableway' : kindOf(b.type) === 'hq' ? 'hq' : 'depot', // SL-056: own tip for the Vorposten; QA 04.12.: cableway has no upgrade
     level: b.level ?? 1,
     stages,
     load: online ? b.load : null,

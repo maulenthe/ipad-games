@@ -104,7 +104,7 @@ export const EN = {
       doneNote: 'Top level',
       depot: {
         loadLabel: 'Load', loadWords: { ok: 'free', busy: 'tight', full: 'full' },
-        fullTip: { depot: 'Upgrade this depot or build a depot next to it.', hq: 'Upgrade the HQ or build a depot next to it.', outpost: 'Upgrade the outpost or build a depot next to it.' },
+        fullTip: { depot: 'Upgrade this depot or build a depot next to it.', hq: 'Upgrade the HQ or build a depot next to it.', outpost: 'Upgrade the outpost or build a depot next to it.', cableway: 'The cableway carries only 2 deliveries per second. Supply some of the towers through a depot.' },
         pathName: 'Network', radiusLabel: 'Network radius', radiusUnit: 'tiles', throughputLabel: 'Throughput', throughputUnit: 'goods/s',
       },
       factory: { details: { closed: 'Details: recipe and cycle ▾', open: 'Close details ▴' }, recipeLabel: 'Recipe' },

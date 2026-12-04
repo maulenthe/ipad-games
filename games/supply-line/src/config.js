@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.123.0',
+  version: '0.123.1',
 };
 
 export const CONFIG = {
@@ -752,7 +752,7 @@ export const CONFIG = {
     // Clean-Pass 2026-12-03 (Art): depot and HQ panel – load as a bar with one word, upgrade card like a tower path.
     depot: {
       loadLabel: 'Auslastung', loadWords: { ok: 'frei', busy: 'knapp', full: 'voll' },
-      fullTip: { depot: 'Baue dieses Depot aus oder ein Depot daneben.', hq: 'Baue das HQ aus oder ein Depot daneben.', outpost: 'Baue den Vorposten aus oder ein Depot daneben.' },
+      fullTip: { depot: 'Baue dieses Depot aus oder ein Depot daneben.', hq: 'Baue das HQ aus oder ein Depot daneben.', outpost: 'Baue den Vorposten aus oder ein Depot daneben.', cableway: 'Die Seilbahn trägt nur 2 Lieferungen je Sekunde. Versorge einen Teil der Türme über ein Depot.' },
       pathName: 'Netz', radiusLabel: 'Netzradius', radiusUnit: 'Felder', throughputLabel: 'Durchsatz', throughputUnit: 'Güter/s',
     },
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.

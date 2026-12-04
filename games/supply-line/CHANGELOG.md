@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.123.1 – 2026-12-04 · Volle Seilbahn gibt einen Rat, den es gibt
+- Ist die Seilbahn auf dem Bergpass voll, rät das Panel nicht mehr zu einem Ausbau (die Seilbahn hat keinen). Es sagt jetzt: „Die Seilbahn trägt nur 2 Lieferungen je Sekunde. Versorge einen Teil der Türme über ein Depot.“ Auch auf Englisch.
+
 ## v0.123.0 – 2026-12-04 · Alle Türme zeigen ihren Pfad
 - **Dampfmörser:** Sprengkraft legt Messing-Bänder um das Rohr (II) und einen Messing-Kranz an die Mündung (III). Taktik bringt einen Rauch-Kessel (I), drei Haftminen auf dem Sockelrand (II) und das Zwillingsrohr (III).
 - **Flammenwerfer:** Glut macht den Tank größer (I), stellt einen zweiten Tank daneben (II) und lässt beide glühen, solange Brandöl da ist, mit dauernder Zündflamme (III). Druck bringt ein Manometer (I), eine lange, schmale Düse mit Messing-Spitze (II) und die Doppeldüse (III).
