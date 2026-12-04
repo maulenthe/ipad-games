@@ -12,7 +12,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > **Sprint bis So 06.12. (CEO 04.12., 20:45):** Nachtplan in `FEEDBACK.md`: Störsender-Probe fertig, Lese-Last senken, dann **Kapitel III Karte 12** (eine Winter-Regel, sonst nur Bausteine auf `main`). Keine neue Probe, bis der CEO am 05.12., 08:45 über die offenen Proben entscheidet. Danach ausrollen und Karten 13–15.
 > **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak mit Luftweg (K11 Frostsee), Eisgang (K12).
 > 1. ~~**SL-060 Kapitel III, Karte 12 „Eisgang“**~~ (v0.144.0, Probe: Das Eis bricht nach Welle 7). Nächstes: Karte 13 – nur Bausteine von `main` plus höchstens eine neue Regel, nach dem Ja.
-> 2. Restliche Probe-Ansichten (`veteranview`, `bondview`, `factoryglow`) in die Ebenen von `render.js`.
+> 2. ~~Restliche Probe-Ansichten in die Ebenen von `render.js`~~ (v0.146.1: `view.layers` towers/carts/smoke/foes/marks, `probeLayers` in `main.js`).
 > 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 13–15; Sturm bei Bosswellen (ART B3).
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
 > **Stand v0.146.0:** Wetter (ART G-Kurzform) auf allen Biomen: `src/weatherview.js` (`createWeather`, `bandsAt`, `stormWave`, `flakeCounts`), `THEME.weather`; Sturm nur in Bosswellen (Winter); `drawSnowfall` mit `counts`/`streak`; „Wetter Aus“ schaltet auch Brandung und Wellen ab. Keine Migration.

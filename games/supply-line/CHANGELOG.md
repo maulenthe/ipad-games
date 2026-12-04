@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.146.1 – 2026-12-04 · Alles auf seiner Ebene
+- **Wetter und Warnzeichen liegen jetzt immer obenauf.** Fabrik-Licht und Rauch, Karren und Züge, Netz-Gegner, Verbund-Klammern und Rang-Winkel wurden bisher nach allem anderen gezeichnet – also über Schnee, Sturm, Durchbruch-Warnung und „Munition leer“. Jetzt hat jedes Teil seine feste Ebene: Rang und Verbund auf den Türmen, Karren unter den Gegnern, Rauch unter dem Kampf, Warnzeichen ganz oben.
+
 ## v0.146.0 – 2026-12-04 · Wetter in allen drei Kapiteln, Sturm in den Bosswellen
 - **Jedes Kapitel hat jetzt sein Wetter.** Im Kohlerevier ziehen zwei dünne Bänder Kohlestaub langsam über das Bild (60 s). An Küste und Gebirge ziehen Nebelbänke (45 s). Sie bleiben nie stehen, also auch nie über einem Tor. Auf der Winterfront fällt weiter Schnee.
 - **Sturm in der Bosswelle (Kapitel III):** Läuft eine Bosswelle, wird es weiß und windig: ein heller Schleier und 80 schnelle, schräge Flocken. Der Sturm kommt in 1,5 s und endet mit der Welle. Du siehst sofort: Jetzt kommt der Boss.

@@ -3004,18 +3004,23 @@ export function createRenderer(canvas) {
     drawBuildings(state, view, T, time, now, dt);
     snowEdge = null;
     flakKick = 0;
+    const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
+    probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
     drawNetGaps(view.gaps, T, now, !view.tool);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawGhost(view.ghost, T, time);
     drawFront(state, view.front, T, now, map);
-    drawCarriers(state, T);
+    if (L?.carts) probeLayer(L.carts); // layer 8: carts and trains on living ways (wayview.js) replace the plain carriers
+    else drawCarriers(state, T);
+    probeLayer(L?.smoke); // layer 9: factory lights and smoke
     if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
     noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1); // ART F: new hits, deaths, impacts → particles
     drawPuddles(state, T, now);
     drawScorch(ctx, T, now);
     drawMines(state, T, now);
     drawEnemies(state, T, time);
+    probeLayer(L?.foes); // layer 10: saboteurs, sappers, jammers and their marks
     shipDir = 1;
     drawFalls(ctx, T, now, drawEnemyShape); // ART B3.5: shot flyers fall onto their shadow
     drawShells(state, T);
@@ -3028,9 +3033,18 @@ export function createRenderer(canvas) {
       weatherLayer.draw(ctx, state, map, cam.viewW, cam.viewH, T * cam.zoom, dt, view.speed !== 0);
       applyCamera(ctx, cam, dpr);
     }
+    probeLayer(L?.marks); // layer 12: slope flash of the learning card
     drawBreach(state, view.breach, T, now);
     drawDryMarks(state, view.dry, T, now);
     drawSoonMarks(state, view.soon, T);
+  }
+
+  /** One probe view of main.js in its layer; save/restore keeps alpha, dash and font of the next layer clean. */
+  function probeLayer(fn) {
+    if (!fn) return;
+    ctx.save();
+    fn(ctx);
+    ctx.restore();
   }
 
   /** A pill label with text in `color`, centred at (x, y) in world px; the font keeps ≥ 13 screen px. */

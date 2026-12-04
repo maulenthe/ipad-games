@@ -72,8 +72,6 @@ import { fieldsOpenedBy } from './sim/fields.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
-const netFoeCtx = canvas.getContext('2d'); // SL-052: the same 2D context render.js draws with
-const NO_CARRIERS = Object.freeze([]); // SL-054: render.js skips the carriers wayview.js draws
 const saver = createSaver(GAME.slug);
 let state = saver.load() ?? createState(Date.now(), CONFIG.defaultMap, CONFIG.difficulty.default, 'campaign');
 let speed = 1;
@@ -2454,25 +2452,30 @@ const loop = createLoop({
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, weather: meta.weatherOn !== false, time: show.time, now: performance.now() / 1000 });
     else {
       const netShown = !!tool || netOverlay || performance.now() < netPeekUntil;
-      // SL-054 (probe): on maps with living ways wayview.js draws the carriers – render.js gets an empty list for this frame.
-      const carriers = state.carriers;
-      const ownCarts = waysDrawCarriers(state);
-      if (ownCarts) state.carriers = NO_CARRIERS;
-      try {
-        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), gaps: netGaps(state), soon, signRoutes: entrySigned, speed, weather: meta.weatherOn !== false, time: state.time, now: performance.now() / 1000 });
-      } finally {
-        state.carriers = carriers;
-      }
-      drawSlopeFlash(netFoeCtx, getMap(state.mapId).slopes, T, slopeFlashStrength(performance.now() / 1000 - slopeFlashAt));
-      drawWayCarts(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054: carts and trains (the ways lie under the buildings, render.js)
-      drawFactories(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054 slice 2: factory lights and smoke
-      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim(), threatDepot(), threatJam()); // SL-052: saboteurs and cut links (camera transform of the frame)
-      drawBonds(netFoeCtx, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
-      drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)
+      // Probe views draw inside renderer.draw in their ART layer (A „Ebenen“): under the weather and the warnings.
+      const now = performance.now() / 1000;
+      frameNow = now;
+      probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
+      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), soon, signRoutes: entrySigned, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });
+// Probe views in the layers of render.js (one object, no allocation per frame; frameNow is set before each draw).
+let frameNow = 0;
+function drawCartsLayer(c) {
+  drawWayCarts(c, state, T, cam.zoom, frameNow); // SL-054: carts and trains replace the plain carriers
+}
+const probeLayers = {
+  towers: (c) => {
+    drawBonds(c, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
+    drawVeterans(c, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up
+  },
+  carts: null,
+  smoke: (c) => drawFactories(c, state, T, cam.zoom, frameNow), // SL-054 slice 2: factory lights and smoke
+  foes: (c) => drawNetFoes(c, state, T, cam.zoom, frameNow, threatAim(), threatDepot(), threatJam()), // SL-052
+  marks: (c) => drawSlopeFlash(c, getMap(state.mapId).slopes, T, slopeFlashStrength(frameNow - slopeFlashAt)),
+};
 // Spaß-Tor (CEO 04.12.): a probe link (?probe=<map id>) starts that map on the menu level, also before the campaign
 // opens it – Mauritz tests a probe in 10 minutes without playing the maps before it. A running match asks first.
 function startProbe(id) {
