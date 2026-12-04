@@ -991,6 +991,16 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
     ctx.beginPath(); ctx.ellipse(x, y - r * 0.2, r * 1.05, r * 0.9, 0, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = c.core;
     ctx.beginPath(); ctx.arc(x, y + r * 0.2, r * 0.2, 0, TAU); ctx.fill();
+  } else if (type === 'jammer') {
+    // SL-052 Störsender (ART E1): circle with an upright antenna and a ball on top; the ring is drawn by netfoes.js
+    ctx.fillStyle = c.body;
+    ctx.beginPath(); ctx.arc(x, y + r * 0.1, r, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = c.core;
+    ctx.lineWidth = Math.max(1.5, r * 0.14);
+    ctx.beginPath(); ctx.moveTo(x, y - r * 0.2); ctx.lineTo(x, y - r * 1.25); ctx.stroke();
+    ctx.fillStyle = c.core;
+    ctx.beginPath(); ctx.arc(x, y - r * 1.3, r * 0.22, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y + r * 0.25, r * 0.28, 0, TAU); ctx.fill();
   } else if (type === 'healer') {
     // healer: pale round body with a green cross
     ctx.fillStyle = c.body;

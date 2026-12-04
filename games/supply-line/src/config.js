@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.137.0',
+  version: '0.138.0',
 };
 
 export const CONFIG = {
@@ -297,6 +297,12 @@ export const CONFIG = {
     sapper: { name: 'Sappeur', hp: 70, speed: 0.85, gold: 3, leak: 1, radius: 0.34, armor: 1, plural: 'Sappeure',
       sapper: { reach: 2.2, work: 4, jam: 30, scanStep: 0.5 },
       hint: 'Bohrt sich zum ersten Depot nahe am Pfad. Das Depot gibt 30 s lang nichts weiter.' },
+    // SL-052 net enemy (probe, map 8): carriers within `range` tiles move at `slow` × speed while it lives
+    // (sim/jammer.js; slow 0 = they stand still – bot test 04.12.: 0.2 changed nothing, 0 cost 4 ♥). Weak; it does not
+    // stop. pulse: seconds of one ring on the map (ART.md E1), maxRings: rings drawn at once.
+    jammer: { name: 'Störsender', hp: 40, speed: 1.1, gold: 3, leak: 1, radius: 0.28, plural: 'Störsender',
+      jammer: { range: 3, slow: 0, pulse: 1.4, maxRings: 4 },
+      hint: 'Funkloch: Träger im Umkreis von 3 Feldern stehen still, solange er lebt.' },
     // Probe „Feindlicher Tross“ (map 10, sim/convoy.js): a slow, armoured supply wagon. It costs no lives at the gate.
     // Through: the next wave has `shift` more HP; fallen: `shift` less, its load (loot) goes to the HQ. minMul: lowest
     // HP factor of a wave from wagons. fxTime: word and ring on the map (s).
@@ -882,7 +888,7 @@ export const CONFIG = {
     // names the problem and the place (Tap = Zeigen) – the supply puzzle is the player's decision (Grundsatz 2).
     adviceOn: ['easy'],
     // Clean-Pass 2026-12-03 (QA): a new enemy type gets one line under its row (traits from its values + counter).
-    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', cut: 'kappt eine Verbindung', jam: 'legt ein Depot lahm', convoy: 'kostet kein ♥ · Beute', leak: 'kostet {n} ♥', plain: 'Standardgegner' } },
+    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', cut: 'kappt eine Verbindung', jam: 'legt ein Depot lahm', slow: 'hält Träger an', convoy: 'kostet kein ♥ · Beute', leak: 'kostet {n} ♥', plain: 'Standardgegner' } },
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.
@@ -971,6 +977,7 @@ export const CONFIG = {
       ],
       saboteur: [{ text: 'Baue einen Turm dort, wo eine Depot-Verbindung den Pfad kreuzt.', short: 'Turm an die Kreuzung' }],
       sapper: [{ text: 'Baue Depots mindestens 3 Felder vom Pfad entfernt oder stelle einen Turm daneben.', short: 'Depots weg vom Pfad' }],
+      jammer: [{ text: 'Stelle Türme an den Pfadanfang und führe deine Wege nicht am Pfad entlang.', short: 'Türme am Pfadanfang' }],
       convoy: [{ text: 'Stelle Türme am Pfadende auf „Stärkster“, dann fällt der Trosswagen.', short: 'Ziel „Stärkster“ am Pfadende' }],
       leviathan: [
         { needs: ['mortar', 'tesla'], text: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.', short: 'baue „Großkaliber“ und Tesla-Spulen' },

@@ -113,6 +113,7 @@ test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal 
   const stay = playBot(STAY_A, opts);
   assert.equal(stay.phase, 'lost', `staying next to the HQ must not win (wave ${stay.wave})`);
   t.diagnostic(`Passiv: Welle ${passive.wave} · Bleiben: Welle ${stay.wave}`);
+  let main = null;
   for (const difficulty of ['normal', 'easy']) {
     const r = playBot(MAIN_A, { ...opts, difficulty });
     assert.equal(r.phase, 'won', `${difficulty}: wave ${r.wave}, lives ${r.lives}`);
@@ -121,5 +122,16 @@ test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal 
     assert.equal(r.challenge.broken, false, 'at most 4 sawmills kept');
     assert.ok(r.reserves.filter((x) => x === 0).length >= 3, 'the network moved on from worked-out fields');
     t.diagnostic(`${difficulty}: ${min.toFixed(1)} min, ${r.lives} Leben`);
+    if (difficulty === 'normal') main = r;
   }
+  // SL-052 probe „Störsender“ (waves 10, 12, 14): carriers in its radio hole stand still – it costs lives
+  // (bot measurement 04.12.: 12 ♥ with, 16 ♥ with harmless jammers, 17 ♥ without), the map stays winnable.
+  assert.ok((main.stats.jammed ?? 0) >= 1, 'jammers stop carriers of the wandering network');
+  const J = CONFIG.enemies.jammer.jammer;
+  const slow = J.slow;
+  J.slow = 1;
+  let calm;
+  try { calm = playBot(MAIN_A, opts); } finally { J.slow = slow; }
+  assert.ok(main.lives < calm.lives, `the radio hole costs lives: ${main.lives} ♥ with, ${calm.lives} ♥ with harmless jammers`);
+  t.diagnostic(`Störsender ohne Funkloch: ${calm.lives} ♥`);
 });

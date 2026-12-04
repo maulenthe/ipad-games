@@ -172,9 +172,10 @@ export const THEME = {
     // Probe Tross: olive wagon bed, canvas tarp, dark wheels – the enemy's supply, not a fighter (no red, no violet).
     convoy: { body: '#6f7a4c', core: '#d8c99a', plate: '#34332e', rope: '#8a6a3c' },
     // SL-052 net enemies (ART.md E1: violet attacks the network). Saboteur = pointed triangle with a pincer,
-    // Sappeur = flat half dome with a drill in front (plate = drill grooves).
+    // Sappeur = flat half dome with a drill in front (plate = drill grooves), Störsender = circle with an antenna.
     saboteur: { body: '#8e6bb8', core: '#e2d1f2' },
     sapper: { body: '#8e6bb8', core: '#e2d1f2', plate: '#2a1f38' },
+    jammer: { body: '#8e6bb8', core: '#e2d1f2' }, // Störsender: circle with an antenna
   },
   bolt: '#bfe6ff',
   signal: 'rgba(127,209,196,0.55)',

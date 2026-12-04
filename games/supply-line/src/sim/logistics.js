@@ -1,5 +1,6 @@
 // Production, delivery requests over the depot network, throughput limits and carriers.
 import { CONFIG } from '../config.js';
+import { jammerSpots, jamSpeed, noteJammed } from './jammer.js';
 import { getNetwork, def, centerOf, depotStats, linkKey } from './network.js';
 import { recipeTime, capOf, hqCap } from './tech.js';
 import { kindOf } from './buildings.js';
@@ -344,14 +345,22 @@ export function dispatch(state) {
   }
 }
 
+const jamPt = { x: 0, y: 0 };
 export function stepCarriers(state, dt) {
   const list = state.carriers;
   const v = L.carrierSpeed * talentMul(state, 'carrierSpeed'); // Flinke Träger
   const slopes = CONFIG.maps[state.mapId] ? getMap(state.mapId).slopes : [];
+  const spots = jammerSpots(state); // SL-052 Störsender: carriers near a jammer move slower
   let w = 0;
   for (let i = 0; i < list.length; i++) {
     const k = list[i];
-    k.d = slopes.length ? advanceOnSlopes(k.pts, k.d, v * dt, slopes, L.slopeFactor, k.cableSegments) : k.d + v * dt;
+    let move = v * dt;
+    if (spots) {
+      carrierPos(k, jamPt);
+      const f = jamSpeed(spots, jamPt.x, jamPt.y);
+      if (f < 1) { move *= f; noteJammed(state, k); }
+    }
+    k.d = slopes.length ? advanceOnSlopes(k.pts, k.d, move, slopes, L.slopeFactor, k.cableSegments) : k.d + move;
     if (k.d >= k.len) {
       const dst = byId(state, k.to);
       if (dst) {

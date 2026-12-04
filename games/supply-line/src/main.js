@@ -150,6 +150,7 @@ let challengeToast = null; // shown after the action's own toast
 const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
 const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state object
 const jamsSeen = new WeakMap(); // SL-052 Sappeur: jammed depots already told, per state object
+const slowSeen = new WeakMap(); // SL-052 Störsender: slowed carriers already told, per state object
 const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state object
 const convoySeen = new WeakMap(); // Probe Tross: wagons caught/through already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
@@ -2083,6 +2084,12 @@ function updateUI() {
     ui.showToast(t('Ein Sappeur hat ein Depot lahmgelegt. Es gibt {n} s lang nichts weiter.', { n: CONFIG.enemies.sapper.sapper.jam }), 4200);
   }
   jamsSeen.set(state, jamsNow);
+  // SL-052 Störsender: one toast when a jammer slows the first carrier of a match.
+  const slowNow = state.stats.jammed ?? 0;
+  if (slowNow > 0 && (slowSeen.get(state) ?? slowNow) === 0) {
+    ui.showToast(t('Ein Störsender hält deine Träger an. Im violetten Kreis stehen sie still, bis er weiterzieht oder fällt.'), 4200);
+  }
+  slowSeen.set(state, slowNow);
   // SL-053 probe: one toast at the first rank-up of a match (the map shows every later one with ring and word).
   const ranksNow = state.stats.rankUps ?? 0;
   if (ranksNow > 0 && (ranksSeen.get(state) ?? ranksNow) === 0) {

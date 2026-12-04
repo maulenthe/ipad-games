@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.138.0 – 2026-12-04 · Probe: Störsender (Karte 8 „Ausgeschöpft“)
+- **Dritter Netz-Gegner: der Störsender.** Ab Welle 10 auf Ausgeschöpft. Er läuft den Pfad entlang und macht ein Funkloch: Im violetten Kreis um ihn (3 Felder) stehen deine Träger still, bis er weiterzieht oder fällt.
+- **Du siehst seine Reichweite:** Ein violetter Ring läuft von ihm aus bis zum Rand des Funklochs, eine feine gestrichelte Linie zeigt die Grenze. Die Vorschau sagt „hält Träger an“.
+- **Gegenmittel:** Er ist schwach. Türme am Pfadanfang holen ihn früh. Wege, die am Pfad entlang oder über ihn führen, trifft er am stärksten – auf dieser Karte wandert dein Netz zu fernen Feldern, und genau diese langen Wege kreuzen den Pfad.
+
 ## v0.137.0 – 2026-12-04 · Probe: Sappeur (Karte 9 „Vorposten“)
 - **Neuer Netz-Gegner: der Sappeur.** Ab Welle 10 auf Vorposten. Er ist langsam und zäh und bohrt sich zum ersten Depot nahe am Pfad. Danach gibt das Depot 30 s lang nichts weiter: Türme dahinter bekommen keine Munition, außer ein anderer Weg führt um das Depot herum.
 - **Du siehst sein Ziel vorher:** Vor der Welle steht „Sappeure in Welle 10“ mit „Zeigen ›“, und ein violetter Ring liegt um das Ziel-Depot. Während er bohrt, wächst ein violetter Tunnel zum Depot. Du hast 4 s, um ihn zu stoppen.

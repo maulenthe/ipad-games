@@ -47,15 +47,17 @@ export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null, aimDepot = 
   for (const k in cuts) { any = true; break; }
   let foes = false;
   let sappers = false;
+  let jammers = false;
   for (const e of state.enemies) {
     if (e.hp <= 0) continue;
     const d = CONFIG.enemies[e.type];
     if (d?.saboteur) foes = true;
     else if (d?.sapper) sappers = true;
+    else if (d?.jammer) jammers = true;
   }
   let jams = false;
   for (const b of state.buildings) if (b.jam > 0) { jams = true; break; }
-  if (!any && !foes && !aimKey && !sappers && !jams && aimDepot == null) return;
+  if (!any && !foes && !aimKey && !sappers && !jams && !jammers && aimDepot == null) return;
   const px = 1 / zoom;
   const net = getNetwork(state);
   ctx.save();
@@ -80,7 +82,40 @@ export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null, aimDepot = 
       drawSapper(ctx, state, e, T, px, now);
     }
   }
+  if (jammers) drawJammerRings(ctx, state, T, px, now);
   ctx.restore();
+}
+
+// SL-052 Störsender (ART E1): one ring per jammer, 0 → range in `pulse` s, alpha 0.30 → 0. More than `maxRings`
+// jammers: only the ones nearest to the HQ send visible rings (fixed buffer, no allocation per frame).
+const ringPick = [];
+function drawJammerRings(ctx, state, T, px, now) {
+  const J = CONFIG.enemies.jammer.jammer;
+  const hq = state.buildings.find((b) => b.type === 'hq');
+  const h = hq ? centerOf(hq) : { x: 0, y: 0 };
+  ringPick.length = 0;
+  for (const e of state.enemies) {
+    if (e.hp <= 0 || !CONFIG.enemies[e.type]?.jammer) continue;
+    ringPick.push(e);
+  }
+  if (ringPick.length > J.maxRings) {
+    ringPick.sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
+    ringPick.length = J.maxRings;
+  }
+  ctx.strokeStyle = NET_FOE.aim;
+  ctx.lineWidth = 2.5 * px;
+  for (const e of ringPick) {
+    const k = ((now + e.id * 0.37) % J.pulse) / J.pulse;
+    ctx.globalAlpha = 0.3 * (1 - k);
+    ctx.beginPath(); ctx.arc(e.x * T, e.y * T, Math.max(1, k * J.range * T), 0, TAU); ctx.stroke();
+    // The reach itself: a faint dashed edge, so the player sees which ways it covers.
+    ctx.globalAlpha = 0.18;
+    ctx.setLineDash([3 * px, 6 * px]);
+    ctx.beginPath(); ctx.arc(e.x * T, e.y * T, J.range * T, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.globalAlpha = 1;
+  ringPick.length = 0;
 }
 
 // Target per sapper (view memory), like `aims` for saboteurs: id -> { rev, sap, target }.

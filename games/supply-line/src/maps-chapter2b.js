@@ -41,8 +41,11 @@ export const CHAPTER_2B = {
       hp: 1.0,
       startTech: ['chainB'],
       waves: [
+        // SL-052 probe „Störsender“ from wave 10: carriers near it stand still (sim/jammer.js).
+        // The network wanders to far fields here, and its long ways cross the path lanes.
         1, 2, 3, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6, 7, { wave: 8, add: [['shield', 3, 1.6, 8]] },
-        9, 10, 11, 12, 13, 14,
+        9, { wave: 10, add: [['jammer', 3, 2.2, 4]] }, 11, { wave: 12, add: [['jammer', 4, 2, 6]] }, 13,
+        { wave: 14, add: [['jammer', 5, 1.8, 4]] },
         { wave: 15, add: [['colossus', 2, 14, 24]] },
       ],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
@@ -71,6 +74,14 @@ export const CHAPTER_2B = {
           text: 'Türme sammeln Erfahrung. Nach 12, 30 und 60 besiegten Gegnern steigt ein Turm auf Rang I, II und III. Je Rang macht er 10 % mehr Schaden. Die Winkel am Sockel zeigen den Rang.',
           tipHead: 'So geht’s:',
           tip: 'Halte deine Veteranen versorgt. Reißt du einen Turm ab, ist sein Rang verloren. Verlege lieber die Werke als die Türme.',
+        },
+        {
+          // SL-052 probe: the net enemy of this map.
+          id: 'jammer', opens: [], when: { after: 9 }, locked: 'Kommt nach Welle 9.',
+          title: 'Neu: Störsender', icon: 'depot',
+          text: 'Der Störsender läuft den Pfad entlang und macht ein Funkloch. Im violetten Kreis um ihn (3 Felder) stehen deine Träger still.',
+          tipHead: 'So geht’s:',
+          tip: 'Er ist schwach: Türme am Pfadanfang holen ihn früh. Wege, die am Pfad entlang oder über ihn führen, trifft er am stärksten.',
         },
       ],
     },
@@ -271,6 +282,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes after wave 3.', title: 'New: Veterans',
         text: 'Towers gain experience. After 12, 30 and 60 defeated enemies a tower rises to rank I, II and III. Each rank adds 10 % damage. The chevrons on the base show the rank.',
         tipHead: 'How to:', tip: 'Keep your veterans supplied. Tear a tower down and its rank is lost. Move the works, not the towers.',
+      }, {
+        locked: 'Comes after wave 9.', title: 'New: Jammer',
+        text: 'The jammer walks along the path and makes a radio hole. Inside the violet circle around it (3 tiles) your carriers stand still.',
+        tipHead: 'How to:', tip: 'It is weak: towers at the start of the path catch it early. Ways that run along or across the path suffer most.',
       }],
     },
   },
