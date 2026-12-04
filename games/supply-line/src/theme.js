@@ -164,6 +164,8 @@ export const THEME = {
     healer: { body: '#d8d2c4', core: '#7fbf9a' },
     colossus: { body: '#8c4a3c', core: '#f2a08f', plate: '#c9cdd2' },
     leviathan: { body: '#4f5560', core: '#e5604f', plate: '#d4a24c' },
+    // Probe Tross: olive wagon bed, canvas tarp, dark wheels – the enemy's supply, not a fighter (no red, no violet).
+    convoy: { body: '#6f7a4c', core: '#d8c99a', plate: '#34332e', rope: '#8a6a3c' },
   },
   bolt: '#bfe6ff',
   signal: 'rgba(127,209,196,0.55)',

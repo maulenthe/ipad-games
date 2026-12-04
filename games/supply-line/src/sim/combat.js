@@ -11,6 +11,7 @@ import { modMul } from './modifiers.js';
 import { recordGateLeak } from './challenge.js';
 import { vetMul, checkRankUp } from './veterans.js';
 import { bondMul } from './bonds.js';
+import { convoyEscaped, convoyCaught } from './convoy.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -92,6 +93,7 @@ export function stepEnemies(state, dt) {
     if (e.slowT > 0) { speed *= e.slowF; e.slowT = Math.max(0, e.slowT - dt); }
     e.pos += speed * dt;
     if (e.pos >= routeLen(map, e.route)) {
+      if (d.convoy) { convoyEscaped(state, e, pushFx); continue; } // Probe Tross: no lives, the next wave gets stronger
       const before = state.lives;
       state.lives = Math.max(0, state.lives - d.leak);
       state.stats.leaked += 1;
@@ -166,6 +168,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     const A = CONFIG.anim;
     pushFx(state, { kind: 'death', type: e.type, x: e.x, y: e.y, seed: e.id, ttl: A.deathTime, max: A.deathTime });
     pushFx(state, { kind: 'gold', x: e.x, y: e.y, text: `+${d.gold}`, ttl: 0.9, max: 0.9 });
+    if (d.convoy) convoyCaught(state, e, pushFx); // Probe Tross: loot into the HQ, the next wave gets weaker
     // Bosses release their brood around the spot where they fell (slightly behind and ahead).
     for (const [type, count] of d.spawnOnDeath ?? []) {
       for (let i = 0; i < count; i++) spawnEnemy(state, type, state.waveHp, Math.max(0, e.pos - 0.6 + (1.2 * i) / count), e.route);

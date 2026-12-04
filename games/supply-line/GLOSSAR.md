@@ -16,6 +16,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Ausgeschöpft | Worked Out |
 | Vorposten (Karte 9 und Gebäude: zweites, kleines HQ) | Outpost |
 | Saboteur (Netz-Gegner, Probe Karte 9) | Saboteur |
+| Trosswagen, Tross (Gegner-Nachschub, Probe Karte 10) | Supply wagon, supply |
 | Leicht / Normal / Eisern | Easy / Normal / Iron |
 | Supply Line (Titel) | Supply Line |
 | Armbrust / Dampfmörser (Mörser) / Flammenwerfer (Flamme) / Tesla-Spule (Tesla) | Crossbow / Steam mortar (Mortar) / Flamethrower (Flame) / Tesla coil (Tesla) |

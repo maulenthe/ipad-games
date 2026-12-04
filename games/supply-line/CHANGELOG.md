@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.127.0 – 2026-12-04 · Probe: Feindlicher Tross (Karte 10 „Hafenfestung“)
+- **Auch der Gegner hat Nachschub.** In den Wellen 4, 8 und 12 fährt ein langsamer, gepanzerter **Trosswagen** mit (Welle 4 im Norden, Welle 8 im Süden, Welle 12 zwei Wagen im Norden und in der Mitte). Er greift das Tor nicht an und kostet kein ♥.
+- **Kommt er durch,** hat die nächste Welle **+10 % Lebenspunkte**. **Fällt er,** bekommst du Gold und **15 Bolzen ins HQ**, und die nächste Welle hat **−10 %**. Zwei Wagen zählen doppelt.
+- Die neue Entscheidung: Munition auf den Wagen oder auf die Läufer? Stelle Türme am Pfadende auf „Stärkster“, dann zielen sie auf den Wagen.
+- Die Zeile auf der Karte sagt vor der Welle „Tross in Welle 4“ und während der Fahrt, was der Wagen entscheidet. „Zeigen ›“ fährt zum Wagen. Auf der Karte siehst du „+15 Bolzen“ oder „Tross durch“.
+- Neuer Gegner in der Wellenvorschau mit eigenem Bild (Planwagen) und Lernkarte nach Welle 3. Deutsch und Englisch.
+
 ## v0.126.1 – 2026-12-04 · Das HQ zeigt seine Stufe
 - Das Schild am HQ nennt jetzt die Stufe: „HQ I“, „HQ II“, „HQ III“. Du siehst auf der Karte, dass das HQ wächst wie ein Depot.
 - Die Lernkarte „Labor und Forschung“ sagt es direkt: Mit „Depot II“ baust du HQ und Depots auf Stufe II aus (größerer Netzradius, doppelter Durchsatz).

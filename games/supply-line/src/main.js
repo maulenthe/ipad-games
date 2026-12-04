@@ -12,10 +12,11 @@ import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
+import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
@@ -144,6 +145,7 @@ let challengeToast = null; // shown after the action's own toast
 const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
 const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state object
 const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state object
+const convoySeen = new WeakMap(); // Probe Tross: wagons caught/through already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
 
@@ -564,6 +566,7 @@ const ui = createUI(document.getElementById('ui'), {
   onAlertTap(id) {
     if (typeof id === 'string' && id.startsWith('link:')) { showLink(id.slice(5)); return; }
     if (id === 'gap:') { fixGap(null); return; }
+    if (id === 'convoy:') { showConvoy(); return; }
     const b = state.buildings.find((x) => x.id === id);
     if (!b) return;
     tool = null;
@@ -1253,6 +1256,48 @@ function sabotageAlert() {
     act: t('Ein Turm an ihrem Ziel stoppt sie.') };
 }
 
+/** Probe Tross: route of the first supply wagon of wave num, -1 without one. */
+function convoyRoute(num) {
+  const routes = getMap(state.mapId).routes.length;
+  const groups = waveGroups(num, state);
+  const gi = groups.findIndex((g) => isConvoy(g.type));
+  return gi < 0 ? -1 : routeOf(gi, 0, routes);
+}
+
+/**
+ * Probe „Feindlicher Tross“: one line about the enemy supply. In a wave with a wagon on the path: what it decides.
+ * In the build phase: what the last wagon did to this wave, else a wagon in the next wave. „Zeigen ›“ glides to the
+ * wagon (wave) or to the entry of its path (build phase).
+ */
+function convoyAlert() {
+  const shift = Math.round(CONFIG.enemies.convoy.convoy.shift * 100);
+  if (state.phase === 'wave') {
+    if (!state.enemies.some((e) => e.hp > 0 && isConvoy(e.type))) return null;
+    return { kind: 'warn', id: 'convoy', focus: 'convoy:',
+      text: t('Tross unterwegs: fällt er, hat Welle {w} −{p} %', { w: state.wave + 1, p: shift }),
+      act: t('Kommt er durch: +{p} % Lebenspunkte.', { p: shift }) };
+  }
+  if (state.phase !== 'build' || state.wave >= waveCount(state)) return null;
+  const next = convoyOf(state).next;
+  if (next > 0) { // a wagon that fell was told by its toast; only the stronger wave is a warning
+    return { kind: 'warn', id: 'convoy', focus: null,
+      text: t('Welle {w}: {pct} Lebenspunkte durch den Tross', { w: state.wave + 1, pct: convoyPct(next) }),
+      act: t('Der Tross ist durchgekommen.') };
+  }
+  if (convoyRoute(state.wave + 1) < 0) return null;
+  return { kind: 'warn', id: 'convoy', focus: 'convoy:',
+    text: t('Tross in Welle {w}', { w: state.wave + 1 }),
+    act: t('Fällt er: Welle {n} −{p} %. Kommt er durch: +{p} %.', { n: state.wave + 2, p: shift }) };
+}
+
+/** Probe Tross: glide to the living wagon, in the build phase to the entry of the next wagon's path. */
+function showConvoy() {
+  const e = state.enemies.find((x) => x.hp > 0 && isConvoy(x.type));
+  if (e) { tool = null; ghost = null; glideTo({ x: e.x * T, y: e.y * T, zoom: cam.zoom }); return; }
+  const r = convoyRoute(state.wave + 1);
+  if (r >= 0) glideToEntry(r);
+}
+
 /** Netz verständlich Teil 1: one map line for the gaps of the network; „Depot setzen ›“ pins the ghost depot. */
 function gapLine() {
   const a = gapAlert(netGaps(state));
@@ -1352,6 +1397,7 @@ function updateBanner(bossAlive) {
   if (!model || model.kind === 'tip') model = sabotageAlert() ?? model;
   // Netz verständlich (Gesellschafter 03.12.): a building without a route to the HQ, then ammo that runs out soon.
   if (!model || model.kind === 'tip') model = gapLine() ?? soonLine() ?? model;
+  if (!model || model.kind === 'tip') model = convoyAlert() ?? model; // Probe Tross: after the own supply
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
   // (an open tower panel still shows it under „Munition“).
   if (model && model.kind !== 'tip' && tutorialActive()) model = null;
@@ -1994,6 +2040,17 @@ function updateUI() {
       { n: CONFIG.veterans.ranks[0], p: Math.round(CONFIG.veterans.damage * 100) }), 4200);
   }
   ranksSeen.set(state, ranksNow);
+  // Probe Tross: one toast per wagon that fell or got through.
+  const cv = (state.stats.convoyCaught ?? 0) * 1000 + (state.stats.convoyPassed ?? 0);
+  const cvSeen = convoySeen.get(state) ?? cv;
+  if (cv !== cvSeen) {
+    const p = Math.round(CONFIG.enemies.convoy.convoy.shift * 100);
+    const caught = Math.floor(cv / 1000) > Math.floor(cvSeen / 1000);
+    ui.showToast(caught
+      ? t('Trosswagen gefallen: Beute ins HQ. Die nächste Welle hat −{p} % Lebenspunkte.', { p })
+      : t('Ein Trosswagen ist durchgekommen. Die nächste Welle hat +{p} % Lebenspunkte.', { p }), 4200);
+  }
+  convoySeen.set(state, cv);
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
   ui.setInfo(infoModel());
   revealSelection();

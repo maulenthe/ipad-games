@@ -27,6 +27,8 @@ const A = CONFIG.anim;
 const ROMAN_TIER = ['', 'I', 'II', 'III'];
 // English step 11: canvas texts in the page language (fixed for the page view, so looked up once).
 const READY_TEXT = t('bereit');
+const CONVOY_THROUGH = t('Tross durch');
+const CONVOY_DOWN = t('Tross gefallen');
 const TAU = Math.PI * 2;
 const tmp = { x: 0, y: 0 };
 const tmp2 = { x: 0, y: 0 };
@@ -763,6 +765,36 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0) {
       ctx.moveTo(x - r * 0.35, y - r * 0.85 + step); ctx.lineTo(x, y - r * 1.35 + step); ctx.lineTo(x + r * 0.35, y - r * 0.85 + step);
       ctx.closePath(); ctx.fill();
     }
+  } else if (type === 'convoy') {
+    // Probe Tross: supply wagon – wide bed, canvas tarp with ropes, two spoked wheels that turn (ART: a cart, not a fighter)
+    const roll = phase * 6;
+    ctx.fillStyle = c.plate;
+    for (const k of [-0.55, 0.55]) {
+      ctx.beginPath(); ctx.arc(x + k * r, y + r * 0.5, r * 0.34, 0, TAU); ctx.fill();
+    }
+    ctx.strokeStyle = c.core;
+    ctx.lineWidth = Math.max(1, r * 0.07);
+    ctx.beginPath();
+    for (const k of [-0.55, 0.55]) {
+      const wx = x + k * r, wy = y + r * 0.5;
+      ctx.moveTo(wx + Math.cos(roll) * r * 0.26, wy + Math.sin(roll) * r * 0.26); ctx.lineTo(wx - Math.cos(roll) * r * 0.26, wy - Math.sin(roll) * r * 0.26);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = THEME.outline;
+    ctx.lineWidth = Math.max(1.5, r * 0.12);
+    ctx.fillStyle = c.body;
+    ctx.fillRect(x - r * 1.05, y + r * 0.02, r * 2.1, r * 0.4);
+    ctx.strokeRect(x - r * 1.05, y + r * 0.02, r * 2.1, r * 0.4);
+    ctx.fillStyle = c.core;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.95, y + r * 0.02);
+    ctx.bezierCurveTo(x - r * 0.95, y - r * 1.0, x + r * 0.95, y - r * 1.0, x + r * 0.95, y + r * 0.02);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = c.rope;
+    ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.beginPath();
+    for (const k of [-0.45, 0, 0.45]) { ctx.moveTo(x + k * r, y - r * (k === 0 ? 0.72 : 0.6)); ctx.lineTo(x + k * r * 1.1, y + r * 0.02); }
+    ctx.stroke();
   } else if (type === 'healer') {
     // healer: pale round body with a green cross
     ctx.fillStyle = c.body;
@@ -2274,6 +2306,17 @@ export function createRenderer(canvas) {
         ctx.font = `700 ${Math.round(T * 0.3)}px ${THEME.font}`;
         ctx.textAlign = 'center';
         ctx.fillText(f.text, f.x * T, (f.y - 0.4 - (1 - a) * 0.5) * T);
+      } else if (f.kind === 'convoy') {
+        // Probe Tross: a wagon fell (green ring, „+15 Bolzen“) or got through (warm ring at the gate, „Tross durch“).
+        const p = 1 - a;
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = f.ok ? THEME.ok : THEME.warn;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(f.x * T, f.y * T, T * (0.5 + 0.6 * easeOut(p)), 0, TAU); ctx.stroke();
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.font = `700 ${Math.round(T * 0.28)}px ${THEME.font}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(f.ok ? (f.n > 0 ? t('+{n} Bolzen', { n: f.n }) : CONVOY_DOWN) : CONVOY_THROUGH, f.x * T, (f.y - 0.9 - p * 0.3) * T);
       }
     }
     ctx.globalAlpha = 1;

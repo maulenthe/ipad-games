@@ -152,6 +152,11 @@ const STEPS = {
     s.locks ??= [];
     return s;
   },
+  // v25 (v0.126) -> v26: Probe Tross – supply wagons change the HP of the next wave (state.convoy).
+  25: (s) => {
+    s.convoy ??= { next: 0, now: 0 };
+    return s;
+  },
   // v23 (v0.115) -> v24: SL-054 ways grow with their traffic (state.ways). Old matches start with stage 0 everywhere.
   23: (s) => {
     s.ways ??= {};

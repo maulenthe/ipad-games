@@ -184,9 +184,11 @@ export const CHAPTER_2B = {
       startTech: ['chainC', 'chainD', 'chainB'],
       // Boss waves 10, 13 and 15: the group index picks the front (waves.js routeOf, group g → front g mod 3),
       // so the Dampfkoloss of wave 10 takes the middle front past the HQ, the one of wave 13 the middle front too.
+      // Probe „Feindlicher Tross“ (04.12.): a supply wagon in waves 4 (north), 8 (south) and two in 12 (north, middle).
       waves: [
-        1, 2, 3, { wave: 4, add: [['flyer', 6, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 3, 2.4, 8]] }, 7,
-        { wave: 8, add: [['shield', 6, 1.6, 8]] }, 9, { wave: 10, add: [['colossus', 1, 1, 20]] }, 11, 12,
+        1, 2, 3, { wave: 4, add: [['flyer', 6, 1.2, 8], ['convoy', 1, 1, 0]] }, 5, { wave: 6, add: [['beetle', 3, 2.4, 8]] }, 7,
+        { wave: 8, add: [['shield', 6, 1.6, 8], ['convoy', 1, 1, 0]] }, 9, { wave: 10, add: [['colossus', 1, 1, 20]] }, 11,
+        { wave: 12, add: [['convoy', 2, 3, 0]] },
         { wave: 13, add: [['colossus', 1, 1, 24]] }, 14,
         { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
       ],
@@ -208,6 +210,14 @@ export const CHAPTER_2B = {
           text: 'Jeder Ast der Forschung hat eine Weiche: Du erforschst einen von zwei Knoten, der andere bleibt zu. Die Karte zeigt vorher, was sich ändert.',
           tipHead: 'So geht’s:',
           tip: 'Ein zweites Labor bringt dich schneller zur Weiche. Jedes Labor nimmt deinen Türmen Munition. Pausiere es in schweren Wellen.',
+        },
+        {
+          // Probe „Feindlicher Tross“ (04.12.): the card comes before the first wagon (wave 4).
+          id: 'convoy', opens: [], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
+          title: 'Probe: Feindlicher Tross', icon: 'crossbow',
+          text: 'Auch der Gegner hat Nachschub. Ein langsamer Trosswagen fährt mit manchen Wellen. Er kostet kein ♥. Kommt er durch, hat die nächste Welle +10 % Lebenspunkte. Fällt er, bekommst du Gold und 15 Bolzen ins HQ, und die nächste Welle hat −10 %.',
+          tipHead: 'So geht’s:',
+          tip: 'Stelle Türme am Pfadende auf „Stärkster“. Dann schießen sie auf den Wagen, aber weniger auf die Läufer.',
         },
       ],
     },
@@ -289,6 +299,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first lab.', title: 'Trial: Research with a switch',
         text: 'Each branch of research has a switch: you research one of two nodes, the other one stays closed. The card shows first what changes.',
         tipHead: 'How to:', tip: 'A second lab gets you to the switch sooner. Every lab takes ammo from your towers. Pause it in hard waves.',
+      }, {
+        locked: 'Comes after wave 3.', title: 'Trial: Enemy supply',
+        text: 'The enemy has supplies too. A slow supply wagon rides with some waves. It costs no ♥. If it gets through, the next wave has +10 % HP. If it falls, you get gold and 15 bolts in the HQ, and the next wave has −10 %.',
+        tipHead: 'How to:', tip: 'Set towers near the path end to “Strongest”. They shoot at the wagon then, but less at the runners.',
       }],
     },
   },
