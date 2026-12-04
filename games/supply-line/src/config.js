@@ -200,6 +200,9 @@ export const CONFIG = {
     },
   },
 
+  // --- Daily orders (SLC-021) --------------------------------------------------
+  daily: { dayMs: 86400000, seedFactor: 2654435761, checksumStart: 2166136261, codeParts: 7, pointsPerWave: 100, difficulties: ['normal', 'iron'] },
+
   // --- Optional run modifiers (SLC-001) -----------------------------------------
   modifiers: {
     fastEnemies: { name: 'Schnellere Gegner', detail: 'Gegner bewegen sich {n} % schneller.', icon: '»', score: 1.3, effects: { enemySpeed: 1.1 } },

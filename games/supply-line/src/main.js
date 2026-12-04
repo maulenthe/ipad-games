@@ -1,3 +1,4 @@
+import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder } from './sim/daily.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
@@ -287,12 +288,13 @@ function pricesOf(s) {
  * Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty – before the first
  * victory on the menu level (CEO 2026-12-03: Leicht, menuDifficulty).
  */
-function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = []) {
+function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], daily = null) {
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
   // v1.1: the match keeps the talents of its start (the menu may change them later)
   const guideLevel = Object.keys(meta.stars).length ? CONFIG.difficulty.default : menuDifficulty(meta);
-  state = createState(Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', withTutorial ? null : meta.talents, modifiers);
+  state = createState(daily?.seed ?? Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', withTutorial ? null : meta.talents, modifiers);
+  state.daily = daily;
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
   meta.lastMap = id;
   saver.saveMeta(meta);
@@ -424,6 +426,18 @@ const ui = createUI(document.getElementById('ui'), {
     ui.setSpeed(speed);
   },
   onNewGame: (mapId, difficulty, modifiers) => newGame(false, mapId, difficulty, modifiers),
+  dailyModel() {
+    const now = new Date();
+    const unlocked = campaignOrder().filter(id => isMapUnlocked(meta.stars, meta.best, id));
+    const order = dailyOrder(now, unlocked);
+    const history = meta.dailyHistory ?? [];
+    return { order, remaining: secondsToNextOrder(now), streak: dailyStreak(history, now) || dailyStreak(history, now.getTime() - CONFIG.daily.dayMs), result: history.at(-1) ?? null,
+      running: !isOver(state) && (state.wave > 0 || state.buildings.length > 1) };
+  },
+  onDaily() {
+    const order = dailyOrder(new Date(), campaignOrder().filter(id => isMapUnlocked(meta.stars, meta.best, id)));
+    newGame(false, order.mapId, order.difficulty, order.modifiers, order);
+  },
   maps: () => campaignOrder().map((id, i, order) => ({
     id, name: CONFIG.maps[id].name, blurb: CONFIG.maps[id].blurb,
     unlocked: isMapUnlocked(meta.stars, meta.best, id),
@@ -2188,6 +2202,10 @@ function updateRecord() {
       need: livesForStar(diff.lives), challenge: c ? challengeText(c) : null, unlocked: v.unlocked.map(mapName),
     };
   }
+  if (state.daily && !state.endless) {
+    const result = dailyResult(state, endStars?.gained ?? 0);
+    if (result) meta.dailyHistory = recordDaily(meta.dailyHistory ?? [], result);
+  }
   saver.saveMeta(meta);
   return r.badge;
 }
@@ -2211,6 +2229,7 @@ function openEndScreen() {
     mapName: getMap(state.mapId).name,
     record: endRecord,
     stars: endStars,
+    daily: state.daily && !state.endless ? dailyResult(state, endStars?.gained ?? 0) : null,
     unlocked: endStars?.unlocked ?? [],
     breach: breachView(),
     onLook: () => {
@@ -2271,7 +2290,7 @@ function replayView() {
 function retryMap() {
   const b = breachView();
   const advice = b ? t('Letzte Partie · {title}. {text}', { title: b.title, text: b.text }) : summarize(state).tip;
-  newGame(false, state.mapId, state.difficulty);
+  newGame(false, state.mapId, state.difficulty, state.daily?.modifiers ?? [], state.daily);
   if (advice) ui.showToast(advice, CONFIG.stats.retryTipSeconds * 1000);
 }
 

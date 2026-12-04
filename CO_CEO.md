@@ -9,6 +9,10 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
+- 04.12. · SLC-021 auf `codex/sl-c021-v5`: bestehende Punktefaktoren der Erschwernisse wirken jetzt; Guard und 1.329 Tests grün.
+  Endgültige SLC-003-Wertung, Smoke und Sichtprüfung offen; kein PR. Cloud-Speicher nahezu voll (55 MB frei).
+- 04.12. · SLC-021: Menü, Tagespartie, Ergebnis und Teilen auf `codex/sl-c021-v4`; Migration v28→v29.
+  Wiederholung und Spielstand-Rundlauf getestet; Smoke und Sichtprüfung fehlen. Wertung vorläufig 100 Punkte je Welle bis SLC-003. Probe bereit: Kapitel II.
 - 04.12. · SLC-030c auf `codex/sl-c030c-v2` (CEO: auf `main` nach #98 neu aufgesetzt, Migration v27→v28): breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern; Bots auf Normal 18/16 ♥ (ohne/mit Seilbahn).
 - 04.12. · SLC-031b als #98 gemergt (v0.128.0).
 - 04.12. · SLC-031b auf `codex/sl-c031b-v3`: Säurekette und Migration integriert, Steigungsmarkierung verstärkt; Säure-Bot gewinnt Leicht/Normal mit drei Sternen.
@@ -78,6 +82,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
   Vorschlag: 1. Modifikatoren wirken ab Welle 1 (Auswahl vor dem Start der Partie), oder „Depots teurer“ und „Ohne Forschung“ fallen weg, wenn die Wahl nach dem Sieg kommt. 2. „Gegner schneller“: +15 % → +10 %. „Ohne Forschung“ ab Welle 1 ist hart (Kohlental W14, Messing W12, Eisen W12 verloren), der Faktor ×1,5 passt dazu. 3. Bot-Test in `tests/modifiers.test.js` (`BRIDGE_R`, Rostfluss, Basis 15 + 19 Wellen): Jeder Modifikator kostet mindestens 1 Welle. Mit jedem Modifikator erreicht der Hauptbot auf allen 5 Karten mindestens Welle 12 (gemessen: kleinster Wert W12).
 
 ## Review Supply Line
+
+- 04.12. · Salzküste per Bot vollständig gespielt: Normal 1.355 s, Sieg mit 20 Leben und drei Sternen; Leicht 1.277 s, 30 Leben. Prüfen, ob der Versorgungsengpass für Menschen auf Normal spürbar genug ist; keine Balanceänderung aus diesem Einzelversuch.
 
 - 03.12. · Kohlental auf Normal bis Welle 1 angespielt. In der Kartenwahl erklären die Kopfzeile und Karten-Chips jeweils Sieg und Lebensziel. Die Kopfzeile könnte beide Ziele einmal erklären, während die Karten die individuelle Herausforderung und den Sternestand zeigen.
 
