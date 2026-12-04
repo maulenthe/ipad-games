@@ -1,0 +1,198 @@
+// Netz verständlich (Gesellschafter 03.12., Teil 1): one network state, one cause, one step.
+// A building without a route to the HQ shows the gap on the map (dashed line to the nearest network point) and a
+// ghost depot at the spot that closes it. Panel, map line and map label use the same model (gapFor).
+// Pure view data (no DOM, no state change). Cached per network revision.
+import { CONFIG } from './config.js';
+import { t } from './i18n.js';
+import { getMap, supplyClear } from './sim/map.js';
+import { def, centerOf, depotStats, getNetwork, networkWith, networkWithLocks, netRadius } from './sim/network.js';
+import { checkPlacement } from './sim/buildings.js';
+
+const G = () => CONFIG.netGap;
+
+/** Connected network nodes (HQ, Vorposten, depots, cableway) as { b, c, r }. */
+function liveNodes(state, net) {
+  const out = [];
+  for (const b of state.buildings) {
+    if (depotStats(b) && net.homeOf.get(b.id) === b.id) out.push({ b, c: centerOf(b), r: netRadius(state, b) });
+  }
+  return out;
+}
+
+/**
+ * Nearest point of the network seen from (x, y): { x, y, d } in tiles (d = tiles still missing, ≥ 0), or null.
+ * own: the network radius of a depot at (x, y) – a depot links when one of both radii spans the distance
+ * (same rule as buildNetwork); other buildings must stand inside a node's radius (own = 0).
+ */
+export function netReach(state, x, y, own = 0, net = getNetwork(state)) {
+  const map = getMap(state.mapId);
+  let best = null;
+  for (const n of liveNodes(state, net)) {
+    const dist = Math.hypot(x - n.c.x, y - n.c.y);
+    const reach = Math.max(n.r, own);
+    const d = Math.max(0, dist - reach);
+    const clear = supplyClear(map, x, y, n.c.x, n.c.y);
+    // A blocked line (river rule) counts as far: a bridge or another node must close it.
+    const score = d + (clear ? 0 : 1000);
+    if (best && score >= best.score) continue;
+    const k = dist > 1e-9 ? Math.min(1, reach / dist) : 0;
+    best = { x: n.c.x + (x - n.c.x) * k, y: n.c.y + (y - n.c.y) * k, d, score };
+  }
+  return best ? { x: best.x, y: best.y, d: best.d } : null;
+}
+
+/** Is a building of the network (needs a route to the HQ)? The HQ and the Vorposten are roots. */
+function needsNet(b) {
+  return b.type !== 'hq' && !def(b.type).fixed;
+}
+
+const memo = new WeakMap();
+
+/**
+ * All gaps of the network, best spot first: [{ kind: 'depot' | 'far' | 'cut', ids: [building ids],
+ * lines: [{ id, x1, y1, x2, y2, d }] (tiles), spot: { col, row } | null, cut: seconds left | 0 }].
+ * 'depot': a depot at spot links to the network and brings every building of ids online.
+ * 'far': no single depot reaches them; spot is the free tile at the network edge closest to them (one step closer).
+ * 'cut': a saboteur cut a link (sim/sabotage.js) – no new depot needed, the link heals.
+ */
+export function netGaps(state) {
+  const key = `${state.netRev}|${state.buildings.length}|${state.mapId}`;
+  const m = memo.get(state);
+  if (m && m.key === key) return m.gaps;
+  const gaps = findGaps(state);
+  memo.set(state, { key, gaps });
+  return gaps;
+}
+
+function findGaps(state) {
+  let offline = state.buildings.filter((b) => needsNet(b) && !getNetwork(state).online(b));
+  if (!offline.length) return [];
+  const gaps = [];
+  // A cut link heals by itself: those buildings get no ghost (the link view shows the cut and its time).
+  const cuts = Object.values(state.cuts ?? {}).filter((s) => s > 0);
+  if (cuts.length) {
+    const whole = networkWithLocks({ ...state, cuts: {} }, state.locks);
+    const cutIds = offline.filter((b) => whole.online(b)).map((b) => b.id);
+    if (cutIds.length) {
+      gaps.push({ kind: 'cut', ids: cutIds, lines: [], spot: null, cut: Math.max(...cuts) });
+      offline = offline.filter((b) => !cutIds.includes(b.id));
+    }
+  }
+  // Each further gap is found as if the ghost depots before it stood already (a chain of ghosts across a long gap).
+  let vs = state;
+  const lined = new Set();
+  for (let k = 0; offline.length && k < G().maxGaps; k++) {
+    const net = getNetwork(vs);
+    const left = offline.filter((b) => !net.online(b));
+    if (!left.length) break;
+    const ids = new Set(left.map((b) => b.id));
+    const lines = gapLines(vs, net, left).filter((l) => !lined.has(l.id));
+    for (const l of lines) lined.add(l.id);
+    const spots = depotSpots(vs, net, left);
+    let best = null;
+    for (const s of spots) {
+      if (!s.online.length) continue;
+      const dist = s.online.reduce((sum, id) => sum + s.dist.get(id), 0);
+      if (!best || s.online.length > best.s.online.length || (s.online.length === best.s.online.length && dist < best.dist - 1e-9)) best = { s, dist };
+    }
+    let gap;
+    if (best) {
+      gap = { kind: 'depot', ids: best.s.online, lines, spot: { col: best.s.col, row: best.s.row }, cut: 0 };
+    } else {
+      // No single depot reaches them: one step from the network edge towards the nearest of them.
+      const near = lines.length ? lines.reduce((a, z) => (z.d < a.d ? z : a)) : null;
+      const target = centerOf(left.find((b) => b.id === near?.id) ?? left[0]);
+      let step = null;
+      for (const s of spots) {
+        const d = Math.hypot(s.col + 0.5 - target.x, s.row + 0.5 - target.y);
+        if (!step || d < step.d - 1e-9) step = { s, d };
+      }
+      gap = { kind: 'far', ids: [...ids], lines, spot: step ? { col: step.s.col, row: step.s.row } : null, cut: 0 };
+    }
+    gaps.push(gap);
+    if (!gap.spot) break;
+    vs = { ...vs, buildings: [...vs.buildings, { id: -1 - k, type: 'depot', col: gap.spot.col, row: gap.spot.row, level: 1 }], netRev: -1 - k };
+    if (gap.kind === 'depot') offline = offline.filter((b) => !gap.ids.includes(b.id));
+  }
+  return gaps;
+}
+
+/**
+ * One dashed line per gap: from the building to the nearest network point. A building inside the radius of an
+ * unlinked depot gets no own line – that depot's line is the gap.
+ */
+function gapLines(state, net, offline) {
+  const lostNodes = offline.filter((b) => depotStats(b)).map((b) => ({ b, c: centerOf(b), r: netRadius(state, b) }));
+  const out = [];
+  for (const b of offline) {
+    const c = centerOf(b);
+    const behind = !depotStats(b) && lostNodes.some((n) => Math.hypot(n.c.x - c.x, n.c.y - c.y) <= n.r + 1e-9);
+    if (behind) continue;
+    const p = netReach(state, c.x, c.y, netRadius(state, b), net);
+    if (p) out.push({ id: b.id, x1: c.x, y1: c.y, x2: p.x, y2: p.y, d: p.d });
+  }
+  return out;
+}
+
+/**
+ * Free depot tiles that link to the network, with the offline buildings a depot there brings online
+ * (exact: the network with the extra depot) and their distances. Only tiles near an offline building are tested.
+ */
+function depotSpots(state, net, offline) {
+  const map = getMap(state.mapId);
+  const nodes = liveNodes(state, net);
+  const rd = netRadius(state, { type: 'depot', level: 1 });
+  const far = rd + Math.max(rd, ...offline.map((b) => netRadius(state, b))) + G().reachExtra;
+  const centers = offline.map((b) => ({ b, c: centerOf(b) }));
+  const out = [];
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < map.cols; col++) {
+      const x = col + 0.5;
+      const y = row + 0.5;
+      if (!centers.some(({ c }) => Math.hypot(c.x - x, c.y - y) <= far)) continue;
+      const linked = nodes.some((n) => Math.hypot(n.c.x - x, n.c.y - y) <= Math.max(n.r, rd) + 1e-9 && supplyClear(map, x, y, n.c.x, n.c.y));
+      if (!linked || !checkPlacement(state, 'depot', col, row).ok) continue;
+      const after = networkWith(state, { id: -1, type: 'depot', col, row, level: 1 });
+      const online = [];
+      const dist = new Map();
+      for (const { b, c } of centers) {
+        dist.set(b.id, Math.hypot(c.x - x, c.y - y));
+        if (after.online(b)) online.push(b.id);
+      }
+      out.push({ col, row, online, dist });
+    }
+  }
+  return out;
+}
+
+/** The gap a building belongs to, or null (it has a route to the HQ). */
+export function gapFor(state, b) {
+  if (!b || !needsNet(b)) return null;
+  return netGaps(state).find((g) => g.ids.includes(b.id)) ?? null;
+}
+
+/**
+ * Texts of a gap, the same in panel, map label and map line:
+ * { status (panel state, short), step (panel row), label (map, next to the ghost), act (button) | null }.
+ */
+export function gapText(gap) {
+  if (!gap) return null;
+  if (gap.kind === 'cut') {
+    const n = Math.ceil(gap.cut);
+    return { status: t('Verbindung gekappt'), step: t('Ein Saboteur hat die Verbindung gekappt. In {n} s fließt es wieder.', { n }), label: '', act: null };
+  }
+  const status = t('Kein Weg zum HQ');
+  if (!gap.spot) return { status, step: t('Kein freies Feld für ein Depot. Reiß das Gebäude ab und baue es im Netz neu.'), label: '', act: null };
+  if (gap.kind === 'far') {
+    return { status, step: t('Zu weit vom Netz. Baue an der Markierung ein Depot, dann ein weiteres.'), label: t('Kein Weg zum HQ – zu weit: baue hier ein Depot, dann noch eins'), act: t('Depot setzen ›') };
+  }
+  return { status, step: t('Baue ein Depot an der Markierung. Dann fließt der Nachschub.'), label: t('Kein Weg zum HQ – baue ein Depot hier'), act: t('Depot setzen ›') };
+}
+
+/** Map line for the gaps (one line, the first gap), or null: { text, act, n }. */
+export function gapAlert(gaps) {
+  const g = gaps.find((x) => x.kind !== 'cut' && x.spot);
+  if (!g) return null;
+  const n = gaps.filter((x) => x.kind !== 'cut').reduce((s, x) => s + x.ids.length, 0);
+  return { text: n === 1 ? t('1 Gebäude ohne Weg zum HQ') : t('{n} Gebäude ohne Weg zum HQ', { n }), act: t('Depot setzen ›'), n };
+}

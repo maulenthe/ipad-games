@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.123.1',
+  version: '0.124.0',
 };
 
 export const CONFIG = {
@@ -617,6 +617,14 @@ export const CONFIG = {
     weight: { ground: 1, pathSpot: 2, resource: 2, newResource: 5, offline: 10 },
     pathNear: 2, // ground within this many tiles of the path counts as a tower spot
   },
+  // Netz verständlich (Gesellschafter 03.12., src/netgap.js): gaps of the network on the map. maxGaps = ghosts shown
+  // at once; reachExtra = tiles beyond depot reach in which ghost spots are searched. Map look: dash/gap of the line
+  // and the label size in tiles, pulse period in s.
+  netGap: { maxGaps: 3, reachExtra: 1, dash: 0.22, gap: 0.16, line: 0.07, label: 0.3, pulse: 1.4 },
+  // Netz verständlich Teil 3: warn before a tower runs dry. A tower whose ammo falls (measured over `window` s, at least
+  // `minSeconds` of data) and lasts at most `seconds` more gets „Munition reicht ~N s“; below `minLeft` s it says
+  // nothing new (the empty warning follows). round: shown seconds are rounded to this step.
+  ammoSoon: { seconds: 45, window: 20, minSeconds: 6, minLeft: 4, round: 5 },
   priority: { towerHigh: -1, tower: 0, support: 1, processor: 1, lab: 2, hq: 3 }, // support = Wartungshalle (iron)
   // Tower targeting modes (VISION §6). First entry is the default.
   targetModes: ['first', 'last', 'strong', 'near'],

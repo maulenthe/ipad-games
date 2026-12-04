@@ -8,6 +8,7 @@ import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
+import { gapText } from './netgap.js';
 import { carrierPos, depotLoadLevel, linkFlowing } from './sim/logistics.js';
 import { capOf, terrainUnused } from './sim/tech.js';
 import { towerStats, tiersOf, towerRange } from './sim/towers.js';
@@ -1856,6 +1857,17 @@ export function createRenderer(canvas) {
         badge(o.x * T + T * 0.38, o.y * T - T * 0.38, THEME.ok, 'tick');
       }
     }
+    if (g.reach && g.reach.d > 0) {
+      // Netz verständlich: the gap of an unlinked depot to the network, dashed red with a dot on the network edge.
+      const G = CONFIG.netGap;
+      ctx.strokeStyle = THEME.danger;
+      ctx.lineWidth = Math.max(T * G.line, 2.5 / zoomNow);
+      ctx.setLineDash([T * G.dash, T * G.gap]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(g.reach.x * T, g.reach.y * T); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = THEME.danger;
+      ctx.beginPath(); ctx.arc(g.reach.x * T, g.reach.y * T, T * 0.1, 0, TAU); ctx.fill();
+    }
     if (g.net) {
       ctx.strokeStyle = g.ok ? THEME.netRing : THEME.ghostBadEdge;
       ctx.lineWidth = 2.5;
@@ -2315,6 +2327,7 @@ export function createRenderer(canvas) {
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);
     drawBuildings(state, view, T, time, now, dt);
+    drawNetGaps(view.gaps, T, now, !view.tool);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawGhost(view.ghost, T, time);
@@ -2328,6 +2341,88 @@ export function createRenderer(canvas) {
     drawFx(state, T);
     drawBreach(state, view.breach, T, now);
     drawDryMarks(state, view.dry, T, now);
+    drawSoonMarks(state, view.soon, T);
+  }
+
+  /** A pill label with text in `color`, centred at (x, y) in world px; the font keeps ≥ 13 screen px. */
+  function gapPill(text, x, y, color, size) {
+    const w = ctx.measureText(text).width + size * 1.1;
+    const h = size * 1.5;
+    ctx.fillStyle = THEME.panel;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size * 0.1;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y + size * 0.04);
+  }
+
+  /**
+   * Netz verständlich (Gesellschafter 03.12., src/netgap.js): each gap of the network – a dashed red line from the
+   * building to the nearest network point, and (without a chosen tool) the ghost depot that closes it with one sentence.
+   */
+  function drawNetGaps(gaps, T, now, ghosts) {
+    if (!gaps?.length) return;
+    const G = CONFIG.netGap;
+    const pulse = 0.5 + 0.5 * Math.sin((now / G.pulse) * TAU);
+    const size = Math.max(T * G.label, 13 / zoomNow);
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const g of gaps) {
+      if (g.kind === 'cut') continue;
+      ctx.strokeStyle = THEME.danger;
+      ctx.lineWidth = Math.max(T * G.line, 2.5 / zoomNow);
+      ctx.setLineDash([T * G.dash, T * G.gap]);
+      ctx.lineDashOffset = -now * T * 0.6;
+      ctx.globalAlpha = 0.65 + 0.35 * pulse;
+      for (const l of g.lines) {
+        ctx.beginPath(); ctx.moveTo(l.x1 * T, l.y1 * T); ctx.lineTo(l.x2 * T, l.y2 * T); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = THEME.danger;
+        ctx.beginPath(); ctx.arc(l.x2 * T, l.y2 * T, T * 0.1, 0, TAU); ctx.fill();
+        ctx.setLineDash([T * G.dash, T * G.gap]);
+      }
+      ctx.setLineDash([]);
+      if (!ghosts || !g.spot) continue;
+      const s = CONFIG.buildings.depot.size * T;
+      const x = g.spot.col * T;
+      const y = g.spot.row * T;
+      ctx.globalAlpha = 0.16 + 0.1 * pulse;
+      ctx.fillStyle = THEME.ok;
+      ctx.fillRect(x, y, s, s);
+      ctx.globalAlpha = 0.75 + 0.25 * pulse;
+      ctx.strokeStyle = THEME.ok;
+      ctx.lineWidth = T * 0.08;
+      ctx.setLineDash([T * 0.18, T * 0.12]);
+      ctx.strokeRect(x + T * 0.04, y + T * 0.04, s - T * 0.08, s - T * 0.08);
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      ctx.font = `700 ${size}px ${THEME.font}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = THEME.ok;
+      ctx.fillText('+', x + s / 2, y + s / 2);
+      const label = gapText(g).label;
+      if (label) gapPill(label, x + s / 2, y - size * 1.05, THEME.danger, size);
+    }
+    ctx.restore();
+  }
+
+  /** Netz verständlich Teil 3: towers whose ammo runs out soon carry „~40 s“ in amber above them. */
+  function drawSoonMarks(state, soon, T) {
+    if (!soon?.length) return;
+    const size = Math.max(T * 0.26, 12 / zoomNow);
+    ctx.save();
+    ctx.font = `700 ${size}px ${THEME.font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const { id, secs } of soon) {
+      const b = state.buildings.find((x) => x.id === id);
+      if (!b) continue;
+      const c = centerOf(b);
+      gapPill(t('~{n} s', { n: secs }), c.x * T, (c.y - def(b.type).size / 2) * T - size * 0.9, THEME.warn, size);
+    }
+    ctx.restore();
   }
 
   /**

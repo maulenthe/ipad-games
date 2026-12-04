@@ -95,7 +95,7 @@ export function depotGain(state, type, col, row) {
 
 /** Short text for the placement label: "+14 Felder · 3 am Pfad · Erz neu". */
 export function gainLabel(gain) {
-  if (!gain.connected) return t('Nicht mit dem HQ verbunden');
+  if (!gain.connected) return t('Kein Weg zum HQ'); // Netz verständlich: one word for „not connected“
   const parts = [t('+{n} Felder', { n: gain.count })];
   if (gain.pathSpots) parts.push(t('{n} Turmplätze', { n: gain.pathSpots }));
   // CEO 2026-11-30: name every resource field the depot adds ("2 Wald"), new kinds with "neu".

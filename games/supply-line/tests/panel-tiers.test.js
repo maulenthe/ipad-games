@@ -55,13 +55,15 @@ test('a bottleneck replaces the route row with one short row „Engpass · HQ au
   assert.match(main, /if \(txt\?\.bottleneck\) lines\.push\(\[t\('Engpass'\), txt\.state, \[ts\.ammo\], 'warn'\]\);\n\s+else lines\.push\(\[t\('Nachschub'\)/);
 });
 
-test('every tower state fits in one line of the panel head (at most 14 characters)', () => {
+// Netz verständlich (04.12.): „Kein Weg zum HQ“ = 15. Since U5 „Vorrang“ stands in the details, the head has room
+// (screenshot 1180×820: name, state, „Abriss“ and ✕ in one row).
+test('every tower state fits in one line of the panel head (at most 15 characters)', () => {
   const src = read('src/main.js');
   const row = src.match(/^ {2}tower: \{(.+)\},$/m)[1];
   const texts = [...row.matchAll(/\[t\('([^']+)'\), '\w+'\]/g)].map((m) => m[1]);
   assert.equal(texts.length, 5);
   for (const t of texts) {
-    assert.ok(t.length <= 14, `${t} ist zu lang`);
+    assert.ok(t.length <= 15, `${t} ist zu lang`);
     assert.ok(!t.includes('{'), `${t} hat einen Platzhalter`);
   }
 });

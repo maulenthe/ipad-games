@@ -153,6 +153,10 @@ textarea {
 .info .pshow { display: block; width: 100%; min-height: 44px; margin: 2px 0 6px; text-align: left;
   font-size: 14px; color: var(--brass); }
 .info .pshow.hidden { display: none; }
+/* Netz verständlich (03.12.): the one step for a building without a route to the HQ, with „Depot setzen ›“. */
+.info .pgap { margin: 4px 0 2px; padding: 6px 10px; border-left: 4px solid var(--danger); border-radius: 6px;
+  background: var(--subtle); font-size: 14px; line-height: 1.35; }
+.info .pgap .pshow { margin: 6px 0 0; }
 /* Tips can be closed: room for the close button on the right. */
 .hint.tip { padding-right: 52px; }
 .hint .hint-x {

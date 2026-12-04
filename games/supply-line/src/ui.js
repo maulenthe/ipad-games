@@ -1040,7 +1040,7 @@ export function createUI(root, handlers) {
     // Depot/HQ: load, price and „ok“ change all the time – they are patched in place like the lock text.
     const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows },
       done: model.upgrade.doneText, load: !!model.upgrade.load };
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall,
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall, model.gap,
       model.factory && [model.factory.ins.map((x) => x.good), model.factory.outs.map((x) => x.good)]],
       (k, v) => (k === 'lock' ? undefined : v));
     if (struct !== infoStruct) {
@@ -1105,6 +1105,10 @@ export function createUI(root, handlers) {
           ...(demolish ? [demolish] : []),
           el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
         ...(confirm ? [confirm] : []),
+        // Netz verständlich (Gesellschafter 03.12.): without a route to the HQ one row names the step,
+        // „Depot setzen ›“ pins the ghost depot on the map (src/netgap.js).
+        ...(model.gap ? [el('div', { class: 'pgap' }, el('span', {}, model.gap.step),
+          ...(model.gap.act ? [el('button', { class: 'btn pshow', onclick: () => handlers.onFixGap?.() }, model.gap.act)] : []))] : []),
         ...lineEls,
         ...(tiles.length ? [el('div', { class: 'stats' }, ...tiles)] : []),
       ];
@@ -1207,10 +1211,11 @@ export function createUI(root, handlers) {
       info.classList.remove('hidden');
       syncMini();
     }
-    const wkey = model.show ? 'show' : '';
+    // Netz verständlich: a building without a route to the HQ shows its one step (.pgap), not „Ursache zeigen“.
+    const wkey = model.show && !model.gap ? 'show' : '';
     if (infoRefs.warnKey !== wkey) {
       infoRefs.warnKey = wkey;
-      infoRefs.panelWarn.classList.toggle('hidden', !model.show);
+      infoRefs.panelWarn.classList.toggle('hidden', !wkey);
       updateMore();
     }
     if (infoRefs.status.textContent !== model.status) infoRefs.status.textContent = model.status;

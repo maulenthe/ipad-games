@@ -1,12 +1,14 @@
 // Placement preview at the finger (SL-018): what a building would cover on a tile, before it is built.
 // Pure view data (no DOM): main.js feeds it to render.js while the player drags a building over the map.
 import { CONFIG } from './config.js';
+import { t } from './i18n.js';
 import { checkPlacement, buildingAt } from './sim/buildings.js';
 import { def, centerOf, getNetwork } from './sim/network.js';
 import { talentAdd } from './sim/talents.js';
 import { statsFor } from './sim/towers.js';
 import { depotGain, gainLabel } from './netplan.js';
 import { wouldBreak } from './sim/challenge.js';
+import { netReach } from './netgap.js';
 
 /** Would a tower at the tile centre (cx, cy) get the signal bonus? (Same rule as signalFactor.) */
 function signalAt(state, cx, cy) {
@@ -32,7 +34,7 @@ export function placementPreview(state, type, col, row) {
   const p = {
     type, col, row, size, cx: col + size / 2, cy: row + size / 2,
     ok: check.ok, reason: check.ok ? null : check.reason,
-    range: 0, minRange: 0, net: 0, support: 0, signal: false, service: false, serves: null, gain: null, label: null,
+    range: 0, minRange: 0, net: 0, reach: null, support: 0, signal: false, service: false, serves: null, gain: null, label: null,
     breaks: check.ok && wouldBreak(state, { type: 'build', building: type }), // map challenge (third star)
   };
   if (!d) return p;
@@ -46,6 +48,12 @@ export function placementPreview(state, type, col, row) {
     p.net = d.depot.radius + talentAdd(state, 'radius');
     // SL-023: new tiles and buildings that come online, plus a short label at the finger.
     if (check.ok) { p.gain = depotGain(state, type, col, row); p.label = gainLabel(p.gain); }
+    // Netz verständlich: an unlinked depot shows the gap to the network (dashed line) and how far it is.
+    if (p.gain && !p.gain.connected) {
+      p.reach = netReach(state, p.cx, p.cy, p.net);
+      const n = p.reach ? Math.ceil(p.reach.d) : 0;
+      if (n > 0) p.label = n === 1 ? t('Kein Weg zum HQ · 1 Feld zu weit') : t('Kein Weg zum HQ · {n} Felder zu weit', { n });
+    }
   }
   if (d.support) p.support = d.support.radius;
   if (d.service) {

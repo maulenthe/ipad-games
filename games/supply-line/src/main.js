@@ -36,12 +36,12 @@ import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
 import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
-import { createFlowSampler } from './flow.js';
+import { createFlowSampler, ammoLeftSeconds } from './flow.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
-import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise } from './hints.js';
+import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice } from './sim/trial.js';
@@ -53,7 +53,8 @@ import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterV
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
-import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyRoute, supplyText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, dryStep } from './netplan.js';
+import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -560,6 +561,7 @@ const ui = createUI(document.getElementById('ui'), {
   // Also the wave report: „Zeigen ›“ at the bottleneck goes to the tower that stood empty longest.
   onAlertTap(id) {
     if (typeof id === 'string' && id.startsWith('link:')) { showLink(id.slice(5)); return; }
+    if (id === 'gap:') { fixGap(null); return; }
     const b = state.buildings.find((x) => x.id === id);
     if (!b) return;
     tool = null;
@@ -575,6 +577,7 @@ const ui = createUI(document.getElementById('ui'), {
   onGateSign(route, kind) { if (kind === 'entry') glideToEntry(route); else glideToGate(route); },
   onSupplyTap() { showDryTowers(); },
   onShowCause() { showCause(); },
+  onFixGap() { fixGap(selectedId); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
   getTechModel: techModel,
   onResearch(node) {
@@ -805,15 +808,17 @@ function updateValidGrid() {
   }
 }
 
+// Netz verständlich (Gesellschafter 03.12.): one word for every building without a route to the HQ.
+const OFF_NET = t('Kein Weg zum HQ');
 const STATUS_TEXT = {
   // QA 2026-12-02 (panel height): tower states fit in one line next to „Vorrang“, „Abriss“ and ✕ (113 px at 1180×820).
   // The ammo name stands one row below („Munition 3 / 20 Bolzen“), the step in the rows „Engpass“ and ⚠.
-  tower: { ok: [t('Feuerbereit'), 'good'], lowAmmo: [t('Munition knapp'), 'warn'], noAmmo: [t('Keine Munition'), 'bad'], coming: [t('Munition kommt'), 'calm'], offline: [t('Nicht im Netz'), 'bad'] },
-  producer: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'],
+  tower: { ok: [t('Feuerbereit'), 'good'], lowAmmo: [t('Munition knapp'), 'warn'], noAmmo: [t('Keine Munition'), 'bad'], coming: [t('Munition kommt'), 'calm'], offline: [t('Kein Weg zum HQ'), 'bad'] },
+  producer: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], offline: [OFF_NET, 'bad'],
     depleted: [t('Feld leer – reiß das Werk ab'), 'warn'] }, // SL-055 map 8: amber – no life is lost yet
-  lab: { working: [t('Forscht'), 'good'], noInput: [t('Wartet auf Nachschub (Türme haben Vorrang)'), 'warn'], paused: [t('Pausiert: nimmt keine Güter'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
-  hall: { working: [t('In Betrieb'), 'good'], noInput: [t('Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.'), 'warn'], idle: [t('Kein Turm im Umkreis'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
-  processor: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], noInput: [t('Wartet auf Nachschub'), 'warn'], offline: [t('Außerhalb des Netzes'), 'bad'] },
+  lab: { working: [t('Forscht'), 'good'], noInput: [t('Wartet auf Nachschub (Türme haben Vorrang)'), 'warn'], paused: [t('Pausiert: nimmt keine Güter'), 'warn'], offline: [OFF_NET, 'bad'] },
+  hall: { working: [t('In Betrieb'), 'good'], noInput: [t('Wartet auf Eisen. Ohne Eisen wirkt die Wartung nicht.'), 'warn'], idle: [t('Kein Turm im Umkreis'), 'warn'], offline: [OFF_NET, 'bad'] },
+  processor: { working: [t('Produziert'), 'good'], outputFull: [t('Lager voll – wartet auf Abholung'), 'warn'], noInput: [t('Wartet auf Nachschub'), 'warn'], offline: [OFF_NET, 'bad'] },
 };
 
 function goodName(g) { return CONFIG.goods[g].name; }
@@ -988,12 +993,12 @@ function infoModel() {
     lines.push([t('Verbrauch'), t('1 {good} pro {s} s Welle', { good: goodName('iron'), s: S.ironSeconds })]);
     hall = { mode: b.mode, modes: S.order.map((id) => ({ id, name: S.modes[id].name, desc: S.modes[id].desc })) };
   } else if (kind === 'support') {
-    status = online ? [t('Sendet'), 'good'] : [t('Außerhalb des Netzes'), 'bad'];
+    status = online ? [t('Sendet'), 'good'] : [OFF_NET, 'bad'];
     const n = state.buildings.filter((t) => def(t.type).tower && signalFactor(state, t) > 1).length;
     lines.push([t('Wirkung'), t('+{n} % Reichweite', { n: Math.round(d.support.rangeBonus * 100) })], [t('Umkreis'), t('{n} Felder', { n: fmtNum(d.support.radius) })], [t('Verstärkte Türme'), String(n)]);
   } else if (kind === 'depot') {
     // Clean-Pass 2026-12-03 (Art): the state says only „Verbunden“; the load bar below says how busy it is.
-    status = online ? [t('Verbunden'), 'good'] : [t('Nicht mit dem Netz verbunden'), 'bad'];
+    status = online ? [t('Verbunden'), 'good'] : [OFF_NET, 'bad'];
     upgrade = depotModel(b, online);
   } else if (kind === 'lab') {
     status = STATUS_TEXT.lab[b.status] ?? ['', 'good'];
@@ -1009,6 +1014,9 @@ function infoModel() {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
     // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
     if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
+    // Netz verständlich Teil 3: before the tower runs dry it says how long its ammo lasts.
+    const left = kind === 'tower' ? soonOf(b.id) : null;
+    if (left !== null) status = [t('Reicht noch ~{n} s', { n: left }), 'warn']; // EN ≤ 14 characters (panel head)
     // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): the red bar names the missing input – the state says it once in short
     // (STATUS_TEXT.processor.noInput „Wartet auf Nachschub“).
     if (kind === 'tower') {
@@ -1071,8 +1079,12 @@ function infoModel() {
       if (res && res.left > 0) lines.push([t('Vorrat'), reserveText(res), [res.good], (res.waves ?? Infinity) < 1.5 ? 'warn' : undefined]);
     }
   }
+  // Netz verständlich: without a route to the HQ the panel names the one cause and the one step (src/netgap.js).
+  const gt = online ? null : gapText(gapFor(state, b));
+  if (gt) status = [gt.status, gt.act ? 'bad' : 'warn'];
   return {
     id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) : false,
+    gap: gt ? { step: gt.step, act: gt.act } : null,
     refund: d.fixed ? null : refundFor(b, state),
   };
 }
@@ -1233,6 +1245,64 @@ function sabotageAlert() {
     act: t('Ein Turm an ihrem Ziel stoppt sie.') };
 }
 
+/** Netz verständlich Teil 1: one map line for the gaps of the network; „Depot setzen ›“ pins the ghost depot. */
+function gapLine() {
+  const a = gapAlert(netGaps(state));
+  return a ? { kind: 'warn', id: 'gap', focus: 'gap:', text: a.text, act: a.act } : null;
+}
+
+/**
+ * Netz verständlich Teil 1: carries out „Depot setzen ›“ – the depot tool with the preview pinned on the ghost of the
+ * building's gap (or the first gap). The player still confirms with ✓ (SL-030).
+ */
+function fixGap(id) {
+  const gaps = netGaps(state).filter((g) => g.spot);
+  const b = id != null ? state.buildings.find((x) => x.id === id) : null;
+  const gap = (b && gapFor(state, b)) || gaps[0];
+  if (!gap?.spot) return;
+  if (!isAvailable(state, 'depot') || !isUnlocked(state, 'depot')) return;
+  selectedId = null;
+  tool = 'depot';
+  pinGhost(gap.spot.col, gap.spot.row);
+  glideTo({ x: (gap.spot.col + 0.5) * T, y: (gap.spot.row + 0.5) * T, zoom: cam.zoom });
+}
+
+/**
+ * Netz verständlich Teil 3: towers whose ammo runs out soon in this wave – [{ id, secs }], fewest seconds first.
+ * Measured from the falling stock (flow.drain), refreshed a few times per second.
+ */
+let soon = [];
+let soonAt = -1;
+function updateSoon(now) {
+  if (now - soonAt < 0.25) return;
+  soonAt = now;
+  soon = [];
+  if (state.phase !== 'wave') return;
+  const A = CONFIG.ammoSoon;
+  for (const b of state.buildings) {
+    const tw = def(b.type).tower;
+    if (!tw || b.status === 'noAmmo' || b.status === 'offline') continue;
+    const secs = ammoLeftSeconds(b.input[tw.ammo], flow.drain(state, b, tw.ammo, A.window, A.minSeconds), A);
+    if (secs !== null) soon.push({ id: b.id, secs });
+  }
+  soon.sort((a, z) => a.secs - z.secs || a.id - z.id);
+}
+function soonOf(id) {
+  return soon.find((x) => x.id === id)?.secs ?? null;
+}
+
+/** Netz verständlich Teil 3: one map line before towers run dry, with the step of the empty warning (dryStep). */
+function soonLine() {
+  const first = soon[0];
+  if (!first) return null;
+  const b = state.buildings.find((x) => x.id === first.id);
+  if (!b) return null;
+  const ids = soon.filter((x) => state.buildings.find((y) => y.id === x.id)?.type === b.type).map((x) => x.id);
+  const step = dryStep(state, b.type, ids);
+  const text = soon.length === 1 ? t('Munition reicht noch ~{n} s', { n: first.secs }) : t('{k} Türme: Munition reicht noch ~{n} s', { k: soon.length, n: first.secs });
+  return { kind: 'warn', id: `soon:${b.type}`, focus: b.id, text, act: step?.act ?? actDry(b.type, state) };
+}
+
 function updateBanner(bossAlive) {
   let model = bannerFor(state, {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
@@ -1246,6 +1316,8 @@ function updateBanner(bossAlive) {
   model = mapAlert(model);
   // QA-Spaß 04.12. (Probe Saboteur, Note 6): a cut link and the saboteurs' next target get the line with „Zeigen ›“.
   if (!model || model.kind === 'tip') model = sabotageAlert() ?? model;
+  // Netz verständlich (Gesellschafter 03.12.): a building without a route to the HQ, then ammo that runs out soon.
+  if (!model || model.kind === 'tip') model = gapLine() ?? soonLine() ?? model;
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
   // (an open tower panel still shows it under „Munition“).
   if (model && model.kind !== 'tip' && tutorialActive()) model = null;
@@ -2136,6 +2208,7 @@ const loop = createLoop({
     updateValidGrid();
     updateSuggestions();
     updateSupply(t0 / 1000);
+    updateSoon(t0 / 1000);
     updateCover(t0 / 1000);
     updateForecast(t0 / 1000);
     updateUI();
@@ -2150,7 +2223,7 @@ const loop = createLoop({
       const ownCarts = waysDrawCarriers(state);
       if (ownCarts) state.carriers = NO_CARRIERS;
       try {
-        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
+        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), gaps: netGaps(state), soon, signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
       } finally {
         state.carriers = carriers;
       }

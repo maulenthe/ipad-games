@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.124.0 – 2026-12-04 · Netz verständlich: Lücke zeigen, Vorwarnung
+- **Ein Wort für „nicht verbunden“:** Jedes Gebäude ohne Verbindung heißt jetzt „Kein Weg zum HQ“ (vorher drei verschiedene Sätze). Turm, Fabrik, Labor, Depot und die Vorschau beim Bauen sagen dasselbe.
+- **Die Karte zeigt die Lücke:** Fällt ein Gebäude aus dem Netz (zum Beispiel nach dem Abriss eines Depots), führt eine rote gestrichelte Linie von ihm zum Rand des Netzes. An der richtigen Stelle steht ein grünes Geist-Depot mit dem Satz „Kein Weg zum HQ – baue ein Depot hier“. Ist die Lücke zu groß für ein Depot, zeigt die Karte eine Kette von bis zu 3 Geist-Depots.
+- **Ein Schritt im Panel:** Das Panel des Gebäudes nennt die eine Ursache und den einen Schritt. „Depot setzen ›“ wählt das Depot und legt die Vorschau auf das Geist-Feld; du bestätigst mit ✓. Dieselbe Meldung steht unten auf der Karte („2 Gebäude ohne Weg zum HQ · Depot setzen ›“).
+- **Gekappt ist keine Lücke:** Hat ein Saboteur eine Verbindung gekappt, zeigt das Panel „Verbindung gekappt“ und wann es wieder fließt – kein Geist-Depot.
+- **Vorwarnung, bevor Munition ausgeht:** Sinkt der Vorrat eines Turms in der Welle, zeigt er „Reicht noch ~40 s“ im Panel und „~40 s“ über dem Turm. Unten auf der Karte steht eine Meldung („Munition reicht noch ~20 s“) mit demselben Schritt wie die Leer-Warnung (z. B. „Baue eine Werkstatt für Bolzen“). Die Warnung kommt ab 45 s Restzeit.
+
 ## v0.123.1 – 2026-12-04 · Volle Seilbahn gibt einen Rat, den es gibt
 - Ist die Seilbahn auf dem Bergpass voll, rät das Panel nicht mehr zu einem Ausbau (die Seilbahn hat keinen). Es sagt jetzt: „Die Seilbahn trägt nur 2 Lieferungen je Sekunde. Versorge einen Teil der Türme über ein Depot.“ Auch auf Englisch.
 
