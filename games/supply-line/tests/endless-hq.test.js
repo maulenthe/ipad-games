@@ -156,7 +156,7 @@ test('endless bot compares HQ IV and V with a strategy without the new stages', 
     return h && { wave, lives: h.lives, gold: Math.round(h.gold), delivered: h.delivered,
       ready: h.towerTime ? Math.round(100 * h.readyTime / h.towerTime) : null };
   };
-  for (const wave of [30, 40]) t.diagnostic(`W${wave} Kontrolle: ${JSON.stringify(at(baseline, wave))}; HQ: ${JSON.stringify(at(withHq, wave))}`);
+  for (const wave of [30, 40]) t.diagnostic(`W${wave} Kontrolle: ${JSON.stringify(at(baseline, wave))}; HQ IV/V: ${JSON.stringify(at(withHq, wave))}`);
   t.diagnostic(`Standard: W${baseline.wave} (${baseline.phase}, ${Math.round(baseline.time)}s, HQ ${baselineMax}); HQ-Fokus: W${withHq.wave} (${withHq.phase}, ${Math.round(withHq.time)}s); Käufe: ${JSON.stringify(purchases)}; V beobachtet ab W${firstFive}; Reserve: ${JSON.stringify(reserveHistory)}`);
   assert.ok(baseline.wave >= waveCount(baseline), 'baseline must beat the campaign');
   assert.ok(withHq.wave >= waveCount(withHq), 'HQ strategy must beat the campaign');

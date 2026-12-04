@@ -29,7 +29,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-016 auf `codex/sl-c016-hq-v4` nach SLC-021: HQ IV/V vorbereitet. Messingküste W40: 50.663 statt 47.870 Lieferungen, Bereitschaft 92 % statt 91 %; Verlust W46 statt W48. Ursache, Smoke und Sichtprüfung offen.
+- 04.12. · SLC-016 auf `codex/sl-c016-hq-v5`: Messingküsten-Bot verliert nach HQ-IV-Kauf W46 statt W48; ein kostenloser Ausbau ohne Wirkung erreicht W48. Timing des Kaufs bindet Mittel. Balance, Smoke und Sichtprüfung offen.
 
 - 04.12. · SLC-021 auf `codex/sl-c021-v4`: Tagesbefehl mit Menü, Seed, Ergebnis, Serie, Teilen und Migration v28→v29. Gleichstand bevorzugt mehr Sterne und Leben; Spielstand-Rundlauf getestet. Smoke und Sichtprüfung fehlen; Punkte vorläufig 100 je Welle bis SLC-003.
 
@@ -51,7 +51,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/sim/endless.js`, `tests/endless-hq.test.js` (SLC-016, vorbereitet).
+- `src/sim/endless.js`, `tests/endless-hq.test.js`, `tests/endless-hq-analysis.mjs` (SLC-016, vorbereitet).
 
 - `src/sim/daily.js`, `src/daily-ui.js`, `tests/daily.test.js` (SLC-021, vorbereitet).
 
