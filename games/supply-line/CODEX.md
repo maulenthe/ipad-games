@@ -29,7 +29,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-031b auf `codex/sl-c031b-v2`: Saline, Säurewerk, Säurewerfer und Migration v25→v26; Säure-Bot gewinnt Leicht/Normal mit drei Sternen, Küste ist schwerer als Bergpass. Smoke und Sichtprüfung offen. Steigungsmarkierung kräftiger gezeichnet.
+- 04.12. · SLC-031b auf `codex/sl-c031b-v3`: Saline, Säurewerk, Säurewerfer und Migration v25→v26; Säure-Bot gewinnt Leicht/Normal mit drei Sternen, Küste ist schwerer als Bergpass. Smoke und Sichtprüfung offen. Steigungsmarkierung kräftiger gezeichnet.
 
 - 04.12. · SLC-030b auf `codex/sl-c030b-v3`: Steigung und Seilbahn mit Migration und Bot-Test; Smoke, Sichtprüfung und unterschiedliche Biomfarben noch offen.
 

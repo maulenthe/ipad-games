@@ -9,7 +9,7 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
-- 04.12. · SLC-031b auf `codex/sl-c031b-v2`: Säurekette und Migration integriert, Steigungsmarkierung verstärkt; Säure-Bot gewinnt Leicht/Normal mit drei Sternen.
+- 04.12. · SLC-031b auf `codex/sl-c031b-v3`: Säurekette und Migration integriert, Steigungsmarkierung verstärkt; Säure-Bot gewinnt Leicht/Normal mit drei Sternen.
   Smoke und Sichtprüfung offen: Playwright fehlt, Cloud-Browser startete nicht.
 - 04.12. · SLC-030b auf `codex/sl-c030b-v3`: Steigung, Seilbahn, Migration und Bots; auf Normal bleiben mit Seilbahn 5 ♥.
   Sichtprüfung, Smoke und getrennte Biomfarben offen; `render.js` und `theme.js` für Art freigegeben.
