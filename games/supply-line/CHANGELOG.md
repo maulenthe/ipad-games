@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.110.0 – 2026-12-04 · Sperren zeigt, was es bringt
+- **Eine Sperre sagt jetzt, was sie ändert.** Tippe in der Netz-Ansicht auf den Punkt zwischen zwei Depots. Die Meldung nennt das Depot, das frei wird, mit Auslastung vorher und nachher, und den Umweg: „Verbindung gesperrt · HQ 100 % → 70 % · Umweg +1 Depot“.
+- Läuft ein anderes Depot durch die Sperre voll, steht es dabei („Depot dann voll“). Lief über die Verbindung zuletzt nichts, sagt die Meldung das auch. So wird Sperren eine Wahl zwischen kurzem Weg und freiem HQ.
+- Alles auch auf Englisch.
+
 ## v0.109.0 – 2026-12-04 · Karte 6 „Bergpass“ (Codex #94, Probe)
 - **Neue Karte 6 „Bergpass“** (Kapitel II) nach dem Eisenkessel: enge Kehren im Gebirge, Wälder und Rohstoffe liegen weit auseinander. Herausforderung: höchstens 5 Depots.
 - Gebirgskarten haben eine eigene, kühlere Bodenfarbe.

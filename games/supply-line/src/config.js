@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.109.0',
+  version: '0.110.0',
 };
 
 export const CONFIG = {
@@ -318,6 +318,8 @@ export const CONFIG = {
     // Load or unload at another depot in reach, too (not only the nearest). Off: measured 03.12., it makes every bot of
     // maps 1–5 clearly stronger (chain C no longer needed, long run 20 ♥) – the balance of maps 1–5 stays (CEO 21:30).
     detourHomes: false,
+    trafficWindow: 12, // s – lock preview (QA 03.12.): route traffic is averaged over roughly this time ...
+    trafficMin: 0.02, // ... and forgotten below this many tokens per second
     flowSeconds: 1.5, // network view: a link counts as „flowing“ this long after goods ran over it
     linkTapPx: 26, // network view: tap radius (screen px) of the lock chip in the middle of a link
     // QA 2026-12-03: a chip on a building tile slides along its line to the nearest free tile, in this many steps

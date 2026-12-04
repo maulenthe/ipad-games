@@ -47,6 +47,11 @@ export function networkWith(state, extra) {
   return buildNetwork({ buildings: [...state.buildings, extra], netRev: -1, mapId: state.mapId, locks: state.locks });
 }
 
+/** SL-050 (QA 03.12.): network as it would be with other locked links (lock preview, never stored). */
+export function networkWithLocks(state, locks) {
+  return buildNetwork({ buildings: state.buildings, netRev: -1, mapId: state.mapId, locks });
+}
+
 /** SL-050: where the lock chip of a link sits, in tile units (QA 03.12.: off buildings, see linkSpot). */
 export function linkMid(l) {
   if (l.spot) return l.spot;

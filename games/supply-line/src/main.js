@@ -23,6 +23,7 @@ import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, bar
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
+import { lockEffect, linkLockText } from './sim/lockplan.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
@@ -610,8 +611,10 @@ function tapLink(x, y) {
   const w = screenToWorld(cam, x, y);
   const l = linkHit(getNetwork(state).links, w.x / T, w.y / T, CONFIG.logistics.linkTapPx / (T * cam.zoom));
   if (!l) return false;
+  // QA 2026-12-03: the toast says what the lock changes (load before → after, detour), measured before the tap.
+  const effect = lockEffect(state, l.a.id, l.b.id, !l.locked);
   const r = dispatch({ type: 'lockLink', a: l.a.id, b: l.b.id, locked: !l.locked });
-  if (r.ok) ui.showToast(l.locked ? t('Verbindung frei') : t('Verbindung gesperrt – die Träger nehmen einen anderen Weg'));
+  if (r.ok) ui.showToast(linkLockText(effect, !l.locked));
   return true;
 }
 

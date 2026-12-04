@@ -151,7 +151,7 @@ export function send(state, src, dst, g) {
     if (!alt) return false;
     depots = alt.map((id) => net.depotById.get(id));
   }
-  noteFlow(state, depots);
+  noteFlow(state, depots, use);
   for (const d of depots) { d.tokens -= use; d.sent += use; }
   takeFrom(src, g);
   dst.incoming[g] = (dst.incoming[g] ?? 0) + 1;
@@ -174,11 +174,35 @@ export function send(state, src, dst, g) {
 
 // SL-050: links that carried goods lately (view only, not saved): state -> Map(linkKey -> sim time).
 const flows = new WeakMap();
-function noteFlow(state, depots) {
+// SL-050 (QA 03.12.): recent traffic per depot route (view only, not saved): state -> Map(route key -> { ids, rate, at }).
+// rate = tokens per second, an exponential average over CONFIG.logistics.trafficWindow.
+const traffic = new WeakMap();
+function noteFlow(state, depots, use) {
   if (depots.length < 2) return;
   let m = flows.get(state);
   if (!m) { m = new Map(); flows.set(state, m); }
   for (let i = 1; i < depots.length; i++) m.set(linkKey(depots[i - 1].id, depots[i].id), state.time);
+  let r = traffic.get(state);
+  if (!r) { r = new Map(); traffic.set(state, r); }
+  let key = '';
+  for (const d of depots) key += `${d.id}>`;
+  let e = r.get(key);
+  if (!e) { e = { ids: depots.map((d) => d.id), rate: 0, at: state.time }; r.set(key, e); }
+  e.rate = e.rate * Math.exp(-(state.time - e.at) / L.trafficWindow) + use / L.trafficWindow;
+  e.at = state.time;
+}
+
+/** SL-050 (QA 03.12.): depot routes that carried goods lately, [{ ids, rate }] (tokens per second, now). */
+export function routeTraffic(state) {
+  const out = [];
+  const r = traffic.get(state);
+  if (!r) return out;
+  for (const [key, e] of r) {
+    const rate = e.rate * Math.exp(-(state.time - e.at) / L.trafficWindow);
+    if (rate < L.trafficMin) { r.delete(key); continue; }
+    out.push({ ids: e.ids, rate });
+  }
+  return out;
 }
 /** SL-050: true if goods ran over this link within the last `L.flowSeconds` (network view). */
 export function linkFlowing(state, key) {
