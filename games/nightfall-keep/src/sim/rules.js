@@ -72,6 +72,7 @@ export function buildCostOf(state, type) {
 }
 
 export function buildRequirement(state, type) {
+  if (CONFIG.campaigns[state.campaign]?.unlockedBuildings?.includes(type)) return null;
   const feature = CONFIG.buildings[type].requiredFeature;
   if (!feature || state.regions.some((region) => region.owned && region.feature === feature)) return null;
   return 'Erobere zuerst eine Region mit ' + CONFIG.features[feature].name + '.';

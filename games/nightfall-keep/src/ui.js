@@ -150,7 +150,7 @@ export function createUI(root, handlers) {
     const { records, citadelUnlocked } = handlers.sessionInfo();
     showMenuPanel(
       el('h2', {}, 'Kampagne'),
-      el('div', { class: 'campaign-choices' }, ...['short', 'citadel'].map((id) => {
+      el('div', { class: 'campaign-choices' }, ...['graupass', 'short', 'citadel'].map((id) => {
         const choice = CONFIG.campaigns[id];
         const stars = records[id + ':' + chosenDifficulty] ?? 0;
         const locked = id === 'citadel' && !citadelUnlocked;
@@ -528,14 +528,15 @@ export function createUI(root, handlers) {
   }
 
   function openPlacement(state, placement) {
-    const { type, slotId, preview, links = [] } = placement;
+    const { type, slotId, preview, wallLine, links = [] } = placement;
     const def = CONFIG.buildings[type];
     const base = buildCostOf(state,type);
-    const cost = slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor);
+    const cost = wallLine?.cost ?? (slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor));
     const synergy = state.campaign === 'classic' ? null : CONFIG.synergies.bonuses[type];
-    const instruction = def.slot === 'wall' ? 'Ziehe die Vorschau auf eine Straße oder tippe darauf.' : 'Tippe auf einen freien Ort in deinem Reich.';
+    const instruction = def.slot === 'wall' ? 'Ziehe eine Mauer über Straßen oder tippe auf eine Straße.' : 'Tippe auf einen freien Ort in deinem Reich.';
     buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
-      el('p', {}, preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
+      el('p', {}, wallLine ? 'Prüfe den Mauerzug. Ziehe neu, um ihn zu ändern.'
+        : preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
       el('p', { class: 'opt-desc' }, def.desc),
       el('p', { class: 'opt-stat' }, statLine(state, type)),
       ...(synergy ? [el('p', { class: 'opt-stat' }, 'Neben ' + CONFIG.buildings[synergy.neighbor].name

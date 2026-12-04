@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.39.0 · 2026-12-04 · Graupass: erste Belagerung
+
+- Ziehe Mauerzüge über Straßen und bestätige die Kosten. Beschädigte Abschnitte können brechen.
+- Spiele die kurze Graupass-Probe mit Turm, Tor und einer Nacht gegen einen Angriffstrupp.
+
 ## v0.38.2 · 2026-12-04 · Die nächste Burg ist geplant
 
 - Die Planung beschreibt eine Burg in Ringen, Belagerungsgeräte und zehn Karten. Die erste spielbare Probe folgt.

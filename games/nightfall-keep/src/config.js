@@ -3,13 +3,14 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.38.2',
+  version: '0.39.0',
 };
 
 export const CONFIG = {
   placement: {
     edgeMargin: 23, castleMargin: 31, spacing: 58, wallSnap: 36, roadJunctionMargin: 36,
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
+    wallLine: { minLength: 30, maxLength: 360 },
   },
   synergies: {
     distance: 132,
@@ -26,6 +27,10 @@ export const CONFIG = {
   },
   campaigns: {
     short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.', innerConquestLoot: 60 },
+    graupass: { name: 'Graupass · Probe', objective: 'Halte die Mauer eine Nacht.', nights: 1, startingGoldBonus: 50, unlockedBuildings: ['gate'],
+      wave: { dirs: 1, groups: [{ type: 'raider', count: 18, spacing: 0.65 }] },
+      scenery: { cliffOffset: 255, cliffWidth: 145, cliffHeight: 170, cliffColor: '#87918c', snowColor: '#d5dbd0' },
+      layout: { heart: { name: 'Passburg' }, e1: { name: 'Ostklamm' }, w1: { name: 'Graupass' }, nw1: { name: 'Steinpfad' } } },
     citadel: {
       name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der zehnten Nacht auf Stufe 3 aus.',
       targetLevel: 3, targetRegion: 'e1', startingGoldBonus: 20,

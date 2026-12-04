@@ -1,6 +1,7 @@
 // Every player intent goes through applyAction – UI never mutates state directly.
 // Returns { ok: true } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
 import { inspectSite } from './placement.js';
+import { planWallLine } from './wall-line.js';
 import { CONFIG } from '../config.js';
 import { startNight } from './day.js';
 import { buildPaths } from './map.js';
@@ -73,6 +74,12 @@ export function conquestNight(state, regionId) {
   return { paths, wave, rng: preview.rng };
 }
 
+function clearWallLine(state, slot) {
+  for (const id of slot.wallLine?.parts ?? []) {
+    if (state.slots[id]) delete state.slots[id].wallLine;
+  }
+}
+
 function slotFrom(state, id) {
   return Number.isInteger(id) ? state.slots[id] : undefined;
 }
@@ -80,6 +87,18 @@ function slotFrom(state, id) {
 export function applyAction(state, action) {
   if (!action || typeof action !== 'object') return fail('Ungültige Aktion');
   switch (action.type) {
+    case 'buildWallLine': {
+      const plan = planWallLine(state, action.start, action.end);
+      if (plan.reason) return fail(plan.reason);
+      const ids = [];
+      for (const site of plan.sites) {
+        const result = applyAction(state, { type: 'place', building: 'palisade', x: site.x, y: site.y });
+        if (!result.ok) return result;
+        ids.push(result.slot);
+      }
+      for (const id of ids) state.slots[id].wallLine = { start: plan.start, end: plan.end, parts: ids };
+      return { ok: true, slot: ids[0], slots: ids };
+    }
     case 'place': {
       const { site, reason } = inspectSite(state, action.building, action.x, action.y);
       if (reason) return fail(reason);
@@ -110,11 +129,13 @@ export function applyAction(state, action) {
         const moved = { ...site, id: state.slots.length, building };
         state.slots.push(moved);
         slot.building = null;
+        clearWallLine(state, slot);
         state.gold -= cost;
         state.paths = buildPaths(state.regions, state.slots);
         return { ok: true, slot: moved.id };
       }
       state.gold -= cost;
+      clearWallLine(state, slot);
       const dx = site.x - slot.x, dy = site.y - slot.y;
       Object.assign(slot, site);
       for (const troop of state.troops) if (troop.home === slot.id) {
@@ -130,6 +151,7 @@ export function applyAction(state, action) {
       if (!building) return fail('Wähle ein Gebäude.');
       const refund = building.ruined ? 0 : Math.floor(CONFIG.buildings[building.type].cost * CONFIG.placement.refundFactor);
       slot.building = null;
+      clearWallLine(state, slot);
       if (building.type === 'barracks') state.troops = state.troops.filter(troop => troop.home !== slot.id);
       if (slot.kind === 'wall') state.paths = buildPaths(state.regions, state.slots);
       state.gold += refund;

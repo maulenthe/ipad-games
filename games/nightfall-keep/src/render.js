@@ -90,6 +90,19 @@ export function createRenderer(canvas) {
     c.fillRect(statBounds.x, statBounds.y, statBounds.w, statBounds.h);
 
     for (const region of state.regions) paintMeadow(c, region, pal, t);
+    // Graupass: a rocky pass behind the road, entirely Canvas so it works offline.
+    if (state.campaign === 'graupass') {
+      const { cliffOffset, cliffWidth, cliffHeight, cliffColor, snowColor } = CONFIG.campaigns.graupass.scenery;
+      for (const side of [-1, 1]) {
+        const x = side * cliffOffset;
+        c.beginPath(); c.moveTo(x - cliffWidth, -cliffHeight / 2); c.lineTo(x, -cliffHeight * 1.4);
+        c.lineTo(x + cliffWidth, -cliffHeight / 2); c.closePath();
+        c.fillStyle = cliffColor; c.fill();
+        c.beginPath(); c.moveTo(x - cliffWidth * 0.38, -cliffHeight); c.lineTo(x, -cliffHeight * 1.4);
+        c.lineTo(x + cliffWidth * 0.38, -cliffHeight); c.closePath();
+        c.fillStyle = snowColor; c.fill();
+      }
+    }
     // Roads: the road tree (region -> parent) plus the stubs where enemies come from.
     c.lineCap = 'round';
     c.beginPath();
@@ -1137,7 +1150,23 @@ export function createRenderer(canvas) {
       if (view.guiding || s.kind === 'feature' || sel === s) drawSlot(state, s, z, sel === s,
         state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
     }
+    // Draw each intact wall line once behind its defensive road sections.
+    for (const s of state.slots) {
+      const line = s.wallLine;
+      if (!line || !s.building || s.building.ruined || line.parts.some(id => {
+        const b = state.slots[id]?.building; return !b || b.ruined;
+      }) || line.parts.find(id => {
+        const b = state.slots[id]?.building; return b && !b.ruined;
+      }) !== s.id) continue;
+      ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y); ctx.lineTo(line.end.x, line.end.y);
+      ctx.strokeStyle = THEME.painted.groveDay; ctx.lineWidth = 9 / z; ctx.stroke();
+    }
     for (const s of state.slots) drawBuilding(s, now);
+    if (view.placement?.wallLine) {
+      const line = view.placement.wallLine;
+      ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y); ctx.lineTo(line.end.x, line.end.y);
+      ctx.strokeStyle = A.select; ctx.lineWidth = 4 / z; ctx.stroke();
+    }
     const preview = view.placement?.preview;
     if (preview) {
       const { x, y, kind, ux, uy } = preview;

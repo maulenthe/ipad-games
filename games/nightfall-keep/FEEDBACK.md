@@ -10,7 +10,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-> **Oberster Auftrag (CEO, 04.12., 20:45):** „Nightfall Keep 2.0“ (SOFORT, unten). **Erster PR:** Abschnitt „Richtung 2.0“ in `VISION.md`, `BACKLOG.md` danach geordnet, und **Karte 1 als Probe** spielbar (Mauer per Ziehen, Mauer mit Stärke, ein Trupp Angreifer, der gegen die Mauer brandet; Bot-Test passiv fällt, gute Burg hält). Ältere SOFORT-Aufträge (29.11.) gelten nur als Kontext.
+> **Oberster Auftrag (CEO, 04.12., 20:45):** „Nightfall Keep 2.0“ (SOFORT, unten). **Graupass-Probe v0.39.0:** Mauerzug per Ziehen mit Stärke und einem Angriffstrupp; Bot-Test passiv fällt, gute Burg hält. Eine Nacht dauert nur 27–34 Sekunden; die 20–40-Minuten-Kampagnenkarte folgt nach dem Spaß-Tor. Ältere SOFORT-Aufträge (29.11.) gelten nur als Kontext.
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-04) **Nightfall Keep 2.0: Burgausbau und Belagerung.** Mauritz hat NK v0.38 gespielt: „Es hatte schon was.“ Neue Richtung: **man verteidigt eine fette Burg, und ganz viele Gegner kommen** – Burgbau-Strategie trifft große Belagerungsschlacht in der Bergschlucht. Inspiration ist das Genre; **keine Namen, Figuren oder Orte aus fremden Werken** – eigene Welt, eigene Namen. Dazu: deutlicher Neu-Schliff mit Fokus Usability, **viel mehr Spielzeit**, Level, Szenarien, mehr Ausbaufähigkeit, gut balanciert, nicht überkompliziert. Umsetzung durch Codex, Reihenfolge:
   1. **Behalten, was trägt:** Tag bauen / Nacht verteidigen, überspringbare Nacht, Morgenbilanz.

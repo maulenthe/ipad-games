@@ -2,11 +2,12 @@ import { CONFIG } from '../config.js';
 
 export function lastNight(state) {
   if (state.campaign === 'endless') return null;
+  if (CONFIG.campaigns[state.campaign]?.nights) return CONFIG.campaigns[state.campaign].nights;
   return isShortCampaign(state) ? CONFIG.nights.shortCampaign : CONFIG.nights.victoryNight;
 }
 
 export function isShortCampaign(state) {
-  return state.campaign === 'short' || state.campaign === 'citadel';
+  return state.campaign === 'short' || state.campaign === 'citadel' || state.campaign === 'graupass';
 }
 
 export function castleProjectLevel(state) {
