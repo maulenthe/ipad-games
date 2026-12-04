@@ -5,8 +5,8 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12.). Nächste Läufe:
-E2 alle Gegner-Silhouetten, F Effekte und Treffer, G Wetter im Detail, H Kapitel-Titel, Menü und Feldzug-Karte.
+Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40). Nächste Läufe:
+F Effekte, Geschosse und Treffer, G Wetter im Detail, H2 Hauptmenü und Feldzug-Karte.
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Zielbilder für Entwickler (nur Referenz, nicht im Spiel geladen): `assets/ref-tower-crossbow-tiers.png` (D), `assets/ref-living-network.png` (C; Zug und Loren dort in Seitenansicht – im Spiel von oben nach C2, übernimm nur Stufen, Farben und Licht).
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
@@ -161,6 +161,50 @@ Jeder Netz-Gegner zeigt sein Ziel, bevor er es erreicht (die Gegenmaßnahme ist 
 - **Saboteur:** spitzes Dreieck, Spitze in Laufrichtung, 0,56 × 0,44 Felder; vorn eine Zange aus 2 Haken (2 px, Kern-Farbe). Verlässt er den Pfad, zeigt eine gepunktete Linie `#a27bc9` @ 0,5 zu seiner Ziel-Strecke. Am Ziel: Zange schließt 4× je Sekunde, Funken `#ffd36b`; danach „Gekappt“ (C1).
 - **Sappeur:** flacher Halbkreis 0,72 Felder breit (breiter als der Panzerkäfer, gerade Seite vorn), vorn ein Bohrkegel (Dreieck 0,2 Felder) mit 3 Rillen, die 3× je Sekunde durchlaufen. Ziel-Depot: gestrichelter violetter Ring um das Depot, solange er unterwegs ist. Am Depot: Lichtkreis des Depots auf 50 %, Lastbalken grau.
 - **Störsender:** Kreis 0,56 Felder mit senkrechter Antenne (0,3 Felder, Kugel in Kern-Farbe oben). Sendet einen Ring `#a27bc9` von 0 bis zum Wirkradius in 1,4 s, Deckkraft 0,30 → 0; immer nur ein Ring je Sender. **Grenze:** mehr als 4 Störsender im Bild → nur die 4 nächsten zum HQ senden sichtbare Ringe.
+
+### E2. Alle Gegner – Silhouetten (Art, 04.12., 07:40)
+
+**Regel: Die Umrisslinie allein nennt den Gegner.** Farbe ist nur die zweite Hilfe (iPad im Sonnenlicht, Farbschwäche).
+**Prüfung:** Screenshot bei Zoom 1 mit allen Gegnern nebeneinander (`?dev`-Szene), dann alle Formen schwarz füllen. Ein Tester nennt jeden Gegner richtig.
+Befund 04.12. (Kohlental W8, Vorposten W9): Die Läufer-Kolonne ist gut lesbar. Läufer, Schildträger und Heiler sind aber alle „Kreis mit Detail“ – bei Zoom 1 (Körper ≈ 26 px) trennt nur die Farbe.
+**Familien:** Erdgegner warm (Rot, Rost, Bernstein). Netz-Gegner violett (E1). Bosse dunkles Metall mit rotem Auge. Gegner ändern ihre Farbe in keinem Biom (Wiedererkennung).
+Alle Gegner: Kontur `#1a1f1c` 1,5 px (trennt sie auch vom hellen Schneerand in Kapitel III). Schatten wie A, aber nur bei Bossen und Fliegern (sonst zu unruhig in Kolonnen).
+Maße = Außenmaß in Feldern. Farben = bestehende Werte in `THEME.enemies` (bleiben). „Vorn“ = Laufrichtung; der Körper dreht mit der Laufrichtung, das Detail bleibt vorn.
+
+| Gegner | Grundform (eindeutig) | Ein Detail | Bewegung | Grenze |
+|---|---|---|---|---|
+| Läufer | **Kreis** Ø 0,56 | 2 Beinchen hinten (Striche 0,12 lang, 2 px), Kern Ø 0,22 leicht vorn | Beine wechseln 4× je s | – |
+| Schwarm | **Tropfen** 0,34 × 0,26, Spitze hinten | 2 Flügel-Ellipsen 0,14 × 0,08 (`wing`) | Flügel 10× je s | ab 30 Schwärmen im Bild Flügel ruhig |
+| Panzerkäfer | **Halbkreis**, 0,66 breit, Rundung vorn, gerade Seite hinten | 3 Panzerlinien quer (`plate`, 1,5 px), 6 Beinchen | Beine 3× je s | – |
+| Flieger | **Raute** 0,54 × 0,40 | Propeller-Scheibe Ø 0,30 @ 0,3 über dem Körper | Scheibe dreht; Bodenschatten (+0,25 \| +0,30) @ 0,25 zeigt „fliegt über alles“ | – |
+| Schildträger | **Kreis mit Bogen**: Läufer-Körper Ø 0,52 + Schild-Bogen vorn, 120°, 0,10 dick, Abstand 0,04 | Schild in `THEME.shieldRing`, Deckkraft = Anteil der Schild-LP (min. 0,3) | Schild bricht: 4 Splitter in Schildfarbe, 250 ms | – |
+| Heiler | **Quadrat** 0,50 mit Radius 0,12 (neu: nicht mehr Kreis) | grünes Kreuz `#7fbf9a`, 0,26, 3 px | je Heilung ein Ring `#7fbf9a` 0 → Heilradius, 0,6 s, Deckkraft 0,3 → 0 | höchstens 3 Heil-Ringe zugleich im Bild |
+| Koloss (Boss) | **Kuppel** Ø 1,24 | 6 Nieten am Rand, rotes Auge vorn Ø 0,18 mit Schein Ø 0,4 @ 0,2 | Schritt: Skala 1 ↔ 1,03 mit 1,2 Hz | – |
+| Leviathan (Boss) | **Kuppel mit Kamm** Ø 1,56 | Messing-Kamm, 3 Zacken 0,16 hoch, quer zur Laufrichtung; Auge wie Koloss | wie Koloss, 0,9 Hz | – |
+| Saboteur, Sappeur, Störsender | siehe E1 (Dreieck, flacher Halbkreis mit Bohrer, Kreis mit Antenne) | | | |
+
+- **Größen-Leiter (immer gleich):** Schwarm < Läufer ≈ Schildträger ≈ Heiler ≈ Netz-Gegner < Panzerkäfer < Koloss < Leviathan. Größer heißt immer: mehr LP.
+- **Mindestgröße:** Kein Gegner unter 12 px auf dem Bildschirm. Unter Zoom 0,6 entfallen Beine, Flügel und Nieten; Grundform und Farbe bleiben.
+- **Treffer und Tod:** bis Kapitel F gilt „Bewegung (dezent)“ (Blitz 80 ms, 6–8 Zerfall-Teile, 300 ms). Zerfall-Teile zählen ins Unruhe-Budget (A 4).
+- **Lebensbalken:** nur bei Schaden, 0,5 Felder breit, 3 px, 0,12 über dem Körper; Bosse 1,0 Felder breit, 4 px. Füllung `#e5604f`, Grund `#000000` @ 0,5.
+- **Zielbild:** `assets/ref-enemy-silhouettes.png` (bestellt 04.12., nur Referenz, nicht im Spiel geladen). Bei Widerspruch gilt der Text.
+
+### H1. Kapitel in der Kampagne (Art, 04.12., 07:40)
+
+Befund 04.12.: Die Kampagne ist eine schlichte Liste. Kapitel I hat keine Überschrift, Kapitel II nur eine Textzeile. Die drei Kapitel-Titelbilder (`assets/chapter-*.png`, 03.12.) sind fertig, aber nirgends im Spiel.
+**Ziel:** Jedes Kapitel wirkt wie eine eigene Welt, bevor der Spieler die erste Karte antippt.
+
+**Kapitel-Kopf** (DOM in `ui.js`, über den Karten-Karten jedes Kapitels, auch über Kapitel I):
+- Fläche: volle Breite der Liste, **160 px hoch**, Radius wie die Karten-Karten, Rand 1 px `#2c342f`.
+- Bild: das Kapitel-Titelbild als `background-image`, `background-size: cover`, `background-position: 72% 58%` (das Motiv liegt rechts; links ist das Bild leer). Darüber ein Verlauf von links: Panel-Farbe `#161b18` @ 0,95 bei 0 % → @ 0 bei 55 %.
+- Text links, senkrecht mittig, 24 px Innenabstand: Zeile 1 „KAPITEL I“ 12 px, Versalien, Messing `#d4a24c`, Sperrung 0,08 em. Zeile 2 Name 24 px, fett, `#f1ede4` („Kohlerevier“, „Küste und Gebirge“, „Winterfront“). Zeile 3 „★ 4 / 15 · 5 Karten“ 14 px, `#f1ede4` @ 0,7.
+- **Gesperrt:** Bild mit `filter: grayscale(0.6) brightness(0.55)`, Zeile 3 „🔒 Gewinne zuerst Eisenkessel“. Kapitel III ohne Karten: Kopf gesperrt, Zeile 3 „Kommt bald“, keine Karten-Karten darunter.
+- **Laden:** Das Bild lädt erst, wenn die Kampagne öffnet (`loading="lazy"`, je Bild ≈ 2 MB). Fehlt es oder lädt es noch: Fläche in der Boden-Farbe des Bioms (B) mit dem gleichen Verlauf – nie ein leerer oder weißer Kasten.
+- **Grenze:** Der Kopf ist nicht antippbar (keine Aktion, kein Hover). Keine Animation außer einem Einblenden des Bilds in 300 ms.
+
+**Karten-Karte im Biom:** Der Karten-Plan (Vorschaubild links, `THEME.plan`) nimmt für Boden, Wald und Wasser die Biom-Werte (B) der Karte; Pfad, HQ und Tore bleiben wie heute. So sieht man schon in der Liste, dass Karte 7 an der Küste liegt.
+
+**Prüfung:** Screenshot Kampagne 1180 × 820, Deutsch: Kapitel I mit Kopf und Bild ist ohne Scrollen sichtbar, der Kopf von Kapitel II erscheint nach einmal Wischen; kein Text liegt über dem hellen Teil des Bilds.
 
 ## Palette (`src/theme.js`)
 
