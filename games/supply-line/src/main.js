@@ -1,3 +1,4 @@
+import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
 import { ammoComing } from './marks.js';
@@ -1449,6 +1450,7 @@ let availableCache = null;
 // SL-022: a learning stage that opens during play shows its card (not while the tutorial runs,
 // it explains the same step). A new match or a loaded save starts silently.
 let learnKey = null;
+let slopeFlashAt = -Infinity;
 function updateLearn() {
   const head = `${state.seed}|${state.mapId}`;
   const key = `${head}|${Object.keys(state.learned ?? {}).join()}`;
@@ -1458,7 +1460,10 @@ function updateLearn() {
   ui.setLearn({ research: !!learnBlock(state, 'research') });
   if (silent || tutorialActive()) return;
   const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
-  if (stage) ui.showUnlock(stage);
+  if (stage) {
+    if (state.mapId === 'bergpass' && stage.id === 'pass') slopeFlashAt = performance.now() / 1000;
+    ui.showUnlock(stage);
+  }
 }
 
 // Boss waves of the current map (wave numbers), cached per map and plan length.
@@ -2319,6 +2324,7 @@ const loop = createLoop({
       } finally {
         state.carriers = carriers;
       }
+      drawSlopeFlash(netFoeCtx, getMap(state.mapId).slopes, T, slopeFlashStrength(performance.now() / 1000 - slopeFlashAt));
       drawWayCarts(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054: carts and trains (the ways lie under the buildings, render.js)
       drawFactories(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054 slice 2: factory lights and smoke
       drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim()); // SL-052: saboteurs and cut links (camera transform of the frame)

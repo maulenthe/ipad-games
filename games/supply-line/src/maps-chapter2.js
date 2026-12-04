@@ -3,7 +3,7 @@ export const CHAPTER_2 = {
   bergpass: {
     name: 'Bergpass',
     biome: 'mountain',
-    slopes: [[10, 6, 3, 5]], // the supply route from the first forest crosses the mountain
+    slopes: [[13, 2, 4, 22]], // the supply route from the first forest crosses the mountain
     blurb: 'Enge Kehren ziehen sich durch den Pass. Wälder und Rohstoffe liegen weit auseinander.',
     idea: 'Neu: Kehren im Bergpass',
     cols: 40, rows: 26,
@@ -27,10 +27,10 @@ export const CHAPTER_2 = {
         { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13,
         { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
-      challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
+      challenge: { kind: 'maxBuilt', type: 'depot', additionalTypes: ['cableway'], n: 4, plural: 'Depots und Seilbahnen' },
       learn: [{ id: 'pass', opens: [], when: { built: 'crossbow' },
         locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Bergpass', icon: 'depot',
-        text: 'Auf den markierten Steigungen laufen Träger 40 % langsamer.',
+        text: 'Auf Steigungen laufen Träger 40 % langsamer; Verbindungen schaffen 40 % weniger.',
         tipHead: 'So geht’s:', tip: 'Umgehe die Steigung zu Fuß oder baue eine teure Seilbahn mit wenig Durchsatz.' }],
     },
   },
@@ -43,8 +43,8 @@ export const CHAPTER_2_EN = {
     where: { forest: 'right of the HQ', chainB: 'Ore and coal lie beyond the middle bend.',
       chainC: 'The oil well lies far to the right.', chainD: 'Copper lies bottom left. The coil works also needs coal.' },
     wonTip: 'Mountain Pass holds. Your carriers earned their way through.',
-    campaign: { challenge: { plural: 'depots' }, learn: [{ locked: 'Comes with your first crossbow.', title: 'New: Mountain Pass',
-      text: 'Carriers move 40% slower on the marked slopes.',
+    campaign: { challenge: { plural: 'depots and cableways' }, learn: [{ locked: 'Comes with your first crossbow.', title: 'New: Mountain Pass',
+      text: 'Carriers move 40% slower on slopes; links carry 40% less.',
       tipHead: 'How to:', tip: 'Walk around the slope or build a costly cableway with limited throughput.' }] },
   },
 };
@@ -60,7 +60,7 @@ CHAPTER_2.salzkueste = {
   where: { forest: 'rechts vom HQ', chainB: 'Erz liegt südlich, Kohle am kleinen und am großen Ufer.',
     chainC: 'Die Ölquelle liegt an der Küste.', chainD: 'Kupfer liegt links unten. Die Wickelei braucht auch Kohle.' },
   wonTip: 'Die Salzküste hält. Der Wind bringt heute nur Salz, keine Gegner.',
-  campaign: { ...CHAPTER_2.bergpass.campaign, hp: 0.79,
+  campaign: { ...CHAPTER_2.bergpass.campaign, hp: 0.8,
     challenge: { kind: 'maxGateLeak', n: 1 },
     tech: ['doubleShift', 'chainB', 'chainE', 'depot2', 'ammoEff', 'reserve'],
     waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, { wave: 16, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],

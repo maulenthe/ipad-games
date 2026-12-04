@@ -46,7 +46,7 @@ test('a cable segment bypasses the slope; walking still takes longer', () => {
 test('old saves retain moving carriers with no cable segments', () => {
   const s = createState(1, 'bergpass', 'normal', 'campaign');
   s.saveVersion = 24;
-  s.carriers = [{ pts: [9.5, 8, 14.5, 8], d: 0, len: 5, to: -1, good: 'wood' }];
+  s.carriers = [{ pts: [12.5, 8, 17.5, 8], d: 0, len: 5, to: -1, good: 'wood' }];
   const restored = migrate(s);
   assert.equal(restored.saveVersion, SAVE_VERSION);
   assert.deepEqual(restored.carriers[0].cableSegments, []);
@@ -68,7 +68,7 @@ test('delivery uses the cableway and its token limits throughput', () => {
 });
 
 test('a strategy that invests in the cableway can still win on both difficulties', (t) => {
-  const plan = [...LAB_K.slice(0, 30), ['cableway', 10, 6], ...LAB_K.slice(30)];
+  const plan = [...LAB_K.slice(0, 40), ['cableway', 11, 13], ...LAB_K.slice(40)];
   for (const difficulty of ['normal', 'easy']) {
     const s = playBot(plan, { mapId: 'bergpass', rules: 'campaign', difficulty, spend: true });
     assert.equal(s.phase, 'won', `${difficulty}: wave ${s.wave}`);

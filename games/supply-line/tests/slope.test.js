@@ -29,7 +29,7 @@ test('diagonal, boundary and empty movement have stable results', () => {
 test('game simulation slows carriers on Bergpass while other maps stay unchanged', () => {
   for (const [mapId, expected] of [['bergpass', 0.8], ['kohlental', 1]]) {
     const state = createState(1, mapId, 'normal', 'campaign');
-    state.carriers = [{ pts: [9.5, 8, 14.5, 8], d: 0, len: 5, to: -1, good: 'wood' }];
+    state.carriers = [{ pts: [12.5, 8, 17.5, 8], d: 0, len: 5, to: -1, good: 'wood' }];
     stepCarriers(state, 1 / 6);
     near(state.carriers[0].d, expected);
   }
