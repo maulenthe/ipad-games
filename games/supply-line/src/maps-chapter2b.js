@@ -78,7 +78,7 @@ export const CHAPTER_2B = {
         {
           // SL-052 probe: the net enemy of this map.
           id: 'jammer', opens: [], when: { after: 9 }, locked: 'Kommt nach Welle 9.',
-          title: 'Neu: Störsender', icon: 'depot',
+          title: 'Neu: Störsender', icon: 'jammer',
           text: 'Der Störsender läuft den Pfad entlang und macht ein Funkloch. Im violetten Kreis um ihn (3 Felder) stehen deine Träger still.',
           tipHead: 'So geht’s:',
           tip: 'Vor der Welle zeigt die Karte die Wege im Funkloch violett. Führe sie abseits vom Pfad, oder fülle die Magazine vorher: Ein voller Turm hält das Funkloch aus.',
@@ -142,7 +142,7 @@ export const CHAPTER_2B = {
         {
           // SL-052 probe: the first net enemy.
           id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
-          title: 'Neu: Saboteur', icon: 'depot',
+          title: 'Neu: Saboteur', icon: 'saboteur',
           text: 'Der Saboteur greift dein Netz an. Er hält an der ersten Depot-Verbindung nahe am Pfad und kappt sie für 50 s. Ein violetter Ring zeigt vorher, welche.',
           tipHead: 'So geht’s:',
           tip: 'Baue einen Turm dort, wo eine Verbindung den Pfad kreuzt. Der Saboteur steht still, während er arbeitet.',
@@ -150,7 +150,7 @@ export const CHAPTER_2B = {
         {
           // SL-052 probe: the second net enemy.
           id: 'sapper', opens: [], when: { after: 9 }, locked: 'Kommt nach Welle 9.',
-          title: 'Neu: Sappeur', icon: 'depot',
+          title: 'Neu: Sappeur', icon: 'sapper',
           text: 'Der Sappeur bohrt sich zum ersten Depot nahe am Pfad. Danach gibt das Depot 30 s lang nichts weiter. Ein violetter Ring zeigt vorher, welches.',
           tipHead: 'So geht’s:',
           tip: 'Stelle einen Turm neben das Depot: Der Sappeur steht 4 s still, während er bohrt. Depots 3 Felder vom Pfad sind sicher, decken aber weniger.',
@@ -238,7 +238,7 @@ export const CHAPTER_2B = {
         {
           // Probe „Feindlicher Tross“ (04.12.): the card comes before the first wagon (wave 4).
           id: 'convoy', opens: [], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
-          title: 'Probe: Feindlicher Tross', icon: 'crossbow',
+          title: 'Probe: Feindlicher Tross', icon: 'convoy',
           text: 'Auch der Gegner hat Nachschub. Ein langsamer Trosswagen fährt mit manchen Wellen. Er kostet kein ♥. Kommt er durch, hat die nächste Welle +10 % Lebenspunkte. Fällt er, bekommst du Gold und 15 Bolzen ins HQ, und die nächste Welle hat −10 %.',
           tipHead: 'So geht’s:',
           tip: 'Stelle Türme am Pfadende auf „Stärkster“. Dann schießen sie auf den Wagen, aber weniger auf die Läufer.',

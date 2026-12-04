@@ -175,6 +175,19 @@ function enemyIcon(type, size = 26) {
   return c;
 }
 
+/** QA 2026-12-04 (Lernkarte „Neu: Störsender“ showed the depot): a stage card about an enemy shows that enemy's shape. */
+function stageIcon(type, size) {
+  if (CONFIG.buildings[type] || !CONFIG.enemies[type]) return iconCanvas(type, size);
+  const c = el('canvas', { class: 'icon', width: size * 2, height: size * 2 });
+  c.style.width = `${size}px`;
+  c.style.height = `${size}px`;
+  const ctx = c.getContext('2d');
+  ctx.scale(2, 2);
+  // A bit lower and smaller than enemyIcon: the jammer's antenna ball stays inside the canvas.
+  drawEnemyShape(ctx, type, size / 2, size * 0.58, size * 0.3);
+  return c;
+}
+
 const NUM = new Intl.NumberFormat(LOCALE);
 /** German number format: 1.250 – large values compact (12,4 Tsd.). */
 /** Do two screen rectangles { x, y, w, h } overlap (with `gap` px of margin)? */
@@ -1329,7 +1342,7 @@ export function createUI(root, handlers) {
     shownStage = stage;
     renderNext(); // the chip reopens the report without a stale „Weiter ›“
     unlockCard.replaceChildren(
-      el('div', { class: 'unlock-head' }, iconCanvas(stage.icon, 36), el('b', {}, stage.title)),
+      el('div', { class: 'unlock-head' }, stageIcon(stage.icon, 36), el('b', {}, stage.title)),
       el('p', {}, stage.text),
       el('p', { class: 'unlock-tip' }, el('b', {}, `${stage.tipHead} `), stage.tip),
       // Clean-Pass 2026-12-03 (QA): the countdown stands while this card is open (main.js); the wave button
@@ -1341,6 +1354,7 @@ export function createUI(root, handlers) {
     unlockCard.style.animation = 'none';
     void unlockCard.offsetWidth;
     unlockCard.style.animation = '';
+    placeToast(); // a toast already on screen moves above the card
     for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
     updateTabDots();
   }
@@ -1526,7 +1540,8 @@ export function createUI(root, handlers) {
     const h = toast.offsetHeight;
     const T = CONFIG.toast;
     // QA: never over the ✓ button and its price; QA 2026-12-01: never over the build hint with its ammo balance.
-    for (const node of [toolInfo, confirmBtn]) {
+    // QA 2026-12-04 (Lernkarte „Neu: Störsender“ under „Ein Feld ist leer“): never over an open stage card.
+    for (const node of [toolInfo, confirmBtn, unlockCard]) {
       if (node.classList.contains('hidden')) continue;
       const c = node.getBoundingClientRect();
       if (!c.width) continue; // hidden by CSS (tutorial coaching)
