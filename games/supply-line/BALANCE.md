@@ -2,6 +2,21 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-04 – v0.112.0, Kapitel II (Karten 6, 8, 9, 10) × Schwierigkeit, Saboteur
+
+Kampagne, Seeds 1–5 gleich. ♥ = Leicht · Normal · Eisern, „N W14“ = verloren in Welle 14. Ältere Messungen vor dem 03.12. sind entfernt (Git-Verlauf).
+
+| Karte · Bot | Ergebnis | Befund |
+|---|---|---|
+| alle 4 Karten: passiv / Wirtschaft zuerst / Türme zuerst | N W2–4 / N W2–3 / N W3–4 oder Bau scheitert (kein Netz) | Extreme verlieren |
+| 6 Bergpass · `LAB_K` (Kohlental-Bot) · `SOLID` · 70 % der Liste | 30 · 20 · 10 / 30 · N W14 · N W14 / 30 · N W14 · N W14, 20–22 Min. | Hauptbot ohne Verlust, Druck nur in Welle 10 und 14 → `CO_CEO.md` (hp 1,03 oder SLC-030b) |
+| 8 Ausgeschöpft · `MAIN_A` · `STAY_A` · 70 % | 30 · 13 · 3 / N W9 · N W8 · N W8 / 21 · N W13 · N W12, 22–26 Min. | Idee bindet (Bleiben verliert); schwerste Karte von Kapitel II; Verlust schon in Welle 4 (−3 ♥) |
+| 9 Vorposten · `LINK_V` · `LEAN_V` · `SPLIT_V` · 70 % | 30 · 19 · 9 / 30 · 10 · N W12 / 30 · N W15 · N W14 / 30 · 4 · N W15, 22–26 Min. | Verbinden dominiert; 4–5 Schnitte je Partie |
+| 9 Saboteur: ohne / Läufer statt Saboteur / Schnitt 45 · 50 · 60 s / Gold 3 | `LINK_V` Normal 13 / 19 / 19 · 12 · 4 / 15 ♥; `LEAN_V` 8 / 8 / 7 · 7 · 6 / N W13 | Schnitt 30–45 s wirkt nicht, Gold trägt → Auftrag Schnitt 50 s |
+| 10 Hafenfestung · `ALL_H` · `FORT_H` · `THIN_SOUTH_H` · 70 % | 30 · 18 · 8 / 30 · 20 · 10 / 18 · N W10 · N W9 / 30 · 17 · 7, 27–28 Min. | Finale auf Eisern leichter als Eisenkessel (3 ♥); 70 % mit 780–880 Gold Rest gewinnt |
+| 10 `hp` 0,85 → 0,9 / 0,95 / 1,0 | `FORT_H` Eisern 10 → N W10 / 10 / N W10; `ALL_H` Normal 18 → 16 / 5 / 8 | Koloss in Welle 10 (Mitte) entscheidet allein; `hp` ist kein sauberer Hebel, kein Auftrag |
+| Talente (9 oder 15 TP), alle 4 Karten Eisern | 10 · 10 · 10 · 10 ♥ (Ausgeschöpft ohne: 3 ♥) | Talente heben Eisern auf verlustfrei – stark, nicht nötig |
+
 ## 2026-12-03 – SLC-001, Einzelmodifikatoren ab Welle 1
 
 Normal, Seed 1, Hauptbots mit Gold für Ausbauten. Zahlen sind die letzte erreichte Welle einschließlich der Verlustwelle. Bei „Ohne Forschung“ entfallen Aufträge, die neue Forschung brauchen, einschließlich zweier Rohstoffbetriebe außerhalb der Reichweite von Depots der Stufe I auf Eisenkessel.
@@ -85,34 +100,3 @@ Kein neuer Auftrag: kein neuer klarer Befund, und die Vorgabe „Balance nicht �
 | Sparmunition / Kette B gratis früh | Messing 19 · Rost 16 · Eisen 17 ♥ / Messing 19 ♥ | wichtigste Forschungen |
 | FP am Partieende (Labor ab W9–10) | 7 · 62 · 402 · 349 · 265 FP | Überschuss erst in den letzten 2 Wellen |
 
-## 2026-12-02 05:00 – v0.69.10, Kampagne Normal, Seeds 1/2/3/5 (alle gleich)
-
-| Messung (Karten: Kohlental · Messing · Kupfer · Rost · Eisen) | Ergebnis | Befund |
-|---|---|---|
-| passiv / Hauptbot + `spend` | N W3 / S 20 · 15 · 19 · 15 · 13 ♥, 22–27 Min. | Messing 13 → 15 ♥ (v0.69.3) |
-| Hauptbot ohne Ausbau / + `surplus` / + `mixed` (2 Stufen) | S 4 · S 15 · N W14 · N W15 · N W14 / S 20 · 14 · 19 · 15 · 10 / S 17 · N W13 · W10 · W12 · W12 | Ausbau Pflicht, Ausbau vor Neubau verliert |
-| Eisern / Leicht (Nebenbot) | wie Normal / S 30 · 30 · 7 · 6 · 4 ♥ | unverändert |
-| Kohlental Tutorial-Aufbau (2 Armbr., Depot), danach nichts | W1–3 0 ♥, W4 −6 ♥ mit 252 Gold übrig, N W6 | erste Gefahr in W4 (QA-Auftrag) |
-| Tutorial-Aufbau + 1 / + 2 Armbrüste (je 50 Gold) | W1–5 0 ♥ / W1–6 0 ♥ | 1 Armbrust genügt für W4 |
-| Wartungshalle: Hauptbot + „Wartung“ + 2 Hallen (Schnell / Spar) | Messing N W14 / N W14 · Eisen N W13 / S 7 ♥ · Kupfer kein Eisen | Halle schadet (Auftrag) |
-| Gleich, ohne Eisenverbrauch / mit Halle 60 Gold + Forschung 60 FP | wie oben / Messing S 12 / 10 · Eisen S 14 / 17 ♥ (ohne Hallen 13) | Preis ist das Problem |
-| Lagerhaus, Depot III zusätzlich erforscht | keine Änderung auf allen 5 Karten | kein Bot braucht sie |
-
-## 2026-12-02 01:30 – v0.69.3, Messingküste ohne Käfer in Welle 12, Kampagne, Seed 1 (SL-Agent)
-
-| Bot `SOLID_M` | v0.69.2 | v0.69.3 | Befund |
-|---|---|---|---|
-| `spend` / `surplus` / Eisern `surplus` / `OPEN_M` | S 13 / S 2 / N W12 / N W14 | S 15 / S 14 / S 4 ♥ / N W14 | Ausbau lohnt, Mörser bleibt Pflicht |
-
-## 2026-12-02 02:02 – v0.69.2, Kampagne Normal, Seeds 1/2/3/5 (alle gleich)
-
-| Messung (Karten: Kohlental · Messing · Kupfer · Rost · Eisen) | Ergebnis | Befund |
-|---|---|---|
-| passiv / Hauptbot + `spend` | N W3 / S 20 · 13 · 19 · 15 · 13 ♥, 22–28 Min. | unverändert |
-| Hauptbot ohne Ausbau | S 4 · S 13 · N W14 · N W15 · N W14, 551–983 Gold übrig | Ausbau ist Pflicht |
-| Hauptbot + `surplus` (übriges Gold sofort in Ausbau) | S 20 · 2 · 19 · 15 · 10 ♥ | Messing bricht ein (Auftrag) |
-| Hauptbot + `mixed` 0,5 / 1 / 2 Stufen je Turm | Kohlental S; Messing N W12; Kupfer S 19 / N W10 / N W10; Rost S 18 / S 14 / N W12; Eisen S 6 / S 3 / N W12 | Ausbau vor Neubau nur in Maßen |
-| Bauliste fertig nach Welle | 13 · nie · 11 · 11 · 12; Gold am Wellenende 30–170 | Gold bis zur Schlussphase knapp |
-| Kohlental W1–8 ohne Labor: 1 Kette + 4 / 5 / 6 / 8 Armbrüste | bereit in W8: 90 / 72 / 64 / 51 %; mit 6 Armbr. ab W5 83 → 64 % | 1 Kette trägt ca. 5 Armbrüste; QA-Befund ist Lesbarkeit |
-| Eisenkessel Hauptbot W14 / W15 | 10 / 8 von 14 Türmen leer (Armbrüste 367 / 585 s); Stufe 2+2 = 4,3× Bolzen | Ausbau braucht Kette, kein Auftrag |
-| Messing ohne Käfer in W12 (Vorschlag) | `spend` 15 · `surplus` 14 · Eisern `surplus` S 4 ♥ · `OPEN_M` N W14 · ≤ 8 Armbr. S 8 ♥ | Mörser bleibt Pflicht |
