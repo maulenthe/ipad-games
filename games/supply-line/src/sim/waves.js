@@ -1,3 +1,5 @@
+import { distributeEmergencyReserve } from './endless.js';
+import { getNetwork } from './network.js';
 // Wave flow (VISION §3): build phase (countdown, production keeps running) -> wave (spawns)
 // -> bonus -> build phase ... -> victory. Calling a wave early pays bonus gold.
 import { CONFIG } from '../config.js';
@@ -203,6 +205,10 @@ export function startWave(state, early = false) {
   state.phase = 'wave';
   state.waveTime = 0;
   state.spawnQueue = queue;
+  if (state.endless) {
+    const net = getNetwork(state);
+    distributeEmergencyReserve(state, (b, hq) => net.homesOf(b).some(id => net.route(hq.id, id)), def);
+  }
   // Ersatzmagazin (talent): every tower gets its spare shots for this wave.
   const spare = talentAdd(state, 'shots');
   if (spare) for (const b of state.buildings) if (def(b.type).tower) b.spare = spare;

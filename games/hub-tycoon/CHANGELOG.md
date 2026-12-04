@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.45.0 · 2026-12-04 · Flugzeuge nach deinem Plan
+
+- Vergleiche Kauf und Leasing ab dem ersten Flugzeug: Kosten heute und pro Woche sowie den erwarteten Beitrag zur Route.
+- Eine Empfehlung hilft bei der Wahl zwischen freier Kasse und günstigeren laufenden Kosten.
+
 ## v0.44.0 · 2026-12-04 · Netz mit Augenmaß
 
 - Neue Fluggesellschaften verbinden Städte günstiger; ein großes Netz benötigt mehr Geld für den Betrieb.

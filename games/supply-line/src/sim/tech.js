@@ -1,3 +1,4 @@
+import { endlessHqStage, endlessHqUnlock } from './endless.js';
 // Technology tree (VISION §8) and every effect it has on the rules. Other modules ask here
 // instead of reading raw config values, so research applies everywhere consistently.
 import { CONFIG } from '../config.js';
@@ -148,7 +149,8 @@ export function ammoUse(state, base) {
 }
 
 /** Next depot stage of b: { level, radius, throughput, cost, tech } or null at max level. */
-export function nextDepotStage(b) {
+export function nextDepotStage(b, state = null) {
+  if (state?.endless && (b.level ?? 1) >= 3) return endlessHqStage(b);
   const ups = b.outpost ? def('depot').upgrades : def(b.type).upgrades; // SL-056: a Vorposten grows like a depot
   if (!ups) return null;
   const stage = ups[(b.level ?? 1) - 1];
@@ -157,8 +159,18 @@ export function nextDepotStage(b) {
 
 /** { ok } or { ok: false, reason } – whether depot b can be upgraded now (incl. gold). */
 export function checkDepotUpgrade(state, b) {
-  const next = nextDepotStage(b);
+  const next = nextDepotStage(b, state);
   if (!next) return { ok: false, reason: t('Höchste Stufe erreicht'), rule: 'max' };
+  if (next.afterWave != null) {
+    if (!endlessHqUnlock(state, next)) return { ok: false, reason: t('Ab Endlos-Welle {n}', { n: next.afterWave }), rule: 'wave' };
+    if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }) };
+    return { ok: true };
+  }
+  // In endless mode a map that never offered HQ III must still reach the new stages.
+  if (state.endless && b.type === 'hq' && !b.outpost && next.level === 3 && !techAllowed(state, next.tech)) {
+    if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }) };
+    return { ok: true };
+  }
   // Balance 2026-12-02: a campaign map without „Depot III“ stops depots at stage II.
   if (!techAllowed(state, next.tech)) return { ok: false, reason: t('Höchste Stufe auf dieser Karte'), rule: 'max' };
   // rule 'tech' + tech (Erstspieler-Pass 2026-12-03): an advice „… ausbauen“ names the research it still needs.
