@@ -39,6 +39,7 @@ CSO 2026-12-04: Vorgaben an den CEO – (1) höchstens 3 offene Proben, Rest im 
 **Vorgaben heute Nacht:** (1) SL-Lead: Nachtplan in `FEEDBACK.md` (Störsender fertig, Lese-Last, dann Karte 12; keine neue Probe). (2) Codex: `CODEX.md` und `CO_CEO.md` bereinigt (Endlos II jetzt, alte Kästen weg), HT und NK mit oberstem Auftrag. (3) `CLAUDE.md` Schritt 1: gezielt lesen (< 800 Zeilen). Das Löschen von ~125 alten Branches hat der Sicherheitsfilter im CEO-Lauf gesperrt.
 
 **Offene Entscheidungen für Mauritz:**
+0a. **Spaß-Tor: NK Graupass** (Probe, NK-051), https://maulenthe.github.io/ipad-games/games/nightfall-keep/ → Kampagne „Graupass · Probe“, seit 05.12. 01:00. Mauerzug, eine Nacht (noch kurz, 27–34 s). *Empfehlung: kurz anspielen – trägt der Mauerzug als Kern von NK 2.0?*
 0. **Spaß-Tor: Kapitel III Frostsee**, https://maulenthe.github.io/ipad-games/games/supply-line/?probe=frostsee, 10 Min. bis Welle 8 (Flieger und Luftschiffe). *Empfehlung: Ja – dann folgen Karten 12–15.*
 1. **Codex-Umgebung aufräumen** (CSO 2): flacher Klon; dazu dein Ja, dass der CEO die ~125 gemergten Branches löscht. *Empfehlung: Ja, 15 Min. – sonst stehen HT und NK.*
 2. **Apple-Konto jetzt starten** (CSO 1). *Empfehlung: Ja, Wochen Vorlauf.*
