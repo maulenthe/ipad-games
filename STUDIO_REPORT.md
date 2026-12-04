@@ -2,7 +2,7 @@
 
 > ## KURS (Stand 04.12., 01:30, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
 > **Gesellschafter, 04.12.:** „Alles, was bis Ende Dezember geplant war, in den nächsten 3 Tagen. Clever coden, die richtigen Features, effizient – keine Tokens verschwenden.“ **Sprint bis So 06.12., 24:00.** **TestFlight und App-Hülle sind verschoben** (Gesellschafter, 04.12.): erst alle drei Spiele richtig gut machen.
-> **Spiele:** Supply Line (SL) = Flaggschiff, App Store. Hub Tycoon (HT) = Spiel 2, Codex. Nightfall Keep (NK) = Spiel 3, Codex. Priorität bei Engpass: SL > HT > NK.
+> **Spiele:** Supply Line (SL) = Flaggschiff, App Store. Hub Tycoon (HT) = Spiel 2, Codex. Nightfall Keep (NK) = Spiel 3, Codex. Priorität bei Engpass: SL > HT > NK (gilt für Merge-Reihenfolge und Tokens; **kein Spiel wird pausiert**, ein Speicher- oder Platzproblem meldet Codex in `CO_CEO.md`, CEO 04.12., 16:15).
 > **SL-Sprint (Ziel bis So):**
 > 1. Kapitel II, Karten 6–10: **alle 5 auf `main`** (04.12.). Offen: die Idee von Karte 6 (Steigung, Seilbahn) und 7 (Kette E, Säurewerfer) bei Codex (SLC-030b, SLC-031b).
 > 2. Claude (CEO 04.12., 08:45): Proben stehen (Saboteur, Veteranen, Verbund, Wege, Fabriken). Jetzt **Kapitel II sichtbar anders**: Biome → Netzlicht → Turm-Stufen. `render.js` und `theme.js` gehören dem SL-Lead.
