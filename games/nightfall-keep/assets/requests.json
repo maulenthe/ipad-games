@@ -18,12 +18,6 @@
     "background": "transparent"
   },
   {
-    "name": "enemy-shieldbearer",
-    "prompt": "Ein Schildträger als einzelner Gegner in einem Märchenreich, aus schräger Draufsicht wie tower-mage. Kleiner violetter Mantel und ein großer blau-grauer Schild mit heller Kante und einem goldenen Beschlag. Der Schild nimmt die untere Hälfte der Silhouette ein. Klare Lesbarkeit als 40-Pixel-Sprite. Ohne Umgebung, Boden oder Begleitfiguren.",
-    "size": "1024x1024",
-    "background": "transparent"
-  },
-  {
     "name": "enemy-hydra",
     "prompt": "Eine einzelne Schattenhydra mit drei deutlich voneinander getrennten Schlangenköpfen an einem kräftigen violetten Körper. Helle Schuppen am Hals und kupferwarme Augen. Gleiche schräge Draufsicht, Licht und Konturen wie enemy-shieldbearer. Ohne Umgebung und ohne Boden.",
     "size": "1024x1024",
