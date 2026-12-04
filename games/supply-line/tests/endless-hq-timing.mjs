@@ -37,7 +37,9 @@ test('measure whether postponing the optional HQ IV purchase changes survival', 
         if (s.wave === 44 && !checkpoint) {
           const towers = s.buildings.filter(b => CONFIG.buildings[b.type]?.tower);
           const depots = s.buildings.filter(b => CONFIG.buildings[b.type]?.depot && b.type !== 'hq');
-          checkpoint = { ammunition: Object.fromEntries(towers.map(b => { const ammo = CONFIG.buildings[b.type].tower.ammo; return [`${b.type}:${b.col},${b.row}`, { stock: b.input[ammo] ?? 0, incoming: b.incoming[ammo] ?? 0 }]; })), towers: towers.length, tiers: towers.reduce((n, b) => n + (b.ups ?? []).reduce((a, v) => a + v, 0), 0),
+          checkpoint = { shots: s.stats.shots, kills: s.stats.kills, shells: s.shells.length,
+            shotsByType: Object.fromEntries([...new Set(towers.map(b => b.type))].map(type => [type, towers.filter(b => b.type === type).reduce((n, b) => n + b.shots, 0)])),
+            ammunition: Object.fromEntries(towers.map(b => { const ammo = CONFIG.buildings[b.type].tower.ammo; return [`${b.type}:${b.col},${b.row}`, { stock: b.input[ammo] ?? 0, incoming: b.incoming[ammo] ?? 0 }]; })), towers: towers.length, tiers: towers.reduce((n, b) => n + (b.ups ?? []).reduce((a, v) => a + v, 0), 0),
             depots: depots.map(b => `${b.col},${b.row}:${b.level}`), spent: { ...s.stats.spent }, delivered: s.stats.delivered };
         }
       } });

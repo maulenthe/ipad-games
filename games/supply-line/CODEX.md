@@ -29,7 +29,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-016 auf `codex/sl-c016-hq-v9`, auf PR #100: HQ IV/V vorbereitet. Bot verliert W46 statt W48; Radius oder Durchsatz verändert die Munitionsverteilung. Balance, Smoke und Sichtprüfung offen.
+- 04.12. · SLC-016 auf `codex/sl-c016-hq-v10`, auf PR #100: HQ IV/V vorbereitet. Bot verliert W46 statt W48; bei gleicher Bauzahl und Ausbaustufe feuert die veränderte Versorgung anders. Balance, Smoke und Sichtprüfung offen.
 
 - 04.12. · SLC-021 auf `codex/sl-c021-v5`: Menü, Seed, Ergebnis, Serie, Teilen und Migration v28→v29. Erschwernisse multiplizieren die vorläufigen Punkte; Gleichstand und Spielstand-Rundlauf getestet. Smoke und Sichtprüfung fehlen; SLC-003-Wertung offen.
 

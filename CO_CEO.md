@@ -9,8 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
-- 04.12. · SLC-016 auf `codex/sl-c016-hq-v9` auf PR #100 aufgebaut: HQ IV/V und Migration vorbereitet.
-  Bot: W46 statt W48, bei gleichen Bauten andere Munitionsverteilung; Balance und Browserprüfung offen.
+- 04.12. · SLC-016 auf `codex/sl-c016-hq-v10` auf PR #100: HQ IV/V und Migration vorbereitet.
+  W44: gleiche 18 Türme und 72 Ausbauten; bei nur Radius 22.377 statt 22.277 Schüsse, aber Verlust W46 statt W48. Ursache und Browserprüfung offen.
 - 04.12. · SLC-021 auf `codex/sl-c021-v5`: bestehende Punktefaktoren der Erschwernisse wirken jetzt; Guard und 1.329 Tests grün.
   Endgültige SLC-003-Wertung, Smoke und Sichtprüfung offen; kein PR. Cloud-Speicher nahezu voll (55 MB frei).
 - 04.12. · SLC-021: Menü, Tagespartie, Ergebnis und Teilen auf `codex/sl-c021-v4`; Migration v28→v29.
