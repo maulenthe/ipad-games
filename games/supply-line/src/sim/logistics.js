@@ -7,7 +7,7 @@ import { recordMade } from './stats.js';
 import { talentMul } from './talents.js';
 import { takeReserve } from './reserves.js';
 import { getMap } from './map.js';
-import { advanceOnSlopes } from './slope.js';
+import { advanceOnSlopes, slopeRouteCosts } from './slope.js';
 import { waysOn, noteWays } from './ways.js';
 import { bondRequest } from './bonds.js';
 
@@ -146,19 +146,23 @@ export function send(state, src, dst, g, n = 1) {
   if (!route) return false;
   let depots = route.map((id) => net.depotById.get(id));
   const use = 1 / talentMul(state, 'carry'); // Feldbahn: a carrier brings 2 goods, a unit uses half a token
+  const slopes = CONFIG.maps[state.mapId] ? getMap(state.mapId).slopes : [];
+  const point = (b) => ({ ...centerOf(b), type: b.type });
+  const costsFor = (ds) => slopes.length ? slopeRouteCosts(point(src), ds.map(point), point(dst), slopes, L.slopeThroughput, use) : null;
+  let costs = costsFor(depots);
   let ok = true;
-  for (const d of depots) if (d.tokens < use) { d.blocked = 1; ok = false; }
+  for (let i = 0; i < depots.length; i++) if (depots[i].tokens < (costs?.[i] ?? use)) { depots[i].blocked = 1; ok = false; }
   if (!ok) {
-    // SL-050 (Gesellschafter 03.12.): a busy depot on the way – the carrier takes a detour over free depots
-    // (also loading or unloading at another depot in reach), if it is at most `detourMax` depots longer.
     const alt = L.detourMax > 0
       ? net.detour(L.detourHomes ? net.homesOf(src) : [a], L.detourHomes ? net.homesOf(dst) : [z], (d) => d.tokens < use, route.length + L.detourMax)
       : null;
     if (!alt) return false;
     depots = alt.map((id) => net.depotById.get(id));
+    costs = costsFor(depots);
+    if (depots.some((d, i) => d.tokens < (costs?.[i] ?? use))) return false;
   }
   noteFlow(state, depots, use);
-  for (const d of depots) { d.tokens -= use; d.sent += use; }
+  for (let i = 0; i < depots.length; i++) { const cost = costs?.[i] ?? use; depots[i].tokens -= cost; depots[i].sent += cost; }
   n = Math.max(1, Math.min(n, Math.floor(available(src, g))));
   takeFrom(src, g, n);
   dst.incoming[g] = (dst.incoming[g] ?? 0) + n;

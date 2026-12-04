@@ -29,6 +29,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 04.12. · SLC-030c auf `codex/sl-c030c`, auf `codex/sl-c031b-v3`: breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern, Migration v26→v27. Smoke und Sichtprüfung offen.
+
 - 04.12. · SLC-031b auf `codex/sl-c031b-v3`: Saline, Säurewerk, Säurewerfer und Migration v25→v26; Säure-Bot gewinnt Leicht/Normal mit drei Sternen, Küste ist schwerer als Bergpass. Smoke und Sichtprüfung offen. Steigungsmarkierung kräftiger gezeichnet.
 
 - 04.12. · SLC-030b auf `codex/sl-c030b-v3`: Steigung und Seilbahn mit Migration und Bot-Test; Smoke, Sichtprüfung und unterschiedliche Biomfarben noch offen.
@@ -45,6 +47,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 - **CEO 03.12., 19:00: SLC-004 bis SLC-010 gemergt (#91). Nächstes Item ist SLC-014 Feedback mit Markierung, Bild und Nachbau (Wunsch von Mauritz), dann SLC-012 UX-Prüfung, SLC-009, SLC-003, SLC-013.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
+
+- `src/sim/slope.js`, `src/sim/challenge.js`, `src/slopeview.js`, `tests/bergpass-choice.test.js` (SLC-030c).
 
 - `src/sim/corrosion.js`, `src/acidview.js`, `tests/corrosion.test.js`, `tests/acid-chain.test.js`, `src/slopeview.js`, `tests/slopeview.test.js` (SLC-031b, in Arbeit).
 
