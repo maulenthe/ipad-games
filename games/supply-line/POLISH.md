@@ -8,6 +8,8 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 04.12.) **Lernkarte „Neu: Störsender“ wird vom Toast „Ein Feld ist leer: Holz …“ verdeckt** (Karte 8, Bauphase vor Welle 10, Deutsch, v0.138.0). Dritter Fall nach „Bergpass“ und „Veteranen“. – Regel: Solange eine Lernkarte offen ist, warten Toasts oder stehen oben.
+- [ ] (QA, 04.12.) **Lernkarte „Neu: Störsender“ zeigt das Depot-Rad als Symbol**, nicht die Störsender-Form (Kreis mit Antenne) (Karte 8, v0.138.0). – Symbol des Gegners aus `netfoe-theme.js` verwenden.
 - [ ] (QA, 04.12.) **Englisch: „1 enemies left“** in der Leiste während der Welle (Hafenfestung W10, v0.126.1). – Einzahl: „1 enemy left“ (Text `{n} Gegner übrig` mit eigener Form für 1).
 - [ ] (QA, 04.12.) **Wellen-Vorschau abgeschnitten: „× Munition fe…“** (Hafenfestung W10, Deutsch, 1180 × 820, v0.126.1). – Kürzeres Wort („Munition knapp“) oder Boss-Zeichen und Warnung in 2 Zeilen.
 - [ ] (QA, 04.12.) **Forschung, geschlossene Seite einer Weiche:** Die Karte sagt nur „Weiche: andere Wahl“ („Switch: other choice“). Der Spieler sieht nicht, wofür er sich entschieden hat. – Die gewählte Seite nennen: „Weiche: du hast „Fließband“ gewählt“.
