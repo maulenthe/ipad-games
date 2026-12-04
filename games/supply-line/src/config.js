@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.139.0',
+  version: '0.139.1',
 };
 
 export const CONFIG = {
@@ -889,7 +889,11 @@ export const CONFIG = {
   // QA 2026-12-01: a missing link of the ammo chain („Holz fehlt“) – warning, tower panel, wave report, defeat.
   // neuter: building types with „ein/das“ (all others „eine/die“); plural: goods with „fehlen“.
   missingLink: { neuter: ['sawmill', 'flakworks'], plural: ['bolts', 'grenades', 'coils'],
-    terrain: { forest: 'einem Waldfeld', ore: 'einem Erzfeld', coal: 'einem Kohlefeld', oil: 'einem Ölfeld', copper: 'einem Kupferfeld' } },
+    terrain: { forest: 'einem Waldfeld', ore: 'einem Erzfeld', coal: 'einem Kohlefeld', oil: 'einem Ölfeld', copper: 'einem Kupferfeld' },
+    // QA 2026-12-04 (map 8): the end screen names the worked-out fields as a whole sentence.
+    emptyFields: { forest: 'Die Wälder an deinem Netz sind leer.', ore: 'Die Erzfelder an deinem Netz sind leer.',
+      coal: 'Die Kohlefelder an deinem Netz sind leer.', oil: 'Die Ölfelder an deinem Netz sind leer.',
+      copper: 'Die Kupferfelder an deinem Netz sind leer.', other: 'Die Felder an deinem Netz sind leer.' } },
 
   // SL-041: nearShare – a dry tower within this share of its node's radius gets „Baue das HQ aus“, not a new depot.
   dryWarning: { hqStock: 10, minDry: 3, slowDry: 8, nearShare: 0.6,

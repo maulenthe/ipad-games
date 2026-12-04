@@ -60,6 +60,7 @@ import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
+import { radioHole } from './sim/jammer.js';
 import { techDelta } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, dryStep } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
@@ -587,6 +588,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (typeof id === 'string' && id.startsWith('link:')) { showLink(id.slice(5)); return; }
     if (id === 'gap:') { fixGap(null); return; }
     if (id === 'convoy:') { showConvoy(); return; }
+    if (id === 'jammer:') { showJammer(); return; }
     const b = state.buildings.find((x) => x.id === id);
     if (!b) return;
     tool = null;
@@ -1052,9 +1054,10 @@ function infoModel() {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
     // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
     if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
+    if (feed?.kind === 'radio') status = [t('Funkloch'), 'warn']; // QA 2026-12-04: the ammo does not come, a jammer holds it
     // Netz verständlich Teil 3: before the tower runs dry it says how long its ammo lasts.
     const left = kind === 'tower' ? soonOf(b.id) : null;
-    if (left !== null) status = [t('Reicht noch ~{n} s', { n: left }), 'warn']; // EN ≤ 14 characters (panel head)
+    if (left !== null && feed?.kind !== 'radio') status = [t('Reicht noch ~{n} s', { n: left }), 'warn']; // EN ≤ 14 characters (panel head)
     // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): the red bar names the missing input – the state says it once in short
     // (STATUS_TEXT.processor.noInput „Wartet auf Nachschub“).
     if (kind === 'tower') {
@@ -1117,7 +1120,7 @@ function infoModel() {
   // (towers keep „Ursache zeigen ›“ and their warning). The button leads to the place of the step (fixCause).
   const fs = !gt && feed?.step && kind !== 'tower' ? { step: feed.step, act: feed.act } : null;
   return {
-    id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) : false,
+    id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
     gap: gt ? { step: gt.step, act: gt.act } : fs,
     refund: d.fixed ? null : refundFor(b, state),
   };
@@ -1360,6 +1363,7 @@ function fixCause(id) {
   const target = b && getNetwork(state).online(b) ? feedCause(state, b)?.target : null;
   if (!target) { fixGap(id); return; }
   if (target.gap != null) { fixGap(target.gap); return; }
+  if (target.jammer) { showJammer(); return; }
   if (target.tool) {
     if (!isAvailable(state, target.tool)) return;
     // Not researched yet: research opens at its node (the step names the maker, the tree says what it costs).
@@ -1394,10 +1398,12 @@ function fixGap(id) {
  */
 let soon = [];
 let soonAt = -1;
+let hole = null; // QA 2026-12-04: carriers to dry or soon-dry towers that stand in a radio hole (radioHole)
 function updateSoon(now) {
   if (now - soonAt < 0.25) return;
   soonAt = now;
   soon = [];
+  hole = null;
   if (state.phase !== 'wave') return;
   const A = CONFIG.ammoSoon;
   for (const b of state.buildings) {
@@ -1407,6 +1413,27 @@ function updateSoon(now) {
     if (secs !== null) soon.push({ id: b.id, secs });
   }
   soon.sort((a, z) => a.secs - z.secs || a.id - z.id);
+  const ids = soon.map((x) => x.id);
+  for (const b of state.buildings) if (def(b.type).tower && (b.status === 'noAmmo' || b.status === 'lowAmmo')) ids.push(b.id);
+  hole = ids.length ? radioHole(state, ids) : null;
+}
+
+/**
+ * QA 2026-12-04 (Probe Störsender): a jammer holds the carriers of thirsty towers – that is the one cause on the map,
+ * not „Baue ein Depot“. „Zeigen ›“ glides to the jammer that holds most of them.
+ */
+function radioLine() {
+  if (!hole) return null;
+  return { kind: 'warn', id: 'radio', focus: 'jammer:', text: t('Störsender hält {n} Träger an', { n: hole.count }),
+    act: t('Wege abseits vom Pfad fahren weiter.') };
+}
+
+function showJammer() {
+  const h = radioHole(state) ?? hole;
+  if (!h) return;
+  tool = null;
+  ghost = null;
+  glideTo({ x: h.x * T, y: h.y * T, zoom: cam.zoom });
 }
 function soonOf(id) {
   return soon.find((x) => x.id === id)?.secs ?? null;
@@ -1438,7 +1465,7 @@ function updateBanner(bossAlive) {
   // QA-Spaß 04.12. (Probe Saboteur, Note 6): a cut link and the saboteurs' next target get the line with „Zeigen ›“.
   if (!model || model.kind === 'tip') model = sabotageAlert() ?? model;
   // Netz verständlich (Gesellschafter 03.12.): a building without a route to the HQ, then ammo that runs out soon.
-  if (!model || model.kind === 'tip') model = gapLine() ?? soonLine() ?? model;
+  if (!model || model.kind === 'tip') model = gapLine() ?? radioLine() ?? soonLine() ?? model;
   if (!model || model.kind === 'tip') model = convoyAlert() ?? model; // Probe Tross: after the own supply
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
   // (an open tower panel still shows it under „Munition“).
@@ -1920,7 +1947,10 @@ function goToStep(target) {
  * that stand empty now (their marks stand on the map).
  */
 function showCause() {
+  const sel = state.buildings.find((x) => x.id === selectedId);
   selectedId = null;
+  // QA 2026-12-04: a tower in a radio hole shows the jammer, not the dry towers.
+  if (state.phase === 'wave' && sel && feedCause(state, sel)?.kind === 'radio') { showJammer(); return; }
   if (state.phase === 'build') { ui.openPreview(); showDryTowers(); return; }
   const list = state.buildings.filter((b) => def(b.type).tower && b.status === 'noAmmo').map((b) => ({ id: b.id }));
   if (list.length) frameTowers(list, null);

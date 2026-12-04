@@ -313,8 +313,11 @@ export function linkAdvice(link) {
   const lack = L.plural.includes(link.good) ? t('{good} fehlen', { good }) : t('{good} fehlt', { good });
   if (link.depleted) {
     // SL-055 map 8: the field under the extractors is worked out – the next field, not a depot, is the step.
+    // QA 2026-12-04: none + build make a whole sentence on the end screen (breach.js), never „undefined“.
     return {
       lack,
+      none: L.emptyFields[d.terrain] ?? L.emptyFields.other,
+      build: t('Reiß die leeren Werke ab und baue auf dem nächsten Feld neu.'),
       act: neuter ? t('Baue ein {short} auf neuem Feld', { short }) : t('Baue eine {short} auf neuem Feld', { short }),
       text: t('{lack}: Das Feld ist leer. Reiß das leere Werk ab und baue auf dem nächsten Feld.', { lack }),
     };

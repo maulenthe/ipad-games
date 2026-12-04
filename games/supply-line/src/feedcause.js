@@ -9,6 +9,7 @@ import { capOf } from './sim/tech.js';
 import { missingLink, linkAdvice } from './sim/supply.js';
 import { cutOnWay } from './sim/sabotage.js';
 import { jamOnWay } from './sim/sapper.js';
+import { radioHole } from './sim/jammer.js';
 import { supplyRoute, supplyText, starving, nodeStep } from './netplan.js';
 
 /** True when building b can hand out good g now (HQ stock or a maker's output). */
@@ -96,6 +97,16 @@ export function feedCause(state, b) {
     out.row = [t('Engpass'), t('Depot lahm · noch {n} s', { n }), icons, 'warn'];
     out.step = t('Ein Sappeur hat ein Depot auf dem Weg lahmgelegt. In {n} s arbeitet es wieder.', { n });
     out.target = { id: jam.depot.id };
+    return out;
+  }
+  // QA 2026-12-04 (Probe Störsender): carriers to this building stand in a radio hole – that is the cause, not a depot.
+  const hole = hungry || src?.bottleneck || d.tower ? radioHole(state, [b.id]) : null;
+  if (hole) {
+    out.kind = 'radio';
+    out.row = [t('Engpass'), t('Funkloch · {n} Träger stehen', { n: hole.count }), icons, 'warn'];
+    out.step = t('Ein Störsender hält die Träger an. Fällt er oder zieht er weiter, fahren sie wieder.');
+    out.act = t('Zeigen ›');
+    out.target = { jammer: { x: hole.x, y: hole.y } };
     return out;
   }
   if (!route.src || hungry) {

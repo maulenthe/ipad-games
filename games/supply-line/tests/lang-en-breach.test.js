@@ -97,3 +97,18 @@ test('breach.js builds no German text by hand', () => {
   const hits = [...body.matchAll(/(?<!\bt\()['`]([A-ZÄÖÜ][^'`$]{2,})['`]/g)].map((m) => m[1]).filter((x) => GERMAN.test(x));
   assert.deepEqual(hits, []);
 });
+
+test('QA 2026-12-04: empty forests on Ausgeschöpft → English whole sentences, no „undefined“', () => {
+  const s = camp('ausgeschoepft');
+  const hq = s.buildings.find((b) => b.type === 'hq');
+  const saw = makeBuilding(s, 'sawmill', hq.col + 3, hq.row + 3);
+  saw.status = 'depleted';
+  s.buildings.push(saw, makeBuilding(s, 'boltshop', hq.col - 3, hq.row));
+  tower(s, hq.col + 2, hq.row, 'noAmmo').ammo = 0;
+  s.netRev = (s.netRev ?? 0) + 1;
+  s.lives = 0;
+  const r = breachReport(s);
+  assert.doesNotMatch(r.text, /undefined/);
+  assert.match(r.text, /^The forests at your network are empty\. .*Tear down the empty works/);
+  english(r);
+});

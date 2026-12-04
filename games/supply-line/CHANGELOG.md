@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.139.1 – 2026-12-04 · Fehler: Endfenster und Funkloch
+- **Endfenster ohne „undefined“:** Verlierst du, weil die Felder an deinem Netz leer sind, sagt das Endfenster jetzt ganze Sätze: „Die Wälder an deinem Netz sind leer. Deine Armbrüste hatten keine Bolzen, denn Holz fehlt. Reiß die leeren Werke ab und baue auf dem nächsten Feld neu.“ (Deutsch und Englisch).
+- **Funkloch als Ursache:** Hält ein Störsender die Träger zu deinen Türmen an, sagt die Zeile auf der Karte „Störsender hält 12 Träger an“ statt „Baue ein Depot“. „Zeigen ›“ springt zum Störsender. Das Turm-Panel zeigt „Funkloch“ und die Zeile „Funkloch · N Träger stehen“.
 ## v0.139.0 – 2026-12-04 · Probe: Kapitel III beginnt – Frostsee mit Kette F und Flak
 - **Neue Karte 11 „Frostsee“, die erste Karte von Kapitel III „Winterfront“.** Schnee bei Nacht, ein gefrorener See zwischen den Pfaden. Du schaltest sie mit einem Sieg auf der Hafenfestung frei.
 - **Angriff aus der Luft:** Flieger kommen in dichten Schwärmen, ab Welle 6 auch Luftschiffe. Ein Luftschiff ist langsam, hat Panzerung 3 und kostet 2 Leben. Mörser treffen es nicht.

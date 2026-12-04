@@ -6,6 +6,7 @@
 // No state of its own: the jammers are the living enemies, a carrier only remembers that it was slowed (k.jm, view and
 // statistics, optional field – no migration).
 import { CONFIG } from '../config.js';
+import { carrierPos } from './logistics.js';
 
 /**
  * Positions and squared ranges of the living jammers as a flat array [x, y, r², x, y, r², …] (reused buffer), or null
@@ -39,4 +40,30 @@ export function noteJammed(state, k) {
   if (k.jm) return;
   k.jm = true;
   state.stats.jammed = (state.stats.jammed ?? 0) + 1;
+}
+
+const holePt = { x: 0, y: 0 };
+/**
+ * QA 2026-12-04 (Ausgeschöpft W10): the radio hole as the cause of a dry tower. Carriers that stand in the range of a
+ * jammer right now and carry to one of `ids` (array of building ids; null = every building).
+ * Returns { count, x, y } (x, y = the jammer that holds most of them) or null.
+ */
+export function radioHole(state, ids = null) {
+  const spots = jammerSpots(state);
+  if (!spots || !state.carriers.length) return null;
+  const hold = new Array(spots.length / 3).fill(0);
+  let count = 0;
+  for (const k of state.carriers) {
+    if (ids && !ids.includes(k.to)) continue;
+    carrierPos(k, holePt);
+    for (let i = 0; i < spots.length; i += 3) {
+      const dx = holePt.x - spots[i];
+      const dy = holePt.y - spots[i + 1];
+      if (dx * dx + dy * dy <= spots[i + 2]) { hold[i / 3]++; count++; break; }
+    }
+  }
+  if (!count) return null;
+  let best = 0;
+  for (let j = 1; j < hold.length; j++) if (hold[j] > hold[best]) best = j;
+  return { count, x: spots[best * 3], y: spots[best * 3 + 1] };
 }

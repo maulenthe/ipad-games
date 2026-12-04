@@ -206,7 +206,10 @@ export const EN = {
     breach: { plural: { crossbow: 'crossbows', mortar: 'mortars', flamer: 'flamethrowers', tesla: 'tesla coils' },
       slowFix: 'Build a depot near the empty towers.' },
     front: { dative: { crossbow: 'crossbows', mortar: 'mortars', flamer: 'flamethrowers', tesla: 'tesla coils' } },
-    missingLink: { terrain: { forest: 'a forest tile', ore: 'an ore tile', coal: 'a coal tile', oil: 'an oil tile', copper: 'a copper tile' } },
+    missingLink: { terrain: { forest: 'a forest tile', ore: 'an ore tile', coal: 'a coal tile', oil: 'an oil tile', copper: 'a copper tile' },
+      emptyFields: { forest: 'The forests at your network are empty.', ore: 'The ore fields at your network are empty.',
+        coal: 'The coal fields at your network are empty.', oil: 'The oil fields at your network are empty.',
+        copper: 'The copper fields at your network are empty.', other: 'The fields at your network are empty.' } },
     // Counter advice (sim/stats.js counterTip, counterShort): same order and options as CONFIG.stats.counters.
     stats: {
       idleResearch: '{fp} RP lay unused: open “Research” and research e.g. “{node}”.',
@@ -644,6 +647,7 @@ export const EN = {
     // SL-055 map 8: finite fields
     'Baue ein {short} auf neuem Feld': 'Build a {short} on a new field',
     'Baue eine {short} auf neuem Feld': 'Build a {short} on a new field',
+    'Reiß die leeren Werke ab und baue auf dem nächsten Feld neu.': 'Tear down the empty works and build again on the next field.',
     '{lack}: Das Feld ist leer. Reiß das leere Werk ab und baue auf dem nächsten Feld.': '{lack}: the field is empty. Tear down the empty works and build on the next field.',
     'Vorrat': 'Reserve',
     'Feld leer': 'Field empty',
@@ -1043,6 +1047,11 @@ export const EN = {
     'Ein Turm an der Kreuzung stoppt Saboteure.': 'A tower at the crossing stops saboteurs.',
     // SL-052 Sappeur (probe)
     'Depot lahm · noch {n} s': 'Depot jammed · {n} s left',
+    'Funkloch · {n} Träger stehen': 'Radio hole · {n} carriers stopped',
+    'Ein Störsender hält die Träger an. Fällt er oder zieht er weiter, fahren sie wieder.': 'A jammer holds the carriers. When it falls or moves on, they drive again.',
+    'Funkloch': 'Radio hole',
+    'Störsender hält {n} Träger an': 'Jammer holds {n} carriers',
+    'Wege abseits vom Pfad fahren weiter.': 'Ways away from the path keep moving.',
     'Ein Turm am Depot stoppt Sappeure.': 'A tower at the depot stops sappers.',
     'Sappeure in Welle {w}': 'Sappers in wave {w}',
     'Ein Turm am Depot stoppt sie.': 'A tower at the depot stops them.',
