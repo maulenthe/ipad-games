@@ -66,6 +66,9 @@ const WINTER_ART = {
   // Map 12 „Eisgang“ after the thaw: open water (the colour of the ice hole) with drifting floes (share of the tiles);
   // before it, every link over the ice: a pale dashed line with a crack mark (screen px).
   open: { water: '#132a33', mark: 'rgba(143,195,224,0.3)', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },
+  // Map 13 „Gletscher“: the slope as a glacier – pale ice tint, crevasses (2 × 2 blocks, length in tiles), snow edge.
+  glacier: { fill: '#a9c4d6', alpha: 0.16, crack: 'rgba(19,42,51,0.7)', crackLight: 'rgba(223,230,238,0.25)', share: 0.55,
+    len: [0.7, 1.3], edge: 0.12, edgeA: 0.5 },
   thaw: { line: '#c9e2f2', alpha: 0.75, width: 2.5, dash: 5, mark: 7, crack: '#132a33', ring: '#8fc3e0' },
   hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
   // B3.4: snowed-in train (landmark), snow fences, snowfall (screen px; at most 80 flakes, opacity ≤ 0.45)

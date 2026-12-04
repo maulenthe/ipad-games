@@ -1569,7 +1569,7 @@ function updateLearn() {
   if (silent || tutorialActive()) return;
   const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
   if (stage) {
-    if (state.mapId === 'bergpass' && stage.id === 'pass') slopeFlashAt = performance.now() / 1000;
+    if (stage.slopeFlash || (state.mapId === 'bergpass' && stage.id === 'pass')) slopeFlashAt = performance.now() / 1000;
     ui.showUnlock(stage);
   }
 }
