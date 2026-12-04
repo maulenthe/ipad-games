@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.115.0',
+  version: '0.115.1',
 };
 
 export const CONFIG = {
@@ -907,6 +907,7 @@ export const CONFIG = {
     save: { export: 'Exportieren', import: 'Importieren' },
     back: 'Zurück',
     devParam: 'dev',
+    netPeek: 3, // QA-Spaß 04.12. (Saboteur): seconds the network view stays on after „Zeigen ›“ at a link
     probeParam: 'probe', // Spaß-Tor: ?probe=<map id> starts a probe map directly, also before the campaign opens it
   },
   // Art 2026-12-03 (Clean-Pass Marke): one sign for app icon, splash, boot screen and main menu.

@@ -10,7 +10,8 @@ import { factoryView } from './factoryview.js';
 import { offeredDepth } from './techview.js';
 import { applyAction, refundFor } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
-import { getNetwork, def, depotStats, centerOf, netRadius, linkHit } from './sim/network.js';
+import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
+import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed } from './sim/tech.js';
@@ -73,6 +74,7 @@ let prevPhase = state.phase;
 let endShown = false;
 let endRecord = null; // record badge of the finished match (meta.best survives "Neue Partie")
 let netOverlay = false;
+let netPeekUntil = 0; // QA-Spaß 04.12. (Saboteur): „Zeigen ›“ at a link shows the network view for a moment
 let linkHintShown = false; // SL-050: the lock hint of the network view, once per visit
 let devOn = false; // developer overlay (menu)
 const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
@@ -554,6 +556,7 @@ const ui = createUI(document.getElementById('ui'), {
   /** Art 2026-11-30: tap on the warning line – the camera shows the tower, its panel gives the advice. */
   // Also the wave report: „Zeigen ›“ at the bottleneck goes to the tower that stood empty longest.
   onAlertTap(id) {
+    if (typeof id === 'string' && id.startsWith('link:')) { showLink(id.slice(5)); return; }
     const b = state.buildings.find((x) => x.id === id);
     if (!b) return;
     tool = null;
@@ -1173,6 +1176,49 @@ function leaveRouteView() {
  * stands in its panel under „Munition“; a warning about another tower stays on the map.
  */
 let quietUntil = 0; // QA 2026-12-03: no build tempo note before this time (the endless toast stays readable)
+/**
+ * QA-Spaß 04.12. (Probe Saboteur): during a cut the line says how long the link carries nothing; in the build phase
+ * before a wave with saboteurs it says that they aim at a link. „Zeigen ›“ (focus `link:<key>`) glides there.
+ */
+/** QA-Spaß 04.12.: glide to a depot link and show the network view for CONFIG.settings.netPeek seconds. */
+function showLink(key) {
+  const l = getNetwork(state).links.find((x) => x.key === key);
+  if (!l) return;
+  tool = null;
+  ghost = null;
+  const m = linkMid(l);
+  glideTo({ x: m.x * T, y: m.y * T, zoom: cam.zoom });
+  netPeekUntil = performance.now() + CONFIG.settings.netPeek * 1000;
+}
+
+let threatMemo = { key: '', threat: null }; // the path scan runs again only when the network or the wave changed
+
+/** Key of the link the next wave's saboteurs aim at, in the build phase (netfoes.js rings it), else null. */
+function threatAim() {
+  if (state.phase !== 'build' || threatMemo.key !== `${state.mapId}|${state.wave}|${state.netRev}`) return null;
+  return threatMemo.threat?.link?.key ?? null;
+}
+
+function sabotageAlert() {
+  const cut = worstCut(state);
+  if (cut) {
+    return { kind: 'warn', id: 'cut', focus: `link:${cut.link.key}`,
+      text: t('Verbindung gekappt · noch {n} s', { n: Math.ceil(cut.left) }),
+      act: t('Ein Turm an der Kreuzung stoppt Saboteure.') };
+  }
+  if (state.phase !== 'build' || state.wave >= waveCount(state)) return null;
+  const key = `${state.mapId}|${state.wave}|${state.netRev}`;
+  if (threatMemo.key !== key) {
+    const piers = getMap(state.mapId).piers;
+    threatMemo = { key, threat: sabotageThreat(state, wavePreview(state.wave + 1, piers ? piers.length : 1, state)) };
+  }
+  const threat = threatMemo.threat;
+  if (!threat?.link) return null;
+  return { kind: 'warn', id: 'sabotage', focus: `link:${threat.link.key}`,
+    text: t('Saboteure in Welle {w}', { w: state.wave + 1 }),
+    act: t('Ein Turm an ihrem Ziel stoppt sie.') };
+}
+
 function updateBanner(bossAlive) {
   let model = bannerFor(state, {
     // QA 2026-11-30: no tip while a card (wave report, stage card) is open – one message after the other.
@@ -1184,6 +1230,8 @@ function updateBanner(bossAlive) {
   // UX-Pass U3 (one diagnosis, one place): no line for empty towers, a breaking front with its state only (mapAlert).
   // The tower panel shows the own state with „Ursache zeigen ›“, the wave preview names the cause.
   model = mapAlert(model);
+  // QA-Spaß 04.12. (Probe Saboteur, Note 6): a cut link and the saboteurs' next target get the line with „Zeigen ›“.
+  if (!model || model.kind === 'tip') model = sabotageAlert() ?? model;
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
   // (an open tower panel still shows it under „Munition“).
   if (model && model.kind !== 'tip' && tutorialActive()) model = null;
@@ -2064,8 +2112,8 @@ const loop = createLoop({
     toolFit();
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, time: show.time, now: performance.now() / 1000 });
     else {
-      renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
-      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-052: saboteurs and cut links (camera transform of the frame)
+      renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay || performance.now() < netPeekUntil, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
+      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim()); // SL-052: saboteurs and cut links (camera transform of the frame)
       drawBonds(netFoeCtx, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
       drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)
     }

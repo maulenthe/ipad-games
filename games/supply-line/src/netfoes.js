@@ -40,16 +40,18 @@ function targetOf(state, e) {
  * Draws cut links and saboteur marks. ctx carries the camera transform of the frame (render.js draw), T = tile px,
  * zoom = camera zoom (screen-size lines), now = wall clock seconds (animation only).
  */
-export function drawNetFoes(ctx, state, T, zoom, now) {
+export function drawNetFoes(ctx, state, T, zoom, now, aimKey = null) {
   const cuts = state.cuts;
   let any = false;
   for (const k in cuts) { any = true; break; }
   let foes = false;
   for (const e of state.enemies) if (e.hp > 0 && CONFIG.enemies[e.type]?.saboteur) { foes = true; break; }
-  if (!any && !foes) return;
+  if (!any && !foes && !aimKey) return;
   const px = 1 / zoom;
   const net = getNetwork(state);
   ctx.save();
+  // QA-Spaß 04.12.: in the build phase the next saboteurs' target link gets the violet ring already (ART.md E1).
+  if (aimKey) { const l = net.links.find((x) => x.key === aimKey); if (l) drawAim(ctx, linkMid(l), T, px, now); }
   if (any) for (const l of net.links) if (l.cut) drawCut(ctx, state, l, T, px, now);
   if (foes) {
     for (const e of state.enemies) {
@@ -58,6 +60,18 @@ export function drawNetFoes(ctx, state, T, zoom, now) {
     }
   }
   ctx.restore();
+}
+
+/** Pulsing violet ring at a link before the wave: at least 18 screen px, so it reads at zoom 0.6. */
+function drawAim(ctx, m, T, px, now) {
+  const pulse = 0.5 + 0.5 * Math.sin(now * 5);
+  ctx.strokeStyle = NET_FOE.aim;
+  ctx.lineWidth = 2.5 * px;
+  ctx.globalAlpha = 0.55 + 0.35 * pulse;
+  ctx.beginPath();
+  ctx.arc(m.x * T, m.y * T, Math.max(0.4 * T, 18 * px), 0, TAU);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
 }
 
 function drawCut(ctx, state, l, T, px, now) {

@@ -7,9 +7,9 @@ import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { getNetwork, linkKey } from '../src/sim/network.js';
 import { spawnEnemy } from '../src/sim/combat.js';
-import { sabotageTarget, stepSabotage, cutLeft } from '../src/sim/sabotage.js';
+import { sabotageTarget, stepSabotage, cutLeft, sabotageThreat, worstCut, cutLink } from '../src/sim/sabotage.js';
 import { migrate } from '../src/sim/migrate.js';
-import { waveGroups } from '../src/sim/waves.js';
+import { waveGroups, wavePreview } from '../src/sim/waves.js';
 import { enemyTraits } from '../src/hints.js';
 
 const S = CONFIG.enemies.saboteur.saboteur;
@@ -118,4 +118,22 @@ test('Verbindungsschlüssel einer gekappten Verbindung bleibt in der Netz-Ansich
   s.cuts[key] = 5; s.netRev += 1;
   const l = getNetwork(s).links.find((x) => x.key === key);
   assert.ok(l && l.cut && !l.locked);
+});
+
+test('QA-Spaß 04.12.: before a wave with saboteurs their target link is known; a cut names the link with the most time left', () => {
+  const { s } = linked();
+  const sabWave = (() => { for (let w = 1; w <= 15; w++) if (waveGroups(w, s).some((g) => g.type === 'saboteur')) return w; return 0; })();
+  assert.ok(sabWave > 0);
+  const threat = sabotageThreat(s, wavePreview(sabWave, 1, s));
+  assert.ok(threat.count > 0);
+  assert.equal(threat.link.key, sabotageTarget(s, { type: 'saboteur', pos: 0, route: 0 }).link.key, 'same rule as the saboteur itself');
+  assert.equal(sabotageThreat(s, wavePreview(1, 1, s)), null, 'wave 1 has no saboteurs');
+  const bare = createState(1, 'vorposten', 'normal', 'campaign');
+  assert.equal(sabotageThreat(bare, wavePreview(sabWave, 1, bare)).link, null, 'no link near the path: nothing to aim at');
+  assert.equal(worstCut(s), null);
+  const [a, b] = getNetwork(s).links;
+  cutLink(s, a.key, 10);
+  cutLink(s, b.key, 30);
+  assert.equal(worstCut(s).link.key, b.key);
+  assert.equal(worstCut(s).left, 30);
 });

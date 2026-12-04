@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.115.1 – 2026-12-04 · Saboteur: Du siehst vorher, wohin er will
+- **Vor der Welle:** Kommen in der nächsten Welle Saboteure, steht unten links „⚠ Saboteure in Welle 7 · Zeigen ›“. Ein violetter Ring markiert schon in der Bauphase die Verbindung, auf die sie zielen. Ein Turm dort stoppt sie.
+- **Während eines Schnitts:** Die Zeile sagt „Verbindung gekappt · noch 42 s“.
+- **„Zeigen ›“** fährt die Kamera zur Verbindung und zeigt 3 s lang die Netz-Ansicht – du findest den Schnitt auch, wenn du gerade woanders hinsiehst.
+- Auch auf Englisch. Antwort auf den QA-Test der Saboteur-Probe (Note 6: „Ich fand die gekappte Verbindung nicht“).
+
 ## v0.115.0 – 2026-12-04 · Probe: Verbund – gleiche Türme nebeneinander schießen schneller (Karte 8 „Ausgeschöpft“)
 - **Zwei gleiche Türme, die sich berühren, bilden einen Verbund** – auch schräg. Jeder Nachbar gibt **+8 % Feuerrate**, höchstens 4 Nachbarn zählen (+32 %).
 - **Die Entscheidung:** Ein Verbund schießt schneller, braucht aber mehr Munition an einer Stelle und deckt weniger Pfad als einzeln verteilte Türme. Bündeln oder verteilen?

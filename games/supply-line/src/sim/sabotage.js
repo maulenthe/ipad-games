@@ -94,3 +94,34 @@ export function stepSabotage(state, dt) {
     if (link) e.sab = { key: link.key, t: 0 };
   }
 }
+
+/**
+ * QA-Spaß 04.12. (Probe Saboteur, Note 6): the link the saboteurs of wave `num` will aim at, before the wave starts.
+ * A saboteur scans from the start of its route (same rule as sabotageTarget). Returns { link, count } for the first
+ * route with saboteurs and a link in reach, { link: null, count } when they find none, null without saboteurs.
+ * `preview` = wavePreview(num, routes, state) (sim/waves.js; passed in to keep this module free of the wave plan).
+ */
+export function sabotageThreat(state, preview) {
+  let count = 0;
+  let link = null;
+  for (const p of preview) {
+    if (!CONFIG.enemies[p.type]?.saboteur) continue;
+    count += p.count;
+    for (let r = 0; r < p.byRoute.length && !link; r++) {
+      if (!p.byRoute[r]) continue;
+      link = sabotageTarget(state, { type: p.type, pos: 0, route: r })?.link ?? null;
+    }
+  }
+  return count ? { link, count } : null;
+}
+
+/** The cut link with the most time left: { link, left } or null (QA-Spaß 04.12.: the alert line shows it). */
+export function worstCut(state) {
+  if (!state.cuts) return null;
+  let best = null;
+  for (const l of getNetwork(state).links) {
+    const left = state.cuts[l.key] ?? 0;
+    if (left > 0 && (!best || left > best.left)) best = { link: l, left };
+  }
+  return best;
+}
