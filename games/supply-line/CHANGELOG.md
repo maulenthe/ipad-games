@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.113.0 – 2026-12-04 · Probe: Veteranen – Türme steigen im Rang auf (Karte 8 „Ausgeschöpft“)
+- **Türme sammeln Erfahrung.** Nach 12, 30 und 60 besiegten Gegnern steigt ein Turm auf **Rang I, II und III**. Je Rang macht er **10 % mehr Schaden**.
+- **Du siehst den Rang auf der Karte:** 1–3 Messing-Winkel links am Sockel, bei Rang III leuchtet der oberste hell. Beim Aufstieg zeigt ein Ring mit „Rang II“ den Moment.
+- **Im Turm-Panel** steht die Zeile „Rang“ mit Bonus und Fortschritt („II · +20 % Schaden · 35 / 60“), ein dünner Messing-Balken zeigt den Weg zum nächsten Rang.
+- **Abriss tut weh:** Die Abriss-Bestätigung sagt „Rang II geht verloren“. Auf „Ausgeschöpft“ wird das zur Entscheidung: Das Netz wandert zu neuen Feldern – verlegst du die Werke oder die Türme?
+- Lernkarte „Neu: Veteranen“ nach Welle 3, Meldung beim ersten Aufstieg. Alles auch auf Englisch. Die Karten 1–7, 9 und 10 bleiben ohne Ränge.
+
 ## v0.112.1 – 2026-12-04 · Saboteur: Ein Schnitt tut jetzt weh
 - **Eine gekappte Verbindung trägt jetzt 50 s lang nichts** (vorher 30 s). Die Messung zeigte: Mit 30 s war der Vorposten mit Saboteuren *leichter* als ohne, weil jeder Saboteur 5 Gold bringt und der Schnitt kaum wirkte. Jetzt kostet ein verbundenes Netz ohne Turm an der Kreuzung spürbar Leben.
 

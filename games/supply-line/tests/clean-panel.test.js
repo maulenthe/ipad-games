@@ -8,8 +8,9 @@ import { TOWER_HEAD_LINES, DETAILS_LABEL } from '../src/ui.js';
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 
-test('Turm-Panel: Kopf zeigt nur Munition und Engpass, der Rest liegt hinter „Details“', () => {
-  assert.deepEqual([...TOWER_HEAD_LINES].sort(), ['Engpass', 'Munition']);
+test('Turm-Panel: Kopf zeigt nur Munition, Engpass und Rang, der Rest liegt hinter „Details“', () => {
+  // SL-053: „Rang“ exists only on maps with veteran ranks.
+  assert.deepEqual([...TOWER_HEAD_LINES].sort(), ['Engpass', 'Munition', 'Rang']);
   for (const k of ['Verbrauch', 'Nachschub', 'Schaden', 'Feuerrate', 'Reichweite']) assert.ok(!TOWER_HEAD_LINES.has(k), k);
   assert.ok(DETAILS_LABEL.closed.length <= 36, DETAILS_LABEL.closed);
   assert.match(css, /\.pdetails\.hidden \{ display: none; \}/);

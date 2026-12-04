@@ -705,6 +705,9 @@ textarea {
 /* QA 2026-12-01: Engpass line – red when a node is overloaded, orange when it is busy. */
 .line.bad b { color: var(--danger); }
 .line.warn b { color: var(--warn); }
+/* SL-053 probe: veteran rank – brass text, a thin brass bar under the line shows the way to the next rank (--p 0..1). */
+.line.rank { background: linear-gradient(90deg, var(--brass) 0 calc(var(--p, 0) * 100%), transparent 0) bottom left / 100% 2px no-repeat; }
+.line.rank b { color: var(--brass); }
 .panel h2.win { color: var(--gold); }
 .panel h2.lose { color: var(--danger); }
 

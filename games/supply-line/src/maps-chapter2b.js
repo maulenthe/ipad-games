@@ -17,6 +17,8 @@ export const CHAPTER_2B = {
     camera: { col: 15, row: 9 },
     // Units per tile of a field (reserves.js). A 2×2 forest holds 4 × deplete.forest wood.
     deplete: { forest: 40, ore: 45, coal: 45, oil: 60, copper: 45 },
+    // SL-053 probe: towers earn veteran ranks by kills (sim/veterans.js). Towers stay while the network wanders.
+    veterans: true,
     resources: {
       // Near the HQ: small forests (run dry first). Far out: big forests west, inside the loop and east.
       forest: [[10, 10, 2, 2], [14, 7, 2, 1], [5, 2, 3, 3], [20, 12, 3, 3], [33, 6, 4, 4], [8, 17, 5, 2], [1, 9, 3, 4]],
@@ -51,6 +53,14 @@ export const CHAPTER_2B = {
           text: 'Jedes Feld hat einen Vorrat. Die Zahl auf dem Feld zeigt, wie viel es noch hergibt. Bei 0 steht das Werk still.',
           tipHead: 'So geht’s:',
           tip: 'Baue rechtzeitig Depots zu den großen Feldern. Reiß leere Werke ab, dann bekommst du Gold zurück.',
+        },
+        {
+          // SL-053 probe: veteran ranks.
+          id: 'veterans', opens: [], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
+          title: 'Neu: Veteranen', icon: 'crossbow',
+          text: 'Türme sammeln Erfahrung. Nach 12, 30 und 60 besiegten Gegnern steigt ein Turm auf Rang I, II und III. Je Rang macht er 10 % mehr Schaden. Die Winkel am Sockel zeigen den Rang.',
+          tipHead: 'So geht’s:',
+          tip: 'Halte deine Veteranen versorgt. Reißt du einen Turm ab, ist sein Rang verloren. Verlege lieber die Werke als die Türme.',
         },
       ],
     },
@@ -203,6 +213,10 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first sawmill.', title: 'New: Fields run dry',
         text: 'Every field has a reserve. The number on the field shows how much it still yields. At 0 the works stop.',
         tipHead: 'How to:', tip: 'Build depots to the big fields in time. Tear down empty works to get gold back.',
+      }, {
+        locked: 'Comes after wave 3.', title: 'New: Veterans',
+        text: 'Towers gain experience. After 12, 30 and 60 defeated enemies a tower rises to rank I, II and III. Each rank adds 10 % damage. The chevrons on the base show the rank.',
+        tipHead: 'How to:', tip: 'Keep your veterans supplied. Tear a tower down and its rank is lost. Move the works, not the towers.',
       }],
     },
   },

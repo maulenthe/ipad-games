@@ -365,7 +365,7 @@ function upChainRow(c) {
 }
 
 /** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
-export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass')]);
+export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Rang')]); // SL-053: the veteran rank stays in the head
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
 export const END_BUTTONS = { look: t('Karte ansehen'), endless: t('Endlos'), retry: t('Nochmal'), menu: t('Zum Hauptmenü') };
@@ -1049,7 +1049,11 @@ export function createUI(root, handlers) {
       if (model.refund !== null) {
         const id = model.id;
         let armed = 0;
-        confirm = el('div', { class: 'pconfirm hidden' }, t('Nochmal tippen: abreißen (+{n} Gold)', { n: fmt(model.refund) }));
+        // SL-053 (ART.md D4): demolishing a veteran hurts visibly – the line names the rank that is lost.
+        const rank = model.tower?.rank ?? 0;
+        confirm = el('div', { class: 'pconfirm hidden' }, rank
+          ? t('Nochmal tippen: abreißen (+{n} Gold) · Rang {r} geht verloren', { n: fmt(model.refund), r: CONFIG.veterans.names[rank - 1] })
+          : t('Nochmal tippen: abreißen (+{n} Gold)', { n: fmt(model.refund) }));
         const disarm = () => { armed = 0; demolish.classList.remove('armed'); confirm.classList.add('hidden'); };
         demolish = el('button', {
           class: 'btn demolish', 'aria-label': t('Abreißen (+{n} Gold)', { n: fmt(model.refund) }),
@@ -1179,7 +1183,10 @@ export function createUI(root, handlers) {
     }
     if (infoRefs.status.textContent !== model.status) infoRefs.status.textContent = model.status;
     infoRefs.status.className = `status ${model.statusClass}`;
-    model.lines.forEach(([, v], i) => { if (infoRefs.values[i].textContent !== v) infoRefs.values[i].textContent = v; });
+    model.lines.forEach(([, v, , , bar], i) => {
+      if (infoRefs.values[i].textContent !== v) infoRefs.values[i].textContent = v;
+      if (bar !== undefined) infoRefs.values[i].parentNode.style.setProperty('--p', String(bar)); // SL-053 rank progress
+    });
     if (infoRefs.depot) patchDepot(infoRefs.depot, model.upgrade);
     if (infoRefs.factory) patchFactory(infoRefs.factory, model.factory);
     infoRefs.costs?.forEach((c, i) => {

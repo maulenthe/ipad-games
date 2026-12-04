@@ -15,7 +15,7 @@ Alles Neue wird sofort nach `STANDARDS.md` §4a gebaut (Tun – Entscheiden – 
 2. **Das Netz ist die Front.** Gegner greifen die Versorgung an: Saboteur (kappt eine Depot-Verbindung für N s), Sappeur (legt ein
    Depot lahm), Störsender (bremst Träger im Umkreis). Jeder mit Vorschau in der Wellen-Zeile und klarer Gegenmaßnahme.
 3. **Türme mit Charakter.** Zwei neue Türme mit eigenen Ketten (E in Kapitel II, F in Kapitel III). Veteranen-Ränge (3 Ränge durch
-   Einsatz, Stern am Turm). Verbund-Bonus für benachbarte Türme derselben Kette. Jede Ausbaustufe sieht deutlich anders aus.
+   Einsatz, Winkel am Sockel – kein Stern, Sterne bewerten die Karte; `ART.md` D4). Verbund-Bonus für benachbarte Türme derselben Kette. Jede Ausbaustufe sieht deutlich anders aus.
 4. **Lebendiges Netz (Optik).** Modellbahn in Messing: Träger als Loren und kleine Züge, Wege wachsen mit dem Durchsatz
    (Pfad → Karrenweg → Gleis), Fabriken mit Rauch und Licht im Takt, Wetter und Tageslicht je Kapitel. 60 FPS bleibt Pflicht.
 5. **Feldzug-Karte** (Codex): Gewonnene Karten liefern einen Startbonus an die nächste Front.

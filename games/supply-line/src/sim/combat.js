@@ -9,6 +9,7 @@ import { recordKill, recordEarn, recordLeak } from './stats.js';
 import { talentMul } from './talents.js';
 import { modMul } from './modifiers.js';
 import { recordGateLeak } from './challenge.js';
+import { vetMul, checkRankUp } from './veterans.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -142,7 +143,7 @@ export function hitDamage(type, amount, pierce = 0) {
 /** Applies a hit; src (a tower, optional) gets the dealt damage credited for its info panel. */
 export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul = 1) {
   if (e.hp <= 0) return;
-  if (src) amount *= talentMul(state, 'damage'); // Drill
+  if (src) amount *= talentMul(state, 'damage') * vetMul(state, src); // Drill; SL-053 veteran rank
   if (e.shield > 0) {
     // The shield absorbs raw damage first (armour does not apply to it). Tesla hits it harder.
     const vsShield = amount * shieldMul;
@@ -160,6 +161,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     state.gold += d.gold;
     recordEarn(state, d.gold);
     recordKill(state, src);
+    if (src) { const sc = centerOf(src); checkRankUp(state, src, pushFx, sc.x, sc.y); } // SL-053
     const A = CONFIG.anim;
     pushFx(state, { kind: 'death', type: e.type, x: e.x, y: e.y, seed: e.id, ttl: A.deathTime, max: A.deathTime });
     pushFx(state, { kind: 'gold', x: e.x, y: e.y, text: `+${d.gold}`, ttl: 0.9, max: 0.9 });

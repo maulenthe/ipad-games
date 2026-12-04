@@ -25,6 +25,8 @@ import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { lockEffect, linkLockText } from './sim/lockplan.js';
 import { drawNetFoes } from './netfoes.js';
+import { drawVeterans } from './veteranview.js';
+import { rankInfo, rankName } from './sim/veterans.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
@@ -131,6 +133,7 @@ function dispatch(action) {
 let challengeToast = null; // shown after the action's own toast
 const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
 const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state object
+const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
 
@@ -919,6 +922,13 @@ function pathModel(b) {
 const HQ_PAIRS = [['wood', 'bolts', null], ['ore', 'coal', 'chainB'], ['iron', 'grenades', 'chainB'], ['oil', 'fireoil', 'chainC'], ['copper', 'coils', 'chainD']];
 
 
+/** SL-053: panel text of a veteran rank („II · +20 % Schaden · 34 / 60“). */
+function rankLine(v) {
+  if (!v.rank) return t('{k} / {n} Gegner bis Rang {next}', { k: fmt(v.kills), n: fmt(v.next), next: rankName(1) });
+  const head = t('{r} · +{p} % Schaden', { r: rankName(v.rank), p: Math.round(v.bonus * 100) });
+  return v.next === null ? t('{head} · höchster Rang', { head }) : `${head} · ${fmt(v.kills)} / ${fmt(v.next)}`;
+}
+
 function infoModel() {
   if (selectedId === null) return null;
   const b = state.buildings.find((x) => x.id === selectedId);
@@ -981,6 +991,9 @@ function infoModel() {
       const ts = towerStats(b);
       const one = CONFIG.goods[ts.ammo].one;
       lines.push([t('Munition'), `${b.input[ts.ammo]} / ${capOf(state, b, ts.ammo)} ${goodName(ts.ammo)}`, [ts.ammo]]);
+      // SL-053 probe: veteran rank with the progress to the next one (5th value: bar share, ui.js `.line.rank`).
+      const vet = rankInfo(state, b);
+      if (vet) lines.push([t('Rang'), rankLine(vet), null, 'rank', vet.progress]);
       // SL-014: a Wartungshalle changes the fire rate (Schnellfeuer) or the ammo per shot (Sparbetrieb).
       const fast = rateFactor(state, b);
       const thrift = ammoFactor(state, b);
@@ -1015,7 +1028,7 @@ function infoModel() {
       const sig = signalFactor(state, b);
       const reach = towerRange(state, b, ts);
       lines.push([sig > 1 ? t('Reichweite (Signal)') : t('Reichweite'), t('{n} Felder', { n: `${ts.minRange ? `${fmtNum(ts.minRange)}–` : ''}${fmtNum(reach)}` }), ['range'], 'stat']);
-      tower = { target: b.target, prio: b.prio };
+      tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0 };
       paths = pathModel(b);
     } else {
       // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row as a picture, the rate once (factoryview.js).
@@ -1777,6 +1790,13 @@ function updateUI() {
     ui.showToast(t('Ein Saboteur hat eine Verbindung gekappt. Sie trägt {n} s lang nichts.', { n: CONFIG.enemies.saboteur.saboteur.cut }), 4200);
   }
   cutsSeen.set(state, cutsNow);
+  // SL-053 probe: one toast at the first rank-up of a match (the map shows every later one with ring and word).
+  const ranksNow = state.stats.rankUps ?? 0;
+  if (ranksNow > 0 && (ranksSeen.get(state) ?? ranksNow) === 0) {
+    ui.showToast(t('Rang I: Dieser Turm hat {n} Gegner besiegt und macht jetzt +{p} % Schaden. Reißt du ihn ab, ist der Rang verloren.',
+      { n: CONFIG.veterans.ranks[0], p: Math.round(CONFIG.veterans.damage * 100) }), 4200);
+  }
+  ranksSeen.set(state, ranksNow);
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
   ui.setInfo(infoModel());
   revealSelection();
@@ -2034,6 +2054,7 @@ const loop = createLoop({
     else {
       renderer.draw(state, cam, { valid: validGrid, showNet: !!tool || netOverlay, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), signRoutes: entrySigned, time: state.time, now: performance.now() / 1000 });
       drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-052: saboteurs and cut links (camera transform of the frame)
+      drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

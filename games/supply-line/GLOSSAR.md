@@ -151,6 +151,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Flieger** | Flyer | Gegner in der Luft. Mörser, Minen, Flammen und Brandpfützen treffen ihn nicht. | Flugzeug, Luftgegner |
 | **Schild** | Shield | Schluckt Schaden, bevor ein Schildträger Leben verliert. Panzerung gilt nicht für den Schild. | Barriere |
 | **gekappt** | cut | Eine Verbindung, die ein Saboteur unterbrochen hat. Sie trägt eine feste Zeit lang nichts, danach geht sie von selbst wieder. Nicht: gesperrt (das macht der Spieler). | zerstört, kaputt |
+| **Rang** (Veteranen-Rang) | rank | Erfahrung eines Turms: Rang I, II, III nach einer festen Zahl besiegter Gegner, je Rang mehr Schaden. Zeichen: Winkel am Sockel. Geht beim Abriss verloren. Nicht: Stufe (das ist der Ausbau). | Level, Stern |
 | **Panzerung** | Armor | Wird von jedem Treffer abgezogen (Panzerkäfer: 4). Mindestens 1 Schaden kommt immer durch. | Rüstung |
 | **Leben** | Lives | Ein Gegner am Pfadende kostet Leben (Panzerkäfer: 2, sonst 1). Bei 0 Leben ist die Partie verloren. | HP (für den Spieler) |
 | **Ohne Verlust** | Flawless | Welle, in der kein Gegner das Tor erreicht hat. Ab 2 Wellen in Folge zeigt die Bilanz die Serie („✓ 3 ohne Verlust“). | fehlerfrei, perfekt |

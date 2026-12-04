@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.112.1',
+  version: '0.113.0',
 };
 
 export const CONFIG = {
@@ -260,6 +260,10 @@ export const CONFIG = {
       saboteur: { reach: 1.0, work: 2.5, cut: 50, scanStep: 0.5 },
       hint: 'Hält an einer Depot-Verbindung nahe am Pfad und kappt sie für 50 s.' },
   },
+  // SL-053 Veteranen-Ränge (probe, map 8; sim/veterans.js, ART.md D4): kills for rank I, II, III; damage per rank
+  // (+10 % each). Maps switch them on with `veterans: true`. fxTime: rank-up ring and word on the map (s).
+  // minZoom: below this camera zoom the chevrons are not drawn (ART D4 says 0.7; chapter II maps start at ~0.6). names: rank numerals (also in English).
+  veterans: { ranks: [12, 30, 60], damage: 0.1, fxTime: 0.8, minZoom: 0.5, names: ['I', 'II', 'III'] },
   combat: {
     minDamage: 1, // armour never blocks a hit completely
     maxShells: 80, // cap for mortar shells in flight
