@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.136.0 – 2026-12-04 · Tagesbefehl
+- **Tagesbefehl:** Jeden Tag eine neue Aufgabe, für alle gleich: eine Karte mit fester Schwierigkeit und einer Erschwernis. Erschwernisse erhöhen die Punkte. Das Ergebnis zeigt deine Serie und lässt sich kopieren und teilen. Du findest den Tagesbefehl im Hauptmenü nach deiner ersten Partie.
+
 ## v0.135.0 – 2026-12-04 · Die Küste erkennst du auch aus der Ferne
 - **Das Meer hat Tiefe:** Am Land ist das Wasser hell und flach, weiter draußen wird es dunkel. Auf dem offenen Meer stehen nur noch wenige Wellen statt eines gleichmäßigen Musters. So siehst du die Küste auch in der Übersicht (Salzküste, Hafenfestung).
 - **Breiter Kiesstrand:** Der Strand am offenen Meer ist fast ein halbes Feld breit, heller und mit Kieseln. Vorher war er nur eine dünne graue Linie.
