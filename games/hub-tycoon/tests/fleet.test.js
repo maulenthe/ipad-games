@@ -58,11 +58,13 @@ test('lease costs match the route and company reports and stop after return', ()
   assert.equal(state.lastWeek.leasing, 0);
 });
 
-test('leasing respects the finance gate, funds, hangar and model restrictions', () => {
+test('leasing is available in the first chapter and respects funds and model restrictions', () => {
   const training = createState(3, 'scenario');
   const routeId = open(training, 'BER', 'PAR');
   const intent = { routeId, planeType: 'turboprop', leased: true };
-  assert.match(act(training, 'addPlane', intent).reason, /Alpenkreuz/);
+  const lease = act(training, 'addPlane', intent);
+  assert.ok(lease.ok);
+  assert.ok(training.planes.find(plane => plane.id === lease.planeId).leased);
   assert.equal(training.planes[0].route, null);
   const state = createState(3, 'free');
   const short = open(state, 'LON', 'PAR');

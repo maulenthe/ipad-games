@@ -93,8 +93,6 @@ function buyPlane(state, { planeType = 'narrow', leased = false }) {
   const T = CONFIG.planes[planeType];
   const restriction = T === CONFIG.planes.turboprop ? null : featureRestriction(state, 'jets');
   if (restriction) return fail(restriction);
-  const leaseRestriction = leased ? featureRestriction(state, 'finance') : null;
-  if (leaseRestriction) return fail(leaseRestriction);
   if (!planeUnlocked(state, T)) return fail(`${T.name} ist über Airline-Entwicklung oder ab Jahr ${T.unlockYear} verfügbar`);
   const { purchase, signing } = planeCosts(state, planeType);
   const cost = leased ? signing : purchase;

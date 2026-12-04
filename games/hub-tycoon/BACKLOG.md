@@ -5,6 +5,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-04)
 
+- **v0.45.0:** Kauf und Leasing ab Start; Vergleich mit Kosten heute, pro Woche, Routenertrag und Empfehlung. Spielstandformat unverändert.
+- **Bot:** Kauf 24 Flugzeuge/17 Routen und Leasing 10/7 nach 30 Minuten; beide überleben, passiv verliert. Vergleich bei 1180×820 geprüft. Spiel-Smoke beide Größen grün; Gesamt-Smoke rot wegen fehlendem `/favicon.ico` der Startseite. Nächstes Paket: Stationen und Hubs stärken.
+
+
 - **v0.44.0:** Neue freie Fluggesellschaften starten günstiger; ab der vierten Route steigen die Slotkosten mit dem Netz. Bot (Seed 1): 17 Routen, 24 Flugzeuge nach 30 Minuten; passiv und überdehnt verlieren durch Ruf.
 - **Offen:** Kameraführung bei geöffnetem Routenfenster am Gerät prüfen; Kauf und Leasing als nächster Auftrag. Hub-Tycoon-Smoke grün; Gesamtlauf rot wegen fehlendem `/favicon.ico` der Startseite (außerhalb des Spielordners).
 

@@ -5,7 +5,7 @@ import { createNewGame, isOver, step, waitingTotal } from '../src/sim/state.js';
 import { applyAction, routeOpeningCost } from '../src/sim/actions.js';
 import { upgradePrice } from '../src/sim/airport.js';
 import { capacity, weeklyDemand } from '../src/sim/demand.js';
-import { canServe, seatsPerWeek } from '../src/sim/fleet.js';
+import { canServe, planeCosts, seatsPerWeek } from '../src/sim/fleet.js';
 import { distanceKm, pairKey } from '../src/sim/geo.js';
 
 const DT = 1 / CONFIG.sim.tickRate;
@@ -61,15 +61,16 @@ function neediestRoute(state, type) {
 }
 
 /** A sensible player: connect, fill routes, add aircraft where people wait, relieve full terminals. */
-function activeTurn(state, log) {
+function activeTurn(state, log, financing = 'buy') {
   const act = (action, note) => {
     const result = applyAction(state, action);
     if (result.ok) log.push({ ...note, type: action.type });
     return result;
   };
-  const price = CONFIG.planes[STARTER].price;
+  const leased = financing === 'lease';
+  const price = leased ? planeCosts(state, STARTER).signing : CONFIG.planes[STARTER].price;
   const routeCost = routeOpeningCost(state);
-  const reserve = 10_000;
+  const reserve = leased ? 70_000 : 10_000;
   if (!state.routes.length) {
     const first = bestNewRoute(state);
     if (first) act({ type: 'openRoute', a: first.a, b: first.b }, {});
@@ -85,17 +86,19 @@ function activeTurn(state, log) {
     const cost = upgradePrice(city, airport.upgrades, 'terminal');
     if (cost !== null && state.cash >= cost + routeCost && act({ type: 'upgradeAirport', city, kind: 'terminal' }, {}).ok) return;
   }
+  // A lease-first player preserves liquidity and stops taking new contracts once ten planes are flying.
+  if (leased && state.planes.length >= 10) return;
   // Grow: every existing route is covered -> open the best new route, otherwise add an aircraft where people wait.
   const weakest = state.routes.reduce((low, route) => Math.min(low, coverage(state, route)), Infinity);
   const candidate = bestNewRoute(state);
   if (candidate && weakest >= 0.6 && state.cash >= price + routeCost + reserve) {
     const opened = act({ type: 'openRoute', a: candidate.a, b: candidate.b }, {});
-    if (opened.ok) act({ type: 'addPlane', routeId: opened.routeId, planeType: STARTER }, {});
+    if (opened.ok) act({ type: 'addPlane', routeId: opened.routeId, planeType: STARTER, leased }, {});
     return;
   }
   if (state.cash >= price + reserve) {
     const target = neediestRoute(state, STARTER);
-    if (target && coverage(state, target.route) < 1.1) act({ type: 'addPlane', routeId: target.route.id, planeType: STARTER }, {});
+    if (target && coverage(state, target.route) < 1.1) act({ type: 'addPlane', routeId: target.route.id, planeType: STARTER, leased }, {});
   }
 }
 
@@ -123,7 +126,7 @@ const TURNS = { active: activeTurn, passive: passiveTurn, overstretched: overstr
  * Play `seconds` of real time at 1×. Returns the state, the cash at the end of every minute,
  * the list of bot actions with their time and the first time each event happened.
  */
-export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode = 'free' } = {}) {
+export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode = 'free', financing = 'buy' } = {}) {
   const state = createNewGame(mode, seed);
   const turn = TURNS[strategy];
   const log = [];
@@ -137,7 +140,8 @@ export function playMinutes({ strategy = 'active', seconds = 600, seed = 1, mode
   for (let i = 0; i < steps && !isOver(state); i++) {
     const t = i * DT;
     if (i % think === 0) {
-      turn(state, log);
+      if (strategy === 'active') activeTurn(state, log, financing);
+      else turn(state, log);
       for (; seen < log.length; seen++) {
         log[seen].t = t;
         if (log[seen].type === 'upgradeAirport' && first.upgrade === null) first.upgrade = t;
