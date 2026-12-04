@@ -340,6 +340,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 ## Erledigt
 - SL-053 Probe Veteranen-Ränge (Karte 8): Rang I–III aus Abschüssen, +10 % Schaden je Rang, Winkel am Sockel, Panel-Zeile mit Balken, Abriss nennt den Verlust, Lernkarte, Bot-Test. (v0.113.0)
 - Balance Saboteur: gekappte Verbindung 50 s statt 30 s (Saboteure machen den Vorposten nicht mehr leichter), Bot-Test mit und ohne Saboteure. (v0.112.1)
+- SLC-031 Karte 7 „Salzküste“: Küsten-Biom, Lagune, Lernkarte, Herausforderung „kein Tor verliert mehr als 1 ♥“, Bot-Test; Kette E und Säurewerfer offen (Codex, #95) – v0.114.0
 - SLC-030 Karte 6 „Bergpass“: Berg-Biom, Lernkarte, Herausforderung „höchstens 5 Depots“, Bot-Test; Steigungen und Seilbahn offen (Codex, #94) – v0.109.0
 - SL-057 Karte 10 „Hafenfestung“: drei Fronten mit eigenem Tor, 15 Wellen mit 3 Bosswellen, Herausforderung „Kein Tor verliert mehr als 2 ♥“ (neue Art `maxGateLeak`), Bot-Test. (v0.108.0)
 - SL-056 Karte 9 „Vorposten“: zweites, kleines HQ mit eigenem Lager und Netz, Ausbau wie ein Depot, Entscheidung getrennt oder verbunden, Herausforderung „höchstens 4 Depots“, Bot-Test. (v0.107.0)

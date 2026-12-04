@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.114.0 – 2026-12-04 · Neue Karte 7 „Salzküste“ (Codex #95)
+- **Karte 7 „Salzküste“:** Ein langer Küstenweg umschließt eine Lagune. Wasser versperrt Bauplätze – plane dein Netz um die Lagune herum. Freigeschaltet nach dem Bergpass.
+- Lernkarte „Neu: An der Lagune“. Herausforderung für den dritten Stern: Kein Tor verliert mehr als 1 ♥. Auch auf Englisch.
+
 ## v0.113.0 – 2026-12-04 · Probe: Veteranen – Türme steigen im Rang auf (Karte 8 „Ausgeschöpft“)
 - **Türme sammeln Erfahrung.** Nach 12, 30 und 60 besiegten Gegnern steigt ein Turm auf **Rang I, II und III**. Je Rang macht er **10 % mehr Schaden**.
 - **Du siehst den Rang auf der Karte:** 1–3 Messing-Winkel links am Sockel, bei Rang III leuchtet der oberste hell. Beim Aufstieg zeigt ein Ring mit „Rang II“ den Moment.
