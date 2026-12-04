@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.145.0',
+  version: '0.147.0',
 };
 
 export const CONFIG = {
@@ -469,7 +469,7 @@ export const CONFIG = {
       hint: 'Erweitert das Netz um 3 Felder',
     },
     cableway: {
-      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass'],
+      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass', 'gletscher'],
       depot: { radius: 7, throughput: 2 }, upgrades: [],
       hint: '7 Felder Reichweite, 2 Lieferungen je Sekunde; umgeht Steigungen',
     },
@@ -616,12 +616,12 @@ export const CONFIG = {
       ] },
     // Chain F (Kapitel III, probe on map 11 „Frostsee“): gas from under the ice + iron become shrapnel (flak shells).
     // The flak hits only flyers – a strong answer to the air waves, useless on the ground (a real choice).
-    gaswell: { name: 'Gasbohrung', short: 'Gasbohrung', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainF', maps: ['frostsee', 'eisgang'], coastal: true,
+    gaswell: { name: 'Gasbohrung', short: 'Gasbohrung', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainF', maps: ['frostsee', 'eisgang', 'gletscher'], coastal: true,
       coastalText: 'Nur am Eis baubar',
       recipe: { in: {}, out: { gas: 1 }, time: 3 }, outCap: 6, hint: 'Am Eis. 1 Gas pro 3 s' },
-    flakworks: { name: 'Flakwerk', short: 'Flakwerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainF', maps: ['frostsee', 'eisgang'],
+    flakworks: { name: 'Flakwerk', short: 'Flakwerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainF', maps: ['frostsee', 'eisgang', 'gletscher'],
       recipe: { in: { gas: 1, iron: 1 }, out: { flak: 4 }, time: 4 }, inCap: { gas: 4, iron: 4 }, outCap: 12, hint: '1 Gas + 1 Eisen → 4 Schrapnell' },
-    flak: { name: 'Flak', short: 'Flak', size: 1, cost: 90, category: 'tuerme', tech: 'chainF', maps: ['frostsee', 'eisgang'],
+    flak: { name: 'Flak', short: 'Flak', size: 1, cost: 90, category: 'tuerme', tech: 'chainF', maps: ['frostsee', 'eisgang', 'gletscher'],
       // burst: radius of the air burst around the target (tiles), hits every flyer inside. air: hits only flyers.
       tower: { range: 4.5, interval: 1, damage: 16, burst: 1.1, pierce: 2, ammo: 'flak', ammoPerShot: 1, air: true },
       inCap: { flak: 8 }, hint: '1 Schrapnell pro Schuss. Trifft nur Flieger, die aber alle im Umkreis',
@@ -1043,7 +1043,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
     // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).
@@ -1085,7 +1085,7 @@ export const CONFIG = {
     title: 'Einstellungen',
     on: 'An',
     off: 'Aus',
-    toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: snowfall (ART B3.4)
+    toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: dust, fog, snow, storm (weatherview.js)
     tutorial: 'Tutorial neu starten',
     saveHead: 'Spielstand',
     save: { export: 'Exportieren', import: 'Importieren' },

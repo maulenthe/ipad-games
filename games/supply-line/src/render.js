@@ -1,6 +1,7 @@
 import { drawSlopes } from './slopeview.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
-import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive, drawSnowfall } from './winterview.js';
+import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive } from './winterview.js';
+import { createWeather } from './weatherview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
@@ -1776,7 +1777,7 @@ export function createRenderer(canvas) {
   const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
   const shownAim = new Map();
   const kicks = new Map(); // ART B3.5: flak id -> { shots, at } (recoil)
-  let snowClock = 0; // ART B3.4: snowfall time (seconds, not advanced while paused)
+  const weatherLayer = createWeather(); // ART layer 11: weather with its own clock (not advanced while paused)
   const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
   // ART F4: ammo per tower last frame and when a delivery lit the bar tip; buildings seen last frame (demolish).
@@ -2986,8 +2987,8 @@ export function createRenderer(canvas) {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
     netLight.draw(ctx, state, T, now, !!view.showNet);
-    drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
     const weather = view.weather !== false;
+    drawBiomeLive(ctx, map, T, now, weather); // ART B2: surf, waves (Wetter An), lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1, weather); // ART B3.2: ice holes
 
     const vr = visibleRange(cam, map, T);
@@ -3003,33 +3004,47 @@ export function createRenderer(canvas) {
     drawBuildings(state, view, T, time, now, dt);
     snowEdge = null;
     flakKick = 0;
+    const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
+    probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
     drawNetGaps(view.gaps, T, now, !view.tool);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawGhost(view.ghost, T, time);
     drawFront(state, view.front, T, now, map);
-    drawCarriers(state, T);
+    if (L?.carts) probeLayer(L.carts); // layer 8: carts and trains on living ways (wayview.js) replace the plain carriers
+    else drawCarriers(state, T);
+    probeLayer(L?.smoke); // layer 9: factory lights and smoke
     if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
     noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1); // ART F: new hits, deaths, impacts → particles
     drawPuddles(state, T, now);
     drawScorch(ctx, T, now);
     drawMines(state, T, now);
     drawEnemies(state, T, time);
+    probeLayer(L?.foes); // layer 10: saboteurs, sappers, jammers and their marks
     shipDir = 1;
     drawFalls(ctx, T, now, drawEnemyShape); // ART B3.5: shot flyers fall onto their shadow
     drawShells(state, T);
     drawFx(state, T);
     drawParticles(ctx, T, now);
-    if (weather && map.biome === 'winter') {
-      // ART B3.4 snowfall in screen space (over the fight, under the warnings); stands still while paused.
-      if (view.speed !== 0) snowClock += dt;
+    if (weather) {
+      // ART layer 11 (weatherview.js): dust, fog banks or snowfall in screen space, storm in winter boss waves;
+      // over the fight, under the warnings; stands still while paused.
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawSnowfall(ctx, cam.viewW, cam.viewH, snowClock);
+      weatherLayer.draw(ctx, state, map, cam.viewW, cam.viewH, T * cam.zoom, dt, view.speed !== 0);
       applyCamera(ctx, cam, dpr);
     }
+    probeLayer(L?.marks); // layer 12: slope flash of the learning card
     drawBreach(state, view.breach, T, now);
     drawDryMarks(state, view.dry, T, now);
     drawSoonMarks(state, view.soon, T);
+  }
+
+  /** One probe view of main.js in its layer; save/restore keeps alpha, dash and font of the next layer clean. */
+  function probeLayer(fn) {
+    if (!fn) return;
+    ctx.save();
+    fn(ctx);
+    ctx.restore();
   }
 
   /** A pill label with text in `color`, centred at (x, y) in world px; the font keeps ≥ 13 screen px. */

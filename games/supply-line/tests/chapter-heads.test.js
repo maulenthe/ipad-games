@@ -15,12 +15,12 @@ function maps(unlockedUpTo, marks = {}) {
   return order.map((id, i) => ({ id, unlocked: i <= unlockedUpTo, lockedBy: i > 0 ? `M${i}` : '', marks: marks[id] ?? {} }));
 }
 
-test('Kapitel I bis III: Karten 1–5, 6–10, Kapitel III beginnt mit Karte 11', () => {
+test('Kapitel I bis III: Karten 1–5, 6–10, Kapitel III ab Karte 11', () => {
   const heads = chapterHeads(maps(0), 'normal');
   assert.equal(heads.length, 3);
   assert.deepEqual(heads[0].maps, [0, 1, 2, 3, 4]);
   assert.deepEqual(heads[1].maps, [5, 6, 7, 8, 9]);
-  assert.deepEqual(heads[2].maps, [10, 11]);
+  assert.deepEqual(heads[2].maps, [10, 11, 12]);
   assert.equal(heads[2].soon, false);
   assert.equal(heads[2].locked, true);
   assert.equal(chapterLine(heads[2]), 'Gewinne zuerst M10');

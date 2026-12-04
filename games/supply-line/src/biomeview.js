@@ -301,10 +301,18 @@ export function drawBiomeStatic(g, map, T) {
 
 const waveBuf = [];
 
-/** Surf, waves and the lighthouse lamp with its turning beam (coast only). World units, camera set. */
-export function drawBiomeLive(ctx, map, T, now) {
+/**
+ * Surf, waves and the lighthouse lamp with its turning beam (coast only). World units, camera set.
+ * ART B2: with „Wetter Aus“ (`weather` false) surf and waves stay away; the lighthouse stays (a building).
+ */
+export function drawBiomeLive(ctx, map, T, now, weather = true) {
   if (map.biome !== 'coast') return;
   const C = THEME.coastArt;
+  if (weather) drawSurf(ctx, map, T, now, C);
+  drawBeam(ctx, map, T, now, C);
+}
+
+function drawSurf(ctx, map, T, now, C) {
   const { beach } = shoreEdges(map);
   // Surf: two foam lines in front of the gravel, wandering onto the beach and back.
   const shift = A.surfShift * (0.5 + 0.5 * Math.sin((now * TAU) / A.surfPeriod));
@@ -329,6 +337,9 @@ export function drawBiomeLive(ctx, map, T, now) {
     ctx.stroke();
   }
   ctx.lineCap = 'butt';
+}
+
+function drawBeam(ctx, map, T, now, C) {
   const mark = landmarkOf(map);
   if (mark?.kind !== 'lighthouse') return;
   const B = C.beam;

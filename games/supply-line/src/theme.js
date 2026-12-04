@@ -66,6 +66,9 @@ const WINTER_ART = {
   // Map 12 „Eisgang“ after the thaw: open water (the colour of the ice hole) with drifting floes (share of the tiles);
   // before it, every link over the ice: a pale dashed line with a crack mark (screen px).
   open: { water: '#132a33', mark: 'rgba(143,195,224,0.3)', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },
+  // Map 13 „Gletscher“: the slope as a glacier – pale ice tint, crevasses (2 × 2 blocks, length in tiles), snow edge.
+  glacier: { fill: '#a9c4d6', alpha: 0.16, crack: 'rgba(19,42,51,0.7)', crackLight: 'rgba(223,230,238,0.25)', share: 0.55,
+    len: [0.7, 1.3], edge: 0.12, edgeA: 0.5 },
   thaw: { line: '#c9e2f2', alpha: 0.75, width: 2.5, dash: 5, mark: 7, crack: '#132a33', ring: '#8fc3e0' },
   hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
   // B3.4: snowed-in train (landmark), snow fences, snowfall (screen px; at most 80 flakes, opacity ≤ 0.45)
@@ -75,9 +78,24 @@ const WINTER_ART = {
     layers: [{ n: 30, size: 1.5, alpha: 0.25, speed: 25 }, { n: 20, size: 2.5, alpha: 0.4, speed: 45 }] },
 };
 
+// Wetter (ART A layer 11, B „Wetter (Kurzform)“; src/weatherview.js). Screen space, only looks. bands: `n` soft bands
+// `tiles` high (scaled with the zoom), `width` of the screen wide, crossing it in `period` s. The storm (winter, boss
+// waves only) blends in over `fade` s: veil plus faster, steeper flakes; calm flakes thin out (≤ 80 in the picture).
+const WEATHER = {
+  coal: { kind: 'bands', color: '#e8efe9', alpha: 0.03, tiles: 3, period: 60, n: 2, width: 0.9 },
+  coast: { kind: 'bands', color: '#dfe8ee', alpha: 0.05, tiles: 4, period: 45, n: 2, width: 0.75 },
+  mountain: { kind: 'bands', color: '#dfe8ee', alpha: 0.05, tiles: 4, period: 45, n: 2, width: 0.75 },
+  winter: { kind: 'snow' },
+  storm: { veil: '#dfe6ee', veilA: 0.1, fade: 1.5, angle: 35,
+    layers: [{ n: 40, size: 1.5, alpha: 0.3, speed: 90, streak: 6 }, { n: 40, size: 2, alpha: 0.45, speed: 150, streak: 11 }] },
+  bandStops: [[0, 1], [0.4, 0.75], [0.75, 0.25], [1, 0]],
+  budgetFade: 1, // s: weather fades out while the effect budget is full (ART A rule 4)
+};
+
 export const THEME = {
   biomes: BIOMES,
   winterArt: WINTER_ART,
+  weather: WEATHER,
   // --- Palette (ART.md) ---------------------------------------------------
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',

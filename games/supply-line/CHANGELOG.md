@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.147.0 – 2026-12-05 · Karte 13 „Gletscher“
+- **Neue Karte im Kapitel III: Gletscher.** Ein Gletscher trennt dein HQ vom Erz. Für Mörser und Flak brauchst du Eisen – also musst du hinüber. Drei Wege führen ans Erz, jeder kostet etwas anderes:
+  - **Über das Eis:** drei billige Depots, aber auf dem Gletscher laufen Träger 40 % langsamer.
+  - **Mit der Seilbahn:** ein Bau neben dem HQ für 140 Gold. Schnell, aber nur 2 Lieferungen je Sekunde.
+  - **Durch das Tal:** flach und schnell, aber die Verbindungen laufen neben dem Pfad. Ab Welle 7 kommen Saboteure und kappen sie für 50 s.
+- Dazu Flieger und Luftschiffe für die Flak (Kette F) und Käfer für die Mörser. Die Feinde passieren dein HQ zweimal: erst im Tal, dann auf dem Weg nach oben zum Tor. Dritter Stern: höchstens 6 Depots und Seilbahnen – plane einen Übergang, nicht drei.
+- **So sieht der Gletscher aus:** blasses Eis mit Spalten und einem Schneerand, die Steigungs-Schraffur bleibt sichtbar. Öffnet sich die Lernkarte, leuchtet der Gletscher kurz auf.
+- Keine neue Regel: Die Karte verbindet Steigung und Seilbahn (Karte 6), Saboteure (Karte 9) und Kette F (Karte 11). Bot-Messung: über das Eis 18 ♥, Seilbahn 11 ♥, Tal 16 ♥ (15 Schnitte), je 27 Min.; ohne Nachschub verloren.
+
+## v0.146.1 – 2026-12-04 · Alles auf seiner Ebene
+- **Wetter und Warnzeichen liegen jetzt immer obenauf.** Fabrik-Licht und Rauch, Karren und Züge, Netz-Gegner, Verbund-Klammern und Rang-Winkel wurden bisher nach allem anderen gezeichnet – also über Schnee, Sturm, Durchbruch-Warnung und „Munition leer“. Jetzt hat jedes Teil seine feste Ebene: Rang und Verbund auf den Türmen, Karren unter den Gegnern, Rauch unter dem Kampf, Warnzeichen ganz oben.
+
+## v0.146.0 – 2026-12-04 · Wetter in allen drei Kapiteln, Sturm in den Bosswellen
+- **Jedes Kapitel hat jetzt sein Wetter.** Im Kohlerevier ziehen zwei dünne Bänder Kohlestaub langsam über das Bild (60 s). An Küste und Gebirge ziehen Nebelbänke (45 s). Sie bleiben nie stehen, also auch nie über einem Tor. Auf der Winterfront fällt weiter Schnee.
+- **Sturm in der Bosswelle (Kapitel III):** Läuft eine Bosswelle, wird es weiß und windig: ein heller Schleier und 80 schnelle, schräge Flocken. Der Sturm kommt in 1,5 s und endet mit der Welle. Du siehst sofort: Jetzt kommt der Boss.
+- Wetter ist nur Bild, es ändert keine Regel. Es steht still, wenn du pausierst, und wird bei 2× und 3× nicht schneller. Sind viele Kampf-Effekte im Bild, tritt das Wetter zurück.
+- **„Wetter Aus“ in den Einstellungen** schaltet jetzt alles Wetter ab: Staub, Nebel, Schnee, Sturm und auch Brandung und Wellen an der Küste. Leuchtturm, Eis und Schneewehen bleiben.
+
 ## v0.145.0 – 2026-12-04 · Frostsee: Flieger nehmen den Luftweg über den See (Probe)
 - **Flieger und Luftschiffe fliegen jetzt ihren eigenen Weg.** Auf Frostsee verlassen sie den mittleren Pfad und fliegen gerade über den gefrorenen See zum unteren Pfad. Das ist 15 Felder kürzer als der Weg der Läufer. Die Bodentürme am mittleren und unteren Pfad sehen sie darum kaum.
 - **Eine Flak am Ufer ist eine eigene Ortswahl.** Wo die Bodentürme stehen, entscheidest du für die Läufer. Wo die Flak steht, entscheidest du für den Luftweg. Der See zählt jetzt zweimal: Gas unter dem Eis und die Flugroute darüber.
