@@ -8,6 +8,8 @@ test('map queue shows at most six destination symbols and a bounded pressure rin
   const view = queueView({ waiting: 75, full: false, destinations }, 100);
   assert.deepEqual(view.symbols, destinations.slice(0, 6).map(([id]) => id));
   assert.equal(CONFIG.ui.queueDestinations, 6);
+  assert.deepEqual(view.counts, destinations.slice(0, 6).map(([, n]) => n));
+  assert.ok(CONFIG.ui.queueSymbolRadius * 1.5 >= 14);
   assert.equal(view.fill, 0.75);
   assert.equal(view.full, false);
   const full = queueView({ waiting: 180, full: true, destinations }, 100);
@@ -16,5 +18,5 @@ test('map queue shows at most six destination symbols and a bounded pressure rin
 });
 
 test('empty and invalid-capacity queues do not produce invalid progress', () => {
-  assert.deepEqual(queueView({ waiting: 0, full: false, destinations: [['BER', 0]] }, 0), { symbols: [], fill: 0, full: false });
+  assert.deepEqual(queueView({ waiting: 0, full: false, destinations: [['BER', 0]] }, 0), { symbols: [], counts: [], fill: 0, full: false });
 });

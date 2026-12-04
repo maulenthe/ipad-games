@@ -85,7 +85,7 @@ const view = { selected: null, drag: null, confirmClose: false };
 const C = CONFIG.camera;
 const cam = createCamera({ zoom: 0.4, minZoom: C.minZoom, maxZoom: C.maxZoom, bounds: MAP_BOUNDS });
 
-function fitToCities(cities = state.unlocked, hudTop = C.hudTop, hudBottom = C.hudBottom) {
+function fitToCities(cities = state.unlocked, hudTop = C.hudTop, hudBottom = C.hudBottom, fitRight = C.fitRight) {
   const atlantic = state.mode === 'transatlantic';
   cam.bounds = atlantic ? ATLANTIC_BOUNDS : MAP_BOUNDS;
   cam.minZoom = atlantic ? C.atlanticMinZoom : C.minZoom;
@@ -95,10 +95,10 @@ function fitToCities(cities = state.unlocked, hudTop = C.hudTop, hudBottom = C.h
     minX = Math.min(minX, c.x); maxX = Math.max(maxX, c.x);
     minY = Math.min(minY, c.y); maxY = Math.max(maxY, c.y);
   }
-  const usableW = cam.viewW - 2 * C.fitPadding - C.fitRight;
+  const usableW = cam.viewW - 2 * C.fitPadding - fitRight;
   const usableH = cam.viewH - hudTop - hudBottom - 2 * C.fitPadding;
   cam.zoom = Math.max(cam.minZoom, Math.min(C.maxZoom, Math.min(usableW / (maxX - minX), usableH / (maxY - minY))));
-  cam.x = (minX + maxX) / 2 + C.fitRight / 2 / cam.zoom;
+  cam.x = (minX + maxX) / 2 + fitRight / 2 / cam.zoom;
   cam.y = (minY + maxY) / 2 - (hudTop - hudBottom) / 2 / cam.zoom;
 }
 
@@ -152,6 +152,10 @@ function select(sel) {
   view.selected = sel;
   view.confirmClose = false;
   if (!sel) ui.hideSide();
+  else if (sel.kind === 'route') {
+    const route = state.routes.find(r => r.id === sel.id);
+    if (route) fitToCities([route.a, route.b], C.hudTop, C.hudBottom, C.panelFitRight);
+  }
 }
 
 function newGame(mode, profile = state.profile) {

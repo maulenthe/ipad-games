@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { weeklySlotFee } from './network-cost.js';
 import { distanceKm } from './geo.js';
 import { legFuelCost, planeCosts, seatsPerWeek } from './fleet.js';
 import { fare } from './flights.js';
@@ -21,7 +22,7 @@ export function weeklyRouteMarket(state, route, tier = route.tier) {
 function routeWeek(state, route, planes, tier = route.tier) {
   const distance = distanceKm(route.a, route.b);
   const seats = seatsPerWeek(route, planes, state);
-  let costs = CONFIG.economy.slotFeePerWeek;
+  let costs = weeklySlotFee(state);
   for (const plane of planes) {
     const { maintenance, leaseWeek } = planeCosts(state, plane.type, route);
     const expectedLegs = seatsPerWeek(route, [plane], state) / CONFIG.planes[plane.type].seats;

@@ -42,7 +42,31 @@ export function createFlowSampler({ windowSeconds = 60, minSeconds = 5 } = {}) {
     return null;
   }
 
-  return { sample, perMinute, drain, reset: () => { samples = []; } };
+  /**
+   * QA 2026-12-04 (Frostsee W5–8): a fed magazine is a saw – it falls while the tower fires and jumps back when a
+   * carrier arrives. The net fall over a window then warns at every tooth. Here the lows count: the lowest stock in
+   * the older half of the window against the lowest in the newer half (now included). Units per second, positive =
+   * the lows fall (the refills do not keep up). Null while there are less than `min` s of data, and while the older
+   * low is still at or above `mark` (the refill mark: the stock only falls to the point where carriers start).
+   */
+  function lowDrain(state, b, g, window, min, mark = Infinity) {
+    const inside = samples.filter((s) => state.time - s.t <= window && s.byId.has(b.id));
+    if (!inside.length) return null;
+    const span = state.time - inside[0].t;
+    if (span < min) return null;
+    const mid = inside[0].t + span / 2;
+    let older = Infinity;
+    let newer = b.input?.[g] ?? 0;
+    for (const s of inside) {
+      const v = s.byId.get(b.id).input?.[g] ?? 0;
+      if (s.t < mid) older = Math.min(older, v);
+      else newer = Math.min(newer, v);
+    }
+    if (older === Infinity || older >= mark) return null;
+    return (older - newer) / (span / 2);
+  }
+
+  return { sample, perMinute, drain, lowDrain, reset: () => { samples = []; } };
 }
 
 /**

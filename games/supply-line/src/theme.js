@@ -63,6 +63,13 @@ const WINTER_ART = {
   oreRim: 0.3,
   ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
     gloss: 'rgba(223,230,238,0.06)', glossW: 0.3 },
+  // Map 12 „Eisgang“ after the thaw: open water (the colour of the ice hole) with drifting floes (share of the tiles);
+  // before it, every link over the ice: a pale dashed line with a crack mark (screen px).
+  open: { water: '#132a33', mark: 'rgba(143,195,224,0.3)', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },
+  // Map 13 „Gletscher“: the slope as a glacier – pale ice tint, crevasses (2 × 2 blocks, length in tiles), snow edge.
+  glacier: { fill: '#a9c4d6', alpha: 0.16, crack: 'rgba(19,42,51,0.7)', crackLight: 'rgba(223,230,238,0.25)', share: 0.55,
+    len: [0.7, 1.3], edge: 0.12, edgeA: 0.5 },
+  thaw: { line: '#c9e2f2', alpha: 0.75, width: 2.5, dash: 5, mark: 7, crack: '#132a33', ring: '#8fc3e0' },
   hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
   // B3.4: snowed-in train (landmark), snow fences, snowfall (screen px; at most 80 flakes, opacity ≤ 0.45)
   loco: { body: '#3a3330', rail: '#5a5f66', snowA: 0.5, tilt: 15 },
@@ -71,9 +78,24 @@ const WINTER_ART = {
     layers: [{ n: 30, size: 1.5, alpha: 0.25, speed: 25 }, { n: 20, size: 2.5, alpha: 0.4, speed: 45 }] },
 };
 
+// Wetter (ART A layer 11, B „Wetter (Kurzform)“; src/weatherview.js). Screen space, only looks. bands: `n` soft bands
+// `tiles` high (scaled with the zoom), `width` of the screen wide, crossing it in `period` s. The storm (winter, boss
+// waves only) blends in over `fade` s: veil plus faster, steeper flakes; calm flakes thin out (≤ 80 in the picture).
+const WEATHER = {
+  coal: { kind: 'bands', color: '#e8efe9', alpha: 0.03, tiles: 3, period: 60, n: 2, width: 0.9 },
+  coast: { kind: 'bands', color: '#dfe8ee', alpha: 0.05, tiles: 4, period: 45, n: 2, width: 0.75 },
+  mountain: { kind: 'bands', color: '#dfe8ee', alpha: 0.05, tiles: 4, period: 45, n: 2, width: 0.75 },
+  winter: { kind: 'snow' },
+  storm: { veil: '#dfe6ee', veilA: 0.1, fade: 1.5, angle: 35,
+    layers: [{ n: 40, size: 1.5, alpha: 0.3, speed: 90, streak: 6 }, { n: 40, size: 2, alpha: 0.45, speed: 150, streak: 11 }] },
+  bandStops: [[0, 1], [0.4, 0.75], [0.75, 0.25], [1, 0]],
+  budgetFade: 1, // s: weather fades out while the effect budget is full (ART A rule 4)
+};
+
 export const THEME = {
   biomes: BIOMES,
   winterArt: WINTER_ART,
+  weather: WEATHER,
   // --- Palette (ART.md) ---------------------------------------------------
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
@@ -81,6 +103,10 @@ export const THEME = {
   path: '#4a3a2a', // ART A2: the enemy path is a quiet dark lane (L* 23–27), never the brightest surface
   pathEdge: '#5c4a36',
   pathArrow: 'rgba(241,237,228,0.16)', // SL-028: quiet chevrons along the path (direction to the gate)
+  // Probe Luftweg (Frostsee): the air route off the lanes – dashed line in flyer brass, flowing to the exit (screen px),
+  // flyer rhombs every `every` tiles (size in tiles). Stronger while air enemies are on the map.
+  airway: { line: '#c9a35a', glyph: 'rgba(201,163,90,0.8)', alpha: 0.55, alphaWave: 0.8, width: 2.5, dash: 8, gap: 6, flow: 14,
+    every: 2.4, size: 0.42 },
   brass: '#d4a24c',
   brassDark: '#8a6a2e',
   copper: '#c8743c',

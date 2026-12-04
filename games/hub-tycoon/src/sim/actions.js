@@ -20,7 +20,9 @@ const fail = (reason) => ({ ok: false, reason });
 /** Every open route makes the next one more expensive: a wide network needs a plan. */
 export function routeOpeningCost(state) {
   const E = CONFIG.economy;
-  return E.routeOpenCost + state.routes.length * E.routeOpenStep;
+  return state.progress?.gated
+    ? E.starterRouteCost + state.routes.length * E.starterRouteStep
+    : E.routeOpenCost + state.routes.length * E.routeOpenStep;
 }
 
 export function routeOpeningReason(state, a, b) {

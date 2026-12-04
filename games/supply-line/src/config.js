@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.143.1',
+  version: '0.147.0',
 };
 
 export const CONFIG = {
@@ -359,6 +359,9 @@ export const CONFIG = {
   // Biome landmark (ART B2, sim/landmark.js): peak = side of the mountain peak in tiles (not a build field);
   // pathGap: tiles kept free between a landmark and path, fields or water; hqGap: least distance of the peak to an HQ;
   // inset: the peak first tries corners this many tiles from the map edges (flush corner lay under the top bar).
+  // Kapitel III map 12 „Eisgang“ (sim/thaw.js): the warning line names the links over the ice from `warn` build phases
+  // before the thaw on.
+  thaw: { warn: 2 },
   landmark: { peak: 3, loco: [3, 2], pathGap: 2, hqGap: 8, inset: 2 }, // inset: tiles from the map edge tried first (QA-Spaß 04.12.)
   netLight: { px: 12, pad: 0.5, edge: 0.75, grow: 0.6, pathShare: 0.5, netViewShare: 0.5, gateRadius: 1.2, glowCore: 1.6, glowMid: 0.6 },
   combat: {
@@ -475,7 +478,7 @@ export const CONFIG = {
       hint: 'Erweitert das Netz um 3 Felder',
     },
     cableway: {
-      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass'],
+      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass', 'gletscher'],
       depot: { radius: 7, throughput: 2 }, upgrades: [],
       hint: '7 Felder Reichweite, 2 Lieferungen je Sekunde; umgeht Steigungen',
     },
@@ -622,12 +625,12 @@ export const CONFIG = {
       ] },
     // Chain F (Kapitel III, probe on map 11 „Frostsee“): gas from under the ice + iron become shrapnel (flak shells).
     // The flak hits only flyers – a strong answer to the air waves, useless on the ground (a real choice).
-    gaswell: { name: 'Gasbohrung', short: 'Gasbohrung', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainF', maps: ['frostsee'], coastal: true,
+    gaswell: { name: 'Gasbohrung', short: 'Gasbohrung', size: 1, cost: 45, category: 'rohstoffe', tech: 'chainF', maps: ['frostsee', 'eisgang', 'gletscher'], coastal: true,
       coastalText: 'Nur am Eis baubar',
       recipe: { in: {}, out: { gas: 1 }, time: 3 }, outCap: 6, hint: 'Am Eis. 1 Gas pro 3 s' },
-    flakworks: { name: 'Flakwerk', short: 'Flakwerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainF', maps: ['frostsee'],
+    flakworks: { name: 'Flakwerk', short: 'Flakwerk', size: 1, cost: 70, category: 'verarbeitung', tech: 'chainF', maps: ['frostsee', 'eisgang', 'gletscher'],
       recipe: { in: { gas: 1, iron: 1 }, out: { flak: 4 }, time: 4 }, inCap: { gas: 4, iron: 4 }, outCap: 12, hint: '1 Gas + 1 Eisen → 4 Schrapnell' },
-    flak: { name: 'Flak', short: 'Flak', size: 1, cost: 90, category: 'tuerme', tech: 'chainF', maps: ['frostsee'],
+    flak: { name: 'Flak', short: 'Flak', size: 1, cost: 90, category: 'tuerme', tech: 'chainF', maps: ['frostsee', 'eisgang', 'gletscher'],
       // burst: radius of the air burst around the target (tiles), hits every flyer inside. air: hits only flyers.
       tower: { range: 4.5, interval: 1, damage: 16, burst: 1.1, pierce: 2, ammo: 'flak', ammoPerShot: 1, air: true },
       inCap: { flak: 8 }, hint: '1 Schrapnell pro Schuss. Trifft nur Flieger, die aber alle im Umkreis',
@@ -741,7 +744,7 @@ export const CONFIG = {
   // Netz verständlich Teil 3: warn before a tower runs dry. A tower whose ammo falls (measured over `window` s, at least
   // `minSeconds` of data) and lasts at most `seconds` more gets „Munition reicht ~N s“; below `minLeft` s it says
   // nothing new (the empty warning follows). round: shown seconds are rounded to this step.
-  ammoSoon: { seconds: 45, window: 20, minSeconds: 6, minLeft: 4, round: 5 },
+  ammoSoon: { seconds: 45, window: 20, minSeconds: 6, minLeft: 4, round: 5, holdSeconds: 2 }, // holdSeconds: QA 04.12. (ammosoon.js)
   priority: { towerHigh: -1, tower: 0, support: 1, processor: 1, lab: 2, hq: 3 }, // support = Wartungshalle (iron)
   // Tower targeting modes (VISION §6). First entry is the default.
   targetModes: ['first', 'last', 'strong', 'near'],
@@ -1049,7 +1052,7 @@ export const CONFIG = {
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   campaign: {
-    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee'],
+    order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },
     // QA 2026-12-03: endless mode shows the record as its goal in the top bar (endlessGoal in campaign.js).
@@ -1091,7 +1094,7 @@ export const CONFIG = {
     title: 'Einstellungen',
     on: 'An',
     off: 'Aus',
-    toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: snowfall (ART B3.4)
+    toggles: { tips: 'Tipps', weather: 'Wetter', dev: 'Entwickler-Anzeige' }, // weather: dust, fog, snow, storm (weatherview.js)
     tutorial: 'Tutorial neu starten',
     saveHead: 'Spielstand',
     save: { export: 'Exportieren', import: 'Importieren' },

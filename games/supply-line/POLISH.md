@@ -8,6 +8,9 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 05.12.) **Eisgang: Die Zeile vor dem Eisgang ist abgeschnitten** („Baue vorher einen Weg über eine Brüc…“, Bauphase vor Welle 7, Deutsch, 1180 × 820, v0.146.1). Gerade der Schritt fehlt. – Kürzer: „Baue vorher einen Brücken-Weg.“ oder zweizeilig.
+- [ ] (QA, 05.12.) **Englisch: drei Wörter für den Eisgang** (v0.146.1): Karte „Ice Break“, Zeile „Thaw after wave 7: 1 way“, Meldung „The ice has broken“. – Ein Begriff nach GLOSSAR: „Ice break after wave 7: 1 way“.
+- [ ] (QA, 05.12.) **Eisgang, Start: Das Tor liegt unter „Welle 1 rufen“** (1180 × 820, v0.146.1). Der Pfad läuft rechts nach unten hinter Wellen-Vorschau und Wellen-Knopf; nur das Schild „♥ Tor“ ist zu sehen. Wie Eisenkessel (U9 oben). – Start-Kamera so setzen, dass das Tor frei liegt.
 - [x] (QA, 04.12.) **Lernkarte „Neu: Störsender“ wird vom Toast „Ein Feld ist leer: Holz …“ verdeckt** (Karte 8, Bauphase vor Welle 10, Deutsch, v0.138.0). Dritter Fall nach „Bergpass“ und „Veteranen“. – Regel: Solange eine Lernkarte offen ist, warten Toasts oder stehen oben. → erledigt in v0.143.1.
 - [x] (QA, 04.12.) **Lernkarte „Neu: Störsender“ zeigt das Depot-Rad als Symbol**, nicht die Störsender-Form (Kreis mit Antenne) (Karte 8, v0.138.0). – Symbol des Gegners aus `netfoe-theme.js` verwenden. → erledigt in v0.143.1.
 - [ ] (QA, 04.12.) **Englisch: „1 enemies left“** in der Leiste während der Welle (Hafenfestung W10, v0.126.1). – Einzahl: „1 enemy left“ (Text `{n} Gegner übrig` mit eigener Form für 1).
@@ -58,3 +61,6 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 - [ ] (QA, 04.12.) **Endfenster „Hergestellt“ zeigt nur 4 Güter** (Hafenfestung, Niederlage W13, v0.132.0): Salz und Säure fehlen, obwohl die Kette E die ganze Partie lief. Auf dem Finale mit 5 Ketten fehlt so immer die neueste. – Alle Güter zeigen (2 Reihen) oder je Kette mindestens 1 Gut.
 - [ ] (QA, 04.12.) **Endfenster Leben-Diagramm: „Boss 13“ und „Boss 15“ liegen übereinander** (Hafenfestung, Niederlage W13). – Zweites Etikett weglassen oder höher setzen, wenn der Abstand < 40 px ist.
 - [ ] (QA, 04.12.) **Marke „Front bricht“ deckt das HQ-Schild** (Hafenfestung W10, Zoom 1,6, v0.133.0): Die rote Marke steht auf „HQ I“. – Marke an den Pfad oder das Tor setzen, nicht auf das HQ.
+- [ ] (QA, 04.12.) **Frostsee: Der Tipp nennt „dunkelgrüne Felder“** („Wald sind die dunkelgrünen Felder links und rechts neben dem HQ“, Start, v0.143.1). Auf Frostsee sind Wälder Kiefern mit Schnee, grau-blau. – Text je Biom, z. B. „Wald sind die Felder mit Kiefern links und rechts neben dem HQ“.
+- [ ] (QA, 04.12.) **Toast „Ein Feld ist leer: Holz …“ deckt jetzt das HQ und „Zeigen ›“ der Zeile „Funkloch in Welle 10“** (Ausgeschöpft, Bauphase vor Welle 10, Lernkarte offen, v0.143.1). Die Lernkarte ist frei, aber „Zeigen ›“ ist nur halb sichtbar („Zeig“). – Toast unter die Kopfleiste setzen, nicht in die Kartenmitte.
+- [ ] (QA, 04.12.) **Flieger liegen als Block auf den Läufern** (Frostsee W8, Zoom 1,2–1,4, v0.143.1): 14 Flieger-Rauten decken 28 rote Läufer, die Flieger-Schatten verschwinden darunter. Man zählt weder Flieger noch Läufer. – Flieger 0,3 Felder seitlich zum Pfad versetzen oder den Schatten weiter nach unten setzen.

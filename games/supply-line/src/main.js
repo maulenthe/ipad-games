@@ -17,6 +17,7 @@ import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } fr
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { sapThreat, worstJam } from './sim/sapper.js';
 import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
+import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost } from './sim/tech.js';
@@ -42,7 +43,8 @@ import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss } from './boss.js';
 import { applyTheme } from './theme.js';
 import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
-import { createFlowSampler, ammoLeftSeconds } from './flow.js';
+import { createFlowSampler } from './flow.js';
+import { createSoonWatch, soonStep } from './ammosoon.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
@@ -62,7 +64,7 @@ import { placementPreview, confirmPlace, buildTap, coversBuildable } from './pla
 import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta } from './techdelta.js';
-import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, dryStep } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
@@ -70,8 +72,6 @@ import { fieldsOpenedBy } from './sim/fields.js';
 
 applyTheme(document.documentElement);
 const canvas = document.getElementById('game');
-const netFoeCtx = canvas.getContext('2d'); // SL-052: the same 2D context render.js draws with
-const NO_CARRIERS = Object.freeze([]); // SL-054: render.js skips the carriers wayview.js draws
 const saver = createSaver(GAME.slug);
 let state = saver.load() ?? createState(Date.now(), CONFIG.defaultMap, CONFIG.difficulty.default, 'campaign');
 let speed = 1;
@@ -93,6 +93,7 @@ let devOn = false; // developer overlay (menu)
 const perf = { simMs: 0, renderMs: 0, frameMs: 0, fps: 60, lastFrame: 0, lastText: 0 };
 let crashed = false; // after an unexpected error: autosave paused until the player decides
 const flow = createFlowSampler();
+const soonWatch = createSoonWatch(); // QA 04.12.: only towers whose supply does not keep up
 
 // Meta save (survives "Neues Spiel"): tutorial progress and seen context tips (STANDARDS §7).
 // tutorial: index of the current step | 'done' | null (never decided).
@@ -153,6 +154,7 @@ const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state
 const jamsSeen = new WeakMap(); // SL-052 Sappeur: jammed depots already told, per state object
 const slowSeen = new WeakMap(); // SL-052 Störsender: slowed carriers already told, per state object
 const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state object
+const thawSeen = new WeakMap(); // map 12 „Eisgang“: the break of the ice already told, per state object
 const convoySeen = new WeakMap(); // Probe Tross: wagons caught/through already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
 const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
@@ -1335,6 +1337,22 @@ function sabotageAlert() {
     act: n ? t('Wege abseits vom Pfad fahren weiter.') : t('Volle Magazine überbrücken das Funkloch.') };
 }
 
+/**
+ * Map 12 „Eisgang“: from `CONFIG.thaw.warn` build phases before the thaw, the ways over the ice and the wave after
+ * which they break. „Zeigen ›“ shows the first of them in the network view.
+ */
+function thawAlert() {
+  const at = thawAhead(state);
+  if (at == null || state.wave < at - CONFIG.thaw.warn) return null;
+  const ice = iceLinks(state);
+  if (!ice.length) return null;
+  const n = ice.length;
+  return { kind: 'warn', id: 'thaw', focus: `link:${ice[0].key}`,
+    // ≤ 30 characters: the line is cut at 1180 × 820 beyond that
+    text: n > 1 ? t('Eisgang nach Welle {w}: {n} Wege', { w: at, n }) : t('Eisgang nach Welle {w}: 1 Weg', { w: at }),
+    act: t('Baue vorher einen Weg über eine Brücke.') };
+}
+
 /** Probe Tross: route of the first supply wagon of wave num, -1 without one. */
 function convoyRoute(num) {
   const routes = getMap(state.mapId).routes.length;
@@ -1436,17 +1454,9 @@ let hole = null; // QA 2026-12-04: carriers to dry or soon-dry towers that stand
 function updateSoon(now) {
   if (now - soonAt < 0.25) return;
   soonAt = now;
-  soon = [];
   hole = null;
+  soon = soonWatch.update(state, flow);
   if (state.phase !== 'wave') return;
-  const A = CONFIG.ammoSoon;
-  for (const b of state.buildings) {
-    const tw = def(b.type).tower;
-    if (!tw || b.status === 'noAmmo' || b.status === 'offline') continue;
-    const secs = ammoLeftSeconds(b.input[tw.ammo], flow.drain(state, b, tw.ammo, A.window, A.minSeconds), A);
-    if (secs !== null) soon.push({ id: b.id, secs });
-  }
-  soon.sort((a, z) => a.secs - z.secs || a.id - z.id);
   const ids = soon.map((x) => x.id);
   for (const b of state.buildings) if (def(b.type).tower && (b.status === 'noAmmo' || b.status === 'lowAmmo')) ids.push(b.id);
   hole = ids.length ? radioHole(state, ids) : null;
@@ -1473,14 +1483,14 @@ function soonOf(id) {
   return soon.find((x) => x.id === id)?.secs ?? null;
 }
 
-/** Netz verständlich Teil 3: one map line before towers run dry, with the step of the empty warning (dryStep). */
+/** Netz verständlich Teil 3: one map line before towers run dry, with the step of the empty warning (soonStep). */
 function soonLine() {
   const first = soon[0];
   if (!first) return null;
   const b = state.buildings.find((x) => x.id === first.id);
   if (!b) return null;
   const ids = soon.filter((x) => state.buildings.find((y) => y.id === x.id)?.type === b.type).map((x) => x.id);
-  const step = dryStep(state, b.type, ids);
+  const step = soonStep(state, b, ids);
   const text = soon.length === 1 ? t('Munition reicht noch ~{n} s', { n: first.secs }) : t('{k} Türme: Munition reicht noch ~{n} s', { k: soon.length, n: first.secs });
   return { kind: 'warn', id: `soon:${b.type}`, focus: b.id, text, act: step?.act ?? actDry(b.type, state) };
 }
@@ -1500,6 +1510,7 @@ function updateBanner(bossAlive) {
   if (!model || model.kind === 'tip') model = sabotageAlert() ?? model;
   // Netz verständlich (Gesellschafter 03.12.): a building without a route to the HQ, then ammo that runs out soon.
   if (!model || model.kind === 'tip') model = gapLine() ?? radioLine() ?? soonLine() ?? model;
+  if (!model || model.kind === 'tip') model = thawAlert() ?? model; // map 12: the ways over the ice before the thaw
   if (!model || model.kind === 'tip') model = convoyAlert() ?? model; // Probe Tross: after the own supply
   // Clean-Pass 2026-12-03 (CEO 4): one card at a time – while the tutorial card speaks, the warning waits
   // (an open tower panel still shows it under „Munition“).
@@ -1562,7 +1573,7 @@ function updateLearn() {
   if (silent || tutorialActive()) return;
   const stage = learnStages(state).filter((st) => state.learned[st.id]).pop();
   if (stage) {
-    if (state.mapId === 'bergpass' && stage.id === 'pass') slopeFlashAt = performance.now() / 1000;
+    if (stage.slopeFlash || (state.mapId === 'bergpass' && stage.id === 'pass')) slopeFlashAt = performance.now() / 1000;
     ui.showUnlock(stage);
   }
 }
@@ -2162,6 +2173,15 @@ function updateUI() {
       { n: CONFIG.veterans.ranks[0], p: Math.round(CONFIG.veterans.damage * 100) }), 4200);
   }
   ranksSeen.set(state, ranksNow);
+  // Map 12 „Eisgang“: one toast when the ice breaks (the network view shows the gaps that it left).
+  const thawNow = !!state.thawed;
+  if (thawNow && thawSeen.get(state) === false) {
+    const n = state.stats.thawLinks ?? 0;
+    ui.showToast(n > 1 ? t('Das Eis ist gebrochen: {n} Wege über den Fluss sind weg. Nur die Brücken führen hinüber.', { n })
+      : n ? t('Das Eis ist gebrochen: 1 Weg über den Fluss ist weg. Nur die Brücken führen hinüber.')
+        : t('Das Eis ist gebrochen. Nur die Brücken führen noch über den Fluss.'), 4800, n > 0);
+  }
+  thawSeen.set(state, thawNow);
   // Probe Tross: one toast per wagon that fell or got through.
   const cv = (state.stats.convoyCaught ?? 0) * 1000 + (state.stats.convoyPassed ?? 0);
   const cvSeen = convoySeen.get(state) ?? cv;
@@ -2436,25 +2456,30 @@ const loop = createLoop({
     if (show) renderer.draw(show, cam, { showNet: false, fields: false, weather: meta.weatherOn !== false, time: show.time, now: performance.now() / 1000 });
     else {
       const netShown = !!tool || netOverlay || performance.now() < netPeekUntil;
-      // SL-054 (probe): on maps with living ways wayview.js draws the carriers – render.js gets an empty list for this frame.
-      const carriers = state.carriers;
-      const ownCarts = waysDrawCarriers(state);
-      if (ownCarts) state.carriers = NO_CARRIERS;
-      try {
-        renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(performance.now() / 1000), gaps: netGaps(state), soon, signRoutes: entrySigned, speed, weather: meta.weatherOn !== false, time: state.time, now: performance.now() / 1000 });
-      } finally {
-        state.carriers = carriers;
-      }
-      drawSlopeFlash(netFoeCtx, getMap(state.mapId).slopes, T, slopeFlashStrength(performance.now() / 1000 - slopeFlashAt));
-      drawWayCarts(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054: carts and trains (the ways lie under the buildings, render.js)
-      drawFactories(netFoeCtx, state, T, cam.zoom, performance.now() / 1000); // SL-054 slice 2: factory lights and smoke
-      drawNetFoes(netFoeCtx, state, T, cam.zoom, performance.now() / 1000, threatAim(), threatDepot(), threatJam()); // SL-052: saboteurs and cut links (camera transform of the frame)
-      drawBonds(netFoeCtx, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
-      drawVeterans(netFoeCtx, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up (same camera transform)
+      // Probe views draw inside renderer.draw in their ART layer (A „Ebenen“): under the weather and the warnings.
+      const now = performance.now() / 1000;
+      frameNow = now;
+      probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
+      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), soon, signRoutes: entrySigned, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
 });
+// Probe views in the layers of render.js (one object, no allocation per frame; frameNow is set before each draw).
+let frameNow = 0;
+function drawCartsLayer(c) {
+  drawWayCarts(c, state, T, cam.zoom, frameNow); // SL-054: carts and trains replace the plain carriers
+}
+const probeLayers = {
+  towers: (c) => {
+    drawBonds(c, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
+    drawVeterans(c, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up
+  },
+  carts: null,
+  smoke: (c) => drawFactories(c, state, T, cam.zoom, frameNow), // SL-054 slice 2: factory lights and smoke
+  foes: (c) => drawNetFoes(c, state, T, cam.zoom, frameNow, threatAim(), threatDepot(), threatJam()), // SL-052
+  marks: (c) => drawSlopeFlash(c, getMap(state.mapId).slopes, T, slopeFlashStrength(frameNow - slopeFlashAt)),
+};
 // Spaß-Tor (CEO 04.12.): a probe link (?probe=<map id>) starts that map on the menu level, also before the campaign
 // opens it – Mauritz tests a probe in 10 minutes without playing the maps before it. A running match asks first.
 function startProbe(id) {

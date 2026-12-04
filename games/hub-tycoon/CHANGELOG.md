@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.44.0 · 2026-12-04 · Netz mit Augenmaß
+
+- Neue Fluggesellschaften verbinden Städte günstiger; ein großes Netz benötigt mehr Geld für den Betrieb.
+- Wartende Reisende sind mit größeren Zielsymbolen und Zahlen zu erkennen.
+
 ## v0.43.0 · 2026-12-04 · Mehr Platz auf der Karte
 
 - Städte zeigen wartende Reiseziele als kleine Symbolreihe; ein Ring zeigt, wie voll das Terminal ist.

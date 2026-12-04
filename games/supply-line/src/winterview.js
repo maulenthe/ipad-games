@@ -137,13 +137,113 @@ export function drawWinterTracks(g, lines, T, path) {
 }
 
 /** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */
-export function drawWinterStatic(g, map, T, ground) {
+export function drawWinterStatic(g, map, T, ground, open = false) {
   drawFences(g, map, T);
   drawLoco(g, map, T);
+  if (map.slopes?.length) drawGlacier(g, map, T, ground); // map 13 „Gletscher“: the slope is a glacier
   const I = W.ice;
   const ice = [];
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (isIce(map, c, r)) ice.push(c, r);
   if (!ice.length) return;
+  if (open) drawFloes(g, ice, T); // map 12 „Eisgang“: the ice broke – open water with floes
+  else drawIce(g, map, ice, T, I);
+  drawShoreBand(g, map, ice, T, ground);
+}
+
+/**
+ * Crevasses of a glacier block (2 × 2 tiles at c0, r0): a short zigzag across the slope, on about `share` of the
+ * blocks, or null. Points in tile units. Stable per map (tileNoise).
+ */
+export function crevasseOf(c0, r0, share = W.glacier.share) {
+  if (tileNoise(c0, r0, 81) >= share) return null;
+  const x = c0 + 0.3 + tileNoise(c0, r0, 82) * 1.2;
+  const y = r0 + 0.4 + tileNoise(c0, r0, 83) * 1.2;
+  const len = W.glacier.len[0] + tileNoise(c0, r0, 84) * (W.glacier.len[1] - W.glacier.len[0]);
+  const pts = [];
+  for (let k = 0; k <= 3; k++) pts.push([x + (len * k) / 3, y + (k % 2 ? -0.08 : 0.08) - (len * k) / 9]);
+  return pts;
+}
+
+/**
+ * Glacier (map 13, ART B3 in the winter palette): the slope tiles get a pale ice tint, crevasses with a light
+ * edge and a ragged snow band where the ice meets flat ground. The slope hatching (slopeview.js) stays visible.
+ */
+function drawGlacier(g, map, T, ground) {
+  const G = W.glacier;
+  const on = (c, r) => map.slopes.some(([a, b, w, h]) => c >= a && c < a + w && r >= b && r < b + h);
+  const free = (c, r) => on(c, r) && map.terrainAt(c, r) !== TERRAIN.path;
+  g.save();
+  g.globalAlpha = G.alpha;
+  g.fillStyle = G.fill;
+  for (const [a, b, w, h] of map.slopes) {
+    for (let r = b; r < b + h; r++) for (let c = a; c < a + w; c++) if (free(c, r)) g.fillRect(c * T, r * T, T, T);
+  }
+  g.globalAlpha = 1;
+  g.lineWidth = 1;
+  for (const [color, off] of [[G.crackLight, 1], [G.crack, 0]]) {
+    g.strokeStyle = color;
+    g.beginPath();
+    for (const [a, b, w, h] of map.slopes) {
+      for (let r0 = b; r0 < b + h; r0 += 2) {
+        for (let c0 = a; c0 < a + w; c0 += 2) {
+          const pts = crevasseOf(c0, r0);
+          if (!pts || !free(Math.floor(pts[0][0]), Math.floor(pts[0][1]))) continue;
+          g.moveTo(pts[0][0] * T + off, pts[0][1] * T + off);
+          for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0] * T + off, pts[k][1] * T + off);
+        }
+      }
+    }
+    g.stroke();
+  }
+  // Snow band on the flat side of every glacier edge (same shape as the shore band).
+  const color = mixHex(ground, W.band.color, G.edgeA);
+  const flat = (c, r) => { const t = map.terrainAt(c, r); return t !== -1 && t !== TERRAIN.path && !on(c, r); };
+  g.beginPath();
+  for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (!on(c, r)) g.rect(c * T, r * T, T, T);
+  g.clip();
+  for (const [a, b, w, h] of map.slopes) {
+    for (let r = b; r < b + h; r++) {
+      for (let c = a; c < a + w; c++) {
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          if (!flat(c + dx, r + dy)) continue;
+          const x0 = dx === 1 ? c + 1 : c;
+          const y0 = dy === 1 ? r + 1 : r;
+          const pts = dx ? [[x0, r], [x0, r + 1]] : [[c, y0], [c + 1, y0]];
+          raggedBand(g, pts, T, G.edge, color, c * 0.53 + r * 0.29);
+        }
+      }
+    }
+  }
+  g.restore();
+}
+
+/** Map 12 after the thaw: a few floes (5-corner polygons, 0.2–0.35 tiles) on about `open.floes` of the water tiles. */
+function drawFloes(g, ice, T) {
+  const O = W.open;
+  g.fillStyle = O.floe;
+  g.globalAlpha = O.floeA;
+  g.beginPath();
+  for (let i = 0; i < ice.length; i += 2) {
+    const c = ice[i];
+    const r = ice[i + 1];
+    if (tileNoise(c, r, 61) >= O.floes) continue;
+    const cx = (c + 0.3 + tileNoise(c, r, 62) * 0.4) * T;
+    const cy = (r + 0.3 + tileNoise(c, r, 63) * 0.4) * T;
+    const rad = (0.2 + tileNoise(c, r, 64) * 0.15) * T;
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * TAU + tileNoise(c, r, 65 + k) * 0.8;
+      const rr = rad * (0.7 + tileNoise(c, r, 70 + k) * 0.3);
+      const x = cx + Math.cos(a) * rr;
+      const y = cy + Math.sin(a) * rr * 0.7;
+      if (k) g.lineTo(x, y); else g.moveTo(x, y);
+    }
+    g.closePath();
+  }
+  g.fill();
+  g.globalAlpha = 1;
+}
+
+function drawIce(g, map, ice, T, I) {
   g.save();
   g.beginPath();
   for (let i = 0; i < ice.length; i += 2) g.rect(ice[i] * T, ice[i + 1] * T, T, T);
@@ -187,7 +287,10 @@ export function drawWinterStatic(g, map, T, ground) {
     g.stroke();
   }
   g.restore();
-  // shore: a ragged snow band 0.15 tiles wide on the land side of every ice edge (no straight frame line)
+}
+
+/** Shore: a ragged snow band 0.15 tiles wide on the land side of every ice edge (no straight frame line). */
+function drawShoreBand(g, map, ice, T, ground) {
   const B = W.band;
   const color = mixHex(ground, B.color, B.alpha);
   const land = (c, r) => { const t = map.terrainAt(c, r); return t !== -1 && t !== TERRAIN.water && t !== TERRAIN.path && t !== TERRAIN.bridge; };
@@ -349,28 +452,48 @@ export function drawWinterLive(ctx, state, map, T, now, sizeOf, weather = true) 
 // ---------- snowfall (ART B3.4, screen space) ----------
 
 /**
- * Snowfall in screen px (ctx without camera, CSS px): a far and a near layer, falling 20° to the bottom right, each
- * flake swaying ±6 px over 3 s. `clock` stands still while the game is paused (caller); speed 2×/3× does not hurry it.
+ * Snowfall in screen px (ctx without camera, CSS px): layers falling `angle`° to the bottom right (calm: a far and a
+ * near layer), each flake swaying ±6 px over 3 s. `clock` stands still while the game is paused (caller); speed 2×/3×
+ * does not hurry it. `counts` draws only the first k flakes of each layer (the storm blend, weatherview.js); the flakes
+ * keep their place when k changes. `fade` scales the opacity (effect budget).
  */
-export function drawSnowfall(ctx, w, h, clock) {
+export function drawSnowfall(ctx, w, h, clock, layers = W.snowfall.layers, counts = null, angle = W.snowfall.angle, fade = 1) {
   const S = W.snowfall;
-  const slant = Math.tan((S.angle * Math.PI) / 180);
+  const slant = Math.tan((angle * Math.PI) / 180);
   ctx.fillStyle = W.snow;
   let n = 0;
-  for (const layer of S.layers) {
-    ctx.globalAlpha = layer.alpha;
+  layers.forEach((layer, li) => {
+    const k = Math.min(layer.n, counts ? counts[li] : layer.n);
+    if (k <= 0) return;
+    ctx.globalAlpha = layer.alpha * fade;
+    const streak = layer.streak ?? 0; // storm: short streaks along the fall line instead of dots
+    const sx = streak * Math.sin((angle * Math.PI) / 180);
+    const sy = streak * Math.cos((angle * Math.PI) / 180);
+    if (streak) {
+      ctx.strokeStyle = W.snow;
+      ctx.lineWidth = layer.size;
+      ctx.lineCap = 'round';
+    }
     ctx.beginPath();
-    for (let i = 0; i < layer.n && n < S.max; i++, n++) {
+    for (let i = 0; i < k && n < S.max; i++, n++) {
       const x0 = tileNoise(i, layer.n, 71) * (w + 40);
       const y0 = tileNoise(i, layer.n, 72) * (h + 20);
       const ph = tileNoise(i, layer.n, 73) * Math.PI * 2;
       const fall = clock * layer.speed;
       const y = ((y0 + fall) % (h + 20)) - 10;
       const x = ((((x0 + fall * slant + Math.sin((clock * Math.PI * 2) / S.sway + ph) * S.swayPx) % (w + 40)) + w + 40) % (w + 40)) - 20;
-      ctx.moveTo(x + layer.size / 2, y);
-      ctx.arc(x, y, layer.size / 2, 0, Math.PI * 2);
+      if (streak) {
+        ctx.moveTo(x - sx, y - sy);
+        ctx.lineTo(x, y);
+      } else {
+        ctx.moveTo(x + layer.size / 2, y);
+        ctx.arc(x, y, layer.size / 2, 0, Math.PI * 2);
+      }
     }
-    ctx.fill();
-  }
+    if (streak) {
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    } else ctx.fill();
+  });
   ctx.globalAlpha = 1;
 }

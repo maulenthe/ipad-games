@@ -4,7 +4,7 @@
 // Pure view data (no DOM, no state change). Cached per network revision.
 import { CONFIG } from './config.js';
 import { t } from './i18n.js';
-import { getMap, supplyClear } from './sim/map.js';
+import { getMap, supplyClear, riverOn, TERRAIN } from './sim/map.js';
 import { def, centerOf, depotStats, getNetwork, networkWith, networkWithLocks, netRadius } from './sim/network.js';
 import { checkPlacement } from './sim/buildings.js';
 
@@ -31,7 +31,7 @@ export function netReach(state, x, y, own = 0, net = getNetwork(state)) {
     const dist = Math.hypot(x - n.c.x, y - n.c.y);
     const reach = Math.max(n.r, own);
     const d = Math.max(0, dist - reach);
-    const clear = supplyClear(map, x, y, n.c.x, n.c.y);
+    const clear = supplyClear(map, x, y, n.c.x, n.c.y, state);
     // A blocked line (river rule) counts as far: a bridge or another node must close it.
     const score = d + (clear ? 0 : 1000);
     if (best && score >= best.score) continue;
@@ -81,6 +81,9 @@ function findGaps(state) {
   // Each further gap is found as if the ghost depots before it stood already (a chain of ghosts across a long gap).
   let vs = state;
   const lined = new Set();
+  let lastFar = null;
+  let farTarget = null;
+  const farD = (g) => (farTarget ? Math.hypot(g.spot.col + 0.5 - farTarget.x, g.spot.row + 0.5 - farTarget.y) : 0);
   for (let k = 0; offline.length && k < G().maxGaps; k++) {
     const net = getNetwork(vs);
     const left = offline.filter((b) => !net.online(b));
@@ -101,20 +104,66 @@ function findGaps(state) {
     } else {
       // No single depot reaches them: one step from the network edge towards the nearest of them.
       const near = lines.length ? lines.reduce((a, z) => (z.d < a.d ? z : a)) : null;
-      const target = centerOf(left.find((b) => b.id === near?.id) ?? left[0]);
+      let target = centerOf(left.find((b) => b.id === near?.id) ?? left[0]);
+      // River rule (map 4, map 12 after the thaw): water lies between the network and the building – the steps lead
+      // to the bridge on the shortest way, not to the shore across from it. Those steps may lie far from the building.
+      const map = getMap(vs.mapId);
+      let pool = spots;
+      if (riverOn(map, vs)) {
+        const from = liveNodes(vs, net).reduce((a, n) => (!a || Math.hypot(n.c.x - target.x, n.c.y - target.y) < Math.hypot(a.x - target.x, a.y - target.y) ? n.c : a), null);
+        const bridge = from && bridgeToward(map, from, target);
+        if (bridge && !supplyClear(map, from.x, from.y, target.x, target.y, vs)) { target = bridge; pool = edgeSpots(vs, net); }
+      }
+      if (!pool.length && riverOn(map, vs)) pool = edgeSpots(vs, net); // a ghost behind the bridge: go on from it
       let step = null;
-      for (const s of spots) {
+      for (const s of pool) {
         const d = Math.hypot(s.col + 0.5 - target.x, s.row + 0.5 - target.y);
         if (!step || d < step.d - 1e-9) step = { s, d };
       }
+      farTarget = target;
       gap = { kind: 'far', ids: [...ids], lines, spot: step ? { col: step.s.col, row: step.s.row } : null, cut: 0 };
     }
+    // A far step that comes no closer than the step before helps nobody: stop the chain there.
+    if (gap.kind === 'far' && gap.spot && lastFar != null && farD(gap) >= lastFar - 1e-9) break;
+    if (gap.kind === 'far') lastFar = farD(gap);
     gaps.push(gap);
     if (!gap.spot) break;
     vs = { ...vs, buildings: [...vs.buildings, { id: -1 - k, type: 'depot', col: gap.spot.col, row: gap.spot.row, level: 1 }], netRev: -1 - k };
     if (gap.kind === 'depot') offline = offline.filter((b) => !gap.ids.includes(b.id));
   }
   return gaps;
+}
+
+/** Free depot tiles anywhere that link to the network: [{ col, row }] (river maps, steps towards a bridge). */
+function edgeSpots(state, net) {
+  const map = getMap(state.mapId);
+  const nodes = liveNodes(state, net);
+  const rd = netRadius(state, { type: 'depot', level: 1 });
+  const out = [];
+  for (let row = 0; row < map.rows; row++) {
+    for (let col = 0; col < map.cols; col++) {
+      const x = col + 0.5;
+      const y = row + 0.5;
+      if (!nodes.some((n) => Math.hypot(n.c.x - x, n.c.y - y) <= Math.max(n.r, rd) + 1e-9 && supplyClear(map, x, y, n.c.x, n.c.y, state))) continue;
+      if (checkPlacement(state, 'depot', col, row).ok) out.push({ col, row });
+    }
+  }
+  return out;
+}
+
+/** Centre of the bridge tile on the shortest way from `from` to `to` (tile units), or null without bridges. */
+function bridgeToward(map, from, to) {
+  let best = null;
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) {
+      if (map.terrainAt(c, r) !== TERRAIN.bridge) continue;
+      const x = c + 0.5;
+      const y = r + 0.5;
+      const d = Math.hypot(x - from.x, y - from.y) + Math.hypot(to.x - x, to.y - y);
+      if (!best || d < best.d - 1e-9) best = { x, y, d };
+    }
+  }
+  return best;
 }
 
 /**
@@ -150,7 +199,7 @@ function depotSpots(state, net, offline) {
       const x = col + 0.5;
       const y = row + 0.5;
       if (!centers.some(({ c }) => Math.hypot(c.x - x, c.y - y) <= far)) continue;
-      const linked = nodes.some((n) => Math.hypot(n.c.x - x, n.c.y - y) <= Math.max(n.r, rd) + 1e-9 && supplyClear(map, x, y, n.c.x, n.c.y));
+      const linked = nodes.some((n) => Math.hypot(n.c.x - x, n.c.y - y) <= Math.max(n.r, rd) + 1e-9 && supplyClear(map, x, y, n.c.x, n.c.y, state));
       if (!linked || !checkPlacement(state, 'depot', col, row).ok) continue;
       const after = networkWith(state, { id: -1, type: 'depot', col, row, level: 1 });
       const online = [];
@@ -193,6 +242,7 @@ export function gapText(gap) {
 export function gapAlert(gaps) {
   const g = gaps.find((x) => x.kind !== 'cut' && x.spot);
   if (!g) return null;
-  const n = gaps.filter((x) => x.kind !== 'cut').reduce((s, x) => s + x.ids.length, 0);
+  // A chain of far steps names the same buildings in every step: count each building once.
+  const n = new Set(gaps.filter((x) => x.kind !== 'cut').flatMap((x) => x.ids)).size;
   return { text: n === 1 ? t('1 Gebäude ohne Weg zum HQ') : t('{n} Gebäude ohne Weg zum HQ', { n }), act: t('Depot setzen ›'), n };
 }

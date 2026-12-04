@@ -10,12 +10,13 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Sprint bis So 06.12. (CEO 04.12., 20:45):** Nachtplan in `FEEDBACK.md`: Störsender-Probe fertig, Lese-Last senken, dann **Kapitel III Karte 12** (eine Winter-Regel, sonst nur Bausteine auf `main`). Keine neue Probe, bis der CEO am 05.12., 08:45 über die offenen Proben entscheidet. Danach ausrollen und Karten 13–15.
-> **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak (K11 Frostsee).
-> 1. **SL-060 Kapitel III, Karte 12** in `src/maps-chapter3.js` (Biom `winter`, Kette F, Flak, Netz-Gegner nur als Bausteine; Bot-Test passiv verliert, Hauptbot gewinnt, 20–30 Min.).
-> 2. Restliche Probe-Ansichten (`veteranview`, `bondview`, `factoryglow`) in die Ebenen von `render.js`.
-> 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 13–15; Sturm bei Bosswellen (ART B3).
+> **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak mit Luftweg (K11 Frostsee), Eisgang (K12).
+> 1. ~~**SL-060 Kapitel III, Karte 12 „Eisgang“**~~ (v0.144.0, Probe: Das Eis bricht nach Welle 7). ~~**SL-061 Karte 13 „Gletscher“**~~ (v0.147.0, keine neue Regel, keine Probe). Nächstes: Karte 14 – Bausteine plus höchstens eine Regel, nach dem Ja.
+> 2. ~~Restliche Probe-Ansichten in die Ebenen von `render.js`~~ (v0.146.1: `view.layers` towers/carts/smoke/foes/marks, `probeLayers` in `main.js`).
+> 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 14–15.
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
-> **Stand v0.143.0:** ART B3.4: `sim/landmark.js` `findPeak(map, w, h, kind)` auch für `loco` (`CONFIG.landmark.loco` [3, 2], Winter), `onLandmark` sperrt Gipfel und Zug. `winterview.js` `fenceSpots` (je 4 × 4 höchstens 1, Abstand 2 zum Pfad), `drawFences`, `drawLoco` (im Terrain-Cache), `drawSnowfall(ctx, w, h, clock)` (Bildschirm-Raum, 2 Schichten aus `THEME.winterArt.snowfall`, ≤ 80 Flocken); `render.js` `snowClock` steht bei `view.speed === 0`. Einstellung `weather` (`settings.js`, `meta.weatherOn`, `view.weather`; Aus = kein Schnee, keine Gasflamme). Offen aus B3: Sturm bei Bosswellen (nach B/G).
+> **Stand v0.147.0:** Karte 13 `gletscher` (`maps-chapter3.js`): `slopes` [[18,0,4,18]], Seilbahn und Kette F über `maps` in `config.js`, Saboteure ab Welle 7, Stern ≤ 6 Depots + Seilbahnen. Lernkarte `slopeFlash: true` (main.js, statt nur Bergpass). Ansicht: `winterview.js` `drawGlacier`/`crevasseOf`, `THEME.winterArt.glacier`. Bots `tests/bots-glacier.js` (ICE 18 ♥, CABLE 11 ♥, VALLEY 16 ♥ mit 15 Schnitten). Keine Migration.
+> **Stand v0.146.0:** Wetter (ART G-Kurzform) auf allen Biomen: `src/weatherview.js` (`createWeather`, `bandsAt`, `stormWave`, `flakeCounts`), `THEME.weather`; Sturm nur in Bosswellen (Winter); `drawSnowfall` mit `counts`/`streak`; „Wetter Aus“ schaltet auch Brandung und Wellen ab. Keine Migration.
 
 ## Später
 
@@ -28,6 +29,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
+- **Eisen-Wahl Flak oder Mörser spürbar machen** (QA-Spaß 04.12., Frostsee Punkt 2): Im Bot-Stand liegen 122 Granaten und 16–26 Schrapnell im HQ. Balance-Lauf: Eisenvorkommen kleiner oder Flakwerk/Gießerei teurer in Eisen, bis eine Wahl entsteht. Erst nach dem Ja zu Frostsee.
+- **Luftweg auf weiteren Winterkarten** (SL-Lead 04.12.): je Karte ein eigener Luftweg, der ein Gelände doppelt zählen lässt (See, Schlucht). Nur nach dem Ja zur Probe Luftweg.
 - **Kapitel-III-Regel „Schnee“** (SL-Lead 04.12., für Karte 12): Wenig befahrene Verbindungen schneien zu (Träger 30 % langsamer), Karrenweg und Gleis (`sim/ways.js`) bleiben frei. Entscheidung: wenige starke Strecken statt vieler schwacher. Nutzt das Lebendige Netz als Regel, nicht nur als Bild.
 - **Helligkeits-Leiter Kapitel II: Netz-Boden heller als Pfad?** (QA-Spaß 04.12., Punkt 1; Entscheidung Art/CEO): Gemessen Hafenfestung v0.134.0, Zoom 0,45: Pfad L* 26,5, Boden im Netzlicht 16–18, außen 11,7. QA schlägt Pfad L* ≈ 18 und Netz-Boden L* ≈ 24 vor; das widerspricht ART A2 (Pfad 23–27, Boden im Licht ≤ 20, Sockel ≥ Boden + 8 → Sockel müsste auf L* 32). Umsetzung wäre klein (`THEME.biomes.coast/mountain` + `brightness-ladder.test.js`), wartet auf eine neue Leiter in `ART.md`.
 - **Säurekette läuft leer** (QA-Spaß 04.12., Punkt 3): Säurewerfer 10 % der Kills, Saline und Säurewerk stehen auf „Lager voll“. Mit der Idee unten prüfen (Balance-Lauf).
@@ -41,6 +44,9 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SL-061 Kapitel III, Karte 13 „Gletscher“: drei Wege ans Erz (Eis, Seilbahn, Tal mit Saboteuren), Flak, Gletscher-Ansicht, Bots – v0.147.0
+- Probe Luftweg Frostsee (QA-Spaß Punkt 1): Flieger und Luftschiffe fliegen über den See, gestrichelte Linie mit Flieger-Rauten, Lernkarte, Bots – v0.145.0
+- QA-Fehler Frostsee: Munitions-Zeile nur bei echter Not (Träger fehlt oder Tiefpunkte fallen, 2 s stabil), Schritt „Baue … aus“ im Radius des Knotens (`ammosoon.js`) – v0.144.1
 - Probe Störsender lesbar (QA-Spaß Note 5): Funkloch-Streifen und Wege im Funkloch vor der Welle, Zeile mit „Zeigen ›“, Störsender größer mit Leuchtpunkt, Rat korrigiert – v0.140.0
 - QA-Fehler: Endfenster ohne „undefined“ bei leeren Feldern; Funkloch als Ursache in Karten-Zeile, Turm-Panel und `feedcause.js` (`radioHole`) – v0.139.1
 - SLC-021 Tagesbefehl: Tagesauswahl je UTC-Tag (Karte, Schwierigkeit, Erschwernis, Seed), Serie, Prüfcode, Teilen, SAVE_VERSION 29; Wertung vorläufig bis SLC-003 (Codex, #100) – v0.136.0

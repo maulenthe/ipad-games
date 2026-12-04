@@ -146,7 +146,7 @@ export function depotSuggestions(state, type = 'depot') {
           if (Math.hypot(c + 0.5 - cx, r + 0.5 - cy) > rad + 1e-9) continue;
           const t = map.terrainAt(c, r);
           if (t === TERRAIN.path || t === TERRAIN.water || t === TERRAIN.bridge) continue;
-          if (!supplyClear(map, cx, cy, c + 0.5, r + 0.5)) continue; // SL-032: not over the river
+          if (!supplyClear(map, cx, cy, c + 0.5, r + 0.5, state)) continue; // SL-032: not over the river
           tiles++;
           const res = resourceOf(state, t);
           if (res) {
@@ -160,7 +160,7 @@ export function depotSuggestions(state, type = 'depot') {
         }
       }
       let on = 0;
-      for (const o of offline) if (Math.hypot(o.x - cx, o.y - cy) <= rad + 1e-9 && supplyClear(map, cx, cy, o.x, o.y)) on++;
+      for (const o of offline) if (Math.hypot(o.x - cx, o.y - cy) <= rad + 1e-9 && supplyClear(map, cx, cy, o.x, o.y, state)) on++;
       score += on * W.offline;
       if (score < P.minScore) continue;
       const reason = on ? 'online' : resScore >= path && best ? 'resource' : path ? 'path' : 'room';

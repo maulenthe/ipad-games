@@ -1,8 +1,11 @@
 import { drawSlopes } from './slopeview.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
-import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive, drawSnowfall } from './winterview.js';
+import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive } from './winterview.js';
+import { createWeather } from './weatherview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
+import { drawIceLinks } from './thawview.js';
+import { drawAirway } from './airview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag, drawFalls, airShadow } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
@@ -1410,7 +1413,7 @@ function drawBridge(g, map, col, r, T) {
  * unused: Set of resource terrain names this match never uses (terrainUnused) – drawn as plain ground, so the map
  * shows only what the player can work (Lesbarkeit 2026-12-01: Kohlental showed 4 grey fields without use).
  */
-export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
+export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -1421,6 +1424,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   const biome = biomeOf(map.biome);
   const depth = map.biome === 'coast' ? waterDepth(map) : null; // coast: shallow to open sea (biomeview.js)
   const winter = map.biome === 'winter';
+  const ice = winter && !open; // map 12 „Eisgang“: open = the ice broke (sim/thaw.js)
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
   drawGroundPatches(g, map, T, unused, biome);
@@ -1434,7 +1438,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind)) continue;
-      g.fillStyle = kind === 'water' && depth ? THEME.coastArt.depth[depth[r * map.cols + col] - 1] : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
+      g.fillStyle = kind === 'water' && depth ? THEME.coastArt.depth[depth[r * map.cols + col] - 1]
+        : kind === 'water' && winter && open ? THEME.winterArt.open.water : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
   }
@@ -1445,8 +1450,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
       if (!kind || unused.has(kind)) continue;
       const x = col * T;
       const y = r * T;
-      const mark = (biome.terrain[kind] ?? THEME.terrain[kind])[1];
-      if (winter && kind === 'water') continue; // ART B3.2: ice, drawn by drawWinterStatic
+      const mark = kind === 'water' && winter && open ? THEME.winterArt.open.mark : (biome.terrain[kind] ?? THEME.terrain[kind])[1];
+      if (ice && kind === 'water') continue; // ART B3.2: ice, drawn by drawWinterStatic
       if (winter && kind === 'forest') { drawPines(g, col, r, T); continue; } // ART B3.1: pines with snow caps
       if (kind === 'water') {
         // Calm water: two short wave strokes per tile, offset every other row.
@@ -1464,7 +1469,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
           g.stroke();
         }
         g.lineCap = 'butt';
-        if (map.biome !== 'coast') drawShore(g, map, col, r, T); // coast: beach or quay wall (biomeview.js)
+        if (map.biome !== 'coast' && !winter) drawShore(g, map, col, r, T); // coast: beach or quay wall (biomeview.js)
         continue;
       }
       if (kind === 'bridge') {
@@ -1521,7 +1526,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
   drawBiomeStatic(g, map, T); // ART B2: beach, quay, lighthouse / ridge, fences, peak
-  if (winter) drawWinterStatic(g, map, T, biome.ground); // ART B3.2: ice with cracks, snow and a shore band
+  if (winter) drawWinterStatic(g, map, T, biome.ground, open); // ART B3.2: ice with cracks, snow and a shore band
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.
   const line = (pts, w, color, dash) => {
@@ -1761,6 +1766,7 @@ export function createRenderer(canvas) {
   let terrainMap = null; // map id + unused fields of the cached terrain layer
   let terrainState = null;
   let terrainMapId = null;
+  let terrainThaw = false;
   let terrainUnusedSet = new Set();
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
@@ -1771,7 +1777,7 @@ export function createRenderer(canvas) {
   const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
   const shownAim = new Map();
   const kicks = new Map(); // ART B3.5: flak id -> { shots, at } (recoil)
-  let snowClock = 0; // ART B3.4: snowfall time (seconds, not advanced while paused)
+  const weatherLayer = createWeather(); // ART layer 11: weather with its own clock (not advanced while paused)
   const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
   // ART F4: ammo per tower last frame and when a delivery lit the bar tip; buildings seen last frame (demolish).
@@ -2961,17 +2967,18 @@ export function createRenderer(canvas) {
       for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
     }
     // Unused fields depend on map and rules only (fixed per match): check again for a new state or map.
-    if (terrainState !== state || terrainMapId !== state.mapId) {
+    if (terrainState !== state || terrainMapId !== state.mapId || terrainThaw !== !!state.thawed) {
       terrainState = state;
       terrainMapId = state.mapId;
+      terrainThaw = !!state.thawed; // map 12 „Eisgang“: the ice broke – open water
       const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
-      const key = `${state.mapId}|${[...unused].join(',')}`;
+      const key = `${state.mapId}|${[...unused].join(',')}|${state.thawed ? 'open' : ''}`;
       if (terrainMap !== key) { terrain = {}; terrainMap = key; terrainUnusedSet = unused; }
     }
     zoomNow = cam.zoom;
     const want = cam.zoom * dpr;
     const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
-    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet);
+    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = THEME.bg;
@@ -2980,14 +2987,16 @@ export function createRenderer(canvas) {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
     netLight.draw(ctx, state, T, now, !!view.showNet);
-    drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
     const weather = view.weather !== false;
+    drawBiomeLive(ctx, map, T, now, weather); // ART B2: surf, waves (Wetter An), lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1, weather); // ART B3.2: ice holes
 
     const vr = visibleRange(cam, map, T);
     if (view.fields !== false) drawFieldSigns(state, map, T, now, view.tool);
     if (state.reserves) drawReserves(state, map, T);
     drawWayLines(ctx, state, T, cam.zoom, now, !!view.showNet); // SL-054 probe: ways by traffic, layer 5
+    drawIceLinks(ctx, state, T, cam.zoom, now); // map 12 „Eisgang“: links over the ice break after the thaw wave
+    drawAirway(ctx, state, map, T, cam.zoom, now); // Probe Luftweg (Frostsee): flyers cut over the lake
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);
@@ -2995,33 +3004,47 @@ export function createRenderer(canvas) {
     drawBuildings(state, view, T, time, now, dt);
     snowEdge = null;
     flakKick = 0;
+    const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
+    probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
     drawNetGaps(view.gaps, T, now, !view.tool);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawGhost(view.ghost, T, time);
     drawFront(state, view.front, T, now, map);
-    drawCarriers(state, T);
+    if (L?.carts) probeLayer(L.carts); // layer 8: carts and trains on living ways (wayview.js) replace the plain carriers
+    else drawCarriers(state, T);
+    probeLayer(L?.smoke); // layer 9: factory lights and smoke
     if (view.showNet && !view.valid) drawLinkChips(getNetwork(state), T);
     noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1); // ART F: new hits, deaths, impacts → particles
     drawPuddles(state, T, now);
     drawScorch(ctx, T, now);
     drawMines(state, T, now);
     drawEnemies(state, T, time);
+    probeLayer(L?.foes); // layer 10: saboteurs, sappers, jammers and their marks
     shipDir = 1;
     drawFalls(ctx, T, now, drawEnemyShape); // ART B3.5: shot flyers fall onto their shadow
     drawShells(state, T);
     drawFx(state, T);
     drawParticles(ctx, T, now);
-    if (weather && map.biome === 'winter') {
-      // ART B3.4 snowfall in screen space (over the fight, under the warnings); stands still while paused.
-      if (view.speed !== 0) snowClock += dt;
+    if (weather) {
+      // ART layer 11 (weatherview.js): dust, fog banks or snowfall in screen space, storm in winter boss waves;
+      // over the fight, under the warnings; stands still while paused.
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawSnowfall(ctx, cam.viewW, cam.viewH, snowClock);
+      weatherLayer.draw(ctx, state, map, cam.viewW, cam.viewH, T * cam.zoom, dt, view.speed !== 0);
       applyCamera(ctx, cam, dpr);
     }
+    probeLayer(L?.marks); // layer 12: slope flash of the learning card
     drawBreach(state, view.breach, T, now);
     drawDryMarks(state, view.dry, T, now);
     drawSoonMarks(state, view.soon, T);
+  }
+
+  /** One probe view of main.js in its layer; save/restore keeps alpha, dash and font of the next layer clean. */
+  function probeLayer(fn) {
+    if (!fn) return;
+    ctx.save();
+    fn(ctx);
+    ctx.restore();
   }
 
   /** A pill label with text in `color`, centred at (x, y) in world px; the font keeps ≥ 13 screen px. */
