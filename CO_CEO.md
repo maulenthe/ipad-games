@@ -9,8 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gilt `CODEX.md`.
 
 ## Lage (neueste oben)
-- 04.12. · SLC-016 auf `codex/sl-c016-hq-v2` nach SLC-021: Kampagnen-Bot aktiv 21:56, passiv W3.
-  Endlos-Bot (Leicht, Talente): mit HQ IV W28 statt W27; HQ V, Smoke und Sichtprüfung offen, kein PR.
+- 04.12. · SLC-016 auf `codex/sl-c016-hq-v3`: Messingküsten-Bot erreicht HQ V, verliert aber W46 statt W48 ohne IV/V.
+  Frühere Angabe W28/W27 war kein sauberer Vergleich: der Standard-Bot baut HQ selbst aus. Balance, Smoke und Sichtprüfung offen; kein PR.
 - 04.12. · SLC-021: Menü, Tagespartie, Ergebnis und Teilen auf `codex/sl-c021-v4`; Migration v28→v29.
   Wiederholung und Spielstand-Rundlauf getestet; Smoke und Sichtprüfung fehlen. Wertung vorläufig 100 Punkte je Welle bis SLC-003. Probe bereit: Kapitel II.
 - 04.12. · SLC-030c auf `codex/sl-c030c-v2` (CEO: auf `main` nach #98 neu aufgesetzt, Migration v27→v28): breites Steigungsband, 40 % weniger Durchsatz, Seilbahn zählt zum Stern; Bots auf Normal 18/16 ♥ (ohne/mit Seilbahn).

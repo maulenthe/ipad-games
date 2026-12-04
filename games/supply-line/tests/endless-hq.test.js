@@ -114,6 +114,7 @@ test('HQ preview names the special effect, efficiency and level V', () => {
 
 import { playBot, LAB_K, PASSIVE } from './helpers.js';
 import { validTalents } from '../src/sim/talents.js';
+import { SOLID_M } from './bots-messing.js';
 test('campaign baseline still has an active win and a passive loss', t => {
   const passive = playBot(PASSIVE, { mapId: 'kohlental', rules: 'campaign' });
   const active = playBot(LAB_K, { mapId: 'kohlental', rules: 'campaign', spend: 'mixed' });
@@ -123,23 +124,38 @@ test('campaign baseline still has an active win and a passive loss', t => {
   t.diagnostic(`passiv W${passive.wave}; aktiv ${Math.round(active.time)}s, ${active.lives} Leben`);
 });
 
-test('endless bot buys HQ IV and compares its result with the same strategy', t => {
-  const opts = { mapId: 'kohlental', difficulty: 'easy', rules: 'campaign', spend: 'mixed', endless: true, untilWave: 40,
+test('endless bot compares HQ IV and V with a strategy without the new stages', t => {
+  const opts = { seed: 2, mapId: 'messingkueste', difficulty: 'easy', rules: 'campaign', spend: 'mixed', endless: true, untilWave: 55,
     talents: { quickCarriers: true, wideNet: true, fullTowers: true, bigHub: true, startGold: true, goodTools: true, cheapRaw: true, fieldLab: true, drill: true, bigMags: true, sharpEyes: true, cheapUpgrade: true, spareMag: true } };
   assert.deepEqual(validTalents(opts.talents, 30), opts.talents, 'talent build must be attainable');
-  const baseline = playBot(LAB_K, opts);
+  let baselineMax = 1;
+  let baseline;
+  const stages = CONFIG.endlessHQ.stages;
+  try {
+    // Keep all ordinary HQ stages and campaign numbers intact; hide only the two new upgrades.
+    CONFIG.endlessHQ.stages = stages.map(stage => ({ ...stage, afterWave: Number.MAX_SAFE_INTEGER }));
+    baseline = playBot(SOLID_M, { ...opts, onWave(s) {
+      const hq = s.buildings.find(b => b.type === 'hq' && !b.outpost);
+      baselineMax = Math.max(baselineMax, hq.level);
+    } });
+  } finally { CONFIG.endlessHQ.stages = stages; }
+  assert.ok(baselineMax <= 3, 'baseline must not use the new stages');
   const purchases = [];
-  const withHq = playBot(LAB_K, { ...opts, onWave(s) {
+  const reserveHistory = [];
+  let firstFive = null;
+  const withHq = playBot(SOLID_M, { ...opts, onWave(s) {
     if (!s.endless) return;
     const hq = s.buildings.find(b => b.type === 'hq' && !b.outpost);
-    if (hq.level >= 5) return;
+    if (s.wave >= waveCount(s) + 14 && hq.level === 4) reserveHistory.push([s.wave, Math.round(s.gold)]);
+    if (hq.level >= 5) { firstFive ??= s.wave; return; }
     const result = applyAction(s, { type: 'upgradeDepot', id: hq.id });
     if (result.ok) purchases.push({ level: result.level, wave: s.wave, gold: Math.round(s.gold) });
   } });
-  t.diagnostic(`ohne HQ: W${baseline.wave}; mit HQ: W${withHq.wave}; Käufe: ${JSON.stringify(purchases)}`);
+  t.diagnostic(`Standard: W${baseline.wave} (${baseline.phase}, ${Math.round(baseline.time)}s, HQ ${baselineMax}); HQ-Fokus: W${withHq.wave} (${withHq.phase}, ${Math.round(withHq.time)}s); Käufe: ${JSON.stringify(purchases)}; V beobachtet ab W${firstFive}; Reserve: ${JSON.stringify(reserveHistory)}`);
   assert.ok(baseline.wave >= waveCount(baseline), 'baseline must beat the campaign');
   assert.ok(withHq.wave >= waveCount(withHq), 'HQ strategy must beat the campaign');
   assert.ok(purchases.some(p => p.level === 4), 'bot must actually buy HQ IV');
+  assert.ok(firstFive !== null && firstFive - waveCount(withHq) >= 15, 'bot must actually reach HQ V after it unlocks');
   assert.ok(purchases.every(p => p.level < 4 || p.wave - waveCount(withHq) >= 5));
 });
 
