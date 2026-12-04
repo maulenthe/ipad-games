@@ -1,5 +1,6 @@
 // Pure game state + simulation step. No DOM access in this folder.
 import { CONFIG } from '../config.js';
+import { weeklySlotFee } from './network-cost.js';
 import { seedRng } from '../engine/rng.js';
 import { CITIES, CITY } from './geo.js';
 import { updateCompetition } from './competition.js';
@@ -152,7 +153,7 @@ export function chargeFixedCosts(state) {
     total += upkeep + rent;
     if (route) routeAdd(route, 'fixed', upkeep + rent);
   }
-  const slot = dailyShare(E.slotFeePerWeek, day);
+  const slot = dailyShare(weeklySlotFee(state), day);
   for (const r of state.routes) routeAdd(r, 'fixed', slot);
   const slots = state.routes.length * slot;
   const overhead = dailyShare(weeklyOverhead(state), day);

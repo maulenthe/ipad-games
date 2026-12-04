@@ -5,6 +5,10 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Ri
 
 ## Übergabenotiz (2026-12-04)
 
+- **v0.44.0:** Neue freie Fluggesellschaften starten günstiger; ab der vierten Route steigen die Slotkosten mit dem Netz. Bot (Seed 1): 17 Routen, 24 Flugzeuge nach 30 Minuten; passiv und überdehnt verlieren durch Ruf.
+- **Offen:** Kameraführung bei geöffnetem Routenfenster am Gerät prüfen; Kauf und Leasing als nächster Auftrag. Hub-Tycoon-Smoke grün; Gesamtlauf rot wegen fehlendem `/favicon.ico` der Startseite (außerhalb des Spielordners).
+
+
 - **v0.43.0:** Wartende Ziele als maximal sechs Symbole, Terminalfüllung als Ring; keine Änderung an Nachfrage oder Spielständen.
 - **Als Nächstes:** Wirtschaftskurve von Hub Tycoon 2.1 mit Bots über Woche 1–30 glätten.
 - **Offen:** Sichtprüfung und Smoke; Playwright ist in der Cloud nicht vorhanden.
