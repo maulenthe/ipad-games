@@ -334,6 +334,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SLC-030 Karte 6 „Bergpass“: Berg-Biom, Lernkarte, Herausforderung „höchstens 5 Depots“, Bot-Test; Steigungen und Seilbahn offen (Codex, #94) – v0.109.0
 - SL-057 Karte 10 „Hafenfestung“: drei Fronten mit eigenem Tor, 15 Wellen mit 3 Bosswellen, Herausforderung „Kein Tor verliert mehr als 2 ♥“ (neue Art `maxGateLeak`), Bot-Test. (v0.108.0)
 - SL-056 Karte 9 „Vorposten“: zweites, kleines HQ mit eigenem Lager und Netz, Ausbau wie ein Depot, Entscheidung getrennt oder verbunden, Herausforderung „höchstens 4 Depots“, Bot-Test. (v0.107.0)
 - SL-055 Karte 8 „Ausgeschöpft“: versiegende Vorkommen (Vorrat je Feld, leere Werke, Vorrat im Panel, Meldung, Grund in der Vorschau), Herausforderung „höchstens 4 Sägewerke“, Bot-Test. (v0.106.0)

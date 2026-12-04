@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.109.0 – 2026-12-04 · Karte 6 „Bergpass“ (Codex #94, Probe)
+- **Neue Karte 6 „Bergpass“** (Kapitel II) nach dem Eisenkessel: enge Kehren im Gebirge, Wälder und Rohstoffe liegen weit auseinander. Herausforderung: höchstens 5 Depots.
+- Gebirgskarten haben eine eigene, kühlere Bodenfarbe.
+- Die Karten 8–10 rücken in der Kampagne einen Platz nach hinten. Steigungen und Seilbahn folgen.
+
 ## v0.108.0 – 2026-12-04 · Karte 10 „Hafenfestung“: das Finale von Kapitel II (Probe)
 - **Neue Karte „Hafenfestung“** nach dem Vorposten. Neu: **drei Fronten.** Die Gegner landen an 3 Stegen im Hafen und ziehen in einer S-Kurve nach Osten. Jede Front hat ihr eigenes Tor: Nordtor, Mitteltor, Südtor.
 - **Dein HQ steht in der Mitte.** Ein Turm zwischen zwei Fronten trifft beide. Die Nordfront erreichst du vom HQ aus, die Südfront braucht zuerst ein Depot. Erz liegt im Norden, Kohle im Süden: Für Granaten muss dein Netz in beide Richtungen wachsen.
