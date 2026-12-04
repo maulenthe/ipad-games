@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.120.0 – 2026-12-04 · Bergpass mit Steigung und Seilbahn (Codex #97)
+- **Bergpass mit echter Idee:** Auf den markierten Steigungen laufen Träger 40 % langsamer. Neu: die **Seilbahn** (140 Gold, 7 Felder Reichweite, wenig Durchsatz) überspannt die Steigung. Umweg zu Fuß oder teure Seilbahn – du entscheidest.
+- Bergpass-Herausforderung jetzt „höchstens 4 Depots“.
+
 ## v0.119.0 – 2026-12-04 · Kampagne mit Kapitel-Köpfen
 - **Jedes Kapitel ist eine eigene Welt:** Über den Karten jedes Kapitels steht jetzt ein großer Kopf mit dem Titelbild: „KAPITEL I · Kohlerevier“ (Zug im Kohlerevier), „KAPITEL II · Küste und Gebirge“, „KAPITEL III · Winterfront“.
 - **Fortschritt auf einen Blick:** Der Kopf zeigt die Sterne des Kapitels auf der gewählten Schwierigkeit („★ 3 / 15 · 5 Karten“). Ein gesperrtes Kapitel ist grau und nennt die Bedingung („Gewinne zuerst Eisenkessel“). Kapitel III zeigt „Kommt bald“.

@@ -345,6 +345,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SLC-030b Bergpass: Steigungen (Träger ×0,6), Seilbahn (7 Felder, 2 Lieferungen/s, 140 Gold), Herausforderung „höchstens 4 Depots“, SAVE_VERSION 25 (Codex, #97) – v0.120.0
 - SLC-031 Salzküste: Lagune sperrt Lieferwege, Kohle östlich der Lagune, Lernkarte nennt die Regel (Codex, #96) – v0.116.1
 - SL-053 Probe Veteranen-Ränge (Karte 8): Rang I–III aus Abschüssen, +10 % Schaden je Rang, Winkel am Sockel, Panel-Zeile mit Balken, Abriss nennt den Verlust, Lernkarte, Bot-Test. (v0.113.0)
 - Balance Saboteur: gekappte Verbindung 50 s statt 30 s (Saboteure machen den Vorposten nicht mehr leichter), Bot-Test mit und ohne Saboteure. (v0.112.1)
