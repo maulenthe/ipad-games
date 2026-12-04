@@ -1,4 +1,5 @@
 import { drawSlopes } from './slopeview.js';
+import { drawBiomeStatic, drawBiomeLive } from './biomeview.js';
 import { createNetLight } from './netlight.js';
 import { drawWayLines } from './wayview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
@@ -56,7 +57,20 @@ function roundBox(ctx, x, y, w, h, r, fill, stroke) {
   ctx.roundRect(x, y, w, h, r);
   ctx.fillStyle = fill;
   ctx.fill();
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = THEME.lineWidth * (w / 40); ctx.stroke(); }
+  if (!stroke) return;
+  const lw = THEME.lineWidth * (w / 40);
+  ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke();
+  // ART A2 Kantenlicht: a hairline just inside the top and left contour (light from top left) separates the body
+  // from the ground also where its shadow disappears on dark ground.
+  const e = THEME.edgeLight;
+  const k = lw * 0.5 + lw * e.width * 0.5;
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2) - k);
+  ctx.beginPath();
+  ctx.moveTo(x + k, y + h - rr - k);
+  ctx.lineTo(x + k, y + k + rr);
+  ctx.arcTo(x + k, y + k, x + k + rr, y + k, rr);
+  ctx.lineTo(x + w - k - rr, y + k);
+  ctx.strokeStyle = e.color; ctx.lineWidth = lw * e.width; ctx.stroke();
 }
 
 function chimney(ctx, x, y, s) {
@@ -71,11 +85,6 @@ function chimney(ctx, x, y, s) {
 // ART D1: lamp colour of a stage-III socket = net light colour of the biome (set per frame in draw()).
 let socketLamp = THEME.biomes.coal.light.glow;
 
-/**
- * ART D1 (Art 04.12.): the socket shows how far a tower is upgraded – the highest stage of its two paths.
- * 0 plain plate (radius r0), I + brass ring, II brass gear with 8 teeth, III larger gear + signal lamp at 4 o'clock
- * in the net light colour of the biome. The weapon on top shows the path (D2). Returns the plate radius.
- */
 /** Socket outline: a circle (sides 0) or a regular polygon with a corner at 3 o'clock (ART D3: 6 = tower E). */
 function socketPath(ctx, cx, cy, r, sides) {
   ctx.beginPath();
@@ -86,6 +95,24 @@ function socketPath(ctx, cx, cy, r, sides) {
     else ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
   }
   ctx.closePath();
+}
+
+/** ART A2 Kantenlicht on a round or polygon socket: the arc (or the edges) facing the light from the top left. */
+function edgeLightRim(ctx, cx, cy, r, sides, lw) {
+  ctx.beginPath();
+  if (!sides) {
+    ctx.arc(cx, cy, r, Math.PI * 0.8, Math.PI * 1.7);
+  } else {
+    for (let i = 0; i < sides; i++) {
+      const a0 = (i * TAU) / sides;
+      const a1 = ((i + 1) * TAU) / sides;
+      const mid = (a0 + a1) / 2; // outward normal of this edge
+      if (Math.cos(mid) + Math.sin(mid) > -0.3) continue; // faces right or down
+      ctx.moveTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r);
+      ctx.lineTo(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r);
+    }
+  }
+  ctx.strokeStyle = THEME.edgeLight.color; ctx.lineWidth = Math.max(0.5, lw); ctx.stroke();
 }
 
 /**
@@ -104,6 +131,7 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
   ctx.fillStyle = stage >= 2 ? S.gearPlate : S.plate;
   socketPath(ctx, cx, cy, corner, sides); ctx.fill();
   ctx.strokeStyle = S.rim; ctx.lineWidth = Math.max(1, s * 0.04); ctx.stroke();
+  edgeLightRim(ctx, cx, cy, corner - s * 0.03, sides, s * 0.04 * THEME.edgeLight.width);
   if (stage >= 2) {
     // brass teeth (0.10 wide, 0.06 deep) standing on the rim – 8 on a circle, one per edge on a polygon.
     const n = sides || 8;
@@ -1197,7 +1225,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
           g.stroke();
         }
         g.lineCap = 'butt';
-        drawShore(g, map, col, r, T);
+        if (map.biome !== 'coast') drawShore(g, map, col, r, T); // coast: beach or quay wall (biomeview.js)
         continue;
       }
       if (kind === 'bridge') {
@@ -1244,6 +1272,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   for (let col = 0; col <= map.cols; col++) { g.moveTo(col * T, 0); g.lineTo(col * T, H); }
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
+  drawBiomeStatic(g, map, T); // ART B2: beach, quay, lighthouse / ridge, fences, peak
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.
   const line = (pts, w, color, dash) => {
@@ -2499,6 +2528,7 @@ export function createRenderer(canvas) {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
     netLight.draw(ctx, state, T, now, !!view.showNet);
+    drawBiomeLive(ctx, map, T, now); // ART B2: surf, waves, lighthouse beam (coast only)
 
     const vr = visibleRange(cam, map, T);
     if (view.fields !== false) drawFieldSigns(state, map, T, now, view.tool);

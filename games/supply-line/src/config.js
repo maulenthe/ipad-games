@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.131.0',
+  version: '0.132.0',
 };
 
 export const CONFIG = {
@@ -28,6 +28,10 @@ export const CONFIG = {
   },
   // Render-only motion values (ART.md "Bewegung"), seconds / radians per second.
   anim: {
+    // ART B2 biome features, live part: surf lines wander `surfShift` tiles onto the beach and back in `surfPeriod` s;
+    // one wave per 4 × 4 water tiles shows for `waveLife` s, never more than `waveMax` at once; the lighthouse beam
+    // turns once in `beamPeriod` s.
+    biome: { surfPeriod: 4, surfShift: 0.08, waveLife: 3, waveMax: 12, beamPeriod: 10 },
     slopeFlash: { seconds: 1.6, alpha: 0.35 }, // short highlight when the slope lesson opens
     bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
     buildGrow: 0.25, // building grows from 0.85 to 1
@@ -298,8 +302,11 @@ export const CONFIG = {
   },
   // Netzlicht (ART.md A/B, layer 3): the land outside the network lies in dusk, every connected depot and HQ is a lamp.
   // px: mask pixels per tile; pad/edge: a light circle reaches netRadius + pad tiles with a soft edge of `edge` tiles;
-  // grow: seconds a new circle needs; pathShare: dusk on the enemy path and gates (enemies stay visible); netViewShare:
+  // grow: seconds a new circle needs; pathShare: share of the dusk on the gates (ART A2: the path itself gets no dusk and no glow); netViewShare:
   // dusk while the network view is open. On for chapter II+ (biome other than coal) and on maps with `ways: true`.
+  // Biome landmark (ART B2, sim/landmark.js): peak = side of the mountain peak in tiles (not a build field);
+  // pathGap: tiles kept free between a landmark and path, fields or water; hqGap: least distance of the peak to an HQ.
+  landmark: { peak: 3, pathGap: 2, hqGap: 8 },
   netLight: { px: 12, pad: 0.5, edge: 0.75, grow: 0.6, pathShare: 0.5, netViewShare: 0.5, gateRadius: 1.2, glowCore: 1.6, glowMid: 0.6 },
   combat: {
     minDamage: 1, // armour never blocks a hit completely

@@ -1046,6 +1046,7 @@ export const EN = {
     'Außerhalb der Karte': 'Outside the map',
     'Auf dem Pfad kannst du nicht bauen': 'You cannot build on the path',
     'Im Wasser kannst du nicht bauen': 'You cannot build in water',
+    'Am Gipfel kannst du nicht bauen': 'You cannot build on the peak',
     'Auf der Brücke kannst du nicht bauen': 'You cannot build on the bridge',
     'Das Feld ist belegt': 'The tile is taken',
     '{name} nur auf {terrain}': '{name} only on {terrain}',

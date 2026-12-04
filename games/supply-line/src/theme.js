@@ -7,40 +7,41 @@
 // coal = chapter I exactly as before (CEO 04.12.: maps 1–5 without visible change, so no feature and the old patches).
 // feature: ground decoration on at most `share` of the empty tiles – contours (eng = steil) or snow drifts.
 // light: Netzlicht (ART B, layer 3) – glow inside the network (additive), dusk outside, both with their opacity.
+// A2 (Art 04.12.): path L* 23–27 in every biome, edge = path + 6; glowA keeps the lit ground ≤ ground + 6 L*.
 // plan: campaign map plan (drawMapPlan) – ground, forest, field, water in the biome, path/HQ/gates as everywhere.
 const BASE_PLAN = { ground: '#252d27', forest: '#2f4538', field: '#3a3d3c', water: '#2f6b80' };
 const BIOMES = {
   coal: {
-    ground: '#1b211d', patch: ['rgba(127,191,154,0.02)', 'rgba(0,0,0,0.045)'], patchAlpha: 1, path: '#5a4632', pathEdge: '#6e573f',
+    ground: '#1b211d', patch: ['rgba(127,191,154,0.02)', 'rgba(0,0,0,0.045)'], patchAlpha: 1, path: '#4a3a2a', pathEdge: '#5c4a36',
     terrain: { forest: ['#2b3f32', '#3b5a45'], water: ['#14262b', '#2b4a52'] },
     feature: null,
-    light: { glow: '#ffd9a0', glowA: 0.07, dusk: '#0c0f0d', duskA: 0.30 },
+    light: { glow: '#ffd9a0', glowA: 0.03, dusk: '#0c0f0d', duskA: 0.30 },
     shadow: 'rgba(0,0,0,0.35)', smoke: '#f1ede4', plan: BASE_PLAN,
   },
   // Chapter II, sea side: slate, grass patches, wide contours (gentle hills), cool light.
   coast: {
-    ground: '#1d2429', patch: ['#222b2a', '#2a3036'], patchAlpha: 0.35, path: '#5b5448', pathEdge: '#6f675a',
+    ground: '#1d2429', patch: ['#222b2a', '#2a3036'], patchAlpha: 0.35, path: '#433e36', pathEdge: '#55503f',
     terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', 'rgba(241,237,228,0.28)'] },
     feature: { kind: 'contours', color: 'rgba(232,239,233,0.07)', share: 0.05, rings: 2, gap: 0.34 },
-    light: { glow: '#e6f0ff', glowA: 0.04, dusk: '#0a0e12', duskA: 0.18 },
+    light: { glow: '#e6f0ff', glowA: 0.03, dusk: '#0a0e12', duskA: 0.18 },
     shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
     plan: { ground: '#27313a', forest: '#2c4a44', field: '#3b4249', water: '#2b6f8c' },
   },
   // Chapter II, mountain side: the same chapter palette, rockier ground and tight contours (steil).
   mountain: {
-    ground: '#1f2428', patch: ['#2a3036', '#262c31'], patchAlpha: 0.5, path: '#5b5448', pathEdge: '#6f675a',
+    ground: '#1f2428', patch: ['#2a3036', '#262c31'], patchAlpha: 0.5, path: '#433e36', pathEdge: '#55503f',
     terrain: { forest: ['#263a35', '#35514a'], water: ['#132a33', 'rgba(241,237,228,0.28)'] },
     feature: { kind: 'contours', color: 'rgba(232,239,233,0.08)', share: 0.06, rings: 4, gap: 0.2 },
-    light: { glow: '#e6f0ff', glowA: 0.04, dusk: '#0a0e12', duskA: 0.18 },
+    light: { glow: '#e6f0ff', glowA: 0.03, dusk: '#0a0e12', duskA: 0.18 },
     shadow: 'rgba(10,14,18,0.28)', smoke: '#f1ede4',
     plan: { ground: '#2d3238', forest: '#2c4a44', field: '#444a50', water: '#2b6f8c' },
   },
   // Chapter III (from map 11): snow by night, frozen water, warm lamps in a dark land.
   winter: {
-    ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0.7, path: '#4a4440', pathEdge: 'rgba(138,150,163,0.35)',
+    ground: '#262d36', patch: ['#303845', '#2a313b'], patchAlpha: 0.7, path: '#403b38', pathEdge: 'rgba(138,150,163,0.35)',
     terrain: { forest: ['#2c3a3a', '#35514a'], water: ['#2f3c48', 'rgba(138,150,163,0.4)'] },
     feature: { kind: 'drifts', color: '#3a4452', share: 0.06 },
-    light: { glow: '#ffc87a', glowA: 0.10, dusk: '#06080c', duskA: 0.45 },
+    light: { glow: '#ffc87a', glowA: 0.035, dusk: '#06080c', duskA: 0.45 },
     shadow: 'rgba(0,0,0,0.40)', smoke: '#dfe6ee',
     plan: { ground: '#3a4350', forest: '#3a4f50', field: '#4a525e', water: '#5a7086' },
   },
@@ -52,8 +53,8 @@ export const THEME = {
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
   grid: 'rgba(232,239,233,0.06)',
-  path: '#5a4632',
-  pathEdge: '#6e573f',
+  path: '#4a3a2a', // ART A2: the enemy path is a quiet dark lane (L* 23–27), never the brightest surface
+  pathEdge: '#5c4a36',
   pathArrow: 'rgba(241,237,228,0.16)', // SL-028: quiet chevrons along the path (direction to the gate)
   brass: '#d4a24c',
   brassDark: '#8a6a2e',
@@ -230,9 +231,25 @@ export const THEME = {
 
 // Kommandant (Art 2026-12-02): one colour per talent branch – tree lines, card borders, branch bars.
 // ART D1: tower socket by stage – plain plate (0/I), darker plate under the brass teeth (II/III), dark rim.
-THEME.socket = { plate: '#3a4049', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06 };
+THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06 };
 // ART D2: crossbow parts – magazine box of path B.
 THEME.magazine = '#5b6068';
+// ART B2 (Art 04.12.): three features per biome at the edge of the field – coast: beach and surf, quay wall,
+// lighthouse; mountain: rock ridge, avalanche fence, peak. Sizes in tiles.
+THEME.coastArt = {
+  gravel: '#3a3a36', gravelW: 0.25, foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
+  quay: '#5a5f66', quayW: 0.14, joint: '#1a1f1c', jointStep: 0.5, bollard: '#1a1f1c', bollardR: 0.04, bollardStep: 2,
+  waveA: 0.10, waveW: 0.3,
+  tower: { r: 0.35, red: '#e5604f', white: 'rgba(241,237,228,0.8)', lantern: 0.11, rim: '#1a1f1c' },
+  beam: { color: '#e6f0ff', alpha: 0.06, length: 4, angle: 40 },
+};
+THEME.mountainArt = {
+  ridge: '#2f3438', ridgeLight: '#3a4148', teeth: [3, 5], ridgeH: 0.22,
+  fence: '#5a5f66', fenceW: 1.5, fenceBlock: 3, fenceShare: 0.6,
+  peak: ['#2a3036', '#323a41', '#3a4148'], snow: '#dfe6ee', snowA: 0.55,
+};
+// ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.
+THEME.edgeLight = { color: 'rgba(241,237,228,0.14)', width: 0.5 }; // width × the outline width of the box
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
 
 THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };

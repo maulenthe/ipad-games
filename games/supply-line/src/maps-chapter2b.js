@@ -172,6 +172,8 @@ export const CHAPTER_2B = {
       oil: [[34, 12, 2, 2]],
       copper: [[5, 14, 2, 2]],
     },
+    quays: [[2, 17, 12, 2]], // ART B2: the harbour canal has a quay wall with bollards, the open sea a beach
+
     where: {
       forest: 'neben dem HQ',
       chainB: 'Erz liegt zwischen den Pfaden der Nordfront, Kohle zwischen den Pfaden der Südfront. Baue Depots nach Norden und nach Süden.',

@@ -98,6 +98,7 @@ function buildMap(def) {
     name: def.name,
     biome: def.biome ?? 'coal',
     slopes: def.slopes ?? [],
+    quays: def.quays ?? [], // ART B2: water rects whose land edges are a quay wall (coast), not a beach
     cols,
     rows,
     terrain,

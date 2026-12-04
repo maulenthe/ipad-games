@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.132.0 – 2026-12-04 · Kapitel II: Küste und Gebirge auf einen Blick
+- **Das Netz ist jetzt die hellste Fläche, nicht der Pfad.** Der Gegner-Pfad ist auf allen Karten eine ruhige, dunkle Bahn und ist im Netzlicht so dunkel wie außerhalb. Das Licht liegt nur noch auf deinem Land. Es ist schwächer, damit Türme und Werkstätten klar vom Boden abstehen.
+- **Kantenlicht:** Jedes Gebäude und jeder Turmsockel hat oben und links eine feine helle Kante (das Licht kommt von oben links). So siehst du jeden Bau auch auf dunklem Boden. Die Turmsockel sind etwas heller.
+- **Die Küste sieht aus wie eine Küste** (Salzküste, Hafenfestung): Am offenen Meer liegt ein Kiesstrand mit Brandung, die leise auf den Strand läuft. Der Hafenkanal und die Lagune haben eine Kaimauer mit Pollern. Ein Leuchtturm steht im Wasser und dreht seinen Lichtkegel. Im Wasser tauchen kleine Wellen auf.
+- **Das Gebirge sieht aus wie ein Gebirge** (Bergpass, Ausgeschöpft): Wo die Steigung an flaches Land grenzt, steht ein Felsgrat. Auf der Steigung stehen Lawinenzäune. In einer oberen Ecke steht ein Gipfel mit Schneekappe; dort kannst du nicht bauen.
+
 ## v0.131.0 – 2026-12-04 · Probe „Forschung mit Weiche“: die Wahl kommt früher
 - **Die Weiche braucht keinen Vorgänger mehr.** Auf der Hafenfestung kannst du Fließband oder Forschungsflügel, Schnellträger oder Lastkarren, Hartkern oder Weitblick direkt mit dem ersten Labor erforschen.
 - **Die erste Weiche kostet nur 100 FP,** die zweite 220, die dritte 340. Mit einem frühen Labor triffst du die erste Wahl um Welle 6–7 und spielst den Rest der Partie mit ihr. Für alle drei Weichen brauchst du ein zweites Labor.

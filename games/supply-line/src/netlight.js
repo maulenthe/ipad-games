@@ -1,7 +1,7 @@
 // Netzlicht (ART.md "Art Bible 2.0" A and B, layer 3): the map lies in dusk, light exists only where the network
 // reaches. Every connected depot and HQ is a lamp with radius netRadius + pad; a new one opens its circle in
 // CONFIG.netLight.grow seconds. A cut or lost link takes the light away (only connected depots shine).
-// The enemy path and the gates keep half the dusk, so enemies outside the network stay readable.
+// The enemy path is spared by dusk and glow (ART A2: same darkness everywhere); the gates keep half the dusk.
 // Pure part (netLightOn, lightSources) is tested; drawNetLight paints two cached canvases under the field signs.
 import { CONFIG } from './config.js';
 import { THEME, biomeOf, tint } from './theme.js';
@@ -40,6 +40,13 @@ export function lightSources(state, born = null, now = 0) {
   return { list, growing };
 }
 
+/** Erases the path tiles from a light layer (composite destination-out set by the caller). */
+function clearPath(g, map, px) {
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) if (map.terrainAt(c, r) === TERRAIN.path) g.fillRect(c * px, r * px, px, px);
+  }
+}
+
 /** Renderer-side cache: one per renderer (createNetLight in render.js). */
 export function createNetLight() {
   let key = '';
@@ -63,12 +70,9 @@ export function createNetLight() {
     d.clearRect(0, 0, w, h);
     d.fillStyle = tint(biome.light.dusk, biome.light.duskA);
     d.fillRect(0, 0, w, h);
-    // Path and gates: only part of the dusk (you see enemies coming).
+    // Gates: only part of the dusk (you see enemies coming).
     d.globalCompositeOperation = 'destination-out';
     d.fillStyle = tint(THEME.mask, 1 - L.pathShare);
-    for (let r = 0; r < map.rows; r++) {
-      for (let c = 0; c < map.cols; c++) if (map.terrainAt(c, r) === TERRAIN.path) d.fillRect(c * px, r * px, px, px);
-    }
     for (const g of gatesOf(map)) { d.beginPath(); d.arc(g.x * px, g.y * px, L.gateRadius * px, 0, TAU); d.fill(); }
     // Lamps: clear the dusk inside each circle with a soft edge.
         for (const s of sources) {
@@ -82,6 +86,10 @@ export function createNetLight() {
       d.fillStyle = grad;
       d.beginPath(); d.arc(s.x * px, s.y * px, R, 0, TAU); d.fill();
     }
+    // ART A2: the light spares the enemy path – a quiet lane of the same darkness inside and outside the network.
+    // Its own colour (L* 23–27) already lies between the dusk and the lit ground, so neither layer touches it.
+    d.fillStyle = tint(THEME.mask, 1);
+    clearPath(d, map, px);
     d.globalCompositeOperation = 'source-over';
     // Glow: the biome light, stronger towards the middle (drawn additively by the renderer).
     const g = glow.getContext('2d');
@@ -97,6 +105,10 @@ export function createNetLight() {
       g.fillStyle = grad;
       g.beginPath(); g.arc(s.x * px, s.y * px, R, 0, TAU); g.fill();
     }
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = tint(THEME.mask, 1);
+    clearPath(g, map, px);
+    g.globalCompositeOperation = 'source-over';
   }
 
   /** Draws layer 3 in world units (camera transform set, T px per tile). netView: network view open (half dusk). */

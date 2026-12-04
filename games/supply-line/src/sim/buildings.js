@@ -6,6 +6,7 @@ import { getNetwork, def } from './network.js';
 import { hasTech, techAllowed, terrainUnused } from './tech.js';
 import { learnBlock } from './learn.js';
 import { isCoastal } from './corrosion.js';
+import { onLandmark } from './landmark.js';
 
 export function kindOf(type) {
   const d = def(type);
@@ -89,6 +90,7 @@ export function checkPlacement(state, type, col, row) {
   if (ter === TERRAIN.path) return { ok: false, reason: t('Auf dem Pfad kannst du nicht bauen') };
   if (ter === TERRAIN.water) return { ok: false, reason: t('Im Wasser kannst du nicht bauen') };
   if (ter === TERRAIN.bridge) return { ok: false, reason: t('Auf der Brücke kannst du nicht bauen') };
+  if (onLandmark(map, col, row)) return { ok: false, reason: t('Am Gipfel kannst du nicht bauen') };
   if (d.coastal && !isCoastal(map, col, row)) return { ok: false, reason: t('Nur neben Wasser baubar') };
   if (buildingAt(state, col, row)) return { ok: false, reason: t('Das Feld ist belegt') };
   if (d.terrain) {

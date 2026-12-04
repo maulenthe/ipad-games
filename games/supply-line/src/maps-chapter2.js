@@ -53,6 +53,7 @@ export const CHAPTER_2_EN = {
 CHAPTER_2.salzkueste = {
   ...CHAPTER_2.bergpass,
   name: 'Salzküste', biome: 'coast', bridgesOnly: true, slopes: [],
+  quays: [[25, 7, 5, 3]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
   blurb: 'Ein langer Küstenweg umschließt die Lagune. Baue dein Netz zwischen Wald und Wasser.',
   idea: 'Neu: Salz und Säure',
   path: [[-1, 4], [20, 4], [20, 12], [6, 12], [6, 21], [31, 21], [31, 17], [40, 17]],
