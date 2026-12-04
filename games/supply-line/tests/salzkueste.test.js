@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { getMap, TERRAIN } from '../src/sim/map.js';
+import { getMap, TERRAIN, supplyClear } from '../src/sim/map.js';
 import { isMapUnlocked } from '../src/campaign.js';
 import { playBot, PASSIVE, LAB_K } from './helpers.js';
 
@@ -12,6 +12,10 @@ test('Salt Coast follows Mountain Pass and has a blocking lagoon', () => {
   const map = getMap('salzkueste');
   assert.equal(map.biome, 'coast');
   assert.equal(map.terrainAt(26, 8), TERRAIN.water);
+  assert.equal(map.terrainAt(31, 9), TERRAIN.coal);
+  assert.equal(supplyClear(map, 24.5, 8.5, 31.5, 8.5), false);
+  assert.equal(supplyClear(map, 24.5, 10.5, 31.5, 10.5), true);
+  assert.ok(CONFIG.maps.salzkueste.campaign.tech.includes('chainB'));
   assert.notDeepEqual(CONFIG.maps.salzkueste.path, CONFIG.maps.bergpass.path);
 });
 test('Salt Coast: passive loses; active wins on easy and normal in 20–30 minutes with three stars', (t) => {

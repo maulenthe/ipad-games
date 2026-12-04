@@ -25,7 +25,7 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
-- 04.12. · SLC-031 auf `codex/sl-c031`: Kartenprobe Salzküste mit Lagune, Lernkarte und Bot-Test. Säurekette und Säurewerfer fehlen; Gegner-LP-Faktor 0,75 und Schwierigkeitsanstieg prüfen; Sichtprüfung und Smoke offen.
+- 04.12. · SLC-031 auf `codex/sl-c031-v2`: Kartenprobe Salzküste mit Lagune als Liefersperre, Kohle dahinter, Lernkarte und Bot-Test. Säurekette und Säurewerfer fehlen; Gegner-LP-Faktor 0,75 und Schwierigkeitsanstieg prüfen; Sichtprüfung und Smoke offen.
 
 - 04.12. · SLC-030 auf `codex/sl-c030-v2` vorbereitet: Bergpass mit Berg-Biom, Lernkarte und Bot-Test; Karten 8 bis 10 integriert. Steigungen und Seilbahn folgen; Browser-Sichtprüfung und Smoke fehlen noch.
 - 04.12. · SLC-020 erledigt (CEO-Merge): Bildschirmgröße wird beim Öffnen des Formulars erfasst (vor der Tastatur), Popup-Fehler werden abgefangen. Nachbau `tests/feedback-keyboard.mjs` läuft beim CEO mit Playwright grün (DE und EN, Spielstand nach Rückkehr unverändert). Ob Safari auf dem iPad noch abstürzt, prüft Mauritz.
