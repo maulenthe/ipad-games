@@ -5,8 +5,8 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40). Nächste Läufe:
-F Effekte, Geschosse und Treffer, G Wetter im Detail, H2 Hauptmenü und Feldzug-Karte.
+Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40),
+**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00). Nächste Läufe: G Wetter im Detail, B3 Winterfront (Kapitel III), H2 Hauptmenü und Feldzug-Karte.
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Zielbilder für Entwickler (nur Referenz, nicht im Spiel geladen): `assets/ref-tower-crossbow-tiers.png` (D), `assets/ref-living-network.png` (C; Zug und Loren dort in Seitenansicht – im Spiel von oben nach C2, übernimm nur Stufen, Farben und Licht).
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
@@ -38,6 +38,22 @@ Regeln (prüfbar am Screenshot 1180×820, Zoom 1):
 10. Gegner, Geschosse, Treffer.
 11. Wetter (Bildschirm-Raum, über der Karte, unter dem HUD).
 12. Markierungen (Warnschild, Tor-Schilder, Netz-Ansicht, Geist, Auswahl).
+
+**A2 Helligkeits-Leiter in Zahlen (Art, 04.12., 14:00).** Regel 1 als Messwert: Helligkeit L* (CIELAB), gemessen am Screenshot 1180 × 820, Zoom 1, ohne Effekte.
+Befund Hafenfestung W11 (v0.130.0): Boden im Netzlicht L* 27 = Turmsockel `#3a4049` L* 27 – Türme und Werkstätten trennt nur noch ihr Schatten. Der Pfad im Licht hat L* 43 und ist die hellste große Fläche der Karte (heller als jeder Gebäudekörper, L* 27–35). Bei 6 Pfaden wie auf Karte 10 bestimmt der Pfad das Bild, nicht das Netz.
+
+| Ebene | L* | Werte je Biom (I · II · III) |
+|---|---|---|
+| Boden außerhalb des Netzes (gedämmert) | 8–12 | aus B, unverändert |
+| Boden im Netzlicht | höchstens Biom-Boden + 6 | ≤ 18 · ≤ 20 · ≤ 24 |
+| Gegner-Pfad, Fläche (im Licht und außerhalb gleich) | 23–27 | `#4a3a2a` · `#433e36` · `#403b38` |
+| Gegner-Pfad, Rand und Pfeile | Fläche + 6 | Rand `#5c4a36` · `#55503f` · Schneerand wie B |
+| Gebäude- und Sockelkörper | 27–36, immer ≥ Pfad und ≥ Boden im Licht + 8 | Farben bleiben |
+| Kupfer, Messing, Güter, Gegner, Warnungen | ≥ 55 | Farben bleiben |
+
+- **Netzlicht hellt den Pfad nicht auf.** Der Schein (B „Netzlicht“) spart die Pfad-Felder aus, wie heute schon das Abdunkeln (`pathShare`). Der Pfad bleibt so eine ruhige, gleich dunkle Bahn; das Licht liegt auf dem Land des Spielers.
+- **Kantenlicht** an jedem Gebäude und Turm: 1 px Linie oben und links auf der Kontur, `#f1ede4` @ 0,14 (Licht kommt von oben links). Es trennt jeden Körper vom Boden, auch wo der Schatten auf dunklem Grund verschwindet. Im Sockel-Vorrender (D1) mitzeichnen, kostet nichts pro Frame.
+- **Prüfung (automatisch möglich):** Pixel an 5 festen Stellen je Karte messen (Boden außen, Boden im Licht, Pfad, Sockel, Werkstatt). Alle Werte in ihrer Zeile; Sockel − Boden im Licht ≥ 8.
 
 **Schatten:** Licht kommt in allen Biomen von oben links. Gebäude und Türme werfen einen Schlagschatten mit Versatz (+0,06 | +0,08) Felder in der Biom-Schattenfarbe,
 weich bis höchstens 4 px. Leistung: je Gebäudetyp einmal vorrendern, nicht pro Frame mit `shadowBlur`.
@@ -73,6 +89,16 @@ Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzflä
 4 Felder hoch, 45 s (Grenze 0,07; nie über einem Tor stehen bleiben). III: 50 Flocken im Bildschirm-Raum, 1,5–2,5 px, `#f1ede4` @ 0,35, fallen 40 px/s schräg
 (Grenze 80 Flocken, 0,45); Sturm nur in Bosswellen: Schleier `#dfe6ee` @ 0,10 und 80 schnellere Flocken, endet mit der Welle.
 Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusätzlich. Einstellung „Wetter An | Aus“ (Standard An).
+
+**B2 Küste und Gebirge erkennbar (Art, 04.12., 14:00).** Befund Hafenfestung W11: Der Hafen ist ein dunkles Rechteck mit hellen Strichen, sonst sagt nichts „Küste“. Ein Biom braucht neben der Palette **drei Merkmale am Rand des Spielfelds**, die man in 1 s erkennt. Alle liegen in Ebene 1 (Cache), nur Brandung und Lampe sind live.
+| Merkmal | Küste (`coast`) | Gebirge (`mountain`) |
+|---|---|---|
+| 1. Übergang | **Strand und Brandung:** an jeder Wasserkante zum Land ein Kiesband 0,25 Felder `#3a3a36`; davor 2 Gischt-Linien parallel zur Kante, `#f1ede4` @ 0,28 und @ 0,14, Abstand 0,12 Felder. Die Linien wandern in 4 s 0,08 Felder auf das Land und zurück (Sinus). | **Felsgrat:** wo die Steigung (Höhenlinien eng) an flaches Land grenzt, eine Kante aus 3–5 flachen Dreiecken je Feld `#2f3438`, Lichtseite oben links `#3a4148` (1 px). |
+| 2. Bauwerk | **Kaimauer:** wo Wasser an bebaubares Land grenzt, statt Kies eine Steinkante 0,14 Felder `#5a5f66` mit Fugen alle 0,5 Felder (`#1a1f1c` 1 px) und Pollern (Kreis Ø 0,08 `#1a1f1c`, Messingkappe) alle 2 Felder. Saline und Hafenkanal liegen daran. | **Seilbahn-Masten und Lawinenzaun:** auf ungenutzten Steigungsfeldern Zaunreihen, je 4 kurze Striche `#5a5f66` 1,5 px quer zur Steigung, höchstens 1 Reihe je 3 × 3 Felder. |
+| 3. Landmarke (1 je Karte, am Kartenrand, nie auf Pfad oder Baufeld) | **Leuchtturm** von oben: Kreis Ø 0,7 Felder, Ring rot-weiß (4 Segmente `#e5604f` / `#f1ede4` @ 0,8), Laterne Ø 0,22 Messing. Lichtkegel 40°, Länge 4 Felder, `#e6f0ff` @ 0,06 → 0, dreht in 10 s. | **Gipfel:** 2–3 Felder großes Felsmassiv aus 3 Flächen (`#2a3036`, `#323a41`, Lichtseite `#3a4148`), Schneekappe `#dfe6ee` @ 0,55 auf dem obersten Drittel. Kein Effekt. |
+- Wasser lebt leise: Je 4 × 4 Wasserfelder eine kurze Welle (Bogen 0,3 Felder, `#f1ede4` @ 0,10), die in 3 s auftaucht und verschwindet; höchstens 12 gleichzeitig. Zählt **nicht** ins Unruhe-Budget (A 4), solange sie unter 0,12 Deckkraft bleibt.
+- **Grenze:** Merkmale nehmen höchstens 8 % der Felder; der Leuchtturm-Kegel ist das einzige drehende Licht der Karte und streift nie ein Tor-Schild. Brandung und Wellen fallen mit „Wetter Aus“ weg.
+- **Prüfung:** Screenshot Karte 7 oder 10 neben Karte 1, beide W5: Ein Tester sagt ohne Kartennamen „Küste“ bzw. „Kohle“. Zielbild: `assets/ref-coast-harbour.png` (bestellt 04.12., nur Referenz). Bei Widerspruch gilt der Text.
 
 ### C. Lebendiges Netz – Wege, Träger, Fabriken
 
@@ -206,6 +232,45 @@ Befund 04.12.: Die Kampagne ist eine schlichte Liste. Kapitel I hat keine Übers
 
 **Prüfung:** Screenshot Kampagne 1180 × 820, Deutsch: Kapitel I mit Kopf und Bild ist ohne Scrollen sichtbar, der Kopf von Kapitel II erscheint nach einmal Wischen; kein Text liegt über dem hellen Teil des Bilds.
 
+### F. Effekte, Geschosse und Treffer (Art, 04.12., 14:00)
+
+**Regel: Jeder Effekt verbindet Ursache und Wirkung** – Mündung → Geschoss → Treffer am Gegner. Der Spieler sieht, *welcher* Turm *wen* trifft. Ersetzt „Bewegung (dezent)“ unten bei Treffer und Tod.
+**Die Gegner sind Uhrwerk-Automaten:** Treffer geben Funken, nicht Blut; beim Tod springt ein Zahnrad heraus. Das ist das Wiedererkennungs-Bild der Kämpfe.
+Befund 04.12. (Hafenfestung W12, Zoom 2,2): Rauch erscheint als graue Scheiben mit harter Kante (≈ 0,45 Felder) und liest sich wie Kugeln. Ein Ausbau zeigt nur den „Pop“.
+Ebene 9 (Rauch, Funken) und 10 (Geschosse, Treffer). Alle Werte in `CONFIG.anim.fx`. Alle Teile zählen ins Unruhe-Budget (A 4), außer Geschossen.
+
+**F1 Rauch und Dampf (alle Quellen: Fabrik, HQ, Lok, Mörser).** Jedes Wölkchen ist ein Kreis mit **weichem Rand** (radialer Verlauf: Mitte voll, ab 60 % des Radius auf 0), nie eine harte Scheibe. Größe und Deckkraft wie C3 (0,08 → 0,30 Felder, 0,35 → 0). Leistung: ein vorgerenderter weicher Kreis (64 px) je Biom-Rauchfarbe, gezeichnet mit `drawImage` + `globalAlpha`.
+
+**F2 Mündung je Turm** (am Ende der Waffe, „vorn“ wie D):
+| Turm | Mündung | Geschoss (Ebene 10) |
+|---|---|---|
+| Armbrust | Bogen schnappt: Bogenarme 60 ms um 0,04 Felder nach vorn, kein Blitz | Bolzen: Strich 0,24 Felder, 2 px, `#ffd36b`, Schweif 0,30 Felder `#ffd36b` @ 0,35 → 0. Fliegt gerade. |
+| Dampfmörser | Ring-Dampf: Ring 0,20 → 0,45 Felder, 300 ms, `#f1ede4` @ 0,35 → 0 + Rückstoß (D2) | Granate: Kreis Ø 0,12 `#1a1a1a`, Kupferrand 1,5 px. **Flughöhe zeigt der Schatten:** Bodenschatten Ø 0,10 @ 0,3 auf der geraden Linie, die Granate selbst bis 0,6 Felder darüber (Bogen), sie wird zum Scheitel 20 % größer. |
+| Flammenwerfer | Zündflamme an der Düse wird für die Dauer des Strahls Ø 0,10 | Kegel aus 8–12 Flammen-Teilen: Kreis 0,08 → 0,22 Felder, Farbe `#ffd36b` → `#f08a3c` → `#e5604f` @ 0,7 → 0, 350 ms. Höchstens 12 Teile je Turm. |
+| Tesla-Spule | Kugel blitzt `#e6f0ff` 80 ms | Bogen: Zickzack aus 5 Segmenten (Versatz ±0,08 Felder, neu je Frame), `#e6f0ff` 2 px + Schein 5 px @ 0,2, 120 ms. Kette: je Sprung ein Bogen, 40 ms versetzt. |
+| Säurewerfer | Sprühkopf tropft einmal (Tropfen Ø 0,06 `THEME.goods.acid`) | Sprühnebel: 8 Tropfen Ø 0,05–0,09 im Kegel, `#b5cf3c` @ 0,6 → 0, 400 ms; am Boden eine Lache (wie Brandpfütze) `#b5cf3c` @ 0,15, Rand @ 0,3. |
+| Turm F (Kapitel III) | folgt mit SL-053 | |
+
+**F3 Treffer und Zustände (am Gegner).**
+- **Treffer:** Körper 80 ms aufgehellt (Mischung 50 % mit `#f1ede4`, nicht reines Weiß). Gepanzerte Gegner (Panzerkäfer, Bosse, Tross): zusätzlich 3 Funken `#ffd36b`, Strich 0,10 Felder, fliegen 0,25 Felder vom Treffpunkt weg, 200 ms – zeigt „Panzer schluckt Schaden“.
+- **Mörser-Einschlag:** Ring 0 → Splash-Radius in 250 ms, `#f08a3c` 3 px @ 0,5 → 0; 6 Splitter `#5b6068`; danach ein Brandfleck auf dem Pfad `#000000` @ 0,15, Ø 0,5 Felder, blendet in 4 s aus (höchstens 8 Flecken).
+- **Zustände** (sitzen über dem Körper, drehen nicht mit): Brennen = 2 Flämmchen 0,10 Felder `#f08a3c`, flackern 6× je s · Ätzen = 3 Blasen Ø 0,05 `#b5cf3c` steigen in 0,8 s · Betäubt = 2 Funken `#e6f0ff` kreisen auf Ø 0,5 in 0,6 s. Höchstens 2 Zustands-Zeichen je Gegner, Rang: Betäubt > Brennen > Ätzen.
+- **Tod (Uhrwerk):** 6 Teile in Körperfarbe (Dreiecke 0,08 Felder), fliegen 0,3 Felder, 300 ms, **plus 1 Zahnrad** (Messing `#d4a24c`, Ø 0,14 Felder, 6 Zähne), das 0,4 Felder wegrollt, sich dabei 1 Umdrehung dreht und in 600 ms ausblendet. Bosse: 3 Zahnräder, ein Ring `#d4a24c` Ø 0,5 → 2,0 Felder in 500 ms @ 0,5 → 0 und das Auge erlischt zuletzt (150 ms).
+- **Netz-Gegner (violett) sterben ohne Zahnrad**, dafür mit einem kurzen violetten Kurzschluss-Funken `#a27bc9` (Zickzack 0,3 Felder, 120 ms) – so bleibt die Familie (E1) auch im Tod erkennbar.
+
+**F4 Momente des Spielers.**
+- **Bauen:** wie heute (250 ms Skala 0,85 → 1), dazu ein Staubring `#f1ede4` @ 0,25 → 0, Ø 0,8 → 1,3 Felder, 300 ms.
+- **Ausbau (D1):** Sockel 0,92 → 1 in 250 ms, die neuen Messing-Teile blitzen einmal `#ffd36b` (150 ms), danach 4 Funken `#ffd36b` vom Sockelrand nach außen (0,2 Felder, 250 ms). Stufe III zusätzlich: die Signallampe geht mit einem Schein Ø 0,5 → 1,0 @ 0,3 → 0,10 an (400 ms) und bleibt.
+- **Nachschub kommt an:** wie heute („bereit“-Ring). Neu: Jede einzelne Lieferung am Turm lässt den Munitionsbalken an seiner neuen Spitze 120 ms `#ffd36b` aufleuchten – man sieht das Netz arbeiten.
+- **Abriss:** Gebäude sinkt in 200 ms auf Skala 0,8 und blendet aus, Staubring wie Bauen, kein Funke.
+
+**F5 Grenzen und Leistung.**
+- Gleichzeitig im Bild höchstens: 60 Geschosse (Bolzen und Granaten fallen nie weg), 40 Effekt-Teile (A 4: zuerst Wetter, dann Rauch, dann Tod-Teile kürzen, Zahnräder bleiben), 8 Brandflecken, 6 Lachen.
+- Unter Zoom 0,7: keine Funken, keine Schweife, Tod nur mit Zahnrad. Bei Tempo 3×: Tod-Teile halbiert.
+- Kein Bildschirm-Wackeln, kein Vollbild-Blitz, nichts über 0,7 Deckkraft größer als 1 Feld – sonst wird die Karte unruhig.
+- Partikel aus einem festen Pool (keine Allokation je Frame); Effekte nutzen `Math.random` nur in der Ansicht, nie im Sim-State.
+- **Prüfung:** Kohlental W10 mit 6 Türmen, 3× Tempo, 10 s Video oder 3 Screenshots: (1) jede Kugel des Mörsers hat einen Bodenschatten, (2) man zählt beim Tod Zahnräder, (3) die Dev-Anzeige meldet ≤ 40 Effekte und 60 FPS. Zielbild: `assets/ref-effects-sheet.png` (bestellt 04.12., nur Referenz).
+
 ## Palette (`src/theme.js`)
 
 | Rolle | Farbe | Hex |
@@ -244,7 +309,7 @@ Güterfarben: Holz `#8b5e3c`, Bolzen `#d9b98a`, Erz `#8d8f96`, Kohle `#3a3a3f`, 
 - Produktion: langsam drehendes Zahnrad/Sägeblatt, Dampfwölkchen alle paar Sekunden.
 - Güter: runde Marke mit dem Icon des Guts (Rand in der Güterfarbe), gleitende Bewegung, kurzer Schweif. Jedes Gut hat ein eigenes Icon (`src/icons.js`), auch in den Panels.
 - Nachschub kommt an: Ein Turm, der mindestens 2 s nicht schießen konnte, zeigt beim ersten Schuss-bereit einen Ring in Patinagrün `#7fbf9a` und das Wort „bereit“ (0,9 s, wächst und blendet aus).
-- Treffer: Gegner blitzt 80 ms hell auf. Tod: kurze Zerfall-Partikel (6–8 Stück, 300 ms). Kein Screen-Shake.
+- Treffer und Tod: siehe Art Bible 2.0 F (Funken, Zahnrad beim Tod). Kein Screen-Shake.
 - Wellenstart: dezentes Banner („Welle 12 – Panzerkäfer“), 1,5 s.
 
 ## Clean-Pass (Gesellschafter, 2026-12-03) – Regeln für alle Pakete
