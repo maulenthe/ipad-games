@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.134.0 – 2026-12-04 · Lebendiges Netz auf allen zehn Karten
+- **Dein Netz lebt jetzt auf jeder Karte, nicht nur auf Kohlental.** Wo deine Träger oft fahren, wird aus dem Trampelpfad ein Karrenweg und auf der Hauptstrecke ein Gleis mit Zug. Fabriken leuchten bei der Arbeit und stoßen je fertigem Stück ein Wölkchen aus.
+- **Netzlicht auch in Kapitel I:** Auf Messingküste, Kupferschlucht, Rostfluss und Eisenkessel liegt das Land außerhalb deines Netzes jetzt in der Dämmerung, wie schon auf Kohlental und in Kapitel II. Du siehst auf einen Blick, wie weit dein Netz reicht.
+- Nur ein Bild: Wege, Züge und Licht ändern keine Regel. Laufende Partien beginnen mit Trampelpfaden; die Wege wachsen mit dem Verkehr.
+
 ## v0.133.0 – 2026-12-04 · Kämpfe mit Uhrwerk-Gefühl
 - **Die Gegner sind Uhrwerk-Automaten:** Stirbt ein Gegner, fliegen Teile in seiner Farbe weg, und ein Messing-Zahnrad rollt davon. Bosse verlieren drei Zahnräder und senden einen Messing-Ring aus. Netz-Gegner (violett) sterben mit einem violetten Kurzschluss, ohne Zahnrad.
 - **Panzer sieht man:** Trifft ein Schuss einen Panzerkäfer, einen Boss oder einen Trosswagen, sprühen goldene Funken vom Treffpunkt weg. Ein Treffer hellt den Gegner kurz in Dampfweiß auf, nicht mehr grell weiß.

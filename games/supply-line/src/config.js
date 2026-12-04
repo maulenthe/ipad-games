@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.133.0',
+  version: '0.134.0',
 };
 
 export const CONFIG = {
@@ -305,11 +305,11 @@ export const CONFIG = {
   // dimOver / dimAlpha: with more brackets on screen they fade (ART D5).
   // loadMax (QA-Spaß 04.12.): shared magazine – one carrier brings min(bond size, loadMax) units in one trip (one token).
   bonds: { per: 0.08, max: 4, loadMax: 3, dimOver: 12, dimAlpha: 0.35 },
-  // SL-054 Lebendiges Netz (probe, map 1; sim/ways.js, src/wayview.js, ART.md C1/C2): a way grows with the goods per minute
+  // SL-054 Lebendiges Netz (all maps since v0.134.0; sim/ways.js, src/wayview.js, ART.md C1/C2): a way grows with the goods per minute
   // on it (exponential average over `window` s): stages = lower bounds of path, cart road, rails. Never shrinks.
   // Measured 04.12. (LAB_K, Kohlental Normal): ART.md C1 start values 15/60 per min over 30 s made 80 % of the ways cart
   // roads by wave 1 (bursts when towers fill). 30/70 over 60 s: wave 5 = 10 paths, 3 roads, 2 rails; wave 14 = 21/14/10.
-  // Maps switch it on with `ways: true`. View: grow = seconds a new stage needs from source to target (at most growMax
+  // On every map since v0.134.0 (`ways: false` switches a map off). View: grow = seconds a new stage needs from source to target (at most growMax
   // at once), minZoom = below it every carrier is a basket, puff = seconds between two steam puffs of a locomotive.
   // factory (slice 2, ART.md C3, src/factoryglow.js): light alpha lightLow → lightHigh over one piece, light disc
   // lightSize × building, glow radius `glow` tiles at glowAlpha; one puff per piece (puffFrom → puffTo tiles, rises
@@ -321,7 +321,7 @@ export const CONFIG = {
   // Netzlicht (ART.md A/B, layer 3): the land outside the network lies in dusk, every connected depot and HQ is a lamp.
   // px: mask pixels per tile; pad/edge: a light circle reaches netRadius + pad tiles with a soft edge of `edge` tiles;
   // grow: seconds a new circle needs; pathShare: share of the dusk on the gates (ART A2: the path itself gets no dusk and no glow); netViewShare:
-  // dusk while the network view is open. On for chapter II+ (biome other than coal) and on maps with `ways: true`.
+  // dusk while the network view is open. On wherever the living ways are (all maps).
   // Biome landmark (ART B2, sim/landmark.js): peak = side of the mountain peak in tiles (not a build field);
   // pathGap: tiles kept free between a landmark and path, fields or water; hqGap: least distance of the peak to an HQ.
   landmark: { peak: 3, pathGap: 2, hqGap: 8 },
@@ -1090,7 +1090,6 @@ export const CONFIG = {
       name: 'Kohlental',
       blurb: 'Ein langer Pfad, viel Wald am HQ. Gut für deine erste Partie.',
       idea: 'Kette A: Holz, Bolzen, Armbrust', // one line: the new idea of this map (end screen „Weiter“)
-      ways: true, // SL-054 Lebendiges Netz (probe): ways grow with their traffic
       cols: 40,
       rows: 26,
       path: [[-1, 4], [33, 4], [33, 12], [6, 12], [6, 20], [40, 20]],

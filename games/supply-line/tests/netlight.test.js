@@ -1,5 +1,5 @@
 // Netzlicht (ART.md A/B, layer 3): light only where the network reaches – one lamp per connected depot and HQ,
-// a new lamp grows in CONFIG.netLight.grow seconds, chapter I stays without dusk (except the living-ways probe).
+// a new lamp grows in CONFIG.netLight.grow seconds, on every map since v0.134.0 (living ways everywhere).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -10,14 +10,11 @@ import { netLightOn, lightSources } from '../src/netlight.js';
 
 const L = CONFIG.netLight;
 
-test('Netzlicht is on in chapter II and on the living-ways probe, off on the other chapter I maps', () => {
-  for (const id of ['bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung']) {
-    assert.equal(netLightOn(createState(1, id, 'normal', 'campaign')), true, id);
-  }
-  assert.equal(netLightOn(createState(1, 'kohlental', 'normal', 'campaign')), !!CONFIG.maps.kohlental.ways);
-  for (const id of ['messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel']) {
-    assert.equal(netLightOn(createState(1, id, 'normal', 'campaign')), false, id);
-  }
+test('Netzlicht is on on every campaign map (v0.134.0); a chapter I map with ways: false has none', () => {
+  for (const id of CONFIG.campaign.order) assert.equal(netLightOn(createState(1, id, 'normal', 'campaign')), true, id);
+  CONFIG.maps.eisenkessel.ways = false;
+  try { assert.equal(netLightOn(createState(1, 'eisenkessel', 'normal', 'campaign')), false); }
+  finally { delete CONFIG.maps.eisenkessel.ways; }
 });
 
 test('every HQ is a lamp with radius netRadius + pad', () => {

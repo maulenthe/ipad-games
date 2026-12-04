@@ -2,7 +2,7 @@
 // mine cart or train (C2). Since v0.121.0 render.js draws the ways under the buildings (layer 5, drawWayLines) and
 // main.js the carriers over them (layer 8, drawWayCarts). A way still ends at the tiles of a building and is dimmed
 // where it crosses the enemy path (enemies stay readable).
-// Maps without `ways: true` draw nothing here; render.js draws their carriers as before.
+// Every map draws them since v0.134.0 (a map with `ways: false` draws nothing here; render.js then draws its carriers).
 import { CONFIG } from './config.js';
 import { def } from './sim/network.js';
 import { getMap, TERRAIN } from './sim/map.js';

@@ -29,11 +29,15 @@ test('Ein Weg wächst mit dem Verkehr und schrumpft nie', () => {
   assert.equal(s.ways['3-7'], 2, 'die Stufe bleibt');
 });
 
-test('Karten ohne lebendes Netz zählen keine Wege', () => {
+test('Lebendes Netz auf jeder Kampagnen-Karte (v0.134.0), `ways: false` schaltet es ab', () => {
+  for (const id of CONFIG.campaign.order) assert.ok(waysOn(createState(1, id, 'normal', 'campaign')), id);
   const s = createState(1, 'messingkueste', 'normal', 'campaign');
-  assert.equal(waysOn(s), false);
-  noteWays(s, [1, 2]);
-  assert.deepEqual(s.ways, {});
+  CONFIG.maps.messingkueste.ways = false;
+  try {
+    assert.equal(waysOn(s), false);
+    noteWays(s, [1, 2]);
+    assert.deepEqual(s.ways, {});
+  } finally { delete CONFIG.maps.messingkueste.ways; }
 });
 
 test('Abriss nimmt die Wege des Gebäudes mit', () => {
@@ -83,6 +87,6 @@ test('Das lebende Netz ist nur ein Bild: gleiche Partie mit und ohne', () => {
     assert.deepEqual([on.wave, on.lives, on.gold, on.time, on.stats.delivered], [off.wave, off.lives, off.gold, off.time, off.stats.delivered]);
     assert.deepEqual(off.ways, {});
   } finally {
-    CONFIG.maps.kohlental.ways = true;
+    delete CONFIG.maps.kohlental.ways;
   }
 });

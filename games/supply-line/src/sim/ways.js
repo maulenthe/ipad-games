@@ -2,13 +2,14 @@
 // depot ↔ HQ) is a way. Its stage grows with the goods per minute on it (exponential average over CONFIG.ways.window)
 // and never shrinks – only demolition removes it: 0 = path, 1 = cart road, 2 = rails. The stage is only a picture
 // (no rule reads it), but it is saved: the network looks built, nothing flickers between waves.
-// Maps switch it on with `ways: true`. state.ways = { 'a-b': stage } (building ids, see network.js linkKey).
+// On every map since v0.134.0 (CEO 04.12.: Lebendiges Netz Ja); a map can switch it off with `ways: false`. state.ways = { 'a-b': stage } (building ids, see network.js linkKey).
 import { CONFIG } from '../config.js';
 import { linkKey } from './network.js';
 
-/** True on maps with the living network (CONFIG.maps[id].ways). */
+/** True on maps with the living network: every map unless it says `ways: false`. */
 export function waysOn(state) {
-  return !!CONFIG.maps[state.mapId]?.ways;
+  const m = CONFIG.maps[state.mapId];
+  return !!m && m.ways !== false;
 }
 
 // Not saved (view helpers): state -> Map(key -> { r: goods per second, at: sim time, from: id of the source end }).

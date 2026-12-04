@@ -7,15 +7,16 @@ import { CONFIG } from './config.js';
 import { THEME, biomeOf, tint } from './theme.js';
 import { getMap, TERRAIN, gatesOf } from './sim/map.js';
 import { getNetwork, centerOf, netRadius } from './sim/network.js';
+import { waysOn } from './sim/ways.js';
 
 const L = CONFIG.netLight;
 const TAU = Math.PI * 2;
 
-/** True when the map draws the network light: chapter II+ (biome other than coal) or a map with living ways. */
+/** True when the map draws the network light: chapter II+ (biome other than coal) or a map with living ways (all maps since v0.134.0). */
 export function netLightOn(state) {
   const m = CONFIG.maps[state.mapId];
   if (!m) return false;
-  return (m.biome ?? 'coal') !== 'coal' || !!m.ways;
+  return (m.biome ?? 'coal') !== 'coal' || waysOn(state);
 }
 
 /**
