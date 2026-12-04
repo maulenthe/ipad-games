@@ -96,6 +96,7 @@ function buildMap(def) {
   return {
     id: def.id,
     name: def.name,
+    biome: def.biome ?? 'coal',
     cols,
     rows,
     terrain,

@@ -837,7 +837,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
   c.height = H * TERRAIN_SCALE;
   const g = c.getContext('2d');
   g.scale(TERRAIN_SCALE, TERRAIN_SCALE);
-  g.fillStyle = THEME.ground;
+  const biome = THEME.biomes[map.biome];
+  g.fillStyle = biome?.ground ?? THEME.ground;
   g.fillRect(0, 0, W, H);
   drawGroundPatches(g, map, T, unused);
 
@@ -849,7 +850,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind)) continue;
-      g.fillStyle = THEME.terrain[kind][0];
+      g.fillStyle = (biome?.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
   }
@@ -860,7 +861,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
       if (!kind || unused.has(kind)) continue;
       const x = col * T;
       const y = r * T;
-      const mark = THEME.terrain[kind][1];
+      const mark = (biome?.terrain[kind] ?? THEME.terrain[kind])[1];
       if (kind === 'water') {
         // Calm water: two short wave strokes per tile, offset every other row.
         g.strokeStyle = mark;
@@ -931,8 +932,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set()) {
     for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0] * T, pts[i][1] * T);
     g.stroke();
   };
-  for (const pts of map.lines) line(pts, T * 0.96, THEME.pathEdge);
-  for (const pts of map.lines) line(pts, T * 0.82, THEME.path);
+  for (const pts of map.lines) line(pts, T * 0.96, biome?.pathEdge ?? THEME.pathEdge);
+  for (const pts of map.lines) line(pts, T * 0.82, biome?.path ?? THEME.path);
   // SL-028 (Mini Metro): instead of a centre dash, quiet chevrons every few tiles show where enemies walk.
   g.setLineDash([]);
   g.strokeStyle = THEME.pathArrow;

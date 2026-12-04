@@ -14,6 +14,7 @@ test('Bergpass follows Eisenkessel and opens after a victory', () => {
   assert.equal(isMapUnlocked({}, {}, ID), false);
   assert.equal(isMapUnlocked({ eisenkessel: { normal: { win: true } } }, {}, ID), true);
   assert.ok(getMap(ID).pathLen > 70);
+  assert.equal(getMap(ID).biome, 'mountain');
   assert.ok(challengeOf(createState(1, ID, 'normal', 'campaign')));
   assert.ok(CONFIG.maps[ID].campaign.learn[0].title);
   const state = createState(1, ID, 'normal', 'campaign');
