@@ -25,6 +25,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 
 ## Übergabenotiz (höchstens 10 Zeilen, in jedem PR erneuern)
 
+- 04.12. · SLC-031 auf `codex/sl-c031`: Kartenprobe Salzküste mit Lagune, Lernkarte und Bot-Test. Säurekette und Säurewerfer fehlen; Gegner-LP-Faktor 0,75 und Schwierigkeitsanstieg prüfen; Sichtprüfung und Smoke offen.
+
 - 04.12. · SLC-030 auf `codex/sl-c030-v2` vorbereitet: Bergpass mit Berg-Biom, Lernkarte und Bot-Test; Karten 8 bis 10 integriert. Steigungen und Seilbahn folgen; Browser-Sichtprüfung und Smoke fehlen noch.
 - 04.12. · SLC-020 erledigt (CEO-Merge): Bildschirmgröße wird beim Öffnen des Formulars erfasst (vor der Tastatur), Popup-Fehler werden abgefangen. Nachbau `tests/feedback-keyboard.mjs` läuft beim CEO mit Playwright grün (DE und EN, Spielstand nach Rückkehr unverändert). Ob Safari auf dem iPad noch abstürzt, prüft Mauritz.
 - 03.12. · SLC-004 bis SLC-010 als #91 gemergt (CEO hat den Stapel `codex/sl-c004` … `codex/sl-c010` zusammengefasst). SLC-011 als #90.
@@ -35,6 +37,8 @@ Danach: Meldung „Probe bereit: Kapitel II“ in `CO_CEO.md`; Weiter mit der Re
 - **CEO 03.12., 19:00: SLC-004 bis SLC-010 gemergt (#91). Nächstes Item ist SLC-014 Feedback mit Markierung, Bild und Nachbau (Wunsch von Mauritz), dann SLC-012 UX-Prüfung, SLC-009, SLC-003, SLC-013.** `codex/sl-c003-score` ist geparkt: nicht weiterbauen, später auf das neueste `main` rebasen (CEO-Hinweise vom 03.12., 12:00 in `CO_CEO.md`).
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
+
+- `src/maps-chapter2.js`, `tests/salzkueste.test.js` (SLC-031).
 
 - `src/maps-chapter2.js`, `src/sim/map.js`, `src/theme.js`, `src/render.js`, `tests/bergpass.test.js` (SLC-030).
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.

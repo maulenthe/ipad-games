@@ -47,3 +47,33 @@ export const CHAPTER_2_EN = {
       tipHead: 'How to:', tip: 'Build depots toward the resources. Your carriers like shortcuts as much as you do.' }] },
   },
 };
+
+// The salt works and acid tower will follow as their own tested rule.
+CHAPTER_2.salzkueste = {
+  ...CHAPTER_2.bergpass,
+  name: 'Salzküste', biome: 'coast',
+  blurb: 'Ein langer Küstenweg umschließt die Lagune. Baue dein Netz zwischen Wald und Wasser.',
+  idea: 'Neu: Küstenweg an der Lagune',
+  path: [[-1, 4], [20, 4], [20, 12], [6, 12], [6, 21], [31, 21], [31, 17], [40, 17]],
+  resources: { ...CHAPTER_2.bergpass.resources, oil: [[31, 13, 2, 2]], water: [[33, 0, 7, 14], [34, 14, 6, 3], [35, 18, 5, 8], [25, 7, 5, 3]] },
+  where: { forest: 'rechts vom HQ', chainB: 'Erz und Kohle liegen südlich der Lagune.',
+    chainC: 'Die Ölquelle liegt an der Küste.', chainD: 'Kupfer liegt links unten. Die Wickelei braucht auch Kohle.' },
+  wonTip: 'Die Salzküste hält. Der Wind bringt heute nur Salz, keine Gegner.',
+  campaign: { ...CHAPTER_2.bergpass.campaign, hp: 0.75,
+    challenge: { kind: 'maxGateLeak', n: 1 },
+    waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, { wave: 16, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
+    learn: [{ id: 'coast', opens: [], when: { built: 'crossbow' },
+      locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: An der Lagune', icon: 'depot',
+      text: 'Wasser versperrt Bauplätze. Plane dein Netz um die Lagune herum.',
+      tipHead: 'So geht’s:', tip: 'Suche trockenen Boden für Depots. Salz in der Suppe zählt nicht als Baumaterial.' }] },
+};
+CHAPTER_2_EN.salzkueste = {
+  name: 'Salt Coast', blurb: 'A long coastal road surrounds the lagoon. Build your network between forest and water.',
+  idea: 'New: Coastal road by the lagoon',
+  where: { forest: 'right of the HQ', chainB: 'Ore and coal lie south of the lagoon.',
+    chainC: 'The oil well lies by the coast.', chainD: 'Copper lies bottom left. The coil works also needs coal.' },
+  wonTip: 'Salt Coast holds. Today the wind brings only salt, no enemies.',
+  campaign: { learn: [{ locked: 'Comes with your first crossbow.',
+    title: 'New: By the lagoon', text: 'Water blocks building sites. Plan your network around the lagoon.',
+    tipHead: 'How to:', tip: 'Find dry ground for depots. Salt in the soup does not count as building material.' }] },
+};
