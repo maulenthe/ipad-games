@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.116.1 – 2026-12-04 · Salzküste: Die Lagune sperrt Lieferwege (Codex #96)
+- Salzküste: Die Lagune sperrt jetzt auch Lieferwege. Kohle liegt östlich der Lagune – dein Netz muss um das Wasser herum.
+
 ## v0.116.0 – 2026-12-04 · Probe: Lebendiges Netz – Wege wachsen mit dem Verkehr (Karte 1 „Kohlental“)
 - **Wo viel fährt, wird gebaut:** Jede Strecke, auf der Träger laufen, ist ein Weg. Ein neuer Weg ist ein gestrichelter **Pfad**. Ab 30 Gütern je Minute wird er ein kupferner **Karrenweg**, ab 70 ein **Gleis** mit Schwellen und zwei Messing-Schienen. Ein Weg wächst nur und schrumpft nie – nur der Abriss nimmt ihn mit.
 - **Du siehst den Wechsel:** Die neue Stufe zieht sich in gut einer Sekunde von der Quelle zum Ziel, vorne ein Funke.

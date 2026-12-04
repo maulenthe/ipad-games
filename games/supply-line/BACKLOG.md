@@ -341,6 +341,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SLC-031 Salzküste: Lagune sperrt Lieferwege, Kohle östlich der Lagune, Lernkarte nennt die Regel (Codex, #96) – v0.116.1
 - SL-053 Probe Veteranen-Ränge (Karte 8): Rang I–III aus Abschüssen, +10 % Schaden je Rang, Winkel am Sockel, Panel-Zeile mit Balken, Abriss nennt den Verlust, Lernkarte, Bot-Test. (v0.113.0)
 - Balance Saboteur: gekappte Verbindung 50 s statt 30 s (Saboteure machen den Vorposten nicht mehr leichter), Bot-Test mit und ohne Saboteure. (v0.112.1)
 - SLC-031 Karte 7 „Salzküste“: Küsten-Biom, Lagune, Lernkarte, Herausforderung „kein Tor verliert mehr als 1 ♥“, Bot-Test; Kette E und Säurewerfer offen (Codex, #95) – v0.114.0
