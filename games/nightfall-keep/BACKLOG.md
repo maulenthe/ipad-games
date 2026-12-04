@@ -16,7 +16,7 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ### Übergabenotiz (2026-12-04)
 
-- **Richtung 2.0:** Zielbild und Reihenfolge sind beschrieben. Als Nächstes Graupass als Probe bauen; es gibt noch keine spielbare 2.0-Karte.
+- **Richtung 2.0:** Zielbild und Reihenfolge sind beschrieben. Mauerplatz lässt sich als Vorschau zur Straße ziehen und vor dem Bau bestätigen; Graupass und zusammenhängende Mauerzüge fehlen noch. Smoke: Spiel in beiden Größen grün, Startseite meldet fehlendes favicon.ico.
 - **Stand v0.38.2.** Die 2.0-Richtung ist geplant; die Spielmechanik entspricht v0.38.1. Baumgruppen halten Abstand zu Gebäuden, Ruinen und Rohstofffeldern.
 - **Prüfung.** Neubau, Versetzen und Abriss aktualisieren die Baumgruppen. Die Karte berechnet die Baumplätze aus Spielstandversion 18.
 - **Frühere Freigabe.** Der iPad-Test der bisherigen Fassung steht in VISION.md unter Punkt 9. Für 2.0 hat die Graupass-Probe Vorrang.

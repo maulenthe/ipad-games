@@ -533,7 +533,7 @@ export function createUI(root, handlers) {
     const base = buildCostOf(state,type);
     const cost = slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor);
     const synergy = state.campaign === 'classic' ? null : CONFIG.synergies.bonuses[type];
-    const instruction = def.slot === 'wall' ? 'Tippe auf eine Straße in deinem Reich.' : 'Tippe auf einen freien Ort in deinem Reich.';
+    const instruction = def.slot === 'wall' ? 'Ziehe die Vorschau auf eine Straße oder tippe darauf.' : 'Tippe auf einen freien Ort in deinem Reich.';
     buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
       el('p', {}, preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
       el('p', { class: 'opt-desc' }, def.desc),

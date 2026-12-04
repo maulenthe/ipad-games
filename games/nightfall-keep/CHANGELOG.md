@@ -3,6 +3,7 @@
 ## v0.38.2 · 2026-12-04 · Die nächste Burg ist geplant
 
 - Die Planung beschreibt eine Burg in Ringen, Belagerungsgeräte und zehn Karten. Die erste spielbare Probe folgt.
+- Eine ausgewählte Straßensperre lässt sich zur Bauvorschau ziehen und vor dem Bau bestätigen.
 
 ## v0.38.1 · 2026-12-03 · Erkenne deine Gebäude zwischen den Bäumen
 
