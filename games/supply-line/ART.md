@@ -6,9 +6,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
 Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40),
-**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00). Nächste Läufe: G Wetter im Detail, B3 Winterfront (Kapitel III), H2 Hauptmenü und Feldzug-Karte.
+**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40). Nächste Läufe: G Wetter für Kapitel I und II im Detail, H2 Hauptmenü und Feldzug-Karte.
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
-Zielbilder für Entwickler (nur Referenz, nicht im Spiel geladen): `assets/ref-tower-crossbow-tiers.png` (D), `assets/ref-living-network.png` (C; Zug und Loren dort in Seitenansicht – im Spiel von oben nach C2, übernimm nur Stufen, Farben und Licht).
+Zielbilder für Entwickler (nur Referenz, nicht im Spiel geladen): `assets/ref-tower-crossbow-tiers.png` (D), `assets/ref-winter-frostsee.png` (B3). C und F sind gebaut, ihre Zielbilder sind entfernt (04.12., Speicher); es gilt der Text.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
 ### A. Leitbild und Grundregeln
@@ -99,6 +99,47 @@ Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusät
 - Wasser lebt leise: Je 4 × 4 Wasserfelder eine kurze Welle (Bogen 0,3 Felder, `#f1ede4` @ 0,10), die in 3 s auftaucht und verschwindet; höchstens 12 gleichzeitig. Zählt **nicht** ins Unruhe-Budget (A 4), solange sie unter 0,12 Deckkraft bleibt.
 - **Grenze:** Merkmale nehmen höchstens 8 % der Felder; der Leuchtturm-Kegel ist das einzige drehende Licht der Karte und streift nie ein Tor-Schild. Brandung und Wellen fallen mit „Wetter Aus“ weg.
 - **Prüfung:** Screenshot Karte 7 oder 10 neben Karte 1, beide W5: Ein Tester sagt ohne Kartennamen „Küste“ bzw. „Kohle“. Zielbilder: `assets/ref-coast-harbour.png` und `assets/ref-mountain-pass.png` (04.12., nur Referenz; gut getroffen: Kies und Gischt, Kaimauer mit Pollern, Leuchtturm mit Kegel, Felsgrat, Lawinenzaun, Gipfel mit Schneekappe, dunkle matte Pfade). Die Felsbrocken und Büsche dort sind zu viel Deko – höchstens 8 % der Felder. Bei Widerspruch gilt der Text.
+
+**B3 Winterfront – Kapitel III (Art, 04.12., 18:40).** Leitsatz: **„Kalte Nacht, warme Lampen.“** Außerhalb des Netzes ist alles kalt und blau. Im Netz ist der Schnee warm beleuchtet. Der Spieler fühlt: Das Netz ist die Sicherheit.
+Befund Frostsee W9 (v0.139.1, Zoom 1, Pixel gemessen): (1) Netzlicht ist grau, nicht warm: Schnee im Licht `rgb(61,62,61)`, R − B = 0. (2) Der See ist ein Rechteck mit Wellen-Bögen und liest sich wie Wasser, nicht wie Eis. (3) Der Boden hat große dunkle Flecken (2–4 Felder) und liest sich wie Tarnmuster, nicht wie Schnee. Gleicher Fehler schwächer auf der Hafenfestung. (4) Wald-Felder sind grüne Quadrate. (5) Kein Schneefall.
+Ebenen wie A (Boden-Cache → Merkmale → Licht → Wege → Gebäude …). Alle Werte in `THEME.biomes.winter`, Zeiten in `CONFIG.anim`.
+
+**B3.1 Boden und Schnee (Ebene 1, Cache).**
+- **Keine Flecken.** `patchAlpha` 0 im Winter. Gilt auch für `coast` und `mountain`: Flecken höchstens ±3 % Helligkeit (Tabelle B) und höchstens 1 Feld groß, sonst weglassen.
+- **Schneewehen statt Flecken:** lange flache Bögen, 1,5–3 Felder lang, 2 px, Farbe `#46505e` @ 0,6, darunter 1 px Lee-Schatten `#1e242c` @ 0,5 im Abstand 2 px. Alle Bögen öffnen sich nach Ost-Südost (Wind aus West-Nordwest, gleiche Richtung wie Schneefall). Höchstens 6 % der leeren Felder, nie auf Pfad, Baufeld-Markierung oder Eis.
+- **Wald im Schnee:** Kein farbiges Quadrat unter dem Wald. Feld-Fläche `#2a3436` (Boden + 2 %). Darauf 2–3 Kiefern je Feld: Dreieck 0,34 Felder `#2c3a3a`, oberes Drittel Schneekappe `#dfe6ee` @ 0,55, Schatten nach A. Erze und Kohle wie bisher, aber die Punkte mit 1 px Schneerand oben `#dfe6ee` @ 0,3.
+- **Pfad = gefrorener Lehm:** Fläche `#403b38` (bleibt, A2). Neu: 2 Fahrspuren `#2f2b29` @ 0,6, 1,5 px, je 0,18 Felder neben der Mitte, unter den Winkel-Pfeilen. Schneerand je Seite 0,10 Felder `#8a96a3` @ 0,35 mit unruhiger Außenkante (2 Ausbuchtungen je Feld, ±0,03 Felder).
+
+**B3.2 Eis statt Wasser (Ebene 1, Cache; Merkmal 1 „Übergang“).** Im Winter ist jedes Wasser Eis. Keine Wellen, keine Brandung.
+- Fläche `#2f3c48`. Ufer: Schneeband 0,15 Felder `#8a96a3` @ 0,35, Außenkante unruhig wie der Pfadrand. Keine gerade Rechteck-Kante, keine Rahmenlinie.
+- **Risse:** je 3 × 3 Eisfelder 1 Riss aus 3–4 Segmenten (Winkel ±35°), 0,8–1,4 Felder lang, `#8a96a3` @ 0,4, 1 px; daneben 1 px versetzt eine Lichtkante `#dfe6ee` @ 0,15.
+- **Schnee auf dem Eis:** weiche Ellipsen `#3a4452` @ 0,5, zusammen 10 % der Eisfläche. **Glanz:** je 6 × 6 Eisfelder 1 diagonaler Streifen `#dfe6ee` @ 0,06, 0,3 Felder breit, still.
+- **Eisloch an der Gasbohrung:** Kreis Ø 0,5 `#132a33`, Rand 2 px `#dfe6ee` @ 0,5. Darin eine kleine Gasflamme `#8fc3e0` @ 0,6, Ø 0,12, flackert 3× je s – nur solange die Bohrung fördert (sonst ruhig: man sieht Stillstand).
+
+**B3.3 Licht – warm im Netz, kalt außerhalb (Ebene 3).**
+- **Netzlicht als Farbton, nicht als Helligkeit:** Innen `#ffc87a` mit Mischmodus `soft-light` @ 0,20 (statt additiv @ 0,018). Das färbt den Schnee warm und hebt ihn nur ≈ 2–3 L*. Dazu Abdunkeln außen wie Tabelle B (`#06080c` @ 0,45).
+- **Lampen-Pfützen:** unter jedem Depot ein weicher Kreis Ø 1,6 Felder, unter dem HQ Ø 2,4 Felder, `#ffc87a` @ 0,10 → 0 (additiv, unter den Gebäuden). Der Sockel bleibt ≥ 8 L* über der Pfütze (A2) – wenn nicht, Pfütze kleiner machen, nicht heller.
+- **Fabrik-Fenster** im Winter `#ffc87a`, Schein-Ø × 1,25 (C3). Rauch `#dfe6ee`, Lebensdauer × 1,3 (kalte Luft trägt ihn höher).
+- **Schnee-Kante an Gebäuden:** Die helle Kante oben links (A) ist im Winter Schnee: 2 px `#dfe6ee` @ 0,45, nur Oberkante (eckig) bzw. Bogen 200°–340° (rund). Nicht an Gegnern. Nie über Stufen-Schild oder Munitionsbalken.
+- **Prüfung (Pixel bei Zoom 1):** Schnee im Netzlicht R − B ≥ +6 (warm). Schnee außerhalb B − R ≥ +8 (kalt; heute +11). Sockel-Kontrast nach A2 bleibt.
+
+**B3.4 Landmarke und Wetter.**
+- **Landmarke (Merkmal 3, 1 je Karte, am Kartenrand, nie auf Pfad oder Baufeld): die eingeschneite Lok.** Von oben: Lok 1,6 × 0,6 Felder `#3a3330`, Kessel vorn Kreis Ø 0,45, Schornstein Ø 0,14; 2 Wagen 0,6 × 0,5 dahinter; obere Hälfte von allen mit Schnee `#dfe6ee` @ 0,5. Sie steht schräg (15°) auf einem Gleisstück `#5a5f66` ohne Messing. Kein Licht, kein Rauch. Bedeutung: Hier ist die Front erfroren, das Netz reicht nicht bis hierher.
+- **Merkmal 2 „Bauwerk“: Schneezaun.** Auf leeren Feldern am Pfad (Abstand ≥ 1 Feld) Reihen aus 5 kurzen Pfählen `#5a5f66` 1,5 px, quer zum Wind, mit Schneewehe dahinter (B3.1). Höchstens 1 Reihe je 4 × 4 Felder.
+- **Schneefall (G, Bildschirm-Raum, über Ebene 10, unter Feld-Schildern und Warnungen):** 2 Schichten. Fern: 30 Flocken Ø 1,5 px @ 0,25, 25 px/s. Nah: 20 Flocken Ø 2,5 px @ 0,40, 45 px/s. Richtung 20° aus der Senkrechten nach rechts unten; jede Flocke pendelt ±6 px mit 3 s. Pause: Flocken stehen still. Tempo 2×/3×: Flocken nicht schneller (nur Optik). Sturm (nur Bosswellen) nach B.
+- **Grenze:** 80 Flocken, Deckkraft 0,45. Mit „Wetter Aus“ fallen Schneefall und Gasflamme weg, Eis und Wehen bleiben (sind Boden).
+
+**B3.5 Luftkampf (Frostsee, Kette F) – Ebene 10.**
+| Teil | Aussehen | Zeit | Grenze |
+|---|---|---|---|
+| Luftschiff (Silhouette) | **Zigarre** 1,2 × 0,5 Felder, `THEME.enemies.airship.body`, Bug rund vorn, 3 Längs-Plattenlinien `plate` 1 px, Heck-Kreuz aus 4 Flossen `fin` 0,18. Schatten (+0,40 \| +0,50) @ 0,25 – der weiteste Schatten im Spiel = fliegt am höchsten. | schaukelt ±3° mit 0,5 Hz | Größen-Leiter: zwischen Panzerkäfer und Koloss. Lebensbalken 0,8 Felder. Treffer = Panzer-Funken (F3). |
+| Flak-Mündung | 2 Blitze `#ffd36b` Ø 0,12 an den Rohrenden (Zwilling: abwechselnd), Rohr 0,05 Felder Rückstoß | 60 ms | – |
+| Flak-Geschoss | Granate Ø 0,08 `#9aa35e`, Leuchtspur 0,3 Felder `#ffd36b` @ 0,4 → 0, **kein Bodenschatten** (fliegt hoch) | – | zählt zu den 60 Geschossen (F5) |
+| Sprengpunkt | **Ring = Wirkradius** `#9aa35e` 1,5 px @ 0,5 → 0 (zeigt: jeder Flieger im Ring wird getroffen) + dunkles Wölkchen `#3a3a36` Ø 0,25 → 0,6 Felder, @ 0,55 → 0, weicher Rand (F1) + 4 Funken `#ffd36b` | Ring 300 ms, Wölkchen 500 ms | höchstens 6 Wölkchen im Bild; ab 30 Fliegern im Bild nur der Ring |
+| Flieger stürzt | Körper schrumpft 1 → 0,6 und gleitet in 300 ms auf seinen Schatten; erst dort Tod nach F3 (Zahnrad am Boden) | 300 ms + F3 | – |
+| Luftschiff stürzt | dreht 90° und sinkt in 600 ms auf den Schatten; dann 2 Zahnräder + Ring `#d4a24c` Ø 0,5 → 1,5 @ 0,5 → 0 | 600 + 500 ms | – |
+- **Regel:** Die Flak schießt nie auf Erdgegner. Ihre Rohre zeigen darum immer zum nächsten Flieger oder ruhen nach oben links. So sieht der Spieler ohne Text: „Die Flak ist nur für die Luft.“
+- **Prüfung B3:** Screenshot Frostsee W8 neben Kohlental W8. Ein Tester sagt ohne Kartennamen „Winter, Nacht“. Pixel nach B3.3. In einer Luftwelle zählt man die Ringe der Flak und sieht Flieger auf ihren Schatten fallen. Zielbild: `assets/ref-winter-frostsee.png` (bestellt 04.12., 18:40; Winterkarte mit Flak, Sprengring und Luftschiff; nur Referenz, bei Widerspruch gilt der Text).
 
 ### C. Lebendiges Netz – Wege, Träger, Fabriken
 
@@ -249,7 +290,7 @@ Ebene 9 (Rauch, Funken) und 10 (Geschosse, Treffer). Alle Werte in `CONFIG.anim.
 | Flammenwerfer | Zündflamme an der Düse wird für die Dauer des Strahls Ø 0,10 | Kegel aus 8–12 Flammen-Teilen: Kreis 0,08 → 0,22 Felder, Farbe `#ffd36b` → `#f08a3c` → `#e5604f` @ 0,7 → 0, 350 ms. Höchstens 12 Teile je Turm. |
 | Tesla-Spule | Kugel blitzt `#e6f0ff` 80 ms | Bogen: Zickzack aus 5 Segmenten (Versatz ±0,08 Felder, neu je Frame), `#e6f0ff` 2 px + Schein 5 px @ 0,2, 120 ms. Kette: je Sprung ein Bogen, 40 ms versetzt. |
 | Säurewerfer | Sprühkopf tropft einmal (Tropfen Ø 0,06 `THEME.goods.acid`) | Sprühnebel: 8 Tropfen Ø 0,05–0,09 im Kegel, `#b5cf3c` @ 0,6 → 0, 400 ms; am Boden eine Lache (wie Brandpfütze) `#b5cf3c` @ 0,15, Rand @ 0,3. |
-| Turm F (Kapitel III) | Flak (v0.139.0, Probe Frostsee): quadratischer Sockel, Rohre zeigen Lafette (I länger, II lang, III Zwilling), Trommel in Schrapnell-Oliv `#9aa35e` zeigt Zünder | live gezeichnet |
+| Turm F (Kapitel III) | Flak (v0.139.0, Probe Frostsee): quadratischer Sockel, Rohre zeigen Lafette (I länger, II lang, III Zwilling), Trommel in Schrapnell-Oliv `#9aa35e` zeigt Zünder | Leuchtspur und Sprengring nach B3.5 |
 
 **F3 Treffer und Zustände (am Gegner).**
 - **Treffer:** Körper 80 ms aufgehellt (Mischung 50 % mit `#f1ede4`, nicht reines Weiß). Gepanzerte Gegner (Panzerkäfer, Bosse, Tross): zusätzlich 3 Funken `#ffd36b`, Strich 0,10 Felder, fliegen 0,25 Felder vom Treffpunkt weg, 200 ms – zeigt „Panzer schluckt Schaden“.
@@ -269,7 +310,7 @@ Ebene 9 (Rauch, Funken) und 10 (Geschosse, Treffer). Alle Werte in `CONFIG.anim.
 - Unter Zoom 0,7: keine Funken, keine Schweife, Tod nur mit Zahnrad. Bei Tempo 3×: Tod-Teile halbiert.
 - Kein Bildschirm-Wackeln, kein Vollbild-Blitz, nichts über 0,7 Deckkraft größer als 1 Feld – sonst wird die Karte unruhig.
 - Partikel aus einem festen Pool (keine Allokation je Frame); Effekte nutzen `Math.random` nur in der Ansicht, nie im Sim-State.
-- **Prüfung:** Kohlental W10 mit 6 Türmen, 3× Tempo, 10 s Video oder 3 Screenshots: (1) jede Kugel des Mörsers hat einen Bodenschatten, (2) man zählt beim Tod Zahnräder, (3) die Dev-Anzeige meldet ≤ 40 Effekte und 60 FPS. Zielbild: `assets/ref-effects-sheet.png` (04.12., nur Referenz). Es steht in Schrägansicht und ist detaillierter als das Spiel; übernimm nur Ideen und Farben (goldener Bolzen-Schweif, oranger Einschlag-Ring, blau-weißer Tesla-Bogen, Funken am Panzer, Zahnrad beim Tod, goldener Ausbau-Blitz). Im Spiel gilt die Draufsicht nach der Tabelle.
+- **Prüfung:** Kohlental W10 mit 6 Türmen, 3× Tempo, 10 s Video oder 3 Screenshots: (1) jede Kugel des Mörsers hat einen Bodenschatten, (2) man zählt beim Tod Zahnräder, (3) die Dev-Anzeige meldet ≤ 40 Effekte und 60 FPS. Im Spiel gilt die Draufsicht nach der Tabelle.
 
 ## Palette (`src/theme.js`)
 
