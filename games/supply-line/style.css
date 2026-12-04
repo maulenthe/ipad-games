@@ -292,6 +292,8 @@ textarea {
 .confirm.warn { background: var(--danger); }
 .confirm.warn .tick { color: var(--danger); }
 .confirm.warn .lose { display: block; }
+.confirm .bond { display: none; font-size: 12px; font-weight: 700; white-space: nowrap; } /* SL-053 Verbund */
+.confirm.bonded .bond { display: block; }
 .confirm:active { filter: brightness(.92); }
 @keyframes confirm-in { from { opacity: 0; } to { opacity: 1; } }
 .tool-info {

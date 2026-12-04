@@ -365,7 +365,7 @@ function upChainRow(c) {
 }
 
 /** Clean-Pass 2026-12-03: lines of the tower panel that stay visible; the rest waits behind „Details“. */
-export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Rang')]); // SL-053: the veteran rank stays in the head
+export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Rang'), t('Verbund')]); // SL-053: veteran rank and Verbund stay in the head
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
 export const END_BUTTONS = { look: t('Karte ansehen'), endless: t('Endlos'), retry: t('Nochmal'), menu: t('Zum Hauptmenü') };
@@ -828,8 +828,9 @@ export function createUI(root, handlers) {
     el('span', { class: 'x' }, '✕'), el('span', { class: 'lbl' }, t('Auswahl aufheben')));
   buildBar.append(cancelBtn);
   const confirmCost = el('span', { class: 'cost' });
+  const confirmBond = el('small', { class: 'bond' }); // SL-053 Verbund: „Verbund +16 %“ under „Bauen“
   const confirmBtn = el('button', { class: 'confirm hidden', 'aria-label': t('Bauen'), onclick: () => handlers.onConfirm() },
-    el('span', { class: 'tick' }, '✓'), el('span', { class: 'lbl' }, t('Bauen'), el('small', { class: 'lose' }, t('★ verlieren'))), confirmCost);
+    el('span', { class: 'tick' }, '✓'), el('span', { class: 'lbl' }, t('Bauen'), el('small', { class: 'lose' }, t('★ verlieren')), confirmBond), confirmCost);
   root.append(confirmBtn);
   let confirmKey = '';
 
@@ -2500,7 +2501,7 @@ export function createUI(root, handlers) {
     /** unlocked: Set of building types the player may build. */
     /** SL-030: shows the ✓ button at spot = { x, y, ok, cost } (screen px) or hides it (null or not buildable). */
     setConfirm(spot) {
-      const key = spot && spot.ok ? `${spot.x}|${spot.y}|${spot.cost}|${spot.breaks ? 1 : 0}` : '';
+      const key = spot && spot.ok ? `${spot.x}|${spot.y}|${spot.cost}|${spot.breaks ? 1 : 0}|${spot.bond ?? 0}` : '';
       if (key === confirmKey) return;
       confirmKey = key;
       confirmBtn.classList.toggle('hidden', !key);
@@ -2511,6 +2512,8 @@ export function createUI(root, handlers) {
         confirmCost.textContent = String(spot.cost);
         // QA 2026-12-01: this build breaks the map challenge – the button says so in red before the tap.
         confirmBtn.classList.toggle('warn', !!spot.breaks);
+        confirmBtn.classList.toggle('bonded', !!spot.bond);
+        confirmBond.textContent = spot.bond ? t('Verbund +{p} %', { p: spot.bond }) : '';
         confirmBtn.setAttribute('aria-label', spot.breaks ? 'Bauen, verliert den dritten Stern' : 'Bauen');
       }
       placeToast();

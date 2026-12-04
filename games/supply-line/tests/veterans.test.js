@@ -89,7 +89,7 @@ test('demolishing a veteran loses the rank: a new tower on the same spot starts 
 test('learn card „Neu: Veteranen“ after wave 3 names the configured numbers, in German and English', () => {
   const learn = CONFIG.maps[ID].campaign.learn.find((l) => l.id === 'veterans');
   assert.deepEqual(learn.when, { after: 3 });
-  for (const text of [learn.text, EN.config.maps[ID].campaign.learn[1].text]) {
+  for (const text of [learn.text, EN.config.maps[ID].campaign.learn[CONFIG.maps[ID].campaign.learn.indexOf(learn)].text]) {
     for (const n of V.ranks) assert.ok(text.includes(String(n)), `${n} in „${text}“`);
     assert.ok(text.includes(`${Math.round(V.damage * 100)} %`));
   }

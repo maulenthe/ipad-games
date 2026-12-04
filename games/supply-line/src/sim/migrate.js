@@ -147,6 +147,11 @@ const STEPS = {
     s.locks ??= [];
     return s;
   },
+  // v23 (v0.115) -> v24: SL-054 ways grow with their traffic (state.ways). Old matches start with stage 0 everywhere.
+  23: (s) => {
+    s.ways ??= {};
+    return s;
+  },
   // v22 (v0.110) -> v23: SL-052 saboteurs cut depot links for a while (state.cuts).
   22: (s) => {
     s.cuts ??= {};

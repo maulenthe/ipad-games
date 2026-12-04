@@ -946,6 +946,15 @@ export const EN = {
     '{head} · höchster Rang': '{head} · top rank',
     'Nochmal tippen: abreißen (+{n} Gold) · Rang {r} geht verloren': 'Tap again: demolish (+{n} gold) · rank {r} is lost',
     'Rang I: Dieser Turm hat {n} Gegner besiegt und macht jetzt +{p} % Schaden. Reißt du ihn ab, ist der Rang verloren.': 'Rank I: this tower defeated {n} enemies and now deals +{p} % damage. Tear it down and the rank is lost.',
+    // QA-Spaß 04.12.: saboteur alert line
+    'Verbindung gekappt · noch {n} s': 'Link cut · {n} s left',
+    'Ein Turm an der Kreuzung stoppt Saboteure.': 'A tower at the crossing stops saboteurs.',
+    'Saboteure in Welle {w}': 'Saboteurs in wave {w}',
+    'Ein Turm an ihrem Ziel stoppt sie.': 'A tower at their target stops them.',
+    // SL-053 Verbund (probe)
+    'Verbund': 'Bond',
+    'je Nachbar +{p} % Feuerrate': '+{p} % fire rate per neighbour',
+    'Verbund +{p} %': 'Bond +{p} %',
     'Verbindung gesperrt – hier lief zuletzt nichts, die Sperre ändert gerade nichts': 'Link locked – nothing ran here lately, the lock changes nothing right now',
     'Umweg +1 Depot': 'detour +1 depot',
     'Umweg +{n} Depots': 'detour +{n} depots',

@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.116.0 – 2026-12-04 · Probe: Lebendiges Netz – Wege wachsen mit dem Verkehr (Karte 1 „Kohlental“)
+- **Wo viel fährt, wird gebaut:** Jede Strecke, auf der Träger laufen, ist ein Weg. Ein neuer Weg ist ein gestrichelter **Pfad**. Ab 30 Gütern je Minute wird er ein kupferner **Karrenweg**, ab 70 ein **Gleis** mit Schwellen und zwei Messing-Schienen. Ein Weg wächst nur und schrumpft nie – nur der Abriss nimmt ihn mit.
+- **Du siehst den Wechsel:** Die neue Stufe zieht sich in gut einer Sekunde von der Quelle zum Ziel, vorne ein Funke.
+- **Die Träger passen zum Weg:** Auf dem Pfad die runde Kiepe wie bisher, auf dem Karrenweg eine **Lore**, auf dem Gleis ein **Zug** – eine kupferne Lok mit Messing-Kessel und Dampfwölkchen zieht die Wagen. Das Gut ist auf jedem Wagen zu sehen.
+- **Ein Blick zeigt die Hauptstrecken:** Die Strecke zwischen HQ und erstem Depot ist bald ein Gleis, ein einzelner Turm hängt an einem Pfad. Gesperrte oder gekappte Wege werden blass.
+- Nur ein Bild: Die Regeln und die Balance von Kohlental bleiben gleich (Test: gleiche Partie mit und ohne). Spielstände bleiben gültig.
+- **Probe:** `?probe=kohlental`. Sagt sie dir zu, kommen die Wege auf alle Karten, danach Fabriken mit Licht und Rauch im Takt.
+
+## v0.115.1 – 2026-12-04 · Saboteur: Du siehst vorher, wohin er will
+- **Vor der Welle:** Kommen in der nächsten Welle Saboteure, steht unten links „⚠ Saboteure in Welle 7 · Zeigen ›“. Ein violetter Ring markiert schon in der Bauphase die Verbindung, auf die sie zielen. Ein Turm dort stoppt sie.
+- **Während eines Schnitts:** Die Zeile sagt „Verbindung gekappt · noch 42 s“.
+- **„Zeigen ›“** fährt die Kamera zur Verbindung und zeigt 3 s lang die Netz-Ansicht – du findest den Schnitt auch, wenn du gerade woanders hinsiehst.
+- Auch auf Englisch. Antwort auf den QA-Test der Saboteur-Probe (Note 6: „Ich fand die gekappte Verbindung nicht“).
+
+## v0.115.0 – 2026-12-04 · Probe: Verbund – gleiche Türme nebeneinander schießen schneller (Karte 8 „Ausgeschöpft“)
+- **Zwei gleiche Türme, die sich berühren, bilden einen Verbund** – auch schräg. Jeder Nachbar gibt **+8 % Feuerrate**, höchstens 4 Nachbarn zählen (+32 %).
+- **Die Entscheidung:** Ein Verbund schießt schneller, braucht aber mehr Munition an einer Stelle und deckt weniger Pfad als einzeln verteilte Türme. Bündeln oder verteilen?
+- **Du siehst den Verbund auf der Karte:** eine Messing-Klammer mit zwei Nieten zwischen den Sockeln. **Vorher:** Beim Bauen zeigt der Geist die Klammern gestrichelt, und der Knopf sagt „Bauen · Verbund +8 %“.
+- **Im Turm-Panel** steht die Zeile „Verbund“ („+16 % Feuerrate“ oder „je Nachbar +8 % Feuerrate“). Feuerrate, Verbrauch und die Nachschub-Prognose rechnen den Verbund mit.
+- Lernkarte „Neu: Verbund“ nach Welle 1. Alles auch auf Englisch. Zusammen mit den Veteranen ist Karte 8 jetzt die Probe „Türme mit Charakter“. Die anderen Karten bleiben ohne Verbund.
+
+## v0.114.0 – 2026-12-04 · Neue Karte 7 „Salzküste“ (Codex #95)
+- **Karte 7 „Salzküste“:** Ein langer Küstenweg umschließt eine Lagune. Wasser versperrt Bauplätze – plane dein Netz um die Lagune herum. Freigeschaltet nach dem Bergpass.
+- Lernkarte „Neu: An der Lagune“. Herausforderung für den dritten Stern: Kein Tor verliert mehr als 1 ♥. Auch auf Englisch.
+
 ## v0.113.0 – 2026-12-04 · Probe: Veteranen – Türme steigen im Rang auf (Karte 8 „Ausgeschöpft“)
 - **Türme sammeln Erfahrung.** Nach 12, 30 und 60 besiegten Gegnern steigt ein Turm auf **Rang I, II und III**. Je Rang macht er **10 % mehr Schaden**.
 - **Du siehst den Rang auf der Karte:** 1–3 Messing-Winkel links am Sockel, bei Rang III leuchtet der oberste hell. Beim Aufstieg zeigt ein Ring mit „Rang II“ den Moment.

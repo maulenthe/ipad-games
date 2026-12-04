@@ -10,6 +10,7 @@ import { talentMul } from './talents.js';
 import { modMul } from './modifiers.js';
 import { recordGateLeak } from './challenge.js';
 import { vetMul, checkRankUp } from './veterans.js';
+import { bondMul } from './bonds.js';
 
 const tmp = { x: 0, y: 0 };
 
@@ -214,7 +215,7 @@ export function stepTowers(state, dt) {
     const target = findTarget(state, c.x, c.y, range, b.target, t.minRange, t.ground);
     if (!target) { b.cooldown = CONFIG.combat.rescan; continue; } // look again a moment later
     if (t.splash && state.shells.length >= CONFIG.combat.maxShells) continue;
-    b.cooldown = t.interval / rateFactor(state, b); // Schnellfeuer (SL-014)
+    b.cooldown = t.interval / (rateFactor(state, b) * bondMul(state, b)); // Schnellfeuer (SL-014), SL-053 Verbund
     if (spareShot) b.spare -= 1;
     b.shots += 1;
     state.stats.shots += 1;
