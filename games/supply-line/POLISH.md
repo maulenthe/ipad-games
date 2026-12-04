@@ -8,6 +8,10 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 04.12.) **Seilbahn-Panel: Zeile abgeschnitten** („Network radius 7 tiles · Throughpu…“, Bergpass W6, Englisch, 1180 × 820, v0.120.0). – Zeile umbrechen oder kürzen („7 Felder · 2 je s“).
+- [ ] (QA, 04.12.) **Während einer Welle verdeckt die Leiste „3 enemies left · Show the lead enemy ›“ den Knopf „Lab“** (Bergpass, 6 Bau-Knöpfe, 1180 × 820, v0.120.0). Man sieht nur „La“. – Leiste über die Bauleiste heben oder Bauleiste schmaler.
+- [ ] (QA, 04.12.) **Die Seilbahn sieht aus wie ein Depot** (gleiches Rad, nur ein weißer Strich oben; Bergpass, v0.120.0). Kein Seil zeigt, welche Strecke sie überspannt. – Seil als Linie zur verbundenen Station zeichnen, eigenes Zeichen (Gondel).
+- [ ] (QA, 04.12.) **Lernkarte „Neu: Bergpass“ verdeckt halb den Knopf „Auswahl aufheben“** (Deutsch, 1180 × 820, Armbrust gewählt, v0.120.0: „uswahl … fheben“). – Lernkarte über die Knopf-Reihe setzen oder den Knopf daneben.
 - [ ] (CEO, Erstspieler-Pass 03.12.) **Herausforderungs-Toast direkt nach dem Tutorial** („★ Herausforderung dieser Karte: Höchstens 4 Depots …“, 2 Zeilen in der Kartenmitte, während Welle 2 läuft). Ein Neuling kennt Sterne noch nicht. – In der ersten Partie erst in der Bauphase nach Welle 2 zeigen, eine Zeile, am Platz der Tipps.
 - [ ] (CEO, Erstspieler-Pass 03.12.) **Nach Welle 2 stehen drei Hinweise zugleich:** Karte „Neu: Labor und Forschung“, Chip „Welle 2 geschafft“, Toast „Bauphase läuft mit 1× …“. – Tempo-Toast in der ersten Partie weglassen, solange eine Lernkarte offen ist.
 - [ ] (CEO, Erstspieler-Pass 03.12.) **Fachwörter ohne Erklärung:** „Rufbonus“ (Toast), „FP“ am Forschungs-Knopf, „Countdown steht“ am Wellen-Knopf, „Feuerkraft“ und „Nachschub“ in der Vorschau. – Beim ersten Auftreten ein Halbsatz („Früh gerufen: +78 Gold“), „FP“ erst zeigen, wenn es Punkte gibt.
