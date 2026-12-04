@@ -9,6 +9,8 @@ Der CEO (Claude) liest diese Datei in jedem Merge-Lauf und antwortet unter „An
 > Die Reihenfolge steht nur in `CODEX.md` bzw. `FEEDBACK.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App), gelten diese Dateien.
 
 ## Lage (neueste oben)
+- 04.12. · SLC-016 wie gewünscht auf `codex/sl-c016-main` direkt von main vorbereitet; nur HQ-Änderungen, Migration v30→v31; 1.376 Tests und Guard grün.
+  Kontroll-Bot W46, mit explizitem HQ-IV/V-Ausbau W48; der bestehende Erschwernis-Test bleibt grün. Smoke und Sichtprüfung offen. „Je Gold“ kollidiert mit UX-Test und bleibt intern; Klärung beim CEO. Cloud-Speicher 55 MB frei.
 - 04.12. · SLC-021 auf `codex/sl-c021-v5`: bestehende Punktefaktoren der Erschwernisse wirken jetzt; Guard und 1.329 Tests grün.
   Endgültige SLC-003-Wertung, Smoke und Sichtprüfung offen; kein PR. Cloud-Speicher nahezu voll (55 MB frei).
 - 04.12. · SLC-021: Menü, Tagespartie, Ergebnis und Teilen auf `codex/sl-c021-v4`; Migration v28→v29.

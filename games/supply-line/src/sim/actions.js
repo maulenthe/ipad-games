@@ -76,7 +76,7 @@ function runAction(state, action) {
       if (!b || !def(b.type).depot) return { ok: false, reason: t('Nur für Depots und HQ') };
       const check = checkDepotUpgrade(state, b);
       if (!check.ok) return check;
-      const next = nextDepotStage(b);
+      const next = nextDepotStage(b, state);
       state.gold -= next.cost;
       recordSpend(state, 'depot', next.cost);
       b.invested = (b.invested ?? 0) + next.cost;
