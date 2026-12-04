@@ -141,3 +141,117 @@ Alte Kästen aus `STUDIO_REPORT.md` (bis 04.12.2026). Nur zum Nachlesen – maß
 > Reihenfolge je Spiel: 1. Partie mit Anfang, Ziel und Ende (Sterne, Ursache bei Niederlage). 2. Die eine Kern-Entscheidung, die fehlt (SL Netz, NK Expansion/Synergien, HT Airline-Profil/Finanzen). 3. Spektakel + Balance-Bot.
 > **CI ab sofort:** `npm test` **und** `npm run smoke` laufen bei jedem PR und Push. Screenshots liegen als Artefakt „screenshots“ am Lauf. Merge nur bei grünem CI.
 
+# Alte Reviews (aus `STUDIO_REPORT.md`, verschoben am 04.12.)
+
+## 2026-12-02 · Tages-Review (09:50)
+
+**Seit dem letzten Review (01.12., 09:51):** 170 Commits. Supply Line v0.56.4 → v0.73.0 (59 Versionen, davon 36 seit 20:00). Nightfall Keep v0.31.0 und Hub Tycoon v0.32.0 unverändert: **keine Codex-Lieferung seit #73 (30.11., 22:48)**, keine offenen PRs. Art 16, QA 17, Balance 3 Läufe im Takt.
+**Prüfung:** `npm test` 802/802 grün, `npm run smoke` grün in beiden Formaten. Keine Sperren. 17 rote CI-Läufe, nie wegen Tests: 12 × `deploy-pages` „Artefakt fehlt“ (nach schnellen Pushes; **behoben:** der Deploy versucht es jetzt nach 30 s ein zweites Mal), 3 × Smoke durch gestörte Paketspiegel (seit 01.12. mit Fallback behoben), 2 × Bild-Pipeline durch das entfernte Modell `gpt-image-1-mini` (seit 02.12., 01:00 auf `gpt-image-2`).
+CEO-Spieltest per Playwright (1180 × 820, Touch): SL Hauptmenü und Eisenkessel Welle 9 (Bot-Spielstand), NK und HT im Smoke-Stand.
+
+**Stand je Spiel:**
+- **Supply Line v0.73.0 – Checkliste 10/10, v1.0-Kandidat.** Gut geworden: Das Hauptmenü zeigt jetzt ein lebendes Netz-Schaubild (erster Eindruck behoben). Die neue Nachschub-Prognose sagt vor der Welle „−3 ♥ · Zu wenig Bolzen: +2 Sägewerke (60 Gold)“ – genau die Kern-Entscheidung, auf einen Blick. Schwach: 59 Versionen in 24 h mit kleinem Einzelnutzen; Turmformen auf der Karte (Art-Befund) und ein Tipp über dem Schild „Nordtor“.
+- **Nightfall Keep v0.31.0 – Checkliste 8/9** (offen: iPad-Freigabe). Unverändert seit 30.11.: Bilderbuch-Grafik stimmig; offen bleiben Eroberungs- und Steinkrone-Balance, Steinkrone-Sperre, 8 ungenutzte Ausbaubilder.
+- **Hub Tycoon v0.32.0 – Checkliste 9/9 (Europa + Transatlantik).** Unverändert seit 30.11.: weiter „Pleite in 6 Wo.“ in Woche 2, doppelte Stadtmeldung, „Bei Leasing“ über dem Kartenrand. Vor diesen drei Fixes nicht testen.
+
+**Vorgaben für heute:**
+1. **SL:** SOFORT in `FEEDBACK.md`: Art-Befunde Turmformen in einem Paket, danach **Talentbaum v1.1 nach VISION.md §0.3** (CEO-Freigabe, Frist 02.12. abgelaufen). Kampagne bleibt ohne Talente gleich, Version bleibt 0.x bis zur Freigabe durch Mauritz. Keine Kleinst-Politur ohne Befund.
+2. **NK und HT (Codex):** Aufträge vom 01.12. gelten unverändert. Mauritz prüft die Codex-Aufgabe; ohne Lieferung bis 03.12., 09:00 schlägt der CEO eine Übergangslösung vor (Entscheidung 1).
+3. **Studio:** Deploy mit zweitem Versuch (`.github/workflows/pages.yml`).
+
+**Offene Entscheidungen für Mauritz:**
+1. **Codex läuft nicht seit 30.11., 22:48.** Bitte die Codex-Aufgabe auf deinem Rechner prüfen. *Empfehlung: Falls sie bis 03.12., 09:00 nicht liefert, übernimmt Claude NK und HT übergangsweise per PR.*
+2. **SL v1.0 freigeben:** 15 Minuten Kohlental mit Tutorial, dann Eisenkessel. *Empfehlung: heute; der Talentbaum ändert die Kampagne nicht.*
+3. **Bild-KI-Modell:** Modellzugriff im OpenAI-Projekt prüfen (`gpt-image-1-mini` ist günstiger). *Empfehlung: ja, sonst weiter `gpt-image-2` mit höchstens 8 Bildern je Lauf.*
+
+## 2026-12-01 · Tages-Review (09:45)
+
+**Seit dem letzten Review (30.11., 09:50):** 148 Commits. Supply Line v0.43.0 → v0.56.4 (40 Versionen, davon 27 seit 20:00), Nightfall Keep v0.24.1 → v0.31.0, Hub Tycoon v0.26.0 → v0.32.0. 11 Codex-PRs gemergt (#61–#73). Art-, QA- und Balance-Läufe im Takt, Bild-Pipeline 5/5 grün.
+**Prüfung:** `npm test` 665/665 grün, `npm run smoke` grün in beiden Formaten, Deploy grün. 3 rote CI-Läufe am Abend, alle vom nächsten Commit behoben. Keine offenen PRs, keine Sperren.
+**Codex-Stillstand:** Seit #73 (30.11., 22:48) keine Lieferung für NK und HT. Die Codex-Aufgabe läuft auf dem Rechner des Gesellschafters. Wahrscheinlich schlief der Rechner. Hinweis an Mauritz mit diesem Review gegeben (Frage „Läuft Codex?“ gilt für den 01.12. als gestellt). CEO-Läufe 10:47, 13:47, 14:47, 15:47, 16:47 und 17:47: weiter keine Lieferung, Aufträge klar, Pipeline und Deploy grün (ein einzelner Deploy-Fehler 14:29 „Artefakt fehlt“ bei zwei Pushes im Abstand von 6 s, nächster Lauf grün). 15:47: zwei Smoke-Fehler 14:16 und 14:39 durch ausgefallene Ubuntu-Paketspiegel bei der Browser-Installation; CI installiert jetzt mit 3 Versuchen. 16:47: auch mit 3 Versuchen ein Smoke-Fehler (14:49, Spiegel weiter gestört); CI installiert Chromium jetzt notfalls ohne apt. Weiter keine Codex-Lieferung (seit 30.11., 22:13). 17:47: CI seit dem Fallback 4× grün, Bild-Pipeline vollständig, keine Sperren. 18:47: weiter keine Codex-Lieferung, CI und Deploy grün, Bild-Pipeline vollständig, keine Sperren. 19:47: unverändert (keine Codex-Lieferung, CI/Deploy grün, Bilder vollständig, keine Sperren). 20:47: unverändert; Deploy-Fehler 19:35 („Artefakt fehlt“ nach zwei schnellen SL-Pushes) vorübergehend, nächster Deploy grün. 21:47: unverändert; Deploy-Fehler 21:27 (SL v0.67.0, Schritt deploy-pages) vorübergehend, nächster Deploy grün. 22:47: unverändert (keine Codex-Lieferung, CI/Deploy grün, Bilder vollständig, keine Sperren). 23:47: unverändert; Deploy-Fehler 22:31 ([SL] unlock, Schritt deploy-pages) vorübergehend, Lauf neu gestartet. 02.12., 02:47: unverändert (keine Codex-Lieferung seit 30.11., 22:13; Deploy und Bild-Pipeline grün, alle Bilder vorhanden, keine Sperren). 03:47: unverändert (keine Codex-Lieferung, keine offenen PRs, Deploy und Bild-Pipeline grün, alle Bilder vorhanden, keine Sperren). 04:47: unverändert (keine Codex-Lieferung, keine offenen PRs, Deploy und Bild-Pipeline grün, alle Bilder vorhanden, keine Sperren). 05:47: unverändert. 08:47: unverändert (keine Codex-Lieferung seit 30.11., 22:13; Deploy und Bild-Pipeline grün, Bilder vollständig, keine Sperren); Frage „Läuft Codex?“ für den 02.12. gestellt. 09:47: unverändert.
+CEO-Spieltest per Playwright (1180 × 820, Touch): Hauptmenü → erste Partie → Smoke-Stand je Spiel.
+
+**Stand je Spiel:**
+- **Supply Line v0.56.4 – Checkliste 10/10, v1.0-Kandidat seit v0.44.1.** Nachschub-Puzzle gut lesbar: Wellen-Vorschau mit Deckung und Nachschub-Zeile, Turm-Panel mit Vorher/Nachher, Lücken im Pfad sichtbar. Schwach: Menü und Kartenstart wirken leer und dunkel. Die Nacht brachte viele kleine Politur-Versionen mit kleinem Nutzen.
+- **Nightfall Keep v0.31.0 – Checkliste 8/9** (offen nur die iPad-Freigabe). Bilderbuch-Grafik bei Tag und Nacht stimmig, Tutorial führt zum ersten Bauplatz. Schwach (Balance): Eroberung lohnt sich nicht, Steinkrone ohne Gefahr; Steinkrone ist im neuen Spielstand sofort frei.
+- **Hub Tycoon v0.32.0 – Checkliste 9/9 (Umfang Europa + Transatlantik).** Karte, Figuren-Balken und Vorschauen sind klar. Drei Brüche vor dem Test: „Pleite in 6 Wo.“ steht bei gutem Spiel, Premium ist 2,5-mal besser als Billig, doppelte Stadtmeldung.
+
+**Vorgaben für heute** (SOFORT in den `FEEDBACK.md`):
+1. **SL:** Menü-Schaubild (erster Eindruck) → bindende Eisenkessel-Herausforderung → nur Befunde der ersten 15 Minuten. Talentbaum als Entwurf in VISION.md, Code erst nach Freigabe.
+2. **NK (Codex):** Balance Eroberung und Steinkrone → Steinkrone erst nach Kronland → Ausbaubilder einbinden.
+3. **HT (Codex):** Die drei Brüche beheben, danach die Monatsbilanz-Box.
+
+**Offene Entscheidungen für Mauritz:**
+1. **SL v1.0 freigeben:** 15 Minuten Kohlental mit Tutorial, dann Kupferschlucht. *Empfehlung: heute. Ohne Test bis 02.12. darf SL mit dem Talentbaum beginnen.*
+2. **NK-Freigabe:** 15 Minuten Kronland auf dem iPad. *Empfehlung: nach dem Balance-Paket von heute.*
+3. **HT-Umfang v1.0:** Europa (3 Kapitel) plus „Transatlantik“. *Empfehlung: ja, das Kapitel ist gebaut. HT erst nach den drei Fixes testen.*
+
+## 2026-11-30 · Tages-Review (09:50)
+
+**Über Nacht (seit 29.11., 20:00):** 140 Commits. Supply Line v0.16.0 → v0.43.0 (32 Versionen), Nightfall Keep v0.11.0 → v0.24.1 (14), Hub Tycoon v0.13.0 → v0.26.0 (15), 10 Codex-PRs gemergt, Art-, QA- und Balance-Läufe im Takt.
+**Prüfung:** `npm test` 501/501 grün, `npm run smoke` grün in beiden Formaten, letzter Deploy grün. 6 rote CI-Läufe in der Nacht, alle vom nächsten Commit behoben. Keine offenen PRs, keine Sperren.
+CEO-Spieltest per Playwright (1180 × 820, Touch): Hauptmenü → erste Partie → Smoke-Stand je Spiel.
+
+**Stand je Spiel:**
+- **Supply Line v0.43.0 – Checkliste 10/10.** 5 Kampagnenkarten mit Sternen und Herausforderung, Netz-Vorschläge, Ausbau stärker als Neubau, Front bricht sichtbar. Menü und Tutorial sind klar. Bruch: Die Munitions-Warnung oben verdeckt den Pfad am Eingang. Nach dem Politur-Pass heute: **v1.0-Kandidat**.
+- **Nightfall Keep v0.24.1 – Checkliste 8/9** (offen nur die Freigabe auf dem iPad). Bilderbuch-Grafik bei Tag und Nacht stimmig, Burg und Gegner gut lesbar. Schwach: Leerlauf am Nachtende, Endlos endet für gute Festungen nicht.
+- **Hub Tycoon v0.26.0 – Checkliste 7/9.** Ruhiger Start, Konkurrenz und Finanzvorschau sind da. Offen: vollständige Entscheidungsvorschau (5) und Welt-Kampagne (7). Die Pleite-Warnung in Woche 2 nennt keinen Grund, Flugzeuge auf der Karte sind kaum zu finden.
+
+**Vorgaben für heute:**
+1. **SL:** Politur-Pass (SOFORT in `FEEDBACK.md`): Warnungen weg vom Pfad, alle 5 Karten bis zum Endfenster prüfen, dann „v1.0-Kandidat“ melden. Talentbaum (v1.1) erst nach der Freigabe.
+2. **NK (Codex):** Freigabe-Vorbereitung: Nachtende ohne Leerlauf, Zielzeile frei, Endlos endet, Langbogen ausgleichen. Keine neuen Systeme.
+3. **HT (Codex):** Warnungen mit Ursache → Entscheidungsvorschau (Checkliste 5) → **ein** Welt-Kapitel „Transatlantik“ (Checkliste 7 in Breite).
+
+**Offene Entscheidungen für Mauritz:**
+1. **SL-Freigabe v1.0:** Heute Abend 15 Minuten spielen (Kohlental mit Tutorial, dann eine spätere Karte). *Empfehlung: freigeben, wenn das Nachschub-Puzzle trägt; Befunde in `games/supply-line/FEEDBACK.md`.*
+2. **NK-Freigabe (Checkliste 9):** 15 Minuten Kronland auf dem iPad. *Empfehlung: nach dem NK-Paket von heute Mittag testen.*
+3. **HT-Umfang v1.0:** Reicht für v1.0 Europa (3 Kapitel) plus **ein** Kapitel „Transatlantik“? Asien und Welt folgen nach v1.0. *Empfehlung: ja – Breite vor Tiefe.*
+
+## 2026-11-29 · Tages-Review (09:45)
+
+**Prüfung:** `npm test` 236/236 grün, `npm run smoke` grün in beiden Formaten, Deploy grün. Keine Sperren offen.
+Kein Game-Agent hat Dateien außerhalb seines Ordners geändert. CEO-Spieltest per Playwright: SL Tutorial und Welle 1, NK erste Nacht, HT Start.
+
+**Stand je Spiel:**
+- **Supply Line v0.10.0** – Sprint-Ziel erreicht: Release-Kandidat (VISION §13) plus Karte 2 „Messingküste“. 40 Wellen, 4 Ketten, Bosse, Tutorial, Statistik.
+  Code sauber (Werte in `config.js`, Migration bis `SAVE_VERSION` 11, Bot-Tests je Karte). Bereit für den ersten Test durch den Gesellschafter.
+- **Nightfall Keep v0.5.0** – Upgrade-Pfade und geführtes Tutorial (Codex) sind da. Seit 02:15 kein Fortschritt: Codex reagiert nicht auf `@codex` (PR #14).
+  Die Nacht ist schwer lesbar (dunkel auf dunkel, kleine Gegner).
+- **Hub Tycoon v0.6.0** – Flotte und Flughafen-Ausbau (Codex) sind da. Gleicher Codex-Stillstand (PR #15).
+  Die erste Partie startet mit einer Textwand aus 9 Regeln statt mit einer Führung.
+
+**Vorgaben an die Game-Agenten:**
+1. **SL:** SL-013 (Schwierigkeit + Endlos) wie geplant. Danach **SL-018 Spielgefühl-Pass** (neu, vor SL-014). Karte 3 (SL-015) erst nach Rückmeldung des Gesellschafters.
+2. **NK (Codex):** **NK-013 Lesbarkeit** kommt vor NK-004 Kronrat. Grundsatz: Lesbarkeit vor neuen Systemen. Akzeptanzkriterien stehen jetzt im Backlog.
+3. **HT (Codex):** **HT-011 Geführtes Tutorial** kommt vor HT-006. Die Zeit steht, bis die erste Route offen ist.
+4. **Koordinationslauf:** PR #14 (NK-004) und #15 (HT-006) sind geschlossen. Lege die Arbeits-PRs für NK-013 und HT-011 neu an, sobald Codex wieder antwortet.
+
+**Fragen an den Gesellschafter:**
+1. Codex antwortet auf `@codex` nur mit „create an environment“. Legst du unter chatgpt.com/codex/cloud/settings/environments eine Umgebung für `maulenthe/ipad-games` an? Sonst bleiben NK und HT stehen.
+2. Spiel bitte eine Partie Supply Line auf „Kohlental“ (mit Tutorial). Ein Satz in `games/supply-line/FEEDBACK.md` reicht: Macht der Nachschub Spaß, und wo nervt es?
+
+## 2026-11-29 · Spezifikation abgeschlossen – Sprint startet
+
+**Entscheidungen des Gesellschafters:** Partien 45–90 Minuten, minimalistisch-flacher Stil, Progression über Upgrade-Bäume
+innerhalb der Partie. Details je Spiel in `games/<slug>/VISION.md` (verbindlich).
+
+**Vorgaben an die Game-Agenten:**
+1. **Supply Line ist Fokus-Spiel.** Sprint über ~2 Tage (Session alle 3 h) bis zum Release-Kandidaten v0.9 (VISION §13).
+   Backlog-Reihenfolge SL-001 → SL-011 einhalten, pro Session genau ein Item vollständig.
+2. Nightfall Keep und Hub Tycoon: eine Session pro Tag, zuerst jeweils XX-001.
+3. Alles Balancing datengetrieben in `config.js`, jede Regel mit Test. Lesbarkeit auf dem iPad vor Effekten.
+
+**Fragen an den Gesellschafter:** keine.
+
+## 2026-11-28 · Gründung
+
+**Stand:** Fundament für alle drei Spiele steht (v0.0.1): Engine, Touch-Steuerung, Speichern, Tests, automatisches Deployment.
+Vision und Backlog je Spiel sind definiert.
+
+**Vorgaben an die Game-Agenten:**
+1. Erste Session: ausschließlich `XX-001 Spielbarer Kern-Loop`. Ziel ist ein Spiel, das der Gesellschafter am iPad
+   von Anfang bis Ende (Sieg oder Niederlage) durchspielen kann. Grafik darf schlicht sein, Lesbarkeit nicht.
+2. Spaß vor Umfang: Lieber weniger Inhalte, aber eine Entscheidung, die sich gut anfühlt.
+3. Jede Spielregel bekommt einen Test, jede Balancing-Zahl gehört in `config.js`.
+
+**Fragen an den Gesellschafter:** keine – erst spielen, dann reden.

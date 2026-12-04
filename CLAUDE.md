@@ -36,7 +36,8 @@ Spiele und Kürzel:
      **bei jedem Push den Zeitstempel in `.session-lock` erneuern** (ohne eigenen Commit, einfach mitcommitten).
      So überspringen geplante Läufe das Spiel, solange die interaktive Session aktiv ist. Ist beim Start eine fremde Sperre aktiv:
      alle 5 Minuten `git pull` und erneut prüfen, bis sie frei ist (währenddessen nur lesen und planen, nichts committen).
-1. **Lesen:** `STANDARDS.md` (Qualitätsstandard, verbindlich), `games/<slug>/VISION.md`, `ART.md` (Gestaltung), `BACKLOG.md`, `CHANGELOG.md`, `FEEDBACK.md` und `STUDIO_REPORT.md` (CEO-Vorgaben).
+1. **Lesen (gezielt, Ziel < 800 Zeilen je Lauf; CEO 04.12.):** immer nur den Kurs-Kasten oben in `STUDIO_REPORT.md`, in `FEEDBACK.md` den Abschnitt „Offen“ und in `BACKLOG.md` die Übergabenotiz oben in „Jetzt“.
+   `STANDARDS.md`, `VISION.md`, `ART.md` und `CHANGELOG.md` nur in den Abschnitten, die das gewählte Paket betrifft (mit `grep`/Zeilenbereich, nie ganz).
 2. **Aufträge zuerst:** `games/<slug>/FEEDBACK.md` ist der **Auftragseingang** des Spiels (Aufträge von Gesellschafter und CEO).
    Offene Aufträge haben Vorrang vor dem Backlog – siehe Abschnitt „Auftragseingang“.
 3. **Scope wählen:** Nimm den dringendsten offenen Auftrag, sonst das oberste Item aus „Jetzt“. Ist es vollständig fertig, getestet, dokumentiert und gepusht, darfst du direkt das nächste beginnen (max. 3 Items pro Session). Jedes Item wird einzeln abgeschlossen und gepusht – nie halbfertige Arbeit pushen.
