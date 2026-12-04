@@ -44,6 +44,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- SLC-016 Endlos-HQ Stufe IV und V (Notreserve, zweiter Ausgang), Migration v30→v31 (Codex, #104) – v0.148.0
 - SL-061 Kapitel III, Karte 13 „Gletscher“: drei Wege ans Erz (Eis, Seilbahn, Tal mit Saboteuren), Flak, Gletscher-Ansicht, Bots – v0.147.0
 - Probe Luftweg Frostsee (QA-Spaß Punkt 1): Flieger und Luftschiffe fliegen über den See, gestrichelte Linie mit Flieger-Rauten, Lernkarte, Bots – v0.145.0
 - QA-Fehler Frostsee: Munitions-Zeile nur bei echter Not (Träger fehlt oder Tiefpunkte fallen, 2 s stabil), Schritt „Baue … aus“ im Radius des Knotens (`ammosoon.js`) – v0.144.1

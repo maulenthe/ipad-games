@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.148.0 – 2026-12-05 · Endlos: HQ Stufe IV und V
+- **Im Endlos wächst dein HQ weiter.** Ab Endlos-Welle 5 baust du das HQ auf Stufe IV aus (320 Gold, Reichweite 7): Leere Türme bekommen zu Beginn jeder Welle bis zu 2 Munition aus der HQ-Reserve.
+- Ab Endlos-Welle 15 folgt Stufe V (600 Gold, Reichweite 8): ein zweiter Ausgang, doppelte Abfahrten am HQ.
+- Das HQ-Panel zeigt Stufe, Preis und Wirkung vorher an. Alte Spielstände laden ohne Änderung (Codex #104).
+
 ## v0.147.0 – 2026-12-05 · Karte 13 „Gletscher“
 - **Neue Karte im Kapitel III: Gletscher.** Ein Gletscher trennt dein HQ vom Erz. Für Mörser und Flak brauchst du Eisen – also musst du hinüber. Drei Wege führen ans Erz, jeder kostet etwas anderes:
   - **Über das Eis:** drei billige Depots, aber auf dem Gletscher laufen Träger 40 % langsamer.
