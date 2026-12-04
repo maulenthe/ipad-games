@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.43.0',
+  version: '0.44.0',
 };
 
 const BERLIN_PARIS = {
@@ -119,6 +119,7 @@ export const CONFIG = {
     maxZoom: 1.6,
     fitPadding: 90, // screen px around the start cities
     fitRight: 180, // keep room for the side panel next to the start cities
+    panelFitRight: 390, // keep both route endpoints clear of the open panel
     hudTop: 64,
     hudBottom: 84,
     cityNoticeTop: 225,
@@ -171,7 +172,11 @@ export const CONFIG = {
     farePerKm: 0.16, // € per passenger-km
     routeOpenCost: 30_000,
     routeOpenStep: 15_000, // every open route makes the next opening this much more expensive
+    starterRouteCost: 20_000,
+    starterRouteStep: 8_000,
     slotFeePerWeek: 4_000, // per route
+    networkFreeRoutes: 3, // the first routes do not carry network coordination costs
+    networkSlotStep: 750, // additional euros per route and week for every route above three
     bankruptWeeks: 3, // consecutive week-ends with negative cash -> bankrupt
   },
   // Ticket price tiers per route: fare multiplier, demand multiplier, reputation per delivered passenger.
@@ -357,8 +362,8 @@ export const CONFIG = {
     routeHitPx: 22,
     planeSpritePx: { turboprop: 34, narrow: 46, widebody: 50 },
     queueDestinations: 6,
-    queueSymbolSpacing: 14,
-    queueSymbolRadius: 5,
+    queueSymbolSpacing: 48,
+    queueSymbolRadius: 10,
     queueRingOffset: 6,
     queueRingWidth: 3,
     queueImpatientShare: 0.7, // waiting figures start to hop when the terminal is this full

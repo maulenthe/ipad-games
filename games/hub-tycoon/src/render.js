@@ -421,12 +421,18 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = K.inkFaint;
     ctx.lineWidth = u.queueRingWidth * px;
     ctx.beginPath(); ctx.arc(cityX, cityY, ring, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = view.full ? K.queueAlert : K.accent;
+    ctx.strokeStyle = view.fill >= 0.9 ? K.queueAlert : view.fill >= 0.7 ? K.warn : K.accent;
     ctx.beginPath(); ctx.arc(cityX, cityY, ring, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * view.fill); ctx.stroke();
     const rowY = cityY + 22 * px <= bottomLimit ? cityY + 18 * px : cityY - 18 * px;
     view.symbols.forEach((dest, index) => {
-      drawCitySymbol(ctx, dest, x0 + (index + 0.5) * u.queueSymbolSpacing * px,
-        rowY, u.queueSymbolRadius * px, destinationColor(dest));
+      const x = x0 + index * u.queueSymbolSpacing * px + u.queueSymbolRadius * px;
+      drawCitySymbol(ctx, dest, x, rowY, u.queueSymbolRadius * px, destinationColor(dest));
+      ctx.font = `600 ${12 * px}px ${THEME.font}`;
+      ctx.textAlign = 'left';
+      ctx.lineWidth = 3 * px; ctx.strokeStyle = K.labelHalo;
+      const count = String(view.counts[index]);
+      ctx.strokeText(count, x + 12 * px, rowY + 4 * px);
+      ctx.fillStyle = K.ink; ctx.fillText(count, x + 12 * px, rowY + 4 * px);
     });
   }
 
