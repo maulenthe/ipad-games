@@ -9,7 +9,7 @@ import { CHAPTER_2B } from './maps-chapter2b.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.130.0',
+  version: '0.131.0',
 };
 
 export const CONFIG = {
@@ -665,6 +665,8 @@ export const CONFIG = {
   // Nodes cost research points (FP) and require their predecessors.
   // soon: shown in the tree but not researchable yet (content arrives with a later version).
   tech: {
+    // Probe „Forschung mit Weiche“: FP for the 1st, 2nd and 3rd switch of a match (nodes with `pair`), see tech.js techCost.
+    switchCosts: [100, 220, 340],
     branches: [
       { id: 'industrie', name: 'Industrie' },
       { id: 'logistik', name: 'Logistik' },
@@ -688,12 +690,12 @@ export const CONFIG = {
       // one of two nodes, the other one closes (`pair`). `probe`: only on maps that list the node in campaign.tech
       // (never in free play or endless). `fx` uses the effect keys of the Kommandant (talents.js talentMul/talentAdd):
       // speed, fp, carrierSpeed, carry, damage, range; `ammo` = factor on the ammo per shot (tech.js ammoUse).
-      assembly: { branch: 'industrie', name: 'Fließband', cost: 220, requires: ['doubleShift'], pair: 'labWing', probe: true, fx: { speed: 1.2 }, desc: 'Alle Fabriken arbeiten 20 % schneller.' },
-      labWing: { branch: 'industrie', name: 'Forschungsflügel', cost: 220, requires: ['doubleShift'], pair: 'assembly', probe: true, fx: { fp: 1.5 }, desc: 'Labore machen 50 % mehr FP aus jedem Gut.' },
-      fastCarts: { branch: 'logistik', name: 'Schnellträger', cost: 200, requires: ['depot2'], pair: 'bigCarts', probe: true, fx: { carrierSpeed: 1.3 }, desc: 'Träger laufen 30 % schneller.' },
-      bigCarts: { branch: 'logistik', name: 'Lastkarren', cost: 200, requires: ['depot2'], pair: 'fastCarts', probe: true, fx: { carry: 2, carrierSpeed: 0.8 }, desc: 'Ein Träger bringt 2 Güter je Fahrt, läuft aber 20 % langsamer.' },
-      hardCore: { branch: 'feuerkraft', name: 'Hartkern', cost: 240, requires: ['ammoEff'], pair: 'farSight', probe: true, fx: { damage: 1.2, ammo: 1.2 }, desc: 'Türme machen 20 % mehr Schaden und verbrauchen 20 % mehr Munition.' },
-      farSight: { branch: 'feuerkraft', name: 'Weitblick', cost: 240, requires: ['ammoEff'], pair: 'hardCore', probe: true, fx: { range: 0.5 }, desc: 'Alle Türme: Reichweite +0,5 Felder.' },
+      assembly: { branch: 'industrie', name: 'Fließband', cost: 100, requires: [], pair: 'labWing', probe: true, fx: { speed: 1.2 }, desc: 'Alle Fabriken arbeiten 20 % schneller.' },
+      labWing: { branch: 'industrie', name: 'Forschungsflügel', cost: 100, requires: [], pair: 'assembly', probe: true, fx: { fp: 1.5 }, desc: 'Labore machen 50 % mehr FP aus jedem Gut.' },
+      fastCarts: { branch: 'logistik', name: 'Schnellträger', cost: 100, requires: [], pair: 'bigCarts', probe: true, fx: { carrierSpeed: 1.3 }, desc: 'Träger laufen 30 % schneller.' },
+      bigCarts: { branch: 'logistik', name: 'Lastkarren', cost: 100, requires: [], pair: 'fastCarts', probe: true, fx: { carry: 2, carrierSpeed: 0.8 }, desc: 'Ein Träger bringt 2 Güter je Fahrt, läuft aber 20 % langsamer.' },
+      hardCore: { branch: 'feuerkraft', name: 'Hartkern', cost: 100, requires: [], pair: 'farSight', probe: true, fx: { damage: 1.2, ammo: 1.2 }, desc: 'Türme machen 20 % mehr Schaden und verbrauchen 20 % mehr Munition.' },
+      farSight: { branch: 'feuerkraft', name: 'Weitblick', cost: 100, requires: [], pair: 'hardCore', probe: true, fx: { range: 0.5 }, desc: 'Alle Türme: Reichweite +0,5 Felder.' },
     },
     effects: {
       doubleShiftSpeed: 1.25, // production speed factor

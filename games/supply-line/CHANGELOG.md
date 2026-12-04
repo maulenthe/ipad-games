@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.131.0 – 2026-12-04 · Probe „Forschung mit Weiche“: die Wahl kommt früher
+- **Die Weiche braucht keinen Vorgänger mehr.** Auf der Hafenfestung kannst du Fließband oder Forschungsflügel, Schnellträger oder Lastkarren, Hartkern oder Weitblick direkt mit dem ersten Labor erforschen.
+- **Die erste Weiche kostet nur 100 FP,** die zweite 220, die dritte 340. Mit einem frühen Labor triffst du die erste Wahl um Welle 6–7 und spielst den Rest der Partie mit ihr. Für alle drei Weichen brauchst du ein zweites Labor.
+- Der Baum zeigt immer den Preis der nächsten Weiche. Die Weichen stehen weiter in einer eigenen Reihe mit „oder“ dazwischen.
+
 ## v0.130.0 – 2026-12-04 · Hafenfestung: Säure am Hafenkanal, Säurewerfer mit Charakter
 - **Das Finale von Kapitel II bringt Kette E.** Nach Welle 2 öffnet eine Lernkarte Saline, Säurewerk und Säurewerfer. Damit hast du auf der Hafenfestung alle fünf Ketten.
 - **Neuer Hafenkanal:** Links unter dem HQ führt ein Kanal vom Hafen ins Land. Die Saline steht nur am Wasser: am Ende des Kanals (nah am Netz) oder ganz im Westen am Hafen. Die Kohle für das Säurewerk kommt aus dem Süden. Du entscheidest, ob sich die Kette lohnt oder ob du das Gold in Armbrüste und Mörser steckst.

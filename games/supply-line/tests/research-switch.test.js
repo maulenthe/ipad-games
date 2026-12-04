@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { techAllowed, checkResearch, closedBy, recipeTime, ammoUse } from '../src/sim/tech.js';
+import { techAllowed, checkResearch, closedBy, recipeTime, ammoUse, techCost } from '../src/sim/tech.js';
 import { talentMul, talentAdd } from '../src/sim/talents.js';
 import { techDelta } from '../src/techdelta.js';
 import { hasTechIcon } from '../src/icons.js';
@@ -40,8 +40,7 @@ test('the switch nodes come in pairs, on the probe map only', () => {
 
 test('one side of a switch closes the other', () => {
   const s = hafen();
-  assert.equal(checkResearch(s, 'assembly').ok, false, 'needs Doppelschicht first');
-  assert.ok(applyAction(s, { type: 'research', node: 'doubleShift' }).ok);
+  assert.ok(checkResearch(s, 'assembly').ok, 'QA-Spaß 04.12.: a switch needs no predecessor');
   assert.ok(checkResearch(s, 'labWing').ok);
   assert.ok(applyAction(s, { type: 'research', node: 'assembly' }).ok);
   assert.equal(closedBy(s, 'labWing'), 'assembly');
@@ -106,4 +105,40 @@ test('balance: one lab reaches one or two switches, not all three; the main bot 
   assert.ok(s.lives >= 15, `${s.lives} lives`);
   const got = PROBE.filter((id) => s.tech[id]).length;
   assert.ok(got >= 1 && got < 3, `${got} switches with one lab – a second lab must be a real choice`);
+});
+
+test('QA-Spaß 04.12.: the first switch is cheap, every further switch costs more (100 → 220 → 340 FP)', () => {
+  const s = hafen();
+  assert.deepEqual(CONFIG.tech.switchCosts, [100, 220, 340]);
+  for (const id of PROBE) assert.equal(techCost(s, id), 100, id);
+  assert.equal(techCost(s, 'doubleShift'), CONFIG.tech.nodes.doubleShift.cost, 'other nodes keep their price');
+  const fp = s.fp;
+  assert.ok(applyAction(s, { type: 'research', node: 'fastCarts' }).ok);
+  assert.equal(s.fp, fp - 100);
+  assert.equal(techCost(s, 'fastCarts'), 100, 'a researched node keeps the price it was bought for');
+  assert.equal(techCost(s, 'hardCore'), 220);
+  assert.ok(applyAction(s, { type: 'research', node: 'hardCore' }).ok);
+  assert.equal(techCost(s, 'labWing'), 340);
+  s.fp = 300;
+  assert.match(checkResearch(s, 'labWing').reason, /340/);
+});
+
+test('QA-Spaß 04.12.: with an early lab the first switch falls in wave 6–8 and shapes the rest of the match', async () => {
+  const { playBot } = await import('./helpers.js');
+  const { ALL_H } = await import('./bots-hafen.js');
+  const rest = ALL_H.slice(11).filter((o) => o[0] !== 'lab');
+  let at = 0;
+  const s = playBot([...ALL_H.slice(0, 11), ['lab', 18, 14], ['research', 'hardCore'], ...rest],
+    { mapId: 'hafenfestung', rules: 'campaign', spend: true, onWave: (st) => { if (st.tech.hardCore && !at) at = st.wave; } });
+  assert.equal(s.phase, 'won');
+  assert.ok(at >= 6 && at <= 8, `first switch after wave ${at}`);
+});
+
+test('the switch keeps its own row below the branch (no predecessor, but no crowded first row)', async () => {
+  const { offeredDepth } = await import('../src/techview.js');
+  const N = CONFIG.tech.nodes;
+  const offered = new Set(CONFIG.maps.hafenfestung.campaign.tech);
+  for (const id of PROBE) assert.equal(offeredDepth(id, N, offered), 1, id);
+  assert.equal(offeredDepth('doubleShift', N, offered), 0);
+  assert.equal(offeredDepth('depot2', N, offered), 0);
 });

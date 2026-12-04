@@ -32,6 +32,20 @@ export function closedBy(state, id) {
   return other && hasTech(state, other) ? other : null;
 }
 
+/**
+ * FP price of a node in this match. Probe „Forschung mit Weiche“ (QA-Spaß 04.12.: the choice came too late): a switch
+ * node has no predecessor; the first switch costs CONFIG.tech.switchCosts[0], each further one the next price.
+ */
+export function techCost(state, id) {
+  const n = TECH.nodes[id];
+  if (!n?.pair) return n?.cost ?? 0;
+  const C = TECH.switchCosts;
+  let taken = 0;
+  for (const k of Object.keys(state.tech ?? {})) if (state.tech[k] && TECH.nodes[k]?.pair) taken++;
+  if (hasTech(state, id)) taken--;
+  return C[Math.min(Math.max(0, taken), C.length - 1)];
+}
+
 /** Research node an extractor of resource terrain `name` needs (null for forest and unknown names). */
 let extractorTech = null;
 function techOfTerrain(name) {
@@ -89,14 +103,15 @@ export function checkResearch(state, id) {
   if (other) return { ok: false, reason: t('Weiche: Du hast „{name}“ gewählt', { name: TECH.nodes[other].name }) };
   const missing = n.requires.filter((r) => !hasTech(state, r));
   if (missing.length) return { ok: false, reason: t('Erforsche zuerst: {list}', { list: missing.map((r) => TECH.nodes[r].name).join(', ') }) };
-  if (state.fp < n.cost) return { ok: false, reason: t('Nicht genug Forschungspunkte ({n} benötigt)', { n: n.cost }) };
+  const cost = techCost(state, id);
+  if (state.fp < cost) return { ok: false, reason: t('Nicht genug Forschungspunkte ({n} benötigt)', { n: cost }) };
   return { ok: true };
 }
 
 export function research(state, id) {
   const check = checkResearch(state, id);
   if (!check.ok) return check;
-  state.fp -= TECH.nodes[id].cost;
+  state.fp -= techCost(state, id);
   state.tech[id] = true;
   return { ok: true };
 }

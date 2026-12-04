@@ -27,5 +27,8 @@ export function techNodeView(n) {
 /** Depth of a node in the tree from the prerequisites this map offers (a given chain does not push a node down). */
 export function offeredDepth(id, nodes, offered) {
   const req = (nodes[id]?.requires ?? []).filter((r) => offered.has(r));
-  return req.length ? 1 + Math.max(...req.map((r) => offeredDepth(r, nodes, offered))) : 0;
+  const d = req.length ? 1 + Math.max(...req.map((r) => offeredDepth(r, nodes, offered))) : 0;
+  // Probe „Forschung mit Weiche“: a switch has no predecessor (QA-Spaß 04.12.), but it keeps its own row below the
+  // branch – both sides side by side with „oder“; in the first row a branch with 4 nodes would not fit its column.
+  return nodes[id]?.pair && offered.has(nodes[id].pair) ? Math.max(1, d) : d;
 }

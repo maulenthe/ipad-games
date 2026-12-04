@@ -5,7 +5,7 @@ import { applyAction } from '../src/sim/actions.js';
 import { waveCount } from '../src/sim/waves.js';
 import { buildingAt } from '../src/sim/buildings.js';
 import { checkTowerUpgrade, nextTier, upgradeValue, tiersOf } from '../src/sim/towers.js';
-import { checkDepotUpgrade, nextDepotStage, techAllowed } from '../src/sim/tech.js';
+import { checkDepotUpgrade, nextDepotStage, techAllowed, techCost } from '../src/sim/tech.js';
 import { learnBlock } from '../src/sim/learn.js';
 import { buildCost } from '../src/sim/talents.js';
 
@@ -34,7 +34,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   const maxTicks = Math.round(maxSeconds / DT);
   for (let i = 0; i < maxTicks && !isOver(s); i++) {
     while (pending.length && !techAllowed(s, pending[0])) pending.shift(); // a node this match does not offer
-    while (pending.length && s.fp >= CONFIG.tech.nodes[pending[0]].cost && !learnBlock(s, 'research')) {
+    while (pending.length && s.fp >= techCost(s, pending[0]) && !learnBlock(s, 'research')) {
       const r = applyAction(s, { type: 'research', node: pending.shift() });
       if (!r.ok) throw new Error(`Bot-Forschung fehlgeschlagen: ${r.reason}`);
     }

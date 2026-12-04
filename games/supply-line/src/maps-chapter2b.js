@@ -210,7 +210,7 @@ export const CHAPTER_2B = {
           title: 'Probe: Forschung mit Weiche', icon: 'lab',
           text: 'Jeder Ast der Forschung hat eine Weiche: Du erforschst einen von zwei Knoten, der andere bleibt zu. Die Karte zeigt vorher, was sich ändert.',
           tipHead: 'So geht’s:',
-          tip: 'Ein zweites Labor bringt dich schneller zur Weiche. Jedes Labor nimmt deinen Türmen Munition. Pausiere es in schweren Wellen.',
+          tip: 'Die erste Weiche kostet 100 FP, die zweite 220, die dritte 340. Ein zweites Labor bringt dich schneller dorthin, nimmt deinen Türmen aber Munition.',
         },
         {
           // Probe „Feindlicher Tross“ (04.12.): the card comes before the first wagon (wave 4).
@@ -308,7 +308,7 @@ export const CHAPTER_2B_EN = {
       }, {
         locked: 'Comes with your first lab.', title: 'Trial: Research with a switch',
         text: 'Each branch of research has a switch: you research one of two nodes, the other one stays closed. The card shows first what changes.',
-        tipHead: 'How to:', tip: 'A second lab gets you to the switch sooner. Every lab takes ammo from your towers. Pause it in hard waves.',
+        tipHead: 'How to:', tip: 'The first switch costs 100 RP, the second 220, the third 340. A second lab gets you there sooner, but it takes ammo from your towers.',
       }, {
         locked: 'Comes after wave 3.', title: 'Trial: Enemy supply',
         text: 'The enemy has supplies too. A slow supply wagon rides with some waves. It costs no ♥. If it gets through, the next wave has +10 % HP. If it falls, you get gold and 15 bolts in the HQ, and the next wave has −10 %.',
