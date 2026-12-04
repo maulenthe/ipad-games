@@ -20,7 +20,7 @@ CSO 2026-12-04: Vorgaben an den CEO – (1) höchstens 3 offene Proben, Rest im 
 
 ## 2026-12-04 · Abend-Review (20:45)
 
-**Seit dem Morgen-Review:** SL v0.119.0 → **v0.142.0** (23 Versionen). Größte Sprünge: **Kapitel III beginnt** (Karte 11 Frostsee: Winter-Biom, Kette F, Flak, Luftschiffe, v0.139–v0.142), **Tagesbefehl** (Codex #100, v0.136.0), **Kapitel II sieht anders aus** (Biome Küste und Gebirge, Netzlicht, Lebendiges Netz auf allen 10 Karten, Kampf-Effekte, v0.132–v0.135). Neue Proben: Forschung mit Weiche (v0.131), Sappeur (v0.137), Störsender (v0.138, v0.140). Codex: #98–#101 gemergt. HT v0.43.0 (#101), NK unverändert v0.38.1.
+**Seit dem Morgen-Review:** SL v0.119.0 → **v0.143.0** (24 Versionen). Größte Sprünge: **Kapitel III beginnt** (Karte 11 Frostsee: Winter-Biom mit Schneefall, Kette F, Flak, Luftschiffe, v0.139–v0.143), **Tagesbefehl** (Codex #100, v0.136.0), **Kapitel II sieht anders aus** (Biome Küste und Gebirge, Netzlicht, Lebendiges Netz auf allen 10 Karten, Kampf-Effekte, v0.132–v0.135). Neue Proben: Forschung mit Weiche (v0.131), Sappeur (v0.137), Störsender (v0.138, v0.140). Codex: #98–#101 gemergt. HT v0.43.0 (#101), NK unverändert v0.38.1.
 **Prüfung:** CI seit dem Morgen grün, keine offenen PRs oder Issues, SL-Sperre aktiv (SL-Lead arbeitet). CEO-Spieltest per Playwright (1180 × 820, Touch, Deutsch): Frostsee Welle 9 (Bot `FLAK_F`), Ausgeschöpft Welle 11 (Bot `MAIN_A`), HT Woche 2. Keine Konsolenfehler.
 
 | Säule SL | Stand (Morgen) | Was fehlt |
