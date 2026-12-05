@@ -7,7 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
-_(keine offenen Aufträge)_
+- [ ] [SOFORT] (QA, 2026-12-05) **Forschungsakte: Das Forschungs-Fenster zeigt „gratis“ an allen 12 Weichen-Knoten** (Eisenkessel und Messingküste, Lieferung Forschungsakte aus Kupferschlucht ★, Bauphase vor Welle 1, v0.168.0, Deutsch und Englisch). Auch die gesperrten Knoten der zweiten Reihe zeigen „gratis“. Gleichzeitig steht oben „Nächste Weiche 100 FP · dann 220 · 400“ und „Du hast noch kein Labor. Baue eins.“ Nur eine Weiche ist gratis; danach kostet die nächste 220 FP (getestet). Der Spieler glaubt, alle Weichen sind gratis, oder dass er ein Labor braucht. Erwartung: Das Fenster sagt, dass genau 1 Weiche gratis ist und ohne Labor wirkt. Vorschlag: Kopfzeile „Forschungsakte: 1 Weiche gratis, auch ohne Labor“ statt des Labor-Hinweises; „gratis“ nur an offenen Knoten der ersten Reihe; Zeile „Nächste Weiche gratis · dann 220 · 400“.
+- [ ] [NORMAL] (QA-Spaß, 2026-12-05) Bausätze und Feldzug als Modellbahn (v0.164.0–v0.168.0): Note 7/10. Was trägt: Die Bausätze ändern die Eröffnung wirklich. Mit der Depot-Kolonne (×3) baue ich sofort weit, mit der Holzkette gehen 75 Gold in Türme, die Forschungsakte gibt mir ab Welle 1 die Wahl Hartkern oder Weitblick. „gratis“ und „gratis ×3“ in der Bauleiste sind klar. Das Hauptmenü ist das schönste erste Bild im Spiel; der Feldzug als Vollbild mit Gleisen zeigt den Fortschritt ohne Text. Was nicht trägt: Die Wahl der Lieferung ist ein Fenster mit Text. Die Lok auf der Karte ist nur Schmuck: Ich tippe nicht auf sie, und sie zeigt nicht, was sie bringt. Das Abendlicht in Kapitel I sehe ich bei Zoom 1 kaum. Idee: Wahl direkt auf der Feldzug-Karte – tippe auf das Gleis einer gewonnenen Nachbarkarte, dann fährt deren Zug los, und an der Lok steht der Bausatz als Icon (Armbrust, 2 Depots, Weiche). Das Fenster bleibt nur als Liste für Details.
 
 ## Übernommen
 

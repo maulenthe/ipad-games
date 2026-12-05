@@ -8,7 +8,11 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
-- [ ] (QA, 05.12.) **Kampagne: Der Lieferpfeil liegt auf dem Namen „Eisenkessel“ / „Iron Cauldron“** (Rostfluss gewählt, 1180 × 820, v0.162.0): Die graue Linie mit Frachtpunkten läuft durch den Anfang des Namens. – Namen mit dunklem Halo zeichnen oder Pfeil am Ring enden lassen, bevor er den Namen kreuzt.
+- [ ] (QA, 05.12.) **Kohlehalden lesen sich als Löcher oder Deckel** (Kohlental und Eisenkessel, Zoom 1 und 1,3, v0.168.0): dunkle flache Ovale mit hellem Rand, keine Kuppe, keine Kohlebrocken. – Halde mit hellerer Oberkante und 3–4 Brocken oben zeichnen, damit sie wie ein Haufen aussieht.
+- [ ] (QA, 05.12.) **Endfenster: Die Marke „Durchbruch: zu wenig Bolzen“ liegt auf dem oberen Rand des Fensters** (Eisenkessel, Niederlage W8, 1180 × 820, v0.168.0): Sie steht links über „Niederlage“ und schneidet den Rand. – Marke ausblenden, solange das Endfenster offen ist (der Text steht schon im Fenster).
+- [ ] (QA, 05.12.) **Lieferung zum Start: Nur die Holzkette nennt ihren Wert** („Wert 75 Gold“; Forschungsakte nur „aus Kupferschlucht · ★“, v0.168.0). – Jede Lieferung mit Wert, z. B. „Wert 100 FP“, damit ich vergleichen kann.
+- [ ] (QA, 05.12.) **Ein Ding, zwei Namen: Das Hauptmenü sagt „Kampagne“, der Bildschirm heißt „Feldzug“** (Deutsch; Englisch „Campaign“, v0.168.0). – Ein Begriff im `GLOSSAR.md`, im Menü und im Titel gleich.
+- [ ] (QA, 05.12.) **Kampagne: Der Lieferpfeil liegt auf dem Namen „Eisenkessel“ / „Iron Cauldron“** (Rostfluss gewählt, 1180 × 820, v0.162.0): Die graue Linie mit Frachtpunkten läuft durch den Anfang des Namens. Noch in v0.168.0: Jetzt steht die Lok mit Wagen auf „Eis|enkessel“. – Namen mit dunklem Halo zeichnen oder Pfeil am Ring enden lassen, bevor er den Namen kreuzt; der Zug hält vor dem Namen.
 - [ ] (QA, 05.12.) **Fenster „Lieferung zum Start“ hat keinen Zurück-Knopf** (v0.162.0): Ich kann nur eine Lieferung oder „Keine Lieferung“ tippen. – Knopf „✕“ oder „Zurück“ oben rechts, die alte Wahl bleibt.
 - [ ] (QA, 05.12.) **Englisch: Lieferungen schreiben Waren uneinheitlich** („+40 Iron in the HQ“, aber „+45 gold“, v0.162.0). – Einheitlich klein: „+40 iron in the HQ“.
 - [ ] (QA, 05.12.) **Wartungshalle und Depot sehen bei Zoom 0,75–1 fast gleich aus** (Nordlager, Vorposten, v0.158.0): gleicher Messing-Ring, gleiche Lampe. Nur das Zahnrad unterscheidet, und das Zeichen der Betriebsart (››) ist bei Zoom 1 etwa 4 px groß. – Zeichen der Betriebsart größer oder den Ring der Halle in der Farbe des Modus.
