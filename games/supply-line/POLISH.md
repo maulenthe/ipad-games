@@ -8,6 +8,7 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA-Spaß, 05.12.) **Abendlicht in Kapitel I bei Zoom 1 kaum sichtbar** (v0.168.0, aus SL-070). – Farbton im Netzlicht von Kapitel I bei Zoom 1 messen und anheben (`THEME.biomes.coal.light`).
 - [ ] (QA, 05.12.) **Kohlehalden lesen sich als Löcher oder Deckel** (Kohlental und Eisenkessel, Zoom 1 und 1,3, v0.168.0): dunkle flache Ovale mit hellem Rand, keine Kuppe, keine Kohlebrocken. – Halde mit hellerer Oberkante und 3–4 Brocken oben zeichnen, damit sie wie ein Haufen aussieht.
 - [ ] (QA, 05.12.) **Endfenster: Die Marke „Durchbruch: zu wenig Bolzen“ liegt auf dem oberen Rand des Fensters** (Eisenkessel, Niederlage W8, 1180 × 820, v0.168.0): Sie steht links über „Niederlage“ und schneidet den Rand. – Marke ausblenden, solange das Endfenster offen ist (der Text steht schon im Fenster).
 - [ ] (QA, 05.12.) **Lieferung zum Start: Nur die Holzkette nennt ihren Wert** („Wert 75 Gold“; Forschungsakte nur „aus Kupferschlucht · ★“, v0.168.0). – Jede Lieferung mit Wert, z. B. „Wert 100 FP“, damit ich vergleichen kann.

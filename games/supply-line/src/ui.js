@@ -11,7 +11,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
-import { drawCampaignNet, netNodes, linkLooks, newTracks, chapterOf } from './campaignview.js';
+import { drawCampaignNet, netNodes, linkLooks, newTracks, chapterOf, supplyTags, supplyColor } from './campaignview.js';
 import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView } from './techview.js';
@@ -2158,6 +2158,25 @@ export function createUI(root, handlers) {
     });
     const net = el('div', { class: 'camp-net' }, canvas, ...chapters.map((c) => c.head), ...nodes.map((n) => n.btn));
     const detail = el('div', { class: 'map-detail' });
+    // SL-070 (QA-Spaß 05.12.): every delivery has a kit sign beside its line. Tap = this delivery, its train starts;
+    // tap the chosen one again = no delivery. The chip in the start bar stays as the list with the details.
+    let tagBtns = [];
+    function pickSupply(from) {
+      supply = supplyNow() === from ? null : from;
+      t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+      label();
+      drawNet();
+    }
+    function supplyTag(g, o) {
+      const first = Object.keys(o.kits)[0];
+      const more = (o.kits[first] > 1 ? `×${o.kits[first]}` : '') + (Object.keys(o.kits).length > 1 ? '+' : '');
+      const line = t('Lieferung aus {map}: {name} – {what}', { map: o.map, name: o.name, what: o.what });
+      return el('button', {
+        class: `net-supply${g.chosen ? ' chosen' : ''}`, 'data-from': g.from, 'aria-pressed': String(g.chosen),
+        'aria-label': line, title: line, style: `left:${g.x}px;top:${g.y}px;--kit:${supplyColor(g.from) ?? THEME.brass}`,
+        onclick: () => pickSupply(g.from),
+      }, supplyIcon(o), ...(more ? [el('span', { class: 'ns-more' }, more)] : []));
+    }
     let netW = 0;
     let netH = 0;
     // ART H2.1: the net fills the stage between the head and the start bar (1180 × 820: 1180 × 520 px).
@@ -2185,6 +2204,9 @@ export function createUI(root, handlers) {
       // ART H2.3 „Gleis wächst“: tracks won since the last look grow once from the newly won ring.
       const won = new Set(maps.filter((x) => states[x.id] === 'won').map((x) => x.id));
       const looks = linkLooks(won, pick, offers, chosen);
+      for (const b of tagBtns) b.remove();
+      tagBtns = supplyTags(looks, at).map((g) => supplyTag(g, offers.find((o) => o.from === g.from)));
+      net.append(...tagBtns);
       const seenList = handlers.campTracks?.(diff);
       const grow = newTracks(looks, seenList ? new Set(seenList) : null);
       const tracks = looks.filter((l) => l.state === 'won').map((l) => l.key);
@@ -2196,13 +2218,14 @@ export function createUI(root, handlers) {
         lockedChapters: chapters.map((c) => c.h.locked),
         grow: netModel ? netModel.grow : grow, // only the first look of this screen grows
         still: reducedMotion(),
+        trainIcon: chosen ? supplyIcon(offers.find((o) => o.from === chosen)) : null,
       };
       animateNet();
     }
     // ART H2.3: the chosen delivery runs as a train; the board is a layer, only the train is drawn per frame.
     let netModel = null;
     let raf = 0;
-    const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+    let t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     function animateNet() {
       if (typeof requestAnimationFrame === 'undefined') { drawCampaignNet(canvas, netW, netH, netModel, 0); return; }
       cancelAnimationFrame(raf);

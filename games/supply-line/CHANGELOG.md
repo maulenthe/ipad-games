@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.172.0 – 2026-12-05 · Feldzug: Lieferung am Gleis wählen
+- **Lieferung direkt auf der Feldzug-Karte:** Neben jedem Gleis, das eine Lieferung bringt, steht ein Schild mit dem Bausatz (Armbrust, Depot, Weiche, Sägewerk, Schmelze). „×2“ heißt: zwei Stück. „+“ heißt: noch mehr im Bausatz. Tippe auf das Schild, dann fährt der Zug dieser Lieferung los. Tippe noch einmal, dann startest du ohne Lieferung.
+- **Der Zug zeigt seine Ladung:** Über der Lok steht das Icon des Bausatzes. So siehst du ohne Text, was zu deiner Karte fährt.
+- Der Knopf „Lieferung“ unten bleibt. Er zeigt die Liste mit allen Details und dem Wert.
+
 ## v0.171.0 – 2026-12-05 · Nordlager: Flieger lassen das HQ links liegen
 - **Luftweg im Nordlager:** Flieger und Luftschiffe kommen wie die Läufer am Vorposten vorbei, die Gasse hinunter. Am Ende der Gasse fliegen sie gerade zum Westtor. Die lange Schleife um das HQ sehen sie nie. Die gestrichelte Linie zeigt ihren Weg.
 - **Das Lager zieht um – auch die Flak:** Die Flak gehört an die Gasse beim Vorposten. Dort liegen das Eisen und das Gas. Eine Flak am Eingang oder am HQ trifft die Luft kaum.

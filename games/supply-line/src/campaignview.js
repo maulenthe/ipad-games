@@ -115,6 +115,43 @@ export function seamPoint(p, q, w) {
   return { x, y: p.y + (q.y - p.y) * f };
 }
 
+/**
+ * SL-070 (QA-Spaß 05.12.): where the kit sign of every delivery to pick stands (pure). Beside the middle of its line,
+ * on the side with more room to the ring buttons (box of `.net-node`: THEME.campaignNet.tag.node) and to the signs
+ * placed before. looks = linkLooks(...), at = { id: { x, y } }. Returns [{ from, x, y, chosen }].
+ */
+export function supplyTags(looks, at) {
+  const T = V().tag;
+  const out = [];
+  const room = (x, y) => {
+    let best = Infinity;
+    for (const n of Object.values(at)) {
+      // distance from (x, y) to the button box of the ring
+      const dx = Math.max(n.x - T.node.w / 2 - x, 0, x - (n.x + T.node.w / 2));
+      const dy = Math.max(n.y + T.node.top - y, 0, y - (n.y + T.node.bottom));
+      best = Math.min(best, Math.hypot(dx, dy));
+    }
+    for (const o of out) best = Math.min(best, Math.hypot(o.x - x, o.y - y) - T.r);
+    return best;
+  };
+  for (const l of looks) {
+    if (!l.toPick) continue;
+    const from = at[l.toPick];
+    const to = at[l.toPick === l.a ? l.b : l.a];
+    if (!from || !to) continue;
+    const d = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    const nx = -(to.y - from.y) / d;
+    const ny = (to.x - from.x) / d;
+    const mx = from.x + (to.x - from.x) * T.at;
+    const my = from.y + (to.y - from.y) * T.at;
+    const sides = [1, -1].map((k) => ({ x: mx + nx * T.off * k, y: my + ny * T.off * k }));
+    const [a, b] = sides.map((p) => room(p.x, p.y));
+    const p = b > a ? sides[1] : sides[0];
+    out.push({ from: l.toPick, x: Math.round(p.x), y: Math.round(p.y), chosen: !!l.chosen });
+  }
+  return out;
+}
+
 /** Box of a map's name and stars under its ring (text width tw px): { x0, y0, x1, y1 }. */
 export function nameBox(n, tw) {
   const N = V().name;
@@ -446,12 +483,22 @@ function drawTrain(ctx, board, model, t, still) {
     x -= T.wagonW + T.gap;
   }
   ctx.restore();
+  // SL-070: the kit rides on the loco as an icon (upright, above the train)
+  const B = T.badge;
+  if (!model.trainIcon) return;
+  const bx = from.x + ux * (s - T.locoW / 2);
+  const by = from.y + uy * (s - T.locoW / 2) + B.dy;
+  ctx.fillStyle = B.fill;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = B.rimW;
+  ctx.beginPath(); ctx.arc(bx, by, B.r, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.drawImage(model.trainIcon, bx - B.icon / 2, by - B.icon / 2, B.icon, B.icon);
 }
 
 /**
  * Draws the whole net into `canvas` (CSS size w × h, drawn at devicePixelRatio). model = { states: { id: 'won' | 'open'
  * | 'locked' }, marks: { id: [win, lives, challenge] }, names: { id: name }, pick, next, offers, chosen,
- * lockedChapters: [bool], grow: Map key → map id (new tracks), still: no motion }. t = seconds since the net opened
+ * lockedChapters: [bool], grow: Map key → map id (new tracks), still: no motion, trainIcon: canvas of the kit or null }. t = seconds since the net opened
  * (train and growth). The board is kept in a layer; only the train is drawn again per frame.
  * Returns true while something still moves.
  */

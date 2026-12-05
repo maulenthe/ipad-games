@@ -906,6 +906,21 @@ textarea {
 .net-node:active::before { border-color: color-mix(in srgb, var(--brass) 60%, transparent); }
 .net-node .nn-mark { position: absolute; left: 50%; top: 28px; transform: translate(-50%, -50%); line-height: 0; }
 .net-node .nn-mark .lock-ico { margin: 0; }
+/* SL-070 (QA-Spaß 05.12.): kit sign beside a delivery line – tap picks the delivery. Offer: dashed rim in the kit
+   colour, dimmed; chosen: full rim, brass glow. 44 px tap area. */
+.net-supply {
+  position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border-radius: 50%;
+  border: 2px dashed var(--kit); background: color-mix(in srgb, var(--kit) 16%, var(--bg));
+  display: flex; align-items: center; justify-content: center; opacity: .85; -webkit-tap-highlight-color: transparent;
+  transition: opacity .15s ease-out, transform .15s ease-out;
+}
+.net-supply .modifier-icon { width: 28px !important; height: 28px !important; margin: 0; background: none; }
+.net-supply.chosen { border-style: solid; opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--kit) 30%, transparent), 0 0 14px color-mix(in srgb, var(--kit) 45%, transparent); }
+.net-supply:active { transform: scale(.94); }
+.net-supply .ns-more {
+  position: absolute; right: -6px; bottom: -4px; min-width: 18px; padding: 0 4px; border-radius: 9px; font-size: 11px;
+  font-weight: 700; line-height: 18px; background: var(--kit); color: var(--ink);
+}
 .map-detail { margin: 0 0 8px; }
 .map-detail .map-card { width: 100%; }
 /* QA 2026-12-01: difficulty text and the „Spielstand“ warning in one line, so 5 cards fit at 1180 × 820. */

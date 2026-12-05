@@ -381,7 +381,11 @@ THEME.campaignNet = {
   band: { w: 3, a: 0.85, offerA: 0.5 }, arrow: 9,
   portal: { w: 14, h: 10, fill: '#3a4049', rim: '#d4a24c', rimW: 1.5, gap: 6 },
   train: { loco: '#c8743c', locoW: 12, locoH: 8, radius: 2, chimney: '#1a1f1c', chimneyR: 1.5, wagonW: 9, wagonH: 7,
-    gap: 2, run: 3.0, hold: 0.8, holdGlowA: 0.26, still: 0.6 },
+    gap: 2, run: 3.0, hold: 0.8, holdGlowA: 0.26, still: 0.6,
+    badge: { r: 12, icon: 18, dy: -17, fill: '#1a1f1c', rimW: 2 } },
+  // SL-070: the kit sign beside every delivery line (tap = pick it). at = share of the line from the giving ring, off = px
+  // beside the line (rail half + sign radius), r = sign radius, node = button box of a ring (px from its centre).
+  tag: { at: 0.5, off: 30, r: 22, node: { w: 96, top: -28, bottom: 56 } },
   grow: 0.8,
   lamps: ['#ffd9a0', '#e6f0ff', '#ffc87a'], lampR: 8, lampOff: '#3a2d20', glowR: 48, glowA: 0.32,
   ring3: { r: 31, w: 1.5, color: '#d4a24c', a: 0.7 }, picked: 1.15, lockedA: 0.5,
