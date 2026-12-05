@@ -14,7 +14,7 @@ const ORDER = CONFIG.campaign.order;
 test('every map of the campaign has a place in its own chapter field', () => {
   assert.deepEqual(Object.keys(F.pos).sort(), [...ORDER].sort());
   assert.deepEqual(ORDER.map(chapterOf), [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
-  for (const [w, h] of [[940, 295], [1270, 369]]) {
+  for (const [w, h] of [[940, 295], [1180, 590], [1366, 790]]) {
     const fw = w / CONFIG.campaign.chapters.length;
     for (const n of netNodes(w, h)) {
       assert.ok(n.x >= fw * n.chapter && n.x <= fw * (n.chapter + 1), `${n.id} in its field`);

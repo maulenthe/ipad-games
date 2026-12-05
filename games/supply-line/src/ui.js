@@ -2044,7 +2044,9 @@ export function createUI(root, handlers) {
       const offers = m.unlocked ? handlers.supplyOffers(pick) : [];
       const cur = offers.find((o) => o.from === supplyNow());
       supplyButton.classList.toggle('hidden', !offers.length);
-      supplyButton.textContent = cur ? t('Lieferung: {what} aus {map} ›', { what: cur.name, map: cur.map }) : t('Lieferung: keine ›');
+      // ART H2.1: a short chip in the start bar – the net shows where the delivery comes from (its line and train).
+      supplyButton.textContent = cur ? t('Lieferung: {what} ›', { what: cur.name }) : t('Lieferung: keine ›');
+      supplyButton.title = cur ? t('Lieferung: {what} aus {map} ›', { what: cur.name, map: cur.map }) : '';
       start.textContent = m.unlocked ? t('{map} starten · {diff}', { map: m.name, diff: l.name }) : t('{map} ist gesperrt', { map: m.name });
     }
     function select(id) {
@@ -2067,6 +2069,10 @@ export function createUI(root, handlers) {
       const l = levels.find((x) => x.id === id);
       diffText.textContent = l.campaignBlurb ?? l.blurb;
       head.textContent = `${t('Gewinne eine Karte, dann ist die nächste frei.')} ${starHead(maps[0].lives[id])}`;
+      // ART H2.1: „★ 17 / 45“ at the top right – the stars of the chosen difficulty; the rule as its title.
+      const got = maps.reduce((n, m) => n + countMarks(m.marks[id]), 0);
+      starTotal.textContent = `★ ${got} / ${maps.length * 3}`;
+      starTotal.title = head.textContent;
       chapterHeads(maps, id).forEach((h, k) => {
         const c = chapters[k];
         c.h = h;
@@ -2100,6 +2106,7 @@ export function createUI(root, handlers) {
       label();
     }
     const head = el('p', { class: 'muted' }, '');
+    const starTotal = el('span', { class: 'camp-stars' });
     // SLC-022 Scheibe 2 (Feldzug-Karte): the campaign as a net – three chapter fields, every map a ring (campaignview.js).
     // The rings are buttons over the canvas (tap ≥ 44 px, name and stars below); the picked map shows its card below
     // the net. H1 chapter heads become the labels of the fields.
@@ -2120,16 +2127,17 @@ export function createUI(root, handlers) {
     const net = el('div', { class: 'camp-net' }, canvas, ...chapters.map((c) => c.head), ...nodes.map((n) => n.btn));
     const detail = el('div', { class: 'map-detail' });
     let netW = 0;
+    let netH = 0;
+    // ART H2.1: the net fills the stage between the head and the start bar (1180 × 820: 1180 × 520 px).
     function netSize() {
       const V = CONFIG.campaignNet.view;
-      const vh = typeof window !== 'undefined' ? window.innerHeight : 820;
-      return { w: net.clientWidth || 900, h: Math.round(Math.max(V.min, Math.min(V.max, vh * V.vh))) };
+      return { w: net.clientWidth || 900, h: Math.max(V.min, net.clientHeight || V.min) };
     }
     function drawNet() {
       if (!net.isConnected) return;
       const { w, h } = netSize();
       netW = w;
-      net.style.height = `${h}px`;
+      netH = h;
       const at = Object.fromEntries(netNodes(w, h).map((p) => [p.id, p]));
       chapters.forEach((c, k) => { c.head.style.left = `${(w / chapters.length) * k}px`; c.head.style.width = `${w / chapters.length}px`; });
       for (const n of nodes) {
@@ -2145,27 +2153,31 @@ export function createUI(root, handlers) {
         lockedChapters: chapters.map((c) => c.h.locked),
       });
     }
+    // ART H2.1 (Art 05.12.): the campaign is a full screen – head 56 px (back, „Feldzug“, stars), the net as the stage,
+    // the start bar below (≤ 244 px): row 1 the picked map (plan, name, idea, stars), row 2 difficulty, delivery,
+    // challenges and start.
     openModal(
-      el('h2', {}, t('Kampagne')),
-      head,
+      el('div', { class: 'camp-head' },
+        el('button', { class: 'btn camp-back', onclick: back }, t('‹ Menü')),
+        el('h2', {}, t('Feldzug')),
+        starTotal),
       net,
-      detail,
-      // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
-      el('div', { class: 'maps-foot' },
-        el('div', { class: 'foot-choices' }, supplyButton, modifierButton),
-        el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, t('Schwierigkeit')), el('div', { class: 'seg diff' }, ...diffBtns)),
-        // QA 2026-12-01: difficulty text and the warning share one line – all 5 cards fit in 820 px.
+      el('div', { class: 'camp-bar' },
+        detail,
+        el('div', { class: 'camp-row' },
+          el('div', { class: 'seg diff', role: 'group', 'aria-label': t('Schwierigkeit') }, ...diffBtns),
+          el('div', { class: 'foot-choices' }, supplyButton, modifierButton),
+          start),
         el('div', { class: 'diff-line' }, diffText,
-          handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : ''),
-        el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, t('Zurück')), start)),
+          handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : '')),
     );
-    panelClass('maps');
+    panelClass('maps', 'camp-full');
     setDiff(diff);
     select(pick);
     if (typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(() => {
         if (!net.isConnected) { ro.disconnect(); return; }
-        if (net.clientWidth && net.clientWidth !== netW) drawNet();
+        if ((net.clientWidth && net.clientWidth !== netW) || (net.clientHeight && net.clientHeight !== netH)) drawNet();
       });
       ro.observe(net);
     }

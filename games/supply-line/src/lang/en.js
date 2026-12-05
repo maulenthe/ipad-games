@@ -363,6 +363,9 @@ export const EN = {
     'Jede gewonnene Nachbarkarte liefert einen Bausatz für deine Eröffnung. Du wählst einen. Ab 2 Sternen dort liefert sie mehr.': 'Every won neighbouring map delivers a kit for your opening. You pick one. From 2 stars there it delivers more.',
     'Lieferung: {what} aus {map} ›': 'Delivery: {what} from {map} ›',
     'Lieferung: keine ›': 'Delivery: none ›',
+    'Lieferung: {what} ›': 'Delivery: {what} ›',
+    '‹ Menü': '‹ Menu',
+    'Feldzug': 'Campaign',
     'Lieferung nur beim Start': 'Deliveries only at the start',
     'Keine Verbindung zu dieser Karte': 'No line to this map',
     'Ab Endlos-Welle {n}': 'From endless wave {n}',
@@ -473,7 +476,6 @@ export const EN = {
     '★ Kampagne: Jede Karte hat 3 Sterne: Sieg, Sieg mit mindestens {pct} % deiner Leben und die Herausforderung der Karte.': '★ Campaign: each map has 3 stars: victory, victory with at least {pct} % of your lives, and the challenge of the map.',
     'Zurück': 'Back',
     // Campaign
-    'Kampagne': 'Campaign',
     'KAPITEL {n}': 'CHAPTER {n}',
     'Kommt bald': 'Coming soon',
     'Gewinne zuerst {map}': 'Win {map} first',

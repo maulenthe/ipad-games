@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.165.0 – 2026-12-05 · Feldzug als Vollbild
+- **Der Feldzug füllt den Bildschirm:** Die Kampagne öffnet jetzt als eigener Bildschirm, nicht als Fenster. Das Netz der 15 Karten ist mehr als doppelt so groß (auf dem iPad 1180 × 590 statt 932 × 292 Punkte).
+- Oben: „‹ Menü“, der Titel „Feldzug“ und deine Sterne in der gewählten Schwierigkeit („★ 15 / 45“).
+- Unten eine Startleiste: die gewählte Karte mit Plan, Name, Idee, Sternen und Herausforderung, darunter Schwierigkeit, Lieferung, Erschwernisse und „Start“.
+
 ## v0.164.0 – 2026-12-05 · Probe: Lieferungen sind Bausätze für die Eröffnung
 - **Jede Lieferung ändert deinen Plan:** Statt etwas Gold oder Holz liefert jede gewonnene Karte in Kapitel I jetzt einen eigenen Bausatz. Du baust die Gebäude daraus gratis, wo du willst.
   - **Kohlental – Armbrust-Trupp:** 1 Armbrust gratis, sie kommt voll geladen. Dein Startgold geht in die Kette.

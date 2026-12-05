@@ -1394,3 +1394,42 @@ textarea {
 
 /* Once a match ends, the map stays navigable and the statistics button remains available. */
 #ui.end-map > :not(.wave-btn):not(.modal) { visibility: hidden; }
+
+/* ART H2.1 (Art 05.12.): the campaign as a full screen – head 56 px, the net as the stage (flex 1), the start bar below
+   (≤ 244 px, colours in THEME.css camp-*, radius 16 px at the top). Row 1 = the picked map (plan 150 × 90,
+   name 22 px, idea in 2 lines, stars right), row 2 = difficulty (3 × 140 px), delivery and challenges as chips, start
+   ≥ 300 px. */
+.modal:has(> .panel.camp-full) { display: block; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.panel.maps.camp-full {
+  position: absolute; inset: 0; width: auto; max-width: none; max-height: none; border: 0; border-radius: 0; padding: 0;
+  display: flex; flex-direction: column; overflow: hidden; background: var(--camp-stage);
+}
+.camp-full .camp-head {
+  flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px;
+  padding: var(--safe-t) calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 8px); box-sizing: content-box;
+  background: var(--camp-bar); border-bottom: 1px solid var(--camp-edge);
+}
+.camp-full .camp-head h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--steam); }
+.camp-full .camp-back { justify-self: start; min-height: 44px; border: 0; background: transparent; color: var(--steam); padding: 0 10px; }
+.camp-full .camp-stars { justify-self: end; font-size: 16px; font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }
+.camp-full .camp-net { flex: 1 1 auto; min-height: 250px; margin: 0; border: 0; border-radius: 0; }
+.camp-full .camp-bar {
+  flex: none; position: relative; z-index: 1; margin-top: -16px; max-height: 244px; box-sizing: border-box;
+  padding: 8px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 16px);
+  background: var(--camp-bar); border-top: 1px solid var(--camp-edge); border-radius: 16px 16px 0 0;
+}
+.camp-full .map-detail { margin: 0; }
+.camp-full .map-detail .map-card { min-height: 96px; padding: 3px 8px 3px 3px; border: 0; background: transparent; }
+.camp-full .map-detail .map-card.active { background: transparent; }
+.camp-full .map-card .map-pic { max-width: 150px; height: 90px; object-fit: contain; }
+.camp-full .card-title b { font-size: 22px; font-weight: 700; }
+.camp-full .map-card .blurb { -webkit-line-clamp: 2; font-size: 14px; }
+.camp-full .camp-row { display: flex; align-items: center; gap: 10px; height: 56px; }
+.camp-full .camp-row .seg.diff { flex: none; grid-template-columns: repeat(3, 140px); gap: 6px; }
+.camp-full .camp-row .seg.diff .seg-btn { font-size: 15px; }
+.camp-full .camp-row .seg-btn .seg-stars { margin-left: 6px; font-size: 13px; }
+.camp-full .camp-row .foot-choices { flex: 1 1 0; min-width: 0; }
+.camp-full .camp-row .btn.primary { flex: none; min-width: 300px; min-height: 48px; }
+.camp-full .diff-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.camp-full .diff-line .diff-blurb { margin: 2px 0 0; min-height: 0; font-size: 13px; }
+.camp-full .diff-line .warn-line { margin: 2px 0 0; font-size: 13px; white-space: nowrap; }
