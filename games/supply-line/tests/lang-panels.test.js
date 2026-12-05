@@ -15,9 +15,12 @@ test('every tower upgrade tier and the panel config have English texts without G
   assert.deepEqual(overlay(en, EN.config), []);
   for (const [type, b] of Object.entries(en.buildings)) {
     for (const p of b.paths ?? []) {
-      for (const tier of p.tiers) assert.doesNotMatch(`${p.name} ${tier.name} ${tier.desc}`, GERMAN, `${type}: ${tier.name}`);
+      // SLC-017: the Meisterstück tier is built from upgrades.master after the overlay (config.js), checked below.
+      for (const tier of p.tiers.filter((x) => !x.master)) assert.doesNotMatch(`${p.name} ${tier.name} ${tier.desc}`, GERMAN, `${type}: ${tier.name}`);
     }
   }
+  const M = en.upgrades.master;
+  assert.doesNotMatch(`${M.name} ${M.desc} ${M.effect}`, GERMAN, 'Meisterstück');
   const P = en.panel;
   const words = [P.doneNote, P.depot.loadLabel, ...Object.values(P.depot.loadWords), ...Object.values(P.depot.fullTip), P.depot.pathName,
     P.depot.radiusLabel, P.depot.radiusUnit, P.depot.throughputLabel, P.depot.throughputUnit, P.factory.details.closed, P.factory.details.open, P.factory.recipeLabel];

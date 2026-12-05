@@ -148,6 +148,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Feuerrate** | Fire rate | Schüsse eines Turms pro Minute. | Kadenz (als Wert), Schussrate |
 | **Durchschlag** | Pierce | Ein Treffer ignoriert so viel Panzerung. | Panzerbrechend (im Spieltext) |
 | **Meisterstufe** | Master level | Forschung in Feuerkraft. Erlaubt Stufe 3 bei Türmen. Nur in Klassisch. | Elite |
+| **Meisterstück** | Masterpiece | Nur im Endlos: Stufe IV der Ausbaulinie, die auf Stufe 3 steht, ab Endlos-Welle 3. Schaden ×2,2, jeder Schuss braucht doppelte Munition. Zeichen: goldener Ring mit 4 Spitzen um den Sockel, im Baum ein Stern. Im Endlos braucht Stufe 3 die Forschung „Meisterstufe“ nur, wo die Karte sie anbietet. | Meisterstufe (das ist die Forschung), Elite |
 | **abreißen / Abriss** | demolish / Demolish | Gebäude entfernen. Gibt 70 % des eingesetzten Golds zurück. | verkaufen, löschen |
 
 ## Kampf und Wellen

@@ -30,3 +30,42 @@ export function distributeEmergencyReserve(state, online, definition) {
   }
   return moved;
 }
+
+/** Strength of a wave spec: [enemy HP × count summed, times the wave HP factor; number of enemies]. */
+export function waveStrength(spec) {
+  let hp = 0;
+  let n = 0;
+  for (const [type, count] of spec.groups) {
+    hp += count * CONFIG.enemies[type].hp;
+    n += count;
+  }
+  return [hp * spec.hp, n];
+}
+
+/**
+ * Endless floor (SLC-003 rule, QA 03.12.): endless wave k (1 = the first after the victory wave) is never weaker than
+ * the victory wave `boss` – at least as many enemies and at least its strength × (1 + growth)^(k − 1). The floor adds
+ * enemies (bosses keep their count, the HP factor stays, so it still grows wave by wave). The skeleton cycle alone
+ * starts weaker (e.g. Eisenkessel: boss wave 9789 HP, endless wave 1 5832).
+ */
+export function endlessFloor(spec, k, boss) {
+  const [S, C] = waveStrength(spec);
+  const [bS, bC] = waveStrength(boss);
+  const fixedS = bossHp(spec);
+  const fixedC = spec.groups.reduce((n, [type, count]) => n + (CONFIG.enemies[type].boss ? count : 0), 0);
+  if (C - fixedC <= 0 || S - fixedS <= 0) return spec;
+  const want = bS * (1 + CONFIG.waves.endlessFloor.growth) ** (k - 1);
+  const cm = Math.max(1, (bC - fixedC) / (C - fixedC), (want - fixedS) / (S - fixedS));
+  if (cm === 1) return spec;
+  return {
+    hp: spec.hp,
+    groups: spec.groups.map(([type, count, interval, delay]) => (CONFIG.enemies[type].boss ? [type, count, interval, delay]
+      : [type, Math.ceil(count * cm), interval / cm, delay])),
+  };
+}
+
+function bossHp(spec) {
+  let hp = 0;
+  for (const [type, count] of spec.groups) if (CONFIG.enemies[type].boss) hp += count * CONFIG.enemies[type].hp;
+  return hp * spec.hp;
+}

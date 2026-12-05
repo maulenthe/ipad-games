@@ -1,4 +1,4 @@
-// Tower upgrade paths (VISION §6): two paths per tower with three tiers each.
+// Tower upgrade paths (VISION §6): two paths per tower with three tiers each (+ the Meisterstück in endless, SLC-017).
 // Bloons rule: only one path may go beyond tier 2. Tier 3 needs the research "Meisterstufe"
 // (Balance 2026-12-01: only where the match offers it – the campaign stops at tier 2).
 // towerStats() returns the effective stats of a tower; everything that shoots asks here.
@@ -6,6 +6,7 @@ import { CONFIG } from '../config.js';
 import { t } from '../i18n.js';
 import { hasTech, techAllowed } from './tech.js';
 import { learnBlock } from './learn.js';
+import { waveCount } from './waves.js';
 import { def, getNetwork, centerOf } from './network.js';
 import { recordSpend } from './stats.js';
 import { upgradeCost, talentAdd } from './talents.js';
@@ -181,12 +182,26 @@ export function nextTier(b, path, state = null) {
   if (!paths?.[path]) return null;
   const level = tiersOf(b)[path];
   const t = paths[path].tiers[level];
-  return t ? { tier: level + 1, name: t.name, cost: state ? upgradeCost(state, t.cost) : t.cost, desc: t.desc, effect: t.effect ?? '' } : null;
+  return t ? { tier: level + 1, name: t.name, cost: state ? upgradeCost(state, t.cost) : t.cost, desc: t.desc, effect: t.effect ?? '', master: !!t.master } : null;
 }
 
-/** Highest tower tier in this match: tier 3 only where the match offers „Meisterstufe“ (Balance 2026-12-01). */
+/**
+ * Highest tower tier in this match: tier 3 only where the match offers „Meisterstufe“ (Balance 2026-12-01).
+ * SLC-017: in endless every match has tier 3 and the Meisterstück (tier 4).
+ */
 export function topTier(state) {
+  if (state.endless) return U.maxTier + 1;
   return techAllowed(state, U.tier3Tech) ? U.maxTier : U.otherMax;
+}
+
+/** Endless waves held so far (0 before the first endless wave). */
+export function endlessWave(state) {
+  return state.endless ? Math.max(0, state.wave - waveCount(state)) : 0;
+}
+
+/** Does tier 3 need the research „Meisterstufe“ here? Not in endless on a map that never offers it. */
+export function tier3NeedsTech(state) {
+  return !hasTech(state, U.tier3Tech) && (!state.endless || techAllowed(state, U.tier3Tech));
 }
 
 /** { ok } or { ok: false, reason, rule } – rule: 'max' | 'other' | 'tech' | 'gold'. */
@@ -202,8 +217,11 @@ export function checkTowerUpgrade(state, b, path) {
   if (next.tier > U.otherMax && other > U.otherMax) {
     return { ok: false, reason: t('Nur eine Ausbaulinie darf auf Stufe 3. „{name}“ ist schon dort.', { name: d.paths[1 - path].name }), rule: 'other' };
   }
-  if (next.tier > U.otherMax && !hasTech(state, U.tier3Tech)) {
+  if (next.tier === U.maxTier && tier3NeedsTech(state)) {
     return { ok: false, reason: t('Erforsche zuerst „{name}“', { name: CONFIG.tech.nodes[U.tier3Tech].name }), rule: 'tech' };
+  }
+  if (next.master && endlessWave(state) < U.master.afterWave) {
+    return { ok: false, reason: t('Meisterstück ab Endlos-Welle {n}', { n: U.master.afterWave }), rule: 'wave' };
   }
   if (state.gold < next.cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: next.cost }), rule: 'gold' };
   return { ok: true };

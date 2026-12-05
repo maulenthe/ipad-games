@@ -48,7 +48,7 @@ import { applyTheme } from './theme.js';
 import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
 import { createSoonWatch, soonStep } from './ammosoon.js';
-import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier } from './sim/towers.js';
+import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier, tier3NeedsTech } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
@@ -1029,7 +1029,7 @@ function pathModel(b) {
     const nodes = p.tiers.slice(0, top).map((t, k) => ({
       name: t.name, cost: t.cost,
       state: k < level ? 'done' : k >= cap ? 'locked' : k === level ? 'next' : 'later',
-      tech: k === U.maxTier - 1 && !hasTech(state, U.tier3Tech),
+      tech: k === U.maxTier - 1 && tier3NeedsTech(state), master: !!t.master, // SLC-017: the Meisterstück node is a star
     }));
     const next = nextTier(b, i, state);
     if (!next || next.tier > top) return { name: p.name, level, cap, nodes, next: null, state: 'max', note: t('Höchste Stufe erreicht') };
@@ -1037,9 +1037,10 @@ function pathModel(b) {
     const check = checkTowerUpgrade(state, b, i);
     const st = check.ok ? 'ok' : check.rule;
     // QA 2026-11-30: the lock reason stands on the button itself (instead of the price), the tech name below it.
-    const note = st === 'tech' ? t('Erforsche zuerst „{name}“.', { name: CONFIG.tech.nodes[U.tier3Tech].name }) : '';
+    const note = st === 'tech' ? t('Erforsche zuerst „{name}“.', { name: CONFIG.tech.nodes[U.tier3Tech].name }) : st === 'wave' ? check.reason : '';
     // Art 2026-12-02: the lock and the price, so the player can plan the upgrade („🔒 Welle 4 · 25 Gold“).
     const lock = st === 'learn' ? lockPrice(learnBlock(state, 'upgrade'), fmtNum(next.cost)) : st === 'tech' ? lockPrice(t('Forschung'), fmtNum(next.cost))
+      : st === 'wave' ? lockPrice(t('Endlos-Welle {n}', { n: U.master.afterWave }), fmtNum(next.cost))
       : st === 'gold' ? t('fehlen {n} Gold', { n: fmtNum(next.cost - state.gold) }) : '';
     const delta = upgradeDelta(b.type, ups, i);
     const warn = wouldBreak(state, { type: 'upgradeTower', tier: next.tier }) ? t('⚠ Damit verfehlst du die Herausforderung „{name}“.', { name: challengeText(challengeOf(state)) }) : '';
@@ -1048,7 +1049,9 @@ function pathModel(b) {
     // QA 2026-12-03: the warning box follows the forecast of the next wave like the build hint (balanceLevel).
     const f = nextForecast();
     if (chain && f) chain.next = f.ok ? 'ok' : 'short';
-    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st, note: note || warn };
+    // SLC-017: the Meisterstück card always names its price in ammo (the trade-off), also in the short view.
+    return { name: p.name, level, cap, nodes, next: { name: next.name, cost: next.cost, desc: next.desc, effect: next.effect }, lock, delta, chain, state: st,
+      note: note || warn || (next.master ? next.desc : '') };
   });
 }
 

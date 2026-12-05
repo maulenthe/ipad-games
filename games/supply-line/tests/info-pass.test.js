@@ -29,7 +29,7 @@ test('upgrade preview shows the cost of a tier too (slower fire, more ammo)', ()
 test('fire rate tiers raise the damage per minute; the top tier has no preview', () => {
   const d = upgradeDelta('crossbow', [0, 0], 1);
   assert.ok(d.dpm[1] > d.dpm[0] * 1.4);
-  assert.equal(upgradeDelta('crossbow', [0, 3], 1), null);
+  assert.equal(upgradeDelta('crossbow', [0, 4], 1), null, 'after the Meisterstück (tier 4, SLC-017) nothing comes');
   assert.equal(upgradeDelta('sawmill', [0, 0], 0), null);
 });
 

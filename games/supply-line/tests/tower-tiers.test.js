@@ -10,13 +10,13 @@ test('every tier on every path raises the Wirkung', () => {
   assert.ok(TOWERS.length >= 4);
   for (const t of TOWERS) {
     for (const path of [0, 1]) {
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 4; k++) { // tier 4 = the Meisterstück (SLC-017, endless only)
         const ups = path === 0 ? [k, 0] : [0, k];
         const v = upgradeValue(t, ups, path);
         assert.ok(v.gain > 0.1, `${t} path ${path} tier ${k + 1}: +${Math.round(v.gain * 100)} %`);
         assert.ok(Number.isFinite(v.perGold) && v.perGold > 0);
       }
-      assert.equal(upgradeValue(t, path === 0 ? [3, 0] : [0, 3], path), null, 'nothing after tier 3');
+      assert.equal(upgradeValue(t, path === 0 ? [4, 0] : [0, 4], path), null, 'nothing after the Meisterstück');
     }
   }
 });

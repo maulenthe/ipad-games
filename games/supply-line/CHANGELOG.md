@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.179.0 – 2026-12-05 · Endlos II: Meisterstück für Türme
+- **Mehr Ausbau im Endlos:** Spielst du nach dem Sieg im Endlos weiter, öffnet jede Ausbaulinie Stufe III – auch auf Kampagnen-Karten, ohne Forschung. (In Klassisch braucht Stufe III weiter „Meisterstufe“.)
+- **Neu: das Meisterstück.** Ab Endlos-Welle 3 bekommt die Ausbaulinie auf Stufe III eine vierte Stufe: Schaden ×2,2, aber jeder Schuss braucht doppelte Munition. Es lohnt sich nur, wenn deine Kette mitwächst – die Karte zeigt den Preis in Munition. Kosten: Stufe III × 1,5.
+- **Neues Aussehen:** Ein Turm mit Meisterstück trägt einen goldenen Ring mit 4 Spitzen um den Sockel. Im Ausbau-Baum ist die vierte Stufe ein Stern.
+- **Keine Gratis-Welle mehr:** Die erste Endlos-Welle ist nie schwächer als die Boss-Welle der Karte. Sie bringt mindestens so viele Gegner und mindestens dieselbe Stärke, danach wächst der Boden um 4 % je Welle.
+
 ## v0.178.0 – 2026-12-05 · Lieferungen in Kapitel II und III
 - **Jede Karte liefert jetzt:** Alle 15 Karten des Feldzugs sind verbunden, auch über die Kapitel-Grenzen. Vor jedem Start wählst du eine Lieferung von einer gewonnenen Nachbarkarte – jetzt auch in Küste und Gebirge und an der Winterfront.
 - **10 neue Bausätze, je einer zur Lektion der Karte:** Seilbahn-Bausatz (Bergpass), Küstenbatterie (Salzküste: ein geladener Mörser), Grubentrupp (Ausgeschöpft: 2 Minen), Feldlager (Vorposten: Depot und Armbrust), Ingenieur-Stab (Hafenfestung: ein Labor), Flak-Batterie (Frostsee), Bohrtrupp (Eisgang: Gasbohrung und Flakwerk), Erzschlitten (Gletscher), Granat-Werk (Nordlager), Winterkorps (Polarnacht: Armbrust und Mörser). Ab 2 Sternen liefert die Karte mehr.

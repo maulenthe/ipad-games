@@ -71,7 +71,7 @@ test('actual corrosion pulses hurt unarmoured enemies more than armour', () => {
 test('both acid sprayer upgrade paths expose three distinct tiers', async () => {
   const { statsFor } = await import('../src/sim/towers.js');
   const spec = CONFIG.buildings.acidSprayer;
-  assert.deepEqual(spec.paths.map((p) => p.tiers.length), [3, 3]);
+  assert.deepEqual(spec.paths.map((p) => p.tiers.length), [4, 4], '3 tiers + the Meisterstück (SLC-017, endless only)');
   assert.ok(statsFor('acidSprayer', 3, 0).acidDps > statsFor('acidSprayer', 0, 0).acidDps);
   assert.ok(statsFor('acidSprayer', 0, 3).range > statsFor('acidSprayer', 0, 0).range);
 });

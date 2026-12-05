@@ -1,4 +1,4 @@
-import { distributeEmergencyReserve } from './endless.js';
+import { distributeEmergencyReserve, endlessFloor } from './endless.js';
 import { getNetwork } from './network.js';
 // Wave flow (VISION §3): build phase (countdown, production keeps running) -> wave (spawns)
 // -> bonus -> build phase ... -> victory. Calling a wave early pays bonus gold.
@@ -105,7 +105,9 @@ export function waveSpec(num, ctx) {
   if (num < 1) return null;
   const { at, add } = planned(num, ctx);
   const spec = skeletonSpec(at);
-  return add ? { hp: spec.hp, groups: [...spec.groups, ...add] } : spec;
+  const out = add ? { hp: spec.hp, groups: [...spec.groups, ...add] } : spec;
+  const last = waveCount(ctx);
+  return num > last ? endlessFloor(out, num - last, waveSpec(last, ctx)) : out;
 }
 
 /** Groups of a wave as objects. */

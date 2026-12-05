@@ -341,7 +341,9 @@ export const THEME = {
 
 // Kommandant (Art 2026-12-02): one colour per talent branch – tree lines, card borders, branch bars.
 // ART D1: tower socket by stage – plain plate (0/I), darker plate under the brass teeth (II/III), dark rim.
-THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06 };
+THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06,
+  // SLC-017 Meisterstück: gold ring just outside the teeth (gap, width in tiles) with 4 star points (point = length).
+  master: { ring: '#f2c14e', gap: 0.03, width: 0.045, point: 0.12, pointW: 0.045 } };
 // ART D2: crossbow parts – magazine box of path B.
 THEME.magazine = '#5b6068';
 // ART B2 (Art 04.12.): three features per biome at the edge of the field – coast: beach and surf, quay wall,

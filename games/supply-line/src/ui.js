@@ -227,9 +227,10 @@ export function pathLayout(paths) {
 function upgradeTree(p, i) {
   const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
   return el('div', { class: `tree p${i}`, 'aria-label': t('{name}: Stufe {n} von {max}', { name: p.name, n: p.level, max: p.nodes.length }) },
-    ...p.nodes.map((n, k) => el('span', { class: `node ${n.state}` },
+    ...p.nodes.map((n, k) => el('span', { class: `node ${n.state}${n.master ? ' master' : ''}` },
       // Clean-Pass 2026-12-03: no price under the node – it looked like a value; the price stands on the button.
-      el('i', {}, n.state === 'done' ? '✓' : n.state === 'locked' || (n.tech && n.state !== 'done') ? '🔒' : ROMAN[k]))));
+      // SLC-017: the Meisterstück (endless) is a star.
+      el('i', {}, n.state === 'done' ? (n.master ? '★' : '✓') : n.state === 'locked' || (n.tech && n.state !== 'done') ? '🔒' : n.master ? '★' : ROMAN[k]))));
 }
 
 // Art 2026-11-30: icon of the headline stat of an upgrade card (FX icons in icons.js).

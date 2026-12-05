@@ -49,7 +49,12 @@ test('the last campaign wave of every map brings a boss; endless goes on with th
     assert.ok(waveSpec(n, s).groups.some(([t]) => CONFIG.enemies[t].boss), `${id}: boss in the last wave`);
     const last = planned(n, s).at;
     assert.equal(planned(n + 1, s).at, last + 1);
-    assert.deepEqual(waveSpec(n + 1, s), waveSpec(last + 1));
+    // the groups of the skeleton, with at least as many enemies (SLC-003 floor, endless-master.test.js)
+    const a = waveSpec(n + 1, s);
+    const b = waveSpec(last + 1);
+    assert.deepEqual(a.groups.map(([t]) => t), b.groups.map(([t]) => t));
+    assert.equal(a.hp, b.hp);
+    assert.ok(a.groups.every(([, c], i) => c >= b.groups[i][1]));
     assert.equal(waveBonus(n, s), waveBonus(last));
   }
 });

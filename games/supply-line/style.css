@@ -668,6 +668,9 @@ textarea {
 .tree .node.next i { color: var(--text); border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-glow); animation: node-glow 1.8s ease-in-out infinite; }
 .tree .node.later i { opacity: .7; }
 .tree .node.locked i { opacity: .45; border-style: dashed; font-size: 13px; }
+/* SLC-017: the Meisterstück (endless) – a gold star node with a double rim */
+.tree .node.master i { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--panel), inset 0 0 0 3px var(--gold); color: var(--gold); font-size: 14px; }
+.tree .node.master.done i { background: var(--gold); color: var(--panel); }
 @keyframes node-glow { 50% { box-shadow: 0 0 0 5px var(--gold-glow-soft); } }
 /* Before → after of the next tier (Design-Grundsatz 8, Art 2026-11-30): headline ≥ 15 px, other rows 13 px. */
 /* Art 2026-12-01: one track that never grows past the column (a wide chip used to push both columns apart). */

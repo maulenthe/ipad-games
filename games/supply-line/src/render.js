@@ -210,7 +210,36 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
     ctx.strokeStyle = S.rim; ctx.lineWidth = Math.max(1, s * 0.015); ctx.stroke();
     ctx.globalAlpha = a;
   }
+  if (stage >= 4) masterRing(ctx, cx, cy, s, outer, sides);
   return r;
+}
+
+/**
+ * SLC-017 Meisterstück: a gold ring outside the brass teeth with 4 star points (N, E, S, W) – the tower reads as
+ * „the best one“ from far away, without a new colour on the tower body.
+ */
+function masterRing(ctx, cx, cy, s, outer, sides) {
+  const M = THEME.socket.master;
+  const R = outer + s * M.gap;
+  ctx.strokeStyle = M.ring;
+  ctx.lineWidth = Math.max(1, s * M.width);
+  socketPath(ctx, cx, cy, sides ? R / Math.cos(Math.PI / sides) : R, sides); ctx.stroke();
+  ctx.fillStyle = M.ring;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const a = i * (TAU / 4) - Math.PI / 2;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    const tip = R + s * M.point;
+    const w = s * M.pointW;
+    ctx.moveTo(cx + ux * tip, cy + uy * tip);
+    ctx.lineTo(cx + ux * R - uy * w, cy + uy * R + ux * w);
+    ctx.lineTo(cx + ux * (R - s * 0.03), cy + uy * (R - s * 0.03));
+    ctx.lineTo(cx + ux * R + uy * w, cy + uy * R - ux * w);
+    ctx.closePath();
+  }
+  ctx.fill();
+  ctx.strokeStyle = THEME.socket.rim; ctx.lineWidth = Math.max(1, s * 0.012); ctx.stroke();
 }
 
 /** ART I1: signal tower symbol in a ring – brass mast and lamp, a research-coloured ring pulses slowly from the lamp. */

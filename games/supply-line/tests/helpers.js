@@ -8,6 +8,7 @@ import { checkTowerUpgrade, nextTier, upgradeValue, tiersOf } from '../src/sim/t
 import { checkDepotUpgrade, nextDepotStage, techAllowed, techCost } from '../src/sim/tech.js';
 import { learnBlock } from '../src/sim/learn.js';
 import { buildCost } from '../src/sim/talents.js';
+import { upgradeBalance } from '../src/sim/supply.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 // spend 'mixed': average upgrade tiers per tower before the bot prefers an upgrade to the next new tower.
@@ -25,7 +26,7 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null } = {}) {
   const s = createState(seed, mapId, difficulty, rules, talents, modifiers);
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
@@ -54,7 +55,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         const path = orders[next][3];
         if (!b || !nextTier(b, path)) throw new Error(`Bot-Ausbau unmöglich @${col},${row}`);
         const check = checkTowerUpgrade(s, b, path);
-        if (!check.ok && (check.rule === 'gold' || check.rule === 'tech' || check.rule === 'learn')) break;
+        if (!check.ok && (check.rule === 'gold' || check.rule === 'tech' || check.rule === 'learn' || check.rule === 'wave')) break;
         if (!check.ok && check.rule === 'max') { next++; continue; } // a tier this match does not have (campaign: tier 3)
         const r = applyAction(s, { type: 'upgradeTower', id: b.id, path });
         if (!r.ok) throw new Error(`Bot-Ausbau fehlgeschlagen @${col},${row}: ${r.reason}`);
@@ -105,7 +106,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         const towerNext = o && CONFIG.buildings[o[0]]?.tower && tiers < MIXED_TIERS * towers;
         spendGold(s, !o || towerNext ? 0 : orderCost(s, o), towerNext ? 1 : 0);
       }
-      else if (spend && next >= orders.length) spendGold(s);
+      else if (spend && next >= orders.length) spendGold(s, 0, 0, tierCap);
     }
     step(s, DT);
     if (onWave && s.phase !== 'wave' && s.wave !== lastWave) { lastWave = s.wave; onWave(s, next); }
@@ -123,7 +124,9 @@ function orderCost(s, [building, col, row, path]) {
   return buildCost(s, building);
 }
 
-export function spendGold(s, reserve = 0, minPerGold = 0) {
+// tierCap: the bot never buys a tower tier above it (SLC-017: endless opens tier 3 and the Meisterstück; tests about
+// other rules keep the old endless with tierCap 2).
+export function spendGold(s, reserve = 0, minPerGold = 0, tierCap = null) {
   // First relieve bottlenecks: upgrade a busy depot (red in the network view).
   for (const b of s.buildings) {
     // Endless HQ IV/V are strategic choices, not automatic congestion maintenance.
@@ -140,8 +143,10 @@ export function spendGold(s, reserve = 0, minPerGold = 0) {
     if (!CONFIG.buildings[b.type].tower) continue;
     for (const path of [0, 1]) {
       const n = nextTier(b, path, s);
-      if (!n || !checkTowerUpgrade(s, b, path).ok) continue;
+      if (!n || (tierCap != null && n.tier > tierCap) || !checkTowerUpgrade(s, b, path).ok) continue;
       if (minPerGold && (upgradeValue(b.type, tiersOf(b), path)?.perGold ?? 0) < minPerGold) continue;
+      // SLC-017: a Meisterstück only where the chain feeds double ammo (a player reads the chain line on the card)
+      if (n.master && !process.env.MASTER_BLIND) { const c = upgradeBalance(s, b, path); if (c && c.withUp > c.made) continue; }
       if (!best || n.cost < best.cost) best = { id: b.id, path, cost: n.cost };
     }
   }

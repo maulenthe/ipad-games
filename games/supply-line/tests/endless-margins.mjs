@@ -1,0 +1,33 @@
+// Balance tool (Endlos II, SLC-017): endless wave reached by the main bot on a map – without Endlos II (Meisterstück
+// shut, old endless waves: FLOOR=0), with the floor only, and with floor + Meisterstück.
+// Usage: node tests/endless-margins.mjs [map,map…] [maxWave=60]
+import { CONFIG } from '../src/config.js';
+import { playBot } from './helpers.js';
+import { SUPPLY_ROWS } from './supply-margins.mjs';
+
+const only = process.argv[2]?.split(',');
+const max = Number(process.argv[3] ?? 60);
+const M = CONFIG.upgrades.master;
+// Experiments: DMG=2.5 sets the damage factor of every Meisterstück (tier 4 of every path).
+if (process.env.DMG) {
+  for (const d of Object.values(CONFIG.buildings)) {
+    for (const p of d.paths ?? []) for (const t of p.tiers) if (t.master) for (const k of ['damage', 'burnDps', 'acidDps']) t.mul[k] = Number(process.env.DMG);
+  }
+}
+const run = (orders, opts) => {
+  const s = playBot(orders, { ...opts, endless: true, untilWave: max, maxSeconds: 4 * 3600 });
+  return s.phase === 'lost' ? s.wave : `${s.wave}+`;
+};
+for (const [map, orders, opts] of SUPPLY_ROWS) {
+  if (only && !only.includes(map)) continue;
+  const after = M.afterWave;
+  M.afterWave = 9999;
+  const floor = CONFIG.waves.endlessFloor.growth;
+  CONFIG.waves.endlessFloor.growth = -1; // (1 + −1)^(k − 1) = 0 from k = 2: practically no floor
+  const old = run(orders, opts);
+  CONFIG.waves.endlessFloor.growth = floor;
+  const floored = run(orders, opts);
+  M.afterWave = after;
+  const master = run(orders, opts);
+  console.log(`${map.padEnd(14)} alt ${String(old).padStart(4)}  Boden ${String(floored).padStart(4)}  + Meisterstück ${String(master).padStart(4)}`);
+}

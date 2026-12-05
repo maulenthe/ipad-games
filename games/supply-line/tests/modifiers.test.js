@@ -155,6 +155,7 @@ function campaignBot(mapId, modifier, untilWave, endless = false) {
   const orders = BOTS[mapId];
   return playBot(modifier === 'noResearch' ? withoutNewTech(orders, mapId) : orders, {
     mapId, rules: 'campaign', spend: true, modifiers: modifier ? [modifier] : [], untilWave, endless,
+    tierCap: 2, // SLC-017: the endless tiers (III without research, Meisterstück) would push every run to the same wall wave
   });
 }
 

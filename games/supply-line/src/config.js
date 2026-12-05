@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.178.0',
+  version: '0.179.0',
 };
 
 export const CONFIG = {
@@ -268,6 +268,9 @@ export const CONFIG = {
     // cycle[0]..cycle[1] (so every 10th wave has the Leviathan). Per extra wave k the HP of the last
     // wave grows by hpGrowth (compound) and each group gets countGrowth·k more enemies in the same time.
     endless: { cycle: [31, 40], hpGrowth: 0.05, countGrowth: 0.04 },
+    // SLC-003 rule (QA 03.12.): endless wave k is at least as strong as the victory wave × (1 + growth)^(k − 1) and has
+    // at least as many enemies (sim/endless.js endlessFloor) – the first endless wave is never a free wave.
+    endlessFloor: { growth: 0.04 },
     // 40-wave skeleton. Each wave: HP multiplier + groups [type, count, interval s, delay s].
     list: [
       { hp: 1.0, groups: [['runner', 8, 1.6, 0]] }, // 1
@@ -416,6 +419,13 @@ export const CONFIG = {
     maxTier: 3,
     otherMax: 2,
     tier3Tech: 'masterwork', // research needed for tier 3
+    // SLC-017 Meisterstück (Endlos II, only in endless): a 4th tier on the path at tier 3 (the Bloons rule stays),
+    // from endless wave `afterWave`. Much stronger, much hungrier: every × below, cost = tier 3 × costMul (round 5).
+    // In endless tier 3 needs „Meisterstufe“ only where the match offers that research (campaign maps do not).
+    // Damage 2.2 for ammo 2: a little more damage per round (a fed chain pays off), but a tower empties twice as fast
+    // – measured 05.12. (tests/endless-margins.mjs): bots that never grow their chain gain nothing from it.
+    master: { afterWave: 3, costMul: 1.5, mul: { damage: 2.2, burnDps: 2.2, acidDps: 2.2, ammoPerShot: 2 },
+      name: 'Meisterstück', desc: 'Schaden ×2,2. Jeder Schuss braucht doppelte Munition.', effect: 'Schaden ×2,2, Munition ×2' },
     // SL-026 "Wirkung" (towerPower): extra targets per field of splash/cone, bonus for control effects.
     power: { splash: 1, cone: 1, pulse: 1, mine: 0.5, puddle: 0.5, pierce: 0.05, shield: 0.15, slowSeconds: 2, stun: 1.5, burnSeconds: 4 },
   },
@@ -1590,3 +1600,14 @@ export const CONFIG = {
 // before any other module reads a text (src/lang/en.js, test lang.test.js).
 export const LANG = pickLang({ ...langInputs(GAME.slug), released: CONFIG.i18n.released });
 if (LANG === 'en') overlay(CONFIG, EN.config);
+
+// SLC-017: every tower path gets its Meisterstück as tier 4 (after the language overlay, so it carries its texts).
+// towers.js topTier opens it only in endless.
+for (const d of Object.values(CONFIG.buildings)) {
+  for (const p of d.paths ?? []) {
+    const M = CONFIG.upgrades.master;
+    if (p.tiers.length !== CONFIG.upgrades.maxTier) continue;
+    p.tiers.push({ name: M.name, cost: Math.round((p.tiers[p.tiers.length - 1].cost * M.costMul) / 5) * 5, desc: M.desc, effect: M.effect,
+      mul: { ...M.mul }, master: true });
+  }
+}

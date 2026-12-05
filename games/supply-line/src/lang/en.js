@@ -290,6 +290,7 @@ export const EN = {
     buildTabs: [{ name: 'Resources' }, { name: 'Processing' }, { name: 'Towers' }, { name: 'Network' }],
     gateSign: { name: 'Gate', entryName: 'Approach' },
     // SLC-022 Scheibe 3: the kits of the campaign net
+    upgrades: { master: { name: 'Masterpiece', desc: 'Damage ×2.2. Every shot needs double ammo.', effect: 'Damage ×2.2, ammo ×2' } },
     campaignNet: { supply: {
       kohlental: { name: 'Crossbow squad', plan: 'Your first defence stands loaded. Your gold goes into the chain.' },
       messingkueste: { name: 'Depot column', plan: 'You reach far fields and the second front at once.' },
@@ -763,6 +764,8 @@ export const EN = {
     '+{n} Gold statt {what}': '+{n} gold instead of {what}',
     'Der Bausatz passt nicht auf diese Karte. Du bekommst seinen Wert in Gold.': 'The kit does not fit this map. You get its worth in gold.',
     'Weiche': 'Switch',
+    'Meisterstück ab Endlos-Welle {n}': 'Masterpiece from endless wave {n}',
+    'Endlos-Welle {n}': 'Endless wave {n}',
     'Forschungsakte: {n} Weiche gratis, auch ohne Labor.': 'Research file: {n} switch free, even without a lab.',
     ' Für weitere Weichen brauchst du ein Labor.': ' For more switches you need a lab.',
     ' · danach {list}': ' · then {list}',
