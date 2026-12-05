@@ -26,22 +26,22 @@ const freeSpot = (s, type) => {
 };
 
 test('chapter I is a net of 5 maps: every map has a line, Rostfluss and Eisenkessel get a real choice', () => {
-  for (const [a, b] of CONFIG.campaignNet.links) assert.ok(CH1.includes(a) && CH1.includes(b), `${a}–${b} in chapter I`);
-  for (const id of CH1) {
+  for (const id of CONFIG.campaign.order) {
     assert.ok(frontNeighbours(id).length >= 1, id);
     assert.ok(CONFIG.campaignNet.supply[id], `${id} supplies something`);
   }
   assert.deepEqual(frontNeighbours('kohlental'), ['messingkueste']);
   // In campaign order the maps before Rostfluss and Eisenkessel are won, so two of their neighbours deliver.
   assert.deepEqual(frontNeighbours('rostfluss'), ['messingkueste', 'kupferschlucht', 'eisenkessel']);
-  assert.deepEqual(frontNeighbours('eisenkessel'), ['kupferschlucht', 'rostfluss']);
+  assert.deepEqual(frontNeighbours('eisenkessel'), ['kupferschlucht', 'rostfluss', 'bergpass']);
 });
 
 test('more stars, a better delivery: the kit from 1 star, more of it from 2 stars', () => {
   assert.equal(bestStars({}, 'kohlental'), 0);
   assert.equal(bestStars({ kohlental: { easy: { win: true, lives: true, challenge: true }, normal: { win: true } } }, 'kohlental'), 3);
   assert.equal(supplyOf('kohlental', 0), null);
-  assert.deepEqual(supplyOf('kohlental', 1), { from: 'kohlental', stars: 1, name: 'Armbrust-Trupp', kits: { crossbow: 1 }, plus: null });
+  assert.deepEqual(supplyOf('kohlental', 1), { from: 'kohlental', stars: 1, name: 'Armbrust-Trupp', kits: { crossbow: 1 }, plus: null,
+    gold: 0, swapped: [] });
   assert.deepEqual(supplyOf('kohlental', 2).kits, { crossbow: 2 });
   assert.deepEqual(supplyOf('kohlental', 3).kits, { crossbow: 3 });
   assert.deepEqual(supplyOf('messingkueste', 3).kits, { depot: 4 });
@@ -49,9 +49,9 @@ test('more stars, a better delivery: the kit from 1 star, more of it from 2 star
   assert.equal(supplyOf('kupferschlucht', 1).plus, null);
   assert.deepEqual(supplyOf('kupferschlucht', 3).plus, { kind: 'fp', good: null, n: 100 });
   assert.deepEqual(supplyOf('rostfluss', 2), { from: 'rostfluss', stars: 2, name: 'Holzkette', kits: { sawmill: 1, boltshop: 1 },
-    plus: { kind: 'good', good: 'wood', n: 30 } });
+    plus: { kind: 'good', good: 'wood', n: 30 }, gold: 0, swapped: [] });
   assert.deepEqual(supplyOf('eisenkessel', 3).plus, { kind: 'good', good: 'iron', n: 40 });
-  assert.equal(supplyOf('bergpass', 3), null, 'chapter II comes after the probe');
+  assert.equal(supplyOf('bergpass', 0), null);
 });
 
 test('every kit changes a different part of the opening and says so', () => {
@@ -131,7 +131,7 @@ test('the delivery reaches the match once, at the start, from a neighbour only',
   hq(b).store.iron = hqCap(b, hq(b)) - 5;
   assert.ok(applyAction(b, { type: 'supply', from: 'eisenkessel', stars: 3 }).ok);
   assert.equal(hq(b).store.iron, hqCap(b, hq(b)), 'never above the HQ store');
-  // a kit of a building the map does not offer is dropped (Kohlental has no smelter): only what the map can use
+  // a kit of a building the map does not offer comes as gold (Bergpass has no smelter): only what the map can use
   const k = createState(1, 'kohlental', 'normal', 'campaign');
   applySupply(k, 'messingkueste', 1);
   assert.deepEqual(k.kits, { depot: 2 });

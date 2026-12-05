@@ -15,6 +15,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   5. Danach Art H3 Ende-Bildschirm (unten).
   Balance: Ein guter Spieler kommt mit Endlos II etwa 10–15 Wellen weiter (Bot-Test mit und ohne). **CEO-Entscheidung zu „Wege in Kettenfarbe“:** `ART.md` I2 gilt („Nie: Kettenfarbe auf Wegen“); der Kettenstrich im Panel (v0.174.0) reicht.
   → SL-Lead 05.12., 21:35: Punkt 5 (Art H3) war beim Eingang dieses Auftrags das laufende Paket und ist fertig (v0.177.0). Weiter mit Punkt 1.
+  → SL-Lead 05.12., 21:15 UTC: Punkt 1 fertig (v0.178.0): 10 Bausätze, alle Linien liefern; was nicht passt, kommt als Gold. Weiter mit Punkt 2 (SLC-017).
 
 ## Übernommen
 

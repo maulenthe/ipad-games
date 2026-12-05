@@ -54,13 +54,15 @@ test('one connected net: every map reaches every other over ways and roads', () 
   }
 });
 
-test('roads carry no delivery: chapter II starts without a start bonus (probe stays on chapter I)', () => {
+test('Lieferungen Kapitel II/III: every line delivers, the seams too (no roads left)', () => {
+  assert.deepEqual(F.roads, []);
   const won = (ids) => Object.fromEntries(ids.map((id) => [id, { normal: { win: true, lives: true, challenge: true } }]));
   const stars = won(ORDER);
-  assert.deepEqual(supplyOffers(stars, 'bergpass'), []);
-  assert.deepEqual(supplyOffers(stars, 'frostsee'), []);
-  assert.deepEqual(frontNeighbours('eisenkessel'), ['kupferschlucht', 'rostfluss']);
-  for (const [a, b] of F.roads) assert.ok(!F.links.some(([c, d]) => (a === c && b === d) || (a === d && b === c)), `${a}–${b} only once`);
+  assert.deepEqual(supplyOffers(stars, 'bergpass').map((o) => o.from), ['eisenkessel', 'salzkueste']);
+  assert.deepEqual(supplyOffers(stars, 'frostsee').map((o) => o.from), ['hafenfestung', 'eisgang', 'gletscher']);
+  assert.deepEqual(frontNeighbours('eisenkessel'), ['kupferschlucht', 'rostfluss', 'bergpass']);
+  const keys = F.links.map(([a, b]) => (a < b ? `${a}~${b}` : `${b}~${a}`));
+  assert.equal(new Set(keys).size, keys.length, 'every line once');
 });
 
 test('ART H2.3: a line is dots, a path or a track – by how many of its ends are won; offers to the picked map strong', () => {
@@ -69,7 +71,9 @@ test('ART H2.3: a line is dots, a path or a track – by how many of its ends ar
   assert.equal(supplyColor('kupferschlucht'), THEME.research, 'Forschungsakte: research');
   assert.equal(supplyColor('rostfluss'), THEME.chain.A, 'Holzkette: chain A');
   assert.equal(supplyColor('eisenkessel'), THEME.chain.B, 'Schmelz-Bausatz: chain B');
-  assert.equal(supplyColor('bergpass'), null);
+  assert.equal(supplyColor('bergpass'), THEME.brass, 'Seilbahn-Bausatz: no chain → brass');
+  assert.equal(supplyColor('frostsee'), THEME.chain.F, 'Flak-Batterie: chain F');
+  assert.equal(supplyColor('nowhere'), null);
   const won = new Set(['kohlental', 'messingkueste']);
   const offers = [{ from: 'messingkueste' }];
   const looks = linkLooks(won, 'kupferschlucht', offers, 'messingkueste');

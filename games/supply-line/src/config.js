@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.177.0',
+  version: '0.178.0',
 };
 
 export const CONFIG = {
@@ -501,7 +501,7 @@ export const CONFIG = {
       hint: 'Erweitert das Netz um 3 Felder',
     },
     cableway: {
-      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass', 'gletscher'],
+      name: 'Seilbahn', short: 'Seilbahn', size: 1, cost: 140, category: 'logistik', maps: ['bergpass', 'gletscher'], kitAnywhere: true,
       depot: { radius: 7, throughput: 2 }, upgrades: [],
       hint: '7 Felder Reichweite, 2 Lieferungen je Sekunde; umgeht Steigungen',
     },
@@ -1094,8 +1094,13 @@ export const CONFIG = {
   // links: the lines between maps (both ways). supply: what a map delivers (a kit, see below); more stars = a better
   // delivery. Balance: noticeable, never needed (the bots win without it).
   campaignNet: {
+    // Lieferungen Kapitel II/III (CEO 05.12., 20:45): the roads of Scheibe 2 are links now – every map delivers.
     links: [['kohlental', 'messingkueste'], ['messingkueste', 'kupferschlucht'], ['messingkueste', 'rostfluss'],
-      ['kupferschlucht', 'rostfluss'], ['kupferschlucht', 'eisenkessel'], ['rostfluss', 'eisenkessel']],
+      ['kupferschlucht', 'rostfluss'], ['kupferschlucht', 'eisenkessel'], ['rostfluss', 'eisenkessel'],
+      ['eisenkessel', 'bergpass'], ['bergpass', 'salzkueste'], ['salzkueste', 'ausgeschoepft'], ['ausgeschoepft', 'vorposten'],
+      ['salzkueste', 'vorposten'], ['ausgeschoepft', 'hafenfestung'], ['vorposten', 'hafenfestung'], ['hafenfestung', 'frostsee'],
+      ['frostsee', 'eisgang'], ['eisgang', 'gletscher'], ['frostsee', 'gletscher'], ['gletscher', 'nordlager'],
+      ['eisgang', 'nordlager'], ['nordlager', 'polarnacht']],
     // Scheibe 3 (QA-Spaß 05.12.: „+45 Gold ändert meine Eröffnung kaum“): every delivery is a kit that changes the
     // opening. kits = buildings that cost nothing on their first builds (towers arrive loaded) or 'switch' = the first
     // Weiche costs no FP; from 1 star. plus = more of it from 2 stars, × plusFactor[stars] (kit: more kits; good: into
@@ -1112,14 +1117,33 @@ export const CONFIG = {
         plan: 'Sägewerk und Werkstatt kosten nichts. Mehr Gold für Türme.' },
       eisenkessel: { name: 'Schmelz-Bausatz', kits: { smelter: 1, colliery: 1 }, plus: { good: 'iron', n: 20 }, look: 'iron',
         plan: 'Die Eisen-Kette für Mörser steht früher.' },
+      // Kapitel II und III (CEO 05.12.): one kit per map that fits its lesson. What the target map cannot build or use
+      // comes as gold (front.js fitTo). The Seilbahn has `kitAnywhere`: its kit brings it to maps without mountains.
+      bergpass: { name: 'Seilbahn-Bausatz', kits: { cableway: 1 }, plus: { kit: 'depot', n: 1 }, look: 'gold',
+        plan: 'Eine Seilbahn reicht 7 Felder weit, auch ohne Berg. Sie trägt nur 2 Lieferungen je Sekunde.' },
+      salzkueste: { name: 'Küstenbatterie', kits: { mortar: 1 }, plus: { good: 'grenades', n: 20 }, look: 'iron',
+        plan: 'Ein Mörser steht geladen ab Welle 1. Die Eisen-Kette baust du danach.' },
+      ausgeschoepft: { name: 'Grubentrupp', kits: { mine: 2 }, plus: { good: 'ore', n: 30 }, look: 'iron',
+        plan: 'Zwei Minen kosten nichts. Du erschließt das ferne Erz früher.' },
+      vorposten: { name: 'Feldlager', kits: { depot: 1, crossbow: 1 }, plus: { kit: 'crossbow', n: 1 }, look: 'bolts',
+        plan: 'Depot und Armbrust kosten nichts. Eine zweite Front hält ab Welle 1.' },
+      hafenfestung: { name: 'Ingenieur-Stab', kits: { lab: 1 }, plus: { fp: true, n: 40 }, look: 'fp',
+        plan: 'Ein Labor kostet nichts. Du forschst ab Welle 1.' },
+      frostsee: { name: 'Flak-Batterie', kits: { flak: 1 }, plus: { good: 'flak', n: 12 }, look: 'flak',
+        plan: 'Deine erste Flak kommt gratis und geladen. Dein Gold geht früher in die Gas-Kette.' },
+      eisgang: { name: 'Bohrtrupp', kits: { gaswell: 1, flakworks: 1 }, plus: { good: 'iron', n: 20 }, look: 'flak',
+        plan: 'Gasbohrung und Flakwerk kosten nichts, sobald die Gas-Kette kommt. Mehr Gold für die Flak.' },
+      gletscher: { name: 'Erzschlitten', kits: { mine: 1, smelter: 1 }, plus: { good: 'iron', n: 20 }, look: 'iron',
+        plan: 'Mine und Schmelze kosten nichts. Du holst das Erz früher über das Eis.' },
+      nordlager: { name: 'Granat-Werk', kits: { mine: 1, foundry: 1 }, plus: { good: 'grenades', n: 20 }, look: 'iron',
+        plan: 'Mine und Gießerei kosten nichts. Deine Mörser haben früher Granaten.' },
+      polarnacht: { name: 'Winterkorps', kits: { crossbow: 1, mortar: 1 }, plus: { good: 'grenades', n: 20 }, look: 'iron',
+        plan: 'Armbrust und Mörser stehen geladen. Beide Fronten halten ab Welle 1.' },
     },
     plusFactor: [0, 0, 1, 2],
-    // Scheibe 2 (Netz-Bild): roads = lines without a delivery (chapters II and III and between chapters, view only until
-    // the deliveries roll out); pos = centre of every map inside its chapter field (0..1 across, 0..1 down).
-    roads: [['eisenkessel', 'bergpass'], ['bergpass', 'salzkueste'], ['salzkueste', 'ausgeschoepft'], ['ausgeschoepft', 'vorposten'],
-      ['salzkueste', 'vorposten'], ['ausgeschoepft', 'hafenfestung'], ['vorposten', 'hafenfestung'], ['hafenfestung', 'frostsee'],
-      ['frostsee', 'eisgang'], ['eisgang', 'gletscher'], ['frostsee', 'gletscher'], ['gletscher', 'nordlager'],
-      ['eisgang', 'nordlager'], ['nordlager', 'polarnacht']],
+    // Scheibe 2 (Netz-Bild): roads = lines without a delivery (view only; empty since the deliveries of chapters II and
+    // III rolled out); pos = centre of every map inside its chapter field (0..1 across, 0..1 down).
+    roads: [],
     // three columns per field (0.17 / 0.5 / 0.83 = 103 px apart at 1180 × 820), so the names never touch.
     pos: {
       kohlental: [0.17, 0.85], messingkueste: [0.17, 0.2], kupferschlucht: [0.5, 0.02], rostfluss: [0.5, 0.78], eisenkessel: [0.83, 0.4],

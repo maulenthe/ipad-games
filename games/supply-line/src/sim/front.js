@@ -11,6 +11,30 @@ import { t } from '../i18n.js';
 const F = CONFIG.campaignNet;
 const SWITCH = 'switch'; // kit id of the free first Weiche
 
+/**
+ * Can a kit of `type` be used on campaign map `mapId`? (pure, the same as isAvailable at tick 0 of a campaign match).
+ * A building bound to other maps fits only with `kitAnywhere` (the kit brings it along, e.g. the Seilbahn).
+ */
+export function kitFits(mapId, type) {
+  const c = CONFIG.maps[mapId]?.campaign ?? {};
+  if (type === SWITCH) return (c.tech ?? []).some((id) => CONFIG.tech.nodes[id]?.probe);
+  const d = CONFIG.buildings[type];
+  if (!d) return false;
+  if (d.maps && !d.maps.includes(mapId) && !d.kitAnywhere) return false;
+  return !d.tech || !c.tech || c.tech.includes(d.tech) || (c.startTech ?? []).includes(d.tech);
+}
+
+/** Does any building of map `mapId` make or use `good`? (An iron delivery is worth nothing on a map without iron.) */
+export function goodFits(mapId, good) {
+  for (const [type, d] of Object.entries(CONFIG.buildings)) {
+    if (d.kitAnywhere && !d.maps?.includes(mapId)) continue;
+    const r = d.recipe;
+    const uses = (r && (good in r.in || good in r.out)) || d.tower?.ammo === good;
+    if (uses && kitFits(mapId, type)) return true;
+  }
+  return false;
+}
+
 /** Maps linked to mapId on the campaign net (both directions), in campaign order. */
 export function frontNeighbours(mapId) {
   const out = new Set();
@@ -33,9 +57,11 @@ export function bestStars(stars, mapId) {
 
 /**
  * The delivery of map `from` won with `n` stars, or null (no supply on this map or not won):
- * { from, stars, name, kits: { type | 'switch': count }, plus: null | { kind: 'good' | 'gold' | 'fp', good, n } }.
+ * { from, stars, name, kits: { type | 'switch': count }, plus: null | { kind: 'good' | 'gold' | 'fp', good, n }, gold }.
+ * With `to` (the map it goes to; Lieferungen Kapitel II/III): what cannot be built or used there comes as gold – a kit
+ * at its build cost, a good 1 gold each (`gold`, `swapped` = the kits that became gold).
  */
-export function supplyOf(from, n) {
+export function supplyOf(from, n, to = null) {
   const s = F.supply[from];
   const stars = Math.max(0, Math.min(3, n | 0));
   if (!s || !stars) return null;
@@ -46,14 +72,29 @@ export function supplyOf(from, n) {
     if (s.plus.kit) kits[s.plus.kit] = (kits[s.plus.kit] ?? 0) + s.plus.n * f;
     else plus = { kind: s.plus.good ? 'good' : s.plus.gold ? 'gold' : 'fp', good: s.plus.good ?? null, n: Math.round(s.plus.n * f) };
   }
-  return { from, stars, name: s.name, kits, plus };
+  const o = { from, stars, name: s.name, kits, plus, gold: 0, swapped: [] };
+  return to ? fitTo(o, to) : o;
+}
+
+function fitTo(o, to) {
+  for (const [type, k] of Object.entries(o.kits)) {
+    if (kitFits(to, type)) continue;
+    o.gold += (CONFIG.buildings[type]?.cost ?? 0) * k;
+    o.swapped.push(type);
+    delete o.kits[type];
+  }
+  if (o.plus?.kind === 'good' && !goodFits(to, o.plus.good)) {
+    o.gold += o.plus.n;
+    o.plus = null;
+  }
+  return o;
 }
 
 /** Deliveries offered before a start on mapId: one per won neighbour, best stars first, then campaign order. */
 export function supplyOffers(stars, mapId) {
   const out = [];
   for (const id of frontNeighbours(mapId)) {
-    const o = supplyOf(id, bestStars(stars, id));
+    const o = supplyOf(id, bestStars(stars, id), mapId);
     if (o) out.push(o);
   }
   return out.sort((a, b) => b.stars - a.stars);
@@ -74,12 +115,15 @@ export function defaultSupply(offers, lastMap = null) {
 export function applySupply(state, from, stars) {
   if (state.rules !== 'campaign' || state.tick !== 0 || state.daily) return { ok: false, reason: t('Lieferung nur beim Start') };
   if (!frontNeighbours(state.mapId).includes(from)) return { ok: false, reason: t('Keine Verbindung zu dieser Karte') };
-  const o = supplyOf(from, stars);
+  const o = supplyOf(from, stars, state.mapId);
   if (!o) return { ok: false, reason: t('Keine Lieferung') };
   state.kits ??= {};
+  state.gold += o.gold;
   for (const [type, n] of Object.entries(o.kits)) {
-    if (type !== SWITCH && !isAvailable(state, type)) continue;
     state.kits[type] = (state.kits[type] ?? 0) + n;
+    if (type === SWITCH || isAvailable(state, type)) continue;
+    delete state.kits[type]; // a rule of this match (modifier) shuts it: its worth as gold, like fitTo
+    state.gold += (CONFIG.buildings[type]?.cost ?? 0) * n;
   }
   const p = o.plus;
   if (p?.kind === 'gold') state.gold += p.n;
@@ -122,10 +166,16 @@ function kitText(type, n) {
   return t('{n}× {name} gratis', { n, name: d?.short ?? d?.name ?? type });
 }
 
+function swapText(o) {
+  const names = o.swapped.map((type) => (type === SWITCH ? t('Weiche') : CONFIG.buildings[type]?.short ?? type));
+  return names.length ? names.join(', ') : CONFIG.goods[F.supply[o.from]?.plus?.good]?.name ?? '';
+}
+
 /** What a delivery brings, short: „2× Depot gratis“, „1× Armbrust gratis · +20 Bolzen im HQ“. */
 export function deliveryWhat(o) {
   const parts = Object.entries(o.kits).map(([type, n]) => kitText(type, n));
   const p = o.plus;
+  if (o.gold) parts.push(t('+{n} Gold statt {what}', { n: o.gold, what: swapText(o) }));
   if (p?.kind === 'gold') parts.push(t('+{n} Gold', { n: p.n }));
   else if (p?.kind === 'fp') parts.push(t('+{n} FP', { n: p.n }));
   else if (p) parts.push(t('+{n} {good} im HQ', { n: p.n, good: CONFIG.goods[p.good]?.name ?? p.good }));
@@ -139,6 +189,7 @@ export function deliveryName(o) {
 
 /** One line what the kit changes in the opening. */
 export function deliveryPlan(o) {
+  if (o.swapped?.length && !Object.keys(o.kits).length) return t('Der Bausatz passt nicht auf diese Karte. Du bekommst seinen Wert in Gold.');
   return F.supply[o.from]?.plan ?? '';
 }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.178.0 – 2026-12-05 · Lieferungen in Kapitel II und III
+- **Jede Karte liefert jetzt:** Alle 15 Karten des Feldzugs sind verbunden, auch über die Kapitel-Grenzen. Vor jedem Start wählst du eine Lieferung von einer gewonnenen Nachbarkarte – jetzt auch in Küste und Gebirge und an der Winterfront.
+- **10 neue Bausätze, je einer zur Lektion der Karte:** Seilbahn-Bausatz (Bergpass), Küstenbatterie (Salzküste: ein geladener Mörser), Grubentrupp (Ausgeschöpft: 2 Minen), Feldlager (Vorposten: Depot und Armbrust), Ingenieur-Stab (Hafenfestung: ein Labor), Flak-Batterie (Frostsee), Bohrtrupp (Eisgang: Gasbohrung und Flakwerk), Erzschlitten (Gletscher), Granat-Werk (Nordlager), Winterkorps (Polarnacht: Armbrust und Mörser). Ab 2 Sternen liefert die Karte mehr.
+- **Die Seilbahn reist mit:** Der Seilbahn-Bausatz bringt eine Seilbahn auch auf Karten ohne Berg (7 Felder Reichweite, nur 2 Lieferungen je Sekunde).
+- **Passt ein Bausatz nicht, kommt Gold:** Kann die Karte ein Gebäude nicht bauen oder ein Gut nicht nutzen, bekommst du seinen Wert in Gold. Die Wahl zeigt das vorher („+135 Gold statt Schmelze, Zeche“).
+- Gasbohrung, Flakwerk und Flak aus einem Bausatz kommen wie immer erst mit ihrer Lektion (nach Welle 2 oder 3).
+
 ## v0.177.0 – 2026-12-05 · Ende-Bildschirm mit Bühne
 - **Sieg oder Niederlage auf einen Blick:** Oben im Ende-Fenster steht jetzt eine Bühne mit dem Bild des Kapitels. Bei einem Sieg leuchtet sie, der Titel ist Messing. Bei einer Niederlage wird das Bild grau, darunter liegt eine rote Linie.
 - **Die Sterne rasten ein:** Rechts auf der Bühne stehen die Stern-Plätze „Sieg“, „Leben“ und „Herausforderung“. Gewonnene Sterne rasten nacheinander mit Funken ein, neue tragen „neu“. Verfehlte Sterne bleiben leer. Tippe auf einen Stern, dann steht darunter, wofür er zählt. Nach einer Niederlage zeigen die leeren Plätze, welche Sterne die Karte noch hat.
