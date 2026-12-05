@@ -11,22 +11,26 @@ import { waysOn } from './sim/ways.js';
 import { FACTORY_COLORS } from './way-theme.js';
 import { softPuff } from './fxview.js';
 import { biomeOf } from './theme.js';
+import { HALL_SPOTS } from './hallview.js';
 
 const F = CONFIG.ways.factory;
 const TAU = Math.PI * 2;
 
 // Light and smoke point per building type, as fractions of the building box (same layout as render.js shapes).
 // smoke: null = no smoke (raw-material site or no chimney). lab: light in the flask colour.
+// ART I1 (05.12.): every processing hall has its light on the front feature and its smoke at the right chimney.
+const HALL = { light: HALL_SPOTS.light, smoke: HALL_SPOTS.smoke };
 export const FACTORY_SPOTS = {
   sawmill: { light: [0.8, 0.3], smoke: null },
-  boltshop: { light: [0.22, 0.36], smoke: [0.24, 0.04] },
-  smelter: { light: [0.72, 0.36], smoke: [0.72, 0.02] },
-  foundry: { light: [0.4, 0.45], smoke: [0.26, 0.04] },
-  refinery: { light: [0.32, 0.42], smoke: [0.67, 0.08] },
-  winder: { light: [0.5, 0.28], smoke: null },
+  boltshop: HALL,
+  smelter: HALL,
+  foundry: HALL,
+  refinery: HALL,
+  winder: HALL,
+  acidworks: HALL,
+  flakworks: HALL,
   lab: { light: [0.5, 0.62], smoke: null, lab: true },
 };
-
 /**
  * Light of one building at this moment (pure). Returns null for buildings without a light.
  * { on: false } while it waits, is paused, offline or worked out; otherwise { on: true, alpha } with alpha rising from

@@ -4,6 +4,7 @@ import { dailyPanel } from './daily-ui.js';
 import { GAME, CONFIG } from './config.js';
 import { toastShift, toastFitsAbove, bottomRoom } from './dodge.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './render.js';
+import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
 import { THEME } from './theme.js';
 import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
@@ -803,9 +804,11 @@ export function createUI(root, handlers) {
       const d = CONFIG.buildings[type];
       const cost = el('span', { class: 'cost' }, String(d.cost));
       const lim = el('span', { class: 'blim hidden' }); // QA 2026-12-01: challenge limit "4 / 4 ★"
+      const strip = el('i', { class: 'chain-strip hidden' }); // ART I2: chain colour under the icon
       // QA 2026-12-03: a building research opened during the match carries a green dot until the first tap.
       const btn = el('button', { class: 'build-btn', 'data-tab': tab.id, onclick: () => { btn.classList.remove('fresh'); handlers.onTool(type); } },
-        iconCanvas(type), el('span', { class: 'name' }, d.short), cost, lim, el('i', { class: 'bdot' }));
+        iconCanvas(type), strip, el('span', { class: 'name' }, d.short), cost, lim, el('i', { class: 'bdot' }));
+      btn._strip = strip;
       btn._cost = cost;
       btn._lim = lim;
       buildButtons.set(type, btn);
@@ -2731,6 +2734,10 @@ export function createUI(root, handlers) {
         for (const [type, btn] of buildButtons) {
           // SL-021 + QA 2026-12-03: buildings the map does not offer or research has not opened are not on the bar.
           btn.classList.toggle('absent', !shown.has(type));
+          // ART I2: chain strip – only chains whose tower this map offers
+          const chains = chainsOf(null, type).filter((l) => !available || available.has(TOWER_OF_CHAIN[l]));
+          btn._strip.style.background = stripCss(chains);
+          btn._strip.classList.toggle('hidden', !chains.length);
           if (first) btn.classList.remove('fresh');
           else if (fresh.has(type)) btn.classList.add('fresh');
         }

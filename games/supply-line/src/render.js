@@ -4,6 +4,7 @@ import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, draw
 import { createWeather } from './weatherview.js';
 import { createNetLight } from './netlight.js';
 import { drawRingNode, nodeLook, isRingNode } from './nodeview.js';
+import { drawHall, hallFeature, hallKind, chainsOf, drawChainDot, CHAIN_OF_TOWER, HALL_SPOTS, rawKind, drawRawPlate, liftL } from './hallview.js';
 import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
 import { drawAirway } from './airview.js';
@@ -61,6 +62,7 @@ function gear(ctx, x, y, r, teeth, color, rot = 0) {
 }
 
 function roundBox(ctx, x, y, w, h, r, fill, stroke) {
+  if (skipBody) { skipBody = false; return; } // ART I1: a raw site keeps its feature on the plate, not its old body
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ctx.fillStyle = fill;
@@ -103,6 +105,10 @@ let socketLamp = THEME.biomes.coal.light.glow;
 let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's biome
 let flakKick = 0; // ART B3.5: barrel recoil of the flak being drawn, 0..1 (set by drawBuildings)
 const ICON_NODE = { on: true, glowA: THEME.role.node.glowA, level: 1 };
+const PLATE_ICON = liftL(THEME.biomes.coal.ground, THEME.role.raw.lift);
+let plateFill = PLATE_ICON; // ART I1: raw plate = biome ground + 8 L* (set per frame in draw())
+let skipBody = false; // ART I1: the next roundBox (old body of a raw site) is skipped
+let chainMap = null; // ART I2: map id whose chains count (set per frame in draw())
 let nodeNow = ICON_NODE; // ART I3: look of the ring node being drawn (set by drawBuildings)
 let snowEdge = null; // ART B3.3: winter snow edge on buildings (set only while the map's buildings are drawn)
 
@@ -211,6 +217,19 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
   const cx = x + s / 2;
   const cy = y + s / 2;
   const R = THEME.radius * (s / 48);
+  skipBody = false;
+  if (rawKind(type)) {
+    // ART I1/I2: flat plate (ground + 8 L*) with the chain band; the feature on top is the old shape without its body
+    drawRawPlate(ctx, x, y, s, b ? plateFill : PLATE_ICON, chainsOf(b ? chainMap : null, type), !b || !!b.working);
+    skipBody = true;
+  }
+  if (hallKind(type)) {
+    // ART I1/I2: a hall with a saw-tooth roof in the chain colour; the colour sinks while the factory stands still
+    const lit = !b || (b.working && b.status === 'working');
+    const glow = b && b.working ? 0.75 + Math.sin(time * 3) * 0.25 : 0.35;
+    drawHall(ctx, x, y, s, chainsOf(b ? chainMap : null, type), lit, THEME.edgeLight.color, hallFeature(type, glow));
+    return;
+  }
   switch (type) {
     case 'hq': {
       // SL-020: the HQ reads as the centre – a factory hall with a saw-tooth roof, two chimneys,
@@ -270,36 +289,6 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       gear(ctx, cx, cy + s * 0.05, s * 0.27, 12, THEME.steelLight, spin);
       ctx.fillStyle = THEME.buildings.wood;
       ctx.beginPath(); ctx.arc(cx, cy + s * 0.05, s * 0.07, 0, TAU); ctx.fill();
-      break;
-    }
-    case 'boltshop': {
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, THEME.steel, THEME.outline);
-      chimney(ctx, x + s * 0.18, y + m * 0.6, s);
-      // anvil (ART.md: Werkstatt = Amboss)
-      ctx.fillStyle = THEME.brass;
-      ctx.beginPath();
-      ctx.moveTo(x + s * 0.24, y + s * 0.42);
-      ctx.lineTo(x + s * 0.78, y + s * 0.42);
-      ctx.lineTo(x + s * 0.7, y + s * 0.52);
-      ctx.lineTo(x + s * 0.6, y + s * 0.52);
-      ctx.lineTo(x + s * 0.6, y + s * 0.64);
-      ctx.lineTo(x + s * 0.7, y + s * 0.72);
-      ctx.lineTo(x + s * 0.3, y + s * 0.72);
-      ctx.lineTo(x + s * 0.4, y + s * 0.64);
-      ctx.lineTo(x + s * 0.4, y + s * 0.52);
-      ctx.lineTo(x + s * 0.32, y + s * 0.52);
-      ctx.closePath();
-      ctx.fill();
-      // hammer tapping while working
-      const tap = b && b.working ? Math.abs(Math.sin(time * 5)) : 0.6;
-      ctx.strokeStyle = THEME.steelLight;
-      ctx.lineWidth = s * 0.05;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x + s * 0.62, y + s * (0.2 + tap * 0.08));
-      ctx.lineTo(x + s * 0.46, y + s * (0.32 + tap * 0.06));
-      ctx.stroke();
-      ctx.lineCap = 'butt';
       break;
     }
     case 'crossbow': {
@@ -445,42 +434,6 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       for (const [ox, oy] of [[0.25, 0.74], [0.36, 0.7], [0.42, 0.77]]) { ctx.beginPath(); ctx.arc(x + s * ox, y + s * oy, s * 0.035, 0, TAU); ctx.fill(); }
       break;
     }
-    case 'smelter': {
-      // brick furnace with a chimney and a glowing mouth (ART.md: Schornstein mit Glut)
-      roundBox(ctx, x + m, y + m * 2.5, s - 2 * m, s - 3.5 * m, R, THEME.buildings.brick, THEME.outline);
-      ctx.fillStyle = THEME.steelDark;
-      ctx.fillRect(x + s * 0.64, y + m * 0.3, s * 0.16, s * 0.3);
-      const glow = b && b.working ? 0.75 + Math.sin(time * 3) * 0.25 : 0.35;
-      ctx.save();
-      ctx.globalAlpha *= glow;
-      ctx.fillStyle = THEME.buildings.glow;
-      ctx.beginPath(); ctx.arc(cx - s * 0.06, y + s * 0.66, s * 0.17, Math.PI, 0); ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle = THEME.outline;
-      ctx.lineWidth = s * 0.025;
-      ctx.beginPath(); ctx.moveTo(x + m, y + s * 0.45); ctx.lineTo(x + s - m, y + s * 0.45); ctx.stroke();
-      break;
-    }
-    case 'foundry': {
-      // casting hall with a tilted ladle and a grenade on the floor
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, THEME.buildings.cast, THEME.outline);
-      chimney(ctx, x + s * 0.2, y + m * 0.6, s);
-      const tilt = b && b.working ? 0.25 + Math.sin(time * 1.5) * 0.2 : 0.1;
-      ctx.save();
-      ctx.translate(x + s * 0.4, y + s * 0.42);
-      ctx.rotate(tilt);
-      ctx.fillStyle = THEME.steelLight;
-      ctx.beginPath(); ctx.arc(0, 0, s * 0.13, 0, Math.PI); ctx.fill();
-      ctx.fillStyle = THEME.buildings.glow;
-      ctx.fillRect(-s * 0.11, -s * 0.02, s * 0.22, s * 0.04);
-      ctx.restore();
-      ctx.fillStyle = THEME.goods.grenades;
-      ctx.beginPath(); ctx.arc(x + s * 0.68, y + s * 0.66, s * 0.12, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.steelLight; ctx.lineWidth = s * 0.02; ctx.stroke();
-      ctx.fillStyle = THEME.brass;
-      ctx.fillRect(x + s * 0.64, y + s * 0.5, s * 0.08, s * 0.06);
-      break;
-    }
     case 'mortar': {
       // squat round base, short fat tube seen from above, tilted towards the target
       const ups = b?.ups ?? [0, 0];
@@ -567,23 +520,6 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.beginPath(); ctx.arc(x + s * 0.78, y + s * 0.5, s * 0.07, 0, TAU); ctx.fill(); ctx.stroke();
       break;
     }
-    case 'refinery': {
-      // two round tanks and a thin column with a small flame on top
-      roundBox(ctx, x + m, y + s * 0.62, s - 2 * m, s * 0.26, R * 0.6, THEME.steelDark, THEME.outline);
-      ctx.fillStyle = THEME.buildings.tank;
-      ctx.beginPath(); ctx.arc(x + s * 0.32, y + s * 0.58, s * 0.17, 0, TAU); ctx.fill();
-      ctx.fillStyle = THEME.goods.fireoil;
-      ctx.beginPath(); ctx.arc(x + s * 0.32, y + s * 0.58, s * 0.08, 0, TAU); ctx.fill();
-      ctx.fillStyle = THEME.steel;
-      ctx.fillRect(x + s * 0.6, y + s * 0.18, s * 0.14, s * 0.5);
-      const flick = b && b.working ? 0.8 + Math.sin(time * 9) * 0.2 : 0.5;
-      ctx.fillStyle = THEME.fire;
-      ctx.beginPath();
-      ctx.moveTo(x + s * 0.6, y + s * 0.18);
-      ctx.quadraticCurveTo(x + s * 0.67, y + s * (0.18 - 0.14 * flick), x + s * 0.74, y + s * 0.18);
-      ctx.fill();
-      break;
-    }
     case 'flamer': {
       // round base, fuel tank on the back, short nozzle towards the target
       const a = aim ?? (b ? b.aim : -Math.PI / 2);
@@ -652,23 +588,6 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
         const py = y + s * oy;
         ctx.beginPath(); ctx.moveTo(px, py - s * 0.07); ctx.lineTo(px + s * 0.05, py); ctx.lineTo(px, py + s * 0.07); ctx.lineTo(px - s * 0.05, py); ctx.fill();
       }
-      break;
-    }
-    case 'winder': {
-      // hall with a spool that turns while working
-      roundBox(ctx, x + m, y + m * 2, s - 2 * m, s - 3 * m, R, THEME.steel, THEME.outline);
-      const turn = b && b.working ? time * 3 : 0;
-      ctx.fillStyle = THEME.buildings.coil;
-      ctx.fillRect(x + s * 0.3, y + s * 0.36, s * 0.4, s * 0.32);
-      ctx.strokeStyle = THEME.copperDark;
-      ctx.lineWidth = s * 0.025;
-      for (let i = 0; i < 4; i++) {
-        const yy = y + s * (0.4 + ((i * 0.08 + turn * 0.05) % 0.28));
-        ctx.beginPath(); ctx.moveTo(x + s * 0.3, yy); ctx.lineTo(x + s * 0.7, yy + s * 0.03); ctx.stroke();
-      }
-      ctx.fillStyle = THEME.steelDark;
-      ctx.fillRect(x + s * 0.24, y + s * 0.32, s * 0.06, s * 0.4);
-      ctx.fillRect(x + s * 0.7, y + s * 0.32, s * 0.06, s * 0.4);
       break;
     }
     case 'tesla': {
@@ -752,37 +671,6 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       }
       break;
     }
-    case 'acidworks': {
-      // Chain E: low hall with a chimney and a tall dark-glass vat; the acid level shows the stock, bubbles rise
-      // while it works (salt + coal → acid).
-      roundBox(ctx, x + m, y + s * 0.4, s - 2 * m, s * 0.48, R, THEME.steelDark, THEME.outline);
-      chimney(ctx, x + s * 0.18, y + s * 0.16, s);
-      ctx.fillStyle = THEME.goods.salt;
-      ctx.fillRect(x + s * 0.16, y + s * 0.56, s * 0.1, s * 0.1);
-      ctx.fillStyle = THEME.goods.coal;
-      ctx.fillRect(x + s * 0.3, y + s * 0.56, s * 0.1, s * 0.1);
-      const vx = x + s * 0.5;
-      const vy = y + s * 0.12;
-      const vw = s * 0.32;
-      const vh = s * 0.72;
-      ctx.fillStyle = THEME.buildings.vat;
-      ctx.beginPath(); ctx.roundRect(vx, vy, vw, vh, vw / 2); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = Math.max(1, s * 0.03); ctx.stroke();
-      const level = b ? Math.min(1, (b.output?.acid ?? 0) / (CONFIG.buildings.acidworks.outCap || 1)) : 0.6;
-      const lh = (vh - s * 0.1) * (0.25 + 0.75 * level);
-      ctx.fillStyle = THEME.goods.acid;
-      ctx.beginPath(); ctx.roundRect(vx + s * 0.05, vy + vh - s * 0.05 - lh, vw - s * 0.1, lh, (vw - s * 0.1) / 2); ctx.fill();
-      if (b && b.working) {
-        ctx.fillStyle = THEME.buildings.vat;
-        for (let i = 0; i < 3; i++) {
-          const k = (time * CONFIG.anim.acid.bubbles + i / 3) % 1;
-          ctx.beginPath(); ctx.arc(vx + vw * (0.35 + 0.15 * i), vy + vh - s * 0.08 - k * lh * 0.8, s * 0.025, 0, TAU); ctx.fill();
-        }
-      }
-      ctx.fillStyle = THEME.brass;
-      for (const fy of [0.3, 0.62]) ctx.fillRect(vx - s * 0.02, vy + vh * fy, vw + s * 0.04, s * 0.03);
-      break;
-    }
     case 'gaswell': {
       // Chain F: a small derrick by the ice – dark base, steel A-frame, a pale blue gas tank (fill = stock) and a cold
       // flare on top while the well works.
@@ -808,29 +696,6 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
         ctx.beginPath();
         ctx.moveTo(x + s * 0.31, y + s * 0.14); ctx.quadraticCurveTo(x + s * 0.36, y + s * (0.14 - 0.12 * flick), x + s * 0.41, y + s * 0.14);
         ctx.closePath(); ctx.fill();
-      }
-      break;
-    }
-    case 'flakworks': {
-      // Chain F: low hall with a chimney, a gas pipe and a rack of olive flak shells (one shell per 3 in stock).
-      roundBox(ctx, x + m, y + s * 0.38, s - 2 * m, s * 0.5, R, THEME.steelDark, THEME.outline);
-      chimney(ctx, x + s * 0.16, y + s * 0.14, s);
-      ctx.fillStyle = THEME.goods.gas;
-      ctx.beginPath(); ctx.arc(x + s * 0.24, y + s * 0.62, s * 0.07, 0, TAU); ctx.fill();
-      ctx.fillStyle = THEME.goods.iron;
-      ctx.fillRect(x + s * 0.17, y + s * 0.74, s * 0.14, s * 0.07);
-      const shells = b ? Math.min(4, Math.ceil((b.output?.flak ?? 0) / 3)) : 3;
-      for (let i = 0; i < 4; i++) {
-        const sx = x + s * (0.42 + i * 0.12);
-        ctx.fillStyle = i < shells ? THEME.goods.flak : THEME.steel;
-        ctx.beginPath(); ctx.roundRect(sx, y + s * 0.5, s * 0.08, s * 0.28, s * 0.04); ctx.fill();
-        if (i < shells) { ctx.fillStyle = THEME.brass; ctx.fillRect(sx, y + s * 0.7, s * 0.08, s * 0.03); }
-      }
-      if (b && b.working) {
-        ctx.fillStyle = THEME.buildings.glow;
-        ctx.globalAlpha *= 0.6;
-        ctx.fillRect(x + s * 0.42, y + s * 0.44, s * 0.44, s * 0.03);
-        ctx.globalAlpha /= 0.6;
       }
       break;
     }
@@ -2221,6 +2086,10 @@ export function createRenderer(canvas) {
         const N = THEME.role.node;
         ctx.arc(x + s * (0.5 + N.shadowOff), y + s * (0.5 + N.shadowOff), s * N.shadowR, 0, TAU);
       } else if (d.tower) ctx.ellipse(x + s * 0.55, y + s * 0.6, s * 0.42, s * 0.38, 0, 0, TAU);
+      else if (rawKind(b.type)) { // ART I1: a flat plate casts a low shadow (0.04)
+        const P = THEME.role.raw;
+        ctx.roundRect(x + s * ((1 - P.plate) / 2 + P.shadowOff), y + s * ((1 - P.plate) / 2 + P.shadowOff), s * P.plate, s * P.plate, s * P.radius);
+      }
       else ctx.roundRect(x + s * 0.1, y + s * 0.14, s * 0.92, s * 0.92, THEME.radius * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
@@ -2236,6 +2105,7 @@ export function createRenderer(canvas) {
       } else {
         drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
       }
+      if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
       if (age < A.buildGrow * 3) {
         const p = age / (A.buildGrow * 3);
@@ -2268,7 +2138,8 @@ export function createRenderer(canvas) {
       // Production steam, every few seconds
       if (b.working) {
         const ph = (time * 0.5 + b.id * 0.37) % 1;
-        puff(x + s * 0.24, y + s * (0.05 - ph * 0.3), s * (0.08 + ph * 0.08), 0.45 * (1 - ph));
+        const [sx, sy] = hallKind(b.type) ? HALL_SPOTS.smoke : [0.24, 0.05]; // ART I1: halls smoke from the right chimney
+        puff(x + s * sx, y + s * (sy - ph * 0.3), s * (0.08 + ph * 0.08), 0.45 * (1 - ph));
       }
 
       if (d.tower) {
@@ -2301,7 +2172,10 @@ export function createRenderer(canvas) {
         let out = 0;
         for (const g in b.output) out += b.output[g];
         // Art 2026-12-02: „Lager voll“ needs no action – the store bar turns brass instead of a chip.
-        bar(x + 6, y + s - 7, s - 12, 4, out / d.outCap, b.status === 'outputFull' ? THEME.brass : THEME.steam);
+        // ART I1: on a raw plate the stock bar sits above the chain band (the band stays visible)
+        const P = THEME.role.raw;
+        const by = rawKind(b.type) ? y + s * ((1 + P.plate) / 2 - P.band) - 6 : y + s - 7;
+        bar(x + 6, by, s - 12, 4, out / d.outCap, b.status === 'outputFull' ? THEME.brass : THEME.steam);
       }
 
       const mark = statusMark(b);
@@ -2938,6 +2812,8 @@ export function createRenderer(canvas) {
     const map = getMap(state.mapId);
     const time = view.time ?? 0;
     socketLamp = biomeOf(map.biome).light.glow;
+    chainMap = state.mapId;
+    plateFill = liftL(biomeOf(map.biome).ground, THEME.role.raw.lift);
     smokeCol = biomeOf(map.biome).smoke;
     const now = view.now ?? 0;
     const dt = Math.min(0.1, Math.max(0, now - lastNow));

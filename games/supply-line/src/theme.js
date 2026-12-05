@@ -336,7 +336,19 @@ THEME.role = {
     ring2R: 0.38, ring2W: 1.5 / 48, ring2A: 0.7, glow2R: 0.425, rivet: '#f1ede4', rivetR: 0.025,
     symbolR: 0.15, topLampR: 0.05, shadowR: 0.33, shadowOff: 0.04,
   },
+  // I1 Werkhalle (processing): body 0.84 × 0.64 flush with the tile bottom, saw-tooth roof 3 × 0.28 wide, 0.12 high
+  // (steep side right, teeth in the chain colour), chimney 0.10 × 0.22 at the right corner, feature Ø ≤ 0.34 on the front.
+  hall: { body: '#2f353b', w: 0.84, h: 0.64, tooth: 0.12, chimneyW: 0.10, chimneyH: 0.22, feature: 0.34,
+    chainA: 0.85, idleA: 0.45, roof: '#252a2f' },
+  // I1 Rohstoff: a flat plate 0.80 × 0.80 (radius 0.08), the field pattern stays visible at the edge; chain band
+  // 0.06 high at its lower edge.
+  raw: { plate: 0.80, radius: 0.08, lift: 8, band: 0.06, bandA: 0.70, rim: '#1a1f1c', shadowOff: 0.04 },
+  // I2 chain dot on the tower socket (bottom left), Ø 0.12, 1 px outline.
+  dot: { r: 0.06, rim: '#1a1f1c', at: 0.36 },
 };
+// ART I2 Kettenfarbe (Art 05.12.): one chain = one colour, from its good (B and D use a lighter substitute).
+// Measured CIELAB ΔE ≥ 20 to each other and to brass. Never on ways, carriers, nodes or the HQ.
+THEME.chain = { A: '#d9b98a', B: '#b8bcc4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e' };
 
 THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };
 
@@ -348,6 +360,7 @@ export function applyTheme(el) {
     danger: THEME.danger, gold: THEME.gold, research: THEME.research, field: THEME.field, font: THEME.font,
     ...THEME.css,
   };
+  for (const [k, v] of Object.entries(THEME.chain)) vars[`chain-${k.toLowerCase()}`] = v; // ART I2: --chain-a … --chain-f
   for (const [k, v] of Object.entries(vars)) el.style.setProperty(`--${k}`, v);
 }
 

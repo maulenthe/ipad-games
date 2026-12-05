@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.157.0 – 2026-12-05 · Werkhallen, Rohstoff-Platten und Kettenfarben
+- **Jede Rolle hat ihre Form (Art Bible I1):** Verarbeitung (Werkstatt, Schmelze, Gießerei, Raffinerie, Säurewerk, Flakwerk, Wickelei) ist jetzt eine flache Werkhalle mit Sheddach und Schornstein rechts, das Merkmal (Amboss, Glut, Gussform, Tank, Kolben, Granatring, Spule) sitzt auf der Front. Rohstoffe (Sägewerk, Minen, Zeche, Pumpe, Saline, Gasbohrung) stehen auf einer flachen Platte, das Feld-Muster bleibt am Rand sichtbar. Netz = Ring, Verarbeitung = Halle, Rohstoff = Platte, Turm = Sockel: Du erkennst die Rolle am Umriss.
+- **Kettenfarbe (I2):** Jede Kette hat eine Farbe wie eine Linie im Liniennetz – A Bolzen hell, B Eisen grau, C Brandöl orange, D Funke blau, E Säure grün, F Schrapnell oliv. Die Sheddach-Zähne einer Halle, das Band unter einer Rohstoff-Platte und ein Punkt unten links am Turmsockel zeigen, was zusammengehört. Dient ein Gebäude mehreren Ketten (Schmelze für Mörser und Flak), teilt sich die Farbe. Es zählen nur Ketten, die die Karte anbietet.
+- Steht eine Fabrik still, wird ihre Kettenfarbe matt. So siehst du eine ruhende Kette auf einen Blick.
+- In der Bauleiste steht unter jedem Gebäude ein Strich in seiner Kettenfarbe.
+
 ## v0.156.0 – 2026-12-05 · Jedes Depot ist eine Lampe
 - **Depot als Lampe (Art Bible I3):** Depots sind keine dunklen Kacheln mit Speichenrad mehr. Ein Depot ist jetzt ein Messing-Ring mit einer Lampe in der Lichtfarbe des Kapitels (warm in Kapitel I und III, kühl in Kapitel II). So zählst du deine Depots auf einen Blick, und das Netz liest sich wie ein Linienplan mit Haltestellen.
 - **Lampe aus = kein Weg zum HQ:** Ist ein Depot abgeschnitten (Eisgang, gekappter Weg, Abriss in der Kette) oder von einem Sappeur lahmgelegt, geht seine Lampe aus und der Ring wird matt. Du siehst ohne Hinweis, welche Depots ausgefallen sind.

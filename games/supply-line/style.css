@@ -248,6 +248,8 @@ textarea {
 .build-btn.at-limit { border-color: var(--danger); }
 /* QA 2026-12-03: locked buildings are not on the bar; one opened by research during the match carries the
    same dot as a fresh tab (top left) until the first tap. */
+.build-btn .chain-strip { display: block; width: 26px; height: 3px; border-radius: 2px; margin: -2px 0 -3px; flex: none; }
+.build-btn .chain-strip.hidden { display: none; }
 .build-btn .bdot { display: none; position: absolute; top: 6px; left: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--research); pointer-events: none; }
 .build-btn.fresh .bdot { display: block; }
 
