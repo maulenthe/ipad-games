@@ -355,7 +355,7 @@ Ebenen wie A (6 Schatten, 7 Gebäude). Kantenlicht A2 gilt für jede neue Kontur
 - **Grenze:** Liegen Scheine übereinander, addieren sie sich höchstens bis @ 0,30 (sonst wird ein dichter Knoten zur Lichtfläche). Die Lampe ist nie heller als Güter und Gegner (A1: L* höchstens 85 bei Zoom 1).
 - **Prüfung I3:** Polarnacht W12 Zoom 1: Man zählt die Depots in 3 s, ohne die Netz-Ansicht zu öffnen. Nach dem Eisbruch sieht man ohne Hinweis, welche Depots ausgegangen sind.
 
-**Reihenfolge für den Lead:** I3 (Depot als Lampe) → I2 (Kettenfarbe, zuerst nur Sheddach und Kettenpunkt) → I1 (Rohstoff-Platte, Werkhalle). Je Schritt ein Screenshot Polarnacht W12. Zielbild: `assets/ref-buildings-roles.png`; bei Widerspruch gilt der Text.
+**Reihenfolge für den Lead:** I3 (Depot als Lampe) → I2 (Kettenfarbe, zuerst nur Sheddach und Kettenpunkt) → I1 (Rohstoff-Platte, Werkhalle). Je Schritt ein Screenshot Polarnacht W12. Zielbild: `assets/ref-buildings-roles.png` (05.12.). Gut getroffen: Lampe an und aus, Gleis endet am Ring, Sheddach in Kettenfarbe, Rohstoff-Band. Abweichend: Hallen und Türme in Schrägansicht (im Spiel Draufsicht nach Tabelle), Kettenpunkt mittig statt unten links, Blau dunkler als `#5fb0f0`, Depot II fehlt. Bei Widerspruch gilt der Text.
 
 ## Palette (`src/theme.js`)
 
