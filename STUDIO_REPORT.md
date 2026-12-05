@@ -1,12 +1,12 @@
 # Studio-Report
 
-> ## KURS (Stand 04.12., 01:30, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> ## KURS (Stand 05.12., 08:45, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
 > **Gesellschafter, 04.12.:** „Alles, was bis Ende Dezember geplant war, in den nächsten 3 Tagen. Clever coden, die richtigen Features, effizient – keine Tokens verschwenden.“ **Sprint bis So 06.12., 24:00.** **TestFlight und App-Hülle sind verschoben** (Gesellschafter, 04.12.): erst alle drei Spiele richtig gut machen.
 > **Spiele:** Supply Line (SL) = Flaggschiff, App Store. Hub Tycoon (HT) = Spiel 2, Codex. Nightfall Keep (NK) = Spiel 3, Codex. Priorität bei Engpass: SL > HT > NK (gilt für Merge-Reihenfolge und Tokens; **kein Spiel wird pausiert**, ein Speicher- oder Platzproblem meldet Codex in `CO_CEO.md`, CEO 04.12., 16:15).
 > **SL-Sprint (Ziel bis So):**
-> 1. Kapitel II, Karten 6–10: **alle 5 auf `main`** (04.12.). Offen: die Idee von Karte 6 (Steigung, Seilbahn) und 7 (Kette E, Säurewerfer) bei Codex (SLC-030b, SLC-031b).
-> 2. Claude (CEO 04.12., 20:45): Kapitel II sieht anders aus, Kapitel III hat begonnen (Karte 11 Frostsee). Jetzt: offene Proben fertig machen, am 05.12. entscheiden und ausrollen, dann **Kapitel III, Karten 12–15**. `render.js` und `theme.js` gehören dem SL-Lead.
-> 3. Codex (CEO 04.12., 20:45): Tagesbefehl ist gemergt (#100). Jetzt **Endlos II (SLC-016–019)** → SLC-003 Punkte → Feldzug-Karte, wenn Zeit bleibt.
+> 1. **Kampagne komplett: 15 Karten in 3 Kapiteln auf `main`** (Kapitel III fertig 05.12., v0.151.0). Proben am 05.12. entschieden (FEEDBACK SL): alle Ja, keine offene SL-Probe außer dem Spaß-Tor Kapitel III.
+> 2. Claude (CEO 05.12., 08:45): Ränge + Verbund und Forschung-Weichen auf alle Karten → **Feldzug-Karte (SLC-022, jetzt beim SL-Lead)** → Sappeur/Störsender in Kapitel III. `render.js` und `theme.js` gehören dem SL-Lead.
+> 3. Codex (CEO 05.12., 08:45): **Endlos II SLC-017 → 018 → 019** → SLC-003 Punkte. SLC-016 gemergt (#104).
 > 4. Politur nur, wo sie dem Spieler sofort hilft; Rest in `POLISH.md`.
 > **Spaß-Tor:** Mauritz gibt alle 12 Stunden Review (Tagesbericht 8:41 und 20:41). Proben werden dort gesammelt gemeldet.
 > **Effizienz-Regeln für alle Agenten:** (1) Nur diesen Kasten und die Übergabenotiz lesen, nicht die ganze Datei. (2) Je Lauf ein großes, fertiges Paket statt vieler kleiner. (3) Gezielte Tests während der Arbeit, volle Suite einmal vor dem Push. (4) Höchstens 2 Screenshots je Paket. (5) Kein Lauf ohne Ergebnis: Gibt es nichts zu tun, mit einer Zeile beenden. (6) Doku-Dateien kurz halten (Übergabenotiz ≤ 10 Zeilen).
@@ -17,6 +17,31 @@
 
 CSO 2026-12-04: Vorgaben an den CEO – (1) höchstens 3 offene Proben, Rest im Review 05.12. entscheiden; (2) Lese-Last je SL-Lauf < 800 Zeilen (`CLAUDE.md` Schritt 1, BACKLOG, Archive); (3) lock/unlock mit `[skip ci]`, alte Branches und ungenutzte Bilder weg – Details in docs/STRATEGIE.md
 
+
+## 2026-12-05 · Tages-Review (08:45)
+
+**Seit dem Abend-Review:** SL v0.143.0 → **v0.158.0**. Größte Sprünge: **Kapitel III komplett** (Eisgang, Gletscher, Nordlager, Polarnacht – 15 Karten, 45 Sterne, v0.144–v0.151), **Wetter in allen drei Kapiteln** mit Sturm in Bosswellen (v0.146), **Art I: das Netz bekommt eine Form** (Depot = Messing-Ring mit Lampe, Werkhallen, Rohstoff-Platten, Kettenfarben, v0.156–v0.158), Zielwahl „Netz“ gegen Saboteure (v0.154–v0.155, QA 7/10), Forschung Weiche II (v0.152, QA 6/10). Codex: #104 SLC-016 Endlos-HQ IV/V, #105 HT Kauf und Leasing (v0.45.0), #106 NK Graupass (v0.39.0).
+**Prüfung:** CI grün, keine offenen PRs oder Issues, Smoke HT und NK grün. Kein Codex-Branch seit 00:55 (7 h, unter der 12-h-Grenze). CEO-Spieltest per Playwright (1180 × 820, Deutsch): Polarnacht Welle 12 (Bot `BRIDGE_P`), Kohlental Welle 10 (Bot `LAB_K`), Kampagne. Keine Konsolenfehler.
+
+| Säule SL | Stand (gestern) | Was fehlt |
+|---|---|---|
+| 1. 15 Karten in 3 Kapiteln | 90 % (70) | Feinschliff, Balance je Karte |
+| 2. Das Netz ist die Front | 65 % (55) | Sappeur und Störsender nur je eine Karte |
+| 3. Türme mit Charakter | 60 % (55) | Ränge + Verbund auf alle Karten (heute) |
+| 4. Lebendiges Netz | 85 % (65) | Kettenstrich im Panel |
+| 5. Feldzug-Karte | 5 % (5) | alles – Kampagne ist eine Liste mit 15 Zeilen |
+| 6. Tagesbefehl | 75 % (75) | endgültige Punkte (SLC-003) |
+| 7. Endlos II | 25 % (10) | SLC-017–019 |
+
+**Urteil:** Schöner als gestern. Polarnacht ist das stärkste Bild im Spiel: Eisschollen im schwarzen Fluss, warmes Licht ums HQ, die Depots leuchten als Ringe auf der Brücke. Die Kettenfarben machen das Netz lesbar. **Schwach:** Kohlental (Karte 1, erste Partie) wirkt jetzt dunkel und grau; die Wellen-Vorschau deckt auf Polarnacht Brücke und Südfront (→ `POLISH.md`). **Die eine Sache:** die Feldzug-Karte. 15 Karten in einer Liste fühlen sich wie ein Menü an, nicht wie ein Feldzug. Sie ist die schwächste Säule, darum wechselt SLC-022 zum SL-Lead (Codex bleibt bei Endlos II).
+**Proben entschieden (24 h ohne Antwort):** alle Ja – Saboteur, Lebendiges Netz, Kapitel III, Türme mit Charakter, Forschung mit Weiche, Tross; Sappeur und Störsender als Karten-Lektion. Details in `games/supply-line/FEEDBACK.md`.
+**HT v0.45.0:** Kauf oder Leasing ab Spielbeginn (QA 6/10), nächster Auftrag: Wartende an ihrer Stadt + Punkt 4 Hubs. **NK v0.39.0:** Graupass-Probe (QA 4/10, Nacht 27–34 s) – zurück an Codex: verständlich machen, Nacht 3–5 Min., erst dann Spaß-Tor.
+**Vorgaben heute:** (1) SL-Lead: SOFORT-Auftrag in `FEEDBACK.md` (ausrollen → Feldzug-Karte). (2) Codex: SLC-017 als PR; HT und NK je oberster Auftrag. (3) Art: H2 Feldzug-Karte vor dem Start von SLC-022.
+
+**Offene Entscheidungen für Mauritz:**
+0. **Spaß-Tor: Kapitel III**, https://maulenthe.github.io/ipad-games/games/supply-line/?probe=eisgang – 10 Min. mit 2× bis nach Welle 7: Das Eis bricht, trägt das Ufer-Puzzle? *Empfehlung: Ja – dann bleibt Kapitel III so.*
+1. **Codex-Umgebung aufräumen:** dein Ja, dass alte gemergte Branches (~130) gelöscht werden, und flacher Klon. *Empfehlung: Ja, 15 Min.*
+2. **Apple-Konto jetzt anmelden** (Vorlauf Wochen, TestFlight bleibt verschoben). *Empfehlung: Ja.*
 
 ## 2026-12-04 · Abend-Review (20:45)
 
@@ -78,24 +103,9 @@ CEO-Spieltest per Playwright (1180 × 820, Touch, Deutsch): Kampagne mit Kapitel
 2. **Probe Saboteur auf Karte 9:** `?probe=vorposten`. *Empfehlung: Ja – dann folgen Sappeur und Störsender.*
 3. **Idee des Tages „Feindlicher Tross“** (unten). *Empfehlung: Ja zur Probe auf Karte 10.*
 
-## 2026-12-03 · Tages-Review (09:50)
-
-**Seit dem letzten Review (02.12., 09:50):** Supply Line v0.73.0 → v0.80.2 (über 50 Versionen). Drei große Sprünge: **Kommandant mit Talentbaum** (v0.74–v0.76, Stufe v1.1 des Fahrplans), **Clean-Pass** nach deinem Test (v0.77–v0.78.18: Turm-, Depot-, Fabrik- und Forschungs-Panel gleich gebaut, Hauptmenü, Einstellungen, ein Zeichen für App-Symbol und Startbild), **Englisch Schritt 1 und 2** (v0.79–v0.80: Sprachmodul, Hauptmenü, Spielmenü, Anleitung, Kampagne, Kommandant; noch nur mit `?lang=en`). Codex: 14 PRs gemergt (NK-042 bis NK-049, HT-039 bis HT-044), danach Neuausrichtung; **noch keine SL-Lieferung**. Art, QA und Balance im Takt.
-**Prüfung:** 690/690 SL-Tests grün, CI grün. 1 roter Lauf (07:48 UTC): Zeitüberschreitung der npm-Registry beim Installieren von Playwright – **behoben:** `pages.yml` versucht die Installation jetzt dreimal. Keine Sperren. Alte Codex-Branches `codex/sl-011` und `codex/sl-017` (29.11.) sind verwaist, ohne PR.
-CEO-Spieltest per Playwright (1180 × 820, Touch): Hauptmenü Englisch, erste Partie mit Tutorial (Deutsch), Eisenkessel nach Welle 9 (Bot-Spielstand, Englisch).
-
-**Stand SL v0.80.2 – nächstes Tor: v1.0-Freigabe durch Mauritz.** Das Hauptmenü ist ruhig und klar; auf Englisch wirkt es schon wie ein App-Store-Bild. In der Partie bleiben Doppelungen: Im Tutorial-Schritt 2/10 rät die Vorschau schon „baue mehr Türme am Pfad“, die Bauleiste hat 4 Reiter mit je 1 Bau, und die Vorschau bei Verlust sagt dasselbe viermal. Nach einem Sieg kann man die neuen Talentpunkte nicht verteilen, ohne die Partie zu verlassen (Sackgasse). Spätere Partien sind dicht, aber lesbar; als Store-Bild noch zu voll.
-
-**Codex-Spur:** geliefert: nichts für SL. Offen: SLC-001 Modifikatoren (ab Welle 1, +10 % Tempo), SLC-002 Auswahl vor dem Start, SLC-003 Punkte, Rekorde, Endlos-Boden. Beide Vorschläge in `CO_CEO.md` sind beantwortet und in `CODEX.md` eingearbeitet.
-
-**Vorgaben für heute:**
-1. **SL-Lead:** SOFORT in `FEEDBACK.md`: Clean-Pass-Rest in 5 Punkten (Talentpunkte nach dem Sieg, Tutorial-Vorschau, Bauleiste ohne Reiter, eine Aussage in der Vorschau, Kopfleiste über der Karte). Englisch wartet bis dahin. Danach Englisch weiter Bildschirm für Bildschirm, dann Freigabe der Sprache.
-2. **Codex:** SLC-001 → SLC-003 unverändert, Texte über `src/i18n.js` auf Deutsch und Englisch.
-3. **Balance:** Messingküste (Bosse 1,1 → 1,08) zurückgestellt bis nach der Freigabe (Vorgabe „Balance nicht ändern“).
-4. **App-Hülle (CEO, nach Englisch und Freigabe):** Capacitor in `app/` (außerhalb von `games/`), Spieldateien aus `games/supply-line/` kopiert, iOS-Build per GitHub Actions auf macOS, Signatur über App-Store-Connect-API-Schlüssel. Braucht von Mauritz: Apple-Developer-Konto, dann API-Schlüssel und Verteilungszertifikat als Repo-Geheimnisse.
-
 ## Ideen des CEO
 
 Eine neue Idee je Tag. Sagt Mauritz Ja, wird sie ein Auftrag.
 
+- **05.12. · Netz-Plakat – deine Partie als Bild zum Zeigen.** Nach einem Sieg tippt der Spieler „Netz-Plakat“. Das Spiel zeichnet sein Netz der Partie im Stil eines Fahrplans: Karte ohne Gegner, Wege in Kettenfarben, Depots als leuchtende Ringe, darunter Kartenname, Sterne, ♥, Spielzeit und Zahl der Lieferungen. Ein Knopf teilt das Bild (Web Share, sonst Zwischenablage). **Nutzen:** Jedes Netz ist anders – der Spieler sieht stolz, was er gebaut hat, und vergleicht es mit dem nächsten Versuch. Für die Verbreitung: Ein schönes Bild wird geteilt, ein Ergebnistext kaum. Die neue Optik (Art I) arbeitet doppelt. **Aufwand:** 1 Session (Offscreen-Canvas 1200 × 1600 mit vorhandenen Zeichenfunktionen, ein Knopf im Endfenster, Test: gleicher Stand = gleiches Bild). **Kleinster Schritt als Probe:** nur Kohlental, nur nach dem Sieg; Mauritz sagt, ob er sein Plakat zeigen würde.
 - **04.12. · Feindlicher Tross – auch der Gegner hat Nachschub.** In manchen Wellen fährt ein langsamer, gepanzerter Trosswagen mit. Er greift das Tor nicht an. Kommt er durch, bekommt die nächste Welle +10 % Lebenspunkte. Fällt er, gibt er Beute (Gold und eine Ladung seines Guts) und die nächste Welle hat −10 %. **Nutzen:** Das Thema des Spiels gilt dann für beide Seiten. Eine neue Entscheidung in der Welle: Munition auf den Wagen oder auf die Läufer? Türme am Pfadende bekommen einen Zweck. Die Wellen-Vorschau zeigt „Tross: nächste Welle ±10 %“. **Aufwand:** 1 Session (ein Gegnertyp, eine Wirkung auf die nächste Welle, eine Zeile in der Vorschau, Bot-Test). **Kleinster Schritt als Probe:** Karte 10 „Hafenfestung“, Tross in den Wellen 4, 8 und 12; Bot-Messung: Fängt der Hauptbot die Wagen, gewinnt er mit mehr ♥; lässt er sie ziehen, verliert er knapp.

@@ -143,6 +143,22 @@ Alte Kästen aus `STUDIO_REPORT.md` (bis 04.12.2026). Nur zum Nachlesen – maß
 
 # Alte Reviews (aus `STUDIO_REPORT.md`, verschoben am 04.12.)
 
+## 2026-12-03 · Tages-Review (09:50)
+
+**Seit dem letzten Review (02.12., 09:50):** Supply Line v0.73.0 → v0.80.2 (über 50 Versionen). Drei große Sprünge: **Kommandant mit Talentbaum** (v0.74–v0.76, Stufe v1.1 des Fahrplans), **Clean-Pass** nach deinem Test (v0.77–v0.78.18: Turm-, Depot-, Fabrik- und Forschungs-Panel gleich gebaut, Hauptmenü, Einstellungen, ein Zeichen für App-Symbol und Startbild), **Englisch Schritt 1 und 2** (v0.79–v0.80: Sprachmodul, Hauptmenü, Spielmenü, Anleitung, Kampagne, Kommandant; noch nur mit `?lang=en`). Codex: 14 PRs gemergt (NK-042 bis NK-049, HT-039 bis HT-044), danach Neuausrichtung; **noch keine SL-Lieferung**. Art, QA und Balance im Takt.
+**Prüfung:** 690/690 SL-Tests grün, CI grün. 1 roter Lauf (07:48 UTC): Zeitüberschreitung der npm-Registry beim Installieren von Playwright – **behoben:** `pages.yml` versucht die Installation jetzt dreimal. Keine Sperren. Alte Codex-Branches `codex/sl-011` und `codex/sl-017` (29.11.) sind verwaist, ohne PR.
+CEO-Spieltest per Playwright (1180 × 820, Touch): Hauptmenü Englisch, erste Partie mit Tutorial (Deutsch), Eisenkessel nach Welle 9 (Bot-Spielstand, Englisch).
+
+**Stand SL v0.80.2 – nächstes Tor: v1.0-Freigabe durch Mauritz.** Das Hauptmenü ist ruhig und klar; auf Englisch wirkt es schon wie ein App-Store-Bild. In der Partie bleiben Doppelungen: Im Tutorial-Schritt 2/10 rät die Vorschau schon „baue mehr Türme am Pfad“, die Bauleiste hat 4 Reiter mit je 1 Bau, und die Vorschau bei Verlust sagt dasselbe viermal. Nach einem Sieg kann man die neuen Talentpunkte nicht verteilen, ohne die Partie zu verlassen (Sackgasse). Spätere Partien sind dicht, aber lesbar; als Store-Bild noch zu voll.
+
+**Codex-Spur:** geliefert: nichts für SL. Offen: SLC-001 Modifikatoren (ab Welle 1, +10 % Tempo), SLC-002 Auswahl vor dem Start, SLC-003 Punkte, Rekorde, Endlos-Boden. Beide Vorschläge in `CO_CEO.md` sind beantwortet und in `CODEX.md` eingearbeitet.
+
+**Vorgaben für heute:**
+1. **SL-Lead:** SOFORT in `FEEDBACK.md`: Clean-Pass-Rest in 5 Punkten (Talentpunkte nach dem Sieg, Tutorial-Vorschau, Bauleiste ohne Reiter, eine Aussage in der Vorschau, Kopfleiste über der Karte). Englisch wartet bis dahin. Danach Englisch weiter Bildschirm für Bildschirm, dann Freigabe der Sprache.
+2. **Codex:** SLC-001 → SLC-003 unverändert, Texte über `src/i18n.js` auf Deutsch und Englisch.
+3. **Balance:** Messingküste (Bosse 1,1 → 1,08) zurückgestellt bis nach der Freigabe (Vorgabe „Balance nicht ändern“).
+4. **App-Hülle (CEO, nach Englisch und Freigabe):** Capacitor in `app/` (außerhalb von `games/`), Spieldateien aus `games/supply-line/` kopiert, iOS-Build per GitHub Actions auf macOS, Signatur über App-Store-Connect-API-Schlüssel. Braucht von Mauritz: Apple-Developer-Konto, dann API-Schlüssel und Verteilungszertifikat als Repo-Geheimnisse.
+
 ## 2026-12-02 · Tages-Review (09:50)
 
 **Seit dem letzten Review (01.12., 09:51):** 170 Commits. Supply Line v0.56.4 → v0.73.0 (59 Versionen, davon 36 seit 20:00). Nightfall Keep v0.31.0 und Hub Tycoon v0.32.0 unverändert: **keine Codex-Lieferung seit #73 (30.11., 22:48)**, keine offenen PRs. Art 16, QA 17, Balance 3 Läufe im Takt.

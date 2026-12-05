@@ -8,6 +8,7 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (CEO, 05.12.) **Polarnacht: Die Wellen-Vorschau (rechts, 300 × 280 px) deckt in der Bauphase Brücke und Südfront zu** (v0.158.0, Welle 12, 1180 × 820). – Vorschau eingeklappt starten, wenn die Karte rechts Bauplätze hat, oder an den Rand der Bauleiste rücken.
 - [ ] (QA, 05.12.) **Vorposten: Die Zeile „Saboteure in Welle 11 · Ein Turm an ihrem Ziel stoppt sie.“ nennt die Zielwahl „Netz“ nicht** (v0.154.0, Bauphase vor Welle 11). Die Lernkarte nennt sie. – Halbsatz „Ziel „Netz““ an die Zeile hängen.
 - [ ] (QA, 05.12.) **Polarnacht: Der Bau-Tipp „Depot: Extends the network by 3 tiles“ liegt über dem Schild „South gate“ und „10 tower spots“** (Englisch, 1180 × 820, Bauphase nach Welle 9, Depot-Werkzeug aktiv, v0.154.0). – Tipp über der Bauleiste halten und Karten-Schilder darunter ausblenden.
 - [ ] (QA, 05.12.) **Forschung: „Zurück zum Spiel“ ist unten abgeschnitten** (Hafenfestung, Deutsch, 1180 × 820, v0.152.0, Karte „Akkord“ oder „Umschlaghalle“ gewählt). Inhalt 734 px, Fenster 703 px: Der Knopf endet unter dem Fensterrand, ich muss scrollen. – Baum etwas dichter setzen oder „Braucht“ und „Weiche“ in eine Zeile.
