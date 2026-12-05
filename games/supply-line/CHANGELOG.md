@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.182.0 – 2026-12-05 · Boss-Zeile mit Preis und Ankunft
+- **Was kostet der Boss, wann ist er da?** Jede Boss-Zeile oben zeigt jetzt unter dem Balken „♥ −10 · HQ in 3:32“: so viele Leben kostet er, wenn er durchkommt, und so lange braucht er noch bis zum Tor.
+- **Rot = kein Turm mehr am Weg:** Hat der Boss den letzten Turm hinter sich, der ihn treffen kann, wird die Zeile rot: „Kein Turm mehr am Weg · ♥ −10 · HQ in 0:40“. Jetzt lohnt sich ein Turm an seinem Restweg – auch mitten in der Welle.
+
 ## v0.181.0 – 2026-12-05 · Endlos II: Wiederholbare Forschung
 - **Forschung ohne Ende:** Im Endlos hat jeder Ast der Forschung unten einen neuen Knoten mit Doppelring. Du kannst ihn immer wieder erforschen. Jede Stufe kostet etwa ein Drittel mehr FP (120, 162, 219 …).
 - **Förderung:** Alle Betriebe arbeiten 5 % schneller, je Stufe. **Umschlag:** Träger laufen 5 % schneller, HQ und Depots schlagen 5 % mehr um, je Stufe. **Turmschaden:** Alle Türme machen 5 % mehr Schaden, je Stufe.

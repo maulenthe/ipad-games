@@ -634,11 +634,13 @@ export function createUI(root, handlers) {
     const trail = el('i', { class: 'trail' });
     const hp = el('span', { class: 'boss-hp' });
     const armor = CONFIG.enemies[b.type].armor;
+    const run = el('em', { class: 'boss-run' }); // QA-Spaß 05.12.: „♥ −10 · HQ in 0:40“, red once no tower reaches its way
     const row = el('div', { class: 'boss-row', 'data-id': String(b.id) },
       el('div', { class: 'boss-head' }, enemyIcon(b.type, 22), el('b', {}, CONFIG.enemies[b.type].name), hp,
         ...(armor ? [el('em', { class: 'boss-chip' }, t('Panzerung {n}', { n: armor }))] : [])),
-      el('span', { class: 'boss-track' }, trail, fill));
-    return { row, fill, trail, hp, key: '' };
+      el('span', { class: 'boss-track' }, trail, fill),
+      run);
+    return { row, fill, trail, hp, run, key: '', runKey: '' };
   }
   /** list: living bosses [{ id, type, frac, hp }]; gone: [{ id, fallen }] – bosses that left the map since the last call. */
   function setBoss(list, gone = []) {
@@ -656,6 +658,17 @@ export function createUI(root, handlers) {
     for (const b of list) {
       let r = bossRows.get(b.id);
       if (!r) { r = bossRow(b); bossRows.set(b.id, r); bossBar.append(r.row); }
+      if (b.leak != null) {
+        const sec = Number.isFinite(b.eta) ? Math.ceil(b.eta) : null;
+        const runKey = `${b.leak}|${sec}|${b.open}`;
+        if (runKey !== r.runKey) {
+          r.runKey = runKey;
+          const time = sec === null ? '–' : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+          r.run.textContent = b.open ? t('Kein Turm mehr am Weg · ♥ −{n} · HQ in {time}', { n: b.leak, time })
+            : t('♥ −{n} · HQ in {time}', { n: b.leak, time });
+          r.row.classList.toggle('open', !!b.open);
+        }
+      }
       const key = Math.round(b.frac * 400);
       if (key === r.key) continue;
       r.key = key;

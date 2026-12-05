@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.181.0',
+  version: '0.182.0',
 };
 
 export const CONFIG = {
@@ -50,7 +50,7 @@ export const CONFIG = {
     // E3.3: prints every `printStep` tiles (ellipse `print` tiles), fade in `printLife` s, at most `printMax` per boss;
     // steam puff every `every` s (size = radius in tiles), at most `steamMax` per boss; under `minZoom` neither.
     // E3.4: scorch mark `size` tiles for `life` s (one of the 8 scorch marks of ART F).
-    boss: { barMax: 3, fadeSeconds: 0.4, shrinkSeconds: 0.3, glideSeconds: 0.4,
+    boss: { barMax: 3, fadeSeconds: 0.4, shrinkSeconds: 0.3, glideSeconds: 0.4, runStep: 0.5, runEvery: 0.25, // route samples and check interval of bossRun (boss.js)
       dust: { ring: [0.6, 2.2], life: 0.6, alpha: 0.5, width: 4, lighten: 0.2, maxPos: 1.5 },
       pointer: { inset: 26 },
       printStep: 0.5, print: [0.14, 0.08], printLife: 4, printAlpha: 0.18, printMax: 24, minZoom: 0.6, steamMax: 2,

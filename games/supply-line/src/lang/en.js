@@ -433,6 +433,8 @@ export const EN = {
     'Erforscht ✓': 'Researched ✓',
     'Erforschen · {n} FP': 'Research · {n} RP',
     'Stufe {l} · {n} FP': 'Level {l} · {n} RP',
+    '♥ −{n} · HQ in {time}': '♥ −{n} · HQ in {time}',
+    'Kein Turm mehr am Weg · ♥ −{n} · HQ in {time}': 'No tower left on its way · ♥ −{n} · HQ in {time}',
     'Noch {n} FP': '{n} RP to go',
     'Nicht möglich': 'Not possible',
     '🔒 Gesperrt': '🔒 Locked',
