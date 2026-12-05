@@ -2,6 +2,21 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-05 – v0.152.0, Kapitel III (Karten 11–15) × Schwierigkeit, Flak, Forschung Weiche II
+
+Kampagne, Seeds 1–5 gleich, Bots aus `tests/bots-*.js` mit `spend`. ♥ = Leicht · Normal · Eisern, „N W12“ = verloren in Welle 12.
+
+| Karte · Bot | Ergebnis | Befund |
+|---|---|---|
+| alle 5: passiv | N W2–4 | passiv verliert |
+| 11 Frostsee `FLAK_F` · `CROSS_F` (ohne Flak) · 70 % | 30 · 14 · 4 / 28 · 7 · N W8 / 14 ♥ mit 1.155 Gold Rest, 25–26 Min. | Verlust nur W5–6 (−4 Läufer, −2 Luftschiffe), ab W7 kein Verlust, auch mit 10 Luftschiffen W12 und 32 Fliegern W14; 1 Flak reicht |
+| 12 Eisgang `BRIDGE_E` · ohne Kette F · `ICE_E` | 30 · 17 · 7 / – · 20 · 10 / 29 · N W12 · N W12, 22–23 Min. | Kette F kostet 3 ♥: Flak hat keinen Moment → Auftrag |
+| 13 Gletscher `ICE_G` · `CABLE_G` · `VALLEY_G` | 30 · 18 · 8 / 30 · 11 · 1 / 30 · 16 · 6, 27 Min. | drei Wege gewinnen; ohne Flak 14 ♥ (Flak lohnt) |
+| 14 Nordlager `EAST_N` · `LINK_N` · `HOME_N` · 85 % | 30 · 20 · 10 / 28 · N W13 · N W13 / N W15 · N W12 · N W12 / 1 ♥, 20–23 Min. | Hauptbot ohne Verlust, aber Kippe: hp 0,7 → 0,75 = N W14 (−18 in einer Welle); hp ist kein sauberer Hebel |
+| 15 Polarnacht `BRIDGE_P` · `ALONE_P` · `ICE_P` · 70 % | 30 · 14 · 4 / 14 · N W12 · N W12 / N W14 · N W12 · N W11 / N W13, 26–28 Min. | Finale hält; Leiter Eisern 4 · 7 · 8 · 10 · 4 ♥ (Auftakt so schwer wie Finale) |
+| Talente 15 TP (Knoten 1–3 je Ast), Eisern | 10 ♥ auf allen 5 Karten | stark, nicht nötig (wie Kapitel II) |
+| 10 Hafenfestung, Forschung: frühes Labor (Bau 12) + je 2 Weichen / `ALL_H` 1–2 Labore | 10–12 ♥, eine Variante N / 16 ♥, Weichen erst W13–15 | Weiche ändert ≤ 2 ♥; ab W10 kein Verlust, Forschung kann sich nicht auszahlen |
+
 ## 2026-12-04 – v0.112.0, Kapitel II (Karten 6, 8, 9, 10) × Schwierigkeit, Saboteur
 
 Kampagne, Seeds 1–5 gleich. ♥ = Leicht · Normal · Eisern, „N W14“ = verloren in Welle 14. Ältere Messungen vor dem 03.12. sind entfernt (Git-Verlauf).
@@ -86,17 +101,3 @@ Kein neuer Auftrag: kein neuer klarer Befund, und die Vorgabe „Balance nicht �
 | je ein Knoten, Eisenkessel | Feldbahn 10, Ersatzmagazin 9, Großer Umschlag 8, Drill 7, Volle Türme 6 ♥; Flinke Träger, Größere Magazine, Günstiger Ausbau N W14, Scharfe Augen N W12 | Bot spielt chaotisch, einzelne Knoten ändern seine Ziele |
 | alle Werte halbiert / Ersatzmagazin 3 Schuss allein | 10 · 9 · 10 ♥ / Eisen 10 ♥ | auch kleine Werte schließen die knappen Stellen |
 | alle 36 TP: passiv Kohlental / passiv Eisen / nur Nordfront | N W4 / N W4 / N W15 | Talente ersetzen den Nachschub nicht |
-
-## 2026-12-02 08:00 – v0.71.1, Kampagne Normal, Seeds 1–5 (alle gleich)
-
-| Messung (Karten: Kohlental · Messing · Kupfer · Rost · Eisen) | Ergebnis | Befund |
-|---|---|---|
-| passiv / Hauptbot + `spend` | N W3 (5,5–6,9 Min.) / S 20 · 15 · 19 · 15 · 13 ♥, 22–27 Min. | unverändert, im Ziel |
-| 2 Wartungshallen Sparbetrieb / Schnellfeuer („Wartung“ nach Labor) | – · 10 · 19 · 15 · 17 ♥ / – · 12 · 19 · 15 · 14 ♥ | lohnt nur auf Eisenkessel (SL-036 wirkt) |
-| Gleich, Forschung gratis | Messing 7 / 9 ♥ (Hallen nehmen Eisen der Granaten) · Kupfer 16 ♥ (Halle ohne Eisen) | auf Messing eine Falle |
-| Lagerhaus gratis ab Depot II / ab W1 | 20 · 16 · 19 · 15 · 13 / 20 · 16 · 13 · 14 · 13 ♥ | lohnt nie (Auftrag) |
-| Depot III gratis ab W1 | keine Änderung auf allen 5 Karten, Depots an 10–21 Wellenenden voll | lohnt nie (Auftrag) |
-| Ohne Doppelschicht / ohne Notreserve | 20 · 15 · 19 · 15 · 12 / 20 · 15 · 19 · 15 · 13 ♥ | Bots spüren beide kaum |
-| Sparmunition / Kette B gratis früh | Messing 19 · Rost 16 · Eisen 17 ♥ / Messing 19 ♥ | wichtigste Forschungen |
-| FP am Partieende (Labor ab W9–10) | 7 · 62 · 402 · 349 · 265 FP | Überschuss erst in den letzten 2 Wellen |
-
