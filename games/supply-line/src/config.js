@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.161.0',
+  version: '0.162.0',
 };
 
 export const CONFIG = {
@@ -1081,6 +1081,20 @@ export const CONFIG = {
       eisenkessel: { good: 'iron', n: 20 },
     },
     starFactor: [0, 1, 1.5, 2],
+    // Scheibe 2 (Netz-Bild): roads = lines without a delivery (chapters II and III and between chapters, view only until
+    // the deliveries roll out); pos = centre of every map inside its chapter field (0..1 across, 0..1 down).
+    roads: [['eisenkessel', 'bergpass'], ['bergpass', 'salzkueste'], ['salzkueste', 'ausgeschoepft'], ['ausgeschoepft', 'vorposten'],
+      ['salzkueste', 'vorposten'], ['ausgeschoepft', 'hafenfestung'], ['vorposten', 'hafenfestung'], ['hafenfestung', 'frostsee'],
+      ['frostsee', 'eisgang'], ['eisgang', 'gletscher'], ['frostsee', 'gletscher'], ['gletscher', 'nordlager'],
+      ['eisgang', 'nordlager'], ['nordlager', 'polarnacht']],
+    // three columns per field (0.17 / 0.5 / 0.83 = 103 px apart at 1180 × 820), so the names never touch.
+    pos: {
+      kohlental: [0.17, 0.85], messingkueste: [0.17, 0.2], kupferschlucht: [0.5, 0.02], rostfluss: [0.5, 0.78], eisenkessel: [0.83, 0.4],
+      bergpass: [0.17, 0.45], salzkueste: [0.5, 0.95], ausgeschoepft: [0.5, 0.12], vorposten: [0.83, 0.7], hafenfestung: [0.83, 0.03],
+      frostsee: [0.17, 0.15], eisgang: [0.17, 0.88], gletscher: [0.5, 0.45], nordlager: [0.83, 0.92], polarnacht: [0.83, 0.25],
+    },
+    // net height in px: share of the window height, clamped (1180 × 820: 820 × 0.36 ≈ 295).
+    view: { vh: 0.36, min: 250, max: 380 },
   },
   campaign: {
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher', 'nordlager', 'polarnacht'],
@@ -1095,10 +1109,11 @@ export const CONFIG = {
     // H1 (Art 04.12., ART.md „Kapitel in der Kampagne“): one head per chapter over its map cards. first = first map of
     // the chapter (it runs until the next chapter's first map; null = no maps yet, „Kommt bald“), image = title picture
     // in assets/ (loads when the head comes into view), biome = ground colour while the picture is missing.
+    // net = the same picture small (768 × 512 WebP, ≈ 20 kB) for the field of the campaign net (SLC-022 Scheibe 2).
     chapters: [
-      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', biome: 'coal' },
-      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', biome: 'coast' },
-      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', biome: 'winter' },
+      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', net: 'assets/chapter-1-kohlerevier-net.webp', biome: 'coal' },
+      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', net: 'assets/chapter-2-kueste-gebirge-net.webp', biome: 'coast' },
+      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', net: 'assets/chapter-3-winterfront-net.webp', biome: 'winter' },
     ],
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).

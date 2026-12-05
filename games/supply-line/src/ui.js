@@ -11,6 +11,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
+import { drawCampaignNet, netNodes } from './campaignview.js';
 import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView } from './techview.js';
@@ -30,37 +31,6 @@ const el = (tag, attrs = {}, ...children) => {
   n.append(...children);
   return n;
 };
-
-// H1 (Art 04.12.): a chapter picture loads only when its head comes into view (≈ 2 MB each) and fades in once loaded.
-// Until then (or without it) the head shows the biome ground colour with the same shade – never an empty box.
-function lazyPicture(node, src) {
-  const show = () => {
-    const img = new Image();
-    img.onload = () => { node.style.backgroundImage = `url("${src}")`; node.classList.add('in'); };
-    img.src = src;
-  };
-  if (typeof IntersectionObserver === 'undefined') { show(); return; }
-  const io = new IntersectionObserver((seen) => {
-    if (!seen.some((e) => e.isIntersecting)) return;
-    io.disconnect();
-    show();
-  });
-  io.observe(node);
-}
-
-/** H1: chapter head (not tappable): picture right, shade from the left, „KAPITEL I“, name, stars or lock line. */
-function chapterHead(h) {
-  const pic = el('span', { class: 'ch-pic', 'aria-hidden': 'true' });
-  const line = el('span', { class: 'ch-line' });
-  const head = el('div', { class: 'chapter-head', role: 'heading', 'aria-level': '3' }, pic,
-    el('span', { class: 'ch-text' },
-      el('span', { class: 'ch-no' }, t('KAPITEL {n}', { n: h.numeral })),
-      el('b', { class: 'ch-name' }, h.name),
-      line));
-  head.style.setProperty('--ch-ground', THEME.biomes?.[h.biome]?.ground ?? THEME.ground);
-  lazyPicture(pic, h.image);
-  return { head, line };
-}
 
 function iconCanvas(type, size = 40) {
   const c = el('canvas', { class: 'icon', width: size * 2, height: size * 2 });
@@ -2074,7 +2044,14 @@ export function createUI(root, handlers) {
       if (id !== pick) supply = undefined; // another map: its own default delivery
       pick = id;
       for (const c of cards) c.card.classList.toggle('active', c.m.id === id);
+      for (const n of nodes) {
+        n.btn.classList.toggle('active', n.m.id === id);
+        n.btn.setAttribute('aria-pressed', String(n.m.id === id));
+      }
+      const card = cards.find((c) => c.m.id === id);
+      if (card) detail.replaceChildren(card.card);
       label();
+      drawNet();
     }
     function setDiff(id) {
       diff = id;
@@ -2085,9 +2062,18 @@ export function createUI(root, handlers) {
       head.textContent = `${t('Gewinne eine Karte, dann ist die nächste frei.')} ${starHead(maps[0].lives[id])}`;
       chapterHeads(maps, id).forEach((h, k) => {
         const c = chapters[k];
+        c.h = h;
         c.head.classList.toggle('locked', h.locked);
         c.line.replaceChildren(...(h.locked && !h.soon ? [lockIcon()] : []), chapterLine(h));
       });
+      for (const n of nodes) {
+        const look = cardState(n.m.unlocked, n.m.marks[id]);
+        n.btn.classList.toggle('locked', look === 'locked');
+        n.btn.classList.toggle('won', look === 'won');
+        n.mark.replaceChildren(look === 'locked' ? lockIcon() : '');
+        const k = n.m.marks[id] ?? {};
+        n.stars.replaceChildren(...[k.win, k.lives, k.challenge].map((on) => el('i', { class: on ? 'on' : '' }, on ? '★' : '☆')));
+      }
       for (const { card, info, chal, badge, m } of cards) {
         const look = cardState(m.unlocked, m.marks[id]);
         card.classList.toggle('locked', look === 'locked');
@@ -2107,22 +2093,56 @@ export function createUI(root, handlers) {
       label();
     }
     const head = el('p', { class: 'muted' }, '');
-    // H1 (Art 04.12.): every chapter starts with its head; maps outside every chapter follow at the end.
-    const chapters = chapterHeads(maps, diff).map((h) => ({ h, ...chapterHead(h) }));
-    function chapterBlocks() {
-      const used = new Set();
-      const out = [];
-      for (const c of chapters) {
-        out.push(c.head);
-        for (const i of c.h.maps) { used.add(i); out.push(cards[i].card); }
+    // SLC-022 Scheibe 2 (Feldzug-Karte): the campaign as a net – three chapter fields, every map a ring (campaignview.js).
+    // The rings are buttons over the canvas (tap ≥ 44 px, name and stars below); the picked map shows its card below
+    // the net. H1 chapter heads become the labels of the fields.
+    const canvas = el('canvas', { class: 'net-canvas', 'aria-hidden': 'true' });
+    const chapters = chapterHeads(maps, diff).map((h) => {
+      const line = el('span', { class: 'ch-line' });
+      const label = el('div', { class: 'net-ch', role: 'heading', 'aria-level': '3' },
+        el('span', { class: 'ch-no' }, t('KAPITEL {n}', { n: h.numeral })), el('b', { class: 'ch-name' }, h.name), line);
+      return { h, head: label, line };
+    });
+    const nodes = maps.map((m) => {
+      const mark = el('span', { class: 'nn-mark', 'aria-hidden': 'true' });
+      const stars = el('span', { class: 'nn-stars', 'aria-hidden': 'true' });
+      const btn = el('button', { class: 'net-node', 'data-map': m.id, 'aria-label': m.name, onclick: () => select(m.id) },
+        mark, el('span', { class: 'nn-name' }, m.name), stars);
+      return { btn, mark, stars, m };
+    });
+    const net = el('div', { class: 'camp-net' }, canvas, ...chapters.map((c) => c.head), ...nodes.map((n) => n.btn));
+    const detail = el('div', { class: 'map-detail' });
+    let netW = 0;
+    function netSize() {
+      const V = CONFIG.campaignNet.view;
+      const vh = typeof window !== 'undefined' ? window.innerHeight : 820;
+      return { w: net.clientWidth || 900, h: Math.round(Math.max(V.min, Math.min(V.max, vh * V.vh))) };
+    }
+    function drawNet() {
+      if (!net.isConnected) return;
+      const { w, h } = netSize();
+      netW = w;
+      net.style.height = `${h}px`;
+      const at = Object.fromEntries(netNodes(w, h).map((p) => [p.id, p]));
+      chapters.forEach((c, k) => { c.head.style.left = `${(w / chapters.length) * k}px`; c.head.style.width = `${w / chapters.length}px`; });
+      for (const n of nodes) {
+        const p = at[n.m.id];
+        n.btn.classList.toggle('hidden', !p);
+        if (p) { n.btn.style.left = `${p.x}px`; n.btn.style.top = `${p.y}px`; }
       }
-      cards.forEach((c, i) => { if (!used.has(i)) out.push(c.card); });
-      return out;
+      const m = maps.find((x) => x.id === pick);
+      const offers = m?.unlocked ? handlers.supplyOffers(pick) : [];
+      drawCampaignNet(canvas, w, h, {
+        states: Object.fromEntries(maps.map((x) => [x.id, cardState(x.unlocked, x.marks[diff])])),
+        pick, offers, chosen: offers.some((o) => o.from === supplyNow()) ? supplyNow() : null,
+        lockedChapters: chapters.map((c) => c.h.locked),
+      });
     }
     openModal(
       el('h2', {}, t('Kampagne')),
       head,
-      el('div', { class: 'map-cards' }, ...chapterBlocks()),
+      net,
+      detail,
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },
         el('div', { class: 'foot-choices' }, supplyButton, modifierButton),
@@ -2135,10 +2155,13 @@ export function createUI(root, handlers) {
     panelClass('maps');
     setDiff(diff);
     select(pick);
-    // H1: a pick in a later chapter opens the list at that chapter's head (Kapitel I is in view anyway).
-    const at = cards.findIndex((c) => c.m.id === pick);
-    const own = chapters.find((c, k) => k > 0 && c.h.maps.includes(at));
-    if (own) own.head.scrollIntoView?.({ block: 'start' });
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        if (!net.isConnected) { ro.disconnect(); return; }
+        if (net.clientWidth && net.clientWidth !== netW) drawNet();
+      });
+      ro.observe(net);
+    }
   }
 
   /**

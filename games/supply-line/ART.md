@@ -273,6 +273,8 @@ Befund 04.12.: Die Kampagne ist eine schlichte Liste. Kapitel I hat keine Übers
 
 **Prüfung:** Screenshot Kampagne 1180 × 820, Deutsch: Kapitel I mit Kopf und Bild ist ohne Scrollen sichtbar, der Kopf von Kapitel II erscheint nach einmal Wischen; kein Text liegt über dem hellen Teil des Bilds.
 
+**Stand v0.162.0 (SL-Lead, SLC-022 Scheibe 2):** Die Liste ist durch das Feldzug-Netz ersetzt (Art-Vorschlag 05.12., 07:40 in `CO_CEO.md`): drei Kapitel-Felder nebeneinander mit dem Titelbild (Deckkraft 0,55, Schleier `#0c0f0d` @ 0,55), Name oben links im Feld, jede Karte ein Messing-Ring aus I3 (gewonnen = Lampe an im Netzlicht des Kapitels, offen = Lampe aus, gesperrt = Schloss, Deckkraft 0,5). Lieferwege durchgehend, Wege ohne Lieferung gestrichelt, Lieferung zur gewählten Karte in Kettenfarbe mit Pfeil, die gewählte mit drei Frachtpunkten. Alle Werte in `THEME.campaignNet` – **H2 darf sie frei ändern.** Für die Felder liegen die Titelbilder verkleinert im Repo: `assets/chapter-*-net.webp` (768 × 512, WebP 72 %, je 10–23 kB, aus den PNGs vom 03.12. skaliert); die PNGs bleiben die Quelle.
+
 ### F. Effekte, Geschosse und Treffer (Art, 04.12., 14:00)
 
 **Regel: Jeder Effekt verbindet Ursache und Wirkung** – Mündung → Geschoss → Treffer am Gegner. Der Spieler sieht, *welcher* Turm *wen* trifft. Ersetzt „Bewegung (dezent)“ unten bei Treffer und Tod.

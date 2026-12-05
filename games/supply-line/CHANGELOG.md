@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.162.0 – 2026-12-05 · Probe: Die Kampagne ist eine Feldzug-Karte
+- **Netz statt Liste:** Die Kampagne zeigt die 15 Karten jetzt als Netz in drei Kapitel-Feldern nebeneinander – Kohlerevier, Küste und Gebirge, Winterfront – jedes mit seinem Titelbild.
+- **Jede Karte ist ein Messing-Ring wie ein Depot:** Gewonnen = die Lampe brennt im Licht des Kapitels. Offen = Lampe aus. Gesperrt = Schloss. Unter jedem Ring stehen Name und Sterne.
+- **Lieferungen sieht man:** Die Linie an einer gewonnenen Karte hat die Farbe ihrer Lieferung (Bolzen und Holz sandfarben, Gold, Forschung türkis, Eisen grau). Tippe eine Karte an: Die Lieferungen zu ihr leuchten mit Pfeil, deine gewählte Lieferung trägt drei Frachtpunkte.
+- Unter dem Netz steht die gewählte Karte mit Plan, Sternen und Herausforderung. Lieferung, Erschwernisse, Schwierigkeit und Start bleiben unten.
+- Gestrichelte Wege (Kapitel II und III) zeigen den Feldzug, liefern aber noch nichts – die Lieferungen bleiben eine Probe in Kapitel I.
+
 ## v0.161.0 – 2026-12-05 · Probe: Lieferungen im Feldzug (Kapitel I)
 - **Gewonnene Karten liefern:** Die Karten von Kapitel I sind jetzt durch Linien verbunden. Jede gewonnene Karte liefert etwas: Kohlental Bolzen, Messingküste Gold, Kupferschlucht Forschungspunkte, Rostfluss Holz, Eisenkessel Eisen.
 - **Eine Lieferung zum Start:** Vor dem Start einer Karte wählst du in der Kampagne unten „Lieferung“ – eine Lieferung von einer gewonnenen Nachbarkarte. Auf Rostfluss und Eisenkessel hast du die Wahl zwischen zwei Lieferungen.

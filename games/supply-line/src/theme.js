@@ -287,6 +287,7 @@ export const THEME = {
     'gold-ring': '#b8862e',
     'title-shade': 'rgba(12,15,13,0.92)', // main menu: dark side behind the buttons
     'title-shade-end': 'rgba(12,15,13,0)',
+    'net-label-shadow': '#000000', // SLC-022 campaign net: map names stay readable on the chapter pictures
     'gold-glow': 'rgba(240,192,90,0.25)', // next node of an upgrade tree
     'gold-glow-soft': 'rgba(240,192,90,0.08)',
     'steam-soft': 'rgba(241,237,228,0.4)', // Art 2026-11-30: tutorial frame, low point of the slow pulse
@@ -349,6 +350,16 @@ THEME.role = {
 // ART I2 Kettenfarbe (Art 05.12.): one chain = one colour, from its good (B and D use a lighter substitute).
 // Measured CIELAB ΔE ≥ 20 to each other and to brass. Never on ways, carriers, nodes or the HQ.
 THEME.chain = { A: '#d9b98a', B: '#b8bcc4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e' };
+// SLC-022 Feldzug-Karte (Art-Vorschlag 05.12. 07:40, until Art Bible H2): the campaign net (campaignview.js).
+// node = ring box in px (THEME.role.node.r × node = ring radius); pad = room for the chapter title (top) and the map
+// names (bottom); picA/picLocked = title picture opacity; shade = dark veil over every field; seam = line between
+// chapters. Lines: way (Lieferweg, brass), live (half at a won map in its delivery colour), offer/chosen (delivery to
+// the picked map), road (dashed, no delivery yet). cargo = positions of the cargo dots on the chosen delivery.
+THEME.campaignNet = {
+  node: 52, pad: { top: 64, bottom: 50 }, picA: 0.55, picLocked: 0.22, shade: 'rgba(12,15,13,0.55)', seam: 'rgba(212,162,76,0.25)',
+  wayW: 3, wayA: 0.35, liveA: 0.55, offerW: 4, offerA: 0.85, chosenW: 6, arrow: 9, cargo: [0.3, 0.5, 0.7], cargoR: 4,
+  road: '#f1ede4', roadW: 2, roadA: 0.28, dash: [6, 7], lockedA: 0.5, glowA: 0.30,
+};
 
 THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };
 

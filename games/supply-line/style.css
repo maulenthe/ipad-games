@@ -857,7 +857,6 @@ textarea {
 /* QA 2026-12-01: one row per map – plan picture (whole map, CONFIG.campaign.pic.h px high) | name and idea | number, stars,
    goals. 5 maps fit at 1180 × 820 without scrolling; difficulty and start in a fixed footer. */
 .panel.maps { width: min(980px, 96vw); max-height: 96vh; }
-.map-cards { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
 .maps .map-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr;
   column-gap: 14px; row-gap: 2px; padding: 6px 12px 6px 6px; align-items: start;
@@ -881,27 +880,41 @@ textarea {
 .lock-ico { display: inline-flex; vertical-align: -2px; margin-right: 5px; }
 .pic-badge .lock-ico { margin: 0; }
 .maps .map-card.locked .rec { color: var(--muted); }
-/* H1 (Art 04.12.): each chapter starts with a head 160 px high – title picture on the right, shade from the left,
-   „KAPITEL I“ / name / stars on the left. Not tappable. Locked: picture grey and dark, lock line. Until the picture is
-   loaded the biome ground colour (--ch-ground) fills the head; the picture fades in in 300 ms. */
-.chapter-head {
-  position: relative; display: flex; align-items: center; height: 160px; flex: none; overflow: hidden; margin-top: 6px;
-  border: 1px solid var(--line); border-radius: 14px; background: var(--ch-ground, var(--panel-solid)); pointer-events: none;
+/* SLC-022 Scheibe 2 (Feldzug-Karte): the campaign as a net – three chapter fields on a canvas (campaignview.js), the
+   maps as ring buttons over it (56 px tap area, name and stars below), the chapter name at the top left of its field.
+   Picked: brass ring with a soft glow. Locked: name grey, lock on the ring. The picked map's card follows below. */
+.camp-net { position: relative; margin: 6px 0 8px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.camp-net .net-canvas { position: absolute; left: 0; top: 0; display: block; }
+.net-ch { position: absolute; top: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 14px; pointer-events: none; }
+.net-ch .ch-no { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--brass); }
+.net-ch .ch-name { font-size: 16px; font-weight: 700; color: var(--steam); line-height: 1.15; }
+.net-ch .ch-line { font-size: 12px; color: color-mix(in srgb, var(--steam) 72%, transparent); }
+.net-ch.locked .ch-name { color: color-mix(in srgb, var(--steam) 60%, transparent); }
+.net-node {
+  position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; font: inherit; color: var(--steam); -webkit-tap-highlight-color: transparent;
 }
-.chapter-head:first-child { margin-top: 0; }
-.chapter-head .ch-pic {
-  position: absolute; inset: 0; background-size: cover; background-position: 72% 58%; opacity: 0; transition: opacity .3s ease-out;
+.net-node::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  border: 3px solid transparent; transition: border-color .15s ease-out, box-shadow .15s ease-out;
 }
-.chapter-head .ch-pic.in { opacity: 1; }
-.chapter-head::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--panel-solid) 95%, transparent) 0%, transparent 55%);
+.net-node.active::before { border-color: var(--brass); box-shadow: 0 0 14px 2px color-mix(in srgb, var(--brass) 55%, transparent); }
+.net-node:active::before { border-color: color-mix(in srgb, var(--brass) 60%, transparent); }
+.net-node .nn-mark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); line-height: 0; }
+.net-node .nn-mark .lock-ico { margin: 0; }
+.net-node .nn-name {
+  position: absolute; left: 50%; top: 50px; transform: translateX(-50%); width: 96px; text-align: center;
+  font-size: 13px; font-weight: 600; line-height: 1.15; text-shadow: 0 1px 3px var(--net-label-shadow), 0 0 6px var(--net-label-shadow);
 }
-.chapter-head.locked .ch-pic { filter: grayscale(.6) brightness(.55); }
-.chapter-head .ch-text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; padding: 0 24px; }
-.chapter-head .ch-no { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--brass); }
-.chapter-head .ch-name { font-size: 24px; font-weight: 700; color: var(--steam); }
-.chapter-head .ch-line { font-size: 14px; color: color-mix(in srgb, var(--steam) 70%, transparent); }
+.net-node .nn-stars { position: absolute; left: 50%; top: 65px; transform: translateX(-50%); font-size: 11px; letter-spacing: 1px;
+  color: color-mix(in srgb, var(--steam) 45%, transparent); text-shadow: 0 1px 2px var(--net-label-shadow); white-space: nowrap; }
+.net-node .nn-stars .on { color: var(--brass); font-style: normal; }
+.net-node .nn-stars i { font-style: normal; }
+.net-node.locked .nn-name { color: color-mix(in srgb, var(--steam) 55%, transparent); }
+.net-node.locked .nn-stars { visibility: hidden; }
+.net-node.active .nn-name { color: var(--brass); }
+.map-detail { margin: 0 0 8px; }
+.map-detail .map-card { width: 100%; }
 /* QA 2026-12-01: difficulty text and the „Spielstand“ warning in one line, so 5 cards fit at 1180 × 820. */
 .maps-foot .diff-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .maps-foot .diff-line .diff-blurb { margin-top: 6px; }
