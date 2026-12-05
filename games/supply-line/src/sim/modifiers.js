@@ -13,6 +13,8 @@ export function modMul(state, key) {
   for (const id of state.modifiers ?? []) {
     factor *= CONFIG.modifiers[id]?.effects?.[key] ?? 1;
   }
+  // SLC-019: endless milestones work like modifiers taken during the match (not in the score factor)
+  for (const id of state.milestones ?? []) factor *= CONFIG.milestones.pool[id]?.effects?.[key] ?? 1;
   return factor;
 }
 

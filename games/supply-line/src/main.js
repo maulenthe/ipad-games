@@ -6,7 +6,7 @@ import { coneEffect } from './sim/corrosion.js';
 import { ammoComing } from './marks.js';
 import { reserveInfo, reserveText, newlyEmpty } from './sim/reserves.js';
 import { CONFIG, GAME } from './config.js';
-import { t, LANG, LOCALE, low } from './i18n.js';
+import { t, LANG, LOCALE, low, fill } from './i18n.js';
 import { THEME } from './theme.js';
 import { createState, step, isOver } from './sim/state.js';
 import { depotView } from './depotview.js';
@@ -161,7 +161,7 @@ const ranksSeen = new WeakMap(); // SL-053: rank-ups already told, per state obj
 const thawSeen = new WeakMap(); // map 12 „Eisgang“: the break of the ice already told, per state object
 const convoySeen = new WeakMap(); // Probe Tross: wagons caught/through already told, per state object
 const WAVE_RUN = { show: t('Vordersten zeigen ›'), coming: t('Sie kommen gleich') };
-const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research']);
+const SAVE_NOW = new Set(['build', 'demolish', 'startWave', 'upgradeTower', 'upgradeDepot', 'research', 'milestone']);
 
 /** Puts the camera on the start view of the current map. */
 function resetCamera() {
@@ -2359,6 +2359,8 @@ function updateUI() {
     }
     prevPhase = state.phase;
   }
+  // SLC-019: an open milestone offer asks at once (also after loading a save); the match waits behind the window.
+  if (state.milestoneOffer && !isOver(state) && !ui.isModalOpen() && !ui.isTitleOpen()) openMilestone();
   // QA 2026-11-30: never over the main menu (a lost save opens with the menu, "Letzte Partie ansehen" shows it).
   if (isOver(state) && !endShown && !ui.isModalOpen() && !ui.isTitleOpen()) {
     endShown = true;
@@ -2366,6 +2368,20 @@ function updateUI() {
     endRecord = updateRecord();
     openEndScreen();
   }
+}
+
+/** SLC-019: the milestone window – 3 bonuses with their price, the ones taken so far below. */
+function openMilestone() {
+  const M = CONFIG.milestones;
+  const o = state.milestoneOffer;
+  const names = (state.milestones ?? []).map((id) => M.pool[id]?.name ?? id);
+  ui.openMilestone({
+    title: fill(M.title, { n: o.wave }), text: M.text, taken: names.length ? fill(M.taken, { list: names.join(', ') }) : '',
+    cards: o.ids.map((id) => ({ id, icon: M.pool[id].icon, name: M.pool[id].name, plus: M.pool[id].plus, minus: M.pool[id].minus })),
+  }, (id) => {
+    const r = dispatch({ type: 'milestone', id });
+    if (r?.ok) ui.showToast(t('Meilenstein: {name} – {plus}', { name: M.pool[id].name, plus: M.pool[id].plus }), 3200);
+  });
 }
 
 // Spielgefühl 2026-12-01: the preview marks enemy types the match has not met yet („neu“). Cached per wave.

@@ -6,6 +6,7 @@ import { capOf, ammoUse } from './tech.js';
 import { towerStats, towerRange } from './towers.js';
 import { rateFactor, ammoFactor } from './service.js';
 import { recordKill, recordEarn, recordLeak } from './stats.js';
+import { bossFp } from './milestones.js';
 import { talentMul } from './talents.js';
 import { modMul } from './modifiers.js';
 import { recordGateLeak } from './challenge.js';
@@ -185,6 +186,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     const d = CONFIG.enemies[e.type];
     state.gold += d.gold;
     recordEarn(state, d.gold);
+    if (d.boss) state.fp += bossFp(state); // SLC-019 Kopfgeld
     recordKill(state, src);
     if (src) { const sc = centerOf(src); checkRankUp(state, src, pushFx, sc.x, sc.y); } // SL-053
     const A = CONFIG.anim;

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.179.0',
+  version: '0.180.0',
 };
 
 export const CONFIG = {
@@ -238,6 +238,24 @@ export const CONFIG = {
       { level: 4, afterWave: 5, cost: 320, radius: 7, throughput: 24, starts: 1 },
       { level: 5, afterWave: 15, cost: 600, radius: 8, throughput: 32, starts: 2 },
     ],
+  },
+
+  // --- Endless milestones (SLC-019, Endlos II): after every `every` endless waves the player takes 1 of `offer` bonuses.
+  // Every bonus has its price. effects multiply like the run modifiers (sim/modifiers.js modMul; waveGold = gold at the
+  // wave end); lifeEvery: +1 life after every n-th endless wave; bossFp: research points per boss; gold: once, at once.
+  milestones: {
+    every: 10, offer: 3,
+    title: 'Meilenstein: Endlos-Welle {n}', text: 'Wähle einen Vorteil. Jeder hat seinen Preis.', taken: 'Bisher gewählt: {list}',
+    pool: {
+      fieldHospital: { name: 'Feldlazarett', icon: '♥', plus: '+1 Leben nach jeder 5. Endlos-Welle', minus: 'Gegner 5 % schneller',
+        lifeEvery: 5, effects: { enemySpeed: 1.05 } },
+      standardParts: { name: 'Normteile', icon: '◆', plus: 'Depots 40 % billiger', minus: 'Bauphase 20 % kürzer',
+        effects: { depotCost: 0.6, buildTime: 0.8 } },
+      bounty: { name: 'Kopfgeld', icon: '⬢', plus: '+80 FP je besiegtem Boss', minus: 'Bosse 30 % mehr LP', bossFp: 80, effects: { bossHp: 1.3 } },
+      piecework: { name: 'Akkord', icon: '◒', plus: 'Rohstoffe 25 % schneller', minus: 'Depots 40 % teurer', effects: { extraction: 1.25, depotCost: 1.4 } },
+      warBonds: { name: 'Kriegsanleihe', icon: '●', plus: '+400 Gold sofort', minus: 'Gold am Wellenende −30 %', gold: 400, effects: { waveGold: 0.7 } },
+      longShift: { name: 'Lange Schicht', icon: '◷', plus: 'Bauphase 50 % länger', minus: 'Gold am Wellenende −25 %', effects: { buildTime: 1.5, waveGold: 0.75 } },
+    },
   },
 
   // --- Daily orders (SLC-021) --------------------------------------------------

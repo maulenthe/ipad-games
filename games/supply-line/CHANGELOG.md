@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.180.0 – 2026-12-05 · Endlos II: Meilenstein-Wahl
+- **Alle 10 Endlos-Wellen ein Meilenstein:** Nach Endlos-Welle 10, 20, 30 … hält das Spiel an und bietet dir 3 Vorteile. Du wählst einen. Jeder hat seinen Preis, beides steht auf der Karte (grün und rot).
+- **6 Vorteile:** Feldlazarett (+1 Leben nach jeder 5. Endlos-Welle, Gegner 5 % schneller), Normteile (Depots 40 % billiger, Bauphase 20 % kürzer), Kopfgeld (+80 FP je Boss, Bosse 30 % mehr LP), Akkord (Rohstoffe 25 % schneller, Depots 40 % teurer), Kriegsanleihe (+400 Gold sofort, Gold am Wellenende −30 %), Lange Schicht (Bauphase 50 % länger, Gold am Wellenende −25 %). Was du gewählt hast, kommt nicht noch einmal.
+- Das Angebot bleibt im Spielstand: Lädst du neu, fragt das Spiel sofort wieder.
+
 ## v0.179.0 – 2026-12-05 · Endlos II: Meisterstück für Türme
 - **Mehr Ausbau im Endlos:** Spielst du nach dem Sieg im Endlos weiter, öffnet jede Ausbaulinie Stufe III – auch auf Kampagnen-Karten, ohne Forschung. (In Klassisch braucht Stufe III weiter „Meisterstufe“.)
 - **Neu: das Meisterstück.** Ab Endlos-Welle 3 bekommt die Ausbaulinie auf Stufe III eine vierte Stufe: Schaden ×2,2, aber jeder Schuss braucht doppelte Munition. Es lohnt sich nur, wenn deine Kette mitwächst – die Karte zeigt den Preis in Munition. Kosten: Stufe III × 1,5.

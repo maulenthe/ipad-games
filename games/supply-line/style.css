@@ -1457,6 +1457,10 @@ textarea {
 .modifier-copy span { color: var(--muted); font-size: 14px; }
 .modifier-copy .supply-what { color: var(--good); font-weight: 600; }
 .modifier-copy .supply-plan { color: var(--text); }
+/* SLC-019 Meilenstein-Wahl: gain green, price red, a big glyph as icon */
+.milestone-icon { width: 44px; height: 44px; font-size: 24px; color: var(--brass); }
+.modifier-copy .ms-plus { color: var(--good); font-weight: 600; }
+.modifier-copy .ms-minus { color: var(--danger); }
 .modifier-total { font-weight: 600; }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }
 .modifier-choice { width: 100%; min-height: 44px; text-align: left; }

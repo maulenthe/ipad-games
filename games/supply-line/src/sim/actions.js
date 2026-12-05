@@ -16,6 +16,7 @@ import { capOf } from './tech.js';
 import { dropWays } from './ways.js';
 import { strandedIds } from './thaw.js';
 import { applySupply, useKit } from './front.js';
+import { takeMilestone } from './milestones.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades; „Voller Rückbau“: 100 %). */
 export function refundFor(b, state = null) {
@@ -119,6 +120,8 @@ function runAction(state, action) {
       b.target = action.mode;
       return { ok: true };
     }
+    case 'milestone':
+      return takeMilestone(state, action.id); // SLC-019
     case 'hold': {
       // Guided first match: stop or resume the build countdown (production keeps running).
       state.hold = !!action.on;

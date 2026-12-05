@@ -1797,6 +1797,21 @@ export function createUI(root, handlers) {
   }
   modal.addEventListener('pointerdown', (e) => { if (e.target === modal && !modalLocked) closeModal(); });
 
+  /**
+   * SLC-019 Meilenstein-Wahl: one card per bonus (gain green, price red). The window stays until the player picks one;
+   * the match is paused meanwhile (onModal). m = { title, text, taken, cards: [{ id, icon, name, plus, minus }] }.
+   */
+  function openMilestone(m, onPick) {
+    const card = (o) => el('button', { class: 'modifier-card milestone-card', onclick: () => { closeModal(); onPick(o.id); } },
+      el('span', { class: 'modifier-icon milestone-icon', 'aria-hidden': 'true' }, o.icon),
+      el('span', { class: 'modifier-copy' }, el('b', {}, o.name), el('span', { class: 'ms-plus' }, /^\+/.test(o.plus) ? o.plus : `+ ${o.plus}`),
+        el('span', { class: 'ms-minus' }, `− ${o.minus}`)));
+    openModal(el('h2', {}, m.title), el('p', { class: 'muted' }, m.text),
+      el('div', { class: 'modifier-list' }, ...m.cards.map(card)), ...(m.taken ? [el('p', { class: 'muted small' }, m.taken)] : []));
+    panelClass('modifiers', 'milestone');
+    modalLocked = true;
+  }
+
   function openFeedback(back) {
     const context = feedbackSession(() => handlers.feedbackContext());
     const kinds = [t('Fehler'), t('Unklar'), t('Zu schwer/leicht'), t('Idee')];
@@ -2870,6 +2885,7 @@ export function createUI(root, handlers) {
     setDev,
     setInfo,
     isModalOpen: () => !modal.classList.contains('hidden'),
+    openMilestone,
     openTitle,
     closeTitle,
     renderTitle,

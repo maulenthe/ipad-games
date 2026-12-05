@@ -26,7 +26,7 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null } = {}) {
   const s = createState(seed, mapId, difficulty, rules, talents, modifiers);
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
@@ -108,6 +108,8 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
       }
       else if (spend && next >= orders.length) spendGold(s, 0, 0, tierCap);
     }
+    // SLC-019: milestone = (state) => id picks from an open endless offer (null: the offer stays open, nothing changes)
+    if (milestone && s.milestoneOffer) applyAction(s, { type: 'milestone', id: milestone(s) });
     step(s, DT);
     if (onWave && s.phase !== 'wave' && s.wave !== lastWave) { lastWave = s.wave; onWave(s, next); }
     if (endless && s.phase === 'won' && s.wave < untilWave) applyAction(s, { type: 'endless' });
@@ -126,6 +128,10 @@ function orderCost(s, [building, col, row, path]) {
 
 // tierCap: the bot never buys a tower tier above it (SLC-017: endless opens tier 3 and the Meisterstück; tests about
 // other rules keep the old endless with tierCap 2).
+/** SLC-019 bot policy: the first bonus of `order` that is on offer. */
+export const pickMilestone = (order) => (s) => order.find((id) => s.milestoneOffer.ids.includes(id)) ?? s.milestoneOffer.ids[0];
+export const CHAIN_FIRST = pickMilestone(['piecework', 'longShift', 'fieldHospital', 'standardParts', 'bounty', 'warBonds']);
+
 export function spendGold(s, reserve = 0, minPerGold = 0, tierCap = null) {
   // First relieve bottlenecks: upgrade a busy depot (red in the network view).
   for (const b of s.buildings) {

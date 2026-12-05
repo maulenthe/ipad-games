@@ -290,6 +290,15 @@ export const EN = {
     buildTabs: [{ name: 'Resources' }, { name: 'Processing' }, { name: 'Towers' }, { name: 'Network' }],
     gateSign: { name: 'Gate', entryName: 'Approach' },
     // SLC-022 Scheibe 3: the kits of the campaign net
+    milestones: { title: 'Milestone: endless wave {n}', text: 'Pick one advantage. Each has its price.', taken: 'Picked so far: {list}',
+      pool: {
+        fieldHospital: { name: 'Field hospital', plus: '+1 life after every 5th endless wave', minus: 'Enemies 5 % faster' },
+        standardParts: { name: 'Standard parts', plus: 'Depots 40 % cheaper', minus: 'Build phase 20 % shorter' },
+        bounty: { name: 'Bounty', plus: '+80 RP per defeated boss', minus: 'Bosses 30 % more HP' },
+        piecework: { name: 'Piecework', plus: 'Resources 25 % faster', minus: 'Depots 40 % more expensive' },
+        warBonds: { name: 'War bonds', plus: '+400 gold at once', minus: 'Gold at wave end −30 %' },
+        longShift: { name: 'Long shift', plus: 'Build phase 50 % longer', minus: 'Gold at wave end −25 %' },
+      } },
     upgrades: { master: { name: 'Masterpiece', desc: 'Damage ×2.2. Every shot needs double ammo.', effect: 'Damage ×2.2, ammo ×2' } },
     campaignNet: { supply: {
       kohlental: { name: 'Crossbow squad', plan: 'Your first defence stands loaded. Your gold goes into the chain.' },
@@ -764,6 +773,9 @@ export const EN = {
     '+{n} Gold statt {what}': '+{n} gold instead of {what}',
     'Der Bausatz passt nicht auf diese Karte. Du bekommst seinen Wert in Gold.': 'The kit does not fit this map. You get its worth in gold.',
     'Weiche': 'Switch',
+    'Kein Meilenstein offen': 'No milestone open',
+    'Dieser Vorteil steht nicht zur Wahl': 'This advantage is not on offer',
+    'Meilenstein: {name} – {plus}': 'Milestone: {name} – {plus}',
     'Meisterstück ab Endlos-Welle {n}': 'Masterpiece from endless wave {n}',
     'Endlos-Welle {n}': 'Endless wave {n}',
     'Forschungsakte: {n} Weiche gratis, auch ohne Labor.': 'Research file: {n} switch free, even without a lab.',

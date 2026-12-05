@@ -1,8 +1,8 @@
-// Balance tool (Endlos II, SLC-017): endless wave reached by the main bot on a map – without Endlos II (Meisterstück
-// shut, old endless waves: FLOOR=0), with the floor only, and with floor + Meisterstück.
+// Balance tool (Endlos II, SLC-017/019): endless wave reached by the main bot on a map – without Endlos II (Meisterstück
+// shut, no floor), with the floor only, with floor + Meisterstück, and with the milestones too (bot policy CHAIN_FIRST).
 // Usage: node tests/endless-margins.mjs [map,map…] [maxWave=60]
 import { CONFIG } from '../src/config.js';
-import { playBot } from './helpers.js';
+import { playBot, CHAIN_FIRST } from './helpers.js';
 import { SUPPLY_ROWS } from './supply-margins.mjs';
 
 const only = process.argv[2]?.split(',');
@@ -29,5 +29,6 @@ for (const [map, orders, opts] of SUPPLY_ROWS) {
   const floored = run(orders, opts);
   M.afterWave = after;
   const master = run(orders, opts);
-  console.log(`${map.padEnd(14)} alt ${String(old).padStart(4)}  Boden ${String(floored).padStart(4)}  + Meisterstück ${String(master).padStart(4)}`);
+  const miles = run(orders, { ...opts, milestone: CHAIN_FIRST });
+  console.log(`${map.padEnd(14)} alt ${String(old).padStart(4)}  Boden ${String(floored).padStart(4)}  + Meisterstück ${String(master).padStart(4)}  + Meilensteine ${String(miles).padStart(4)}`);
 }

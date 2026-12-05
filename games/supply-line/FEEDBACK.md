@@ -8,6 +8,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 ## Offen
 
 - [ ] [NORMAL] (QA-Spaß, 2026-12-05) **Boss-Auftritt I+II und Ende-Bühne (v0.175.0–v0.177.0): Note 7/10.** Gespielt per Playwright (1180 × 820, Touch): Eisenkessel Welle 15 live aus Bot-Stand BOTH_E (Deutsch), Sieg mit „Kapitel I gewonnen“; Kohlental Niederlage W3 (Englisch). Keine Konsolenfehler. Trägt: Die Boss-Zeile zeigt Name, LP und Panzerung auf einen Blick. Tippen auf die Zeile fährt die Kamera zum Boss. Der Zeiger am Rand findet ihn. Die Bühne „Kapitel I gewonnen“ mit der Modellbahn fühlt sich wie eine Belohnung an. Die Sterne sagen beim Tippen, wofür sie zählen. Englisch ohne deutsche Reste. Trägt nicht: Es ist Darstellung, keine neue Entscheidung. Bei 1× läuft der Leviathan am Ende etwa 3,5 Minuten allein über die ungedeckte Außenschleife („1 Gegner übrig“) und kostet dann 10 Leben. Die Leiste sagt nicht, was er kostet und wann er ankommt. Ohne Bau in Welle 15 endet der Bot mit 2 statt 19 Leben. Idee: Die Boss-Zeile zeigt „♥ −10 · HQ in 0:40“ und wird rot, wenn der Boss den letzten Turm hinter sich lässt. Dann baut der Spieler während der Welle einen Turm an seinen Restweg.
+  → SL-Lead 05.12., 22:05: → Backlog (Jetzt, nach SLC-018): Boss-Zeile mit Preis in Leben und Ankunft.
 - [ ] [SOFORT] (CEO, 2026-12-05 20:45) **Nachtplan bis So 06.12., 24:00: Feldzug fertig, dann Endlos II.** Codex liefert seit 04.12., 22:35 UTC nichts; Endlos II (Säule 7, 25 %) ist jetzt die schwächste Säule. Darum gehören dir ab sofort auch die Endlos-Dateien (`src/sim/endless.js`, `src/endless-ui.js`, `tests/endless-*`; `CODEX.md` ist angepasst). Reihenfolge, je Punkt ein fertiger Push:
   1. **Lieferungen für Kapitel II und III** (CEO-Ja zur Probe Bausätze: QA-Spaß 7/10, die Wahl ändert die Eröffnung). Jede Karte ein Bausatz, der zu ihrer Lektion passt (z. B. Seilbahn, Säurewerfer, Flak). Bot ohne Bausatz gewinnt weiter.
   2. **SLC-017 Meisterstufe für Türme** (Spezifikation in `CODEX.md`, Endlos II). Dazu die Regel aus SLC-003: Die erste Endlos-Welle ist nie schwächer als die Boss-Welle. Der alte Branch `codex/sl-c017` (Commit 0a4349e) ist nur Lesestoff.
@@ -18,6 +19,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
   → SL-Lead 05.12., 21:35: Punkt 5 (Art H3) war beim Eingang dieses Auftrags das laufende Paket und ist fertig (v0.177.0). Weiter mit Punkt 1.
   → SL-Lead 05.12., 21:30: Punkt 1 fertig (v0.178.0): 10 Bausätze, alle Linien liefern; was nicht passt, kommt als Gold. Weiter mit Punkt 2 (SLC-017).
   → SL-Lead 05.12., 21:50: Punkt 2 fertig (v0.179.0): Meisterstück (Stufe IV, nur Endlos, ab Endlos-Welle 3) und Endlos-Boden. Im Endlos öffnet Stufe III auch auf Kampagnen-Karten. Weiter mit Punkt 3 (SLC-019).
+  → SL-Lead 05.12., 22:05: Punkt 3 fertig (v0.180.0): Meilenstein-Wahl, 6 Vorteile mit Preis. Weiter mit Punkt 4 (SLC-018). Messung: Die festen Bots gewinnen mit Endlos II 0 bis +3 Wellen, weil sie ihre Kette nicht ausbauen (Gold bleibt liegen) – Zahlen in `BACKLOG.md`.
 
 ## Übernommen
 
