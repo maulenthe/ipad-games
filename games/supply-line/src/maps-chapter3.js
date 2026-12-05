@@ -38,7 +38,7 @@ export const CHAPTER_3 = {
     },
     wonTip: 'Der Frostsee hält. Deine Flak hat den Himmel frei geschossen.',
     campaign: {
-      hp: 0.85,
+      hp: 0.95, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.12 (bot measurement)
       startTech: ['chainB', 'chainF'],
       // Air waves: flyers in tight flocks (one burst hits several), airships (armour 3) from wave 6.
       waves: [
@@ -96,15 +96,16 @@ export const CHAPTER_3 = {
     },
     wonTip: 'Das Eis ist weg, dein Nachschub fließt über die Brücken.',
     campaign: {
-      hp: 0.9,
+      hp: 0.97, // CEO 05.12.: ranks + Verbund everywhere, 0.9 × 1.08 (bot measurement; from × 1.2 lost)
       startTech: ['chainB', 'chainF'],
       // Ground waves with beetles (armour: mortars need iron from the far bank), flyers and airships for the flak.
       waves: [
         1, 2, 3, { wave: 4, add: [['flyer', 4, 0.6, 6]] }, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
         { wave: 7, add: [['beetle', 3, 2.4, 8], ['flyer', 6, 0.5, 6]] }, 8, { wave: 9, add: [['beetle', 4, 2.2, 8]] },
-        // W12/W14 (Balance 05.12.): enough air that the flak pays off once – without it the crossbows bleed 10+ ♥.
-        { wave: 10, add: [['airship', 3, 4, 10]] }, 11, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 28, 0.3, 6]] },
-        13, { wave: 14, add: [['airship', 12, 3, 10], ['beetle', 5, 2, 12]] },
+        // W12/W14 (Balance 05.12.): enough air that the flak pays off once. CEO 05.12. ranks + Verbund: crossbow batteries
+        // hold more air, so W12 28 → 36 flyers, W14 12 → 16 airships (bots: flak 18 ♥, without 14 ♥).
+        { wave: 10, add: [['airship', 3, 4, 10]] }, 11, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 36, 0.28, 6]] },
+        13, { wave: 14, add: [['airship', 16, 2.6, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['beetle', 6, 2, 8]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
@@ -165,7 +166,7 @@ export const CHAPTER_3 = {
     },
     wonTip: 'Der Gletscher hält. Dein Erz kommt über das Eis.',
     campaign: {
-      hp: 0.85,
+      hp: 1.02, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.2 (bot measurement)
       startTech: ['chainB', 'chainF'],
       // Beetles (armour: mortars), flyers and airships (flak), saboteurs from wave 7 (they cut the valley links).
       waves: [
@@ -244,7 +245,7 @@ export const CHAPTER_3 = {
     wonTip: 'Das Lager ist umgezogen. Der Vorposten hält die Front.',
     campaign: {
       // Low: the economy is split in two camps, and the HQ fields run dry (bots: tests/bots-nord.js).
-      hp: 0.7,
+      hp: 0.76, // CEO 05.12.: ranks + Verbund everywhere, 0.7 × 1.086 (bots: from 0.78 the camp bot bleeds)
       startTech: ['chainB', 'chainF'],
       // Flyers (flak), beetles (mortars), saboteurs from wave 9 (they cut the chain between both camps).
       waves: [
@@ -329,7 +330,7 @@ export const CHAPTER_3 = {
     },
     wonTip: 'Die Polarnacht ist vorbei. Beide Ufer halten – Kapitel III ist gewonnen.',
     campaign: {
-      hp: 0.8,
+      hp: 0.86, // CEO 05.12.: ranks + Verbund everywhere, 0.8 × 1.08 (bot measurement)
       startTech: ['chainB', 'chainF'],
       // Every group splits over both fronts (waves.js routeOf). Beetles need mortars (iron), flyers and airships the
       // flak (iron and gas). The thaw comes after wave 8 – right before the airships of wave 10.

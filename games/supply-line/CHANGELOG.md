@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.159.0 – 2026-12-05 · Ränge und Verbund auf allen Karten
+- **Türme mit Charakter in der ganzen Kampagne:** Auf allen 15 Karten sammeln Türme Ränge (I bis III nach 12, 30 und 60 besiegten Gegnern) und gleiche Türme nebeneinander bilden einen Verbund (schneller feuern, ein gemeinsames Magazin). Bisher gab es beides nur auf „Ausgeschöpft“.
+- **Kohlental bleibt eine ruhige erste Partie:** Die Ränge beginnen erst nach Welle 3, der Verbund nach Welle 6, je mit einer eigenen Lernkarte. Das Tutorial selbst zeigt keine neue Regel.
+- **Ein Rang zählt jetzt nach der Panzerung:** „+10 % Schaden“ heißt jetzt +10 % gegen jeden Gegner. Vorher machte ein Rang-III-Bolzen gegen Panzerkäfer fast doppelt so viel Schaden.
+- **Gegner passen sich an:** Weil Ränge und Verbund deine Türme stärker machen, haben die Gegner auf den meisten Karten mehr Lebenspunkte. Auf Kohlental und Messingküste bleiben die ersten Wellen gleich, erst ab Welle 6 werden die Gegner stärker. Kohlental hat vor dem Boss 2 Panzerkäfer mehr, Eisgang mehr Flieger (Welle 12: 36) und Luftschiffe (Welle 14: 16).
+- **Forschung:** Die dritte Weiche kostet jetzt 400 FP (vorher 340), jede weitere 60 FP mehr. Ein Labor reicht für zwei Weichen, das zweite Labor ist eine echte Wahl.
+
 ## v0.158.0 – 2026-12-05 · Signalturm und Wartungshalle als Netz-Knoten
 - **Alle Netz-Knoten sind Ringe (Art Bible I1):** Signalturm und Wartungshalle sehen jetzt aus wie Depot und Seilbahn: ein Messing-Ring mit ihrem Zeichen in der Mitte (Mast mit Funkring, Zahnrad mit Betriebsart) und einer kleinen Lampe oben. Die Lampe brennt, solange das Netz sie erreicht.
 - Die Betriebsart der Wartungshalle (Schnellfeuer ›› oder Sparbetrieb ↓) steht weiter gut lesbar in der Mitte des Zahnrads.

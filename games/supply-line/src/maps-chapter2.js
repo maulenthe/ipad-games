@@ -22,7 +22,7 @@ export const CHAPTER_2 = {
     },
     wonTip: 'Der Bergpass hält. Deine Träger haben sich den Weg verdient.',
     campaign: {
-      hp: 1.0,
+      hp: 1.12, // CEO 05.12.: ranks + Verbund everywhere, 1.0 × 1.12 (bot measurement)
       waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9,
         { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13,
         { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
@@ -61,7 +61,7 @@ CHAPTER_2.salzkueste = {
   where: { forest: 'rechts vom HQ', chainB: 'Erz liegt südlich, Kohle am kleinen und am großen Ufer.',
     chainC: 'Die Ölquelle liegt an der Küste.', chainD: 'Kupfer liegt links unten. Die Wickelei braucht auch Kohle.' },
   wonTip: 'Die Salzküste hält. Der Wind bringt heute nur Salz, keine Gegner.',
-  campaign: { ...CHAPTER_2.bergpass.campaign, hp: 0.8,
+  campaign: { ...CHAPTER_2.bergpass.campaign, hp: 0.96, // CEO 05.12.: ranks + Verbund everywhere, 0.8 × 1.2 (bot measurement)
     challenge: { kind: 'maxGateLeak', n: 1 },
     tech: ['doubleShift', 'chainB', 'chainE', 'depot2', 'ammoEff', 'reserve'],
     waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, { wave: 16, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],

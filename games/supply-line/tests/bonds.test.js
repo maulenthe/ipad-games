@@ -27,15 +27,21 @@ const build = (s, building, col, row) => {
   return buildingAt(s, col, row);
 };
 
-test('bonds only on the probe map; +8 % fire rate per partner, at most 4 partners', () => {
+test('bonds on every campaign map (Kohlental after its card), classic only on map 8; +8 % per partner, at most 4', () => {
   assert.equal(bondOn(camp()), true);
-  assert.equal(bondOn(camp('kohlental')), false, 'maps 1–5 keep their balance');
+  for (const id of CONFIG.campaign.order.filter((m) => m !== 'kohlental')) assert.equal(bondOn(camp(id)), true, id);
+  assert.equal(bondOn(createState(1, 'messingkueste', 'normal', 'classic')), false, 'classic keeps its balance');
+  assert.equal(bondOn(createState(1, ID, 'normal', 'classic')), true, 'map 8 keeps them in every mode');
+  // CEO 05.12.: no new rule in the first match – on Kohlental the bond starts with its card after wave 6.
+  assert.equal(bondOn(camp('kohlental')), false, 'Kohlental: not before the card');
   assert.deepEqual([0, 1, 2, 4, 6].map((n) => Math.round(bondBonus(n) * 100)), [0, 8, 16, 32, 32]);
   const k = camp('kohlental');
   const a = build(k, 'crossbow', 6, 5);
   build(k, 'crossbow', 7, 5);
   assert.equal(bondCount(k, a), 0);
   assert.equal(bondMul(k, a), 1);
+  k.learned.bonds = true;
+  assert.equal(bondCount(k, a), 1, 'after the card the two crossbows bond');
 });
 
 test('touching towers of the same kind bond – side by side and diagonally; other kinds and gaps do not', () => {
@@ -95,11 +101,14 @@ test('the placement preview names the partners and the bonus; the build button s
   assert.equal(confirmPlace(a, b, 1180, 820, true, 50, true, null, 0, 8).bond, 0, 'the star warning wins');
 });
 
-test('learn card „Neu: Verbund“ names the configured numbers, in German and English', () => {
-  const learn = CONFIG.maps[ID].campaign.learn;
+test('learn card „Neu: Verbund“ (Kohlental, after the tutorial) names the configured numbers, in German and English', () => {
+  const K = 'kohlental';
+  const learn = CONFIG.maps[K].campaign.learn;
   const i = learn.findIndex((l) => l.id === 'bonds');
-  assert.ok(i >= 0);
-  for (const text of [learn[i].text, EN.config.maps[ID].campaign.learn[i].text]) {
+  assert.ok(i >= 0 && learn[i].when.after >= 3, 'after the tutorial');
+  assert.ok(!CONFIG.maps[ID].campaign.learn.some((l) => l.id === 'bonds'), 'map 8 does not hold bonds back any more');
+  assert.equal(EN.config.maps[K].campaign.learn.length, learn.length);
+  for (const text of [learn[i].text, EN.config.maps[K].campaign.learn[i].text]) {
     assert.ok(text.includes(`${Math.round(B.per * 100)} %`), text);
     assert.ok(text.includes(String(B.max)), text);
     assert.ok(text.includes(`${B.loadMax}`), text);

@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.158.0',
+  version: '0.159.0',
 };
 
 export const CONFIG = {
@@ -757,7 +757,8 @@ export const CONFIG = {
   tech: {
     // Probe „Forschung mit Weiche“: FP for the 1st, 2nd and 3rd switch of a match (nodes with `pair`), see tech.js techCost.
     // Weiche II (05.12.): a second switch per branch after either side of the first one; prices go on rising.
-    switchCosts: [100, 220, 340, 460, 580, 700],
+    // CEO 05.12. (ranks + Verbund, „ein Labor = 2 Weichen“): third price 340 → 400, the rest + 60.
+    switchCosts: [100, 220, 400, 520, 640, 760],
     branches: [
       { id: 'industrie', name: 'Industrie' },
       { id: 'logistik', name: 'Logistik' },
@@ -1202,13 +1203,17 @@ export const CONFIG = {
       // tech: research nodes on this map (closed under `requires`, test). hp: enemy HP factor.
       campaign: {
         hp: 1.0, // SL-026: upgrades are stronger now (was 0.9)
+        // CEO 05.12.: ranks open after wave 3, Verbund after wave 6 – the first waves stay as they were, from wave 6
+        // the enemies grow to × 1.15 by wave 12 (bots: LAB_K 20 ♥, mixed 17 ♥, as before).
+        hpRamp: [6, 12, 1.15],
         // Balance 2026-12-01: armoured beetles in waves 8 and 10 warn a build without „Durchschlag“
         // before the boss wave 14 decides everything.
         // Spielgefühl 2026-12-02: the finale is skeleton wave 13 plus flyers, a late runner group and the boss
         // (was skeleton 14: 40 runners in one dense group – a cliff after 13 calm waves; a build that
         // upgrades and builds at the same time lost 10 lives there). Measurement in BALANCE.md.
         waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13,
-          { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
+          // CEO 05.12. ranks + Verbund: 2 beetles before the boss, so the finale still costs lives without „Durchschlag“.
+          { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['beetle', 2, 2.4, 20], ['colossus', 1, 1, 26]] }],
         tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
         // Third star: a small network that still supplies every tower.
         challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
@@ -1231,11 +1236,27 @@ export const CONFIG = {
             tip: 'Das Labor verbraucht Bolzen. Forsche, wenn deine Armbrüste voll bleiben – ab Welle 5 kommen mehr Gegner.',
           },
           {
+            // CEO 05.12.: ranks on every campaign map; here they start once the tutorial is over (sim/veterans.js).
+            id: 'veterans', opens: [], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
+            title: 'Neu: Veteranen', icon: 'crossbow',
+            text: 'Nach 12, 30 und 60 besiegten Gegnern steigt ein Turm auf Rang I, II und III. Je Rang macht er 10 % mehr Schaden.',
+            tipHead: 'So geht’s:',
+            tip: 'Halte deine Veteranen versorgt. Reißt du einen Turm ab, ist sein Rang verloren.',
+          },
+          {
             id: 'upgrade', opens: ['upgrade'], when: { after: 4 }, locked: 'Kommt nach Welle 4.',
             title: 'Neu: Turm-Ausbau', icon: 'crossbow',
             text: 'Tippe auf einen Turm. Er hat 2 Ausbaulinien mit je 2 Stufen.',
             tipHead: 'Wann?',
             tip: 'Baue aus, wenn dein Nachschub hält. Gegen den Boss am Ende hilft „Durchschlag“.',
+          },
+          {
+            // CEO 05.12.: Verbund on every campaign map; on the first map only after the tutorial (sim/bonds.js).
+            id: 'bonds', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
+            title: 'Neu: Verbund', icon: 'crossbow',
+            text: 'Zwei gleiche Türme nebeneinander (auch schräg) bilden einen Verbund: je Nachbar +8 % Feuerrate, höchstens 4 zählen. Der Verbund teilt ein Magazin, ein Träger bringt bis zu 3 Munition auf einmal.',
+            tipHead: 'So geht’s:',
+            tip: 'Ein Verbund spart Fahrten durch volle Depots. Ist sein Weg gekappt, stehen alle seine Türme zugleich leer.',
           },
         ],
       },
@@ -1278,7 +1299,9 @@ export const CONFIG = {
       },
       wonTip: 'Die Messingküste hält. Beide Stege sind gesichert.',
       campaign: {
-        hp: 1.08, // SL-026: upgrades are stronger now; CEO 04.12.: 1.1 → 1.08, a 50-gold mistake no longer loses the map
+        hp: 1.08, // SL-026; CEO 04.12.: 1.1 → 1.08, a 50-gold mistake no longer loses the map
+        // CEO 05.12.: ranks + Verbund – the first waves stay, from wave 6 the enemies grow to × 1.3 by wave 13.
+        hpRamp: [6, 13, 1.3],
         // Balance 2026-11-30: armoured beetles from wave 13 on, so upgraded crossbows alone do not hold –
         // the mortar of chain B decides the map (bot test: crossbows only lose in wave 14).
         // Balance 2026-12-02: no beetles in wave 12 – the first mortar comes then, so upgrading before it pays.
@@ -1430,7 +1453,7 @@ export const CONFIG = {
       },
       wonTip: 'Der Eisenkessel hält. Beide Fronten stehen – Kapitel I ist gewonnen.',
       campaign: {
-        hp: 0.9, // SL-026: upgrades are stronger now (was 0.85)
+        hp: 1.03, // SL-026 (was 0.85 → 0.9); CEO 05.12.: ranks + Verbund on every campaign map × 1.15 (bots scatter)
         // Chain B last: its tip ("ore behind the north front, coal behind the south front") is the one shown.
         startTech: ['chainC', 'chainD', 'chainB'],
         waves: [

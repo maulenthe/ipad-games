@@ -16,7 +16,7 @@ const sentences = (t) => t.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).len
 
 test('learning stages are data: valid ids, triggers and short texts', () => {
   const stages = CONFIG.maps.kohlental.campaign.learn;
-  assert.deepEqual(stages.map((s) => s.id), ['network', 'research', 'upgrade']);
+  assert.deepEqual(stages.map((s) => s.id), ['network', 'research', 'veterans', 'upgrade', 'bonds']); // CEO 05.12.: ranks + Verbund
   for (const st of stages) {
     for (const o of st.opens) assert.ok(CONFIG.buildings[o] || o === 'research' || o === 'upgrade', `${st.id}: ${o}`);
     assert.ok(st.when.built ? CONFIG.buildings[st.when.built] : Number.isInteger(st.when.after), st.id);
@@ -76,7 +76,7 @@ test('a v14 campaign save opens the stages its match has passed', () => {
   s.wave = 3;
   const back = deserialize(serialize(s));
   assert.equal(back.saveVersion, SAVE_VERSION);
-  assert.deepEqual(back.learned, { research: true });
+  assert.deepEqual(back.learned, { research: true, veterans: true }); // CEO 05.12.: ranks open after wave 3
 });
 
 test('the tutorial asks for a building only after its stage has opened', () => {

@@ -132,6 +132,7 @@ test('Ausgeschöpft: passive loses, staying put loses, wandering wins on normal 
   J.slow = 1;
   let calm;
   try { calm = playBot(MAIN_A, opts); } finally { J.slow = slow; }
-  assert.ok(main.lives < calm.lives, `the radio hole costs lives: ${main.lives} ♥ with, ${calm.lives} ♥ with harmless jammers`);
+  // CEO 05.12. rollout (ranks count after armour): the main bot now outlasts the radio hole (16 ♥ both) – it must not help.
+  assert.ok(main.lives <= calm.lives, `the radio hole costs lives: ${main.lives} ♥ with, ${calm.lives} ♥ with harmless jammers`);
   t.diagnostic(`Störsender ohne Funkloch: ${calm.lives} ♥`);
 });

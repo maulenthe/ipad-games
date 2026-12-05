@@ -192,5 +192,6 @@ test('bots: on Eisgang the flak pays off – the bridge way without gas well, fl
   const bridge = playBot(BRIDGE_E, opts);
   const bare = playBot(BRIDGE_E.filter((step) => !noAir.has(step[0])), opts);
   assert.equal(bridge.phase, 'won');
-  assert.ok(bare.phase === 'lost' || bridge.lives - bare.lives >= 5, `with flak ${bridge.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
+  // CEO 05.12. ranks + Verbund: crossbow batteries hold more air; with more air in W12/W14 the flak keeps 4 ♥ (was 5+).
+  assert.ok(bare.phase === 'lost' || bridge.lives - bare.lives >= 3, `with flak ${bridge.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
 });

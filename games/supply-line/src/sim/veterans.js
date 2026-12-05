@@ -2,14 +2,19 @@
 // A tower earns a rank by defeating enemies: CONFIG.veterans.ranks kills for rank I, II, III. Every rank adds
 // CONFIG.veterans.damage to its damage. The rank comes from b.kills (already saved per building): no new state,
 // no migration. A demolished tower loses its rank – the decision is „keep the veteran supplied“ against
-// „move the defence with the network“. Maps switch it on with `veterans: true` in their map object.
+// „move the defence with the network“. On in the campaign (CEO 05.12.); other rules: `veterans: true` in the map object.
 import { CONFIG } from '../config.js';
+import { stageOpen } from './learn.js';
 
 const V = CONFIG.veterans;
 
-/** True when the map of this match has veteran ranks. */
+/**
+ * True when the match has veteran ranks. CEO 05.12.: every campaign map has them (a map may say `veterans: false`);
+ * classic and endless only on maps with `veterans: true`. A learn stage 'veterans' holds them back until it opens.
+ */
 export function vetOn(state) {
-  return !!CONFIG.maps[state.mapId]?.veterans;
+  const on = CONFIG.maps[state.mapId]?.veterans ?? state.rules === 'campaign';
+  return !!on && stageOpen(state, 'veterans');
 }
 
 /** Rank 0–3 for a kill count. */

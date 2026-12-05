@@ -109,9 +109,9 @@ test('balance: one lab reaches one or two switches, not all three; the main bot 
   assert.ok(got >= 1 && got < 3, `${got} switches with one lab – a second lab must be a real choice`);
 });
 
-test('QA-Spaß 04.12.: the first switch is cheap, every further switch costs more (100 → 220 → 340 FP)', () => {
+test('QA-Spaß 04.12.: the first switch is cheap, every further switch costs more (100 → 220 → 400 FP)', () => {
   const s = hafen();
-  assert.deepEqual(CONFIG.tech.switchCosts, [100, 220, 340, 460, 580, 700]);
+  assert.deepEqual(CONFIG.tech.switchCosts, [100, 220, 400, 520, 640, 760]); // CEO 05.12. ranks + Verbund: third switch 340 → 400
   for (const id of PROBE) assert.equal(techCost(s, id), 100, id);
   assert.equal(techCost(s, 'doubleShift'), CONFIG.tech.nodes.doubleShift.cost, 'other nodes keep their price');
   const fp = s.fp;
@@ -120,16 +120,16 @@ test('QA-Spaß 04.12.: the first switch is cheap, every further switch costs mor
   assert.equal(techCost(s, 'fastCarts'), 100, 'a researched node keeps the price it was bought for');
   assert.equal(techCost(s, 'hardCore'), 220);
   assert.ok(applyAction(s, { type: 'research', node: 'hardCore' }).ok);
-  assert.equal(techCost(s, 'labWing'), 340);
+  assert.equal(techCost(s, 'labWing'), 400);
   s.fp = 300;
-  assert.match(checkResearch(s, 'labWing').reason, /340/);
+  assert.match(checkResearch(s, 'labWing').reason, /400/);
 });
 
 test('QA-Spaß 05.12.: the head shows the price ladder before the first switch, with the time to the next one', () => {
   const s = hafen();
-  assert.deepEqual(switchLadder(s), [100, 220, 340], 'planned before the first choice');
+  assert.deepEqual(switchLadder(s), [100, 220, 400], 'planned before the first choice');
   assert.ok(applyAction(s, { type: 'research', node: 'fastCarts' }).ok);
-  assert.deepEqual(switchLadder(s), [220, 340, 460]);
+  assert.deepEqual(switchLadder(s), [220, 400, 520]);
   assert.deepEqual(switchLadder(createState(1, 'kohlental', 'normal', 'campaign')), [], 'no switches, no ladder');
   assert.equal(ladderText([100, 220, 340], 16, 21), 'Nächste Weiche 100 FP · danach 220 · 340 – bei +21/min in ~4 Min.');
   assert.equal(ladderText([700], 800, 21), 'Nächste Weiche 700 FP – jetzt möglich');

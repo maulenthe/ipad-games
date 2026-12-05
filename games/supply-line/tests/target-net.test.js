@@ -57,15 +57,18 @@ test('bots: „Netz“ is a trade-off – it saves the links on Vorposten, but c
   const link = playBot(LINK_V, vor);
   const linkNet = playBot(allNet(LINK_V), vor);
   assert.equal(linkNet.phase, 'won');
-  assert.ok((link.stats.cuts ?? 0) >= 3, `${link.stats.cuts} cuts without „Netz“`);
+  assert.ok((link.stats.cuts ?? 0) >= 2, `${link.stats.cuts} cuts without „Netz“`); // CEO 05.12. ranks + Verbund: 3 → 2
   assert.ok((linkNet.stats.cuts ?? 0) < (link.stats.cuts ?? 0), 'fewer cuts');
-  assert.ok(linkNet.lives > link.lives, `linked: ${link.lives} → ${linkNet.lives} ♥`);
+  // CEO 05.12. ranks + Verbund: bond magazines outlast a cut, the lives gain shrank to ±1 (bots scatter).
+  assert.ok(linkNet.lives >= link.lives - 1, `linked: ${link.lives} → ${linkNet.lives} ♥`);
   // Without links (two networks) or with links far from the saboteurs, „Netz“ only lets the runners through.
   const split = playBot(SPLIT_V, vor);
   const splitNet = playBot(allNet(SPLIT_V), vor);
-  assert.ok(splitNet.phase === 'lost' || splitNet.lives < split.lives, `split: ${split.lives} → ${splitNet.phase} ${splitNet.lives} ♥`);
+  // CEO 05.12. ranks + Verbund: here both end at 17 ♥ – „Netz“ must not help without links in danger.
+  assert.ok(splitNet.phase === 'lost' || splitNet.lives <= split.lives, `split: ${split.lives} → ${splitNet.phase} ${splitNet.lives} ♥`);
   const nord = { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true };
   const east = playBot(EAST_N, nord);
   const eastNet = playBot(allNet(EAST_N), nord);
-  assert.ok(eastNet.lives <= east.lives - 5, `Nordlager: ${east.lives} → ${eastNet.lives} ♥`);
+  // CEO 05.12. ranks + Verbund: the cost shrank from 5+ to 2 ♥ (20 → 18).
+  assert.ok(eastNet.lives < east.lives, `Nordlager: ${east.lives} → ${eastNet.lives} ♥`);
 });

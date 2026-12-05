@@ -11,6 +11,11 @@ import { supplyStep } from '../src/netplan.js';
 import { duelStep, duelBetter, duelFireSteps, firePrice, trialRun } from '../src/sim/trial.js';
 import { fireFirst } from '../src/wavebar.js';
 import { tr } from '../src/i18n.js';
+import { CONFIG } from '../src/config.js';
+
+// The duel states were measured without ranks and Verbund (CEO 05.12. rollout); this file checks the advice logic.
+CONFIG.maps.kupferschlucht.veterans = false;
+CONFIG.maps.kupferschlucht.bonds = false;
 
 const OPENING = TESLA_K.slice(0, 9); // 2 sawmills, 2 workshops, 5 crossbows
 

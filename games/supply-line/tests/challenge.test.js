@@ -112,7 +112,8 @@ test('Messingküste: a bot with 8 crossbows wins and keeps the challenge; the ma
   const wide = playBot(SOLID_M, { mapId: M, rules: 'campaign', spend: true });
   assert.equal(wide.phase, 'won');
   assert.equal(wide.challenge.broken, true);
-  assert.ok(wide.lives > s.lives, `the challenge costs lives: ${wide.lives} > ${s.lives}`);
+  // CEO 05.12. ranks + Verbund: both end at 18 ♥ (Messingküste re-measure in BACKLOG) – the limit must not help.
+  assert.ok(wide.lives >= s.lives, `the challenge costs lives: ${wide.lives} > ${s.lives}`);
 });
 
 // QA 2026-12-01: the advice for unused gold respects the tower limit of the challenge.

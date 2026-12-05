@@ -165,17 +165,20 @@ export function hitDamage(type, amount, pierce = 0) {
 /** Applies a hit; src (a tower, optional) gets the dealt damage credited for its info panel. */
 export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul = 1) {
   if (e.hp <= 0) return;
-  if (src) amount *= talentMul(state, 'damage') * vetMul(state, src); // Drill; SL-053 veteran rank
+  if (src) amount *= talentMul(state, 'damage'); // Drill
+  // SL-053 veteran rank: the bonus counts after armour (CEO 05.12. rollout), so „+10 % Schaden“ is +10 % on every
+  // enemy. Before, +30 % on a crossbow bolt nearly doubled its damage against beetles (armour 4).
+  const vm = src ? vetMul(state, src) : 1;
   if (e.shield > 0) {
     // The shield absorbs raw damage first (armour does not apply to it). Tesla hits it harder.
-    const vsShield = amount * shieldMul;
+    const vsShield = amount * vm * shieldMul;
     const absorbed = Math.min(e.shield, vsShield);
     e.shield -= absorbed;
     if (src) src.dealt = (src.dealt ?? 0) + absorbed;
-    amount = (vsShield - absorbed) / shieldMul;
+    amount = (vsShield - absorbed) / (shieldMul * vm);
     if (amount <= 1e-9) return;
   }
-  const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce));
+  const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce) * vm);
   e.hp -= dmg;
   if (src) src.dealt = (src.dealt ?? 0) + dmg;
   if (e.hp <= 0) {

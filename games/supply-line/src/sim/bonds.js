@@ -2,7 +2,7 @@
 // Two towers of the same kind (same chain, same ammo) that touch – also diagonally – form a bond: every partner
 // adds CONFIG.bonds.per fire rate, at most CONFIG.bonds.max partners count. The decision: a tight battery fires
 // faster but covers less of the path, and it drinks its ammo faster at one spot (more fire = more ammo per minute).
-// Derived from the building positions only: no new state, no migration. Maps switch it on with `bonds: true`.
+// Derived from the building positions only: no new state, no migration. On in the campaign (CEO 05.12.); other rules: `bonds: true`.
 // QA-Spaß 04.12. (Note 6, „+8 % merke ich nicht“): a bond also shares its magazine. All towers of a bond (the group of
 // touching partners) pool their ammo, and the bond asks for ammo as one: one carrier brings up to
 // CONFIG.bonds.loadMax units in one trip (one depot token). Bundling is now a network decision – fewer trips through
@@ -10,13 +10,19 @@
 import { CONFIG } from '../config.js';
 import { def, getNetwork } from './network.js';
 import { capOf } from './tech.js';
+import { stageOpen } from './learn.js';
 
 const B = CONFIG.bonds;
 const cache = new WeakMap(); // state -> { rev, n, count: Map id -> partners, pairs: [[a, b], …] }
 
-/** True when the map of this match has tower bonds. */
+/**
+ * True when the match has tower bonds. CEO 05.12.: every campaign map has them (a map may say `bonds: false`);
+ * classic and endless only on maps with `bonds: true`. A learn stage 'bonds' holds them back until it opens
+ * (Kohlental: after the tutorial).
+ */
 export function bondOn(state) {
-  return !!CONFIG.maps[state.mapId]?.bonds;
+  const on = CONFIG.maps[state.mapId]?.bonds ?? state.rules === 'campaign';
+  return !!on && stageOpen(state, 'bonds');
 }
 
 /** Whether two rects (col, row, size) touch or overlap – diagonal corners count. */

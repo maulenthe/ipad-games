@@ -68,7 +68,7 @@ export function techDelta(state, id) {
 
 /**
  * QA-Spaß 05.12. (Forschung mit Weiche): one line with the price ladder and the time to the next switch, e.g.
- * „Nächste Weiche 100 FP · danach 220 · 340 – bei +21/min in ~4 Min.“. '' without open switches.
+ * „Nächste Weiche 100 FP · danach 220 · 400 – bei +21/min in ~4 Min.“. '' without open switches.
  */
 export function ladderText(ladder, fp, rate) {
   if (!ladder?.length) return '';

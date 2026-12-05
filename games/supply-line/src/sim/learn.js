@@ -14,6 +14,15 @@ export function learnStages(state) {
   return CONFIG.maps[state.mapId]?.campaign?.learn ?? NONE;
 }
 
+/**
+ * SL-053 rollout: a rule with a stage of the same id (e.g. 'bonds', 'veterans' on Kohlental) works only once the
+ * stage is open – the first match keeps the tutorial free of new rules. Without such a stage the rule is open.
+ */
+export function stageOpen(state, id) {
+  for (const st of learnStages(state)) if (st.id === id) return !!state.learned?.[id];
+  return true;
+}
+
 /** The closed stage that holds `what` back (building type, 'research' or 'upgrade'), or null. */
 export function learnBlock(state, what) {
   for (const st of learnStages(state)) {

@@ -17,9 +17,8 @@ export const CHAPTER_2B = {
     camera: { col: 15, row: 9 },
     // Units per tile of a field (reserves.js). A 2×2 forest holds 4 × deplete.forest wood.
     deplete: { forest: 40, ore: 45, coal: 45, oil: 60, copper: 45 },
-    // SL-053 probe: towers earn veteran ranks by kills (sim/veterans.js). Towers stay while the network wanders.
+    // SL-053 (since 05.12. on every campaign map): ranks and Verbund also in classic and endless matches on this map.
     veterans: true,
-    // SL-053 probe Verbund: touching towers of the same kind fire faster and share one magazine (sim/bonds.js, ART.md D5).
     bonds: true,
     resources: {
       // Near the HQ: small forests (run dry first). Far out: big forests west, inside the loop and east.
@@ -58,22 +57,6 @@ export const CHAPTER_2B = {
           text: 'Jedes Feld hat einen Vorrat. Die Zahl auf dem Feld zeigt, wie viel es noch hergibt. Bei 0 steht das Werk still.',
           tipHead: 'So geht’s:',
           tip: 'Baue rechtzeitig Depots zu den großen Feldern. Reiß leere Werke ab, dann bekommst du Gold zurück.',
-        },
-        {
-          // SL-053 probe: Verbund.
-          id: 'bonds', opens: [], when: { after: 1 }, locked: 'Kommt nach Welle 1.',
-          title: 'Neu: Verbund', icon: 'crossbow',
-          text: 'Zwei gleiche Türme nebeneinander bilden einen Verbund, auch schräg. Jeder Nachbar gibt +8 % Feuerrate, höchstens 4 zählen. Der Verbund teilt ein Magazin: Ein Träger bringt bis zu 3 Munition auf einmal.',
-          tipHead: 'So geht’s:',
-          tip: 'Ein Verbund spart Fahrten durch volle Depots. Aber er hängt an einem Weg: Ist der Weg gekappt oder der Wald leer, stehen alle seine Türme zugleich leer.',
-        },
-        {
-          // SL-053 probe: veteran ranks.
-          id: 'veterans', opens: [], when: { after: 3 }, locked: 'Kommt nach Welle 3.',
-          title: 'Neu: Veteranen', icon: 'crossbow',
-          text: 'Türme sammeln Erfahrung. Nach 12, 30 und 60 besiegten Gegnern steigt ein Turm auf Rang I, II und III. Je Rang macht er 10 % mehr Schaden. Die Winkel am Sockel zeigen den Rang.',
-          tipHead: 'So geht’s:',
-          tip: 'Halte deine Veteranen versorgt. Reißt du einen Turm ab, ist sein Rang verloren. Verlege lieber die Werke als die Türme.',
         },
         {
           // SL-052 probe: the net enemy of this map.
@@ -116,7 +99,7 @@ export const CHAPTER_2B = {
     },
     wonTip: 'Beide Lager halten. Dein Nachschub reicht von einem Ende der Karte zum anderen.',
     campaign: {
-      hp: 1.0,
+      hp: 1.15, // CEO 05.12.: ranks + Verbund everywhere, 1.0 × 1.15 (bots: link 17 ♥, two networks 17 ♥, challenge 12 ♥)
       startTech: ['chainB'],
       // SL-052 probe: saboteurs from wave 7. They stop where a depot link crosses the path (cols 11 and 20 between
       // HQ and Vorposten) and cut it for a while. A linked network pays with guarded crossings.
@@ -204,7 +187,7 @@ export const CHAPTER_2B = {
     },
     wonTip: 'Die Hafenfestung hält. Alle drei Fronten stehen – Kapitel II ist gewonnen.',
     campaign: {
-      hp: 0.85,
+      hp: 0.95, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.12 (bots: ALL_H 16 ♥; all wagons through loses W15)
       startTech: ['chainC', 'chainD', 'chainB', 'chainE'],
       // Boss waves 10, 13 and 15: the group index picks the front (waves.js routeOf, group g → front g mod 3),
       // so the Dampfkoloss of wave 10 takes the middle front past the HQ, the one of wave 13 the middle front too.
@@ -235,7 +218,7 @@ export const CHAPTER_2B = {
           title: 'Probe: Forschung mit Weiche', icon: 'lab',
           text: 'Jeder Ast der Forschung hat zwei Weichen: Du erforschst einen von zwei Knoten, der andere bleibt zu. Die zweite Weiche eines Asts öffnet nach der ersten. Die Karte zeigt vorher, was sich ändert.',
           tipHead: 'So geht’s:',
-          tip: 'Jede Weiche kostet mehr: 100, 220, 340 … bis 700 FP. Ein Labor reicht für zwei bis drei. Ein zweites Labor bringt dich weiter, nimmt deinen Türmen aber Munition.',
+          tip: 'Jede Weiche kostet mehr: 100, 220, 400 … bis 760 FP. Ein Labor reicht für zwei. Ein zweites Labor bringt dich weiter, nimmt deinen Türmen aber Munition.',
         },
         {
           // Probe „Feindlicher Tross“ (04.12.): the card comes before the first wagon (wave 4).
@@ -276,14 +259,6 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first sawmill.', title: 'New: Fields run dry',
         text: 'Every field has a reserve. The number on the field shows how much it still yields. At 0 the works stop.',
         tipHead: 'How to:', tip: 'Build depots to the big fields in time. Tear down empty works to get gold back.',
-      }, {
-        locked: 'Comes after wave 1.', title: 'New: Bond',
-        text: 'Two towers of the same kind side by side form a bond, also diagonally. Each neighbour adds +8 % fire rate, at most 4 count. The bond shares one magazine: a carrier brings up to 3 ammo at once.',
-        tipHead: 'How to:', tip: 'A bond saves trips through busy depots. But it hangs on one way: if the way is cut or the forest runs dry, all its towers run empty at once.',
-      }, {
-        locked: 'Comes after wave 3.', title: 'New: Veterans',
-        text: 'Towers gain experience. After 12, 30 and 60 defeated enemies a tower rises to rank I, II and III. Each rank adds 10 % damage. The chevrons on the base show the rank.',
-        tipHead: 'How to:', tip: 'Keep your veterans supplied. Tear a tower down and its rank is lost. Move the works, not the towers.',
       }, {
         locked: 'Comes after wave 9.', title: 'New: Jammer',
         text: 'The jammer walks along the path and makes a radio hole. Inside the violet circle around it (3 tiles) your carriers stand still.',
@@ -341,7 +316,7 @@ export const CHAPTER_2B_EN = {
       }, {
         locked: 'Comes with your first lab.', title: 'Trial: Research with a switch',
         text: 'Each branch of research has two switches: you research one of two nodes, the other one stays closed. The second switch of a branch opens after the first. The card shows first what changes.',
-        tipHead: 'How to:', tip: 'Each switch costs more: 100, 220, 340 … up to 700 RP. One lab is enough for two or three. A second lab gets you further, but it takes ammo from your towers.',
+        tipHead: 'How to:', tip: 'Each switch costs more: 100, 220, 400 … up to 760 RP. One lab is enough for two. A second lab gets you further, but it takes ammo from your towers.',
       }, {
         locked: 'Comes after wave 3.', title: 'Trial: Enemy supply',
         text: 'The enemy has supplies too. A slow supply wagon rides with some waves. It costs no ♥. If it gets through, the next wave has +10 % HP. If it falls, you get gold and 15 bolts in the HQ, and the next wave has −10 %.',

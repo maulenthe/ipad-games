@@ -29,15 +29,18 @@ function kill(s, b) {
   while (e.hp > 0) damageEnemy(s, e, 100, b);
 }
 
-test('ranks only on the probe map; three ranks at 12, 30 and 60 kills', () => {
+test('ranks on every campaign map (Kohlental after its card), classic only on map 8; ranks at 12, 30 and 60 kills', () => {
   assert.equal(vetOn(camp()), true);
-  assert.equal(vetOn(camp('kohlental')), false, 'maps 1–5 keep their balance');
+  for (const id of CONFIG.campaign.order.filter((m) => m !== 'kohlental')) assert.equal(vetOn(camp(id)), true, id);
+  assert.equal(vetOn(createState(1, 'kohlental', 'normal', 'classic')), false, 'classic keeps its balance');
+  assert.equal(vetOn(camp('kohlental')), false, 'Kohlental: not before the card');
   assert.deepEqual(V.ranks, [12, 30, 60]);
   assert.deepEqual([0, 11, 12, 29, 30, 59, 60, 500].map(rankFor), [0, 0, 1, 1, 2, 2, 3, 3]);
   const k = camp('kohlental');
   const b = { type: 'crossbow', kills: 80 };
   assert.equal(rankOf(k, b), 0);
-  assert.equal(vetMul(k, b), 1);
+  assert.equal(vetMul(k, b), 1);  k.learned.veterans = true;
+  assert.equal(rankOf(k, b), 3, 'after the card the kills count');
 });
 
 test('a kill at a threshold raises the rank: fx on the map, counter for the toast, +10 % damage per rank', () => {
@@ -59,6 +62,13 @@ test('a kill at a threshold raises the rank: fx on the map, counter for the toas
   const hp = e.hp;
   damageEnemy(s, e, 10, b);
   assert.ok(Math.abs(hp - e.hp - 12) < 1e-9, `rank II deals 12 instead of 10 (dealt ${hp - e.hp})`);
+  // CEO 05.12. rollout: the rank counts after armour – a beetle (armour 4) takes (10 − 4) × 1.2, not 12 − 4.
+  spawnEnemy(s, 'beetle', 1, 0, 0);
+  const bug = s.enemies.at(-1);
+  const bugHp = bug.hp;
+  damageEnemy(s, bug, 10, b);
+  const armor = CONFIG.enemies.beetle.armor;
+  assert.ok(Math.abs(bugHp - bug.hp - (10 - armor) * 1.2) < 1e-9, `rank II after armour (dealt ${bugHp - bug.hp})`);
 });
 
 test('panel data: progress to the next rank, the top rank is full', () => {
@@ -86,10 +96,11 @@ test('demolishing a veteran loses the rank: a new tower on the same spot starts 
   assert.equal(rankOf(s, crossbow(s)), 0);
 });
 
-test('learn card „Neu: Veteranen“ after wave 3 names the configured numbers, in German and English', () => {
-  const learn = CONFIG.maps[ID].campaign.learn.find((l) => l.id === 'veterans');
+test('learn card „Neu: Veteranen“ on Kohlental after wave 3 names the configured numbers, in German and English', () => {
+  const K = 'kohlental';
+  const learn = CONFIG.maps[K].campaign.learn.find((l) => l.id === 'veterans');
   assert.deepEqual(learn.when, { after: 3 });
-  for (const text of [learn.text, EN.config.maps[ID].campaign.learn[CONFIG.maps[ID].campaign.learn.indexOf(learn)].text]) {
+  for (const text of [learn.text, EN.config.maps[K].campaign.learn[CONFIG.maps[K].campaign.learn.indexOf(learn)].text]) {
     for (const n of V.ranks) assert.ok(text.includes(String(n)), `${n} in „${text}“`);
     assert.ok(text.includes(`${Math.round(V.damage * 100)} %`));
   }

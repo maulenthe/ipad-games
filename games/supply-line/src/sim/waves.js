@@ -45,9 +45,20 @@ export function nextNetWave(ctx, from) {
   return null;
 }
 
-/** Enemy HP factor of a campaign map (1 for classic matches). */
-export function planHp(ctx) {
-  return planOf(ctx) ? CONFIG.maps[ctx.mapId].campaign.hp ?? 1 : 1;
+/**
+ * Enemy HP factor of a campaign map (1 for classic matches). `num`: the campaign wave – a map may ramp it with
+ * campaign.hpRamp [from, to, max] (CEO 05.12.: Kohlental opens ranks and Verbund late, so only its late waves grow).
+ */
+export function planHp(ctx, num = 0) {
+  if (!planOf(ctx)) return 1;
+  const c = CONFIG.maps[ctx.mapId].campaign;
+  return (c.hp ?? 1) * ramp(c.hpRamp, num);
+}
+
+function ramp(r, num) {
+  if (!r) return 1;
+  const [from, to, max] = r;
+  return 1 + (max - 1) * Math.min(1, Math.max(0, (num - from) / (to - from)));
 }
 
 /** Number of waves needed for victory. */
@@ -146,7 +157,7 @@ export function newEnemyTypes(num, ctx) {
 export function waveStrength(num, ctx) {
   const spec = waveSpec(num, ctx);
   if (!spec) return 0;
-  const mul = spec.hp * mapHpFactor(ctx?.mapId, planned(num, ctx).at) * planHp(ctx);
+  const mul = spec.hp * mapHpFactor(ctx?.mapId, planned(num, ctx).at) * planHp(ctx, num);
   return waveGroups(num, ctx).reduce((n, g) => {
     const e = CONFIG.enemies[g.type];
     return n + g.count * (e.hp + (e.shield ?? 0)) * mul;
@@ -195,11 +206,7 @@ export function earlyBonus(state) {
  * linearly to `max` at wave `to` and stays there. Lets a map be hard late without a harder start.
  */
 export function mapHpFactor(mapId, num) {
-  const ramp = CONFIG.maps[mapId]?.hpRamp;
-  if (!ramp) return 1;
-  const [from, to, max] = ramp;
-  const t = Math.min(1, Math.max(0, (num - from) / (to - from)));
-  return 1 + (max - 1) * t;
+  return ramp(CONFIG.maps[mapId]?.hpRamp, num);
 }
 
 /** Starts the next wave. early = called by the player (pays the early bonus). */
@@ -232,7 +239,7 @@ export function startWave(state, early = false) {
   // Ersatzmagazin (talent): every tower gets its spare shots for this wave.
   const spare = talentAdd(state, 'shots');
   if (spare) for (const b of state.buildings) if (def(b.type).tower) b.spare = spare;
-  state.waveHp = spec.hp * mapHpFactor(state.mapId, planned(num, state).at) * planHp(state) * levelHp(state)
+  state.waveHp = spec.hp * mapHpFactor(state.mapId, planned(num, state).at) * planHp(state, num) * levelHp(state)
     * takeConvoy(state); // Probe Tross: a wagon that got through (or fell) in the wave before
   state.countdown = 0;
   return bonus;

@@ -8,6 +8,11 @@ import { startWave } from '../src/sim/waves.js';
 import { forecastRun, fireStep } from '../src/sim/forecast.js';
 import { forecastLine, livesCause, previewVerdict } from '../src/wavebar.js';
 import { moreWarn } from '../src/ui.js';
+import { CONFIG } from '../src/config.js';
+
+// The forecast states (2 crossbows, wave 4) were measured without ranks (CEO 05.12. rollout); this file checks the lines.
+CONFIG.maps.kohlental.veterans = false;
+CONFIG.maps.kohlental.bonds = false;
 
 // One chain, only two crossbows: the bolts last, the firepower does not.
 const TWO = [['sawmill', 11, 7], ['boltshop', 10, 9], ['crossbow', 9, 5], ['crossbow', 8, 10]];
