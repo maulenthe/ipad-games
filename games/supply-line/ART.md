@@ -6,9 +6,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
 Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40),
-**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40). Nächste Läufe: G Wetter für Kapitel I und II im Detail, H2 Hauptmenü und Feldzug-Karte.
+**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: H2 Feldzug-Karte und Hauptmenü.
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
-Zielbilder für Entwickler (nur Referenz, nicht im Spiel geladen): `assets/ref-tower-crossbow-tiers.png` (D), `assets/ref-winter-frostsee.png` (B3). C und F sind gebaut, ihre Zielbilder sind entfernt (04.12., Speicher); es gilt der Text.
+Zielbild für Entwickler (nur Referenz, nicht im Spiel geladen): `assets/ref-buildings-roles.png` (I, bestellt 05.12.). B2, B3, C, D, E2 und F sind gebaut, ihre Zielbilder sind entfernt (04.12. und 05.12., Speicher); es gilt der Text.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
 ### A. Leitbild und Grundregeln
@@ -98,7 +98,7 @@ Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusät
 | 3. Landmarke (1 je Karte, am Kartenrand, nie auf Pfad oder Baufeld) | **Leuchtturm** von oben: Kreis Ø 0,7 Felder, Ring rot-weiß (4 Segmente `#e5604f` / `#f1ede4` @ 0,8), Laterne Ø 0,22 Messing. Lichtkegel 40°, Länge 4 Felder, `#e6f0ff` @ 0,06 → 0, dreht in 10 s. | **Gipfel:** 2–3 Felder großes Felsmassiv aus 3 Flächen (`#2a3036`, `#323a41`, Lichtseite `#3a4148`), Schneekappe `#dfe6ee` @ 0,55 auf dem obersten Drittel. Kein Effekt. |
 - Wasser lebt leise: Je 4 × 4 Wasserfelder eine kurze Welle (Bogen 0,3 Felder, `#f1ede4` @ 0,10), die in 3 s auftaucht und verschwindet; höchstens 12 gleichzeitig. Zählt **nicht** ins Unruhe-Budget (A 4), solange sie unter 0,12 Deckkraft bleibt.
 - **Grenze:** Merkmale nehmen höchstens 8 % der Felder; der Leuchtturm-Kegel ist das einzige drehende Licht der Karte und streift nie ein Tor-Schild. Brandung und Wellen fallen mit „Wetter Aus“ weg.
-- **Prüfung:** Screenshot Karte 7 oder 10 neben Karte 1, beide W5: Ein Tester sagt ohne Kartennamen „Küste“ bzw. „Kohle“. Zielbilder: `assets/ref-coast-harbour.png` und `assets/ref-mountain-pass.png` (04.12., nur Referenz; gut getroffen: Kies und Gischt, Kaimauer mit Pollern, Leuchtturm mit Kegel, Felsgrat, Lawinenzaun, Gipfel mit Schneekappe, dunkle matte Pfade). Die Felsbrocken und Büsche dort sind zu viel Deko – höchstens 8 % der Felder. Bei Widerspruch gilt der Text.
+- **Prüfung:** Screenshot Karte 7 oder 10 neben Karte 1, beide W5: Ein Tester sagt ohne Kartennamen „Küste“ bzw. „Kohle“. Zielbilder `ref-coast-harbour.png` und `ref-mountain-pass.png` (04.12., nach dem Bau am 05.12. entfernt; gut getroffen: Kies und Gischt, Kaimauer mit Pollern, Leuchtturm mit Kegel, Felsgrat, Lawinenzaun, Gipfel mit Schneekappe, dunkle matte Pfade). Die Felsbrocken und Büsche dort sind zu viel Deko – höchstens 8 % der Felder. Bei Widerspruch gilt der Text.
 
 **B3 Winterfront – Kapitel III (Art, 04.12., 18:40).** Leitsatz: **„Kalte Nacht, warme Lampen.“** Außerhalb des Netzes ist alles kalt und blau. Im Netz ist der Schnee warm beleuchtet. Der Spieler fühlt: Das Netz ist die Sicherheit.
 Befund Frostsee W9 (v0.139.1, Zoom 1, Pixel gemessen): (1) Netzlicht ist grau, nicht warm: Schnee im Licht `rgb(61,62,61)`, R − B = 0. (2) Der See ist ein Rechteck mit Wellen-Bögen und liest sich wie Wasser, nicht wie Eis. (3) Der Boden hat große dunkle Flecken (2–4 Felder) und liest sich wie Tarnmuster, nicht wie Schnee. Gleicher Fehler schwächer auf der Hafenfestung. (4) Wald-Felder sind grüne Quadrate. (5) Kein Schneefall.
@@ -139,7 +139,7 @@ Ebenen wie A (Boden-Cache → Merkmale → Licht → Wege → Gebäude …). All
 | Flieger stürzt | Körper schrumpft 1 → 0,6 und gleitet in 300 ms auf seinen Schatten; erst dort Tod nach F3 (Zahnrad am Boden) | 300 ms + F3 | – |
 | Luftschiff stürzt | dreht 90° und sinkt in 600 ms auf den Schatten; dann 2 Zahnräder + Ring `#d4a24c` Ø 0,5 → 1,5 @ 0,5 → 0 | 600 + 500 ms | – |
 - **Regel:** Die Flak schießt nie auf Erdgegner. Ihre Rohre zeigen darum immer zum nächsten Flieger oder ruhen nach oben links. So sieht der Spieler ohne Text: „Die Flak ist nur für die Luft.“
-- **Prüfung B3:** Screenshot Frostsee W8 neben Kohlental W8. Ein Tester sagt ohne Kartennamen „Winter, Nacht“. Pixel nach B3.3. In einer Luftwelle zählt man die Ringe der Flak und sieht Flieger auf ihren Schatten fallen. Zielbild: `assets/ref-winter-frostsee.png` (04.12., nur Referenz). Gut getroffen: warmes Licht gegen kalte Nacht, unruhiges Eisufer mit Schneeband, Kiefern mit Schneekappe, Eisloch mit blauer Flamme, eingeschneite Lok, Sprengring um den Flieger, Zigarre mit Heck-Kreuz. Zu viel: Das Licht ist dort viel heller und gelber als B3.3 erlaubt, Türme und Luftschiff stehen schräg, der Pfad sieht aus wie ein Gleis. Im Spiel gelten die Werte im Text.
+- **Prüfung B3:** Screenshot Frostsee W8 neben Kohlental W8. Ein Tester sagt ohne Kartennamen „Winter, Nacht“. Pixel nach B3.3. In einer Luftwelle zählt man die Ringe der Flak und sieht Flieger auf ihren Schatten fallen. Zielbild (nach dem Bau am 05.12. entfernt): `ref-winter-frostsee.png` (04.12., nur Referenz). Gut getroffen: warmes Licht gegen kalte Nacht, unruhiges Eisufer mit Schneeband, Kiefern mit Schneekappe, Eisloch mit blauer Flamme, eingeschneite Lok, Sprengring um den Flieger, Zigarre mit Heck-Kreuz. Zu viel: Das Licht ist dort viel heller und gelber als B3.3 erlaubt, Türme und Luftschiff stehen schräg, der Pfad sieht aus wie ein Gleis. Im Spiel gelten die Werte im Text.
 
 ### C. Lebendiges Netz – Wege, Träger, Fabriken
 
@@ -219,7 +219,7 @@ Die Farbe des Guts, das der Turm verschießt, erscheint als ein Akzent an der Wa
 - Vorher sichtbar: Der Bau-Geist zeigt die Klammern, die entstehen würden, gestrichelt (4/4 px), dazu die Zahl des Bonus im Bestätigungs-Chip.
 - **Grenze:** höchstens eine Klammer je Paar, höchstens 4 Klammern je Turm. Bei mehr als 12 Klammern im Bild: Deckkraft 0,35.
 
-**Zielbild:** `assets/ref-tower-crossbow-tiers.png` (bestellt 04.12., nur Referenz für Entwickler, wird nicht im Spiel geladen). Bei Widerspruch gilt der Text.
+**Zielbild:** `ref-tower-crossbow-tiers.png` (04.12., nach dem Bau am 05.12. entfernt). Bei Widerspruch gilt der Text.
 
 ### E1. Netz-Gegner (vorgezogen für SL-052)
 
@@ -254,7 +254,7 @@ Maße = Außenmaß in Feldern. Farben = bestehende Werte in `THEME.enemies` (ble
 - **Mindestgröße:** Kein Gegner unter 12 px auf dem Bildschirm. Unter Zoom 0,6 entfallen Beine, Flügel und Nieten; Grundform und Farbe bleiben.
 - **Treffer und Tod:** bis Kapitel F gilt „Bewegung (dezent)“ (Blitz 80 ms, 6–8 Zerfall-Teile, 300 ms). Zerfall-Teile zählen ins Unruhe-Budget (A 4).
 - **Lebensbalken:** nur bei Schaden, 0,5 Felder breit, 3 px, 0,12 über dem Körper; Bosse 1,0 Felder breit, 4 px. Füllung `#e5604f`, Grund `#000000` @ 0,5.
-- **Zielbild:** `assets/ref-enemy-silhouettes.png` (04.12., nur Referenz, nicht im Spiel geladen). Gut getroffen: Größen-Leiter, Farben, Netz-Gegner. Panzerkäfer, Flieger und Bosse stehen dort in Seitenansicht – im Spiel von oben nach der Tabelle; übernimm nur Umriss-Idee und Farben. Bei Widerspruch gilt der Text.
+- **Zielbild:** `ref-enemy-silhouettes.png` (04.12., nach dem Bau am 05.12. entfernt). Gut getroffen: Größen-Leiter, Farben, Netz-Gegner. Panzerkäfer, Flieger und Bosse stehen dort in Seitenansicht – im Spiel von oben nach der Tabelle; übernimm nur Umriss-Idee und Farben. Bei Widerspruch gilt der Text.
 
 ### H1. Kapitel in der Kampagne (Art, 04.12., 07:40)
 
@@ -311,6 +311,51 @@ Ebene 9 (Rauch, Funken) und 10 (Geschosse, Treffer). Alle Werte in `CONFIG.anim.
 - Kein Bildschirm-Wackeln, kein Vollbild-Blitz, nichts über 0,7 Deckkraft größer als 1 Feld – sonst wird die Karte unruhig.
 - Partikel aus einem festen Pool (keine Allokation je Frame); Effekte nutzen `Math.random` nur in der Ansicht, nie im Sim-State.
 - **Prüfung:** Kohlental W10 mit 6 Türmen, 3× Tempo, 10 s Video oder 3 Screenshots: (1) jede Kugel des Mörsers hat einen Bodenschatten, (2) man zählt beim Tod Zahnräder, (3) die Dev-Anzeige meldet ≤ 40 Effekte und 60 FPS. Im Spiel gilt die Draufsicht nach der Tabelle.
+
+### I. Gebäude je Rolle und Kette – Depot als Lampe (Art, 05.12., 07:40)
+
+Befund Polarnacht W12 (v0.155.0, Hauptbot, 36 Gebäude, Zoom 1 und 2,2): Alle Gebäude außer HQ und Türmen sind gleich große dunkle Kacheln mit einem Icon. Am Nordufer stehen 7 Kacheln in einer Reihe (Gasbohrung, Schmelze, Gießerei, Depot, Flakwerk, Mörser, Depot). Welche Fabrik welchen Turm beliefert, liest man nur aus kleinen Icons. 10 der 36 Gebäude sind Depots. Ihr Kupfer-Speichenrad ist das farbigste Motiv der Karte und sieht aus wie ein Steuerrad, nicht wie ein Netz-Knoten. Das Leitbild „Jedes Depot ist eine Lampe“ (A) ist noch nicht sichtbar.
+**Ziel:** Der Spieler beantwortet drei Fragen in einer Sekunde: (1) Was ist Netz, was fördert, was verarbeitet, was schießt? → **Silhouette je Rolle** (I1). (2) Was gehört zusammen? → **Kettenfarbe** (I2). (3) Was arbeitet? → Licht und Rauch (C3, unverändert).
+Ebenen wie A (6 Schatten, 7 Gebäude). Kantenlicht A2 gilt für jede neue Kontur. Alle Werte in `THEME.chain` und `THEME.role`, nicht im Code.
+
+**I1 Silhouette je Rolle** (Maße in Feldern, Gebäude 1 × 1, unten bündig auf der Feldkante):
+| Rolle | Gebäude | Silhouette | Maße und Teile |
+|---|---|---|---|
+| Netz-Knoten | Depot, Seilbahn, Signalturm, Wartungshalle | **Haltestelle:** Messing-Ring, keine Kachel | Ring Ø 0,62, Kontur Messing `#d4a24c` 4 px, Füllung `#1f2522`. Depot: Lampe in der Mitte (I3). Andere Knoten: ihr heutiges Symbol in der Mitte, Ø höchstens 0,30, Messing; eine Lampe Ø 0,10 oben auf dem Ring. |
+| Rohstoff | Sägewerk, Mine, Zeche, Pumpe, Saline, Gasbohrung, Kupfermine | **offener Betrieb:** flache Platte, darauf das Gerüst | Platte 0,80 × 0,80, Radius 0,08, Füllung Biom-Boden + 8 L*, Kontur 1,5 px `#1a1f1c`. Am Rand 0,10 frei: Das Feld-Muster (Bäume, Erzpunkte) bleibt sichtbar. Merkmal wie heute (Säge, A-Bock, Förderrad, Pumpenkopf, Pfannen, Bohrturm). Schatten-Versatz nur 0,04 (niedrig). |
+| Verarbeitung | Bolzenwerkstatt, Schmelze, Gießerei, Raffinerie, Säurewerk, Flakwerk, Wickelei | **Werkhalle mit Sheddach** | Körper 0,84 breit × 0,64 hoch, unten bündig. Darauf das Sheddach: 3 Zähne je 0,28 breit, 0,12 hoch, steile Seite rechts. Die steilen Flächen tragen die Kettenfarbe (I2). Schornstein 0,10 × 0,22 an der rechten Ecke, Rauch nach C3 kommt hier heraus. Merkmal (Amboss, Glut, Gussform, Tank, Kolben, Granatring, Spule) auf der Front, Ø höchstens 0,34. Schatten wie heute (+0,06 · +0,08). |
+| Turm | alle | bleibt nach D und D3 (rund · Sechseck · Quadrat) | dazu nur der Kettenpunkt (I2) |
+| HQ, Vorposten, Labor | – | bleiben wie heute | HQ ist das größte und hellste Gebäude. Das Labor gehört keiner Kette. |
+
+- **Grenze:** Die Werkhalle ist nie höher als 0,76 Felder (mit Dach), damit Status-Chip (oben rechts) und Munitionsbalken frei bleiben. Kein Detail kleiner als 0,06 Felder (bei Zoom 1 unter 3 px wird es Rauschen).
+- **Prüfung I1:** Screenshot Polarnacht W12, Zoom 1, in Graustufen (Sättigung 0). 10 zufällige Gebäude: Ein Tester nennt bei jedem die Rolle (Netz, Rohstoff, Verarbeitung, Turm) nur am Umriss.
+
+**I2 Kettenfarbe** (`THEME.chain`). Eine Kette = eine Farbe, wie eine Linie bei Mini Metro. Die Farbe kommt vom Gut der Kette; wo dieses Gut zu dunkel oder zu nah an Messing ist, gilt der Ersatz.
+| Kette | Turm | Farbe | Herkunft |
+|---|---|---|---|
+| A | Armbrust | `#d9b98a` | Bolzen |
+| B | Dampfmörser | `#b8bcc4` | Eisen (Granaten `#5b6068` sind zu dunkel) |
+| C | Flammenwerfer | `#f08a3c` | Brandöl |
+| D | Tesla-Spule | `#5fb0f0` | Funke (Spulen `#e0a06a` liegen zu nah an Bolzen und Messing, ΔE 17 und 16) |
+| E | Säurewerfer | `#b5cf3c` | Säure (wie D3) |
+| F | Flak | `#9aa35e` | Schrapnell (wie D3) |
+- **Abstand (gemessen, CIELAB ΔE):** jede Kettenfarbe zu jeder anderen und zu Messing ≥ 20. Kleinste Werte: A–F 23, A–Messing 24, C–Messing 24, D–Gas 21. Eine neue Kette braucht dieselbe Messung.
+- **Wo:** Verarbeitung = die 3 steilen Sheddach-Flächen @ 0,85. Rohstoff = Unterkante der Platte, Band 0,06 hoch @ 0,70. Dient ein Gebäude mehreren Ketten, teilt sich die Farbe in gleiche Teile, höchstens 3: Zeche (Kohle für B, D, E) = Band in Dritteln, Schmelze (Eisen für B und F) = Sheddach-Zähne 1–2 in B, Zahn 3 in F. Es zählen nur Ketten, die die Karte anbietet. Turm = **Kettenpunkt** Ø 0,12 auf dem Sockelrand unten links, Kontur 1 px `#1a1f1c` (unten rechts sitzt die Lampe der Stufe III, D). Bauleiste und Panel: dieselbe Farbe als Strich 3 px unter dem Gebäude-Icon (CSS-Variable `--chain-a` … `--chain-f`).
+- **Nie:** Kettenfarbe auf Wegen, Trägern, Netz-Knoten oder dem HQ (sie gehören allen Ketten). Wege bleiben Metall (C1), Güter bleiben in ihrer Gutfarbe.
+- **Zustand:** Steht eine Fabrik still (C3 „Licht aus“), sinkt ihre Kettenfarbe auf @ 0,45. So sieht man eine ganze ruhende Kette auf einen Blick.
+- **Grenze (Unruhe):** Kettenfarbe höchstens 15 % der Gebäudefläche, nie flächig, nie pulsierend, nie heller als die Güter auf den Wegen.
+- **Revision D3:** Die Tesla-Spule behält ihre Kupferwindungen (Material). Ihre Kette erkennt man am blauen Punkt und an den blauen Sheddächern der Wickelei.
+
+**I3 Depot als Lampe** (der wichtigste Teil, 10 von 36 Gebäuden auf Polarnacht):
+- **Form:** Ring nach I1, ohne Kachel und ohne Speichenrad. In der Mitte die **Lampe** Ø 0,20 in der Biom-Lichtfarbe: I `#ffd9a0` · II `#e6f0ff` · III `#ffc87a`. Um sie ein Schein Ø 0,70 @ 0,18 (radialer Verlauf, vorgerendert je Biom).
+- **Zustand:** im Netz = Lampe an. Nicht mit dem HQ verbunden oder gekappt (C1) = Lampe aus `#3a2d20`, kein Schein, Ring @ 0,6. Ein Träger fährt ab oder kommt an: Schein 2 s lang @ 0,26, dann zurück. Kein Blinken.
+- **Ausbau (Depot II):** zweiter Ring Ø 0,76, 1,5 px Messing @ 0,7, Schein Ø 0,85. Weitere Stufen: je Stufe 2 Nieten Ø 0,05 `#f1ede4` auf dem äußeren Ring.
+- **Wege docken am Ring an:** Jede Linie (C1) endet am Ringrand, nicht in der Mitte. So liest sich das Netz wie ein Linienplan mit Haltestellen.
+- **Eis-Depot (B3):** derselbe Ring auf 4 Holzpfählen (Punkte Ø 0,06 `#5a4632` an den Diagonalen außen).
+- **Grenze:** Liegen Scheine übereinander, addieren sie sich höchstens bis @ 0,30 (sonst wird ein dichter Knoten zur Lichtfläche). Die Lampe ist nie heller als Güter und Gegner (A1: L* höchstens 85 bei Zoom 1).
+- **Prüfung I3:** Polarnacht W12 Zoom 1: Man zählt die Depots in 3 s, ohne die Netz-Ansicht zu öffnen. Nach dem Eisbruch sieht man ohne Hinweis, welche Depots ausgegangen sind.
+
+**Reihenfolge für den Lead:** I3 (Depot als Lampe) → I2 (Kettenfarbe, zuerst nur Sheddach und Kettenpunkt) → I1 (Rohstoff-Platte, Werkhalle). Je Schritt ein Screenshot Polarnacht W12. Zielbild: `assets/ref-buildings-roles.png`; bei Widerspruch gilt der Text.
 
 ## Palette (`src/theme.js`)
 
