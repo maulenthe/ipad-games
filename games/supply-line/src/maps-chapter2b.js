@@ -1,3 +1,4 @@
+import { SWITCHES } from './switches.js';
 // Chapter II, maps 8–10 (SL-055 … SL-057, CODEX SLC-032 … SLC-034; FEEDBACK 2026-12-04 01:30: Claude builds 8–10,
 // Codex 6–7 in maps-chapter2.js). Same shape as CONFIG.maps entries; English texts in CHAPTER_2B_EN.
 
@@ -47,7 +48,7 @@ export const CHAPTER_2B = {
         { wave: 14, add: [['jammer', 5, 1.8, 4]] },
         { wave: 15, add: [['colossus', 2, 14, 24]] },
       ],
-      tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
+      tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: at most 4 sawmills at any time – tear down a worked-out sawmill before you build the next.
       challenge: { kind: 'maxBuilt', type: 'sawmill', n: 4, plural: 'Sägewerke' },
       learn: [
@@ -112,7 +113,7 @@ export const CHAPTER_2B = {
         { wave: 14, add: [['sapper', 3, 2.4, 6]] },
         { wave: 15, add: [['colossus', 2, 12, 22], ['saboteur', 4, 2, 10]] },
       ],
-      tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
+      tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
       challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' },
       learn: [
         {
@@ -199,10 +200,7 @@ export const CHAPTER_2B = {
         { wave: 13, add: [['colossus', 1, 1, 24]] }, 14,
         { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
       ],
-      // Probe „Forschung mit Weiche“ (04.12.): one of two nodes per branch (CONFIG.tech.nodes `pair`); Weiche II (05.12.):
-      // a second switch per branch after either side of the first.
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', 'assembly', 'labWing', 'fastCarts', 'bigCarts', 'hardCore', 'farSight',
-        'workshop', 'piecework', 'bigHall', 'farReach', 'spareAmmo', 'drillYard'],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       challenge: { kind: 'maxGateLeak', n: 2 },
       learn: [
         {
@@ -211,14 +209,6 @@ export const CHAPTER_2B = {
           text: 'Gegner landen an 3 Stegen. Jeder Pfad hat sein eigenes Tor. Die Wellenvorschau zählt die Gegner je Front.',
           tipHead: 'So geht’s:',
           tip: 'Ein Turm zwischen zwei Fronten trifft beide. Die Südfront braucht zuerst ein Depot. Für den dritten Stern darf kein Tor mehr als 2 ♥ verlieren.',
-        },
-        {
-          // Probe „Forschung mit Weiche“ (04.12.): the card comes with the first lab.
-          id: 'switches', opens: [], when: { built: 'lab' }, locked: 'Kommt mit deinem ersten Labor.',
-          title: 'Probe: Forschung mit Weiche', icon: 'lab',
-          text: 'Jeder Ast der Forschung hat zwei Weichen: Du erforschst einen von zwei Knoten, der andere bleibt zu. Die zweite Weiche eines Asts öffnet nach der ersten. Die Karte zeigt vorher, was sich ändert.',
-          tipHead: 'So geht’s:',
-          tip: 'Jede Weiche kostet mehr: 100, 220, 400 … bis 760 FP. Ein Labor reicht für zwei. Ein zweites Labor bringt dich weiter, nimmt deinen Türmen aber Munition.',
         },
         {
           // Probe „Feindlicher Tross“ (04.12.): the card comes before the first wagon (wave 4).
@@ -313,10 +303,6 @@ export const CHAPTER_2B_EN = {
         locked: 'Comes with your first crossbow.', title: 'New: Three fronts',
         text: 'Enemies land at 3 piers. Each path has its own gate. The wave preview counts the enemies per front.',
         tipHead: 'How to:', tip: 'A tower between two fronts hits both. The south front needs a depot first. For the third star no gate may lose more than 2 ♥.',
-      }, {
-        locked: 'Comes with your first lab.', title: 'Trial: Research with a switch',
-        text: 'Each branch of research has two switches: you research one of two nodes, the other one stays closed. The second switch of a branch opens after the first. The card shows first what changes.',
-        tipHead: 'How to:', tip: 'Each switch costs more: 100, 220, 400 … up to 760 RP. One lab is enough for two. A second lab gets you further, but it takes ammo from your towers.',
       }, {
         locked: 'Comes after wave 3.', title: 'Trial: Enemy supply',
         text: 'The enemy has supplies too. A slow supply wagon rides with some waves. It costs no ♥. If it gets through, the next wave has +10 % HP. If it falls, you get gold and 15 bolts in the HQ, and the next wave has −10 %.',

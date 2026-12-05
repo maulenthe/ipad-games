@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.160.0 – 2026-12-05 · Forschung mit Weiche auf allen Karten
+- **Weichen in der ganzen Kampagne:** Ab Karte 2 (Messingküste) hat jeder Ast der Forschung zwei Weichen. An jeder Weiche wählst du einen von zwei Knoten, zum Beispiel „Hartkern“ (mehr Schaden, mehr Munition) oder „Weitblick“ (mehr Reichweite). Bisher gab es die Weichen nur auf der Hafenfestung.
+- **Eine Lernkarte auf der Messingküste** erklärt die Weichen, sobald dein erstes Labor steht. Kohlental bleibt eine ruhige erste Partie ohne Weichen.
+- **Ein Labor reicht für zwei Weichen**, wenn du es früh baust. Ein zweites Labor bringt dich weiter, nimmt deinen Türmen aber Munition.
+- **Der Forschungsbaum passt in das Fenster:** Hat ein Ast drei Knoten in einer Reihe (z. B. Kette C neben der Weiche), rücken die Knoten enger zusammen. Kein Ast wird mehr abgeschnitten.
+
 ## v0.159.1 – 2026-12-05 · Kein falscher Bau-Tipp bei neuen Gebäuden
 - Eine neue Wartungshalle (oder Werkstatt, Schmelze …) riet direkt nach dem Bau „Zu wenig Eisen: baue eine Schmelze“, obwohl eine Schmelze im Netz arbeitet. Arbeitet ein Hersteller des Guts im Netz, zeigt das Panel jetzt „Schmelze · … · unterwegs“. Den Bau-Tipp gibt es nur noch, wenn kein Hersteller arbeitet.
 
@@ -48,7 +54,7 @@
 ## v0.152.0 – 2026-12-05 · Probe „Forschung mit Weiche“: zweite Weiche je Ast
 - **Probe auf Karte 10 „Hafenfestung“** (`?probe=hafenfestung`): Jeder Forschungs-Ast hat jetzt **zwei Weichen**. Die zweite öffnet, sobald du eine Seite der ersten erforscht hast.
 - Neu: **Feldwerkstatt** (Turm-Ausbau 25 % billiger) oder **Akkord** (Fabriken 30 % schneller) · **Umschlaghalle** (Durchsatz +40 %) oder **Fernversorgung** (Netzradius +0,5 Felder) · **Notmunition** (leere Türme schießen je Welle noch 6 Schuss) oder **Exerzierplatz** (+15 % Schaden).
-- Jede Weiche kostet mehr: 100, 220, 340 … bis 700 FP. Mit einem Labor schaffst du zwei Weichen – **tief** in einem Ast oder **breit** in zwei Ästen. Ein zweites Labor bringt eine dritte Weiche, nimmt deinen Türmen aber Bolzen.
+- Jede Weiche kostet mehr: 100, 220, 340 … bis 700 FP. Mit einem Labor schaffst du zwei Weichen – **tief** in einem Ast oder **breit** in zwei Ästen. Ein zweites Labor bringt eine dritte Weiche, nimmt deinen Türmen aber Munition.
 - Die Forschung zeigt oben, wie viele FP pro Minute deine Labore machen. Die Karte zeigt „Braucht: A oder B“.
 
 ## v0.151.0 – 2026-12-05 · Karte 15 „Polarnacht“ – Finale Kapitel III

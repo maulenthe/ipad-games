@@ -1,3 +1,4 @@
+import { SWITCHES } from './switches.js';
 // Chapter II map data. Mountain logistics will be added in its own follow-up.
 export const CHAPTER_2 = {
   bergpass: {
@@ -26,7 +27,7 @@ export const CHAPTER_2 = {
       waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9,
         { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13,
         { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
-      tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve'],
+      tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
       challenge: { kind: 'maxBuilt', type: 'depot', additionalTypes: ['cableway'], n: 4, plural: 'Depots und Seilbahnen' },
       learn: [{ id: 'pass', opens: [], when: { built: 'crossbow' },
         locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Bergpass', icon: 'depot',
@@ -63,7 +64,7 @@ CHAPTER_2.salzkueste = {
   wonTip: 'Die Salzküste hält. Der Wind bringt heute nur Salz, keine Gegner.',
   campaign: { ...CHAPTER_2.bergpass.campaign, hp: 0.96, // CEO 05.12.: ranks + Verbund everywhere, 0.8 × 1.2 (bot measurement)
     challenge: { kind: 'maxGateLeak', n: 1 },
-    tech: ['doubleShift', 'chainB', 'chainE', 'depot2', 'ammoEff', 'reserve'],
+    tech: ['doubleShift', 'chainB', 'chainE', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
     waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, { wave: 16, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
     learn: [{ id: 'coast', opens: [], when: { built: 'crossbow' },
       locked: 'Kommt mit deiner ersten Armbrust.', title: 'Neu: Salz und Säure', icon: 'depot',

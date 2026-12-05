@@ -308,7 +308,10 @@ export const EN = {
         ] } },
       messingkueste: { wonTip: 'Brass Coast holds. Both jetties are secure.', name: 'Brass Coast', blurb: 'Enemies land at 2 jetties. Their paths meet at the HQ. Coal is scarce.',
         where: { forest: 'next to the HQ', chainB: 'Ore and coal lie left of the HQ between the paths. Coal is on 3 tiles only.', chainC: 'The oil well lies right of the HQ on the coast. Build depots up to it.', chainD: 'The copper vein lies bottom left. The coil works also needs coal, and coal is scarce.' },
-        campaign: { challenge: { plural: 'crossbows' } },
+        campaign: { challenge: { plural: 'crossbows' },
+          learn: [
+          { locked: 'Comes with your first lab.', title: 'New: Research with switches', text: 'Each branch of research has two switches. At each switch you pick one of two nodes, the other one stays closed. The second switch of a branch opens after the first. The node shows first what changes.', tipHead: 'How to:', tip: 'Each switch costs more: 100, 220, 400 … up to 760 RP. Build the lab early, then it is enough for two. A second lab gets you further, but it takes ammo from your towers.' },
+        ] },
         piers: [{ name: 'North jetty', short: 'North' }, { name: 'South jetty', short: 'South' }] },
       kupferschlucht: { wonTip: 'Copper Gorge holds. Your coils took the flyers out of the sky.', name: 'Copper Gorge', blurb: 'The path winds around the HQ. Copper lies left, coal right. Flyers and shield bearers come early.',
         where: { forest: 'next to the HQ', chainB: 'Ore and coal lie right of the HQ behind the path. Build depots up to them.', chainC: 'The oil well lies far bottom right. Build depots up to it.', chainD: 'Copper lies left of the HQ, coal right. The coil works needs both: build depots in both directions.' },

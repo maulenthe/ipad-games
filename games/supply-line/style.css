@@ -432,6 +432,11 @@ textarea {
 /* Probe „Forschung mit Weiche“: the two sides of a switch with „oder“ between them; the closed side fades. */
 .tor { align-self: center; margin: 0 -2px 30px; padding: 2px 7px; border-radius: 10px; border: 1.5px solid var(--brass); color: var(--brass);
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--panel); }
+/* Weiche on every map (05.12.): three nodes and „oder“ in one branch column – narrower nodes, „oder“ over the gap. */
+.trow.tight { gap: 2px; }
+.trow.tight .tnode { width: 84px; }
+.trow.tight .tor { position: relative; z-index: 1; margin: 0 -16px 30px; }
+.ttree { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tnode.closed .disc { border-style: dashed; }
 .tnode.closed .disc canvas { opacity: .3; filter: grayscale(1); }
 .tnode.closed b { color: var(--muted); text-decoration: line-through; }

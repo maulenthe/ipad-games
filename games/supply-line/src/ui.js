@@ -2202,7 +2202,9 @@ export function createUI(root, handlers) {
           if (i && inRow[i - 1].pair === n.id) cells.push(el('span', { class: 'tor', 'aria-hidden': 'true' }, t('oder')));
           cells.push(nodeBtns[i]);
         });
-        rowEls.push(el('div', { class: 'trow' }, ...cells));
+        // Weiche on every map (05.12.): a row with a switch pair and a third node narrows its nodes, „oder“ overlaps the gap.
+        const tight = inRow.length >= 3 && inRow.some((x) => x.pair);
+        rowEls.push(el('div', { class: tight ? 'trow tight' : 'trow' }, ...cells));
       }
       return el('div', { class: `tbranch ${br.id}` }, el('h3', {}, br.name), ...rowEls);
     });

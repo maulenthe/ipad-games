@@ -3,6 +3,7 @@
 import { pickLang, langInputs } from './lang/pick.js';
 import { overlay } from './lang/overlay.js';
 import { EN } from './lang/en.js';
+import { SWITCHES } from './switches.js';
 import { CHAPTER_2 } from './maps-chapter2.js';
 import { CHAPTER_2B } from './maps-chapter2b.js';
 import { CHAPTER_3 } from './maps-chapter3.js';
@@ -10,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.159.1',
+  version: '0.160.0',
 };
 
 export const CONFIG = {
@@ -1308,10 +1309,20 @@ export const CONFIG = {
         waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
           12, { wave: 13, add: [['beetle', 6, 1.6, 4]] },
           { wave: 14, add: [['beetle', 10, 1.6, 4]] }, { wave: 15, add: [['colossus', 2, 12, 22], ['beetle', 12, 1.6, 4]] }],
-        tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
+        tech: ['doubleShift', 'chainB', 'chainC', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
         // Third star (Balance 2026-12-01): at most 8 crossbows – mortars and flamers have to carry the map.
         // Bot test: the main bot builds 13 crossbows (13 ♥); with 8 it still wins, with 7 ♥.
         challenge: { kind: 'maxBuilt', type: 'crossbow', n: 8, plural: 'Armbrüste' },
+        learn: [
+          {
+            // Forschung mit Weiche (CEO 05.12.: on every map from map 2 on): the card comes with the first lab.
+            id: 'switches', opens: [], when: { built: 'lab' }, locked: 'Kommt mit deinem ersten Labor.',
+            title: 'Neu: Forschung mit Weiche', icon: 'lab',
+            text: 'Jeder Ast der Forschung hat zwei Weichen. An jeder Weiche wählst du einen von zwei Knoten, der andere bleibt zu. Die zweite Weiche eines Asts öffnet nach der ersten. Der Knoten zeigt vorher, was sich ändert.',
+            tipHead: 'So geht’s:',
+            tip: 'Jede Weiche kostet mehr: 100, 220, 400 … bis 760 FP. Baue das Labor früh, dann reicht es für zwei. Ein zweites Labor bringt dich weiter, nimmt deinen Türmen aber Munition.',
+          },
+        ],
       },
     },
     // SL-032 map 3: the new idea is chain D. Copper lies west, coal east of the HQ – the winder needs
@@ -1350,7 +1361,7 @@ export const CONFIG = {
           { wave: 12, add: [['shield', 6, 1.4, 8]] }, 13, { wave: 14, add: [['shield', 6, 1.4, 10]] },
           { wave: 15, add: [['flyer', 10, 0.8, 6], ['colossus', 1, 1, 26]] },
         ],
-        tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
+        tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
         // Third star: the Tesla coils carry the map (Balance 2026-12-01: 12 towers did not bind – upgrades replace towers).
         challenge: { kind: 'maxBuilt', type: 'crossbow', n: 4, plural: 'Armbrüste' },
         learn: [
@@ -1403,7 +1414,7 @@ export const CONFIG = {
           { wave: 9, add: [['beetle', 4, 2.2, 8]] }, 10, 11, 12, 13, 14,
           { wave: 15, add: [['colossus', 2, 14, 24]] },
         ],
-        tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
+        tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
         // Third star: plan the crossings – every depot counts.
         challenge: { kind: 'maxBuilt', type: 'depot', n: 4, plural: 'Depots' }, // Balance 2026-12-01: 6 did not bind
         learn: [
@@ -1461,7 +1472,7 @@ export const CONFIG = {
           { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, 10, 11, 12, 13, 14,
           { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
         ],
-        tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
+        tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES], // Balance 2026-12-01: no 'masterwork' – the campaign stops at tier 2. Balance 2026-12-02: no 'storage'/'depot3' (the bots measured no gain)
         // Third star: towers beside the HQ reach both fronts – place them well instead of building many.
         // Balance 2026-12-01: 16 did not bind (BOTH_E builds 14). With 8 the usual plan breaks it; 8 well
         // mixed towers (LEAN_E, both fronts, mortars kept) win with 18 lives, 8 without the right mix only with 4.

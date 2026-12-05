@@ -1,3 +1,4 @@
+import { SWITCHES } from './switches.js';
 // Chapter III „Winterfront“, map 11 (Kapitel III opener, probe chain F). Same shape as CONFIG.maps entries;
 // English texts in CHAPTER_3_EN. Biome `winter`: water is ice (THEME.biomes.winter).
 
@@ -48,7 +49,7 @@ export const CHAPTER_3 = {
         { wave: 12, add: [['airship', 6, 3, 6]] }, 13, { wave: 14, add: [['flyer', 24, 0.3, 4], ['airship', 6, 3, 16]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['airship', 8, 3, 10]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: at most 6 crossbows at any time – the air needs flak, the ground mortars.
       challenge: { kind: 'maxBuilt', type: 'crossbow', n: 6, plural: 'Armbrüste' },
       learn: [
@@ -108,7 +109,7 @@ export const CHAPTER_3 = {
         13, { wave: 14, add: [['airship', 16, 2.6, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['beetle', 6, 2, 8]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: few depots – plan one crossing instead of two.
       challenge: { kind: 'maxBuilt', type: 'depot', n: 9, plural: 'Depots' },
       learn: [
@@ -177,7 +178,7 @@ export const CHAPTER_3 = {
         { wave: 13, add: [['saboteur', 6, 1.8, 4]] }, { wave: 14, add: [['airship', 5, 3, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 4, 3, 16]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: few depots and cableways – one good crossing instead of three.
       challenge: { kind: 'maxBuilt', type: 'depot', additionalTypes: ['cableway'], n: 6, plural: 'Depots und Seilbahnen' },
       learn: [
@@ -256,7 +257,7 @@ export const CHAPTER_3 = {
         { wave: 14, add: [['airship', 4, 3, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 3, 3, 16]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: few depots – move the camp instead of a long chain between both.
       challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
       learn: [
@@ -342,7 +343,7 @@ export const CHAPTER_3 = {
         { wave: 14, add: [['airship', 5, 3, 10], ['beetle', 8, 2, 12]] },
         { wave: 15, add: [['colossus', 2, 10, 20], ['airship', 6, 3, 14]] },
       ],
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: no front breaks – the bank the player leaves alone must hold too.
       challenge: { kind: 'maxGateLeak', n: 2 },
       learn: [

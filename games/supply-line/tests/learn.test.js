@@ -63,7 +63,8 @@ test('research opens after wave 2, tower upgrades after wave 4', () => {
 });
 
 test('Messingküste and classic matches have everything from the start', () => {
-  assert.equal(learnStages(camp('messingkueste')).length, 0);
+  // CEO 05.12.: the only card on Messingküste explains the switches and locks nothing.
+  assert.deepEqual(learnStages(camp('messingkueste')).map((st) => [st.id, st.opens.length]), [['switches', 0]]);
   const c = createState(1, 'kohlental');
   assert.equal(learnStages(c).length, 0);
   assert.ok(checkPlacement(c, 'depot', 10, 11).ok);

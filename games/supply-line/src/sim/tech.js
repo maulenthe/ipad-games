@@ -22,7 +22,8 @@ function canUnlockResearch(state) {
 export function techAllowed(state, id) {
   if (!canUnlockResearch(state) && !hasTech(state, id)) return false;
   const list = state.rules === 'campaign' ? CONFIG.maps[state.mapId]?.campaign?.tech : null;
-  // Probe „Forschung mit Weiche“: a probe node only where a campaign map lists it (not in free play or endless).
+  // Forschung mit Weiche (`probe` nodes, src/switches.js): only where a campaign map lists them (maps 2–15), never in
+  // free play or endless.
   if (TECH.nodes[id]?.probe) return !!list?.includes(id);
   return !list || list.includes(id);
 }
