@@ -11,7 +11,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
-import { drawCampaignNet, netNodes, linkLooks, newTracks } from './campaignview.js';
+import { drawCampaignNet, netNodes, linkLooks, newTracks, chapterOf } from './campaignview.js';
 import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView } from './techview.js';
@@ -1795,6 +1795,30 @@ export function createUI(root, handlers) {
   const title = el('div', { class: 'title hidden' });
   root.append(title);
   let titleOpen = false;
+  // ART H2.5 (Art 05.12.): the stage of the main menu is the title picture of the chapter of the next map (a running
+  // match: its chapter), slowly moving; the menu column lies on a dark gradient. Until the picture is there (or when
+  // it fails) the match drifts behind the menu as before.
+  const stage = el('div', { class: 'title-stage', 'aria-hidden': 'true' });
+  const stageShade = el('div', { class: 'title-shade', 'aria-hidden': 'true' });
+  let stageSrc = null;
+  let stageReady = false;
+  function setStage(mapId) {
+    const k = chapterOf(mapId);
+    const src = CONFIG.campaign.chapters[k < 0 ? 0 : k]?.menu ?? null;
+    if (src === stageSrc) return;
+    stageSrc = src;
+    stageReady = false;
+    stage.classList.remove('ready');
+    if (!src || typeof Image === 'undefined') return;
+    const img = new Image();
+    img.onload = () => {
+      if (stageSrc !== src) return;
+      stage.style.backgroundImage = `url("${src}")`;
+      stage.classList.add('ready');
+      stageReady = true;
+    };
+    img.src = src;
+  }
   /** Art 2026-12-01: small padlock as inline SVG (currentColor), for locked campaign cards. */
   const lockIcon = () => {
     const s = el('span', { class: 'lock-ico', 'aria-hidden': 'true' });
@@ -1846,14 +1870,16 @@ export function createUI(root, handlers) {
       campaign: () => openCampaign(() => closeModal()),
       commander: () => openCommander(() => { closeModal(); renderTitle(); }),
     };
-    title.replaceChildren(el('div', { class: 'title-col' },
+    setStage(m.stageMap);
+    title.replaceChildren(stage, stageShade, el('div', { class: 'title-col' },
       el('div', { class: 'title-head' }, mark, emblem,
         el('div', {}, el('h1', {}, GAME.title), el('p', { class: 'title-tag' }, t('Halte den Nachschub am Laufen.')))),
       // Clean-Pass 2026-12-03: all buttons built the same (name + one line), the difficulty only at its switch.
       ...titleButtons(m).map((b) => el('button', {
-        class: `title-btn${b.primary ? ' primary' : ''}${b.tone ? ` has-${b.tone}` : ''}`,
+        class: `title-btn${b.primary ? ' primary' : ''}${b.tone ? ` has-${b.tone}` : ''}${b.id === 'cont' && m.contMap ? ' has-plan' : ''}`,
         onclick: () => titleAction[b.id](),
-      }, el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))),
+      }, ...(b.id === 'cont' && m.contMap ? [contPlan(m.contMap)] : []),
+      el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))),
       !m.fresh ? el('button', { class: 'title-btn', onclick: openDaily }, el('b', {}, t('Tagesbefehl')), el('span', {}, t('Jeden Tag eine neue Herausforderung'))) : '',
       // UX-Pass U10: the difficulty is chosen in the campaign only; the guide sits in the settings.
       el('div', { class: 'title-row' },
@@ -1861,6 +1887,12 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn', onclick: () => openFeedback(closeModal) }, t('Feedback'))),
       el('p', { class: 'title-ver' }, t('Version {v}', { v: GAME.version })),
     ));
+  }
+  /** ART H2.5: the plan of the running map (72 × 44 px) at the left of „Weiterspielen“. */
+  function contPlan(mapId) {
+    const c = el('canvas', { class: 'title-plan', 'aria-hidden': 'true' });
+    drawMapPlan(c, mapId, CONFIG.menu.contPlanH);
+    return c;
   }
   function openTitle() {
     renderTitle();
@@ -2684,6 +2716,8 @@ export function createUI(root, handlers) {
     closeTitle,
     renderTitle,
     isTitleOpen: () => titleOpen,
+    /** ART H2.5: the chapter picture covers the menu (the match need not be drawn behind it). */
+    titleStageReady: () => titleOpen && stageReady,
     /** Main menu emblem: slow gears and a line of goods (render loop, only while the menu shows). */
     tickTitle(t) {
       if (!titleOpen || emblem.classList.contains('hidden')) return;

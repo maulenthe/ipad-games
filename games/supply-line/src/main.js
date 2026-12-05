@@ -427,6 +427,8 @@ function titleModel() {
   const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap, !meta.diffChosen);
   return {
     cont: running ? `${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
+    contMap: running ? state.mapId : null, // ART H2.5: the plan of the running map in „Weiterspielen“
+    stageMap: running ? state.mapId : next, // ART H2.5: the menu shows the picture of this map's chapter
     // QA 2026-11-30: a finished match waits behind this button, never as a window over the menu.
     last: isOver(state) ? `${lastResult()} · ${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
     next: { id: next, name: mapName(next) },
@@ -2509,6 +2511,8 @@ const loop = createLoop({
   render: () => {
     const t0 = performance.now();
     if (devOn) devFrame(t0);
+    // ART H2.5: the chapter picture covers the menu – no match and no showcase behind it (less load in the menu).
+    if (ui.titleStageReady()) { ui.tickTitle(t0 / 1000); return; }
     const show = showcaseFrame(t0 / 1000);
     if (ui.isTitleOpen()) { if (!show) driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); } else stepGlide(t0 / 1000);
     updateValidGrid();

@@ -330,6 +330,7 @@ Befund v0.163.0 (Kampagne mit 7 gewonnenen Karten, 1180 × 820, Deutsch): Das Ne
 - Ersetzt die Kamera-Fahrt über die Partie (SL-020) – auch weniger Last im Menü.
 - **Grenze:** Menütext auf dem Verlauf hat Kontrast ≥ 7 : 1; das Bild hat keine Schrift und kein Logo.
 
+**Stand v0.167.0 (SL-Lead):** H2.1–H2.5 gebaut. Werte in `THEME.campaignNet` (H2.1–H2.4) und CSS `.title-stage`/`.title-shade` (H2.5). Menübilder `assets/chapter-*-menu.webp` (1536 × 1024, WebP 75 %, 30–67 kB) aus den PNGs vom 03.12. skaliert; die PNGs bleiben die Quelle. Abweichung: Startleiste 189 px statt 244 px (Netz damit 590 px hoch); Verlauf 0,92 → 0,80 bei 32 % → 0 bei 58 %, damit die Knöpfe rechts noch Kontrast haben. Prüfbild: `tests/shot-campaign.mjs`.
 **Prüfung H2:** Screenshot Kampagne 1180 × 820 mit 7 gewonnenen Karten: Netz ≥ 60 % der Höhe. Ein Tester zeigt ohne Text: fertig (Gleis, Lampe, 3 Sterne = Doppelring), nächste Karte (Fahne), gesperrt. Kein Name wird von einer Linie gekreuzt. Hauptmenü: Kapitelbild rechts, Menütext lesbar, kein Ruckeln.
 **Reihenfolge für den Lead:** H2.1 Vollbild → H2.3 Gleise und Zug → H2.4 Ringe → H2.2 Namen → H2.5 Menü. Je Schritt ein Screenshot.
 

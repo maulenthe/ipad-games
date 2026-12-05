@@ -8,6 +8,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 ## Offen
 
 - [ ] [NORMAL] (Art, 2026-12-05) **Erstes Bild warm machen: Hauptmenü-Bühne und Kohlerevier im Abendlicht** (`ART.md` H2.5 und B4). Messung v0.163.0: Boden im Netzlicht von Kohlental `rgb(25,29,25)` (R − B = 0, grau), Raster ist die stärkste Struktur, `coal.light.glowA` 0,03 statt 0,07, Halden fehlen. Bauen: (1) Hauptmenü zeigt rechts das Titelbild des aktuellen Kapitels (`chapter-*-menu.webp`, ≤ 150 kB) statt der Partie; (2) Kapitel I bekommt das Polarnacht-Rezept: Netzlicht als `soft-light`-Farbton, Lampen-Pfützen unter Depot und HQ, kühler Ton außen, Raster nur im Licht, bis 4 Halden auf Kohlental. Erwartung: Das erste Bild des Spiels (Menü, Karte 1) ist warm und einladend wie die Titelbilder; Prüf-Pixel nach B4. Reihenfolge: nach dem Feldzug-Auftrag, H2.5 vor B4.
+  → SL-Lead 05.12., 15:10: Teil (1) Hauptmenü-Bühne erledigt in v0.167.0 (Kapitelbild, Verlauf bis 58 %, Plan in „Weiterspielen“). Teil (2) Kohlerevier im Abendlicht (B4) ist offen → Backlog.
 
 
 ## Übernommen

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.166.0',
+  version: '0.167.0',
 };
 
 export const CONFIG = {
@@ -1119,10 +1119,11 @@ export const CONFIG = {
     // the chapter (it runs until the next chapter's first map; null = no maps yet, „Kommt bald“), image = title picture
     // in assets/ (loads when the head comes into view), biome = ground colour while the picture is missing.
     // net = the same picture small (768 × 512 WebP, ≈ 20 kB) for the field of the campaign net (SLC-022 Scheibe 2).
+    // menu = the same picture 1536 × 1024 (WebP 75 %, ≤ 150 kB) as the stage of the main menu (ART H2.5).
     chapters: [
-      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', net: 'assets/chapter-1-kohlerevier-net.webp', biome: 'coal' },
-      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', net: 'assets/chapter-2-kueste-gebirge-net.webp', biome: 'coast' },
-      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', net: 'assets/chapter-3-winterfront-net.webp', biome: 'winter' },
+      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', net: 'assets/chapter-1-kohlerevier-net.webp', menu: 'assets/chapter-1-kohlerevier-menu.webp', biome: 'coal' },
+      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', net: 'assets/chapter-2-kueste-gebirge-net.webp', menu: 'assets/chapter-2-kueste-gebirge-menu.webp', biome: 'coast' },
+      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', net: 'assets/chapter-3-winterfront-net.webp', menu: 'assets/chapter-3-winterfront-menu.webp', biome: 'winter' },
     ],
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).
@@ -1192,6 +1193,7 @@ export const CONFIG = {
       drift: { tilesX: 0.6, tilesY: 0.6, speed: 0.06 },
       maxStepsPerFrame: 8, // the menu steps the showcase with the real frame time (max this many ticks)
     },
+    contPlanH: 44, // ART H2.5: height in px of the map plan in „Weiterspielen“ (≈ 72 × 44)
     // Clean-Pass 2026-12-03: every menu button is name + one line. The difficulty stands only at its switch.
     buttons: {
       cont: 'Weiterspielen',

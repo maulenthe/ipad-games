@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.167.0 – 2026-12-05 · Das Hauptmenü zeigt dein Kapitel
+- **Ein warmes erstes Bild:** Das Hauptmenü steht jetzt auf dem Titelbild des Kapitels deiner nächsten Karte (läuft eine Partie: ihr Kapitel). Das Bild bewegt sich langsam, die Knöpfe liegen links auf einem dunklen Verlauf.
+- **„Weiterspielen“ zeigt die Karte:** Links im Knopf siehst du den Plan der laufenden Karte, daneben Name, Welle und Schwierigkeit.
+- Das Menü zeichnet die Partie nicht mehr im Hintergrund. Das schont den Akku.
+- Mit „Bewegung reduzieren“ im System steht das Bild still.
+
 ## v0.166.0 – 2026-12-05 · Der Feldzug ist eine Modellbahn
 - **Jeder Sieg baut Gleis:** Ein Weg zwischen zwei gewonnenen Karten ist jetzt ein Messing-Gleis mit Schwellen. Ein Weg mit einem gewonnenen Ende ist ein gestrichelter Pfad, ein Weg ohne gewonnenes Ende eine Punktlinie. So siehst du den Fortschritt des Feldzugs ohne die Sterne zu lesen. Das gilt in allen drei Kapiteln.
 - **Das neue Gleis wächst:** Nach einem Sieg wächst beim nächsten Öffnen das neue Gleis vom gewonnenen Ring aus (einmal).
