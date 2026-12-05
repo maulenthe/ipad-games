@@ -203,6 +203,85 @@ export const CHAPTER_3 = {
       ],
     },
   },
+  // Map 14: no new rule – the camp moves. Fields run dry (map 8, sim/reserves.js) and a second, small HQ stands in
+  // the east (Vorposten, map 9). The fields at the HQ are small and run dry around wave 6; the big ones lie at the
+  // Vorposten, which the enemies pass first. The player decides: move the defence east (bots: 20 lives), or feed the
+  // long bend at the HQ over a chain of 5 depots across two lanes – saboteurs (map 9) cut it from wave 9 (bots: lost).
+  // Gas (chain F) never runs dry: at the frozen lake in the north and at a pond beside the HQ.
+  nordlager: {
+    name: 'Nordlager',
+    blurb: 'Am HQ sind die Felder klein und bald leer. Die großen Vorkommen liegen beim Vorposten im Nordosten.',
+    idea: 'Das Lager zieht um',
+    biome: 'winter',
+    cols: 40,
+    rows: 26,
+    // Units per tile of a field (sim/reserves.js); gas from the ice never runs dry.
+    deplete: { forest: 40, ore: 45, coal: 45 },
+    // Enemies enter in the north-east, pass the Vorposten on one lane (column 25), then wind around the HQ (row 18,
+    // column 14, row 9, column 5): the long part of the path lies at the HQ, the big fields at the Vorposten.
+    path: [[41, 1], [36, 1], [36, 4], [25, 4], [25, 18], [14, 18], [14, 9], [5, 9], [5, 22], [-1, 22]],
+    hq: { col: 10, row: 11 },
+    outpost: { col: 29, row: 10 },
+    camera: { col: 18, row: 12 },
+    resources: {
+      water: [[13, 0, 4, 4], [6, 16, 2, 2], [29, 14, 2, 1]], // the frozen lake in the north, ponds at both camps
+      // At the HQ: small fields (dry around wave 6). At the Vorposten (inside the loop of columns 25 and 34): big ones.
+      forest: [[7, 13, 2, 2], [2, 11, 2, 1], [27, 6, 3, 3], [29, 17, 4, 2], [18, 20, 4, 3]],
+      ore: [[10, 18, 2, 1], [26, 13, 3, 2]],
+      coal: [[6, 19, 2, 1], [31, 13, 2, 2]],
+      // Chains C and D only outside the campaign.
+      oil: [[37, 15, 2, 2]],
+      copper: [[1, 1, 2, 2]],
+    },
+    where: {
+      forest: 'klein am HQ, groß beim Vorposten',
+      chainB: 'Wenig Erz und Kohle am HQ. Die großen Felder liegen beim Vorposten.',
+      chainC: 'Die Ölquelle liegt rechts außen am Eingang.',
+      chainD: 'Kupfer liegt links oben. Die Wickelei braucht auch Kohle.',
+      chainF: 'Gas gibt es an den Teichen bei HQ und Vorposten und am See im Norden. Es versiegt nicht.',
+    },
+    wonTip: 'Das Lager ist umgezogen. Der Vorposten hält die Front.',
+    campaign: {
+      // Low: the economy is split in two camps, and the HQ fields run dry (bots: tests/bots-nord.js).
+      hp: 0.7,
+      startTech: ['chainB', 'chainF'],
+      // Flyers (flak), beetles (mortars), saboteurs from wave 9 (they cut the chain between both camps).
+      waves: [
+        1, 2, 3, { wave: 4, add: [['flyer', 5, 0.6, 6]] }, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
+        { wave: 7, add: [['flyer', 8, 0.5, 6], ['beetle', 3, 2.4, 8]] }, 8, { wave: 9, add: [['saboteur', 3, 2.5, 4]] },
+        { wave: 10, add: [['airship', 3, 4, 10]] }, { wave: 11, add: [['saboteur', 4, 2.2, 4], ['beetle', 4, 2.2, 8]] },
+        { wave: 12, add: [['flyer', 14, 0.3, 6], ['airship', 2, 4, 12]] }, { wave: 13, add: [['saboteur', 5, 2, 4]] },
+        { wave: 14, add: [['airship', 4, 3, 10], ['beetle', 5, 2, 12]] },
+        { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 3, 3, 16]] },
+      ],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      // Third star: few depots – move the camp instead of a long chain between both.
+      challenge: { kind: 'maxBuilt', type: 'depot', n: 6, plural: 'Depots' },
+      learn: [
+        {
+          id: 'camp', opens: [], when: { built: 'sawmill' }, locked: 'Kommt mit deinem ersten Sägewerk.',
+          title: 'Das Lager zieht um', icon: 'sawmill',
+          text: 'Die Felder am HQ sind klein und bald leer. Die großen Felder liegen beim Vorposten. Dort kommen die Gegner zuerst vorbei.',
+          tipHead: 'So geht’s:',
+          tip: 'Zieh mit deiner Verteidigung zum Vorposten. Eine Depot-Kette zum HQ ist lang, und ab Welle 9 kappen Saboteure sie.',
+        },
+        {
+          id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
+          title: 'Kette F und Flak', icon: 'flak',
+          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          tipHead: 'So geht’s:',
+          tip: 'Gas versiegt nicht. Das Eisen für die Flak kommt bald nur noch vom Vorposten.',
+        },
+        {
+          id: 'saboteur', opens: [], when: { after: 8 }, locked: 'Kommt nach Welle 8.',
+          title: 'Saboteure', icon: 'saboteur',
+          text: 'Saboteure bleiben an der ersten Depot-Verbindung nahe am Pfad stehen und kappen sie für 50 s. Ein violetter Ring zeigt, welche zuerst.',
+          tipHead: 'So geht’s:',
+          tip: 'Eine Kette zwischen den Lagern braucht Türme an den Kreuzungen. Volle Magazine überbrücken den Schnitt.',
+        },
+      ],
+    },
+  },
 };
 
 export const CHAPTER_3_EN = {
@@ -278,6 +357,35 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 6.', title: 'Saboteurs in the valley',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. A violet ring shows which one first.',
         tipHead: 'How to:', tip: 'A way through the valley needs a tower at the crossing. Over the glacier and by cableway you are safe.',
+      }],
+    },
+  },
+  nordlager: {
+    name: 'North Camp',
+    blurb: 'At the HQ the fields are small and soon empty. The big fields lie at the outpost in the north-east.',
+    idea: 'The camp moves',
+    where: {
+      forest: 'small at the HQ, big at the outpost',
+      chainB: 'Little ore and coal at the HQ. The big fields lie at the outpost.',
+      chainC: 'The oil well lies far right at the entrance.',
+      chainD: 'Copper lies top left. The coil works also needs coal.',
+      chainF: 'Gas comes from the ponds at the HQ and the outpost and from the lake in the north. It never runs dry.',
+    },
+    wonTip: 'The camp has moved. The outpost holds the front.',
+    campaign: {
+      challenge: { plural: 'depots' },
+      learn: [{
+        locked: 'Comes with your first sawmill.', title: 'The camp moves',
+        text: 'The fields at the HQ are small and soon empty. The big fields lie at the outpost. The enemies pass it first.',
+        tipHead: 'How to:', tip: 'Move your defence to the outpost. A depot chain to the HQ is long, and from wave 9 saboteurs cut it.',
+      }, {
+        locked: 'Comes after wave 2.', title: 'Chain F and flak',
+        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
+        tipHead: 'How to:', tip: 'Gas never runs dry. Soon the iron for the flak comes only from the outpost.',
+      }, {
+        locked: 'Comes after wave 8.', title: 'Saboteurs',
+        text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. A violet ring shows which one first.',
+        tipHead: 'How to:', tip: 'A chain between the camps needs towers at the crossings. Full magazines bridge the cut.',
       }],
     },
   },

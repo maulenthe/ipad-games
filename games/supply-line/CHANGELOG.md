@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.150.0 – 2026-12-05 · Karte 14 „Nordlager“
+- **Neue Karte im Kapitel III: Nordlager.** Am HQ sind die Felder klein: Holz, Erz und Kohle sind um Welle 6 leer. Die großen Felder liegen beim Vorposten im Osten. Dort kommen die Gegner zuerst vorbei.
+- Du entscheidest: **Ziehst du mit der Verteidigung zum Vorposten um?** Oder baust du eine lange Depot-Kette zum HQ, wo der Pfad seine große Schleife macht? Ab Welle 9 kappen Saboteure die Kette an den Kreuzungen.
+- Gas versiegt nicht: Teiche an beiden Lagern und ein See im Norden. Flieger und Luftschiffe brauchen die Flak.
+- Dritter Stern: höchstens 6 Depots.
+
 ## v0.149.0 – 2026-12-05 · Eisgang: Ufer aufgeben, helles Eis
 - **Nach dem Eisgang hast du zwei Wege.** Sind Gebäude am anderen Ufer abgeschnitten, sagt die Zeile „2 Gebäude am anderen Ufer“. Ein Tipp öffnet das Gebäude: Baue Depots bis zur Brücke oder tippe auf „Ufer aufgeben“. Dann reißt du alle abgeschnittenen Gebäude mit Erstattung ab, und die Warnung ist weg.
 - Die Kette der Depot-Markierungen trägt nur noch ein Schild, nicht eines je Markierung.

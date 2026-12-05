@@ -8,6 +8,7 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (SL-Lead, 05.12.) **Nordlager, Start: Das große Waldfeld im Süden (18–21, 20–22) liegt halb unter der Bauleiste** (1180 × 820, v0.150.0). – `camera.rows` setzen oder Feld-Schild nach oben schieben.
 - [ ] (QA-Spaß, 05.12.) **Sturm in der Bosswelle ist nur ein grauer Schleier** (Eisgang W15, v0.146.0). Die Boss-Leiste sagt mehr. – Sturm mit Richtung (Böen-Striche) oder weglassen.
 - [x] (QA, 05.12.) **Eisgang: Die Zeile vor dem Eisgang ist abgeschnitten** („Baue vorher einen Weg über eine Brüc…“, Bauphase vor Welle 7, Deutsch, 1180 × 820, v0.146.1). Gerade der Schritt fehlt. – Kürzer: „Baue vorher einen Brücken-Weg.“ oder zweizeilig. → erledigt in v0.149.0 („Baue vorher einen Brücken-Weg.“).
 - [ ] (QA, 05.12.) **Englisch: drei Wörter für den Eisgang** (v0.146.1): Karte „Ice Break“, Zeile „Thaw after wave 7: 1 way“, Meldung „The ice has broken“. – Ein Begriff nach GLOSSAR: „Ice break after wave 7: 1 way“.

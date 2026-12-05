@@ -1,0 +1,94 @@
+// Kapitel III, map 14 "Nordlager" (05.12., no new rule): fields run dry (map 8) and a Vorposten (map 9) stands at the
+// big fields in the east. The fields at the HQ dry up around wave 6; the long bend of the path lies at the HQ. Move
+// the defence to the Vorposten, or feed the HQ over a chain of depots across two lanes – saboteurs cut it from wave 9.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { buildingAt } from '../src/sim/buildings.js';
+import { learnBlock } from '../src/sim/learn.js';
+import { getNetwork } from '../src/sim/network.js';
+import { getMap } from '../src/sim/map.js';
+import { mapFields } from '../src/sim/fields.js';
+import { waveGroups } from '../src/sim/waves.js';
+import { EN } from '../src/lang/en.js';
+import { playBot } from './helpers.js';
+import { PASSIVE_N, EAST_N, LINK_N, HOME_N } from './bots-nord.js';
+
+const ID = 'nordlager';
+const camp = () => {
+  const s = createState(1, ID, 'normal', 'campaign');
+  s.gold = 9999;
+  return s;
+};
+const build = (s, building, col, row) => {
+  const r = applyAction(s, { type: 'build', building, col, row });
+  assert.ok(r.ok, `${building} @${col},${row}: ${r.reason}`);
+  return buildingAt(s, col, row);
+};
+const centre = (f) => {
+  let x = 0;
+  for (const i of f.tiles) x += i % getMap(ID).cols;
+  return x / f.tiles.size + 0.5;
+};
+
+test('Nordlager is map 14: chapter III, winter, finite fields and a Vorposten; chain F waits for its card', () => {
+  const order = CONFIG.campaign.order;
+  assert.equal(order[13], ID);
+  assert.equal(order[12], 'gletscher');
+  const def = CONFIG.maps[ID];
+  assert.equal(def.biome, 'winter');
+  assert.ok(def.deplete.forest > 0 && def.deplete.ore > 0 && !def.deplete.water, 'gas never runs dry');
+  const s = camp();
+  const hqs = s.buildings.filter((b) => b.type === 'hq');
+  assert.equal(hqs.length, 2, 'HQ and Vorposten');
+  assert.ok(hqs.find((b) => b.outpost).col > 25, 'the Vorposten stands east of column 25');
+  assert.ok(Array.isArray(s.reserves), 'the fields hold a reserve');
+  for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
+  const cards = def.campaign.learn;
+  assert.deepEqual(cards.map((c) => c.id), ['camp', 'flak', 'saboteur']);
+  const sab = (w) => waveGroups(w, { mapId: ID, rules: 'campaign' }).some((g) => g.type === 'saboteur');
+  assert.ok(!sab(8) && sab(9), 'saboteurs from wave 9');
+  const en = EN.config.maps[ID];
+  assert.equal(en.name, 'North Camp');
+  assert.equal(en.campaign.learn.length, cards.length, 'every card in English');
+  for (const key of Object.keys(def.where)) assert.ok(en.where[key], `where.${key} in English`);
+});
+
+test('the big fields lie at the Vorposten, the small ones at the HQ; a chain of depots links both camps', () => {
+  const map = getMap(ID);
+  const s = camp();
+  const size = (kind, east) => mapFields(map).filter((f) => f.kind === kind && (centre(f) > 25) === east).reduce((n, f) => n + f.size, 0);
+  for (const kind of ['ore', 'coal']) assert.ok(size(kind, true) >= 2 * size(kind, false), `${kind}: big in the east`);
+  // The Vorposten reaches its forest without a depot; the HQ reaches its small forest.
+  const east = build(s, 'sawmill', 29, 8);
+  const west = build(s, 'sawmill', 8, 13);
+  assert.ok(getNetwork(s).online(east) && getNetwork(s).online(west));
+  // Five depots over columns 14 and 25 join both networks.
+  build(s, 'depot', 27, 11);
+  for (const [c, r] of [[12, 11], [15, 11], [18, 11], [21, 11], [24, 11]]) build(s, 'depot', c, r);
+  const [hq, op] = s.buildings.filter((b) => b.type === 'hq');
+  assert.ok(getNetwork(s).route(hq.id, op.id), 'one network');
+});
+
+test('bots: passive and „stay at home“ lose; moving the camp wins (20–30 min); the long chain loses to saboteurs', (t) => {
+  const opts = { mapId: ID, rules: 'campaign', spend: true, retire: true };
+  assert.equal(playBot(PASSIVE_N, opts).phase, 'lost');
+  const home = playBot(HOME_N, opts);
+  assert.equal(home.phase, 'lost', `home: wave ${home.wave}`);
+  const n = CONFIG.maps[ID].campaign.challenge.n;
+  const depots = (s) => s.buildings.filter((b) => b.type === 'depot').length;
+  const east = playBot(EAST_N, opts);
+  assert.equal(east.phase, 'won', `east: wave ${east.wave}`);
+  assert.ok(east.lives >= 10, `${east.lives} lives`);
+  assert.ok(east.time >= 20 * 60 && east.time <= 30 * 60, `${(east.time / 60).toFixed(1)} min`);
+  assert.ok(depots(east) <= n, 'third star when the camp moves');
+  const link = playBot(LINK_N, opts);
+  assert.equal(link.phase, 'lost', `chain: wave ${link.wave}`);
+  assert.ok(link.stats.cuts >= 2, `${link.stats.cuts ?? 0} cuts`);
+  assert.ok(depots(link) > n, 'the long chain costs the third star');
+  const easy = playBot(EAST_N, { ...opts, difficulty: 'easy' });
+  assert.equal(easy.phase, 'won');
+  t.diagnostic(`Umzug ${east.lives} ♥ ${(east.time / 60).toFixed(1)} Min. · Kette W${link.wave}, ${link.stats.cuts} Schnitte · Daheim W${home.wave} · Leicht ${easy.lives} ♥`);
+});
