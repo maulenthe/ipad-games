@@ -8,6 +8,11 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 05.12.) **Forschung: „Zurück zum Spiel“ ist unten abgeschnitten** (Hafenfestung, Deutsch, 1180 × 820, v0.152.0, Karte „Akkord“ oder „Umschlaghalle“ gewählt). Inhalt 734 px, Fenster 703 px: Der Knopf endet unter dem Fensterrand, ich muss scrollen. – Baum etwas dichter setzen oder „Braucht“ und „Weiche“ in eine Zeile.
+- [ ] (QA, 05.12.) **Forschung: „Braucht: Fließband oder Forschungsflügel“ steht noch, wenn Fließband schon erforscht ist** (Karte „Akkord“, v0.152.0). – Erfüllt: nur „✓ Fließband“ zeigen.
+- [ ] (QA, 05.12.) **Polarnacht: Das rote Schild „No route to HQ – depots to the b…“ läuft unter das Depot-Panel** (nach dem Eisgang W8, Englisch, 1180 × 820, v0.151.0). – Schild ausblenden, solange das Panel desselben Gebäudes offen ist, oder links vom Gebäude setzen.
+- [ ] (QA, 05.12.) **Toast „Erforscht: Fließband“ liegt auf dem oberen Rand des Forschungsfensters** (v0.152.0). – Toast bei offenem Fenster unter den Kopf „0/17 erforscht“ legen oder weglassen (der Haken im Baum reicht).
+
 - [ ] (SL-Lead, 05.12.) **Nordlager, Start: Das große Waldfeld im Süden (18–21, 20–22) liegt halb unter der Bauleiste** (1180 × 820, v0.150.0). – `camera.rows` setzen oder Feld-Schild nach oben schieben.
 - [ ] (QA-Spaß, 05.12.) **Sturm in der Bosswelle ist nur ein grauer Schleier** (Eisgang W15, v0.146.0). Die Boss-Leiste sagt mehr. – Sturm mit Richtung (Böen-Striche) oder weglassen.
 - [x] (QA, 05.12.) **Eisgang: Die Zeile vor dem Eisgang ist abgeschnitten** („Baue vorher einen Weg über eine Brüc…“, Bauphase vor Welle 7, Deutsch, 1180 × 820, v0.146.1). Gerade der Schritt fehlt. – Kürzer: „Baue vorher einen Brücken-Weg.“ oder zweizeilig. → erledigt in v0.149.0 („Baue vorher einen Brücken-Weg.“).
