@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.156.0 – 2026-12-05 · Jedes Depot ist eine Lampe
+- **Depot als Lampe (Art Bible I3):** Depots sind keine dunklen Kacheln mit Speichenrad mehr. Ein Depot ist jetzt ein Messing-Ring mit einer Lampe in der Lichtfarbe des Kapitels (warm in Kapitel I und III, kühl in Kapitel II). So zählst du deine Depots auf einen Blick, und das Netz liest sich wie ein Linienplan mit Haltestellen.
+- **Lampe aus = kein Weg zum HQ:** Ist ein Depot abgeschnitten (Eisgang, gekappter Weg, Abriss in der Kette) oder von einem Sappeur lahmgelegt, geht seine Lampe aus und der Ring wird matt. Du siehst ohne Hinweis, welche Depots ausgefallen sind.
+- Fährt ein Träger durch ein Depot, leuchtet der Schein kurz heller. Ausgebaute Depots tragen einen zweiten Ring, Stufe III dazu zwei Nieten.
+- Wege enden jetzt am Ring, nicht an der Feldkante. Die Seilbahn ist ebenfalls ein Ring (mit Gondel und kleiner Lampe oben).
+
 ## v0.155.0 – 2026-12-05 · Zielwahl „Netz“ sichtbar: Antenne und Vorschau
 - **Violette Antenne:** Jeder Turm mit Ziel „Netz“ trägt auf der Karte eine kleine violette Antenne. Du siehst auch nach dem Schließen des Panels, welche Türme deine Verbindungen schützen.
 - **Wirkung vorher sehen:** Unter „Ziel“ steht jetzt eine Zeile, was „Netz“ tut und was es kostet: „Netz: zuerst Netz-Gegner (5 in Welle 11) · Läufer laufen weiter“. Kommen keine Netz-Gegner mehr, steht dort „schießt wie ‚Erster‘“.

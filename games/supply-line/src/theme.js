@@ -326,6 +326,17 @@ THEME.mountainArt = {
 // ART A2 Kantenlicht: light from top left – a hairline on the top and left contour of every body and socket.
 THEME.edgeLight = { color: 'rgba(241,237,228,0.14)', width: 0.5 }; // width × the outline width of the box
 THEME.mask = '#000000'; // Netzlicht: ink that erases the dusk (destination-out)
+// ART I1/I3 (Art 05.12.): network nodes are stops on a line plan – a brass ring without a tile. Sizes in tiles
+// (radius = half the diameter of ART), line widths in tiles (× 48 = px at zoom 1). The depot lamp has the net light
+// colour of the biome (biome.light.glow), drawn @ lampA over the dark fill so it stays at L* ≤ 85 (A1).
+THEME.role = {
+  node: {
+    ring: '#d4a24c', fill: '#1f2522', r: 0.31, ringW: 4 / 48, offRingA: 0.6,
+    lampR: 0.10, lampA: 0.85, off: '#3a2d20', glowR: 0.35, glowA: 0.18, flareA: 0.26, glowMax: 0.30,
+    ring2R: 0.38, ring2W: 1.5 / 48, ring2A: 0.7, glow2R: 0.425, rivet: '#f1ede4', rivetR: 0.025,
+    symbolR: 0.15, topLampR: 0.05, shadowR: 0.33, shadowOff: 0.04,
+  },
+};
 
 THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };
 

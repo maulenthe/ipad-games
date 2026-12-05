@@ -12,6 +12,7 @@ import { mergeTokens } from './marks.js';
 import { THEME } from './theme.js';
 import { WAY_COLORS } from './way-theme.js';
 import { softPuff } from './fxview.js';
+import { ringGap } from './nodeview.js';
 
 const W = CONFIG.ways;
 const A = CONFIG.anim;
@@ -19,7 +20,8 @@ const TAU = Math.PI * 2;
 
 const DIM = 0.35; // locked or cut ways (ART C1: the line keeps its stage, 35 % opacity)
 const CROSS = 0.3; // where a way crosses the enemy path
-const STEP = 0.1; // tiles – sampling step of the geometry cache
+const STEP = 0.05; // tiles – sampling step of the geometry cache (fine enough to end a way at a ring edge)
+const RING = ringGap('depot'); // tiles: radius of a ring node (ART I1)
 
 /** True while this state draws its carriers here (main.js hides them from render.js for that frame). */
 export function waysDrawCarriers(state) {
@@ -44,7 +46,8 @@ function rebuild(state) {
   for (const b of state.buildings) {
     byId.set(b.id, b);
     const s = def(b.type).size;
-    for (let r = b.row; r < b.row + s; r++) for (let c = b.col; c < b.col + s; c++) if (c >= 0 && r >= 0 && c < cols && r < rows) occ[r * cols + c] = 1;
+    const mark = ringGap(b.type) === null ? 1 : 2; // ART I3: a way docks at the ring of a node, not at its tile edge
+    for (let r = b.row; r < b.row + s; r++) for (let c = b.col; c < b.col + s; c++) if (c >= 0 && r >= 0 && c < cols && r < rows) occ[r * cols + c] = mark;
   }
   const list = [];
   const byPair = new Map();
@@ -67,7 +70,9 @@ function rebuild(state) {
       const x = ax + ux * d, y = ay + uy * d;
       const c = Math.floor(x), r = Math.floor(y);
       const inside = c >= 0 && r >= 0 && c < cols && r < rows;
-      const kind = !inside || occ[r * cols + c] ? 0 : map.terrainAt(c, r) === TERRAIN.path ? CROSS : 1;
+      const o = inside ? occ[r * cols + c] : 1;
+      const hidden = o === 1 || (o === 2 && Math.hypot(x - c - 0.5, y - r - 0.5) < RING);
+      const kind = !inside || hidden ? 0 : map.terrainAt(c, r) === TERRAIN.path ? CROSS : 1;
       if (kind !== cur) {
         if (cur > 0) iv.push(start, d, cur);
         cur = kind;

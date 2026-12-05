@@ -3,6 +3,7 @@ import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomevi
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive } from './winterview.js';
 import { createWeather } from './weatherview.js';
 import { createNetLight } from './netlight.js';
+import { drawRingNode, nodeLook, isRingNode } from './nodeview.js';
 import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
 import { drawAirway } from './airview.js';
@@ -101,6 +102,8 @@ function chimney(ctx, x, y, s) {
 let socketLamp = THEME.biomes.coal.light.glow;
 let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's biome
 let flakKick = 0; // ART B3.5: barrel recoil of the flak being drawn, 0..1 (set by drawBuildings)
+const ICON_NODE = { on: true, glowA: THEME.role.node.glowA, level: 1 };
+let nodeNow = ICON_NODE; // ART I3: look of the ring node being drawn (set by drawBuildings)
 let snowEdge = null; // ART B3.3: winter snow edge on buildings (set only while the map's buildings are drawn)
 
 /** Socket outline: a circle (sides 0) or a regular polygon with a corner at 3 o'clock (ART D3: 6 = tower E). */
@@ -254,33 +257,11 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
     }
     case 'cableway':
     case 'depot': {
-      const level = b?.level ?? 1;
-      roundBox(ctx, x + m, y + m, s - 2 * m, s - 2 * m, R * 2, THEME.steelDark, THEME.outline);
-      // ring with spokes (ART.md), turning slowly with the traffic
-      const rot = time * (0.3 + Math.min(1, b?.load ?? 0) * 1.5);
-      ctx.strokeStyle = THEME.copper;
-      ctx.lineWidth = s * 0.07;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.24, 0, TAU); ctx.stroke();
-      ctx.lineWidth = s * 0.045;
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = rot + (i / 6) * TAU;
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * s * 0.24, cy + Math.sin(a) * s * 0.24);
-      }
-      ctx.stroke();
-      ctx.fillStyle = THEME.brass;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, TAU); ctx.fill();
-      if (type === 'cableway') {
-        ctx.strokeStyle = THEME.steam; ctx.lineWidth = s * 0.06;
-        ctx.beginPath(); ctx.moveTo(x + s * 0.15, y + s * 0.2); ctx.lineTo(x + s * 0.85, y + s * 0.2); ctx.stroke();
-      }
-      // stages: one brass ring per level above I
-      ctx.strokeStyle = THEME.brass;
-      ctx.lineWidth = s * 0.03;
-      for (let i = 1; i < level; i++) {
-        ctx.beginPath(); ctx.arc(cx, cy, s * (0.31 + 0.06 * (i - 1)), 0, TAU); ctx.stroke();
-      }
+      // ART I1/I3: a brass ring with a lamp (nodeview.js); drawBuildings sets nodeNow per building, an icon is lit
+      const look = b ? nodeNow : ICON_NODE;
+      const edge = snowEdge ? { color: snowEdge.color, width: snowEdge.width, snow: true }
+        : { color: THEME.edgeLight.color, width: THEME.role.node.ringW * s * THEME.edgeLight.width };
+      drawRingNode(ctx, type, x, y, s, look, socketLamp, edge);
       break;
     }
     case 'sawmill': {
@@ -1784,6 +1765,7 @@ export function createRenderer(canvas) {
   const lastAmmo = new Map();
   const ammoLit = new Map();
   const seenB = new Map(); // id -> { b, f }
+  const depotFlares = new Map(); // ART I3: depot id -> view time a carrier last left or passed it
   const sinking = []; // { b, t0 } – demolished buildings sink and fade (at most 6)
   let frameNo = 0;
   let lastNow = 0;
@@ -2186,6 +2168,7 @@ export function createRenderer(canvas) {
       ctx.translate(x + s / 2, y + s);
       ctx.scale(sc, sc);
       ctx.translate(-(x + s / 2), -(y + s));
+      nodeNow = { on: false, glowA: 0, level: k.b.level ?? 1 }; // ART I3: a demolished depot goes dark
       drawBuildingShape(ctx, k.b.type, x, y, s, k.b, time, null);
       ctx.restore();
     }
@@ -2202,6 +2185,7 @@ export function createRenderer(canvas) {
     badges.length = 0;
     frameNo++;
     drawSinking(T, now, time);
+    const net = getNetwork(state);
     for (const b of state.buildings) {
       const d = def(b.type);
       const s = d.size * T;
@@ -2223,11 +2207,20 @@ export function createRenderer(canvas) {
       }
       const aim = d.tower ? towerAim(b, dt, b.type === 'flak' ? flakAim(state, b) : b.aim) : null;
       flakKick = b.type === 'flak' ? kickOf(b, now) : 0;
-      // SL-020: soft ground shadow (round for towers), the HQ also gets a warm glow.
+      const ring = isRingNode(b.type);
+      if (ring) {
+        // ART I3: a carrier left or passed the depot in the last step (b.sent) – its lamp glows brighter for a moment
+        if (b.sent > 0) depotFlares.set(b.id, now);
+        nodeNow = nodeLook(b, net.depotById.has(b.id), now, depotFlares.get(b.id));
+      }
+      // SL-020: soft ground shadow (round for towers and ring nodes), the HQ also gets a warm glow.
       ctx.globalAlpha = grow < 1 ? 0.4 : 1;
       ctx.fillStyle = THEME.shadow;
       ctx.beginPath();
-      if (d.tower) ctx.ellipse(x + s * 0.55, y + s * 0.6, s * 0.42, s * 0.38, 0, 0, TAU);
+      if (ring) {
+        const N = THEME.role.node;
+        ctx.arc(x + s * (0.5 + N.shadowOff), y + s * (0.5 + N.shadowOff), s * N.shadowR, 0, TAU);
+      } else if (d.tower) ctx.ellipse(x + s * 0.55, y + s * 0.6, s * 0.42, s * 0.38, 0, 0, TAU);
       else ctx.roundRect(x + s * 0.1, y + s * 0.14, s * 0.92, s * 0.92, THEME.radius * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
@@ -2362,6 +2355,7 @@ export function createRenderer(canvas) {
       for (const [id, k] of seenB) {
         if (k.f === frameNo) continue;
         seenB.delete(id);
+        depotFlares.delete(id);
         lastAmmo.delete(id);
         ammoLit.delete(id);
         if (sinking.length < 6) sinking.push({ b: k.b, t0: now });

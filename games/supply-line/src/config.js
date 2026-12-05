@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.155.0',
+  version: '0.156.0',
 };
 
 export const CONFIG = {
@@ -36,6 +36,7 @@ export const CONFIG = {
     slopeFlash: { seconds: 1.6, alpha: 0.35 }, // short highlight when the slope lesson opens
     bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
     buildGrow: 0.25, // building grows from 0.85 to 1
+    depotFlare: 2, // ART I3: a carrier leaves or passes a depot – its lamp glow stays brighter this long (s)
     upgradeSeconds: 1.1, // SL-026: "Stufe II" rises after a tower upgrade (flash, sparks, lamp: fx.upgrade)
     endlessToastSeconds: 4.5, // QA 2026-12-03: the endless toast with the record to beat (no other toast meanwhile)
     bossCardSeconds: 4, // SL-025: boss card on entrance (the announcement stays 1.5× as long)
