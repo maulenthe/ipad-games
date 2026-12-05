@@ -2407,6 +2407,10 @@ export function createUI(root, handlers) {
       // QA-Spaß 05.12.: the price ladder before the first switch – plan „deep or wide“ and whether a second lab pays.
       m.ladder ? el('p', { class: 'tladder' }, m.ladder) : '',
       // SL-031: without a lab the panel shows the next step first (FP come only from labs).
+      // QA 05.12.: the Forschungsakte – say how many switches are free and that they need no lab.
+      m.freeSwitch ? el('div', { class: 'tnext' }, iconCanvas('lab', 30),
+        el('span', {}, el('b', {}, t('Forschungsakte: {n} Weiche gratis, auch ohne Labor.', { n: m.freeSwitch })),
+          m.labs ? '' : t(' Für weitere Weichen brauchst du ein Labor.'))) :
       m.labs ? '' : el('div', { class: 'tnext' }, iconCanvas('lab', 30),
         el('span', {}, el('b', {}, t('Du hast noch kein Labor.')), t(' Baue eins. Dann bekommst du FP.')),
         el('button', { class: 'btn primary', onclick: () => { closeModal(); handlers.onPickTool('lab'); } }, t('Labor wählen'))),

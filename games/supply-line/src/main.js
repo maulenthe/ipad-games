@@ -934,6 +934,7 @@ function techModel() {
   return {
     fp: Math.floor(state.fp),
     labs: state.buildings.filter((b) => b.type === 'lab').length, // SL-031: no lab → the panel shows the next step
+    freeSwitch: state.kits?.switch ?? 0, // QA 05.12.: Forschungsakte – the head says how many switches are free
     fpRate: labRate(), // „Forschung vertiefen“ (05.12.): FP per minute of all labs – a second lab shows its worth
     // QA-Spaß 05.12.: the price ladder with time – plan „deep or wide“ before the first switch
     ladder: ladderText(switchLadder(state), Math.floor(state.fp), labRate()),

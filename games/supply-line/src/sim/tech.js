@@ -41,9 +41,13 @@ export function closedBy(state, id) {
 export function techCost(state, id) {
   const n = TECH.nodes[id];
   if (!n?.pair) return n?.cost ?? 0;
-  if (state.kits?.switch > 0 && !hasTech(state, id)) return 0; // SLC-022 Scheibe 3: Forschungsakte – a free Weiche
+  const kits = hasTech(state, id) ? 0 : state.kits?.switch ?? 0;
+  // SLC-022 Scheibe 3: Forschungsakte – a free Weiche. QA 05.12.: only where it can be researched now; a locked node
+  // (second row) shows the price it has after the free ones are used, not „gratis“.
+  const locked = kits > 0 && missingReqs(state, id).length > 0;
+  if (kits > 0 && !locked) return 0;
   const C = TECH.switchCosts;
-  let taken = 0;
+  let taken = locked ? kits : 0;
   for (const k of Object.keys(state.tech ?? {})) if (state.tech[k] && TECH.nodes[k]?.pair) taken++;
   if (hasTech(state, id)) taken--;
   return C[Math.min(Math.max(0, taken), C.length - 1)];
@@ -62,8 +66,10 @@ export function switchLadder(state, n = 3) {
     if (hasTech(state, id)) taken++;
     else if (id < node.pair && !hasTech(state, node.pair) && techAllowed(state, node.pair)) open++; // count each pair once
   }
+  // QA 05.12.: the Forschungsakte makes the next switch free – [0, 220, 400]; the free one still counts as taken.
+  const kits = state.kits?.switch ?? 0;
   const out = [];
-  for (let i = 0; i < Math.min(n, open); i++) out.push(C[Math.min(taken + i, C.length - 1)]);
+  for (let i = 0; i < Math.min(n, open); i++) out.push(i < kits ? 0 : C[Math.min(taken + i, C.length - 1)]);
   return out;
 }
 

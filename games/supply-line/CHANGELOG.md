@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.168.1 – 2026-12-05 · Forschungsakte: klar, was gratis ist
+- **Nur eine Weiche ist gratis:** Mit der Lieferung „Forschungsakte“ steht „gratis“ nur noch an den Weichen, die du jetzt erforschen kannst. Gesperrte Weichen der zweiten Reihe zeigen ihren echten Preis.
+- **Kopfzeile im Forschungs-Fenster:** „Forschungsakte: 1 Weiche gratis, auch ohne Labor.“ statt „Du hast noch kein Labor“. Die Preis-Zeile sagt „Nächste Weiche gratis · danach 220 · 400“.
+
 ## v0.168.0 – 2026-12-05 · Das Kohlerevier im Abendlicht
 - **Kapitel I ist warm:** In deinem Netz färbt das Licht den Boden warm (wie im Titelbild), ohne ihn heller zu machen. Außerhalb liegt eine kühle, bläuliche Dämmerung. So siehst du auf einen Blick, wie weit dein Netz reicht.
 - **Lampen-Pfützen:** Unter jedem verbundenen Depot und unter dem HQ liegt ein kleiner, warmer Lichtkreis.

@@ -73,8 +73,10 @@ export function techDelta(state, id) {
 export function ladderText(ladder, fp, rate) {
   if (!ladder?.length) return '';
   const [next, ...after] = ladder;
-  let s = t('Nächste Weiche {n} FP', { n: next });
+  // QA 05.12.: a free switch (Forschungsakte) reads „Nächste Weiche gratis“, never „0 FP“.
+  let s = next === 0 ? t('Nächste Weiche gratis') : t('Nächste Weiche {n} FP', { n: next });
   if (after.length) s += t(' · danach {list}', { list: after.join(' · ') });
+  if (next === 0) return s;
   if (fp >= next) s += t(' – jetzt möglich');
   else if (rate > 0) s += t(' – bei +{r}/min in ~{m} Min.', { r: rate, m: Math.max(1, Math.ceil((next - fp) / rate)) });
   return s;

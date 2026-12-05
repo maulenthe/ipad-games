@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState, step, SAVE_VERSION } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { hqCap, techCost, techAllowed } from '../src/sim/tech.js';
+import { hqCap, techCost, techAllowed, switchLadder } from '../src/sim/tech.js';
+import { ladderText } from '../src/techdelta.js';
 import { buildCost } from '../src/sim/talents.js';
 import { checkPlacement } from '../src/sim/buildings.js';
 import { migrate } from '../src/sim/migrate.js';
@@ -176,4 +177,20 @@ test('balance: a delivery is noticeable but never needed – passive bots still 
       assert.equal(playBot(passive, { mapId, rules: 'campaign', supply: [f, 3] }).phase, 'lost', `${mapId}: ${f} alone does not win`);
     }
   }
+});
+
+test('QA 05.12.: the Forschungsakte shows „gratis“ only where it can be used; the ladder starts with the free switch', () => {
+  const s = createState(1, 'rostfluss', 'normal', 'campaign');
+  assert.ok(applyAction(s, { type: 'supply', from: 'kupferschlucht', stars: 1 }).ok);
+  const T = CONFIG.tech;
+  const pairs = Object.keys(T.nodes).filter((id) => T.nodes[id].pair && techAllowed(s, id));
+  const first = pairs.filter((id) => !T.nodes[id].requires.length);
+  const second = pairs.filter((id) => T.nodes[id].requires.length);
+  assert.ok(first.length && second.length, 'the map has both rows');
+  for (const id of first) assert.equal(techCost(s, id), 0, `${id} open: gratis`);
+  for (const id of second) assert.equal(techCost(s, id), T.switchCosts[1], `${id} locked: the price after the free one`);
+  assert.deepEqual(switchLadder(s), [0, T.switchCosts[1], T.switchCosts[2]]);
+  assert.equal(ladderText(switchLadder(s), 0, null), `Nächste Weiche gratis · danach ${T.switchCosts[1]} · ${T.switchCosts[2]}`);
+  assert.ok(applyAction(s, { type: 'research', node: first[0] }).ok);
+  assert.deepEqual(switchLadder(s).slice(0, 1), [T.switchCosts[1]], 'used: the normal ladder');
 });
