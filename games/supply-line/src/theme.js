@@ -62,7 +62,9 @@ const WINTER_ART = {
   pine: { size: 0.34, color: '#2c3a3a', cap: 0.55, shadow: 'rgba(0,0,0,0.35)' },
   oreRim: 0.3,
   ice: { crack: 'rgba(138,150,163,0.4)', crackLight: 'rgba(223,230,238,0.15)', snow: 'rgba(58,68,82,0.5)', snowShare: 0.1,
-    gloss: 'rgba(223,230,238,0.06)', glossW: 0.3 },
+    gloss: 'rgba(223,230,238,0.06)', glossW: 0.3,
+    // QA-Spaß 05.12.: map 12 before the thaw – pale ice (tint over the dark ice) with darker cracks (it will break)
+    pale: { fill: '#b9d2e3', alpha: 0.3, crack: 'rgba(19,42,51,0.75)' } },
   // Map 12 „Eisgang“ after the thaw: open water (the colour of the ice hole) with drifting floes (share of the tiles);
   // before it, every link over the ice: a pale dashed line with a crack mark (screen px).
   open: { water: '#132a33', mark: 'rgba(143,195,224,0.3)', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },

@@ -7,6 +7,7 @@ import { t } from './i18n.js';
 import { getMap, supplyClear, riverOn, TERRAIN } from './sim/map.js';
 import { def, centerOf, depotStats, getNetwork, networkWith, networkWithLocks, netRadius } from './sim/network.js';
 import { checkPlacement } from './sim/buildings.js';
+import { strandedIds } from './sim/thaw.js';
 
 const G = () => CONFIG.netGap;
 
@@ -60,6 +61,15 @@ export function netGaps(state) {
   const m = memo.get(state);
   if (m && m.key === key) return m.gaps;
   const gaps = findGaps(state);
+  // QA 2026-12-05 (Eisgang W8): one map label per building set – the further ghost steps of a chain stay silent.
+  const named = new Set();
+  for (const g of gaps) {
+    g.quiet = g.kind !== 'cut' && g.ids.every((id) => named.has(id));
+    for (const id of g.ids) named.add(id);
+  }
+  // Map 12: buildings the thaw cut off (they would be online on the ice) – the player may give up that bank.
+  const lost = strandedIds(state);
+  for (const g of gaps) g.ashore = g.kind !== 'cut' && g.ids.some((id) => lost.has(id));
   memo.set(state, { key, gaps });
   return gaps;
 }
@@ -231,11 +241,15 @@ export function gapText(gap) {
     return { status: t('Verbindung gekappt'), step: t('Ein Saboteur hat die Verbindung gekappt. In {n} s fließt es wieder.', { n }), label: '', act: null };
   }
   const status = t('Kein Weg zum HQ');
+  if (gap.ashore) {
+    return { status, step: t('Das Eis ist weg. Baue Depots bis zur Brücke oder gib das Ufer auf.'),
+      label: gap.quiet || !gap.spot ? '' : t('Kein Weg zum HQ – Depots bis zur Brücke'), act: gap.spot ? t('Depot setzen ›') : null };
+  }
   if (!gap.spot) return { status, step: t('Kein freies Feld für ein Depot. Reiß das Gebäude ab und baue es im Netz neu.'), label: '', act: null };
   if (gap.kind === 'far') {
-    return { status, step: t('Zu weit vom Netz. Baue an der Markierung ein Depot, dann ein weiteres.'), label: t('Kein Weg zum HQ – zu weit: baue hier ein Depot, dann noch eins'), act: t('Depot setzen ›') };
+    return { status, step: t('Zu weit vom Netz. Baue an der Markierung ein Depot, dann ein weiteres.'), label: gap.quiet ? '' : t('Kein Weg zum HQ – zu weit: baue hier ein Depot, dann noch eins'), act: t('Depot setzen ›') };
   }
-  return { status, step: t('Baue ein Depot an der Markierung. Dann fließt der Nachschub.'), label: t('Kein Weg zum HQ – baue ein Depot hier'), act: t('Depot setzen ›') };
+  return { status, step: t('Baue ein Depot an der Markierung. Dann fließt der Nachschub.'), label: gap.quiet ? '' : t('Kein Weg zum HQ – baue ein Depot hier'), act: t('Depot setzen ›') };
 }
 
 /** Map line for the gaps (one line, the first gap), or null: { text, act, n }. */
@@ -244,5 +258,9 @@ export function gapAlert(gaps) {
   if (!g) return null;
   // A chain of far steps names the same buildings in every step: count each building once.
   const n = new Set(gaps.filter((x) => x.kind !== 'cut').flatMap((x) => x.ids)).size;
+  // QA 2026-12-05 (Eisgang): buildings the thaw cut off – the line names the bank and both ways out (panel).
+  if (gaps.some((x) => x.ashore)) {
+    return { text: n === 1 ? t('1 Gebäude am anderen Ufer') : t('{n} Gebäude am anderen Ufer', { n }), act: t('Brücken-Weg oder aufgeben ›'), n, ashore: true };
+  }
   return { text: n === 1 ? t('1 Gebäude ohne Weg zum HQ') : t('{n} Gebäude ohne Weg zum HQ', { n }), act: t('Depot setzen ›'), n };
 }

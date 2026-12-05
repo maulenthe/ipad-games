@@ -248,6 +248,15 @@ function drawIce(g, map, ice, T, I) {
   g.beginPath();
   for (let i = 0; i < ice.length; i += 2) g.rect(ice[i] * T, ice[i + 1] * T, T, T);
   g.clip();
+  // QA-Spaß 2026-12-05 (map 12 „Eisgang“): ice that will break reads as ice – pale white-blue, so the change to dark
+  // open water after the thaw catches the eye at once. Other winter maps keep the dark ice.
+  const pale = map.thaw != null;
+  if (pale) {
+    g.globalAlpha = I.pale.alpha;
+    g.fillStyle = I.pale.fill;
+    g.fill();
+    g.globalAlpha = 1;
+  }
   // snow on the ice: soft ellipses, about snowShare of the area
   g.fillStyle = I.snow;
   for (let i = 0; i < ice.length; i += 2) {
@@ -273,7 +282,7 @@ function drawIce(g, map, ice, T, I) {
   // cracks: one per 3 × 3 block, a light edge 1 px beside the dark line
   g.lineWidth = 1;
   g.lineJoin = 'miter';
-  for (const [color, off] of [[I.crackLight, 1], [I.crack, 0]]) {
+  for (const [color, off] of [[I.crackLight, 1], [pale ? I.pale.crack : I.crack, 0]]) {
     g.strokeStyle = color;
     g.beginPath();
     for (let r0 = 0; r0 < map.rows; r0 += 3) {

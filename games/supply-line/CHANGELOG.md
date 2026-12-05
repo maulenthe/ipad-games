@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.149.0 – 2026-12-05 · Eisgang: Ufer aufgeben, helles Eis
+- **Nach dem Eisgang hast du zwei Wege.** Sind Gebäude am anderen Ufer abgeschnitten, sagt die Zeile „2 Gebäude am anderen Ufer“. Ein Tipp öffnet das Gebäude: Baue Depots bis zur Brücke oder tippe auf „Ufer aufgeben“. Dann reißt du alle abgeschnittenen Gebäude mit Erstattung ab, und die Warnung ist weg.
+- Die Kette der Depot-Markierungen trägt nur noch ein Schild, nicht eines je Markierung.
+- Schilder auf der Karte bleiben immer über der Bauleiste.
+- Das Eis auf Eisgang ist vor dem Bruch hell (weiß-blau, dunkle Risse). Nach dem Bruch wird es dunkles Wasser mit Schollen – den Wechsel siehst du sofort.
+
 ## v0.148.0 – 2026-12-05 · Endlos: HQ Stufe IV und V
 - **Im Endlos wächst dein HQ weiter.** Ab Endlos-Welle 5 baust du das HQ auf Stufe IV aus (320 Gold, Reichweite 7): Leere Türme bekommen zu Beginn jeder Welle bis zu 2 Munition aus der HQ-Reserve.
 - Ab Endlos-Welle 15 folgt Stufe V (600 Gold, Reichweite 8): ein zweiter Ausgang, doppelte Abfahrten am HQ.

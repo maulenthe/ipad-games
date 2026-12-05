@@ -13,7 +13,9 @@ import { checkWaveEnd } from '../src/sim/waves.js';
 import { thawAhead, iceLinks, noteThaw } from '../src/sim/thaw.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { drawIceLinks } from '../src/thawview.js';
-import { netGaps, gapAlert } from '../src/netgap.js';
+import { netGaps, gapAlert, gapText, gapFor } from '../src/netgap.js';
+import { strandedIds } from '../src/sim/thaw.js';
+import { abandonOffer, refundFor } from '../src/sim/actions.js';
 import { playBot } from './helpers.js';
 import { PASSIVE_E, ICE_E, BRIDGE_E } from './bots-eis.js';
 
@@ -94,6 +96,52 @@ test('after the thaw a mine beyond the ice is cut off without a bridge way', () 
   assert.equal(riverOn(getMap(ID), createState(1, ID, 'normal', 'campaign')), false, 'a new match: ice');
   assert.equal(riverOn(getMap('frostsee'), s), false, 'Frostsee has no thaw');
   assert.equal(riverOn(getMap('rostfluss')), true, 'Rostfluss keeps its river rule');
+});
+
+// QA 2026-12-05 (Eisgang W8, three stacked labels, the line stayed to the end): one label per chain, the cut-off
+// bank is named as such, and „Ufer aufgeben“ demolishes it with refund – then the line ends.
+const thawedAfterIce = () => {
+  const s = camp();
+  const mine = overIce(s);
+  s.wave = 7;
+  s.phase = 'wave';
+  s.spawnQueue = [];
+  s.enemies = [];
+  checkWaveEnd(s);
+  return { s, mine };
+};
+
+test('after the thaw: one map label for the whole chain of ghost depots, the line names the far bank', () => {
+  const { s, mine } = thawedAfterIce();
+  const gaps = netGaps(s);
+  assert.ok(gaps.length >= 2);
+  const labels = gaps.map((g) => gapText(g).label).filter(Boolean);
+  assert.equal(labels.length, 1, `labels: ${labels.join(' | ')}`);
+  assert.ok(gaps.every((g) => g.ashore), 'the thaw cut them off');
+  const a = gapAlert(gaps);
+  assert.equal(a.ashore, true);
+  assert.equal(a.text, '2 Gebäude am anderen Ufer');
+  assert.ok(gapText(gapFor(s, mine)).step.includes('Ufer'));
+  assert.deepEqual([...strandedIds(s)].sort(), [...gaps[0].ids].sort());
+  // A building far from the net on a map without thaw keeps the old texts (no bank).
+  assert.equal(strandedIds(camp()).size, 0, 'before the thaw nothing is stranded');
+});
+
+test('„Ufer aufgeben“ demolishes every stranded building with refund; the gap line ends', () => {
+  const { s } = thawedAfterIce();
+  const lost = s.buildings.filter((b) => strandedIds(s).has(b.id));
+  const offer = abandonOffer(s);
+  assert.equal(offer.n, 2);
+  assert.equal(offer.refund, lost.reduce((sum, b) => sum + refundFor(b, s), 0));
+  const gold = s.gold;
+  const r = applyAction(s, { type: 'abandon' });
+  assert.ok(r.ok, r.reason);
+  assert.equal(r.refund, offer.refund);
+  assert.equal(s.gold, gold + offer.refund);
+  assert.equal(s.buildings.filter((b) => lost.includes(b)).length, 0);
+  assert.equal(gapAlert(netGaps(s)), null, 'the line ends');
+  assert.equal(applyAction(s, { type: 'abandon' }).ok, false, 'nothing left to give up');
+  assert.equal(applyAction(camp(), { type: 'abandon' }).ok, false, 'before the thaw: nothing');
 });
 
 test('the flag survives a save; an old save without it means the ice still holds', () => {

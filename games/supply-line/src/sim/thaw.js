@@ -2,7 +2,7 @@
 // When wave `map.thaw` is over, the ice breaks. From then on only bridges lead over the water (river rule of map 4,
 // sim/map.js riverOn). state.thawed is an optional flag (absent = ice holds), so old saves need no migration.
 import { getMap, supplyClear } from './map.js';
-import { getNetwork, centerOf } from './network.js';
+import { getNetwork, centerOf, def, networkWithLocks } from './network.js';
 
 /** Map of the state (test states without a known map: none). */
 function mapOf(state) {
@@ -45,4 +45,25 @@ export function noteThaw(state) {
   state.netRev += 1; // the network loses every link over the river
   state.stats.thawLinks = lost; // optional: the toast names it
   return true;
+}
+
+/**
+ * QA 2026-12-05 (Eisgang W8): buildings the thaw cut off – without a route to the HQ now, with one if the ice still
+ * held. A Set of building ids (cached per netRev), empty before the thaw and on other maps.
+ */
+const strandMemo = new WeakMap();
+export function strandedIds(state) {
+  const map = mapOf(state);
+  if (map?.thaw == null || !state.thawed) return new Set();
+  const c = strandMemo.get(state);
+  if (c && c.rev === state.netRev && c.n === state.buildings.length) return c.ids;
+  const now = getNetwork(state);
+  const ice = networkWithLocks({ ...state, thawed: false }, state.locks);
+  const ids = new Set();
+  for (const b of state.buildings) {
+    if (b.type === 'hq' || def(b.type).fixed) continue;
+    if (!now.online(b) && ice.online(b)) ids.add(b.id);
+  }
+  strandMemo.set(state, { rev: state.netRev, n: state.buildings.length, ids });
+  return ids;
 }

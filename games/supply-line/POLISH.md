@@ -8,7 +8,8 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
-- [ ] (QA, 05.12.) **Eisgang: Die Zeile vor dem Eisgang ist abgeschnitten** („Baue vorher einen Weg über eine Brüc…“, Bauphase vor Welle 7, Deutsch, 1180 × 820, v0.146.1). Gerade der Schritt fehlt. – Kürzer: „Baue vorher einen Brücken-Weg.“ oder zweizeilig.
+- [ ] (QA-Spaß, 05.12.) **Sturm in der Bosswelle ist nur ein grauer Schleier** (Eisgang W15, v0.146.0). Die Boss-Leiste sagt mehr. – Sturm mit Richtung (Böen-Striche) oder weglassen.
+- [x] (QA, 05.12.) **Eisgang: Die Zeile vor dem Eisgang ist abgeschnitten** („Baue vorher einen Weg über eine Brüc…“, Bauphase vor Welle 7, Deutsch, 1180 × 820, v0.146.1). Gerade der Schritt fehlt. – Kürzer: „Baue vorher einen Brücken-Weg.“ oder zweizeilig. → erledigt in v0.149.0 („Baue vorher einen Brücken-Weg.“).
 - [ ] (QA, 05.12.) **Englisch: drei Wörter für den Eisgang** (v0.146.1): Karte „Ice Break“, Zeile „Thaw after wave 7: 1 way“, Meldung „The ice has broken“. – Ein Begriff nach GLOSSAR: „Ice break after wave 7: 1 way“.
 - [ ] (QA, 05.12.) **Eisgang, Start: Das Tor liegt unter „Welle 1 rufen“** (1180 × 820, v0.146.1). Der Pfad läuft rechts nach unten hinter Wellen-Vorschau und Wellen-Knopf; nur das Schild „♥ Tor“ ist zu sehen. Wie Eisenkessel (U9 oben). – Start-Kamera so setzen, dass das Tor frei liegt.
 - [x] (QA, 04.12.) **Lernkarte „Neu: Störsender“ wird vom Toast „Ein Feld ist leer: Holz …“ verdeckt** (Karte 8, Bauphase vor Welle 10, Deutsch, v0.138.0). Dritter Fall nach „Bergpass“ und „Veteranen“. – Regel: Solange eine Lernkarte offen ist, warten Toasts oder stehen oben. → erledigt in v0.143.1.

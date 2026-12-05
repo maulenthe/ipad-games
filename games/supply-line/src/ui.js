@@ -1047,6 +1047,23 @@ export function createUI(root, handlers) {
     if (r.rate.textContent !== v.rate) r.rate.textContent = v.rate;
     if (r.detail.textContent !== v.detail) r.detail.textContent = v.detail;
   }
+  /**
+   * QA 2026-12-05 (map 12 „Eisgang“): „Ufer aufgeben“ in the panel of a building the thaw cut off. Two taps (like
+   * „Abriss“): the first names the refund for all buildings on that bank, the second gives them up.
+   */
+  function giveUpButton(give) {
+    let armed = 0;
+    const label = give.n === 1 ? t('Ufer aufgeben: 1 Gebäude, +{g} Gold', { g: fmt(give.refund) })
+      : t('Ufer aufgeben: {n} Gebäude, +{g} Gold', { n: give.n, g: fmt(give.refund) });
+    const btn = el('button', { class: 'btn pshow pgive', onclick: () => {
+      if (armed) { clearTimeout(armed); armed = 0; handlers.onAbandon?.(); return; }
+      btn.textContent = t('Nochmal tippen: aufgeben (+{g} Gold)', { g: fmt(give.refund) });
+      btn.classList.add('armed');
+      armed = setTimeout(() => { armed = 0; btn.textContent = label; btn.classList.remove('armed'); }, CONFIG.panel.demolishArmSeconds * 1000);
+    } }, label);
+    return btn;
+  }
+
   function setInfo(model) {
     if (!model) {
       if (infoStruct) { info.classList.add('hidden'); infoStruct = ''; infoRefs = null; syncMini(); }
@@ -1124,7 +1141,8 @@ export function createUI(root, handlers) {
         // Netz verständlich (Gesellschafter 03.12.): without a route to the HQ one row names the step,
         // „Depot setzen ›“ pins the ghost depot on the map (src/netgap.js).
         ...(model.gap ? [el('div', { class: 'pgap' }, el('span', {}, model.gap.step),
-          ...(model.gap.act ? [el('button', { class: 'btn pshow', onclick: () => handlers.onFixGap?.() }, model.gap.act)] : []))] : []),
+          ...(model.gap.act ? [el('button', { class: 'btn pshow', onclick: () => handlers.onFixGap?.() }, model.gap.act)] : []),
+          ...(model.gap.give ? [giveUpButton(model.gap.give)] : []))] : []),
         ...lineEls,
         ...(tiles.length ? [el('div', { class: 'stats' }, ...tiles)] : []),
       ];

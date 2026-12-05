@@ -16,7 +16,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > 3. Nach dem Ja: Proben auf alle passenden Karten; Karten 14–15.
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
 > **Stand v0.147.0:** Karte 13 `gletscher` (`maps-chapter3.js`): `slopes` [[18,0,4,18]], Seilbahn und Kette F über `maps` in `config.js`, Saboteure ab Welle 7, Stern ≤ 6 Depots + Seilbahnen. Lernkarte `slopeFlash: true` (main.js, statt nur Bergpass). Ansicht: `winterview.js` `drawGlacier`/`crevasseOf`, `THEME.winterArt.glacier`. Bots `tests/bots-glacier.js` (ICE 18 ♥, CABLE 11 ♥, VALLEY 16 ♥ mit 15 Schnitten). Keine Migration.
-> **Stand v0.146.0:** Wetter (ART G-Kurzform) auf allen Biomen: `src/weatherview.js` (`createWeather`, `bandsAt`, `stormWave`, `flakeCounts`), `THEME.weather`; Sturm nur in Bosswellen (Winter); `drawSnowfall` mit `counts`/`streak`; „Wetter Aus“ schaltet auch Brandung und Wellen ab. Keine Migration.
+> **Stand v0.149.0:** Eisgang nach dem Bruch: `strandedIds` (sim/thaw.js, abgeschnitten = offline jetzt, online auf Eis), Aktion `abandon` + `abandonOffer` (sim/actions.js), Lücken mit `quiet` (ein Schild je Kette) und `ashore` (netgap.js), `labelBox` hält Schilder über der Bauleiste (render.js `pillY`). Helles Eis vor dem Bruch: `THEME.winterArt.ice.pale`. Keine Migration.
 
 ## Später
 
@@ -29,6 +29,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
+- **Eisgang-Entscheidungskarte** (QA-Spaß 05.12.): In der Bauphase nach Welle 7 zeigt eine Karte beide Wege mit Zahlen nebeneinander: „Ufer aufgeben: +X Gold“ gegen „Brücken-Weg: N Depots, Y Gold“. Grundlage seit v0.149.0: `abandonOffer` (sim/actions.js), Geister-Kette (netgap.js). Nur nach dem Ja zu Eisgang.
 - **Eisen-Wahl Flak oder Mörser spürbar machen** (QA-Spaß 04.12., Frostsee Punkt 2): Im Bot-Stand liegen 122 Granaten und 16–26 Schrapnell im HQ. Balance-Lauf: Eisenvorkommen kleiner oder Flakwerk/Gießerei teurer in Eisen, bis eine Wahl entsteht. Erst nach dem Ja zu Frostsee.
 - **Luftweg auf weiteren Winterkarten** (SL-Lead 04.12.): je Karte ein eigener Luftweg, der ein Gelände doppelt zählen lässt (See, Schlucht). Nur nach dem Ja zur Probe Luftweg.
 - **Kapitel-III-Regel „Schnee“** (SL-Lead 04.12., für Karte 12): Wenig befahrene Verbindungen schneien zu (Träger 30 % langsamer), Karrenweg und Gleis (`sim/ways.js`) bleiben frei. Entscheidung: wenige starke Strecken statt vieler schwacher. Nutzt das Lebendige Netz als Regel, nicht nur als Bild.

@@ -11,7 +11,7 @@ import { createState, step, isOver } from './sim/state.js';
 import { depotView } from './depotview.js';
 import { factoryView } from './factoryview.js';
 import { offeredDepth } from './techview.js';
-import { applyAction, refundFor } from './sim/actions.js';
+import { applyAction, refundFor, abandonOffer } from './sim/actions.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
@@ -212,6 +212,14 @@ function freeArea() {
     right: (rectOf('.info') ? rectOf('.info').left : cam.viewW) - m,
     bottom: Math.min(cam.viewH, ...bottoms) - m,
   };
+}
+
+/** QA 2026-12-05 (Eisgang W8): screen band for the gap labels on the map – under the top bar, above the build bar. */
+function gapLabelBox() {
+  if (!netGaps(state).some((g) => g.spot)) return null;
+  const m = CONFIG.camera.freeMargin;
+  const bottoms = ['.build-tabs', '.build-bar'].map((sel) => rectOf(sel)?.top ?? cam.viewH);
+  return { top: (rectOf('.hud-bar')?.bottom ?? 0) + m, bottom: Math.min(cam.viewH, ...bottoms) - m };
 }
 
 /** „Netz-Ansicht“: the camera glides to show all buildings in the free area. */
@@ -566,6 +574,11 @@ const ui = createUI(document.getElementById('ui'), {
   onDemolish(id) {
     const r = dispatch({ type: 'demolish', id });
     if (r.ok) { ui.showToast(t('Abgerissen: +{n} Gold', { n: fmt(r.refund) })); selectedId = null; }
+  },
+  /** QA 2026-12-05 (map 12): give up the bank the thaw cut off (all stranded buildings, with refund). */
+  onAbandon() {
+    const r = dispatch({ type: 'abandon' });
+    if (r.ok) { ui.showToast(t('Ufer aufgegeben: {n} Gebäude, +{g} Gold', { n: r.n, g: fmt(r.refund) })); selectedId = null; }
   },
   onTarget(id, mode) { dispatch({ type: 'setTarget', id, mode }); },
   onPriority(id, high) {
@@ -1133,7 +1146,7 @@ function infoModel() {
   const fs = !gt && feed?.step && kind !== 'tower' ? { step: feed.step, act: feed.act } : null;
   return {
     id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
-    gap: gt ? { step: gt.step, act: gt.act } : fs,
+    gap: gt ? { step: gt.step, act: gt.act, give: gapFor(state, b)?.ashore ? abandonOffer(state) : null } : fs,
     refund: d.fixed ? null : refundFor(b, state),
   };
 }
@@ -1350,7 +1363,7 @@ function thawAlert() {
   return { kind: 'warn', id: 'thaw', focus: `link:${ice[0].key}`,
     // ≤ 30 characters: the line is cut at 1180 × 820 beyond that
     text: n > 1 ? t('Eisgang nach Welle {w}: {n} Wege', { w: at, n }) : t('Eisgang nach Welle {w}: 1 Weg', { w: at }),
-    act: t('Baue vorher einen Weg über eine Brücke.') };
+    act: t('Baue vorher einen Brücken-Weg.') };
 }
 
 /** Probe Tross: route of the first supply wagon of wave num, -1 without one. */
@@ -1397,8 +1410,11 @@ function showConvoy() {
 
 /** Netz verständlich Teil 1: one map line for the gaps of the network; „Depot setzen ›“ pins the ghost depot. */
 function gapLine() {
-  const a = gapAlert(netGaps(state));
-  return a ? { kind: 'warn', id: 'gap', focus: 'gap:', text: a.text, act: a.act } : null;
+  const gaps = netGaps(state);
+  const a = gapAlert(gaps);
+  // QA 2026-12-05 (Eisgang): a cut-off bank opens the panel of its first building (Depot setzen › or Ufer aufgeben).
+  const shore = a?.ashore ? gaps.find((g) => g.ashore)?.ids[0] : null;
+  return a ? { kind: 'warn', id: 'gap', focus: shore ?? 'gap:', text: a.text, act: a.act } : null;
 }
 
 /**
@@ -2460,7 +2476,7 @@ const loop = createLoop({
       const now = performance.now() / 1000;
       frameNow = now;
       probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
-      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), soon, signRoutes: entrySigned, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

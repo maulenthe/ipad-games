@@ -3006,7 +3006,7 @@ export function createRenderer(canvas) {
     flakKick = 0;
     const L = view.layers; // probe views of main.js, drawn in their ART layer (camera set): towers, carts, smoke, foes, marks
     probeLayer(L?.towers); // layer 7: Verbund brackets, veteran chevrons (on the towers, under carriers and enemies)
-    drawNetGaps(view.gaps, T, now, !view.tool);
+    drawNetGaps(view.gaps, T, now, !view.tool, cam, view.labelBox);
     drawSupplyRoute(view.supply, T, now);
     drawSuggestions(view.suggest, T, now, view.ghost);
     drawGhost(view.ghost, T, time);
@@ -3064,7 +3064,7 @@ export function createRenderer(canvas) {
    * Netz verständlich (Gesellschafter 03.12., src/netgap.js): each gap of the network – a dashed red line from the
    * building to the nearest network point, and (without a chosen tool) the ghost depot that closes it with one sentence.
    */
-  function drawNetGaps(gaps, T, now, ghosts) {
+  function drawNetGaps(gaps, T, now, ghosts, cam, box) {
     if (!gaps?.length) return;
     const G = CONFIG.netGap;
     const pulse = 0.5 + 0.5 * Math.sin((now / G.pulse) * TAU);
@@ -3106,9 +3106,18 @@ export function createRenderer(canvas) {
       ctx.fillStyle = THEME.ok;
       ctx.fillText('+', x + s / 2, y + s / 2);
       const label = gapText(g).label;
-      if (label) gapPill(label, x + s / 2, y - size * 1.05, THEME.danger, size);
+      // QA 2026-12-05 (Eisgang W8): the label stays in the free band between top bar and build bar (box, screen px).
+      if (label) gapPill(label, x + s / 2, pillY(y - size * 1.05, size * 0.75, cam, box), THEME.danger, size);
     }
     ctx.restore();
+  }
+
+  /** World y of a map label of half height h (world units), moved into the screen band box { top, bottom } (px). */
+  function pillY(y, h, cam, box) {
+    if (!box || !cam) return y;
+    const top = cam.y + (box.top - cam.viewH / 2) / cam.zoom + h;
+    const bottom = cam.y + (box.bottom - cam.viewH / 2) / cam.zoom - h;
+    return bottom < top ? y : Math.min(bottom, Math.max(top, y));
   }
 
   /** Netz verständlich Teil 3: towers whose ammo runs out soon carry „~40 s“ in amber above them. */

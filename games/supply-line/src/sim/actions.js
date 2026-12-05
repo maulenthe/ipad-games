@@ -14,10 +14,19 @@ import { stepChallenge } from './challenge.js';
 import { buildCost, refundRate, hasTalent } from './talents.js';
 import { capOf } from './tech.js';
 import { dropWays } from './ways.js';
+import { strandedIds } from './thaw.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades; „Voller Rückbau“: 100 %). */
 export function refundFor(b, state = null) {
   return Math.floor((b.invested ?? def(b.type).cost) * (state ? refundRate(state) : CONFIG.economy.refundRate));
+}
+
+/** Map 12 „Eisgang“: what giving up the cut-off bank brings – { n, refund } (n = 0: nothing to give up). */
+export function abandonOffer(state) {
+  const ids = strandedIds(state);
+  let refund = 0;
+  for (const b of state.buildings) if (ids.has(b.id)) refund += refundFor(b, state);
+  return { n: ids.size, refund };
 }
 
 export function applyAction(state, action) {
@@ -63,6 +72,17 @@ function runAction(state, action) {
       dropWays(state, b.id); // SL-054: its ways go with it
       state.netRev += 1;
       return { ok: true, refund };
+    }
+    case 'abandon': {
+      // QA 2026-12-05 (map 12 „Eisgang“): give up the bank the thaw cut off – every stranded building goes with refund.
+      const ids = strandedIds(state);
+      if (!ids.size) return { ok: false, reason: t('Kein Gebäude ist vom Netz abgeschnitten') };
+      let refund = 0;
+      for (const id of ids) {
+        const r = runAction(state, { type: 'demolish', id });
+        if (r.ok) refund += r.refund;
+      }
+      return { ok: true, refund, n: ids.size };
     }
     case 'startWave': {
       if (state.phase !== 'build') return { ok: false, reason: t('Die Welle läuft bereits') };
