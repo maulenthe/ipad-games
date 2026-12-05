@@ -1081,6 +1081,10 @@ export const EN = {
     'Das Eis ist gebrochen. Nur die Brücken führen noch über den Fluss.': 'The ice has broken. Only the bridges still lead over the river.',
     // QA 2026-12-05: the bank the thaw cut off (netgap.js, actions.js „abandon“)
     'Das Eis ist weg. Baue Depots bis zur Brücke oder gib das Ufer auf.': 'The ice is gone. Build depots to the bridge or give up the bank.',
+    'Das Eis ist weg. Baue Depots bis zum Netz an diesem Ufer oder gib das Ufer auf.': 'The ice is gone. Build depots to the network on this bank or give up the bank.',
+    'Kein Weg zum HQ – Depots bis zum Netz an diesem Ufer': 'No route to HQ – depots to the network on this bank',
+    'Depot-Weg oder aufgeben ›': 'Depot way or give up ›',
+    'Das Eis ist weg. Dieses Depot versorgt nichts mehr. Gib das Ufer auf und hol Gold zurück.': 'The ice is gone. This depot supplies nothing now. Give up the bank and get gold back.',
     'Kein Weg zum HQ – Depots bis zur Brücke': 'No route to HQ – depots to the bridge',
     '1 Gebäude am anderen Ufer': '1 building on the far bank',
     '{n} Gebäude am anderen Ufer': '{n} buildings on the far bank',

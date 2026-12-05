@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.154.1 – 2026-12-05 · Eisgang-Ufer: „Depot setzen ›“ ohne Schleife
+- **Fix Polarnacht (und Eisgang) nach dem Eisgang:** „Depot setzen ›“ setzt die Geist-Depots jetzt auf das Ufer der abgeschnittenen Gebäude. Gibt es dort schon ein Netz (auf Polarnacht der Vorposten), führt der Weg dorthin, sonst zur Brücke. Jeder Schritt bringt das Gebäude näher. Vorher konnte die Markierung auf dem anderen Ufer endlos weiterwandern, und jedes Depot kostete 40 Gold ohne Wirkung.
+- Ein Eis-Depot, das nichts mehr versorgt, zeigt keine Warnzeile und keinen Geist mehr. Im Panel steht nur noch „Ufer aufgeben“ mit Gold zurück.
+- Die Zeile sagt jetzt passend „Brücken-Weg oder aufgeben ›“ oder „Depot-Weg oder aufgeben ›“.
+
 ## v0.154.0 – 2026-12-05 · Zielwahl „Netz“ gegen Saboteure
 - **Neue Zielwahl „Netz“** für Türme (Details → Ziel), auf allen Karten mit Netz-Gegnern (Ausgeschöpft, Vorposten, Gletscher, Nordlager): Der Turm schießt zuerst auf Saboteure, Sappeure und Störsender, sonst wie „Erster“. Der Knopf ist violett wie die Netz-Gegner.
 - **Echte Wahl:** Ein Turm auf „Netz“ hält deine Verbindungen frei, lässt aber Läufer vorne weiterlaufen. Auf Vorposten mit verbundenem Netz verhindern Türme auf „Netz“ jeden Schnitt (9 → 13 ♥). Auf Nordlager oder ohne Verbindung kostet dieselbe Einstellung Leben (20 → 7 ♥).

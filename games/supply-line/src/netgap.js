@@ -60,21 +60,24 @@ export function netGaps(state) {
   const key = `${state.netRev}|${state.buildings.length}|${state.mapId}`;
   const m = memo.get(state);
   if (m && m.key === key) return m.gaps;
-  const gaps = findGaps(state);
+  // Map 12: buildings the thaw cut off (they would be online on the ice) – the player may give up that bank.
+  const lost = strandedIds(state);
+  const gaps = findGaps(state, lost);
   // QA 2026-12-05 (Eisgang W8): one map label per building set – the further ghost steps of a chain stay silent.
   const named = new Set();
   for (const g of gaps) {
     g.quiet = g.kind !== 'cut' && g.ids.every((id) => named.has(id));
     for (const id of g.ids) named.add(id);
   }
-  // Map 12: buildings the thaw cut off (they would be online on the ice) – the player may give up that bank.
-  const lost = strandedIds(state);
   for (const g of gaps) g.ashore = g.kind !== 'cut' && g.ids.some((id) => lost.has(id));
+  // The way back leads over a bridge (no node on that bank) or to a node on the same bank (map 15: the Vorposten).
+  const viaBridge = gaps.some((g) => g.bridge);
+  for (const g of gaps) if (g.ashore) g.bridge = viaBridge;
   memo.set(state, { key, gaps });
   return gaps;
 }
 
-function findGaps(state) {
+function findGaps(state, lost = new Set()) {
   let offline = state.buildings.filter((b) => needsNet(b) && !getNetwork(state).online(b));
   if (!offline.length) return [];
   const gaps = [];
@@ -98,6 +101,12 @@ function findGaps(state) {
     const net = getNetwork(vs);
     const left = offline.filter((b) => !net.online(b));
     if (!left.length) break;
+    // QA 2026-12-05 (Polarnacht W8): only depots the thaw cut off are left – they supply nothing (every building
+    // they served has a way again). No ghost and no map line: the panel offers only „Ufer aufgeben“.
+    if (left.every((b) => lost.has(b.id) && depotStats(b))) {
+      gaps.push({ kind: 'far', ids: left.map((b) => b.id), lines: [], spot: null, cut: 0, idle: true });
+      break;
+    }
     const ids = new Set(left.map((b) => b.id));
     const lines = gapLines(vs, net, left).filter((l) => !lined.has(l.id));
     for (const l of lines) lined.add(l.id);
@@ -119,10 +128,21 @@ function findGaps(state) {
       // to the bridge on the shortest way, not to the shore across from it. Those steps may lie far from the building.
       const map = getMap(vs.mapId);
       let pool = spots;
+      let viaBridge = false;
       if (riverOn(map, vs)) {
-        const from = liveNodes(vs, net).reduce((a, n) => (!a || Math.hypot(n.c.x - target.x, n.c.y - target.y) < Math.hypot(a.x - target.x, a.y - target.y) ? n.c : a), null);
-        const bridge = from && bridgeToward(map, from, target);
-        if (bridge && !supplyClear(map, from.x, from.y, target.x, target.y, vs)) { target = bridge; pool = edgeSpots(vs, net); }
+        // QA 2026-12-05 (Polarnacht W8): the nearest node counts only on the same bank (no water on the line).
+        // A node on the far bank may lie closer by air, but the river parts them: steps from it never link.
+        const nodes = liveNodes(vs, net);
+        const bank = nodes.filter((n) => supplyClear(map, n.c.x, n.c.y, target.x, target.y, vs));
+        const nearest = (list) => list.reduce((a, n) => (!a || Math.hypot(n.c.x - target.x, n.c.y - target.y) < Math.hypot(a.x - target.x, a.y - target.y) ? n.c : a), null);
+        if (bank.length) {
+          const tg = target;
+          pool = edgeSpots(vs, net).filter((s) => supplyClear(map, s.col + 0.5, s.row + 0.5, tg.x, tg.y, vs));
+        } else {
+          const from = nearest(nodes);
+          const bridge = from && bridgeToward(map, from, target);
+          if (bridge) { target = bridge; pool = edgeSpots(vs, net); viaBridge = true; }
+        }
       }
       if (!pool.length && riverOn(map, vs)) pool = edgeSpots(vs, net); // a ghost behind the bridge: go on from it
       let step = null;
@@ -131,7 +151,7 @@ function findGaps(state) {
         if (!step || d < step.d - 1e-9) step = { s, d };
       }
       farTarget = target;
-      gap = { kind: 'far', ids: [...ids], lines, spot: step ? { col: step.s.col, row: step.s.row } : null, cut: 0 };
+      gap = { kind: 'far', ids: [...ids], lines, spot: step ? { col: step.s.col, row: step.s.row } : null, cut: 0, bridge: viaBridge };
     }
     // A far step that comes no closer than the step before helps nobody: stop the chain there.
     if (gap.kind === 'far' && gap.spot && lastFar != null && farD(gap) >= lastFar - 1e-9) break;
@@ -241,9 +261,14 @@ export function gapText(gap) {
     return { status: t('Verbindung gekappt'), step: t('Ein Saboteur hat die Verbindung gekappt. In {n} s fließt es wieder.', { n }), label: '', act: null };
   }
   const status = t('Kein Weg zum HQ');
+  if (gap.idle) {
+    return { status, step: t('Das Eis ist weg. Dieses Depot versorgt nichts mehr. Gib das Ufer auf und hol Gold zurück.'), label: '', act: null };
+  }
   if (gap.ashore) {
-    return { status, step: t('Das Eis ist weg. Baue Depots bis zur Brücke oder gib das Ufer auf.'),
-      label: gap.quiet || !gap.spot ? '' : t('Kein Weg zum HQ – Depots bis zur Brücke'), act: gap.spot ? t('Depot setzen ›') : null };
+    const step = gap.bridge ? t('Das Eis ist weg. Baue Depots bis zur Brücke oder gib das Ufer auf.')
+      : t('Das Eis ist weg. Baue Depots bis zum Netz an diesem Ufer oder gib das Ufer auf.');
+    const label = gap.bridge ? t('Kein Weg zum HQ – Depots bis zur Brücke') : t('Kein Weg zum HQ – Depots bis zum Netz an diesem Ufer');
+    return { status, step, label: gap.quiet || !gap.spot ? '' : label, act: gap.spot ? t('Depot setzen ›') : null };
   }
   if (!gap.spot) return { status, step: t('Kein freies Feld für ein Depot. Reiß das Gebäude ab und baue es im Netz neu.'), label: '', act: null };
   if (gap.kind === 'far') {
@@ -260,7 +285,8 @@ export function gapAlert(gaps) {
   const n = new Set(gaps.filter((x) => x.kind !== 'cut').flatMap((x) => x.ids)).size;
   // QA 2026-12-05 (Eisgang): buildings the thaw cut off – the line names the bank and both ways out (panel).
   if (gaps.some((x) => x.ashore)) {
-    return { text: n === 1 ? t('1 Gebäude am anderen Ufer') : t('{n} Gebäude am anderen Ufer', { n }), act: t('Brücken-Weg oder aufgeben ›'), n, ashore: true };
+    const act = gaps.some((x) => x.ashore && x.bridge) ? t('Brücken-Weg oder aufgeben ›') : t('Depot-Weg oder aufgeben ›');
+    return { text: n === 1 ? t('1 Gebäude am anderen Ufer') : t('{n} Gebäude am anderen Ufer', { n }), act, n, ashore: true };
   }
   return { text: n === 1 ? t('1 Gebäude ohne Weg zum HQ') : t('{n} Gebäude ohne Weg zum HQ', { n }), act: t('Depot setzen ›'), n };
 }

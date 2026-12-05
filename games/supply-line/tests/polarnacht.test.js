@@ -13,6 +13,9 @@ import { getMap } from '../src/sim/map.js';
 import { thawAhead, iceLinks, noteThaw } from '../src/sim/thaw.js';
 import { mapFields } from '../src/sim/fields.js';
 import { EN } from '../src/lang/en.js';
+import { checkWaveEnd } from '../src/sim/waves.js';
+import { netGaps, gapAlert, gapText, gapFor } from '../src/netgap.js';
+import { abandonOffer } from '../src/sim/actions.js';
 import { playBot } from './helpers.js';
 import { PASSIVE_P, ICE_P, ALONE_P, BRIDGE_P } from './bots-polar.js';
 
@@ -102,4 +105,52 @@ test('bots: passive loses; the bridge wins (20–30 min); ice only and each bank
   const easy = playBot(BRIDGE_P, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
   t.diagnostic(`Brücke ${bridge.lives} ♥ ${(bridge.time / 60).toFixed(1)} Min. · nur Eis W${ice.wave} · Ufer allein ${alone.phase} W${alone.wave} · Leicht ${easy.lives} ♥`);
+});
+
+// QA 2026-12-05 (Polarnacht W8, „Depot setzen ›“ without end): after the thaw the ghost steps stay on the bank of
+// the cut-off buildings (the Vorposten counts), and a depot that supplies nothing gets no ghost and no map line.
+const thawedPolar = (orders) => {
+  const s = camp();
+  for (const [t, c, r] of orders) build(s, t, c, r);
+  s.wave = 8;
+  s.phase = 'wave';
+  s.spawnQueue = [];
+  s.enemies = [];
+  checkWaveEnd(s);
+  assert.equal(s.thawed, true);
+  return s;
+};
+const ICE_WAY = [['crossbow', 18, 8], ['sawmill', 16, 7], ['boltshop', 17, 8], ['depot', 16, 6], ['depot', 21, 10],
+  ['depot', 21, 13], ['mine', 24, 13]];
+
+test('after the thaw: „Depot setzen ›“ brings the far bank back in at most 4 steps, every step closer', () => {
+  const s = thawedPolar(ICE_WAY);
+  assert.equal(gapAlert(netGaps(s)).text, '2 Gebäude am anderen Ufer');
+  let k = 0;
+  for (; k < 4; k++) {
+    const g = netGaps(s).find((x) => x.kind !== 'cut' && x.spot);
+    if (!g) break;
+    assert.ok(g.spot.row > 12, `step ${k} on the south bank: ${g.spot.col},${g.spot.row}`);
+    assert.match(gapText(g).step, /an diesem Ufer|Brücke/);
+    build(s, 'depot', g.spot.col, g.spot.row);
+  }
+  assert.equal(gapAlert(netGaps(s)), null, `no gap left after ${k} steps`);
+  for (const b of s.buildings) assert.ok(b.type === 'hq' || getNetwork(s).online(b), `${b.type} online`);
+});
+
+test('after the thaw: an ice depot that supplies nothing shows only „Ufer aufgeben“ and no map line', () => {
+  // The QA way: three depots over the bridge bring the mine back; the old ice depot (21,13) stays alone.
+  const s = thawedPolar([...ICE_WAY, ['depot', 24, 10], ['depot', 27, 10], ['depot', 27, 13]]);
+  const ice = buildingAt(s, 21, 13);
+  assert.equal(getNetwork(s).online(buildingAt(s, 24, 13)), true, 'the mine has its way again');
+  assert.equal(getNetwork(s).online(ice), false);
+  const gaps = netGaps(s);
+  assert.equal(gaps.length, 1);
+  assert.equal(gaps[0].idle, true);
+  assert.equal(gaps[0].spot, null, 'no ghost depot');
+  assert.equal(gapAlert(gaps), null, 'no warning line');
+  const txt = gapText(gapFor(s, ice));
+  assert.equal(txt.act, null);
+  assert.match(txt.step, /versorgt nichts/);
+  assert.equal(abandonOffer(s).n, 1, 'the panel offers to give up the bank');
 });
