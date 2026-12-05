@@ -6,9 +6,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
 Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40),
-**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: H2 Feldzug-Karte und Hauptmenü.
+**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40), **H2 Feldzug-Karte und Hauptmenü, B4 Kohlerevier im Abendlicht** (Lauf 05.12., 13:37). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: H3 Sieg, Niederlage und Sterne (Ende-Bildschirm) und E3 Boss-Auftritte.
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
-Zielbild für Entwickler (nur Referenz, nicht im Spiel geladen): `assets/ref-buildings-roles.png` (I, bestellt 05.12.). B2, B3, C, D, E2 und F sind gebaut, ihre Zielbilder sind entfernt (04.12. und 05.12., Speicher); es gilt der Text.
+B2, B3, C, D, E2, F und I sind gebaut, ihre Zielbilder sind entfernt (04.12. und 05.12., Speicher); es gilt der Text.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
 ### A. Leitbild und Grundregeln
@@ -139,6 +139,17 @@ Ebenen wie A (Boden-Cache → Merkmale → Licht → Wege → Gebäude …). All
 | Flieger stürzt | Körper schrumpft 1 → 0,6 und gleitet in 300 ms auf seinen Schatten; erst dort Tod nach F3 (Zahnrad am Boden) | 300 ms + F3 | – |
 | Luftschiff stürzt | dreht 90° und sinkt in 600 ms auf den Schatten; dann 2 Zahnräder + Ring `#d4a24c` Ø 0,5 → 1,5 @ 0,5 → 0 | 600 + 500 ms | – |
 - **Regel:** Die Flak schießt nie auf Erdgegner. Ihre Rohre zeigen darum immer zum nächsten Flieger oder ruhen nach oben links. So sieht der Spieler ohne Text: „Die Flak ist nur für die Luft.“
+### B4. Kohlerevier im Abendlicht (Art, 05.12., 13:37)
+
+Befund (Hauptmenü und Kohlental-Start, v0.163.0, 1180 × 820, Zoom 1): Boden im Netzlicht neben dem HQ misst `rgb(25,29,25)`, also R − B = 0 – grau-grün, kein Abend. Das Raster (`THEME.grid` @ 0,06) ist die auffälligste Struktur der leeren Karte. `coal.light.glowA` ist 0,03 statt 0,07 (Tabelle B), `coal.feature` ist `null` (Halden fehlen). Kohlental ist Karte 1 und die erste Partie: Das erste Bild des Spiels ist das schwächste. Polarnacht ist das stärkste (CEO 05.12.) – darum übernimmt Kapitel I das Rezept aus B3.3.
+- **Netzlicht als Farbton:** innen `#ffd9a0`, Mischmodus `soft-light` @ 0,16 (statt additiv @ 0,03). Ziel: Boden im Licht R − B ≥ +6, Helligkeit höchstens +4 L* (A2 bleibt).
+- **Lampen-Pfützen** wie B3.3: unter jedem Depot Ø 1,6 Felder, unter dem HQ Ø 2,4 Felder, `#ffb870` @ 0,08 → 0, additiv, unter den Gebäuden. Sockel ≥ 8 L* über der Pfütze.
+- **Abend außen:** Abdunkeln `#0c0f0d` @ 0,30 bleibt. Neu: kühler Ton außen `#1c2a33` mit `soft-light` @ 0,10. So steht warm (Netz) gegen kühl (Dämmerung) wie im Titelbild `chapter-1-kohlerevier.png`.
+- **Raster nur im Licht:** im Netzlicht `THEME.grid` @ 0,05, außerhalb @ 0,02. Beim Bauen (Werkzeug aktiv) überall @ 0,06 wie heute. Gilt für alle Biome.
+- **Halden** (Merkmal aus Tabelle B) einschalten: flache Hügel Ø 0,8–1,2 Felder `#23262a`, 3 Kohle-Punkte Ø 0,08 `#3a3a3f`, nur auf leeren Feldern ≥ 2 Felder vom Pfad, höchstens 6 % der Felder. Auf Kohlental höchstens 4 Halden (erste Partie, ruhig).
+- **Grenze:** kein Teil heller als Gebäudekörper (L* 27–35). Wird der Pfad im Licht heller als L* 30, Pfütze nicht über den Pfad legen (Maske). Kein Flackern der Pfützen.
+- **Prüfung B4:** Screenshot Kohlental Start und W5, Zoom 1. Pixel Boden im Licht: R − B ≥ +6. Pixel Boden außen: B − R ≥ +2. Kohlental wirkt wie das Titelbild: warmes Licht am Netz, kühle Dämmerung außen.
+
 - **Prüfung B3:** Screenshot Frostsee W8 neben Kohlental W8. Ein Tester sagt ohne Kartennamen „Winter, Nacht“. Pixel nach B3.3. In einer Luftwelle zählt man die Ringe der Flak und sieht Flieger auf ihren Schatten fallen. Zielbild (nach dem Bau am 05.12. entfernt): `ref-winter-frostsee.png` (04.12., nur Referenz). Gut getroffen: warmes Licht gegen kalte Nacht, unruhiges Eisufer mit Schneeband, Kiefern mit Schneekappe, Eisloch mit blauer Flamme, eingeschneite Lok, Sprengring um den Flieger, Zigarre mit Heck-Kreuz. Zu viel: Das Licht ist dort viel heller und gelber als B3.3 erlaubt, Türme und Luftschiff stehen schräg, der Pfad sieht aus wie ein Gleis. Im Spiel gelten die Werte im Text.
 
 ### C. Lebendiges Netz – Wege, Träger, Fabriken
@@ -275,6 +286,52 @@ Befund 04.12.: Die Kampagne ist eine schlichte Liste. Kapitel I hat keine Übers
 
 **Stand v0.162.0 (SL-Lead, SLC-022 Scheibe 2):** Die Liste ist durch das Feldzug-Netz ersetzt (Art-Vorschlag 05.12., 07:40 in `CO_CEO.md`): drei Kapitel-Felder nebeneinander mit dem Titelbild (Deckkraft 0,55, Schleier `#0c0f0d` @ 0,55), Name oben links im Feld, jede Karte ein Messing-Ring aus I3 (gewonnen = Lampe an im Netzlicht des Kapitels, offen = Lampe aus, gesperrt = Schloss, Deckkraft 0,5). Lieferwege durchgehend, Wege ohne Lieferung gestrichelt, Lieferung zur gewählten Karte in Kettenfarbe mit Pfeil, die gewählte mit drei Frachtpunkten. Alle Werte in `THEME.campaignNet` – **H2 darf sie frei ändern.** Für die Felder liegen die Titelbilder verkleinert im Repo: `assets/chapter-*-net.webp` (768 × 512, WebP 72 %, je 10–23 kB, aus den PNGs vom 03.12. skaliert); die PNGs bleiben die Quelle.
 
+### H2. Feldzug-Karte und Hauptmenü (Art, 05.12., 13:37)
+
+Befund v0.163.0 (Kampagne mit 7 gewonnenen Karten, 1180 × 820, Deutsch): Das Netz ist 932 × 292 px groß – 28 % des Bildschirms. Das Fenster hat je 100 px Rand, Detail, Schwierigkeit und Knöpfe nehmen den Rest. Gewonnene und offene Wege sind beide dünne Linien; in Kapitel II und III ist alles gestrichelt, Fortschritt sieht man nur an den Sternen. Die Lampen der gewonnenen Karten sind 8 px klein, ihr Schein ist kaum sichtbar. Im Kapitel-I-Bild liegen Schornstein und Lok hinter Eisenkessel und Rostfluss. Das Hauptmenü zeigt die Partie im Hintergrund – meist Kohlental, dunkel und grau (B4).
+**Ziel:** Der Feldzug ist eine Modellbahn-Platte. Jeder Sieg baut ein Stück Gleis. Der Spieler sieht auf einen Blick: fertig (Gleis und Lampe), als Nächstes (Fahne), gesperrt (Schloss). Werte in `THEME.campaignNet`.
+
+**H2.1 Vollbild.** Die Kampagne öffnet als Vollbild, nicht als Fenster.
+- Kopf 56 px: links „‹ Menü“ (Tap-Ziel 44 px), Mitte „Feldzug“ 20 px fett `#f1ede4`, rechts „★ 17 / 45“ 16 px Messing `#d4a24c`.
+- Netz-Bühne: volle Breite, Höhe = Bildschirm − Kopf − Startleiste (1180 × 820: 1180 × 520 px; 1366 × 1024: 1366 × 724 px). Drei Felder je ⅓, Naht wie heute.
+- Startleiste unten, höchstens 244 px, `#161b18` @ 0,96, Rand oben 1 px `#2c342f`, Radius oben 16 px. Zeile 1 (96 px): Plan 150 × 90 px, Name 22 px fett + „Karte 8“, Beschreibung höchstens 2 Zeilen 14 px, rechts Sterne und Herausforderung. Zeile 2 (56 px): links Schwierigkeit als Segment (3 × 140 px), dann Chip „Lieferung“ und Chip „Erschwernisse“ (öffnen die heutigen Fenster), rechts „Start“ ≥ 300 px, primär.
+- Ring-Größe bleibt 52 px. Die Knoten-Lagen (`CONFIG.campaignNet.view`) skalieren mit der Bühne.
+
+**H2.2 Bild und Namen.**
+- Titelbild im Feld @ 0,40 (heute 0,55); gesperrt @ 0,22 mit `grayscale(0.6)` wie heute. Neu je Feld eine Vignette: radial, Rand `#0c0f0d` @ 0,5, Mitte @ 0.
+- Namen 14 px fett `#f1ede4` (gewählt 15 px Messing) mit Kontur `#0c0f0d` @ 0,85, 4 px, `lineJoin: round` (erst `strokeText`, dann `fillText`). Sterne 11 px darunter. Löst auch den POLISH-Befund „Lieferpfeil auf dem Namen“.
+- **Grenze:** Unter einem Ring oder Namen liegt kein Bild-Detail heller als L* 60. Ist es heller: Bild dunkler, Knoten nicht verschieben.
+
+**H2.3 Wege wachsen auch im Feldzug** (wie C: Pfad → Gleis). Linien enden am Ringrand (I3), nie in der Mitte, nie über einem Namen.
+| Zustand | Aussehen |
+|---|---|
+| gesperrt (kein Ende gewonnen) | Punktlinie `#f1ede4` @ 0,18, Punkt 2 px, Abstand 8 px |
+| offen (ein Ende gewonnen) | Pfad gestrichelt wie heute: `#f1ede4` @ 0,28, 2 px, Strich 6 / Lücke 7 |
+| gewonnen (beide Enden gewonnen) | **Gleis:** 2 Schienen Messing `#d4a24c` @ 0,85, je 1,5 px, Abstand 5 px. Schwellen `#5a4632` 7 × 2 px quer, alle 9 px, unter den Schienen |
+| Lieferung zur gewählten Karte | dazu ein Band in Gutfarbe 3 px zwischen den Schienen @ 0,85, Pfeil 9 px am Zielring |
+| gewählte Lieferung | dazu **ein Zug** statt der 3 Frachtpunkte: Lok Kupfer `#c8743c` 12 × 8 px, Radius 2, Schornstein-Punkt Ø 3 px `#1a1f1c`; 2 Wagen 9 × 7 px in Gutfarbe, Lücke 2 px. Fährt in 3,0 s vom Quell- zum Zielring (ease-in-out), hält 0,8 s (Zielring: Schein @ 0,26 wie I3), dann von vorn |
+- **Kapitelgrenze:** Der Weg über die Naht (Eisenkessel → Bergpass, Hafenfestung → Frostsee) läuft durch ein **Tunnelportal** auf der Naht: Halbbogen 14 × 10 px `#3a4049`, Kontur Messing 1,5 px; 6 px links und rechts davon keine Schienen.
+- **Gleis wächst:** Nach einem Sieg zeichnet das nächste Öffnen den neuen Weg in 0,8 s vom gewonnenen Ring aus zum Gleis (einmal, dann statisch).
+- Gleise gelten in allen drei Kapiteln, auch ohne Lieferung – sie zeigen Fortschritt.
+- **Grenze:** höchstens 1 Zug gleichzeitig; Gleise nie heller als die Ringe; reduzierte Bewegung (`prefers-reduced-motion` oder Einstellung): Zug steht bei 60 % des Weges, Gleis erscheint ohne Wachsen.
+
+**H2.4 Ringe** (wie I3, größer, weil statisch):
+- Gewonnen: Lampe Ø 16 px im Biom-Licht (I `#ffd9a0` · II `#e6f0ff` · III `#ffc87a`), Schein Ø 96 px @ 0,32, radial. Scheine addieren sich höchstens bis @ 0,40.
+- **3 Sterne:** zweiter Ring Ø 62 px, 1,5 px Messing @ 0,7 (wie Depot II). Fertige Karten erkennt man ohne die Sterne zu lesen.
+- Frei, nicht gewonnen: Lampe aus `#3a2d20`. Die **nächste Karte** (wie „Nächste Karte“ im Menü) trägt die Messing-Fahne des HQ, 10 × 7 px an einem Mast 14 px, oben rechts am Ring.
+- Gesperrt: wie heute (Schloss, @ 0,5). Gewählt: Ring 1,15×, Name Messing, kein Pulsieren.
+
+**H2.5 Hauptmenü-Bühne.**
+- Hintergrund: das Titelbild des Kapitels der nächsten Karte (läuft eine Partie: ihr Kapitel), volle Fläche, `cover`, `background-position: 70% 55%`. Die Menü-Spalte links liegt auf einem Verlauf `#0c0f0d` @ 0,92 bei 0 → @ 0 bei 58 % der Breite. Die Bilder sind links zu 40 % ruhig – das passt.
+- Datei: `assets/chapter-*-menu.webp`, 1536 × 1024, WebP 75 %, je ≤ 150 kB, aus den PNGs skaliert (wie `-net.webp`). Nie das 2-MB-PNG im Menü laden.
+- Bewegung: Einblenden 400 ms, danach langsame Fahrt Skalierung 1,00 → 1,04 in 40 s, hin und zurück. Reduzierte Bewegung: keine Fahrt.
+- Die laufende Partie zeigt der Knopf „Weiterspielen“: Plan der Karte 72 × 44 px links im Knopf + „Welle 9 / 15“.
+- Ersetzt die Kamera-Fahrt über die Partie (SL-020) – auch weniger Last im Menü.
+- **Grenze:** Menütext auf dem Verlauf hat Kontrast ≥ 7 : 1; das Bild hat keine Schrift und kein Logo.
+
+**Prüfung H2:** Screenshot Kampagne 1180 × 820 mit 7 gewonnenen Karten: Netz ≥ 60 % der Höhe. Ein Tester zeigt ohne Text: fertig (Gleis, Lampe, 3 Sterne = Doppelring), nächste Karte (Fahne), gesperrt. Kein Name wird von einer Linie gekreuzt. Hauptmenü: Kapitelbild rechts, Menütext lesbar, kein Ruckeln.
+**Reihenfolge für den Lead:** H2.1 Vollbild → H2.3 Gleise und Zug → H2.4 Ringe → H2.2 Namen → H2.5 Menü. Je Schritt ein Screenshot.
+
 ### F. Effekte, Geschosse und Treffer (Art, 04.12., 14:00)
 
 **Regel: Jeder Effekt verbindet Ursache und Wirkung** – Mündung → Geschoss → Treffer am Gegner. Der Spieler sieht, *welcher* Turm *wen* trifft. Ersetzt „Bewegung (dezent)“ unten bei Treffer und Tod.
@@ -357,7 +414,7 @@ Ebenen wie A (6 Schatten, 7 Gebäude). Kantenlicht A2 gilt für jede neue Kontur
 - **Grenze:** Liegen Scheine übereinander, addieren sie sich höchstens bis @ 0,30 (sonst wird ein dichter Knoten zur Lichtfläche). Die Lampe ist nie heller als Güter und Gegner (A1: L* höchstens 85 bei Zoom 1).
 - **Prüfung I3:** Polarnacht W12 Zoom 1: Man zählt die Depots in 3 s, ohne die Netz-Ansicht zu öffnen. Nach dem Eisbruch sieht man ohne Hinweis, welche Depots ausgegangen sind.
 
-**Reihenfolge für den Lead:** I3 (Depot als Lampe) → I2 (Kettenfarbe, zuerst nur Sheddach und Kettenpunkt) → I1 (Rohstoff-Platte, Werkhalle). Je Schritt ein Screenshot Polarnacht W12. Zielbild: `assets/ref-buildings-roles.png` (05.12.). Gut getroffen: Lampe an und aus, Gleis endet am Ring, Sheddach in Kettenfarbe, Rohstoff-Band. Abweichend: Hallen und Türme in Schrägansicht (im Spiel Draufsicht nach Tabelle), Kettenpunkt mittig statt unten links, Blau dunkler als `#5fb0f0`, Depot II fehlt. Bei Widerspruch gilt der Text.
+**Reihenfolge für den Lead:** I3 (Depot als Lampe) → I2 (Kettenfarbe, zuerst nur Sheddach und Kettenpunkt) → I1 (Rohstoff-Platte, Werkhalle). Je Schritt ein Screenshot Polarnacht W12. Zielbild: `ref-buildings-roles.png` (05.12., nach dem Bau v0.156–v0.158 entfernt). Gut getroffen: Lampe an und aus, Gleis endet am Ring, Sheddach in Kettenfarbe, Rohstoff-Band. Abweichend: Hallen und Türme in Schrägansicht (im Spiel Draufsicht nach Tabelle), Kettenpunkt mittig statt unten links, Blau dunkler als `#5fb0f0`, Depot II fehlt. Bei Widerspruch gilt der Text.
 
 ## Palette (`src/theme.js`)
 

@@ -7,6 +7,8 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (Art, 2026-12-05) **Feldzug als Modellbahn-Platte: Vollbild, Gleise, Zug** (`ART.md` H2.1–H2.4). Heute ist das Netz nur 28 % des Bildschirms (932 × 292 px), gewonnene und offene Wege sind gleich dünne Linien, in Kapitel II und III ist alles gestrichelt. Bauen: Kampagne als Vollbild (Netz 1180 × 520 px, Startleiste ≤ 244 px); jeder Weg zwischen zwei gewonnenen Karten wird ein Messing-Gleis mit Schwellen, in allen Kapiteln; die gewählte Lieferung fährt als kleiner Zug; 3 Sterne = Doppelring; die nächste Karte trägt die HQ-Fahne. Erwartung: Man sieht den Fortschritt des Feldzugs ohne Sterne zu lesen, und jeder Sieg baut sichtbar Gleis. Reihenfolge: H2.1 → H2.3 → H2.4 → H2.2. Die Bausätze (v0.164.0) bleiben; der Zug zeigt den gewählten Bausatz.
+- [ ] [NORMAL] (Art, 2026-12-05) **Erstes Bild warm machen: Hauptmenü-Bühne und Kohlerevier im Abendlicht** (`ART.md` H2.5 und B4). Messung v0.163.0: Boden im Netzlicht von Kohlental `rgb(25,29,25)` (R − B = 0, grau), Raster ist die stärkste Struktur, `coal.light.glowA` 0,03 statt 0,07, Halden fehlen. Bauen: (1) Hauptmenü zeigt rechts das Titelbild des aktuellen Kapitels (`chapter-*-menu.webp`, ≤ 150 kB) statt der Partie; (2) Kapitel I bekommt das Polarnacht-Rezept: Netzlicht als `soft-light`-Farbton, Lampen-Pfützen unter Depot und HQ, kühler Ton außen, Raster nur im Licht, bis 4 Halden auf Kohlental. Erwartung: Das erste Bild des Spiels (Menü, Karte 1) ist warm und einladend wie die Titelbilder; Prüf-Pixel nach B4. Reihenfolge: nach dem Feldzug-Auftrag, H2.5 vor B4.
 
 
 ## Übernommen
