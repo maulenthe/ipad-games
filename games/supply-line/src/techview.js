@@ -12,12 +12,14 @@ import { t } from './i18n.js';
  */
 export function techNodeView(n) {
   // Probe „Forschung mit Weiche“: the closed side of a switch shows no price – it cannot be bought any more.
-  const foot = n.state === 'done' ? '' : n.state === 'soon' ? t('bald') : n.state === 'closed' ? t('nicht gewählt') : t('{n} FP', { n: n.cost });
+  // SLC-022 Scheibe 3: the Forschungsakte makes the next Weiche free (cost 0) – „gratis“ instead of „0 FP“.
+  const price = n.cost === 0 ? t('gratis') : t('{n} FP', { n: n.cost });
+  const foot = n.state === 'done' ? '' : n.state === 'soon' ? t('bald') : n.state === 'closed' ? t('nicht gewählt') : price;
   const footTone = n.state === 'ok' ? 'afford' : n.state === 'done' ? '' : 'short';
   let label;
   if (n.state === 'done') label = t('Erforscht ✓');
   else if (n.state === 'closed') label = t('Weiche: andere Wahl');
-  else if (n.state === 'ok') label = t('Erforschen · {n} FP', { n: n.cost });
+  else if (n.state === 'ok') label = n.cost === 0 ? t('Erforschen · gratis') : t('Erforschen · {n} FP', { n: n.cost });
   else if (n.state === 'poor') label = n.missing > 0 ? t('Noch {n} FP', { n: n.missing }) : (n.reason || t('Nicht möglich')).replace(/\.$/, '');
   else if (n.state === 'locked') label = t('🔒 Gesperrt');
   else label = t('Bald');

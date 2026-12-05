@@ -17,7 +17,7 @@ import { stepSabotage } from './sabotage.js';
 import { stepSappers } from './sapper.js';
 import { poolMagazines } from './bonds.js';
 
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -47,6 +47,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     lives: lvl.lives,
     fp: 0, // research points
     tech: {}, // researched nodes: { id: true }
+    kits: {}, // SLC-022 Scheibe 3: free builds from the start delivery { type | 'switch': count } (sim/front.js)
     learned: {}, // opened learning stages on campaign maps: { id: true } (SL-022)
     challenge: { broken: false, wave: 0 }, // map challenge = third star (src/sim/challenge.js)
     phase: 'build', // build | wave | won | lost (in endless mode the match ends with 'lost')

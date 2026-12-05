@@ -38,6 +38,7 @@ export function talentAdd(state, key) {
 
 /** Gold price of a building type in this match (talents may change it). */
 export function buildCost(state, type) {
+  if (state.kits?.[type] > 0) return 0; // SLC-022 Scheibe 3: a kit from the start delivery builds for free
   const base = CONFIG.buildings[type].cost;
   const t = state.talents;
   let f = type === 'depot' ? modMul(state, 'depotCost') : 1;

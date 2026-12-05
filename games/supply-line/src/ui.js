@@ -1931,13 +1931,18 @@ export function createUI(root, handlers) {
    * Campaign (SL-020, VISION §0.2): maps in order with lock, stars and record, plus the difficulty.
    * back() reopens the screen the player came from. Warns when a running match gets lost.
    */
-  /** SLC-022: icon of a delivery – the good, a flask for FP, a coin for gold; an empty ring for „none“. */
+  /** SLC-022: icon of a delivery – its first kit building, a flask for a free Weiche; an empty ring for „none“. */
   function supplyIcon(o) {
+    const first = o ? Object.keys(o.kits)[0] : null;
+    if (first && first !== 'switch') {
+      const ic = iconCanvas(first, 32);
+      ic.classList.add('modifier-icon');
+      return ic;
+    }
     const c = el('canvas', { class: 'modifier-icon', width: 64, height: 64, style: 'width:32px;height:32px' });
     const ctx = c.getContext('2d');
     ctx.scale(2, 2);
-    if (o?.kind === 'good') drawGoodIcon(ctx, o.good, 16, 16, 26);
-    else if (o?.kind === 'fp') drawTechIcon(ctx, 'labWing', 16, 16, 28);
+    if (first === 'switch') drawTechIcon(ctx, 'labWing', 16, 16, 28);
     else {
       ctx.beginPath(); ctx.arc(16, 16, 9, 0, Math.PI * 2);
       if (o) { ctx.fillStyle = THEME.brass; ctx.fill(); }
@@ -1994,10 +1999,12 @@ export function createUI(root, handlers) {
         onclick: () => { supply = o?.from ?? null; openCampaign(back, keep()); },
       }, supplyIcon(o),
       el('span', { class: 'modifier-copy' },
-        el('b', {}, o ? o.what : t('Keine Lieferung')),
-        el('span', {}, o ? t('aus {map} · {stars}', { map: o.map, stars: '★'.repeat(o.stars) }) : t('Du startest ohne Startbonus.'))));
+        el('b', {}, o ? o.name : t('Keine Lieferung')),
+        ...(o ? [el('span', { class: 'supply-what' }, o.what), el('span', { class: 'supply-plan' }, o.plan)] : []),
+        el('span', {}, o ? t('aus {map} · {stars}', { map: o.map, stars: '★'.repeat(o.stars) }) + (o.worth ? ` · ${t('Wert {n} Gold', { n: o.worth })}` : '')
+          : t('Du startest ohne Startbonus.'))));
       openModal(el('h2', {}, t('Lieferung zum Start')),
-        el('p', { class: 'muted' }, t('Jede gewonnene Nachbarkarte liefert etwas. Du wählst eine Lieferung. Mehr Sterne dort bringen mehr.')),
+        el('p', { class: 'muted' }, t('Jede gewonnene Nachbarkarte liefert einen Bausatz für deine Eröffnung. Du wählst einen. Ab 2 Sternen dort liefert sie mehr.')),
         el('div', { class: 'modifier-list' }, ...handlers.supplyOffers(pick).map(row), row(null)));
       panelClass('modifiers');
     }
@@ -2037,7 +2044,7 @@ export function createUI(root, handlers) {
       const offers = m.unlocked ? handlers.supplyOffers(pick) : [];
       const cur = offers.find((o) => o.from === supplyNow());
       supplyButton.classList.toggle('hidden', !offers.length);
-      supplyButton.textContent = cur ? t('Lieferung: {what} aus {map} ›', { what: cur.what, map: cur.map }) : t('Lieferung: keine ›');
+      supplyButton.textContent = cur ? t('Lieferung: {what} aus {map} ›', { what: cur.name, map: cur.map }) : t('Lieferung: keine ›');
       start.textContent = m.unlocked ? t('{map} starten · {diff}', { map: m.name, diff: l.name }) : t('{map} ist gesperrt', { map: m.name });
     }
     function select(id) {
@@ -2770,7 +2777,14 @@ export function createUI(root, handlers) {
       // v1.1: talents may change prices for this match – the bar shows the match's price.
       if (prices !== lastPrices) {
         lastPrices = prices;
-        for (const [type, btn] of buildButtons) btn._cost.textContent = String(prices?.[type] ?? CONFIG.buildings[type].cost);
+        for (const [type, btn] of buildButtons) {
+          // SLC-022 Scheibe 3: a kit from the start delivery – „gratis“ (×n when more than one) instead of the price.
+          const kit = prices?.kits?.[type] ?? 0;
+          btn._cost.textContent = kit ? (kit > 1 ? t('gratis ×{n}', { n: kit }) : t('gratis')) : String(prices?.[type] ?? CONFIG.buildings[type].cost);
+          btn._cost.classList.toggle('kit', !!kit);
+        }
+        // the tab of a kit building carries a green dot until the kit is used
+        for (const tab of CONFIG.buildTabs) tabButtons.get(tab.id)?.classList.toggle('kit', tab.items.some((type) => prices?.kits?.[type] > 0));
         lastGold = -1; // re-check „poor“
       }
       const ukey = `${[...unlocked].join()}|${available ? [...available].join() : ''}`;

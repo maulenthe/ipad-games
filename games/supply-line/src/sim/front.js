@@ -1,12 +1,15 @@
 // SLC-022 Feldzug-Karte – Probe Kapitel I (CEO 05.12.): the campaign as a net of maps. Every won map is a node and
-// supplies one thing (CONFIG.campaignNet.supply); before a start the player takes ONE delivery from a won neighbour as a
+// supplies one kit (CONFIG.campaignNet.supply); before a start the player takes ONE delivery from a won neighbour as a
 // start bonus. Pure and deterministic: the meta save (stars) comes in as an argument, the match gets the delivery as
-// an action at tick 0 (actions.js 'supply').
+// an action at tick 0 (actions.js 'supply'). Scheibe 3 (QA-Spaß 05.12.): a delivery is a kit that changes the opening –
+// free buildings (state.kits, used by buildCost and the build action) or a free first Weiche (techCost and research).
 import { CONFIG } from '../config.js';
 import { hqCap } from './tech.js';
+import { isAvailable } from './buildings.js';
 import { t } from '../i18n.js';
 
 const F = CONFIG.campaignNet;
+const SWITCH = 'switch'; // kit id of the free first Weiche
 
 /** Maps linked to mapId on the campaign net (both directions), in campaign order. */
 export function frontNeighbours(mapId) {
@@ -29,15 +32,21 @@ export function bestStars(stars, mapId) {
 }
 
 /**
- * The delivery of map `from` won with `n` stars: { from, stars, kind: 'good' | 'gold' | 'fp', good, n }, or null
- * (no supply on this map or not won).
+ * The delivery of map `from` won with `n` stars, or null (no supply on this map or not won):
+ * { from, stars, name, kits: { type | 'switch': count }, plus: null | { kind: 'good' | 'gold' | 'fp', good, n } }.
  */
 export function supplyOf(from, n) {
   const s = F.supply[from];
-  const f = F.starFactor[Math.max(0, Math.min(3, n | 0))] ?? 0;
-  if (!s || !f) return null;
-  const kind = s.good ? 'good' : s.gold ? 'gold' : 'fp';
-  return { from, stars: n | 0, kind, good: s.good ?? null, n: Math.round(s.n * f) };
+  const stars = Math.max(0, Math.min(3, n | 0));
+  if (!s || !stars) return null;
+  const kits = { ...s.kits };
+  const f = F.plusFactor[stars] ?? 0;
+  let plus = null;
+  if (s.plus && f) {
+    if (s.plus.kit) kits[s.plus.kit] = (kits[s.plus.kit] ?? 0) + s.plus.n * f;
+    else plus = { kind: s.plus.good ? 'good' : s.plus.gold ? 'gold' : 'fp', good: s.plus.good ?? null, n: Math.round(s.plus.n * f) };
+  }
+  return { from, stars, name: s.name, kits, plus };
 }
 
 /** Deliveries offered before a start on mapId: one per won neighbour, best stars first, then campaign order. */
@@ -60,30 +69,80 @@ export function defaultSupply(offers, lastMap = null) {
 
 /**
  * Puts the delivery of `from` (won with `stars`) into a fresh campaign match. Only before the first tick and only from
- * a neighbour of this map. { ok } or { ok: false, reason }.
+ * a neighbour of this map. Kits of buildings the map does not offer are dropped. { ok } or { ok: false, reason }.
  */
 export function applySupply(state, from, stars) {
   if (state.rules !== 'campaign' || state.tick !== 0 || state.daily) return { ok: false, reason: t('Lieferung nur beim Start') };
   if (!frontNeighbours(state.mapId).includes(from)) return { ok: false, reason: t('Keine Verbindung zu dieser Karte') };
   const o = supplyOf(from, stars);
   if (!o) return { ok: false, reason: t('Keine Lieferung') };
-  if (o.kind === 'gold') state.gold += o.n;
-  else if (o.kind === 'fp') state.fp += o.n;
-  else {
+  state.kits ??= {};
+  for (const [type, n] of Object.entries(o.kits)) {
+    if (type !== SWITCH && !isAvailable(state, type)) continue;
+    state.kits[type] = (state.kits[type] ?? 0) + n;
+  }
+  const p = o.plus;
+  if (p?.kind === 'gold') state.gold += p.n;
+  else if (p?.kind === 'fp') state.fp += p.n;
+  else if (p) {
     const hq = state.buildings.find((b) => b.type === 'hq' && !b.outpost);
-    hq.store[o.good] = Math.min(hqCap(state, hq), (hq.store[o.good] ?? 0) + o.n);
+    hq.store[p.good] = Math.min(hqCap(state, hq), (hq.store[p.good] ?? 0) + p.n);
   }
   return { ok: true };
 }
 
-/** What a delivery brings, short: „+30 Bolzen im HQ“, „+45 Gold“, „+45 FP“. */
-export function deliveryWhat(o) {
-  if (o.kind === 'gold') return t('+{n} Gold', { n: o.n });
-  if (o.kind === 'fp') return t('+{n} FP', { n: o.n });
-  return t('+{n} {good} im HQ', { n: o.n, good: CONFIG.goods[o.good]?.name ?? o.good });
+/** Free builds of `type` left in this match (0 without a kit). */
+export function kitsLeft(state, type) {
+  return state.kits?.[type] ?? 0;
 }
 
-/** One line for toast and button: „Lieferung aus Kohlental: +30 Bolzen im HQ“. */
+/** Free first Weichen left (Forschungsakte). */
+export function switchKits(state) {
+  return state.kits?.[SWITCH] ?? 0;
+}
+
+/** Uses one kit of `type` (build or 'switch'). Returns true when one was there. */
+export function useKit(state, type) {
+  if (!(state.kits?.[type] > 0)) return false;
+  state.kits[type] -= 1;
+  if (!state.kits[type]) delete state.kits[type];
+  return true;
+}
+
+/** Gold the kit buildings would cost without the kit (the worth shown in the choice; Weichen and goods not counted). */
+export function kitWorth(o) {
+  let n = 0;
+  for (const [type, k] of Object.entries(o.kits)) n += (CONFIG.buildings[type]?.cost ?? 0) * k;
+  return n;
+}
+
+function kitText(type, n) {
+  if (type === SWITCH) return n === 1 ? t('1 Weiche gratis') : t('{n} Weichen gratis', { n });
+  const d = CONFIG.buildings[type];
+  return t('{n}× {name} gratis', { n, name: d?.short ?? d?.name ?? type });
+}
+
+/** What a delivery brings, short: „2× Depot gratis“, „1× Armbrust gratis · +20 Bolzen im HQ“. */
+export function deliveryWhat(o) {
+  const parts = Object.entries(o.kits).map(([type, n]) => kitText(type, n));
+  const p = o.plus;
+  if (p?.kind === 'gold') parts.push(t('+{n} Gold', { n: p.n }));
+  else if (p?.kind === 'fp') parts.push(t('+{n} FP', { n: p.n }));
+  else if (p) parts.push(t('+{n} {good} im HQ', { n: p.n, good: CONFIG.goods[p.good]?.name ?? p.good }));
+  return parts.join(' · ');
+}
+
+/** Name of the kit (CONFIG text, English by the overlay): „Depot-Kolonne“. */
+export function deliveryName(o) {
+  return o.name;
+}
+
+/** One line what the kit changes in the opening. */
+export function deliveryPlan(o) {
+  return F.supply[o.from]?.plan ?? '';
+}
+
+/** One line for toast and button: „Lieferung aus Kohlental: Armbrust-Trupp – 1× Armbrust gratis“. */
 export function deliveryLine(o) {
-  return t('Lieferung aus {map}: {what}', { map: CONFIG.maps[o.from]?.name ?? o.from, what: deliveryWhat(o) });
+  return t('Lieferung aus {map}: {name} – {what}', { map: CONFIG.maps[o.from]?.name ?? o.from, name: deliveryName(o), what: deliveryWhat(o) });
 }

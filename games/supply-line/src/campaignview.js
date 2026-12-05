@@ -42,9 +42,9 @@ export function netNodes(w, h) {
 export function supplyColor(mapId) {
   const s = CONFIG.campaignNet.supply[mapId];
   if (!s) return null;
-  if (s.gold) return THEME.gold;
-  if (s.fp) return THEME.research;
-  const maker = Object.keys(CONFIG.buildings).find((k) => CONFIG.buildings[k].recipe?.out?.[s.good] !== undefined);
+  if (s.look === 'gold') return THEME.gold;
+  if (s.look === 'fp') return THEME.research;
+  const maker = Object.keys(CONFIG.buildings).find((k) => CONFIG.buildings[k].recipe?.out?.[s.look] !== undefined);
   const letter = maker ? chainsOf(null, maker)[0] : null;
   return THEME.chain[letter] ?? THEME.brass;
 }

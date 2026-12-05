@@ -15,7 +15,7 @@ import { buildCost, refundRate, hasTalent } from './talents.js';
 import { capOf } from './tech.js';
 import { dropWays } from './ways.js';
 import { strandedIds } from './thaw.js';
-import { applySupply } from './front.js';
+import { applySupply, useKit } from './front.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades; „Voller Rückbau“: 100 %). */
 export function refundFor(b, state = null) {
@@ -48,12 +48,13 @@ function runAction(state, action) {
       if (!check.ok) return check;
       const cost = buildCost(state, building);
       if (state.gold < cost) return { ok: false, reason: t('Nicht genug Gold ({n} benötigt)', { n: cost }) };
+      const kit = useKit(state, building); // SLC-022 Scheibe 3: free build from the start delivery (cost is 0 then)
       state.gold -= cost;
       recordSpend(state, building, cost);
       const b = makeBuilding(state, building, col, row);
-      b.invested = cost;
+      b.invested = cost; // a kit building refunds nothing
       const tw = def(building).tower;
-      if (tw && hasTalent(state, 'fullTowers')) b.input[tw.ammo] = capOf(state, b, tw.ammo); // Volle Türme
+      if (tw && (kit || hasTalent(state, 'fullTowers'))) b.input[tw.ammo] = capOf(state, b, tw.ammo); // Volle Türme; kit towers come loaded
       state.buildings.push(b);
       state.netRev += 1;
       state.stats.built += 1;

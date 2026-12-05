@@ -9,6 +9,8 @@ import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
 
 const STEPS = {
+  // v31 -> v32: SLC-022 Scheibe 3 – start deliveries as kits (free builds). Old matches have none.
+  31: (s) => { s.kits ??= {}; return s; },
   // v30 -> v31: old matches have no HQ stage above III.
   30: (s) => s,
   // v29 -> v30: chain F (Kapitel III) brings gas and flak shells; every HQ stores them.

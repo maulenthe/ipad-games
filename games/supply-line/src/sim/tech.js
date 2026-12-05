@@ -41,6 +41,7 @@ export function closedBy(state, id) {
 export function techCost(state, id) {
   const n = TECH.nodes[id];
   if (!n?.pair) return n?.cost ?? 0;
+  if (state.kits?.switch > 0 && !hasTech(state, id)) return 0; // SLC-022 Scheibe 3: Forschungsakte – a free Weiche
   const C = TECH.switchCosts;
   let taken = 0;
   for (const k of Object.keys(state.tech ?? {})) if (state.tech[k] && TECH.nodes[k]?.pair) taken++;
@@ -147,7 +148,12 @@ export function checkResearch(state, id) {
 export function research(state, id) {
   const check = checkResearch(state, id);
   if (!check.ok) return check;
-  state.fp -= techCost(state, id);
+  const cost = techCost(state, id);
+  state.fp -= cost;
+  if (!cost && TECH.nodes[id].pair && state.kits?.switch > 0) { // SLC-022 Scheibe 3: the free Weiche is used up
+    state.kits.switch -= 1;
+    if (!state.kits.switch) delete state.kits.switch;
+  }
   state.tech[id] = true;
   if (TECH.nodes[id].fx?.radius) state.netRev = (state.netRev ?? 0) + 1; // Fernversorgung: the network reach changed
   return { ok: true };

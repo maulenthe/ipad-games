@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.164.0 – 2026-12-05 · Probe: Lieferungen sind Bausätze für die Eröffnung
+- **Jede Lieferung ändert deinen Plan:** Statt etwas Gold oder Holz liefert jede gewonnene Karte in Kapitel I jetzt einen eigenen Bausatz. Du baust die Gebäude daraus gratis, wo du willst.
+  - **Kohlental – Armbrust-Trupp:** 1 Armbrust gratis, sie kommt voll geladen. Dein Startgold geht in die Kette.
+  - **Messingküste – Depot-Kolonne:** 2 Depots gratis. Du erreichst ferne Felder und die zweite Front sofort.
+  - **Kupferschlucht – Forschungsakte:** Die erste Weiche kostet keine FP, auch ohne Labor. Sie wirkt ab Welle 1.
+  - **Rostfluss – Holzkette:** Sägewerk und Werkstatt gratis.
+  - **Eisenkessel – Schmelz-Bausatz:** Schmelze und Kohlenzeche gratis. Die Eisen-Kette für Mörser steht früher.
+- **Mehr Sterne, mehr Bausatz:** Ab 2 Sternen auf der Nachbarkarte liefert sie mehr (eine Armbrust oder ein Depot mehr, FP, Holz oder Eisen), mit 3 Sternen das Doppelte davon.
+- Die Wahl zeigt Name, Inhalt, was der Bausatz an deiner Eröffnung ändert, und seinen Wert in Gold. In der Bauleiste steht „gratis“ (×2, wenn mehr da sind), bis du den Bausatz verbraucht hast. Ein Gebäude aus dem Bausatz bringt beim Abriss kein Gold.
+- Alte Spielstände laden ohne Bausatz.
+
 ## v0.163.0 – 2026-12-05 · Luftweg auf dem Gletscher
 - **Flieger kürzen ab:** Auf dem Gletscher (Karte 13) verlassen Flieger und Luftschiffe den Pfad oben rechts. Sie fliegen über den Gletscher und den gefrorenen See und treffen erst links am See wieder auf den Pfad. Eine gestrichelte Linie zeigt den Luftweg.
 - **Die Abwehr gehört an den See:** Türme in der Ecke beim HQ sehen die Flieger nicht. Stelle Armbrüste und Flak an den See. Die Flak braucht dafür Eisen von hinter dem Gletscher – Erz-Weg und Luftabwehr hängen jetzt zusammen.

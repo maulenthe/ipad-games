@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.163.0',
+  version: '0.164.0',
 };
 
 export const CONFIG = {
@@ -1067,20 +1067,29 @@ export const CONFIG = {
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
   // SLC-022 Feldzug-Karte – Probe Kapitel I (CEO 05.12.): the campaign as a net. Every won map is a node and supplies
   // one thing; before a start the player takes ONE delivery from a won neighbour as a start bonus (src/sim/front.js).
-  // links: the lines between maps (both ways). supply: what a map delivers – good (into the HQ), gold or fp – with n at
-  // 1 star; starFactor[stars] scales it (more stars = a better delivery). Balance: noticeable, never needed (the bots
-  // win without it).
+  // links: the lines between maps (both ways). supply: what a map delivers (a kit, see below); more stars = a better
+  // delivery. Balance: noticeable, never needed (the bots win without it).
   campaignNet: {
     links: [['kohlental', 'messingkueste'], ['messingkueste', 'kupferschlucht'], ['messingkueste', 'rostfluss'],
       ['kupferschlucht', 'rostfluss'], ['kupferschlucht', 'eisenkessel'], ['rostfluss', 'eisenkessel']],
+    // Scheibe 3 (QA-Spaß 05.12.: „+45 Gold ändert meine Eröffnung kaum“): every delivery is a kit that changes the
+    // opening. kits = buildings that cost nothing on their first builds (towers arrive loaded) or 'switch' = the first
+    // Weiche costs no FP; from 1 star. plus = more of it from 2 stars, × plusFactor[stars] (kit: more kits; good: into
+    // the HQ; fp: research points). look = colour of the line on the net (good → its chain, 'gold', 'fp').
+    // plan = one line what the kit does to the opening (shown in the choice).
     supply: {
-      kohlental: { good: 'bolts', n: 20 },
-      messingkueste: { gold: true, n: 30 },
-      kupferschlucht: { fp: true, n: 30 },
-      rostfluss: { good: 'wood', n: 30 },
-      eisenkessel: { good: 'iron', n: 20 },
+      kohlental: { name: 'Armbrust-Trupp', kits: { crossbow: 1 }, plus: { kit: 'crossbow', n: 1 }, look: 'bolts',
+        plan: 'Die erste Abwehr steht geladen. Dein Gold geht in die Kette.' },
+      messingkueste: { name: 'Depot-Kolonne', kits: { depot: 2 }, plus: { kit: 'depot', n: 1 }, look: 'gold',
+        plan: 'Du erreichst ferne Felder und die zweite Front sofort.' },
+      kupferschlucht: { name: 'Forschungsakte', kits: { switch: 1 }, plus: { fp: true, n: 50 }, look: 'fp',
+        plan: 'Eine Weiche wirkt ab Welle 1, auch ohne Labor.' },
+      rostfluss: { name: 'Holzkette', kits: { sawmill: 1, boltshop: 1 }, plus: { good: 'wood', n: 30 }, look: 'wood',
+        plan: 'Sägewerk und Werkstatt kosten nichts. Mehr Gold für Türme.' },
+      eisenkessel: { name: 'Schmelz-Bausatz', kits: { smelter: 1, colliery: 1 }, plus: { good: 'iron', n: 20 }, look: 'iron',
+        plan: 'Die Eisen-Kette für Mörser steht früher.' },
     },
-    starFactor: [0, 1, 1.5, 2],
+    plusFactor: [0, 0, 1, 2],
     // Scheibe 2 (Netz-Bild): roads = lines without a delivery (chapters II and III and between chapters, view only until
     // the deliveries roll out); pos = centre of every map inside its chapter field (0..1 across, 0..1 down).
     roads: [['eisenkessel', 'bergpass'], ['bergpass', 'salzkueste'], ['salzkueste', 'ausgeschoepft'], ['ausgeschoepft', 'vorposten'],

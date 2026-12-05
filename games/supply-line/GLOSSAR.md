@@ -79,6 +79,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Biom** | Biome | Boden, Licht und Farben eines Kapitels (Kohlerevier, Küste und Gebirge, Winterfront). Nur Optik. | Landschaft |
 | **Nachschub** | Supply | Der Fluss von Gütern zu Gebäuden über das Netz. | Versorgung, Logistik (im Spieltext) |
 | **Lieferung** | Delivery | Ein Gut unterwegs. Sichtbar als farbiger Punkt. | Drohne, Karren, Paket |
+| **Bausatz** | Kit | Lieferung zum Start einer Kampagnen-Karte von einer gewonnenen Nachbarkarte (Feldzug-Karte): Gebäude, die du gratis baust, oder eine Weiche ohne FP. In der Bauleiste „gratis“. | Gutschein, Startbonus |
 | **Kein Weg zum HQ** | No route to HQ | Zustand eines Gebäudes ohne Verbindung zum HQ. Bekommt keinen Nachschub. Die Karte zeigt die **Lücke** (rote gestrichelte Linie zum Netz) und ein Geist-Depot, das sie schließt. | Nicht im Netz, Außerhalb des Netzes, nicht verbunden |
 | **Verbindung** | Link | Linie zwischen zwei Depots, über die Träger fahren. In der Netz-Ansicht sperrbar (SL-050). | Kante, Strecke |
 | **Umweg** | Detour | Ist ein Depot auf dem Weg ausgelastet, fährt der Träger über freie Depots (höchstens 2 Depots länger). | Ausweichroute |

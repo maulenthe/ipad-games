@@ -12,7 +12,7 @@ import { depotView } from './depotview.js';
 import { factoryView } from './factoryview.js';
 import { offeredDepth } from './techview.js';
 import { applyAction, refundFor, abandonOffer } from './sim/actions.js';
-import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat } from './sim/front.js';
+import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, kitWorth } from './sim/front.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
@@ -291,11 +291,14 @@ function startIntro() {
 // v1.1: build prices of a match (talents change some). One object per match, so the build bar updates only on a new match.
 let priceCache = { state: null, prices: null };
 function pricesOf(s) {
-  if (priceCache.state !== s) {
+  // SLC-022 Scheibe 3: kits of the start delivery make builds free until they are used – part of the cache key.
+  const kits = s.kits ? Object.entries(s.kits).join() : '';
+  if (priceCache.state !== s || priceCache.kits !== kits) {
     const prices = {};
     let changed = false;
     for (const type in CONFIG.buildings) { prices[type] = buildCost(s, type); changed ||= prices[type] !== CONFIG.buildings[type].cost; }
-    priceCache = { state: s, prices: changed ? prices : null };
+    if (changed && kits) prices.kits = { ...s.kits };
+    priceCache = { state: s, kits, prices: changed ? prices : null };
   }
   return priceCache.prices;
 }
@@ -458,7 +461,7 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onNewGame: (mapId, difficulty, modifiers, supply = 'auto') => newGame(false, mapId, difficulty, modifiers, null, supply),
   // SLC-022 Feldzug-Karte (probe): the deliveries before a start and the one a start takes without a pick.
-  supplyOffers: (mapId) => supplyOffers(meta.stars, mapId).map((o) => ({ ...o, map: mapName(o.from), what: deliveryWhat(o) })),
+  supplyOffers: (mapId) => supplyOffers(meta.stars, mapId).map((o) => ({ ...o, map: mapName(o.from), what: deliveryWhat(o), name: deliveryName(o), plan: deliveryPlan(o), worth: kitWorth(o) })),
   defaultSupply: (mapId) => defaultSupply(supplyOffers(meta.stars, mapId), meta.lastMap)?.from ?? null,
   dailyModel() {
     const now = new Date();
