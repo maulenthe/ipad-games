@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.173.0 – 2026-12-05 · Luftweg: Sieh, wo deine Flak trifft
+- **Die Linie leuchtet, wo deine Flak trifft:** Auf allen Winterkarten zeigt der Luftweg jetzt deine Abwehr. Erreicht eine Flak mit Schrapnell den Weg der Flieger, leuchtet dieser Abschnitt warm. Hat die Flak kein Schrapnell oder kein Netz, ist der Abschnitt rot gestrichelt. Der Rest bleibt grau: Dort kommen die Flieger durch.
+- **Vor dem Bau sehen, was die Flak bringt:** Wählst du die Flak und zeigst auf ein Feld, leuchtet der Abschnitt hell auf, den sie neu deckt. Am Feld steht „Luftweg +7 Felder“ oder „Trifft keinen neuen Luftweg“. So entscheidest du vor der Welle, wo die Flak hingehört, nicht erst nach dem Durchbruch.
+- Die Lernkarte im Frostsee sagt: „Wo die Linie leuchtet, trifft deine Flak.“
+
 ## v0.172.0 – 2026-12-05 · Feldzug: Lieferung am Gleis wählen
 - **Lieferung direkt auf der Feldzug-Karte:** Neben jedem Gleis, das eine Lieferung bringt, steht ein Schild mit dem Bausatz (Armbrust, Depot, Weiche, Sägewerk, Schmelze). „×2“ heißt: zwei Stück. „+“ heißt: noch mehr im Bausatz. Tippe auf das Schild, dann fährt der Zug dieser Lieferung los. Tippe noch einmal, dann startest du ohne Lieferung.
 - **Der Zug zeigt seine Ladung:** Über der Lok steht das Icon des Bausatzes. So siehst du ohne Text, was zu deiner Karte fährt.

@@ -2373,7 +2373,7 @@ export function createRenderer(canvas) {
       ctx.moveTo(x + s * 0.75, y + s * 0.25); ctx.lineTo(x + s * 0.25, y + s * 0.75);
       ctx.stroke();
     }
-    if (g.label) pill(g.label, cx, y - T * 0.35, T, !g.breaks && g.gain && g.gain.count ? THEME.ok : THEME.warn);
+    if (g.label) pill(g.label, cx, y - T * 0.35, T, !g.breaks && ((g.gain && g.gain.count) || g.air > 0) ? THEME.ok : THEME.warn);
   }
 
   /** Text on a dark rounded plate (world coordinates, centred at x, bottom at y). */
@@ -2926,7 +2926,7 @@ export function createRenderer(canvas) {
     if (state.reserves) drawReserves(state, map, T);
     drawWayLines(ctx, state, T, cam.zoom, now, !!view.showNet); // SL-054 probe: ways by traffic, layer 5
     drawIceLinks(ctx, state, T, cam.zoom, now); // map 12 „Eisgang“: links over the ice break after the thaw wave
-    drawAirway(ctx, state, map, T, cam.zoom, now); // Probe Luftweg (Frostsee): flyers cut over the lake
+    drawAirway(ctx, state, map, T, cam.zoom, now, view.ghost); // Luftweg + flak cover (QA-Spaß 05.12.)
     if (view.showNet) drawNetwork(state, getNetwork(state), view, T, vr, map);
     drawCover(view.cover, T);
     drawPierNames(map, view.signRoutes, T, cam);

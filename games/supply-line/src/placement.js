@@ -9,6 +9,8 @@ import { statsFor } from './sim/towers.js';
 import { depotGain, gainLabel } from './netplan.js';
 import { wouldBreak } from './sim/challenge.js';
 import { netReach } from './netgap.js';
+import { getMap } from './sim/map.js';
+import { airGain } from './airview.js';
 
 /** Would a tower at the tile centre (cx, cy) get the signal bonus? (Same rule as signalFactor.) */
 function signalAt(state, cx, cy) {
@@ -24,7 +26,7 @@ function signalAt(state, cx, cy) {
 
 /**
  * Preview of building `type` at (col, row):
- * { type, col, row, size, cx, cy, ok, reason, range, minRange, net, support, signal, service, serves, gain, label, breaks } (radii in tiles, 0 = none).
+ * { type, col, row, size, cx, cy, ok, reason, range, minRange, airRange, air, net, support, signal, service, serves, gain, label, breaks } (radii in tiles, 0 = none).
  * range already includes the signal bonus (towers are built at tier 0).
  */
 export function placementPreview(state, type, col, row) {
@@ -34,15 +36,22 @@ export function placementPreview(state, type, col, row) {
   const p = {
     type, col, row, size, cx: col + size / 2, cy: row + size / 2,
     ok: check.ok, reason: check.ok ? null : check.reason,
-    range: 0, minRange: 0, net: 0, reach: null, support: 0, signal: false, service: false, serves: null, gain: null, label: null,
+    range: 0, minRange: 0, airRange: 0, air: 0, net: 0, reach: null, support: 0, signal: false, service: false, serves: null, gain: null, label: null,
     breaks: check.ok && wouldBreak(state, { type: 'build', building: type }), // map challenge (third star)
   };
   if (!d) return p;
   if (d.tower) {
-    const t = statsFor(type, 0, 0);
+    const ts = statsFor(type, 0, 0);
     p.signal = signalAt(state, p.cx, p.cy);
-    p.range = t.range * (p.signal ? 1 + CONFIG.buildings.signal.support.rangeBonus : 1) + talentAdd(state, 'range');
-    p.minRange = t.minRange ?? 0;
+    p.range = ts.range * (p.signal ? 1 + CONFIG.buildings.signal.support.rangeBonus : 1) + talentAdd(state, 'range');
+    p.minRange = ts.minRange ?? 0;
+    // Luftweg-Abdeckung (QA-Spaß 05.12.): a flak names the stretch of air route it adds; render lights that stretch.
+    const map = d.tower.air ? getMap(state.mapId) : null;
+    if (map?.air) {
+      p.airRange = p.range;
+      p.air = airGain(state, map, p.cx, p.cy, p.range);
+      if (check.ok) p.label = p.air > 1 ? t('Luftweg +{n} Felder', { n: p.air }) : p.air === 1 ? t('Luftweg +1 Feld') : t('Trifft keinen neuen Luftweg');
+    }
   }
   if (d.depot) {
     p.net = d.depot.radius + talentAdd(state, 'radius');

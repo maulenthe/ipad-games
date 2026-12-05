@@ -5,6 +5,155 @@
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
 import { TERRAIN } from './sim/map.js';
+import { def, centerOf, getNetwork } from './sim/network.js';
+import { towerStats, towerRange } from './sim/towers.js';
+
+// Luftweg-Abdeckung (QA-Spaß 05.12., Note 6/10: „Ob meine Flak die Linie trifft, sehe ich erst, wenn Flieger durchkommen“):
+// the whole air route (also where it shares a lane) is sampled; every sample knows whether a flak reaches it. Supplied
+// flak = warm glow, flak without shrapnel or network = red dashes, the rest stays the grey dashed line. While a flak is
+// placed, the preview lights the stretch it adds. Placement is a decision before the wave, not after the breach.
+
+/** Points along the whole air route every CONFIG.airCover.step tiles: Float32Array [x0, y0, x1, y1, …] (cached per map). */
+export function airSamples(map) {
+  if (!map.air) return null;
+  if (map.airSamples) return map.airSamples;
+  const { pts, segLen } = map.air;
+  const step = CONFIG.airCover.step;
+  const out = [];
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const n = Math.max(1, Math.round(segLen[i - 1] / step));
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) out.push(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n);
+  }
+  map.airSamples = Float32Array.from(out);
+  return map.airSamples;
+}
+
+/** Flak towers as rings: [{ x, y, r, ready }] – ready = in the network with shrapnel for a shot. */
+export function flakRings(state) {
+  const net = getNetwork(state);
+  const out = [];
+  for (const b of state.buildings) {
+    if (!def(b.type).tower?.air) continue;
+    const t = towerStats(b);
+    const c = centerOf(b);
+    out.push({ x: c.x, y: c.y, r: towerRange(state, b, t), ready: net.online(b) && (b.input?.[t.ammo] ?? 0) >= t.ammoPerShot });
+  }
+  return out;
+}
+
+/** Cover per sample (Uint8Array): 0 = no flak, 1 = only flak without shrapnel or network, 2 = a supplied flak. */
+export function airCover(map, rings, out = null) {
+  const s = airSamples(map);
+  if (!s) return null;
+  const n = s.length / 2;
+  const cover = out && out.length === n ? out.fill(0) : new Uint8Array(n);
+  for (const g of rings) {
+    const r2 = g.r * g.r + 1e-9;
+    const v = g.ready ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      if (cover[i] >= v) continue;
+      const dx = s[i * 2] - g.x;
+      const dy = s[i * 2 + 1] - g.y;
+      if (dx * dx + dy * dy <= r2) cover[i] = v;
+    }
+  }
+  return cover;
+}
+
+/** Share of the air route a set of rings covers (0..1, any flak counts). For tests and the bot plans. */
+export function airShare(map, rings) {
+  const cover = airCover(map, rings.map((g) => ({ ...g, ready: true })));
+  if (!cover) return 0;
+  let k = 0;
+  for (const v of cover) if (v) k++;
+  return k / cover.length;
+}
+
+/** Whole tiles of air route a new flak at (cx, cy) with range r adds (samples no flak reaches yet). 0 without air. */
+export function airGain(state, map, cx, cy, r) {
+  const s = airSamples(map);
+  if (!s) return 0;
+  const cover = airCover(map, flakRings(state));
+  const r2 = r * r + 1e-9;
+  let k = 0;
+  for (let i = 0; i < cover.length; i++) {
+    if (cover[i]) continue;
+    const dx = s[i * 2] - cx;
+    const dy = s[i * 2 + 1] - cy;
+    if (dx * dx + dy * dy <= r2) k++;
+  }
+  return Math.round(k * CONFIG.airCover.step);
+}
+
+// Per-frame cache of the drawn cover (render): refreshed every `coverEvery` s or when the buildings change.
+const COVER_EVERY = 0.25;
+let coverMemo = { state: null, map: null, t: -1, n: -1, rev: -1, cover: null };
+
+function drawnCover(state, map, now) {
+  const m = coverMemo;
+  if (m.state !== state || m.map !== map || m.n !== state.buildings.length || m.rev !== state.netRev || now - m.t > COVER_EVERY || now < m.t) {
+    m.state = state; m.map = map; m.n = state.buildings.length; m.rev = state.netRev; m.t = now;
+    m.cover = airCover(map, flakRings(state), m.cover);
+  }
+  return m.cover;
+}
+
+/** Strokes the runs of samples where pick(i) is true as polylines (one path). */
+function strokeRuns(ctx, s, n, T, pick) {
+  ctx.beginPath();
+  let open = false;
+  for (let i = 0; i < n; i++) {
+    if (!pick(i)) { open = false; continue; }
+    const x = s[i * 2] * T;
+    const y = s[i * 2 + 1] * T;
+    if (!open) {
+      // a run starts half a step early, so a single sample still shows as a short dash
+      const j = i > 0 ? i - 1 : i;
+      ctx.moveTo((s[j * 2] * T + x) / 2, (s[j * 2 + 1] * T + y) / 2);
+      open = true;
+    }
+    ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+/** Cover glow on the air route and the stretch a flak preview adds (ghost from placement.js). */
+function drawCover(ctx, state, map, T, zoom, now, ghost) {
+  const hasFlak = state.buildings.some((b) => def(b.type).tower?.air);
+  const g = ghost && !ghost.off && ghost.airRange ? ghost : null;
+  if (!hasFlak && !g) return;
+  const s = airSamples(map);
+  const n = s.length / 2;
+  const cover = drawnCover(state, map, now);
+  const C = THEME.airway.cover;
+  const px = 1 / zoom;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (hasFlak) {
+    ctx.strokeStyle = C.halo;
+    ctx.lineWidth = C.haloW * px;
+    strokeRuns(ctx, s, n, T, (i) => cover[i] === 2);
+    ctx.strokeStyle = C.core;
+    ctx.lineWidth = C.coreW * px;
+    strokeRuns(ctx, s, n, T, (i) => cover[i] === 2);
+    ctx.strokeStyle = C.dry;
+    ctx.lineWidth = C.dryW * px;
+    ctx.setLineDash([C.dryDash * px, C.dryGap * px]);
+    strokeRuns(ctx, s, n, T, (i) => cover[i] === 1);
+    ctx.setLineDash([]);
+  }
+  if (g) {
+    const r2 = g.airRange * g.airRange + 1e-9;
+    ctx.globalAlpha = g.ok ? 0.6 + 0.4 * Math.sin(now * C.pulse * Math.PI) ** 2 : 0.35;
+    ctx.strokeStyle = C.gain;
+    ctx.lineWidth = C.gainW * px;
+    strokeRuns(ctx, s, n, T, (i) => cover[i] !== 2 && (s[i * 2] - g.cx) ** 2 + (s[i * 2 + 1] - g.cy) ** 2 <= r2);
+  }
+  ctx.restore();
+}
 
 /** Stretches of the air route off the ground lanes: [{ x0, y0, x1, y1, len }] in tiles (cached per map). */
 export function airLegs(map) {
@@ -30,8 +179,15 @@ function airborne(state) {
   return false;
 }
 
-export function drawAirway(ctx, state, map, T, zoom, now) {
+export function drawAirway(ctx, state, map, T, zoom, now, ghost = null) {
+  if (!map.air) return;
   const legs = airLegs(map);
+  drawLegs(ctx, state, legs, T, zoom, now);
+  drawCover(ctx, state, map, T, zoom, now, ghost);
+}
+
+/** The pale dashed line with flyer rhombs where the air route leaves the lanes. */
+function drawLegs(ctx, state, legs, T, zoom, now) {
   if (!legs.length) return;
   const A = THEME.airway;
   const px = 1 / zoom;

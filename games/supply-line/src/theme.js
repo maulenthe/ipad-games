@@ -119,7 +119,11 @@ export const THEME = {
   // Probe Luftweg (Frostsee): the air route off the lanes – dashed line in flyer brass, flowing to the exit (screen px),
   // flyer rhombs every `every` tiles (size in tiles). Stronger while air enemies are on the map.
   airway: { line: '#c9a35a', glyph: 'rgba(201,163,90,0.8)', alpha: 0.55, alphaWave: 0.8, width: 2.5, dash: 8, gap: 6, flow: 14,
-    every: 2.4, size: 0.42 },
+    every: 2.4, size: 0.42,
+    // Luftweg-Abdeckung (QA-Spaß 05.12.): where a supplied flak reaches the air route it glows warm (halo + core, screen
+    // px); a flak without shrapnel or network marks its stretch in red dashes; the build preview adds a pulsing light line.
+    cover: { core: '#ffd27a', halo: 'rgba(255,190,90,0.28)', coreW: 3.5, haloW: 11, dry: '#e5604f', dryW: 3, dryDash: 4, dryGap: 5,
+      gain: '#fff3d6', gainW: 5, pulse: 2.2 } },
   brass: '#d4a24c',
   brassDark: '#8a6a2e',
   copper: '#c8743c',

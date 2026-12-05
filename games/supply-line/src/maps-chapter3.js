@@ -58,7 +58,7 @@ export const CHAPTER_3 = {
           title: 'Neu: Kette F und Flak', icon: 'flak',
           text: 'Kette F ist frei. Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger, aber alle im Umkreis der Explosion.',
           tipHead: 'So geht’s:',
-          tip: 'Flieger kürzen über den See ab (gestrichelte Linie). Eine Flak am Ufer trifft sie dort. Das Eisen brauchen auch deine Mörser.',
+          tip: 'Flieger kürzen über den See ab (gestrichelte Linie). Eine Flak am Ufer trifft sie dort: Wo die Linie leuchtet, trifft deine Flak. Das Eisen brauchen auch deine Mörser.',
         },
       ],
     },
@@ -405,7 +405,7 @@ export const CHAPTER_3_EN = {
       learn: [{
         locked: 'Comes after wave 2.', title: 'New: Chain F and flak',
         text: 'Chain F is open. The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers, but every one near the burst.',
-        tipHead: 'How to:', tip: 'Flyers cut across the lake (dashed line). A flak on the shore hits them there. Your mortars need the iron too.',
+        tipHead: 'How to:', tip: 'Flyers cut across the lake (dashed line). A flak on the shore hits them there: where the line glows, your flak hits. Your mortars need the iron too.',
       }],
     },
   },

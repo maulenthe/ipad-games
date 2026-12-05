@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.172.0',
+  version: '0.173.0',
 };
 
 export const CONFIG = {
@@ -742,6 +742,9 @@ export const CONFIG = {
   // Netz verständlich (Gesellschafter 03.12., src/netgap.js): gaps of the network on the map. maxGaps = ghosts shown
   // at once; reachExtra = tiles beyond depot reach in which ghost spots are searched. Map look: dash/gap of the line
   // and the label size in tiles, pulse period in s.
+  // Luftweg-Abdeckung (QA-Spaß 05.12.): the air route is sampled every `step` tiles; a sample is covered when a flak
+  // (tower.air) reaches it. The build preview names the covered air route in whole tiles.
+  airCover: { step: 0.5 },
   netGap: { maxGaps: 3, reachExtra: 1, dash: 0.22, gap: 0.16, line: 0.07, label: 0.3, pulse: 1.4 },
   // Netz verständlich Teil 3: warn before a tower runs dry. A tower whose ammo falls (measured over `window` s, at least
   // `minSeconds` of data) and lasts at most `seconds` more gets „Munition reicht ~N s“; below `minLeft` s it says
