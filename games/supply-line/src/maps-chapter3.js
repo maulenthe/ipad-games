@@ -146,6 +146,10 @@ export const CHAPTER_3 = {
     // The glacier: columns 18–21, rows 0–17. Row 18 is the flat valley between the ice and the south lane.
     slopes: [[18, 0, 4, 18]],
     path: [[41, 3], [30, 3], [30, 11], [35, 11], [35, 19], [7, 19], [7, 7], [-1, 7]],
+    // Luftweg (CEO-Ja 05.12., after Frostsee): flyers and airships leave the east lane at (30,3), fly over the glacier
+    // and the frozen tarn and join the west lane at (7,11). The towers in the corner of the lanes miss them: air
+    // defence stands at the tarn (bots: crossbows there +9 ♥, flak +10 ♥, flak at the HQ loses in W12).
+    airway: [[41, 3], [30, 3], [15, 11], [7, 11], [7, 7], [-1, 7]],
     hq: { col: 10, row: 15 },
     camera: { col: 18, row: 13 },
     resources: {
@@ -170,13 +174,15 @@ export const CHAPTER_3 = {
       hp: 1.02, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.2 (bot measurement)
       startTech: ['chainB', 'chainF'],
       // Beetles (armour: mortars), flyers and airships (flak), saboteurs from wave 7 (they cut the valley links).
+      // Luftweg 05.12.: the air takes the short way, so fewer flyers and airships than before (W3 4 → 2, W8 10 → 6,
+      // W10 3 → 2, W12 16 + 3 → 12 + 2, W14 5 → 4, W15 4 → 3); without flak the air still costs 10 ♥.
       waves: [
-        1, 2, { wave: 3, add: [['flyer', 4, 0.6, 6]] }, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
-        { wave: 7, add: [['saboteur', 3, 2.5, 4]] }, { wave: 8, add: [['flyer', 10, 0.4, 6], ['beetle', 3, 2.4, 10]] },
-        { wave: 9, add: [['saboteur', 4, 2.2, 2]] }, { wave: 10, add: [['airship', 3, 4, 10]] },
-        { wave: 11, add: [['saboteur', 5, 2, 6], ['beetle', 4, 2.2, 8]] }, { wave: 12, add: [['flyer', 16, 0.3, 4], ['airship', 3, 4, 12]] },
-        { wave: 13, add: [['saboteur', 6, 1.8, 4]] }, { wave: 14, add: [['airship', 5, 3, 10], ['beetle', 5, 2, 12]] },
-        { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 4, 3, 16]] },
+        1, 2, { wave: 3, add: [['flyer', 2, 1, 6]] }, 4, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
+        { wave: 7, add: [['saboteur', 3, 2.5, 4]] }, { wave: 8, add: [['flyer', 6, 0.8, 6], ['beetle', 3, 2.4, 10]] },
+        { wave: 9, add: [['saboteur', 4, 2.2, 2]] }, { wave: 10, add: [['airship', 2, 4, 10]] },
+        { wave: 11, add: [['saboteur', 5, 2, 6], ['beetle', 4, 2.2, 8]] }, { wave: 12, add: [['flyer', 12, 0.4, 4], ['airship', 2, 4, 12]] },
+        { wave: 13, add: [['saboteur', 6, 1.8, 4]] }, { wave: 14, add: [['airship', 4, 3, 10], ['beetle', 5, 2, 12]] },
+        { wave: 15, add: [['colossus', 1, 1, 20], ['saboteur', 4, 2, 10], ['airship', 3, 3, 16]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: few depots and cableways – one good crossing instead of three.
@@ -194,7 +200,7 @@ export const CHAPTER_3 = {
           title: 'Kette F und Flak', icon: 'flak',
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
           tipHead: 'So geht’s:',
-          tip: 'Auch die Flak braucht Eisen. Ohne Erz von hinter dem Gletscher steht sie still.',
+          tip: 'Flieger kürzen über Gletscher und See ab (gestrichelte Linie). Stelle Flak und Armbrüste an den See. Auch die Flak braucht Eisen von hinter dem Gletscher.',
         },
         {
           id: 'saboteur', opens: [], when: { after: 6 }, locked: 'Kommt nach Welle 6.',
@@ -434,7 +440,7 @@ export const CHAPTER_3_EN = {
       }, {
         locked: 'Comes after wave 2.', title: 'Chain F and flak',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'The flak needs iron too. Without ore from beyond the glacier it stands still.',
+        tipHead: 'How to:', tip: 'Flyers cut across the glacier and the lake (dashed line). Put flak and crossbows by the lake. The flak needs iron from beyond the glacier too.',
       }, {
         locked: 'Comes after wave 6.', title: 'Saboteurs in the valley',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. A violet ring shows which one first. Set towers at the crossing to target “Net”.',

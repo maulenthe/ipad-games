@@ -16,7 +16,7 @@ import { crevasseOf, drawWinterStatic } from '../src/winterview.js';
 import { EN } from '../src/lang/en.js';
 import { THEME } from '../src/theme.js';
 import { playBot } from './helpers.js';
-import { PASSIVE_G, ICE_G, CABLE_G, VALLEY_G } from './bots-glacier.js';
+import { PASSIVE_G, ICE_G, CABLE_G, VALLEY_G, CORNER_G } from './bots-glacier.js';
 
 const ID = 'gletscher';
 const camp = () => {
@@ -119,4 +119,23 @@ test('bots: passive loses; every way wins (20–30 min), saboteurs cut only the 
   const easy = playBot(ICE_G, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
   t.diagnostic(`Eis ${ice.lives} ♥ ${(ice.time / 60).toFixed(1)} Min. · Seilbahn ${cable.lives} ♥ · Tal ${valley.lives} ♥, ${valley.stats.cuts} Schnitte · Leicht ${easy.lives} ♥`);
+});
+
+test('Luftweg: flyers cut over the glacier and the tarn to row 11; the air defence belongs at the tarn', (t) => {
+  const air = getMap(ID).air;
+  assert.ok(air, 'the map has an air route');
+  const pts = CONFIG.maps[ID].airway;
+  assert.deepEqual(pts[0], CONFIG.maps[ID].path[0], 'it starts at the entrance');
+  assert.deepEqual(pts.at(-1), CONFIG.maps[ID].path.at(-1), 'it ends at the exit');
+  assert.ok(air.len < getMap(ID).routes[0].len * 0.7, `short cut: ${air.len.toFixed(0)} vs ${getMap(ID).routes[0].len.toFixed(0)} tiles`);
+  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const ice = playBot(ICE_G, opts);
+  const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+  const bare = playBot(ICE_G.filter((step) => !noAir.has(step[0])), opts);
+  assert.ok(bare.phase === 'lost' || ice.lives - bare.lives >= 6, `with flak ${ice.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
+  assert.ok((ice.stats.killsBy.flak ?? 0) >= 10, `flak kills ${ice.stats.killsBy.flak}`);
+  // The old plan (towers in the corner of the lanes, flak at the HQ) does not see the air.
+  const corner = playBot(CORNER_G, opts);
+  assert.ok(corner.phase === 'lost' || ice.lives - corner.lives >= 6, `corner: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
+  t.diagnostic(`Luftweg: Flak am See ${ice.lives} ♥ (${ice.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · alles in der Ecke ${corner.phase} W${corner.wave}`);
 });

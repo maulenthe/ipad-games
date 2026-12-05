@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.163.0 – 2026-12-05 · Luftweg auf dem Gletscher
+- **Flieger kürzen ab:** Auf dem Gletscher (Karte 13) verlassen Flieger und Luftschiffe den Pfad oben rechts. Sie fliegen über den Gletscher und den gefrorenen See und treffen erst links am See wieder auf den Pfad. Eine gestrichelte Linie zeigt den Luftweg.
+- **Die Abwehr gehört an den See:** Türme in der Ecke beim HQ sehen die Flieger nicht. Stelle Armbrüste und Flak an den See. Die Flak braucht dafür Eisen von hinter dem Gletscher – Erz-Weg und Luftabwehr hängen jetzt zusammen.
+- Weniger Flieger und Luftschiffe als vorher, weil sie schneller am Tor sind. Ohne Flak kostet die Luft etwa 10 ♥, mit Flak am See hältst du die Karte mit 16 ♥.
+
 ## v0.162.0 – 2026-12-05 · Probe: Die Kampagne ist eine Feldzug-Karte
 - **Netz statt Liste:** Die Kampagne zeigt die 15 Karten jetzt als Netz in drei Kapitel-Feldern nebeneinander – Kohlerevier, Küste und Gebirge, Winterfront – jedes mit seinem Titelbild.
 - **Jede Karte ist ein Messing-Ring wie ein Depot:** Gewonnen = die Lampe brennt im Licht des Kapitels. Offen = Lampe aus. Gesperrt = Schloss. Unter jedem Ring stehen Name und Sterne.

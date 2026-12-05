@@ -15,6 +15,8 @@ const OPENING = [
 
 // The first depot towards the glacier is the hub of chain B (relieves the HQ); the first mortar in the corner.
 const HUB = [['depot', 9, 16], ['depot', 12, 16], ['depot', 9, 13]];
+// Luftweg (05.12.): flyers cut over the glacier and the tarn to row 11 – two crossbows at the tarn meet them.
+const TARN = [['crossbow', 10, 11], ['crossbow', 11, 11]];
 const CHAIN_B = [['colliery', 13, 14], ['smelter', 12, 15], ['foundry', 13, 15], ['mortar', 10, 17]];
 
 // The three ways to the ore beyond the glacier.
@@ -22,16 +24,16 @@ const OVER_ICE = [['depot', 14, 15], ['depot', 17, 15], ['depot', 20, 15], ['min
 const VALLEY = [['depot', 14, 18], ['depot', 17, 18], ['depot', 20, 18], ['depot', 23, 18], ['mine', 22, 16]];
 const CABLE = [['cableway', 15, 16], ['mine', 22, 16]];
 
-// Gas from the tarn, flak works and flak at the HQ (flyers follow the lanes).
-const CHAIN_F = [['gaswell', 12, 12], ['flakworks', 13, 16], ['flak', 8, 16]];
+// Gas from the tarn, flak works by the hub, two flak at the tarn under the air route.
+const CHAIN_F = [['gaswell', 12, 12], ['flakworks', 13, 16], ['flak', 11, 12]];
 
 const FAST = [['upgrade', 8, 17, 1], ['upgrade', 9, 18, 1], ['upgrade', 8, 14, 1], ['upgrade', 11, 18, 1]];
 
 const RESEARCH = [['lab', 11, 14], ['research', 'depot2'], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'reserve']];
 
-const LATE = [['mortar', 10, 18], ['flak', 8, 13], ['sawmill', 12, 18], ['boltshop', 10, 14], ['mortar', 8, 15], ['crossbow', 14, 17]];
+const LATE = [['flak', 10, 12], ['mortar', 10, 18], ['sawmill', 12, 18], ['boltshop', 10, 14], ['mortar', 8, 15], ['crossbow', 14, 17]];
 
-const plan = (way) => [...OPENING, ...HUB, ...FAST, ...way, ...CHAIN_B, ...CHAIN_F, ...RESEARCH, ...LATE];
+const plan = (way) => [...OPENING, ...HUB, ...TARN, ...FAST, ...way, ...CHAIN_B, ...CHAIN_F, ...RESEARCH, ...LATE];
 
 // Main bot: three depots over the glacier – slow, but no saboteur reaches the links.
 export const ICE_G = plan(OVER_ICE);
@@ -39,3 +41,8 @@ export const ICE_G = plan(OVER_ICE);
 export const CABLE_G = plan(CABLE);
 // Naive: the flat valley beside the path, no tower at the crossing – saboteurs cut it from wave 7.
 export const VALLEY_G = plan(VALLEY);
+
+// Luftweg (05.12.): the old plan – all towers in the corner of the lanes, flak at the HQ. The air passes it by.
+export const CORNER_G = [...OPENING, ...HUB, ...FAST, ...OVER_ICE, ...CHAIN_B, ['gaswell', 12, 12], ['flakworks', 13, 16],
+  ['flak', 8, 16], ...RESEARCH, ['mortar', 10, 18], ['flak', 8, 13], ['sawmill', 12, 18], ['boltshop', 10, 14], ['mortar', 8, 15],
+  ['crossbow', 14, 17]];

@@ -1,0 +1,59 @@
+// Balance tool (SL-Lead 05.12.): does every map lesson still decide the match with ranks + Verbund?
+// Runs the main bot and its lesson alternative per map for several seeds and prints ♥ (L = lost at wave).
+// Usage: node tests/lesson-margins.mjs [seeds=1,2,3] [map,map…]
+// Overrides for experiments via env: BOND_PER=0.04 RANKS=20,50,100 VET_DMG=0.1
+import { CONFIG } from '../src/config.js';
+import { playBot, SOLID, LAB_K } from './helpers.js';
+import { OPEN_M, CHAIN_B_M } from './bots-messing.js';
+import { CROSSBOWS_K, TESLA_K } from './bots-kupfer.js';
+import { WEST_R, BRIDGE_R } from './bots-rost.js';
+import { NORTH_E, BOTH_E, LEAN_E } from './bots-eisen.js';
+import { CROSS_F, FLAK_F } from './bots-frost.js';
+import { ICE_E, BRIDGE_E } from './bots-eis.js';
+import { ICE_G, CABLE_G, VALLEY_G } from './bots-glacier.js';
+import { MIDDLE_H, ALL_H } from './bots-hafen.js';
+import { BRIDGE_P, ALONE_P } from './bots-polar.js';
+import { SPLIT_V, LINK_V } from './bots-vor.js';
+import { EAST_N, LINK_N } from './bots-nord.js';
+import { MAIN_A } from './bots-ausg.js';
+
+if (process.env.BOND_PER) CONFIG.bonds.per = Number(process.env.BOND_PER);
+if (process.env.RANKS) CONFIG.veterans.ranks = process.env.RANKS.split(',').map(Number);
+if (process.env.VET_DMG) CONFIG.veterans.damage = Number(process.env.VET_DMG);
+
+const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+const c = (mapId, extra = {}) => ({ mapId, rules: 'campaign', spend: true, ...extra });
+// [map, label, orders, opts] – the first row of a map is its main bot, the others are the lesson alternatives.
+const ROWS = [
+  ['kohlental', 'lab', LAB_K, c('kohlental')], ['kohlental', 'solid', SOLID, c('kohlental')],
+  ['messingkueste', 'B', [...OPEN_M, ...CHAIN_B_M], c('messingkueste')], ['messingkueste', 'bows', OPEN_M, c('messingkueste')],
+  ['kupferschlucht', 'tesla', TESLA_K, c('kupferschlucht')], ['kupferschlucht', 'bows', CROSSBOWS_K, c('kupferschlucht')],
+  ['rostfluss', 'bridge', BRIDGE_R, c('rostfluss')], ['rostfluss', 'west', WEST_R, c('rostfluss')],
+  ['eisenkessel', 'both', BOTH_E, c('eisenkessel')], ['eisenkessel', 'north', NORTH_E, c('eisenkessel')], ['eisenkessel', 'lean', LEAN_E, c('eisenkessel')],
+  ['bergpass', 'lab', LAB_K, c('bergpass')], ['bergpass', 'solid', SOLID, c('bergpass')],
+  ['salzkueste', 'lab', LAB_K, c('salzkueste')],
+  ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_V, c('vorposten', { spend: 'mixed' })],
+  ['hafenfestung', 'all', ALL_H, c('hafenfestung')], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
+  ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],
+  ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', BRIDGE_E.filter((s) => !noAir.has(s[0])), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')],
+  ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'cable', CABLE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
+  ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 } })],
+  ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })],
+  ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'alone', ALONE_P, c('polarnacht')],
+];
+
+const seeds = (process.argv[2] ?? '1,2,3').split(',').map(Number);
+const only = process.argv[3]?.split(',');
+const cell = (s) => (s.phase === 'won' ? String(s.lives) : `L${s.wave}`);
+for (const [map, label, orders, opts] of ROWS) {
+  if (only && !only.includes(map)) continue;
+  let mins = 0;
+  const out = seeds.map((seed, i) => {
+    try {
+      const s = playBot(orders, { ...opts, seed });
+      if (i === 0) mins = s.time / 60;
+      return cell(s);
+    } catch (e) { return `E(${e.message.slice(0, 30)})`; }
+  });
+  console.log(`${map.padEnd(15)} ${label.padEnd(7)} ${out.map((x) => x.padStart(4)).join(' ')}   ${mins.toFixed(1)} min`);
+}
