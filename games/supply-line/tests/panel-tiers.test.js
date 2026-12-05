@@ -28,7 +28,7 @@ test('the strip says „Höchste Stufe“ in one line', () => {
 
 test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Munition“', () => {
   const ui = read('src/ui.js');
-  assert.match(ui, /class: 'seg target' \}, el\('span', \{ class: 'ctl-label' \}, t\('Ziel'\)\)/);
+  assert.match(ui, /class: `seg target\$\{[^}]*\}` \}, el\('span', \{ class: 'ctl-label' \}, t\('Ziel'\)\)/);
   const all = read('src/main.js');
   const main = all.slice(all.indexOf('const ts = towerStats(b);'));
   const mun = main.indexOf("lines.push([t('Munition')");

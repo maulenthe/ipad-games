@@ -15,9 +15,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > 2. ~~Restliche Probe-Ansichten in die Ebenen von `render.js`~~ (v0.146.1: `view.layers` towers/carts/smoke/foes/marks, `probeLayers` in `main.js`).
 > 3. Nach dem Ja: Proben auf alle passenden Karten.
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
+> **Stand v0.154.0:** Zielwahl „Netz“ (`targetModes` + 'net', `isNetFoe` in `sim/combat.js`, `planHasNetFoes` in `sim/waves.js`, Panel zeigt sie nur auf Karten mit Netz-Gegnern). Bot-Befehl `['target', col, row, mode]` in `tests/helpers.js`. Messung: Vorposten LINK_V alle Türme „Netz“ 9 → 13 ♥ ohne Schnitt, SPLIT_V verliert, Nordlager EAST_N 20 → 7 ♥. Polarnacht mit Saboteuren (2/3/4/2) verliert weiter in W13, auch mit Wachturm auf „Netz“ an der Brücke (Schnitte HQ–(21,10) und Brücken-Kette). Keine Migration.
 > **Stand v0.153.0:** Preisleiter im Kopf der Forschung (`switchLadder` in `sim/tech.js`, `ladderText` in `techdelta.js`). Eisgang W12 28 Flieger, W14 12 Luftschiffe (Balance 05.12.), Test „ohne Flak ≥ 5 ♥ weniger“. Keine Migration.
-> **Stand v0.152.0:** Weiche II (K10 Hafenfestung): 6 Knoten mit `anyOf` (eine Seite der ersten Weiche reicht, `missingReqs`/`missingText` in `sim/tech.js`), `switchCosts` bis 700. Neue fx-Schlüssel in der Forschung: `upgradeMul`, `throughput`, `radius` (Forschung erhöht `netRev`), `shots`. Kopf zeigt FP/min (`labRate` in `main.js`). Bot: 1 Labor = 2 Weichen, 2 Labore = 3, Hauptbot 16 ♥. Ausrollen auf alle Karten nach dem Ja. Keine Migration.
-> **Stand v0.151.0:** Karte 15 `polarnacht` (`maps-chapter3.js`): `fronts` (2 Tore) + `thaw: 8` + `outpost`, Fjord Zeilen 11–12, Brücke (27–28). Erz nur am Südufer (24,13), Kohle am HQ und klein im Südwesten. hp 0.8, Stern `maxGateLeak` 2. Bots `tests/bots-polar.js` (BRIDGE 14 ♥ 28 Min., ICE und ALONE verlieren W12, passiv W3). Keine Migration.
 
 ## Später
 
@@ -26,7 +25,6 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - **v1.3 Wiederspielwert:** Endlos mit Modifikatoren („Gegner schneller“, „Depots teurer“), Rekord je Karte und Schwierigkeit.
 
 ## Ideen
-- **Zielwahl „Netz-Gegner zuerst“** (SL-Lead 04.12., aus QA-Spaß Störsender): fünfte Turm-Zielwahl neben Erster/Letzter/Stärkster/Nächster. Türme schießen zuerst auf Saboteure, Sappeure und Störsender in Reichweite. Trade-off: Läufer vorne kommen weiter. Erst nach dem Ja zu den Netz-Gegnern.
 - Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
@@ -47,6 +45,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Zielwahl „Netz“ (v0.154.0, Idee SL-Lead 04.12.; Konter zum Saboteur).
 - Probe „Forschung mit Weiche“ Teil 2: zweite Weiche je Ast, Kosten bis 700 FP, FP/min im Kopf – v0.152.0
 - SL-063 Kapitel III, Karte 15 „Polarnacht“ (Finale): zwei Fronten am Fjord, Eisgang nach Welle 8, Vorposten, Brücken-Kette, Bots – v0.151.0
 - SLC-016 Endlos-HQ Stufe IV und V (Notreserve, zweiter Ausgang), Migration v30→v31 (Codex, #104) – v0.148.0

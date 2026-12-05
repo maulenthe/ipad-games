@@ -595,6 +595,12 @@ textarea {
 .path.done .muted { margin-left: auto; text-align: right; white-space: nowrap; }
 .seg.target { grid-template-columns: auto repeat(4, minmax(0, 1fr)); align-items: center; }
 .seg.target .ctl-label { margin: 0 4px 0 0; font-size: 13px; }
+/* 05.12. target mode „Netz“ (maps with net enemies): label on its own row, five buttons, violet like the net enemies. */
+.seg.target.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.seg.target.five .ctl-label { grid-column: 1 / -1; margin: 0; }
+.seg.target.five .seg-btn { padding: 0; letter-spacing: -.03em; }
+.seg-btn.net { color: var(--net-text); }
+.seg-btn.net.active { border-color: var(--net-line); background: var(--net-tint); color: var(--net-text-on); }
 .path.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start; }
 .path.wide > .path-head { grid-column: 1; grid-row: 1; align-self: center; }
 .path.wide > .tree { grid-column: 2; grid-row: 1; }

@@ -267,7 +267,7 @@ export const EN = {
           { text: 'Build crossbows with “Pierce” or mortars with “Heavy calibre” and keep the ammo full.', short: 'build “Pierce” or “Heavy calibre”' },
           { text: 'Build crossbows with “Pierce” and keep the ammo full.', short: 'build crossbows with “Pierce”' },
         ],
-        saboteur: [{ text: 'Build a tower where a depot link crosses the path.', short: 'tower at the crossing' }],
+        saboteur: [{ text: 'Build a tower where a depot link crosses the path and set its target to “Net”.', short: 'tower at the crossing, target “Net”' }],
         sapper: [{ text: 'Build depots at least 3 tiles away from the path or put a tower next to them.', short: 'depots away from the path' }],
         jammer: [{ text: 'Run the violet ways away from the path and fill the magazines before the wave.', short: 'ways off the path' }],
         airship: [
@@ -814,6 +814,7 @@ export const EN = {
     'Letzter': 'Last',
     'Stärkster': 'Strongest',
     'Nächster': 'Nearest',
+    'Netz': 'Net',
     'Vorrang aufheben': 'Remove priority',
     'Vorrang beim Nachschub geben': 'Give supply priority',
     'Vorrang': 'Priority',

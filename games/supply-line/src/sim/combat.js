@@ -15,6 +15,7 @@ import { convoyEscaped, convoyCaught } from './convoy.js';
 import { applyCorrosion, stepCorrosion } from './corrosion.js';
 
 const tmp = { x: 0, y: 0 };
+const NET_FIRST = 1e6; // score bonus of a net enemy in target mode 'net' (more than any route length)
 
 /** Spawns an enemy at distance pos along a route (route index into map.routes). */
 export function spawnEnemy(state, type, hpMul, pos = 0, route = 0) {
@@ -120,10 +121,16 @@ export function stepEnemies(state, dt) {
   list.length = w;
 }
 
+/** Net enemies (saboteur, sapper, jammer): they attack the supply network, not the gate. */
+export function isNetFoe(type) {
+  const d = CONFIG.enemies[type];
+  return !!(d && (d.saboteur || d.sapper || d.jammer));
+}
+
 /**
  * Target selection within range. Modes: first (closest to the exit), last (furthest from it),
- * strong (most HP), near (closest to the tower). With two routes "first" compares the distance
- * left to the exit, not the distance walked.
+ * strong (most HP), near (closest to the tower), net (net enemies first, then like first).
+ * With two routes "first" compares the distance left to the exit, not the distance walked.
  */
 export function findTarget(state, x, y, range, mode = 'first', minRange = 0, groundOnly = false, airOnly = false) {
   const map = getMap(state.mapId);
@@ -142,6 +149,7 @@ export function findTarget(state, x, y, range, mode = 'first', minRange = 0, gro
     if (mode === 'last') score = -ahead;
     else if (mode === 'strong') score = e.hp + ahead * 1e-3; // tie-break: closer to the exit
     else if (mode === 'near') score = -d2;
+    else if (mode === 'net') score = isNetFoe(e.type) ? ahead + NET_FIRST : ahead; // runners ahead go on
     else score = ahead;
     if (score > bestScore) { bestScore = score; best = e; }
   }

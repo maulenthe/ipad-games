@@ -145,7 +145,7 @@ export const CHAPTER_2B = {
           title: 'Neu: Saboteur', icon: 'saboteur',
           text: 'Der Saboteur greift dein Netz an. Er hält an der ersten Depot-Verbindung nahe am Pfad und kappt sie für 50 s. Ein violetter Ring zeigt vorher, welche.',
           tipHead: 'So geht’s:',
-          tip: 'Baue einen Turm dort, wo eine Verbindung den Pfad kreuzt. Der Saboteur steht still, während er arbeitet.',
+          tip: 'Baue einen Turm dort, wo eine Verbindung den Pfad kreuzt. Stelle sein Ziel auf „Netz“: Dann schießt er zuerst auf Saboteure.',
         },
         {
           // SL-052 probe: the second net enemy.
@@ -311,7 +311,7 @@ export const CHAPTER_2B_EN = {
       }, {
         locked: 'Comes after wave 6.', title: 'New: Saboteur',
         text: 'The saboteur attacks your network. It stops at the first depot link near the path and cuts it for 50 s. A violet ring shows which one first.',
-        tipHead: 'How to:', tip: 'Build a tower where a link crosses the path. The saboteur stands still while it works.',
+        tipHead: 'How to:', tip: 'Build a tower where a link crosses the path. Set its target to “Net”: then it shoots saboteurs first.',
       }, {
         locked: 'Comes after wave 9.', title: 'New: Sapper',
         text: 'The sapper drills towards the first depot near the path. After that the depot passes nothing on for 30 s. A violet ring shows which one first.',

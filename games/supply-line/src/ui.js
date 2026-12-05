@@ -953,7 +953,7 @@ export function createUI(root, handlers) {
     if (info.classList.contains('more') !== more) info.classList.toggle('more', more);
   }
   info.addEventListener('scroll', updateMore, { passive: true });
-  const TARGET_LABELS = { first: t('Erster'), last: t('Letzter'), strong: t('Stärkster'), near: t('Nächster') };
+  const TARGET_LABELS = { first: t('Erster'), last: t('Letzter'), strong: t('Stärkster'), near: t('Nächster'), net: t('Netz') };
   let detailsOpen = false; // Clean-Pass 2026-12-03: tower details (use, route, values, target), closed by default
   /** Clean-Pass 2026-12-03 (Art): load bar and upgrade card of a depot or the HQ (view from depotview.js). */
   function depotParts(id, v) {
@@ -1149,8 +1149,9 @@ export function createUI(root, handlers) {
       if (model.tower) {
         const id = model.id;
         // QA 2026-12-02: „Ziel“ stands in the row of its buttons (one row less, the panel fits at 1180×820).
-        const target = el('div', { class: 'seg target' }, el('span', { class: 'ctl-label' }, t('Ziel')), ...CONFIG.targetModes.map((m) => el('button', {
-            class: `seg-btn${model.tower.target === m ? ' active' : ''}`,
+        const modes = model.tower.modes ?? CONFIG.targetModes;
+        const target = el('div', { class: `seg target${modes.length > 4 ? ' five' : ''}` }, el('span', { class: 'ctl-label' }, t('Ziel')), ...modes.map((m) => el('button', {
+            class: `seg-btn${model.tower.target === m ? ' active' : ''}${m === 'net' ? ' net' : ''}`,
             onclick: () => handlers.onTarget(id, m),
           }, TARGET_LABELS[m] ?? m)));
         // Clean-Pass 2026-12-03 (CEO 5): head, ammo and upgrades stay visible; use, route, values and target

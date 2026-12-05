@@ -59,6 +59,14 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         next++;
         continue;
       }
+      if (building === 'target') {
+        // ['target', col, row, mode]: sets the target mode of the tower there (no cost).
+        const b = buildingAt(s, col, row);
+        const r = b && applyAction(s, { type: 'setTarget', id: b.id, mode: orders[next][3] });
+        if (!r?.ok) throw new Error(`Bot-Zielwahl fehlgeschlagen @${col},${row}`);
+        next++;
+        continue;
+      }
       if (building === 'upgradeDepot') {
         // ['upgradeDepot', col, row]: waits for gold and research.
         const b = buildingAt(s, col, row);

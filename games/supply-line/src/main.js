@@ -21,7 +21,7 @@ import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf, planHasNetFoes } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
@@ -1138,7 +1138,9 @@ function infoModel() {
       const sig = signalFactor(state, b);
       const reach = towerRange(state, b, ts);
       lines.push([sig > 1 ? t('Reichweite (Signal)') : t('Reichweite'), t('{n} Felder', { n: `${ts.minRange ? `${fmtNum(ts.minRange)}–` : ''}${fmtNum(reach)}` }), ['range'], 'stat']);
-      tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0 };
+      // 05.12.: target mode „Netz“ only where net enemies come (or the tower already uses it).
+      const modes = CONFIG.targetModes.filter((m) => m !== 'net' || b.target === 'net' || planHasNetFoes(state));
+      tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0, modes };
       paths = pathModel(b);
     } else {
       // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row as a picture, the rate once (factoryview.js).

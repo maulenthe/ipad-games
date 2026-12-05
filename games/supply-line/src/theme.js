@@ -281,6 +281,8 @@ export const THEME = {
     hairline: 'rgba(255,255,255,0.06)',
     'brass-tint': 'rgba(212,162,76,0.16)',
     'brass-tint-strong': 'rgba(212,162,76,0.38)',
+    // 05.12. target mode „Netz“: violet of the net enemies (ART.md E1, enemies.saboteur) on the panel button.
+    'net-text': '#c9b3e6', 'net-line': '#8e6bb8', 'net-tint': 'rgba(142,107,184,0.18)', 'net-text-on': '#e2d1f2',
     'research-tint': 'rgba(127,209,196,0.18)',
     'gold-ring': '#b8862e',
     'title-shade': 'rgba(12,15,13,0.92)', // main menu: dark side behind the buttons

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.154.0 – 2026-12-05 · Zielwahl „Netz“ gegen Saboteure
+- **Neue Zielwahl „Netz“** für Türme (Details → Ziel), auf allen Karten mit Netz-Gegnern (Ausgeschöpft, Vorposten, Gletscher, Nordlager): Der Turm schießt zuerst auf Saboteure, Sappeure und Störsender, sonst wie „Erster“. Der Knopf ist violett wie die Netz-Gegner.
+- **Echte Wahl:** Ein Turm auf „Netz“ hält deine Verbindungen frei, lässt aber Läufer vorne weiterlaufen. Auf Vorposten mit verbundenem Netz verhindern Türme auf „Netz“ jeden Schnitt (9 → 13 ♥). Auf Nordlager oder ohne Verbindung kostet dieselbe Einstellung Leben (20 → 7 ♥).
+- Der Gegnertipp und die Lernkarte „Neu: Saboteur“ nennen jetzt „Turm an die Kreuzung, Ziel „Netz““.
+
 ## v0.153.0 – 2026-12-05 · Forschung: Preisleiter vorher sehen · Eisgang: Flak lohnt sich
 - **Probe „Forschung mit Weiche“** (Karte 10 „Hafenfestung“): Oben in der Forschung steht jetzt die Preisleiter, bevor du wählst: „Nächste Weiche 100 FP · danach 220 · 340 – bei +21/min in ~4 Min.“. So planst du vorher, ob du **tief** oder **breit** forschst und ob sich ein zweites Labor lohnt.
 - **Karte 12 „Eisgang“:** Welle 12 bringt 28 Flieger, Welle 14 zwölf Luftschiffe. Ohne Flak kosten diese Wellen jetzt über 10 ♥. Mit Gasbohrung, Flakwerk und Flak bleibt die Karte wie bisher schaffbar.

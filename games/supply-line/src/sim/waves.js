@@ -4,7 +4,7 @@ import { getNetwork } from './network.js';
 // -> bonus -> build phase ... -> victory. Calling a wave early pays bonus gold.
 import { CONFIG } from '../config.js';
 import { modMul } from './modifiers.js';
-import { spawnEnemy } from './combat.js';
+import { spawnEnemy, isNetFoe } from './combat.js';
 import { recordEarn, recordWave } from './stats.js';
 import { getMap } from './map.js';
 import { levelHp } from './difficulty.js';
@@ -23,6 +23,12 @@ const W = CONFIG.waves;
 export function planOf(ctx) {
   if (!ctx || ctx.rules !== 'campaign') return null;
   return CONFIG.maps[ctx.mapId]?.campaign?.waves ?? null;
+}
+
+/** 05.12. (target mode 'net'): true when a wave of this match's plan brings net enemies (saboteur, sapper, jammer). */
+export function planHasNetFoes(ctx) {
+  const plan = planOf(ctx);
+  return !!plan?.some((e) => typeof e === 'object' && e.add?.some(([type]) => isNetFoe(type)));
 }
 
 /** Enemy HP factor of a campaign map (1 for classic matches). */

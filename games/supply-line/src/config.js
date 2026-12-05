@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.153.0',
+  version: '0.154.0',
 };
 
 export const CONFIG = {
@@ -746,8 +746,9 @@ export const CONFIG = {
   // nothing new (the empty warning follows). round: shown seconds are rounded to this step.
   ammoSoon: { seconds: 45, window: 20, minSeconds: 6, minLeft: 4, round: 5, holdSeconds: 2 }, // holdSeconds: QA 04.12. (ammosoon.js)
   priority: { towerHigh: -1, tower: 0, support: 1, processor: 1, lab: 2, hq: 3 }, // support = Wartungshalle (iron)
-  // Tower targeting modes (VISION §6). First entry is the default.
-  targetModes: ['first', 'last', 'strong', 'near'],
+  // Tower targeting modes (VISION §6). First entry is the default. 'net' (05.12., counter to the saboteur): net enemies
+  // first – the panel shows it only on maps whose waves have net enemies (or when the tower already uses it).
+  targetModes: ['first', 'last', 'strong', 'near', 'net'],
 
   // --- Technology tree (VISION §8) ------------------------------------------
   // Nodes cost research points (FP) and require their predecessors.
@@ -1039,7 +1040,7 @@ export const CONFIG = {
         { needs: ['mortar'], text: 'Baue Armbrüste mit „Durchschlag“ oder Mörser mit „Großkaliber“ und halte die Munition voll.', short: 'baue „Durchschlag“ oder „Großkaliber“' },
         { text: 'Baue Armbrüste mit „Durchschlag“ und halte die Munition voll.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
-      saboteur: [{ text: 'Baue einen Turm dort, wo eine Depot-Verbindung den Pfad kreuzt.', short: 'Turm an die Kreuzung' }],
+      saboteur: [{ text: 'Baue einen Turm dort, wo eine Depot-Verbindung den Pfad kreuzt, und stelle sein Ziel auf „Netz“.', short: 'Turm an die Kreuzung, Ziel „Netz“' }],
       sapper: [{ text: 'Baue Depots mindestens 3 Felder vom Pfad entfernt oder stelle einen Turm daneben.', short: 'Depots weg vom Pfad' }],
       jammer: [{ text: 'Führe die violetten Wege abseits vom Pfad und fülle die Magazine vor der Welle.', short: 'Wege weg vom Pfad' }],
       airship: [
