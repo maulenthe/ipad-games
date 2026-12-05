@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.166.0 – 2026-12-05 · Der Feldzug ist eine Modellbahn
+- **Jeder Sieg baut Gleis:** Ein Weg zwischen zwei gewonnenen Karten ist jetzt ein Messing-Gleis mit Schwellen. Ein Weg mit einem gewonnenen Ende ist ein gestrichelter Pfad, ein Weg ohne gewonnenes Ende eine Punktlinie. So siehst du den Fortschritt des Feldzugs ohne die Sterne zu lesen. Das gilt in allen drei Kapiteln.
+- **Das neue Gleis wächst:** Nach einem Sieg wächst beim nächsten Öffnen das neue Gleis vom gewonnenen Ring aus (einmal).
+- **Deine Lieferung fährt als Zug:** Die gewählte Lieferung fährt als kleine Lok mit zwei Wagen in der Farbe des Bausatzes zur gewählten Karte und hält dort kurz. Andere Lieferungen zeigen ihre Farbe als Band mit Pfeil.
+- **Tunnel zwischen den Kapiteln:** Die Wege Eisenkessel → Bergpass und Hafenfestung → Frostsee laufen durch ein Tunnelportal auf der Kapitelgrenze.
+- **Ringe zeigen den Stand:** Gewonnene Karten haben eine Lampe im Licht ihres Kapitels mit weichem Schein. Karten mit 3 Sternen haben einen zweiten Ring. Die nächste Karte trägt die Messing-Fahne des HQ. Die gewählte Karte ist etwas größer.
+- **Namen immer lesbar:** Namen und Sterne haben eine dunkle Kontur, und keine Linie kreuzt einen Namen. Die Kapitelbilder sind etwas dunkler und haben einen dunklen Rand.
+- Mit „Bewegung reduzieren“ im System steht der Zug still, und das Gleis erscheint ohne Wachsen.
+
 ## v0.165.0 – 2026-12-05 · Feldzug als Vollbild
 - **Der Feldzug füllt den Bildschirm:** Die Kampagne öffnet jetzt als eigener Bildschirm, nicht als Fenster. Das Netz der 15 Karten ist mehr als doppelt so groß (auf dem iPad 1180 × 590 statt 932 × 292 Punkte).
 - Oben: „‹ Menü“, der Titel „Feldzug“ und deine Sterne in der gewählten Schwierigkeit („★ 15 / 45“).

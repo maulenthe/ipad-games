@@ -11,7 +11,7 @@ import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
-import { drawCampaignNet, netNodes } from './campaignview.js';
+import { drawCampaignNet, netNodes, linkLooks, newTracks } from './campaignview.js';
 import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView } from './techview.js';
@@ -1951,6 +1951,7 @@ export function createUI(root, handlers) {
     return c;
   }
 
+  const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function openCampaign(back, choice = null) {
     const maps = handlers.maps();
     const levels = handlers.difficulties();
@@ -2084,8 +2085,9 @@ export function createUI(root, handlers) {
         n.btn.classList.toggle('locked', look === 'locked');
         n.btn.classList.toggle('won', look === 'won');
         n.mark.replaceChildren(look === 'locked' ? lockIcon() : '');
-        const k = n.m.marks[id] ?? {};
-        n.stars.replaceChildren(...[k.win, k.lives, k.challenge].map((on) => el('i', { class: on ? 'on' : '' }, on ? '★' : '☆')));
+        // ART H2.2: name and stars are drawn on the net (outline, never crossed by a line); the button says them.
+        const got = countMarks(n.m.marks[id]);
+        n.btn.setAttribute('aria-label', look === 'locked' ? `${n.m.name} · ${t('Gesperrt')}` : `${n.m.name} · ${t('{got} von {max} Sternen', { got, max: 3 })}`);
       }
       for (const { card, info, chal, badge, m } of cards) {
         const look = cardState(m.unlocked, m.marks[id]);
@@ -2119,10 +2121,8 @@ export function createUI(root, handlers) {
     });
     const nodes = maps.map((m) => {
       const mark = el('span', { class: 'nn-mark', 'aria-hidden': 'true' });
-      const stars = el('span', { class: 'nn-stars', 'aria-hidden': 'true' });
-      const btn = el('button', { class: 'net-node', 'data-map': m.id, 'aria-label': m.name, onclick: () => select(m.id) },
-        mark, el('span', { class: 'nn-name' }, m.name), stars);
-      return { btn, mark, stars, m };
+      const btn = el('button', { class: 'net-node', 'data-map': m.id, 'aria-label': m.name, onclick: () => select(m.id) }, mark);
+      return { btn, mark, m };
     });
     const net = el('div', { class: 'camp-net' }, canvas, ...chapters.map((c) => c.head), ...nodes.map((n) => n.btn));
     const detail = el('div', { class: 'map-detail' });
@@ -2147,11 +2147,38 @@ export function createUI(root, handlers) {
       }
       const m = maps.find((x) => x.id === pick);
       const offers = m?.unlocked ? handlers.supplyOffers(pick) : [];
-      drawCampaignNet(canvas, w, h, {
-        states: Object.fromEntries(maps.map((x) => [x.id, cardState(x.unlocked, x.marks[diff])])),
-        pick, offers, chosen: offers.some((o) => o.from === supplyNow()) ? supplyNow() : null,
+      const states = Object.fromEntries(maps.map((x) => [x.id, cardState(x.unlocked, x.marks[diff])]));
+      const next = handlers.suggestMap(diff);
+      const chosen = offers.some((o) => o.from === supplyNow()) ? supplyNow() : null;
+      // ART H2.3 „Gleis wächst“: tracks won since the last look grow once from the newly won ring.
+      const won = new Set(maps.filter((x) => states[x.id] === 'won').map((x) => x.id));
+      const looks = linkLooks(won, pick, offers, chosen);
+      const seenList = handlers.campTracks?.(diff);
+      const grow = newTracks(looks, seenList ? new Set(seenList) : null);
+      const tracks = looks.filter((l) => l.state === 'won').map((l) => l.key);
+      if (!seenList || grow.size) handlers.onCampTracks?.(diff, tracks);
+      netModel = {
+        states, pick, offers, chosen, next: states[next] === 'open' ? next : null,
+        marks: Object.fromEntries(maps.map((x) => { const k = x.marks[diff] ?? {}; return [x.id, [!!k.win, !!k.lives, ...(x.challenge ? [!!k.challenge] : [])]]; })),
+        names: Object.fromEntries(maps.map((x) => [x.id, x.name])),
         lockedChapters: chapters.map((c) => c.h.locked),
-      });
+        grow: netModel ? netModel.grow : grow, // only the first look of this screen grows
+        still: reducedMotion(),
+      };
+      animateNet();
+    }
+    // ART H2.3: the chosen delivery runs as a train; the board is a layer, only the train is drawn per frame.
+    let netModel = null;
+    let raf = 0;
+    const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+    function animateNet() {
+      if (typeof requestAnimationFrame === 'undefined') { drawCampaignNet(canvas, netW, netH, netModel, 0); return; }
+      cancelAnimationFrame(raf);
+      const step = (ts) => {
+        if (!net.isConnected) return;
+        if (drawCampaignNet(canvas, netW, netH, netModel, Math.max(0, ts - t0) / 1000)) raf = requestAnimationFrame(step);
+      };
+      step(performance.now());
     }
     // ART H2.1 (Art 05.12.): the campaign is a full screen – head 56 px (back, „Feldzug“, stars), the net as the stage,
     // the start bar below (≤ 244 px): row 1 the picked map (plan, name, idea, stars), row 2 difficulty, delivery,

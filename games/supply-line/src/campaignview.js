@@ -1,17 +1,20 @@
-// SLC-022 Feldzug-Karte, Scheibe 2 (CEO 05.12., Art-Vorschlag 05.12. 07:40 in CO_CEO.md): the campaign as a net.
+// SLC-022 Feldzug-Karte (CEO 05.12.) with Art Bible H2 (Art 05.12., 13:37): the campaign is a model railway board.
 // Three chapter fields side by side (title picture, biome ground while it is missing), every map a brass ring
-// (nodeview.js, the depot look): won = lamp on in the chapter's net light, open = lamp off, locked = dim. Lines:
-// Lieferwege (CONFIG.campaignNet.links) solid, the half at a won map in the colour of its delivery (chain colour of the
-// good, gold, research); roads without a delivery (CONFIG.campaignNet.roads) dashed. The deliveries to the picked map
-// are drawn strong with an arrow, the chosen one with cargo dots. Art Bible H2 may change the values in
-// THEME.campaignNet only.
-// Pure part (netPoint, netNodes, linkLooks, supplyColor) is tested; drawCampaignNet draws into a canvas.
+// (nodeview.js, the depot look). H2.3: a line between two won maps is a track (two brass rails on sleepers), a line
+// with one won end a dashed path, a line with no won end a row of dots; a line over a chapter seam runs through a
+// tunnel portal. The deliveries to the picked map show a band in their colour and an arrow; the chosen one runs as a
+// small train. A new track grows once from the newly won ring. H2.4: won = lamp on in the chapter light with a soft
+// glow, 3 stars = a second ring, the next map carries the HQ flag. H2.2: names and stars drawn with a dark outline;
+// lines never cross a name (clipped around it). All values in THEME.campaignNet.
+// Pure part (netPoint, netNodes, linkLooks, supplyColor, trainAt, seamPoint, nameBox, newTracks) is tested;
+// drawCampaignNet draws into a canvas.
 import { CONFIG } from './config.js';
-import { THEME, biomeOf } from './theme.js';
+import { THEME, biomeOf, hexAlpha } from './theme.js';
 import { drawRingNode } from './nodeview.js';
 import { chainsOf } from './hallview.js';
 
 const V = () => THEME.campaignNet;
+const TAU = Math.PI * 2;
 
 /** Index of the chapter a map belongs to (CONFIG.campaign.chapters, by campaign order), -1 outside every chapter. */
 export function chapterOf(mapId) {
@@ -38,32 +41,84 @@ export function netNodes(w, h) {
   return CONFIG.campaign.order.map((id) => ({ id, ...netPoint(id, w, h) })).filter((n) => n.x !== undefined);
 }
 
-/** Colour of the delivery of a map (supply entry): the chain colour of its good, gold or research. null = none. */
+/**
+ * Colour of the delivery of a map (H2.3, Bausätze v0.164.0): a building kit in the chain colour of the building,
+ * research (a Weiche or FP) in THEME.research, anything else brass. null = the map delivers nothing.
+ */
 export function supplyColor(mapId) {
   const s = CONFIG.campaignNet.supply[mapId];
   if (!s) return null;
-  if (s.look === 'gold') return THEME.gold;
-  if (s.look === 'fp') return THEME.research;
-  const maker = Object.keys(CONFIG.buildings).find((k) => CONFIG.buildings[k].recipe?.out?.[s.look] !== undefined);
-  const letter = maker ? chainsOf(null, maker)[0] : null;
-  return THEME.chain[letter] ?? THEME.brass;
+  const kits = Object.keys(s.kits ?? {});
+  if (kits.includes('switch') || s.look === 'fp') return THEME.research;
+  for (const k of kits) {
+    const letter = CONFIG.buildings[k] ? chainsOf(null, k)[0] : null;
+    if (letter && THEME.chain[letter]) return THEME.chain[letter];
+  }
+  return THEME.brass;
 }
 
+/** Key of a line, the same both ways. */
+export const trackKey = (a, b) => (a < b ? `${a}~${b}` : `${b}~${a}`);
+
 /**
- * How every line looks (pure). won = Set of map ids won on any difficulty, pick = the picked map, offers = the
+ * How every line looks (pure). won = Set of map ids won on the shown difficulty, pick = the picked map, offers = the
  * deliveries to pick (from front.js), chosen = map id of the chosen delivery or null.
- * Returns [{ a, b, road, halves: [colour at a | null, colour at b | null], toPick: from-id | null, chosen }].
+ * Returns [{ a, b, key, road, state: 'locked' | 'open' | 'won', seam, toPick: from-id | null, chosen }].
  */
 export function linkLooks(won, pick, offers = [], chosen = null) {
   const offerFrom = new Set(offers.map((o) => o.from));
   const out = [];
-  for (const [a, b] of CONFIG.campaignNet.links) {
-    const half = (id) => (won.has(id) ? supplyColor(id) : null);
-    const from = b === pick && offerFrom.has(a) ? a : a === pick && offerFrom.has(b) ? b : null;
-    out.push({ a, b, road: false, halves: [half(a), half(b)], toPick: from, chosen: !!from && from === chosen });
-  }
-  for (const [a, b] of CONFIG.campaignNet.roads) out.push({ a, b, road: true, halves: [null, null], toPick: null, chosen: false });
+  const add = (a, b, road) => {
+    const n = (won.has(a) ? 1 : 0) + (won.has(b) ? 1 : 0);
+    const from = road ? null : b === pick && offerFrom.has(a) ? a : a === pick && offerFrom.has(b) ? b : null;
+    out.push({ a, b, key: trackKey(a, b), road, state: ['locked', 'open', 'won'][n], seam: chapterOf(a) !== chapterOf(b),
+      toPick: from, chosen: !!from && from === chosen });
+  };
+  for (const [a, b] of CONFIG.campaignNet.links) add(a, b, false);
+  for (const [a, b] of CONFIG.campaignNet.roads) add(a, b, true);
   return out;
+}
+
+/**
+ * Tracks that are new since the last look (H2.3 „Gleis wächst“): Map key → id of the map it grows from (the later
+ * one in campaign order – the map just won). seen = keys shown before; null = never looked, nothing grows.
+ */
+export function newTracks(looks, seen) {
+  const out = new Map();
+  if (!seen) return out;
+  const order = CONFIG.campaign.order;
+  for (const l of looks) {
+    if (l.state !== 'won' || seen.has(l.key)) continue;
+    out.set(l.key, order.indexOf(l.a) > order.indexOf(l.b) ? l.a : l.b);
+  }
+  return out;
+}
+
+/** The train of the chosen delivery at time t s (pure): f = share of the way, hold = it waits at the target ring. */
+export function trainAt(t, still = false) {
+  const T = V().train;
+  if (still) return { f: T.still, hold: false };
+  const c = ((t % (T.run + T.hold)) + T.run + T.hold) % (T.run + T.hold);
+  if (c >= T.run) return { f: 1, hold: true };
+  const u = c / T.run;
+  return { f: u < 0.5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2, hold: false }; // ease-in-out
+}
+
+/** Where the line p → q crosses a chapter seam (net width w): { x, y } or null when both ends lie in one field. */
+export function seamPoint(p, q, w) {
+  const fw = w / CONFIG.campaign.chapters.length;
+  const kp = Math.floor(p.x / fw);
+  const kq = Math.floor(q.x / fw);
+  if (kp === kq) return null;
+  const x = fw * Math.max(kp, kq);
+  const f = (x - p.x) / (q.x - p.x || 1);
+  return { x, y: p.y + (q.y - p.y) * f };
+}
+
+/** Box of a map's name and stars under its ring (text width tw px): { x0, y0, x1, y1 }. */
+export function nameBox(n, tw) {
+  const N = V().name;
+  return { x0: n.x - tw / 2 - 3, y0: n.y + N.dy - N.size + 1, x1: n.x + tw / 2 + 3, y1: n.y + N.starDy + 4 };
 }
 
 // ---------- drawing ----------
@@ -79,8 +134,9 @@ function picture(src, redraw) {
   return null;
 }
 
-/** Draws the chapter fields: picture as cover (dimmed, darker when locked), else the biome ground. */
+/** Draws the chapter fields: picture as cover (dimmed, grey when locked), else the biome ground; vignette, seam. */
 function drawFields(ctx, w, h, locked, redraw) {
+  const v = V();
   const chapters = CONFIG.campaign.chapters;
   const fw = w / chapters.length;
   chapters.forEach((c, k) => {
@@ -94,111 +150,339 @@ function drawFields(ctx, w, h, locked, redraw) {
       const sc = Math.max(fw / img.width, h / img.height);
       const iw = img.width * sc;
       const ih = img.height * sc;
-      ctx.globalAlpha = locked[k] ? V().picLocked : V().picA;
+      ctx.globalAlpha = locked[k] ? v.picLocked : v.picA;
+      if (locked[k] && 'filter' in ctx) ctx.filter = `grayscale(${v.picGrey})`;
       ctx.drawImage(img, x + (fw - iw) / 2, (h - ih) / 2, iw, ih);
+      if ('filter' in ctx) ctx.filter = 'none';
       ctx.globalAlpha = 1;
     }
-    ctx.fillStyle = V().shade;
+    ctx.fillStyle = v.shade;
+    ctx.fillRect(x, 0, fw, h);
+    // H2.2 vignette: dark edge, clear middle
+    const g = ctx.createRadialGradient(x + fw / 2, h / 2, Math.min(fw, h) * 0.3, x + fw / 2, h / 2, Math.hypot(fw, h) / 2);
+    g.addColorStop(0, hexAlpha(v.vignette, 0));
+    g.addColorStop(1, hexAlpha(v.vignette, v.vignetteA));
+    ctx.fillStyle = g;
     ctx.fillRect(x, 0, fw, h);
     ctx.restore();
     if (k) {
-      ctx.fillStyle = V().seam;
+      ctx.fillStyle = v.seam;
       ctx.fillRect(Math.round(x) - 1, 0, 2, h);
     }
   });
 }
 
-function line(ctx, p, q, color, width, alpha, dash = null) {
+/** The parts of the line p → q (shortened by `gap` at both ends) that are drawn: around a seam portal it stays open. */
+function pieces(p, q, gap, w) {
+  const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+  const ux = (q.x - p.x) / d;
+  const uy = (q.y - p.y) / d;
+  const at = (s) => ({ x: p.x + ux * s, y: p.y + uy * s });
+  const s0 = gap;
+  const s1 = d - gap;
+  const seam = seamPoint(p, q, w);
+  if (!seam) return { parts: s1 > s0 ? [[at(s0), at(s1)]] : [], ux, uy, seam: null };
+  const sm = Math.hypot(seam.x - p.x, seam.y - p.y);
+  const hole = V().portal.w / 2 + V().portal.gap;
+  const parts = [];
+  if (sm - hole > s0) parts.push([at(s0), at(sm - hole)]);
+  if (s1 > sm + hole) parts.push([at(sm + hole), at(s1)]);
+  return { parts, ux, uy, seam };
+}
+
+function stroke(ctx, a, b, color, width, alpha, dash = null, cap = 'butt') {
   ctx.globalAlpha = alpha;
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
+  ctx.lineCap = cap;
   ctx.setLineDash(dash ?? []);
-  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   ctx.setLineDash([]);
+  ctx.lineCap = 'butt';
   ctx.globalAlpha = 1;
 }
 
-/** Arrow head at the ring edge of `to`, coming from `from`. */
-function arrow(ctx, from, to, color, size, gap) {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const d = Math.hypot(dx, dy) || 1;
-  const ux = dx / d;
-  const uy = dy / d;
+/** A track from a to b (H2.3): sleepers across, two brass rails; band = delivery colour between the rails. */
+function drawTrack(ctx, a, b, ux, uy, band = null, bandA = 1) {
+  const v = V();
+  const nx = -uy;
+  const ny = ux;
+  const d = Math.hypot(b.x - a.x, b.y - a.y);
+  const S = v.sleeper;
+  ctx.strokeStyle = S.color;
+  ctx.lineWidth = S.w;
+  ctx.beginPath();
+  for (let s = S.step / 2; s < d; s += S.step) {
+    const cx = a.x + ux * s;
+    const cy = a.y + uy * s;
+    ctx.moveTo(cx - nx * S.len / 2, cy - ny * S.len / 2);
+    ctx.lineTo(cx + nx * S.len / 2, cy + ny * S.len / 2);
+  }
+  ctx.stroke();
+  if (band) stroke(ctx, a, b, band, v.band.w, bandA);
+  const g = v.rail.gauge / 2;
+  for (const side of [-1, 1]) {
+    stroke(ctx, { x: a.x + nx * g * side, y: a.y + ny * g * side }, { x: b.x + nx * g * side, y: b.y + ny * g * side },
+      v.rail.color, v.rail.w, v.rail.a);
+  }
+}
+
+/** Tunnel portal on a chapter seam: a half arch with a brass rim. */
+function drawPortal(ctx, at) {
+  const P = V().portal;
+  ctx.beginPath();
+  ctx.moveTo(at.x - P.w / 2, at.y + P.h / 2);
+  ctx.lineTo(at.x - P.w / 2, at.y + P.h / 2 - P.h * 0.3);
+  ctx.ellipse(at.x, at.y + P.h / 2 - P.h * 0.3, P.w / 2, P.h * 0.7, 0, Math.PI, 0);
+  ctx.lineTo(at.x + P.w / 2, at.y + P.h / 2);
+  ctx.closePath();
+  ctx.fillStyle = P.fill; ctx.fill();
+  ctx.lineWidth = P.rimW; ctx.strokeStyle = P.rim; ctx.stroke();
+}
+
+/** Arrow head at distance `gap` before `to`, coming along (ux, uy). */
+function arrow(ctx, to, ux, uy, color, size, gap, alpha = 1) {
   const tx = to.x - ux * gap;
   const ty = to.y - uy * gap;
+  ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(tx, ty);
   ctx.lineTo(tx - ux * size - uy * size * 0.6, ty - uy * size + ux * size * 0.6);
   ctx.lineTo(tx - ux * size + uy * size * 0.6, ty - uy * size - ux * size * 0.6);
   ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/** One line in its state; grow = share of a new track drawn from `growFrom` (1 = whole). */
+function drawLine(ctx, l, p, q, w, gap, grow, growFrom) {
+  const v = V();
+  const color = l.toPick ? supplyColor(l.toPick) : null;
+  const bandA = l.chosen ? v.band.a : v.band.offerA;
+  const { parts, ux, uy, seam } = pieces(p, q, gap, w);
+  for (const [a, b] of parts) {
+    if (l.state === 'won') {
+      if (grow < 1) {
+        // the path stays under it, the track grows from the newly won ring
+        stroke(ctx, a, b, v.path.color, v.path.w, v.path.a, v.path.dash);
+      } else drawTrack(ctx, a, b, ux, uy, color, bandA);
+    } else if (l.state === 'open') {
+      stroke(ctx, a, b, v.path.color, v.path.w, v.path.a, v.path.dash);
+      if (color) stroke(ctx, a, b, color, v.band.w, bandA);
+    } else {
+      stroke(ctx, a, b, v.dot.color, v.dot.w, v.dot.a, [0.01, v.dot.gap], 'round');
+    }
+  }
+  if (l.state === 'won' && grow < 1) {
+    // grow along the whole way from the won ring (ignores the portal gap while it grows – 0.8 s)
+    const fromP = growFrom === l.b ? q : p;
+    const toP = growFrom === l.b ? p : q;
+    const d = Math.hypot(toP.x - fromP.x, toP.y - fromP.y) || 1;
+    const gx = (toP.x - fromP.x) / d;
+    const gy = (toP.y - fromP.y) / d;
+    const a = { x: fromP.x + gx * gap, y: fromP.y + gy * gap };
+    const len = Math.max(0, (d - 2 * gap) * grow);
+    if (len > 0) drawTrack(ctx, a, { x: a.x + gx * len, y: a.y + gy * len }, gx, gy);
+  }
+  if (seam) drawPortal(ctx, seam);
+  if (l.toPick) {
+    const to = l.toPick === l.a ? q : p;
+    const from = l.toPick === l.a ? p : q;
+    const d = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    arrow(ctx, to, (to.x - from.x) / d, (to.y - from.y) / d, color, v.arrow, gap - 1, l.chosen ? 1 : v.band.offerA + 0.2);
+  }
+}
+
+/** Glow of a lamp (radial, lighten: overlapping glows never add up). */
+function glow(ctx, x, y, r, color, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, hexAlpha(color, a));
+  g.addColorStop(1, hexAlpha(color, 0));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+
+function drawRing(ctx, n, model) {
+  const v = V();
+  const state = model.states[n.id] ?? 'locked';
+  const picked = n.id === model.pick;
+  const s = v.node * (picked ? v.picked : 1);
+  const lamp = v.lamps[n.chapter] ?? v.lamps[0];
+  ctx.globalAlpha = state === 'locked' ? v.lockedA : 1;
+  drawRingNode(ctx, 'depot', n.x - s / 2, n.y - s / 2, s, { on: state === 'won', glowA: 0, level: 1 }, lamp);
+  if (state !== 'locked') {
+    ctx.fillStyle = state === 'won' ? lamp : v.lampOff;
+    ctx.beginPath(); ctx.arc(n.x, n.y, v.lampR * (picked ? v.picked : 1), 0, TAU); ctx.fill();
+  }
+  const marks = model.marks?.[n.id] ?? [];
+  if (state === 'won' && marks.length === 3 && marks.every(Boolean)) {
+    const R = v.ring3;
+    ctx.globalAlpha = R.a;
+    ctx.strokeStyle = R.color; ctx.lineWidth = R.w;
+    ctx.beginPath(); ctx.arc(n.x, n.y, R.r * (picked ? v.picked : 1), 0, TAU); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (n.id === model.next && state === 'open') {
+    const F = v.flag;
+    const r = (THEME.role.node.r * s);
+    const mx = n.x + r * 0.72;
+    const my = n.y - r * 0.72;
+    ctx.strokeStyle = F.mast; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, my - F.mastH); ctx.stroke();
+    ctx.fillStyle = F.color;
+    ctx.beginPath(); ctx.moveTo(mx, my - F.mastH); ctx.lineTo(mx + F.w, my - F.mastH + F.h * 0.4);
+    ctx.lineTo(mx, my - F.mastH + F.h); ctx.closePath(); ctx.fill();
+  }
+}
+
+function font(px) { return `700 ${px}px ${THEME.font}`; }
+
+function drawName(ctx, n, model) {
+  const N = V().name;
+  const state = model.states[n.id] ?? 'locked';
+  const picked = n.id === model.pick;
+  const name = model.names?.[n.id] ?? n.id;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  ctx.font = font(picked ? N.pickedSize : N.size);
+  ctx.globalAlpha = state === 'locked' ? N.lockedA : 1;
+  ctx.strokeStyle = hexAlpha(N.outline, N.outlineA);
+  ctx.lineWidth = N.outlineW;
+  ctx.strokeText(name, n.x, n.y + N.dy);
+  ctx.fillStyle = picked ? N.picked : N.color;
+  ctx.fillText(name, n.x, n.y + N.dy);
+  if (state !== 'locked') {
+    ctx.font = `400 ${N.starSize}px ${THEME.font}`;
+    const marks = model.marks?.[n.id] ?? [];
+    const step = N.starSize + 1;
+    marks.forEach((on, i) => {
+      const x = n.x + (i - (marks.length - 1) / 2) * step;
+      const ch = on ? '★' : '☆';
+      ctx.strokeText(ch, x, n.y + N.starDy);
+      ctx.fillStyle = on ? THEME.brass : N.starOff;
+      ctx.fillText(ch, x, n.y + N.starDy);
+    });
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** Static board: fields, glows, lines (clipped around the names), rings, names. g = growth share of new tracks. */
+function drawBoard(ctx, w, h, model, g, redraw) {
+  const v = V();
+  drawFields(ctx, w, h, model.lockedChapters ?? [], redraw);
+  const nodes = netNodes(w, h);
+  const at = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const won = new Set(Object.keys(model.states).filter((id) => model.states[id] === 'won'));
+  const looks = linkLooks(won, model.pick, model.offers, model.chosen);
+  const gap = THEME.role.node.r * v.node + 2; // lines end at the ring edge
+  // lamp glows first (lighten: they never pile up)
+  ctx.globalCompositeOperation = 'lighten';
+  for (const n of nodes) if (model.states[n.id] === 'won') glow(ctx, n.x, n.y, v.glowR, v.lamps[n.chapter] ?? v.lamps[0], v.glowA);
+  ctx.globalCompositeOperation = 'source-over';
+  // lines, never over a name
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  for (const n of nodes) {
+    ctx.font = font(n.id === model.pick ? v.name.pickedSize : v.name.size);
+    const b = nameBox(n, ctx.measureText(model.names?.[n.id] ?? n.id).width);
+    ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+  }
+  ctx.clip('evenodd');
+  const order = (l) => (l.toPick ? 2 : l.state === 'won' ? 1 : 0); // deliveries on top
+  for (const l of [...looks].sort((x, y) => order(x) - order(y))) {
+    const p = at[l.a];
+    const q = at[l.b];
+    if (!p || !q) continue;
+    drawLine(ctx, l, p, q, w, gap, model.grow?.has(l.key) ? g : 1, model.grow?.get(l.key));
+  }
+  ctx.restore();
+  for (const n of nodes) drawRing(ctx, n, model);
+  for (const n of nodes) drawName(ctx, n, model);
+  return { at, looks, gap };
+}
+
+/** The chosen delivery as a small train (H2.3) and the glow at its target ring while it holds there. */
+function drawTrain(ctx, board, model, t, still) {
+  const v = V();
+  const T = v.train;
+  const l = board.looks.find((x) => x.chosen);
+  if (!l) return;
+  const from = board.at[l.toPick];
+  const to = board.at[l.toPick === l.a ? l.b : l.a];
+  if (!from || !to) return;
+  const color = supplyColor(l.toPick);
+  const { f, hold } = trainAt(t, still);
+  const d = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  const ux = (to.x - from.x) / d;
+  const uy = (to.y - from.y) / d;
+  const s = board.gap + (d - 2 * board.gap) * f;
+  if (hold) {
+    ctx.globalCompositeOperation = 'lighten';
+    glow(ctx, to.x, to.y, v.glowR, v.lamps[to.chapter] ?? v.lamps[0], T.holdGlowA);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // the train comes out of the ring and goes into the next one: clipped at both rings
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  for (const n of [from, to]) { ctx.moveTo(n.x + board.gap, n.y); ctx.arc(n.x, n.y, board.gap, 0, TAU); }
+  ctx.clip('evenodd');
+  ctx.translate(from.x + ux * s, from.y + uy * s);
+  ctx.rotate(Math.atan2(uy, ux));
+  const box = (x, len, hgt, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, -hgt / 2, len, hgt, T.radius); else ctx.rect(x, -hgt / 2, len, hgt);
+    ctx.fill();
+  };
+  box(-T.locoW, T.locoW, T.locoH, T.loco);
+  ctx.fillStyle = T.chimney;
+  ctx.beginPath(); ctx.arc(-T.locoW + T.locoW * 0.72, 0, T.chimneyR, 0, TAU); ctx.fill();
+  let x = -T.locoW - T.gap;
+  for (let i = 0; i < 2; i++) {
+    box(x - T.wagonW, T.wagonW, T.wagonH, color);
+    x -= T.wagonW + T.gap;
+  }
+  ctx.restore();
 }
 
 /**
  * Draws the whole net into `canvas` (CSS size w × h, drawn at devicePixelRatio). model = { states: { id: 'won' | 'open'
- * | 'locked' }, pick, offers, chosen, lockedChapters: [bool] }. Images load once and redraw the net.
+ * | 'locked' }, marks: { id: [win, lives, challenge] }, names: { id: name }, pick, next, offers, chosen,
+ * lockedChapters: [bool], grow: Map key → map id (new tracks), still: no motion }. t = seconds since the net opened
+ * (train and growth). The board is kept in a layer; only the train is drawn again per frame.
+ * Returns true while something still moves.
  */
-export function drawCampaignNet(canvas, w, h, model) {
+export function drawCampaignNet(canvas, w, h, model, t = 0) {
   const v = V();
   const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
-  canvas.style.width = `${w}px`;
-  canvas.style.height = `${h}px`;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return false;
+  const W = Math.round(w * dpr);
+  const H = Math.round(h * dpr);
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W; canvas.height = H;
+    canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+  }
+  const growing = !model.still && model.grow?.size > 0;
+  const g = growing ? Math.min(1, t / v.grow) : 1;
+  const c = canvas._board ?? (canvas._board = { layer: null, key: null, board: null, pics: 0 });
+  const key = `${W}x${H}|${g}|${c.pics}`;
+  if (c.model !== model || c.key !== key || !c.layer) {
+    const layer = c.layer ?? (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(W, H) : document.createElement('canvas'));
+    if (layer.width !== W || layer.height !== H) { layer.width = W; layer.height = H; }
+    const lc = layer.getContext('2d');
+    lc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lc.clearRect(0, 0, w, h);
+    c.board = drawBoard(lc, w, h, model, g, () => { c.pics++; drawCampaignNet(canvas, w, h, model, t); });
+    Object.assign(c, { layer, key, model });
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(c.layer, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const redraw = () => drawCampaignNet(canvas, w, h, model);
-  drawFields(ctx, w, h, model.lockedChapters ?? [], redraw);
-  const at = Object.fromEntries(netNodes(w, h).map((n) => [n.id, n]));
-  const won = new Set(Object.keys(model.states).filter((id) => model.states[id] === 'won'));
-  const looks = linkLooks(won, model.pick, model.offers, model.chosen);
-  const ringR = THEME.role.node.r * v.node;
-  // 1) every line as a base: Lieferweg solid brass, road dashed
-  for (const l of looks) {
-    const p = at[l.a];
-    const q = at[l.b];
-    if (!p || !q) continue;
-    if (l.road) line(ctx, p, q, v.road, v.roadW, v.roadA, v.dash);
-    else line(ctx, p, q, THEME.role.node.ring, v.wayW, v.wayA);
-  }
-  // 2) the half at a won map in the colour of its delivery (the net is alive)
-  for (const l of looks) {
-    const p = at[l.a];
-    const q = at[l.b];
-    if (!p || !q || l.road || l.toPick) continue;
-    const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
-    if (l.halves[0]) line(ctx, p, mid, l.halves[0], v.wayW, v.liveA);
-    if (l.halves[1]) line(ctx, mid, q, l.halves[1], v.wayW, v.liveA);
-  }
-  // 3) deliveries to the picked map: the whole line strong, arrow at the picked ring, cargo dots on the chosen one
-  for (const l of looks) {
-    if (!l.toPick) continue;
-    const from = at[l.toPick];
-    const to = at[l.toPick === l.a ? l.b : l.a];
-    if (!from || !to) continue;
-    const color = supplyColor(l.toPick);
-    line(ctx, from, to, color, l.chosen ? v.chosenW : v.offerW, l.chosen ? 1 : v.offerA);
-    arrow(ctx, from, to, color, l.chosen ? v.arrow * 1.25 : v.arrow, ringR + 3);
-    if (l.chosen) {
-      ctx.fillStyle = color;
-      for (const f of v.cargo) {
-        ctx.beginPath();
-        ctx.arc(from.x + (to.x - from.x) * f, from.y + (to.y - from.y) * f, v.cargoR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = THEME.role.node.fill; ctx.lineWidth = 1.5; ctx.stroke();
-      }
-    }
-  }
-  // 4) the rings: won = lamp on in the chapter's net light, open = lamp off, locked = dim
-  for (const n of Object.values(at)) {
-    const state = model.states[n.id] ?? 'locked';
-    const lamp = biomeOf(CONFIG.campaign.chapters[n.chapter]?.biome).light.glow;
-    ctx.globalAlpha = state === 'locked' ? v.lockedA : 1;
-    const s = v.node;
-    drawRingNode(ctx, 'depot', n.x - s / 2, n.y - s / 2, s,
-      { on: state === 'won', glowA: state === 'won' ? v.glowA : 0, level: 1 }, lamp);
-    ctx.globalAlpha = 1;
-  }
+  drawTrain(ctx, c.board, model, t, model.still);
+  return !model.still && (g < 1 || c.board.looks.some((l) => l.chosen));
 }

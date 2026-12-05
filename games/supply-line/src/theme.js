@@ -351,15 +351,31 @@ THEME.role = {
 // ART I2 Kettenfarbe (Art 05.12.): one chain = one colour, from its good (B and D use a lighter substitute).
 // Measured CIELAB ΔE ≥ 20 to each other and to brass. Never on ways, carriers, nodes or the HQ.
 THEME.chain = { A: '#d9b98a', B: '#b8bcc4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e' };
-// SLC-022 Feldzug-Karte (Art-Vorschlag 05.12. 07:40, until Art Bible H2): the campaign net (campaignview.js).
+// SLC-022 Feldzug-Karte, values from ART.md H2 (Art 05.12., 13:37) – the campaign is a model railway board.
 // node = ring box in px (THEME.role.node.r × node = ring radius); pad = room for the chapter title (top) and the map
-// names (bottom); picA/picLocked = title picture opacity; shade = dark veil over every field; seam = line between
-// chapters. Lines: way (Lieferweg, brass), live (half at a won map in its delivery colour), offer/chosen (delivery to
-// the picked map), road (dashed, no delivery yet). cargo = positions of the cargo dots on the chosen delivery.
+// names (bottom); picA/picLocked = title picture opacity (locked also grey); shade = dark veil, vignette = edge of every
+// field; seam = line between chapters.
+// H2.3 lines by state: locked = dots, open = dashed path, won = track (2 brass rails, sleepers). band = the delivery to
+// the picked map in its colour between the rails, arrow at the target ring. portal = tunnel on a chapter seam. train =
+// the chosen delivery (loco copper, 2 wagons in the delivery colour): run s to the target ring, hold s there with a glow.
+// grow = s a new track needs after a victory. H2.4 rings: lamp Ø per chapter light, glow Ø, ring3 = second ring of a map
+// with 3 stars, flag = HQ flag on the next map. H2.2 names: size, outline.
 THEME.campaignNet = {
-  node: 52, pad: { top: 64, bottom: 68 }, picA: 0.55, picLocked: 0.22, shade: 'rgba(12,15,13,0.55)', seam: 'rgba(212,162,76,0.25)',
-  wayW: 3, wayA: 0.35, liveA: 0.55, offerW: 4, offerA: 0.85, chosenW: 6, arrow: 9, cargo: [0.3, 0.5, 0.7], cargoR: 4,
-  road: '#f1ede4', roadW: 2, roadA: 0.28, dash: [6, 7], lockedA: 0.5, glowA: 0.30,
+  node: 52, pad: { top: 64, bottom: 68 }, picA: 0.40, picLocked: 0.22, picGrey: 0.6, shade: 'rgba(12,15,13,0.40)',
+  vignette: '#0c0f0d', vignetteA: 0.5, seam: 'rgba(212,162,76,0.25)',
+  dot: { color: '#f1ede4', a: 0.18, w: 2, gap: 10 },
+  path: { color: '#f1ede4', a: 0.28, w: 2, dash: [6, 7] },
+  rail: { color: '#d4a24c', a: 0.85, w: 1.5, gauge: 5 }, sleeper: { color: '#5a4632', len: 7, w: 2, step: 9 },
+  band: { w: 3, a: 0.85, offerA: 0.5 }, arrow: 9,
+  portal: { w: 14, h: 10, fill: '#3a4049', rim: '#d4a24c', rimW: 1.5, gap: 6 },
+  train: { loco: '#c8743c', locoW: 12, locoH: 8, radius: 2, chimney: '#1a1f1c', chimneyR: 1.5, wagonW: 9, wagonH: 7,
+    gap: 2, run: 3.0, hold: 0.8, holdGlowA: 0.26, still: 0.6 },
+  grow: 0.8,
+  lamps: ['#ffd9a0', '#e6f0ff', '#ffc87a'], lampR: 8, lampOff: '#3a2d20', glowR: 48, glowA: 0.32,
+  ring3: { r: 31, w: 1.5, color: '#d4a24c', a: 0.7 }, picked: 1.15, lockedA: 0.5,
+  flag: { color: '#d4a24c', mast: '#f1ede4', w: 10, h: 7, mastH: 14 },
+  name: { size: 14, pickedSize: 15, color: '#f1ede4', picked: '#d4a24c', outline: '#0c0f0d', outlineA: 0.85, outlineW: 4,
+    lockedA: 0.55, dy: 31, starSize: 11, starDy: 46, starOff: 'rgba(241,237,228,0.45)' },
 };
 
 THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };

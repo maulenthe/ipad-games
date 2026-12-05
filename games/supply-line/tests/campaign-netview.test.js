@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONFIG } from '../src/config.js';
 import { THEME } from '../src/theme.js';
-import { chapterOf, netPoint, netNodes, linkLooks, supplyColor } from '../src/campaignview.js';
+import { chapterOf, netPoint, netNodes, linkLooks, supplyColor, newTracks, trainAt, seamPoint, nameBox, trackKey } from '../src/campaignview.js';
 import { frontNeighbours, supplyOffers } from '../src/sim/front.js';
 
 const F = CONFIG.campaignNet;
@@ -63,29 +63,76 @@ test('roads carry no delivery: chapter II starts without a start bonus (probe st
   for (const [a, b] of F.roads) assert.ok(!F.links.some(([c, d]) => (a === c && b === d) || (a === d && b === c)), `${a}–${b} only once`);
 });
 
-test('a line shows the delivery: half at a won map in its colour, offers to the picked map strong', () => {
-  assert.equal(supplyColor('kohlental'), THEME.chain.A, 'Bolzen: chain A');
-  assert.equal(supplyColor('messingkueste'), THEME.gold);
-  assert.equal(supplyColor('kupferschlucht'), THEME.research);
-  assert.equal(supplyColor('eisenkessel'), THEME.chain.B, 'Eisen: chain B');
+test('ART H2.3: a line is dots, a path or a track – by how many of its ends are won; offers to the picked map strong', () => {
+  assert.equal(supplyColor('kohlental'), THEME.chain.A, 'Armbrust-Trupp: chain A');
+  assert.equal(supplyColor('messingkueste'), THEME.brass, 'Depot-Kolonne: no chain → brass');
+  assert.equal(supplyColor('kupferschlucht'), THEME.research, 'Forschungsakte: research');
+  assert.equal(supplyColor('rostfluss'), THEME.chain.A, 'Holzkette: chain A');
+  assert.equal(supplyColor('eisenkessel'), THEME.chain.B, 'Schmelz-Bausatz: chain B');
   assert.equal(supplyColor('bergpass'), null);
   const won = new Set(['kohlental', 'messingkueste']);
   const offers = [{ from: 'messingkueste' }];
   const looks = linkLooks(won, 'kupferschlucht', offers, 'messingkueste');
   const km = looks.find((l) => l.a === 'kohlental' && l.b === 'messingkueste');
-  assert.deepEqual(km.halves, [THEME.chain.A, THEME.gold]);
+  assert.equal(km.state, 'won');
   assert.equal(km.toPick, null);
   const mk = looks.find((l) => l.a === 'messingkueste' && l.b === 'kupferschlucht');
-  assert.equal(mk.toPick, 'messingkueste');
-  assert.equal(mk.chosen, true);
+  assert.deepEqual([mk.state, mk.toPick, mk.chosen], ['open', 'messingkueste', true]);
+  assert.equal(looks.find((l) => l.a === 'kupferschlucht' && l.b === 'eisenkessel').state, 'locked');
   assert.equal(looks.filter((l) => l.toPick).length, 1);
-  assert.ok(looks.filter((l) => l.road).every((l) => !l.toPick && !l.halves[0] && !l.halves[1]));
+  assert.ok(looks.filter((l) => l.road).every((l) => !l.toPick));
+  // the two ways over a chapter seam run through a tunnel portal
+  assert.deepEqual(looks.filter((l) => l.seam).map((l) => l.key).sort(), ['bergpass~eisenkessel', 'frostsee~hafenfestung']);
+  for (const l of looks.filter((x) => x.seam)) {
+    const p = netPoint(l.a, 1180, 590);
+    const q = netPoint(l.b, 1180, 590);
+    const s = seamPoint(p, q, 1180);
+    assert.ok(s && Math.abs(s.x - 1180 / 3 * Math.max(p.chapter, q.chapter)) < 1e-9, `${l.key} portal on the seam`);
+  }
+  assert.equal(seamPoint(netPoint('kohlental', 1180, 590), netPoint('messingkueste', 1180, 590), 1180), null);
+});
+
+test('ART H2.3: a new track grows once, from the map just won', () => {
+  const won = new Set(['kohlental', 'messingkueste', 'kupferschlucht']);
+  const looks = linkLooks(won, 'rostfluss');
+  assert.equal(newTracks(looks, null).size, 0, 'never opened: nothing grows');
+  const before = new Set(['kohlental~messingkueste']);
+  const grow = newTracks(looks, before);
+  assert.deepEqual([...grow.entries()], [['kupferschlucht~messingkueste', 'kupferschlucht']]);
+  assert.equal(newTracks(looks, new Set([...before, ...grow.keys()])).size, 0, 'then it stays');
+  assert.equal(trackKey('b', 'a'), trackKey('a', 'b'));
+});
+
+test('ART H2.3: the train runs 3 s ease-in-out, holds 0.8 s at the target; without motion it stands at 60 %', () => {
+  const T = THEME.campaignNet.train;
+  assert.deepEqual(trainAt(0), { f: 0, hold: false });
+  assert.equal(trainAt(T.run / 2).f, 0.5);
+  assert.ok(trainAt(T.run * 0.1).f < 0.1, 'starts slowly');
+  assert.deepEqual(trainAt(T.run + 0.1), { f: 1, hold: true });
+  assert.deepEqual(trainAt(T.run + T.hold), { f: 0, hold: false }, 'then from the start again');
+  assert.deepEqual(trainAt(5, true), { f: 0.6, hold: false });
+});
+
+test('ART H2.2: no two names overlap and no name leaves the net (1180 × 820 and 1366 × 1024)', () => {
+  for (const [w, h] of [[1180, 590], [1366, 790]]) {
+    const boxes = netNodes(w, h).map((n) => ({ id: n.id, ...nameBox(n, 104) })); // widest name ≈ 104 px at 15 px bold
+    for (const b of boxes) {
+      assert.ok(b.x0 >= 0 && b.x1 <= w && b.y1 <= h, `${b.id} inside`);
+      for (const c of boxes) {
+        if (c === b) continue;
+        const apart = b.x1 <= c.x0 || c.x1 <= b.x0 || b.y1 <= c.y0 || c.y1 <= b.y0;
+        assert.ok(apart, `${b.id} and ${c.id} overlap`);
+      }
+    }
+  }
 });
 
 test('ui: the campaign is a net of ring buttons; the small chapter pictures are in the repo', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /el\('button', \{ class: 'net-node', 'data-map': m\.id/);
-  assert.match(ui, /drawCampaignNet\(canvas, w, h,/);
+  assert.match(ui, /panelClass\('maps', 'camp-full'\)/, 'H2.1: a full screen');
+  assert.doesNotMatch(ui, /nn-name/, 'H2.2: names on the canvas');
+  assert.match(ui, /drawCampaignNet\(canvas, netW, netH, netModel,/);
   for (const c of CONFIG.campaign.chapters) {
     const size = readFileSync(new URL(`../${c.net}`, import.meta.url)).length;
     assert.ok(size < 60000, `${c.net}: ${size} bytes`);

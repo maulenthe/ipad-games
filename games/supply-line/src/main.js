@@ -490,6 +490,9 @@ const ui = createUI(document.getElementById('ui'), {
   difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
   currentDifficulty: () => menuDifficulty(meta),
   onDifficulty(id) { meta.difficulty = difficultyId(id); meta.diffChosen = true; saver.saveMeta(meta); },
+  // ART H2.3 „Gleis wächst“: the tracks the campaign has shown per difficulty (null = never opened, nothing grows).
+  campTracks: (d) => meta.campTracks?.[d] ?? null,
+  onCampTracks(d, keys) { meta.campTracks = { ...(meta.campTracks ?? {}), [d]: keys }; saver.saveMeta(meta); },
   titleModel,
   // v1.1 Kommandant (VISION §0.3): the tree, take/give back a talent, give back all. Saved in meta.talents.
   commanderModel: () => commanderModel(meta.stars, meta.talents, menuDifficulty(meta)),

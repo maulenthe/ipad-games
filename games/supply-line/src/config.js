@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.165.0',
+  version: '0.166.0',
 };
 
 export const CONFIG = {
@@ -1102,8 +1102,8 @@ export const CONFIG = {
       bergpass: [0.17, 0.45], salzkueste: [0.5, 0.95], ausgeschoepft: [0.5, 0.12], vorposten: [0.83, 0.7], hafenfestung: [0.83, 0.03],
       frostsee: [0.17, 0.15], eisgang: [0.17, 0.88], gletscher: [0.5, 0.45], nordlager: [0.83, 0.92], polarnacht: [0.83, 0.25],
     },
-    // net height in px: share of the window height, clamped (1180 × 820: 820 × 0.36 ≈ 295).
-    view: { vh: 0.36, min: 250, max: 380 },
+    // ART H2.1: the net fills the full-screen stage (1180 × 820: 1180 × 590 px); min = the smallest height in px.
+    view: { min: 250 },
   },
   campaign: {
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher', 'nordlager', 'polarnacht'],

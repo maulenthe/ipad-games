@@ -895,28 +895,17 @@ textarea {
 .net-ch .ch-line { font-size: 12px; color: color-mix(in srgb, var(--steam) 72%, transparent); }
 .net-ch.locked .ch-name { color: color-mix(in srgb, var(--steam) 60%, transparent); }
 .net-node {
-  position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; border: 0; border-radius: 50%;
+  position: absolute; width: 96px; height: 84px; margin: -28px 0 0 -48px; padding: 0; border: 0; border-radius: 14px;
   background: transparent; font: inherit; color: var(--steam); -webkit-tap-highlight-color: transparent;
 }
+/* ART H2.4: the picked ring is drawn 1.15× on the net (no pulse); the button only gives touch feedback. */
 .net-node::before {
-  content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
-  border: 3px solid transparent; transition: border-color .15s ease-out, box-shadow .15s ease-out;
+  content: ''; position: absolute; left: 50%; top: 28px; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  border: 3px solid transparent; transition: border-color .15s ease-out;
 }
-.net-node.active::before { border-color: var(--brass); box-shadow: 0 0 14px 2px color-mix(in srgb, var(--brass) 55%, transparent); }
 .net-node:active::before { border-color: color-mix(in srgb, var(--brass) 60%, transparent); }
-.net-node .nn-mark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); line-height: 0; }
+.net-node .nn-mark { position: absolute; left: 50%; top: 28px; transform: translate(-50%, -50%); line-height: 0; }
 .net-node .nn-mark .lock-ico { margin: 0; }
-.net-node .nn-name {
-  position: absolute; left: 50%; top: 50px; transform: translateX(-50%); width: 96px; text-align: center;
-  font-size: 13px; font-weight: 600; line-height: 1.15; text-shadow: 0 1px 3px var(--net-label-shadow), 0 0 6px var(--net-label-shadow);
-}
-.net-node .nn-stars { position: absolute; left: 50%; top: 65px; transform: translateX(-50%); font-size: 11px; letter-spacing: 1px;
-  color: color-mix(in srgb, var(--steam) 45%, transparent); text-shadow: 0 1px 2px var(--net-label-shadow); white-space: nowrap; }
-.net-node .nn-stars .on { color: var(--brass); font-style: normal; }
-.net-node .nn-stars i { font-style: normal; }
-.net-node.locked .nn-name { color: color-mix(in srgb, var(--steam) 55%, transparent); }
-.net-node.locked .nn-stars { visibility: hidden; }
-.net-node.active .nn-name { color: var(--brass); }
 .map-detail { margin: 0 0 8px; }
 .map-detail .map-card { width: 100%; }
 /* QA 2026-12-01: difficulty text and the „Spielstand“ warning in one line, so 5 cards fit at 1180 × 820. */
