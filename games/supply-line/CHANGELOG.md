@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.174.0 – 2026-12-05 · Kettenfarbe auch im Gebäude-Fenster
+- **Die Kette steht im Fenster:** Tippst du auf ein Gebäude, steht unter seinem Icon ein Strich in der Farbe seiner Kette, wie in der Bauleiste. Dient es mehreren Ketten, teilt sich der Strich: Die Schmelze im Winter ist grau (Mörser) und oliv (Flak). Es zählen nur Ketten, die die Karte hat.
+
 ## v0.173.0 – 2026-12-05 · Luftweg: Sieh, wo deine Flak trifft
 - **Die Linie leuchtet, wo deine Flak trifft:** Auf allen Winterkarten zeigt der Luftweg jetzt deine Abwehr. Erreicht eine Flak mit Schrapnell den Weg der Flieger, leuchtet dieser Abschnitt warm. Hat die Flak kein Schrapnell oder kein Netz, ist der Abschnitt rot gestrichelt. Der Rest bleibt grau: Dort kommen die Flieger durch.
 - **Vor dem Bau sehen, was die Flak bringt:** Wählst du die Flak und zeigst auf ein Feld, leuchtet der Abschnitt hell auf, den sie neu deckt. Am Feld steht „Luftweg +7 Felder“ oder „Trifft keinen neuen Luftweg“. So entscheidest du vor der Welle, wo die Flak hingehört, nicht erst nach dem Durchbruch.

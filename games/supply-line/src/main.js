@@ -1,3 +1,4 @@
+import { chainsOf } from './hallview.js';
 import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder } from './sim/daily.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
@@ -1196,6 +1197,7 @@ function infoModel() {
     id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
     gap: gt ? { step: gt.step, act: gt.act, give: gapFor(state, b)?.ashore ? abandonOffer(state) : null } : fs,
     refund: d.fixed ? null : refundFor(b, state),
+    chains: chainsOf(state.mapId, b.type), // ART I2: chain strip under the panel icon (Säule 4)
   };
 }
 

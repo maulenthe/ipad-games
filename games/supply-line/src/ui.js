@@ -1106,7 +1106,10 @@ export function createUI(root, handlers) {
       const parts = [
         // U5: the head keeps name, state, „Abriss“ and ✕ (full tower name at 1180×820). „Vorrang“ waits behind
         // „Details“ (it is about supply); an active priority shows as ★ after the name.
-        el('div', { class: 'info-head' }, iconCanvas(model.type, 34), el('div', { class: 'info-title' },
+        el('div', { class: 'info-head' }, el('span', { class: 'info-icon' }, iconCanvas(model.type, 34),
+          // ART I2: the same chain strip as in the build bar – which chains this building serves on this map
+          ...(model.chains?.length ? [el('i', { class: 'chain-strip', style: `background:${stripCss(model.chains)}` })] : [])),
+          el('div', { class: 'info-title' },
           el('b', {}, model.name, ...(model.tower?.prio ? [el('span', { class: 'prio-mark', 'aria-label': t('Vorrang') }, ' ★')] : [])), status),
           ...(demolish ? [demolish] : []),
           el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
