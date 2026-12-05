@@ -2,7 +2,8 @@
 // A brass ring without a tile; the depot carries a lamp in the net light colour of the biome. Lamp on = the depot is in
 // the network; off = not linked to the HQ, cut off or jammed. A carrier that leaves or passes the depot lifts its glow
 // for CONFIG.anim.depotFlare seconds (no blinking). Depot II: a second ring; every further stage two rivets.
-// Other nodes (cableway) keep a small symbol in the middle and a small lamp on top of the ring.
+// Other nodes (cableway, signal tower, service hall) keep a small symbol in the middle and a small lamp on top of the
+// ring (on while the network reaches them).
 // Pure part (isRingNode, nodeLook, lampFill, ringGap) is tested; drawRingNode draws into the box (x, y, s).
 import { CONFIG } from './config.js';
 import { THEME } from './theme.js';
@@ -11,7 +12,7 @@ const N = THEME.role.node;
 const TAU = Math.PI * 2;
 
 /** Building types drawn as a ring node (ART I1 „Netz-Knoten“). */
-export const RING_NODES = new Set(['depot', 'cableway']);
+export const RING_NODES = new Set(['depot', 'cableway', 'signal', 'servicehall']);
 
 export function isRingNode(type) {
   return RING_NODES.has(type);
@@ -66,7 +67,7 @@ function glowSprite(color) {
  * Draws a ring node into the box (x, y, s). look = nodeLook(...) (an icon passes { on: true, glowA: N.glowA, level: 1 }),
  * lamp = net light colour of the biome, edge = { color, width (px), snow (bool) } for the A2 edge light or snow edge.
  */
-export function drawRingNode(ctx, type, x, y, s, look, lamp, edge = null) {
+export function drawRingNode(ctx, type, x, y, s, look, lamp, edge = null, symbol = null) {
   const cx = x + s / 2;
   const cy = y + s / 2;
   const r = N.r * s;
@@ -121,8 +122,17 @@ export function drawRingNode(ctx, type, x, y, s, look, lamp, edge = null) {
     ctx.globalAlpha = a0;
     return;
   }
-  // cableway: cable across the ring and a small brass gondola (Ø ≤ 0.30), a small lamp on top of the ring
-  const k = N.symbolR * s;
+  // other nodes: their symbol (Ø ≤ 0.30) and a small lamp on top of the ring
+  (symbol ?? cablewaySymbol)(ctx, cx, cy, N.symbolR * s, r);
+  ctx.globalAlpha = a0 * (look.on ? N.lampA : 1);
+  ctx.fillStyle = look.on ? lamp : N.off;
+  ctx.beginPath(); ctx.arc(cx, cy - r, N.topLampR * s, 0, TAU); ctx.fill();
+  ctx.globalAlpha = a0;
+}
+
+/** Cableway: cable across the ring and a small brass gondola (k = half the symbol size, r = ring radius). */
+function cablewaySymbol(ctx, cx, cy, k, r) {
+  const s = k / N.symbolR;
   ctx.strokeStyle = N.ring;
   ctx.lineWidth = Math.max(1, s * 0.03);
   ctx.beginPath(); ctx.moveTo(cx - r * 0.82, cy - k * 0.45); ctx.lineTo(cx + r * 0.82, cy - k * 0.45); ctx.stroke();
@@ -132,8 +142,4 @@ export function drawRingNode(ctx, type, x, y, s, look, lamp, edge = null) {
   ctx.fillStyle = N.fill;
   ctx.fillRect(cx - k * 0.5, cy + k * 0.05, k * 0.4, k * 0.32);
   ctx.fillRect(cx + k * 0.1, cy + k * 0.05, k * 0.4, k * 0.32);
-  ctx.globalAlpha = a0 * (look.on ? N.lampA : 1);
-  ctx.fillStyle = look.on ? lamp : N.off;
-  ctx.beginPath(); ctx.arc(cx, cy - r, N.topLampR * s, 0, TAU); ctx.fill();
-  ctx.globalAlpha = a0;
 }

@@ -21,6 +21,8 @@ function lstar([r, g, b]) {
 test('Depot und Seilbahn sind Ring-Knoten, Fabriken und Türme nicht', () => {
   assert.equal(isRingNode('depot'), true);
   assert.equal(isRingNode('cableway'), true);
+  assert.equal(isRingNode('signal'), true, 'Signalturm ist ein Netz-Knoten (ART I1)');
+  assert.equal(isRingNode('servicehall'), true, 'Wartungshalle ist ein Netz-Knoten (ART I1)');
   for (const t of ['hq', 'boltshop', 'sawmill', 'crossbow', 'lab']) assert.equal(isRingNode(t), false, t);
   assert.equal(ringGap('depot'), N.r);
   assert.equal(ringGap('boltshop'), null);

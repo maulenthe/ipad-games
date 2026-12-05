@@ -212,6 +212,41 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
   return r;
 }
 
+/** ART I1: signal tower symbol in a ring – brass mast and lamp, a research-coloured ring pulses slowly from the lamp. */
+function signalSymbol(ctx, cx, cy, k, time) {
+  ctx.fillStyle = THEME.brass;
+  ctx.fillRect(cx - k * 0.18, cy - k * 0.35, k * 0.36, k * 1.25);
+  ctx.beginPath(); ctx.arc(cx, cy - k * 0.45, k * 0.42, 0, TAU); ctx.fill();
+  const ph = (time * 0.5) % 1;
+  const a = ctx.globalAlpha;
+  ctx.strokeStyle = THEME.research;
+  ctx.lineWidth = Math.max(1, k * 0.15);
+  ctx.globalAlpha = a * (1 - ph);
+  ctx.beginPath(); ctx.arc(cx, cy - k * 0.45, k * (0.6 + ph * 0.9), 0, TAU); ctx.stroke();
+  ctx.globalAlpha = a;
+}
+
+/** ART I1: service hall symbol in a ring – brass gear (turns while it works) with the mode sign in its hub. */
+function serviceSymbol(ctx, cx, cy, k, rot, mode) {
+  gear(ctx, cx, cy, k, 8, THEME.brass, rot);
+  ctx.fillStyle = THEME.role.node.fill;
+  ctx.beginPath(); ctx.arc(cx, cy, k * 0.55, 0, TAU); ctx.fill();
+  ctx.strokeStyle = THEME.steam;
+  ctx.lineWidth = Math.max(1, k * 0.16);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  if (mode === 'save') {
+    ctx.moveTo(cx, cy - k * 0.32); ctx.lineTo(cx, cy + k * 0.3);
+    ctx.moveTo(cx - k * 0.22, cy + k * 0.08); ctx.lineTo(cx, cy + k * 0.3); ctx.lineTo(cx + k * 0.22, cy + k * 0.08);
+  } else {
+    for (const ox of [-0.18, 0.14]) {
+      ctx.moveTo(cx + k * (ox - 0.1), cy - k * 0.25); ctx.lineTo(cx + k * (ox + 0.1), cy); ctx.lineTo(cx + k * (ox - 0.1), cy + k * 0.25);
+    }
+  }
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+
 export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = null) {
   const m = s * 0.1;
   const cx = x + s / 2;
@@ -799,50 +834,16 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
       ctx.beginPath(); ctx.arc(cx, cy, s * 0.06, 0, TAU); ctx.fill();
       break;
     }
-    case 'signal': {
-      // slim mast with a brass lamp; rings pulse slowly
-      ctx.fillStyle = THEME.steelDark;
-      ctx.beginPath(); ctx.arc(cx, cy + s * 0.2, s * 0.24, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
-      ctx.fillStyle = THEME.steel;
-      ctx.fillRect(cx - s * 0.05, y + s * 0.2, s * 0.1, s * 0.5);
-      ctx.fillStyle = THEME.brass;
-      ctx.beginPath(); ctx.arc(cx, y + s * 0.2, s * 0.11, 0, TAU); ctx.fill();
-      const ph = (time * 0.5) % 1;
-      ctx.strokeStyle = THEME.research;
-      ctx.lineWidth = s * 0.03;
-      ctx.globalAlpha *= 1 - ph;
-      ctx.beginPath(); ctx.arc(cx, y + s * 0.2, s * (0.14 + ph * 0.25), 0, TAU); ctx.stroke();
-      ctx.globalAlpha /= (1 - ph) || 1;
-      break;
-    }
+    case 'signal':
     case 'servicehall': {
-      // SL-014: hall with a pitched copper roof, a brass gear that turns while it maintains towers,
-      // and the mode sign on the roof: two chevrons = Schnellfeuer, arrow down = Sparbetrieb.
-      roundBox(ctx, x + m, y + s * 0.36, s - 2 * m, s * 0.54, R, THEME.steel, THEME.outline);
-      ctx.fillStyle = THEME.copperDark;
-      ctx.beginPath();
-      ctx.moveTo(x + m * 0.5, y + s * 0.4); ctx.lineTo(cx, y + s * 0.1); ctx.lineTo(x + s - m * 0.5, y + s * 0.4);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = THEME.outline; ctx.lineWidth = s * 0.03; ctx.stroke();
-      const rot = b && b.working ? time * 1.6 : 0;
-      gear(ctx, cx, y + s * 0.63, s * 0.18, 8, THEME.brass, rot);
-      ctx.fillStyle = THEME.steelDark;
-      ctx.beginPath(); ctx.arc(cx, y + s * 0.63, s * 0.07, 0, TAU); ctx.fill();
-      ctx.strokeStyle = THEME.steam;
-      ctx.lineWidth = s * 0.045;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      if ((b?.mode ?? 'rapid') === 'save') {
-        ctx.moveTo(cx, y + s * 0.19); ctx.lineTo(cx, y + s * 0.33);
-        ctx.moveTo(cx - s * 0.06, y + s * 0.27); ctx.lineTo(cx, y + s * 0.33); ctx.lineTo(cx + s * 0.06, y + s * 0.27);
-      } else {
-        for (const ox of [-0.05, 0.04]) {
-          ctx.moveTo(cx + s * (ox - 0.03), y + s * 0.2); ctx.lineTo(cx + s * (ox + 0.03), y + s * 0.26); ctx.lineTo(cx + s * (ox - 0.03), y + s * 0.32);
-        }
-      }
-      ctx.stroke();
-      ctx.lineCap = 'butt';
+      // ART I1: support nodes are rings too – their symbol in the middle, a small lamp on top (nodeview.js)
+      const look = b ? nodeNow : ICON_NODE;
+      const edge = snowEdge ? { color: snowEdge.color, width: snowEdge.width, snow: true }
+        : { color: THEME.edgeLight.color, width: THEME.role.node.ringW * s * THEME.edgeLight.width };
+      const symbol = type === 'signal'
+        ? (g, sx, sy, k) => signalSymbol(g, sx, sy, k, time)
+        : (g, sx, sy, k) => serviceSymbol(g, sx, sy, k, b && b.working ? time * 1.6 : 0, b?.mode ?? 'rapid');
+      drawRingNode(ctx, type, x, y, s, look, socketLamp, edge, symbol);
       break;
     }
     default:
@@ -2076,7 +2077,7 @@ export function createRenderer(canvas) {
       if (ring) {
         // ART I3: a carrier left or passed the depot in the last step (b.sent) – its lamp glows brighter for a moment
         if (b.sent > 0) depotFlares.set(b.id, now);
-        nodeNow = nodeLook(b, net.depotById.has(b.id), now, depotFlares.get(b.id));
+        nodeNow = nodeLook(b, d.depot ? net.depotById.has(b.id) : net.online(b), now, depotFlares.get(b.id));
       }
       // SL-020: soft ground shadow (round for towers and ring nodes), the HQ also gets a warm glow.
       ctx.globalAlpha = grow < 1 ? 0.4 : 1;

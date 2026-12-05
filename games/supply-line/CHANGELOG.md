@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.158.0 – 2026-12-05 · Signalturm und Wartungshalle als Netz-Knoten
+- **Alle Netz-Knoten sind Ringe (Art Bible I1):** Signalturm und Wartungshalle sehen jetzt aus wie Depot und Seilbahn: ein Messing-Ring mit ihrem Zeichen in der Mitte (Mast mit Funkring, Zahnrad mit Betriebsart) und einer kleinen Lampe oben. Die Lampe brennt, solange das Netz sie erreicht.
+- Die Betriebsart der Wartungshalle (Schnellfeuer ›› oder Sparbetrieb ↓) steht weiter gut lesbar in der Mitte des Zahnrads.
+
 ## v0.157.0 – 2026-12-05 · Werkhallen, Rohstoff-Platten und Kettenfarben
 - **Jede Rolle hat ihre Form (Art Bible I1):** Verarbeitung (Werkstatt, Schmelze, Gießerei, Raffinerie, Säurewerk, Flakwerk, Wickelei) ist jetzt eine flache Werkhalle mit Sheddach und Schornstein rechts, das Merkmal (Amboss, Glut, Gussform, Tank, Kolben, Granatring, Spule) sitzt auf der Front. Rohstoffe (Sägewerk, Minen, Zeche, Pumpe, Saline, Gasbohrung) stehen auf einer flachen Platte, das Feld-Muster bleibt am Rand sichtbar. Netz = Ring, Verarbeitung = Halle, Rohstoff = Platte, Turm = Sockel: Du erkennst die Rolle am Umriss.
 - **Kettenfarbe (I2):** Jede Kette hat eine Farbe wie eine Linie im Liniennetz – A Bolzen hell, B Eisen grau, C Brandöl orange, D Funke blau, E Säure grün, F Schrapnell oliv. Die Sheddach-Zähne einer Halle, das Band unter einer Rohstoff-Platte und ein Punkt unten links am Turmsockel zeigen, was zusammengehört. Dient ein Gebäude mehreren Ketten (Schmelze für Mörser und Flak), teilt sich die Farbe. Es zählen nur Ketten, die die Karte anbietet.
