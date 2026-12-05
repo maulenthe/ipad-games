@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.171.0 – 2026-12-05 · Nordlager: Flieger lassen das HQ links liegen
+- **Luftweg im Nordlager:** Flieger und Luftschiffe kommen wie die Läufer am Vorposten vorbei, die Gasse hinunter. Am Ende der Gasse fliegen sie gerade zum Westtor. Die lange Schleife um das HQ sehen sie nie. Die gestrichelte Linie zeigt ihren Weg.
+- **Das Lager zieht um – auch die Flak:** Die Flak gehört an die Gasse beim Vorposten. Dort liegen das Eisen und das Gas. Eine Flak am Eingang oder am HQ trifft die Luft kaum.
+- Die Lernkarte „Kette F und Flak“ sagt jetzt, wo die Flieger fliegen und wo die Flak hingehört.
+- Wellen und Lebenspunkte bleiben gleich.
+
 ## v0.170.0 – 2026-12-05 · Eisgang: Flieger folgen dem Fluss
 - **Luftweg im Eisgang:** Flieger und Luftschiffe kommen von Osten und fliegen dann den Fluss hinunter bis hinter die Südbrücke. Erst dort drehen sie zum Tor. Die gestrichelte Linie zeigt ihren Weg. Türme in der Schleife westlich vom HQ treffen sie nicht mehr: Die Flak gehört an das Ufer, neben das Eis.
 - **Gas und Flieger am selben Ufer:** Die Gasbohrung steht am Eis, die Flieger fliegen über dem Eis. Nach dem Eisgang braucht die Flak am Ufer das Eisen von der Nordbrücke.

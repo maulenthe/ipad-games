@@ -66,9 +66,10 @@ test('bots: „Netz“ is a trade-off – it saves the links on Vorposten, but c
   const splitNet = playBot(allNet(SPLIT_V), vor);
   // CEO 05.12. ranks + Verbund: here both end at 17 ♥ – „Netz“ must not help without links in danger.
   assert.ok(splitNet.phase === 'lost' || splitNet.lives <= split.lives, `split: ${split.lives} → ${splitNet.phase} ${splitNet.lives} ♥`);
+  // Nordlager (Luftweg 05.12., v0.171.0): with the flak on column 25 the camp bot no longer pays for „Netz“ (measured
+  // 18 → 20 ♥, the old entry-flak plan 10 → 14 ♥). Here it only must not break the match; Vorposten above shows the cost.
   const nord = { mapId: 'nordlager', rules: 'campaign', spend: true, retire: true };
   const east = playBot(EAST_N, nord);
   const eastNet = playBot(allNet(EAST_N), nord);
-  // CEO 05.12. ranks + Verbund: the cost shrank from 5+ to 2 ♥ (20 → 18).
-  assert.ok(eastNet.lives < east.lives, `Nordlager: ${east.lives} → ${eastNet.lives} ♥`);
+  assert.equal(eastNet.phase, 'won', `Nordlager: ${east.lives} → ${eastNet.phase} ${eastNet.lives} ♥`);
 });

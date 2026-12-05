@@ -14,7 +14,7 @@ import { ICE_G, CABLE_G, VALLEY_G } from './bots-glacier.js';
 import { MIDDLE_H, ALL_H } from './bots-hafen.js';
 import { BRIDGE_P, ALONE_P, CORNER_P } from './bots-polar.js';
 import { SPLIT_V, LINK_V } from './bots-vor.js';
-import { EAST_N, LINK_N } from './bots-nord.js';
+import { EAST_N, LINK_N, CORNER_N } from './bots-nord.js';
 import { MAIN_A } from './bots-ausg.js';
 
 if (process.env.BOND_PER) CONFIG.bonds.per = Number(process.env.BOND_PER);
@@ -43,7 +43,7 @@ const ROWS = [
   ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'cable', CABLE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
   ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 } })],
-  ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })],
+  ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })], ['nordlager', 'noflak', bare(EAST_N), c('nordlager', { retire: true })], ['nordlager', 'corner', CORNER_N, c('nordlager', { retire: true })],
   ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'alone', ALONE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],
 ];
 

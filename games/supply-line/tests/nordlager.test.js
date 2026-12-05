@@ -14,7 +14,7 @@ import { mapFields } from '../src/sim/fields.js';
 import { waveGroups } from '../src/sim/waves.js';
 import { EN } from '../src/lang/en.js';
 import { playBot } from './helpers.js';
-import { PASSIVE_N, EAST_N, LINK_N, HOME_N } from './bots-nord.js';
+import { PASSIVE_N, EAST_N, LINK_N, HOME_N, CORNER_N } from './bots-nord.js';
 
 const ID = 'nordlager';
 const camp = () => {
@@ -91,4 +91,26 @@ test('bots: passive and „stay at home“ lose; moving the camp wins (20–30 m
   const easy = playBot(EAST_N, { ...opts, difficulty: 'easy' });
   assert.equal(easy.phase, 'won');
   t.diagnostic(`Umzug ${east.lives} ♥ ${(east.time / 60).toFixed(1)} Min. · Kette W${link.wave}, ${link.stats.cuts} Schnitte · Daheim W${home.wave} · Leicht ${easy.lives} ♥`);
+});
+
+test('Luftweg: flyers pass the Vorposten on column 25 and skip the HQ loop; the flak belongs at that lane', (t) => {
+  const map = getMap(ID);
+  const pts = CONFIG.maps[ID].airway;
+  const path = CONFIG.maps[ID].path;
+  assert.ok(map.air, 'the map has an air route');
+  assert.deepEqual(pts.slice(0, 5), path.slice(0, 5), 'the same way as the ground down to the end of column 25');
+  assert.deepEqual(pts.at(-1), path.at(-1), 'it ends at the west gate');
+  assert.ok(map.air.len < map.routes[0].len * 0.8, `short cut: ${map.air.len.toFixed(0)} vs ${map.routes[0].len.toFixed(0)} tiles`);
+  const opts = { mapId: ID, rules: 'campaign', spend: true, retire: true };
+  const lane = playBot(EAST_N, opts);
+  assert.equal(lane.phase, 'won');
+  assert.ok((lane.stats.killsBy.flak ?? 0) >= 5, `flak kills ${lane.stats.killsBy.flak}`);
+  const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+  const gone = new Set(EAST_N.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
+  const bare = playBot(EAST_N.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`))), opts);
+  assert.ok(bare.phase === 'lost' || lane.lives - bare.lives >= 6, `with flak ${lane.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
+  // The flak plan from before the Luftweg (both at the entry on row 4) is left behind once the air turns down column 25.
+  const corner = playBot(CORNER_N, opts);
+  assert.ok(corner.phase === 'lost' || lane.lives - corner.lives >= 6, `entry: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
+  t.diagnostic(`Luftweg: Flak an der Gasse ${lane.lives} ♥ (${lane.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · Flak am Eingang ${corner.phase} ${corner.lives} ♥`);
 });

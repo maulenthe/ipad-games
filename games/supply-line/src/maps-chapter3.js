@@ -234,6 +234,10 @@ export const CHAPTER_3 = {
     // Enemies enter in the north-east, pass the Vorposten on one lane (column 25), then wind around the HQ (row 18,
     // column 14, row 9, column 5): the long part of the path lies at the HQ, the big fields at the Vorposten.
     path: [[41, 1], [36, 1], [36, 4], [25, 4], [25, 18], [14, 18], [14, 9], [5, 9], [5, 22], [-1, 22]],
+    // Luftweg (CEO-Ja 05.12.): flyers and airships pass the Vorposten on column 25 like the ground, then cut straight
+    // to the west gate – the long loop around the HQ never sees them. The flak moves with the camp: on column 25
+    // (bots: flak at the Vorposten lane 18 ♥, at the entry 10 ♥, no flak 10 ♥).
+    airway: [[41, 1], [36, 1], [36, 4], [25, 4], [25, 18], [-1, 22]],
     hq: { col: 10, row: 11 },
     outpost: { col: 29, row: 10 },
     camera: { col: 18, row: 12 },
@@ -284,7 +288,7 @@ export const CHAPTER_3 = {
           title: 'Kette F und Flak', icon: 'flak',
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
           tipHead: 'So geht’s:',
-          tip: 'Gas versiegt nicht. Das Eisen für die Flak kommt bald nur noch vom Vorposten.',
+          tip: 'Flieger fliegen nicht um das HQ (gestrichelte Linie). Stelle die Flak an die Gasse beim Vorposten: Dort liegt das Eisen, und Gas versiegt nicht.',
         },
         {
           id: 'saboteur', opens: [], when: { after: 8 }, locked: 'Kommt nach Welle 8.',
@@ -480,7 +484,7 @@ export const CHAPTER_3_EN = {
       }, {
         locked: 'Comes after wave 2.', title: 'Chain F and flak',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'Gas never runs dry. Soon the iron for the flak comes only from the outpost.',
+        tipHead: 'How to:', tip: 'Flyers do not fly around the HQ (dashed line). Set the flak at the lane by the outpost: the iron lies there, and gas never runs dry.',
       }, {
         locked: 'Comes after wave 8.', title: 'Saboteurs',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. A violet ring shows which one first. Set towers at the crossing to target “Net”.',
