@@ -4,8 +4,10 @@
 
 // Biomes (ART.md "Art Bible 2.0" B): a biome changes only these rows – brass, copper, patina, signal red, all goods
 // and HUD colours stay the same in every chapter. Every map names its biome (CONFIG.maps.<id>.biome, default coal).
-// coal = chapter I exactly as before (CEO 04.12.: maps 1–5 without visible change, so no feature and the old patches).
-// feature: ground decoration on at most `share` of the empty tiles – contours (eng = steil) or snow drifts.
+// coal = chapter I with the old ground and patches; since ART B4 (Art 05.12.) „im Abendlicht“: warm tint in the network,
+// lamp pools, a cool tone outside and coal heaps (limit per map: Kohlental, the first match, stays calm with 4).
+// feature: ground decoration on at most `share` of the empty tiles – contours (eng = steil), snow drifts or heaps.
+// light.cool (B4): a tint of the ground outside the network (blend, opacity), drawn under the dusk.
 // light: Netzlicht (ART B, layer 3) – glow inside the network (additive), dusk outside, both with their opacity.
 // A2 (Art 04.12.): path L* 23–27 in every biome, edge = path + 6; glowA keeps the lit ground ≤ ground + 6 L*.
 // plan: campaign map plan (drawMapPlan) – ground, forest, field, water in the biome, path/HQ/gates as everywhere.
@@ -14,8 +16,14 @@ const BIOMES = {
   coal: {
     ground: '#1b211d', patch: ['rgba(127,191,154,0.02)', 'rgba(0,0,0,0.045)'], patchAlpha: 1, path: '#4a3a2a', pathEdge: '#5c4a36',
     terrain: { forest: ['#2b3f32', '#3b5a45'], water: ['#14262b', '#2b4a52'] },
-    feature: null,
-    light: { glow: '#ffd9a0', glowA: 0.03, dusk: '#0c0f0d', duskA: 0.30 },
+    // ART B4.5 Halden: flat hills on empty ground ≥ 2 tiles from the path, never next to each other.
+    feature: { kind: 'heaps', color: '#23262a', coal: '#3a3a3f', share: 0.06, size: [0.8, 1.2], dot: 0.08, gap: 3, hqFree: 4,
+      max: 8, limit: { kohlental: 4 } },
+    // ART B4.1–B4.3 (blend 'color' like winter: B4 asks soft-light @ 0.16, measured that leaves the ground grey,
+    // R − B +1): the lamp hue at the ground brightness inside, a cool tone outside, small warm pools under the lamps.
+    light: { glow: '#ffd9a0', glowA: 0.2, blend: 'color', dusk: '#0c0f0d', duskA: 0.30,
+      cool: { color: '#1c2a33', alpha: 0.10, blend: 'color' },
+      pool: { color: '#ffb870', alpha: 0.06, depot: 0.8, hq: 1.2 } },
     shadow: 'rgba(0,0,0,0.35)', smoke: '#f1ede4', plan: BASE_PLAN,
   },
   // Chapter II, sea side: slate, grass patches, wide contours (gentle hills), cool light.
@@ -102,6 +110,9 @@ export const THEME = {
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
   grid: 'rgba(232,239,233,0.06)',
+  // ART B4.4 Raster nur im Licht (all biomes): baked into the terrain @ out, raised to lit inside the network light,
+  // to build everywhere while a building is being placed (opacities of `color`).
+  gridLight: { color: '#e8efe9', out: 0.02, lit: 0.05, build: 0.06 },
   path: '#4a3a2a', // ART A2: the enemy path is a quiet dark lane (L* 23–27), never the brightest surface
   pathEdge: '#5c4a36',
   pathArrow: 'rgba(241,237,228,0.16)', // SL-028: quiet chevrons along the path (direction to the gate)

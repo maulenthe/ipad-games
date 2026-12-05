@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.168.0 – 2026-12-05 · Das Kohlerevier im Abendlicht
+- **Kapitel I ist warm:** In deinem Netz färbt das Licht den Boden warm (wie im Titelbild), ohne ihn heller zu machen. Außerhalb liegt eine kühle, bläuliche Dämmerung. So siehst du auf einen Blick, wie weit dein Netz reicht.
+- **Lampen-Pfützen:** Unter jedem verbundenen Depot und unter dem HQ liegt ein kleiner, warmer Lichtkreis.
+- **Raster nur im Licht:** Das Bau-Raster ist außerhalb des Netzes fast unsichtbar und im Netzlicht klar. Wählst du ein Gebäude zum Bauen, siehst du das Raster überall. Das gilt in allen Kapiteln.
+- **Halden:** Auf den Karten von Kapitel I liegen einige flache Kohlehalden, weit weg vom Pfad und vom HQ (Kohlental: höchstens 4). Sie sind nur Bild: Du kannst darauf bauen.
+
 ## v0.167.0 – 2026-12-05 · Das Hauptmenü zeigt dein Kapitel
 - **Ein warmes erstes Bild:** Das Hauptmenü steht jetzt auf dem Titelbild des Kapitels deiner nächsten Karte (läuft eine Partie: ihr Kapitel). Das Bild bewegt sich langsam, die Knöpfe liegen links auf einem dunklen Verlauf.
 - **„Weiterspielen“ zeigt die Karte:** Links im Knopf siehst du den Plan der laufenden Karte, daneben Name, Welle und Schwierigkeit.

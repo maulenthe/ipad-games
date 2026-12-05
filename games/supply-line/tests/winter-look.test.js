@@ -45,17 +45,18 @@ test('ART B3.1: no camouflage patches in chapters II and III; chapter I keeps it
   assert.equal(THEME.biomes.coal.patchAlpha, 1);
 });
 
-test('ART B3.3: only winter tints its light, has lamp pools, warm windows and a snow edge', () => {
+test('ART B3.3: winter tints its light, has lamp pools, warm windows and a snow edge (B4: coal tints and pools too)', () => {
   const w = THEME.biomes.winter;
   assert.equal(w.light.blend, 'color');
   assert.ok(w.light.pool.depot < w.light.pool.hq);
   assert.equal(w.factory.light, '#ffc87a');
   assert.ok(w.factory.glowMul > 1 && w.factory.lifeMul > 1);
   assert.ok(w.snowEdge.width === 2);
-  for (const name of ['coal', 'coast', 'mountain']) {
+  for (const name of ['coast', 'mountain']) {
     const b = THEME.biomes[name];
     assert.ok(!b.light.blend && !b.light.pool && !b.factory && !b.snowEdge, name);
   }
+  assert.ok(!THEME.biomes.coal.factory && !THEME.biomes.coal.snowEdge);
 });
 
 test('ART B3.4: the snowed-in train stands in a corner, 3 × 2 tiles, never a build field', () => {

@@ -18,7 +18,7 @@ test('THEME.biomes has coal, coast, mountain and winter with every row', () => {
   }
 });
 
-test('coal is chapter I exactly as before (maps 1–5 without visible change)', () => {
+test('coal keeps the chapter I ground, path, fields and plan (ART B4 adds only light and heaps)', () => {
   const c = THEME.biomes.coal;
   assert.equal(c.ground, THEME.ground);
   assert.equal(c.path, THEME.path);
@@ -27,7 +27,7 @@ test('coal is chapter I exactly as before (maps 1–5 without visible change)', 
   assert.deepEqual(c.terrain.water, THEME.terrain.water);
   assert.deepEqual(c.patch, [THEME.decor.patchLight, THEME.decor.patchDark]);
   assert.equal(c.patchAlpha, 1);
-  assert.equal(c.feature, null);
+  assert.equal(c.feature.kind, 'heaps');
   for (const k of ['ground', 'forest', 'field', 'water']) assert.equal(c.plan[k], THEME.plan[k]);
 });
 

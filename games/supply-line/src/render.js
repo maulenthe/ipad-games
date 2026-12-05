@@ -11,7 +11,7 @@ import { drawAirway } from './airview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag, drawFalls, airShadow } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
-import { THEME, biomeOf, hexAlpha } from './theme.js';
+import { THEME, biomeOf, hexAlpha, tint } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
@@ -1152,6 +1152,7 @@ function drawGroundPatches(g, map, T, unused, biome) {
 function drawBiomeFeature(g, map, T, unused, biome) {
   const f = biome.feature;
   if (!f) return;
+  if (f.kind === 'heaps') { drawHeaps(g, map, T, f, biome.shadow); return; }
   const free = (col, r) => {
     const t = map.terrainAt(col, r);
     return t === TERRAIN.ground || (t !== undefined && t !== TERRAIN.path && t !== TERRAIN.water && t !== TERRAIN.bridge && unused.has(TERRAIN_NAMES[t]));
@@ -1192,6 +1193,64 @@ function drawBiomeFeature(g, map, T, unused, biome) {
     }
   }
   g.lineCap = 'butt';
+}
+
+/**
+ * ART B4.5 Halden (chapter I): spoil heaps on empty ground at least 2 tiles from the path, `gap` tiles apart, at most
+ * `share` of the tiles and `limit[map.id] ?? max` per map. Pure choice in heapSpots (tested), drawing below.
+ */
+export function heapSpots(map, f) {
+  const ground = (c, r) => map.terrainAt(c, r) === TERRAIN.ground;
+  const cand = [];
+  for (let r = 2; r < map.rows - 2; r++) {
+    for (let col = 2; col < map.cols - 2; col++) {
+      const h = tileHash(col, r, 51);
+      if (h >= f.share) continue;
+      // keep the first build ring around the HQ free (a heap there reads as a blocked tile)
+      if (map.hq && Math.max(Math.abs(col - map.hq.col), Math.abs(r - map.hq.row)) <= f.hqFree) continue;
+      let ok = true;
+      for (let dr = -2; dr <= 2 && ok; dr++) {
+        for (let dc = -2; dc <= 2 && ok; dc++) {
+          const t = map.terrainAt(col + dc, r + dr);
+          if (t === TERRAIN.path || t === TERRAIN.bridge) ok = false;
+          else if (Math.abs(dc) <= 1 && Math.abs(dr) <= 1 && !ground(col + dc, r + dr)) ok = false;
+        }
+      }
+      if (ok) cand.push({ col, row: r, h });
+    }
+  }
+  cand.sort((a, b) => a.h - b.h);
+  const max = f.limit?.[map.id] ?? f.max;
+  const out = [];
+  for (const c of cand) {
+    if (out.length >= max) break;
+    if (out.some((o) => Math.max(Math.abs(o.col - c.col), Math.abs(o.row - c.row)) < f.gap)) continue;
+    out.push(c);
+  }
+  return out;
+}
+
+function drawHeaps(g, map, T, f, shadow) {
+  for (const { col, row } of heapSpots(map, f)) {
+    const d = f.size[0] + tileHash(col, row, 52) * (f.size[1] - f.size[0]);
+    const cx = (col + 0.5) * T;
+    const cy = (row + 0.5) * T;
+    const rx = (d / 2) * T;
+    const ry = rx * 0.62; // flat hill seen from above at a slight angle
+    g.fillStyle = shadow; // ART A: light from top left, shadow to the bottom right
+    g.beginPath(); g.ellipse(cx + T * 0.06, cy + T * 0.08, rx, ry, 0, 0, TAU); g.fill();
+    g.fillStyle = f.color;
+    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();
+    g.strokeStyle = THEME.edgeLight.color; // ART A2: hairline on the top-left contour – a hill, not a hole
+    g.lineWidth = 1;
+    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.7); g.stroke();
+    g.fillStyle = f.coal;
+    for (let i = 0; i < 3; i++) {
+      const a = tileHash(col, row, 53 + i) * TAU;
+      const k = 0.25 + tileHash(col, row, 56 + i) * 0.4;
+      g.beginPath(); g.arc(cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k, (f.dot / 2) * T, 0, TAU); g.fill();
+    }
+  }
 }
 
 /** Shore of a water tile: a shallow strip and a foam line on every side that touches land. */
@@ -1365,8 +1424,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
 
   drawSlopes(g, map.slopes ?? [], T);
 
-  // Blueprint grid
-  g.strokeStyle = THEME.grid;
+  // Blueprint grid – ART B4.4: quiet outside the network; netlight.js raises it inside the light and while building.
+  g.strokeStyle = tint(THEME.gridLight.color, THEME.gridLight.out);
   g.lineWidth = 1;
   g.beginPath();
   for (let col = 0; col <= map.cols; col++) { g.moveTo(col * T, 0); g.lineTo(col * T, H); }
@@ -2857,7 +2916,7 @@ export function createRenderer(canvas) {
     applyCamera(ctx, cam, dpr);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
-    netLight.draw(ctx, state, T, now, !!view.showNet);
+    netLight.draw(ctx, state, T, now, !!view.showNet, !!view.tool);
     const weather = view.weather !== false;
     drawBiomeLive(ctx, map, T, now, weather); // ART B2: surf, waves (Wetter An), lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1, weather); // ART B3.2: ice holes

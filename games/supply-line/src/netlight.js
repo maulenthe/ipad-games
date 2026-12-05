@@ -56,6 +56,9 @@ export function createNetLight() {
   let dusk = null;
   let glow = null;
   let pools = null; // ART B3.3: lamp pools under depots and HQ (winter), drawn additively
+  let cool = null; // ART B4.3: cool tone outside the network (chapter I), the dusk shape filled with light.cool
+  let gridKey = '';
+  let grid = null; // ART B4.4: Path2D of the grid lines, without edges at the enemy path
 
   function build(state, map, sources, biome) {
     const px = L.px;
@@ -94,6 +97,18 @@ export function createNetLight() {
     d.fillStyle = tint(THEME.mask, 1);
     clearPath(d, map, px);
     d.globalCompositeOperation = 'source-over';
+    // ART B4.3: the cool tone takes the dusk shape (outside the light, path and gates spared like the dusk).
+    if (biome.light.cool) {
+      if (!cool || cool.width !== w || cool.height !== h) { cool = document.createElement('canvas'); cool.width = w; cool.height = h; }
+      const k = cool.getContext('2d');
+      k.globalCompositeOperation = 'source-over';
+      k.clearRect(0, 0, w, h);
+      k.fillStyle = tint(biome.light.cool.color, 1);
+      k.fillRect(0, 0, w, h);
+      k.globalCompositeOperation = 'destination-in';
+      k.drawImage(dusk, 0, 0);
+      k.globalCompositeOperation = 'source-over';
+    }
     // Glow: the biome light, stronger towards the middle (drawn additively by the renderer).
     const g = glow.getContext('2d');
     g.clearRect(0, 0, w, h);
@@ -153,9 +168,71 @@ export function createNetLight() {
     p.globalCompositeOperation = 'source-over';
   }
 
-  /** Draws layer 3 in world units (camera transform set, T px per tile). netView: network view open (half dusk). */
-  function draw(ctx, state, T, now, netView) {
-    if (!netLightOn(state)) return;
+  /** Grid lines as one Path2D (world units), cached per map: every tile edge except edges at the enemy path. */
+  function gridPath(map, T) {
+    const k = `${map.id}|${T}`;
+    if (grid && gridKey === k) return grid;
+    const path = (c, r) => { const t = map.terrainAt(c, r); return t === TERRAIN.path; };
+    const p = new Path2D();
+    // Vertical edges: x = col, between tiles col − 1 and col; runs of free edges become one line.
+    for (let col = 0; col <= map.cols; col++) {
+      let start = -1;
+      for (let r = 0; r <= map.rows; r++) {
+        const free = r < map.rows && !path(col - 1, r) && !path(col, r);
+        if (free && start < 0) start = r;
+        if (!free && start >= 0) { p.moveTo(col * T, start * T); p.lineTo(col * T, r * T); start = -1; }
+      }
+    }
+    for (let r = 0; r <= map.rows; r++) {
+      let start = -1;
+      for (let col = 0; col <= map.cols; col++) {
+        const free = col < map.cols && !path(col, r - 1) && !path(col, r);
+        if (free && start < 0) start = col;
+        if (!free && start >= 0) { p.moveTo(start * T, r * T); p.lineTo(col * T, r * T); start = -1; }
+      }
+    }
+    grid = p;
+    gridKey = k;
+    return p;
+  }
+
+  /**
+   * ART B4.4 Raster nur im Licht: the terrain holds the grid @ out; this raises it to `lit` inside the lamp circles
+   * (clip to their union, `list`) or everywhere (list null). Opacity `target` reached over the baked line.
+   */
+  function drawGrid(ctx, map, T, list, target) {
+    const G = THEME.gridLight;
+    const a = 1 - (1 - target) / (1 - G.out);
+    if (a <= 0) return;
+    ctx.save();
+    if (list) {
+      ctx.beginPath();
+      let any = false;
+      for (const s of list) {
+        const R = (s.r - L.edge / 2) * T;
+        if (R <= 0) continue;
+        ctx.moveTo(s.x * T + R, s.y * T);
+        ctx.arc(s.x * T, s.y * T, R, 0, TAU);
+        any = true;
+      }
+      if (!any) { ctx.restore(); return; }
+      ctx.clip();
+    }
+    ctx.strokeStyle = tint(G.color, a);
+    ctx.lineWidth = 1;
+    ctx.stroke(gridPath(map, T));
+    ctx.restore();
+  }
+
+  /**
+   * Draws layer 3 in world units (camera transform set, T px per tile). netView: network view open (half dusk).
+   * building: a building is being placed – the grid shows everywhere (B4.4).
+   */
+  function draw(ctx, state, T, now, netView, building = false) {
+    if (!netLightOn(state)) {
+      drawGrid(ctx, getMap(state.mapId), T, null, building ? THEME.gridLight.build : THEME.gridLight.lit);
+      return;
+    }
     const map = getMap(state.mapId);
     const net = getNetwork(state);
     if (known !== state) {
@@ -181,7 +258,16 @@ export function createNetLight() {
     ctx.drawImage(glow, 0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     if (light.pool) ctx.drawImage(pools, 0, 0, W, H);
+    if (light.cool) {
+      // cool canvas holds the dusk alpha (duskA); scale it to the cool opacity
+      ctx.globalCompositeOperation = light.cool.blend ?? 'source-over';
+      ctx.globalAlpha = Math.min(1, light.cool.alpha / light.duskA) * (netView ? L.netViewShare : 1);
+      ctx.drawImage(cool, 0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
     ctx.globalCompositeOperation = 'source-over';
+    if (building) drawGrid(ctx, map, T, null, THEME.gridLight.build);
+    else drawGrid(ctx, map, T, list, THEME.gridLight.lit);
     ctx.globalAlpha = netView ? L.netViewShare : 1;
     ctx.drawImage(dusk, 0, 0, W, H);
     ctx.restore();
