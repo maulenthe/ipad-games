@@ -10,7 +10,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.151.0',
+  version: '0.152.0',
 };
 
 export const CONFIG = {
@@ -754,7 +754,8 @@ export const CONFIG = {
   // soon: shown in the tree but not researchable yet (content arrives with a later version).
   tech: {
     // Probe „Forschung mit Weiche“: FP for the 1st, 2nd and 3rd switch of a match (nodes with `pair`), see tech.js techCost.
-    switchCosts: [100, 220, 340],
+    // Weiche II (05.12.): a second switch per branch after either side of the first one; prices go on rising.
+    switchCosts: [100, 220, 340, 460, 580, 700],
     branches: [
       { id: 'industrie', name: 'Industrie' },
       { id: 'logistik', name: 'Logistik' },
@@ -785,6 +786,15 @@ export const CONFIG = {
       bigCarts: { branch: 'logistik', name: 'Lastkarren', cost: 100, requires: [], pair: 'fastCarts', probe: true, fx: { carry: 2, carrierSpeed: 0.8 }, desc: 'Ein Träger bringt 2 Güter je Fahrt, läuft aber 20 % langsamer.' },
       hardCore: { branch: 'feuerkraft', name: 'Hartkern', cost: 100, requires: [], pair: 'farSight', probe: true, fx: { damage: 1.2, ammo: 1.2 }, desc: 'Türme machen 20 % mehr Schaden und verbrauchen 20 % mehr Munition.' },
       farSight: { branch: 'feuerkraft', name: 'Weitblick', cost: 100, requires: [], pair: 'hardCore', probe: true, fx: { range: 0.5 }, desc: 'Alle Türme: Reichweite +0,5 Felder.' },
+      // Weiche II (05.12., „mehr spürbare Knoten je Ast“): `anyOf` – one of `requires` is enough (either side of the
+      // first switch). New effect keys: upgradeMul (tower upgrades), throughput (depots and HQ), radius (+ tiles, the
+      // research action bumps netRev), shots (spare shots per wave for an empty tower, waves.js).
+      workshop: { branch: 'industrie', name: 'Feldwerkstatt', cost: 100, requires: ['assembly', 'labWing'], anyOf: true, pair: 'piecework', probe: true, fx: { upgradeMul: 0.75 }, desc: 'Turm-Ausbau kostet 25 % weniger Gold.' },
+      piecework: { branch: 'industrie', name: 'Akkord', cost: 100, requires: ['assembly', 'labWing'], anyOf: true, pair: 'workshop', probe: true, fx: { speed: 1.3 }, desc: 'Alle Fabriken arbeiten 30 % schneller. Labore nicht.' },
+      bigHall: { branch: 'logistik', name: 'Umschlaghalle', cost: 100, requires: ['fastCarts', 'bigCarts'], anyOf: true, pair: 'farReach', probe: true, fx: { throughput: 1.4 }, desc: 'HQ und Depots: Durchsatz +40 %.' },
+      farReach: { branch: 'logistik', name: 'Fernversorgung', cost: 100, requires: ['fastCarts', 'bigCarts'], anyOf: true, pair: 'bigHall', probe: true, fx: { radius: 0.5 }, desc: 'HQ und Depots: Netzradius +0,5 Felder.' },
+      spareAmmo: { branch: 'feuerkraft', name: 'Notmunition', cost: 100, requires: ['hardCore', 'farSight'], anyOf: true, pair: 'drillYard', probe: true, fx: { shots: 6 }, desc: 'Ein leerer Turm schießt je Welle noch 6 Schuss ohne Nachschub.' },
+      drillYard: { branch: 'feuerkraft', name: 'Exerzierplatz', cost: 100, requires: ['hardCore', 'farSight'], anyOf: true, pair: 'spareAmmo', probe: true, fx: { damage: 1.15 }, desc: 'Alle Türme machen 15 % mehr Schaden.' },
     },
     effects: {
       doubleShiftSpeed: 1.25, // production speed factor

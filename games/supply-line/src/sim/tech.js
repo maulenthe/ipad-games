@@ -84,6 +84,22 @@ export function towerAccess(state, type) {
   return techAllowed(state, d.tech) ? 'research' : 'none';
 }
 
+/**
+ * Prerequisites of node id still missing in this match ([] = none). Weiche II (05.12.): a node with `anyOf` needs only
+ * one of its `requires` (either side of the first switch) – while none is researched, all of them are listed.
+ */
+export function missingReqs(state, id) {
+  const n = TECH.nodes[id];
+  const missing = n.requires.filter((r) => !hasTech(state, r));
+  return n.anyOf && missing.length < n.requires.length ? [] : missing;
+}
+
+/** Names of missing prerequisites as one text: „A, B“, or „A oder B“ for an `anyOf` node. */
+export function missingText(state, id, missing = missingReqs(state, id)) {
+  const names = missing.map((r) => TECH.nodes[r].name);
+  return TECH.nodes[id].anyOf ? names.join(` ${t('oder')} `) : names.join(', ');
+}
+
 /** Row of a node in the research tree (SL-027): 0 for roots, else one below its deepest predecessor. */
 export function techDepth(id) {
   const req = TECH.nodes[id].requires;
@@ -102,8 +118,8 @@ export function checkResearch(state, id) {
   if (n.soon) return { ok: false, reason: t('Kommt mit {v}', { v: n.soon }) };
   const other = closedBy(state, id);
   if (other) return { ok: false, reason: t('Weiche: Du hast „{name}“ gewählt', { name: TECH.nodes[other].name }) };
-  const missing = n.requires.filter((r) => !hasTech(state, r));
-  if (missing.length) return { ok: false, reason: t('Erforsche zuerst: {list}', { list: missing.map((r) => TECH.nodes[r].name).join(', ') }) };
+  const missing = missingReqs(state, id);
+  if (missing.length) return { ok: false, reason: t('Erforsche zuerst: {list}', { list: missingText(state, id, missing) }) };
   const cost = techCost(state, id);
   if (state.fp < cost) return { ok: false, reason: t('Nicht genug Forschungspunkte ({n} benötigt)', { n: cost }) };
   return { ok: true };
@@ -114,6 +130,7 @@ export function research(state, id) {
   if (!check.ok) return check;
   state.fp -= techCost(state, id);
   state.tech[id] = true;
+  if (TECH.nodes[id].fx?.radius) state.netRev = (state.netRev ?? 0) + 1; // Fernversorgung: the network reach changed
   return { ok: true };
 }
 

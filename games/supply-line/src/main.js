@@ -20,7 +20,7 @@ import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
 import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
-import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -885,6 +885,20 @@ function rate(b, which, g, nominal) {
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
+/** FP per minute from all labs, measured (null while measuring or without a lab). */
+function labRate() {
+  let sum = 0;
+  let any = false;
+  for (const b of state.buildings) {
+    if (b.type !== 'lab') continue;
+    const r = flow.perMinute(state, b, 'made', 'fp');
+    if (r === null) return null;
+    sum += r;
+    any = true;
+  }
+  return any ? Math.round(sum) : null;
+}
+
 function techModel() {
   const T = CONFIG.tech;
   const ids = Object.keys(T.nodes).filter((id) => techAllowed(state, id));
@@ -892,6 +906,7 @@ function techModel() {
   return {
     fp: Math.floor(state.fp),
     labs: state.buildings.filter((b) => b.type === 'lab').length, // SL-031: no lab → the panel shows the next step
+    fpRate: labRate(), // „Forschung vertiefen“ (05.12.): FP per minute of all labs – a second lab shows its worth
     done: ids.filter((id) => hasTech(state, id)).length,
     total: ids.length,
     branches: T.branches.map((br) => ({
@@ -906,11 +921,10 @@ function techModel() {
         if (hasTech(state, id)) st = 'done';
         else if (n.soon) st = 'soon';
         else if (closed) st = 'closed';
-        else if (!c.ok && n.requires.some((r) => !hasTech(state, r))) st = 'locked';
+        else if (!c.ok && missingReqs(state, id).length) st = 'locked'; // Weiche II: `anyOf` needs one side only
         else if (!c.ok) st = 'poor';
-        const missing = n.requires.filter((r) => !hasTech(state, r));
         let reason = '';
-        if (st === 'locked') reason = t('Erforsche zuerst: {list}.', { list: missing.map((r) => T.nodes[r].name).join(', ') });
+        if (st === 'locked') reason = t('Erforsche zuerst: {list}.', { list: missingText(state, id) });
         else if (st === 'poor') reason = state.fp < cost ? t('Dir fehlen {n} FP.', { n: Math.ceil(cost - state.fp) }) : c.reason;
         else if (st === 'soon') reason = t('Kommt mit {v}.', { v: n.soon });
         else if (st === 'closed') reason = `${c.reason}.`;
@@ -922,6 +936,7 @@ function techModel() {
           missing: st === 'poor' ? Math.max(0, Math.ceil(cost - state.fp)) : 0,
           // Probe „Forschung mit Weiche“: the other side of the switch and the effect before → after (techdelta.js).
           pair: n.pair && ids.includes(n.pair) ? n.pair : null,
+          anyOf: !!n.anyOf, // Weiche II: „Braucht: A oder B“
           delta: st === 'done' || st === 'closed' ? [] : techDelta(state, id),
         };
       }),

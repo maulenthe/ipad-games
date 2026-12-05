@@ -11,10 +11,11 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Sprint bis So 06.12. (CEO 04.12., 20:45):** Nachtplan in `FEEDBACK.md`: Störsender-Probe fertig, Lese-Last senken, dann **Kapitel III Karte 12** (eine Winter-Regel, sonst nur Bausteine auf `main`). Keine neue Probe, bis der CEO am 05.12., 08:45 über die offenen Proben entscheidet. Danach ausrollen und Karten 13–15.
 > **Offene Proben (warten auf Ja):** Saboteur (K9, CEO-Ja), Sappeur (K9), Störsender (K8), Veteranen-Ränge + Verbund (K8), Lebendiges Netz (alle Karten), Forschung mit Weiche (K10), Feindlicher Tross (K10), Kapitel III / Kette F / Flak mit Luftweg (K11 Frostsee), Eisgang (K12).
-> 1. ~~**SL-060 Kapitel III, Karte 12 „Eisgang“**~~ (v0.144.0, Probe: Das Eis bricht nach Welle 7). ~~**SL-061 Karte 13 „Gletscher“**~~ (v0.147.0, keine neue Regel, keine Probe). ~~**SL-062 Karte 14 „Nordlager“**~~ (v0.150.0, keine neue Regel: versiegende Felder + Vorposten + Saboteure). ~~**SL-063 Karte 15 „Polarnacht“**~~ (v0.151.0, Finale ohne neue Regel: zwei Fronten + Eisgang + Vorposten). **Kapitel III ist mit 5 Karten komplett.** Nächstes: nach dem Ja die Proben ausrollen (Punkt 3), sonst „Forschung vertiefen“ (FEEDBACK, Probe K10) oder Wetter (Säule 4).
+> 1. ~~**SL-060 Kapitel III, Karte 12 „Eisgang“**~~ (v0.144.0, Probe: Das Eis bricht nach Welle 7). ~~**SL-061 Karte 13 „Gletscher“**~~ (v0.147.0, keine neue Regel, keine Probe). ~~**SL-062 Karte 14 „Nordlager“**~~ (v0.150.0, keine neue Regel: versiegende Felder + Vorposten + Saboteure). ~~**SL-063 Karte 15 „Polarnacht“**~~ (v0.151.0, Finale ohne neue Regel: zwei Fronten + Eisgang + Vorposten). **Kapitel III ist mit 5 Karten komplett.** ~~Probe Forschung fertig machen~~ (v0.152.0: Weiche II je Ast auf K10). Nächstes: nach dem Ja die Proben ausrollen (Punkt 3).
 > 2. ~~Restliche Probe-Ansichten in die Ebenen von `render.js`~~ (v0.146.1: `view.layers` towers/carts/smoke/foes/marks, `probeLayers` in `main.js`).
 > 3. Nach dem Ja: Proben auf alle passenden Karten.
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
+> **Stand v0.152.0:** Weiche II (K10 Hafenfestung): 6 Knoten mit `anyOf` (eine Seite der ersten Weiche reicht, `missingReqs`/`missingText` in `sim/tech.js`), `switchCosts` bis 700. Neue fx-Schlüssel in der Forschung: `upgradeMul`, `throughput`, `radius` (Forschung erhöht `netRev`), `shots`. Kopf zeigt FP/min (`labRate` in `main.js`). Bot: 1 Labor = 2 Weichen, 2 Labore = 3, Hauptbot 16 ♥. Ausrollen auf alle Karten nach dem Ja. Keine Migration.
 > **Stand v0.151.0:** Karte 15 `polarnacht` (`maps-chapter3.js`): `fronts` (2 Tore) + `thaw: 8` + `outpost`, Fjord Zeilen 11–12, Brücke (27–28). Erz nur am Südufer (24,13), Kohle am HQ und klein im Südwesten. hp 0.8, Stern `maxGateLeak` 2. Bots `tests/bots-polar.js` (BRIDGE 14 ♥ 28 Min., ICE und ALONE verlieren W12, passiv W3). Keine Migration.
 > **Stand v0.150.0:** Karte 14 `nordlager` (`maps-chapter3.js`): `deplete` (Karte 8) + `outpost` (Karte 9) im Winter, Pfad am Vorposten Zeile 4 + Spalte 25, lange Schleife am HQ (Zeile 18, Spalte 14, Zeile 9, Spalte 5). hp 0.7. Bots `tests/bots-nord.js` (EAST 20 ♥ 23 Min. mit `retire`, LINK verliert W13 an Saboteuren, HOME W12, passiv W4). Stern ≤ 6 Depots. Keine Migration.
 
@@ -45,6 +46,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- Probe „Forschung mit Weiche“ Teil 2: zweite Weiche je Ast, Kosten bis 700 FP, FP/min im Kopf – v0.152.0
 - SL-063 Kapitel III, Karte 15 „Polarnacht“ (Finale): zwei Fronten am Fjord, Eisgang nach Welle 8, Vorposten, Brücken-Kette, Bots – v0.151.0
 - SLC-016 Endlos-HQ Stufe IV und V (Notreserve, zweiter Ausgang), Migration v30→v31 (Codex, #104) – v0.148.0
 - SL-061 Kapitel III, Karte 13 „Gletscher“: drei Wege ans Erz (Eis, Seilbahn, Tal mit Saboteuren), Flak, Gletscher-Ansicht, Bots – v0.147.0

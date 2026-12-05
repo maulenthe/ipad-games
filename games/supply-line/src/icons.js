@@ -314,6 +314,60 @@ const TECH = {
   },
 };
 
+// Weiche II (05.12.): the second switch of each branch.
+TECH.workshop = (ctx, s) => {
+  // a wrench over a tower base with a down arrow (cheaper upgrades)
+  ctx.beginPath(); ctx.arc(-s * 0.08, s * 0.14, s * 0.24, 0, TAU); ctx.fillStyle = THEME.steelLight; ctx.fill(); line(ctx, s * 0.04);
+  ctx.save(); ctx.translate(-s * 0.08, s * 0.14); ctx.rotate(-Math.PI / 4);
+  ctx.beginPath(); ctx.roundRect(-s * 0.04, -s * 0.3, s * 0.08, s * 0.44, s * 0.03); ctx.fillStyle = THEME.brass; ctx.fill(); line(ctx, s * 0.03);
+  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(s * 0.3, -s * 0.38); ctx.lineTo(s * 0.3, -s * 0.06);
+  ctx.strokeStyle = THEME.ok; ctx.lineWidth = s * 0.08; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(s * 0.16, -s * 0.1); ctx.lineTo(s * 0.44, -s * 0.1); ctx.lineTo(s * 0.3, s * 0.08); ctx.closePath();
+  ctx.fillStyle = THEME.ok; ctx.fill();
+};
+TECH.piecework = (ctx, s) => {
+  // two gears and a fast hand of a clock
+  gear(ctx, -s * 0.16, s * 0.12, s * 0.2, 8, THEME.steelLight);
+  gear(ctx, s * 0.18, s * 0.16, s * 0.14, 6, THEME.brass);
+  ctx.beginPath(); ctx.arc(s * 0.12, -s * 0.22, s * 0.16, 0, TAU); ctx.fillStyle = THEME.panel; ctx.fill(); line(ctx, s * 0.035);
+  ctx.beginPath(); ctx.moveTo(s * 0.12, -s * 0.22); ctx.lineTo(s * 0.22, -s * 0.3); ctx.strokeStyle = C.spark; ctx.lineWidth = s * 0.05; ctx.stroke();
+};
+TECH.bigHall = (ctx, s) => {
+  // a depot hub with three wide arrows out
+  hub(ctx, s * 0.8, 2);
+  ctx.strokeStyle = THEME.brass; ctx.lineWidth = s * 0.07;
+  for (const a of [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6]) {
+    ctx.beginPath(); ctx.moveTo(Math.cos(a) * s * 0.3, Math.sin(a) * s * 0.3); ctx.lineTo(Math.cos(a) * s * 0.44, Math.sin(a) * s * 0.44); ctx.stroke();
+  }
+};
+TECH.farReach = (ctx, s) => {
+  // a depot dot inside a solid and a wider dashed network ring
+  ctx.strokeStyle = THEME.steelLight; ctx.lineWidth = s * 0.04;
+  ctx.beginPath(); ctx.arc(0, 0, s * 0.2, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = THEME.brass; ctx.lineWidth = s * 0.06; ctx.setLineDash([s * 0.08, s * 0.06]);
+  ctx.beginPath(); ctx.arc(0, 0, s * 0.38, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  crate(ctx, 0, 0, s * 0.18, s * 0.18, THEME.goods.wood);
+};
+TECH.spareAmmo = (ctx, s) => {
+  // a small crate with a red cross and two bolts
+  crate(ctx, 0, s * 0.14, s * 0.46, s * 0.3, THEME.goods.wood);
+  ctx.fillStyle = THEME.danger;
+  ctx.fillRect(-s * 0.03, s * 0.04, s * 0.06, s * 0.2); ctx.fillRect(-s * 0.1, s * 0.11, s * 0.2, s * 0.06);
+  for (const x of [-s * 0.1, s * 0.1]) {
+    ctx.beginPath(); ctx.rect(x - s * 0.03, -s * 0.38, s * 0.06, s * 0.26); ctx.fillStyle = THEME.goods.bolts; ctx.fill(); line(ctx, s * 0.025);
+  }
+};
+TECH.drillYard = (ctx, s) => {
+  // a target: rings and a bolt in the centre
+  for (const [r, c] of [[0.38, THEME.steelLight], [0.26, THEME.danger], [0.13, THEME.steelLight]]) {
+    ctx.beginPath(); ctx.arc(0, 0, s * r, 0, TAU); ctx.fillStyle = c; ctx.fill(); line(ctx, s * 0.03);
+  }
+  ctx.save(); ctx.rotate(-Math.PI / 4);
+  ctx.beginPath(); ctx.rect(-s * 0.025, -s * 0.02, s * 0.05, s * 0.42); ctx.fillStyle = THEME.brass; ctx.fill(); line(ctx, s * 0.02);
+  ctx.restore();
+};
+
 DRAW.salt = (ctx, size) => drawAcidGoodIcon(ctx, 'salt', size);
 DRAW.acid = (ctx, size) => drawAcidGoodIcon(ctx, 'acid', size);
 TECH.chainE = (ctx, size) => drawAcidGoodIcon(ctx, 'acid', size);

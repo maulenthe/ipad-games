@@ -2225,7 +2225,10 @@ export function createUI(root, handlers) {
         },
       }, v.button.label);
       const reqLine = n.requires.length
-        ? el('span', { class: 'req' }, t('Braucht: '), ...n.requires.map((r) => el('em', { class: byId.get(r)?.state === 'done' ? 'met' : '' }, byId.get(r)?.name ?? r)))
+        ? el('span', { class: 'req' }, t('Braucht: '), ...n.requires.flatMap((r, i) => [
+          // Weiche II (05.12.): an `anyOf` node needs one side of the first switch – „A oder B“
+          i && n.anyOf ? `${t('oder')} ` : '',
+          el('em', { class: byId.get(r)?.state === 'done' ? 'met' : '' }, byId.get(r)?.name ?? r)]))
         : '';
       // Probe „Forschung mit Weiche“: before → after in numbers, and which node the switch closes.
       const delta = n.delta?.length
@@ -2248,7 +2251,9 @@ export function createUI(root, handlers) {
     openModal(
       el('div', { class: 'tech-head' }, el('h2', {}, t('Forschung')),
         el('span', { class: 'prog' }, t('{done}/{total} erforscht', { done: m.done, total: m.total })),
-        el('span', { class: 'fp' }, t('{n} FP', { n: m.fp }))),
+        el('span', { class: 'fp' }, t('{n} FP', { n: m.fp }),
+          // „Forschung vertiefen“ (05.12.): what the labs make – a second lab shows its worth here
+          m.fpRate ? el('small', {}, t(' · +{n}/min', { n: m.fpRate })) : '')),
       el('p', { class: 'muted' }, t('Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen.')),
       // SL-031: without a lab the panel shows the next step first (FP come only from labs).
       m.labs ? '' : el('div', { class: 'tnext' }, iconCanvas('lab', 30),

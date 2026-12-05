@@ -216,8 +216,10 @@ export const CHAPTER_2B = {
         { wave: 13, add: [['colossus', 1, 1, 24]] }, 14,
         { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
       ],
-      // Probe „Forschung mit Weiche“ (04.12.): three switches – one of two nodes per branch (CONFIG.tech.nodes `pair`).
-      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', 'assembly', 'labWing', 'fastCarts', 'bigCarts', 'hardCore', 'farSight'],
+      // Probe „Forschung mit Weiche“ (04.12.): one of two nodes per branch (CONFIG.tech.nodes `pair`); Weiche II (05.12.):
+      // a second switch per branch after either side of the first.
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', 'assembly', 'labWing', 'fastCarts', 'bigCarts', 'hardCore', 'farSight',
+        'workshop', 'piecework', 'bigHall', 'farReach', 'spareAmmo', 'drillYard'],
       challenge: { kind: 'maxGateLeak', n: 2 },
       learn: [
         {
@@ -231,9 +233,9 @@ export const CHAPTER_2B = {
           // Probe „Forschung mit Weiche“ (04.12.): the card comes with the first lab.
           id: 'switches', opens: [], when: { built: 'lab' }, locked: 'Kommt mit deinem ersten Labor.',
           title: 'Probe: Forschung mit Weiche', icon: 'lab',
-          text: 'Jeder Ast der Forschung hat eine Weiche: Du erforschst einen von zwei Knoten, der andere bleibt zu. Die Karte zeigt vorher, was sich ändert.',
+          text: 'Jeder Ast der Forschung hat zwei Weichen: Du erforschst einen von zwei Knoten, der andere bleibt zu. Die zweite Weiche eines Asts öffnet nach der ersten. Die Karte zeigt vorher, was sich ändert.',
           tipHead: 'So geht’s:',
-          tip: 'Die erste Weiche kostet 100 FP, die zweite 220, die dritte 340. Ein zweites Labor bringt dich schneller dorthin, nimmt deinen Türmen aber Munition.',
+          tip: 'Jede Weiche kostet mehr: 100, 220, 340 … bis 700 FP. Ein Labor reicht für zwei bis drei. Ein zweites Labor bringt dich weiter, nimmt deinen Türmen aber Munition.',
         },
         {
           // Probe „Feindlicher Tross“ (04.12.): the card comes before the first wagon (wave 4).
@@ -338,8 +340,8 @@ export const CHAPTER_2B_EN = {
         tipHead: 'How to:', tip: 'A tower between two fronts hits both. The south front needs a depot first. For the third star no gate may lose more than 2 ♥.',
       }, {
         locked: 'Comes with your first lab.', title: 'Trial: Research with a switch',
-        text: 'Each branch of research has a switch: you research one of two nodes, the other one stays closed. The card shows first what changes.',
-        tipHead: 'How to:', tip: 'The first switch costs 100 RP, the second 220, the third 340. A second lab gets you there sooner, but it takes ammo from your towers.',
+        text: 'Each branch of research has two switches: you research one of two nodes, the other one stays closed. The second switch of a branch opens after the first. The card shows first what changes.',
+        tipHead: 'How to:', tip: 'Each switch costs more: 100, 220, 340 … up to 700 RP. One lab is enough for two or three. A second lab gets you further, but it takes ammo from your towers.',
       }, {
         locked: 'Comes after wave 3.', title: 'Trial: Enemy supply',
         text: 'The enemy has supplies too. A slow supply wagon rides with some waves. It costs no ♥. If it gets through, the next wave has +10 % HP. If it falls, you get gold and 15 bolts in the HQ, and the next wave has −10 %.',

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.152.0 – 2026-12-05 · Probe „Forschung mit Weiche“: zweite Weiche je Ast
+- **Probe auf Karte 10 „Hafenfestung“** (`?probe=hafenfestung`): Jeder Forschungs-Ast hat jetzt **zwei Weichen**. Die zweite öffnet, sobald du eine Seite der ersten erforscht hast.
+- Neu: **Feldwerkstatt** (Turm-Ausbau 25 % billiger) oder **Akkord** (Fabriken 30 % schneller) · **Umschlaghalle** (Durchsatz +40 %) oder **Fernversorgung** (Netzradius +0,5 Felder) · **Notmunition** (leere Türme schießen je Welle noch 6 Schuss) oder **Exerzierplatz** (+15 % Schaden).
+- Jede Weiche kostet mehr: 100, 220, 340 … bis 700 FP. Mit einem Labor schaffst du zwei Weichen – **tief** in einem Ast oder **breit** in zwei Ästen. Ein zweites Labor bringt eine dritte Weiche, nimmt deinen Türmen aber Bolzen.
+- Die Forschung zeigt oben, wie viele FP pro Minute deine Labore machen. Die Karte zeigt „Braucht: A oder B“.
+
 ## v0.151.0 – 2026-12-05 · Karte 15 „Polarnacht“ – Finale Kapitel III
 - **Das Finale der Winterfront: Polarnacht.** Zwei Fronten mit zwei Toren, dazwischen ein gefrorener Fjord. Dein HQ steht am Nordufer, ein Vorposten am Südufer.
 - Kohle liegt am HQ, Erz nur am Südufer. Bis Welle 8 reichen zwei Depots über das Eis. **Danach bricht das Eis**, und nur die Brücke rechts vom HQ führt hinüber.

@@ -3,7 +3,7 @@
 // measured on a crossbow, a bolt workshop, a lab and a carrier. Pure view data: no DOM, no state change.
 import { CONFIG } from './config.js';
 import { t, LOCALE } from './i18n.js';
-import { talentMul, talentAdd } from './sim/talents.js';
+import { talentMul, talentAdd, upgradeCost } from './sim/talents.js';
 import { recipeTime, ammoUse } from './sim/tech.js';
 import { statsFor } from './sim/towers.js';
 
@@ -41,6 +41,23 @@ export function techDelta(state, id) {
   if (fx.ammo) {
     const a = ammoUse(state, bow.ammoPerShot);
     row(t('Bolzen je Schuss'), a, a * fx.ammo);
+  }
+  // Weiche II (05.12.): tower upgrade price, depot throughput and reach, spare shots.
+  if (fx.upgradeMul) {
+    const c = CONFIG.buildings.mortar.paths[0].tiers[0].cost;
+    row(t('Ausbau Mörser'), upgradeCost(state, c), upgradeCost(state, c) * fx.upgradeMul, ` ${t('Gold')}`);
+  }
+  if (fx.throughput) {
+    const v = CONFIG.buildings.depot.upgrades[0].throughput * talentMul(state, 'throughput');
+    row(t('Durchsatz Depot II'), v, v * fx.throughput, ` ${t('Güter/s')}`);
+  }
+  if (fx.radius) {
+    const r = CONFIG.buildings.depot.depot.radius + talentAdd(state, 'radius');
+    row(t('Netzradius Depot'), r, r + fx.radius, ` ${t('Felder')}`);
+  }
+  if (fx.shots) {
+    const n = talentAdd(state, 'shots');
+    row(t('Schuss ohne Nachschub'), n, n + fx.shots);
   }
   if (fx.range) {
     const r = bow.range + talentAdd(state, 'range');

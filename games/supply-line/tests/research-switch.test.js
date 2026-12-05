@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { techAllowed, checkResearch, closedBy, recipeTime, ammoUse, techCost } from '../src/sim/tech.js';
+import { techAllowed, checkResearch, closedBy, recipeTime, ammoUse, techCost, missingReqs } from '../src/sim/tech.js';
+import { netRadius } from '../src/sim/network.js';
+import { upgradeCost } from '../src/sim/talents.js';
 import { talentMul, talentAdd } from '../src/sim/talents.js';
 import { techDelta } from '../src/techdelta.js';
 import { hasTechIcon } from '../src/icons.js';
@@ -109,7 +111,7 @@ test('balance: one lab reaches one or two switches, not all three; the main bot 
 
 test('QA-Spaß 04.12.: the first switch is cheap, every further switch costs more (100 → 220 → 340 FP)', () => {
   const s = hafen();
-  assert.deepEqual(CONFIG.tech.switchCosts, [100, 220, 340]);
+  assert.deepEqual(CONFIG.tech.switchCosts, [100, 220, 340, 460, 580, 700]);
   for (const id of PROBE) assert.equal(techCost(s, id), 100, id);
   assert.equal(techCost(s, 'doubleShift'), CONFIG.tech.nodes.doubleShift.cost, 'other nodes keep their price');
   const fp = s.fp;
@@ -141,4 +143,82 @@ test('the switch keeps its own row below the branch (no predecessor, but no crow
   for (const id of PROBE) assert.equal(offeredDepth(id, N, offered), 1, id);
   assert.equal(offeredDepth('doubleShift', N, offered), 0);
   assert.equal(offeredDepth('depot2', N, offered), 0);
+});
+
+// Weiche II (05.12., „mehr spürbare Knoten je Ast“): a second switch per branch after either side of the first.
+const SECOND = { industrie: ['workshop', 'piecework'], logistik: ['bigHall', 'farReach'], feuerkraft: ['spareAmmo', 'drillYard'] };
+const FIRST = { industrie: ['assembly', 'labWing'], logistik: ['fastCarts', 'bigCarts'], feuerkraft: ['hardCore', 'farSight'] };
+
+test('Weiche II: a second switch per branch, on the probe map only, opened by either side of the first', () => {
+  const free = createState(1, 'kohlental', 'normal', 'free');
+  for (const [br, [a, b]] of Object.entries(SECOND)) {
+    for (const id of [a, b]) {
+      const n = CONFIG.tech.nodes[id];
+      assert.equal(n.branch, br);
+      assert.ok(n.anyOf && n.probe && n.fx && hasTechIcon(id), id);
+      assert.deepEqual(n.requires, FIRST[br]);
+      assert.equal(techAllowed(free, id), false, `${id} not in free play`);
+    }
+    assert.equal(CONFIG.tech.nodes[a].pair, b);
+    for (const side of FIRST[br]) {
+      const s = hafen();
+      const c = checkResearch(s, a);
+      assert.equal(c.ok, false);
+      assert.equal(c.reason, `Erforsche zuerst: ${FIRST[br].map((r) => CONFIG.tech.nodes[r].name).join(' oder ')}`);
+      assert.ok(applyAction(s, { type: 'research', node: side }).ok);
+      assert.deepEqual(missingReqs(s, a), [], `${side} opens ${a}`);
+      assert.ok(checkResearch(s, a).ok && checkResearch(s, b).ok);
+      assert.ok(applyAction(s, { type: 'research', node: b }).ok);
+      assert.equal(closedBy(s, a), b, 'the second switch closes its other side too');
+    }
+  }
+  assert.deepEqual(missingReqs(hafen(), 'reserve'), ['ammoEff'], 'old nodes still need all prerequisites');
+});
+
+test('Weiche II: the effects reach the rules and the tree shows before → after', () => {
+  const s = hafen();
+  const depot = s.buildings.find((b) => b.type === 'hq');
+  const r0 = netRadius(s, depot);
+  const rev = s.netRev;
+  s.tech.fastCarts = true;
+  assert.ok(applyAction(s, { type: 'research', node: 'farReach' }).ok);
+  assert.equal(netRadius(s, depot), r0 + 0.5, 'Fernversorgung: +0,5 tiles');
+  assert.ok(s.netRev > rev, 'the network is rebuilt with the new reach');
+  const t = hafen();
+  t.tech = { assembly: true, workshop: true };
+  assert.equal(upgradeCost(t, 40), 30, 'Feldwerkstatt: upgrades 25 % cheaper');
+  t.tech = { assembly: true, piecework: true };
+  assert.ok(Math.abs(recipeTime(t, { type: 'boltshop' }) - recipeTime(hafen(), { type: 'boltshop' }) / 1.2 / 1.3) < 1e-9);
+  assert.equal(recipeTime(t, { type: 'lab' }), recipeTime(hafen(), { type: 'lab' }), 'Akkord: labs keep their pace');
+  t.tech = { hardCore: true, spareAmmo: true };
+  assert.equal(talentAdd(t, 'shots'), 6);
+  t.tech = { fastCarts: true, bigHall: true };
+  assert.equal(talentMul(t, 'throughput'), 1.4);
+  const u = hafen();
+  assert.deepEqual(techDelta(u, 'workshop')[0], { label: 'Ausbau Mörser', before: '40 Gold', after: '30 Gold' });
+  assert.deepEqual(techDelta(u, 'farReach')[0], { label: 'Netzradius Depot', before: '3 Felder', after: '3,5 Felder' });
+  assert.deepEqual(techDelta(u, 'spareAmmo')[0], { label: 'Schuss ohne Nachschub', before: '0', after: '6' });
+  assert.equal(techDelta(u, 'bigHall')[0].label, 'Durchsatz Depot II');
+});
+
+test('Weiche II sits in the third row of its branch', async () => {
+  const { offeredDepth } = await import('../src/techview.js');
+  const offered = new Set(CONFIG.maps.hafenfestung.campaign.tech);
+  for (const ids of Object.values(SECOND)) for (const id of ids) assert.equal(offeredDepth(id, CONFIG.tech.nodes, offered), 2, id);
+});
+
+test('balance: one lab goes deep (two switches in one branch) or broad; a second lab reaches a third switch', async () => {
+  const { playBot } = await import('./helpers.js');
+  const { ALL_H } = await import('./bots-hafen.js');
+  const run = (extra, res) => playBot([...ALL_H, ...extra, ...res.map((n) => ['research', n])], { mapId: 'hafenfestung', rules: 'campaign', spend: true });
+  const ALL = [...PROBE, ...Object.values(SECOND).flat()];
+  const deep = run([], ['hardCore', 'drillYard', 'fastCarts', 'bigHall']);
+  assert.equal(deep.phase, 'won');
+  assert.ok(deep.lives >= 15, `${deep.lives} lives`);
+  assert.ok(deep.tech.drillYard, 'one lab reaches the second switch of one branch');
+  assert.equal(ALL.filter((id) => deep.tech[id]).length, 2);
+  const two = run([['lab', 18, 15]], ['labWing', 'fastCarts', 'hardCore', 'bigHall', 'drillYard']);
+  assert.equal(two.phase, 'won');
+  assert.ok(two.lives >= 15, `${two.lives} lives`);
+  assert.ok(ALL.filter((id) => two.tech[id]).length >= 3, 'a second lab is worth a further switch');
 });
