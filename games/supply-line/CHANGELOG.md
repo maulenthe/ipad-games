@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.159.1 – 2026-12-05 · Kein falscher Bau-Tipp bei neuen Gebäuden
+- Eine neue Wartungshalle (oder Werkstatt, Schmelze …) riet direkt nach dem Bau „Zu wenig Eisen: baue eine Schmelze“, obwohl eine Schmelze im Netz arbeitet. Arbeitet ein Hersteller des Guts im Netz, zeigt das Panel jetzt „Schmelze · … · unterwegs“. Den Bau-Tipp gibt es nur noch, wenn kein Hersteller arbeitet.
+
 ## v0.159.0 – 2026-12-05 · Ränge und Verbund auf allen Karten
 - **Türme mit Charakter in der ganzen Kampagne:** Auf allen 15 Karten sammeln Türme Ränge (I bis III nach 12, 30 und 60 besiegten Gegnern) und gleiche Türme nebeneinander bilden einen Verbund (schneller feuern, ein gemeinsames Magazin). Bisher gab es beides nur auf „Ausgeschöpft“.
 - **Kohlental bleibt eine ruhige erste Partie:** Die Ränge beginnen erst nach Welle 3, der Verbund nach Welle 6, je mit einer eigenen Lernkarte. Das Tutorial selbst zeigt keine neue Regel.

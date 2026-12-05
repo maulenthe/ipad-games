@@ -51,6 +51,12 @@ export function feedGood(state, b) {
   return goods[0];
 }
 
+/** True when a maker of good g is in the network and working right now. */
+function makerWorks(state, g) {
+  const net = getNetwork(state);
+  return state.buildings.some((s) => s.status === 'working' && def(s.type).recipe?.out?.[g] && net.online(s));
+}
+
 /** „Zu wenig Holz: baue ein Sägewerk“ for the maker of g (same words as fixAdvice in sim/supply.js). */
 function moreText(g) {
   const maker = makerOf(g);
@@ -127,7 +133,9 @@ export function feedCause(state, b) {
       return out;
     }
   }
-  if (route.src && hungry && !holds(route.src, good) && !d.tower) {
+  // QA 05.12. (Nordlager, new service hall): a maker of the good works in the network – its next unit comes. The build
+  // tip („Zu wenig Eisen: baue eine Schmelze“) only when no maker works (it stands, or there is none).
+  if (route.src && hungry && !holds(route.src, good) && !d.tower && !makerWorks(state, good)) {
     // Nobody in the network holds the good: the makers make too little (the lab waits behind the towers).
     // Before the busy node: a node with nothing to carry is not the cause.
     const more = moreText(good);

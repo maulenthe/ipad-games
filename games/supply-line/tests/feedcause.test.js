@@ -65,6 +65,22 @@ test('a sawmill that makes too little: „Zu wenig Holz“, the step builds one 
   assert.ok(f.route.pts.length >= 4);
 });
 
+test('QA 05.12.: a working sawmill with an empty output – the wood comes, no build tip', () => {
+  const s = createState(1);
+  const shop = place(s, 'boltshop');
+  const mill = place(s, 'sawmill');
+  mill.output.wood = 0;
+  mill.status = 'working';
+  shop.status = 'noInput';
+  const f = feedCause(s, shop);
+  assert.equal(f.kind, 'wait');
+  assert.match(f.row[1], /^Sägewerk · .* · unterwegs$/);
+  assert.equal(f.step, null);
+  assert.equal(f.act, null);
+  mill.status = 'ok'; // the sawmill does not work: now one more sawmill is the step
+  assert.equal(feedCause(s, shop).kind, 'short');
+});
+
 test('wood on the way: the source and „unterwegs“, no step', () => {
   const s = createState(1);
   const shop = place(s, 'boltshop');
