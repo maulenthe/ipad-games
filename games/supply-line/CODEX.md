@@ -93,7 +93,7 @@ Mauritz: „Den Endlos-Modus mit weiteren Upgrades und HQ-Stufen noch weiter aus
 Alles gilt **nur im Endlos-Spiel** (Kampagne bleibt unverändert). Eigene Module (`src/sim/endless.js`, `src/endless-ui.js`), Werte in `CONFIG.endless`. Jede Stufe ist ein Trade-off (teuer, hungriger), nie Pflicht. Lean: Bestehende Panels und Bauteile nutzen.
 - [x] **SLC-016 HQ-Stufen IV und V** (gemergt #104, v0.148.0). Ab Endlos-Welle 5 bzw. 15. Großer Sprung bei Radius und Durchsatz plus je ein sichtbarer Spezialeffekt (z. B. IV: Notreserve füllt leere Türme einmal je Welle; V: zweiter Ausgang = doppelte Träger-Starts). Vorschau mit Vorher/Nachher und „je Gold“ wie bei Türmen.
 - [x] **SLC-017 Meisterstufe für Türme** (SL-Lead, v0.179.0: „Meisterstück“). Je Ausbau-Pfad eine weitere Stufe im Endlos, deutlich stärker und deutlich hungriger (Munition ×2). Neues Aussehen am Turm.
-- [ ] **SLC-018 Wiederholbare Forschung.** 3 Knoten (z. B. Förderung, Träger-Tempo, Turmschaden), je Stufe +5 %, FP-Kosten steigen je Stufe. Zeigt Stufe und nächste Wirkung.
+- [x] **SLC-018 Wiederholbare Forschung** (SL-Lead, v0.181.0). 3 Knoten (z. B. Förderung, Träger-Tempo, Turmschaden), je Stufe +5 %, FP-Kosten steigen je Stufe. Zeigt Stufe und nächste Wirkung.
 - [x] **SLC-019 Meilenstein-Wahl** (SL-Lead, v0.180.0). Alle 10 Endlos-Wellen: 1 von 3 Boni (z. B. „+1 Leben je 5 Wellen“, „Depots −20 %“, „Bosse geben FP“), jeder mit Nachteil oder Gegenwert. Auswahl als Karte wie die Modifikatoren.
 Balance: Der Balance-Agent misst jede Stufe (Endlos-Welle mit und ohne). Ziel: Ein guter Spieler kommt mit Endlos II etwa 10–15 Wellen weiter, nicht unbegrenzt.
 

@@ -2,6 +2,7 @@
 // whose card offers it; the panel of the second is open, zoom 1.6 on the pair.
 // node games/supply-line/tests/shot-master.mjs <out.png> [lang]
 // SHOT_MILESTONE=1: instead the milestone window of SLC-019 (offer after endless wave 10, one bonus taken before).
+// SHOT_TECH=1: instead the research tree with the repeatable nodes of SLC-018 (Förderung II, Turmschaden I, 900 FP).
 import { startServer } from '../../../scripts/serve.mjs';
 import { serialize } from '../src/sim/save-format.js';
 import { CONFIG } from '../src/config.js';
@@ -18,6 +19,10 @@ s.gold = 2000;
 if (process.env.SHOT_MILESTONE) {
   s.milestones = ['fieldHospital'];
   s.milestoneOffer = { wave: 10, ids: ['piecework', 'warBonds', 'bounty'] };
+}
+if (process.env.SHOT_TECH) {
+  s.techLevel = { output: 2, gunnery: 1 };
+  s.fp = 900;
 }
 const save = serialize(s);
 
@@ -45,6 +50,13 @@ try {
   await page.evaluate(([id, x, y]) => { const g = window.__game; g.cam.zoom = 1.6; g.cam.x = x; g.cam.y = y; g.select(id); },
     [process.env.SHOT_MILESTONE ? null : towers[1].id, (towers[0].col + towers[1].col + 1) / 2 * T, (towers[0].row + towers[1].row + 1) / 2 * T]);
   await page.waitForTimeout(800);
+  if (process.env.SHOT_TECH) {
+    await page.evaluate(() => { window.__game.select(null); document.querySelector('.tech-btn')?.click(); });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => [...document.querySelectorAll('.tnode')].find((x) => /Turmschaden|Gunnery/.test(x.textContent))?.click());
+    await page.waitForTimeout(400);
+  }
+  if (process.env.SHOT_TECH) console.log('repeat nodes', await page.evaluate(() => JSON.stringify({ view: innerHeight, panel: (({ top, bottom }) => [top, bottom])(document.querySelector('.ttree').closest('.panel, .modal, [class*=panel]')?.getBoundingClientRect() ?? {}), scroll: (() => { const p = document.querySelector('.ttree').closest('.panel, .modal, [class*=panel]'); return p ? [p.scrollHeight, p.clientHeight] : null; })(), nodes: [...document.querySelectorAll('.tnode.repeat')].map((x) => { const r = x.getBoundingClientRect(); return [x.textContent, Math.round(r.left), Math.round(r.top), Math.round(r.bottom)]; }), detail: (({ top, bottom }) => [Math.round(top), Math.round(bottom)])(document.querySelector('.tdetail').getBoundingClientRect()) })));
   await page.screenshot({ path: out });
   console.log(`wave ${s.wave} (endless ${s.wave - waveCount(s)}), ${s.phase}, master @${towers[0].col},${towers[0].row}, open @${towers[1].col},${towers[1].row}, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 } finally {

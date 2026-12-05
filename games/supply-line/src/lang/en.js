@@ -81,6 +81,9 @@ export const EN = {
         farReach: { name: 'Long reach', desc: 'HQ and depots: network radius +0.5 tiles.' },
         spareAmmo: { name: 'Emergency rounds', desc: 'An empty tower still fires 6 shots per wave without supply.' },
         drillYard: { name: 'Drill yard', desc: 'All towers deal 15 % more damage.' },
+        output: { name: 'Output', desc: 'All works run 5 % faster. Every level counts again.' },
+        haulage: { name: 'Haulage', desc: 'Carriers walk 5 % faster, HQ and depots move 5 % more. Every level counts again.' },
+        gunnery: { name: 'Gunnery', desc: 'All towers deal 5 % more damage. Every level counts again.' },
       },
     },
     commander: {
@@ -429,6 +432,7 @@ export const EN = {
     'Zurück zum Spiel': 'Back to the game',
     'Erforscht ✓': 'Researched ✓',
     'Erforschen · {n} FP': 'Research · {n} RP',
+    'Stufe {l} · {n} FP': 'Level {l} · {n} RP',
     'Noch {n} FP': '{n} RP to go',
     'Nicht möglich': 'Not possible',
     '🔒 Gesperrt': '🔒 Locked',

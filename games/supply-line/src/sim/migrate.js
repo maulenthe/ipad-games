@@ -11,6 +11,8 @@ import { stepChallenge } from './challenge.js';
 const STEPS = {
   // v32 -> v33: SLC-019 endless milestones. Old matches have none taken and none open.
   32: (s) => { s.milestones ??= []; s.milestoneOffer ??= null; return s; },
+  // v33 -> v34: SLC-018 repeatable research. Old matches have no levels.
+  33: (s) => { s.techLevel ??= {}; return s; },
   // v31 -> v32: SLC-022 Scheibe 3 – start deliveries as kits (free builds). Old matches have none.
   31: (s) => { s.kits ??= {}; return s; },
   // v30 -> v31: old matches have no HQ stage above III.

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.181.0 – 2026-12-05 · Endlos II: Wiederholbare Forschung
+- **Forschung ohne Ende:** Im Endlos hat jeder Ast der Forschung unten einen neuen Knoten mit Doppelring. Du kannst ihn immer wieder erforschen. Jede Stufe kostet etwa ein Drittel mehr FP (120, 162, 219 …).
+- **Förderung:** Alle Betriebe arbeiten 5 % schneller, je Stufe. **Umschlag:** Träger laufen 5 % schneller, HQ und Depots schlagen 5 % mehr um, je Stufe. **Turmschaden:** Alle Türme machen 5 % mehr Schaden, je Stufe.
+- Die Scheibe zeigt die erreichte Stufe, die Karte die nächste Wirkung vorher → nachher („Schaden Armbrust: 7,35 → 7,72“) und den Knopf „Stufe 2 · 162 FP“.
+- Deine FP verfallen im Endlos nicht mehr ungenutzt. Ein Mix aus Feuer und Nachschub bringt am meisten: In der Messung hält der Hauptbot 4 bis 12 Wellen länger.
+- Tippst du einen Knoten, bleibt seine Karte mit dem Knopf im Bild (auch auf 1180 × 820).
+
 ## v0.180.0 – 2026-12-05 · Endlos II: Meilenstein-Wahl
 - **Alle 10 Endlos-Wellen ein Meilenstein:** Nach Endlos-Welle 10, 20, 30 … hält das Spiel an und bietet dir 3 Vorteile. Du wählst einen. Jeder hat seinen Preis, beides steht auf der Karte (grün und rot).
 - **6 Vorteile:** Feldlazarett (+1 Leben nach jeder 5. Endlos-Welle, Gegner 5 % schneller), Normteile (Depots 40 % billiger, Bauphase 20 % kürzer), Kopfgeld (+80 FP je Boss, Bosse 30 % mehr LP), Akkord (Rohstoffe 25 % schneller, Depots 40 % teurer), Kriegsanleihe (+400 Gold sofort, Gold am Wellenende −30 %), Lange Schicht (Bauphase 50 % länger, Gold am Wellenende −25 %). Was du gewählt hast, kommt nicht noch einmal.

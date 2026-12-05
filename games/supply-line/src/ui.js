@@ -2425,7 +2425,7 @@ export function createUI(root, handlers) {
    * does and what it costs; the button there researches it (choice shows its effect first).
    */
   let techPick = null;
-  function openTech(picked = techPick, fresh = null) {
+  function openTech(picked = techPick, fresh = null, reveal = false) {
     const m = handlers.getTechModel();
     const all = m.branches.flatMap((br) => br.nodes);
     const byId = new Map(all.map((n) => [n.id, n]));
@@ -2457,11 +2457,12 @@ export function createUI(root, handlers) {
           // Clean-Pass 2026-12-03 (Art): one price line (brass = affordable, grey = not yet), none when researched.
           const v = techNodeView(n);
           const b = el('button', {
-            class: `tnode ${n.state}${n.id === picked ? ' picked' : ''}${n.id === fresh ? ' fresh' : ''}`,
+            class: `tnode ${n.state}${n.repeat ? ' repeat' : ''}${n.id === picked ? ' picked' : ''}${n.id === fresh ? ' fresh' : ''}`,
             'aria-label': `${n.name}: ${STATE_TAG[n.state]}`,
-            onclick: () => openTech(n.id),
+            onclick: () => openTech(n.id, null, true),
           },
-          el('span', { class: 'disc' }, c, n.state === 'locked' || n.state === 'soon' ? el('i', { class: 'lock' }, '🔒') : n.state === 'done' ? el('i', { class: 'tick' }, '✓') : ''),
+          el('span', { class: 'disc' }, c, n.state === 'locked' || n.state === 'soon' ? el('i', { class: 'lock' }, '🔒') : n.state === 'done' ? el('i', { class: 'tick' }, '✓') : '',
+            v.badge ? el('i', { class: 'lvl' }, v.badge) : ''), // SLC-018: level of a repeatable node
           el('b', {}, n.name),
           el('small', { class: v.footTone }, v.foot));
           nodeEls.set(n.id, b);
@@ -2498,7 +2499,7 @@ export function createUI(root, handlers) {
         onclick: () => {
           if (!v.button.ok) { if (n.reason) showToast(n.reason); return; }
           const err = handlers.onResearch(n.id);
-          if (err) showToast(err); else openTech(n.id, n.id);
+          if (err) showToast(err); else openTech(n.id, n.id, true);
         },
       }, v.button.label);
       const reqLine = n.requires.length
@@ -2550,6 +2551,8 @@ export function createUI(root, handlers) {
 
     // Lines need the laid-out positions: draw them once the modal is in the DOM.
     requestAnimationFrame(() => {
+      // SLC-018: the repeatable nodes add a row – after a tap the detail card (with its button) stays in view on 1180 × 820
+      if (reveal) detail.scrollIntoView?.({ block: 'nearest' });
       const box = tree.getBoundingClientRect();
       svg.setAttribute('width', box.width);
       svg.setAttribute('height', box.height);

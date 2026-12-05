@@ -14,6 +14,11 @@ export function hasTech(state, id) {
   return !!state.tech?.[id];
 }
 
+/** SLC-018: level of a repeatable node in this match (0 = not yet researched). */
+export function techLevel(state, id) {
+  return state.techLevel?.[id] ?? 0;
+}
+
 function canUnlockResearch(state) {
   return modMul(state, 'research') !== 0;
 }
@@ -21,6 +26,7 @@ function canUnlockResearch(state) {
 /** Is node id part of this match? Campaign maps offer only their own nodes (SL-021). */
 export function techAllowed(state, id) {
   if (!canUnlockResearch(state) && !hasTech(state, id)) return false;
+  if (TECH.nodes[id]?.repeat) return !!state.endless; // SLC-018: repeatable research only in endless mode
   const list = state.rules === 'campaign' ? CONFIG.maps[state.mapId]?.campaign?.tech : null;
   // Forschung mit Weiche (`probe` nodes, src/switches.js): only where a campaign map lists them (maps 2–15), never in
   // free play or endless.
@@ -40,6 +46,7 @@ export function closedBy(state, id) {
  */
 export function techCost(state, id) {
   const n = TECH.nodes[id];
+  if (n?.repeat) return Math.round(n.cost * TECH.repeatGrowth ** techLevel(state, id)); // SLC-018: each level costs more
   if (!n?.pair) return n?.cost ?? 0;
   const kits = hasTech(state, id) ? 0 : state.kits?.switch ?? 0;
   // SLC-022 Scheibe 3: Forschungsakte – a free Weiche. QA 05.12.: only where it can be researched now; a locked node
@@ -160,7 +167,8 @@ export function research(state, id) {
     state.kits.switch -= 1;
     if (!state.kits.switch) delete state.kits.switch;
   }
-  state.tech[id] = true;
+  if (TECH.nodes[id].repeat) (state.techLevel ??= {})[id] = techLevel(state, id) + 1; // SLC-018
+  else state.tech[id] = true;
   if (TECH.nodes[id].fx?.radius) state.netRev = (state.netRev ?? 0) + 1; // Fernversorgung: the network reach changed
   return { ok: true };
 }

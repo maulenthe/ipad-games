@@ -17,7 +17,7 @@ import { stepSabotage } from './sabotage.js';
 import { stepSappers } from './sapper.js';
 import { poolMagazines } from './bonds.js';
 
-export const SAVE_VERSION = 33;
+export const SAVE_VERSION = 34;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
@@ -49,6 +49,7 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     tech: {}, // researched nodes: { id: true }
     kits: {}, // SLC-022 Scheibe 3: free builds from the start delivery { type | 'switch': count } (sim/front.js)
     milestones: [], // SLC-019: endless bonuses taken (ids of CONFIG.milestones.pool), see sim/milestones.js
+    techLevel: {}, // SLC-018: levels of the repeatable research nodes (endless only), see sim/tech.js techLevel
     milestoneOffer: null, // SLC-019: { wave, ids } while the player picks one
     learned: {}, // opened learning stages on campaign maps: { id: true } (SL-022)
     challenge: { broken: false, wave: 0 }, // map challenge = third star (src/sim/challenge.js)

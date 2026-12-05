@@ -465,6 +465,9 @@ textarea {
 .tnode.ok .disc { border-color: var(--research); box-shadow: 0 0 0 3px var(--research-tint); animation: tnode-ready 1.8s ease-in-out infinite; }
 .tnode.locked .disc canvas, .tnode.soon .disc canvas { opacity: .4; filter: grayscale(.8); }
 .tnode.locked b, .tnode.soon b { color: var(--muted); }
+/* SLC-018 Wiederholbare Forschung (endless): a double ring says „again and again“, the level sits on the disc. */
+.tnode.repeat .disc { border-style: double; border-width: 5px; }
+.tnode.repeat .disc .lvl { background: var(--research); border-color: var(--research); color: var(--panel); }
 /* Probe „Forschung mit Weiche“: the two sides of a switch with „oder“ between them; the closed side fades. */
 .tor { align-self: center; margin: 0 -2px 30px; padding: 2px 7px; border-radius: 10px; border: 1.5px solid var(--brass); color: var(--brass);
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--panel); }

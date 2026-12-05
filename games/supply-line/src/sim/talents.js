@@ -23,6 +23,9 @@ export function talentMul(state, key) {
   if (t) for (const id in t) if (t[id] && C.nodes[id]?.[key] !== undefined) f *= C.nodes[id][key];
   const r = state.tech;
   if (r) for (const id in r) if (r[id] && TN[id]?.fx?.[key] !== undefined) f *= TN[id].fx[key];
+  // SLC-018 Wiederholbare Forschung: a repeatable node applies its factor once per level
+  const l = state.techLevel;
+  if (l) for (const id in l) if (l[id] > 0 && TN[id]?.fx?.[key] !== undefined) f *= TN[id].fx[key] ** l[id];
   return f;
 }
 

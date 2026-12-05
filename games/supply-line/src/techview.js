@@ -19,11 +19,14 @@ export function techNodeView(n) {
   let label;
   if (n.state === 'done') label = t('Erforscht ✓');
   else if (n.state === 'closed') label = t('Weiche: andere Wahl');
+  else if (n.state === 'ok' && n.repeat) label = t('Stufe {l} · {n} FP', { l: (n.level ?? 0) + 1, n: n.cost }); // SLC-018
   else if (n.state === 'ok') label = n.cost === 0 ? t('Erforschen · gratis') : t('Erforschen · {n} FP', { n: n.cost });
   else if (n.state === 'poor') label = n.missing > 0 ? t('Noch {n} FP', { n: n.missing }) : (n.reason || t('Nicht möglich')).replace(/\.$/, '');
   else if (n.state === 'locked') label = t('🔒 Gesperrt');
   else label = t('Bald');
-  return { foot, footTone, button: { label, ok: n.state === 'ok' } };
+  // SLC-018 Wiederholbare Forschung: the level as a badge on the disc (none before the first level)
+  const badge = n.repeat && n.level > 0 ? String(n.level) : '';
+  return { foot, footTone, badge, button: { label, ok: n.state === 'ok' } };
 }
 
 /** Depth of a node in the tree from the prerequisites this map offers (a given chain does not push a node down). */

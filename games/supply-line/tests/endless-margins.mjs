@@ -8,6 +8,7 @@ import { SUPPLY_ROWS } from './supply-margins.mjs';
 const only = process.argv[2]?.split(',');
 const max = Number(process.argv[3] ?? 60);
 const M = CONFIG.upgrades.master;
+const DEEP = (process.env.DEEP ?? 'output,haulage,gunnery').split(','); // SLC-018: repeatable nodes the bot buys
 // Experiments: DMG=2.5 sets the damage factor of every Meisterstück (tier 4 of every path).
 if (process.env.DMG) {
   for (const d of Object.values(CONFIG.buildings)) {
@@ -30,5 +31,6 @@ for (const [map, orders, opts] of SUPPLY_ROWS) {
   M.afterWave = after;
   const master = run(orders, opts);
   const miles = run(orders, { ...opts, milestone: CHAIN_FIRST });
-  console.log(`${map.padEnd(14)} alt ${String(old).padStart(4)}  Boden ${String(floored).padStart(4)}  + Meisterstück ${String(master).padStart(4)}  + Meilensteine ${String(miles).padStart(4)}`);
+  const deep = run(orders, { ...opts, milestone: CHAIN_FIRST, deep: DEEP });
+  console.log(`${map.padEnd(14)} alt ${String(old).padStart(4)}  Boden ${String(floored).padStart(4)}  + Meisterstück ${String(master).padStart(4)}  + Meilensteine ${String(miles).padStart(4)}  + Dauerforschung ${String(deep).padStart(4)}`);
 }

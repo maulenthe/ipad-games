@@ -314,6 +314,23 @@ const TECH = {
   },
 };
 
+// SLC-018 Wiederholbare Forschung: the motif of the branch, scaled down, under a green „+“ arrow that says „again“.
+function repeatMark(ctx, s) {
+  ctx.strokeStyle = THEME.ok; ctx.lineWidth = s * 0.07;
+  ctx.beginPath(); ctx.arc(s * 0.26, -s * 0.26, s * 0.13, Math.PI * 0.9, Math.PI * 2.4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(s * 0.4, -s * 0.08); ctx.lineTo(s * 0.44, -s * 0.24); ctx.lineTo(s * 0.3, -s * 0.18); ctx.closePath();
+  ctx.fillStyle = THEME.ok; ctx.fill();
+}
+function repeatOf(draw) {
+  return (ctx, s) => {
+    ctx.save(); ctx.translate(-s * 0.06, s * 0.06); ctx.scale(0.82, 0.82); draw(ctx, s); ctx.restore();
+    repeatMark(ctx, s);
+  };
+}
+TECH.output = repeatOf((ctx, s) => TECH.doubleShift(ctx, s));
+TECH.haulage = repeatOf((ctx, s) => TECH.fastCarts(ctx, s));
+TECH.gunnery = repeatOf((ctx, s) => TECH.hardCore(ctx, s));
+
 // Weiche II (05.12.): the second switch of each branch.
 TECH.workshop = (ctx, s) => {
   // a wrench over a tower base with a down arrow (cheaper upgrades)

@@ -26,7 +26,7 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null } = {}) {
   const s = createState(seed, mapId, difficulty, rules, talents, modifiers);
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
@@ -110,6 +110,11 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
     }
     // SLC-019: milestone = (state) => id picks from an open endless offer (null: the offer stays open, nothing changes)
     if (milestone && s.milestoneOffer) applyAction(s, { type: 'milestone', id: milestone(s) });
+    // SLC-018: deep = [node, …] – in endless mode research the cheapest of these repeatable nodes as soon as FP allow
+    if (deep && s.endless && s.phase !== 'won') {
+      const id = deep.reduce((a, b) => (techCost(s, b) < techCost(s, a) ? b : a));
+      if (s.fp >= techCost(s, id)) applyAction(s, { type: 'research', node: id });
+    }
     step(s, DT);
     if (onWave && s.phase !== 'wave' && s.wave !== lastWave) { lastWave = s.wave; onWave(s, next); }
     if (endless && s.phase === 'won' && s.wave < untilWave) applyAction(s, { type: 'endless' });

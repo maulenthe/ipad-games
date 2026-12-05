@@ -22,7 +22,7 @@ import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
 import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
-import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf, planHasNetFoes, nextNetWave } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -937,6 +937,9 @@ function techModel() {
   const T = CONFIG.tech;
   const ids = Object.keys(T.nodes).filter((id) => techAllowed(state, id));
   const offered = new Set(ids);
+  // SLC-018: repeatable nodes sit one row below the deepest node of the tree and never count as „erforscht“
+  const once = ids.filter((id) => !T.nodes[id].repeat);
+  const deepest = Math.max(0, ...once.map((id) => offeredDepth(id, T.nodes, offered)));
   return {
     fp: Math.floor(state.fp),
     labs: state.buildings.filter((b) => b.type === 'lab').length, // SL-031: no lab → the panel shows the next step
@@ -944,8 +947,8 @@ function techModel() {
     fpRate: labRate(), // „Forschung vertiefen“ (05.12.): FP per minute of all labs – a second lab shows its worth
     // QA-Spaß 05.12.: the price ladder with time – plan „deep or wide“ before the first switch
     ladder: ladderText(switchLadder(state), Math.floor(state.fp), labRate()),
-    done: ids.filter((id) => hasTech(state, id)).length,
-    total: ids.length,
+    done: once.filter((id) => hasTech(state, id)).length,
+    total: once.length,
     branches: T.branches.map((br) => ({
       id: br.id,
       name: br.name,
@@ -968,7 +971,8 @@ function techModel() {
         return {
           id, name: n.name, desc: n.desc, cost, state: st, reason,
           // Clean-Pass 2026-12-03 (Art): depth from the offered prerequisites – a node never floats below a gap without a line.
-          depth: offeredDepth(id, T.nodes, offered), requires: n.requires.filter((r) => ids.includes(r)),
+          depth: n.repeat ? deepest + 1 : offeredDepth(id, T.nodes, offered), requires: n.requires.filter((r) => ids.includes(r)),
+          repeat: !!n.repeat, level: n.repeat ? techLevel(state, id) : 0, // SLC-018 Wiederholbare Forschung
           // FP still missing (poor) – shown as "noch 40 FP" on the node
           missing: st === 'poor' ? Math.max(0, Math.ceil(cost - state.fp)) : 0,
           // Probe „Forschung mit Weiche“: the other side of the switch and the effect before → after (techdelta.js).

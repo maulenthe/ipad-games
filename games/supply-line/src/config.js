@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.180.0',
+  version: '0.181.0',
 };
 
 export const CONFIG = {
@@ -851,12 +851,19 @@ export const CONFIG = {
       farReach: { branch: 'logistik', name: 'Fernversorgung', cost: 100, requires: ['fastCarts', 'bigCarts'], anyOf: true, pair: 'bigHall', probe: true, fx: { radius: 0.5 }, desc: 'HQ und Depots: Netzradius +0,5 Felder.' },
       spareAmmo: { branch: 'feuerkraft', name: 'Notmunition', cost: 100, requires: ['hardCore', 'farSight'], anyOf: true, pair: 'drillYard', probe: true, fx: { shots: 6 }, desc: 'Ein leerer Turm schießt je Welle noch 6 Schuss ohne Nachschub.' },
       drillYard: { branch: 'feuerkraft', name: 'Exerzierplatz', cost: 100, requires: ['hardCore', 'farSight'], anyOf: true, pair: 'spareAmmo', probe: true, fx: { damage: 1.15 }, desc: 'Alle Türme machen 15 % mehr Schaden.' },
+      // SLC-018 Wiederholbare Forschung (Endlos II): `repeat` nodes exist only in endless mode, one at the bottom of each
+      // branch. Every level applies `fx` once more (factor per level, talents.js talentMul); the price of the next level
+      // is cost × repeatGrowth^level (tech.js techCost). Levels live in state.techLevel.
+      output: { branch: 'industrie', name: 'Förderung', cost: 120, requires: [], repeat: true, fx: { speed: 1.05 }, desc: 'Alle Betriebe arbeiten 5 % schneller. Jede Stufe wirkt erneut.' },
+      haulage: { branch: 'logistik', name: 'Umschlag', cost: 120, requires: [], repeat: true, fx: { carrierSpeed: 1.05, throughput: 1.05 }, desc: 'Träger laufen 5 % schneller, HQ und Depots schlagen 5 % mehr um. Jede Stufe wirkt erneut.' },
+      gunnery: { branch: 'feuerkraft', name: 'Turmschaden', cost: 120, requires: [], repeat: true, fx: { damage: 1.05 }, desc: 'Alle Türme machen 5 % mehr Schaden. Jede Stufe wirkt erneut.' },
     },
     effects: {
       doubleShiftSpeed: 1.25, // production speed factor
       ammoSaving: 0.2, // share of ammo saved per shot
       reserveFactor: 1.5, // tower ammo capacity factor
     },
+    repeatGrowth: 1.35, // SLC-018: price factor per level of a repeatable node
   },
 
   // --- Kommandant mit Talentbaum (v1.1, VISION §0.3, CEO-Freigabe 2026-12-02) ---------------------
