@@ -8,6 +8,7 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 05.12.) **Wartungshalle und Depot sehen bei Zoom 0,75–1 fast gleich aus** (Nordlager, Vorposten, v0.158.0): gleicher Messing-Ring, gleiche Lampe. Nur das Zahnrad unterscheidet, und das Zeichen der Betriebsart (››) ist bei Zoom 1 etwa 4 px groß. – Zeichen der Betriebsart größer oder den Ring der Halle in der Farbe des Modus.
 - [ ] (CEO, 05.12.) **Polarnacht: Die Wellen-Vorschau (rechts, 300 × 280 px) deckt in der Bauphase Brücke und Südfront zu** (v0.158.0, Welle 12, 1180 × 820). – Vorschau eingeklappt starten, wenn die Karte rechts Bauplätze hat, oder an den Rand der Bauleiste rücken.
 - [ ] (QA, 05.12.) **Vorposten: Die Zeile „Saboteure in Welle 11 · Ein Turm an ihrem Ziel stoppt sie.“ nennt die Zielwahl „Netz“ nicht** (v0.154.0, Bauphase vor Welle 11). Die Lernkarte nennt sie. – Halbsatz „Ziel „Netz““ an die Zeile hängen.
 - [ ] (QA, 05.12.) **Polarnacht: Der Bau-Tipp „Depot: Extends the network by 3 tiles“ liegt über dem Schild „South gate“ und „10 tower spots“** (Englisch, 1180 × 820, Bauphase nach Welle 9, Depot-Werkzeug aktiv, v0.154.0). – Tipp über der Bauleiste halten und Karten-Schilder darunter ausblenden.
