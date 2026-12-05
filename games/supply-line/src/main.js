@@ -43,6 +43,7 @@ import { drawFactories, puffsAlive } from './factoryglow.js';
 import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss, bossBar } from './boss.js';
+import { bossRoutes, bossPointers, clearOfSigns } from './bossview.js';
 import { applyTheme } from './theme.js';
 import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
@@ -1663,6 +1664,7 @@ function bossEntrance(boss) {
   if (bossSeen.st !== state) bossSeen = { st: state, ids: new Set() };
   if (bossSeen.ids.has(boss.id)) return;
   bossSeen.ids.add(boss.id);
+  if (bossSeen.vig !== state.wave) { bossSeen.vig = state.wave; ui.bossVignette(); } // ART E3.2: once per wave
   ui.showBossCard(boss.type, t('Boss'), t('{name} ist da!', { name: CONFIG.enemies[boss.type].name }), bossFacts(boss.type, boss.maxHp).map((f) => (typeof f === 'number' ? t('{n} LP', { n: fmt(f) }) : f)), CONFIG.anim.bossCardSeconds * 1000);
 }
 function announceBoss() {
@@ -2195,7 +2197,7 @@ function signTextW(name) {
 }
 /** QA 2026-12-01 (Eisenkessel): a sign at the screen edge for every gate off screen (src/gatesign.js). */
 function updateGateSigns() {
-  if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); entrySigned = []; return; }
+  if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); ui.setBossPointers([]); entrySigned = []; return; }
   const map = getMap(state.mapId);
   const mapDef = CONFIG.maps[state.mapId];
   const gates = gatesOf(map)
@@ -2203,13 +2205,26 @@ function updateGateSigns() {
     .filter((g) => g.route !== alarm.showing);
   // QA 2026-12-01 (Kupferschlucht): the entrance gets a sign, too, so the player sees where the enemies come from.
   for (const e of entriesOf(map)) gates.push({ route: e.route, name: entryName(map, e.route), kind: 'entry', s: worldToScreen(cam, e.x * T, e.y * T) });
-  for (const g of gates) g.halfW = signHalfW(signTextW(g.name), g.kind);
+  // ART E3.2: the signs of a route with a boss this wave carry its dome icon and pulse 2× the first time they show.
+  const routes = bossRoutes(state);
+  if (bossPulse.st !== state || bossPulse.wave !== state.wave) { bossPulse.st = state; bossPulse.wave = state.wave; bossPulse.done.clear(); }
+  for (const g of gates) {
+    g.boss = routes.get(g.route) ?? null;
+    g.halfW = signHalfW(signTextW(g.name), g.kind) + (g.boss ? CONFIG.gateSign.size.boss / 2 + CONFIG.gateSign.size.gap / 2 : 0);
+  }
   const A = CONFIG.alarm.inset;
   const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
   const signs = gateSigns(gates, box, ui.cardRects(), { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, ui.hudRects());
+  for (const sg of signs) {
+    const key = `${sg.kind}|${sg.route}`;
+    if (sg.boss && state.phase === 'wave' && !bossPulse.done.has(key)) { bossPulse.done.add(key); sg.pulse = true; }
+  }
   entrySigned = signRoutes(signs); // QA 2026-12-02: a front with an edge sign shows no name on the map
   ui.setGateSigns(signs);
+  // ART E3.2: a pointer at the edge for every boss off screen (tap: the camera glides to it)
+  ui.setBossPointers(clearOfSigns(bossPointers(state, box, (x, y) => worldToScreen(cam, x * T, y * T)), signs));
 }
+const bossPulse = { st: null, wave: -1, done: new Set() }; // gate signs that pulsed for the boss of this wave
 
 function updateUI() {
   flow.sample(state);

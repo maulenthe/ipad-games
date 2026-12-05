@@ -86,7 +86,7 @@ function kill(p) {
   if (p.kind === KIND.GEAR) gears--; else alive--;
 }
 
-const scorch = Array.from({ length: 8 }, () => ({ live: false, x: 0, y: 0, t0: 0 }));
+const scorch = Array.from({ length: 8 }, () => ({ live: false, x: 0, y: 0, t0: 0, size: 0, life: 0 })); // size in tiles, life in s
 let scorchNext = 0;
 
 /** Clears every effect (new match, loaded save). */
@@ -165,7 +165,11 @@ export function spawnDeath(type, x, y, T, now, zoom, fast) {
     const R = AIR().shipRing;
     spawnRing(x, y, R[0] * T / 2, R[1] * T / 2, AIR().shipRingLife, C().gear, 0.5, 2, now);
   }
-  if (d.boss) spawnRing(x, y, D.bossRing[0] * T / 2, D.bossRing[1] * T / 2, D.bossRingLife, C().gear, 0.5, 3, now);
+  if (d.boss) {
+    spawnRing(x, y, D.bossRing[0] * T / 2, D.bossRing[1] * T / 2, D.bossRingLife, C().gear, 0.5, 3, now);
+    const S = CONFIG.anim.boss.scorch; // ART E3.4: a big scorch mark where the boss fell (one of the 8 marks)
+    spawnScorch(x, y, now, S.size, S.life);
+  }
   return alive + gears - before;
 }
 
@@ -173,9 +177,19 @@ export function spawnDeath(type, x, y, T, now, zoom, fast) {
 export function spawnImpact(x, y, T, now, zoom) {
   const B = X().blast;
   if (zoom >= X().minZoom) spawnShards(x, y, B.splinters, C().splinter, B.splinter, B.fly, B.life, T, now);
+  spawnScorch(x, y, now, B.scorch, B.scorchLife);
+}
+
+/** Live scorch marks as [{ x, y, size }] (tests). */
+export function scorchMarks() {
+  return scorch.filter((s) => s.live).map((s) => ({ x: s.x, y: s.y, size: s.size }));
+}
+
+/** A scorch mark on the ground (world px), `size` tiles wide, for `life` s; the oldest of the 8 makes room. */
+function spawnScorch(x, y, now, size, life) {
   const s = scorch[scorchNext];
   scorchNext = (scorchNext + 1) % scorch.length;
-  s.live = true; s.x = x; s.y = y; s.t0 = now;
+  s.live = true; s.x = x; s.y = y; s.t0 = now; s.size = size; s.life = life;
 }
 
 // ---------- ART B3.5 Luftkampf ----------
@@ -329,10 +343,10 @@ export function drawScorch(ctx, T, now) {
   ctx.fillStyle = C().scorch;
   for (const s of scorch) {
     if (!s.live) continue;
-    const f = (now - s.t0) / B.scorchLife;
+    const f = (now - s.t0) / s.life;
     if (f >= 1 || f < 0) { s.live = false; continue; }
     ctx.globalAlpha = B.scorchAlpha * (1 - f * f);
-    ctx.beginPath(); ctx.ellipse(s.x, s.y, B.scorch * T / 2, B.scorch * T * 0.4, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(s.x, s.y, s.size * T / 2, s.size * T * 0.4, 0, 0, TAU); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }

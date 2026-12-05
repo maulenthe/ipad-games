@@ -47,6 +47,14 @@ try {
   });
   await page.waitForTimeout(400);
   await page.evaluate(([z, x, y]) => { const c = window.__game.cam; if (c) { c.zoom = z; c.x = x; c.y = y; } }, [Number(zoom), b0 ? b0.x * CONFIG.world.tile : 0, b0 ? b0.y * CONFIG.world.tile : 0]);
+  // SHOT_PLAY=1: the match runs (prints, steam) – the camera follows the first boss before the shot
+  if (process.env.SHOT_PLAY) {
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === '▶')?.click());
+    for (let i = 0; i < 10; i++) {
+      await page.waitForTimeout(500);
+      await page.evaluate(([z, T]) => { const g = window.__game; const b = g.state.enemies.find((e) => e.hp > 0 && e.type === 'leviathan') ?? g.state.enemies.find((e) => e.hp > 0 && e.maxHp > 1000); if (b) { g.cam.zoom = z; g.cam.x = b.x * T; g.cam.y = b.y * T; } }, [Number(zoom), CONFIG.world.tile]);
+    }
+  }
   await page.waitForTimeout(5200); // the entrance card shrinks into the bar
   await page.screenshot({ path: out });
   console.log(`wave ${s.wave} ${s.phase}, bosses ${bosses().map((b) => `${b.type}@${b.pos.toFixed(1)}`).join(', ') || 'none'}, errors: ${errors.length ? errors.join(' | ') : 'none'}`);

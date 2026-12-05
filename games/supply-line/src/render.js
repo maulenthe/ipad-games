@@ -8,6 +8,7 @@ import { drawHall, hallFeature, hallKind, chainsOf, drawChainDot, CHAIN_OF_TOWER
 import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
 import { drawAirway } from './airview.js';
+import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
 import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag, drawFalls, airShadow } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
@@ -3003,8 +3004,11 @@ export function createRenderer(canvas) {
     noteFx(state, T, now, cam.zoom, (view.speed ?? 1) >= 3, view.speed ?? 1); // ART F: new hits, deaths, impacts → particles
     drawPuddles(state, T, now);
     drawScorch(ctx, T, now);
+    noteBosses(state, T, now, biomeOf(map.biome).path); // ART E3: dust ring on entry, prints and steam (bossview.js)
+    drawBossGround(ctx, T, now, cam.zoom); // layer 2½: boss footprints under the enemies
     drawMines(state, T, now);
     drawEnemies(state, T, time);
+    drawBossSteam(ctx, T, now, cam.zoom);
     probeLayer(L?.foes); // layer 10: saboteurs, sappers, jammers and their marks
     shipDir = 1;
     drawFalls(ctx, T, now, drawEnemyShape); // ART B3.5: shot flyers fall onto their shadow

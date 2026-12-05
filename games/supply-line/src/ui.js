@@ -688,16 +688,17 @@ export function createUI(root, handlers) {
   const gateEls = [];
   let lastGates = '';
   function setGateSigns(list) {
-    const key = list.map((g) => `${g.kind}|${g.route}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle * 20)}|${g.name}|${g.halfW}`).join(';');
+    const key = list.map((g) => `${g.kind}|${g.route}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle * 20)}|${g.name}|${g.halfW}|${g.boss}|${g.pulse}`).join(';');
     if (key === lastGates) return;
     lastGates = key;
     while (gateEls.length < list.length) {
       const arr = el('i', { class: 'garr' });
       const name = el('b', {});
       const mark = el('span', { class: 'gheart' }, '♥');
+      const dome = el('span', { class: 'gboss hidden' }); // ART E3.2: dome icon of the boss on this route
       const btn = el('button', { class: 'gate-sign hidden', onclick: () => handlers.onGateSign?.(btn.dataset.route | 0, btn.dataset.kind) },
-        arr, mark, name);
-      gateEls.push({ btn, arr, name, mark });
+        arr, mark, name, dome);
+      gateEls.push({ btn, arr, name, mark, dome, boss: null });
       root.insertBefore(btn, alarmBtn);
     }
     gateEls.forEach((g, i) => {
@@ -716,7 +717,54 @@ export function createUI(root, handlers) {
       g.btn.style.transform = `translate(${Math.round(s.x - s.halfW)}px, ${Math.round(s.y)}px)`;
       g.arr.style.transform = `rotate(${s.angle}rad)`;
       if (g.name.textContent !== s.name) g.name.textContent = s.name;
+      if (g.boss !== s.boss) {
+        g.boss = s.boss;
+        g.dome.replaceChildren(...(s.boss ? [enemyIcon(s.boss, CONFIG.gateSign.size.boss)] : []));
+        g.dome.classList.toggle('hidden', !s.boss);
+        g.btn.classList.toggle('has-boss', !!s.boss);
+        if (!s.boss) g.btn.classList.remove('boss-in');
+      }
+      if (s.pulse) { // the first sight in a boss wave: the frame pulses 2× (style.css)
+        g.btn.classList.remove('boss-in');
+        void g.btn.offsetWidth;
+        g.btn.classList.add('boss-in');
+      }
     });
+  }
+
+  // ART E3.2: pointers at the screen edge to bosses off screen – circle with the dome icon and a small arrow; tap = glide.
+  const ptrEls = [];
+  let lastPtrs = '';
+  function setBossPointers(list) {
+    const key = list.map((p) => `${p.id}|${Math.round(p.x)}|${Math.round(p.y)}|${Math.round(p.angle * 20)}`).join(';');
+    if (key === lastPtrs) return;
+    lastPtrs = key;
+    while (ptrEls.length < list.length) {
+      const arr = el('i', { class: 'bp-arr' });
+      const icon = el('span', { class: 'bp-icon' });
+      const btn = el('button', { class: 'boss-ptr hidden', 'aria-label': t('Zum Boss'), onclick: () => handlers.onBossTap?.(Number(btn.dataset.id)) },
+        el('span', { class: 'bp-ring' }, icon), arr);
+      ptrEls.push({ btn, arr, icon, type: null });
+      root.insertBefore(btn, alarmBtn);
+    }
+    ptrEls.forEach((p, i) => {
+      const s = list[i];
+      p.btn.classList.toggle('hidden', !s);
+      if (!s) return;
+      p.btn.dataset.id = String(s.id);
+      if (p.type !== s.type) { p.type = s.type; p.icon.replaceChildren(enemyIcon(s.type, 18)); }
+      p.btn.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px)`;
+      p.arr.style.transform = `rotate(${s.angle}rad)`;
+    });
+  }
+
+  // ART E3.2: a red vignette on the screen edge when a boss enters (1.2 s in and out, once per wave – main.js).
+  const bossVig = el('div', { class: 'boss-vig' });
+  root.append(bossVig);
+  function bossVignette() {
+    bossVig.classList.remove('show');
+    void bossVig.offsetWidth;
+    bossVig.classList.add('show');
   }
   /** Screen rects of open cards and the wave preview (gate signs move off them) and of the building panel (signs under it hide). */
   // QA 2026-12-01: the build hint („Depot: Erweitert das Netz …“) and the ✓ button count as cards, too – a sign never covers them.
@@ -2773,6 +2821,8 @@ export function createUI(root, handlers) {
     setBoss,
     setAlarm,
     setGateSigns,
+    setBossPointers,
+    bossVignette,
     cardRects,
     hudRects,
     flashHurt,

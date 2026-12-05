@@ -283,6 +283,9 @@ export const THEME = {
     crest: { spikes: 3, height: 0.16, spread: 0.34, base: 0.26, color: '#d4a24c' }, // spread/base × body radius
     plates: { color: '#c9cdd2', w: 1.5, rows: [-0.5, -0.12, 0.26] }, // colossus: 3 plates across, rows × body radius
     eye: { r: 0.2, alpha: [0.20, 0.35] }, // glow radius in tiles (Ø 0.4), pulses with the step
+    dust: '#ffffff', // E3.2: the path colour is lightened towards this for the dust ring
+    print: '#000000', // E3.3 footprints (alpha: CONFIG.anim.boss.printAlpha)
+    steam: { colossus: '#f1ede4', leviathan: '#2a2a2a' }, // E3.3: white steam / dark smoke
   },
   shadow: 'rgba(0,0,0,0.28)', // ground shadow under buildings (SL-020)
   reserveSpent: 'rgba(20,24,22,0.55)', // SL-055 map 8: grey veil over a worked-out resource field
@@ -309,6 +312,7 @@ export const THEME = {
     // 05.12. target mode „Netz“: violet of the net enemies (ART.md E1, enemies.saboteur) on the panel button.
     // ART E3.1 boss bar: panel, red edge, HP track, the damage of the last 0.6 s as a light rest.
     'boss-bg': 'rgba(22,27,24,0.92)', 'boss-line': 'rgba(229,96,79,0.6)', 'boss-track': 'rgba(0,0,0,0.5)', 'boss-trail': '#f2a08f',
+    'boss-vig': 'rgba(229,96,79,0.10)', // E3.2: red edge vignette when a boss enters (≤ 0.12)
     'net-text': '#c9b3e6', 'net-line': '#8e6bb8', 'net-tint': 'rgba(142,107,184,0.18)', 'net-text-on': '#e2d1f2',
     'research-tint': 'rgba(127,209,196,0.18)',
     'gold-ring': '#b8862e',

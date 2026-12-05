@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.176.0 – 2026-12-05 · Boss-Auftritt II: Du spürst ihn kommen
+- **Das Tor-Schild warnt:** Bringt die Welle einen Boss, trägt das Schild seiner Front am Bildrand die Kuppel des Bosses. Beim ersten Erscheinen in der Welle pulst der rote Rand zweimal.
+- **Der Auftritt:** Betritt ein Boss die Karte, steigt am Tor ein Staubring auf, und der Bildrand glüht einmal kurz rot (höchstens einmal je Welle).
+- **Zeiger am Rand:** Ist ein Boss außerhalb des Bildes, zeigt ein runder Zeiger mit seiner Kuppel am Bildrand auf ihn. Tippe darauf, dann fährt die Kamera hin. Der Zeiger weicht den Tor-Schildern aus.
+- **Schwere Schritte:** Bosse hinterlassen Fußspuren auf dem Weg, die nach 4 Sekunden verblassen. Der Koloss stößt weißen Dampf aus, der Leviathan dunklen Rauch links und rechts. Weit herausgezoomt fällt beides weg.
+- **Der Fall:** Wo ein Boss fällt, bleibt 6 Sekunden ein großer Brandfleck.
+
 ## v0.175.0 – 2026-12-05 · Boss-Auftritt I: Leiste und schwere Körper
 - **Jeder Boss hat seine Leiste:** Oben unter der Wellen-Leiste steht für jeden lebenden Boss eine Zeile mit Icon, Name, Lebenspunkten und Panzerung, darunter sein Balken. Kommen zwei Kolosse und der Leviathan, siehst du alle drei. Ein Treffer hinterlässt einen hellen Rest im Balken, der kurz danach nachläuft: So siehst du, wie viel deine Türme gerade abziehen.
 - **Tippe auf die Leiste:** Die Kamera fährt zu diesem Boss.

@@ -94,3 +94,82 @@ test('boss bar UI: a tap target with a damage trail; the card shrinks into the b
   assert.match(css, /\.bosscard\.to-bar \{[^}]*animation/);
   assert.ok(!/#ui > \.boss,/.test(css), 'the bar takes taps');
 });
+
+// ---------- slice 2: E3.2 announcement and pointer, E3.3 steam and prints, E3.4 scorch ----------
+
+test('gate signs: routes with a boss this wave – living or still in the spawn queue', async () => {
+  const { bossRoutes } = await import('../src/bossview.js');
+  const s = createState(1, 'eisenkessel', 'normal', 'campaign');
+  s.enemies.length = 0;
+  s.phase = 'wave';
+  s.spawnQueue = [{ t: 5, type: 'runner', route: 0 }, { t: 9, type: 'leviathan', route: 1 }];
+  assert.deepEqual([...bossRoutes(s)], [[1, 'leviathan']]);
+  spawnEnemy(s, 'colossus', 1, 0, 0);
+  assert.deepEqual([...bossRoutes(s)].sort(), [[0, 'colossus'], [1, 'leviathan']]);
+  s.phase = 'build';
+  s.enemies.length = 0;
+  assert.equal(bossRoutes(s).size, 0, 'build phase: the queue is the next wave, not this one');
+});
+
+test('edge pointer: one per boss off screen, on the inner edge, pointing at it', async () => {
+  const { bossPointers } = await import('../src/bossview.js');
+  const s = createState(1, 'eisenkessel', 'normal', 'campaign');
+  s.enemies.length = 0;
+  spawnEnemy(s, 'colossus', 1);
+  spawnEnemy(s, 'leviathan', 1);
+  const [a, b] = s.enemies;
+  a.x = 5; a.y = 5; b.x = 50; b.y = 5; // a on screen, b far right
+  const box = { l: 0, r: 1000, t: 0, b: 800 };
+  const ptr = bossPointers(s, box, (x, y) => ({ x: x * 48, y: y * 48 }));
+  assert.equal(ptr.length, 1);
+  assert.equal(ptr[0].id, b.id);
+  assert.equal(ptr[0].x, box.r - CONFIG.anim.boss.pointer.inset);
+  assert.ok(Math.abs(ptr[0].angle) < 0.5, 'points right');
+});
+
+test('prints and steam follow a walking boss, with limits; nothing while it stands', async () => {
+  const { noteBosses, printCount, resetBossView } = await import('../src/bossview.js');
+  const C = CONFIG.anim.boss;
+  const T = 48;
+  const s = createState(1, 'eisenkessel', 'normal', 'campaign');
+  s.enemies.length = 0;
+  spawnEnemy(s, 'leviathan', 1);
+  const e = s.enemies[0];
+  e.x = 2; e.y = 5;
+  resetBossView();
+  noteBosses(s, T, 0, '#4a3a2a'); // new state
+  for (let i = 1; i <= 200; i++) { e.x = 2 + i * 0.1; noteBosses(s, T, i * 0.1, '#4a3a2a'); }
+  assert.equal(printCount(), C.printMax, 'at most printMax prints');
+  const n = printCount();
+  for (let i = 0; i < 10; i++) noteBosses(s, T, 30 + i, '#4a3a2a');
+  assert.equal(printCount(), n, 'standing: no new prints');
+});
+
+test('a fallen boss leaves a scorch mark of 1.2 tiles; a runner none', async () => {
+  const { resetFx, spawnDeath, scorchMarks } = await import('../src/fxview.js');
+  resetFx();
+  spawnDeath('runner', 10, 10, 48, 0, 1, false);
+  assert.equal(scorchMarks().length, 0);
+  spawnDeath('leviathan', 10, 10, 48, 0, 1, false);
+  assert.deepEqual(scorchMarks().map((m) => m.size), [CONFIG.anim.boss.scorch.size]);
+  resetFx();
+});
+
+test('the vignette and the pointers never swallow taps meant for the map; vignette ≤ 0.12', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(css, /#ui > \.boss-vig \{ pointer-events: none; \}|#ui > \.boss-vig[ ,][^{]*\{ pointer-events: none; \}/);
+  const a = Number(/rgba\(229,96,79,([\d.]+)\)/.exec(THEME.css['boss-vig'])[1]);
+  assert.ok(a <= 0.12);
+  assert.match(css, /\.gate-sign\.boss-in \{ animation: gate-boss \.6s ease-in-out 2; \}/);
+});
+
+test('a boss pointer never lies on a gate sign: it moves along the edge past it', async () => {
+  const { clearOfSigns } = await import('../src/bossview.js');
+  const R = CONFIG.gateSign.halfH;
+  const sign = { x: 80, y: 500, halfW: 60 };
+  const [p] = clearOfSigns([{ x: 40, y: 490 }], [sign]);
+  assert.equal(p.x, 40, 'left edge: stays on the edge');
+  assert.ok(Math.abs(p.y - sign.y) >= 2 * R - 1e-9, 'moved above or below the sign');
+  const [q] = clearOfSigns([{ x: 40, y: 300 }], [sign]);
+  assert.deepEqual(q, { x: 40, y: 300 }, 'far from the sign: unchanged');
+});

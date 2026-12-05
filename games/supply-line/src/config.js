@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.175.0',
+  version: '0.176.0',
 };
 
 export const CONFIG = {
@@ -44,7 +44,20 @@ export const CONFIG = {
     // ART E3 Boss-Auftritt: bar in the HUD with at most `barMax` bosses; a fallen boss row fades in `fadeSeconds`
     // (style.css .boss-row.down), the boss card shrinks into the bar in `shrinkSeconds` (.bosscard.to-bar),
     // tap on the bar: camera glides to the boss in `glideSeconds`.
-    boss: { barMax: 3, fadeSeconds: 0.4, shrinkSeconds: 0.3, glideSeconds: 0.4 },
+    // E3.2: dust ring (diameter in tiles) at the gate when a boss enters before `maxPos` tiles of its path, path colour
+    // lightened by `lighten`; red edge vignette (style.css .boss-vig, 1.2 s) at most once per wave; edge pointer
+    // `inset` px inside the free area. Gate signs of a boss route pulse 2× (style.css .gate-sign.boss-in, 600 ms).
+    // E3.3: prints every `printStep` tiles (ellipse `print` tiles), fade in `printLife` s, at most `printMax` per boss;
+    // steam puff every `every` s (size = radius in tiles), at most `steamMax` per boss; under `minZoom` neither.
+    // E3.4: scorch mark `size` tiles for `life` s (one of the 8 scorch marks of ART F).
+    boss: { barMax: 3, fadeSeconds: 0.4, shrinkSeconds: 0.3, glideSeconds: 0.4,
+      dust: { ring: [0.6, 2.2], life: 0.6, alpha: 0.5, width: 4, lighten: 0.2, maxPos: 1.5 },
+      pointer: { inset: 26 },
+      printStep: 0.5, print: [0.14, 0.08], printLife: 4, printAlpha: 0.18, printMax: 24, minZoom: 0.6, steamMax: 2,
+      // size: sprite radius in tiles – the soft sprite shows a core of ≈ 0.25 tiles (ART E3.3)
+      steam: { colossus: { every: 0.8, life: 0.9, size: 0.42, alpha: 0.30, sides: false },
+        leviathan: { every: 0.6, life: 1.1, size: 0.42, alpha: 0.35, sides: true } },
+      scorch: { size: 1.2, life: 6 } },
     turnSpeed: 9, // max tower turn speed
     // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline, warning sign).
     // Art 2026-12-03 (Clean-Pass): an empty tower has one red sign only – the red badge, no pulsing ring.
@@ -143,7 +156,7 @@ export const CONFIG = {
   // inset: px the sign stays inside the alarm box at the sides.
   // seenMargin (QA 2026-12-01): px – a gate this far inside the screen and off every HUD element counts as seen (no sign).
   // Art 2026-12-03: the sign width comes from its text (signHalfW): size = padding, border, arrow, ♥, gaps (css px); halfW is the fallback.
-  gateSign: { name: 'Tor', entryName: 'Anmarsch', halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); passes: how often a sign moves off cards
+  gateSign: { name: 'Tor', entryName: 'Anmarsch', halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6, boss: 16 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); passes: how often a sign moves off cards
   // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
   // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
   // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.

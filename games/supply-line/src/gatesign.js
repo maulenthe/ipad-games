@@ -79,7 +79,7 @@ export function gateSigns(gates, box, avoid = [], view = null, hud = []) {
     for (const o of out) {
       if (Math.abs(o.x - x) < o.halfW + hw && Math.abs(o.y - y) < 2 * G.halfH + G.gap) y = o.y + (y >= o.y ? 1 : -1) * (2 * G.halfH + G.gap);
     }
-    out.push({ route: g.route, name: g.name, kind: g.kind ?? 'gate', x, y, halfW: hw, angle: Math.atan2(g.s.y - y, g.s.x - x) });
+    out.push({ route: g.route, name: g.name, kind: g.kind ?? 'gate', x, y, halfW: hw, angle: Math.atan2(g.s.y - y, g.s.x - x), boss: g.boss ?? null, pulse: !!g.pulse });
   }
   return out;
 }
