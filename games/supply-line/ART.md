@@ -313,6 +313,7 @@ Befund v0.163.0 (Kampagne mit 7 gewonnenen Karten, 1180 × 820, Deutsch): Das Ne
 - **Kapitelgrenze:** Der Weg über die Naht (Eisenkessel → Bergpass, Hafenfestung → Frostsee) läuft durch ein **Tunnelportal** auf der Naht: Halbbogen 14 × 10 px `#3a4049`, Kontur Messing 1,5 px; 6 px links und rechts davon keine Schienen.
 - **Gleis wächst:** Nach einem Sieg zeichnet das nächste Öffnen den neuen Weg in 0,8 s vom gewonnenen Ring aus zum Gleis (einmal, dann statisch).
 - Gleise gelten in allen drei Kapiteln, auch ohne Lieferung – sie zeigen Fortschritt.
+- **Bausätze (v0.164.0):** Ist die Lieferung ein Gebäude oder eine Forschung, tragen Band und Wagen die Kettenfarbe des Gebäudes (I2), Forschung `THEME.research`, sonst Messing.
 - **Grenze:** höchstens 1 Zug gleichzeitig; Gleise nie heller als die Ringe; reduzierte Bewegung (`prefers-reduced-motion` oder Einstellung): Zug steht bei 60 % des Weges, Gleis erscheint ohne Wachsen.
 
 **H2.4 Ringe** (wie I3, größer, weil statisch):
