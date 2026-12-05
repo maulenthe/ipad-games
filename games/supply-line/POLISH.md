@@ -8,6 +8,9 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 05.12.) **Kampagne: Der Lieferpfeil liegt auf dem Namen „Eisenkessel“ / „Iron Cauldron“** (Rostfluss gewählt, 1180 × 820, v0.162.0): Die graue Linie mit Frachtpunkten läuft durch den Anfang des Namens. – Namen mit dunklem Halo zeichnen oder Pfeil am Ring enden lassen, bevor er den Namen kreuzt.
+- [ ] (QA, 05.12.) **Fenster „Lieferung zum Start“ hat keinen Zurück-Knopf** (v0.162.0): Ich kann nur eine Lieferung oder „Keine Lieferung“ tippen. – Knopf „✕“ oder „Zurück“ oben rechts, die alte Wahl bleibt.
+- [ ] (QA, 05.12.) **Englisch: Lieferungen schreiben Waren uneinheitlich** („+40 Iron in the HQ“, aber „+45 gold“, v0.162.0). – Einheitlich klein: „+40 iron in the HQ“.
 - [ ] (QA, 05.12.) **Wartungshalle und Depot sehen bei Zoom 0,75–1 fast gleich aus** (Nordlager, Vorposten, v0.158.0): gleicher Messing-Ring, gleiche Lampe. Nur das Zahnrad unterscheidet, und das Zeichen der Betriebsart (››) ist bei Zoom 1 etwa 4 px groß. – Zeichen der Betriebsart größer oder den Ring der Halle in der Farbe des Modus.
 - [ ] (CEO, 05.12.) **Polarnacht: Die Wellen-Vorschau (rechts, 300 × 280 px) deckt in der Bauphase Brücke und Südfront zu** (v0.158.0, Welle 12, 1180 × 820). – Vorschau eingeklappt starten, wenn die Karte rechts Bauplätze hat, oder an den Rand der Bauleiste rücken.
 - [ ] (QA, 05.12.) **Vorposten: Die Zeile „Saboteure in Welle 11 · Ein Turm an ihrem Ziel stoppt sie.“ nennt die Zielwahl „Netz“ nicht** (v0.154.0, Bauphase vor Welle 11). Die Lernkarte nennt sie. – Halbsatz „Ziel „Netz““ an die Zeile hängen.

@@ -7,6 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-05) Feldzug-Karte und Lieferungen (v0.161.0–v0.162.0): Note 7/10. Was trägt: Die Kampagne sieht jetzt wie ein Feldzug aus. Drei Kapitel-Felder, Ringe wie Depots, Sterne unter jedem Ring, Lieferpfeile in der Farbe der Ware. Ich verstehe ohne Erklärung, was frei, gewonnen und gesperrt ist. Das Lieferungs-Fenster ist klar (Ware, Herkunft, Sterne). Lieferung bleibt bei „Nochmal“ und nach Neuladen. Keine Konsolenfehler (Deutsch und Englisch, 1180 × 820). Was nicht trägt: Die Wahl ist klein. +45 Gold, +40 Eisen oder +30 FP (Rostfluss) ändert meine Eröffnung kaum, ich nehme fast immer Gold. In Kapitel II und III sind die Wege nur gestrichelt und liefern nichts. Idee: Jede Lieferung ändert die Eröffnung spürbar, z. B. Eisenkessel liefert eine fertige Schmelze oder ein Depot am anderen Ufer, Kupferschlucht eine erforschte Weiche. Dann wähle ich die Lieferung nach meinem Plan für die Karte.
 
 
 ## Übernommen
