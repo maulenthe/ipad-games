@@ -6,9 +6,9 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
 Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40),
-**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40), **H2 Feldzug-Karte und Hauptmenü, B4 Kohlerevier im Abendlicht** (Lauf 05.12., 13:37). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: H3 Sieg, Niederlage und Sterne (Ende-Bildschirm) und E3 Boss-Auftritte.
+**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40), **H2 Feldzug-Karte und Hauptmenü, B4 Kohlerevier im Abendlicht** (Lauf 05.12., 13:37), **H3 Ende-Bildschirm, E3 Boss-Auftritt** (Lauf 05.12., 19:37). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: H4 Tutorial und Lernkarten im Leitbild, J Endlos und Tagesbefehl (eigenes Licht?).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
-B2, B3, C, D, E2, F und I sind gebaut, ihre Zielbilder sind entfernt (04.12. und 05.12., Speicher); es gilt der Text.
+B2, B3, B4, C, D, E2, F, H2 und I sind gebaut, ihre Zielbilder sind entfernt (04.12. und 05.12., Speicher); es gilt der Text.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
 ### A. Leitbild und Grundregeln
@@ -333,6 +333,72 @@ Befund v0.163.0 (Kampagne mit 7 gewonnenen Karten, 1180 × 820, Deutsch): Das Ne
 **Stand v0.167.0 (SL-Lead):** H2.1–H2.5 gebaut. Werte in `THEME.campaignNet` (H2.1–H2.4) und CSS `.title-stage`/`.title-shade` (H2.5). Menübilder `assets/chapter-*-menu.webp` (1536 × 1024, WebP 75 %, 30–67 kB) aus den PNGs vom 03.12. skaliert; die PNGs bleiben die Quelle. Abweichung: Startleiste 189 px statt 244 px (Netz damit 590 px hoch); Verlauf 0,92 → 0,80 bei 32 % → 0 bei 58 %, damit die Knöpfe rechts noch Kontrast haben. Prüfbild: `tests/shot-campaign.mjs`.
 **Prüfung H2:** Screenshot Kampagne 1180 × 820 mit 7 gewonnenen Karten: Netz ≥ 60 % der Höhe. Ein Tester zeigt ohne Text: fertig (Gleis, Lampe, 3 Sterne = Doppelring), nächste Karte (Fahne), gesperrt. Kein Name wird von einer Linie gekreuzt. Hauptmenü: Kapitelbild rechts, Menütext lesbar, kein Ruckeln.
 **Reihenfolge für den Lead:** H2.1 Vollbild → H2.3 Gleise und Zug → H2.4 Ringe → H2.2 Namen → H2.5 Menü. Je Schritt ein Screenshot.
+
+### H3. Ende-Bildschirm: Sieg, Niederlage und Sterne (Art, 05.12., 19:37)
+
+Befund v0.174.0 (Eisenkessel Sieg, Normal, 2 Sterne, 1180 × 820): Das Fenster (940 × 670 px) ist ein Bericht – 4 Kacheln, Balken, Diagramm, 5 Knöpfe. Die Sterne stehen als 16-px-Zeichen in einer Textzeile; ein verfehlter Stern ist grauer Text. Sieg und Niederlage sehen bis auf die Titelfarbe gleich aus. Der Sieg im Eisenkessel beendet Kapitel I, aber das Fenster sieht aus wie nach jeder Karte. Die Karte dahinter ist schwarz verschwommen – vom eigenen Netz sieht man nichts.
+**Ziel:** Erst das Gefühl (≤ 2 s), dann der Bericht. **Sieg = das Netz leuchtet, die Sterne rasten ein. Niederlage = das Licht geht aus.** Werte in `THEME.endScreen`, Zeiten in `CONFIG.anim.end`.
+
+**H3.1 Bühne oben im Fenster** (ersetzt Kopfzeile, Sterne-Zeile und „Sterne auf dieser Karte“ – spart ≈ 90 px):
+- Band 150 px hoch, volle Fensterbreite, Radius oben wie das Fenster. Bild: `assets/chapter-N-*-menu.webp` des Kapitels der Karte, `cover`, `background-position: 70% 55%`, Deckkraft 0,55. Darüber Verlauf `#161b18` @ 0,95 links → @ 0 bei 55 % der Breite.
+- Links auf dem Verlauf: Titel wie heute („Sieg!“ 34 px fett Messing `#d4a24c`, Niederlage 34 px fett `#e5604f`), darunter Karte · Schwierigkeit · Welle 14 px `#f1ede4` @ 0,75, darunter der Satz zur Karte (heute unter den Sternen).
+- Rechts: **3 Stern-Plätze** je 44 px, Abstand 18 px, darunter je 11 px „Sieg“ · „Leben“ · „Herausforderung“ (Herausforderung mit Ring wie in der Kampagne). Gewonnen: gefüllt Messing `#d4a24c`, Kontur `#1a1f1c` 1,5 px, Schein Ø 72 px `#ffd9a0` @ 0,25. Neu gewonnen: „neu“-Chip wie heute, unter der Unterschrift. Verfehlt: nur Kontur 2 px `#f1ede4` @ 0,25, Unterschrift durchgestrichen. Der Grund des Fehlens („Höchstens 8 Türme“) steht beim Tippen auf den Stern als Zeile darunter.
+- TP-Knopf („+2 TP verteilen ›“) rechts unter den Sternen, nicht mehr in eigener Zeile.
+- **Niederlage:** Bild `grayscale(0.75) brightness(0.65)`; unten am Band eine Linie 2 px `#e5604f` @ 0,6. Die Stern-Plätze zeigen leer, welche Sterne die Karte hat (Spieler sieht, was offen bleibt). Darunter direkt „Wo es brach“ (heute `.end-breach`).
+
+**H3.2 Ablauf (Bewegung, einmal je Fenster):**
+| Zeit | Sieg | Niederlage |
+|---|---|---|
+| 0–250 ms | Fenster: Einblenden + Skala 0,96 → 1 | gleich |
+| 250–600 ms | Bild der Bühne blendet von @ 0 auf 0,55 | Bild blendet auf 0,55 und wird dabei grau (`grayscale` 0 → 0,75) |
+| ab 400 ms, je Stern +350 ms | Stern rastet ein: Skala 0,6 → 1,12 → 1,0 (300 ms, ease-out), beim Einrasten 6 Funken `#ffd36b` (wie F, 250 ms, Weg 0,5 × Sterngröße) | – |
+| verfehlter Stern | Kontur blendet ein (200 ms), kein Funke | alle Plätze: Kontur blendet ein |
+| danach | Bericht darunter blendet ein (200 ms) | gleich |
+- **Grenze:** Alle Bewegung endet nach 2,0 s; danach steht das Fenster still. Höchstens 18 Funken. Kein Pulsieren, kein Glitzern in Schleife. Reduzierte Bewegung: alles sofort im Endzustand. Ein Tap irgendwo im Fenster überspringt den Ablauf.
+
+**H3.3 Kapitel gewonnen** (letzte Karte eines Kapitels zum ersten Mal gewonnen – Eisenkessel, Hafenfestung, Polarnacht):
+- Bühne 240 px statt 150 px. Bild `assets/chapter-N-won.webp` (aus `chapter-1-won.png` usw., bestellt 05.12., 1536 × 1024 → WebP 75 %, ≤ 150 kB wie `-menu.webp`). Fehlt das Bild: Menübild.
+- Titel „Kapitel I gewonnen“ 30 px Messing, darunter „Sieg! Eisenkessel · Normal“ 14 px. Sterne wie H3.1.
+- Zusätzlich zum Ablauf H3.2: Bild fährt Skala 1,06 → 1,00 in 1,6 s (ease-out). Nur beim ersten Sieg; danach normales Band.
+- **Grenze:** Text auf dem Bild hat Kontrast ≥ 4,5 : 1 (Verlauf links verstärken, nicht das Bild aufhellen).
+
+**H3.4 Bericht** (Inhalt bleibt wie v0.174.0): Leben-Diagramm bei Sieg in Messing `#d4a24c` statt grün (grün = Netz/Labor in der Gold-Leiste daneben – zwei Bedeutungen). Fenster ≤ 92 % der Bildschirmhöhe, kein Scrollen bei 1180 × 820 (die Bühne bezahlt sich durch die entfallene Sterne-Zeile).
+
+**Prüfung H3:** Screenshots 1180 × 820 nach 2,5 s: Eisenkessel Sieg mit 2 Sternen, Kohlental Niederlage W8. Ein Tester sagt ohne Text in 1 s „gewonnen“ bzw. „verloren“ und zählt die Sterne richtig. Fenster scrollt nicht. Text auf der Bühne ≥ 4,5 : 1.
+**Reihenfolge für den Lead:** H3.1 Bühne + Stern-Plätze → H3.2 Ablauf → H3.3 Kapitel gewonnen (sobald die Bilder da sind) → H3.4. Je Schritt ein Screenshot.
+
+### E3. Boss-Auftritt (Art, 05.12., 19:37)
+
+Befund v0.174.0 (Eisenkessel W15, Zoom 1 und 1,8): Der Leviathan ist eine flache graue Scheibe (`#4f5560`) mit Messing-Nieten und **einem** Dreieck vorn – er liest sich wie ein Knopf, nicht wie eine Gefahr. Auf dem dunklen Pfad trennt ihn nur die Kontur; ein Schatten ist kaum zu sehen. Der Kamm hat nicht die 3 Zacken aus E2. Der Koloss (`#8c4a3c` mit weißen Bögen) sieht aus wie ein großer Läufer. Der Auftritt ist nur die Textkarte oben; auf der Karte passiert nichts. Bei Zoom 1 im Gewimmel von 20 Läufern findet man den Boss nicht schnell, und seine LP sieht man erst bei Schaden.
+**Ziel:** Der Boss ist ein Ereignis. Man **spürt sein Kommen, findet ihn sofort und sieht seine LP ohne Tippen.** Gilt für Koloss und Leviathan in Kampagne, Tagesbefehl und Endlos. Werte in `THEME.boss`, Zeiten in `CONFIG.anim.boss`.
+
+**E3.1 Boss-Leiste im HUD** (Ebene HUD, oben Mitte unter der Wellen-Leiste, 8 px Abstand):
+- Solange ein Boss auf der Karte lebt: Leiste 360 × 32 px, `#161b18` @ 0,92, Rand 1 px `#e5604f` @ 0,6, Radius 10 px. Links Kuppel-Icon 22 px (wie `enemyIcon`), Name 13 px fett `#f1ede4`, rechts Chip „Panzerung 4“. Darunter LP-Balken 330 × 6 px, Füllung `#e5604f`, Grund `#000000` @ 0,5; Schaden der letzten 0,6 s als heller Rest `#f2a08f`, der dann nachläuft.
+- Mehrere Bosse: je Boss ein Balken, höchstens 3, gestapelt mit 4 px Abstand (die Leiste wächst nach unten).
+- Tap auf die Leiste: Kamera fährt in 400 ms zum Boss (wie „Vordersten zeigen“).
+- Die Boss-Karte (4 s, SL-025) steht an derselben Stelle und **schrumpft in 300 ms zur Leiste** – Karte und Leiste sind ein Element.
+- Fällt der Boss: Balken leert sich, Leiste blendet in 400 ms aus, dabei Name durchgestrichen. Tap-Ziel ≥ 44 px (ganze Leiste).
+
+**E3.2 Ankündigung und Eintritt** (auf der Karte):
+- **Welle mit Boss startet:** Das Tor-Schild der Front, an der er kommt, trägt rechts ein Kuppel-Icon 16 px und pulst 2× (Rand `#e5604f` 2 → 4 px, je 600 ms). Gilt auch in der Wellen-Vorschau.
+- **Boss betritt die Karte:** Staubring am Tor: Ring 0,6 → 2,2 Felder, 600 ms, Pfadfarbe des Bioms aufgehellt (+12 L*) @ 0,5 → 0, 4 px (Ring-Helfer aus `fxview.js`). Dazu einmal eine Rand-Vignette `#e5604f` @ 0,10, 80 px breit, 1,2 s ein und aus.
+- **Boss außerhalb des Bildes:** Am Bildschirmrand ein Zeiger: Kreis 32 px `#161b18` mit Rand 2 px `#e5604f`, Kuppel-Icon 18 px, kleiner Pfeil 8 px zum Boss. Tap = Kamera fährt hin. Höchstens 1 Zeiger je Boss.
+- **Grenze:** Kein Kamera-Wackeln, kein automatisches Kamera-Fahren. Vignette höchstens 1× je Welle, Deckkraft ≤ 0,12.
+
+**E3.3 Körper** (ergänzt E2, Ebene 10; Grundformen bleiben):
+- **Schwerer Schatten:** Ellipse +0,10 | +0,16 Felder, 1,1 × Körper, `#000000` @ 0,35 (stärker als Gebäude-Schatten, A). Er macht den Boss „schwer“.
+- **Metall-Rand:** Koloss 2 px Kupfer `#c8743c`, Leviathan 3 px Messing `#d4a24c`, außen an der Kontur `#1a1f1c`. Nur Bosse haben einen Metall-Rand – daran findet man sie im Gewimmel.
+- **Leviathan-Kamm wie E2:** 3 Zacken je 0,16 Felder hoch, quer zur Laufrichtung, Messing, mittig auf der Kuppel (heute ein Dreieck vorn). Das Auge bleibt vorn.
+- **Koloss:** Körper bleibt warm (Familie Erdgegner); die weißen Bögen werden 3 Panzerplatten `#c9cdd2` 1,5 px quer wie beim Panzerkäfer, nur größer – so liest er sich als „großer Käfer“, nicht als „großer Läufer“.
+- **Auge:** Schein Ø 0,4 pulst mit dem Schritt (E2): @ 0,20 ↔ 0,35.
+- **Dampf:** Koloss alle 0,8 s ein Wölkchen hinten (F1, weiß, 0,25 Felder, @ 0,30, 0,9 s). Leviathan alle 0,6 s abwechselnd links und rechts hinten, Rauch `#2a2a2a` @ 0,35, 1,1 s.
+- **Spur:** alle 0,5 Felder ein Paar Abdrücke (Ellipsen 0,14 × 0,08 Felder, Abstand 0,5 × Körper quer), `#000000` @ 0,18 → 0 in 4 s, unter den Gegnern (Ebene 2½, nicht im Cache). Höchstens 24 Abdrücke je Boss.
+- **Grenze:** Je Boss höchstens 2 Dampfwölkchen gleichzeitig (zählen ins Unruhe-Budget A 4, fallen aber vor anderem Rauch nie weg). Abdrücke zählen nicht (Boden). Unter Zoom 0,6: keine Abdrücke, kein Dampf; Rand und Schatten bleiben.
+
+**E3.4 Tod** (F3 bleibt: 3 Zahnräder, Messing-Ring): Dazu ein Brandfleck Ø 1,2 Felder für 6 s (zählt in die 8 Brandflecken aus F). Die freigelassenen Schwärme erscheinen aus der Kuppel heraus (Start im Körperradius verteilt, nicht alle auf einem Punkt). Die Leiste (E3.1) zeigt „besiegt“.
+
+**Prüfung E3:** Screenshot Eisenkessel W15, Zoom 1, mit Koloss und Leviathan im Bild: Ein Tester zeigt beide Bosse in < 1 s; die Leiste zeigt beide LP ohne Tippen. Alle Formen schwarz gefüllt: Koloss (Kuppel mit Platten) und Leviathan (Kuppel mit Kamm) sind trennbar. Kein Effekt verdeckt ein Tor-Schild.
+**Reihenfolge für den Lead:** E3.1 Leiste → E3.3 Schatten, Rand, Kamm → E3.2 Ankündigung und Zeiger → E3.3 Dampf und Spur → E3.4. Je Schritt ein Screenshot.
 
 ### F. Effekte, Geschosse und Treffer (Art, 04.12., 14:00)
 
