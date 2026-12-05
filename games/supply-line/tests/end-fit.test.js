@@ -6,8 +6,9 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 const rule = (sel) => css.split('}').find((r) => r.trim().split('{')[0].includes(sel));
 
-test('the end screen shows its three stars in one row', () => {
-  assert.match(rule('.end-stars .star-list'), /flex-direction: row/);
+test('the end screen shows its three stars in one row (ART H3.1: star slots on the stage)', () => {
+  assert.match(rule('.stage-stars .slots'), /display: flex/);
+  assert.doesNotMatch(rule('.stage-stars .slots'), /column/);
 });
 
 test('tower values wrap instead of ending in an ellipsis', () => {

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.176.0',
+  version: '0.177.0',
 };
 
 export const CONFIG = {
@@ -66,6 +66,10 @@ export const CONFIG = {
     ammoGauge: { barW: 32, barH: 5, warn: 18, badgeMax: 0.6, badgeMin: 16 },
     // Spielgefühl 2026-11-30: end screen stars appear one after another (seconds), a new star pops.
     starReveal: { lead: 0.25, step: 0.45 },
+    // ART H3.2 end window (s): window 0–0.25, stage picture 0.25–0.6, star i snaps in at star0 + i × starGap (pop long,
+    // 6 sparks for sparkLife), the report fades in for `report`; every move is over by `limit`. Chapter won: the picture
+    // settles from 1.06 to 1 in `chapterZoom`. Values of style.css .end-stage (keep in step).
+    end: { stage: [0.25, 0.6], star0: 0.4, starGap: 0.35, pop: 0.3, sparks: 6, sparkLife: 0.25, report: 0.2, limit: 2.0, chapterZoom: 1.6 },
     // SL-028: status chip on a building (one icon: missing input, full store, offline, paused).
     // At least `px` screen px wide at any zoom, at most `maxK` times its base size; soft pulse, no blinking.
     statusMark: { px: 22, maxK: 2.2, pulse: 1.4, edgePx: 4, maxShare: 0.8 }, // Art 2026-12-02: edgePx over the building edge (halo included), maxShare of the building width
@@ -1141,9 +1145,9 @@ export const CONFIG = {
     // net = the same picture small (768 × 512 WebP, ≈ 20 kB) for the field of the campaign net (SLC-022 Scheibe 2).
     // menu = the same picture 1536 × 1024 (WebP 75 %, ≤ 150 kB) as the stage of the main menu (ART H2.5).
     chapters: [
-      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', net: 'assets/chapter-1-kohlerevier-net.webp', menu: 'assets/chapter-1-kohlerevier-menu.webp', biome: 'coal' },
-      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', net: 'assets/chapter-2-kueste-gebirge-net.webp', menu: 'assets/chapter-2-kueste-gebirge-menu.webp', biome: 'coast' },
-      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', net: 'assets/chapter-3-winterfront-net.webp', menu: 'assets/chapter-3-winterfront-menu.webp', biome: 'winter' },
+      { id: 'c1', numeral: 'I', name: 'Kohlerevier', first: 'kohlental', image: 'assets/chapter-1-kohlerevier.png', net: 'assets/chapter-1-kohlerevier-net.webp', menu: 'assets/chapter-1-kohlerevier-menu.webp', won: 'assets/chapter-1-won.webp', biome: 'coal' },
+      { id: 'c2', numeral: 'II', name: 'Küste und Gebirge', first: 'bergpass', image: 'assets/chapter-2-kueste-gebirge.png', net: 'assets/chapter-2-kueste-gebirge-net.webp', menu: 'assets/chapter-2-kueste-gebirge-menu.webp', won: 'assets/chapter-2-won.webp', biome: 'coast' },
+      { id: 'c3', numeral: 'III', name: 'Winterfront', first: 'frostsee', image: 'assets/chapter-3-winterfront.png', net: 'assets/chapter-3-winterfront-net.webp', menu: 'assets/chapter-3-winterfront-menu.webp', won: 'assets/chapter-3-won.webp', biome: 'winter' },
     ],
   },
   // Main menu background: the camera drifts slowly over the map of the save (render only).

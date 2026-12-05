@@ -844,10 +844,60 @@ textarea {
 }
 
 /* --- End screen (SL-011) --- */
-.panel.end { padding: 20px 24px; }
-.end-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.end-head h2 { margin: 0; font-size: 28px; }
-.end-head .muted { font-size: 16px; font-variant-numeric: tabular-nums; }
+.panel.end { max-height: 92vh; padding: 20px 24px; animation: end-in .25s ease-out backwards; }
+@keyframes end-in { from { opacity: 0; transform: scale(.96); } }
+/* ART H3.1 stage: 150 px band over the full window width (240 px when a chapter is won), chapter picture @ 0.55 with a
+   dark gradient on the left, verdict left, 3 star slots right. H3.2: picture 0.25–0.6 s, stars from 0.4 s (+0.35 s each,
+   CONFIG.anim.end), the report after them; all moves end by 2 s, a tap skips (.skip), reduced motion: final state. */
+.end-stage { position: relative; height: 150px; margin: -20px -24px 10px; padding: 0 24px; box-sizing: border-box; overflow: hidden;
+  border-top-left-radius: inherit; border-top-right-radius: inherit; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.end-stage.chapter { height: 240px; }
+.stage-pic { position: absolute; inset: 0; background: center / cover no-repeat; background-position: 70% 55%; opacity: .55;
+  animation: stage-pic .35s ease-out .25s backwards; }
+.end-stage.chapter .stage-pic { animation: stage-pic .35s ease-out .25s backwards, stage-zoom 1.6s ease-out backwards; }
+.end-stage.lose .stage-pic { filter: grayscale(.75) brightness(.65); animation: stage-grey .35s ease-out .25s backwards; }
+@keyframes stage-pic { from { opacity: 0; } }
+@keyframes stage-zoom { from { transform: scale(1.06); } }
+@keyframes stage-grey { from { opacity: 0; filter: none; } }
+.stage-shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--stage-shade) 0%, var(--stage-shade-end) 55%); }
+.end-stage.chapter .stage-shade { background: linear-gradient(90deg, var(--stage-shade) 0%, var(--stage-shade) 18%, var(--stage-shade-end) 62%); }
+.end-stage.lose::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--stage-lose-line); }
+.stage-text { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stage-text h2 { margin: 0; font-size: 34px; line-height: 1.1; }
+.stage-text h2.win { color: var(--brass); }
+.stage-text h2.lose { color: var(--danger); }
+.end-stage.chapter .stage-text h2 { font-size: 30px; }
+.stage-sub { font-size: 14px; color: var(--stage-sub); font-variant-numeric: tabular-nums; }
+.stage-line { font-size: 14px; color: var(--stage-sub); }
+.stage-stars { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
+.stage-stars .slots { display: flex; gap: 18px; }
+.star-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; padding: 0; border: 0; background: none;
+  color: var(--text); font: inherit; touch-action: manipulation; }
+.star-slot .star { position: relative; width: 44px; height: 44px; }
+.star-slot svg { position: relative; display: block; width: 44px; height: 44px; overflow: visible; }
+.star-slot.on svg polygon { fill: var(--brass); stroke: var(--stage-star-edge); stroke-width: 1.5; stroke-linejoin: round; }
+.star-slot.on .star::before { content: ''; position: absolute; left: -14px; top: -14px; width: 72px; height: 72px; border-radius: 50%;
+  background: radial-gradient(circle, var(--stage-glow) 0%, transparent 70%); }
+.star-slot.off svg polygon { fill: none; stroke: var(--stage-star-off); stroke-width: 2; stroke-linejoin: round; }
+.star-slot.ring .star::after { content: ''; position: absolute; inset: -3px; border: 1.5px solid var(--brass); border-radius: 50%; opacity: .5; }
+.star-slot .cap { font-size: 11px; color: var(--stage-sub); white-space: nowrap; }
+.star-slot.off .cap { text-decoration: line-through; }
+.end-stage.lose .star-slot.off .cap { text-decoration: none; } /* a defeat: open stars, not missed ones */
+.star-slot.on .star { animation: star-snap .3s ease-out backwards; animation-delay: var(--d); }
+.star-slot.off .star { animation: stage-pic .2s ease-out backwards; animation-delay: var(--d); }
+@keyframes star-snap { from { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.12); } to { transform: scale(1); } }
+.star-slot .spark { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
+  background: var(--stage-spark); opacity: 0; transform: rotate(var(--a)) translateX(22px); animation: spark .25s ease-out backwards; }
+@keyframes spark { from { opacity: 1; transform: rotate(var(--a)) translateX(4px); } }
+.stage-stars .tp-gain { height: 36px; padding: 0 12px; font-size: 14px; }
+.stage-reason { margin: -2px 0 6px; font-size: 14px; color: var(--text); }
+.stage-reason.hidden { display: none; }
+.stage-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 4px; }
+.stage-extra .badge { margin-left: 0; }
+.panel.end > :not(.end-stage) { animation: end-report .2s ease-out backwards; animation-delay: var(--after, 0s); }
+@keyframes end-report { from { opacity: 0; } }
+.panel.end.skip, .panel.end.skip * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .panel.end, .panel.end * { animation: none !important; } }
 .badge { margin-left: auto; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 600; }
 .badge.new { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); }
 .end-tip { color: var(--text); font-size: 16px; }
@@ -1043,10 +1093,6 @@ textarea {
 .map-card.locked .map-pic { opacity: .35; filter: grayscale(1); }
 .map-card.locked b, .map-card.locked .blurb { color: var(--muted); }
 .map-card.locked .rec { color: var(--warn); }
-.end-stars { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 6px 0 2px; }
-.end-stars .stars { font-size: 30px; }
-.end-stars > span:not(.stars):not(.badge) { color: var(--muted); font-size: 15px; }
-.end-stars .badge { margin-left: 0; }
 /* While the main menu shows, the match HUD steps back (only menu, modals and toasts stay). */
 #ui.in-title > :not(.title):not(.modal):not(.toast) { visibility: hidden; }
 
@@ -1146,19 +1192,7 @@ textarea {
 .star-row.on i { color: var(--gold); opacity: 1; }
 .star-row.kept i { color: var(--gold); opacity: .6; }
 .star-row.bad, .star-row.bad i { color: var(--danger); opacity: 1; }
-/* Spielgefühl 2026-11-30: end screen stars one after another (delay inline from CONFIG.anim.starReveal). */
-.end-stars .reveal { animation: star-in .35s ease-out backwards; }
-.end-stars .star-row.fresh i { display: inline-block; animation: star-pop .7s ease-out backwards; }
 .star-new { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--gold); border-radius: 6px; padding: 1px 6px; letter-spacing: .03em; }
-@keyframes star-in { from { opacity: 0; transform: translateX(-10px); } }
-@keyframes star-pop {
-  0% { opacity: 0; transform: scale(.3); }
-  55% { opacity: 1; transform: scale(1.45); text-shadow: 0 0 14px var(--gold-glow); }
-  100% { transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) { .end-stars .reveal, .end-stars .star-row.fresh i { animation: none; } }
-/* Politur-Pass: on the end screen the three stars stand in one row, so the statistics fit at 1180×820. */
-.end-stars .star-list { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 22px; }
 .card-chal { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; line-height: 1.25; color: var(--muted); }
 .star-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; font-weight: 600; }
 .star-chip i { font-style: normal; }

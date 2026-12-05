@@ -312,6 +312,10 @@ export const THEME = {
     // 05.12. target mode „Netz“: violet of the net enemies (ART.md E1, enemies.saboteur) on the panel button.
     // ART E3.1 boss bar: panel, red edge, HP track, the damage of the last 0.6 s as a light rest.
     'boss-bg': 'rgba(22,27,24,0.92)', 'boss-line': 'rgba(229,96,79,0.6)', 'boss-track': 'rgba(0,0,0,0.5)', 'boss-trail': '#f2a08f',
+    // ART H3.1 end stage: gradient #161b18 @ 0.95 → 0, subline #f1ede4 @ 0.75, star outline, missed star, glow, sparks.
+    'stage-shade': 'rgba(22,27,24,0.95)', 'stage-shade-end': 'rgba(22,27,24,0)', 'stage-sub': 'rgba(241,237,228,0.75)',
+    'stage-star-edge': '#1a1f1c', 'stage-star-off': 'rgba(241,237,228,0.25)', 'stage-glow': 'rgba(255,217,160,0.25)',
+    'stage-spark': '#ffd36b', 'stage-lose-line': 'rgba(229,96,79,0.6)',
     'boss-vig': 'rgba(229,96,79,0.10)', // E3.2: red edge vignette when a boss enters (≤ 0.12)
     'net-text': '#c9b3e6', 'net-line': '#8e6bb8', 'net-tint': 'rgba(142,107,184,0.18)', 'net-text-on': '#e2d1f2',
     'research-tint': 'rgba(127,209,196,0.18)',

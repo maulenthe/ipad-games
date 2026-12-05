@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.177.0 – 2026-12-05 · Ende-Bildschirm mit Bühne
+- **Sieg oder Niederlage auf einen Blick:** Oben im Ende-Fenster steht jetzt eine Bühne mit dem Bild des Kapitels. Bei einem Sieg leuchtet sie, der Titel ist Messing. Bei einer Niederlage wird das Bild grau, darunter liegt eine rote Linie.
+- **Die Sterne rasten ein:** Rechts auf der Bühne stehen die Stern-Plätze „Sieg“, „Leben“ und „Herausforderung“. Gewonnene Sterne rasten nacheinander mit Funken ein, neue tragen „neu“. Verfehlte Sterne bleiben leer. Tippe auf einen Stern, dann steht darunter, wofür er zählt. Nach einer Niederlage zeigen die leeren Plätze, welche Sterne die Karte noch hat.
+- **Kapitel gewonnen:** Gewinnst du Eisenkessel, Hafenfestung oder Polarnacht zum ersten Mal, wird die Bühne groß und zeigt das Bild des gewonnenen Kapitels mit „Kapitel I gewonnen“.
+- Alle Bewegung ist nach 2 Sekunden vorbei. Ein Tippen ins Fenster überspringt sie. Die Leben-Kurve ist nach einem Sieg Messing statt grün.
+
 ## v0.176.0 – 2026-12-05 · Boss-Auftritt II: Du spürst ihn kommen
 - **Das Tor-Schild warnt:** Bringt die Welle einen Boss, trägt das Schild seiner Front am Bildrand die Kuppel des Bosses. Beim ersten Erscheinen in der Welle pulst der rote Rand zweimal.
 - **Der Auftritt:** Betritt ein Boss die Karte, steigt am Tor ein Staubring auf, und der Bildrand glüht einmal kurz rot (höchstens einmal je Welle).

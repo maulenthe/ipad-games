@@ -10,12 +10,13 @@ import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
-import { starReveal, cardState, countMarks, cardStars, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
+import { cardState, countMarks, cardStars, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
 import { drawCampaignNet, netNodes, linkLooks, newTracks, chapterOf, supplyTags, supplyColor } from './campaignview.js';
 import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
+import { endStage } from './endstage.js';
 import { t, LOCALE, low } from './i18n.js';
 import { modifierRows, activeModifiers, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
@@ -2638,37 +2639,54 @@ export function createUI(root, handlers) {
       el('span', {}, el('i', { style: `background:${THEME.goods[g.good] ?? THEME.muted}` }), `${g.name} `, el('b', {}, fmt(g.n)))));
     const title = m.endless ? t('Endlos bis Welle {n}', { n: m.wave }) : m.won ? t('Sieg!') : t('Niederlage');
     const waves = m.endless ? t('Welle {n} (Endlos)', { n: m.wave }) : t('Welle {n} von {total}', { n: m.wave, total: opts.total });
-    // Clean-Pass (Art 2026-12-03): the waves stand only here, the play time only in its tile.
-    const head = el('div', { class: 'end-head' },
-      el('h2', { class: m.won ? 'win' : 'lose' }, title),
-      el('span', { class: 'muted' }, `${opts.mapName} · ${m.difficulty} · ${waves}`),
-      opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? t('★ Neuer Rekord') : t('Rekord: {text}', { text: opts.record.text })) : '');
-    // SL-020: stars of this victory and maps it set free.
-    // Each star with its reason; a star from an earlier match stays (stars of different matches add up).
+    // ART H3.1 stage band at the top (replaces head, star rows and star sum line): chapter picture, verdict on the
+    // left, star slots on the right; H3.2 the stars snap in one after another (style.css .end-stage, CONFIG.anim.end).
     const S = opts.stars;
-    // Spielgefühl 2026-11-30: the stars appear one after another, a new star pops and says „neu“.
-    const reveal = S ? starReveal(S.marks, S.before, !!S.challenge) : null;
+    const st = endStage(opts.waves.mapId, m.won && !m.endless, S, opts.slots ?? null);
+    const lose = !m.won && !m.endless;
+    const L = opts.slots; // after a defeat: { challenge, need } – the slots show which stars the map has
     const starText = {
-      win: () => t('Sieg'),
+      win: () => (S ? t('Sieg') : t('Gewinne die Karte')),
       // Clean-Pass (Art 2026-12-03): the lives left stand only here (no tile „Leben übrig“).
-      lives: () => (S.marks.lives ? t('Wenig Leben verloren ({n} von {of} übrig)', { n: m.lives, of: m.startLives }) : t('Gewinne mit mindestens {need} Leben ({n} übrig)', { need: S.need, n: m.lives })),
-      challenge: () => (S.marks.challenge ? t('Herausforderung: {text}', { text: S.challenge }) : t('Herausforderung verfehlt: {text}', { text: S.challenge })),
+      lives: () => (S ? (S.marks.lives ? t('Wenig Leben verloren ({n} von {of} übrig)', { n: m.lives, of: m.startLives }) : t('Gewinne mit mindestens {need} Leben ({n} übrig)', { need: S.need, n: m.lives }))
+        : t('Gewinne mit mindestens {need} Leben', { need: L?.need ?? 0 })),
+      challenge: () => (S ? (S.marks.challenge ? t('Herausforderung: {text}', { text: S.challenge }) : t('Herausforderung verfehlt: {text}', { text: S.challenge }))
+        : t('Herausforderung: {text}', { text: L?.challenge ?? '' })),
     };
-    const starRow = (r) => el('div', { class: `star-row reveal${r.on ? ' on' : r.kept ? ' kept' : ''}${r.fresh ? ' fresh' : ''}`, style: `animation-delay:${r.delay}s` },
-      el('i', { style: `animation-delay:${r.delay}s` }, '★'),
-      el('span', {}, starText[r.key](), r.kept ? t(' (schon früher geholt)') : ''),
-      r.fresh ? el('b', { class: 'star-new' }, t('neu')) : '');
+    const caption = { win: t('Sieg'), lives: t('Leben'), challenge: t('Herausforderung') };
+    const reason = el('p', { class: 'stage-reason hidden' });
+    const E = CONFIG.anim.end;
+    const slot = (r) => el('button', {
+      class: `star-slot ${r.on || r.kept ? 'on' : 'off'}${r.kept ? ' kept' : ''}${r.key === 'challenge' ? ' ring' : ''}`, style: `--d:${r.delay}s`,
+      'aria-label': starText[r.key](),
+      onclick: () => { reason.textContent = starText[r.key]() + (r.kept ? t(' (schon früher geholt)') : ''); reason.classList.remove('hidden'); },
+    },
+    el('span', { class: 'star' }, starShape(), ...(r.on ? Array.from({ length: E.sparks }, (_, i) =>
+      el('i', { class: 'spark', style: `--a:${Math.round((360 * i) / E.sparks + 15)}deg;animation-delay:${(r.delay + E.pop * 0.6).toFixed(2)}s` })) : [])),
+    el('span', { class: 'cap' }, caption[r.key]),
+    r.fresh ? el('b', { class: 'star-new' }, t('neu')) : '');
     const rewards = S ? victoryRewards(S.total - S.prev, opts.unlocked ?? [], opts.next?.name ?? null) : null;
-    const later = (node) => { node.classList.add('reveal'); node.style.animationDelay = `${reveal.after}s`; return node; };
-    const camp = S ? el('div', { class: 'end-stars' },
-      el('div', { class: 'star-list' }, ...reveal.rows.map(starRow)),
-      later(el('span', {}, S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total }))),
-      // QA 2026-12-03 (Rostfluss): new talent points are a button – spend them before the next map.
+    const later = (node) => { node.classList.add('later'); return node; };
+    const sum = S ? (S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total })) : '';
+    const stage = el('div', { class: `end-stage ${lose ? 'lose' : 'win'}${st.chapterWon ? ' chapter' : ''}` },
+      el('div', { class: 'stage-pic', style: st.image ? `background-image:url("${st.image}")` : '' }),
+      el('div', { class: 'stage-shade' }),
+      el('div', { class: 'stage-text' },
+        el('h2', { class: m.won ? 'win' : 'lose' }, st.chapterWon ? t('Kapitel {n} gewonnen', { n: st.chapter.numeral }) : title),
+        el('span', { class: 'stage-sub' }, st.chapterWon ? `${t('Sieg!')} ${opts.mapName} · ${m.difficulty}` : `${opts.mapName} · ${m.difficulty} · ${waves}`),
+        sum ? el('span', { class: 'stage-line' }, sum) : ''),
+      st.slots.length ? el('div', { class: 'stage-stars' }, el('div', { class: 'slots' }, ...st.slots.map(slot)),
+        // QA 2026-12-03 (Rostfluss): new talent points are a button – spend them before the next map.
+        rewards?.tp ? el('button', { class: 'btn tp-gain', onclick: () => { modalLocked = false; openCommander(() => openEnd(m, opts)); } }, rewards.tp.label) : '') : '');
+    // Below the stage: the reason of a tapped star, record, maps set free and the step to Normal (fade in with the report).
+    const extras = [
+      opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? t('★ Neuer Rekord') : t('Rekord: {text}', { text: opts.record.text })) : null,
       // A map the button „Weiter“ already names gets no own sign.
-      rewards.tp ? later(el('button', { class: 'btn tp-gain', onclick: () => { modalLocked = false; openCommander(() => openEnd(m, opts)); } }, rewards.tp.label)) : '',
-      ...rewards.unlocked.map((n) => later(el('span', { class: 'badge new' }, t('Neue Karte frei: {name}', { name: n })))),
+      ...(rewards?.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, t('Neue Karte frei: {name}', { name: n }))),
       // CEO/QA 2026-12-04: after the first victory on Leicht the next map runs on Normal – the change in numbers.
-      opts.next?.change ? later(el('span', { class: 'level-change' }, opts.next.change)) : '') : '';
+      opts.next?.change ? later(el('span', { class: 'level-change' }, opts.next.change)) : null,
+    ].filter(Boolean);
+    const camp = extras.length ? el('div', { class: 'stage-extra' }, ...extras) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
     // QA 2026-11-30: one main reason with the icon of the building to build, no contradicting tips.
     // Clean-Pass (QA 2026-12-03): the same step as the gold line → one line in the box, no own gold line.
@@ -2680,7 +2698,8 @@ export function createUI(root, handlers) {
       el('div', {}, el('b', {}, opts.breach.title), el('p', {}, [fpLine, merged.text].filter(Boolean).join(' '))),
       el('button', { class: 'btn', onclick: () => { closeModal(); opts.onLook(); } }, t('Auf der Karte zeigen'))) : '';
     openModal(
-      head,
+      stage,
+      reason,
       camp,
       opts.daily ? el('p', {}, t('Tagesbefehl: {points} Punkte', opts.daily)) : '',
       opts.daily ? el('button', { class: 'btn', onclick: () => copyDaily(opts.daily, encodeResult(opts.daily), () => openEnd(m, opts)) }, t('Ergebnis kopieren')) : '',
@@ -2700,7 +2719,7 @@ export function createUI(root, handlers) {
         // Clean-Pass (QA 2026-12-03): one tower type – its row repeats the tile „Besiegte Gegner“; „Bester Turm“ stays.
         el('section', {}, ...(m.towers.length === 1 ? [] : [el('h3', {}, t('Besiegt von')), ...towerRows]), bestLine ?? '',
           el('h3', {}, t('Leben nach jeder Welle')),
-          livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves)),
+          livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves, m.won)),
         el('section', {},
           el('h3', {}, t('Gold ausgegeben: {n}', { n: fmt(m.spentTotal) })), spendBar, spendLegend,
           el('div', { class: 'line' }, el('span', {}, t('Gold verdient (davon Rufbonus)')), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
@@ -2721,11 +2740,32 @@ export function createUI(root, handlers) {
       })[id]())),
     );
     panelClass('wide', 'end');
+    // ART H3.2: the report fades in after the stars; a tap anywhere in the window skips the sequence.
+    const panel = modal.firstChild;
+    panel.style.setProperty('--after', `${st.after}s`);
+    panel.addEventListener('pointerdown', () => panel.classList.add('skip'), { once: true });
     modalLocked = true;
   }
 
+  /** ART H3.1: a five-pointed star as SVG (fill and outline from style.css .star-slot). */
+  function starShape() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 44 44');
+    const p = document.createElementNS(NS, 'polygon');
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 9 : 20;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      pts.push(`${(22 + r * Math.cos(a)).toFixed(1)},${(23 + r * Math.sin(a)).toFixed(1)}`);
+    }
+    p.setAttribute('points', pts.join(' '));
+    svg.append(p);
+    return svg;
+  }
+
   /** Lives after every wave as a small line chart (boss waves marked, lost lives as red dots). */
-  function livesChart(history, total, startLives, waves) {
+  function livesChart(history, total, startLives, waves, won = false) {
     const isBoss = (w) => waveSpec(w, waves)?.groups.some(([type]) => CONFIG.enemies[type]?.boss);
     const { width: W, height: H } = CONFIG.stats.chart;
     const c = el('canvas', { class: 'end-chart', width: W * 2, height: H * 2 });
@@ -2769,7 +2809,7 @@ export function createUI(root, handlers) {
     ctx.fillText(t('Welle {n}', { n: 1 }), x(1) + 8, H - 6);
     if (!history.length) return c;
     const pts = [{ wave: 0, lives: startLives }, ...history];
-    ctx.strokeStyle = THEME.ok;
+    ctx.strokeStyle = won ? THEME.brass : THEME.ok; // ART H3.4: brass after a victory (green = net/lab in the gold bar)
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.beginPath();

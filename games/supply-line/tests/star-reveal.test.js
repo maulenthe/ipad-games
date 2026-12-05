@@ -35,11 +35,11 @@ test('works with the result of enterVictory (first win on Kohlental)', () => {
   assert.equal(r.rows.filter((x) => x.fresh).length, 3);
 });
 
-test('the end screen uses the reveal and the CSS pops new stars (with reduced motion respected)', () => {
+test('the end screen snaps its stars in one after another (ART H3.2, reduced motion respected)', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /starReveal\(S\.marks, S\.before/);
+  assert.match(ui, /endStage\(opts\.waves\.mapId/);
   assert.match(ui, /'star-new' \}, t\('neu'\)/);
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-  assert.match(css, /\.end-stars \.star-row\.fresh i \{[^}]*star-pop/);
-  assert.match(css, /prefers-reduced-motion: reduce[^\n]*\.end-stars \.reveal/);
+  assert.match(css, /\.star-slot\.on \.star \{[^}]*star-snap/);
+  assert.match(css, /prefers-reduced-motion: reduce[^\n]*\.panel\.end/);
 });

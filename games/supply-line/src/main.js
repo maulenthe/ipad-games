@@ -2449,6 +2449,7 @@ function openEndScreen() {
     mapName: getMap(state.mapId).name,
     record: endRecord,
     stars: endStars,
+    slots: lostSlots(), // ART H3.1: after a defeat the empty star slots show which stars the map has
     daily: state.daily && !state.endless ? dailyResult(state, endStars?.gained ?? 0) : null,
     unlocked: endStars?.unlocked ?? [],
     breach: breachView(),
@@ -2466,6 +2467,13 @@ function openEndScreen() {
     replay: replayView(),
     next: nextView(),
   });
+}
+
+/** ART H3.1: stars of the map after a defeat ({ challenge, need }), null for endless, daily and victories. */
+function lostSlots() {
+  if (state.phase !== 'lost' || state.endless || state.daily) return null;
+  const c = challengeOf(state);
+  return { challenge: c ? challengeText(c) : null, need: livesForStar(level(state.difficulty).lives) };
 }
 
 /** After a victory: the next campaign map as a button with preview, idea and challenge (null if none). */
