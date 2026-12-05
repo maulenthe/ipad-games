@@ -30,6 +30,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
+- **Saboteure im Finale Polarnacht?** (SL-Lead 05.12., Messung v0.153.0, nicht gebaut): Schon 2/3/4/2 Saboteure in W9/11/13/15 kippen den Hauptbot (BRIDGE 14 ♥ → verliert W13). Sie schneiden am Südtor zuerst die Brücken-Kette (27,13–27,16) und (24,16–27,16); die Südfront verliert in W11 Flak und Mörser (20 → 6 ♥). Armbrüste östlich der Kreuzung (29,14), (29,16) halten sie nicht. Nur mit eigenem Gegenmittel (Zielwahl „Netz-Gegner zuerst“ oder Mörser an der Kreuzung) und neuer Bot-Liste ausrollen.
 - **Eisgang-Entscheidungskarte** (QA-Spaß 05.12.): In der Bauphase nach Welle 7 zeigt eine Karte beide Wege mit Zahlen nebeneinander: „Ufer aufgeben: +X Gold“ gegen „Brücken-Weg: N Depots, Y Gold“. Grundlage seit v0.149.0: `abandonOffer` (sim/actions.js), Geister-Kette (netgap.js). Nur nach dem Ja zu Eisgang.
 - **Eisen-Wahl Flak oder Mörser spürbar machen** (QA-Spaß 04.12., Frostsee Punkt 2): Im Bot-Stand liegen 122 Granaten und 16–26 Schrapnell im HQ. Balance-Lauf: Eisenvorkommen kleiner oder Flakwerk/Gießerei teurer in Eisen, bis eine Wahl entsteht. Erst nach dem Ja zu Frostsee.
 - **Luftweg auf weiteren Winterkarten** (SL-Lead 04.12.): je Karte ein eigener Luftweg, der ein Gelände doppelt zählen lässt (See, Schlucht). Nur nach dem Ja zur Probe Luftweg.
