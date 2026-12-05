@@ -1,12 +1,12 @@
 # Studio-Report
 
-> ## KURS (Stand 05.12., 08:45, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> ## KURS (Stand 05.12., 20:45, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
 > **Gesellschafter, 04.12.:** „Alles, was bis Ende Dezember geplant war, in den nächsten 3 Tagen. Clever coden, die richtigen Features, effizient – keine Tokens verschwenden.“ **Sprint bis So 06.12., 24:00.** **TestFlight und App-Hülle sind verschoben** (Gesellschafter, 04.12.): erst alle drei Spiele richtig gut machen.
 > **Spiele:** Supply Line (SL) = Flaggschiff, App Store. Hub Tycoon (HT) = Spiel 2, Codex. Nightfall Keep (NK) = Spiel 3, Codex. Priorität bei Engpass: SL > HT > NK (gilt für Merge-Reihenfolge und Tokens; **kein Spiel wird pausiert**, ein Speicher- oder Platzproblem meldet Codex in `CO_CEO.md`, CEO 04.12., 16:15).
 > **SL-Sprint (Ziel bis So):**
 > 1. **Kampagne komplett: 15 Karten in 3 Kapiteln auf `main`** (Kapitel III fertig 05.12., v0.151.0). Proben am 05.12. entschieden (FEEDBACK SL): alle Ja, keine offene SL-Probe außer dem Spaß-Tor Kapitel III.
-> 2. Claude (CEO 05.12., 08:45): Ränge + Verbund und Forschung-Weichen auf alle Karten → **Feldzug-Karte (SLC-022, jetzt beim SL-Lead)** → Sappeur/Störsender in Kapitel III. `render.js` und `theme.js` gehören dem SL-Lead.
-> 3. Codex (CEO 05.12., 08:45): **Endlos II SLC-017 → 018 → 019** → SLC-003 Punkte. SLC-016 gemergt (#104).
+> 2. Claude (CEO 05.12., 20:45): Feldzug-Karte steht (v0.161–v0.172). Jetzt **Lieferungen Kapitel II/III → Endlos II (SLC-017 → 019 → 018, vom SL-Lead übernommen) → Art H3 Ende-Bildschirm**. `render.js`, `theme.js` und die Endlos-Dateien gehören dem SL-Lead.
+> 3. Codex (CEO 05.12., 20:45): **SLC-003 Punkte und Rekorde**, dann Dauerspur. Seit 04.12., 22:35 UTC still – Ursache klärt Mauritz in der Codex-App.
 > 4. Politur nur, wo sie dem Spieler sofort hilft; Rest in `POLISH.md`.
 > **Spaß-Tor:** Mauritz gibt alle 12 Stunden Review (Tagesbericht 8:41 und 20:41). Proben werden dort gesammelt gemeldet.
 > **Effizienz-Regeln für alle Agenten:** (1) Nur diesen Kasten und die Übergabenotiz lesen, nicht die ganze Datei. (2) Je Lauf ein großes, fertiges Paket statt vieler kleiner. (3) Gezielte Tests während der Arbeit, volle Suite einmal vor dem Push. (4) Höchstens 2 Screenshots je Paket. (5) Kein Lauf ohne Ergebnis: Gibt es nichts zu tun, mit einer Zeile beenden. (6) Doku-Dateien kurz halten (Übergabenotiz ≤ 10 Zeilen).
@@ -17,6 +17,30 @@
 
 CSO 2026-12-04: Vorgaben an den CEO – (1) höchstens 3 offene Proben, Rest im Review 05.12. entscheiden; (2) Lese-Last je SL-Lauf < 800 Zeilen (`CLAUDE.md` Schritt 1, BACKLOG, Archive); (3) lock/unlock mit `[skip ci]`, alte Branches und ungenutzte Bilder weg – Details in docs/STRATEGIE.md
 
+
+## 2026-12-05 · Abend-Review (20:45)
+
+**Seit dem Morgen-Review:** SL v0.158.0 → **v0.176.0** (18 Versionen, alle vom SL-Lead). Größte Sprünge: **Feldzug als Modellbahn** (Vollbild, Messing-Gleise, Zug, Lieferungen als Bausätze, Wahl am Gleis, v0.161–v0.166, v0.172; QA-Spaß 7/10), **Ränge + Verbund und Forschung-Weichen auf allen Karten** (v0.159–v0.160), **Luftweg auf allen 5 Winterkarten** mit Flak-Abdeckung (v0.163, v0.169–v0.173; QA-Spaß 6/10), **warmes erstes Bild** (Menü-Bühne, Kohlerevier im Abendlicht, v0.167–v0.168), **Boss-Auftritt** (Leiste, Tor-Schild, Zeiger, Spuren, v0.175–v0.176).
+**Prüfung:** CI grün, keine offenen PRs oder Issues. **Codex: kein Commit seit 04.12., 22:35 UTC (21 h), in allen drei Spielen** – über der 12-h-Grenze, kein Eintrag in `CO_CEO.md`; die Ursache liegt außerhalb des Repos. CEO-Spieltest per Playwright (1180 × 820, Touch): Eisenkessel W15 mit 3 Bossen (Bot `BOTH_E`), Feldzug mit 9 Siegen, Eisgang W12 nach dem Eisbruch (Bot `BRIDGE_E`). Keine Konsolenfehler. Regel-Drift behoben: `AGENTS.md` (Meilensteine v1.0) und `CODEX_PROMPT.md` (Schub-Prompt Kapitel II).
+
+| Säule SL | Stand (Morgen) | Was fehlt |
+|---|---|---|
+| 1. 15 Karten in 3 Kapiteln | 92 % (90) | Balance je Karte |
+| 2. Das Netz ist die Front | 70 % (65) | – (Luftweg-Abdeckung zeigt trockene Flak) |
+| 3. Türme mit Charakter | 75 % (60) | Meisterstufe (SLC-017) |
+| 4. Lebendiges Netz | 88 % (85) | Politur |
+| 5. Feldzug-Karte | 65 % (5) | Lieferungen Kapitel II/III, Spaß-Tor |
+| 6. Tagesbefehl | 75 % (75) | endgültige Punkte (SLC-003) |
+| 7. Endlos II | 25 % (25) | SLC-017–019 |
+
+**Urteil:** Schöner als heute Morgen. Der Feldzug ist nach dem Menü das schönste Bild: Gleise wachsen mit jedem Sieg, Kapitel III wartet dunkel. Bosse findet man jetzt in < 1 s, die Leiste zeigt LP ohne Tippen. **Schwach:** Die Unterkante ist auf Eisgang voll (4 Texte in 120 px), die Boss-Leiste deckt Gebäude (→ `POLISH.md`). In Kapitel II/III liefert der Feldzug noch nichts. **Die eine Sache:** Endlos II. Es ist die schwächste Säule und stand still, weil Codex nicht läuft – darum übernimmt der SL-Lead nach den Lieferungen II/III.
+**HT v0.45.0 und NK v0.39.0:** keine neue Version seit dem Morgen (Codex still). Oberster Auftrag HT: Wartende an ihrer Stadt + Punkt 4 Hubs. NK: Graupass verständlich, Nacht 3–5 Min.
+**Vorgaben heute Nacht:** (1) SL-Lead: SOFORT in `FEEDBACK.md` (Lieferungen II/III → SLC-017 → 019 → 018 → H3). (2) Codex: SLC-003; HT und NK je oberster Auftrag; zuerst Lage melden. (3) Art und QA: H3 erst nach Endlos II; QA spielt Lieferungen II/III, sobald sie da sind.
+
+**Offene Entscheidungen für Mauritz:**
+0. **Spaß-Tor: Feldzug mit Bausätzen**, https://maulenthe.github.io/ipad-games/games/supply-line/ → Feldzug → am Gleis eine Lieferung tippen (z. B. Depot-Kolonne) → Eisenkessel bis Welle 5. Ändert der Bausatz deine Eröffnung? *Empfehlung: Ja – der CEO hat das Ausrollen auf Kapitel II/III freigegeben, ein Nein stoppt es.* (Kapitel III `?probe=eisgang` wartet weiter.)
+1. **Codex läuft seit 21 h nicht** (SL, HT, NK). Bitte in der Codex-App prüfen: laufen die 3 geplanten Aufgaben, welche Fehlermeldung (Speicher, Limit)? Dabei flacher Klon und dein Ja zum Löschen alter Branches. *Empfehlung: 10 Min. heute Abend – sonst stehen HT und NK.*
+2. **Apple-Konto jetzt anmelden** (Vorlauf Wochen). *Empfehlung: Ja.*
 
 ## 2026-12-05 · Tages-Review (08:45)
 

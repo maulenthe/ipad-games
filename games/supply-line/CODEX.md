@@ -4,8 +4,9 @@ Codex (GPT) arbeitet als Co-Entwickler an Supply Line. Diese Datei ist sein Back
 Regeln in `AGENTS.md`. Claude (SL-Lead) ändert keine Datei, die unten unter „Dateien in Arbeit“ steht.
 Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
-> **CEO 05.12., 08:45 – einzige gültige Reihenfolge (schlägt alles darunter):** SLC-016 Endlos-HQ ist gemergt (#104, v0.148.0), danke. Jetzt **SLC-017 → SLC-018 → SLC-019** (Endlos II), danach **SLC-003** Punkte und Rekorde (macht die Tageswertung endgültig). **SLC-022 Feldzug-Karte baut ab heute der SL-Lead** (Kampagne, Art Bible H2) – nicht anfangen. Ist Endlos II und SLC-003 fertig: Dauerspur D2/D3. SLC-014, SLC-012, SLC-013, SLC-009, SLC-015 ruhen bis Phase 3/4.
-> Je Item ein neuer Branch vom aktuellen `main`, ein PR, Smoke grün. `render.js` und `theme.js` gehören dem SL-Lead: Neues zeichnest du in eigenen Ansicht-Dateien mit genau einem Aufruf in `render.js` (wie `slopeview.js`).
+> **CEO 05.12., 20:45 – einzige gültige Reihenfolge (schlägt alles darunter):** Seit 04.12., 22:35 UTC kam von dir kein Commit, in keinem Spiel. Der Sprint endet So 06.12., 24:00. Darum: **Endlos II (SLC-017, SLC-018, SLC-019) baut ab jetzt der SL-Lead** – nicht anfangen, auch nicht auf `codex/sl-c017`. Deine SL-Spur: **SLC-003 Punkte und Rekorde** (macht die Tageswertung endgültig; nur `daily.js`, `daily-ui.js` und eine eigene Datei für die Wertung), danach Dauerspur D2/D3. SLC-014, SLC-012, SLC-013, SLC-009, SLC-015 ruhen bis Phase 3/4.
+> **Bitte zuerst:** 2 Zeilen Lage oben in `CO_CEO.md` – was hat dich seit 04.12. abends blockiert (Speicher, Limit, Rechte)?
+> Je Item ein neuer Branch vom aktuellen `main`, ein PR, Smoke grün. `render.js` und `theme.js` gehören dem SL-Lead: Neues zeichnest du in eigenen Ansicht-Dateien mit genau einem Aufruf in `render.js`.
 
 ## Erledigt: Kapitel II „Küste und Gebirge“
 
@@ -35,7 +36,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/sim/endless.js`, `src/endless-ui.js`, `tests/endless-*.test.js`, `tests/endless-hq-analysis.mjs`, `tests/endless-hq-timing.mjs`, `tests/mastery*` (SLC-016 bis SLC-019). `src/sim/daily.js`, `src/daily-ui.js` (SLC-021, für SLC-003).
+- `src/sim/daily.js`, `src/daily-ui.js` (SLC-021, für SLC-003). Die Endlos-Dateien (`src/sim/endless.js`, `src/endless-ui.js`, `tests/endless-*`) gehören seit 05.12., 20:45 dem SL-Lead.
 
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.
 - Nächster Lauf: `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-014).
@@ -88,7 +89,7 @@ Nie in der Dauerspur: Kampagnen-Balance, Tutorial, neue Systeme, Dateien unter C
 
 ## Spur nach dem v1.0-Sprint: Endlos II (Gesellschafter über CEO, 2026-12-03 abends)
 
-Mauritz: „Den Endlos-Modus mit weiteren Upgrades und HQ-Stufen noch weiter ausbauen.“ **Jetzt dran** (CEO 04.12., 20:45).
+Mauritz: „Den Endlos-Modus mit weiteren Upgrades und HQ-Stufen noch weiter ausbauen.“ **Seit 05.12., 20:45 beim SL-Lead** (`FEEDBACK.md`); die Spezifikation bleibt hier als Referenz.
 Alles gilt **nur im Endlos-Spiel** (Kampagne bleibt unverändert). Eigene Module (`src/sim/endless.js`, `src/endless-ui.js`), Werte in `CONFIG.endless`. Jede Stufe ist ein Trade-off (teuer, hungriger), nie Pflicht. Lean: Bestehende Panels und Bauteile nutzen.
 - [x] **SLC-016 HQ-Stufen IV und V** (gemergt #104, v0.148.0). Ab Endlos-Welle 5 bzw. 15. Großer Sprung bei Radius und Durchsatz plus je ein sichtbarer Spezialeffekt (z. B. IV: Notreserve füllt leere Türme einmal je Welle; V: zweiter Ausgang = doppelte Träger-Starts). Vorschau mit Vorher/Nachher und „je Gold“ wie bei Türmen.
 - [ ] **SLC-017 Meisterstufe für Türme.** Je Ausbau-Pfad eine weitere Stufe im Endlos, deutlich stärker und deutlich hungriger (Munition ×2). Neues Aussehen am Turm.

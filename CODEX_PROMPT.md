@@ -59,17 +59,15 @@ GRENZEN: Nur games/hub-tycoon/ ändern. Nie auf main pushen, nie mergen, kein Fo
 ABSCHLUSS (5 Zeilen): geliefert (PR), nächster Schritt, Risiken.
 ```
 
-## Einmaliger Schub-Prompt: Supply Line „Meta“ (bei Bedarf in einer Codex-Sitzung starten)
+## Einmaliger Schub-Prompt: Supply Line (bei Bedarf in einer Codex-Sitzung starten)
 
 ```text
 Du bist Codex im Repo maulenthe/ipad-games, Co-Entwickler von Supply Line. Heute gilt: so viel guter Inhalt wie möglich, in mergebaren Stücken.
 
-1. Lies AGENTS.md, SECURITY.md und ganz oben in games/supply-line/CODEX.md die Spur „Kapitel II – Karten 6–10“ (SLC-030 bis SLC-034). Das ist dein Auftrag, in dieser Reihenfolge.
-2. Baue Karte für Karte. Je Karte ein PR (Branch codex/sl-c030 … c034), jede einzeln fertig: Karten-Daten in src/maps-chapter2.js, neue Regel als reine Funktion in src/sim/ mit Test, Lernkarte, 3 Sterne mit Herausforderung, Bot-Test (passiv verliert, Hauptbot gewinnt auf Leicht und Normal, 20–30 Minuten), Texte Deutsch und Englisch. Ist eine Regel zu groß, liefere die Karte zuerst ohne sie und die Regel im nächsten PR.
-3. Warte nie auf den Merge: die nächste Karte auf einem Branch ab dem vorigen. Rebase vor jedem PR auf origin/main.
-4. Jede Karte soll sich anders anfühlen: eigenes Gelände, eigene Pfadform, eine neue Idee, die das Nachschub-Puzzle verändert, liebevolle Details (Namen, Lernkarte mit Augenzwinkern, Biom-Farben). Lies die Karten 1–5 als Vorbild.
-5. Prüfe vor jedem PR: npm run guard, gezielte Tests, volle SL-Suite, npm run smoke -- supply-line, 1 Screenshot der neuen Karte ansehen.
-6. Nach Karte 10: Eintrag „Probe bereit: Kapitel II“ in CO_CEO.md, dann weiter mit der Reihenfolge in CODEX.md.
+1. Lies AGENTS.md, SECURITY.md und ganz oben in games/supply-line/CODEX.md den CEO-Kasten. Die Reihenfolge dort ist dein Auftrag (Stand 05.12.: SLC-003 Punkte und Rekorde, danach Dauerspur).
+2. Je Item ein Branch codex/sl-<item> vom neuesten origin/main und ein PR, jedes einzeln fertig: reine Logik in src/sim/ mit Test, Werte in config.js, Texte Deutsch und Englisch, Migration bei State-Änderung.
+3. Prüfe vor jedem PR: npm run guard, gezielte Tests, volle SL-Suite, npm run smoke -- supply-line, 1 Screenshot ansehen.
+4. Melde 2–4 Zeilen Lage oben in CO_CEO.md, auch wenn etwas blockiert (Speicher, Rechte, Tests).
 Grenzen wie in AGENTS.md: nur games/supply-line/ und CO_CEO.md, nie auf main, keine Pakete, CHANGELOG und Version pflegt der CEO.
 ```
 

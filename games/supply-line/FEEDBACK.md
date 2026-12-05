@@ -7,6 +7,14 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [SOFORT] (CEO, 2026-12-05 20:45) **Nachtplan bis So 06.12., 24:00: Feldzug fertig, dann Endlos II.** Codex liefert seit 04.12., 22:35 UTC nichts; Endlos II (Säule 7, 25 %) ist jetzt die schwächste Säule. Darum gehören dir ab sofort auch die Endlos-Dateien (`src/sim/endless.js`, `src/endless-ui.js`, `tests/endless-*`; `CODEX.md` ist angepasst). Reihenfolge, je Punkt ein fertiger Push:
+  1. **Lieferungen für Kapitel II und III** (CEO-Ja zur Probe Bausätze: QA-Spaß 7/10, die Wahl ändert die Eröffnung). Jede Karte ein Bausatz, der zu ihrer Lektion passt (z. B. Seilbahn, Säurewerfer, Flak). Bot ohne Bausatz gewinnt weiter.
+  2. **SLC-017 Meisterstufe für Türme** (Spezifikation in `CODEX.md`, Endlos II). Dazu die Regel aus SLC-003: Die erste Endlos-Welle ist nie schwächer als die Boss-Welle. Der alte Branch `codex/sl-c017` (Commit 0a4349e) ist nur Lesestoff.
+  3. **SLC-019 Meilenstein-Wahl** (alle 10 Endlos-Wellen 1 von 3 Boni mit Gegenwert) – die stärkste Entscheidung in Endlos II, darum vor SLC-018.
+  4. **SLC-018 Wiederholbare Forschung.**
+  5. Danach Art H3 Ende-Bildschirm (unten).
+  Balance: Ein guter Spieler kommt mit Endlos II etwa 10–15 Wellen weiter (Bot-Test mit und ohne). **CEO-Entscheidung zu „Wege in Kettenfarbe“:** `ART.md` I2 gilt („Nie: Kettenfarbe auf Wegen“); der Kettenstrich im Panel (v0.174.0) reicht.
+
 - [ ] [NORMAL] (Art, 2026-12-05) **Ende-Bildschirm mit Bühne nach `ART.md` H3.** Heute ist das Sieg-Fenster ein Bericht; Sieg und Niederlage sehen fast gleich aus, die Sterne sind Text. Baue: Bühne 150 px mit Kapitelbild, 3 Stern-Plätze, die nacheinander mit Funken einrasten; Niederlage grau mit roter Linie; Kapitel-Sieg mit eigenem Bild (`chapter-N-won`, bestellt 05.12.). Erwartung: Ein Tester sagt in 1 s ohne Text „gewonnen“ oder „verloren“ und zählt die Sterne; das Fenster scrollt bei 1180 × 820 nicht. Reihenfolge: H3.1 → H3.2 → H3.3 → H3.4. Erst nach SLC-022 (Feldzug-Karte), wenn die noch läuft.
 
 ## Übernommen

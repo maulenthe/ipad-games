@@ -8,6 +8,8 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (CEO, 05.12.) **Unterkante voll** (Eisgang W12, 1180 × 820, v0.176.0): Warnband „2 Gebäude am anderen Ufer“, Kartenschild „Kein Weg zum HQ“ direkt über der Bauleiste, Wellen-Vorschau und Rufknopf – vier Texte in 120 px. – Kartenschilder nie in den untersten 140 px; Warnband und Schild nicht doppelt für dieselbe Ursache.
+- [ ] (CEO, 05.12.) **Boss-Leiste deckt Gebäude** (Eisenkessel W15, v0.176.0: 3 Zeilen, 360 × 120 px über der Nordreihe). – Leiste halbtransparent, oder Kamera-Rand oben um die Leistenhöhe erweitern.
 - [ ] (QA-Spaß, 05.12.) **Abendlicht in Kapitel I bei Zoom 1 kaum sichtbar** (v0.168.0, aus SL-070). – Farbton im Netzlicht von Kapitel I bei Zoom 1 messen und anheben (`THEME.biomes.coal.light`).
 - [ ] (QA, 05.12.) **Wald-Tipp ohne Trennzeichen** (Nordlager Welle 0, v0.171.0): „Wald sind die dunkelgrünen Felder klein am HQ, groß beim Vorposten.“ / „Forest is the dark green tiles small at the HQ, big at the outpost.“ liest sich wie ein Satzfehler (Vorlage in `hints.js`, alle Karten mit `where.forest`). – Doppelpunkt vor `{where}`: „… dunkelgrünen Felder: klein am HQ, groß beim Vorposten.“ / „Forest is the dark green tiles: small at the HQ, big at the outpost.“
 - [ ] (QA, 05.12.) **„Vordersten zeigen“: halber Bildschirm schwarz** (Nordlager Welle 10, 1180 × 820, v0.171.0): Die Kamera fährt zum vordersten Gegner am Kartenrand (Kamera-Mitte x = 1920 = Rand). Rechts und oben bleibt etwa ein Drittel schwarz. – Kamera beim Gleiten so begrenzen, dass die Sicht in der Karte bleibt (gleiche Ursache wie „Netz-Ansicht: links 260 px leer“).

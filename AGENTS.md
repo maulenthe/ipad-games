@@ -18,16 +18,15 @@ Beide gelten auch für dich. Zusätzlich gilt:
 **Warum wir arbeiten:** Supply Line wird ein **fertiges iPad-Spiel im App Store** (Deutsch und Englisch, nur iPad quer, Preis offen: gratis oder einmalige Freischaltung).
 Es ist das Lieblingsspiel des Gesellschafters. Maßstab: Mini Metro trifft Tower Defense, klar, ruhig, „schwierig, aber machbar“.
 
-**Fahrplan (Meilensteine):**
+**Fahrplan (CEO 05.12., Kurs-Kasten in `STUDIO_REPORT.md` gilt bei Widerspruch):**
 | | Meilenstein | Wer | Stand |
 |---|---|---|---|
-| M1 | **v1.0-Freigabe** durch Mauritz (15 Min. Kohlental + Eisenkessel ohne Stolperstelle) | Claude (Clean-Pass), **Codex (v1.0-Sprint SLC-011, 004–007)** | läuft, Test 03.12. |
-| M2 | **App-fertiger Code:** Englisch 100 %, App-Speicher, optionale Freischaltung, Store-Paket, 0 Befunde der Bildschirm-Prüfung | Claude (Englisch Kern), **Codex (SLC-007–010)** | danach |
-| M3 | TestFlight mit Freunden (iOS-Build per GitHub Actions) | CEO | Apple-Konto fehlt noch |
-| M4 | v1.2 neue Ketten (Claude) · v1.3 Punkte und Rekorde (**Codex, SLC-003**) | beide | nach M2 |
+| S1 | **Sprint bis So 06.12., 24:00:** Zielbild SL mit sieben Säulen in der Breite (Kampagne 15 Karten, Feldzug-Karte, Endlos II, Tagesbefehl mit Punkten) | Claude (SL-Lead), **Codex (SLC-003)** | läuft |
+| S2 | HT 2.1 und NK 2.0 nach den Aufträgen in der jeweiligen `FEEDBACK.md` | **Codex** | läuft |
+| M3 | TestFlight und App-Hülle | CEO | verschoben (Gesellschafter 04.12.), Apple-Konto fehlt |
 
-**Was „gut“ heißt (UX-Pass „Ruhe im Bild“, `STANDARDS.md` §4a, Gesellschafter 03.12.):** Jedes Element beantwortet „Was kann ich tun, entscheiden, wissen?“ – sonst weg oder in den Hintergrund. Leaner, cleaner. Jede Information genau einmal. Gleiche Elemente überall gleich gebaut (gleiche Panels, Chips, Icons aus `src/icons.js`).
-Neue UI nur außerhalb der laufenden Partie. **Kampagnen-Balance nicht ändern.** Kein neues System, bevor M1 erreicht ist.
+**Was „gut“ heißt (`STANDARDS.md` §4a):** Jedes Element beantwortet „Was kann ich tun, entscheiden, wissen?“ – sonst weg oder in den Hintergrund. Jede Information genau einmal. Gleiche Elemente überall gleich gebaut (gleiche Panels, Chips, Icons aus `src/icons.js`).
+Kurs „Breite vor Politur“: neue Systeme sind erwünscht, wenn sie das Zielbild stärken. Kampagnen-Balance ändert nur der SL-Lead.
 
 **Deine Rolle:** Du baust das **Qualitätsnetz und die Plattform** (Prüfskripte, Feedback, Speicher, Freischaltung, Store-Paket) und danach den **Wiederspielwert**. Claude baut Kernspiel, Kampagne, Englisch der Kernmodule.
 Die Reihenfolge steht **nur** in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App, alte Notizen), gilt `CODEX.md`.
