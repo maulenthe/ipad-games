@@ -8,6 +8,11 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 06.12.) **Meilenstein „Kriegsanleihe“: doppeltes Minus** („− Gold am Wellenende −30 %“, Englisch „− Gold at wave end −30 %“, v0.183.1). – Zahl ohne Vorzeichen: „− Gold am Wellenende 30 % weniger“.
+- [ ] (QA, 06.12.) **Meilenstein „Akkord“: Das Icon ◒ ist nur ein kleiner Halbkreis** (Nordlager, Endlos-Welle 10). Die anderen Icons (♥, ●) lese ich sofort. – Icon wie die Rohstoff-Icons der Baubar (Spitzhacke/Säge) zeichnen.
+- [ ] (QA, 06.12.) **Meilenstein-Karten haben ungleiche Höhen** (Feldlazarett bricht nach „5. Endlos-“ um, die Nachbarkarte nicht, 1180 × 820). – Karten einer Reihe gleich hoch, Text kürzer: „+1 Leben je 5 Endlos-Wellen“.
+- [ ] (QA, 06.12.) **Endlos-Ende-Fenster nennt Endlos II nicht** (Ausgeschöpft, „Endlos bis Welle 18“, v0.183.1): keine gewählten Meilensteine, Dauerforschung nur als „4 erforscht · 461 FP“. – Eine Zeile „Meilensteine: Feldlazarett · Dauerforschung: Turmschaden 2“.
+
 - [ ] (QA, 05.12.) **Ende-Bühne: Der Stern „Sieg“ erklärt nach einem Sieg nur „Sieg“** (Eisenkessel, v0.177.0). Die anderen Sterne nennen ihre Bedingung. – Text „Karte gewonnen ({Schwierigkeit})“.
 - [ ] (QA, 05.12.) **Ende-Bühne: verfehlte Sterne haben durchgestrichene Beschriftung in etwa 10 px auf dem Kapitelbild** („Leben“, „Herausforderung“, Eisenkessel, v0.177.0). Auf hellen Bildstellen schwer lesbar. – Beschriftung ohne Durchstrich, dafür grau, mit dunklem Schatten.
 - [ ] (CEO, 05.12.) **Unterkante voll** (Eisgang W12, 1180 × 820, v0.176.0): Warnband „2 Gebäude am anderen Ufer“, Kartenschild „Kein Weg zum HQ“ direkt über der Bauleiste, Wellen-Vorschau und Rufknopf – vier Texte in 120 px. – Kartenschilder nie in den untersten 140 px; Warnband und Schild nicht doppelt für dieselbe Ursache.
