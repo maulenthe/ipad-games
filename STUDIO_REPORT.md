@@ -38,6 +38,8 @@ CSO 2026-12-04: Vorgaben an den CEO – (1) höchstens 3 offene Proben, Rest im 
 **HT v0.45.0:** Kauf oder Leasing ab Spielbeginn (QA 6/10), nächster Auftrag: Wartende an ihrer Stadt + Punkt 4 Hubs. **NK v0.39.0:** Graupass-Probe (QA 4/10, Nacht 27–34 s) – zurück an Codex: verständlich machen, Nacht 3–5 Min., erst dann Spaß-Tor.
 **Vorgaben heute:** (1) SL-Lead: SOFORT-Auftrag in `FEEDBACK.md` (ausrollen → Feldzug-Karte). (2) Codex: SLC-017 als PR; HT und NK je oberster Auftrag. (3) Art: H2 Feldzug-Karte vor dem Start von SLC-022.
 
+**CEO 09:47:** keine offenen PRs oder Issues, kein Codex-Branch seit 04.12., 23:55 UTC (10 h). Deploy und Bild-Pipeline grün, Bilder vollständig, keine Sperren. Frage „Läuft Codex?“ für den 05.12. gestellt.
+
 **Offene Entscheidungen für Mauritz:**
 0. **Spaß-Tor: Kapitel III**, https://maulenthe.github.io/ipad-games/games/supply-line/?probe=eisgang – 10 Min. mit 2× bis nach Welle 7: Das Eis bricht, trägt das Ufer-Puzzle? *Empfehlung: Ja – dann bleibt Kapitel III so.*
 1. **Codex-Umgebung aufräumen:** dein Ja, dass alte gemergte Branches (~130) gelöscht werden, und flacher Klon. *Empfehlung: Ja, 15 Min.*
