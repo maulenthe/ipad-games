@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.170.0 – 2026-12-05 · Eisgang: Flieger folgen dem Fluss
+- **Luftweg im Eisgang:** Flieger und Luftschiffe kommen von Osten und fliegen dann den Fluss hinunter bis hinter die Südbrücke. Erst dort drehen sie zum Tor. Die gestrichelte Linie zeigt ihren Weg. Türme in der Schleife westlich vom HQ treffen sie nicht mehr: Die Flak gehört an das Ufer, neben das Eis.
+- **Gas und Flieger am selben Ufer:** Die Gasbohrung steht am Eis, die Flieger fliegen über dem Eis. Nach dem Eisgang braucht die Flak am Ufer das Eisen von der Nordbrücke.
+- **Weniger, aber gefährlichere Luft:** Weil der Weg kurz ist, kommen weniger Flieger und Luftschiffe. Das erste Luftschiff kommt in Welle 11, nach dem Eisgang.
+- Die Lernkarte „Kette F und Flak“ sagt jetzt, wo die Flieger fliegen und wo die Flak hingehört.
+
 ## v0.169.0 – 2026-12-05 · Polarnacht: Flieger über dem Fjord
 - **Luftweg in der Polarnacht:** Flieger und Luftschiffe kommen jetzt von Westen über den Fjord und drehen erst am Ende zum Nordtor. Die gestrichelte Linie zeigt ihren Weg. Türme zwischen den Gassen treffen sie kaum: Die Flak gehört an das Ufer.
 - **Weniger, aber gefährlichere Luft:** Weil der Weg kurz ist, kommen weniger Flieger und Luftschiffe. Die ersten Luftschiffe kommen erst in Welle 12 – nach dem Eisgang braucht dein Flakwerk zuerst die Brücke für sein Eisen.

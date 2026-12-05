@@ -76,6 +76,10 @@ export const CHAPTER_3 = {
     rows: 26,
     thaw: 7, // the ice carries until this wave is over (sim/thaw.js)
     path: [[41, 6], [25, 6], [25, 12], [7, 12], [7, 19], [33, 19], [33, 26]],
+    // Luftweg (CEO-Ja 05.12.): flyers and airships follow the river from row 6 down to the south bridge, then fly east
+    // to the gate. The towers in the west loop miss them: the flak stands on the bank by the ice (bots: flak on the
+    // bank 16 ♥, flak at the HQ lanes loses W14, no flak 1 ♥).
+    airway: [[41, 6], [18, 6], [18, 16], [19, 17], [19, 24], [33, 24], [33, 26]],
     hq: { col: 13, row: 15 },
     camera: { col: 17, row: 13 },
     resources: {
@@ -100,14 +104,15 @@ export const CHAPTER_3 = {
       hp: 0.97, // CEO 05.12.: ranks + Verbund everywhere, 0.9 × 1.08 (bot measurement; from × 1.2 lost)
       startTech: ['chainB', 'chainF'],
       // Ground waves with beetles (armour: mortars need iron from the far bank), flyers and airships for the flak.
+      // Luftweg 05.12.: the air takes the short way down the river and passes only the towers on the bank, so there is
+      // far less of it (W4 4 → 2, W7 6 → 3, W12 36 → 12 flyers, W14 16 → 4 airships). The first airship comes in W11,
+      // after the thaw: then the flak on the bank needs the iron from the north bridge.
       waves: [
-        1, 2, 3, { wave: 4, add: [['flyer', 4, 0.6, 6]] }, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
-        { wave: 7, add: [['beetle', 3, 2.4, 8], ['flyer', 6, 0.5, 6]] }, 8, { wave: 9, add: [['beetle', 4, 2.2, 8]] },
-        // W12/W14 (Balance 05.12.): enough air that the flak pays off once. CEO 05.12. ranks + Verbund: crossbow batteries
-        // hold more air, so W12 28 → 36 flyers, W14 12 → 16 airships (bots: flak 18 ♥, without 14 ♥).
-        { wave: 10, add: [['airship', 3, 4, 10]] }, 11, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 36, 0.28, 6]] },
-        13, { wave: 14, add: [['airship', 16, 2.6, 10], ['beetle', 5, 2, 12]] },
-        { wave: 15, add: [['colossus', 1, 1, 20], ['beetle', 6, 2, 8]] },
+        1, 2, 3, { wave: 4, add: [['flyer', 2, 0.6, 6]] }, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
+        { wave: 7, add: [['beetle', 3, 2.4, 8], ['flyer', 3, 0.5, 6]] }, 8, { wave: 9, add: [['beetle', 4, 2.2, 8]] },
+        10, { wave: 11, add: [['airship', 1, 4, 10]] }, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 12, 0.25, 6]] },
+        13, { wave: 14, add: [['airship', 4, 3, 10], ['beetle', 5, 2, 12]] },
+        { wave: 15, add: [['colossus', 1, 1, 20], ['beetle', 6, 2, 8], ['airship', 2, 4, 14]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: few depots – plan one crossing instead of two.
@@ -126,7 +131,7 @@ export const CHAPTER_3 = {
           title: 'Kette F und Flak', icon: 'flak',
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
           tipHead: 'So geht’s:',
-          tip: 'Auch die Flak braucht Eisen. Ohne Weg über den Fluss steht sie nach dem Eisgang still.',
+          tip: 'Flieger folgen dem Fluss (gestrichelte Linie). Stelle die Flak an das Ufer. Auch die Flak braucht Eisen: Ohne Weg über eine Brücke steht sie nach dem Eisgang still.',
         },
       ],
     },
@@ -421,7 +426,7 @@ export const CHAPTER_3_EN = {
       }, {
         locked: 'Comes after wave 3.', title: 'Chain F and flak',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'The flak needs iron too. Without a way over the river it stands still after the ice breaks.',
+        tipHead: 'How to:', tip: 'Flyers follow the river (dashed line). Set the flak on the bank. The flak needs iron too: without a way over a bridge it stands still after the ice breaks.',
       }],
     },
   },

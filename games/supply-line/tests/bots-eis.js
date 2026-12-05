@@ -28,9 +28,19 @@ const RESEARCH = [['lab', 12, 13], ['research', 'depot2'], ['research', 'ammoEff
 
 const LATE = [['sawmill', 11, 13], ['boltshop', 13, 17], ['mortar', 11, 16], ['crossbow', 13, 18]];
 
-// Naive: only the ice – after wave 7 the ore is gone and the mortars run dry.
-export const ICE_E = [...OPENING, ...ICE_B, ...FAST, ...RESEARCH, ...LATE, ['mortar', 17, 13]];
+// Chain F at the ice. Luftweg (05.12.): flyers follow the river (column 18) down to the south bridge – the flak stands
+// on the bank, beside the ice depot and south of it, both with Zeitzünder.
+const GAS = [['gaswell', 17, 14], ['flakworks', 15, 15]];
+const FLAK_BANK = [['flak', 17, 13], ['flak', 17, 17], ['upgrade', 17, 13, 0]];
 
-// Main bot: over the ice first, the way to the north bridge before the thaw, flak after wave 3.
-export const BRIDGE_E = [...OPENING, ...ICE_B, ...FAST, ...NORTH, ['gaswell', 17, 14], ['flakworks', 15, 15], ['flak', 16, 14],
-  ...RESEARCH, ...LATE, ['mortar', 17, 13], ['flak', 13, 11]];
+// Naive: only the ice – after wave 7 the ore is gone, the mortars and the flak run dry.
+export const ICE_E = [...OPENING, ...ICE_B, ...FAST, ...GAS, ...FLAK_BANK, ...RESEARCH, ...LATE, ['mortar', 15, 16],
+  ['upgrade', 17, 17, 0]];
+
+// Main bot: over the ice first, the way to the north bridge before the thaw, the flak on the bank.
+export const BRIDGE_E = [...OPENING, ...ICE_B, ...FAST, ...NORTH, ...GAS, ...FLAK_BANK, ...RESEARCH, ...LATE, ['mortar', 16, 11],
+  ['upgrade', 17, 17, 0]];
+
+// The flak plan from before the Luftweg: flak at the HQ lanes (rows 12 and 19) – the air passes it on the river.
+export const CORNER_E = [...OPENING, ...ICE_B, ...FAST, ...NORTH, ...GAS, ['flak', 13, 11], ['flak', 11, 17],
+  ['upgrade', 13, 11, 0], ...RESEARCH, ...LATE, ['mortar', 16, 11], ['upgrade', 11, 17, 0]];

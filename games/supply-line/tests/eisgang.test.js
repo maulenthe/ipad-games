@@ -17,7 +17,7 @@ import { netGaps, gapAlert, gapText, gapFor } from '../src/netgap.js';
 import { strandedIds } from '../src/sim/thaw.js';
 import { abandonOffer, refundFor } from '../src/sim/actions.js';
 import { playBot } from './helpers.js';
-import { PASSIVE_E, ICE_E, BRIDGE_E } from './bots-eis.js';
+import { PASSIVE_E, ICE_E, BRIDGE_E, CORNER_E } from './bots-eis.js';
 
 const ID = 'eisgang';
 const camp = () => {
@@ -186,12 +186,25 @@ test('bots: passive loses; the bridge way wins (20–30 min), the ice alone lose
   t.diagnostic(`Brücke ${bridge.lives} ♥ ${(bridge.time / 60).toFixed(1)} Min. · nur Eis ${ice.phase} W${ice.wave} · Leicht ${easy.lives} ♥`);
 });
 
-test('bots: on Eisgang the flak pays off – the bridge way without gas well, flak works and flak keeps 5+ ♥ less', () => {
+test('Luftweg: flyers follow the river to the south bridge; the flak belongs on the bank, not at the HQ lanes', (t) => {
+  const map = getMap(ID);
+  const pts = CONFIG.maps[ID].airway;
+  assert.ok(map.air, 'the map has an air route');
+  assert.deepEqual(pts[0], CONFIG.maps[ID].path[0], 'it starts at the east gate');
+  assert.deepEqual(pts.at(-1), CONFIG.maps[ID].path.at(-1), 'it ends at the south gate');
+  // Down the river: every point between row 6 and the south bridge lies over the water.
+  for (const [c, r] of pts.slice(1, 5)) assert.ok(map.wetAt(c, Math.min(r, 25)), `over the river at (${c},${r})`);
+  assert.ok(map.air.len < map.routes[0].len * 0.8, `short cut: ${map.air.len.toFixed(0)} vs ${map.routes[0].len.toFixed(0)} tiles`);
   const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const bank = playBot(BRIDGE_E, opts);
+  assert.equal(bank.phase, 'won');
+  assert.ok((bank.stats.killsBy.flak ?? 0) >= 5, `flak kills ${bank.stats.killsBy.flak}`);
   const noAir = new Set(['gaswell', 'flakworks', 'flak']);
-  const bridge = playBot(BRIDGE_E, opts);
-  const bare = playBot(BRIDGE_E.filter((step) => !noAir.has(step[0])), opts);
-  assert.equal(bridge.phase, 'won');
-  // CEO 05.12. ranks + Verbund: crossbow batteries hold more air; with more air in W12/W14 the flak keeps 4 ♥ (was 5+).
-  assert.ok(bare.phase === 'lost' || bridge.lives - bare.lives >= 3, `with flak ${bridge.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
+  const gone = new Set(BRIDGE_E.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
+  const bare = playBot(BRIDGE_E.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`))), opts);
+  assert.ok(bare.phase === 'lost' || bank.lives - bare.lives >= 6, `with flak ${bank.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
+  // The flak at the HQ lanes (rows 12 and 19) does not see the air over the river.
+  const corner = playBot(CORNER_E, opts);
+  assert.ok(corner.phase === 'lost' || bank.lives - corner.lives >= 6, `lanes: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
+  t.diagnostic(`Luftweg: Flak am Ufer ${bank.lives} ♥ (${bank.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} ${bare.lives} ♥ · Flak an den Gassen ${corner.phase} W${corner.wave}`);
 });

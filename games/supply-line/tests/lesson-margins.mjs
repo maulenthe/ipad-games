@@ -9,7 +9,7 @@ import { CROSSBOWS_K, TESLA_K } from './bots-kupfer.js';
 import { WEST_R, BRIDGE_R } from './bots-rost.js';
 import { NORTH_E, BOTH_E, LEAN_E } from './bots-eisen.js';
 import { CROSS_F, FLAK_F } from './bots-frost.js';
-import { ICE_E, BRIDGE_E } from './bots-eis.js';
+import { ICE_E, BRIDGE_E, CORNER_E } from './bots-eis.js';
 import { ICE_G, CABLE_G, VALLEY_G } from './bots-glacier.js';
 import { MIDDLE_H, ALL_H } from './bots-hafen.js';
 import { BRIDGE_P, ALONE_P, CORNER_P } from './bots-polar.js';
@@ -22,6 +22,11 @@ if (process.env.RANKS) CONFIG.veterans.ranks = process.env.RANKS.split(',').map(
 if (process.env.VET_DMG) CONFIG.veterans.damage = Number(process.env.VET_DMG);
 
 const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+// A bot without chain F: no gas well, flak works, flak – and no upgrade of a flak it never built.
+const bare = (orders) => {
+  const gone = new Set(orders.filter((o) => o[0] === 'flak').map((o) => `${o[1]},${o[2]}`));
+  return orders.filter((o) => !noAir.has(o[0]) && !(o[0] === 'upgrade' && gone.has(`${o[1]},${o[2]}`)));
+};
 const c = (mapId, extra = {}) => ({ mapId, rules: 'campaign', spend: true, ...extra });
 // [map, label, orders, opts] – the first row of a map is its main bot, the others are the lesson alternatives.
 const ROWS = [
@@ -35,7 +40,7 @@ const ROWS = [
   ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_V, c('vorposten', { spend: 'mixed' })],
   ['hafenfestung', 'all', ALL_H, c('hafenfestung')], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
   ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],
-  ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', BRIDGE_E.filter((s) => !noAir.has(s[0])), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')],
+  ['eisgang', 'bridge', BRIDGE_E, c('eisgang')], ['eisgang', 'noflak', bare(BRIDGE_E), c('eisgang')], ['eisgang', 'ice', ICE_E, c('eisgang')], ['eisgang', 'corner', CORNER_E, c('eisgang')],
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'cable', CABLE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
   ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 } })],
   ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })],
