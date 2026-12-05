@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.183.1 – 2026-12-06 · Frostsee leichter zum Einstieg
+- **Frostsee (Karte 11) ist etwas leichter:** Gegner haben 5 % weniger Leben. Die erste Winterkarte bringt Kette F, Flak und den Luftweg auf einmal und war bisher die schwerste Karte von Kapitel III. Jetzt steigt Kapitel III von Karte zu Karte an.
+- Ohne Flak verlierst du auf dem Frostsee weiter deutlich mehr Leben: Die Lektion bleibt.
+
 ## v0.183.0 – 2026-12-05 · Endlos II: Felder wachsen nach
 - **Endlos auf Ausgeschöpft und Nordlager geht weiter:** Im Endlos wächst jedes Feld nach jeder Welle um 12 % seines Startvorrats nach (nie über den Start hinaus). Bisher war dort 3 bis 5 Wellen nach dem Sieg alles leer, und du hast sicher verloren. Jetzt hält der Testbot auf Nordlager bis Welle 36 statt 18.
 - Ein leeres Feld zeigt im Endlos „Feld leer · +58 je Welle“. Beim ersten Nachwachsen sagt dir ein Hinweis, was passiert.

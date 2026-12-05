@@ -29,7 +29,7 @@ const bare = (orders) => {
 };
 const c = (mapId, extra = {}) => ({ mapId, rules: 'campaign', spend: true, ...extra });
 // [map, label, orders, opts] – the first row of a map is its main bot, the others are the lesson alternatives.
-const ROWS = [
+export const ROWS = [
   ['kohlental', 'lab', LAB_K, c('kohlental')], ['kohlental', 'solid', SOLID, c('kohlental')],
   ['messingkueste', 'B', [...OPEN_M, ...CHAIN_B_M], c('messingkueste')], ['messingkueste', 'bows', OPEN_M, c('messingkueste')],
   ['kupferschlucht', 'tesla', TESLA_K, c('kupferschlucht')], ['kupferschlucht', 'bows', CROSSBOWS_K, c('kupferschlucht')],
@@ -47,18 +47,22 @@ const ROWS = [
   ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'alone', ALONE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],
 ];
 
-const seeds = (process.argv[2] ?? '1,2,3').split(',').map(Number);
-const only = process.argv[3]?.split(',');
-const cell = (s) => (s.phase === 'won' ? String(s.lives) : `L${s.wave}`);
-for (const [map, label, orders, opts] of ROWS) {
-  if (only && !only.includes(map)) continue;
-  let mins = 0;
-  const out = seeds.map((seed, i) => {
-    try {
-      const s = playBot(orders, { ...opts, seed });
-      if (i === 0) mins = s.time / 60;
-      return cell(s);
-    } catch (e) { return `E(${e.message.slice(0, 30)})`; }
-  });
-  console.log(`${map.padEnd(15)} ${label.padEnd(7)} ${out.map((x) => x.padStart(4)).join(' ')}   ${mins.toFixed(1)} min`);
+if (import.meta.url === `file://${process.argv[1]}`) main();
+
+function main() {
+  const seeds = (process.argv[2] ?? '1,2,3').split(',').map(Number);
+  const only = process.argv[3]?.split(',');
+  const cell = (s) => (s.phase === 'won' ? String(s.lives) : `L${s.wave}`);
+  for (const [map, label, orders, opts] of ROWS) {
+    if (only && !only.includes(map)) continue;
+    let mins = 0;
+    const out = seeds.map((seed, i) => {
+      try {
+        const s = playBot(orders, { ...opts, seed });
+        if (i === 0) mins = s.time / 60;
+        return cell(s);
+      } catch (e) { return `E(${e.message.slice(0, 30)})`; }
+    });
+    console.log(`${map.padEnd(15)} ${label.padEnd(7)} ${out.map((x) => x.padStart(4)).join(' ')}   ${mins.toFixed(1)} min`);
+  }
 }

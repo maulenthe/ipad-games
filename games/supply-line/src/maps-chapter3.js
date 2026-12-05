@@ -39,7 +39,9 @@ export const CHAPTER_3 = {
     },
     wonTip: 'Der Frostsee hält. Deine Flak hat den Himmel frei geschossen.',
     campaign: {
-      hp: 0.95, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.12 (bot measurement)
+      // Säule 1 (06.12.): 0.95 → 0.9. The first winter map (new chain F, new air route) was the hardest of chapter III
+      // (main bot −6 ♥, finale −5). Now −3 ♥; crossbows without flak still lose 9 ♥ (tests/ladder-margins.mjs).
+      hp: 0.9,
       startTech: ['chainB', 'chainF'],
       // Air waves: flyers in tight flocks (one burst hits several), airships (armour 3) from wave 6.
       waves: [
