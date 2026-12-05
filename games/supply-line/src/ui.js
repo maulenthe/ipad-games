@@ -617,20 +617,52 @@ export function createUI(root, handlers) {
     alert.classList.toggle('lifted', !!v);
   }
 
-  // --- Boss bar (replaces the hint while a boss is alive) ----------------------------
-  const bossName = el('b', {});
-  const bossFill = el('i', {});
-  const bossBar = el('div', { class: 'boss hidden' }, bossName, el('span', { class: 'boss-track' }, bossFill));
+  // --- ART E3.1 boss bar (replaces the hint while a boss is alive) -------------------------------
+  // One row per boss (at most CONFIG.anim.boss.barMax): dome icon, name, HP, armour chip, HP bar with the damage of
+  // the last 0.6 s as a light rest. A fallen boss: bar empties, name struck through, „besiegt“, row fades out.
+  // Tap on a row (or the bar): the camera glides to that boss.
+  const bossBar = el('div', { class: 'boss hidden', role: 'button', 'aria-label': t('Zum Boss'), onclick: (ev) => {
+    const row = ev.target.closest?.('.boss-row:not(.down)') ?? bossBar.querySelector('.boss-row:not(.down)');
+    if (row) handlers.onBossTap?.(Number(row.dataset.id));
+  } });
   root.append(bossBar);
-  let lastBoss = '';
-  function setBoss(name, frac) {
-    const key = name ? `${name}|${Math.round(frac * 200)}` : '';
-    if (key === lastBoss) return;
-    lastBoss = key;
-    bossBar.classList.toggle('hidden', !name);
-    if (!name) return;
-    bossName.textContent = name;
-    bossFill.style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`;
+  const bossRows = new Map(); // boss id -> { row, fill, trail, hp, key }
+  function bossRow(b) {
+    const fill = el('i', { class: 'fill' });
+    const trail = el('i', { class: 'trail' });
+    const hp = el('span', { class: 'boss-hp' });
+    const armor = CONFIG.enemies[b.type].armor;
+    const row = el('div', { class: 'boss-row', 'data-id': String(b.id) },
+      el('div', { class: 'boss-head' }, enemyIcon(b.type, 22), el('b', {}, CONFIG.enemies[b.type].name), hp,
+        ...(armor ? [el('em', { class: 'boss-chip' }, t('Panzerung {n}', { n: armor }))] : [])),
+      el('span', { class: 'boss-track' }, trail, fill));
+    return { row, fill, trail, hp, key: '' };
+  }
+  /** list: living bosses [{ id, type, frac, hp }]; gone: [{ id, fallen }] – bosses that left the map since the last call. */
+  function setBoss(list, gone = []) {
+    for (const g of gone) {
+      const r = bossRows.get(g.id);
+      if (!r) continue;
+      bossRows.delete(g.id);
+      if (!g.fallen) { r.row.remove(); continue; }
+      r.row.classList.add('down');
+      r.fill.style.width = '0%';
+      r.trail.style.width = '0%';
+      r.hp.textContent = t('besiegt');
+      setTimeout(() => { r.row.remove(); if (!bossBar.querySelector('.boss-row')) bossBar.classList.add('hidden'); }, CONFIG.anim.boss.fadeSeconds * 1000);
+    }
+    for (const b of list) {
+      let r = bossRows.get(b.id);
+      if (!r) { r = bossRow(b); bossRows.set(b.id, r); bossBar.append(r.row); }
+      const key = Math.round(b.frac * 400);
+      if (key === r.key) continue;
+      r.key = key;
+      const w = `${Math.max(0, Math.min(1, b.frac)) * 100}%`;
+      r.fill.style.width = w;
+      r.trail.style.width = w; // the trail follows after a delay (style.css .boss-track .trail)
+      r.hp.textContent = t('{n} LP', { n: Math.ceil(b.hp) });
+    }
+    bossBar.classList.toggle('hidden', !bossBar.querySelector('.boss-row'));
   }
 
   // --- Alarm (QA, SL-025): red edge flash on lost lives + marker that points to the exit gate ---------
@@ -745,13 +777,18 @@ export function createUI(root, handlers) {
     bossCard.replaceChildren(enemyIcon(type, 48),
       el('div', { class: 'bc-txt' }, el('span', { class: 'bc-tag' }, tag), el('b', {}, title),
         el('div', { class: 'bc-facts' }, ...facts.map((f) => el('i', {}, f)))));
-    bossCard.classList.remove('hidden', 'show');
+    bossCard.classList.remove('hidden', 'show', 'to-bar');
     void bossCard.offsetWidth; // restart the entrance animation
     bossCard.classList.add('show');
     banner.classList.remove('show'); // the card takes the place of the wave banner
     bossBar.classList.add('under-card'); // ... and of the boss bar (same spot under the goal bar)
     clearTimeout(bossCardTimer);
-    bossCardTimer = setTimeout(() => { bossCard.classList.add('hidden'); bossBar.classList.remove('under-card'); }, ms);
+    // ART E3.1: card and bar are one element – after its time the card shrinks into the bar, then the bar shows
+    bossCardTimer = setTimeout(() => {
+      bossCard.classList.add('to-bar');
+      bossCardTimer = setTimeout(() => { bossCard.classList.add('hidden'); bossCard.classList.remove('to-bar'); bossBar.classList.remove('under-card'); },
+        CONFIG.anim.boss.shrinkSeconds * 1000);
+    }, ms);
   }
 
   // --- Build bar with tabs (VISION §11) -----------------------------------------

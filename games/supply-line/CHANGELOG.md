@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.175.0 – 2026-12-05 · Boss-Auftritt I: Leiste und schwere Körper
+- **Jeder Boss hat seine Leiste:** Oben unter der Wellen-Leiste steht für jeden lebenden Boss eine Zeile mit Icon, Name, Lebenspunkten und Panzerung, darunter sein Balken. Kommen zwei Kolosse und der Leviathan, siehst du alle drei. Ein Treffer hinterlässt einen hellen Rest im Balken, der kurz danach nachläuft: So siehst du, wie viel deine Türme gerade abziehen.
+- **Tippe auf die Leiste:** Die Kamera fährt zu diesem Boss.
+- **Besiegt:** Fällt ein Boss, leert sich sein Balken, der Name wird durchgestrichen, dann blendet die Zeile aus.
+- **Die Boss-Karte wird zur Leiste:** Nach dem Auftritt schrumpft die Karte an ihren Platz.
+- **Bosse sehen schwer aus:** Ein dunkler Schatten unter dem Körper und ein Metall-Rand (Koloss Kupfer, Leviathan Messing). Nur Bosse haben diesen Rand, so findest du sie im Gewimmel. Der Leviathan trägt einen Kamm mit 3 Zacken, der Koloss 3 Panzerplatten wie ein großer Käfer. Das Auge glüht im Takt der Schritte.
+
 ## v0.174.0 – 2026-12-05 · Kettenfarbe auch im Gebäude-Fenster
 - **Die Kette steht im Fenster:** Tippst du auf ein Gebäude, steht unter seinem Icon ein Strich in der Farbe seiner Kette, wie in der Bauleiste. Dient es mehreren Ketten, teilt sich der Strich: Die Schmelze im Winter ist grau (Mörser) und oliv (Flak). Es zählen nur Ketten, die die Karte hat.
 

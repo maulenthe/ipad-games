@@ -989,6 +989,8 @@ export const EN = {
     'Boss': 'Boss',
     'Ankündigung': 'Announcement',
     '{name} ist da!': '{name} is here!',
+    'Zum Boss': 'Show the boss',
+    'besiegt': 'defeated',
     'Welle {n}: {name}': 'Wave {n}: {name}',
     '{n} LP': '{n} HP',
     'Panzerung {n}': 'Armor {n}',

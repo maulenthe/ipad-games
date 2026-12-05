@@ -274,6 +274,16 @@ export const THEME = {
     // ART B3.5 Luftkampf: olive burst ring (= blast radius), dark burst puff, gold tracer and muzzle flash
     flakRing: '#9aa35e', flakPuff: '#3a3a36', tracer: '#ffd36b', muzzle: '#ffd36b',
   },
+  // ART E3.3 Boss-Auftritt: heavy shadow, metal rim (only bosses have one), leviathan crest, colossus plates, eye glow.
+  // Sizes in tiles unless noted; rim/outline in world px.
+  boss: {
+    shadow: { dx: 0.10, dy: 0.16, scale: 1.1, color: '#000000', alpha: 0.35 },
+    outline: '#1a1f1c', outlineW: 1.5,
+    rim: { colossus: { color: '#c8743c', w: 2 }, leviathan: { color: '#d4a24c', w: 3 } },
+    crest: { spikes: 3, height: 0.16, spread: 0.34, base: 0.26, color: '#d4a24c' }, // spread/base × body radius
+    plates: { color: '#c9cdd2', w: 1.5, rows: [-0.5, -0.12, 0.26] }, // colossus: 3 plates across, rows × body radius
+    eye: { r: 0.2, alpha: [0.20, 0.35] }, // glow radius in tiles (Ø 0.4), pulses with the step
+  },
   shadow: 'rgba(0,0,0,0.28)', // ground shadow under buildings (SL-020)
   reserveSpent: 'rgba(20,24,22,0.55)', // SL-055 map 8: grey veil over a worked-out resource field
   hqGlow: 'rgba(212,162,76,0.16)', // warm light around the HQ
@@ -297,6 +307,8 @@ export const THEME = {
     'brass-tint': 'rgba(212,162,76,0.16)',
     'brass-tint-strong': 'rgba(212,162,76,0.38)',
     // 05.12. target mode „Netz“: violet of the net enemies (ART.md E1, enemies.saboteur) on the panel button.
+    // ART E3.1 boss bar: panel, red edge, HP track, the damage of the last 0.6 s as a light rest.
+    'boss-bg': 'rgba(22,27,24,0.92)', 'boss-line': 'rgba(229,96,79,0.6)', 'boss-track': 'rgba(0,0,0,0.5)', 'boss-trail': '#f2a08f',
     'net-text': '#c9b3e6', 'net-line': '#8e6bb8', 'net-tint': 'rgba(142,107,184,0.18)', 'net-text-on': '#e2d1f2',
     'research-tint': 'rgba(127,209,196,0.18)',
     'gold-ring': '#b8862e',

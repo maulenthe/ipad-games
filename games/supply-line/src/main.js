@@ -42,7 +42,7 @@ import { drawWayCarts, waysDrawCarriers } from './wayview.js';
 import { drawFactories, puffsAlive } from './factoryglow.js';
 import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
-import { bossFacts, nextBoss } from './boss.js';
+import { bossFacts, nextBoss, bossBar } from './boss.js';
 import { applyTheme } from './theme.js';
 import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
@@ -646,6 +646,10 @@ const ui = createUI(document.getElementById('ui'), {
     selectedId = b.id;
     const c = centerOf(b);
     glideTo({ x: c.x * T, y: c.y * T, zoom: cam.zoom });
+  },
+  onBossTap(id) { // ART E3.1: tap on the boss bar – the camera glides to that boss
+    const e = state.enemies.find((x) => x.id === id && x.hp > 0);
+    if (e) glideTo({ x: e.x * T, y: e.y * T, zoom: cam.zoom }, 0, CONFIG.anim.boss.glideSeconds);
   },
   onAlarm() {
     if (alarm.spot) { glideTo({ x: alarm.spot.x * T, y: alarm.spot.y * T, zoom: cam.zoom }); return; }
@@ -1667,6 +1671,15 @@ function announceBoss() {
   ui.showBossCard(next.type, t('Ankündigung'), t('Welle {n}: {name}', { n: next.wave, name: CONFIG.enemies[next.type].name }), next.facts, CONFIG.anim.bossCardSeconds * 1000 * 1.5);
 }
 
+// ART E3.1: boss bar rows (boss.js bossBar); the ids shown last frame, per state. Returns the first living boss or null.
+const bossBarSeen = { st: null, ids: new Set() };
+function updateBossBar() {
+  if (bossBarSeen.st !== state) { bossBarSeen.st = state; bossBarSeen.ids.clear(); }
+  const m = bossBar(state, bossBarSeen.ids);
+  ui.setBoss(m.list, m.gone);
+  return m.first;
+}
+
 let bossCache = { key: '', waves: [] };
 function bossWaves(total) {
   const key = `${state.mapId}|${total}`;
@@ -2269,8 +2282,7 @@ function updateUI() {
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
   ui.setInfo(infoModel());
   revealSelection();
-  const boss = state.enemies.find((e) => e.hp > 0 && CONFIG.enemies[e.type].boss);
-  ui.setBoss(boss ? CONFIG.enemies[boss.type].name : null, boss ? boss.hp / boss.maxHp : 0);
+  const boss = updateBossBar();
   if (boss) bossEntrance(boss);
   updateBanner(!!boss);
   updateTutorial();

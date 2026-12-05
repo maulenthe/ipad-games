@@ -855,6 +855,81 @@ export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = 
 let shipDir = 1;
 
 /**
+ * ART E3.3 boss body (colossus, leviathan): heavy shadow, dark contour around a metal rim (copper / brass – only
+ * bosses have one), armoured dome with rivets, a glowing eye that pulses with the step. Colossus: 3 plates across
+ * like a big beetle. Leviathan: a crest of 3 brass spikes in the middle of the dome. r = body radius in px.
+ */
+function drawBossBody(ctx, type, x, y, r, phase, shadow) {
+  const c = THEME.enemies[type];
+  const B = THEME.boss;
+  const T = r / CONFIG.enemies[type].radius;
+  const pulse = Math.sin(phase * 5);
+  const step = pulse * r * 0.08;
+  const cy = y + step;
+  const rx = r * 1.05;
+  const ry = r * 0.95;
+  const rim = B.rim[type];
+  if (shadow) {
+    ctx.fillStyle = B.shadow.color;
+    ctx.globalAlpha *= B.shadow.alpha;
+    ctx.beginPath(); ctx.ellipse(x + B.shadow.dx * T, y + B.shadow.dy * T, rx * B.shadow.scale, ry * B.shadow.scale, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha /= B.shadow.alpha;
+  }
+  // contour (outside) → metal rim → body: filled rings, no stroke overlap
+  ctx.fillStyle = B.outline;
+  ctx.beginPath(); ctx.ellipse(x, cy, rx + rim.w + B.outlineW, ry + rim.w + B.outlineW, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = rim.color;
+  ctx.beginPath(); ctx.ellipse(x, cy, rx + rim.w, ry + rim.w, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = c.body;
+  ctx.beginPath(); ctx.ellipse(x, cy, rx, ry, 0, 0, TAU); ctx.fill();
+  ctx.lineCap = 'round';
+  if (type === 'colossus') {
+    // 3 armour plates across, gently bowed (the beetle's plate lines, bigger)
+    ctx.strokeStyle = B.plates.color;
+    ctx.lineWidth = Math.max(B.plates.w, r * 0.06);
+    ctx.beginPath();
+    for (const k of B.plates.rows) {
+      const py = cy + k * r;
+      const half = Math.sqrt(Math.max(0, 1 - k * k)) * rx * 0.78;
+      ctx.moveTo(x - half, py + r * 0.06); ctx.quadraticCurveTo(x, py - r * 0.14, x + half, py + r * 0.06);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = c.plate;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU;
+    ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.85, cy + Math.sin(a) * r * 0.78, r * 0.07, 0, TAU); ctx.fill();
+  }
+  if (type === 'leviathan') {
+    // crest: 3 spikes side by side across the dome, middle one on the centre line
+    const C = B.crest;
+    const h = C.height * T;
+    const half = (C.base * r) / 2;
+    const by = cy - r * 0.22;
+    ctx.fillStyle = C.color;
+    ctx.strokeStyle = B.outline;
+    ctx.lineWidth = Math.max(1, r * 0.05);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < C.spikes; i++) {
+      const sx = x + (i - (C.spikes - 1) / 2) * C.spread * r;
+      const tall = i === (C.spikes - 1) / 2 ? 1.25 : 1;
+      ctx.moveTo(sx - half, by); ctx.lineTo(sx, by - h * tall - half * 0.6); ctx.lineTo(sx + half, by); ctx.closePath();
+    }
+    ctx.fill(); ctx.stroke();
+  }
+  // eye: glow Ø 0.4 tiles pulses with the step, core in front (lower half of the dome)
+  const ey = cy + r * 0.2;
+  const a0 = ctx.globalAlpha;
+  ctx.fillStyle = c.core;
+  ctx.globalAlpha *= B.eye.alpha[0] + (B.eye.alpha[1] - B.eye.alpha[0]) * (0.5 + 0.5 * pulse);
+  ctx.beginPath(); ctx.arc(x, ey, B.eye.r * T, 0, TAU); ctx.fill();
+  ctx.globalAlpha = a0;
+  ctx.beginPath(); ctx.arc(x, ey, r * 0.2, 0, TAU); ctx.fill();
+  ctx.lineCap = 'butt';
+}
+
+/**
  * Enemy silhouette centred at (x, y) with radius r (also used for wave-preview icons).
  * shadow false: air enemies without their ground shadow (a falling flyer draws its shadow on the ground itself).
  */
@@ -888,27 +963,7 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
     ctx.fillStyle = c.core;
     ctx.beginPath(); ctx.arc(x, y - r * 0.05, r * 0.28, 0, TAU); ctx.fill();
   } else if (type === 'colossus' || type === 'leviathan') {
-    // bosses: big armoured dome with rivets and a glowing eye; leviathan has a crest
-    const step = Math.sin(phase * 5) * r * 0.08;
-    ctx.fillStyle = c.body;
-    ctx.beginPath(); ctx.ellipse(x, y + step, r * 1.05, r * 0.95, 0, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = c.plate;
-    ctx.lineWidth = Math.max(1.5, r * 0.1);
-    ctx.beginPath(); ctx.arc(x, y + step, r * 0.7, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y + step, r * 0.45, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
-    ctx.fillStyle = c.plate;
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU;
-      ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.85, y + step + Math.sin(a) * r * 0.78, r * 0.07, 0, TAU); ctx.fill();
-    }
-    ctx.fillStyle = c.core;
-    ctx.beginPath(); ctx.arc(x, y + step + r * 0.15, r * 0.2, 0, TAU); ctx.fill();
-    if (type === 'leviathan') {
-      ctx.fillStyle = c.plate;
-      ctx.beginPath();
-      ctx.moveTo(x - r * 0.35, y - r * 0.85 + step); ctx.lineTo(x, y - r * 1.35 + step); ctx.lineTo(x + r * 0.35, y - r * 0.85 + step);
-      ctx.closePath(); ctx.fill();
-    }
+    drawBossBody(ctx, type, x, y, r, phase, shadow);
   } else if (type === 'airship') {
     // ART B3.5: a cigar (1.2 × 0.5 tiles = 2.6 × 1.1 r) with a round bow ahead, 3 plate lines along it, a cross of
     // 4 fins at the tail and the widest shadow in the game (+0.40 | +0.50 tiles = it flies highest). Rocks ±3°.

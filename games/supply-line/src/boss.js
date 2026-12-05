@@ -25,3 +25,26 @@ export function nextBoss(state) {
   const g = waveGroups(wave, state).find((x) => CONFIG.enemies[x.type].boss);
   return g ? { wave, type: g.type, facts: [...bossFacts(g.type), t('Baue vor dem Ruf aus')] } : null;
 }
+
+/**
+ * ART E3.1 boss bar: living bosses as rows (at most CONFIG.anim.boss.barMax, in spawn order) and the shown bosses
+ * that left the map since the last call – fallen (a death effect with their id exists) or broke through.
+ * `seen` (Set of ids shown last call) is updated. Returns { list: [{ id, type, frac, hp }], gone: [{ id, fallen }], first }.
+ */
+export function bossBar(state, seen) {
+  const list = [];
+  let first = null;
+  for (const e of state.enemies) {
+    if (e.hp <= 0 || !CONFIG.enemies[e.type].boss) continue;
+    first ??= e;
+    if (list.length < CONFIG.anim.boss.barMax) list.push({ id: e.id, type: e.type, frac: e.hp / e.maxHp, hp: e.hp });
+  }
+  const gone = [];
+  for (const id of seen) {
+    if (list.some((b) => b.id === id)) continue;
+    gone.push({ id, fallen: state.fx.some((f) => f.kind === 'death' && f.seed === id) });
+    seen.delete(id);
+  }
+  for (const b of list) seen.add(b.id);
+  return { list, gone, first };
+}

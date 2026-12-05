@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.174.0',
+  version: '0.175.0',
 };
 
 export const CONFIG = {
@@ -41,6 +41,10 @@ export const CONFIG = {
     upgradeSeconds: 1.1, // SL-026: "Stufe II" rises after a tower upgrade (flash, sparks, lamp: fx.upgrade)
     endlessToastSeconds: 4.5, // QA 2026-12-03: the endless toast with the record to beat (no other toast meanwhile)
     bossCardSeconds: 4, // SL-025: boss card on entrance (the announcement stays 1.5× as long)
+    // ART E3 Boss-Auftritt: bar in the HUD with at most `barMax` bosses; a fallen boss row fades in `fadeSeconds`
+    // (style.css .boss-row.down), the boss card shrinks into the bar in `shrinkSeconds` (.bosscard.to-bar),
+    // tap on the bar: camera glides to the boss in `glideSeconds`.
+    boss: { barMax: 3, fadeSeconds: 0.4, shrinkSeconds: 0.3, glideSeconds: 0.4 },
     turnSpeed: 9, // max tower turn speed
     // Art 2026-11-30: tower ammo gauge in screen px at any zoom (bar with dark outline, warning sign).
     // Art 2026-12-03 (Clean-Pass): an empty tower has one red sign only – the red badge, no pulsing ring.
