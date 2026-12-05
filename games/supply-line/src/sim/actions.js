@@ -15,6 +15,7 @@ import { buildCost, refundRate, hasTalent } from './talents.js';
 import { capOf } from './tech.js';
 import { dropWays } from './ways.js';
 import { strandedIds } from './thaw.js';
+import { applySupply } from './front.js';
 
 /** Refund for demolishing building b (70 % of everything invested, incl. upgrades; „Voller Rückbau“: 100 %). */
 export function refundFor(b, state = null) {
@@ -143,6 +144,10 @@ function runAction(state, action) {
     }
     case 'lockLink':
       return lockLink(state, action.a, action.b, !!action.locked);
+    case 'supply': {
+      // SLC-022 Feldzug-Karte (probe): the start bonus from a won neighbour map, only at tick 0.
+      return applySupply(state, action.from, action.stars);
+    }
     default:
       return { ok: false, reason: t('Unbekannte Aktion: {type}', { type: action.type }) };
   }

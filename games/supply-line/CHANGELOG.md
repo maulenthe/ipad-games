@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.161.0 – 2026-12-05 · Probe: Lieferungen im Feldzug (Kapitel I)
+- **Gewonnene Karten liefern:** Die Karten von Kapitel I sind jetzt durch Linien verbunden. Jede gewonnene Karte liefert etwas: Kohlental Bolzen, Messingküste Gold, Kupferschlucht Forschungspunkte, Rostfluss Holz, Eisenkessel Eisen.
+- **Eine Lieferung zum Start:** Vor dem Start einer Karte wählst du in der Kampagne unten „Lieferung“ – eine Lieferung von einer gewonnenen Nachbarkarte. Auf Rostfluss und Eisenkessel hast du die Wahl zwischen zwei Lieferungen.
+- **Mehr Sterne, mehr Ware:** Eine Karte mit 3 Sternen liefert doppelt so viel wie mit 1 Stern (z. B. Kohlental: 20, 30 oder 40 Bolzen im HQ).
+- **„Weiter“ nimmt die Lieferung mit:** Nach einem Sieg bringt „Weiter“ die Lieferung der Karte mit, die du gerade gewonnen hast. Der Start-Hinweis nennt sie.
+- Die Lieferung hilft, ist aber nie nötig. Der Tagesbefehl bleibt ohne Lieferung. Die Feldzug-Karte als Bild folgt nach der Art-Vorgabe H2.
+
 ## v0.160.0 – 2026-12-05 · Forschung mit Weiche auf allen Karten
 - **Weichen in der ganzen Kampagne:** Ab Karte 2 (Messingküste) hat jeder Ast der Forschung zwei Weichen. An jeder Weiche wählst du einen von zwei Knoten, zum Beispiel „Hartkern“ (mehr Schaden, mehr Munition) oder „Weitblick“ (mehr Reichweite). Bisher gab es die Weichen nur auf der Hafenfestung.
 - **Eine Lernkarte auf der Messingküste** erklärt die Weichen, sobald dein erstes Labor steht. Kohlental bleibt eine ruhige erste Partie ohne Weichen.

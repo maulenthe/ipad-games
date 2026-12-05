@@ -1363,6 +1363,9 @@ textarea {
 .modifier-total { font-weight: 600; }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }
 .modifier-choice { width: 100%; min-height: 44px; text-align: left; }
+/* SLC-022 Feldzug-Karte (probe): delivery and challenges side by side in the campaign footer. */
+.foot-choices { display: flex; gap: 8px; }
+.foot-choices > .modifier-choice { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hud-modifiers { display: inline-flex; align-items: center; gap: 2px; }
 .goal-modifiers { display: grid; gap: 2px; }
 .modifier-active-row { display: flex; align-items: center; gap: 10px; min-height: 48px; }

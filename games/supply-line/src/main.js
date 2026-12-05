@@ -12,6 +12,7 @@ import { depotView } from './depotview.js';
 import { factoryView } from './factoryview.js';
 import { offeredDepth } from './techview.js';
 import { applyAction, refundFor, abandonOffer } from './sim/actions.js';
+import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat } from './sim/front.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
@@ -303,13 +304,17 @@ function pricesOf(s) {
  * Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty – before the first
  * victory on the menu level (CEO 2026-12-03: Leicht, menuDifficulty).
  */
-function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], daily = null) {
+function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], daily = null, supply = 'auto') {
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
   // v1.1: the match keeps the talents of its start (the menu may change them later)
   const guideLevel = Object.keys(meta.stars).length ? CONFIG.difficulty.default : menuDifficulty(meta);
   state = createState(daily?.seed ?? Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', withTutorial ? null : meta.talents, modifiers);
   state.daily = daily;
+  // SLC-022 Feldzug-Karte (probe): one delivery from a won neighbour map as the start bonus. 'auto' = the delivery of
+  // the map played last, else the best one (the „Weiter“ of the end screen brings the map just won); null = none.
+  let delivery = withTutorial || daily ? null : pickSupply(id, supply);
+  if (delivery && !applyAction(state, { type: 'supply', from: delivery.from, stars: delivery.stars }).ok) delivery = null;
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
   meta.lastMap = id;
   saver.saveMeta(meta);
@@ -330,7 +335,18 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   const c = challengeOf(state);
   // QA: no challenge while the tutorial runs; setTutorial explains it at the end.
   // QA 2026-12-01: soft – it waits while a build hint is open (the goal bar keeps the challenge visible).
-  if (c && !tutorialActive()) ui.showToast(t('★ Herausforderung: {text}', { text: challengeText(c) }), 3600, false, true);
+  // SLC-022: the delivery shares the start toast with the challenge (one toast at a time).
+  const lines = [];
+  if (c && !tutorialActive()) lines.push(t('★ Herausforderung: {text}', { text: challengeText(c) }));
+  if (delivery) lines.push(deliveryLine(delivery));
+  if (lines.length) ui.showToast(lines.join(' · '), 3600 + (lines.length - 1) * 1400, false, true);
+}
+
+/** SLC-022: the delivery a start takes – 'auto' (see newGame), a map id the player picked, or null (none). */
+function pickSupply(mapId, supply) {
+  if (!supply) return null;
+  const offers = supplyOffers(meta.stars, mapId);
+  return supply === 'auto' ? defaultSupply(offers, meta.lastMap) : offers.find((o) => o.from === supply) ?? null;
 }
 
 // --- Main menu (SL-020, VISION §0.1) -------------------------------------------------
@@ -440,7 +456,10 @@ const ui = createUI(document.getElementById('ui'), {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
   },
-  onNewGame: (mapId, difficulty, modifiers) => newGame(false, mapId, difficulty, modifiers),
+  onNewGame: (mapId, difficulty, modifiers, supply = 'auto') => newGame(false, mapId, difficulty, modifiers, null, supply),
+  // SLC-022 Feldzug-Karte (probe): the deliveries before a start and the one a start takes without a pick.
+  supplyOffers: (mapId) => supplyOffers(meta.stars, mapId).map((o) => ({ ...o, map: mapName(o.from), what: deliveryWhat(o) })),
+  defaultSupply: (mapId) => defaultSupply(supplyOffers(meta.stars, mapId), meta.lastMap)?.from ?? null,
   dailyModel() {
     const now = new Date();
     const unlocked = campaignOrder().filter(id => isMapUnlocked(meta.stars, meta.best, id));

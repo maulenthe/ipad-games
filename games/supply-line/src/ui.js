@@ -1961,12 +1961,32 @@ export function createUI(root, handlers) {
    * Campaign (SL-020, VISION §0.2): maps in order with lock, stars and record, plus the difficulty.
    * back() reopens the screen the player came from. Warns when a running match gets lost.
    */
+  /** SLC-022: icon of a delivery – the good, a flask for FP, a coin for gold; an empty ring for „none“. */
+  function supplyIcon(o) {
+    const c = el('canvas', { class: 'modifier-icon', width: 64, height: 64, style: 'width:32px;height:32px' });
+    const ctx = c.getContext('2d');
+    ctx.scale(2, 2);
+    if (o?.kind === 'good') drawGoodIcon(ctx, o.good, 16, 16, 26);
+    else if (o?.kind === 'fp') drawTechIcon(ctx, 'labWing', 16, 16, 28);
+    else {
+      ctx.beginPath(); ctx.arc(16, 16, 9, 0, Math.PI * 2);
+      if (o) { ctx.fillStyle = THEME.brass; ctx.fill(); }
+      ctx.lineWidth = 2; ctx.strokeStyle = o ? THEME.brassDark : THEME.muted; ctx.stroke();
+    }
+    return c;
+  }
+
   function openCampaign(back, choice = null) {
     const maps = handlers.maps();
     const levels = handlers.difficulties();
     let diff = choice?.diff ?? handlers.currentDifficulty();
     let pick = choice?.pick ?? handlers.suggestMap(diff);
     const selected = new Set(choice?.selected ?? []);
+    // SLC-022 Feldzug-Karte (probe): one delivery from a won neighbour map as the start bonus.
+    // supply: map id of the picked delivery, null = none, undefined = the default for this map.
+    let supply = choice?.supply;
+    const supplyNow = () => (supply === undefined ? handlers.defaultSupply(pick) : supply);
+    const keep = () => ({ pick, diff, selected: [...selected], supply });
     const cards = maps.map((m, i) => {
       const pic = el('canvas', { class: 'map-pic' });
       // QA 2026-12-01: the whole map as a plan (path, gates, HQ, water), so its idea shows at one look.
@@ -1992,9 +2012,25 @@ export function createUI(root, handlers) {
     const diffText = el('p', { class: 'diff-blurb' }, '');
     const start = el('button', { class: 'btn primary', onclick: () => {
       if (!maps.find((m) => m.id === pick)?.unlocked) return;
-      closeModal(); handlers.onNewGame(pick, diff, [...selected]);
+      closeModal(); handlers.onNewGame(pick, diff, [...selected], supplyNow());
     } }, '');
     const modifierButton = el('button', { class: 'btn modifier-choice', onclick: () => openModifiers() });
+    const supplyButton = el('button', { class: 'btn modifier-choice supply-choice', onclick: () => openSupply() });
+    function openSupply() {
+      const cur = supplyNow();
+      const row = (o) => el('button', {
+        class: `modifier-card ${cur === (o?.from ?? null) ? 'active' : ''}`,
+        'aria-pressed': String(cur === (o?.from ?? null)),
+        onclick: () => { supply = o?.from ?? null; openCampaign(back, keep()); },
+      }, supplyIcon(o),
+      el('span', { class: 'modifier-copy' },
+        el('b', {}, o ? o.what : t('Keine Lieferung')),
+        el('span', {}, o ? t('aus {map} · {stars}', { map: o.map, stars: '★'.repeat(o.stars) }) : t('Du startest ohne Startbonus.'))));
+      openModal(el('h2', {}, t('Lieferung zum Start')),
+        el('p', { class: 'muted' }, t('Jede gewonnene Nachbarkarte liefert etwas. Du wählst eine Lieferung. Mehr Sterne dort bringen mehr.')),
+        el('div', { class: 'modifier-list' }, ...handlers.supplyOffers(pick).map(row), row(null)));
+      panelClass('modifiers');
+    }
     function openModifiers() {
       const list = el('div', { class: 'modifier-list' });
       function renderModifiers() {
@@ -2014,7 +2050,7 @@ export function createUI(root, handlers) {
         list,
         handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : '',
         el('div', { class: 'end-buttons' },
-          el('button', { class: 'btn primary', onclick: () => openCampaign(back, { pick, diff, selected: [...selected] }) }, t('Fertig'))));
+          el('button', { class: 'btn primary', onclick: () => openCampaign(back, keep()) }, t('Fertig'))));
       panelClass('modifiers');
       renderModifiers();
     }
@@ -2028,9 +2064,14 @@ export function createUI(root, handlers) {
         ? t('Erschwernisse: {n} gewählt ›', { n: selected.size })
         : t('Erschwernisse: keine ›');
       start.disabled = !m.unlocked;
+      const offers = m.unlocked ? handlers.supplyOffers(pick) : [];
+      const cur = offers.find((o) => o.from === supplyNow());
+      supplyButton.classList.toggle('hidden', !offers.length);
+      supplyButton.textContent = cur ? t('Lieferung: {what} aus {map} ›', { what: cur.what, map: cur.map }) : t('Lieferung: keine ›');
       start.textContent = m.unlocked ? t('{map} starten · {diff}', { map: m.name, diff: l.name }) : t('{map} ist gesperrt', { map: m.name });
     }
     function select(id) {
+      if (id !== pick) supply = undefined; // another map: its own default delivery
       pick = id;
       for (const c of cards) c.card.classList.toggle('active', c.m.id === id);
       label();
@@ -2084,7 +2125,7 @@ export function createUI(root, handlers) {
       el('div', { class: 'map-cards' }, ...chapterBlocks()),
       // QA 2026-11-30: difficulty and start stay in a fixed footer – after a tap on a card the start button is in view.
       el('div', { class: 'maps-foot' },
-        modifierButton,
+        el('div', { class: 'foot-choices' }, supplyButton, modifierButton),
         el('div', { class: 'diff-row' }, el('span', { class: 'ctl-label' }, t('Schwierigkeit')), el('div', { class: 'seg diff' }, ...diffBtns)),
         // QA 2026-12-01: difficulty text and the warning share one line – all 5 cards fit in 820 px.
         el('div', { class: 'diff-line' }, diffText,

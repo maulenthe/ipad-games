@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.160.0',
+  version: '0.161.0',
 };
 
 export const CONFIG = {
@@ -1065,6 +1065,23 @@ export const CONFIG = {
   // order: maps in campaign order; map n is free once map n-1 is won on any difficulty.
   // Stars (FEEDBACK Gesellschafter 2026-11-30): ★ victory, ★ few lives lost (share of the start
   // lives left ≥ stars.lives), ★ map challenge kept (campaign.challenge of the map, src/sim/challenge.js).
+  // SLC-022 Feldzug-Karte – Probe Kapitel I (CEO 05.12.): the campaign as a net. Every won map is a node and supplies
+  // one thing; before a start the player takes ONE delivery from a won neighbour as a start bonus (src/sim/front.js).
+  // links: the lines between maps (both ways). supply: what a map delivers – good (into the HQ), gold or fp – with n at
+  // 1 star; starFactor[stars] scales it (more stars = a better delivery). Balance: noticeable, never needed (the bots
+  // win without it).
+  campaignNet: {
+    links: [['kohlental', 'messingkueste'], ['messingkueste', 'kupferschlucht'], ['messingkueste', 'rostfluss'],
+      ['kupferschlucht', 'rostfluss'], ['kupferschlucht', 'eisenkessel'], ['rostfluss', 'eisenkessel']],
+    supply: {
+      kohlental: { good: 'bolts', n: 20 },
+      messingkueste: { gold: true, n: 30 },
+      kupferschlucht: { fp: true, n: 30 },
+      rostfluss: { good: 'wood', n: 30 },
+      eisenkessel: { good: 'iron', n: 20 },
+    },
+    starFactor: [0, 1, 1.5, 2],
+  },
   campaign: {
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher', 'nordlager', 'polarnacht'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
