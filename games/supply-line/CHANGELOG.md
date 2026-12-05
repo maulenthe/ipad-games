@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.151.0 – 2026-12-05 · Karte 15 „Polarnacht“ – Finale Kapitel III
+- **Das Finale der Winterfront: Polarnacht.** Zwei Fronten mit zwei Toren, dazwischen ein gefrorener Fjord. Dein HQ steht am Nordufer, ein Vorposten am Südufer.
+- Kohle liegt am HQ, Erz nur am Südufer. Bis Welle 8 reichen zwei Depots über das Eis. **Danach bricht das Eis**, und nur die Brücke rechts vom HQ führt hinüber.
+- Du entscheidest: Baust du vor dem Eisgang eine Kette über die Brücke? Dann bleibt alles ein Netz. Sonst hat nach Welle 8 jedes Ufer nur, was es selbst macht – das Südufer bekommt dann keine Bolzen und kein Schrapnell mehr vom HQ.
+- Ein Mörser am Nordufer trifft beide Fronten. Flieger und Luftschiffe kommen an beiden Toren, am Ende zwei Dampfkolosse.
+- Dritter Stern: Kein Tor verliert mehr als 2 ♥.
+
 ## v0.150.0 – 2026-12-05 · Karte 14 „Nordlager“
 - **Neue Karte im Kapitel III: Nordlager.** Am HQ sind die Felder klein: Holz, Erz und Kohle sind um Welle 6 leer. Die großen Felder liegen beim Vorposten im Osten. Dort kommen die Gegner zuerst vorbei.
 - Du entscheidest: **Ziehst du mit der Verteidigung zum Vorposten um?** Oder baust du eine lange Depot-Kette zum HQ, wo der Pfad seine große Schleife macht? Ab Welle 9 kappen Saboteure die Kette an den Kreuzungen.

@@ -282,6 +282,85 @@ export const CHAPTER_3 = {
       ],
     },
   },
+  // Map 15, finale of chapter III: no new rule – two fronts (map 5, map 10) on both banks of a frozen fjord (map 12).
+  // The HQ stands on the north bank with wood and coal, a Vorposten (map 9) on the south bank with wood; the ore lies
+  // only on the south shore. Until wave 8 two depots reach it over the ice; then only the bridge east of the HQ leads
+  // over. Bots (tests/bots-polar.js): a chain over the bridge before the thaw keeps one network and wins (14 lives);
+  // ice only, or each bank alone (the small coal field in the far south-west), loses after the thaw (wave 12).
+  // The inner lanes (rows 9 and 15) run along the fjord: a mortar on the north shore reaches both fronts.
+  polarnacht: {
+    name: 'Polarnacht',
+    blurb: 'Das Finale der Winterfront: zwei Fronten an einem gefrorenen Fjord. Nach Welle 8 bricht das Eis – dann führt nur die Brücke im Osten hinüber.',
+    idea: 'Zwei Fronten am Fjord',
+    biome: 'winter',
+    cols: 40,
+    rows: 26,
+    thaw: 8, // the ice carries until this wave is over (sim/thaw.js)
+    // North front: lanes on rows 1, 5 and 9, gate in the east. South front: lanes on rows 15, 19 and 23, gate in the west.
+    path: [[-1, 1], [30, 1], [30, 5], [9, 5], [9, 9], [40, 9]],
+    fronts: [[[40, 15], [10, 15], [10, 19], [30, 19], [30, 23], [-1, 23]]],
+    hq: { col: 19, row: 6 },
+    outpost: { col: 19, row: 20 },
+    gateNames: ['Nordtor', 'Südtor'],
+    camera: { col: 20, row: 12, rows: [3, 21] },
+    piers: [
+      { name: 'Nordfront', short: 'Nord', label: [4.5, 2.6] },
+      { name: 'Südfront', short: 'Süd', label: [35.5, 16.6] },
+    ],
+    resources: {
+      // The fjord (rows 11–12) splits the map; the only bridge stands east of the HQ (columns 27–28).
+      water: [[0, 11, 40, 2]],
+      bridge: [[27, 11, 2, 2]],
+      // North bank: wood and coal. South bank: wood, ore at the fjord and a small coal field in the far west.
+      forest: [[15, 7, 2, 2], [24, 6, 2, 2], [3, 3, 3, 2], [16, 20, 2, 2], [34, 17, 3, 2]],
+      coal: [[13, 7, 2, 2], [3, 17, 2, 2]],
+      ore: [[24, 13, 2, 2]], // one depot from the ice depot (21,13) and from the bridge depot (27,13)
+      // Chains C and D only outside the campaign.
+      oil: [[36, 3, 2, 2]],
+      copper: [[6, 21, 2, 2]],
+    },
+    where: {
+      forest: 'neben dem HQ und neben dem Vorposten',
+      chainB: 'Erz liegt nur am Südufer am Fjord. Kohle liegt am HQ und links am Südufer. Nach dem Eisgang braucht der Norden die Brücke.',
+      chainC: 'Die Ölquelle liegt rechts oben in der Nordfront.',
+      chainD: 'Kupfer liegt links unten am Südufer. Die Wickelei braucht auch Kohle.',
+      chainF: 'Gas gibt es am Fjord, an beiden Ufern. Das Flakwerk braucht auch Eisen.',
+    },
+    wonTip: 'Die Polarnacht ist vorbei. Beide Ufer halten – Kapitel III ist gewonnen.',
+    campaign: {
+      hp: 0.8,
+      startTech: ['chainB', 'chainF'],
+      // Every group splits over both fronts (waves.js routeOf). Beetles need mortars (iron), flyers and airships the
+      // flak (iron and gas). The thaw comes after wave 8 – right before the airships of wave 10.
+      waves: [
+        1, 2, { wave: 3, add: [['flyer', 6, 0.6, 6]] }, 4, { wave: 5, add: [['beetle', 4, 2.4, 10]] }, 6,
+        { wave: 7, add: [['flyer', 10, 0.5, 6], ['beetle', 4, 2.4, 8]] }, 8, { wave: 9, add: [['beetle', 6, 2.2, 8]] },
+        { wave: 10, add: [['airship', 4, 4, 10]] }, { wave: 11, add: [['flyer', 16, 0.3, 4], ['beetle', 6, 2, 10]] },
+        { wave: 12, add: [['airship', 6, 3, 8]] }, { wave: 13, add: [['beetle', 8, 2, 8], ['flyer', 16, 0.3, 14]] },
+        { wave: 14, add: [['airship', 5, 3, 10], ['beetle', 8, 2, 12]] },
+        { wave: 15, add: [['colossus', 2, 10, 20], ['airship', 6, 3, 14]] },
+      ],
+      tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],
+      // Third star: no front breaks – the bank the player leaves alone must hold too.
+      challenge: { kind: 'maxGateLeak', n: 2 },
+      learn: [
+        {
+          id: 'fjord', opens: [], when: { built: 'depot' }, locked: 'Kommt mit deinem ersten Depot.',
+          title: 'Zwei Fronten am Fjord', icon: 'depot',
+          text: 'Jede Front hat ihr eigenes Tor. Im Norden hast du Kohle, im Süden Erz. Eisen braucht beide Ufer. Nach Welle 8 bricht das Eis.',
+          tipHead: 'So geht’s:',
+          tip: 'Baue vor dem Eisgang eine Kette über die Brücke im Osten. Ein Mörser am Nordufer trifft beide Fronten.',
+        },
+        {
+          id: 'flak', opens: ['gaswell', 'flakworks', 'flak'], when: { after: 2 }, locked: 'Kommt nach Welle 2.',
+          title: 'Kette F und Flak', icon: 'flak',
+          text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
+          tipHead: 'So geht’s:',
+          tip: 'Flieger kommen an beiden Fronten. Ohne Weg über den Fjord hat nur ein Ufer Eisen.',
+        },
+      ],
+    },
+  },
 };
 
 export const CHAPTER_3_EN = {
@@ -386,6 +465,32 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 8.', title: 'Saboteurs',
         text: 'Saboteurs stop at the first depot link near the path and cut it for 50 s. A violet ring shows which one first.',
         tipHead: 'How to:', tip: 'A chain between the camps needs towers at the crossings. Full magazines bridge the cut.',
+      }],
+    },
+  },
+  polarnacht: {
+    name: 'Polar Night',
+    blurb: 'The finale of the Winter Front: two fronts at a frozen fjord. After wave 8 the ice breaks – then only the bridge in the east leads over.',
+    idea: 'Two fronts at the fjord',
+    piers: [{ name: 'North front', short: 'North' }, { name: 'South front', short: 'South' }],
+    gateNames: ['North gate', 'South gate'],
+    where: {
+      forest: 'next to the HQ and next to the outpost',
+      chainB: 'Ore lies only on the south bank at the fjord. Coal lies at the HQ and on the left of the south bank. After the ice breaks the north needs the bridge.',
+      chainC: 'The oil well lies top right in the north front.',
+      chainD: 'Copper lies bottom left on the south bank. The coil works also needs coal.',
+      chainF: 'Gas comes from the fjord, on both banks. The flak works also needs iron.',
+    },
+    wonTip: 'The polar night is over. Both banks hold – Chapter III is won.',
+    campaign: {
+      learn: [{
+        locked: 'Comes with your first depot.', title: 'Two fronts at the fjord',
+        text: 'Each front has its own gate. In the north you have coal, in the south ore. Iron needs both banks. After wave 8 the ice breaks.',
+        tipHead: 'How to:', tip: 'Before the ice breaks, build a chain over the bridge in the east. A mortar on the north bank hits both fronts.',
+      }, {
+        locked: 'Comes after wave 2.', title: 'Chain F and flak',
+        text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
+        tipHead: 'How to:', tip: 'Flyers come at both fronts. Without a way over the fjord only one bank has iron.',
       }],
     },
   },
