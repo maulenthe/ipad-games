@@ -12,7 +12,7 @@ import { CROSS_F, FLAK_F } from './bots-frost.js';
 import { ICE_E, BRIDGE_E } from './bots-eis.js';
 import { ICE_G, CABLE_G, VALLEY_G } from './bots-glacier.js';
 import { MIDDLE_H, ALL_H } from './bots-hafen.js';
-import { BRIDGE_P, ALONE_P } from './bots-polar.js';
+import { BRIDGE_P, ALONE_P, CORNER_P } from './bots-polar.js';
 import { SPLIT_V, LINK_V } from './bots-vor.js';
 import { EAST_N, LINK_N } from './bots-nord.js';
 import { MAIN_A } from './bots-ausg.js';
@@ -39,7 +39,7 @@ const ROWS = [
   ['gletscher', 'ice', ICE_G, c('gletscher')], ['gletscher', 'cable', CABLE_G, c('gletscher')], ['gletscher', 'valley', VALLEY_G, c('gletscher')],
   ['ausgeschoepft', 'main', MAIN_A, c('ausgeschoepft', { retire: true, cap: { sawmill: 4 } })],
   ['nordlager', 'east', EAST_N, c('nordlager', { retire: true })], ['nordlager', 'link', LINK_N, c('nordlager', { retire: true })],
-  ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'alone', ALONE_P, c('polarnacht')],
+  ['polarnacht', 'bridge', BRIDGE_P, c('polarnacht')], ['polarnacht', 'alone', ALONE_P, c('polarnacht')], ['polarnacht', 'lanes', CORNER_P, c('polarnacht')],
 ];
 
 const seeds = (process.argv[2] ?? '1,2,3').split(',').map(Number);

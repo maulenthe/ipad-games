@@ -39,3 +39,11 @@ export const EAST_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...CHAIN_B,
 // Stays at home: everything at the HQ, the Vorposten unused – the small fields run dry.
 export const HOME_N = [...WEST, ...WEST_5, ['upgrade', 13, 10, 1], ['upgrade', 12, 10, 1], ['depot', 9, 15], ['depot', 10, 17], ['mine', 10, 18], ['depot', 8, 18], ['colliery', 6, 19],
   ['smelter', 9, 16], ['foundry', 9, 17], ['mortar', 12, 13], ['mortar', 9, 10], ['depot', 4, 11], ['sawmill', 2, 11]];
+
+// Luftweg-Versuch (05.12., nicht gebaut – BACKLOG Punkt 4): air over the lake to the west edge; flak west of the HQ,
+// gas from the HQ pond, iron from the small HQ fields. Loses W11–W12 with AIR='[[41,1],[36,1],[20,1],[3,6],[3,22],[-1,22]]'.
+const AIR_W = [['depot', 9, 15], ['gaswell', 8, 16], ['depot', 10, 17], ['mine', 10, 18], ['depot', 8, 18], ['colliery', 6, 19], ['smelter', 9, 16],
+  ['flakworks', 10, 14], ['flak', 4, 11], ['flak', 7, 8]];
+const EAST_MORE_G = [['crossbow', 26, 9], ['mortar', 26, 11], ['upgrade', 26, 9, 1], ['upgrade', 26, 11, 1]];
+const LATE_W = [['upgrade', 4, 11, 1], ['upgrade', 7, 8, 1], ['boltshop', 28, 9], ['mortar', 33, 7], ['upgrade', 32, 6, 1], ['upgrade', 26, 16, 1]];
+export const WEST_N = [...WEST, ...EAST, ...WEST_5, ...FAST, ...LAB, ...CHAIN_B, ...AIR_W, ...NORTH, ...WANDER, ...SOUTH, ...EAST_MORE_G, ...LATE_W, ['upgrade', 26, 12, 1]];

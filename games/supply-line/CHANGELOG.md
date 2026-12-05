@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.169.0 – 2026-12-05 · Polarnacht: Flieger über dem Fjord
+- **Luftweg in der Polarnacht:** Flieger und Luftschiffe kommen jetzt von Westen über den Fjord und drehen erst am Ende zum Nordtor. Die gestrichelte Linie zeigt ihren Weg. Türme zwischen den Gassen treffen sie kaum: Die Flak gehört an das Ufer.
+- **Weniger, aber gefährlichere Luft:** Weil der Weg kurz ist, kommen weniger Flieger und Luftschiffe. Die ersten Luftschiffe kommen erst in Welle 12 – nach dem Eisgang braucht dein Flakwerk zuerst die Brücke für sein Eisen.
+- **Vorschau:** Die Wellen-Vorschau zählt die Luft jetzt ganz beim Nordtor, nicht halb im Süden.
+- Die Gegner der Polarnacht haben etwas weniger Leben (die Flak am Ufer kostet einen zweiten Weg für Eisen).
+
 ## v0.168.1 – 2026-12-05 · Forschungsakte: klar, was gratis ist
 - **Nur eine Weiche ist gratis:** Mit der Lieferung „Forschungsakte“ steht „gratis“ nur noch an den Weichen, die du jetzt erforschen kannst. Gesperrte Weichen der zweiten Reihe zeigen ihren echten Preis.
 - **Kopfzeile im Forschungs-Fenster:** „Forschungsakte: 1 Weiche gratis, auch ohne Labor.“ statt „Du hast noch kein Labor“. Die Preis-Zeile sagt „Nächste Weiche gratis · danach 220 · 400“.

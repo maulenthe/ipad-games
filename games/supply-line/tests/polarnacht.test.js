@@ -13,11 +13,11 @@ import { getMap } from '../src/sim/map.js';
 import { thawAhead, iceLinks, noteThaw } from '../src/sim/thaw.js';
 import { mapFields } from '../src/sim/fields.js';
 import { EN } from '../src/lang/en.js';
-import { checkWaveEnd } from '../src/sim/waves.js';
+import { checkWaveEnd, wavePreview } from '../src/sim/waves.js';
 import { netGaps, gapAlert, gapText, gapFor } from '../src/netgap.js';
 import { abandonOffer } from '../src/sim/actions.js';
 import { playBot } from './helpers.js';
-import { PASSIVE_P, ICE_P, ALONE_P, BRIDGE_P } from './bots-polar.js';
+import { PASSIVE_P, ICE_P, ALONE_P, BRIDGE_P, CORNER_P } from './bots-polar.js';
 
 const ID = 'polarnacht';
 const camp = () => {
@@ -153,4 +153,27 @@ test('after the thaw: an ice depot that supplies nothing shows only „Ufer aufg
   assert.equal(txt.act, null);
   assert.match(txt.step, /versorgt nichts/);
   assert.equal(abandonOffer(s).n, 1, 'the panel offers to give up the bank');
+});
+
+test('Luftweg: flyers follow the fjord to the north gate; the flak belongs at the shores, not in the lanes', (t) => {
+  const map = getMap(ID);
+  const pts = CONFIG.maps[ID].airway;
+  assert.ok(map.air, 'the map has an air route');
+  assert.deepEqual(pts.at(-1), CONFIG.maps[ID].path.at(-1), 'it ends at the north gate');
+  for (const [c, r] of pts.slice(0, -1)) assert.ok(r === 11 || r === 12, `over the fjord at (${c},${r})`);
+  assert.ok(map.air.len < map.routes[0].len * 0.6, `short cut: ${map.air.len.toFixed(0)} vs ${map.routes[0].len.toFixed(0)} tiles`);
+  // The preview does not split the air over both fronts: all of it leaves at the north gate.
+  const ship = wavePreview(12, 2, createState(1, ID, 'normal', 'campaign')).find((e) => e.type === 'airship');
+  assert.deepEqual(ship.byRoute, [ship.count, 0]);
+  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const shore = playBot(BRIDGE_P, opts);
+  assert.equal(shore.phase, 'won');
+  assert.ok((shore.stats.killsBy.flak ?? 0) >= 10, `flak kills ${shore.stats.killsBy.flak}`);
+  const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+  const bare = playBot(BRIDGE_P.filter((step) => !noAir.has(step[0])), opts);
+  assert.ok(bare.phase === 'lost' || shore.lives - bare.lives >= 6, `with flak ${shore.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
+  // The plan from before the Luftweg (flak in the north and south lanes) does not see the air over the fjord.
+  const corner = playBot(CORNER_P, opts);
+  assert.ok(corner.phase === 'lost' || shore.lives - corner.lives >= 6, `lanes: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
+  t.diagnostic(`Luftweg: Flak am Ufer ${shore.lives} ♥ (${shore.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} W${bare.wave} · Flak in den Gassen ${corner.phase} W${corner.wave}`);
 });

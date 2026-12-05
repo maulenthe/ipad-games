@@ -128,12 +128,15 @@ export function wavePreview(num, routes = 1, ctx) {
   const out = [];
   const groups = waveGroups(num, ctx);
   const order = groups.map((g, gi) => gi).sort((a, b) => groups[a].delay - groups[b].delay || a - b);
+  // Luftweg on a map with two fronts (Polarnacht): the air does not split, it leaves at the gate of route 0.
+  const hasAir = !!(ctx?.mapId && getMap(ctx.mapId).air);
   for (const gi of order) {
     const g = groups[gi];
     let e = out.find((x) => x.type === g.type);
     if (!e) { e = { type: g.type, count: 0, byRoute: new Array(routes).fill(0) }; out.push(e); }
     e.count += g.count;
-    for (let i = 0; i < g.count; i++) e.byRoute[routeOf(gi, i, routes)] += 1;
+    const air = hasAir && CONFIG.enemies[g.type]?.air;
+    for (let i = 0; i < g.count; i++) e.byRoute[air ? 0 : routeOf(gi, i, routes)] += 1;
   }
   return out;
 }

@@ -308,6 +308,10 @@ export const CHAPTER_3 = {
     // North front: lanes on rows 1, 5 and 9, gate in the east. South front: lanes on rows 15, 19 and 23, gate in the west.
     path: [[-1, 1], [30, 1], [30, 5], [9, 5], [9, 9], [40, 9]],
     fronts: [[[40, 15], [10, 15], [10, 19], [30, 19], [30, 23], [-1, 23]]],
+    // Luftweg (CEO-Ja 05.12.): flyers and airships come in from the west over the fjord and turn to the north gate at
+    // the east edge. The towers between the lanes miss them: the flak stands at the shores (bots: flak in the lanes
+    // loses W12, no flak loses W13, flak at the shores wins).
+    airway: [[-1, 12], [36, 12], [40, 9]],
     hq: { col: 19, row: 6 },
     outpost: { col: 19, row: 20 },
     gateNames: ['Nordtor', 'Südtor'],
@@ -337,17 +341,19 @@ export const CHAPTER_3 = {
     },
     wonTip: 'Die Polarnacht ist vorbei. Beide Ufer halten – Kapitel III ist gewonnen.',
     campaign: {
-      hp: 0.86, // CEO 05.12.: ranks + Verbund everywhere, 0.8 × 1.08 (bot measurement)
+      hp: 0.82, // Luftweg 05.12.: 0.86 → 0.82 (the flak at the shores costs a second iron way; main bot 11 → 15 ♥)
       startTech: ['chainB', 'chainF'],
-      // Every group splits over both fronts (waves.js routeOf). Beetles need mortars (iron), flyers and airships the
-      // flak (iron and gas). The thaw comes after wave 8 – right before the airships of wave 10.
+      // Ground groups split over both fronts (waves.js routeOf); the air takes the Luftweg over the fjord. Beetles need
+      // mortars (iron), flyers and airships the flak (iron and gas). Luftweg 05.12.: the air takes the short way, so
+      // fewer flyers and airships (W3 6 → 2, W7 10 → 3, W11 16 → 8, W12 6 → 3, W13 16 → 8, W14 5 → 3, W15 6 → 3), and
+      // the first airships come in W12, not W10: after the thaw the flakworks needs the bridge for its iron.
       waves: [
-        1, 2, { wave: 3, add: [['flyer', 6, 0.6, 6]] }, 4, { wave: 5, add: [['beetle', 4, 2.4, 10]] }, 6,
-        { wave: 7, add: [['flyer', 10, 0.5, 6], ['beetle', 4, 2.4, 8]] }, 8, { wave: 9, add: [['beetle', 6, 2.2, 8]] },
-        { wave: 10, add: [['airship', 4, 4, 10]] }, { wave: 11, add: [['flyer', 16, 0.3, 4], ['beetle', 6, 2, 10]] },
-        { wave: 12, add: [['airship', 6, 3, 8]] }, { wave: 13, add: [['beetle', 8, 2, 8], ['flyer', 16, 0.3, 14]] },
-        { wave: 14, add: [['airship', 5, 3, 10], ['beetle', 8, 2, 12]] },
-        { wave: 15, add: [['colossus', 2, 10, 20], ['airship', 6, 3, 14]] },
+        1, 2, { wave: 3, add: [['flyer', 2, 0.6, 6]] }, 4, { wave: 5, add: [['beetle', 4, 2.4, 10]] }, 6,
+        { wave: 7, add: [['flyer', 3, 0.5, 6], ['beetle', 4, 2.4, 8]] }, 8, { wave: 9, add: [['beetle', 6, 2.2, 8]] },
+        10, { wave: 11, add: [['flyer', 8, 0.3, 4], ['beetle', 6, 2, 10]] },
+        { wave: 12, add: [['airship', 3, 3, 8]] }, { wave: 13, add: [['beetle', 8, 2, 8], ['flyer', 8, 0.3, 14]] },
+        { wave: 14, add: [['airship', 3, 3, 10], ['beetle', 8, 2, 12]] },
+        { wave: 15, add: [['colossus', 2, 10, 20], ['airship', 3, 3, 14]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: no front breaks – the bank the player leaves alone must hold too.
@@ -365,7 +371,7 @@ export const CHAPTER_3 = {
           title: 'Kette F und Flak', icon: 'flak',
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
           tipHead: 'So geht’s:',
-          tip: 'Flieger kommen an beiden Fronten. Ohne Weg über den Fjord hat nur ein Ufer Eisen.',
+          tip: 'Flieger fliegen den Fjord entlang (gestrichelte Linie), nicht durch die Gassen. Stelle die Flak an das Ufer. Ohne Weg über den Fjord hat nur ein Ufer Eisen.',
         },
       ],
     },
@@ -499,7 +505,7 @@ export const CHAPTER_3_EN = {
       }, {
         locked: 'Comes after wave 2.', title: 'Chain F and flak',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
-        tipHead: 'How to:', tip: 'Flyers come at both fronts. Without a way over the fjord only one bank has iron.',
+        tipHead: 'How to:', tip: 'Flyers follow the fjord (dashed line), not the lanes. Set the flak at the shore. Without a way over the fjord only one bank has iron.',
       }],
     },
   },
