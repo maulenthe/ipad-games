@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.184.0 – 2026-12-06 · Probe: Säure frisst Panzer (Salzküste)
+- **Probe auf der Salzküste (Karte 7): Säure frisst Panzer.** Ein geätzter Gegner hat 3 Panzerung weniger – für jeden Turm. Eine Armbrust trifft einen geätzten Panzerkäfer doppelt so hart (6 statt 3 Schaden). Der Säurewerfer ist damit kein schwacher Flächenturm mehr, sondern öffnet Panzer für die Türme hinter ihm.
+- Du siehst es auf der Karte: Ein geätzter Gegner mit Panzer trägt einen gebrochenen grünen Ring. Das Turmfenster des Säurewerfers zeigt unter „Details“ die Zeile „Frisst Panzer“.
+- In Welle 12 und 15 kommen auf der Salzküste je eine kleine Kolonne Panzerkäfer (3 und 4). Mit Säurewerfern vor den Armbrüsten behält der Testbot 20 ♥ (ohne die Regel 16 ♥). Der Hauptbot ohne Säure gewinnt unverändert mit 15 ♥.
+- Die Lernkarte „Salz und Säure“ sagt jetzt, wie du die Säure einsetzt. Auf der Hafenfestung bleibt die Säure wie bisher.
+
 ## v0.183.1 – 2026-12-06 · Frostsee leichter zum Einstieg
 - **Frostsee (Karte 11) ist etwas leichter:** Gegner haben 5 % weniger Leben. Die erste Winterkarte bringt Kette F, Flak und den Luftweg auf einmal und war bisher die schwerste Karte von Kapitel III. Jetzt steigt Kapitel III von Karte zu Karte an.
 - Ohne Flak verlierst du auf dem Frostsee weiter deutlich mehr Leben: Die Lektion bleibt.

@@ -827,6 +827,8 @@ export const EN = {
     'Schaden': 'Damage',
     'Brand': 'Burn',
     'Ätzung': 'Corrosion',
+    'Frisst Panzer': 'Eats armour',
+    'Geätzte: −{n} Panzerung': 'Etched: −{n} armour',
     'Sprünge': 'Jumps',
     'Schild': 'Shield',
     'Feuerrate': 'Fire rate',

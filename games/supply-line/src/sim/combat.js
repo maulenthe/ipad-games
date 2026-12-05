@@ -13,7 +13,7 @@ import { recordGateLeak } from './challenge.js';
 import { vetMul, checkRankUp } from './veterans.js';
 import { bondMul } from './bonds.js';
 import { convoyEscaped, convoyCaught } from './convoy.js';
-import { applyCorrosion, stepCorrosion } from './corrosion.js';
+import { applyCorrosion, stepCorrosion, etchPierce } from './corrosion.js';
 
 const tmp = { x: 0, y: 0 };
 const NET_FIRST = 1e6; // score bonus of a net enemy in target mode 'net' (more than any route length)
@@ -179,7 +179,7 @@ export function damageEnemy(state, e, amount, src = null, pierce = 0, shieldMul 
     amount = (vsShield - absorbed) / (shieldMul * vm);
     if (amount <= 1e-9) return;
   }
-  const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce) * vm);
+  const dmg = Math.min(e.hp, hitDamage(e.type, amount, pierce + etchPierce(state, e)) * vm); // probe: acid eats armour
   e.hp -= dmg;
   if (src) src.dealt = (src.dealt ?? 0) + dmg;
   if (e.hp <= 0) {

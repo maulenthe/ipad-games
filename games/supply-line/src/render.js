@@ -2613,6 +2613,7 @@ export function createRenderer(canvas) {
         if (age < A.hitFlash) hitIds.set(f.id, 1 - age / A.hitFlash);
       }
     }
+    const etch = !!CONFIG.maps[state.mapId]?.acidEtch; // probe „Säure frisst Panzer“
     for (const e of state.enemies) {
       if (e.hp <= 0) continue;
       const r = CONFIG.enemies[e.type].radius * T;
@@ -2630,6 +2631,7 @@ export function createRenderer(canvas) {
       const ship = e.type === 'airship';
       if (ship) shipDir = headingOf(e);
       drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
+      if (etch && e.corrosion?.remaining > 0 && CONFIG.enemies[e.type].armor) drawEtched(x, y, r, T, time + e.id);
       drawStatus(e, x, y, r, T, time);
       if (e.hp < e.maxHp) {
         const w = ship ? (CONFIG.anim.fx.air.shipBar * T) / 2 : Math.max(r, 10); // ART B3.5: ship bar 0.8 tiles
@@ -2687,6 +2689,24 @@ export function createRenderer(canvas) {
       }
       ctx.globalAlpha = 1;
     }
+  }
+
+  /**
+   * Probe „Säure frisst Panzer“ (06.12.): an armoured enemy that is etched wears a broken acid ring – its armour
+   * is open for every tower (sim/corrosion.js etchPierce). The pieces turn slowly, so the ring reads as „eaten“.
+   */
+  function drawEtched(x, y, r, T, time) {
+    const E = A.fx.status.etch;
+    const step = TAU / E.parts;
+    const turn = time * E.turn;
+    ctx.strokeStyle = THEME.fx.acid;
+    ctx.lineWidth = Math.max(1.5, E.width * T);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < E.parts; i++) {
+      const a = turn + i * step;
+      ctx.beginPath(); ctx.arc(x, y, r * E.ring, a, a + step * (1 - E.gap)); ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
   }
 
   /** SL-026: { p (0..1), path, tier } while a tower's upgrade animation runs, else null. */

@@ -128,6 +128,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Betäubung** | Stun | Ein Gegner bleibt kurz stehen. | Stun |
 | **Stoß** | Burst | Ein Schuss des Flammenwerfers. Trifft alle Bodengegner im Kegel. | Strahl |
 | **Brand** | Burn | Schaden über Zeit nach einem Stoß. Panzerung zieht von jedem Brandschaden ab. | Feuer-DoT, Verbrennung |
+| **Ätzung** | Corrosion | Schaden über Zeit nach einem Stoß des Säurewerfers. Ein **geätzter** (etched) Gegner hat auf der Salzküste 3 Panzerung weniger gegen jeden Turm („Säure frisst Panzer“, Probe 06.12.). | Säureschaden, Korrosion |
 | **Brandpfütze** | Fire pool | Brennende Fläche auf dem Pfad (Flammenwerfer, Glut II). | Feuerfeld |
 | **Munition** | Ammo | Gut, das ein Turm pro Schuss verbraucht (Armbrust: Bolzen, Mörser: Granaten). | Ammo |
 | **Herstellung** | Production | Munition pro Minute, die die Kette im Netz höchstens macht. Das schwächste Glied der Kette begrenzt sie. Steht im Bau-Hinweis. | Produktion (im Spieltext) |
