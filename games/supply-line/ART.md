@@ -357,7 +357,7 @@ Befund v0.174.0 (Eisenkessel Sieg, Normal, 2 Sterne, 1180 × 820): Das Fenster (
 - **Grenze:** Alle Bewegung endet nach 2,0 s; danach steht das Fenster still. Höchstens 18 Funken. Kein Pulsieren, kein Glitzern in Schleife. Reduzierte Bewegung: alles sofort im Endzustand. Ein Tap irgendwo im Fenster überspringt den Ablauf.
 
 **H3.3 Kapitel gewonnen** (letzte Karte eines Kapitels zum ersten Mal gewonnen – Eisenkessel, Hafenfestung, Polarnacht):
-- Bühne 240 px statt 150 px. Bild `assets/chapter-N-won.webp` (aus `chapter-1-won.png` usw., bestellt 05.12., 1536 × 1024 → WebP 75 %, ≤ 150 kB wie `-menu.webp`). Fehlt das Bild: Menübild.
+- Bühne 240 px statt 150 px. Bild `assets/chapter-N-won.webp` (aus `chapter-1-won.png` usw., bestellt 05.12., 1536 × 1024 → WebP 75 %, ≤ 150 kB wie `-menu.webp`). Fehlt das Bild: Menübild. **Bilder geprüft (05.12., 19:50):** alle drei gut – Netz voll beleuchtet, Fahne am HQ, linke Hälfte ruhig; Kapitel III hat das stärkste Licht. Etwas mehr Gebäude als die Titelbilder – auf der Bühne mit Verlauf unkritisch.
 - Titel „Kapitel I gewonnen“ 30 px Messing, darunter „Sieg! Eisenkessel · Normal“ 14 px. Sterne wie H3.1.
 - Zusätzlich zum Ablauf H3.2: Bild fährt Skala 1,06 → 1,00 in 1,6 s (ease-out). Nur beim ersten Sieg; danach normales Band.
 - **Grenze:** Text auf dem Bild hat Kontrast ≥ 4,5 : 1 (Verlauf links verstärken, nicht das Bild aufhellen).
