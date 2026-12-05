@@ -185,3 +185,12 @@ test('bots: passive loses; the bridge way wins (20–30 min), the ice alone lose
   assert.equal(easy.phase, 'won');
   t.diagnostic(`Brücke ${bridge.lives} ♥ ${(bridge.time / 60).toFixed(1)} Min. · nur Eis ${ice.phase} W${ice.wave} · Leicht ${easy.lives} ♥`);
 });
+
+test('bots: on Eisgang the flak pays off – the bridge way without gas well, flak works and flak keeps 5+ ♥ less', () => {
+  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const noAir = new Set(['gaswell', 'flakworks', 'flak']);
+  const bridge = playBot(BRIDGE_E, opts);
+  const bare = playBot(BRIDGE_E.filter((step) => !noAir.has(step[0])), opts);
+  assert.equal(bridge.phase, 'won');
+  assert.ok(bare.phase === 'lost' || bridge.lives - bare.lives >= 5, `with flak ${bridge.lives} ♥, without ${bare.phase} ${bare.lives} ♥`);
+});

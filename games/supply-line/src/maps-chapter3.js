@@ -102,8 +102,9 @@ export const CHAPTER_3 = {
       waves: [
         1, 2, 3, { wave: 4, add: [['flyer', 4, 0.6, 6]] }, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
         { wave: 7, add: [['beetle', 3, 2.4, 8], ['flyer', 6, 0.5, 6]] }, 8, { wave: 9, add: [['beetle', 4, 2.2, 8]] },
-        { wave: 10, add: [['airship', 3, 4, 10]] }, 11, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 12, 0.3, 6]] },
-        13, { wave: 14, add: [['airship', 5, 3, 10], ['beetle', 5, 2, 12]] },
+        // W12/W14 (Balance 05.12.): enough air that the flak pays off once – without it the crossbows bleed 10+ ♥.
+        { wave: 10, add: [['airship', 3, 4, 10]] }, 11, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 28, 0.3, 6]] },
+        13, { wave: 14, add: [['airship', 12, 3, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['beetle', 6, 2, 8]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve'],

@@ -20,7 +20,7 @@ import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
 import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
-import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText } from './sim/tech.js';
+import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
@@ -63,7 +63,7 @@ import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeP
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
 import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
-import { techDelta } from './techdelta.js';
+import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -907,6 +907,8 @@ function techModel() {
     fp: Math.floor(state.fp),
     labs: state.buildings.filter((b) => b.type === 'lab').length, // SL-031: no lab → the panel shows the next step
     fpRate: labRate(), // „Forschung vertiefen“ (05.12.): FP per minute of all labs – a second lab shows its worth
+    // QA-Spaß 05.12.: the price ladder with time – plan „deep or wide“ before the first switch
+    ladder: ladderText(switchLadder(state), Math.floor(state.fp), labRate()),
     done: ids.filter((id) => hasTech(state, id)).length,
     total: ids.length,
     branches: T.branches.map((br) => ({

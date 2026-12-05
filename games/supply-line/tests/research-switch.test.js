@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { techAllowed, checkResearch, closedBy, recipeTime, ammoUse, techCost, missingReqs } from '../src/sim/tech.js';
+import { techAllowed, checkResearch, closedBy, recipeTime, ammoUse, techCost, missingReqs, switchLadder } from '../src/sim/tech.js';
 import { netRadius } from '../src/sim/network.js';
 import { upgradeCost } from '../src/sim/talents.js';
 import { talentMul, talentAdd } from '../src/sim/talents.js';
-import { techDelta } from '../src/techdelta.js';
+import { techDelta, ladderText } from '../src/techdelta.js';
 import { hasTechIcon } from '../src/icons.js';
 
 const PROBE = ['assembly', 'labWing', 'fastCarts', 'bigCarts', 'hardCore', 'farSight'];
@@ -123,6 +123,25 @@ test('QA-Spaß 04.12.: the first switch is cheap, every further switch costs mor
   assert.equal(techCost(s, 'labWing'), 340);
   s.fp = 300;
   assert.match(checkResearch(s, 'labWing').reason, /340/);
+});
+
+test('QA-Spaß 05.12.: the head shows the price ladder before the first switch, with the time to the next one', () => {
+  const s = hafen();
+  assert.deepEqual(switchLadder(s), [100, 220, 340], 'planned before the first choice');
+  assert.ok(applyAction(s, { type: 'research', node: 'fastCarts' }).ok);
+  assert.deepEqual(switchLadder(s), [220, 340, 460]);
+  assert.deepEqual(switchLadder(createState(1, 'kohlental', 'normal', 'campaign')), [], 'no switches, no ladder');
+  assert.equal(ladderText([100, 220, 340], 16, 21), 'Nächste Weiche 100 FP · danach 220 · 340 – bei +21/min in ~4 Min.');
+  assert.equal(ladderText([700], 800, 21), 'Nächste Weiche 700 FP – jetzt möglich');
+  assert.equal(ladderText([100, 220], 0, null), 'Nächste Weiche 100 FP · danach 220', 'no time while the labs are measured');
+  assert.equal(ladderText([], 0, 5), '');
+  // All six switches taken: nothing left to plan.
+  const all = hafen();
+  for (const id of ['fastCarts', 'hardCore', 'assembly']) assert.ok(applyAction(all, { type: 'research', node: id }).ok);
+  for (const [id, n] of Object.entries(CONFIG.tech.nodes)) {
+    if (n.pair && n.anyOf && techAllowed(all, id) && !closedBy(all, id) && checkResearch(all, id).ok) applyAction(all, { type: 'research', node: id });
+  }
+  assert.deepEqual(switchLadder(all), []);
 });
 
 test('QA-Spaß 04.12.: with an early lab the first switch falls in wave 6–8 and shapes the rest of the match', async () => {

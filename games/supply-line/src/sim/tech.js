@@ -47,6 +47,24 @@ export function techCost(state, id) {
   return C[Math.min(Math.max(0, taken), C.length - 1)];
 }
 
+/**
+ * QA-Spaß 05.12. (Forschung mit Weiche): the price ladder of the switches still open in this match – the next price and
+ * the ones after it, at most `n` and never more than the switches left to choose. [] without switches on this map.
+ */
+export function switchLadder(state, n = 3) {
+  const C = TECH.switchCosts;
+  let taken = 0;
+  let open = 0;
+  for (const [id, node] of Object.entries(TECH.nodes)) {
+    if (!node.pair || !techAllowed(state, id)) continue;
+    if (hasTech(state, id)) taken++;
+    else if (id < node.pair && !hasTech(state, node.pair) && techAllowed(state, node.pair)) open++; // count each pair once
+  }
+  const out = [];
+  for (let i = 0; i < Math.min(n, open); i++) out.push(C[Math.min(taken + i, C.length - 1)]);
+  return out;
+}
+
 /** Research node an extractor of resource terrain `name` needs (null for forest and unknown names). */
 let extractorTech = null;
 function techOfTerrain(name) {

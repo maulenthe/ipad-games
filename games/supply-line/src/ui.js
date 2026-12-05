@@ -2255,6 +2255,8 @@ export function createUI(root, handlers) {
           // „Forschung vertiefen“ (05.12.): what the labs make – a second lab shows its worth here
           m.fpRate ? el('small', {}, t(' · +{n}/min', { n: m.fpRate })) : '')),
       el('p', { class: 'muted' }, t('Labore machen aus Bolzen Forschungspunkte (FP). Jeder Bolzen für die Forschung fehlt deinen Türmen.')),
+      // QA-Spaß 05.12.: the price ladder before the first switch – plan „deep or wide“ and whether a second lab pays.
+      m.ladder ? el('p', { class: 'tladder' }, m.ladder) : '',
       // SL-031: without a lab the panel shows the next step first (FP come only from labs).
       m.labs ? '' : el('div', { class: 'tnext' }, iconCanvas('lab', 30),
         el('span', {}, el('b', {}, t('Du hast noch kein Labor.')), t(' Baue eins. Dann bekommst du FP.')),

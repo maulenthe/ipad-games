@@ -15,9 +15,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 > 2. ~~Restliche Probe-Ansichten in die Ebenen von `render.js`~~ (v0.146.1: `view.layers` towers/carts/smoke/foes/marks, `probeLayers` in `main.js`).
 > 3. Nach dem Ja: Proben auf alle passenden Karten.
 > Ältere Stand-Notizen und die erledigten v1.0-Items: `BACKLOG_ARCHIV.md`.
+> **Stand v0.153.0:** Preisleiter im Kopf der Forschung (`switchLadder` in `sim/tech.js`, `ladderText` in `techdelta.js`). Eisgang W12 28 Flieger, W14 12 Luftschiffe (Balance 05.12.), Test „ohne Flak ≥ 5 ♥ weniger“. Keine Migration.
 > **Stand v0.152.0:** Weiche II (K10 Hafenfestung): 6 Knoten mit `anyOf` (eine Seite der ersten Weiche reicht, `missingReqs`/`missingText` in `sim/tech.js`), `switchCosts` bis 700. Neue fx-Schlüssel in der Forschung: `upgradeMul`, `throughput`, `radius` (Forschung erhöht `netRev`), `shots`. Kopf zeigt FP/min (`labRate` in `main.js`). Bot: 1 Labor = 2 Weichen, 2 Labore = 3, Hauptbot 16 ♥. Ausrollen auf alle Karten nach dem Ja. Keine Migration.
 > **Stand v0.151.0:** Karte 15 `polarnacht` (`maps-chapter3.js`): `fronts` (2 Tore) + `thaw: 8` + `outpost`, Fjord Zeilen 11–12, Brücke (27–28). Erz nur am Südufer (24,13), Kohle am HQ und klein im Südwesten. hp 0.8, Stern `maxGateLeak` 2. Bots `tests/bots-polar.js` (BRIDGE 14 ♥ 28 Min., ICE und ALONE verlieren W12, passiv W3). Keine Migration.
-> **Stand v0.150.0:** Karte 14 `nordlager` (`maps-chapter3.js`): `deplete` (Karte 8) + `outpost` (Karte 9) im Winter, Pfad am Vorposten Zeile 4 + Spalte 25, lange Schleife am HQ (Zeile 18, Spalte 14, Zeile 9, Spalte 5). hp 0.7. Bots `tests/bots-nord.js` (EAST 20 ♥ 23 Min. mit `retire`, LINK verliert W13 an Saboteuren, HOME W12, passiv W4). Stern ≤ 6 Depots. Keine Migration.
 
 ## Später
 

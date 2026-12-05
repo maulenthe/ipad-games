@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.153.0 – 2026-12-05 · Forschung: Preisleiter vorher sehen · Eisgang: Flak lohnt sich
+- **Probe „Forschung mit Weiche“** (Karte 10 „Hafenfestung“): Oben in der Forschung steht jetzt die Preisleiter, bevor du wählst: „Nächste Weiche 100 FP · danach 220 · 340 – bei +21/min in ~4 Min.“. So planst du vorher, ob du **tief** oder **breit** forschst und ob sich ein zweites Labor lohnt.
+- **Karte 12 „Eisgang“:** Welle 12 bringt 28 Flieger, Welle 14 zwölf Luftschiffe. Ohne Flak kosten diese Wellen jetzt über 10 ♥. Mit Gasbohrung, Flakwerk und Flak bleibt die Karte wie bisher schaffbar.
+
 ## v0.152.0 – 2026-12-05 · Probe „Forschung mit Weiche“: zweite Weiche je Ast
 - **Probe auf Karte 10 „Hafenfestung“** (`?probe=hafenfestung`): Jeder Forschungs-Ast hat jetzt **zwei Weichen**. Die zweite öffnet, sobald du eine Seite der ersten erforscht hast.
 - Neu: **Feldwerkstatt** (Turm-Ausbau 25 % billiger) oder **Akkord** (Fabriken 30 % schneller) · **Umschlaghalle** (Durchsatz +40 %) oder **Fernversorgung** (Netzradius +0,5 Felder) · **Notmunition** (leere Türme schießen je Welle noch 6 Schuss) oder **Exerzierplatz** (+15 % Schaden).

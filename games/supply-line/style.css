@@ -399,6 +399,7 @@ textarea {
 .tech-head { display: flex; align-items: baseline; justify-content: space-between; }
 .tech-head .fp { color: var(--research); font-weight: 700; font-size: 20px; }
 .tech-head .prog { margin-left: auto; margin-right: 14px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.tladder { margin: -4px 0 8px; color: var(--research); font-size: 14px; font-weight: 600; }
 /* SL-027: research tree – branch columns, one row per depth, SVG lines behind the nodes */
 .ttree { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
 .tlinks { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
