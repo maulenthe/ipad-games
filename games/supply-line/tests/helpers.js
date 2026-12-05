@@ -9,6 +9,7 @@ import { checkDepotUpgrade, nextDepotStage, techAllowed, techCost } from '../src
 import { learnBlock } from '../src/sim/learn.js';
 import { buildCost } from '../src/sim/talents.js';
 import { upgradeBalance } from '../src/sim/supply.js';
+import { grow as growStep, starving } from './grow.js';
 
 export const DT = 1 / CONFIG.sim.tickRate;
 // spend 'mixed': average upgrade tiers per tower before the bot prefers an upgrade to the next new tower.
@@ -26,7 +27,7 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false } = {}) {
   const s = createState(seed, mapId, difficulty, rules, talents, modifiers);
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
@@ -95,7 +96,10 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
     // order goes into the cheapest upgrade, like a player who improves towers between new builds.
     if (i % Math.round(1 / DT) === 0) {
       if (retire) for (const b of s.buildings.filter((o) => o.status === 'depleted')) applyAction(s, { type: 'demolish', id: b.id });
-      if (spend === 'surplus') spendGold(s, next < orders.length ? orderCost(s, orders[next]) : 0);
+      const growing = grow && s.endless && next >= orders.length;
+      // grow: a starving chain (worked-out fields, SL-055) is repaired before any tower tier
+      if (growing && starving(s) && growStep(s, typeof grow === 'number' ? grow : 0)) { /* built: no tier this second */ }
+      else if (spend === 'surplus') spendGold(s, next < orders.length ? orderCost(s, orders[next]) : 0);
       else if (spend === 'mixed') {
         // Before the next tower: upgrade first (SL-026: a tier is worth more per gold than a new tower).
         // Before anything else (chains, depots, research): keep the gold for that order.
@@ -107,6 +111,8 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
         spendGold(s, !o || towerNext ? 0 : orderCost(s, o), towerNext ? 1 : 0);
       }
       else if (spend && next >= orders.length) spendGold(s, 0, 0, tierCap);
+      // grow (Endlos II proof): after the list, endless surplus goes into more towers and chain (tests/grow.js)
+      if (growing) growStep(s, typeof grow === 'number' ? grow : 0);
     }
     // SLC-019: milestone = (state) => id picks from an open endless offer (null: the offer stays open, nothing changes)
     if (milestone && s.milestoneOffer) applyAction(s, { type: 'milestone', id: milestone(s) });

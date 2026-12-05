@@ -723,6 +723,8 @@ export const EN = {
     '{lack}: Das Feld ist leer. Reiß das leere Werk ab und baue auf dem nächsten Feld.': '{lack}: the field is empty. Tear down the empty works and build on the next field.',
     'Vorrat': 'Reserve',
     'Feld leer': 'Field empty',
+    'Feld leer · +{n} je Welle': 'Field empty · +{n} per wave',
+    'Endlos: Die Felder wachsen nach. Nach jeder Welle +{n} % ihres Vorrats.': 'Endless: the fields grow back. After every wave +{n} % of their reserve.',
     '{n} {good} im Feld': '{n} {good} in the field',
     '{n} {good} · keine Welle mehr': '{n} {good} · under 1 wave',
     '{n} {good} · noch ~1 Welle': '{n} {good} · ~1 more wave',

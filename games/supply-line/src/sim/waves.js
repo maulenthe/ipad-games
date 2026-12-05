@@ -1,5 +1,6 @@
 import { distributeEmergencyReserve, endlessFloor } from './endless.js';
 import { milestoneWaveEnd } from './milestones.js';
+import { regrowReserves } from './reserves.js';
 import { getNetwork } from './network.js';
 // Wave flow (VISION §3): build phase (countdown, production keeps running) -> wave (spawns)
 // -> bonus -> build phase ... -> victory. Calling a wave early pays bonus gold.
@@ -277,6 +278,7 @@ export function checkWaveEnd(state) {
   if (state.wave >= waveCount(state) && !state.endless) { state.phase = 'won'; return; }
   milestoneWaveEnd(state); // SLC-019: lives of the Feldlazarett, the offer after every 10th endless wave
   noteThaw(state); // map 12 „Eisgang“: the ice breaks after its wave
+  regrowReserves(state); // Endlos II: finite fields (maps 8 and 14) grow back after every endless wave
   state.phase = 'build';
   state.countdown = W.buildSeconds * modMul(state, 'buildTime');
 }

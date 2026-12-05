@@ -154,6 +154,7 @@ function dispatch(action) {
 }
 let challengeToast = null; // shown after the action's own toast
 const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
+const regrowSeen = new WeakSet(); // Endlos II: states whose regrowing fields were announced (once per match view)
 const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state object
 const jamsSeen = new WeakMap(); // SL-052 Sappeur: jammed depots already told, per state object
 const slowSeen = new WeakMap(); // SL-052 Störsender: slowed carriers already told, per state object
@@ -2254,6 +2255,10 @@ function updateUI() {
     if (!emptySeen.has(state)) emptySeen.set(state, new Set());
     for (const g of newlyEmpty(state, emptySeen.get(state))) {
       ui.showToast(t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good: CONFIG.goods[g].name }), 4200);
+    }
+    if (state.stats.regrow && !regrowSeen.has(state)) {
+      regrowSeen.add(state);
+      ui.showToast(t('Endlos: Die Felder wachsen nach. Nach jeder Welle +{n} % ihres Vorrats.', { n: Math.round(CONFIG.reserves.endlessRegrow * 100) }), 4200);
     }
   }
   // SL-052: one toast when a saboteur cuts a link (per state object).

@@ -82,7 +82,32 @@ export function fieldReserve(state, i, recipeTime) {
   }
   const secPerWave = state.wave > 0 ? state.time / state.wave : CONFIG.reserves.waveSeconds;
   const waves = rate > 0 && left > 0 ? left / (rate * secPerWave) : null;
-  return { left, max, rate, waves, kind: f.kind, good: f.good };
+  return { left, max, rate, waves, kind: f.kind, good: f.good, regrow: regrowOf(state, max) };
+}
+
+/** Units a field of start reserve `max` gets back after each endless wave (0 outside endless). */
+function regrowOf(state, max) {
+  return state.endless ? Math.round(max * CONFIG.reserves.endlessRegrow) : 0;
+}
+
+/**
+ * Endlos II (05.12.): at the end of an endless wave every finite field grows back by its share (never above the
+ * start reserve). Returns the units added over all fields. Counts the regrowths in state.stats.regrow.
+ */
+export function regrowReserves(state) {
+  if (!state.endless || !state.reserves) return 0;
+  const fields = mapFields(getMap(state.mapId));
+  const per = depleteOf(state.mapId);
+  let added = 0;
+  state.reserves.forEach((left, i) => {
+    if (left == null) return;
+    const max = per[fields[i].kind] * fields[i].size;
+    const now = Math.min(max, left + regrowOf(state, max));
+    added += now - left;
+    state.reserves[i] = now;
+  });
+  if (added > 0) state.stats.regrow = (state.stats.regrow ?? 0) + 1;
+  return added;
 }
 
 /** Fields with a finite reserve for the map labels: [{ field, left, max }] (empty on other maps). */
@@ -98,7 +123,7 @@ export function fieldsLeft(state) {
 /** Panel row „Vorrat“: „64 Holz · noch ~3 Wellen“ (short: one row at 1180×820), „Feld leer“. */
 export function reserveText(info) {
   const good = CONFIG.goods[info.good].name;
-  if (info.left <= 0) return t('Feld leer');
+  if (info.left <= 0) return info.regrow ? t('Feld leer · +{n} je Welle', { n: info.regrow }) : t('Feld leer');
   if (info.waves == null) return t('{n} {good} im Feld', { n: Math.ceil(info.left), good });
   if (info.waves < 0.5) return t('{n} {good} · keine Welle mehr', { n: Math.ceil(info.left), good });
   if (info.waves < 1.5) return t('{n} {good} · noch ~1 Welle', { n: Math.ceil(info.left), good });

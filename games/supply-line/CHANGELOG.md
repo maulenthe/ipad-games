@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.183.0 – 2026-12-05 · Endlos II: Felder wachsen nach
+- **Endlos auf Ausgeschöpft und Nordlager geht weiter:** Im Endlos wächst jedes Feld nach jeder Welle um 12 % seines Startvorrats nach (nie über den Start hinaus). Bisher war dort 3 bis 5 Wellen nach dem Sieg alles leer, und du hast sicher verloren. Jetzt hält der Testbot auf Nordlager bis Welle 36 statt 18.
+- Ein leeres Feld zeigt im Endlos „Feld leer · +58 je Welle“. Beim ersten Nachwachsen sagt dir ein Hinweis, was passiert.
+- Die Lehre der Karten bleibt: Ein Feld trägt nur wenige Werke. Verteile deine Werke auf mehrere Felder.
+- **Messung Endlos II:** Ein neuer Testbot spielt wie ein Mensch weiter und baut mit dem Gold Türme, Kette und Depots aus. Mit Endlos II (Meisterstück, Boden, Meilensteine, Dauerforschung) kommt er 3 bis 19 Wellen weiter als ohne, im Mittel etwa 10.
+
 ## v0.182.0 – 2026-12-05 · Boss-Zeile mit Preis und Ankunft
 - **Was kostet der Boss, wann ist er da?** Jede Boss-Zeile oben zeigt jetzt unter dem Balken „♥ −10 · HQ in 3:32“: so viele Leben kostet er, wenn er durchkommt, und so lange braucht er noch bis zum Tor.
 - **Rot = kein Turm mehr am Weg:** Hat der Boss den letzten Turm hinter sich, der ihn treffen kann, wird die Zeile rot: „Kein Turm mehr am Weg · ♥ −10 · HQ in 0:40“. Jetzt lohnt sich ein Turm an seinem Restweg – auch mitten in der Welle.

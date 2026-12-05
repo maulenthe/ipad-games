@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.182.0',
+  version: '0.183.0',
 };
 
 export const CONFIG = {
@@ -498,7 +498,9 @@ export const CONFIG = {
   // SL-055 map 8 (finite fields, src/sim/reserves.js): waveSeconds – seconds per wave for „reicht noch ~N Wellen“
   // before wave 1 is over. look: field label (px on screen, world = share of a tile, maxPx), lowShare: bar turns amber
   // below this share of the start reserve (a worked-out field gets the grey veil THEME.reserveSpent).
-  reserves: { waveSeconds: 90, look: { px: 12, world: 0.3, maxPx: 16, lowShare: 0.25 } },
+  // endlessRegrow (Endlos II, 05.12.): after every endless wave each finite field gets this share of its start reserve
+  // back (never above the start). Without it maps 8 and 14 run dry 3–5 waves after the victory (dead end in endless).
+  reserves: { waveSeconds: 90, endlessRegrow: 0.12, look: { px: 12, world: 0.3, maxPx: 16, lowShare: 0.25 } },
 
   // --- Buildings -----------------------------------------------------------
   // depot: { radius, throughput }  -> part of the network
