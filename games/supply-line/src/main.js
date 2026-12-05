@@ -21,7 +21,7 @@ import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf, planHasNetFoes } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf, planHasNetFoes, nextNetWave } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
@@ -66,6 +66,7 @@ import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
+import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
 import { fieldsOpenedBy } from './sim/fields.js';
@@ -1140,7 +1141,7 @@ function infoModel() {
       lines.push([sig > 1 ? t('Reichweite (Signal)') : t('Reichweite'), t('{n} Felder', { n: `${ts.minRange ? `${fmtNum(ts.minRange)}–` : ''}${fmtNum(reach)}` }), ['range'], 'stat']);
       // 05.12.: target mode „Netz“ only where net enemies come (or the tower already uses it).
       const modes = CONFIG.targetModes.filter((m) => m !== 'net' || b.target === 'net' || planHasNetFoes(state));
-      tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0, modes };
+      tower = { target: b.target, prio: b.prio, rank: vet?.rank ?? 0, modes, netHint: modes.includes('net') ? netHint() : null };
       paths = pathModel(b);
     } else {
       // Clean-Pass 2026-12-03 (Art, Fabrik-Panel): one recipe row as a picture, the rate once (factoryview.js).
@@ -1425,6 +1426,13 @@ function showConvoy() {
   if (e) { tool = null; ghost = null; glideTo({ x: e.x * T, y: e.y * T, zoom: cam.zoom }); return; }
   const r = convoyRoute(state.wave + 1);
   if (r >= 0) glideToEntry(r);
+}
+
+/** QA-Spaß 05.12.: what target mode „Netz“ does and costs, before the choice (one line under „Ziel“). */
+function netHint() {
+  const next = nextNetWave(state, state.phase === 'wave' ? state.wave : state.wave + 1);
+  return next ? t('Netz: zuerst Netz-Gegner ({n} in Welle {w}) · Läufer laufen weiter', { n: next.n, w: next.wave })
+    : t('Netz: keine Netz-Gegner mehr · schießt wie „Erster“');
 }
 
 /** Netz verständlich Teil 1: one map line for the gaps of the network; „Depot setzen ›“ pins the ghost depot. */
@@ -2509,6 +2517,7 @@ const probeLayers = {
   towers: (c) => {
     drawBonds(c, state, T, cam.zoom, tool && ghost ? ghost : null); // SL-053: Verbund brackets (+ the ghost's, dashed)
     drawVeterans(c, state, T, cam.zoom); // SL-053: veteran chevrons and rank-up
+    drawNetAims(c, state, T, cam.zoom); // QA-Spaß 05.12.: towers on target mode „Netz“ carry a violet antenna
   },
   carts: null,
   smoke: (c) => drawFactories(c, state, T, cam.zoom, frameNow), // SL-054 slice 2: factory lights and smoke

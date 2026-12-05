@@ -65,6 +65,6 @@ test('Jeder Ausbau ohne Zahlenwert hat eine kurze Wirkungszeile (Deutsch und Eng
 test('Turm-Kopf: Name, Zustand, Abriss, ✕ – „Vorrang“ hinter „Details“, aktiv als ★ am Namen', () => {
   assert.ok(!/\.\.\.\(prio \? \[prio\] : \[\]\)/.test(ui), '„Vorrang“ nicht im Kopf');
   assert.match(ui, /el\('div', \{ class: 'prio-row' \}/);
-  assert.match(ui, /prioRow, target\)/);
+  assert.match(ui, /prioRow, target,?[\s\S]{0,120}?\)/); // QA-Spaß 05.12.: the „Netz“ hint may follow the target row
   assert.match(ui, /class: 'prio-mark'/);
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.155.0 – 2026-12-05 · Zielwahl „Netz“ sichtbar: Antenne und Vorschau
+- **Violette Antenne:** Jeder Turm mit Ziel „Netz“ trägt auf der Karte eine kleine violette Antenne. Du siehst auch nach dem Schließen des Panels, welche Türme deine Verbindungen schützen.
+- **Wirkung vorher sehen:** Unter „Ziel“ steht jetzt eine Zeile, was „Netz“ tut und was es kostet: „Netz: zuerst Netz-Gegner (5 in Welle 11) · Läufer laufen weiter“. Kommen keine Netz-Gegner mehr, steht dort „schießt wie ‚Erster‘“.
+- Die Lernkarten „Saboteur“ (Vorposten, Gletscher, Nordlager) nennen jetzt den Gegenzug: „Stelle Türme an der Kreuzung auf Ziel ‚Netz‘“.
+
 ## v0.154.1 – 2026-12-05 · Eisgang-Ufer: „Depot setzen ›“ ohne Schleife
 - **Fix Polarnacht (und Eisgang) nach dem Eisgang:** „Depot setzen ›“ setzt die Geist-Depots jetzt auf das Ufer der abgeschnittenen Gebäude. Gibt es dort schon ein Netz (auf Polarnacht der Vorposten), führt der Weg dorthin, sonst zur Brücke. Jeder Schritt bringt das Gebäude näher. Vorher konnte die Markierung auf dem anderen Ufer endlos weiterwandern, und jedes Depot kostete 40 Gold ohne Wirkung.
 - Ein Eis-Depot, das nichts mehr versorgt, zeigt keine Warnzeile und keinen Geist mehr. Im Panel steht nur noch „Ufer aufgeben“ mit Gold zurück.

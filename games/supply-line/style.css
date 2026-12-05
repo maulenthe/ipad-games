@@ -600,6 +600,7 @@ textarea {
 .seg.target.five .ctl-label { grid-column: 1 / -1; margin: 0; }
 .seg.target.five .seg-btn { padding: 0; letter-spacing: -.03em; }
 .seg-btn.net { color: var(--net-text); }
+.net-hint { margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--net-text); }
 .seg-btn.net.active { border-color: var(--net-line); background: var(--net-tint); color: var(--net-text-on); }
 .path.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; align-items: start; }
 .path.wide > .path-head { grid-column: 1; grid-row: 1; align-self: center; }

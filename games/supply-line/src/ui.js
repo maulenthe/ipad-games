@@ -1160,7 +1160,8 @@ export function createUI(root, handlers) {
         const keep = parts.filter((n) => !moved.has(n) && !n.classList.contains('stats'));
         const prioRow = el('div', { class: 'prio-row' }, el('span', { class: 'ctl-label' }, t('Nachschub')), prio);
         const box = el('div', { class: `pdetails${detailsOpen ? '' : ' hidden'}` },
-          ...detailLines, ...(detailTiles.length ? [el('div', { class: 'stats' }, ...detailTiles)] : []), prioRow, target);
+          ...detailLines, ...(detailTiles.length ? [el('div', { class: 'stats' }, ...detailTiles)] : []), prioRow, target,
+          ...(model.tower.netHint ? [el('div', { class: 'net-hint' }, model.tower.netHint)] : []));
         const label = el('span', {}, detailsOpen ? DETAILS_LABEL.open : DETAILS_LABEL.closed);
         const toggle = el('button', { class: 'btn pmore', 'aria-expanded': String(detailsOpen), onclick: () => {
           detailsOpen = !detailsOpen;

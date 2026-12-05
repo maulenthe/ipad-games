@@ -31,6 +31,20 @@ export function planHasNetFoes(ctx) {
   return !!plan?.some((e) => typeof e === 'object' && e.add?.some(([type]) => isNetFoe(type)));
 }
 
+/**
+ * QA-Spaß 05.12. (target mode 'net' shows its effect first): the next wave from wave `from` on that brings net enemies,
+ * { wave, n } (n = their number in that wave), or null when none come any more.
+ */
+export function nextNetWave(ctx, from) {
+  const plan = planOf(ctx);
+  if (!plan) return null;
+  for (let w = Math.max(1, from); w <= plan.length; w++) {
+    const n = waveGroups(w, ctx).reduce((sum, g) => sum + (isNetFoe(g.type) ? g.count : 0), 0);
+    if (n) return { wave: w, n };
+  }
+  return null;
+}
+
 /** Enemy HP factor of a campaign map (1 for classic matches). */
 export function planHp(ctx) {
   return planOf(ctx) ? CONFIG.maps[ctx.mapId].campaign.hp ?? 1 : 1;

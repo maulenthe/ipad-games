@@ -1083,6 +1083,8 @@ export const EN = {
     'Das Eis ist weg. Baue Depots bis zur Brücke oder gib das Ufer auf.': 'The ice is gone. Build depots to the bridge or give up the bank.',
     'Das Eis ist weg. Baue Depots bis zum Netz an diesem Ufer oder gib das Ufer auf.': 'The ice is gone. Build depots to the network on this bank or give up the bank.',
     'Kein Weg zum HQ – Depots bis zum Netz an diesem Ufer': 'No route to HQ – depots to the network on this bank',
+    'Netz: zuerst Netz-Gegner ({n} in Welle {w}) · Läufer laufen weiter': 'Net: net enemies first ({n} in wave {w}) · runners keep going',
+    'Netz: keine Netz-Gegner mehr · schießt wie „Erster“': 'Net: no more net enemies · shoots like “First”',
     'Depot-Weg oder aufgeben ›': 'Depot way or give up ›',
     'Das Eis ist weg. Dieses Depot versorgt nichts mehr. Gib das Ufer auf und hol Gold zurück.': 'The ice is gone. This depot supplies nothing now. Give up the bank and get gold back.',
     'Kein Weg zum HQ – Depots bis zur Brücke': 'No route to HQ – depots to the bridge',
