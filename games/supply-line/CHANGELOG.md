@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.196.0 – 2026-12-06 · Der Tagesbefehl kommt als Telegramm
+- **Das Tagesbefehl-Fenster ist ein Telegramm:** helles Papier, Schreibmaschinen-Zeilen mit „STOP“, oben rechts ein roter Stempel mit dem Datum.
+- **Die Erschwernisse des Tages sind Messing-Medaillons** mit ihrem Zeichen, ihrem Namen und ihrem Faktor (zum Beispiel „×1,3“).
+- **Vor dem Start steht, was ein Sieg bringt:** „Sieg bringt 1.846–2.080 Punkte · STOP“. Nach einem Versuch steht dort „Dein Bestes heute: … Punkte“.
+
 ## v0.195.0 – 2026-12-06 · Rekorde in Punkten
 - **Jede Karte merkt sich deine besten Punkte**, je Schwierigkeit. Im Feldzug steht auf der Karte zum Beispiel „Sieg: 1.520–1.900 Punkte · Rekord: 1.880 Punkte (Sieg mit 19 Leben)“.
 - **Ein neuer Rekord rastet auf dem Ende-Bildschirm ein:** Nach den Sternen erscheint neben den Punkten der Stempel „★ Neuer Rekord · vorher 1.600“. Ohne neuen Rekord steht dort klein „Rekord 1.880“.

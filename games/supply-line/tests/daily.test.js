@@ -123,3 +123,25 @@ test('daily points apply the existing modifier score factors', () => {
   const expected = Math.round((10 * CONFIG.score.perWave + s.lives * CONFIG.score.perLife) * CONFIG.modifiers.fastEnemies.score * CONFIG.modifiers.costlyDepots.score);
   assert.equal(result.points, expected);
 });
+
+import { stampDate } from '../src/daily-ui.js';
+test('ART J3: the order is a telegram with a date stamp, one medallion per modifier and what a victory brings', () => {
+  const el = (tag, attrs, ...children) => ({ tag, attrs, children });
+  const order = dailyOrder('2026-12-06T12:00:00Z');
+  assert.deepEqual(stampDate('2026-12-06'), { day: '06', month: 'DEZ' });
+  const points = { win: 1950, max: 2470, factor: 1.3 };
+  const nodes = dailyPanel(el, { order, remaining: 60, streak: 0, result: null, running: false, points }, () => {}, () => {}, () => {}, (id) => `icon:${id}`);
+  const tg = nodes[0];
+  assert.equal(tg.attrs.class, 'telegram');
+  const kids = tg.children.filter(Boolean);
+  assert.equal(kids.find((k) => k.attrs?.class === 'tg-stamp').children[0].children[0], '06');
+  const medals = kids.find((k) => k.attrs?.class === 'tg-medals').children;
+  assert.equal(medals.length, order.modifiers.length);
+  assert.equal(medals[0].children[0].children[0], `icon:${order.modifiers[0]}`);
+  assert.ok(kids.some((k) => k.attrs?.class === 'tg-line tg-points' && /1\.950–2\.470/.test(k.children[0])));
+  // today's best stands on the telegram, the old result line then goes
+  const today = { date: order.date, mapId: order.mapId, wave: 9, lives: 0, points: 800, stars: 0 };
+  const again = dailyPanel(el, { order, remaining: 60, streak: 1, result: today, running: false, points }, () => {}, () => {}, () => {})[0].children.filter(Boolean);
+  assert.ok(again.some((k) => k.attrs?.class === 'tg-line tg-today'));
+  assert.ok(!again.some((k) => typeof k.children?.[0] === 'string' && k.children[0].startsWith('Letztes Ergebnis')));
+});

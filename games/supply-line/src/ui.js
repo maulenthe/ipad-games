@@ -2051,7 +2051,10 @@ export function createUI(root, handlers) {
         el('button', { class: 'btn wide', onclick: openDaily }, t('Abbrechen')));
     };
     const copy = (result, code) => copyDaily(result, code, openDaily);
-    openModal(...dailyPanel(el, model, start, closeModal, copy));
+    // ART J3: the modifiers as brass medallions with their own icons (the same as in the modifier window).
+    const medal = (id) => { const row = modifierRows(CONFIG.modifiers).find((r) => r.id === id); return goodIcon(row?.icon, 24); };
+    openModal(...dailyPanel(el, model, start, closeModal, copy, medal));
+    panelClass('daily');
     const clock = modal.querySelector('[data-daily-clock]');
     const timer = setInterval(() => {
       if (!clock.isConnected || modal.classList.contains('hidden')) { clearInterval(timer); return; }

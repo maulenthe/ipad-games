@@ -62,7 +62,7 @@ import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBett
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './records.js';
-import { scoreOf } from './sim/score.js';
+import { scoreOf, scorePreview } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
@@ -477,7 +477,9 @@ const ui = createUI(document.getElementById('ui'), {
     const order = dailyOrder(now, unlocked);
     const history = meta.dailyHistory ?? [];
     return { order, remaining: secondsToNextOrder(now), streak: dailyStreak(history, now) || dailyStreak(history, now.getTime() - CONFIG.daily.dayMs), result: history.at(-1) ?? null,
-      running: !isOver(state) && (state.wave > 0 || state.buildings.length > 1) };
+      running: !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
+      // SLC-003: what a victory of today's order brings (ART J3 telegram line)
+      points: scorePreview(waveCount({ rules: 'campaign', mapId: order.mapId }), level(order.difficulty).lives, order.modifiers) };
   },
   onDaily() {
     const order = dailyOrder(new Date(), campaignOrder().filter(id => isMapUnlocked(meta.stars, meta.best, id)));
