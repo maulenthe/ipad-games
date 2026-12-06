@@ -42,3 +42,13 @@ test('the Werkmeister has a line for every map of the order', () => {
     }
   }
 });
+
+test('QA 06.12.: the end window of a daily order offers no endless (its points would count nowhere)', async () => {
+  const { endlessOffered } = await import('../src/sim/endless.js');
+  const order = dailyOrder(new Date(Date.UTC(2026, 11, 6, 12)), [CONFIG.defaultMap]);
+  assert.equal(endlessOffered({ phase: 'won', endless: false, daily: null }), true, 'campaign victory: endless as before');
+  assert.equal(endlessOffered({ phase: 'won', endless: false, daily: order }), false, 'daily victory: the result is final');
+  assert.equal(endlessOffered({ phase: 'won', endless: false, daily: { ...order, guest: false } }), false);
+  assert.equal(endlessOffered({ phase: 'lost', endless: false, daily: null }), false);
+  assert.equal(endlessOffered({ phase: 'won', endless: true, daily: null }), false);
+});

@@ -2,6 +2,11 @@
 import { CONFIG } from '../config.js';
 import { waveCount } from './waves.js';
 
+/** QA 06.12.: endless follows a campaign victory only; a daily order ends with its result (endless points would count nowhere). */
+export function endlessOffered(state) {
+  return state.phase === 'won' && !state.endless && !state.daily;
+}
+
 export function endlessHqStage(b) {
   if (b?.type !== 'hq' || b.outpost) return null;
   return CONFIG.endlessHQ.stages.find(stage => stage.level === (b.level ?? 1) + 1) ?? null;

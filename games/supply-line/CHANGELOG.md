@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.207.2 – 2026-12-06 · Tagesbefehl endet mit seinem Ergebnis
+- **Fehler behoben:** Nach einem Sieg im Tagesbefehl bot das Endfenster „Endlos“ an. Die Endlos-Punkte zählten aber weder für die Tafel noch für den Rekord. Jetzt endet der Tagesbefehl mit seinem Ergebnis: Das Endfenster zeigt die Punkte für die Tafel, ohne „Endlos“. Endlos gibt es weiter nach jedem Sieg im Feldzug.
+
 ## v0.207.1 – 2026-12-06 · Kein alter Hinweis über dem Endfenster
 - **Fehler behoben:** Der Hinweis „★ Leben-Stern verloren“ lag nach einer Niederlage über dem Endfenster und kam nach „Zum Hauptmenü“ über Hauptmenü und Telegramm zurück. Jetzt schließt jeder Hinweis der Partie, wenn das Endfenster aufgeht.
 - Der kopierte Text des Tagesbefehls schreibt die Punkte wie das Telegramm („1.820 Punkte“). Englisch: Der Vergleich schreibt „Points“ groß wie „Wave“.

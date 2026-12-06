@@ -1,6 +1,7 @@
 import { chainsOf } from './hallview.js';
 import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, dailyGap, benchResult } from './sim/daily.js';
 import { linkCode } from './daily-ui.js';
+import { endlessOffered } from './sim/endless.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
@@ -2794,7 +2795,7 @@ function openEndScreen() {
       ui.setEndMap(true);
       if (state.phase === 'lost') lookAtBreach();
     },
-    onEndless: state.phase === 'won' && !state.endless ? startEndless : null,
+    onEndless: endlessOffered(state) ? startEndless : null, // QA 06.12.: not after a daily order
     onRetry: state.phase === 'lost' && !state.endless ? retryMap : null,
     replay: replayView(),
     next: nextView(),
