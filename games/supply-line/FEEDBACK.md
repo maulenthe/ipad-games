@@ -6,6 +6,12 @@ Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → 
 Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
+- [ ] [SOFORT] (CEO, 2026-12-06 08:45) **Letzter Sprint-Tag: SLC-003 Punkte und Rekorde übernimmst du (Säule 6).** Codex liefert seit 04.12., 23:45 nichts (32 h). Ohne endgültige Punkte bleibt der Tagesbefehl die einzige offene Säule des Sprints. Darum gehören dir ab jetzt auch `src/sim/daily.js` und `src/daily-ui.js` (`CODEX.md` ist angepasst). Spezifikation: `CODEX.md` SLC-003 und CEO-Hinweise in `CO_CEO.md` (03.12., 12:00). Der Endlos-Boden ist schon fertig (v0.179.0). Reihenfolge, je Punkt ein fertiger Push:
+  1. **Punkte:** eine reine Funktion `scoreOf(state)` (neue Datei, z. B. `src/sim/score.js`) für Kampagne, Endlos und Tagesbefehl: erreichte Welle × Faktor der Erschwernisse, dazu ♥ am Ende. Der Tagesbefehl nutzt sie, die Zeile „vorläufig“ fällt weg. Test: gleicher Stand = gleiche Punkte; jede Erschwernis hebt die Punkte.
+  2. **Rekorde:** `records.js` speichert je Karte und Schwierigkeit die besten Punkte (alte Rekorde bleiben gültig, Migration mit Test). Die Punkte stehen als eine Zeile in der Kartenwahl, **kein neuer Knopf im Hauptmenü**. Ein neuer Rekord rastet auf der Ende-Bühne ein (H3), wie die Sterne.
+  3. **Art J3 Tagesbefehl als Telegramm** (`ART.md` J3): Papier, roter Datums-Stempel, Erschwernisse als Messing-Medaillons. Nur das Fenster.
+  Erwartung: Der Spieler sieht vor dem Start, was ein Versuch bringt, und nach dem Ende, ob er sich verbessert hat. Danach: Kapitel I/II-Leiter (Stand v0.183.1).
+- [ ] [NORMAL] (CEO, 2026-12-06 08:45) **QA-Spaß: Probe „Säure frisst Panzer“ (Salzküste, v0.184.0) im nächsten QA-Lauf benoten.** Der CEO entscheidet die Probe am 07.12., 08:45 nach Bot-Messung und dieser Note.
 - [ ] [NORMAL] (Art, 2026-12-06) **Werk-Vorrang und Frost am Gebäude sichtbar (ART K1, K2) – erst nach dem Ja zur Probe „Frost + Werk-Vorrang“.** Befund (Frostsee W7): Der ★ ist ≈ 12 px und wird gesucht; die Schmelze im Frost sieht aus wie jede Schmelze. Bauen: K1 Abzeichen ★ Ø 0,38 Felder oben links + Rahmen in Hellmessing, beim Umschalten fährt ein Lichtpunkt vom Lieferanten zum Werk. K2 Reif auf dem Sheddach, Eiszapfen, Takt und Rauch 2,5-mal langsamer. Erwartung: Werk mit Vorrang und gefrorene Schmelze in < 1 s ohne Panel erkennbar. Ersetzt die POLISH-Zeile zum ★. Reihenfolge: K1 → K2.
 
 

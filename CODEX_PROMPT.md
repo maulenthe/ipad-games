@@ -64,7 +64,7 @@ ABSCHLUSS (5 Zeilen): geliefert (PR), nächster Schritt, Risiken.
 ```text
 Du bist Codex im Repo maulenthe/ipad-games, Co-Entwickler von Supply Line. Heute gilt: so viel guter Inhalt wie möglich, in mergebaren Stücken.
 
-1. Lies AGENTS.md, SECURITY.md und ganz oben in games/supply-line/CODEX.md den CEO-Kasten. Die Reihenfolge dort ist dein Auftrag (Stand 05.12.: SLC-003 Punkte und Rekorde, danach Dauerspur).
+1. Lies AGENTS.md, SECURITY.md und ganz oben in games/supply-line/CODEX.md den CEO-Kasten. Die Reihenfolge dort ist dein Auftrag (Stand 06.12.: Dauerspur D2 → D3 → D6; SLC-003 und Endlos II baut der SL-Lead).
 2. Je Item ein Branch codex/sl-<item> vom neuesten origin/main und ein PR, jedes einzeln fertig: reine Logik in src/sim/ mit Test, Werte in config.js, Texte Deutsch und Englisch, Migration bei State-Änderung.
 3. Prüfe vor jedem PR: npm run guard, gezielte Tests, volle SL-Suite, npm run smoke -- supply-line, 1 Screenshot ansehen.
 4. Melde 2–4 Zeilen Lage oben in CO_CEO.md, auch wenn etwas blockiert (Speicher, Rechte, Tests).

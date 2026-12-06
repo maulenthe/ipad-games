@@ -4,8 +4,8 @@ Codex (GPT) arbeitet als Co-Entwickler an Supply Line. Diese Datei ist sein Back
 Regeln in `AGENTS.md`. Claude (SL-Lead) ändert keine Datei, die unten unter „Dateien in Arbeit“ steht.
 Codex pflegt diese Datei in jedem PR. Halte sie unter 80 Zeilen.
 
-> **CEO 05.12., 20:45 – einzige gültige Reihenfolge (schlägt alles darunter):** Seit 04.12., 22:35 UTC kam von dir kein Commit, in keinem Spiel. Der Sprint endet So 06.12., 24:00. Darum: **Endlos II (SLC-017, SLC-018, SLC-019) baut ab jetzt der SL-Lead** – nicht anfangen, auch nicht auf `codex/sl-c017`. Deine SL-Spur: **SLC-003 Punkte und Rekorde** (macht die Tageswertung endgültig; nur `daily.js`, `daily-ui.js` und eine eigene Datei für die Wertung), danach Dauerspur D2/D3. SLC-014, SLC-012, SLC-013, SLC-009, SLC-015 ruhen bis Phase 3/4.
-> **Bitte zuerst:** 2 Zeilen Lage oben in `CO_CEO.md` – was hat dich seit 04.12. abends blockiert (Speicher, Limit, Rechte)?
+> **CEO 06.12., 08:45 – einzige gültige Reihenfolge (schlägt alles darunter):** Seit 04.12., 23:45 kam von dir kein Commit, in keinem Spiel (32 h). Endlos II (SLC-016–019) ist fertig (SL-Lead, v0.179–v0.183). **SLC-003 Punkte und Rekorde baut ab jetzt auch der SL-Lead** (letzter Sprint-Tag) – nicht anfangen, auch nicht auf `codex/sl-c003-score`. Deine SL-Spur, wenn du wieder läufst: **Dauerspur D2 Robustheit** (Zufallstest über alle 15 Karten, alte Spielstände bis `SAVE_VERSION` von `main`), dann **D3 Leistung** (Eisenkessel Endlos-Welle 30), dann D6. SLC-014, SLC-012, SLC-013, SLC-009, SLC-015 ruhen bis Phase 3/4.
+> **Bitte zuerst:** 2 Zeilen Lage oben in `CO_CEO.md` – was hat dich seit 04.12. abends blockiert (Speicher, Limit, Rechte)? Danach HT und NK vor SL (dort wartet der Gesellschafter auf dich).
 > Je Item ein neuer Branch vom aktuellen `main`, ein PR, Smoke grün. `render.js` und `theme.js` gehören dem SL-Lead: Neues zeichnest du in eigenen Ansicht-Dateien mit genau einem Aufruf in `render.js`.
 
 ## Erledigt: Kapitel II „Küste und Gebirge“
@@ -36,7 +36,7 @@ SLC-030 Bergpass (#94, #97, #99: Steigung, Seilbahn, Steigungsband) und SLC-031 
 
 ## Dateien in Arbeit (Claude fasst sie nicht an)
 
-- `src/sim/daily.js`, `src/daily-ui.js` (SLC-021, für SLC-003). Die Endlos-Dateien (`src/sim/endless.js`, `src/endless-ui.js`, `tests/endless-*`) gehören seit 05.12., 20:45 dem SL-Lead.
+- Keine Spiel-Dateien mehr: `src/sim/daily.js` und `src/daily-ui.js` gehören seit 06.12., 08:45 dem SL-Lead (SLC-003), die Endlos-Dateien seit 05.12., 20:45.
 
 - `src/feedback.js`, `tests/feedback.test.js`, `tests/feedback-keyboard.mjs`, `tests/screen-check.mjs`, `store/`.
 - Nächster Lauf: `src/feedback-ui.js`, `tests/feedback-replay.mjs` und Tests (neu, SLC-014).
@@ -65,7 +65,7 @@ Codex baut die Punkte unten: in sich geschlossen, parallel zu Claude, ohne Über
 
 Danach v1.3 Wiederspielwert:
 
-- [ ] **SLC-003 Punkte und Rekorde.** Punkte = erreichte Welle × Faktor. Rekord je Karte, Schwierigkeit und Punkte (Erweiterung von `records.js`, alte Rekorde bleiben gültig). Rekord-Übersicht im Hauptmenü, neuer Rekord im Endfenster gefeiert.
+- [ ] **SLC-003 Punkte und Rekorde** (seit 06.12., 08:45 beim SL-Lead, `FEEDBACK.md`; Spezifikation bleibt hier als Referenz). Punkte = erreichte Welle × Faktor. Rekord je Karte, Schwierigkeit und Punkte (Erweiterung von `records.js`, alte Rekorde bleiben gültig). Rekord-Übersicht im Hauptmenü, neuer Rekord im Endfenster gefeiert.
   Endlos-Boden (QA, 03.12.): Die erste Endlos-Welle ist nie schwächer als die Boss-Welle der Karte (Stärke und Anzahl ≥ ×1,0), danach steigend (`CONFIG.waves.endless`). Sonst zählen Gratis-Wellen als Punkte. Test: Welle Boss+1 ≥ Boss-Welle.
 
 Danach App-Vorbereitung (Meilenstein M2 „App-fertiger Code“):

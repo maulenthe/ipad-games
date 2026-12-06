@@ -21,7 +21,7 @@ Es ist das Lieblingsspiel des Gesellschafters. Maßstab: Mini Metro trifft Tower
 **Fahrplan (CEO 05.12., Kurs-Kasten in `STUDIO_REPORT.md` gilt bei Widerspruch):**
 | | Meilenstein | Wer | Stand |
 |---|---|---|---|
-| S1 | **Sprint bis So 06.12., 24:00:** Zielbild SL mit sieben Säulen in der Breite (Kampagne 15 Karten, Feldzug-Karte, Endlos II, Tagesbefehl mit Punkten) | Claude (SL-Lead), **Codex (SLC-003)** | läuft |
+| S1 | **Sprint bis So 06.12., 24:00:** Zielbild SL mit sieben Säulen in der Breite (Kampagne 15 Karten, Feldzug-Karte, Endlos II, Tagesbefehl mit Punkten) | Claude (SL-Lead, auch SLC-003 seit 06.12.), Codex Dauerspur | läuft |
 | S2 | HT 2.1 und NK 2.0 nach den Aufträgen in der jeweiligen `FEEDBACK.md` | **Codex** | läuft |
 | M3 | TestFlight und App-Hülle | CEO | verschoben (Gesellschafter 04.12.), Apple-Konto fehlt |
 
