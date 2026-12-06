@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.199.1 – 2026-12-06 · Meilenstein-Preise ohne doppeltes Minus
+- **„Kriegsanleihe“ und „Lange Schicht“ lesen sich jetzt klar:** „− Gold am Wellenende 30 % weniger“ statt „− Gold am Wellenende −30 %“ (auch auf Englisch).
+
 ## v0.199.0 – 2026-12-06 · Das Endlos-Ende zeigt deinen Weg
 - **Das Endfenster im Endlos nennt jetzt deine Meilensteine**, mit Zeichen: zum Beispiel „♥ Feldlazarett · ● Kriegsanleihe“. Ohne Wahl steht dort „keine“.
 - **Darunter steht deine Dauerforschung mit Stufe:** zum Beispiel „Turmschaden Stufe 2 · Förderung Stufe 1“.

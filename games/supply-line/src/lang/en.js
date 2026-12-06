@@ -299,8 +299,8 @@ export const EN = {
         standardParts: { name: 'Standard parts', plus: 'Depots 40 % cheaper', minus: 'Build phase 20 % shorter' },
         bounty: { name: 'Bounty', plus: '+80 RP per defeated boss', minus: 'Bosses 30 % more HP' },
         piecework: { name: 'Strip mining', plus: 'Resources 25 % faster', minus: 'Depots 40 % more expensive' },
-        warBonds: { name: 'War bonds', plus: '+400 gold at once', minus: 'Gold at wave end −30 %' },
-        longShift: { name: 'Long shift', plus: 'Build phase 50 % longer', minus: 'Gold at wave end −25 %' },
+        warBonds: { name: 'War bonds', plus: '+400 gold at once', minus: 'Gold at wave end 30 % less' },
+        longShift: { name: 'Long shift', plus: 'Build phase 50 % longer', minus: 'Gold at wave end 25 % less' },
       } },
     upgrades: { master: { name: 'Masterpiece', desc: 'Damage ×2.2. Every shot needs double ammo.', effect: 'Damage ×2.2, ammo ×2' } },
     campaignNet: { supply: {

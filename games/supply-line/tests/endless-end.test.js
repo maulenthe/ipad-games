@@ -23,3 +23,10 @@ test('a campaign end screen has no endless lines; an endless run without choices
   s.endless = true;
   assert.deepEqual(summarize(s).endlessRun, { milestones: [], deep: [] });
 });
+
+test('QA 06.12.: milestone costs carry no second minus (the card puts „−“ in front already)', async () => {
+  for (const [id, m] of Object.entries(CONFIG.milestones.pool)) assert.ok(!/−\s*\d/.test(m.minus), `${id}: ${m.minus}`);
+  const { readFileSync } = await import('node:fs');
+  const en = readFileSync(new URL('../src/lang/en.js', import.meta.url), 'utf8');
+  assert.ok(!/minus: '[^']*−\s*\d/.test(en), 'English milestone costs');
+});

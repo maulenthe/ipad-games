@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.199.0',
+  version: '0.199.1',
 };
 
 export const CONFIG = {
@@ -258,8 +258,8 @@ export const CONFIG = {
         effects: { depotCost: 0.6, buildTime: 0.8 } },
       bounty: { name: 'Kopfgeld', icon: '⬢', plus: '+80 FP je besiegtem Boss', minus: 'Bosse 30 % mehr LP', bossFp: 80, effects: { bossHp: 1.3 } },
       piecework: { name: 'Raubbau', icon: '◒', plus: 'Rohstoffe 25 % schneller', minus: 'Depots 40 % teurer', effects: { extraction: 1.25, depotCost: 1.4 } },
-      warBonds: { name: 'Kriegsanleihe', icon: '●', plus: '+400 Gold sofort', minus: 'Gold am Wellenende −30 %', gold: 400, effects: { waveGold: 0.7 } },
-      longShift: { name: 'Lange Schicht', icon: '◷', plus: 'Bauphase 50 % länger', minus: 'Gold am Wellenende −25 %', effects: { buildTime: 1.5, waveGold: 0.75 } },
+      warBonds: { name: 'Kriegsanleihe', icon: '●', plus: '+400 Gold sofort', minus: 'Gold am Wellenende 30 % weniger', gold: 400, effects: { waveGold: 0.7 } },
+      longShift: { name: 'Lange Schicht', icon: '◷', plus: 'Bauphase 50 % länger', minus: 'Gold am Wellenende 25 % weniger', effects: { buildTime: 1.5, waveGold: 0.75 } },
     },
   },
 
