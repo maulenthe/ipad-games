@@ -21,12 +21,30 @@ test('60 consecutive days have distinct map and modifier combinations', () => {
   }
 });
 
-test('locked order maps fall back to Kohlental without changing the shared seed', () => {
-  const all = dailyOrder('2026-12-04T12:00:00Z');
-  const locked = dailyOrder('2026-12-04T12:00:00Z', []);
-  assert.equal(locked.mapId, CONFIG.defaultMap);
-  assert.equal(locked.seed, all.seed);
-  assert.deepEqual(locked.modifiers, all.modifiers);
+test('without guest maps a locked order map falls back to Kohlental without changing the shared seed', () => {
+  const was = CONFIG.daily.guestMaps;
+  CONFIG.daily.guestMaps = false;
+  try {
+    const all = dailyOrder('2026-12-04T12:00:00Z');
+    const locked = dailyOrder('2026-12-04T12:00:00Z', []);
+    assert.equal(locked.mapId, CONFIG.defaultMap);
+    assert.equal(locked.guest, false);
+    assert.equal(locked.seed, all.seed);
+    assert.deepEqual(locked.modifiers, all.modifiers);
+  } finally { CONFIG.daily.guestMaps = was; }
+});
+
+test('Säule 6: every player gets the same map; a locked map is a guest map', () => {
+  for (let d = 0; d < 30; d++) {
+    const date = new Date(Date.UTC(2026, 11, 1 + d, 12));
+    const all = dailyOrder(date);
+    const fresh = dailyOrder(date, [CONFIG.defaultMap]);
+    const { guest: g1, ...a } = all;
+    const { guest: g2, ...b } = fresh;
+    assert.deepEqual(b, a, `same order for a new and a finished campaign on ${a.date}`);
+    assert.equal(g1, false);
+    assert.equal(g2, a.mapId !== CONFIG.defaultMap);
+  }
 });
 
 

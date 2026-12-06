@@ -148,6 +148,16 @@ export function enterVictory(stars, best, mapId, difficulty, lives, startLives, 
 }
 
 /**
+ * Säule 6: a victory on a guest map of the daily order (map not unlocked yet). The stars count for the daily result
+ * only: the star table stays as it is, nothing is unlocked; before = marks, so the reveal shows no „neu“.
+ */
+export function guestVictory(lives, startLives, challengeKept = false) {
+  const marks = starMarks(true, lives, startLives, challengeKept);
+  const n = countMarks(marks);
+  return { gained: n, prev: n, total: n, marks, before: marks, unlocked: [], guest: true };
+}
+
+/**
  * Spielgefühl 2026-11-30: the end screen reveals the stars one after another. Returns one row per star
  * (win, lives, challenge – the last only with a challenge): on = got in this match, kept = from an
  * earlier match, fresh = new on this map and difficulty, delay = seconds until the row appears.

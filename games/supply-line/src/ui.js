@@ -2894,7 +2894,8 @@ export function createUI(root, handlers) {
     r.fresh ? el('b', { class: 'star-new' }, t('neu')) : '');
     const rewards = S ? victoryRewards(S.total - S.prev, opts.unlocked ?? [], opts.next?.name ?? null) : null;
     const later = (node) => { node.classList.add('later'); return node; };
-    const sum = S ? (S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total })) : '';
+    // Säule 6: a guest map of the daily order (not unlocked yet) – the stars count for the daily result only.
+    const sum = S?.guest ? t('Gastkarte: {n} von 3 Sternen, sie zählen nur für den Tagesbefehl.', { n: S.total }) : S ? (S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total })) : '';
     const shiftEnd = m.endless && opts.shift ? { idx: opts.shift.idx, filter: THEME.endlessShift.phases[opts.shift.idx]?.end ?? '' } : null;
     const stage = el('div', { class: `end-stage ${lose ? 'lose' : 'win'}${st.chapterWon ? ' chapter' : ''}` },
       // ART J1.2: the endless end picture keeps the chapter picture, darkened to the shift reached.

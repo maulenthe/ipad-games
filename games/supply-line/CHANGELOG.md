@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.207.0 – 2026-12-06 · Tagesbefehl: wirklich dieselbe Karte für alle
+- **Der Tagesbefehl gilt jetzt für alle gleich:** Ist die Karte des Tages bei dir noch nicht frei, spielst du sie als **Gastkarte**. Bisher bekam ein neuer Spieler stattdessen Kohlental – dann passte sein Code nicht zur Tafel seiner Mitspieler.
+- Das Telegramm sagt „Gastkarte · zählt nicht für den Feldzug“. Nach dem Sieg zeigt das Endfenster die Sterne der Partie („Gastkarte: 3 von 3 Sternen, sie zählen nur für den Tagesbefehl“). Sterne, Rekord und Freischaltung im Feldzug bleiben, wie sie sind.
+- Der Werkmeister steht auch auf der Tafel jeder Gastkarte.
+
 ## v0.206.0 – 2026-12-06 · Tagesbefehl: Der Werkmeister steht auf jeder Tafel
 - **Auch allein hast du jetzt ein Ziel:** Auf jeder Tafel steht der Werkmeister ⚙ – der Hauptbot des Studios hat den Befehl des Tages gespielt. Das Telegramm sagt „Zu schlagen: Werkmeister mit 2.028 Punkten“, das Endfenster „Tafel heute: Platz 1 von 2“.
 - **Werkmeister-Notiz:** Das Telegramm nennt die Wellen, die den Werkmeister die meisten ♥ kosten („Welle 10 kostet die meisten ♥“). So weißt du vor dem Start, wo der Befehl schwer wird.

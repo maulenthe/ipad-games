@@ -43,6 +43,8 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     el('p', { class: 'tg-kind' }, t('Telegramm an alle Fronten')),
     el('p', { class: 'tg-line' }, t('Karte {map} · {level} · STOP', { map, level })),
     el('p', { class: 'tg-line' }, t('Für alle gleich · STOP')),
+    // Säule 6: the map of the day even before the campaign reaches it – as a guest map without campaign stars.
+    order.guest ? el('p', { class: 'tg-line tg-guest' }, t('Gastkarte · zählt nicht für den Feldzug · STOP')) : '',
     el('div', { class: 'tg-medals' }, ...order.modifiers.map((id) => el('div', { class: 'tg-medal' },
       el('span', { class: 'medal' }, medal ? medal(id) : CONFIG.modifiers[id].icon),
       el('span', { class: 'medal-name' }, CONFIG.modifiers[id].name),
@@ -147,7 +149,7 @@ export function comparePanel(el, { cmp, theirs, name, mapName }, onBoard) {
   let verdict;
   if (cmp.fit === 'day') verdict = t('Dieser Code gilt für den {date}. Heute gilt ein neuer Befehl.', { date: theirs.date });
   else if (cmp.fit === 'bad') verdict = t('Dieser Code passt nicht zum Befehl.');
-  else if (cmp.fit === 'map') verdict = t('Anderer Befehl: Karte {map}. Eure Kampagnen sind verschieden weit. Darum zählt er nicht auf der Tafel.', { map: mapName });
+  else if (cmp.fit === 'map') verdict = t('Anderer Befehl: Karte {map}. Der Code kommt aus einer älteren Spielversion. Darum zählt er nicht auf der Tafel.', { map: mapName });
   else if (cmp.lead === null) verdict = t('Du hast heute noch kein Ergebnis. Schlage {points} Punkte.', { points: num(theirs.points) });
   else if (cmp.lead > 0) verdict = withGap(t('Du liegst {n} Punkte vorn', { n: num(cmp.lead) }), cmp.gap);
   else if (cmp.lead < 0) verdict = withGap(t('{name} liegt {n} Punkte vorn', { name, n: num(-cmp.lead) }), cmp.gap && { waves: -cmp.gap.waves, lives: -cmp.gap.lives });

@@ -67,7 +67,7 @@ import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './re
 import { scoreOf, scorePreview } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
-import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
+import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, guestVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
 import { challengeOf, challengeIntro, challengeText, challengeStatus, challengeProgress, mapChallenge, wouldBreak, buildLimit, crossbowRoom } from './sim/challenge.js';
 import { placementPreview, confirmPlace, buildTap, coversBuildable } from './placement.js';
@@ -328,7 +328,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   let delivery = withTutorial || daily ? null : pickSupply(id, supply);
   if (delivery && !applyAction(state, { type: 'supply', from: delivery.from, stars: delivery.stars }).ok) delivery = null;
   if (withTutorial) { meta.tutorial = 0; meta.tipsSeen = {}; }
-  meta.lastMap = id;
+  if (!daily?.guest) meta.lastMap = id; // Säule 6: a guest map of the daily order is no campaign step
   saver.saveMeta(meta);
   camBeforeTitle = null;
   closeTitle();
@@ -2706,7 +2706,7 @@ function pointsBefore() {
 /** End-stage points: { points, factor, best (before the match, null = first match), isNew }. */
 function scoreView() {
   const points = scoreOf(state);
-  const best = pointsBefore();
+  const best = state.daily?.guest ? null : pointsBefore(); // Säule 6: a guest map has no record
   return { points, factor: scoreFactor(state.modifiers), best, isNew: best !== null && points > best };
 }
 
@@ -2714,6 +2714,9 @@ function scoreView() {
 function updateRecord() {
   const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
   const diff = level(state.difficulty);
+  // Säule 6: a guest map of the daily order (not unlocked yet) keeps record, stars and campaign as they are.
+  if (state.daily?.guest && !state.endless) return guestEnd(diff);
+  if (state.daily?.guest) return null;
   pointsBefore();
   const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives, total: waveCount(state), points: scoreOf(state) }, diff.id);
   meta.best = r.best;
@@ -2734,6 +2737,20 @@ function updateRecord() {
   }
   saver.saveMeta(meta);
   return r.badge;
+}
+
+/** Säule 6: end of a daily match on a guest map – stars only for the daily result, no record, no unlock. */
+function guestEnd(diff) {
+  endStars = null;
+  if (state.phase === 'won') {
+    const v = guestVictory(state.lives, diff.lives, !state.challenge?.broken);
+    const c = challengeOf(state);
+    endStars = { ...v, need: livesForStar(diff.lives), challenge: c ? challengeText(c) : null };
+  }
+  const result = dailyResult(state, endStars?.gained ?? 0);
+  if (result) meta.dailyHistory = recordDaily(meta.dailyHistory ?? [], result);
+  saver.saveMeta(meta);
+  return null;
 }
 
 /** Säule 6: { rank, n, name, gap } of the own best on the board of this order, null without rivals (gap: QA-Spaß 06.12., to the target). */
@@ -2794,6 +2811,7 @@ function lostSlots() {
 /** After a victory: the next campaign map as a button with preview, idea and challenge (null if none). */
 function nextView() {
   if (state.phase !== 'won' && !state.endless) return null;
+  if (state.daily?.guest) return null; // Säule 6: a guest map leads to no next campaign map
   const id = mapAfter(meta.stars, meta.best, state.mapId);
   if (!id) return null;
   // CEO 2026-12-03: after the first victory on Leicht (no level chosen) the button offers Normal (a line „Ab jetzt Normal: …“ above the buttons).

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.206.0',
+  version: '0.207.0',
 };
 
 export const CONFIG = {
@@ -269,7 +269,10 @@ export const CONFIG = {
   // --- Daily orders (SLC-021) --------------------------------------------------
   daily: { dayMs: 86400000, seedFactor: 2654435761, checksumStart: 2166136261, codeParts: 7, difficulties: ['normal', 'iron'],
     // Board (Säule 6): rivals' codes of today's order, kept on this device only. hashKey: link „…/#tb=<code>“.
-    rivalsMax: 8, nameMax: 16, boardRows: 5, hashKey: 'tb' },
+    rivalsMax: 8, nameMax: 16, boardRows: 5, hashKey: 'tb',
+    // Säule 6 „dieselbe Karte für alle“: a locked map of the day is played as a guest map (no stars, no record, no unlock).
+    // false = the old fallback to the first map (then players with different progress get different orders).
+    guestMaps: true },
 
   // --- Points (SLC-003, sim/score.js) ------------------------------------------------
   // (cleared waves × perWave + lives at the end × perLife) × factor of the modifiers. Records keep the best points.

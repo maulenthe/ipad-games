@@ -6,7 +6,10 @@ import { waveCount } from './waves.js';
 import { level } from './difficulty.js';
 import { BENCH } from './dailybench.js';
 
-/** Selects the same order for everyone; a locked map falls back to the tutorial map. */
+/**
+ * Selects the same order for everyone. A map the player has not unlocked yet is a guest map (guest: true:
+ * no stars, no record, no unlock); with CONFIG.daily.guestMaps off it falls back to the tutorial map.
+ */
 export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
   const time = dateUTC instanceof Date ? dateUTC.getTime() : new Date(dateUTC).getTime();
   if (!Number.isFinite(time)) throw new RangeError('Invalid UTC date');
@@ -18,7 +21,8 @@ export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
   const modifier = modifiers[mod(Math.floor(day / maps.length), modifiers.length)];
   return {
     date: new Date(day * CONFIG.daily.dayMs).toISOString().slice(0, 10),
-    mapId: unlocked.includes(mapId) ? mapId : CONFIG.defaultMap,
+    mapId: unlocked.includes(mapId) || CONFIG.daily.guestMaps ? mapId : CONFIG.defaultMap,
+    guest: !unlocked.includes(mapId) && !!CONFIG.daily.guestMaps,
     difficulty: CONFIG.daily.difficulties[mod(Math.floor(day / (maps.length * modifiers.length)), CONFIG.daily.difficulties.length)],
     modifiers: [modifier],
     seed: (Math.imul(day, CONFIG.daily.seedFactor) >>> 0),
@@ -140,7 +144,7 @@ export function dailyPlausible(result) {
 
 /**
  * Does a result belong to this order? 'ok', 'day' (another date), 'bad' (impossible for the order of its day)
- * or 'map' (same date, another map: other campaign progress).
+ * or 'map' (same date, another map: a code of an older version with the locked-map fallback).
  */
 export function orderFit(order, result) {
   if (result.date !== order.date) return 'day';
