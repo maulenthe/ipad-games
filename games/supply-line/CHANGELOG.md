@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.193.0 – 2026-12-06 · Das Meisterstück glänzt
+- **Nur das Meisterstück hat eine goldene Waffe.** Stahl und Eisen der Waffe werden Messing, Bogen und Kugel werden hell. Unter der Waffe liegt ein breiter Goldkranz mit 8 Spitzen, unter dem Turm ein warmer Schein. So findest du deine Meisterstücke auch im Pulk sofort.
+- **Ohne Munition wird das Meisterstück matt:** kein Schein, der Kranz halb durchsichtig, die Waffe ohne Glanz. Du siehst, dass es doppelt so viel Munition braucht.
+- Beim Kauf läuft einmal ein Goldring mit 8 Funken nach außen.
+
 ## v0.192.0 – 2026-12-06 · Endlos: Die lange Schicht
 - **Im Endlos wird es Nacht.** Alle 10 Endlos-Wellen wechselt das Licht: Abend → Nacht → Tiefe Nacht → Morgengrauen. Außerhalb des Netzes wird es dunkler, die Lampen des Netzes leuchten stärker, am Bildrand liegt ein dunkler Rand. Im Morgengrauen wird es heller, oben liegt ein warmes Band, Dunst und Nebel werden dichter. Im Kapitel III schneit es in der Tiefen Nacht stärker. Ab Endlos-Welle 41 beginnt „Tag 2“.
 - Der Wechsel kommt, wenn du den Meilenstein gewählt hast. Das Licht gleitet in 6 Sekunden, unter der Wellen-Leiste steht kurz „Schicht 3 · Tiefe Nacht“.

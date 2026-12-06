@@ -216,31 +216,57 @@ function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
 }
 
 /**
- * SLC-017 Meisterstück: a gold ring outside the brass teeth with 4 star points (N, E, S, W) – the tower reads as
- * „the best one“ from far away, without a new colour on the tower body.
+ * SLC-017 Meisterstück, ART J2: a gold wreath (Ø 1.02 tiles) with 8 star points under the weapon, over the brass teeth.
+ * Without ammo it stays @ dryA – the hungry Meisterstück looks matt.
  */
 function masterRing(ctx, cx, cy, s, outer, sides) {
   const M = THEME.socket.master;
-  const R = outer + s * M.gap;
+  const R = s * (M.dia / 2 - M.width / 2);
+  const a = ctx.globalAlpha;
+  if (masterDry) ctx.globalAlpha = a * M.dryA;
   ctx.strokeStyle = M.ring;
   ctx.lineWidth = Math.max(1, s * M.width);
   socketPath(ctx, cx, cy, sides ? R / Math.cos(Math.PI / sides) : R, sides); ctx.stroke();
   ctx.fillStyle = M.ring;
   ctx.beginPath();
-  for (let i = 0; i < 4; i++) {
-    const a = i * (TAU / 4) - Math.PI / 2;
-    const ux = Math.cos(a);
-    const uy = Math.sin(a);
-    const tip = R + s * M.point;
+  for (let i = 0; i < M.points; i++) {
+    const ang = i * (TAU / M.points) - Math.PI / 2;
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang);
+    const base = R + s * M.width / 2;
+    const tip = base + s * M.point;
     const w = s * M.pointW;
     ctx.moveTo(cx + ux * tip, cy + uy * tip);
-    ctx.lineTo(cx + ux * R - uy * w, cy + uy * R + ux * w);
-    ctx.lineTo(cx + ux * (R - s * 0.03), cy + uy * (R - s * 0.03));
-    ctx.lineTo(cx + ux * R + uy * w, cy + uy * R - ux * w);
+    ctx.lineTo(cx + ux * base - uy * w, cy + uy * base + ux * w);
+    ctx.lineTo(cx + ux * (base - s * 0.03), cy + uy * (base - s * 0.03));
+    ctx.lineTo(cx + ux * base + uy * w, cy + uy * base - ux * w);
     ctx.closePath();
   }
   ctx.fill();
   ctx.strokeStyle = THEME.socket.rim; ctx.lineWidth = Math.max(1, s * 0.012); ctx.stroke();
+  ctx.globalAlpha = a;
+  masterPaint(true); // ART J2: the weapon drawn next is brass
+}
+
+// ART J2: while a Meisterstück draws its weapon, the metal colours of THEME are swapped for brass (restored after the
+// shape). Only the tower being drawn is affected; icons (b = null) never are.
+const MASTER_SAVED = { steel: '', steelLight: '', steelDark: '', magazine: '', brass: '' };
+let masterIsOn = false;
+let masterDry = false;
+function masterPaint(on) {
+  if (on === masterIsOn) return;
+  masterIsOn = on;
+  if (on) {
+    const M = THEME.socket.master;
+    for (const k in MASTER_SAVED) MASTER_SAVED[k] = THEME[k];
+    THEME.steel = M.brass;
+    THEME.magazine = M.brass;
+    THEME.steelLight = masterDry ? M.brass : M.edge;
+    THEME.steelDark = M.deep;
+    THEME.brass = masterDry ? M.brass : M.light;
+  } else {
+    for (const k in MASTER_SAVED) THEME[k] = MASTER_SAVED[k];
+  }
 }
 
 /** ART I1: signal tower symbol in a ring – brass mast and lamp, a research-coloured ring pulses slowly from the lamp. */
@@ -279,6 +305,16 @@ function serviceSymbol(ctx, cx, cy, k, rot, mode) {
 }
 
 export function drawBuildingShape(ctx, type, x, y, s, b = null, time = 0, aim = null) {
+  masterDry = false;
+  if (b?.ups && Math.max(b.ups[0] ?? 0, b.ups[1] ?? 0) >= 4) {
+    const ts = towerStats(b);
+    masterDry = !((b.input?.[ts.ammo] ?? 0) >= ts.ammoPerShot);
+  }
+  drawShape(ctx, type, x, y, s, b, time, aim);
+  masterPaint(false);
+}
+
+function drawShape(ctx, type, x, y, s, b, time, aim) {
   const m = s * 0.1;
   const cx = x + s / 2;
   const cy = y + s / 2;
@@ -2242,6 +2278,7 @@ export function createRenderer(canvas) {
       ctx.fill();
       ctx.globalAlpha = 1;
       if (b.type === 'hq') drawHqAura(state, b, x, y, s, T, now);
+      if (d.tower && b.ups && Math.max(b.ups[0], b.ups[1]) >= 4) masterGlow(b, x + s / 2, y + s / 2, s);
       if (grow !== 1) {
         ctx.save();
         ctx.globalAlpha = up ? 1 : Math.min(1, 0.3 + age / A.buildGrow);
@@ -2738,9 +2775,59 @@ export function createRenderer(canvas) {
    * ART F4 „Ausbau“ (after the tower shape): the new brass parts flash once, 4 sparks fly off the socket rim,
    * stage III lights its signal lamp with a glow; the new stage rises above the tower as „Stufe II“.
    */
+  /** ART J2: a pre-rendered warm glow under a Meisterstück with ammo (none under glow.minZoom). */
+  let masterSprite = null;
+  function masterGlow(b, cx, cy, s) {
+    const G = THEME.socket.master.glow;
+    if (zoomNow < G.minZoom) return;
+    const ts = towerStats(b);
+    if (!((b.input?.[ts.ammo] ?? 0) >= ts.ammoPerShot)) return;
+    if (!masterSprite) {
+      masterSprite = document.createElement('canvas');
+      masterSprite.width = masterSprite.height = 64;
+      const g = masterSprite.getContext('2d');
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, tint(G.color, 1));
+      gr.addColorStop(0.55, tint(G.color, 0.6));
+      gr.addColorStop(1, tint(G.color, 0));
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 64, 64);
+    }
+    const r = s * G.r;
+    ctx.globalAlpha = G.alpha;
+    ctx.drawImage(masterSprite, cx - r, cy - r, r * 2, r * 2);
+    ctx.globalAlpha = 1;
+  }
+
+  /** ART J2 Kauf-Moment: a gold ring Ø 0.6 → 1.4 tiles in 0.5 s and 8 light-brass sparks, once. */
+  function masterBuy(cx, cy, s, age) {
+    const B = THEME.socket.master.buy;
+    if (age >= B.life) return;
+    const f = age / B.life;
+    const e = easeOut(f);
+    const r = s * (B.from + (B.to - B.from) * e);
+    ctx.globalAlpha = B.alpha * (1 - f);
+    ctx.strokeStyle = THEME.socket.master.ring;
+    ctx.lineWidth = Math.max(2, s * 0.05);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+    if (zoomNow >= A.fx.minZoom) {
+      ctx.strokeStyle = THEME.socket.master.light;
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < B.sparks; i++) {
+        const a = (i / B.sparks) * TAU + Math.PI / 8;
+        const r0 = r + s * 0.04;
+        const r1 = r0 + s * B.spark * (1 - f);
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function upgradeBurst(cx, cy, s, up, T) {
     const U = A.fx.upgrade;
     const age = up.p * A.upgradeSeconds;
+    if (up.tier >= 4) { ctx.save(); masterBuy(cx, cy, s, age); ctx.restore(); }
     const rim = s * (up.tier >= 3 ? 0.45 : 0.42);
     ctx.save();
     if (age < U.flash) {

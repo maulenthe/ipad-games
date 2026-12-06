@@ -342,8 +342,14 @@ export const THEME = {
 // Kommandant (Art 2026-12-02): one colour per talent branch – tree lines, card borders, branch bars.
 // ART D1: tower socket by stage – plain plate (0/I), darker plate under the brass teeth (II/III), dark rim.
 THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06,
-  // SLC-017 Meisterstück: gold ring just outside the teeth (gap, width in tiles) with 4 star points (point = length).
-  master: { ring: '#f2c14e', gap: 0.03, width: 0.045, point: 0.12, pointW: 0.045 } };
+  // SLC-017 Meisterstück, ART J2: wreath Ø `dia` tiles, `width` wide, `points` star points (`point` long, `pointW` wide)
+  // under the weapon. Weapon in brass: steel/iron parts → `brass`, highlights → `edge` (lit) or brass (no ammo), dark
+  // parts → `deep`, parts that were brass → `light`. Glow Ø `glow.r` × 2 under the tower (only with ammo, not under
+  // `glow.minZoom`); without ammo the wreath @ `dryA`. buy = the moment of purchase (ring Ø from → to, life s, 8 sparks).
+  master: { ring: '#f2c14e', dia: 1.02, width: 0.06, points: 8, point: 0.08, pointW: 0.045,
+    brass: '#d4a24c', edge: '#e9bf66', deep: '#8a6a2e', light: '#ffd36b', dryA: 0.5,
+    glow: { r: 0.65, color: '#ffd36b', alpha: 0.10, minZoom: 0.7 },
+    buy: { from: 0.3, to: 0.7, life: 0.5, alpha: 0.6, sparks: 8, spark: 0.18 } } };
 // ART J1 „Die lange Schicht“ (endless, src/shiftview.js): one light per shift of 10 endless waves. dusk/light = factors on
 // the biome dusk (outside, at most duskMax) and the network glow (inside); vignette = screen edge in vigColor (alpha, px);
 // dawn = band at the top (share of the height) in the chapter colour; haze = weather bands × (B limits stay, bandMax);

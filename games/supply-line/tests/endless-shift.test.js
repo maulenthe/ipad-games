@@ -100,3 +100,30 @@ test('shift: a sign per phase, names and texts in English', () => {
   for (const k of ['Schicht {n} · {name}', 'Tag {d} · {shift}', '{shift} · Wechsel nach Welle {n}', '{name} erreicht']) assert.ok(EN.text[k], k);
   assert.equal(THEME.endlessShift.phases.length, 4);
 });
+
+// ART J2 Meisterstück: the brass weapon is only for the tower being drawn – THEME colours are back afterwards.
+test('master: brass weapon swaps the metal colours only while the Meisterstück draws', async () => {
+  const { drawBuildingShape } = await import('../src/render.js');
+  const seen = [];
+  const fake = () => new Proxy(function () {}, {
+    get: (o, k) => (k === Symbol.toPrimitive ? () => 0 : fake()),
+    set: (o, k, v) => { if (k === 'fillStyle' || k === 'strokeStyle') seen.push(v); return true; },
+    apply: () => fake(),
+  });
+  const ctx = fake();
+  const before = { steel: THEME.steel, steelLight: THEME.steelLight, brass: THEME.brass, magazine: THEME.magazine };
+  const M = THEME.socket.master;
+  const tower = (ups, ammo) => ({ type: 'crossbow', ups, input: { bolts: ammo }, level: 1 });
+  drawBuildingShape(ctx, 'crossbow', 0, 0, 48, tower([0, 4], 30), 0);
+  assert.ok(seen.includes(M.light), 'lit Meisterstück: light brass parts');
+  assert.ok(seen.includes(M.ring));
+  assert.deepEqual({ steel: THEME.steel, steelLight: THEME.steelLight, brass: THEME.brass, magazine: THEME.magazine }, before);
+  seen.length = 0;
+  drawBuildingShape(ctx, 'crossbow', 0, 0, 48, tower([0, 4], 0), 0);
+  assert.ok(!seen.includes(M.light) && !seen.includes(M.edge), 'hungry Meisterstück: matt brass, no highlight');
+  seen.length = 0;
+  drawBuildingShape(ctx, 'crossbow', 0, 0, 48, tower([0, 3], 30), 0);
+  assert.ok(!seen.includes(M.ring) && !seen.includes(M.light), 'tier III keeps its steel weapon');
+  assert.equal(M.points, 8);
+  assert.ok(M.dia / 2 + M.point < 0.6, 'wreath and points stay near the tile');
+});
