@@ -6,7 +6,8 @@ import { CONFIG } from './config.js';
 import { t } from './i18n.js';
 import { getMap, supplyClear, riverOn, TERRAIN } from './sim/map.js';
 import { def, centerOf, depotStats, getNetwork, networkWith, networkWithLocks, netRadius } from './sim/network.js';
-import { checkPlacement } from './sim/buildings.js';
+import { checkPlacement, buildingAt } from './sim/buildings.js';
+import { mapFields } from './sim/fields.js';
 import { strandedIds } from './sim/thaw.js';
 import { refundFor } from './sim/actions.js';
 import { buildCost } from './sim/talents.js';
@@ -286,6 +287,56 @@ function depotSpots(state, net, offline) {
   return out;
 }
 
+/** Goods the network can make from these producers (raw goods first, then every recipe whose inputs are made). */
+function madeBy(producers) {
+  const made = new Set();
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const b of producers) {
+      const r = def(b.type).recipe;
+      if (!Object.keys(r.in).every((g) => made.has(g))) continue;
+      for (const g of Object.keys(r.out)) if (!made.has(g)) { made.add(g); grew = true; }
+    }
+  }
+  return made;
+}
+
+/**
+ * QA 06.12. (Eisgang card, defence line): what the stranded bank means for the defence.
+ * starve – [{ type, n }] towers on the network whose ammo nothing makes without the bank (most first): the bank was
+ *   the only source somewhere along their chain. The way back feeds them again, giving up leaves them dry.
+ * fields – [{ good, inNet, out }] free fields of a raw good only the bank made, without a stranded extractor on them:
+ *   inNet = an extractor fits there now, out = only after more depots. Worked-out fields do not count.
+ */
+function bankDefence(state, lost, makers, live) {
+  const working = state.buildings.filter((b) => !lost.has(b.id) && def(b.type).recipe && !depotStats(b) && live.online(b));
+  const now = madeBy(working);
+  const before = madeBy([...working, ...makers]);
+  const dead = new Set([...before].filter((g) => !now.has(g)));
+  const count = new Map();
+  for (const b of state.buildings) {
+    const ammo = def(b.type).tower?.ammo;
+    if (lost.has(b.id) || !ammo || !dead.has(ammo)) continue;
+    count.set(b.type, (count.get(b.type) ?? 0) + 1);
+  }
+  const starve = [...count].map(([type, n]) => ({ type, n })).sort((a, b) => b.n - a.n);
+  const map = getMap(state.mapId);
+  const rawDead = new Set(makers.filter((b) => !Object.keys(def(b.type).recipe.in).length)
+    .flatMap((b) => Object.keys(def(b.type).recipe.out)).filter((g) => dead.has(g)));
+  const fields = [];
+  mapFields(map).forEach((f, i) => {
+    if (!rawDead.has(f.good) || state.reserves?.[i] === 0) return;
+    if (makers.some((b) => f.tiles.has(b.row * map.cols + b.col))) return;
+    const free = [...f.tiles].filter((j) => !buildingAt(state, j % map.cols, Math.floor(j / map.cols)));
+    if (!free.length) return;
+    let e = fields.find((x) => x.good === f.good);
+    if (!e) fields.push((e = { good: f.good, inNet: 0, out: 0 }));
+    if (free.some((j) => live.covered(j % map.cols, Math.floor(j / map.cols)))) e.inNet += 1;
+    else e.out += 1;
+  });
+  return { starve, fields };
+}
+
 /**
  * QA idea 05.12. (Eisgang-Entscheidungskarte): both ways out for the bank the thaw cut off, with their numbers.
  * Returns null (nothing stranded) or {
@@ -293,7 +344,8 @@ function depotSpots(state, net, offline) {
  *   lost – [{ type, n }] the stranded buildings by type (depots last), goods – [{ good, left }] what they make and how
  *   many makers of it still work on the network (left 0 = the only source; fewest first),
  *   depots, cost – depots of the way back and their gold (kits first, free), found – that way brings every
- *   stranded building online again, bridge – the way leads over a bridge, idle – only depots that supply nothing }.
+ *   stranded building online again, bridge – the way leads over a bridge, idle – only depots that supply nothing,
+ *   starve, fields – the defence without the bank (bankDefence) }.
  * The way back is the chain of ghost depots (findGaps) with a longer limit than the map shows. Cached per network rev.
  */
 const choiceMemo = new WeakMap();
@@ -339,7 +391,9 @@ export function thawChoice(state) {
   }
   const kits = Math.min(steps.length, state.kits?.depot ?? 0);
   const price = buildCost({ ...state, kits: {} }, 'depot');
-  const choice = { n: lost.size, refund, lost: lostList, goods, depots: steps.length, cost: (steps.length - kits) * price, found, bridge, idle };
+  const { starve, fields } = idle ? { starve: [], fields: [] } : bankDefence(state, lost, makers, live);
+  const choice = { n: lost.size, refund, lost: lostList, goods, depots: steps.length, cost: (steps.length - kits) * price, found, bridge, idle,
+    starve, fields };
   choiceMemo.set(state, { key, choice });
   return choice;
 }

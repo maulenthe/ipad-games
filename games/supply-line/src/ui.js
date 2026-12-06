@@ -1837,6 +1837,10 @@ export function createUI(root, handlers) {
    */
   function openThaw(m, onWay, onGive) {
     const goodRow = (g) => el('span', { class: `ms-now thaw-good${g.bad ? ' bad' : ''}` }, goodIcon(g.good, 16), el('span', {}, g.text));
+    // QA 06.12.: the defence on each side – towers fed or dry (icons), free fields, next wave and gold for towers.
+    const defRow = (d) => el('span', { class: `ms-now thaw-def${d.bad ? ' bad' : ''}` },
+      ...(d.lead ? [el('span', {}, d.lead)] : []), ...(d.towers ?? []).map((x) => el('span', { class: 'thaw-b' }, iconCanvas(x.type, 18), `${x.n}×`)),
+      el('span', {}, d.text));
     const w = m.way;
     const way = el('button', { class: `modifier-card thaw-card${w.off ? ' off' : ''}`, ...(w.off ? { disabled: '' } : {}),
       onclick: () => { closeModal(); onWay(); } },
@@ -1844,6 +1848,7 @@ export function createUI(root, handlers) {
     el('span', { class: 'modifier-copy' },
       el('span', { class: 'ms-plus' }, `+ ${w.plus}`), ...w.goods.map(goodRow),
       el('span', { class: 'ms-minus' }, `− ${w.minus}`), ...w.minusNow.map((x) => el('span', { class: `ms-now${w.short ? ' bad' : ''}` }, x)),
+      ...(w.defense ?? []).map(defRow),
       el('span', { class: w.off ? 'ms-now thaw-off' : 'thaw-act' }, w.off ?? w.act)));
     const g = m.give;
     let armed = false;
@@ -1860,7 +1865,7 @@ export function createUI(root, handlers) {
       el('span', { class: 'ms-plus' }, `+ ${g.plus}`), ...g.plusNow.map((x) => el('span', { class: 'ms-now' }, x)),
       el('span', { class: 'ms-minus' }, `− ${g.minus}`),
       el('span', { class: 'ms-now thaw-lost' }, ...g.lost.map((x) => el('span', { class: 'thaw-b' }, iconCanvas(x.type, 18), `${x.n}×`))),
-      ...g.goods.map(goodRow), hint));
+      ...g.goods.map(goodRow), ...(g.defense ?? []).map(defRow), hint));
     openModal(el('h2', {}, m.title), el('p', { class: 'ms-status' }, m.now), el('p', { class: 'muted' }, m.text),
       el('div', { class: 'thaw-cards' }, way, give),
       el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: closeModal }, m.later)));

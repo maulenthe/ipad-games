@@ -184,6 +184,27 @@ test('thaw card: a free kit depot costs nothing; an idle bank offers only giving
   assert.deepEqual(idle.goods, []);
 });
 
+// QA 06.12. (card 7/10): each side names the defence – the towers the bank feeds and the other fields of the lost ore.
+test('thaw card: mortars fed only by the far ore starve without the bank; the north ore counts once the net reaches it', () => {
+  const s = camp();
+  overIce(s);
+  for (const [b, c, r] of [['colliery', 10, 16], ['smelter', 16, 15], ['foundry', 15, 14], ['mortar', 16, 16], ['mortar', 11, 16],
+    ['sawmill', 11, 14], ['boltshop', 12, 14], ['crossbow', 13, 13]]) build(s, b, c, r);
+  s.wave = 7; s.phase = 'wave'; s.spawnQueue = []; s.enemies = [];
+  checkWaveEnd(s);
+  const c = thawChoice(s);
+  assert.deepEqual(c.starve, [{ type: 'mortar', n: 2 }], 'ore → iron → grenades: both mortars; the crossbow keeps its bolts');
+  assert.deepEqual(c.fields, [{ good: 'ore', inNet: 0, out: 1 }], 'the ore at the north bridge, outside the network');
+  for (const [col, row] of [[14, 13], [14, 10], [14, 7], [15, 5], [16, 3], [19, 3]]) build(s, 'depot', col, row);
+  const after = thawChoice(s);
+  assert.deepEqual(after.fields, [{ good: 'ore', inNet: 1, out: 0 }], 'the net reaches the north ore: a mine fits now');
+  build(s, 'mine', 20, 4);
+  const fed = thawChoice(s);
+  assert.deepEqual(fed.starve, [], 'a second ore source: no tower starves');
+  assert.deepEqual(fed.goods, [{ good: 'ore', left: 1 }]);
+  assert.deepEqual(fed.fields, [], 'the ore is not lost, no field to name');
+});
+
 test('the flag survives a save; an old save without it means the ice still holds', () => {
   const s = camp();
   overIce(s);

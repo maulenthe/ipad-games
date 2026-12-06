@@ -1485,6 +1485,9 @@ textarea {
 .modifier-copy .thaw-good.bad, .modifier-copy .ms-now.bad, .modifier-copy .thaw-off, .modifier-card.armed .thaw-act { color: var(--danger); font-weight: 600; }
 .modifier-copy .thaw-act { margin-top: 4px; color: var(--brass); font-weight: 600; }
 .modifier-copy .thaw-lost { display: flex; flex-wrap: wrap; gap: 8px; }
+/* QA 06.12.: defence rows on the Eisgang card (towers fed or dry, fields, next wave). */
+.modifier-copy .thaw-def { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.modifier-copy .thaw-def span:not(.thaw-b) { color: inherit; font-size: inherit; }
 .modifier-copy .thaw-b { display: inline-flex; align-items: center; gap: 3px; color: var(--text); }
 @media (max-width: 600px) { .thaw-cards { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }

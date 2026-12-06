@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.188.0 – 2026-12-06 · Eisgang: Die Karte nennt die Folgen für die Abwehr
+- **Beide Wege zeigen jetzt, was mit deinen Türmen passiert.** Liefert das Ufer dein einziges Erz, steht beim Aufgeben rot „Ohne Erz: 2× Mörser, 1× Flak laufen leer“ (mit Turm-Symbolen). Beim Brücken-Weg steht dieselbe Zeile grün: „bleiben versorgt“.
+- **Die Karte nennt anderes Erz auf der Karte:** „Erz gibt es noch: 1 Feld außerhalb – Depots nötig“ (z. B. an der Nordbrücke) oder „1 freies Feld im Netz“, wenn dein Netz es schon erreicht.
+- **Beide Seiten zeigen die nächste Welle und dein Gold für Türme danach:** „Welle 9: 38 Gegner – dann 0 Gold für Türme“. Reicht das Gold nicht mehr für einen Turm, steht die Zeile rot.
+
 ## v0.187.0 – 2026-12-06 · Eisgang: Entscheidungskarte nach dem Eisbruch
 - **Wenn das Eis bricht, zeigt eine Karte beide Wege mit deinen Zahlen.** Links der Brücken-Weg: wie viele Depots du bis über die Brücke brauchst, was sie kosten und ob dein Gold reicht („7 Depots · 280 Gold – dir fehlen 146“). Rechts „Ufer aufgeben“: wie viel Gold zurückkommt („Gold 134 → 190“) und welche Gebäude du verlierst.
 - **Die Karte sagt, was das Ufer wert ist.** Liefert die Erzmine dort dein einziges Erz, steht es rot: „Erz fehlt dann ganz“. Hast du noch andere Werke, steht „Erz: noch 1 Werk im Netz“.
