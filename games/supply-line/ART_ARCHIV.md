@@ -1,0 +1,521 @@
+# Supply Line – Art-Bible-Archiv
+
+Gebaute Kapitel der Art Bible 2.0, Text unverändert aus `ART.md` (verschoben am 2026-12-06, 19:37, Ziel `ART.md` ≤ 300 Zeilen).
+Bei Widerspruch gilt `ART.md`. Verweise wie „ART D2“ oder „ART B5.4“ findest du hier.
+
+**B2 Küste und Gebirge erkennbar (Art, 04.12., 14:00).** Befund Hafenfestung W11: Der Hafen ist ein dunkles Rechteck mit hellen Strichen, sonst sagt nichts „Küste“. Ein Biom braucht neben der Palette **drei Merkmale am Rand des Spielfelds**, die man in 1 s erkennt. Alle liegen in Ebene 1 (Cache), nur Brandung und Lampe sind live.
+| Merkmal | Küste (`coast`) | Gebirge (`mountain`) |
+|---|---|---|
+| 1. Übergang | **Strand und Brandung:** an jeder Wasserkante zum Land ein Kiesband 0,25 Felder `#3a3a36`; davor 2 Gischt-Linien parallel zur Kante, `#f1ede4` @ 0,28 und @ 0,14, Abstand 0,12 Felder. Die Linien wandern in 4 s 0,08 Felder auf das Land und zurück (Sinus). | **Felsgrat:** wo die Steigung (Höhenlinien eng) an flaches Land grenzt, eine Kante aus 3–5 flachen Dreiecken je Feld `#2f3438`, Lichtseite oben links `#3a4148` (1 px). |
+| 2. Bauwerk | **Kaimauer:** wo Wasser an bebaubares Land grenzt, statt Kies eine Steinkante 0,14 Felder `#5a5f66` mit Fugen alle 0,5 Felder (`#1a1f1c` 1 px) und Pollern (Kreis Ø 0,08 `#1a1f1c`, Messingkappe) alle 2 Felder. Saline und Hafenkanal liegen daran. | **Seilbahn-Masten und Lawinenzaun:** auf ungenutzten Steigungsfeldern Zaunreihen, je 4 kurze Striche `#5a5f66` 1,5 px quer zur Steigung, höchstens 1 Reihe je 3 × 3 Felder. |
+| 3. Landmarke (1 je Karte, am Kartenrand, nie auf Pfad oder Baufeld) | **Leuchtturm** von oben: Kreis Ø 0,7 Felder, Ring rot-weiß (4 Segmente `#e5604f` / `#f1ede4` @ 0,8), Laterne Ø 0,22 Messing. Lichtkegel 40°, Länge 4 Felder, `#e6f0ff` @ 0,06 → 0, dreht in 10 s. | **Gipfel:** 2–3 Felder großes Felsmassiv aus 3 Flächen (`#2a3036`, `#323a41`, Lichtseite `#3a4148`), Schneekappe `#dfe6ee` @ 0,55 auf dem obersten Drittel. Kein Effekt. |
+- Wasser lebt leise: Je 4 × 4 Wasserfelder eine kurze Welle (Bogen 0,3 Felder, `#f1ede4` @ 0,10), die in 3 s auftaucht und verschwindet; höchstens 12 gleichzeitig. Zählt **nicht** ins Unruhe-Budget (A 4), solange sie unter 0,12 Deckkraft bleibt.
+- **Grenze:** Merkmale nehmen höchstens 8 % der Felder; der Leuchtturm-Kegel ist das einzige drehende Licht der Karte und streift nie ein Tor-Schild. Brandung und Wellen fallen mit „Wetter Aus“ weg.
+- **Prüfung:** Screenshot Karte 7 oder 10 neben Karte 1, beide W5: Ein Tester sagt ohne Kartennamen „Küste“ bzw. „Kohle“. Zielbilder `ref-coast-harbour.png` und `ref-mountain-pass.png` (04.12., nach dem Bau am 05.12. entfernt; gut getroffen: Kies und Gischt, Kaimauer mit Pollern, Leuchtturm mit Kegel, Felsgrat, Lawinenzaun, Gipfel mit Schneekappe, dunkle matte Pfade). Die Felsbrocken und Büsche dort sind zu viel Deko – höchstens 8 % der Felder. Bei Widerspruch gilt der Text.
+
+**B3 Winterfront – Kapitel III (Art, 04.12., 18:40).** Leitsatz: **„Kalte Nacht, warme Lampen.“** Außerhalb des Netzes ist alles kalt und blau. Im Netz ist der Schnee warm beleuchtet. Der Spieler fühlt: Das Netz ist die Sicherheit.
+Befund Frostsee W9 (v0.139.1, Zoom 1, Pixel gemessen): (1) Netzlicht ist grau, nicht warm: Schnee im Licht `rgb(61,62,61)`, R − B = 0. (2) Der See ist ein Rechteck mit Wellen-Bögen und liest sich wie Wasser, nicht wie Eis. (3) Der Boden hat große dunkle Flecken (2–4 Felder) und liest sich wie Tarnmuster, nicht wie Schnee. Gleicher Fehler schwächer auf der Hafenfestung. (4) Wald-Felder sind grüne Quadrate. (5) Kein Schneefall.
+Ebenen wie A (Boden-Cache → Merkmale → Licht → Wege → Gebäude …). Alle Werte in `THEME.biomes.winter`, Zeiten in `CONFIG.anim`.
+
+**B3.1 Boden und Schnee (Ebene 1, Cache).**
+- **Keine Flecken.** `patchAlpha` 0 im Winter. Gilt auch für `coast` und `mountain`: Flecken höchstens ±3 % Helligkeit (Tabelle B) und höchstens 1 Feld groß, sonst weglassen.
+- **Schneewehen statt Flecken:** lange flache Bögen, 1,5–3 Felder lang, 2 px, Farbe `#46505e` @ 0,6, darunter 1 px Lee-Schatten `#1e242c` @ 0,5 im Abstand 2 px. Alle Bögen öffnen sich nach Ost-Südost (Wind aus West-Nordwest, gleiche Richtung wie Schneefall). Höchstens 6 % der leeren Felder, nie auf Pfad, Baufeld-Markierung oder Eis.
+- **Wald im Schnee:** Kein farbiges Quadrat unter dem Wald. Feld-Fläche `#2a3436` (Boden + 2 %). Darauf 2–3 Kiefern je Feld: Dreieck 0,34 Felder `#2c3a3a`, oberes Drittel Schneekappe `#dfe6ee` @ 0,55, Schatten nach A. Erze und Kohle wie bisher, aber die Punkte mit 1 px Schneerand oben `#dfe6ee` @ 0,3.
+- **Pfad = gefrorener Lehm:** Fläche `#403b38` (bleibt, A2). Neu: 2 Fahrspuren `#2f2b29` @ 0,6, 1,5 px, je 0,18 Felder neben der Mitte, unter den Winkel-Pfeilen. Schneerand je Seite 0,10 Felder `#8a96a3` @ 0,35 mit unruhiger Außenkante (2 Ausbuchtungen je Feld, ±0,03 Felder).
+
+**B3.2 Eis statt Wasser (Ebene 1, Cache; Merkmal 1 „Übergang“).** Im Winter ist jedes Wasser Eis. Keine Wellen, keine Brandung.
+- Fläche `#2f3c48`. Ufer: Schneeband 0,15 Felder `#8a96a3` @ 0,35, Außenkante unruhig wie der Pfadrand. Keine gerade Rechteck-Kante, keine Rahmenlinie.
+- **Risse:** je 3 × 3 Eisfelder 1 Riss aus 3–4 Segmenten (Winkel ±35°), 0,8–1,4 Felder lang, `#8a96a3` @ 0,4, 1 px; daneben 1 px versetzt eine Lichtkante `#dfe6ee` @ 0,15.
+- **Schnee auf dem Eis:** weiche Ellipsen `#3a4452` @ 0,5, zusammen 10 % der Eisfläche. **Glanz:** je 6 × 6 Eisfelder 1 diagonaler Streifen `#dfe6ee` @ 0,06, 0,3 Felder breit, still.
+- **Eisloch an der Gasbohrung:** Kreis Ø 0,5 `#132a33`, Rand 2 px `#dfe6ee` @ 0,5. Darin eine kleine Gasflamme `#8fc3e0` @ 0,6, Ø 0,12, flackert 3× je s – nur solange die Bohrung fördert (sonst ruhig: man sieht Stillstand).
+
+**B3.3 Licht – warm im Netz, kalt außerhalb (Ebene 3).**
+- **Netzlicht als Farbton, nicht als Helligkeit:** Innen `#ffc87a` mit Mischmodus `soft-light` @ 0,20 (statt additiv @ 0,018). Das färbt den Schnee warm und hebt ihn nur ≈ 2–3 L*. Dazu Abdunkeln außen wie Tabelle B (`#06080c` @ 0,45).
+- **Lampen-Pfützen:** unter jedem Depot ein weicher Kreis Ø 1,6 Felder, unter dem HQ Ø 2,4 Felder, `#ffc87a` @ 0,10 → 0 (additiv, unter den Gebäuden). Der Sockel bleibt ≥ 8 L* über der Pfütze (A2) – wenn nicht, Pfütze kleiner machen, nicht heller.
+- **Fabrik-Fenster** im Winter `#ffc87a`, Schein-Ø × 1,25 (C3). Rauch `#dfe6ee`, Lebensdauer × 1,3 (kalte Luft trägt ihn höher).
+- **Schnee-Kante an Gebäuden:** Die helle Kante oben links (A) ist im Winter Schnee: 2 px `#dfe6ee` @ 0,45, nur Oberkante (eckig) bzw. Bogen 200°–340° (rund). Nicht an Gegnern. Nie über Stufen-Schild oder Munitionsbalken.
+- **Prüfung (Pixel bei Zoom 1):** Schnee im Netzlicht R − B ≥ +6 (warm). Schnee außerhalb B − R ≥ +8 (kalt; heute +11). Sockel-Kontrast nach A2 bleibt.
+
+**B3.4 Landmarke und Wetter.**
+- **Landmarke (Merkmal 3, 1 je Karte, am Kartenrand, nie auf Pfad oder Baufeld): die eingeschneite Lok.** Von oben: Lok 1,6 × 0,6 Felder `#3a3330`, Kessel vorn Kreis Ø 0,45, Schornstein Ø 0,14; 2 Wagen 0,6 × 0,5 dahinter; obere Hälfte von allen mit Schnee `#dfe6ee` @ 0,5. Sie steht schräg (15°) auf einem Gleisstück `#5a5f66` ohne Messing. Kein Licht, kein Rauch. Bedeutung: Hier ist die Front erfroren, das Netz reicht nicht bis hierher.
+- **Merkmal 2 „Bauwerk“: Schneezaun.** Auf leeren Feldern am Pfad (Abstand ≥ 1 Feld) Reihen aus 5 kurzen Pfählen `#5a5f66` 1,5 px, quer zum Wind, mit Schneewehe dahinter (B3.1). Höchstens 1 Reihe je 4 × 4 Felder.
+- **Schneefall (G, Bildschirm-Raum, über Ebene 10, unter Feld-Schildern und Warnungen):** 2 Schichten. Fern: 30 Flocken Ø 1,5 px @ 0,25, 25 px/s. Nah: 20 Flocken Ø 2,5 px @ 0,40, 45 px/s. Richtung 20° aus der Senkrechten nach rechts unten; jede Flocke pendelt ±6 px mit 3 s. Pause: Flocken stehen still. Tempo 2×/3×: Flocken nicht schneller (nur Optik). Sturm (nur Bosswellen) nach B.
+- **Grenze:** 80 Flocken, Deckkraft 0,45. Mit „Wetter Aus“ fallen Schneefall und Gasflamme weg, Eis und Wehen bleiben (sind Boden).
+
+**B3.5 Luftkampf (Frostsee, Kette F) – Ebene 10.**
+| Teil | Aussehen | Zeit | Grenze |
+|---|---|---|---|
+| Luftschiff (Silhouette) | **Zigarre** 1,2 × 0,5 Felder, `THEME.enemies.airship.body`, Bug rund vorn, 3 Längs-Plattenlinien `plate` 1 px, Heck-Kreuz aus 4 Flossen `fin` 0,18. Schatten (+0,40 \| +0,50) @ 0,25 – der weiteste Schatten im Spiel = fliegt am höchsten. | schaukelt ±3° mit 0,5 Hz | Größen-Leiter: zwischen Panzerkäfer und Koloss. Lebensbalken 0,8 Felder. Treffer = Panzer-Funken (F3). |
+| Flak-Mündung | 2 Blitze `#ffd36b` Ø 0,12 an den Rohrenden (Zwilling: abwechselnd), Rohr 0,05 Felder Rückstoß | 60 ms | – |
+| Flak-Geschoss | Granate Ø 0,08 `#9aa35e`, Leuchtspur 0,3 Felder `#ffd36b` @ 0,4 → 0, **kein Bodenschatten** (fliegt hoch) | – | zählt zu den 60 Geschossen (F5) |
+| Sprengpunkt | **Ring = Wirkradius** `#9aa35e` 1,5 px @ 0,5 → 0 (zeigt: jeder Flieger im Ring wird getroffen) + dunkles Wölkchen `#3a3a36` Ø 0,25 → 0,6 Felder, @ 0,55 → 0, weicher Rand (F1) + 4 Funken `#ffd36b` | Ring 300 ms, Wölkchen 500 ms | höchstens 6 Wölkchen im Bild; ab 30 Fliegern im Bild nur der Ring |
+| Flieger stürzt | Körper schrumpft 1 → 0,6 und gleitet in 300 ms auf seinen Schatten; erst dort Tod nach F3 (Zahnrad am Boden) | 300 ms + F3 | – |
+| Luftschiff stürzt | dreht 90° und sinkt in 600 ms auf den Schatten; dann 2 Zahnräder + Ring `#d4a24c` Ø 0,5 → 1,5 @ 0,5 → 0 | 600 + 500 ms | – |
+- **Regel:** Die Flak schießt nie auf Erdgegner. Ihre Rohre zeigen darum immer zum nächsten Flieger oder ruhen nach oben links. So sieht der Spieler ohne Text: „Die Flak ist nur für die Luft.“
+### B4. Kohlerevier im Abendlicht (Art, 05.12., 13:37)
+
+Befund (Hauptmenü und Kohlental-Start, v0.163.0, 1180 × 820, Zoom 1): Boden im Netzlicht neben dem HQ misst `rgb(25,29,25)`, also R − B = 0 – grau-grün, kein Abend. Das Raster (`THEME.grid` @ 0,06) ist die auffälligste Struktur der leeren Karte. `coal.light.glowA` ist 0,03 statt 0,07 (Tabelle B), `coal.feature` ist `null` (Halden fehlen). Kohlental ist Karte 1 und die erste Partie: Das erste Bild des Spiels ist das schwächste. Polarnacht ist das stärkste (CEO 05.12.) – darum übernimmt Kapitel I das Rezept aus B3.3.
+- **Netzlicht als Farbton:** innen `#ffd9a0`, Mischmodus `soft-light` @ 0,16 (statt additiv @ 0,03). Ziel: Boden im Licht R − B ≥ +6, Helligkeit höchstens +4 L* (A2 bleibt).
+- **Lampen-Pfützen** wie B3.3: unter jedem Depot Ø 1,6 Felder, unter dem HQ Ø 2,4 Felder, `#ffb870` @ 0,08 → 0, additiv, unter den Gebäuden. Sockel ≥ 8 L* über der Pfütze.
+- **Abend außen:** Abdunkeln `#0c0f0d` @ 0,30 bleibt. Neu: kühler Ton außen `#1c2a33` mit `soft-light` @ 0,10. So steht warm (Netz) gegen kühl (Dämmerung) wie im Titelbild `chapter-1-kohlerevier.png`.
+- **Raster nur im Licht:** im Netzlicht `THEME.grid` @ 0,05, außerhalb @ 0,02. Beim Bauen (Werkzeug aktiv) überall @ 0,06 wie heute. Gilt für alle Biome.
+- **Halden** (Merkmal aus Tabelle B) einschalten: flache Hügel Ø 0,8–1,2 Felder `#23262a`, 3 Kohle-Punkte Ø 0,08 `#3a3a3f`, nur auf leeren Feldern ≥ 2 Felder vom Pfad, höchstens 6 % der Felder. Auf Kohlental höchstens 4 Halden (erste Partie, ruhig).
+- **Grenze:** kein Teil heller als Gebäudekörper (L* 27–35). Wird der Pfad im Licht heller als L* 30, Pfütze nicht über den Pfad legen (Maske). Kein Flackern der Pfützen.
+- **Prüfung B4:** Screenshot Kohlental Start und W5, Zoom 1. Pixel Boden im Licht: R − B ≥ +6. Pixel Boden außen: B − R ≥ +2. Kohlental wirkt wie das Titelbild: warmes Licht am Netz, kühle Dämmerung außen.
+
+- **Prüfung B3:** Screenshot Frostsee W8 neben Kohlental W8. Ein Tester sagt ohne Kartennamen „Winter, Nacht“. Pixel nach B3.3. In einer Luftwelle zählt man die Ringe der Flak und sieht Flieger auf ihren Schatten fallen. Zielbild (nach dem Bau am 05.12. entfernt): `ref-winter-frostsee.png` (04.12., nur Referenz). Gut getroffen: warmes Licht gegen kalte Nacht, unruhiges Eisufer mit Schneeband, Kiefern mit Schneekappe, Eisloch mit blauer Flamme, eingeschneite Lok, Sprengring um den Flieger, Zigarre mit Heck-Kreuz. Zu viel: Das Licht ist dort viel heller und gelber als B3.3 erlaubt, Türme und Luftschiff stehen schräg, der Pfad sieht aus wie ein Gleis. Im Spiel gelten die Werte im Text.
+
+### C. Lebendiges Netz – Wege, Träger, Fabriken
+
+**C1 Wege je Durchsatz-Stufe.** Ein Weg ist eine Strecke, auf der Träger fahren (Gebäude ↔ Depot, Depot ↔ Depot, Depot ↔ HQ; die Punkte aus `k.pts`).
+Jede Strecke wird einmal gezeichnet, als gerade Linie zwischen den Gebäudemitten; die Enden verschwinden unter den Gebäuden.
+Durchsatz = Güter je Minute auf dieser Strecke, gleitender Mittelwert über 30 s. **Die Stufe ist der höchste Durchsatz, den die Strecke je erreicht hat – sie wächst und schrumpft nie**
+(nur Abriss löscht sie). So fühlt sich das Netz wie gebaut an, nichts flackert in der Bauphase. Die Stufe gehört in den State (bleibt beim Laden); Migration: alte Spielstände Stufe 0.
+Schwellen als Startwerte in `CONFIG.anim.ways` (Sägewerk 20/min → Karrenweg, eine volle Werkstatt im Kampf 90/min → Gleis). Prüfung: Kohlental Welle 5 zeigt alle drei Stufen.
+
+| Stufe | Name | ab | Linie (unten → oben) | Träger |
+|---|---|---|---|---|
+| 0 | Pfad | 0 | gestrichelt `#f1ede4` @ 0,20, 1,5 px, Strich 5 / Lücke 7 px | Kiepe |
+| 1 | Karrenweg | 15/min | Kante `#000000` @ 0,35, 5 px; darauf Kupfer `#c8743c` @ 0,75, 3 px, runde Enden | Lore |
+| 2 | Gleis | 60/min | Bettung `#000000` @ 0,25, 0,26 Felder breit; Schwellen `#3a2d20`, 2 px, 0,24 Felder lang, alle 0,25 Felder; zwei Schienen Messing `#d4a24c`, je 1,5 px, Abstand 0,14 Felder | Zug |
+
+- **Wachsen:** Bei einem Stufen-Wechsel zieht sich die neue Linie in 1,2 s (ease-in-out) von der Quelle zum Ziel, am Kopf ein Funke `#ffd36b` (Kreis 0,08 Felder). Höchstens 3 gleichzeitig, weitere wechseln sofort.
+- **Gesperrt (SL-050, Spieler):** Linie bleibt in ihrer Stufe, aber mit 35 % Deckkraft. In der Mitte ein Chip 0,5 Felder (mindestens 24 px auf dem Bildschirm, Tap-Fläche 44 px), Füllung `#161b18`, Messingrand, Symbol Schranke (Balken `#f1ede4` mit 2 Feldern `#e5604f`). Die Linie selbst ist nie rot: Rot heißt „ein Gegner war das“.
+- **Fließt gerade (Netz-Ansicht, SL-050):** Auf Strecken mit Verkehr wandern Pfeile ›, `#f1ede4` @ 0,5, alle 0,8 Felder, 0,6 Felder/s in Flussrichtung. Nur in der Netz-Ansicht.
+- **Gekappt (Saboteur, SL-052):** Linie gestrichelt 4/4 in `#e5604f` @ 0,8, in der Mitte eine Lücke von 0,4 Felder mit 3 Funken `#ffd36b` (0,4 s, alle 2 s). Das abgetrennte Netzlicht flackert 2× in 0,5 s und dunkelt dann ab. Wieder verbunden: Das Licht läuft in 0,6 s die Linie entlang zurück.
+- **Grenze:** Wege sind nie heller als Gebäude. Liegen mehr als 3 Wege parallel im Abstand unter 0,3 Felder, zeichne nur den mit der höchsten Stufe.
+
+**C2 Träger.** Das Gut-Icon ist immer das hellste Teil am Träger und mindestens 11 px groß auf dem Bildschirm. Unter Zoom 0,7 sind alle Träger Kiepen.
+- **Kiepe (Stufe 0):** die heutige runde Gut-Marke (0,30 Felder, Rand in Güterfarbe, kurzer Schweif) – unverändert.
+- **Lore (Stufe 1):** abgerundetes Rechteck 0,40 × 0,28 Felder, Radius 0,05, in Fahrtrichtung gedreht. Körper `#3e434b`, Rand Messing `#d4a24c` 1,5 px. Ladung: Gut-Icon 0,22 Felder in der Mitte, nicht gedreht. Ab Zoom 1,5 zwei Räder je Seite (Punkte `#1a1a1a`). Kein Schweif.
+- **Zug (Stufe 2):** Lok plus 1–3 Wagen (Wagen = zusammengefasste Träger, heute die Zahl am Token; mehr als 3 → Zahl am letzten Wagen). Lok 0,36 × 0,26 Felder, Kupfer `#c8743c`, vorn ein Messing-Kessel (Kreis 0,14 Felder), Schornstein-Punkt `#1a1a1a`, alle 1,2 s ein Dampfwölkchen (0,06 → 0,16 Felder, 0,8 s, `#f1ede4` @ 0,3 → 0). Wagen wie die Lore, 0,06 Felder Abstand, folgen auf der Strecke (Abstand entlang der Linie, nicht starr).
+- **Störsender (SL-052):** gebremste Träger haben einen violetten Rand `#a27bc9` statt Messing.
+
+**C3 Fabriken im Takt.**
+- **Licht:** Jede Fabrik hat genau eine Lichtquelle an ihrem Merkmal (Sägewerk = Fenster, Werkstatt = Esse am Amboss, Schmelze = Glut am Schornstein-Fuß, Gießerei = Gussform, Raffinerie = Ventil am Tank, Labor = Glaskolben in `#7fd1c4`). Arbeitet sie: `#f08a3c` mit Deckkraft 0,55 ↔ 0,9, ein Puls je Stück (Höhepunkt beim Fertigwerden), dazu ein Schein mit Radius 0,6 Felder @ 0,12. Wartet oder pausiert sie: Licht aus (`#3a2d20`). Eine dunkle Fabrik steht still – lesbar ohne Chip.
+- **Rauch:** Je fertigem Stück ein Wölkchen aus Schornstein oder Esse: Kreis 0,08 → 0,30 Felder, steigt 0,6 Felder und treibt 0,15 Felder nach rechts, 1,6 s, Deckkraft 0,35 → 0, Farbe Biom-Rauch. Rohstoffbetriebe (Sägewerk, Mine, Zeche, Pumpe, Kupfermine) rauchen nicht; Säge und Förderrad drehen nur, wenn sie arbeiten.
+- **HQ:** raucht immer langsam (ein Wölkchen alle 2,5 s) – es ist das Herz des Netzes.
+- **Grenze:** höchstens 24 Rauchwolken gleichzeitig im Bild; darüber bekommt nur jedes zweite Stück eine Wolke. Rauch nie dichter als 0,35 und nie über einem Warnschild (Warnschilder liegen in Ebene 12).
+
+### D. Türme – Ausbaustufen, Veteranen-Rang, Verbund (Art, 04.12., für SL-053)
+
+**Lesart in einem Blick:** Der **Sockel** zeigt, *wie weit* ein Turm ausgebaut ist. Die **Waffe** obendrauf zeigt, *welchen Pfad* er hat (Pfad A macht sie größer oder länger, Pfad B gibt ihr mehr Teile).
+Die **Winkel** links am Sockel zeigen den Veteranen-Rang. Befund 04.12. (Kohlental W10, Zoom 2,2): Alle Armbrüste sehen gleich aus, ob 0/0 oder II/II – das ändert dieses Kapitel.
+**Prüfung:** Screenshot bei Zoom 1 mit 8 Türmen in verschiedenen Stufen. Ein Tester nennt Stufe und Pfad jedes Turms ohne Panel richtig. Testszene: `?dev` mit allen 4 Türmen × (0 · A I · A II · A III · B I · B II · B III · A III + B II) in einer Reihe.
+Maße in Feldern ab der Turmmitte, „vorn“ = zum Ziel. Sockel dreht nie, Waffe dreht weich (wie heute).
+
+**D1 Sockel (Ebene 7, unter der Waffe).** Die Stufe ist die höchste der beiden Pfade.
+
+| Stufe | Form | Maße | Farben |
+|---|---|---|---|
+| 0 | Kreis (wie heute) | Ø 0,80 | Füllung `#3a4049`, Kontur `#1a1f1c` 2 px |
+| I | Kreis + Messing-Ring | Ring 2 px, 0,04 innen vom Rand | Ring `#d4a24c` |
+| II | Zahnkranz: 8 Zähne | Ø 0,84 mit Zähnen; Zahn 0,10 breit, 0,06 tief | Zähne `#d4a24c`, Füllung `#424955` |
+| III (Meister) | Zahnkranz + Signallampe | Ø 0,90; Lampe Kreis Ø 0,10 vorn rechts am Rand (bei 4 Uhr, Licht kommt von oben links) | Lampe = Netzlicht-Farbe des Bioms (B) @ 0,9, Schein Ø 0,5 @ 0,10, kein Puls |
+
+- Schlagschatten wie A. Die Waffe hat einen eigenen Schatten mit halbem Versatz (+0,03 | +0,04) und halber Deckkraft – so steht sie sichtbar *auf* dem Sockel.
+- Ausbau-Moment: Der Sockel springt in 250 ms von Skala 0,92 auf 1 (ease-out), die neuen Messing-Teile blitzen einmal `#ffd36b` (150 ms). Kein Ring, kein Text.
+- Leistung: Sockel je (Turmart, Stufe, Biom) einmal vorrendern (Offscreen, 2× Auflösung). Die Waffe wird live gezeichnet.
+
+**D2 Waffe je Turm und Pfad.** Die Teile der Pfade A und B kommen zusammen (ein Turm II/I zeigt A II *und* B I). Eine höhere Stufe ersetzt das Teil der niedrigeren.
+
+| Turm | 0 (wie heute) | Pfad A I · II · III | Pfad B I · II · III |
+|---|---|---|---|
+| Armbrust (A Präzision, B Kadenz) | Stahlplatte, Bogen Messing 0,3 vor der Mitte, Schaft bis 0,30 | I Langer Lauf: Schaft bis 0,40, Bogen 0,10 breiter · II Durchschlag: Bolzenspitze als Kupfer-Keil 0,10, Bogen doppelt (2 Linien, Abstand 0,04) · III Scharfschütze: Schaft bis 0,48, Zielrohr Messing 0,20 × 0,05 rechts parallel zum Schaft | I Doppelmagazin: Kasten 0,14 × 0,10 `#5b6068` hinter der Sehne · II Dreifachlauf: 3 Bolzen im Fächer ±14° · III Bolzenhagel: Trommel Ø 0,20 mit 6 Kammer-Punkten statt Kasten, dreht je Schuss um 60° |
+| Dampfmörser (A Sprengkraft, B Taktik) | von oben: Kupferring, Loch `THEME.ink`, Mündung 0,12 | I Große Ladung: Loch Ø +20 % · II Splitter: 4 Messing-Bänder quer über den Ring (45°, 2 px) · III Großkaliber: Ring Ø 0,56, Messing-Kranz 3 px an der Mündung, Rückstoß: Ring Skala 0,94 für 120 ms je Schuss | I Rauch: Kessel Ø 0,14 `#5b6068` hinten links, je Schuss ein Wölkchen (C3-Regeln) · II Haftminen: 3 Minen Ø 0,08 auf dem Sockelrand, Messing mit dunklem Kern · III Sperrfeuer: Zwilling (wie heute) |
+| Flammenwerfer (A Glut, B Druck) | kurze Düse, Tank hinten Ø 0,16 Kupfer | I Langes Brennen: Tank Ø 0,20 · II Brandpfütze: zweiter Tank daneben · III Inferno: Tanks glühen `#f08a3c` (0,5 ↔ 0,8 in 1,2 s, nur wenn Munition da ist), dauernde Zündflamme Ø 0,06 `#ffd36b` an der Düse | I Hochdruck: Manometer Ø 0,10 `#f1ede4` mit Zeiger am Tank · II Panzerbrecher: Düse 0,40 lang, 0,06 schmal, Messing-Spitze · III Feuerwalze: Doppeldüse (2 parallel, Abstand 0,10) |
+| Tesla-Spule (A Kette, B Überladung; dreht nicht) | Spule Ø 0,30 mit 3 Windungen Kupfer, Kugel Messing Ø 0,14 in der Mitte | I Weiter Sprung: Kugel Ø 0,18 · II Kettenreaktion: 2 Neben-Kugeln Ø 0,08 auf dem Spulenrand · III Gewitterturm: 3 Neben-Kugeln im Dreieck, alle 2,5 s ein Funkenbogen zwischen zweien, `#e6f0ff` 1,5 px, 150 ms | I Betäubung: Ring-Kondensator 2 px Eisen `#b8bcc4` um die Spule · II Schildbrecher: Gabel aus 2 Zinken 0,14 zum nächsten Gegner · III Überlast-Puls: Kondensator-Ring wächst je Puls von Ø 0,40 auf 0,50 (300 ms) |
+
+- **Grenze:** Keine Waffe ragt mehr als 0,50 Felder über die Turmmitte hinaus (Nachbarfelder bleiben lesbar). Kein Teil in Rot oder Violett (Rot = Gefahr, Violett = Netz-Gegner).
+- Mündungsblitz und Treffer folgen in Kapitel F. Bis dahin gilt „Bewegung (dezent)“ unten.
+
+**D3 Neue Türme E und F (SL-053).** Die **Sockelform** unterscheidet die Turmart auf einen Blick, nicht die Farbe: rund = die vier Türme aus Kapitel I, **Sechseck** = Turm E (Kapitel II), **Quadrat mit Radius 0,12** = Turm F (Kapitel III).
+Gleiche Stufen-Regel wie D1 (Ring, dann Zähne an den Kanten, dann Signallampe). Waffe: eine Grundform und ein Detail; Pfad A = größer oder länger, Pfad B = mehr Teile.
+Die Farbe des Guts, das der Turm verschießt, erscheint als ein Akzent an der Waffe (Lesbarkeit der Kette: Spulen `#e0a06a` → Turm mit Spulen-Akzent).
+
+**D4 Veteranen-Rang.** **Schärfung (Art):** Winkel statt Stern. Grund: Sterne bewerten in der Kampagne die Karte (★ Sieg, ★ 15 ♥, ★ Herausforderung) – ein Stern am Turm wäre ein zweiter Sinn für dasselbe Zeichen.
+- Rang 1–3 = 1–3 Winkel (Chevron, Spitze nach oben) links am Sockel, Mitte 0,46 links der Turmmitte, von unten nach oben gestapelt. Winkel 0,16 breit, 0,06 hoch, Abstand 0,05, Linie 2,5 px Messing `#d4a24c`, Kontur 1 px `#1a1f1c`. Rang 3: der oberste Winkel in Hellmessing `#ffd36b`.
+- Mindestens 10 px auf dem Bildschirm; unter Zoom 0,7 keine Winkel. Der Fortschritt zum nächsten Rang steht nur im Turm-Panel (Balken), nie auf der Karte.
+- Rang-Aufstieg: Ring `#d4a24c` von Ø 0,5 auf 0,9 Felder in 0,8 s, Deckkraft 0,6 → 0, dazu das Wort „Rang II“ wie „bereit“ (gleiche Größe und Dauer). Höchstens ein Aufstieg-Effekt gleichzeitig je Bildschirm, weitere ohne Effekt.
+- Abriss eines Veteranen: Die Abriss-Bestätigung zeigt die Winkel und „Rang geht verloren“ (Abriss tut sichtbar weh).
+
+**D5 Verbund-Bonus.** Zwei benachbarte Türme derselben Kette (auch diagonal) mit aktivem Bonus: eine **Messing-Klammer** von Sockelrand zu Sockelrand, Linie 3 px `#d4a24c` @ 0,55, zwei Nieten Ø 0,05 `#f1ede4` @ 0,6. Ebene 6 (unter den Sockeln, über den Wegen). Kein Puls, kein Leuchten.
+- Vorher sichtbar: Der Bau-Geist zeigt die Klammern, die entstehen würden, gestrichelt (4/4 px), dazu die Zahl des Bonus im Bestätigungs-Chip.
+- **Grenze:** höchstens eine Klammer je Paar, höchstens 4 Klammern je Turm. Bei mehr als 12 Klammern im Bild: Deckkraft 0,35.
+
+**Zielbild:** `ref-tower-crossbow-tiers.png` (04.12., nach dem Bau am 05.12. entfernt). Bei Widerspruch gilt der Text.
+
+### E1. Netz-Gegner (vorgezogen für SL-052)
+
+**Regel: Violett greift das Netz an.** Körper `#8e6bb8`, Kern `#e2d1f2`, Kontur `#2a1f38`. Kein anderer Gegner und kein HUD-Element nutzt Violett.
+Jeder Netz-Gegner zeigt sein Ziel, bevor er es erreicht (die Gegenmaßnahme ist sichtbar).
+- **Saboteur:** spitzes Dreieck, Spitze in Laufrichtung, 0,56 × 0,44 Felder; vorn eine Zange aus 2 Haken (2 px, Kern-Farbe). Verlässt er den Pfad, zeigt eine gepunktete Linie `#a27bc9` @ 0,5 zu seiner Ziel-Strecke. Am Ziel: Zange schließt 4× je Sekunde, Funken `#ffd36b`; danach „Gekappt“ (C1).
+- **Sappeur:** flacher Halbkreis 0,72 Felder breit (breiter als der Panzerkäfer, gerade Seite vorn), vorn ein Bohrkegel (Dreieck 0,2 Felder) mit 3 Rillen, die 3× je Sekunde durchlaufen. Ziel-Depot: gestrichelter violetter Ring um das Depot, solange er unterwegs ist. Am Depot: Lichtkreis des Depots auf 50 %, Lastbalken grau.
+- **Störsender:** Kreis 0,56 Felder mit senkrechter Antenne (0,3 Felder, Kugel in Kern-Farbe oben). Sendet einen Ring `#a27bc9` von 0 bis zum Wirkradius in 1,4 s, Deckkraft 0,30 → 0; immer nur ein Ring je Sender. **Grenze:** mehr als 4 Störsender im Bild → nur die 4 nächsten zum HQ senden sichtbare Ringe.
+
+### E2. Alle Gegner – Silhouetten (Art, 04.12., 07:40)
+
+**Regel: Die Umrisslinie allein nennt den Gegner.** Farbe ist nur die zweite Hilfe (iPad im Sonnenlicht, Farbschwäche).
+**Prüfung:** Screenshot bei Zoom 1 mit allen Gegnern nebeneinander (`?dev`-Szene), dann alle Formen schwarz füllen. Ein Tester nennt jeden Gegner richtig.
+Befund 04.12. (Kohlental W8, Vorposten W9): Die Läufer-Kolonne ist gut lesbar. Läufer, Schildträger und Heiler sind aber alle „Kreis mit Detail“ – bei Zoom 1 (Körper ≈ 26 px) trennt nur die Farbe.
+**Familien:** Erdgegner warm (Rot, Rost, Bernstein). Netz-Gegner violett (E1). Bosse dunkles Metall mit rotem Auge. Gegner ändern ihre Farbe in keinem Biom (Wiedererkennung).
+Alle Gegner: Kontur `#1a1f1c` 1,5 px (trennt sie auch vom hellen Schneerand in Kapitel III). Schatten wie A, aber nur bei Bossen und Fliegern (sonst zu unruhig in Kolonnen).
+Maße = Außenmaß in Feldern. Farben = bestehende Werte in `THEME.enemies` (bleiben). „Vorn“ = Laufrichtung; der Körper dreht mit der Laufrichtung, das Detail bleibt vorn.
+
+| Gegner | Grundform (eindeutig) | Ein Detail | Bewegung | Grenze |
+|---|---|---|---|---|
+| Läufer | **Kreis** Ø 0,56 | 2 Beinchen hinten (Striche 0,12 lang, 2 px), Kern Ø 0,22 leicht vorn | Beine wechseln 4× je s | – |
+| Schwarm | **Tropfen** 0,34 × 0,26, Spitze hinten | 2 Flügel-Ellipsen 0,14 × 0,08 (`wing`) | Flügel 10× je s | ab 30 Schwärmen im Bild Flügel ruhig |
+| Panzerkäfer | **Halbkreis**, 0,66 breit, Rundung vorn, gerade Seite hinten | 3 Panzerlinien quer (`plate`, 1,5 px), 6 Beinchen | Beine 3× je s | – |
+| Flieger | **Raute** 0,54 × 0,40 | Propeller-Scheibe Ø 0,30 @ 0,3 über dem Körper | Scheibe dreht; Bodenschatten (+0,25 \| +0,30) @ 0,25 zeigt „fliegt über alles“ | – |
+| Schildträger | **Kreis mit Bogen**: Läufer-Körper Ø 0,52 + Schild-Bogen vorn, 120°, 0,10 dick, Abstand 0,04 | Schild in `THEME.shieldRing`, Deckkraft = Anteil der Schild-LP (min. 0,3) | Schild bricht: 4 Splitter in Schildfarbe, 250 ms | – |
+| Heiler | **Quadrat** 0,50 mit Radius 0,12 (neu: nicht mehr Kreis) | grünes Kreuz `#7fbf9a`, 0,26, 3 px | je Heilung ein Ring `#7fbf9a` 0 → Heilradius, 0,6 s, Deckkraft 0,3 → 0 | höchstens 3 Heil-Ringe zugleich im Bild |
+| Koloss (Boss) | **Kuppel** Ø 1,24 | 6 Nieten am Rand, rotes Auge vorn Ø 0,18 mit Schein Ø 0,4 @ 0,2 | Schritt: Skala 1 ↔ 1,03 mit 1,2 Hz | – |
+| Leviathan (Boss) | **Kuppel mit Kamm** Ø 1,56 | Messing-Kamm, 3 Zacken 0,16 hoch, quer zur Laufrichtung; Auge wie Koloss | wie Koloss, 0,9 Hz | – |
+| Saboteur, Sappeur, Störsender | siehe E1 (Dreieck, flacher Halbkreis mit Bohrer, Kreis mit Antenne) | | | |
+
+- **Größen-Leiter (immer gleich):** Schwarm < Läufer ≈ Schildträger ≈ Heiler ≈ Netz-Gegner < Panzerkäfer < Koloss < Leviathan. Größer heißt immer: mehr LP.
+- **Mindestgröße:** Kein Gegner unter 12 px auf dem Bildschirm. Unter Zoom 0,6 entfallen Beine, Flügel und Nieten; Grundform und Farbe bleiben.
+- **Treffer und Tod:** bis Kapitel F gilt „Bewegung (dezent)“ (Blitz 80 ms, 6–8 Zerfall-Teile, 300 ms). Zerfall-Teile zählen ins Unruhe-Budget (A 4).
+- **Lebensbalken:** nur bei Schaden, 0,5 Felder breit, 3 px, 0,12 über dem Körper; Bosse 1,0 Felder breit, 4 px. Füllung `#e5604f`, Grund `#000000` @ 0,5.
+- **Zielbild:** `ref-enemy-silhouettes.png` (04.12., nach dem Bau am 05.12. entfernt). Gut getroffen: Größen-Leiter, Farben, Netz-Gegner. Panzerkäfer, Flieger und Bosse stehen dort in Seitenansicht – im Spiel von oben nach der Tabelle; übernimm nur Umriss-Idee und Farben. Bei Widerspruch gilt der Text.
+
+### H1. Kapitel in der Kampagne (Art, 04.12., 07:40)
+
+Befund 04.12.: Die Kampagne ist eine schlichte Liste. Kapitel I hat keine Überschrift, Kapitel II nur eine Textzeile. Die drei Kapitel-Titelbilder (`assets/chapter-*.png`, 03.12.) sind fertig, aber nirgends im Spiel.
+**Ziel:** Jedes Kapitel wirkt wie eine eigene Welt, bevor der Spieler die erste Karte antippt.
+
+**Kapitel-Kopf** (DOM in `ui.js`, über den Karten-Karten jedes Kapitels, auch über Kapitel I):
+- Fläche: volle Breite der Liste, **160 px hoch**, Radius wie die Karten-Karten, Rand 1 px `#2c342f`.
+- Bild: das Kapitel-Titelbild als `background-image`, `background-size: cover`, `background-position: 72% 58%` (das Motiv liegt rechts; links ist das Bild leer). Darüber ein Verlauf von links: Panel-Farbe `#161b18` @ 0,95 bei 0 % → @ 0 bei 55 %.
+- Text links, senkrecht mittig, 24 px Innenabstand: Zeile 1 „KAPITEL I“ 12 px, Versalien, Messing `#d4a24c`, Sperrung 0,08 em. Zeile 2 Name 24 px, fett, `#f1ede4` („Kohlerevier“, „Küste und Gebirge“, „Winterfront“). Zeile 3 „★ 4 / 15 · 5 Karten“ 14 px, `#f1ede4` @ 0,7.
+- **Gesperrt:** Bild mit `filter: grayscale(0.6) brightness(0.55)`, Zeile 3 „🔒 Gewinne zuerst Eisenkessel“. Kapitel III ohne Karten: Kopf gesperrt, Zeile 3 „Kommt bald“, keine Karten-Karten darunter.
+- **Laden:** Das Bild lädt erst, wenn die Kampagne öffnet (`loading="lazy"`, je Bild ≈ 2 MB). Fehlt es oder lädt es noch: Fläche in der Boden-Farbe des Bioms (B) mit dem gleichen Verlauf – nie ein leerer oder weißer Kasten.
+- **Grenze:** Der Kopf ist nicht antippbar (keine Aktion, kein Hover). Keine Animation außer einem Einblenden des Bilds in 300 ms.
+
+**Karten-Karte im Biom:** Der Karten-Plan (Vorschaubild links, `THEME.plan`) nimmt für Boden, Wald und Wasser die Biom-Werte (B) der Karte; Pfad, HQ und Tore bleiben wie heute. So sieht man schon in der Liste, dass Karte 7 an der Küste liegt.
+
+**Prüfung:** Screenshot Kampagne 1180 × 820, Deutsch: Kapitel I mit Kopf und Bild ist ohne Scrollen sichtbar, der Kopf von Kapitel II erscheint nach einmal Wischen; kein Text liegt über dem hellen Teil des Bilds.
+
+**Stand v0.162.0 (SL-Lead, SLC-022 Scheibe 2):** Die Liste ist durch das Feldzug-Netz ersetzt (Art-Vorschlag 05.12., 07:40 in `CO_CEO.md`): drei Kapitel-Felder nebeneinander mit dem Titelbild (Deckkraft 0,55, Schleier `#0c0f0d` @ 0,55), Name oben links im Feld, jede Karte ein Messing-Ring aus I3 (gewonnen = Lampe an im Netzlicht des Kapitels, offen = Lampe aus, gesperrt = Schloss, Deckkraft 0,5). Lieferwege durchgehend, Wege ohne Lieferung gestrichelt, Lieferung zur gewählten Karte in Kettenfarbe mit Pfeil, die gewählte mit drei Frachtpunkten. Alle Werte in `THEME.campaignNet` – **H2 darf sie frei ändern.** Für die Felder liegen die Titelbilder verkleinert im Repo: `assets/chapter-*-net.webp` (768 × 512, WebP 72 %, je 10–23 kB, aus den PNGs vom 03.12. skaliert); die PNGs bleiben die Quelle.
+
+### H2. Feldzug-Karte und Hauptmenü (Art, 05.12., 13:37)
+
+Befund v0.163.0 (Kampagne mit 7 gewonnenen Karten, 1180 × 820, Deutsch): Das Netz ist 932 × 292 px groß – 28 % des Bildschirms. Das Fenster hat je 100 px Rand, Detail, Schwierigkeit und Knöpfe nehmen den Rest. Gewonnene und offene Wege sind beide dünne Linien; in Kapitel II und III ist alles gestrichelt, Fortschritt sieht man nur an den Sternen. Die Lampen der gewonnenen Karten sind 8 px klein, ihr Schein ist kaum sichtbar. Im Kapitel-I-Bild liegen Schornstein und Lok hinter Eisenkessel und Rostfluss. Das Hauptmenü zeigt die Partie im Hintergrund – meist Kohlental, dunkel und grau (B4).
+**Ziel:** Der Feldzug ist eine Modellbahn-Platte. Jeder Sieg baut ein Stück Gleis. Der Spieler sieht auf einen Blick: fertig (Gleis und Lampe), als Nächstes (Fahne), gesperrt (Schloss). Werte in `THEME.campaignNet`.
+
+**H2.1 Vollbild.** Die Kampagne öffnet als Vollbild, nicht als Fenster.
+- Kopf 56 px: links „‹ Menü“ (Tap-Ziel 44 px), Mitte „Feldzug“ 20 px fett `#f1ede4`, rechts „★ 17 / 45“ 16 px Messing `#d4a24c`.
+- Netz-Bühne: volle Breite, Höhe = Bildschirm − Kopf − Startleiste (1180 × 820: 1180 × 520 px; 1366 × 1024: 1366 × 724 px). Drei Felder je ⅓, Naht wie heute.
+- Startleiste unten, höchstens 244 px, `#161b18` @ 0,96, Rand oben 1 px `#2c342f`, Radius oben 16 px. Zeile 1 (96 px): Plan 150 × 90 px, Name 22 px fett + „Karte 8“, Beschreibung höchstens 2 Zeilen 14 px, rechts Sterne und Herausforderung. Zeile 2 (56 px): links Schwierigkeit als Segment (3 × 140 px), dann Chip „Lieferung“ und Chip „Erschwernisse“ (öffnen die heutigen Fenster), rechts „Start“ ≥ 300 px, primär.
+- Ring-Größe bleibt 52 px. Die Knoten-Lagen (`CONFIG.campaignNet.view`) skalieren mit der Bühne.
+
+**H2.2 Bild und Namen.**
+- Titelbild im Feld @ 0,40 (heute 0,55); gesperrt @ 0,22 mit `grayscale(0.6)` wie heute. Neu je Feld eine Vignette: radial, Rand `#0c0f0d` @ 0,5, Mitte @ 0.
+- Namen 14 px fett `#f1ede4` (gewählt 15 px Messing) mit Kontur `#0c0f0d` @ 0,85, 4 px, `lineJoin: round` (erst `strokeText`, dann `fillText`). Sterne 11 px darunter. Löst auch den POLISH-Befund „Lieferpfeil auf dem Namen“.
+- **Grenze:** Unter einem Ring oder Namen liegt kein Bild-Detail heller als L* 60. Ist es heller: Bild dunkler, Knoten nicht verschieben.
+
+**H2.3 Wege wachsen auch im Feldzug** (wie C: Pfad → Gleis). Linien enden am Ringrand (I3), nie in der Mitte, nie über einem Namen.
+| Zustand | Aussehen |
+|---|---|
+| gesperrt (kein Ende gewonnen) | Punktlinie `#f1ede4` @ 0,18, Punkt 2 px, Abstand 8 px |
+| offen (ein Ende gewonnen) | Pfad gestrichelt wie heute: `#f1ede4` @ 0,28, 2 px, Strich 6 / Lücke 7 |
+| gewonnen (beide Enden gewonnen) | **Gleis:** 2 Schienen Messing `#d4a24c` @ 0,85, je 1,5 px, Abstand 5 px. Schwellen `#5a4632` 7 × 2 px quer, alle 9 px, unter den Schienen |
+| Lieferung zur gewählten Karte | dazu ein Band in Gutfarbe 3 px zwischen den Schienen @ 0,85, Pfeil 9 px am Zielring |
+| gewählte Lieferung | dazu **ein Zug** statt der 3 Frachtpunkte: Lok Kupfer `#c8743c` 12 × 8 px, Radius 2, Schornstein-Punkt Ø 3 px `#1a1f1c`; 2 Wagen 9 × 7 px in Gutfarbe, Lücke 2 px. Fährt in 3,0 s vom Quell- zum Zielring (ease-in-out), hält 0,8 s (Zielring: Schein @ 0,26 wie I3), dann von vorn |
+- **Kapitelgrenze:** Der Weg über die Naht (Eisenkessel → Bergpass, Hafenfestung → Frostsee) läuft durch ein **Tunnelportal** auf der Naht: Halbbogen 14 × 10 px `#3a4049`, Kontur Messing 1,5 px; 6 px links und rechts davon keine Schienen.
+- **Gleis wächst:** Nach einem Sieg zeichnet das nächste Öffnen den neuen Weg in 0,8 s vom gewonnenen Ring aus zum Gleis (einmal, dann statisch).
+- Gleise gelten in allen drei Kapiteln, auch ohne Lieferung – sie zeigen Fortschritt.
+- **Bausätze (v0.164.0):** Ist die Lieferung ein Gebäude oder eine Forschung, tragen Band und Wagen die Kettenfarbe des Gebäudes (I2), Forschung `THEME.research`, sonst Messing.
+- **Grenze:** höchstens 1 Zug gleichzeitig; Gleise nie heller als die Ringe; reduzierte Bewegung (`prefers-reduced-motion` oder Einstellung): Zug steht bei 60 % des Weges, Gleis erscheint ohne Wachsen.
+
+**H2.4 Ringe** (wie I3, größer, weil statisch):
+- Gewonnen: Lampe Ø 16 px im Biom-Licht (I `#ffd9a0` · II `#e6f0ff` · III `#ffc87a`), Schein Ø 96 px @ 0,32, radial. Scheine addieren sich höchstens bis @ 0,40.
+- **3 Sterne:** zweiter Ring Ø 62 px, 1,5 px Messing @ 0,7 (wie Depot II). Fertige Karten erkennt man ohne die Sterne zu lesen.
+- Frei, nicht gewonnen: Lampe aus `#3a2d20`. Die **nächste Karte** (wie „Nächste Karte“ im Menü) trägt die Messing-Fahne des HQ, 10 × 7 px an einem Mast 14 px, oben rechts am Ring.
+- Gesperrt: wie heute (Schloss, @ 0,5). Gewählt: Ring 1,15×, Name Messing, kein Pulsieren.
+
+**H2.5 Hauptmenü-Bühne.**
+- Hintergrund: das Titelbild des Kapitels der nächsten Karte (läuft eine Partie: ihr Kapitel), volle Fläche, `cover`, `background-position: 70% 55%`. Die Menü-Spalte links liegt auf einem Verlauf `#0c0f0d` @ 0,92 bei 0 → @ 0 bei 58 % der Breite. Die Bilder sind links zu 40 % ruhig – das passt.
+- Datei: `assets/chapter-*-menu.webp`, 1536 × 1024, WebP 75 %, je ≤ 150 kB, aus den PNGs skaliert (wie `-net.webp`). Nie das 2-MB-PNG im Menü laden.
+- Bewegung: Einblenden 400 ms, danach langsame Fahrt Skalierung 1,00 → 1,04 in 40 s, hin und zurück. Reduzierte Bewegung: keine Fahrt.
+- Die laufende Partie zeigt der Knopf „Weiterspielen“: Plan der Karte 72 × 44 px links im Knopf + „Welle 9 / 15“.
+- Ersetzt die Kamera-Fahrt über die Partie (SL-020) – auch weniger Last im Menü.
+- **Grenze:** Menütext auf dem Verlauf hat Kontrast ≥ 7 : 1; das Bild hat keine Schrift und kein Logo.
+
+**Stand v0.167.0 (SL-Lead):** H2.1–H2.5 gebaut. Werte in `THEME.campaignNet` (H2.1–H2.4) und CSS `.title-stage`/`.title-shade` (H2.5). Menübilder `assets/chapter-*-menu.webp` (1536 × 1024, WebP 75 %, 30–67 kB) aus den PNGs vom 03.12. skaliert; die PNGs bleiben die Quelle. Abweichung: Startleiste 189 px statt 244 px (Netz damit 590 px hoch); Verlauf 0,92 → 0,80 bei 32 % → 0 bei 58 %, damit die Knöpfe rechts noch Kontrast haben. Prüfbild: `tests/shot-campaign.mjs`.
+**Prüfung H2:** Screenshot Kampagne 1180 × 820 mit 7 gewonnenen Karten: Netz ≥ 60 % der Höhe. Ein Tester zeigt ohne Text: fertig (Gleis, Lampe, 3 Sterne = Doppelring), nächste Karte (Fahne), gesperrt. Kein Name wird von einer Linie gekreuzt. Hauptmenü: Kapitelbild rechts, Menütext lesbar, kein Ruckeln.
+**Reihenfolge für den Lead:** H2.1 Vollbild → H2.3 Gleise und Zug → H2.4 Ringe → H2.2 Namen → H2.5 Menü. Je Schritt ein Screenshot.
+
+### H3. Ende-Bildschirm: Sieg, Niederlage und Sterne (Art, 05.12., 19:37)
+
+Befund v0.174.0 (Eisenkessel Sieg, Normal, 2 Sterne, 1180 × 820): Das Fenster (940 × 670 px) ist ein Bericht – 4 Kacheln, Balken, Diagramm, 5 Knöpfe. Die Sterne stehen als 16-px-Zeichen in einer Textzeile; ein verfehlter Stern ist grauer Text. Sieg und Niederlage sehen bis auf die Titelfarbe gleich aus. Der Sieg im Eisenkessel beendet Kapitel I, aber das Fenster sieht aus wie nach jeder Karte. Die Karte dahinter ist schwarz verschwommen – vom eigenen Netz sieht man nichts.
+**Ziel:** Erst das Gefühl (≤ 2 s), dann der Bericht. **Sieg = das Netz leuchtet, die Sterne rasten ein. Niederlage = das Licht geht aus.** Werte in `THEME.endScreen`, Zeiten in `CONFIG.anim.end`.
+
+**H3.1 Bühne oben im Fenster** (ersetzt Kopfzeile, Sterne-Zeile und „Sterne auf dieser Karte“ – spart ≈ 90 px):
+- Band 150 px hoch, volle Fensterbreite, Radius oben wie das Fenster. Bild: `assets/chapter-N-*-menu.webp` des Kapitels der Karte, `cover`, `background-position: 70% 55%`, Deckkraft 0,55. Darüber Verlauf `#161b18` @ 0,95 links → @ 0 bei 55 % der Breite.
+- Links auf dem Verlauf: Titel wie heute („Sieg!“ 34 px fett Messing `#d4a24c`, Niederlage 34 px fett `#e5604f`), darunter Karte · Schwierigkeit · Welle 14 px `#f1ede4` @ 0,75, darunter der Satz zur Karte (heute unter den Sternen).
+- Rechts: **3 Stern-Plätze** je 44 px, Abstand 18 px, darunter je 11 px „Sieg“ · „Leben“ · „Herausforderung“ (Herausforderung mit Ring wie in der Kampagne). Gewonnen: gefüllt Messing `#d4a24c`, Kontur `#1a1f1c` 1,5 px, Schein Ø 72 px `#ffd9a0` @ 0,25. Neu gewonnen: „neu“-Chip wie heute, unter der Unterschrift. Verfehlt: nur Kontur 2 px `#f1ede4` @ 0,25, Unterschrift durchgestrichen. Der Grund des Fehlens („Höchstens 8 Türme“) steht beim Tippen auf den Stern als Zeile darunter.
+- TP-Knopf („+2 TP verteilen ›“) rechts unter den Sternen, nicht mehr in eigener Zeile.
+- **Niederlage:** Bild `grayscale(0.75) brightness(0.65)`; unten am Band eine Linie 2 px `#e5604f` @ 0,6. Die Stern-Plätze zeigen leer, welche Sterne die Karte hat (Spieler sieht, was offen bleibt). Darunter direkt „Wo es brach“ (heute `.end-breach`).
+
+**H3.2 Ablauf (Bewegung, einmal je Fenster):**
+| Zeit | Sieg | Niederlage |
+|---|---|---|
+| 0–250 ms | Fenster: Einblenden + Skala 0,96 → 1 | gleich |
+| 250–600 ms | Bild der Bühne blendet von @ 0 auf 0,55 | Bild blendet auf 0,55 und wird dabei grau (`grayscale` 0 → 0,75) |
+| ab 400 ms, je Stern +350 ms | Stern rastet ein: Skala 0,6 → 1,12 → 1,0 (300 ms, ease-out), beim Einrasten 6 Funken `#ffd36b` (wie F, 250 ms, Weg 0,5 × Sterngröße) | – |
+| verfehlter Stern | Kontur blendet ein (200 ms), kein Funke | alle Plätze: Kontur blendet ein |
+| danach | Bericht darunter blendet ein (200 ms) | gleich |
+- **Grenze:** Alle Bewegung endet nach 2,0 s; danach steht das Fenster still. Höchstens 18 Funken. Kein Pulsieren, kein Glitzern in Schleife. Reduzierte Bewegung: alles sofort im Endzustand. Ein Tap irgendwo im Fenster überspringt den Ablauf.
+
+**H3.3 Kapitel gewonnen** (letzte Karte eines Kapitels zum ersten Mal gewonnen – Eisenkessel, Hafenfestung, Polarnacht):
+- Bühne 240 px statt 150 px. Bild `assets/chapter-N-won.webp` (aus `chapter-1-won.png` usw., bestellt 05.12., 1536 × 1024 → WebP 75 %, ≤ 150 kB wie `-menu.webp`). Fehlt das Bild: Menübild. **Bilder geprüft (05.12., 19:50):** alle drei gut – Netz voll beleuchtet, Fahne am HQ, linke Hälfte ruhig; Kapitel III hat das stärkste Licht. Etwas mehr Gebäude als die Titelbilder – auf der Bühne mit Verlauf unkritisch.
+- Titel „Kapitel I gewonnen“ 30 px Messing, darunter „Sieg! Eisenkessel · Normal“ 14 px. Sterne wie H3.1.
+- Zusätzlich zum Ablauf H3.2: Bild fährt Skala 1,06 → 1,00 in 1,6 s (ease-out). Nur beim ersten Sieg; danach normales Band.
+- **Grenze:** Text auf dem Bild hat Kontrast ≥ 4,5 : 1 (Verlauf links verstärken, nicht das Bild aufhellen).
+
+**H3.4 Bericht** (Inhalt bleibt wie v0.174.0): Leben-Diagramm bei Sieg in Messing `#d4a24c` statt grün (grün = Netz/Labor in der Gold-Leiste daneben – zwei Bedeutungen). Fenster ≤ 92 % der Bildschirmhöhe, kein Scrollen bei 1180 × 820 (die Bühne bezahlt sich durch die entfallene Sterne-Zeile).
+
+**Prüfung H3:** Screenshots 1180 × 820 nach 2,5 s: Eisenkessel Sieg mit 2 Sternen, Kohlental Niederlage W8. Ein Tester sagt ohne Text in 1 s „gewonnen“ bzw. „verloren“ und zählt die Sterne richtig. Fenster scrollt nicht. Text auf der Bühne ≥ 4,5 : 1.
+**Reihenfolge für den Lead:** H3.1 Bühne + Stern-Plätze → H3.2 Ablauf → H3.3 Kapitel gewonnen (sobald die Bilder da sind) → H3.4. Je Schritt ein Screenshot.
+
+### E3. Boss-Auftritt (Art, 05.12., 19:37)
+
+Befund v0.174.0 (Eisenkessel W15, Zoom 1 und 1,8): Der Leviathan ist eine flache graue Scheibe (`#4f5560`) mit Messing-Nieten und **einem** Dreieck vorn – er liest sich wie ein Knopf, nicht wie eine Gefahr. Auf dem dunklen Pfad trennt ihn nur die Kontur; ein Schatten ist kaum zu sehen. Der Kamm hat nicht die 3 Zacken aus E2. Der Koloss (`#8c4a3c` mit weißen Bögen) sieht aus wie ein großer Läufer. Der Auftritt ist nur die Textkarte oben; auf der Karte passiert nichts. Bei Zoom 1 im Gewimmel von 20 Läufern findet man den Boss nicht schnell, und seine LP sieht man erst bei Schaden.
+**Ziel:** Der Boss ist ein Ereignis. Man **spürt sein Kommen, findet ihn sofort und sieht seine LP ohne Tippen.** Gilt für Koloss und Leviathan in Kampagne, Tagesbefehl und Endlos. Werte in `THEME.boss`, Zeiten in `CONFIG.anim.boss`.
+
+**E3.1 Boss-Leiste im HUD** (Ebene HUD, oben Mitte unter der Wellen-Leiste, 8 px Abstand):
+- Solange ein Boss auf der Karte lebt: Leiste 360 × 32 px, `#161b18` @ 0,92, Rand 1 px `#e5604f` @ 0,6, Radius 10 px. Links Kuppel-Icon 22 px (wie `enemyIcon`), Name 13 px fett `#f1ede4`, rechts Chip „Panzerung 4“. Darunter LP-Balken 330 × 6 px, Füllung `#e5604f`, Grund `#000000` @ 0,5; Schaden der letzten 0,6 s als heller Rest `#f2a08f`, der dann nachläuft.
+- Mehrere Bosse: je Boss ein Balken, höchstens 3, gestapelt mit 4 px Abstand (die Leiste wächst nach unten).
+- Tap auf die Leiste: Kamera fährt in 400 ms zum Boss (wie „Vordersten zeigen“).
+- Die Boss-Karte (4 s, SL-025) steht an derselben Stelle und **schrumpft in 300 ms zur Leiste** – Karte und Leiste sind ein Element.
+- Fällt der Boss: Balken leert sich, Leiste blendet in 400 ms aus, dabei Name durchgestrichen. Tap-Ziel ≥ 44 px (ganze Leiste).
+
+**E3.2 Ankündigung und Eintritt** (auf der Karte):
+- **Welle mit Boss startet:** Das Tor-Schild der Front, an der er kommt, trägt rechts ein Kuppel-Icon 16 px und pulst 2× (Rand `#e5604f` 2 → 4 px, je 600 ms). Gilt auch in der Wellen-Vorschau.
+- **Boss betritt die Karte:** Staubring am Tor: Ring 0,6 → 2,2 Felder, 600 ms, Pfadfarbe des Bioms aufgehellt (+12 L*) @ 0,5 → 0, 4 px (Ring-Helfer aus `fxview.js`). Dazu einmal eine Rand-Vignette `#e5604f` @ 0,10, 80 px breit, 1,2 s ein und aus.
+- **Boss außerhalb des Bildes:** Am Bildschirmrand ein Zeiger: Kreis 32 px `#161b18` mit Rand 2 px `#e5604f`, Kuppel-Icon 18 px, kleiner Pfeil 8 px zum Boss. Tap = Kamera fährt hin. Höchstens 1 Zeiger je Boss.
+- **Grenze:** Kein Kamera-Wackeln, kein automatisches Kamera-Fahren. Vignette höchstens 1× je Welle, Deckkraft ≤ 0,12.
+
+**E3.3 Körper** (ergänzt E2, Ebene 10; Grundformen bleiben):
+- **Schwerer Schatten:** Ellipse +0,10 | +0,16 Felder, 1,1 × Körper, `#000000` @ 0,35 (stärker als Gebäude-Schatten, A). Er macht den Boss „schwer“.
+- **Metall-Rand:** Koloss 2 px Kupfer `#c8743c`, Leviathan 3 px Messing `#d4a24c`, außen an der Kontur `#1a1f1c`. Nur Bosse haben einen Metall-Rand – daran findet man sie im Gewimmel.
+- **Leviathan-Kamm wie E2:** 3 Zacken je 0,16 Felder hoch, quer zur Laufrichtung, Messing, mittig auf der Kuppel (heute ein Dreieck vorn). Das Auge bleibt vorn.
+- **Koloss:** Körper bleibt warm (Familie Erdgegner); die weißen Bögen werden 3 Panzerplatten `#c9cdd2` 1,5 px quer wie beim Panzerkäfer, nur größer – so liest er sich als „großer Käfer“, nicht als „großer Läufer“.
+- **Auge:** Schein Ø 0,4 pulst mit dem Schritt (E2): @ 0,20 ↔ 0,35.
+- **Dampf:** Koloss alle 0,8 s ein Wölkchen hinten (F1, weiß, 0,25 Felder, @ 0,30, 0,9 s). Leviathan alle 0,6 s abwechselnd links und rechts hinten, Rauch `#2a2a2a` @ 0,35, 1,1 s.
+- **Spur:** alle 0,5 Felder ein Paar Abdrücke (Ellipsen 0,14 × 0,08 Felder, Abstand 0,5 × Körper quer), `#000000` @ 0,18 → 0 in 4 s, unter den Gegnern (Ebene 2½, nicht im Cache). Höchstens 24 Abdrücke je Boss.
+- **Grenze:** Je Boss höchstens 2 Dampfwölkchen gleichzeitig (zählen ins Unruhe-Budget A 4, fallen aber vor anderem Rauch nie weg). Abdrücke zählen nicht (Boden). Unter Zoom 0,6: keine Abdrücke, kein Dampf; Rand und Schatten bleiben.
+
+**E3.4 Tod** (F3 bleibt: 3 Zahnräder, Messing-Ring): Dazu ein Brandfleck Ø 1,2 Felder für 6 s (zählt in die 8 Brandflecken aus F). Die freigelassenen Schwärme erscheinen aus der Kuppel heraus (Start im Körperradius verteilt, nicht alle auf einem Punkt). Die Leiste (E3.1) zeigt „besiegt“.
+
+**Prüfung E3:** Screenshot Eisenkessel W15, Zoom 1, mit Koloss und Leviathan im Bild: Ein Tester zeigt beide Bosse in < 1 s; die Leiste zeigt beide LP ohne Tippen. Alle Formen schwarz gefüllt: Koloss (Kuppel mit Platten) und Leviathan (Kuppel mit Kamm) sind trennbar. Kein Effekt verdeckt ein Tor-Schild.
+**Reihenfolge für den Lead:** E3.1 Leiste → E3.3 Schatten, Rand, Kamm → E3.2 Ankündigung und Zeiger → E3.3 Dampf und Spur → E3.4. Je Schritt ein Screenshot.
+
+### F. Effekte, Geschosse und Treffer (Art, 04.12., 14:00)
+
+**Regel: Jeder Effekt verbindet Ursache und Wirkung** – Mündung → Geschoss → Treffer am Gegner. Der Spieler sieht, *welcher* Turm *wen* trifft. Ersetzt „Bewegung (dezent)“ unten bei Treffer und Tod.
+**Die Gegner sind Uhrwerk-Automaten:** Treffer geben Funken, nicht Blut; beim Tod springt ein Zahnrad heraus. Das ist das Wiedererkennungs-Bild der Kämpfe.
+Befund 04.12. (Hafenfestung W12, Zoom 2,2): Rauch erscheint als graue Scheiben mit harter Kante (≈ 0,45 Felder) und liest sich wie Kugeln. Ein Ausbau zeigt nur den „Pop“.
+Ebene 9 (Rauch, Funken) und 10 (Geschosse, Treffer). Alle Werte in `CONFIG.anim.fx`. Alle Teile zählen ins Unruhe-Budget (A 4), außer Geschossen.
+
+**F1 Rauch und Dampf (alle Quellen: Fabrik, HQ, Lok, Mörser).** Jedes Wölkchen ist ein Kreis mit **weichem Rand** (radialer Verlauf: Mitte voll, ab 60 % des Radius auf 0), nie eine harte Scheibe. Größe und Deckkraft wie C3 (0,08 → 0,30 Felder, 0,35 → 0). Leistung: ein vorgerenderter weicher Kreis (64 px) je Biom-Rauchfarbe, gezeichnet mit `drawImage` + `globalAlpha`.
+
+**F2 Mündung je Turm** (am Ende der Waffe, „vorn“ wie D):
+| Turm | Mündung | Geschoss (Ebene 10) |
+|---|---|---|
+| Armbrust | Bogen schnappt: Bogenarme 60 ms um 0,04 Felder nach vorn, kein Blitz | Bolzen: Strich 0,24 Felder, 2 px, `#ffd36b`, Schweif 0,30 Felder `#ffd36b` @ 0,35 → 0. Fliegt gerade. |
+| Dampfmörser | Ring-Dampf: Ring 0,20 → 0,45 Felder, 300 ms, `#f1ede4` @ 0,35 → 0 + Rückstoß (D2) | Granate: Kreis Ø 0,12 `#1a1a1a`, Kupferrand 1,5 px. **Flughöhe zeigt der Schatten:** Bodenschatten Ø 0,10 @ 0,3 auf der geraden Linie, die Granate selbst bis 0,6 Felder darüber (Bogen), sie wird zum Scheitel 20 % größer. |
+| Flammenwerfer | Zündflamme an der Düse wird für die Dauer des Strahls Ø 0,10 | Kegel aus 8–12 Flammen-Teilen: Kreis 0,08 → 0,22 Felder, Farbe `#ffd36b` → `#f08a3c` → `#e5604f` @ 0,7 → 0, 350 ms. Höchstens 12 Teile je Turm. |
+| Tesla-Spule | Kugel blitzt `#e6f0ff` 80 ms | Bogen: Zickzack aus 5 Segmenten (Versatz ±0,08 Felder, neu je Frame), `#e6f0ff` 2 px + Schein 5 px @ 0,2, 120 ms. Kette: je Sprung ein Bogen, 40 ms versetzt. |
+| Säurewerfer | Sprühkopf tropft einmal (Tropfen Ø 0,06 `THEME.goods.acid`) | Sprühnebel: 8 Tropfen Ø 0,05–0,09 im Kegel, `#b5cf3c` @ 0,6 → 0, 400 ms; am Boden eine Lache (wie Brandpfütze) `#b5cf3c` @ 0,15, Rand @ 0,3. |
+| Turm F (Kapitel III) | Flak (v0.139.0, Probe Frostsee): quadratischer Sockel, Rohre zeigen Lafette (I länger, II lang, III Zwilling), Trommel in Schrapnell-Oliv `#9aa35e` zeigt Zünder | Leuchtspur und Sprengring nach B3.5 |
+
+**F3 Treffer und Zustände (am Gegner).**
+- **Treffer:** Körper 80 ms aufgehellt (Mischung 50 % mit `#f1ede4`, nicht reines Weiß). Gepanzerte Gegner (Panzerkäfer, Bosse, Tross): zusätzlich 3 Funken `#ffd36b`, Strich 0,10 Felder, fliegen 0,25 Felder vom Treffpunkt weg, 200 ms – zeigt „Panzer schluckt Schaden“.
+- **Mörser-Einschlag:** Ring 0 → Splash-Radius in 250 ms, `#f08a3c` 3 px @ 0,5 → 0; 6 Splitter `#5b6068`; danach ein Brandfleck auf dem Pfad `#000000` @ 0,15, Ø 0,5 Felder, blendet in 4 s aus (höchstens 8 Flecken).
+- **Zustände** (sitzen über dem Körper, drehen nicht mit): Brennen = 2 Flämmchen 0,10 Felder `#f08a3c`, flackern 6× je s · Ätzen = 3 Blasen Ø 0,05 `#b5cf3c` steigen in 0,8 s · Betäubt = 2 Funken `#e6f0ff` kreisen auf Ø 0,5 in 0,6 s. Höchstens 2 Zustands-Zeichen je Gegner, Rang: Betäubt > Brennen > Ätzen.
+- **Tod (Uhrwerk):** 6 Teile in Körperfarbe (Dreiecke 0,08 Felder), fliegen 0,3 Felder, 300 ms, **plus 1 Zahnrad** (Messing `#d4a24c`, Ø 0,14 Felder, 6 Zähne), das 0,4 Felder wegrollt, sich dabei 1 Umdrehung dreht und in 600 ms ausblendet. Bosse: 3 Zahnräder, ein Ring `#d4a24c` Ø 0,5 → 2,0 Felder in 500 ms @ 0,5 → 0 und das Auge erlischt zuletzt (150 ms).
+- **Netz-Gegner (violett) sterben ohne Zahnrad**, dafür mit einem kurzen violetten Kurzschluss-Funken `#a27bc9` (Zickzack 0,3 Felder, 120 ms) – so bleibt die Familie (E1) auch im Tod erkennbar.
+
+**F4 Momente des Spielers.**
+- **Bauen:** wie heute (250 ms Skala 0,85 → 1), dazu ein Staubring `#f1ede4` @ 0,25 → 0, Ø 0,8 → 1,3 Felder, 300 ms.
+- **Ausbau (D1):** Sockel 0,92 → 1 in 250 ms, die neuen Messing-Teile blitzen einmal `#ffd36b` (150 ms), danach 4 Funken `#ffd36b` vom Sockelrand nach außen (0,2 Felder, 250 ms). Stufe III zusätzlich: die Signallampe geht mit einem Schein Ø 0,5 → 1,0 @ 0,3 → 0,10 an (400 ms) und bleibt.
+- **Nachschub kommt an:** wie heute („bereit“-Ring). Neu: Jede einzelne Lieferung am Turm lässt den Munitionsbalken an seiner neuen Spitze 120 ms `#ffd36b` aufleuchten – man sieht das Netz arbeiten.
+- **Abriss:** Gebäude sinkt in 200 ms auf Skala 0,8 und blendet aus, Staubring wie Bauen, kein Funke.
+
+**F5 Grenzen und Leistung.**
+- Gleichzeitig im Bild höchstens: 60 Geschosse (Bolzen und Granaten fallen nie weg), 40 Effekt-Teile (A 4: zuerst Wetter, dann Rauch, dann Tod-Teile kürzen, Zahnräder bleiben), 8 Brandflecken, 6 Lachen.
+- Unter Zoom 0,7: keine Funken, keine Schweife, Tod nur mit Zahnrad. Bei Tempo 3×: Tod-Teile halbiert.
+- Kein Bildschirm-Wackeln, kein Vollbild-Blitz, nichts über 0,7 Deckkraft größer als 1 Feld – sonst wird die Karte unruhig.
+- Partikel aus einem festen Pool (keine Allokation je Frame); Effekte nutzen `Math.random` nur in der Ansicht, nie im Sim-State.
+- **Prüfung:** Kohlental W10 mit 6 Türmen, 3× Tempo, 10 s Video oder 3 Screenshots: (1) jede Kugel des Mörsers hat einen Bodenschatten, (2) man zählt beim Tod Zahnräder, (3) die Dev-Anzeige meldet ≤ 40 Effekte und 60 FPS. Im Spiel gilt die Draufsicht nach der Tabelle.
+
+### I. Gebäude je Rolle und Kette – Depot als Lampe (Art, 05.12., 07:40)
+
+Befund Polarnacht W12 (v0.155.0, Hauptbot, 36 Gebäude, Zoom 1 und 2,2): Alle Gebäude außer HQ und Türmen sind gleich große dunkle Kacheln mit einem Icon. Am Nordufer stehen 7 Kacheln in einer Reihe (Gasbohrung, Schmelze, Gießerei, Depot, Flakwerk, Mörser, Depot). Welche Fabrik welchen Turm beliefert, liest man nur aus kleinen Icons. 10 der 36 Gebäude sind Depots. Ihr Kupfer-Speichenrad ist das farbigste Motiv der Karte und sieht aus wie ein Steuerrad, nicht wie ein Netz-Knoten. Das Leitbild „Jedes Depot ist eine Lampe“ (A) ist noch nicht sichtbar.
+**Ziel:** Der Spieler beantwortet drei Fragen in einer Sekunde: (1) Was ist Netz, was fördert, was verarbeitet, was schießt? → **Silhouette je Rolle** (I1). (2) Was gehört zusammen? → **Kettenfarbe** (I2). (3) Was arbeitet? → Licht und Rauch (C3, unverändert).
+Ebenen wie A (6 Schatten, 7 Gebäude). Kantenlicht A2 gilt für jede neue Kontur. Alle Werte in `THEME.chain` und `THEME.role`, nicht im Code.
+
+**I1 Silhouette je Rolle** (Maße in Feldern, Gebäude 1 × 1, unten bündig auf der Feldkante):
+| Rolle | Gebäude | Silhouette | Maße und Teile |
+|---|---|---|---|
+| Netz-Knoten | Depot, Seilbahn, Signalturm, Wartungshalle | **Haltestelle:** Messing-Ring, keine Kachel | Ring Ø 0,62, Kontur Messing `#d4a24c` 4 px, Füllung `#1f2522`. Depot: Lampe in der Mitte (I3). Andere Knoten: ihr heutiges Symbol in der Mitte, Ø höchstens 0,30, Messing; eine Lampe Ø 0,10 oben auf dem Ring. |
+| Rohstoff | Sägewerk, Mine, Zeche, Pumpe, Saline, Gasbohrung, Kupfermine | **offener Betrieb:** flache Platte, darauf das Gerüst | Platte 0,80 × 0,80, Radius 0,08, Füllung Biom-Boden + 8 L*, Kontur 1,5 px `#1a1f1c`. Am Rand 0,10 frei: Das Feld-Muster (Bäume, Erzpunkte) bleibt sichtbar. Merkmal wie heute (Säge, A-Bock, Förderrad, Pumpenkopf, Pfannen, Bohrturm). Schatten-Versatz nur 0,04 (niedrig). |
+| Verarbeitung | Bolzenwerkstatt, Schmelze, Gießerei, Raffinerie, Säurewerk, Flakwerk, Wickelei | **Werkhalle mit Sheddach** | Körper 0,84 breit × 0,64 hoch, unten bündig. Darauf das Sheddach: 3 Zähne je 0,28 breit, 0,12 hoch, steile Seite rechts. Die steilen Flächen tragen die Kettenfarbe (I2). Schornstein 0,10 × 0,22 an der rechten Ecke, Rauch nach C3 kommt hier heraus. Merkmal (Amboss, Glut, Gussform, Tank, Kolben, Granatring, Spule) auf der Front, Ø höchstens 0,34. Schatten wie heute (+0,06 · +0,08). |
+| Turm | alle | bleibt nach D und D3 (rund · Sechseck · Quadrat) | dazu nur der Kettenpunkt (I2) |
+| HQ, Vorposten, Labor | – | bleiben wie heute | HQ ist das größte und hellste Gebäude. Das Labor gehört keiner Kette. |
+
+- **Grenze:** Die Werkhalle ist nie höher als 0,76 Felder (mit Dach), damit Status-Chip (oben rechts) und Munitionsbalken frei bleiben. Kein Detail kleiner als 0,06 Felder (bei Zoom 1 unter 3 px wird es Rauschen).
+- **Prüfung I1:** Screenshot Polarnacht W12, Zoom 1, in Graustufen (Sättigung 0). 10 zufällige Gebäude: Ein Tester nennt bei jedem die Rolle (Netz, Rohstoff, Verarbeitung, Turm) nur am Umriss.
+
+**I2 Kettenfarbe** (`THEME.chain`). Eine Kette = eine Farbe, wie eine Linie bei Mini Metro. Die Farbe kommt vom Gut der Kette; wo dieses Gut zu dunkel oder zu nah an Messing ist, gilt der Ersatz.
+| Kette | Turm | Farbe | Herkunft |
+|---|---|---|---|
+| A | Armbrust | `#d9b98a` | Bolzen |
+| B | Dampfmörser | `#b8bcc4` | Eisen (Granaten `#5b6068` sind zu dunkel) |
+| C | Flammenwerfer | `#f08a3c` | Brandöl |
+| D | Tesla-Spule | `#5fb0f0` | Funke (Spulen `#e0a06a` liegen zu nah an Bolzen und Messing, ΔE 17 und 16) |
+| E | Säurewerfer | `#b5cf3c` | Säure (wie D3) |
+| F | Flak | `#9aa35e` | Schrapnell (wie D3) |
+- **Abstand (gemessen, CIELAB ΔE):** jede Kettenfarbe zu jeder anderen und zu Messing ≥ 20. Kleinste Werte: A–F 23, A–Messing 24, C–Messing 24, D–Gas 21. Eine neue Kette braucht dieselbe Messung.
+- **Wo:** Verarbeitung = die 3 steilen Sheddach-Flächen @ 0,85. Rohstoff = Unterkante der Platte, Band 0,06 hoch @ 0,70. Dient ein Gebäude mehreren Ketten, teilt sich die Farbe in gleiche Teile, höchstens 3: Zeche (Kohle für B, D, E) = Band in Dritteln, Schmelze (Eisen für B und F) = Sheddach-Zähne 1–2 in B, Zahn 3 in F. Es zählen nur Ketten, die die Karte anbietet. Turm = **Kettenpunkt** Ø 0,12 auf dem Sockelrand unten links, Kontur 1 px `#1a1f1c` (unten rechts sitzt die Lampe der Stufe III, D). Bauleiste und Panel: dieselbe Farbe als Strich 3 px unter dem Gebäude-Icon (CSS-Variable `--chain-a` … `--chain-f`).
+- **Nie:** Kettenfarbe auf Wegen, Trägern, Netz-Knoten oder dem HQ (sie gehören allen Ketten). Wege bleiben Metall (C1), Güter bleiben in ihrer Gutfarbe.
+- **Zustand:** Steht eine Fabrik still (C3 „Licht aus“), sinkt ihre Kettenfarbe auf @ 0,45. So sieht man eine ganze ruhende Kette auf einen Blick.
+- **Grenze (Unruhe):** Kettenfarbe höchstens 15 % der Gebäudefläche, nie flächig, nie pulsierend, nie heller als die Güter auf den Wegen.
+- **Revision D3:** Die Tesla-Spule behält ihre Kupferwindungen (Material). Ihre Kette erkennt man am blauen Punkt und an den blauen Sheddächern der Wickelei.
+
+**I3 Depot als Lampe** (der wichtigste Teil, 10 von 36 Gebäuden auf Polarnacht):
+- **Form:** Ring nach I1, ohne Kachel und ohne Speichenrad. In der Mitte die **Lampe** Ø 0,20 in der Biom-Lichtfarbe: I `#ffd9a0` · II `#e6f0ff` · III `#ffc87a`. Um sie ein Schein Ø 0,70 @ 0,18 (radialer Verlauf, vorgerendert je Biom).
+- **Zustand:** im Netz = Lampe an. Nicht mit dem HQ verbunden oder gekappt (C1) = Lampe aus `#3a2d20`, kein Schein, Ring @ 0,6. Ein Träger fährt ab oder kommt an: Schein 2 s lang @ 0,26, dann zurück. Kein Blinken.
+- **Ausbau (Depot II):** zweiter Ring Ø 0,76, 1,5 px Messing @ 0,7, Schein Ø 0,85. Weitere Stufen: je Stufe 2 Nieten Ø 0,05 `#f1ede4` auf dem äußeren Ring.
+- **Wege docken am Ring an:** Jede Linie (C1) endet am Ringrand, nicht in der Mitte. So liest sich das Netz wie ein Linienplan mit Haltestellen.
+- **Eis-Depot (B3):** derselbe Ring auf 4 Holzpfählen (Punkte Ø 0,06 `#5a4632` an den Diagonalen außen).
+- **Grenze:** Liegen Scheine übereinander, addieren sie sich höchstens bis @ 0,30 (sonst wird ein dichter Knoten zur Lichtfläche). Die Lampe ist nie heller als Güter und Gegner (A1: L* höchstens 85 bei Zoom 1).
+- **Prüfung I3:** Polarnacht W12 Zoom 1: Man zählt die Depots in 3 s, ohne die Netz-Ansicht zu öffnen. Nach dem Eisbruch sieht man ohne Hinweis, welche Depots ausgegangen sind.
+
+**Reihenfolge für den Lead:** I3 (Depot als Lampe) → I2 (Kettenfarbe, zuerst nur Sheddach und Kettenpunkt) → I1 (Rohstoff-Platte, Werkhalle). Je Schritt ein Screenshot Polarnacht W12. Zielbild: `ref-buildings-roles.png` (05.12., nach dem Bau v0.156–v0.158 entfernt). Gut getroffen: Lampe an und aus, Gleis endet am Ring, Sheddach in Kettenfarbe, Rohstoff-Band. Abweichend: Hallen und Türme in Schrägansicht (im Spiel Draufsicht nach Tabelle), Kettenpunkt mittig statt unten links, Blau dunkler als `#5fb0f0`, Depot II fehlt. Bei Widerspruch gilt der Text.
+
+### J. Endlos: „Die lange Schicht“ und das Meisterstück (Art, 06.12., 07:40)
+
+Befund v0.190.1 (Eisenkessel Endlos W18, Zoom 1,6, `tests/shot-master.mjs`): Das Endlos sieht aus wie Welle 1–15. Nichts im Bild sagt „du bist weit gekommen“; nur der Text „Neuer Rekord“. Das Meisterstück (SLC-017) trennt sich vom Turm III nur durch einen dünnen Ring mit 4 Spitzen – bei Zoom 1 im Pulk nicht zu finden. Der Endlos-Ende-Bildschirm zeigt das Menübild des Kapitels wie jede Niederlage.
+**Leitsatz: „Die Nacht wird länger, die Lampen halten.“** Das Endlos ist eine Nachtschicht. Je 10 Endlos-Wellen (= je Meilenstein, SLC-019) wechselt das Licht. Der Spieler sieht ohne Text, wie weit er ist. Werte in `THEME.endlessShift`, Zeiten in `CONFIG.anim.shift`.
+
+**J1.1 Licht je Schicht** (Faktoren auf die Biom-Werte aus B; Ebene 3 und 11, der Cache bleibt – die Faktoren wirken als Deckkraft beim Zeichnen):
+| Schicht | Endlos-Wellen | Abdunkeln außen | Netzlicht innen | Zusatz (Bildschirm-Raum, Ebene 11) |
+|---|---|---|---|---|
+| 1 Abend | 1–10 | × 1,0 | × 1,0 | – (wie Kampagne) |
+| 2 Nacht | 11–20 | × 1,35 | × 1,25 | Rand-Vignette `#000000` @ 0,12, 100 px |
+| 3 Tiefe Nacht | 21–30 | × 1,6, höchstens @ 0,60 | × 1,4 | Vignette @ 0,18, 120 px; I3-Scheine bis @ 0,34 statt 0,30 |
+| 4 Morgengrauen | 31–40 | × 0,75 | × 0,85 | Band am oberen Bildrand, 25 % der Höhe: I und III `#e8a08a` @ 0,07 → 0, II `#f4d9b0` @ 0,06 → 0 |
+Ab Welle 41 beginnt der Kreis neu bei Schicht 1 („Tag 2“). Wetter: Morgengrauen = Dunst und Nebel aus B × 1,5 (Grenzen aus B bleiben); Tiefe Nacht in III = 70 Flocken (Grenze 80).
+- **Wechsel:** wenn das Meilenstein-Fenster schließt. Die Faktoren gleiten in 6 s (ease-in-out). Dazu einmal ein Chip unter der Wellen-Leiste: Phasen-Zeichen + „Schicht 3 · Tiefe Nacht“, 13 px `#f1ede4`, 2,5 s, dann ausblenden. Kein Effekt auf der Karte.
+- **Grenze (Lesbarkeit):** Boden außen nie unter L* 5. Pfad und Tore außen weiter nur mit halbem Abdunkeln (B) – Gegner sieht man immer kommen. Gegner, Güter, Tor-Schilder, Warnungen bekommen nie einen Faktor (A1-Leiter bleibt). Netz-Ansicht an: Faktor 1,0.
+
+**J1.2 Zeichen und Ende-Bildschirm:**
+- **Phasen-Zeichen** 16 px Messing `#d4a24c` in der Wellen-Leiste hinter „Endlos“: Abend = Halbkreis auf Linie · Nacht = Sichel · Tiefe Nacht = Ring 2 px mit Punkt Ø 3 px · Morgengrauen = Halbkreis mit 3 Strahlen. Tap auf die Leiste: Zeile „Schicht 3 · Tiefe Nacht · Wechsel nach Welle 30“.
+- **Ende-Bildschirm Endlos** (H3.1-Bühne): Bild bleibt das Menübild des Kapitels, Filter je erreichter Schicht: Abend keiner · Nacht `brightness(0.75) saturate(0.85)` · Tiefe Nacht `brightness(0.6) saturate(0.7)` · Morgengrauen `brightness(0.95) sepia(0.15)`. Unter dem Titel „Endlos bis Welle 34“ das Phasen-Zeichen 20 px + „Tiefe Nacht erreicht“. Keine neuen Bilder.
+
+**J2 Meisterstück** (ergänzt D1/D2, Ebene 6 und 7; Werte in `THEME.socket.master`):
+- **Messing-Waffe:** Alle Stahl- und Eisenteile der Waffe (`#5b6068`, `#b8bcc4`, Stahlplatte) werden Messing `#d4a24c` mit 1 px Kantenlicht `#ffd36b` @ 0,6 oben links. Kupfer bleibt Kupfer. Was schon Messing war (Bogen, Kugel), wird Hellmessing `#ffd36b`. Das ist das Merkmal auf den ersten Blick: **nur das Meisterstück hat eine goldene Waffe.**
+- **Kranz:** Ring wie heute (`#f2c14e`), aber 0,06 Felder breit, Ø 1,02, dazu 8 Spitzen statt 4 (je 0,08 lang, 0,045 breit). Liegt unter der Waffe, über dem Zahnkranz.
+- **Schein (nur mit Munition):** Ebene 6, Ø 1,3 Felder `#ffd36b` @ 0,10, vorgerendert, kein Puls. **Ohne Munition:** Schein aus, Kranz @ 0,5, Waffe Messing ohne Kantenlicht – das hungrige Meisterstück sieht matt aus (Munition × 2 wird sichtbar).
+- **Kauf-Moment:** F4 Stufe III, dazu Ring `#f2c14e` Ø 0,6 → 1,4 Felder, 500 ms, @ 0,6 → 0, und 8 Funken `#ffd36b`. Einmal.
+- **Grenze:** Überlappende Scheine addieren sich höchstens bis @ 0,18. Unter Zoom 0,7 kein Schein; Kranz und Messing-Waffe bleiben. Keine Waffe ragt über 0,50 Felder (D2).
+
+**J3 Tagesbefehl (Codex-Spur, `daily-ui.js`)** – nur das Fenster, nicht die Karte: Karte als Telegramm auf Papier `#f1ede4`, Text `#1a1f1c`, oben rechts ein Stempel-Kreis 56 px `#e5604f` @ 0,85 mit dem Datum, die Modifikatoren als Messing-Medaillons 40 px in einer Reihe. Die Karte selbst bleibt im Biom-Licht der Kampagne. (Vorschlag in `CO_CEO.md`.)
+
+**Prüfung J:** `tests/shot-master.mjs` bei Zoom 1 in Graustufen: Ein Tester zeigt das Meisterstück unter 20 Türmen in < 1 s. Zwei Screenshots derselben Karte bei Endlos-Welle 5 und 25 nebeneinander: Ein Tester sagt ohne Text, welches „später“ ist. Alle Werte in der A2-Leiter.
+**Reihenfolge für den Lead:** J1.1 Licht + Wechsel → J1.2 Zeichen und Ende-Bildschirm → J2. Je Schritt ein Screenshot.
+
+### B5. Felder als Gelände und die Modellplatte (Art, 06.12., 13:37)
+
+Befund v0.201.0 (Kohlental Start mit Tutorial, 1180 × 820, Zoom 0,6 und 1; Frostsee W7, Zoom 1): Jedes Rohstoff-Feld ist ein farbiges Quadrat mit harter Kante (`render.js` Feld-Fläche je Feld als `fillRect`). Wald hat auf 42 % der Felder einen Baum, der Rest ist leeres Grün. Auf Karte 1 sieht der Spieler bei Zoom 1 vor allem: dunkles Feld, 2–3 grüne Quadrate, einen Pfad. Am Kartenrand endet die Welt als Rechteck vor Schwarz. Das ist das erste Bild des Spiels und das schwächste Stück Leitbild.
+**Leitsatz: „Felder sind Gelände, die Karte ist eine Modellplatte.“** Ein Feld liest sich als Wald, Geröll oder Kohle, nicht als Kachel. Die ganze Karte liegt als Platte auf einem dunklen Tisch – wie die Feldzug-Karte (H2). Werte in `THEME.fieldArt` und `THEME.board`. Alles statisch im Gelände-Cache (Ebene 1), 0 Kosten pro Frame.
+
+**B5.1 Weiche Kante für alle Felder** (alle Biome, ersetzt das Quadrat):
+- Je Feld-Feld 3 überlappende Kreise statt `fillRect`: Ø 0,78–0,92 Felder, Mitte um ±0,10 Felder versetzt (`tileHash`). Zusammenhängende Felder verschmelzen zu einer Fläche; die Innenfläche ist voll gedeckt (zusätzlich ein Rechteck auf 0,15–0,85 je Feld).
+- Die Außenkante liegt höchstens 0,12 Felder innerhalb oder außerhalb der Feldgrenze. Darum bleibt klar, welches Feld baubar ist. Beim Bauen (Werkzeug aktiv) zeigt das Raster wie heute die Felder; das Feld-Schild (Ebene 4) bleibt unverändert.
+- Kein Rand-Strich. Statt dessen ein weicher Saum 0,08 Felder in der Flächenfarbe @ 0,5 (zweiter Kreis-Durchgang, Ø + 0,16).
+- **Grenze:** Fläche L* = Boden + 3 bis + 8 (A2: immer dunkler als Gebäudekörper). Kein Feld zeigt eine gerade Kante länger als 0,5 Felder.
+
+**B5.2 Wald im Kohlerevier und an der Küste** (Winter bleibt B3.1):
+| Teil | Kohlerevier (I) | Küste und Gebirge (II) |
+|---|---|---|
+| Boden unter dem Wald | `#223027` | `#21302d` |
+| Krone (Kreis) | Laubbaum: Ø 0,30–0,42 Felder `#2f4a39` | Kiefer: Dreieck wie heute, 0,34 Felder `#263a35` |
+| Licht auf der Krone | Kreis Ø 0,6 × Krone, um (−0,04 | −0,04) versetzt, `#3b5a45` | linke Dreieckshälfte `#35514a` |
+| Schatten | Versatz (+0,05 | +0,07), Biom-Schatten aus B | gleich |
+| Bäume je Feld | Randfeld 2, Innenfeld 3–4 (Krone darf 0,1 ins Nachbarfeld ragen) | Randfeld 2, Innenfeld 3 |
+- Reihenfolge im Cache: alle Schatten zuerst, dann Kronen von oben nach unten (die untere Krone deckt die obere). So entsteht ein Blätterdach statt einzelner Stempel.
+- Ein Wald-Feld mit Sägewerk: Bäume unter dem Gebäude-Umriss fallen weg; 1 Baumstumpf Ø 0,10 `#6e4a2c` je freier Ecke. Ist das Feld leer (Endlos „Feld leer“): nur Stümpfe, keine Kronen.
+
+**B5.3 Erz, Kohle, Kupfer, Öl als Gelände** (alle Biome; Winter: dazu der Schneerand aus B3.1):
+- **Erz:** Geröll. Je Feld 4–5 Steine als unregelmäßige 5-Ecke Ø 0,14–0,22 Felder `#4a4640`, Kantenlicht oben links 1 px `#6a655c`, auf 2 Steinen ein Fleck Ø 0,05 `THEME.decor.oreFleck` `#d9a05a`. Fläche `#2a2924`.
+- **Kohle:** glänzende Brocken. 4–5 Brocken Ø 0,12–0,18 `#141619`, je Brocken 1 Glanzpunkt 1,5 px `#8a8f98` @ 0,6 oben links. Fläche `#1e2022`. Unterschied zur Halde (B4, matt, ohne Glanz): Halden stehen nie näher als 2 Felder an einem Kohle-Feld.
+- **Kupfer:** wie Erz, Fleck `#c8743c` statt Ocker, Steine `#4a4440`. **Öl:** Fläche `#191b1c`, 2 Lachen als flache Ellipsen 0,30 × 0,16 `#0e0f10` mit Glanzbogen 1 px `#5a6a7a` @ 0,4.
+- **Grenze:** höchstens 5 Teile je Feld; kein Teil heller als L* 45 außer Glanzpunkt und Fleck (≤ 2 px bzw. Ø 0,05). Die Güterfarbe am Feld-Schild bleibt die lauteste Farbe des Feldes.
+
+**B5.4 Die Modellplatte (Kartenrand):**
+- **Tisch** (alles außerhalb der Karte, Welt-Raum, unter Ebene 1): `#14110d`. Maserung: je 3 Felder eine Linie 1 px `#1b1712`, leicht gewellt (±0,1 Felder auf 4 Felder Länge), waagrecht. Das Abdunkeln (B) wirkt nicht auf den Tisch.
+- **Plattenkante:** 0,22 Felder breit, rund um die Karte, `#2a2118` (dunkles Holz). Oben und links 1 px Messing-Leiste `#d4a24c` @ 0,40, unten und rechts 1 px `#000000` @ 0,35.
+- **Schatten der Platte** auf dem Tisch: Versatz (+0,14 | +0,18) Felder, `#000000` @ 0,45, weich 10 px (einmal in den Cache).
+- **Eckbeschläge:** 4 Messing-Winkel, Schenkel 0,55 Felder lang, 0,09 breit, `#d4a24c`, Kantenlicht 1 px `#ffd36b` @ 0,5; je Winkel 2 Schrauben Ø 0,06 `#1a1f1c`.
+- **Kapitel-Schild** (nur Kampagne): Messing-Plakette 2,4 × 0,5 Felder mittig an der unteren Plattenkante, Fläche `#d4a24c`, Text 0,26 Felder `#1a1f1c` Großbuchstaben „II · SALZKÜSTE“ (Kapitel · Karte). Statisch. Sie ist bei Zoom 1 nur am unteren Rand zu sehen, beim Herauszoomen sofort.
+- **Grenze:** Platte und Tisch sind nie heller als der Boden außerhalb des Netzes, außer Messing-Leiste, Beschläge und Plakette. Beim Verschieben zeigt die Kamera höchstens 1,5 Felder über die Plattenkante hinaus. Passt die ganze Karte ins Bild (Zoom 0,6), ist der Rest Tisch – nie Schwarz.
+
+**Prüfung B5:** Kohlental Start, Zoom 0,6 und Zoom 1, ein Screenshot je Zoom. Ein Tester sagt ohne Text „Wald“ und „Kohle“ und zeigt die Kartenkante als „Modellplatte“. Kein Feld hat eine gerade Kante > 0,5 Felder. Pixel: Waldboden − Boden ≤ 8 L*. Gegenprobe Frostsee W8 und Salzküste W5: Biome bleiben auf einen Blick getrennt.
+**Reihenfolge für den Lead:** B5.1 → B5.2 → B5.4 → B5.3. Je Schritt ein Screenshot Kohlental.
+**Gebaut in v0.202.0** (SL-Lead, `fieldart.js`, `boardview.js`): B5.1–B5.4. Abweichungen: Laubkronen Ø 0,42–0,56 (0,30–0,42 las sich als Punkte), Plakette 3 × 0,56 Felder. Offen in `POLISH.md`: Baumstümpfe am Sägewerk, Kamera-Grenze 1,5 Felder.
+
+### H4. Tutorial und Lernkarten im Leitbild (Art, 06.12., 13:37)
+
+Befund v0.201.0 (Kohlental, Tutorial 1/10, 1180 × 820): Der Fokus-Rahmen ist ein gestrichelter weißer Kasten (Art 30.11.) – er sieht aus wie eine Auswahl im Grafikprogramm, nicht wie ein Teil der Modellbahn. Der Kopf „TUTORIAL 1/10“ ist Text; Fortschritt fühlt man nicht. Ein erledigter Schritt verschwindet ohne Belohnung. Die Karte nennt das Ziel, zeigt aber nicht dorthin.
+**Leitsatz: „Der Stellwerker zeigt mit der Lampe.“** Das Tutorial ist ein Licht, das über die Platte wandert, und eine Reihe Signallampen, die eine nach der anderen angehen. Werte in `THEME.tutorial`, Zeiten in `CONFIG.anim.tutorial`.
+
+**H4.1 Sucher statt Strich-Rahmen** (`.spot`, `.spot-gate`):
+- 4 Eckwinkel statt Rahmen: Schenkel 0,4 Felder (≥ 16 px), 3 px, `#ffd36b`, Ecken rund 2 px; 0,15 Felder Abstand ums Ziel. Kein Strich zwischen den Ecken. Unterschied zur Auswahl (durchgehender Gold-Rahmen): nur Ecken.
+- Atmen: Skala 1,00 ↔ 1,04 in 1,6 s, ease-in-out. Das ist der einzige Puls in Schleife auf dem Bildschirm, solange das Tutorial läuft.
+- **Licht statt Schleier:** Das Abdunkeln (`--spot-dim`) bleibt; im Sucher liegt zusätzlich eine Pfütze `#ffd9a0` @ 0,10 → 0 (radial, Ø = Sucher-Diagonale × 1,2). So sieht das Ziel „angeleuchtet“ aus, nicht ausgeschnitten.
+- **Wandern:** Beim nächsten Schritt fährt der Sucher in 450 ms (ease-in-out) zum neuen Ziel, statt neu aufzutauchen. Liegt das Ziel außerhalb des Bildes: die Kamera fährt zuerst (wie heute), dann der Sucher.
+- Tor-Sucher (`.spot-gate`): gleiche Ecken in Signalrot `#e5604f`, das Schild „♥ Tor“ bleibt.
+- `.spot.tap` (Tipp-Ring) bleibt, aber in `#ffd36b` und 2 px.
+
+**H4.2 Die Karte (Coach):**
+- Kopf: statt „TUTORIAL 1/10“ eine Reihe Signallampen, je Schritt eine, Ø 9 px, Abstand 5 px. Erledigt: `#ffd36b` mit Schein 4 px @ 0,4. Aktuell: Ring 2 px `#ffd36b`, innen `#3a4049`. Offen: `#3a4049`. Rechts daneben „1 / 10“ 12 px `#9aa39c` (für Screenreader und Klarheit).
+- Links vom Text ein Thema-Zeichen Ø 32 px aus `icons.js` auf Scheibe `#161b18` mit Messing-Rand 1,5 px: Pfad und Tor = Gegner-Raute rot, Bauen = Gebäude-Icon des Schritts, Turm = Armbrust, Netz = Depot-Ring, Welle = Leiste. Text 15 px `#f1ede4`, Schlüsselwort (z. B. „Tor“, „Sägewerk“) in `#ffd36b`.
+- Karte: Fläche `#161b18` @ 0,96, Rand 1,5 px `#d4a24c` (statt Gelb), Radius 12 px. Haupt-Knopf „Los geht’s“ Messing gefüllt `#d4a24c`, Text `#1a1f1c` – nur ein gefüllter Knopf je Karte.
+- **Grenze:** Karte höchstens 330 × 190 px; sie deckt nie den Sucher (liegt der Sucher links unten, wandert die Karte nach rechts unten).
+
+**H4.3 Belohnung je Schritt:** Ist ein Schritt erledigt: Die Lampe rastet ein (Skala 0,6 → 1,15 → 1,0 in 250 ms), am Sucher-Ziel 6 Funken `#ffd36b` nach F (Dauer 400 ms). Nach Schritt 10: alle Lampen blinken einmal gemeinsam (150 ms an, 150 ms aus, an), dann schließt die Karte. Keine Schrift „Gut gemacht“ nötig.
+
+**H4.4 Lernkarten (SL-022, Kampagne) und Kontext-Tipps:** gleicher Kopf ohne Lampen-Reihe, aber mit Thema-Zeichen und Messing-Rand. Zeigt eine Lernkarte auf einen Ort, nutzt sie den Sucher (H4.1), nicht einen eigenen Rahmen. Lernkarten im Winter: Rand und Lampen bleiben Messing (Wiedererkennung).
+**Gebaut in v0.203.0** (SL-Lead): H4.1–H4.3. Offen in `POLISH.md`: Lampen-Blinken nach Schritt 10, Sucher für Lernkarten mit Ort, Kartenhöhe ≤ 190 px.
+
+**Prüfung H4:** Kohlental Tutorial Schritt 1, 3 und 6, 1180 × 820: Ein Tester zeigt in < 1 s, wohin er schauen soll, und sagt ohne Text, wie weit er im Tutorial ist. Im Graustufen-Bild ist der Sucher das hellste Ding außerhalb des HUD.
+**Reihenfolge für den Lead:** H4.1 → H4.2 → H4.3 → H4.4. Je Schritt ein Screenshot.
+
+## Audio-Charakter (standardmäßig aus)
+
+Effekte: Zischen beim Bauen, metallisches Klacken bei Armbrust, dumpfes Plopp beim Mörser, Knistern bei Tesla.
+Musik: ruhiger Industrie-Ambient (tiefe Drones, leiser Rhythmus wie ferne Maschinen, langsam wechselnde Akkorde).
+
+## Tutorial (geführte erste Partie)
+
+1. Willkommen: Ziel erklären (Gegner dürfen das Tor nicht erreichen).
+2. Sägewerk auf Wald bauen (Spotlight: Knopf → Waldfeld → ✓).
+3. Werkstatt bauen.
+4. Armbrust am Pfad bauen.
+5. Zweite Armbrust an der Kurve unten bauen. Wer so baut, hält Welle 1 ohne Verlust.
+6. Welle 1 rufen.
+7. Zusehen: keine Aufgabe, bis Welle 1 vorbei ist (Träger und Bolzen erklären). Ab 3 besiegten Gegnern zeigt die Karte auf den Tempo-Knopf, bis er einmal getippt ist.
+8. Lob als Titel „Welle 1 geschafft!“, dann Depot bauen.
+9. Dritte Armbrust am Pfad bauen (Spotlight: Knopf → Feld → ✓).
+10. Letzte Karte zeigt auf „Welle 2 rufen“. Danach frei spielen.
+
+Ring und Text verlangen in jedem Schritt dasselbe (QA, 2026-12-03).
+
+Fingerzeig (Erstspieler-Pass, 2026-12-03): Ein Spotlight, das der Spieler antippen soll, trägt in der Mitte einen goldenen Ring (44 px), der alle 1,4 s nach außen pulsiert. Rahmen ohne Tipp-Ziel (Schritt 1) haben keinen Ring. Lob steht als Titel in Gold (20 px) über dem Text der Karte.
+
+Rahmen: Das Spotlight des Tutorials ist gestrichelt in Dampfweiß `#f1ede4` und pulsiert langsam (2,4 s). Der Auswahlrahmen eines Gebäudes ist durchgezogen in Gold. Beide sind nie gleich (Art, 2026-11-30).
