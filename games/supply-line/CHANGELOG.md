@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.200.0 – 2026-12-06 · Die ★-Frage rechnet vor (Probe Frostsee)
+- **Die Frage „Luft-Welle: ★ Flakwerk?“ in der Wellen-Vorschau zeigt jetzt beide Wege mit Zahlen:** zum Beispiel „Bis Welle 9: ohne ★ 2 ♥ · mit ★ 16 ♥“. Das Spiel spielt dazu beide Wahlen vorher durch.
+- **Die Frage kommt jetzt eine Welle früher, wenn das nötig ist:** Vor einer Boden-Welle mit einer großen Luft-Welle danach fragt sie „Welle 14 ist eine Luft-Welle: ★ Flakwerk schon jetzt?“. Das Flakwerk braucht Zeit, bis die Flak voll ist.
+- **Bringt ★ nichts, fragt die Vorschau nicht.** Zum Beispiel ohne Flak-Turm oder wenn das richtige Werk schon zuerst dran ist.
+
 ## v0.199.1 – 2026-12-06 · Meilenstein-Preise ohne doppeltes Minus
 - **„Kriegsanleihe“ und „Lange Schicht“ lesen sich jetzt klar:** „− Gold am Wellenende 30 % weniger“ statt „− Gold am Wellenende −30 %“ (auch auf Englisch).
 

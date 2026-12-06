@@ -1140,7 +1140,9 @@ export const EN = {
     // QA-Spaß 06.12. (Frostsee): the ★ question in the wave preview (main.js steerPreview, ui.js setPreview).
     'Luft-Welle: ★ {name}?': 'Air wave: ★ {name}?',
     'Boden-Welle: ★ {name}?': 'Ground wave: ★ {name}?',
-    '{good} geht jetzt zuerst an: {name}.': '{good} goes to the {name} first now.',
+    'Welle {n} ist eine Luft-Welle: ★ {name} schon jetzt?': 'Wave {n} is an air wave: ★ {name} already now?',
+    'Welle {n} ist eine Boden-Welle: ★ {name} schon jetzt?': 'Wave {n} is a ground wave: ★ {name} already now?',
+    'Bis Welle {n}: ohne ★ {a} ♥ · mit ★ {b} ♥': 'Up to wave {n}: without ★ {a} ♥ · with ★ {b} ♥',
     '★ geben': 'Give ★',
     '★ Vorrang: {name} bekommt jetzt zuerst Nachschub': '★ Priority: the {name} now gets supply first',
     '{n} von {of} Türmen waren in Welle {wave} zeitweise leer.': '{n} of {of} towers ran dry in wave {wave}.',

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.199.1',
+  version: '0.200.0',
 };
 
 export const CONFIG = {
@@ -1048,6 +1048,8 @@ export const CONFIG = {
   // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path
   // point no tower reaches counts this many times when the trial picks the tile of the new tower.
   trial: { openWeight: 3 },
+  // CEO 06.12. (Frostsee W8): the ★ question of the preview looks up to `ahead` waves forward (sim/steertrial.js).
+  steerTrial: { ahead: 2 },
   stats: {
     // Build categories -> spending bucket (everything else counts as "Netz und Labor").
     buckets: { rohstoffe: 'industry', verarbeitung: 'industry', tuerme: 'towers', logistik: 'network' },

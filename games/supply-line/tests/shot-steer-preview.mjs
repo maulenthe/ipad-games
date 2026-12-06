@@ -6,7 +6,13 @@ import { playBot } from './helpers.js';
 import { FLAK_F_NOSTEER } from './bots-frost.js';
 
 const [out = 'steer-preview.png', lang = 'de'] = process.argv.slice(2);
-const s = playBot(FLAK_F_NOSTEER, { mapId: 'frostsee', rules: 'campaign', spend: true, untilWave: 7 });
+// CEO 06.12.: the question shows only when the trial (sim/steertrial.js) finds that ★ saves lives – so the state is
+// taken after the bot built its first flak in the build phase before wave 8 (without a flak ★ changes nothing).
+let s = null;
+playBot(FLAK_F_NOSTEER, { mapId: 'frostsee', rules: 'campaign', spend: true, untilWave: 8, each: (st) => {
+  if (!s && st.wave === 7 && st.phase === 'build' && st.countdown < 27) s = JSON.parse(JSON.stringify(st));
+} });
+s.countdown = 30;
 const save = serialize(s);
 
 let pw;
@@ -30,7 +36,7 @@ try {
   await page.waitForTimeout(1200);
   // Close cards that may stand on top (learn card, waiting card).
   for (let i = 0; i < 3; i++) await page.evaluate(() => document.querySelector('.card .btn.primary, .modal .btn.primary')?.click());
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(4000); // forecast, then the ★ trial (two copies, two waves)
   const read = () => page.evaluate(() => ({
     chip: document.querySelector('.chip.steer')?.textContent ?? null,
     supply: document.querySelector('.chip.supply:not(.steer)')?.textContent ?? null,

@@ -16,7 +16,8 @@ import { offeredDepth } from './techview.js';
 import { applyAction, refundFor, abandonOffer } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, kitWorth } from './sim/front.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
-import { steerOf, steerHint } from './sim/steer.js';
+import { steerOf } from './sim/steer.js';
+import { steerAhead, steerTrialStart, steerTrialStep, steerTrialResult } from './sim/steertrial.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { sapThreat, worstJam } from './sim/sapper.js';
@@ -1241,19 +1242,34 @@ function infoModel() {
 
 /**
  * QA-Spaß 06.12. (Frostsee): the preview line „Luft-Welle: ★ Flakwerk?“ with one tap, when the next wave wants the
- * other works first (sim/steer.js steerHint). { id, rivals, text, note } or null.
+ * other works first (sim/steer.js steerHint). CEO 06.12. („3 von 17 ♥ sagt nicht, wie viel ★ ändert“): the question
+ * looks one wave further (a ground wave before an air wave) and shows only after both choices were played on copies
+ * (sim/steertrial.js) and ★ saves lives; the note gives both numbers. { id, rivals, text, note } or null.
  */
 function steerPreview(st) {
-  const h = steerHint(st, st.wave + 1);
-  if (!h) return null;
-  const b = st.buildings.find((x) => x.id === h.id);
-  const taker = steerOf(st, b)?.taker;
+  const h = steerAhead(st);
+  const r = h && sq.of === st && sq.key === steerKey(h) ? sq.shown : null;
+  if (!r || r.gain <= 0) return null;
   const name = def(h.type).name;
-  return {
-    id: h.id, rivals: h.rivals,
-    text: h.air ? t('Luft-Welle: ★ {name}?', { name }) : t('Boden-Welle: ★ {name}?', { name }),
-    note: taker ? t('{good} geht jetzt zuerst an: {name}.', { good: goodName(taker.good), name: low(def(taker.type).name) }) : '',
-  };
+  const n = h.wave;
+  let text;
+  if (n === st.wave + 1) text = h.air ? t('Luft-Welle: ★ {name}?', { name }) : t('Boden-Welle: ★ {name}?', { name });
+  else text = h.air ? t('Welle {n} ist eine Luft-Welle: ★ {name} schon jetzt?', { n, name }) : t('Welle {n} ist eine Boden-Welle: ★ {name} schon jetzt?', { n, name });
+  return { id: h.id, rivals: h.rivals, text, note: t('Bis Welle {n}: ohne ★ {a} ♥ · mit ★ {b} ♥', { n: r.until, a: r.without, b: r.with }) };
+}
+
+// CEO 06.12. (Frostsee W8): trial of the ★ question – both choices on copies up to steerHorizon, stepped in slices
+// after the forecast like the build trial. Runs again when buildings, ★ or the wave change (forecastKey).
+const sq = { of: null, key: '', job: null, shown: null };
+const steerKey = (h) => `${fc.key}|${h.id}|${h.wave}|${h.rivals.join(',')}`;
+function updateSteerTrial(budgetMs) {
+  const h = forecastable(state) ? steerAhead(state) : null;
+  const key = h ? steerKey(h) : '';
+  if (sq.of !== state || key !== sq.key) Object.assign(sq, { of: state, key, job: h ? steerTrialStart(state, h) : null, shown: null });
+  if (!sq.job) return;
+  const t0 = performance.now();
+  while (!steerTrialStep(sq.job, CONFIG.forecast.sliceTicks) && performance.now() - t0 < budgetMs);
+  if (sq.job.done) { sq.shown = steerTrialResult(sq.job); sq.job = null; }
 }
 
 /** Probe Werk-Vorrang: panel text of the ★ toggle of a factory (sim/steer.js steerOf), or null. */
@@ -1979,6 +1995,7 @@ function updateForecast(now) {
   // CEO 2026-12-02: the trial of the build advice gets what is left of the frame budget.
   if (!fc.job) updateTrial(F.frameMs - (performance.now() - t0));
   if (!fc.job) updateDuel(F.frameMs - (performance.now() - t0)); // SL-042
+  if (!fc.job) updateSteerTrial(F.frameMs - (performance.now() - t0)); // CEO 06.12.: ★ question (Frostsee)
 }
 
 /**
