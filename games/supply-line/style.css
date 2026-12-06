@@ -22,7 +22,7 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui > * { pointer-events: auto; }
 /* Pure display elements never swallow taps meant for the map. */
-#ui > .hint, #ui > .toast, #ui > .tool-info, #ui > .banner, #ui > .preview, #ui > .bosscard, #ui > .dev, #ui > .spot, #ui > .hurt, #ui > .boss-vig { pointer-events: none; }
+#ui > .hint, #ui > .toast, #ui > .tool-info, #ui > .banner, #ui > .preview, #ui > .bosscard, #ui > .dev, #ui > .spot, #ui > .hurt, #ui > .boss-vig, #ui > .shift-chip { pointer-events: none; }
 
 /* --- HUD bar --- */
 .hud-bar {
@@ -881,6 +881,7 @@ textarea {
 .stage-text h2.win { color: var(--brass); }
 .stage-text h2.lose { color: var(--danger); }
 .end-stage.chapter .stage-text h2 { font-size: 30px; }
+.stage-shift { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--brass); }
 .stage-sub { font-size: 14px; color: var(--stage-sub); font-variant-numeric: tabular-nums; }
 .stage-line { font-size: 14px; color: var(--stage-sub); }
 .stage-stars { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
@@ -1571,3 +1572,12 @@ textarea {
 .title-btn.has-plan { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-content: center; padding-left: 10px; }
 .title-btn.has-plan > :not(.title-plan) { grid-column: 2; }
 .title-btn .title-plan { grid-row: 1 / 3; align-self: center; max-width: 72px; border-radius: 6px; }
+
+/* ART J1 „Die lange Schicht“ (endless): phase sign in the wave bar, the chip of a new shift, the line on the goal card. */
+.goal-shift { display: inline-flex; align-items: center; margin-left: -4px; }
+.goal-shift.hidden { display: none; }
+.shift-chip { position: absolute; left: 50%; top: 70px; transform: translate(-50%, -6px); display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 13px;
+  white-space: nowrap; opacity: 0; transition: opacity .4s, transform .4s; }
+.shift-chip.show { opacity: 1; transform: translate(-50%, 0); }
+.goal-shift-line { display: flex; align-items: center; gap: 8px; color: var(--brass); }

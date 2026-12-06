@@ -46,6 +46,7 @@ import { fxAlive } from './fxview.js';
 import { createUI, formatTime, fmt } from './ui.js';
 import { bossFacts, nextBoss, bossBar } from './boss.js';
 import { bossRoutes, bossPointers, clearOfSigns } from './bossview.js';
+import { shiftOf, shiftLabel } from './shiftview.js';
 import { applyTheme } from './theme.js';
 import { ammoBalance, upgradeBalance, missingLink, linkAdvice } from './sim/supply.js';
 import { createFlowSampler } from './flow.js';
@@ -561,7 +562,7 @@ const ui = createUI(document.getElementById('ui'), {
     if (g.endless || g.done > g.total) {
       const r = g.record;
       const text = r?.beaten ? t('{rec}. Jede weitere Welle zählt.', { rec: r.text }) : t('Halte mehr als {n} Wellen, dann hast du einen neuen Rekord.', { n: r?.wave ?? g.total });
-      return { title: t('Endlos'), text, stars, ...cmd };
+      return { title: t('Endlos'), text, stars, shift: g.shift?.line ?? null, shiftIdx: g.shift?.idx ?? 0, ...cmd };
     }
     const bosses = g.bossWaves.map((w) => t('Welle {n}: {boss}', { n: w, boss: bossNameOf(w) })).join(', ');
     const left = g.total - g.done;
@@ -1764,7 +1765,28 @@ function hudGoal() {
     talents: talentBadge(state.talents), // Kommandant: the talents of this match in the HUD
     // QA 2026-12-03: in endless mode the record replaces the campaign stars as the goal.
     record: state.endless ? endlessGoal(state.wave - (running ? 1 : 0), endlessBase()) : null,
+    shift: shiftView(),
   });
+}
+
+/** ART J1.2: the shift for the wave bar and its card: { idx, label, line } or null outside endless. */
+function shiftView() {
+  const s = shiftOf(state);
+  if (!s) return null;
+  const label = shiftLabel(s);
+  return { idx: s.idx, label, line: t('{shift} · Wechsel nach Welle {n}', { shift: label, n: s.until }) };
+}
+
+// ART J1.1: a new shift (after the milestone window) shows one chip under the wave bar; a loaded save shows none.
+const shiftSeen = { of: null, step: -1 };
+function watchShift() {
+  const s = shiftOf(state);
+  const step = s?.step ?? -1;
+  if (shiftSeen.of !== state) { shiftSeen.of = state; shiftSeen.step = step; return; }
+  if (step === shiftSeen.step) return;
+  const up = step > shiftSeen.step;
+  shiftSeen.step = step;
+  if (s && up) ui.showShiftChip(s.idx, shiftLabel(s));
 }
 
 // QA 2026-12-03: best wave of this map and difficulty when endless mode started (meta.best grows with every wave).
@@ -2296,6 +2318,7 @@ function updateUI() {
   ]); // UX-Pass U1: FP stand on the research button only
   ui.setModifiers(state.modifiers ?? []);
   watchLivesStar(ui.setGoal(hudGoal()));
+  watchShift();
   if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
   // SL-055 map 8: one toast when a field runs dry (per state object, so a new match starts fresh).
   if (state.reserves) {
@@ -2653,6 +2676,7 @@ function openEndScreen() {
     mapName: getMap(state.mapId).name,
     record: endRecord,
     stars: endStars,
+    shift: shiftOf(state), // ART J1.2: the endless end picture darkens to the shift reached
     slots: lostSlots(), // ART H3.1: after a defeat the empty star slots show which stars the map has
     daily: state.daily && !state.endless ? dailyResult(state, endStars?.gained ?? 0) : null,
     unlocked: endStars?.unlocked ?? [],

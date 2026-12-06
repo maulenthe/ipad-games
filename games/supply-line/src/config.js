@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.191.0',
+  version: '0.192.0',
 };
 
 export const CONFIG = {
@@ -70,6 +70,9 @@ export const CONFIG = {
     // 6 sparks for sparkLife), the report fades in for `report`; every move is over by `limit`. Chapter won: the picture
     // settles from 1.06 to 1 in `chapterZoom`. Values of style.css .end-stage (keep in step).
     end: { stage: [0.25, 0.6], star0: 0.4, starGap: 0.35, pop: 0.3, sparks: 6, sparkLife: 0.25, report: 0.2, limit: 2.0, chapterZoom: 1.6 },
+    // ART J1 „Die lange Schicht“ (endless): the light changes every `every` endless waves (= every milestone); the
+    // factors glide in `glide` s (ease-in-out) once the milestone window closes, the chip under the wave bar stays `chip` s.
+    shift: { every: 10, glide: 6, chip: 2.5 },
     // SL-028: status chip on a building (one icon: missing input, full store, offline, paused).
     // At least `px` screen px wide at any zoom, at most `maxK` times its base size; soft pulse, no blinking.
     statusMark: { px: 22, maxK: 2.2, pulse: 1.4, edgePx: 4, maxShare: 0.8 }, // Art 2026-12-02: edgePx over the building edge (halo included), maxShare of the building width

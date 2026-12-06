@@ -13,6 +13,7 @@ import { drawSnowfall } from './winterview.js';
 import { fxAlive } from './fxview.js';
 
 const WX = () => THEME.weather;
+const EXTRA = [THEME.endlessShift.snowExtra];
 
 /** The weather spec of a biome ({ kind: 'bands' | 'snow', … }) or null. */
 export function weatherOf(biome) {
@@ -101,9 +102,10 @@ export function createWeather() {
   return {
     /**
      * Draw in screen px: ctx carries the dpr transform only (caller), w × h CSS px, `tile` = screen px per tile.
-     * `run` = the game is not paused; dt in real seconds.
+     * `run` = the game is not paused; dt in real seconds. shift (ART J1, shiftview.js): `haze` × band alpha (B limits
+     * in THEME.endlessShift.bandMax stay), `snow` 0..1 = the extra flakes of the deep night (winter).
      */
-    draw(ctx, state, map, w, h, tile, dt, run) {
+    draw(ctx, state, map, w, h, tile, dt, run, shift = null) {
       const spec = weatherOf(map.biome);
       if (!spec) return;
       if (run) clock += dt;
@@ -117,8 +119,10 @@ export function createWeather() {
       if (spec.kind === 'bands') {
         const img = bandSprite(spec.color);
         if (!img) return;
+        const haze = shift?.haze ?? 1;
+        const cap = THEME.endlessShift.bandMax[map.biome ?? 'coal'] ?? 1;
         for (const b of bandsAt(spec, clock, w, h, tile, bands)) {
-          ctx.globalAlpha = b.alpha * fade;
+          ctx.globalAlpha = (haze === 1 ? b.alpha : Math.min(cap, b.alpha * haze)) * fade;
           ctx.drawImage(img, b.x, b.y, b.w, b.h);
         }
         ctx.globalAlpha = 1;
@@ -132,6 +136,9 @@ export function createWeather() {
       }
       const n = flakeCounts(mix, snow.layers, S.layers, snow.max);
       drawSnowfall(ctx, w, h, clock, snow.layers, n.calm, snow.angle, fade);
+      // ART J1 deep night: 20 more calm flakes (50 → 70, under the 80 of B3.4); they give way to the storm too.
+      const extra = (shift?.snow ?? 0) * (1 - mix);
+      if (extra > 0.01) drawSnowfall(ctx, w, h, clock, EXTRA, null, snow.angle, fade * extra);
       if (mix > 0) drawSnowfall(ctx, w, h, clock, S.layers, n.storm, S.angle, fade);
       ctx.globalAlpha = 1;
     },

@@ -17,6 +17,7 @@ import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } fr
 import { techNodeView } from './techview.js';
 import { titleButtons } from './titleview.js';
 import { endStage } from './endstage.js';
+import { signShapes, shiftName } from './shiftview.js';
 import { t, LOCALE, low } from './i18n.js';
 import { modifierRows, activeModifiers, challengesAvailable } from './modifiers-ui.js';
 import { barMode, barTypes, freshTypes } from './buildbar.js';
@@ -387,6 +388,23 @@ function upChainRow(c) {
 export const TOWER_HEAD_LINES = new Set([t('Munition'), t('Engpass'), t('Rang'), t('Verbund')]); // SL-053: veteran rank and Verbund stay in the head
 export const DETAILS_LABEL = { closed: t('Details: Nachschub, Werte, Ziel ▾'), open: t('Details schließen ▴') };
 // Clean-Pass (Art 2026-12-03): end buttons in one short line each; the plan on „Weiter“ fits the button height.
+/** ART J1.2: the phase sign of an endless shift (shiftview.js signShapes) as an SVG of `size` px. */
+function shiftSign(idx, size) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('class', 'shift-sign');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const sh of signShapes(idx)) {
+    const n = document.createElementNS(NS, sh.tag);
+    for (const [k, v] of Object.entries(sh.attrs)) n.setAttribute(k, String(v));
+    svg.append(n);
+  }
+  return svg;
+}
+
 export const END_BUTTONS = { look: t('Karte ansehen'), endless: t('Endlos'), retry: t('Nochmal'), menu: t('Zum Hauptmenü') };
 
 /**
@@ -460,7 +478,11 @@ export function createUI(root, handlers) {
   // Kommandant: a small badge with the icon of the strongest branch and the number of talents in this match.
   const goalCmd = el('span', { class: 'goal-cmd hidden' });
   const modifierBadge = el('span', { class: 'hud-modifiers hidden' });
-  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, `${t('Welle')} `, goalLabel), goalTrack, goalStars, goalCmd, modifierBadge);
+  const goalShift = el('span', { class: 'goal-shift hidden' }); // ART J1.2: phase sign of the endless shift
+  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, `${t('Welle')} `, goalLabel), goalShift, goalTrack, goalStars, goalCmd, modifierBadge);
+  // ART J1.1: one chip under the wave bar when a new shift begins (phase sign + „Schicht 3 · Tiefe Nacht“).
+  const shiftChip = el('div', { class: 'shift-chip', 'aria-live': 'polite' });
+  let shiftChipTimer = 0;
   let goalKey = '';
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
@@ -1610,6 +1632,7 @@ export function createUI(root, handlers) {
     unlockCard.replaceChildren(
       el('div', { class: 'unlock-head' }, iconCanvas('hq', 36), el('b', {}, g.title)),
       el('p', {}, g.text),
+      g.shift ? el('p', { class: 'goal-shift-line' }, shiftSign(g.shiftIdx, 18), el('span', {}, g.shift)) : '',
       el('div', { class: 'star-list' }, ...g.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}${x.warn ? ' warn' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
       // Kommandant: what the talents of this match do, as before → after (or how to get talents).
       // UX-Pass U11: the Kommandant block only with talents in this match.
@@ -1633,7 +1656,7 @@ export function createUI(root, handlers) {
 
   // --- Toast ---------------------------------------------------------------
   const toast = el('div', { class: 'toast' });
-  root.append(toast);
+  root.append(toast, shiftChip);
   let toastTimer = 0;
   let toastSoft = false;
   // QA 2026-11-30: the toast moves up (or down) when it would cover the ✓ button and its price.
@@ -2774,11 +2797,14 @@ export function createUI(root, handlers) {
     const rewards = S ? victoryRewards(S.total - S.prev, opts.unlocked ?? [], opts.next?.name ?? null) : null;
     const later = (node) => { node.classList.add('later'); return node; };
     const sum = S ? (S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total })) : '';
+    const shiftEnd = m.endless && opts.shift ? { idx: opts.shift.idx, filter: THEME.endlessShift.phases[opts.shift.idx]?.end ?? '' } : null;
     const stage = el('div', { class: `end-stage ${lose ? 'lose' : 'win'}${st.chapterWon ? ' chapter' : ''}` },
-      el('div', { class: 'stage-pic', style: st.image ? `background-image:url("${st.image}")` : '' }),
+      // ART J1.2: the endless end picture keeps the chapter picture, darkened to the shift reached.
+      el('div', { class: 'stage-pic', style: (st.image ? `background-image:url("${st.image}");` : '') + (shiftEnd?.filter ? `filter:${shiftEnd.filter}` : '') }),
       el('div', { class: 'stage-shade' }),
       el('div', { class: 'stage-text' },
         el('h2', { class: m.won ? 'win' : 'lose' }, st.chapterWon ? t('Kapitel {n} gewonnen', { n: st.chapter.numeral }) : title),
+        shiftEnd ? el('span', { class: 'stage-shift' }, shiftSign(shiftEnd.idx, 20), el('span', {}, t('{name} erreicht', { name: shiftName(shiftEnd.idx) }))) : '',
         el('span', { class: 'stage-sub' }, st.chapterWon ? `${t('Sieg!')} ${opts.mapName} · ${m.difficulty}` : `${opts.mapName} · ${m.difficulty} · ${waves}`),
         sum ? el('span', { class: 'stage-line' }, sum) : ''),
       st.slots.length ? el('div', { class: 'stage-stars' }, el('div', { class: 'slots' }, ...st.slots.map(slot)),
@@ -3042,8 +3068,21 @@ export function createUI(root, handlers) {
       modifierBadge.title = activeModifierRows.map((row) => row.name).join(', ');
       modifierBadge.setAttribute('aria-label', t('Aktive Erschwernisse') + ': ' + modifierBadge.title);
     },
+    /** ART J1.1: chip under the wave bar for CONFIG.anim.shift.chip s (new endless shift). */
+    showShiftChip(idx, label) {
+      const r = goalBtn.getBoundingClientRect();
+      const box = root.getBoundingClientRect();
+      shiftChip.style.left = `${Math.round(r.left + r.width / 2 - box.left)}px`;
+      shiftChip.style.top = `${Math.round(r.bottom - box.top + 8)}px`;
+      shiftChip.replaceChildren(shiftSign(idx, 16), el('span', {}, label));
+      shiftChip.classList.remove('show');
+      void shiftChip.offsetWidth;
+      shiftChip.classList.add('show');
+      clearTimeout(shiftChipTimer);
+      shiftChipTimer = setTimeout(() => shiftChip.classList.remove('show'), CONFIG.anim.shift.chip * 1000);
+    },
     setGoal(m) {
-      const key = JSON.stringify([m.done, m.running, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record]);
+      const key = JSON.stringify([m.done, m.running, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record, m.shift?.label]);
       goal = m;
       if (key === goalKey) return m;
       goalKey = key;
@@ -3053,6 +3092,8 @@ export function createUI(root, handlers) {
       const endless = m.endless || m.done > m.total;
       goalLabel.textContent = endless ? `${m.wave} · ${t('Endlos')}` : `${Math.min(m.total, m.wave)}/${m.total}`;
       goalTrack.classList.toggle('hidden', endless);
+      goalShift.classList.toggle('hidden', !m.shift);
+      if (m.shift) { goalShift.replaceChildren(shiftSign(m.shift.idx, 16)); goalShift.title = m.shift.label; }
       if (!endless) goalTrack.replaceChildren(...m.segments.map((g) => el('i', { class: `${g.state}${g.boss ? ' bw' : ''}` })));
       // ★ victory · ★ lives · ★ challenge (the third one has a ring; crossed out once missed).
       const ch = m.challenge;

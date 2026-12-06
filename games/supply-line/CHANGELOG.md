@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.192.0 – 2026-12-06 · Endlos: Die lange Schicht
+- **Im Endlos wird es Nacht.** Alle 10 Endlos-Wellen wechselt das Licht: Abend → Nacht → Tiefe Nacht → Morgengrauen. Außerhalb des Netzes wird es dunkler, die Lampen des Netzes leuchten stärker, am Bildrand liegt ein dunkler Rand. Im Morgengrauen wird es heller, oben liegt ein warmes Band, Dunst und Nebel werden dichter. Im Kapitel III schneit es in der Tiefen Nacht stärker. Ab Endlos-Welle 41 beginnt „Tag 2“.
+- Der Wechsel kommt, wenn du den Meilenstein gewählt hast. Das Licht gleitet in 6 Sekunden, unter der Wellen-Leiste steht kurz „Schicht 3 · Tiefe Nacht“.
+- **Phasen-Zeichen in der Wellen-Leiste:** Halbe Sonne, Sichel, Ring mit Punkt oder Sonne mit Strahlen zeigen die Schicht. Tippe auf die Leiste: Die Karte nennt die Schicht und die Welle des nächsten Wechsels.
+- **Ende-Bildschirm im Endlos:** Das Kapitelbild ist so dunkel wie die erreichte Schicht. Unter dem Titel steht zum Beispiel „Tiefe Nacht erreicht“.
+- Gegner, Güter, Tor-Schilder und Warnungen bleiben in jeder Schicht gleich hell. Die Netz-Ansicht zeigt die Karte ohne Schicht-Licht.
+
 ## v0.191.0 – 2026-12-06 · Frostsee: Die Wellen-Vorschau fragt nach dem ★ Vorrang
 - **Kein Suchen mehr vor jeder Welle.** Will die nächste Welle das andere Werk zuerst, zeigt die Wellen-Vorschau oben eine Zeile: „Luft-Welle: ★ Flakwerk?“ oder „Boden-Welle: ★ Gießerei?“. Darunter steht, wer das Eisen jetzt bekommt. Ein Tipp gibt dem Werk ★ Vorrang, das andere Werk verliert seinen ★.
 - Die Vorschau klappt bei dieser Frage einmal je Welle von selbst auf. Hat das richtige Werk schon Vorrang, bleibt die Zeile weg.

@@ -1339,5 +1339,14 @@ export const EN = {
     'hält': 'holds',
     'Vorschau zuklappen': 'Fold preview',
     'Ursache zeigen ›': 'Show cause ›',
+    // ART J1 „Die lange Schicht“ (endless shifts)
+    'Abend': 'Evening',
+    'Nacht': 'Night',
+    'Tiefe Nacht': 'Deep night',
+    'Morgengrauen': 'Dawn',
+    'Schicht {n} · {name}': 'Shift {n} · {name}',
+    'Tag {d} · {shift}': 'Day {d} · {shift}',
+    '{shift} · Wechsel nach Welle {n}': '{shift} · changes after wave {n}',
+    '{name} erreicht': '{name} reached',
   },
 };

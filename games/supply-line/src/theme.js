@@ -344,6 +344,29 @@ export const THEME = {
 THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06,
   // SLC-017 Meisterstück: gold ring just outside the teeth (gap, width in tiles) with 4 star points (point = length).
   master: { ring: '#f2c14e', gap: 0.03, width: 0.045, point: 0.12, pointW: 0.045 } };
+// ART J1 „Die lange Schicht“ (endless, src/shiftview.js): one light per shift of 10 endless waves. dusk/light = factors on
+// the biome dusk (outside, at most duskMax) and the network glow (inside); vignette = screen edge in vigColor (alpha, px);
+// dawn = band at the top (share of the height) in the chapter colour; haze = weather bands × (B limits stay, bandMax);
+// snow = extra flakes in deep night (chapter III: 50 + 20 = 70); nodeMax = cap of the depot glows (I3, 0.30 → 0.34).
+// end = CSS filter of the endless end picture. sign = phase sign (J1.2) in brass.
+THEME.endlessShift = {
+  phases: [
+    { id: 'dusk', dusk: 1, light: 1, vignette: 0, vigPx: 0, dawn: 0, haze: 1, snow: 0, nodeMax: 0.30, end: '' },
+    { id: 'night', dusk: 1.35, light: 1.25, vignette: 0.12, vigPx: 100, dawn: 0, haze: 1, snow: 0, nodeMax: 0.30,
+      end: 'brightness(0.75) saturate(0.85)' },
+    { id: 'deep', dusk: 1.6, light: 1.4, vignette: 0.18, vigPx: 120, dawn: 0, haze: 1, snow: 1, nodeMax: 0.34,
+      end: 'brightness(0.6) saturate(0.7)' },
+    { id: 'dawn', dusk: 0.75, light: 0.85, vignette: 0, vigPx: 0, dawn: 1, haze: 1.5, snow: 0, nodeMax: 0.30,
+      end: 'brightness(0.95) sepia(0.15)' },
+  ],
+  duskMax: 0.6,
+  vigColor: '#000000',
+  dawnShare: 0.25,
+  dawnColor: { coal: ['#e8a08a', 0.07], coast: ['#f4d9b0', 0.06], mountain: ['#f4d9b0', 0.06], winter: ['#e8a08a', 0.07] },
+  bandMax: { coal: 0.05, coast: 0.07, mountain: 0.07 },
+  snowExtra: { n: 20, size: 2, alpha: 0.32, speed: 35 },
+  sign: '#d4a24c',
+};
 // ART D2: crossbow parts – magazine box of path B.
 THEME.magazine = '#5b6068';
 // ART B2 (Art 04.12.): three features per biome at the edge of the field – coast: beach and surf, quay wall,

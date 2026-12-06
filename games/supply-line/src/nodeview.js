@@ -20,12 +20,15 @@ export function isRingNode(type) {
 
 /**
  * Look of one node at this moment (pure). online = the network reaches it (net.depotById), flareAt = the last time a
- * carrier left or passed it (seconds, view clock) or undefined. Returns { on, glowA, level }.
+ * carrier left or passed it (seconds, view clock) or undefined. shift (ART J1, shiftview.js): the endless look – the glow
+ * × its `light` factor, capped at its `nodeMax` (deep night 0.34). Returns { on, glowA, level }.
  */
-export function nodeLook(b, online, now = 0, flareAt = undefined) {
+export function nodeLook(b, online, now = 0, flareAt = undefined, shift = null) {
   const on = !!online && !(b?.jam > 0);
   const flare = on && flareAt !== undefined && now - flareAt >= 0 && now - flareAt < CONFIG.anim.depotFlare;
-  return { on, glowA: on ? Math.min(N.glowMax, flare ? N.flareA : N.glowA) : 0, level: b?.level ?? 1 };
+  const base = flare ? N.flareA : N.glowA;
+  const glowA = shift && !shift.calm ? Math.min(shift.nodeMax, base * shift.light) : Math.min(N.glowMax, base);
+  return { on, glowA: on ? glowA : 0, level: b?.level ?? 1 };
 }
 
 /** Colour of the lit lamp after blending lampA over the ring fill: [r, g, b] 0..255 (A1 check in the tests). */

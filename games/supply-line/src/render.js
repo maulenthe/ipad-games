@@ -3,6 +3,7 @@ import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomevi
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive } from './winterview.js';
 import { createWeather } from './weatherview.js';
 import { createNetLight } from './netlight.js';
+import { createShiftLight } from './shiftview.js';
 import { drawRingNode, nodeLook, isRingNode } from './nodeview.js';
 import { drawHall, hallFeature, hallKind, chainsOf, drawChainDot, CHAIN_OF_TOWER, HALL_SPOTS, rawKind, drawRawPlate, liftL } from './hallview.js';
 import { drawWayLines } from './wayview.js';
@@ -1752,6 +1753,8 @@ export function drawMapPlan(canvas, mapId, h) {
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   const netLight = createNetLight(); // ART layer 3: dusk outside the network, a lamp per depot
+  const shiftLight = createShiftLight(); // ART J1: endless light per shift (dusk, lamps, layer 11)
+  let shiftNow = null; // this frame's shift look
   let dpr = 1;
   let terrain = {}; // scale -> canvas
   let terrainMap = null; // map id + unused fields of the cached terrain layer
@@ -2221,7 +2224,7 @@ export function createRenderer(canvas) {
       if (ring) {
         // ART I3: a carrier left or passed the depot in the last step (b.sent) – its lamp glows brighter for a moment
         if (b.sent > 0) depotFlares.set(b.id, now);
-        nodeNow = nodeLook(b, d.depot ? net.depotById.has(b.id) : net.online(b), now, depotFlares.get(b.id));
+        nodeNow = nodeLook(b, d.depot ? net.depotById.has(b.id) : net.online(b), now, depotFlares.get(b.id), shiftNow);
       }
       // SL-020: soft ground shadow (round for towers and ring nodes), the HQ also gets a warm glow.
       ctx.globalAlpha = grow < 1 ? 0.4 : 1;
@@ -3029,7 +3032,8 @@ export function createRenderer(canvas) {
     applyCamera(ctx, cam, dpr);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
-    netLight.draw(ctx, state, T, now, !!view.showNet, !!view.tool);
+    shiftNow = shiftLight.look(state, now);
+    netLight.draw(ctx, state, T, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
     const weather = view.weather !== false;
     drawBiomeLive(ctx, map, T, now, weather); // ART B2: surf, waves (Wetter An), lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1, weather); // ART B3.2: ice holes
@@ -3076,7 +3080,13 @@ export function createRenderer(canvas) {
       // ART layer 11 (weatherview.js): dust, fog banks or snowfall in screen space, storm in winter boss waves;
       // over the fight, under the warnings; stands still while paused.
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      weatherLayer.draw(ctx, state, map, cam.viewW, cam.viewH, T * cam.zoom, dt, view.speed !== 0);
+      weatherLayer.draw(ctx, state, map, cam.viewW, cam.viewH, T * cam.zoom, dt, view.speed !== 0, shiftNow.calm ? null : shiftNow);
+      applyCamera(ctx, cam, dpr);
+    }
+    if (!shiftNow.calm && !view.showNet) {
+      // ART J1 layer 11: night vignette or dawn band in screen space, under the warnings (not in the network view).
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      shiftLight.drawScreen(ctx, shiftNow, cam.viewW, cam.viewH, map.biome ?? 'coal');
       applyCamera(ctx, cam, dpr);
     }
     probeLayer(L?.marks); // layer 12: slope flash of the learning card

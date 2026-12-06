@@ -41,6 +41,11 @@ export function lightSources(state, born = null, now = 0) {
   return { list, growing };
 }
 
+/** ART J1: dusk factor f on the biome dusk alpha a, capped so a × f stays ≤ THEME.endlessShift.duskMax. */
+export function duskFactor(a, f) {
+  return Math.max(0, Math.min(f, THEME.endlessShift.duskMax / a));
+}
+
 /** Erases the path tiles from a light layer (composite destination-out set by the caller). */
 function clearPath(g, map, px) {
   for (let r = 0; r < map.rows; r++) {
@@ -226,9 +231,10 @@ export function createNetLight() {
 
   /**
    * Draws layer 3 in world units (camera transform set, T px per tile). netView: network view open (half dusk).
-   * building: a building is being placed – the grid shows everywhere (B4.4).
+   * building: a building is being placed – the grid shows everywhere (B4.4). shift: ART J1 endless look (shiftview.js)
+   * with `dusk` (outside) and `light` (inside) factors; the network view keeps factor 1.
    */
-  function draw(ctx, state, T, now, netView, building = false) {
+  function draw(ctx, state, T, now, netView, building = false, shift = null) {
     if (!netLightOn(state)) {
       drawGrid(ctx, getMap(state.mapId), T, null, building ? THEME.gridLight.build : THEME.gridLight.lit);
       return;
@@ -255,7 +261,11 @@ export function createNetLight() {
     ctx.imageSmoothingEnabled = true;
     // ART B3.3: winter tints (blend 'color') instead of adding light; other biomes add it ('lighter').
     ctx.globalCompositeOperation = light.blend ?? 'lighter';
+    const fIn = shift && !netView ? shift.light : 1;
+    ctx.globalAlpha = Math.min(1, fIn);
     ctx.drawImage(glow, 0, 0, W, H);
+    if (fIn > 1) { ctx.globalAlpha = fIn - 1; ctx.drawImage(glow, 0, 0, W, H); } // J1: a stronger lamp = the glow once more
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'lighter';
     if (light.pool) ctx.drawImage(pools, 0, 0, W, H);
     if (light.cool) {
@@ -269,7 +279,14 @@ export function createNetLight() {
     if (building) drawGrid(ctx, map, T, null, THEME.gridLight.build);
     else drawGrid(ctx, map, T, list, THEME.gridLight.lit);
     ctx.globalAlpha = netView ? L.netViewShare : 1;
+    const fOut = shift && !netView ? duskFactor(light.duskA, shift.dusk) : 1;
+    if (fOut < 1) ctx.globalAlpha *= fOut;
     ctx.drawImage(dusk, 0, 0, W, H);
+    if (fOut > 1) {
+      // J1: darker outside – the dusk once more, so the plain dusk alpha a ends at a × f (gates keep their share).
+      ctx.globalAlpha = (fOut - 1) / (1 - light.duskA);
+      ctx.drawImage(dusk, 0, 0, W, H);
+    }
     ctx.restore();
   }
 
