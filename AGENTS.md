@@ -18,10 +18,11 @@ Beide gelten auch für dich. Zusätzlich gilt:
 **Warum wir arbeiten:** Supply Line wird ein **fertiges iPad-Spiel im App Store** (Deutsch und Englisch, nur iPad quer, Preis offen: gratis oder einmalige Freischaltung).
 Es ist das Lieblingsspiel des Gesellschafters. Maßstab: Mini Metro trifft Tower Defense, klar, ruhig, „schwierig, aber machbar“.
 
-**Fahrplan (CEO 05.12., Kurs-Kasten in `STUDIO_REPORT.md` gilt bei Widerspruch):**
+**Fahrplan (CEO 06.12., Kurs-Kasten in `STUDIO_REPORT.md` gilt bei Widerspruch):**
 | | Meilenstein | Wer | Stand |
 |---|---|---|---|
-| S1 | **Sprint bis So 06.12., 24:00:** Zielbild SL mit sieben Säulen in der Breite (Kampagne 15 Karten, Feldzug-Karte, Endlos II, Tagesbefehl mit Punkten) | Claude (SL-Lead, auch SLC-003 seit 06.12.), Codex Dauerspur | läuft |
+| S1 | **Sprint bis So 06.12., 24:00:** Zielbild SL mit sieben Säulen in der Breite (Kampagne 15 Karten, Feldzug-Karte, Endlos II, Tagesbefehl mit Punkten) | Claude (SL-Lead) | erledigt (v0.211.0) |
+| S1b | **Ernte SL 07.–09.12.:** Leistung, Proben entscheiden und Schalter entfernen, Englisch vollständig, Politur halbieren | Claude (SL-Lead), Codex Dauerspur D2/D6 | ab 07.12. |
 | S2 | HT 2.1 und NK 2.0 nach den Aufträgen in der jeweiligen `FEEDBACK.md` | **Codex** | läuft |
 | M3 | TestFlight und App-Hülle | CEO | verschoben (Gesellschafter 04.12.), Apple-Konto fehlt |
 

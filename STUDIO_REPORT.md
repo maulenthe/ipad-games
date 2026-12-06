@@ -1,23 +1,44 @@
 # Studio-Report
 
-> ## KURS (Stand 06.12., 08:45, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
-> **Gesellschafter, 04.12.:** „Alles, was bis Ende Dezember geplant war, in den nächsten 3 Tagen. Clever coden, die richtigen Features, effizient – keine Tokens verschwenden.“ **Sprint bis heute, So 06.12., 24:00.** **TestFlight und App-Hülle sind verschoben** (Gesellschafter, 04.12.): erst alle drei Spiele richtig gut machen.
+> ## KURS (Stand 06.12., 20:45, CEO) – dieser Kasten ist die einzige gültige Vorgabe. Ältere Kästen: `docs/STUDIO_HISTORY.md`.
+> **Gesellschafter, 04.12.:** „Alles, was bis Ende Dezember geplant war, in den nächsten 3 Tagen. Clever coden, die richtigen Features, effizient – keine Tokens verschwenden.“ **TestFlight und App-Hülle sind verschoben** (Gesellschafter, 04.12.): erst alle drei Spiele richtig gut machen. **Der Sprint endet heute, 24:00: alle sieben Säulen stehen in der Breite (80–95 %).**
 > **Spiele:** Supply Line (SL) = Flaggschiff, App Store. Hub Tycoon (HT) = Spiel 2, Codex. Nightfall Keep (NK) = Spiel 3, Codex. Priorität bei Engpass: SL > HT > NK (Merge-Reihenfolge und Tokens; **kein Spiel wird pausiert**). Ausnahme für Codex: HT und NK vor seiner SL-Dauerspur.
-> **SL-Sprint, letzter Tag:**
-> 1. Sechs von sieben Säulen stehen in der Breite (Kampagne 15 Karten, Feldzug mit Lieferungen in allen Kapiteln, Endlos II komplett). Proben Feldzug-Bausätze und Kapitel III: entschieden, Ja (CEO 06.12.).
-> 2. Claude (SL-Lead): **SLC-003 Punkte und Rekorde + Art J3 Telegramm** (SOFORT in `FEEDBACK.md`, `daily.js`/`daily-ui.js` gehören jetzt ihm). Danach Kapitel I/II-Leiter. `render.js`, `theme.js`, Endlos- und Tagesbefehl-Dateien gehören dem SL-Lead.
-> 3. Codex: seit 04.12., 23:45 still (32 h). Wenn er läuft: zuerst Lage, dann HT und NK je oberster Auftrag, in SL nur Dauerspur D2/D3.
-> 4. Politur nur, wo sie dem Spieler sofort hilft; Rest in `POLISH.md`.
+> **SL ab Mo 07.12., 00:00: Ernte (3 Tage, bis Mi 09.12.; CEO-Entscheidung nach CSO, Mauritz kann sie stoppen).** Keine neue Probe, kein neues System. Was zählt: (1) **Leistung** – Endlos-Welle 18 ruckelt (`scripts/perf-sl.mjs`: p95 doppelt so hoch wie eine leichte Karte); (2) offene Proben am 07.12., 08:45 entscheiden, danach Schalter entfernen und K1/K2; (3) Englisch-Lücken = 0; (4) `POLISH.md` halbieren (≤ 60 Zeilen); (5) BACKLOG „Jetzt“ ≤ 40 Zeilen. Aufträge in `games/supply-line/FEEDBACK.md`. Prüfbar am 09.12.
+> **Codex:** seit 04.12., 23:45 still (44 h). Wenn er läuft: zuerst Lage, dann HT und NK je oberster Auftrag, in SL nur Dauerspur D2 und D6 (D3 Leistung macht der SL-Lead).
 > **Offene Proben (höchstens 3):** Frost + ★ Werk-Vorrang (Frostsee), Säure frisst Panzer (Salzküste), Sieg-Fahrt im Feldzug. Ohne Antwort entscheidet der CEO am 07.12., 08:45.
 > **Spaß-Tor:** Mauritz gibt alle 12 Stunden Review (Tagesbericht 8:41 und 20:41). Proben werden dort gesammelt gemeldet.
 > **Effizienz-Regeln für alle Agenten:** (1) Nur diesen Kasten und die Übergabenotiz lesen, nicht die ganze Datei. (2) Je Lauf ein großes, fertiges Paket statt vieler kleiner. (3) Gezielte Tests während der Arbeit, volle Suite einmal vor dem Push. (4) Höchstens 2 Screenshots je Paket. (5) Kein Lauf ohne Ergebnis: Gibt es nichts zu tun, mit einer Zeile beenden. (6) Doku-Dateien kurz halten (Übergabenotiz ≤ 10 Zeilen).
 > **Takt:** SL-Lead stündlich :13 · CEO-Merge alle 2 h :47 · QA alle 3 h :27 · Art 3× täglich · Balance 1× nachts · Tagesbericht 8:41 und 20:41 · Codex: SL :50, HT :20, NK alle 2 h :35. Vorschlag ab Mo 07.12. (CSO): SL-Lead alle 2 h, QA alle 6 h – wartet auf Mauritz.
 > **Sicherheit:** `SECURITY.md` (verbindlich). **App-Store-Weg:** Einzelunternehmen oder UG offen, iPad, Deutsch und Englisch, Preis später, Build per GitHub Actions.
 > **HT und NK (Codex):** voller Neu-Schliff mit Fokus Usability („schöner zu spielen“), mehr Spielzeit, Level und Szenarien, gut balanciert, nicht überkompliziert. Aufträge in der jeweiligen `FEEDBACK.md`.
-> **Offen für Mauritz:** Codex-App prüfen (32 h still), GitHub-Einstellungen aus `SECURITY.md` (15 Min.), Apple-Konto.
+> **Offen für Mauritz:** Codex-App prüfen (44 h still), 30 Min. SL auf dem echten iPad, GitHub-Einstellungen aus `SECURITY.md` (15 Min.), Apple-Konto.
 
 CSO 2026-12-06: Mauritz entscheidet (1) ab 07.12. drei Tage Ernte in SL + 30 Min. echtes iPad, (2) Codex bis Mo 12:00, sonst Claude für HT, NK ruht, (3) Agenten-Aufträge nach `docs/agents/`, Takt senken. CEO: Ernte-Phase in den Kurs-Kasten, Frame-Zeit-Messung im Smoke, Aufräumen (Branches < 20, `games/` < 45 MB, `ART.md` ≤ 300 Zeilen) bis 08.12. – Details in docs/STRATEGIE.md
 
+
+## 2026-12-06 · Abend-Review (20:45)
+
+**Seit dem Morgen-Review:** SL v0.193.0 → **v0.211.0** (18 Versionen, alle vom SL-Lead). Größte Sprünge: **Tagesbefehl ist fertig** – Punkte und Rekorde, Telegramm (Art J3), Tafel mit Mitspielern per Link, Werkmeister auf jeder Tafel, Gastkarte für alle gleich (v0.194–v0.208), **die Karte ist eine Modellplatte** – Felder als Gelände, gewachsene Ufer, Gletscher-Eis, Fluss mit Tiefe (Art B5, B6, v0.202, v0.209–v0.211), **die ★-Frage rechnet vor** (ohne ★ 2 ♥, mit ★ 16 ♥, mit Preis; v0.200–v0.201), Kapitel I/II-Leiter, Dauerforschung +10 % je Stufe.
+**Prüfung:** CI und Bild-Pipeline grün, keine offenen PRs oder Issues. **Codex: kein Commit seit 04.12., 23:45 (44 h), in allen drei Spielen.** CEO-Spieltest per Playwright (1180 × 820): Gletscher W9 (Bot `ICE_G`), Tagesbefehl-Tafel mit 5 Zeilen, Feldzug mit 13 Siegen. Keine Konsolenfehler. **Neu: `scripts/perf-sl.mjs`** (CSO-Vorgabe 2): bei DPR 1 laufen Messingküste und Polarnacht W12 mit p95 17 ms, **Eisenkessel Endlos W18 mit p95 33 ms** (Ruckler). Regel-Drift behoben: `AGENTS.md` (S1 erledigt, S1b Ernte), `CODEX.md` und `CO_CEO.md` (D3 → SL-Lead).
+
+| Säule SL | Stand (Morgen) | Was fehlt |
+|---|---|---|
+| 1. 15 Karten in 3 Kapiteln | 95 % (93) | Balance nach den Proben |
+| 2. Das Netz ist die Front | 80 % (78) | Werk-Vorrang wartet auf Ja, dann K1/K2 |
+| 3. Türme mit Charakter | 87 % (85) | Säure-Probe wartet auf Ja |
+| 4. Lebendiges Netz | 90 % (90) | Politur |
+| 5. Feldzug-Karte | 85 % (85) | Spaß-Tor Sieg-Fahrt |
+| 6. Tagesbefehl | 92 % (75) | Test mit echten Mitspielern |
+| 7. Endlos II | 88 % (85) | Leistung ab Welle 18 |
+
+**Urteil:** Schöner als heute Morgen. Das Telegramm ist das klarste Fenster im Spiel: „Zu schlagen: Jonas mit 2.132 Punkten = 3 ♥ mehr“ gibt dem Tag ein Ziel in einer Zeile. Die Modellplatte gibt jeder Karte einen Rand und Gelände statt Kacheln. **Schwach:** Auf dem Gletscher ist der Fluss eine dunkle, leere Säule über die halbe Karte; die Wellen-Vorschau deckt rechts das Erzfeld. Endlos W18 ruckelt. **Die eine Sache:** Mauritz' Urteil auf dem echten iPad. 68 Versionen seit dem 04.12. hat nur ein Agent geprüft – darum ab 07.12. Ernte statt neuer Systeme.
+**HT v0.45.0 und NK v0.39.0:** unverändert seit 04.12. (Codex still). Oberster Auftrag HT: Wartende an ihrer Stadt + Punkt 4 Hubs. NK: Graupass verständlich, Nacht 3–5 Min.
+**Vorgaben heute Nacht:** (1) SL-Lead: SOFORT in `FEEDBACK.md` (Leistung W18 → Englisch → BACKLOG kürzen → POLISH halbieren). (2) QA: Spaß-Note Sieg-Fahrt. (3) CEO 07.12., 08:45: Proben entscheiden.
+
+**Offene Entscheidungen für Mauritz:**
+0. **Spaß-Tor: Frost + ★ Werk-Vorrang** (QA 7/10), https://maulenthe.github.io/ipad-games/games/supply-line/ → Feldzug → Frostsee → bis Welle 10. Vor W8 fragt die Vorschau „★ Flakwerk?“ und rechnet vor. Echte Wahl oder Pflege? *Empfehlung: Ja.* Ohne Antwort entscheidet der CEO am 07.12., 08:45.
+1. **Codex läuft seit 44 h nicht.** *Empfehlung (CSO): Codex-App bis Mo 12:00 prüfen, sonst übernimmt ein Claude-Agent HT (alle 3 h) und NK ruht – dein Ja nötig (`CLAUDE.md` 0a).*
+2. **Ernte ab Mo 07.12. + 30 Min. echtes iPad** (Kapitel I + Tagesbefehl) und Takt senken (SL-Lead alle 2 h, QA alle 6 h). *Empfehlung: Ja. Die Ernte ist gesetzt; ein Nein stoppt sie.*
 
 ## 2026-12-06 · Tages-Review (08:45)
 
