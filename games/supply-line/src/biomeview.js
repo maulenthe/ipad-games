@@ -8,6 +8,7 @@ import { CONFIG } from './config.js';
 import { THEME, tint } from './theme.js';
 import { TERRAIN } from './sim/map.js';
 import { landmarkOf } from './sim/landmark.js';
+import { shoreGeometry } from './shoreview.js';
 
 const TAU = Math.PI * 2;
 const A = CONFIG.anim.biome;
@@ -134,20 +135,8 @@ function bandRect(g, e, depth, T) {
 
 function drawCoastStatic(g, map, T) {
   const C = THEME.coastArt;
-  const { beach, quay } = shoreEdges(map);
-  g.fillStyle = C.gravel;
-  for (const e of beach) bandRect(g, e, C.gravelW, T);
-  // Pebbles on the beach (QA-Spaß 04.12.: the strip reads in the overview, not only as a line).
-  g.fillStyle = C.pebble;
-  for (const e of beach) {
-    for (let k = 0; k < C.pebbles; k++) {
-      const along = hash(e.col * 4 + k, e.row * 4 + (e.nx + 2) * 7 + e.ny, 5);
-      const deep = 0.15 + 0.7 * hash(e.col, e.row * 9 + k, 6);
-      const x = e.x0 + (e.x1 - e.x0) * along + e.nx * C.gravelW * deep;
-      const y = e.y0 + (e.y1 - e.y0) * along + e.ny * C.gravelW * deep;
-      g.beginPath(); g.arc(x * T, y * T, C.pebbleR * T * (0.7 + 0.6 * hash(e.col, e.row, 7 + k)), 0, TAU); g.fill();
-    }
-  }
+  // ART B6.1: the beach is a soft shore now (shoreview.js, before the grid); here only the quay wall stays straight.
+  const { quay } = shoreEdges(map);
   g.fillStyle = C.quay;
   for (const e of quay) bandRect(g, e, C.quayW, T);
   // Joints across the quay stone every jointStep tiles, bollards every bollardStep tiles.
@@ -313,18 +302,21 @@ export function drawBiomeLive(ctx, map, T, now, weather = true) {
 }
 
 function drawSurf(ctx, map, T, now, C) {
-  const { beach } = shoreEdges(map);
-  // Surf: two foam lines in front of the gravel, wandering onto the beach and back.
+  // Surf (ART B6.1): two foam arcs in front of every soft land circle, wandering onto the beach and back.
+  const { land } = shoreGeometry(map);
+  const S = THEME.shoreArt;
   const shift = A.surfShift * (0.5 + 0.5 * Math.sin((now * TAU) / A.surfPeriod));
   ctx.lineWidth = C.foamW * T;
   ctx.lineCap = 'round';
   for (let i = 0; i < 2; i++) {
-    const off = C.gravelW + C.foamGap * (i + 0.5) - shift;
+    const off = S.band.w / 2 + S.surf + C.foamGap * i - shift;
     ctx.strokeStyle = tint(C.foam, C.foamA[i]);
     ctx.beginPath();
-    for (const e of beach) {
-      ctx.moveTo((e.x0 + e.nx * off) * T, (e.y0 + e.ny * off) * T);
-      ctx.lineTo((e.x1 + e.nx * off) * T, (e.y1 + e.ny * off) * T);
+    for (const o of land) {
+      const a = Math.atan2(o.ny, o.nx);
+      const rad = (o.r + off) * T;
+      ctx.moveTo(o.x * T + Math.cos(a - S.spread) * rad, o.y * T + Math.sin(a - S.spread) * rad);
+      ctx.arc(o.x * T, o.y * T, rad, a - S.spread, a + S.spread);
     }
     ctx.stroke();
   }

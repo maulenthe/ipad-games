@@ -8,6 +8,7 @@ import { THEME, mixHex } from './theme.js';
 import { TERRAIN } from './sim/map.js';
 import { tileNoise } from './biomeview.js';
 import { landmarkOf } from './sim/landmark.js';
+import { drawShores } from './shoreview.js';
 
 const TAU = Math.PI * 2;
 const W = THEME.winterArt;
@@ -137,7 +138,7 @@ export function drawWinterTracks(g, lines, T, path) {
 }
 
 /** Ice (ART B3.2): snow drifts on the ice, a still gloss stripe, cracks with a light edge, a snow band at the shore. */
-export function drawWinterStatic(g, map, T, ground, open = false) {
+export function drawWinterStatic(g, map, T, ground, open = false, colours = null) {
   drawFences(g, map, T);
   drawLoco(g, map, T);
   if (map.slopes?.length) drawGlacier(g, map, T, ground); // map 13 „Gletscher“: the slope is a glacier
@@ -147,7 +148,10 @@ export function drawWinterStatic(g, map, T, ground, open = false) {
   if (!ice.length) return;
   if (open) drawFloes(g, ice, T); // map 12 „Eisgang“: the ice broke – open water with floes
   else drawIce(g, map, ice, T, I);
-  drawShoreBand(g, map, ice, T, ground);
+  // ART B6.1/B6.3: soft shore with a snow band; tips cut in the colour of the ice (pale on map 12, open after the thaw).
+  const iceColour = open ? W.open.water : map.thaw != null ? mixHex(THEME.biomes.winter.terrain.water[0], I.pale.fill, I.pale.alpha)
+    : THEME.biomes.winter.terrain.water[0];
+  drawShores(g, map, T, { ground, landColour: colours?.landColour ?? (() => ground), waterColour: () => iceColour, arc: THEME.shoreArt.snowArc });
 }
 
 /**
@@ -294,30 +298,6 @@ function drawIce(g, map, ice, T, I) {
       }
     }
     g.stroke();
-  }
-  g.restore();
-}
-
-/** Shore: a ragged snow band 0.15 tiles wide on the land side of every ice edge (no straight frame line). */
-function drawShoreBand(g, map, ice, T, ground) {
-  const B = W.band;
-  const color = mixHex(ground, B.color, B.alpha);
-  const land = (c, r) => { const t = map.terrainAt(c, r); return t !== -1 && t !== TERRAIN.water && t !== TERRAIN.path && t !== TERRAIN.bridge; };
-  g.save();
-  g.beginPath();
-  for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (!isIce(map, c, r)) g.rect(c * T, r * T, T, T);
-  g.clip();
-  for (let i = 0; i < ice.length; i += 2) {
-    const c = ice[i];
-    const r = ice[i + 1];
-    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-      if (!land(c + dx, r + dy)) continue;
-      // the shared edge of the two tiles, as a line in tile units
-      const x0 = dx === 1 ? c + 1 : c;
-      const y0 = dy === 1 ? r + 1 : r;
-      const pts = dx ? [[x0, r], [x0, r + 1]] : [[c, y0], [c + 1, y0]];
-      raggedBand(g, pts, T, B.shore, color, c * 0.37 + r * 0.61);
-    }
   }
   g.restore();
 }

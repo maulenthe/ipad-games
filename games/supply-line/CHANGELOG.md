@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.209.0 – 2026-12-06 · Ufer sind gewachsen
+- **Weiche Ufer auf allen Karten mit Wasser:** Fluss, Meer und Eis haben keine Lineal-Kanten mehr. Das Land greift in sanften Bögen ins Wasser, dazu ein schmaler Saum (Schlamm im Kohlerevier, Kies an der Küste, Schnee im Winter) und eine helle Gischt- bzw. Schneelinie auf der Wasserseite.
+- Die Brandung an der Küste läuft jetzt die Bögen entlang statt als gerade Linie. Brücke, Furt, Steg und Kaimauer bleiben gerade: Sie sind Bauwerke.
+- Der zugefrorene See auf dem Gletscher hat keinen hellen Rahmen mehr.
+
 ## v0.208.0 – 2026-12-06 · Gastkarte: Das Telegramm warnt vor der Überraschung
 - **Tagesbefehl auf einer Gastkarte:** Das Telegramm nennt jetzt die Gegner, die auf dieser Karte früher kommen, als du sie kennst – mit Welle und Gegenmittel. Beispiel Rostfluss für einen neuen Spieler: „Welle 5: Panzerkäfer · sonst erst ab Welle 8 · baue Mörser oder „Durchschlag““. Gegner, die du noch nie hattest, heißen „neu für dich“. Höchstens 2 Zeilen.
 - So weißt du vor dem Start, wofür du Gold sparst, statt in Welle 5 die halben Leben zu verlieren.

@@ -65,7 +65,7 @@ const BIOMES = {
 // ART B3.1/B3.2 (winter details, drawn by winterview.js). Sizes in tiles, line widths in px at zoom 1.
 const WINTER_ART = {
   snow: '#dfe6ee',
-  band: { color: '#8a96a3', alpha: 0.35, path: 0.1, shore: 0.15, wobble: 0.03 },
+  band: { color: '#8a96a3', alpha: 0.35, path: 0.1, wobble: 0.03 },
   tracks: { color: '#2f2b29', alpha: 0.6, width: 1.5, off: 0.18 },
   pine: { size: 0.34, color: '#2c3a3a', cap: 0.55, shadow: 'rgba(0,0,0,0.35)' },
   oreRim: 0.3,
@@ -224,8 +224,6 @@ export const THEME = {
   decor: {
     patchLight: 'rgba(127,191,154,0.02)',
     patchDark: 'rgba(0,0,0,0.045)',
-    foam: 'rgba(241,237,228,0.24)',
-    shallow: '#1b3439',
   },
   goods: {
     wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',
@@ -406,14 +404,26 @@ THEME.endlessShift = {
   snowExtra: { n: 20, size: 2, alpha: 0.32, speed: 35 },
   sign: '#d4a24c',
 };
+// ART B6.1 (Art 06.12.): soft shores – 3 land circles per edge water ↔ land (centre at `at` ±jitter along the edge,
+// Ø dia, reaching `reach` into the water – measured: Ø 0.30–0.46 on the edge read as a string of beads, big circles
+// with the centre in the land give gentle bends), a band (Ø + band.w) in mud / gravel / snow, foam or snow arcs (± spread rad,
+// px at zoom 1) on the water side, a land circle Ø `corner` on every outer water corner, a water circle Ø `cut` at
+// every land tip. Sizes in tiles. Coast: pebbles in the band (share of the circles).
+THEME.shoreArt = {
+  at: [0.17, 0.5, 0.83], jitter: 0.08, dia: [0.6, 0.8], reach: [0.06, 0.22], corner: 0.5, cut: 0, // cut 0: big circles round the land tips already (Ø 0.36 read as a dark hole)
+  band: { w: 0.14, coal: '#2a2a22', coast: '#3a3a36', mountain: '#3a3a36' },
+  snow: { color: '#8a96a3', alpha: 0.35 }, snowArc: { color: '#dfe6ee', alpha: 0.22 },
+  foam: '#f1ede4', foamA: 0.28, foamW: 1.5, spread: 0.6,
+  pebble: '#6a665b', pebbles: 0.5, pebbleR: 0.03,
+  surf: 0.1, // coast: the live surf runs this far beyond the band
+};
 // ART D2: crossbow parts – magazine box of path B.
 THEME.magazine = '#5b6068';
 // ART B2 (Art 04.12.): three features per biome at the edge of the field – coast: beach and surf, quay wall,
 // lighthouse; mountain: rock ridge, avalanche fence, peak. Sizes in tiles.
 THEME.coastArt = {
-  // QA-Spaß 04.12.: beach 0.45 tiles (L* 32) with pebbles; water by depth (shallow L* 26 → open sea L* 12),
-  // fewer wave marks on deep water – the coast line reads at zoom 0.45.
-  gravel: '#4d4a42', gravelW: 0.45, pebble: '#6a665b', pebbles: 3, pebbleR: 0.035,
+  // QA-Spaß 04.12.: water by depth (shallow L* 26 → open sea L* 12), fewer wave marks on deep water – the coast line
+  // reads at zoom 0.45. The beach is a soft shore since ART B6.1 (THEME.shoreArt).
   depth: ['#1d424b', '#18363f', '#132a33', '#0f222a'], deepMarks: 0.35, foam: '#f1ede4', foamA: [0.28, 0.14], foamGap: 0.12, foamW: 0.035,
   quay: '#5a5f66', quayW: 0.14, joint: '#1a1f1c', jointStep: 0.5, bollard: '#1a1f1c', bollardR: 0.04, bollardStep: 2,
   waveA: 0.10, waveW: 0.3,

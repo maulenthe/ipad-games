@@ -1,4 +1,5 @@
 import { drawSlopes } from './slopeview.js';
+import { drawShores } from './shoreview.js';
 import { drawTable, buildBoardLayer, plateText, BOARD_MARGIN } from './boardview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts } from './fieldart.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
@@ -1368,41 +1369,6 @@ function drawHeaps(g, map, T, f, shadow) {
   }
 }
 
-/** Shore of a water tile: a shallow strip and a foam line on every side that touches land. */
-function drawShore(g, map, col, r, T) {
-  const D = THEME.decor;
-  const x = col * T;
-  const y = r * T;
-  const land = (c, rr) => c >= 0 && rr >= 0 && c < map.cols && rr < map.rows && map.terrainAt(c, rr) !== TERRAIN.water && map.terrainAt(c, rr) !== TERRAIN.path && map.terrainAt(c, rr) !== TERRAIN.bridge;
-  const sides = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-  for (const [dx, dy] of sides) {
-    if (!land(col + dx, r + dy)) continue;
-    // Edge from (ax, ay) to (bx, by) on the land side, inward normal (nx, ny).
-    const ax = dx === 1 ? x + T : x;
-    const ay = dy === 1 ? y + T : y;
-    const bx = dx === 0 ? ax + T : ax;
-    const by = dy === 0 ? ay + T : ay;
-    const nx = -dx;
-    const ny = -dy;
-    g.fillStyle = D.shallow;
-    g.fillRect(Math.min(ax, bx + nx * T * 0.22), Math.min(ay, by + ny * T * 0.22), dx ? T * 0.22 : T, dy ? T * 0.22 : T);
-    g.strokeStyle = D.foam;
-    g.lineWidth = T * 0.045;
-    g.lineCap = 'round';
-    g.beginPath();
-    const steps = 4;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const wob = (i % 2 ? 0.07 : 0.03) * T;
-      const px = ax + (bx - ax) * t + nx * (T * 0.06 + wob);
-      const py = ay + (by - ay) * t + ny * (T * 0.06 + wob);
-      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
-    }
-    g.stroke();
-    g.lineCap = 'butt';
-  }
-}
-
 /**
  * SL-032 map 4: a bridge tile – a light deck across the river with plank gaps and brass rails on the
  * water sides. It is brighter than the ground: a bridge is part of the supply puzzle.
@@ -1470,31 +1436,37 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
-      if (!kind || unused.has(kind)) continue;
+      if (kind !== 'water' || ice) continue; // ART B3.2: ice, drawn by drawWinterStatic; other marks after the shore
       const x = col * T;
       const y = r * T;
-      const mark = kind === 'water' && winter && open ? THEME.winterArt.open.mark : (biome.terrain[kind] ?? THEME.terrain[kind])[1];
-      if (ice && kind === 'water') continue; // ART B3.2: ice, drawn by drawWinterStatic
-      if (winter && kind === 'forest') { drawPines(g, col, r, T); continue; } // ART B3.1: pines with snow caps
-      if (kind === 'water') {
-        // Calm water: two short wave strokes per tile, offset every other row.
-        g.strokeStyle = mark;
-        g.lineWidth = T * 0.04;
-        g.lineCap = 'round';
-        const off = r % 2 ? 0.25 : 0;
-        // Coast: open sea gets only a few marks (QA-Spaß 04.12.: no even grid of arcs).
-        const deep = depth && depth[r * map.cols + col] >= THEME.coastArt.depth.length - 1;
-        for (const [ox, oy] of [[0.15 + off, 0.3], [0.45 + off, 0.72]]) {
-          if (deep && tileNoise(col, r, oy > 0.5 ? 8 : 9) > THEME.coastArt.deepMarks) continue;
-          g.beginPath();
-          g.moveTo(x + ox * T, y + oy * T);
-          g.quadraticCurveTo(x + (ox + 0.1) * T, y + (oy - 0.08) * T, x + (ox + 0.2) * T, y + oy * T);
-          g.stroke();
-        }
-        g.lineCap = 'butt';
-        if (map.biome !== 'coast' && !winter) drawShore(g, map, col, r, T); // coast: beach or quay wall (biomeview.js)
-        continue;
+      const mark = winter && open ? THEME.winterArt.open.mark : (biome.terrain[kind] ?? THEME.terrain[kind])[1];
+      // Calm water: two short wave strokes per tile, offset every other row.
+      g.strokeStyle = mark;
+      g.lineWidth = T * 0.04;
+      g.lineCap = 'round';
+      const off = r % 2 ? 0.25 : 0;
+      // Coast: open sea gets only a few marks (QA-Spaß 04.12.: no even grid of arcs).
+      const deep = depth && depth[r * map.cols + col] >= THEME.coastArt.depth.length - 1;
+      for (const [ox, oy] of [[0.15 + off, 0.3], [0.45 + off, 0.72]]) {
+        if (deep && tileNoise(col, r, oy > 0.5 ? 8 : 9) > THEME.coastArt.deepMarks) continue;
+        g.beginPath();
+        g.moveTo(x + ox * T, y + oy * T);
+        g.quadraticCurveTo(x + (ox + 0.1) * T, y + (oy - 0.08) * T, x + (ox + 0.2) * T, y + oy * T);
+        g.stroke();
       }
+      g.lineCap = 'butt';
+    }
+  }
+  // ART B6.1: soft shores over the wave marks, under bridges, scree and the canopy (winter: after the ice).
+  // Land circles take the ground colour: a field keeps its own soft edge (B5.1) a little inside its tile.
+  const landColour = () => biome.ground;
+  const waterColour = (c, rr) => (depth ? THEME.coastArt.depth[depth[rr * map.cols + c] - 1] : (biome.terrain.water ?? THEME.terrain.water)[0]);
+  if (!winter) drawShores(g, map, T, { ground: biome.ground, landColour, waterColour, pebble: map.biome === 'coast' ? THEME.shoreArt.pebble : null });
+  for (let r = 0; r < map.rows; r++) {
+    for (let col = 0; col < map.cols; col++) {
+      const kind = pattern[map.terrainAt(col, r)];
+      if (!kind || unused.has(kind) || kind === 'water') continue;
+      if (winter && kind === 'forest') { drawPines(g, col, r, T); continue; } // ART B3.1: pines with snow caps
       if (kind === 'bridge') {
         drawBridge(g, map, col, r, T);
         continue;
@@ -1516,7 +1488,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   for (let r = 0; r <= map.rows; r++) { g.moveTo(0, r * T); g.lineTo(W, r * T); }
   g.stroke();
   drawBiomeStatic(g, map, T); // ART B2: beach, quay, lighthouse / ridge, fences, peak
-  if (winter) drawWinterStatic(g, map, T, biome.ground, open); // ART B3.2: ice with cracks, snow and a shore band
+  if (winter) drawWinterStatic(g, map, T, biome.ground, open, { landColour, waterColour }); // ART B3.2 + B6.1: ice, soft snow shore
 
   // Paths: every drawn polyline once (a branch ends at its junction), piers over water get posts.
   const line = (pts, w, color, dash) => {
