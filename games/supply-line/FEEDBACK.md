@@ -7,6 +7,7 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+- [ ] [NORMAL] (QA-Spaß, 2026-12-06) **Eisgang: Entscheidungskarte nach dem Eisbruch (v0.187.0) und Sieg-Fahrt (v0.186.0): Note 7/10.** Gespielt: Eisgang Normal, Englisch und Deutsch, 1180 × 820 Touch, Bot-Stand `ICE_E` bis Welle 6 (nur übers Eis, 51 Gold), Welle 7 bis 10 per Touch. Keine Konsolenfehler, keine abgeschnittenen Texte. **Trägt:** Die Karte kommt genau im richtigen Moment, beide Wege mit meinen Zahlen („7 Depots · 280 Gold – dir fehlen 51“, „Gold 229 → 285“, „Erz fehlt dann ganz“). Der Brücken-Weg setzt das erste Depot zur Vorschau, die Marken führen über die Südbrücke, nach 7 Depots ist das Ufer wieder im Netz, der dritte Stern bleibt (9/9). Aufgeben mit zwei Tipps ist sicher. Die Sieg-Fahrt („Next: Glacier ›“ → Feldzug „New front“, Lieferung vorgewählt) ist schön und klar. **Trägt nicht:** Die Karte zeigt nur, was ich verliere, nicht was das kostet: Nach dem Brücken-Weg hatte ich kein Gold für Türme und fiel in Welle 8–10 von 18 auf 8 ♥. Beim Aufgeben steht „Erz fehlt dann ganz“, aber nicht, welche Türme dann leer laufen. Die Karte nennt auch das zweite Erzfeld an der Nordbrücke nicht. **Idee:** Auf beiden Seiten eine Zeile mit der Folge für die Abwehr: links „Welle 8: 28 Läufer, Boss – danach 0 Gold für Türme“, rechts „Ohne Erz: 2 Mörser, 2 Flak ohne Munition · Erz gibt es noch an der Nordbrücke“.
 
 
 ## Übernommen
