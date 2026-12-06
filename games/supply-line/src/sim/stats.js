@@ -52,6 +52,7 @@ export function newStats() {
     history: [], // per finished (or lost) wave: { wave, lives, gold, leaked, time, earned, delivered, kills, towerTime, readyTime, top }
     waveKills: {}, // tower id -> kills in the running wave (SL-024: best tower of the wave)
     waveDry: {}, // tower id -> seconds without ammo or network in the running wave (Engpass: which tower)
+    etch: { foes: 0, dmg: 0, kills: 0 }, // probe „Säure frisst Panzer“: etched armour, extra damage of other towers, falls
   };
 }
 
@@ -406,6 +407,9 @@ export function summarize(state) {
     tip,
     tip2,
     tipKind,
+    // QA 06.12.: on a map with `acidEtch` the end screen names what the acid opened (null without an etched enemy).
+    etch: CONFIG.maps[state.mapId]?.acidEtch && s.etch.foes > 0
+      ? { foes: s.etch.foes, dmg: Math.round(s.etch.dmg), kills: s.etch.kills, armor: CONFIG.combat.etchArmor } : null,
   };
 }
 

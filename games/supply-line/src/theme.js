@@ -270,7 +270,7 @@ export const THEME = {
   fx: {
     bolt: '#ffd36b', spark: '#ffd36b', gear: '#d4a24c', gearRim: '#7a5a22', impact: '#f08a3c', splinter: '#5b6068',
     scorch: '#000000', shell: '#1a1a1a', shellRim: '#c8743c', steam: '#f1ede4',
-    flames: ['#ffd36b', '#f08a3c', '#e5604f'], acid: '#b5cf3c', arc: '#e6f0ff', netZap: '#a27bc9',
+    flames: ['#ffd36b', '#f08a3c', '#e5604f'], acid: '#b5cf3c', acidInk: '#1f2a12', arc: '#e6f0ff', netZap: '#a27bc9',
     // ART B3.5 Luftkampf: olive burst ring (= blast radius), dark burst puff, gold tracer and muzzle flash
     flakRing: '#9aa35e', flakPuff: '#3a3a36', tracer: '#ffd36b', muzzle: '#ffd36b',
   },

@@ -65,3 +65,28 @@ test('QA 06.12.: armoured enemies lie above the runners, the etched ring above a
   const ring = body.indexOf('drawEtched(');
   assert.ok(plain > 0 && armoured > plain && ring > armoured);
 });
+
+test('QA 06.12.: the stats count etched armour, the extra damage of other towers and the falls', async () => {
+  const { summarize } = await import('../src/sim/stats.js');
+  const s = createState(1, 'salzkueste', 'normal', 'campaign');
+  spawnEnemy(s, 'beetle', 1, 3);
+  spawnEnemy(s, 'runner', 1, 3);
+  const [beetle, runner] = s.enemies;
+  beetle.corrosion = etched;
+  runner.corrosion = etched;
+  const bow = { id: 99, type: 'crossbow', x: 0, y: 0, w: 1, h: 1, ups: [0, 0] };
+  const sprayer = { id: 98, type: 'acidSprayer', x: 0, y: 0, w: 1, h: 1, ups: [0, 0] };
+  const bolt = CONFIG.buildings.crossbow.tower.damage;
+  damageEnemy(s, beetle, bolt, bow);
+  damageEnemy(s, runner, bolt, bow); // a runner has no armour: nothing to open
+  assert.equal(s.stats.etch.foes, 1);
+  assert.ok(Math.abs(s.stats.etch.dmg - CONFIG.combat.etchArmor) < 0.5, `extra ${s.stats.etch.dmg}`);
+  const before = s.stats.etch.dmg;
+  damageEnemy(s, beetle, bolt, sprayer); // the sprayer's own hits do not count
+  assert.equal(s.stats.etch.dmg, before);
+  damageEnemy(s, beetle, beetle.hp + 99, bow);
+  assert.equal(s.stats.etch.kills, 1);
+  const m = summarize(s);
+  assert.deepEqual([m.etch.foes, m.etch.kills, m.etch.armor], [1, 1, CONFIG.combat.etchArmor]);
+  assert.equal(summarize(createState(1, 'hafenfestung', 'normal', 'campaign')).etch, null, 'no line without the probe');
+});

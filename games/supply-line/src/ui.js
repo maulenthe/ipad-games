@@ -2775,6 +2775,10 @@ export function createUI(root, handlers) {
       bestLine = el('p', { class: 'end-best' }, el('span', {}, t('Bester Turm ')), el('b', {}, t('{name}: {n} Gegner', { name: m.best.name, n: fmt(m.best.kills) })),
         ups ? el('span', {}, ` (${ups})`) : '');
     }
+    // QA 06.12. (Probe „Säure frisst Panzer“): the acid's work for the other towers – it never shows in the kills.
+    const etchLine = m.etch ? el('p', { class: 'end-best end-etch' }, el('span', {}, t('Säure öffnete ')),
+      el('b', {}, t('{n} Panzer (−{a})', { n: fmt(m.etch.foes), a: m.etch.armor })),
+      el('span', {}, t(' · +{d} Schaden der anderen Türme · {k} davon besiegt', { d: fmt(m.etch.dmg), k: fmt(m.etch.kills) }))) : '';
     const spendBar = el('div', { class: 'stack' }, ...m.spent.filter((x) => x.share > 0)
       .map((x) => el('i', { class: x.key, style: `width:${x.share}%` })));
     const spendLegend = el('div', { class: 'legend' }, ...m.spent.map((x) =>
@@ -2869,7 +2873,7 @@ export function createUI(root, handlers) {
       el('div', { class: 'end-cols' },
         // QA 2026-11-30: the lives chart sits in the left column, so the buttons never cover it.
         // Clean-Pass (QA 2026-12-03): one tower type – its row repeats the tile „Besiegte Gegner“; „Bester Turm“ stays.
-        el('section', {}, ...(m.towers.length === 1 ? [] : [el('h3', {}, t('Besiegt von')), ...towerRows]), bestLine ?? '',
+        el('section', {}, ...(m.towers.length === 1 ? [] : [el('h3', {}, t('Besiegt von')), ...towerRows]), bestLine ?? '', etchLine,
           el('h3', {}, t('Leben nach jeder Welle')),
           livesChart(m.history, Math.max(opts.total, m.wave), m.startLives, opts.waves, m.won)),
         el('section', {},

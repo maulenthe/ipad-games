@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.197.0',
+  version: '0.198.0',
 };
 
 export const CONFIG = {
@@ -120,7 +120,8 @@ export const CONFIG = {
       acid: { parts: 8, from: 0.05, to: 0.09, alpha: 0.6 },
       tesla: { segs: 5, jitter: 0.08, width: 2, glow: 5, glowAlpha: 0.2, orb: 0.1, orbTime: 0.08, hop: 0.04 },
       status: { flame: 0.1, flicker: 6, bubble: 0.025, rise: 0.8, stunR: 0.25, stunTurn: 0.6, max: 2,
-        etch: { parts: 3, gap: 0.42, ring: 1.3, width: 0.045, turn: 0.6 } }, // probe „Säure frisst Panzer“: broken acid ring
+        etch: { parts: 3, gap: 0.42, ring: 1.3, width: 0.045, turn: 0.6, // probe „Säure frisst Panzer“: broken acid ring
+          tag: { font: 0.24, minPx: 11, dx: 1.05, dy: 1.3, pad: 0.35 } } }, // QA 06.12.: „−3“ tag (font × tile, min screen px, offset × radius)
       // ART B3.5 Luftkampf (tiles, s): the flak shell flies `flight` of the shot time with a tracer; the burst shows a
       // ring of the blast radius, a dark puff (at most maxPuffs, none from `crowd` flyers on) and 4 sparks.
       // Shot flyers fall onto their shadow (shrink to 0.6) before they die; the air ship turns 90° and sinks.

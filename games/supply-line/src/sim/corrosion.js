@@ -41,3 +41,15 @@ export function etchPierce(state, e) {
   if (!(e.corrosion?.remaining > 0) || !CONFIG.maps[state.mapId]?.acidEtch) return 0;
   return CONFIG.combat.etchArmor;
 }
+
+/**
+ * QA 06.12. (Probe „Säure frisst Panzer“): the end screen names what the acid opened. `extra` = damage of this hit
+ * above the same hit without etching. The first hit with extra damage counts the enemy as etched (e.etched);
+ * the extra damage counts for the other towers only (the sprayer's own pulses are its kills already).
+ */
+export function recordEtch(state, e, extra, src) {
+  if (!(extra > 1e-9)) return;
+  const s = (state.stats.etch ??= { foes: 0, dmg: 0, kills: 0 }); // old saves: ensureStats fills it on load
+  if (!e.etched) { e.etched = true; s.foes += 1; }
+  if (src && !CONFIG.buildings[src.type]?.tower?.acidDps) s.dmg += extra;
+}

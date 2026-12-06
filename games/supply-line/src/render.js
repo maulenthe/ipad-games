@@ -2671,6 +2671,10 @@ export function createRenderer(canvas) {
         if (e.hp <= 0 || !(e.corrosion?.remaining > 0) || !CONFIG.enemies[e.type].armor) continue;
         drawEtched(e.x * T, e.y * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T, time + e.id);
       }
+      for (const e of state.enemies) { // QA 06.12.: the tag „−3“ says what the ring means (one font set for all)
+        if (e.hp <= 0 || !(e.corrosion?.remaining > 0) || !CONFIG.enemies[e.type].armor) continue;
+        etchTag(e.x * T, e.y * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T);
+      }
     }
   }
 
@@ -2768,6 +2772,24 @@ export function createRenderer(canvas) {
       ctx.beginPath(); ctx.arc(x, y, r * E.ring, a, a + step * (1 - E.gap)); ctx.stroke();
     }
     ctx.lineCap = 'butt';
+  }
+
+  /** QA 06.12. (Probe „Säure frisst Panzer“): a small acid tag „−3“ (armour lost) upper right of the etched enemy. */
+  function etchTag(x, y, r, T) {
+    const G = A.fx.status.etch.tag;
+    const fs = Math.max(T * G.font, G.minPx / zoomNow);
+    const text = `−${CONFIG.combat.etchArmor}`;
+    ctx.font = `800 ${Math.round(fs)}px ${THEME.font}`;
+    const w = ctx.measureText(text).width + fs * G.pad * 2;
+    const h = fs * 1.25;
+    const tx = x + r * G.dx;
+    const ty = y - r * G.dy;
+    ctx.fillStyle = THEME.fx.acid;
+    ctx.beginPath(); ctx.roundRect(tx - w / 2, ty - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = THEME.fx.acidInk;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, tx, ty + fs * 0.05);
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
   }
 
   /** SL-026: { p (0..1), path, tier } while a tower's upgrade animation runs, else null. */

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.198.0 – 2026-12-06 · Du siehst, was die Säure öffnet (Probe Salzküste)
+- **Am geätzten Panzerkäfer steht jetzt ein grünes Schild „−3“.** Es zeigt: Dieser Gegner hat 3 Panzerung weniger, solange die Säure wirkt. Jeder Turm trifft ihn jetzt härter.
+- **Das Endfenster zählt die Arbeit der Säure:** „Säure öffnete 38 Panzer (−3) · +475 Schaden der anderen Türme · 38 davon besiegt“. Diese Käfer fielen bisher nur der Armbrust zu.
+- Nur auf der Salzküste (Probe „Säure frisst Panzer“). Die Balance bleibt gleich.
+
 ## v0.197.0 – 2026-12-06 · Dauerforschung spürst du
 - **Jede Stufe der Dauerforschung bringt jetzt 10 % statt 5 %** (Förderung, Umschlag, Turmschaden im Endlos). Eine Stufe ist ein Schritt, den du in der nächsten Welle merkst.
 - **Dafür steigt der Preis je Stufe stärker:** 120 → 192 → 307 FP statt 120 → 162 → 219 FP.
