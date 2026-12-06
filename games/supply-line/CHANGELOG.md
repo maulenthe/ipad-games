@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.201.0 – 2026-12-06 · Die ★-Frage nennt ihren Preis (Probe Frostsee)
+- **Unter der Frage „Luft-Welle: ★ Flakwerk?“ steht jetzt, was ★ an den Türmen ändert:** zum Beispiel „Mit ★: Flak leer 1 → 0 · Preis: keiner“.
+- **Wird ein anderer Turm durch ★ leer, steht er rot dabei:** zum Beispiel „Mörser leer 0 → 2“. So wägst du Luft gegen Boden ab.
+- Als „leer“ zählt ein Turm, der im Probelauf 20 Sekunden oder länger keine Munition hat.
+
 ## v0.200.0 – 2026-12-06 · Die ★-Frage rechnet vor (Probe Frostsee)
 - **Die Frage „Luft-Welle: ★ Flakwerk?“ in der Wellen-Vorschau zeigt jetzt beide Wege mit Zahlen:** zum Beispiel „Bis Welle 9: ohne ★ 2 ♥ · mit ★ 16 ♥“. Das Spiel spielt dazu beide Wahlen vorher durch.
 - **Die Frage kommt jetzt eine Welle früher, wenn das nötig ist:** Vor einer Boden-Welle mit einer großen Luft-Welle danach fragt sie „Welle 14 ist eine Luft-Welle: ★ Flakwerk schon jetzt?“. Das Flakwerk braucht Zeit, bis die Flak voll ist.

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
-import { steerAhead, steerHorizon, steerTrialRun } from '../src/sim/steertrial.js';
+import { steerAhead, steerHorizon, steerTrialRun, steerCost } from '../src/sim/steertrial.js';
 import { playBot } from './helpers.js';
 import { FLAK_F, FLAK_F_NOSTEER } from './bots-frost.js';
 import { CROSSBOWS_K } from './bots-kupfer.js';
@@ -30,6 +30,22 @@ test('before air wave 8 without ★: the trial shows how many lives ★ on the f
   assert.equal(r.until, 9, 'the trial plays two waves');
   assert.ok(r.without <= 5, `as it stands ${r.without} ♥`);
   assert.ok(r.gain >= 10, `★ saves ${r.gain} ♥`);
+  // QA-Spaß 06.12.: the price of ★ – the flak gets full, no other tower stands empty for it.
+  assert.deepEqual(r.relief.map((x) => [x.type, x.from, x.to]), [['flak', 1, 0]]);
+  assert.deepEqual(r.price, []);
+});
+
+test('the price of ★: towers that stand empty only with ★ (and the ones it fills)', () => {
+  const g = (type, n, of) => ({ type, n, of });
+  const c = steerCost([g('flak', 3, 3), g('mortar', 0, 2), g('crossbow', 1, 6)], [g('flak', 1, 3), g('mortar', 2, 2), g('crossbow', 1, 6)]);
+  assert.deepEqual(c.relief, [{ type: 'flak', from: 3, to: 1, of: 3 }]);
+  assert.deepEqual(c.price, [{ type: 'mortar', from: 0, to: 2, of: 2 }]);
+  // A ★ for the foundry before ground wave 13 (FLAK_F) leaves the flak empty: price, no gain – no question.
+  const s = buildPhase(FLAK_F, 11);
+  const r = steerTrialRun(s);
+  assert.equal(s.buildings.find((b) => b.id === r.id).type, 'foundry');
+  assert.ok(r.price.some((x) => x.type === 'flak' && x.to > x.from), JSON.stringify(r.price));
+  assert.ok(r.gain <= 0);
 });
 
 test('no flak tower yet: ★ changes nothing, so the preview does not ask', () => {

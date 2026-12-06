@@ -53,7 +53,7 @@ export function steerTrialStart(state, hint) {
   if (!without || !withIt) return null;
   const wave = steerHorizon(state, hint);
   const cap = (CONFIG.forecast.maxTicks + Math.ceil(CONFIG.waves.buildSeconds / DT)) * (wave - state.wave);
-  return { hint, wave, copies: [without, withIt], ticks: [0, 0], cap, done: false, failed: false };
+  return { hint, wave, from: state.wave, copies: [without, withIt], ticks: [0, 0], cap, done: false, failed: false };
 }
 
 /** True when copy s has played wave `wave` to its end (or the match is over). */
@@ -76,13 +76,56 @@ export function steerTrialStep(job, n) {
 const livesOf = (s) => (s.phase === 'lost' ? 0 : s.lives);
 
 /**
- * { id, wave (the hint's), until (last wave played), without, with, gain } – ♥ after `until` as it stands and with
- * the ★ of the hint – or null while it runs or when it failed.
+ * QA-Spaß 06.12. (Frostsee, „die Zeile nennt auch den Preis von ★“): towers of copy s that stood empty for at least
+ * `steerTrial.drySeconds` in one of the waves after `from` up to `until` (wave reports + the running wave), by type:
+ * [{ type, n, of }] (of = all towers of that type), largest n first.
+ */
+export function dryByType(s, from, until) {
+  const secs = new Map();
+  const take = (id, t) => secs.set(Number(id), Math.max(secs.get(Number(id)) ?? 0, t));
+  for (const e of s.stats?.history ?? []) {
+    if (e.wave > from && e.wave <= until) for (const d of e.dry?.list ?? []) take(d.id, d.secs);
+  }
+  for (const [id, t] of Object.entries(s.stats?.waveDry ?? {})) take(id, t);
+  const by = new Map();
+  for (const b of s.buildings) {
+    if (!CONFIG.buildings[b.type]?.tower) continue;
+    const g = by.get(b.type) ?? { type: b.type, n: 0, of: 0 };
+    g.of++;
+    if ((secs.get(b.id) ?? 0) >= CONFIG.steerTrial.drySeconds) g.n++;
+    by.set(b.type, g);
+  }
+  return [...by.values()].sort((a, b) => b.n - a.n || a.type.localeCompare(b.type));
+}
+
+/**
+ * What the ★ changes at the towers: { relief: [{ type, from, to, of }] (fewer empty with ★), price: [same] (more empty
+ * with ★) } from the dry groups of both copies.
+ */
+export function steerCost(without, withIt) {
+  const relief = [];
+  const price = [];
+  const types = new Set([...without, ...withIt].map((g) => g.type));
+  for (const type of types) {
+    const a = without.find((g) => g.type === type) ?? { n: 0, of: 0 };
+    const b = withIt.find((g) => g.type === type) ?? { n: 0, of: 0 };
+    const row = { type, from: a.n, to: b.n, of: Math.max(a.of, b.of) };
+    if (b.n < a.n) relief.push(row);
+    else if (b.n > a.n) price.push(row);
+  }
+  const big = (x, y) => Math.abs(y.to - y.from) - Math.abs(x.to - x.from) || x.type.localeCompare(y.type);
+  return { relief: relief.sort(big), price: price.sort(big) };
+}
+
+/**
+ * { id, wave (the hint's), until (last wave played), without, with, gain, relief, price } – ♥ after `until` as it
+ * stands and with the ★ of the hint, and the empty towers it changes (steerCost) – or null while it runs or failed.
  */
 export function steerTrialResult(job) {
   if (!job?.done || job.failed) return null;
   const [a, b] = job.copies.map(livesOf);
-  return { id: job.hint.id, wave: job.hint.wave, until: job.wave, without: a, with: b, gain: b - a };
+  const [da, db] = job.copies.map((s) => dryByType(s, job.from, job.wave));
+  return { id: job.hint.id, wave: job.hint.wave, until: job.wave, without: a, with: b, gain: b - a, ...steerCost(da, db) };
 }
 
 /** Runs the trial in one go (tests, tools). */

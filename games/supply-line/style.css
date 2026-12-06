@@ -1336,6 +1336,7 @@ textarea {
 /* QA-Spaß 06.12. (Frostsee): „Luft-Welle: ★ Flakwerk?“ – the ★ question right under the head, in brass. */
 .preview .chip.supply.go.steer { border-top: none; padding-top: 2px; }
 .preview .chip.supply.go.steer b { color: var(--brass); }
+.preview .chip.supply.go.steer small.steer-cost.warn { color: var(--warn); } /* QA 06.12.: the price of ★ */
 .build-btn.locked .blim { display: none; }
 /* QA 2026-12-02: supply forecast – demand against the chain, then the one step. */
 .chip.supply small.need { color: var(--text); font-weight: 600; }

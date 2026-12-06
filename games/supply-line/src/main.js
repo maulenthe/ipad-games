@@ -1255,7 +1255,18 @@ function steerPreview(st) {
   let text;
   if (n === st.wave + 1) text = h.air ? t('Luft-Welle: ★ {name}?', { name }) : t('Boden-Welle: ★ {name}?', { name });
   else text = h.air ? t('Welle {n} ist eine Luft-Welle: ★ {name} schon jetzt?', { n, name }) : t('Welle {n} ist eine Boden-Welle: ★ {name} schon jetzt?', { n, name });
-  return { id: h.id, rivals: h.rivals, text, note: t('Bis Welle {n}: ohne ★ {a} ♥ · mit ★ {b} ♥', { n: r.until, a: r.without, b: r.with }) };
+  return { id: h.id, rivals: h.rivals, text, note: t('Bis Welle {n}: ohne ★ {a} ♥ · mit ★ {b} ♥', { n: r.until, a: r.without, b: r.with }), ...steerCostLine(r) };
+}
+
+/**
+ * QA-Spaß 06.12. (Frostsee, „die Zeile nennt auch den Preis von ★“): which towers ★ fills and which it leaves empty,
+ * from the trial (steertrial.js steerCost). { cost: „Mit ★: Flak leer 1 → 0 · Mörser leer 0 → 2“, price: bool }.
+ */
+function steerCostLine(r) {
+  const row = (x) => t('{name} leer {a} → {b}', { name: def(x.type).name, a: x.from, b: x.to });
+  const parts = [...r.relief.map(row), ...r.price.map(row)];
+  if (!r.price.length) parts.push(t('Preis: keiner'));
+  return { cost: t('Mit ★: {list}', { list: parts.join(' · ') }), price: r.price.length > 0 };
 }
 
 // CEO 06.12. (Frostsee W8): trial of the ★ question – both choices on copies up to steerHorizon, stepped in slices

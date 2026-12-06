@@ -3316,7 +3316,7 @@ export function createUI(root, handlers) {
       const extra = [detailChip, strChip, coverAct ? null : coverChip].filter(Boolean);
       // QA-Spaß 06.12. (Frostsee, Probe Werk-Vorrang): „Luft-Welle: ★ Flakwerk?“ – one tap gives the works ★.
       const steerChip = steer ? el('button', { class: 'chip supply go steer', 'aria-label': steer.text, onclick: () => handlers.onSteer?.(steer.id, steer.rivals) },
-        el('b', {}, steer.text), el('span', { class: 'sgo' }, t('★ geben')), ...(steer.note ? [el('small', {}, steer.note)] : [])) : null;
+        el('b', {}, steer.text), el('span', { class: 'sgo' }, t('★ geben')), ...(steer.note ? [el('small', {}, steer.note)] : []), ...(steer.cost ? [el('small', { class: `steer-cost${steer.price ? ' warn' : ''}` }, steer.cost)] : [])) : null;
       preview.replaceChildren(head, ...(steerChip ? [steerChip] : []),
         // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.
         // QA 2026-12-02: the badge sits in the name cell, so the front counts keep their columns.

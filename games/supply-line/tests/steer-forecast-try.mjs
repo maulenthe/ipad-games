@@ -9,5 +9,5 @@ for (const w of waves.split(',').map(Number)) {
   const h = steerAhead(s);
   const r = h && steerTrialRun(s, h);
   const name = h && s.buildings.find((b) => b.id === h.id).type;
-  console.log(`after W${s.wave} ${s.lives}♥`, h ? `ask W${h.wave} ★${name}` : 'no question', r ? `without ${r.without} with ${r.with}` : '');
+  console.log(`after W${s.wave} ${s.lives}♥`, h ? `ask W${h.wave} ★${name}` : 'no question', r ? `without ${r.without} with ${r.with} relief ${JSON.stringify(r.relief)} price ${JSON.stringify(r.price)}` : '');
 }
