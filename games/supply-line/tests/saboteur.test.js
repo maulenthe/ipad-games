@@ -87,17 +87,17 @@ test('Gesperrte Verbindungen sind kein Ziel; ohne Netz am Pfad läuft er wie ein
   assert.ok(!next || next.link.key !== aim.link.key);
 });
 
-test('Saboteure auf Karte 9 (Probe), 13 (Gletscher, ab Welle 7) und 14 (Nordlager, ab Welle 9); Merkmal und Hinweis nennen die Sekunden', () => {
+test('Saboteure auf Karte 9 (Probe), 13 (Gletscher, ab Welle 7), 14 (Nordlager) und 15 (Polarnacht, ab Welle 9); Merkmal und Hinweis nennen die Sekunden', () => {
   const ctx = (mapId) => ({ mapId, rules: 'campaign' });
   for (const id of Object.keys(CONFIG.maps)) {
     const has = Array.from({ length: 16 }, (_, i) => waveGroups(i + 1, ctx(id))).flat().some((g) => g.type === 'saboteur');
-    assert.equal(has, ['vorposten', 'gletscher', 'nordlager'].includes(id), id);
+    assert.equal(has, ['vorposten', 'gletscher', 'nordlager', 'polarnacht'].includes(id), id);
   }
   assert.ok(!waveGroups(6, ctx('vorposten')).some((g) => g.type === 'saboteur'));
   assert.ok(waveGroups(7, ctx('vorposten')).some((g) => g.type === 'saboteur'));
   assert.match(CONFIG.enemies.saboteur.hint, new RegExp(`für ${S.cut} s`));
   assert.ok(enemyTraits('saboteur').includes(CONFIG.preview.trait.cut));
-  for (const id of ['vorposten', 'gletscher', 'nordlager']) {
+  for (const id of ['vorposten', 'gletscher', 'nordlager', 'polarnacht']) {
     assert.ok(!waveGroups(6, ctx(id)).some((g) => g.type === 'saboteur'), id);
     const learn = CONFIG.maps[id].campaign.learn.find((l) => l.id === 'saboteur');
     assert.match(learn.text, new RegExp(`für ${S.cut} s`), id);

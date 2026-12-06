@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.190.0 – 2026-12-06 · Polarnacht: Saboteure im Finale
+- **Das Finale prüft jetzt auch das Netz.** Auf der Polarnacht kommen ab Welle 9 Saboteure – direkt nach dem Eisbruch. Der Vorposten liegt zwischen zwei Gassen. Jede Kette zu ihm kreuzt den Südpfad. Ein Saboteur kappt die erste Verbindung über den Pfad für 50 s.
+- **Die Antwort: zwei Wege über den Südpfad.** Verbinde das Eis-Depot und das Brücken-Depot am Ufer (zwei Depots). Ist ein Weg gekappt, trägt der andere, und die Mörser im Süden bleiben voll.
+- **Eine Lernkarte kommt nach Welle 8:** „Saboteure am Südpfad“. Die Wellen-Vorschau zeigt wie gewohnt, welche Verbindung die Saboteure zuerst angreifen.
+- Gemessen: Mit zwei Wegen 25 · 15 · 5 ♥ (Leicht · Normal · Eisern), wie bisher. Mit nur einem Weg verloren in Welle 13 (Normal) und Welle 11 (Eisern). Die Gegner haben dafür etwas weniger Leben (Faktor 0,82 → 0,78).
+
 ## v0.189.0 – 2026-12-06 · Probe: Frost und Werk-Vorrang (Frostsee)
 - **Auf dem Frostsee ist Eisen jetzt knapp.** Im Frost braucht die Schmelze 2,5-mal so lange. Das Eisen reicht nicht für Gießerei und Flakwerk zugleich. Bisher bekam das Werk, das du zuerst gebaut hast, das Eisen zuerst – meist die Gießerei. Dann blieb die Flak in den großen Luft-Wellen leer.
 - **Neu: ★ Vorrang für Werke.** Tippe ein Werk an und gib ihm Vorrang. Es bekommt seine Güter vor den anderen Werken. Vor einer Luft-Welle gibst du dem Flakwerk Vorrang, vor einer Boden-Welle der Gießerei. Die Wellen-Vorschau zeigt, was kommt. Ein ★ auf der Karte zeigt das Werk mit Vorrang.

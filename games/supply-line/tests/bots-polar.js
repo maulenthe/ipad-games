@@ -21,6 +21,9 @@ const SOUTH_LINK = [['depot', 21, 18], ['depot', 21, 16]];
 const BRIDGE = [['depot', 24, 10], ['depot', 27, 10], ['depot', 27, 13]];
 // The south network joins the bridge too: grenades and shrapnel for the south front after the thaw.
 const BRIDGE_S = [['depot', 27, 16], ['depot', 24, 16]];
+// Saboteurs (06.12.): two depots on the south shore join the ice depot (21,13) to the bridge depot (27,13). Then the
+// south bank has two crossings over the south path (21,13–21,16 and 27,13–27,16): a cut one does not cut it off.
+const SHORE = [['depot', 23, 14], ['depot', 26, 14]];
 const FAST = [['upgrade', 18, 8, 1], ['upgrade', 22, 8, 1], ['upgrade', 21, 22, 1], ['upgrade', 20, 18, 1]];
 // Luftweg (05.12.): flyers and airships follow the fjord from the west and turn to the north gate at the east edge.
 // The flak stands at the shores: on the north bank beside the smelter, on the south bank at the ice depot.
@@ -35,11 +38,14 @@ const LATE_SHORE = [['depot', 24, 10], ...LATE.filter((o) => o[0] !== 'flak'), [
 
 // Naive: only the ice – after wave 8 the ore is gone for the HQ and the mortars and flak run dry.
 export const ICE_P = [...OPEN_N, ...OPEN_S, ...ICE_B, ...FAST, ...SOUTH_LINK, ...FLAK, ...MORE_A, ...LAB, ...LATE_SHORE];
-// Main bot: over the ice first, the bridge before the thaw, both banks on one network over it.
-export const BRIDGE_P = [...OPEN_N, ...OPEN_S, ...ICE_B, ...FAST, ...SOUTH_LINK, ...FLAK, ...BRIDGE, ...BRIDGE_S, ...MORE_A,
-  ...LAB, ...LATE];
+// Main bot: over the ice first, the bridge before the thaw, both banks on one network over it, two crossings over the
+// south path against the saboteurs.
+export const BRIDGE_P = [...OPEN_N, ...OPEN_S, ...ICE_B, ...FAST, ...SOUTH_LINK, ...FLAK, ...BRIDGE, ...SHORE, ...BRIDGE_S,
+  ...MORE_A, ...LAB, ...LATE];
+// The bridge plan with one crossing only: the saboteurs cut the south bank off (loses W13 on Normal).
+export const SINGLE_P = BRIDGE_P.filter((o) => !SHORE.includes(o));
 // The old corner: the bridge plan with the flak in the lanes, as before the Luftweg – the air passes it on the fjord.
-export const CORNER_P = [...OPEN_N, ...OPEN_S, ...ICE_B, ...FAST, ...SOUTH_LINK, ...FLAK_LANES, ...BRIDGE, ...BRIDGE_S, ...MORE_A,
+export const CORNER_P = [...OPEN_N, ...OPEN_S, ...ICE_B, ...FAST, ...SOUTH_LINK, ...FLAK_LANES, ...BRIDGE, ...SHORE, ...BRIDGE_S, ...MORE_A,
   ...LAB, ['mortar', 22, 17], ['flak', 15, 6], ['mortar', 14, 6], ['crossbow', 19, 22], ['flak', 19, 16],
   ['upgrade', 23, 10, 1], ['upgrade', 22, 17, 1], ['mortar', 23, 18], ['crossbow', 18, 3]];
 // Each bank alone: a depot chain west of the Vorposten to the small coal field – the south bank makes its own iron, the

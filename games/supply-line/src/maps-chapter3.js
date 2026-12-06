@@ -322,8 +322,10 @@ export const CHAPTER_3 = {
   // Map 15, finale of chapter III: no new rule – two fronts (map 5, map 10) on both banks of a frozen fjord (map 12).
   // The HQ stands on the north bank with wood and coal, a Vorposten (map 9) on the south bank with wood; the ore lies
   // only on the south shore. Until wave 8 two depots reach it over the ice; then only the bridge east of the HQ leads
-  // over. Bots (tests/bots-polar.js): a chain over the bridge before the thaw keeps one network and wins (14 lives);
+  // over. Bots (tests/bots-polar.js): a chain over the bridge before the thaw keeps one network and wins (15 lives);
   // ice only, or each bank alone (the small coal field in the far south-west), loses after the thaw (wave 12).
+  // From wave 9 saboteurs (map 9, 13, 14) cut the first link over the south path: the bridge chain needs a second
+  // crossing (06.12.).
   // The inner lanes (rows 9 and 15) run along the fjord: a mortar on the north shore reaches both fronts.
   polarnacht: {
     name: 'Polarnacht',
@@ -369,19 +371,26 @@ export const CHAPTER_3 = {
     },
     wonTip: 'Die Polarnacht ist vorbei. Beide Ufer halten – Kapitel III ist gewonnen.',
     campaign: {
-      hp: 0.82, // Luftweg 05.12.: 0.86 → 0.82 (the flak at the shores costs a second iron way; main bot 11 → 15 ♥)
+      // Luftweg 05.12.: 0.86 → 0.82 (the flak at the shores costs a second iron way; main bot 11 → 15 ♥). Saboteurs
+      // 06.12.: 0.82 → 0.78 (two crossings cost two depots; main bot stays 25 · 15 · 5 ♥).
+      hp: 0.78,
       startTech: ['chainB', 'chainF'],
       // Ground groups split over both fronts (waves.js routeOf); the air takes the Luftweg over the fjord. Beetles need
       // mortars (iron), flyers and airships the flak (iron and gas). Luftweg 05.12.: the air takes the short way, so
       // fewer flyers and airships (W3 6 → 2, W7 10 → 3, W11 16 → 8, W12 6 → 3, W13 16 → 8, W14 5 → 3, W15 6 → 3), and
       // the first airships come in W12, not W10: after the thaw the flakworks needs the bridge for its iron.
+      // Saboteurs (06.12., net enemy of map 9, CEO-Ja): from wave 9, after the thaw. The south bank lies between two
+      // lanes, so every chain to it crosses the south path; the saboteurs cut the first crossing they meet. One crossing
+      // loses W13 (Normal), two crossings joined at the shore hold without a lost life (tests/bots-polar.js).
       waves: [
         1, 2, { wave: 3, add: [['flyer', 2, 0.6, 6]] }, 4, { wave: 5, add: [['beetle', 4, 2.4, 10]] }, 6,
-        { wave: 7, add: [['flyer', 3, 0.5, 6], ['beetle', 4, 2.4, 8]] }, 8, { wave: 9, add: [['beetle', 6, 2.2, 8]] },
-        10, { wave: 11, add: [['flyer', 8, 0.3, 4], ['beetle', 6, 2, 10]] },
-        { wave: 12, add: [['airship', 3, 3, 8]] }, { wave: 13, add: [['beetle', 8, 2, 8], ['flyer', 8, 0.3, 14]] },
+        { wave: 7, add: [['flyer', 3, 0.5, 6], ['beetle', 4, 2.4, 8]] }, 8,
+        { wave: 9, add: [['beetle', 6, 2.2, 8], ['saboteur', 1, 2.5, 4]] },
+        10, { wave: 11, add: [['flyer', 8, 0.3, 4], ['beetle', 6, 2, 10], ['saboteur', 2, 2.5, 4]] },
+        { wave: 12, add: [['airship', 3, 3, 8]] },
+        { wave: 13, add: [['beetle', 8, 2, 8], ['flyer', 8, 0.3, 14], ['saboteur', 3, 2.2, 4]] },
         { wave: 14, add: [['airship', 3, 3, 10], ['beetle', 8, 2, 12]] },
-        { wave: 15, add: [['colossus', 2, 10, 20], ['airship', 3, 3, 14]] },
+        { wave: 15, add: [['colossus', 2, 10, 20], ['airship', 3, 3, 14], ['saboteur', 2, 2, 10]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       // Third star: no front breaks – the bank the player leaves alone must hold too.
@@ -400,6 +409,13 @@ export const CHAPTER_3 = {
           text: 'Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger.',
           tipHead: 'So geht’s:',
           tip: 'Flieger fliegen den Fjord entlang (gestrichelte Linie), nicht durch die Gassen. Stelle die Flak an das Ufer. Ohne Weg über den Fjord hat nur ein Ufer Eisen.',
+        },
+        {
+          id: 'saboteur', opens: [], when: { after: 8 }, locked: 'Kommt nach Welle 8.',
+          title: 'Saboteure am Südpfad', icon: 'saboteur',
+          text: 'Ab Welle 9 kommen Saboteure. Jede Kette zum Vorposten kreuzt den Südpfad. Ein Saboteur kappt die erste Verbindung über den Pfad für 50 s.',
+          tipHead: 'So geht’s:',
+          tip: 'Führe zwei Depot-Wege über den Südpfad und verbinde sie am Ufer. Ist ein Weg gekappt, trägt der andere.',
         },
       ],
     },
@@ -538,6 +554,10 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 2.', title: 'Chain F and flak',
         text: 'The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers.',
         tipHead: 'How to:', tip: 'Flyers follow the fjord (dashed line), not the lanes. Set the flak at the shore. Without a way over the fjord only one bank has iron.',
+      }, {
+        locked: 'Comes after wave 8.', title: 'Saboteurs at the south path',
+        text: 'From wave 9 saboteurs come. Every chain to the outpost crosses the south path. A saboteur cuts the first link over the path for 50 s.',
+        tipHead: 'How to:', tip: 'Lead two depot ways over the south path and join them at the shore. When one way is cut, the other carries.',
       }],
     },
   },

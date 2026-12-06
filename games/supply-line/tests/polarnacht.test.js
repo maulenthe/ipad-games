@@ -1,6 +1,6 @@
 // Kapitel III, map 15 "Polarnacht" (finale, 05.12., no new rule): two fronts (map 5, map 10) on both banks of a frozen
 // fjord (map 12), the HQ in the north with coal, a Vorposten (map 9) in the south with the ore. Iron needs both banks:
-// over the ice until wave 8, then only over the bridge in the east.
+// over the ice until wave 8, then only over the bridge in the east. From wave 9 saboteurs (map 9) cut the south crossing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -17,7 +17,7 @@ import { checkWaveEnd, wavePreview } from '../src/sim/waves.js';
 import { netGaps, gapAlert, gapText, gapFor } from '../src/netgap.js';
 import { abandonOffer } from '../src/sim/actions.js';
 import { playBot } from './helpers.js';
-import { PASSIVE_P, ICE_P, ALONE_P, BRIDGE_P, CORNER_P } from './bots-polar.js';
+import { PASSIVE_P, ICE_P, ALONE_P, BRIDGE_P, CORNER_P, SINGLE_P } from './bots-polar.js';
 
 const ID = 'polarnacht';
 const camp = () => {
@@ -47,7 +47,7 @@ test('Polarnacht is map 15, the finale of chapter III: winter, two fronts, a Vor
   assert.equal(hqs.length, 2, 'HQ and Vorposten');
   assert.ok(hqs.find((b) => !b.outpost).row < 11 && hqs.find((b) => b.outpost).row > 12, 'one camp on each bank');
   for (const type of ['gaswell', 'flakworks', 'flak']) assert.equal(learnBlock(s, type)?.id, 'flak', type);
-  assert.deepEqual(def.campaign.learn.map((c) => c.id), ['fjord', 'flak']);
+  assert.deepEqual(def.campaign.learn.map((c) => c.id), ['fjord', 'flak', 'saboteur']);
   assert.equal(def.campaign.challenge.kind, 'maxGateLeak');
   const en = EN.config.maps[ID];
   assert.equal(en.name, 'Polar Night');
@@ -176,4 +176,22 @@ test('Luftweg: flyers follow the fjord to the north gate; the flak belongs at th
   const corner = playBot(CORNER_P, opts);
   assert.ok(corner.phase === 'lost' || shore.lives - corner.lives >= 6, `lanes: ${corner.phase} W${corner.wave} ${corner.lives} ♥`);
   t.diagnostic(`Luftweg: Flak am Ufer ${shore.lives} ♥ (${shore.stats.killsBy.flak} Abschüsse) · ohne Flak ${bare.phase} W${bare.wave} · Flak in den Gassen ${corner.phase} W${corner.wave}`);
+});
+
+// 06.12.: saboteurs (net enemy of map 9) come after the thaw. The south bank lies between two lanes: every chain to
+// the Vorposten crosses the south path. One crossing loses, two crossings joined at the shore hold.
+test('saboteurs from wave 9 cut the south crossing: one way loses, two ways joined at the shore hold', (t) => {
+  const waves = CONFIG.maps[ID].campaign.waves;
+  const sab = waves.map((w, i) => (typeof w === 'object' ? w.add ?? [] : []).filter((g) => g[0] === 'saboteur').length && i + 1).filter(Boolean);
+  assert.equal(sab[0], CONFIG.maps[ID].thaw + 1, 'the first saboteur comes right after the thaw');
+  assert.ok(CONFIG.maps[ID].campaign.learn.some((c) => c.id === 'saboteur' && c.when.after === CONFIG.maps[ID].thaw), 'a card before wave 9');
+  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  const two = playBot(BRIDGE_P, opts);
+  assert.equal(two.phase, 'won');
+  assert.ok((two.stats.cuts ?? 0) >= 3, `${two.stats.cuts} cuts`);
+  assert.ok(!two.stats.livesBy?.beetle, `two ways: beetles took ${two.stats.livesBy?.beetle} ♥`);
+  const one = playBot(SINGLE_P, opts);
+  assert.ok(one.phase === 'lost' || two.lives - one.lives >= 6, `one way: ${one.phase} W${one.wave} ${one.lives} ♥`);
+  assert.ok(one.wave > CONFIG.maps[ID].thaw + 1, 'one way holds until the saboteurs come');
+  t.diagnostic(`Saboteure: zwei Wege ${two.lives} ♥ (${two.stats.cuts} Schnitte) · ein Weg ${one.phase} W${one.wave} ${one.lives} ♥`);
 });
