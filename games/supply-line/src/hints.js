@@ -1,7 +1,7 @@
 // Banner texts under the HUD: warnings (always) and one-time context tips (STANDARDS §7).
 // Pure: reads the state, never changes it. main.js tracks which tips the player has seen.
 import { CONFIG } from './config.js';
-import { t, low } from './i18n.js';
+import { t, low, int } from './i18n.js';
 import { def, centerOf } from './sim/network.js';
 import { findTarget } from './sim/combat.js';
 import { towerStats, towerRange, tiersOf } from './sim/towers.js';
@@ -181,10 +181,10 @@ export function tipCandidates(state, tool = null, guided = false) {
   if (guided && build && !tool && state.wave >= G.spendFrom && state.gold >= G.spendGold) {
     // More crossbows would only spread short ammo thinner – then the tip sends the player to the preview (a build, or „rufe, wenn die Türme voll sind“).
     const text = guided === 'supply'
-      ? t('Du hast {gold} Gold übrig. Deinen Türmen fehlt Munition: Tippe auf die Vorschau unten rechts, sie sagt, was hilft.', { gold: Math.floor(state.gold) })
+      ? t('Du hast {gold} Gold übrig. Deinen Türmen fehlt Munition: Tippe auf die Vorschau unten rechts, sie sagt, was hilft.', { gold: int(state.gold) })
       // Own play test: 11 plain crossbows lose wave 10 – once the upgrades are open the tip names them too.
-      : learnBlock(state, 'upgrade') ? t('Du hast {gold} Gold übrig. Baue mehr Armbrüste am Pfad, denn jede Welle wird stärker.', { gold: Math.floor(state.gold) })
-        : t('Du hast {gold} Gold übrig. Baue mehr Armbrüste, oder tippe auf einen Turm und baue ihn aus.', { gold: Math.floor(state.gold) });
+      : learnBlock(state, 'upgrade') ? t('Du hast {gold} Gold übrig. Baue mehr Armbrüste am Pfad, denn jede Welle wird stärker.', { gold: int(state.gold) })
+        : t('Du hast {gold} Gold übrig. Baue mehr Armbrüste, oder tippe auf einen Turm und baue ihn aus.', { gold: int(state.gold) });
     out.push({ id: `spend:${state.wave}`, text });
   }
   // Clean-Pass 2026-12-03 (QA): a new enemy type is no tip any more – its line stands in the wave preview (enemyLine).

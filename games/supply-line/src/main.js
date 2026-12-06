@@ -2495,7 +2495,7 @@ function updateUI() {
     const p = waveProgress(state);
     const front = p.left > state.spawnQueue.length;
     // Clean-Pass 2026-12-03 (CEO 3): the wave number stands once, in the top bar – the button shows what is left.
-    ui.setWave(t('{n} Gegner übrig', { n: p.left }), front ? WAVE_RUN.show : WAVE_RUN.coming, front, false, p.share);
+    ui.setWave(p.left === 1 ? t('1 Gegner übrig') : t('{n} Gegner übrig', { n: p.left }), front ? WAVE_RUN.show : WAVE_RUN.coming, front, false, p.share);
     ui.setPreview(null, null);
   } else {
     ui.setWave(t('Statistik zeigen'), '', true, false);

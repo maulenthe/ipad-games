@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.211.3 – 2026-12-06 · Kleine Stolpersteine weg
+- **Telegramm:** „· STOP“ steht immer in derselben Zeile wie das letzte Wort, auch in der Zeile „Zu schlagen … = 2 Wellen mehr · STOP“.
+- **Gegenmittel klar benannt:** Statt „baue Mörser oder „Durchschlag““ steht jetzt „baue Mörser oder Armbrust „Durchschlag““ – „Durchschlag“ ist ein Ausbau der Armbrust, kein Gebäude.
+- **Zahlen mit Tausender-Punkt:** „du hattest 1.650 Gold übrig“ im Endfenster, in der Durchbruch-Zeile und in den Gold-Tipps.
+- **Englisch:** „1 enemy left“ statt „1 enemies left“; Lieferungen schreiben Waren klein („+40 iron in the HQ“).
+- **Feldzug:** Das Fenster „Lieferung zum Start“ hat jetzt einen Knopf „Zurück“. Deine alte Wahl bleibt.
+- Die Politur-Liste ist halbiert (118 → 58 Zeilen) und nach Wirkung für den Spieler sortiert; das Backlog „Jetzt“ hat 6 statt 62 Zeilen.
+
 ## v0.211.2 – 2026-12-06 · Englisch ohne Lücke
 - **Englisch:** Nach einem Sieg in Kapitel I nennt der Knopf „Next“ die Idee der nächsten Karte jetzt auf Englisch („New: 2 jetties, mortar and flamethrower“, „New: River and bridges“ …). Bisher stand dort für Messingküste, Kupferschlucht, Rostfluss und Eisenkessel ein deutscher Satz.
 - Geprüft: alle Texte der Versionen v0.194–v0.211 (Tafel, Telegramm, Gastkarte, ★-Preis, Dauerforschung) haben einen englischen Text. Ein neuer Test durchsucht jetzt jeden Text der Spiel-Einstellungen auf Englisch nach deutschen Wörtern.

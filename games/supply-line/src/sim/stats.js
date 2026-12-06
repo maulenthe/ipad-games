@@ -6,7 +6,7 @@ import { towerAccess, checkResearch } from './tech.js';
 import { level, startLives } from './difficulty.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
 import { towersLinkAdvice, fixPart } from './supply.js';
-import { t, low, LANG } from '../i18n.js';
+import { t, low, LANG, int } from '../i18n.js';
 import { waveCount } from './waves.js'; // circular with waves.js, used only at call time
 
 /**
@@ -293,8 +293,8 @@ export function idleResearchText(r) {
 export function idleFixText(idle) {
   const parts = idle.fix.types.map((t, i) => fixPart(t, idle.fix.counts[i])).join(', ');
   const lack = idle.fix.cost - idle.gold;
-  if (lack > 0) return t('{gold} Gold nicht genutzt – {parts} kosten {cost} Gold, es fehlen {lack}.', { gold: idle.gold, parts, cost: idle.fix.cost, lack });
-  return t('{gold} Gold nicht genutzt – das sind {parts} ({cost} Gold).', { gold: idle.gold, parts, cost: idle.fix.cost });
+  if (lack > 0) return t('{gold} Gold nicht genutzt – {parts} kosten {cost} Gold, es fehlen {lack}.', { gold: int(idle.gold), parts, cost: int(idle.fix.cost), lack: int(lack) });
+  return t('{gold} Gold nicht genutzt – das sind {parts} ({cost} Gold).', { gold: int(idle.gold), parts, cost: int(idle.fix.cost) });
 }
 
 /**
@@ -305,13 +305,13 @@ export function mergeIdle(breach, idle) {
   const text = breach?.text ?? '';
   // Clean-Pass (QA 2026-12-03, Kupferschlucht W9): range and firepower – one step with the crossbows the gold buys.
   if (breach?.cause && idle && !idle.fix) {
-    return { text: `${breach.cause} ${idleStep(breach, idle)} – ${t('du hattest {n} Gold übrig.', { n: idle.gold })}`, idle: null };
+    return { text: `${breach.cause} ${idleStep(breach, idle)} – ${t('du hattest {n} Gold übrig.', { n: int(idle.gold) })}`, idle: null };
   }
   const a = breach?.fix;
   const b = idle?.fix;
   const same = a && b && a.cost === b.cost && a.types.join() === b.types.join() && a.counts.join() === b.counts.join();
   if (!same) return { text, idle };
-  return { text: `${text.replace(/\.$/, '')} – ${t('du hattest {n} Gold übrig.', { n: idle.gold })}`, idle: null };
+  return { text: `${text.replace(/\.$/, '')} – ${t('du hattest {n} Gold übrig.', { n: int(idle.gold) })}`, idle: null };
 }
 
 /**

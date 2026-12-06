@@ -2,7 +2,7 @@
 // Pure: reads the state, changes nothing. main.js / render.js show the result after a defeat:
 // the gate with a red label, towers without ammo with a red ring, the last gap before the gate as a red stretch.
 import { CONFIG } from '../config.js';
-import { t, low, LANG } from '../i18n.js';
+import { t, low, LANG, int } from '../i18n.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, towerRange } from './towers.js';
@@ -426,7 +426,7 @@ export function breachReport(state, needs = null) {
   // QA 2026-12-01: at the tower limit of the challenge the advice never asks for more towers.
   const capped = towerRoom(state) === 0;
   // QA 2026-12-02: unused gold is part of the reason ("628 Gold nicht genutzt").
-  const spare = state.gold >= B.idleGold ? `${t('Du hattest noch {n} Gold übrig.', { n: Math.floor(state.gold) })} ` : '';
+  const spare = state.gold >= B.idleGold ? `${t('Du hattest noch {n} Gold übrig.', { n: int(state.gold) })} ` : '';
   if (cov.inReach < B.coverLowSeconds) {
     // QA 2026-12-02: the red stretch outside the network – the step that works now is a depot first.
     const share = gap ? gapNetShare(state, gap) : 1;

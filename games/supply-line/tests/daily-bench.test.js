@@ -62,8 +62,8 @@ test('alone on the board the Werkmeister is the target; a tie puts the player ab
 });
 
 test('the telegram note names the hard waves of the Werkmeister', () => {
-  assert.equal(houseText({ hard: [9, 12] }), 'Werkmeister-Notiz: Wellen 9 und 12 kosten die meisten ♥ · STOP');
-  assert.equal(houseText({ hard: [7] }), 'Werkmeister-Notiz: Welle 7 kostet die meisten ♥ · STOP');
+  assert.equal(houseText({ hard: [9, 12] }), 'Werkmeister-Notiz: Wellen 9 und 12 kosten die meisten ♥\u00a0·\u00a0STOP', 'QA 06.12.: „· STOP“ never alone on a line');
+  assert.equal(houseText({ hard: [7] }), 'Werkmeister-Notiz: Welle 7 kostet die meisten ♥\u00a0·\u00a0STOP');
   assert.equal(houseText({ hard: [] }), '');
   assert.equal(houseText(null), '');
 });

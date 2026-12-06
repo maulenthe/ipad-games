@@ -41,25 +41,25 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     el('div', { class: 'tg-stamp', 'aria-label': order.date }, el('b', {}, stamp.day), el('span', {}, stamp.month)),
     el('h2', { class: 'tg-head' }, t('Tagesbefehl')),
     el('p', { class: 'tg-kind' }, t('Telegramm an alle Fronten')),
-    el('p', { class: 'tg-line' }, t('Karte {map} · {level} · STOP', { map, level })),
-    el('p', { class: 'tg-line' }, t('Für alle gleich · STOP')),
+    el('p', { class: 'tg-line' }, stop(t('Karte {map} · {level} · STOP', { map, level }))),
+    el('p', { class: 'tg-line' }, stop(t('Für alle gleich · STOP'))),
     // Säule 6: the map of the day even before the campaign reaches it – as a guest map without campaign stars.
-    order.guest ? el('p', { class: 'tg-line tg-guest' }, t('Gastkarte · zählt nicht für den Feldzug · STOP')) : '',
+    order.guest ? el('p', { class: 'tg-line tg-guest' }, stop(t('Gastkarte · zählt nicht für den Feldzug · STOP'))) : '',
     // QA-Spaß 06.12.: on a guest map the enemies that come earlier than the player knows them, with the counter.
-    ...foes.map((f) => el('p', { class: 'tg-line tg-foe' }, foeText(f))),
+    ...foes.map((f) => el('p', { class: 'tg-line tg-foe' }, stop(foeText(f)))),
     el('div', { class: 'tg-medals' }, ...order.modifiers.map((id) => el('div', { class: 'tg-medal' },
       el('span', { class: 'medal' }, medal ? medal(id) : CONFIG.modifiers[id].icon),
       el('span', { class: 'medal-name' }, CONFIG.modifiers[id].name),
       el('span', { class: 'medal-score' }, `×${fact(CONFIG.modifiers[id].score)}`)))),
     // SLC-003: what a try brings – a victory with 1 life up to all lives, already with the factor.
-    points ? el('p', { class: 'tg-line tg-points' }, t('Sieg bringt {a}–{b} Punkte · STOP', { a: num(points.win), b: num(points.max) })) : '',
+    points ? el('p', { class: 'tg-line tg-points' }, stop(t('Sieg bringt {a}–{b} Punkte · STOP', { a: num(points.win), b: num(points.max) }))) : '',
     // With rivals the board shows the own best (no number twice).
     today && !board?.rivals ? el('p', { class: 'tg-line tg-today' }, t('Dein Bestes heute: {points} Punkte', { points: num(today.points) })) : '',
     // Säule 6: the best rival not beaten yet – the reason to start (again).
     // QA-Spaß 06.12.: with an own result the gap in play words (what to do better next time).
     target ? el('p', { class: 'tg-line tg-target' }, targetGap
-      ? t('Zu schlagen: {name} mit {points} Punkten = {gap} mehr', { name: target.name, points: num(target.points), gap: targetGap })
-      : t('Zu schlagen: {name} mit {points} Punkten · STOP', { name: target.name, points: num(target.points) })) : '',
+      ? stop(t('Zu schlagen: {name} mit {points} Punkten = {gap} mehr · STOP', { name: target.name, points: num(target.points), gap: targetGap }))
+      : stop(t('Zu schlagen: {name} mit {points} Punkten · STOP', { name: target.name, points: num(target.points) }))) : '',
     // Säule 6 (SL-Lead 06.12.): the Werkmeister's note – where the main bot lost the most ♥ on this order.
     houseNote(el, board),
     board?.rivals ? boardRows(el, board, num) : '',
@@ -102,8 +102,8 @@ export function houseText(house) {
   const hard = house?.hard ?? [];
   if (!hard.length) return '';
   const waves = hard.length === 1 ? String(hard[0]) : t('{a} und {b}', { a: hard.slice(0, -1).join(', '), b: hard.at(-1) });
-  return hard.length === 1 ? t('Werkmeister-Notiz: Welle {w} kostet die meisten ♥ · STOP', { w: waves })
-    : t('Werkmeister-Notiz: Wellen {w} kosten die meisten ♥ · STOP', { w: waves });
+  return hard.length === 1 ? stop(t('Werkmeister-Notiz: Welle {w} kostet die meisten ♥ · STOP', { w: waves }))
+    : stop(t('Werkmeister-Notiz: Wellen {w} kosten die meisten ♥ · STOP', { w: waves }));
 }
 
 function houseNote(el, board) {
@@ -148,6 +148,9 @@ export function checkPanel(el, { text = '', name = '' }, onCheck, onBack) {
 }
 
 // QA-Spaß 06.12.: „Jonas liegt 78 Punkte vorn = 3 ♥ mehr.“
+/** QA 06.12.: „· STOP“ stays on the line of the last word (no lone „STOP“ on the next line). */
+export const stop = (text) => text.replace(/ · STOP$/, '\u00a0·\u00a0STOP');
+
 const withGap = (lead, gap) => { const g = gapText(gap); return g ? t('{lead} = {gap} mehr.', { lead, gap: g }) : `${lead}.`; };
 
 /** Step 2: the comparison. view: { cmp (compareDaily), theirs, name, mapName }. */

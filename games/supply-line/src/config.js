@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.211.2',
+  version: '0.211.3',
 };
 
 export const CONFIG = {
@@ -1128,7 +1128,7 @@ export const CONFIG = {
       healer: [{ text: 'Stelle Türme auf „Stärkster“ oder baue Scharfschützen, dann fällt der Heiler zuerst.', short: 'Ziel „Stärkster“ oder Scharfschütze',
         capped: 'Stelle Türme auf „Stärkster“, dann fällt der Heiler zuerst.', cappedShort: 'Ziel „Stärkster“' }], // campaign: no tier 3 (no sniper)
       beetle: [
-        { needs: ['mortar'], text: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.', short: 'baue Mörser oder „Durchschlag“',
+        { needs: ['mortar'], text: 'Baue Dampfmörser oder Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.', short: 'baue Mörser oder Armbrust „Durchschlag“',
           research: 'Baue Armbrüste mit „Durchschlag“ oder erforsche „Kette B“ für Dampfmörser.', researchShort: 'baue „Durchschlag“ oder erforsche „Kette B“' },
         { text: 'Baue Armbrüste mit „Durchschlag“, denn sie schaden trotz Panzerung stark.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
@@ -1147,7 +1147,7 @@ export const CONFIG = {
       leviathan: [
         { needs: ['mortar', 'tesla'], text: 'Baue Mörser mit „Großkaliber“ und Tesla-Spulen und halte alle Munition voll.', short: 'baue „Großkaliber“ und Tesla-Spulen' },
         { needs: ['mortar'], text: 'Baue Mörser mit „Großkaliber“ und halte alle Munition voll.', short: 'baue Mörser mit „Großkaliber“' },
-        { needs: ['tesla'], text: 'Baue Tesla-Spulen und Armbrüste mit „Durchschlag“ und halte alle Munition voll.', short: 'baue Tesla und „Durchschlag“' },
+        { needs: ['tesla'], text: 'Baue Tesla-Spulen und Armbrüste mit „Durchschlag“ und halte alle Munition voll.', short: 'baue Tesla und Armbrust „Durchschlag“' },
         { text: 'Baue Armbrüste mit „Durchschlag“ und halte alle Munition voll.', short: 'baue Armbrüste mit „Durchschlag“' },
       ],
     },

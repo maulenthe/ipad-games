@@ -2318,7 +2318,9 @@ export function createUI(root, handlers) {
           : t('Du startest ohne Startbonus.'))));
       openModal(el('h2', {}, t('Lieferung zum Start')),
         el('p', { class: 'muted' }, t('Jede gewonnene Nachbarkarte liefert einen Bausatz für deine Eröffnung. Du wählst einen. Ab 2 Sternen dort liefert sie mehr.')),
-        el('div', { class: 'modifier-list' }, ...handlers.supplyOffers(pick).map(row), row(null)));
+        el('div', { class: 'modifier-list' }, ...handlers.supplyOffers(pick).map(row), row(null)),
+        // QA 05.12.: a way out – the old choice stays
+        el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: () => openCampaign(back, keep()) }, t('Zurück'))));
       panelClass('modifiers');
     }
     function openModifiers() {

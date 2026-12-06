@@ -6,7 +6,7 @@
 import { CONFIG } from '../config.js';
 import { hqCap } from './tech.js';
 import { isAvailable } from './buildings.js';
-import { t } from '../i18n.js';
+import { t, low } from '../i18n.js';
 
 const F = CONFIG.campaignNet;
 const SWITCH = 'switch'; // kit id of the free first Weiche
@@ -178,7 +178,7 @@ export function deliveryWhat(o) {
   if (o.gold) parts.push(t('+{n} Gold statt {what}', { n: o.gold, what: swapText(o) }));
   if (p?.kind === 'gold') parts.push(t('+{n} Gold', { n: p.n }));
   else if (p?.kind === 'fp') parts.push(t('+{n} FP', { n: p.n }));
-  else if (p) parts.push(t('+{n} {good} im HQ', { n: p.n, good: CONFIG.goods[p.good]?.name ?? p.good }));
+  else if (p) parts.push(t('+{n} {good} im HQ', { n: p.n, good: low(CONFIG.goods[p.good]?.name ?? p.good) }));
   return parts.join(' · ');
 }
 

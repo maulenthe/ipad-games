@@ -15,7 +15,7 @@ test('much free gold names at most idleMaxTowers crossbows and the upgrades', ()
   assert.equal(idle.capped, true);
   assert.equal(idle.limited, false);
   const text = mergeIdle(power, idle).text;
-  assert.equal(text, `${power.cause} Baue ${MAX} Armbrüste direkt am Pfad und baue Türme aus – du hattest 1678 Gold übrig.`);
+  assert.equal(text, `${power.cause} Baue ${MAX} Armbrüste direkt am Pfad und baue Türme aus – du hattest 1.678 Gold übrig.`); // QA 06.12.: thousands mark
   for (const n of text.match(/\d+(?= Armbr)/g)) assert.ok(Number(n) <= MAX, n);
 });
 

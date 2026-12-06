@@ -53,7 +53,7 @@ test('the front is the alive enemy with the shortest way to its gate', () => {
 test('the wave button shows the bar and stays tappable during the wave (wiring)', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(main, /ui\.setWave\(t\('\{n\} Gegner übrig', \{ n: p\.left \}\), front \? WAVE_RUN\.show : WAVE_RUN\.coming/);
+  assert.match(main, /ui\.setWave\(p\.left === 1 \? t\('1 Gegner übrig'\) : t\('\{n\} Gegner übrig', \{ n: p\.left \}\), front \? WAVE_RUN\.show : WAVE_RUN\.coming/);
   assert.ok(!/Welle \$\{state\.wave\} läuft/.test(main), 'Clean-Pass: the wave number stands only in the top bar');
   assert.match(main, /const lead = leadEnemy\(state\);/);
   assert.match(ui, /waveBtn\.classList\.toggle\('running'/);
