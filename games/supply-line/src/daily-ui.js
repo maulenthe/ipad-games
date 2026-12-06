@@ -3,13 +3,22 @@
 // the modifiers as brass medallions in one row. Only the window; the map keeps its own light.
 import { t, LOCALE } from './i18n.js';
 import { CONFIG } from './config.js';
-import { encodeResult, verifyResult } from './sim/daily.js';
+import { encodeResult, verifyResult, dailyGap } from './sim/daily.js';
 
 /** „06 DEZ“ from „2026-12-06“ (UTC, the order's day). */
 export function stampDate(date) {
   const d = new Date(`${date}T00:00:00Z`);
   const fmt = (o) => new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', ...o }).format(d);
   return { day: fmt({ day: '2-digit' }).replace('.', ''), month: fmt({ month: 'short' }).replace('.', '').toUpperCase() };
+}
+
+/** A gap from dailyGap as play words: „3 ♥“, „1 Welle“, „2 Wellen + 4 ♥“; only what is more ('' = nothing). */
+export function gapText(gap) {
+  if (!gap) return '';
+  const parts = [];
+  if (gap.waves > 0) parts.push(gap.waves === 1 ? t('1 Welle') : t('{n} Wellen', { n: gap.waves }));
+  if (gap.lives > 0) parts.push(`${gap.lives} ♥`);
+  return parts.join(' + ');
 }
 
 /**
@@ -23,6 +32,7 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
   const map = CONFIG.maps[order.mapId].name;
   const level = CONFIG.difficulty.levels[order.difficulty].name;
   const today = result && result.date === order.date ? result : null;
+  const targetGap = target && board?.me ? gapText(dailyGap(target, board.me)) : '';
   const info = result ? t('Letztes Ergebnis: Welle {wave} · {points} Punkte · {stars} Sterne', result) : t('Noch kein Tagesergebnis');
   const stamp = stampDate(order.date);
   const fact = (n) => new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(n);
@@ -42,7 +52,10 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     // With rivals the board shows the own best (no number twice).
     today && !board?.rivals ? el('p', { class: 'tg-line tg-today' }, t('Dein Bestes heute: {points} Punkte', { points: num(today.points) })) : '',
     // Säule 6: the best rival not beaten yet – the reason to start (again).
-    target ? el('p', { class: 'tg-line tg-target' }, t('Zu schlagen: {name} mit {points} Punkten · STOP', { name: target.name, points: num(target.points) })) : '',
+    // QA-Spaß 06.12.: with an own result the gap in play words (what to do better next time).
+    target ? el('p', { class: 'tg-line tg-target' }, targetGap
+      ? t('Zu schlagen: {name} mit {points} Punkten = {gap} mehr', { name: target.name, points: num(target.points), gap: targetGap })
+      : t('Zu schlagen: {name} mit {points} Punkten · STOP', { name: target.name, points: num(target.points) })) : '',
     board?.rivals ? boardRows(el, board, num) : '',
     el('p', { class: 'tg-foot', 'data-daily-clock': '' }, t('Neuer Befehl in {h} Std. {m} Min. · Serie: {n} Tage', { h: hours, m: minutes, n: streak })),
     today ? '' : el('p', { class: 'tg-foot' }, info));
@@ -107,6 +120,9 @@ export function checkPanel(el, { text = '', name = '' }, onCheck, onBack) {
   ];
 }
 
+// QA-Spaß 06.12.: „Jonas liegt 78 Punkte vorn = 3 ♥ mehr.“
+const withGap = (lead, gap) => { const g = gapText(gap); return g ? t('{lead} = {gap} mehr.', { lead, gap: g }) : `${lead}.`; };
+
 /** Step 2: the comparison. view: { cmp (compareDaily), theirs, name, mapName }. */
 export function comparePanel(el, { cmp, theirs, name, mapName }, onBoard) {
   const num = (n) => (n === null ? '–' : new Intl.NumberFormat(LOCALE).format(n));
@@ -116,8 +132,8 @@ export function comparePanel(el, { cmp, theirs, name, mapName }, onBoard) {
   else if (cmp.fit === 'bad') verdict = t('Dieser Code passt nicht zum Befehl.');
   else if (cmp.fit === 'map') verdict = t('Anderer Befehl: Karte {map}. Eure Kampagnen sind verschieden weit. Darum zählt er nicht auf der Tafel.', { map: mapName });
   else if (cmp.lead === null) verdict = t('Du hast heute noch kein Ergebnis. Schlage {points} Punkte.', { points: num(theirs.points) });
-  else if (cmp.lead > 0) verdict = t('Du liegst {n} Punkte vorn.', { n: num(cmp.lead) });
-  else if (cmp.lead < 0) verdict = t('{name} liegt {n} Punkte vorn.', { name, n: num(-cmp.lead) });
+  else if (cmp.lead > 0) verdict = withGap(t('Du liegst {n} Punkte vorn', { n: num(cmp.lead) }), cmp.gap);
+  else if (cmp.lead < 0) verdict = withGap(t('{name} liegt {n} Punkte vorn', { name, n: num(-cmp.lead) }), cmp.gap && { waves: -cmp.gap.waves, lives: -cmp.gap.lives });
   else verdict = t('Gleichstand.');
   const cell = (v, win) => el('span', { class: win ? 'tb-cell win' : 'tb-cell' }, num(v));
   const table = cmp.fit === 'ok' ? el('div', { class: 'tb-table' },

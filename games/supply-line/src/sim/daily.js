@@ -182,7 +182,8 @@ export function dailyBoard(order, mine, rivals = []) {
 }
 
 /**
- * Own result against a rival's result of the same order. lead: own points − rival points (null without own result).
+ * Own result against a rival's result of the same order. lead: own points − rival points (null without own result),
+ * gap: dailyGap(own, rival) (null without own result).
  * rows: points, wave, lives, stars with { key, me, them, better: 'me' | 'them' | null }.
  */
 export function compareDaily(order, mine, theirs) {
@@ -192,7 +193,16 @@ export function compareDaily(order, mine, theirs) {
     const them = theirs[key];
     return { key, me, them, better: me === null || me === them ? null : me > them ? 'me' : 'them' };
   });
-  return { fit: orderFit(order, theirs), lead: own ? own.points - theirs.points : null, rows };
+  return { fit: orderFit(order, theirs), lead: own ? own.points - theirs.points : null, gap: own ? dailyGap(own, theirs) : null, rows };
+}
+
+/**
+ * The points gap in play words (QA-Spaß 06.12.): what `a` held more than `b` → { waves, lives }.
+ * Held waves: a win holds all, a loss the waves before the lost one (and ends with 0 ♥).
+ */
+export function dailyGap(a, b) {
+  const held = (r) => (r.lives > 0 ? r.wave : Math.max(0, r.wave - 1));
+  return { waves: held(a) - held(b), lives: a.lives - b.lives };
 }
 
 /** The best rival the player has not beaten yet (the target line of the telegram), or null. */

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.205.0 – 2026-12-06 · Tagesbefehl: Der Abstand in Spielsprache
+- **Der Vergleich sagt jetzt, was der Abstand bedeutet:** „Jonas liegt 78 Punkte vorn = 3 ♥ mehr.“ oder „= 1 Welle mehr“. Bei Sieg gegen Niederlage: „= 2 Wellen + 2 ♥ mehr“. So weißt du beim nächsten Versuch, worauf du achten musst.
+- **Telegramm:** Hast du heute ein Ergebnis, steht der Abstand auch im Ziel: „Zu schlagen: Jonas mit 2.132 Punkten = 3 ♥ mehr“.
+- **Endfenster:** Unter „Tafel heute: Platz 2 von 3“ steht, wer vorn liegt und wie viel er mehr hat.
+
 ## v0.204.1 – 2026-12-06 · Tafel nimmt nur mögliche Ergebnisse
 - **Die Tafel prüft jetzt, ob ein Ergebnis zum Befehl passt.** Welle, ♥, ★ und Punkte müssen zu Karte, Schwierigkeit und Regel des Tages passen. Ein Sieg hält alle Wellen, eine Niederlage endet mit 0 ♥. Sonst sagt das Spiel: „Dieser Code passt nicht zum Befehl.“ Der Code kommt dann nicht auf die Tafel.
 - Gespeicherte Zeilen, die nicht passen, verschwinden von der Tafel.

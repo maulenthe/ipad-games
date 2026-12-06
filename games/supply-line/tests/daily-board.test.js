@@ -117,3 +117,21 @@ test('the shared text carries the code and a link that opens the check', () => {
   assert.equal(linkCode('#other=1'), null);
   assert.equal(linkCode(''), null);
 });
+
+// QA-Spaß 06.12.: the points gap in play words („Jonas liegt 78 Punkte vorn = 3 ♥ mehr“).
+import { dailyGap } from '../src/sim/daily.js';
+import { gapText } from '../src/daily-ui.js';
+
+test('the gap between two results is named in waves and lives', () => {
+  assert.deepEqual(dailyGap(win(7), win(4)), { waves: 0, lives: 3 });
+  assert.equal(gapText(dailyGap(win(7), win(4))), '3 ♥');
+  assert.equal(gapText(dailyGap(loss(9), loss(8))), '1 Welle');
+  assert.equal(gapText(dailyGap(loss(12), loss(8))), '4 Wellen');
+  assert.equal(gapText(dailyGap(win(2), loss(W - 1))), '2 Wellen + 2 ♥', 'a win holds the lost wave and the last one');
+  assert.equal(gapText(dailyGap(win(4), win(4))), '');
+  assert.equal(gapText(null), '');
+  const c = compareDaily(order, win(4), win(7));
+  assert.deepEqual(c.gap, { waves: 0, lives: -3 });
+  const lead = (win(7).points - win(4).points) / (CONFIG.score.perLife * f);
+  assert.equal(Math.round(lead), 3, 'the gap explains the points');
+});

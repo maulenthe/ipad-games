@@ -1,5 +1,5 @@
 import { encodeResult } from './sim/daily.js';
-import { dailyPanel, shareText, checkPanel, comparePanel } from './daily-ui.js';
+import { dailyPanel, shareText, checkPanel, comparePanel, gapText } from './daily-ui.js';
 import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
@@ -2922,7 +2922,9 @@ export function createUI(root, handlers) {
       // CEO/QA 2026-12-04: after the first victory on Leicht the next map runs on Normal – the change in numbers.
       opts.next?.change ? later(el('span', { class: 'level-change' }, opts.next.change)) : null,
       // Säule 6: the place of the own best on today's board (only with rivals).
-      opts.dailyRank ? el('span', { class: 'badge' }, t('Tafel heute: Platz {rank} von {n}', opts.dailyRank)) : null,
+      opts.dailyRank ? el('span', { class: 'badge' }, gapText(opts.dailyRank.gap)
+        ? t('Tafel heute: Platz {rank} von {n} · {name} hat {gap} mehr', { ...opts.dailyRank, gap: gapText(opts.dailyRank.gap) })
+        : t('Tafel heute: Platz {rank} von {n}', opts.dailyRank)) : null,
     ].filter(Boolean);
     const camp = extras.length ? el('div', { class: 'stage-extra' }, ...extras) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.

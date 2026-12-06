@@ -1,5 +1,5 @@
 import { chainsOf } from './hallview.js';
-import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget } from './sim/daily.js';
+import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, dailyGap } from './sim/daily.js';
 import { linkCode } from './daily-ui.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
@@ -2734,10 +2734,11 @@ function updateRecord() {
   return r.badge;
 }
 
-/** Säule 6: { rank, n } of the own best on the board of this order, null without rivals. */
+/** Säule 6: { rank, n, name, gap } of the own best on the board of this order, null without rivals (gap: QA-Spaß 06.12., to the target). */
 function dailyRank(order) {
-  const { board } = dailyBoardView(order);
-  return board.rivals && board.me ? { rank: board.me.rank, n: board.rows.length } : null;
+  const { board, target } = dailyBoardView(order);
+  if (!board.rivals || !board.me) return null;
+  return { rank: board.me.rank, n: board.rows.length, name: target?.name ?? '', gap: target ? dailyGap(target, board.me) : null };
 }
 
 /** End screen model; QA 2026-12-02: with the red stretch outside the network the gold line keeps one depot back. */
