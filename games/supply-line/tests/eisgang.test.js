@@ -247,6 +247,32 @@ test('bots: passive loses; the bridge way wins (20–30 min), the ice alone lose
   t.diagnostic(`Brücke ${bridge.lives} ♥ ${(bridge.time / 60).toFixed(1)} Min. · nur Eis ${ice.phase} W${ice.wave} · Leicht ${easy.lives} ♥`);
 });
 
+// Balance 06.12.: after the thaw the bridge way of the card must hold (W10 was a cliff); waiting or giving up still lose.
+test('bots: after the thaw the bridge way of the card wins with few ♥; giving up and doing nothing lose', (t) => {
+  const opts = { mapId: ID, rules: 'campaign', spend: true };
+  // A player who takes the bridge way: at every wave end, depots at the ghost spots until the far bank is back.
+  const way = (s) => {
+    if (!s.thawed) return;
+    for (let k = 0; k < 2 * CONFIG.netGap.chainMax; k++) {
+      const lost = strandedIds(s);
+      const m = s.buildings.find((b) => lost.has(b.id) && b.type !== 'depot');
+      const g = m && gapFor(s, m);
+      if (!g?.spot || s.gold < CONFIG.buildings.depot.cost) return;
+      if (!applyAction(s, { type: 'build', building: 'depot', col: g.spot.col, row: g.spot.row }).ok) return;
+    }
+  };
+  const give = (s) => { if (s.thawed && strandedIds(s).size) applyAction(s, { type: 'abandon' }); };
+  const bridgeWay = playBot(ICE_E, { ...opts, onWave: way });
+  assert.equal(bridgeWay.phase, 'won', `bridge way: W${bridgeWay.wave}`);
+  assert.ok(bridgeWay.lives >= 3, `bridge way: ${bridgeWay.lives} ♥`);
+  const gaveUp = playBot(ICE_E, { ...opts, onWave: give });
+  assert.equal(gaveUp.phase, 'lost', `give up: W${gaveUp.wave} ${gaveUp.lives} ♥`);
+  assert.equal(playBot(ICE_E, opts).phase, 'lost', 'ice only, nothing done');
+  const plan = playBot(BRIDGE_E, opts);
+  assert.ok(plan.lives - bridgeWay.lives >= 6, `plan before the thaw ${plan.lives} ♥ vs bridge way ${bridgeWay.lives} ♥`);
+  t.diagnostic(`Brücken-Weg ${bridgeWay.lives} ♥ · Aufgeben W${gaveUp.wave} · Plan ${plan.lives} ♥`);
+});
+
 test('Luftweg: flyers follow the river to the south bridge; the flak belongs on the bank, not at the HQ lanes', (t) => {
   const map = getMap(ID);
   const pts = CONFIG.maps[ID].airway;

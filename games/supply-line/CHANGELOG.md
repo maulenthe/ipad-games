@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.188.1 – 2026-12-06 · Eisgang: Der Brücken-Weg nach dem Eisbruch hält
+- **Fehler behoben (Sackgasse):** Wer auf Eisgang nur übers Eis ging und nach dem Eisbruch den Brücken-Weg baute, verlor auf Normal trotzdem in Welle 10. Welle 10 ist jetzt weniger dicht (28 statt 36 Läufer, mehr Abstand, dazu 3 Panzerkäfer). Der Brücken-Weg gewinnt knapp. Wer die Brücke schon vor dem Eisbruch plant, gewinnt weiter klar besser. Nichts tun und Aufgeben verlieren weiter.
+
 ## v0.188.0 – 2026-12-06 · Eisgang: Die Karte nennt die Folgen für die Abwehr
 - **Beide Wege zeigen jetzt, was mit deinen Türmen passiert.** Liefert das Ufer dein einziges Erz, steht beim Aufgeben rot „Ohne Erz: 2× Mörser, 1× Flak laufen leer“ (mit Turm-Symbolen). Beim Brücken-Weg steht dieselbe Zeile grün: „bleiben versorgt“.
 - **Die Karte nennt anderes Erz auf der Karte:** „Erz gibt es noch: 1 Feld außerhalb – Depots nötig“ (z. B. an der Nordbrücke) oder „1 freies Feld im Netz“, wenn dein Netz es schon erreicht.

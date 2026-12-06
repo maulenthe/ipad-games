@@ -29,8 +29,11 @@ test('every campaign map has a short wave plan; classic matches keep 40 waves', 
       const at = typeof e === 'number' ? e : e.wave;
       // Spielgefühl 2026-12-02: the finale may repeat the skeleton wave before it with extra groups.
       const finale = i === c.waves.length - 1 && at === prev && e.add?.length > 0;
-      assert.ok((at > prev || finale) && at <= CONFIG.waves.list.length, `${id}: plan rises`);
-      prev = at;
+      // Balance 06.12.: `ease` marks a planned breather after a map event (Eisgang W10 after the thaw); it needs extra
+      // groups, and the next entry must rise above the skeleton wave before the breather.
+      const ease = e.ease === true && e.add?.length > 0 && at < prev;
+      assert.ok((at > prev || finale || ease) && at <= CONFIG.waves.list.length, `${id}: plan rises`);
+      if (!ease) prev = at;
     });
     const n = c.waves.length;
     const last = c.waves[n - 1];

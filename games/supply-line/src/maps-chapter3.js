@@ -112,7 +112,10 @@ export const CHAPTER_3 = {
       waves: [
         1, 2, 3, { wave: 4, add: [['flyer', 2, 0.6, 6]] }, { wave: 5, add: [['beetle', 2, 2.4, 10]] }, 6,
         { wave: 7, add: [['beetle', 3, 2.4, 8], ['flyer', 3, 0.5, 6]] }, 8, { wave: 9, add: [['beetle', 4, 2.2, 8]] },
-        10, { wave: 11, add: [['airship', 1, 4, 10]] }, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 12, 0.25, 6]] },
+        // Balance 06.12.: W10 was a cliff right after the thaw (36 runners 0.6 s apart) – the bridge way lost there.
+        // Now 28 runners 0.75 s apart + 3 beetles: the bridge way holds with few ♥, the plan before the thaw stays better.
+        // ease: a planned breather after the map event (the only dip in a wave plan, test campaign-maps).
+        { wave: 8, add: [['beetle', 3, 2.4, 8]], ease: true }, { wave: 11, add: [['airship', 1, 4, 10]] }, { wave: 12, add: [['beetle', 5, 2, 8], ['flyer', 12, 0.25, 6]] },
         13, { wave: 14, add: [['airship', 4, 3, 10], ['beetle', 5, 2, 12]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['beetle', 6, 2, 8], ['airship', 2, 4, 14]] },
       ],
