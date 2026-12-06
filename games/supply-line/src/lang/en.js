@@ -389,6 +389,7 @@ export const EN = {
     'Lieferung: {what} ›': 'Delivery: {what} ›',
     '‹ Menü': '‹ Menu',
     'Feldzug': 'Campaign',
+    'Neue Front: {name}': 'New front: {name}',
     'Lieferung nur beim Start': 'Deliveries only at the start',
     'Keine Verbindung zu dieser Karte': 'No line to this map',
     'Ab Endlos-Welle {n}': 'From endless wave {n}',

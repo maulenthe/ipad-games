@@ -37,3 +37,14 @@ test('the victory end screen has a main button „Weiter: <Karte> ›“ with pr
   // A won save opens behind the main menu: endless mode closes the menu (no toast over the menu).
   assert.match(main, /if \(!r\.ok\) return;\n\s+closeTitle\(\);/);
 });
+
+test('Probe Sieg-Fahrt: „Weiter“ opens the Feldzug with the next map, its level and the won map (flag in CONFIG)', () => {
+  assert.equal(typeof CONFIG.campaign.victoryRide, 'boolean');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(ui, /if \(n\.ride\) openCampaign\(.*\{ pick: n\.id, diff: n\.difficulty, ride: true, from: n\.from \}\);/);
+  assert.match(ui, /else n\.start\(\);/, 'without the probe the button starts the map as before');
+  assert.match(ui, /t\('Neue Front: \{name\}'/);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /ride: !!CONFIG\.campaign\.victoryRide/);
+  assert.match(main, /from: state\.mapId, \/\/ the won map/);
+});

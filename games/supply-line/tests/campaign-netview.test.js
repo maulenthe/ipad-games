@@ -117,6 +117,15 @@ test('ART H2.3: the train runs 3 s ease-in-out, holds 0.8 s at the target; witho
   assert.deepEqual(trainAt(5, true), { f: 0.6, hold: false });
 });
 
+test('Probe Sieg-Fahrt: while new tracks grow the train waits in its ring, then it leaves from the start', () => {
+  const T = THEME.campaignNet.train;
+  const d = THEME.campaignNet.grow;
+  assert.equal(trainAt(d / 2, false, d).wait, true);
+  assert.deepEqual(trainAt(d, false, d), { f: 0, hold: false });
+  assert.equal(trainAt(d + T.run / 2, false, d).f, 0.5);
+  assert.deepEqual(trainAt(0, true, d), { f: 0.6, hold: false }, 'without motion nothing waits');
+});
+
 test('ART H2.2: no two names overlap and no name leaves the net (1180 × 820 and 1366 × 1024)', () => {
   for (const [w, h] of [[1180, 590], [1366, 790]]) {
     const boxes = netNodes(w, h).map((n) => ({ id: n.id, ...nameBox(n, 104) })); // widest name ≈ 104 px at 15 px bold

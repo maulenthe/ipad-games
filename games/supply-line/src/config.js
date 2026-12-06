@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.185.0',
+  version: '0.186.0',
 };
 
 export const CONFIG = {
@@ -1195,6 +1195,9 @@ export const CONFIG = {
     view: { min: 250 },
   },
   campaign: {
+    // Probe Sieg-Fahrt (SL-Lead 06.12., Säule 5): „Weiter“ after a victory opens the Feldzug with the next map picked –
+    // the new track grows from the won ring, then the delivery train runs to the new front. false = start directly.
+    victoryRide: true,
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher', 'nordlager', 'polarnacht'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },

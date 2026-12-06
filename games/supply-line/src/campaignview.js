@@ -95,10 +95,13 @@ export function newTracks(looks, seen) {
 }
 
 /** The train of the chosen delivery at time t s (pure): f = share of the way, hold = it waits at the target ring. */
-export function trainAt(t, still = false) {
+export function trainAt(t, still = false, delay = 0) {
   const T = V().train;
   if (still) return { f: T.still, hold: false };
-  const c = ((t % (T.run + T.hold)) + T.run + T.hold) % (T.run + T.hold);
+  // Probe Sieg-Fahrt: while new tracks grow, the train waits in its ring (wait = not drawn), then it leaves.
+  if (t < delay) return { f: 0, hold: false, wait: true };
+  t -= delay;
+  const c =((t % (T.run + T.hold)) + T.run + T.hold) % (T.run + T.hold);
   if (c >= T.run) return { f: 1, hold: true };
   const u = c / T.run;
   return { f: u < 0.5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2, hold: false }; // ease-in-out
@@ -441,7 +444,7 @@ function drawBoard(ctx, w, h, model, g, redraw) {
 }
 
 /** The chosen delivery as a small train (H2.3) and the glow at its target ring while it holds there. */
-function drawTrain(ctx, board, model, t, still) {
+function drawTrain(ctx, board, model, t, still, delay = 0) {
   const v = V();
   const T = v.train;
   const l = board.looks.find((x) => x.chosen);
@@ -450,7 +453,8 @@ function drawTrain(ctx, board, model, t, still) {
   const to = board.at[l.toPick === l.a ? l.b : l.a];
   if (!from || !to) return;
   const color = supplyColor(l.toPick);
-  const { f, hold } = trainAt(t, still);
+  const { f, hold, wait } = trainAt(t, still, delay);
+  if (wait) return;
   const d = Math.hypot(to.x - from.x, to.y - from.y) || 1;
   const ux = (to.x - from.x) / d;
   const uy = (to.y - from.y) / d;
@@ -530,6 +534,6 @@ export function drawCampaignNet(canvas, w, h, model, t = 0) {
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(c.layer, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawTrain(ctx, c.board, model, t, model.still);
+  drawTrain(ctx, c.board, model, t, model.still, growing ? v.grow : 0);
   return !model.still && (g < 1 || c.board.looks.some((l) => l.chosen));
 }

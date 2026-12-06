@@ -2320,7 +2320,7 @@ export function createUI(root, handlers) {
       const m = maps.find((x) => x.id === pick);
       const offers = m?.unlocked ? handlers.supplyOffers(pick) : [];
       const states = Object.fromEntries(maps.map((x) => [x.id, cardState(x.unlocked, x.marks[diff])]));
-      const next = handlers.suggestMap(diff);
+      const next = choice?.ride ? choice.pick : handlers.suggestMap(diff); // Sieg-Fahrt: the flag stands on the new front
       const chosen = offers.some((o) => o.from === supplyNow()) ? supplyNow() : null;
       // ART H2.3 „Gleis wächst“: tracks won since the last look grow once from the newly won ring.
       const won = new Set(maps.filter((x) => states[x.id] === 'won').map((x) => x.id));
@@ -2329,7 +2329,11 @@ export function createUI(root, handlers) {
       tagBtns = supplyTags(looks, at).map((g) => supplyTag(g, offers.find((o) => o.from === g.from)));
       net.append(...tagBtns);
       const seenList = handlers.campTracks?.(diff);
-      const grow = newTracks(looks, seenList ? new Set(seenList) : null);
+      // Probe Sieg-Fahrt: never opened on this level → the tracks of the map just won still grow (the rest counts as seen).
+      const rideFrom = choice?.ride ? choice.from : null;
+      const seen = seenList ? new Set(seenList)
+        : rideFrom ? new Set(looks.filter((l) => l.state === 'won' && l.a !== rideFrom && l.b !== rideFrom).map((l) => l.key)) : null;
+      const grow = newTracks(looks, seen);
       const tracks = looks.filter((l) => l.state === 'won').map((l) => l.key);
       if (!seenList || grow.size) handlers.onCampTracks?.(diff, tracks);
       netModel = {
@@ -2362,7 +2366,10 @@ export function createUI(root, handlers) {
     openModal(
       el('div', { class: 'camp-head' },
         el('button', { class: 'btn camp-back', onclick: back }, t('‹ Menü')),
-        el('h2', {}, t('Feldzug')),
+        // Probe Sieg-Fahrt: after a victory the head names the new front under the title.
+        choice?.ride ? el('div', { class: 'camp-title' }, el('h2', {}, t('Feldzug')),
+          el('span', { class: 'camp-ride' }, t('Neue Front: {name}', { name: maps.find((m) => m.id === choice.pick)?.name ?? '' })))
+          : el('h2', {}, t('Feldzug')),
         starTotal),
       net,
       el('div', { class: 'camp-bar' },
@@ -2646,7 +2653,15 @@ export function createUI(root, handlers) {
     const pic = el('canvas', { class: 'next-pic' });
     drawMapPlan(pic, n.id, END_PIC); // the same plan as in the campaign
     // Clean-Pass (Art 2026-12-03): one line like every end button – idea and challenge stand in the campaign.
-    return el('button', { class: 'btn primary next-map', onclick: () => { modalLocked = false; closeModal(); n.start(); } },
+    // Probe Sieg-Fahrt (06.12.): „Weiter“ opens the Feldzug with the next map picked; there the new track grows and the
+    // delivery train runs to the new front. Start in the Feldzug bar; ‹ Menü leads to the main menu.
+    const go = () => {
+      modalLocked = false;
+      closeModal();
+      if (n.ride) openCampaign(() => { closeModal(); handlers.onMainMenu(); }, { pick: n.id, diff: n.difficulty, ride: true, from: n.from });
+      else n.start();
+    };
+    return el('button', { class: 'btn primary next-map', onclick: go },
       pic, el('b', {}, t('Weiter: {name} ›', { name: n.name })));
   }
 

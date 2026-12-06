@@ -2550,6 +2550,9 @@ function nextView() {
     id, name: mapName(id), no: campaignOrder().indexOf(id) + 1, idea: CONFIG.maps[id].idea ?? '',
     challenge: challengeText(mapChallenge(id)),
     change: up ? levelChange(state.difficulty, difficulty) : null, // QA-Spaß 04.12.: what the new level means
+    difficulty,
+    ride: !!CONFIG.campaign.victoryRide, // Probe Sieg-Fahrt: the button opens the Feldzug (ui.js nextButton)
+    from: state.mapId, // the won map: its new tracks grow in the Feldzug
     start: () => newGame(false, id, difficulty),
   };
 }
