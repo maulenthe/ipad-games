@@ -8,6 +8,7 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (Art H4, 06.12.) **Tutorial-Rest:** nach Schritt 10 blinken alle Lampen einmal (150 ms an/aus/an), dann schließt die Karte; Lernkarten mit Ort nutzen den Sucher statt eigenem Rahmen (H4.4); Karte höchstens 330 × 190 px (lange Texte heute höher).
 - [ ] (Art B5.2, 06.12.) **Bäume unter dem Sägewerk:** Kronen liegen unter dem Gebäude, Baumstümpfe an freien Ecken fehlen; leeres Feld (Endlos) zeigt noch Kronen – Gelände-Cache müsste Sägewerke kennen (neu bauen bei Bau/Abriss).
 - [ ] (Art B5.4, 06.12.) **Kamera höchstens 1,5 Felder über die Plattenkante** – heute bis zur halben Bildschirmbreite; Grenze nur mit Rand für Kopfzeile und Bauleiste, sonst sind Randfelder nicht erreichbar.
 - [ ] (QA, 06.12.) **Toast „★ Leben-Stern verloren: Du hast weniger als 15 ♥“ liegt über dem oberen Rand des Niederlage-Fensters** (Salzküste W17, v0.194.0). Nach der Niederlage sagt er nichts Neues. – Stern-Toasts schließen, wenn das Ende-Fenster aufgeht.

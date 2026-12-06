@@ -55,7 +55,7 @@ import { createSoonWatch, soonStep } from './ammosoon.js';
 import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRange, upgradeDelta, topTier, tier3NeedsTech } from './sim/towers.js';
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
-import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds } from './tutorial.js';
+import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
@@ -1361,6 +1361,9 @@ function updateTutorial() {
   const modal = ui.isModalOpen();
   ui.setCoach({
     step: `Tutorial ${meta.tutorial + 1}/${stepCount()}`,
+    index: meta.tutorial,
+    count: stepCount(),
+    sign: stepSign(step),
     title: step.title ?? null,
     text: stepText(step, state, ui.openTab(), tool, speed),
     tap: !!rect && focusTaps(step),

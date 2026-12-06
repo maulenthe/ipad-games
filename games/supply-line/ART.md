@@ -597,6 +597,7 @@ Befund v0.201.0 (Kohlental, Tutorial 1/10, 1180 × 820): Der Fokus-Rahmen ist ei
 **H4.3 Belohnung je Schritt:** Ist ein Schritt erledigt: Die Lampe rastet ein (Skala 0,6 → 1,15 → 1,0 in 250 ms), am Sucher-Ziel 6 Funken `#ffd36b` nach F (Dauer 400 ms). Nach Schritt 10: alle Lampen blinken einmal gemeinsam (150 ms an, 150 ms aus, an), dann schließt die Karte. Keine Schrift „Gut gemacht“ nötig.
 
 **H4.4 Lernkarten (SL-022, Kampagne) und Kontext-Tipps:** gleicher Kopf ohne Lampen-Reihe, aber mit Thema-Zeichen und Messing-Rand. Zeigt eine Lernkarte auf einen Ort, nutzt sie den Sucher (H4.1), nicht einen eigenen Rahmen. Lernkarten im Winter: Rand und Lampen bleiben Messing (Wiedererkennung).
+**Gebaut in v0.203.0** (SL-Lead): H4.1–H4.3. Offen in `POLISH.md`: Lampen-Blinken nach Schritt 10, Sucher für Lernkarten mit Ort, Kartenhöhe ≤ 190 px.
 
 **Prüfung H4:** Kohlental Tutorial Schritt 1, 3 und 6, 1180 × 820: Ein Tester zeigt in < 1 s, wohin er schauen soll, und sagt ohne Text, wie weit er im Tutorial ist. Im Graustufen-Bild ist der Sucher das hellste Ding außerhalb des HUD.
 **Reihenfolge für den Lead:** H4.1 → H4.2 → H4.3 → H4.4. Je Schritt ein Screenshot.

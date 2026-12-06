@@ -109,6 +109,37 @@ export function focusOf(step, tool, state = null, speed = 1, placed = false) {
   return step.focus ?? null;
 }
 
+/**
+ * ART H4.2: the theme sign left of the card text – { kind: 'building', type } for a build step (and the first fight:
+ * the crossbow), { kind: 'foe' } for path and gate, { kind: 'wave' } for the wave button and the tempo, else null.
+ */
+export function stepSign(step) {
+  if (!step) return null;
+  if (step.build) return { kind: 'building', type: step.build };
+  if (step.gate || step.view === 'route') return { kind: 'foe' };
+  if (step.id === 'flow') return { kind: 'building', type: 'crossbow' };
+  const ui = step.focus?.ui ?? '';
+  if (ui === 'wave' || ui.startsWith('speed:')) return { kind: 'wave' };
+  if (ui === 'net') return { kind: 'building', type: 'depot' };
+  if (ui === 'tech') return { kind: 'building', type: 'lab' };
+  return null;
+}
+
+/** ART H4.2: card text split at „…“ (English “…”) into [{ text, key }] – the quoted keyword is drawn in gold. */
+export function keyParts(text) {
+  const out = [];
+  const re = /„[^“]+“|“[^”]+”/g; // German „…“, English “…”
+  let at = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m.index > at) out.push({ text: text.slice(at, m.index), key: false });
+    out.push({ text: m[0], key: true });
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) out.push({ text: text.slice(at), key: false });
+  return out;
+}
+
 /** Is the spotlight a place to tap now (build button, field, ✓, wave or speed button)? The welcome frame is not. */
 export function focusTaps(step) {
   return !!step && (!step.next || !!step.focus?.ui);

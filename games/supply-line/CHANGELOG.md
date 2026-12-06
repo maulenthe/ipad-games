@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.203.0 – 2026-12-06 · Das Tutorial zeigt mit der Lampe
+- **Der Fokus im Tutorial ist jetzt ein Sucher aus 4 Messing-Ecken mit warmem Licht** statt eines gestrichelten Kastens. Er atmet leicht und fährt beim nächsten Schritt zum neuen Ziel. Das Tor hat dieselben Ecken in Rot.
+- **Fortschritt als Signallampen:** Statt „TUTORIAL 1/10“ zeigt die Karte eine Reihe Lampen. Erledigte Schritte leuchten, der aktuelle Schritt hat einen Ring. Daneben steht „1 / 10“.
+- **Jeder erledigte Schritt rastet ein:** Die Lampe springt an, am Ziel sprühen 6 Funken.
+- **Die Karte zeigt ein Zeichen zum Thema** (Gegner, Gebäude, Welle) und das Schlüsselwort in Gold, z. B. „Sägewerk“. Der Haupt-Knopf ist Messing gefüllt.
+
 ## v0.202.0 – 2026-12-06 · Felder sind Gelände, die Karte ist eine Modellplatte
 - **Felder haben keine Quadrate mehr:** Wald, Erz, Kohle, Kupfer und Öl liegen als weiche Flächen mit runder Kante auf der Karte. Ein Wald ist eine zusammenhängende Fläche.
 - **Wald ist ein Blätterdach:** Im Kohlerevier stehen 2 bis 4 Laubbäume je Feld mit Licht und Schatten, an der Küste und im Gebirge Kiefern. Im Winter bleiben die verschneiten Kiefern.

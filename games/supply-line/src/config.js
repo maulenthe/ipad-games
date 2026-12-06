@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.202.0',
+  version: '0.203.0',
 };
 
 export const CONFIG = {
@@ -69,6 +69,9 @@ export const CONFIG = {
     // ART H3.2 end window (s): window 0–0.25, stage picture 0.25–0.6, star i snaps in at star0 + i × starGap (pop long,
     // 6 sparks for sparkLife), the report fades in for `report`; every move is over by `limit`. Chapter won: the picture
     // settles from 1.06 to 1 in `chapterZoom`. Values of style.css .end-stage (keep in step).
+    // ART H4: tutorial finder glides `glide` s to the next target, breathes 1.00 ↔ `breathe` in `breatheS` s; a done
+    // step snaps its lamp (`snap` s) and throws `sparks` sparks `sparkPx` far for `sparkLife` s.
+    tutorial: { glide: 0.45, breathe: 1.04, breatheS: 1.6, snap: 0.25, sparks: 6, sparkPx: 26, sparkLife: 0.4, armMin: 16, armMax: 28, armShare: 0.3 },
     end: { stage: [0.25, 0.6], star0: 0.4, starGap: 0.35, pop: 0.3, sparks: 6, sparkLife: 0.25, report: 0.2, limit: 2.0, chapterZoom: 1.6 },
     // ART J1 „Die lange Schicht“ (endless): the light changes every `every` endless waves (= every milestone); the
     // factors glide in `glide` s (ease-in-out) once the milestone window closes, the chip under the wave bar stays `chip` s.

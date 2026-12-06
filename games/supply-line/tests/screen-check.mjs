@@ -155,7 +155,7 @@ const allScenarios = [
       else await p.evaluate(() => window.__game.start('kohlental', 'normal'));
       await p.locator('.coach:not(.hidden)').waitFor();
       const label = await p.locator('.coach-step').innerText();
-      if (!label.includes(`${index + 1}/${stepCount()}`)) throw new Error(`Expected tutorial ${index + 1}, got ${label}`);
+      if (!label.replace(/\s/g, '').includes(`${index + 1}/${stepCount()}`)) throw new Error(`Expected tutorial ${index + 1}, got ${label}`);
     },
   })),
 ];

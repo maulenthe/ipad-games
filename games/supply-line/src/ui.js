@@ -3,6 +3,7 @@ import { dailyPanel } from './daily-ui.js';
 import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
+import { keyParts } from './tutorial.js';
 import { toastShift, toastFitsAbove, bottomRoom } from './dodge.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
@@ -1729,15 +1730,27 @@ export function createUI(root, handlers) {
 
   // --- Tutorial: spotlight + coach card (STANDARDS §7, ART.md) ---------------------------
   // The spotlight dims everything but one rectangle; it never takes taps (pointer-events: none).
-  const spot = el('div', { class: 'spot hidden' });
+  // ART H4.1: the finder – 4 brass corners that breathe, glides to the next target (CONFIG.anim.tutorial).
+  const corners = () => ['tl', 'tr', 'bl', 'br'].map((c) => el('i', { class: c }));
+  const AT = CONFIG.anim.tutorial;
+  const spot = el('div', { class: 'spot hidden' }, el('div', { class: 'spot-in' }, ...corners()));
+  spot.style.setProperty('--spot-glide', `${AT.glide}s`);
+  spot.style.setProperty('--spot-breathe', String(AT.breathe));
+  spot.style.setProperty('--spot-breathe-s', `${AT.breatheS}s`);
+  const coachLamps = el('div', { class: 'coach-lamps' }); // ART H4.2: one signal lamp per step
+  coachLamps.style.setProperty('--lamp-snap', `${AT.snap}s`);
   const coachStep = el('span', { class: 'coach-step' });
+  const coachSign = el('div', { class: 'coach-sign hidden' });
   const coachTitle = el('b', { class: 'coach-title hidden' }); // Erstspieler-Pass: praise („Welle 1 geschafft!“)
   const coachText = el('p', {});
   const coachNext = el('button', { class: 'btn coach-next', onclick: () => handlers.onCoachNext?.() });
   const coachSkip = el('button', { class: 'btn coach-skip', onclick: () => handlers.onCoachSkip?.() }, t('Überspringen'));
-  const coach = el('div', { class: 'coach hidden' }, coachStep, coachTitle, coachText, el('div', { class: 'coach-row' }, coachSkip, coachNext));
+  const coach = el('div', { class: 'coach hidden' },
+    el('div', { class: 'coach-head' }, coachLamps, coachStep),
+    el('div', { class: 'coach-body' }, coachSign, el('div', { class: 'coach-main' }, coachTitle, coachText)),
+    el('div', { class: 'coach-row' }, coachSkip, coachNext));
   // Art 2026-12-01: a second frame marks the exit gate (tutorial step 1), so the player sees where the path ends.
-  const gateSpotEl = el('div', { class: 'spot-gate hidden' }, el('span', {}, `♥ ${CONFIG.gateSign.name}`));
+  const gateSpotEl = el('div', { class: 'spot-gate hidden' }, ...corners(), el('span', {}, `♥ ${CONFIG.gateSign.name}`));
   root.append(spot, gateSpotEl, coach);
   let lastGate = '';
   /** Places the gate frame at rect (screen px) or hides it (null). */
@@ -1750,6 +1763,7 @@ export function createUI(root, handlers) {
     const s = Math.max(r.w, CONFIG.tutorial.gateMinPx);
     gateSpotEl.style.transform = `translate(${r.x + r.w / 2 - s / 2}px, ${r.y + r.h / 2 - s / 2}px)`;
     gateSpotEl.style.width = gateSpotEl.style.height = `${s}px`;
+    gateSpotEl.style.setProperty('--arm', `${armPx(s, s)}px`);
   }
   let lastCoach = '';
   let lastSpot = '';
@@ -1790,10 +1804,12 @@ export function createUI(root, handlers) {
       coach.classList.toggle('hidden', !model);
       root.classList.toggle('coaching', !!model); // the coach card replaces the tool info line
       if (model) {
-        coachStep.textContent = model.step;
+        coachStep.textContent = model.count ? `${model.index + 1} / ${model.count}` : model.step;
+        drawLamps(model);
+        drawSign(model.sign);
         coachTitle.textContent = model.title ?? '';
         coachTitle.classList.toggle('hidden', !model.title);
-        coachText.textContent = model.text;
+        coachText.replaceChildren(...keyParts(model.text).map((x) => (x.key ? el('b', {}, x.text) : x.text)));
         coachNext.textContent = model.next ?? '';
         coachNext.classList.toggle('hidden', !model.next);
         coachSkip.classList.toggle('hidden', !!model.last);
@@ -1809,11 +1825,51 @@ export function createUI(root, handlers) {
     dodgeCoach(r);
     if (skey === lastSpot) return;
     lastSpot = skey;
+    const shown = !spot.classList.contains('hidden');
     spot.classList.toggle('hidden', !r);
     if (!r) return;
+    if (!shown) spot.style.transition = 'none'; // a new finder appears in place, a shown one glides (ART H4.1)
     spot.style.transform = `translate(${r.x - pad}px, ${r.y - pad}px)`;
     spot.style.width = `${r.w + pad * 2}px`;
     spot.style.height = `${r.h + pad * 2}px`;
+    spot.style.setProperty('--arm', `${armPx(r.w + pad * 2, r.h + pad * 2)}px`);
+    if (!shown) { void spot.offsetWidth; spot.style.transition = ''; }
+    spotCentre = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+  }
+  /** ART H4.1: corner legs 30 % of the short side, 16–28 px. */
+  function armPx(w, h) {
+    return Math.round(Math.max(AT.armMin, Math.min(AT.armMax, Math.min(w, h) * AT.armShare)));
+  }
+  // ART H4.2/H4.3: lamps (done = lit, current = ring); a step just done snaps its lamp and throws sparks at its target.
+  let lampIndex = -1;
+  let spotCentre = null;
+  function drawLamps(model) {
+    coachLamps.classList.toggle('hidden', !model.count);
+    if (!model.count) { lampIndex = -1; return; }
+    const done = lampIndex >= 0 && model.index > lampIndex;
+    coachLamps.replaceChildren(...Array.from({ length: model.count }, (_, i) => el('i', {
+      class: i < model.index ? (done && i === model.index - 1 ? 'on snap' : 'on') : i === model.index ? 'now' : '',
+    })));
+    if (done && spotCentre) sparks(spotCentre);
+    lampIndex = model.index;
+  }
+  function sparks(at) {
+    const box = el('div', { class: 'spot-sparks' });
+    box.style.transform = `translate(${at.x}px, ${at.y}px)`;
+    box.style.setProperty('--spark-life', `${AT.sparkLife}s`);
+    for (let i = 0; i < AT.sparks; i++) {
+      const a = (i / AT.sparks) * Math.PI * 2 - Math.PI / 2;
+      const dot = el('i', {});
+      dot.style.setProperty('--dx', `${Math.round(Math.cos(a) * AT.sparkPx)}px`);
+      dot.style.setProperty('--dy', `${Math.round(Math.sin(a) * AT.sparkPx)}px`);
+      box.append(dot);
+    }
+    root.append(box);
+    setTimeout(() => box.remove(), AT.sparkLife * 1000 + 50);
+  }
+  function drawSign(sign) {
+    coachSign.className = `coach-sign${sign ? (sign.kind === 'building' ? '' : ` ${sign.kind}`) : ' hidden'}`;
+    coachSign.replaceChildren(...(sign?.kind === 'building' ? [iconCanvas(sign.type, 22)] : []));
   }
 
   // --- Modal ---------------------------------------------------------------

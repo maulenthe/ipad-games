@@ -803,24 +803,36 @@ textarea {
 /* Stacking: map UI < alarm (4) < side panel, preview (5) < spotlight (5, later in the DOM) < hint, boss, coach (6) < modal (20) < toast (21). */
 .spot {
   position: absolute; left: 0; top: 0; border-radius: 14px; z-index: 5;
-  /* Art 2026-11-30: the tutorial frame is dashed steam white and pulses slowly. The selection
-     frame on the canvas stays solid gold, so both are different at a glance. */
-  border: 3px dashed var(--steam); box-shadow: 0 0 0 200vmax var(--spot-dim);
-  transition: transform .25s ease-out, width .25s ease-out, height .25s ease-out;
-  animation: spot-pulse 2.4s ease-in-out infinite;
+  /* ART H4.1 „Der Stellwerker zeigt mit der Lampe“: 4 brass corners (only corners – the selection on the canvas is a
+     full gold frame), a warm light pool on the target, the dim around it. The finder glides to the next target. */
+  box-shadow: 0 0 0 200vmax var(--spot-dim);
+  transition: transform var(--spot-glide, .45s) ease-in-out, width var(--spot-glide, .45s) ease-in-out, height var(--spot-glide, .45s) ease-in-out;
+}
+.spot::before {
+  content: ''; position: absolute; left: -35%; top: -35%; width: 170%; height: 170%; pointer-events: none;
+  background: radial-gradient(closest-side, var(--spot-pool), transparent);
 }
 .spot.hidden { display: none; }
+.spot-in { position: absolute; inset: 0; animation: spot-breathe var(--spot-breathe-s, 1.6s) ease-in-out infinite alternate; }
+@keyframes spot-breathe { from { transform: scale(1); } to { transform: scale(var(--spot-breathe, 1.04)); } }
+.spot-in i, .spot-gate i {
+  position: absolute; width: var(--arm, 16px); height: var(--arm, 16px); border: 0 solid var(--spot-arm); border-radius: 2px;
+}
+.spot-gate i { border-color: var(--danger); }
+.spot-in i.tl, .spot-gate i.tl { left: 0; top: 0; border-top-width: 3px; border-left-width: 3px; }
+.spot-in i.tr, .spot-gate i.tr { right: 0; top: 0; border-top-width: 3px; border-right-width: 3px; }
+.spot-in i.bl, .spot-gate i.bl { left: 0; bottom: 0; border-bottom-width: 3px; border-left-width: 3px; }
+.spot-in i.br, .spot-gate i.br { right: 0; bottom: 0; border-bottom-width: 3px; border-right-width: 3px; }
 /* Erstspieler-Pass 2026-12-03: a spotlight the player shall tap gets a ring that pulses from its centre („tap here“). */
 .spot.tap::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
-  border-radius: 50%; border: 3px solid var(--gold); opacity: 0; pointer-events: none;
+  border-radius: 50%; border: 2px solid var(--spot-arm); opacity: 0; pointer-events: none;
   animation: spot-tap 1.4s ease-out infinite;
 }
 @keyframes spot-tap { 0% { transform: scale(.35); opacity: .95; } 80%, 100% { transform: scale(1.25); opacity: 0; } }
-/* Art 2026-12-01: second tutorial frame at the exit gate (step 1), same dashed steam white, label above. */
+/* Art 2026-12-01: second tutorial frame at the exit gate (step 1); ART H4.1: the same corners in signal red. */
 .spot-gate {
   position: absolute; left: 0; top: 0; border-radius: 12px; z-index: 5; pointer-events: none; box-sizing: border-box;
-  border: 3px dashed var(--steam); animation: spot-pulse 2.4s ease-in-out infinite;
 }
 .spot-gate.hidden { display: none; }
 .spot-gate span {
@@ -828,25 +840,54 @@ textarea {
   padding: 3px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--danger);
   color: var(--text); font-size: 14px; font-weight: 700;
 }
-@keyframes spot-pulse { 50% { border-color: var(--steam-soft); } }
+/* ART H4.3: a done step throws 6 sparks from its target. */
+.spot-sparks { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 6; pointer-events: none; }
+.spot-sparks i {
+  position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: var(--spot-arm);
+  animation: spot-spark var(--spark-life, .4s) ease-out forwards;
+}
+@keyframes spot-spark { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
 .hint, .boss { z-index: 6; }
 .coach {
   position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 108px); z-index: 6;
-  width: 330px; padding: 14px 16px; border-radius: 16px;
-  background: var(--panel); border: 2px solid var(--brass);
+  width: 330px; padding: 12px 16px 14px; border-radius: 12px; box-sizing: border-box;
+  background: var(--coach-bg); border: 1.5px solid var(--brass);
   animation: fadein .2s ease-out;
 }
 .coach.up { bottom: auto; top: calc(var(--safe-t) + 66px); }
 .coach.hidden { display: none; }
-.coach-step { color: var(--brass); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-.coach-title { display: block; margin-top: 4px; color: var(--gold); font-size: 20px; font-weight: 700; }
+/* ART H4.2: a row of signal lamps instead of „TUTORIAL 1/10“, the count small beside it. */
+.coach-head { display: flex; align-items: center; gap: 10px; }
+.coach-lamps { display: flex; gap: 5px; }
+.coach-lamps.hidden { display: none; }
+.coach-lamps i { width: 9px; height: 9px; border-radius: 50%; background: var(--lamp-off); box-sizing: border-box; }
+.coach-lamps i.on { background: var(--gold); box-shadow: 0 0 4px var(--lamp-glow); }
+.coach-lamps i.now { border: 2px solid var(--gold); }
+.coach-lamps i.snap { animation: lamp-snap var(--lamp-snap, .25s) ease-out; }
+@keyframes lamp-snap { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.coach-step { color: var(--coach-count); font-size: 12px; font-weight: 600; }
+.coach-body { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; }
+.coach-sign {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; margin-top: 2px;
+  background: var(--coach-disc); border: 1.5px solid var(--brass); display: flex; align-items: center; justify-content: center;
+}
+.coach-sign.hidden { display: none; }
+.coach-sign .icon { width: 22px; height: 22px; }
+.coach-sign.foe::before { content: ''; width: 11px; height: 11px; background: var(--danger); transform: rotate(45deg); border-radius: 2px; }
+.coach-sign.wave::before {
+  content: ''; width: 18px; height: 8px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold) 0 40%, var(--lamp-off) 40% 100%);
+}
+.coach-main { flex: 1; min-width: 0; }
+.coach-title { display: block; color: var(--gold); font-size: 20px; font-weight: 700; }
 .coach-title.hidden { display: none; }
-.coach p { margin: 4px 0 10px; font-size: 16px; line-height: 1.4; }
+.coach p { margin: 2px 0 10px; font-size: 15px; line-height: 1.4; color: var(--text); }
+.coach p b { color: var(--gold); font-weight: 700; }
 .coach-row { display: flex; justify-content: space-between; gap: 8px; }
 .coach .btn { min-height: 44px; font-size: 15px; }
 .coach .btn.hidden { display: none; }
 .coach-skip { color: var(--muted); border-color: transparent; background: none; padding: 0 6px; }
-.coach-next { border-color: var(--brass); color: var(--gold); background: var(--brass-tint); margin-left: auto; }
+.coach-next { border-color: var(--brass); color: var(--coach-ink); background: var(--brass); margin-left: auto; font-weight: 700; }
 .modal { z-index: 20; }
 .toast { z-index: 21; }
 

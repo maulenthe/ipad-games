@@ -336,6 +336,9 @@ export const THEME = {
     'hud-fade-end': 'rgba(18,22,19,0)',
     scrim: 'rgba(0,0,0,0.5)',
     'spot-dim': 'rgba(0,0,0,0.38)', // tutorial spotlight: everything outside the focus
+    // ART H4: the tutorial finder (brass corners, a light pool), the coach card with a row of signal lamps
+    'spot-arm': '#ffd36b', 'spot-pool': 'rgba(255,217,160,0.10)', 'coach-bg': 'rgba(22,27,24,0.96)', 'coach-disc': '#161b18',
+    'lamp-off': '#3a4049', 'lamp-glow': 'rgba(255,211,107,0.4)', 'coach-count': '#9aa39c', 'coach-ink': '#1a1f1c',
     subtle: 'rgba(255,255,255,0.04)',
     hairline: 'rgba(255,255,255,0.06)',
     'brass-tint': 'rgba(212,162,76,0.16)',
@@ -358,7 +361,6 @@ export const THEME = {
     'camp-stage': '#0c0f0d', 'camp-bar': 'rgba(22,27,24,0.96)', 'camp-edge': '#2c342f', // ART H2.1: full-screen campaign
     'gold-glow': 'rgba(240,192,90,0.25)', // next node of an upgrade tree
     'gold-glow-soft': 'rgba(240,192,90,0.08)',
-    'steam-soft': 'rgba(241,237,228,0.4)', // Art 2026-11-30: tutorial frame, low point of the slow pulse
     'hurt-glow': 'rgba(229,96,79,0.35)', // alarm: red edge flash, marker halo
     'front-glow': 'rgba(229,96,79,0.25)', // SL-025: banner "Front bricht" (pulse)
     'front-glow-soft': 'rgba(229,96,79,0.12)',
