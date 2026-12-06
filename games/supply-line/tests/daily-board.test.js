@@ -1,21 +1,32 @@
 // Säule 6: results of other players are compared on this device (no server). Codes come from a pasted message or a link.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeResult, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget } from '../src/sim/daily.js';
+import { encodeResult, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, dailyOrder, dailyPlausible, dailyResult } from '../src/sim/daily.js';
+import { scoreFrom } from '../src/sim/score.js';
+import { scoreFactor } from '../src/sim/modifiers.js';
+import { waveCount } from '../src/sim/waves.js';
+import { level } from '../src/sim/difficulty.js';
+import { createState } from '../src/sim/state.js';
 import { shareText, linkCode } from '../src/daily-ui.js';
 import { CONFIG } from '../src/config.js';
 
-const order = { date: '2026-12-06', mapId: 'eisenkessel' };
-const res = (points, extra = {}) => ({ date: '2026-12-06', mapId: 'eisenkessel', wave: 20, lives: 10, points, stars: 2, ...extra });
+// Results that a real match of the order of 2026-12-06 can give (QA 06.12.: only those go on the board).
+const order = dailyOrder('2026-12-06T00:00:00Z');
+const W = waveCount({ rules: 'campaign', mapId: order.mapId });
+const L = level(order.difficulty).lives;
+const f = scoreFactor(order.modifiers);
+const base = { date: order.date, mapId: order.mapId };
+const win = (lives, extra = {}) => ({ ...base, wave: W, lives, points: scoreFrom(W, lives, f), stars: 1, ...extra });
+const loss = (wave, extra = {}) => ({ ...base, wave, lives: 0, points: scoreFrom(wave - 1, 0, f), stars: 0, ...extra });
 
 test('a pasted message or link yields its code; broken and doubled codes are left out', () => {
-  const a = encodeResult(res(1800));
-  const b = encodeResult(res(900, { wave: 12, lives: 0, stars: 0 }));
-  const text = `Tagesbefehl 2026-12-06 · Eisenkessel · Welle 20\n●●◐●\n${a}\nhttps://x.example/games/supply-line/#tb=${b}\n${a}`;
-  assert.deepEqual(findCodes(text).map((r) => r.points), [1800, 900]);
+  const a = encodeResult(win(6));
+  const b = encodeResult(loss(12));
+  const text = `Tagesbefehl ${order.date} · Welle ${W}\n●●◐●\n${a}\nhttps://x.example/games/supply-line/#tb=${b}\n${a}`;
+  assert.deepEqual(findCodes(text).map((r) => r.points), [win(6).points, loss(12).points]);
   const broken = a.slice(0, -1) + (a.at(-1) === '0' ? '1' : '0');
   assert.deepEqual(findCodes(`code: ${broken}`), []);
-  assert.deepEqual(findCodes(a.replace('.1800.', '.9800.')), [], 'changed points break the checksum');
+  assert.deepEqual(findCodes(a.replace(`.${win(6).points}.`, '.9800.')), [], 'changed points break the checksum');
   assert.deepEqual(findCodes(null), []);
 });
 
@@ -26,54 +37,82 @@ test('names are cleaned and short', () => {
 });
 
 test('a result fits the order only with the same date and map', () => {
-  assert.equal(orderFit(order, res(1)), 'ok');
-  assert.equal(orderFit(order, res(1, { date: '2026-12-05' })), 'day');
-  assert.equal(orderFit(order, res(1, { mapId: 'kohlental' })), 'map');
+  assert.equal(orderFit(order, win(1)), 'ok');
+  assert.equal(orderFit(order, loss(3)), 'ok');
+  assert.equal(orderFit(order, win(1, { date: '2026-12-05' })), 'day');
+  assert.equal(orderFit(order, loss(2, { mapId: 'kohlental' })), 'map');
+});
+
+test('QA 06.12.: a code with a valid checksum but an impossible result does not fit the order', () => {
+  // The QA case: wave 20 and 16 lives on Rostfluss · Eisern (15 waves, 10 lives).
+  assert.equal(order.mapId, 'rostfluss');
+  assert.equal(orderFit(order, { ...base, wave: 20, lives: 16, points: 2140, stars: 2 }), 'bad');
+  assert.equal(orderFit(order, win(L + 1, { points: scoreFrom(W, L + 1, f) })), 'bad', 'more lives than the difficulty gives');
+  assert.equal(orderFit(order, win(L)), 'ok', 'all lives is possible');
+  assert.equal(orderFit(order, win(5, { points: win(5).points + 1 })), 'bad', 'points must match wave and lives');
+  assert.equal(orderFit(order, win(5, { wave: W - 1, points: scoreFrom(W - 1, 5, f) })), 'bad', 'lives left means all waves held');
+  assert.equal(orderFit(order, win(5, { stars: 0 })), 'bad', 'a win gives a star');
+  assert.equal(orderFit(order, loss(4, { stars: 1 })), 'bad', 'a loss gives no star');
+  assert.equal(orderFit(order, loss(4, { points: scoreFrom(4, 0, f) })), 'bad', 'the lost wave does not count');
+  assert.equal(orderFit(order, loss(0, { points: 0 })), 'bad');
+  const code = encodeResult({ ...base, wave: 20, lives: 16, points: 2140, stars: 2 });
+  assert.equal(findCodes(code).length, 1, 'the checksum alone passes');
+  assert.equal(addRival([], order, findCodes(code)[0], 'Jonas').length, 0, 'it does not go on the board');
+  assert.equal(compareDaily(order, null, findCodes(code)[0]).fit, 'bad');
+  assert.equal(dailyBoard(order, null, [{ ...findCodes(code)[0], name: 'Alt' }]).rows.length, 0, 'an old saved line drops out');
+});
+
+test('the result of a real daily match is plausible', () => {
+  const s = createState(order.seed, order.mapId, order.difficulty, 'campaign', null, order.modifiers);
+  s.daily = order; s.phase = 'lost'; s.wave = 9; s.lives = 0;
+  assert.ok(dailyPlausible(dailyResult(s, 0)));
+  s.phase = 'won'; s.wave = W; s.lives = 4;
+  assert.ok(dailyPlausible(dailyResult(s, 2)));
 });
 
 test('the board keeps only this order, replaces a name or the same result, and drops the weakest above the limit', () => {
-  let b = addRival([{ ...res(500, { date: '2026-12-05' }), name: 'Alt' }], order, res(1200), 'Anna');
+  let b = addRival([{ ...win(2, { date: '2026-12-05' }), name: 'Alt' }], order, win(3), 'Anna');
   assert.deepEqual(b.map((r) => r.name), ['Anna'], 'yesterday drops out');
-  b = addRival(b, order, res(1500), 'anna');
-  assert.deepEqual(b.map((r) => [r.name, r.points]), [['anna', 1500]], 'same name (any case) replaces');
-  b = addRival(b, order, res(1500), 'Ben');
+  b = addRival(b, order, win(5), 'anna');
+  assert.deepEqual(b.map((r) => [r.name, r.points]), [['anna', win(5).points]], 'same name (any case) replaces');
+  b = addRival(b, order, win(5), 'Ben');
   assert.equal(b.length, 1, 'the same result twice is one line');
-  assert.deepEqual(addRival(b, order, res(99, { mapId: 'kohlental' }), 'C'), b, 'another map is not added');
-  for (let i = 0; i < CONFIG.daily.rivalsMax + 2; i++) b = addRival(b, order, res(100 + i), `P${i}`);
+  assert.deepEqual(addRival(b, order, loss(2, { mapId: 'kohlental' }), 'C'), b, 'another map is not added');
+  for (let i = 0; i < CONFIG.daily.rivalsMax + 2; i++) b = addRival(b, order, loss(2 + i), `P${i}`);
   assert.equal(b.length, CONFIG.daily.rivalsMax);
-  assert.equal(b.at(-1).points, 100 + 3, '1 + 10 lines: the three weakest dropped');
+  assert.equal(b.at(-1).points, loss(5).points, '1 + 10 lines: the three weakest dropped');
 });
 
 test('the board ranks points, then lives, then wave; a full tie shares the rank', () => {
-  const rivals = [{ ...res(1500), name: 'A' }, { ...res(1500, { lives: 12 }), name: 'B' }, { ...res(900), name: 'C' }];
-  const board = dailyBoard(order, res(1500), rivals);
+  const rivals = [{ ...win(5), name: 'A' }, { ...win(7), name: 'B' }, { ...loss(10), name: 'C' }];
+  const board = dailyBoard(order, win(5), rivals);
   assert.deepEqual(board.rows.map((r) => [r.name || 'me', r.rank]), [['B', 1], ['me', 2], ['A', 2], ['C', 4]]);
   assert.equal(board.me.rank, 2);
   assert.equal(board.rivals, 3);
   assert.equal(dailyTarget(board).name, 'B');
-  assert.equal(dailyTarget(dailyBoard(order, res(2000), rivals)), null, 'first place: no target');
+  assert.equal(dailyTarget(dailyBoard(order, win(9), rivals)), null, 'first place: no target');
   assert.equal(dailyTarget(dailyBoard(order, null, rivals)).name, 'B', 'no own result: the leader is the target');
-  assert.equal(dailyBoard(order, res(1, { date: '2026-12-05' }), []).me, null, 'yesterday is not on today’s board');
+  assert.equal(dailyBoard(order, win(1, { date: '2026-12-05' }), []).me, null, 'yesterday is not on today’s board');
 });
 
 test('the comparison names the lead and the better value per row', () => {
-  const c = compareDaily(order, res(1500, { wave: 20, lives: 8 }), res(1300, { lives: 12 }));
+  const c = compareDaily(order, win(8, { stars: 2 }), win(6, { stars: 2 }));
   assert.equal(c.fit, 'ok');
-  assert.equal(c.lead, 200);
-  assert.deepEqual(c.rows.map((r) => r.better), ['me', null, 'them', null]);
-  const none = compareDaily(order, null, res(1300));
+  assert.equal(c.lead, win(8).points - win(6).points);
+  assert.deepEqual(c.rows.map((r) => r.better), ['me', null, 'me', null]);
+  const none = compareDaily(order, null, win(6));
   assert.equal(none.lead, null);
   assert.ok(none.rows.every((r) => r.me === null && r.better === null));
-  assert.equal(compareDaily(order, res(1), res(1, { date: '2026-12-01' })).fit, 'day');
+  assert.equal(compareDaily(order, win(1), win(1, { date: '2026-12-01' })).fit, 'day');
 });
 
 test('the shared text carries the code and a link that opens the check', () => {
-  const r = { ...res(1800), series: '●●◐' };
+  const r = { ...win(6), series: '●●◐' };
   const code = encodeResult(r);
   const text = shareText(r, code, 'https://maulenthe.github.io/ipad-games/games/supply-line/');
   assert.ok(text.includes('●●◐'));
   assert.ok(text.endsWith(`/games/supply-line/#${CONFIG.daily.hashKey}=${code}`));
-  assert.deepEqual(findCodes(text).map((x) => x.points), [1800], 'code and link count once');
+  assert.deepEqual(findCodes(text).map((x) => x.points), [win(6).points], 'code and link count once');
   assert.equal(linkCode(`#${CONFIG.daily.hashKey}=${code}`), code);
   assert.equal(linkCode('#other=1'), null);
   assert.equal(linkCode(''), null);

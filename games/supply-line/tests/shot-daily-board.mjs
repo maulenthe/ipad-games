@@ -3,6 +3,9 @@
 import { startServer } from '../../../scripts/serve.mjs';
 import { dailyOrder, encodeResult } from '../src/sim/daily.js';
 import { CONFIG } from '../src/config.js';
+import { scoreFrom } from '../src/sim/score.js';
+import { scoreFactor } from '../src/sim/modifiers.js';
+import { waveCount } from '../src/sim/waves.js';
 
 const [outCompare, outBoard, lang = 'de'] = process.argv.slice(2);
 let pw;
@@ -10,10 +13,14 @@ for (const name of ['playwright', '/opt/npm-tools/node_modules/playwright/index.
   try { pw = await import(name); break; } catch { /* next */ }
 }
 const order = dailyOrder(new Date());
-const res = (points, wave, lives, stars) => ({ date: order.date, mapId: order.mapId, wave, lives, points, stars });
-const mine = { ...res(1980, 20, 14, 2), series: '●●●●◐●●●' };
-const rivals = [{ ...res(2140, 20, 16, 3), name: 'Jonas' }, { ...res(1210, 14, 0, 0), name: 'Lea' }];
-const code = encodeResult(res(2060, 20, 15, 3));
+// Only results a real match of today's order can give (QA 06.12.): win = all waves, loss = 0 ♥.
+const W = waveCount({ rules: 'campaign', mapId: order.mapId });
+const f = scoreFactor(order.modifiers);
+const win = (lives, stars) => ({ date: order.date, mapId: order.mapId, wave: W, lives, points: scoreFrom(W, lives, f), stars });
+const loss = (wave) => ({ date: order.date, mapId: order.mapId, wave, lives: 0, points: scoreFrom(wave - 1, 0, f), stars: 0 });
+const mine = { ...win(4, 1), series: '●●●●◐●●●' };
+const rivals = [{ ...win(7, 2), name: 'Jonas' }, { ...loss(W - 3), name: 'Lea' }];
+const code = encodeResult(win(6, 2));
 const server = await startServer(0);
 const browser = await pw.chromium.launch();
 try {

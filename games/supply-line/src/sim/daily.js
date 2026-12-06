@@ -1,6 +1,9 @@
 // Daily order selection is deterministic in UTC and does not read the clock or mutate the game.
 import { CONFIG } from '../config.js';
-import { scoreOf } from './score.js';
+import { scoreOf, scoreFrom } from './score.js';
+import { scoreFactor } from './modifiers.js';
+import { waveCount } from './waves.js';
+import { level } from './difficulty.js';
 
 /** Selects the same order for everyone; a locked map falls back to the tutorial map. */
 export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
@@ -119,9 +122,28 @@ export function cleanName(name) {
   return String(name ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, CONFIG.daily.nameMax);
 }
 
-/** Does a result belong to this order? 'ok', 'day' (another date) or 'map' (same date, another map: other campaign progress). */
+/**
+ * Can this result come from a real match of its day's order (QA 06.12.: the checksum alone is public)?
+ * The day fixes difficulty and modifiers, the map fixes the waves. Win: all waves, 1..start lives, stars ≥ 1.
+ * Loss: 0 lives, no stars, the lost wave does not count. Points must equal scoreFrom with the factor of the order.
+ */
+export function dailyPlausible(result) {
+  const order = dailyOrder(`${result.date}T00:00:00Z`);
+  const waves = waveCount({ rules: 'campaign', mapId: result.mapId });
+  const lives = level(order.difficulty).lives;
+  const factor = scoreFactor(order.modifiers);
+  if (result.wave < 1 || result.wave > waves || result.lives > lives) return false;
+  if (result.lives > 0) return result.wave === waves && result.stars >= 1 && result.points === scoreFrom(waves, result.lives, factor);
+  return result.stars === 0 && result.points === scoreFrom(result.wave - 1, 0, factor);
+}
+
+/**
+ * Does a result belong to this order? 'ok', 'day' (another date), 'bad' (impossible for the order of its day)
+ * or 'map' (same date, another map: other campaign progress).
+ */
 export function orderFit(order, result) {
   if (result.date !== order.date) return 'day';
+  if (!dailyPlausible(result)) return 'bad';
   return result.mapId === order.mapId ? 'ok' : 'map';
 }
 

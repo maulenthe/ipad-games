@@ -420,6 +420,7 @@ export const EN = {
     'Setze die Nachricht eines Mitspielers ein. Das Spiel prüft den Code und setzt ihn auf die Tafel.': 'Paste a friend’s message. The game checks the code and puts it on the board.',
     'Prüfen': 'Check',
     'Vergleich': 'Comparison',
+    'Dieser Code passt nicht zum Befehl.': 'This code does not fit the order.',
     'Dieser Code gilt für den {date}. Heute gilt ein neuer Befehl.': 'This code is for {date}. Today a new order applies.',
     'Anderer Befehl: Karte {map}. Eure Kampagnen sind verschieden weit. Darum zählt er nicht auf der Tafel.': 'Other order: map {map}. Your campaigns are at different stages, so it does not count on the board.',
     'Du hast heute noch kein Ergebnis. Schlage {points} Punkte.': 'You have no result today yet. Beat {points} points.',

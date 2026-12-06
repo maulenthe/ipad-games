@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.204.1 – 2026-12-06 · Tafel nimmt nur mögliche Ergebnisse
+- **Die Tafel prüft jetzt, ob ein Ergebnis zum Befehl passt.** Welle, ♥, ★ und Punkte müssen zu Karte, Schwierigkeit und Regel des Tages passen. Ein Sieg hält alle Wellen, eine Niederlage endet mit 0 ♥. Sonst sagt das Spiel: „Dieser Code passt nicht zum Befehl.“ Der Code kommt dann nicht auf die Tafel.
+- Gespeicherte Zeilen, die nicht passen, verschwinden von der Tafel.
+
 ## v0.204.0 – 2026-12-06 · Tagesbefehl: Tafel und Vergleich mit Mitspielern
 - **„Ergebnis kopieren“ schickt jetzt einen Link mit.** Tippt ein Mitspieler auf den Link, öffnet das Spiel die Prüfung mit deinem Code. Ein Server ist nicht nötig.
 - **Neuer Knopf „Ergebnis eines Mitspielers prüfen“ im Tagesbefehl:** Setze die ganze Nachricht ein, gib einen Namen ein (optional) und tippe „Prüfen“. Das Spiel prüft den Code und zeigt den Vergleich: Punkte, Welle, ♥ und ★ nebeneinander, der bessere Wert in Gold, darunter „Du liegst 80 Punkte vorn“ oder wer vorn liegt.

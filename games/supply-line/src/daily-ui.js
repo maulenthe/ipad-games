@@ -113,6 +113,7 @@ export function comparePanel(el, { cmp, theirs, name, mapName }, onBoard) {
   const label = { points: t('Punkte'), wave: t('Welle'), lives: '♥', stars: '★' };
   let verdict;
   if (cmp.fit === 'day') verdict = t('Dieser Code gilt für den {date}. Heute gilt ein neuer Befehl.', { date: theirs.date });
+  else if (cmp.fit === 'bad') verdict = t('Dieser Code passt nicht zum Befehl.');
   else if (cmp.fit === 'map') verdict = t('Anderer Befehl: Karte {map}. Eure Kampagnen sind verschieden weit. Darum zählt er nicht auf der Tafel.', { map: mapName });
   else if (cmp.lead === null) verdict = t('Du hast heute noch kein Ergebnis. Schlage {points} Punkte.', { points: num(theirs.points) });
   else if (cmp.lead > 0) verdict = t('Du liegst {n} Punkte vorn.', { n: num(cmp.lead) });
