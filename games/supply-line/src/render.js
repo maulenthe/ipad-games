@@ -2662,8 +2662,22 @@ export function createRenderer(canvas) {
       }
     }
     const etch = !!CONFIG.maps[state.mapId]?.acidEtch; // probe „Säure frisst Panzer“
+    // QA 06.12. (Salzküste W12): armoured enemies (beetles, bosses) lie above the runners, so their armour reads;
+    // the etched ring is the last layer over all enemies (the core of the acid probe).
+    drawEnemyPass(state, T, time, false);
+    drawEnemyPass(state, T, time, true);
+    if (etch) {
+      for (const e of state.enemies) {
+        if (e.hp <= 0 || !(e.corrosion?.remaining > 0) || !CONFIG.enemies[e.type].armor) continue;
+        drawEtched(e.x * T, e.y * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T, time + e.id);
+      }
+    }
+  }
+
+  /** One pass of drawEnemies: armoured = only enemies with armour (drawn on top), else only the others. */
+  function drawEnemyPass(state, T, time, armoured) {
     for (const e of state.enemies) {
-      if (e.hp <= 0) continue;
+      if (e.hp <= 0 || !!CONFIG.enemies[e.type].armor !== armoured) continue;
       const r = CONFIG.enemies[e.type].radius * T;
       const x = e.x * T;
       const y = e.y * T + Math.sin(time * 14 + e.id) * T * 0.03;
@@ -2679,7 +2693,6 @@ export function createRenderer(canvas) {
       const ship = e.type === 'airship';
       if (ship) shipDir = headingOf(e);
       drawEnemyShape(ctx, e.type, x, y, r, time + e.id, hitIds.get(e.id) ?? 0);
-      if (etch && e.corrosion?.remaining > 0 && CONFIG.enemies[e.type].armor) drawEtched(x, y, r, T, time + e.id);
       drawStatus(e, x, y, r, T, time);
       if (e.hp < e.maxHp) {
         const w = ship ? (CONFIG.anim.fx.air.shipBar * T) / 2 : Math.max(r, 10); // ART B3.5: ship bar 0.8 tiles

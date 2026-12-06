@@ -58,3 +58,13 @@ test('Salzküste rewards the acid sprayer in front of crossbows: +3 ♥ with the
   assert.equal(main.phase, 'won', 'main bot (no acid) still wins');
   assert.equal(playBot(PASSIVE, { mapId: 'salzkueste', rules: 'campaign', difficulty: 'easy' }).phase, 'lost');
 });
+
+test('QA 06.12.: armoured enemies lie above the runners, the etched ring above all enemies', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/render.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('function drawEnemies('), src.indexOf('function drawEnemyPass('));
+  const plain = body.indexOf('drawEnemyPass(state, T, time, false)');
+  const armoured = body.indexOf('drawEnemyPass(state, T, time, true)');
+  const ring = body.indexOf('drawEtched(');
+  assert.ok(plain > 0 && armoured > plain && ring > armoured);
+});

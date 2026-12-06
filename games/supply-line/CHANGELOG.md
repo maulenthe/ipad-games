@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.196.1 – 2026-12-06 · Geätzte Käfer sieht man
+- **Gepanzerte Gegner liegen jetzt über den Läufern:** Panzerkäfer, Luftschiffe und Bosse verschwinden nicht mehr unter roten Läufern.
+- **Der grüne Ring „geätzt“ liegt über allen Gegnern** (Salzküste). Du siehst auf einen Blick, welcher Käfer seine Panzerung verloren hat.
+
 ## v0.196.0 – 2026-12-06 · Der Tagesbefehl kommt als Telegramm
 - **Das Tagesbefehl-Fenster ist ein Telegramm:** helles Papier, Schreibmaschinen-Zeilen mit „STOP“, oben rechts ein roter Stempel mit dem Datum.
 - **Die Erschwernisse des Tages sind Messing-Medaillons** mit ihrem Zeichen, ihrem Namen und ihrem Faktor (zum Beispiel „×1,3“).
