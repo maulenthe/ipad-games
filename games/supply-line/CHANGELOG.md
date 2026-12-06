@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.196.2 – 2026-12-06 · Jedes Kapitel endet mit seiner schwersten Karte
+- **Kapitel I und II steigen jetzt von Karte zu Karte an.** Das Finale ist die schwerste Karte des Kapitels, nicht mehr eine Karte in der Mitte.
+- **Eisenkessel (Finale Kapitel I) ist etwas schwerer:** Gegner haben 1 % mehr Leben. Der Testplan verliert jetzt 4 Leben statt 1.
+- **Kupferschlucht ist etwas schwerer:** Gegner haben 3 % mehr Leben. Sie ist nicht mehr leichter als die Messingküste davor.
+- **Ausgeschöpft ist etwas leichter:** Gegner haben 3 % weniger Leben. Die Karte war die knappste von Kapitel II.
+- **Hafenfestung (Finale Kapitel II) ist schwerer:** Gegner haben 5 % mehr Leben. Bisher hielt der Testplan dort fast jede Stärke der Gegner.
+- Die Salzküste bleibt, wie sie ist: Mit Säurewerfern vor den Armbrüsten verlierst du dort kein Leben. Ohne Säure verlierst du 5.
+- Auf Eisern bleibt jede Karte gewinnbar.
+
 ## v0.196.1 – 2026-12-06 · Geätzte Käfer sieht man
 - **Gepanzerte Gegner liegen jetzt über den Läufern:** Panzerkäfer, Luftschiffe und Bosse verschwinden nicht mehr unter roten Läufern.
 - **Der grüne Ring „geätzt“ liegt über allen Gegnern** (Salzküste). Du siehst auf einen Blick, welcher Käfer seine Panzerung verloren hat.

@@ -203,7 +203,7 @@ test('Kampagne ohne Lagerhaus und Depot III; die 5 Hauptbots gewinnen wie vorher
   const { TESLA_K } = await import('./bots-kupfer.js');
   const { BRIDGE_R } = await import('./bots-rost.js');
   const { BOTH_E } = await import('./bots-eisen.js');
-  const today = [['kohlental', LAB_K, 20], ['messingkueste', m, 15], ['kupferschlucht', TESLA_K, 19], ['rostfluss', BRIDGE_R, 15], ['eisenkessel', BOTH_E, 13]];
+  const today = [['kohlental', LAB_K, 20], ['messingkueste', m, 15], ['kupferschlucht', TESLA_K, 18], ['rostfluss', BRIDGE_R, 15], ['eisenkessel', BOTH_E, 13]];
   for (const [mapId, bot, lives] of today) {
     const r = playBot(bot, { mapId, rules: 'campaign', spend: true });
     assert.equal(r.phase, 'won', mapId);

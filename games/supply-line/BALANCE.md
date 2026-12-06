@@ -2,6 +2,15 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-06 – v0.196.2, Leiter Kapitel I/II (SL-Lead)
+
+Hauptbot je Karte (`lesson-margins` erste Zeile), Normal. Reserve = hp-Faktor, bei dem der Hauptbot zuerst verliert (`ladder-reserve`, Schritt 0,05).
+
+| Karte | hp vorher → nachher | ♥ Normal vorher → nachher | Reserve vorher → nachher | Befund |
+|---|---|---|---|---|
+| Kapitel I: Kohlental · Messing · Kupfer · Rost · **Eisenkessel** | 1,05 → 1,08 (Kupfer), 1,03 → 1,04 (Eisen) | 20 · 18 · 19 · 17 · 19 → 20 · 18 · 18 · 17 · **16** | 1,15 · 1,20 · 1,15 · 1,20 · 1,25 → Kupfer 1,10, Eisen 1,20 | Eisenkessel an einer Klippe: 1,06 → 12, 1,10 → 6 ♥; Rampen und späte Gegner-Gruppen wirken nicht (Bot gibt Restgold für Stufen aus) |
+| Kapitel II: Bergpass · Salz · Ausgeschöpft · Vorposten · **Hafen** | 1,0 → 0,97 (Ausg.), 0,95 → 1,0 (Hafen) | 18 · 15 · 16 · 17 · 16 → 18 · 20 · 18 · 17 · **15** | 1,15 · 1,10 · 1,05 · 1,15 · > 1,5 → Ausg. 1,10, Hafen 1,45 | Salzküste: Hauptzeile jetzt Säure-Plan (20/10 ♥, ohne Säure 15/5); hp 0,92 nähme der Probe die Wirkung (beide 20 ♥). Hafen verliert feste ♥ an Boss-Lecks, mehr als 1,0 drückt Eisern unter 5 |
+
 ## 2026-12-06 – v0.187.0, Eisgang-Entscheidung, Probe Säure frisst Panzer, Leiter, Endlos II
 
 Kampagne Seed 1 (Seeds 1–5 sind gleich), `spend`. ♥ = Leicht · Normal · Eisern, „N W14“ = verloren in Welle 14.
@@ -96,13 +105,3 @@ Kein neuer Auftrag: kein neuer klarer Befund, und die Vorgabe „Balance nicht �
 | Modifikator ab Endlos-Start: schneller +15 % / knapp −25 % / Bosse +40 % / Bauphase −40 % | +4 · 16 · 7 · 16 · 10 / +4 · 14 · 6 · 19 · 10 / +6 · 16 · 6 · 19 · 10 / +4 · 16 · 6 · 19 · 10 | kostet 0–3 Wellen |
 | Modifikator ab Endlos-Start: Depots +30 % / ohne Forschung | +6 · 16 · 6 · 19 · 13 / gleich | keine Wirkung, Faktor ×1,2 / ×1,5 gratis (Vorschlag in `CO_CEO.md`) |
 | Modifikator ab Welle 1: schneller +15 % / +10 % · ohne Forschung · Bauphase −40 % / −25 % | 3 von 5 N / 5 von 5 S (Messing, Eisen 1 ♥) · 3 von 5 N · Eisen N W14 / Eisen N W14 | +15 % zu stark; Eisenkessel reagiert am stärksten |
-
-## 2026-12-02 11:30 – v0.76.0, Talentbaum je Ast, Kampagne, Hauptbot + `spend` (SL-Agent)
-
-| Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`) | Ergebnis | Befund |
-|---|---|---|
-| Normal: ohne / Logistik voll / Industrie voll / Feuerkraft voll (je 12 TP) | 20·15·19·15·13 / 20·20·20·13·20 / 20·18·20·20·16 / 20·20·20·16·20 ♥ | jeder Ast hilft auf 4–5 Karten, keiner auf allen gleich |
-| Eisern: ohne / Logistik / Industrie / Feuerkraft | 10·5·9·5·3 / 10·10·10·3·10 / 10·8·10·10·6 / 10·10·10·6·10 ♥ | Industrie stark auf Rostfluss, Logistik und Feuerkraft auf Eisenkessel |
-| Normal, halber Ast (Knoten 1–3, 5 TP): L / I / F | 20·15·11·14·15 / 20·18·20·20·10 / 20·20·20·13·13 ♥ | Ausreißer nach unten (Kupfer L, Eisen I) |
-| Einzelknoten mit Ausreißer, Seeds 1–4 gleich | Kupfer Volle Türme 19 → 13 ♥, Rost Flinke Träger / Weites Netz 15 → 11 ♥, Kupfer Flinke Träger / Weites Netz ohne Wirkung | Tempo: Wellen enden früher (Kupfer W7 bei 573 s statt 597 s), die starre Bauliste hat weniger Produktionszeit bis W10. Kein Regelfehler, ein Spieler sieht die Prognose |
-| Grenze der Messung | Bots nutzen Voller Rückbau, Feldlabor und Startkapital kaum (feste Bauliste) | Industrie misst der Bot zu schwach; Werte bleiben, bis QA oder Gesellschafter spielen |

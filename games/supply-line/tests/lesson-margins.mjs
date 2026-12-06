@@ -16,6 +16,7 @@ import { BRIDGE_P, ALONE_P, CORNER_P } from './bots-polar.js';
 import { SPLIT_V, LINK_V } from './bots-vor.js';
 import { EAST_N, LINK_N, CORNER_N } from './bots-nord.js';
 import { MAIN_A } from './bots-ausg.js';
+import { ACID_S } from './bots-salz.js';
 
 if (process.env.BOND_PER) CONFIG.bonds.per = Number(process.env.BOND_PER);
 if (process.env.RANKS) CONFIG.veterans.ranks = process.env.RANKS.split(',').map(Number);
@@ -36,7 +37,7 @@ export const ROWS = [
   ['rostfluss', 'bridge', BRIDGE_R, c('rostfluss')], ['rostfluss', 'west', WEST_R, c('rostfluss')],
   ['eisenkessel', 'both', BOTH_E, c('eisenkessel')], ['eisenkessel', 'north', NORTH_E, c('eisenkessel')], ['eisenkessel', 'lean', LEAN_E, c('eisenkessel')],
   ['bergpass', 'lab', LAB_K, c('bergpass')], ['bergpass', 'solid', SOLID, c('bergpass')],
-  ['salzkueste', 'lab', LAB_K, c('salzkueste')],
+  ['salzkueste', 'acid', ACID_S, c('salzkueste')], ['salzkueste', 'lab', LAB_K, c('salzkueste')],
   ['vorposten', 'link', LINK_V, c('vorposten', { spend: 'mixed' })], ['vorposten', 'split', SPLIT_V, c('vorposten', { spend: 'mixed' })],
   ['hafenfestung', 'all', ALL_H, c('hafenfestung')], ['hafenfestung', 'middle', MIDDLE_H, c('hafenfestung')],
   ['frostsee', 'flak', FLAK_F, c('frostsee')], ['frostsee', 'bows', CROSS_F, c('frostsee')],

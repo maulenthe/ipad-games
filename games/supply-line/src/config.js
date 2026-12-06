@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.196.1',
+  version: '0.196.2',
 };
 
 export const CONFIG = {
@@ -1497,7 +1497,7 @@ export const CONFIG = {
         // startTech: research the player brings from the earlier maps (chain B from map 2; chain C is
         // only the path to chain D – this map has no oil near the HQ).
         startTech: ['chainB', 'chainC', 'chainD'],
-        hp: 1.05, // SL-026: upgrades are stronger now
+        hp: 1.08, // SL-026: upgrades are stronger now (1.05). Säule 1, Leiter (06.12.): 1.05 → 1.08, map 3 no longer easier than map 2
         waves: [
           1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['flyer', 6, 1, 6]] }, 7,
           { wave: 8, add: [['shield', 4, 1.6, 8]] }, 9, { wave: 10, add: [['flyer', 8, 0.9, 6], ['shield', 4, 1.6, 12]] }, 11,
@@ -1607,7 +1607,7 @@ export const CONFIG = {
       },
       wonTip: 'Der Eisenkessel hält. Beide Fronten stehen – Kapitel I ist gewonnen.',
       campaign: {
-        hp: 1.03, // SL-026 (was 0.85 → 0.9); CEO 05.12.: ranks + Verbund on every campaign map × 1.15 (bots scatter)
+        hp: 1.04, // SL-026 (was 0.85 → 0.9); CEO 05.12.: ranks + Verbund × 1.15. Säule 1, Leiter (06.12.): 1.03 → 1.04, finale of chapter I below map 4
         // Chain B last: its tip ("ore behind the north front, coal behind the south front") is the one shown.
         startTech: ['chainC', 'chainD', 'chainB'],
         waves: [

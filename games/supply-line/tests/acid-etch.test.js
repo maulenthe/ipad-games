@@ -9,6 +9,7 @@ import { spawnEnemy, damageEnemy } from '../src/sim/combat.js';
 import { etchPierce } from '../src/sim/corrosion.js';
 import { playBot, LAB_K, PASSIVE } from './helpers.js';
 import { CHAPTER_2_EN } from '../src/maps-chapter2.js';
+import { ACID_S } from './bots-salz.js';
 
 const etched = { remaining: 2, damagePerSecond: 6, elapsed: 0 };
 const crossbowHit = (mapId, corrosion) => {
@@ -41,11 +42,7 @@ test('the Salzküste learn card names the armour the acid eats (DE and EN)', () 
 });
 
 test('Salzküste rewards the acid sprayer in front of crossbows: +3 ♥ with the probe, main bot still wins', () => {
-  const base = LAB_K.filter((order) => order[0] !== 'research');
-  const acid = [['research', 'chainB'], ['research', 'chainE'], ['research', 'ammoEff'], ['research', 'doubleShift'],
-    ['depot', 11, 10], ['depot', 14, 10], ['depot', 17, 10], ['depot', 19, 10], ['depot', 22, 10],
-    ['saline', 24, 8], ['colliery', 17, 7], ['acidworks', 23, 11], ['acidSprayer', 22, 11], ['acidSprayer', 9, 6]];
-  const plan = [...base.slice(0, 24), ...acid, ...base.slice(24)];
+  const plan = ACID_S;
   const opts = { mapId: 'salzkueste', rules: 'campaign', difficulty: 'normal', spend: true };
   const map = CONFIG.maps.salzkueste;
   map.acidEtch = false;

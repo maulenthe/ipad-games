@@ -38,7 +38,8 @@ export const CHAPTER_2B = {
     },
     wonTip: 'Das Tal ist ausgeschöpft, aber es hält. Dein Netz ist mit dem Nachschub gewandert.',
     campaign: {
-      hp: 1.0,
+      // Säule 1, Leiter (06.12.): 1.0 → 0.97. Map 8 was the tightest of chapter II (main bot loses at enemy HP × 1.05).
+      hp: 0.97,
       startTech: ['chainB'],
       waves: [
         // SL-052 probe „Störsender“ from wave 10: carriers near it stand still (sim/jammer.js).
@@ -188,7 +189,10 @@ export const CHAPTER_2B = {
     },
     wonTip: 'Die Hafenfestung hält. Alle drei Fronten stehen – Kapitel II ist gewonnen.',
     campaign: {
-      hp: 0.95, // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.12 (bots: ALL_H 16 ♥; all wagons through loses W15)
+      // CEO 05.12.: ranks + Verbund everywhere, 0.85 × 1.12 (bots: ALL_H 16 ♥; all wagons through loses W15).
+      // Säule 1, Leiter (06.12.): 0.95 → 1.0. The finale of chapter II had the widest reserve of all maps (main bot
+      // still won at enemy HP × 1.5); now it is the hardest map of the chapter (tests/ladder-reserve.mjs).
+      hp: 1.0,
       startTech: ['chainC', 'chainD', 'chainB', 'chainE'],
       // Boss waves 10, 13 and 15: the group index picks the front (waves.js routeOf, group g → front g mod 3),
       // so the Dampfkoloss of wave 10 takes the middle front past the HQ, the one of wave 13 the middle front too.
