@@ -1,0 +1,52 @@
+// POLISH 1.5 (CEO 03.12.): „Karte ziehen und zoomen wird nie gezeigt“. From map 2 on the map is bigger than the screen
+// at zoom 1 (the start view zooms out to ≈ 0.55, the buildings are small), but no card shows the gestures. Once per player a finger shows them over the map: it hides on the first pan or
+// zoom (the player found it) or after CONFIG.panHint.seconds. The tutorial map fits the screen and has its own steps.
+import { CONFIG } from './config.js';
+import { t } from './i18n.js';
+
+/** Pure: does a world of cols × rows tiles (tile px) fit a view of viewW × viewH at zoom? 1 px tolerance. */
+export function mapFits(cols, rows, tile, zoom, viewW, viewH) {
+  return cols * tile * zoom <= viewW + 1 && rows * tile * zoom <= viewH + 1;
+}
+
+/**
+ * Pure: is it the moment for the hint? seen: the player saw it or panned/zoomed before; tutorial: the tutorial runs;
+ * busy: a menu, card or window is open; calm: the start of the match is over (no glide, no toast).
+ */
+export function panHintDue({ seen, tutorial, mapId, phase, busy, calm, fits }) {
+  return !seen && !tutorial && mapId !== CONFIG.tutorialMap && phase === 'build' && !busy && !!calm && !fits;
+}
+
+/** The DOM of the hint: a hand that drags, two fingers that spread, one line of text. No taps (pointer-events: none). */
+export function createPanHint(parent) {
+  const root = document.createElement('div');
+  root.className = 'panhint hidden';
+  root.setAttribute('role', 'status');
+  const row = (cls, text) => {
+    const r = document.createElement('div');
+    r.className = `ph-row ${cls}`;
+    const pad = document.createElement('span');
+    pad.className = 'ph-pad';
+    for (let i = 0; i < (cls === 'pinch' ? 2 : 1); i++) pad.appendChild(document.createElement('i'));
+    const label = document.createElement('b');
+    label.textContent = text;
+    r.append(pad, label);
+    return r;
+  };
+  root.append(row('drag', t('Ein Finger ziehen: Karte verschieben')), row('pinch', t('Zwei Finger spreizen: zoomen')));
+  parent.appendChild(root);
+  let until = 0;
+  return {
+    /** Shows the hint for CONFIG.panHint.seconds from now (ms clock). */
+    show(now) { root.classList.remove('hidden'); until = now + CONFIG.panHint.seconds * 1000; },
+    hide() { root.classList.add('hidden'); until = 0; },
+    /** True while shown; hides it when its time is over. */
+    tick(now) {
+      if (!until) return false;
+      if (now < until) return true;
+      this.hide();
+      return false;
+    },
+    get open() { return until > 0; },
+  };
+}

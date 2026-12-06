@@ -59,6 +59,7 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
+import { createPanHint, panHintDue, mapFits } from './panhint.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
@@ -870,9 +871,31 @@ attachInput(canvas, {
     pinGhost(ghost.col, ghost.row);
   },
   onCancel() { if (ghost && !ghost.pinned) ghost = null; },
-  onPan: (dx, dy) => { glide = null; panBy(cam, dx, dy); },
-  onZoom: (x, y, f) => { glide = null; zoomAt(cam, x, y, f); },
+  onPan: (dx, dy) => { glide = null; panBy(cam, dx, dy); panFound(); },
+  onZoom: (x, y, f) => { glide = null; zoomAt(cam, x, y, f); panFound(); },
 });
+
+// POLISH 1.5 (CEO 03.12.): the one-time gesture hint from map 2 on. The first pan or zoom ends it for good.
+const panHint = createPanHint(document.getElementById('ui'));
+let panDueAt = 0;
+function panFound() {
+  if (meta.tipsSeen.panZoom) return;
+  panHint.hide();
+  markTipSeen('panZoom');
+}
+function updatePanHint() {
+  const now = performance.now();
+  if (panHint.open) {
+    if (!panHint.tick(now)) markTipSeen('panZoom');
+    return;
+  }
+  const due = panHintDue({ seen: !!meta.tipsSeen.panZoom, tutorial: tutorialActive(), mapId: state.mapId, phase: state.phase,
+    busy: ui.isTitleOpen() || ui.isModalOpen() || ui.cardOpen(), calm: !glide && now >= quietUntil,
+    fits: mapFits(state.world.cols, state.world.rows, T, 1, cam.viewW, cam.viewH) }); // at zoom 1: the start view zooms out to fit
+  if (!due) { panDueAt = 0; return; }
+  if (!panDueAt) panDueAt = now + CONFIG.panHint.delay * 1000;
+  if (now >= panDueAt) panHint.show(now);
+}
 
 // --- Derived view data -------------------------------------------------------
 
@@ -2526,6 +2549,7 @@ function updateUI() {
   ui.setSpeedCap(capped ? CONFIG.sim.buildSpeedMax : null);
   // Clean-Pass 2026-12-03 (QA): the note shows once per player (meta), never again on top of other cards.
   // U6 (03.12.): not while a card is open (stage card, wave report, boss card) – the note waits for a free moment.
+  updatePanHint();
   if (capped && !meta.tipsSeen.buildSpeed && !ui.isModalOpen() && !ui.cardOpen() && !tutorialActive() && performance.now() >= quietUntil) {
     meta.tipsSeen.buildSpeed = true;
     saver.saveMeta(meta);

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.213.0',
+  version: '0.214.0',
 };
 
 export const CONFIG = {
@@ -1065,6 +1065,8 @@ export const CONFIG = {
   // modes: the plans the preview tries (sim/trial.js), the better forecast wins. minSaved: the plan shows only when
   // it saves at least this share of the lost lives (or turns a lost match into a held one).
   // idleShare: the defeat window repeats the plan when at least this share of its gold was still unspent.
+  // POLISH 1.5 (CEO 03.12.): the one-time gesture hint from map 2 on (panhint.js). delay: seconds of calm before it shows.
+  panHint: { seconds: 8, delay: 1.5 },
   goldPlan: { maxUps: 30, modes: ['focus', 'spread'], minSaved: 0.5, idleShare: 0.5 },
   forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000 },
   // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path

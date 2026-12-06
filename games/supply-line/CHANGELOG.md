@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.214.0 – 2026-12-07 · Karte ziehen und zoomen
+- **Ab Karte 2 zeigt ein Fingerzeig die Gesten:** Die Karten ab Messingküste sind größer als der Bildschirm, darum startet die Kamera weit herausgezoomt. Beim ersten Start einer solchen Karte zeigt ein Feld über der Bauleiste: „Ein Finger ziehen: Karte verschieben“ und „Zwei Finger spreizen: zoomen“, mit kleinen Fingern, die es vormachen.
+- Der Fingerzeig kommt nur einmal. Er geht weg, sobald du die Karte ziehst oder zoomst, sonst nach 8 Sekunden. Hast du schon einmal gezogen oder gezoomt, kommt er nie. Er liegt nicht über Menü, Lernkarte oder Fenster und fängt keine Taps ab.
+- Deutsch und Englisch.
+
 ## v0.213.0 – 2026-12-07 · Dein Gold hält die Welle
 - **Welle 10 auf Kohlental ist keine Wand mehr:** Vor einer Welle, die dich Leben kostet, rechnet die Vorschau jetzt aus, was dein freies Gold als Turm-Ausbauten bringt. Sie zeigt zum Beispiel „Dein Gold hält die Welle · 16 Ausbauten an 4 Türmen (520 Gold) · dann ohne Verlust“. Gemessen: 11 Armbrüste ohne Ausbau verlieren auf Normal die Partie, mit demselben Gold als Ausbauten hält die Welle.
 - **Ein Tap auf „Turm ›“** zeigt den Turm, der zuerst ausgebaut werden soll. Sein Fenster zeigt die Ausbau-Knöpfe.

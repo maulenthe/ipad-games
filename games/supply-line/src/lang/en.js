@@ -1419,6 +1419,8 @@ export const EN = {
     'dann ohne Verlust': 'then no loss',
     'dann −{n} ♥': 'then −{n} ♥',
     'Turm ›': 'Tower ›',
+    'Ein Finger ziehen: Karte verschieben': 'Drag one finger: move the map',
+    'Zwei Finger spreizen: zoomen': 'Spread two fingers: zoom',
     'Dein Gold hätte die Welle gehalten: {note}.': 'Your gold would have held the wave: {note}.',
   },
 };

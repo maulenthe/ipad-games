@@ -1682,3 +1682,21 @@ textarea {
 .tb-table .tb-key { color: var(--muted); }
 .tb-verdict { font-size: 17px; font-weight: 600; }
 .daily-check .warn-line { color: var(--warn); }
+
+/* POLISH 1.5 (CEO 03.12.): one-time gesture hint from map 2 on – a finger drags, two fingers spread (panhint.js). */
+#ui > .panhint { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + 128px); transform: translateX(-50%); z-index: 6; pointer-events: none;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 16px;
+  background: var(--panel); border: 1px solid var(--brass); color: var(--text); box-shadow: 0 6px 24px var(--scrim);
+  transition: opacity .3s; }
+#ui > .panhint.hidden { display: none; }
+.panhint .ph-row { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+.panhint .ph-pad { position: relative; width: 64px; height: 36px; border-radius: 10px; background: var(--hairline); flex: none; }
+.panhint .ph-pad i { position: absolute; top: 9px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--brass); box-shadow: 0 0 0 5px var(--brass-tint-strong); }
+.panhint .drag i { left: 8px; animation: ph-drag 1.6s ease-in-out infinite; }
+.panhint .pinch i:first-child { left: 22px; animation: ph-spread-l 1.6s ease-in-out infinite; }
+.panhint .pinch i:last-child { left: 24px; animation: ph-spread-r 1.6s ease-in-out infinite; }
+@keyframes ph-drag { 0%, 15% { transform: translateX(0); } 70%, 100% { transform: translateX(30px); } }
+@keyframes ph-spread-l { 0%, 15% { transform: translateX(0); } 70%, 100% { transform: translateX(-16px); } }
+@keyframes ph-spread-r { 0%, 15% { transform: translateX(0); } 70%, 100% { transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) { .panhint .ph-pad i { animation: none; } }
