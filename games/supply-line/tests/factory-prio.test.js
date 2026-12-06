@@ -108,3 +108,23 @@ test('defeat (QA 06.12., Frostsee W10): empty flak without ★ names the flak wo
   of(s, 'flakworks').prio = true;
   assert.equal(breachReport(s).steer, undefined);
 });
+
+test('steerHint (QA-Spaß 06.12.): the preview asks for ★ when the next wave wants the other works – air → flak works, ground → foundry', async () => {
+  const { steerHint } = await import('../src/sim/steer.js');
+  const { airWave } = await import('./helpers.js');
+  const s = playBot(FLAK_F_NOSTEER, { ...OPTS, untilWave: 7 });
+  const works = of(s, 'flakworks');
+  const foundry = of(s, 'foundry');
+  for (let w = 8; w <= 15; w++) {
+    const h = steerHint(s, w);
+    if (airWave(s, w)) assert.deepEqual(h, { id: works.id, type: 'flakworks', air: true, rivals: [] }, `wave ${w}`);
+    else assert.equal(h, null, `wave ${w}: the foundry is served first anyway`);
+  }
+  // The tap of the preview: ★ to the flak works. Then a ground wave asks for the foundry and names the rival ★.
+  applyAction(s, { type: 'setPriority', id: works.id, high: true });
+  assert.equal(steerHint(s, 8), null, 'air wave with ★ flak works: nothing to do');
+  assert.deepEqual(steerHint(s, 9), { id: foundry.id, type: 'foundry', air: false, rivals: [works.id] });
+  const coal = playBot(FLAK_F_NOSTEER, { ...OPTS, untilWave: 2 });
+  coal.mapId = 'eisgang';
+  assert.equal(steerHint(coal, 3), null, 'no Vorrang for works off Frostsee');
+});

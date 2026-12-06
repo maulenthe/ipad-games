@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.191.0 – 2026-12-06 · Frostsee: Die Wellen-Vorschau fragt nach dem ★ Vorrang
+- **Kein Suchen mehr vor jeder Welle.** Will die nächste Welle das andere Werk zuerst, zeigt die Wellen-Vorschau oben eine Zeile: „Luft-Welle: ★ Flakwerk?“ oder „Boden-Welle: ★ Gießerei?“. Darunter steht, wer das Eisen jetzt bekommt. Ein Tipp gibt dem Werk ★ Vorrang, das andere Werk verliert seinen ★.
+- Die Vorschau klappt bei dieser Frage einmal je Welle von selbst auf. Hat das richtige Werk schon Vorrang, bleibt die Zeile weg.
+- Die Entscheidung bleibt bei dir: Die Vorschau fragt nur, sie schaltet nichts um.
+
 ## v0.190.1 – 2026-12-06 · Frostsee: Die Niederlage nennt den Vorrang
 - **Die Niederlage nennt jetzt die echte Ursache.** Bisher stand nach einer Niederlage auf dem Frostsee oft „Deine Türme hatten Munition“ und „Baue Flak“, obwohl alle Flak leer war. Jetzt steht dort: „Durchbruch: Flakwerk ohne Eisen. 2 von 2 Flak waren in Welle 10 leer. Das Flakwerk bekam zu wenig Eisen, denn die Gießerei ist vorher dran. Tippe vor Luft-Wellen das Flakwerk an und gib ihm ★ Vorrang.“
 - Leere Flak zählt jetzt auch dann, wenn die Armbrüste voll waren und Flieger die meisten Leben gekostet haben. Die Karte markiert dann die leere Flak. Der zweite Tipp „Baue Flak“ entfällt.

@@ -1121,6 +1121,12 @@ export const EN = {
     'Tippe vor Luft-Wellen {maker} an und gib {it} ★ Vorrang.': 'Before air waves, tap {maker} and give {it} ★ priority.',
     'Tippe {maker} an und gib {it} ★ Vorrang.': 'Tap {maker} and give {it} ★ priority.',
     'Durchbruch: {maker} ohne {good}': 'Breach: {maker} without {good}',
+    // QA-Spaß 06.12. (Frostsee): the ★ question in the wave preview (main.js steerPreview, ui.js setPreview).
+    'Luft-Welle: ★ {name}?': 'Air wave: ★ {name}?',
+    'Boden-Welle: ★ {name}?': 'Ground wave: ★ {name}?',
+    '{good} geht jetzt zuerst an: {name}.': '{good} goes to the {name} first now.',
+    '★ geben': 'Give ★',
+    '★ Vorrang: {name} bekommt jetzt zuerst Nachschub': '★ Priority: the {name} now gets supply first',
     '{n} von {of} Türmen waren in Welle {wave} zeitweise leer.': '{n} of {of} towers ran dry in wave {wave}.',
     '{n} von {of} Türmen waren zeitweise leer.': '{n} of {of} towers ran dry at times.',
     'Durchbruch: zu wenig {good}': 'Breach: not enough {good}',

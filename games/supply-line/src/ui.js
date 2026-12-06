@@ -970,6 +970,7 @@ export function createUI(root, handlers) {
   let previewOpen = false;
   let openFor = null; // label of the wave the open state belongs to
   let autoFor = null; // label of the wave whose ✗ opened the preview by itself
+  let steerFor = null; // QA-Spaß 06.12.: label of the wave whose ★ question opened the preview
   // QA 2026-12-01: only one panel on the right. While a building panel is open, the preview is one line
   // above the wave button; a tap closes the panel and shows the whole preview again.
   const miniLabel = el('b', {});
@@ -3190,10 +3191,10 @@ export function createUI(root, handlers) {
     /** cover: { seconds, low, route } from coverageHint (QA 2026-12-01: "In Reichweite 12 s je Gegner") or null. */
     /** more: { count, diff, ratio } from countChange (QA 2026-12-01: „Gegner 34 (+6)“, more enemies need more ammo) or null. */
     /** supply: { ok, text } from supplyCheck/supplyLine (QA 2026-12-01: the preview warns about the supply, too) or null. */
-    setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null) {
-      previewArgs = [label, items, piers, ratio, cover, more, supply];
+    setPreview(label, items, piers = null, ratio = null, cover = null, more = null, supply = null, steer = null) {
+      previewArgs = [label, items, piers, ratio, cover, more, supply, steer];
       const sec = coverSeconds(cover);
-      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, previewMore]);
+      const key = JSON.stringify([label, items, piers, ratio, sec, cover?.low, cover?.level, cover?.advice, cover?.route, cover?.gold, cover?.ammoFix, cover && String(cover.checked), more, supply, steer, previewMore]);
       if (key === lastPreview) return;
       lastPreview = key;
       const step = coverStep(cover, supply); // SL-041
@@ -3201,6 +3202,8 @@ export function createUI(root, handlers) {
       const verdict = items?.length ? previewVerdict(cover, supply) : null;
       if (label !== openFor) { openFor = label; previewOpen = false; }
       if (verdict?.level === 'low' && autoFor !== label) { autoFor = label; previewOpen = true; }
+      // QA-Spaß 06.12. (Frostsee): the ★ question opens the preview once per wave – no search for the works.
+      if (steer && steerFor !== label) { steerFor = label; previewOpen = true; }
       miniData = items?.length ? { label, count: previewCount(items), boss: items.some((it) => CONFIG.enemies[it.type]?.boss), verdict } : null;
       syncMini();
       if (!items || !items.length) { preview.classList.add('hidden'); return; }
@@ -3235,7 +3238,10 @@ export function createUI(root, handlers) {
       // Clean-Pass 2026-12-03 (Art): the empty share of a forecast loss stands behind „Details“, first.
       const detailChip = supply?.detail ? el('span', { class: 'chip sdetail' }, el('span', {}, supply.detail)) : null;
       const extra = [detailChip, strChip, coverAct ? null : coverChip].filter(Boolean);
-      preview.replaceChildren(head,
+      // QA-Spaß 06.12. (Frostsee, Probe Werk-Vorrang): „Luft-Welle: ★ Flakwerk?“ – one tap gives the works ★.
+      const steerChip = steer ? el('button', { class: 'chip supply go steer', 'aria-label': steer.text, onclick: () => handlers.onSteer?.(steer.id, steer.rivals) },
+        el('b', {}, steer.text), el('span', { class: 'sgo' }, t('★ geben')), ...(steer.note ? [el('small', {}, steer.note)] : [])) : null;
+      preview.replaceChildren(head, ...(steerChip ? [steerChip] : []),
         // Spielgefühl 2026-12-01: an enemy type the match has not met yet carries a „neu“ badge.
         // QA 2026-12-02: the badge sits in the name cell, so the front counts keep their columns.
         ...items.flatMap((it) => {

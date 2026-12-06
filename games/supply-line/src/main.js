@@ -16,7 +16,7 @@ import { offeredDepth } from './techview.js';
 import { applyAction, refundFor, abandonOffer } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, kitWorth } from './sim/front.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
-import { steerOf } from './sim/steer.js';
+import { steerOf, steerHint } from './sim/steer.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { sapThreat, worstJam } from './sim/sapper.js';
@@ -660,6 +660,12 @@ const ui = createUI(document.getElementById('ui'), {
   },
   onGateSign(route, kind) { if (kind === 'entry') glideToEntry(route); else glideToGate(route); },
   onSupplyTap() { showDryTowers(); },
+  /** QA-Spaß 06.12. (Frostsee): ★ from the wave preview – this works first, the rivals lose their ★. */
+  onSteer(id, rivals) {
+    for (const r of rivals ?? []) dispatch({ type: 'setPriority', id: r, high: false });
+    const r = dispatch({ type: 'setPriority', id, high: true });
+    if (r.ok) ui.showToast(t('★ Vorrang: {name} bekommt jetzt zuerst Nachschub', { name: low(def(state.buildings.find((b) => b.id === id)?.type ?? 'hq').name) }));
+  },
   onShowCause() { showCause(); },
   onFixGap() { fixCause(selectedId); },
   onToggleDev() { devOn = !devOn; if (!devOn) ui.setDev(null); },
@@ -1225,6 +1231,23 @@ function infoModel() {
     gap: gt ? { step: gt.step, act: gt.act, give: gapFor(state, b)?.ashore ? abandonOffer(state) : null } : fs,
     refund: d.fixed ? null : refundFor(b, state),
     chains: chainsOf(state.mapId, b.type), // ART I2: chain strip under the panel icon (Säule 4)
+  };
+}
+
+/**
+ * QA-Spaß 06.12. (Frostsee): the preview line „Luft-Welle: ★ Flakwerk?“ with one tap, when the next wave wants the
+ * other works first (sim/steer.js steerHint). { id, rivals, text, note } or null.
+ */
+function steerPreview(st) {
+  const h = steerHint(st, st.wave + 1);
+  if (!h) return null;
+  const b = st.buildings.find((x) => x.id === h.id);
+  const taker = steerOf(st, b)?.taker;
+  const name = def(h.type).name;
+  return {
+    id: h.id, rivals: h.rivals,
+    text: h.air ? t('Luft-Welle: ★ {name}?', { name }) : t('Boden-Welle: ★ {name}?', { name }),
+    note: taker ? t('{good} geht jetzt zuerst an: {name}.', { good: goodName(taker.good), name: low(def(taker.type).name) }) : '',
   };
 }
 
@@ -2363,7 +2386,7 @@ function updateUI() {
     else ui.setWave(call, t('+{gold} Gold · {when}', { gold: fmt(bonus), when }), true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
     noteFire();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), supplyPreview(state));
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), supplyPreview(state), steerPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
