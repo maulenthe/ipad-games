@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.195.0 – 2026-12-06 · Rekorde in Punkten
+- **Jede Karte merkt sich deine besten Punkte**, je Schwierigkeit. Im Feldzug steht auf der Karte zum Beispiel „Sieg: 1.520–1.900 Punkte · Rekord: 1.880 Punkte (Sieg mit 19 Leben)“.
+- **Ein neuer Rekord rastet auf dem Ende-Bildschirm ein:** Nach den Sternen erscheint neben den Punkten der Stempel „★ Neuer Rekord · vorher 1.600“. Ohne neuen Rekord steht dort klein „Rekord 1.880“.
+- Im Endlos zählt der Rekord aus der Zeit vor der Partie. So siehst du am Ende, ob die lange Schicht sich gelohnt hat.
+- Deine alten Rekorde bleiben gültig: Sie bekommen Punkte aus Welle und Leben.
+
 ## v0.194.0 – 2026-12-06 · Punkte für jede Partie
 - **Jede Partie hat jetzt Punkte:** 100 je gehaltene Welle, 20 je Leben am Ende, mal dem Faktor deiner Erschwernisse. Der Ende-Bildschirm zeigt sie groß unter dem Titel, zum Beispiel „1.740 Punkte · Erschwernisse ×1,3“. Eine verlorene Welle zählt nicht.
 - **Vor dem Start siehst du, was ein Sieg bringt:** Auf der Karte im Feldzug steht „Sieg: 1.520–1.900 Punkte“ (mit 1 Leben bis mit allen Leben).

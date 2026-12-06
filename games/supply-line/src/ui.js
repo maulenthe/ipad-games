@@ -2284,7 +2284,7 @@ export function createUI(root, handlers) {
         if (!cm.unlocked) { c.info.replaceChildren(lockIcon(), t('Gesperrt: Gewinne zuerst {map}.', { map: cm.lockedBy })); continue; }
         const p = scorePreview(cm.waves, l.lives, [...selected]);
         const parts = [t('Sieg: {a}–{b} Punkte', { a: fmt(p.win), b: fmt(p.max) })];
-        if (cm.records[diff]) parts.push(t('Rekord: {rec}', { rec: cm.records[diff] }));
+        if (cm.records[diff]) parts.push(t('Rekord: {n} Punkte ({rec})', { n: fmt(cm.points[diff] ?? 0), rec: cm.records[diff] }));
         c.info.replaceChildren(parts.join(' · '));
       }
       start.disabled = !m.unlocked;
@@ -2821,13 +2821,16 @@ export function createUI(root, handlers) {
         sum ? el('span', { class: 'stage-line' }, sum) : '',
         // SLC-003: the points of the match (waves × factor + lives) – the same number for daily, record and share text.
         opts.score ? el('span', { class: 'stage-points' }, el('b', {}, fmt(opts.score.points)), ` ${t('Punkte')}`,
-          opts.score.factor > 1 ? el('span', { class: 'factor' }, ` · ${t('Erschwernisse ×{f}', { f: DEC2.format(opts.score.factor) })}`) : '') : ''),
+          opts.score.factor > 1 ? el('span', { class: 'factor' }, ` · ${t('Erschwernisse ×{f}', { f: DEC2.format(opts.score.factor) })}`) : '',
+          // SLC-003.2 (H3): a new record snaps in after the stars like a stamp; otherwise the record stands small behind.
+          opts.score.isNew ? el('span', { class: 'rec-stamp', style: `--d:${st.after.toFixed(2)}s` }, t('★ Neuer Rekord'),
+            el('small', {}, t('vorher {n}', { n: fmt(opts.score.best) })))
+            : opts.score.best !== null ? el('span', { class: 'factor' }, ` · ${t('Rekord {n}', { n: fmt(opts.score.best) })}`) : '') : ''),
       st.slots.length ? el('div', { class: 'stage-stars' }, el('div', { class: 'slots' }, ...st.slots.map(slot)),
         // QA 2026-12-03 (Rostfluss): new talent points are a button – spend them before the next map.
         rewards?.tp ? el('button', { class: 'btn tp-gain', onclick: () => { modalLocked = false; openCommander(() => openEnd(m, opts)); } }, rewards.tp.label) : '') : '');
     // Below the stage: the reason of a tapped star, record, maps set free and the step to Normal (fade in with the report).
     const extras = [
-      opts.record ? el('span', { class: `badge${opts.record.isNew ? ' new' : ''}` }, opts.record.isNew ? t('★ Neuer Rekord') : t('Rekord: {text}', { text: opts.record.text })) : null,
       // A map the button „Weiter“ already names gets no own sign.
       ...(rewards?.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, t('Neue Karte frei: {name}', { name: n }))),
       // CEO/QA 2026-12-04: after the first victory on Leicht the next map runs on Normal – the change in numbers.

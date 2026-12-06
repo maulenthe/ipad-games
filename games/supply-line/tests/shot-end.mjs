@@ -21,11 +21,13 @@ try {
   const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript(({ save }) => {
+  // SHOT_BEST=<points>: an earlier record on this map (SLC-003.2: the end stage shows the record stamp).
+  const best = process.env.SHOT_BEST ? { [mapId]: { [difficulty]: { wave: 15, won: true, lives: 1, total: 15, points: Number(process.env.SHOT_BEST) } } } : undefined;
+  await page.addInitScript(({ save, best }) => {
     localStorage.clear();
     localStorage.setItem('supply-line:save', save);
-    localStorage.setItem('supply-line:meta', JSON.stringify({ tutorial: 'done', tipsSeen: {} }));
-  }, { save });
+    localStorage.setItem('supply-line:meta', JSON.stringify({ tutorial: 'done', tipsSeen: {}, best }));
+  }, { save, best });
   await page.goto(`http://127.0.0.1:${server.address().port}/games/supply-line/?lang=${lang}`);
   await page.waitForFunction(() => !!window.__game);
   await page.evaluate(() => {

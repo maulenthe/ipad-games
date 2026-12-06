@@ -20,6 +20,6 @@ test('campaign card: no record line before the first match', () => {
   assert.match(main, /records: [^\n]+r \? recordText\(r\) : null/);
   // SLC-003: the line names what a victory brings; the record joins it only once there is one.
   const camp = ui.slice(ui.indexOf('function label()'), ui.indexOf("const head = el('p', { class: 'muted' }, '');"));
-  assert.match(camp, /if \(cm\.records\[diff\]\) parts\.push\(t\('Rekord: \{rec\}'/);
+  assert.match(camp, /if \(cm\.records\[diff\]\) parts\.push\(t\('Rekord: \{n\} Punkte \(\{rec\}\)'/);
   assert.doesNotMatch(camp, /Rekord \(\{diff\}\)/, 'the difficulty stands at the switch, not in the record line');
 });

@@ -1,9 +1,11 @@
 // Records per map and difficulty for the meta save (SL-012, SL-013). Pure: main.js stores the
-// result in meta.best = { [mapId]: { [difficulty]: { wave, won, lives } } }.
+// result in meta.best = { [mapId]: { [difficulty]: { wave, won, lives, total?, points? } } }.
+// SLC-003: `points` = best points ever on this map and difficulty (may come from another match than wave/lives).
 // v0.9 stored a single record (Kohlental), v0.10 one record per map (both count as "Normal").
 import { CONFIG } from './config.js';
 import { waveCount } from './sim/waves.js';
 import { t } from './i18n.js';
+import { scoreFrom } from './sim/score.js';
 
 const isRecord = (r) => !!r && typeof r === 'object' && typeof r.wave === 'number';
 
@@ -42,6 +44,16 @@ export function recordText(r) {
   return r.won ? t('Sieg mit {n} Leben', { n: r.lives }) : t('Welle {n}', { n: r.wave });
 }
 
+/**
+ * SLC-003: best points of a record. Records from before the points (no `points`) stay valid: their points
+ * come from wave and lives with factor 1 (a defeat counts the waves before the lost one, without lives).
+ */
+export function pointsOf(r) {
+  if (!r) return null;
+  if (typeof r.points === 'number') return r.points;
+  return r.won ? scoreFrom(r.wave, r.lives ?? 0) : scoreFrom(r.wave - 1, 0);
+}
+
 /** Record of one map and difficulty (or undefined). best must be normalized. */
 export function recordOf(best, mapId, difficulty) {
   return best?.[mapId]?.[difficulty];
@@ -56,11 +68,18 @@ export function enterResult(best, mapId, result, difficulty = CONFIG.difficulty.
   const table = normalizeBest(best);
   const prev = recordOf(table, mapId, difficulty) ?? null;
   const better = isBetter(result, prev);
+  let rec = prev;
   if (better) {
-    const rec = { wave: result.wave, won: !!result.won, lives: result.lives };
+    rec = { wave: result.wave, won: !!result.won, lives: result.lives };
     if (result.total) rec.total = result.total;
-    table[mapId] = { ...table[mapId], [difficulty]: rec };
+    if (prev && typeof prev.points === 'number') rec.points = prev.points;
   }
+  // SLC-003: the points keep their own best (an old record without points counts with its legacy points)
+  if (typeof result.points === 'number') {
+    const top = Math.max(result.points, pointsOf(prev) ?? 0);
+    if (rec.points !== top) rec = { ...rec, points: top };
+  }
+  if (rec !== prev) table[mapId] = { ...table[mapId], [difficulty]: rec };
   let badge;
   if (better) badge = prev ? { isNew: true } : null;
   else badge = { isNew: false, text: recordText(prev) };

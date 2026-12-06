@@ -1586,3 +1586,8 @@ textarea {
 .stage-points b { font-size: 20px; color: var(--brass); }
 .stage-points .factor { font-size: 13px; }
 .modifier-card .mod-score { margin-left: auto; flex: none; font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }
+/* SLC-003.2: a new points record snaps in after the stars (H3), like a brass stamp */
+.stage-points .rec-stamp { display: inline-flex; align-items: baseline; gap: 6px; margin-left: 10px; padding: 2px 8px; border: 1.5px solid var(--brass);
+  border-radius: 6px; color: var(--brass); font-size: 13px; font-weight: 700; transform: rotate(-3deg);
+  animation: star-snap .3s ease-out backwards; animation-delay: var(--d); }
+.stage-points .rec-stamp small { font-weight: 400; color: var(--stage-sub); }

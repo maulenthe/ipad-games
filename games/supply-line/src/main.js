@@ -61,7 +61,7 @@ import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult,
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
-import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
+import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './records.js';
 import { scoreOf } from './sim/score.js';
 import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
@@ -94,7 +94,6 @@ let validGrid = null;
 let validKey = '';
 let prevPhase = state.phase;
 let endShown = false;
-let endRecord = null; // record badge of the finished match (meta.best survives "Neue Partie")
 let netOverlay = false;
 let netPeekUntil = 0; // QA-Spaß 04.12. (Saboteur): „Zeigen ›“ at a link shows the network view for a moment
 let linkHintShown = false; // SL-050: the lock hint of the network view, once per visit
@@ -339,7 +338,6 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   tool = null;
   selectedId = null;
   endShown = false;
-  endRecord = null;
   endStars = null;
   prevPhase = state.phase;
   saver.save(state);
@@ -496,6 +494,7 @@ const ui = createUI(document.getElementById('ui'), {
     lives: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, livesForStar(level(d).lives)])),
     // UX-Pass U11: no record line before the first match (null = empty line).
     records: Object.fromEntries(CONFIG.difficulty.order.map((d) => { const r = recordOf(meta.best, id, d); return [d, r ? recordText(r) : null]; })),
+    points: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, pointsOf(recordOf(meta.best, id, d))])), // SLC-003.2: best points
   })),
   suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap, !meta.diffChosen),
   difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
@@ -2452,7 +2451,7 @@ function updateUI() {
   if (isOver(state) && !endShown && !ui.isModalOpen() && !ui.isTitleOpen()) {
     endShown = true;
     saver.save(state);
-    endRecord = updateRecord();
+    updateRecord();
     openEndScreen();
   }
 }
@@ -2635,11 +2634,26 @@ function lookAtBreach() {
   glideTo({ x: b.gate.x * T - g.dx * k * cam.viewW / cam.zoom, y: b.gate.y * T - g.dy * k * cam.viewH / cam.zoom, zoom: cam.zoom });
 }
 
-/** Best result on this map so far (src/records.js). Returns the badge for the end screen. */
+// SLC-003.2: best points of this map and difficulty before the match (endless writes the record every wave).
+let pointsFrom = null; // { of: state, points }
+function pointsBefore() {
+  if (pointsFrom?.of !== state) pointsFrom = { of: state, points: pointsOf(recordOf(meta.best, state.mapId, level(state.difficulty).id)) };
+  return pointsFrom.points;
+}
+
+/** End-stage points: { points, factor, best (before the match, null = first match), isNew }. */
+function scoreView() {
+  const points = scoreOf(state);
+  const best = pointsBefore();
+  return { points, factor: scoreFactor(state.modifiers), best, isNew: best !== null && points > best };
+}
+
+/** Best result on this map so far (src/records.js); the end stage shows the points record (scoreView). */
 function updateRecord() {
   const won = state.phase === 'won' || state.endless; // endless mode starts after the victory
   const diff = level(state.difficulty);
-  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives, total: waveCount(state) }, diff.id);
+  pointsBefore();
+  const r = enterResult(meta.best, state.mapId, { wave: state.wave, won, lives: state.lives, total: waveCount(state), points: scoreOf(state) }, diff.id);
   meta.best = r.best;
   endStars = null;
   if (state.phase === 'won' && !state.endless) {
@@ -2677,12 +2691,11 @@ function openEndScreen() {
     total: waveCount(state),
     waves: { mapId: state.mapId, rules: state.rules },
     mapName: getMap(state.mapId).name,
-    record: endRecord,
     stars: endStars,
     shift: shiftOf(state), // ART J1.2: the endless end picture darkens to the shift reached
     slots: lostSlots(), // ART H3.1: after a defeat the empty star slots show which stars the map has
     daily: state.daily && !state.endless ? dailyResult(state, endStars?.gained ?? 0) : null,
-    score: { points: scoreOf(state), factor: scoreFactor(state.modifiers) }, // SLC-003
+    score: scoreView(), // SLC-003: points and the record of the points
     unlocked: endStars?.unlocked ?? [],
     breach: breachView(),
     onLook: () => {
