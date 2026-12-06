@@ -39,6 +39,9 @@ CSO 2026-12-04: Vorgaben an den CEO – (1) höchstens 3 offene Proben, Rest im 
 
 **Offene Entscheidungen für Mauritz:**
 0. **Spaß-Tor: Feldzug mit Bausätzen**, https://maulenthe.github.io/ipad-games/games/supply-line/ → Feldzug → am Gleis eine Lieferung tippen (z. B. Depot-Kolonne) → Eisenkessel bis Welle 5. Ändert der Bausatz deine Eröffnung? *Empfehlung: Ja – der CEO hat das Ausrollen auf Kapitel II/III freigegeben, ein Nein stoppt es.* (Kapitel III `?probe=eisgang` wartet weiter.)
+0a. **Spaß-Tor: Frost + ★ Werk-Vorrang** (Frostsee, v0.189.0), https://maulenthe.github.io/ipad-games/games/supply-line/ , seit 06.12. QA-Spaß 7/10: ohne Vorrang Niederlage Welle 10, mit Vorrang gehalten. *Empfehlung: Ja.*
+0b. **Spaß-Tor: Säure frisst Panzer** (Salzküste, v0.184.0), seit 06.12. Noch keine QA-Spaß-Note. *Ohne Antwort entscheidet der CEO am 07.12. nach Bot-Messung und QA-Note.*
+0c. **Spaß-Tor: Sieg-Fahrt im Feldzug** (v0.186.0, „Weiter“ fährt über den Feldzug zur neuen Front), seit 06.12. Nein = Schalter `victoryRide` aus.
 1. **Codex läuft seit 21 h nicht** (SL, HT, NK). Bitte in der Codex-App prüfen: laufen die 3 geplanten Aufgaben, welche Fehlermeldung (Speicher, Limit)? Dabei flacher Klon und dein Ja zum Löschen alter Branches. *Empfehlung: 10 Min. heute Abend – sonst stehen HT und NK.*
 2. **Apple-Konto jetzt anmelden** (Vorlauf Wochen). *Empfehlung: Ja.*
 
