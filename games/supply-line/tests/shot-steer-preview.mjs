@@ -33,13 +33,14 @@ try {
   await page.waitForTimeout(600);
   const read = () => page.evaluate(() => ({
     chip: document.querySelector('.chip.steer')?.textContent ?? null,
+    supply: document.querySelector('.chip.supply:not(.steer)')?.textContent ?? null,
     open: window.__game?.ui?.previewIsOpen?.() ?? null,
     wave: window.__game.state.wave,
   }));
   console.log('before', JSON.stringify(await read()));
   await page.screenshot({ path: out });
   if (await page.$('.chip.steer')) await page.tap('.chip.steer');
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(8000); // the forecast runs again with ★
   console.log('after ', JSON.stringify(await read()), 'prio', await page.evaluate(() => window.__game.state.buildings.filter((b) => b.prio).map((b) => b.type).join()));
   console.log(errors.length ? `errors: ${errors.join(' | ')}` : 'no console errors');
 } finally {

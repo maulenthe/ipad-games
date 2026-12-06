@@ -54,6 +54,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
 _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
+- **Prognose mit ★ Vorrang** (SL-Lead 06.12., v0.191.0): Frostsee vor W8 (Bot ohne Vorrang bis W7) – die Prognose sagt mit und ohne ★ Flakwerk „3 von 17 ♥“, weil das Eisen erst nachkommen muss. Darum nennt die Prognose den Vorrang nicht als Ursache. Prüfen: Soll die ★-Frage schon eine Welle früher kommen (Luft-Welle übernächste)? Messung mit `FLAK_F` und Frage eine Welle früher.
 - ~~**Sieg-Fahrt im Feldzug**~~ → Probe v0.186.0.
 - **Luft-Wellen als Staffel** (SL-Lead 05.12., nach QA-Spaß Luftweg 6/10 „Luft ist Nebensache, höchstens 1–3 Luft-Gegner zugleich“): Die Zahlen sind schon wichtig (Eisgang ohne Flak 1 ♥ statt 16 ♥), man sieht sie nur nicht. Vorschlag: Flieger einer Welle kommen gebündelt (kurzer Abstand, 4–6 zugleich) statt verteilt. Achtung: Die Flak trifft alle im Sprengradius, also wird sie stärker – Bot-Messung je Winterkarte nötig.
 - **Wege in Kettenfarbe** (QA-Spaß 05.12., Art I Note 6/10): In der Netz-Ansicht jeden Weg in der Farbe der Kette zeichnen, die ihn nutzt (Sägewerk → Werkstatt → Armbrust hell, Erz → Schmelze → Mörser grau). Dann zeigt die Farbe, welche Kette wo reißt – eine Entscheidung, nicht nur Lesbarkeit. Grundlage: `chainsOf` in `hallview.js`.
