@@ -53,6 +53,13 @@ function clearPath(g, map, px) {
   }
 }
 
+/** ART B6.4: the glacier keeps only `glacier.light` of the lamp tint (it stays blue in the light). */
+function dimGlacier(g, map, px) {
+  if (map.biome !== 'winter' || !map.slopes?.length) return;
+  g.fillStyle = tint(THEME.mask, 1 - THEME.winterArt.glacier.light);
+  for (const [a, b, w, h] of map.slopes) g.fillRect(a * px, b * px, w * px, h * px);
+}
+
 /** Renderer-side cache: one per renderer (createNetLight in render.js). */
 export function createNetLight() {
   let key = '';
@@ -153,6 +160,7 @@ export function createNetLight() {
     g.globalCompositeOperation = 'destination-out';
     g.fillStyle = tint(THEME.mask, 1);
     clearPath(g, map, px);
+    dimGlacier(g, map, px);
     g.globalCompositeOperation = 'source-over';
     // ART B3.3 lamp pools: a soft warm circle under every connected depot (Ø 1.6) and HQ (Ø 2.4).
     p.clearRect(0, 0, w, h);
@@ -170,6 +178,7 @@ export function createNetLight() {
     p.globalCompositeOperation = 'destination-out';
     p.fillStyle = tint(THEME.mask, 1);
     clearPath(p, map, px);
+    dimGlacier(p, map, px);
     p.globalCompositeOperation = 'source-over';
   }
 

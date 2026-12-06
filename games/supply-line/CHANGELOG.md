@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.210.0 – 2026-12-06 · Der Gletscher ist Eis
+- **Gletscher (Karte 13) als Eiszunge:** Statt einer blassen Fläche mit Strichen liegt jetzt eine blaugraue Eiszunge auf der Karte. Flache Fließbögen zeigen, wohin das Eis fließt; an beiden Rändern liegt Geröll (Seitenmoräne), dort reißen kurze Spalten. Nur wo die Zunge im Tal endet, liegt ein Schneesaum.
+- Das warme Licht deines Netzes färbt den Gletscher nur schwach: Er bleibt auch im Licht blau und sieht nicht mehr aus wie ein Bretterboden.
+
 ## v0.209.0 – 2026-12-06 · Ufer sind gewachsen
 - **Weiche Ufer auf allen Karten mit Wasser:** Fluss, Meer und Eis haben keine Lineal-Kanten mehr. Das Land greift in sanften Bögen ins Wasser, dazu ein schmaler Saum (Schlamm im Kohlerevier, Kies an der Küste, Schnee im Winter) und eine helle Gischt- bzw. Schneelinie auf der Wasserseite.
 - Die Brandung an der Küste läuft jetzt die Bögen entlang statt als gerade Linie. Brücke, Furt, Steg und Kaimauer bleiben gerade: Sie sind Bauwerke.

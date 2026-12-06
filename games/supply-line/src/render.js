@@ -1478,7 +1478,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
 
   const look = forestLook(map.biome);
   if (look) drawCanopy(g, map, T, look, (c, rr) => kindAt(c, rr) === 'forest', biome.shadow);
-  drawSlopes(g, map.slopes ?? [], T);
+  if (!winter) drawSlopes(g, map.slopes ?? [], T); // winter: the slope is a glacier (ART B6.4, winterview.js)
 
   // Blueprint grid – ART B4.4: quiet outside the network; netlight.js raises it inside the light and while building.
   g.strokeStyle = tint(THEME.gridLight.color, THEME.gridLight.out);

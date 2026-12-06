@@ -12,7 +12,7 @@ import { getNetwork } from '../src/sim/network.js';
 import { getMap } from '../src/sim/map.js';
 import { advanceOnSlopes } from '../src/sim/slope.js';
 import { sabotageTarget } from '../src/sim/sabotage.js';
-import { crevasseOf, drawWinterStatic } from '../src/winterview.js';
+import { marginCrevasses, ogivesOf, drawWinterStatic } from '../src/winterview.js';
 import { EN } from '../src/lang/en.js';
 import { THEME } from '../src/theme.js';
 import { playBot } from './helpers.js';
@@ -79,21 +79,20 @@ test('three ways to the ore: over the ice (slow), a cableway (fast) and the vall
   assert.ok(hit.link.a.row === 18 || hit.link.b.row === 18, `the link in the valley: ${hit.link.key}`);
 });
 
-test('view: the glacier gets an ice tint on every free slope tile and stable crevasses', () => {
-  assert.deepEqual(crevasseOf(18, 4, 1), crevasseOf(18, 4, 1), 'stable');
-  assert.equal(crevasseOf(18, 4, 0), null, 'share 0: none');
-  // Count the tinted tiles: fillRect calls with and without the glacier (fences and the train draw the same).
-  const count = (map) => {
+test('view: the glacier is an ice tongue with stable flow arcs and marginal crevasses (ART B6.4)', () => {
+  const map = getMap(ID);
+  assert.deepEqual(marginCrevasses(map, map.slopes[0]), marginCrevasses(map, map.slopes[0]), 'stable');
+  // Count the flow arcs drawn: quadraticCurveTo calls with and without the glacier (2 strokes: shade and light).
+  const count = (m) => {
     let n = 0;
     const ctx = new Proxy({}, {
-      get(t, k) { return k in t ? t[k] : (...a) => { if (k === 'fillRect') n++; }; },
+      get(t, k) { return k in t ? t[k] : (...a) => { if (k === 'quadraticCurveTo') n++; }; },
       set(t, k, v) { t[k] = v; return true; },
     });
-    drawWinterStatic(ctx, map, 32, THEME.biomes.winter.ground);
+    drawWinterStatic(ctx, m, 32, THEME.biomes.winter.ground);
     return n;
   };
-  const map = getMap(ID);
-  assert.equal(count(map) - count({ ...map, slopes: [] }), 4 * 18, 'the glacier has no path tile: 72 tinted tiles');
+  assert.equal(count(map) - count({ ...map, slopes: [] }), 2 * ogivesOf(map, map.slopes[0]).length);
   const frost = getMap('frostsee');
   assert.equal(count(frost), count({ ...frost, slopes: [] }), 'no glacier on Frostsee');
 });

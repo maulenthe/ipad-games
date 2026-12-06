@@ -76,9 +76,14 @@ const WINTER_ART = {
   // Map 12 „Eisgang“ after the thaw: open water (the colour of the ice hole) with drifting floes (share of the tiles);
   // before it, every link over the ice: a pale dashed line with a crack mark (screen px).
   open: { water: '#132a33', mark: 'rgba(143,195,224,0.3)', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },
-  // Map 13 „Gletscher“: the slope as a glacier – pale ice tint, crevasses (2 × 2 blocks, length in tiles), snow edge.
-  glacier: { fill: '#a9c4d6', alpha: 0.16, crack: 'rgba(19,42,51,0.7)', crackLight: 'rgba(223,230,238,0.25)', share: 0.55,
-    len: [0.7, 1.3], edge: 0.12, edgeA: 0.5 },
+  // Map 13 „Gletscher“ (ART B6.4): an ice tongue – opaque fill (L* 24, never brighter than the path), flow arcs every
+  // `ogive.step` tiles (middle `sag` downstream, light line px + dark line 1 px `off` px lower), crevasses only at the
+  // long sides (share of the 2 × 2 blocks, length in tiles), lateral moraine (n stones per tile in a band w tiles,
+  // Ø dia), snow band only at the end of the tongue. light: share of the net light that reaches the ice (0.10 / 0.30).
+  glacier: { fill: '#2c3a48', crack: 'rgba(19,42,51,0.7)', crackLight: 'rgba(223,230,238,0.25)', share: 0.6,
+    len: [0.45, 0.7], edge: 0.12, edgeA: 0.5, light: 0.33,
+    ogive: { step: 1.2, sag: 0.25, color: '#dfe6ee', alpha: 0.22, w: 1.5, shade: '#1e242c', shadeA: 0.4, off: 2 },
+    moraine: { w: 0.18, n: 8, dia: [0.05, 0.09], stone: '#4a4640', rim: '#6a655c' } },
   thaw: { line: '#c9e2f2', alpha: 0.75, width: 2.5, dash: 5, mark: 7, crack: '#132a33', ring: '#8fc3e0' },
   hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
   // B3.4: snowed-in train (landmark), snow fences, snowfall (screen px; at most 80 flakes, opacity ≤ 0.45)

@@ -155,60 +155,162 @@ export function drawWinterStatic(g, map, T, ground, open = false, colours = null
 }
 
 /**
- * Crevasses of a glacier block (2 × 2 tiles at c0, r0): a short zigzag across the slope, on about `share` of the
- * blocks, or null. Points in tile units. Stable per map (tileNoise).
+ * ART B6.4: flow of a glacier rect [a, b, w, h] – { along: 'x' | 'y', dir: ±1 }. It flows along its long side, away
+ * from the map edge it starts at (map 13: from the north edge down into the valley).
  */
-export function crevasseOf(c0, r0, share = W.glacier.share) {
-  if (tileNoise(c0, r0, 81) >= share) return null;
-  const x = c0 + 0.3 + tileNoise(c0, r0, 82) * 1.2;
-  const y = r0 + 0.4 + tileNoise(c0, r0, 83) * 1.2;
-  const len = W.glacier.len[0] + tileNoise(c0, r0, 84) * (W.glacier.len[1] - W.glacier.len[0]);
-  const pts = [];
-  for (let k = 0; k <= 3; k++) pts.push([x + (len * k) / 3, y + (k % 2 ? -0.08 : 0.08) - (len * k) / 9]);
-  return pts;
+export function glacierFlow(map, [a, b, w, h]) {
+  if (h >= w) return { along: 'y', dir: b === 0 || b + h < map.rows ? 1 : -1 };
+  return { along: 'x', dir: a === 0 || a + w < map.cols ? 1 : -1 };
 }
 
 /**
- * Glacier (map 13, ART B3 in the winter palette): the slope tiles get a pale ice tint, crevasses with a light
- * edge and a ragged snow band where the ice meets flat ground. The slope hatching (slopeview.js) stays visible.
+ * Ogives (flow arcs) of a glacier rect: every `ogive.step` tiles one flat arc over the whole width, its middle
+ * `ogive.sag` tiles downstream. Returns [{ x0, y0, cx, cy, x1, y1 }] (quadratic curve, control point doubled sag).
+ */
+export function ogivesOf(map, rect) {
+  const [a, b, w, h] = rect;
+  const O = W.glacier.ogive;
+  const { along, dir } = glacierFlow(map, rect);
+  const len = along === 'y' ? h : w;
+  const out = [];
+  for (let s = O.step / 2; s < len; s += O.step) {
+    const k = dir > 0 ? s : len - s;
+    if (along === 'y') out.push({ x0: a, y0: b + k, cx: a + w / 2, cy: b + k + 2 * O.sag * dir, x1: a + w, y1: b + k });
+    else out.push({ x0: a + k, y0: b, cx: a + k + 2 * O.sag * dir, cy: b + h / 2, x1: a + k, y1: b + h });
+  }
+  return out;
+}
+
+/**
+ * Lateral moraine: `moraine.n` rubble stones per tile along both long sides, inside a band `moraine.w` wide.
+ * Returns [{ x, y, d }] in tiles. Stable per map (tileNoise).
+ */
+export function moraineOf(map, rect) {
+  const [a, b, w, h] = rect;
+  const M = W.glacier.moraine;
+  const { along } = glacierFlow(map, rect);
+  const len = along === 'y' ? h : w;
+  const out = [];
+  for (let i = 0; i < len; i++) {
+    for (const side of [0, 1]) {
+      for (let k = 0; k < M.n; k++) {
+        const t = i + (k + tileNoise(i, side, 90 + k)) / M.n;
+        const deep = tileNoise(i, side, 100 + k) * M.w;
+        const d = M.dia[0] + tileNoise(i, side, 110 + k) * (M.dia[1] - M.dia[0]);
+        const across = side ? (along === 'y' ? w : h) - deep : deep;
+        out.push(along === 'y' ? { x: a + across, y: b + t, d } : { x: a + t, y: b + across, d });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Marginal crevasses: only in the 2 tiles at each long side, at most one per 2 × 2 block, on about `share` of the
+ * blocks – a short zigzag from the edge into the ice, slanting upstream. Returns [[x, y], …] lists in tiles.
+ */
+export function marginCrevasses(map, rect) {
+  const [a, b, w, h] = rect;
+  const G = W.glacier;
+  const { along, dir } = glacierFlow(map, rect);
+  const len = along === 'y' ? h : w;
+  const width = along === 'y' ? w : h;
+  const out = [];
+  for (let s = 0; s + 2 <= len; s += 2) {
+    for (const side of [0, 1]) {
+      if (tileNoise(s, side, 81) >= G.share) continue;
+      const at = s + 0.5 + tileNoise(s, side, 82);
+      const l = G.len[0] + tileNoise(s, side, 84) * (G.len[1] - G.len[0]);
+      const start = side ? width - G.moraine.w : G.moraine.w;
+      const inward = side ? -1 : 1;
+      const pts = [];
+      for (let k = 0; k <= 3; k++) {
+        const q = (l * k) / 3;
+        const across = start + inward * q * 0.7;
+        const flow = at - dir * q * 0.7 + (k % 2 ? 0.06 : -0.06);
+        pts.push(along === 'y' ? [a + across, b + flow] : [a + flow, b + across]);
+      }
+      out.push(pts);
+    }
+  }
+  return out;
+}
+
+/**
+ * ART B6.4 „Der Gletscher“ (map 13): an opaque blue-grey ice tongue with flow arcs, marginal crevasses and a lateral
+ * moraine on both long sides; a ragged snow band only where the tongue ends on flat ground. Replaces the slope
+ * hatching (render.js skips drawSlopes on winter maps). Path tiles stay free. The net light reaches it only weakly
+ * (netlight.js, `glacier.light`).
  */
 function drawGlacier(g, map, T, ground) {
   const G = W.glacier;
   const on = (c, r) => map.slopes.some(([a, b, w, h]) => c >= a && c < a + w && r >= b && r < b + h);
   const free = (c, r) => on(c, r) && map.terrainAt(c, r) !== TERRAIN.path;
   g.save();
-  g.globalAlpha = G.alpha;
-  g.fillStyle = G.fill;
+  g.beginPath();
   for (const [a, b, w, h] of map.slopes) {
-    for (let r = b; r < b + h; r++) for (let c = a; c < a + w; c++) if (free(c, r)) g.fillRect(c * T, r * T, T, T);
+    for (let r = b; r < b + h; r++) for (let c = a; c < a + w; c++) if (free(c, r)) g.rect(c * T, r * T, T, T);
   }
-  g.globalAlpha = 1;
-  g.lineWidth = 1;
-  for (const [color, off] of [[G.crackLight, 1], [G.crack, 0]]) {
+  g.clip();
+  g.fillStyle = G.fill;
+  g.fill();
+  const O = G.ogive;
+  for (const [color, alpha, width, off] of [[O.shade, O.shadeA, 1, O.off], [O.color, O.alpha, O.w, 0]]) {
     g.strokeStyle = color;
+    g.globalAlpha = alpha;
+    g.lineWidth = width;
     g.beginPath();
-    for (const [a, b, w, h] of map.slopes) {
-      for (let r0 = b; r0 < b + h; r0 += 2) {
-        for (let c0 = a; c0 < a + w; c0 += 2) {
-          const pts = crevasseOf(c0, r0);
-          if (!pts || !free(Math.floor(pts[0][0]), Math.floor(pts[0][1]))) continue;
-          g.moveTo(pts[0][0] * T + off, pts[0][1] * T + off);
-          for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0] * T + off, pts[k][1] * T + off);
-        }
+    for (const rect of map.slopes) {
+      for (const o of ogivesOf(map, rect)) {
+        g.moveTo(o.x0 * T, o.y0 * T + off);
+        g.quadraticCurveTo(o.cx * T, o.cy * T + off, o.x1 * T, o.y1 * T + off);
       }
     }
     g.stroke();
   }
-  // Snow band on the flat side of every glacier edge (same shape as the shore band).
+  g.globalAlpha = 1;
+  g.lineWidth = 1;
+  g.lineJoin = 'miter';
+  for (const [color, off] of [[G.crackLight, 1], [G.crack, 0]]) {
+    g.strokeStyle = color;
+    g.beginPath();
+    for (const rect of map.slopes) {
+      for (const pts of marginCrevasses(map, rect)) {
+        g.moveTo(pts[0][0] * T + off, pts[0][1] * T + off);
+        for (let k = 1; k < pts.length; k++) g.lineTo(pts[k][0] * T + off, pts[k][1] * T + off);
+      }
+    }
+    g.stroke();
+  }
+  // Lateral moraine: rubble like ore scree (B5.3), edge light top left.
+  const M = G.moraine;
+  const stones = map.slopes.flatMap((rect) => moraineOf(map, rect));
+  g.fillStyle = M.stone;
+  g.beginPath();
+  for (const p of stones) { const r = (p.d / 2) * T; g.moveTo(p.x * T + r, p.y * T); g.arc(p.x * T, p.y * T, r, 0, TAU); }
+  g.fill();
+  g.strokeStyle = M.rim;
+  g.beginPath();
+  for (const p of stones) {
+    const r = (p.d / 2) * T * 0.85;
+    g.moveTo(p.x * T + Math.cos(Math.PI * 1.05) * r, p.y * T + Math.sin(Math.PI * 1.05) * r);
+    g.arc(p.x * T, p.y * T, r, Math.PI * 1.05, Math.PI * 1.6);
+  }
+  g.stroke();
+  g.restore();
+  // Snow band where the tongue ends on flat ground (the long sides carry the moraine).
   const color = mixHex(ground, W.band.color, G.edgeA);
   const flat = (c, r) => { const t = map.terrainAt(c, r); return t !== -1 && t !== TERRAIN.path && !on(c, r); };
+  g.save();
   g.beginPath();
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (!on(c, r)) g.rect(c * T, r * T, T, T);
   g.clip();
-  for (const [a, b, w, h] of map.slopes) {
+  for (const rect of map.slopes) {
+    const [a, b, w, h] = rect;
+    const { along } = glacierFlow(map, rect);
     for (let r = b; r < b + h; r++) {
       for (let c = a; c < a + w; c++) {
-        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        for (const [dx, dy] of along === 'y' ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]]) {
           if (!flat(c + dx, r + dy)) continue;
           const x0 = dx === 1 ? c + 1 : c;
           const y0 = dy === 1 ? r + 1 : r;
