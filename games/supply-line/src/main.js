@@ -349,9 +349,14 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   // QA 2026-12-01: soft – it waits while a build hint is open (the goal bar keeps the challenge visible).
   // SLC-022: the delivery shares the start toast with the challenge (one toast at a time).
   const lines = [];
-  if (c && !tutorialActive()) lines.push(t('★ Herausforderung: {text}', { text: challengeText(c) }));
+  if (c && !tutorialActive() && playedBefore()) lines.push(t('★ Herausforderung: {text}', { text: challengeText(c) }));
   if (delivery) lines.push(deliveryLine(delivery));
   if (lines.length) ui.showToast(lines.join(' · '), 3600 + (lines.length - 1) * 1400, false, true);
+}
+
+/** U6 (03.12.): the player has finished a match before (a record or a star exists). The first match shows no challenge toast. */
+function playedBefore() {
+  return Object.keys(meta.best ?? {}).length > 0 || Object.keys(meta.stars ?? {}).length > 0;
 }
 
 /** SLC-022: the delivery a start takes – 'auto' (see newGame), a map id the player picked, or null (none). */
@@ -1346,8 +1351,9 @@ function setTutorial(progress) {
   meta.tutorial = typeof progress === 'number' && progress >= stepCount() ? 'done' : progress;
   saver.saveMeta(meta);
   // QA: the challenge waits until the tutorial is over, then shows once (also after skipping).
-  const intro = wasOn && meta.tutorial === 'done' && !isOver(state) ? challengeIntro(state) : null;
-  if (intro) ui.showToast(intro, 6000);
+  // U6 (03.12.): the first match has no challenge toast (the goal bar shows the star); it comes from the second match on.
+  const intro = wasOn && meta.tutorial === 'done' && !isOver(state) && playedBefore() ? challengeIntro(state) : null;
+  if (intro) ui.showToast(intro, 6000, false, true);
   if (meta.tutorial === 'done' && state.hold) dispatch({ type: 'hold', on: false });
 }
 
@@ -1892,7 +1898,7 @@ function watchLivesStar(g) {
   if (tutorialActive() || g.endless || g.done > g.total || isOver(state)) return; // QA 06.12.: the end window says it
   const text = livesStarNotice(state.phase, from, g.livesState, state.lives, startLives(state));
   if (g.livesState === 'lost' && text) starWatch.lostWave = state.wave;
-  if (text) ui.showToast(text, 3200, g.livesState === 'lost');
+  if (text) ui.showToast(text, 3200, g.livesState === 'lost', true);
 }
 
 // --- Front breaks (SL-025): enemies pass towers without ammo, no armed tower reaches them ----------
@@ -2399,7 +2405,7 @@ function updateUI() {
   ui.setModifiers(state.modifiers ?? []);
   watchLivesStar(ui.setGoal(hudGoal()));
   watchShift();
-  if (challengeToast) { ui.showToast(challengeToast, 3200, true); challengeToast = null; }
+  if (challengeToast) { ui.showToast(challengeToast, 3200, true, true); challengeToast = null; } // U6: after the action's own reply
   // SL-055 map 8: one toast when a field runs dry (per state object, so a new match starts fresh).
   if (state.reserves) {
     if (!emptySeen.has(state)) emptySeen.set(state, new Set());
@@ -2407,36 +2413,36 @@ function updateUI() {
       const good = CONFIG.goods[g].name;
       ui.showToast(state.endless
         ? t('Ein Feld ist leer: {good}. Es wächst nach jeder Welle um {n} % nach. Mehr {good} bringt ein zweites Feld.', { good, n: Math.round(CONFIG.reserves.endlessRegrow * 100) })
-        : t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good }), 4200);
+        : t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good }), 4200, false, true);
     }
     if (state.stats.regrow && !regrowSeen.has(state)) {
       regrowSeen.add(state);
-      ui.showToast(t('Endlos: Die Felder wachsen nach. Nach jeder Welle +{n} % ihres Vorrats.', { n: Math.round(CONFIG.reserves.endlessRegrow * 100) }), 4200);
+      ui.showToast(t('Endlos: Die Felder wachsen nach. Nach jeder Welle +{n} % ihres Vorrats.', { n: Math.round(CONFIG.reserves.endlessRegrow * 100) }), 4200, false, true);
     }
   }
   // SL-052: one toast when a saboteur cuts a link (per state object).
   const cutsNow = state.stats.cuts ?? 0;
   if (cutsNow > (cutsSeen.get(state) ?? cutsNow)) {
-    ui.showToast(t('Ein Saboteur hat eine Verbindung gekappt. Sie trägt {n} s lang nichts.', { n: CONFIG.enemies.saboteur.saboteur.cut }), 4200);
+    ui.showToast(t('Ein Saboteur hat eine Verbindung gekappt. Sie trägt {n} s lang nichts.', { n: CONFIG.enemies.saboteur.saboteur.cut }), 4200, false, true);
   }
   cutsSeen.set(state, cutsNow);
   // SL-052 Sappeur: one toast when a sapper jams a depot (per state object).
   const jamsNow = state.stats.jams ?? 0;
   if (jamsNow > (jamsSeen.get(state) ?? jamsNow)) {
-    ui.showToast(t('Ein Sappeur hat ein Depot lahmgelegt. Es gibt {n} s lang nichts weiter.', { n: CONFIG.enemies.sapper.sapper.jam }), 4200);
+    ui.showToast(t('Ein Sappeur hat ein Depot lahmgelegt. Es gibt {n} s lang nichts weiter.', { n: CONFIG.enemies.sapper.sapper.jam }), 4200, false, true);
   }
   jamsSeen.set(state, jamsNow);
   // SL-052 Störsender: one toast when a jammer slows the first carrier of a match.
   const slowNow = state.stats.jammed ?? 0;
   if (slowNow > 0 && (slowSeen.get(state) ?? slowNow) === 0) {
-    ui.showToast(t('Ein Störsender hält deine Träger an. Im violetten Kreis stehen sie still, bis er weiterzieht oder fällt.'), 4200);
+    ui.showToast(t('Ein Störsender hält deine Träger an. Im violetten Kreis stehen sie still, bis er weiterzieht oder fällt.'), 4200, false, true);
   }
   slowSeen.set(state, slowNow);
   // SL-053 probe: one toast at the first rank-up of a match (the map shows every later one with ring and word).
   const ranksNow = state.stats.rankUps ?? 0;
   if (ranksNow > 0 && (ranksSeen.get(state) ?? ranksNow) === 0) {
     ui.showToast(t('Rang I: Dieser Turm hat {n} Gegner besiegt und macht jetzt +{p} % Schaden. Reißt du ihn ab, ist der Rang verloren.',
-      { n: CONFIG.veterans.ranks[0], p: Math.round(CONFIG.veterans.damage * 100) }), 4200);
+      { n: CONFIG.veterans.ranks[0], p: Math.round(CONFIG.veterans.damage * 100) }), 4200, false, true);
   }
   ranksSeen.set(state, ranksNow);
   // Map 12 „Eisgang“: one toast when the ice breaks (the network view shows the gaps that it left).
@@ -2447,7 +2453,7 @@ function updateUI() {
     const n = state.stats.thawLinks ?? 0;
     ui.showToast(n > 1 ? t('Das Eis ist gebrochen: {n} Wege über den Fluss sind weg. Nur die Brücken führen hinüber.', { n })
       : n ? t('Das Eis ist gebrochen: 1 Weg über den Fluss ist weg. Nur die Brücken führen hinüber.')
-        : t('Das Eis ist gebrochen. Nur die Brücken führen noch über den Fluss.'), 4800, n > 0);
+        : t('Das Eis ist gebrochen. Nur die Brücken führen noch über den Fluss.'), 4800, n > 0, true);
   }
   thawSeen.set(state, thawNow);
   // Probe Tross: one toast per wagon that fell or got through.
@@ -2458,7 +2464,7 @@ function updateUI() {
     const caught = Math.floor(cv / 1000) > Math.floor(cvSeen / 1000);
     ui.showToast(caught
       ? t('Trosswagen gefallen: Beute ins HQ. Die nächste Welle hat −{p} % Lebenspunkte.', { p })
-      : t('Ein Trosswagen ist durchgekommen. Die nächste Welle hat +{p} % Lebenspunkte.', { p }), 4200);
+      : t('Ein Trosswagen ist durchgekommen. Die nächste Welle hat +{p} % Lebenspunkte.', { p }), 4200, false, true);
   }
   convoySeen.set(state, cv);
   ui.setTool(tool, state.gold, unlockedSet(), availableCache, tool ? toolBalance(tool) : null, limitsView(), pricesOf(state));
@@ -2474,7 +2480,8 @@ function updateUI() {
   const capped = simSpeed(speed, state.phase, CONFIG.sim.buildSpeedMax) !== speed;
   ui.setSpeedCap(capped ? CONFIG.sim.buildSpeedMax : null);
   // Clean-Pass 2026-12-03 (QA): the note shows once per player (meta), never again on top of other cards.
-  if (capped && !meta.tipsSeen.buildSpeed && !ui.isModalOpen() && !tutorialActive() && performance.now() >= quietUntil) {
+  // U6 (03.12.): not while a card is open (stage card, wave report, boss card) – the note waits for a free moment.
+  if (capped && !meta.tipsSeen.buildSpeed && !ui.isModalOpen() && !ui.cardOpen() && !tutorialActive() && performance.now() >= quietUntil) {
     meta.tipsSeen.buildSpeed = true;
     saver.saveMeta(meta);
     ui.showToast(CONFIG.sim.buildSpeedNote.replace('{n}', speed), 3600, false, true);
@@ -2515,8 +2522,8 @@ function updateUI() {
       const starLost = starWatch.lostWave === state.wave; // QA 2026-12-02: the report names the lost star
       if (rep && !tutorialActive()) {
         ui.showWaveReport({ ...rep, starLost, total: state.endless ? rep.series.length : waveCount(state), topName: rep.top ? def(rep.top.type).name : '', dryText: dryText(rep.dry) });
-      } else if (rep?.lost) ui.showToast(t('Welle {n} überstanden · −{lost} ♥', { n: state.wave, lost: rep.lost }) + (starLost ? t(' · ★ Leben-Stern verloren') : ''), 3200, true); // QA: losses never read like a success
-      else ui.showToast(t('Welle {n} geschafft · +{gold} Gold', { n: state.wave, gold: state.lastBonus }) + (rep && rep.clean >= CONFIG.stats.cleanStreak ? t(' · ✓ {n} ohne Verlust', { n: rep.clean }) : ''), 2600);
+      } else if (rep?.lost) ui.showToast(t('Welle {n} überstanden · −{lost} ♥', { n: state.wave, lost: rep.lost }) + (starLost ? t(' · ★ Leben-Stern verloren') : ''), 3200, true, true); // QA: losses never read like a success
+      else ui.showToast(t('Welle {n} geschafft · +{gold} Gold', { n: state.wave, gold: state.lastBonus }) + (rep && rep.clean >= CONFIG.stats.cleanStreak ? t(' · ✓ {n} ohne Verlust', { n: rep.clean }) : ''), 2600, false, true);
       if (state.endless) updateRecord(); // endless: every survived wave counts for the record
       announceBoss();
       ui.releaseUnlock();
@@ -2886,7 +2893,7 @@ function startEndless() {
   saver.save(state);
   // QA 2026-12-03: the endless toast stays; the build tempo note waits until it is gone.
   quietUntil = performance.now() + CONFIG.anim.endlessToastSeconds * 1000;
-  ui.showToast(CONFIG.campaign.endlessGoal.toast.replace('{n}', String(base)), CONFIG.anim.endlessToastSeconds * 1000);
+  ui.showToast(CONFIG.campaign.endlessGoal.toast.replace('{n}', String(base)), CONFIG.anim.endlessToastSeconds * 1000, false, true);
 }
 
 const loop = createLoop({
@@ -2902,6 +2909,7 @@ const loop = createLoop({
     const t0 = performance.now();
     if (devOn) devFrame(t0);
     // ART H2.5: the chapter picture covers the menu – no match and no showcase behind it (less load in the menu).
+    ui.tickToasts(); // U6: one toast at a time, the next one when its turn comes
     if (ui.titleStageReady()) { ui.tickTitle(t0 / 1000); return; }
     const show = showcaseFrame(t0 / 1000);
     if (ui.isTitleOpen()) { if (!show) driftCamera(t0 / 1000); ui.tickTitle(t0 / 1000); } else stepGlide(t0 / 1000);

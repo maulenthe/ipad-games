@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.211.3',
+  version: '0.212.0',
 };
 
 export const CONFIG = {
@@ -989,8 +989,6 @@ export const CONFIG = {
   // Lesbarkeit (v0.45.4): a tip moves away from the path. edge = gap to the screen edge and the build bar (px),
   // checkSeconds = how often the slots are rated while a tip is open.
   tips: { minSeconds: 6, edge: 14, checkSeconds: 0.25 },
-  // QA 2026-11-30: a toast moves away from the ✓ button. gap = free space (px), top / bottom = screen band kept free
-  // for the goal bar and the build bar.
   // window: QA 2026-12-01 – while a window is open the toast sits `top` px below the screen edge and needs `gap` px to the window.
   // Art 2026-12-01: the demolish button in the panel head stays armed this long after the first tap.
   // QA 2026-12-02: doneNote – strip of an upgrade path at its top tier (one line next to the tree).
@@ -1005,7 +1003,10 @@ export const CONFIG = {
     // Clean-Pass 2026-12-03 (Art): factory panel – recipe as one picture row, amounts and time behind „Details“.
     factory: { details: { closed: 'Details: Rezept und Takt ▾', open: 'Details schließen ▴' }, recipeLabel: 'Rezept' },
   },
-  toast: { gap: 12, top: 76, bottom: 190, window: { top: 6, gap: 4 } },
+  // UX U6 (03.12.): one toast at a time on one place – under the goal bar (or the boss bar), `below` px gap.
+  // queue: max = info messages that wait at most (the oldest goes), rest = an info toast with at least this many
+  // seconds left comes back after a reply toast.
+  toast: { below: 10, window: { top: 6, gap: 4 }, queue: { max: 3, rest: 1.2 } },
   // QA: a dry-tower warning blames the network (not the makers) when this much ammo waits in the
   // HQ, or when a maker of that ammo stands with a full store.
   // QA 2026-12-01: a dry tower warns only when it really must fire without ammo: an enemy is in its range,

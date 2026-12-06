@@ -96,14 +96,17 @@ textarea {
 }
 
 /* --- Toast --- */
+/* UX U6 (03.12.): one place for every message – under the goal bar like the tip and the wave banner, with the same
+   brass frame (Art 03.12.). ui.js sets `top` under the lowest bar (goal bar, boss bar). */
 .toast {
-  position: absolute; left: 50%; bottom: calc(var(--safe-b) + 280px); transform: translate(-50%, 20px);
-  padding: 12px 18px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line);
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translate(-50%, -8px);
+  max-width: min(520px, calc(100vw - 720px)); padding: 10px 16px; border-radius: 12px; text-align: center;
+  background: var(--panel); border: 1px solid var(--brass); font-size: 15px;
   opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-/* QA 2026-12-01: a soft toast waits while the build hint is open. */
-.toast.show.away { opacity: 0; }
+/* U6: the tip waits while a toast stands in its place (one message at a time). */
+.hint.yield { visibility: hidden; }
 /* QA 2026-12-01: while a window is open the toast sits above it at the top edge, never on the window. */
 .toast.top { top: calc(var(--safe-t) + 6px); bottom: auto; padding: 8px 16px; font-size: 15px; transform: translate(-50%, -10px); }
 .toast.top.show { transform: translate(-50%, 0); }

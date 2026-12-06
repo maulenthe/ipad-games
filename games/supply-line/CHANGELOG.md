@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.212.0 – 2026-12-06 · Eine Meldung zur Zeit
+- **Alle Meldungen an einem Platz:** Meldungen stehen jetzt oben in der Mitte unter der Zielleiste, wo auch Tipp und Wellen-Banner stehen – nicht mehr mitten auf der Karte. Sie haben denselben Messingrahmen wie der Tipp. Lebt ein Boss, steht die Meldung unter seiner Leiste.
+- **Nacheinander statt übereinander:** Meldet das Spiel etwas von selbst (Rang, Saboteur, Feld leer, Welle geschafft), wartet die nächste Meldung, bis die erste fertig ist. Während eine Lernkarte, das Wellen-Banner oder die Boss-Karte offen ist, warten diese Meldungen auch.
+- **Deine Taps zuerst:** Die Antwort auf deinen Tap („Gebaut“, „Außerhalb des Netzes“) steht sofort da. Eine unterbrochene Meldung kommt danach mit ihrer restlichen Zeit zurück.
+- Während eine Meldung steht, wartet der Tipp und kommt danach wieder.
+- **Erste Partie ohne Herausforderungs-Meldung:** Die Herausforderung meldet sich ab deiner zweiten Partie. Der Stern in der Zielleiste zeigt sie weiter.
+- Der Hinweis zum Bau-Tempo (2× und 3× nur in den Wellen) kommt nicht mehr, solange eine Lernkarte offen ist.
+- Leistung geprüft (`scripts/perf-sl.mjs`): Die Spiel-Logik kostet auf Eisenkessel Endlos W18 unter 2 % der Bildzeit; der Rest ist das Malen des Geländes, das auf dem iPad die Grafikkarte übernimmt.
+
 ## v0.211.3 – 2026-12-06 · Kleine Stolpersteine weg
 - **Telegramm:** „· STOP“ steht immer in derselben Zeile wie das letzte Wort, auch in der Zeile „Zu schlagen … = 2 Wellen mehr · STOP“.
 - **Gegenmittel klar benannt:** Statt „baue Mörser oder „Durchschlag““ steht jetzt „baue Mörser oder Armbrust „Durchschlag““ – „Durchschlag“ ist ein Ausbau der Armbrust, kein Gebäude.

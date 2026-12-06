@@ -58,10 +58,11 @@ test('QA 2026-12-01: tip and challenge toast never cover the build hint (wiring)
   assert.match(css, /\.hint\.away \{ display: none; \}/);
   // A new tool rates the slots at once.
   assert.match(main, /if \(tool !== tipTool\) \{ tipTool = tool; tipCheck = 0; \}/);
-  // The challenge toast is soft: it waits while a build hint is open.
+  // The challenge toast is soft (information): it waits for its turn in the queue.
   // SLC-022: challenge and delivery share one soft start toast.
   assert.match(main, /lines\.push\(t\('★ Herausforderung: \{text\}', \{ text: challengeText\(c\) \}\)\)/);
   assert.match(main, /ui\.showToast\(lines\.join\(' · '\), 3600 \+ \(lines\.length - 1\) \* 1400, false, true\)/);
-  assert.match(ui, /toast\.classList\.toggle\('away', toastSoft && !toolInfo\.classList\.contains\('hidden'\)\)/);
-  assert.match(css, /\.toast\.show\.away \{ opacity: 0; \}/);
+  // U6 (03.12.): the toast left the bottom – it stands under the goal bar, the build hint stays free (msg-queue.test.js).
+  assert.match(css, /\.toast \{\n  position: absolute; left: 50%; top: calc\(var\(--safe-t\) \+ 66px\)/);
+  assert.doesNotMatch(css, /\.toast \{[^}]*bottom:/);
 });

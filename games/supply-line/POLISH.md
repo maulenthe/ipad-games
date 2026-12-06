@@ -7,7 +7,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 1. Neuling versteht nicht (Erstspieler)
-- [ ] (CEO/Gesellschafter, 03.12.) **U6 Eine Meldung zur Zeit:** Tipp, Herausforderungs-Toast, Wellen-Banner, Tempo-Toast und Lernkarte stehen gleichzeitig, Toasts in der Kartenmitte (y ≈ 490), Rang-Toast über der Lernkarte. – Eine Warteschlange, ein fester Platz oben Mitte; Herausforderungs-Toast erst nach der ersten Partie; Tempo-Toast weg, solange eine Lernkarte offen ist; Tipp, Toast und Vorschau mit gleichem Rahmen (Art 03.12.).
 - [ ] (CEO, 03.12.) **Welle 10 auf Kohlental ist eine Wand** (36 Läufer + 3 Panzerkäfer, 11 Armbrüste ohne Ausbau verlieren 16 ♥). – Vorschau vor W10 rät zum Ausbau „Langer Lauf“/„Durchschlag“ mit Tipp auf den Turm.
 - [ ] (CEO, 03.12.) **Fachwörter ohne Erklärung:** „Rufbonus“, „FP“, „TP“, „Countdown steht“, „Feuerkraft“, „Nachschub“. – Beim ersten Auftreten ausschreiben oder ein Halbsatz.
 - [ ] (QA, 06.12.) **Telegramm-Warnung nennt den Preis des Gegenmittels nicht** (Rostfluss Gastkarte W5: Mörser braucht Erz + Kohle am anderen Ufer, ≈ 400 Gold). Die Werkmeister-Notiz nennt W7 und W10, nicht W4 (Läufer ×1,3, kostet 3 von 10 ♥). – „Mörser braucht Granaten (Erz + Kohle, ≈ 400 Gold) · spare ab Welle 2“.
@@ -56,3 +55,4 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
 - [x] „· STOP“ allein in der Zeile; Gastkarte „Mörser oder „Durchschlag““; „1 enemies left“; „1650 Gold“ ohne Punkt; „Lieferung zum Start“ ohne Zurück; „+40 Iron“. Gestrichen als überholt: Kohlehalden (Art B5), Hafen-Wasser (B2/B6), Abendlicht Kap. I (B4), ★ kaum sichtbar (→ Art K1).
+- [x] U6 Eine Meldung zur Zeit (v0.212.0): ein Platz unter der Zielleiste, Warteschlange (`src/msgqueue.js`), Taps zuerst, Tipp wartet, Herausforderung ab Partie 2, Tempo-Hinweis nicht bei offener Karte.

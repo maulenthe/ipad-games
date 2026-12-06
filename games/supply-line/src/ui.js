@@ -4,7 +4,8 @@ import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { keyParts } from './tutorial.js';
-import { toastShift, toastFitsAbove, bottomRoom } from './dodge.js';
+import { toastFitsAbove, bottomRoom } from './dodge.js';
+import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs } from './msgqueue.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
 import { THEME } from './theme.js';
@@ -1461,6 +1462,7 @@ export function createUI(root, handlers) {
   }
   /** New match or end of the match: no report, no chip. */
   function clearReport() {
+    dropToast(); // U6: no toast of the last match waits into the new one
     waiting.length = 0;
     reportWave = 0;
     report.classList.add('hidden');
@@ -1489,7 +1491,6 @@ export function createUI(root, handlers) {
     unlockCard.style.animation = 'none';
     void unlockCard.offsetWidth;
     unlockCard.style.animation = '';
-    placeToast(); // a toast already on screen moves above the card
     for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
     updateTabDots();
   }
@@ -1659,54 +1660,52 @@ export function createUI(root, handlers) {
   }
 
   // --- Toast ---------------------------------------------------------------
+  // UX U6 „Eine Meldung zur Zeit“ (CEO/Gesellschafter 03.12.): one toast on one place – under the goal bar (and under the
+  // boss bar), where the tip and the wave banner stand. The queue (src/msgqueue.js) decides what shows: a reply to the
+  // player's tap at once, information (soft) one after the other. While a toast shows, the tip waits.
   const toast = el('div', { class: 'toast' });
   root.append(toast, shiftChip);
-  let toastTimer = 0;
-  let toastSoft = false;
-  // QA 2026-11-30: the toast moves up (or down) when it would cover the ✓ button and its price.
-  function placeToast() {
-    toast.style.bottom = '';
-    // QA 2026-12-01: a soft toast (only information, e.g. the challenge at the start) waits while a build hint is open.
-    toast.classList.toggle('away', toastSoft && !toolInfo.classList.contains('hidden'));
-    if (!toast.classList.contains('show') || toast.classList.contains('top')) return;
-    const box = root.getBoundingClientRect();
-    const start = parseFloat(getComputedStyle(toast).bottom) || 0;
-    let bottom = start;
-    const w = toast.offsetWidth;
-    const h = toast.offsetHeight;
-    const T = CONFIG.toast;
-    // QA: never over the ✓ button and its price; QA 2026-12-01: never over the build hint with its ammo balance.
-    // QA 2026-12-04 (Lernkarte „Neu: Störsender“ under „Ein Feld ist leer“): never over an open stage card.
-    for (const node of [toolInfo, confirmBtn, unlockCard]) {
-      if (node.classList.contains('hidden')) continue;
-      const c = node.getBoundingClientRect();
-      if (!c.width) continue; // hidden by CSS (tutorial coaching)
-      const rect = { x: (box.width - w) / 2, y: box.height - bottom - h, w, h };
-      const avoid = { x: c.left - box.left, y: c.top - box.top, w: c.width, h: c.height };
-      bottom -= toastShift(rect, avoid, T.gap, T.top, box.height - T.bottom);
-    }
-    if (bottom !== start) toast.style.bottom = `${bottom}px`;
+  const msgs = createMsgQueue();
+  const nowS = () => performance.now() / 1000;
+  let windowHeld = false; // a window took the toast's room: the queue waits until it is closed
+  /** U6: information waits while a card stands in the place (stage card, wave banner, boss card) or a window has no room. */
+  function toastBlocked() {
+    return windowHeld || !unlockCard.classList.contains('hidden') || banner.classList.contains('show') || !bossCard.classList.contains('hidden');
   }
-  // QA 2026-12-01: an open window is always free to read. The toast sits above the window in the free band
-  // at the top of the screen; without room there it waits (toastHeld) and comes when the window closes.
-  let toastArgs = null;
-  let toastHeld = null;
-  /** soft: only information – hidden while a build hint is open (the build hint wins). */
+  /** U6: the toast's place is one gap under the lowest bar at the top (goal bar, boss bar, boss card). */
+  function placeToast() {
+    if (!toast.classList.contains('show') || toast.classList.contains('top')) { toast.style.top = ''; return; }
+    const top = root.getBoundingClientRect().top;
+    let y = 0;
+    for (const node of [goalBtn, bossBar, bossCard]) {
+      if (node.classList.contains('hidden')) continue;
+      const r = node.getBoundingClientRect();
+      if (r.height) y = Math.max(y, r.bottom - top);
+    }
+    toast.style.top = `${Math.round(y + CONFIG.toast.below)}px`;
+  }
+  /** soft: information (the game tells it by itself) – it waits for its turn. Else a reply to a tap: it shows at once. */
   function showToast(text, ms = 2000, bad = false, soft = false) {
-    toastArgs = [text, ms, bad, soft];
-    toast.textContent = text;
-    toastSoft = soft;
-    toast.classList.toggle('bad', bad);
+    if (offerMsg(msgs, { text, ms, bad, info: soft }, nowS(), toastBlocked(), CONFIG.toast.queue) === 'show') renderToast();
+  }
+  /** Shows the queue's current toast (or nothing). */
+  function renderToast() {
+    const m = msgs.cur;
+    if (!m) { toast.classList.remove('show'); hint.classList.remove('yield'); return; }
+    toast.textContent = m.text;
+    toast.classList.toggle('bad', !!m.bad);
     const inWindow = !modal.classList.contains('hidden');
     toast.classList.toggle('top', inWindow);
-    if (inWindow && !toastRoom()) {
-      holdToast();
-      return;
-    }
+    if (inWindow && !toastRoom()) { holdToast(); return; }
+    if (!m.info) banner.classList.remove('show'); // a reply takes the place of the wave banner
     toast.classList.add('show');
+    hint.classList.add('yield');
     placeToast();
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.classList.remove('show'); toastArgs = null; }, ms);
+  }
+  /** Every frame (main.js): ends a toast after its time and starts the next waiting one. */
+  function tickToasts() {
+    if (pumpMsg(msgs, nowS(), toastBlocked())) renderToast();
+    else if (msgs.cur) placeToast(); // the boss bar came or went
   }
   /** Free band above the open window for the toast (CONFIG.toast.window). */
   function toastRoom() {
@@ -1714,24 +1713,23 @@ export function createUI(root, handlers) {
     const W = CONFIG.toast.window;
     return !panel || toastFitsAbove(toast.offsetHeight, panel.top - root.getBoundingClientRect().top, W.top, W.gap);
   }
-  /** The window covers the toast's place: hide it and show it again (full time) when the window closes. */
+  /** The window covers the toast's place: it waits (with its time left) and comes when the window closes. */
   function holdToast() {
-    if (toastArgs) toastHeld = toastArgs;
-    clearTimeout(toastTimer);
+    holdMsg(msgs, nowS());
+    windowHeld = true;
     toast.classList.remove('show');
-    toastArgs = null;
+    hint.classList.remove('yield');
   }
-  /** Ends the toast of the match at once, also a held one. */
+  /** Ends the toasts of the match at once, also the waiting ones. */
   function dropToast() {
-    toastHeld = null;
-    holdToast();
-    toastHeld = null;
+    clearMsgs(msgs);
+    windowHeld = false;
+    renderToast();
   }
   function releaseToast() {
     toast.classList.remove('top');
-    const held = toastHeld;
-    toastHeld = null;
-    if (held) showToast(...held);
+    windowHeld = false;
+    tickToasts();
   }
 
   // --- Tutorial: spotlight + coach card (STANDARDS §7, ART.md) ---------------------------
@@ -1888,7 +1886,7 @@ export function createUI(root, handlers) {
     modal.classList.remove('hidden');
     if (!wasOpen) {
       // QA 2026-12-01: a toast on screen moves above the window, or waits when there is no room.
-      if (toast.classList.contains('show') && toastArgs) showToast(...toastArgs);
+      if (toast.classList.contains('show')) renderToast();
       handlers.onModal?.(true); // nested screens keep the speed from before the first one
     } else fitToast(); // a taller window replaced a small one (menu → Kampagne)
     requestAnimationFrame(fitToast); // the window fills after openModal (texts, stars, size class): check once more
@@ -3096,6 +3094,7 @@ export function createUI(root, handlers) {
 
   return {
     showToast,
+    tickToasts,
     openProbe,
     /** Id of the open build tab (QA 2026-12-01: the tutorial names a closed tab). */
     openTab: () => (flat ? null : activeTab), // Clean-Pass 2026-12-03: no tab to open in the flat bar
@@ -3252,7 +3251,6 @@ export function createUI(root, handlers) {
         confirmBond.textContent = spot.bond ? t('Verbund +{p} %', { p: spot.bond }) : '';
         confirmBtn.setAttribute('aria-label', spot.breaks ? 'Bauen, verliert den dritten Stern' : 'Bauen');
       }
-      placeToast();
     },
     /**
      * QA 2026-12-02 (Kohlental, Armbrust gewählt): the build hint covers no free tile for the chosen building.
@@ -3270,7 +3268,6 @@ export function createUI(root, handlers) {
       const slim = hintSlim(pinned, fitRect, covers);
       if (slim === toolInfo.classList.contains('slim')) return;
       toolInfo.classList.toggle('slim', slim);
-      placeToast();
     },
     /** limits: QA 2026-12-01, challenge limits per build card { type: { value, n, full } } (buildLimit) or null. */
     setTool(tool, gold, unlocked, available = null, balance = null, limits = null, prices = null) {
@@ -3342,8 +3339,7 @@ export function createUI(root, handlers) {
         if (tool !== fitTool) { fitTool = tool; fitRect = null; toolInfo.classList.remove('slim'); }
         toolInfo.classList.remove('hidden');
         layoutBottom();
-        placeToast();
-      } else { toolInfo.classList.add('hidden'); placeToast(); }
+      } else toolInfo.classList.add('hidden');
     },
     /**
      * items: [{ type, count, byRoute }] or null to hide. piers: short pier names (maps with several routes)

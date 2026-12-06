@@ -11,7 +11,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Ernte 07.–09.12. (CEO 06.12., 20:45):** Keine neue Probe, kein neues System. Reihenfolge (SOFORT in `FEEDBACK.md`): ~~Leistung W18~~ (v0.211.1) → ~~Englisch-Lücken~~ (v0.211.2) → ~~„Jetzt“ ≤ 40 Zeilen~~ (06.12.) → `POLISH.md` ≤ 60 Zeilen, die obersten 5 bauen. CEO entscheidet die Proben am 07.12., 08:45; danach Schalter entfernen und Art K1/K2 (`FEEDBACK.md`).
 > **Offene Proben (warten auf Ja, Stand 06.12.):** Frost + Werk-Vorrang (K11 Frostsee, v0.189.0; Nein = `slowRecipe`/`factoryPrio` aus `maps-chapter3.js` nehmen, `FLAK_F` ohne `['steerIron']`). Säure frisst Panzer (K7 Salzküste, v0.184.0). Sieg-Fahrt im Feldzug (v0.186.0, Schalter `CONFIG.campaign.victoryRide`; Nein = `false`, dann startet „Weiter“ wie bisher direkt). Alle älteren Proben sind entschieden (FEEDBACK 05.12.).
-> **Stand v0.211.3:** Ernte-Nacht fertig (SOFORT 1–4): v0.211.1 Leistung (`src/stamp.js`, `drawLitTerrain`, `cull`, Schalter `CONFIG.perf`), v0.211.2 Englisch (`lang-en-config.test.js`), v0.211.3 POLISH 58 Zeilen + 5 Fixes (`stop()` in daily-ui.js, `int()` in i18n.js für Gold, „1 Gegner übrig“). Nächstes: nach der Proben-Entscheidung (CEO 07.12., 08:45) Schalter entfernen und Art K1/K2; sonst POLISH von oben (U6 Eine Meldung zur Zeit).
+> **Stand v0.212.0:** U6 „Eine Meldung zur Zeit“ fertig: `src/msgqueue.js` (rein, getestet in `msg-queue.test.js`), `ui.showToast(text, ms, bad, soft)` – soft = Info wartet in der Schlange, sonst Antwort auf einen Tap (sofort). Neue System-Meldungen bitte mit soft = true. Leistung W18 geprüft: JS < 2 % der Bildzeit, Rest ist Rasterung (headless ohne GPU). Nächstes: nach der Proben-Entscheidung (CEO 07.12., 08:45) Schalter entfernen und Art K1/K2; sonst POLISH von oben (Kohlental W10 Wand).
 > Ältere Stand-Notizen (bis v0.211.2), der Sprint bis 06.12. und die erledigten Items: `BACKLOG_ARCHIV.md`.
 
 ## Später
@@ -50,6 +50,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 - **Karte oben nutzen:** Die Reihen über dem ersten Pfadstück sind noch leer – Platz für Rohstoffe/Bonusfelder in späteren Karten-Iterationen.
 
 ## Erledigt
+- POLISH U6 Eine Meldung zur Zeit: ein Platz, Warteschlange, Taps zuerst – v0.212.0
 - SL-070 Lieferung am Gleis wählen: Bausatz-Schild je Liefer-Gleis, Icon über der Lok (QA-Spaß 05.12.) – v0.172.0
 - Zielwahl „Netz“ (v0.154.0, Idee SL-Lead 04.12.; Konter zum Saboteur).
 - Probe „Forschung mit Weiche“ Teil 2: zweite Weiche je Ast, Kosten bis 700 FP, FP/min im Kopf – v0.152.0
