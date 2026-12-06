@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.196.2',
+  version: '0.197.0',
 };
 
 export const CONFIG = {
@@ -868,16 +868,18 @@ export const CONFIG = {
       // SLC-018 Wiederholbare Forschung (Endlos II): `repeat` nodes exist only in endless mode, one at the bottom of each
       // branch. Every level applies `fx` once more (factor per level, talents.js talentMul); the price of the next level
       // is cost × repeatGrowth^level (tech.js techCost). Levels live in state.techLevel.
-      output: { branch: 'industrie', name: 'Förderung', cost: 120, requires: [], repeat: true, fx: { speed: 1.05 }, desc: 'Alle Betriebe arbeiten 5 % schneller. Jede Stufe wirkt erneut.' },
-      haulage: { branch: 'logistik', name: 'Umschlag', cost: 120, requires: [], repeat: true, fx: { carrierSpeed: 1.05, throughput: 1.05 }, desc: 'Träger laufen 5 % schneller, HQ und Depots schlagen 5 % mehr um. Jede Stufe wirkt erneut.' },
-      gunnery: { branch: 'feuerkraft', name: 'Turmschaden', cost: 120, requires: [], repeat: true, fx: { damage: 1.05 }, desc: 'Alle Türme machen 5 % mehr Schaden. Jede Stufe wirkt erneut.' },
+      // Säule 7 (CEO 06.12., „+5 % je Stufe spürt man kaum“): 1.05 → 1.1 per level, repeatGrowth 1.35 → 1.6. Fewer, felt
+      // steps; Endlos-Bot with Dauerforschung: Eisenkessel 35 → 45, Vorposten 44 → 46, Hafenfestung 42 → 48 waves.
+      output: { branch: 'industrie', name: 'Förderung', cost: 120, requires: [], repeat: true, fx: { speed: 1.1 }, desc: 'Alle Betriebe arbeiten 10 % schneller. Jede Stufe wirkt erneut.' },
+      haulage: { branch: 'logistik', name: 'Umschlag', cost: 120, requires: [], repeat: true, fx: { carrierSpeed: 1.1, throughput: 1.1 }, desc: 'Träger laufen 10 % schneller, HQ und Depots schlagen 10 % mehr um. Jede Stufe wirkt erneut.' },
+      gunnery: { branch: 'feuerkraft', name: 'Turmschaden', cost: 120, requires: [], repeat: true, fx: { damage: 1.1 }, desc: 'Alle Türme machen 10 % mehr Schaden. Jede Stufe wirkt erneut.' },
     },
     effects: {
       doubleShiftSpeed: 1.25, // production speed factor
       ammoSaving: 0.2, // share of ammo saved per shot
       reserveFactor: 1.5, // tower ammo capacity factor
     },
-    repeatGrowth: 1.35, // SLC-018: price factor per level of a repeatable node
+    repeatGrowth: 1.6, // SLC-018: price factor per level of a repeatable node (Säule 7, 06.12.: 1.35 → 1.6)
   },
 
   // --- Kommandant mit Talentbaum (v1.1, VISION §0.3, CEO-Freigabe 2026-12-02) ---------------------

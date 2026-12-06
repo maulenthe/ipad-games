@@ -4,7 +4,7 @@
 import { CONFIG } from './config.js';
 import { t, LOCALE } from './i18n.js';
 import { talentMul, talentAdd, upgradeCost } from './sim/talents.js';
-import { recipeTime, ammoUse } from './sim/tech.js';
+import { recipeTime, ammoUse, techLevel } from './sim/tech.js';
 import { statsFor } from './sim/towers.js';
 
 const num = (n) => (+n.toFixed(2)).toLocaleString(LOCALE);
@@ -16,6 +16,14 @@ export function techDelta(state, id) {
   const rows = [];
   const row = (label, a, b, unit = '') => rows.push({ label, before: `${num(a)}${unit}`, after: `${num(b)}${unit}` });
   const bow = statsFor('crossbow', 0, 0);
+  // Säule 7 (CEO 06.12., „+5 % je Stufe spürt man kaum“): a repeatable node first shows its whole bonus so far and
+  // with the next level, e.g. „Gesamt +21 % → +33 %“ – the levels add up where the player decides.
+  if (CONFIG.tech.nodes[id].repeat) {
+    const l = techLevel(state, id);
+    const m = Object.values(fx)[0];
+    const pct = (k) => `+${Math.round((m ** k - 1) * 100)} %`;
+    rows.push({ label: t('Gesamt'), before: pct(l), after: pct(l + 1) });
+  }
   if (fx.speed) {
     const now = recipeTime(state, { type: 'boltshop' });
     row(t('Takt Werkstatt'), now, now / fx.speed, ' s');

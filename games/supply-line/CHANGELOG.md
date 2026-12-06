@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.197.0 – 2026-12-06 · Dauerforschung spürst du
+- **Jede Stufe der Dauerforschung bringt jetzt 10 % statt 5 %** (Förderung, Umschlag, Turmschaden im Endlos). Eine Stufe ist ein Schritt, den du in der nächsten Welle merkst.
+- **Dafür steigt der Preis je Stufe stärker:** 120 → 192 → 307 FP statt 120 → 162 → 219 FP.
+- **Die Karte zeigt die ganze Wirkung:** „Gesamt: +10 % → +21 %“ steht vor dem Kauf, darunter die Zahl am Turm (zum Beispiel „Schaden Armbrust 7,7 → 8,47“).
+- Testplan im Endlos mit Dauerforschung: Eisenkessel Welle 35 → 45, Hafenfestung 42 → 48, Vorposten 44 → 46.
+
 ## v0.196.2 – 2026-12-06 · Jedes Kapitel endet mit seiner schwersten Karte
 - **Kapitel I und II steigen jetzt von Karte zu Karte an.** Das Finale ist die schwerste Karte des Kapitels, nicht mehr eine Karte in der Mitte.
 - **Eisenkessel (Finale Kapitel I) ist etwas schwerer:** Gegner haben 1 % mehr Leben. Der Testplan verliert jetzt 4 Leben statt 1.

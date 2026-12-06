@@ -89,8 +89,9 @@ test('the node shows its level and the next effect before → after', () => {
   assert.match(v.button.label, /2/);
   assert.equal(techNodeView({ state: 'ok', cost: 120, repeat: true, level: 0 }).badge, '');
   const rows = techDelta(s, 'gunnery');
-  assert.equal(rows.length, 1);
-  assert.notEqual(rows[0].before, rows[0].after);
+  assert.equal(rows.length, 2, 'Gesamt + Schaden Armbrust');
+  assert.deepEqual(rows[0], { label: 'Gesamt', before: '+10 %', after: '+21 %' });
+  assert.notEqual(rows[1].before, rows[1].after);
 });
 
 test('levels survive save and load; old saves get none', () => {
@@ -101,4 +102,15 @@ test('levels survive save and load; old saves get none', () => {
   delete old.techLevel;
   old.saveVersion = 33;
   assert.deepEqual(migrate(old).techLevel, {});
+});
+
+test('Säule 7 (CEO 06.12.): a level is a felt step – +10 % each, the card shows the whole bonus before and after', () => {
+  for (const id of ['output', 'haulage', 'gunnery']) {
+    for (const v of Object.values(CONFIG.tech.nodes[id].fx)) assert.ok(v >= 1.1, `${id}: ${v}`);
+  }
+  const s = createState(1, 'eisenkessel', 'normal', 'campaign');
+  assert.deepEqual(techDelta(s, 'gunnery')[0], { label: 'Gesamt', before: '+0 %', after: '+10 %' });
+  s.techLevel = { gunnery: 2 };
+  assert.deepEqual(techDelta(s, 'gunnery')[0], { label: 'Gesamt', before: '+21 %', after: '+33 %' });
+  assert.ok(!techDelta(s, 'drillYard').some((r) => r.label === 'Gesamt'), 'only repeatable nodes add up');
 });
