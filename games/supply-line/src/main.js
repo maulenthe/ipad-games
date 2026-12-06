@@ -1,5 +1,5 @@
 import { chainsOf } from './hallview.js';
-import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, dailyGap, benchResult } from './sim/daily.js';
+import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, dailyGap, benchResult, guestFoes } from './sim/daily.js';
 import { linkCode } from './daily-ui.js';
 import { endlessOffered } from './sim/endless.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
@@ -59,7 +59,7 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
-import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine } from './sim/stats.js';
+import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
@@ -422,6 +422,20 @@ function showcaseFrame(t) {
 /** Map names for the campaign cards: who unlocks whom. */
 function mapName(id) { return CONFIG.maps[id]?.name ?? id; }
 
+/**
+ * QA-Spaß 06.12.: the warning lines of a guest map – [{ wave, usual, name, counter }] (counter from a fresh match of the
+ * order, so it names only towers this map offers at the start). Cached per order and progress.
+ */
+let guestBriefOf = null;
+function guestBrief(order, known) {
+  const key = `${order.date}:${order.mapId}:${known.length}:${LANG}`;
+  if (guestBriefOf?.key !== key) {
+    const probe = createState(order.seed, order.mapId, order.difficulty, 'campaign', null, order.modifiers);
+    guestBriefOf = { key, list: guestFoes(order, known).map((f) => ({ ...f, name: CONFIG.enemies[f.type].name, counter: counterShort(probe, f.type) })) };
+  }
+  return guestBriefOf.list;
+}
+
 /** Today's daily order for this campaign progress (a locked map falls back to the first map). */
 function todayOrder() { return dailyOrder(new Date(), campaignOrder().filter((id) => isMapUnlocked(meta.stars, meta.best, id))); }
 /** The own best result of this order (recordDaily keeps the best per date), or null. */
@@ -495,6 +509,7 @@ const ui = createUI(document.getElementById('ui'), {
       running: !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
       // SLC-003: what a victory of today's order brings (ART J3 telegram line)
       points: scorePreview(waveCount({ rules: 'campaign', mapId: order.mapId }), level(order.difficulty).lives, order.modifiers),
+      foes: order.guest ? guestBrief(order, unlocked) : [], // QA-Spaß 06.12.: what surprises a newcomer on the guest map
       ...dailyBoardView(order) };
   },
   /** Säule 6: a rival's message or code → comparison; a code of today's order goes on the board. */

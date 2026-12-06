@@ -2,7 +2,7 @@
 import { CONFIG } from '../config.js';
 import { scoreOf, scoreFrom } from './score.js';
 import { scoreFactor } from './modifiers.js';
-import { waveCount } from './waves.js';
+import { waveCount, waveGroups } from './waves.js';
 import { level } from './difficulty.js';
 import { BENCH } from './dailybench.js';
 
@@ -27,6 +27,33 @@ export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
     modifiers: [modifier],
     seed: (Math.imul(day, CONFIG.daily.seedFactor) >>> 0),
   };
+}
+
+/**
+ * QA-Spaß 06.12. (Gastkarte = Wand für Neulinge, Rostfluss W5): enemy types the order's map brings at least
+ * CONFIG.daily.guestEarly waves earlier than any known map (or never met) – [{ type, wave, usual }] in wave order, at most CONFIG.daily.guestFoesMax. usual = first wave of the type
+ * on the known maps (null = never met). known: map ids the player has unlocked.
+ */
+export function guestFoes(order, known = []) {
+  const firstOf = (mapId) => {
+    const ctx = { rules: 'campaign', mapId };
+    const first = new Map();
+    for (let n = 1; n <= waveCount(ctx); n++) for (const g of waveGroups(n, ctx)) if (!first.has(g.type)) first.set(g.type, n);
+    return first;
+  };
+  if (known.includes(order.mapId)) return []; // an unlocked map is no guest map
+  const usual = new Map();
+  for (const id of known) {
+    if (id === order.mapId || !CONFIG.maps[id]) continue;
+    for (const [type, n] of firstOf(id)) if (!(usual.get(type) <= n)) usual.set(type, n);
+  }
+  const out = [];
+  for (const [type, wave] of firstOf(order.mapId)) {
+    if (usual.get(type) <= wave + CONFIG.daily.guestEarly - 1) continue; // one wave earlier is no surprise
+    out.push({ type, wave, usual: usual.get(type) ?? null });
+    if (out.length >= CONFIG.daily.guestFoesMax) break;
+  }
+  return out;
 }
 
 /** Append a completed date once; replays on the same day do not increase a streak. */

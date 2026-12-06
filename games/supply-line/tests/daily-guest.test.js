@@ -52,3 +52,20 @@ test('QA 06.12.: the end window of a daily order offers no endless (its points w
   assert.equal(endlessOffered({ phase: 'lost', endless: false, daily: null }), false);
   assert.equal(endlessOffered({ phase: 'won', endless: true, daily: null }), false);
 });
+
+test('QA-Spaß 06.12.: the telegram of a guest map warns of enemies that come earlier than the player knows them', async () => {
+  const { guestFoes } = await import('../src/sim/daily.js');
+  const { foeText } = await import('../src/daily-ui.js');
+  // Rostfluss for a newcomer (only Kohlental): Panzerkäfer in wave 5, on Kohlental not before wave 8.
+  assert.deepEqual(guestFoes({ mapId: 'rostfluss' }, ['kohlental']), [{ type: 'beetle', wave: 5, usual: 8 }]);
+  // Enemies never met carry usual null; never more than guestFoesMax lines.
+  const far = guestFoes({ mapId: 'hafenfestung' }, ['kohlental']);
+  assert.ok(far.length <= CONFIG.daily.guestFoesMax);
+  assert.ok(far.some((f) => f.type === 'convoy' && f.usual === null));
+  // One wave earlier is no surprise; an unlocked map warns of nothing.
+  assert.ok(guestFoes({ mapId: 'frostsee' }, campaignOrder().slice(0, 10)).every((f) => f.type !== 'flyer'));
+  assert.deepEqual(guestFoes({ mapId: 'rostfluss' }, ['kohlental', 'rostfluss']), []);
+  const line = foeText({ wave: 5, usual: 8, name: 'Panzerkäfer', counter: 'baue Mörser' });
+  assert.match(line, /Welle 5: Panzerkäfer · sonst erst ab Welle 8 · baue Mörser · STOP/);
+  assert.match(foeText({ wave: 4, usual: null, name: 'Tross', counter: 'x' }), /neu für dich/);
+});

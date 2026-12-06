@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.208.0 – 2026-12-06 · Gastkarte: Das Telegramm warnt vor der Überraschung
+- **Tagesbefehl auf einer Gastkarte:** Das Telegramm nennt jetzt die Gegner, die auf dieser Karte früher kommen, als du sie kennst – mit Welle und Gegenmittel. Beispiel Rostfluss für einen neuen Spieler: „Welle 5: Panzerkäfer · sonst erst ab Welle 8 · baue Mörser oder „Durchschlag““. Gegner, die du noch nie hattest, heißen „neu für dich“. Höchstens 2 Zeilen.
+- So weißt du vor dem Start, wofür du Gold sparst, statt in Welle 5 die halben Leben zu verlieren.
+
 ## v0.207.2 – 2026-12-06 · Tagesbefehl endet mit seinem Ergebnis
 - **Fehler behoben:** Nach einem Sieg im Tagesbefehl bot das Endfenster „Endlos“ an. Die Endlos-Punkte zählten aber weder für die Tafel noch für den Rekord. Jetzt endet der Tagesbefehl mit seinem Ergebnis: Das Endfenster zeigt die Punkte für die Tafel, ohne „Endlos“. Endlos gibt es weiter nach jedem Sieg im Feldzug.
 

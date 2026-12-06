@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.207.2',
+  version: '0.208.0',
 };
 
 export const CONFIG = {
@@ -272,7 +272,10 @@ export const CONFIG = {
     rivalsMax: 8, nameMax: 16, boardRows: 5, hashKey: 'tb',
     // Säule 6 „dieselbe Karte für alle“: a locked map of the day is played as a guest map (no stars, no record, no unlock).
     // false = the old fallback to the first map (then players with different progress get different orders).
-    guestMaps: true },
+    guestMaps: true,
+    // QA-Spaß 06.12.: the telegram of a guest map names enemy types that come guestEarly+ waves earlier than on the
+    // player's maps, or that they never met (at most guestFoesMax lines).
+    guestFoesMax: 2, guestEarly: 2 },
 
   // --- Points (SLC-003, sim/score.js) ------------------------------------------------
   // (cleared waves × perWave + lives at the end × perLife) × factor of the modifiers. Records keep the best points.

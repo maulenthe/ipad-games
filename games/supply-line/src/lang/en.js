@@ -406,6 +406,8 @@ export const EN = {
     'Karte {map} · {level} · STOP': 'Map {map} · {level} · STOP',
     'Für alle gleich · STOP': 'Same for everyone · STOP',
     'Gastkarte · zählt nicht für den Feldzug · STOP': 'Guest map · does not count for the campaign · STOP',
+    'Welle {wave}: {name} · sonst erst ab Welle {usual} · {counter} · STOP': 'Wave {wave}: {name} · usually not before wave {usual} · {counter} · STOP',
+    'Welle {wave}: {name} · neu für dich · {counter} · STOP': 'Wave {wave}: {name} · new to you · {counter} · STOP',
     'Gastkarte: {n} von 3 Sternen, sie zählen nur für den Tagesbefehl.': 'Guest map: {n} of 3 stars, they count for the daily order only.',
     'Sieg bringt {a}–{b} Punkte · STOP': 'Victory brings {a}–{b} points · STOP',
     'Dein Bestes heute: {points} Punkte': 'Your best today: {points} points',

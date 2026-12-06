@@ -26,7 +26,7 @@ export function gapText(gap) {
  * medal(id): optional node with the icon of a modifier (ui.js); without it the medallion shows the config sign.
  */
 export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onCheck = null) {
-  const { order, remaining, streak, result, running, points, board, target } = model;
+  const { order, remaining, streak, result, running, points, board, target, foes = [] } = model;
   const hours = Math.floor(remaining / 3600);
   const minutes = Math.floor((remaining % 3600) / 60);
   const map = CONFIG.maps[order.mapId].name;
@@ -45,6 +45,8 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     el('p', { class: 'tg-line' }, t('Für alle gleich · STOP')),
     // Säule 6: the map of the day even before the campaign reaches it – as a guest map without campaign stars.
     order.guest ? el('p', { class: 'tg-line tg-guest' }, t('Gastkarte · zählt nicht für den Feldzug · STOP')) : '',
+    // QA-Spaß 06.12.: on a guest map the enemies that come earlier than the player knows them, with the counter.
+    ...foes.map((f) => el('p', { class: 'tg-line tg-foe' }, foeText(f))),
     el('div', { class: 'tg-medals' }, ...order.modifiers.map((id) => el('div', { class: 'tg-medal' },
       el('span', { class: 'medal' }, medal ? medal(id) : CONFIG.modifiers[id].icon),
       el('span', { class: 'medal-name' }, CONFIG.modifiers[id].name),
@@ -73,6 +75,12 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
   if (onCheck) nodes.push(el('button', { class: 'btn wide', onclick: () => onCheck() }, t('Ergebnis eines Mitspielers prüfen')));
   nodes.push(el('button', { class: 'btn wide', onclick: onBack }, t('Zurück')));
   return nodes;
+}
+
+/** QA-Spaß 06.12.: „Welle 5: Panzerkäfer · sonst erst ab Welle 8 · baue Mörser … · STOP“ (usual null = never met). */
+export function foeText(f) {
+  return f.usual ? t('Welle {wave}: {name} · sonst erst ab Welle {usual} · {counter} · STOP', f)
+    : t('Welle {wave}: {name} · neu für dich · {counter} · STOP', f);
 }
 
 /** The board on the telegram: the first rows, the own row always visible (it replaces the last row when it is further down). */
