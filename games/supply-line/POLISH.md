@@ -8,7 +8,7 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
-- [ ] (QA, 06.12.) **„Serie: 1 Tage“ / „Streak: 1 days“** (Telegramm Tagesbefehl, v0.204.0). – Einzahl für 1: „Serie: 1 Tag“ / „Streak: 1 day“.
+- [x] (QA, 06.12.) **„Serie: 1 Tage“ / „Streak: 1 days“** (Telegramm Tagesbefehl, v0.204.0). – Einzahl für 1: „Serie: 1 Tag“ / „Streak: 1 day“. → erledigt in v0.206.0.
 - [ ] (QA, 06.12.) **Zahlen ohne Tausender-Punkt:** Der kopierte Text sagt „1820 Punkte“, Telegramm und Endfenster sagen „1.820“; im Endfenster steht auch „du hattest 1650 Gold übrig“ (Rostfluss, v0.204.0). – Überall `Intl.NumberFormat` wie auf dem Telegramm.
 - [ ] (QA, 06.12.) **Englisch: Vergleich schreibt „points“ klein, „Wave“ groß** (Fenster „Comparison“, v0.204.0). – Gleiche Schreibung: „Points“, „Wave“.
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ in der Startansicht des Tutorials etwa 6 px hoch, nicht lesbar** (Schritt 1/10, Zoom ≈ 0,45, v0.202.0); auch der Holztisch beim Herauszoomen ist fast schwarz. – Plakette mit Mindestgröße in Bildschirm-Pixeln zeichnen; Tisch heller (sichtbare Maserung).

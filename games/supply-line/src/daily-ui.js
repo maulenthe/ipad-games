@@ -56,8 +56,11 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     target ? el('p', { class: 'tg-line tg-target' }, targetGap
       ? t('Zu schlagen: {name} mit {points} Punkten = {gap} mehr', { name: target.name, points: num(target.points), gap: targetGap })
       : t('Zu schlagen: {name} mit {points} Punkten · STOP', { name: target.name, points: num(target.points) })) : '',
+    // Säule 6 (SL-Lead 06.12.): the Werkmeister's note – where the main bot lost the most ♥ on this order.
+    houseNote(el, board),
     board?.rivals ? boardRows(el, board, num) : '',
-    el('p', { class: 'tg-foot', 'data-daily-clock': '' }, t('Neuer Befehl in {h} Std. {m} Min. · Serie: {n} Tage', { h: hours, m: minutes, n: streak })),
+    el('p', { class: 'tg-foot', 'data-daily-clock': '' }, streak === 1 ? t('Neuer Befehl in {h} Std. {m} Min. · Serie: 1 Tag', { h: hours, m: minutes })
+      : t('Neuer Befehl in {h} Std. {m} Min. · Serie: {n} Tage', { h: hours, m: minutes, n: streak })),
     today ? '' : el('p', { class: 'tg-foot' }, info));
   const nodes = [
     telegram,
@@ -77,11 +80,25 @@ function boardRows(el, board, num) {
   if (board.me && !rows.includes(board.me)) rows = [...rows.slice(0, max - 1), board.me];
   return el('div', { class: 'tg-board' },
     el('p', { class: 'tg-kind' }, t('Tafel heute')),
-    ...rows.map((r) => el('div', { class: r.me ? 'tg-row me' : 'tg-row' },
+    ...rows.map((r) => el('div', { class: r.me ? 'tg-row me' : r.house ? 'tg-row house' : 'tg-row' },
       el('b', { class: 'tg-rank' }, `${r.rank}.`),
-      el('span', { class: 'tg-name' }, r.me ? t('Du') : r.name),
+      el('span', { class: 'tg-name' }, r.me ? t('Du') : r.house ? `⚙ ${r.name}` : r.name),
       el('span', { class: 'tg-run' }, t('Welle {wave} · {lives} ♥', r)),
       el('b', { class: 'tg-pts' }, num(r.points)))));
+}
+
+/** „Werkmeister-Notiz: Welle 9 und 12 kosten die meisten ♥“ from the house row of the board ('' without hard waves). */
+export function houseText(house) {
+  const hard = house?.hard ?? [];
+  if (!hard.length) return '';
+  const waves = hard.length === 1 ? String(hard[0]) : t('{a} und {b}', { a: hard.slice(0, -1).join(', '), b: hard.at(-1) });
+  return hard.length === 1 ? t('Werkmeister-Notiz: Welle {w} kostet die meisten ♥ · STOP', { w: waves })
+    : t('Werkmeister-Notiz: Wellen {w} kosten die meisten ♥ · STOP', { w: waves });
+}
+
+function houseNote(el, board) {
+  const text = houseText(board?.rows?.find((r) => r.house));
+  return text ? el('p', { class: 'tg-line tg-house' }, text) : '';
 }
 
 /** Text to send: summary, wave series and a link that opens the check in the game of the receiver. */

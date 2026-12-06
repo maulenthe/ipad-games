@@ -1,5 +1,5 @@
 import { chainsOf } from './hallview.js';
-import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, dailyGap } from './sim/daily.js';
+import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, dailyGap, benchResult } from './sim/daily.js';
 import { linkCode } from './daily-ui.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
@@ -427,7 +427,9 @@ function todayOrder() { return dailyOrder(new Date(), campaignOrder().filter((id
 function ownToday(order) { return (meta.dailyHistory ?? []).find((h) => h.date === order.date && h.mapId === order.mapId) ?? null; }
 /** Säule 6: the board of this order and the rival to beat (telegram, end window). */
 function dailyBoardView(order) {
-  const board = dailyBoard(order, ownToday(order), meta.dailyRivals ?? []);
+  // Säule 6 (QA-Spaß 06.12.): the Werkmeister (main bot) stands on every board – a target also without rivals.
+  const bench = benchResult(order);
+  const board = dailyBoard(order, ownToday(order), meta.dailyRivals ?? [], bench && { ...bench, name: t('Werkmeister') });
   return { board, target: dailyTarget(board) };
 }
 

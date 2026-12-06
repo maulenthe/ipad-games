@@ -231,6 +231,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Front bricht** | Front breaking | Während einer Welle laufen Gegner an Türmen ohne Munition vorbei, und kein Turm mit Munition erreicht sie. Die Reichweite der leeren Türme leuchtet rot, die Warnung nennt den Grund. | Lücke, Leck |
 | **Erschwernis** | Modifier | Optionale Regel für eine Partie; sie verändert die Sterne nicht, sie vervielfacht die Punkte. | Herausforderung |
 | **Punkte** | Points | Wertung einer Partie: gehaltene Wellen × 100 + Leben am Ende × 20, mal Faktor der Erschwernisse. Gilt für Kampagne, Endlos und Tagesbefehl. | Score, Wertung |
+| **Werkmeister** | Foreman | Fester Gegner auf jeder Tafel: der Hauptbot der Karte auf dem Befehl des Tages (Tabelle `sim/dailybench.js`). Seine Notiz nennt die Wellen, die ihn die meisten ♥ kosten. | Bot, KI |
 | **Tafel** | Board | Rangliste des heutigen Tagesbefehls auf diesem Gerät: dein Bestes und die geprüften Codes von Mitspielern. | Rangliste, Bestenliste |
 | **Herausforderung** | Challenge | Grenze einer Kampagnenkarte für die ganze Partie, z. B. „Höchstens 4 Depots“. Bringt den dritten Stern. Steht vor dem Start auf der Karte. Einmal verfehlt, bleibt sie verfehlt. | Challenge, Bonusziel, Aufgabe |
 | **Leben-Stern** | Lives star | Zweiter Stern einer Karte: Sieg mit mindestens 75 % der Start-Leben. Pulsiert in der Ziel-Leiste orange, wenn er in Gefahr ist. | Lebensstern, Herz-Stern |

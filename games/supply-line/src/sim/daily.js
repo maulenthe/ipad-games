@@ -4,6 +4,7 @@ import { scoreOf, scoreFrom } from './score.js';
 import { scoreFactor } from './modifiers.js';
 import { waveCount } from './waves.js';
 import { level } from './difficulty.js';
+import { BENCH } from './dailybench.js';
 
 /** Selects the same order for everyone; a locked map falls back to the tutorial map. */
 export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
@@ -166,12 +167,14 @@ function rankRows(rows) {
 }
 
 /**
- * Today's board: own best (if any) and the rivals of this order, ranked. Rows { name, points, wave, lives, stars, me, rank };
+ * Today's board: own best (if any), the rivals of this order and the optional house row (benchResult), ranked. Rows { name, points, wave, lives, stars, me, rank };
  * equal points, lives and wave share a rank. me: the own row (null without own result).
  */
-export function dailyBoard(order, mine, rivals = []) {
+export function dailyBoard(order, mine, rivals = [], house = null) {
   const own = mine && orderFit(order, mine) === 'ok' ? [{ ...mine, name: '', me: true }] : [];
-  const rows = rankRows([...own, ...rivals.filter((r) => orderFit(order, r) === 'ok').map((r) => ({ ...r, me: false }))]);
+  // The house row (benchResult) comes last: on a full tie the player stands above it.
+  const bot = house && house.date === order.date && house.mapId === order.mapId ? [{ ...house, me: false, house: true }] : [];
+  const rows = rankRows([...own, ...rivals.filter((r) => orderFit(order, r) === 'ok').map((r) => ({ ...r, me: false })), ...bot]);
   let rank = 0;
   rows.forEach((r, i) => {
     const prev = rows[i - 1];
@@ -210,4 +213,18 @@ export function dailyTarget(board) {
   const top = board.rows.find((r) => !r.me);
   if (!top) return null;
   return !board.me || board.me.rank > top.rank ? top : null;
+}
+
+/**
+ * Säule 6 (SL-Lead 06.12., QA-Spaß „Alleine sehe ich nichts davon“): the studio's main bot as a fixed rival of every order,
+ * from the generated table sim/dailybench.js (tests/daily-bench.mjs). → { date, mapId, wave, lives, points, stars, hard, house }
+ * or null for an order without a table entry. Points like a player's result (held waves, factor of the order).
+ */
+export function benchResult(order) {
+  const row = BENCH[order.mapId]?.[order.difficulty]?.[order.modifiers?.[0]];
+  if (!row) return null;
+  const [wave, lives, stars, hard] = row;
+  const held = lives > 0 ? wave : Math.max(0, wave - 1);
+  return { date: order.date, mapId: order.mapId, wave, lives, stars, hard: [...hard], house: true,
+    points: scoreFrom(held, lives, scoreFactor(order.modifiers)) };
 }

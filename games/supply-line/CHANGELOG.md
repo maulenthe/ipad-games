@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.206.0 – 2026-12-06 · Tagesbefehl: Der Werkmeister steht auf jeder Tafel
+- **Auch allein hast du jetzt ein Ziel:** Auf jeder Tafel steht der Werkmeister ⚙ – der Hauptbot des Studios hat den Befehl des Tages gespielt. Das Telegramm sagt „Zu schlagen: Werkmeister mit 2.028 Punkten“, das Endfenster „Tafel heute: Platz 1 von 2“.
+- **Werkmeister-Notiz:** Das Telegramm nennt die Wellen, die den Werkmeister die meisten ♥ kosten („Welle 10 kostet die meisten ♥“). So weißt du vor dem Start, wo der Befehl schwer wird.
+- Bei Gleichstand stehst du über dem Werkmeister. Er zählt nur auf der Tafel, nie als Mitspieler.
+- „Serie: 1 Tag“ statt „1 Tage“ (auch Englisch).
+
 ## v0.205.0 – 2026-12-06 · Tagesbefehl: Der Abstand in Spielsprache
 - **Der Vergleich sagt jetzt, was der Abstand bedeutet:** „Jonas liegt 78 Punkte vorn = 3 ♥ mehr.“ oder „= 1 Welle mehr“. Bei Sieg gegen Niederlage: „= 2 Wellen + 2 ♥ mehr“. So weißt du beim nächsten Versuch, worauf du achten musst.
 - **Telegramm:** Hast du heute ein Ergebnis, steht der Abstand auch im Ziel: „Zu schlagen: Jonas mit 2.132 Punkten = 3 ♥ mehr“.

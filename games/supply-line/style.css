@@ -1665,6 +1665,8 @@ textarea {
 .tg-row .tg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .tg-row .tg-run { color: var(--tg-ink-soft); font-size: 13px; }
 .tg-row .tg-pts { text-align: right; }
+.tg-row.house { color: var(--tg-ink-soft); }
+.tg-row.house .tg-name { font-weight: 400; font-style: italic; }
 .telegram .tg-target { padding-right: 0; color: var(--tg-stamp); }
 .daily-check textarea.tb-paste { height: 96px; font-size: 16px; }
 .daily-check input.tb-name { width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; box-sizing: border-box;
