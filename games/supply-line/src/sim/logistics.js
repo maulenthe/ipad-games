@@ -253,6 +253,7 @@ function findSource(net, dst, g, list) {
 function rank(b) {
   const kind = kindOf(b.type);
   if (kind === 'tower' && b.prio) return CONFIG.priority.towerHigh;
+  if (kind === 'processor' && b.prio) return CONFIG.priority.processorHigh; // Werk-Vorrang (probe, Frostsee)
   return CONFIG.priority[kind] ?? 9;
 }
 

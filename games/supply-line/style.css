@@ -416,6 +416,9 @@ textarea {
 .prio-row { display: flex; align-items: center; gap: 8px; }
 .prio-row .ctl-label { margin: 0; font-size: 13px; }
 .info-title .prio-mark { color: var(--gold); }
+/* Probe Werk-Vorrang (Frostsee): one line under the ★ of a factory; amber while another works takes the goods first. */
+.steer-note { margin-top: 2px; }
+.steer-note.warn { color: var(--warn); }
 
 /* --- Network toggle --- */
 .net-btn {

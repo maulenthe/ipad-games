@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.189.0 – 2026-12-06 · Probe: Frost und Werk-Vorrang (Frostsee)
+- **Auf dem Frostsee ist Eisen jetzt knapp.** Im Frost braucht die Schmelze 2,5-mal so lange. Das Eisen reicht nicht für Gießerei und Flakwerk zugleich. Bisher bekam das Werk, das du zuerst gebaut hast, das Eisen zuerst – meist die Gießerei. Dann blieb die Flak in den großen Luft-Wellen leer.
+- **Neu: ★ Vorrang für Werke.** Tippe ein Werk an und gib ihm Vorrang. Es bekommt seine Güter vor den anderen Werken. Vor einer Luft-Welle gibst du dem Flakwerk Vorrang, vor einer Boden-Welle der Gießerei. Die Wellen-Vorschau zeigt, was kommt. Ein ★ auf der Karte zeigt das Werk mit Vorrang.
+- **Das Panel sagt, wer das Eisen nimmt:** „Eisen geht zuerst an: Gießerei. ★ Vorrang holt es hierher.“ Wartet das Werk, steht oben: „Eisen ist knapp. Zuerst bekommt es: Gießerei. Gib diesem Werk ★ Vorrang.“ Die Schmelze zeigt die Zeile „Frost: braucht 2,5-mal so lange“.
+- **Eine Lernkarte kommt mit deinem ersten Flakwerk:** „Frost: Eisen ist knapp“.
+- Gemessen (Normal): Vorrang nach der Wellen-Vorschau 17 ♥, immer Flakwerk 11 ♥, eine zweite Schmelze statt Vorrang 6 ♥, ohne Vorrang verloren in Welle 10. Auf Leicht gewinnt man auch ohne Vorrang. Nur auf dem Frostsee.
+
 ## v0.188.1 – 2026-12-06 · Eisgang: Der Brücken-Weg nach dem Eisbruch hält
 - **Fehler behoben (Sackgasse):** Wer auf Eisgang nur übers Eis ging und nach dem Eisbruch den Brücken-Weg baute, verlor auf Normal trotzdem in Welle 10. Welle 10 ist jetzt weniger dicht (28 statt 36 Läufer, mehr Abstand, dazu 3 Panzerkäfer). Der Brücken-Weg gewinnt knapp. Wer die Brücke schon vor dem Eisbruch plant, gewinnt weiter klar besser. Nichts tun und Aufgeben verlieren weiter.
 

@@ -2,7 +2,7 @@
 import { CONFIG } from '../src/config.js';
 import { createState, step, isOver } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
-import { waveCount } from '../src/sim/waves.js';
+import { waveCount, waveGroups } from '../src/sim/waves.js';
 import { buildingAt } from '../src/sim/buildings.js';
 import { checkTowerUpgrade, nextTier, upgradeValue, tiersOf } from '../src/sim/towers.js';
 import { checkDepotUpgrade, nextDepotStage, techAllowed, techCost } from '../src/sim/tech.js';
@@ -27,7 +27,7 @@ export function run(state, seconds) {
  */
 // SL-055 (map 8, finite fields): retire – tear down worked-out extractors (once per second);
 // cap – { type: n }: a build order of that type waits while n of them stand (a player who keeps the challenge).
-export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false } = {}) {
+export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend = false, mapId = 'kohlental', difficulty = 'normal', rules = 'classic', onWave = null, talents = null, modifiers = [], endless = false, retire = false, cap = null, supply = null, tierCap = null, milestone = null, deep = null, grow = false, each = null } = {}) {
   const s = createState(seed, mapId, difficulty, rules, talents, modifiers);
   // SLC-022: supply = [from, stars] – the start delivery of a won neighbour map (campaign only).
   if (supply && !applyAction(s, { type: 'supply', from: supply[0], stars: supply[1] }).ok) throw new Error(`Lieferung abgelehnt: ${supply}`);
@@ -35,6 +35,7 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
   let lastWave = 0;
   let next = 0;
   const pending = [];
+  let steering = false;
   const maxTicks = Math.round(maxSeconds / DT);
   for (let i = 0; i < maxTicks && !isOver(s); i++) {
     while (pending.length && !techAllowed(s, pending[0])) pending.shift(); // a node this match does not offer
@@ -44,6 +45,12 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
     }
     while (next < orders.length) {
       const [building, col, row] = orders[next];
+      if (building === 'steerIron') {
+        // ['steerIron']: from now on Vorrang to the flak works before air waves, else to the foundry (Frostsee probe)
+        steering = true;
+        next++;
+        continue;
+      }
       if (building === 'research') {
         // ['research', node]: researched as soon as the points are there; building goes on meanwhile.
         pending.push(col);
@@ -95,6 +102,8 @@ export function playBot(orders, { untilWave, seed = 1, maxSeconds = 7200, spend 
     // spend 'mixed' (SL-026): build and upgrade at the same time – gold above the cost of the next
     // order goes into the cheapest upgrade, like a player who improves towers between new builds.
     if (i % Math.round(1 / DT) === 0) {
+      if (each) each(s); // once per simulated second (e.g. iron-try: Vorrang on new factories)
+      if (steering) steerIron(s);
       if (retire) for (const b of s.buildings.filter((o) => o.status === 'depleted')) applyAction(s, { type: 'demolish', id: b.id });
       const growing = grow && s.endless && next >= orders.length;
       // grow: a starving chain (worked-out fields, SL-055) is repaired before any tower tier
@@ -140,6 +149,26 @@ function orderCost(s, [building, col, row, path]) {
 // tierCap: the bot never buys a tower tier above it (SLC-017: endless opens tier 3 and the Meisterstück; tests about
 // other rules keep the old endless with tierCap 2).
 /** SLC-019 bot policy: the first bonus of `order` that is on offer. */
+/** Air enemies in wave `num` (0 after the last wave). */
+export function airWave(s, num) {
+  if (num > waveCount(s)) return 0;
+  let n = 0;
+  for (const g of waveGroups(num, s)) if (CONFIG.enemies[g.type]?.air) n += g.count;
+  return n;
+}
+
+/**
+ * Probe Werk-Vorrang (Frostsee): a player who reads the wave preview – Vorrang to the flak works when the next wave
+ * brings flyers, else to the foundry. want = 'flakworks' | 'foundry' fixes one of them instead.
+ */
+export function steerIron(s, want = airWave(s, s.wave + 1) ? 'flakworks' : 'foundry') {
+  for (const b of s.buildings) {
+    if (b.type !== 'flakworks' && b.type !== 'foundry') continue;
+    const on = b.type === want;
+    if (!!b.prio !== on) applyAction(s, { type: 'setPriority', id: b.id, high: on });
+  }
+}
+
 export const pickMilestone = (order) => (s) => order.find((id) => s.milestoneOffer.ids.includes(id)) ?? s.milestoneOffer.ids[0];
 export const CHAIN_FIRST = pickMilestone(['piecework', 'longShift', 'fieldHospital', 'standardParts', 'bounty', 'warBonds']);
 

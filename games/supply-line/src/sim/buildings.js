@@ -19,6 +19,17 @@ export function kindOf(type) {
   return 'processor';
 }
 
+/**
+ * Vorrang beim Nachschub: every tower; a factory (processor) only on maps with `factoryPrio` (probe Werk-Vorrang,
+ * Frostsee). A factory with Vorrang gets its goods before every other factory (CONFIG.priority.processorHigh).
+ */
+export function prioAllowed(state, b) {
+  if (!b) return false;
+  const kind = kindOf(b.type);
+  if (kind === 'tower') return true;
+  return kind === 'processor' && !!CONFIG.maps[state.mapId]?.factoryPrio;
+}
+
 export function makeBuilding(state, type, col, row) {
   const d = def(type);
   const b = {

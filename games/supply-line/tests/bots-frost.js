@@ -26,7 +26,15 @@ export const CROSS_F = [...OPENING, ...CHAIN_B, ['foundry', 21, 5], ['mortar', 2
 // Main bot: chain F after wave 2 – gas from the lake, flak works at the HQ, first flak on the lake shore (the air
 // route crosses it, v0.145.0), then between the lanes; mortars for the
 // ground. Crossbows stay at 6 (the third star).
-export const FLAK_F = [...OPENING, ...CHAIN_B, ['foundry', 21, 5], ['mortar', 23, 10],
+// Probe Werk-Vorrang (06.12.): Frost slows the smelter; the bot gives the flak works Vorrang before air waves, else
+// the foundry (['steerIron'], helpers.js). FLAK_F_NOSTEER is the same list without it (foundry first, built first).
+export const FLAK_F = [['steerIron'], ...OPENING, ...CHAIN_B, ['foundry', 21, 5], ['mortar', 23, 10],
   ['depot', 19, 10], ['gaswell', 19, 13], ['flakworks', 18, 10], ['flak', 20, 12], ...RESEARCH,
   ['sawmill', 24, 8], ['boltshop', 18, 9], ['crossbow', 18, 5], ['crossbow', 20, 10], ['mortar', 16, 10],
   ['flak', 21, 7], ['upgradeDepot', 19, 7], ['depot', 21, 12], ['gaswell', 22, 13], ['flak', 23, 6]];
+
+// Probe Werk-Vorrang (06.12.): FLAK_F without Vorrang, but a second mine and smelter right after chain B – more iron
+// for gold instead of steering it (the other answer to the frost).
+export const FLAK_F_NOSTEER = FLAK_F.slice(1);
+export const FLAK2_F = [...FLAK_F_NOSTEER.slice(0, OPENING.length + CHAIN_B.length), ['mine', 25, 5], ['smelter', 22, 7],
+  ...FLAK_F_NOSTEER.slice(OPENING.length + CHAIN_B.length)];

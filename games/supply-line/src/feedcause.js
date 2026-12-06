@@ -11,6 +11,7 @@ import { cutOnWay } from './sim/sabotage.js';
 import { jamOnWay } from './sim/sapper.js';
 import { radioHole } from './sim/jammer.js';
 import { supplyRoute, supplyText, starving, nodeStep } from './netplan.js';
+import { steerOf } from './sim/steer.js';
 
 /** True when building b can hand out good g now (HQ stock or a maker's output). */
 function holds(b, g) {
@@ -73,7 +74,7 @@ function moreText(g) {
  * kind: 'gap' (no route to the HQ: netgap.js speaks, no row), 'ok' (the row names the source and the way),
  * 'cut' (a saboteur cut a link on the way), 'jam' (a sapper jammed a depot on the way), 'chain' (no maker of the good, or the maker is outside the network),
  * 'node' (a depot on the way is busy), 'short' (the makers make too little; for the lab: the towers come first),
- * 'wait' (the good is on its way).
+ * 'wait' (the good is on its way), 'steer' (Frostsee: another works with ★ or built earlier takes the short good first).
  * Order = the order of the warnings: cut, missing link, too little (nobody holds the good), busy node.
  */
 export function feedCause(state, b) {
@@ -113,6 +114,15 @@ export function feedCause(state, b) {
     out.step = t('Ein Störsender hält die Träger an. Fällt er oder zieht er weiter, fahren sie wieder.');
     out.act = t('Zeigen ›');
     out.target = { jammer: { x: hole.x, y: hole.y } };
+    return out;
+  }
+  // Probe Werk-Vorrang (Frostsee): another works is served first for the short good – the ★ under the head is the step.
+  const steer = hungry && !d.tower ? steerOf(state, b) : null;
+  if (steer?.taker?.good === good) {
+    const name = def(steer.taker.type).name;
+    out.kind = 'steer';
+    out.row = [t('Engpass'), t('{good} geht zuerst an: {name}', { name, good: low(CONFIG.goods[good].name) }), icons, 'warn'];
+    out.step = t('{good} ist knapp. Zuerst bekommt es: {name}. Gib diesem Werk ★ Vorrang.', { good: CONFIG.goods[good].name, name });
     return out;
   }
   if (!route.src || hungry) {

@@ -1,0 +1,90 @@
+// Probe Werk-Vorrang (SL-Lead 06.12., Frostsee): Frost slows the smelter, iron is short for mortars and flak at once.
+// A factory with Vorrang (★) takes its goods before the other factories (sim/steer.js, logistics.js rank).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CONFIG } from '../src/config.js';
+import { createState } from '../src/sim/state.js';
+import { applyAction } from '../src/sim/actions.js';
+import { recipeTime } from '../src/sim/tech.js';
+import { dispatch } from '../src/sim/logistics.js';
+import { steerOf, sharedGoods } from '../src/sim/steer.js';
+import { prioAllowed } from '../src/sim/buildings.js';
+import { playBot } from './helpers.js';
+import { FLAK_F, FLAK_F_NOSTEER, FLAK2_F, CROSS_F, PASSIVE_F } from './bots-frost.js';
+
+const OPTS = { mapId: 'frostsee', rules: 'campaign', spend: true };
+const of = (s, type) => s.buildings.find((b) => b.type === type);
+
+test('Frost: the smelter takes 2.5× as long on Frostsee only; Vorrang for factories only where the map allows it', () => {
+  const frost = createState(1, 'frostsee', 'normal', 'campaign');
+  const coal = createState(1, 'kohlental', 'normal', 'campaign');
+  const smelter = { type: 'smelter' };
+  assert.equal(recipeTime(frost, smelter), CONFIG.buildings.smelter.recipe.time * 2.5);
+  assert.equal(recipeTime(coal, smelter), CONFIG.buildings.smelter.recipe.time);
+  assert.equal(recipeTime(frost, { type: 'foundry' }), CONFIG.buildings.foundry.recipe.time, 'only the smelter');
+  const s = playBot(FLAK_F_NOSTEER, { ...OPTS, untilWave: 7 });
+  const works = of(s, 'flakworks');
+  assert.ok(works && of(s, 'foundry'), 'both iron works stand by wave 7');
+  assert.ok(applyAction(s, { type: 'setPriority', id: works.id, high: true }).ok);
+  assert.equal(applyAction(s, { type: 'setPriority', id: of(s, 'sawmill').id, high: true }).ok, false, 'an extractor has no Vorrang');
+  assert.ok(applyAction(s, { type: 'setPriority', id: of(s, 'crossbow').id, high: true }).ok, 'towers keep theirs');
+  assert.equal(prioAllowed({ mapId: 'kohlental' }, works), false, 'no Vorrang for factories off Frostsee');
+  assert.equal(prioAllowed({ mapId: 'kohlental' }, of(s, 'crossbow')), true);
+});
+
+test('steerOf: the works built first takes the iron first – until the other one gets ★', () => {
+  const s = playBot(FLAK_F_NOSTEER, { ...OPTS, untilWave: 7 });
+  const works = of(s, 'flakworks');
+  const foundry = of(s, 'foundry');
+  assert.deepEqual(sharedGoods(s, works), ['iron']);
+  assert.deepEqual(steerOf(s, works), { prio: false, goods: ['iron'], taker: { type: 'foundry', good: 'iron' } });
+  assert.equal(steerOf(s, foundry).taker, null, 'the foundry was built first');
+  applyAction(s, { type: 'setPriority', id: works.id, high: true });
+  assert.deepEqual(steerOf(s, works), { prio: true, goods: ['iron'], taker: null });
+  assert.deepEqual(steerOf(s, foundry).taker, { type: 'flakworks', good: 'iron' });
+  assert.equal(steerOf(s, of(s, 'mortar')), null, 'towers use their own ★');
+});
+
+test('dispatch: one iron goes to the works with Vorrang', () => {
+  for (const want of ['foundry', 'flakworks']) {
+    const s = playBot(FLAK_F_NOSTEER, { ...OPTS, untilWave: 7 });
+    for (const b of s.buildings) {
+      if (b.output?.iron) b.output.iron = 0;
+      if (b.input?.iron !== undefined) { b.input.iron = 0; b.incoming.iron = 0; b.req.iron = false; }
+      if (b.type === 'hq') b.store.iron = 1;
+    }
+    applyAction(s, { type: 'setPriority', id: of(s, want).id, high: true });
+    s.tick = 0;
+    dispatch(s);
+    const other = want === 'foundry' ? 'flakworks' : 'foundry';
+    assert.equal(of(s, want).incoming.iron, 1, `${want} gets the iron`);
+    assert.equal(of(s, other).incoming.iron, 0, `${other} waits`);
+  }
+});
+
+test('bots: steering the iron by the wave preview wins clearly; no Vorrang loses, always flak or a 2nd smelter cost ♥', () => {
+  const steer = playBot(FLAK_F, OPTS);
+  assert.equal(steer.phase, 'won');
+  assert.ok(steer.lives >= 14, `steer ${steer.lives} ♥`);
+  const none = playBot(FLAK_F_NOSTEER, OPTS);
+  assert.equal(none.phase, 'lost', 'foundry first starves the flak in the big air waves');
+  const always = playBot(FLAK_F_NOSTEER, { ...OPTS, each: (s) => { for (const b of s.buildings) if (b.type === 'flakworks' && !b.prio) applyAction(s, { type: 'setPriority', id: b.id, high: true }); } });
+  assert.equal(always.phase, 'won');
+  assert.ok(steer.lives - always.lives >= 4, `steer ${steer.lives} ♥ vs always flak ${always.lives} ♥ – timing matters`);
+  const two = playBot(FLAK2_F, OPTS);
+  assert.equal(two.phase, 'won', 'a second smelter is the other answer');
+  assert.ok(steer.lives - two.lives >= 6, `steer ${steer.lives} ♥ vs 2nd smelter ${two.lives} ♥`);
+  assert.equal(playBot(CROSS_F, OPTS).phase, 'won', 'crossbows alone still win');
+  assert.equal(playBot(PASSIVE_F, OPTS).phase, 'lost');
+  const easy = playBot(FLAK_F_NOSTEER, { ...OPTS, difficulty: 'easy' });
+  assert.equal(easy.phase, 'won', 'on Leicht a player who never finds ★ still wins');
+});
+
+test('learn: the frost card opens with the first flak works (DE and EN text)', () => {
+  const stage = CONFIG.maps.frostsee.campaign.learn.find((st) => st.id === 'frost');
+  assert.deepEqual(stage.when, { built: 'flakworks' });
+  assert.match(stage.text, /2,5-mal/);
+  assert.match(stage.tip, /Vorrang/);
+  const s = playBot(FLAK_F_NOSTEER, { ...OPTS, untilWave: 7 });
+  assert.ok(s.learned?.frost, 'open once the flak works stands');
+});

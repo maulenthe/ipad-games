@@ -20,6 +20,12 @@ export const CHAPTER_3 = {
     airway: [[-1, 3], [31, 3], [31, 11], [22, 11], [12, 20], [40, 20]],
     hq: { col: 19, row: 7 },
     camera: { col: 19, row: 11 },
+    // Probe Werk-Vorrang (SL-Lead 06.12., sim/steer.js): Frost – the smelter takes 2.5× as long, so iron is short for
+    // mortars and flak at once. Every factory can get Vorrang (★): it takes its goods before the other factories.
+    // Measured (tests/iron-try.mjs, Normal): Vorrang flak works before air waves, else foundry 17 ♥; always flak works
+    // 11 ♥; no Vorrang (foundry built first) lost W10; a second smelter instead 6 ♥.
+    slowRecipe: { smelter: 2.5 },
+    factoryPrio: true,
     resources: {
       // The lake between the middle and the south lane, a pond in the east beside the turn of the path.
       water: [[12, 14, 14, 4], [34, 6, 4, 3]],
@@ -61,6 +67,14 @@ export const CHAPTER_3 = {
           text: 'Kette F ist frei. Die Gasbohrung steht nur am Eis. Das Flakwerk macht aus Gas und Eisen Schrapnell. Die Flak trifft nur Flieger, aber alle im Umkreis der Explosion.',
           tipHead: 'So geht’s:',
           tip: 'Flieger kürzen über den See ab (gestrichelte Linie). Eine Flak am Ufer trifft sie dort: Wo die Linie leuchtet, trifft deine Flak. Das Eisen brauchen auch deine Mörser.',
+        },
+        {
+          // Probe Werk-Vorrang: opens with the flak works – from then on two factories want the short iron.
+          id: 'frost', opens: [], when: { built: 'flakworks' }, locked: 'Kommt mit deinem ersten Flakwerk.',
+          title: 'Frost: Eisen ist knapp', icon: 'flak',
+          text: 'Im Frost braucht die Schmelze 2,5-mal so lange. Das Eisen reicht nicht für Gießerei und Flakwerk zugleich. Das Werk, das zuerst gebaut ist, bekommt es zuerst.',
+          tipHead: 'So geht’s:',
+          tip: 'Tippe ein Werk an und gib ihm ★ Vorrang. Vor einer Luft-Welle das Flakwerk, vor einer Boden-Welle die Gießerei. Die Wellen-Vorschau zeigt, was kommt.',
         },
       ],
     },
@@ -411,6 +425,10 @@ export const CHAPTER_3_EN = {
         locked: 'Comes after wave 2.', title: 'New: Chain F and flak',
         text: 'Chain F is open. The gas well stands only by the ice. The flak works turns gas and iron into shrapnel. The flak hits only flyers, but every one near the burst.',
         tipHead: 'How to:', tip: 'Flyers cut across the lake (dashed line). A flak on the shore hits them there: where the line glows, your flak hits. Your mortars need the iron too.',
+      }, {
+        locked: 'Comes with your first flak works.', title: 'Frost: iron is short',
+        text: 'In the frost the smelter takes 2.5 times as long. The iron is not enough for the foundry and the flak works at once. The works you built first gets it first.',
+        tipHead: 'How to:', tip: 'Tap a works and give it ★ priority. Before an air wave the flak works, before a ground wave the foundry. The wave preview shows what comes.',
       }],
     },
   },

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.188.1',
+  version: '0.189.0',
 };
 
 export const CONFIG = {
@@ -806,7 +806,7 @@ export const CONFIG = {
   // `minSeconds` of data) and lasts at most `seconds` more gets „Munition reicht ~N s“; below `minLeft` s it says
   // nothing new (the empty warning follows). round: shown seconds are rounded to this step.
   ammoSoon: { seconds: 45, window: 20, minSeconds: 6, minLeft: 4, round: 5, holdSeconds: 2 }, // holdSeconds: QA 04.12. (ammosoon.js)
-  priority: { towerHigh: -1, tower: 0, support: 1, processor: 1, lab: 2, hq: 3 }, // support = Wartungshalle (iron)
+  priority: { towerHigh: -1, tower: 0, processorHigh: 0.5, support: 1, processor: 1, lab: 2, hq: 3 }, // support = Wartungshalle (iron); processorHigh = Werk-Vorrang (map flag `factoryPrio`)
   // Tower targeting modes (VISION §6). First entry is the default. 'net' (05.12., counter to the saboteur): net enemies
   // first – the panel shows it only on maps whose waves have net enemies (or when the tower already uses it).
   targetModes: ['first', 'last', 'strong', 'near', 'net'],

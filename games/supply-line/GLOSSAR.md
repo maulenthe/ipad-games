@@ -93,7 +93,8 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Vorschau** | Preview | Das gewählte Gebäude auf einem Feld, bevor du es baust. Zeigt Reichweite und Netz. | Geist, Ghost |
 | **✓ Bauen** | ✓ Build | Knopf neben der Vorschau. Erst er baut das Gebäude. | Bestätigen, OK |
 | **Auswahl aufheben** | Deselect | Roter Knopf ✕ links an der Bauleiste. Beendet den Baumodus. | Abbrechen |
-| **Vorrang** | Priority | Ein Turm mit Vorrang bekommt Nachschub vor allen anderen. | Priorität „hoch“ |
+| **Vorrang** | Priority | Ein Turm mit Vorrang bekommt Nachschub vor allen anderen. Auf dem Frostsee (Probe) auch ein Werk: Es bekommt seine Güter vor den anderen Werken. | Priorität „hoch“ |
+| **Frost** | Frost | Frostsee (Probe): Die Schmelze braucht 2,5-mal so lange. Das Eisen ist knapp. | Kälte, Vereisung |
 | **Lager** | Storage | Vorrat eines Gebäudes (HQ: je Gut; Fabrik: fertige Güter). | Speicher, Puffer |
 | **Eingang** | Input | Vorrat an Gütern, die ein Gebäude verbraucht. | Input |
 | **Status-Zeichen** | Status icon | Runder Chip oben am Gebäude. Er heißt „hier handeln“. Bernstein mit Gut-Icon: wartet auf dieses Gut. Rot mit X: nicht im Netz. Grau: pausiert. Lager voll zeigt kein Zeichen: Der Lagerbalken unter dem Gebäude wird messingfarben (Chip nur in der Netz-Ansicht). | Badge, Plakette |

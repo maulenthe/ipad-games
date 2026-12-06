@@ -2,7 +2,7 @@
 // Returns { ok: true } or { ok: false, reason: '<deutscher Text für den Spieler>' }.
 import { CONFIG } from '../config.js';
 import { t } from '../i18n.js';
-import { checkPlacement, makeBuilding, buildingAt } from './buildings.js';
+import { checkPlacement, makeBuilding, buildingAt, prioAllowed } from './buildings.js';
 import { def, getNetwork, linkKey } from './network.js';
 import { startWave, continueEndless } from './waves.js';
 import { research, checkDepotUpgrade, nextDepotStage } from './tech.js';
@@ -142,7 +142,7 @@ function runAction(state, action) {
     }
     case 'setPriority': {
       const b = state.buildings.find((x) => x.id === action.id);
-      if (!b || !def(b.type).tower) return { ok: false, reason: t('Nur für Türme') };
+      if (!prioAllowed(state, b)) return { ok: false, reason: t('Nur für Türme') };
       b.prio = !!action.high;
       return { ok: true };
     }

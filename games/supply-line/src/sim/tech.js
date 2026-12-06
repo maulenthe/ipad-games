@@ -176,7 +176,7 @@ export function research(state, id) {
 /** Seconds per production cycle, including "Doppelschicht". */
 export function recipeTime(state, b) {
   const d = def(b.type);
-  const t = (d.recipe ?? d.lab).time;
+  const t = (d.recipe ?? d.lab).time * (CONFIG.maps[state.mapId]?.slowRecipe?.[b.type] ?? 1); // Frostsee: Frost
   const tools = d.recipe ? talentMul(state, 'speed') : 1; // Gute Werkzeuge: factories, not the lab
   const extraction = d.terrain ? modMul(state, 'extraction') : 1;
   return (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) / tools / extraction;

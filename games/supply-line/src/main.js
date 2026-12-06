@@ -16,6 +16,7 @@ import { offeredDepth } from './techview.js';
 import { applyAction, refundFor, abandonOffer } from './sim/actions.js';
 import { supplyOffers, defaultSupply, deliveryLine, deliveryWhat, deliveryName, deliveryPlan, kitWorth } from './sim/front.js';
 import { checkPlacement, buildingAt, kindOf, isUnlocked, isAvailable } from './sim/buildings.js';
+import { steerOf } from './sim/steer.js';
 import { getNetwork, def, depotStats, centerOf, netRadius, linkHit, linkMid } from './sim/network.js';
 import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { sapThreat, worstJam } from './sim/sapper.js';
@@ -611,7 +612,9 @@ const ui = createUI(document.getElementById('ui'), {
   onTarget(id, mode) { dispatch({ type: 'setTarget', id, mode }); },
   onPriority(id, high) {
     const r = dispatch({ type: 'setPriority', id, high });
-    if (r.ok) ui.showToast(high ? t('Dieser Turm bekommt jetzt zuerst Nachschub') : t('Vorrang aufgehoben'));
+    const tower = !!def(state.buildings.find((b) => b.id === id)?.type ?? 'hq').tower;
+    if (r.ok) ui.showToast(!high ? t('Vorrang aufgehoben') : tower ? t('Dieser Turm bekommt jetzt zuerst Nachschub')
+      : t('Dieses Werk bekommt jetzt zuerst Nachschub'));
   },
   onLabPause(id, on) {
     const r = dispatch({ type: 'pauseLab', id, on });
@@ -1094,6 +1097,7 @@ function infoModel() {
   let lab = null;
   let hall = null;
   let factory = null;
+  let steer = null;
   if (kind === 'hq') {
     status = b.outpost ? [t('Zweites Lager, eigenes Netz'), 'good'] : [t('Lager und Mitte des Netzes'), 'good'];
     // Goods in pairs per chain (only chains the player has), so the panel stays short.
@@ -1196,6 +1200,11 @@ function infoModel() {
       const first = r && Object.keys(r.out)[0];
       if (r) factory = factoryView({ recipe: r, time: recipeTime(state, b), input: b.input, inCap: d.inCap, output: b.output, outCap: d.outCap,
         made: flow.perMinute(state, b, 'made', first), waiting: b.status === 'noInput' });
+      // Probe Werk-Vorrang (Frostsee): the frost slows this factory; the ★ toggle says who takes the shared goods first.
+      const slow = CONFIG.maps[state.mapId]?.slowRecipe?.[b.type];
+      if (slow) lines.push([t('Frost'), t('braucht {n}-mal so lange', { n: fmtNum(slow) }), null, 'warn']);
+      steer = steerModel(steerOf(state, b));
+      if (steer && feed?.kind === 'steer') steer.note = null; // the step under the head already says it (one cause, one step)
       // SL-055 map 8: what the field still holds and how long it lasts at this pace.
       const res = d.terrain ? reserveInfo(state, b, recipeTime) : null;
       // An empty field is said once, by the state line („Feld leer – reiß das Werk ab“).
@@ -1212,11 +1221,22 @@ function infoModel() {
   // (towers keep „Ursache zeigen ›“ and their warning). The button leads to the place of the step (fixCause).
   const fs = !gt && feed?.step && kind !== 'tower' ? { step: feed.step, act: feed.act } : null;
   return {
-    id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
+    id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, steer, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
     gap: gt ? { step: gt.step, act: gt.act, give: gapFor(state, b)?.ashore ? abandonOffer(state) : null } : fs,
     refund: d.fixed ? null : refundFor(b, state),
     chains: chainsOf(state.mapId, b.type), // ART I2: chain strip under the panel icon (Säule 4)
   };
+}
+
+/** Probe Werk-Vorrang: panel text of the ★ toggle of a factory (sim/steer.js steerOf), or null. */
+function steerModel(st) {
+  if (!st) return null;
+  const goods = st.goods.map((g) => low(goodName(g))).join(' + ');
+  let note;
+  if (st.prio) note = goods ? t('Bekommt {goods} vor allen anderen Werken.', { goods }) : t('Bekommt seine Güter vor allen anderen Werken.');
+  else if (st.taker) note = t('{good} geht zuerst an: {name}. ★ Vorrang holt es hierher.', { good: goodName(st.taker.good), name: def(st.taker.type).name });
+  else note = t('★ Vorrang: Dieses Werk bekommt seine Güter vor den anderen Werken.');
+  return { prio: st.prio, note, warn: !st.prio && !!st.taker };
 }
 
 // --- Tutorial + context tips ---------------------------------------------------------

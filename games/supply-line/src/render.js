@@ -2323,6 +2323,14 @@ export function createRenderer(canvas) {
         bar(x + 6, by, s - 12, 4, out / d.outCap, b.status === 'outputFull' ? THEME.brass : THEME.steam);
       }
 
+      // Probe Werk-Vorrang (Frostsee): a factory with Vorrang shows the same ★ as a tower.
+      if (b.prio && !d.tower) {
+        ctx.fillStyle = THEME.gold;
+        ctx.font = `700 ${Math.round(s * 0.3)}px ${THEME.font}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('★', x + 9, y + s * 0.3);
+      }
+
       const mark = statusMark(b);
       if (mark && chipShown(mark, view.showNet)) statusChip(x, y, s, mark, now, d.tower ? 'left' : 'right');
 

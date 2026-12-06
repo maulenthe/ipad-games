@@ -28,7 +28,7 @@ export function forecastable(state) {
  */
 export function forecastKey(state) {
   let k = `${state.wave}|${state.netRev ?? 0}|${Object.keys(state.tech ?? {}).length}`;
-  for (const b of state.buildings) k += `|${b.id}${b.ups ? `:${b.ups[0]}${b.ups[1]}` : ''}${b.mode ? `:${b.mode}` : ''}${b.paused ? 'p' : ''}${b.target ? `:${b.target}` : ''}`;
+  for (const b of state.buildings) k += `|${b.id}${b.ups ? `:${b.ups[0]}${b.ups[1]}` : ''}${b.mode ? `:${b.mode}` : ''}${b.paused ? 'p' : ''}${b.prio ? '*' : ''}${b.target ? `:${b.target}` : ''}`;
   return k;
 }
 

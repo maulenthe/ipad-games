@@ -1146,7 +1146,7 @@ export function createUI(root, handlers) {
     // Depot/HQ: load, price and „ok“ change all the time – they are patched in place like the lock text.
     const up = model.upgrade && { nodes: model.upgrade.nodes, next: model.upgrade.next && { name: model.upgrade.next.name, rows: model.upgrade.next.rows, effect: model.upgrade.next.effect },
       done: model.upgrade.doneText, load: !!model.upgrade.load };
-    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall, model.gap,
+    const struct = JSON.stringify([model.id, model.type, model.name, model.lines.map((l) => [l[0], l[2], l[3]]), model.refund, model.tower, up, model.paths, model.lab, model.hall, model.gap, model.steer,
       model.factory && [model.factory.ins.map((x) => x.good), model.factory.outs.map((x) => x.good)]],
       (k, v) => (k === 'lock' ? undefined : v));
     if (struct !== infoStruct) {
@@ -1210,7 +1210,7 @@ export function createUI(root, handlers) {
           // ART I2: the same chain strip as in the build bar – which chains this building serves on this map
           ...(model.chains?.length ? [el('i', { class: 'chain-strip', style: `background:${stripCss(model.chains)}` })] : [])),
           el('div', { class: 'info-title' },
-          el('b', {}, model.name, ...(model.tower?.prio ? [el('span', { class: 'prio-mark', 'aria-label': t('Vorrang') }, ' ★')] : [])), status),
+          el('b', {}, model.name, ...(model.tower?.prio || model.steer?.prio ? [el('span', { class: 'prio-mark', 'aria-label': t('Vorrang') }, ' ★')] : [])), status),
           ...(demolish ? [demolish] : []),
           el('button', { class: 'btn close', onclick: () => handlers.onDeselect() }, '✕')),
         ...(confirm ? [confirm] : []),
@@ -1286,6 +1286,17 @@ export function createUI(root, handlers) {
           }
           row.append(box);
         });
+      }
+      if (model.steer) {
+        // Probe Werk-Vorrang (Frostsee): the same ★ toggle as a tower's, with one line who gets the short goods first.
+        const id = model.id;
+        const on = model.steer.prio;
+        parts.push(el('div', { class: 'prio-row' }, el('span', { class: 'ctl-label' }, t('Nachschub')), el('button', {
+          class: `btn prio${on ? ' active' : ''}`,
+          'aria-label': on ? t('Vorrang aufheben') : t('Vorrang beim Nachschub geben'),
+          onclick: () => handlers.onPriority(id, !on),
+        }, el('span', { class: 'star' }, on ? '★' : '☆'), el('small', {}, t('Vorrang')))));
+        if (model.steer.note) parts.push(el('div', { class: `muted small steer-note${model.steer.warn ? ' warn' : ''}` }, model.steer.note));
       }
       if (model.lab) {
         // SL-018: a paused lab takes no goods, so the bolts stay with the towers.
