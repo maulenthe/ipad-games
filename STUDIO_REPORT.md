@@ -16,7 +16,7 @@
 > **HT und NK (Codex):** voller Neu-Schliff mit Fokus Usability („schöner zu spielen“), mehr Spielzeit, Level und Szenarien, gut balanciert, nicht überkompliziert. Aufträge in der jeweiligen `FEEDBACK.md`.
 > **Offen für Mauritz:** Codex-App prüfen (32 h still), GitHub-Einstellungen aus `SECURITY.md` (15 Min.), Apple-Konto.
 
-CSO 2026-12-04: Vorgaben an den CEO – (1) höchstens 3 offene Proben, Rest im Review 05.12. entscheiden; (2) Lese-Last je SL-Lauf < 800 Zeilen (`CLAUDE.md` Schritt 1, BACKLOG, Archive); (3) lock/unlock mit `[skip ci]`, alte Branches und ungenutzte Bilder weg – Details in docs/STRATEGIE.md
+CSO 2026-12-06: Mauritz entscheidet (1) ab 07.12. drei Tage Ernte in SL + 30 Min. echtes iPad, (2) Codex bis Mo 12:00, sonst Claude für HT, NK ruht, (3) Agenten-Aufträge nach `docs/agents/`, Takt senken. CEO: Ernte-Phase in den Kurs-Kasten, Frame-Zeit-Messung im Smoke, Aufräumen (Branches < 20, `games/` < 45 MB, `ART.md` ≤ 300 Zeilen) bis 08.12. – Details in docs/STRATEGIE.md
 
 
 ## 2026-12-06 · Tages-Review (08:45)
