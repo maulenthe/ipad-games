@@ -1,4 +1,6 @@
 import { drawSlopes } from './slopeview.js';
+import { drawTable, buildBoardLayer, plateText, BOARD_MARGIN } from './boardview.js';
+import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts } from './fieldart.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive } from './winterview.js';
 import { createWeather } from './weatherview.js';
@@ -1236,15 +1238,6 @@ function tileHash(col, row, k) {
   return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
 }
 
-/** A flat tree for the quiet forest (Art 2026-11-30): two stacked triangles in one tone, no shadow, no trunk. */
-function tree(g, x, y, s, color) {
-  g.fillStyle = color;
-  for (const [top, w, h] of [[0.05, 0.42, 0.5], [-0.32, 0.3, 0.45]]) {
-    const ty = y + top * s;
-    g.beginPath(); g.moveTo(x, ty - h * s * 0.5); g.lineTo(x + w * s, ty + h * s * 0.5); g.lineTo(x - w * s, ty + h * s * 0.5); g.closePath(); g.fill();
-  }
-}
-
 /**
  * Ground: a few very soft patches, nothing else (Art 2026-11-30, Mini Metro: the ground is quiet –
  * network, buildings and goods are the brightest things on the map).
@@ -1334,7 +1327,7 @@ export function heapSpots(map, f) {
       for (let dr = -2; dr <= 2 && ok; dr++) {
         for (let dc = -2; dc <= 2 && ok; dc++) {
           const t = map.terrainAt(col + dc, r + dr);
-          if (t === TERRAIN.path || t === TERRAIN.bridge) ok = false;
+          if (t === TERRAIN.path || t === TERRAIN.bridge || t === TERRAIN.coal) ok = false; // ART B5.3: no heap near coal
           else if (Math.abs(dc) <= 1 && Math.abs(dr) <= 1 && !ground(col + dc, r + dr)) ok = false;
         }
       }
@@ -1461,17 +1454,19 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   const pattern = {
     [TERRAIN.forest]: 'forest', [TERRAIN.ore]: 'ore', [TERRAIN.coal]: 'coal', [TERRAIN.oil]: 'oil', [TERRAIN.copper]: 'copper', [TERRAIN.water]: 'water', [TERRAIN.bridge]: 'bridge',
   };
-  // Fields: a flat fill first, then the marks in a second pass, so a mark may reach into the next tile.
+  // Fields: a soft fill first (ART B5.1, fieldart.js), then water and bridges flat, then the marks in a second pass,
+  // so a mark may reach into the next tile.
+  const kindAt = (c, rr) => { const k = pattern[map.terrainAt(c, rr)]; return k && !unused.has(k) ? k : null; };
+  drawFieldFills(g, map, T, kindAt, (kind) => fieldSurface(kind, map.biome, (biome.terrain[kind] ?? THEME.terrain[kind])[0]));
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
-      if (!kind || unused.has(kind)) continue;
+      if (!kind || unused.has(kind) || (kind !== 'water' && kind !== 'bridge')) continue;
       g.fillStyle = kind === 'water' && depth ? THEME.coastArt.depth[depth[r * map.cols + col] - 1]
         : kind === 'water' && winter && open ? THEME.winterArt.open.water : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
   }
-  const D = THEME.decor;
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
@@ -1504,46 +1499,13 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
         drawBridge(g, map, col, r, T);
         continue;
       }
-      if (kind === 'forest') {
-        // A few big trees instead of many small ones: about 4–6 per wood.
-        if (tileHash(col, r, 33) >= D.treeShare) continue;
-        const jx = (tileHash(col, r, 30) - 0.5) * 0.3;
-        const jy = (tileHash(col, r, 31) - 0.5) * 0.2;
-        tree(g, x + (0.5 + jx) * T, y + (0.52 + jy) * T, T * (0.62 + tileHash(col, r, 32) * 0.14), mark);
-        continue;
-      }
-      // Ore, coal, oil, copper: three quiet marks per tile.
-      g.globalAlpha = D.markAlpha;
-      g.fillStyle = mark;
-      for (const [ox, oy] of [[0.3, 0.32], [0.7, 0.45], [0.42, 0.76]]) {
-        const px = x + ox * T;
-        const py = y + oy * T;
-        g.beginPath();
-        if (kind === 'oil') {
-          g.moveTo(px, py - T * 0.12);
-          g.quadraticCurveTo(px + T * 0.09, py + T * 0.02, px, py + T * 0.06);
-          g.quadraticCurveTo(px - T * 0.09, py + T * 0.02, px, py - T * 0.12);
-        } else if (kind === 'copper') {
-          g.moveTo(px, py - T * 0.08); g.lineTo(px + T * 0.06, py); g.lineTo(px, py + T * 0.08); g.lineTo(px - T * 0.06, py);
-          g.closePath();
-        } else {
-          g.arc(px, py, T * 0.07, 0, TAU);
-        }
-        g.fill();
-        if (winter) {
-          // ART B3.1: a thin snow rim on the top of every mark
-          g.save();
-          g.globalAlpha = THEME.winterArt.oreRim;
-          g.strokeStyle = THEME.winterArt.snow;
-          g.lineWidth = 1;
-          g.beginPath(); g.arc(px, py, T * 0.07, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
-          g.restore();
-        }
-      }
-      g.globalAlpha = 1;
+      if (kind === 'forest') continue; // ART B5.2: one canopy for the whole map after this loop (fieldart.js)
+      if (THEME.fieldArt[kind]) { drawGroundParts(g, kind, col, r, T, winter); continue; } // ART B5.3
     }
   }
 
+  const look = forestLook(map.biome);
+  if (look) drawCanopy(g, map, T, look, (c, rr) => kindAt(c, rr) === 'forest', biome.shadow);
   drawSlopes(g, map.slopes ?? [], T);
 
   // Blueprint grid – ART B4.4: quiet outside the network; netlight.js raises it inside the light and while building.
@@ -1798,6 +1760,8 @@ export function createRenderer(canvas) {
   let terrainMapId = null;
   let terrainThaw = false;
   let terrainUnusedSet = new Set();
+  let board = {}; // scale -> canvas of the model board (ART B5.4, boardview.js)
+  let boardKey = null;
   // Render-side memory (never saved): when a building appeared, displayed tower angles.
   let knownState = null;
   const appeared = new Map();
@@ -3148,11 +3112,14 @@ export function createRenderer(canvas) {
     const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
     terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw);
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = THEME.bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    applyCamera(ctx, cam, dpr);
+    // ART B5.4: the table, then the board (edge, shadow, brackets, chapter plate), then the map on it.
+    const plate = plateText(state.mapId, state.rules);
+    if (boardKey !== `${state.mapId}|${plate}`) { board = {}; boardKey = `${state.mapId}|${plate}`; }
+    board[scale] ??= buildBoardLayer(map, T, scale, plate);
+    drawTable(ctx, cam, T, canvas.width, canvas.height, dpr, applyCamera);
     ctx.imageSmoothingEnabled = true;
+    const bm = BOARD_MARGIN * T;
+    ctx.drawImage(board[scale], -bm, -bm, map.cols * T + 2 * bm, map.rows * T + 2 * bm);
     ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
     shiftNow = shiftLight.look(state, now);
     netLight.draw(ctx, state, T, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);

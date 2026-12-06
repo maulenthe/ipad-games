@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.202.0 – 2026-12-06 · Felder sind Gelände, die Karte ist eine Modellplatte
+- **Felder haben keine Quadrate mehr:** Wald, Erz, Kohle, Kupfer und Öl liegen als weiche Flächen mit runder Kante auf der Karte. Ein Wald ist eine zusammenhängende Fläche.
+- **Wald ist ein Blätterdach:** Im Kohlerevier stehen 2 bis 4 Laubbäume je Feld mit Licht und Schatten, an der Küste und im Gebirge Kiefern. Im Winter bleiben die verschneiten Kiefern.
+- **Rohstoffe sehen aus wie Gelände:** Erz und Kupfer als Geröll mit Erzfleck, Kohle als glänzende Brocken, Öl als dunkle Lachen. Halden stehen nie neben einem Kohlefeld.
+- **Die Karte liegt als Modellplatte auf einem Holztisch:** Holzkante mit Messing-Leiste, Schatten, vier Messing-Winkel an den Ecken. In der Kampagne trägt die Unterkante ein Messing-Schild mit Kapitel und Karte (z. B. „II · SALZKÜSTE“). Wenn du herauszoomst, siehst du Tisch statt Schwarz.
+
 ## v0.201.1 – 2026-12-06 · „Höchste Stufe“ passt ins Turm-Panel
 - **Ist ein Pfad mit dem Meisterstück voll ausgebaut, steht „Höchste Stufe“ jetzt ganz im Panel.** Bisher lief der Text rechts aus dem Panel („Höchste S…“).
 

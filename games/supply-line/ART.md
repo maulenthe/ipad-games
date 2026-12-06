@@ -573,6 +573,7 @@ Befund v0.201.0 (Kohlental Start mit Tutorial, 1180 × 820, Zoom 0,6 und 1; Fros
 
 **Prüfung B5:** Kohlental Start, Zoom 0,6 und Zoom 1, ein Screenshot je Zoom. Ein Tester sagt ohne Text „Wald“ und „Kohle“ und zeigt die Kartenkante als „Modellplatte“. Kein Feld hat eine gerade Kante > 0,5 Felder. Pixel: Waldboden − Boden ≤ 8 L*. Gegenprobe Frostsee W8 und Salzküste W5: Biome bleiben auf einen Blick getrennt.
 **Reihenfolge für den Lead:** B5.1 → B5.2 → B5.4 → B5.3. Je Schritt ein Screenshot Kohlental.
+**Gebaut in v0.202.0** (SL-Lead, `fieldart.js`, `boardview.js`): B5.1–B5.4. Abweichungen: Laubkronen Ø 0,42–0,56 (0,30–0,42 las sich als Punkte), Plakette 3 × 0,56 Felder. Offen in `POLISH.md`: Baumstümpfe am Sägewerk, Kamera-Grenze 1,5 Felder.
 
 ### H4. Tutorial und Lernkarten im Leitbild (Art, 06.12., 13:37)
 

@@ -8,6 +8,8 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (Art B5.2, 06.12.) **Bäume unter dem Sägewerk:** Kronen liegen unter dem Gebäude, Baumstümpfe an freien Ecken fehlen; leeres Feld (Endlos) zeigt noch Kronen – Gelände-Cache müsste Sägewerke kennen (neu bauen bei Bau/Abriss).
+- [ ] (Art B5.4, 06.12.) **Kamera höchstens 1,5 Felder über die Plattenkante** – heute bis zur halben Bildschirmbreite; Grenze nur mit Rand für Kopfzeile und Bauleiste, sonst sind Randfelder nicht erreichbar.
 - [ ] (QA, 06.12.) **Toast „★ Leben-Stern verloren: Du hast weniger als 15 ♥“ liegt über dem oberen Rand des Niederlage-Fensters** (Salzküste W17, v0.194.0). Nach der Niederlage sagt er nichts Neues. – Stern-Toasts schließen, wenn das Ende-Fenster aufgeht.
 - [ ] (QA, 06.12.) **Feldzug: „Sieg: 1.720–2.100 Punkte“ steht allein rechts unter den Stern-Chips** (Salzküste, v0.194.0, 1180 × 820). Das Auge sucht die Zeile. – Zeile unter den Karten-Text setzen oder neben die Sterne.
 - [ ] (QA, 06.12.) **Schild „Anmarsch“ deckt bei Zoom 2,2 die ersten Gegner am linken Rand** (Salzküste W12, Englisch „Approach“). – Schild halbdurchsichtig, solange Gegner darunter laufen, oder 0,6 Felder vom Pfad weg.

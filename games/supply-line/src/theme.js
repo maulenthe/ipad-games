@@ -88,6 +88,34 @@ const WINTER_ART = {
     layers: [{ n: 30, size: 1.5, alpha: 0.25, speed: 25 }, { n: 20, size: 2.5, alpha: 0.4, speed: 45 }] },
 };
 
+// ART B5 „Felder sind Gelände, die Karte ist eine Modellplatte“ (src/fieldart.js, src/boardview.js). Sizes in tiles.
+const FIELD_ART = {
+  // B5.1: 3 circles per field tile instead of a square, a soft seam (surface colour @ seamA, Ø + 2 × seam).
+  edge: { circles: 3, dia: [0.78, 0.92], jitter: 0.1, inner: [0.15, 0.85], seam: 0.08, seamA: 0.5 },
+  // B5.2: the wood as a canopy (winter keeps the pines of B3.1). Trees: edge tile / inner tile [min, max].
+  forest: {
+    coal: { ground: '#223027', kind: 'leaf', crown: '#2f4a39', light: '#3b5a45', dia: [0.42, 0.56], trees: [2, 3, 4] },
+    coast: { ground: '#21302d', kind: 'pine', crown: '#263a35', light: '#35514a', size: 0.34, trees: [2, 3, 3] },
+    shadow: [0.05, 0.07], lightOff: -0.07, lightK: 0.6, reach: 0.1,
+  },
+  // B5.3: ore and copper as scree, coal as glossy lumps, oil as puddles (at most 5 parts per tile).
+  ore: { ground: '#2a2924', stone: '#4a4640', rim: '#6a655c', fleck: '#d9a05a', dia: [0.14, 0.22], n: [4, 5], flecks: 2,
+    fleckDia: 0.05 },
+  copper: { ground: '#2a2924', stone: '#4a4440', rim: '#6a655c', fleck: '#c8743c', dia: [0.14, 0.22], n: [4, 5], flecks: 2,
+    fleckDia: 0.05 },
+  coal: { ground: '#1e2022', lump: '#141619', gloss: '#8a8f98', glossA: 0.6, glossPx: 1.5, dia: [0.12, 0.18], n: [4, 5] },
+  oil: { ground: '#191b1c', pool: '#0e0f10', gloss: '#5a6a7a', glossA: 0.4, size: [0.3, 0.16], n: 2 },
+};
+
+// ART B5.4 the model board: a dark table outside the map, a wooden edge with brass, corner brackets, a chapter plate.
+const BOARD = {
+  table: '#14110d', grain: '#1b1712', grainGap: 3, grainWave: 0.1, grainLen: 4,
+  edge: { width: 0.22, color: '#2a2118', brass: '#d4a24c', brassA: 0.4, dark: '#000000', darkA: 0.35 },
+  shadow: { dx: 0.14, dy: 0.18, color: 'rgba(0,0,0,0.45)', blur: 10 },
+  bracket: { len: 0.55, width: 0.09, color: '#d4a24c', light: '#ffd36b', lightA: 0.5, screw: 0.06, screwColor: '#1a1f1c' },
+  plate: { w: 3, h: 0.56, color: '#d4a24c', text: '#1a1f1c', font: 0.3, shadow: 'rgba(0,0,0,0.35)' }, // B5.4 asks 2.4 × 0.5: too small at zoom 0.6
+};
+
 // Wetter (ART A layer 11, B „Wetter (Kurzform)“; src/weatherview.js). Screen space, only looks. bands: `n` soft bands
 // `tiles` high (scaled with the zoom), `width` of the screen wide, crossing it in `period` s. The storm (winter, boss
 // waves only) blends in over `fade` s: veil plus faster, steeper flakes; calm flakes thin out (≤ 80 in the picture).
@@ -106,6 +134,8 @@ export const THEME = {
   biomes: BIOMES,
   winterArt: WINTER_ART,
   weather: WEATHER,
+  fieldArt: FIELD_ART,
+  board: BOARD,
   // --- Palette (ART.md) ---------------------------------------------------
   bg: '#121613', // outside the map, boot colour (index.html uses the same value)
   ground: '#1b211d',
@@ -194,8 +224,6 @@ export const THEME = {
   decor: {
     patchLight: 'rgba(127,191,154,0.02)',
     patchDark: 'rgba(0,0,0,0.045)',
-    treeShare: 0.42, // Art 2026-11-30: share of forest tiles with a tree (about 4–6 per wood)
-    markAlpha: 0.55, // ore, coal, oil, copper marks: quiet, the network stays brighter
     foam: 'rgba(241,237,228,0.24)',
     shallow: '#1b3439',
   },
