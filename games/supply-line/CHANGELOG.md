@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.211.2 – 2026-12-06 · Englisch ohne Lücke
+- **Englisch:** Nach einem Sieg in Kapitel I nennt der Knopf „Next“ die Idee der nächsten Karte jetzt auf Englisch („New: 2 jetties, mortar and flamethrower“, „New: River and bridges“ …). Bisher stand dort für Messingküste, Kupferschlucht, Rostfluss und Eisenkessel ein deutscher Satz.
+- Geprüft: alle Texte der Versionen v0.194–v0.211 (Tafel, Telegramm, Gastkarte, ★-Preis, Dauerforschung) haben einen englischen Text. Ein neuer Test durchsucht jetzt jeden Text der Spiel-Einstellungen auf Englisch nach deutschen Wörtern.
+
 ## v0.211.1 – 2026-12-06 · Endlos ruckelt nicht mehr
 - **Flüssiges Bild auch mit vielen Gebäuden:** Das Licht deines Netzes (Glanz, Dämmerung, Raster) liegt jetzt als ein fertiges Bild auf dem Gelände, statt in jedem Bild bis zu siebenmal neu gemalt zu werden. Hallen, Rohstoff-Platten und Turmsockel werden einmal gezeichnet und dann nur noch kopiert. Gebäude und Gegner außerhalb des Bildschirms werden nicht gemalt.
 - So sieht das Spiel gleich aus, läuft aber deutlich leichter. Messung (`scripts/perf-sl.mjs`, 1180 × 820): bei Bildschärfe 1 und normaler CPU Eisenkessel Endlos W18 p95 **33 → 17 ms**, Messingküste und Polarnacht **33 → 17 ms**; bei Bildschärfe 2 und 4-fach gebremster CPU W18 p95 **417 → 117 ms** (14 → 53 Bilder in 5 s).
