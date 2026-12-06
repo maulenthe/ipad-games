@@ -6,7 +6,7 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
 Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40),
-**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40), **H2 Feldzug-Karte und Hauptmenü, B4 Kohlerevier im Abendlicht** (Lauf 05.12., 13:37), **H3 Ende-Bildschirm, E3 Boss-Auftritt** (Lauf 05.12., 19:37), **J Endlos „Die lange Schicht“ und Meisterstück, K Werk-Vorrang und Frost** (Lauf 06.12., 07:40). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: H4 Tutorial und Lernkarten im Leitbild, Wald im Kohlerevier (Felder lesen sich noch als grüne Quadrate).
+**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40), **H2 Feldzug-Karte und Hauptmenü, B4 Kohlerevier im Abendlicht** (Lauf 05.12., 13:37), **H3 Ende-Bildschirm, E3 Boss-Auftritt** (Lauf 05.12., 19:37), **J Endlos „Die lange Schicht“ und Meisterstück, K Werk-Vorrang und Frost** (Lauf 06.12., 07:40), **B5 Felder als Gelände und Modellplatte, H4 Tutorial und Lernkarten** (Lauf 06.12., 13:37). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: L App-Store-Bilder (5 Screenshots 2732 × 2048: welche Karte, welcher Moment, welcher Zoom) und Prüfung von K und B5, sobald gebaut.
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 B2, B3, B4, C, D, E2, F, H2 und I sind gebaut, ihre Zielbilder sind entfernt (04.12. und 05.12., Speicher); es gilt der Text.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
@@ -534,6 +534,71 @@ Befund v0.190.1 (Frostsee W7, Zoom 1, `tests/shot-steer.mjs`; QA 06.12.): Der �
 
 **Prüfung K:** Frostsee W8, Zoom 1: Ein Tester zeigt in < 1 s das Werk mit Vorrang und sagt ohne Panel, welche Schmelze im Frost steht.
 **Reihenfolge für den Lead:** K1 → K2. Ein Screenshot Frostsee W8.
+
+### B5. Felder als Gelände und die Modellplatte (Art, 06.12., 13:37)
+
+Befund v0.201.0 (Kohlental Start mit Tutorial, 1180 × 820, Zoom 0,6 und 1; Frostsee W7, Zoom 1): Jedes Rohstoff-Feld ist ein farbiges Quadrat mit harter Kante (`render.js` Feld-Fläche je Feld als `fillRect`). Wald hat auf 42 % der Felder einen Baum, der Rest ist leeres Grün. Auf Karte 1 sieht der Spieler bei Zoom 1 vor allem: dunkles Feld, 2–3 grüne Quadrate, einen Pfad. Am Kartenrand endet die Welt als Rechteck vor Schwarz. Das ist das erste Bild des Spiels und das schwächste Stück Leitbild.
+**Leitsatz: „Felder sind Gelände, die Karte ist eine Modellplatte.“** Ein Feld liest sich als Wald, Geröll oder Kohle, nicht als Kachel. Die ganze Karte liegt als Platte auf einem dunklen Tisch – wie die Feldzug-Karte (H2). Werte in `THEME.fieldArt` und `THEME.board`. Alles statisch im Gelände-Cache (Ebene 1), 0 Kosten pro Frame.
+
+**B5.1 Weiche Kante für alle Felder** (alle Biome, ersetzt das Quadrat):
+- Je Feld-Feld 3 überlappende Kreise statt `fillRect`: Ø 0,78–0,92 Felder, Mitte um ±0,10 Felder versetzt (`tileHash`). Zusammenhängende Felder verschmelzen zu einer Fläche; die Innenfläche ist voll gedeckt (zusätzlich ein Rechteck auf 0,15–0,85 je Feld).
+- Die Außenkante liegt höchstens 0,12 Felder innerhalb oder außerhalb der Feldgrenze. Darum bleibt klar, welches Feld baubar ist. Beim Bauen (Werkzeug aktiv) zeigt das Raster wie heute die Felder; das Feld-Schild (Ebene 4) bleibt unverändert.
+- Kein Rand-Strich. Statt dessen ein weicher Saum 0,08 Felder in der Flächenfarbe @ 0,5 (zweiter Kreis-Durchgang, Ø + 0,16).
+- **Grenze:** Fläche L* = Boden + 3 bis + 8 (A2: immer dunkler als Gebäudekörper). Kein Feld zeigt eine gerade Kante länger als 0,5 Felder.
+
+**B5.2 Wald im Kohlerevier und an der Küste** (Winter bleibt B3.1):
+| Teil | Kohlerevier (I) | Küste und Gebirge (II) |
+|---|---|---|
+| Boden unter dem Wald | `#223027` | `#21302d` |
+| Krone (Kreis) | Laubbaum: Ø 0,30–0,42 Felder `#2f4a39` | Kiefer: Dreieck wie heute, 0,34 Felder `#263a35` |
+| Licht auf der Krone | Kreis Ø 0,6 × Krone, um (−0,04 | −0,04) versetzt, `#3b5a45` | linke Dreieckshälfte `#35514a` |
+| Schatten | Versatz (+0,05 | +0,07), Biom-Schatten aus B | gleich |
+| Bäume je Feld | Randfeld 2, Innenfeld 3–4 (Krone darf 0,1 ins Nachbarfeld ragen) | Randfeld 2, Innenfeld 3 |
+- Reihenfolge im Cache: alle Schatten zuerst, dann Kronen von oben nach unten (die untere Krone deckt die obere). So entsteht ein Blätterdach statt einzelner Stempel.
+- Ein Wald-Feld mit Sägewerk: Bäume unter dem Gebäude-Umriss fallen weg; 1 Baumstumpf Ø 0,10 `#6e4a2c` je freier Ecke. Ist das Feld leer (Endlos „Feld leer“): nur Stümpfe, keine Kronen.
+
+**B5.3 Erz, Kohle, Kupfer, Öl als Gelände** (alle Biome; Winter: dazu der Schneerand aus B3.1):
+- **Erz:** Geröll. Je Feld 4–5 Steine als unregelmäßige 5-Ecke Ø 0,14–0,22 Felder `#4a4640`, Kantenlicht oben links 1 px `#6a655c`, auf 2 Steinen ein Fleck Ø 0,05 `THEME.decor.oreFleck` `#d9a05a`. Fläche `#2a2924`.
+- **Kohle:** glänzende Brocken. 4–5 Brocken Ø 0,12–0,18 `#141619`, je Brocken 1 Glanzpunkt 1,5 px `#8a8f98` @ 0,6 oben links. Fläche `#1e2022`. Unterschied zur Halde (B4, matt, ohne Glanz): Halden stehen nie näher als 2 Felder an einem Kohle-Feld.
+- **Kupfer:** wie Erz, Fleck `#c8743c` statt Ocker, Steine `#4a4440`. **Öl:** Fläche `#191b1c`, 2 Lachen als flache Ellipsen 0,30 × 0,16 `#0e0f10` mit Glanzbogen 1 px `#5a6a7a` @ 0,4.
+- **Grenze:** höchstens 5 Teile je Feld; kein Teil heller als L* 45 außer Glanzpunkt und Fleck (≤ 2 px bzw. Ø 0,05). Die Güterfarbe am Feld-Schild bleibt die lauteste Farbe des Feldes.
+
+**B5.4 Die Modellplatte (Kartenrand):**
+- **Tisch** (alles außerhalb der Karte, Welt-Raum, unter Ebene 1): `#14110d`. Maserung: je 3 Felder eine Linie 1 px `#1b1712`, leicht gewellt (±0,1 Felder auf 4 Felder Länge), waagrecht. Das Abdunkeln (B) wirkt nicht auf den Tisch.
+- **Plattenkante:** 0,22 Felder breit, rund um die Karte, `#2a2118` (dunkles Holz). Oben und links 1 px Messing-Leiste `#d4a24c` @ 0,40, unten und rechts 1 px `#000000` @ 0,35.
+- **Schatten der Platte** auf dem Tisch: Versatz (+0,14 | +0,18) Felder, `#000000` @ 0,45, weich 10 px (einmal in den Cache).
+- **Eckbeschläge:** 4 Messing-Winkel, Schenkel 0,55 Felder lang, 0,09 breit, `#d4a24c`, Kantenlicht 1 px `#ffd36b` @ 0,5; je Winkel 2 Schrauben Ø 0,06 `#1a1f1c`.
+- **Kapitel-Schild** (nur Kampagne): Messing-Plakette 2,4 × 0,5 Felder mittig an der unteren Plattenkante, Fläche `#d4a24c`, Text 0,26 Felder `#1a1f1c` Großbuchstaben „II · SALZKÜSTE“ (Kapitel · Karte). Statisch. Sie ist bei Zoom 1 nur am unteren Rand zu sehen, beim Herauszoomen sofort.
+- **Grenze:** Platte und Tisch sind nie heller als der Boden außerhalb des Netzes, außer Messing-Leiste, Beschläge und Plakette. Beim Verschieben zeigt die Kamera höchstens 1,5 Felder über die Plattenkante hinaus. Passt die ganze Karte ins Bild (Zoom 0,6), ist der Rest Tisch – nie Schwarz.
+
+**Prüfung B5:** Kohlental Start, Zoom 0,6 und Zoom 1, ein Screenshot je Zoom. Ein Tester sagt ohne Text „Wald“ und „Kohle“ und zeigt die Kartenkante als „Modellplatte“. Kein Feld hat eine gerade Kante > 0,5 Felder. Pixel: Waldboden − Boden ≤ 8 L*. Gegenprobe Frostsee W8 und Salzküste W5: Biome bleiben auf einen Blick getrennt.
+**Reihenfolge für den Lead:** B5.1 → B5.2 → B5.4 → B5.3. Je Schritt ein Screenshot Kohlental.
+
+### H4. Tutorial und Lernkarten im Leitbild (Art, 06.12., 13:37)
+
+Befund v0.201.0 (Kohlental, Tutorial 1/10, 1180 × 820): Der Fokus-Rahmen ist ein gestrichelter weißer Kasten (Art 30.11.) – er sieht aus wie eine Auswahl im Grafikprogramm, nicht wie ein Teil der Modellbahn. Der Kopf „TUTORIAL 1/10“ ist Text; Fortschritt fühlt man nicht. Ein erledigter Schritt verschwindet ohne Belohnung. Die Karte nennt das Ziel, zeigt aber nicht dorthin.
+**Leitsatz: „Der Stellwerker zeigt mit der Lampe.“** Das Tutorial ist ein Licht, das über die Platte wandert, und eine Reihe Signallampen, die eine nach der anderen angehen. Werte in `THEME.tutorial`, Zeiten in `CONFIG.anim.tutorial`.
+
+**H4.1 Sucher statt Strich-Rahmen** (`.spot`, `.spot-gate`):
+- 4 Eckwinkel statt Rahmen: Schenkel 0,4 Felder (≥ 16 px), 3 px, `#ffd36b`, Ecken rund 2 px; 0,15 Felder Abstand ums Ziel. Kein Strich zwischen den Ecken. Unterschied zur Auswahl (durchgehender Gold-Rahmen): nur Ecken.
+- Atmen: Skala 1,00 ↔ 1,04 in 1,6 s, ease-in-out. Das ist der einzige Puls in Schleife auf dem Bildschirm, solange das Tutorial läuft.
+- **Licht statt Schleier:** Das Abdunkeln (`--spot-dim`) bleibt; im Sucher liegt zusätzlich eine Pfütze `#ffd9a0` @ 0,10 → 0 (radial, Ø = Sucher-Diagonale × 1,2). So sieht das Ziel „angeleuchtet“ aus, nicht ausgeschnitten.
+- **Wandern:** Beim nächsten Schritt fährt der Sucher in 450 ms (ease-in-out) zum neuen Ziel, statt neu aufzutauchen. Liegt das Ziel außerhalb des Bildes: die Kamera fährt zuerst (wie heute), dann der Sucher.
+- Tor-Sucher (`.spot-gate`): gleiche Ecken in Signalrot `#e5604f`, das Schild „♥ Tor“ bleibt.
+- `.spot.tap` (Tipp-Ring) bleibt, aber in `#ffd36b` und 2 px.
+
+**H4.2 Die Karte (Coach):**
+- Kopf: statt „TUTORIAL 1/10“ eine Reihe Signallampen, je Schritt eine, Ø 9 px, Abstand 5 px. Erledigt: `#ffd36b` mit Schein 4 px @ 0,4. Aktuell: Ring 2 px `#ffd36b`, innen `#3a4049`. Offen: `#3a4049`. Rechts daneben „1 / 10“ 12 px `#9aa39c` (für Screenreader und Klarheit).
+- Links vom Text ein Thema-Zeichen Ø 32 px aus `icons.js` auf Scheibe `#161b18` mit Messing-Rand 1,5 px: Pfad und Tor = Gegner-Raute rot, Bauen = Gebäude-Icon des Schritts, Turm = Armbrust, Netz = Depot-Ring, Welle = Leiste. Text 15 px `#f1ede4`, Schlüsselwort (z. B. „Tor“, „Sägewerk“) in `#ffd36b`.
+- Karte: Fläche `#161b18` @ 0,96, Rand 1,5 px `#d4a24c` (statt Gelb), Radius 12 px. Haupt-Knopf „Los geht’s“ Messing gefüllt `#d4a24c`, Text `#1a1f1c` – nur ein gefüllter Knopf je Karte.
+- **Grenze:** Karte höchstens 330 × 190 px; sie deckt nie den Sucher (liegt der Sucher links unten, wandert die Karte nach rechts unten).
+
+**H4.3 Belohnung je Schritt:** Ist ein Schritt erledigt: Die Lampe rastet ein (Skala 0,6 → 1,15 → 1,0 in 250 ms), am Sucher-Ziel 6 Funken `#ffd36b` nach F (Dauer 400 ms). Nach Schritt 10: alle Lampen blinken einmal gemeinsam (150 ms an, 150 ms aus, an), dann schließt die Karte. Keine Schrift „Gut gemacht“ nötig.
+
+**H4.4 Lernkarten (SL-022, Kampagne) und Kontext-Tipps:** gleicher Kopf ohne Lampen-Reihe, aber mit Thema-Zeichen und Messing-Rand. Zeigt eine Lernkarte auf einen Ort, nutzt sie den Sucher (H4.1), nicht einen eigenen Rahmen. Lernkarten im Winter: Rand und Lampen bleiben Messing (Wiedererkennung).
+
+**Prüfung H4:** Kohlental Tutorial Schritt 1, 3 und 6, 1180 × 820: Ein Tester zeigt in < 1 s, wohin er schauen soll, und sagt ohne Text, wie weit er im Tutorial ist. Im Graustufen-Bild ist der Sucher das hellste Ding außerhalb des HUD.
+**Reihenfolge für den Lead:** H4.1 → H4.2 → H4.3 → H4.4. Je Schritt ein Screenshot.
 
 ## Palette (`src/theme.js`)
 
