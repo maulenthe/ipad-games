@@ -104,8 +104,11 @@ function otherTower(state) {
   return list.find((t) => trialSpot(state, t)) ?? null;
 }
 
-/** The upgrade the step 'upgrade' means: the tower that reaches the most path, its path with the most effect. */
-function bestUpgrade(state) {
+/**
+ * The upgrade the step 'upgrade' means: the tower that reaches the most path, its path with the most effect.
+ * afford (gold plan): only upgrades the real gold pays, rated by effect per gold.
+ */
+function bestUpgrade(state, afford = false, mode = 'focus') {
   const map = getMap(state.mapId);
   const pts = routePoints(map);
   let best = null;
@@ -118,11 +121,15 @@ function bestUpgrade(state) {
     const score = pts.reduce((n, [x, y]) => n + (inReach(reach, x, y) ? 1 : 0), 0);
     for (const path of [0, 1]) {
       const check = checkTowerUpgrade(state, b, path);
-      if (!check.ok && check.rule !== 'gold') continue;
+      if (!check.ok && (afford || check.rule !== 'gold')) continue;
       const v = upgradeValue(b.type, tiersOf(b), path);
       if (!v) continue;
-      const value = score * v.gain;
-      if (!best || value > best.value) best = { id: b.id, path, value };
+      const value = score * (afford ? v.perGold : v.gain);
+      if (!(value > 0)) continue;
+      // gold plan 'spread': the gold spreads over the towers (lowest tier first); 'focus' takes the most effect per gold.
+      // Measured on Kohlental W9–W13: each mode wins some states, so the preview tries both (CONFIG.goldPlan.modes).
+      const tier = afford && mode === 'spread' ? tiersOf(b)[0] + tiersOf(b)[1] : 0;
+      if (!best || tier < best.tier || (tier === best.tier && value > best.value)) best = { id: b.id, path, value, tier };
     }
   }
   return best;
@@ -245,4 +252,59 @@ export function duelStep(state, base, fix, wave) {
     if (duelBetter(base, supply, trialRun(state, st))) return st;
   }
   return null;
+}
+
+/**
+ * POLISH 1.1 (CEO 03.12., „Welle 10 auf Kohlental ist eine Wand“): measured with the SOLID bot on Kohlental (Normal),
+ * 11 crossbows lose 20 ♥ in wave 10 with 274 Gold idle – the same gold in 8 upgrades holds the wave without a loss.
+ * No single build shows that. The gold plan spends the idle gold of a copy on upgrades until no upgrade is affordable
+ * or CONFIG.goldPlan.maxUps are done. mode 'focus': the most effect per gold at the path first; 'spread': the towers
+ * with the lowest tier first.
+ * Returns { s, ups: [{ id, path }], cost, towers } (towers: how many towers get an upgrade) or null.
+ */
+export function goldPlanState(state, mode = 'focus') {
+  const s = JSON.parse(JSON.stringify(state));
+  const gold = s.gold;
+  const ups = [];
+  for (let n = 0; n < CONFIG.goldPlan.maxUps; n++) {
+    const up = bestUpgrade(s, true, mode);
+    if (!up || !applyAction(s, { type: 'upgradeTower', id: up.id, path: up.path }).ok) break;
+    ups.push({ id: up.id, path: up.path });
+  }
+  if (!ups.length) return null;
+  return { s, ups, cost: Math.round(gold - s.gold), towers: new Set(ups.map((u) => u.id)).size };
+}
+
+/** POLISH 1.1: starts the forecast job of the gold plan ({ job, s, plan }), or null without an affordable upgrade. */
+export function goldPlanStart(state, mode = 'focus') {
+  const plan = goldPlanState(state, mode);
+  if (!plan) return null;
+  const job = forecastStart(plan.s, { realOnly: true });
+  return job ? { job, s: plan.s, plan } : null;
+}
+
+/** POLISH 1.1: in one go (tests): { plan, res } – res is the forecast with the plan – or null. */
+export function goldPlanRun(state, mode = 'focus') {
+  const t = goldPlanStart(state, mode);
+  if (!t) return null;
+  while (!trialStepJob(t, 1000));
+  return { plan: t.plan, res: trialResult(t) };
+}
+
+/** POLISH 1.1: is gold plan result b better than a (both { res } or null)? Not lost beats lost, then fewer ♥. */
+export function goldPlanBetter(a, b) {
+  if (!b?.res) return false;
+  if (!a?.res) return true;
+  if (a.res.fatal !== b.res.fatal) return a.res.fatal;
+  return b.res.lives < a.res.lives;
+}
+
+/** POLISH 1.1: in one go (tests): the best plan of CONFIG.goldPlan.modes, or null. */
+export function goldPlanBest(state) {
+  let best = null;
+  for (const m of CONFIG.goldPlan.modes) {
+    const g = goldPlanRun(state, m);
+    if (goldPlanBetter(best, g)) best = g;
+  }
+  return best;
 }

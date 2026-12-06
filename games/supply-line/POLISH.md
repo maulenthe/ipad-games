@@ -7,12 +7,11 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 1. Neuling versteht nicht (Erstspieler)
-- [ ] (CEO, 03.12.) **Welle 10 auf Kohlental ist eine Wand** (36 Läufer + 3 Panzerkäfer, 11 Armbrüste ohne Ausbau verlieren 16 ♥). – Vorschau vor W10 rät zum Ausbau „Langer Lauf“/„Durchschlag“ mit Tipp auf den Turm.
 - [ ] (CEO, 03.12.) **Fachwörter ohne Erklärung:** „Rufbonus“, „FP“, „TP“, „Countdown steht“, „Feuerkraft“, „Nachschub“. – Beim ersten Auftreten ausschreiben oder ein Halbsatz.
 - [ ] (QA, 06.12.) **Telegramm-Warnung nennt den Preis des Gegenmittels nicht** (Rostfluss Gastkarte W5: Mörser braucht Erz + Kohle am anderen Ufer, ≈ 400 Gold). Die Werkmeister-Notiz nennt W7 und W10, nicht W4 (Läufer ×1,3, kostet 3 von 10 ♥). – „Mörser braucht Granaten (Erz + Kohle, ≈ 400 Gold) · spare ab Welle 2“.
 - [ ] (CEO, 03.12.) **Rat ohne Ort:** „HQ überlastet · HQ ausbauen“ und „Kurz leer: rufe, wenn die Türme voll sind“ sagen nicht, wo man tippt. – Tipp auf den Rat wählt das HQ bzw. zeigt die leeren Türme.
 - [ ] (CEO, 03.12.) **Karte ziehen und zoomen wird nie gezeigt** (ab Karte 2 passt die Karte nicht ins Bild). – Einmaliger Fingerzeig beim ersten Start von Karte 2.
-- [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10: „Zu wenig Bolzen“ / „zu wenig Feuerkraft“). – Eine Funktion „Was fehlt?“ für beide.
+- [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10: „Zu wenig Bolzen“ / „zu wenig Feuerkraft“). Für den Gold-Plan gelöst (v0.213.0). – Rest: eine Funktion „Was fehlt?“ für beide.
 - [ ] (QA/CEO, 03.–04.12.) **Tutorial:** Schritt 1/10 rückt nicht weiter, wenn man schon baut; nach „Überspringen“ keine Aufgabe; Welle 1 dauert 60 s ohne Aufgabe; rotes ⚠ in Welle 1 ohne Erklärung; Labor-Lernkarte kommt vor dem Bedarf (W2 statt ≈ W9). – Je Punkt der Vorschlag in der Git-Historie.
 - [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
 - [ ] (QA, 04.–05.12.) **Lernkarten versprechen, was noch fehlt:** „Neu: Saboteur“ zeigt ohne Verbindung keinen violetten Ring; Vorposten-Zeile nennt die Zielwahl „Netz“ nicht; Frostsee-Tipp nennt „dunkelgrüne Felder“ (dort Kiefern mit Schnee); Nordlager-Wald-Tipp ohne Trennzeichen. – Text nach Lage und Biom.
@@ -54,5 +53,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] Welle 10 auf Kohlental ist eine Wand (v0.213.0): Die Vorschau rechnet das freie Gold als Ausbauten durch („Dein Gold hält die Welle“, Tap = Turm); das Endfenster nennt denselben Plan.
 - [x] „· STOP“ allein in der Zeile; Gastkarte „Mörser oder „Durchschlag““; „1 enemies left“; „1650 Gold“ ohne Punkt; „Lieferung zum Start“ ohne Zurück; „+40 Iron“. Gestrichen als überholt: Kohlehalden (Art B5), Hafen-Wasser (B2/B6), Abendlicht Kap. I (B4), ★ kaum sichtbar (→ Art K1).
 - [x] U6 Eine Meldung zur Zeit (v0.212.0): ein Platz unter der Zielleiste, Warteschlange (`src/msgqueue.js`), Taps zuerst, Tipp wartet, Herausforderung ab Partie 2, Tempo-Hinweis nicht bei offener Karte.

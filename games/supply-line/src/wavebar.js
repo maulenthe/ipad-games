@@ -4,7 +4,7 @@ import { waveGroups } from './sim/waves.js';
 import { getMap, routeLen } from './sim/map.js';
 import { CONFIG } from './config.js';
 import { fixPart } from './sim/supply.js';
-import { t } from './i18n.js';
+import { t, int } from './i18n.js';
 
 /**
  * Progress of the running wave: { total, left, done, share } – left = enemies alive plus enemies still to come,
@@ -270,4 +270,24 @@ export function fireFirst(step, price) {
   if (step === 'tesla') return t('Hilft jetzt am meisten: baue eine Tesla-Spule gegen Schilde ({cost} Gold)', { cost: price.cost });
   const tower = CONFIG.buildings[price.type]?.short ?? CONFIG.buildings[price.type]?.name ?? price.type;
   return t('Hilft jetzt am meisten: Ausbau „{tier}“ ({tower}, {cost} Gold). Tippe dazu auf den Turm.', { tier: price.name, tower, cost: price.cost });
+}
+
+/**
+ * POLISH 1.1 (CEO 03.12., „Welle 10 auf Kohlental ist eine Wand“): the idle gold as upgrades, with the forecast it
+ * gives. base: forecast without a build, g: { plan, res } of the gold plan (sim/trial.js). Shown only when the plan
+ * saves at least CONFIG.goldPlan.minSaved of the lost lives or turns a lost match into a held one.
+ * Returns { id (first tower of the plan), text, note } or null.
+ */
+export function goldPlanView(base, g) {
+  if (!base || !(base.lives > 0) || !g?.plan || !g.res) return null;
+  const { plan, res } = g;
+  const saved = base.lives - res.lives;
+  const rescue = base.fatal && !res.fatal;
+  if (res.fatal || (!rescue && !(saved > 0 && saved >= base.lives * CONFIG.goldPlan.minSaved))) return null;
+  const text = res.lives === 0 ? t('Dein Gold hält die Welle')
+    : rescue ? t('Dein Gold verhindert die Niederlage') : t('Dein Gold rettet {n} ♥', { n: saved });
+  const ups = plan.ups.length === 1 ? t('1 Ausbau') : t('{n} Ausbauten', { n: plan.ups.length });
+  const where = plan.towers === 1 ? t('an 1 Turm') : t('an {n} Türmen', { n: plan.towers });
+  const then = res.lives === 0 ? t('dann ohne Verlust') : t('dann −{n} ♥', { n: res.lives });
+  return { id: plan.ups[0].id, text, note: `${ups} ${where} (${int(plan.cost)} Gold) · ${then}` };
 }

@@ -33,7 +33,7 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, showsAdvice, plainCover } from './wavebar.js';
+import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -61,7 +61,7 @@ import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps,
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
-import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice } from './sim/trial.js';
+import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './records.js';
@@ -75,7 +75,7 @@ import { placementPreview, confirmPlace, buildTap, coversBuildable } from './pla
 import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
-import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire } from './netplan.js';
+import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire, breachGold } from './netplan.js';
 import { netGaps, gapFor, gapText, gapAlert, thawChoice } from './netgap.js';
 import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
@@ -2061,6 +2061,42 @@ function updateForecast(now) {
   if (!fc.job) updateTrial(F.frameMs - (performance.now() - t0));
   if (!fc.job) updateDuel(F.frameMs - (performance.now() - t0)); // SL-042
   if (!fc.job) updateSteerTrial(F.frameMs - (performance.now() - t0)); // CEO 06.12.: ★ question (Frostsee)
+  if (!fc.job) updateGoldPlan(F.frameMs - (performance.now() - t0)); // POLISH 1.1: idle gold as upgrades
+}
+
+// POLISH 1.1 (CEO 03.12., Kohlental W10): a forecast with lost lives and idle gold – the next wave on copies with the
+// gold spent on upgrades (sim/trial.js, one copy per CONFIG.goldPlan.modes), stepped in slices after the other trials.
+// best: the better { plan, res } so far; shown: the result of the last finished round (stays while a new one runs).
+const gp = { key: '', base: null, modes: [], job: null, best: null, shown: null };
+function updateGoldPlan(budgetMs) {
+  const f = nextForecast();
+  const key = f && f.lives > 0 ? fc.key : '';
+  if (key !== gp.key) Object.assign(gp, { key, base: null, modes: [], job: null, best: null, shown: null });
+  if (!key) return;
+  if (gp.base !== f && !gp.job && !gp.modes.length) {
+    gp.base = f;
+    gp.best = null;
+    gp.modes = [...CONFIG.goldPlan.modes];
+  }
+  const t0 = performance.now();
+  while (performance.now() - t0 < budgetMs) {
+    if (!gp.job) {
+      if (!gp.modes.length) return;
+      gp.job = goldPlanStart(state, gp.modes.shift());
+      if (!gp.job) { if (!gp.modes.length) gp.shown = { base: f, g: gp.best }; continue; }
+    }
+    if (!trialStepJob(gp.job, CONFIG.forecast.sliceTicks)) continue;
+    const g = { plan: gp.job.plan, res: trialResult(gp.job) };
+    gp.job = null;
+    if (goldPlanBetter(gp.best, g)) gp.best = g;
+    if (!gp.modes.length) gp.shown = { base: f, g: gp.best };
+  }
+}
+
+/** POLISH 1.1: the gold plan chip of the preview ({ id, text, note }) or null. */
+function goldPreview(f) {
+  if (!gp.shown || gp.shown.base.wave !== f.wave) return null;
+  return goldPlanView(f, gp.shown.g);
 }
 
 /**
@@ -2131,7 +2167,12 @@ let fireNote = null; // { of: state, wave, text, type }
 function noteFire() {
   const text = duelAdvice();
   fireNote = text ? { of: state, wave: state.wave + 1, text, type: duel.price?.type ?? null } : null;
+  // POLISH 1.1: the gold plan the preview showed; the defeat window of that wave repeats it while the gold is idle.
+  const f = nextForecast();
+  const g = f && f.lives > 0 ? goldPreview(f) : null;
+  goldNote = g ? { of: state, wave: state.wave + 1, note: g.note, cost: gp.shown.g.plan.cost } : null;
 }
+let goldNote = null; // POLISH 1.1: { of: state, wave, note, cost }
 
 /** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
 const brokenMemo = { key: '', text: null };
@@ -2161,18 +2202,22 @@ function supplyPreview(st) {
     const broken = f.ok || tell || !f.demand ? null : brokenChain(st, f.demand.good);
     const hint = f.ok ? FORECAST_OK_HINT : fire ?? sstep?.text ?? broken ?? null;
     // QA 2026-12-02 (Eisenkessel W10): demand against production as a bar, the build advice as a light part.
-    const need = needBar(f.demand, sstep?.kind === 'chain' && !fire ? sstep.gain : 0);
+    // POLISH 1.1: idle gold that holds the wave as upgrades is the one advice (goldPreview).
+    const gold = f.lives > 0 ? goldPreview(f) : null;
+    const need = needBar(f.demand, sstep?.kind === 'chain' && !fire && !gold ? sstep.gain : 0);
     if (need) need.level = barLevel(f);
     // QA 2026-12-02 (Kohlental W6/W7): green only when the wave costs no life; else red with cause and step.
     if (f.lives > 0) {
       // CEO 2026-12-02: only a step the trial proved better (undefined while it runs, null: no single build helps).
-      const step = tell ? checkedNow() : undefined;
+      // POLISH 1.1 (CEO 03.12., Kohlental W10): with the gold plan the build step moves behind „Details“.
+      const step = gold ? undefined : tell ? checkedNow() : undefined;
       const cause = livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
       // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
       // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
+      const step2 = gold && !f.ok && hint ? ` · ${hint}` : '';
       return { ok: false, short: !f.ok, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
-        cause: f.ok ? cause : null, detail: f.ok ? null : fire ? `${cause} · ${sstep.text}` : cause, hint: f.ok ? null : hint,
-        need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire, go: goLabel(st, fire ? null : sstep) };
+        cause: f.ok ? cause : null, detail: f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
+        need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
     }
     // Art 2026-12-03 (Rostfluss W12): „1 % leer“ is amber, red only from CONFIG.preview.forecastLowShare.
     return { ok: f.ok, short: !f.ok, level: forecastLevel(f), text: forecastLine(f), hint, need, show: !f.ok && !!f.list?.length, forecast: true, go: goLabel(st, fire ? null : sstep) };
@@ -2199,7 +2244,7 @@ function showDryTowers() {
   const c = forecast ? fc.shown : supplyCheck(state);
   if (!c || c.ok) return;
   // Erstspieler-Pass (CEO 2026-12-03): a node step leads to its goal – the lab to build, the research, or the node.
-  const step = advise() && !(forecast && duelAdvice()) ? supplyStep(state, c) : null;
+  const step = advise() && !(forecast && (duelAdvice() || goldPreview(fc.shown))) ? supplyStep(state, c) : null;
   if (goToStep(stepTarget(state, step))) return;
   const list = c.list.filter(({ id }) => state.buildings.some((b) => b.id === id));
   if (!list.length) { ui.showToast(t('Diese Türme stehen nicht mehr')); return; }
@@ -2705,7 +2750,9 @@ function breachView() {
   if (state.phase !== 'lost') return null;
   if (breach?.of !== state) {
     const fire = fireNote?.of === state && fireNote.wave === state.wave ? fireNote : null;
-    breach = { of: state, ...breachFire(breachStep(state, breachReport(state, lostWaveNeeds())), fire) };
+    // POLISH 1.1: the gold plan of the preview, when that gold was still idle at the defeat.
+    const gold = goldNote?.of === state && goldNote.wave === state.wave && state.gold >= goldNote.cost * CONFIG.goldPlan.idleShare ? goldNote : null;
+    breach = { of: state, ...breachGold(breachFire(breachStep(state, breachReport(state, lostWaveNeeds())), fire), gold) };
   }
   return breach;
 }

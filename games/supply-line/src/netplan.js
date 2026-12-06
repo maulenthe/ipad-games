@@ -504,6 +504,18 @@ export function breachFire(report, fire) {
 }
 
 /**
+ * POLISH 1.1 (QA 03.12.: „Vorschau und Niederlage nennen verschiedene Ursachen“): the preview of the lost wave said
+ * „Dein Gold hält die Welle“ and the gold was still there. The defeat window names the same step with the same numbers.
+ * gold: { note } of the preview (wavebar.js goldPlanView) or null.
+ */
+export function breachGold(report, gold) {
+  if (!report || !gold?.note || !['ammo', 'power'].includes(report.reason)) return report;
+  const lead = report.reason === 'ammo' ? report.head : report.cause;
+  if (!lead) return report;
+  return { ...report, text: `${lead} ${t('Dein Gold hätte die Welle gehalten: {note}.', { note: gold.note })}`, gold: true };
+}
+
+/**
  * Supply route of a tower (SL-023): where its ammo comes from and which depot slows it down.
  * Netz verständlich Teil 2: also for factories, the lab and the service hall – `good` names the input to follow
  * (default: the first input; feedcause.js picks the one that is missing).

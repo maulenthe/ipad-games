@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.213.0 – 2026-12-07 · Dein Gold hält die Welle
+- **Welle 10 auf Kohlental ist keine Wand mehr:** Vor einer Welle, die dich Leben kostet, rechnet die Vorschau jetzt aus, was dein freies Gold als Turm-Ausbauten bringt. Sie zeigt zum Beispiel „Dein Gold hält die Welle · 16 Ausbauten an 4 Türmen (520 Gold) · dann ohne Verlust“. Gemessen: 11 Armbrüste ohne Ausbau verlieren auf Normal die Partie, mit demselben Gold als Ausbauten hält die Welle.
+- **Ein Tap auf „Turm ›“** zeigt den Turm, der zuerst ausgebaut werden soll. Sein Fenster zeigt die Ausbau-Knöpfe.
+- Die Vorschau probiert zwei Wege (das Gold auf die stärksten Türme oder verteilt) und zeigt den besseren. Sie zeigt den Plan nur, wenn er mindestens die Hälfte der verlorenen Leben rettet oder die Niederlage verhindert. Auf Leicht ist der Plan dann der eine Rat; der Bau-Schritt steht hinter „Details“.
+- **Niederlage und Vorschau sagen dasselbe:** Verlierst du eine Welle, obwohl die Vorschau „Dein Gold hält die Welle“ gezeigt hat und das Gold noch da war, nennt das Endfenster denselben Plan mit denselben Zahlen.
+- Deutsch und Englisch.
+
 ## v0.212.0 – 2026-12-06 · Eine Meldung zur Zeit
 - **Alle Meldungen an einem Platz:** Meldungen stehen jetzt oben in der Mitte unter der Zielleiste, wo auch Tipp und Wellen-Banner stehen – nicht mehr mitten auf der Karte. Sie haben denselben Messingrahmen wie der Tipp. Lebt ein Boss, steht die Meldung unter seiner Leiste.
 - **Nacheinander statt übereinander:** Meldet das Spiel etwas von selbst (Rang, Saboteur, Feld leer, Welle geschafft), wartet die nächste Meldung, bis die erste fertig ist. Während eine Lernkarte, das Wellen-Banner oder die Boss-Karte offen ist, warten diese Meldungen auch.

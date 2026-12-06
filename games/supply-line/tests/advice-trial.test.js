@@ -120,6 +120,6 @@ test('preview texts follow the trial: running, no step, proved step', () => {
   assert.equal(livesCause(f, null), NO_STEP);
   assert.match(livesCause(f, 'upgrade'), /baue Türme am Pfad aus$/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /const step = tell \? checkedNow\(\) : undefined;/); // UX-Pass U4: no step on Normal/Eisern
+  assert.match(main, /const step = gold \? undefined : tell \? checkedNow\(\) : undefined;/); // UX-Pass U4: no step on Normal/Eisern
   assert.match(main, /updateTrial\(F\.frameMs - \(performance\.now\(\) - t0\)\)/);
 });

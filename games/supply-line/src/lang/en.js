@@ -1408,5 +1408,17 @@ export const EN = {
     'Tag {d} · {shift}': 'Day {d} · {shift}',
     '{shift} · Wechsel nach Welle {n}': '{shift} · changes after wave {n}',
     '{name} erreicht': '{name} reached',
+    // POLISH 1.1: gold plan of the wave preview
+    'Dein Gold hält die Welle': 'Your gold holds the wave',
+    'Dein Gold verhindert die Niederlage': 'Your gold prevents the defeat',
+    'Dein Gold rettet {n} ♥': 'Your gold saves {n} ♥',
+    '1 Ausbau': '1 upgrade',
+    '{n} Ausbauten': '{n} upgrades',
+    'an 1 Turm': 'on 1 tower',
+    'an {n} Türmen': 'on {n} towers',
+    'dann ohne Verlust': 'then no loss',
+    'dann −{n} ♥': 'then −{n} ♥',
+    'Turm ›': 'Tower ›',
+    'Dein Gold hätte die Welle gehalten: {note}.': 'Your gold would have held the wave: {note}.',
   },
 };

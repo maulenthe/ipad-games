@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.212.0',
+  version: '0.213.0',
 };
 
 export const CONFIG = {
@@ -1060,6 +1060,12 @@ export const CONFIG = {
   // state in slices: at most frameMs of real time per frame (sliceTicks per check), a new run when buildings,
   // upgrades or research change (checked every checkSeconds) and every refreshSeconds for the growing stocks.
   // maxTicks caps one run (10 min of wave time); a job plays the wave twice (real supply, then full supply for the demand).
+  // POLISH 1.1 (CEO 03.12., Kohlental W10): the wave preview spends the idle gold of a copy on upgrades
+  // (sim/trial.js goldPlanState) and shows the forecast with it. At most maxUps upgrades per plan.
+  // modes: the plans the preview tries (sim/trial.js), the better forecast wins. minSaved: the plan shows only when
+  // it saves at least this share of the lost lives (or turns a lost match into a held one).
+  // idleShare: the defeat window repeats the plan when at least this share of its gold was still unspent.
+  goldPlan: { maxUps: 30, modes: ['focus', 'spread'], minSaved: 0.5, idleShare: 0.5 },
   forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000 },
   // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path
   // point no tower reaches counts this many times when the trial picks the tile of the new tower.

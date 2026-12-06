@@ -3425,6 +3425,9 @@ export function createUI(root, handlers) {
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
             el('b', {}, supply.text), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
             ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),
+        // POLISH 1.1 (CEO 03.12., Kohlental W10): idle gold as upgrades holds the wave – a tap shows the first tower.
+        ...(supply?.gold ? [el('button', { class: 'chip supply go ok goldplan', 'aria-label': supply.gold.text, onclick: () => handlers.onAlertTap?.(supply.gold.id) },
+          el('b', {}, supply.gold.text), el('span', { class: 'sgo' }, t('Turm ›')), el('small', { class: 'act' }, supply.gold.note))] : []),
         ...(coverAct ? [coverChip] : []),
         ...(extra.length ? [el('button', { class: 'btn pmore', 'aria-expanded': String(previewMore),
           onclick: () => { previewMore = !previewMore; lastPreview = ''; this.setPreview(...previewArgs); } },
