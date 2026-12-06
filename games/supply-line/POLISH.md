@@ -8,6 +8,9 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 06.12.) **Frostsee: Der ★ für Werk-Vorrang ist auf der Karte kaum zu sehen** (Welle 8, Zoom 1,2, v0.189.0): etwa 12 px an der oberen linken Ecke der Gießerei, neben dem Güter-Zeichen. – ★ größer (≥ 18 px) oder ein goldener Rahmen um das Werk.
+- [ ] (QA, 06.12.) **Frostsee: Auch die Schmelze hat den Knopf ★ Vorrang** (v0.189.0, Deutsch und Englisch). In meinem Netz nahm kein anderes Werk Erz oder Kohle. Der Knopf hatte dann keine Wirkung. – Knopf nur zeigen, wenn ein anderes Werk im Netz dasselbe Gut nimmt (z. B. Eisen: Gießerei und Flakwerk; Kohle: Säurewerk).
+
 - [ ] (QA, 06.12.) **Meilenstein „Kriegsanleihe“: doppeltes Minus** („− Gold am Wellenende −30 %“, Englisch „− Gold at wave end −30 %“, v0.183.1). – Zahl ohne Vorzeichen: „− Gold am Wellenende 30 % weniger“.
 - [ ] (QA, 06.12.) **Meilenstein „Akkord“: Das Icon ◒ ist nur ein kleiner Halbkreis** (Nordlager, Endlos-Welle 10). Die anderen Icons (♥, ●) lese ich sofort. – Icon wie die Rohstoff-Icons der Baubar (Spitzhacke/Säge) zeichnen.
 - [ ] (QA, 06.12.) **Meilenstein-Karten haben ungleiche Höhen** (Feldlazarett bricht nach „5. Endlos-“ um, die Nachbarkarte nicht, 1180 × 820). – Karten einer Reihe gleich hoch, Text kürzer: „+1 Leben je 5 Endlos-Wellen“.
