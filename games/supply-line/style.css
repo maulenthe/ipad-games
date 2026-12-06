@@ -650,6 +650,8 @@ textarea {
 .path.done .tree { flex: 0 0 auto; gap: 14px; margin: 0; }
 .path.done .tree .node small { display: none; }
 .path.done .muted { margin-left: auto; text-align: right; white-space: nowrap; }
+.path.done.deep .tree { gap: 8px; }
+.path.done.deep .muted { min-width: 0; white-space: normal; line-height: 1.2; } /* CEO 06.12.: with the Meisterstück „Höchste Stufe“ wraps instead of leaving the panel */
 .seg.target { grid-template-columns: auto repeat(4, minmax(0, 1fr)); align-items: center; }
 .seg.target .ctl-label { margin: 0 4px 0 0; font-size: 13px; }
 /* 05.12. target mode „Netz“ (maps with net enemies): label on its own row, five buttons, violet like the net enemies. */

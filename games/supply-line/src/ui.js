@@ -1287,7 +1287,8 @@ export function createUI(root, handlers) {
         const row = el('div', { class: `paths${layout.one ? ' one' : ''}${model.tower && !detailsOpen ? ' brief' : ''}` });
         parts.push(row);
         model.paths.forEach((p, i) => {
-          const box = el('div', { class: `path${layout.done[i] ? ' done' : layout.wide[i] ? ' wide' : ''}` },
+          // CEO 06.12.: a strip with the Meisterstück (4 nodes) has no room for „Höchste Stufe“ in one line (`deep`).
+          const box = el('div', { class: `path${layout.done[i] ? ` done${p.nodes.length > 3 ? ' deep' : ''}` : layout.wide[i] ? ' wide' : ''}` },
             el('div', { class: 'path-head' }, el('b', {}, p.name)), upgradeTree(p, i));
           if (p.next) {
             box.append(el('button', {

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.201.1 – 2026-12-06 · „Höchste Stufe“ passt ins Turm-Panel
+- **Ist ein Pfad mit dem Meisterstück voll ausgebaut, steht „Höchste Stufe“ jetzt ganz im Panel.** Bisher lief der Text rechts aus dem Panel („Höchste S…“).
+
 ## v0.201.0 – 2026-12-06 · Die ★-Frage nennt ihren Preis (Probe Frostsee)
 - **Unter der Frage „Luft-Welle: ★ Flakwerk?“ steht jetzt, was ★ an den Türmen ändert:** zum Beispiel „Mit ★: Flak leer 1 → 0 · Preis: keiner“.
 - **Wird ein anderer Turm durch ★ leer, steht er rot dabei:** zum Beispiel „Mörser leer 0 → 2“. So wägst du Luft gegen Boden ab.

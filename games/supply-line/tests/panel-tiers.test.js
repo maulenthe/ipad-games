@@ -24,6 +24,8 @@ test('the strip says „Höchste Stufe“ in one line', () => {
   assert.match(css, /\.paths\.one \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.path\.done \.muted \{[^}]*white-space: nowrap/);
   assert.match(css, /\.path\.wide > \.deltas \{ grid-column: 2;/);
+  // CEO 06.12.: with the Meisterstück (4 nodes, `deep`) it may wrap – it never runs out of the panel (tests/clip-check.mjs).
+  assert.match(css, /\.path\.done\.deep \.muted \{[^}]*white-space: normal/);
 });
 
 test('„Ziel“ in the button row, „Verbrauch“ as a small line under „Munition“', () => {
