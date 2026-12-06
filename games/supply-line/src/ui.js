@@ -1818,8 +1818,11 @@ export function createUI(root, handlers) {
     const card = (o) => el('button', { class: 'modifier-card milestone-card', onclick: () => { closeModal(); onPick(o.id); } },
       el('span', { class: 'modifier-icon milestone-icon', 'aria-hidden': 'true' }, o.icon),
       el('span', { class: 'modifier-copy' }, el('b', {}, o.name), el('span', { class: 'ms-plus' }, /^\+/.test(o.plus) ? o.plus : `+ ${o.plus}`),
-        el('span', { class: 'ms-minus' }, `− ${o.minus}`)));
-    openModal(el('h2', {}, m.title), el('p', { class: 'muted' }, m.text),
+        ...(o.plusNow ?? []).map((s) => el('span', { class: 'ms-now' }, s)),
+        el('span', { class: 'ms-minus' }, `− ${o.minus}`),
+        ...(o.minusNow ?? []).map((s) => el('span', { class: 'ms-now' }, s))));
+    // SL-071: the numbers of the match stand in the window – the veil hides the HUD.
+    openModal(el('h2', {}, m.title), ...(m.now ? [el('p', { class: 'ms-status' }, m.now)] : []), el('p', { class: 'muted' }, m.text),
       el('div', { class: 'modifier-list' }, ...m.cards.map(card)), ...(m.taken ? [el('p', { class: 'muted small' }, m.taken)] : []));
     panelClass('modifiers', 'milestone');
     modalLocked = true;

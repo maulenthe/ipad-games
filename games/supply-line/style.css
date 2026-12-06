@@ -1469,6 +1469,9 @@ textarea {
 .milestone-icon { width: 44px; height: 44px; font-size: 24px; color: var(--brass); }
 .modifier-copy .ms-plus { color: var(--good); font-weight: 600; }
 .modifier-copy .ms-minus { color: var(--danger); }
+/* SL-071: the effect on this match under each line (before → after), and the match numbers under the title */
+.modifier-copy .ms-now { color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; padding-left: 8px; }
+.ms-status { margin: -4px 0 6px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .modifier-total { font-weight: 600; }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }
 .modifier-choice { width: 100%; min-height: 44px; text-align: left; }

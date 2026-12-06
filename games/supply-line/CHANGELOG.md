@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.185.0 – 2026-12-06 · Endlos: Meilensteine zeigen ihre Wirkung auf deine Partie
+- **Jede Meilenstein-Karte rechnet für dich.** Unter Vorteil und Preis steht, was sich in deiner Partie ändert: „♥ 4 → 5 nach Welle 35“, „Gold 2.000 → 2.400“, „Gold je Welle 110 → 77“, „2 Depots · nächstes 40 → 56 Gold“, „8 Werke: 200 → 250 Güter/min“, „Boss-LP 1.824 → 2.371 (Welle 20)“, „Zeit im Turmfeuer 12,4 → 11,8 s“.
+- **Deine Zahlen stehen im Fenster:** Unter dem Titel stehen Leben, Gold, Depots und FP. Du siehst sie, auch wenn der Schleier die Leiste oben verdeckt.
+
 ## v0.184.1 – 2026-12-06 · Endlos: leere Felder richtig erklärt
 - **Im Endlos rät ein leeres Feld nicht mehr zum Abriss.** Das Werk zeigt „Feld leer · +58 je Welle“ (gelb), wie die Vorrat-Zeile. Die Meldung sagt: „Es wächst nach jeder Welle um 12 % nach. Mehr Holz bringt ein zweites Feld.“ In der Kampagne bleibt der Rat „Reiß die Werke dort ab“.
 - **Der Meilenstein „Akkord“ heißt jetzt „Raubbau“** (Englisch: Strip mining). „Akkord“ ist nur noch die Forschung (Fabriken 30 % schneller). Ein Begriff hat eine Bedeutung.
