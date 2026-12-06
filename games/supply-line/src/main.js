@@ -69,7 +69,7 @@ import { feedCause } from './feedcause.js';
 import { radioHole, jamZone } from './sim/jammer.js';
 import { techDelta, ladderText } from './techdelta.js';
 import { depotSuggestions, suggestionText, supplyStep, stepTarget, depotSpotFor, breachStep, breachFire } from './netplan.js';
-import { netGaps, gapFor, gapText, gapAlert } from './netgap.js';
+import { netGaps, gapFor, gapText, gapAlert, thawChoice } from './netgap.js';
 import { drawNetAims } from './netaimview.js';
 import { servedCount, modeOf, rateFactor, ammoFactor, hallOf } from './sim/service.js';
 import { createShowcase, stepShowcase, showcaseView } from './sim/showcase.js';
@@ -607,11 +607,7 @@ const ui = createUI(document.getElementById('ui'), {
     const r = dispatch({ type: 'demolish', id });
     if (r.ok) { ui.showToast(t('Abgerissen: +{n} Gold', { n: fmt(r.refund) })); selectedId = null; }
   },
-  /** QA 2026-12-05 (map 12): give up the bank the thaw cut off (all stranded buildings, with refund). */
-  onAbandon() {
-    const r = dispatch({ type: 'abandon' });
-    if (r.ok) { ui.showToast(t('Ufer aufgegeben: {n} Gebäude, +{g} Gold', { n: r.n, g: fmt(r.refund) })); selectedId = null; }
-  },
+  onAbandon: abandonBank,
   onTarget(id, mode) { dispatch({ type: 'setTarget', id, mode }); },
   onPriority(id, high) {
     const r = dispatch({ type: 'setPriority', id, high });
@@ -639,6 +635,7 @@ const ui = createUI(document.getElementById('ui'), {
   onAlertTap(id) {
     if (typeof id === 'string' && id.startsWith('link:')) { showLink(id.slice(5)); return; }
     if (id === 'gap:') { fixGap(null); return; }
+    if (id === 'shore:') { openThaw(); return; }
     if (id === 'convoy:') { showConvoy(); return; }
     if (id === 'jammer:') { showJammer(); return; }
     if (id === 'jamzone:') { showJamZone(); return; }
@@ -1490,9 +1487,8 @@ function netHint() {
 function gapLine() {
   const gaps = netGaps(state);
   const a = gapAlert(gaps);
-  // QA 2026-12-05 (Eisgang): a cut-off bank opens the panel of its first building (Depot setzen › or Ufer aufgeben).
-  const shore = a?.ashore ? gaps.find((g) => g.ashore)?.ids[0] : null;
-  return a ? { kind: 'warn', id: 'gap', focus: shore ?? 'gap:', text: a.text, act: a.act } : null;
+  // Eisgang-Entscheidungskarte: a cut-off bank opens the card with both ways (Brücken-Weg or Ufer aufgeben).
+  return a ? { kind: 'warn', id: 'gap', focus: a.ashore ? 'shore:' : 'gap:', text: a.text, act: a.act } : null;
 }
 
 /**
@@ -2299,7 +2295,9 @@ function updateUI() {
   ranksSeen.set(state, ranksNow);
   // Map 12 „Eisgang“: one toast when the ice breaks (the network view shows the gaps that it left).
   const thawNow = !!state.thawed;
-  if (thawNow && thawSeen.get(state) === false) {
+  if (thawNow && thawSeen.get(state) === false && thawChoice(state) && !ui.isModalOpen()) {
+    openThaw(); // a bank lost its way: the card with both ways tells the break itself
+  } else if (thawNow && thawSeen.get(state) === false) {
     const n = state.stats.thawLinks ?? 0;
     ui.showToast(n > 1 ? t('Das Eis ist gebrochen: {n} Wege über den Fluss sind weg. Nur die Brücken führen hinüber.', { n })
       : n ? t('Das Eis ist gebrochen: 1 Weg über den Fluss ist weg. Nur die Brücken führen hinüber.')
@@ -2405,6 +2403,64 @@ function milestoneLine(d) {
     case 'enemySpeed': return t('Zeit im Turmfeuer {a} → {b} s', { a: fmtNum(Math.round(d.from * 10) / 10), b: fmtNum(Math.round(d.to * 10) / 10) });
     default: return '';
   }
+}
+
+/** QA 2026-12-05 (map 12): give up the bank the thaw cut off (all stranded buildings, with refund). */
+function abandonBank() {
+  const r = dispatch({ type: 'abandon' });
+  if (r.ok) { ui.showToast(t('Ufer aufgegeben: {n} Gebäude, +{g} Gold', { n: r.n, g: fmt(r.refund) })); selectedId = null; }
+}
+
+/** One row per good of the cut-off bank: the only source (red) or how many makers are left. */
+function thawGoods(goods, give) {
+  return goods.map((g) => {
+    const name = CONFIG.goods[g.good].name;
+    const text = g.left === 0 ? (give ? t('{g} fehlt dann ganz', { g: name }) : t('{g}: deine einzige Quelle', { g: name }))
+      : g.left === 1 ? t('{g}: noch 1 Werk im Netz', { g: name }) : t('{g}: noch {n} Werke im Netz', { g: name, n: g.left });
+    return { good: g.good, text, bad: give && g.left === 0 };
+  });
+}
+
+/**
+ * QA idea 05.12. (Eisgang-Entscheidungskarte): the ice broke and a bank lost its way to the HQ. Both ways with the
+ * numbers of this match: the depots of the way back and their gold, or the refund of giving the bank up.
+ */
+function openThaw() {
+  const c = thawChoice(state);
+  if (!c) return;
+  const gold = state.gold;
+  const short = c.cost - gold;
+  const way = {
+    name: c.bridge ? t('Brücken-Weg') : t('Depot-Weg'),
+    plus: t('Das Ufer arbeitet weiter'),
+    goods: thawGoods(c.goods, false),
+    minus: c.depots === 1 ? t('1 Depot · {g} Gold', { g: fmt(c.cost) }) : t('{n} Depots · {g} Gold', { n: c.depots, g: fmt(c.cost) }),
+    minusNow: c.idle || !c.found ? [] : [short > 0 ? t('Gold {a} – dir fehlen {n}', { a: fmt(gold), n: fmt(short) })
+      : t('Gold {a} → {b}', { a: fmt(gold), b: fmt(gold - c.cost) })],
+    off: c.idle ? t('Die Depots dort versorgen nichts mehr.') : c.found ? null : t('Kein Depot-Weg gefunden.'),
+    short: short > 0,
+    act: t('Tippen: erstes Depot setzen ›'),
+  };
+  if (c.idle || !c.found) way.minus = t('kein Weg');
+  const give = {
+    name: t('Ufer aufgeben'),
+    plus: t('{g} Gold zurück', { g: fmt(c.refund) }),
+    plusNow: [t('Gold {a} → {b}', { a: fmt(gold), b: fmt(gold + c.refund) })],
+    minus: c.n === 1 ? t('1 Gebäude wird abgerissen') : t('{n} Gebäude werden abgerissen', { n: c.n }),
+    lost: c.lost,
+    goods: thawGoods(c.goods, true),
+    act: t('Tippen: aufgeben'),
+    confirm: t('Nochmal tippen: aufgeben'),
+  };
+  const first = state.buildings.find((b) => !depotStats(b) && gapFor(state, b)?.ashore) ?? null;
+  ui.openThaw({
+    title: t('Das Eis ist gebrochen'),
+    now: t('♥ {lives} · {gold} Gold', { lives: state.lives, gold: fmt(gold) }),
+    text: c.n === 1 ? t('1 Gebäude am anderen Ufer hat keinen Weg mehr zum HQ. Baue den Weg neu oder gib das Ufer auf.')
+      : t('{n} Gebäude am anderen Ufer haben keinen Weg mehr zum HQ. Baue den Weg neu oder gib das Ufer auf.', { n: c.n }),
+    later: t('Später entscheiden'),
+    way, give,
+  }, () => fixGap(first?.id ?? null), abandonBank);
 }
 
 /** SLC-019: the milestone window – 3 bonuses with their price, the ones taken so far below. */

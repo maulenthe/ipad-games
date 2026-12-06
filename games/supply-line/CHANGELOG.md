@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.187.0 – 2026-12-06 · Eisgang: Entscheidungskarte nach dem Eisbruch
+- **Wenn das Eis bricht, zeigt eine Karte beide Wege mit deinen Zahlen.** Links der Brücken-Weg: wie viele Depots du bis über die Brücke brauchst, was sie kosten und ob dein Gold reicht („7 Depots · 280 Gold – dir fehlen 146“). Rechts „Ufer aufgeben“: wie viel Gold zurückkommt („Gold 134 → 190“) und welche Gebäude du verlierst.
+- **Die Karte sagt, was das Ufer wert ist.** Liefert die Erzmine dort dein einziges Erz, steht es rot: „Erz fehlt dann ganz“. Hast du noch andere Werke, steht „Erz: noch 1 Werk im Netz“.
+- Ein Tipp auf den Brücken-Weg setzt das erste Depot zur Vorschau. Aufgeben braucht zwei Tipps. „Später entscheiden“ schließt die Karte; die Zeile „… am anderen Ufer“ öffnet sie wieder.
+- **Fehler behoben:** Die Depot-Markierungen zur Brücke hörten an der Brücke auf. Jetzt führen sie über die Brücke weiter bis zum abgeschnittenen Ufer.
+
 ## v0.186.0 – 2026-12-06 · Probe: Sieg-Fahrt im Feldzug
 - **Nach einem Sieg geht es über den Feldzug weiter.** „Weiter: <Karte> ›“ öffnet den Feldzug mit der neuen Karte. Oben steht „Neue Front: <Karte>“, die Fahne steht auf der neuen Karte. Die neuen Gleise wachsen aus dem Ring, den du gerade gewonnen hast. Danach fährt der Zug mit deiner Lieferung zur neuen Front.
 - **Du wählst die Lieferung selbst.** Bisher startete „Weiter“ die nächste Karte sofort mit der Standard-Lieferung, und du hast die Wahl nie gesehen. Jetzt steht die Lieferung der gewonnenen Karte schon bereit: ein Tipp auf „<Karte> starten“ reicht. Ein Tipp auf ein anderes Schild wählt eine andere.

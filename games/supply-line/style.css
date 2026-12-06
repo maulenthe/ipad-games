@@ -1473,6 +1473,20 @@ textarea {
 .modifier-copy .ms-now { color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; padding-left: 8px; }
 .ms-status { margin: -4px 0 6px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .modifier-total { font-weight: 600; }
+.thaw-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+/* Eisgang-Entscheidungskarte: two ways side by side, the head on top, numbers of the match below */
+.thaw-card { flex-direction: column; align-items: stretch; gap: 8px; }
+.thaw-card:disabled, .thaw-card.off { opacity: 0.55; }
+.thaw-card.armed { border-color: var(--danger); }
+.thaw-top { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.thaw-icon { width: 40px; height: 40px; }
+.modifier-copy .thaw-good { display: flex; align-items: center; gap: 6px; }
+.modifier-copy .thaw-good span { color: inherit; font-size: inherit; }
+.modifier-copy .thaw-good.bad, .modifier-copy .ms-now.bad, .modifier-copy .thaw-off, .modifier-card.armed .thaw-act { color: var(--danger); font-weight: 600; }
+.modifier-copy .thaw-act { margin-top: 4px; color: var(--brass); font-weight: 600; }
+.modifier-copy .thaw-lost { display: flex; flex-wrap: wrap; gap: 8px; }
+.modifier-copy .thaw-b { display: inline-flex; align-items: center; gap: 3px; color: var(--text); }
+@media (max-width: 600px) { .thaw-cards { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .modifier-list { grid-template-columns: 1fr; } }
 .modifier-choice { width: 100%; min-height: 44px; text-align: left; }
 /* SLC-022 Feldzug-Karte (probe): delivery and challenges side by side in the campaign footer. */

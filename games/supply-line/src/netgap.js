@@ -8,6 +8,8 @@ import { getMap, supplyClear, riverOn, TERRAIN } from './sim/map.js';
 import { def, centerOf, depotStats, getNetwork, networkWith, networkWithLocks, netRadius } from './sim/network.js';
 import { checkPlacement } from './sim/buildings.js';
 import { strandedIds } from './sim/thaw.js';
+import { refundFor } from './sim/actions.js';
+import { buildCost } from './sim/talents.js';
 
 const G = () => CONFIG.netGap;
 
@@ -77,7 +79,7 @@ export function netGaps(state) {
   return gaps;
 }
 
-function findGaps(state, lost = new Set()) {
+export function findGaps(state, lost = new Set(), limit = G().maxGaps) {
   let offline = state.buildings.filter((b) => needsNet(b) && !getNetwork(state).online(b));
   if (!offline.length) return [];
   const gaps = [];
@@ -97,7 +99,7 @@ function findGaps(state, lost = new Set()) {
   let lastFar = null;
   let farTarget = null;
   const farD = (g) => (farTarget ? Math.hypot(g.spot.col + 0.5 - farTarget.x, g.spot.row + 0.5 - farTarget.y) : 0);
-  for (let k = 0; offline.length && k < G().maxGaps; k++) {
+  for (let k = 0; offline.length && k < limit; k++) {
     const net = getNetwork(vs);
     const left = offline.filter((b) => !net.online(b));
     if (!left.length) break;
@@ -135,9 +137,15 @@ function findGaps(state, lost = new Set()) {
         const nodes = liveNodes(vs, net);
         const bank = nodes.filter((n) => supplyClear(map, n.c.x, n.c.y, target.x, target.y, vs));
         const nearest = (list) => list.reduce((a, n) => (!a || Math.hypot(n.c.x - target.x, n.c.y - target.y) < Math.hypot(a.x - target.x, a.y - target.y) ? n.c : a), null);
+        const tg = target;
+        const shore = bank.length ? null : bankOf(map, tg.x, tg.y);
+        const across = shore ? edgeSpots(vs, net).filter((s) => shore.has(s.row * map.cols + s.col)) : [];
         if (bank.length) {
-          const tg = target;
           pool = edgeSpots(vs, net).filter((s) => supplyClear(map, s.col + 0.5, s.row + 0.5, tg.x, tg.y, vs));
+        } else if (across.length) {
+          // The chain has reached the bridge: the next step stands on the building's bank (linked over the bridge).
+          pool = across;
+          viaBridge = true;
         } else {
           const from = nearest(nodes);
           const bridge = from && bridgeToward(map, from, target);
@@ -150,6 +158,8 @@ function findGaps(state, lost = new Set()) {
         const d = Math.hypot(s.col + 0.5 - target.x, s.row + 0.5 - target.y);
         if (!step || d < step.d - 1e-9) step = { s, d };
       }
+      // A new target (the bridge is reached, now on to the building) starts a new measure of „closer“.
+      if (farTarget && Math.hypot(farTarget.x - target.x, farTarget.y - target.y) > 1e-6) lastFar = null;
       farTarget = target;
       gap = { kind: 'far', ids: [...ids], lines, spot: step ? { col: step.s.col, row: step.s.row } : null, cut: 0, bridge: viaBridge };
     }
@@ -179,6 +189,38 @@ function edgeSpots(state, net) {
     }
   }
   return out;
+}
+
+/**
+ * Land tiles of the bank around (x, y): a Set of row * cols + col, found over dry land without bridges (cached per
+ * map and start tile). Empty when (x, y) lies on water.
+ */
+const bankMemo = new WeakMap();
+function bankOf(map, x, y) {
+  const start = Math.floor(y) * map.cols + Math.floor(x);
+  let per = bankMemo.get(map);
+  if (!per) bankMemo.set(map, (per = new Map()));
+  for (const set of per.values()) if (set.has(start)) return set;
+  const dry = (i) => !map.wetAt(i % map.cols, Math.floor(i / map.cols)) && map.terrainAt(i % map.cols, Math.floor(i / map.cols)) !== TERRAIN.bridge;
+  const set = new Set();
+  if (dry(start)) {
+    const todo = [start];
+    set.add(start);
+    while (todo.length) {
+      const i = todo.pop();
+      const c = i % map.cols;
+      const r = Math.floor(i / map.cols);
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nc = c + dc;
+        const nr = r + dr;
+        if (nc < 0 || nr < 0 || nc >= map.cols || nr >= map.rows) continue;
+        const j = nr * map.cols + nc;
+        if (!set.has(j) && dry(j)) { set.add(j); todo.push(j); }
+      }
+    }
+  }
+  per.set(start, set);
+  return set;
 }
 
 /** Centre of the bridge tile on the shortest way from `from` to `to` (tile units), or null without bridges. */
@@ -242,6 +284,64 @@ function depotSpots(state, net, offline) {
     }
   }
   return out;
+}
+
+/**
+ * QA idea 05.12. (Eisgang-Entscheidungskarte): both ways out for the bank the thaw cut off, with their numbers.
+ * Returns null (nothing stranded) or {
+ *   n, refund – „Ufer aufgeben“ (same numbers as abandonOffer),
+ *   lost – [{ type, n }] the stranded buildings by type (depots last), goods – [{ good, left }] what they make and how
+ *   many makers of it still work on the network (left 0 = the only source; fewest first),
+ *   depots, cost – depots of the way back and their gold (kits first, free), found – that way brings every
+ *   stranded building online again, bridge – the way leads over a bridge, idle – only depots that supply nothing }.
+ * The way back is the chain of ghost depots (findGaps) with a longer limit than the map shows. Cached per network rev.
+ */
+const choiceMemo = new WeakMap();
+export function thawChoice(state) {
+  const lost = strandedIds(state);
+  if (!lost.size) return null;
+  const key = `${state.netRev}|${state.buildings.length}|${state.kits?.depot ?? 0}`;
+  const m = choiceMemo.get(state);
+  if (m && m.key === key) return m.choice;
+  const stranded = state.buildings.filter((b) => lost.has(b.id));
+  let refund = 0;
+  const count = new Map();
+  for (const b of stranded) {
+    refund += refundFor(b, state);
+    count.set(b.type, (count.get(b.type) ?? 0) + 1);
+  }
+  const lostList = [...count].map(([type, n]) => ({ type, n }))
+    .sort((a, b) => (a.type === 'depot') - (b.type === 'depot') || b.n - a.n);
+  const makers = stranded.filter((b) => !depotStats(b));
+  const idle = !makers.length;
+  // What the bank makes, and how many makers of that good still work on the network (0 = the only source).
+  const live = getNetwork(state);
+  const goods = [];
+  for (const b of makers) {
+    for (const good of Object.keys(def(b.type).recipe?.out ?? {})) {
+      if (goods.some((g) => g.good === good)) continue;
+      const left = state.buildings.filter((x) => !lost.has(x.id) && x.id !== b.id && def(x.type).recipe?.out?.[good] && live.online(x)).length;
+      goods.push({ good, left });
+    }
+  }
+  goods.sort((a, b) => a.left - b.left);
+  let steps = [];
+  let found = false;
+  let bridge = false;
+  if (!idle) {
+    const gaps = findGaps(state, lost, G().chainMax).filter((g) => g.kind !== 'cut' && g.spot && g.ids.some((id) => lost.has(id)));
+    steps = gaps.map((g) => g.spot);
+    bridge = gaps.some((g) => g.bridge);
+    const vs = { ...state, netRev: -999, buildings: [...state.buildings,
+      ...steps.map((s, k) => ({ id: -1 - k, type: 'depot', col: s.col, row: s.row, level: 1 }))] };
+    const net = getNetwork(vs);
+    found = steps.length > 0 && makers.every((b) => net.online(b));
+  }
+  const kits = Math.min(steps.length, state.kits?.depot ?? 0);
+  const price = buildCost({ ...state, kits: {} }, 'depot');
+  const choice = { n: lost.size, refund, lost: lostList, goods, depots: steps.length, cost: (steps.length - kits) * price, found, bridge, idle };
+  choiceMemo.set(state, { key, choice });
+  return choice;
 }
 
 /** The gap a building belongs to, or null (it has a route to the HQ). */

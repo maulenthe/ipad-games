@@ -1828,6 +1828,45 @@ export function createUI(root, handlers) {
     modalLocked = true;
   }
 
+  /**
+   * QA idea 05.12. (Eisgang-Entscheidungskarte): the ice broke and a bank lost its way to the HQ. Two cards side by
+   * side with the numbers of this match – build the way back or give the bank up. Closing („Später entscheiden“)
+   * keeps the map line, which opens this window again. m = { title, now, text, later, way, give }:
+   * way = { name, plus, goods: [{ good, text, bad }], minus, minusNow: [text], short (gold too low), act,
+   *   off (text: no way, card disabled) }, give = { name, plus, plusNow: [text], lost: [{ type, n }], goods, act, confirm }.
+   */
+  function openThaw(m, onWay, onGive) {
+    const goodRow = (g) => el('span', { class: `ms-now thaw-good${g.bad ? ' bad' : ''}` }, goodIcon(g.good, 16), el('span', {}, g.text));
+    const w = m.way;
+    const way = el('button', { class: `modifier-card thaw-card${w.off ? ' off' : ''}`, ...(w.off ? { disabled: '' } : {}),
+      onclick: () => { closeModal(); onWay(); } },
+    el('span', { class: 'thaw-top' }, el('span', { class: 'modifier-icon thaw-icon' }, iconCanvas('depot', 30)), el('b', {}, w.name)),
+    el('span', { class: 'modifier-copy' },
+      el('span', { class: 'ms-plus' }, `+ ${w.plus}`), ...w.goods.map(goodRow),
+      el('span', { class: 'ms-minus' }, `− ${w.minus}`), ...w.minusNow.map((x) => el('span', { class: `ms-now${w.short ? ' bad' : ''}` }, x)),
+      el('span', { class: w.off ? 'ms-now thaw-off' : 'thaw-act' }, w.off ?? w.act)));
+    const g = m.give;
+    let armed = false;
+    const hint = el('span', { class: 'thaw-act' }, g.act);
+    const give = el('button', { class: 'modifier-card thaw-card', onclick: () => {
+      // Two taps like „Abreißen“: the bank is gone for good.
+      if (!armed) { armed = true; give.classList.add('armed'); hint.textContent = g.confirm; return; }
+      closeModal();
+      onGive();
+    } },
+    el('span', { class: 'thaw-top' }, el('span', { class: 'modifier-icon thaw-icon' },
+      ...g.lost.slice(0, 1).map((x) => iconCanvas(x.type, 30))), el('b', {}, g.name)),
+    el('span', { class: 'modifier-copy' },
+      el('span', { class: 'ms-plus' }, `+ ${g.plus}`), ...g.plusNow.map((x) => el('span', { class: 'ms-now' }, x)),
+      el('span', { class: 'ms-minus' }, `− ${g.minus}`),
+      el('span', { class: 'ms-now thaw-lost' }, ...g.lost.map((x) => el('span', { class: 'thaw-b' }, iconCanvas(x.type, 18), `${x.n}×`))),
+      ...g.goods.map(goodRow), hint));
+    openModal(el('h2', {}, m.title), el('p', { class: 'ms-status' }, m.now), el('p', { class: 'muted' }, m.text),
+      el('div', { class: 'thaw-cards' }, way, give),
+      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: closeModal }, m.later)));
+    panelClass('modifiers', 'thaw');
+  }
+
   function openFeedback(back) {
     const context = feedbackSession(() => handlers.feedbackContext());
     const kinds = [t('Fehler'), t('Unklar'), t('Zu schwer/leicht'), t('Idee')];
@@ -2920,6 +2959,7 @@ export function createUI(root, handlers) {
     setInfo,
     isModalOpen: () => !modal.classList.contains('hidden'),
     openMilestone,
+    openThaw,
     openTitle,
     closeTitle,
     renderTitle,

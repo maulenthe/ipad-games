@@ -13,7 +13,7 @@ import { checkWaveEnd } from '../src/sim/waves.js';
 import { thawAhead, iceLinks, noteThaw } from '../src/sim/thaw.js';
 import { serialize, deserialize } from '../src/sim/save-format.js';
 import { drawIceLinks } from '../src/thawview.js';
-import { netGaps, gapAlert, gapText, gapFor } from '../src/netgap.js';
+import { netGaps, gapAlert, gapText, gapFor, thawChoice } from '../src/netgap.js';
 import { strandedIds } from '../src/sim/thaw.js';
 import { abandonOffer, refundFor } from '../src/sim/actions.js';
 import { playBot } from './helpers.js';
@@ -142,6 +142,46 @@ test('„Ufer aufgeben“ demolishes every stranded building with refund; the ga
   assert.equal(gapAlert(netGaps(s)), null, 'the line ends');
   assert.equal(applyAction(s, { type: 'abandon' }).ok, false, 'nothing left to give up');
   assert.equal(applyAction(camp(), { type: 'abandon' }).ok, false, 'before the thaw: nothing');
+});
+
+// Eisgang-Entscheidungskarte (QA idea 05.12.): both ways with numbers – the way back over the bridge, or the refund.
+test('thaw card: the way back counts every depot to the bridge and over it; giving up names refund and goods', () => {
+  assert.equal(thawChoice(camp()), null, 'before the thaw: no card');
+  const { s, mine } = thawedAfterIce();
+  const c = thawChoice(s);
+  const offer = abandonOffer(s);
+  assert.equal(c.n, offer.n);
+  assert.equal(c.refund, offer.refund);
+  assert.deepEqual(c.lost.map((x) => x.type), ['mine', 'depot'], 'makers first, depots last');
+  assert.deepEqual(c.goods, [{ good: 'ore', left: 0 }], 'the only ore');
+  assert.equal(c.bridge, true);
+  assert.equal(c.found, true);
+  assert.ok(c.depots > CONFIG.netGap.maxGaps, `${c.depots} depots: more than the map shows at once`);
+  assert.equal(c.cost, c.depots * CONFIG.buildings.depot.cost);
+  // Build the ghosts step by step (as a player with „Depot setzen ›“): the chain crosses the bridge and ends at the mine.
+  for (let k = 0; k < c.depots; k++) {
+    const g = gapFor(s, mine);
+    assert.ok(g?.spot, `step ${k + 1}: a ghost depot`);
+    build(s, 'depot', g.spot.col, g.spot.row);
+  }
+  assert.equal(getNetwork(s).online(mine), true, 'the counted way brings the mine back');
+  assert.equal(thawChoice(s), null, 'nothing cut off any more');
+});
+
+test('thaw card: a free kit depot costs nothing; an idle bank offers only giving up', () => {
+  const { s } = thawedAfterIce();
+  s.kits = { depot: 2 };
+  const c = thawChoice(s);
+  assert.equal(c.cost, (c.depots - 2) * CONFIG.buildings.depot.cost);
+  const t2 = camp();
+  build(t2, 'depot', 17, 15);
+  build(t2, 'depot', 20, 15);
+  t2.wave = 7; t2.phase = 'wave'; t2.spawnQueue = []; t2.enemies = [];
+  checkWaveEnd(t2);
+  const idle = thawChoice(t2);
+  assert.equal(idle.idle, true, 'only a depot on the far bank');
+  assert.equal(idle.depots, 0);
+  assert.deepEqual(idle.goods, []);
 });
 
 test('the flag survives a save; an old save without it means the ice still holds', () => {
