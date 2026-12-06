@@ -8,7 +8,8 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
-- [ ] (QA, 06.12.) **Frostsee: Der ★ für Werk-Vorrang ist auf der Karte kaum zu sehen** (Welle 8, Zoom 1,2, v0.189.0): etwa 12 px an der oberen linken Ecke der Gießerei, neben dem Güter-Zeichen. – ★ größer (≥ 18 px) oder ein goldener Rahmen um das Werk.
+- [ ] (Art, 06.12.) **Endlos Eisenkessel: Der Front-Name „Südfront“ liegt rechts unten halb unter der Wellen-Vorschau** (W18, Zoom 1,6). – Front-Namen nie unter HUD-Flächen zeichnen (wie Tor-Schilder an den sichtbaren Rand schieben).
+- [ ] (QA, 06.12.) **Frostsee: Der ★ für Werk-Vorrang ist auf der Karte kaum zu sehen** (Welle 8, Zoom 1,2, v0.189.0): etwa 12 px an der oberen linken Ecke der Gießerei, neben dem Güter-Zeichen. – ★ größer (≥ 18 px) oder ein goldener Rahmen um das Werk. → Auftrag Art K1 in `FEEDBACK.md` (06.12.).
 - [ ] (QA, 06.12.) **Frostsee: Auch die Schmelze hat den Knopf ★ Vorrang** (v0.189.0, Deutsch und Englisch). In meinem Netz nahm kein anderes Werk Erz oder Kohle. Der Knopf hatte dann keine Wirkung. – Knopf nur zeigen, wenn ein anderes Werk im Netz dasselbe Gut nimmt (z. B. Eisen: Gießerei und Flakwerk; Kohle: Säurewerk).
 
 - [ ] (QA, 06.12.) **Meilenstein „Kriegsanleihe“: doppeltes Minus** („− Gold am Wellenende −30 %“, Englisch „− Gold at wave end −30 %“, v0.183.1). – Zahl ohne Vorzeichen: „− Gold am Wellenende 30 % weniger“.

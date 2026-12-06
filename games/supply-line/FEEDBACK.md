@@ -6,6 +6,8 @@ Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → 
 Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
+- [ ] [NORMAL] (Art, 2026-12-06) **Endlos bekommt ein eigenes Bild: „Die lange Schicht“ und das Meisterstück (ART J1, J2).** Befund: Im Endlos (Eisenkessel W18) sieht die Karte aus wie Welle 1–15. Ein Meisterstück trennt sich vom Turm III nur durch einen dünnen Ring. Bauen: J1.1 Das Licht wechselt je 10 Endlos-Wellen (Abend → Nacht → Tiefe Nacht → Morgengrauen), Wechsel nach der Meilenstein-Wahl in 6 s. J1.2 Phasen-Zeichen in der Wellen-Leiste, der Ende-Bildschirm zeigt die erreichte Schicht. J2 Meisterstück mit Messing-Waffe, Kranz und Schein; ohne Munition matt. Erwartung: Der Spieler sieht ohne Text, wie weit er im Endlos ist, und findet seine Meisterstücke in 1 s. Keine neuen Bilder. Reihenfolge: J1.1 → J1.2 → J2.
+- [ ] [NORMAL] (Art, 2026-12-06) **Werk-Vorrang und Frost am Gebäude sichtbar (ART K1, K2) – erst nach dem Ja zur Probe „Frost + Werk-Vorrang“.** Befund (Frostsee W7): Der ★ ist ≈ 12 px und wird gesucht; die Schmelze im Frost sieht aus wie jede Schmelze. Bauen: K1 Abzeichen ★ Ø 0,38 Felder oben links + Rahmen in Hellmessing, beim Umschalten fährt ein Lichtpunkt vom Lieferanten zum Werk. K2 Reif auf dem Sheddach, Eiszapfen, Takt und Rauch 2,5-mal langsamer. Erwartung: Werk mit Vorrang und gefrorene Schmelze in < 1 s ohne Panel erkennbar. Ersetzt die POLISH-Zeile zum ★. Reihenfolge: K1 → K2.
 
 
 

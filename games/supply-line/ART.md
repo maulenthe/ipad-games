@@ -6,7 +6,7 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
 Stand: **A Grundregeln, B Biome, C Lebendiges Netz, E1 Netz-Gegner** (Lauf 03.12.), **D Türme je Ausbaustufe, Veteranen-Rang und Verbund** (Lauf 04.12. früh), **E2 alle Gegner-Silhouetten, H1 Kapitel in der Kampagne** (Lauf 04.12., 07:40),
-**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40), **H2 Feldzug-Karte und Hauptmenü, B4 Kohlerevier im Abendlicht** (Lauf 05.12., 13:37), **H3 Ende-Bildschirm, E3 Boss-Auftritt** (Lauf 05.12., 19:37). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: H4 Tutorial und Lernkarten im Leitbild, J Endlos und Tagesbefehl (eigenes Licht?).
+**A2 Helligkeits-Leiter in Zahlen, B2 Küste und Gebirge erkennbar, F Effekte, Geschosse und Treffer** (Lauf 04.12., 14:00), **B3 Winterfront mit Eis, warmem Netzlicht, Schneefall und Luftkampf** (Lauf 04.12., 18:40), **I Gebäude je Rolle und Kette, Depot als Lampe** (Lauf 05.12., 07:40), **H2 Feldzug-Karte und Hauptmenü, B4 Kohlerevier im Abendlicht** (Lauf 05.12., 13:37), **H3 Ende-Bildschirm, E3 Boss-Auftritt** (Lauf 05.12., 19:37), **J Endlos „Die lange Schicht“ und Meisterstück, K Werk-Vorrang und Frost** (Lauf 06.12., 07:40). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`). Nächster Lauf: H4 Tutorial und Lernkarten im Leitbild, Wald im Kohlerevier (Felder lesen sich noch als grüne Quadrate).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 B2, B3, B4, C, D, E2, F, H2 und I sind gebaut, ihre Zielbilder sind entfernt (04.12. und 05.12., Speicher); es gilt der Text.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
@@ -483,6 +483,57 @@ Ebenen wie A (6 Schatten, 7 Gebäude). Kantenlicht A2 gilt für jede neue Kontur
 - **Prüfung I3:** Polarnacht W12 Zoom 1: Man zählt die Depots in 3 s, ohne die Netz-Ansicht zu öffnen. Nach dem Eisbruch sieht man ohne Hinweis, welche Depots ausgegangen sind.
 
 **Reihenfolge für den Lead:** I3 (Depot als Lampe) → I2 (Kettenfarbe, zuerst nur Sheddach und Kettenpunkt) → I1 (Rohstoff-Platte, Werkhalle). Je Schritt ein Screenshot Polarnacht W12. Zielbild: `ref-buildings-roles.png` (05.12., nach dem Bau v0.156–v0.158 entfernt). Gut getroffen: Lampe an und aus, Gleis endet am Ring, Sheddach in Kettenfarbe, Rohstoff-Band. Abweichend: Hallen und Türme in Schrägansicht (im Spiel Draufsicht nach Tabelle), Kettenpunkt mittig statt unten links, Blau dunkler als `#5fb0f0`, Depot II fehlt. Bei Widerspruch gilt der Text.
+
+### J. Endlos: „Die lange Schicht“ und das Meisterstück (Art, 06.12., 07:40)
+
+Befund v0.190.1 (Eisenkessel Endlos W18, Zoom 1,6, `tests/shot-master.mjs`): Das Endlos sieht aus wie Welle 1–15. Nichts im Bild sagt „du bist weit gekommen“; nur der Text „Neuer Rekord“. Das Meisterstück (SLC-017) trennt sich vom Turm III nur durch einen dünnen Ring mit 4 Spitzen – bei Zoom 1 im Pulk nicht zu finden. Der Endlos-Ende-Bildschirm zeigt das Menübild des Kapitels wie jede Niederlage.
+**Leitsatz: „Die Nacht wird länger, die Lampen halten.“** Das Endlos ist eine Nachtschicht. Je 10 Endlos-Wellen (= je Meilenstein, SLC-019) wechselt das Licht. Der Spieler sieht ohne Text, wie weit er ist. Werte in `THEME.endlessShift`, Zeiten in `CONFIG.anim.shift`.
+
+**J1.1 Licht je Schicht** (Faktoren auf die Biom-Werte aus B; Ebene 3 und 11, der Cache bleibt – die Faktoren wirken als Deckkraft beim Zeichnen):
+| Schicht | Endlos-Wellen | Abdunkeln außen | Netzlicht innen | Zusatz (Bildschirm-Raum, Ebene 11) |
+|---|---|---|---|---|
+| 1 Abend | 1–10 | × 1,0 | × 1,0 | – (wie Kampagne) |
+| 2 Nacht | 11–20 | × 1,35 | × 1,25 | Rand-Vignette `#000000` @ 0,12, 100 px |
+| 3 Tiefe Nacht | 21–30 | × 1,6, höchstens @ 0,60 | × 1,4 | Vignette @ 0,18, 120 px; I3-Scheine bis @ 0,34 statt 0,30 |
+| 4 Morgengrauen | 31–40 | × 0,75 | × 0,85 | Band am oberen Bildrand, 25 % der Höhe: I und III `#e8a08a` @ 0,07 → 0, II `#f4d9b0` @ 0,06 → 0 |
+Ab Welle 41 beginnt der Kreis neu bei Schicht 1 („Tag 2“). Wetter: Morgengrauen = Dunst und Nebel aus B × 1,5 (Grenzen aus B bleiben); Tiefe Nacht in III = 70 Flocken (Grenze 80).
+- **Wechsel:** wenn das Meilenstein-Fenster schließt. Die Faktoren gleiten in 6 s (ease-in-out). Dazu einmal ein Chip unter der Wellen-Leiste: Phasen-Zeichen + „Schicht 3 · Tiefe Nacht“, 13 px `#f1ede4`, 2,5 s, dann ausblenden. Kein Effekt auf der Karte.
+- **Grenze (Lesbarkeit):** Boden außen nie unter L* 5. Pfad und Tore außen weiter nur mit halbem Abdunkeln (B) – Gegner sieht man immer kommen. Gegner, Güter, Tor-Schilder, Warnungen bekommen nie einen Faktor (A1-Leiter bleibt). Netz-Ansicht an: Faktor 1,0.
+
+**J1.2 Zeichen und Ende-Bildschirm:**
+- **Phasen-Zeichen** 16 px Messing `#d4a24c` in der Wellen-Leiste hinter „Endlos“: Abend = Halbkreis auf Linie · Nacht = Sichel · Tiefe Nacht = Ring 2 px mit Punkt Ø 3 px · Morgengrauen = Halbkreis mit 3 Strahlen. Tap auf die Leiste: Zeile „Schicht 3 · Tiefe Nacht · Wechsel nach Welle 30“.
+- **Ende-Bildschirm Endlos** (H3.1-Bühne): Bild bleibt das Menübild des Kapitels, Filter je erreichter Schicht: Abend keiner · Nacht `brightness(0.75) saturate(0.85)` · Tiefe Nacht `brightness(0.6) saturate(0.7)` · Morgengrauen `brightness(0.95) sepia(0.15)`. Unter dem Titel „Endlos bis Welle 34“ das Phasen-Zeichen 20 px + „Tiefe Nacht erreicht“. Keine neuen Bilder.
+
+**J2 Meisterstück** (ergänzt D1/D2, Ebene 6 und 7; Werte in `THEME.socket.master`):
+- **Messing-Waffe:** Alle Stahl- und Eisenteile der Waffe (`#5b6068`, `#b8bcc4`, Stahlplatte) werden Messing `#d4a24c` mit 1 px Kantenlicht `#ffd36b` @ 0,6 oben links. Kupfer bleibt Kupfer. Was schon Messing war (Bogen, Kugel), wird Hellmessing `#ffd36b`. Das ist das Merkmal auf den ersten Blick: **nur das Meisterstück hat eine goldene Waffe.**
+- **Kranz:** Ring wie heute (`#f2c14e`), aber 0,06 Felder breit, Ø 1,02, dazu 8 Spitzen statt 4 (je 0,08 lang, 0,045 breit). Liegt unter der Waffe, über dem Zahnkranz.
+- **Schein (nur mit Munition):** Ebene 6, Ø 1,3 Felder `#ffd36b` @ 0,10, vorgerendert, kein Puls. **Ohne Munition:** Schein aus, Kranz @ 0,5, Waffe Messing ohne Kantenlicht – das hungrige Meisterstück sieht matt aus (Munition × 2 wird sichtbar).
+- **Kauf-Moment:** F4 Stufe III, dazu Ring `#f2c14e` Ø 0,6 → 1,4 Felder, 500 ms, @ 0,6 → 0, und 8 Funken `#ffd36b`. Einmal.
+- **Grenze:** Überlappende Scheine addieren sich höchstens bis @ 0,18. Unter Zoom 0,7 kein Schein; Kranz und Messing-Waffe bleiben. Keine Waffe ragt über 0,50 Felder (D2).
+
+**J3 Tagesbefehl (Codex-Spur, `daily-ui.js`)** – nur das Fenster, nicht die Karte: Karte als Telegramm auf Papier `#f1ede4`, Text `#1a1f1c`, oben rechts ein Stempel-Kreis 56 px `#e5604f` @ 0,85 mit dem Datum, die Modifikatoren als Messing-Medaillons 40 px in einer Reihe. Die Karte selbst bleibt im Biom-Licht der Kampagne. (Vorschlag in `CO_CEO.md`.)
+
+**Prüfung J:** `tests/shot-master.mjs` bei Zoom 1 in Graustufen: Ein Tester zeigt das Meisterstück unter 20 Türmen in < 1 s. Zwei Screenshots derselben Karte bei Endlos-Welle 5 und 25 nebeneinander: Ein Tester sagt ohne Text, welches „später“ ist. Alle Werte in der A2-Leiter.
+**Reihenfolge für den Lead:** J1.1 Licht + Wechsel → J1.2 Zeichen und Ende-Bildschirm → J2. Je Schritt ein Screenshot.
+
+### K. Werk-Zustände: Vorrang und Frost (Art, 06.12., 07:40)
+
+Befund v0.190.1 (Frostsee W7, Zoom 1, `tests/shot-steer.mjs`; QA 06.12.): Der ★ für Werk-Vorrang ist ≈ 12 px an der Werk-Ecke, neben dem Güter-Zeichen – man sucht ihn. Die Schmelze im Frost braucht 2,5-mal so lange, sieht aber aus wie jede Schmelze; den Grund findet man nur im Panel.
+**Ziel:** Vorrang und Frost sind Zustände **am Gebäude**, lesbar ohne Panel. Gilt, sobald die Probe „Frost + Werk-Vorrang“ ein Ja hat. Werte in `THEME.factory.prio` und `THEME.factory.frost`.
+
+**K1 ★ Vorrang** (Ebene 7, über dem Gebäude):
+- **Abzeichen:** Scheibe Ø 0,38 Felder (≥ 18 px bei Zoom 1) `#161b18`, Rand 1,5 px `#ffd36b`, darin 5-zackiger Stern Ø 0,24 `#ffd36b`. Mitte bei (−0,36 | −0,36) ab Gebäudemitte (obere linke Ecke; oben rechts bleibt der Status-Chip aus I1). Der ★ steht für Vorrang wie der Knopf im Panel; an Türmen gibt es keinen ★ (D4).
+- **Rahmen:** 2 px `#ffd36b` @ 0,55 um den Hallenkörper, 0,04 Felder Abstand, Radius 0,08. Statisch.
+- **Umschalten:** Abzeichen und Rahmen Skala 0,7 → 1,1 → 1,0 (250 ms). Dazu ein Lichtpunkt Ø 0,16 `#ffd36b` @ 0,8, der einmal den Weg vom Lieferanten (z. B. Schmelze) zum Werk fährt (0,8 s, auf der Weg-Linie aus C1). Das Werk, das den Vorrang verliert: Abzeichen schrumpft in 200 ms weg, seine Kettenfarbe sinkt nach I2 auf @ 0,45, solange es wartet.
+- **Grenze:** kein Puls in Schleife; höchstens 1 Lichtpunkt gleichzeitig. Unter Zoom 0,7 nur der Rahmen.
+
+**K2 Frost an der Schmelze** (nur wo die Karte die Frost-Regel hat; Ebene 7, im Gebäude-Vorrender je Biom + Frost):
+- **Reif:** auf jedem der 3 Sheddach-Zähne oben eine Kappe 0,035 Felder `#dfe6ee` @ 0,6; an der Hallen-Unterkante ein Schneeband 0,05 `#dfe6ee` @ 0,35; an der Vorderkante 3 Eiszapfen (Dreiecke 0,05 breit, 0,08 lang, `#c9d3dc` @ 0,55).
+- **Takt:** Das „Licht im Takt“ (C3) läuft 2,5-mal langsamer (aus dem Rezept, nicht fest). Rauch: Abstand der Wölkchen × 2,5, Steiggeschwindigkeit × 0,6 – der Rauch steht träge über dem Schornstein. So sieht man „langsam“, ohne zu lesen.
+- **Grenze:** Reif ist statisch (keine Teilchen) und deckt höchstens 30 % einer Zahn-Fläche (die Kettenfarbe I2 bleibt lesbar).
+
+**Prüfung K:** Frostsee W8, Zoom 1: Ein Tester zeigt in < 1 s das Werk mit Vorrang und sagt ohne Panel, welche Schmelze im Frost steht.
+**Reihenfolge für den Lead:** K1 → K2. Ein Screenshot Frostsee W8.
 
 ## Palette (`src/theme.js`)
 
