@@ -88,3 +88,23 @@ test('learn: the frost card opens with the first flak works (DE and EN text)', (
   const s = playBot(FLAK_F_NOSTEER, { ...OPTS, untilWave: 7 });
   assert.ok(s.learned?.frost, 'open once the flak works stands');
 });
+
+test('defeat (QA 06.12., Frostsee W10): empty flak without ★ names the flak works and the Vorrang, no „Baue Flak“', async () => {
+  const { breachReport } = await import('../src/sim/breach.js');
+  const { summarize, endTips } = await import('../src/sim/stats.js');
+  const s = playBot(FLAK_F_NOSTEER, OPTS);
+  assert.equal(s.phase, 'lost');
+  const r = breachReport(s);
+  assert.equal(r.reason, 'ammo', r.text);
+  assert.equal(r.icon, 'flakworks');
+  assert.equal(r.title, 'Durchbruch: Flakwerk ohne Eisen');
+  assert.match(r.text, /Flak waren in Welle \d+ leer\. Das Flakwerk bekam zu wenig Eisen, denn die Gießerei ist vorher dran\./);
+  assert.match(r.text, /Tippe vor Luft-Wellen das Flakwerk an und gib ihm ★ Vorrang\./);
+  assert.doesNotMatch(r.text, /hatten Munition/);
+  const flak = s.buildings.filter((b) => b.type === 'flak').map((b) => b.id);
+  assert.ok(r.empty.every((id) => flak.includes(id)), 'the map marks the empty flak');
+  assert.deepEqual(endTips(summarize(s), r), [], 'no second tip „Baue Flak“');
+  // With ★ on the flak works the Vorrang is no longer the reason.
+  of(s, 'flakworks').prio = true;
+  assert.equal(breachReport(s).steer, undefined);
+});

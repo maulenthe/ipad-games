@@ -2,16 +2,17 @@
 // Pure: reads the state, changes nothing. main.js / render.js show the result after a defeat:
 // the gate with a red label, towers without ammo with a red ring, the last gap before the gate as a red stretch.
 import { CONFIG } from '../config.js';
-import { t, low } from '../i18n.js';
+import { t, low, LANG } from '../i18n.js';
 import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, towerRange } from './towers.js';
 import { buildCost } from './talents.js';
 import { modMul } from './modifiers.js';
-import { ensureStats } from './stats.js';
+import { ensureStats, topLeak } from './stats.js';
 import { towerRoom, crossbowRoom, buildLimit } from './challenge.js';
 import { missingLink, linkAdvice, ammoBalance, fixAdvice } from './supply.js';
 import { checkPlacement } from './buildings.js';
+import { steerOf } from './steer.js';
 
 const B = CONFIG.breach;
 
@@ -281,6 +282,53 @@ export function depotStep(state, gaps) {
 }
 
 /**
+ * QA 2026-12-06 (Frostsee W10): the air-only towers (flak) stood empty and flyers cost the most lives. 3 dry flak
+ * among many full crossbows stay under emptyShare of all towers, but they are the air front. Ids or [].
+ */
+export function airDry(state, dried) {
+  const air = state.buildings.filter((b) => def(b.type).tower?.air);
+  const leak = topLeak(ensureStats(state));
+  if (!air.length || !leak || !CONFIG.enemies[leak.type]?.air) return [];
+  const dry = air.filter((b) => b.status === 'offline' || dried.has(b.id)).map((b) => b.id);
+  return dry.length / air.length >= B.emptyShare ? dry : [];
+}
+
+/**
+ * QA 2026-12-06 (Frostsee, Probe Werk-Vorrang): the chain of `good` stands, but every maker of it shares an input
+ * with a factory that is served first (no ★ Vorrang). Returns { maker, taker, input } (building types, good) or null.
+ */
+export function steerStarve(state, good) {
+  const makers = state.buildings.filter((b) => def(b.type).recipe?.out?.[good] && b.status !== 'offline');
+  if (!makers.length) return null;
+  let hit = null;
+  for (const b of makers) {
+    const s = steerOf(state, b);
+    if (!s || s.prio || !s.taker) return null;
+    hit ??= { maker: b.type, taker: s.taker.type, input: s.taker.good };
+  }
+  return hit;
+}
+
+/** A building with its definite article and pronoun: de „das Flakwerk“/„ihm“ (CONFIG.missingLink.neuter) or „die Gießerei“/„ihr“, en „the flak works“/„it“. */
+function named(type) {
+  const name = low(def(type).name);
+  if (LANG === 'en') return { the: `the ${name}`, it: 'it' };
+  const neuter = CONFIG.missingLink.neuter.includes(type);
+  return { the: `${neuter ? 'das' : 'die'} ${name}`, it: neuter ? 'ihm' : 'ihr' };
+}
+
+/** The defeat text of steerStarve: title and text with the Vorrang step. */
+export function steerText(state, st, head, airOnly) {
+  const m = named(st.maker);
+  const good = low(CONFIG.goods[st.input]?.name ?? st.input);
+  const vals = { Maker: m.the[0].toUpperCase() + m.the.slice(1), maker: m.the, it: m.it, taker: named(st.taker).the, good };
+  const why = t('{Maker} bekam zu wenig {good}, denn {taker} ist vorher dran.', vals);
+  const act = airOnly ? t('Tippe vor Luft-Wellen {maker} an und gib {it} ★ Vorrang.', vals)
+    : t('Tippe {maker} an und gib {it} ★ Vorrang.', vals);
+  return { title: t('Durchbruch: {maker} ohne {good}', { maker: def(st.maker).name, good }), text: `${head} ${why} ${act}` };
+}
+
+/**
  * Clean-Pass (QA 2026-12-03): „Zu wenig Bolzen: +6 Sägewerke (…).“ → „Baue +6 Sägewerke (…).“,
  * „Zu wenig Bolzen: baue ein Sägewerk.“ → „Baue ein Sägewerk.“ (the box title already names the good).
  */
@@ -319,9 +367,13 @@ export function breachReport(state, needs = null) {
     return { ...base, reason: 'none', title: t('Durchbruch: kein Turm'), text: t('Kein Turm stand am Pfad. Baue Armbrüste direkt am Pfad.') };
   }
   // QA 2026-12-02: no tower stood empty → the supply is not the reason, even with a low ready share.
-  if (empty.length && (supply < B.supplyLow || empty.length / towers.length >= B.emptyShare)) {
+  // QA 2026-12-06 (Frostsee): dry flak against flyers blames the supply too, even with full crossbows.
+  const airEmpty = airDry(state, dried);
+  const supplyCase = empty.length && (supply < B.supplyLow || empty.length / towers.length >= B.emptyShare);
+  if (supplyCase || airEmpty.length) {
+    if (!supplyCase) base.empty = airEmpty; // the map marks the dry flak
     // QA 2026-11-30: name the one missing building and the one action (icon = that building).
-    const g = supplyGap(state, empty);
+    const g = supplyGap(state, supplyCase ? empty : airEmpty);
     const goodName = g ? CONFIG.goods[g.good]?.name ?? g.good : '';
     const good = low(goodName); // English: the good in lower case inside the sentence
     const towersName = g ? B.plural[g.tower] ?? def(g.tower).name : '';
@@ -341,11 +393,20 @@ export function breachReport(state, needs = null) {
         text: t('Deine {towers} hatten keine {good}. {text}', { towers: towersName, good, text: adv.text }),
       };
     }
+    const dryN = supplyCase ? empty.length : airEmpty.length;
+    const dryOf = supplyCase ? towers.length : state.buildings.filter((b) => def(b.type).tower?.air).length;
+    const dryVals = { n: dryN, of: dryOf, wave: state.wave };
+    // QA 2026-12-06 (Frostsee): the chain stands, but another factory takes the shared good first → ★ Vorrang.
+    const st = g ? steerStarve(state, g.good) : null;
+    if (st) {
+      const head = t('{n} von {of} {towers} waren in Welle {wave} leer.', { ...dryVals, towers: towersName });
+      const txt = steerText(state, st, head, !!def(g.tower).tower?.air);
+      return { ...base, reason: 'ammo', icon: st.maker, steer: st, ...txt };
+    }
     // QA 2026-12-02 (Kohlental W7): the same measured step as the wave report and the preview (fixAdvice),
     // one action instead of „Werkstätten oder ein Depot“. The chain makes enough → the way is too long.
     const bal = g ? ammoBalance(state, g.tower, needs) : null;
     const fix = bal && bal.need > bal.made ? fixAdvice(state, g.good, bal.made, bal.need) : null;
-    const dryVals = { n: empty.length, of: towers.length, wave: state.wave };
     const head = state.wave > 0 ? t('{n} von {of} Türmen waren in Welle {wave} zeitweise leer.', dryVals)
       : t('{n} von {of} Türmen waren zeitweise leer.', dryVals);
     if (fix) {

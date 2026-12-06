@@ -112,3 +112,10 @@ test('QA 2026-12-04: empty forests on Ausgeschöpft → English whole sentences,
   assert.match(r.text, /^The forests at your network are empty\. .*Tear down the empty works/);
   english(r);
 });
+
+test('English: the Vorrang defeat (QA 06.12., Frostsee) has no German words', async () => {
+  const { steerText } = await import('../src/sim/breach.js');
+  const r = steerText(camp('frostsee'), { maker: 'flakworks', taker: 'foundry', input: 'iron' }, 'Head.', true);
+  english({ title: r.title, text: r.text.replace('Head. ', '') });
+  assert.match(r.text, /the flak works got too little iron: the foundry comes first\. Before air waves, tap the flak works and give it ★ priority\./i);
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.190.1 – 2026-12-06 · Frostsee: Die Niederlage nennt den Vorrang
+- **Die Niederlage nennt jetzt die echte Ursache.** Bisher stand nach einer Niederlage auf dem Frostsee oft „Deine Türme hatten Munition“ und „Baue Flak“, obwohl alle Flak leer war. Jetzt steht dort: „Durchbruch: Flakwerk ohne Eisen. 2 von 2 Flak waren in Welle 10 leer. Das Flakwerk bekam zu wenig Eisen, denn die Gießerei ist vorher dran. Tippe vor Luft-Wellen das Flakwerk an und gib ihm ★ Vorrang.“
+- Leere Flak zählt jetzt auch dann, wenn die Armbrüste voll waren und Flieger die meisten Leben gekostet haben. Die Karte markiert dann die leere Flak. Der zweite Tipp „Baue Flak“ entfällt.
+
 ## v0.190.0 – 2026-12-06 · Polarnacht: Saboteure im Finale
 - **Das Finale prüft jetzt auch das Netz.** Auf der Polarnacht kommen ab Welle 9 Saboteure – direkt nach dem Eisbruch. Der Vorposten liegt zwischen zwei Gassen. Jede Kette zu ihm kreuzt den Südpfad. Ein Saboteur kappt die erste Verbindung über den Pfad für 50 s.
 - **Die Antwort: zwei Wege über den Südpfad.** Verbinde das Eis-Depot und das Brücken-Depot am Ufer (zwei Depots). Ist ein Weg gekappt, trägt der andere, und die Mörser im Süden bleiben voll.
