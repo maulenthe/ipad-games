@@ -9,6 +9,8 @@ import { playBot } from './helpers.js';
 const [mapId, mod, botName, out, lang = 'de', difficulty = 'normal'] = process.argv.slice(2);
 const orders = mod === '-' ? [] : (await import(new URL(mod, import.meta.url)))[botName];
 const s = playBot(orders, { mapId, rules: 'campaign', spend: true, difficulty });
+// SHOT_ENDLESS=1 (QA 06.12., Säule 7): the won match lost later in the endless – milestones and Dauerforschung chosen.
+if (process.env.SHOT_ENDLESS) Object.assign(s, { endless: true, phase: 'lost', lives: 0, wave: s.wave + 13, milestones: ['fieldHospital', 'warBonds'], techLevel: { gunnery: 2, output: 1 } });
 const save = serialize(s);
 
 let pw;

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.199.0 – 2026-12-06 · Das Endlos-Ende zeigt deinen Weg
+- **Das Endfenster im Endlos nennt jetzt deine Meilensteine**, mit Zeichen: zum Beispiel „♥ Feldlazarett · ● Kriegsanleihe“. Ohne Wahl steht dort „keine“.
+- **Darunter steht deine Dauerforschung mit Stufe:** zum Beispiel „Turmschaden Stufe 2 · Förderung Stufe 1“.
+- So siehst du nach der Partie, womit du so weit gekommen bist, und kannst beim nächsten Mal anders wählen.
+
 ## v0.198.0 – 2026-12-06 · Du siehst, was die Säure öffnet (Probe Salzküste)
 - **Am geätzten Panzerkäfer steht jetzt ein grünes Schild „−3“.** Es zeigt: Dieser Gegner hat 3 Panzerung weniger, solange die Säure wirkt. Jeder Turm trifft ihn jetzt härter.
 - **Das Endfenster zählt die Arbeit der Säure:** „Säure öffnete 38 Panzer (−3) · +475 Schaden der anderen Türme · 38 davon besiegt“. Diese Käfer fielen bisher nur der Armbrust zu.

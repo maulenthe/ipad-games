@@ -151,6 +151,7 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Durchschlag** | Pierce | Ein Treffer ignoriert so viel Panzerung. | Panzerbrechend (im Spieltext) |
 | **Meisterstufe** | Master level | Forschung in Feuerkraft. Erlaubt Stufe 3 bei Türmen. Nur in Klassisch. | Elite |
 | **Meilenstein** | Milestone | Nur im Endlos: nach jeder 10. Endlos-Welle wählst du 1 von 3 Vorteilen. Jeder hat seinen Preis (z. B. Raubbau: Rohstoffe schneller, Depots teurer). | Perk, Bonus-Karte |
+| **Dauerforschung** | Deep research | Nur im Endlos: Förderung, Umschlag und Turmschaden lassen sich immer wieder erforschen. Jede Stufe +10 %, jede Stufe teurer. | Wiederholforschung |
 | **Raubbau** | Strip mining | Meilenstein im Endlos: Rohstoffe 25 % schneller, Depots 40 % teurer. Nicht verwechseln mit der Forschung „Akkord“ (Fabriken schneller). | Akkord (das ist die Forschung) |
 | **Meisterstück** | Masterpiece | Nur im Endlos: Stufe IV der Ausbaulinie, die auf Stufe 3 steht, ab Endlos-Welle 3. Schaden ×2,2, jeder Schuss braucht doppelte Munition. Zeichen: goldener Ring mit 4 Spitzen um den Sockel, im Baum ein Stern. Im Endlos braucht Stufe 3 die Forschung „Meisterstufe“ nur, wo die Karte sie anbietet. | Meisterstufe (das ist die Forschung), Elite |
 | **abreißen / Abriss** | demolish / Demolish | Gebäude entfernen. Gibt 70 % des eingesetzten Golds zurück. | verkaufen, löschen |

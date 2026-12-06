@@ -2759,6 +2759,16 @@ export function createUI(root, handlers) {
       pic, el('b', {}, t('Weiter: {name} ›', { name: n.name })));
   }
 
+  /** QA 06.12. (Säule 7): Endlos II in the end screen – milestones (or „keine“) and Dauerforschung levels. */
+  function endlessLines(run) {
+    if (!run) return [];
+    const ms = run.milestones.length ? run.milestones.map((x) => `${x.icon} ${x.name}`).join(' · ') : t('keine');
+    const rows = [el('div', { class: 'line' }, el('span', {}, t('Meilensteine')), el('b', {}, ms))];
+    if (run.deep.length) rows.push(el('div', { class: 'line' }, el('span', {}, t('Dauerforschung')),
+      el('b', {}, run.deep.map((x) => t('{name} Stufe {n}', { name: x.name, n: x.level })).join(' · '))));
+    return rows;
+  }
+
   function openEnd(m, opts) {
     const tile = (label, value, sub = '', none = false) => el('div', { class: `end-tile${none ? ' none' : ''}` }, el('b', {}, value), el('span', {}, label),
       sub ? el('span', { class: 'sub' }, sub) : '');
@@ -2880,6 +2890,7 @@ export function createUI(root, handlers) {
           el('h3', {}, t('Gold ausgegeben: {n}', { n: fmt(m.spentTotal) })), spendBar, spendLegend,
           el('div', { class: 'line' }, el('span', {}, t('Gold verdient (davon Rufbonus)')), el('b', {}, `${fmt(m.earned)} (${fmt(m.earlyGold)})`)),
           el('div', { class: 'line' }, el('span', {}, t('Forschung')), el('b', {}, t('{n} erforscht · {fp} FP', { n: m.researched, fp: fmt(m.fpMade) }))),
+          ...endlessLines(m.endlessRun),
           // QA 2026-12-02: an empty „Hergestellt“ says so instead of standing empty.
           el('h3', {}, t('Hergestellt')), m.goods.length ? goods : el('p', { class: 'muted' }, CONFIG.stats.noGoodsText))),
       // Clean-Pass (Art 2026-12-03): every button one line and the same height. Map and difficulty stand in the head,

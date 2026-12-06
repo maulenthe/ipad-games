@@ -407,10 +407,21 @@ export function summarize(state) {
     tip,
     tip2,
     tipKind,
+    // QA 06.12. (Säule 7): the endless end screen names Endlos II – chosen milestones and Dauerforschung levels.
+    endlessRun: state.endless ? endlessRun(state) : null,
     // QA 06.12.: on a map with `acidEtch` the end screen names what the acid opened (null without an etched enemy).
     etch: CONFIG.maps[state.mapId]?.acidEtch && s.etch.foes > 0
       ? { foes: s.etch.foes, dmg: Math.round(s.etch.dmg), kills: s.etch.kills, armor: CONFIG.combat.etchArmor } : null,
   };
+}
+
+/** { milestones: [{ id, icon, name }], deep: [{ id, name, level }] } of an endless run (deep = Dauerforschung > 0). */
+export function endlessRun(state) {
+  const pool = CONFIG.milestones.pool;
+  const milestones = (state.milestones ?? []).filter((id) => pool[id]).map((id) => ({ id, icon: pool[id].icon, name: pool[id].name }));
+  const deep = Object.entries(state.techLevel ?? {}).filter(([id, n]) => n > 0 && CONFIG.tech.nodes[id])
+    .map(([id, level]) => ({ id, name: CONFIG.tech.nodes[id].name, level }));
+  return { milestones, deep };
 }
 
 /**
