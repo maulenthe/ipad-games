@@ -1,5 +1,6 @@
 import { chainsOf } from './hallview.js';
-import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder } from './sim/daily.js';
+import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget } from './sim/daily.js';
+import { linkCode } from './daily-ui.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
 import { coneEffect } from './sim/corrosion.js';
 // Wiring: state <-> loop <-> input <-> render <-> UI <-> save.
@@ -420,6 +421,16 @@ function showcaseFrame(t) {
 /** Map names for the campaign cards: who unlocks whom. */
 function mapName(id) { return CONFIG.maps[id]?.name ?? id; }
 
+/** Today's daily order for this campaign progress (a locked map falls back to the first map). */
+function todayOrder() { return dailyOrder(new Date(), campaignOrder().filter((id) => isMapUnlocked(meta.stars, meta.best, id))); }
+/** The own best result of this order (recordDaily keeps the best per date), or null. */
+function ownToday(order) { return (meta.dailyHistory ?? []).find((h) => h.date === order.date && h.mapId === order.mapId) ?? null; }
+/** Säule 6: the board of this order and the rival to beat (telegram, end window). */
+function dailyBoardView(order) {
+  const board = dailyBoard(order, ownToday(order), meta.dailyRivals ?? []);
+  return { board, target: dailyTarget(board) };
+}
+
 /** Result word of a finished match for the main menu. */
 function lastResult() {
   if (state.endless) return t('Endlos');
@@ -480,10 +491,26 @@ const ui = createUI(document.getElementById('ui'), {
     return { order, remaining: secondsToNextOrder(now), streak: dailyStreak(history, now) || dailyStreak(history, now.getTime() - CONFIG.daily.dayMs), result: history.at(-1) ?? null,
       running: !isOver(state) && (state.wave > 0 || state.buildings.length > 1),
       // SLC-003: what a victory of today's order brings (ART J3 telegram line)
-      points: scorePreview(waveCount({ rules: 'campaign', mapId: order.mapId }), level(order.difficulty).lives, order.modifiers) };
+      points: scorePreview(waveCount({ rules: 'campaign', mapId: order.mapId }), level(order.difficulty).lives, order.modifiers),
+      ...dailyBoardView(order) };
+  },
+  /** Säule 6: a rival's message or code → comparison; a code of today's order goes on the board. */
+  checkRival(text, name) {
+    const theirs = findCodes(text)[0];
+    if (!theirs) return { error: t('Kein gültiger Code gefunden. Kopiere die ganze Nachricht noch einmal.') };
+    const order = todayOrder();
+    const mine = ownToday(order);
+    if (mine && ['points', 'wave', 'lives', 'stars'].every((k) => mine[k] === theirs[k]) && cleanName(name) === '') {
+      return { error: t('Das ist dein eigenes Ergebnis. Setze die Nachricht eines Mitspielers ein.') };
+    }
+    const count = (meta.dailyRivals ?? []).filter((r) => orderFit(order, r) === 'ok').length;
+    const who = cleanName(name) || t('Mitspieler {n}', { n: count + 1 });
+    const cmp = compareDaily(order, mine, theirs);
+    if (cmp.fit === 'ok') { meta.dailyRivals = addRival(meta.dailyRivals ?? [], order, theirs, who); saver.saveMeta(meta); }
+    return { cmp, theirs, name: who, mapName: mapName(theirs.mapId) };
   },
   onDaily() {
-    const order = dailyOrder(new Date(), campaignOrder().filter(id => isMapUnlocked(meta.stars, meta.best, id)));
+    const order = todayOrder();
     newGame(false, order.mapId, order.difficulty, order.modifiers, order);
   },
   maps: () => campaignOrder().map((id, i, order) => ({
@@ -2707,6 +2734,12 @@ function updateRecord() {
   return r.badge;
 }
 
+/** Säule 6: { rank, n } of the own best on the board of this order, null without rivals. */
+function dailyRank(order) {
+  const { board } = dailyBoardView(order);
+  return board.rivals && board.me ? { rank: board.me.rank, n: board.rows.length } : null;
+}
+
 /** End screen model; QA 2026-12-02: with the red stretch outside the network the gold line keeps one depot back. */
 function endSummary() {
   const m = summarize(state);
@@ -2728,6 +2761,7 @@ function openEndScreen() {
     shift: shiftOf(state), // ART J1.2: the endless end picture darkens to the shift reached
     slots: lostSlots(), // ART H3.1: after a defeat the empty star slots show which stars the map has
     daily: state.daily && !state.endless ? dailyResult(state, endStars?.gained ?? 0) : null,
+    dailyRank: state.daily && !state.endless ? dailyRank(state.daily) : null, // Säule 6: place on today's board
     score: scoreView(), // SLC-003: points and the record of the points
     unlocked: endStars?.unlocked ?? [],
     breach: breachView(),
@@ -2886,6 +2920,15 @@ loop.start();
 
 // SL-020: the game always starts in the main menu (a probe link closes it again).
 openTitle();
+// Säule 6: a shared result link (…/#tb=<code>) opens the check over the main menu; the hash goes away (a reload does not ask again).
+function openSharedCode() {
+  if (!location.hash.startsWith(`#${CONFIG.daily.hashKey}=`)) return;
+  const code = linkCode(location.hash);
+  history.replaceState(null, '', location.pathname + location.search);
+  if (code) ui.openDailyCheck(code);
+}
+openSharedCode();
+window.addEventListener('hashchange', openSharedCode);
 {
   const url = new URL(location.href);
   const probe = url.searchParams.get(CONFIG.settings.probeParam);

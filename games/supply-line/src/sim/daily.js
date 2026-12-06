@@ -95,3 +95,87 @@ export function dailyResult(state, stars) {
     points: scoreOf(state), stars, series,
   };
 }
+
+// --- Board (Säule 6 „Ergebnis teilbar, ohne Server“): codes of other players, compared on this device -------------
+
+const CODE_RE = /\d{4}-\d{2}-\d{2}\.[a-z0-9-]+\.\d+\.\d+\.\d+\.\d\.[0-9a-z]+/gi;
+
+/** All valid result codes in a pasted text (a whole message or a link with #tb=…), each once, in text order. */
+export function findCodes(text) {
+  if (typeof text !== 'string') return [];
+  const seen = new Set();
+  const out = [];
+  for (const [code] of text.matchAll(CODE_RE)) {
+    const result = verifyResult(code);
+    if (!result || seen.has(code)) continue;
+    seen.add(code);
+    out.push(result);
+  }
+  return out;
+}
+
+/** A name the board can show: no control signs, trimmed, at most CONFIG.daily.nameMax signs (empty = no name). */
+export function cleanName(name) {
+  return String(name ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, CONFIG.daily.nameMax);
+}
+
+/** Does a result belong to this order? 'ok', 'day' (another date) or 'map' (same date, another map: other campaign progress). */
+export function orderFit(order, result) {
+  if (result.date !== order.date) return 'day';
+  return result.mapId === order.mapId ? 'ok' : 'map';
+}
+
+/**
+ * Adds a rival's result to the board of this order. Only results of this order stay (older days drop out);
+ * the same name or the same result replaces the old line; at most CONFIG.daily.rivalsMax lines (the weakest drops).
+ */
+export function addRival(rivals = [], order, result, name) {
+  if (orderFit(order, result) !== 'ok') return rivals.filter((r) => orderFit(order, r) === 'ok');
+  const entry = { date: result.date, mapId: result.mapId, wave: result.wave, lives: result.lives, points: result.points, stars: result.stars, name: cleanName(name) };
+  const same = (r) => (entry.name && r.name.toLowerCase() === entry.name.toLowerCase())
+    || (r.points === entry.points && r.wave === entry.wave && r.lives === entry.lives && r.stars === entry.stars);
+  const kept = rivals.filter((r) => orderFit(order, r) === 'ok' && !same(r));
+  return rankRows([...kept, entry]).slice(0, CONFIG.daily.rivalsMax);
+}
+
+/** Highest points first, then lives, then wave; the order of entry decides a full tie. */
+function rankRows(rows) {
+  return rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => b.points - a.points || b.lives - a.lives || b.wave - a.wave || i - j).map(([r]) => r);
+}
+
+/**
+ * Today's board: own best (if any) and the rivals of this order, ranked. Rows { name, points, wave, lives, stars, me, rank };
+ * equal points, lives and wave share a rank. me: the own row (null without own result).
+ */
+export function dailyBoard(order, mine, rivals = []) {
+  const own = mine && orderFit(order, mine) === 'ok' ? [{ ...mine, name: '', me: true }] : [];
+  const rows = rankRows([...own, ...rivals.filter((r) => orderFit(order, r) === 'ok').map((r) => ({ ...r, me: false }))]);
+  let rank = 0;
+  rows.forEach((r, i) => {
+    const prev = rows[i - 1];
+    rank = prev && prev.points === r.points && prev.lives === r.lives && prev.wave === r.wave ? rank : i + 1;
+    r.rank = rank;
+  });
+  return { rows, me: rows.find((r) => r.me) ?? null, rivals: rows.filter((r) => !r.me).length };
+}
+
+/**
+ * Own result against a rival's result of the same order. lead: own points − rival points (null without own result).
+ * rows: points, wave, lives, stars with { key, me, them, better: 'me' | 'them' | null }.
+ */
+export function compareDaily(order, mine, theirs) {
+  const own = mine && orderFit(order, mine) === 'ok' ? mine : null;
+  const rows = ['points', 'wave', 'lives', 'stars'].map((key) => {
+    const me = own ? own[key] : null;
+    const them = theirs[key];
+    return { key, me, them, better: me === null || me === them ? null : me > them ? 'me' : 'them' };
+  });
+  return { fit: orderFit(order, theirs), lead: own ? own.points - theirs.points : null, rows };
+}
+
+/** The best rival the player has not beaten yet (the target line of the telegram), or null. */
+export function dailyTarget(board) {
+  const top = board.rows.find((r) => !r.me);
+  if (!top) return null;
+  return !board.me || board.me.rank > top.rank ? top : null;
+}

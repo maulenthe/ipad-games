@@ -1,5 +1,5 @@
 import { encodeResult } from './sim/daily.js';
-import { dailyPanel } from './daily-ui.js';
+import { dailyPanel, shareText, checkPanel, comparePanel } from './daily-ui.js';
 import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
@@ -2086,9 +2086,8 @@ export function createUI(root, handlers) {
   };
 
   async function copyDaily(result, code, back) {
-    const summary = t('Tagesbefehl {date} · {map} · Welle {wave} · {lives} Leben · {points} Punkte',
-      { ...result, map: CONFIG.maps[result.mapId].name });
-    const text = `${summary}\n${result.series ?? ''}\n${code}`;
+    // Säule 6: the text ends with a link; it opens the check with this code in the game of the receiver.
+    const text = shareText(result, code, `${location.origin}${location.pathname}`);
     try { await navigator.clipboard.writeText(text); showToast(t('Kopiert')); }
     catch {
       const ta = el('textarea', { readonly: '', rows: 4 }); ta.value = text;
@@ -2110,7 +2109,7 @@ export function createUI(root, handlers) {
     const copy = (result, code) => copyDaily(result, code, openDaily);
     // ART J3: the modifiers as brass medallions with their own icons (the same as in the modifier window).
     const medal = (id) => { const row = modifierRows(CONFIG.modifiers).find((r) => r.id === id); return goodIcon(row?.icon, 24); };
-    openModal(...dailyPanel(el, model, start, closeModal, copy, medal));
+    openModal(...dailyPanel(el, model, start, closeModal, copy, medal, () => openDailyCheck('')));
     panelClass('daily');
     const clock = modal.querySelector('[data-daily-clock]');
     const timer = setInterval(() => {
@@ -2121,6 +2120,19 @@ export function createUI(root, handlers) {
         h: Math.floor(current.remaining / 3600), m: Math.floor(current.remaining % 3600 / 60), n: current.streak,
       });
     }, 1000);
+  }
+
+  /** Säule 6: paste a rival's message → comparison → board (telegram). text: prefilled (shared link). */
+  function openDailyCheck(text = '', name = '') {
+    const check = (value, who) => {
+      const view = handlers.checkRival(value, who);
+      if (view.error) return view.error;
+      openModal(...comparePanel(el, view, openDaily));
+      panelClass('daily-check');
+      return null;
+    };
+    openModal(...checkPanel(el, { text, name }, check, openDaily));
+    panelClass('daily-check');
   }
 
   function renderTitle() {
@@ -2909,6 +2921,8 @@ export function createUI(root, handlers) {
       ...(rewards?.unlocked ?? []).map((n) => el('span', { class: 'badge new' }, t('Neue Karte frei: {name}', { name: n }))),
       // CEO/QA 2026-12-04: after the first victory on Leicht the next map runs on Normal – the change in numbers.
       opts.next?.change ? later(el('span', { class: 'level-change' }, opts.next.change)) : null,
+      // Säule 6: the place of the own best on today's board (only with rivals).
+      opts.dailyRank ? el('span', { class: 'badge' }, t('Tafel heute: Platz {rank} von {n}', opts.dailyRank)) : null,
     ].filter(Boolean);
     const camp = extras.length ? el('div', { class: 'stage-extra' }, ...extras) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.
@@ -3097,6 +3111,7 @@ export function createUI(root, handlers) {
     openThaw,
     openTitle,
     closeTitle,
+    openDailyCheck,
     renderTitle,
     isTitleOpen: () => titleOpen,
     /** ART H2.5: the chapter picture covers the menu (the match need not be drawn behind it). */

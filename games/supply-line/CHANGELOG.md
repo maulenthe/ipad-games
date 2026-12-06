@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.204.0 – 2026-12-06 · Tagesbefehl: Tafel und Vergleich mit Mitspielern
+- **„Ergebnis kopieren“ schickt jetzt einen Link mit.** Tippt ein Mitspieler auf den Link, öffnet das Spiel die Prüfung mit deinem Code. Ein Server ist nicht nötig.
+- **Neuer Knopf „Ergebnis eines Mitspielers prüfen“ im Tagesbefehl:** Setze die ganze Nachricht ein, gib einen Namen ein (optional) und tippe „Prüfen“. Das Spiel prüft den Code und zeigt den Vergleich: Punkte, Welle, ♥ und ★ nebeneinander, der bessere Wert in Gold, darunter „Du liegst 80 Punkte vorn“ oder wer vorn liegt.
+- **Tafel heute auf dem Telegramm:** Alle geprüften Ergebnisse des heutigen Befehls stehen mit Platz, Welle, ♥ und Punkten auf dem Telegramm. Deine Zeile ist Messing. Bis zu 8 Mitspieler, am nächsten Tag beginnt eine neue Tafel.
+- **„Zu schlagen: Jonas mit 2.140 Punkten“:** Bist du nicht auf Platz 1, nennt das Telegramm das Ziel. Das Endfenster des Tagesbefehls zeigt deinen Platz auf der Tafel.
+- Ein Code von einem anderen Tag oder einer anderen Karte (anderer Kampagnen-Stand) kommt nicht auf die Tafel. Das Spiel sagt warum.
+
 ## v0.203.0 – 2026-12-06 · Das Tutorial zeigt mit der Lampe
 - **Der Fokus im Tutorial ist jetzt ein Sucher aus 4 Messing-Ecken mit warmem Licht** statt eines gestrichelten Kastens. Er atmet leicht und fährt beim nächsten Schritt zum neuen Ziel. Das Tor hat dieselben Ecken in Rot.
 - **Fortschritt als Signallampen:** Statt „TUTORIAL 1/10“ zeigt die Karte eine Reihe Lampen. Erledigte Schritte leuchten, der aktuelle Schritt hat einen Ring. Daneben steht „1 / 10“.

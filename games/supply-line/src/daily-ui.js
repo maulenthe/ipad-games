@@ -3,7 +3,7 @@
 // the modifiers as brass medallions in one row. Only the window; the map keeps its own light.
 import { t, LOCALE } from './i18n.js';
 import { CONFIG } from './config.js';
-import { encodeResult } from './sim/daily.js';
+import { encodeResult, verifyResult } from './sim/daily.js';
 
 /** „06 DEZ“ from „2026-12-06“ (UTC, the order's day). */
 export function stampDate(date) {
@@ -16,8 +16,8 @@ export function stampDate(date) {
  * model: { order, remaining, streak, result, running, points? { win, max, factor } }.
  * medal(id): optional node with the icon of a modifier (ui.js); without it the medallion shows the config sign.
  */
-export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null) {
-  const { order, remaining, streak, result, running, points } = model;
+export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onCheck = null) {
+  const { order, remaining, streak, result, running, points, board, target } = model;
   const hours = Math.floor(remaining / 3600);
   const minutes = Math.floor((remaining % 3600) / 60);
   const map = CONFIG.maps[order.mapId].name;
@@ -39,7 +39,11 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null) {
       el('span', { class: 'medal-score' }, `×${fact(CONFIG.modifiers[id].score)}`)))),
     // SLC-003: what a try brings – a victory with 1 life up to all lives, already with the factor.
     points ? el('p', { class: 'tg-line tg-points' }, t('Sieg bringt {a}–{b} Punkte · STOP', { a: num(points.win), b: num(points.max) })) : '',
-    today ? el('p', { class: 'tg-line tg-today' }, t('Dein Bestes heute: {points} Punkte', today)) : '',
+    // With rivals the board shows the own best (no number twice).
+    today && !board?.rivals ? el('p', { class: 'tg-line tg-today' }, t('Dein Bestes heute: {points} Punkte', { points: num(today.points) })) : '',
+    // Säule 6: the best rival not beaten yet – the reason to start (again).
+    target ? el('p', { class: 'tg-line tg-target' }, t('Zu schlagen: {name} mit {points} Punkten · STOP', { name: target.name, points: num(target.points) })) : '',
+    board?.rivals ? boardRows(el, board, num) : '',
     el('p', { class: 'tg-foot', 'data-daily-clock': '' }, t('Neuer Befehl in {h} Std. {m} Min. · Serie: {n} Tage', { h: hours, m: minutes, n: streak })),
     today ? '' : el('p', { class: 'tg-foot' }, info));
   const nodes = [
@@ -48,6 +52,81 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null) {
   ];
   if (running) nodes.splice(1, 0, el('p', { class: 'warn-line' }, t('Dein laufender Spielstand wird ersetzt.')));
   if (result) nodes.push(el('button', { class: 'btn wide', onclick: () => onCopy(result, encodeResult(result)) }, t('Ergebnis kopieren')));
+  if (onCheck) nodes.push(el('button', { class: 'btn wide', onclick: () => onCheck() }, t('Ergebnis eines Mitspielers prüfen')));
   nodes.push(el('button', { class: 'btn wide', onclick: onBack }, t('Zurück')));
   return nodes;
+}
+
+/** The board on the telegram: the first rows, the own row always visible (it replaces the last row when it is further down). */
+function boardRows(el, board, num) {
+  const max = CONFIG.daily.boardRows;
+  let rows = board.rows.slice(0, max);
+  if (board.me && !rows.includes(board.me)) rows = [...rows.slice(0, max - 1), board.me];
+  return el('div', { class: 'tg-board' },
+    el('p', { class: 'tg-kind' }, t('Tafel heute')),
+    ...rows.map((r) => el('div', { class: r.me ? 'tg-row me' : 'tg-row' },
+      el('b', { class: 'tg-rank' }, `${r.rank}.`),
+      el('span', { class: 'tg-name' }, r.me ? t('Du') : r.name),
+      el('span', { class: 'tg-run' }, t('Welle {wave} · {lives} ♥', r)),
+      el('b', { class: 'tg-pts' }, num(r.points)))));
+}
+
+/** Text to send: summary, wave series and a link that opens the check in the game of the receiver. */
+export function shareText(result, code, base) {
+  const summary = t('Tagesbefehl {date} · {map} · Welle {wave} · {lives} Leben · {points} Punkte',
+    { ...result, map: CONFIG.maps[result.mapId].name });
+  return [summary, result.series ?? '', `${base}#${CONFIG.daily.hashKey}=${code}`].filter(Boolean).join('\n');
+}
+
+/** The verified code of a link hash „#tb=<code>“, or null. */
+export function linkCode(hash) {
+  const head = `#${CONFIG.daily.hashKey}=`;
+  if (typeof hash !== 'string' || !hash.startsWith(head)) return null;
+  let code;
+  try { code = decodeURIComponent(hash.slice(head.length)); } catch { return null; }
+  return verifyResult(code) ? code : null;
+}
+
+/** Step 1 of the check: paste a message or code, an optional name. onCheck(text, name) answers with an error text or null. */
+export function checkPanel(el, { text = '', name = '' }, onCheck, onBack) {
+  const area = el('textarea', { class: 'tb-paste', rows: 3, placeholder: t('Nachricht oder Code hier einsetzen') });
+  area.value = text;
+  const who = el('input', { class: 'tb-name', type: 'text', maxlength: String(CONFIG.daily.nameMax), placeholder: t('Name (optional)'), autocomplete: 'off' });
+  who.value = name;
+  const err = el('p', { class: 'warn-line tb-error hidden' });
+  const go = () => {
+    const msg = onCheck(area.value, who.value);
+    if (msg) { err.textContent = msg; err.classList.remove('hidden'); }
+  };
+  return [
+    el('h2', {}, t('Ergebnis prüfen')),
+    el('p', {}, t('Setze die Nachricht eines Mitspielers ein. Das Spiel prüft den Code und setzt ihn auf die Tafel.')),
+    area, who, err,
+    el('button', { class: 'btn wide primary', onclick: go }, t('Prüfen')),
+    el('button', { class: 'btn wide', onclick: onBack }, t('Zurück')),
+  ];
+}
+
+/** Step 2: the comparison. view: { cmp (compareDaily), theirs, name, mapName }. */
+export function comparePanel(el, { cmp, theirs, name, mapName }, onBoard) {
+  const num = (n) => (n === null ? '–' : new Intl.NumberFormat(LOCALE).format(n));
+  const label = { points: t('Punkte'), wave: t('Welle'), lives: '♥', stars: '★' };
+  let verdict;
+  if (cmp.fit === 'day') verdict = t('Dieser Code gilt für den {date}. Heute gilt ein neuer Befehl.', { date: theirs.date });
+  else if (cmp.fit === 'map') verdict = t('Anderer Befehl: Karte {map}. Eure Kampagnen sind verschieden weit. Darum zählt er nicht auf der Tafel.', { map: mapName });
+  else if (cmp.lead === null) verdict = t('Du hast heute noch kein Ergebnis. Schlage {points} Punkte.', { points: num(theirs.points) });
+  else if (cmp.lead > 0) verdict = t('Du liegst {n} Punkte vorn.', { n: num(cmp.lead) });
+  else if (cmp.lead < 0) verdict = t('{name} liegt {n} Punkte vorn.', { name, n: num(-cmp.lead) });
+  else verdict = t('Gleichstand.');
+  const cell = (v, win) => el('span', { class: win ? 'tb-cell win' : 'tb-cell' }, num(v));
+  const table = cmp.fit === 'ok' ? el('div', { class: 'tb-table' },
+    el('span', {}), el('b', { class: 'tb-cell' }, t('Du')), el('b', { class: 'tb-cell' }, name),
+    ...cmp.rows.flatMap((r) => [el('span', { class: 'tb-key' }, label[r.key]), cell(r.me, r.better === 'me'), cell(r.them, r.better === 'them')]))
+    : el('p', {}, t('{name}: Welle {wave} · {lives} ♥ · {points} Punkte', { name, wave: theirs.wave, lives: theirs.lives, points: num(theirs.points) }));
+  return [
+    el('h2', {}, t('Vergleich')),
+    table,
+    el('p', { class: cmp.fit === 'ok' ? 'tb-verdict' : 'tb-verdict warn-line' }, verdict),
+    el('button', { class: 'btn wide primary', onclick: onBoard }, t('Zur Tafel')),
+  ];
 }
