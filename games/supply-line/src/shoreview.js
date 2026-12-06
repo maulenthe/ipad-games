@@ -128,7 +128,8 @@ function byColour(list, colourOf) {
 
 /**
  * Draws the soft shores into the terrain cache. opts: { ground, landColour(col, row), waterColour(col, row),
- * arc: { color, alpha } (foam or snow), pebble: colour (coast) }. Path, bridge and quay stay straight.
+ * arc: { color, alpha } (foam or snow), pebble: colour (coast), rim: colour (river: the lighter water at the bank) }.
+ * Path, bridge and quay stay straight.
  */
 export function drawShores(g, map, T, opts) {
   const geo = shoreGeometry(map);
@@ -139,6 +140,11 @@ export function drawShores(g, map, T, opts) {
   g.beginPath();
   for (const [c, r] of geo.wet) g.rect(c * T, r * T, T, T);
   g.clip();
+  if (opts.rim) {
+    // B6.2 river: the water near the bank keeps its colour, the middle stays dark (filled before, render.js).
+    g.fillStyle = opts.rim;
+    circles(g, geo.land, T, S.river.rim);
+  }
   // Foam or snow first, just outside the band: the band and land circles of the neighbours cover what lies inside.
   const arc = opts.arc ?? { color: S.foam, alpha: S.foamA };
   g.strokeStyle = arc.color;
@@ -188,4 +194,38 @@ export function drawShores(g, map, T, opts) {
     circles(g, list, T);
   }
   g.restore();
+}
+
+/** B6.2: run of water tiles through (col, row) along x and along y; the river runs along the longer one. */
+export function riverAxis(map, col, row) {
+  const wet = (c, r) => map.terrainAt(c, r) === TERRAIN.water;
+  const run = (dx, dy) => {
+    let n = 1;
+    for (let k = 1; wet(col + dx * k, row + dy * k); k++) n++;
+    for (let k = 1; wet(col - dx * k, row - dy * k); k++) n++;
+    return n;
+  };
+  return run(0, 1) > run(1, 0) ? 'y' : 'x';
+}
+
+/**
+ * B6.2: the current stroke of a river tile – { x0, y0, x1, y1 } in tiles: `len` long, parallel to the river, its place
+ * per tile from the noise; never closer than `gap` to a bridge or path end and `bank` to a bank across the river.
+ */
+export function riverStroke(map, col, row) {
+  const R = THEME.shoreArt.river;
+  const wet = (c, r) => map.terrainAt(c, r) === TERRAIN.water;
+  const along = riverAxis(map, col, row);
+  const [ax, ay] = along === 'y' ? [0, 1] : [1, 0];
+  // across: keep `bank` from a side without water (else free in the middle part)
+  const lo = wet(col - ay, row - ax) ? R.gap : R.bank;
+  const hi = wet(col + ay, row + ax) ? R.gap : R.bank;
+  const from = wet(col - ax, row - ay) ? 0 : R.gap;
+  const to = wet(col + ax, row + ay) ? 1 - R.len : 1 - R.gap - R.len;
+  if (lo > 1 - hi || from > to) return null;
+  const across = lo + noise(col, row, 300) * (1 - hi - lo);
+  const start = from + noise(col, row, 301) * (to - from);
+  return along === 'y'
+    ? { x0: col + across, y0: row + start, x1: col + across, y1: row + start + R.len }
+    : { x0: col + start, y0: row + across, x1: col + start + R.len, y1: row + across };
 }

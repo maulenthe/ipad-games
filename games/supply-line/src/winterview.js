@@ -146,12 +146,14 @@ export function drawWinterStatic(g, map, T, ground, open = false, colours = null
   const ice = [];
   for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (isIce(map, c, r)) ice.push(c, r);
   if (!ice.length) return;
-  if (open) drawFloes(g, ice, T); // map 12 „Eisgang“: the ice broke – open water with floes
-  else drawIce(g, map, ice, T, I);
+  if (!open) drawIce(g, map, ice, T, I);
   // ART B6.1/B6.3: soft shore with a snow band; tips cut in the colour of the ice (pale on map 12, open after the thaw).
+  // B6.2 after the thaw: a river with a dark middle (open water at the banks), the floes on top.
   const iceColour = open ? W.open.water : map.thaw != null ? mixHex(THEME.biomes.winter.terrain.water[0], I.pale.fill, I.pale.alpha)
     : THEME.biomes.winter.terrain.water[0];
-  drawShores(g, map, T, { ground, landColour: colours?.landColour ?? (() => ground), waterColour: () => iceColour, arc: THEME.shoreArt.snowArc });
+  drawShores(g, map, T, { ground, landColour: colours?.landColour ?? (() => ground), waterColour: () => iceColour, arc: THEME.shoreArt.snowArc,
+    rim: open ? W.open.water : null });
+  if (open) drawFloes(g, ice, T); // map 12 „Eisgang“: the ice broke – open water with floes
 }
 
 /**

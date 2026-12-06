@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.211.0 – 2026-12-06 · Der Fluss hat Tiefe
+- **Rostfluss und Eisgang nach dem Eisbruch:** Der Fluss hat jetzt eine dunkle Rinne in der Mitte und hellere Ränder am Ufer. Statt der „~“-Zeichen zeigt je Feld ein feiner Strömungsstrich, wohin das Wasser fließt.
+- Damit ist das Gelände-Paket „Wasser, Eis und Gletscher“ fertig: Ein Blick genügt für Fluss, Küste und Gletscher.
+
 ## v0.210.0 – 2026-12-06 · Der Gletscher ist Eis
 - **Gletscher (Karte 13) als Eiszunge:** Statt einer blassen Fläche mit Strichen liegt jetzt eine blaugraue Eiszunge auf der Karte. Flache Fließbögen zeigen, wohin das Eis fließt; an beiden Rändern liegt Geröll (Seitenmoräne), dort reißen kurze Spalten. Nur wo die Zunge im Tal endet, liegt ein Schneesaum.
 - Das warme Licht deines Netzes färbt den Gletscher nur schwach: Er bleibt auch im Licht blau und sieht nicht mehr aus wie ein Bretterboden.

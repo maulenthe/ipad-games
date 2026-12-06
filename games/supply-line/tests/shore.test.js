@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shoreGeometry, isShoreLand, shoreBand } from '../src/shoreview.js';
+import { shoreGeometry, isShoreLand, shoreBand, riverStroke, riverAxis } from '../src/shoreview.js';
 import { THEME } from '../src/theme.js';
 import { TERRAIN, getMap } from '../src/sim/map.js';
 
@@ -72,4 +72,30 @@ test('B6.1: every water map gets a soft shore; band colours per chapter', () => 
   assert.equal(shoreBand(undefined, '#000000'), THEME.shoreArt.band.coal);
   assert.equal(shoreBand('coast', '#000000'), THEME.shoreArt.band.coast);
   assert.match(shoreBand('winter', '#262d36'), /^rgb\(/);
+});
+
+test('B6.2: one current stroke per river tile, along the river, off the banks and the bridge', () => {
+  const R = THEME.shoreArt.river;
+  const map = getMap('rostfluss');
+  let n = 0;
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) {
+      if (map.terrainAt(c, r) !== TERRAIN.water) continue;
+      const k = riverStroke(map, c, r);
+      if (!k) continue;
+      n++;
+      assert.ok(Math.abs(Math.hypot(k.x1 - k.x0, k.y1 - k.y0) - R.len) < 1e-9, 'length');
+      const along = riverAxis(map, c, r);
+      assert.equal(along === 'y' ? k.x0 : k.y0, along === 'y' ? k.x1 : k.y1, 'parallel to the river');
+      // inside its tile, with the distances to the sides that are not water
+      const [lo, hi] = along === 'y' ? [k.x0 - c, c + 1 - k.x0] : [k.y0 - r, r + 1 - k.y0];
+      const [ax, ay] = along === 'y' ? [0, 1] : [1, 0];
+      const wet = (cc, rr) => map.terrainAt(cc, rr) === TERRAIN.water;
+      assert.ok(lo >= (wet(c - ay, r - ax) ? R.gap : R.bank) - 1e-9 && hi >= (wet(c + ay, r + ax) ? R.gap : R.bank) - 1e-9, 'off the bank');
+      const [s0, s1] = along === 'y' ? [k.y0 - r, r + 1 - k.y1] : [k.x0 - c, c + 1 - k.x1];
+      assert.ok(s0 >= (wet(c - ax, r - ay) ? 0 : R.gap) - 1e-9 && s1 >= (wet(c + ax, r + ay) ? 0 : R.gap) - 1e-9, 'off the bridge');
+    }
+  }
+  assert.ok(n > 40, `${n} strokes`);
+  assert.equal(riverAxis(map, 19, 4), 'y', 'the Rostfluss runs north–south');
 });

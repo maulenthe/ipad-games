@@ -1,5 +1,5 @@
 import { drawSlopes } from './slopeview.js';
-import { drawShores } from './shoreview.js';
+import { drawShores, riverStroke } from './shoreview.js';
 import { drawTable, buildBoardLayer, plateText, BOARD_MARGIN } from './boardview.js';
 import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts } from './fieldart.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
@@ -1412,6 +1412,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   const depth = map.biome === 'coast' ? waterDepth(map) : null; // coast: shallow to open sea (biomeview.js)
   const winter = map.biome === 'winter';
   const ice = winter && !open; // map 12 „Eisgang“: open = the ice broke (sim/thaw.js)
+  const river = !depth && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
   drawGroundPatches(g, map, T, unused, biome);
@@ -1429,7 +1430,8 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind) || (kind !== 'water' && kind !== 'bridge')) continue;
       g.fillStyle = kind === 'water' && depth ? THEME.coastArt.depth[depth[r * map.cols + col] - 1]
-        : kind === 'water' && winter && open ? THEME.winterArt.open.water : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
+        : kind === 'water' && river ? (winter ? THEME.shoreArt.river.openDeep : THEME.shoreArt.river.deep) // ART B6.2
+          : (biome.terrain[kind] ?? THEME.terrain[kind])[0];
       g.fillRect(col * T, r * T, T, T);
     }
   }
@@ -1439,7 +1441,16 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
       if (kind !== 'water' || ice) continue; // ART B3.2: ice, drawn by drawWinterStatic; other marks after the shore
       const x = col * T;
       const y = r * T;
-      const mark = winter && open ? THEME.winterArt.open.mark : (biome.terrain[kind] ?? THEME.terrain[kind])[1];
+      if (river) {
+        // ART B6.2: one static current stroke per tile, parallel to the river (shoreview.js).
+        const k = riverStroke(map, col, r);
+        if (!k) continue;
+        g.strokeStyle = THEME.shoreArt.river.stroke;
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(k.x0 * T, k.y0 * T); g.lineTo(k.x1 * T, k.y1 * T); g.stroke();
+        continue;
+      }
+      const mark = (biome.terrain[kind] ?? THEME.terrain[kind])[1];
       // Calm water: two short wave strokes per tile, offset every other row.
       g.strokeStyle = mark;
       g.lineWidth = T * 0.04;
@@ -1461,7 +1472,10 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   // Land circles take the ground colour: a field keeps its own soft edge (B5.1) a little inside its tile.
   const landColour = () => biome.ground;
   const waterColour = (c, rr) => (depth ? THEME.coastArt.depth[depth[rr * map.cols + c] - 1] : (biome.terrain.water ?? THEME.terrain.water)[0]);
-  if (!winter) drawShores(g, map, T, { ground: biome.ground, landColour, waterColour, pebble: map.biome === 'coast' ? THEME.shoreArt.pebble : null });
+  if (!winter) {
+    drawShores(g, map, T, { ground: biome.ground, landColour, waterColour, pebble: map.biome === 'coast' ? THEME.shoreArt.pebble : null,
+      rim: river ? (biome.terrain.water ?? THEME.terrain.water)[0] : null });
+  }
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];

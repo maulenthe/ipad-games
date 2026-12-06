@@ -75,7 +75,7 @@ const WINTER_ART = {
     pale: { fill: '#b9d2e3', alpha: 0.3, crack: 'rgba(19,42,51,0.75)' } },
   // Map 12 „Eisgang“ after the thaw: open water (the colour of the ice hole) with drifting floes (share of the tiles);
   // before it, every link over the ice: a pale dashed line with a crack mark (screen px).
-  open: { water: '#132a33', mark: 'rgba(143,195,224,0.3)', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },
+  open: { water: '#132a33', floe: '#c9d3dd', floeA: 0.75, floes: 0.3 },
   // Map 13 „Gletscher“ (ART B6.4): an ice tongue – opaque fill (L* 24, never brighter than the path), flow arcs every
   // `ogive.step` tiles (middle `sag` downstream, light line px + dark line 1 px `off` px lower), crevasses only at the
   // long sides (share of the 2 × 2 blocks, length in tiles), lateral moraine (n stones per tile in a band w tiles,
@@ -421,6 +421,9 @@ THEME.shoreArt = {
   foam: '#f1ede4', foamA: 0.28, foamW: 1.5, spread: 0.6,
   pebble: '#6a665b', pebbles: 0.5, pebbleR: 0.03,
   surf: 0.1, // coast: the live surf runs this far beyond the band
+  // B6.2 river (all water except coast and ice): dark middle, the old water colour `rim` tiles beyond the land circles,
+  // 1 current stroke per tile (len, 1 px), at least `gap` from a bridge or path and `bank` from a bank across.
+  river: { deep: '#101f24', openDeep: '#0d1e25', rim: 0.3, stroke: '#2b4a52', len: 0.35, gap: 0.15, bank: 0.4 },
 };
 // ART D2: crossbow parts – magazine box of path B.
 THEME.magazine = '#5b6068';
