@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.211.1 – 2026-12-06 · Endlos ruckelt nicht mehr
+- **Flüssiges Bild auch mit vielen Gebäuden:** Das Licht deines Netzes (Glanz, Dämmerung, Raster) liegt jetzt als ein fertiges Bild auf dem Gelände, statt in jedem Bild bis zu siebenmal neu gemalt zu werden. Hallen, Rohstoff-Platten und Turmsockel werden einmal gezeichnet und dann nur noch kopiert. Gebäude und Gegner außerhalb des Bildschirms werden nicht gemalt.
+- So sieht das Spiel gleich aus, läuft aber deutlich leichter. Messung (`scripts/perf-sl.mjs`, 1180 × 820): bei Bildschärfe 1 und normaler CPU Eisenkessel Endlos W18 p95 **33 → 17 ms**, Messingküste und Polarnacht **33 → 17 ms**; bei Bildschärfe 2 und 4-fach gebremster CPU W18 p95 **417 → 117 ms** (14 → 53 Bilder in 5 s).
+- Zeichenbefehle je Bild auf Eisenkessel W18: ≈ 1.090 → ≈ 710. Während du mit zwei Fingern zoomst, malt das Spiel wie bisher; sobald die Ansicht steht, nimmt es wieder die fertigen Bilder.
+
 ## v0.211.0 – 2026-12-06 · Der Fluss hat Tiefe
 - **Rostfluss und Eisgang nach dem Eisbruch:** Der Fluss hat jetzt eine dunkle Rinne in der Mitte und hellere Ränder am Ufer. Statt der „~“-Zeichen zeigt je Feld ein feiner Strömungsstrich, wohin das Wasser fließt.
 - Damit ist das Gelände-Paket „Wasser, Eis und Gletscher“ fertig: Ein Blick genügt für Fluss, Küste und Gletscher.

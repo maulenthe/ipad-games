@@ -31,36 +31,40 @@ export function drawVeterans(ctx, state, T, zoom) {
     const k = w / (CHEVRON.w * T);
     const h = CHEVRON.h * T * k;
     const gap = CHEVRON.gap * T * k;
-    for (const b of state.buildings) {
-      if (!def(b.type).tower) continue;
-      const r = rankOf(state, b);
-      if (!r) continue;
-      const c = centerOf(b);
-      const x = (c.x + CHEVRON.dx) * T;
-      // Stack from the bottom: the lowest chevron sits a bit below the centre, the stack is centred on it.
-      const y0 = c.y * T + ((r - 1) * (h + gap)) / 2 + h / 2;
-      for (let i = 0; i < r; i++) {
-        const y = y0 - i * (h + gap);
-        const top = r === 3 && i === 2;
-        chevron(ctx, x, y, w, h, px, top ? VET_COLORS.light : VET_COLORS.brass);
+    // Leistung (Endlos W18): one path per pass – all ink outlines, then all brass, then the light top chevrons
+    // (3 strokes per frame instead of 2 per chevron).
+    for (const pass of PASSES) {
+      ctx.beginPath();
+      for (const b of state.buildings) {
+        if (!def(b.type).tower) continue;
+        const r = rankOf(state, b);
+        if (!r) continue;
+        const c = centerOf(b);
+        const x = (c.x + CHEVRON.dx) * T;
+        // Stack from the bottom: the lowest chevron sits a bit below the centre, the stack is centred on it.
+        const y0 = c.y * T + ((r - 1) * (h + gap)) / 2 + h / 2;
+        for (let i = 0; i < r; i++) {
+          const top = r === 3 && i === 2;
+          if (pass === 'brass' && top) continue;
+          if (pass === 'light' && !top) continue;
+          chevronPath(ctx, x, y0 - i * (h + gap), w, h);
+        }
       }
+      ctx.strokeStyle = pass === 'ink' ? VET_COLORS.ink : pass === 'light' ? VET_COLORS.light : VET_COLORS.brass;
+      ctx.lineWidth = (pass === 'ink' ? 4.5 : 2.5) * px; // 1 px outline on each side of the 2.5 px line
+      ctx.stroke();
     }
   }
   drawRankUps(ctx, state, T, px);
   ctx.restore();
 }
 
-function chevron(ctx, x, y, w, h, px, color) {
-  ctx.beginPath();
+const PASSES = ['ink', 'brass', 'light'];
+
+function chevronPath(ctx, x, y, w, h) {
   ctx.moveTo(x - w / 2, y);
   ctx.lineTo(x, y - h);
   ctx.lineTo(x + w / 2, y);
-  ctx.strokeStyle = VET_COLORS.ink;
-  ctx.lineWidth = 4.5 * px; // 1 px outline on each side of the 2.5 px line
-  ctx.stroke();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5 * px;
-  ctx.stroke();
 }
 
 /** At most one rank-up effect at a time (D4): the newest one. */

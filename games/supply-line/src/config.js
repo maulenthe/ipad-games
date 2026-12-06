@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.211.0',
+  version: '0.211.1',
 };
 
 export const CONFIG = {
@@ -28,6 +28,10 @@ export const CONFIG = {
   world: {
     tile: 48, // px per tile (world units for rendering)
   },
+  // Leistung (CEO 06.12., Endlos W18): static building parts as cached bitmaps (src/stamp.js). stamps false = old
+  // vector drawing; stampsPerFrame new bitmaps at most per frame (no spike after a zoom); stampMax bitmaps in the
+  // cache; stampPad free device px around each bitmap; litTerrain = terrain and net light as one cached bitmap.
+  perf: { stamps: true, stampsPerFrame: 12, stampMax: 300, stampPad: 2, litTerrain: true },
   // Render-only motion values (ART.md "Bewegung"), seconds / radians per second.
   anim: {
     // ART B2 biome features, live part: surf lines wander `surfShift` tiles onto the beach and back in `surfPeriod` s;

@@ -19,6 +19,7 @@ import { CONFIG } from './config.js';
 import { THEME, biomeOf, hexAlpha, tint } from './theme.js';
 import { t } from './i18n.js';
 import { applyCamera } from './engine/camera.js';
+import { stamp, beginStamps, stampsOn } from './stamp.js';
 import { getMap, TERRAIN, TERRAIN_NAMES, gatesOf } from './sim/map.js';
 import { getNetwork, def, centerOf, netRadius, linkMid } from './sim/network.js';
 import { gapText } from './netgap.js';
@@ -168,6 +169,21 @@ function edgeLightRim(ctx, cx, cy, r, sides, lw) {
  * ART D3: `sides` 6 = hexagon socket of tower E (same stage rule; the teeth stand on the 6 edges), 4 = square of tower F.
  */
 function towerSocket(ctx, cx, cy, s, ups, r0 = 0.4, sides = 0) {
+  // Leistung: the socket only changes with stage, shape, biome lamp, snow and a dry Meisterstück – one stamp each
+  const stage = Math.max(ups[0], ups[1]);
+  const pad = s * STAMP_OVER;
+  const key = `s|${stage}|${r0}|${sides}|${s}|${socketLamp}|${snowEdge ? snowEdge.color : ''}|${stage >= 4 && masterDry ? 1 : 0}`;
+  stamp(ctx, key, cx - s / 2 - pad, cy - s / 2 - pad, s + 2 * pad, s + 2 * pad, (g) => paintSocket(g, cx, cy, s, ups, r0, sides));
+  if (stage >= 4) masterPaint(true); // ART J2: a stamp skips masterRing, the weapon is still brass
+  return stage >= 2 ? s * (stage >= 3 ? 0.45 : 0.42) - s * 0.06 : s * r0;
+}
+
+/** Leistung: room around a building stamp for lamp glow, outlines and overhangs (fraction of the building size). */
+const STAMP_OVER = 0.25;
+const CULL_MARGIN = 1.5; // tiles around the view in which buildings still draw (glow, chips, badges)
+const HALL_GLOW_STEPS = 4;
+
+function paintSocket(ctx, cx, cy, s, ups, r0, sides) {
   const stage = Math.max(ups[0], ups[1]);
   const S = THEME.socket;
   const outer = s * (stage >= 3 ? 0.45 : 0.42);
@@ -325,14 +341,21 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
   skipBody = false;
   if (rawKind(type)) {
     // ART I1/I2: flat plate (ground + 8 L*) with the chain band; the feature on top is the old shape without its body
-    drawRawPlate(ctx, x, y, s, b ? plateFill : PLATE_ICON, chainsOf(b ? chainMap : null, type), !b || !!b.working);
+    const fill = b ? plateFill : PLATE_ICON;
+    const chains = chainsOf(b ? chainMap : null, type);
+    const lit = !b || !!b.working;
+    stamp(ctx, `r|${fill}|${chains.join('')}|${lit ? 1 : 0}|${s}`, x, y, s, s, (g) => drawRawPlate(g, x, y, s, fill, chains, lit));
     skipBody = true;
   }
   if (hallKind(type)) {
     // ART I1/I2: a hall with a saw-tooth roof in the chain colour; the colour sinks while the factory stands still
     const lit = !b || (b.working && b.status === 'working');
-    const glow = b && b.working ? 0.75 + Math.sin(time * 3) * 0.25 : 0.35;
-    drawHall(ctx, x, y, s, chainsOf(b ? chainMap : null, type), lit, THEME.edgeLight.color, hallFeature(type, glow));
+    // Leistung: the pulse runs in HALL_GLOW_STEPS steps, so a working hall needs only a few stamps
+    const glow = b && b.working ? 0.75 + Math.round(Math.sin(time * 3) * HALL_GLOW_STEPS) / HALL_GLOW_STEPS * 0.25 : 0.35;
+    const chains = chainsOf(b ? chainMap : null, type);
+    const pad = s * STAMP_OVER;
+    stamp(ctx, `h|${type}|${chains.join('')}|${lit ? 1 : 0}|${glow}|${s}`, x - pad, y - pad, s + 2 * pad, s + 2 * pad,
+      (g) => drawHall(g, x, y, s, chains, lit, THEME.edgeLight.color, hallFeature(type, glow)));
     return;
   }
   switch (type) {
@@ -2180,6 +2203,55 @@ export function createRenderer(canvas) {
     spawnRing(b.col * T + s / 2, b.row * T + s / 2, s * B.ring[0] / 2, s * B.ring[1] / 2, B.life, THEME.fx.steam, B.alpha, Math.max(2, s * 0.05), now);
   }
 
+  /**
+   * Leistung (CEO 06.12., Endlos W18): terrain and net light (layer 3: glow, pools, cool tone, grid, dusk – up to 7
+   * full-screen layers) as one cached bitmap at the terrain scale. It is built when the light has looked the same for
+   * two frames and drawn with one drawImage; while something changes (lamp grows in, shift glides, zoom bucket) the
+   * layers are drawn directly as before.
+   */
+  let lit = null;
+  let litKey = '';
+  let litPrev = '';
+  function drawLitTerrain(state, map, T, scale, now, netView, tool, shift) {
+    const W = map.cols * T;
+    const H = map.rows * T;
+    const src = terrain[scale];
+    const sk = CONFIG.perf.litTerrain ? netLight.steadyKey(state, now) : null;
+    const key = sk === null ? '' : `${sk}|${terrainMap}|${scale}|${netView}|${tool}|${shift ? `${shift.light}|${shift.dusk}` : ''}`;
+    const steady = key !== '' && key === litPrev;
+    litPrev = key;
+    if (steady && litKey !== key) {
+      if (!lit || lit.width !== src.width || lit.height !== src.height) {
+        lit = document.createElement('canvas');
+        lit.width = src.width;
+        lit.height = src.height;
+      }
+      const g = lit.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
+      g.clearRect(0, 0, lit.width, lit.height);
+      g.drawImage(src, 0, 0);
+      g.setTransform(scale, 0, 0, scale, 0, 0);
+      netLight.draw(g, state, T, now, netView, tool, shift);
+      // the light stays on the terrain's own shape (blend modes over transparent pixels would paint the board)
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(src, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+      litKey = key;
+    }
+    if (steady) {
+      ctx.drawImage(lit, 0, 0, W, H);
+      return;
+    }
+    ctx.drawImage(src, 0, 0, W, H);
+    netLight.draw(ctx, state, T, now, netView, tool, shift);
+  }
+
+  /** Leistung: the visible world rectangle of this frame (set in draw()), for culling buildings. */
+  const cull = { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity };
+
   function drawBuildings(state, view, T, time, now, dt) {
     badges.length = 0;
     frameNo++;
@@ -2212,6 +2284,14 @@ export function createRenderer(canvas) {
         if (b.sent > 0) depotFlares.set(b.id, now);
         nodeNow = nodeLook(b, d.depot ? net.depotById.has(b.id) : net.online(b), now, depotFlares.get(b.id), shiftNow);
       }
+      // Leistung (Endlos W18): a building outside the view (margin for glow, chips and badges) is not drawn; only its
+      // ammo is noted, so no old ammo flash shows when it comes into view. The selected building always draws.
+      const m = T * CULL_MARGIN;
+      if (b.id !== view.selectedId && b.type !== 'hq'
+        && (x + s + m < cull.x0 || x - m > cull.x1 || y + s + m < cull.y0 || y - m > cull.y1)) {
+        if (d.tower) lastAmmo.set(b.id, b.input[towerStats(b).ammo]);
+        continue;
+      }
       // SL-020: soft ground shadow (round for towers and ring nodes), the HQ also gets a warm glow.
       ctx.globalAlpha = grow < 1 ? 0.4 : 1;
       ctx.fillStyle = THEME.shadow;
@@ -2238,7 +2318,9 @@ export function createRenderer(canvas) {
         drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
         ctx.restore();
       } else {
+        stampsOn(true);
         drawBuildingShape(ctx, b.type, x, y, s, b, time, aim);
+        stampsOn(false);
       }
       if (d.tower) drawChainDot(ctx, x + s / 2, y + s / 2, s, CHAIN_OF_TOWER[b.type]); // ART I2: chain dot on the socket
       if (up) upgradeBurst(x + s / 2, y + s / 2, s, up, T);
@@ -2635,6 +2717,8 @@ export function createRenderer(canvas) {
       const r = CONFIG.enemies[e.type].radius * T;
       const x = e.x * T;
       const y = e.y * T + Math.sin(time * 14 + e.id) * T * 0.03;
+      const m = r * 2.2 + T * 0.5; // Leistung: smoke, shield and bars stay inside this margin
+      if (x + m < cull.x0 || x - m > cull.x1 || y + m < cull.y0 || y - m > cull.y1) continue;
       if (e.shield > 0) { // energy shield bubble, fades as it weakens
         ctx.globalAlpha = 0.35 + 0.65 * (e.shield / e.maxShield);
         ctx.fillStyle = THEME.shieldFill;
@@ -2871,17 +2955,23 @@ export function createRenderer(canvas) {
   }
 
   function drawMines(state, T, now) {
+    if (!state.mines.length) return;
     const pulse = 0.6 + 0.4 * Math.sin(now * 4);
-    for (const m of state.mines) {
-      ctx.fillStyle = THEME.shell;
-      ctx.strokeStyle = THEME.steelLight;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(m.x * T, m.y * T, T * 0.12, 0, TAU); ctx.fill(); ctx.stroke();
-      ctx.globalAlpha = pulse;
-      ctx.fillStyle = THEME.danger;
-      ctx.beginPath(); ctx.arc(m.x * T, m.y * T, T * 0.045, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 1;
-    }
+    // Leistung (Endlos W18: 15 mines = 45 calls): all shells in one path, all red cores in one path
+    const r = T * 0.12;
+    const core = T * 0.045;
+    ctx.beginPath();
+    for (const m of state.mines) { ctx.moveTo(m.x * T + r, m.y * T); ctx.arc(m.x * T, m.y * T, r, 0, TAU); }
+    ctx.fillStyle = THEME.shell;
+    ctx.strokeStyle = THEME.steelLight;
+    ctx.lineWidth = 1.5;
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    for (const m of state.mines) { ctx.moveTo(m.x * T + core, m.y * T); ctx.arc(m.x * T, m.y * T, core, 0, TAU); }
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = THEME.danger;
+    ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   /**
@@ -3095,6 +3185,11 @@ export function createRenderer(canvas) {
     }
     zoomNow = cam.zoom;
     const want = cam.zoom * dpr;
+    beginStamps(want, (cam.viewW / 2 - cam.x * cam.zoom) * dpr, (cam.viewH / 2 - cam.y * cam.zoom) * dpr);
+    cull.x0 = cam.x - cam.viewW / 2 / cam.zoom;
+    cull.x1 = cam.x + cam.viewW / 2 / cam.zoom;
+    cull.y0 = cam.y - cam.viewH / 2 / cam.zoom;
+    cull.y1 = cam.y + cam.viewH / 2 / cam.zoom;
     const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
     terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw);
 
@@ -3106,9 +3201,8 @@ export function createRenderer(canvas) {
     ctx.imageSmoothingEnabled = true;
     const bm = BOARD_MARGIN * T;
     ctx.drawImage(board[scale], -bm, -bm, map.cols * T + 2 * bm, map.rows * T + 2 * bm);
-    ctx.drawImage(terrain[scale], 0, 0, map.cols * T, map.rows * T);
     shiftNow = shiftLight.look(state, now);
-    netLight.draw(ctx, state, T, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
+    drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
     const weather = view.weather !== false;
     drawBiomeLive(ctx, map, T, now, weather); // ART B2: surf, waves (Wetter An), lighthouse beam (coast only)
     drawWinterLive(ctx, state, map, T, now, (b) => CONFIG.buildings[b.type]?.size ?? 1, weather); // ART B3.2: ice holes

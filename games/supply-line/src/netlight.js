@@ -238,6 +238,30 @@ export function createNetLight() {
     ctx.restore();
   }
 
+  /** Lamp birth times: a new match lights every lamp at once, a new depot lights up from `now`. Returns the network. */
+  function noteLamps(state, now) {
+    const net = getNetwork(state);
+    if (known !== state) {
+      // New match or loaded save: every lamp is already lit.
+      known = state;
+      born.clear();
+      for (const b of net.depots) born.set(b.id, -1e9);
+    }
+    for (const b of net.depots) if (!born.has(b.id)) born.set(b.id, now);
+    return net;
+  }
+
+  /**
+   * Leistung (CEO 06.12.): a key that stays the same while layer 3 looks the same (render.js then reuses the lit
+   * terrain), or null while a lamp still grows in.
+   */
+  function steadyKey(state, now) {
+    if (!netLightOn(state)) return `off|${state.mapId}`;
+    const net = noteLamps(state, now);
+    const { list, growing } = lightSources(state, born, now);
+    return growing ? null : `${state.mapId}|${net.rev}|${list.length}`;
+  }
+
   /**
    * Draws layer 3 in world units (camera transform set, T px per tile). netView: network view open (half dusk).
    * building: a building is being placed – the grid shows everywhere (B4.4). shift: ART J1 endless look (shiftview.js)
@@ -249,14 +273,7 @@ export function createNetLight() {
       return;
     }
     const map = getMap(state.mapId);
-    const net = getNetwork(state);
-    if (known !== state) {
-      // New match or loaded save: every lamp is already lit.
-      known = state;
-      born.clear();
-      for (const b of net.depots) born.set(b.id, -1e9);
-    }
-    for (const b of net.depots) if (!born.has(b.id)) born.set(b.id, now);
+    const net = noteLamps(state, now);
     const { list, growing } = lightSources(state, born, now);
     const k = `${state.mapId}|${net.rev}|${list.length}`;
     if (growing || k !== key || !dusk) {
@@ -299,5 +316,5 @@ export function createNetLight() {
     ctx.restore();
   }
 
-  return { draw };
+  return { draw, steadyKey };
 }
