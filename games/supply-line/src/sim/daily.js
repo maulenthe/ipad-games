@@ -1,6 +1,6 @@
 // Daily order selection is deterministic in UTC and does not read the clock or mutate the game.
 import { CONFIG } from '../config.js';
-import { scoreFactor } from './modifiers.js';
+import { scoreOf } from './score.js';
 
 /** Selects the same order for everyone; a locked map falls back to the tutorial map. */
 export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
@@ -80,7 +80,7 @@ export function secondsToNextOrder(dateUTC) {
   return Math.ceil((CONFIG.daily.dayMs - remainder) / 1000);
 }
 
-/** Daily score is provisional until the shared SLC-003 score system exists. */
+/** Daily result with the shared SLC-003 points (sim/score.js). */
 export function dailyResult(state, stars) {
   if (!state.daily || !['won', 'lost'].includes(state.phase) || state.endless) return null;
   let previousLeaks = 0;
@@ -92,6 +92,6 @@ export function dailyResult(state, stars) {
   }).join('');
   return {
     date: state.daily.date, mapId: state.mapId, wave: state.wave, lives: Math.max(0, state.lives),
-    points: Math.round(state.wave * CONFIG.daily.pointsPerWave * scoreFactor(state.modifiers)), stars, series,
+    points: scoreOf(state), stars, series,
   };
 }

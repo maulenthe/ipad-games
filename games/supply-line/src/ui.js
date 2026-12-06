@@ -1,5 +1,6 @@
 import { encodeResult } from './sim/daily.js';
 import { dailyPanel } from './daily-ui.js';
+import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
 import { toastShift, toastFitsAbove, bottomRoom } from './dodge.js';
@@ -202,6 +203,7 @@ export function formatTime(sec) {
 // QA 2026-12-01: upgrade values with one decimal („Schaden 7 → 9,5“, not „9,45“).
 const DEC = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const INT = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const DEC2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }); // SLC-003 score factors (×1,56)
 /** U5 (Gesellschafter 03.12.): headline values as whole numbers („42 → 70“); below 10 one decimal stays („7 → 9,5“). */
 export const num = (v) => (Math.abs(v) >= 10 ? INT : DEC).format(v);
 // Stats where a smaller number is the better one (shown green when it falls).
@@ -2252,11 +2254,12 @@ export function createUI(root, handlers) {
             renderModifiers();
           },
         }, modifierIcon(row, 28),
-        el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)))));
+        el('span', { class: 'modifier-copy' }, el('b', {}, row.name), el('span', {}, row.detail)),
+        el('span', { class: 'mod-score' }, `×${DEC2.format(row.score)}`))));
       }
       openModal(el('h2', {}, t('Erschwernisse')),
         el('p', { class: 'muted' }, t('Gelten ab Welle 1 und im Endlosspiel.')),
-        el('p', { class: 'muted' }, t('Erschwernisse ändern die Sterne nicht.')),
+        el('p', { class: 'muted' }, t('Erschwernisse ändern die Sterne nicht. Sie vervielfachen die Punkte.')),
         list,
         handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : '',
         el('div', { class: 'end-buttons' },
@@ -2270,9 +2273,20 @@ export function createUI(root, handlers) {
       const eligible = challengesAvailable(m, diff);
       if (!eligible) selected.clear();
       modifierButton.classList.toggle('hidden', !eligible);
+      const factor = scorePreview(0, 0, [...selected]).factor;
       modifierButton.textContent = selected.size
-        ? t('Erschwernisse: {n} gewählt ›', { n: selected.size })
+        ? t('Erschwernisse: {n} · Punkte ×{f} ›', { n: selected.size, f: DEC2.format(factor) })
         : t('Erschwernisse: keine ›');
+      // SLC-003: one line per card – what a victory brings (1 life … all lives) and the record; no own menu button.
+      // UX-Pass U11 (+ Art 03.12.): the record only once there is one; the switch below names the difficulty.
+      for (const c of cards) {
+        const cm = c.m;
+        if (!cm.unlocked) { c.info.replaceChildren(lockIcon(), t('Gesperrt: Gewinne zuerst {map}.', { map: cm.lockedBy })); continue; }
+        const p = scorePreview(cm.waves, l.lives, [...selected]);
+        const parts = [t('Sieg: {a}–{b} Punkte', { a: fmt(p.win), b: fmt(p.max) })];
+        if (cm.records[diff]) parts.push(t('Rekord: {rec}', { rec: cm.records[diff] }));
+        c.info.replaceChildren(parts.join(' · '));
+      }
       start.disabled = !m.unlocked;
       const offers = m.unlocked ? handlers.supplyOffers(pick) : [];
       const cur = offers.find((o) => o.from === supplyNow());
@@ -2334,8 +2348,6 @@ export function createUI(root, handlers) {
         const stars = el('span', { class: 'card-stars' }, ...cs.stars.map((s) => el('i', { class: s.on ? 'on' : '', title: s.title }, s.on ? '★' : '☆')));
         chal.replaceChildren(stars, ...(cs.challenge ? [el('span', { class: 'star-chip', title: t('Herausforderung: {text}', { text: cs.challenge }) }, cs.challenge)] : []));
         chal.setAttribute('aria-label', t('{got} von {max} Sternen', { got: cs.got, max: cs.max }));
-        // UX-Pass U11 (+ Art 03.12.): the record line only once there is a record; the switch below names the difficulty.
-        info.replaceChildren(...(m.unlocked ? (m.records[id] ? [t('Rekord: {rec}', { rec: m.records[id] })] : []) : [lockIcon(), t('Gesperrt: Gewinne zuerst {map}.', { map: m.lockedBy })]));
       }
       label();
     }
@@ -2806,7 +2818,10 @@ export function createUI(root, handlers) {
         el('h2', { class: m.won ? 'win' : 'lose' }, st.chapterWon ? t('Kapitel {n} gewonnen', { n: st.chapter.numeral }) : title),
         shiftEnd ? el('span', { class: 'stage-shift' }, shiftSign(shiftEnd.idx, 20), el('span', {}, t('{name} erreicht', { name: shiftName(shiftEnd.idx) }))) : '',
         el('span', { class: 'stage-sub' }, st.chapterWon ? `${t('Sieg!')} ${opts.mapName} · ${m.difficulty}` : `${opts.mapName} · ${m.difficulty} · ${waves}`),
-        sum ? el('span', { class: 'stage-line' }, sum) : ''),
+        sum ? el('span', { class: 'stage-line' }, sum) : '',
+        // SLC-003: the points of the match (waves × factor + lives) – the same number for daily, record and share text.
+        opts.score ? el('span', { class: 'stage-points' }, el('b', {}, fmt(opts.score.points)), ` ${t('Punkte')}`,
+          opts.score.factor > 1 ? el('span', { class: 'factor' }, ` · ${t('Erschwernisse ×{f}', { f: DEC2.format(opts.score.factor) })}`) : '') : ''),
       st.slots.length ? el('div', { class: 'stage-stars' }, el('div', { class: 'slots' }, ...st.slots.map(slot)),
         // QA 2026-12-03 (Rostfluss): new talent points are a button – spend them before the next map.
         rewards?.tp ? el('button', { class: 'btn tp-gain', onclick: () => { modalLocked = false; openCommander(() => openEnd(m, opts)); } }, rewards.tp.label) : '') : '');
@@ -2833,7 +2848,6 @@ export function createUI(root, handlers) {
       stage,
       reason,
       camp,
-      opts.daily ? el('p', {}, t('Tagesbefehl: {points} Punkte', opts.daily)) : '',
       opts.daily ? el('button', { class: 'btn', onclick: () => copyDaily(opts.daily, encodeResult(opts.daily), () => openEnd(m, opts)) }, t('Ergebnis kopieren')) : '',
       br,
       merged.idle ? el('p', { class: 'end-idle' }, el('i', { class: 'res-dot gold' }), idleText(merged.idle)) : '',

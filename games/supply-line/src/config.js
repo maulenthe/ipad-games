@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.193.0',
+  version: '0.194.0',
 };
 
 export const CONFIG = {
@@ -263,7 +263,11 @@ export const CONFIG = {
   },
 
   // --- Daily orders (SLC-021) --------------------------------------------------
-  daily: { dayMs: 86400000, seedFactor: 2654435761, checksumStart: 2166136261, codeParts: 7, pointsPerWave: 100, difficulties: ['normal', 'iron'] },
+  daily: { dayMs: 86400000, seedFactor: 2654435761, checksumStart: 2166136261, codeParts: 7, difficulties: ['normal', 'iron'] },
+
+  // --- Points (SLC-003, sim/score.js) ------------------------------------------------
+  // (cleared waves × perWave + lives at the end × perLife) × factor of the modifiers. Records keep the best points.
+  score: { perWave: 100, perLife: 20 },
 
   // --- Optional run modifiers (SLC-001) -----------------------------------------
   modifiers: {

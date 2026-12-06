@@ -58,7 +58,7 @@ test('countdown rolls over precisely at midnight UTC', () => {
 
 test('daily result uses the actual wave history and ignores regular or unfinished games', () => {
   const state = { daily: { date: '2026-12-04' }, phase: 'won', mapId: 'kohlental', wave: 2, lives: 7, stats: { history: [{ leaked: 0 }, { leaked: 1 }, { leaked: 1 }] } };
-  assert.deepEqual(dailyResult(state, 2), { date: '2026-12-04', mapId: 'kohlental', wave: 2, lives: 7, points: 2 * CONFIG.daily.pointsPerWave, stars: 2, series: '●◐●' });
+  assert.deepEqual(dailyResult(state, 2), { date: '2026-12-04', mapId: 'kohlental', wave: 2, lives: 7, points: 2 * CONFIG.score.perWave + 7 * CONFIG.score.perLife, stars: 2, series: '●◐●' });
   assert.equal(dailyResult({ ...state, daily: null }, 0), null);
   assert.equal(dailyResult({ ...state, phase: 'wave' }, 0), null);
 });
@@ -120,6 +120,6 @@ test('daily points apply the existing modifier score factors', () => {
   const s = createState(1, 'kohlental', 'normal', 'campaign', null, ['fastEnemies', 'costlyDepots']);
   s.daily = { date: '2026-12-04' }; s.phase = 'won'; s.wave = 10;
   const result = dailyResult(s, 1);
-  const expected = Math.round(10 * CONFIG.daily.pointsPerWave * CONFIG.modifiers.fastEnemies.score * CONFIG.modifiers.costlyDepots.score);
+  const expected = Math.round((10 * CONFIG.score.perWave + s.lives * CONFIG.score.perLife) * CONFIG.modifiers.fastEnemies.score * CONFIG.modifiers.costlyDepots.score);
   assert.equal(result.points, expected);
 });

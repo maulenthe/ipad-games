@@ -1581,3 +1581,8 @@ textarea {
   white-space: nowrap; opacity: 0; transition: opacity .4s, transform .4s; }
 .shift-chip.show { opacity: 1; transform: translate(-50%, 0); }
 .goal-shift-line { display: flex; align-items: center; gap: 8px; color: var(--brass); }
+/* SLC-003: points on the end stage and the factor of each modifier */
+.stage-points { font-size: 15px; color: var(--stage-sub); font-variant-numeric: tabular-nums; }
+.stage-points b { font-size: 20px; color: var(--brass); }
+.stage-points .factor { font-size: 13px; }
+.modifier-card .mod-score { margin-left: auto; flex: none; font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }

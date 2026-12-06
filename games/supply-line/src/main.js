@@ -62,6 +62,8 @@ import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBett
 import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf } from './records.js';
+import { scoreOf } from './sim/score.js';
+import { scoreFactor } from './sim/modifiers.js';
 import { level, difficultyId, startLives } from './sim/difficulty.js';
 import { campaignOrder, normalizeStars, isMapUnlocked, nextMap, mapAfter, enterVictory, isGuided, menuDifficulty, nextDifficulty, menuStars, levelChange, starTotal, starsOf, marksOf, goalModel, endlessGoal, livesForStar, livesStarNotice, livesToSpare, openStars } from './campaign.js';
 import { breachReport, frontBreak, coverageHint } from './sim/breach.js';
@@ -490,6 +492,7 @@ const ui = createUI(document.getElementById('ui'), {
     stars: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, starsOf(meta.stars, id, d)])),
     marks: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, marksOf(meta.stars, id, d)])),
     challenge: challengeText(mapChallenge(id)),
+    waves: waveCount({ rules: 'campaign', mapId: id }), // SLC-003: what a victory brings (ui.js scorePreview)
     lives: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, livesForStar(level(d).lives)])),
     // UX-Pass U11: no record line before the first match (null = empty line).
     records: Object.fromEntries(CONFIG.difficulty.order.map((d) => { const r = recordOf(meta.best, id, d); return [d, r ? recordText(r) : null]; })),
@@ -2679,6 +2682,7 @@ function openEndScreen() {
     shift: shiftOf(state), // ART J1.2: the endless end picture darkens to the shift reached
     slots: lostSlots(), // ART H3.1: after a defeat the empty star slots show which stars the map has
     daily: state.daily && !state.endless ? dailyResult(state, endStars?.gained ?? 0) : null,
+    score: { points: scoreOf(state), factor: scoreFactor(state.modifiers) }, // SLC-003
     unlocked: endStars?.unlocked ?? [],
     breach: breachView(),
     onLook: () => {

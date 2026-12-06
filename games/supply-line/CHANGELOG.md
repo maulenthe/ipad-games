@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.194.0 – 2026-12-06 · Punkte für jede Partie
+- **Jede Partie hat jetzt Punkte:** 100 je gehaltene Welle, 20 je Leben am Ende, mal dem Faktor deiner Erschwernisse. Der Ende-Bildschirm zeigt sie groß unter dem Titel, zum Beispiel „1.740 Punkte · Erschwernisse ×1,3“. Eine verlorene Welle zählt nicht.
+- **Vor dem Start siehst du, was ein Sieg bringt:** Auf der Karte im Feldzug steht „Sieg: 1.520–1.900 Punkte“ (mit 1 Leben bis mit allen Leben).
+- **Erschwernisse zeigen ihren Faktor:** Jede Karte im Fenster trägt „×1,3“, der Knopf sagt „Erschwernisse: 2 · Punkte ×1,56“.
+- Der Tagesbefehl rechnet mit denselben Punkten (vorher nur Wellen × 100).
+
 ## v0.193.0 – 2026-12-06 · Das Meisterstück glänzt
 - **Nur das Meisterstück hat eine goldene Waffe.** Stahl und Eisen der Waffe werden Messing, Bogen und Kugel werden hell. Unter der Waffe liegt ein breiter Goldkranz mit 8 Spitzen, unter dem Turm ein warmer Schein. So findest du deine Meisterstücke auch im Pulk sofort.
 - **Ohne Munition wird das Meisterstück matt:** kein Schein, der Kranz halb durchsichtig, die Waffe ohne Glanz. Du siehst, dass es doppelt so viel Munition braucht.
