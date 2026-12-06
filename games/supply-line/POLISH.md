@@ -8,6 +8,7 @@ Format: `- [ ] (Quelle, Datum) Befund – Vorschlag`
 
 ## Offen
 
+- [ ] (QA, 06.12.) **Telegramm Gastkarte: „BAUE MÖRSER ODER „DURCHSCHLAG““** (Rostfluss · Eisern, v0.208.0; EN „BUILD MORTARS OR “PIERCE”“). „Durchschlag“ ist kein Gebäude, sondern ein Ausbau der Armbrust. Ein neuer Spieler sucht es in der Bauleiste. – „baue Mörser oder Armbrust-Ausbau „Durchschlag““ / „build mortars or the crossbow upgrade “Pierce”“.
 - [ ] (QA, 06.12.) **Telegramm Tagesbefehl: „· STOP“ bricht allein in die nächste Zeile** („ZU SCHLAGEN: WERKMEISTER MIT 2.080 PUNKTEN ·“ / „STOP“, 1180 × 820, v0.207.0). Mit Ergebnis fehlt „· STOP“ in derselben Zeile ganz („… = 2 WELLEN + 5 ♥ MEHR“). – Geschütztes Leerzeichen vor „STOP“, in allen Zeilen „· STOP“ setzen.
 - [x] (QA, 06.12.) **„Serie: 1 Tage“ / „Streak: 1 days“** (Telegramm Tagesbefehl, v0.204.0). – Einzahl für 1: „Serie: 1 Tag“ / „Streak: 1 day“. → erledigt in v0.206.0.
 - [ ] (QA, 06.12.) **Zahlen ohne Tausender-Punkt:** Der kopierte Text sagt „1820 Punkte“, Telegramm und Endfenster sagen „1.820“; im Endfenster steht auch „du hattest 1650 Gold übrig“ (Rostfluss, v0.204.0). – Überall `Intl.NumberFormat` wie auf dem Telegramm. → Kopierter Text und „Letztes Ergebnis“ erledigt in v0.207.1; Gold-Zeile im Endfenster („du hattest {n} Gold übrig“) offen.
