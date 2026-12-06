@@ -2,6 +2,20 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-06 – v0.187.0, Eisgang-Entscheidung, Probe Säure frisst Panzer, Leiter, Endlos II
+
+Kampagne Seed 1 (Seeds 1–5 sind gleich), `spend`. ♥ = Leicht · Normal · Eisern, „N W14“ = verloren in Welle 14.
+
+| Karte · Bot | Ergebnis | Befund |
+|---|---|---|
+| Leiter 15 Karten, Hauptbot (`ladder-margins`) | Leicht 25–30, Normal 15–20, Eisern 5–10 ♥, 21–29 Min. | flach, alle im Zeitziel; Hafenfestung 29 Min. am Rand |
+| 12 Eisgang `ICE_E` nach Eisbruch: nichts · aufgeben · Brücken-Weg | 26 · 25 · 30 / N W14 · N W13 · N W14 / N W13 · N W13 · N W10; passiv N W3 | beide Wege der Karte verlieren auf Normal → Auftrag |
+| 12 Eisgang Klippe W10 (36 Läufer, 0,6 s) | `ICE_E` −20 Gold nach W7: −14 ♥ in W10; `BRIDGE_E` −120 Gold: 16 ♥ | 1 Armbrust entscheidet 14 ♥; 6 Bausätze N W14, 7 Bausätze 18 ♥ |
+| 12 Eisgang W10 = Skelett 8 + 3 Panzerkäfer | Brücken-Weg 23 · 5 · N; nichts/aufgeben N W14; `BRIDGE_E` 30 · 16 · 6; ohne Flak 3 | Vorschlag: Brücken-Weg trägt, Lehre bleibt |
+| 7 Salzküste Säure frisst Panzer, `etchArmor` aus · 2 · 3 · 4 | Säure-Bot Normal 16 · 16 · 20 · 20, Eisern 6 · 6 · 10 · 10; `LAB_K` 15 · 5 | Probe trägt (+4 ♥, keine Käfer-Verluste), nicht dominant; 3 ist richtig |
+| Endlos, Wachstums-Bot alt / Endlos II | Vorposten 55/65, Hafen 49/59, Eisenkessel 45/52, Bergpass 25/25, Ausgeschöpft 30/22, Salzküste 19/19 | Salzküste stirbt in Endlos-Welle 2 (Käfer 13 ♥, mit Säure W25): Endlos II greift dort nicht |
+| Endlos Eisenkessel, Meilenstein-Vorzug je 1 von 6 | immer N W48, ♥ vor dem Ende 15–22 | Wahl ändert ♥, nicht das Ende (−18 ♥ in W46–48) |
+
 ## 2026-12-05 – v0.152.0, Kapitel III (Karten 11–15) × Schwierigkeit, Flak, Forschung Weiche II
 
 Kampagne, Seeds 1–5 gleich, Bots aus `tests/bots-*.js` mit `spend`. ♥ = Leicht · Normal · Eisern, „N W12“ = verloren in Welle 12.
@@ -92,12 +106,3 @@ Kein neuer Auftrag: kein neuer klarer Befund, und die Vorgabe „Balance nicht �
 | Normal, halber Ast (Knoten 1–3, 5 TP): L / I / F | 20·15·11·14·15 / 20·18·20·20·10 / 20·20·20·13·13 ♥ | Ausreißer nach unten (Kupfer L, Eisen I) |
 | Einzelknoten mit Ausreißer, Seeds 1–4 gleich | Kupfer Volle Türme 19 → 13 ♥, Rost Flinke Träger / Weites Netz 15 → 11 ♥, Kupfer Flinke Träger / Weites Netz ohne Wirkung | Tempo: Wellen enden früher (Kupfer W7 bei 573 s statt 597 s), die starre Bauliste hat weniger Produktionszeit bis W10. Kein Regelfehler, ein Spieler sieht die Prognose |
 | Grenze der Messung | Bots nutzen Voller Rückbau, Feldlabor und Startkapital kaum (feste Bauliste) | Industrie misst der Bot zu schwach; Werte bleiben, bis QA oder Gesellschafter spielen |
-
-## 2026-12-02 10:50 – v0.74.0, Talentbaum (SL), Kampagne Eisern, Hauptbot + `spend`
-
-| Messung (Eisenkessel `BOTH_E` · Rostfluss `BRIDGE_R` · Messing `SOLID_M`, Eisern = 10 ♥) | Ergebnis | Befund |
-|---|---|---|
-| ohne Talente / alle 36 TP | 3 · 5 · 5 ♥ / 10 · 10 · 10 ♥ (Normal: Eisen 13 → 20) | alle Lecks zu |
-| je ein Knoten, Eisenkessel | Feldbahn 10, Ersatzmagazin 9, Großer Umschlag 8, Drill 7, Volle Türme 6 ♥; Flinke Träger, Größere Magazine, Günstiger Ausbau N W14, Scharfe Augen N W12 | Bot spielt chaotisch, einzelne Knoten ändern seine Ziele |
-| alle Werte halbiert / Ersatzmagazin 3 Schuss allein | 10 · 9 · 10 ♥ / Eisen 10 ♥ | auch kleine Werte schließen die knappen Stellen |
-| alle 36 TP: passiv Kohlental / passiv Eisen / nur Nordfront | N W4 / N W4 / N W15 | Talente ersetzen den Nachschub nicht |
