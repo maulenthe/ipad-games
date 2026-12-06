@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.207.1 – 2026-12-06 · Kein alter Hinweis über dem Endfenster
+- **Fehler behoben:** Der Hinweis „★ Leben-Stern verloren“ lag nach einer Niederlage über dem Endfenster und kam nach „Zum Hauptmenü“ über Hauptmenü und Telegramm zurück. Jetzt schließt jeder Hinweis der Partie, wenn das Endfenster aufgeht.
+- Der kopierte Text des Tagesbefehls schreibt die Punkte wie das Telegramm („1.820 Punkte“). Englisch: Der Vergleich schreibt „Points“ groß wie „Wave“.
+
 ## v0.207.0 – 2026-12-06 · Tagesbefehl: wirklich dieselbe Karte für alle
 - **Der Tagesbefehl gilt jetzt für alle gleich:** Ist die Karte des Tages bei dir noch nicht frei, spielst du sie als **Gastkarte**. Bisher bekam ein neuer Spieler stattdessen Kohlental – dann passte sein Code nicht zur Tafel seiner Mitspieler.
 - Das Telegramm sagt „Gastkarte · zählt nicht für den Feldzug“. Nach dem Sieg zeigt das Endfenster die Sterne der Partie („Gastkarte: 3 von 3 Sternen, sie zählen nur für den Tagesbefehl“). Sterne, Rekord und Freischaltung im Feldzug bleiben, wie sie sind.

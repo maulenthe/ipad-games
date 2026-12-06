@@ -1873,7 +1873,7 @@ function watchLivesStar(g) {
   const from = starWatch.last;
   if (g.livesState === from) return;
   starWatch.last = g.livesState;
-  if (tutorialActive() || g.endless || g.done > g.total) return;
+  if (tutorialActive() || g.endless || g.done > g.total || isOver(state)) return; // QA 06.12.: the end window says it
   const text = livesStarNotice(state.phase, from, g.livesState, state.lives, startLives(state));
   if (g.livesState === 'lost' && text) starWatch.lostWave = state.wave;
   if (text) ui.showToast(text, 3200, g.livesState === 'lost');

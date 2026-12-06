@@ -1721,6 +1721,12 @@ export function createUI(root, handlers) {
     toast.classList.remove('show');
     toastArgs = null;
   }
+  /** Ends the toast of the match at once, also a held one. */
+  function dropToast() {
+    toastHeld = null;
+    holdToast();
+    toastHeld = null;
+  }
   function releaseToast() {
     toast.classList.remove('top');
     const held = toastHeld;
@@ -2839,6 +2845,9 @@ export function createUI(root, handlers) {
   }
 
   function openEnd(m, opts) {
+    // QA 06.12. (Salzküste W17): a toast of the match (e.g. „★ Leben-Stern verloren“) says nothing new after the end –
+    // it neither lies over the end window nor comes back over the main menu.
+    dropToast();
     const tile = (label, value, sub = '', none = false) => el('div', { class: `end-tile${none ? ' none' : ''}` }, el('b', {}, value), el('span', {}, label),
       sub ? el('span', { class: 'sub' }, sub) : '');
     const maxKills = Math.max(1, ...m.towers.map((t) => t.kills));

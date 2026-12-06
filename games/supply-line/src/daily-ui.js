@@ -33,7 +33,7 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
   const level = CONFIG.difficulty.levels[order.difficulty].name;
   const today = result && result.date === order.date ? result : null;
   const targetGap = target && board?.me ? gapText(dailyGap(target, board.me)) : '';
-  const info = result ? t('Letztes Ergebnis: Welle {wave} · {points} Punkte · {stars} Sterne', result) : t('Noch kein Tagesergebnis');
+  const info = result ? t('Letztes Ergebnis: Welle {wave} · {points} Punkte · {stars} Sterne', { ...result, points: new Intl.NumberFormat(LOCALE).format(result.points) }) : t('Noch kein Tagesergebnis');
   const stamp = stampDate(order.date);
   const fact = (n) => new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(n);
   const num = (n) => new Intl.NumberFormat(LOCALE).format(n);
@@ -106,7 +106,7 @@ function houseNote(el, board) {
 /** Text to send: summary, wave series and a link that opens the check in the game of the receiver. */
 export function shareText(result, code, base) {
   const summary = t('Tagesbefehl {date} · {map} · Welle {wave} · {lives} Leben · {points} Punkte',
-    { ...result, map: CONFIG.maps[result.mapId].name });
+    { ...result, map: CONFIG.maps[result.mapId].name, points: new Intl.NumberFormat(LOCALE).format(result.points) }); // QA 06.12.: 1.820 like the telegram
   return [summary, result.series ?? '', `${base}#${CONFIG.daily.hashKey}=${code}`].filter(Boolean).join('\n');
 }
 
@@ -145,7 +145,8 @@ const withGap = (lead, gap) => { const g = gapText(gap); return g ? t('{lead} = 
 /** Step 2: the comparison. view: { cmp (compareDaily), theirs, name, mapName }. */
 export function comparePanel(el, { cmp, theirs, name, mapName }, onBoard) {
   const num = (n) => (n === null ? '–' : new Intl.NumberFormat(LOCALE).format(n));
-  const label = { points: t('Punkte'), wave: t('Welle'), lives: '♥', stars: '★' };
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1); // QA 06.12.: „Points“ like „Wave“ in English
+  const label = { points: cap(t('Punkte')), wave: t('Welle'), lives: '♥', stars: '★' };
   let verdict;
   if (cmp.fit === 'day') verdict = t('Dieser Code gilt für den {date}. Heute gilt ein neuer Befehl.', { date: theirs.date });
   else if (cmp.fit === 'bad') verdict = t('Dieser Code passt nicht zum Befehl.');

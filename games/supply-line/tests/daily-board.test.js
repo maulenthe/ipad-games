@@ -8,6 +8,7 @@ import { waveCount } from '../src/sim/waves.js';
 import { level } from '../src/sim/difficulty.js';
 import { createState } from '../src/sim/state.js';
 import { shareText, linkCode } from '../src/daily-ui.js';
+import { LOCALE } from '../src/i18n.js';
 import { CONFIG } from '../src/config.js';
 
 // Results that a real match of the order of 2026-12-06 can give (QA 06.12.: only those go on the board).
@@ -113,6 +114,10 @@ test('the shared text carries the code and a link that opens the check', () => {
   assert.ok(text.includes('●●◐'));
   assert.ok(text.endsWith(`/games/supply-line/#${CONFIG.daily.hashKey}=${code}`));
   assert.deepEqual(findCodes(text).map((x) => x.points), [win(6).points], 'code and link count once');
+  // QA 06.12.: the points with the thousands mark like on the telegram (1.820, not 1820).
+  const big = shareText({ ...r, points: 1820 }, code, 'https://x/');
+  assert.ok(big.includes(new Intl.NumberFormat(LOCALE).format(1820)), big);
+  assert.equal(findCodes(big).length, 1);
   assert.equal(linkCode(`#${CONFIG.daily.hashKey}=${code}`), code);
   assert.equal(linkCode('#other=1'), null);
   assert.equal(linkCode(''), null);
