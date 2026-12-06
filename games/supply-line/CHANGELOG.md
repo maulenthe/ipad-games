@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.184.1 – 2026-12-06 · Endlos: leere Felder richtig erklärt
+- **Im Endlos rät ein leeres Feld nicht mehr zum Abriss.** Das Werk zeigt „Feld leer · +58 je Welle“ (gelb), wie die Vorrat-Zeile. Die Meldung sagt: „Es wächst nach jeder Welle um 12 % nach. Mehr Holz bringt ein zweites Feld.“ In der Kampagne bleibt der Rat „Reiß die Werke dort ab“.
+- **Der Meilenstein „Akkord“ heißt jetzt „Raubbau“** (Englisch: Strip mining). „Akkord“ ist nur noch die Forschung (Fabriken 30 % schneller). Ein Begriff hat eine Bedeutung.
+
 ## v0.184.0 – 2026-12-06 · Probe: Säure frisst Panzer (Salzküste)
 - **Probe auf der Salzküste (Karte 7): Säure frisst Panzer.** Ein geätzter Gegner hat 3 Panzerung weniger – für jeden Turm. Eine Armbrust trifft einen geätzten Panzerkäfer doppelt so hart (6 statt 3 Schaden). Der Säurewerfer ist damit kein schwacher Flächenturm mehr, sondern öffnet Panzer für die Türme hinter ihm.
 - Du siehst es auf der Karte: Ein geätzter Gegner mit Panzer trägt einen gebrochenen grünen Ring. Das Turmfenster des Säurewerfers zeigt unter „Details“ die Zeile „Frisst Panzer“.

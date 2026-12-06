@@ -1137,6 +1137,11 @@ function infoModel() {
     lab = { paused: !!b.paused };
   } else {
     status = STATUS_TEXT[kind]?.[b.status] ?? ['', 'good'];
+    // QA 2026-12-06: in endless the field grows back after the wave – no advice to tear the work down.
+    if (b.status === 'depleted' && state.endless) {
+      const r = reserveInfo(state, b, recipeTime);
+      if (r) status = [reserveText(r), 'warn'];
+    }
     // QA 2026-12-01: ammo on the way in the build phase is no alarm („Munition kommt“, neutral).
     if (kind === 'tower' && ammoComing(state, b)) status = STATUS_TEXT.tower.coming;
     if (feed?.kind === 'radio') status = [t('Funkloch'), 'warn']; // QA 2026-12-04: the ammo does not come, a jammer holds it
@@ -2256,7 +2261,10 @@ function updateUI() {
   if (state.reserves) {
     if (!emptySeen.has(state)) emptySeen.set(state, new Set());
     for (const g of newlyEmpty(state, emptySeen.get(state))) {
-      ui.showToast(t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good: CONFIG.goods[g].name }), 4200);
+      const good = CONFIG.goods[g].name;
+      ui.showToast(state.endless
+        ? t('Ein Feld ist leer: {good}. Es wächst nach jeder Welle um {n} % nach. Mehr {good} bringt ein zweites Feld.', { good, n: Math.round(CONFIG.reserves.endlessRegrow * 100) })
+        : t('Ein Feld ist leer: {good}. Reiß die Werke dort ab und baue auf dem nächsten Feld.', { good }), 4200);
     }
     if (state.stats.regrow && !regrowSeen.has(state)) {
       regrowSeen.add(state);

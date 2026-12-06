@@ -100,3 +100,9 @@ test('save: milestones and the open offer survive; an old save (v32) gets none',
   assert.deepEqual(m.milestones, []);
   assert.equal(m.milestoneOffer, null);
 });
+
+test('QA 06.12.: a milestone never has the name of a research node (one word, one meaning)', () => {
+  const techNames = new Set(Object.values(CONFIG.tech.nodes).map((n) => n.name));
+  for (const [id, m] of Object.entries(M.pool)) assert.ok(!techNames.has(m.name), `${id} „${m.name}“ is also a research node`);
+  assert.equal(M.pool.piecework.name, 'Raubbau');
+});
