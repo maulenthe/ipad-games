@@ -5,7 +5,7 @@ import { scorePreview } from './sim/score.js';
 import { GAME, CONFIG } from './config.js';
 import { keyParts } from './tutorial.js';
 import { toastFitsAbove, bottomRoom } from './dodge.js';
-import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs } from './msgqueue.js';
+import { createMsgQueue, offerMsg, pumpMsg, holdMsg, clearMsgs, dropMsgs } from './msgqueue.js';
 import { drawBuildingShape, drawEnemyShape, drawMapPlan, drawEmblem } from './render.js';
 import { chainsOf, stripCss, TOWER_OF_CHAIN } from './hallview.js';
 import { THEME } from './theme.js';
@@ -1685,8 +1685,9 @@ export function createUI(root, handlers) {
     toast.style.top = `${Math.round(y + CONFIG.toast.below)}px`;
   }
   /** soft: information (the game tells it by itself) – it waits for its turn. Else a reply to a tap: it shows at once. */
-  function showToast(text, ms = 2000, bad = false, soft = false) {
-    if (offerMsg(msgs, { text, ms, bad, info: soft }, nowS(), toastBlocked(), CONFIG.toast.queue) === 'show') renderToast();
+  // tag: the phase the message holds in ('build') – dropToasts(tag) removes it when that phase ends (QA 07.12.).
+  function showToast(text, ms = 2000, bad = false, soft = false, tag = null) {
+    if (offerMsg(msgs, { text, ms, bad, info: soft, tag }, nowS(), toastBlocked(), CONFIG.toast.queue) === 'show') renderToast();
   }
   /** Shows the queue's current toast (or nothing). */
   function renderToast() {
@@ -1725,6 +1726,10 @@ export function createUI(root, handlers) {
     clearMsgs(msgs);
     windowHeld = false;
     renderToast();
+  }
+  /** QA 07.12.: the phase `tag` ended – its messages leave the queue and the screen (msgqueue.js dropMsgs). */
+  function dropToasts(tag) {
+    if (dropMsgs(msgs, tag)) { pumpMsg(msgs, nowS(), toastBlocked()); renderToast(); }
   }
   function releaseToast() {
     toast.classList.remove('top');
@@ -3094,6 +3099,7 @@ export function createUI(root, handlers) {
 
   return {
     showToast,
+    dropToasts,
     tickToasts,
     openProbe,
     /** Id of the open build tab (QA 2026-12-01: the tutorial names a closed tab). */

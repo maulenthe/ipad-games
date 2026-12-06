@@ -7,7 +7,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 1. Neuling versteht nicht (Erstspieler)
-- [ ] (CEO, 03.12.) **Fachwörter ohne Erklärung:** „Rufbonus“, „FP“, „TP“, „Countdown steht“, „Feuerkraft“, „Nachschub“. – Beim ersten Auftreten ausschreiben oder ein Halbsatz.
+- [ ] (QA-Spaß, 07.12.) **„Gebaut: Armbrust“ liest niemand** (Blick ist unten am Turm). – Meldung weglassen; das Gebäude auf der Karte ist Bestätigung genug.
+- [ ] (CEO, 03.12.) **Fachwörter ohne Erklärung:** „FP“, „TP“, „Countdown steht“, „Feuerkraft“, „Nachschub“. – Beim ersten Auftreten ausschreiben oder ein Halbsatz.
 - [ ] (QA, 06.12.) **Telegramm-Warnung nennt den Preis des Gegenmittels nicht** (Rostfluss Gastkarte W5: Mörser braucht Erz + Kohle am anderen Ufer, ≈ 400 Gold). Die Werkmeister-Notiz nennt W7 und W10, nicht W4 (Läufer ×1,3, kostet 3 von 10 ♥). – „Mörser braucht Granaten (Erz + Kohle, ≈ 400 Gold) · spare ab Welle 2“.
 - [ ] (CEO, 03.12.) **Rat ohne Ort:** „HQ überlastet · HQ ausbauen“ und „Kurz leer: rufe, wenn die Türme voll sind“ sagen nicht, wo man tippt. – Tipp auf den Rat wählt das HQ bzw. zeigt die leeren Türme.
 - [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10: „Zu wenig Bolzen“ / „zu wenig Feuerkraft“). Für den Gold-Plan gelöst (v0.213.0). – Rest: eine Funktion „Was fehlt?“ für beide.

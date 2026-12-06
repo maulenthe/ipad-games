@@ -755,7 +755,8 @@ const ui = createUI(document.getElementById('ui'), {
     if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) { ui.nudgeWave(); return; }
     if (!ui.waveTap()) return; // QA 2026-12-01: a waiting „Neu: …“ card opens first
     const r = dispatch({ type: 'startWave' });
-    if (r.ok && r.bonus) ui.showToast(t('Rufbonus: +{n} Gold', { n: fmt(r.bonus) }));
+    // QA 07.12. (Kohlental W1): the bonus stands in the wave banner (a toast at the same place hid the banner).
+    if (r.ok && r.bonus) callBonus = r.bonus;
   },
 });
 ui.setSpeed(speed);
@@ -2196,6 +2197,7 @@ function noteFire() {
   goldNote = g ? { of: state, wave: state.wave + 1, note: g.note, cost: gp.shown.g.plan.cost } : null;
 }
 let goldNote = null; // POLISH 1.1: { of: state, wave, note, cost }
+let callBonus = 0; // QA 07.12.: gold of the early call, shown in the wave banner
 
 /** QA 04.12.: the cause text when the chain of `good` has a worked-out or unlinked maker, else null. */
 const brokenMemo = { key: '', text: null };
@@ -2553,7 +2555,7 @@ function updateUI() {
   if (capped && !meta.tipsSeen.buildSpeed && !ui.isModalOpen() && !ui.cardOpen() && !tutorialActive() && performance.now() >= quietUntil) {
     meta.tipsSeen.buildSpeed = true;
     saver.saveMeta(meta);
-    ui.showToast(CONFIG.sim.buildSpeedNote.replace('{n}', speed), 3600, false, true);
+    ui.showToast(CONFIG.sim.buildSpeedNote.replace('{n}', speed), 3600, false, true, 'build');
   }
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
@@ -2583,7 +2585,11 @@ function updateUI() {
     if (state.phase === 'wave') {
       const names = wavePreview(state.wave, 1, state).map((p) => CONFIG.enemies[p.type].name).join(' · ');
       ui.foldReport(); // QA: the path entrance is free when the wave starts
-      ui.showBanner(t('Welle {n}', { n: state.wave }), names, CONFIG.anim.bannerSeconds * 1000);
+      // QA 07.12.: a build-phase message (tempo note) no longer holds; the call bonus is the banner's second part.
+      ui.dropToasts('build');
+      const bonus = callBonus ? ` · ${t('+{n} Gold fürs frühe Rufen', { n: fmt(callBonus) })}` : '';
+      callBonus = 0;
+      ui.showBanner(t('Welle {n}', { n: state.wave }), `${names}${bonus}`, CONFIG.anim.bannerSeconds * 1000);
     }
     if (state.phase === 'build' && prevPhase === 'wave') {
       // SL-024: wave report instead of a short toast (not during the tutorial – it has its own cards).

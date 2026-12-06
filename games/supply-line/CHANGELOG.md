@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.215.0 – 2026-12-07 · Das Wellen-Banner bleibt lesbar
+- **Rufbonus im Banner:** Rufst du eine Welle früh, steht der Bonus jetzt im Wellen-Banner: „Welle 1 · Läufer · +75 Gold fürs frühe Rufen“. Vorher lag eine Meldung „Rufbonus: +75 Gold“ genau über dem Banner, und du hast nicht gesehen, welche Welle kommt. Das Wort „Rufbonus“ erklärt sich jetzt selbst.
+- **Keine veraltete Tempo-Meldung mehr:** „Bauphase läuft mit 1×“ verschwindet, sobald die Welle startet. Vorher kam sie mitten in der Welle zurück, obwohl die Welle schon wieder mit 3× lief.
+- Deutsch und Englisch.
+
 ## v0.214.0 – 2026-12-07 · Karte ziehen und zoomen
 - **Ab Karte 2 zeigt ein Fingerzeig die Gesten:** Die Karten ab Messingküste sind größer als der Bildschirm, darum startet die Kamera weit herausgezoomt. Beim ersten Start einer solchen Karte zeigt ein Feld über der Bauleiste: „Ein Finger ziehen: Karte verschieben“ und „Zwei Finger spreizen: zoomen“, mit kleinen Fingern, die es vormachen.
 - Der Fingerzeig kommt nur einmal. Er geht weg, sobald du die Karte ziehst oder zoomst, sonst nach 8 Sekunden. Hast du schon einmal gezogen oder gezoomt, kommt er nie. Er liegt nicht über Menü, Lernkarte oder Fenster und fängt keine Taps ab.

@@ -65,6 +65,18 @@ export function holdMsg(q, now) {
   q.cur = null;
 }
 
+/**
+ * QA 07.12. (Kohlental W1, „veraltete Tempo-Meldung“): a message that holds only in one phase carries `tag` ('build').
+ * When that phase ends, it leaves the queue and the screen – it never comes back with its time left.
+ * Returns true when the current toast was dropped (ui shows the next one or nothing).
+ */
+export function dropMsgs(q, tag) {
+  for (let i = q.wait.length - 1; i >= 0; i--) if (q.wait[i].tag === tag) q.wait.splice(i, 1);
+  if (q.cur?.tag !== tag) return false;
+  q.cur = null;
+  return true;
+}
+
 /** New match or title: nothing shows, nothing waits. */
 export function clearMsgs(q) {
   q.cur = null;

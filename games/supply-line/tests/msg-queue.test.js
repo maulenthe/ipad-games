@@ -81,7 +81,7 @@ test('ui.js shows toasts through the queue under the goal bar, the tip waits; ma
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
-  assert.match(ui, /offerMsg\(msgs, \{ text, ms, bad, info: soft \}/);
+  assert.match(ui, /offerMsg\(msgs, \{ text, ms, bad, info: soft, tag \}/);
   assert.match(ui, /for \(const node of \[goalBtn, bossBar, bossCard\]\)/);
   assert.match(ui, /hint\.classList\.add\('yield'\)/);
   assert.match(css, /\.hint\.yield \{ visibility: hidden; \}/);
@@ -89,4 +89,29 @@ test('ui.js shows toasts through the queue under the goal bar, the tip waits; ma
   // the first match has no challenge toast; the tempo note waits while a card is open
   assert.match(main, /!tutorialActive\(\) && playedBefore\(\)\) lines\.push/);
   assert.match(main, /!ui\.cardOpen\(\) && !tutorialActive\(\) && performance\.now\(\) >= quietUntil/);
+});
+
+// QA 07.12. (Kohlental W1, Frostsee W15): the tempo note of the build phase came back during the wave with its rest time.
+test('a tagged message leaves queue and screen when its phase ends', async () => {
+  const { createMsgQueue, offerMsg, dropMsgs } = await import('../src/msgqueue.js');
+  const opts = { max: 4, rest: 0.5 };
+  const q = createMsgQueue();
+  offerMsg(q, { text: 'Tempo', ms: 3600, info: true, tag: 'build' }, 0, false, opts);
+  offerMsg(q, { text: 'Gebaut', ms: 2000, info: false }, 1, false, opts); // a reply interrupts: the note waits
+  assert.equal(q.cur.text, 'Gebaut');
+  assert.equal(q.wait[0].text, 'Tempo');
+  offerMsg(q, { text: 'Rang', ms: 2000, info: true }, 1, false, opts);
+  assert.equal(dropMsgs(q, 'build'), false, 'the reply on screen stays');
+  assert.deepEqual(q.wait.map((m) => m.text), ['Rang'], 'the note is gone, other info waits');
+  offerMsg(q, { text: 'Tempo 2', ms: 3600, info: true, tag: 'build' }, 9, false, opts);
+  assert.equal(q.cur?.text, 'Tempo 2');
+  assert.equal(dropMsgs(q, 'build'), true, 'the note on screen ends at once');
+  assert.equal(q.cur, null);
+});
+
+test('the call bonus stands in the wave banner, not in a toast (QA 07.12.)', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(main, /showToast\(t\('Rufbonus/);
+  assert.match(main, /ui\.dropToasts\('build'\);/);
+  assert.match(main, /buildSpeedNote\.replace\('\{n\}', speed\), 3600, false, true, 'build'\)/);
 });
