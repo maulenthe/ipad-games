@@ -22,12 +22,12 @@ Es ist das Lieblingsspiel des Gesellschafters. Maßstab: Mini Metro trifft Tower
 | | Meilenstein | Wer | Stand |
 |---|---|---|---|
 | S1 | **Sprint bis So 06.12., 24:00:** Zielbild SL mit sieben Säulen in der Breite (Kampagne 15 Karten, Feldzug-Karte, Endlos II, Tagesbefehl mit Punkten) | Claude (SL-Lead) | erledigt (v0.211.0) |
-| S1b | **Ernte SL 07.–09.12.:** Leistung, Proben entscheiden und Schalter entfernen, Englisch vollständig, Politur halbieren | Claude (SL-Lead), Codex Dauerspur D2/D6 | ab 07.12. |
+| S1b | **Ernte SL 07.–09.12.:** Leistung, Proben entscheiden und Schalter entfernen, Englisch vollständig, Politur halbieren | Claude (SL-Lead), Codex Dauerspur D2/D6 | läuft (Tag 1 von 3; Leistung, Englisch, Politur und Proben am 07.12., 08:45 erledigt) |
 | S2 | HT 2.1 und NK 2.0 nach den Aufträgen in der jeweiligen `FEEDBACK.md` | **Codex** | läuft |
 | M3 | TestFlight und App-Hülle | CEO | verschoben (Gesellschafter 04.12.), Apple-Konto fehlt |
 
 **Was „gut“ heißt (`STANDARDS.md` §4a):** Jedes Element beantwortet „Was kann ich tun, entscheiden, wissen?“ – sonst weg oder in den Hintergrund. Jede Information genau einmal. Gleiche Elemente überall gleich gebaut (gleiche Panels, Chips, Icons aus `src/icons.js`).
-Kurs „Breite vor Politur“: neue Systeme sind erwünscht, wenn sie das Zielbild stärken. Kampagnen-Balance ändert nur der SL-Lead.
+Kurs „Breite vor Politur“: neue Systeme sind erwünscht, wenn sie das Zielbild stärken. **Ausnahme Supply Line 07.–09.12.: Ernte – keine neue Probe, kein neues System** (Kurs-Kasten in `STUDIO_REPORT.md`). In Hub Tycoon und Nightfall Keep gilt „Breite vor Politur“ weiter. Kampagnen-Balance ändert nur der SL-Lead.
 
 **Deine Rolle:** Du baust das **Qualitätsnetz und die Plattform** (Prüfskripte, Feedback, Speicher, Freischaltung, Store-Paket) und danach den **Wiederspielwert**. Claude baut Kernspiel, Kampagne, Englisch der Kernmodule.
 Die Reihenfolge steht **nur** in `games/supply-line/CODEX.md`. Weicht ein anderer Text ab (auch das Ziel in der Codex-App, alte Notizen), gilt `CODEX.md`.
