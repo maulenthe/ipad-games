@@ -21,7 +21,7 @@ export function netLightOn(state) {
 
 /**
  * Light circles in tile units: { id, x, y, r } for every connected depot and HQ. `born` (Map id -> seconds) holds the
- * first time a lamp was seen; a lamp younger than L.grow grows with ease-out. Returns { list, growing }.
+ * first time a lamp was seen; a lamp younger than L.grow grows with ease-out (k: 0..1). Returns { list, growing }.
  */
 export function lightSources(state, born = null, now = 0) {
   const net = getNetwork(state);
@@ -30,15 +30,21 @@ export function lightSources(state, born = null, now = 0) {
   for (const b of net.depots) {
     const c = centerOf(b);
     let r = netRadius(state, b) + L.pad;
+    let k = 1; // ART O2: share of the lamp that is on (ease-out), the lamp pool follows it
     const t0 = born?.get(b.id);
     if (t0 !== undefined && now - t0 < L.grow) {
-      const k = Math.max(0, (now - t0) / L.grow);
-      r *= 1 - (1 - k) ** 3;
+      k = 1 - (1 - Math.max(0, (now - t0) / L.grow)) ** 3;
+      r *= k;
       growing = true;
     }
-    list.push({ id: b.id, x: c.x, y: c.y, r });
+    list.push({ id: b.id, x: c.x, y: c.y, r, k });
   }
   return { list, growing };
+}
+
+/** ART O2: a fresh match – no wave yet, the HQ is the only building. Its lamp switches on with the first picture. */
+export function lightsOn(state) {
+  return state.wave === 0 && state.buildings.length === 1 && state.buildings[0].type === 'hq';
 }
 
 /** ART J1: dusk factor f on the biome dusk alpha a, capped so a × f stays ≤ THEME.endlessShift.duskMax. */
@@ -168,9 +174,12 @@ export function createNetLight() {
     if (!P) return;
     for (const s of sources) {
       const b = state.buildings.find((x) => x.id === s.id);
-      const R = (b?.type === 'hq' ? P.hq : P.depot) * px;
+      const hq = b?.type === 'hq';
+      const R = (hq ? P.hq : P.depot) * px;
+      const a = (hq ? P.hqAlpha ?? P.alpha : P.alpha) * (s.k ?? 1); // ART O2: a pool switches on with its lamp
       const grad = p.createRadialGradient(s.x * px, s.y * px, 0, s.x * px, s.y * px, R);
-      grad.addColorStop(0, tint(P.color, P.alpha));
+      grad.addColorStop(0, tint(P.color, a));
+      if (hq && P.hqCore) grad.addColorStop(P.hqCore, tint(P.color, a * P.hqCoreA)); // ART O3: flat core beside the HQ
       grad.addColorStop(1, tint(P.color, 0));
       p.fillStyle = grad;
       p.beginPath(); p.arc(s.x * px, s.y * px, R, 0, TAU); p.fill();
@@ -242,10 +251,12 @@ export function createNetLight() {
   function noteLamps(state, now) {
     const net = getNetwork(state);
     if (known !== state) {
-      // New match or loaded save: every lamp is already lit.
+      // New match or loaded save: every lamp is already lit – except the first picture of a fresh match (ART O2, Art
+      // 07.12.): only the HQ stands, no wave yet – its lamp switches on in L.grow like a new depot („das Licht geht an“).
       known = state;
       born.clear();
-      for (const b of net.depots) born.set(b.id, -1e9);
+      const fresh = lightsOn(state);
+      for (const b of net.depots) born.set(b.id, fresh && b.type === 'hq' ? now : -1e9);
     }
     for (const b of net.depots) if (!born.has(b.id)) born.set(b.id, now);
     return net;

@@ -23,7 +23,9 @@ const BIOMES = {
     // R − B +1): the lamp hue at the ground brightness inside, a cool tone outside, small warm pools under the lamps.
     light: { glow: '#ffd9a0', glowA: 0.2, blend: 'color', dusk: '#0c0f0d', duskA: 0.30,
       cool: { color: '#1c2a33', alpha: 0.10, blend: 'color' },
-      pool: { color: '#ffb870', alpha: 0.06, depot: 0.8, hq: 1.2 } },
+      // ART O3 (Art 07.12.): the HQ is the first lamp of chapter I – pool r 1.8 tiles, centre @ 0.07, a flat core
+      // (hqCore: share of the radius at hqCoreA × the centre) so the ground 1 tile beside the HQ is warm, not only under it.
+      pool: { color: '#ffb870', alpha: 0.06, depot: 0.8, hq: 1.8, hqAlpha: 0.07, hqCore: 0.7, hqCoreA: 0.75 } },
     shadow: 'rgba(0,0,0,0.35)', smoke: '#f1ede4', plan: BASE_PLAN,
   },
   // Chapter II, sea side: slate, grass patches, wide contours (gentle hills), cool light.
@@ -352,7 +354,9 @@ export const THEME = {
     'hud-fade': 'rgba(18,22,19,0.85)',
     'hud-fade-end': 'rgba(18,22,19,0)',
     scrim: 'rgba(0,0,0,0.5)',
-    'spot-dim': 'rgba(0,0,0,0.38)', // tutorial spotlight: everything outside the focus
+    // ART O1 (Art 07.12.): the dim around the tutorial finder in the dusk colour of the coal biome (light.dusk #0c0f0d)
+    // @ 0.20 instead of black @ 0.38 – the plate stays an evening, not a night (ground outside the finder ≥ L* 7).
+    'spot-dim': 'rgba(12,15,13,0.20)', // tutorial spotlight: everything outside the focus
     // ART H4: the tutorial finder (brass corners, a light pool), the coach card with a row of signal lamps
     'spot-arm': '#ffd36b', 'spot-pool': 'rgba(255,217,160,0.10)', 'coach-bg': 'rgba(22,27,24,0.96)', 'coach-disc': '#161b18',
     'lamp-off': '#3a4049', 'lamp-glow': 'rgba(255,211,107,0.4)', 'coach-count': '#9aa39c', 'coach-ink': '#1a1f1c',

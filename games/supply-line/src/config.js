@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.230.0',
+  version: '0.231.0',
 };
 
 export const CONFIG = {
@@ -1006,6 +1006,9 @@ export const CONFIG = {
   // gate: a second frame marks the exit gate („♥ Tor“). view: 'route' – the camera shows the whole path
   // (entrance to gate) above the card; the next step glides back to the start view (Art 2026-12-01).
   tutorial: {
+    // ART O2 (Art 07.12.): the finder waits this long after „Spielen“ – the HQ lamp switches on (netLight.grow) and
+    // the first smoke rises, then the stellwerker points. Only right after a new match, never after a reload.
+    lightOnSeconds: 1,
     routePad: 1, // tiles of margin around the path in the route view
     gateFrame: 1.4, // tiles – size of the gate frame (on screen at least gateMinPx)
     gateMinPx: 44,

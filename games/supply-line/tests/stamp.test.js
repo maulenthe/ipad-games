@@ -35,7 +35,8 @@ test('lit terrain: the key stays while the light stays, is null while a new lamp
   const s = createState(1, 'bergpass', 'normal', 'campaign');
   s.gold = 9999;
   const light = createNetLight();
-  const k0 = light.steadyKey(s, 0);
+  assert.equal(light.steadyKey(s, 0), null, 'ART O2: the HQ lamp of a fresh match switches on first');
+  const k0 = light.steadyKey(s, 1);
   assert.ok(k0);
   assert.equal(light.steadyKey(s, 5), k0, 'nothing changed');
   const hq = s.buildings.find((b) => b.type === 'hq');

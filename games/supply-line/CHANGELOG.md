@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.231.0 – 2026-12-07 · Das Licht geht an
+- **Die erste Partie bleibt ein Abend, keine Nacht:** Im Tutorial ist die Karte um den Sucher nur noch leicht abgedunkelt, in der Dämmerfarbe des Kohlentals statt in Schwarz. Pfad, Wald und Felder bleiben gut zu sehen.
+- **Das HQ ist deine erste Lampe:** Um das HQ liegt im Kapitel I ein warmer Lichtkreis von fast 2 Feldern. Der Boden direkt neben dem HQ ist hell und warm.
+- **Das Licht geht an:** Beginnst du eine neue Partie, geht das HQ-Licht in gut einer halben Sekunde an, der erste Rauch steigt auf. Erst danach zeigt der Stellwerker im Tutorial auf den Pfad.
+
 ## v0.230.0 – 2026-12-07 · Rest der Welle mit 3×
 - **Kein Warten mehr am Wellenende:** Ziehen die letzten Gegner (höchstens 8) weit weg von deinen Türmen über die Karte, und erreicht sie 3 Sekunden lang kein Turm, leuchtet der Tempo-Knopf oben rechts: „Rest 3×“. Ein Tipp, und der Rest der Welle läuft schnell. Danach läuft die nächste Welle wieder mit deinem alten Tempo.
 - Ein Turm, der den Gegner nie treffen kann (Mörser gegen Flieger), zählt dabei nicht. Kommt ein Gegner in die Nähe eines Turms, verschwindet das Angebot wieder.

@@ -433,6 +433,7 @@ function pricesOf(s) {
  * Starts a new match. The tutorial always runs on CONFIG.tutorialMap and the default difficulty – before the first
  * victory on the menu level (CEO 2026-12-03: Leicht, menuDifficulty).
  */
+let lightOnAt = -1e9; // ART O2: performance.now() of the last new match – the tutorial finder waits for the HQ lamp
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], daily = null, supply = 'auto') {
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
@@ -452,6 +453,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   closeTitle();
   resetCamera();
   startIntro();
+  lightOnAt = performance.now();
   routeView = null;
   flow.reset();
   ui.clearReport();
@@ -1573,6 +1575,8 @@ function updateTutorial() {
   }
   const hold = wantsHold(step, state);
   if (hold !== !!state.hold) dispatch({ type: 'hold', on: hold });
+  // ART O2: the first picture of the match belongs to the HQ lamp – the finder and its dim come after it.
+  if (performance.now() - lightOnAt < CONFIG.tutorial.lightOnSeconds * 1000) { ui.setCoach(null); return; }
   const focus = focusOf(step, tool, state, speed, !!(ghost?.pinned && ghost.ok && ghost.type === step.build));
   let rect = null;
   if (focus?.tile) rect = tileRect(focus.tile);
