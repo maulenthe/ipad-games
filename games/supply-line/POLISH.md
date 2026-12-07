@@ -13,6 +13,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (CEO, 03.12.) **Labor-Lernkarte kommt vor dem Bedarf** (Kohlental W2, die Vorschau rät erst ≈ W9 zum Ausbau). – Lernkarte später; Bot-Messung Kohlental nötig.
 - [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
 - [ ] (QA, 06.12.) **★-Frage (Frostsee W8):** zwei Zahlen für „ohne ★“ (2 ♥ bis W9 und Prognose 3 von 17 ♥); nach „★ geben“ fehlt die Bestätigung in ♥; der Knopf steht auch an der Schmelze ohne Wirkung. – Nach dem Ja zur Probe mit Art K1/K2 lösen.
+- [ ] (QA, 07.12.) **Englisch, Telegramm: „MAP IRON CAULDRON · IRON · STOP“** – zweimal „Iron“, der Grad liest sich wie ein Teil des Namens. – „DIFFICULTY: IRON“ oder den Kartennamen absetzen.
 
 ### 4. Ende-Bühne, Feldzug, Endlos
 - [ ] (QA, 05.12.) **Ende-Bühne:** Stern „Sieg“ erklärt nur „Sieg“; verfehlte Sterne durchgestrichen in ≈ 10 px auf hellem Bild; Marke „Durchbruch“ schneidet den oberen Fensterrand. – „Karte gewonnen (Normal)“; Beschriftung ohne Durchstrich auf dunklem Grund.
@@ -21,6 +22,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 05.–06.12.) **Feldzug:** „Sieg: 1.720–2.100 Punkte“ allein rechts unter den Sternen; Lieferpfeil auf dem Namen „Eisenkessel“; Rekord-Zeile in Gold. – Zeile zum Karten-Text; Pfeil vom Namen weg; Rekord grau 13 px.
 - [ ] (QA, 06.12.) **Meilensteine:** Icon „Akkord“ ◒ unlesbar; Karten ungleich hoch. – Icon wie die Baubar-Icons; Text kürzer.
 - [ ] (QA, 06.12.) **Brücken-Weg setzt nur das erste Depot als Vorschau** (Eisgang W7). – Nach dem Bau die nächste Marke als Vorschau.
+- [ ] (QA, 07.12.) **Tagesbefehl-Endfenster zählt Wellen anders** (Eisenkessel Eisern): „Welle 12 von 15“, Tafel „Werkmeister Welle 15“, aber „Werkmeister hat 4 Wellen + 2 ♥ mehr“. – Eine Zählung: „3 Wellen weiter + 2 ♥“ oder „11 von 15 geschafft“.
 
 ### 5. Optik
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
