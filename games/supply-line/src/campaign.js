@@ -37,6 +37,22 @@ export function marksOf(stars, mapId, difficulty) {
   return { win: !!m?.win, lives: !!m?.lives, challenge: !!m?.challenge };
 }
 
+/**
+ * QA 2026-12-07 (Sieg-Fahrt, „Mein Sieg ist weg“): the marks a map shows on one difficulty. Won there: its own marks
+ * (level null). Not won there but on another level: the best marks of that level and its id (shown with a level sign).
+ * byLevel = { [difficulty]: marks }.
+ */
+export function shownMarks(byLevel, difficulty) {
+  const own = byLevel?.[difficulty];
+  if (own?.win) return { marks: own, level: null };
+  let best = null;
+  for (const d of CONFIG.difficulty.order) {
+    const m = byLevel?.[d];
+    if (d !== difficulty && m?.win && countMarks(m) > countMarks(best?.marks)) best = { marks: m, level: d };
+  }
+  return best ?? { marks: own ?? {}, level: null };
+}
+
 /** Stars of one map and difficulty (0 when not won). */
 export function starsOf(stars, mapId, difficulty) {
   return countMarks(marksOf(stars, mapId, difficulty));

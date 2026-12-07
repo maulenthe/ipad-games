@@ -422,13 +422,26 @@ function drawName(ctx, n, model) {
     ctx.font = `400 ${N.starSize}px ${THEME.font}`;
     const marks = model.marks?.[n.id] ?? [];
     const step = N.starSize + 1;
+    // QA 07.12. (Sieg-Fahrt): stars won on another level – faint, with the level's initial behind them.
+    const tag = model.tags?.[n.id] ?? '';
+    const base = ctx.globalAlpha;
+    if (tag) ctx.globalAlpha = base * N.otherA;
+    const x0 = n.x - (tag ? step / 2 : 0);
     marks.forEach((on, i) => {
-      const x = n.x + (i - (marks.length - 1) / 2) * step;
+      const x = x0 + (i - (marks.length - 1) / 2) * step;
       const ch = on ? '★' : '☆';
       ctx.strokeText(ch, x, n.y + N.starDy);
       ctx.fillStyle = on ? THEME.brass : N.starOff;
       ctx.fillText(ch, x, n.y + N.starDy);
     });
+    if (tag) {
+      const x = x0 + ((marks.length + 1) / 2) * step;
+      ctx.font = font(N.starSize - 1);
+      ctx.strokeText(tag, x, n.y + N.starDy);
+      ctx.fillStyle = N.color;
+      ctx.fillText(tag, x, n.y + N.starDy);
+      ctx.globalAlpha = base;
+    }
   }
   ctx.globalAlpha = 1;
 }

@@ -13,7 +13,7 @@ import { drawGoodIcon, drawTechIcon, hasIcon } from './icons.js';
 import { waveSpec } from './sim/waves.js';
 import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchText } from './sim/stats.js';
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
-import { cardState, countMarks, cardStars, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
+import { cardState, countMarks, cardStars, shownMarks, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
 import { drawCampaignNet, netNodes, linkLooks, newTracks, chapterOf, supplyTags, supplyColor } from './campaignview.js';
 import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
@@ -2443,16 +2443,20 @@ export function createUI(root, handlers) {
       label();
       drawNet();
     }
-    function setDiff(id) {
+    // QA 07.12.: only a tap on a level is a choice (meta.diffChosen) – opening the Feldzug (also by the Sieg-Fahrt) is none.
+    function setDiff(id, chosen = true) {
       diff = id;
-      handlers.onDifficulty(id);
+      if (chosen) handlers.onDifficulty(id);
       for (const b of diffBtns) b.classList.toggle('active', b.dataset.diff === id);
       const l = levels.find((x) => x.id === id);
       diffText.textContent = l.campaignBlurb ?? l.blurb;
       head.textContent = `${t('Gewinne eine Karte, dann ist die nächste frei.')} ${starHead(maps[0].lives[id])}`;
       // ART H2.1: „★ 17 / 45“ at the top right – the stars of the chosen difficulty; the rule as its title.
       const got = maps.reduce((n, m) => n + countMarks(m.marks[id]), 0);
-      starTotal.textContent = `★ ${got} / ${maps.length * 3}`;
+      // QA 07.12. (like the main menu, menuStars): no star on this level yet – the level with the most stars and its name.
+      const best = got ? null : levels.map((l) => ({ l, n: maps.reduce((k, m) => k + countMarks(m.marks[l.id]), 0) }))
+        .reduce((x, y) => (y.n > (x?.n ?? 0) ? y : x), null);
+      starTotal.textContent = best ? `★ ${best.n} / ${maps.length * 3} · ${best.l.name}` : `★ ${got} / ${maps.length * 3}`;
       starTotal.title = head.textContent;
       chapterHeads(maps, id).forEach((h, k) => {
         const c = chapters[k];
@@ -2461,25 +2465,31 @@ export function createUI(root, handlers) {
         c.line.replaceChildren(...(h.locked && !h.soon ? [lockIcon()] : []), chapterLine(h));
       });
       for (const n of nodes) {
-        const look = cardState(n.m.unlocked, n.m.marks[id]);
+        // QA 07.12. (Sieg-Fahrt): a map won on another level shows that victory (shownMarks), never ☆☆☆.
+        const shown = shownMarks(n.m.marks, id);
+        const look = cardState(n.m.unlocked, shown.marks);
         n.btn.classList.toggle('locked', look === 'locked');
         n.btn.classList.toggle('won', look === 'won');
         n.mark.replaceChildren(look === 'locked' ? lockIcon() : '');
         // ART H2.2: name and stars are drawn on the net (outline, never crossed by a line); the button says them.
-        const got = countMarks(n.m.marks[id]);
-        n.btn.setAttribute('aria-label', look === 'locked' ? `${n.m.name} · ${t('Gesperrt')}` : `${n.m.name} · ${t('{got} von {max} Sternen', { got, max: 3 })}`);
+        const got = countMarks(shown.marks);
+        const lvl = shown.level ? ` · ${levels.find((x) => x.id === shown.level)?.name ?? ''}` : '';
+        n.btn.setAttribute('aria-label', look === 'locked' ? `${n.m.name} · ${t('Gesperrt')}` : `${n.m.name} · ${t('{got} von {max} Sternen', { got, max: 3 })}${lvl}`);
       }
       for (const { card, info, chal, badge, m } of cards) {
-        const look = cardState(m.unlocked, m.marks[id]);
+        const shown = shownMarks(m.marks, id);
+        const look = cardState(m.unlocked, shown.marks);
         card.classList.toggle('locked', look === 'locked');
         card.classList.toggle('won', look === 'won');
         badge.className = `pic-badge ${look}`;
         badge.replaceChildren(look === 'locked' ? lockIcon() : look === 'won' ? '✓' : '');
-        const k = m.marks[id] ?? {};
+        const k = shown.marks;
+        const other = shown.level ? levels.find((x) => x.id === shown.level)?.name : null;
         // Clean-Pass (CEO 03.12.): star count (brass = won, outline = open) and the map's own challenge.
         // Win and lives are the same on every card – what a star brings stands once in the head.
         const cs = cardStars(k, m.lives[id], m.challenge);
-        const stars = el('span', { class: 'card-stars' }, ...cs.stars.map((s) => el('i', { class: s.on ? 'on' : '', title: s.title }, s.on ? '★' : '☆')));
+        const stars = el('span', { class: `card-stars${other ? ' other' : ''}` }, ...cs.stars.map((s) => el('i', { class: s.on ? 'on' : '', title: s.title }, s.on ? '★' : '☆')),
+          ...(other ? [el('span', { class: 'star-level' }, t('auf {level}', { level: other }))] : []));
         chal.replaceChildren(stars, ...(cs.challenge ? [el('span', { class: 'star-chip', title: t('Herausforderung: {text}', { text: cs.challenge }) }, cs.challenge)] : []));
         chal.setAttribute('aria-label', t('{got} von {max} Sternen', { got: cs.got, max: cs.max }));
       }
@@ -2544,7 +2554,8 @@ export function createUI(root, handlers) {
       }
       const m = maps.find((x) => x.id === pick);
       const offers = m?.unlocked ? handlers.supplyOffers(pick) : [];
-      const states = Object.fromEntries(maps.map((x) => [x.id, cardState(x.unlocked, x.marks[diff])]));
+      const shown = Object.fromEntries(maps.map((x) => [x.id, shownMarks(x.marks, diff)]));
+      const states = Object.fromEntries(maps.map((x) => [x.id, cardState(x.unlocked, shown[x.id].marks)]));
       const next = choice?.ride ? choice.pick : handlers.suggestMap(diff); // Sieg-Fahrt: the flag stands on the new front
       const chosen = offers.some((o) => o.from === supplyNow()) ? supplyNow() : null;
       // ART H2.3 „Gleis wächst“: tracks won since the last look grow once from the newly won ring.
@@ -2563,7 +2574,9 @@ export function createUI(root, handlers) {
       if (!seenList || grow.size) handlers.onCampTracks?.(diff, tracks);
       netModel = {
         states, pick, offers, chosen, next: states[next] === 'open' ? next : null,
-        marks: Object.fromEntries(maps.map((x) => { const k = x.marks[diff] ?? {}; return [x.id, [!!k.win, !!k.lives, ...(x.challenge ? [!!k.challenge] : [])]]; })),
+        marks: Object.fromEntries(maps.map((x) => { const k = shown[x.id].marks; return [x.id, [!!k.win, !!k.lives, ...(x.challenge ? [!!k.challenge] : [])]]; })),
+        // QA 07.12.: stars of another level are drawn faint with the level's initial (L, N, E)
+        tags: Object.fromEntries(maps.filter((x) => shown[x.id].level).map((x) => [x.id, (levels.find((l) => l.id === shown[x.id].level)?.name ?? '').slice(0, 1)])),
         names: Object.fromEntries(maps.map((x) => [x.id, x.name])),
         lockedChapters: chapters.map((c) => c.h.locked),
         grow: netModel ? netModel.grow : grow, // only the first look of this screen grows
@@ -2607,7 +2620,7 @@ export function createUI(root, handlers) {
           handlers.matchRunning() ? el('p', { class: 'warn-line' }, t('⚠ Dein Spielstand geht verloren.')) : '')),
     );
     panelClass('maps', 'camp-full');
-    setDiff(diff);
+    setDiff(diff, false);
     select(pick);
     if (typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(() => {

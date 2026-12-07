@@ -563,7 +563,8 @@ function titleModel() {
   const l = level(menuDifficulty(meta));
   const running = !isOver(state) && (state.wave > 0 || state.buildings.length > 1);
   const wave = state.endless ? t('Welle {n}/∞', { n: state.wave }) : state.wave > 0 ? t('Welle {n}/{total}', { n: state.wave, total }) : t('vor Welle 1');
-  const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap, !meta.diffChosen);
+  // QA 07.12.: one „next map“ everywhere – the newest open front (as the Sieg-Fahrt), on every level.
+  const next = nextMap(meta.stars, meta.best, l.id, meta.lastMap, true);
   return {
     cont: running ? `${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
     contMap: running ? state.mapId : null, // ART H2.5: the plan of the running map in „Weiterspielen“
@@ -649,7 +650,7 @@ const ui = createUI(document.getElementById('ui'), {
     records: Object.fromEntries(CONFIG.difficulty.order.map((d) => { const r = recordOf(meta.best, id, d); return [d, r ? recordText(r) : null]; })),
     points: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, pointsOf(recordOf(meta.best, id, d))])), // SLC-003.2: best points
   })),
-  suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap, !meta.diffChosen),
+  suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap, true),
   difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
   currentDifficulty: () => menuDifficulty(meta),
   onDifficulty(id) { meta.difficulty = difficultyId(id); meta.diffChosen = true; saver.saveMeta(meta); },

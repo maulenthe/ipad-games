@@ -1289,6 +1289,9 @@ textarea {
 .card-stars { display: inline-flex; align-items: center; gap: 2px; font-size: 19px; line-height: 1; color: var(--muted); }
 .card-stars i { font-style: normal; opacity: .45; }
 .card-stars i.on { color: var(--gold); opacity: 1; }
+/* QA 07.12.: stars won on another level – faint, with „auf Leicht“ behind them */
+.card-stars.other i.on { opacity: .6; }
+.card-stars .star-level { font-size: 12px; margin-left: 6px; color: var(--muted); white-space: nowrap; }
 .star-chip.on { border-color: var(--brass); background: var(--brass-tint); color: var(--gold); }
 /* QA 2026-11-30: locked maps show their star goals too (grey), so the next challenge is known before. */
 .map-card.locked .card-chal { opacity: .8; }

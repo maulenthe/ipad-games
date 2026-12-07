@@ -152,8 +152,9 @@ test('main.js: menu, campaign and the „Weiter“ button use the menu level', (
   assert.match(main, /currentDifficulty: \(\) => menuDifficulty\(meta\)/);
   assert.match(main, /meta\.diffChosen = true/);
   assert.match(main, /nextDifficulty\(meta, state\.difficulty\)/);
-  assert.match(main, /nextMap\(meta\.stars, meta\.best, l\.id, meta\.lastMap, !meta\.diffChosen\)/);
-  assert.match(main, /suggestMap: \(difficulty\) => nextMap\(meta\.stars, meta\.best, difficulty, meta\.lastMap, !meta\.diffChosen\)/);
+  // QA 07.12.: one next map everywhere – the newest open front on every level
+  assert.match(main, /nextMap\(meta\.stars, meta\.best, l\.id, meta\.lastMap, true\)/);
+  assert.match(main, /suggestMap: \(difficulty\) => nextMap\(meta\.stars, meta\.best, difficulty, meta\.lastMap, true\)/);
 });
 
 // QA 2026-12-04: after the first victory on Leicht end window, menu and campaign name the same next map.

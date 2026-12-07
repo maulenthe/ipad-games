@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.221.1 – 2026-12-07 · Dein Sieg bleibt sichtbar
+- **Sieg auf Leicht steht im Feldzug:** Nach dem ersten Sieg auf Leicht öffnet „Weiter“ den Feldzug auf Normal. Vorher stand dort die gewonnene Karte mit ☆☆☆ und „★ 0 / 45“ – der Sieg schien weg. Jetzt leuchtet die Karte als gewonnen, ihre Sterne stehen blass mit „L“ darunter, die Karte unten sagt „★★☆ auf Leicht“ und oben rechts steht „★ 2 / 45 · Leicht“, bis du auf Normal Sterne hast.
+- **Überall dieselbe nächste Karte:** Hauptmenü, Endfenster und Feldzug nennen jetzt dieselbe Karte – die neueste offene Front. Vorher zeigte das Menü nach dem Neuladen wieder „Kohlental · Normal“, weil schon das Öffnen des Feldzugs als Wahl eines Grades zählte. Nur ein Tipp auf Leicht, Normal oder Eisern wählt jetzt den Grad.
+
 ## v0.221.0 – 2026-12-07 · Vorrang und Frost sieht man am Werk
 - **★ Vorrang am Gebäude (ART K1):** Ein Werk mit Vorrang trägt oben links ein großes Abzeichen (dunkle Scheibe, goldener Stern) und einen goldenen Rahmen. Vorher war es ein kleiner ★ an der Ecke, den man suchen musste. Beim Umschalten springt das Abzeichen kurz auf, und ein Lichtpunkt fährt vom Lieferanten (z. B. der Schmelze) zum Werk. Verliert ein Werk den Vorrang, schrumpft das Abzeichen weg.
 - **Frost an der Schmelze (ART K2, Frostsee):** Die Schmelze im Frost hat Reif auf den Dachzähnen, ein Schneeband am Fuß und drei Eiszapfen. Ihr Rauch kommt seltener und steht träge über dem Schornstein. So sieht man ohne Panel, welches Werk langsam ist.

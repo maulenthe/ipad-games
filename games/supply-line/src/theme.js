@@ -511,7 +511,7 @@ THEME.campaignNet = {
   ring3: { r: 31, w: 1.5, color: '#d4a24c', a: 0.7 }, picked: 1.15, lockedA: 0.5,
   flag: { color: '#d4a24c', mast: '#f1ede4', w: 10, h: 7, mastH: 14 },
   name: { size: 14, pickedSize: 15, color: '#f1ede4', picked: '#d4a24c', outline: '#0c0f0d', outlineA: 0.85, outlineW: 4,
-    lockedA: 0.55, dy: 31, starSize: 11, starDy: 46, starOff: 'rgba(241,237,228,0.45)' },
+    lockedA: 0.55, dy: 31, starSize: 11, starDy: 46, starOff: 'rgba(241,237,228,0.45)', otherA: 0.6 },
 };
 
 THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };
