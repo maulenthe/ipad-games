@@ -51,7 +51,7 @@ export function quietJump(prev, next) {
 /** A pop at tile spot { x, y } (or null: only the preview badge) from real time `now` (seconds). */
 export function makeJumpPop(jump, spot, now) {
   if (!jump) return null;
-  return { ...jump, x: spot?.x ?? null, y: spot?.y ?? null, at: now };
+  return { ...jump, x: spot?.x ?? null, y: spot?.y ?? null, stage: !!spot?.stage, at: now };
 }
 
 /** True while the badge of pop shows in the preview head (CONFIG.forecastJump.badgeSeconds). */
@@ -73,7 +73,7 @@ export function drawJumpPop(ctx, pop, T, zoom, now) {
   const pop0 = Math.min(1, age / J.popIn); // a short grow at the start
   const px = 1 / zoom;
   const x = pop.x * T;
-  const y = (pop.y - J.lift - J.rise * (1 - (1 - p) ** 2)) * T;
+  const y = (pop.y - J.lift - (pop.stage ? J.stageLift : 0) - J.rise * (1 - (1 - p) ** 2)) * T; // over „Stufe II“
   const size = J.fontPx * px * (0.7 + 0.3 * pop0) * (pop.level === 'info' ? J.infoScale : 1);
   ctx.save();
   ctx.globalAlpha = alpha;

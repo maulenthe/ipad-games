@@ -1059,7 +1059,6 @@ export const EN = {
     'Labor pausiert. Es nimmt keine Güter mehr.': 'Lab paused. It takes no more goods.',
     'Labor forscht wieder': 'Lab researches again',
     '{hall}: {mode}': '{hall}: {mode}',
-    'Ausgebaut: {name} (Stufe {n})': 'Upgraded: {name} (level {n})',
     'Auf Stufe {n} ausgebaut': 'Upgraded to level {n}',
     'Diese Türme stehen nicht mehr': 'These towers are gone',
     'Welle {n} überstanden · −{lost} ♥': 'Wave {n} survived · −{lost} ♥',

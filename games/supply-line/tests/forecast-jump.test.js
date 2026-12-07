@@ -72,3 +72,13 @@ test('Kohlental W10: little dry time – the forecast blames the firepower, like
   assert.equal(ammoIsCause(0.9, 1, 10), false);
   assert.equal(ammoIsCause(0.2, 0, 10), false, 'no dry tower, no supply cause');
 });
+
+test('POLISH 5: after a tower upgrade the pop rises over „Stufe II“, not on it', () => {
+  const J = CONFIG.forecastJump;
+  const p = makeJumpPop(forecastJump({ wave: 3, lives: 5 }, { wave: 3, lives: 3 }), { x: 4.5, y: 6.5, stage: true }, 0);
+  assert.equal(p.stage, true);
+  // render.js: the stage word centre rises to 0.75 + 0.45 tiles over the tower, its font is 0.36 tiles high.
+  const wordTop = 0.75 + 0.45 + 0.36 / 2;
+  assert.ok(J.lift + J.stageLift >= wordTop, 'the pop baseline starts above the word');
+  assert.equal(makeJumpPop(forecastJump({ wave: 3, lives: 5 }, { wave: 3, lives: 3 }), { x: 1, y: 1 }, 0).stage, false);
+});

@@ -7,10 +7,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 4. Ende-Bühne, Feldzug, Endlos
-- [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen.
+- [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen. – SL-Lead 07.12. (v0.224.0): nicht nachgestellt (Kohlental W14, Stern in der letzten Welle verloren: kein Toast über „Sieg!“; `openEnd` löscht alle Meldungen, `watchLivesStar` schweigt nach dem Ende). QA bitte mit Spielstand erneut prüfen.
 
 ### 5. Optik
-- [ ] (QA, 07.12.) **Pop „+2 ♥“ liegt auf dem Text „Stufe I“** beim Turm-Ausbau (Kohlental W12, v0.222.1); dazu oben die Meldung „Ausgebaut: …“ – dreimal dieselbe Antwort. – Kommt ein Pop, Stufen-Text weglassen oder Pop eine Zeile höher.
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
 - [ ] (QA, 06.12.) **Gletscher: Eiszunge bei Start-Zoom fast so dunkel wie Wasser.** – Zunge heller oder Fließbögen kräftiger.
 - [ ] (Art B5.2, 06.12.) **Bäume unter dem Sägewerk:** Kronen unter dem Gebäude, keine Stümpfe; leeres Feld (Endlos) zeigt noch Kronen. – Gelände-Cache kennt Sägewerke.
@@ -20,6 +19,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] POLISH 5 „+2 ♥“ auf „Stufe I“ (v0.224.1): Pop nach Turm-Ausbau `stageLift` 0,7 Felder höher, Meldung „Ausgebaut“ entfällt.
 - [x] POLISH 5 Front-Namen (v0.224.0): „Nordfront“/„Südfront“ mindestens 11 px (`gateSign.labelPx`); Winkel unter Zoom 1 mit ART N erledigt.
 - [x] POLISH 4 (v0.222.4): Weg zurück setzt nach jedem Depot die nächste Marke (`nextGapDepot` in `main.js`, Prüfung `tests/shot-thaw-chain.mjs`: Eisgang W8, 7 Depots mit 7 × ✓); Meilensteine mit Canvas-Icons (`art` in `CONFIG.milestones.pool`) und gleich hohen Karten (`tests/shot-milestone.mjs`).
 - [x] Tutorial-Rest Art H4 (v0.222.3): Lampen blinken nach Schritt 10 (`finale` in `ui.js`), Lernkarte zeigt mit dem Sucher auf den neuen Bau-Knopf (`pointLearn`, Prüfbild `tests/shot-learn-spot.mjs`), Karte ≤ 330 × 190 px (Prüfung `tests/coach-size.mjs`, Deutsch und Englisch).

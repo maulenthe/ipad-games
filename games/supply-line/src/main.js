@@ -176,7 +176,10 @@ function jumpSpotOf(action, result) {
   const id = action.id ?? result?.id;
   const b = id != null ? state.buildings.find((x) => x.id === id)
     : action.col != null ? buildingAt(state, action.col, action.row) : null;
-  return b ? centerOf(b) : null;
+  if (!b) return null;
+  const c = centerOf(b);
+  // POLISH 5 (QA 07.12., Kohlental W12): a tower upgrade raises „Stufe II“ over the tower – the pop goes one line higher.
+  return action.type === 'upgradeTower' ? { x: c.x, y: c.y, stage: true } : c;
 }
 const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
 const regrowSeen = new WeakSet(); // Endlos II: states whose regrowing fields were announced (once per match view)
@@ -855,8 +858,8 @@ const ui = createUI(document.getElementById('ui'), {
     return null;
   },
   onTowerUpgrade(id, path) {
-    const r = dispatch({ type: 'upgradeTower', id, path });
-    if (r.ok) ui.showToast(t('Ausgebaut: {name} (Stufe {n})', { name: r.name, n: r.tier }));
+    // POLISH 5 (QA 07.12.): no „Ausgebaut“ toast – „Stufe II“ rises over the tower and the forecast pop answers.
+    dispatch({ type: 'upgradeTower', id, path });
   },
   onUpgrade(id) {
     const r = dispatch({ type: 'upgradeDepot', id });

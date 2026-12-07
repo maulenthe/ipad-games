@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.224.1 – 2026-12-07 · Eine Antwort je Ausbau
+- **Turm-Ausbau:** Die grüne Zahl der Prognose („+2 ♥“) steigt jetzt eine Zeile über „Stufe II“ auf, nicht mehr auf dem Wort. Die Meldung „Ausgebaut: …“ oben entfällt – Turm und Prognose sagen es schon.
+
 ## v0.224.0 – 2026-12-07 · Auf Abstand spricht nur, was du jetzt tun musst
 - **Detailstufen für die Übersicht:** Je weiter du herauszoomst, desto weniger Zeichen trägt die Basis. Nah bleibt alles wie bisher. Mittel: ein Rang-Winkel je Veteran, Munitionsbalken nur unter halb voll, Verbund-Klammern blasser. Fern: keine Winkel, keine Balken, keine Klammern.
 - **Ein rotes Zeichen je Problem:** Stehen mehrere leere Türme nah beieinander, trägt auf Abstand nur der Turm, der am längsten leer steht, das Warndreieck. Die anderen leeren Türme bekommen einen kleinen roten Punkt. „Munition knapp“ zeigt sich auf Fern nicht mehr. So findest du den leeren Turm sofort.
