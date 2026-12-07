@@ -59,7 +59,7 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
-import { createPanHint, panHintDue, mapFits } from './panhint.js';
+import { createPanHint, panHintDue, panHintBottom, mapFits } from './panhint.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort, counterPrice } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
@@ -994,7 +994,10 @@ function updatePanHint() {
     fits: mapFits(state.world.cols, state.world.rows, T, 1, cam.viewW, cam.viewH) }); // at zoom 1: the start view zooms out to fit
   if (!due) { panDueAt = 0; return; }
   if (!panDueAt) panDueAt = now + CONFIG.panHint.delay * 1000;
-  if (now >= panDueAt) panHint.show(now);
+  if (now >= panDueAt) { // CEO 07.12.: above the build bar's tab row, never over a button
+    const barTop = document.querySelector('.build-tabs')?.getBoundingClientRect().top || document.querySelector('.build-bar')?.getBoundingClientRect().top || 0;
+    panHint.show(now, panHintBottom(window.innerHeight, barTop));
+  }
 }
 
 // --- Derived view data -------------------------------------------------------
@@ -3060,9 +3063,7 @@ function nextView() {
     challenge: challengeText(mapChallenge(id)),
     change: up ? levelChange(state.difficulty, difficulty) : null, // QA-Spaß 04.12.: what the new level means
     difficulty,
-    ride: !!CONFIG.campaign.victoryRide, // Probe Sieg-Fahrt: the button opens the Feldzug (ui.js nextButton)
-    from: state.mapId, // the won map: its new tracks grow in the Feldzug
-    start: () => newGame(false, id, difficulty),
+    from: state.mapId, // the won map: its new tracks grow in the Feldzug (Sieg-Fahrt, ui.js nextButton)
   };
 }
 

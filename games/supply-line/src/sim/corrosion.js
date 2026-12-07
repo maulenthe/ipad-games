@@ -34,7 +34,7 @@ export function coneEffect(stats) {
 }
 
 /**
- * Probe „Säure frisst Panzer“ (06.12.): armour an etched enemy loses against every hit on a map with `acidEtch`
+ * „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12.): armour an etched enemy loses against every hit on a map with `acidEtch`
  * (0 elsewhere or when the acid has worn off). Added to the pierce of the hit in combat.js damageEnemy.
  */
 export function etchPierce(state, e) {

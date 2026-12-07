@@ -54,7 +54,7 @@ export const CHAPTER_2_EN = {
 CHAPTER_2.salzkueste = {
   ...CHAPTER_2.bergpass,
   name: 'Salzküste', biome: 'coast', bridgesOnly: true, slopes: [],
-  acidEtch: true, // probe „Säure frisst Panzer“ (06.12.): etched enemies lose CONFIG.combat.etchArmor armour
+  acidEtch: true, // „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12.): etched enemies lose CONFIG.combat.etchArmor armour
   quays: [[25, 7, 5, 3]], // ART B2: the lagoon is a harbour basin with a quay wall, the open sea has a beach
   blurb: 'Ein langer Küstenweg umschließt die Lagune. Baue dein Netz zwischen Wald und Wasser.',
   idea: 'Neu: Salz und Säure',

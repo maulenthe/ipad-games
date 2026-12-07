@@ -17,6 +17,15 @@ export function panHintDue({ seen, tutorial, mapId, phase, busy, calm, fits }) {
   return !seen && !tutorial && mapId !== CONFIG.tutorialMap && phase === 'build' && !busy && !!calm && !fits;
 }
 
+/**
+ * Pure (CEO 07.12.: the hint covered the build tabs): px from the bottom of a view viewH high so that the hint stands
+ * `gap` px above barTop – the top of the build bar's tab row (viewport px). No bar: gap above the bottom edge.
+ */
+export function panHintBottom(viewH, barTop, gap = CONFIG.panHint.gap) {
+  const top = barTop > 0 && barTop < viewH ? barTop : viewH;
+  return Math.round(viewH - top + gap);
+}
+
 /** The DOM of the hint: a hand that drags, two fingers that spread, one line of text. No taps (pointer-events: none). */
 export function createPanHint(parent) {
   const root = document.createElement('div');
@@ -37,8 +46,12 @@ export function createPanHint(parent) {
   parent.appendChild(root);
   let until = 0;
   return {
-    /** Shows the hint for CONFIG.panHint.seconds from now (ms clock). */
-    show(now) { root.classList.remove('hidden'); until = now + CONFIG.panHint.seconds * 1000; },
+    /** Shows the hint for CONFIG.panHint.seconds from now (ms clock), `bottom` px over the bottom edge (panHintBottom). */
+    show(now, bottom) {
+      if (bottom != null) root.style.bottom = `${bottom}px`;
+      root.classList.remove('hidden');
+      until = now + CONFIG.panHint.seconds * 1000;
+    },
     hide() { root.classList.add('hidden'); until = 0; },
     /** True while shown; hides it when its time is over. */
     tick(now) {

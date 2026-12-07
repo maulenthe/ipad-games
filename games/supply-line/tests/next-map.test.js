@@ -38,13 +38,13 @@ test('the victory end screen has a main button „Weiter: <Karte> ›“ with pr
   assert.match(main, /if \(!r\.ok\) return;\n\s+closeTitle\(\);/);
 });
 
-test('Probe Sieg-Fahrt: „Weiter“ opens the Feldzug with the next map, its level and the won map (flag in CONFIG)', () => {
-  assert.equal(typeof CONFIG.campaign.victoryRide, 'boolean');
+test('Sieg-Fahrt (CEO-Ja 07.12.): „Weiter“ always opens the Feldzug with the next map, its level and the won map', () => {
+  assert.equal(CONFIG.campaign.victoryRide, undefined, 'no switch any more');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.match(ui, /if \(n\.ride\) openCampaign\(.*\{ pick: n\.id, diff: n\.difficulty, ride: true, from: n\.from \}\);/);
-  assert.match(ui, /else n\.start\(\);/, 'without the probe the button starts the map as before');
+  assert.match(ui, /\n\s+openCampaign\(.*\{ pick: n\.id, diff: n\.difficulty, ride: true, from: n\.from \}\);\n\s+\};/);
+  assert.doesNotMatch(ui, /n\.start\(\)/, 'no branch that starts the map directly');
   assert.match(ui, /t\('Neue Front: \{name\}'/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /ride: !!CONFIG\.campaign\.victoryRide/);
+  assert.doesNotMatch(main, /victoryRide/);
   assert.match(main, /from: state\.mapId, \/\/ the won map/);
 });

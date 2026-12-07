@@ -1725,7 +1725,7 @@ textarea {
 .daily-check .warn-line { color: var(--warn); }
 
 /* POLISH 1.5 (CEO 03.12.): one-time gesture hint from map 2 on – a finger drags, two fingers spread (panhint.js). */
-#ui > .panhint { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + 128px); transform: translateX(-50%); z-index: 6; pointer-events: none;
+#ui > .panhint { position: absolute; left: 50%; bottom: calc(var(--safe-b, 0px) + 172px); /* main.js sets it above .build-tabs */ transform: translateX(-50%); z-index: 6; pointer-events: none;
   display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 16px;
   background: var(--panel); border: 1px solid var(--brass); color: var(--text); box-shadow: 0 6px 24px var(--scrim);
   transition: opacity .3s; }

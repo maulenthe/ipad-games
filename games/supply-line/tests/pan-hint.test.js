@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mapFits, panHintDue } from '../src/panhint.js';
+import { mapFits, panHintDue, panHintBottom } from '../src/panhint.js';
 import { CONFIG } from '../src/config.js';
 import { tr } from '../src/i18n.js';
 
@@ -32,4 +32,16 @@ test('pan and zoom end the hint; texts in German and English', () => {
   assert.match(main, /onZoom: \(x, y, f\) => \{ glide = null; zoomAt\(cam, x, y, f\); panFound\(\); \}/);
   assert.equal(tr('en', 'Ein Finger ziehen: Karte verschieben'), 'Drag one finger: move the map');
   assert.equal(tr('en', 'Zwei Finger spreizen: zoomen'), 'Spread two fingers: zoom');
+});
+
+test('CEO 07.12.: the hint stands above the build tabs, never over a button (1180 × 820 and 1366 × 1024)', () => {
+  const gap = CONFIG.panHint.gap;
+  assert.ok(gap >= 8);
+  // tab row top at 668 px in 820 px: the hint ends gap px above it
+  assert.equal(panHintBottom(820, 668), 820 - 668 + gap);
+  assert.equal(panHintBottom(1024, 872), 1024 - 872 + gap);
+  assert.equal(panHintBottom(820, 0), gap, 'no bar found: just above the bottom edge');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /panHint\.show\(now, panHintBottom\(window\.innerHeight, barTop\)\)/);
+  assert.match(main, /const barTop = document\.querySelector\('\.build-tabs'\)/);
 });

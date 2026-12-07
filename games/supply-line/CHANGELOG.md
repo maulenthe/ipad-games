@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.220.1 – 2026-12-07 · Proben sind fest, Fingerzeig frei
+- **Drei Proben gehören jetzt fest zum Spiel:** Werk-Vorrang ★ im Frost (Frostsee), „Säure frisst Panzer“ (Salzküste) und die Sieg-Fahrt. Nach einem Sieg öffnet „Weiter“ immer den Feldzug mit der nächsten Karte; der Schalter dafür ist weg.
+- **Fingerzeig verdeckt nichts mehr:** Das Fenster „Ein Finger ziehen / Zwei Finger spreizen“ steht jetzt über der Reiter-Zeile der Bauleiste im freien Teil der Karte. Vorher lag es 8 s lang auf „Rohstoffe · Verarbeitung · Türme · Netz“.
+
 ## v0.220.0 – 2026-12-07 · Die Läufer sind Aufzieh-Automaten
 - **Neuer Läufer (ART M1):** Der häufigste Gegner ist kein roter Fleck mehr. Er hat ein dunkles Gesicht, ein Messing-Auge und oben einen Aufziehschlüssel aus Messing, der sich dreht – jeder Automat in seinem eigenen Takt. Rot bleibt nur als Rand. Eine Kolonne von 20 Läufern zeigt rund zwei Drittel weniger rote Fläche und liest sich als Uhrwerk, nicht als Perlenkette.
 - **Schildträger passt dazu:** Sein Körper ist derselbe Automat, die gebogene Platte vorn bleibt.

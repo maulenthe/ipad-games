@@ -20,7 +20,7 @@ export const CHAPTER_3 = {
     airway: [[-1, 3], [31, 3], [31, 11], [22, 11], [12, 20], [40, 20]],
     hq: { col: 19, row: 7 },
     camera: { col: 19, row: 11 },
-    // Probe Werk-Vorrang (SL-Lead 06.12., sim/steer.js): Frost – the smelter takes 2.5× as long, so iron is short for
+    // Werk-Vorrang (Probe 06.12., CEO-Ja 07.12., sim/steer.js): Frost – the smelter takes 2.5× as long, so iron is short for
     // mortars and flak at once. Every factory can get Vorrang (★): it takes its goods before the other factories.
     // Measured (tests/iron-try.mjs, Normal): Vorrang flak works before air waves, else foundry 17 ♥; always flak works
     // 11 ♥; no Vorrang (foundry built first) lost W10; a second smelter instead 6 ♥.

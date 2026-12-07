@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.220.0',
+  version: '0.220.1',
 };
 
 export const CONFIG = {
@@ -131,7 +131,7 @@ export const CONFIG = {
       acid: { parts: 8, from: 0.05, to: 0.09, alpha: 0.6 },
       tesla: { segs: 5, jitter: 0.08, width: 2, glow: 5, glowAlpha: 0.2, orb: 0.1, orbTime: 0.08, hop: 0.04 },
       status: { flame: 0.1, flicker: 6, bubble: 0.025, rise: 0.8, stunR: 0.25, stunTurn: 0.6, max: 2,
-        etch: { parts: 3, gap: 0.42, ring: 1.3, width: 0.045, turn: 0.6, // probe „Säure frisst Panzer“: broken acid ring
+        etch: { parts: 3, gap: 0.42, ring: 1.3, width: 0.045, turn: 0.6, // „Säure frisst Panzer“: broken acid ring
           tag: { font: 0.24, minPx: 11, dx: 1.05, dy: 1.3, pad: 0.35 } } }, // QA 06.12.: „−3“ tag (font × tile, min screen px, offset × radius)
       // ART B3.5 Luftkampf (tiles, s): the flak shell flies `flight` of the shot time with a tracer; the burst shows a
       // ring of the blast radius, a dark puff (at most maxPuffs, none from `crowd` flyers on) and 4 sparks.
@@ -465,7 +465,7 @@ export const CONFIG = {
     maxShells: 80, // cap for mortar shells in flight
     maxMines: 60, // cap for sticky mines on the path
     minesPerTower: 4, // a mortar keeps at most this many mines at once
-    // Probe „Säure frisst Panzer“ (SL-Lead 06.12., Säule 3, map flag `acidEtch`): an etched enemy loses this much armour
+    // „Säure frisst Panzer“ (Probe 06.12., CEO-Ja 07.12., Säule 3, map flag `acidEtch`): an etched enemy loses this much armour
     // against every hit (sim/corrosion.js etchPierce) – the acid sprayer opens beetles and bosses for the crossbows behind it.
     etchArmor: 3,
     mineTrigger: 0.45, // tiles – an enemy this close sets a mine off
@@ -1099,7 +1099,8 @@ export const CONFIG = {
   // it saves at least this share of the lost lives (or turns a lost match into a held one).
   // idleShare: the defeat window repeats the plan when at least this share of its gold was still unspent.
   // POLISH 1.5 (CEO 03.12.): the one-time gesture hint from map 2 on (panhint.js). delay: seconds of calm before it shows.
-  panHint: { seconds: 8, delay: 1.5 },
+  // gap: px between the hint and the top of the build bar's tab row (CEO 07.12.: it covered the tabs).
+  panHint: { seconds: 8, delay: 1.5, gap: 16 },
   goldPlan: { maxUps: 30, modes: ['focus', 'spread'], minSaved: 0.5, idleShare: 0.5 },
   forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000 },
   // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path
@@ -1268,9 +1269,6 @@ export const CONFIG = {
     view: { min: 250 },
   },
   campaign: {
-    // Probe Sieg-Fahrt (SL-Lead 06.12., Säule 5): „Weiter“ after a victory opens the Feldzug with the next map picked –
-    // the new track grows from the won ring, then the delivery train runs to the new front. false = start directly.
-    victoryRide: true,
     order: ['kohlental', 'messingkueste', 'kupferschlucht', 'rostfluss', 'eisenkessel', 'bergpass', 'salzkueste', 'ausgeschoepft', 'vorposten', 'hafenfestung', 'frostsee', 'eisgang', 'gletscher', 'nordlager', 'polarnacht'],
     // warnShare: the lives star glows orange while fewer than this share of the start lives remain above its limit.
     stars: { lives: 0.75, warnShare: 0.15 },

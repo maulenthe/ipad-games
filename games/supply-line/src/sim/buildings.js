@@ -20,7 +20,7 @@ export function kindOf(type) {
 }
 
 /**
- * Vorrang beim Nachschub: every tower; a factory (processor) only on maps with `factoryPrio` (probe Werk-Vorrang,
+ * Vorrang beim Nachschub: every tower; a factory (processor) only on maps with `factoryPrio` (Werk-Vorrang, CEO-Ja 07.12.,
  * Frostsee). A factory with Vorrang gets its goods before every other factory (CONFIG.priority.processorHigh).
  */
 export function prioAllowed(state, b) {

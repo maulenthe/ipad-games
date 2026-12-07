@@ -2874,19 +2874,18 @@ export function createUI(root, handlers) {
    */
   /**
    * QA (Gesellschafter: „Will ich nach einer Karte sofort die nächste starten?“): after a victory the main
-   * button starts the next map directly – with a small preview, its new idea and its challenge.
+   * button leads to the next map (via the Feldzug, Sieg-Fahrt) – with a small preview of it.
    */
   function nextButton(n) {
     const pic = el('canvas', { class: 'next-pic' });
     drawMapPlan(pic, n.id, END_PIC); // the same plan as in the campaign
     // Clean-Pass (Art 2026-12-03): one line like every end button – idea and challenge stand in the campaign.
-    // Probe Sieg-Fahrt (06.12.): „Weiter“ opens the Feldzug with the next map picked; there the new track grows and the
-    // delivery train runs to the new front. Start in the Feldzug bar; ‹ Menü leads to the main menu.
+    // Sieg-Fahrt (Probe 06.12., CEO-Ja 07.12.): „Weiter“ opens the Feldzug with the next map picked; there the new track
+    // grows and the delivery train runs to the new front. Start in the Feldzug bar; ‹ Menü leads to the main menu.
     const go = () => {
       modalLocked = false;
       closeModal();
-      if (n.ride) openCampaign(() => { closeModal(); handlers.onMainMenu(); }, { pick: n.id, diff: n.difficulty, ride: true, from: n.from });
-      else n.start();
+      openCampaign(() => { closeModal(); handlers.onMainMenu(); }, { pick: n.id, diff: n.difficulty, ride: true, from: n.from });
     };
     return el('button', { class: 'btn primary next-map', onclick: go },
       pic, el('b', {}, t('Weiter: {name} ›', { name: n.name })));
