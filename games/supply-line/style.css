@@ -72,6 +72,9 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 /* UX-Pass U2: pause + one tempo button. The tempo stays readable but quiet while the game is paused or capped. */
 .btn.speed.tempo { min-width: 56px; font-variant-numeric: tabular-nums; }
 .btn.speed.tempo.idle, .btn.speed.tempo.run { opacity: .6; }
+/* QA-Spaß 07.12.: no tower reaches the last enemies – the tempo button offers „Rest 3×“ (accent edge, slow pulse). */
+.btn.speed.tempo.rest { opacity: 1; padding: 0 12px; border-color: var(--brass); color: var(--brass); box-shadow: 0 0 0 2px var(--rest-glow); animation: rest-pulse 1.6s ease-in-out infinite; }
+@keyframes rest-pulse { 50% { box-shadow: 0 0 0 4px var(--rest-glow-soft); } }
 .btn.wide { display: block; width: 100%; margin: 10px 0 0; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .btn:disabled { opacity: .4; }

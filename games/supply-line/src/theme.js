@@ -382,6 +382,8 @@ export const THEME = {
     'hurt-glow': 'rgba(229,96,79,0.35)', // alarm: red edge flash, marker halo
     'front-glow': 'rgba(229,96,79,0.25)', // SL-025: banner "Front bricht" (pulse)
     'front-glow-soft': 'rgba(229,96,79,0.12)',
+    'rest-glow': 'rgba(214,170,90,0.28)', // QA-Spaß 07.12.: tempo button offers „Rest 3×“ (pulse)
+    'rest-glow-soft': 'rgba(214,170,90,0.12)',
     'hurt-glow-soft': 'rgba(229,96,79,0.12)',
     ink: '#1a1a1a', // SL-030: text and tick on the gold ✓ button
     'lock-disc': 'rgba(16,20,18,0.82)', // Art 2026-12-01: dark disc under the lock on a locked campaign card

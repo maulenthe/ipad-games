@@ -10,9 +10,9 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 ## Jetzt
 
 > **Ernte 07.–09.12. (CEO 06.12., 20:45; Stand 07.12., 08:45):** Keine neue Probe, kein neues System. Alle fünf Ernte-Punkte vom 06.12. sind erledigt: ~~Leistung W18~~ (v0.211.1) → ~~Englisch-Lücken~~ (v0.211.2) → ~~„Jetzt“ ≤ 40 Zeilen~~ → ~~`POLISH.md` ≤ 60 Zeilen~~ (48) → ~~Proben entschieden~~ (CEO 07.12., 08:45). **Reihenfolge jetzt:** ~~Schalter der drei Proben~~ (v0.220.1) → ~~Fingerzeig über die Bauleiste~~ (v0.220.1) → ~~Art K1/K2~~ (v0.221.0) → `POLISH.md` von oben. **Ziel der Ernte (CEO):** Die Spaß-Note steigt von 6/10 auf 8/10, ohne ein neues System – die Verständlichkeit steht schon bei 8/10.
+> **Stand v0.230.0:** QA-Spaß „Wartezeit am Wellenende“: Tempo-Knopf bietet „Rest 3×“ (`src/sim/idletail.js`, `CONFIG.restTempo`, Wellenende gibt das alte Tempo zurück). `FEEDBACK.md` „Offen“ ist leer. Nächstes: neue QA-/Art-Befunde; ohne Auftrag Spaß-Note (6 → 8) ohne neues System.
 > **Stand v0.229.1:** QA-SOFORT erledigt: Fingerzeig weicht Werkzeug/Bau-Geist/Turm-Fenster (`panHintYields`), „Front bricht“ nur ohne zweite Reihe (`frontBreak().held`, gelbe Zeile `caution`, Flak/Mörser nach Luft/Boden). Nächstes: QA-Spaß-Idee „Wartezeit am Wellenende“ (Tempo-Knopf zeigt den Rest).
 > **Stand v0.229.0:** POLISH 5 „Effekt-Details“ fertig (Leuchtturm-Clip, Bogen-Schnapp, Zündflamme, Säure-Lache, Boss-Auge; `effect-details.test.js`). **`POLISH.md` ist leer.** Nächstes in der Ernte: neue QA-/Art-Befunde in `FEEDBACK.md`; ohne Auftrag Spaß-Note (6 → 8) ohne neues System – Kandidat „Lieferung sagt, wann sie hilft“ (Text, keine Regel) mit CEO-Ja.
-> **Stand v0.228.1:** POLISH 5 „Lesbarkeit im Kampf“ (v0.228.0: Luftgegner gehoben, nur Ansicht; Sturm mit Böen) und U7/U8 fertig (leerer Turm in der Bauphase gelb, `warnTone`). Nächstes: POLISH 5 „Effekt-Details“ (Leuchtturm-Kegel clippen zuerst), danach ist `POLISH.md` leer.
 > Ältere Stand-Notizen (bis v0.225.0 in der Git-Historie, bis v0.211.2), der Sprint bis 06.12. und die erledigten Items: `BACKLOG_ARCHIV.md`.
 
 ## Später
@@ -22,6 +22,7 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 - **v1.3 Wiederspielwert:** Endlos mit Modifikatoren („Gegner schneller“, „Depots teurer“), Rekord je Karte und Schwierigkeit.
 
 ## Ideen
+- **Bauphase beginnt im Wellenrest** (QA-Spaß 07.12., Frostsee W8): Erreicht kein Turm die letzten Gegner, darf der Spieler schon bauen; „Welle rufen“ bleibt gesperrt, bis die Welle leer ist. Macht Wartezeit zur Planungszeit. Regel = Probe auf einer Karte, frühestens ab 10.12., CEO-Ja nötig. (Die reine Anzeige „Rest 3×“ ist seit v0.230.0 da.)
 - Partietagebuch (Codex-Vorschlag, 03.12.): Wellenstarts und Bauaktionen als Zeitlinie, um Engpässe nachzuvollziehen. Frühestens nach Kapitel II und Endlos II.
 
 - **Punkte für frühes Rufen** (QA-Spaß 06.12., Note 6 für Punkte): Ein guter Spieler endet mit 20 ♥ und hat immer den Höchstwert. Vorschlag: +1 Punkt je gesparte Sekunde Countdown (`state.stats` hat den Rufbonus schon). Macht „Welle rufen“ zur Punkte-Entscheidung. Braucht CEO-Ja (Regel = Probe auf einer Karte oder im Tagesbefehl).

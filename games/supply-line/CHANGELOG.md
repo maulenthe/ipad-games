@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.230.0 – 2026-12-07 · Rest der Welle mit 3×
+- **Kein Warten mehr am Wellenende:** Ziehen die letzten Gegner (höchstens 8) weit weg von deinen Türmen über die Karte, und erreicht sie 3 Sekunden lang kein Turm, leuchtet der Tempo-Knopf oben rechts: „Rest 3×“. Ein Tipp, und der Rest der Welle läuft schnell. Danach läuft die nächste Welle wieder mit deinem alten Tempo.
+- Ein Turm, der den Gegner nie treffen kann (Mörser gegen Flieger), zählt dabei nicht. Kommt ein Gegner in die Nähe eines Turms, verschwindet das Angebot wieder.
+
 ## v0.229.1 – 2026-12-07 · Gelb, wenn die zweite Reihe hält
 - **Die Front bricht nur noch, wenn es Leben kostet:** Ziehen Gegner an einem leeren Turm vorbei, prüft das Spiel jetzt ihren weiteren Weg. Wartet dort ein Turm mit Munition, der sie treffen kann, zeigt die Zeile unten links gelb: „Flak leer – 9 Gegner an der ersten Reihe vorbei“, darunter der Schritt für die leeren Türme. Rot „Front bricht: 3 durch“ zählt nur die Gegner, die kein Turm mehr erreicht. Die rote Markierung am Kartenrand zeigt sich nur noch bei echtem Durchbruch.
 - **Flak und Mörser zählen richtig:** Ein Mörser schießt nicht in die Luft. Er hält darum keinen Flieger auf, auch nicht als zweite Reihe.

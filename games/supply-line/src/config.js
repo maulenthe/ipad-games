@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.229.1',
+  version: '0.230.0',
 };
 
 export const CONFIG = {
@@ -25,6 +25,10 @@ export const CONFIG = {
     pausedNote: 'Pausiert – tippe auf ▶, um weiterzuspielen',
     maxFx: 160, // cap for short-lived visual effects kept in state
   },
+  // QA-Spaß 07.12. (Frostsee W8, 50 s ohne Turm in Reichweite): the tempo button offers „Rest 3×“ for the rest of a wave
+  // once no tower reached any of the last ≤ maxEnemies enemies for holdSeconds. marginTiles: an enemy this close to a
+  // reach counts as „almost there“ (no offer just before a shot). The wave end gives back the tempo from before.
+  restTempo: { maxEnemies: 8, holdSeconds: 3, marginTiles: 1, checkSeconds: 0.25 },
   world: {
     tile: 48, // px per tile (world units for rendering)
   },

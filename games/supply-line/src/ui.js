@@ -481,13 +481,17 @@ export function nextTempo(n) {
  * UX-Pass U2: what the two speed buttons show. speed: now (0 = pause), tempo: the last tempo > 0,
  * cap: the tempo the build phase really runs at (null: none). Pure, for tests.
  */
-export function speedButtonsModel(speed, tempo, cap = null) {
+export function speedButtonsModel(speed, tempo, cap = null, rest = false) {
   const paused = speed === 0;
   const capped = !paused && cap != null && cap < tempo;
+  // QA-Spaß 07.12.: no tower reaches the last enemies – the button offers the fastest tempo for the rest of the wave.
+  const max = Math.max(...CONFIG.sim.speeds);
+  const offer = !!rest && !paused && tempo < max;
   return {
     pause: { text: paused ? '▶' : '❚❚', active: paused, label: paused ? t('Weiterspielen') : t('Pause') },
-    tempo: { text: `${tempo}×`, active: !paused && tempo > 1, capped, idle: paused,
-      label: capped ? t('Tempo {n}×, Bauphase läuft mit {cap}×', { n: tempo, cap }) : t('Tempo {n}×', { n: tempo }) },
+    tempo: { text: offer ? t('Rest {n}×', { n: max }) : `${tempo}×`, active: !paused && tempo > 1, capped, idle: paused, rest: offer,
+      label: offer ? t('Kein Turm erreicht die letzten Gegner: Rest der Welle mit {n}×', { n: max })
+        : capped ? t('Tempo {n}×, Bauphase läuft mit {cap}×', { n: tempo, cap }) : t('Tempo {n}×', { n: tempo }) },
   };
 }
 
@@ -510,6 +514,7 @@ export function createUI(root, handlers) {
   let goalLives = null; // last lives-star state (v0.49.0)
   let goal = null;
   let speedCap = null;
+  let restOn = false; // QA-Spaß 07.12.: „Rest 3×“ offered (setRestOffer)
   let activeModifierRows = [];
   let modifierKey = '';
   // UX-Pass U2 (Gesellschafter 2026-12-03): two buttons instead of four – pause (❚❚ / ▶) and one tempo button
@@ -519,7 +524,7 @@ export function createUI(root, handlers) {
   const pauseBtn = el('button', { class: 'btn speed pause', 'data-speed': 0,
     onclick: () => handlers.onSpeed(speedNow === 0 ? tempo : 0) }, '❚❚');
   const tempoBtn = el('button', { class: 'btn speed tempo', 'data-speed': 'tempo',
-    onclick: () => handlers.onSpeed(speedNow === 0 ? tempo : nextTempo(tempo)) }, '1×');
+    onclick: () => (restOn && speedNow > 0 && handlers.onRest ? handlers.onRest() : handlers.onSpeed(speedNow === 0 ? tempo : nextTempo(tempo))) }, '1×');
   // UX-Pass U1: no title, no version (main menu and settings show it), no FP (the research button shows them).
   // Active modifiers sit in the goal button (one element less); its card lists them.
   const bar = el('div', { class: 'hud-bar' },
@@ -530,7 +535,7 @@ export function createUI(root, handlers) {
   root.append(bar);
 
   function paintSpeed() {
-    const m = speedButtonsModel(speedNow, tempo, speedCap);
+    const m = speedButtonsModel(speedNow, tempo, speedCap, restOn);
     pauseBtn.textContent = m.pause.text;
     pauseBtn.classList.toggle('active', m.pause.active);
     pauseBtn.setAttribute('aria-label', m.pause.label);
@@ -538,6 +543,7 @@ export function createUI(root, handlers) {
     tempoBtn.classList.toggle('active', m.tempo.active);
     tempoBtn.classList.toggle('run', m.tempo.capped);
     tempoBtn.classList.toggle('idle', m.tempo.idle);
+    tempoBtn.classList.toggle('rest', m.tempo.rest);
     tempoBtn.setAttribute('aria-label', m.tempo.label);
   }
 
@@ -3298,6 +3304,12 @@ export function createUI(root, handlers) {
     setSpeed(speed) {
       speedNow = speed;
       if (speed > 0) tempo = speed;
+      paintSpeed();
+    },
+    /** QA-Spaß 07.12.: on = the tempo button offers „Rest 3×“ (idleTail in src/sim/idletail.js). */
+    setRestOffer(on) {
+      if (restOn === !!on) return;
+      restOn = !!on;
       paintSpeed();
     },
     /** QA 2026-12-02: n = the speed the build phase really runs at (dashed tempo button), null: no cap. */

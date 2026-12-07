@@ -61,6 +61,7 @@ import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
+import { idleTail, restOffer } from './sim/idletail.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort, counterPrice } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
@@ -617,6 +618,8 @@ const ui = createUI(document.getElementById('ui'), {
     };
   },
   onSpeed(s) { speed = s; ui.setSpeed(speed); },
+  // QA-Spaß 07.12.: „Rest 3×“ – the fastest tempo for the rest of this wave; the wave end gives back the tempo from before.
+  onRest() { rest.from = speed; speed = Math.max(...CONFIG.sim.speeds); ui.setSpeed(speed); ui.setRestOffer(false); },
   onModal(open) {
     if (open) { speedBeforeModal = speed; speed = 0; } else { speed = speedBeforeModal; }
     ui.setSpeed(speed);
@@ -2103,6 +2106,31 @@ function watchLivesStar(g) {
   else ui.showToast(text, 3200, false, true, 'star');
 }
 
+// --- Idle tail (QA-Spaß 07.12., Frostsee W8): no tower reaches the last enemies – offer „Rest 3×“ ------------
+// rest.from: the tempo before the player took the offer (null: not taken); the end of the wave gives it back.
+const rest = { since: 0, next: 0, from: null, of: null, idle: false };
+function updateRest(now) {
+  if (rest.of !== state) { rest.of = state; rest.since = 0; rest.from = null; rest.idle = false; }
+  if (state.phase !== 'wave') {
+    if (rest.from != null) {
+      const max = Math.max(...CONFIG.sim.speeds);
+      if (speed === max) { speed = rest.from; ui.setSpeed(speed); } // a card that paused the game gives back rest.from
+      else if (speed === 0 && speedBeforeModal === max) speedBeforeModal = rest.from;
+      rest.from = null;
+    }
+    rest.since = 0; rest.idle = false;
+    ui.setRestOffer(false);
+    return;
+  }
+  if (now >= rest.next) {
+    rest.next = now + CONFIG.restTempo.checkSeconds * 1000;
+    rest.idle = idleTail(state);
+    if (!rest.idle) rest.since = 0;
+    else rest.since ||= now;
+  }
+  ui.setRestOffer(restOffer({ idle: rest.idle, since: rest.since, now, speed, boosted: rest.from != null }));
+}
+
 // --- Front breaks (SL-025): enemies pass towers without ammo, no armed tower reaches them ----------
 // frontBreak() is checked a few times per second; shown after holdSeconds, kept keepSeconds (no flicker).
 const front = { shown: null, since: 0, last: 0, next: 0, of: null };
@@ -2849,6 +2877,7 @@ function updateUI() {
   // Clean-Pass 2026-12-03 (QA): the note shows once per player (meta), never again on top of other cards.
   // U6 (03.12.): not while a card is open (stage card, wave report, boss card) – the note waits for a free moment.
   updatePanHint();
+  updateRest(performance.now());
   if (capped && !meta.tipsSeen.buildSpeed && !ui.isModalOpen() && !ui.cardOpen() && !tutorialActive() && performance.now() >= quietUntil) {
     meta.tipsSeen.buildSpeed = true;
     saver.saveMeta(meta);

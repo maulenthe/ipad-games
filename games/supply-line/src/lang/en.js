@@ -533,6 +533,8 @@ export const EN = {
     'Pause': 'Pause',
     'Menü': 'Menu',
     'Tempo {n}×': 'Speed {n}×',
+    'Rest {n}×': 'Finish {n}×',
+    'Kein Turm erreicht die letzten Gegner: Rest der Welle mit {n}×': 'No tower reaches the last enemies: rest of the wave at {n}×',
     'Tempo {n}×, Bauphase läuft mit {cap}×': 'Speed {n}×, build phase runs at {cap}×',
     'Talent': 'talent',
     'Talente': 'talents',
