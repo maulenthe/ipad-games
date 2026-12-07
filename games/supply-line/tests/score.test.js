@@ -4,7 +4,7 @@ import { CONFIG } from '../src/config.js';
 import { createState } from '../src/sim/state.js';
 import { scoreOf, scoreFrom, clearedWaves, scorePreview } from '../src/sim/score.js';
 
-const at = (mods = [], patch = {}) => Object.assign(createState(7, 'kohlental', 'normal', 'campaign', null, mods), { wave: 8, phase: 'build', lives: 12 }, patch);
+const at = (mods = [], patch = {}) => Object.assign(createState(7, 'kohlental', 'normal', 'campaign', mods), { wave: 8, phase: 'build', lives: 12 }, patch);
 
 test('same state gives the same points', () => {
   assert.equal(scoreOf(at()), scoreOf(at()));

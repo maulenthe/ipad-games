@@ -18,8 +18,8 @@ import { TESLA_K } from './bots-kupfer.js';
 import { BRIDGE_R } from './bots-rost.js';
 import { BOTH_E } from './bots-eisen.js';
 
-function match(modifiers = [], map = 'rostfluss', rules = 'campaign', talents = null) {
-  return createState(1, map, 'normal', rules, talents, modifiers);
+function match(modifiers = [], map = 'rostfluss', rules = 'campaign') {
+  return createState(1, map, 'normal', rules, modifiers);
 }
 
 test('modifiers are copied, canonical and unique, with multiplicative score', () => {
@@ -73,10 +73,10 @@ test('tough bosses multiply scaled boss health and leave other enemies as they w
   assert.equal(state.enemies[2].hp, Math.round(CONFIG.enemies.shield.hp * 1.3));
 });
 
-test('a depot build charges the quoted higher price and stacks with Field Rail', () => {
-  const state = match(['costlyDepots'], 'rostfluss', 'classic', { fieldRail: true });
+test('a depot build charges the quoted higher price', () => {
+  const state = match(['costlyDepots'], 'rostfluss', 'classic');
   const base = CONFIG.buildings.depot.cost;
-  assert.equal(buildCost(state, 'depot'), Math.round(base * 1.3 * CONFIG.commander.nodes.fieldRail.costMul));
+  assert.equal(buildCost(state, 'depot'), Math.round(base * 1.3));
   assert.equal(buildCost(state, 'boltshop'), CONFIG.buildings.boltshop.cost);
   const gold = state.gold;
   const built = applyAction(state, { type: 'build', building: 'depot', col: 12, row: 16 });

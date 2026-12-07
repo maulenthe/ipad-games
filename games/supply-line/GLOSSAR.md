@@ -35,16 +35,6 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | Rohstoffe / Verarbeitung / Türme / Netz (Reiter der Bauleiste) | Resources / Processing / Towers / Network |
 | 1× / 2× / 3× (Tempo) | 1× / 2× / 3× |
 
-## Kommandant (v1.1)
-
-| Begriff | English | Bedeutung | Nicht verwenden |
-|---|---|---|---|
-| **Kommandant** | Commander | Bildschirm im Hauptmenü mit dem Talentbaum. | Held, Profil |
-| **Talentpunkt (TP)** | Talent point (TP) | 1 Stern der Kampagne = 1 TP. Bezahlt Talente. | Skillpunkt, Punkt |
-| **Talent** | Talent | Ein Knoten im Talentbaum mit fester Wirkung für die ganze Partie. | Skill, Perk, Bonus |
-| **Ast** | Branch | Eine Spalte des Talentbaums: Logistik, Industrie oder Feuerkraft. | Zweig, Pfad (Pfad = Weg der Gegner) |
-| **Neu verteilen** | Reset talents | Alle TP zurückgeben, ohne Kosten. | Zurücksetzen, Reset |
-
 ## Karte
 
 | Begriff | English | Bedeutung | Nicht verwenden |
@@ -236,8 +226,5 @@ Die Spalte „English“ gilt für alle englischen Spieltexte (`src/lang/en.js`,
 | **Tafel** | Board | Rangliste des heutigen Tagesbefehls auf diesem Gerät: dein Bestes und die geprüften Codes von Mitspielern. | Rangliste, Bestenliste |
 | **Herausforderung** | Challenge | Grenze einer Kampagnenkarte für die ganze Partie, z. B. „Höchstens 4 Depots“. Bringt den dritten Stern. Steht vor dem Start auf der Karte. Einmal verfehlt, bleibt sie verfehlt. | Challenge, Bonusziel, Aufgabe |
 | **Leben-Stern** | Lives star | Zweiter Stern einer Karte: Sieg mit mindestens 75 % der Start-Leben. Pulsiert in der Ziel-Leiste orange, wenn er in Gefahr ist. | Lebensstern, Herz-Stern |
-| **Talentpunkt (TP)** | Talent point (TP) | Ab v1.1 (Entwurf): 1 Stern = 1 TP. Der Kommandant verteilt TP auf den Talentbaum. | Skillpunkt, Sternpunkt |
-| **Talentbaum** | Talent tree | Ab v1.1 (Entwurf): Baum des Kommandanten mit 3 Ästen (Logistik, Industrie, Feuerkraft). Gilt über alle Partien. Nicht verwechseln mit der Forschung (gilt nur in einer Partie). | Skillbaum, Perks |
-| **Kommandant** | Commander | Ab v1.1 (Entwurf): Der Spieler über alle Partien hinweg. Hat den Talentbaum. | Held, Profil |
 | **Einstellungen** | Settings | Tipps, Tutorial neu starten, Spielstand exportieren/importieren, Entwickler-Anzeige. | Optionen |
 | **Neu-Karte** | Unlock card | Karte beim Öffnen eines Systems im Kohlental (Depot, Labor und Forschung, Turm-Ausbau). Sie sagt, wozu es dient und wann es sich lohnt. | Popup, Freischalt-Dialog |

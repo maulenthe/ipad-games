@@ -399,7 +399,6 @@ export const THEME = {
   },
 };
 
-// Kommandant (Art 2026-12-02): one colour per talent branch – tree lines, card borders, branch bars.
 // ART D1: tower socket by stage – plain plate (0/I), darker plate under the brass teeth (II/III), dark rim.
 THEME.socket = { plate: '#3e4550', gearPlate: '#424955', rim: '#1a1f1c', lampA: 0.9, glowA: 0.06,
   // SLC-017 Meisterstück, ART J2: wreath Ø `dia` tiles, `width` wide, `points` star points (`point` long, `pointW` wide)
@@ -540,8 +539,6 @@ THEME.campaignNet = {
   name: { size: 14, pickedSize: 15, color: '#f1ede4', picked: '#d4a24c', outline: '#0c0f0d', outlineA: 0.85, outlineW: 4,
     lockedA: 0.55, dy: 31, starSize: 11, starDy: 46, starOff: 'rgba(241,237,228,0.45)', otherA: 0.6 },
 };
-
-THEME.branch = { logistics: THEME.ok, industry: THEME.copper, firepower: THEME.brass };
 
 /** Writes the theme as CSS custom properties (--bg, --panel, ...) onto an element. */
 export function applyTheme(el) {

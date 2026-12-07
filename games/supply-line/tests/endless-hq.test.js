@@ -112,7 +112,6 @@ test('HQ preview names the special effect and level V', () => {
 });
 
 import { playBot, spendGold, LAB_K, PASSIVE } from './helpers.js';
-import { validTalents } from '../src/sim/talents.js';
 import { SOLID_M } from './bots-messing.js';
 test('campaign baseline still has an active win and a passive loss', t => {
   const passive = playBot(PASSIVE, { mapId: 'kohlental', rules: 'campaign' });
@@ -124,9 +123,7 @@ test('campaign baseline still has an active win and a passive loss', t => {
 });
 
 test('endless bot compares HQ IV and V with a strategy without the new stages', t => {
-  const opts = { seed: 2, mapId: 'messingkueste', difficulty: 'easy', rules: 'campaign', spend: 'mixed', endless: true, untilWave: 55,
-    talents: { quickCarriers: true, wideNet: true, fullTowers: true, bigHub: true, startGold: true, goodTools: true, cheapRaw: true, fieldLab: true, drill: true, bigMags: true, sharpEyes: true, cheapUpgrade: true, spareMag: true } };
-  assert.deepEqual(validTalents(opts.talents, 30), opts.talents, 'talent build must be attainable');
+  const opts = { seed: 2, mapId: 'messingkueste', difficulty: 'easy', rules: 'campaign', spend: 'mixed', endless: true, untilWave: 55 };
   let baselineMax = 1;
   let baseline;
   const stages = CONFIG.endlessHQ.stages;

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.235.0',
+  version: '0.236.0',
 };
 
 export const CONFIG = {
@@ -929,7 +929,7 @@ export const CONFIG = {
       masterwork: { branch: 'feuerkraft', name: 'Meisterstufe', cost: 140, requires: ['ammoEff'], desc: 'Türme dürfen auf Stufe 3 ausgebaut werden (Scharfschütze, Bolzenhagel, Großkaliber, Sperrfeuer).' },
       // Probe „Forschung mit Weiche“ (Gesellschafter 03.12., „Forschung vertiefen“): one switch per branch – research
       // one of two nodes, the other one closes (`pair`). `probe`: only on maps that list the node in campaign.tech
-      // (never in free play or endless). `fx` uses the effect keys of the Kommandant (talents.js talentMul/talentAdd):
+      // (never in free play or endless). `fx` effect keys (talents.js talentMul/talentAdd):
       // speed, fp, carrierSpeed, carry, damage, range; `ammo` = factor on the ammo per shot (tech.js ammoUse).
       assembly: { branch: 'industrie', name: 'Fließband', cost: 100, requires: [], pair: 'labWing', probe: true, fx: { speed: 1.2 }, desc: 'Alle Fabriken arbeiten 20 % schneller.' },
       labWing: { branch: 'industrie', name: 'Forschungsflügel', cost: 100, requires: [], pair: 'assembly', probe: true, fx: { fp: 1.5 }, desc: 'Labore machen 50 % mehr FP aus jedem Gut.' },
@@ -961,38 +961,6 @@ export const CONFIG = {
       reserveFactor: 1.5, // tower ammo capacity factor
     },
     repeatGrowth: 1.6, // SLC-018: price factor per level of a repeatable node (Säule 7, 06.12.: 1.35 → 1.6)
-  },
-
-  // --- Kommandant mit Talentbaum (v1.1, VISION §0.3, CEO-Freigabe 2026-12-02) ---------------------
-  // 1 star = 1 talent point (TP). 3 branches, 5 nodes each; a node needs the node above it in its branch.
-  // `costs` per position in a branch. The match copies the talents at its start (state.talents).
-  // Effect keys: carrierSpeed/throughput/speed/fp/cap/damage = factor; radius/range = + tiles; gold = + gold;
-  // costMul on `costTypes` (build cost); upgradeMul (tower upgrades); refund = demolish rate;
-  // carry = goods per carrier trip (a unit uses 1/carry throughput); shots = spare shots per wave.
-  commander: {
-    costs: [1, 2, 2, 3, 4],
-    branches: [
-      { id: 'logistics', name: 'Logistik', icon: 'depot', nodes: ['quickCarriers', 'wideNet', 'fullTowers', 'bigHub', 'fieldRail'] },
-      { id: 'industry', name: 'Industrie', icon: 'boltshop', nodes: ['startGold', 'goodTools', 'cheapRaw', 'fieldLab', 'fullRefund'] },
-      { id: 'firepower', name: 'Feuerkraft', icon: 'crossbow', nodes: ['drill', 'bigMags', 'sharpEyes', 'cheapUpgrade', 'spareMag'] },
-    ],
-    nodes: {
-      quickCarriers: { name: 'Flinke Träger', desc: 'Träger laufen 15 % schneller.', carrierSpeed: 1.15 },
-      wideNet: { name: 'Weites Netz', desc: 'HQ und Depots: Netzradius +0,5 Felder.', radius: 0.5 },
-      fullTowers: { name: 'Volle Türme', desc: 'Ein neuer Turm startet mit vollem Lager.', fullStart: true },
-      bigHub: { name: 'Großer Umschlag', desc: 'HQ und Depots: Durchsatz +25 %.', throughput: 1.25 },
-      fieldRail: { name: 'Feldbahn', desc: 'Ein Träger bringt 2 Güter je Fahrt. Depots kosten 20 % mehr Gold.', carry: 2, costMul: 1.2, costTypes: ['depot'] },
-      startGold: { name: 'Startkapital', desc: 'Du startest mit 40 Gold mehr.', gold: 40 },
-      goodTools: { name: 'Gute Werkzeuge', desc: 'Alle Fabriken arbeiten 10 % schneller.', speed: 1.1 },
-      cheapRaw: { name: 'Günstige Rohstoffe', desc: 'Sägewerk, Erzmine, Zeche, Ölpumpe und Kupfermine kosten 15 % weniger Gold.', costMul: 0.85, costTypes: ['sawmill', 'mine', 'colliery', 'pump', 'coppermine'] },
-      fieldLab: { name: 'Feldlabor', desc: 'Das Labor macht 20 % mehr FP.', fp: 1.2 },
-      fullRefund: { name: 'Voller Rückbau', desc: 'Abriss gibt den vollen Preis zurück (sonst 70 %).', refund: 1 },
-      drill: { name: 'Drill', desc: 'Alle Türme machen 5 % mehr Schaden.', damage: 1.05 },
-      bigMags: { name: 'Größere Magazine', desc: 'Türme fassen 25 % mehr Munition.', cap: 1.25 },
-      sharpEyes: { name: 'Scharfe Augen', desc: 'Alle Türme: Reichweite +0,3 Felder.', range: 0.3 },
-      cheapUpgrade: { name: 'Günstiger Ausbau', desc: 'Turm-Ausbau kostet 10 % weniger Gold.', upgradeMul: 0.9 },
-      spareMag: { name: 'Ersatzmagazin', desc: 'Ein leerer Turm schießt einmal je Welle noch 5 Schuss ohne Nachschub.', shots: 5 },
-    },
   },
 
   // --- Guided first match (STANDARDS §7, ART.md "Tutorial") ------------------------------
@@ -1419,14 +1387,9 @@ export const CONFIG = {
       next: 'Nächste Karte',
       last: 'Letzte Partie', // POLISH 4: a small text line under the main button (titleLastLine)
       campaign: 'Kampagne',
-      commander: 'Kommandant',
     },
     playLine: '{map} · {diff} · mit Tutorial',
     starsLine: '{got} von {max} Sternen',
-    talentHint: 'Jeder Stern gibt 1 Talentpunkt',
-    // POLISH 1 (CEO 03.12., Fachwörter): the word in full outside the commander (TP is explained there).
-    talentFree: '{n} Talentpunkte frei', talentFree1: '1 Talentpunkt frei',
-    talentSpent: '{n} Talentpunkte verteilt', talentSpent1: '1 Talentpunkt verteilt',
   },
 
   // --- Maps (VISION §10) ---------------------------------------------------------

@@ -273,7 +273,7 @@ export function livesForStar(startLives) {
  * and the challenge status (challengeStatus in sim/challenge.js, or null).
  * done = waves survived, running = a wave is in progress, bossWaves = wave numbers with a boss.
  */
-export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false, challenge = null, talents = null, record = null, shift = null }) {
+export function goalModel({ done, running, total, lives, startLives, bossWaves = [], endless = false, challenge = null, record = null, shift = null }) {
   const alive = lives > 0;
   const marks = { win: alive, lives: alive && lives >= livesForStar(startLives), challenge: alive && !!challenge && !challenge.broken };
   const keep = livesForStar(startLives);
@@ -282,7 +282,7 @@ export function goalModel({ done, running, total, lives, startLives, bossWaves =
   for (let w = 1; w <= total; w++) {
     segments.push({ wave: w, state: w <= done ? 'done' : running && w === done + 1 ? 'now' : 'todo', boss: bossWaves.includes(w) });
   }
-  return { done, wave: done + (running ? 1 : 0), total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves, talents, record, shift };
+  return { done, wave: done + (running ? 1 : 0), total, running: !!running, endless, stars: countMarks(marks), marks, keep, livesState, challenge, segments, bossWaves, record, shift };
 }
 
 /**
@@ -355,22 +355,18 @@ export function cardStars(marks, lives, challenge) {
   return { stars, challenge: challenge ?? null, got: stars.filter((s) => s.on).length, max: stars.length };
 }
 
-/** Clean-Pass (Art 2026-12-03): the one sentence in the campaign head about stars and talent points. */
+/** Clean-Pass (Art 2026-12-03): the one sentence in the campaign head about the stars. */
 export function starHead(lives) {
-  return t('3 Sterne je Karte: Sieg · mindestens {n} ♥ · Herausforderung. Jeder Stern = 1 Talentpunkt.', { n: lives });
+  return t('3 Sterne je Karte: Sieg · mindestens {n} ♥ · Herausforderung.', { n: lives });
 }
 
 /**
  * QA 2026-12-03 (Rostfluss, Sackgasse): the rewards of a victory as the end screen shows them.
- * New talent points are a button „+2 TP verteilen ›“ (opens the commander before the next map), a map that the
- * button „Weiter: <Karte> ›“ already names gets no own sign. gained: new stars, unlocked: names, nextName: name or null.
- * → { tp: { n, label } | null, unlocked: [names] }
+ * A map that the button „Weiter: <Karte> ›“ already names gets no own sign. unlocked: names, nextName: name or null.
+ * → { unlocked: [names] }
  */
-export function victoryRewards(gained, unlocked = [], nextName = null) {
-  return {
-    tp: gained > 0 ? { n: gained, label: gained === 1 ? t('+1 Talentpunkt verteilen ›') : t('+{n} Talentpunkte verteilen ›', { n: gained }) } : null,
-    unlocked: unlocked.filter((n) => n !== nextName),
-  };
+export function victoryRewards(unlocked = [], nextName = null) {
+  return { unlocked: unlocked.filter((n) => n !== nextName) };
 }
 
 /**

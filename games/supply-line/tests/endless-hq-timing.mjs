@@ -4,14 +4,11 @@ import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
 import { applyAction } from '../src/sim/actions.js';
 import { waveCount } from '../src/sim/waves.js';
-import { validTalents } from '../src/sim/talents.js';
 import { playBot } from './helpers.js';
 import { SOLID_M } from './bots-messing.js';
 
 test('measure whether postponing the optional HQ IV purchase changes survival', t => {
-  const opts = { seed: 2, mapId: 'messingkueste', difficulty: 'easy', rules: 'campaign', spend: 'mixed', endless: true, untilWave: 55,
-    talents: { quickCarriers: true, wideNet: true, fullTowers: true, bigHub: true, startGold: true, goodTools: true, cheapRaw: true, fieldLab: true, drill: true, bigMags: true, sharpEyes: true, cheapUpgrade: true, spareMag: true } };
-  assert.deepEqual(validTalents(opts.talents, 30), opts.talents);
+  const opts = { seed: 2, mapId: 'messingkueste', difficulty: 'easy', rules: 'campaign', spend: 'mixed', endless: true, untilWave: 55 };
   const stages = CONFIG.endlessHQ.stages;
   function run(delay, patch = {}, reserve = true) {
     const first = { ...stages[0], ...patch };

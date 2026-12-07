@@ -11,23 +11,23 @@ import { isOver } from './state.js';
 import { recordSpend } from './stats.js';
 import { setMode } from './service.js';
 import { stepChallenge } from './challenge.js';
-import { buildCost, refundRate, hasTalent } from './talents.js';
+import { buildCost } from './talents.js';
 import { capOf } from './tech.js';
 import { dropWays } from './ways.js';
 import { strandedIds } from './thaw.js';
 import { applySupply, useKit } from './front.js';
 import { takeMilestone } from './milestones.js';
 
-/** Refund for demolishing building b (70 % of everything invested, incl. upgrades; „Voller Rückbau“: 100 %). */
-export function refundFor(b, state = null) {
-  return Math.floor((b.invested ?? def(b.type).cost) * (state ? refundRate(state) : CONFIG.economy.refundRate));
+/** Refund for demolishing building b (70 % of everything invested, incl. upgrades). */
+export function refundFor(b) {
+  return Math.floor((b.invested ?? def(b.type).cost) * CONFIG.economy.refundRate);
 }
 
 /** Map 12 „Eisgang“: what giving up the cut-off bank brings – { n, refund } (n = 0: nothing to give up). */
 export function abandonOffer(state) {
   const ids = strandedIds(state);
   let refund = 0;
-  for (const b of state.buildings) if (ids.has(b.id)) refund += refundFor(b, state);
+  for (const b of state.buildings) if (ids.has(b.id)) refund += refundFor(b);
   return { n: ids.size, refund };
 }
 
@@ -55,7 +55,7 @@ function runAction(state, action) {
       const b = makeBuilding(state, building, col, row);
       b.invested = cost; // a kit building refunds nothing
       const tw = def(building).tower;
-      if (tw && (kit || hasTalent(state, 'fullTowers'))) b.input[tw.ammo] = capOf(state, b, tw.ammo); // Volle Türme; kit towers come loaded
+      if (tw && kit) b.input[tw.ammo] = capOf(state, b, tw.ammo); // kit towers come loaded
       state.buildings.push(b);
       state.netRev += 1;
       state.stats.built += 1;
@@ -67,7 +67,7 @@ function runAction(state, action) {
         : buildingAt(state, action.col, action.row);
       if (!b) return { ok: false, reason: t('Hier steht nichts') };
       if (def(b.type).fixed) return { ok: false, reason: t('Das HQ kannst du nicht abreißen') };
-      const refund = refundFor(b, state);
+      const refund = refundFor(b);
       state.gold += refund;
       state.buildings.splice(state.buildings.indexOf(b), 1);
       // SL-050: locks of its links go with the building.

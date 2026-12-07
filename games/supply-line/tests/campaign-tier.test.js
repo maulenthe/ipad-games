@@ -1,5 +1,5 @@
 // Balance 2026-12-01: in the campaign gold never pays for tier 3 in time, so „Meisterstufe“ was research
-// without a use. The campaign stops at tier 2; classic keeps tier 3 (and later the commander).
+// without a use. The campaign stops at tier 2; classic keeps tier 3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';

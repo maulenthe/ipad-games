@@ -10,23 +10,20 @@ import { newStats } from './stats.js';
 import { stepService } from './service.js';
 import { level } from './difficulty.js';
 import { stepLearn } from './learn.js';
-import { talentAdd } from './talents.js';
 import { applyModifiers, modMul } from './modifiers.js';
 import { initReserves } from './reserves.js';
 import { stepSabotage } from './sabotage.js';
 import { stepSappers } from './sapper.js';
 import { poolMagazines } from './bonds.js';
 
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 35;
 
 /**
  * rules (SL-021): 'campaign' = the short map of the campaign (its waves and research, see
  * CONFIG.maps[id].campaign) – every new match in the game. 'classic' = 40 waves and all research:
  * saves from before v0.15 and the long balance tests.
- * talents (v1.1, VISION §0.3): { id: true } of CONFIG.commander.nodes – copied for this match, the menu may change
- * them later without touching the running match.
  */
-export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default, rules = 'classic', talents = null, modifiers = []) {
+export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, difficulty = CONFIG.difficulty.default, rules = 'classic', modifiers = []) {
   const map = getMap(mapId);
   const lvl = level(difficulty);
   const state = applyModifiers({
@@ -74,12 +71,9 @@ export function createState(seed = Date.now(), mapId = CONFIG.defaultMap, diffic
     puddles: [], // burning puddles on the path
     fx: [],
     stats: newStats(),
-    talents: {},
     modifiers,
   });
   state.countdown *= modMul(state, 'buildTime');
-  for (const id in talents ?? {}) if (talents[id] && CONFIG.commander.nodes[id]) state.talents[id] = true;
-  state.gold += talentAdd(state, 'gold'); // Startkapital
   state.buildings.push(makeBuilding(state, 'hq', map.hq.col, map.hq.row));
   // SL-056 map 9: a second, small HQ at the other end of the map (CONFIG.buildings.hq.outpost).
   const op = CONFIG.maps[mapId]?.outpost;

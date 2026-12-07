@@ -78,13 +78,6 @@ test('the effects reach the rules', () => {
   assert.equal(talentMul(s, 'damage'), 1, 'no research, no effect');
 });
 
-test('talents and research multiply', () => {
-  const s = hafen();
-  s.talents = { quickCarriers: true };
-  s.tech = { fastCarts: true };
-  assert.ok(Math.abs(talentMul(s, 'carrierSpeed') - 1.15 * 1.3) < 1e-9);
-});
-
 test('the tree shows before → after in this match', () => {
   const s = hafen();
   const v = CONFIG.logistics.carrierSpeed;

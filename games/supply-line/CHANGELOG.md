@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.236.0 – 2026-12-08 · Kommandant raus
+- **Kein Kommandant mehr:** Der Talentbaum ist weg (Entscheidung des Gesellschafters). Im Hauptmenü stehen nur noch „Nächste Karte“ (oder „Weiterspielen“) und „Kampagne“. Sterne zählen weiter für Kampagne und neue Karten, geben aber keine Talentpunkte mehr.
+- **Eine Partie, gleiche Regeln für alle:** Startgold, Türme, Träger und Abriss (70 %) folgen nur noch Schwierigkeit, Karte und Forschung. Die Karten waren schon ohne Talente ausbalanciert – die Bot-Tests (passiv verliert, Hauptbot gewinnt) bleiben grün.
+- **Alte Spielstände:** Eine laufende Partie mit Talenten lädt ohne sie weiter.
+
 ## v0.235.0 – 2026-12-08 · Keine Welle ohne Wahl (Vorposten und Hafenfestung)
 - **Vorposten fragt nach Panzerung:** In Welle 10, 12 und 14 kommen Panzerkäfer mit den Sappeuren. Armbrüste allein prallen ab – du brauchst „Präzision“, Stufen oder Mörser. Stellst du alle Türme auf Ziel „Netz“, laufen die Käfer durch: Setze nur die Türme an den Kreuzungen auf „Netz“.
 - **Hafenfestung fragt an jeder Front:** Welle 12 bringt eine Kolonne aus 12 Panzerkäfern an eine Front, Welle 14 eine Wand aus 20 Schildträgern, Welle 15 Käfer zu den Bossen. Baust du nichts Neues, kosten diese Wellen 3 bis 8 ♥. Damit fragt ganz Kapitel II spätestens jede 4. Welle nach einer neuen Antwort.

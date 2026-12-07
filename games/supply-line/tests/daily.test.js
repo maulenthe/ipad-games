@@ -144,7 +144,7 @@ test('a victory replaces a defeat on the same wave, then lives break a tie', () 
 
 test('a seeded daily game keeps its order and modifiers when an active save is loaded', () => {
   const order = dailyOrder('2026-12-04T12:00:00Z');
-  const s = createState(order.seed, order.mapId, order.difficulty, 'campaign', null, order.modifiers);
+  const s = createState(order.seed, order.mapId, order.difficulty, 'campaign', order.modifiers);
   s.daily = order;
   s.gold = 137;
   const restored = migrate(JSON.parse(JSON.stringify(s)));
@@ -156,7 +156,7 @@ test('a seeded daily game keeps its order and modifiers when an active save is l
 
 
 test('daily points apply the existing modifier score factors', () => {
-  const s = createState(1, 'kohlental', 'normal', 'campaign', null, ['fastEnemies', 'costlyDepots']);
+  const s = createState(1, 'kohlental', 'normal', 'campaign', ['fastEnemies', 'costlyDepots']);
   s.daily = { date: '2026-12-04' }; s.phase = 'won'; s.wave = 10;
   const result = dailyResult(s, 1);
   const expected = Math.round((10 * CONFIG.score.perWave + s.lives * CONFIG.score.perLife) * CONFIG.modifiers.fastEnemies.score * CONFIG.modifiers.costlyDepots.score);

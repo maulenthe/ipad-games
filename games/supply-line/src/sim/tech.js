@@ -177,7 +177,7 @@ export function research(state, id) {
 export function recipeTime(state, b) {
   const d = def(b.type);
   const t = (d.recipe ?? d.lab).time * (CONFIG.maps[state.mapId]?.slowRecipe?.[b.type] ?? 1); // Frostsee: Frost
-  const tools = d.recipe ? talentMul(state, 'speed') : 1; // Gute Werkzeuge: factories, not the lab
+  const tools = d.recipe ? talentMul(state, 'speed') : 1; // research (Fließband, Akkord): factories, not the lab
   const extraction = d.terrain ? modMul(state, 'extraction') : 1;
   return (hasTech(state, 'doubleShift') ? t / TECH.effects.doubleShiftSpeed : t) / tools / extraction;
 }
@@ -187,7 +187,7 @@ export function capOf(state, b, g) {
   const d = def(b.type);
   const base = d.inCap?.[g] ?? 0;
   if (!d.tower) return base;
-  const f = (hasTech(state, 'reserve') ? TECH.effects.reserveFactor : 1) * talentMul(state, 'cap'); // Größere Magazine
+  const f = hasTech(state, 'reserve') ? TECH.effects.reserveFactor : 1;
   return f === 1 ? base : Math.round(base * f);
 }
 

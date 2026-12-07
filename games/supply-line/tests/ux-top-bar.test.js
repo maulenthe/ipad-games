@@ -29,7 +29,7 @@ test('U1: at most 6 elements – gold, lives, goal, pause, tempo, menu; modifier
   const bar = barChildren();
   assert.match(bar, /hud-right' \}, pauseBtn, tempoBtn,\s*el\('button'/);
   assert.doesNotMatch(bar, /modifierBadge/, 'modifiers are no own element');
-  assert.match(ui, /goalCmd, modifierBadge\);/, 'modifier icons sit inside the goal button');
+  assert.match(ui, /goalStars, modifierBadge\);/, 'modifier icons sit inside the goal button');
   const count = 2 /* gold, lives */ + 1 /* goal */ + 3 /* pause, tempo, menu */;
   assert.ok(count <= 6);
 });

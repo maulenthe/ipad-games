@@ -64,7 +64,7 @@ test('QA 06.12.: a code with a valid checksum but an impossible result does not 
 });
 
 test('the result of a real daily match is plausible', () => {
-  const s = createState(order.seed, order.mapId, order.difficulty, 'campaign', null, order.modifiers);
+  const s = createState(order.seed, order.mapId, order.difficulty, 'campaign', order.modifiers);
   s.daily = order; s.phase = 'lost'; s.wave = 9; s.lives = 0;
   assert.ok(dailyPlausible(dailyResult(s, 0)));
   s.phase = 'won'; s.wave = W; s.lives = 4;

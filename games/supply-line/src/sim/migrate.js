@@ -9,6 +9,8 @@ import { stepLearn } from './learn.js';
 import { stepChallenge } from './challenge.js';
 
 const STEPS = {
+  // v34 -> v35: the Kommandant is gone (Gesellschafter 07.12.). A running match drops its talents.
+  34: (s) => { delete s.talents; return s; },
   // v32 -> v33: SLC-019 endless milestones. Old matches have none taken and none open.
   32: (s) => { s.milestones ??= []; s.milestoneOffer ??= null; return s; },
   // v33 -> v34: SLC-018 repeatable research. Old matches have no levels.

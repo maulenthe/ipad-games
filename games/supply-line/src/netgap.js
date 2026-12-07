@@ -359,7 +359,7 @@ export function thawChoice(state) {
   let refund = 0;
   const count = new Map();
   for (const b of stranded) {
-    refund += refundFor(b, state);
+    refund += refundFor(b);
     count.set(b.type, (count.get(b.type) ?? 0) + 1);
   }
   const lostList = [...count].map(([type, n]) => ({ type, n }))

@@ -25,8 +25,7 @@ import { sabotageThreat, worstCut } from './sim/sabotage.js';
 import { sapThreat, worstJam } from './sim/sapper.js';
 import { convoyOf, isConvoy, convoyPct } from './sim/convoy.js';
 import { thawAhead, iceLinks } from './sim/thaw.js';
-import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
-import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
+import { buildCost, talentAdd, talentMul } from './sim/talents.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
 import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, surgeTypes, routeOf, planHasNetFoes, nextNetWave } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
@@ -121,7 +120,7 @@ meta.difficulty = difficultyId(meta.difficulty ?? state.difficulty);
 // CEO 2026-12-03: a player with a victory keeps his level – only the first match without a choice starts on Leicht.
 meta.diffChosen ??= Object.keys(meta.stars).length > 0;
 meta.lastMap ??= state.mapId;
-meta.talents = validTalents(meta.talents, talentPoints(meta.stars)); // v1.1: Kommandant (VISION §0.3)
+delete meta.talents; // Gesellschafter 07.12.: the Kommandant is gone
 saver.saveMeta(meta);
 let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
 let endStars = null; // stars of the finished match for the end screen (SL-020)
@@ -420,7 +419,7 @@ function startIntro() {
   glide.home = true;
 }
 
-// v1.1: build prices of a match (talents change some). One object per match, so the build bar updates only on a new match.
+// v1.1: build prices of a match (kits and modifiers change some). One object per match, so the build bar updates only on a new match.
 let priceCache = { state: null, prices: null };
 function pricesOf(s) {
   // SLC-022 Scheibe 3: kits of the start delivery make builds free until they are used – part of the cache key.
@@ -443,9 +442,8 @@ let lightOnAt = -1e9; // ART O2: performance.now() of the last new match – the
 function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.difficulty, modifiers = [], daily = null, supply = 'auto') {
   ui.setEndMap(false);
   const id = withTutorial ? CONFIG.tutorialMap : (CONFIG.maps[mapId] ? mapId : CONFIG.defaultMap);
-  // v1.1: the match keeps the talents of its start (the menu may change them later)
   const guideLevel = Object.keys(meta.stars).length ? CONFIG.difficulty.default : menuDifficulty(meta);
-  state = createState(daily?.seed ?? Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', withTutorial ? null : meta.talents, modifiers);
+  state = createState(daily?.seed ?? Date.now(), id, withTutorial ? guideLevel : difficulty, 'campaign', modifiers);
   state.daily = daily;
   // SLC-022 Feldzug-Karte (probe): one delivery from a won neighbour map as the start bonus. 'auto' = the delivery of
   // the map played last, else the best one (the „Weiter“ of the end screen brings the map just won); null = none.
@@ -562,7 +560,7 @@ let guestBriefOf = null;
 function guestBrief(order, known) {
   const key = `${order.date}:${order.mapId}:${known.length}:${LANG}`;
   if (guestBriefOf?.key !== key) {
-    const probe = createState(order.seed, order.mapId, order.difficulty, 'campaign', null, order.modifiers);
+    const probe = createState(order.seed, order.mapId, order.difficulty, 'campaign', order.modifiers);
     guestBriefOf = { key, list: guestFoes(order, known).map((f) => ({ ...f, name: CONFIG.enemies[f.type].name, counter: counterShort(probe, f.type), price: counterPrice(probe, f.type) })) };
   }
   return guestBriefOf.list;
@@ -605,23 +603,19 @@ function titleModel() {
     first: !Object.keys(meta.stars ?? {}).length, // Erstspieler-Pass: „Spielen“ until the first victory – there is no „next“ map yet
     difficulty: l.id,
     diffName: l.name,
-    // Erstspieler-Pass 2026-12-03: a newcomer sees one button („Spielen“) – no campaign, no commander yet.
+    // Erstspieler-Pass 2026-12-03: a newcomer sees one button („Spielen“) – no campaign yet.
     fresh: meta.tutorial !== 'done' && !Object.keys(meta.stars ?? {}).length && !Object.keys(meta.best ?? {}).length,
-    // QA 2026-12-02: blurbs name the real start gold („260 Gold + 40 Startkapital“)
-    levels: CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
     stars: menuStars(meta.stars, l.id), // QA 2026-12-04: a first victory on Leicht shows its stars („· Leicht“)
-    talents: commanderModel(meta.stars, meta.talents, l.id),
   };
 }
 
 const ui = createUI(document.getElementById('ui'), {
   feedbackContext() {
-    const names = (selected, nodes) => Object.keys(selected ?? {}).filter((id) => selected[id] && nodes[id]).map((id) => nodes[id].name).join(', ');
     const mods = (state.modifiers ?? []).map((id) => CONFIG.modifiers[id]?.name).filter(Boolean).join(', ');
     return {
       version: GAME.version, map: mapName(state.mapId), difficulty: level(state.difficulty).name,
       wave: state.wave, lives: state.lives, gold: Math.floor(state.gold),
-      talents: names(state.talents, CONFIG.commander.nodes), modifiers: mods,
+      modifiers: mods,
       screen: `${window.innerWidth} × ${window.innerHeight}`, seed: state.seed,
     };
   },
@@ -681,23 +675,13 @@ const ui = createUI(document.getElementById('ui'), {
     points: Object.fromEntries(CONFIG.difficulty.order.map((d) => [d, pointsOf(recordOf(meta.best, id, d))])), // SLC-003.2: best points
   })),
   suggestMap: (difficulty) => nextMap(meta.stars, meta.best, difficulty, meta.lastMap, true),
-  difficulties: () => CONFIG.difficulty.order.map((d) => levelWithTalents(level(d), meta.talents)),
+  difficulties: () => CONFIG.difficulty.order.map((d) => level(d)),
   currentDifficulty: () => menuDifficulty(meta),
   onDifficulty(id) { meta.difficulty = difficultyId(id); meta.diffChosen = true; saver.saveMeta(meta); },
   // ART H2.3 „Gleis wächst“: the tracks the campaign has shown per difficulty (null = never opened, nothing grows).
   campTracks: (d) => meta.campTracks?.[d] ?? null,
   onCampTracks(d, keys) { meta.campTracks = { ...(meta.campTracks ?? {}), [d]: keys }; saver.saveMeta(meta); },
   titleModel,
-  // v1.1 Kommandant (VISION §0.3): the tree, take/give back a talent, give back all. Saved in meta.talents.
-  commanderModel: () => commanderModel(meta.stars, meta.talents, menuDifficulty(meta)),
-  onTalent(id) {
-    meta.talents = validTalents(toggleTalent(meta.talents, talentPoints(meta.stars), id), talentPoints(meta.stars));
-    saver.saveMeta(meta);
-  },
-  onTalentReset() {
-    meta.talents = {};
-    saver.saveMeta(meta);
-  },
   onContinue: () => closeTitle(),
   onLastMatch() {
     closeTitle();
@@ -740,15 +724,11 @@ const ui = createUI(document.getElementById('ui'), {
         : t('Mindestens {min} von {start} Leben (jetzt {now})', { min: livesForStar(start), start, now: state.lives }), warn: g.livesState === 'risk' },
       st ? { on: g.marks.challenge, text: t('Herausforderung: {text} · {progress}', { text: st.text, progress: challengeProgress(st) }), bad: st.broken } : { on: true, text: t('Keine Herausforderung auf dieser Karte') },
     ];
-    // Kommandant: the goal card lists the talents of this match with their effect (or how to get some).
-    const talents = matchTalents(state.talents, state.difficulty);
-    // UX-Pass U11: without talents the block stays away (no „Keine Talente“ line).
-    const cmd = talents.length ? { talents, talentRows: talentRows(state.talents, state.difficulty) } : {};
     // QA 2026-12-03: the endless goal is the record (the stars of the victory are final).
     if (g.endless || g.done > g.total) {
       const r = g.record;
       const text = r?.beaten ? t('{rec}. Jede weitere Welle zählt.', { rec: r.text }) : t('Halte mehr als {n} Wellen, dann hast du einen neuen Rekord.', { n: r?.wave ?? g.total });
-      return { title: t('Endlos'), text, stars, shift: g.shift?.line ?? null, shiftIdx: g.shift?.idx ?? 0, ...cmd };
+      return { title: t('Endlos'), text, stars, shift: g.shift?.line ?? null, shiftIdx: g.shift?.idx ?? 0 };
     }
     const bosses = g.bossWaves.map((w) => t('Welle {n}: {boss}', { n: w, boss: bossNameOf(w) })).join(', ');
     const left = g.total - g.done;
@@ -757,7 +737,6 @@ const ui = createUI(document.getElementById('ui'), {
       text: [left === 1 ? t('Noch 1 Welle.') : t('Noch {n} Wellen.', { n: left }), bosses ? t('Boss in {list}.', { list: bosses }) : '',
         t('Verlierst du alle Leben, ist die Karte verloren.')].filter(Boolean).join(' '),
       stars,
-      ...cmd,
     };
   },
   onCoachNext() {
@@ -1455,7 +1434,7 @@ function infoModel() {
   return {
     id: b.id, type: b.type, name: b.outpost ? def('hq').outpost.name : d.name, status: status[0], statusClass: status[1], lines, tower, upgrade, paths, lab, hall, factory, steer, show: tower ? showsCause(b) || feed?.kind === 'radio' : false,
     gap: gt ? { step: gt.step, act: gt.act, give: gapFor(state, b)?.ashore ? abandonOffer(state) : null } : fs,
-    refund: d.fixed ? null : refundFor(b, state),
+    refund: d.fixed ? null : refundFor(b),
     chains: chainsOf(state.mapId, b.type), // ART I2: chain strip under the panel icon (Säule 4)
   };
 }
@@ -2060,7 +2039,6 @@ function hudGoal() {
     done: running ? state.wave - 1 : state.wave, running, total, lives: state.lives,
     startLives: level(state.difficulty).lives, bossWaves: bossWaves(total), endless: state.endless,
     challenge: challengeStatus(state),
-    talents: talentBadge(state.talents), // Kommandant: the talents of this match in the HUD
     // QA 2026-12-03: in endless mode the record replaces the campaign stars as the goal.
     record: state.endless ? endlessGoal(state.wave - (running ? 1 : 0), endlessBase()) : null,
     shift: shiftView(),

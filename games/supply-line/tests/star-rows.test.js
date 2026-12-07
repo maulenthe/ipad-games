@@ -12,7 +12,7 @@ test('three stars, three short chips in star order', () => {
 });
 
 test('the head says once what a star brings – no „+1 TP“ on the cards', () => {
-  assert.match(starHead(15), /^3 Sterne je Karte: Sieg · mindestens 15 ♥ · Herausforderung\. Jeder Stern = 1 Talentpunkt\.$/);
+  assert.match(starHead(15), /^3 Sterne je Karte: Sieg · mindestens 15 ♥ · Herausforderung\.$/);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   const camp = ui.slice(ui.indexOf('function openCampaign('), ui.indexOf('function chainRow('));
   assert.ok(!camp.includes('+1 TP'));

@@ -15,7 +15,6 @@ import { endTips, readyTile, idleFixText, mergeIdle, reportHead, idleResearchTex
 import { chainStages, balanceLevel, fixPart } from './sim/supply.js';
 import { cardState, countMarks, cardStars, shownMarks, starHead, victoryRewards, chapterHeads, chapterLine } from './campaign.js';
 import { drawCampaignNet, netNodes, linkLooks, newTracks, chapterOf, supplyTags, supplyColor } from './campaignview.js';
-import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView, reqView } from './techview.js';
 import { titleButtons, titleLastLine } from './titleview.js';
@@ -502,11 +501,9 @@ export function createUI(root, handlers) {
   const goalLabel = el('b', {});
   const goalTrack = el('span', { class: 'goal-track' });
   const goalStars = el('span', { class: 'goal-stars' });
-  // Kommandant: a small badge with the icon of the strongest branch and the number of talents in this match.
-  const goalCmd = el('span', { class: 'goal-cmd hidden' });
   const modifierBadge = el('span', { class: 'hud-modifiers hidden' });
   const goalShift = el('span', { class: 'goal-shift hidden' }); // ART J1.2: phase sign of the endless shift
-  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, `${t('Welle')} `, goalLabel), goalShift, goalTrack, goalStars, goalCmd, modifierBadge);
+  const goalBtn = el('button', { class: 'goal', id: 'hud-goal', onclick: () => showGoalCard() }, el('span', { class: 'goal-w' }, `${t('Welle')} `, goalLabel), goalShift, goalTrack, goalStars, modifierBadge);
   // ART J1.1: one chip under the wave bar when a new shift begins (phase sign + „Schicht 3 · Tiefe Nacht“).
   const shiftChip = el('div', { class: 'shift-chip', 'aria-live': 'polite' });
   let shiftChipTimer = 0;
@@ -913,7 +910,7 @@ export function createUI(root, handlers) {
   // --- Build bar with tabs (VISION §11) -----------------------------------------
   const buildButtons = new Map();
   let lastLimKey = '';
-  let lastPrices = null; // v1.1: build prices of the match (talents), same object while the match runs
+  let lastPrices = null; // v1.1: build prices of the match (kits, modifiers), same object while the match runs
   const buildBar = el('div', { class: 'build-bar' });
   // QA 04.12. (Bergpass, 6 build buttons, English): the one-row running wave button („8 enemies left · Show the lead
   // enemy ›“) reached over the „Lab“ button. When it would meet the build bar, its two parts stand in two lines.
@@ -1730,14 +1727,6 @@ export function createUI(root, handlers) {
       el('p', {}, g.text),
       g.shift ? el('p', { class: 'goal-shift-line' }, shiftSign(g.shiftIdx, 18), el('span', {}, g.shift)) : '',
       el('div', { class: 'star-list' }, ...g.stars.map((x) => el('div', { class: `star-row${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}${x.warn ? ' warn' : ''}` }, el('i', {}, '★'), el('span', {}, x.text)))),
-      // Kommandant: what the talents of this match do, as before → after (or how to get talents).
-      // UX-Pass U11: the Kommandant block only with talents in this match.
-      ...(g.talents?.length ? [el('div', { class: 'cmd-match' },
-        el('b', {}, g.talents.length === 1 ? t('Kommandant · {n} Talent', { n: 1 }) : t('Kommandant · {n} Talente', { n: g.talents.length })),
-        // QA 2026-12-02: one line per talent with its effect (before → after), grouped by branch
-        ...g.talentRows.map((r) => el('div', { class: 'cmd-match-row' }, iconCanvas(r.icon, 24),
-          el('span', {}, el('b', {}, `${r.name} `), el('em', {}, `· ${r.count}`),
-            ...r.items.map((i) => el('small', {}, el('span', { class: 'cmd-tn' }, `${i.name}: `), `${i.label} `, el('b', {}, i.text)))))))] : []),
       ...modifierBlock(),
       el('button', { class: 'btn primary', onclick: () => unlockCard.classList.add('hidden') }, t('Verstanden')));
     unlockCard.classList.remove('hidden');
@@ -2282,7 +2271,6 @@ export function createUI(root, handlers) {
       next: () => handlers.onNewGame(m.next.id, m.difficulty), // UX-Pass U10: only shown without a running match
       last: () => handlers.onLastMatch(),
       campaign: () => openCampaign(() => closeModal()),
-      commander: () => openCommander(() => { closeModal(); renderTitle(); }),
     };
     const lastLine = titleLastLine(m);
     setStage(m.stageMap);
@@ -2291,7 +2279,7 @@ export function createUI(root, handlers) {
         el('div', {}, el('h1', {}, GAME.title), el('p', { class: 'title-tag' }, t('Halte den Nachschub am Laufen.')))),
       // Clean-Pass 2026-12-03: all buttons built the same (name + one line), the difficulty only at its switch.
       ...titleButtons(m).map((b) => el('button', {
-        class: `title-btn${b.primary ? ' primary' : ''}${b.tone ? ` has-${b.tone}` : ''}${b.id === 'cont' && m.contMap ? ' has-plan' : ''}`,
+        class: `title-btn${b.primary ? ' primary' : ''}${b.id === 'cont' && m.contMap ? ' has-plan' : ''}`,
         onclick: () => titleAction[b.id](),
       }, ...(b.id === 'cont' && m.contMap ? [contPlan(m.contMap)] : []),
       el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))).flatMap((btn, i) => (i === 0 && lastLine
@@ -2320,59 +2308,6 @@ export function createUI(root, handlers) {
     title.classList.add('hidden');
     root.classList.remove('in-title');
     titleOpen = false;
-  }
-
-  /**
-   * Kommandant (v1.1, VISION §0.3): the talent tree as 3 columns (branch = column), nodes from top to bottom joined by
-   * a line. Each node shows cost, effect as before → after and its state (taken, open, too few TP, locked with a
-   * padlock). Tap = take or give back (with the nodes below). „Neu verteilen“ gives back every point, free of cost.
-   */
-  function openCommander(back) {
-    const body = el('div', { class: 'cmd-tree' });
-    const head = el('div', { class: 'cmd-head' });
-    const note = el('p', { class: 'cmd-note' }, '');
-    const reset = el('button', { class: 'btn', onclick: () => { handlers.onTalentReset(); render(t('Alle Punkte sind wieder frei.')); } }, t('Neu verteilen'));
-    function render(msg = '') {
-      const m = handlers.commanderModel();
-      const pct = m.points ? Math.round((m.spent / m.points) * 100) : 0;
-      // Clean-Pass (Art 2026-12-03): one statement – the TP still free; the bar shows spent/total without a number.
-      const tp = tpHead(m.points, m.spent);
-      head.replaceChildren(
-        el('div', { class: 'cmd-tp' },
-          el('b', { class: tp.tone }, tp.text),
-          m.points ? el('span', { class: 'cmd-bar', 'aria-hidden': 'true' }, el('i', { style: `width:${pct}%` })) : ''),
-        reset);
-      reset.disabled = m.spent === 0;
-      // Art 2026-12-02: each branch has its colour (--branch): head bar, line through the nodes, borders.
-      body.replaceChildren(...m.branches.map((br) => el('div', { class: `cmd-col cmd-${br.id}`, style: `--branch:${THEME.branch[br.id]}` },
-        el('div', { class: 'cmd-col-head' }, iconCanvas(br.icon, 32),
-          el('span', { class: 'cmd-col-name' }, el('b', {}, br.name),
-            el('span', { class: 'cmd-col-tp' },
-              el('span', { class: 'cmd-bar br', 'aria-hidden': 'true' }, el('i', { style: `width:${Math.round((br.spent / br.max) * 100)}%` })),
-              `${br.spent} / ${br.max} TP`))),
-        ...br.nodes.map((n) => el('button', {
-          class: `cmd-node ${n.state}`,
-          'aria-label': `${n.name}, ${n.cost} TP, ${n.state === 'on' ? t('gewählt') : n.state === 'open' ? t('wählbar') : t('gesperrt')}`,
-          onclick: () => {
-            if (n.state === 'on' || n.state === 'open') { handlers.onTalent(n.id); render(n.state === 'on' ? t('„{name}“ zurückgegeben.', { name: n.name }) : t('„{name}“ gewählt.', { name: n.name })); }
-            else render(n.need);
-          },
-        },
-        el('span', { class: 'cmd-mark', 'aria-hidden': 'true' }, nodeMark(n.state) === 'lock' ? lockIcon() : nodeMark(n.state) === 'tick' ? '✓' : ''),
-        el('span', { class: 'cmd-txt' },
-          el('b', {}, n.name, el('small', {}, ` · ${n.cost} TP`)),
-          el('span', { class: 'cmd-desc' }, n.desc),
-          n.delta ? el('span', { class: 'cmd-delta' }, `${n.delta.label}: `, el('b', {}, n.delta.text)) : ''))))));
-      note.textContent = msg || (handlers.matchRunning() ? t('Die laufende Partie behält ihre Talente. Neue Talente gelten ab der nächsten Partie.') : t('Tippe auf ein Talent, um es zu wählen oder zurückzugeben.'));
-    }
-    openModal(
-      el('h2', {}, t('Kommandant')),
-      el('p', { class: 'muted' }, t('Jeder Stern der Kampagne gibt 1 Talentpunkt (TP). Ein Talent braucht das Talent darüber. Neu verteilen kostet nichts.')),
-      head, body, note,
-      el('div', { class: 'end-buttons' }, el('button', { class: 'btn', onclick: back }, t('Zurück'))),
-    );
-    panelClass('cmd');
-    render();
   }
 
   /**
@@ -3058,7 +2993,7 @@ export function createUI(root, handlers) {
       el('i', { class: 'spark', style: `--a:${Math.round((360 * i) / E.sparks + 15)}deg;animation-delay:${(r.delay + E.pop * 0.6).toFixed(2)}s` })) : [])),
     el('span', { class: 'cap' }, caption[r.key]),
     r.fresh ? el('b', { class: 'star-new' }, t('neu')) : '');
-    const rewards = S ? victoryRewards(S.total - S.prev, opts.unlocked ?? [], opts.next?.name ?? null) : null;
+    const rewards = S ? victoryRewards(opts.unlocked ?? [], opts.next?.name ?? null) : null;
     const later = (node) => { node.classList.add('later'); return node; };
     // Säule 6: a guest map of the daily order (not unlocked yet) – the stars count for the daily result only.
     const sum = S?.guest ? t('Gastkarte: {n} von 3 Sternen, sie zählen nur für den Tagesbefehl.', { n: S.total }) : S ? (S.total > S.prev ? t('Sterne auf dieser Karte: {a} → {b}', { a: S.prev, b: S.total }) : S.total >= 3 ? t('Alle Sterne geholt.') : t('Sterne auf dieser Karte: {n} von 3', { n: S.total })) : '';
@@ -3079,9 +3014,7 @@ export function createUI(root, handlers) {
           opts.score.isNew ? el('span', { class: 'rec-stamp', style: `--d:${st.after.toFixed(2)}s` }, t('★ Neuer Rekord'),
             el('small', {}, t('vorher {n}', { n: fmt(opts.score.best) })))
             : opts.score.best !== null ? el('span', { class: 'factor' }, ` · ${t('Rekord {n}', { n: fmt(opts.score.best) })}`) : '') : ''),
-      st.slots.length ? el('div', { class: 'stage-stars' }, el('div', { class: 'slots' }, ...st.slots.map(slot)),
-        // QA 2026-12-03 (Rostfluss): new talent points are a button – spend them before the next map.
-        rewards?.tp ? el('button', { class: 'btn tp-gain', onclick: () => { modalLocked = false; openCommander(() => openEnd(m, opts)); } }, rewards.tp.label) : '') : '');
+      st.slots.length ? el('div', { class: 'stage-stars' }, el('div', { class: 'slots' }, ...st.slots.map(slot))) : '');
     // Below the stage: the reason of a tapped star, record, maps set free and the step to Normal (fade in with the report).
     const extras = [
       // A map the button „Weiter“ already names gets no own sign.
@@ -3371,7 +3304,7 @@ export function createUI(root, handlers) {
       shiftChipTimer = setTimeout(() => shiftChip.classList.remove('show'), CONFIG.anim.shift.chip * 1000);
     },
     setGoal(m) {
-      const key = JSON.stringify([m.done, m.running, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.talents, m.record, m.shift?.label]);
+      const key = JSON.stringify([m.done, m.running, m.total, m.endless, m.marks, m.livesState, m.challenge?.broken, m.segments.map((g) => g.state[0]), m.record, m.shift?.label]);
       goal = m;
       if (key === goalKey) return m;
       goalKey = key;
@@ -3391,10 +3324,8 @@ export function createUI(root, handlers) {
       if (m.record) goalStars.replaceChildren(el('span', { class: `goal-rec${m.record.beaten ? ' new' : ''}` }, m.record.text));
       else goalStars.replaceChildren(el('i', { class: m.marks.win ? 'on' : '' }, '★'), el('i', { class: lifeCls }, '★'),
         el('i', { class: `ch${m.marks.challenge || !ch ? ' on' : ''}${ch?.broken ? ' x' : ''}` }, '★'));
-      goalCmd.classList.toggle('hidden', !m.talents);
-      if (m.talents) goalCmd.replaceChildren(iconCanvas(m.talents.icon, 16), el('b', {}, String(m.talents.count)), el('span', {}, m.talents.count === 1 ? t('Talent') : t('Talente')));
       goalBtn.setAttribute('aria-label', m.record ? t('Endlos, Welle {n}, {record}', { n: m.wave, record: m.record.text })
-        : `${t('Welle {n} von {total}, {stars} Sterne', { n: m.done, total: m.total, stars: m.stars })}${m.livesState === 'risk' ? t(', Leben-Stern in Gefahr') : ''}${m.talents ? t(', {n} Talente', { n: m.talents.count }) : ''}`);
+        : `${t('Welle {n} von {total}, {stars} Sterne', { n: m.done, total: m.total, stars: m.stars })}${m.livesState === 'risk' ? t(', Leben-Stern in Gefahr') : ''}`);
       return m;
     },
     setFp(fp, canResearch, urge = false) {
@@ -3443,7 +3374,7 @@ export function createUI(root, handlers) {
     },
     /** limits: QA 2026-12-01, challenge limits per build card { type: { value, n, full } } (buildLimit) or null. */
     setTool(tool, gold, unlocked, available = null, balance = null, limits = null, prices = null) {
-      // v1.1: talents may change prices for this match – the bar shows the match's price.
+      // v1.1: kits and modifiers may change prices for this match – the bar shows the match's price.
       if (prices !== lastPrices) {
         lastPrices = prices;
         for (const [type, btn] of buildButtons) {
