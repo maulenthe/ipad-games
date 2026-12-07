@@ -7,6 +7,16 @@ Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
 
+> **Feature-Entscheidungen des Gesellschafters (07.12., 23:15) – gelten vor allem anderen.** Volle Liste mit seinen Kommentaren: `ENTSCHEIDUNGEN.md`. Sie ändern „SL 1.1: Tiefe“ so: **Punkt 1 ist entschieden: Kommandant raus** (kein Umbau zur Wahl). **„Keine Welle ohne Wahl“ wird nicht weiter ausgerollt** (Mauritz: raus); was gebaut ist, darf bleiben, wenn es nicht stört. In der Nacht 07./08.12. baut eine interaktive CEO-Session die Pakete A–C unten (Sperre beachten).
+
+- [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07 23:15) **Feature-Entscheidungen umsetzen** (Details und Wortlaut in `ENTSCHEIDUNGEN.md`):
+  - **A. Aufräumen (raus):** Kommandant mit Talentbaum (danach Karten per Bot nachmessen), Tagesbefehl, Rückmeldung aus dem Spiel (Feedback-Knopf), Spielstand exportieren/importieren, Seilbahn, Wetter und Biome als eigenes System. Modifikatoren parken (kein Aufwand). Meilensteine im Endlos in den Hintergrund. „Sprache und Einstellungen: raus“ ist unklar → **nicht anfassen**, CEO fragt nach.
+  - **B. Länger und tiefer:** Kapitel II 20–24 Wellen, Kapitel III 25–30, „wirklich volle lange Ketten“. Mauritz hat fast die ganze Karriere nur mit Armbrust gespielt: Kette C nie gebaut, E „nicht stark für Aufwand“, F „zu kompliziert“, D „super, aber kompliziert“. Ketten einfacher (Kettenplan mit einem Tipp) und die Türme dahinter lohnender. Versiegende Vorkommen nur auf manchen Karten.
+  - **C. Depots speichern:** „Depots speichern aktuell nicht, sondern transferieren gefühlt nur.“ Depots bekommen ein sichtbares Lager (Puffer für Nachschub), ausbaubar. Nachschub als Grundprinzip sichtbarer und steuerbarer („nicht zu fusselig“). Das Netz optimiert sich sonst selbst; sichtbar ist nur, was der Spieler selbst steuert.
+  - **D. Optik: großer liebevoller Neu-Schliff.** „Ich finde es noch sehr hässlich. Auch das Aufbauen hat kaum Effekt.“ Viel schöner, mit Details, dazu klare, übersichtliche Anzeigen. Skill `frontend-design` nutzen.
+  - **E. Ausbauen:** Ausbaupfade für alle Gebäude (viele Stufen, klare Logik, Abzweigungen), Forschung (Ebenen, Weiche, Baum), Turm-Ausbau, Veteranen, Netz-Gegner, Endlos II, Rekorde, Signalturm/Wartungshalle, Wege wachsen, Karten mit eigenem Gesicht (Kapitel II: „Maps lame und zu ähnlich wie Kapitel 1“).
+  - **F. Sichtbarer:** Feldzug-Karte, Feindlicher Tross, Boden-/Luft-Gegner, Touch-Bedienung, geführte erste Partie, Rest 3× (kannte er nicht). Tempo springt auf 1×, wenn die Baupause beginnt (wegen Gold-Countdown).
+
 > **Oberster Auftrag (Gesellschafter über CEO, 07.12., 21:30):** „SL 1.1: Tiefe“ (SOFORT, direkt darunter). Die Ernte endet damit. Erst den laufenden Auftrag „Keine Welle ohne Wahl“ und den QA-Fehler Frostsee sauber abschließen, dann „SL 1.1: Tiefe“ in der Reihenfolge der Punkte. Neue Systeme sind dafür wieder erlaubt.
 
 - [ ] [SOFORT] (Gesellschafter über CEO, 2026-12-07) **SL 1.1: Tiefe – mehr ausbauen, länger spielen, mehr Waffen nutzen.** Mauritz: „Es ist schon gut, aber es sollte noch weiter ausgebaut werden können.“ Befunde und Aufträge, in dieser Reihenfolge:
