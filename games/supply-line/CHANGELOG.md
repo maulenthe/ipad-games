@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.219.2 – 2026-12-07 · Hauptmenü und Kampagne aufgeräumt
+- **Hauptmenü nach einer Partie:** „Letzte Partie“ ist kein großer Knopf mehr. Eine kleine Zeile unter „Nächste Karte“ nennt das Ergebnis („Letzte Partie · Niederlage · Hafenfestung · Welle 3/15 ›“). Tippen öffnet sie wie bisher.
+- **Feedback an einer Stelle:** Der Knopf steht im Hauptmenü und im Menü ☰, nicht noch einmal in den Einstellungen.
+- **Kampagne, Karten-Zeile:** „Sieg: 1.420–1.800 Punkte“ steht unter dem Text der Karte, nicht mehr allein rechts. Der Rekord ist grau und kleiner.
+- **Lieferung und Erschwernisse ganz lesbar:** Statt „Lieferung: Schmel…“ bricht der Knopf in zwei Zeilen um.
+- **Lieferpfeil frei:** Kommt eine Lieferung von unten (z. B. Rostfluss → Eisenkessel), steht die Pfeilspitze unter Name und Sternen der Karte. Vorher lag sie auf dem Namen und war verdeckt.
+- **Endfenster ohne Schild am Rand:** Das Schild „Durchbruch: …“ am Tor wartet, solange das Endfenster offen ist. Mit „Karte ansehen“ steht es wieder am Tor.
+
 ## v0.219.1 – 2026-12-07 · Das Endfenster zeigt alles
 - **„Hergestellt“ zeigt alle Güter:** Bisher standen nur die 4 häufigsten da. Auf der Salzküste fehlten Salz und Säure. Jetzt stehen bis zu 8 Güter da.
 - **Stern-Beschriftung lesbar:** „Sieg“, „Leben“ und „Herausforderung“ stehen auf einem dunklen Schild, 12 px statt 11 px. Ein verfehlter Stern ist blass, nicht mehr durchgestrichen.

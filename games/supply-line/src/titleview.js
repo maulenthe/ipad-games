@@ -19,7 +19,6 @@ export function titleButtons(m) {
   if (m.cont) out.push({ id: 'cont', label: B.cont, sub: m.cont, primary: true });
   else if (m.fresh) out.push({ id: 'next', label: B.play, sub: fill(M.playLine, { map: m.next.name, diff: m.diffName }), primary: true });
   else out.push({ id: 'next', label: m.again ? B.again : m.first ? B.play : B.next, sub: m.diffName ? `${m.next.name} · ${m.diffName}` : m.next.name, primary: true });
-  if (m.last) out.push({ id: 'last', label: B.last, sub: m.last });
   // QA 2026-12-04: stars of another level carry its name („2 von 15 Sternen · Leicht“).
   if (!m.fresh) out.push({ id: 'campaign', label: B.campaign, sub: fill(M.starsLine, m.stars) + (m.stars.level ? ` · ${m.stars.level}` : ''), star: true });
   if (t.points > 0) out.push({
@@ -29,4 +28,13 @@ export function titleButtons(m) {
     tone: t.free > 0 ? 'free' : '',
   });
   return out.map((b) => ({ primary: false, star: false, tone: '', ...b }));
+}
+
+/**
+ * POLISH 4 (QA 03.12., Hauptmenü nach einer Niederlage): the finished match is no big button any more, it is one small
+ * text line under the main button („Letzte Partie ansehen · Niederlage · Rostfluss · Welle 3/15 ›“). null = none.
+ */
+export function titleLastLine(m) {
+  // A long line wraps only between the parts („Welle 3/15“ stays together).
+  return m.last ? { label: CONFIG.menu.buttons.last, sub: m.last.split(' · ').map((p) => p.replace(/ /g, '\u00a0')).join(' · ') } : null;
 }

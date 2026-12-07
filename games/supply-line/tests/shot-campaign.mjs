@@ -32,10 +32,27 @@ try {
     b?.click();
   });
   await page.waitForTimeout(1500);
+  // PICK=<mapId>: tap this map in the net first (POLISH 4: the delivery arrow, the points line of its card).
+  if (process.env.PICK) { await page.evaluate((id) => document.querySelector(`.camp-net [data-map="${id}"], .camp-net button[data-id="${id}"]`)?.click(), process.env.PICK); await page.waitForTimeout(900); }
   const size = await page.evaluate(() => {
     const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return `${Math.round(b.width)}×${Math.round(b.height)}`; };
     return { net: r('.camp-net'), bar: r('.camp-bar'), head: r('.camp-head') };
   });
+  // CHIPS=1 (POLISH 4): tap every map and list chips or card lines that are cut.
+  if (process.env.CHIPS) {
+    const cut = await page.evaluate(async () => {
+      const bad = [];
+      for (const b of document.querySelectorAll('.camp-net .net-node')) {
+        b.click();
+        await new Promise((r) => setTimeout(r, 60));
+        for (const e of document.querySelectorAll('.camp-bar .modifier-choice:not(.hidden), .camp-bar .rec, .camp-bar .card-title')) {
+          if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) bad.push(`${b.dataset.map}: ${e.textContent.trim()}`);
+        }
+      }
+      return bad;
+    });
+    console.log(cut.length ? `cut: ${cut.join(' | ')}` : 'cut: none');
+  }
   await page.screenshot({ path: out });
   console.log(`net ${size.net}, bar ${size.bar}, head ${size.head}, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 } finally {

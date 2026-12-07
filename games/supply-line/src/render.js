@@ -3266,7 +3266,7 @@ export function createRenderer(canvas) {
       applyCamera(ctx, cam, dpr);
     }
     probeLayer(L?.marks); // layer 12: slope flash of the learning card
-    drawBreach(state, view.breach, T, now);
+    drawBreach(state, view.breach, T, now, view.breachPlate !== false);
     drawDryMarks(state, view.dry, T, now);
     drawSoonMarks(state, view.soon, T);
     drawLabels(T, cam, view.avoid);
@@ -3564,7 +3564,7 @@ export function createRenderer(canvas) {
    * the last stretch without a tower in reach as a red dashed line, towers without ammo with a red ring,
    * and a pulsing red ring at the gate with the reason on a plate.
    */
-  function drawBreach(state, br, T, now) {
+  function drawBreach(state, br, T, now, plate = true) {
     if (!br) return;
     const pulse = 0.5 + 0.5 * Math.sin(now * 3);
     ctx.save();
@@ -3610,7 +3610,9 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(gx, gy, T * (0.9 + 0.5 * pulse), 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.arc(gx, gy, T * 0.8, 0, Math.PI * 2); ctx.stroke();
-    breachPlate(state, br, gx, gy, T);
+    // POLISH 4 (QA 05.12.): no plate while the end window is open – it cut the window's top edge, and the window
+    // already names the reason. „Karte ansehen“ closes the window and the plate is back at the gate.
+    if (plate) breachPlate(state, br, gx, gy, T);
     ctx.restore();
   }
 

@@ -61,3 +61,22 @@ test('U10: the main menu has no difficulty switch and no guide button; the guide
   const settings = ui.slice(ui.indexOf('function openSettings('), ui.indexOf('// --- Main menu'));
   assert.match(settings, /openHelp\(/);
 });
+
+test('POLISH 4: a finished match is one small text line under the main button, not a big button', async () => {
+  const { titleLastLine } = await import('../src/titleview.js');
+  const b = titleButtons({ ...base, last: 'Niederlage · Hafenfestung · Welle 3/15', talents: { points: 2, spent: 0, free: 2 } });
+  assert.ok(!b.some((x) => x.id === 'last'));
+  const line = titleLastLine({ last: 'Niederlage · Hafenfestung · Welle 3/15' });
+  assert.equal(line.label, 'Letzte Partie');
+  assert.equal(line.sub, 'Niederlage · Hafenfestung · Welle 3/15', 'wraps only between the parts');
+  assert.equal(titleLastLine({ last: null }), null);
+});
+
+test('POLISH 4: Feedback sits once – main menu and ☰ menu, not again in the settings', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  const settings = ui.slice(ui.indexOf('function openSettings(back)'), ui.indexOf('// --- Main menu'));
+  assert.doesNotMatch(settings, /openFeedback/);
+  const title = ui.slice(ui.indexOf('function renderTitle()'), ui.indexOf('function openTitle()'));
+  assert.equal(title.match(/openFeedback/g).length, 1);
+});

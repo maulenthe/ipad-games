@@ -35,7 +35,7 @@ export const EN = {
       back: 'Back',
     },
     menu: {
-      buttons: { cont: 'Continue', play: 'Play', again: 'Play again', next: 'Next map', last: 'View last match', campaign: 'Campaign', commander: 'Commander' },
+      buttons: { cont: 'Continue', play: 'Play', again: 'Play again', next: 'Next map', last: 'Last match', campaign: 'Campaign', commander: 'Commander' },
       playLine: '{map} · {diff} · with tutorial',
       starsLine: '{got} of {max} stars',
       talentHint: 'Each star gives 1 talent point',

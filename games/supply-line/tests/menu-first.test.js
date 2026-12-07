@@ -10,11 +10,13 @@ test('the end screen never opens over the main menu', () => {
   assert.match(main, /isOver\(state\) && !endShown && !ui\.isModalOpen\(\) && !ui\.isTitleOpen\(\)/);
 });
 
-test('the main menu offers the finished match as a button', async () => {
+test('the main menu offers the finished match (POLISH 4: as a small line under the main button)', async () => {
   assert.match(main, /last: isOver\(state\) \?/);
-  const { titleButtons } = await import('../src/titleview.js');
+  const { titleButtons, titleLastLine } = await import('../src/titleview.js');
   const m = { cont: null, last: 'Sieg · Kohlental', next: { name: 'Kohlental' }, stars: { got: 0, max: 15 }, talents: { points: 0, spent: 0, free: 0 } };
-  assert.deepEqual(titleButtons(m).map((b) => b.id), ['next', 'last', 'campaign']); // Erstspieler-Pass: commander from the first star on
+  assert.deepEqual(titleButtons(m).map((b) => b.id), ['next', 'campaign']); // Erstspieler-Pass: commander from the first star on
+  assert.equal(titleLastLine(m).sub, 'Sieg · Kohlental');
+  assert.match(ui, /class: 'title-last', onclick: titleAction\.last/);
   assert.match(ui, /last: \(\) => handlers\.onLastMatch\(\)/);
   assert.match(main, /onLastMatch\(\) \{\s*closeTitle\(\);\s*if \(endShown\) openEndScreen\(\);/);
 });

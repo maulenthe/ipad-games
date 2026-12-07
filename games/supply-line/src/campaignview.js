@@ -161,6 +161,29 @@ export function nameBox(n, tw) {
   return { x0: n.x - tw / 2 - 3, y0: n.y + N.dy - N.size + 1, x1: n.x + tw / 2 + 3, y1: n.y + N.starDy + 4 };
 }
 
+/**
+ * POLISH 4 (QA 05.–06.12., Feldzug): distance from the target ring's centre to the arrow tip. A delivery that arrives
+ * from below would put its head on the name under the ring (and the name clip hid it): the head moves back along its
+ * line until head and base lie outside the name box. to = ring centre, (ux, uy) = direction of travel, gap = ring
+ * edge, size = head length, box = nameBox(to, …) or null.
+ */
+export function arrowGap(to, ux, uy, gap, size, box) {
+  if (!box) return gap;
+  // the ray from the centre backwards (−u) against the box: entry and exit distance (slab method)
+  let tIn = 0;
+  let tOut = Infinity;
+  for (const [o, d, lo, hi] of [[to.x, -ux, box.x0, box.x1], [to.y, -uy, box.y0, box.y1]]) {
+    if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return gap; continue; }
+    const a = (lo - o) / d;
+    const b = (hi - o) / d;
+    tIn = Math.max(tIn, Math.min(a, b));
+    tOut = Math.min(tOut, Math.max(a, b));
+  }
+  if (tIn > tOut || tOut < gap) return gap; // the line misses the name
+  if (gap + size < tIn) return gap; // the whole head stands before the name
+  return Math.ceil(tOut) + 2;
+}
+
 // ---------- drawing ----------
 
 const pictures = new Map(); // src -> Image (loaded) | null (loading or missing)
@@ -295,7 +318,7 @@ function arrow(ctx, to, ux, uy, color, size, gap, alpha = 1) {
 }
 
 /** One line in its state; grow = share of a new track drawn from `growFrom` (1 = whole). */
-function drawLine(ctx, l, p, q, w, gap, grow, growFrom) {
+function drawLine(ctx, l, p, q, w, gap, grow, growFrom, boxes) {
   const v = V();
   const color = l.toPick ? supplyColor(l.toPick) : null;
   const bandA = l.chosen ? v.band.a : v.band.offerA;
@@ -329,7 +352,10 @@ function drawLine(ctx, l, p, q, w, gap, grow, growFrom) {
     const to = l.toPick === l.a ? q : p;
     const from = l.toPick === l.a ? p : q;
     const d = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-    arrow(ctx, to, (to.x - from.x) / d, (to.y - from.y) / d, color, v.arrow, gap - 1, l.chosen ? 1 : v.band.offerA + 0.2);
+    const ux = (to.x - from.x) / d;
+    const uy = (to.y - from.y) / d;
+    const tip = arrowGap(to, ux, uy, gap - 1, v.arrow, boxes?.get(to.id) ?? null);
+    arrow(ctx, to, ux, uy, color, v.arrow, tip, l.chosen ? 1 : v.band.offerA + 0.2);
   }
 }
 
@@ -424,9 +450,11 @@ function drawBoard(ctx, w, h, model, g, redraw) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, w, h);
+  const boxes = new Map();
   for (const n of nodes) {
     ctx.font = font(n.id === model.pick ? v.name.pickedSize : v.name.size);
     const b = nameBox(n, ctx.measureText(model.names?.[n.id] ?? n.id).width);
+    boxes.set(n.id, b);
     ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
   }
   ctx.clip('evenodd');
@@ -435,7 +463,7 @@ function drawBoard(ctx, w, h, model, g, redraw) {
     const p = at[l.a];
     const q = at[l.b];
     if (!p || !q) continue;
-    drawLine(ctx, l, p, q, w, gap, model.grow?.has(l.key) ? g : 1, model.grow?.get(l.key));
+    drawLine(ctx, l, p, q, w, gap, model.grow?.has(l.key) ? g : 1, model.grow?.get(l.key), boxes);
   }
   ctx.restore();
   for (const n of nodes) drawRing(ctx, n, model);

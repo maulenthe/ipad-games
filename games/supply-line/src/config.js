@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.219.1',
+  version: '0.219.2',
 };
 
 export const CONFIG = {
@@ -1361,7 +1361,7 @@ export const CONFIG = {
       play: 'Spielen', // Erstspieler-Pass 2026-12-03: the one button of a newcomer (first match with the tutorial)
       again: 'Nochmal spielen', // the map of the last match, not won yet (QA 2026-12-03)
       next: 'Nächste Karte',
-      last: 'Letzte Partie ansehen',
+      last: 'Letzte Partie', // POLISH 4: a small text line under the main button (titleLastLine)
       campaign: 'Kampagne',
       commander: 'Kommandant',
     },

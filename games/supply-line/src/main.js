@@ -569,7 +569,8 @@ function titleModel() {
     contMap: running ? state.mapId : null, // ART H2.5: the plan of the running map in „Weiterspielen“
     stageMap: running ? state.mapId : next, // ART H2.5: the menu shows the picture of this map's chapter
     // QA 2026-11-30: a finished match waits behind this button, never as a window over the menu.
-    last: isOver(state) ? `${lastResult()} · ${mapName(state.mapId)} · ${wave} · ${level(state.difficulty).name}` : null,
+    // POLISH 4: one short line – the difficulty only when it differs from the one of the main button.
+    last: isOver(state) ? `${lastResult()} · ${mapName(state.mapId)} · ${wave}${state.difficulty !== l.id ? ` · ${level(state.difficulty).name}` : ''}` : null,
     next: { id: next, name: mapName(next) },
     again: state.phase === 'lost' && next === state.mapId, // QA 2026-12-03: after a defeat the same map is no „next map“
     first: !Object.keys(meta.stars ?? {}).length, // Erstspieler-Pass: „Spielen“ until the first victory – there is no „next“ map yet
@@ -3145,7 +3146,7 @@ const loop = createLoop({
       const now = performance.now() / 1000;
       frameNow = now;
       probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
-      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), breachPlate: !ui.isModalOpen(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },

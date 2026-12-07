@@ -33,7 +33,7 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/games/supply-line/?lang=${lang}`);
   await page.waitForFunction(() => !!window.__game);
   await page.evaluate(() => {
-    const b = [...document.querySelectorAll('button')].find((x) => /Weiterspielen|Continue|Partie ansehen|last match/i.test(x.textContent));
+    const b = [...document.querySelectorAll('button')].find((x) => /Weiterspielen|Continue|Letzte Partie|Last match/i.test(x.textContent));
     b?.click();
   });
   await page.waitForSelector('.panel.end', { timeout: 5000 }).catch(async (e) => { console.log(await page.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.textContent.trim()).filter(Boolean).join(' | '))); throw e; });

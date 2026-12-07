@@ -18,7 +18,7 @@ import { drawCampaignNet, netNodes, linkLooks, newTracks, chapterOf, supplyTags,
 import { nodeMark, tpHead } from './commander.js';
 import { previewRow, previewVerdict, coverGoldText, coverStep, coverSeconds } from './wavebar.js';
 import { techNodeView, reqView } from './techview.js';
-import { titleButtons } from './titleview.js';
+import { titleButtons, titleLastLine } from './titleview.js';
 import { endStage } from './endstage.js';
 import { signShapes, shiftName } from './shiftview.js';
 import { t, LOCALE, low } from './i18n.js';
@@ -2091,7 +2091,7 @@ export function createUI(root, handlers) {
       el('p', { class: 'ctl-label set-head' }, m.save.head),
       el('div', { class: 'title-row' }, ...m.save.buttons.map((b) => el('button', { class: 'btn', onclick: save[b.id] }, b.label))),
       el('button', { class: 'btn wide', onclick: () => openHelp(() => openSettings(back)) }, t('Anleitung zeigen')),
-      el('button', { class: 'btn wide', onclick: () => openFeedback(() => openSettings(back)) }, t('Feedback')),
+      // POLISH 4 (QA 03.12.): Feedback sits once – in the main menu and in the ☰ menu, not again in the settings.
       el('button', { class: 'btn wide set-back', onclick: back }, m.back),
     );
   }
@@ -2197,6 +2197,7 @@ export function createUI(root, handlers) {
       campaign: () => openCampaign(() => closeModal()),
       commander: () => openCommander(() => { closeModal(); renderTitle(); }),
     };
+    const lastLine = titleLastLine(m);
     setStage(m.stageMap);
     title.replaceChildren(stage, stageShade, el('div', { class: 'title-col' },
       el('div', { class: 'title-head' }, mark, emblem,
@@ -2206,7 +2207,8 @@ export function createUI(root, handlers) {
         class: `title-btn${b.primary ? ' primary' : ''}${b.tone ? ` has-${b.tone}` : ''}${b.id === 'cont' && m.contMap ? ' has-plan' : ''}`,
         onclick: () => titleAction[b.id](),
       }, ...(b.id === 'cont' && m.contMap ? [contPlan(m.contMap)] : []),
-      el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))),
+      el('b', {}, b.label), el('span', {}, b.star ? el('i', { class: 'title-star' }, '★ ') : '', b.sub))).flatMap((btn, i) => (i === 0 && lastLine
+        ? [btn, el('button', { class: 'title-last', onclick: titleAction.last }, el('b', {}, lastLine.label), ` · ${lastLine.sub} ›`)] : [btn])),
       !m.fresh ? el('button', { class: 'title-btn', onclick: openDaily }, el('b', {}, t('Tagesbefehl')), el('span', {}, t('Jeden Tag eine neue Herausforderung'))) : '',
       // UX-Pass U10: the difficulty is chosen in the campaign only; the guide sits in the settings.
       el('div', { class: 'title-row' },
@@ -2414,9 +2416,10 @@ export function createUI(root, handlers) {
         const cm = c.m;
         if (!cm.unlocked) { c.info.replaceChildren(lockIcon(), t('Gesperrt: Gewinne zuerst {map}.', { map: cm.lockedBy })); continue; }
         const p = scorePreview(cm.waves, l.lives, [...selected]);
-        const parts = [t('Sieg: {a}–{b} Punkte', { a: fmt(p.win), b: fmt(p.max) })];
-        if (cm.records[diff]) parts.push(t('Rekord: {n} Punkte ({rec})', { n: fmt(cm.points[diff] ?? 0), rec: cm.records[diff] }));
-        c.info.replaceChildren(parts.join(' · '));
+        // POLISH 4 (QA 05.–06.12.): the line stands under the map text; the record in grey, smaller.
+        const parts = [el('span', { class: 'rec-win' }, t('Sieg: {a}–{b} Punkte', { a: fmt(p.win), b: fmt(p.max) }))];
+        if (cm.records[diff]) parts.push(el('span', { class: 'rec-best' }, t('Rekord: {n} Punkte ({rec})', { n: fmt(cm.points[diff] ?? 0), rec: cm.records[diff] })));
+        c.info.replaceChildren(...parts);
       }
       start.disabled = !m.unlocked;
       const offers = m.unlocked ? handlers.supplyOffers(pick) : [];

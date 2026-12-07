@@ -14,9 +14,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 06.12.) **★-Frage (Frostsee W8):** zwei Zahlen für „ohne ★“ (2 ♥ bis W9 und Prognose 3 von 17 ♥); nach „★ geben“ fehlt die Bestätigung in ♥; der Knopf steht auch an der Schmelze ohne Wirkung. – Nach dem Ja zur Probe mit Art K1/K2 lösen.
 
 ### 4. Ende-Bühne, Feldzug, Endlos
-- [ ] (QA, 05.12.) **Ende-Bühne, Rest:** Marke „Durchbruch“ schneidet den oberen Fensterrand (Niederlage). – Marke ins Fenster rücken.
-- [ ] (QA, 03.12.) **Hauptmenü nach einer Niederlage:** großer Knopf „Letzte Partie ansehen“, „Feedback“ zweimal. – Kleine Textzeile; Feedback an einer Stelle.
-- [ ] (QA, 05.–06.12.) **Feldzug:** „Sieg: 1.720–2.100 Punkte“ allein rechts unter den Sternen; Lieferpfeil auf dem Namen „Eisenkessel“; Rekord-Zeile in Gold. – Zeile zum Karten-Text; Pfeil vom Namen weg; Rekord grau 13 px.
 - [ ] (QA, 06.12.) **Meilensteine:** Icon „Akkord“ ◒ unlesbar; Karten ungleich hoch. – Icon wie die Baubar-Icons; Text kürzer.
 - [ ] (QA, 06.12.) **Brücken-Weg setzt nur das erste Depot als Vorschau** (Eisgang W7). – Nach dem Bau die nächste Marke als Vorschau.
 
@@ -31,6 +28,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] Hauptmenü, Kampagne, Ende-Bühne (v0.219.2): „Letzte Partie“ als kleine Zeile unter dem Hauptknopf (`titleLastLine`), Feedback nicht mehr in den Einstellungen; Punkte-Zeile unter dem Kartentext, Rekord grau 13 px; Chips „Lieferung“/„Erschwernisse“ zweizeilig statt abgeschnitten (Prüfung `CHIPS=1 tests/shot-campaign.mjs`); Lieferpfeil von unten vor dem Namen (`arrowGap`); Durchbruch-Schild wartet, solange ein Fenster offen ist.
 - [x] Ende-Bühne und Endfenster (v0.219.1): Stern-Beschriftung auf dunklem Schild ohne Durchstrich, „Karte gewonnen (Normal)“, „Hergestellt“ bis 8 Güter (`CONFIG.stats.goodsMax`), Diagramm-Etiketten ohne Überlappung (`chartLabelGap`).
 - [x] Fachwörter, Telegramm-Grad, Endfenster-Zählung (v0.219.0): „Türme zu schwach“ statt „Feuerkraft fehlt“, „Munition knapp“ statt „Nachschub knapp“, „Talentpunkte“ statt „TP“ außerhalb des Kommandanten; „Karte … · Schwierigkeit Eisern“; Endfenster „Werkmeister: Sieg mit 2 ♥“ / „bis Welle 13“ (`dailyRankText`).
 - [x] Schilder auf Gegnern und Gebäuden (v0.218.9): Karten-Etiketten (Vorschläge, Depot-Vorschau, Lücke) als letzte Ebene, weg von Fenstern, HUD und Bildrand (`signfit.js` `fitRect`); Rand-Schilder und Alarm über Gegnern durchsichtig (`.thin`), Alarm auch über dem HQ; „Anmarsch“ und Stege nur bis Welle 2 oder mit Boss. Prüfung `tests/sign-cover.mjs`. Nicht mehr nachzustellen: Bau-Tipp über „South gate“ (`cardRects` mit `toolInfo` seit v0.155).
