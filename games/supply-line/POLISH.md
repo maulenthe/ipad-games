@@ -11,7 +11,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 03.12.) **Vorschau und Niederlage nennen verschiedene Ursachen** (Kohlental W10: „Zu wenig Bolzen“ / „zu wenig Feuerkraft“). Für den Gold-Plan gelöst (v0.213.0). – Rest: eine Funktion „Was fehlt?“ für beide.
 - [ ] (CEO, 03.12.) **Labor-Lernkarte kommt vor dem Bedarf** (Kohlental W2, die Vorschau rät erst ≈ W9 zum Ausbau). – Lernkarte später; Bot-Messung Kohlental nötig.
 - [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
-- [ ] (QA, 06.12.) **★-Frage (Frostsee W8):** zwei Zahlen für „ohne ★“ (2 ♥ bis W9 und Prognose 3 von 17 ♥); nach „★ geben“ fehlt die Bestätigung in ♥; der Knopf steht auch an der Schmelze ohne Wirkung. – Nach dem Ja zur Probe mit Art K1/K2 lösen.
+- [ ] (QA, 06.12.) **★-Frage (Frostsee W8):** zwei Zahlen für „ohne ★“ (2 ♥ bis W9 und Prognose 3 von 17 ♥); nach „★ geben“ fehlt die Bestätigung in ♥; der Knopf steht auch an der Schmelze ohne Wirkung. – Sichtbarkeit am Werk erledigt (Art K1/K2, v0.221.0); der Rest ist offen.
 
 ### 4. Ende-Bühne, Feldzug, Endlos
 - [ ] (QA, 06.12.) **Meilensteine:** Icon „Akkord“ ◒ unlesbar; Karten ungleich hoch. – Icon wie die Baubar-Icons; Text kürzer.

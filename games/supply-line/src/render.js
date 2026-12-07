@@ -8,6 +8,7 @@ import { createWeather } from './weatherview.js';
 import { createNetLight } from './netlight.js';
 import { createShiftLight } from './shiftview.js';
 import { drawRingNode, nodeLook, isRingNode } from './nodeview.js';
+import { noteFactoryStates, drawPrioState, drawPrioRide, drawFrost, frostOf } from './factorystate.js';
 import { drawHall, hallFeature, hallKind, chainsOf, drawChainDot, CHAIN_OF_TOWER, HALL_SPOTS, rawKind, drawRawPlate, liftL } from './hallview.js';
 import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
@@ -2295,6 +2296,7 @@ export function createRenderer(canvas) {
     frameNo++;
     drawSinking(T, now, time);
     const net = getNetwork(state);
+    noteFactoryStates(state, now); // ART K1: Vorrang switches, also of factories outside the view
     for (const b of state.buildings) {
       const d = def(b.type);
       const s = d.size * T;
@@ -2392,9 +2394,11 @@ export function createRenderer(canvas) {
 
       // Production steam, every few seconds
       if (b.working) {
-        const ph = (time * 0.5 + b.id * 0.37) % 1;
+        const frost = frostOf(state, b); // ART K2: a frozen hall puffs 2.5× as seldom, its smoke rises slowly
+        const ph = ((time * 0.5) / frost + b.id * 0.37) % 1;
+        const rise = frost > 1 ? THEME.factory.frost.smokeRise : 1;
         const [sx, sy] = hallKind(b.type) ? HALL_SPOTS.smoke : [0.24, 0.05]; // ART I1: halls smoke from the right chimney
-        puff(x + s * sx, y + s * (sy - ph * 0.3), s * (0.08 + ph * 0.08), 0.45 * (1 - ph));
+        puff(x + s * sx, y + s * (sy - ph * 0.3 * rise), s * (0.08 + ph * 0.08), 0.45 * (1 - ph));
       }
 
       if (d.tower) {
@@ -2433,12 +2437,10 @@ export function createRenderer(canvas) {
         bar(x + 6, by, s - 12, 4, out / d.outCap, b.status === 'outputFull' ? THEME.brass : THEME.steam);
       }
 
-      // Probe Werk-Vorrang (Frostsee): a factory with Vorrang shows the same ★ as a tower.
-      if (b.prio && !d.tower) {
-        ctx.fillStyle = THEME.gold;
-        ctx.font = `700 ${Math.round(s * 0.3)}px ${THEME.font}`;
-        ctx.textAlign = 'center';
-        ctx.fillText('★', x + 9, y + s * 0.3);
+      // ART K1/K2 (Werk-Vorrang, Frost): badge and frame of a factory with Vorrang, rime on a frozen hall.
+      if (!d.tower) {
+        drawFrost(ctx, state, b, x, y, s);
+        drawPrioState(ctx, b, x, y, s, T, zoomNow, now);
       }
 
       const mark = statusMark(b);
@@ -2499,6 +2501,7 @@ export function createRenderer(canvas) {
         dustRing(k.b, T, now);
       }
     }
+    drawPrioRide(ctx, T, now); // ART K1: the light dot of the last Vorrang switch
     drawBadges();
   }
 

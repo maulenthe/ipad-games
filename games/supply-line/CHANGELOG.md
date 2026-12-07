@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.221.0 – 2026-12-07 · Vorrang und Frost sieht man am Werk
+- **★ Vorrang am Gebäude (ART K1):** Ein Werk mit Vorrang trägt oben links ein großes Abzeichen (dunkle Scheibe, goldener Stern) und einen goldenen Rahmen. Vorher war es ein kleiner ★ an der Ecke, den man suchen musste. Beim Umschalten springt das Abzeichen kurz auf, und ein Lichtpunkt fährt vom Lieferanten (z. B. der Schmelze) zum Werk. Verliert ein Werk den Vorrang, schrumpft das Abzeichen weg.
+- **Frost an der Schmelze (ART K2, Frostsee):** Die Schmelze im Frost hat Reif auf den Dachzähnen, ein Schneeband am Fuß und drei Eiszapfen. Ihr Rauch kommt seltener und steht träge über dem Schornstein. So sieht man ohne Panel, welches Werk langsam ist.
+
 ## v0.220.1 – 2026-12-07 · Proben sind fest, Fingerzeig frei
 - **Drei Proben gehören jetzt fest zum Spiel:** Werk-Vorrang ★ im Frost (Frostsee), „Säure frisst Panzer“ (Salzküste) und die Sieg-Fahrt. Nach einem Sieg öffnet „Weiter“ immer den Feldzug mit der nächsten Karte; der Schalter dafür ist weg.
 - **Fingerzeig verdeckt nichts mehr:** Das Fenster „Ein Finger ziehen / Zwei Finger spreizen“ steht jetzt über der Reiter-Zeile der Bauleiste im freien Teil der Karte. Vorher lag es 8 s lang auf „Rohstoffe · Verarbeitung · Türme · Netz“.

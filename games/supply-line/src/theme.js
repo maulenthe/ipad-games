@@ -471,6 +471,17 @@ THEME.role = {
 };
 // ART I2 Kettenfarbe (Art 05.12.): one chain = one colour, from its good (B and D use a lighter substitute).
 // Measured CIELAB ΔE ≥ 20 to each other and to brass. Never on ways, carriers, nodes or the HQ.
+// ART K (Art 06.12.): factory states at the building (factorystate.js). Sizes in tiles, times in seconds.
+// prio (K1): badge Ø, star Ø, badge centre offset from the building centre, frame 2 px @ frameA with gap and radius,
+// pop 0.7 → 1.1 → 1.0 over `pop`, shrink over `shrink`, light dot Ø `dot` @ dotA over `ride` s, under minZoom only the frame.
+// frost (K2): rime caps (cap thick, from capFrom of the slope), snow band, 3 icicles (iceW × iceL at iceAt of the
+// body width), smoke rises at smokeRise × speed.
+THEME.factory = {
+  prio: { badge: 0.38, star: 0.24, at: -0.36, fill: '#161b18', gold: '#ffd36b', rimW: 1.5, frameW: 2, frameA: 0.55,
+    gap: 0.04, radius: 0.08, pop: 0.25, shrink: 0.2, popFrom: 0.7, popPeak: 1.1, dot: 0.16, dotA: 0.8, ride: 0.8, minZoom: 0.7 },
+  frost: { rime: '#dfe6ee', rimeA: 0.6, cap: 0.035, capFrom: 0.45, band: 0.05, bandA: 0.35, ice: '#c9d3dc', iceA: 0.55,
+    iceW: 0.05, iceL: 0.08, iceAt: [0.18, 0.42, 0.66], smokeRise: 0.6 },
+};
 THEME.chain = { A: '#d9b98a', B: '#b8bcc4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e' };
 // SLC-022 Feldzug-Karte, values from ART.md H2 (Art 05.12., 13:37) – the campaign is a model railway board.
 // node = ring box in px (THEME.role.node.r × node = ring radius); pad = room for the chapter title (top) and the map

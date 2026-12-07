@@ -10,7 +10,7 @@ import { recipeTime } from './sim/tech.js';
 import { waysOn } from './sim/ways.js';
 import { FACTORY_COLORS } from './way-theme.js';
 import { softPuff } from './fxview.js';
-import { biomeOf } from './theme.js';
+import { biomeOf, THEME } from './theme.js';
 import { HALL_SPOTS } from './hallview.js';
 
 const F = CONFIG.ways.factory;
@@ -65,16 +65,16 @@ export function puffAllowed(alive, seq) {
 
 // ---------- puffs (fixed pool, no allocation per frame) ----------
 const POOL = F.maxPuffs * 2;
-const puffs = Array.from({ length: POOL }, () => ({ live: false, x: 0, y: 0, t0: 0, id: 0 }));
+const puffs = Array.from({ length: POOL }, () => ({ live: false, x: 0, y: 0, t0: 0, id: 0, rise: 1 }));
 let alive = 0;
 let seenState = null;
 const lastMade = new Map(); // building id -> pieces made at the last frame
 const seq = new Map(); // building id -> pieces seen (for the every-second rule)
 
-function spawn(x, y, now, id) {
+function spawn(x, y, now, id, rise = 1) {
   for (const p of puffs) {
     if (p.live) continue;
-    p.live = true; p.x = x; p.y = y; p.t0 = now; p.id = id;
+    p.live = true; p.x = x; p.y = y; p.t0 = now; p.id = id; p.rise = rise;
     alive++;
     return;
   }
@@ -101,7 +101,9 @@ export function notePieces(state, T, now) {
     seq.set(b.id, k);
     if (!puffAllowed(alive, k)) continue;
     const s = def(b.type).size * T;
-    spawn(b.col * T + s * spot.smoke[0], b.row * T + s * spot.smoke[1], now, b.id);
+    // ART K2: a frozen hall's smoke stands lazily over its chimney (its pieces come 2.5× as seldom anyway)
+    const frost = (CONFIG.maps[state.mapId]?.slowRecipe?.[b.type] ?? 1) > 1;
+    spawn(b.col * T + s * spot.smoke[0], b.row * T + s * spot.smoke[1], now, b.id, frost ? THEME.factory.frost.smokeRise : 1);
     made++;
   }
   return made;
@@ -154,7 +156,7 @@ export function drawFactories(ctx, state, T, zoom, now) {
     if (f >= 1 || f < 0) { p.live = false; alive--; continue; }
     const r = T * (F.puffFrom + (F.puffTo - F.puffFrom) * f);
     // ART F1: soft edge (the sprite's visible core is smaller than its box, so the box is 1.4 × r)
-    softPuff(ctx, p.x + T * F.puffDrift * f, p.y - T * F.puffRise * f, r * 1.4, F.puffAlpha * (1 - f), smoke);
+    softPuff(ctx, p.x + T * F.puffDrift * f, p.y - T * F.puffRise * p.rise * f, r * 1.4, F.puffAlpha * (1 - f), smoke);
   }
   ctx.restore();
 }
