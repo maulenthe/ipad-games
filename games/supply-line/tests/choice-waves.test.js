@@ -50,7 +50,7 @@ test('the line names the danger in words first – the problem, not the answer (
   }
 });
 
-for (const [mapId, most] of [['bergpass', 2], ['salzkueste', 2], ['frostsee', 3], ['ausgeschoepft', 3]]) {
+for (const [mapId, most] of [['bergpass', 2], ['salzkueste', 2], ['frostsee', 3], ['ausgeschoepft', 3], ['vorposten', 3], ['hafenfestung', 2]]) {
   test(`${mapId}: from wave 6 at most ${most} waves in a row without a choice; ≤ 150 gold idle from wave 9`, (t) => {
     const { rows, end } = measure(mapId);
     assert.equal(end.phase, 'won');

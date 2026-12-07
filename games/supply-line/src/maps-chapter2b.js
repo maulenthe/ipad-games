@@ -111,9 +111,12 @@ export const CHAPTER_2B = {
         1, 2, 3, { wave: 4, add: [['flyer', 4, 1.2, 8]] }, 5, { wave: 6, add: [['beetle', 2, 2.4, 8]] },
         { wave: 7, add: [['saboteur', 3, 2.5, 4]] },
         // SL-052 probe „Sappeur“ from wave 10: it drills into the first depot near the path (sim/sapper.js).
-        { wave: 8, add: [['shield', 4, 1.6, 8]] }, { wave: 9, add: [['saboteur', 4, 2.2, 2]] }, { wave: 10, add: [['sapper', 2, 3, 6]] },
-        { wave: 11, add: [['saboteur', 5, 2, 6]] }, { wave: 12, add: [['sapper', 3, 2.6, 4]] }, { wave: 13, add: [['saboteur', 6, 1.8, 4]] },
-        { wave: 14, add: [['sapper', 3, 2.4, 6]] },
+        // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): beetles in W10, W12 and W14 (crossbows alone
+        // bounce off: tiers or mortars), then the boss wave asks for one more crossbow.
+        { wave: 8, add: [['shield', 4, 1.6, 8]] }, { wave: 9, add: [['saboteur', 4, 2.2, 2]] },
+        { wave: 10, add: [['sapper', 2, 3, 6], ['beetle', 4, 2, 6]] }, { wave: 11, add: [['saboteur', 5, 2, 6]] },
+        { wave: 12, add: [['sapper', 3, 2.6, 4], ['beetle', 4, 1.4, 6]] }, { wave: 13, add: [['saboteur', 6, 1.8, 4]] },
+        { wave: 14, add: [['sapper', 3, 2.4, 6], ['beetle', 10, 1.1, 6]] },
         { wave: 15, add: [['colossus', 2, 12, 22], ['saboteur', 4, 2, 10]] },
       ],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
@@ -202,9 +205,11 @@ export const CHAPTER_2B = {
       waves: [
         1, 2, 3, { wave: 4, add: [['flyer', 6, 1.2, 8], ['convoy', 1, 1, 0]] }, 5, { wave: 6, add: [['beetle', 3, 2.4, 8]] }, 7,
         { wave: 8, add: [['shield', 6, 1.6, 8], ['convoy', 1, 1, 0]] }, 9, { wave: 10, add: [['colossus', 1, 1, 20]] }, 11,
-        { wave: 12, add: [['convoy', 2, 3, 0]] },
-        { wave: 13, add: [['colossus', 1, 1, 24]] }, 14,
-        { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34]] },
+        // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs per front): a beetle column in W12 (one front:
+        // a tower there), a shield wall in W14 (mortars or tiers), beetles with the bosses in W15.
+        { wave: 12, add: [['convoy', 2, 3, 0], ['beetle', 12, 0.9, 4]] },
+        { wave: 13, add: [['colossus', 1, 1, 24]] }, { wave: 14, add: [['shield', 20, 0.5, 4]] },
+        { wave: 15, add: [['colossus', 2, 10, 20], ['leviathan', 1, 1, 34], ['beetle', 16, 0.7, 4]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],
       challenge: { kind: 'maxGateLeak', n: 2 },
