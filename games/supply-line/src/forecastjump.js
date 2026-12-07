@@ -19,11 +19,33 @@ export function forecastJump(prev, next) {
   const a = Math.max(0, prev.lives ?? 0);
   const b = Math.max(0, next.lives ?? 0);
   const saved = a - b;
-  if (!saved && prev.fatal === next.fatal) return null;
+  if (!saved && prev.fatal === next.fatal) return quietJump(prev, next);
   const level = saved > 0 || (prev.fatal && !next.fatal) ? 'up' : 'down';
   const text = saved > 0 ? `+${saved} ♥` : saved < 0 ? `−${-saved} ♥` : level === 'up' ? '+♥' : '−♥';
   const sub = level !== 'up' ? null : b === 0 ? HOLDS : prev.fatal && !next.fatal ? SAVED : null;
   return { saved, text, sub, level };
+}
+
+/**
+ * QA-Spaß 07.12. („Bauten, die nur Bolzen ändern, bekommen nie eine Antwort“): the lives stay the same – the pop names
+ * the size that changed, in grey (level 'info'). First the production of the good the wave needs most („Bolzen
+ * +60/min“), else the dry share („−6 % leer“). null when nothing measurable changed.
+ */
+export function quietJump(prev, next) {
+  const needs = next.needs ?? prev.needs ?? {};
+  const main = Object.keys(needs).reduce((m, g) => (m == null || needs[g] > needs[m] ? g : m), null);
+  if (main && prev.made?.[main] != null && next.made?.[main] != null) {
+    const d = next.made[main] - prev.made[main];
+    if (Math.abs(d) >= CONFIG.forecastJump.minMade) {
+      const good = CONFIG.goods[main]?.name ?? main;
+      return { saved: 0, text: d > 0 ? t('{good} +{n}/min', { good, n: d }) : t('{good} −{n}/min', { good, n: -d }), sub: null, level: 'info' };
+    }
+  }
+  const dry = (f) => (f.ok ? 0 : f.lost ?? null);
+  const p = dry(prev);
+  const n = dry(next);
+  if (p == null || n == null || Math.abs(p - n) < 1) return null;
+  return { saved: 0, text: n < p ? t('−{n} % leer', { n: p - n }) : t('+{n} % leer', { n: n - p }), sub: null, level: 'info' };
 }
 
 /** A pop at tile spot { x, y } (or null: only the preview badge) from real time `now` (seconds). */
@@ -52,7 +74,7 @@ export function drawJumpPop(ctx, pop, T, zoom, now) {
   const px = 1 / zoom;
   const x = pop.x * T;
   const y = (pop.y - J.lift - J.rise * (1 - (1 - p) ** 2)) * T;
-  const size = J.fontPx * px * (0.7 + 0.3 * pop0);
+  const size = J.fontPx * px * (0.7 + 0.3 * pop0) * (pop.level === 'info' ? J.infoScale : 1);
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.textAlign = 'center';
@@ -61,7 +83,7 @@ export function drawJumpPop(ctx, pop, T, zoom, now) {
   ctx.font = `800 ${Math.round(size)}px ${THEME.font}`;
   ctx.lineWidth = J.outlinePx * px;
   ctx.strokeStyle = THEME.fx.jumpOutline;
-  const color = pop.level === 'up' ? THEME.ok : THEME.danger;
+  const color = pop.level === 'up' ? THEME.ok : pop.level === 'info' ? THEME.muted : THEME.danger;
   ctx.fillStyle = color;
   ctx.strokeText(pop.text, x, y);
   ctx.fillText(pop.text, x, y);

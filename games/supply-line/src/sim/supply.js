@@ -102,6 +102,11 @@ function needOf(state, good, needs) {
  * makes, need: what the online towers use in a fight (measured: from the forecast, needs), withNew: need (tower)
  * or made (producer) with the planned building of type `type`. Returns null for buildings that feed no ammo.
  */
+/** QA-Spaß 07.12. („jeder Bau bekommt eine Antwort“): what the chain makes of `good` per minute (rounded). */
+export function madeOf(state, good) {
+  return Math.round(capacity(producers(state, null), good));
+}
+
 export function ammoBalance(state, type, needs = null) {
   const good = ammoGoodOf(type);
   if (!good) return null;

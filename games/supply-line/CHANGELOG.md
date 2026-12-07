@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.223.0 – 2026-12-07 · Jeder Bau bekommt eine Antwort
+- **Sägewerk, Werkstatt und Co. antworten:** Ändert ein Bau in der Bauphase keine ♥, steigt über dem Gebäude jetzt eine graue Zahl auf: was sich sonst ändert. Zuerst die Munition, die deine Kette macht („Bolzen +60/min“), sonst die Zeit, in der Türme leer stehen („−6 % leer“). Dieselbe Zahl steht kurz in der Wellen-Vorschau. Ändert sich ♥, bleibt es beim grünen „+5 ♥“.
+
 ## v0.222.6 – 2026-12-07 · Ein Bolzen-Rat nur, wenn er ♥ rettet
 - **Wellen-Vorschau:** Bevor die Vorschau „Zu wenig Bolzen: +3 Sägewerke“ sagt, rechnet sie den Bau in einem Probelauf nach. Rettet er kein ♥, sagt sie „Mehr Bolzen allein rettet kein ♥“ und nennt den nächsten Schritt: das Depot oder HQ, das zu langsam liefert, ein Depot nahe den Türmen, oder „Türme zu schwach“. Der Knopf führt zu diesem Schritt.
 - **Niederlage:** Das Endfenster nennt denselben Schritt wie die Vorschau vor der Welle, nicht wieder die Sägewerke.

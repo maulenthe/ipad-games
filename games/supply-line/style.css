@@ -1426,6 +1426,7 @@ textarea {
   padding: 0 6px; border-radius: 9px; animation: fjump-in .35s ease-out; }
 .preview .chip.supply .fjump.up { color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }
 .preview .chip.supply .fjump.down { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.preview .chip.supply .fjump.info { color: var(--muted); font-weight: 700; background: color-mix(in srgb, var(--muted) 14%, transparent); }
 @keyframes fjump-in { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 /* QA-Spaß 06.12. (Frostsee): „Luft-Welle: ★ Flakwerk?“ – the ★ question right under the head, in brass. */
 .preview .chip.supply.go.steer { border-top: none; padding-top: 2px; }

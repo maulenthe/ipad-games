@@ -8,7 +8,7 @@ import { step } from './state.js';
 import { startWave, waveCount } from './waves.js';
 import { supplyCheck } from './stats.js';
 import { def } from './network.js';
-import { ammoBalance } from './supply.js';
+import { ammoBalance, madeOf } from './supply.js';
 import { crossbowRoom, towerRoom } from './challenge.js';
 import { capOf } from './tech.js';
 import { getNetwork } from './network.js';
@@ -140,6 +140,9 @@ export function forecastResult(state, job) {
   // „I hold this wave“ only when the supply lasts AND no enemy reaches the gate. fatal: the match would end.
   const res = { ...c, forecast: true, lives: Math.max(0, state.lives - Math.max(0, job.s.lives)), fatal: job.s.lives <= 0, waveTime: job.s.waveTime ?? 0 };
   res.needs = fullNeeds(job);
+  // QA-Spaß 07.12.: what the chain makes of each good the wave needs – a factory build answers with „Bolzen +60/min“.
+  res.made = {};
+  for (const g in res.needs ?? {}) res.made[g] = madeOf(state, g);
   if (c.ok) return res;
   const worst = state.buildings.find((b) => b.id === c.id);
   const good = c.ammo ?? (worst ? def(worst.type).tower?.ammo : null);
