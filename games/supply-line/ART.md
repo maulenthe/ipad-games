@@ -5,8 +5,8 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 07.12., 06:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (K, L, M).** Die gebauten Kapitel B2–B6, C, D, E1–E3, F, H1–H4, I und J stehen in `ART_ARCHIV.md` bzw. sind gebaut (B6: v0.209–v0.211; Ziel ≤ 300 Zeilen, CSO 06.12.). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`).
-Nächster Lauf: Prüfung K (nach der Proben-Entscheidung 07.12., 08:45) und M1, sobald gebaut; sonst Kapitel N „Endlos-Basis bei Masse“ (60+ Gebäude, Ruhe im Zentrum).
+Stand 07.12., 13:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, N).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`).
+Nächster Lauf: Prüfung N, sobald gebaut (Eisenkessel Endlos W25, Übersicht); sonst Kapitel O „Erste Minute auf dem iPad“ (Start-Ansicht Kohlental bei 1366 × 1024: was sieht man vor dem ersten Tipp).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
@@ -89,59 +89,8 @@ Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzflä
 (Grenze 80 Flocken, 0,45); Sturm nur in Bosswellen: Schleier `#dfe6ee` @ 0,10 und 80 schnellere Flocken, endet mit der Welle.
 Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusätzlich. Einstellung „Wetter An | Aus“ (Standard An).
 ### Gebaute Kapitel (Text in `ART_ARCHIV.md`)
-B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · Audio und alter Tutorial-Ablauf.
+B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · Audio und alter Tutorial-Ablauf.
 Ein gebautes Kapitel gilt weiter. Ändert ein neues Kapitel hier eine Regel von dort, steht das im neuen Kapitel („ersetzt B2 …“).
-
-### K. Werk-Zustände: Vorrang und Frost (Art, 06.12., 07:40)
-
-Befund v0.190.1 (Frostsee W7, Zoom 1, `tests/shot-steer.mjs`; QA 06.12.): Der ★ für Werk-Vorrang ist ≈ 12 px an der Werk-Ecke, neben dem Güter-Zeichen – man sucht ihn. Die Schmelze im Frost braucht 2,5-mal so lange, sieht aber aus wie jede Schmelze; den Grund findet man nur im Panel.
-**Ziel:** Vorrang und Frost sind Zustände **am Gebäude**, lesbar ohne Panel. Gilt, sobald die Probe „Frost + Werk-Vorrang“ ein Ja hat. Werte in `THEME.factory.prio` und `THEME.factory.frost`.
-
-**K1 ★ Vorrang** (Ebene 7, über dem Gebäude):
-- **Abzeichen:** Scheibe Ø 0,38 Felder (≥ 18 px bei Zoom 1) `#161b18`, Rand 1,5 px `#ffd36b`, darin 5-zackiger Stern Ø 0,24 `#ffd36b`. Mitte bei (−0,36 | −0,36) ab Gebäudemitte (obere linke Ecke; oben rechts bleibt der Status-Chip aus I1). Der ★ steht für Vorrang wie der Knopf im Panel; an Türmen gibt es keinen ★ (D4).
-- **Rahmen:** 2 px `#ffd36b` @ 0,55 um den Hallenkörper, 0,04 Felder Abstand, Radius 0,08. Statisch.
-- **Umschalten:** Abzeichen und Rahmen Skala 0,7 → 1,1 → 1,0 (250 ms). Dazu ein Lichtpunkt Ø 0,16 `#ffd36b` @ 0,8, der einmal den Weg vom Lieferanten (z. B. Schmelze) zum Werk fährt (0,8 s, auf der Weg-Linie aus C1). Das Werk, das den Vorrang verliert: Abzeichen schrumpft in 200 ms weg, seine Kettenfarbe sinkt nach I2 auf @ 0,45, solange es wartet.
-- **Grenze:** kein Puls in Schleife; höchstens 1 Lichtpunkt gleichzeitig. Unter Zoom 0,7 nur der Rahmen.
-
-**K2 Frost an der Schmelze** (nur wo die Karte die Frost-Regel hat; Ebene 7, im Gebäude-Vorrender je Biom + Frost):
-- **Reif:** auf jedem der 3 Sheddach-Zähne oben eine Kappe 0,035 Felder `#dfe6ee` @ 0,6; an der Hallen-Unterkante ein Schneeband 0,05 `#dfe6ee` @ 0,35; an der Vorderkante 3 Eiszapfen (Dreiecke 0,05 breit, 0,08 lang, `#c9d3dc` @ 0,55).
-- **Takt:** Das „Licht im Takt“ (C3) läuft 2,5-mal langsamer (aus dem Rezept, nicht fest). Rauch: Abstand der Wölkchen × 2,5, Steiggeschwindigkeit × 0,6 – der Rauch steht träge über dem Schornstein. So sieht man „langsam“, ohne zu lesen.
-- **Grenze:** Reif ist statisch (keine Teilchen) und deckt höchstens 30 % einer Zahn-Fläche (die Kettenfarbe I2 bleibt lesbar).
-
-**Prüfung K:** Frostsee W8, Zoom 1: Ein Tester zeigt in < 1 s das Werk mit Vorrang und sagt ohne Panel, welche Schmelze im Frost steht.
-**Reihenfolge für den Lead:** K1 → K2. Ein Screenshot Frostsee W8.
-### B6. Wasser, Eis und Gletscher als Gelände (Art, 06.12., 19:37)
-
-Befund v0.208.0 (Rostfluss W9 Zoom 0,65; Gletscher W10 Zoom 0,8; Salzküste W12 Zoom 1): B5 hat die Felder weich gemacht, Wasser und Eis sind noch Kacheln. Der Rostfluss ist ein Kanal mit Lineal-Kanten. Der See auf dem Gletscher ist ein Rechteck mit hellem Rahmen. Der Gletscher (Karte 13, ohne Kapitel in der Art Bible gebaut) ist eine Hang-Tönung `#a9c4d6` @ 0,16 mit den waagrechten Hang-Strichen aus `slopeview.js`. Unter dem warmen Netzlicht wird er braungrau und liest sich wie ein Bretterboden, nicht wie Eis.
-**Leitsatz: „Ufer sind gewachsen, nicht geschnitten.“** Wie B5.1, aber umgekehrt: Das Land beißt weich ins Wasser. Werte in `THEME.shoreArt`. Alles im Gelände-Cache (Ebene 1), 0 Kosten pro Frame.
-
-**B6.1 Weiche Ufer** (alle Biome, Wasser und Eis; ersetzt das gerade Kiesband aus B2 und `raggedBand` am Eis aus B3.2):
-- Reihenfolge im Cache: (1) Wasser- bzw. Eisfläche wie heute → (2) Uferband-Kreise → (3) Land-Kreise → (4) Gischt bzw. Schnee entlang der neuen Kante.
-- **Land-Kreise:** je Kante Wasser ↔ Land 3 Kreise, Mitte auf der Kante bei 0,17 · 0,50 · 0,83 der Kantenlänge (je ±0,08, `tileHash`), Ø 0,30–0,46 Felder, um 0–0,06 Felder ins Land versetzt. Farbe = Fläche des Landfelds (Boden oder Feld-Fläche aus B5). Land ragt so höchstens 0,23 Felder ins Wasser; das Wasserfeld bleibt klar Wasser.
-- **Uferband:** dieselben Kreise vorher mit Ø + 0,14 Felder in der Bandfarbe: I Schlamm `#2a2a22`, II Kies `#3a3a36`, III Schnee `#8a96a3` @ 0,35. Ergebnis: ein Saum 0,07 Felder breit, der der Kante folgt.
-- **Ecken:** An jeder äußeren Wasser-Ecke (2 Landseiten) 1 Land-Kreis Ø 0,50 auf dem Eckpunkt → Rundung ≥ 0,25 Felder. An jeder inneren Ecke 1 Kreis Ø 0,36 in Wasserfarbe auf dem Eckpunkt, damit keine spitze Landzunge entsteht.
-- **Gerade bleiben:** Kanten zu Brücke und Pfad (Brücke auf Pfeilern, Pfad als Furt), die Kaimauer aus B2 (Bauwerk) und der Plattenrand (B5.4).
-- **Gischt (II) und Wellen (I)** folgen der neuen Kante: Bögen 1,5 px `#f1ede4` @ 0,28 auf den Land-Kreisen, nur auf der Wasserseite. Keine gerade Gischt-Linie mehr.
-- **Grenze:** Kein Ufer hat eine gerade Kante > 0,5 Felder (außer den vier Ausnahmen oben). Höchstens 4 Kreise je Kante. Ufer und Band nie heller als der Boden im Netzlicht + 6 L* (A2).
-
-**B6.2 Fluss mit Tiefe** (Rostfluss; Eisgang nach dem Eisbruch):
-- Wasserfelder ohne Land-Nachbar sind die Fluss-Mitte: `#101f24` statt `#14262b`. Der Fluss hat so eine dunkle Rinne und hellere Ränder.
-- Statt der Wellen-Zeichen „~“: je Wasserfeld 1 Strömungsstrich 0,35 Felder, 1 px `#2b4a52`, parallel zur langen Achse des Flusses, Lage per `tileHash`. Statisch.
-- **Grenze:** höchstens 1 Strich je Feld; kein Strich näher als 0,15 Felder am Ufer oder an der Brücke.
-
-**B6.3 Gefrorener See** (Frostsee, Gletscher, Polarnacht): B3.2 gilt weiter, dazu B6.1 mit Schneeband. Der helle Rahmen um den See auf dem Gletscher fällt weg.
-
-**B6.4 Der Gletscher** (Karte 13; `drawGlacier`, ersetzt dort die Hang-Striche – die Aussage „steil“ tragen jetzt die Bögen):
-| Teil | Aussehen | Grenze |
-|---|---|---|
-| Fläche | `#2c3a48` deckend (L* 24, so hell wie der Pfad, nie heller) | Netzlicht nur halb (soft-light @ 0,10): im Licht bleibt er blau, Pixel R − B ≤ −12 |
-| Ogiven (Fließbögen) | je 1,2 Felder Länge 1 flacher Bogen über die ganze Breite, Scheitel 0,25 Felder talwärts; 1,5 px `#dfe6ee` @ 0,22, darunter 1 px `#1e242c` @ 0,4 um 2 px versetzt | talwärts = Richtung der Hang-Pfeile; statisch |
-| Spalten | wie heute (`crevasseOf`), aber nur in den 2 Randspalten des Gletschers, quer zu den Bögen | höchstens 1 je 2 × 2 Felder |
-| Seitenmoräne | an beiden Längsrändern ein Band 0,18 Felder aus 8 Geröll-Punkten je Feld, Ø 0,05–0,09, `#4a4640` mit Kantenlicht wie Erz (B5.3, ohne Fleck); ersetzt dort das Schneeband | nie auf Pfad oder Seilbahn-Station |
-| Seilbahn (Netz-Weg) | unverändert, liegt immer darüber (Ebene 5) | – |
-
-**Prüfung B6:** Rostfluss W5 Zoom 1, Gletscher W5 Zoom 0,8, Salzküste W5 Zoom 1, je ein Screenshot. Ein Tester sagt ohne Text „Fluss“, „Gletscher“, „Küste“. Kein Ufer hat eine gerade Kante > 0,5 Felder außer Brücke, Pfad, Kai und Plattenrand. Pixel: Gletscher im Netzlicht R − B ≤ −12.
-**Reihenfolge für den Lead:** B6.1 → B6.4 → B6.2. Keine neuen Bilder.
 
 ### L. App-Store-Bilder (Art, 06.12., 19:37) – Vorlage, bauen erst mit der App-Hülle
 
@@ -164,17 +113,7 @@ Befund `store/screenshots/` (05.12.): Menü, Kampagne und ein gebautes Netz, all
 Befund v0.219.1 (Salzküste W13 Zoom 1,4; Eisenkessel Endlos W19 Zoom 0,8; Polarnacht W13 Zoom 0,9): Der Läufer ist der häufigste Gegner – auf der Salzküste 12 in einer Reihe, im Endlos 25+ gleichzeitig. Er ist eine volle rote Scheibe `#d9604c` mit rosa Kern `#f2a08f`. Die Kolonne liest sich wie eine Perlenkette aus Tomaten, nicht wie Uhrwerk-Automaten (Titelbilder, `style.txt`). Sie ist die größte rote Fläche der Karte (gegen U7 „Rot sparen“). Bei Nacht (Kapitel III, Endlos) liegt das Gefecht im Dunkel außerhalb des Netzes: Die Front sieht man nur an den Gegnern, nicht am Schießen.
 **Leitsatz: „Rot ist der Rand, nicht die Fläche.“** Werte in `THEME.enemies.runner` und `CONFIG.anim.fx.front`.
 
-**M1 Läufer als Aufzieh-Automat** (ersetzt die Läufer-Zeile aus E1; gilt auch für den Körper des Schildträgers mit dessen Farbe):
-| Teil (Zeichen-Reihenfolge) | Aussehen | Bewegung |
-|---|---|---|
-| Beine | wie heute (2 Striche, 0,12 Felder) | wie heute |
-| Gehäuse | Kreis Ø 0,56 `#d9604c`, Kontur `THEME.outline` wie heute | – |
-| Gesicht | Kreis Ø 0,38 `#7a2f27`, Mitte 0,03 Felder über der Gehäuse-Mitte (ersetzt den rosa Kern) | – |
-| Auge | Kreis Ø 0,11 `#d4a24c`, mittig im Gesicht; darin Lichtpunkt Ø 0,04 `#ffd36b` oben links | – |
-| Aufziehschlüssel | oben auf dem Gehäuse: Stiel 0,08 Felder, 2 px `#d4a24c`; Griff = 2 Kreise Ø 0,09 `#d4a24c` nebeneinander (Breite 0,20) | Griff dreht sich: Breite × (0,3 + 0,7 · \|cos((t + id) · 2π · 1,5)\|) wie der Propeller des Fliegers; Phase je Gegner, damit die Kolonne nicht im Gleichtakt blinkt |
-- **Lesbarkeit (A2 angepasst):** Für Gegner gilt L* ≥ 55 am **Rand** (Gehäusering ≥ 0,09 Felder breit sichtbar) und am Auge; die Gesichtsfläche darf L* 25–30 haben. Rote Fläche je Läufer −45 %.
-- **Treffer-Blitz** (F) wirkt auf Gehäuse und Gesicht; Auge und Schlüssel bleiben Messing.
-- **Grenze:** unter Zoom 0,7 kein Auge-Lichtpunkt und Schlüssel ohne Drehung (fester Griff, Breite 0,14). Keine neuen Teilchen, keine Bilder.
+**M1 Läufer als Aufzieh-Automat:** gebaut in v0.220.0, Text in `ART_ARCHIV.md`. Prüfung 07.12., 13:37 (Eisenkessel Endlos W25): Die Kolonne liest sich als Reihe roter Ringe mit Messing-Auge, nicht mehr als Kugeln – bestanden.
 
 **M2 Licht an der Front** (nur wo das Abdunkeln ≥ 0,40 ist: Kapitel III und die Nacht-Phasen der „langen Schicht“ J1; nach der Ernte):
 - **Mündungslicht:** je Schuss ein Lichtfleck auf dem Boden unter der Mündung, radial `#ffc87a` @ 0,18 → 0, r 0,9 Felder, 90 ms, Mischmodus `lighter`. Ein vorgerendertes Bild (64 px), skaliert – kein Verlauf pro Frame.
@@ -184,6 +123,25 @@ Befund v0.219.1 (Salzküste W13 Zoom 1,4; Eisenkessel Endlos W19 Zoom 0,8; Polar
 
 **Prüfung M:** Salzküste W13 Zoom 1 und Eisenkessel Endlos W18 Zoom 0,8: Ein Tester sagt zur Kolonne „Aufzieh-Figuren“, nicht „Kugeln“. Pixel: Anteil `#d9604c` im Läufer ≤ 55 %. Polarnacht W12 Zoom 0,9, Standbild nach 4 s: Jeder Front-Abschnitt mit Gefecht hat ≥ 1 Lichtfleck. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms.
 **Reihenfolge für den Lead:** M1 (in der Ernte möglich: nur Zeichnung, kein System) → M2 nach der Ernte.
+
+### N. Masse: Auf Abstand spricht nur, was du jetzt tun musst (Art, 07.12., 13:37)
+
+Befund v0.222.6 (Eisenkessel Endlos W25, Bot `BOTH_E`, 33 Gebäude, Start-Ansicht ≈ 22 px je Feld): Die Basis ist ein Feld aus gelben Zickzacks. 12 Türme tragen Rang III, jeder Stapel aus 3 Winkeln ist ≈ 10 × 26 px groß – so groß wie der Turm. Ursache: D4 verlangt „mindestens 10 px“, darum wachsen die Winkel beim Herauszoomen relativ zum Turm auf das 3-Fache; und `CONFIG.veterans.minZoom` ist 0,5 statt 0,7 aus D4. Dazu 4 Warndreiecke „Munition leer“, je so groß wie ein Turm, 33 Munitionsbalken (auch volle) und eine rote Tönung der Straße um das HQ (Straße `#4a3a2a` → ≈ `#824647`). Messung im Rechteck der Basis (205 × 230 px): Gold-Anteil 5,3 %. Man findet den einen leeren Turm nicht, weil alle Türme gleich laut sind.
+**Leitsatz: „Auf Abstand spricht nur, was du jetzt tun musst.“** Gilt auf allen Karten, nicht nur im Endlos (Kapitel II startet bei Zoom ≈ 0,6). Werte in `CONFIG.lod` (neu): `near: 38, far: 26` (Bildschirm-px je Feld, p = 48 × Zoom).
+
+| Stufe | p (Zoom) | Rang (D4) | Munition | Warnung | Verbund-Klammer (D5) |
+|---|---|---|---|---|---|
+| Nah | ≥ 38 (≥ 0,8) | wie heute, 1–3 Winkel | Balken an jedem Turm | Dreieck wie heute | wie heute |
+| Mittel | 26–38 | **1 Winkel** je Veteran (Rang III: Hellmessing `#ffd36b`, sonst `#d4a24c`) | Balken nur unter 50 % | Dreieck ≤ 0,45 Felder | @ 0,35 |
+| Fern | < 26 (< 0,55) | keiner (Rang steht im Panel) | kein Balken | **Punkt** (N2) | keine |
+
+**N1 Rang skaliert mit dem Turm** (ersetzt in D4 „mindestens 10 px“ und „unter Zoom 0,7 keine Winkel“): Winkelmaße nur in Feldern (0,16 × 0,06, Abstand 0,05), keine Mindestgröße in px. Die Stufe allein entscheidet, ob Winkel erscheinen. `CONFIG.veterans.minZoom` entfällt zugunsten von `CONFIG.lod`.
+**N2 Warnung nach Dringlichkeit:** Auf „Fern“ wird „Munition leer“ ein Punkt Ø 0,26 Felder (mindestens 6 px) `#e5604f`, Kontur 1 px `THEME.outline`, an der Stelle des Dreiecks (oben rechts am Turm). „Munition knapp“ (`THEME.warn`) zeigt sich auf „Fern“ gar nicht. Auf „Mittel“ und „Fern“ gilt je Gruppe (Türme ≤ 3 Felder voneinander) höchstens **ein** Dreieck: am Turm, der am längsten leer steht; die anderen bekommen den Punkt. So zeigt die Übersicht genau eine rote Stelle je Problem.
+**N3 Ruhe am HQ:** Das HQ ist auf „Fern“ das hellste Ding der Basis (Messing-Rahmen und Fahne wie heute). Rote Tönung zeichnet nie flächig auf Straße oder Gebäude in 4 Feldern um das HQ: Gefahr auf der Straße ist eine **Randlinie** – 2 px `#e5604f` @ 0,6 an beiden Straßenkanten – wie in M „Rot ist der Rand, nicht die Fläche“. Quelle der heutigen Tönung zuerst finden (Bruch-Markierung `drawBreach` oder ein Straßen-Effekt) und nur diese umstellen.
+- **Grenze:** Keine neuen Formen, keine Teilchen, keine Bilder. Wechsel zwischen den Stufen ohne Überblendung (beim Zoomen sieht man den Sprung nicht, weil die Winkel dann klein sind).
+
+**Prüfung N:** Eisenkessel Endlos W25 Start-Ansicht (Skript wie `tests/shot-shift.mjs`, Bot `BOTH_E`): Gold-Anteil im Basis-Rechteck ≤ 3 % (heute 5,3 %, gemessen mit R > 180, G > 130, B < 110). Ein Tester zeigt in < 2 s auf den leeren Turm. Zoom 1,4 auf dieselbe Basis: unverändert gegen heute (Nah-Stufe). `perf-sl.mjs`: p95 Eisenkessel W18 sinkt oder bleibt gleich.
+**Reihenfolge für den Lead:** N1 → N2 → N3. Eine Zeichnungs-Regel, kein System – passt in die Ernte.
 
 ## Palette (`src/theme.js`)
 

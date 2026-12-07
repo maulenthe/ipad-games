@@ -10,8 +10,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen.
 
 ### 5. Optik
+- [ ] (Art, 07.12.) **Front-Namen „Nordfront“/„Südfront“ in der Endlos-Übersicht ≈ 9 px** (Eisenkessel W25, Start-Ansicht), weiß ohne Schild, kleiner als jede andere Schrift. – Mindestens 11 px in Bildschirm-Pixeln wie die Tor-Schilder, oder unter 26 px je Feld ausblenden (ART N). (Die Winkel-Zeile vom 07.12. ist jetzt Auftrag ART N in `FEEDBACK.md`.)
 - [ ] (QA, 07.12.) **Pop „+2 ♥“ liegt auf dem Text „Stufe I“** beim Turm-Ausbau (Kohlental W12, v0.222.1); dazu oben die Meldung „Ausgebaut: …“ – dreimal dieselbe Antwort. – Kommt ein Pop, Stufen-Text weglassen oder Pop eine Zeile höher.
-- [ ] (Art, 07.12.) **Veteranen-Winkel überstrahlen die Endlos-Basis** (Eisenkessel W19 Zoom 0,8: 20+ Türme mit 3 Winkeln, oberster in Hellmessing – heller als Träger und Güter, gegen A Regel 1). – Unter Zoom 1 nur 1 Winkel mit Rang-Farbe (Messing, Rang 3 Hellmessing), volle Stapel ab Zoom 1.
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
 - [ ] (QA, 06.12.) **Gletscher: Eiszunge bei Start-Zoom fast so dunkel wie Wasser.** – Zunge heller oder Fließbögen kräftiger.
 - [ ] (Art B5.2, 06.12.) **Bäume unter dem Sägewerk:** Kronen unter dem Gebäude, keine Stümpfe; leeres Feld (Endlos) zeigt noch Kronen. – Gelände-Cache kennt Sägewerke.
