@@ -589,3 +589,23 @@ Befund v0.190.1 (Frostsee W7, Zoom 1, `tests/shot-steer.mjs`; QA 06.12.): Der �
 - **Treffer-Blitz** (F) wirkt auf Gehäuse und Gesicht; Auge und Schlüssel bleiben Messing.
 - **Grenze:** unter Zoom 0,7 kein Auge-Lichtpunkt und Schlüssel ohne Drehung (fester Griff, Breite 0,14). Keine neuen Teilchen, keine Bilder.
 → gebaut in v0.220.0.
+
+### N. Masse: Auf Abstand spricht nur, was du jetzt tun musst (Art, 07.12., 13:37)
+
+Befund v0.222.6 (Eisenkessel Endlos W25, Bot `BOTH_E`, 33 Gebäude, Start-Ansicht ≈ 22 px je Feld): Die Basis ist ein Feld aus gelben Zickzacks. 12 Türme tragen Rang III, jeder Stapel aus 3 Winkeln ist ≈ 10 × 26 px groß – so groß wie der Turm. Ursache: D4 verlangt „mindestens 10 px“, darum wachsen die Winkel beim Herauszoomen relativ zum Turm auf das 3-Fache; und `CONFIG.veterans.minZoom` ist 0,5 statt 0,7 aus D4. Dazu 4 Warndreiecke „Munition leer“, je so groß wie ein Turm, 33 Munitionsbalken (auch volle) und eine rote Tönung der Straße um das HQ (Straße `#4a3a2a` → ≈ `#824647`). Messung im Rechteck der Basis (205 × 230 px): Gold-Anteil 5,3 %. Man findet den einen leeren Turm nicht, weil alle Türme gleich laut sind.
+**Leitsatz: „Auf Abstand spricht nur, was du jetzt tun musst.“** Gilt auf allen Karten, nicht nur im Endlos (Kapitel II startet bei Zoom ≈ 0,6). Werte in `CONFIG.lod` (neu): `near: 38, far: 26` (Bildschirm-px je Feld, p = 48 × Zoom).
+
+| Stufe | p (Zoom) | Rang (D4) | Munition | Warnung | Verbund-Klammer (D5) |
+|---|---|---|---|---|---|
+| Nah | ≥ 38 (≥ 0,8) | wie heute, 1–3 Winkel | Balken an jedem Turm | Dreieck wie heute | wie heute |
+| Mittel | 26–38 | **1 Winkel** je Veteran (Rang III: Hellmessing `#ffd36b`, sonst `#d4a24c`) | Balken nur unter 50 % | Dreieck ≤ 0,45 Felder | @ 0,35 |
+| Fern | < 26 (< 0,55) | keiner (Rang steht im Panel) | kein Balken | **Punkt** (N2) | keine |
+
+**N1 Rang skaliert mit dem Turm** (ersetzt in D4 „mindestens 10 px“ und „unter Zoom 0,7 keine Winkel“): Winkelmaße nur in Feldern (0,16 × 0,06, Abstand 0,05), keine Mindestgröße in px. Die Stufe allein entscheidet, ob Winkel erscheinen. `CONFIG.veterans.minZoom` entfällt zugunsten von `CONFIG.lod`.
+**N2 Warnung nach Dringlichkeit:** Auf „Fern“ wird „Munition leer“ ein Punkt Ø 0,26 Felder (mindestens 6 px) `#e5604f`, Kontur 1 px `THEME.outline`, an der Stelle des Dreiecks (oben rechts am Turm). „Munition knapp“ (`THEME.warn`) zeigt sich auf „Fern“ gar nicht. Auf „Mittel“ und „Fern“ gilt je Gruppe (Türme ≤ 3 Felder voneinander) höchstens **ein** Dreieck: am Turm, der am längsten leer steht; die anderen bekommen den Punkt. So zeigt die Übersicht genau eine rote Stelle je Problem.
+**N3 Ruhe am HQ:** Das HQ ist auf „Fern“ das hellste Ding der Basis (Messing-Rahmen und Fahne wie heute). Rote Tönung zeichnet nie flächig auf Straße oder Gebäude in 4 Feldern um das HQ: Gefahr auf der Straße ist eine **Randlinie** – 2 px `#e5604f` @ 0,6 an beiden Straßenkanten – wie in M „Rot ist der Rand, nicht die Fläche“. Quelle der heutigen Tönung zuerst finden (Bruch-Markierung `drawBreach` oder ein Straßen-Effekt) und nur diese umstellen.
+- **Grenze:** Keine neuen Formen, keine Teilchen, keine Bilder. Wechsel zwischen den Stufen ohne Überblendung (beim Zoomen sieht man den Sprung nicht, weil die Winkel dann klein sind).
+
+**Prüfung N:** Eisenkessel Endlos W25 Start-Ansicht (Skript wie `tests/shot-shift.mjs`, Bot `BOTH_E`): Gold-Anteil im Basis-Rechteck ≤ 3 % (heute 5,3 %, gemessen mit R > 180, G > 130, B < 110). Ein Tester zeigt in < 2 s auf den leeren Turm. Zoom 1,4 auf dieselbe Basis: unverändert gegen heute (Nah-Stufe). `perf-sl.mjs`: p95 Eisenkessel W18 sinkt oder bleibt gleich.
+**Reihenfolge für den Lead:** N1 → N2 → N3. Eine Zeichnungs-Regel, kein System – passt in die Ernte.
+→ gebaut in v0.224.0. Prüfung 07.12., 19:37 (`tests/shot-lod.mjs`, Endlos W40 Start-Ansicht 24 px je Feld): Gold-Anteil 3,0 % (Grenze 3 %), je Gruppe ein Dreieck, die anderen leeren Türme als Punkt, Zoom 1,4 unverändert – bestanden. Gold liegt genau an der Grenze: kein neues Messing-Zeichen auf „Fern“ ohne Ausgleich.

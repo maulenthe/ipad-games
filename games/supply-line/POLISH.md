@@ -7,6 +7,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 - [ ] (QA, 2026-12-07) Wellen-Vorschau mischt „Nachschub“ und „Munition“: geschlossen „✓ hält“, offen „Prognose: Nachschub reicht“ (`wavebar.js` 163, 223, 239) neben „Munition reicht · Türme zu schwach“ (Frostsee W7–W9, v0.229.0) – überall „Munition reicht“ bzw. „✓ hält“, wie seit v0.219.0 vereinbart.
+- [ ] (Art, 2026-12-07) Boden-Flecken in Kohlental zu laut: bei Zoom 1,5 (Normal-Start) dunkle runde Flecken 2–3 Felder groß, ΔL* ≈ 3,4 (B: höchstens ±3 % Helligkeit, ≤ 1 Feld) – die leere Platte wirkt wie Tarnmuster. Quelle prüfen (`THEME.biomes.coal.patch` Schwarz @ 0,045, Überlagerung?) und auf ΔL* ≤ 1,5 senken.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
 - [x] POLISH 5 „Effekt-Details“ (v0.229.0): Leuchtturm-Kegel auf die Karte beschnitten (`drawBeam` in `biomeview.js`); Armbrust-Bogen schnappt 60 ms um 0,04 Felder, Sehne gerade; Zündflamme Ø 0,10 für 0,35 s nach dem Schuss (`towerKick`/`KICK_TIME` in `render.js`, `CONFIG.anim.crossbow.snap`, `flamer.jet`); Säure-Lache vor dem Säurewerfer, je Turm eine, höchstens 6 (`spawnAcidPool`, `CONFIG.anim.fx.acidPool`); Boss-Auge erlischt nach 0,5 s in 150 ms (`KIND.EYE`). Test `effect-details.test.js`.

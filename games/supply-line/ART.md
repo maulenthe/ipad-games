@@ -5,8 +5,8 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 07.12., 13:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, N).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`).
-Nächster Lauf: Prüfung N, sobald gebaut (Eisenkessel Endlos W25, Übersicht); sonst Kapitel O „Erste Minute auf dem iPad“ (Start-Ansicht Kohlental bei 1366 × 1024: was sieht man vor dem ersten Tipp).
+Stand 07.12., 19:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (L, M2, O).** Die gebauten Kapitel stehen in `ART_ARCHIV.md` (Liste unten; Ziel ≤ 300 Zeilen, CSO 06.12.). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`).
+Nächster Lauf: Prüfung O, sobald gebaut (Tutorial Schritt 1 und Kohlental Normal bei 1366 × 1024); sonst Kapitel P „Die Welle ist gehalten“ (sichtbarer Lohn am Wellenende für die Spaß-Note: was das Netz zeigt, wenn eine Welle 0 ♥ kostet).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
@@ -89,7 +89,7 @@ Netz-Ansicht an: Abdunkeln auf die Hälfte (die Ansicht hat ihre eigene Netzflä
 (Grenze 80 Flocken, 0,45); Sturm nur in Bosswellen: Schleier `#dfe6ee` @ 0,10 und 80 schnellere Flocken, endet mit der Welle.
 Wetter ist nur Optik. Hat eine Karte eine Wetter-Regel, zeigt das HUD sie zusätzlich. Einstellung „Wetter An | Aus“ (Standard An).
 ### Gebaute Kapitel (Text in `ART_ARCHIV.md`)
-B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · Audio und alter Tutorial-Ablauf.
+B2 Küste und Gebirge · B3 Winterfront, Eis, Luftkampf · B4 Kohlerevier im Abendlicht · B5 Felder als Gelände, Modellplatte · B6 Wasser, Eis, Gletscher · C Wege, Träger, Fabriken · D Türme, Veteranen, Verbund · E1–E3 Gegner-Silhouetten, Boss-Auftritt · F Effekte und Treffer · H1–H4 Kapitel, Feldzug-Karte, Hauptmenü, Ende-Bühne, Tutorial · I Gebäude je Rolle und Kette · J Endlos und Meisterstück · K Werk-Vorrang und Frost (v0.221.0) · M1 Läufer als Aufzieh-Automat (v0.220.0) · N Detailstufen auf Abstand (v0.224.0) · Audio und alter Tutorial-Ablauf.
 Ein gebautes Kapitel gilt weiter. Ändert ein neues Kapitel hier eine Regel von dort, steht das im neuen Kapitel („ersetzt B2 …“).
 
 ### L. App-Store-Bilder (Art, 06.12., 19:37) – Vorlage, bauen erst mit der App-Hülle
@@ -124,24 +124,22 @@ Befund v0.219.1 (Salzküste W13 Zoom 1,4; Eisenkessel Endlos W19 Zoom 0,8; Polar
 **Prüfung M:** Salzküste W13 Zoom 1 und Eisenkessel Endlos W18 Zoom 0,8: Ein Tester sagt zur Kolonne „Aufzieh-Figuren“, nicht „Kugeln“. Pixel: Anteil `#d9604c` im Läufer ≤ 55 %. Polarnacht W12 Zoom 0,9, Standbild nach 4 s: Jeder Front-Abschnitt mit Gefecht hat ≥ 1 Lichtfleck. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms.
 **Reihenfolge für den Lead:** M1 (in der Ernte möglich: nur Zeichnung, kein System) → M2 nach der Ernte.
 
-### N. Masse: Auf Abstand spricht nur, was du jetzt tun musst (Art, 07.12., 13:37)
+### O. Erste Minute: Das Licht geht an (Art, 07.12., 19:37)
 
-Befund v0.222.6 (Eisenkessel Endlos W25, Bot `BOTH_E`, 33 Gebäude, Start-Ansicht ≈ 22 px je Feld): Die Basis ist ein Feld aus gelben Zickzacks. 12 Türme tragen Rang III, jeder Stapel aus 3 Winkeln ist ≈ 10 × 26 px groß – so groß wie der Turm. Ursache: D4 verlangt „mindestens 10 px“, darum wachsen die Winkel beim Herauszoomen relativ zum Turm auf das 3-Fache; und `CONFIG.veterans.minZoom` ist 0,5 statt 0,7 aus D4. Dazu 4 Warndreiecke „Munition leer“, je so groß wie ein Turm, 33 Munitionsbalken (auch volle) und eine rote Tönung der Straße um das HQ (Straße `#4a3a2a` → ≈ `#824647`). Messung im Rechteck der Basis (205 × 230 px): Gold-Anteil 5,3 %. Man findet den einen leeren Turm nicht, weil alle Türme gleich laut sind.
-**Leitsatz: „Auf Abstand spricht nur, was du jetzt tun musst.“** Gilt auf allen Karten, nicht nur im Endlos (Kapitel II startet bei Zoom ≈ 0,6). Werte in `CONFIG.lod` (neu): `near: 38, far: 26` (Bildschirm-px je Feld, p = 48 × Zoom).
+Befund v0.229.1, iPad 1366 × 1024, neuer Spieler (leerer Speicher, Touch): Das Hauptmenü ist das schönste Bild des Spiels – Lok, Lampen, Rauch, warmes Licht auf 20 % der Bildfläche (Pixel R − B ≥ 12 und L* ≥ 18). Ein Tipp auf „Spielen“ öffnet Kohlental mit Tutorial, und das Bild fällt ins Dunkel: warme Fläche 3 % der Platte, Boden L* 4,7–5,5, Pfad L* 15, HQ ≈ 55 px. Ursache 1: Der Tutorial-Sucher legt `--spot-dim` = Schwarz @ 0,38 über alles außer dem Ziel – 10 Schritte lang, also die ganze erste Partie bis Welle 2. Ohne Tutorial (Normal, Zoom 1,5) liegt derselbe Boden bei L* 8,6–12 (A2: 8–12). Ursache 2: Das HQ ist nur schwach eine Lampe: Boden 1,2 Felder neben dem HQ L* 9,6 gegen 8,6 außen, R − B −3 (kalt). Das Leitbild „Das Netz bringt das Licht“ fehlt genau im ersten Bild nach dem Menü.
+**Leitsatz: „Die erste Lampe brennt, bevor du baust.“** Werte in `THEME.tutorial` und `THEME.biomes.<b>.light` (`hqPool`).
 
-| Stufe | p (Zoom) | Rang (D4) | Munition | Warnung | Verbund-Klammer (D5) |
-|---|---|---|---|---|---|
-| Nah | ≥ 38 (≥ 0,8) | wie heute, 1–3 Winkel | Balken an jedem Turm | Dreieck wie heute | wie heute |
-| Mittel | 26–38 | **1 Winkel** je Veteran (Rang III: Hellmessing `#ffd36b`, sonst `#d4a24c`) | Balken nur unter 50 % | Dreieck ≤ 0,45 Felder | @ 0,35 |
-| Fern | < 26 (< 0,55) | keiner (Rang steht im Panel) | kein Balken | **Punkt** (N2) | keine |
+**O1 Schleier ohne Nacht** (ersetzt in H4.1 „die Dämmerung darum“): `--spot-dim` wird die Dämmer-Farbe des Bioms statt Schwarz: Kapitel I `#0c0f0d` @ 0,20, II `#0a0e12` @ 0,16, III `#06080c` @ 0,24. Schritte mit Ziel im HUD (Bauleiste, Wellen-Knopf) gleich. Sucher-Ecken und Licht-Pfütze bleiben wie H4.1.
+- **Grenze:** Boden außerhalb des Suchers ≥ L* 7, Pfad ≥ L* 20, HQ-Pfütze bleibt sichtbar (≥ Boden + 3). Ist der Schleier schwächer, verliert der Sucher seine Wirkung: Ziel im Sucher ≥ Umgebung + 10 L*.
 
-**N1 Rang skaliert mit dem Turm** (ersetzt in D4 „mindestens 10 px“ und „unter Zoom 0,7 keine Winkel“): Winkelmaße nur in Feldern (0,16 × 0,06, Abstand 0,05), keine Mindestgröße in px. Die Stufe allein entscheidet, ob Winkel erscheinen. `CONFIG.veterans.minZoom` entfällt zugunsten von `CONFIG.lod`.
-**N2 Warnung nach Dringlichkeit:** Auf „Fern“ wird „Munition leer“ ein Punkt Ø 0,26 Felder (mindestens 6 px) `#e5604f`, Kontur 1 px `THEME.outline`, an der Stelle des Dreiecks (oben rechts am Turm). „Munition knapp“ (`THEME.warn`) zeigt sich auf „Fern“ gar nicht. Auf „Mittel“ und „Fern“ gilt je Gruppe (Türme ≤ 3 Felder voneinander) höchstens **ein** Dreieck: am Turm, der am längsten leer steht; die anderen bekommen den Punkt. So zeigt die Übersicht genau eine rote Stelle je Problem.
-**N3 Ruhe am HQ:** Das HQ ist auf „Fern“ das hellste Ding der Basis (Messing-Rahmen und Fahne wie heute). Rote Tönung zeichnet nie flächig auf Straße oder Gebäude in 4 Feldern um das HQ: Gefahr auf der Straße ist eine **Randlinie** – 2 px `#e5604f` @ 0,6 an beiden Straßenkanten – wie in M „Rot ist der Rand, nicht die Fläche“. Quelle der heutigen Tönung zuerst finden (Bruch-Markierung `drawBreach` oder ein Straßen-Effekt) und nur diese umstellen.
-- **Grenze:** Keine neuen Formen, keine Teilchen, keine Bilder. Wechsel zwischen den Stufen ohne Überblendung (beim Zoomen sieht man den Sprung nicht, weil die Winkel dann klein sind).
+**O2 Licht an** (ein Moment je Partie, nur Zeichnung): Beim ersten Bild einer neuen Partie (nicht beim Laden) ist das Netzlicht aus (nur Dämmerung). 0,3 s nach dem ersten Bild wächst der Lichtkreis des HQ wie bei einem neuen Depot (B „Netzlicht“: 0,6 s, ease-out). Gleichzeitig: Kantenlicht des HQ 0,5 → 0,14 in 0,6 s, erste Rauchwolke aus dem Schornstein (F1), die Fahne schwingt einmal. Erst danach gleitet der Tutorial-Sucher ein (+0,3 s). Auf jeder Karte, in jedem Kapitel; Tagesbefehl und Endlos ebenso.
+- **Grenze:** zusammen ≤ 1,2 s, keine Teilchen außer der einen Rauchwolke, kein Text, kein Ton. Kamera bewegt sich dafür nicht. „Wetter Aus“ ändert nichts (das ist Licht, kein Wetter).
 
-**Prüfung N:** Eisenkessel Endlos W25 Start-Ansicht (Skript wie `tests/shot-shift.mjs`, Bot `BOTH_E`): Gold-Anteil im Basis-Rechteck ≤ 3 % (heute 5,3 %, gemessen mit R > 180, G > 130, B < 110). Ein Tester zeigt in < 2 s auf den leeren Turm. Zoom 1,4 auf dieselbe Basis: unverändert gegen heute (Nah-Stufe). `perf-sl.mjs`: p95 Eisenkessel W18 sinkt oder bleibt gleich.
-**Reihenfolge für den Lead:** N1 → N2 → N3. Eine Zeichnungs-Regel, kein System – passt in die Ernte.
+**O3 Das HQ ist die hellste Lampe:** Lampen-Pfütze am HQ (B4) als vorgerendertes Bild im Netzlicht-Cache: Kreis r 1,8 Felder, Biom-Lichtfarbe (I `#ffd9a0`, II `#e6f0ff`, III `#ffc87a`), Mischmodus `lighter`, Mitte @ 0,07 (I), 0,05 (II), 0,09 (III) → 0 am Rand, Pfad-Felder ausgespart (A2). Depots behalten ihre Pfütze (r 1,0).
+- **Grenze:** A2 bleibt: Boden im Licht höchstens Biom-Boden + 6 L*. Ziel: Boden 1 Feld neben dem HQ = Boden außen + 4…6 L* und R − B ≥ +4 (Kapitel I und III; Kapitel II neutral).
+
+**Prüfung O:** Neuer Speicher, 1366 × 1024, Touch, „Spielen“ → Tutorial Schritt 1, Bild nach 2 s: Boden außerhalb des Suchers ≥ L* 7, warme Fläche der Platte ≥ 6 % (heute 3,2 %). Kohlental Normal ohne Tutorial, Bild nach 2 s: Boden 1 Feld neben HQ ≥ außen + 4 L*, R − B ≥ +4. Video der ersten 2 s (Playwright, 10 Bilder): Lichtkreis wächst sichtbar, bevor der Sucher kommt. Ein Tester sagt zum Wechsel Menü → Karte „das Licht geht an“, nicht „es wird dunkel“.
+**Reihenfolge für den Lead:** O1 (eine Zeile CSS + Theme, größter Gewinn) → O3 → O2. Kein System, keine Bilder – passt in die Ernte.
 
 ## Palette (`src/theme.js`)
 
