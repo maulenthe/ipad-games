@@ -2,7 +2,12 @@ import { CONFIG } from '../config.js';
 
 export function lastNight(state) {
   if (state.campaign === 'endless') return null;
-  return CONFIG.campaigns[state.campaign].nights ?? CONFIG.nights.shortCampaign;
+  if (CONFIG.campaigns[state.campaign]?.nights) return CONFIG.campaigns[state.campaign].nights;
+  return isShortCampaign(state) ? CONFIG.nights.shortCampaign : CONFIG.nights.victoryNight;
+}
+
+export function isShortCampaign(state) {
+  return state.campaign === 'short' || state.campaign === 'citadel' || state.campaign === 'graupass';
 }
 
 export function castleProjectLevel(state) {
@@ -28,7 +33,7 @@ export function registerResult(meta, state) {
   if (state.campaign === 'endless' && state.phase === 'lost') {
     const survived = state.night - 1;
     if ((meta.records[key] ?? 0) < survived) { meta.records[key] = survived; return true; }
-  } else if (state.phase === 'won' && state.result?.stars) {
+  } else if (Object.hasOwn(CONFIG.campaigns, state.campaign) && state.phase === 'won' && state.result?.stars) {
     if ((meta.records[key] ?? 0) < state.result.stars) { meta.records[key] = state.result.stars; return true; }
   }
   return false;

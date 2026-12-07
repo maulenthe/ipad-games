@@ -1,10 +1,9 @@
 // NK 3.0 terrain: grown ground (river, hills, forest, rocks) that blocks building and gives site bonuses.
 // Pure functions over config data; the terrain is never saved.
 import { CONFIG } from '../config.js';
-import { roadNear } from './map.js';
 
 export function terrainOf(state) {
-  return CONFIG.campaigns[state.campaign].terrain;
+  return CONFIG.campaigns[state.campaign]?.terrain ?? null;
 }
 
 /** Distance from (x, y) to a polyline given as [[x, y], ...]. */
@@ -35,22 +34,19 @@ export function groundAt(terrain, x, y) {
   return 'meadow';
 }
 
+const roadPolylines = (state) => state.paths.map(path => path.pts.map(p => [p.x, p.y]));
+
 /** The site rule for one building: what the ground needs and what it gives. */
 const RULES = {
   archer: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: 'Hügel', unit: 'Reichweite' },
   mage: { effect: 'range', ground: 'hill', amount: (t) => t.hillRange, label: 'Hügel', unit: 'Reichweite' },
   farm: { effect: 'food', ground: 'open', amount: (t) => t.meadowFood, label: 'Offene Wiese', unit: 'Nahrung' },
 };
-const NEEDS = { lumber: { circles: 'forests', label: 'am Waldrand' }, mason: { circles: 'rocks', label: 'an den Felsen' },
-  mine: { circles: 'ore', label: 'an einer Goldader' } };
+const NEEDS = { lumber: { circles: 'forests', feature: 'forest', label: 'am Waldrand' },
+  mason: { circles: 'rocks', feature: 'quarry', label: 'an den Felsen' } };
 
 export function siteRule(type) { return RULES[type] ?? null; }
 export function siteNeed(type) { return NEEDS[type] ?? null; }
-/** False when the map has no ground in reach for this building (e.g. no gold vein, no forest). */
-export function siteExists(terrain, type) {
-  const reach = terrain.buildRadius + terrain.nearRadius;
-  return !NEEDS[type] || (terrain[NEEDS[type].circles] ?? []).some(([x, y, r]) => Math.hypot(x, y) - r < reach);
-}
 
 function isOpen(terrain, x, y) {
   const r = terrain.openRadius;
@@ -61,7 +57,7 @@ function isOpen(terrain, x, y) {
 /** Bonus a building of this type gets at (x, y): { effect, amount, active }. */
 export function siteBonus(terrain, type, x, y) {
   const rule = RULES[type];
-  if (!rule) return null;
+  if (!terrain || !rule) return null;
   const ground = groundAt(terrain, x, y);
   const active = rule.ground === 'open' ? isOpen(terrain, x, y) : ground === rule.ground;
   return { effect: rule.effect, amount: rule.amount(terrain), active, label: rule.label, unit: rule.unit };
@@ -71,24 +67,29 @@ export function siteBonus(terrain, type, x, y) {
 export function terrainBonus(state, slot, effect) {
   const terrain = terrainOf(state);
   const type = slot.building?.type;
-  if (RULES[type]?.effect !== effect) return 0;
+  if (!terrain || RULES[type]?.effect !== effect) return 0;
   const bonus = siteBonus(terrain, type, slot.x, slot.y);
   return bonus.active ? bonus.amount : 0;
 }
 
-/** Free ground check for a non-road building. Returns the player-facing reason, or null on free ground. */
+/**
+ * Free ground check for a non-road building. Returns { reason } or { feature } (feature only for
+ * resource buildings, which must stand at their forest or rock).
+ */
 export function checkGround(state, terrain, type, x, y) {
   const ground = groundAt(terrain, x, y);
-  if (ground === 'water') return 'Hier fließt der Bach.';
-  if (ground === 'rock') return 'Hier liegen Felsen.';
-  if (ground === 'forest') return 'Hier steht Wald. Baue am Waldrand.';
-  if (edgeDistance(terrain.ore ?? [], x, y) < 0) return 'Hier liegt eine Goldader. Baue eine Mine daneben.';
-  if (Math.hypot(x, y) > terrain.buildRadius) return 'Baue näher am Dorf.';
-  if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return 'Zu nah am Bach.';
-  if (roadNear(state.paths, x, y, terrain.roadClearance)) return 'Halte die Straße frei.';
-  const need = NEEDS[type];
-  if (need && edgeDistance(terrain[need.circles] ?? [], x, y) > terrain.nearRadius) {
-    return CONFIG.buildings[type].name + ' braucht einen Platz ' + need.label + '.';
+  if (ground === 'water') return { reason: 'Hier fließt der Bach.' };
+  if (ground === 'rock') return { reason: 'Hier liegen Felsen.' };
+  if (ground === 'forest') return { reason: 'Hier steht Wald. Baue am Waldrand.' };
+  if (Math.hypot(x, y) > terrain.buildRadius) return { reason: 'Baue näher am Dorf.' };
+  if (distToPolyline(terrain.river.pts, x, y) < terrain.river.width / 2 + terrain.footprint) return { reason: 'Zu nah am Bach.' };
+  for (const road of roadPolylines(state)) {
+    if (distToPolyline(road, x, y) < terrain.roadClearance) return { reason: 'Halte die Straße frei.' };
   }
-  return null;
+  const need = NEEDS[type];
+  if (!need) return {};
+  if (edgeDistance(terrain[need.circles], x, y) > terrain.nearRadius) {
+    return { reason: CONFIG.buildings[type].name + ' braucht einen Platz ' + need.label + '.' };
+  }
+  return { feature: need.feature };
 }

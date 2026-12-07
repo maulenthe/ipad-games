@@ -1,4 +1,4 @@
-// Troops: trained in barracks, defend the nearest attacked road at night.
+// Troops: trained in barracks, defend the nearest attacked road at night, are spent to conquer regions.
 import { CONFIG } from '../config.js';
 import { buildingDef, farmSupport, isRoadBarrier } from './rules.js';
 import { pointOnPath } from './map.js';
@@ -20,11 +20,6 @@ function barracksSlots(state) {
 function troopDef(slot) {
   const b = slot.building;
   return buildingDef('barracks', b.level, b.path);
-}
-
-/** Troops a barracks holds without food from farms; upgrades raise it. */
-export function troopCap(slot) {
-  return troopDef(slot).troopCap ?? T.capPerBarracks;
 }
 
 export function refreshTroopHp(state, slot) {
@@ -62,23 +57,36 @@ export function troopsMorning(state) {
   const barracks = barracksSlots(state);
   for (const b of barracks) {
     const have = counts.get(b.id) ?? 0;
-    food = Math.max(0, food - Math.max(0, have - troopCap(b)));
+    food = Math.max(0, food - Math.max(0, have - T.capPerBarracks));
   }
   const recruitGuard = hasDecree(state, 'guard');
   for (const b of barracks) {
     if (recruitGuard && !guards.has(b.id)) addTroop(state, b, true);
     let have = counts.get(b.id) ?? 0;
-    const cap = troopCap(b);
-    for (let i = 0; i < T.perMorning && (have < cap || food > 0); i++, have++) {
+    for (let i = 0; i < T.perMorning && (have < T.capPerBarracks || food > 0); i++, have++) {
       addTroop(state, b);
-      if (have >= cap) food--;
+      if (have >= T.capPerBarracks) food--;
     }
+  }
+}
+
+/** Removes n troops (from the barracks with the most troops first). */
+export function spendTroops(state, n) {
+  for (let i = 0; i < n; i++) {
+    const counts = new Map();
+    for (const t of state.troops) counts.set(t.home, (counts.get(t.home) || 0) + 1);
+    let bestHome = null; let best = -1;
+    for (const [home, c] of counts) if (c > best || (c === best && home < bestHome)) { best = c; bestHome = home; }
+    const regular = state.troops.findIndex((t) => t.home === bestHome && !t.guard);
+    const idx = regular >= 0 ? regular : state.troops.findIndex((t) => t.home === bestHome);
+    if (idx >= 0) state.troops.splice(idx, 1);
   }
 }
 
 /** Night start: every troop takes post behind the road slot of the attacked road nearest to its barracks. */
 export function assignPosts(state) {
   const attacked = state.wave.attacks.map((a) => state.paths[a.pathId]);
+  if (attacked.length === 0) return;
   const posts = attacked.map((p) => {
     // Follow the closest standing wall to the front. Old anchors still mark a default post.
     const wall = p.walls.find(({ slot }) => isRoadBarrier(state.slots[slot].building));
@@ -88,17 +96,7 @@ export function assignPosts(state) {
   });
   const perHome = new Map();
   for (const t of state.troops) {
-    if (!posts.length && !state.slots[t.home].rally) continue;
     const home = state.slots[t.home];
-    if (home.rally) {
-      // A rally point set by the player wins: the troops form a small ring around it.
-      const k = perHome.get(home) || 0;
-      perHome.set(home, k + 1);
-      t.postX = home.rally.x + Math.cos(k * 2.4) * T.rallySpread * Math.min(1, k);
-      t.postY = home.rally.y + Math.sin(k * 2.4) * T.rallySpread * Math.min(1, k);
-      t.target = null;
-      continue;
-    }
     let best = posts[0]; let bestD = Infinity;
     for (const p of posts) {
       const d = (p.x - home.x) ** 2 + (p.y - home.y) ** 2;
@@ -131,16 +129,15 @@ export function stepTroops(state, dt, damageEnemy) {
     const def = troopDef(home);
     const reach = def.troopReach ?? T.reach;
     if (t.hit > 0) t.hit -= dt;
-    if (t.retreat || t.hp < t.maxHp * T.retreatBelow) {
-      // Wounded: walk home, rest at the barracks and return to the post when fit again.
+    if (t.hp < t.maxHp * T.retreatBelow) {
+      // Wounded: walk home and stay out of the fight until morning.
       t.target = null; t.retreat = true;
       const dx = home.x - t.x; const dy = home.y + 30 - t.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 1) { const k = Math.min(dist, T.speed * dt) / dist; t.x += dx * k; t.y += dy * k; }
-      else if (!home.building.ruined) t.hp = Math.min(t.maxHp, t.hp + T.restHeal * dt);
-      if (t.hp >= t.maxHp * T.returnAbove) t.retreat = false;
       continue;
     }
+    t.retreat = false;
     let e = t.target != null ? enemyById(state, t.target) : null;
     if (e && (e.x - t.postX) ** 2 + (e.y - t.postY) ** 2 > r2 * 2.25) e = null; // do not chase too far
     if (!e) {

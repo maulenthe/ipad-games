@@ -47,7 +47,7 @@ export function playBot({ routes, days, seed = 1, expand = true, grow = false, p
       const score = perPlane / 150 + (fill > 0.6 ? fill : 0);
       if (score > worstScore) { worstScore = score; worst = r; }
       // Persistent jam despite planes: raise prices on this route.
-      if (premium && fill >= 1 && r.tier !== 'premium') act(s, { type: 'setPriceTier', routeId: r.id, tier: 'premium' });
+      if (premium && fill >= 1 && r.price !== 140) act(s, { type: 'setPrice', routeId: r.id, price: 140 });
     }
     const profitable = !s.lastWeek || s.lastWeek.profit > 0;
     if (hubs) maybeHub(s, reserve);
@@ -95,9 +95,7 @@ function maybeHub(s, reserve) {
 function relieveAirport(s, reserve) {
   for (const city of s.unlocked) {
     const airport = s.airports[city];
-    const ground = s.planes.filter(p => p.route !== null && p.from === city && p.mode === 'ground').length;
-    const kind = ground >= CONFIG.airports.baseGates + airport.upgrades.gates ? 'gates'
-      : airport.full ? 'terminal' : null;
+    const kind = airport.full ? 'terminal' : null;
     if (!kind) continue;
     const cost = upgradePrice(city, airport.upgrades, kind);
     if (cost !== null && s.cash >= cost + reserve) {

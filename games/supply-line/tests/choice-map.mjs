@@ -10,7 +10,6 @@ import { CONFIG } from '../src/config.js';
 import { step } from '../src/sim/state.js';
 import { applyAction } from '../src/sim/actions.js';
 import { def } from '../src/sim/network.js';
-import { getMap } from '../src/sim/map.js';
 import { waveGroups } from '../src/sim/waves.js';
 import { trialSpot, goldPlanState } from '../src/sim/trial.js';
 import { playBot, DT } from './helpers.js';
@@ -46,19 +45,15 @@ function made(s) {
 export function answers(s0, purse) {
   const out = [];
   const goods = made(s0);
-  // A map with several fronts (Hafenfestung): the new tower may stand at any one of them.
-  const routes = getMap(s0.mapId).routes.length > 1 ? getMap(s0.mapId).routes.map((r, i) => i) : [null];
   for (const type of Object.keys(CONFIG.buildings)) {
     const tw = CONFIG.buildings[type].tower;
     if (!tw || (tw.ammo && !goods.has(tw.ammo))) continue;
-    for (const route of routes) {
-      const s = clone(s0);
-      s.gold = 1e9;
-      const spot = trialSpot(s, type, route);
-      if (!spot || !applyAction(s, { type: 'build', building: type, col: spot.col, row: spot.row }).ok) continue;
-      s.gold = s0.gold;
-      out.push({ label: type, s });
-    }
+    const s = clone(s0);
+    s.gold = 1e9;
+    const spot = trialSpot(s, type);
+    if (!spot || !applyAction(s, { type: 'build', building: type, col: spot.col, row: spot.row }).ok) continue;
+    s.gold = s0.gold;
+    out.push({ label: type, s });
   }
   const g = clone(s0);
   g.gold = purse;

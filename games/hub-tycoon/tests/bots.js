@@ -26,7 +26,7 @@ function planesOn(state, route) {
 
 /** Share of the weekly demand that the current aircraft of a route can carry. */
 function coverage(state, route) {
-  const demand = weeklyDemand(state, route.a, route.b, route.tier) + weeklyDemand(state, route.b, route.a, route.tier);
+  const demand = weeklyDemand(state, route.a, route.b, route.price) + weeklyDemand(state, route.b, route.a, route.price);
   return seatsPerWeek(route, planesOn(state, route), state) / Math.max(1, demand);
 }
 

@@ -1,7 +1,7 @@
 // DOM HUD + menus + side panels. Large touch targets, German texts.
 import { menuArt } from './menu-art.js';
 import { CONFIG, GAME } from './config.js';
-import { int, money } from './sim/format.js';
+import { int, money, days, span } from './sim/format.js';
 import { CITY } from './sim/geo.js';
 import { destinationColor } from './shapes.js';
 import { arrivalCoveredByNotice } from './sim/city-rhythm.js';
@@ -45,9 +45,8 @@ function cityDot(cityId) {
 }
 
 function cityNoticeButton(city, onSelect) {
-  const days = int(city.days);
   const label = CITY[city.id].name + (city.open ? ' verbinden' : ' öffnet');
-  const countdown = city.open ? `${days} ${days === '1' ? 'Tag' : 'Tage'}` : `in ${days} ${days === '1' ? 'Tag' : 'Tagen'}`;
+  const countdown = city.open ? span(city.days) : 'in ' + span(city.days, true);
   return el('button', { class: 'btn city-notice', onclick: () => onSelect(city), 'aria-label': `${label}, ${countdown}` },
     cityDot(city.id), el('span', { class: 'city-notice-label' }, label),
     el('b', { class: 'city-countdown' + (city.open ? ' due' : '') }, icon('clock', 14), countdown));
@@ -61,9 +60,9 @@ export function valueChart(history, compact = false) {
   const range = Math.max(1, high - low);
   return el('div', { class: compact ? 'value-chart compact' : 'value-chart',
     'aria-hidden': compact ? 'true' : undefined, role: compact ? undefined : 'img',
-    'aria-label': compact ? undefined : 'Unternehmenswert je Woche. Von ' + money(values[0]) + ' auf ' + money(values.at(-1)) },
+    'aria-label': compact ? undefined : 'Unternehmenswert je Tag. Von ' + money(values[0]) + ' auf ' + money(values.at(-1)) },
   ...samples.map(({ week, value }) => el('i', { style: 'height:' + (high === low ? 50 : 15 + 85 * (value - low) / range) + '%',
-    title: compact ? undefined : 'Woche ' + week + ' · ' + money(value) })));
+    title: compact ? undefined : 'Tag ' + week + ' · ' + money(value) })));
 }
 
 export function createUI(root, handlers) {
@@ -81,7 +80,7 @@ export function createUI(root, handlers) {
   const bar = el('div', { class: 'hud-bar' },
     el('div', { class: 'hud-resources' }, resources),
     el('div', { class: 'hud-right' },
-      el('button', { class: 'btn report-btn', id: 'report-btn', 'aria-label': 'Monatsbilanz', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
+      el('button', { class: 'btn report-btn', id: 'report-btn', 'aria-label': 'Wochenbilanz', onclick: () => handlers.onReport?.() }, icon('chart'), el('span', { class: 'dot' })),
       el('button', { class: 'btn report-btn', id: 'development-btn', 'aria-label': 'Airline-Entwicklung',
         title: 'Airline-Entwicklung', onclick: handlers.onDevelopment }, icon('development'), el('span', { class: 'dot' })),
       pauseButton, speedButton,
@@ -232,9 +231,10 @@ export function createUI(root, handlers) {
       line('2', 'Tippe auf eine Route. Setze dort weitere Flugzeuge ein oder verschiebe sie.'),
       line('3', 'Die Figuren an einer Stadt warten auf ihren Flug. Das Symbol zeigt ihre Zielstadt.'),
       line('4', 'Ein roter Rahmen bedeutet: Das Terminal ist voll. Setze mehr Flugzeuge ein oder baue das Terminal aus.'),
-      line('★', 'Meilensteine bringen Geld und neue Werkzeuge: Ausbau, größere Flugzeuge, Preise, Hubs und Finanzen.'),
+      line('★', 'Meilensteine bringen Geld und neue Werkzeuge: Ausbau, größere Flugzeuge und Hubs.'),
+      line('€', 'Jede Route zeigt ihre Rechnung: Fluggäste × Ticket, minus Flugkosten und Fixkosten. Ändere den Ticketpreis jederzeit.'),
       line('5', 'Neue Städte warten auf ihren ersten Flug. Der erste Flug vor der Frist bringt einen Bonus.'),
-      line('6', 'Bei Reputation 0 oder ' + CONFIG.economy.bankruptWeeks + ' Wochen mit negativer Kasse ist das Spiel vorbei.'),
+      line('6', 'Bei Reputation 0 oder ' + CONFIG.economy.bankruptWeeks + ' Tagen mit negativer Kasse ist das Spiel vorbei.'),
       menuButton('Zurück', openMenu),
     );
   }
@@ -333,10 +333,10 @@ export function createUI(root, handlers) {
         if (ico === 'cash') {
           const weeks = detail;
           const atRisk = weeks !== null;
-          const warning = !atRisk ? '' : ' · Pleite droht in ' + weeks + (weeks === 1 ? ' Woche' : ' Wochen');
+          const warning = !atRisk ? '' : ' · Pleite droht in ' + days(weeks, true);
           return el('button', { class: className + ' resource-button finance-button' + (atRisk ? ' at-risk' : ''),
             'aria-label': 'Finanzen · Kasse ' + value + warning, onclick: handlers.onFinance }, ...content,
-          atRisk ? el('span', { class: 'finance-count', 'aria-hidden': 'true' }, `Pleite in ${weeks} Wo.`) : null,
+          atRisk ? el('span', { class: 'finance-count', 'aria-hidden': 'true' }, `Pleite in ${weeks} Tg.`) : null,
           atRisk ? el('span', { class: 'finance-chevron', 'aria-hidden': 'true' }, '›') : null);
         }
         if (ico === 'rep') {
@@ -366,7 +366,7 @@ export function createUI(root, handlers) {
       const arrival = rival ? el('button', { class: 'btn rival-notice', onclick: () => handlers.onRivalNotice(rival) },
         icon('plane', 17), el('span', { class: 'rival-notice-route' }, el('strong', {}, CONFIG.competition.name + ' plant'),
           `${CITY[rival.a].name}–${CITY[rival.b].name}`),
-        el('b', { class: 'rival-countdown' }, rival.weeks === 1 ? 'In 1 Woche' : `In ${int(rival.weeks)} Wochen`)) : null;
+        el('b', { class: 'rival-countdown' }, 'In ' + days(rival.weeks, true))) : null;
       if (!progress) {
         objective.replaceChildren(...[notice, arrival].filter(Boolean));
         return;
@@ -376,7 +376,7 @@ export function createUI(root, handlers) {
       const target = targets[stars] ?? targets.at(-1);
       const details = [
         el('div', { class: 'objective-heading' }, el('strong', {}, name),
-          el('span', {}, remaining === 1 ? '1 Tag übrig' : int(remaining) + ' Tage übrig')),
+          el('span', {}, span(remaining) + ' übrig')),
         el('div', { class: 'objective-summary' },
           el('span', {}, int(delivered) + ' / ' + int(target) + ' ' + passengerLabel),
           el('span', { class: 'objective-stars', 'aria-label': stars + ' von ' + targets.length + ' Sternen' },

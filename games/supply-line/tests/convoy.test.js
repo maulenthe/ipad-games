@@ -105,9 +105,7 @@ test('save v25 → v26: an old match gets an empty convoy record', () => {
 });
 
 test('Tross decides a close match: the main bot without spare gold wins if it stops every wagon, loses if all get through', (t) => {
-  // Ernte 08.12. („Keine Welle ohne Wahl“: beetles W12, shields W14): a bot that never spends spare gold now falls at
-  // W14 either way – the bot spends half of it (spend 'mixed'): stops all 16 ♥, all through loses W14.
-  const opts = { mapId: ID, rules: 'campaign', spend: 'mixed' };
+  const opts = { mapId: ID, rules: 'campaign' };
   const hp = C.hp;
   try {
     C.hp = 1; // every wagon falls to the first shot

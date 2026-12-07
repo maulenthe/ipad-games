@@ -35,7 +35,4 @@ export const LINK_V = [...EAST, ...WEST, ...LAB, ...MORE, ...LINK, ...CHAIN_B];
 const LAB_II = [['lab', 7, 12], ['research', 'depot2'], ['research', 'ammoEff'], ['research', 'doubleShift'], ['research', 'reserve']];
 const LINK_II = [['depot', 9, 11], ['upgradeDepot', 9, 11], ['depot', 13, 11], ['upgradeDepot', 13, 11],
   ['depot', 17, 11], ['upgradeDepot', 17, 11], ['depot', 21, 11]];
-// Ernte 08.12. („Keine Welle ohne Wahl“): before the beetles of wave 10 the player answers with „Präzision“ on the
-// first crossbow at each HQ.
-const PIERCE = [['upgrade', 21, 10, 0], ['upgrade', 9, 10, 0]];
-export const LEAN_V = [...EAST, ...WEST, ...PIERCE, ...LAB_II, ...MORE, ...LINK_II, ...CHAIN_B];
+export const LEAN_V = [...EAST, ...WEST, ...LAB_II, ...MORE, ...LINK_II, ...CHAIN_B];

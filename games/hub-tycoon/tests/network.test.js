@@ -32,13 +32,55 @@ test('routing: direct beats transfer, one change via the common neighbour', () =
 test('routing: big detours are rejected', () => {
   // Madrid -> Stockholm -> Rome is far longer than Madrid -> Rome.
   const { s } = net([['MAD', 'STO'], ['STO', 'ROM']]);
-  assert.equal(nextHop(s, 'MAD', 'ROM'), null);
+  assert.equal(itineraries(s, 'MAD').has('ROM'), false, 'nobody books this trip');
+  assert.equal(nextHop(s, 'MAD', 'ROM'), 'STO', 'a passenger who is already on the way still finds it');
 });
 
-test('routing: at most one change', () => {
-  const { s } = net([['MAD', 'PAR'], ['PAR', 'BER'], ['BER', 'STO']]);
-  assert.equal(nextHop(s, 'MAD', 'BER'), 'PAR');
-  assert.equal(nextHop(s, 'MAD', 'STO'), null);
+test('routing: passengers change planes until they arrive, on the shortest way', () => {
+  const { s } = net([['MAD', 'PAR'], ['PAR', 'BER'], ['BER', 'STO'], ['MAD', 'ROM'], ['ROM', 'STO']]);
+  const trip = itineraries(s, 'MAD').get('STO');
+  assert.deepEqual(trip.stops, ['PAR', 'BER']);
+  assert.equal(trip.transfers, 2);
+  assert.equal(trip.dist, distanceKm('MAD', 'PAR') + distanceKm('PAR', 'BER') + distanceKm('BER', 'STO'));
+  const { transferDemand } = CONFIG.network;
+  assert.ok(Math.abs(transferFactor(s, trip) - transferDemand ** 2) < 1e-12, 'every change costs demand');
+  // The passenger follows the table airport by airport and arrives.
+  const path = ['MAD'];
+  while (path.at(-1) !== 'STO') path.push(nextHop(s, path.at(-1), 'STO'));
+  assert.deepEqual(path, ['MAD', 'PAR', 'BER', 'STO']);
+});
+
+test('routing: a chain longer than the booking limit sells no ticket, and every city pair stays consistent', () => {
+  const chain = ['LON', 'PAR', 'BER', 'STO'].map((city, i, list) => [city, list[i + 1]]).slice(0, -1);
+  const { s } = net([...chain, ['MAD', 'PAR'], ['ROM', 'PAR']]);
+  for (const from of s.unlocked) {
+    for (const [dest, trip] of itineraries(s, from)) {
+      assert.ok(trip.transfers <= CONFIG.network.maxTransfers);
+      let at = from;
+      for (let hops = 0; at !== dest; hops++) {
+        assert.ok(hops <= trip.transfers, `${from}→${dest} loops`);
+        at = nextHop(s, at, dest);
+      }
+    }
+  }
+});
+
+test('two changes in play: a passenger from Madrid reaches Stockholm and pays three tickets', () => {
+  const { s, ids } = net([['MAD', 'PAR'], ['PAR', 'BER'], ['BER', 'STO']]);
+  for (const routeId of ids) act(s, { type: 'addPlane', routeId, planeType: 'narrow' });
+  for (const city of s.unlocked) s.airports[city].acc = {};
+  s.airports.MAD.waiting = [{ dest: 'STO', next: 'PAR', n: 30, day: 0 }];
+  let seenTransfer = false;
+  let arrived = false;
+  for (let i = 0; i < 6 * s.secondsPerDay / DT && !arrived; i++) {
+    step(s, DT);
+    seenTransfer ||= s.airports.PAR.waiting.some(b => b.dest === 'STO' && b.transfer && b.next === 'BER');
+    arrived = seenTransfer && s.routes[2].week.pax + (s.routes[2].lastWeek?.pax ?? 0) > 0
+      && !s.airports.BER.waiting.some(b => b.dest === 'STO' && b.transfer);
+  }
+  assert.ok(seenTransfer, 'transfer passengers wait in Paris, marked as transfers');
+  assert.ok(arrived, 'they arrive in Stockholm');
+  assert.equal(s.stats.gaveUp, 0);
 });
 
 test('passengers spawn for transfer destinations, waiting for the first hop', () => {
@@ -66,7 +108,7 @@ function flyLeg(s, routeId, from) {
   return plane;
 }
 
-test('transfer passengers change planes and pay each leg; a hub adds a bonus', () => {
+test('transfer passengers change planes and pay each leg, at a hub and elsewhere', () => {
   for (const hub of [false, true]) {
     const { s, ids } = net([['LON', 'PAR'], ['PAR', 'ROM'], ['PAR', 'MAD']], 3);
     if (hub) act(s, { type: 'makeHub', city: 'PAR' });
@@ -86,8 +128,7 @@ test('transfer passengers change planes and pay each leg; a hub adds a bonus', (
     if (s.lastDay === Math.floor(s.day)) {
       assert.equal(waitingRome() - before, romeOnBoard, 'transfer passengers wait in Paris for Rome');
     }
-    const expectedBonus = hub ? Math.round(romeOnBoard * leg * CONFIG.network.hubBonus) : 0;
-    assert.equal(s.cash - cash, total * leg + expectedBonus);
+    assert.equal(s.cash - cash, total * leg);
   }
 });
 
