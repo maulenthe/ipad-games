@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.222.3 – 2026-12-07 · Das Tutorial endet mit einem Signal
+- **Letzter Schritt:** Am Ende des Tutorials blinken alle zehn Signallampen einmal gemeinsam auf, dann schließt die Karte. So siehst du ohne Text: geschafft.
+- **Neue Gebäude zeigen, wo sie stehen:** Öffnet eine Lernkarte ein neues Gebäude (z. B. „Neu: Labor und Forschung“), umrahmen die Messing-Ecken des Tutorials seinen Knopf in der Bauleiste, solange die Karte offen ist.
+- **Kleinere Tutorial-Karte:** Jede Karte ist höchstens 330 × 190 Pixel groß und deckt weniger von der Karte. Drei Texte sind kürzer (Armbrust, Träger, Depot), in Deutsch und Englisch.
+
 ## v0.222.2 – 2026-12-07 · Das Labor kommt, wenn du es brauchst
 - **Kohlental:** Die Lernkarte „Neu: Labor und Forschung“ kommt jetzt nach Welle 5 statt nach Welle 2. Am Anfang baust du Armbrüste und Depots, danach kommt jede Welle eine neue Karte: Veteranen (3), Turm-Ausbau (4), Labor (5), Verbund (6). Die Karte sagt dir, warum die Forschung jetzt zählt: Ab Welle 8 kommen Panzerkäfer.
 - **Balance:** Weil die Forschung später kommt, wachsen die Gegner auf Kohlental bis Welle 12 nur noch auf das 1,14-Fache (vorher 1,15). Ein guter Aufbau mit Labor hält die Karte wie bisher ohne Verlust.

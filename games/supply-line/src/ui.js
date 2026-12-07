@@ -1441,7 +1441,12 @@ export function createUI(root, handlers) {
   root.append(unlockCard);
   // Clean-Pass 2026-12-03 (QA): one card at a time – while a stage card (or the goal card) is open, the wave
   // preview is its one line; the whole preview comes back after „Verstanden“.
-  new MutationObserver(() => syncMini()).observe(unlockCard, { attributes: true, attributeFilter: ['class'] });
+  // ART H4.4 (POLISH 1, 07.12.): a stage card that opens a building points at its button with the finder (pointLearn).
+  let learnSpot = null;
+  new MutationObserver(() => {
+    syncMini();
+    if (unlockCard.classList.contains('hidden')) learnSpot?.classList.add('hidden'); // the finder goes with the card
+  }).observe(unlockCard, { attributes: true, attributeFilter: ['class'] });
   // --- Wave report (SL-024, Info-Pass Punkt 5): numbers of the last wave and a small bar chart -------------
   const report = el('div', { class: 'wave-report hidden', onclick: () => hideReport() });
   // QA 2026-11-30: a closed report folds into a small button. It never covers the path entrance.
@@ -1533,6 +1538,29 @@ export function createUI(root, handlers) {
     unlockCard.style.animation = '';
     for (const t of stage.opens) { const b = buildButtons.get(t); if (b) { freshLearn.add(t); glow(b); } }
     updateTabDots();
+    // The bar shows the new button with the next frame (main.js refresh) – measure after it.
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (shownStage === stage && !unlockCard.classList.contains('hidden')) pointLearn(stage); }));
+  }
+  /**
+   * ART H4.4: the new building's button (or its tab) gets the tutorial finder – 4 brass corners, no dim – while the
+   * card is open. Not during the tutorial: the coach has its own finder.
+   */
+  function pointLearn(stage) {
+    const type = root.classList.contains('coaching') ? null : stage.opens.find((x) => buildButtons.has(x));
+    const r = type ? uiRect(`build:${type}`) : null;
+    if (!r || !r.w) { learnSpot?.classList.add('hidden'); return; }
+    if (!learnSpot) {
+      learnSpot = el('div', { class: 'spot learn-spot hidden' }, el('div', { class: 'spot-in' }, ...corners()));
+      learnSpot.style.setProperty('--spot-breathe', String(AT.breathe));
+      learnSpot.style.setProperty('--spot-breathe-s', `${AT.breatheS}s`);
+      root.append(learnSpot);
+    }
+    const pad = AT.learnPad;
+    learnSpot.style.transform = `translate(${r.x - pad}px, ${r.y - pad}px)`;
+    learnSpot.style.width = `${r.w + pad * 2}px`;
+    learnSpot.style.height = `${r.h + pad * 2}px`;
+    learnSpot.style.setProperty('--arm', `${armPx(r.w + pad * 2, r.h + pad * 2)}px`);
+    learnSpot.classList.remove('hidden');
   }
   /**
    * QA 2026-11-30: a new stage card is the second page of the wave report. The report names it at the
@@ -1805,10 +1833,11 @@ export function createUI(root, handlers) {
     coachSkip.classList.add('armed');
     skipArmed = setTimeout(() => { skipArmed = 0; coachSkip.textContent = skipLabel; coachSkip.classList.remove('armed'); }, CONFIG.panel.demolishArmSeconds * 1000);
   } }, skipLabel);
+  const coachRow = el('div', { class: 'coach-row' }, coachSkip, coachNext);
   const coach = el('div', { class: 'coach hidden' },
     el('div', { class: 'coach-head' }, coachLamps, coachStep),
     el('div', { class: 'coach-body' }, coachSign, el('div', { class: 'coach-main' }, coachTitle, coachText)),
-    el('div', { class: 'coach-row' }, coachSkip, coachNext));
+    coachRow);
   // Art 2026-12-01: a second frame marks the exit gate (tutorial step 1), so the player sees where the path ends.
   const gateSpotEl = el('div', { class: 'spot-gate hidden' }, ...corners(), el('span', {}, `♥ ${CONFIG.gateSign.name}`));
   root.append(spot, gateSpotEl, coach);
@@ -1861,8 +1890,13 @@ export function createUI(root, handlers) {
     const key = model ? `${model.step}|${model.title}|${model.text}|${model.next}` : '';
     if (key !== lastCoach) {
       lastCoach = key;
-      coach.classList.toggle('hidden', !model);
-      root.classList.toggle('coaching', !!model); // the coach card replaces the tool info line
+      clearTimeout(finaleTimer);
+      coachLamps.classList.remove('blink');
+      if (!model && lampCount && lampIndex === lampCount - 1 && !coach.classList.contains('hidden')) finale();
+      else {
+        coach.classList.toggle('hidden', !model);
+        root.classList.toggle('coaching', !!model); // the coach card replaces the tool info line
+      }
       if (model) {
         coachStep.textContent = model.count ? `${model.index + 1} / ${model.count}` : model.step;
         drawLamps(model);
@@ -1902,9 +1936,27 @@ export function createUI(root, handlers) {
   }
   // ART H4.2/H4.3: lamps (done = lit, current = ring); a step just done snaps its lamp and throws sparks at its target.
   let lampIndex = -1;
+  let lampCount = 0;
   let spotCentre = null;
+  let finaleTimer = 0;
+  /** ART H4.3: after the last step all lamps blink once together (on, off, on), then the card closes. */
+  function finale() {
+    for (const i of coachLamps.children) i.className = 'on';
+    coachLamps.style.setProperty('--lamp-blink', `${AT.blink * 3}s`);
+    void coachLamps.offsetWidth;
+    coachLamps.classList.add('blink');
+    coachRow.classList.add('hidden');
+    lampIndex = -1;
+    finaleTimer = setTimeout(() => {
+      coach.classList.add('hidden');
+      coachRow.classList.remove('hidden');
+      coachLamps.classList.remove('blink');
+      root.classList.remove('coaching');
+    }, AT.blink * 3 * 1000 + AT.blinkHold * 1000);
+  }
   function drawLamps(model) {
     coachLamps.classList.toggle('hidden', !model.count);
+    lampCount = model.count ?? 0;
     if (!model.count) { lampIndex = -1; return; }
     const done = lampIndex >= 0 && model.index > lampIndex;
     coachLamps.replaceChildren(...Array.from({ length: model.count }, (_, i) => el('i', {

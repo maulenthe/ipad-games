@@ -830,6 +830,8 @@ textarea {
   background: radial-gradient(closest-side, var(--spot-pool), transparent);
 }
 .spot.hidden { display: none; }
+/* ART H4.4: the finder of a stage card – the same corners on the new build button, no dim (the map stays playable). */
+.learn-spot { box-shadow: none; pointer-events: none; transition: none; }
 .spot-in { position: absolute; inset: 0; animation: spot-breathe var(--spot-breathe-s, 1.6s) ease-in-out infinite alternate; }
 @keyframes spot-breathe { from { transform: scale(1); } to { transform: scale(var(--spot-breathe, 1.04)); } }
 .spot-in i, .spot-gate i {
@@ -867,7 +869,7 @@ textarea {
 .hint, .boss { z-index: 6; }
 .coach {
   position: absolute; left: calc(var(--safe-l) + 14px); bottom: calc(var(--safe-b) + 108px); z-index: 6;
-  width: 330px; padding: 12px 16px 14px; border-radius: 12px; box-sizing: border-box;
+  width: 330px; padding: 10px 16px 12px; border-radius: 12px; box-sizing: border-box; /* ART H4.2: at most 330 × 190 px (tests/coach-size.mjs) */
   background: var(--coach-bg); border: 1.5px solid var(--brass);
   animation: fadein .2s ease-out;
 }
@@ -882,6 +884,10 @@ textarea {
 .coach-lamps i.now { border: 2px solid var(--gold); }
 .coach-lamps i.snap { animation: lamp-snap var(--lamp-snap, .25s) ease-out; }
 @keyframes lamp-snap { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+/* ART H4.3: after the last step all lamps blink once together – on, off, on (150 ms each). */
+.coach-lamps.blink i { animation: lamp-blink var(--lamp-blink, .45s) linear; }
+@keyframes lamp-blink { 0%, 33.3% { opacity: 1; } 33.4%, 66.6% { opacity: .15; } 66.7%, 100% { opacity: 1; } }
+.coach-row.hidden { display: none; }
 .coach-step { color: var(--coach-count); font-size: 12px; font-weight: 600; }
 .coach-body { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; }
 .coach-sign {
@@ -896,9 +902,9 @@ textarea {
   background: linear-gradient(90deg, var(--gold) 0 40%, var(--lamp-off) 40% 100%);
 }
 .coach-main { flex: 1; min-width: 0; }
-.coach-title { display: block; color: var(--gold); font-size: 20px; font-weight: 700; }
+.coach-title { display: block; color: var(--gold); font-size: 20px; line-height: 1.2; font-weight: 700; }
 .coach-title.hidden { display: none; }
-.coach p { margin: 2px 0 10px; font-size: 15px; line-height: 1.4; color: var(--text); }
+.coach p { margin: 2px 0 8px; font-size: 15px; line-height: 1.4; color: var(--text); }
 .coach p b { color: var(--gold); font-weight: 700; }
 .coach-row { display: flex; justify-content: space-between; gap: 8px; }
 .coach .btn { min-height: 44px; font-size: 15px; }

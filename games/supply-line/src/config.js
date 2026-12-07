@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.222.2',
+  version: '0.222.3',
 };
 
 export const CONFIG = {
@@ -79,7 +79,10 @@ export const CONFIG = {
     // settles from 1.06 to 1 in `chapterZoom`. Values of style.css .end-stage (keep in step).
     // ART H4: tutorial finder glides `glide` s to the next target, breathes 1.00 ↔ `breathe` in `breatheS` s; a done
     // step snaps its lamp (`snap` s) and throws `sparks` sparks `sparkPx` far for `sparkLife` s.
-    tutorial: { glide: 0.45, breathe: 1.04, breatheS: 1.6, snap: 0.25, sparks: 6, sparkPx: 26, sparkLife: 0.4, armMin: 16, armMax: 28, armShare: 0.3 },
+    // blink: s per phase of the last blink (on, off, on; ART H4.3), blinkHold: s the lit row stays before the card closes;
+    // learnPad: px the stage-card finder stands off its build button (ART H4.4).
+    tutorial: { glide: 0.45, breathe: 1.04, breatheS: 1.6, snap: 0.25, sparks: 6, sparkPx: 26, sparkLife: 0.4, armMin: 16, armMax: 28, armShare: 0.3,
+      blink: 0.15, blinkHold: 0.3, learnPad: 4 },
     end: { stage: [0.25, 0.6], star0: 0.4, starGap: 0.35, pop: 0.3, sparks: 6, sparkLife: 0.25, report: 0.2, limit: 2.0, chapterZoom: 1.6 },
     // ART J1 „Die lange Schicht“ (endless): the light changes every `every` endless waves (= every milestone); the
     // factors glide in `glide` s (ease-in-out) once the milestone window closes, the chip under the wave bar stays `chip` s.
@@ -998,7 +1001,7 @@ export const CONFIG = {
       { id: 'welcome', text: 'Gegner laufen über den Pfad zum Tor. Jeder Gegner, der das Tor erreicht, kostet Leben.', next: 'Los geht’s', focus: { tile: [0, 3, 10, 3] }, gate: true, view: 'route', hold: true },
       { id: 'sawmill', lock: 'Baue zuerst ein Sägewerk', text: 'Tippe auf „Sägewerk“, dann auf ein Waldfeld und auf ✓. Das Sägewerk macht Holz.', build: 'sawmill', tile: [11, 7, 2, 3], hold: true },
       { id: 'boltshop', lock: 'Baue zuerst eine Werkstatt', text: 'Tippe auf „Werkstatt“, dann auf das markierte Feld und auf ✓. Die Werkstatt macht aus Holz Bolzen.', build: 'boltshop', tile: [10, 9, 1, 1], hold: true },
-      { id: 'crossbow', lock: 'Baue zuerst eine Armbrust', text: 'Tippe auf „Armbrust“, dann auf das Feld am Pfad und auf ✓. Die Armbrust schießt mit Bolzen auf Gegner.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
+      { id: 'crossbow', lock: 'Baue zuerst eine Armbrust', text: 'Tippe auf „Armbrust“, dann auf das Feld am Pfad und auf ✓. Die Armbrust schießt Bolzen auf Gegner.', build: 'crossbow', tile: [9, 5, 1, 1], hold: true },
       // QA 2026-11-30: one crossbow alone loses 4 lives in wave 1 – the second one (lower path, curve) comes before the wave.
       { id: 'tower2', lock: 'Baue zuerst die 2. Armbrust', text: 'Baue eine zweite Armbrust unten an der Kurve. Zwei Armbrüste halten Welle 1.', build: 'crossbow', count: 2, tile: [7, 11, 1, 1], hold: true },
       { id: 'wave', text: 'Jetzt kommen die Gegner. Tippe rechts unten auf „Welle 1 rufen“.', until: { wave: 1 }, focus: { ui: 'wave' }, hold: true },
@@ -1006,9 +1009,9 @@ export const CONFIG = {
       // then (QA 2026-12-03: 60 s at 1× without a task): from `kills` defeated enemies on the card shows the tempo
       // button, until the game runs at least as fast as the focus says („speed:2“).
       // QA 03.12. (POLISH 1): the ⚠ of a low tower in wave 1 had no word – the card names it in one half sentence.
-      { id: 'flow', text: 'Deine Armbrüste schießen von selbst. Die Punkte sind Träger mit neuen Bolzen, ein ⚠ heißt: Bolzen werden knapp.', until: { cleared: 1 },
+      { id: 'flow', text: 'Deine Armbrüste schießen von selbst. Die Punkte sind Träger mit Bolzen, ⚠ heißt: Bolzen werden knapp.', until: { cleared: 1 },
         then: { kills: 3, text: 'Tippe oben auf das Tempo. Dann läuft die Welle schneller.', focus: { ui: 'speed:2' } } },
-      { id: 'depot', title: 'Welle 1 geschafft!', text: 'Baue ein Depot am Rand des Kreises. Dann wird dein Netz größer, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
+      { id: 'depot', title: 'Welle 1 geschafft!', text: 'Baue ein Depot am Rand des Kreises. So wächst dein Netz, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
       // QA 2026-12-03 (SOFORT): ring and text ask for the same thing – the third crossbow is a build step
       // (button → field → ✓). Only the last card points at „Welle 2 rufen“.
       { id: 'tower3', text: 'Für besiegte Gegner bekommst du Gold. Baue damit eine dritte Armbrust am Pfad.', build: 'crossbow', count: 3, tile: [7, 5, 1, 1], hold: true },

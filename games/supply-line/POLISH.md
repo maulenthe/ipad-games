@@ -6,9 +6,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
-### 1. Neuling versteht nicht (Erstspieler)
-- [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
-
 ### 4. Ende-Bühne, Feldzug, Endlos
 - [ ] (QA, 06.12.) **Meilensteine:** Icon „Akkord“ ◒ unlesbar; Karten ungleich hoch. – Icon wie die Baubar-Icons; Text kürzer.
 - [ ] (QA, 06.12.) **Brücken-Weg setzt nur das erste Depot als Vorschau** (Eisgang W7). – Nach dem Bau die nächste Marke als Vorschau.
@@ -24,6 +21,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] Tutorial-Rest Art H4 (v0.222.3): Lampen blinken nach Schritt 10 (`finale` in `ui.js`), Lernkarte zeigt mit dem Sucher auf den neuen Bau-Knopf (`pointLearn`, Prüfbild `tests/shot-learn-spot.mjs`), Karte ≤ 330 × 190 px (Prüfung `tests/coach-size.mjs`, Deutsch und Englisch).
 - [x] Labor-Lernkarte nach Welle 5 statt 2 (v0.222.2): Karten W3 Veteranen, W4 Ausbau, W5 Labor, W6 Verbund; Kohlental `hpRamp` 1,15 → 1,14 hält `LAB_K` bei 20 ♥ (Messung `BALANCE.md`).
 - [x] Vorschau und Niederlage nennen dieselbe Ursache (v0.222.1): eine Regel `ammoIsCause` in `sim/breach.js` für Endfenster und Vorschau (`forecastAmmoCause`); wenig Leerlauf heißt „✗ Türme zu schwach · Bolzen: nur 10 % der Zeit leer“.
 - [x] Gold-Plan nur auf Leicht, sonst „Dein Gold kann …“; jeder Bau zeigt „+N ♥“ (v0.222.0, CEO-Befund 07.12.).
