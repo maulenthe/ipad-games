@@ -50,11 +50,15 @@ export const CHAPTER_3 = {
       hp: 0.9,
       startTech: ['chainB', 'chainF'],
       // Air waves: flyers in tight flocks (one burst hits several), airships (armour 3) from wave 6.
+      // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W8 the air (flak), W10 a beetle column instead of
+      // airships (★ to the foundry: the iron goes to the ground), W12 air and armour at once (the ★ cannot serve both –
+      // a mortar more), W13 a swarm mass (mortar, area). Nothing new built costs 8–14 ♥ in W8, W12 and W13.
       waves: [
         1, 2, { wave: 3, add: [['flyer', 4, 0.6, 6]] }, 4, { wave: 5, add: [['flyer', 6, 0.6, 8]] },
         { wave: 6, add: [['airship', 2, 4, 10]] }, 7, { wave: 8, add: [['flyer', 14, 0.3, 6], ['airship', 3, 4, 14]] }, 9,
-        { wave: 10, add: [['airship', 5, 3, 8]] }, { wave: 11, add: [['flyer', 20, 0.3, 4]] },
-        { wave: 12, add: [['airship', 6, 3, 6]] }, 13, { wave: 14, add: [['flyer', 24, 0.3, 4], ['airship', 6, 3, 16]] },
+        { wave: 10, add: [['beetle', 8, 1.2, 4]] }, { wave: 11, add: [['flyer', 20, 0.3, 4]] },
+        { wave: 12, add: [['airship', 6, 3, 6], ['beetle', 8, 1.2, 4]] }, { wave: 13, add: [['swarm', 40, 0.12, 8]] },
+        { wave: 14, add: [['flyer', 24, 0.3, 4], ['airship', 6, 3, 16]] },
         { wave: 15, add: [['colossus', 1, 1, 20], ['airship', 8, 3, 10]] },
       ],
       tech: ['doubleShift', 'depot2', 'service', 'ammoEff', 'reserve', ...SWITCHES],

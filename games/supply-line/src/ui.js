@@ -3576,9 +3576,9 @@ export function createUI(root, handlers) {
         // QA 2026-12-02: the badge sits in the name cell, so the front counts keep their columns.
         ...items.flatMap((it) => {
           const row = previewRow(it, piers);
-          const chip = el('span', { class: `chip${row.boss ? ' is-boss' : ''}${row.fresh ? ' is-new' : ''}` }, enemyIcon(it.type),
+          const chip = el('span', { class: `chip${row.boss ? ' is-boss' : ''}${row.fresh || row.surge ? ' is-new' : ''}` }, enemyIcon(it.type),
             el('span', { class: 'nm' }, row.name, ...(row.boss ? [el('em', { class: 'new boss-tag' }, 'Boss')] : []),
-              ...(row.fresh ? [el('em', { class: 'new' }, t('neu'))] : [])), el('b', {}, row.count),
+              ...(row.fresh ? [el('em', { class: 'new' }, t('neu'))] : []), ...(row.surge ? [el('em', { class: 'new' }, t('mehr'))] : [])), el('b', {}, row.count),
             ...row.fronts.map((n) => el('i', {}, n)));
           // Clean-Pass 2026-12-03 (QA): what the new type does and its counter, once, under its row.
           return it.line ? [chip, el('small', { class: 'new-line' }, it.line)] : [chip];

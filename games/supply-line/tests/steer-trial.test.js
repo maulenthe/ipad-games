@@ -55,12 +55,13 @@ test('no flak tower yet: ★ changes nothing, so the preview does not ask', () =
   assert.ok(r && r.gain <= 0, `gain ${r?.gain}`);
 });
 
-test('a ground wave before the big air wave 14: the question comes one wave ahead', () => {
-  const s = buildPhase(FLAK_F, 12); // the bot gave the foundry ★ for ground wave 13
+// Ernte 08.12. („Keine Welle ohne Wahl“): the beetle column of wave 10 is the ground wave before the flyer flock of 11.
+test('a ground wave before the big air wave 11: the question comes one wave ahead', () => {
+  const s = buildPhase(FLAK_F, 9); // the bot gave the foundry ★ for ground wave 10
   const h = steerAhead(s);
-  assert.equal(h.wave, 14);
+  assert.equal(h.wave, 11);
   assert.equal(s.buildings.find((b) => b.id === h.id).type, 'flakworks');
-  assert.equal(steerHorizon(s, h), 14);
+  assert.equal(steerHorizon(s, h), 11);
   const r = steerTrialRun(s, h);
   assert.ok(r.gain >= 6, `without ${r.without} ♥, with ${r.with} ♥`);
 });

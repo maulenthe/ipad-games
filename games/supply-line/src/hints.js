@@ -160,6 +160,19 @@ export function enemyLine(state, type, advise = true) {
   return parts.length ? parts.join(' · ') : CONFIG.preview.trait.plain;
 }
 
+/**
+ * Ernte 08.12. („Keine Welle ohne Wahl“): the line of a new or surging type in the preview – its danger in words first
+ * (CONFIG.preview.danger), then its traits and, with advice, the counter. Types without a danger text keep enemyLine.
+ */
+export function threatLine(state, type, advise = true) {
+  const danger = CONFIG.preview.danger[type];
+  if (!danger) return enemyLine(state, type, advise);
+  // The danger already says „fliegt“ and „schnell“ in other words – the line keeps the numbers.
+  const T = CONFIG.preview.trait;
+  const traits = enemyTraits(type).filter((x) => x !== T.air && x !== T.fast);
+  return [danger, ...traits, ...(advise ? [counterShort(state, type)] : [])].join(' · ');
+}
+
 /** All context tips that fit the moment, most important first: [{ id, text }]. */
 /**
  * Art 2026-11-30: does warning w mean tower b? The tower panel shows a warning only for its own tower;

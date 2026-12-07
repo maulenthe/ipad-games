@@ -287,7 +287,9 @@ export const EN = {
         ],
       },
     },
-    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', cut: 'cuts a link', jam: 'jams a depot', slow: 'stops carriers', convoy: 'costs no ♥ · loot', leak: 'costs {n} ♥', plain: 'standard enemy' } },
+    preview: { trait: { air: 'flies', fast: 'fast', armor: 'Armor {n}', shield: 'Shield {n}', heal: 'heals neighbours', cut: 'cuts a link', jam: 'jams a depot', slow: 'stops carriers', convoy: 'costs no ♥ · loot', leak: 'costs {n} ♥', plain: 'standard enemy' },
+      danger: { runner: 'more than ever before', swarm: 'single shots fall behind', beetle: 'bolts bounce off',
+        flyer: 'ground towers cannot hit them', airship: 'ground towers cannot hit it', shield: 'the shield soaks the first hits' } },
     // Plural names in build advice („+3 Sägewerke“, sim/supply.js fixPart).
     supply: { plural: { sawmill: 'Sawmills', boltshop: 'Workshops', mine: 'Mines', colliery: 'Collieries', smelter: 'Smelters',
       foundry: 'Foundries', pump: 'Pumps', refinery: 'Refineries', coppermine: 'Copper mines', winder: 'Coil works' } },
@@ -740,6 +742,7 @@ export const EN = {
     '+{n} Felder': '+{n} tiles',
     '{n} Turmplätze': '{n} tower spots',
     'neu': 'new',
+    'mehr': 'more', // Ernte 08.12.: preview badge of a surging enemy type
     '1 Turm versorgt': '1 tower supplied',
     '{n} Türme versorgt': '{n} towers supplied',
     'Wald': 'forest',

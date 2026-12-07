@@ -158,6 +158,24 @@ export function newEnemyTypes(num, ctx) {
 }
 
 /**
+ * Ernte 08.12. („Keine Welle ohne Wahl“): enemy types the match has met before that come in far greater numbers –
+ * at least CONFIG.preview.surge.ratio × and surge.min more than in any earlier wave. The preview names their danger
+ * once in words, like a new type. Returns an array of type ids, wave order (new types are not in it).
+ */
+export function surgeTypes(num, ctx) {
+  const { ratio, min } = CONFIG.preview.surge;
+  const most = {};
+  for (let n = 1; n < num; n++) {
+    const per = {};
+    for (const g of waveGroups(n, ctx)) per[g.type] = (per[g.type] ?? 0) + g.count;
+    for (const t in per) most[t] = Math.max(most[t] ?? 0, per[t]);
+  }
+  const now = {};
+  for (const g of waveGroups(num, ctx)) now[g.type] = (now[g.type] ?? 0) + g.count;
+  return Object.keys(now).filter((t) => most[t] && !CONFIG.enemies[t].boss && now[t] >= most[t] * ratio && now[t] - most[t] >= min);
+}
+
+/**
  * Strength of a wave: total enemy HP (shields included) with the wave and map HP factors.
  * The difficulty factor is the same for all waves of a match, so ratios between waves ignore it.
  */

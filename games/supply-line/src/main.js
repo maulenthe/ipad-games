@@ -28,7 +28,7 @@ import { thawAhead, iceLinks } from './sim/thaw.js';
 import { buildCost, talentAdd, talentMul, validTalents, talentPoints, toggleTalent } from './sim/talents.js';
 import { commanderModel, matchTalents, talentBadge, talentRows, levelWithTalents } from './commander.js';
 import { capOf, hqCap, checkResearch, nextDepotStage, recipeTime, hasTech, ammoUse, techAllowed, closedBy, techCost, missingReqs, missingText, switchLadder, techLevel } from './sim/tech.js';
-import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, routeOf, planHasNetFoes, nextNetWave } from './sim/waves.js';
+import { waveCount, earlyBonus, wavePreview, waveGroups, strengthRatio, countChange, newEnemyTypes, surgeTypes, routeOf, planHasNetFoes, nextNetWave } from './sim/waves.js';
 import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
@@ -59,7 +59,7 @@ import { towerStats, tiersOf, nextTier, checkTowerUpgrade, signalFactor, towerRa
 import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
-import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
+import { bannerFor, mapAlert, trackLoss, lossFading, threatLine, enemyAdvise, actDry } from './hints.js';
 import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { idleTail, restOffer } from './sim/idletail.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort, counterPrice } from './sim/stats.js';
@@ -3089,14 +3089,23 @@ function openMilestone() {
 let freshOf = null;
 let freshWave = -1;
 let freshList = [];
+let surgeList = [];
 function freshMarked(items) {
-  if (freshOf !== state || freshWave !== state.wave) { freshOf = state; freshWave = state.wave; freshList = newEnemyTypes(state.wave + 1, state); }
+  if (freshOf !== state || freshWave !== state.wave) {
+    freshOf = state; freshWave = state.wave; freshList = newEnemyTypes(state.wave + 1, state);
+    surgeList = surgeTypes(state.wave + 1, state); // Ernte 08.12.: a known type in far greater numbers („mehr“)
+  }
   // Clean-Pass 2026-12-03 (QA): the new type carries its one line (traits + counter) – no tip card any more.
   // QA 2026-12-03: the counter only with a forecast loss and never in the tutorial (one advice, not two).
   // SL-042: a proven fire step in the preview is the one advice – the line then names no own counter.
   const dry = !!(fc.shown && fc.shown.wave === state.wave + 1 && !fc.shown.ok);
   const advise = enemyAdvise(tutorialActive(), forecastLoss(state), duelAdvice(), !!learnBlock(state, 'upgrade'), dry);
-  for (const it of items) if (freshList.includes(it.type)) { it.fresh = true; it.line = enemyLine(state, it.type, advise); }
+  for (const it of items) {
+    if (freshList.includes(it.type)) it.fresh = true;
+    else if (surgeList.includes(it.type)) it.surge = true;
+    else continue;
+    it.line = threatLine(state, it.type, advise);
+  }
   return items;
 }
 

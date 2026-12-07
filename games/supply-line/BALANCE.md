@@ -2,6 +2,19 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
+## 2026-12-08 – v0.232.0, „Keine Welle ohne Wahl“: Salzküste und Frostsee (Ernte Tag 2)
+
+Messskript `tests/choice-map.mjs` (Normal, Hauptbot): Zustand direkt nach der Welle davor, die Welle auf Kopien – ohne neuen Bau und je mit einem neuen Turm jeder Art, deren Munition das Netz schon macht, oder dem Gold-Plan. **Wahl** = die beste Antwort rettet ≥ 3 ♥. Gold = Gold des Bots beim Rufen.
+
+| Karte | Wahl-Wellen (Antwort, gerettete ♥) | Lücke | Gold ab W9 | Hauptbot L · N · E | Lektion |
+|---|---|---|---|---|---|
+| Salzküste vorher | W12 (Säure +8) | 6 | ≤ 88 | 30 · 20 · 10 | acid 20, lab 16 |
+| **Salzküste** | W6 Schwarm (Armbrust +4), W9 Panzer (Säure +6), W12 Flieger (Ausbau +8), W15 Panzer (Säure +4) | **2** | ≤ 41 | 30 · 16 · 6 | acid 16, lab 8 |
+| Frostsee vorher | W8 (Flak +14) | 7 | ≤ 79 | 30 · 17 · 7 | Flak 17, Armbrust 5 |
+| **Frostsee** | W8 Luft (Flak +14), W12 Luft + Panzer (Mörser +8), W13 Schwarm (Mörser +8); W10 Panzer = ★ Gießerei | **3** | ≤ 89 | 30 · 17 · 7 | Flak 17, Armbrust 11 |
+
+Salzküste: Der Bot baut Kette E nach 12 statt 24 Aufträgen (Säure steht zu W8, wie bei einem Spieler mit Kette E um W5). Frostsee-Vorrang: ★ nach Vorschau 17 ♥, immer ★ Flak verliert W14 (W12/W13 brauchen Eisen am Boden), 2. Schmelze 4 ♥, ohne ★ verliert W11. Die Vorschau nennt die Gefahr einer neuen oder stark wachsenden Art in Worten („mehr“, ≥ 1,6× und ≥ +4).
+
 ## 2026-12-07 – v0.222.2, Kohlental: Labor-Karte nach Welle 5 (POLISH 1)
 
 ♥ Normal, Kampagne, Bot `spend` / `mixed` / ohne Ausbau (Seeds gleich). Labor nach n Aufträgen von `SOLID` (`LAB_K` = 9).
@@ -93,19 +106,4 @@ Normal, Seed 1, Hauptbots mit Gold für Ausbauten. Zahlen sind die letzte erreic
 
 Auf Rostfluss gewinnt `BRIDGE_R` ohne Modifikator die Kampagne und schließt 19 Endlos-Wellen ab. Alle Einzelregeln kosten dort 1–6 Wellen, alle Hauptbots erreichen Welle 12. +40 % Boss-LP kosteten `BRIDGE_R` keine Welle, +75 % kosteten eine.
 
-## 2026-12-03 07:57 – v0.78.16, Talentbaum × Schwierigkeit, Druck je Welle, Leicht
-
-| Messung (Kohlental `LAB_K` · Messing `SOLID_M` · Kupfer `TESLA_K` · Rost `BRIDGE_R` · Eisen `BOTH_E`, Hauptbot + `spend`, Seeds 1–5 gleich) | Ergebnis | Befund |
-|---|---|---|
-| passiv Leicht / Normal · Hauptbot Leicht / Normal / Eisern | N W4 / N W3 · S 30 (kein ♥ verloren) / 20 · 15 · 19 · 15 · 13 / 10 · 5 · 9 · 5 · 3 ♥, 17,7–27,4 Min. | unverändert seit v0.78.7 |
-| Eisern, ein voller Ast (12 TP): Logistik / Industrie / Feuerkraft | 10 · 10 · 10 · 3 · 10 / 10 · 8 · 10 · 10 · 6 / 10 · 10 · 10 · 6 · 10 ♥ | jeder Ast schließt 3–4 Karten, keiner alle |
-| Knoten 1–3 je Ast (15 TP): Eisern / Normal | 10 · 10 · 10 · 10 · 9 / 20 · 20 · 20 · 20 · 19 ♥; Eisen 22,9 → 18,5 Min. | nicht nötig, aber stark: mit den TP der Normal-Kampagne ist Eisern fast ohne Verlust, Stern „Leben“ überall sicher |
-| Eisern, 5 TP: Logistik 1–3 / Feuerkraft 1–3 | 10 · 5 · 1 · 4 · 5 / 10 · 10 · 10 · 3 · 3 ♥ | Logistik 1–3 kostet den Bot auf Kupfer 9 → 1 ♥ (Tempo, starre Bauliste, wie 02.12.) |
-| Nebenbots und Bauliste 50 / 70 / 85 % + `spend`: Leicht · Normal | Leicht S in 19 von 22 Läufen · Normal Nebenbots N W12–14, 70 % gewinnt 5 von 5 (Kupfer 1 ♥) · `LEAN_E` (8 Türme) S 18 / Eisern S 8 statt 13 / 3 ♥ | Leicht verzeiht viel; Ausbau schlägt mehr Türme |
-| ♥-Verlust je Welle, Normal | Messing −4 in W10 · Kupfer −1 in W7 · Rost −5 in W7 · Eisen −7 in W8–14 | Verlust kommt meist in einer Welle |
-| Tiefster Gegner je Welle in % des Pfads, Normal | Kohlental ≤ 69 % · Kupfer 100 % in W7, danach 45–58 % (W8–15) · Rost 90 % in W9–10 · Eisen 100 % in W8, 10, 12, 14 | Kupfer ab W8 ohne Druck für den Tesla-Bot; `CROSSBOWS_K` und 50 % verlieren dort |
-| Gold beim Wellenende · FP am Partieende | 31–234 Gold · 7 · 62 · 402 · 349 · 265 FP | kein Überschuss; FP erst in den letzten 2 Wellen |
-
-Kein neuer Auftrag: kein neuer klarer Befund, und die Vorgabe „Balance nicht ändern“ (Gesellschafter, 03.12.) gilt. Talentstärke und Kupfer-Spätphase beobachten, wenn Mauritz Eisern spielt. Auftrag Messingküste `hp` 1,08 bleibt offen.
-
-Ältere Messungen (03.12., v0.78.7 und früher): Git-Historie dieser Datei.
+Ältere Messungen (bis 03.12., v0.78.16): Git-Historie von `BALANCE.md`.

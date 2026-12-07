@@ -74,12 +74,14 @@ export function previewVerdict(cover, supply) {
  * counts into the next line. Cells: icon, name (with the badge inside), count, then one count per front (split).
  * Pure view data: { boss, fresh, name, count, fronts: string[] }.
  */
-export function previewRow({ type, count, byRoute, fresh }, piers = null) {
+export function previewRow({ type, count, byRoute, fresh, surge }, piers = null) {
   const def = CONFIG.enemies[type];
   const split = !!piers && piers.length > 1;
   return {
     boss: !!def.boss,
     fresh: !!fresh,
+    surge: !fresh && !!surge, // Ernte 08.12.: far more of a known type – badge „mehr“
+
     name: def.name, // Clean-Pass 2026-12-03: „Boss“ is a red badge beside the name (the name stays one line)
     count: `×${count}`,
     fronts: split ? piers.map((p, r) => String(byRoute?.[r] ?? 0)) : [],

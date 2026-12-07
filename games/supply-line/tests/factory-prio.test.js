@@ -83,8 +83,9 @@ test('bots: steering the iron by the wave preview wins clearly; no Vorrang loses
   const none = playBot(FLAK_F_NOSTEER, OPTS);
   assert.equal(none.phase, 'lost', 'foundry first starves the flak in the big air waves');
   const always = playBot(FLAK_F_NOSTEER, { ...OPTS, each: (s) => { for (const b of s.buildings) if (b.type === 'flakworks' && !b.prio) applyAction(s, { type: 'setPriority', id: b.id, high: true }); } });
-  assert.equal(always.phase, 'won');
-  assert.ok(steer.lives - always.lives >= 4, `steer ${steer.lives} ♥ vs always flak ${always.lives} ♥ – timing matters`);
+  // Ernte 08.12. („Keine Welle ohne Wahl“): W12 brings air and armour, W13 a swarm mass – always ★ flak starves the
+  // mortars; it loses or ends far behind.
+  assert.ok(always.phase === 'lost' || steer.lives - always.lives >= 4, `steer ${steer.lives} ♥ vs always flak ${always.lives} ♥ – timing matters`);
   const two = playBot(FLAK2_F, OPTS);
   assert.equal(two.phase, 'won', 'a second smelter is the other answer');
   assert.ok(steer.lives - two.lives >= 6, `steer ${steer.lives} ♥ vs 2nd smelter ${two.lives} ♥`);

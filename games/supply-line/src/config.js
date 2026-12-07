@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.231.1',
+  version: '0.232.0',
 };
 
 export const CONFIG = {
@@ -1117,7 +1117,13 @@ export const CONFIG = {
     // names the problem and the place (Tap = Zeigen) – the supply puzzle is the player's decision (Grundsatz 2).
     adviceOn: ['easy'],
     // Clean-Pass 2026-12-03 (QA): a new enemy type gets one line under its row (traits from its values + counter).
-    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', cut: 'kappt eine Verbindung', jam: 'legt ein Depot lahm', slow: 'hält Träger an', convoy: 'kostet kein ♥ · Beute', leak: 'kostet {n} ♥', plain: 'Standardgegner' } },
+    trait: { air: 'fliegt', fast: 'schnell', fastSpeed: 2, armor: 'Panzerung {n}', shield: 'Schild {n}', heal: 'heilt Nachbarn', cut: 'kappt eine Verbindung', jam: 'legt ein Depot lahm', slow: 'hält Träger an', convoy: 'kostet kein ♥ · Beute', leak: 'kostet {n} ♥', plain: 'Standardgegner' },
+    // Ernte 08.12. („Keine Welle ohne Wahl“, CEO: „Neu: 7 Panzerkäfer – Bolzen prallen ab“): the line of a new type or a
+    // surge (sim/waves.js surgeTypes: ≥ ratio × and ≥ min more than in any earlier wave) starts with its danger in
+    // words – the problem, not the answer (the answer is the player's choice).
+    surge: { ratio: 1.6, min: 4 },
+    danger: { runner: 'mehr als je zuvor', swarm: 'Einzelschüsse kommen nicht nach', beetle: 'Bolzen prallen ab',
+      flyer: 'Boden-Türme treffen sie nicht', airship: 'Boden-Türme treffen es nicht', shield: 'der Schild schluckt die ersten Treffer' } },
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.

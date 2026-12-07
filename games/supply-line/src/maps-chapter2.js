@@ -69,9 +69,13 @@ CHAPTER_2.salzkueste = {
     // QA-Spaß 07.12. („Die Säure kam bei mir nie ins Spiel“, 82 FP in W11): chain B comes along from the earlier maps
     // like a delivery – only chain E (40 FP) stands between the player and the acid, around wave 5.
     startTech: ['chainB'],
-    // Probe „Säure frisst Panzer“ (06.12.): two beetle columns test the acid sprayer in front of the crossbows.
-    waves: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, { wave: 12, add: [['beetle', 3, 1.2, 8]] }, 13, 14,
-      { wave: 15, add: [['beetle', 4, 1.2, 8]] }, 16, { wave: 16, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
+    // Probe „Säure frisst Panzer“ (06.12.): beetle columns test the acid sprayer in front of the crossbows.
+    // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): from wave 6 every 3rd wave asks for another answer –
+    // W6 swarm mass (more crossbows or tiers), W9 beetles (acid), W12 a flyer flock (crossbow tiers – acid cannot hit
+    // the air), W15 a beetle column (acid). Nothing new built costs 4–10 ♥ in these waves; the right build saves them.
+    waves: [1, 2, 3, 4, 5, { wave: 6, add: [['swarm', 24, 0.15, 8]] }, 7, 8, { wave: 9, add: [['beetle', 4, 1.4, 6]] }, 10, 11,
+      { wave: 12, add: [['flyer', 14, 0.4, 6]] }, 13, 14, { wave: 15, add: [['beetle', 10, 0.9, 8]] }, 16,
+      { wave: 16, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
     // needs (QA 07.12., „Die Lernkarte schickt in eine Sackgasse“): research the card's buildings wait for. The card
     // names it first, the research button glows until it is done (main.js researchFirst).
     learn: [{ id: 'coast', opens: [], needs: ['chainE'], when: { built: 'crossbow' },

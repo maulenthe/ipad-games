@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.232.0 – 2026-12-08 · Keine Welle ohne Wahl (Salzküste, Frostsee)
+- **Die Mitte der Karte fragt wieder:** Auf der Salzküste verlangt ab Welle 6 jede 3. Welle eine andere Antwort: Welle 6 ein großer Schwarm, Welle 9 die ersten Panzerkäfer (Säure!), Welle 12 ein Fliegerschwarm (Säure trifft keine Flieger), Welle 15 eine lange Käfer-Kolonne. Baust du nichts Neues, kostet jede dieser Wellen 4 bis 8 ♥.
+- **Frostsee:** Nach der großen Luft-Welle 8 kommt in Welle 10 eine Käfer-Kolonne statt Luftschiffe (★ für die Gießerei), in Welle 12 Luftschiffe und Panzerkäfer zugleich und in Welle 13 ein Schwarm aus 60 Gegnern. Ein ★ reicht in Welle 12 nicht für beide – ein Mörser mehr schon.
+- **Die Vorschau nennt die Gefahr:** Bei einer neuen Gegnerart steht jetzt zuerst, was sie gefährlich macht: „Bolzen prallen ab“, „Boden-Türme treffen sie nicht“, „Einzelschüsse kommen nicht nach“. Kommt eine bekannte Art in viel größerer Zahl, trägt sie das Zeichen „mehr“ und dieselbe Zeile. Die Antwort wählst du.
+
 ## v0.231.1 – 2026-12-07 · Ein Wort für „hält“
 - **Die Wellen-Vorschau sagt es überall gleich:** Hält die nächste Welle, steht offen wie zugeklappt „✓ hält“. Reicht die Munition, aber die Türme nicht, heißt es „Munition reicht · Türme zu schwach“ – nicht mehr einmal „Nachschub“ und einmal „Munition“.
 - **Ruhiger Boden im Kohlental:** Die dunklen Flecken auf der leeren Platte sind höchstens noch ein Feld groß und kaum heller oder dunkler als der Boden. Die Karte sieht nicht mehr wie ein Tarnmuster aus.
