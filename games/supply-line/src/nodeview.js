@@ -19,6 +19,16 @@ export function isRingNode(type) {
 }
 
 /**
+ * POLISH 5 „Gleiches sieht gleich aus“: the outline that tells a node apart before its symbol does (pure).
+ * depot = smooth ring with the lamp in the middle, servicehall = cog ring, cableway = cable through the tile with two
+ * pulleys, signal = smooth ring with its mast symbol. null for other buildings.
+ */
+export function nodeOutline(type) {
+  if (!isRingNode(type)) return null;
+  return type === 'servicehall' ? 'cog' : type === 'cableway' ? 'cable' : 'ring';
+}
+
+/**
  * Look of one node at this moment (pure). online = the network reaches it (net.depotById), flareAt = the last time a
  * carrier left or passed it (seconds, view clock) or undefined. shift (ART J1, shiftview.js): the endless look – the glow
  * × its `light` factor, capped at its `nodeMax` (deep night 0.34). Returns { on, glowA, level }.
@@ -103,6 +113,10 @@ export function drawRingNode(ctx, type, x, y, s, look, lamp, edge = null, symbol
       }
     }
   }
+  const outline = nodeOutline(type);
+  const ringA = a0 * (look.on ? 1 : N.offRingA);
+  if (outline === 'cog') cogTeeth(ctx, cx, cy, r, s, ringA);
+  if (outline === 'cable') cableThrough(ctx, x, cx, cy, r, s, ringA);
   // the ring
   ctx.fillStyle = N.fill;
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
@@ -133,12 +147,50 @@ export function drawRingNode(ctx, type, x, y, s, look, lamp, edge = null, symbol
   ctx.globalAlpha = a0;
 }
 
+/** Service hall outline: N.teeth brass teeth around the ring (a cog), drawn under the ring. */
+function cogTeeth(ctx, cx, cy, r, s, alpha) {
+  const a0 = ctx.globalAlpha;
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = N.ring;
+  ctx.lineWidth = N.toothW * s;
+  ctx.lineCap = 'butt';
+  ctx.beginPath();
+  for (let i = 0; i < N.teeth; i++) {
+    const a = (i / N.teeth) * TAU + Math.PI / N.teeth;
+    const c = Math.cos(a), d = Math.sin(a);
+    ctx.moveTo(cx + c * r * 0.85, cy + d * r * 0.85);
+    ctx.lineTo(cx + c * (r + N.toothOut * s), cy + d * (r + N.toothOut * s));
+  }
+  ctx.stroke();
+  ctx.globalAlpha = a0;
+}
+
+/** Cableway outline: the cable runs through the whole tile at the gondola height, a pulley on each side of the ring. */
+function cableThrough(ctx, x, cx, cy, r, s, alpha) {
+  const a0 = ctx.globalAlpha;
+  const y = cy - N.symbolR * s * 0.45;
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = N.cable;
+  ctx.lineWidth = Math.max(1, N.cableW * s);
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s, y); ctx.stroke();
+  for (const side of [-1, 1]) {
+    const px = cx + side * r;
+    ctx.fillStyle = N.ring;
+    ctx.beginPath(); ctx.arc(px, y, N.pulleyR * s, 0, TAU); ctx.fill();
+    ctx.fillStyle = N.hub;
+    ctx.beginPath(); ctx.arc(px, y, N.pulleyR * s * 0.4, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = a0;
+}
+
 /** Cableway: cable across the ring and a small brass gondola (k = half the symbol size, r = ring radius). */
 function cablewaySymbol(ctx, cx, cy, k, r) {
   const s = k / N.symbolR;
+  ctx.strokeStyle = N.cable;
+  ctx.lineWidth = Math.max(1, s * N.cableW);
+  ctx.beginPath(); ctx.moveTo(cx - r * 0.82, cy - k * 0.45); ctx.lineTo(cx + r * 0.82, cy - k * 0.45); ctx.stroke();
   ctx.strokeStyle = N.ring;
   ctx.lineWidth = Math.max(1, s * 0.03);
-  ctx.beginPath(); ctx.moveTo(cx - r * 0.82, cy - k * 0.45); ctx.lineTo(cx + r * 0.82, cy - k * 0.45); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, cy - k * 0.45); ctx.lineTo(cx, cy - k * 0.1); ctx.stroke();
   ctx.fillStyle = N.ring;
   ctx.beginPath(); ctx.roundRect(cx - k * 0.7, cy - k * 0.1, k * 1.4, k * 0.95, k * 0.2); ctx.fill();

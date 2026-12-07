@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.227.0 – 2026-12-07 · Jeder Knoten hat seine Form
+- **Seilbahn mit Seil:** Von der Seilbahn führt jetzt ein Stahlseil in der Luft zum nächsten Knoten, mit Masten und einem Schatten am Boden. Darauf hängen kleine Gondeln mit dem Gut. Auf einen Blick siehst du: Hier fährt nichts über den Hang. Die Seilbahn selbst hat links und rechts eine Seilrolle.
+- **Wartungshalle als Zahnkranz:** Die Wartungshalle hat einen Ring mit Zähnen. So verwechselst du sie nicht mehr mit einem Depot – auch nicht in der Bauleiste.
+- **Kette A und B leichter zu trennen:** Die Holz-Kette ist jetzt hell-cremefarben, die Eisen-Kette ein dunkleres Stahlgrau. Die Farben an Hallen, Türmen und Bauleiste unterscheiden sich auch weit herausgezoomt.
+
 ## v0.226.1 – 2026-12-07 · Worte statt Vorzeichen
 - **Graue Antwort in Worten:** Statt „+6 % leer“ steht jetzt „Bolzen 6 % öfter leer“ oder „Bolzen 6 % seltener leer“.
 - **Endfenster:** „Zum Hauptmenü“ und „Karte ansehen“ stoßen nicht mehr an den Knopfrand.

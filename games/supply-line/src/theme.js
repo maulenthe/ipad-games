@@ -466,6 +466,10 @@ THEME.role = {
     lampR: 0.10, lampA: 0.85, off: '#3a2d20', glowR: 0.35, glowA: 0.18, flareA: 0.26, glowMax: 0.30,
     ring2R: 0.38, ring2W: 1.5 / 48, ring2A: 0.7, glow2R: 0.425, rivet: '#f1ede4', rivetR: 0.025,
     symbolR: 0.15, topLampR: 0.05, shadowR: 0.33, shadowOff: 0.04,
+    // POLISH 5 „Gleiches sieht gleich aus“ (QA 04.–05.12.): every node has its own outline, not only its symbol.
+    // Service hall = cog ring (teeth × toothW tiles, toothOut beyond the ring). Cableway = the cable runs through the whole
+    // tile (cable colour, cableW tiles) with a pulley (pulleyR) on each side of the ring.
+    teeth: 10, toothW: 0.075, toothOut: 0.065, cable: '#c9cdd2', cableW: 0.035, pulleyR: 0.07, hub: '#1a1f1c',
   },
   // I1 Werkhalle (processing): body 0.84 × 0.64 flush with the tile bottom, saw-tooth roof 3 × 0.28 wide, 0.12 high
   // (steep side right, teeth in the chain colour), chimney 0.10 × 0.22 at the right corner, feature Ø ≤ 0.34 on the front.
@@ -477,8 +481,10 @@ THEME.role = {
   // I2 chain dot on the tower socket (bottom left), Ø 0.12, 1 px outline.
   dot: { r: 0.06, rim: '#1a1f1c', at: 0.36 },
 };
-// ART I2 Kettenfarbe (Art 05.12.): one chain = one colour, from its good (B and D use a lighter substitute).
+// ART I2 Kettenfarbe (Art 05.12.): one chain = one colour, from its good (A, B and D use a substitute).
 // Measured CIELAB ΔE ≥ 20 to each other and to brass. Never on ways, carriers, nodes or the HQ.
+// POLISH 5 (QA 04.–05.12.): A and B looked alike at zoom 0.75–1 (both light, L* 77/76). A is now a light cream
+// (L* 82), B a cooler, darker steel (L* 61): they differ in lightness, which reads at every zoom (ΔE A–B ≥ 35).
 // ART K (Art 06.12.): factory states at the building (factorystate.js). Sizes in tiles, times in seconds.
 // prio (K1): badge Ø, star Ø, badge centre offset from the building centre, frame 2 px @ frameA with gap and radius,
 // pop 0.7 → 1.1 → 1.0 over `pop`, shrink over `shrink`, light dot Ø `dot` @ dotA over `ride` s, under minZoom only the frame.
@@ -490,7 +496,7 @@ THEME.factory = {
   frost: { rime: '#dfe6ee', rimeA: 0.6, cap: 0.035, capFrom: 0.45, band: 0.05, bandA: 0.35, ice: '#c9d3dc', iceA: 0.55,
     iceW: 0.05, iceL: 0.08, iceAt: [0.18, 0.42, 0.66], smokeRise: 0.6 },
 };
-THEME.chain = { A: '#d9b98a', B: '#b8bcc4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e' };
+THEME.chain = { A: '#e8c8a0', B: '#8a94a4', C: '#f08a3c', D: '#5fb0f0', E: '#b5cf3c', F: '#9aa35e' };
 // SLC-022 Feldzug-Karte, values from ART.md H2 (Art 05.12., 13:37) – the campaign is a model railway board.
 // node = ring box in px (THEME.role.node.r × node = ring radius); pad = room for the chapter title (top) and the map
 // names (bottom); picA/picLocked = title picture opacity (locked also grey); shade = dark veil, vignette = edge of every

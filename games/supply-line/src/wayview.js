@@ -80,7 +80,9 @@ function rebuild(state) {
       }
     }
     if (cur > 0) iv.push(start, len, cur);
-    const w = { i: list.length, key, a: ia, b: ib, ax, ay, ux, uy, len, iv, stage: state.ways[key] };
+    // POLISH 5: a link at a cableway is a cable in the air (it also skips the slope, sim/logistics.js cableSegments)
+    const cable = a.type === 'cableway' || b.type === 'cableway';
+    const w = { i: list.length, key, a: ia, b: ib, ax, ay, ux, uy, len, iv, stage: state.ways[key], cable };
     list.push(w);
     byPair.set(pairCode(ia, ib), w);
   }
@@ -155,6 +157,7 @@ export function drawWayLines(ctx, state, T, zoom, now, netView) {
 
 /** One way in `stage`, only the part between lo and hi (tiles from a). */
 function stroke(ctx, w, stage, T, px, dim, lo, hi) {
+  if (w.cable) { cableLine(ctx, w, stage, T, px, dim, lo, hi); return; }
   const iv = w.iv;
   for (let i = 0; i < iv.length; i += 3) {
     const s = Math.max(iv[i], lo);
@@ -179,6 +182,59 @@ function stroke(ctx, w, stage, T, px, dim, lo, hi) {
     } else {
       rails(ctx, w, s, e, T, px);
     }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/**
+ * POLISH 5 „Seilbahn ≈ Depot (kein Seil)“: a cable link is no road. Its shadow lies on the ground (offset like the
+ * building shadows), the cable hangs over it in steel, a mast stands every CONFIG.ways.cable.mast tiles. Stage ≥ 1 adds
+ * the second (hauling) cable. The cable is not hidden over the enemy path (it hangs in the air), only a bit lighter.
+ */
+function cableLine(ctx, w, stage, T, px, dim, lo, hi) {
+  const C = W.cable;
+  const iv = w.iv;
+  const nx = -w.uy, ny = w.ux;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < iv.length; i += 3) {
+    const s = Math.max(iv[i], lo);
+    const e = Math.min(iv[i + 1], hi);
+    if (e - s < 0.05) continue;
+    const a = dim * Math.max(iv[i + 2], C.overPath);
+    const x0 = (w.ax + w.ux * s) * T, y0 = (w.ay + w.uy * s) * T;
+    const x1 = (w.ax + w.ux * e) * T, y1 = (w.ay + w.uy * e) * T;
+    const sx = C.shadow[0] * T, sy = C.shadow[1] * T;
+    ctx.globalAlpha = a * C.shadowA;
+    ctx.strokeStyle = WAY_COLORS.cableShadow;
+    ctx.lineWidth = Math.max(2 * px, C.width * 2 * T);
+    line(ctx, x0 + sx, y0 + sy, x1 + sx, y1 + sy);
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = WAY_COLORS.cable;
+    ctx.lineWidth = Math.max(1.2 * px, C.width * T);
+    if (stage >= 1) {
+      const o = C.gap * T * 0.5;
+      line(ctx, x0 + nx * o, y0 + ny * o, x1 + nx * o, y1 + ny * o);
+      line(ctx, x0 - nx * o, y0 - ny * o, x1 - nx * o, y1 - ny * o);
+    } else line(ctx, x0, y0, x1, y1);
+  }
+  // masts: never in the first or last C.end tiles (the rings carry the cable there)
+  const n = Math.floor((w.len - 2 * C.end) / C.mast);
+  if (n < 1) { ctx.globalAlpha = 1; return; }
+  const step = (w.len - 2 * C.end) / (n + 1);
+  for (let j = 1; j <= n; j++) {
+    const d = C.end + step * j;
+    if (d < lo || d > hi) continue;
+    const x = (w.ax + w.ux * d) * T, y = (w.ay + w.uy * d) * T;
+    const half = C.mastW * T * 0.5;
+    ctx.globalAlpha = dim;
+    ctx.strokeStyle = WAY_COLORS.cableShadow;
+    ctx.lineWidth = Math.max(2 * px, 0.06 * T);
+    line(ctx, x, y, x + C.shadow[0] * T, y + C.shadow[1] * T); // the mast's shadow falls to the lower right
+    ctx.strokeStyle = WAY_COLORS.mast;
+    ctx.lineWidth = Math.max(1.5 * px, 0.05 * T);
+    line(ctx, x - nx * half, y - ny * half, x + nx * half, y + ny * half); // crossbar under the cable(s)
+    ctx.fillStyle = WAY_COLORS.brass;
+    ctx.beginPath(); ctx.arc(x, y, Math.max(2 * px, C.head * T), 0, TAU); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
@@ -257,7 +313,7 @@ function drawCarts(ctx, state, T, zoom, now) {
     if (k.w && zoom >= W.minZoom && seg < k.w.length) {
       const w = geo.byPair.get(pairCode(k.w[seg - 1], k.w[seg]));
       if (w) {
-        stage = w.stage;
+        stage = w.cable ? 3 : w.stage; // 3 = gondola on a cable (POLISH 5)
         WAY[i] = w.i;
         AL[i] = (X[i] / T - w.ax) * w.ux + (Y[i] / T - w.ay) * w.uy; // distance from a along the way
       }
@@ -294,6 +350,7 @@ function drawCarts(ctx, state, T, zoom, now) {
     if (!CNT[i]) continue;
     const k = list[i];
     if (ST[i] === 0) ctx.drawImage(goodToken(k.good), X[i] - size / 2, Y[i] - size / 2, size, size);
+    else if (ST[i] === 3) gondola(ctx, k.good, X[i], Y[i], T, px);
     else {
       if (ST[i] === 2 && LEAD[i]) loco(ctx, X[i], Y[i], UX[i], UY[i], LEFT[i], k.id, T, px, now);
       cart(ctx, k.good, X[i], Y[i], UX[i], UY[i], T, px, zoom);
@@ -323,6 +380,36 @@ function cart(ctx, good, x, y, ux, uy, T, px, zoom) {
   ctx.restore();
   const s = Math.max(0.22 * T, 11 * px);
   ctx.drawImage(iconSprite(good), x - s / 2, y - s / 2, s, s);
+}
+
+/**
+ * POLISH 5: gondola on a cable – it hangs upright (not turned with the cable): a hanger from the cable, a brass roof
+ * bar and a dark cabin with the goods icon. Its shadow lies on the ground like the cable's.
+ */
+function gondola(ctx, good, x, y, T, px) {
+  const G = W.cable.gondola;
+  const w = G.w * T, h = G.h * T, drop = G.drop * T;
+  const top = y + drop;
+  ctx.globalAlpha = W.cable.shadowA;
+  ctx.fillStyle = WAY_COLORS.cableShadow;
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2 + W.cable.shadow[0] * T, top + W.cable.shadow[1] * T, w, h, 0.05 * T);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = WAY_COLORS.cable;
+  ctx.lineWidth = Math.max(1.2 * px, 0.03 * T);
+  line(ctx, x, y, x, top);
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, top, w, h, 0.05 * T);
+  ctx.fillStyle = WAY_COLORS.cart;
+  ctx.fill();
+  ctx.lineWidth = 1.5 * px;
+  ctx.strokeStyle = WAY_COLORS.brass;
+  ctx.stroke();
+  ctx.fillStyle = WAY_COLORS.brass;
+  ctx.fillRect(x - w * 0.6, top - Math.max(1.5 * px, 0.04 * T), w * 1.2, Math.max(1.5 * px, 0.04 * T)); // roof bar
+  const s = Math.max(0.2 * T, 10 * px);
+  ctx.drawImage(iconSprite(good), x - s / 2, top + h / 2 - s / 2, s, s);
 }
 
 /** ART C2 Zug: locomotive ahead of the first wagon (copper, brass boiler, chimney, a steam puff every 1.2 s). */

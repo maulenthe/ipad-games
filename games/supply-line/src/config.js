@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.226.1',
+  version: '0.227.0',
 };
 
 export const CONFIG = {
@@ -456,6 +456,11 @@ export const CONFIG = {
   ways: {
     window: 60, stages: [0, 30, 70], grow: 1.2, growMax: 3, minZoom: 0.7, puff: 1.2, puffLife: 0.8, trainGap: 0.7,
     factory: { lightLow: 0.55, lightHigh: 0.9, lightSize: 0.07, glow: 0.6, glowAlpha: 0.12, puffFrom: 0.08, puffTo: 0.3, puffRise: 0.6, puffDrift: 0.15, puffLife: 1.6, puffAlpha: 0.35, maxPuffs: 24 },
+    // POLISH 5 cable link at a cableway (wayview.js cableLine): width/gap of the cable(s) in tiles, shadow offset (tiles)
+    // and alpha, overPath = least alpha over the enemy path, a mast every `mast` tiles (not in the `end` tiles at a ring),
+    // crossbar mastW, brass head; gondola w × h tiles, hanging `drop` tiles under the cable.
+    cable: { width: 0.035, gap: 0.09, shadow: [0.12, 0.18], shadowA: 0.3, overPath: 0.75, mast: 2.2, end: 0.7, mastW: 0.26, head: 0.06,
+      gondola: { w: 0.3, h: 0.22, drop: 0.1 } },
   },
   // Netzlicht (ART.md A/B, layer 3): the land outside the network lies in dusk, every connected depot and HQ is a lamp.
   // px: mask pixels per tile; pad/edge: a light circle reaches netRadius + pad tiles with a soft edge of `edge` tiles;

@@ -13,6 +13,10 @@ export const WAY_COLORS = {
   wheel: '#1a1a1a',
   loco: '#c8743c',
   steam: 'rgba(241, 237, 228, 1)',
+  // POLISH 5 cable links (cableway): steel cable, dark steel masts, shadow on the ground
+  cable: '#c9cdd2',
+  mast: '#d4a24c',
+  cableShadow: '#000000',
 };
 
 // SL-054 slice 2: factory lights and smoke (ART.md C3). light = working, off = waiting or paused, lab = flask.
