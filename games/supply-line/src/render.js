@@ -3649,7 +3649,7 @@ export function createRenderer(canvas) {
     for (const t of towers) { ctx.moveTo(t.x + t.r, t.y); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); }
     ctx.clip();
     ctx.globalAlpha = F.edgeAlpha;
-    ctx.strokeStyle = THEME.danger;
+    ctx.strokeStyle = f.held ? THEME.warn : THEME.danger; // QA 07.12.: a second row holds – yellow (U7: red costs lives)
     ctx.lineWidth = F.edgePx / zoomNow;
     ctx.lineJoin = 'miter';
     ctx.lineCap = 'butt';

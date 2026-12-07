@@ -60,7 +60,7 @@ import { depotLoadLevel } from './sim/logistics.js';
 import { learnBlock, learnStages, lockPrice } from './sim/learn.js';
 import { stepAt, stepCount, settle, rewind, initialProgress, focusOf, focusTaps, wantsHold, waveDimmed, waveLocked, lockText, stepText, autoEnds, stepSign } from './tutorial.js';
 import { bannerFor, mapAlert, trackLoss, lossFading, enemyLine, enemyAdvise, actDry } from './hints.js';
-import { createPanHint, panHintDue, panHintBottom, mapFits } from './panhint.js';
+import { createPanHint, panHintDue, panHintBottom, panHintYields, mapFits } from './panhint.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort, counterPrice } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
@@ -1014,12 +1014,16 @@ function panFound() {
 }
 function updatePanHint() {
   const now = performance.now();
+  // QA 07.12. (Frostsee W7): a chosen tool, its ghost with „✓ Bauen“ or a tower panel always stay free. The hint
+  // hides without counting as seen – it comes back once the player stops working (full time again).
+  const working = panHintYields({ tool, ghost, selected: selectedId });
   if (panHint.open) {
+    if (working) { panHint.hide(); panDueAt = 0; return; }
     if (!panHint.tick(now)) markTipSeen('panZoom');
     return;
   }
   const due = panHintDue({ seen: !!meta.tipsSeen.panZoom, tutorial: tutorialActive(), mapId: state.mapId, phase: state.phase,
-    busy: ui.isTitleOpen() || ui.isModalOpen() || ui.cardOpen(), calm: !glide && now >= quietUntil,
+    busy: ui.isTitleOpen() || ui.isModalOpen() || ui.cardOpen(), working, calm: !glide && now >= quietUntil,
     fits: mapFits(state.world.cols, state.world.rows, T, 1, cam.viewW, cam.viewH) }); // at zoom 1: the start view zooms out to fit
   if (!due) { panDueAt = 0; return; }
   if (!panDueAt) panDueAt = now + CONFIG.panHint.delay * 1000;
@@ -2642,7 +2646,8 @@ function updateAlarm(now) {
   }
   if (near) alarm.gate = exitRoute(map, near.route);
   // SL-025: no enemy at the gate yet, but the front breaks – the alarm points to the gap.
-  alarm.spot = !alarm.lost && !near && front.shown ? { x: front.shown.x, y: front.shown.y } : null;
+  // QA 07.12.: a held front (second row, frontBreak held) costs no life – no red alarm at the edge.
+  alarm.spot = !alarm.lost && !near && front.shown && !front.shown.held ? { x: front.shown.x, y: front.shown.y } : null;
   if ((!alarm.lost && !near && !alarm.spot) || ui.isTitleOpen()) { ui.setAlarm(null); return; }
   const g = alarm.spot ?? gateSpot(map, alarm.gate ?? 0);
   const s = worldToScreen(cam, g.x * T, g.y * T);

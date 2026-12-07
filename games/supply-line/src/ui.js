@@ -580,6 +580,7 @@ export function createUI(root, handlers) {
       alertText.replaceChildren(...(warn ? [el('b', {}, `⚠ ${warn.short ?? warn.text}`), ...(warn.act ? [el('small', {}, warn.act)] : [])] : []));
       alert.classList.toggle('hidden', !warn);
       alert.classList.toggle('danger', warn?.kind === 'danger');
+      alert.classList.toggle('caution', warn?.kind === 'caution'); // QA 07.12.: a second row holds – yellow edge
       alert.setAttribute('aria-label', warn?.text ?? '');
     }
     liftAlert();

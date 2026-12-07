@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mapFits, panHintDue, panHintBottom } from '../src/panhint.js';
+import { mapFits, panHintDue, panHintBottom, panHintYields } from '../src/panhint.js';
 import { CONFIG } from '../src/config.js';
 import { tr } from '../src/i18n.js';
 
@@ -44,4 +44,14 @@ test('CEO 07.12.: the hint stands above the build tabs, never over a button (118
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /panHint\.show\(now, panHintBottom\(window\.innerHeight, barTop\)\)/);
   assert.match(main, /const barTop = document\.querySelector\('\.build-tabs'\)/);
+});
+
+test('QA 07.12.: a chosen tool, its ghost and a tower panel stay free – the hint waits or gives way', () => {
+  assert.equal(due({ working: true }), false, 'never shows while the player works');
+  assert.equal(panHintYields({}), false);
+  assert.equal(panHintYields({ tool: 'flak' }), true, 'a build tool is chosen');
+  assert.equal(panHintYields({ ghost: { x: 3, y: 4 } }), true, 'a ghost with „✓ Bauen“ stands on the map');
+  assert.equal(panHintYields({ selected: 7 }), true, 'a building panel is open');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /if \(working\) \{ panHint\.hide\(\); panDueAt = 0; return; \}/, 'an open hint hides at once');
 });

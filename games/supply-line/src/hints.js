@@ -78,6 +78,15 @@ export function warning(state, front = null) {
     // SL-041 (QA Eisenkessel W8): the banner names the same cause and step as the wave report (dryStep).
     const step = dryStep(state, front.type, front.towers ?? [], front.offline);
     const advice = step ? step.text : dry ? dry[2] : '';
+    // QA 07.12. (Frostsee W15): a second row reaches every slipping enemy – no life is at stake, so yellow, not red.
+    // „Flak leer – 9 Gegner an der ersten Reihe vorbei“; the second line keeps the step for the empty towers.
+    if (front.held) {
+      const k = front.towers?.length ?? 1;
+      const name = k > 1 ? `${k}× ${def(front.type).name}` : def(front.type).name;
+      const short = t('{tower} leer – {n} Gegner an der ersten Reihe vorbei', { tower: name, n: front.enemies });
+      return { kind: 'caution', id: `held:${front.type}`, text: `${short}. ${t('Die zweite Reihe hält noch.')} ${advice}`.trim(),
+        short, act: step?.act ?? actDry(front.type, state), focus: front.towers?.[0] ?? null };
+    }
     const who = front.enemies === 1 ? t('Ein Gegner zieht') : t('{n} Gegner ziehen', { n: front.enemies });
     // QA 2026-12-01: the short line fits the banner whole („Front bricht: 4 durch“), the second line says what to build.
     return { kind: 'danger', id: `front:${front.type}`, text: `${t('⚠ Front bricht: {who} an leeren {plural} vorbei.', { who, plural })} ${advice}`.trim(),
@@ -258,7 +267,7 @@ export function bannerFor(state, { tool = null, tipsOn = true, seen = {}, quiet 
 /**
  * UX-Pass U3 (one diagnosis, one place): what the map line shows of a banner model. Empty towers (kind 'warn') get no
  * line – their marks stand on the map, the wave preview names the cause. A breaking front costs lives now: it stays
- * with its state only („Front bricht: 4 durch“, no step). Tips pass unchanged.
+ * with its state only („Front bricht: 4 durch“, no step). A held front (kind 'caution', QA 07.12.) keeps its step. Tips pass unchanged.
  */
 export function mapAlert(model) {
   if (!model || model.kind === 'warn') return null;

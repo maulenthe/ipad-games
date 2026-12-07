@@ -717,6 +717,8 @@ export const EN = {
     '⚠ Front bricht: {who} an leeren {plural} vorbei.': '⚠ Front breaking: {who} past empty {plural}.',
     'Front bricht: {n} durch': 'Front breaking: {n} through',
     'Front bricht': 'Front breaking',
+    '{tower} leer – {n} Gegner an der ersten Reihe vorbei': '{tower} empty – {n} enemies past the first row',
+    'Die zweite Reihe hält noch.': 'The second row still holds.',
     'Gegner am Tor': 'Enemies at the gate',
     'Neu in Welle {wave}: {name}. {hint} {counter}': 'New in wave {wave}: {name}. {hint} {counter}',
     'Hier kommen Gegner über {n} Pfade. Wo sich die Pfade vereinen, treffen deine Türme alle Gegner.': 'Enemies come along {n} paths here. Where the paths meet, your towers hit every enemy.',

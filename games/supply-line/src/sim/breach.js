@@ -3,9 +3,10 @@
 // the gate with a red label, towers without ammo with a red ring, the last gap before the gate as a red stretch.
 import { CONFIG } from '../config.js';
 import { t, low, LANG, int } from '../i18n.js';
-import { getMap, gateSpot, exitRoute, routeLen } from './map.js';
+import { getMap, gateSpot, exitRoute, routeLen, pointOnPath } from './map.js';
 import { def, centerOf } from './network.js';
 import { towerStats, towerRange } from './towers.js';
+import { isAir } from './combat.js';
 import { buildCost } from './talents.js';
 import { modMul } from './modifiers.js';
 import { ensureStats, topLeak } from './stats.js';
@@ -484,12 +485,44 @@ export function breachReport(state, needs = null) {
   return { ...base, reason: 'power', title: t('Durchbruch: Türme zu schwach'), text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
 }
 
+/** A tower record can shoot this enemy (flak: air only, mortar: ground only). */
+const canHit = (r, air) => (air ? !r.ground : !r.air);
+
+/** Like covered(), but only towers that can shoot an enemy of this kind (air or ground). */
+function coveredFor(list, x, y, air) {
+  for (const t of list) {
+    if (!canHit(t, air)) continue;
+    const d = Math.hypot(t.x - x, t.y - y);
+    if (d <= t.r + 1e-9 && d >= t.min) return true;
+  }
+  return false;
+}
+
+/**
+ * QA 07.12. (Frostsee W15): the last point (distance along the route) where an armed tower that can shoot this kind
+ * reaches the path, or -1. An enemy behind it reaches the gate unopposed; an enemy before it meets a second row.
+ */
+function lastArmedOnRoute(map, route, armed, air) {
+  const len = routeLen(map, route);
+  const step = CONFIG.front.aheadStep;
+  const p = { x: 0, y: 0 };
+  for (let d = len; d >= 0; d -= step) {
+    pointOnPath(map, d, p, route);
+    if (coveredFor(armed, p.x, p.y, air)) return d;
+  }
+  return -1;
+}
+
 /**
  * SL-025 (Checkliste 6): the front breaks during a wave. An enemy "slips through" when a tower without ammo
  * (or out of the network) reaches it and no armed tower does. Returns null or
  * { enemies: n, towers: [ids of those dry towers], type: tower type with the most of them, offline: all of them
- * are out of the network, x, y, route }
- * – x, y (tiles) and route of the slipping enemy closest to its gate. Pure, reads the state only.
+ * are out of the network, x, y, route, held, passed }
+ * – x, y (tiles) and route of the slipping enemy closest to its gate.
+ * QA 07.12. (Frostsee W15, „Front bricht: 9 durch“ at 17 of 17 ♥): held = an armed tower further down the route
+ * reaches every slipping enemy (a second row) – no life is at stake yet, the banner is yellow. Then enemies = all
+ * slipping enemies; else enemies = only those no armed tower meets before the gate (the red count). passed = all
+ * slipping enemies. Pure, reads the state only.
  */
 export function frontBreak(state) {
   if (state.phase !== 'wave' || !state.enemies.length) return null;
@@ -499,19 +532,26 @@ export function frontBreak(state) {
     if (!def(b.type).tower) continue;
     const t = towerStats(b);
     const c = centerOf(b);
-    const r = { id: b.id, type: b.type, x: c.x, y: c.y, r: towerRange(state, b, t), min: t.minRange ?? 0, off: b.status === 'offline' };
+    const r = { id: b.id, type: b.type, x: c.x, y: c.y, r: towerRange(state, b, t), min: t.minRange ?? 0, off: b.status === 'offline',
+      ground: !!t.ground, air: !!t.air };
     (b.status === 'noAmmo' || b.status === 'offline' ? dry : armed).push(r);
   }
   if (!dry.length) return null;
   const map = getMap(state.mapId);
   const hit = new Map(); // dry tower id -> type
+  const ahead = new Map(); // `${route}|${air}` -> last armed point on that route
   let n = 0;
+  let open = 0; // slipping enemies no armed tower meets before the gate
   let onNet = false; // at least one of them is in the network (only ammo is missing)
   let lead = null;
+  let leadOpen = null;
   for (const e of state.enemies) {
-    if (e.hp <= 0 || covered(armed, e.x, e.y)) continue;
+    if (e.hp <= 0) continue;
+    const air = isAir(e);
+    if (coveredFor(armed, e.x, e.y, air)) continue;
     let seen = false;
     for (const t of dry) {
+      if (!canHit(t, air)) continue;
       const d = Math.hypot(t.x - e.x, t.y - e.y);
       if (d > t.r + 1e-9 || d < t.min) continue;
       hit.set(t.id, t.type);
@@ -520,12 +560,21 @@ export function frontBreak(state) {
     }
     if (!seen) continue;
     n++;
-    const rest = routeLen(map, e.route) - e.pos;
-    if (!lead || rest < lead.rest) lead = { rest, x: e.x, y: e.y, route: e.route };
+    const route = e.route ?? 0;
+    const key = `${route}|${air}`;
+    if (!ahead.has(key)) ahead.set(key, lastArmedOnRoute(map, route, armed, air));
+    const rest = routeLen(map, route) - e.pos;
+    const spot = { rest, x: e.x, y: e.y, route };
+    if (!lead || rest < lead.rest) lead = spot;
+    if (ahead.get(key) > e.pos) continue; // a second row waits on its way
+    open++;
+    if (!leadOpen || rest < leadOpen.rest) leadOpen = spot;
   }
   if (n < CONFIG.front.minEnemies) return null;
   const count = {};
   for (const type of hit.values()) count[type] = (count[type] ?? 0) + 1;
   const type = Object.keys(count).reduce((a, b) => (count[b] > count[a] ? b : a));
-  return { enemies: n, towers: [...hit.keys()], type, offline: !onNet, x: lead.x, y: lead.y, route: lead.route };
+  const held = open === 0;
+  const at = held ? lead : leadOpen;
+  return { enemies: held ? n : open, passed: n, held, towers: [...hit.keys()], type, offline: !onNet, x: at.x, y: at.y, route: at.route };
 }

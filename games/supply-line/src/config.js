@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.229.0',
+  version: '0.229.1',
 };
 
 export const CONFIG = {
@@ -240,6 +240,7 @@ export const CONFIG = {
   // SL-025: the front breaks during a wave – enemies pass towers without ammo, no armed tower reaches them.
   // holdSeconds: shown only after it lasts this long (no flicker between two shots); keepSeconds: stays this long after.
   front: { minEnemies: 1, holdSeconds: 1, keepSeconds: 1.5, checkSeconds: 0.25,
+    aheadStep: 0.5, // QA 07.12.: tiles between the route points that look for a second row (frontBreak held)
     // Look (Art 2026-12-03, Clean-Pass; ART N3 07.12.): the path inside the silent reach gets red edge lines (no
     // red area, so the red enemies stay clear on it). No reach ring and no tower ring: the tower's badge is its sign.
     look: { edgePx: 2, edgeAlpha: 0.6 }, // ART N3: red edge lines on both road edges (screen px), never a red area

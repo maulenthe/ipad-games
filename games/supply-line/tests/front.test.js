@@ -5,7 +5,9 @@ import { createState } from '../src/sim/state.js';
 import { makeBuilding } from '../src/sim/buildings.js';
 import { centerOf } from '../src/sim/network.js';
 import { frontBreak } from '../src/sim/breach.js';
-import { warning } from '../src/hints.js';
+import { warning, mapAlert } from '../src/hints.js';
+import { getMap, pointOnPath } from '../src/sim/map.js';
+import { tr } from '../src/i18n.js';
 
 const camp = () => {
   const s = createState(1, 'kohlental', 'normal', 'campaign');
@@ -66,4 +68,71 @@ test('the most advanced slipping enemy is the spot; towers out of the network ge
   assert.equal(f.x, lead.x);
   assert.equal(f.offline, true);
   assert.match(warning(s, f).text, /2 Gegner ziehen an leeren Armbrüsten vorbei\. Diese Türme liegen außerhalb des Netzes/);
+});
+
+// QA 07.12. (Frostsee W15): „Front bricht: 9 durch“ at 17 of 17 ♥ – the inner towers took every enemy.
+const along = (s, d, route = 0) => {
+  const p = { x: 0, y: 0 };
+  pointOnPath(getMap(s.mapId), d, p, route);
+  return p;
+};
+const towerOn = (s, type, d, status) => {
+  const p = along(s, d);
+  const b = makeBuilding(s, type, Math.floor(p.x), Math.floor(p.y));
+  b.status = status;
+  s.buildings.push(b);
+  return b;
+};
+const walker = (s, type, d) => {
+  const p = along(s, d);
+  s.enemies.push({ id: 950 + s.enemies.length, type, hp: 10, x: p.x, y: p.y, route: 0, pos: d });
+};
+
+test('QA 07.12.: an armed second row down the route holds the front – yellow, not red', () => {
+  const s = camp();
+  towerOn(s, 'crossbow', 8, 'noAmmo');
+  walker(s, 'runner', 8);
+  assert.equal(frontBreak(s).held, false, 'no second row: the enemy reaches the gate');
+  towerOn(s, 'crossbow', 25, 'ok');
+  const f = frontBreak(s);
+  assert.equal(f.held, true, 'the armed crossbow further on meets the enemy');
+  assert.equal(f.enemies, 1);
+  const w = warning(s, f);
+  assert.equal(w.kind, 'caution', 'no life at stake: no red');
+  assert.equal(w.short, 'Armbrust leer – 1 Gegner an der ersten Reihe vorbei');
+  assert.match(w.text, /Die zweite Reihe hält noch\./);
+  assert.equal(mapAlert(w).act, w.act, 'the yellow line keeps its step');
+  assert.equal(tr('en', '{tower} leer – {n} Gegner an der ersten Reihe vorbei'), '{tower} empty – {n} enemies past the first row');
+});
+
+test('QA 07.12.: a tower behind the enemy is no second row; red counts only the enemies without one', () => {
+  const s = camp();
+  towerOn(s, 'crossbow', 8, 'ok');
+  towerOn(s, 'crossbow', 40, 'noAmmo');
+  walker(s, 'runner', 40);
+  const f = frontBreak(s);
+  assert.equal(f.held, false, 'the armed tower stands behind the enemy');
+  assert.equal(warning(s, f).kind, 'danger');
+  const t = camp();
+  towerOn(t, 'crossbow', 8, 'noAmmo');
+  towerOn(t, 'crossbow', 40, 'noAmmo');
+  towerOn(t, 'crossbow', 25, 'ok');
+  walker(t, 'runner', 8); // meets the armed row at 25
+  walker(t, 'runner', 40); // past every armed tower
+  const g = frontBreak(t);
+  assert.equal(g.held, false);
+  assert.equal(g.enemies, 1, 'red counts only the enemy that reaches the gate');
+  assert.equal(g.passed, 2);
+});
+
+test('QA 07.12.: a ground-only tower is no second row (and no cover) for a flyer', () => {
+  const s = createState(1, 'frostsee', 'normal', 'campaign');
+  s.phase = 'wave';
+  towerOn(s, 'flak', 8, 'noAmmo');
+  towerOn(s, 'mortar', 25, 'ok');
+  walker(s, 'flyer', 8);
+  const f = frontBreak(s);
+  assert.ok(f, 'the flak is empty, the mortar cannot shoot up');
+  assert.equal(f.held, false);
+  assert.equal(f.type, 'flak');
 });

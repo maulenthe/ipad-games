@@ -150,6 +150,7 @@ textarea {
 .alert .alert-go { flex: none; color: var(--muted); font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .alert:not(.hidden) { animation: fadein .2s ease-out; }
 .alert.danger { color: var(--danger); box-shadow: 0 0 0 2px var(--front-glow); }
+.alert.caution { border-left-color: var(--warn); } /* QA 07.12.: front held by a second row – no life at stake */
 .alert.danger:not(.hidden) { animation: fadein .2s ease-out, front-pulse 1.2s ease-in-out infinite; }
 .alert:active { filter: brightness(.92); }
 /* UX-Pass U3: the tower panel shows its own state and „Ursache zeigen ›“ (the cause stands once, in the wave preview). */

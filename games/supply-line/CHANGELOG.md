@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.229.1 – 2026-12-07 · Gelb, wenn die zweite Reihe hält
+- **Die Front bricht nur noch, wenn es Leben kostet:** Ziehen Gegner an einem leeren Turm vorbei, prüft das Spiel jetzt ihren weiteren Weg. Wartet dort ein Turm mit Munition, der sie treffen kann, zeigt die Zeile unten links gelb: „Flak leer – 9 Gegner an der ersten Reihe vorbei“, darunter der Schritt für die leeren Türme. Rot „Front bricht: 3 durch“ zählt nur die Gegner, die kein Turm mehr erreicht. Die rote Markierung am Kartenrand zeigt sich nur noch bei echtem Durchbruch.
+- **Flak und Mörser zählen richtig:** Ein Mörser schießt nicht in die Luft. Er hält darum keinen Flieger auf, auch nicht als zweite Reihe.
+- **Der Fingerzeig weicht dir aus:** Wählst du ein Gebäude, tippst du ein Feld an oder öffnest du einen Turm, verschwindet „Ein Finger ziehen / Zwei Finger spreizen“ sofort. Bau-Geist und „✓ Bauen“ bleiben frei. Der Fingerzeig kommt später noch einmal, wenn du nichts gewählt hast.
+
 ## v0.229.0 – 2026-12-07 · Jeder Schuss hat seine Geste
 - **Armbrust schnappt:** Nach jedem Schuss schnellen die Bogenarme kurz nach vorn, die Sehne steht gerade. Du siehst an jedem Turm, ob er gerade schießt.
 - **Flammenwerfer zündet:** Solange der Feuerstrahl läuft, brennt die Zündflamme an der Düse doppelt so groß.

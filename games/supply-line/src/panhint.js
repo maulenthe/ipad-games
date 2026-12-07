@@ -11,10 +11,16 @@ export function mapFits(cols, rows, tile, zoom, viewW, viewH) {
 
 /**
  * Pure: is it the moment for the hint? seen: the player saw it or panned/zoomed before; tutorial: the tutorial runs;
- * busy: a menu, card or window is open; calm: the start of the match is over (no glide, no toast).
+ * busy: a menu, card or window is open; calm: the start of the match is over (no glide, no toast);
+ * working: the player chose a build tool or a building (QA 07.12.: the hint covered „✓ Bauen“ and the ghost).
  */
-export function panHintDue({ seen, tutorial, mapId, phase, busy, calm, fits }) {
-  return !seen && !tutorial && mapId !== CONFIG.tutorialMap && phase === 'build' && !busy && !!calm && !fits;
+export function panHintDue({ seen, tutorial, mapId, phase, busy, calm, fits, working = false }) {
+  return !seen && !tutorial && mapId !== CONFIG.tutorialMap && phase === 'build' && !busy && !working && !!calm && !fits;
+}
+
+/** Pure (QA 07.12.): an open hint gives way at once when the player starts to work – a tool, a ghost or a panel. */
+export function panHintYields({ tool = null, ghost = null, selected = null } = {}) {
+  return tool != null || ghost != null || selected != null;
 }
 
 /**
