@@ -1,7 +1,7 @@
 import { drawSlopes } from './slopeview.js';
 import { drawShores, riverStroke } from './shoreview.js';
-import { drawTable, buildBoardLayer, plateText, BOARD_MARGIN } from './boardview.js';
-import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts } from './fieldart.js';
+import { drawTable, buildBoardLayer, drawPlate, plateText, BOARD_MARGIN } from './boardview.js';
+import { drawFieldFills, fieldSurface, forestLook, drawCanopy, drawGroundParts, clearingOf, clearingKey, stumpSpots, drawStumps } from './fieldart.js';
 import { drawBiomeStatic, drawBiomeLive, waterDepth, tileNoise } from './biomeview.js';
 import { drawPines, drawWinterPathEdge, drawWinterTracks, drawWinterStatic, drawWinterLive } from './winterview.js';
 import { createWeather } from './weatherview.js';
@@ -1457,8 +1457,9 @@ function drawBridge(g, map, col, r, T) {
 /**
  * unused: Set of resource terrain names this match never uses (terrainUnused) – drawn as plain ground, so the map
  * shows only what the player can work (Lesbarkeit 2026-12-01: Kohlental showed 4 grey fields without use).
+ * clear: { cut, bare } tile sets of the wood without trees (clearingOf: under a sawmill, worked-out field).
  */
-export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false) {
+export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), open = false, clear = null) {
   const W = map.cols * T;
   const H = map.rows * T;
   const c = document.createElement('canvas');
@@ -1471,6 +1472,7 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   const winter = map.biome === 'winter';
   const ice = winter && !open; // map 12 „Eisgang“: open = the ice broke (sim/thaw.js)
   const river = !depth && !ice; // ART B6.2: rivers, lakes and the open water after the thaw (not coast, not ice)
+  const cleared = clear && (clear.cut.size || clear.bare.size) ? new Set([...clear.cut, ...clear.bare]) : null;
   g.fillStyle = biome.ground;
   g.fillRect(0, 0, W, H);
   drawGroundPatches(g, map, T, unused, biome);
@@ -1538,7 +1540,10 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
     for (let col = 0; col < map.cols; col++) {
       const kind = pattern[map.terrainAt(col, r)];
       if (!kind || unused.has(kind) || kind === 'water') continue;
-      if (winter && kind === 'forest') { drawPines(g, col, r, T); continue; } // ART B3.1: pines with snow caps
+      if (winter && kind === 'forest') { // ART B3.1: pines with snow caps (none under a sawmill or on an empty field)
+        if (!cleared?.has(r * map.cols + col)) drawPines(g, col, r, T);
+        continue;
+      }
       if (kind === 'bridge') {
         drawBridge(g, map, col, r, T);
         continue;
@@ -1549,7 +1554,17 @@ export function buildTerrainLayer(map, T, TERRAIN_SCALE, unused = new Set(), ope
   }
 
   const look = forestLook(map.biome);
-  if (look) drawCanopy(g, map, T, look, (c, rr) => kindAt(c, rr) === 'forest', biome.shadow);
+  const isWood = (c, rr) => kindAt(c, rr) === 'forest';
+  if (look) drawCanopy(g, map, T, look, isWood, biome.shadow, cleared);
+  if (cleared) { // ART B5.2 (POLISH 5): stumps where the trees went
+    const spots = [];
+    for (const j of cleared) {
+      const col = j % map.cols;
+      const rr = (j - col) / map.cols;
+      if (isWood(col, rr)) spots.push(...stumpSpots(col, rr, clear.cut.has(j) && !clear.bare.has(j), look, isWood));
+    }
+    drawStumps(g, spots, T);
+  }
   if (!winter) drawSlopes(g, map.slopes ?? [], T); // winter: the slope is a glacier (ART B6.4, winterview.js)
 
   // Blueprint grid – ART B4.4: quiet outside the network; netlight.js raises it inside the light and while building.
@@ -1803,6 +1818,8 @@ export function createRenderer(canvas) {
   let terrainState = null;
   let terrainMapId = null;
   let terrainThaw = false;
+  let terrainClear = 0;
+  let terrainClearing = null;
   let terrainUnusedSet = new Set();
   let board = {}; // scale -> canvas of the model board (ART B5.4, boardview.js)
   let boardKey = null;
@@ -3255,13 +3272,20 @@ export function createRenderer(canvas) {
       for (const id of appeared.keys()) if (!alive.has(id)) { appeared.delete(id); shownAim.delete(id); }
     }
     // Unused fields depend on map and rules only (fixed per match): check again for a new state or map.
-    if (terrainState !== state || terrainMapId !== state.mapId || terrainThaw !== !!state.thawed) {
+    const clearNow = clearingKey(state.buildings, state.reserves); // POLISH 5: stumps under sawmills, empty woods
+    if (terrainState !== state || terrainMapId !== state.mapId || terrainThaw !== !!state.thawed || terrainClear !== clearNow) {
       terrainState = state;
       terrainMapId = state.mapId;
       terrainThaw = !!state.thawed; // map 12 „Eisgang“: the ice broke – open water
+      terrainClear = clearNow;
       const unused = new Set(TERRAIN_NAMES.filter((name) => terrainUnused(state, name)));
-      const key = `${state.mapId}|${[...unused].join(',')}|${state.thawed ? 'open' : ''}`;
-      if (terrainMap !== key) { terrain = {}; terrainMap = key; terrainUnusedSet = unused; }
+      const key = `${state.mapId}|${[...unused].join(',')}|${state.thawed ? 'open' : ''}|${clearNow}`;
+      if (terrainMap !== key) {
+        terrain = {}; terrainMap = key; terrainUnusedSet = unused;
+        const fields = mapFields(map);
+        terrainClearing = clearingOf(state.buildings, map.cols, (c, r) => map.terrainAt(c, r) === TERRAIN.forest,
+          state.reserves, (i) => fields[i].tiles, (i) => fields[i].kind);
+      }
     }
     zoomNow = cam.zoom;
     lodNow = lodOf(T, cam.zoom);
@@ -3272,16 +3296,17 @@ export function createRenderer(canvas) {
     cull.y0 = cam.y - cam.viewH / 2 / cam.zoom;
     cull.y1 = cam.y + cam.viewH / 2 / cam.zoom;
     const scale = TERRAIN_SCALES.find((sc) => sc >= want - 0.05) ?? TERRAIN_SCALES[TERRAIN_SCALES.length - 1];
-    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw);
+    terrain[scale] ??= buildTerrainLayer(map, T, scale, terrainUnusedSet, terrainThaw, terrainClearing);
 
     // ART B5.4: the table, then the board (edge, shadow, brackets, chapter plate), then the map on it.
     const plate = plateText(state.mapId, state.rules);
-    if (boardKey !== `${state.mapId}|${plate}`) { board = {}; boardKey = `${state.mapId}|${plate}`; }
-    board[scale] ??= buildBoardLayer(map, T, scale, plate);
+    if (boardKey !== state.mapId) { board = {}; boardKey = state.mapId; }
+    board[scale] ??= buildBoardLayer(map, T, scale);
     drawTable(ctx, cam, T, canvas.width, canvas.height, dpr, applyCamera);
     ctx.imageSmoothingEnabled = true;
     const bm = BOARD_MARGIN * T;
     ctx.drawImage(board[scale], -bm, -bm, map.cols * T + 2 * bm, map.rows * T + 2 * bm);
+    drawPlate(ctx, map, T, cam.zoom, plate); // POLISH 5: at least THEME.board.plate.minPx on screen
     shiftNow = shiftLight.look(state, now);
     drawLitTerrain(state, map, T, scale, now, !!view.showNet, !!view.tool, shiftNow.calm ? null : shiftNow);
     const weather = view.weather !== false;

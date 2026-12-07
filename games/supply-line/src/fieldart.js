@@ -111,11 +111,12 @@ const SPOTS = {
  * B5.2: all crowns of the map as one canopy – every shadow first, then the crowns from top to bottom (the lower crown
  * covers the upper one). isWood(col, row) = a forest tile that is drawn.
  */
-export function drawCanopy(g, map, T, look, isWood, shadowColour) {
+export function drawCanopy(g, map, T, look, isWood, shadowColour, cleared = null) {
   const F = THEME.fieldArt.forest;
   const trees = [];
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
+      if (cleared?.has(r * map.cols + col)) continue; // B5.2: no crowns under a sawmill or on a worked-out field
       if (isWood(col, r)) for (const t of treeSpots(col, r, look, isWood)) trees.push(t);
     }
   }
@@ -226,3 +227,51 @@ export function groundParts(kind, col, row) {
 }
 
 const PART_SPOTS = [[0.3, 0.3], [0.68, 0.28], [0.5, 0.52], [0.28, 0.72], [0.7, 0.72]];
+
+/**
+ * ART B5.2 (POLISH 5): tiles of the wood without trees. `cut` = forest tiles under a sawmill (its free corners get
+ * one stump each), `bare` = tiles of a worked-out forest field (reserve 0, map 8 and Endlos: stumps only). Both are
+ * Sets of tile indices (row · cols + col). fieldTiles(i) → Set of the tiles of field i; fieldKind(i) → its kind.
+ */
+export function clearingOf(buildings, cols, isForest, reserves, fieldTiles, fieldKind) {
+  const cut = new Set();
+  const bare = new Set();
+  for (const b of buildings) {
+    if (b.type === 'sawmill' && isForest(b.col, b.row)) cut.add(b.row * cols + b.col);
+  }
+  if (reserves) {
+    reserves.forEach((left, i) => {
+      if (left == null || left > 0 || fieldKind(i) !== 'forest') return;
+      for (const j of fieldTiles(i)) bare.add(j);
+    });
+  }
+  return { cut, bare };
+}
+
+/** Number that changes when the clearings change (sawmill built or sold, a forest field empties or regrows). */
+export function clearingKey(buildings, reserves) {
+  let key = 0;
+  for (const b of buildings) if (b.type === 'sawmill') key = (key * 31 + b.row * 997 + b.col + 1) % 2147483647;
+  if (reserves) for (let i = 0; i < reserves.length; i++) if (reserves[i] != null && reserves[i] <= 0) key = (key * 17 + i + 7) % 2147483647;
+  return key;
+}
+
+/** Stump spots of a tile in tiles: the 4 free corners under a sawmill (cut), else the tree spots (bare). */
+export function stumpSpots(col, row, cutTile, look, isWood) {
+  const S = THEME.fieldArt.stump;
+  if (cutTile) return S.corners.map(([ox, oy]) => ({ x: col + ox, y: row + oy }));
+  if (!look) return [[0.32, 0.4], [0.68, 0.66]].map(([ox, oy]) => ({ x: col + ox, y: row + oy }));
+  return treeSpots(col, row, look, isWood).map((t) => ({ x: t.x, y: t.y + (look.kind === 'leaf' ? 0 : t.s * 0.2) }));
+}
+
+/** B5.2: stumps (Ø 0.10, THEME.fieldArt.stump) with a small shadow and a light cut face, one path per colour. */
+export function drawStumps(g, spots, T) {
+  const S = THEME.fieldArt.stump;
+  const r = (S.dia / 2) * T;
+  for (const [colour, dx, dy, k] of [[S.shadow, S.shadowOff, S.shadowOff, 1], [S.color, 0, 0, 1], [S.face, -r * 0.2 / T, -r * 0.2 / T, 0.5]]) {
+    g.fillStyle = colour;
+    g.beginPath();
+    for (const p of spots) circle(g, (p.x + dx) * T, (p.y + dy) * T, r * k);
+    g.fill();
+  }
+}

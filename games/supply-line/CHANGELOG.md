@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.225.0 – 2026-12-07 · Die Modellplatte von Weitem
+- **Sägewerke fällen Bäume:** Ein Sägewerk steht jetzt auf einer Lichtung. Unter dem Gebäude wachsen keine Kronen mehr, in den freien Ecken stehen Baumstümpfe. Ist ein Wald leer gesägt („Feld leer“ auf Ausgeschöpft und in Endlos), zeigt er nur noch Stümpfe. Wächst er nach, kommen die Bäume zurück.
+- **Kapitel-Schild lesbar:** Das Messing-Schild „I · KOHLENTAL“ am unteren Rand der Platte bleibt beim Herauszoomen lesbar (Schrift mindestens 11 px).
+- **Holztisch statt Schwarz:** Der Tisch unter der Platte ist jetzt dunkles Nussholz mit sichtbarer Maserung, auch ganz herausgezoomt.
+- **Gletscher hebt sich ab:** Die Eiszunge auf dem Gletscher ist blauer, ihre Fließbögen sind doppelt so kräftig. Sie sieht beim Start nicht mehr wie Wasser aus.
+
 ## v0.224.1 – 2026-12-07 · Eine Antwort je Ausbau
 - **Turm-Ausbau:** Die grüne Zahl der Prognose („+2 ♥“) steigt jetzt eine Zeile über „Stufe II“ auf, nicht mehr auf dem Wort. Die Meldung „Ausgebaut: …“ oben entfällt – Turm und Prognose sagen es schon.
 

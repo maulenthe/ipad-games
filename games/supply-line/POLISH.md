@@ -10,15 +10,13 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen. – SL-Lead 07.12. (v0.224.0): nicht nachgestellt (Kohlental W14, Stern in der letzten Welle verloren: kein Toast über „Sieg!“; `openEnd` löscht alle Meldungen, `watchLivesStar` schweigt nach dem Ende). QA bitte mit Spielstand erneut prüfen.
 
 ### 5. Optik
-- [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
-- [ ] (QA, 06.12.) **Gletscher: Eiszunge bei Start-Zoom fast so dunkel wie Wasser.** – Zunge heller oder Fließbögen kräftiger.
-- [ ] (Art B5.2, 06.12.) **Bäume unter dem Sägewerk:** Kronen unter dem Gebäude, keine Stümpfe; leeres Feld (Endlos) zeigt noch Kronen. – Gelände-Cache kennt Sägewerke.
 - [ ] (QA, 04.–05.12.) **Gleiches sieht gleich aus:** Wartungshalle ≈ Depot, Seilbahn ≈ Depot (kein Seil), Kettenfarben A und B bei Zoom 0,75–1. – Eigene Zeichen (Gondel, Seil), mehr Abstand in `THEME.chain`.
 - [ ] (QA, 04.–05.12.) **Lesbarkeit im Kampf:** Flieger liegen als Block auf den Läufern (Frostsee W8); Sturm in der Bosswelle nur grauer Schleier. – Flieger 0,3 Felder seitlich; Sturm mit Böen-Strichen oder weg.
 - [ ] (CEO/Gesellschafter, 03.12.) **U7 Rot sparen; U8 Bauleiste:** mehrere rote Schilder für eine Ursache; türkise Punkte ohne Bedeutung. – Rot nur für „kostet jetzt Leben“, ein Schild je Ursache; Punkt nur für Neues.
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] POLISH 5 Modellplatte (v0.225.0): Plakette pro Bild gezeichnet, Schrift ≥ 11 px (`drawPlate`, `plateGrow` in `boardview.js`); Tisch `#1e160f` mit Maserung (L* 8 → Abstand 5); Gletscher `#2b3d52` (L* 25 ≤ Pfad), Fließbögen 3 + 2 px; Sägewerk-Lichtung und leere Wälder mit Stümpfen (`clearingOf`/`clearingKey`/`drawStumps` in `fieldart.js`, Gelände-Cache-Schlüssel in `render.js`).
 - [x] POLISH 5 „+2 ♥“ auf „Stufe I“ (v0.224.1): Pop nach Turm-Ausbau `stageLift` 0,7 Felder höher, Meldung „Ausgebaut“ entfällt.
 - [x] POLISH 5 Front-Namen (v0.224.0): „Nordfront“/„Südfront“ mindestens 11 px (`gateSign.labelPx`); Winkel unter Zoom 1 mit ART N erledigt.
 - [x] POLISH 4 (v0.222.4): Weg zurück setzt nach jedem Depot die nächste Marke (`nextGapDepot` in `main.js`, Prüfung `tests/shot-thaw-chain.mjs`: Eisgang W8, 7 Depots mit 7 × ✓); Meilensteine mit Canvas-Icons (`art` in `CONFIG.milestones.pool`) und gleich hohen Karten (`tests/shot-milestone.mjs`).

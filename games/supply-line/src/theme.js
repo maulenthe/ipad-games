@@ -80,9 +80,11 @@ const WINTER_ART = {
   // `ogive.step` tiles (middle `sag` downstream, light line px + dark line 1 px `off` px lower), crevasses only at the
   // long sides (share of the 2 × 2 blocks, length in tiles), lateral moraine (n stones per tile in a band w tiles,
   // Ø dia), snow band only at the end of the tongue. light: share of the net light that reaches the ice (0.10 / 0.30).
-  glacier: { fill: '#2c3a48', crack: 'rgba(19,42,51,0.7)', crackLight: 'rgba(223,230,238,0.25)', share: 0.6,
+  glacier: { fill: '#2b3d52', crack: 'rgba(19,42,51,0.7)', crackLight: 'rgba(223,230,238,0.25)', share: 0.6,
     len: [0.45, 0.7], edge: 0.12, edgeA: 0.5, light: 0.33,
-    ogive: { step: 1.2, sag: 0.25, color: '#dfe6ee', alpha: 0.22, w: 1.5, shade: '#1e242c', shadeA: 0.4, off: 2 },
+    // POLISH 5 (QA 06.12.: at start zoom the tongue read as dark as water): fill bluer (L* 25, still ≤ path), arcs
+    // 3 px light + 2 px shade at zoom 1 (1.5 px vanished below zoom 0.7).
+    ogive: { step: 1.2, sag: 0.25, color: '#dfe6ee', alpha: 0.32, w: 3, shade: '#1e242c', shadeA: 0.45, shadeW: 2, off: 3 },
     moraine: { w: 0.18, n: 8, dia: [0.05, 0.09], stone: '#4a4640', rim: '#6a655c' } },
   thaw: { line: '#c9e2f2', alpha: 0.75, width: 2.5, dash: 5, mark: 7, crack: '#132a33', ring: '#8fc3e0' },
   hole: { fill: '#132a33', rim: 'rgba(223,230,238,0.5)', r: 0.25, rimW: 2, flame: '#8fc3e0', flameA: 0.6, flameR: 0.06, flicker: 3 },
@@ -103,6 +105,10 @@ const FIELD_ART = {
     coast: { ground: '#21302d', kind: 'pine', crown: '#263a35', light: '#35514a', size: 0.34, trees: [2, 3, 3] },
     shadow: [0.05, 0.07], lightOff: -0.07, lightK: 0.6, reach: 0.1,
   },
+  // B5.2 (ART_ARCHIV): a forest tile under a sawmill loses its crowns, 1 stump in each free corner; a worked-out
+  // field (map 8, Endlos „Feld leer“) shows stumps only. Sizes in tiles.
+  stump: { dia: 0.1, color: '#6e4a2c', face: '#a07a52', shadow: 'rgba(0,0,0,0.35)', shadowOff: 0.02,
+    corners: [[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]] },
   // B5.3: ore and copper as scree, coal as glossy lumps, oil as puddles (at most 5 parts per tile).
   ore: { ground: '#2a2924', stone: '#4a4640', rim: '#6a655c', fleck: '#d9a05a', dia: [0.14, 0.22], n: [4, 5], flecks: 2,
     fleckDia: 0.05 },
@@ -113,12 +119,13 @@ const FIELD_ART = {
 };
 
 // ART B5.4 the model board: a dark table outside the map, a wooden edge with brass, corner brackets, a chapter plate.
+// POLISH 5 (QA 06.12.: zoomed out the table read as black): warm walnut, darker than every ground, visible grain.
 const BOARD = {
-  table: '#14110d', grain: '#1b1712', grainGap: 3, grainWave: 0.1, grainLen: 4,
+  table: '#1e160f', grain: '#33271b', grainGap: 3, grainWave: 0.1, grainLen: 4,
   edge: { width: 0.22, color: '#2a2118', brass: '#d4a24c', brassA: 0.4, dark: '#000000', darkA: 0.35 },
   shadow: { dx: 0.14, dy: 0.18, color: 'rgba(0,0,0,0.45)', blur: 10 },
   bracket: { len: 0.55, width: 0.09, color: '#d4a24c', light: '#ffd36b', lightA: 0.5, screw: 0.06, screwColor: '#1a1f1c' },
-  plate: { w: 3, h: 0.56, color: '#d4a24c', text: '#1a1f1c', font: 0.3, shadow: 'rgba(0,0,0,0.35)' }, // B5.4 asks 2.4 × 0.5: too small at zoom 0.6
+  plate: { w: 3, h: 0.56, color: '#d4a24c', text: '#1a1f1c', font: 0.3, shadow: 'rgba(0,0,0,0.35)', minPx: 11 }, // B5.4 asks 2.4 × 0.5: too small at zoom 0.6; text ≥ minPx on screen (POLISH 5)
 };
 
 // Wetter (ART A layer 11, B „Wetter (Kurzform)“; src/weatherview.js). Screen space, only looks. bands: `n` soft bands

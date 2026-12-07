@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THEME } from '../src/theme.js';
 import { CONFIG } from '../src/config.js';
-import { fieldBlobs, treeSpots, groundParts, forestLook, fieldSurface } from '../src/fieldart.js';
-import { plateText } from '../src/boardview.js';
+import { fieldBlobs, treeSpots, groundParts, forestLook, fieldSurface, clearingOf, clearingKey, stumpSpots } from '../src/fieldart.js';
+import { plateText, plateGrow } from '../src/boardview.js';
 import { heapSpots } from '../src/render.js';
 import { getMap, TERRAIN } from '../src/sim/map.js';
 
@@ -99,4 +99,47 @@ test('B5.4: the chapter plate reads „II · SALZKÜSTE“, only in the campaign
   assert.equal(plateText('salzkueste', 'classic'), '');
   const B = THEME.board;
   assert.ok(hexL(B.table) < hexL(THEME.biomes.coal.ground), 'the table is darker than the ground');
+});
+
+test('POLISH 5: the chapter plate text keeps ≥ 11 px on screen at every zoom; the table stays darker than every ground', () => {
+  const T = CONFIG.world.tile;
+  const P = THEME.board.plate;
+  for (const zoom of [0.3, 0.42, 0.6, 1, 2]) {
+    assert.ok(P.font * T * zoom * plateGrow(T, zoom) >= P.minPx - 1e-9, `zoom ${zoom}`);
+  }
+  assert.equal(plateGrow(T, 1), 1, 'no growth at zoom 1');
+  for (const name of ['coal', 'coast', 'mountain', 'winter']) {
+    assert.ok(hexL(THEME.board.table) < hexL(THEME.biomes[name].ground), `table darker than ${name}`);
+  }
+  assert.ok(hexL(THEME.board.grain) - hexL(THEME.board.table) >= 5, 'the grain is visible on the table');
+});
+
+test('POLISH 5: the glacier stays ≤ the path in L*, its arcs are ≥ 2 px at zoom 1', () => {
+  const G = THEME.winterArt.glacier;
+  assert.ok(hexL(G.fill) <= hexL(THEME.biomes.winter.path) + 0.1);
+  assert.ok(G.ogive.w >= 2 && G.ogive.shadeW >= 1.5);
+});
+
+test('POLISH 5: a sawmill clears its forest tile (4 corner stumps), a worked-out forest field shows stumps only', () => {
+  const cols = 10;
+  const isForest = (c, r) => c < 5 && r < 5;
+  const fields = [{ kind: 'forest', tiles: new Set([0, 1, 2]) }, { kind: 'ore', tiles: new Set([7]) }];
+  const b = [{ type: 'sawmill', col: 2, row: 3 }, { type: 'sawmill', col: 8, row: 8 }, { type: 'crossbow', col: 1, row: 1 }];
+  const { cut, bare } = clearingOf(b, cols, isForest, [0, 0], (i) => fields[i].tiles, (i) => fields[i].kind);
+  assert.deepEqual([...cut], [32], 'only the sawmill on the wood');
+  assert.deepEqual([...bare].sort(), [0, 1, 2], 'the empty ore field keeps its look');
+  assert.equal(clearingOf(b, cols, isForest, [5, 0], (i) => fields[i].tiles, (i) => fields[i].kind).bare.size, 0);
+  assert.equal(clearingOf(b, cols, isForest, null, () => new Set(), () => 'forest').bare.size, 0);
+  // the key changes when a sawmill comes or a field empties, not for other buildings
+  const k0 = clearingKey(b, [5, 0]);
+  assert.notEqual(clearingKey(b, [0, 0]), k0);
+  assert.notEqual(clearingKey(b.slice(1), [5, 0]), k0);
+  assert.equal(clearingKey([...b, { type: 'depot', col: 4, row: 4 }], [5, 0]), k0);
+  const S = THEME.fieldArt.stump;
+  assert.equal(S.dia, 0.1);
+  const corners = stumpSpots(2, 3, true, forestLook('coal'), () => true);
+  assert.equal(corners.length, 4);
+  for (const p of corners) assert.ok(p.x >= 2 && p.x <= 3 && p.y >= 3 && p.y <= 4);
+  const look = forestLook('coal');
+  assert.equal(stumpSpots(2, 3, false, look, () => true).length, treeSpots(2, 3, look, () => true).length, 'one stump per tree');
 });

@@ -257,7 +257,7 @@ function drawGlacier(g, map, T, ground) {
   g.fillStyle = G.fill;
   g.fill();
   const O = G.ogive;
-  for (const [color, alpha, width, off] of [[O.shade, O.shadeA, 1, O.off], [O.color, O.alpha, O.w, 0]]) {
+  for (const [color, alpha, width, off] of [[O.shade, O.shadeA, O.shadeW, O.off], [O.color, O.alpha, O.w, 0]]) {
     g.strokeStyle = color;
     g.globalAlpha = alpha;
     g.lineWidth = width;

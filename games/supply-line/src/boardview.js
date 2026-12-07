@@ -45,10 +45,10 @@ export function drawTable(ctx, cam, T, width, height, dpr, applyCamera) {
 }
 
 /**
- * Board edge, its shadow on the table, 4 brass corner brackets and the chapter plate as a canvas of
+ * Board edge, its shadow on the table and 4 brass corner brackets as a canvas of
  * (map + 2 × BOARD_MARGIN tiles) × scale; draw it at (−BOARD_MARGIN·T, −BOARD_MARGIN·T).
  */
-export function buildBoardLayer(map, T, scale, text) {
+export function buildBoardLayer(map, T, scale) {
   const B = THEME.board;
   const E = B.edge;
   const m = BOARD_MARGIN * T;
@@ -96,28 +96,50 @@ export function buildBoardLayer(map, T, scale, text) {
       g.beginPath(); g.arc(cx + sx * ox, cy + sy * oy, (K.screw / 2) * T, 0, TAU); g.fill();
     }
   }
-  // chapter plate in the middle of the bottom edge (campaign only)
-  if (text) {
-    const P = B.plate;
-    const pw = P.w * T;
-    const ph = P.h * T;
-    const x = W / 2 - pw / 2;
-    const y = H + e / 2 - ph / 2 + ph * 0.3;
-    g.fillStyle = P.shadow;
-    g.fillRect(x + px * 2, y + px * 2, pw, ph);
-    g.fillStyle = P.color;
-    g.fillRect(x, y, pw, ph);
-    g.fillStyle = tint(K.light, K.lightA);
-    g.fillRect(x, y, pw, px);
-    g.fillStyle = K.screwColor;
-    for (const sx of [x + ph * 0.3, x + pw - ph * 0.3]) { g.beginPath(); g.arc(sx, y + ph / 2, (K.screw / 2) * T, 0, TAU); g.fill(); }
-    g.fillStyle = P.text;
-    g.font = `800 ${P.font * T}px ${THEME.font}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    let size = P.font * T;
-    while (size > 6 && g.measureText(text).width > pw - ph * 1.2) { size -= 1; g.font = `800 ${size}px ${THEME.font}`; }
-    g.fillText(text, W / 2, y + ph / 2 + size * 0.05);
-  }
   return c;
+}
+
+/**
+ * Size factor of the chapter plate at camera zoom `zoom`: 1 while its text has at least `minPx` screen pixels, else
+ * the plate grows so the text keeps `minPx` (POLISH 5, QA 06.12.: „I · KOHLENTAL“ was ≈ 6 px at zoom 0.42).
+ */
+export function plateGrow(T, zoom) {
+  const P = THEME.board.plate;
+  return Math.max(1, P.minPx / (P.font * T * zoom));
+}
+
+/**
+ * Chapter plate in the middle of the bottom board edge (campaign only), in world space every frame, so it keeps a
+ * readable size at every zoom (plateGrow). A few fills and one text: no cache needed.
+ */
+export function drawPlate(ctx, map, T, zoom, text) {
+  if (!text) return;
+  const B = THEME.board;
+  const P = B.plate;
+  const K = B.bracket;
+  const k = plateGrow(T, zoom);
+  const W = map.cols * T;
+  const e = B.edge.width * T;
+  const px = 1 / zoom;
+  const ph = P.h * T * k;
+  let size = P.font * T * k;
+  ctx.font = `800 ${size}px ${THEME.font}`;
+  const pw = Math.max(P.w * T * k, ctx.measureText(text).width + ph * 1.2);
+  const x = W / 2 - pw / 2;
+  const H = map.rows * T;
+  const y = Math.max(H + e / 2 - ph / 2 + ph * 0.3, H - 1); // a grown plate hangs on the edge, never over the map
+  ctx.fillStyle = P.shadow;
+  ctx.fillRect(x + px * 2, y + px * 2, pw, ph);
+  ctx.fillStyle = P.color;
+  ctx.fillRect(x, y, pw, ph);
+  ctx.fillStyle = tint(K.light, K.lightA);
+  ctx.fillRect(x, y, pw, px);
+  ctx.fillStyle = K.screwColor;
+  for (const sx of [x + ph * 0.3, x + pw - ph * 0.3]) {
+    ctx.beginPath(); ctx.arc(sx, y + ph / 2, (K.screw / 2) * T * k, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = P.text;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, W / 2, y + ph / 2 + size * 0.05);
 }
