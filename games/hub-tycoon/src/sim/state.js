@@ -16,7 +16,7 @@ import { initCompany, loanPayment, recordCompanyValue, routeProfit, weakestRoute
 import { initYearReport, settleYearWeek } from './year-report.js';
 import { createProgress } from './progress.js';
 
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 26;
 const DAY_EPS = 1e-6; // float drift of the accumulated day counter
 
 function emptyWeek() {
@@ -24,7 +24,7 @@ function emptyWeek() {
 }
 
 export function emptyRouteStats() {
-  return { pax: 0, revenue: 0, fuel: 0, fixed: 0, seats: 0, boarded: 0, transfers: 0 };
+  return { pax: 0, revenue: 0, fuel: 0, fixed: 0, seats: 0, boarded: 0, transfers: 0, flights: 0 };
 }
 
 /** Add to a route's weekly and monthly statistics. */
@@ -226,7 +226,7 @@ export function monthSettlement(state) {
     const s = r.month;
     const costs = s.fuel + s.fixed;
     return {
-      id: r.id, a: r.a, b: r.b, colorIndex: r.colorIndex, tier: r.tier,
+      id: r.id, a: r.a, b: r.b, colorIndex: r.colorIndex,
       pax: s.pax, revenue: s.revenue, fuel: s.fuel, fixed: s.fixed, costs, profit: routeProfit(s),
       load: s.seats > 0 ? s.boarded / s.seats : 0,
     };
@@ -239,7 +239,7 @@ export function monthSettlement(state) {
   pushEvent(state, `Monatsbilanz ${state.monthNo}: ${sign}${Math.round(Math.abs(m.profit) / 1000).toLocaleString('de-DE')} Tsd. €`);
 }
 
-/** Delivered passengers (weighted by price tier) count as happy. */
+/** Delivered passengers count as happy. */
 export function noteHappy(state, n) {
   state.service.happy += n;
 }

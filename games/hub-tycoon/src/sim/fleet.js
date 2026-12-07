@@ -25,7 +25,7 @@ export function weeklyLeaseFee(type) {
 
 export function legFuelCost(state, type, distance) {
   const factor = hasDevelopment(state, 'fuel') ? CONFIG.development.nodes.fuel.factor : 1;
-  return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor);
+  return Math.round(distance * CONFIG.planes[type].fuelPerKm * factor / 10) * 10; // a round number for the player
 }
 
 export function resaleAtAge(type, weeksOwned) {

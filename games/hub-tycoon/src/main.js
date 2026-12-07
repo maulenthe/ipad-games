@@ -335,8 +335,8 @@ const panelCtx = {
     const route = routeById(state, routeId);
     if (!route) return;
     ui.openModal(...pricePanel(state, route, {
-      apply(tier) {
-        if (!dispatch({ type: 'setPriceTier', routeId, tier }).ok) return;
+      apply(price) {
+        if (!dispatch({ type: 'setPrice', routeId, price }).ok) return;
         saver.save(state);
         ui.closeModal();
       },

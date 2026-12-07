@@ -35,11 +35,11 @@ export function investmentForecasts(state, city) {
     const planes = planesOnRoute(state, route.id).filter(plane => plane.pendingRoute === null);
     if (!planes.length) continue;
     const seats = seatsPerWeek(route, planes, state) / 2;
-    const outbound = weeklyDemand(state, city, other, route.tier);
-    const inbound = weeklyDemand(state, other, city, route.tier);
+    const outbound = weeklyDemand(state, city, other, route.price);
+    const inbound = weeklyDemand(state, other, city, route.price);
     values.lounge += Math.min(seats, inbound) * rules.loungeRevenuePerPassenger;
     const extraPassengers = Math.min(seats, outbound * (1 + marketingGain)) - Math.min(seats, outbound);
-    values.marketing += extraPassengers * fare(distanceKm(city, other), route.tier, state.profile);
+    values.marketing += extraPassengers * fare(distanceKm(city, other), route.price, state.profile);
     for (const plane of planes) {
       const current = planeCosts(state, plane.type, route).maintenance;
       const withHangar = Math.round(planeCosts(state, plane.type).maintenance * (1 - rules.hangarMaintenance));

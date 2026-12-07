@@ -6,45 +6,91 @@ import { fare } from './flights.js';
 import { capacity, transferFactor, uncontestedDemand, weeklyDemand } from './demand.js';
 import { rivalOnRoute } from './competition.js';
 import { planesOnRoute } from './state.js';
-import { itineraries, routeBetween } from './network.js';
+import { itineraries, nextHop, routeBetween } from './network.js';
 
-export function weeklyRouteMarket(state, route, tier = route.tier) {
+/**
+ * Expected passengers per week on every flight leg ("AAA>BBB"), transfer passengers included.
+ * It follows the same rules as the simulation: demand per itinerary, then hop by hop to the destination.
+ */
+export function legFlows(state) {
+  const flows = new Map();
+  for (const from of state.unlocked) {
+    for (const [dest, itinerary] of itineraries(state, from)) {
+      const price = routeBetween(state, from, itinerary.next)?.price;
+      const n = weeklyDemand(state, from, dest, price) * transferFactor(state, itinerary);
+      let at = from;
+      for (let hop = 0; at !== dest && hop <= CONFIG.network.maxTransfers; hop++) {
+        const next = hop ? nextHop(state, at, dest) : itinerary.next;
+        if (!next) break;
+        const key = at + '>' + next;
+        flows.set(key, (flows.get(key) ?? 0) + n);
+        at = next;
+      }
+    }
+  }
+  return flows;
+}
+
+const withPrice = (state, route, price) => price === route.price ? state
+  : { ...state, routes: state.routes.map(r => r.id === route.id ? { ...r, price } : r) };
+
+export function weeklyRouteMarket(state, route, price = route.price) {
   const { a, b } = route;
-  const fromA = weeklyDemand(state, a, b, tier);
-  const fromB = weeklyDemand(state, b, a, tier);
+  const market = withPrice(state, route, price);
+  const flows = legFlows(market);
+  const fromA = flows.get(a + '>' + b) ?? 0;
+  const fromB = flows.get(b + '>' + a) ?? 0;
   const diverted = rivalOnRoute(state, a, b)
-    ? Math.round(uncontestedDemand(state, a, b, tier) + uncontestedDemand(state, b, a, tier) - fromA - fromB)
+    ? Math.round(uncontestedDemand(market, a, b, price) + uncontestedDemand(market, b, a, price)
+      - weeklyDemand(market, a, b, price) - weeklyDemand(market, b, a, price))
     : 0;
   return { fromA, fromB, demand: Math.round(fromA + fromB), diverted };
 }
 
-/** Estimate a week of direct bookings given a route, fleet and ticket tier. */
-function routeWeek(state, route, planes, tier = route.tier) {
+/**
+ * The one calculation of a route's week. The route panel, the price window and the purchase preview show it;
+ * the weekly ledger of the route (`route.lastWeek`) records the same lines as they happen.
+ * passengers × ticket = revenue · flights × cost per flight = flight costs · aircraft + route = fixed costs.
+ */
+function routeWeek(state, route, planes, price = route.price) {
   const distance = distanceKm(route.a, route.b);
   const seats = seatsPerWeek(route, planes, state);
-  let costs = weeklySlotFee(state);
+  let fixed = weeklySlotFee(state);
+  let flights = 0;
+  let flightCosts = 0;
   for (const plane of planes) {
     const { maintenance, leaseWeek } = planeCosts(state, plane.type, route);
-    const expectedLegs = seatsPerWeek(route, [plane], state) / CONFIG.planes[plane.type].seats;
-    costs += maintenance + (plane.leased ? leaseWeek : 0) + expectedLegs * legFuelCost(state, plane.type, distance);
+    const legs = seatsPerWeek(route, [plane], state) / CONFIG.planes[plane.type].seats;
+    fixed += maintenance + (plane.leased ? leaseWeek : 0);
+    flights += legs;
+    flightCosts += legs * legFuelCost(state, plane.type, distance);
   }
-  costs = Math.round(costs);
-  const { fromA, fromB, demand, diverted } = weeklyRouteMarket(state, route, tier);
+  flightCosts = Math.round(flightCosts);
+  const { fromA, fromB, demand, diverted } = weeklyRouteMarket(state, route, price);
   const boardedA = Math.min(seats / 2, fromA);
   const boardedB = Math.min(seats / 2, fromB);
   const passengers = Math.round(boardedA + boardedB);
-  const price = fare(distance, tier, state.profile);
+  const ticket = fare(distance, price, state.profile);
   const ancillary = boardedA * state.airports[route.b].upgrades.lounge + boardedB * state.airports[route.a].upgrades.lounge;
-  const revenue = passengers * price + Math.round(ancillary * CONFIG.airports.loungeRevenuePerPassenger);
-  return { tier, price, demand, diverted, seats, load: seats ? Math.round(100 * passengers / seats) : 0, passengers,
-    revenue, costs, profit: revenue - costs };
+  const revenue = passengers * ticket + Math.round(ancillary * CONFIG.airports.loungeRevenuePerPassenger);
+  const costs = flightCosts + fixed;
+  return { price, ticket, demand, diverted, seats, load: seats ? Math.round(100 * passengers / seats) : 0, passengers,
+    flights: Math.round(flights), flightCosts, fixed, revenue, costs, profit: revenue - costs };
+}
+
+/** Forecast for the route as it flies now. */
+export function routeForecast(state, route) {
+  return routeWeek(state, route, routeFleet(state, route));
 }
 
 const routeFleet = (state, route) => planesOnRoute(state, route.id).filter(plane => plane.pendingRoute === null);
 
 export function priceForecast(state, route) {
   const planes = routeFleet(state, route);
-  return CONFIG.pricing.tiers.map(tier => routeWeek(state, route, planes, tier));
+  const { min, max, step } = CONFIG.pricing;
+  const rows = [];
+  for (let price = min; price <= max; price += step) rows.push(routeWeek(state, route, planes, price));
+  return rows;
 }
 
 /** Project the same flight schedule the new aircraft would join. */
@@ -64,7 +110,7 @@ export function hubForecast(state, city) {
       for (const [dest, itinerary] of itineraries(network, from)) {
         if (itinerary.via !== city) continue;
         const route = routeBetween(network, from, itinerary.next);
-        demand += weeklyDemand(network, from, dest, route.tier) * transferFactor(network, itinerary);
+        demand += weeklyDemand(network, from, dest, route.price) * transferFactor(network, itinerary);
       }
     }
     return Math.round(demand);

@@ -35,24 +35,30 @@ export function cityShare(state, from) {
   return nominal > pool ? pool / nominal : 1;
 }
 
-export function uncontestedDemand(state, a, b, tier = 'normal') {
+/** One rule for the ticket price: every percent above the normal price costs this share of the passengers. */
+export function priceDemand(price) {
+  const P = CONFIG.pricing;
+  return Math.max(0, 1 - (price - P.normal) / 100 * P.demandPerPercent);
+}
+
+export function uncontestedDemand(state, a, b, price = CONFIG.pricing.normal) {
   const years = state.day / (CONFIG.time.daysPerWeek * CONFIG.time.weeksPerYear);
   const growth = 1 + D.growthPerYear * years;
   const rep = reputationDemandFactor(state.reputation);
   const nodes = CONFIG.development.nodes;
   const marketing = hasDevelopment(state, 'campaign') ? nodes.campaign.factor : 1;
   const local = 1 + (state.airports[a]?.upgrades.marketing ?? 0) * CONFIG.airports.marketingDemand;
-  const premium = tier === 'premium' && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
-  const price = CONFIG.pricing[tier].demand * CONFIG.profiles[state.profile].demand * marketing * premium;
+  const premium = price > CONFIG.pricing.normal && hasDevelopment(state, 'premium') ? nodes.premium.factor : 1;
+  const factor = priceDemand(price) * CONFIG.profiles[state.profile].demand * marketing * premium;
   const longHaul = scenarioFor(state.mode)?.longHaul;
-  if (longHaul) return longHaul.weeklyDemand * growth * rep * price * local;
-  return pairVolume(a, b) * cityShare(state, a) * growth * rep * price * local;
+  if (longHaul) return longHaul.weeklyDemand * growth * rep * factor * local;
+  return pairVolume(a, b) * cityShare(state, a) * growth * rep * factor * local;
 }
 
 /** Expected bookings for the player, per week and direction. */
-export function weeklyDemand(state, a, b, tier = 'normal') {
-  const demand = uncontestedDemand(state, a, b, tier);
-  return demand - divertedDemand(state, a, b, tier, demand);
+export function weeklyDemand(state, a, b, price = CONFIG.pricing.normal) {
+  const demand = uncontestedDemand(state, a, b, price);
+  return demand - divertedDemand(state, a, b, price, demand);
 }
 
 function spawn(state, from, day, fraction = 1) {
@@ -63,9 +69,9 @@ function spawn(state, from, day, fraction = 1) {
   const destinations = booking ? [[booking.dest, { next: booking.dest, transfers: 0 }]] : itineraries(state, from);
   for (const [dest, it] of destinations) {
     const noise = state.rhythm ? 1 : 1 + D.dailyNoise * (2 * random(state) - 1);
-    const tier = routeBetween(state, from, it.next)?.tier ?? 'normal';
+    const price = routeBetween(state, from, it.next)?.price;
     const perDay = booking ? CONFIG.cities.rhythm.passengersPerDay
-      : weeklyDemand(state, from, dest, tier) * transferFactor(state, it) / CONFIG.time.daysPerWeek;
+      : weeklyDemand(state, from, dest, price) * transferFactor(state, it) / CONFIG.time.daysPerWeek;
     const expected = perDay * noise * fraction;
     const acc = (ap.acc[dest] ?? 0) + expected;
     let n = Math.floor(acc);

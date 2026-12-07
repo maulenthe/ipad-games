@@ -3,15 +3,16 @@ import { CONFIG } from '../config.js';
 import { recordPassengers } from './development.js';
 import { distanceKm } from './geo.js';
 import { noteHappy, noteUnhappy, pushEvent, routeAdd, routeById } from './state.js';
-import { isHub, nextHop } from './network.js';
+import { nextHop } from './network.js';
 import { addWaiting } from './demand.js';
 import { legFuelCost, placePlane } from './fleet.js';
 import { milestoneText, recordMilestones } from './progress.js';
 
-/** Ticket price for one passenger over distKm at a price tier. */
-export function fare(distKm, tier = 'normal', profile = 'classic') {
-  const base = CONFIG.economy.fareBase + CONFIG.economy.farePerKm * distKm;
-  return Math.round(base * CONFIG.pricing[tier].fare * CONFIG.profiles[profile].fare);
+/** Ticket price for one passenger over distKm. `price` is the route's price in percent of the normal price. */
+export function fare(distKm, price = CONFIG.pricing.normal, profile = 'classic') {
+  const E = CONFIG.economy;
+  const base = E.fareBase + E.farePerKm * distKm;
+  return Math.round(base * price / 100 * CONFIG.profiles[profile].fare / E.fareStep) * E.fareStep;
 }
 
 export function onboard(plane) {
@@ -22,7 +23,7 @@ export function onboard(plane) {
 
 import { turnaroundFactor } from './airport.js';
 
-function board(state, plane, tier) {
+function board(state, plane, price) {
   const ap = state.airports[plane.from];
   const seats = CONFIG.planes[plane.type].seats;
   let free = seats - onboard(plane);
@@ -33,14 +34,14 @@ function board(state, plane, tier) {
     const n = Math.min(free, b.n);
     b.n -= n;
     free -= n;
-    plane.load.push({ dest: b.dest, n, tier });
+    plane.load.push({ dest: b.dest, n, price });
   }
   ap.waiting = ap.waiting.filter((b) => b.n > 0);
 }
 
 function depart(state, plane) {
   const route0 = routeById(state, plane.route);
-  board(state, plane, route0?.tier ?? 'normal');
+  board(state, plane, route0?.price ?? CONFIG.pricing.normal);
   const T = CONFIG.planes[plane.type];
   const dist = distanceKm(plane.from, plane.to);
   const fuel = legFuelCost(state, plane.type, dist);
@@ -49,6 +50,7 @@ function depart(state, plane) {
   const route = routeById(state, plane.route);
   if (route) {
     routeAdd(route, 'fuel', fuel);
+    routeAdd(route, 'flights', 1);
     routeAdd(route, 'seats', T.seats);
     routeAdd(route, 'boarded', onboard(plane));
     let transfers = 0;
@@ -64,7 +66,6 @@ function arrive(state, plane) {
   const route = routeById(state, plane.route);
   const at = plane.to;
   const legKm = distanceKm(plane.from, at);
-  const hub = isHub(state, at);
   const day = state.lastDay;
   let deplaned = 0;
   let delivered = 0;
@@ -73,17 +74,15 @@ function arrive(state, plane) {
   let revenue = 0;
   let rep = 0;
   for (const l of plane.load) {
-    const tier = l.tier ?? 'normal';
-    const legFare = fare(legKm, tier, state.profile);
+    const legFare = fare(legKm, l.price, state.profile);
     deplaned += l.n;
     revenue += l.n * legFare;
     if (l.dest === at) {
       delivered += l.n;
-      rep += l.n * CONFIG.pricing[tier].rep * CONFIG.profiles[state.profile].reputation;
+      rep += l.n * CONFIG.profiles[state.profile].reputation;
       continue;
     }
     // Change planes here.
-    if (hub) revenue += Math.round(l.n * legFare * CONFIG.network.hubBonus);
     const next = nextHop(state, at, l.dest);
     if (!next) { stranded += l.n; continue; }
     addWaiting(state.airports[at], l.dest, next, l.n, day);

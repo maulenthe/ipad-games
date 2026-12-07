@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'hub-tycoon',
   title: 'Hub Tycoon',
-  version: '0.45.0',
+  version: '0.46.0',
 };
 
 const BERLIN_PARIS = {
@@ -32,7 +32,7 @@ export const CONFIG = {
     { passengers: 500, reward: 20_000, title: '500 Fluggäste', praise: 'Die Brezeln an Bord kommen gut an.' },
     { passengers: 1_000, reward: 30_000, unlock: 'airports', title: '1.000 Fluggäste', praise: 'Dein Hangar riecht schon nach Erfolg.' },
     { passengers: 2_500, reward: 40_000, unlock: 'jets', title: '2.500 Fluggäste', praise: 'Die Stammgäste kennen jetzt die Sicherheitshinweise auswendig.' },
-    { passengers: 5_000, reward: 60_000, unlock: 'prices', title: '5.000 Fluggäste', praise: 'Jemand hat geklatscht. Nach der Landung, versteht sich.' },
+    { passengers: 5_000, reward: 60_000, title: '5.000 Fluggäste', praise: 'Jemand hat geklatscht. Nach der Landung, versteht sich.' },
     { passengers: 7_500, reward: 70_000, unlock: 'development', title: '7.500 Fluggäste', praise: 'Die Konkurrenz liest heimlich deinen Flugplan.' },
     { passengers: 12_000, reward: 80_000, unlock: 'hubs', title: '12.000 Fluggäste', praise: 'Dein Netz ist jetzt auf Servietten gedruckt.' },
     { passengers: 20_000, reward: 100_000, unlock: 'finance', title: '20.000 Fluggäste', praise: 'Die Bank ruft plötzlich von selbst zurück.' },
@@ -44,10 +44,9 @@ export const CONFIG = {
   unlockNews: {
     airports: 'Neu: Flughafenausbau. Tippe auf eine Stadt.',
     jets: 'Neu: Der Narrowbody mit 150 Sitzen.',
-    prices: 'Neu: Ticketpreise. Tippe auf eine Route.',
     development: 'Neu: Airline-Entwicklung oben rechts.',
     hubs: 'Neu: Mache eine Stadt mit 3 Routen zum Hub.',
-    finance: 'Neu: Kredit, Leasing und Unternehmenswert.',
+    finance: 'Neu: Dein Unternehmenswert steht in der Kopfleiste.',
   },
   scenario: BERLIN_PARIS,
   scenarios: {
@@ -146,10 +145,10 @@ export const CONFIG = {
       { name: 'Flotte', nodes: ['widebody', 'contract'] },
     ],
     nodes: {
-      fuel: { name: 'Sparflug', cost: 1, factor: 0.9, desc: 'Treibstoff kostet pro Flug 10 % weniger.' },
+      fuel: { name: 'Sparflug', cost: 1, factor: 0.9, desc: 'Jeder Flug kostet 10 % weniger.' },
       turnaround: { name: 'Schnelle Abfertigung', requires: 'fuel', cost: 2, factor: 0.8, desc: 'Die Abfertigung dauert 20 % kürzer.' },
       campaign: { name: 'Werbekampagne', cost: 1, factor: 1.12, desc: 'Die Nachfrage wächst auf allen Routen um 12 %.' },
-      premium: { name: 'Premium-Service', requires: 'campaign', cost: 2, factor: 1.25, desc: 'Die Nachfrage nach Premium-Tickets wächst um weitere 25 %.' },
+      premium: { name: 'Premium-Service', requires: 'campaign', cost: 2, factor: 1.25, desc: 'Routen mit Ticketpreis über Normal haben 25 % mehr Nachfrage.' },
       widebody: { name: 'Widebody-Zulassung', cost: 1, desc: 'Kaufe Widebodies bereits im ersten Jahr.' },
       contract: { name: 'Flottenvertrag', requires: 'widebody', cost: 2, factor: 0.85, desc: 'Die wöchentlichen Flottenkosten sinken um 15 %.' },
     },
@@ -163,29 +162,25 @@ export const CONFIG = {
     valueHistoryWeeks: 24,
     startCash: 100_000, // a new airline: one turboprop in the hangar and money for the first routes
     sandboxCash: 2_000_000, // open sandbox without a starter aircraft (tests and old saves)
-    overheadBase: 6_000,
-    freeIncludedPlanes: 2,
-    overheadPerPlane: 2_000,
+    // The whole economy in a few round numbers (see VISION.md → „Wirtschaft in einem Satz je Zahl“).
+    overheadPerWeek: 6_000, // administration, the same every week
     bankruptcyWarningWeeks: 12,
-    loan: { amount: 400_000, termWeeks: 20, interestPerWeek: 0.004 },
+    // One loan at a time: 20 weeks × (10,000 € repayment + 1,000 € interest).
+    loan: { amount: 200_000, termWeeks: 20, interestPerWeek: 0.005 },
     fareBase: 40, // € per passenger
-    farePerKm: 0.16, // € per passenger-km
+    farePerKm: 0.16, // € per passenger-km (16 € per 100 km)
+    fareStep: 5, // ticket prices are multiples of this
     routeOpenCost: 30_000,
     routeOpenStep: 15_000, // every open route makes the next opening this much more expensive
     starterRouteCost: 20_000,
     starterRouteStep: 8_000,
     slotFeePerWeek: 4_000, // per route
     networkFreeRoutes: 3, // the first routes do not carry network coordination costs
-    networkSlotStep: 750, // additional euros per route and week for every route above three
+    networkSlotStep: 1_000, // additional euros per route and week for every route above three
     bankruptWeeks: 3, // consecutive week-ends with negative cash -> bankrupt
   },
-  // Ticket price tiers per route: fare multiplier, demand multiplier, reputation per delivered passenger.
-  pricing: {
-    tiers: ['low', 'normal', 'premium'],
-    low: { name: 'Günstig', fare: 0.75, demand: 1.35, rep: 1.6 },
-    normal: { name: 'Normal', fare: 1, demand: 1, rep: 1 },
-    premium: { name: 'Premium', fare: 1.4, demand: 0.65, rep: 0.5 },
-  },
+  // Ticket price per route in percent of the normal price. One rule: 10 % dearer → 10 % fewer passengers.
+  pricing: { min: 70, max: 150, step: 10, normal: 100, demandPerPercent: 1 },
   competition: {
     name: 'Nordlicht Air',
     modes: ['free', 'alpine'],
@@ -193,7 +188,7 @@ export const CONFIG = {
     leadWeeks: 2,
     minWeeklyPassengers: 30,
     model: 'narrow',
-    tier: 'low',
+    price: 80, // percent of the normal ticket price
     profile: 'classic',
     baseShare: 0.06,
     maxShare: 0.17,
@@ -207,7 +202,6 @@ export const CONFIG = {
     transferDemand: 0.3, // demand share of a trip with a change at a normal airport
     hubTransferDemand: 0.6, // … with a change at a hub
     hubCapacityBonus: 0.5, // a hub's terminal holds this share more passengers
-    hubBonus: 0.25, // extra revenue share of the arriving leg when a passenger changes at a hub
     hubCost: 400_000,
     hubFeePerWeek: 15_000,
     hubMinRoutes: 3,
@@ -218,7 +212,7 @@ export const CONFIG = {
   fleet: {
     refitDays: 0.25, // a moved aircraft is back in the air after two seconds
     depreciation: { newResale: 0.95, weeksToFloor: 104 },
-    lease: { signingRate: 0.1, weeklyRate: 0.035, comparisonWeeks: 12 },
+    lease: { signingRate: 0.1, weeklyRate: 0.04, comparisonWeeks: 12 },
   },
   planes: {
     turboprop: {
@@ -236,9 +230,9 @@ export const CONFIG = {
       name: 'Narrowbody',
       seats: 150,
       speed: 1500, // km per game day
-      price: 420_000,
-      maintenancePerWeek: 13_000,
-      fuelPerKm: 7.5, // € per flown km
+      price: 400_000,
+      maintenancePerWeek: 12_000,
+      fuelPerKm: 7, // € per flown km (fuel and crew)
       turnaroundDays: 0.3,
       range: 4000,
       resale: 0.6,
@@ -248,8 +242,8 @@ export const CONFIG = {
       seats: 300,
       speed: 2000,
       price: 1_000_000,
-      maintenancePerWeek: 28_000,
-      fuelPerKm: 13,
+      maintenancePerWeek: 25_000,
+      fuelPerKm: 12,
       turnaroundDays: 0.45,
       range: 6500,
       resale: 0.6,
