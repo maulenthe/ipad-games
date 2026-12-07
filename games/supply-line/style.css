@@ -1381,6 +1381,9 @@ textarea {
 .preview-mini .mwarn.ok { color: var(--muted); font-weight: 500; }
 .preview-mini .mwarn.hidden, .preview-mini .mboss.hidden { display: none; }
 .preview-mini .go { margin-left: auto; color: var(--brass); font-weight: 600; }
+/* POLISH 3 (QA 04.12.): a long verdict stands in its own line under wave and count (ui.js syncMini). */
+.preview-mini.two { flex-wrap: wrap; row-gap: 0; }
+.preview-mini.two .mwarn { order: 1; flex: 1 0 100%; text-align: left; }
 .preview-mini:active { filter: brightness(.92); }
 
 /* Spielgefühl (v0.65.0): the supply line with empty towers is a button (the rest of the preview lets taps through). */

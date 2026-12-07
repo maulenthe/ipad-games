@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.218.8 – 2026-12-07 · Die Wellen-Vorschau zeigt ihr Urteil ganz
+- **„✗ Munition fehlt · −14 ♥“ ist nie mehr abgeschnitten:** Ist ein Gebäude-Fenster offen, steht die Wellen-Vorschau als eine Zeile über dem Wellen-Knopf. Mit Boss-Welle war dort kein Platz, und das Urteil endete in „Munition fe…“. Jetzt steht es in einer zweiten Zeile, wenn es nicht passt.
+- **Große Zahlen mit Tausender-Punkt überall:** „1.650 Gold“ statt „1650 Gold“ in jeder Zeile, auch in Endfenster, Lieferungen und Tagesbefehl (Englisch: „1,650 gold“).
+- Englisch: Das Diagramm im Wellen-Bericht heißt jetzt „Gold per wave · red: lives lost“ (war noch Deutsch).
+
 ## v0.218.7 – 2026-12-07 · Knöpfe auf der Karte sind deckend
 - **Durch den Wellen-Knopf scheint nichts mehr durch:** Der Knopf „Welle rufen“ war nur leicht getönt. Lag ein Gebäude mit Vorrats-Zahl darunter (zum Beispiel auf Ausgeschöpft), las man die Zahl mitten im Knopf. Jetzt hat er einen festen dunklen Grund – genauso „Netz-Ansicht“ (an), „Forschung“ (bereit) und die goldenen Haupt-Knöpfe.
 - **Die Startleiste der Kampagne ist deckend:** Unter ihr scheint das Netz nicht mehr durch.

@@ -785,6 +785,7 @@ export const EN = {
     '{n} Depots · nächstes {a} → {b} Gold': '{n} depots · next {a} → {b} gold',
     'Bauphase {a} → {b} s': 'Build phase {a} → {b} s',
     'Gold je Welle {a} → {b}': 'Gold per wave {a} → {b}',
+    'Gold je Welle · rot: Leben verloren': 'Gold per wave · red: lives lost',
     '{n} Werke: {a} → {b} Güter/min': '{n} works: {a} → {b} goods/min',
     'Boss-LP {a} → {b} (Welle {w})': 'Boss HP {a} → {b} (wave {w})',
     'Zeit im Turmfeuer {a} → {b} s': 'Time in tower fire {a} → {b} s',

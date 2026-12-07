@@ -15,14 +15,25 @@ export function int(n) {
   return INT.format(Math.floor(n));
 }
 
-/** Fills {name} marks with vals. */
-export function fill(text, vals) {
-  return vals ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? String(vals[k]) : m)) : text;
+const INTS = { de: new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }), en: new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }) };
+
+/**
+ * Fills {name} marks with vals. POLISH 3 (QA 06.12., „1650 Gold“): a whole number from 1000 up gets the thousands
+ * mark of the language (1.650 / 1,650) – in every line, not only where the code calls int().
+ */
+export function fill(text, vals, lang = LANG) {
+  if (!vals) return text;
+  const f = INTS[lang] ?? INT;
+  return text.replace(/\{(\w+)\}/g, (m, k) => {
+    if (!(k in vals)) return m;
+    const v = vals[k];
+    return typeof v === 'number' && Number.isInteger(v) && Math.abs(v) >= 1000 ? f.format(v) : String(v);
+  });
 }
 
 /** Text in the language of this page view. de: the German source text (also the key), vals: {name} values. */
 export function tr(lang, de, vals) {
-  return fill(lang === 'en' ? (EN.text[de] ?? de) : de, vals);
+  return fill(lang === 'en' ? (EN.text[de] ?? de) : de, vals, lang);
 }
 
 /** A building or good name inside an English sentence in lower case („2 crossbows without bolts“); German keeps it. */

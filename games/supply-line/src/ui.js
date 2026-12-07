@@ -1067,6 +1067,10 @@ export function createUI(root, handlers) {
     miniBoss.classList.toggle('hidden', !boss);
     miniWarn.className = `mwarn ${verdict ? verdict.level : 'hidden'}`;
     miniWarn.textContent = verdict ? verdict.text : '';
+    // POLISH 3 (QA 04.12., „× Munition fe…“; tests/text-clip.mjs, Bergpass W14): a verdict that does not fit beside
+    // wave, count and Boss gets its own second line – never cut.
+    previewMini.classList.remove('two');
+    if (verdict && miniWarn.scrollWidth > miniWarn.clientWidth + 1) previewMini.classList.add('two');
   }
 
   // --- Info panel ----------------------------------------------------------
@@ -1654,7 +1658,7 @@ export function createUI(root, handlers) {
       ctx.globalAlpha = 1;
       if (s.lost) { ctx.fillStyle = THEME.danger; ctx.beginPath(); ctx.arc(x + bw / 2, 5, 3, 0, Math.PI * 2); ctx.fill(); }
     });
-    return el('div', { class: 'rp-chart-box' }, el('span', { class: 'muted small' }, 'Gold je Welle · rot: Leben verloren'), c);
+    return el('div', { class: 'rp-chart-box' }, el('span', { class: 'muted small' }, t('Gold je Welle · rot: Leben verloren')), c);
   }
 
   /** Tap on the HUD goal: what wins the map and what the stars need (texts from handlers.goalText). */
