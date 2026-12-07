@@ -14,7 +14,7 @@ import { drawWayLines } from './wayview.js';
 import { drawIceLinks } from './thawview.js';
 import { drawAirway } from './airview.js';
 import { noteBosses, drawBossGround, drawBossSteam } from './bossview.js';
-import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag, drawFalls, airShadow } from './fxview.js';
+import { softPuff, noteFx, drawScorch, drawParticles, spawnRing, zigzag, drawFalls, airShadow, airLift } from './fxview.js';
 // Drawing only – never mutates game state. Look & motion follow ART.md, colours come from theme.js.
 import { CONFIG } from './config.js';
 import { THEME, biomeOf, hexAlpha, tint } from './theme.js';
@@ -1840,6 +1840,7 @@ export function createRenderer(canvas) {
   const weatherLayer = createWeather(); // ART layer 11: weather with its own clock (not advanced while paused)
   const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
   const hitIds = new Map(); // enemy id -> flash strength (reused every frame)
+  const airIds = new Set(); // POLISH 5: ids of living air enemies this frame (their shots aim at the lifted body)
   // ART F4: ammo per tower last frame and when a delivery lit the bar tip; buildings seen last frame (demolish).
   const lastAmmo = new Map();
   const ammoLit = new Map();
@@ -2135,7 +2136,7 @@ export function createRenderer(canvas) {
     for (const e of state.enemies) {
       if (e.hp <= 0 || !CONFIG.enemies[e.type].air) continue;
       const d = (e.x - c.x) ** 2 + (e.y - c.y) ** 2;
-      if (d <= best) { best = d; aim = Math.atan2(e.y - c.y, e.x - c.x); }
+      if (d <= best) { best = d; aim = Math.atan2(e.y - airLift(e.type) - c.y, e.x - c.x); } // at the drawn body
     }
     return aim;
   }
@@ -2782,6 +2783,8 @@ export function createRenderer(canvas) {
 
   function drawEnemies(state, T, time) {
     hitIds.clear();
+    airIds.clear();
+    for (const e of state.enemies) if (e.hp > 0 && CONFIG.enemies[e.type].air) airIds.add(e.id);
     for (const f of state.fx) {
       if ((f.kind === 'shot' || f.kind === 'hit') && f.id !== undefined) {
         const age = f.max - f.ttl;
@@ -2796,11 +2799,11 @@ export function createRenderer(canvas) {
     if (etch) {
       for (const e of state.enemies) {
         if (e.hp <= 0 || !(e.corrosion?.remaining > 0) || !CONFIG.enemies[e.type].armor) continue;
-        drawEtched(e.x * T, e.y * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T, time + e.id);
+        drawEtched(e.x * T, (e.y - airLift(e.type)) * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T, time + e.id);
       }
       for (const e of state.enemies) { // QA 06.12.: the tag „−3“ says what the ring means (one font set for all)
         if (e.hp <= 0 || !(e.corrosion?.remaining > 0) || !CONFIG.enemies[e.type].armor) continue;
-        etchTag(e.x * T, e.y * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T);
+        etchTag(e.x * T, (e.y - airLift(e.type)) * T + Math.sin(time * 14 + e.id) * T * 0.03, CONFIG.enemies[e.type].radius * T, T);
       }
     }
   }
@@ -2811,7 +2814,7 @@ export function createRenderer(canvas) {
       if (e.hp <= 0 || !!CONFIG.enemies[e.type].armor !== armoured) continue;
       const r = CONFIG.enemies[e.type].radius * T;
       const x = e.x * T;
-      const y = e.y * T + Math.sin(time * 14 + e.id) * T * 0.03;
+      const y = (e.y - airLift(e.type)) * T + Math.sin(time * 14 + e.id) * T * 0.03; // POLISH 5: air flies above its lane
       const m = r * 2.2 + T * 0.5; // Leistung: smoke, shield and bars stay inside this margin
       if (x + m < cull.x0 || x - m > cull.x1 || y + m < cull.y0 || y - m > cull.y1) continue;
       if (e.shield > 0) { // energy shield bubble, fades as it weakens
@@ -3151,7 +3154,8 @@ export function createRenderer(canvas) {
         // (it flies high). The burst itself (ring = blast radius, puff, sparks) comes from fxview.js.
         const AIR = A.fx.air;
         const age = f.max - f.ttl;
-        const ang = Math.atan2(f.y2 - f.y, f.x2 - f.x);
+        const y2 = f.y2 - AIR.lift; // flak hits only air enemies, drawn lifted (POLISH 5)
+        const ang = Math.atan2(y2 - f.y, f.x2 - f.x);
         const mx = f.x + Math.cos(ang) * 0.42;
         const my = f.y + Math.sin(ang) * 0.42;
         if (age < AIR.muzzle) {
@@ -3162,7 +3166,7 @@ export function createRenderer(canvas) {
         const p = age / (f.max * AIR.flight);
         if (p < 1) {
           const sx = mx + (f.x2 - mx) * p;
-          const sy = my + (f.y2 - my) * p;
+          const sy = my + (y2 - my) * p;
           const back = Math.min(AIR.tracer, Math.hypot(sx - mx, sy - my));
           const tx = sx - Math.cos(ang) * back;
           const ty = sy - Math.sin(ang) * back;
@@ -3187,7 +3191,7 @@ export function createRenderer(canvas) {
         const B = A.fx.bolt;
         const q = Math.min(1, (1 - a) / B.flight);
         const dx = (f.x2 - f.x) * T;
-        const dy = (f.y2 - f.y) * T;
+        const dy = (f.y2 - f.y - (airIds.has(f.id) ? A.fx.air.lift : 0)) * T; // a bolt at a flyer flies to its body
         const len = Math.hypot(dx, dy) || 1;
         const hx = f.x * T + dx * q;
         const hy = f.y * T + dy * q;

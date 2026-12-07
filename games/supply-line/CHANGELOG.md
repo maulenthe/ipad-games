@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.228.0 – 2026-12-07 · Flieger über der Kolonne
+- **Flieger fliegen über den Läufern:** Flieger und Luftschiffe schweben jetzt sichtbar über ihrer Bahn, ihr Schatten liegt darunter am Boden. Teilen sie den Weg mit den Läufern (Frostsee), siehst du zwei Reihen statt eines Klumpens. Bolzen, Flak-Granaten und Abstürze folgen dem Flieger.
+- **Sturm mit Wind:** Im Sturm der Boss-Welle ziehen helle Böen über die Karte. Der graue Schleier ist viel dünner, das Gefecht bleibt gut lesbar.
+
 ## v0.227.0 – 2026-12-07 · Jeder Knoten hat seine Form
 - **Seilbahn mit Seil:** Von der Seilbahn führt jetzt ein Stahlseil in der Luft zum nächsten Knoten, mit Masten und einem Schatten am Boden. Darauf hängen kleine Gondeln mit dem Gut. Auf einen Blick siehst du: Hier fährt nichts über den Hang. Die Seilbahn selbst hat links und rechts eine Seilrolle.
 - **Wartungshalle als Zahnkranz:** Die Wartungshalle hat einen Ring mit Zähnen. So verwechselst du sie nicht mehr mit einem Depot – auch nicht in der Bauleiste.

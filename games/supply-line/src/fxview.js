@@ -197,6 +197,14 @@ function spawnScorch(x, y, now, size, life) {
 const AIR = () => X().air;
 const falls = Array.from({ length: 24 }, () => ({ live: false, type: '', x: 0, y: 0, t0: 0, dur: 0, phase: 0 }));
 
+/**
+ * POLISH 5: tiles an enemy of this type is drawn above its place on the map (air enemies only, 0 for the ground).
+ * Its ground shadow (airShadow, from the body) then lies about on its place, apart from the runners on the same lane.
+ */
+export function airLift(type) {
+  return CONFIG.enemies[type]?.air ? AIR().lift : 0;
+}
+
 /** Ground shadow of an air enemy in world px from its body (radius r): [dx, dy], or null for ground enemies. */
 export function airShadow(type, r, T) {
   if (!CONFIG.enemies[type]?.air) return null;
@@ -316,20 +324,21 @@ export function noteFx(state, T, now, zoom, fast, speed = fast ? 3 : 1) {
     if (f.kind === 'death') {
       const sh = airShadow(f.type, (CONFIG.enemies[f.type]?.radius ?? 0) * T, T);
       if (!sh) { spawnDeath(f.type, f.x * T, f.y * T, T, now, zoom, fast); continue; }
-      const wait = spawnFall(f.type, f.x * T, f.y * T, now); // B3.5: the death shows where it lands
-      spawnDeath(f.type, f.x * T + sh[0], f.y * T + sh[1], T, now + wait, zoom, fast);
+      const up = airLift(f.type) * T; // the fall starts at the drawn body (POLISH 5)
+      const wait = spawnFall(f.type, f.x * T, f.y * T - up, now); // B3.5: the death shows where it lands
+      spawnDeath(f.type, f.x * T + sh[0], f.y * T - up + sh[1], T, now + wait, zoom, fast);
     } else if (f.kind === 'flak') {
       let flyers = 0;
       for (const e of state.enemies) if (e.hp > 0 && CONFIG.enemies[e.type]?.air) flyers++;
       const delay = (f.max * AIR().flight) / Math.max(1, speed); // the burst waits for its shell
-      spawnBurst(f.x2 * T, f.y2 * T, f.r * T, T, now, zoom, flyers, delay);
+      spawnBurst(f.x2 * T, (f.y2 - AIR().lift) * T, f.r * T, T, now, zoom, flyers, delay); // flak hits only air (lifted)
     }
     else if (f.kind === 'blast') spawnImpact(f.x * T, f.y * T, T, now, zoom);
     else if (f.kind === 'shot' || f.kind === 'hit') {
       const e = enemyById(state, f.id);
       if (!e || !armoured(e.type)) continue;
       const dir = f.kind === 'shot' ? Math.atan2(f.y - f.y2, f.x - f.x2) : null; // back towards the shooter
-      spawnSparks(e.x * T, e.y * T, dir, T, now, zoom);
+      spawnSparks(e.x * T, (e.y - airLift(e.type)) * T, dir, T, now, zoom);
     }
   }
   return alive + gears - before;

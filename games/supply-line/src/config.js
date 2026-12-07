@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.227.0',
+  version: '0.228.0',
 };
 
 export const CONFIG = {
@@ -142,7 +142,10 @@ export const CONFIG = {
       air: { flight: 0.4, tracer: 0.3, tracerAlpha: 0.4, shell: 0.08, muzzle: 0.06, muzzleR: 0.06, recoil: 0.05,
         ringLife: 0.3, ringAlpha: 0.5, ringW: 1.5, puff: [0.25, 0.6], puffAlpha: 0.55, puffLife: 0.5, maxPuffs: 6,
         crowd: 30, sparks: 4, fall: 0.3, shrink: 0.6, shipFall: 0.6, shipGears: 2, shipRing: [0.5, 1.5], shipRingLife: 0.5,
-        shipShadow: [0.4, 0.5], shipBar: 0.8, rock: 3, rockHz: 0.5, rest: -2.356 },
+        shipShadow: [0.4, 0.5], shipBar: 0.8, rock: 3, rockHz: 0.5, rest: -2.356,
+        // POLISH 5 (QA Frostsee W8: flyers lay as a block on the runners): every air enemy is drawn `lift` tiles above
+        // its place on the map, its shadow stays on the ground (view only: shots, bursts and falls follow, fxview airLift).
+        lift: 0.45 },
     },
     hqPulse: { period: 3.2, alpha: 0.35 }, // SL-020: ring from the HQ out to its network radius
   },

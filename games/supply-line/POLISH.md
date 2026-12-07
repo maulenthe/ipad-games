@@ -7,11 +7,11 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 5. Optik
-- [ ] (QA, 04.–05.12.) **Lesbarkeit im Kampf:** Flieger liegen als Block auf den Läufern (Frostsee W8); Sturm in der Bosswelle nur grauer Schleier. – Flieger 0,3 Felder seitlich; Sturm mit Böen-Strichen oder weg.
 - [ ] (CEO/Gesellschafter, 03.12.) **U7 Rot sparen; U8 Bauleiste:** mehrere rote Schilder für eine Ursache; türkise Punkte ohne Bedeutung. – Rot nur für „kostet jetzt Leben“, ein Schild je Ursache; Punkt nur für Neues.
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] POLISH 5 „Lesbarkeit im Kampf“ (v0.228.0): Luftgegner 0,45 Felder über ihrem Platz gezeichnet (`CONFIG.anim.fx.air.lift`, `airLift` in `fxview.js`; Bolzen, Flak, Absturz, Funken und Ätz-Ring folgen), Schatten bleibt am Boden; Sturm-Schleier 0,10 → 0,04, 4 Böen-Paare (`gustsAt` in `weatherview.js`). Test `fight-read.test.js`.
 - [x] POLISH 5 „Gleiches sieht gleich aus“ (v0.227.0): Wartungshalle = Zahnkranz (`nodeOutline` 'cog'), Seilbahn = Seil durchs Feld mit 2 Rollen ('cable'), jede Verbindung an der Seilbahn als Seil mit Masten, Schatten und Gondeln (`cableLine`/`gondola` in `wayview.js`, `CONFIG.ways.cable`); Kette A `#e8c8a0` (L* 82), B `#8a94a4` (L* 61), ΔE 40 (Test `node-outline.test.js`).
 - [x] POLISH 4 Sieg-Fenster mit alter Warnung: nicht nachzustellen (SL-Lead v0.224.0, QA 07.12. 14:30 Salzküste W17: kein Toast über „Sieg!“).
 - [x] POLISH 4 (v0.226.1): grauer Pop in Worten („Bolzen 6 % seltener leer“, `quietJump`); Endfenster-Knöpfe nie schmaler als ihr Text (`flex: 1 0 auto`, 18 px Rand; Salzküste Sieg Deutsch und Englisch ≥ 2 px Luft).

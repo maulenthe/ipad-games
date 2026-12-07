@@ -2,7 +2,8 @@
 // and under the warnings. Only looks – no rule reads it. Setting „Wetter An | Aus“ (meta.weatherOn).
 //   coal (chapter I): 2 thin coal-dust bands drift across the picture in 60 s.
 //   coast, mountain (chapter II): at most 2 fog banks, 45 s, a little denser; they never stop (so never over a gate).
-//   winter (chapter III): snowfall; in a boss wave a storm (veil + 80 faster flakes) that ends with the wave.
+//   winter (chapter III): snowfall; in a boss wave a storm (thin veil, 80 faster flakes and gust strokes, POLISH 5)
+//   that ends with the wave.
 // The weather pauses with the game and does not hurry at 2×/3×. A2 rule 4: when the effect budget is full
 // (fxAlive ≥ maxParts) the weather fades out first. Pure parts (weatherOf, bandsAt, stormWave, flakeCounts) are tested.
 import { THEME, hexAlpha } from './theme.js';
@@ -68,6 +69,45 @@ export function flakeCounts(mix, calmLayers, stormLayers, max) {
     total -= cut;
   }
   return { calm, storm };
+}
+
+/**
+ * POLISH 5 storm gusts at `clock` s on a w × h screen: [{ x, y, len, alpha }] (x, y = start of the stroke, alpha 0..1
+ * before the storm mix). Every gust crosses the screen from left to right in spec.period s, gusts are spread evenly
+ * over the period, each pass takes another height. The alpha rises and falls along the pass (sin), so a gust never pops.
+ */
+export function gustsAt(spec, clock, w, h, out = []) {
+  out.length = 0;
+  const len = spec.len * w;
+  for (let i = 0; i < spec.n; i++) {
+    const run = clock / spec.period + i / spec.n;
+    const pass = Math.floor(run);
+    const p = run - pass;
+    out.push({ x: -len + p * (w + len), y: (0.1 + 0.8 * tileNoise(pass, i, 93)) * h, len, alpha: Math.sin(Math.PI * p) });
+  }
+  return out;
+}
+
+const gusts = [];
+/** Draws the gusts: a pair of bent strokes per gust, the second shorter and a little lower. */
+function drawGusts(ctx, spec, clock, w, h, alpha) {
+  const slope = Math.tan((spec.tilt * Math.PI) / 180);
+  ctx.strokeStyle = THEME.winterArt.snow;
+  ctx.lineWidth = spec.width;
+  ctx.lineCap = 'round';
+  for (const g of gustsAt(spec, clock, w, h, gusts)) {
+    if (g.alpha <= 0.01) continue;
+    ctx.globalAlpha = spec.alpha * g.alpha * alpha;
+    ctx.beginPath();
+    for (const [k, dy] of [[1, 0], [0.6, spec.pair]]) {
+      const x0 = g.x + g.len * (1 - k) * 0.5;
+      const y0 = g.y + dy;
+      const l = g.len * k;
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(x0 + l * 0.5, y0 + l * 0.5 * slope - spec.bend, x0 + l, y0 + l * slope);
+    }
+    ctx.stroke();
+  }
 }
 
 /** A soft horizontal band sprite in `color` (full colour in the middle, soft to every edge), or null without a DOM. */
@@ -140,6 +180,7 @@ export function createWeather() {
       const extra = (shift?.snow ?? 0) * (1 - mix);
       if (extra > 0.01) drawSnowfall(ctx, w, h, clock, EXTRA, null, snow.angle, fade * extra);
       if (mix > 0) drawSnowfall(ctx, w, h, clock, S.layers, n.storm, S.angle, fade);
+      if (mix > 0) drawGusts(ctx, S.gust, clock, w, h, mix * fade);
       ctx.globalAlpha = 1;
     },
     /** For tests and the developer overlay. */

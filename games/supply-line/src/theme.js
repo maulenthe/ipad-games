@@ -136,8 +136,12 @@ const WEATHER = {
   coast: { kind: 'bands', color: '#dfe8ee', alpha: 0.05, tiles: 4, period: 45, n: 2, width: 0.75 },
   mountain: { kind: 'bands', color: '#dfe8ee', alpha: 0.05, tiles: 4, period: 45, n: 2, width: 0.75 },
   winter: { kind: 'snow' },
-  storm: { veil: '#dfe6ee', veilA: 0.1, fade: 1.5, angle: 35,
-    layers: [{ n: 40, size: 1.5, alpha: 0.3, speed: 90, streak: 6 }, { n: 40, size: 2, alpha: 0.45, speed: 150, streak: 11 }] },
+  // POLISH 5 (QA 04.–05.12.: the storm was only a grey veil over the fight): the veil is thinner (0.10 → 0.04), the
+  // wind shows as `gust` strokes – n gusts cross the screen in `period` s each (len = share of the screen width), a pair
+  // of bent strokes `pair` px apart, tilted `tilt`°, alpha fades in and out along the pass.
+  storm: { veil: '#dfe6ee', veilA: 0.04, fade: 1.5, angle: 35,
+    layers: [{ n: 40, size: 1.5, alpha: 0.3, speed: 90, streak: 6 }, { n: 40, size: 2, alpha: 0.45, speed: 150, streak: 11 }],
+    gust: { n: 4, period: 1.8, len: 0.26, alpha: 0.4, width: 2, bend: 9, tilt: 12, pair: 7 } },
   bandStops: [[0, 1], [0.4, 0.75], [0.75, 0.25], [1, 0]],
   budgetFade: 1, // s: weather fades out while the effect budget is full (ART A rule 4)
 };
