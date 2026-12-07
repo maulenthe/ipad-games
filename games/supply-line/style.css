@@ -227,7 +227,8 @@ textarea {
   /* ART E3.1: 360 px under the goal bar (8 px gap), one row per boss, the whole bar is a tap target (≥ 44 px). */
   position: absolute; left: 50%; top: calc(var(--safe-t) + 66px); transform: translateX(-50%);
   width: min(360px, calc(100vw - 720px)); min-height: 44px; box-sizing: border-box; padding: 5px 14px 7px; border-radius: 10px;
-  background: var(--boss-bg); border: 1px solid var(--boss-line); display: flex; flex-direction: column; gap: 4px;
+  background: var(--boss-bar); border: 1px solid var(--boss-line); display: flex; flex-direction: column; gap: 4px;
+  text-shadow: 0 1px 2px var(--net-label-shadow); /* POLISH 2: readable over the map that shows through */
   pointer-events: auto; cursor: pointer;
 }
 .boss.hidden { display: none; }

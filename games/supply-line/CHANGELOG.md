@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.218.5 – 2026-12-07 · Die Boss-Leiste lässt die Karte durch
+- **Unter der Boss-Leiste siehst du deine Gebäude:** Die Leiste ist jetzt halb durchsichtig, die Schrift hat einen Schatten und bleibt lesbar. Vorher deckte sie in Bosswellen (zum Beispiel Eisenkessel Welle 15) Türme und Pfad am oberen Kartenrand ganz zu.
+
 ## v0.218.4 – 2026-12-07 · „Ohne Forschung“ ist zu schaffen
 - **Der Werkmeister spielt „Ohne Forschung“ richtig:** Bisher wartete er auf Forschung und Depot-Ausbau, die es in diesem Befehl nicht gibt, und baute dann nichts mehr. Jetzt lässt er Labor, Forschung und alles, was Forschung braucht, weg. Sein Ergebnis ist darum ein echtes Ziel: zum Beispiel Hafenfestung 15 ♥ (bisher verloren in Welle 14), Frostsee 17 ♥, Nordlager 14 ♥, Eisenkessel 11 ♥.
 - **Kein Befehl „Ohne Forschung“ mehr, der auf Normal nicht zu gewinnen ist:** Auf Kohlental, Messingküste, Bergpass, Salzküste und Vorposten braucht die Abwehr Forschung. Dort kommt an diesem Tag die nächste Erschwernis (zum Beispiel „Kurze Bauphase“).
