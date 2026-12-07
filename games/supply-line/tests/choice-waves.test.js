@@ -1,4 +1,4 @@
-// Ernte 08.12. (CEO, „Keine Welle ohne Wahl“, Spaß 7 → 8): from wave 6 the waves of Salzküste and Frostsee ask for
+// Ernte 08.12. (CEO, „Keine Welle ohne Wahl“, Spaß 7 → 8): from wave 6 the waves of Bergpass, Salzküste and Frostsee ask for
 // another answer every few waves – only the enemies per wave changed, no new rule. tests/choice-map.mjs measures it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,7 +43,7 @@ test('the line names the danger in words first – the problem, not the answer (
   }
 });
 
-for (const [mapId, most] of [['salzkueste', 2], ['frostsee', 3]]) {
+for (const [mapId, most] of [['bergpass', 2], ['salzkueste', 2], ['frostsee', 3]]) {
   test(`${mapId}: from wave 6 at most ${most} waves in a row without a choice; ≤ 150 gold idle from wave 9`, (t) => {
     const { rows, end } = measure(mapId);
     assert.equal(end.phase, 'won');

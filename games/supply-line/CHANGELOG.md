@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.233.0 – 2026-12-08 · Keine Welle ohne Wahl (Bergpass)
+- **Bergpass:** Ab Welle 6 fragt jede 3. Welle nach einer anderen Antwort: Welle 6 ein großer Schwarm (mehr Armbrüste), Welle 9 eine Kolonne aus 7 Panzerkäfern (Bolzen prallen ab – „Durchschlag“ hilft), Welle 12 ein Schwarm aus 11 Fliegern. Baust du nichts Neues, kostet jede dieser Wellen 4 bis 6 ♥.
+
 ## v0.232.0 – 2026-12-08 · Keine Welle ohne Wahl (Salzküste, Frostsee)
 - **Die Mitte der Karte fragt wieder:** Auf der Salzküste verlangt ab Welle 6 jede 3. Welle eine andere Antwort: Welle 6 ein großer Schwarm, Welle 9 die ersten Panzerkäfer (Säure!), Welle 12 ein Fliegerschwarm (Säure trifft keine Flieger), Welle 15 eine lange Käfer-Kolonne. Baust du nichts Neues, kostet jede dieser Wellen 4 bis 8 ♥.
 - **Frostsee:** Nach der großen Luft-Welle 8 kommt in Welle 10 eine Käfer-Kolonne statt Luftschiffe (★ für die Gießerei), in Welle 12 Luftschiffe und Panzerkäfer zugleich und in Welle 13 ein Schwarm aus 60 Gegnern. Ein ★ reicht in Welle 12 nicht für beide – ein Mörser mehr schon.

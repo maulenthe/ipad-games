@@ -24,8 +24,11 @@ export const CHAPTER_2 = {
     wonTip: 'Der Bergpass hält. Deine Träger haben sich den Weg verdient.',
     campaign: {
       hp: 1.12, // CEO 05.12.: ranks + Verbund everywhere, 1.0 × 1.12 (bot measurement)
-      waves: [1, 2, 3, 4, 5, 6, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] }, 9,
-        { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11, 12, 13,
+      // Ernte 08.12. („Keine Welle ohne Wahl“, tests/choice-map.mjs): W6 a swarm mass (more crossbows), W9 a beetle column
+      // (tiers: „Durchschlag“), W12 a flyer flock (crossbows where the flyers pass). Nothing new built costs 4–6 ♥.
+      waves: [1, 2, 3, 4, 5, { wave: 6, add: [['swarm', 24, 0.15, 8]] }, 7, { wave: 8, add: [['beetle', 2, 2.4, 6]] },
+        { wave: 9, add: [['beetle', 7, 1.1, 6]] }, { wave: 10, add: [['beetle', 3, 2.4, 6]] }, 11,
+        { wave: 12, add: [['flyer', 11, 0.4, 6]] }, 13,
         { wave: 13, add: [['flyer', 6, 0.9, 4], ['runner', 16, 0.5, 30], ['colossus', 1, 1, 26]] }],
       tech: ['doubleShift', 'depot2', 'ammoEff', 'reserve', ...SWITCHES],
       challenge: { kind: 'maxBuilt', type: 'depot', additionalTypes: ['cableway'], n: 4, plural: 'Depots und Seilbahnen' },

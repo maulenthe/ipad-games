@@ -2,12 +2,14 @@
 
 Der Balance-Agent misst per Bot-Simulation (Skripte außerhalb des Repos). Neueste Messung oben. Datei unter 120 Zeilen halten.
 
-## 2026-12-08 – v0.232.0, „Keine Welle ohne Wahl“: Salzküste und Frostsee (Ernte Tag 2)
+## 2026-12-08 – v0.232.0/v0.233.0, „Keine Welle ohne Wahl“: Salzküste, Frostsee, Bergpass (Ernte Tag 2)
 
 Messskript `tests/choice-map.mjs` (Normal, Hauptbot): Zustand direkt nach der Welle davor, die Welle auf Kopien – ohne neuen Bau und je mit einem neuen Turm jeder Art, deren Munition das Netz schon macht, oder dem Gold-Plan. **Wahl** = die beste Antwort rettet ≥ 3 ♥. Gold = Gold des Bots beim Rufen.
 
 | Karte | Wahl-Wellen (Antwort, gerettete ♥) | Lücke | Gold ab W9 | Hauptbot L · N · E | Lektion |
 |---|---|---|---|---|---|
+| Bergpass vorher | W14 (Ausbau +8) | 8 | ≤ 36 | 30 · 18 · 8 | lab 18, solid N W14 |
+| **Bergpass** | W6 Schwarm (Armbrust +4), W9 Panzer (Ausbau +4), W10, W12 Flieger (Armbrust), W14 Boss | **2** | ≤ 40 | 30 · 18 · 8 | lab 18, solid N W14 |
 | Salzküste vorher | W12 (Säure +8) | 6 | ≤ 88 | 30 · 20 · 10 | acid 20, lab 16 |
 | **Salzküste** | W6 Schwarm (Armbrust +4), W9 Panzer (Säure +6), W12 Flieger (Ausbau +8), W15 Panzer (Säure +4) | **2** | ≤ 41 | 30 · 16 · 6 | acid 16, lab 8 |
 | Frostsee vorher | W8 (Flak +14) | 7 | ≤ 79 | 30 · 17 · 7 | Flak 17, Armbrust 5 |
