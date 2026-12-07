@@ -61,3 +61,12 @@ test('N3: road edges sit on both sides of the road, corners mitred', () => {
   assert.deepEqual(offsetLine(pts, 0.4).map(([x, y]) => [+x.toFixed(3), +y.toFixed(3)]), [[0, 0.4], [3.6, 0.4], [3.6, 4]]);
   assert.deepEqual(offsetLine(pts, -0.4).map(([x, y]) => [+x.toFixed(3), +y.toFixed(3)]), [[0, -0.4], [4.4, -0.4], [4.4, 4]]);
 });
+
+test('U7 Rot sparen: ein leerer Turm ist nur in der Welle rot, in der Bauphase gelb', async () => {
+  const { warnTone } = await import('../src/lod.js');
+  assert.equal(warnTone(true, true, 'wave'), 'danger');
+  assert.equal(warnTone(true, true, 'build'), 'warn');
+  assert.equal(warnTone(false, true, 'wave'), 'warn');
+  assert.equal(warnTone(false, false, 'wave'), null);
+  assert.equal(warnTone(false, false, 'build'), null);
+});

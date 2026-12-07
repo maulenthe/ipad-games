@@ -30,7 +30,7 @@ import { towerStats, tiersOf, towerRange } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens, offsetLine } from './marks.js';
-import { lodOf, warnSigns, gaugeShown, SIGN } from './lod.js';
+import { lodOf, warnSigns, gaugeShown, SIGN, warnTone } from './lod.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { pierLabelX } from './gatesign.js';
 import { fitRect } from './signfit.js';
@@ -1852,6 +1852,7 @@ export function createRenderer(canvas) {
   let zoomNow = 1; // camera zoom of the current frame (screen-size marks)
   let edgeMap = null; // ART N3: map of the cached road edges
   let edgeLines = [];
+  let waveNow = false; // U7: a wave runs this frame (only then an empty tower is red)
   let lodNow = 'near'; // ART N detail level of the current frame (src/lod.js)
   const emptySince = new Map(); // tower id -> time it ran empty (ART N2: the longest empty tower keeps the triangle)
   const BADGE = 6; // badges stride: x, y, empty, width, emptySince, building size
@@ -2020,12 +2021,12 @@ export function createRenderer(canvas) {
       if (warnSign[i] === SIGN.tri) {
         const w = lodNow === 'near' ? badges[o + 3] : Math.min(badges[o + 3], L.tri * T);
         const k = w / 16;
-        warnIcon(badges[o], badges[o + 1] - k, badges[o + 2] ? THEME.danger : THEME.warn, k);
+        warnIcon(badges[o], badges[o + 1] - k, badges[o + 2] && waveNow ? THEME.danger : THEME.warn, k);
       } else if (warnSign[i] === SIGN.dot) {
         const r = Math.max((L.dot * T) / 2, L.dotPx / 2 / zoomNow);
         ctx.beginPath();
         ctx.arc(badges[o], badges[o + 1], r, 0, TAU);
-        ctx.fillStyle = THEME.danger;
+        ctx.fillStyle = waveNow ? THEME.danger : THEME.warn;
         ctx.fill();
         ctx.strokeStyle = THEME.outline;
         ctx.lineWidth = 1 / zoomNow;
@@ -2346,6 +2347,7 @@ export function createRenderer(canvas) {
 
   function drawBuildings(state, view, T, time, now, dt) {
     badges.length = 0;
+    waveNow = state.phase === 'wave';
     frameNo++;
     drawSinking(T, now, time);
     const net = getNetwork(state);
@@ -2463,7 +2465,8 @@ export function createRenderer(canvas) {
         const calm = ammoComing(state, b);
         const empty = !calm && ammo < ts.ammoPerShot;
         const low = !calm && frac < CONFIG.logistics.lowAmmoAt;
-        const color = empty ? THEME.danger : low ? THEME.warn : THEME.goods[ts.ammo];
+        const tone = warnTone(empty, low, state.phase); // U7: red only while it costs lives (in a wave)
+        const color = tone ? THEME[tone] : THEME.goods[ts.ammo];
         if (!empty) emptySince.delete(b.id);
         else if (!emptySince.has(b.id)) emptySince.set(b.id, now);
         const was = lastAmmo.get(b.id);

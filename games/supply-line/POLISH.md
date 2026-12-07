@@ -7,10 +7,10 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 5. Optik
-- [ ] (CEO/Gesellschafter, 03.12.) **U7 Rot sparen; U8 Bauleiste:** mehrere rote Schilder für eine Ursache; türkise Punkte ohne Bedeutung. – Rot nur für „kostet jetzt Leben“, ein Schild je Ursache; Punkt nur für Neues.
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] U7 Rot sparen (v0.228.1): leerer Turm nur in der Welle rot, in der Bauphase gelb (`warnTone` in `lod.js`, Balken, Dreieck und Fern-Punkt); ein Dreieck je Gruppe auf Mittel/Fern seit ART N (v0.224.0), Nah bleibt nach ART N. U8 Bauleiste: schon erfüllt (Punkt nur für neu Freigeschaltetes, weg nach dem ersten Antippen; Leiste ohne Reiter bei ≤ 5 Gebäuden, `barMode`).
 - [x] POLISH 5 „Lesbarkeit im Kampf“ (v0.228.0): Luftgegner 0,45 Felder über ihrem Platz gezeichnet (`CONFIG.anim.fx.air.lift`, `airLift` in `fxview.js`; Bolzen, Flak, Absturz, Funken und Ätz-Ring folgen), Schatten bleibt am Boden; Sturm-Schleier 0,10 → 0,04, 4 Böen-Paare (`gustsAt` in `weatherview.js`). Test `fight-read.test.js`.
 - [x] POLISH 5 „Gleiches sieht gleich aus“ (v0.227.0): Wartungshalle = Zahnkranz (`nodeOutline` 'cog'), Seilbahn = Seil durchs Feld mit 2 Rollen ('cable'), jede Verbindung an der Seilbahn als Seil mit Masten, Schatten und Gondeln (`cableLine`/`gondola` in `wayview.js`, `CONFIG.ways.cable`); Kette A `#e8c8a0` (L* 82), B `#8a94a4` (L* 61), ΔE 40 (Test `node-outline.test.js`).
 - [x] POLISH 4 Sieg-Fenster mit alter Warnung: nicht nachzustellen (SL-Lead v0.224.0, QA 07.12. 14:30 Salzküste W17: kein Toast über „Sieg!“).

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.228.1 – 2026-12-07 · Rot heißt: jetzt kostet es Leben
+- **Leerer Turm vor der Welle ist gelb:** In der Bauphase zeigt ein Turm ohne Munition ein gelbes Warndreieck und einen gelben Balken. Rot wird er erst, wenn die Welle läuft und er dich wirklich Leben kostet. So siehst du auf einen Blick, was jetzt brennt und was du noch vor der Welle richten kannst.
+
 ## v0.228.0 – 2026-12-07 · Flieger über der Kolonne
 - **Flieger fliegen über den Läufern:** Flieger und Luftschiffe schweben jetzt sichtbar über ihrer Bahn, ihr Schatten liegt darunter am Boden. Teilen sie den Weg mit den Läufern (Frostsee), siehst du zwei Reihen statt eines Klumpens. Bolzen, Flak-Granaten und Abstürze folgen dem Flieger.
 - **Sturm mit Wind:** Im Sturm der Boss-Welle ziehen helle Böen über die Karte. Der graue Schleier ist viel dünner, das Gefecht bleibt gut lesbar.

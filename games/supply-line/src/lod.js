@@ -4,6 +4,16 @@
 // Pure helpers (no DOM, no canvas) – drawn by render.js, veteranview.js and bondview.js.
 import { CONFIG } from './config.js';
 
+/**
+ * U7 „Rot sparen“ (CEO/Gesellschafter 03.12.): red only for what costs lives now. An empty tower is red during a
+ * wave; in the build phase nothing costs lives yet, so it carries the amber of „knapp“ (the triangle and the far dot
+ * stay where they are). Returns 'danger' | 'warn' | null (full enough: the gauge in the good's colour).
+ */
+export function warnTone(empty, low, phase) {
+  if (empty) return phase === 'wave' ? 'danger' : 'warn';
+  return low ? 'warn' : null;
+}
+
 /** Detail level for T world px per tile at camera zoom `zoom`: 'near' | 'mid' | 'far'. */
 export function lodOf(T, zoom) {
   const p = T * zoom;
