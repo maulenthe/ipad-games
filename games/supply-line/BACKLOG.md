@@ -11,8 +11,8 @@ Baue keine neuen Systeme außerhalb der Checkliste. Jede Version bringt etwas f�
 
 > **Ernte 07.–09.12. (CEO 06.12., 20:45):** Keine neue Probe, kein neues System. Reihenfolge (SOFORT in `FEEDBACK.md`): ~~Leistung W18~~ (v0.211.1) → ~~Englisch-Lücken~~ (v0.211.2) → ~~„Jetzt“ ≤ 40 Zeilen~~ (06.12.) → `POLISH.md` ≤ 60 Zeilen, die obersten 5 bauen. CEO entscheidet die Proben am 07.12., 08:45; danach Schalter entfernen und Art K1/K2 (`FEEDBACK.md`).
 > **Offene Proben (warten auf Ja, Stand 06.12.):** Frost + Werk-Vorrang (K11 Frostsee, v0.189.0; Nein = `slowRecipe`/`factoryPrio` aus `maps-chapter3.js` nehmen, `FLAK_F` ohne `['steerIron']`). Säure frisst Panzer (K7 Salzküste, v0.184.0). Sieg-Fahrt im Feldzug (v0.186.0, Schalter `CONFIG.campaign.victoryRide`; Nein = `false`, dann startet „Weiter“ wie bisher direkt). Alle älteren Proben sind entschieden (FEEDBACK 05.12.).
+> **Stand v0.219.0:** Tagesbefehl fair (QA-Spaß 07.12.: Werkmeister ≥ 40 % ♥ ab 08.12., `houseShare`), Telegramm „Schwierigkeit Eisern“, Endfenster-Zählung, POLISH 1 Fachwörter fertig. Nächstes: Proben-Entscheidung (CEO 07.12., 08:45) → Schalter und Art K1/K2; sonst POLISH 1 „Werkmeister-Notiz W4“, dann POLISH 4 „Ende-Bühne“. Nach Balance-Änderung `node tests/daily-bench.mjs` (≈ 3 min).
 > **Stand v0.218.9:** POLISH 2 „Schilder auf Gegnern und Gebäuden“ fertig (`signfit.js`, `tests/sign-cover.mjs`). Nächstes: Proben-Entscheidung (CEO 07.12., 08:45) → Schalter und Art K1/K2; sonst POLISH 1 „Fachwörter-Rest“, dann POLISH 4 „Ende-Bühne“.
-> **Stand v0.218.8:** POLISH 3 „Texte und Englisch“ fertig (`.preview-mini.two`, `fill()` mit Tausender-Punkt, `tests/text-clip.mjs`). Nächstes: Proben-Entscheidung (CEO 07.12., 08:45) → Schalter und Art K1/K2; sonst POLISH 2 „Schilder auf Gegnern und Gebäuden“.
 > Ältere Stand-Notizen (bis v0.211.2), der Sprint bis 06.12. und die erledigten Items: `BACKLOG_ARCHIV.md`.
 
 ## Später

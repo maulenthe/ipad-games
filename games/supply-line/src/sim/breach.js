@@ -449,7 +449,7 @@ export function breachReport(state, needs = null) {
   }
   const cause = t('Deine Türme hatten Munition und erreichen den Pfad. Die Gegner hielten aber zu viel aus.');
   const act = capped ? t('Die Grenze der Herausforderung ist erreicht: Baue deine Türme aus.') : t('Baue Türme aus oder baue mehr Türme.');
-  return { ...base, reason: 'power', title: t('Durchbruch: zu wenig Feuerkraft'), text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
+  return { ...base, reason: 'power', title: t('Durchbruch: Türme zu schwach'), text: `${cause} ${spare}${act}`, cause, act, fixed: capped };
 }
 
 /**

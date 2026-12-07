@@ -116,7 +116,7 @@ test('preview texts follow the trial: running, no step, proved step', () => {
   assert.deepEqual(coverStep({ ...cover, checked: 'crossbow' }, red), { advice: 'crossbow', gold: cover.gold });
   assert.deepEqual(coverStep({ ...cover, checked: 'upgrade' }, red), { advice: 'upgrade', gold: null });
   const f = { ok: true, lives: 2 };
-  assert.equal(livesCause(f, undefined), 'Nachschub reicht · zu wenig Feuerkraft');
+  assert.equal(livesCause(f, undefined), 'Munition reicht · Türme zu schwach');
   assert.equal(livesCause(f, null), NO_STEP);
   assert.match(livesCause(f, 'upgrade'), /baue Türme am Pfad aus$/);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');

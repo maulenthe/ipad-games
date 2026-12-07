@@ -1,5 +1,5 @@
 import { chainsOf } from './hallview.js';
-import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, dailyGap, benchResult, guestFoes } from './sim/daily.js';
+import { dailyOrder, dailyResult, dailyStreak, recordDaily, secondsToNextOrder, findCodes, cleanName, orderFit, addRival, dailyBoard, compareDaily, dailyTarget, benchResult, guestFoes } from './sim/daily.js';
 import { linkCode } from './daily-ui.js';
 import { endlessOffered } from './sim/endless.js';
 import { drawSlopeFlash, slopeFlashStrength } from './slopeview.js';
@@ -2994,7 +2994,8 @@ function guestEnd(diff) {
 function dailyRank(order) {
   const { board, target } = dailyBoardView(order);
   if (!board.rivals || !board.me) return null;
-  return { rank: board.me.rank, n: board.rows.length, name: target?.name ?? '', gap: target ? dailyGap(target, board.me) : null };
+  // POLISH (QA 07.12.): the end screen names the target's result in its own words (wave, ♥), not a difference in held waves.
+  return { rank: board.me.rank, n: board.rows.length, name: target?.name ?? '', them: target ? { wave: target.wave, lives: target.lives } : null };
 }
 
 /** End screen model; QA 2026-12-02: with the red stretch outside the network the gold line keeps one depot back. */

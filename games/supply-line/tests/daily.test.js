@@ -9,10 +9,12 @@ test('UTC dates choose a stable order independent of time of day', () => {
   assert.throws(() => dailyOrder('invalid'), RangeError);
 });
 
-test('60 consecutive days have distinct map and modifier combinations', () => {
+test('every 30 consecutive days have distinct orders (map, difficulty, modifier)', () => {
+  // QA-Spaß 07.12.: fair orders only (Werkmeister ≥ houseShare) → a map with one fair modifier repeats after 30 days.
   const start = Date.UTC(2026, 11, 4);
-  const orders = Array.from({ length: 60 }, (_, i) => dailyOrder(start + i * CONFIG.daily.dayMs));
-  assert.equal(new Set(orders.map(({ mapId, modifiers }) => `${mapId}:${modifiers.join(',')}`)).size, 60);
+  const orders = Array.from({ length: 120 }, (_, i) => dailyOrder(start + i * CONFIG.daily.dayMs));
+  const key = ({ mapId, difficulty, modifiers }) => `${mapId}:${difficulty}:${modifiers.join(',')}`;
+  for (let i = 0; i + 30 <= orders.length; i++) assert.equal(new Set(orders.slice(i, i + 30).map(key)).size, 30, `ab Tag ${i}`);
   for (const order of orders) {
     assert.ok(CONFIG.maps[order.mapId]);
     assert.ok(CONFIG.difficulty.levels[order.difficulty]);

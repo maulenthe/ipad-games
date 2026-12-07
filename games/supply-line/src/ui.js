@@ -1,5 +1,5 @@
 import { encodeResult } from './sim/daily.js';
-import { dailyPanel, shareText, checkPanel, comparePanel, gapText } from './daily-ui.js';
+import { dailyPanel, shareText, checkPanel, comparePanel, dailyRankText } from './daily-ui.js';
 import { scorePreview } from './sim/score.js';
 // DOM HUD + menus. Large touch targets, German texts.
 import { GAME, CONFIG } from './config.js';
@@ -1618,7 +1618,7 @@ export function createUI(root, handlers) {
       parts.push(el('div', { class: 'rp-tip' }, t('Engpass: Deine Türme hatten nur {n} % der Zeit Munition.', { n: m.supply })));
     }
     else if (m.lost && m.idle) parts.push(el('div', { class: 'rp-tip idle' }, `${idleText(m.idle)} ${m.idle.limited ? t('So hältst du die Herausforderung.') : t('Baue Türme am Pfad oder baue Türme aus.')}`));
-    else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, t('Zu wenig Feuerkraft: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.')));
+    else if (m.lost) parts.push(el('div', { class: 'rp-tip' }, t('Türme zu schwach: Deine Türme hatten Munition, aber Gegner kamen durch. Baue einen weiteren Turm am Pfad oder baue einen Turm aus.')));
     report.replaceChildren(...parts);
     reportWave = m.wave;
     // Clean-Pass 2026-12-03 (QA Kupferschlucht W8): one layer at a time – the report starts folded, the chip
@@ -2987,9 +2987,7 @@ export function createUI(root, handlers) {
       // CEO/QA 2026-12-04: after the first victory on Leicht the next map runs on Normal – the change in numbers.
       opts.next?.change ? later(el('span', { class: 'level-change' }, opts.next.change)) : null,
       // Säule 6: the place of the own best on today's board (only with rivals).
-      opts.dailyRank ? el('span', { class: 'badge' }, gapText(opts.dailyRank.gap)
-        ? t('Tafel heute: Platz {rank} von {n} · {name} hat {gap} mehr', { ...opts.dailyRank, gap: gapText(opts.dailyRank.gap) })
-        : t('Tafel heute: Platz {rank} von {n}', opts.dailyRank)) : null,
+      opts.dailyRank ? el('span', { class: 'badge' }, dailyRankText(opts.dailyRank)) : null,
     ].filter(Boolean);
     const camp = extras.length ? el('div', { class: 'stage-extra' }, ...extras) : '';
     // SL-024 part 2: why the front broke, with a button to the spot on the map.

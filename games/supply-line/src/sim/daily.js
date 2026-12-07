@@ -18,17 +18,25 @@ export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
   const maps = CONFIG.campaign.order;
   const modifiers = Object.keys(CONFIG.modifiers);
   const mapId = maps[mod(day, maps.length)];
-  // Balance 07.12.: a modifier the main bot cannot win on that map (CONFIG.daily.skipMods) gives way to the next one.
-  let pick = mod(Math.floor(day / maps.length), modifiers.length);
-  for (let i = 0; i < modifiers.length && CONFIG.daily.skipMods[modifiers[pick]]?.includes(mapId); i++) pick = mod(pick + 1, modifiers.length);
+  // Balance 07.12.: the difficulty alternates daily (was 90 days in a row). 15 maps (odd) → in every 30 days each map
+  // comes once per difficulty. difficultyShift keeps the switch day 2026-12-07 on its old difficulty (codes stay valid).
+  const difficulty = CONFIG.daily.difficulties[mod(day + CONFIG.daily.difficultyShift, CONFIG.daily.difficulties.length)];
+  const fair = day >= Math.floor(Date.parse(`${CONFIG.daily.fairFrom}T00:00:00Z`) / CONFIG.daily.dayMs);
+  const house = (m) => BENCH[mapId]?.[difficulty]?.[m]?.[1] ?? 0;
+  const need = CONFIG.daily.houseShare * level(difficulty).lives;
+  // QA-Spaß 07.12.: a modifier that leaves the Werkmeister less than houseShare of the lives gives way to the next one
+  // (before fairFrom: the old list CONFIG.daily.skipMods); if none is fair, the one where the Werkmeister keeps the most.
+  const skip = (m) => (fair ? house(m) < need : CONFIG.daily.skipMods[m]?.includes(mapId));
+  const start = mod(Math.floor(day / maps.length), modifiers.length);
+  let pick = start;
+  for (let i = 0; i < modifiers.length && skip(modifiers[pick]); i++) pick = mod(pick + 1, modifiers.length);
+  if (skip(modifiers[pick])) pick = modifiers.reduce((best, m, i) => (house(m) > house(modifiers[best]) ? i : best), start);
   const modifier = modifiers[pick];
   return {
     date: new Date(day * CONFIG.daily.dayMs).toISOString().slice(0, 10),
     mapId: unlocked.includes(mapId) || CONFIG.daily.guestMaps ? mapId : CONFIG.defaultMap,
     guest: !unlocked.includes(mapId) && !!CONFIG.daily.guestMaps,
-    // Balance 07.12.: the difficulty alternates daily (was 90 days in a row). 15 maps (odd) → in every 30 days each map
-    // comes once per difficulty. difficultyShift keeps the switch day 2026-12-07 on its old difficulty (codes stay valid).
-    difficulty: CONFIG.daily.difficulties[mod(day + CONFIG.daily.difficultyShift, CONFIG.daily.difficulties.length)],
+    difficulty,
     modifiers: [modifier],
     seed: (Math.imul(day, CONFIG.daily.seedFactor) >>> 0),
   };

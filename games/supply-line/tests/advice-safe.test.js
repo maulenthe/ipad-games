@@ -29,8 +29,8 @@ test('a tower advice checks the bolts first: too few → factories, then the cro
   assert.equal(coverStep(FAIR, red).advice, 'crossbow'); // enough bolts: the crossbow
   assert.equal(chainFirst({ types: ['sawmill'], counts: [3], cost: 90 }, true), 'zuerst +3 Sägewerke (90 Gold), dann eine Armbrust');
   const f = { ok: true, lives: 3 };
-  assert.equal(livesCause(f, 'crossbow', false, FIX), 'Zu wenig Feuerkraft, Bolzen knapp: zuerst +1 Sägewerk, +1 Werkstatt (60 Gold), dann eine Armbrust');
-  assert.match(livesCause(f, 'crossbow', false, null), /^Nachschub reicht · zu wenig Feuerkraft: baue eine Armbrust/);
+  assert.equal(livesCause(f, 'crossbow', false, FIX), 'Türme zu schwach, Bolzen knapp: zuerst +1 Sägewerk, +1 Werkstatt (60 Gold), dann eine Armbrust');
+  assert.match(livesCause(f, 'crossbow', false, null), /^Munition reicht · Türme zu schwach: baue eine Armbrust/);
 });
 
 test('real chain: one sawmill and one bolt shop cannot feed another crossbow next to six', () => {

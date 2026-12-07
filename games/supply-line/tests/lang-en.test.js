@@ -23,7 +23,7 @@ test('main menu buttons in English, no German word', () => {
     talents: { points: 5, spent: 3, free: 2 } };
   const b = titleButtons(m);
   assert.deepEqual(b.map((x) => x.label), ['Next map', 'Campaign', 'Commander']);
-  assert.deepEqual(b.map((x) => x.sub), ['Coal Vale', '4 of 15 stars', '2 TP free']);
+  assert.deepEqual(b.map((x) => x.sub), ['Coal Vale', '4 of 15 stars', '2 talent points free']);
   for (const x of b) assert.doesNotMatch(`${x.label} ${x.sub}`, GERMAN);
 });
 

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.218.9',
+  version: '0.219.0',
 };
 
 export const CONFIG = {
@@ -288,7 +288,10 @@ export const CONFIG = {
   daily: { dayMs: 86400000, seedFactor: 2654435761, checksumStart: 2166136261, codeParts: 7, difficulties: ['normal', 'iron'],
     // Balance 07.12.: difficulty = difficulties[(day + difficultyShift) mod 2], daily alternation (sim/daily.js).
     difficultyShift: 1,
-    // Balance 07.12.: modifier → maps where the main bot loses even on Normal; that day takes the next modifier.
+    // QA-Spaß 07.12. (Eisern-Tag = Wand): from fairFrom on, an order is drawn only when the Werkmeister (sim/dailybench.js)
+    // keeps at least houseShare of the start lives (Eisern 4 of 10, Normal 8 of 20); else the day takes the next modifier.
+    houseShare: 0.4, fairFrom: '2026-12-08',
+    // Before fairFrom (codes of 07.12. stay valid): modifier → maps where the main bot loses even on Normal.
     skipMods: { noResearch: ['kohlental', 'messingkueste', 'bergpass', 'salzkueste', 'vorposten'] },
     // Board (Säule 6): rivals' codes of today's order, kept on this device only. hashKey: link „…/#tb=<code>“.
     rivalsMax: 8, nameMax: 16, boardRows: 5, hashKey: 'tb',
@@ -1363,8 +1366,9 @@ export const CONFIG = {
     playLine: '{map} · {diff} · mit Tutorial',
     starsLine: '{got} von {max} Sternen',
     talentHint: 'Jeder Stern gibt 1 Talentpunkt',
-    talentFree: '{n} TP frei',
-    talentSpent: '{n} TP verteilt',
+    // POLISH 1 (CEO 03.12., Fachwörter): the word in full outside the commander (TP is explained there).
+    talentFree: '{n} Talentpunkte frei', talentFree1: '1 Talentpunkt frei',
+    talentSpent: '{n} Talentpunkte verteilt', talentSpent1: '1 Talentpunkt verteilt',
   },
 
   // --- Maps (VISION §10) ---------------------------------------------------------

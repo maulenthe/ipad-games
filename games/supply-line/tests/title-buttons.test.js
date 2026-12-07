@@ -30,7 +30,7 @@ test('a menu with talent points: Nächste Karte is the main button and names map
   assert.equal(b[1].sub, '4 von 15 Sternen');
   assert.equal(b[1].star, true);
   for (const x of b.slice(1)) assert.ok(!x.sub.includes('Normal'), x.sub);
-  assert.equal(b[2].sub, '4 TP frei');
+  assert.equal(b[2].sub, '4 Talentpunkte frei');
 });
 
 test('a running match: Weiterspielen is the one main button, no second way to a new map (U10)', () => {
@@ -41,10 +41,10 @@ test('a running match: Weiterspielen is the one main button, no second way to a 
 
 test('the commander line says one thing: free points, or points spent', () => {
   const free = titleButtons({ ...base, talents: { points: 5, spent: 3, free: 2 } }).at(-1);
-  assert.equal(free.sub, '2 TP frei');
+  assert.equal(free.sub, '2 Talentpunkte frei');
   assert.equal(free.tone, 'free');
   const spent = titleButtons({ ...base, talents: { points: 5, spent: 5, free: 0 } }).at(-1);
-  assert.equal(spent.sub, '5 TP verteilt');
+  assert.equal(spent.sub, '5 Talentpunkte verteilt');
   assert.equal(spent.tone, '');
 });
 

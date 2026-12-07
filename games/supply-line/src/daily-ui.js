@@ -22,6 +22,17 @@ export function gapText(gap) {
 }
 
 /**
+ * POLISH (QA 07.12., Eisenkessel Eisern): the end screen says „Welle 12 von 15“ – the board line names the target's
+ * result in the same words („Werkmeister: Sieg mit 2 ♥“ / „bis Welle 13“), no difference in held waves.
+ * rank: { rank, n, name, them: { wave, lives } | null }.
+ */
+export function dailyRankText(rank) {
+  if (!rank.them) return t('Tafel heute: Platz {rank} von {n}', rank);
+  return rank.them.lives > 0 ? t('Tafel heute: Platz {rank} von {n} · {name}: Sieg mit {lives} ♥', { ...rank, lives: rank.them.lives })
+    : t('Tafel heute: Platz {rank} von {n} · {name}: bis Welle {wave}', { ...rank, wave: rank.them.wave });
+}
+
+/**
  * model: { order, remaining, streak, result, running, points? { win, max, factor } }.
  * medal(id): optional node with the icon of a modifier (ui.js); without it the medallion shows the config sign.
  */
@@ -41,7 +52,7 @@ export function dailyPanel(el, model, onStart, onBack, onCopy, medal = null, onC
     el('div', { class: 'tg-stamp', 'aria-label': order.date }, el('b', {}, stamp.day), el('span', {}, stamp.month)),
     el('h2', { class: 'tg-head' }, t('Tagesbefehl')),
     el('p', { class: 'tg-kind' }, t('Telegramm an alle Fronten')),
-    el('p', { class: 'tg-line' }, stop(t('Karte {map} · {level} · STOP', { map, level }))),
+    el('p', { class: 'tg-line' }, stop(t('Karte {map} · Schwierigkeit {level} · STOP', { map, level }))),
     el('p', { class: 'tg-line' }, stop(t('Für alle gleich · STOP'))),
     // Säule 6: the map of the day even before the campaign reaches it – as a guest map without campaign stars.
     order.guest ? el('p', { class: 'tg-line tg-guest' }, stop(t('Gastkarte · zählt nicht für die Kampagne · STOP'))) : '',

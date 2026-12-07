@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.219.0 – 2026-12-07 · Jeder Tagesbefehl ist zu schaffen
+- **Keine Wand mehr im Tagesbefehl:** Ab dem 08.12. kommt nur ein Befehl, bei dem der Werkmeister mindestens 4 von 10 ♥ (Eisern) oder 8 von 20 ♥ (Normal) behält. Sonst gilt an diesem Tag die nächste Erschwernis. Beispiel: Eisenkessel · Eisern kommt mit „Teurere Depots“ (Werkmeister 6 ♥) statt mit „Schnellere Gegner“ (2 ♥). Der Befehl von heute bleibt, damit eure Codes gelten.
+- **Telegramm: „Karte Eisenkessel · Schwierigkeit Eisern“** – im Englischen stand „Map Iron Cauldron · Iron“, und der Grad las sich wie ein Teil des Namens.
+- **Endfenster des Tagesbefehls zählt wie du:** Statt „Werkmeister hat 4 Wellen + 2 ♥ mehr“ (bei „Welle 12 von 15“) steht dort jetzt „Werkmeister: Sieg mit 2 ♥“ oder „Jonas: bis Welle 13“.
+- **Weniger Fachwörter für Neulinge:** Die Wellen-Vorschau sagt „Türme zu schwach“ statt „Feuerkraft fehlt“ und „Munition knapp“ statt „Nachschub knapp“. Nach einem Sieg heißt der Knopf „+2 Talentpunkte verteilen ›“, das Hauptmenü „2 Talentpunkte frei“ (vorher „TP“).
+
 ## v0.218.9 – 2026-12-07 · Schilder auf der Karte verdecken nichts mehr
 - **Karten-Schilder liegen nie unter einem Fenster oder Knopf:** „8 Turmplätze“ an den Depot-Vorschlägen, das Schild der Depot-Vorschau und das rote „Kein Weg zum HQ – …“ rücken neben das Fenster, die Warnzeile oder die Bauleiste. Am Bildrand rücken sie ganz ins Bild („Turmplätze · 1 Wald · 2 Kohle“ war links abgeschnitten). Ist neben dem Fenster kein Platz, fehlt das Schild – das Fenster sagt dasselbe.
 - **Diese Schilder liegen oben:** Sie stehen über Gebäude-Zeichen, Gegnern und Marken, auch über dem Turm-Symbol neben dem HQ (Eisgang, Welle 7). Zwei Schilder liegen nie übereinander; die Vorschau des gewählten Felds hat Vorrang.

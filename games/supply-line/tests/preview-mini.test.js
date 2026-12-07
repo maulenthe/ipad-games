@@ -11,12 +11,12 @@ const plain = Object.keys(CONFIG.enemies).find((k) => !CONFIG.enemies[k].boss);
 test('UX-Pass U4: the line names the verdict – ✓ hält, ! knapp (amber), ✗ only when lives are lost', () => {
   assert.deepEqual(previewVerdict(null, { ok: true, forecast: true }), { level: 'ok', text: '✓ hält' });
   assert.deepEqual(previewVerdict(null, { ok: false, forecast: true, short: true, need: { good: 'bolts' } }), { level: 'fair', text: '! Bolzen knapp' });
-  assert.deepEqual(previewVerdict(null, { ok: false, level: 'low' }), { level: 'fair', text: '! Nachschub knapp' });
+  assert.deepEqual(previewVerdict(null, { ok: false, level: 'low' }), { level: 'fair', text: '! Munition knapp' });
   assert.deepEqual(previewVerdict({ low: true }, { ok: true, forecast: true }), { level: 'fair', text: '! Reichweite knapp' });
   assert.deepEqual(previewVerdict(null, { ok: false, short: true, lives: 3, forecast: true, need: { good: 'bolts' } }), { level: 'low', text: '✗ Bolzen fehlen · −3 ♥' });
   assert.deepEqual(previewVerdict(null, { ok: false, short: true, lives: 2, forecast: true, need: { good: 'fireoil' } }).text, '✗ Brandöl fehlt · −2 ♥');
   assert.deepEqual(previewVerdict({ low: true }, { ok: false, short: false, lives: 4, forecast: true }).text, '✗ Reichweite fehlt · −4 ♥');
-  assert.deepEqual(previewVerdict(null, { ok: false, short: false, lives: 1, forecast: true }).text, '✗ Feuerkraft fehlt · −1 ♥');
+  assert.deepEqual(previewVerdict(null, { ok: false, short: false, lives: 1, forecast: true }).text, '✗ Türme zu schwach · −1 ♥');
   assert.equal(previewVerdict(null, null), null, 'no forecast yet: no verdict');
 });
 

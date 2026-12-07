@@ -60,10 +60,10 @@ function ammoWord(good, short) {
 export function previewVerdict(cover, supply) {
   const good = supply?.need?.good ?? null;
   if (supply?.lives > 0) {
-    const what = supply.short ? ammoWord(good, false) : cover?.low ? t('Reichweite fehlt') : t('Feuerkraft fehlt');
+    const what = supply.short ? ammoWord(good, false) : cover?.low ? t('Reichweite fehlt') : t('Türme zu schwach');
     return { level: 'low', text: `✗ ${what} · −${supply.lives} ♥` };
   }
-  if (supply && !supply.ok) return { level: 'fair', text: `! ${supply.forecast ? ammoWord(good, true) : t('Nachschub knapp')}` };
+  if (supply && !supply.ok) return { level: 'fair', text: `! ${supply.forecast ? ammoWord(good, true) : t('Munition knapp')}` };
   if (cover?.low) return { level: 'fair', text: `! ${t('Reichweite knapp')}` };
   if (supply?.forecast && supply.ok) return { level: 'ok', text: `✓ ${t('hält')}` };
   return null;
@@ -227,11 +227,11 @@ export function livesCause(f, step, reach = false, ammoFix = null) {
   if (reach) return t('Nachschub reicht · zu wenig Reichweite (rote Strecke)');
   // CEO 2026-12-02: the step is the one a trial proved (sim/trial.js). undefined: the trial runs; null: no single build
   // saves a life – the preview says so instead of a step that would not help.
-  if (step === undefined) return t('Nachschub reicht · zu wenig Feuerkraft');
+  if (step === undefined) return t('Munition reicht · Türme zu schwach');
   if (step === null) return NO_STEP;
   // QA 2026-12-02 (Kohlental W8): the bolts carry the towers of now, not one more – the factories first.
-  if ((step === 'crossbow' || step === 'chain') && ammoFix) return t('Zu wenig Feuerkraft, Bolzen knapp: {step}', { step: chainFirst(ammoFix, true) });
-  return t('Nachschub reicht · zu wenig Feuerkraft: {step}', { step: FIRE_ADVICE[step] ?? FIRE_ADVICE.crossbow });
+  if ((step === 'crossbow' || step === 'chain') && ammoFix) return t('Türme zu schwach, Bolzen knapp: {step}', { step: chainFirst(ammoFix, true) });
+  return t('Munition reicht · Türme zu schwach: {step}', { step: FIRE_ADVICE[step] ?? FIRE_ADVICE.crossbow });
 }
 
 /**

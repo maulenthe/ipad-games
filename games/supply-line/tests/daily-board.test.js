@@ -140,3 +140,10 @@ test('the gap between two results is named in waves and lives', () => {
   const lead = (win(7).points - win(4).points) / (CONFIG.score.perLife * f);
   assert.equal(Math.round(lead), 3, 'the gap explains the points');
 });
+
+test('POLISH (QA 07.12.): the end screen names the target result in waves and ♥ like „Welle 12 von 15“', async () => {
+  const { dailyRankText } = await import('../src/daily-ui.js');
+  assert.equal(dailyRankText({ rank: 2, n: 3, name: 'Werkmeister', them: { wave: 15, lives: 2 } }), 'Tafel heute: Platz 2 von 3 · Werkmeister: Sieg mit 2 ♥');
+  assert.equal(dailyRankText({ rank: 2, n: 2, name: 'Jonas', them: { wave: 13, lives: 0 } }), 'Tafel heute: Platz 2 von 2 · Jonas: bis Welle 13');
+  assert.equal(dailyRankText({ rank: 1, n: 2, name: '', them: null }), 'Tafel heute: Platz 1 von 2');
+});

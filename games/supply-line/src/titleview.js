@@ -24,7 +24,8 @@ export function titleButtons(m) {
   if (!m.fresh) out.push({ id: 'campaign', label: B.campaign, sub: fill(M.starsLine, m.stars) + (m.stars.level ? ` · ${m.stars.level}` : ''), star: true });
   if (t.points > 0) out.push({
     id: 'commander', label: B.commander,
-    sub: t.points === 0 ? M.talentHint : t.free > 0 ? fill(M.talentFree, { n: t.free }) : fill(M.talentSpent, { n: t.spent }),
+    sub: t.points === 0 ? M.talentHint : t.free > 0 ? fill(t.free === 1 ? M.talentFree1 : M.talentFree, { n: t.free })
+      : fill(t.spent === 1 ? M.talentSpent1 : M.talentSpent, { n: t.spent }),
     tone: t.free > 0 ? 'free' : '',
   });
   return out.map((b) => ({ primary: false, star: false, tone: '', ...b }));

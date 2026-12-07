@@ -68,21 +68,33 @@ test('the telegram note names the hard waves of the Werkmeister', () => {
   assert.equal(houseText(null), '');
 });
 
-test('Balance 07.12.: every drawable order „Ohne Forschung“ has a Werkmeister win on Normal; skipped maps never draw it', () => {
-  const skip = CONFIG.daily.skipMods.noResearch;
-  for (const mapId of CONFIG.campaign.order) {
-    if (skip.includes(mapId)) continue;
-    const [, lives] = BENCH[mapId].normal.noResearch;
-    assert.ok(lives > 0, `${mapId}: Werkmeister verliert „Ohne Forschung“ auf Normal – in CONFIG.daily.skipMods aufnehmen`);
-  }
-  const start = Date.UTC(2026, 11, 7);
+test('QA-Spaß 07.12.: from fairFrom on every drawn order leaves the Werkmeister ≥ houseShare of the lives; all modifiers still come', () => {
+  const from = Date.parse(`${CONFIG.daily.fairFrom}T00:00:00Z`);
   const seen = new Set();
+  const perMap = new Map();
   for (let i = 0; i < 180; i++) {
-    const o = dailyOrder(start + i * CONFIG.daily.dayMs);
+    const o = dailyOrder(from + i * CONFIG.daily.dayMs);
+    const [, lives] = BENCH[o.mapId][o.difficulty][o.modifiers[0]];
+    assert.ok(lives >= CONFIG.daily.houseShare * level(o.difficulty).lives, `${o.date} ${o.mapId} ${o.difficulty} ${o.modifiers[0]}: Werkmeister ${lives} ♥`);
     seen.add(o.modifiers[0]);
-    assert.ok(!(o.modifiers[0] === 'noResearch' && skip.includes(o.mapId)), `${o.date} ${o.mapId}`);
+    perMap.set(o.mapId, (perMap.get(o.mapId) ?? new Set()).add(o.modifiers[0]));
   }
   assert.equal(seen.size, Object.keys(CONFIG.modifiers).length, 'every modifier still comes');
+  assert.equal(perMap.size, CONFIG.campaign.order.length, 'every map still comes');
+  // Eisenkessel · Eisern: the QA wall (fastEnemies, Werkmeister 2 ♥) no longer comes.
+  for (let i = 0; i < 180; i++) {
+    const o = dailyOrder(from + i * CONFIG.daily.dayMs);
+    assert.ok(!(o.mapId === 'eisenkessel' && o.difficulty === 'iron' && o.modifiers[0] === 'fastEnemies'), o.date);
+  }
+});
+
+test('QA-Spaß 07.12.: the order of 2026-12-07 stays as it was (codes of that day stay valid)', () => {
+  const o = dailyOrder('2026-12-07T12:00:00Z');
+  assert.deepEqual([o.mapId, o.difficulty, o.modifiers[0]], ['eisenkessel', 'iron', 'fastEnemies']);
+  for (let i = 1; i <= 30; i++) {
+    const old = dailyOrder(Date.UTC(2026, 11, 7) - i * CONFIG.daily.dayMs);
+    assert.ok(!(old.modifiers[0] === 'noResearch' && CONFIG.daily.skipMods.noResearch.includes(old.mapId)), old.date);
+  }
 });
 
 test('Balance 07.12.: without research the bot skips the lab and what waits for research instead of stalling', () => {

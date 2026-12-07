@@ -352,7 +352,7 @@ export function starHead(lives) {
  */
 export function victoryRewards(gained, unlocked = [], nextName = null) {
   return {
-    tp: gained > 0 ? { n: gained, label: t('+{n} TP verteilen ›', { n: gained }) } : null,
+    tp: gained > 0 ? { n: gained, label: gained === 1 ? t('+1 Talentpunkt verteilen ›') : t('+{n} Talentpunkte verteilen ›', { n: gained }) } : null,
     unlocked: unlocked.filter((n) => n !== nextName),
   };
 }

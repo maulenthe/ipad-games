@@ -39,11 +39,11 @@ test('Prognose mit Lebensverlust: rot, Grund Feuerkraft, ein Schritt', () => {
   const f = forecastRun(s);
   assert.equal(forecastLine(f), `Prognose: −${f.lives} ♥`);
   assert.equal(fireStep(s), 'crossbow');
-  assert.equal(livesCause(f, fireStep(s)), 'Nachschub reicht · zu wenig Feuerkraft: baue eine Armbrust mehr am Pfad');
+  assert.equal(livesCause(f, fireStep(s)), 'Munition reicht · Türme zu schwach: baue eine Armbrust mehr am Pfad');
   assert.match(livesCause(f, 'crossbow', true), /zu wenig Reichweite/);
   // The folded line warns with the cause and the lives (UX-Pass U4), not with „Nachschub“.
   const v = previewVerdict(null, { ok: false, short: false, lives: f.lives, level: 'low', forecast: true });
-  assert.deepEqual(v, { level: 'low', text: `✗ Feuerkraft fehlt · −${f.lives} ♥` });
+  assert.deepEqual(v, { level: 'low', text: `✗ Türme zu schwach · −${f.lives} ♥` });
   // „Mehr Gegner: mehr Munition nötig“ stays for an ammo shortage only.
   assert.equal(moreWarn({ count: 30, diff: 8, ratio: 1.5 }, { forecast: true, ok: false, short: false }), false);
   assert.equal(moreWarn({ count: 30, diff: 8, ratio: 1.5 }, { forecast: true, ok: false, short: true }), true);

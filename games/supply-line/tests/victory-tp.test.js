@@ -7,7 +7,7 @@ import { victoryRewards } from '../src/campaign.js';
 import { tr } from '../src/i18n.js';
 
 test('new stars give a button „+N TP verteilen ›“, no stars give none', () => {
-  assert.deepEqual(victoryRewards(2).tp, { n: 2, label: '+2 TP verteilen ›' });
+  assert.deepEqual(victoryRewards(2).tp, { n: 2, label: '+2 Talentpunkte verteilen ›' });
   assert.equal(victoryRewards(0).tp, null);
 });
 
@@ -23,6 +23,6 @@ test('the end screen opens the commander and comes back to the victory', () => {
 });
 
 test('the button text exists in English', () => {
-  assert.equal(tr('en', '+{n} TP verteilen ›', { n: 2 }), 'Spend +2 TP ›');
+  assert.equal(tr('en', '+{n} Talentpunkte verteilen ›', { n: 2 }), 'Spend +2 talent points ›');
   assert.equal(tr('en', 'Neue Karte frei: {name}', { name: 'Iron Basin' }), 'New map unlocked: Iron Basin');
 });
