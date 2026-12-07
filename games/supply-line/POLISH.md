@@ -6,6 +6,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 
 ## Offen
 
+- [ ] (QA, 2026-12-07) Vorschau rechnet nach einem Bau bis zu 4 s nach; so lange steht noch „Dein Gold kann die Niederlage verhindern“, auch bei 19 Gold (Frostsee W7, v0.231.1) – Gold-Zeile sofort ausblenden und „rechnet …“ zeigen.
+- [ ] (QA, 2026-12-07) Prognose Frostsee W12 „9 von 17 ♥ bleiben“, tatsächlich 13 ♥ (v0.232.0, Bot-Stand `FLAK_F` bis W11, ohne Bau) – Abweichung 4 ♥ prüfen, sonst traut man der Zahl nicht.
+- [ ] (QA, 2026-12-07) Salzküste: Tipp „Kette B ist frei. Erz liegt südlich …“ steht in den Bauphasen vor W6, W8 und W9 wieder über der Karte (v0.232.0) – nach einmal Lesen oder nach einer Welle nicht mehr zeigen.
 - [ ] (CEO, 2026-12-07) Aufgeklappte Wellen-Vorschau deckt eigene Bauten am Tor (Salzküste W11, v0.231.1, 1180 × 820: Depot und Säurewerfer bei x 1030–1080, y 520–590) – Vorschau klappt beim ersten Tap auf die Karte ein, oder die Start-Ansicht hält den Bereich am Tor frei.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
