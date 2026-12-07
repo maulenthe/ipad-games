@@ -25,6 +25,8 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ### 3. Texte und Englisch
 - [ ] (QA, 04.12.) **Wellen-Vorschau abgeschnitten** („× Munition fe…“, Hafenfestung W10); Seilbahn-Panel „Throughpu…“ (Bergpass, Englisch). – Kürzer oder zweizeilig.
 - [ ] (QA, 06.12.) **Zahlen ohne Tausender-Punkt** in weiteren Zeilen (Endfenster-Rest). – `int()` aus `i18n.js` überall, wo Gold steht.
+- [ ] (QA, 07.12.) **Telegramm (v0.217.0):** Der Preis-Satz klebt an der Gegner-Zeile („… · STOP MÖRSER BRAUCHT …“). Bei 1180 × 820 liegt „Zurück“ unter dem Rand (Fenster scrollt, 775 statt 703 px). – Preis als eigene Zeile; Fenster ohne Scrollen.
+- [ ] (QA, 07.12.) **„Lieferung zum Start“ mit nur einem Angebot** (Frostsee: nur Ingenieur-Stab aus Hafenfestung) sagt trotzdem „Du wählst einen“. – Bei einem Angebot: „Hafenfestung liefert dir: …“.
 
 ### 4. Ende-Bühne, Feldzug, Endlos
 - [ ] (QA, 05.12.) **Ende-Bühne:** Stern „Sieg“ erklärt nur „Sieg“; verfehlte Sterne durchgestrichen in ≈ 10 px auf hellem Bild; Marke „Durchbruch“ schneidet den oberen Fensterrand. – „Karte gewonnen (Normal)“; Beschriftung ohne Durchstrich auf dunklem Grund.
