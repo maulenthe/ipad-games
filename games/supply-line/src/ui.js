@@ -58,6 +58,11 @@ function iconCanvas(type, size = 40) {
  * Green up to what the chain makes, red gap up to the mark at the demand, light part = production after the advised
  * build. Text only as a short label: „Bolzen/min 600 von 628 −28“.
  */
+/** Ernte 07.12.: the change of the forecast after the player's last build („+5 ♥“), beside the head of the supply line. */
+function jumpBadge(supply) {
+  return supply?.jump ? [el('em', { class: `fjump ${supply.jump.level}` }, supply.jump.text)] : [];
+}
+
 function needBarEl(n) {
   const pct = (v) => `${(v * 100).toFixed(1)}%`;
   const track = el('span', { class: 'nb-track' },
@@ -3495,18 +3500,20 @@ export function createUI(root, handlers) {
         ...(supply ? [supply.show
           ? el('button', { class: `chip supply go ${supply.level ?? 'low'}`, 'aria-label': t('Leere Türme zeigen'), onclick: () => handlers.onSupplyTap?.() },
             // Erstspieler-Pass (CEO 03.12.): the word names where the tap leads („Labor ›“, „Forschung ›“, „HQ ›“).
-            el('b', {}, supply.text), el('span', { class: 'sgo' }, supply.go ?? t('Zeigen ›')),
+            el('b', {}, supply.text), ...jumpBadge(supply), el('span', { class: 'sgo' }, supply.go ?? t('Zeigen ›')),
             // QA 2026-12-02 (Kohlental W6/W7): a forecast with lost lives names the cause first.
             ...(supply.cause ? [el('small', { class: 'need' }, supply.cause)] : []),
             ...(supply.need ? [needBarEl(supply.need)] : []),
             // v0.108.0: on Normal the forecast has no step (hint null) – no empty line, no „null“.
             ...(supply.hint ? [el('small', { class: 'act' }, supply.hint)] : []))
           : el('span', { class: `chip supply ${supply.ok ? 'ok' : supply.level ?? 'low'}` },
-            el('b', {}, supply.text), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
+            el('b', {}, supply.text), ...jumpBadge(supply), ...(supply.cause ? [el('small', { class: 'act' }, supply.cause)] : []),
             ...(supply.hint ? [el('small', {}, supply.hint)] : []))] : []),
         // POLISH 1.1 (CEO 03.12., Kohlental W10): idle gold as upgrades holds the wave – a tap shows the first tower.
-        ...(supply?.gold ? [el('button', { class: 'chip supply go ok goldplan', 'aria-label': supply.gold.text, onclick: () => handlers.onAlertTap?.(supply.gold.id) },
-          el('b', {}, supply.gold.text), el('span', { class: 'sgo' }, t('Turm ›')), el('small', { class: 'act' }, supply.gold.note))] : []),
+        ...(supply?.gold ? [supply.gold.id != null ? el('button', { class: 'chip supply go ok goldplan', 'aria-label': supply.gold.text, onclick: () => handlers.onAlertTap?.(supply.gold.id) },
+          el('b', {}, supply.gold.text), el('span', { class: 'sgo' }, t('Turm ›')), el('small', { class: 'act' }, supply.gold.note))
+          // Ernte 07.12.: on Normal and Eisern no tower to tap – the gold's potential and the player's choice.
+          : el('span', { class: 'chip supply ok goldplan' }, el('b', {}, supply.gold.text), el('small', { class: 'act' }, supply.gold.note))] : []),
         ...(coverAct ? [coverChip] : []),
         ...(extra.length ? [el('button', { class: 'btn pmore', 'aria-expanded': String(previewMore),
           onclick: () => { previewMore = !previewMore; lastPreview = ''; this.setPreview(...previewArgs); } },

@@ -33,6 +33,7 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
+import { forecastJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
 import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, clearView, zoomTries, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
@@ -151,7 +152,10 @@ resize();
 
 function dispatch(action) {
   const kept = !state.challenge?.broken;
+  const before = jumpSpotOf(action, null); // a demolished building is gone after the action
   const result = applyAction(state, action);
+  // Ernte 07.12.: where the next change of the forecast pops („+5 ♥“, forecastjump.js).
+  if (result.ok && state.phase === 'build' && !NO_JUMP.has(action.type)) jumpAt = { of: state, spot: jumpSpotOf(action, result) ?? before };
   if (!result.ok && result.reason) ui.showToast(result.reason);
   // QA 2026-12-03: a build, an upgrade or a wave call is saved at once, so a reload (Safari on the iPad may
   // reload without warning) never loses it – the tutorial step and the match stay together.
@@ -163,6 +167,17 @@ function dispatch(action) {
   return result;
 }
 let challengeToast = null; // shown after the action's own toast
+// Ernte 07.12. (CEO: „Die Vorschau nimmt die Entscheidung ab“): the player builds, the forecast answers with a pop.
+const NO_JUMP = new Set(['startWave', 'hold', 'noop', 'endless', 'supply']);
+let jumpAt = null; // { of: state, spot: { x, y } | null } of the last action that may change the forecast
+let jumpPop = null; // the pop of forecastjump.js ({ text, sub, level, x, y, at }) or null
+/** Tile centre of the building an action touched (by id, the new building, or the tile), or null. */
+function jumpSpotOf(action, result) {
+  const id = action.id ?? result?.id;
+  const b = id != null ? state.buildings.find((x) => x.id === id)
+    : action.col != null ? buildingAt(state, action.col, action.row) : null;
+  return b ? centerOf(b) : null;
+}
 const emptySeen = new WeakMap(); // SL-055: state -> Set of worked-out fields already announced
 const regrowSeen = new WeakSet(); // Endlos II: states whose regrowing fields were announced (once per match view)
 const cutsSeen = new WeakMap(); // SL-052: saboteur cuts already told, per state object
@@ -2171,15 +2186,18 @@ function nextForecast() {
 // QA 2026-12-02 (Kupferschlucht W3): the preview forecasts the next wave instead of only reporting the last one.
 // The job plays the wave on a copy of the state in slices (at most forecast.frameMs per frame); a change of
 // buildings, upgrades or research starts a new run, the stocks refresh every refreshSeconds.
-const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null, last: null };
+const fc = { job: null, key: '', of: null, check: 0, next: 0, shown: null, last: null, base: null };
 function updateForecast(now) {
   const F = CONFIG.forecast;
-  if (ui.isTitleOpen() || !forecastable(state)) { fc.job = null; fc.shown = null; fc.of = state; fc.key = ''; return; }
+  if (ui.isTitleOpen() || !forecastable(state)) { fc.job = null; fc.shown = null; fc.base = null; fc.of = state; fc.key = ''; return; }
   if (now >= fc.check) {
     fc.check = now + F.checkSeconds;
     const key = forecastKey(state);
     if (fc.of !== state || key !== fc.key || (!fc.job && now >= fc.next)) {
       if (fc.of !== state) fc.shown = null;
+      // Ernte 07.12.: a change by the player is measured against the last forecast before it (chained builds: the first).
+      if (fc.of === state && key !== fc.key && fc.shown && !fc.base) fc.base = fc.shown;
+      if (fc.of !== state) fc.base = null;
       fc.of = state; fc.key = key;
       fc.job = forecastStart(state);
       fc.next = now + F.refreshSeconds;
@@ -2190,6 +2208,12 @@ function updateForecast(now) {
     while (!forecastStep(fc.job, F.sliceTicks) && performance.now() - t0 < F.frameMs);
     if (fc.job.done) {
       fc.shown = forecastResult(state, fc.job); fc.job = null;
+      if (fc.base) {
+        const spot = jumpAt?.of === state ? jumpAt.spot : null;
+        const pop = makeJumpPop(forecastJump(fc.base, fc.shown), spot, now);
+        if (pop) jumpPop = Object.assign(pop, { of: state });
+        fc.base = null;
+      }
       // QA 2026-12-02 (Kohlental W13): the demand stays for the defeat in that wave (fc.shown is cleared in the wave).
       fc.last = { of: state, wave: fc.shown.wave, needs: fc.shown.needs ?? null };
     }
@@ -2231,9 +2255,9 @@ function updateGoldPlan(budgetMs) {
 }
 
 /** POLISH 1.1: the gold plan chip of the preview ({ id, text, note }) or null. */
-function goldPreview(f) {
+function goldPreview(f, advice = advise()) {
   if (!gp.shown || gp.shown.base.wave !== f.wave) return null;
-  return goldPlanView(f, gp.shown.g);
+  return goldPlanView(f, gp.shown.g, advice);
 }
 
 /**
@@ -2306,7 +2330,7 @@ function noteFire() {
   fireNote = text ? { of: state, wave: state.wave + 1, text, type: duel.price?.type ?? null } : null;
   // POLISH 1.1: the gold plan the preview showed; the defeat window of that wave repeats it while the gold is idle.
   const f = nextForecast();
-  const g = f && f.lives > 0 ? goldPreview(f) : null;
+  const g = f && f.lives > 0 ? goldPreview(f, true) : null; // the defeat window names the plan on every difficulty
   goldNote = g ? { of: state, wave: state.wave + 1, note: g.note, cost: gp.shown.g.plan.cost } : null;
 }
 let goldNote = null; // POLISH 1.1: { of: state, wave, note, cost }
@@ -2324,6 +2348,12 @@ function brokenChain(st, good) {
     brokenMemo.text = link && (link.depleted || link.offline) ? linkAdvice(link).text : null;
   }
   return brokenMemo.text;
+}
+
+/** Ernte 07.12.: the supply line of the preview carries the last change of the forecast („+5 ♥“) for a few seconds. */
+function withJump(sp) {
+  if (!sp?.forecast || jumpPop?.of !== state || !jumpBadgeOn(jumpPop, performance.now() / 1000)) return sp;
+  return { ...sp, jump: { text: jumpPop.text, level: jumpPop.level } };
 }
 
 function supplyPreview(st) {
@@ -2719,7 +2749,7 @@ function updateUI() {
     else ui.setWave(call, t('+{gold} Gold · {when}', { gold: fmt(bonus), when }), true, !state.hold && state.countdown < 10);
     const piers = getMap(state.mapId).piers;
     noteFire();
-    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), supplyPreview(state), steerPreview(state));
+    ui.setPreview(t('Welle {n}', { n: state.wave + 1 }), freshMarked(wavePreview(state.wave + 1, piers ? piers.length : 1, state)), piers ? piers.map((p) => p.short) : null, strengthRatio(state.wave + 1, state), advise() ? coverView() : plainCover(coverView()), countChange(state.wave + 1, state), withJump(supplyPreview(state)), steerPreview(state));
   } else if (state.phase === 'wave') {
     // Spielgefühl (v0.46.0): the bar fills as the wave melts; a tap shows the enemy closest to the gate.
     const p = waveProgress(state);
@@ -3177,7 +3207,10 @@ const probeLayers = {
   carts: null,
   smoke: (c) => drawFactories(c, state, T, cam.zoom, frameNow), // SL-054 slice 2: factory lights and smoke
   foes: (c) => drawNetFoes(c, state, T, cam.zoom, frameNow, threatAim(), threatDepot(), threatJam()), // SL-052
-  marks: (c) => drawSlopeFlash(c, getMap(state.mapId).slopes, T, slopeFlashStrength(frameNow - slopeFlashAt)),
+  marks: (c) => {
+    drawSlopeFlash(c, getMap(state.mapId).slopes, T, slopeFlashStrength(frameNow - slopeFlashAt));
+    if (jumpPop && state.phase === 'build') drawJumpPop(c, jumpPop, T, cam.zoom, frameNow); // Ernte 07.12.: „+5 ♥“
+  },
 };
 // Spaß-Tor (CEO 04.12.): a probe link (?probe=<map id>) starts that map on the menu level, also before the campaign
 // opens it – Mauritz tests a probe in 10 minutes without playing the maps before it. A running match asks first.

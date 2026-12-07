@@ -1413,6 +1413,14 @@ textarea {
 .preview .chip.supply.go b { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .preview .chip.supply.go .sgo { flex: 0 0 auto; margin-left: auto; color: var(--brass); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .preview .chip.supply.go:active { filter: brightness(1.2); }
+/* Ernte 07.12.: the change of the forecast after the last build („+5 ♥“) beside the head, for a few seconds. */
+/* the head gives up its growth while the badge stands beside it (one line: head, badge, „Zeigen ›“) */
+.preview .chip.supply.go b:has(+ .fjump) { flex: 0 1 auto; }
+.preview .chip.supply .fjump { flex: 0 0 auto; margin: 0 6px; font-style: normal; font-weight: 800; font-size: 14px; white-space: nowrap;
+  padding: 0 6px; border-radius: 9px; animation: fjump-in .35s ease-out; }
+.preview .chip.supply .fjump.up { color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }
+.preview .chip.supply .fjump.down { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
+@keyframes fjump-in { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 /* QA-Spaß 06.12. (Frostsee): „Luft-Welle: ★ Flakwerk?“ – the ★ question right under the head, in brass. */
 .preview .chip.supply.go.steer { border-top: none; padding-top: 2px; }
 .preview .chip.supply.go.steer b { color: var(--brass); }

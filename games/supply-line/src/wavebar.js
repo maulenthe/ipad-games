@@ -278,12 +278,20 @@ export function fireFirst(step, price) {
  * saves at least CONFIG.goldPlan.minSaved of the lost lives or turns a lost match into a held one.
  * Returns { id (first tower of the plan), text, note } or null.
  */
-export function goldPlanView(base, g) {
+export function goldPlanView(base, g, advice = true) {
   if (!base || !(base.lives > 0) || !g?.plan || !g.res) return null;
   const { plan, res } = g;
   const saved = base.lives - res.lives;
   const rescue = base.fatal && !res.fatal;
   if (res.fatal || (!rescue && !(saved > 0 && saved >= base.lives * CONFIG.goldPlan.minSaved))) return null;
+  // Ernte 07.12. (CEO-Review: „Die Vorschau sagt ihm, was er bauen soll, statt ihn wählen zu lassen“): on Normal and
+  // Eisern (UX-Pass U4) the chip names only what the gold can do. Where it goes is the player's choice; each build
+  // answers with the change of the forecast („+5 ♥“, forecastjump.js). No tower to tap (id null).
+  if (!advice) {
+    const can = res.lives === 0 ? t('Dein Gold kann die Welle halten')
+      : rescue ? t('Dein Gold kann die Niederlage verhindern') : t('Dein Gold kann {n} ♥ retten', { n: saved });
+    return { id: null, text: can, note: t('Baue aus oder baue neu – die Prognose rechnet jeden Bau nach.') };
+  }
   const text = res.lives === 0 ? t('Dein Gold hält die Welle')
     : rescue ? t('Dein Gold verhindert die Niederlage') : t('Dein Gold rettet {n} ♥', { n: saved });
   const ups = plan.ups.length === 1 ? t('1 Ausbau') : t('{n} Ausbauten', { n: plan.ups.length });

@@ -1,0 +1,75 @@
+// Ernte 07.12. (CEO-Review 08:45: „Die Vorschau nimmt dem Spieler die Entscheidung ab“; QA-Spaß: „kein Moment, in
+// dem ich mich über meinen Bau freue“): the player decides, the forecast answers. After a build, an upgrade, research
+// or a switch in the build phase the forecast of the same wave runs again. Its change in lives shows as a short pop
+// at the building („+5 ♥ · Welle hält“) and as a badge in the preview head. Pure view data plus one canvas layer.
+import { CONFIG } from './config.js';
+import { THEME } from './theme.js';
+import { t } from './i18n.js';
+
+const HOLDS = t('Welle hält');
+const SAVED = t('Partie gerettet');
+
+/**
+ * Change of forecast `next` against forecast `prev` of the same wave (sim/forecast.js forecastResult).
+ * Returns { saved (lives, + = fewer lost), text („+5 ♥“), sub (null | „Welle hält“ | „Partie gerettet“), level ('up'|'down') }
+ * or null when the lives do not change (or the waves differ).
+ */
+export function forecastJump(prev, next) {
+  if (!prev || !next || prev.wave !== next.wave) return null;
+  const a = Math.max(0, prev.lives ?? 0);
+  const b = Math.max(0, next.lives ?? 0);
+  const saved = a - b;
+  if (!saved && prev.fatal === next.fatal) return null;
+  const level = saved > 0 || (prev.fatal && !next.fatal) ? 'up' : 'down';
+  const text = saved > 0 ? `+${saved} ♥` : saved < 0 ? `−${-saved} ♥` : level === 'up' ? '+♥' : '−♥';
+  const sub = level !== 'up' ? null : b === 0 ? HOLDS : prev.fatal && !next.fatal ? SAVED : null;
+  return { saved, text, sub, level };
+}
+
+/** A pop at tile spot { x, y } (or null: only the preview badge) from real time `now` (seconds). */
+export function makeJumpPop(jump, spot, now) {
+  if (!jump) return null;
+  return { ...jump, x: spot?.x ?? null, y: spot?.y ?? null, at: now };
+}
+
+/** True while the badge of pop shows in the preview head (CONFIG.forecastJump.badgeSeconds). */
+export function jumpBadgeOn(pop, now) {
+  return !!pop && now - pop.at < CONFIG.forecastJump.badgeSeconds;
+}
+
+/**
+ * Canvas layer (ctx with the camera transform of render.js): the pop rises CONFIG.forecastJump.rise tiles above the
+ * building and fades out in the last third of CONFIG.forecastJump.seconds. Size in screen px (readable at every zoom).
+ */
+export function drawJumpPop(ctx, pop, T, zoom, now) {
+  const J = CONFIG.forecastJump;
+  if (!pop || pop.x == null) return;
+  const age = now - pop.at;
+  if (age < 0 || age >= J.seconds) return;
+  const p = age / J.seconds;
+  const alpha = p < 2 / 3 ? 1 : 1 - (p - 2 / 3) * 3;
+  const pop0 = Math.min(1, age / J.popIn); // a short grow at the start
+  const px = 1 / zoom;
+  const x = pop.x * T;
+  const y = (pop.y - J.lift - J.rise * (1 - (1 - p) ** 2)) * T;
+  const size = J.fontPx * px * (0.7 + 0.3 * pop0);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  ctx.font = `800 ${Math.round(size)}px ${THEME.font}`;
+  ctx.lineWidth = J.outlinePx * px;
+  ctx.strokeStyle = THEME.fx.jumpOutline;
+  const color = pop.level === 'up' ? THEME.ok : THEME.danger;
+  ctx.fillStyle = color;
+  ctx.strokeText(pop.text, x, y);
+  ctx.fillText(pop.text, x, y);
+  if (pop.sub) {
+    ctx.font = `700 ${Math.round(J.subPx * px)}px ${THEME.font}`;
+    const sy = y + J.subPx * 1.25 * px;
+    ctx.strokeText(pop.sub, x, sy);
+    ctx.fillText(pop.sub, x, sy);
+  }
+  ctx.restore();
+}
