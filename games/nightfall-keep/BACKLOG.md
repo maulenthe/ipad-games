@@ -10,21 +10,19 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 1. ~~**NK-060 Probe Graupass (v0.40.0)**~~, ~~**NK-064 3.0 überall, Regionen raus (v0.41.0)**~~ – erledigt.
 2. ~~**NK-066 Truppen aufwerten und steuerbar (v0.42.0)**~~ – erledigt.
 3. ~~**NK-062 Bergfried wächst, Dorf-Details (v0.43.0)**~~ – erledigt. Offen daraus: Bauleiste unten, Holzstapel, Fackeln an Türmen.
-4. **NK-061 Mauer als echte Linie:** Gegner gehen um Mauerenden herum oder greifen die Mauer an. Schwächste Stelle über eine Fähigkeit.
-5. **NK-063 Mauerstufen:** Holzpalisade → Steinmauer → verstärkte Mauer mit Ecktürmen.
+4. ~~**NK-061 Gegner gehen um Mauern herum (v0.44.0)**~~ – erledigt. Offen daraus: schwächste Stelle über eine Fähigkeit (Magierturm), Mauerzug ohne Straße (nur zum Abschließen).
+5. **NK-063 Mauerstufen:** Holzpalisade → Steinmauer → verstärkte Mauer mit Ecktürmen, sichtbar am ganzen Mauerzug.
 6. **NK-065 Danach:** Niederlage mit Rat und „Nochmal“, Feuerfalle und Wachtor zeigen, Wiederaufbau-Fähigkeit prüfen.
 
-### Übergabenotiz (2026-12-07, v0.43.0)
+### Übergabenotiz (2026-12-08, v0.44.0)
 
-- **Alle Karten laufen auf dem 3.0-Modell.** Kein `state.regions`, keine Bauplätze, keine Aktion `build` oder `conquer`. Jedes Gebäude entsteht über `place`.
-- Karte = `CONFIG.campaigns.<id>`: `terrain` (Straßen als Linienzüge mit Namen, Bach, Hügel, Wald, Felsen, `ore`, Berge) und `start` (Startdorf, kostenlos).
-- Straßen: `buildPaths(terrain, slots)` in `map.js`. Straßensperren merken `pathId` und `d`. `roadNear` rastet sie ein.
-- Spielstand v21 ist ein neuer Start (Entscheidung Gesellschafter). `migrate.js` meldet ältere Stände als `outdated`; das Hauptmenü zeigt einen Hinweis.
-- Tests neu geschnitten: `tests/maps.test.js` (Karten, Bot je Karte, neuer Start, Tutorial) und `tests/rules.test.js` (Regeln, Kampf, Kronrat, Fuzz). Bots in `tests/helpers.js`.
-- Bot-Stand (leicht und normal, je 3 Seeds): passiv fällt (Kronland und Graupass bis Nacht 3, Steinkrone bis 7), Dorf mit Mauer und Türmen gewinnt. Endlos: Dorf-Bot fällt zwischen Nacht 16 und 44.
-- **Truppen (v0.42.0):** Aktion `setRally` (ohne Koordinaten = löschen), `slot.rally`, Werte in `CONFIG.troops` (`rallyRange`, `restHeal`, `returnAbove`), `troopCap` je Ausbaustufe. `troopBot` und `villageBot` gewinnen beide Kronland und Graupass auf Normal. Auf Graupass schafft der Truppen-Bot 3 Sterne, der Turm-Bot 2: bei Bedarf Truppen leicht senken.
-- **Bergfried (v0.43.0):** Vier Stufen nur im Bild (`THEME.keep`, Stufe = `castleProjectLevel`), keine neue Regel. Tippen auf den Bergfried öffnet `ui.openKeep`. `castleMargin` ist 62. Die Nacht-Zusammenfassung (5 s) ist gelöscht. Keine Bilder bestellt.
-- Offen: Kronland ist für den Dorf-Bot sehr leicht (3 Sterne). Steinkrone hat noch die alten, ruhigen Wellen. Gegner laufen weiter nur auf Straßen (NK-061).
+- 3.0-Modell überall: Gebäude über `place`, Mauerzug über `buildWallLine`; Karte = `CONFIG.campaigns.<id>` mit `terrain` und `start`.
+- **Umweg (v0.44.0):** `src/sim/detour.js` sucht auf einem verdeckten 16er-Raster (A*) den Weg um jede Sperre (`wallSegments`, `blockedAt`, `findDetour`). `buildPaths` legt ihn als `wall.detour` ({ pts, cum, length, extra } oder null) in `state.paths` ab. Werte in `CONFIG.walls`, Geduld je Gegner in `enemies.*.detour`.
+- Nachts: `goesAround(wall, def)` entscheidet; Gegner mit `e.way` laufen den Umweg und kommen hinter der Mauer zurück auf die Straße. `nightReport.detours` → Morgenbilanz `walkedAround`.
+- Mauerzug kostet nach Länge (`wallLine.lengthPerPalisade`). Einzelne Palisade = kurzes Stück quer zur Straße (`walls.postHalf`), Raider gehen herum.
+- Vorschau: `wallEffect(state, sites, line)` in `wall-line.js`, Bau-Panel `detourLines`, rote Spur `drawDetours` in `render.js`. Debug: `__game.start('graupass')`.
+- Spielstand v22 (Migration baut die Straßen neu). Bots ziehen 200 lange Mauern und bauen den ersten Turm vor der Mauer; alle Bot-Tests grün.
+- Offen: Gebäude sperren keinen Umweg. Kronland ist für den Dorf-Bot weiter sehr leicht.
 
 ## Frühere Prüfpunkte
 
@@ -49,6 +47,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-061 Gegner gehen um Mauern herum, Umweg in Vorschau und Bilanz – v0.44.0
 - NK-060 Probe 3.0 Graupass: Gelände, freier Bau, wachsendes Dorf – v0.40.0
 - NK-050 Zielbild und Reihenfolge für Burgbau und Belagerung – v0.38.2
 - NK-049 Freie Gebäudesilhouetten zwischen Baumgruppen – v0.38.1

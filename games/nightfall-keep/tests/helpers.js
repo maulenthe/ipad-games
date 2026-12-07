@@ -10,6 +10,7 @@ import { buildCostOf } from '../src/sim/rules.js';
 export const DT = 1 / CONFIG.sim.tickRate;
 const MAX_NIGHT_SECONDS = 600;
 const TAU = Math.PI * 2;
+const WALL_HALF = 100;
 
 /** Runs the current night until morning, victory or defeat. */
 export function runNight(state, onTick) {
@@ -64,8 +65,10 @@ function rebuild(state) {
 function wallRoads(state) {
   for (const path of attacked(state)) {
     if (path.walls.some(({ slot }) => state.slots[slot].building?.type === 'palisade')) continue;
+    // Long enough that raiders would rather break it than walk around.
     const p = front(path);
-    applyAction(state, { type: 'buildWallLine', start: { x: p.x - p.uy * 60, y: p.y + p.ux * 60 }, end: { x: p.x + p.uy * 60, y: p.y - p.ux * 60 } });
+    const h = WALL_HALF;
+    applyAction(state, { type: 'buildWallLine', start: { x: p.x - p.uy * h, y: p.y + p.ux * h }, end: { x: p.x + p.uy * h, y: p.y - p.ux * h } });
   }
 }
 
@@ -106,8 +109,8 @@ export const greedyBot = { day(state) { houses(state, 40); } };
 export const villageBot = {
   day(state) {
     rebuild(state);
-    wallRoads(state);
     towers(state, 1);
+    wallRoads(state);
     if (state.night <= 2) houses(state, 2);
     towers(state, Math.min(3, state.night + 1));
     houses(state, Math.min(8, 2 * state.night));
@@ -119,11 +122,11 @@ export const villageBot = {
 export const troopBot = {
   day(state) {
     rebuild(state);
-    wallRoads(state);
     const want = Math.min(6, state.night + 1);
     while (count(state, 'barracks') < want && state.gold >= buildCostOf(state, 'barracks')) {
       if (!place(state, 'barracks', spot(state, 'barracks', { x: 60, y: 90 }, 160))) break;
     }
+    wallRoads(state);
     const roads = attacked(state);
     state.slots.filter(s => s.building?.type === 'barracks').forEach((slot, i) => {
       const road = roads[i % roads.length];

@@ -105,14 +105,14 @@ test('the wave preview is what attacks, and difficulty scales it', () => {
   assert.ok(planNight(createState(5, 'normal', 'short'), 4).queue.some(({ type }) => type === 'shieldbearer'));
 });
 
-test('a palisade stops raiders until it breaks; a ram hits it three times as hard; bats fly over', () => {
+test('a palisade stops an ogre until it breaks; a ram hits it three times as hard; bats fly over', () => {
   const state = village();
   const wall = place(state, 'palisade', { x: 200, y: 0 });
   const path = fight(state);
-  const raider = enemy(state, path, wall.d - 100);
+  const ogre = enemy(state, path, wall.d - 100, 100, 'ogre');
   const bat = enemy(state, path, wall.d - 100, 100, 'bat');
   run(state, 6);
-  assert.ok(Math.abs(raider.d - (wall.d - CONFIG.enemies.raider.reach)) < 1);
+  assert.ok(Math.abs(ogre.d - (wall.d - CONFIG.enemies.ogre.reach)) < 1);
   assert.ok(bat.d > wall.d + 50, 'the bat passed the wall');
   assert.ok(wall.building.hp < wall.building.maxHp);
   state.enemies.length = 0;
@@ -126,6 +126,44 @@ test('a palisade stops raiders until it breaks; a ram hits it three times as har
   assert.deepEqual(state.nightReport.breaches, [wall.id]);
   run(state, 3);
   assert.ok(ram.d > wall.d, 'the road is open after the breach');
+});
+
+test('raiders walk around a short wall, a long wall makes them break it, and a wall from forest to rock has no way around', () => {
+  // A single palisade: the way around is short, raiders and wolves take it, an ogre breaks through.
+  const state = village();
+  const post = place(state, 'palisade', { x: 200, y: 0 });
+  let wall = state.paths[0].walls[0];
+  assert.ok(wall.detour.extra <= CONFIG.enemies.raider.detour, 'short way around');
+  let path = fight(state);
+  const raider = enemy(state, path, wall.d - 60);
+  const ogre = enemy(state, path, wall.d - 60, 1000, 'ogre');
+  run(state, 6);
+  assert.ok(raider.d > wall.d, 'the raider is past the palisade');
+  assert.equal(post.building.hp < post.building.maxHp, true, 'the ogre strikes the palisade');
+  assert.equal(state.nightReport.detours, 1);
+  assert.ok(Math.abs(ogre.d - (wall.d - CONFIG.enemies.ogre.reach)) < 1);
+  // A long drawn wall: the way around is too long for raiders, so they break it.
+  const long = village();
+  assert.equal(applyAction(long, { type: 'buildWallLine', start: { x: 200, y: -120 }, end: { x: 200, y: 120 } }).ok, true);
+  wall = long.paths[0].walls[0];
+  assert.ok(wall.detour.extra > CONFIG.enemies.raider.detour, 'long way around: ' + wall.detour.extra);
+  assert.ok(wall.detour.extra <= CONFIG.enemies.wolf.detour, 'wolves still run around');
+  path = fight(long);
+  const r2 = enemy(long, path, wall.d - 60);
+  const wolf = enemy(long, path, wall.d - 60, 100, 'wolf');
+  run(long, 8);
+  assert.ok(Math.abs(r2.d - (wall.d - CONFIG.enemies.raider.reach)) < 1, 'the raider stops at the wall');
+  assert.ok(wolf.d > wall.d, 'the wolf is past the wall');
+  // Anchored on terrain at both ends: no way around at all, the plan says so before building.
+  const sealed = village();
+  sealed.gold = 1000;
+  const plan = planWallLine(sealed, { x: -262, y: -190 }, { x: -320, y: 140 });
+  assert.equal(plan.reason, undefined);
+  assert.deepEqual(plan.detours.map(d => d.detour), [null]);
+  assert.equal(applyAction(sealed, { type: 'buildWallLine', start: plan.start, end: plan.end }).ok, true);
+  assert.equal(sealed.paths[1].walls[0].detour, null);
+  // A short wall costs less than a long one: the line costs by its length.
+  assert.ok(planWallLine(village(), { x: 200, y: -40 }, { x: 200, y: 40 }).cost < plan.cost);
 });
 
 test('an archer tower shoots raiders in range; a shield dampens arrows; a hill adds range', () => {
@@ -191,7 +229,7 @@ test('a ballista pierces to the follower; a spike wall hurts whoever strikes it'
   assert.equal(c.hp, 100);
   state.enemies.length = 0;
   enemy(state, path, 100); // keeps the night running
-  const striker = enemy(state, path, wall.d - CONFIG.enemies.raider.reach, spikes.thorns);
+  const striker = enemy(state, path, wall.d - CONFIG.enemies.ogre.reach, spikes.thorns, 'ogre');
   step(state, DT);
   assert.ok(!state.enemies.includes(striker));
   assert.ok(wall.building.hp < wall.building.maxHp);

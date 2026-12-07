@@ -5,7 +5,7 @@ export function openNightReport(state, elapsed = 0) {
   return { startKills: state.stats.kills, startLost: state.stats.lost,
     startTroopsLost: state.stats.troopsLost ?? 0, elapsed, roads: {}, buildingHits: {}, buildingHitsPartial: false, breaches: [],
     trapsPrepared: state.slots.filter(({ building }) => building?.type === 'fireTrap' && !building.ruined).length,
-    trapTriggers: 0, trapHits: 0, trapKills: 0 };
+    trapTriggers: 0, trapHits: 0, trapKills: 0, detours: 0 };
 }
 
 export function noteDamage(state, pathId, damage, slotId = null) {
@@ -76,6 +76,7 @@ function finishNightReport(state, incomeSources) {
     castleMaxHp: state.castle.maxHp,
     wallsHeld: state.slots.filter((slot) => slot.kind === 'wall' && isRoadBarrier(slot.building)).length,
     wallsLost: log.breaches.length,
+    walkedAround: log.detours ?? 0,
     trapsPrepared: log.trapsPrepared, trapTriggers: log.trapTriggers, trapHits: log.trapHits, trapKills: log.trapKills,
     strongest, damage: Math.round(damage),
     damagedBuildings: damagedBuildings(state), buildingHitsPartial: log.buildingHitsPartial,

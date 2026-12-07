@@ -2,6 +2,8 @@
 import { CONFIG } from '../config.js';
 import { inspectSite } from './placement.js';
 import { buildCostOf } from './rules.js';
+import { buildPaths } from './map.js';
+import { terrainOf } from './terrain.js';
 
 function cross(a, b) { return a.x * b.y - a.y * b.x; }
 export function intersection(a, b, c, d) {
@@ -37,8 +39,25 @@ export function planWallLine(state, start, end) {
     virtual.slots.push({ ...site, id: -sites.length, building: { type: 'palisade' } });
   }
   if (!sites.length) return { reason: 'Die Mauer muss eine freie Straße in deinem Dorf kreuzen.' };
-  const cost = sites.length * buildCostOf(state, 'palisade');
+  // A drawn wall costs by its length, at least one palisade.
+  const each = buildCostOf(state, 'palisade');
+  const cost = Math.max(each, Math.ceil(each * length / limits.lengthPerPalisade));
   if (state.slots.filter(slot => slot.building).length + sites.length > CONFIG.placement.maxBuildings) return { reason: 'Dein Dorf hat die Baugrenze erreicht.' };
   if (state.gold < cost) return { reason: 'Nicht genug Gold für diesen Mauerzug.' };
-  return { start, end, sites, cost };
+  return { start, end, sites, cost, detours: wallEffect(state, sites, { start, end }) };
+}
+
+/** What planned road defences do to the attackers: the way around them per road ({ pathId, detour }).
+ * `line` is the drawn wall ({ start, end }) or null for a single palisade. */
+export function wallEffect(state, sites, line = null) {
+  const slots = [...state.slots];
+  const parts = sites.map((site, i) => slots.length + i);
+  sites.forEach((site, i) => {
+    slots[parts[i]] = { ...site, id: parts[i], building: { type: 'palisade' }, ...(line && { wallLine: { ...line, parts } }) };
+  });
+  const detours = [];
+  for (const path of buildPaths(terrainOf(state), slots, parts)) {
+    for (const wall of path.walls) if (parts.includes(wall.slot)) detours.push({ pathId: path.id, detour: wall.detour });
+  }
+  return detours;
 }

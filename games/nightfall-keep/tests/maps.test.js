@@ -153,7 +153,7 @@ test('Endlos bot test: passive falls by night 3, the village holds past night 15
 });
 
 test('clean start: a save from before NK 3.0 is refused as outdated and the game starts fresh', () => {
-  const old = { saveVersion: SAVE_VERSION - 1, campaign: 'short', regions: [], slots: [] };
+  const old = { saveVersion: 20, campaign: 'short', regions: [], slots: [] };
   assert.throws(() => deserialize(JSON.stringify(old)), err => err.outdated === true && /neues Dorf/.test(err.message));
   const store = new Map([['nightfall-keep:save', JSON.stringify(old)]]);
   globalThis.window = { localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) } };
@@ -167,6 +167,19 @@ test('clean start: a save from before NK 3.0 is refused as outdated and the game
     assert.deepEqual(again.load(), fresh);
     assert.equal(again.outdated, false);
   } finally { delete globalThis.window; }
+});
+
+test('save v21 -> v22: the roads learn the way around every wall', () => {
+  const state = createState(4, 'normal', 'graupass');
+  state.gold = 500;
+  assert.equal(applyAction(state, { type: 'place', building: 'palisade', x: 200, y: 0 }).ok, true);
+  const old = JSON.parse(serialize(state));
+  old.saveVersion = 21;
+  for (const path of old.paths) for (const wall of path.walls) delete wall.detour;
+  const loaded = deserialize(JSON.stringify(old));
+  assert.equal(loaded.saveVersion, SAVE_VERSION);
+  assert.deepEqual(loaded.paths, state.paths);
+  assert.ok(loaded.paths[0].walls[0].detour.extra > 0);
 });
 
 test('the day view frames the village, the night view adds every attack entrance', () => {

@@ -9,6 +9,7 @@ import { applyCamera } from './engine/camera.js';
 import { attackEntrance, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { terrainOf } from './sim/terrain.js';
+import { walkersAround } from './sim/detour.js';
 import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
 
 const A = THEME.accent;
@@ -23,6 +24,11 @@ const FIREFLIES = 26;
 const CLOUDS = 4;
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 const tmp = { x: 0, y: 0, ux: 0, uy: 0 };
+
+const isRoadBarrierSlot = (state, id) => {
+  const b = state.slots[id]?.building;
+  return !!b && !b.ruined && CONFIG.buildings[b.type].blocksRoad !== false;
+};
 
 export function createRenderer(canvas) {
   const enemySprites = Object.fromEntries(Object.keys(THEME.enemySpriteSize).map(type =>
@@ -197,6 +203,40 @@ export function createRenderer(canvas) {
       ctx.setLineDash([]);
       const a = attackEntrance(p, tmp);
       drawArrow(a, a.ux, a.uy, 34);
+    }
+  }
+
+  /** The way enemies take around a wall: a dashed trail off the road. */
+  function strokeDetour(detour, color, z) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5 / Math.min(1, z);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath();
+    detour.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const end = detour.pts[detour.pts.length - 1]; const before = detour.pts[detour.pts.length - 2];
+    const len = Math.hypot(end.x - before.x, end.y - before.y) || 1;
+    drawArrow(end, (end.x - before.x) / len, (end.y - before.y) / len, 16);
+  }
+
+  /** By day: around which walls tonight's attackers will walk, and how far. */
+  function drawDetours(state, z) {
+    if (state.phase !== 'day') return;
+    for (const { pathId } of state.wave.attacks) {
+      for (const wall of state.paths[pathId].walls) {
+        if (!wall.detour || !isRoadBarrierSlot(state, wall.slot) || !walkersAround(state, pathId, wall.detour).length) continue;
+        strokeDetour(wall.detour, alpha(A.preview, 0.85), z);
+        // The badge sits beyond the far corner of the way, away from the road.
+        const slot = state.slots[wall.slot];
+        let far = wall.detour.pts[0];
+        for (const p of wall.detour.pts) if (Math.hypot(p.x - slot.x, p.y - slot.y) > Math.hypot(far.x - slot.x, far.y - slot.y)) far = p;
+        const out = Math.hypot(far.x - slot.x, far.y - slot.y) || 1;
+        const push = 34 / z;
+        drawBadge(far.x + (far.x - slot.x) / out * push, far.y + (far.y - slot.y) / out * push, '↷ Umweg +' + wall.detour.extra, z, A.previewText, A.preview);
+      }
     }
   }
 
@@ -977,18 +1017,15 @@ export function createRenderer(canvas) {
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
     if (sel) drawSelection(sel, z);
-    // Draw each intact wall line once behind its defensive road sections.
+    // Draw each wall line once (it stands while one of its road sections stands).
     for (const s of state.slots) {
       const line = s.wallLine;
-      if (!line || !s.building || s.building.ruined || line.parts.some(id => {
-        const b = state.slots[id]?.building; return !b || b.ruined;
-      }) || line.parts.find(id => {
-        const b = state.slots[id]?.building; return b && !b.ruined;
-      }) !== s.id) continue;
+      if (!line || line.parts.find(id => isRoadBarrierSlot(state, id)) !== s.id) continue;
       drawWallLine(ctx, line, blend, glow);
     }
     for (const s of state.slots) drawBuilding(s, now);
     drawVillageAir(ctx, state, now, blend);
+    drawDetours(state, z);
     const blocked = view.placement?.blocked;
     if (view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
       && CONFIG.buildings[view.placement.type].slot !== 'wall') {
@@ -999,6 +1036,9 @@ export function createRenderer(canvas) {
       const line = view.placement.wallLine;
       ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y); ctx.lineTo(line.end.x, line.end.y);
       ctx.strokeStyle = A.select; ctx.lineWidth = 4 / z; ctx.stroke();
+    }
+    for (const { pathId, detour } of view.placement?.detours ?? []) {
+      if (detour && walkersAround(state, pathId, detour).length) strokeDetour(detour, alpha(A.preview, 0.9), z);
     }
     const preview = view.placement?.preview;
     if (preview) {

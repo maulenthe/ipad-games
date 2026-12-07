@@ -8,7 +8,7 @@ import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { applyAction } from './actions.js';
 
-export const SAVE_VERSION = 21; // NK 3.0: older saves start fresh (see migrate.js)
+export const SAVE_VERSION = 22; // NK 3.0 started fresh at 21 (see migrate.js)
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'short') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';

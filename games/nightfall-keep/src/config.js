@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.43.0',
+  version: '0.44.0',
 };
 
 // NK 3.0 ground rules shared by every map. Shapes on a map are [x, y, radius] in world units, keep at 0,0.
@@ -20,7 +20,7 @@ export const CONFIG = {
   placement: {
     castleMargin: 62, spacing: 58, wallSnap: 36,
     refundFactor: 0.5, moveFactor: 0.25, refitFactor: 0.5, maxBuildings: 120,
-    wallLine: { minLength: 30, maxLength: 360 },
+    wallLine: { minLength: 30, maxLength: 360, lengthPerPalisade: 160 }, // a drawn wall costs one palisade per this length
     frontDistance: 190, // road distance from the keep where the guide suggests the first defences
   },
   synergies: {
@@ -141,6 +141,16 @@ export const CONFIG = {
     tapRadius: 40, // touch tolerance, world units
   },
 
+  // Ways around a wall: enemies on foot walk around a wall end if the extra way fits their patience (enemy `detour`).
+  walls: {
+    gap: 40, // enemies decide this far before a wall; the way around rejoins the road as far behind it
+    cell: 16, // hidden search grid for the way around
+    thickness: 12, // a wall blocks this far from its line
+    postHalf: 34, // a single palisade reaches this far to each side of the road
+    roadHalf: 14, // the road itself stays walkable (bridges, forest tracks)
+    searchExtra: 320, // longest extra way anyone accepts; a longer way counts as none
+  },
+
   troops: {
     name: 'Truppen', hp: 130, damage: 13, interval: 1.0, speed: 70,
     reach: 22, // melee distance
@@ -216,7 +226,7 @@ export const CONFIG = {
     },
     palisade: {
       name: 'Palisade', icon: '▥', slot: 'wall', cost: 10, hp: 150,
-      desc: 'Sperrt die Straße. Gegner müssen sie erst zerschlagen.',
+      desc: 'Sperrt die Straße. Gegner gehen außen herum oder schlagen sie ein. Ziehe sie bis an Wald, Felsen oder Bach.',
     },
     gate: {
       name: 'Wachtor', icon: '▣', slot: 'wall', cost: 18, hp: 110,
@@ -372,18 +382,19 @@ export const CONFIG = {
       reach: 30, // attack distance to walls/castle edge
       aggroRadius: 42, // attacks buildings this close to the road
       laneSpread: 14, // random sideways offset on the road (looks like a crowd)
+      detour: 140, // walks around a wall if the extra way is at most this long
     },
     shieldbearer: { name: 'Schildträger', desc: 'Schilde dämpfen Pfeile um 65 %. Magiertürme verursachen 50 % mehr Schaden.',
       hp: 48, speed: 38, damage: 8, interval: 1.05, reach: 30, aggroRadius: 34, laneSpread: 13,
-      arrowDamageFactor: 0.35, magicDamageFactor: 1.5 },
+      arrowDamageFactor: 0.35, magicDamageFactor: 1.5, detour: 90 },
     wolf: { name: 'Wolf', desc: 'Läuft schnell und greift im Rudel an.', hp: 19, speed: 73,
-      damage: 4, interval: 0.75, reach: 22, aggroRadius: 28, laneSpread: 18 },
+      damage: 4, interval: 0.75, reach: 22, aggroRadius: 28, laneSpread: 18, detour: 280 },
     ram: { name: 'Rammbock', desc: 'Verursacht dreifachen Schaden an Mauern.', hp: 100, speed: 30,
       damage: 8, wallDamage: 3, interval: 1.25, reach: 30, aggroRadius: 0, laneSpread: 8 },
     bat: { name: 'Fledermausschwarm', desc: 'Fliegt über Mauern und Truppen.', hp: 23, speed: 65,
       damage: 4, interval: 0.85, reach: 27, aggroRadius: 0, laneSpread: 21, flying: true },
     shaman: { name: 'Schamane', desc: 'Heilt verwundete Gegner in seiner Nähe.', hp: 52, speed: 40,
-      damage: 5, interval: 1.1, reach: 28, aggroRadius: 20, laneSpread: 14,
+      damage: 5, interval: 1.1, reach: 28, aggroRadius: 20, laneSpread: 14, detour: 120,
       support: { radius: 105, amount: 10, interval: 2 } },
     ogre: { name: 'Oger', desc: 'Hält viel aus und trifft schwer.', hp: 155, speed: 35,
       damage: 14, interval: 1.2, reach: 32, aggroRadius: 31, laneSpread: 10, mounted: true },

@@ -5,9 +5,14 @@
 //   2. add a step here that upgrades version N-1 -> N
 //   3. add a test with an old save in tests/
 import { SAVE_VERSION } from './state.js';
+import { buildPaths } from './map.js';
+import { CONFIG } from '../config.js';
 
 export const FIRST_VERSION = 21;
-const STEPS = {};
+const STEPS = {
+  // v22: every road defence knows the way around it.
+  21: (s) => ({ ...s, paths: buildPaths(CONFIG.campaigns[s.campaign].terrain, s.slots) }),
+};
 
 export function migrate(data) {
   let s = data;

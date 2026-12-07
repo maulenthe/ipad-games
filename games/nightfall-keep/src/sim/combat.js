@@ -8,6 +8,7 @@ import { synergyBonus } from './synergies.js';
 import { morning } from './day.js';
 import { castleArrowDamage, councilManaCap, councilManaRate, hasDecree, trapCooldownFactor } from './council.js';
 import { stepTroops, damageTroop, troopNear } from './troops.js';
+import { goesAround } from './detour.js';
 
 const isAlive = (b) => b && !b.ruined;
 const LIM = CONFIG.limits;
@@ -43,11 +44,24 @@ function spawnEnemy(state, entry) {
   state.enemies.push(e);
 }
 
-function placeEnemy(e, path) {
-  const p = pointOnPath(path, e.d, tmp);
+function placeEnemy(e, path, d = e.d) {
+  const p = pointOnPath(path, d, tmp);
   e.ux = p.ux; e.uy = p.uy;
   e.x = p.x - p.uy * e.off;
   e.y = p.y + p.ux * e.off;
+}
+
+/** Walk along the way around a wall; back on the road behind it, the enemy goes on as usual. */
+function walkAround(e, def, path, dt) {
+  const wall = path.walls.find(w => w.slot === e.way.slot);
+  e.way.t += def.speed * dt;
+  if (!wall?.detour || e.way.t >= wall.detour.length) {
+    if (wall) e.d = Math.max(e.d, wall.d + CONFIG.walls.gap);
+    e.way = null;
+    placeEnemy(e, path);
+    return;
+  }
+  placeEnemy(e, wall.detour, e.way.t);
 }
 
 function targetValid(state, t) {
@@ -59,7 +73,7 @@ function targetValid(state, t) {
 
 function findTarget(state, e, def, path) {
   const wall = def.flying ? null : wallAhead(state, path, e.d);
-  if (wall && e.d >= wall.d - def.reach - 1) return { kind: 'slot', id: wall.slot };
+  if (wall && !goesAround(wall, def) && e.d >= wall.d - def.reach - 1) return { kind: 'slot', id: wall.slot };
   const troop = def.flying ? null : troopNear(state, e, def.reach);
   if (troop) return { kind: 'troop', id: troop.id };
   const aggro = def.aggroRadius > 0 ? def.aggroRadius + CONFIG.map.slotRadius : 0;
@@ -117,6 +131,7 @@ function stepEnemies(state, dt) {
     const path = state.paths[e.pathId];
     if (def.support) healAlly(state, e, def.support, dt);
     if (e.hit > 0) e.hit -= dt;
+    if (e.way) { walkAround(e, def, path, dt - slowed * (e.slow ?? 0)); continue; }
     if (!targetValid(state, e.target)) e.target = findTarget(state, e, def, path);
 
     if (e.target) {
@@ -168,7 +183,14 @@ function stepEnemies(state, dt) {
     // Walk on; a standing palisade stops the enemy right in front of it.
     let nd = e.d + def.speed * (dt - slowed * (e.slow ?? 0));
     const wall = def.flying ? null : wallAhead(state, path, e.d);
-    if (wall) nd = Math.min(nd, wall.d - def.reach);
+    if (wall && goesAround(wall, def) && e.d >= wall.d - CONFIG.walls.gap - 0.5) {
+      // At the wall: leave the road and walk around its end.
+      e.way = { slot: wall.slot, t: 0 };
+      e.target = null;
+      state.nightReport.detours = (state.nightReport.detours ?? 0) + 1;
+      continue;
+    }
+    if (wall) nd = Math.min(nd, wall.d - (goesAround(wall, def) ? CONFIG.walls.gap : def.reach));
     e.d = Math.max(e.d, Math.min(nd, path.length - CONFIG.map.castle.radius - def.reach));
     e.cd = Math.min(e.cd, def.interval * 0.5); // first blow comes quickly after arriving
     placeEnemy(e, path);

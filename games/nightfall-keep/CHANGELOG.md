@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.44.0 · 2026-12-08 · Gegner gehen um Mauern herum
+
+- Gegner zu Fuß suchen einen Weg um deine Mauer. Ist der Umweg kurz, gehen sie außen herum. Ist er lang, schlagen sie die Mauer ein.
+- Jeder Gegner hat eigene Geduld: Wölfe laufen weite Umwege, Plünderer kurze, Oger und Rammböcke gehen nie herum.
+- Wald, Felsen, Berge, der Bach und andere Mauern sperren den Umweg. Ziehe die Mauer von Wald bis Felsen, dann gibt es keinen Weg herum.
+- Eine einzelne Palisade ist schnell umgangen. Ein langer Mauerzug hält. Ein Mauerzug kostet jetzt nach seiner Länge.
+- Vor dem Bauen und am Tag siehst du den Umweg als rote Spur mit „↷ Umweg +N“. Das Bau-Panel sagt, wer herumgeht oder dass es keinen Weg herum gibt.
+- Die Morgenbilanz zählt, wie viele Gegner um deine Mauern herumgelaufen sind.
+
 ## v0.43.0 · 2026-12-07 · Der Bergfried wächst, das Dorf lebt
 
 - Der Bergfried wächst sichtbar in vier Stufen: Holzturm, Steinturm, Steinburg, Festung. Jede Stufe ist deutlich größer, hat einen breiteren Hof und nachts mehr Fackeln.

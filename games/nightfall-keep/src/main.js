@@ -16,7 +16,7 @@ import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
 import { siteBonus, terrainOf } from './sim/terrain.js';
-import { planWallLine } from './sim/wall-line.js';
+import { planWallLine, wallEffect } from './sim/wall-line.js';
 import { placementLinks } from './sim/synergies.js';
 import { nightLabel, registerResult } from './sim/campaign.js';
 import { waveDef } from './sim/waves.js';
@@ -284,6 +284,9 @@ function previewPlacement(x, y) {
   placement.blocked = check.reason ? { x: w.x, y: w.y, reason: check.reason } : null;
   placement.ground = siteBonus(terrainOf(state), placement.type, w.x, w.y);
   placement.links = check.site ? placementLinks(state, placement.type, check.site, placement.slotId) : [];
+  // A road defence shows before building whether enemies can walk around it.
+  const blocksRoad = check.site?.kind === 'wall' && CONFIG.buildings[placement.type].blocksRoad !== false;
+  placement.detours = blocksRoad && placement.slotId === null ? wallEffect(state, [check.site]) : null;
   ui.openPlacement(state, placement);
 }
 
@@ -298,6 +301,7 @@ attachInput(canvas, {
     const line = planWallLine(state, placement.lineStart, screenToWorld(cam, x, y));
     placement.wallLine = line.reason ? null : line;
     placement.preview = line.sites?.[0] ?? null;
+    placement.detours = line.detours ?? null;
     placement.links = [];
     ui.openPlacement(state, placement);
   },
@@ -306,6 +310,7 @@ attachInput(canvas, {
     const line = planWallLine(state, placement.lineStart, screenToWorld(cam, x, y));
     placement.wallLine = line.reason ? null : line;
     placement.preview = line.sites?.[0] ?? null;
+    placement.detours = line.detours ?? null;
     placement.links = [];
     delete placement.lineStart;
     if (line.reason) ui.showToast(line.reason);
@@ -455,7 +460,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Debug/smoke hook (used by scripts/smoke.mjs). Keep side-effect free for players.
-window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot };
+window.__game = { get state() { return state; }, dispatch, cam, step, selectSlot,
+  start(campaign, seed = 1) { started = true; ui.closeModal(); setState(createState(seed, 'normal', campaign)); } };
 
 // Smoke run: a small village survives night one; then the council (compact iPad) or a night with troops (large iPad).
 window.__smoke = () => {

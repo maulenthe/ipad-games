@@ -10,6 +10,7 @@ import { synergyBonus } from './sim/synergies.js';
 import { siteExists, siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { castleArrowDamage, councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
 import { councilForecast } from './sim/council-forecast.js';
+import { walkersAround } from './sim/detour.js';
 import { buildCostOf, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, upgradeOptions } from './sim/rules.js';
 
 const councilIcons = {
@@ -300,6 +301,7 @@ export function createUI(root, handlers) {
       ['Verlorene Gebäude', report.buildingsLost],
       ['Verlorene Truppen', report.troopsLost],
       ['Ruinen im Dorf', report.ruins],
+      ['Um deine Mauern herumgelaufen', report.walkedAround],
       ['Feuerfallen ausgelöst', report.trapTriggers],
       ['Treffer durch Feuerfallen', report.trapHits],
       ['Durch Feuerfallen besiegt', report.trapKills],
@@ -326,6 +328,8 @@ export function createUI(root, handlers) {
         ...rows.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, fmt(value))]))] : []),
       reportDamage(report),
       ...(report.trapsPrepared && !report.trapTriggers ? [el('p', { class: 'muted' }, 'Keine Feuerfalle ausgelöst.')] : []),
+      ...(report.walkedAround ? [el('p', { class: 'muted' },
+        '↷ Gegner fanden einen Weg um deine Mauern. Ziehe sie länger oder bis an Wald, Felsen oder Bach.')] : []),
       ...(advice ? [el('p', { class: 'muted' }, advice)] : []),
     );
     openModalPanel(el('div', {
@@ -465,6 +469,18 @@ export function createUI(root, handlers) {
       buildingCard(state, type, () => handlers.onPickBuilding(type))));
   }
 
+  /** One line per road: can enemies walk around this wall, and who would? */
+  function detourLines(state, detours) {
+    return (detours ?? []).map(({ pathId, detour }) => {
+      const road = detours.length > 1 ? state.paths[pathId].name + ': ' : '';
+      if (!detour) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + 'Kein Weg herum. Gegner müssen die Mauer brechen.');
+      const names = walkersAround(state, pathId, detour).map(type => CONFIG.enemies[type].name);
+      if (!names.length) return el('p', { class: 'opt-stat ground-on' }, '✓ ' + road + 'Der Weg herum ist zu weit (+' + detour.extra + '). Gegner brechen die Mauer.');
+      return el('p', { class: 'opt-blocked' }, '↷ ' + road + names.join(', ') + ' gehen herum (+' + detour.extra
+        + '). Ziehe die Mauer länger oder bis an Wald, Felsen oder Bach.');
+    });
+  }
+
   function openPlacement(state, placement) {
     const { type, slotId, preview, wallLine, links = [] } = placement;
     const def = CONFIG.buildings[type];
@@ -484,6 +500,7 @@ export function createUI(root, handlers) {
       el('p', {}, wallLine ? 'Prüfe den Mauerzug. Ziehe neu, um ihn zu ändern.'
         : preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
       ...(placement.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + placement.blocked.reason)] : []),
+      ...(preview ? detourLines(state, placement.detours) : []),
       ...(groundLine ? [groundLine] : []),
       el('p', { class: 'opt-desc' }, def.desc),
       el('p', { class: 'opt-stat' }, statLine(state, type)),
@@ -509,7 +526,10 @@ export function createUI(root, handlers) {
           el('b', { class: 'opt-name' }, `${def.name} · Stufe ${b.level}${b.ruined ? ' (Ruine)' : ''}`)),
         el('div', { class: 'opt-desc' }, def.desc),
         el('div', { class: 'opt-stat' }, statLine(state, b.type, b.level, b.path)),
-        ...(supported ? [el('div', { class: 'opt-desc' }, synergyText(rule) + ' durch ' + CONFIG.buildings[rule.neighbor].name)] : [])));
+        ...(supported ? [el('div', { class: 'opt-desc' }, synergyText(rule) + ' durch ' + CONFIG.buildings[rule.neighbor].name)] : []),
+        ...(slot.kind === 'wall' && !b.ruined && CONFIG.buildings[b.type].blocksRoad !== false
+          ? detourLines(state, state.paths.flatMap(p => p.walls.filter(w => w.slot === slot.id).map(w => ({ pathId: p.id, detour: w.detour }))))
+          : [])));
       if (b.ruined) {
         const cost = rebuildCostOf(state, b.type, b.level, b.path);
         body.push(el('button', { class: `btn option${state.gold >= cost ? '' : ' poor'}`, onclick: () => handlers.onRebuild(slot.id) },

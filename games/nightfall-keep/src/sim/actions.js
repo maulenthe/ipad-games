@@ -50,12 +50,15 @@ export function applyAction(state, action) {
       const plan = planWallLine(state, action.start, action.end);
       if (plan.reason) return fail(plan.reason);
       const ids = [];
+      state.gold += plan.sites.length * buildCostOf(state, 'palisade'); // each part is paid below; the line costs plan.cost
       for (const site of plan.sites) {
         const result = applyAction(state, { type: 'place', building: 'palisade', x: site.x, y: site.y });
         if (!result.ok) return result;
         ids.push(result.slot);
       }
       for (const id of ids) state.slots[id].wallLine = { start: plan.start, end: plan.end, parts: ids };
+      state.gold -= plan.cost;
+      state.paths = roads(state);
       return { ok: true, slot: ids[0], slots: ids };
     }
     case 'place': {

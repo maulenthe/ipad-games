@@ -1,8 +1,12 @@
 // Map geometry: the roads of a map as polylines to the keep. Pure functions, no DOM.
 import { CONFIG } from '../config.js';
+import { findDetour, wallSegments } from './detour.js';
 
-/** Roads of the map: one polyline per road, from outside to the keep, with the road defences on it. */
-export function buildPaths(terrain, slots) {
+/** Roads of the map: one polyline per road, from outside to the keep, with the road defences on it.
+ * Each defence knows the way around it (`detour`, null if there is none); `only` limits that search to some slots. */
+export function buildPaths(terrain, slots, only = null) {
+  const segments = wallSegments(slots);
+  const gap = CONFIG.walls.gap;
   return terrain.roads.map((road, id) => {
     const pts = road.pts.map(([x, y]) => ({ x, y }));
     const cum = [0];
@@ -13,7 +17,14 @@ export function buildPaths(terrain, slots) {
       if (slot.kind === 'wall' && slot.pathId === id && slot.building) walls.push({ slot: slot.id, d: slot.d });
     }
     walls.sort((a, b) => a.d - b.d);
-    return { id, name: road.name, pts, cum, length, walls, entryD: length - CONFIG.map.entryDistance };
+    const path = { id, name: road.name, pts, cum, length, walls, entryD: length - CONFIG.map.entryDistance };
+    for (const wall of walls) {
+      if (only && !only.includes(wall.slot)) { wall.detour = null; continue; }
+      const from = pointOnPath(path, wall.d - gap, { x: 0, y: 0, ux: 0, uy: 0 });
+      const to = pointOnPath(path, wall.d + gap, { x: 0, y: 0, ux: 0, uy: 0 });
+      wall.detour = findDetour(terrain, segments, { x: from.x, y: from.y }, { x: to.x, y: to.y });
+    }
+    return path;
   });
 }
 
