@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.220.0 – 2026-12-07 · Die Läufer sind Aufzieh-Automaten
+- **Neuer Läufer (ART M1):** Der häufigste Gegner ist kein roter Fleck mehr. Er hat ein dunkles Gesicht, ein Messing-Auge und oben einen Aufziehschlüssel aus Messing, der sich dreht – jeder Automat in seinem eigenen Takt. Rot bleibt nur als Rand. Eine Kolonne von 20 Läufern zeigt rund zwei Drittel weniger rote Fläche und liest sich als Uhrwerk, nicht als Perlenkette.
+- **Schildträger passt dazu:** Sein Körper ist derselbe Automat, die gebogene Platte vorn bleibt.
+
 ## v0.219.2 – 2026-12-07 · Hauptmenü und Kampagne aufgeräumt
 - **Hauptmenü nach einer Partie:** „Letzte Partie“ ist kein großer Knopf mehr. Eine kleine Zeile unter „Nächste Karte“ nennt das Ergebnis („Letzte Partie · Niederlage · Hafenfestung · Welle 3/15 ›“). Tippen öffnet sie wie bisher.
 - **Feedback an einer Stelle:** Der Knopf steht im Hauptmenü und im Menü ☰, nicht noch einmal in den Einstellungen.

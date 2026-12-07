@@ -262,11 +262,13 @@ export const THEME = {
     gasFlame: '#bfe3f5', // gas well flare (chain F)
   },
   enemies: {
-    runner: { body: '#d9604c', core: '#f2a08f' },
+    // ART M1 (Art 07.12.): the runner is a wind-up automaton – dark face, brass eye and a turning brass key,
+    // red only as the rim (a column of 20 runners was the biggest red area on the map).
+    runner: { body: '#d9604c', core: '#f2a08f', face: '#7a2f27', eye: '#e3b55f', key: '#c99a46' },
     swarm: { body: '#e0a03c', core: '#f6d08a', wing: 'rgba(241,237,228,0.45)' },
     beetle: { body: '#a8604f', core: '#5f3229', plate: '#d9a08f' },
     flyer: { body: '#c9a35a', core: '#6b5428', wing: 'rgba(241,237,228,0.55)' },
-    shield: { body: '#b45f6e', core: '#f2b8c0' },
+    shield: { body: '#b45f6e', core: '#f2b8c0', face: '#6d2b37', eye: '#e3b55f', key: '#c99a46' },
     healer: { body: '#d8d2c4', core: '#7fbf9a' },
     colossus: { body: '#8c4a3c', core: '#f2a08f', plate: '#c9cdd2' },
     leviathan: { body: '#4f5560', core: '#e5604f', plate: '#d4a24c' },

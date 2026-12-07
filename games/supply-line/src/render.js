@@ -1027,6 +1027,46 @@ function drawBossBody(ctx, type, x, y, r, phase, shadow) {
  * Enemy silhouette centred at (x, y) with radius r (also used for wave-preview icons).
  * shadow false: air enemies without their ground shadow (a falling flyer draws its shadow on the ground itself).
  */
+/**
+ * ART M1 (Art 07.12.): body of the runner and of the shield bearer as a wind-up automaton – a dark face disc with a
+ * red rim (red was the biggest area on the map), a brass eye and a brass key on top that turns with `phase`
+ * (CONFIG.anim.windup). Pure drawing, no state.
+ */
+export function windupBody(ctx, c, x, y, r, phase = 0) {
+  const W = CONFIG.anim.windup;
+  // key first: it stands behind the head
+  if (r >= W.minKeyPx && c.key) {
+    const a = phase * W.keyTurns * TAU;
+    const kr = r * W.keyR;
+    const kw = Math.max(1, r * W.keyW);
+    const ky = y + r * W.keyDy;
+    ctx.save();
+    ctx.strokeStyle = c.key;
+    ctx.lineWidth = kw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 0.75); ctx.lineTo(x, ky); // the shaft into the head
+    // two wings of the key, turning (seen from the front they only grow narrower)
+    const cos = Math.cos(a);
+    for (const k of [1, -1]) {
+      ctx.moveTo(x, ky);
+      ctx.lineTo(x + k * kr * cos, ky - kr * 0.5);
+      ctx.lineTo(x + k * kr * cos, ky + kr * 0.5);
+      ctx.lineTo(x, ky);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.strokeStyle = THEME.outline;
+  ctx.lineWidth = Math.max(1.5, r * 0.15);
+  ctx.fillStyle = c.body;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = c.face;
+  ctx.beginPath(); ctx.arc(x, y, r * (1 - W.rim), 0, TAU); ctx.fill();
+  ctx.fillStyle = c.eye;
+  ctx.beginPath(); ctx.arc(x, y + r * W.eyeDy, r * W.eye, 0, TAU); ctx.fill();
+}
+
 export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow = true) {
   const c = THEME.enemies[type];
   ctx.strokeStyle = THEME.outline;
@@ -1187,11 +1227,8 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
     ctx.fillRect(x - r * 0.14, y - r * 0.55, r * 0.28, r * 1.1);
     ctx.fillRect(x - r * 0.55, y - r * 0.14, r * 1.1, r * 0.28);
   } else if (type === 'shield') {
-    // shield bearer: runner body carrying a curved plate in front
-    ctx.fillStyle = c.body;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = c.core;
-    ctx.beginPath(); ctx.arc(x, y - r * 0.1, r * 0.36, 0, TAU); ctx.fill();
+    // shield bearer: wind-up body (ART M1) carrying a curved plate in front
+    windupBody(ctx, c, x, y, r, phase);
     ctx.strokeStyle = THEME.shieldRing;
     ctx.lineWidth = Math.max(2, r * 0.25);
     ctx.beginPath(); ctx.arc(x, y, r * 1.25, -0.9, 0.9); ctx.stroke();
@@ -1229,12 +1266,7 @@ export function drawEnemyShape(ctx, type, x, y, r, phase = 0, flash = 0, shadow 
     ctx.moveTo(x + r * 0.35, y + r * 0.6); ctx.lineTo(x + r * 0.35 - step, y + r * 1.15);
     ctx.stroke();
     ctx.lineCap = 'butt';
-    ctx.strokeStyle = THEME.outline;
-    ctx.lineWidth = Math.max(1.5, r * 0.15);
-    ctx.fillStyle = c.body;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = c.core;
-    ctx.beginPath(); ctx.arc(x, y - r * 0.1, r * 0.38, 0, TAU); ctx.fill();
+    windupBody(ctx, c, x, y, r, phase);
   }
   if (flash > 0) {
     ctx.save();

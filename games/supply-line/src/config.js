@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.219.2',
+  version: '0.220.0',
 };
 
 export const CONFIG = {
@@ -39,6 +39,10 @@ export const CONFIG = {
     // turns once in `beamPeriod` s.
     biome: { surfPeriod: 4, surfShift: 0.08, waveLife: 3, waveMax: 12, beamPeriod: 10 },
     slopeFlash: { seconds: 1.6, alpha: 0.35 }, // short highlight when the slope lesson opens
+    // ART M1 (Art 07.12.): the runner (and the body of the shield bearer) as a wind-up automaton. rim = width of the
+    // red ring (× r), face = dark disc, eye = brass eye, key = the brass key on top (turns `keyTurns` per second,
+    // its phase per enemy). minKeyPx: below this drawing radius the key is left out (icons in lists, where the body is a dot).
+    windup: { rim: 0.2, face: 0.8, eye: 0.3, eyeDy: -0.12, keyR: 0.3, keyDy: -1.1, keyW: 0.1, keyTurns: 0.45, minKeyPx: 7 },
     bootFadeMs: 400, // boot screen fade-out (index.html, 300 ms transition + margin)
     buildGrow: 0.25, // building grows from 0.85 to 1
     depotFlare: 2, // ART I3: a carrier leaves or passes a depot – its lamp glow stays brighter this long (s)
