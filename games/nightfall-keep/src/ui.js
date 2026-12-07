@@ -9,6 +9,7 @@ import { castleProjectLevel, lastNight } from './sim/campaign.js';
 import { endlessPressure, waveTotal } from './sim/waves.js';
 import { buildOptions, conquestBenefits, conquestInfo, conquestNight } from './sim/actions.js';
 import { synergyBonus } from './sim/synergies.js';
+import { siteNeed, siteRule, terrainOf } from './sim/terrain.js';
 import { councilReason, hasDecree, trapCooldownFactor } from './sim/council.js';
 import { councilForecast } from './sim/council-forecast.js';
 import { buildCostOf, buildRequirement, rebuildCostOf, refitCostOf, maxHpOf, buildingDef, isFrontier, upgradeOptions } from './sim/rules.js';
@@ -522,7 +523,8 @@ export function createUI(root, handlers) {
   }
 
   function openConstruction(state) {
-    const options = Object.entries(CONFIG.buildings).filter(([, def]) => def.slot !== 'feature');
+    // Terrain maps: lumber camp and mason stand freely at the forest or the rocks.
+    const options = Object.entries(CONFIG.buildings).filter(([type, def]) => def.slot !== 'feature' || (terrainOf(state) && siteNeed(type)));
     buildSheet('Gebäude wählen', ...options.map(([type]) =>
       buildingCard(state, type, () => handlers.onPickBuilding(type))));
   }
@@ -533,10 +535,20 @@ export function createUI(root, handlers) {
     const base = buildCostOf(state,type);
     const cost = wallLine?.cost ?? (slotId === null ? base : Math.ceil(base * CONFIG.placement.moveFactor));
     const synergy = state.campaign === 'classic' ? null : CONFIG.synergies.bonuses[type];
-    const instruction = def.slot === 'wall' ? 'Ziehe eine Mauer über Straßen oder tippe auf eine Straße.' : 'Tippe auf einen freien Ort in deinem Reich.';
+    const terrain = terrainOf(state);
+    const instruction = def.slot === 'wall' ? 'Ziehe eine Mauer über Straßen oder tippe auf eine Straße.'
+      : terrain ? 'Tippe auf freien Boden im Dorf. Grün heißt frei, Rot heißt blockiert.' : 'Tippe auf einen freien Ort in deinem Reich.';
+    const rule = terrain && def.slot !== 'wall' ? siteRule(type) : null;
+    const need = terrain ? siteNeed(type) : null;
+    const ground = placement.ground;
+    const groundLine = rule ? el('p', { class: 'opt-stat' + (ground?.active ? ' ground-on' : ' muted') },
+      (ground?.active ? '✓ ' + rule.label + ' hier: +' : rule.label + ': +') + rule.amount(terrain) + ' ' + rule.unit)
+      : need ? el('p', { class: 'opt-stat' }, 'Braucht einen Platz ' + need.label + '.') : null;
     buildSheet(def.name + (slotId === null ? ' bauen' : ' versetzen'),
       el('p', {}, wallLine ? 'Prüfe den Mauerzug. Ziehe neu, um ihn zu ändern.'
         : preview ? 'Prüfe die Vorschau. Tippe auf einen anderen Ort, um sie zu ändern.' : instruction),
+      ...(placement.blocked ? [el('p', { class: 'opt-blocked' }, '✕ ' + placement.blocked.reason)] : []),
+      ...(groundLine ? [groundLine] : []),
       el('p', { class: 'opt-desc' }, def.desc),
       el('p', { class: 'opt-stat' }, statLine(state, type)),
       ...(synergy ? [el('p', { class: 'opt-stat' }, 'Neben ' + CONFIG.buildings[synergy.neighbor].name

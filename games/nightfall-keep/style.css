@@ -171,6 +171,8 @@ textarea {
 .opt-name { font-size: 17px; font-weight: 700; }
 .opt-desc { font-size: 15px; font-weight: 400; }
 .opt-stat { font-size: 13px; font-weight: 500; color: var(--muted); }
+.opt-stat.ground-on { color: var(--safe); font-weight: 700; }
+.opt-blocked { color: var(--danger); font-weight: 700; font-size: 15px; }
 .opt-cost { font-size: 17px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
 .info { padding: 6px 2px; display: flex; flex-direction: column; gap: 4px; }
 

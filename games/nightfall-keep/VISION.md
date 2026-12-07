@@ -1,6 +1,27 @@
 # Nightfall Keep – Spezifikation
 
-> Richtung 2.0 gilt ab 2026-12-04. Der Stand vom 29.11. bleibt unten als Beschreibung der bisherigen Version erhalten.
+> **Richtung 3.0 gilt ab 2026-12-07** (Gesellschafter). Sie schlägt 2.0 und alle älteren Abschnitte, wo sie sich widersprechen (Sechseck-Regionen, feste Bauplätze). Tag-Nacht, Kronrat, Gegner und Truppen aus 2.0 bleiben.
+
+## Richtung 3.0: Vom Dorf zur Festung
+
+**Kern:** Du baust ein kleines Dorf frei in eine gewachsene Landschaft. Schritt für Schritt wird daraus eine Festung. Nachts greifen Gegner auf den Straßen an.
+
+1. **Freier Bau:** Es gibt keine Sechseck-Regionen und keine festen Bauplätze. Tippe auf freien Boden im Dorf. Die Vorschau zeigt den Grundriss: Grün heißt frei, Rot heißt blockiert, mit dem Grund. Dann bestätigen. Intern prüft die Logik Kreise (Grundriss, Abstand, Straße). Der Spieler sieht kein Raster.
+2. **Gelände mit Bedeutung:** Jede Karte hat Hügel, einen Bach oder Fluss, Wald, Felsen, Wiesen und Berge am Rand. Wasser, Felsen und Wald blockieren. Der Ort gibt einen Bonus, den die Vorschau vorher als Zahl zeigt:
+   - Bogen- und Magierturm auf einem Hügel: +45 Reichweite.
+   - Hof auf offener Wiese: +1 Nahrung (Felder sichtbar).
+   - Holzfäller nur am Waldrand, Steinmetz nur an den Felsen.
+3. **Das Dorf wächst sichtbar:** Wege entstehen von selbst zwischen Bergfried und Gebäuden und werden mit der Nutzung breiter. Dorfbewohner gehen am Tag auf den Wegen. Kamine rauchen, Höfe zeigen Felder mit Furchen, nachts leuchten Fenster. Der Bergfried wächst mit dem Steinmetz: Holzturm → Steinburg → Festung.
+4. **Die Mauer macht die Festung:** Ziehe Mauern frei. Holzpalisade → Steinmauer → verstärkte Mauer mit Ecktürmen. Tore halten Wege offen. Gegner gehen um Mauern herum oder greifen sie an. Vor der Nacht zeigt die Karte Angriffswege und die schwächste Stelle. (Stand v0.40: Die Mauer sperrt die Straße, wo sie sie kreuzt. Umgehen folgt.)
+5. **Bleibt:** Tag-Nacht, überspringbare Nacht, Morgenbilanz, Kronrat, Gegner, Truppen, Kampagne und Endlos.
+6. **Probe zuerst:** Graupass ist die Probe (5 Nächte, zwei Straßen, ein Bach mit Brücke). Erst nach dem Ja von Mauritz bekommen die übrigen Karten, Endlos und die Kampagne das neue System.
+7. **Keine fremden Namen:** Eigene Welt, eigene Namen.
+
+**Abgrenzung:** Kein Klon eines bekannten Tower-Defense-Spiels. Der Reiz ist das eigene Dorf: wo es steht, wie es wächst und wie man es schützt.
+
+---
+
+> Richtung 2.0 gilt seit 2026-12-04, soweit 3.0 nichts anderes sagt. Der Stand vom 29.11. bleibt unten als Beschreibung der bisherigen Version erhalten.
 
 ## Richtung 2.0: Burgbau und Belagerung
 

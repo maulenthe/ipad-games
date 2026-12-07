@@ -1,5 +1,16 @@
 # Nightfall Keep – Gestaltung (Art Direction)
 
+## NK 3.0: Gewachsene Landschaft (ab 07.12., gilt vor allem anderen)
+
+Bilderbuch-Stil bleibt, aber liebevoller: Das Gelände ist gemalt, nicht gekachelt. Keine Sechseck-Ränder, keine Bauplatz-Scheiben.
+- **Gelände** (`src/landscape.js`, Farben in `THEME.landscape` als Paar Tag/Nacht): Wiese mit hellen und dunklen Flecken, Blumen und Grasbüscheln; Hügel als Kuppel mit Licht oben links und Schatten unten rechts; Bach mit Uferstreifen, hellem Mittelstrich und langsam ziehenden Glanzstrichen; Wald als Gruppen aus Laubbäumen und Tannen, hinten nach vorn gezeichnet; Felsen als Gruppen runder Brocken; Berge mit Schneekappen am Kartenrand.
+- **Straßen** sind weiche Erdwege mit hellem Mittelstreifen. Kreuzt eine Straße den Bach, liegt dort eine Holzbrücke.
+- **Dorf:** Wege vom Bergfried zu jedem Gebäude, breiter bei mehr Nutzung. Höfe zeigen drei Felder mit Furchen (Mitte grün). Kamine von Haus, Hof und Kaserne rauchen. Am Tag gehen kleine Dorfbewohner auf den Wegen.
+- **Mauer:** Ein Mauerzug ist eine Doppelreihe Pfähle in Draufsicht (dunkle Seite, helle Schnittfläche) mit Schatten. Nachts brennen Fackeln an beiden Enden.
+- **Bauvorschau:** Grundriss als Ellipse, grün `#5aa35f` frei, rot `#d9574b` mit ✕ blockiert. Der Dorfrand ist ein gestrichelter heller Kreis, nur während des Bauens. Ein aktiver Ortsbonus steht als Abzeichen über der Vorschau („✓ Hügel +45 Reichweite“).
+- **Bergfried:** `keep-wood.png` (Holzturm mit Palisadenring) für das junge Dorf, danach die Burgbilder Stufe 2 und 3. Ohne Bild bleibt die Steinburg.
+- **Lesbarkeit geht vor:** Gegner, Angriffswege und Mauerschaden bleiben über dem Gelände klar.
+
 **Leitbild für v1.0: Bilderbuch-Märchen.** Nutze weiche, verspielte Formen in kräftigen Farben.
 Am Tag bleibt das Reich einladend. Nachts zeigen warmes Licht und klare Silhouetten, wo gekämpft wird.
 Das Hauptmenü zeigt den aktuellen Spielstand vor der Karte. Die Illustration zeigt eine Insel mit Burg, Turm, Häusern und Palisade. Die Illustration erhält ihre Proportionen. Hinter der Insel bleiben Mond und Sterne sichtbar.

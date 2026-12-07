@@ -16,6 +16,7 @@ import { createUI, fmt } from './ui.js';
 import { applyCssTheme } from './theme.js';
 
 import { inspectSite } from './sim/placement.js';
+import { siteBonus, terrainOf } from './sim/terrain.js';
 import { planWallLine } from './sim/wall-line.js';
 import { placementLinks } from './sim/synergies.js';
 import { nightLabel, registerResult } from './sim/campaign.js';
@@ -322,8 +323,12 @@ function previewPlacement(x, y, notify = false) {
   const w = screenToWorld(cam, x, y);
   const check = inspectSite(state, placement.type, w.x, w.y, placement.slotId);
   placement.preview = check.site ?? null;
+  // Terrain maps: a red footprint shows where and why the ground is blocked.
+  const terrain = terrainOf(state);
+  placement.blocked = terrain && check.reason ? { x: w.x, y: w.y, reason: check.reason } : null;
+  placement.ground = terrain ? siteBonus(terrain, placement.type, w.x, w.y) : null;
   placement.links = check.site ? placementLinks(state, placement.type, check.site, placement.slotId) : [];
-  if (notify && check.reason) ui.showToast(check.reason);
+  if (notify && check.reason && !terrain) ui.showToast(check.reason);
   ui.openPlacement(state, placement);
 }
 
@@ -367,7 +372,8 @@ attachInput(canvas, {
       return;
     }
     if (s) { selectSlot(s.id !== selectedSlot ? s.id : null); return; }
-    const g = regionAt(state.regions, w.x, w.y);
+    const terrain = terrainOf(state);
+    const g = terrain ? (Math.hypot(w.x, w.y) <= terrain.buildRadius ? state.regions[0] : null) : regionAt(state.regions, w.x, w.y);
     if (g && !g.owned && g.id !== selectedRegion) {
       const guideHandoff = currentGuide()?.event === 'inspect' && target()?.id === g.id;
       if (guideHandoff) progress('inspect');

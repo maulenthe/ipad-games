@@ -48,8 +48,20 @@ function unit(ax, ay, bx, by) {
   return { x: nz(dx / l), y: nz(dy / l) };
 }
 
+function linkParents(regions) {
+  const byQR = new Map(regions.map((g) => [`${g.q},${g.r}`, g]));
+  for (const g of regions) {
+    if (g.ring === 0) continue;
+    // Parent: first neighbour one ring further in (DIRS order -> deterministic).
+    for (const [dq, dr] of DIRS) {
+      const n = byQR.get(`${g.q + dq},${g.r + dr}`);
+      if (n && n.ring === g.ring - 1) { g.parent = n.id; break; }
+    }
+  }
+}
+
 /** Builds regions and slots from config. Plain data (serialisable). */
-export function buildMap(layout = {}) {
+export function buildMap(layout = {}, terrain = null) {
   const m = CONFIG.map;
   const regions = [];
   for (let k = 0; k <= m.rings; k++) {
@@ -62,15 +74,13 @@ export function buildMap(layout = {}) {
         q, r, ring: k, x: c.x, y: c.y, owned: k === 0, parent: -1 });
     });
   }
-  const byQR = new Map(regions.map((g) => [`${g.q},${g.r}`, g]));
-  for (const g of regions) {
-    if (g.ring === 0) continue;
-    // Parent: first neighbour one ring further in (DIRS order -> deterministic).
-    for (const [dq, dr] of DIRS) {
-      const n = byQR.get(`${g.q + dq},${g.r + dr}`);
-      if (n && n.ring === g.ring - 1) { g.parent = n.id; break; }
-    }
+  if (terrain) {
+    // Terrain maps: no slots at all, the player builds freely. Only the listed roads stay open.
+    for (const g of regions) if (g.ring > 0 && !terrain.roads.includes(g.key)) g.closed = true;
+    linkParents(regions);
+    return { regions, slots: [] };
   }
+  linkParents(regions);
 
   const slots = [];
   const heart = regions[0];
@@ -116,7 +126,7 @@ export function buildMap(layout = {}) {
 export function buildPaths(regions, slots) {
   const m = CONFIG.map;
   const paths = [];
-  const frontier = regions.filter((region) => !region.owned && region.parent >= 0 && regions[region.parent].owned);
+  const frontier = regions.filter((region) => !region.owned && !region.closed && region.parent >= 0 && regions[region.parent].owned);
   // Once every region is held, attackers still arrive from outside the empire.
   const sources = frontier.length ? frontier : regions.filter((region) => region.ring === m.rings);
   for (const src of sources) {

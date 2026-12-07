@@ -5,7 +5,9 @@ import { conqueredCount } from './rules.js';
 
 /** Waves definition of night n (1-based). Nights past the table reuse the last entry. */
 export function waveDef(n, campaign = 'classic') {
-  if (CONFIG.campaigns[campaign]?.wave) return CONFIG.campaigns[campaign].wave;
+  const profile = CONFIG.campaigns[campaign];
+  if (profile?.waves) return profile.waves[Math.min(n, profile.waves.length) - 1];
+  if (profile?.wave) return profile.wave;
   const list = CONFIG.nights.waves;
   const base = list[Math.min(n, list.length) - 1];
   const shield = CONFIG.nights.shieldbearers;

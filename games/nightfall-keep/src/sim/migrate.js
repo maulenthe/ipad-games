@@ -13,6 +13,19 @@ import { buildMap, buildPaths } from './map.js';
 const V13_FIRE_RAIN = Object.freeze({ radius: 75, damage: 40 });
 
 const STEPS = {
+  // NK 3.0: Graupass has no fixed slots. Buildings keep their world position as free sites.
+  19: (s) => {
+    if (s.campaign !== 'graupass') return s;
+    const { roads } = CONFIG.campaigns.graupass.terrain;
+    s.slots = s.slots.map((slot) => slot.building ? { ...slot, free: true }
+      : { id: slot.id, kind: 'build', regionId: 0, x: slot.x, y: slot.y, free: true, building: null });
+    for (const g of s.regions) if (g.ring > 0 && !roads.includes(g.key)) g.closed = true;
+    if (s.phase === 'day') {
+      s.paths = buildPaths(s.regions, s.slots);
+      s.wave = planNight(s, s.night);
+    }
+    return s;
+  },
   18: (s) => s, // Existing walls need no line metadata.
   17: (s) => ({ ...s, castleHistory: s.campaign === 'endless' && s.report?.castleMaxHp > 0
     ? [castleReportEntry(s.report)] : [] }),

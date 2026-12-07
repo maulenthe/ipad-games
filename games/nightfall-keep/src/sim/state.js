@@ -8,13 +8,13 @@ import { openNightReport } from './night-report.js';
 import { createCouncil } from './council.js';
 import { isShortCampaign } from './campaign.js';
 
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 20;
 
 export function createState(seed = Date.now(), difficulty = 'normal', campaign = 'classic') {
   if (!Object.hasOwn(CONFIG.difficulty, difficulty)) difficulty = 'normal';
   if (campaign !== 'classic' && !Object.hasOwn(CONFIG.campaigns, campaign)) campaign = 'short';
   const profile = CONFIG.campaigns[campaign];
-  const map = buildMap(profile?.layout);
+  const map = buildMap(profile?.layout, profile?.terrain);
   const state = {
     saveVersion: SAVE_VERSION,
     difficulty,

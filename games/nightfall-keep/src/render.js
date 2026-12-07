@@ -9,6 +9,8 @@ import { applyCamera } from './engine/camera.js';
 import { attackEntrance, hexCorners, pointOnPath, mapBounds } from './sim/map.js';
 import { castleProjectLevel } from './sim/campaign.js';
 import { treeDecor } from './tree-decor.js';
+import { terrainOf } from './sim/terrain.js';
+import { paintLandscape, drawVillageGround, drawVillageAir, drawWallLine, drawFootprint } from './landscape.js';
 
 const A = THEME.accent;
 const TAU = Math.PI * 2;
@@ -30,6 +32,7 @@ export function createRenderer(canvas) {
   const castleSprite = loadSprite('keep-castle');
   const campSprite = loadSprite('enemy-camp');
   const castleUpgrades = [null, null, loadSprite('keep-castle-2-v2'), loadSprite('keep-castle-3')];
+  const woodKeep = loadSprite('keep-wood'); // NK 3.0: a young village starts with a wooden keep
   const ctx = canvas.getContext('2d', { alpha: false });
   let dpr = 1;
   let blend = 0; // 0 = day palette, 1 = night palette
@@ -88,21 +91,10 @@ export function createRenderer(canvas) {
     c.setTransform(STATIC_SCALE, 0, 0, STATIC_SCALE, -statBounds.x * STATIC_SCALE, -statBounds.y * STATIC_SCALE);
     c.fillStyle = pal.bg;
     c.fillRect(statBounds.x, statBounds.y, statBounds.w, statBounds.h);
+    const terrain = terrainOf(state);
+    if (terrain) { paintLandscape(c, state, terrain, statBounds, t, pal); return; }
 
     for (const region of state.regions) paintMeadow(c, region, pal, t);
-    // Graupass: a rocky pass behind the road, entirely Canvas so it works offline.
-    if (state.campaign === 'graupass') {
-      const { cliffOffset, cliffWidth, cliffHeight, cliffColor, snowColor } = CONFIG.campaigns.graupass.scenery;
-      for (const side of [-1, 1]) {
-        const x = side * cliffOffset;
-        c.beginPath(); c.moveTo(x - cliffWidth, -cliffHeight / 2); c.lineTo(x, -cliffHeight * 1.4);
-        c.lineTo(x + cliffWidth, -cliffHeight / 2); c.closePath();
-        c.fillStyle = cliffColor; c.fill();
-        c.beginPath(); c.moveTo(x - cliffWidth * 0.38, -cliffHeight); c.lineTo(x, -cliffHeight * 1.4);
-        c.lineTo(x + cliffWidth * 0.38, -cliffHeight); c.closePath();
-        c.fillStyle = snowColor; c.fill();
-      }
-    }
     // Roads: the road tree (region -> parent) plus the stubs where enemies come from.
     c.lineCap = 'round';
     c.beginPath();
@@ -199,7 +191,7 @@ export function createRenderer(canvas) {
 
   function ensureStatic(state) {
     if (treesDirty) {
-      const next = treeDecor(state.regions, state.slots);
+      const next = terrainOf(state) ? [] : treeDecor(state.regions, state.slots);
       if (trees.length !== next.length || trees.some(({ x, y }, i) => x !== next[i].x || y !== next[i].y)) statKey = '';
       trees = next;
       treesDirty = false;
@@ -804,8 +796,8 @@ export function createRenderer(canvas) {
   function drawCastle(state) {
     const R = CONFIG.map.castle.radius;
     const flash = state.castle.hit > 0;
-    const rank = state.campaign === 'citadel' ? castleProjectLevel(state) : 0;
-    const upgraded = castleUpgrades[rank];
+    const rank = state.campaign === 'citadel' || terrainOf(state) ? castleProjectLevel(state) : 0;
+    const upgraded = castleUpgrades[rank] ?? (state.campaign !== 'citadel' && rank < 2 && terrainOf(state) ? woodKeep : null);
     const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     shadow(5, R * 0.9, R * 1.2, R * 0.35);
     const spriteY = -R * 0.38;
@@ -1141,13 +1133,15 @@ export function createRenderer(canvas) {
     drawClouds(now);
     drawNightRoads(state);
     drawLights(state);
+    const terrain = terrainOf(state);
+    if (terrain) drawVillageGround(ctx, state, terrain, now, blend);
     drawPreviewPaths(state);
     drawAttackCamps(state, now);
-    drawFrontierLabels(state, z, view.selectedRegion, hudEdge);
+    if (!terrain) drawFrontierLabels(state, z, view.selectedRegion, hudEdge);
     const sel = view.selectedSlot != null ? state.slots[view.selectedSlot] : null;
     if (sel) drawRange(state, sel);
     for (const s of state.slots) {
-      if (view.guiding || s.kind === 'feature' || sel === s) drawSlot(state, s, z, sel === s,
+      if (view.guiding || (s.kind === 'feature' && !s.free) || sel === s) drawSlot(state, s, z, sel === s,
         state.gold >= view.minCost[s.kind === 'feature' ? s.feature : s.kind], now);
     }
     // Draw each intact wall line once behind its defensive road sections.
@@ -1158,10 +1152,16 @@ export function createRenderer(canvas) {
       }) || line.parts.find(id => {
         const b = state.slots[id]?.building; return b && !b.ruined;
       }) !== s.id) continue;
-      ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y); ctx.lineTo(line.end.x, line.end.y);
-      ctx.strokeStyle = THEME.painted.groveDay; ctx.lineWidth = 9 / z; ctx.stroke();
+      drawWallLine(ctx, line, blend, glow);
     }
     for (const s of state.slots) drawBuilding(s, now);
+    if (terrain) drawVillageAir(ctx, state, now, blend);
+    const blocked = view.placement?.blocked;
+    if (terrain && view.placement && (blocked || view.placement.preview) && !view.placement.wallLine
+      && CONFIG.buildings[view.placement.type].slot !== 'wall') {
+      const at = blocked ?? view.placement.preview;
+      drawFootprint(ctx, terrain, at.x, at.y, !blocked, z);
+    }
     if (view.placement?.wallLine) {
       const line = view.placement.wallLine;
       ctx.beginPath(); ctx.moveTo(line.start.x, line.start.y); ctx.lineTo(line.end.x, line.end.y);
@@ -1173,7 +1173,10 @@ export function createRenderer(canvas) {
       const { type, links = [] } = view.placement;
       const baseRange = CONFIG.buildings[type].range ?? CONFIG.buildings[type].guardRange ?? CONFIG.buildings[type].blastRadius;
       const bonus = links.find(({ beneficiary, rule }) => beneficiary === type && rule.effect === 'range')?.rule.amount ?? 0;
-      const radius = baseRange ? baseRange + bonus : CONFIG.placement.spacing / 2;
+      const ground = view.placement.ground;
+      const lift = ground?.active && ground.effect === 'range' ? ground.amount : 0;
+      const radius = baseRange ? baseRange + bonus + lift : CONFIG.placement.spacing / 2;
+      if (ground?.active) drawBadge(x, y - 58, '✓ ' + ground.label + ' +' + ground.amount + ' ' + ground.unit, z, THEME.ui.text, THEME.ui.panel);
       ctx.strokeStyle = A.select;
       ctx.fillStyle = alpha(A.select, 0.14);
       ctx.lineWidth = 3 / z;

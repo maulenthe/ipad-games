@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { buildRequirement } from './rules.js';
+import { checkGround, terrainOf } from './terrain.js';
 
 const P = CONFIG.placement;
 const ROOT3 = Math.sqrt(3);
@@ -42,16 +43,23 @@ export function inspectSite(state, type, x, y, ignoreId = null) {
   const kind = CONFIG.buildings[type].slot;
   const requirement = buildRequirement(state, type);
   if (requirement) return { reason: requirement };
-  if (kind === 'feature') return { reason: 'Dieses Gebäude braucht sein Rohstofffeld.' };
+  const terrain = terrainOf(state);
+  if (kind === 'feature' && !terrain) return { reason: 'Dieses Gebäude braucht sein Rohstofffeld.' };
   const road = kind === 'wall' ? roadNear(state.regions, x, y) : null;
   if (kind === 'wall' && !road) return { reason: 'Tippe näher an eine Straße.' };
   const point = road ?? { x, y };
-  const region = regionWithRoom(state.regions, point.x, point.y);
-  if (!region?.owned) return { reason: 'Wähle einen Ort in deinem Reich mit Abstand zum Rand.' };
+  // Terrain maps: the village is one open area around the keep, the ground decides.
+  const ground = terrain && kind !== 'wall' ? checkGround(state, terrain, type, x, y) : {};
+  if (ground.reason) return { reason: ground.reason };
+  const region = terrain ? (Math.hypot(point.x, point.y) <= terrain.buildRadius ? state.regions[0] : null)
+    : regionWithRoom(state.regions, point.x, point.y);
+  if (!region?.owned) return { reason: terrain ? 'Baue näher am Dorf.' : 'Wähle einen Ort in deinem Reich mit Abstand zum Rand.' };
   if (Math.hypot(point.x, point.y) < CONFIG.map.castle.radius + P.castleMargin) return { reason: 'Halte Abstand zur Burg.' };
-  if (state.slots.some(s => s.id !== ignoreId && (s.building || s.kind === 'feature')
+  if (state.slots.some(s => s.id !== ignoreId && (s.building || (s.kind === 'feature' && !s.free))
       && Math.hypot(point.x - s.x, point.y - s.y) < P.spacing)) {
-    return { reason: 'Halte Abstand zu Gebäuden und Rohstofffeldern.' };
+    return { reason: 'Halte Abstand zu anderen Gebäuden.' };
   }
-  return { site: { ...point, kind, regionId: region.id, free: true } };
+  const site = { ...point, kind, regionId: region.id, free: true };
+  if (ground.feature) Object.assign(site, { kind: 'feature', feature: ground.feature });
+  return { site };
 }

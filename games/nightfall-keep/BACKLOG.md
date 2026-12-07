@@ -5,21 +5,23 @@ Eigene Ideen des Agenten nur unter „Ideen“ (der CEO priorisiert sie). Die Sp
 
 ## Jetzt
 
-### Richtung 2.0 – Reihenfolge ab 04.12.
+### NK 3.0 „Vom Dorf zur Festung“ – Reihenfolge ab 07.12.
 
-1. **NK-051 Graupass – spielbare Probe (v0.39.0):** Mauerzug mit Vorschau und Bestätigung, Tor und Turm; eine Nacht greift die Mauer an. Passiv fällt, drei Türme und Mauer halten. Mauritz prüft die Probe; die gemessene Nacht dauert nur 27–34 Sekunden, die geplanten 20–40 Minuten bleiben für die Kampagne offen.
-2. **NK-052 Verteidigung lesbar machen:** Angriffspfade und schwache Abschnitte vor der Nacht zeigen. Niederlage erklärt den wichtigsten Durchbruch und bietet direkten Neustart.
-3. **NK-053 Burg in Ringen:** Vorwerk, Hauptmauer und Bergfried mit Rückzug. Tore bleiben nutzbare Durchgänge; Brüche öffnen den nächsten Ring.
-4. **NK-054 Belagerungsgeräte:** Leitern, Rammen und Belagerungstürme mit sichtbarem Ziel und klarer Gegenmaßnahme. Truppdarstellung und Leistung messen.
-5. **NK-055 Ausbau und Burghof:** Holz, Stein und verstärkte Mauern, Türme und Gräben. Vor jedem Bau stehen Kosten und Wirkung; die Wirtschaft bleibt schlank.
-6. **NK-056 Kampagne und Szenarien:** Nach dem Spaß-Tor die übrigen neun Karten mit eigener Lage, Geschichte und drei Sternen bauen. Je Karte Bot- und Dauertest; Endlos erhalten.
+1. ~~**NK-060 Probe Graupass: Gelände und freier Bau (v0.40.0)**~~ – erledigt.
+2. **NK-061 Probe schärfen (bis zum Ja von Mauritz):** Mauer als echte Linie: Gegner gehen um Mauerenden herum oder greifen die Mauer an (Wegsuche auf feinem Raster, nur intern). Tore im Mauerzug. Vorschau zeigt vor der Nacht Angriffsweg und schwächste Stelle.
+3. **NK-062 Dorf-Gefühl:** Häuser drehen sich zum Weg, Zäune und Holzstapel, Fackeln an der Mauer, Bergfried-Stufen sichtbar (Holzturm → Steinburg → Festung). Bauen ohne Menü-Umweg (Bauleiste unten).
+4. **NK-063 Mauerstufen:** Holzpalisade → Steinmauer → verstärkte Mauer mit Ecktürmen, sichtbar und mit LP je Abschnitt.
+5. **NK-064 Nach dem Ja:** Kronland, Steinkrone und Endlos auf Gelände umstellen (je Karte eigenes Gelände, Bot-Test je Karte), Sechseck-Code entfernen, Migration alter Spielstände.
+6. **NK-065 Danach:** Offene QA-Befunde, die noch passen (Niederlage mit Rat und „Nochmal“, Kronrat-Symbole).
 
-### Übergabenotiz (2026-12-04)
+### Übergabenotiz (2026-12-07, v0.40.0)
 
-- **Richtung 2.0:** Zielbild und Reihenfolge sind beschrieben. Graupass mit einer Belagerungsnacht und ziehbarem Mauerzug vorbereitet; 3 Türme + Mauer halten, passiv fällt. Nacht 27–34 Sekunden: kurze Probe, keine fertige 20–40-Minuten-Karte. 153 NK-Tests und 1.393 Gesamttests grün; Spiel-Smoke beide Größen grün, Gesamt-Smoke rot wegen fehlendem `/favicon.ico` der Startseite.
-- **Stand v0.39.0.** Graupass ist eine kurze Ein-Nacht-Probe, keine vollständige Kampagnenkarte.
-- **Prüfung.** Neubau, Versetzen und Abriss aktualisieren die Baumgruppen. Mauerzüge und ältere Spielstände laden mit Spielstandversion 19.
-- **Frühere Freigabe.** Der iPad-Test der bisherigen Fassung steht in VISION.md unter Punkt 9. Für 2.0 hat die Graupass-Probe Vorrang.
+- **Probe 3.0 steht auf Graupass:** keine Bauplätze, keine Sechsecke. Gelände in `config.js` (`campaigns.graupass.terrain`), Regeln in `src/sim/terrain.js`, Bild in `src/landscape.js`.
+- Freier Bau über `place` (Kreise statt Raster). Ortsboni laufen über `synergyBonus` und `farmSupport`. Holzfäller und Steinmetz stehen frei am Wald oder Fels (Slot-Art `feature`, `free: true`).
+- Graupass: 5 Nächte, zwei Straßen (West, Ost über die Brücke). Bot-Test: passiv fällt bis Nacht 3, Dorf mit Mauer und Hügeltürmen hält (leicht und normal).
+- Spielstand v20: alte Graupass-Stände behalten Gebäude an derselben Weltposition. Die übrigen Karten sind unverändert.
+- Bild bestellt: `keep-wood` (Holz-Bergfried). Fehlt es, zeigt die Karte die Steinburg.
+- **Spaß-Tor:** Erst nach Ja von Mauritz/CEO die anderen Karten umbauen. Bis dahin NK-061 bis NK-063.
 
 ## Frühere Prüfpunkte
 
@@ -44,6 +46,7 @@ _(vom Agenten vorgeschlagen, noch nicht priorisiert)_
 
 ## Erledigt
 
+- NK-060 Probe 3.0 Graupass: Gelände, freier Bau, wachsendes Dorf – v0.40.0
 - NK-050 Zielbild und Reihenfolge für Burgbau und Belagerung – v0.38.2
 - NK-049 Freie Gebäudesilhouetten zwischen Baumgruppen – v0.38.1
 - NK-048 Angriffsvorschau bei Eroberung und Lager auf aktiven Straßen – v0.38.0

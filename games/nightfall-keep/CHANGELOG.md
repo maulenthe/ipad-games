@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.40.0 · 2026-12-07 · Probe 3.0: Vom Dorf zur Festung (Graupass)
+
+- Graupass ist eine gewachsene Landschaft: Hügel, ein Bach mit Holzbrücke, Wald, Felsen, Blumenwiesen und Berge am Rand. Keine Sechsecke, keine Bauplätze mehr.
+- Baue frei: Tippe auf freien Boden. Grün heißt frei, Rot zeigt den Grund (Bach, Wald, Felsen, Straße, zu weit vom Dorf).
+- Der Ort zählt: Ein Turm auf dem Hügel schießt 45 weiter, ein Hof auf offener Wiese versorgt einen Soldaten mehr, Holzfäller und Steinmetz stehen am Waldrand oder an den Felsen. Die Vorschau zeigt den Bonus vorher.
+- Dein Dorf lebt: Wege wachsen zu jedem Gebäude und werden breiter, Leute gehen darauf, Kamine rauchen, Höfe haben Felder.
+- Mauerzüge sind jetzt eine sichtbare Pfahlwand, nachts mit Fackeln.
+- Die Probe dauert fünf Nächte. Gegner kommen von Westen oder über die Brücke im Osten.
+
 ## v0.39.0 · 2026-12-04 · Graupass: erste Belagerung
 
 - Ziehe Mauerzüge über Straßen und bestätige die Kosten. Beschädigte Abschnitte können brechen.

@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { terrainBonus } from './terrain.js';
 
 const { distance, bonuses } = CONFIG.synergies;
 const limit = distance * distance;
@@ -20,9 +21,10 @@ function nearest(state, point, type, ignored) {
 
 export function synergyBonus(state, slot, effect) {
   if (state.campaign === 'classic') return 0;
+  const ground = terrainBonus(state, slot, effect);
   const rule = bonuses[slot.building?.type];
-  if (rule?.effect !== effect) return 0;
-  return nearest(state, slot, rule.neighbor, slot.id) ? rule.amount : 0;
+  if (rule?.effect !== effect) return ground;
+  return ground + (nearest(state, slot, rule.neighbor, slot.id) ? rule.amount : 0);
 }
 
 export function placementLinks(state, type, point, ignored = null) {

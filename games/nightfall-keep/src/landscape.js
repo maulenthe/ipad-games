@@ -1,0 +1,332 @@
+// NK 3.0 render-only landscape: grown terrain (static layer) and the living village (per frame).
+// Draws only, never changes state. Everything is derived from config and the slots.
+import { THEME, mix, alpha } from './theme.js';
+import { oval } from './drawing.js';
+import { groundAt, distToPolyline } from './sim/terrain.js';
+
+const TAU = Math.PI * 2;
+const L = THEME.landscape;
+const col = (key, t, a = 1) => mix(L[key][0], L[key][1], t, a);
+/** Stable pseudo-random number in [0, 1) for decoration (never game logic). */
+const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+
+/** Smooth curve through points [[x, y], ...] (quadratic through the midpoints). */
+function smoothPath(c, pts) {
+  c.beginPath();
+  c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i]; const [nx, ny] = pts[i + 1];
+    c.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+  }
+  const last = pts[pts.length - 1];
+  c.lineTo(last[0], last[1]);
+}
+
+function mountain(c, [x, y, r], t, i) {
+  oval(c, x + r * 0.15, y + r * 0.55, r * 1.05, r * 0.32, col('mountainShade', t, 0.35));
+  const peak = { x: x - r * 0.1 + rnd(i, 1) * r * 0.2, y: y - r * 0.85 };
+  c.fillStyle = col('mountain', t);
+  c.beginPath();
+  c.moveTo(x - r, y + r * 0.5);
+  c.quadraticCurveTo(x - r * 0.55, y - r * 0.2, peak.x, peak.y);
+  c.quadraticCurveTo(x + r * 0.5, y - r * 0.25, x + r, y + r * 0.5);
+  c.closePath(); c.fill();
+  c.fillStyle = col('mountainShade', t);
+  c.beginPath();
+  c.moveTo(peak.x, peak.y);
+  c.quadraticCurveTo(x + r * 0.5, y - r * 0.25, x + r, y + r * 0.5);
+  c.lineTo(x + r * 0.15, y + r * 0.5);
+  c.quadraticCurveTo(x + r * 0.2, y - r * 0.1, peak.x, peak.y);
+  c.fill();
+  c.fillStyle = col('snow', t);
+  c.beginPath();
+  c.moveTo(peak.x, peak.y);
+  c.lineTo(peak.x + r * 0.24, peak.y + r * 0.34);
+  c.lineTo(peak.x + r * 0.06, peak.y + r * 0.28);
+  c.lineTo(peak.x - r * 0.08, peak.y + r * 0.4);
+  c.lineTo(peak.x - r * 0.26, peak.y + r * 0.32);
+  c.closePath(); c.fill();
+}
+
+function hill(c, [x, y, r], t) {
+  oval(c, x + r * 0.1, y + r * 0.16, r * 1.02, r * 0.94, col('hillShade', t, 0.45));
+  const dome = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r);
+  dome.addColorStop(0, col('hillLight', t));
+  dome.addColorStop(0.55, col('meadowLight', t));
+  dome.addColorStop(1, col('meadowDark', t));
+  oval(c, x, y, r, r * 0.92, dome);
+  c.strokeStyle = col('hillShade', t, 0.28);
+  c.lineWidth = 3;
+  c.beginPath(); c.ellipse(x, y + r * 0.04, r * 0.96, r * 0.86, 0, 0.15 * Math.PI, 0.95 * Math.PI); c.stroke();
+}
+
+function boulder(c, x, y, s, t) {
+  oval(c, x + s * 0.25, y + s * 0.45, s * 1.05, s * 0.45, col('rockShade', t, 0.45));
+  oval(c, x, y, s, s * 0.78, col('rock', t), 0.2);
+  oval(c, x + s * 0.28, y + s * 0.22, s * 0.62, s * 0.42, col('rockShade', t, 0.55), 0.2);
+  oval(c, x - s * 0.3, y - s * 0.3, s * 0.42, s * 0.26, col('rockLight', t), -0.3);
+}
+
+function tree(c, x, y, s, t, pine) {
+  oval(c, x + s * 0.35, y + s * 0.55, s * 0.95, s * 0.38, col('hillShade', t, 0.5));
+  c.fillStyle = col('trunk', t);
+  c.fillRect(x - s * 0.1, y, s * 0.2, s * 0.55);
+  if (pine) {
+    c.fillStyle = col('pine', t);
+    for (let k = 0; k < 3; k++) {
+      const w = s * (0.85 - k * 0.2); const top = y - s * (0.6 + k * 0.55);
+      c.beginPath(); c.moveTo(x, top - s * 0.55); c.lineTo(x + w, top + s * 0.55); c.lineTo(x - w, top + s * 0.55); c.closePath(); c.fill();
+    }
+    c.fillStyle = col('leaf', t, 0.35);
+    c.beginPath(); c.moveTo(x, y - s * 2.25); c.lineTo(x - s * 0.5, y - s * 0.9); c.lineTo(x - s * 0.1, y - s * 1.1); c.closePath(); c.fill();
+    return;
+  }
+  oval(c, x, y - s * 0.45, s * 0.9, s * 0.85, col('leafDark', t));
+  oval(c, x - s * 0.22, y - s * 0.7, s * 0.58, s * 0.52, col('leaf', t), -0.3);
+  oval(c, x - s * 0.36, y - s * 0.86, s * 0.2, s * 0.15, col('hillLight', t, 0.8), -0.3);
+}
+
+function bridge(c, x, y, ux, uy, length, t) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(Math.atan2(uy, ux));
+  c.fillStyle = col('bridgeDark', t);
+  c.fillRect(-length / 2, -19, length, 38);
+  c.fillStyle = col('bridge', t);
+  c.fillRect(-length / 2, -16, length, 32);
+  c.strokeStyle = col('bridgeDark', t, 0.7);
+  c.lineWidth = 1.5;
+  for (let k = -length / 2 + 6; k < length / 2; k += 7) { c.beginPath(); c.moveTo(k, -16); c.lineTo(k, 16); c.stroke(); }
+  c.fillStyle = col('bridgeDark', t);
+  c.fillRect(-length / 2, -20, length, 4); c.fillRect(-length / 2, 16, length, 4);
+  c.restore();
+}
+
+/** Paints the static terrain of a terrain map into the offscreen layer. */
+export function paintLandscape(c, state, T, b, t, pal) {
+  c.fillStyle = col('meadow', t);
+  c.fillRect(b.x, b.y, b.w, b.h);
+  // Soft patches of light and dark grass.
+  for (let i = 0; i < 150; i++) {
+    const x = b.x + rnd(i, 1) * b.w; const y = b.y + rnd(i, 2) * b.h;
+    oval(c, x, y, 60 + rnd(i, 3) * 150, 30 + rnd(i, 4) * 70, col(i % 3 ? 'meadowLight' : 'meadowDark', t, 0.32), rnd(i, 5) * 3);
+  }
+  T.mountains.forEach((m, i) => mountain(c, m, t, i));
+  for (const h of T.hills) hill(c, h, t);
+
+  // The river with bank, water and a light middle.
+  const { river } = T;
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  smoothPath(c, river.pts);
+  c.strokeStyle = col('bank', t); c.lineWidth = river.width + 14; c.stroke();
+  c.strokeStyle = col('water', t); c.lineWidth = river.width; c.stroke();
+  c.strokeStyle = col('waterLight', t, 0.35); c.lineWidth = river.width * 0.3; c.stroke();
+
+  // Roads: soft earth tracks along the enemy paths, with a bridge where they cross the river.
+  const roads = state.paths.map((p) => p.pts.map((q) => [q.x, q.y]));
+  for (const [width, color] of [[34, pal.roadEdge], [26, pal.road], [9, alpha(THEME.painted.pathDay, 0.5 * (1 - t))]]) {
+    c.strokeStyle = color; c.lineWidth = width;
+    for (const road of roads) { smoothPath(c, road); c.stroke(); }
+  }
+  for (const road of roads) {
+    for (let i = 1; i < road.length; i++) {
+      const [ax, ay] = road[i - 1]; const [bx, by] = road[i];
+      const len = Math.hypot(bx - ax, by - ay);
+      for (let d = 0; d < len; d += 4) {
+        const x = ax + (bx - ax) * d / len; const y = ay + (by - ay) * d / len;
+        if (distToPolyline(river.pts, x, y) < 3) { bridge(c, x, y, (bx - ax) / len, (by - ay) / len, river.bridgeWidth, t); d = len; }
+      }
+    }
+  }
+
+  // Flowers and tufts on the open meadow.
+  const reach = T.buildRadius * 2.4;
+  for (let i = 0; i < 700; i++) {
+    const x = (rnd(i, 7) * 2 - 1) * reach; const y = (rnd(i, 8) * 2 - 1) * reach;
+    if (groundAt(T, x, y) !== 'meadow' && groundAt(T, x, y) !== 'hill') continue;
+    if (roads.some((road) => distToPolyline(road, x, y) < 24)) continue;
+    if (i % 3 === 0) {
+      c.strokeStyle = col('tuft', t, 0.8); c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(x - 4, y - 5); c.lineTo(x, y + 2); c.lineTo(x + 4, y - 6); c.stroke();
+    } else {
+      const color = col(i % 2 ? 'flower' : 'blossom', t, 0.9);
+      for (let k = 0; k < 3; k++) oval(c, x + (rnd(i, k) - 0.5) * 14, y + (rnd(i, k + 3) - 0.5) * 9, 2.4, 1.8, color);
+    }
+  }
+
+  T.rocks.forEach(([x, y, r], i) => {
+    for (let k = 0; k < 6; k++) {
+      const a = rnd(i * 7 + k, 9) * TAU; const d = rnd(i * 7 + k, 10) * r * 0.62;
+      boulder(c, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, r * (0.28 + rnd(i * 7 + k, 11) * 0.2), t);
+    }
+  });
+
+  // Forests: trees in natural clumps, back to front.
+  const trees = [];
+  T.forests.forEach(([fx, fy, r], i) => {
+    for (let gx = -r; gx <= r; gx += 27) {
+      for (let gy = -r; gy <= r; gy += 24) {
+        const j = i * 1000 + (gx + r) * 7 + gy;
+        const x = fx + gx + (rnd(j, 1) - 0.5) * 18; const y = fy + gy + (rnd(j, 2) - 0.5) * 16;
+        if (Math.hypot(x - fx, y - fy) > r - 6 + rnd(j, 3) * 14) continue;
+        trees.push([x, y, 13 + rnd(j, 4) * 7, rnd(j, 5) < 0.35]);
+      }
+    }
+  });
+  trees.sort((a, b2) => a[1] - b2[1]);
+  for (const [x, y, s, pine] of trees) tree(c, x, y, s, t, pine);
+}
+
+// --- The living village (per frame, cheap) --------------------------------------------------
+
+let laneKey = '';
+let lanes = [];
+
+/** Lanes grow from the keep to every building; each lane is as wide as the traffic it carries. */
+function villageLanes(state) {
+  let key = '';
+  for (const s of state.slots) if (s.building && s.kind !== 'wall') key += s.id + ':' + s.x + ',' + s.y + ';';
+  if (key === laneKey) return lanes;
+  laneKey = key;
+  const nodes = state.slots.filter((s) => s.building && s.kind !== 'wall')
+    .map((s) => ({ x: s.x, y: s.y, id: s.id, parent: null, load: 1 }))
+    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+  const keep = { x: 0, y: 0, id: -1, parent: null, load: 0 };
+  const linked = [keep];
+  for (const n of nodes) {
+    let best = keep; let bestD = Math.hypot(n.x, n.y);
+    for (const m of linked) {
+      const d = Math.hypot(n.x - m.x, n.y - m.y);
+      if (m !== keep && d < bestD * 0.85) { best = m; bestD = d; }
+    }
+    n.parent = best;
+    linked.push(n);
+  }
+  for (let i = nodes.length - 1; i >= 0; i--) if (nodes[i].parent !== keep) nodes[i].parent.load += nodes[i].load;
+  lanes = nodes.map((n) => {
+    const p = n.parent; const dx = n.x - p.x; const dy = n.y - p.y; const len = Math.hypot(dx, dy) || 1;
+    const bend = (rnd(n.id, 4) - 0.5) * 0.35 * len;
+    return { ax: p.x, ay: p.y, bx: n.x, by: n.y, cx: (p.x + n.x) / 2 - dy / len * bend, cy: (p.y + n.y) / 2 + dx / len * bend,
+      width: Math.min(16, 5 + 2.4 * Math.sqrt(n.load)), len, seed: n.id, load: n.load };
+  });
+  return lanes;
+}
+
+function lanePoint(l, k) {
+  const u = 1 - k;
+  return [u * u * l.ax + 2 * u * k * l.cx + k * k * l.bx, u * u * l.ay + 2 * u * k * l.cy + k * k * l.by];
+}
+
+/** Ground-level life under the buildings: lanes, fields, flowing water, walking villagers. */
+export function drawVillageGround(ctx, state, T, now, t) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.setLineDash([10, 16]);
+  ctx.lineDashOffset = -now * 14;
+  smoothPath(ctx, T.river.pts);
+  ctx.strokeStyle = col('waterLight', t, 0.45); ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.setLineDash([]);
+
+  const list = villageLanes(state);
+  for (const [extra, key] of [[4, 'laneEdge'], [0, 'lane']]) {
+    ctx.strokeStyle = col(key, t, 0.95);
+    for (const l of list) {
+      ctx.lineWidth = l.width + extra;
+      ctx.beginPath(); ctx.moveTo(l.ax, l.ay); ctx.quadraticCurveTo(l.cx, l.cy, l.bx, l.by); ctx.stroke();
+    }
+  }
+
+  for (const s of state.slots) {
+    if (s.building?.type !== 'farm' || s.building.ruined) continue;
+    const away = Math.atan2(s.y, s.x);
+    for (let k = -1; k <= 1; k++) {
+      const a = away + k * 0.9;
+      ctx.save();
+      ctx.translate(s.x + Math.cos(a) * 40, s.y + Math.sin(a) * 34);
+      ctx.rotate(a);
+      ctx.fillStyle = col(k ? 'field' : 'sprout', t);
+      ctx.beginPath(); ctx.roundRect(-15, -12, 30, 24, 4); ctx.fill();
+      ctx.strokeStyle = col('furrow', t, 0.8); ctx.lineWidth = 1.4;
+      for (let f = -9; f <= 9; f += 4.5) { ctx.beginPath(); ctx.moveTo(-13, f); ctx.lineTo(13, f); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+
+  if (t < 0.6) {
+    // Villagers walk to and fro on the lanes by day.
+    const fade = 1 - t / 0.6;
+    let walkers = 0;
+    for (const l of list) {
+      for (let w = 0; w < Math.min(2, l.load) && walkers < 18; w++, walkers++) {
+        const phase = (now * 22 / (l.len + 40) + rnd(l.seed, 6 + w)) % 2;
+        const [x, y] = lanePoint(l, phase < 1 ? phase : 2 - phase);
+        oval(ctx, x + 1.5, y + 3, 3.4, 1.6, col('hillShade', t, 0.4 * fade));
+        oval(ctx, x, y - 1, 2.6, 3.6, col(w ? 'villagerAlt' : 'villager', t, fade));
+        oval(ctx, x, y - 6, 1.9, 1.9, col('rockLight', t, fade));
+      }
+    }
+  }
+  ctx.restore();
+}
+
+/** Smoke from the chimneys, above the buildings. */
+export function drawVillageAir(ctx, state, now, t) {
+  for (const s of state.slots) {
+    const type = s.building?.type;
+    if (s.building?.ruined || (type !== 'house' && type !== 'farm' && type !== 'barracks')) continue;
+    for (let i = 0; i < 3; i++) {
+      const k = (now * 0.3 + i / 3 + rnd(s.id, 1)) % 1;
+      const x = s.x + 9 + Math.sin(now * 0.9 + i * 2 + s.id) * 4 + k * 10;
+      const y = s.y - 30 - k * 42;
+      oval(ctx, x, y, 3.5 + k * 7, 3 + k * 6, col('smoke', t, 0.42 * (1 - k)));
+    }
+  }
+}
+
+/** A drawn palisade along a wall line: pointed stakes with a shadow, torches at night. */
+export function drawWallLine(ctx, line, t, glow) {
+  const { start, end } = line;
+  const dx = end.x - start.x; const dy = end.y - start.y; const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len; const uy = dy / len;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = col('hillShade', t, 0.45); ctx.lineWidth = 20;
+  ctx.beginPath(); ctx.moveTo(start.x + 3, start.y + 5); ctx.lineTo(end.x + 3, end.y + 5); ctx.stroke();
+  // Log stakes seen from above: a dark side face and a light cut top, readable in every direction.
+  for (let d = 0; d <= len; d += 7) {
+    for (const side of [-3.5, 3.5]) {
+      const x = start.x + ux * d - uy * side; const y = start.y + uy * d + ux * side;
+      const h = 9 + rnd(d + side, 2) * 3;
+      ctx.fillStyle = col('bridgeDark', t);
+      ctx.fillRect(x - 4.5, y - h, 9, h);
+      oval(ctx, x, y - h, 4.5, 3.6, col('stake', t));
+      oval(ctx, x - 1, y - h - 0.8, 2.2, 1.6, col('stakeLight', t, 0.9));
+    }
+  }
+  if (t > 0.05) {
+    for (const p of [start, end]) {
+      ctx.globalAlpha = t * 0.6;
+      ctx.drawImage(glow, p.x - 34, p.y - 48, 68, 68);
+      ctx.globalAlpha = 1;
+      oval(ctx, p.x, p.y - 22, 3, 5, THEME.accent.fire);
+    }
+  }
+  ctx.restore();
+}
+
+/** Placement footprint: green on free ground, red where blocked; the village edge is a soft ring. */
+export function drawFootprint(ctx, T, x, y, ok, z) {
+  ctx.save();
+  ctx.setLineDash([14 / z, 10 / z]);
+  ctx.strokeStyle = alpha(THEME.ui.panel, 0.55); ctx.lineWidth = 3 / z;
+  ctx.beginPath(); ctx.arc(0, 0, T.buildRadius, 0, TAU); ctx.stroke();
+  ctx.setLineDash([]);
+  const color = ok ? L.ok : L.blocked;
+  ctx.fillStyle = alpha(color, 0.28); ctx.strokeStyle = color; ctx.lineWidth = 4 / z;
+  ctx.beginPath(); ctx.ellipse(x, y + 4, T.footprint + 6, (T.footprint + 6) * 0.8, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  if (!ok) {
+    ctx.lineWidth = 5 / z;
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 5); ctx.lineTo(x + 9, y + 13); ctx.moveTo(x + 9, y - 5); ctx.lineTo(x - 9, y + 13); ctx.stroke();
+  }
+  ctx.restore();
+}

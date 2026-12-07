@@ -28,5 +28,11 @@
     "prompt": "Die Finsternis, einzelner fliegender Endgegner eines Märchenreichs. Breite gezackte Schattenflügel, ein dunkler leerer Kapuzenkopf, zwei warme Augen im Dämmerlicht. Keine Krone. Weiche dunkle violette Konturen, auch auf nacht-blauem Untergrund gut lesbar. Gleiche schräge Draufsicht und Licht wie enemy-shieldbearer. Ohne Umgebung und ohne Boden.",
     "size": "1024x1024",
     "background": "transparent"
+  },
+  {
+    "name": "keep-wood",
+    "prompt": "Ein kleiner hölzerner Bergfried als Herz eines jungen Dorfes: ein quadratischer Holzturm mit spitzem Schindeldach, einem goldgelben Fenster und einer roten Fahne, darum ein kurzer runder Palisadenring aus angespitzten Pfählen mit einem offenen Tor. Gleiche schräge Draufsicht, gleiches Licht von oben links und gleiche Größe wie keep-castle. Ohne Boden und ohne Bäume.",
+    "size": "1024x1024",
+    "background": "transparent"
   }
 ]

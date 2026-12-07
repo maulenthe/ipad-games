@@ -41,11 +41,11 @@ test('invalid lines and a line without enough gold never change the match', () =
 });
 
 test('a single line defends two crossed roads; demolishing a section removes the shared drawing', () => {
-  const state = createState(1, 'normal', 'graupass');
+  const state = createState(1, 'normal', 'short');
   const result = applyAction(state, { type:'buildWallLine', start:{x:-180,y:-60}, end:{x:-30,y:90} });
   assert.ok(result.ok, result.reason);
   assert.equal(result.slots.length, 2);
-  assert.equal(state.gold, 80);
+  assert.equal(state.gold, 30);
   for (const id of result.slots) assert.ok(state.paths.some(path => path.walls.some(wall => wall.slot === id)));
   assert.ok(applyAction(state,{type:'demolish',slot:result.slots[0]}).ok);
   assert.equal(state.slots[result.slots[1]].wallLine, undefined);

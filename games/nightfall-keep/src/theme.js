@@ -76,6 +76,22 @@ export const THEME = {
     pathDay: '#f7e5bd',
     enemyCowl: '#443454',
   },
+  // NK 3.0 landscape (terrain maps): [day, night] pairs, blended by the renderer.
+  landscape: {
+    meadow: ['#93b77d', '#2c3a4f'], meadowLight: ['#b9d398', '#36485f'], meadowDark: ['#7aa266', '#26334a'],
+    hillLight: ['#c3da9c', '#40546f'], hillShade: ['#6a9160', '#1f2a3d'],
+    water: ['#86bfd4', '#24405c'], waterLight: ['#e0f5f7', '#5d7fa0'], bank: ['#b9a27a', '#2f3a4d'],
+    rock: ['#b7b2a7', '#5f6779'], rockLight: ['#ebe6da', '#8d96a9'], rockShade: ['#86817a', '#363d4e'],
+    mountain: ['#a9b2ab', '#2b364a'], mountainShade: ['#848f8c', '#1d2638'], snow: ['#f6f3ec', '#9aa6bd'],
+    trunk: ['#86603f', '#3a3640'], pine: ['#4f7a55', '#2a3d50'], leaf: ['#9aba65', '#4f6684'], leafDark: ['#5e8a56', '#2c3e52'],
+    flower: ['#f9d996', '#697dad'], blossom: ['#f2a7a0', '#6c6f9c'], tuft: ['#6d9a5c', '#26344a'],
+    lane: ['#dcc79c', '#414b5d'], laneEdge: ['#c2aa7c', '#363f50'],
+    field: ['#dcc47c', '#4b5058'], furrow: ['#b39a56', '#3a3f49'], sprout: ['#8fb565', '#3d5060'],
+    bridge: ['#a87b52', '#4b4249'], bridgeDark: ['#7a5538', '#2f2b33'],
+    stake: ['#a97848', '#564a4d'], stakeLight: ['#d9b07a', '#7d6b66'],
+    smoke: ['#f6f2ea', '#8d97ab'], villager: ['#d98c6a', '#7a5a58'], villagerAlt: ['#7f9cc4', '#4c5c78'],
+    ok: '#5aa35f', blocked: '#d9574b',
+  },
   terrain: { treeSize: 80, featureSize: 120, nightOpacity: 0.64 },
   treeDecor: {
     groups: [

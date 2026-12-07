@@ -3,7 +3,7 @@
 export const GAME = {
   slug: 'nightfall-keep',
   title: 'Nightfall Keep',
-  version: '0.39.0',
+  version: '0.40.0',
 };
 
 export const CONFIG = {
@@ -27,10 +27,32 @@ export const CONFIG = {
   },
   campaigns: {
     short: { name: 'Kronland', objective: 'Überstehe zehn Nächte.', innerConquestLoot: 60 },
-    graupass: { name: 'Graupass · Probe', objective: 'Halte die Mauer eine Nacht.', nights: 1, startingGoldBonus: 50, unlockedBuildings: ['gate'],
-      wave: { dirs: 1, groups: [{ type: 'raider', count: 18, spacing: 0.65 }] },
-      scenery: { cliffOffset: 255, cliffWidth: 145, cliffHeight: 170, cliffColor: '#87918c', snowColor: '#d5dbd0' },
-      layout: { heart: { name: 'Passburg' }, e1: { name: 'Ostklamm' }, w1: { name: 'Graupass' }, nw1: { name: 'Steinpfad' } } },
+    graupass: { name: 'Graupass · Probe 3.0', objective: 'Baue dein Dorf und halte fünf Nächte.', nights: 5, startingGoldBonus: 50, unlockedBuildings: ['gate'],
+      waves: [
+        { dirs: 1, groups: [{ type: 'raider', count: 10, spacing: 0.9 }] },
+        { dirs: 1, groups: [{ type: 'raider', count: 12, spacing: 0.8 }] },
+        { dirs: 1, groups: [{ type: 'wolf', count: 4, spacing: 0.6 }, { type: 'raider', count: 12, spacing: 0.75 }] },
+        { dirs: 2, groups: [{ type: 'raider', count: 12, spacing: 0.7 }, { type: 'shieldbearer', count: 2 }] },
+        { dirs: 2, groups: [{ type: 'wolf', count: 6, spacing: 0.6 }, { type: 'raider', count: 14, spacing: 0.65 }, { type: 'ogre', count: 1 }] },
+      ],
+      layout: { heart: { name: 'Passdorf' }, e1: { name: 'Bachfurt' }, w1: { name: 'Graupass' } },
+      // NK 3.0: free building on grown terrain. Shapes are [x, y, radius] in world units, castle at 0,0.
+      terrain: {
+        roads: ['w1', 'e1'], // only these regions send enemies; the others are mountains
+        buildRadius: 330, // free ground around the keep the village may use
+        footprint: 24, // a building's radius on the ground (collision)
+        roadClearance: 36, // building centre to road centre line
+        nearRadius: 70, // lumber camp / mason reach to the forest or rock edge
+        openRadius: 60, // a farm needs this much open meadow around it
+        hillRange: 45, // towers on a hill shoot further
+        meadowFood: 1, // a farm on open meadow feeds one more troop
+        river: { width: 46, bridgeWidth: 64, pts: [[380, -980], [300, -520], [338, -190], [262, 110], [322, 440], [252, 980]] },
+        hills: [[-150, -165, 100], [168, 212, 84], [-460, 330, 150], [560, -360, 150]],
+        forests: [[-262, -305, 104], [-95, -392, 78], [36, 352, 82], [-640, -250, 180], [610, 330, 170],
+          [-480, 600, 160], [140, -680, 150], [-180, 700, 140]],
+        rocks: [[208, -262, 42], [-330, 172, 40], [-590, 115, 54], [470, -115, 46]],
+        mountains: [[-760, -760, 260], [-300, -900, 240], [700, -820, 280], [-820, 760, 260], [760, 780, 280], [250, 950, 220]],
+      } },
     citadel: {
       name: 'Steinkrone', objective: 'Baue die Burg bis zum Ende der zehnten Nacht auf Stufe 3 aus.',
       targetLevel: 3, targetRegion: 'e1', startingGoldBonus: 20,
