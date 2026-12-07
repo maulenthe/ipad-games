@@ -5,8 +5,8 @@ Altes Leitbild „Industrie-Blaupause bei Nacht“ bleibt die Grundlage für HUD
 
 ## Art Bible 2.0 – „Lebendiges Netz“ (Art-Director, ab 2026-12-03)
 
-Stand 06.12., 19:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (K, B6, L).** Die gebauten Kapitel B2–B5, C, D, E1–E3, F, H1–H4, I und J stehen unverändert in `ART_ARCHIV.md` (Ziel ≤ 300 Zeilen, CSO 06.12.). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`).
-Nächster Lauf: Prüfung von B6 und K, sobald gebaut; sonst Kapitel M Licht im Gefecht (Mündungsfeuer und Treffer bei Nacht).
+Stand 07.12., 06:37: **Hier stehen nur die gültigen Regeln (A, B) und die offenen Kapitel (K, L, M).** Die gebauten Kapitel B2–B6, C, D, E1–E3, F, H1–H4, I und J stehen in `ART_ARCHIV.md` bzw. sind gebaut (B6: v0.209–v0.211; Ziel ≤ 300 Zeilen, CSO 06.12.). G Wetter entfällt (gebaut nach B-Kurzform, `weatherview.js`).
+Nächster Lauf: Prüfung K (nach der Proben-Entscheidung 07.12., 08:45) und M1, sobald gebaut; sonst Kapitel N „Endlos-Basis bei Masse“ (60+ Gebäude, Ruhe im Zentrum).
 Stimmungsreferenz: `assets/chapter-1-kohlerevier.png`, `chapter-2-kueste-gebirge.png`, `chapter-3-winterfront.png` (Kapitel-Titelbilder, 03.12.) – Licht nur am Netz, Dämmerung außerhalb. Die Karte bleibt flacher und ruhiger als diese Bilder; übernimm Licht und Farben, nicht die Detaildichte.
 Maße in Feldern (1 Feld = 48 Welt-px = `CONFIG.world.tile`), Linien in Welt-px. Alle Werte gehören in `THEME`/`CONFIG.anim`, nicht in den Code.
 
@@ -158,6 +158,32 @@ Befund `store/screenshots/` (05.12.): Menü, Kampagne und ein gebautes Netz, all
 - Reihenfolge = App-Store-Reihenfolge. Bild 1 ist das stärkste Bild des Leitbilds (warmes Netz in kalter Nacht) und steht darum vorn.
 - Technik: Rahmen per Playwright aus einer lokalen HTML-Seite in `store/` (Canvas, keine fremden Schriften), als Erweiterung von `tests/screen-check.mjs`.
 **Prüfung L:** Die 5 Bilder nebeneinander bei 300 px Breite: Jedes Bild hat ein anderes Hauptmotiv und anderes Licht, jeder Titel ist lesbar.
+
+### M. Gefecht: Läufer als Uhrwerk, Licht an der Front (Art, 07.12., 06:37)
+
+Befund v0.219.1 (Salzküste W13 Zoom 1,4; Eisenkessel Endlos W19 Zoom 0,8; Polarnacht W13 Zoom 0,9): Der Läufer ist der häufigste Gegner – auf der Salzküste 12 in einer Reihe, im Endlos 25+ gleichzeitig. Er ist eine volle rote Scheibe `#d9604c` mit rosa Kern `#f2a08f`. Die Kolonne liest sich wie eine Perlenkette aus Tomaten, nicht wie Uhrwerk-Automaten (Titelbilder, `style.txt`). Sie ist die größte rote Fläche der Karte (gegen U7 „Rot sparen“). Bei Nacht (Kapitel III, Endlos) liegt das Gefecht im Dunkel außerhalb des Netzes: Die Front sieht man nur an den Gegnern, nicht am Schießen.
+**Leitsatz: „Rot ist der Rand, nicht die Fläche.“** Werte in `THEME.enemies.runner` und `CONFIG.anim.fx.front`.
+
+**M1 Läufer als Aufzieh-Automat** (ersetzt die Läufer-Zeile aus E1; gilt auch für den Körper des Schildträgers mit dessen Farbe):
+| Teil (Zeichen-Reihenfolge) | Aussehen | Bewegung |
+|---|---|---|
+| Beine | wie heute (2 Striche, 0,12 Felder) | wie heute |
+| Gehäuse | Kreis Ø 0,56 `#d9604c`, Kontur `THEME.outline` wie heute | – |
+| Gesicht | Kreis Ø 0,38 `#7a2f27`, Mitte 0,03 Felder über der Gehäuse-Mitte (ersetzt den rosa Kern) | – |
+| Auge | Kreis Ø 0,11 `#d4a24c`, mittig im Gesicht; darin Lichtpunkt Ø 0,04 `#ffd36b` oben links | – |
+| Aufziehschlüssel | oben auf dem Gehäuse: Stiel 0,08 Felder, 2 px `#d4a24c`; Griff = 2 Kreise Ø 0,09 `#d4a24c` nebeneinander (Breite 0,20) | Griff dreht sich: Breite × (0,3 + 0,7 · \|cos((t + id) · 2π · 1,5)\|) wie der Propeller des Fliegers; Phase je Gegner, damit die Kolonne nicht im Gleichtakt blinkt |
+- **Lesbarkeit (A2 angepasst):** Für Gegner gilt L* ≥ 55 am **Rand** (Gehäusering ≥ 0,09 Felder breit sichtbar) und am Auge; die Gesichtsfläche darf L* 25–30 haben. Rote Fläche je Läufer −45 %.
+- **Treffer-Blitz** (F) wirkt auf Gehäuse und Gesicht; Auge und Schlüssel bleiben Messing.
+- **Grenze:** unter Zoom 0,7 kein Auge-Lichtpunkt und Schlüssel ohne Drehung (fester Griff, Breite 0,14). Keine neuen Teilchen, keine Bilder.
+
+**M2 Licht an der Front** (nur wo das Abdunkeln ≥ 0,40 ist: Kapitel III und die Nacht-Phasen der „langen Schicht“ J1; nach der Ernte):
+- **Mündungslicht:** je Schuss ein Lichtfleck auf dem Boden unter der Mündung, radial `#ffc87a` @ 0,18 → 0, r 0,9 Felder, 90 ms, Mischmodus `lighter`. Ein vorgerendertes Bild (64 px), skaliert – kein Verlauf pro Frame.
+- **Treffer-Glut:** am Gegner r 0,4 Felder, `#ffd36b` @ 0,12, 120 ms.
+- **Wirkung:** Aus der Übersicht flackert die Front dort, wo gekämpft wird – man sieht, welcher Abschnitt hält.
+- **Grenze:** höchstens 12 Lichtflecke gleichzeitig (ältester fällt weg), Aufhellung eines Pixels ≤ +8 L* (2 Flecke übereinander, nicht mehr), unter Zoom 0,6 aus, Einstellung „Wetter Aus“ schaltet M2 mit aus. Zählt im Unruhe-Budget (A, Regel 4) wie Rauch, fällt bei vollem Budget aber vor dem Rauch weg.
+
+**Prüfung M:** Salzküste W13 Zoom 1 und Eisenkessel Endlos W18 Zoom 0,8: Ein Tester sagt zur Kolonne „Aufzieh-Figuren“, nicht „Kugeln“. Pixel: Anteil `#d9604c` im Läufer ≤ 55 %. Polarnacht W12 Zoom 0,9, Standbild nach 4 s: Jeder Front-Abschnitt mit Gefecht hat ≥ 1 Lichtfleck. `perf-sl.mjs`: p95 Eisenkessel W18 steigt um höchstens 1 ms.
+**Reihenfolge für den Lead:** M1 (in der Ernte möglich: nur Zeichnung, kein System) → M2 nach der Ernte.
 
 ## Palette (`src/theme.js`)
 

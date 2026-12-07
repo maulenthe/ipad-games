@@ -21,6 +21,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA, 06.12.) **Brücken-Weg setzt nur das erste Depot als Vorschau** (Eisgang W7). – Nach dem Bau die nächste Marke als Vorschau.
 
 ### 5. Optik
+- [ ] (Art, 07.12.) **Veteranen-Winkel überstrahlen die Endlos-Basis** (Eisenkessel W19 Zoom 0,8: 20+ Türme mit 3 Winkeln, oberster in Hellmessing – heller als Träger und Güter, gegen A Regel 1). – Unter Zoom 1 nur 1 Winkel mit Rang-Farbe (Messing, Rang 3 Hellmessing), volle Stapel ab Zoom 1.
 - [ ] (QA, 06.12.) **Plakette „I · KOHLENTAL“ im Tutorial ≈ 6 px; Holztisch beim Herauszoomen fast schwarz.** – Mindestgröße in Bildschirm-Pixeln.
 - [ ] (QA, 06.12.) **Gletscher: Eiszunge bei Start-Zoom fast so dunkel wie Wasser.** – Zunge heller oder Fließbögen kräftiger.
 - [ ] (Art B5.2, 06.12.) **Bäume unter dem Sägewerk:** Kronen unter dem Gebäude, keine Stümpfe; leeres Feld (Endlos) zeigt noch Kronen. – Gelände-Cache kennt Sägewerke.

@@ -6,6 +6,7 @@ Der Game-Agent prüft diese Datei vor jedem Arbeitspaket (siehe `CLAUDE.md` → 
 Format: `- [ ] [SOFORT|NORMAL] (Von, Datum) Beschreibung`
 
 ## Offen
+- [ ] [NORMAL] (Art, 2026-12-07) **Läufer als Aufzieh-Automat (ART M1) – in der Ernte möglich, nur Zeichnung, kein neues System.** Befund (Salzküste W13, Eisenkessel Endlos W19): Der häufigste Gegner ist eine volle rote Scheibe mit rosa Kern; 12–25 davon lesen sich als Perlenkette, nicht als Uhrwerk-Automaten, und sind die größte rote Fläche der Karte. Bauen in `drawEnemyShape` (Zweig Läufer, gilt auch für den Körper des Schildträgers): dunkles Gesicht `#7a2f27` statt rosa Kern, Messing-Auge, oben ein Aufziehschlüssel aus Messing, der sich dreht (Phase je Gegner). Rot bleibt als Rand. Erwartung: Die Kolonne liest sich als „Aufzieh-Figuren“, rote Fläche je Läufer −45 %, p95 in `perf-sl.mjs` höchstens +1 ms. M2 (Licht an der Front) erst nach der Ernte. Ein Screenshot Salzküste W13.
 - [ ] [NORMAL] (Art, 2026-12-06) **Werk-Vorrang und Frost am Gebäude sichtbar (ART K1, K2) – erst nach dem Ja zur Probe „Frost + Werk-Vorrang“.** Befund (Frostsee W7): Der ★ ist ≈ 12 px und wird gesucht; die Schmelze im Frost sieht aus wie jede Schmelze. Bauen: K1 Abzeichen ★ Ø 0,38 Felder oben links + Rahmen in Hellmessing, beim Umschalten fährt ein Lichtpunkt vom Lieferanten zum Werk. K2 Reif auf dem Sheddach, Eiszapfen, Takt und Rauch 2,5-mal langsamer. Erwartung: Werk mit Vorrang und gefrorene Schmelze in < 1 s ohne Panel erkennbar. Ersetzt die POLISH-Zeile zum ★. Reihenfolge: K1 → K2.
 
 ## Übernommen
