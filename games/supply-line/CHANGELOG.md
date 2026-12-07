@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.218.3 – 2026-12-07 · Eisern und Normal im Wechsel
+- **Der Tagesbefehl wechselt jeden Tag die Schwierigkeit:** Bisher kam 90 Tage am Stück Eisern, dann 90 Tage Normal. Ein neuer Spieler hätte bis März nur Eisern bekommen. Jetzt folgt auf Eisern immer Normal. In 30 Tagen kommt jede Karte einmal auf Normal und einmal auf Eisern.
+- Heute (07.12.) bleibt Eisern, deine Ergebnis-Codes von heute gelten weiter.
+
 ## v0.218.2 – 2026-12-07 · Kein Schwarz neben der Platte
 - **Die Kamera bleibt auf der Karte:** Beim Ziehen, beim Zoomen und bei „Vordersten zeigen“ siehst du neben dem Kartenrand höchstens 1,5 Felder Tisch. Vorher war am Kartenrand bis zu einem Drittel des Bildschirms schwarz. Ist die Karte kleiner als der Bildschirm (weit herausgezoomt), steht sie in der Mitte.
 

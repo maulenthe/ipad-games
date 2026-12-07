@@ -21,6 +21,22 @@ test('60 consecutive days have distinct map and modifier combinations', () => {
   }
 });
 
+test('Balance 07.12.: every 30 days each map comes on both difficulties, never iron after iron; 07.12. stays iron', () => {
+  const start = Date.UTC(2026, 11, 7);
+  assert.equal(dailyOrder(start).difficulty, 'iron', 'switch day keeps its difficulty (codes of the day stay valid)');
+  const span = 2 * CONFIG.campaign.order.length;
+  for (let from = 0; from < 120; from += 7) {
+    const orders = Array.from({ length: span }, (_, i) => dailyOrder(start + (from + i) * CONFIG.daily.dayMs));
+    for (const mapId of CONFIG.campaign.order) {
+      const diffs = new Set(orders.filter((o) => o.mapId === mapId).map((o) => o.difficulty));
+      assert.deepEqual([...diffs].sort(), [...CONFIG.daily.difficulties].sort(), `${mapId} ab Tag ${from}`);
+    }
+    for (let i = 1; i < orders.length; i++) {
+      assert.ok(!(orders[i].difficulty === 'iron' && orders[i - 1].difficulty === 'iron'), `Eisern nach Eisern am ${orders[i].date}`);
+    }
+  }
+});
+
 test('without guest maps a locked order map falls back to Kohlental without changing the shared seed', () => {
   const was = CONFIG.daily.guestMaps;
   CONFIG.daily.guestMaps = false;

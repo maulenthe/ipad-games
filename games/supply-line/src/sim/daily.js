@@ -23,7 +23,9 @@ export function dailyOrder(dateUTC, unlocked = CONFIG.campaign.order) {
     date: new Date(day * CONFIG.daily.dayMs).toISOString().slice(0, 10),
     mapId: unlocked.includes(mapId) || CONFIG.daily.guestMaps ? mapId : CONFIG.defaultMap,
     guest: !unlocked.includes(mapId) && !!CONFIG.daily.guestMaps,
-    difficulty: CONFIG.daily.difficulties[mod(Math.floor(day / (maps.length * modifiers.length)), CONFIG.daily.difficulties.length)],
+    // Balance 07.12.: the difficulty alternates daily (was 90 days in a row). 15 maps (odd) → in every 30 days each map
+    // comes once per difficulty. difficultyShift keeps the switch day 2026-12-07 on its old difficulty (codes stay valid).
+    difficulty: CONFIG.daily.difficulties[mod(day + CONFIG.daily.difficultyShift, CONFIG.daily.difficulties.length)],
     modifiers: [modifier],
     seed: (Math.imul(day, CONFIG.daily.seedFactor) >>> 0),
   };
