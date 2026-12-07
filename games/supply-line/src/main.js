@@ -34,7 +34,7 @@ import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
 import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
-import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, belowBar, snapTop, startRows } from './engine/camera.js';
+import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, clearView, zoomTries, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
 import { lockEffect, linkLockText } from './sim/lockplan.js';
@@ -63,7 +63,7 @@ import { createPanHint, panHintDue, mapFits } from './panhint.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort, counterPrice } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
-import { getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
+import { TERRAIN, getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './records.js';
 import { scoreOf, scorePreview } from './sim/score.js';
@@ -123,6 +123,7 @@ saver.saveMeta(meta);
 let tip = { id: null, since: 0 }; // tip on screen and since when (ms)
 let endStars = null; // stars of the finished match for the end screen (SL-020)
 let camBeforeTitle = null; // camera of the match while the main menu shows
+let camFresh = false; // the loaded match has not been shown yet: its first view settles on the start view (U9)
 
 const T = CONFIG.world.tile;
 let routeView = null; // Art 2026-12-01: tutorial step whose route view is on screen (null = none)
@@ -200,6 +201,18 @@ function resetCamera() {
     cam.y = fit.y;
     cam.zoom = fit.zoom;
   }
+  // U9 „Karte frei“ (POLISH 2): no path tile and no HQ under the HUD – the view pans, then zooms out a little.
+  {
+    const C = CONFIG.camera;
+    const hq = getMap(state.mapId).hq;
+    const board = { w: state.world.cols * T, h: state.world.rows * T };
+    // A map with named rows (v.rows) keeps them: its view may only zoom out (down to the camera's own limit).
+    const lo = v.rows ? C.minZoom : Math.min(C.clearMinZoom, cam.zoom);
+    const zooms = zoomTries(cam.zoom, lo, v.rows ? cam.zoom : Math.max(cam.zoom, C.startZoom), C.clearZoomStep);
+    const o = { T, zooms, reach: C.clearReach, step: C.clearStep, top, edge: C.edgeTiles * T, bottom: Math.min(barTop, cam.viewH) };
+    const v2 = clearView(cam, view(), pathPoints(), hqBox(hq), hudRects(), board, o);
+    cam.x = v2.x; cam.y = v2.y; cam.zoom = v2.zoom;
+  }
   // The last guard: the zoom limit may leave the band taller than the free area – the map top still wins.
   cam.y = belowBar({ x: cam.x, y: cam.y, zoom: cam.zoom }, cam.viewH, top).y;
   cam.bounds = { minX: 0, minY: 0, maxX: state.world.cols * T, maxY: state.world.rows * T };
@@ -225,6 +238,65 @@ function freeArea() {
     right: (rectOf('.info') ? rectOf('.info').left : cam.viewW) - m,
     bottom: Math.min(cam.viewH, ...bottoms) - m,
   };
+}
+
+/** U9 „Karte frei“ (POLISH 2): HUD elements that may cover the map – top bar, build bar, wave card, boss bar. */
+const HUD_COVER = ['.hud-bar', '.build-tabs', '.build-bar', '.preview', '.wave-btn', '.net-btn', '.boss'];
+
+/** U9: centres of all path tiles of the map (world px) – the start view keeps them out from under the HUD. */
+function pathPoints() {
+  const map = getMap(state.mapId);
+  const pts = [];
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) if (map.terrain[r * map.cols + c] === TERRAIN.path) pts.push([(c + 0.5) * T, (r + 0.5) * T]);
+  }
+  return pts;
+}
+
+/** U9: world box of the HQ plus CONFIG.camera.hqPad tiles – the start view shows the whole HQ, free of the HUD. */
+function hqBox(hq) {
+  const p = CONFIG.camera.hqPad;
+  const s = def('hq').size;
+  return { x0: (hq.col - p) * T, y0: (hq.row - p) * T, x1: (hq.col + s + p) * T, y1: (hq.row + s + p) * T };
+}
+
+/**
+ * U9: screen rects of the HUD (HUD_COVER, freeMargin px larger), plus the wave preview over the wave button:
+ * at the start it may not be drawn yet (QA 2026-12-01), so its wave-1 height is reserved.
+ */
+function hudRects() {
+  const m = CONFIG.camera.freeMargin;
+  const out = [];
+  for (const sel of HUD_COVER) {
+    for (const e of document.querySelectorAll(sel)) {
+      if (e.classList.contains('hidden')) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) out.push({ left: r.left - m, top: r.top - m, right: r.right + m, bottom: r.bottom + m });
+    }
+  }
+  const btn = rectOf('.wave-btn');
+  if (btn) out.push({ left: btn.left - m, top: btn.top - CONFIG.camera.previewReserve - m, right: btn.right + m, bottom: btn.top });
+  return out;
+}
+
+/** Path tiles in view and those whose centre lies under a HUD element ({ path, off, hidden, where, zoom }). */
+function hudCover() {
+  const map = getMap(state.mapId);
+  const rects = HUD_COVER.flatMap((sel) => [...document.querySelectorAll(sel)].filter((e) => !e.classList.contains('hidden'))
+    .map((e) => [sel, e.getBoundingClientRect()])).filter(([, r]) => r.width > 0 && r.height > 0);
+  let path = 0, off = 0, hidden = 0;
+  const where = {};
+  for (let r = 0; r < map.rows; r++) {
+    for (let c = 0; c < map.cols; c++) {
+      if (map.terrain[r * map.cols + c] !== TERRAIN.path) continue;
+      path++;
+      const p = worldToScreen(cam, (c + 0.5) * T, (r + 0.5) * T);
+      if (p.x < 0 || p.y < 0 || p.x > cam.viewW || p.y > cam.viewH) { off++; continue; }
+      const hit = rects.find(([, b]) => p.x >= b.left && p.x <= b.right && p.y >= b.top && p.y <= b.bottom);
+      if (hit) { hidden++; where[hit[0]] = (where[hit[0]] ?? 0) + 1; }
+    }
+  }
+  return { path, off, hidden, where: JSON.stringify(where), zoom: cam.zoom };
 }
 
 /** QA 2026-12-05 (Eisgang W8): screen band for the gap labels on the map – under the top bar, above the build bar. */
@@ -275,8 +347,25 @@ function glideTo(to, hold = 0, dur = CONFIG.camera.glideSeconds) {
   glide = { from: view(), to, t0: performance.now() / 1000, hold, dur };
 }
 
+/**
+ * U9 „Karte frei“: the start view of the map, measured against the HUD as it stands now (the camera stays). A glide
+ * with `home` takes this view as its goal when the hold ends – then the build bar and the wave preview are laid out.
+ */
+function homeView() {
+  const keep = view();
+  resetCamera();
+  const home = view();
+  Object.assign(cam, keep);
+  return home;
+}
+
 function stepGlide(now) {
   if (!glide) return;
+  if (glide.home && now >= glide.t0 + glide.hold) {
+    glide.home = false;
+    glide.to = homeView();
+    glide.from = view();
+  }
   const k = Math.max(0, Math.min(1, (now - glide.t0 - glide.hold) / glide.dur));
   const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; // ease in-out
   const { from: a, to: b } = glide;
@@ -297,6 +386,7 @@ function startIntro() {
   cam.y = mh / 2;
   const I = CONFIG.camera.intro;
   glideTo(start, I.holdSeconds, I.glideSeconds);
+  glide.home = true;
 }
 
 // v1.1: build prices of a match (talents change some). One object per match, so the build bar updates only on a new match.
@@ -333,6 +423,7 @@ function newGame(withTutorial = false, mapId = state.mapId, difficulty = state.d
   if (!daily?.guest) meta.lastMap = id; // Säule 6: a guest map of the daily order is no campaign step
   saver.saveMeta(meta);
   camBeforeTitle = null;
+  camFresh = false;
   closeTitle();
   resetCamera();
   startIntro();
@@ -389,6 +480,8 @@ function closeTitle() {
   if (camBeforeTitle) Object.assign(cam, camBeforeTitle);
   camBeforeTitle = null;
   clampCamera(cam);
+  // QA 07.12. (Frostsee W15 nach Laden): after a load the camera settles on the start view once the HUD is laid out.
+  if (camFresh) { camFresh = false; glideTo(view(), CONFIG.camera.loadSettle); glide.home = true; }
   speed = resumeSpeed(state.phase, CONFIG.sim.resumePausedPhases);
   ui.setSpeed(speed);
   if (speed === 0) ui.showToast(CONFIG.sim.pausedNote, 3500);
@@ -3041,6 +3134,10 @@ function startProbe(id) {
 }
 loop.start();
 
+// QA 07.12. (Frostsee W15 nach Laden): a loaded match starts in its start view (free of the HUD), not at the bare
+// map camera – „Weiterspielen“ restores this view.
+resetCamera();
+camFresh = true;
 // SL-020: the game always starts in the main menu (a probe link closes it again).
 openTitle();
 // Säule 6: a shared result link (…/#tb=<code>) opens the check over the main menu; the hash goes away (a reload does not ask again).
@@ -3131,6 +3228,8 @@ window.__game = {
   pick: (type) => { tool = type; ghost = null; selectedId = null; },
   // Art checks: open the panel of a building (panel height at 1180×820).
   select: (id) => { tool = null; ghost = null; selectedId = id; },
+  // U9 „Karte frei“ (tests/hud-cover.mjs): path tiles of the map in the current view under a HUD element.
+  hudCover: () => hudCover(),
 };
 // Scripted smoke run: a small working defence, then fast-forward into wave 1.
 window.__smoke = () => {

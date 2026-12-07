@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.217.0',
+  version: '0.218.0',
 };
 
 export const CONFIG = {
@@ -157,6 +157,13 @@ export const CONFIG = {
     // Art 2026-12-01 („Netz-Ansicht“): the camera frames all buildings plus this many tiles in the free area
     // (between top bar, build bar, wave card and an open panel; freeMargin px gap to each).
     netPad: 1, freeMargin: 12,
+    // U9 „Karte frei“ (POLISH 2): the start view moves up to clearReach tiles (in clearStep tiles) so no path tile
+    // lies under the HUD; only if no move helps it zooms by clearZoomStep steps (out and in, down to clearMinZoom,
+    // up to startZoom; out only on maps with named start rows).
+    clearMinZoom: 0.55, clearZoomStep: 0.92, clearReach: 8, clearStep: 0.5,
+    hqPad: 0.5, // U9: the start view shows the HQ with this many tiles around it, free of the HUD
+    edgeTiles: 1.5, // Art B5.4: the start view shows at most this many tiles of table beside the board
+    loadSettle: 0.1, // s after „Weiterspielen“ before the camera settles on the start view (the HUD is laid out)
   },
   // Alarm (QA, SL-025): red edge flash on lost lives, arrow to the exit gate while it is off screen.
   alarm: {

@@ -121,3 +121,88 @@ export function fitBoxView(cam, box, free, maxZoom) {
   const oy = (free.top + free.bottom) / 2 - cam.viewH / 2;
   return { x: (box.x0 + box.x1) / 2 - ox / zoom, y: (box.y0 + box.y1) / 2 - oy / zoom, zoom };
 }
+
+/** U9: is the screen point p inside one of the rects { left, top, right, bottom }? */
+function under(p, rects) {
+  for (const r of rects) if (p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom) return true;
+  return false;
+}
+
+/** U9: does the screen box from a to b (top left, bottom right) meet one of the rects { left, top, right, bottom }? */
+function meets(a, b, rects) {
+  for (const r of rects) if (a.x < r.right && b.x > r.left && a.y < r.bottom && b.y > r.top) return true;
+  return false;
+}
+
+/**
+ * U9 „Karte frei“ (POLISH 2): zooms to try for a clear start view – the view's own zoom first, then one step out,
+ * one step in, two out, two in … (factor `step`), all within [lo, hi].
+ */
+export function zoomTries(zoom, lo, hi, step) {
+  const out = [zoom];
+  for (let k = 1; k < 40; k++) {
+    const down = zoom * step ** k;
+    const up = zoom / step ** k;
+    if (down < lo - 1e-6 && up > hi + 1e-6) break;
+    if (down >= lo - 1e-6) out.push(down);
+    if (up <= hi + 1e-6) out.push(up);
+  }
+  return out;
+}
+
+/**
+ * U9 „Karte frei“ (POLISH 2, CEO/Gesellschafter 03.12.): a start view that puts no path tile under the HUD.
+ * pts = path tile centres (world px), hq = world box { x0, y0, x1, y1 } of the HQ that lies on screen, not under the HUD,
+ * covers = screen rects of the HUD, map = { w, h } (world px), o = { T, zooms, reach, step, top, edge, bottom }. For each
+ * zoom in `zooms` (in order) the view moves at most `reach` tiles (in `step` tiles) inside viewRange (the map top
+ * below the top bar, at most `edge` world px of table beside the board). A path tile off screen
+ * is fine – the player pans there. Returns the first clear view with the shortest move, else the view with the
+ * fewest covered tiles ({ x, y, zoom, hidden }).
+ */
+export function clearView(cam, view, pts, hq, covers, map, o) {
+  let best = null;
+  for (const zoom of o.zooms) {
+    let here = null;
+    const r = viewRange(cam, zoom, map.w, map.h, o.top, o.edge, o.bottom);
+    for (let dy = -o.reach; dy <= o.reach; dy += o.step) {
+      for (let dx = -o.reach; dx <= o.reach; dx += o.step) {
+        const x = Math.max(r.x0, Math.min(r.x1, view.x + dx * o.T));
+        const y = Math.max(r.y0, Math.min(r.y1, view.y + dy * o.T));
+        const at = { ...cam, x, y, zoom };
+        const a = worldToScreen(at, hq.x0, hq.y0);
+        const b = worldToScreen(at, hq.x1, hq.y1);
+        if (a.x < 0 || a.y < 0 || b.x > cam.viewW || b.y > cam.viewH || meets(a, b, covers)) continue;
+        let hidden = 0;
+        for (const [px, py] of pts) {
+          const p = worldToScreen(at, px, py);
+          if (p.x < 0 || p.y < 0 || p.x > cam.viewW || p.y > cam.viewH) continue;
+          if (under(p, covers) && ++hidden > (here?.hidden ?? Infinity)) break; // already worse than the best here
+        }
+        const move = Math.hypot(x - view.x, y - view.y) / o.T;
+        if (!here || hidden < here.hidden || (hidden === here.hidden && move < here.move)) here = { x, y, zoom, hidden, move };
+      }
+    }
+    if (here && (!best || here.hidden < best.hidden)) best = here;
+    if (best?.hidden === 0) break;
+  }
+  return best ? { x: best.x, y: best.y, zoom: best.zoom, hidden: best.hidden } : { ...view, hidden: -1 };
+}
+
+/**
+ * U9 „Karte frei“ + „Kamera zeigt Schwarz“ (POLISH 2, Art B5.4): camera centres { x0, x1, y0, y1 } at `zoom` that
+ * show at most `edge` world px of table beside the board (map w × h world px). The map top never lies under the top
+ * bar (screen y `top`, as belowBar); below the map, table may also fill the band under the build bar (screen y
+ * `bottom` and down). A map narrower (or lower) than the screen stays centred (or under the bar).
+ */
+export function viewRange(cam, zoom, w, h, top, edge, bottom = cam.viewH) {
+  const halfW = cam.viewW / 2 / zoom;
+  const halfH = cam.viewH / 2 / zoom;
+  let x0 = halfW - edge;
+  let x1 = w - halfW + edge;
+  if (x0 > x1) x0 = x1 = w / 2;
+  const yTop = (cam.viewH / 2 - top) / zoom; // cam.y at which the map top meets the top bar
+  let y0 = yTop - edge;
+  let y1 = Math.min(yTop, h - halfH + edge + (cam.viewH - bottom) / zoom); // table under the build bar is hidden anyway
+  if (y0 > y1) y0 = y1 = Math.min(yTop, (yTop + h - halfH) / 2);
+  return { x0, x1, y0, y1 };
+}

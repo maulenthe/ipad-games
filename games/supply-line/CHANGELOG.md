@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.218.0 – 2026-12-07 · Die Karte ist frei
+- **Kein Pfad mehr unter der Bauleiste:** Die Start-Ansicht jeder Karte prüft jetzt, ob ein Pfad-Feld, ein Tor oder das HQ unter Bauleiste, Wellen-Knopf, Wellen-Vorschau, Netz-Ansicht oder der oberen Leiste liegt. Wenn ja, verschiebt sich die Kamera ein Stück oder zoomt ein wenig. Vorher lagen auf 9 von 15 Karten bis zu 17 Pfad-Felder verdeckt (Rostfluss, Eisgang, Gletscher, Polarnacht), jetzt auf keiner (1180 × 820 und 1366 × 1024).
+- **Die Kamera zeigt kein Schwarz neben der Platte:** Die Start-Ansicht zeigt höchstens 1,5 Felder Tisch neben dem Kartenrand.
+- **Weiterspielen zeigt die Karte richtig:** Nach dem Laden stand die Kamera bisher auf dem rohen Kartenpunkt mit Zoom 1 (Frostsee: Boss und Käfer liefen unter Gold und Leben). Jetzt gleitet sie kurz auf die freie Start-Ansicht.
+
 ## v0.217.0 – 2026-12-07 · Jede Zeile sagt, was es kostet
 - **Das Telegramm nennt den Preis des Gegenmittels:** Kommt auf einer Gastkarte ein Gegner früher als gewohnt, steht jetzt dabei, was die Abwehr kostet und ab wann du sparen solltest. Beispiel Rostfluss: „Mörser braucht Erz + Kohle, ≈ 280 Gold · spare ab Welle 2“.
 - **Jede Lieferung zum Start nennt ihren Wert:** nicht nur die Holzkette. Eine Weiche gratis zählt ihren Preis in FP („Wert 100 FP“), das Labor mit Akte „Wert 60 Gold + 80 FP“.
