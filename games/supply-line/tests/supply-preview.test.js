@@ -25,7 +25,7 @@ test('a wave without empty towers: "Nachschub reicht"; empty towers: count and a
   recordWave(s);
   const ok = supplyCheck(s);
   assert.deepEqual(ok, { ok: true, wave: 5 });
-  assert.equal(supplyLine(ok), 'Nachschub reicht in Welle 5');
+  assert.equal(supplyLine(ok), 'Munition reicht in Welle 5');
   s.wave = 6;
   st.waveDry = { 901: 20, 902: 9 };
   recordWave(s);

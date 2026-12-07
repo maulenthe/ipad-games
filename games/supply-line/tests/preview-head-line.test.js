@@ -36,7 +36,7 @@ test('every forecast head fits the budget (German)', () => {
 test('every forecast head fits the budget (English)', () => {
   const en = (k, v) => tr('en', k, v);
   const heads = [
-    en('Prognose: Niederlage'), en('Prognose: Nachschub reicht'), en('Prognose: {n} % leer', { n: 99 }),
+    en('Prognose: Niederlage'), en('Prognose: {n} % leer', { n: 99 }),
     en('Prognose: {n} Türme leer', { n: 12 }), en('Prognose: 1 Turm leer'), en('Prognose: −{n} ♥', { n: 30 }),
     en('Prognose: {text}', { text: en('{left} von {lives} ♥ bleiben', { left: 12, lives: 30 }) }),
     en('Prognose: {text}', { text: en('{left} von {lives} ♥ bleibt', { left: 1, lives: 30 }) }),

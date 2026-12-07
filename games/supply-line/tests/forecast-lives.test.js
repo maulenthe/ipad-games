@@ -66,6 +66,6 @@ test('Grün nur ohne Lebensverlust', () => {
   const s = playBot(TWO, opts(2));
   const f = forecastRun(s);
   assert.equal(f.lives, 0);
-  assert.equal(forecastLine(f), 'Prognose: Nachschub reicht');
+  assert.equal(forecastLine(f), 'Prognose: ✓ hält');
   assert.equal(livesCause(f, 'crossbow'), null);
 });

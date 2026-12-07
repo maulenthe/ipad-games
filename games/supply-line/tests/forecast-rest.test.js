@@ -20,7 +20,7 @@ test('Kein Rest ohne Verlust und bei Niederlage (dort sagt der Titel es schon)',
 
 test('Clean-Pass (Art, Kohlental W12): der Kopf nennt den Rest in einer Zeile, keine eigene Zeile mehr', () => {
   assert.equal(forecastHead({ lives: 16 }, 20), 'Prognose: 4 von 20 ♥ bleiben');
-  assert.equal(forecastHead({ lives: 0, ok: true }, 20), 'Prognose: Nachschub reicht');
+  assert.equal(forecastHead({ lives: 0, ok: true }, 20), 'Prognose: ✓ hält');
   assert.equal(forecastHead({ lives: 20, fatal: true }, 20), 'Prognose: Niederlage');
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.doesNotMatch(ui, /restEl/);

@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.231.0',
+  version: '0.231.1',
 };
 
 export const CONFIG = {
@@ -118,6 +118,10 @@ export const CONFIG = {
     // magazine/drum behind the string, path B II fan, path A bow; POLISH 5 (ART F2): after a shot the arms snap
     // snapDx tiles forward for `snap` s and the string runs straight
     crossbow: { drumX: 0.2, fan: 14 * Math.PI / 180, bowWide: 0.055, snap: 0.06, snapDx: 0.04 },
+    // POLISH (QA-Spaß 07.12., Frostsee): the shot moves (crossbow snap, flamer jet, flak recoil) are made for the Normal
+    // start zoom `refZoom`. Below it they grow by refZoom / zoom (at most `maxGain`) in size and length, so they stay
+    // visible at zoom 1 and in the overview.
+    kick: { refZoom: 1.5, maxGain: 2.5 },
     mortarTop: { off: 0.12, hole: [0.14, 0.15, 0.16, 0.17], ring: 0.07, twinHole: 0.09, twinGap: 0.13 },
     bannerSeconds: 1.5,
     blastTime: 0.25, // mortar impact ring: 0 → splash radius (ART F3)

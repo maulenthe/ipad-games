@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.231.1 – 2026-12-07 · Ein Wort für „hält“
+- **Die Wellen-Vorschau sagt es überall gleich:** Hält die nächste Welle, steht offen wie zugeklappt „✓ hält“. Reicht die Munition, aber die Türme nicht, heißt es „Munition reicht · Türme zu schwach“ – nicht mehr einmal „Nachschub“ und einmal „Munition“.
+- **Ruhiger Boden im Kohlental:** Die dunklen Flecken auf der leeren Platte sind höchstens noch ein Feld groß und kaum heller oder dunkler als der Boden. Die Karte sieht nicht mehr wie ein Tarnmuster aus.
+- **Türme zeigen ihren Schuss auch von weitem:** Zoomst du heraus, schnappt der Armbrust-Bogen weiter vor, die Zündflamme des Flammenwerfers wird größer und die Flak schlägt weiter zurück, jeweils etwas länger. In der Normal-Ansicht bleibt alles wie bisher.
+
 ## v0.231.0 – 2026-12-07 · Das Licht geht an
 - **Die erste Partie bleibt ein Abend, keine Nacht:** Im Tutorial ist die Karte um den Sucher nur noch leicht abgedunkelt, in der Dämmerfarbe des Kohlentals statt in Schwarz. Pfad, Wald und Felder bleiben gut zu sehen.
 - **Das HQ ist deine erste Lampe:** Um das HQ liegt im Kapitel I ein warmer Lichtkreis von fast 2 Feldern. Der Boden direkt neben dem HQ ist hell und warm.

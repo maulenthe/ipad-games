@@ -54,7 +54,7 @@ test('U4: build steps only on Leicht; Normal and Eisern get problem and place', 
   const cover = { seconds: 7, low: true, level: 'low', route: 1, advice: 'crossbow', gold: { gold: 193, towers: 3 }, ammoFix: { cost: 60 }, checked: 'crossbow' };
   const plain = plainCover(cover);
   assert.deepEqual(plain, { seconds: 7, low: true, level: 'low', route: 1 });
-  const supply = { ok: false, lives: 3, forecast: true, cause: 'Nachschub reicht · zu wenig Reichweite (rote Strecke)' };
+  const supply = { ok: false, lives: 3, forecast: true, cause: 'Munition reicht · zu wenig Reichweite (rote Strecke)' };
   assert.deepEqual(coverStep(plain, supply), { advice: null, gold: null }, 'Normal: no tower and no gold advice');
   assert.equal(coverStep(cover, supply).advice, 'crossbow', 'Leicht: the proved step stays');
   assert.equal(plainCover(null), null);

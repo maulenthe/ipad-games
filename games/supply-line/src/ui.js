@@ -113,7 +113,7 @@ function renderBalance(box, b) {
       ...b.fix.types.map((t, i) => el('span', { class: 'bal-b' }, iconCanvas(t, 18), fixPart(t, b.fix.counts?.[i] ?? 1))),
       el('b', {}, `+${b.fix.gain}/min`), closes ? el('small', {}, priceText(b.fix.cost, b.gold)) : el('small', {}, t('reicht noch nicht'))));
   }
-  if (tight) rows.push(el('div', { class: 'bal-note' }, t('Prognose Welle {n}: Nachschub reicht. Auf Dauer zu wenig.', { n: b.nextWave })));
+  if (tight) rows.push(el('div', { class: 'bal-note' }, t('Prognose Welle {n}: Munition reicht. Auf Dauer zu wenig.', { n: b.nextWave })));
   box.replaceChildren(head, ...rows);
   box.classList.toggle('short', short && !tight);
   box.classList.toggle('tight', tight);

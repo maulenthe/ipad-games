@@ -11,7 +11,7 @@ const FAIR = { seconds: 10, goal: 12, low: false, level: 'fair', advice: 'crossb
 const FIX = { types: ['sawmill', 'boltshop'], counts: [1, 1], gain: 30, cost: 60 };
 
 test('green forecast: no tower advice and no idle gold, only „knapp“ as info', () => {
-  const green = { ok: true, short: false, forecast: true, text: 'Prognose: Nachschub reicht' };
+  const green = { ok: true, short: false, forecast: true, text: 'Prognose: ✓ hält' };
   assert.deepEqual(coverStep(FAIR, green), { advice: null, gold: null });
   assert.deepEqual(coverStep({ ...FAIR, advice: 'upgrade', gold: null }, green), { advice: null, gold: null });
   // a depot grows the network and costs no ammo: it stays

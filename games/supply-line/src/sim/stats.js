@@ -187,7 +187,7 @@ export function supplyCheck(state) {
  */
 export function supplyLine(check) {
   if (!check) return '';
-  if (check.ok) return t('Nachschub reicht in Welle {n}', { n: check.wave });
+  if (check.ok) return t('Munition reicht in Welle {n}', { n: check.wave });
   const what = check.ammo ? CONFIG.goods[check.ammo].name : t('Munition');
   if (check.lost != null) return t('Welle {n}: Türme {lost} % der Zeit ohne {what}', { n: check.wave, lost: check.lost, what: low(what) });
   const who = check.towers <= 1 ? t('1 Turm') : check.count >= check.towers ? t('alle {n} Türme', { n: check.count }) : t('{n} von {m} Türmen', { n: check.count, m: check.towers });

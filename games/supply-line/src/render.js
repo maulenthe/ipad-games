@@ -30,7 +30,7 @@ import { towerStats, tiersOf, towerRange } from './sim/towers.js';
 import { servedTowers } from './sim/service.js';
 import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens, offsetLine } from './marks.js';
-import { lodOf, warnSigns, gaugeShown, SIGN, warnTone } from './lod.js';
+import { lodOf, warnSigns, gaugeShown, SIGN, warnTone, kickGain } from './lod.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { pierLabelX } from './gatesign.js';
 import { fitRect } from './signfit.js';
@@ -117,6 +117,8 @@ let smokeCol = THEME.biomes.coal.smoke; // ART F1: smoke colour of the map's bio
 // ART B3.5 / F2: 1 right after the tower being drawn fired, falling to 0 (flak recoil, crossbow snap, flamer jet;
 // set by drawBuildings, 0 for icons).
 let towerKick = 0;
+// POLISH (QA-Spaß 07.12.): size factor of the shot moves at the zoom of this frame (kickGain in lod.js)
+let kickSize = 1;
 const ICON_NODE = { on: true, glowA: THEME.role.node.glowA, level: 1 };
 const PLATE_ICON = liftL(THEME.biomes.coal.ground, THEME.role.raw.lift);
 let plateFill = PLATE_ICON; // ART I1: raw plate = biome ground + 8 L* (set per frame in draw())
@@ -496,7 +498,7 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       const bowR = icon ? 0.34 : 0.3 + (ups[0] >= 1 ? X.bowWide : 0);
       // POLISH 5 / ART F2: after a shot the arms snap `snapDx` tiles forward and the string runs straight (snap s)
       const snap = icon ? 0 : towerKick;
-      const bowX = icon ? -0.06 : -0.02 + snap * X.snapDx;
+      const bowX = icon ? -0.06 : -0.02 + snap * X.snapDx * kickSize;
       ctx.strokeStyle = THEME.brass;
       ctx.lineWidth = s * (icon ? 0.09 : 0.085);
       ctx.beginPath(); ctx.arc(s * bowX, 0, s * bowR, -1.15, 1.15); ctx.stroke(); // bow
@@ -711,7 +713,7 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       // pilot flame at the nozzle: Inferno (A III) burns all the time, white-hot
       // POLISH 5 / ART F2: while the jet runs (`jet` s after a shot) the pilot flame grows to Ø `jetR` × 2
       ctx.fillStyle = ups[0] >= 3 ? THEME.fireCore : THEME.fire;
-      const pilot = (ups[0] >= 3 ? 0.03 : 0.04) + (F.jetR - (ups[0] >= 3 ? 0.03 : 0.04)) * towerKick;
+      const pilot = (ups[0] >= 3 ? 0.03 : 0.04) + (F.jetR - (ups[0] >= 3 ? 0.03 : 0.04)) * towerKick * kickSize;
       for (const off of nozzles) { ctx.beginPath(); ctx.arc(s * (reach + 0.03), s * off, s * pilot, 0, TAU); ctx.fill(); }
       ctx.restore();
       ctx.fillStyle = THEME.brass;
@@ -856,7 +858,7 @@ function drawShape(ctx, type, x, y, s, b, time, aim) {
       ctx.rotate(a);
       const reach = ups[1] >= 2 ? 0.46 : ups[1] >= 1 ? 0.42 : 0.38;
       const barrels = ups[1] >= 3 ? [-0.07, 0.07] : [0];
-      const kick = -towerKick * CONFIG.anim.fx.air.recoil * s; // ART B3.5: 0.05 tiles back for 60 ms after a shot
+      const kick = -towerKick * CONFIG.anim.fx.air.recoil * kickSize * s; // ART B3.5: 0.05 tiles back for 60 ms after a shot
       for (const off of barrels) {
         ctx.fillStyle = THEME.steelLight;
         ctx.fillRect(kick, s * (off - 0.035), s * reach, s * 0.07);
@@ -1319,6 +1321,7 @@ function tileHash(col, row, k) {
 function drawGroundPatches(g, map, T, unused, biome) {
   if (!biome.patchAlpha) return; // ART B3.1: chapter II and III have no patches (they read as camouflage)
   const [light, dark] = biome.patch;
+  const { rx, ry } = biome.patchSize ?? { rx: [0.7, 3], ry: [0.45, 2] };
   g.globalAlpha = biome.patchAlpha;
   for (let r = 0; r < map.rows; r++) {
     for (let col = 0; col < map.cols; col++) {
@@ -1328,10 +1331,11 @@ function drawGroundPatches(g, map, T, unused, biome) {
       if (h > 0.22) continue;
       g.fillStyle = h < 0.11 ? light : dark;
       g.beginPath();
-      g.ellipse(col * T + T * (0.3 + tileHash(col, r, 2) * 0.4), r * T + T * 0.5, T * (0.7 + h * 3), T * (0.45 + h * 2), tileHash(col, r, 3) * Math.PI, 0, TAU);
+      g.ellipse(col * T + T * (0.3 + tileHash(col, r, 2) * 0.4), r * T + T * 0.5, T * (rx[0] + h * rx[1]), T * (ry[0] + h * ry[1]), tileHash(col, r, 3) * Math.PI, 0, TAU);
       g.fill();
     }
-  }  g.globalAlpha = 1;
+  }
+  g.globalAlpha = 1;
 }
 
 /**
@@ -2391,7 +2395,7 @@ export function createRenderer(canvas) {
         grow = ua < U.grow ? U.from + (1 - U.from) * easeOut(ua / U.grow) : 1;
       }
       const aim = d.tower ? towerAim(b, dt, b.type === 'flak' ? flakAim(state, b) : b.aim) : null;
-      towerKick = d.tower ? kickOf(b, now, KICK_TIME[b.type]) : 0;
+      towerKick = d.tower ? kickOf(b, now, KICK_TIME[b.type] * kickSize) : 0;
       const ring = isRingNode(b.type);
       if (ring) {
         // ART I3: a carrier left or passed the depot in the last step (b.sent) – its lamp glows brighter for a moment
@@ -3315,6 +3319,7 @@ export function createRenderer(canvas) {
     }
     zoomNow = cam.zoom;
     lodNow = lodOf(T, cam.zoom);
+    kickSize = kickGain(cam.zoom);
     const want = cam.zoom * dpr;
     beginStamps(want, (cam.viewW / 2 - cam.x * cam.zoom) * dpr, (cam.viewH / 2 - cam.y * cam.zoom) * dpr);
     cull.x0 = cam.x - cam.viewW / 2 / cam.zoom;

@@ -76,7 +76,7 @@ test('Prognose ohne Mangel: grün „Nachschub reicht“, keine Zahlen-Zeile', (
   const s = playBot(THIN, opts(2));
   const f = forecastRun(s);
   assert.equal(f.ok, true);
-  assert.equal(forecastLine(f), 'Prognose: Nachschub reicht');
+  assert.equal(forecastLine(f), 'Prognose: ✓ hält');
   assert.equal(needLine(f.demand), null);
   assert.equal(needLine({ good: 'bolts', need: 50, made: 60 }), null);
 });

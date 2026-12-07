@@ -153,14 +153,14 @@ export const FORECAST_OK_HINT = t('mit deinen Türmen, wenn du jetzt rufst');
 
 /**
  * QA 2026-12-02: headline of the supply forecast for the next wave (forecastResult in sim/forecast.js):
- * „Prognose: Nachschub reicht“ / „Prognose: Türme ca. 16 % ohne Bolzen“.
+ * „Prognose: ✓ hält“ / „Prognose: Türme ca. 16 % ohne Bolzen“.
  */
 export function forecastLine(f) {
   if (!f) return '';
   // QA 2026-12-02 (Kohlental W6/W7): lost lives come first – green only when the wave costs no life.
   if (f.fatal) return t('Prognose: Niederlage');
   if (f.lives > 0) return t('Prognose: −{n} ♥', { n: f.lives });
-  if (f.ok) return t('Prognose: Nachschub reicht');
+  if (f.ok) return t('Prognose: ✓ hält');
   // QA 2026-12-02: a short title in one line, the number first („Zeigen ›“ beside it). The good stands in the
   // demand line below („Braucht ca. 134 Bolzen/min, du machst 60“).
   if (f.lost != null) return t('Prognose: {n} % leer', { n: f.lost });
@@ -220,7 +220,7 @@ export function barLevel(f) {
 }
 
 /** CEO 2026-12-02: no single build makes the forecast better (sim/trial.js). */
-export const NO_STEP = t('Nachschub reicht · ein Bau allein rettet laut Prognose kein ♥');
+export const NO_STEP = t('Munition reicht · ein Bau allein rettet laut Prognose kein ♥');
 
 /** QA 2026-12-02 (Kohlental W6/W7): advice when the forecast loses lives with enough ammo (fireStep in sim/forecast.js). */
 const FIRE_ADVICE = {
@@ -236,7 +236,7 @@ const FIRE_ADVICE = {
 export function livesCause(f, step, reach = false, ammoFix = null) {
   if (!f || !(f.lives > 0)) return null;
   if (!f.ok) return f.lost != null ? t('Türme {n} % der Zeit leer', { n: f.lost }) : t('Türme ohne Munition');
-  if (reach) return t('Nachschub reicht · zu wenig Reichweite (rote Strecke)');
+  if (reach) return t('Munition reicht · zu wenig Reichweite (rote Strecke)');
   // CEO 2026-12-02: the step is the one a trial proved (sim/trial.js). undefined: the trial runs; null: no single build
   // saves a life – the preview says so instead of a step that would not help.
   if (step === undefined) return t('Munition reicht · Türme zu schwach');

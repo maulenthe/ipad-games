@@ -32,5 +32,5 @@ test('the texts of the build bar and the top bar go through t() and have English
     assert.ok(ui.includes(`t('${de}')`), de);
     assert.doesNotMatch(t(de), GERMAN, de);
   }
-  assert.equal(t('Prognose Welle {n}: Nachschub reicht. Auf Dauer zu wenig.', { n: 6 }), 'Forecast wave 6: supply holds. Too little in the long run.');
+  assert.equal(t('Prognose Welle {n}: Munition reicht. Auf Dauer zu wenig.', { n: 6 }), 'Forecast wave 6: ammo holds. Too little in the long run.');
 });

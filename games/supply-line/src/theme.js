@@ -14,8 +14,11 @@
 const BASE_PLAN = { ground: '#252d27', forest: '#2f4538', field: '#3a3d3c', water: '#2f6b80' };
 const BIOMES = {
   coal: {
-    ground: '#1b211d', patch: ['rgba(127,191,154,0.02)', 'rgba(0,0,0,0.045)'], patchAlpha: 1, path: '#4a3a2a', pathEdge: '#5c4a36',
+    ground: '#1b211d', patch: ['rgba(127,191,154,0.015)', 'rgba(0,0,0,0.03)'], patchAlpha: 1, path: '#4a3a2a', pathEdge: '#5c4a36',
     terrain: { forest: ['#2b3f32', '#3b5a45'], water: ['#14262b', '#2b4a52'] },
+    // POLISH (Art 07.12., Kohlental at zoom 1.5): patches read as camouflage (2–3 tiles, ΔL* ≈ 3.4). Now at most one
+    // tile wide (half axes in tiles: base + hash × spread, hash < 0.22) and fainter, so they never stack (ΔL* ≤ 1.5).
+    patchSize: { rx: [0.3, 0.9], ry: [0.2, 0.6] },
     // ART B4.5 Halden: flat hills on empty ground ≥ 2 tiles from the path, never next to each other.
     feature: { kind: 'heaps', color: '#23262a', coal: '#3a3a3f', share: 0.06, size: [0.8, 1.2], dot: 0.08, gap: 3, hqFree: 4,
       max: 8, limit: { kohlental: 4 } },
@@ -240,8 +243,8 @@ export const THEME = {
   },
   // Ground details (SL-021): quiet, darker than every building, so the map stays readable.
   decor: {
-    patchLight: 'rgba(127,191,154,0.02)',
-    patchDark: 'rgba(0,0,0,0.045)',
+    patchLight: 'rgba(127,191,154,0.015)',
+    patchDark: 'rgba(0,0,0,0.03)',
   },
   goods: {
     wood: '#8b5e3c', bolts: '#d9b98a', ore: '#8d8f96', coal: '#3a3a3f', iron: '#b8bcc4',

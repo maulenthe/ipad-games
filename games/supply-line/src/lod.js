@@ -86,3 +86,13 @@ export function chevronCount(level, r) {
 export function gaugeShown(level, frac) {
   return level === 'near' || (level === 'mid' && frac < CONFIG.lod.barBelow);
 }
+
+/**
+ * POLISH (QA-Spaß 07.12.): gain of the shot moves (snap, jet, recoil) at camera zoom `zoom` – 1 from
+ * CONFIG.anim.kick.refZoom up, refZoom / zoom below it, at most maxGain. render.js scales size and length with it.
+ */
+export function kickGain(zoom) {
+  const K = CONFIG.anim.kick;
+  if (!(zoom > 0)) return 1;
+  return Math.min(K.maxGain, Math.max(1, K.refZoom / zoom));
+}
