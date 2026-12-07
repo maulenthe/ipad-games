@@ -63,6 +63,7 @@ import { createPanHint, panHintDue, mapFits } from './panhint.js';
 import { summarize, waveReport, idleGold, dryText, supplyCheck, supplyLine, counterShort, counterPrice } from './sim/stats.js';
 import { forecastable, forecastKey, forecastStart, forecastStep, forecastResult, fireStep } from './sim/forecast.js';
 import { trialStep, trialSteps, trialStart, trialStepJob, trialResult, trialBetter, duelFireSteps, duelBetter, firePrice, goldPlanStart, goldPlanBetter } from './sim/trial.js';
+import { foesUnder } from './signfit.js';
 import { TERRAIN, getMap, gateSpot, gatesOf, exitRoute, routeLen, routeBox, entriesOf, entrySpot } from './sim/map.js';
 import { gateSigns, gateName, entryName, signRoutes, signHalfW } from './gatesign.js';
 import { normalizeBest, enterResult, recordText, recordOf, pointsOf } from './records.js';
@@ -2453,6 +2454,21 @@ function dryMarkView(now) {
 // --- Alarm (QA, SL-025): where do enemies break through, and what did it cost? ----------------
 const alarm = { lives: null, lost: 0, until: 0, map: null, gate: 0, spot: null, showing: null }; // gate: exit route the alarm points to; spot: front break (tiles)
 
+// POLISH 2 „Schilder“: live enemies on screen (screen px), filled once per UI update, reused (no allocation per frame).
+const foesOnScreen = [];
+const hqPt = [[0, 0]];
+function screenFoes() {
+  let n = 0;
+  for (const e of state.enemies) {
+    if (e.hp <= 0) continue;
+    const p = worldToScreen(cam, e.x * T, e.y * T);
+    if (p.x < 0 || p.y < 0 || p.x > cam.viewW || p.y > cam.viewH) continue;
+    if (n < foesOnScreen.length) { foesOnScreen[n][0] = p.x; foesOnScreen[n][1] = p.y; } else foesOnScreen.push([p.x, p.y]);
+    n++;
+  }
+  foesOnScreen.length = n;
+}
+
 function updateAlarm(now) {
   alarm.showing = null; // exit route of the gate the alarm arrow points to (its gate sign hides)
   if (alarm.map !== state.mapId || alarm.lives === null || state.lives > alarm.lives) { alarm.lives = state.lives; alarm.lost = 0; alarm.map = state.mapId; alarm.gate = 0; }
@@ -2491,8 +2507,15 @@ function updateAlarm(now) {
     y = cy + dy * f;
   }
   if (!alarm.spot) alarm.showing = alarm.gate ?? 0;
+  // POLISH 2 „Schilder“ (QA 04.12. Hafenfestung, Art 05.12. Eisenkessel W15): over enemies or the HQ the marker is
+  // see-through, so the fight under it stays readable.
+  const lift = onScreen ? CONFIG.alarm.lift : 0;
+  const ar = { left: x - CONFIG.alarm.halfW, right: x + CONFIG.alarm.halfW, top: y - lift - CONFIG.alarm.halfH, bottom: y - lift + CONFIG.alarm.halfH };
+  const hq = map.hq ? worldToScreen(cam, (map.hq.col + 1) * T, (map.hq.row + 1) * T) : null;
+  hqPt[0][0] = hq?.x ?? -1e4; hqPt[0][1] = hq?.y ?? -1e4;
+  const thin = foesUnder(ar, foesOnScreen) > 0 || foesUnder(ar, hqPt, T * cam.zoom) > 0;
   ui.setAlarm({
-    x, y, off: !onScreen, angle: Math.atan2(s.y - y, s.x - x), fade: lossFading(alarm, now),
+    x, y, off: !onScreen, thin, angle: Math.atan2(s.y - y, s.x - x), fade: lossFading(alarm, now),
     text: alarm.lost ? `−${alarm.lost} ♥` : alarm.spot ? t('Front bricht') : t('Gegner am Tor'),
   });
 }
@@ -2512,6 +2535,7 @@ function glideToEntry(route) {
 }
 
 let entrySigned = []; // routes whose entrance has an edge sign (updateGateSigns)
+let labelAvoid = []; // screen rects of cards and HUD (updateGateSigns) – map labels stay off them
 // Art 2026-12-03 (Rostfluss W12): text width of a gate sign (bold 14 px like .gate-sign), cached per name.
 const signWidths = new Map();
 let signCtx = null;
@@ -2527,6 +2551,10 @@ function signTextW(name) {
 }
 /** QA 2026-12-01 (Eisenkessel): a sign at the screen edge for every gate off screen (src/gatesign.js). */
 function updateGateSigns() {
+  // POLISH 2 „Schilder“: the cards and the HUD also keep the map labels of the renderer free (view.avoid).
+  const cards = ui.isTitleOpen() ? [] : ui.cardRects();
+  const hud = ui.isTitleOpen() ? [] : ui.hudRects();
+  labelAvoid = cards.concat(hud);
   if (ui.isTitleOpen() || ui.isModalOpen() || isOver(state)) { ui.setGateSigns([]); ui.setBossPointers([]); entrySigned = []; return; }
   const map = getMap(state.mapId);
   const mapDef = CONFIG.maps[state.mapId];
@@ -2534,9 +2562,14 @@ function updateGateSigns() {
     .map((g, i) => ({ route: g.route, name: gateName(mapDef, i), s: worldToScreen(cam, g.x * T, g.y * T) }))
     .filter((g) => g.route !== alarm.showing);
   // QA 2026-12-01 (Kupferschlucht): the entrance gets a sign, too, so the player sees where the enemies come from.
-  for (const e of entriesOf(map)) gates.push({ route: e.route, name: entryName(map, e.route), kind: 'entry', s: worldToScreen(cam, e.x * T, e.y * T) });
   // ART E3.2: the signs of a route with a boss this wave carry its dome icon and pulse 2× the first time they show.
   const routes = bossRoutes(state);
+  // POLISH 2 „Schilder“ (QA 04.12. Hafenfestung: 6 signs at once): after the first waves the player knows where the
+  // enemies come from – an entrance sign stays only on a route with a boss this wave.
+  const early = state.wave <= CONFIG.gateSign.entryWaves;
+  for (const e of entriesOf(map)) {
+    if (early || routes.has(e.route)) gates.push({ route: e.route, name: entryName(map, e.route), kind: 'entry', s: worldToScreen(cam, e.x * T, e.y * T) });
+  }
   if (bossPulse.st !== state || bossPulse.wave !== state.wave) { bossPulse.st = state; bossPulse.wave = state.wave; bossPulse.done.clear(); }
   for (const g of gates) {
     g.boss = routes.get(g.route) ?? null;
@@ -2544,8 +2577,12 @@ function updateGateSigns() {
   }
   const A = CONFIG.alarm.inset;
   const box = { l: A.side, r: cam.viewW - A.side, t: A.top, b: cam.viewH - A.bottom };
-  const signs = gateSigns(gates, box, ui.cardRects(), { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, ui.hudRects());
+  const signs = gateSigns(gates, box, cards, { l: 0, r: cam.viewW, t: 0, b: cam.viewH }, hud);
   for (const sg of signs) {
+    // POLISH 2 „Schilder“ (QA 06.12. Salzküste W12: „Anmarsch“ on the first enemies): over enemies a sign is see-through.
+    sgRect.left = sg.x - sg.halfW; sgRect.right = sg.x + sg.halfW;
+    sgRect.top = sg.y - CONFIG.gateSign.halfH; sgRect.bottom = sg.y + CONFIG.gateSign.halfH;
+    sg.thin = foesUnder(sgRect, foesOnScreen) > 0;
     const key = `${sg.kind}|${sg.route}`;
     if (sg.boss && state.phase === 'wave' && !bossPulse.done.has(key)) { bossPulse.done.add(key); sg.pulse = true; }
   }
@@ -2554,11 +2591,13 @@ function updateGateSigns() {
   // ART E3.2: a pointer at the edge for every boss off screen (tap: the camera glides to it)
   ui.setBossPointers(clearOfSigns(bossPointers(state, box, (x, y) => worldToScreen(cam, x * T, y * T)), signs));
 }
+const sgRect = { left: 0, top: 0, right: 0, bottom: 0 };
 const bossPulse = { st: null, wave: -1, done: new Set() }; // gate signs that pulsed for the boss of this wave
 
 function updateUI() {
   flow.sample(state);
   updateFront(performance.now() / 1000);
+  screenFoes();
   updateAlarm(performance.now() / 1000);
   updateGateSigns();
   updateLearn();
@@ -3105,7 +3144,7 @@ const loop = createLoop({
       const now = performance.now() / 1000;
       frameNow = now;
       probeLayers.carts = waysDrawCarriers(state) ? drawCartsLayer : null;
-      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
+      renderer.draw(state, cam, { valid: validGrid, showNet: netShown, selectedId, tool, ghost, suggest, supply, breach: breachView(), front: front.shown, cover: cover.shown, dry: dryMarkView(now), gaps: netGaps(state), labelBox: gapLabelBox(), soon, signRoutes: entrySigned, avoid: labelAvoid, speed, weather: meta.weatherOn !== false, time: state.time, now, layers: probeLayers });
     }
     if (devOn) perf.renderMs = perf.renderMs * 0.9 + (performance.now() - t0) * 0.1;
   },
@@ -3237,6 +3276,23 @@ window.__game = {
   // POLISH 2 (tests/tap-cover.mjs): the screen point of a tile centre (CSS px) and a toast as the game shows it.
   tileAt: (c, r) => { const p = worldToScreen(cam, (c + 0.5) * T, (r + 0.5) * T); return [p.x, p.y]; },
   toast: (text, soft = false) => ui.showToast(text, 2500, false, soft),
+  // POLISH 2 „Schilder“ (tests/sign-cover.mjs): canvas labels of the last frame (screen rects), live enemies on screen,
+  // and whether a screen rect covers the centre of a path tile.
+  labels: () => renderer.labels,
+  foes: () => state.enemies.filter((e) => e.hp > 0).map((e) => { const p = worldToScreen(cam, e.x * T, e.y * T); return [p.x, p.y]; }),
+  pathUnder: (r) => {
+    const map = getMap(state.mapId);
+    const a = screenToWorld(cam, r.left, r.top);
+    const b = screenToWorld(cam, r.right, r.bottom);
+    for (let row = Math.max(0, Math.floor(a.y / T)); row <= Math.min(map.rows - 1, Math.floor(b.y / T)); row++) {
+      for (let c = Math.max(0, Math.floor(a.x / T)); c <= Math.min(map.cols - 1, Math.floor(b.x / T)); c++) {
+        const x = (c + 0.5) * T;
+        const y = (row + 0.5) * T;
+        if (x > a.x && x < b.x && y > a.y && y < b.y && map.terrain[row * map.cols + c] === TERRAIN.path) return true;
+      }
+    }
+    return false;
+  },
 };
 // Scripted smoke run: a small working defence, then fast-forward into wave 1.
 window.__smoke = () => {

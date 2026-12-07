@@ -31,6 +31,7 @@ import { goodToken, drawGoodIcon } from './icons.js';
 import { statusMark, chipShown, ammoComing, warnBadgeSize, mergeTokens } from './marks.js';
 import { mapPlan, PLAN } from './mapplan.js';
 import { pierLabelX } from './gatesign.js';
+import { fitRect } from './signfit.js';
 import { mapFields, fieldSignState, fieldSignQuiet } from './sim/fields.js';
 import { fieldsLeft } from './sim/reserves.js';
 
@@ -1779,6 +1780,11 @@ export function createRenderer(canvas) {
   const signOpened = new Map(); // field -> time its sign opened
   const upgraded = new Map(); // SL-026: tower id -> { ups: [p0, p1], at, path, tier } – the upgrade "wow" plays once
   const shownAim = new Map();
+  // POLISH 2 „Schilder“ (QA 05.–06.12.): map labels (ghost „8 Turmplätze“, gap „Kein Weg zum HQ“) are drawn last, over
+  // icons, enemies and marks, and move off open cards and the HUD (view.avoid, screen rects).
+  const labelQ = []; // this frame's labels: { gap, prio, text, x, y, edge, size } (world px; pill: y = bottom, gap: y = centre)
+  const placed = []; // avoid rects of this frame: cards and HUD, then every label already placed
+  const labels = []; // screen rects { text, left, top, right, bottom } of the labels drawn (tests/sign-cover.mjs)
   const kicks = new Map(); // ART B3.5: flak id -> { shots, at } (recoil)
   const weatherLayer = createWeather(); // ART layer 11: weather with its own clock (not advanced while paused)
   const shipSeen = new Map(); // ART B3.5: air ship id -> { x, dir } (heading of the bow)
@@ -2538,7 +2544,7 @@ export function createRenderer(canvas) {
       ctx.moveTo(x + s * 0.75, y + s * 0.25); ctx.lineTo(x + s * 0.25, y + s * 0.75);
       ctx.stroke();
     }
-    if (g.label) pill(g.label, cx, y - T * 0.35, T, !g.breaks && ((g.gain && g.gain.count) || g.air > 0) ? THEME.ok : THEME.warn);
+    if (g.label) labelQ.push({ gap: false, prio: 0, text: g.label, x: cx, y: y - T * 0.35, edge: !g.breaks && ((g.gain && g.gain.count) || g.air > 0) ? THEME.ok : THEME.warn, size: 0 });
   }
 
   /** Text on a dark rounded plate (world coordinates, centred at x, bottom at y). */
@@ -2592,7 +2598,7 @@ export function createRenderer(canvas) {
       ctx.fillText(String(i + 1), cx, cy + 1);
       ctx.textBaseline = 'alphabetic';
       if (sg.res) drawGoodIcon(ctx, RES_GOOD[sg.res] ?? sg.res, cx + T * 0.42, cy - T * 0.42, T * 0.36);
-      if (!ghost || ghost.off || ghost.col !== sg.col || ghost.row !== sg.row) pill(sg.text, cx, y - T * 0.12, T, THEME.suggest); // the preview label wins
+      if (!ghost || ghost.off || ghost.col !== sg.col || ghost.row !== sg.row) labelQ.push({ gap: false, prio: 2, text: sg.text, x: cx, y: y - T * 0.12, edge: THEME.suggest, size: 0 }); // the preview label wins
     });
   }
 
@@ -3149,6 +3155,7 @@ export function createRenderer(canvas) {
     const T = CONFIG.world.tile;
     const map = getMap(state.mapId);
     const time = view.time ?? 0;
+    labelQ.length = 0;
     socketLamp = biomeOf(map.biome).light.glow;
     chainMap = state.mapId;
     plateFill = liftL(biomeOf(map.biome).ground, THEME.role.raw.lift);
@@ -3262,6 +3269,53 @@ export function createRenderer(canvas) {
     drawBreach(state, view.breach, T, now);
     drawDryMarks(state, view.dry, T, now);
     drawSoonMarks(state, view.soon, T);
+    drawLabels(T, cam, view.avoid);
+  }
+
+  /**
+   * POLISH 2 „Schilder“: the queued map labels as the last world layer. A label under a card or the HUD moves to the
+   * nearest free place next to it (signfit.js); with no free place it is left out (the card says the same).
+   */
+  function drawLabels(T, cam, avoid) {
+    labels.length = 0;
+    if (!labelQ.length) return;
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    const z = cam.zoom;
+    const view = { left: 0, top: 0, right: cam.viewW, bottom: cam.viewH };
+    // The preview label first, then gaps, then suggestions: a later label moves off the earlier ones, too.
+    labelQ.sort((a, b) => a.prio - b.prio);
+    placed.length = 0;
+    if (avoid) for (const a of avoid) placed.push(a);
+    for (const l of labelQ) {
+      let w, h, top;
+      if (l.gap) {
+        ctx.font = `700 ${l.size}px ${THEME.font}`;
+        w = ctx.measureText(l.text).width + l.size * 1.1;
+        h = l.size * 1.5;
+        top = l.y - h / 2;
+      } else {
+        ctx.font = `700 ${Math.round(T * 0.27)}px ${THEME.font}`;
+        w = ctx.measureText(l.text).width + T * 0.36;
+        h = T * 0.46;
+        top = l.y - h;
+      }
+      const sx = (l.x - w / 2 - cam.x) * z + cam.viewW / 2;
+      const sy = (top - cam.y) * z + cam.viewH / 2;
+      const r = { left: sx, top: sy, right: sx + w * z, bottom: sy + h * z };
+      const m = fitRect(r, placed, view);
+      if (!m) continue;
+      const x = l.x + m.dx / z;
+      const y = l.y + m.dy / z;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (l.gap) gapPill(l.text, x, y, l.edge, l.size);
+      else pill(l.text, x, y, T, l.edge);
+      ctx.textBaseline = 'alphabetic';
+      const q = { text: l.text, left: r.left + m.dx, top: r.top + m.dy, right: r.right + m.dx, bottom: r.bottom + m.dy };
+      labels.push(q);
+      placed.push(q);
+    }
   }
 
   /** One probe view of main.js in its layer; save/restore keeps alpha, dash and font of the next layer clean. */
@@ -3332,7 +3386,7 @@ export function createRenderer(canvas) {
       ctx.fillText('+', x + s / 2, y + s / 2);
       const label = gapText(g).label;
       // QA 2026-12-05 (Eisgang W8): the label stays in the free band between top bar and build bar (box, screen px).
-      if (label) gapPill(label, x + s / 2, pillY(y - size * 1.05, size * 0.75, cam, box), THEME.danger, size);
+      if (label) labelQ.push({ gap: true, prio: 1, text: label, x: x + s / 2, y: pillY(y - size * 1.05, size * 0.75, cam, box), edge: THEME.danger, size });
     }
     ctx.restore();
   }
@@ -3586,5 +3640,5 @@ export function createRenderer(canvas) {
     ctx.textBaseline = 'alphabetic';
   }
 
-  return { resize, draw };
+  return { resize, draw, labels };
 }

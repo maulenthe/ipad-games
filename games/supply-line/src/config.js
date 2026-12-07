@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.218.8',
+  version: '0.218.9',
 };
 
 export const CONFIG = {
@@ -173,13 +173,20 @@ export const CONFIG = {
     showSeconds: 3, fadeSeconds: 0.8,
     inset: { top: 84, bottom: 176, side: 62 }, // px: the arrow stays inside the HUD and the build bar
     gateView: 0.3, // tap on the arrow: the gate sits this share of the screen away from the centre
+    // POLISH 2 „Schilder“: lift = px the marker floats above a gate on screen (style.css .alarm:not(.off)); halfW, halfH:
+    // half size of the marker with its text – over enemies or the HQ it is see-through (.alarm.thin).
+    lift: 124, halfW: 48, halfH: 32,
   },
   // QA 2026-12-01 (Eisenkessel): sign at the screen edge while a gate is off screen (src/gatesign.js).
   // halfW/halfH: half size of the sign in px (style.css .gate-sign), gap: px to an open card or another sign,
   // inset: px the sign stays inside the alarm box at the sides.
   // seenMargin (QA 2026-12-01): px – a gate this far inside the screen and off every HUD element counts as seen (no sign).
   // Art 2026-12-03: the sign width comes from its text (signHalfW): size = padding, border, arrow, ♥, gaps (css px); halfW is the fallback.
-  gateSign: { name: 'Tor', entryName: 'Anmarsch', halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6, boss: 16 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); passes: how often a sign moves off cards
+  // entryWaves (POLISH 2): entrance signs show until this wave; later only on a route with a boss this wave.
+  // POLISH 2 „Schilder“ (QA 04.–06.12.): a map label moves at most maxMove px (dx + dy) off a card or another label, else it is left out; an edge
+  // sign over live enemies (foePad px around it) is see-through (style.css .gate-sign.thin).
+  signFit: { gap: 6, maxMove: 140, foePad: 6 },
+  gateSign: { name: 'Tor', entryName: 'Anmarsch', entryWaves: 2, halfW: 62, halfH: 22, size: { pad: 10, border: 2, arrow: 20, heart: 12, gap: 6, boss: 16 }, gap: 8, inset: 12, seenMargin: 16, labelMargin: 10, passes: 4 }, // labelMargin: screen px between a pier name and the view edge (QA 2026-12-02); passes: how often a sign moves off cards
   // CEO 2026-12-01 ("Kartenstart wirkt leer und dunkel"): one sign with the good's icon on every free
   // resource field (src/sim/fields.js). px = chip diameter on screen at least, world = diameter in tiles at
   // least, maxPx = at most on screen. minTiles: smaller fields get no sign. lockedAlpha: extractor needs research.

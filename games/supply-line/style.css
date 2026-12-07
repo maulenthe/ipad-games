@@ -192,6 +192,9 @@ textarea {
   width: 124px; height: 44px; margin: -22px 0 0 0; padding: 0 10px; box-sizing: border-box; border-radius: 22px; touch-action: manipulation;
   background: var(--panel); border: 2px solid var(--danger); color: var(--text); font: 800 14px var(--font); }
 .gate-sign.hidden { display: none; }
+/* POLISH 2 „Schilder“ (QA 06.12. Salzküste W12, Art 05.12. Eisenkessel W15): over enemies (alarm also over the HQ) a sign
+   is see-through, the fight under it stays readable; it stays a tap target. */
+.gate-sign.thin, .alarm.thin { opacity: .42; transition: opacity .2s; }
 /* QA 2026-12-01 (Kupferschlucht): entrance sign – copper frame; Art 2026-12-03: only the arrow, no » (one sign for „direction“). */
 .gate-sign.entry { border-color: var(--copper); }
 .gate-sign .gheart { color: var(--danger); font-size: 16px; line-height: 1; width: 12px; text-align: center; }

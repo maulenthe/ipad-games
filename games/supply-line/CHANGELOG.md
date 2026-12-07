@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.218.9 – 2026-12-07 · Schilder auf der Karte verdecken nichts mehr
+- **Karten-Schilder liegen nie unter einem Fenster oder Knopf:** „8 Turmplätze“ an den Depot-Vorschlägen, das Schild der Depot-Vorschau und das rote „Kein Weg zum HQ – …“ rücken neben das Fenster, die Warnzeile oder die Bauleiste. Am Bildrand rücken sie ganz ins Bild („Turmplätze · 1 Wald · 2 Kohle“ war links abgeschnitten). Ist neben dem Fenster kein Platz, fehlt das Schild – das Fenster sagt dasselbe.
+- **Diese Schilder liegen oben:** Sie stehen über Gebäude-Zeichen, Gegnern und Marken, auch über dem Turm-Symbol neben dem HQ (Eisgang, Welle 7). Zwei Schilder liegen nie übereinander; die Vorschau des gewählten Felds hat Vorrang.
+- **Rand-Schilder über Gegnern werden durchsichtig:** Laufen Gegner unter „Anmarsch“, einem Tor-Schild oder dem roten Alarm („Front bricht“, „Gegner am Tor“), siehst du sie durch das Schild. Der Alarm wird auch über dem HQ durchsichtig. Tippen geht weiter.
+- **Weniger Schilder am Rand:** „Anmarsch“ und die Steg-Namen stehen nur in den ersten 2 Wellen am Rand – danach weißt du, wo die Gegner kommen. Bringt eine Front einen Boss, steht ihr Schild wieder da. Hafenfestung zeigt so 3 statt 6 Schilder.
+- Neue Prüfung `tests/sign-cover.mjs` (7 Szenen, Deutsch und Englisch): vorher 2 Befunde, jetzt 0.
+
 ## v0.218.8 – 2026-12-07 · Die Wellen-Vorschau zeigt ihr Urteil ganz
 - **„✗ Munition fehlt · −14 ♥“ ist nie mehr abgeschnitten:** Ist ein Gebäude-Fenster offen, steht die Wellen-Vorschau als eine Zeile über dem Wellen-Knopf. Mit Boss-Welle war dort kein Platz, und das Urteil endete in „Munition fe…“. Jetzt steht es in einer zweiten Zeile, wenn es nicht passt.
 - **Große Zahlen mit Tausender-Punkt überall:** „1.650 Gold“ statt „1650 Gold“ in jeder Zeile, auch in Endfenster, Lieferungen und Tagesbefehl (Englisch: „1,650 gold“).

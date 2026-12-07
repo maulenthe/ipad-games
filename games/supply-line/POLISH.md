@@ -14,9 +14,6 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (Art H4, 06.12.) **Tutorial-Rest:** am Ende einmal alle Lampen blinken; Lernkarten mit Ort nutzen den Sucher; Karte höchstens 330 × 190 px.
 - [ ] (QA, 06.12.) **★-Frage (Frostsee W8):** zwei Zahlen für „ohne ★“ (2 ♥ bis W9 und Prognose 3 von 17 ♥); nach „★ geben“ fehlt die Bestätigung in ♥; der Knopf steht auch an der Schmelze ohne Wirkung. – Nach dem Ja zur Probe mit Art K1/K2 lösen.
 
-### 2. HUD deckt Karte und Knöpfe
-- [ ] (QA, 04.–06.12.) **Schilder auf Gegnern und Gebäuden:** „Front bricht“ auf HQ-Schild und Läufern, „Anmarsch“ über den ersten Gegnern (Zoom 2,2), Rand-Schilder der Stege in der Kartenmitte, „8 Turmplätze“ unter dem Turm-Symbol, rotes Schild „No route to HQ“ unter dem Depot-Panel, Bau-Tipp über „South gate“. – Schilder 0,6 Felder vom Pfad, nie über Panels.
-
 ### 4. Ende-Bühne, Feldzug, Endlos
 - [ ] (QA, 05.12.) **Ende-Bühne:** Stern „Sieg“ erklärt nur „Sieg“; verfehlte Sterne durchgestrichen in ≈ 10 px auf hellem Bild; Marke „Durchbruch“ schneidet den oberen Fensterrand. – „Karte gewonnen (Normal)“; Beschriftung ohne Durchstrich auf dunklem Grund.
 - [ ] (QA, 04.12.) **Endfenster:** „Hergestellt“ zeigt nur 4 Güter (Salz und Säure fehlen); Diagramm-Etiketten „Boss 13“/„Boss 15“ übereinander. – Alle Güter; Etikett weglassen bei < 40 px Abstand.
@@ -35,6 +32,7 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 - [ ] (QA/Art F, 04.12.) **Effekt-Details:** Leuchtturm-Kegel über den Kartenrand (Clip auf die Welt); Bogenarme schnappen 60 ms, Zündflamme am Flammenwerfer, Säure-Lache, Boss-Auge erlischt zuletzt.
 
 ## Erledigt in der Ernte (06.12., v0.211.3)
+- [x] Schilder auf Gegnern und Gebäuden (v0.218.9): Karten-Etiketten (Vorschläge, Depot-Vorschau, Lücke) als letzte Ebene, weg von Fenstern, HUD und Bildrand (`signfit.js` `fitRect`); Rand-Schilder und Alarm über Gegnern durchsichtig (`.thin`), Alarm auch über dem HQ; „Anmarsch“ und Stege nur bis Welle 2 oder mit Boss. Prüfung `tests/sign-cover.mjs`. Nicht mehr nachzustellen: Bau-Tipp über „South gate“ (`cardRects` mit `toolInfo` seit v0.155).
 - [x] Texte und Englisch (v0.218.8): Urteil der kleinen Vorschau zweizeilig statt „Munition fe…“ (`.preview-mini.two`, Prüfung `tests/text-clip.mjs` Hafenfestung W10 und Bergpass W14, Deutsch und Englisch); Seilbahn-Panel ganz; `fill()` setzt den Tausender-Punkt für jede ganze Zahl ab 1000 (`lang-thousands.test.js`); Diagramm-Titel im Bericht übersetzt.
 - [x] Durchscheinend (v0.218.7): Wellen-Knopf, „Netz-Ansicht“ (an), „Forschung“ (bereit), Haupt-Knöpfe: Tönung auf `--panel-solid`; Kampagnen-Leiste `#161b18` (Test `hud-solid.test.js`).
 - [x] Knöpfe und Texte verdeckt (v0.218.6): neue Prüfung `tests/tap-cover.mjs` (jeder Knopf und Text an 5 Punkten, alle 15 Karten). Gefunden und behoben: „Auswahl aufheben“ auf „Forschung“ (Bergpass, `dodge.js` `cancelFit`: schmal ✕ oder über der Leiste), Start-Meldung auf dem Wellen-Banner (Messingküste W1, `msgqueue.js` `yieldMsg`). Nicht mehr nachzustellen (U6, v0.212.0 und `coversBuildable`): Toast über „Zeigen ›“, Toast „Erforscht“ am Fensterrand, ✓ Bauen über den Chips.
