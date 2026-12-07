@@ -7,7 +7,9 @@ Halbiert am 06.12. (Ernte, CEO): nach Wirkung für den Spieler sortiert (oben = 
 ## Offen
 
 ### 4. Ende-Bühne, Feldzug, Endlos
-- [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen. – SL-Lead 07.12. (v0.224.0): nicht nachgestellt (Kohlental W14, Stern in der letzten Welle verloren: kein Toast über „Sieg!“; `openEnd` löscht alle Meldungen, `watchLivesStar` schweigt nach dem Ende). QA bitte mit Spielstand erneut prüfen.
+- [ ] (QA, 07.12.) **Sieg-Fenster zeigt eine alte Warnung:** „★ Leben-Stern in Gefahr: Du darfst noch 2 ♥ verlieren.“ steht über „Sieg!“ (Kohlental Normal W14, 17 ♥). – Warnungen beim Ende der Partie löschen. – SL-Lead 07.12. (v0.224.0): nicht nachgestellt (Kohlental W14, Stern in der letzten Welle verloren: kein Toast über „Sieg!“; `openEnd` löscht alle Meldungen, `watchLivesStar` schweigt nach dem Ende). QA bitte mit Spielstand erneut prüfen. – QA 07.12. 14:30: Salzküste W17 Sieg mit 15 ♥ (Stern knapp gehalten): kein Toast über „Sieg!“.
+- [ ] (QA, 07.12.) **Grauer Pop nach Turm-Ausbau „+6 % leer“ / „−1 % leer“** (Salzküste W8–W11): Ist „+6 %“ gut oder schlecht? Das Fenster daneben sagt „Wirkung +67 %“. – In Worten („Bolzen öfter leer“) oder beim Turm-Ausbau die Wirkung zeigen.
+- [ ] (QA, 07.12.) **Endfenster: „Zum Hauptmenü“ stößt an den Knopfrand** (Sieg Salzküste, 1180 × 820, Deutsch); „Karte ansehen“ ebenso knapp. – Knöpfe gleich breit nach dem längsten Text oder zweizeilig.
 
 ### 5. Optik
 - [ ] (QA, 04.–05.12.) **Gleiches sieht gleich aus:** Wartungshalle ≈ Depot, Seilbahn ≈ Depot (kein Seil), Kettenfarben A und B bei Zoom 0,75–1. – Eigene Zeichen (Gondel, Seil), mehr Abstand in `THEME.chain`.
