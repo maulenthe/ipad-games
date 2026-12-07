@@ -33,8 +33,8 @@ import { createLoop, simSpeed, resumeSpeed } from './engine/loop.js';
 import { settingsModel, devAllowed } from './settings.js';
 import { attachInput } from './engine/input.js';
 import { pathTilesUnder, pickSlot } from './dodge.js';
-import { forecastJump, quietJump, jumpNoise, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
-import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, fireFirst, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
+import { forecastJump, quietJump, jumpNoise, emptyJump, makeJumpPop, jumpBadgeOn, drawJumpPop } from './forecastjump.js';
+import { waveProgress, leadEnemy, forecastLine, forecastLevel, forecastHead, barLevel, needBar, livesCause, emptyLine, fireFirst, FORECAST_OK_HINT, holdsView, showsAdvice, plainCover, goldPlanView } from './wavebar.js';
 import { createCamera, setViewport, screenToWorld, worldToScreen, panBy, zoomAt, clampCamera, fitRowsView, revealLeftOf, fitBoxView, clearView, zoomTries, belowBar, snapTop, startRows } from './engine/camera.js';
 import { createSaver } from './engine/save.js';
 import { createRenderer } from './render.js';
@@ -156,7 +156,7 @@ function dispatch(action) {
   const before = jumpSpotOf(action, null); // a demolished building is gone after the action
   const result = applyAction(state, action);
   // Ernte 07.12.: where the next change of the forecast pops („+5 ♥“, forecastjump.js).
-  if (result.ok && state.phase === 'build' && !NO_JUMP.has(action.type)) jumpAt = { of: state, spot: jumpSpotOf(action, result) ?? before, gain: GAIN.has(action.type) };
+  if (result.ok && state.phase === 'build' && !NO_JUMP.has(action.type)) jumpAt = { of: state, spot: jumpSpotOf(action, result) ?? before, gain: GAIN.has(action.type), ...towerOf(action, result) };
   if (!result.ok && result.reason) ui.showToast(result.reason);
   // QA 2026-12-03: a build, an upgrade or a wave call is saved at once, so a reload (Safari on the iPad may
   // reload without warning) never loses it – the tutorial step and the match stay together.
@@ -173,6 +173,12 @@ const NO_JUMP = new Set(['startWave', 'hold', 'noop', 'endless', 'supply']);
 const GAIN = new Set(['build', 'upgradeTower', 'upgradeDepot', 'research']); // QA 07.12.: actions that only add (jumpNoise)
 let jumpAt = null; // { of: state, spot: { x, y } | null } of the last action that may change the forecast
 let jumpPop = null; // the pop of forecastjump.js ({ text, sub, level, x, y, at }) or null
+/** QA 07.12. (Frostsee W8): the tower a build or upgrade touched – its pop says when it stays empty (emptyJump). */
+function towerOf(action, result) {
+  if (action.type !== 'build' && action.type !== 'upgradeTower') return {};
+  const b = state.buildings.find((x) => x.id === (action.id ?? result?.id));
+  return b && def(b.type).tower ? { id: b.id, type: b.type } : {};
+}
 /** Tile centre of the building an action touched (by id, the new building, or the tile), or null. */
 function jumpSpotOf(action, result) {
   const id = action.id ?? result?.id;
@@ -2296,7 +2302,7 @@ function updateForecast(now) {
         // QA 07.12. (Salzküste vor W10): a build, upgrade or research never shows „−2 ♥“ from the noise of the simulation.
         const noise = !!at?.gain && jumpNoise(fc.base, fc.shown);
         fc.ref = noise ? fc.base : null;
-        const pop = makeJumpPop(noise ? quietJump(fc.base, fc.shown) : forecastJump(fc.base, fc.shown), at?.spot ?? null, now);
+        const pop = makeJumpPop(emptyJump(fc.base, fc.shown, at?.id, at?.type) ?? (noise ? quietJump(fc.base, fc.shown) : forecastJump(fc.base, fc.shown)), at?.spot ?? null, now);
         if (pop) jumpPop = Object.assign(pop, { of: state });
         fc.base = null;
       }
@@ -2488,7 +2494,7 @@ function dryNote(f) {
 /** Ernte 07.12.: the supply line of the preview carries the last change of the forecast („+5 ♥“) for a few seconds. */
 function withJump(sp) {
   if (!sp?.forecast || jumpPop?.of !== state || !jumpBadgeOn(jumpPop, performance.now() / 1000)) return sp;
-  return { ...sp, jump: { text: jumpPop.text, level: jumpPop.level } };
+  return { ...sp, jump: { text: jumpPop.badge ?? jumpPop.text, level: jumpPop.level } };
 }
 
 function supplyPreview(st) {
@@ -2519,14 +2525,17 @@ function supplyPreview(st) {
       // POLISH 1 „Was fehlt?“: the defeat window's rule (sim/breach.js ammoIsCause) – a little dry time with
       // strong enemies is „Türme zu schwach“ here as there, with the dry share as a note.
       const ammo = forecastAmmoCause(st, f);
-      const powerFirst = !f.ok && !ammo;
+      // QA 07.12. (Frostsee W8): towers that stand the whole wave empty are the cause in front, at their maker
+      // („Flak leer – Flakwerk bekommt zu wenig Eisen“), whatever the share of the other towers.
+      const empty = f.ok ? null : emptyLine(f.empty);
+      const powerFirst = !f.ok && !ammo && !empty;
       const cause = powerFirst ? `${cover.shown?.low ? t('Reichweite fehlt') : t('Türme zu schwach')} · ${dryNote(f)}`
         : livesCause(f, step, !!cover.shown?.low, step === 'chain' ? crossbowFix() : null);
       // Clean-Pass 2026-12-03 (Art, Kohlental W12): head, bar and one advice. With an ammo shortage the advice is the
       // supply step; the empty share („Türme 16 % der Zeit leer“) moves behind „Details“.
       const step2 = gold && !f.ok && hint ? ` · ${hint}` : '';
       return { ok: false, short: ammo, lives: f.lives, level: 'low', text: forecastHead(f, st.lives),
-        cause: f.ok || powerFirst ? cause : null, detail: powerFirst ? null : f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
+        cause: f.ok || powerFirst || empty ? cause : null, detail: powerFirst || empty ? null : f.ok ? null : fire && !gold ? `${cause} · ${sstep.text}` : `${cause}${step2}`, hint: f.ok || gold ? null : hint,
         need, show: !f.ok && !!f.list?.length, forecast: true, fire: !!fire && !gold, go: goLabel(st, fire || gold ? null : sstep), gold };
     }
     // QA 07.12. (Kohlental W10–W13, „Prognose: 4 % leer“ and a rat without effect): a wave that costs no life holds.

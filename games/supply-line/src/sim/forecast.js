@@ -144,6 +144,9 @@ export function forecastResult(state, job) {
   res.made = {};
   for (const g in res.needs ?? {}) res.made[g] = madeOf(state, g);
   if (c.ok) return res;
+  // QA 07.12. (Frostsee W8): towers that stand (almost) the whole wave empty, and why at their maker.
+  res.emptyIds = emptyIds(c, res.waveTime);
+  res.empty = emptyCause(state, job.s, res.emptyIds);
   const worst = state.buildings.find((b) => b.id === c.id);
   const good = c.ammo ?? (worst ? def(worst.type).tower?.ammo : null);
   if (!good) return res;
@@ -151,6 +154,46 @@ export function forecastResult(state, job) {
   const bal = tower ? ammoBalance(state, tower, res.needs) : null;
   if (bal && res.needs?.[good] != null) res.demand = { good, need: res.needs[good], made: bal.made };
   return res;
+}
+
+/** Ids of the towers empty for at least CONFIG.forecast.emptyShare of the forecast wave (supplyCheck list). */
+export function emptyIds(c, waveTime) {
+  if (!(waveTime > 0) || !Array.isArray(c?.list)) return [];
+  const min = CONFIG.forecast.emptyShare * waveTime;
+  return c.list.filter((x) => x.secs >= min).map((x) => x.id);
+}
+
+/**
+ * QA 07.12. (Frostsee W8: „Die Flak bleibt leer, die Vorschau sagt ‚Bolzen öfter leer‘“): the tower type with the most
+ * empty towers and the reason at the maker of its ammo in the copy `s` at the end of the wave.
+ * { type, n, maker, good } – maker null: nobody makes the ammo; good: the input the maker lacks (null: it has its
+ * inputs, the goods do not arrive). null without empty towers.
+ */
+export function emptyCause(state, s, ids) {
+  if (!ids?.length) return null;
+  const count = {};
+  for (const id of ids) {
+    const b = state.buildings.find((x) => x.id === id);
+    if (b) count[b.type] = (count[b.type] ?? 0) + 1;
+  }
+  const type = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+  if (!type) return null;
+  const ammo = def(type).tower?.ammo;
+  const maker = Object.keys(CONFIG.buildings).find((x) => CONFIG.buildings[x].recipe?.out?.[ammo]) ?? null;
+  const out = { type, n: count[type], maker: null, good: null };
+  if (!maker) return out;
+  const net = getNetwork(s);
+  const works = s.buildings.filter((b) => b.type === maker && net.online(b));
+  if (!works.length) return { ...out, maker, none: true };
+  const need = CONFIG.buildings[maker].recipe.in ?? {};
+  // The input most short at the makers (lowest stock against one cycle) – Frostsee: iron before gas.
+  let good = null;
+  let least = Infinity;
+  for (const g in need) {
+    const have = Math.min(...works.map((b) => (b.input?.[g] ?? 0) / need[g]));
+    if (have < 1 && have < least) { least = have; good = g; }
+  }
+  return { ...out, maker, good };
 }
 
 /**

@@ -5,7 +5,7 @@ import { t, low, int } from './i18n.js';
 import { def, centerOf } from './sim/network.js';
 import { findTarget } from './sim/combat.js';
 import { towerStats, towerRange, tiersOf } from './sim/towers.js';
-import { hasTech, techAllowed } from './sim/tech.js';
+import { hasTech, techAllowed, towerAccess } from './sim/tech.js';
 import { counterTip, counterShort } from './sim/stats.js';
 import { learnBlock, learnStages } from './sim/learn.js';
 import { chainAdvice, dryStep, deliveryStuck, ACT_NET } from './netplan.js';
@@ -165,12 +165,29 @@ export function enemyLine(state, type, advise = true) {
  * (CONFIG.preview.danger), then its traits and, with advice, the counter. Types without a danger text keep enemyLine.
  */
 export function threatLine(state, type, advise = true) {
-  const danger = CONFIG.preview.danger[type];
+  const danger = CONFIG.preview.dangerAir?.[type] ? airDanger(state, type) : CONFIG.preview.danger[type];
   if (!danger) return enemyLine(state, type, advise);
   // The danger already says „fliegt“ and „schnell“ in other words – the line keeps the numbers.
+  // QA 07.12. (Frostsee W8: „baue Flak“ led into a defeat): the line names the danger only, never a build – the
+  // answer is the player's choice (the forecast and its pop tell whether it works).
   const T = CONFIG.preview.trait;
   const traits = enemyTraits(type).filter((x) => x !== T.air && x !== T.fast);
-  return [danger, ...traits, ...(advise ? [counterShort(state, type)] : [])].join(' · ');
+  return [danger, ...traits].join(' · ');
+}
+
+/**
+ * QA 07.12. (Frostsee W8): the towers of this map that hit an air type, as danger („nur Armbrust und Flak treffen
+ * sie“). null for ground types, and when every tower of the map hits flyers (then nothing is special about them).
+ */
+export function airDanger(state, type) {
+  const text = CONFIG.preview.dangerAir?.[type];
+  if (!text || !CONFIG.enemies[type]?.air) return null;
+  const have = Object.keys(CONFIG.buildings).filter((x) => CONFIG.buildings[x].tower && towerAccess(state, x) !== 'none');
+  const hit = have.filter((x) => !CONFIG.buildings[x].tower.ground);
+  if (!hit.length || hit.length === have.length) return null;
+  const names = hit.map((x) => CONFIG.breach.plural[x] ?? CONFIG.buildings[x].short ?? CONFIG.buildings[x].name);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')}${t(' und ')}${names.at(-1)}` : names[0];
+  return text.replace('{list}', list);
 }
 
 /** All context tips that fit the moment, most important first: [{ id, text }]. */

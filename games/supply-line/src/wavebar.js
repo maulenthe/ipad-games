@@ -221,6 +221,21 @@ export function barLevel(f) {
   return forecastLevel(f);
 }
 
+/**
+ * QA 07.12. (Frostsee W8: two new flak stay empty, the preview said „Bolzen 33 % öfter leer“): the cause of towers that
+ * stand the whole forecast wave empty, at the maker of their ammo (sim/forecast.js emptyCause) – the problem, no build.
+ * „Flak leer – Flakwerk bekommt zu wenig Eisen“. null without such towers.
+ */
+export function emptyLine(e) {
+  if (!e?.type) return null;
+  const tower = CONFIG.buildings[e.type]?.name ?? e.type;
+  if (!e.maker) return t('Türme ohne Munition');
+  const maker = CONFIG.buildings[e.maker]?.name ?? e.maker;
+  if (e.none) return t('{tower} leer – kein {maker} im Netz', { tower, maker });
+  if (e.good) return t('{tower} leer – {maker} bekommt zu wenig {good}', { tower, maker, good: CONFIG.goods[e.good]?.name ?? e.good });
+  return t('{tower} leer – Nachschub kommt nicht an', { tower });
+}
+
 /** CEO 2026-12-02: no single build makes the forecast better (sim/trial.js). */
 export const NO_STEP = t('Munition reicht · ein Bau allein rettet laut Prognose kein ♥');
 
@@ -237,7 +252,7 @@ const FIRE_ADVICE = {
  */
 export function livesCause(f, step, reach = false, ammoFix = null) {
   if (!f || !(f.lives > 0)) return null;
-  if (!f.ok) return f.lost != null ? t('Türme {n} % der Zeit leer', { n: f.lost }) : t('Türme ohne Munition');
+  if (!f.ok) return emptyLine(f.empty) ?? (f.lost != null ? t('Türme {n} % der Zeit leer', { n: f.lost }) : t('Türme ohne Munition'));
   if (reach) return t('Munition reicht · zu wenig Reichweite (rote Strecke)');
   // CEO 2026-12-02: the step is the one a trial proved (sim/trial.js). undefined: the trial runs; null: no single build
   // saves a life – the preview says so instead of a step that would not help.

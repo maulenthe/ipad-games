@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.233.1 – 2026-12-08 · Die Vorschau sagt, warum die Flak leer bleibt
+- **Leere Türme mit Grund:** Bleibt ein Turm in der Prognose die ganze Welle leer, nennt die Vorschau die Ursache beim Hersteller: „Flak leer – Flakwerk bekommt zu wenig Eisen“ (Frostsee vor Welle 8). Vorher stand dort „Bolzen 33 % öfter leer“.
+- **Dein Bau antwortet ehrlich:** Baust du einen Turm, der in der Prognose keine Munition bekommt, zeigt er „+0 ♥ · Flak ohne Munition“ in Rot – statt nichts.
+- **Die Gefahrenzeile rät nicht mehr:** Sie nennt nur die Gefahr, keinen Bau. Bei Fliegern steht jetzt, welche Türme dieser Karte sie treffen: „nur Armbrüste und Flak treffen sie“ (Armbrüste treffen Flieger – „Boden-Türme treffen sie nicht“ war falsch).
+
 ## v0.233.0 – 2026-12-08 · Keine Welle ohne Wahl (Bergpass)
 - **Bergpass:** Ab Welle 6 fragt jede 3. Welle nach einer anderen Antwort: Welle 6 ein großer Schwarm (mehr Armbrüste), Welle 9 eine Kolonne aus 7 Panzerkäfern (Bolzen prallen ab – „Durchschlag“ hilft), Welle 12 ein Schwarm aus 11 Fliegern. Baust du nichts Neues, kostet jede dieser Wellen 4 bis 6 ♥.
 

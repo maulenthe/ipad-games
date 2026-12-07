@@ -30,11 +30,18 @@ test('the line names the danger in words first – the problem, not the answer (
   const s = createState(1, 'salzkueste', 'normal', 'campaign');
   assert.equal(threatLine(s, 'beetle', false), 'Bolzen prallen ab · Panzerung 4 · kostet 2 ♥');
   assert.equal(threatLine(s, 'swarm', false), 'Einzelschüsse kommen nicht nach');
-  assert.equal(threatLine(s, 'airship', false), 'Boden-Türme treffen es nicht · Panzerung 3 · kostet 2 ♥');
+  // QA 07.12. (Frostsee W8): an air type names the towers of the map that hit it, and no line names a build.
+  assert.equal(threatLine(s, 'airship', false), 'nur Armbrüste treffen es · Panzerung 3 · kostet 2 ♥');
+  assert.equal(threatLine(s, 'beetle', true), 'Bolzen prallen ab · Panzerung 4 · kostet 2 ♥', 'with advice: still no build');
+  const frost = createState(1, 'frostsee', 'normal', 'campaign');
+  assert.equal(threatLine(frost, 'flyer', true), 'nur Armbrüste und Flak treffen sie');
+  const coal = createState(1, 'kohlental', 'normal', 'campaign');
+  assert.equal(threatLine(coal, 'flyer', false), enemyLine(coal, 'flyer', false), 'only crossbows: flying is no special danger');
+  assert.ok(EN.config.preview.dangerAir.flyer.includes('{list}'));
   assert.equal(threatLine(s, 'colossus', false), enemyLine(s, 'colossus', false), 'no danger text: the old line');
-  for (const type of Object.keys(CONFIG.preview.danger)) {
+  for (const type of [...Object.keys(CONFIG.preview.danger), ...Object.keys(CONFIG.preview.dangerAir)]) {
     assert.ok(CONFIG.enemies[type], type);
-    assert.ok(EN.config.preview.danger[type], `EN ${type}`);
+    assert.ok(EN.config.preview.danger[type] ?? EN.config.preview.dangerAir[type], `EN ${type}`);
     for (const mapId of ['salzkueste', 'frostsee', 'kohlental']) {
       const line = threatLine(createState(1, mapId, 'normal', 'campaign'), type);
       assert.ok(line.length <= 90, `${mapId} ${type}: ${line}`);

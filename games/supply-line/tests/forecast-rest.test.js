@@ -42,7 +42,8 @@ test('Clean-Pass (Art): bei Munitionsmangel steht „Türme N % leer“ nur hint
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   // SL-042: with a fire step first, the supply step joins the cause behind „Details“.
   // POLISH 1 „Was fehlt?“: with little dry time (powerFirst) the cause „Türme zu schwach · Bolzen: nur N % leer“ stays visible.
-  assert.match(main, /cause: f\.ok \|\| powerFirst \? cause : null, detail: powerFirst \? null : f\.ok \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/);
+  // QA 07.12. (Frostsee W8): a tower empty the whole wave („Flak leer – Flakwerk bekommt zu wenig Eisen“) stays visible too.
+  assert.match(main, /cause: f\.ok \|\| powerFirst \|\| empty \? cause : null, detail: powerFirst \|\| empty \? null : f\.ok \? null : fire && !gold \? `\$\{cause\} · \$\{sstep\.text\}` : `\$\{cause\}\$\{step2\}`/);
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   assert.match(ui, /const extra = \[detailChip, strChip/);
 });

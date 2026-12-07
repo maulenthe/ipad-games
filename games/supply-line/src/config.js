@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.233.0',
+  version: '0.233.1',
 };
 
 export const CONFIG = {
@@ -1123,7 +1123,10 @@ export const CONFIG = {
     // words – the problem, not the answer (the answer is the player's choice).
     surge: { ratio: 1.6, min: 4 },
     danger: { runner: 'mehr als je zuvor', swarm: 'Einzelschüsse kommen nicht nach', beetle: 'Bolzen prallen ab',
-      flyer: 'Boden-Türme treffen sie nicht', airship: 'Boden-Türme treffen es nicht', shield: 'der Schild schluckt die ersten Treffer' } },
+      shield: 'der Schild schluckt die ersten Treffer' },
+    // QA 07.12. (Frostsee W8: „Armbrüste treffen die Flieger doch“): an air type names the towers of this map that hit
+    // it („nur Armbrüste und Flak treffen sie“) – the danger, not a build. Without a ground-only tower: the old line.
+    dangerAir: { flyer: 'nur {list} treffen sie', airship: 'nur {list} treffen es' } },
   // --- End screen statistics (SL-011) -------------------------------------------
   // QA 2026-12-01: ammo balance in the build hint (sim/supply.js). Towers fire only part of a fight:
   // measured on Kohlental 15–45 % of a tower's wave time (bots, v0.50.5), so the hint counts a quarter.
@@ -1150,7 +1153,10 @@ export const CONFIG = {
   // lift/rise: tiles above the building centre at the start / risen by the end, fontPx/subPx/outlinePx: screen px,
   // badgeSeconds: the badge in the preview head („Prognose: … +5 ♥“).
   forecastJump: { seconds: 2.4, popIn: 0.18, lift: 0.7, rise: 0.6, fontPx: 24, subPx: 14, outlinePx: 4, badgeSeconds: 5, minMade: 1, infoScale: 0.8, stageLift: 0.7 }, // minMade/infoScale: grey answer without ♥ change (QA-Spaß 07.12.); stageLift: tiles higher after a tower upgrade (over „Stufe II“, POLISH 5)
-  forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000 },
+  forecast: { fromWave: 1, sliceTicks: 20, frameMs: 4, checkSeconds: 0.25, refreshSeconds: 3, maxTicks: 12000,
+    // QA 07.12. (Frostsee W8): a tower empty for at least this share of the forecast wave counts as „leer“ – the
+    // preview names the cause at its maker („Flak leer – Flakwerk bekommt zu wenig Eisen“), a build pop says so.
+    emptyShare: 0.8 },
   // CEO 2026-12-02: a build advice of the wave preview is tried on a copy first (sim/trial.js). openWeight: a path
   // point no tower reaches counts this many times when the trial picks the tile of the new tower.
   trial: { openWeight: 3 },

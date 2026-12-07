@@ -26,6 +26,20 @@ export function forecastJump(prev, next) {
   return { saved, text, sub, level };
 }
 
+/**
+ * QA 07.12. (Frostsee W8: „Der Pop nach dem Flak-Bau zeigt nichts“): the tower the player just built or upgraded
+ * (id) stands the whole forecast wave empty (sim/forecast.js emptyIds) – the pop says so in red, with the ♥ change:
+ * „+0 ♥ · Flak ohne Munition“. null when the tower gets its ammo (or id is not a tower).
+ */
+export function emptyJump(prev, next, id, type) {
+  if (id == null || !prev || !next || prev.wave !== next.wave || !next.emptyIds?.includes(id)) return null;
+  const saved = Math.max(0, prev.lives ?? 0) - Math.max(0, next.lives ?? 0);
+  const text = saved > 0 ? `+${saved} ♥` : saved < 0 ? `−${-saved} ♥` : '+0 ♥';
+  const tower = CONFIG.buildings[type]?.name ?? t('Turm');
+  const sub = t('{tower} ohne Munition', { tower });
+  return { saved, text, sub, badge: `${text} · ${sub}`, level: 'down' };
+}
+
 /** Dry share (%) of a forecast: 0 when the supply holds, null when unknown. */
 const dryOf = (f) => (f.ok ? 0 : f.lost ?? null);
 
