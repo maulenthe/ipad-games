@@ -11,7 +11,7 @@ import { CHAPTER_3 } from './maps-chapter3.js';
 export const GAME = {
   slug: 'supply-line',
   title: 'Supply Line',
-  version: '0.215.0',
+  version: '0.216.0',
 };
 
 export const CONFIG = {
@@ -974,7 +974,8 @@ export const CONFIG = {
       // The first fight: nothing to do but watch (no new task before the first success).
       // then (QA 2026-12-03: 60 s at 1× without a task): from `kills` defeated enemies on the card shows the tempo
       // button, until the game runs at least as fast as the focus says („speed:2“).
-      { id: 'flow', text: 'Deine Armbrüste schießen von selbst. Die Punkte sind Träger: Sie bringen neue Bolzen.', until: { cleared: 1 },
+      // QA 03.12. (POLISH 1): the ⚠ of a low tower in wave 1 had no word – the card names it in one half sentence.
+      { id: 'flow', text: 'Deine Armbrüste schießen von selbst. Die Punkte sind Träger mit neuen Bolzen, ein ⚠ heißt: Bolzen werden knapp.', until: { cleared: 1 },
         then: { kills: 3, text: 'Tippe oben auf das Tempo. Dann läuft die Welle schneller.', focus: { ui: 'speed:2' } } },
       { id: 'depot', title: 'Welle 1 geschafft!', text: 'Baue ein Depot am Rand des Kreises. Dann wird dein Netz größer, und du baust weiter weg.', build: 'depot', tile: [10, 11, 1, 1], hold: true },
       // QA 2026-12-03 (SOFORT): ring and text ask for the same thing – the third crossbow is a build step

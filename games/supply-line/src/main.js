@@ -834,12 +834,12 @@ function confirmBuild() {
   const r = build(col, row);
   if (!r.ok) return;
   ghost = null;
-  const name = def(type).short ?? def(type).name;
   // QA-Spaß 04.12.: a new bond says what it brings – fire rate and the shared magazine (load per trip).
   const nb = bondOn(state) ? state.buildings.at(-1) : null;
   const n = nb && nb.type === type ? bondCount(state, nb) : 0;
+  // QA-Spaß 07.12.: no „Gebaut: …“ toast – the eye is at the new building, which is confirmation enough. The place
+  // under the goal bar stays free for the messages that matter (star at risk, front breaks).
   if (n) ui.showToast(t('Verbund: {k} Türme · +{p} % Feuerrate · {m} je Fahrt', { k: bondGroup(state, nb).length, p: Math.round(bondBonus(n) * 100), m: bondLoad(state, nb) }), 2400);
-  else ui.showToast(t('Gebaut: {name}', { name }), 1200);
 }
 
 // SL-030 build mode: a tap pins the preview, ✓ builds. One finger always moves the map;
@@ -2559,7 +2559,8 @@ function updateUI() {
   }
   if (state.phase === 'build') {
     const bonus = earlyBonus(state);
-    const when = state.hold ? t('Countdown steht') : t('sonst in {time}', { time: formatTime(state.countdown) });
+    // CEO Erstspieler-Pass 03.12. (Fachwörter): „wartet auf dich“ instead of „Countdown steht“.
+    const when = state.hold ? t('wartet auf dich') : t('sonst in {time}', { time: formatTime(state.countdown) });
     const call = t('Welle {n} rufen', { n: state.wave + 1 });
     const news = ui.waitingTitle(); // QA 2026-12-01: the first tap shows the waiting card
     if (tutorialActive() && waveLocked(meta.tutorial, state.phase)) ui.setWave(call, lockText(meta.tutorial).sub, true, false);

@@ -1483,7 +1483,7 @@ export function createUI(root, handlers) {
       el('p', {}, stage.text),
       el('p', { class: 'unlock-tip' }, el('b', {}, `${stage.tipHead} `), stage.tip),
       // Clean-Pass 2026-12-03 (QA): the countdown stands while this card is open (main.js); the wave button
-      // says so („Countdown steht“), the card does not repeat it.
+      // says so („wartet auf dich“), the card does not repeat it.
       el('div', { class: 'unlock-foot' },
         el('button', { class: 'btn primary', onclick: () => { shownStage = null; unlockCard.classList.add('hidden'); releaseUnlock(); } }, t('Verstanden'))));
     unlockCard.classList.remove('hidden');
@@ -1753,7 +1753,16 @@ export function createUI(root, handlers) {
   const coachTitle = el('b', { class: 'coach-title hidden' }); // Erstspieler-Pass: praise („Welle 1 geschafft!“)
   const coachText = el('p', {});
   const coachNext = el('button', { class: 'btn coach-next', onclick: () => handlers.onCoachNext?.() });
-  const coachSkip = el('button', { class: 'btn coach-skip', onclick: () => handlers.onCoachSkip?.() }, t('Überspringen'));
+  // Erstspieler-Pass (CEO 03.12., POLISH 1): one stray tap left a newcomer without a task. Two taps (like „Abriss“):
+  // the first asks „Wirklich? Nochmal tippen“, the second skips; after CONFIG.panel.demolishArmSeconds it disarms.
+  let skipArmed = 0;
+  const skipLabel = t('Überspringen');
+  const coachSkip = el('button', { class: 'btn coach-skip', onclick: () => {
+    if (skipArmed) { clearTimeout(skipArmed); skipArmed = 0; coachSkip.textContent = skipLabel; coachSkip.classList.remove('armed'); handlers.onCoachSkip?.(); return; }
+    coachSkip.textContent = t('Wirklich? Nochmal tippen');
+    coachSkip.classList.add('armed');
+    skipArmed = setTimeout(() => { skipArmed = 0; coachSkip.textContent = skipLabel; coachSkip.classList.remove('armed'); }, CONFIG.panel.demolishArmSeconds * 1000);
+  } }, skipLabel);
   const coach = el('div', { class: 'coach hidden' },
     el('div', { class: 'coach-head' }, coachLamps, coachStep),
     el('div', { class: 'coach-body' }, coachSign, el('div', { class: 'coach-main' }, coachTitle, coachText)),
@@ -3235,7 +3244,9 @@ export function createUI(root, handlers) {
       return m;
     },
     setFp(fp, canResearch) {
-      const text = t('{n} FP', { n: fp });
+      // CEO Erstspieler-Pass 03.12. (Fachwörter): „0 FP“ means nothing to a newcomer – the points show once there are
+      // any (the research window explains „Forschungspunkte (FP)“).
+      const text = fp > 0 ? t('{n} FP', { n: fp }) : '';
       if (techFp.textContent !== text) techFp.textContent = text;
       techBtn.classList.toggle('ready', canResearch);
     },

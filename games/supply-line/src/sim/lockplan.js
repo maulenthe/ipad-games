@@ -65,14 +65,21 @@ export function lockEffect(state, a, b, locked) {
 
 const pct = (x) => Math.round(Math.min(1, x) * 100);
 
-/** One line for the toast after a tap on a link chip (Spielersprache, Vorher → Nachher). */
+/**
+ * One line for the toast after a tap on a link chip (Spielersprache, Vorher → Nachher).
+ * QA 04.12. (Bergpass W10, POLISH 1): a lock that frees no depot only costs – the verdict comes first:
+ * „Verbindung gesperrt · lohnt nicht: kein Depot wird frei · Umweg +1 Depot · Depot 35 % → 43 %“, a useful lock says
+ * „… · entlastet HQ 100 % → 70 %“.
+ */
 export function linkLockText(effect, locked) {
   const head = locked ? t('Verbindung gesperrt') : t('Verbindung frei');
   if (effect.moved < CONFIG.logistics.trafficMin) {
     return locked ? t('Verbindung gesperrt – hier lief zuletzt nichts, die Sperre ändert gerade nichts') : head;
   }
   const parts = [head];
-  if (effect.relief) parts.push(`${effect.relief.name} ${pct(effect.relief.before)} % → ${pct(effect.relief.after)} %`);
+  const freed = effect.relief ? `${effect.relief.name} ${pct(effect.relief.before)} % → ${pct(effect.relief.after)} %` : null;
+  if (locked) parts.push(freed ? t('entlastet {what}', { what: freed }) : t('lohnt nicht: kein Depot wird frei'));
+  else if (freed) parts.push(freed);
   if (effect.longer > 0) parts.push(effect.longer === 1 ? t('Umweg +1 Depot') : t('Umweg +{n} Depots', { n: effect.longer }));
   if (effect.strain && effect.strain.after >= CONFIG.logistics.loadFull) parts.push(t('{name} dann voll', { name: effect.strain.name }));
   else if (effect.strain && !effect.relief) parts.push(`${effect.strain.name} ${pct(effect.strain.before)} % → ${pct(effect.strain.after)} %`);

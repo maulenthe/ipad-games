@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.216.0 – 2026-12-07 · Die erste Partie ohne Stolpern
+- **Kein „Gebaut: Armbrust“ mehr:** Dein Blick ist beim neuen Gebäude, das reicht als Bestätigung. Der Platz unter der Zielleiste bleibt frei für die Meldungen, die zählen (Stern in Gefahr, Front bricht). Nur ein neuer Verbund meldet sich weiter mit seinem Bonus.
+- **„Überspringen“ fragt einmal nach:** Im Tutorial heißt der Knopf nach dem ersten Tippen „Wirklich? Nochmal tippen“. Erst der zweite Tipp innerhalb von 3 Sekunden beendet das Tutorial. Ein versehentlicher Tipp lässt dich nicht mehr ohne Aufgabe vor der Karte stehen.
+- **Das ⚠ in Welle 1 ist erklärt:** Die Tutorial-Karte sagt jetzt: „Ein ⚠ heißt: Bolzen werden knapp.“
+- **Weniger Fachwörter:** Der Wellen-Knopf sagt „wartet auf dich“ statt „Countdown steht“. Der Forschungs-Knopf zeigt „FP“ erst, wenn du Forschungspunkte hast.
+- **Die Sperre sagt, ob sie lohnt:** Sperrst du eine Verbindung, kommt das Urteil zuerst: „entlastet HQ 100 % → 70 %“ oder „lohnt nicht: kein Depot wird frei · Umweg +1 Depot“.
+- Deutsch und Englisch.
+
 ## v0.215.0 – 2026-12-07 · Das Wellen-Banner bleibt lesbar
 - **Rufbonus im Banner:** Rufst du eine Welle früh, steht der Bonus jetzt im Wellen-Banner: „Welle 1 · Läufer · +75 Gold fürs frühe Rufen“. Vorher lag eine Meldung „Rufbonus: +75 Gold“ genau über dem Banner, und du hast nicht gesehen, welche Welle kommt. Das Wort „Rufbonus“ erklärt sich jetzt selbst.
 - **Keine veraltete Tempo-Meldung mehr:** „Bauphase läuft mit 1×“ verschwindet, sobald die Welle startet. Vorher kam sie mitten in der Welle zurück, obwohl die Welle schon wieder mit 3× lief.

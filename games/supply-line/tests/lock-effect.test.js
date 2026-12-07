@@ -41,7 +41,7 @@ test('Sperre A–C: der Verkehr B → C weicht über D aus, A wird frei', () => 
   assert.ok(e.relief.after < 0.9 && e.relief.after >= 0);
   assert.equal(e.strain.id, D.id);
   const text = linkLockText(e, true);
-  assert.match(text, /^Verbindung gesperrt · Depot 90 % → \d+ %/);
+  assert.match(text, /^Verbindung gesperrt · entlastet Depot 90 % → \d+ %/);
   // The prediction is the way the next carrier really takes.
   applyAction(s, { type: 'lockLink', a: A.id, b: C.id, locked: true });
   assert.deepEqual(getNetwork(s).route(B.id, C.id), [B.id, D.id, C.id]);
@@ -56,6 +56,15 @@ test('Umweg wird genannt, wenn der neue Weg länger ist', () => {
   const e = lockEffect(s, A.id, C.id, true);
   assert.equal(e.longer, 2);
   assert.match(linkLockText(e, true), /Umweg \+2 Depots/);
+});
+
+test('QA 04.12. (Bergpass W10): eine Sperre ohne entlastetes Depot nennt zuerst das Urteil', () => {
+  const strain = { id: 9, name: 'Depot', before: 0.35, after: 0.43, change: 0.08 };
+  const text = linkLockText({ moved: 1, longer: 1, relief: null, strain }, true);
+  assert.equal(text, 'Verbindung gesperrt · lohnt nicht: kein Depot wird frei · Umweg +1 Depot · Depot 35 % → 43 %');
+  // Freeing a link keeps the plain before → after.
+  const relief = { id: 3, name: 'HQ', before: 1, after: 0.7, change: -0.3 };
+  assert.equal(linkLockText({ moved: 1, longer: 0, relief, strain: null }, false), 'Verbindung frei · HQ 100 % → 70 %');
 });
 
 test('Ohne Verkehr über die Verbindung sagt der Hinweis, dass die Sperre nichts ändert', () => {
